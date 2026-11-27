@@ -24,6 +24,17 @@ for (const [lang, list] of Object.entries(cases)) for (const [k, want] of Object
 for (const [k, want] of Object.entries(pinyin)) {
   n++; const got = N.pinyin(+k); if (got !== want) { bad++; console.error(`pinyin ${k}: "${got}", expected "${want}"`); }
 }
+// what the child writes: accepted or not
+const writes = [
+  [21, 'fr-FR', 'vingt et un', true], [21, 'fr-FR', 'vingt-et-un', true], [21, 'fr-FR', ' Vingt  et un ', true],
+  [22, 'fr-FR', 'vingt deux', false], [22, 'fr-FR', 'vingt - deux', true], [0, 'fr-FR', 'zero', false],
+  [80, 'fr-FR', 'quatre-vingt', false], [201, 'fr-FR', 'deux-cent-un', true], [17, 'fr-FR', 'dix sept', false],
+  [105, 'en-GB', 'one hundred five', true], [21, 'en-GB', 'twenty-one', true], [21, 'en-GB', 'twentyone', false],
+  [47, 'zh-CN', '四十七', true], [200, 'zh-CN', '二百', true], [200, 'zh-CN', '两百', true], [12, 'zh-CN', '一十二', false]
+];
+for (const [k, l, t, want] of writes) { n++; if (N.accepts(k, l, t) !== want) { bad++; console.error(`accepts(${k}, ${l}, "${t}") should be ${want}`); } }
+// every number from 0 to 1000 is accepted written exactly as said
+for (let i = 0; i <= 1000; i++) for (const l of ['fr-FR', 'en-GB', 'zh-CN']) if (!N.accepts(i, l, N.say(i, l))) { bad++; console.error(`${l} ${i}: own spelling refused`); }
 // every number from 0 to 1000 gives something, in every language
 for (let i = 0; i <= 1000; i++) for (const l of ['fr-FR', 'en-GB', 'zh-CN']) if (!N.say(i, l)) { bad++; console.error(`${l} ${i}: empty`); }
 if (bad) { console.error(`\n${bad} wrong answer(s).`); process.exit(1); }

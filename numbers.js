@@ -60,6 +60,18 @@
       if (/^en/i.test(lang)) return en(n);
       return fr(n);
     },
-    pinyin: function (n) { check(n); return zh(n)[1].join(' '); }
+    pinyin: function (n) { check(n); return zh(n)[1].join(' '); },
+    // Is what the child wrote a right way to write n? Accents count.
+    // French: traditional spelling, or the 1990 one with hyphens everywhere (vingt-et-un, deux-cent-un).
+    // English: with or without "and". Mandarin: 两百 or 二百 for 200 to 299.
+    accepts: function (n, lang, text) {
+      check(n);
+      var t = String(text || '').toLowerCase().trim().replace(/\s+/g, ' ').replace(/ ?- ?/g, '-');
+      var w = this.say(n, lang), ok = [w];
+      if (/^zh/i.test(lang)) { t = t.replace(/\s/g, ''); if (w.indexOf('两') === 0) ok.push('二' + w.slice(1)); }
+      else if (/^en/i.test(lang)) ok.push(w.replace(' and ', ' '));
+      else ok.push(w.replace(/ /g, '-'));
+      return ok.indexOf(t) >= 0;
+    }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

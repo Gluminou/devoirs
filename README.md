@@ -7,7 +7,7 @@ Live at https://gluminou.github.io/devoirs/
 ## The four activities
 
 - **Prononciation**: a card shows a word (with pinyin for Mandarin, jyutping for Cantonese, and the French meaning). 🔊 reads it, 🎤 listens to her and says whether it matched, ⏺ records her voice so she can compare it with the model. A grown-up can always tap "C'était bien ✓". Decks in French, Mandarin, English and Cantonese.
-- **Dictée des nombres**: the device says a number in French, Mandarin or English; she types it on the keypad. Ranges chosen on screen (0 to 10, 0 to 20, 0 to 69, 0 to 100 by default). The answer is then shown in words (characters and pinyin for Mandarin).
+- **Dictée des nombres**: the device says a number in French, Mandarin or English and she writes it **in words** (in characters for Mandarin) on an on-screen keyboard, so no autocorrect gives the answer away. Accents count. French accepts the traditional spelling and the 1990 one with hyphens everywhere (vingt-et-un); English accepts "one hundred five" as well as "one hundred and five"; Mandarin accepts 两百 (liǎng bǎi) and 二百 (èr bǎi). A setting can show the number in digits as a help. Ranges chosen on screen (0 to 10, 0 to 20, 0 to 69, 0 to 100 by default).
 - **Lecture**: lessons by sound, with syllables in alternating blue and red, as in CP books. Tap a tile or a word to hear it; "🎤 Je lis tout seul" lights each one in turn and listens.
 - **Mathématiques**: additions, subtractions, making 10, counting objects, comparing, number before and after, doubles. Ten questions per round.
 
@@ -31,7 +31,7 @@ Syllables are separated with `·` (middle dot): `ma·man`, `Le mou·ton est dans
 
 ## Checks
 
-`node tools/test-numbers.mjs` checks the numbers in words (`numbers.js`) in the three dictation languages. The CI (`.github/workflows/verification.yml`) runs it, then `verify.mjs` and `check-common.mjs` on every push.
+`node tools/test-numbers.mjs` checks the numbers in words (`numbers.js`) in the three dictation languages, and which written answers are accepted or refused. The CI (`.github/workflows/verification.yml`) runs it, then `verify.mjs` and `check-common.mjs` on every push.
 
 ## Versions
 

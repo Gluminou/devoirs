@@ -121,6 +121,23 @@ main:empty{display:none}
 .frame{display:grid;grid-template-columns:repeat(5,44px);gap:4px;padding:6px;border:2px solid var(--line);border-radius:12px}
 .frame span{height:44px;display:grid;place-items:center;font-size:32px;border-radius:8px;background:var(--paper)}
 
+.written{font-family:var(--read);font-size:clamp(30px,8vw,48px);font-weight:700;min-height:76px;border-bottom:4px solid var(--line);text-align:center;margin:0 auto;width:min(640px,100%);line-height:1.4;overflow-wrap:anywhere}
+.written.han{font-family:var(--han);font-weight:600}
+.written.ok{color:var(--ok);border-color:var(--ok)}.written.no{color:var(--bad);border-color:var(--bad);text-decoration:line-through;text-decoration-thickness:2px}
+.caret{display:inline-block;width:3px;height:.9em;background:var(--accent);vertical-align:-.1em;margin-left:2px;animation:blink 1s steps(1) infinite}
+.written.ok .caret,.written.no .caret{display:none}
+@keyframes blink{50%{opacity:0}}
+.model{font-family:var(--read);font-size:clamp(28px,7vw,40px);font-weight:700;color:var(--ok)}
+.model .han{font-family:var(--han)}.model .pyn{font-family:var(--body);font-size:22px;color:var(--accent)}
+.kbd{display:flex;flex-direction:column;gap:6px;max-width:640px;width:100%;margin:0 auto}
+.kr{display:flex;gap:5px;justify-content:center}
+.kbd button{flex:1 1 0;max-width:60px;min-height:56px;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;font-family:var(--read);font-size:24px;font-weight:700;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.kbd.zh button{max-width:88px;min-height:68px;font-size:30px}
+.kbd button small{font-family:var(--body);font-size:12px;color:var(--muted);font-weight:700}
+.kbd .space{flex:4 1 0;max-width:260px;font-family:var(--body);font-size:16px;color:var(--muted)}
+.kbd .wide{flex:1.6 1 0;max-width:110px}
+.kbd .go{background:var(--ok);border-color:var(--ok);color:#fff}
+
 /* end of a round */
 .party{background:var(--paper);border-radius:26px;padding:28px 20px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
 .party .bigstar{font-size:80px;color:var(--star);line-height:1;animation:pop .5s ease-out}
@@ -306,40 +323,58 @@ function keypad(onDigit,onBack,onOk){return{html:`<div class="pad">${[1,2,3,4,5,
   const kd=e=>{if(/^\d$/.test(e.key))onDigit(e.key);else if(e.key==='Backspace')onBack();else if(e.key==='Enter')onOk()};
   document.addEventListener('keydown',kd);return()=>document.removeEventListener('keydown',kd)}}}
 
+/* The device says a number; the child writes it in letters (French, English) or in characters (Mandarin),
+   on an on-screen keyboard: no autocorrect to give the answer away. A physical keyboard works too. */
+const KEYS={
+ 'fr-FR':{rows:['azertyuiop','qsdfghjklm','wxcvbné-'],allow:/^[a-zé\- ]$/},
+ 'en-GB':{rows:['qwertyuiop','asdfghjkl','zxcvbnm-'],allow:/^[a-z\- ]$/},
+ 'zh-CN':{rows:['零一二三四','五六七八九','十百两'],allow:/^[零一二三四五六七八九十百两]$/}};
+const ZH_PY={零:'líng',一:'yī',二:'èr',三:'sān',四:'sì',五:'wǔ',六:'liù',七:'qī',八:'bā',九:'jiǔ',十:'shí',百:'bǎi',两:'liǎng'};
+function letterBoard(lang,onKey,onBack,onOk){const K=KEYS[lang],han=isHan(lang);
+ const key=c=>c===' '?'':`<button data-c="${c}" class="${han?'han':''}">${c}${han?`<small>${ZH_PY[c]}</small>`:''}</button>`;
+ return{html:`<div class="kbd${han?' zh':''}">${K.rows.map(r=>`<div class="kr">${[...r].map(key).join('')}</div>`).join('')}
+  <div class="kr">${han?'':'<button data-c=" " class="space">espace</button>'}<button data-c="b" class="wide" aria-label="Effacer">⌫</button><button data-c="ok" class="wide go" aria-label="Valider">✓</button></div></div>`,
+ wire(root){root.querySelectorAll('.kbd [data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c;c==='b'?onBack():c==='ok'?onOk():onKey(c)});
+  const kd=e=>{if(e.metaKey||e.ctrlKey)return;const k=e.key.length===1?e.key.toLowerCase():e.key;
+   if(k==='Enter'){e.preventDefault();onOk()}else if(k==='Backspace'){e.preventDefault();onBack()}else if(K.allow.test(k)){e.preventDefault();onKey(k)}};
+  document.addEventListener('keydown',kd);return()=>document.removeEventListener('keydown',kd)}}}
+
 function dictee(){header('Dictée des nombres','#');
- const D=C.dictee||{},langs=D.langs||['fr-FR'],ranges=D.ranges||[[0,20]],N=D.count||10;
+ const D=C.dictee||{},langs=(D.langs||['fr-FR']).filter(l=>KEYS[l]),ranges=D.ranges||[[0,20]],N=D.count||10;
  let lang=store.get('devoirs.dictee.lang',langs[0]);if(!langs.includes(lang))lang=langs[0];
- let ri=Math.min(store.get('devoirs.dictee.range',0),ranges.length-1);
+ let ri=Math.min(store.get('devoirs.dictee.range',0),ranges.length-1);let digits=store.get('devoirs.dictee.digits',false);
  view().innerHTML=`<p class="sect">Dans quelle langue ?</p><div class="chips" id="langs">${langs.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${l===lang}">${LANGS[l].flag} <span class="${isHan(l)?'han':''}">${esc(LANGS[l].name)}</span>${l==='zh-CN'?' <small>zhōngwén</small>':''}</button>`).join('')}</div>
   <p class="sect">Quels nombres ?</p><div class="chips" id="ranges">${ranges.map((r,j)=>`<button class="chip" data-r="${j}" aria-pressed="${j===ri}">${r[0]} à ${r[1]}</button>`).join('')}</div>
+  <p class="sect">Aide</p><div class="chips"><button class="chip" id="digits" aria-pressed="${digits}">Montrer le nombre en chiffres</button></div>
   <div class="row" style="margin-top:12px"><button class="btn main big" id="start">C'est parti !</button></div>
   <div id="vw"></div>
-  <p class="note">L'appareil dit un nombre. Écris-le avec les chiffres, puis appuie sur ✓. 🔊 le redit.</p>`;
- const refresh=()=>{$('vw').innerHTML=voiceWarning(lang)};refresh();
+  <p class="note" id="how"></p>`;
+ const refresh=()=>{$('vw').innerHTML=voiceWarning(lang);$('how').textContent=lang==='zh-CN'?"L'appareil dit un nombre. Écris-le en caractères chinois avec les touches, puis appuie sur ✓. 🔊 le redit.":"L'appareil dit un nombre. Écris-le en lettres, puis appuie sur ✓. 🔊 le redit."};refresh();
  view().querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lang=b.dataset.l;store.set('devoirs.dictee.lang',lang);view().querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b));refresh()});
  view().querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ri=+b.dataset.r;store.set('devoirs.dictee.range',ri);view().querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
- $('start').onclick=()=>dicteeRound(lang,ranges[ri],N)}
+ $('digits').onclick=()=>{digits=!digits;store.set('devoirs.dictee.digits',digits);$('digits').setAttribute('aria-pressed',digits)};
+ $('start').onclick=()=>dicteeRound(lang,ranges[ri],N,digits)}
 
-function dicteeRound(lang,[lo,hi],N){
+function dicteeRound(lang,[lo,hi],N,digits){
  const pool=[];for(let n=lo;n<=hi;n++)pool.push(n);for(let k=pool.length-1;k>0;k--){const j=rnd(0,k);[pool[k],pool[j]]=[pool[j],pool[k]]}
  const qs=[];while(qs.length<N)qs.push(pool[qs.length%pool.length]);
- let i=0,typed='',ok=0,locked=false,unwire=null;const id=`${lang}-${lo}-${hi}`;
+ let i=0,typed='',ok=0,locked=false,unwire=null;const id=`ecrire-${lang}-${lo}-${hi}`,han=isHan(lang);
  leave=()=>{if(unwire)unwire()};
  const words=n=>NumWords.say(n,lang);
  const draw=()=>{if(unwire)unwire();typed='';locked=false;const n=qs[i];
-  const kp=keypad(d=>{if(locked||typed.length>=4)return;typed+=d;show()},()=>{if(locked)return;typed=typed.slice(0,-1);show()},check);
+  const kb=letterBoard(lang,c=>{if(locked||typed.length>=40)return;if(c===' '&&(!typed||typed.endsWith(' ')))return;typed+=c;show()},()=>{if(locked)return;typed=typed.slice(0,-1);show()},check);
   view().innerHTML=`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}"></span>`).join('')}</div>
-   <div class="row"><button class="btn big main" id="hear">🔊 Écouter</button></div>
-   <div class="answer" id="ans">&nbsp;</div><div class="fb" id="fb"></div>${kp.html}`;
-  unwire=kp.wire(view());$('hear').onclick=()=>speak(words(n),lang,.7);
+   <div class="row"><button class="btn big main" id="hear">🔊 Écouter</button>${digits?`<span class="q" style="font-size:52px;margin-left:10px">${n}</span>`:''}</div>
+   <div class="written${han?' han':''}" id="ans"><span id="typed"></span><span class="caret"></span></div><div class="fb" id="fb"></div>${kb.html}`;
+  unwire=kb.wire(view());$('hear').onclick=()=>speak(words(n),lang,.7);
   setTimeout(()=>speak(words(n),lang,.7),250)};
- const show=()=>{$('ans').textContent=typed||' '};
- function check(){if(locked){next();return}if(!typed)return;locked=true;const n=qs[i],right=+typed===n;if(right)ok++;beep(right);
-  const a=$('ans');a.classList.add(right?'ok':'no');
-  const w=lang==='zh-CN'?`<span class="han">${words(n)}</span> · ${NumWords.pinyin(n)}`:esc(words(n));
-  $('fb').innerHTML=`<div class="say ${right?'ok':'no'}">${right?'Bravo !':`C'était ${n}`}</div><div class="heard">${n} : ${w}</div><button class="btn main" id="nx">${i===N-1?'Fini ★':'Suivant ▶'}</button>`;
+ const show=()=>{$('typed').textContent=typed};
+ function check(){if(locked){next();return}if(!typed.trim())return;locked=true;const n=qs[i],right=NumWords.accepts(n,lang,typed);if(right)ok++;beep(right);
+  $('ans').classList.add(right?'ok':'no');
+  const w=han?`<span class="han">${words(n)}</span> <span class="pyn">${NumWords.pinyin(n)}</span>`:esc(words(n));
+  $('fb').innerHTML=`<div class="say ${right?'ok':'no'}">${right?'Bravo !':'Ça s\'écrit :'}</div><div class="model">${right?'':w}</div><div class="heard">${n}${right&&han?' · '+NumWords.pinyin(n):''}</div><button class="btn main" id="nx">${i===N-1?'Fini ★':'Suivant ▶'}</button>`;
   $('nx').onclick=next}
- function next(){i++;if(i<N)draw();else{if(unwire)unwire();endCard(ok,N,'dictee',id,()=>dicteeRound(lang,[lo,hi],N),'#dictee')}}
+ function next(){i++;if(i<N)draw();else{if(unwire)unwire();endCard(ok,N,'dictee',id,()=>dicteeRound(lang,[lo,hi],N,digits),'#dictee')}}
  draw()}
 
 /* ---------- 3. reading ---------- */
@@ -422,9 +457,9 @@ if(C){showTotal();route()} // without the content (no key yet), sync.js shows th
 </script>
 
 <script>
-const APP_RELEASE="1.0.0";
+const APP_RELEASE="1.1.0";
 const APP_DATE="2026-11-27";
-const APP_VERSION="202611270652";
+const APP_VERSION="202611270704";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
