@@ -150,7 +150,8 @@ main:empty{display:none}
 .recap small{font-family:var(--body);color:var(--accent);font-size:14px}
 .rangebox{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;font-weight:800}
 .rangebox input{font:inherit;font-family:var(--display);font-size:26px;width:110px;padding:6px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);text-align:center}
-.thumbs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.thumbs img{height:110px;border-radius:10px;border:1px solid var(--line)}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.thumbs img{height:110px;border-radius:10px;border:1px solid var(--line);display:block}
+.th{position:relative}.th button{position:absolute;top:-8px;right:-8px;width:32px;height:32px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-weight:800}
 .memo{font:inherit;width:100%;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);padding:10px 12px}
 /* end of a round */
 .party{background:var(--paper);border-radius:26px;padding:28px 20px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
@@ -578,30 +579,38 @@ async function putFile(path,b64,msg){const r=await fetch(`https://api.github.com
  headers:{Authorization:'Bearer '+syncKey(),Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({message:msg,content:b64})});
  if(!r.ok)throw new Error(r.status===403||r.status===404?"Cette clé ne peut pas écrire dans le dépôt des devoirs.":r.status===401?'Clé refusée ou expirée.':'Erreur GitHub '+r.status);}
 function sendHomework(){header('Envoyer des devoirs','#');
- view().innerHTML=`<p class="note" style="text-align:left;margin:0">Prends en photo une page de devoirs (ou choisis des captures d'écran), ajoute un mot si besoin, puis envoie. Les photos arrivent dans le dépôt privé des devoirs. Ensuite, dis à Claude « traite les devoirs » et il les ajoute à l'app.</p>
-  <label class="btn big main" style="align-self:center">📷 Choisir des photos<input type="file" id="files" accept="image/*" multiple hidden></label>
+ view().innerHTML=`<p class="note" style="text-align:left;margin:0">Ajoute autant de photos ou de captures d'écran que tu veux : chaque choix s'ajoute à la liste. Ajoute un mot si besoin, puis envoie tout d'un coup. Ensuite, dis à Claude « traite les devoirs ».</p>
+  <div class="row"><label class="btn big main">🖼️ Ajouter des photos<input type="file" id="files" accept="image/*" multiple hidden></label>
+   <label class="btn big">📷 Prendre une photo<input type="file" id="cam" accept="image/*" capture="environment" hidden></label></div>
+  <p class="heard" id="count" style="text-align:center;margin:0"></p>
   <div class="thumbs" id="thumbs"></div>
   <label class="sect" for="memo">Un mot pour Claude (facultatif)</label>
   <textarea id="memo" rows="3" class="memo" placeholder="Ex. : dictée de mots de l'école chinoise pour vendredi"></textarea>
   <div class="row"><button class="btn big ok" id="send" disabled>Envoyer</button></div><div class="fb" id="fb"></div>`;
- let files=[];
- $('files').onchange=e=>{files=[...e.target.files];$('thumbs').innerHTML=files.map(f=>`<img alt="" src="${URL.createObjectURL(f)}">`).join('');$('send').disabled=!files.length};
+ let files=[];// {f, url}
+ const draw=()=>{$('thumbs').innerHTML=files.map((x,j)=>`<span class="th"><img alt="Photo ${j+1}" src="${x.url}"><button data-x="${j}" aria-label="Retirer la photo ${j+1}">✕</button></span>`).join('');
+  $('count').textContent=files.length?`${files.length} photo${files.length>1?'s':''} prête${files.length>1?'s':''} à envoyer`:'';
+  const b=$('send');b.disabled=!files.length;b.textContent=files.length>1?`Envoyer les ${files.length} photos`:'Envoyer';
+  $('thumbs').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const x=files.splice(+b.dataset.x,1)[0];URL.revokeObjectURL(x.url);draw()})};
+ const add=e=>{for(const f of e.target.files)files.push({f,url:URL.createObjectURL(f)});e.target.value='';$('fb').innerHTML='';draw()};
+ $('files').onchange=add;$('cam').onchange=add;
  $('send').onclick=async()=>{if(!syncKey()){$('fb').innerHTML='<div class="say no">Aucune clé sur cet appareil.</div>';return}
   const b=$('send');b.disabled=true;const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15),dev=(localStorage.getItem('gsync.device')||'').replace(/[^\w-]+/g,'-').slice(0,20);
-  try{for(let j=0;j<files.length;j++){b.textContent=`Envoi ${j+1} sur ${files.length}…`;
-    await putFile(`inbox/${stamp}-${j+1}.jpg`,await shrink(files[j]),`Devoirs envoyés depuis l'app${dev?' ('+dev+')':''}`)}
+  const total=files.length;let sent=0;
+  try{while(files.length){b.textContent=`Envoi ${sent+1} sur ${total}…`;
+    await putFile(`inbox/${stamp}-${sent+1}.jpg`,await shrink(files[0].f),`Devoirs envoyés depuis l'app${dev?' ('+dev+')':''}`);
+    URL.revokeObjectURL(files.shift().url);sent++;draw();b.disabled=true}
    const memo=$('memo').value.trim();if(memo)await putFile(`inbox/${stamp}-note.txt`,btoa(unescape(encodeURIComponent(memo))),'Mot pour Claude');
-   beep(true);$('fb').innerHTML=`<div class="say ok">Envoyé !</div><div class="heard">${files.length} photo${files.length>1?'s':''} dans la boîte des devoirs. Dis à Claude « traite les devoirs ».</div>`;
-   files=[];$('thumbs').innerHTML='';$('memo').value='';b.textContent='Envoyer'}
-  catch(e){$('fb').innerHTML=`<div class="say no">Pas envoyé</div><div class="heard">${esc(e.message==='image'?"Une photo n'a pas pu être lue.":e.message||'Vérifie la connexion.')}</div>`;b.textContent='Réessayer';b.disabled=false}}}
+   beep(true);$('memo').value='';draw();$('fb').innerHTML=`<div class="say ok">Envoyé !</div><div class="heard">${sent} photo${sent>1?'s':''} dans la boîte des devoirs. Dis à Claude « traite les devoirs ».</div>`}
+  catch(e){draw();$('fb').innerHTML=`<div class="say no">${sent?`${sent} sur ${total} envoyée${sent>1?'s':''}`:'Pas envoyé'}</div><div class="heard">${esc(e.message==='image'?"Une photo n'a pas pu être lue.":e.message||'Vérifie la connexion.')} Les photos restantes sont gardées : appuie de nouveau sur Envoyer.</div>`}}}
 
 if(C){showTotal();route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="1.3.0";
+const APP_RELEASE="1.3.1";
 const APP_DATE="2026-11-27";
-const APP_VERSION="202611270732";
+const APP_VERSION="202611270751";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

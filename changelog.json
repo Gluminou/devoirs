@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.3.1",
+    "date": "2026-11-27",
+    "notes": [
+      "Envoyer des devoirs : chaque choix de photos s'ajoute à la liste (plusieurs photos à la fois, ou une par une avec l'appareil photo), on peut en retirer une, et si l'envoi coupe, les photos restantes sont gardées."
+    ]
+  },
+  {
     "version": "1.3.0",
     "date": "2026-11-27",
     "notes": [
