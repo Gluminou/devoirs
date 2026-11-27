@@ -6,10 +6,12 @@ Live at https://gluminou.github.io/devoirs/
 
 ## The four activities
 
-- **Prononciation**: a card shows a word (with pinyin for Mandarin, jyutping for Cantonese, and the French meaning). 🔊 reads it, 🎤 listens to her and says whether it matched, ⏺ records her voice so she can compare it with the model. A grown-up can always tap "C'était bien ✓". Decks in French, Mandarin, English and Cantonese.
+- **Mots** (pronunciation and spelling): each word list can be said (🗣️ Dire) or written (✏️ Écrire: the device says the word, she writes it, as in the English spelling tests and the French dictées). Lists: English spelling lists, French dictées of the week, mots outils, mots-nombres.
+- **Pronunciation detail**: a card shows a word (with pinyin for Mandarin, jyutping for Cantonese, and the French meaning). 🔊 reads it, 🎤 listens to her and says whether it matched, ⏺ records her voice so she can compare it with the model. A grown-up can always tap "C'était bien ✓". Decks in French, Mandarin, English and Cantonese.
 - **Dictée des nombres**: the device says a number in French, Mandarin or English and she writes it **in words** (in characters for Mandarin) on an on-screen keyboard, so no autocorrect gives the answer away. Accents count. French accepts the traditional spelling and the 1990 one with hyphens everywhere (vingt-et-un); English accepts "one hundred five" as well as "one hundred and five"; Mandarin accepts 两百 (liǎng bǎi) and 二百 (èr bǎi). She writes with the on-screen keyboard or, in **Stylet** mode, with the Apple Pencil straight into a box (iPadOS Scribble turns her handwriting into text). A setting can show the number in digits as a help. 🐢 says the number slowly, and the end of a round lists every number with what she wrote, the right spelling and a 🔊 to hear it again. Ranges chosen on screen (0 to 10, 0 to 20, 0 to 69, 0 to 100 by default), or any range from 0 to 1000 with "Choisir…". A right answer moves on by itself after a second; a wrong one waits so she can read the correction.
-- **Lecture**: lessons by sound, with syllables in alternating blue and red, as in CP books. Tap a tile or a word to hear it; "🎤 Je lis tout seul" lights each one in turn and listens.
-- **Mathématiques**: additions, subtractions, making 10, counting objects, comparing, number before and after, doubles. Ten questions per round.
+- **Lecture**: the Calimots textbook pages with her class's reading sheets, the "tableaux d'imprégnation" and the mots outils. Syllables in alternating blue and red and silent letters in grey, as in the book. Tap a tile or a word to hear it; "🎤 Je lis tout seul" lights each one in turn and listens. A ⏱ Chrono times the reading (lecture fluence) and keeps every time and the best one.
+- **Mathématiques**: additions with a missing number, tens and units (blocks), money (tap coins and a note to make a sum), short word problems read aloud, additions, subtractions, making 10, counting, comparing, number before and after, doubles. Ten questions per round.
+- **Cette semaine**: a card on the home screen lists the week's homework, each line opening the right exercise, with a tick box.
 
 Eight right answers out of ten earn a star. Stars are synced between devices.
 
@@ -31,7 +33,7 @@ In the private repo (adjust the path to this repo):
 2. `node ../devoirs/tools/check-content.mjs content.json` checks ids, pinyin with tone marks on every Mandarin card, jyutping on every Cantonese card, one syllable per character, known exercise types.
 3. `node ../devoirs/tools/content.mjs put content.json data.json devoirs-content`, then commit and push the private repo.
 
-Syllables are separated with `·` (middle dot): `ma·man`, `Le mou·ton est dans le sa·lon.`
+Syllables are separated with `·` (middle dot) and silent letters go in brackets, shown grey: `lou[p]`, `Lo·la est un[e] a·mi[e].` Reading sections: `lettres`, `syllabes`, `mots`, `phrases`, `texte`, each with an optional `title`. `chrono: true` puts the timer forward. Word decks: `write: true` opens them in writing mode; `group` sorts the lists. `week` is the home-screen card.
 
 ## Checks
 

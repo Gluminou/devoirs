@@ -9,8 +9,10 @@ const file = process.argv[2];
 if (!file) { console.error('node tools/check-content.mjs <content.json>'); process.exit(1); }
 const C = JSON.parse(readFileSync(file, 'utf8'));
 const LANGS = ['fr-FR', 'zh-CN', 'en-GB', 'zh-HK'];
-const TYPES = ['add', 'sub', 'comp', 'count', 'compare', 'next', 'prev', 'double'];
-const KINDS = ['syllabes', 'mots', 'phrases'];
+const TYPES = ['add', 'sub', 'comp', 'count', 'compare', 'next', 'prev', 'double', 'trou', 'dizaines', 'monnaie', 'probleme'];
+const KINDS = ['lettres', 'syllabes', 'mots', 'phrases', 'texte'];
+// Reading notation: "·" between syllables, [x] around a silent letter. Brackets must pair up and never nest.
+const badMarks = t => { let open = false; for (const ch of String(t)) { if (ch === '[') { if (open) return true; open = true; } else if (ch === ']') { if (!open) return true; open = false; } } return open || /\[\]|··/.test(t); };
 const HAN = /[㐀-鿿]/;
 const TONE = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/;
 const bad = [];
@@ -36,6 +38,7 @@ for (const d of C.flashcards || []) {
     cards++;
     const cw = `${w}, card "${c.id}"`;
     if (!c.t || !String(c.t).trim()) bad.push(`${cw}: no text`);
+    else if (badMarks(c.t)) bad.push(`${cw}: unbalanced [ ] or doubled ·`);
     if (d.lang === 'zh-CN') {
       if (!HAN.test(c.t)) bad.push(`${cw}: Mandarin card without characters`);
       if (!c.pron || !TONE.test(c.pron) && !/\b(ma|ba|ge|de|le|zi|men|you|xie|me|ne)\b/.test(c.pron)) bad.push(`${cw}: pinyin missing or without tone marks`);
@@ -61,6 +64,7 @@ for (const l of C.reading || []) {
   for (const s of l.sections) {
     if (!KINDS.includes(s.kind)) bad.push(`${w}: unknown section "${s.kind}"`);
     if (!Array.isArray(s.items) || !s.items.length || s.items.some(x => !String(x).trim())) bad.push(`${w}, ${s.kind}: empty item`);
+    for (const x of s.items || []) if (badMarks(x)) bad.push(`${w}, ${s.kind}: "${x}" has unbalanced [ ] or doubled ·`);
   }
 }
 
@@ -73,6 +77,14 @@ for (const e of (C.maths || {}).exercises || []) {
   if (!TYPES.includes(e.type)) bad.push(`maths "${e.id}": unknown type "${e.type}"`);
   if (!(e.max >= 2 && e.max <= 1000)) bad.push(`maths "${e.id}": max must be 2 to 1000`);
   if (!e.title) bad.push(`maths "${e.id}": no title`);
+}
+
+const W = C.week;
+if (W) {
+  if (!Array.isArray(W.items) || !W.items.length) bad.push('week: no items');
+  const routes = new Set([...(C.reading || []).map(l => '#lecture/' + l.id), ...(C.flashcards || []).map(d => '#flash/' + d.id),
+    ...((C.maths || {}).exercises || []).map(e => '#maths/' + e.id), '#dictee', '#lecture', '#flash', '#maths']);
+  for (const x of W.items || []) { if (!x.t) bad.push('week: item without text'); if (x.go && !routes.has(x.go)) bad.push(`week: "${x.t}" points to ${x.go}, which does not exist`); }
 }
 
 if (bad.length) { console.error('Content check failed:'); bad.forEach(b => console.error('  - ' + b)); process.exit(1); }
