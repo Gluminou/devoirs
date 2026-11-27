@@ -1,10 +1,13 @@
-// Checks the numbers written in words (numbers.js) against known answers.
+// Checks the numbers written in words (the numwords block in index.html) against known answers.
 //   node tools/test-numbers.mjs
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
 const box = {};
-runInNewContext(readFileSync(new URL('../numbers.js', import.meta.url), 'utf8'), { globalThis: box });
+const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const block = /<script id="numwords">([\s\S]*?)<\/script>/.exec(page);
+if (!block) { console.error('index.html has no <script id="numwords"> block'); process.exit(1); }
+runInNewContext(block[1], { globalThis: box });
 const N = box.NumWords;
 const cases = {
   'fr-FR': { 0: 'zéro', 1: 'un', 16: 'seize', 17: 'dix-sept', 21: 'vingt et un', 22: 'vingt-deux', 30: 'trente',

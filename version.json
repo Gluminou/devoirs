@@ -1,8 +1,10 @@
 {
-  "v": "202611270704",
-  "version": "1.1.0",
+  "v": "202611270711",
+  "version": "1.2.0",
   "date": "2026-11-27",
   "notes": [
-    "Dictée des nombres : Chloé écrit maintenant le nombre en lettres (en caractères chinois pour le mandarin) sur un clavier à l'écran, avec l'option d'afficher le nombre en chiffres."
+    "Dictée des nombres : correction du bouton ✓ qui ne réagissait pas et comptait tout faux (vieux fichier gardé en mémoire par l'iPad).",
+    "Nouveau mode ✏️ Stylet : écrire avec l'Apple Pencil directement dans la case.",
+    "Bouton 🐢 pour entendre le nombre lentement, et à la fin la liste des 10 nombres avec la réponse de Chloé, la bonne orthographe et 🔊 pour réécouter chacun."
   ]
 }
