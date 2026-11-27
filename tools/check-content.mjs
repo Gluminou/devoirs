@@ -39,6 +39,7 @@ for (const d of C.flashcards || []) {
     const cw = `${w}, card "${c.id}"`;
     if (!c.t || !String(c.t).trim()) bad.push(`${cw}: no text`);
     else if (badMarks(c.t)) bad.push(`${cw}: unbalanced [ ] or doubled ·`);
+    if (c.list != null && (typeof c.list !== 'string' || !c.list.trim())) bad.push(`${cw}: empty list name`);
     if (d.lang === 'zh-CN') {
       if (!HAN.test(c.t)) bad.push(`${cw}: Mandarin card without characters`);
       if (!c.pron || !TONE.test(c.pron) && !/\b(ma|ba|ge|de|le|zi|men|you|xie|me|ne)\b/.test(c.pron)) bad.push(`${cw}: pinyin missing or without tone marks`);
@@ -70,6 +71,7 @@ for (const l of C.reading || []) {
 
 const D = C.dictee || {};
 for (const l of D.langs || []) if (!['fr-FR', 'zh-CN', 'en-GB'].includes(l)) bad.push(`dictee: language "${l}" has no numbers in words`);
+if (D.start && (!Array.isArray(D.start) || D.start.length !== 2 || D.start[0] < 0 || D.start[1] > 1000 || D.start[0] >= D.start[1])) bad.push(`dictee: bad start range ${JSON.stringify(D.start)}`);
 for (const r of D.ranges || []) if (!Array.isArray(r) || r.length !== 2 || r[0] < 0 || r[1] > 1000 || r[0] >= r[1]) bad.push(`dictee: bad range ${JSON.stringify(r)}`);
 
 ids((C.maths || {}).exercises, 'maths');

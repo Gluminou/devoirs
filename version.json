@@ -1,11 +1,9 @@
 {
-  "v": "202611270815",
-  "version": "1.4.0",
+  "v": "202611270826",
+  "version": "1.5.0",
   "date": "2026-11-27",
   "notes": [
-    "Les vrais devoirs de Chloé : pages du manuel Calimots, fiches de lecture, tableaux d'imprégnation avec chrono, mots outils.",
-    "Mots à écrire : spelling lists 1 à 10, dictées de la classe, mots-nombres.",
-    "Maths : additions à trous, dizaines et unités, monnaie, petits problèmes.",
-    "Sur l'accueil, la carte « Cette semaine »."
+    "Mots : un seul paquet Français et un seul English, avec une liste par leçon (ou tout mélangé) ; plus de traduction dans les spelling lists ; les dictées gardent seulement les mots.",
+    "Dictée des nombres : on choisit simplement de quel nombre à quel nombre."
   ]
 }

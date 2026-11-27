@@ -136,6 +136,7 @@ main:empty{display:none}
 .kbd button small{font-family:var(--body);font-size:12px;color:var(--muted);font-weight:700}
 .kbd .space{flex:4 1 0;max-width:260px;font-family:var(--body);font-size:16px;color:var(--muted)}
 .kbd .wide{flex:1.6 1 0;max-width:110px}
+.chips.lists{margin-top:-4px}.chips.lists .chip{min-height:40px;padding:6px 12px;font-size:15px}
 .kbd .go{background:var(--ok);border-color:var(--ok);color:#fff}
 
 .kbd button:active,.pad button:active,.btn:active{transform:scale(.95);filter:brightness(.92)}
@@ -399,18 +400,26 @@ const canWrite=l=>!!KEYS[l]&&!isHan(l);
 function flashMenu(){header('Mots et prononciation','#');
  const grp=d=>d.group||`${LANGS[d.lang].flag} ${LANGS[d.lang].name}${LANGS[d.lang].sub?' · '+LANGS[d.lang].sub:''}`;
  view().innerHTML=groups(C.flashcards.map(d=>Object.assign({},d,{group:grp(d)})),'').map(([g,ds])=>`<p class="sect">${esc(g)}</p>
-  <div class="list">${ds.map(d=>{const s=stars('flash',d.id)+stars('flash',d.id+'-ecrire');return `<button class="item" data-id="${esc(d.id)}"><span class="ic">${d.icon||d.cards[0].emoji||'🗣️'}</span><span class="tx"><b class="${isHan(d.lang)?'han':''}">${esc(d.title)}</b><small>${[d.cards.length+' mots',d.week?'semaine '+d.week:'',s?'⭐ '+s:''].filter(Boolean).join(' · ')}</small></span></button>`}).join('')}</div>`).join('')+
+  <div class="list">${ds.map(d=>{let s=0;for(let k=0;k<localStorage.length;k++){const n=localStorage.key(k)||'';if(n===starKey('flash',d.id)||n.startsWith(starKey('flash',d.id)+'.')||n===starKey('flash',d.id+'-ecrire'))s+=+store.get(n,0)||0}const nl=listsOf(d).length;return `<button class="item" data-id="${esc(d.id)}"><span class="ic">${d.icon||d.cards[0].emoji||'🗣️'}</span><span class="tx"><b class="${isHan(d.lang)?'han':''}">${esc(d.title)}</b><small>${[d.cards.length+' mots',nl>1?nl+' listes':'',s?'⭐ '+s:''].filter(Boolean).join(' · ')}</small></span></button>`}).join('')}</div>`).join('')+
   `<p class="note">🗣️ Dire : écoute le mot, puis appuie sur 🎤 et répète-le. ✏️ Écrire : écoute le mot et écris-le (dictée, spelling test).</p>`;
  view().querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>go('#flash/'+b.dataset.id))}
 
-function flashDeck(id){const d=C.flashcards.find(x=>x.id===id);if(!d)return go('#flash');
- if(canWrite(d.lang)&&store.get('devoirs.flash.mode.'+d.id,d.write?'ecrire':'dire')==='ecrire')return writeDeck(d);
+/* A deck can hold several lists (one per lesson: "Spelling list 10", "Dictée semaine 6"...). She practises one list, or a mix of all. */
+const MIX='__tout';
+function listsOf(d){const l=[];d.cards.forEach(c=>{if(c.list&&!l.includes(c.list))l.push(c.list)});return l}
+function pickList(d){const ls=listsOf(d);if(!ls.length)return{d,key:d.id};let cur=store.get('devoirs.flash.list.'+d.id,ls[0]);if(cur!==MIX&&!ls.includes(cur))cur=ls[0];
+ const cards=cur===MIX?d.cards.slice().sort(()=>Math.random()-.5).slice(0,10):d.cards.filter(c=>c.list===cur);
+ return{d:Object.assign({},d,{cards}),cur,ls,key:d.id+'.'+(cur===MIX?'tout':cur.toLowerCase().replace(/[^a-z0-9]+/g,'-'))}}
+function listChips(p){return p.ls&&p.ls.length>1?`<div class="chips lists">${p.ls.map(l=>`<button class="chip" data-list="${esc(l)}" aria-pressed="${l===p.cur}">${esc(l)}</button>`).join('')}<button class="chip" data-list="${MIX}" aria-pressed="${p.cur===MIX}">🔀 Tout mélangé</button></div>`:''}
+function wireLists(d){view().querySelectorAll('[data-list]').forEach(b=>b.onclick=()=>{store.set('devoirs.flash.list.'+d.id,b.dataset.list);if(leave){leave();leave=null}flashDeck(d.id)})}
+function flashDeck(id){const full=C.flashcards.find(x=>x.id===id);if(!full)return go('#flash');const P=pickList(full),d=P.d;
+ if(canWrite(d.lang)&&store.get('devoirs.flash.mode.'+d.id,d.write?'ecrire':'dire')==='ecrire')return writeDeck(d,P);
  header(d.title,'#flash');$('title').classList.toggle('han',isHan(d.lang));
  const cards=d.cards.slice();let i=0;const res=[];let help=store.get('devoirs.help.'+d.lang,true);let clip=null;
  leave=()=>{$('title').classList.remove('han');if(clip)URL.revokeObjectURL(clip)};
  const draw=()=>{const c=cards[i];const han=isHan(d.lang);
   view().innerHTML=`${voiceWarning(d.lang)}
-  ${modeChips(d,'dire')}
+  ${modeChips(d,'dire')}${listChips(P)}
   <div class="card"><div class="emoji">${esc(c.emoji||'')}</div><div class="word${han?' han':''}">${sylHTML(c.t)}</div>
    ${c.pron?`<div class="pron" ${help?'':'hidden'}>${esc(c.pron)}</div>`:''}${c.fr?`<div class="trans" ${help?'':'hidden'}>${esc(c.fr)}</div>`:''}</div>
   <div class="row"><button class="btn big" id="hear">🔊 Écouter</button><button class="btn big main" id="mic">🎤 À toi !</button>${canRecord?'<button class="btn big" id="rec">⏺ M\'enregistrer</button>':''}</div>
@@ -443,20 +452,20 @@ function flashDeck(id){const d=C.flashcards.find(x=>x.id===id);if(!d)return go('
    catch(e){fb.innerHTML=`<div class="heard">${micError('not-allowed')}</div>`}
    finally{if($('rec')){$('rec').textContent='⏺ M\'enregistrer';$('rec').classList.remove('rec')}}};
   $('prev').onclick=()=>{if(i){i--;draw()}};
-  $('next').onclick=()=>{if(res[i]==null)res[i]=false;if(i<cards.length-1){i++;draw()}else endCard(res.filter(x=>x).length,cards.length,'flash',d.id,()=>{i=0;res.length=0;draw()},'#flash')};
-  const h=$('help');if(h)h.onclick=()=>{help=!help;store.set('devoirs.help.'+d.lang,help);draw()};wireModes(d)};
+  $('next').onclick=()=>{if(res[i]==null)res[i]=false;if(i<cards.length-1){i++;draw()}else endCard(res.filter(x=>x).length,cards.length,'flash',P.key,()=>{i=0;res.length=0;draw()},'#flash')};
+  const h=$('help');if(h)h.onclick=()=>{help=!help;store.set('devoirs.help.'+d.lang,help);draw()};wireModes(d);wireLists(d)};
  draw()}
 function modeChips(d,cur){return canWrite(d.lang)?`<div class="chips"><button class="chip" data-mode="dire" aria-pressed="${cur==='dire'}">🗣️ Dire</button><button class="chip" data-mode="ecrire" aria-pressed="${cur==='ecrire'}">✏️ Écrire</button></div>`:''}
 function wireModes(d){view().querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{store.set('devoirs.flash.mode.'+d.id,b.dataset.mode);if(leave){leave();leave=null}flashDeck(d.id)})}
 
 /* Writing a word list: the device says each word, she writes it (spelling test, dictée de mots). */
-function writeDeck(d){header(d.title,'#flash');
+function writeDeck(d,P){header(d.title,'#flash');
  const lang=d.lang,cards=d.cards.slice().sort(()=>Math.random()-.5),N=cards.length;let pen=store.get('devoirs.dictee.pen',false);
  let i=0,typed='',ok=0,locked=false,unwire=null;const log=[];
  leave=()=>{if(unwire)unwire()};
  const draw=()=>{if(unwire)unwire();unwire=null;typed='';locked=false;const c=cards[i],say=c.say||plain(c.t);
   const kb=pen?null:letterBoard(lang,ch=>{if(locked||typed.length>=40)return;if(ch===' '&&(!typed||typed.endsWith(' ')))return;typed+=ch;$('typed').textContent=typed},()=>{if(locked)return;typed=typed.slice(0,-1);$('typed').textContent=typed},check);
-  view().innerHTML=`${modeChips(d,'ecrire')}${voiceWarning(lang)}
+  view().innerHTML=`${modeChips(d,'ecrire')}${listChips(P)}${voiceWarning(lang)}
    <div class="dots">${cards.map((_,j)=>`<span class="dot${j===i?' cur':j<i?(log[j].right?' ok':' no'):''}"></span>`).join('')}</div>
    <div class="row">${c.emoji&&d.showEmoji!==false?`<span class="emoji" style="font-size:52px">${esc(c.emoji)}</span>`:''}<button class="btn big main" id="hear">🔊 Écouter</button><button class="btn big" id="slow">🐢 Lentement</button></div>
    ${c.fr&&lang!=='fr-FR'?`<p class="heard" style="text-align:center;margin:0">${esc(c.fr)}</p>`:''}
@@ -469,13 +478,13 @@ function writeDeck(d){header(d.title,'#flash');
   $('hear').onclick=()=>speak(say,lang,.7);$('slow').onclick=()=>speak(say,lang,.45);
   $('penmode').onclick=()=>{pen=!pen;store.set('devoirs.dictee.pen',pen);draw()};
   if(pen){const f=$('pen');f.addEventListener('input',()=>{typed=f.value});f.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}});$('penok').onclick=check;$('penclear').onclick=()=>{if(locked)return;f.value='';typed=''}}
-  wireModes(d);setTimeout(()=>speak(say,lang,.7),250)};
+  wireModes(d);wireLists(d);setTimeout(()=>speak(say,lang,.7),250)};
  const norm=t=>String(t||'').toLowerCase().replace(/[’]/g,"'").replace(/\s+/g,' ').trim();
  function check(){if(locked){next();return}if(pen)typed=$('pen').value;if(!typed.trim())return;locked=true;const c=cards[i],want=plain(c.t),right=norm(typed)===norm(want)||(c.alt||[]).some(a=>norm(a)===norm(typed));
   log.push({t:want,typed,right});if(right)ok++;beep(right);($('ans')||$('pen')).classList.add(right?'ok':'no');if(pen)$('pen').readOnly=true;
   $('fb').innerHTML=`<div class="say ${right?'ok':'no'}">${right?'Bravo !':'Ça s\'écrit :'}</div>${right?'':`<div class="model">${esc(want)}</div><button class="btn main" id="nx">${i===N-1?'Fini ★':'Suivant ▶'}</button>`}`;
   if(right){const at=i;setTimeout(()=>{if(i===at&&locked&&document.body.contains($('fb')))next()},1100)}else $('nx').onclick=next}
- function next(){i++;if(i<N)draw();else{if(unwire)unwire();endCard(ok,N,'flash',d.id+'-ecrire',()=>writeDeck(d),'#flash',
+ function next(){i++;if(i<N)draw();else{if(unwire)unwire();endCard(ok,N,'flash',P.key+'-ecrire',()=>{const Q=pickList(C.flashcards.find(x=>x.id===d.id));writeDeck(Q.d,Q)},'#flash',
   `<table class="recap"><thead><tr><th></th><th>Écrit</th><th>Ça s'écrit</th></tr></thead><tbody>${log.map(x=>`<tr class="${x.right?'ok':'no'}"><td><button class="btn" data-w="${esc(x.t)}" aria-label="Réécouter">🔊</button></td><td>${x.right?'✓ ':'✗ '}${esc(x.typed)}</td><td>${esc(x.t)}</td></tr>`).join('')}</tbody></table>`);
   view().querySelectorAll('.recap [data-w]').forEach(b=>b.onclick=()=>speak(b.dataset.w,lang,.7))}}
  draw()}
@@ -503,12 +512,12 @@ function letterBoard(lang,onKey,onBack,onOk){const K=KEYS[lang],han=isHan(lang);
   document.addEventListener('keydown',kd);return()=>document.removeEventListener('keydown',kd)}}}
 
 function dictee(){header('Dictée des nombres','#');
- const D=C.dictee||{},langs=(D.langs||['fr-FR']).filter(l=>KEYS[l]),ranges=D.ranges||[[0,20]],N=D.count||10;
+ const D=C.dictee||{},langs=(D.langs||['fr-FR']).filter(l=>KEYS[l]),N=D.count||10;
  let lang=store.get('devoirs.dictee.lang',langs[0]);if(!langs.includes(lang))lang=langs[0];
- let ri=store.get('devoirs.dictee.range',0);if(ri!=='custom')ri=Math.min(+ri||0,ranges.length-1);let custom=store.get('devoirs.dictee.custom',[0,100]);let digits=store.get('devoirs.dictee.digits',false),pen=store.get('devoirs.dictee.pen',false);
+ let custom=store.get('devoirs.dictee.custom',D.start||[0,20]);let digits=store.get('devoirs.dictee.digits',false),pen=store.get('devoirs.dictee.pen',false);
  view().innerHTML=`<p class="sect">Dans quelle langue ?</p><div class="chips" id="langs">${langs.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${l===lang}">${LANGS[l].flag} <span class="${isHan(l)?'han':''}">${esc(LANGS[l].name)}</span>${l==='zh-CN'?' <small>zhōngwén</small>':''}</button>`).join('')}</div>
-  <p class="sect">Quels nombres ?</p><div class="chips" id="ranges">${ranges.map((r,j)=>`<button class="chip" data-r="${j}" aria-pressed="${j===ri}">${r[0]} à ${r[1]}</button>`).join('')}<button class="chip" data-r="custom" aria-pressed="${ri==='custom'}">Choisir…</button></div>
-  <div class="rangebox" id="rangebox" ${ri==='custom'?'':'hidden'}><label>De <input type="number" id="rlo" inputmode="numeric" min="0" max="999" value="${custom[0]}"></label><label>à <input type="number" id="rhi" inputmode="numeric" min="1" max="1000" value="${custom[1]}"></label><span class="heard" id="rmsg"></span></div>
+  <p class="sect">Quels nombres ?</p>
+  <div class="rangebox" id="rangebox"><label>De <input type="number" id="rlo" inputmode="numeric" min="0" max="999" value="${custom[0]}"></label><label>à <input type="number" id="rhi" inputmode="numeric" min="1" max="1000" value="${custom[1]}"></label><span class="heard" id="rmsg"></span></div>
   <p class="sect">Comment écrire ?</p><div class="chips"><button class="chip" id="mKeys" aria-pressed="${!pen}">⌨️ Clavier</button><button class="chip" id="mPen" aria-pressed="${pen}">✏️ Stylet</button></div>
   <p class="sect">Aide</p><div class="chips"><button class="chip" id="digits" aria-pressed="${digits}">Montrer le nombre en chiffres</button></div>
   <div class="row" style="margin-top:12px"><button class="btn main big" id="start">C'est parti !</button></div>
@@ -516,14 +525,13 @@ function dictee(){header('Dictée des nombres','#');
   <p class="note" id="how"></p>`;
  const refresh=()=>{$('vw').innerHTML=voiceWarning(lang);$('how').textContent=(lang==='zh-CN'?"L'appareil dit un nombre. Écris-le en caractères chinois, puis appuie sur ✓. 🔊 le redit.":"L'appareil dit un nombre. Écris-le en lettres, puis appuie sur ✓. 🔊 le redit.")+(pen?" Avec le stylet : écris directement dans la case avec l'Apple Pencil, l'iPad transforme ton écriture en texte (fonction Griffonner).":"")};refresh();
  view().querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lang=b.dataset.l;store.set('devoirs.dictee.lang',lang);view().querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b));refresh()});
- view().querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ri=b.dataset.r==='custom'?'custom':+b.dataset.r;store.set('devoirs.dictee.range',ri);view().querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('rangebox').hidden=ri!=='custom'});
  const readCustom=()=>{const lo=Math.round(+$('rlo').value),hi=Math.round(+$('rhi').value);
   if(!Number.isFinite(lo)||!Number.isFinite(hi)||lo<0||hi>1000||lo>=hi){$('rmsg').textContent='Entre deux nombres de 0 à 1000, le premier plus petit.';return null}
   $('rmsg').textContent=`${hi-lo+1} nombres`;custom=[lo,hi];store.set('devoirs.dictee.custom',custom);return custom};
- ['rlo','rhi'].forEach(k=>$(k).addEventListener('input',readCustom));
+ ['rlo','rhi'].forEach(k=>$(k).addEventListener('input',readCustom));readCustom();
  const setPen=v=>{pen=v;store.set('devoirs.dictee.pen',v);$('mKeys').setAttribute('aria-pressed',!v);$('mPen').setAttribute('aria-pressed',v);refresh()};$('mKeys').onclick=()=>setPen(false);$('mPen').onclick=()=>setPen(true);
  $('digits').onclick=()=>{digits=!digits;store.set('devoirs.dictee.digits',digits);$('digits').setAttribute('aria-pressed',digits)};
- $('start').onclick=()=>{const r=ri==='custom'?readCustom():ranges[ri];if(r)dicteeRound(lang,r,N,digits,pen)}}
+ $('start').onclick=()=>{const r=readCustom();if(r)dicteeRound(lang,r,N,digits,pen)}}
 
 function dicteeRound(lang,[lo,hi],N,digits,pen){
  const pool=[];for(let n=lo;n<=hi;n++)pool.push(n);for(let k=pool.length-1;k>0;k--){const j=rnd(0,k);[pool[k],pool[j]]=[pool[j],pool[k]]}
@@ -720,9 +728,9 @@ if(C){showTotal();route()} // without the content (no key yet), sync.js shows th
 </script>
 
 <script>
-const APP_RELEASE="1.4.0";
+const APP_RELEASE="1.5.0";
 const APP_DATE="2026-11-27";
-const APP_VERSION="202611270815";
+const APP_VERSION="202611270826";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

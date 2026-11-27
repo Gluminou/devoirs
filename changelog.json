@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.5.0",
+    "date": "2026-11-27",
+    "notes": [
+      "Mots : un seul paquet Français et un seul English, avec une liste par leçon (ou tout mélangé) ; plus de traduction dans les spelling lists ; les dictées gardent seulement les mots.",
+      "Dictée des nombres : on choisit simplement de quel nombre à quel nombre."
+    ]
+  },
+  {
     "version": "1.4.0",
     "date": "2026-11-27",
     "notes": [
