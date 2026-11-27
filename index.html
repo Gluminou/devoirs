@@ -148,6 +148,10 @@ main:empty{display:none}
 .recap td:first-child{width:60px}.recap .btn{min-height:44px;padding:4px 10px;font-size:18px}
 .recap tr.ok td:nth-child(3){color:var(--ok)}.recap tr.no td:nth-child(3){color:var(--bad)}
 .recap small{font-family:var(--body);color:var(--accent);font-size:14px}
+.rangebox{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;font-weight:800}
+.rangebox input{font:inherit;font-family:var(--display);font-size:26px;width:110px;padding:6px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);text-align:center}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.thumbs img{height:110px;border-radius:10px;border:1px solid var(--line)}
+.memo{font:inherit;width:100%;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);padding:10px 12px}
 /* end of a round */
 .party{background:var(--paper);border-radius:26px;padding:28px 20px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
 .party .bigstar{font-size:80px;color:var(--star);line-height:1;animation:pop .5s ease-out}
@@ -340,13 +344,15 @@ function route(){if(leave){leave();leave=null}if(!C)return;
  else if(a==='dictee')dictee();
  else if(a==='lecture')b?lecture(b):lectureMenu();
  else if(a==='maths')b?maths(b):mathsMenu();
+ else if(a==='envoyer')sendHomework();
  else home()}
 window.addEventListener('hashchange',route);
 
 function home(){header('Mes devoirs','');
  const T=[['flash','🗣️','Prononciation','Écouter et répéter','--t-flash'],['dictee','🔢','Dictée des nombres','Écouter et écrire','--t-dictee'],['lecture','📖','Lecture','Lire à voix haute','--t-lecture'],['maths','➕','Mathématiques','Calculer','--t-maths']];
  view().innerHTML=`${C.child?`<p class="hello">Bonjour ${esc(C.child)} ! Qu'est-ce qu'on fait aujourd'hui ?</p>`:''}
- <div class="tiles">${T.map(t=>`<button class="tile" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b><br><small>${t[3]}</small></span></button>`).join('')}</div>`;
+ <div class="tiles">${T.map(t=>`<button class="tile" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b><br><small>${t[3]}</small></span></button>`).join('')}</div>
+ <div class="row"><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs (parents)</button></div>`;
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 
 function endCard(ok,n,area,id,again,backTo,extra){
@@ -432,9 +438,10 @@ function letterBoard(lang,onKey,onBack,onOk){const K=KEYS[lang],han=isHan(lang);
 function dictee(){header('Dictée des nombres','#');
  const D=C.dictee||{},langs=(D.langs||['fr-FR']).filter(l=>KEYS[l]),ranges=D.ranges||[[0,20]],N=D.count||10;
  let lang=store.get('devoirs.dictee.lang',langs[0]);if(!langs.includes(lang))lang=langs[0];
- let ri=Math.min(store.get('devoirs.dictee.range',0),ranges.length-1);let digits=store.get('devoirs.dictee.digits',false),pen=store.get('devoirs.dictee.pen',false);
+ let ri=store.get('devoirs.dictee.range',0);if(ri!=='custom')ri=Math.min(+ri||0,ranges.length-1);let custom=store.get('devoirs.dictee.custom',[0,100]);let digits=store.get('devoirs.dictee.digits',false),pen=store.get('devoirs.dictee.pen',false);
  view().innerHTML=`<p class="sect">Dans quelle langue ?</p><div class="chips" id="langs">${langs.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${l===lang}">${LANGS[l].flag} <span class="${isHan(l)?'han':''}">${esc(LANGS[l].name)}</span>${l==='zh-CN'?' <small>zhōngwén</small>':''}</button>`).join('')}</div>
-  <p class="sect">Quels nombres ?</p><div class="chips" id="ranges">${ranges.map((r,j)=>`<button class="chip" data-r="${j}" aria-pressed="${j===ri}">${r[0]} à ${r[1]}</button>`).join('')}</div>
+  <p class="sect">Quels nombres ?</p><div class="chips" id="ranges">${ranges.map((r,j)=>`<button class="chip" data-r="${j}" aria-pressed="${j===ri}">${r[0]} à ${r[1]}</button>`).join('')}<button class="chip" data-r="custom" aria-pressed="${ri==='custom'}">Choisir…</button></div>
+  <div class="rangebox" id="rangebox" ${ri==='custom'?'':'hidden'}><label>De <input type="number" id="rlo" inputmode="numeric" min="0" max="999" value="${custom[0]}"></label><label>à <input type="number" id="rhi" inputmode="numeric" min="1" max="1000" value="${custom[1]}"></label><span class="heard" id="rmsg"></span></div>
   <p class="sect">Comment écrire ?</p><div class="chips"><button class="chip" id="mKeys" aria-pressed="${!pen}">⌨️ Clavier</button><button class="chip" id="mPen" aria-pressed="${pen}">✏️ Stylet</button></div>
   <p class="sect">Aide</p><div class="chips"><button class="chip" id="digits" aria-pressed="${digits}">Montrer le nombre en chiffres</button></div>
   <div class="row" style="margin-top:12px"><button class="btn main big" id="start">C'est parti !</button></div>
@@ -442,10 +449,14 @@ function dictee(){header('Dictée des nombres','#');
   <p class="note" id="how"></p>`;
  const refresh=()=>{$('vw').innerHTML=voiceWarning(lang);$('how').textContent=(lang==='zh-CN'?"L'appareil dit un nombre. Écris-le en caractères chinois, puis appuie sur ✓. 🔊 le redit.":"L'appareil dit un nombre. Écris-le en lettres, puis appuie sur ✓. 🔊 le redit.")+(pen?" Avec le stylet : écris directement dans la case avec l'Apple Pencil, l'iPad transforme ton écriture en texte (fonction Griffonner).":"")};refresh();
  view().querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lang=b.dataset.l;store.set('devoirs.dictee.lang',lang);view().querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b));refresh()});
- view().querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ri=+b.dataset.r;store.set('devoirs.dictee.range',ri);view().querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ view().querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ri=b.dataset.r==='custom'?'custom':+b.dataset.r;store.set('devoirs.dictee.range',ri);view().querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('rangebox').hidden=ri!=='custom'});
+ const readCustom=()=>{const lo=Math.round(+$('rlo').value),hi=Math.round(+$('rhi').value);
+  if(!Number.isFinite(lo)||!Number.isFinite(hi)||lo<0||hi>1000||lo>=hi){$('rmsg').textContent='Entre deux nombres de 0 à 1000, le premier plus petit.';return null}
+  $('rmsg').textContent=`${hi-lo+1} nombres`;custom=[lo,hi];store.set('devoirs.dictee.custom',custom);return custom};
+ ['rlo','rhi'].forEach(k=>$(k).addEventListener('input',readCustom));
  const setPen=v=>{pen=v;store.set('devoirs.dictee.pen',v);$('mKeys').setAttribute('aria-pressed',!v);$('mPen').setAttribute('aria-pressed',v);refresh()};$('mKeys').onclick=()=>setPen(false);$('mPen').onclick=()=>setPen(true);
  $('digits').onclick=()=>{digits=!digits;store.set('devoirs.dictee.digits',digits);$('digits').setAttribute('aria-pressed',digits)};
- $('start').onclick=()=>dicteeRound(lang,ranges[ri],N,digits,pen)}
+ $('start').onclick=()=>{const r=ri==='custom'?readCustom():ranges[ri];if(r)dicteeRound(lang,r,N,digits,pen)}}
 
 function dicteeRound(lang,[lo,hi],N,digits,pen){
  const pool=[];for(let n=lo;n<=hi;n++)pool.push(n);for(let k=pool.length-1;k>0;k--){const j=rnd(0,k);[pool[k],pool[j]]=[pool[j],pool[k]]}
@@ -470,8 +481,9 @@ function dicteeRound(lang,[lo,hi],N,digits,pen){
   locked=true;log.push({n,typed,right});if(right)ok++;beep(right);
   box().classList.add(right?'ok':'no');if(pen)$('pen').readOnly=true;
   const w=han?`<span class="han">${words(n)}</span> <span class="pyn">${NumWords.pinyin(n)}</span>`:esc(words(n));
-  $('fb').innerHTML=`<div class="say ${right?'ok':'no'}">${right?'Bravo !':'Ça s\'écrit :'}</div><div class="model">${right?'':w}</div><div class="heard">${n}${right&&han?' · '+NumWords.pinyin(n):''}</div><button class="btn main" id="nx">${i===N-1?'Fini ★':'Suivant ▶'}</button>`;
-  $('nx').onclick=next}
+  $('fb').innerHTML=`<div class="say ${right?'ok':'no'}">${right?'Bravo !':'Ça s\'écrit :'}</div><div class="model">${right?'':w}</div><div class="heard">${n}${right&&han?' · '+NumWords.pinyin(n):''}</div>${right?'':`<button class="btn main" id="nx">${i===N-1?'Fini ★':'Suivant ▶'}</button>`}`;
+  if(right)autoNext();else $('nx').onclick=next}
+ function autoNext(){const at=i;setTimeout(()=>{if(i===at&&locked&&document.body.contains($('fb')))next()},1100)}
  function next(){i++;if(i<N)draw();else{if(unwire)unwire();endCard(ok,N,'dictee',id,()=>dicteeRound(lang,[lo,hi],N,digits,pen),'#dictee',recap())}}
  function recap(){return `<table class="recap"><thead><tr><th></th><th>Nombre</th><th>Écrit</th><th>Ça s'écrit</th></tr></thead><tbody>${log.map((x,j)=>`<tr class="${x.right?'ok':'no'}"><td><button class="btn" data-n="${x.n}" aria-label="Réécouter ${x.n}">🔊</button></td><td>${x.n}</td><td class="${han?'han':''}">${x.right?'✓ ':'✗ '}${esc(x.typed)}</td><td class="${han?'han':''}">${esc(words(x.n))}${han?`<br><small>${NumWords.pinyin(x.n)}</small>`:''}</td></tr>`).join('')}</tbody></table>`}
  draw()}
@@ -547,18 +559,49 @@ function maths(id){const E=((C.maths||{}).exercises||[]).find(x=>x.id===id);if(!
  function answer(v){if(locked){next();return}if(v===''||v==null)return;locked=true;const q=qs[i],right=String(v)===String(q.a);if(right)ok++;beep(right);
   if(q.cmp)$('qq').textContent=q.q.replace('?',v);else $('ans').classList.add(right?'ok':'no');
   const full=q.cmp?q.q.replace('?',q.a):q.q?q.q.replace('?',q.a):String(q.a);
-  $('fb').innerHTML=`<div class="say ${right?'ok':'no'}">${right?'Bravo !':'Pas tout à fait'}</div>${right?'':`<div class="heard">La réponse : <b>${esc(full)}</b></div>`}<button class="btn main" id="nx">${i===N-1?'Fini ★':'Suivant ▶'}</button>`;
-  $('nx').onclick=next}
+  $('fb').innerHTML=`<div class="say ${right?'ok':'no'}">${right?'Bravo !':'Pas tout à fait'}</div>${right?'':`<div class="heard">La réponse : <b>${esc(full)}</b></div>`}${right?'':`<button class="btn main" id="nx">${i===N-1?'Fini ★':'Suivant ▶'}</button>`}`;
+  if(right)autoNext();else $('nx').onclick=next}
+ function autoNext(){const at=i;setTimeout(()=>{if(i===at&&locked&&document.body.contains($('fb')))next()},1100)}
  function next(){i++;if(i<qs.length)draw();else{if(unwire)unwire();endCard(ok,qs.length,'maths',E.id,()=>maths(id),'#maths')}}
  draw()}
+
+
+/* ---------- parents: send photos of homework ---------- */
+/* Photos go into inbox/ of the private repo Gluminou/devoirs-data, with the device's sync key.
+   Claude reads them from there, turns them into cards, lessons or exercises, then moves them to inbox/done/. */
+function syncKey(){try{if(localStorage.getItem('gsync.off.devoirs'))return '';return localStorage.getItem('gsync.key.devoirs')||localStorage.getItem('gsync.key')||''}catch(e){return ''}}
+function shrink(file,max=2000){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),img=new Image();
+ img.onload=()=>{const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+  c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  res(c.toDataURL('image/jpeg',.85).split(',')[1])};img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('image'))};img.src=url})}
+async function putFile(path,b64,msg){const r=await fetch(`https://api.github.com/repos/${window.appSync?appSync.repo:'Gluminou/devoirs-data'}/contents/${path}`,{method:'PUT',
+ headers:{Authorization:'Bearer '+syncKey(),Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({message:msg,content:b64})});
+ if(!r.ok)throw new Error(r.status===403||r.status===404?"Cette clé ne peut pas écrire dans le dépôt des devoirs.":r.status===401?'Clé refusée ou expirée.':'Erreur GitHub '+r.status);}
+function sendHomework(){header('Envoyer des devoirs','#');
+ view().innerHTML=`<p class="note" style="text-align:left;margin:0">Prends en photo une page de devoirs (ou choisis des captures d'écran), ajoute un mot si besoin, puis envoie. Les photos arrivent dans le dépôt privé des devoirs. Ensuite, dis à Claude « traite les devoirs » et il les ajoute à l'app.</p>
+  <label class="btn big main" style="align-self:center">📷 Choisir des photos<input type="file" id="files" accept="image/*" multiple hidden></label>
+  <div class="thumbs" id="thumbs"></div>
+  <label class="sect" for="memo">Un mot pour Claude (facultatif)</label>
+  <textarea id="memo" rows="3" class="memo" placeholder="Ex. : dictée de mots de l'école chinoise pour vendredi"></textarea>
+  <div class="row"><button class="btn big ok" id="send" disabled>Envoyer</button></div><div class="fb" id="fb"></div>`;
+ let files=[];
+ $('files').onchange=e=>{files=[...e.target.files];$('thumbs').innerHTML=files.map(f=>`<img alt="" src="${URL.createObjectURL(f)}">`).join('');$('send').disabled=!files.length};
+ $('send').onclick=async()=>{if(!syncKey()){$('fb').innerHTML='<div class="say no">Aucune clé sur cet appareil.</div>';return}
+  const b=$('send');b.disabled=true;const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15),dev=(localStorage.getItem('gsync.device')||'').replace(/[^\w-]+/g,'-').slice(0,20);
+  try{for(let j=0;j<files.length;j++){b.textContent=`Envoi ${j+1} sur ${files.length}…`;
+    await putFile(`inbox/${stamp}-${j+1}.jpg`,await shrink(files[j]),`Devoirs envoyés depuis l'app${dev?' ('+dev+')':''}`)}
+   const memo=$('memo').value.trim();if(memo)await putFile(`inbox/${stamp}-note.txt`,btoa(unescape(encodeURIComponent(memo))),'Mot pour Claude');
+   beep(true);$('fb').innerHTML=`<div class="say ok">Envoyé !</div><div class="heard">${files.length} photo${files.length>1?'s':''} dans la boîte des devoirs. Dis à Claude « traite les devoirs ».</div>`;
+   files=[];$('thumbs').innerHTML='';$('memo').value='';b.textContent='Envoyer'}
+  catch(e){$('fb').innerHTML=`<div class="say no">Pas envoyé</div><div class="heard">${esc(e.message==='image'?"Une photo n'a pas pu être lue.":e.message||'Vérifie la connexion.')}</div>`;b.textContent='Réessayer';b.disabled=false}}}
 
 if(C){showTotal();route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="1.2.0";
+const APP_RELEASE="1.3.0";
 const APP_DATE="2026-11-27";
-const APP_VERSION="202611270711";
+const APP_VERSION="202611270732";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

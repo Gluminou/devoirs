@@ -1,10 +1,9 @@
 {
-  "v": "202611270711",
-  "version": "1.2.0",
+  "v": "202611270732",
+  "version": "1.3.0",
   "date": "2026-11-27",
   "notes": [
-    "Dictée des nombres : correction du bouton ✓ qui ne réagissait pas et comptait tout faux (vieux fichier gardé en mémoire par l'iPad).",
-    "Nouveau mode ✏️ Stylet : écrire avec l'Apple Pencil directement dans la case.",
-    "Bouton 🐢 pour entendre le nombre lentement, et à la fin la liste des 10 nombres avec la réponse de Chloé, la bonne orthographe et 🔊 pour réécouter chacun."
+    "Dictée : une bonne réponse passe toute seule à la suite ; on peut choisir n'importe quelle plage de nombres (Choisir…).",
+    "Nouveau bouton « Envoyer des devoirs » : les photos ou captures arrivent directement chez Claude pour être ajoutées à l'app."
   ]
 }

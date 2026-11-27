@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.3.0",
+    "date": "2026-11-27",
+    "notes": [
+      "Dictée : une bonne réponse passe toute seule à la suite ; on peut choisir n'importe quelle plage de nombres (Choisir…).",
+      "Nouveau bouton « Envoyer des devoirs » : les photos ou captures arrivent directement chez Claude pour être ajoutées à l'app."
+    ]
+  },
+  {
     "version": "1.2.0",
     "date": "2026-11-27",
     "notes": [
