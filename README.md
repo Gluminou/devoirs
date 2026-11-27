@@ -1,0 +1,46 @@
+# Mes devoirs
+
+Homework app for Chloé (CP, age 6): pronunciation flashcards with the microphone, number dictation, reading and maths.
+
+Live at https://gluminou.github.io/devoirs/
+
+## The four activities
+
+- **Prononciation**: a card shows a word (with pinyin for Mandarin, jyutping for Cantonese, and the French meaning). 🔊 reads it, 🎤 listens to her and says whether it matched, ⏺ records her voice so she can compare it with the model. A grown-up can always tap "C'était bien ✓". Decks in French, Mandarin, English and Cantonese.
+- **Dictée des nombres**: the device says a number in French, Mandarin or English; she types it on the keypad. Ranges chosen on screen (0 to 10, 0 to 20, 0 to 69, 0 to 100 by default). The answer is then shown in words (characters and pinyin for Mandarin).
+- **Lecture**: lessons by sound, with syllables in alternating blue and red, as in CP books. Tap a tile or a word to hear it; "🎤 Je lis tout seul" lights each one in turn and listens.
+- **Mathématiques**: additions, subtractions, making 10, counting objects, comparing, number before and after, doubles. Ten questions per round.
+
+Eight right answers out of ten earn a star. Stars are synced between devices.
+
+Listening uses the browser's speech recognition (Safari and Chrome); reading aloud uses the device's voices. A missing voice is flagged on screen with where to add it on an iPad.
+
+## Where the content is
+
+Not in this public repo. The cards, reading lessons and exercise list live in the private repo **Gluminou/devoirs-data**, in `content.json`, and reach devices through `sync.js` once connected with a key. Without a key the app shows only the key screen.
+
+## Adding homework (from photos of her books)
+
+In the private repo (adjust the path to this repo):
+
+1. Edit `content.json` (decks, reading lessons, number ranges, maths exercises).
+2. `node ../devoirs/tools/check-content.mjs content.json` checks ids, pinyin with tone marks on every Mandarin card, jyutping on every Cantonese card, one syllable per character, known exercise types.
+3. `node ../devoirs/tools/content.mjs put content.json data.json devoirs-content`, then commit and push the private repo.
+
+Syllables are separated with `·` (middle dot): `ma·man`, `Le mou·ton est dans le sa·lon.`
+
+## Checks
+
+`node tools/test-numbers.mjs` checks the numbers in words (`numbers.js`) in the three dictation languages. The CI (`.github/workflows/verification.yml`) runs it, then `verify.mjs` and `check-common.mjs` on every push.
+
+## Versions
+
+```
+node tools/release.mjs patch "What changed, in plain words"
+```
+
+`patch` for a fix, `minor` for something new on screen, `major` for a rework.
+
+## Sync between devices
+
+`sync.js` (the same file in every Gluminou app) copies the stars and settings between devices through `data.json` in **Gluminou/devoirs-data**. Each person connects once with a fine-grained GitHub key that has **Contents: Read and write** on that repo (**Read-only** gives view-only access).
