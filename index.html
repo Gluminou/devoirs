@@ -137,6 +137,7 @@ main:empty{display:none}
 .kbd .space{flex:4 1 0;max-width:260px;font-family:var(--body);font-size:16px;color:var(--muted)}
 .kbd .wide{flex:1.6 1 0;max-width:110px}
 .chips.lists{margin-top:-4px}.chips.lists .chip{min-height:40px;padding:6px 12px;font-size:15px}
+.vsel{font:inherit;font-size:17px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);max-width:100%;min-height:50px}
 .kbd .go{background:var(--ok);border-color:var(--ok);color:#fff}
 
 .kbd button:active,.pad button:active,.btn:active{transform:scale(.95);filter:brightness(.92)}
@@ -303,22 +304,42 @@ const hasTTS='speechSynthesis' in window;
 function loadVoices(){try{voices=speechSynthesis.getVoices()||[]}catch(e){voices=[]}}
 if(hasTTS){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
 const nl=l=>String(l||'').toLowerCase().replace('_','-');
-function voiceFor(lang){const L=nl(lang),list=voices.map(v=>({v,l:nl(v.lang)}));
- const exact=list.find(x=>x.l===L);if(exact)return exact.v;
- if(L==='zh-hk')return(list.find(x=>x.l.startsWith('yue'))||{}).v||null;
- if(L==='zh-cn')return(list.find(x=>x.l.startsWith('cmn')||x.l==='zh')||{}).v||null;
- const base=L.split('-')[0];return(list.find(x=>x.l.startsWith(base))||{}).v||null}
-function speak(text,lang,rate=.8){return new Promise(res=>{
+/* Picking the voice. Devices carry many voices of very uneven quality, and a browser left to itself
+   may fall back on its default (English) voice. So: only voices of the right language, best first
+   (natural/neural, premium/enhanced, then Google, then the rest), novelty voices never. The choice can be
+   changed per device on the "Voix" screen (stored locally, not synced: each device has its own voices). */
+const NOVELTY=/\b(albert|bad news|bahh|bells|boing|bubbles|cellos|eddy|flo|fred|good news|grandma|grandpa|jester|junior|kathy|organ|ralph|reed|rocko|sandy|shelley|superstar|trinoids|whisper|wobble|zarvox|jacques)\b/i;
+function langOK(v,lang){const l=nl(v.lang),L=nl(lang);
+ if(L==='zh-hk')return l==='zh-hk'||l.startsWith('yue');
+ if(L==='zh-cn')return l==='zh-cn'||l.startsWith('cmn')||l==='zh';
+ return l.split('-')[0]===L.split('-')[0]}
+function voiceScore(v,lang){const n=(v.name||'')+' '+(v.voiceURI||'');let s=0;
+ if(/natural|neural/i.test(n))s+=100;if(/premium/i.test(n))s+=90;if(/enhanced|amélior/i.test(n))s+=80;
+ if(/google/i.test(n))s+=50;if(/online/i.test(n))s+=30;if(nl(v.lang)===nl(lang))s+=15;if(v.localService)s+=5;
+ if(NOVELTY.test(v.name||''))s-=500;return s}
+function voicesFor(lang){return voices.filter(v=>langOK(v,lang)).sort((a,b)=>voiceScore(b,lang)-voiceScore(a,lang))}
+const pickedKey=lang=>'devoirs-local.voice.'+lang;
+function voiceFor(lang){const list=voicesFor(lang);if(!list.length)return null;
+ const want=localStorage.getItem(pickedKey(lang));return list.find(v=>v.voiceURI===want)||list[0]}
+// What the voice should say: a lone accented letter is read as its name ("a accent grave"), so "à" is said "a".
+const SAY_FIX={'à':'a','À':'a','où':'ou','Où':'ou'};
+function sayable(text){const t=plain(text).trim();return SAY_FIX[t]||t}
+function speak(text,lang,rate=.8,voice){return new Promise(res=>{
  if(!hasTTS){res(false);return}
+ const v=voice||voiceFor(lang);
+ if(!v&&voices.length){res(false);return} // never let the browser fall back on a voice of another language
  try{speechSynthesis.cancel()}catch(e){}
- window.__lastSpoken=plain(text);const u=new SpeechSynthesisUtterance(plain(text));u.lang=lang;const v=voiceFor(lang);if(v)u.voice=v;u.rate=rate;
+ const t=sayable(text);window.__lastSpoken=plain(text);const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:lang;if(v)u.voice=v;u.rate=rate;
  let done=false;const fin=ok=>{if(!done){done=true;res(ok)}};
- u.onend=()=>fin(true);u.onerror=()=>fin(false);setTimeout(()=>fin(true),6000+String(text).length*200);
+ u.onend=()=>fin(true);
+ // an online voice that fails (no network): retry once with the best voice installed on the device
+ u.onerror=e=>{if(!voice&&v&&!v.localService&&e&&e.error!=='interrupted'&&e.error!=='canceled'){const loc=voicesFor(lang).find(x=>x.localService);if(loc){done=true;speak(text,lang,rate,loc).then(res);return}}fin(false)};
+ setTimeout(()=>fin(true),6000+t.length*200);
  setTimeout(()=>{try{speechSynthesis.speak(u)}catch(e){fin(false)}},60)})}
 function voiceWarning(lang){
  if(!hasTTS)return '<p class="warn">Cet appareil ne sait pas lire à voix haute.</p>';
  if(voices.length&&!voiceFor(lang)){const n=LANGS[lang]?LANGS[lang].sub||LANGS[lang].name:lang;
-  return `<p class="warn">Pas de voix ${esc(n)} sur cet appareil. Sur iPad ou iPhone : Réglages, Accessibilité, Contenu énoncé, Voix, puis ajouter la langue.</p>`}
+  return `<p class="warn">Pas de voix ${esc(n)} sur cet appareil, l'app reste muette plutôt que de lire avec un mauvais accent. Voir l'écran <a href="#voix">🔊 Voix</a>.</p>`}
  return ''}
 
 /* ---------- microphone: the device listens ---------- */
@@ -373,6 +394,7 @@ function route(){if(leave){leave();leave=null}if(!C)return;
  else if(a==='lecture')b?lecture(b):lectureMenu();
  else if(a==='maths')b?maths(b):mathsMenu();
  else if(a==='envoyer')sendHomework();
+ else if(a==='voix')voiceSettings();
  else home()}
 window.addEventListener('hashchange',route);
 
@@ -380,10 +402,10 @@ function weekCard(){const W=C.week;if(!W||!Array.isArray(W.items)||!W.items.leng
  return `<section class="week"><h2>📌 ${esc(W.title||'Cette semaine')}</h2>${W.items.map((x,j)=>{const done=store.get('devoirs.week.'+(W.id||'w')+'.'+j,false);
   return `<div class="wi${done?' done':''}"><button class="tick" data-tick="${j}" aria-pressed="${done}" aria-label="Fait">${done?'✓':''}</button>${x.go?`<button class="wl" data-go="${esc(x.go)}">${esc(x.t)} ›</button>`:`<span class="wl">${esc(x.t)}</span>`}</div>`}).join('')}</section>`}
 function home(){header('Mes devoirs','');
- const T=[['flash','🗣️','Mots','Dire et écrire','--t-flash'],['dictee','🔢','Dictée des nombres','Écouter et écrire','--t-dictee'],['lecture','📖','Lecture','Lire à voix haute','--t-lecture'],['maths','➕','Mathématiques','Calculer','--t-maths']];
+ const T=[['flash','✏️','Mots','Écouter et écrire','--t-flash'],['dictee','🔢','Dictée des nombres','Écouter et écrire','--t-dictee'],['lecture','📖','Lecture','Lire à voix haute','--t-lecture'],['maths','➕','Mathématiques','Calculer','--t-maths']];
  view().innerHTML=`${C.child?`<p class="hello">Bonjour ${esc(C.child)} ! Qu'est-ce qu'on fait aujourd'hui ?</p>`:''}${weekCard()}
  <div class="tiles">${T.map(t=>`<button class="tile" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b><br><small>${t[3]}</small></span></button>`).join('')}</div>
- <div class="row"><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs (parents)</button></div>`;
+ <div class="row"><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs (parents)</button><button class="btn" data-go="#voix">🔊 Voix</button></div>`;
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  view().querySelectorAll('[data-tick]').forEach(b=>b.onclick=()=>{const k='devoirs.week.'+(C.week.id||'w')+'.'+b.dataset.tick;store.set(k,!store.get(k,false));home()})}
 
@@ -397,29 +419,25 @@ function endCard(ok,n,area,id,again,backTo,extra){
 
 /* ---------- 1. pronunciation flashcards ---------- */
 const canWrite=l=>!!KEYS[l]&&!isHan(l);
-function flashMenu(){header('Mots et prononciation','#');
+function flashMenu(){header('Mots','#');
  const grp=d=>d.group||`${LANGS[d.lang].flag} ${LANGS[d.lang].name}${LANGS[d.lang].sub?' · '+LANGS[d.lang].sub:''}`;
  view().innerHTML=groups(C.flashcards.map(d=>Object.assign({},d,{group:grp(d)})),'').map(([g,ds])=>`<p class="sect">${esc(g)}</p>
-  <div class="list">${ds.map(d=>{let s=0;for(let k=0;k<localStorage.length;k++){const n=localStorage.key(k)||'';if(n===starKey('flash',d.id)||n.startsWith(starKey('flash',d.id)+'.')||n===starKey('flash',d.id+'-ecrire'))s+=+store.get(n,0)||0}const nl=listsOf(d).length;return `<button class="item" data-id="${esc(d.id)}"><span class="ic">${d.icon||d.cards[0].emoji||'🗣️'}</span><span class="tx"><b class="${isHan(d.lang)?'han':''}">${esc(d.title)}</b><small>${[d.cards.length+' mots',nl>1?nl+' listes':'',s?'⭐ '+s:''].filter(Boolean).join(' · ')}</small></span></button>`}).join('')}</div>`).join('')+
-  `<p class="note">🗣️ Dire : écoute le mot, puis appuie sur 🎤 et répète-le. ✏️ Écrire : écoute le mot et écris-le (dictée, spelling test).</p>`;
+  <div class="list">${ds.map(d=>{let s=0;for(let k=0;k<localStorage.length;k++){const n=localStorage.key(k)||'';if(n===starKey('flash',d.id)||n.startsWith(starKey('flash',d.id)+'.')||n===starKey('flash',d.id+'-ecrire'))s+=+store.get(n,0)||0}return `<button class="item" data-id="${esc(d.id)}"><span class="ic">${d.icon||d.cards[0].emoji||'🗣️'}</span><span class="tx"><b class="${isHan(d.lang)?'han':''}">${esc(d.title)}</b><small>${[d.cards.length+' mots'+(canWrite(d.lang)?', 10 au hasard à chaque fois':''),s?'⭐ '+s:''].filter(Boolean).join(' · ')}</small></span></button>`}).join('')}</div>`).join('')+
+  `<p class="note">Français et English : écoute le mot et écris-le, comme à la dictée ou au spelling test. Chinois : écoute le mot, puis appuie sur 🎤 et répète-le.</p>`;
  view().querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>go('#flash/'+b.dataset.id))}
 
 /* A deck can hold several lists (one per lesson: "Spelling list 10", "Dictée semaine 6"...). She practises one list, or a mix of all. */
-const MIX='__tout';
-function listsOf(d){const l=[];d.cards.forEach(c=>{if(c.list&&!l.includes(c.list))l.push(c.list)});return l}
-function pickList(d){const ls=listsOf(d);if(!ls.length)return{d,key:d.id};let cur=store.get('devoirs.flash.list.'+d.id,ls[0]);if(cur!==MIX&&!ls.includes(cur))cur=ls[0];
- const cards=cur===MIX?d.cards.slice().sort(()=>Math.random()-.5).slice(0,10):d.cards.filter(c=>c.list===cur);
- return{d:Object.assign({},d,{cards}),cur,ls,key:d.id+'.'+(cur===MIX?'tout':cur.toLowerCase().replace(/[^a-z0-9]+/g,'-'))}}
-function listChips(p){return p.ls&&p.ls.length>1?`<div class="chips lists">${p.ls.map(l=>`<button class="chip" data-list="${esc(l)}" aria-pressed="${l===p.cur}">${esc(l)}</button>`).join('')}<button class="chip" data-list="${MIX}" aria-pressed="${p.cur===MIX}">🔀 Tout mélangé</button></div>`:''}
-function wireLists(d){view().querySelectorAll('[data-list]').forEach(b=>b.onclick=()=>{store.set('devoirs.flash.list.'+d.id,b.dataset.list);if(leave){leave();leave=null}flashDeck(d.id)})}
-function flashDeck(id){const full=C.flashcards.find(x=>x.id===id);if(!full)return go('#flash');const P=pickList(full),d=P.d;
- if(canWrite(d.lang)&&store.get('devoirs.flash.mode.'+d.id,d.write?'ecrire':'dire')==='ecrire')return writeDeck(d,P);
+/* Writing words: each round takes 10 words at random from the whole language deck (every lesson adds its words to it). */
+const ROUND=10;
+function mixed(d){return Object.assign({},d,{cards:d.cards.slice().sort(()=>Math.random()-.5).slice(0,Math.min(ROUND,d.cards.length))})}
+function flashDeck(id){const full=C.flashcards.find(x=>x.id===id);if(!full)return go('#flash');
+ if(canWrite(full.lang))return writeDeck(mixed(full)); // French and English: writing only
+ const d=full,P={key:d.id}; // Chinese: say it (pronunciation with the microphone)
  header(d.title,'#flash');$('title').classList.toggle('han',isHan(d.lang));
  const cards=d.cards.slice();let i=0;const res=[];let help=store.get('devoirs.help.'+d.lang,true);let clip=null;
  leave=()=>{$('title').classList.remove('han');if(clip)URL.revokeObjectURL(clip)};
  const draw=()=>{const c=cards[i];const han=isHan(d.lang);
   view().innerHTML=`${voiceWarning(d.lang)}
-  ${modeChips(d,'dire')}${listChips(P)}
   <div class="card"><div class="emoji">${esc(c.emoji||'')}</div><div class="word${han?' han':''}">${sylHTML(c.t)}</div>
    ${c.pron?`<div class="pron" ${help?'':'hidden'}>${esc(c.pron)}</div>`:''}${c.fr?`<div class="trans" ${help?'':'hidden'}>${esc(c.fr)}</div>`:''}</div>
   <div class="row"><button class="btn big" id="hear">🔊 Écouter</button><button class="btn big main" id="mic">🎤 À toi !</button>${canRecord?'<button class="btn big" id="rec">⏺ M\'enregistrer</button>':''}</div>
@@ -453,19 +471,17 @@ function flashDeck(id){const full=C.flashcards.find(x=>x.id===id);if(!full)retur
    finally{if($('rec')){$('rec').textContent='⏺ M\'enregistrer';$('rec').classList.remove('rec')}}};
   $('prev').onclick=()=>{if(i){i--;draw()}};
   $('next').onclick=()=>{if(res[i]==null)res[i]=false;if(i<cards.length-1){i++;draw()}else endCard(res.filter(x=>x).length,cards.length,'flash',P.key,()=>{i=0;res.length=0;draw()},'#flash')};
-  const h=$('help');if(h)h.onclick=()=>{help=!help;store.set('devoirs.help.'+d.lang,help);draw()};wireModes(d);wireLists(d)};
+  const h=$('help');if(h)h.onclick=()=>{help=!help;store.set('devoirs.help.'+d.lang,help);draw()}};
  draw()}
-function modeChips(d,cur){return canWrite(d.lang)?`<div class="chips"><button class="chip" data-mode="dire" aria-pressed="${cur==='dire'}">🗣️ Dire</button><button class="chip" data-mode="ecrire" aria-pressed="${cur==='ecrire'}">✏️ Écrire</button></div>`:''}
-function wireModes(d){view().querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{store.set('devoirs.flash.mode.'+d.id,b.dataset.mode);if(leave){leave();leave=null}flashDeck(d.id)})}
 
 /* Writing a word list: the device says each word, she writes it (spelling test, dictée de mots). */
-function writeDeck(d,P){header(d.title,'#flash');
+function writeDeck(d){header(d.title,'#flash');
  const lang=d.lang,cards=d.cards.slice().sort(()=>Math.random()-.5),N=cards.length;let pen=store.get('devoirs.dictee.pen',false);
  let i=0,typed='',ok=0,locked=false,unwire=null;const log=[];
  leave=()=>{if(unwire)unwire()};
  const draw=()=>{if(unwire)unwire();unwire=null;typed='';locked=false;const c=cards[i],say=c.say||plain(c.t);
   const kb=pen?null:letterBoard(lang,ch=>{if(locked||typed.length>=40)return;if(ch===' '&&(!typed||typed.endsWith(' ')))return;typed+=ch;$('typed').textContent=typed},()=>{if(locked)return;typed=typed.slice(0,-1);$('typed').textContent=typed},check);
-  view().innerHTML=`${modeChips(d,'ecrire')}${listChips(P)}${voiceWarning(lang)}
+  view().innerHTML=`${voiceWarning(lang)}
    <div class="dots">${cards.map((_,j)=>`<span class="dot${j===i?' cur':j<i?(log[j].right?' ok':' no'):''}"></span>`).join('')}</div>
    <div class="row">${c.emoji&&d.showEmoji!==false?`<span class="emoji" style="font-size:52px">${esc(c.emoji)}</span>`:''}<button class="btn big main" id="hear">🔊 Écouter</button><button class="btn big" id="slow">🐢 Lentement</button></div>
    ${c.fr&&lang!=='fr-FR'?`<p class="heard" style="text-align:center;margin:0">${esc(c.fr)}</p>`:''}
@@ -478,13 +494,13 @@ function writeDeck(d,P){header(d.title,'#flash');
   $('hear').onclick=()=>speak(say,lang,.7);$('slow').onclick=()=>speak(say,lang,.45);
   $('penmode').onclick=()=>{pen=!pen;store.set('devoirs.dictee.pen',pen);draw()};
   if(pen){const f=$('pen');f.addEventListener('input',()=>{typed=f.value});f.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}});$('penok').onclick=check;$('penclear').onclick=()=>{if(locked)return;f.value='';typed=''}}
-  wireModes(d);wireLists(d);setTimeout(()=>speak(say,lang,.7),250)};
+  setTimeout(()=>speak(say,lang,.7),250)};
  const norm=t=>String(t||'').toLowerCase().replace(/[’]/g,"'").replace(/\s+/g,' ').trim();
  function check(){if(locked){next();return}if(pen)typed=$('pen').value;if(!typed.trim())return;locked=true;const c=cards[i],want=plain(c.t),right=norm(typed)===norm(want)||(c.alt||[]).some(a=>norm(a)===norm(typed));
   log.push({t:want,typed,right});if(right)ok++;beep(right);($('ans')||$('pen')).classList.add(right?'ok':'no');if(pen)$('pen').readOnly=true;
   $('fb').innerHTML=`<div class="say ${right?'ok':'no'}">${right?'Bravo !':'Ça s\'écrit :'}</div>${right?'':`<div class="model">${esc(want)}</div><button class="btn main" id="nx">${i===N-1?'Fini ★':'Suivant ▶'}</button>`}`;
   if(right){const at=i;setTimeout(()=>{if(i===at&&locked&&document.body.contains($('fb')))next()},1100)}else $('nx').onclick=next}
- function next(){i++;if(i<N)draw();else{if(unwire)unwire();endCard(ok,N,'flash',P.key+'-ecrire',()=>{const Q=pickList(C.flashcards.find(x=>x.id===d.id));writeDeck(Q.d,Q)},'#flash',
+ function next(){i++;if(i<N)draw();else{if(unwire)unwire();endCard(ok,N,'flash',d.id+'-ecrire',()=>writeDeck(mixed(C.flashcards.find(x=>x.id===d.id))),'#flash',
   `<table class="recap"><thead><tr><th></th><th>Écrit</th><th>Ça s'écrit</th></tr></thead><tbody>${log.map(x=>`<tr class="${x.right?'ok':'no'}"><td><button class="btn" data-w="${esc(x.t)}" aria-label="Réécouter">🔊</button></td><td>${x.right?'✓ ':'✗ '}${esc(x.typed)}</td><td>${esc(x.t)}</td></tr>`).join('')}</tbody></table>`);
   view().querySelectorAll('.recap [data-w]').forEach(b=>b.onclick=()=>speak(b.dataset.w,lang,.7))}}
  draw()}
@@ -514,12 +530,11 @@ function letterBoard(lang,onKey,onBack,onOk){const K=KEYS[lang],han=isHan(lang);
 function dictee(){header('Dictée des nombres','#');
  const D=C.dictee||{},langs=(D.langs||['fr-FR']).filter(l=>KEYS[l]),N=D.count||10;
  let lang=store.get('devoirs.dictee.lang',langs[0]);if(!langs.includes(lang))lang=langs[0];
- let custom=store.get('devoirs.dictee.custom',D.start||[0,20]);let digits=store.get('devoirs.dictee.digits',false),pen=store.get('devoirs.dictee.pen',false);
+ let custom=store.get('devoirs.dictee.custom',D.start||[0,20]);let digits=false,pen=store.get('devoirs.dictee.pen',false);
  view().innerHTML=`<p class="sect">Dans quelle langue ?</p><div class="chips" id="langs">${langs.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${l===lang}">${LANGS[l].flag} <span class="${isHan(l)?'han':''}">${esc(LANGS[l].name)}</span>${l==='zh-CN'?' <small>zhōngwén</small>':''}</button>`).join('')}</div>
   <p class="sect">Quels nombres ?</p>
   <div class="rangebox" id="rangebox"><label>De <input type="number" id="rlo" inputmode="numeric" min="0" max="999" value="${custom[0]}"></label><label>à <input type="number" id="rhi" inputmode="numeric" min="1" max="1000" value="${custom[1]}"></label><span class="heard" id="rmsg"></span></div>
   <p class="sect">Comment écrire ?</p><div class="chips"><button class="chip" id="mKeys" aria-pressed="${!pen}">⌨️ Clavier</button><button class="chip" id="mPen" aria-pressed="${pen}">✏️ Stylet</button></div>
-  <p class="sect">Aide</p><div class="chips"><button class="chip" id="digits" aria-pressed="${digits}">Montrer le nombre en chiffres</button></div>
   <div class="row" style="margin-top:12px"><button class="btn main big" id="start">C'est parti !</button></div>
   <div id="vw"></div>
   <p class="note" id="how"></p>`;
@@ -530,7 +545,6 @@ function dictee(){header('Dictée des nombres','#');
   $('rmsg').textContent=`${hi-lo+1} nombres`;custom=[lo,hi];store.set('devoirs.dictee.custom',custom);return custom};
  ['rlo','rhi'].forEach(k=>$(k).addEventListener('input',readCustom));readCustom();
  const setPen=v=>{pen=v;store.set('devoirs.dictee.pen',v);$('mKeys').setAttribute('aria-pressed',!v);$('mPen').setAttribute('aria-pressed',v);refresh()};$('mKeys').onclick=()=>setPen(false);$('mPen').onclick=()=>setPen(true);
- $('digits').onclick=()=>{digits=!digits;store.set('devoirs.dictee.digits',digits);$('digits').setAttribute('aria-pressed',digits)};
  $('start').onclick=()=>{const r=readCustom();if(r)dicteeRound(lang,r,N,digits,pen)}}
 
 function dicteeRound(lang,[lo,hi],N,digits,pen){
@@ -542,7 +556,7 @@ function dicteeRound(lang,[lo,hi],N,digits,pen){
  const draw=()=>{if(unwire)unwire();typed='';locked=false;const n=qs[i];
   const kb=pen?null:letterBoard(lang,c=>{if(locked||typed.length>=40)return;if(c===' '&&(!typed||typed.endsWith(' ')))return;typed+=c;show()},()=>{if(locked)return;typed=typed.slice(0,-1);show()},check);
   view().innerHTML=`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}"></span>`).join('')}</div>
-   <div class="row"><button class="btn big main" id="hear">🔊 Écouter</button><button class="btn big" id="slow">🐢 Lentement</button>${digits?`<span class="q" style="font-size:52px;margin-left:10px">${n}</span>`:''}</div>
+   <div class="row"><button class="btn big main" id="hear">🔊 Écouter</button><button class="btn big" id="slow">🐢 Lentement</button></div>
    ${pen?`<input class="written penin${han?' han':''}" id="pen" lang="${lang}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-label="Écris le nombre ici" placeholder="✏️ Écris ici">
    <div class="row"><button class="btn" id="penclear">Effacer</button><button class="btn ok big" id="penok">✓ Valider</button></div>`
    :`<div class="written${han?' han':''}" id="ans"><span id="typed"></span><span class="caret"></span></div>`}<div class="fb" id="fb"></div>${kb?kb.html:''}`;
@@ -556,7 +570,7 @@ function dicteeRound(lang,[lo,hi],N,digits,pen){
   locked=true;log.push({n,typed,right});if(right)ok++;beep(right);
   box().classList.add(right?'ok':'no');if(pen)$('pen').readOnly=true;
   const w=han?`<span class="han">${words(n)}</span> <span class="pyn">${NumWords.pinyin(n)}</span>`:esc(words(n));
-  $('fb').innerHTML=`<div class="say ${right?'ok':'no'}">${right?'Bravo !':'Ça s\'écrit :'}</div><div class="model">${right?'':w}</div><div class="heard">${n}${right&&han?' · '+NumWords.pinyin(n):''}</div>${right?'':`<button class="btn main" id="nx">${i===N-1?'Fini ★':'Suivant ▶'}</button>`}`;
+  $('fb').innerHTML=`<div class="say ${right?'ok':'no'}">${right?'Bravo !':'Ça s\'écrit :'}</div><div class="model">${right?'':w}</div>${right&&han?`<div class="heard">${NumWords.pinyin(n)}</div>`:''}${right?'':`<button class="btn main" id="nx">${i===N-1?'Fini ★':'Suivant ▶'}</button>`}`;
   if(right)autoNext();else $('nx').onclick=next}
  function autoNext(){const at=i;setTimeout(()=>{if(i===at&&locked&&document.body.contains($('fb')))next()},1100)}
  function next(){i++;if(i<N)draw();else{if(unwire)unwire();endCard(ok,N,'dictee',id,()=>dicteeRound(lang,[lo,hi],N,digits,pen),'#dictee',recap())}}
@@ -687,6 +701,18 @@ function maths(id){const E=((C.maths||{}).exercises||[]).find(x=>x.id===id);if(!
  draw()}
 
 
+/* ---------- parents: which voice reads each language on this device ---------- */
+const SAMPLE={'fr-FR':'Avec elle, dans la maison. Onze, douze, deux. Il va à la mer.','en-GB':'Look, they said you can come with us.','zh-CN':'你好，谢谢，再见。','zh-HK':'你好，多謝，再見。'};
+function voiceSettings(){header('Voix','#');
+ const langs=['fr-FR','en-GB','zh-CN','zh-HK'];
+ view().innerHTML=`<p class="note" style="text-align:left;margin:0">La qualité dépend des voix installées sur l'appareil. L'app choisit la meilleure de chaque langue ; tu peux en choisir une autre et l'écouter. Sur ordinateur, Microsoft Edge a des voix « Natural » presque parfaites (Denise, Henri, Vivienne en français). Sur iPad : Réglages, Accessibilité, Contenu énoncé, Voix, Français, puis télécharger une voix « Premium » ou « améliorée » (Audrey, Thomas).</p>
+  ${langs.map(l=>{const list=voicesFor(l),cur=voiceFor(l);return `<section class="vrow"><p class="sect">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?' · '+esc(LANGS[l].sub):''}</p>
+   ${list.length?`<div class="row"><select class="vsel" data-l="${l}">${list.map(v=>`<option value="${esc(v.voiceURI)}" ${cur===v?'selected':''}>${esc(v.name)}${v.localService?'':' (en ligne)'}${voiceScore(v,l)>=80?' ★':''}</option>`).join('')}</select><button class="btn" data-test="${l}">▶ Écouter</button></div>`
+    :`<p class="warn">Aucune voix pour cette langue sur cet appareil.</p>`}</section>`}).join('')}`;
+ view().querySelectorAll('.vsel').forEach(sel=>sel.onchange=()=>{localStorage.setItem(pickedKey(sel.dataset.l),sel.value);speak(SAMPLE[sel.dataset.l],sel.dataset.l,.85)});
+ view().querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>speak(SAMPLE[b.dataset.test],b.dataset.test,.85))}
+if(hasTTS)speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>{if(location.hash==='#voix')voiceSettings()});
+
 /* ---------- parents: send photos of homework ---------- */
 /* Photos go into inbox/ of the private repo Gluminou/devoirs-data, with the device's sync key.
    Claude reads them from there, turns them into cards, lessons or exercises, then moves them to inbox/done/. */
@@ -728,9 +754,9 @@ if(C){showTotal();route()} // without the content (no key yet), sync.js shows th
 </script>
 
 <script>
-const APP_RELEASE="1.5.0";
-const APP_DATE="2026-11-27";
-const APP_VERSION="202611270826";
+const APP_RELEASE="1.6.0";
+const APP_DATE="2026-11-28";
+const APP_VERSION="202611280926";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

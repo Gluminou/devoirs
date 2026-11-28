@@ -1,9 +1,10 @@
 {
-  "v": "202611270826",
-  "version": "1.5.0",
-  "date": "2026-11-27",
+  "v": "202611280926",
+  "version": "1.6.0",
+  "date": "2026-11-28",
   "notes": [
-    "Mots : un seul paquet Français et un seul English, avec une liste par leçon (ou tout mélangé) ; plus de traduction dans les spelling lists ; les dictées gardent seulement les mots.",
-    "Dictée des nombres : on choisit simplement de quel nombre à quel nombre."
+    "Mots : plus de « Dire » en français et en anglais, seulement écouter et écrire, 10 mots au hasard dans tout le paquet.",
+    "Dictée des nombres : le nombre n'est plus affiché.",
+    "Voix : l'app prend toujours une voix de la bonne langue, la meilleure de l'appareil, et ne lit plus avec une voix anglaise ; « à » se dit bien « a » ; nouvel écran 🔊 Voix pour choisir et écouter."
   ]
 }
