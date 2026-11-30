@@ -9,7 +9,7 @@ const file = process.argv[2];
 if (!file) { console.error('node tools/check-content.mjs <content.json>'); process.exit(1); }
 const C = JSON.parse(readFileSync(file, 'utf8'));
 const LANGS = ['fr-FR', 'zh-CN', 'en-GB', 'zh-HK'];
-const TYPES = ['add', 'sub', 'comp', 'count', 'compare', 'next', 'prev', 'double', 'trou', 'dizaines', 'monnaie', 'probleme'];
+const TYPES = ['add', 'sub', 'comp', 'count', 'compare', 'next', 'prev', 'double', 'trou', 'dizaines', 'monnaie', 'probleme', 'soustrou', 'droite', 'saut', 'rendu', 'formes'];
 const KINDS = ['lettres', 'syllabes', 'mots', 'phrases', 'texte'];
 // Reading notation: "·" between syllables, [x] around a silent letter. Brackets must pair up and never nest.
 const badMarks = t => { let open = false; for (const ch of String(t)) { if (ch === '[') { if (open) return true; open = true; } else if (ch === ']') { if (!open) return true; open = false; } } return open || /\[\]|··/.test(t); };

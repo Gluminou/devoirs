@@ -1,10 +1,9 @@
 {
-  "v": "202611280926",
-  "version": "1.6.0",
-  "date": "2026-11-28",
+  "v": "202611301019",
+  "version": "1.7.0",
+  "date": "2026-11-30",
   "notes": [
-    "Mots : plus de « Dire » en français et en anglais, seulement écouter et écrire, 10 mots au hasard dans tout le paquet.",
-    "Dictée des nombres : le nombre n'est plus affiché.",
-    "Voix : l'app prend toujours une voix de la bonne langue, la meilleure de l'appareil, et ne lit plus avec une voix anglaise ; « à » se dit bien « a » ; nouvel écran 🔊 Voix pour choisir et écouter."
+    "Devoirs de la semaine du 4 et 8 décembre : manuel pages 34 (b) et 35 (on, om), « La phrase et l'image », la phrase de la cabane, mots outils bien et ce, spelling list 11.",
+    "Maths : compter de 2 en 2, rendre la monnaie, les formes, soustractions à trous, soustraire sur la droite des nombres."
   ]
 }
