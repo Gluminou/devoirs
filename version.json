@@ -1,8 +1,8 @@
 {
-  "v": "202612180703",
-  "version": "1.9.0",
+  "v": "202612180718",
+  "version": "1.10.0",
   "date": "2026-12-18",
   "notes": [
-    "Résultats suivis par thème : niveau qui monte, erreurs reprises le lendemain, 15 calculs du jour ciblés sur les difficultés. Page Mes progrès. Correction visible avec le calcul, points verts et rouges. Dictée des nombres en sessions de 15 avec niveaux. Monnaie sans total affiché. Mots et Lecture masqués, pied de page seulement sur l'accueil."
+    "Exercice et Test dans chaque section : seul le test compte dans le suivi. Résumé « Suivi des résultats » sur l'accueil. Un petit compagnon en bas à gauche, content quand c'est juste, triste quand c'est faux. Dizaines et unités retiré, carte « Cette semaine » retirée."
   ]
 }

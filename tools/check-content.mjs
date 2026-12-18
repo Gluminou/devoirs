@@ -88,13 +88,7 @@ if (C.sections !== undefined) {
   else for (const k of C.sections) if (!SECTIONS.includes(k)) bad.push(`sections: unknown section "${k}"`);
 }
 
-const W = C.week;
-if (W) {
-  if (!Array.isArray(W.items) || !W.items.length) bad.push('week: no items');
-  const routes = new Set([...(C.reading || []).map(l => '#lecture/' + l.id), ...(C.flashcards || []).map(d => '#flash/' + d.id),
-    ...((C.maths || {}).exercises || []).map(e => '#maths/' + e.id), '#dictee', '#lecture', '#flash', '#maths', '#maths/jour']);
-  for (const x of W.items || []) { if (!x.t) bad.push('week: item without text'); if (x.go && !routes.has(x.go)) bad.push(`week: "${x.t}" points to ${x.go}, which does not exist`); }
-}
+if (C.week) bad.push('week: the week card is no longer shown, remove "week"');
 
 if (bad.length) { console.error('Content check failed:'); bad.forEach(b => console.error('  - ' + b)); process.exit(1); }
 console.log(`Content OK: ${(C.flashcards || []).length} decks (${cards} cards), ${(C.reading || []).length} reading lessons, ${((C.maths || {}).exercises || []).length} maths exercises.`);

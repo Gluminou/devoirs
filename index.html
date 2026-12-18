@@ -159,13 +159,6 @@ main:empty{display:none}
 .tilesR.letters .rt{font-size:30px;min-height:64px}
 .chrono{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--paper);border-radius:18px;padding:10px 14px}
 .chrono .clock{font-family:var(--display);font-size:34px;font-weight:600;font-variant-numeric:tabular-nums;min-width:90px}
-.week{background:color-mix(in srgb,var(--star) 14%,var(--bg));border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
-.week h2{font-size:20px;margin-bottom:4px}
-.wi{display:flex;align-items:center;gap:10px}
-.tick{width:36px;height:36px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-weight:800;color:#fff;flex:none}
-.tick[aria-pressed="true"]{background:var(--ok);border-color:var(--ok)}
-.wl{border:0;background:none;padding:6px 0;text-align:left;font-weight:700;color:var(--ink);font-size:17px}
-.wi.done .wl{color:var(--muted);text-decoration:line-through}
 .blocks{display:flex;align-items:flex-end;gap:6px;justify-content:center;min-height:200px}
 .rod{width:18px;height:190px;border-radius:3px;background:repeating-linear-gradient(to bottom,#C8342F 0 17px,#8E1F1B 17px 19px);box-shadow:inset 0 0 0 2px #8E1F1B}
 .units{display:grid;grid-template-columns:repeat(3,20px);gap:3px;margin-left:10px;align-self:flex-start}
@@ -226,6 +219,57 @@ main:empty{display:none}
 .day .bar{height:70px;width:100%;max-width:26px;background:var(--paper);border-radius:6px;display:flex;align-items:flex-end;overflow:hidden}.day .bar i{display:block;width:100%;border-radius:6px}
 :root{--t-progres:#8A5A2B}
 body.inside #app-sync,body.inside #app-updates{display:none}
+
+/* Exercice / Test, home summary */
+.subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.sub{border:2px solid var(--line);background:var(--paper);border-radius:24px;padding:20px;display:flex;gap:14px;align-items:flex-start;text-align:left}
+.sub.test{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--bg))}
+.sub .ic{font-size:44px;line-height:1}.sub b{display:block;font-family:var(--display);font-size:26px;font-weight:600}
+.sub small{display:block;font-weight:700;font-size:16px}.sub em{display:block;color:var(--muted);font-style:normal;font-size:14px;margin-top:6px}
+.intro{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}.intro .bigic{font-size:64px}.intro p{margin:0;max-width:520px}
+.results{background:var(--paper);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.results h2{font-size:22px}
+.rcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.rcard{background:var(--bg);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:16px}
+.rcard>b{font-family:var(--display);font-weight:600;font-size:18px}
+.strip{display:inline-flex;gap:3px;vertical-align:middle}.strip i{font-style:normal;font-size:12px;font-weight:800;color:#fff;min-width:24px;height:24px;border-radius:6px;display:grid;place-items:center}
+.strip i.g{background:var(--ok)}.strip i.m{background:var(--t-dictee)}.strip i.b{background:var(--bad)}
+.tests{display:flex;flex-direction:column;gap:4px}.tests div{display:flex;gap:10px;align-items:center;padding:6px 10px;border-radius:10px;background:var(--paper)}.tests div span:first-child{flex:1}
+
+/* the little companion, bottom left: happy on a right answer, sad on a wrong one */
+body{padding-bottom:110px}
+.mascot{position:fixed;left:max(8px,env(safe-area-inset-left,0px));bottom:calc(6px + env(safe-area-inset-bottom,0px));width:clamp(70px,12vw,110px);z-index:40;pointer-events:none}
+.mascot svg{display:block;width:100%;height:auto;overflow:visible}
+.mascot .bd,.mascot .shd,.mascot .lf,.mascot .arm,.mascot .eyes,.mascot .tear,.mascot .spk{transform-box:fill-box}
+.mascot .bd{transform-origin:50% 100%}.mascot .shd{transform-origin:50% 50%}.mascot .lf{transform-origin:50% 100%}
+.mascot .arm.l{transform-origin:100% 20%}.mascot .arm.r{transform-origin:0% 20%}.mascot .eyes{transform-origin:50% 50%}
+.mascot .h,.mascot .s{display:none}
+.mascot.m-happy .h,.mascot.m-party .h{display:inline}.mascot.m-happy .n,.mascot.m-party .n{display:none}
+.mascot.m-sad .s{display:inline}.mascot.m-sad .n{display:none}
+.mascot.m-idle .bd,.mascot.m-wave .bd{animation:m-bob 2.6s ease-in-out infinite}
+.mascot.m-idle .eyes.n,.mascot.m-wave .eyes.n{animation:m-blink 4.2s infinite}
+.mascot.m-idle .lf{animation:m-sway 3.4s ease-in-out infinite}
+.mascot.m-wave .arm.r{animation:m-wave .5s ease-in-out 3}
+.mascot.m-happy .bd{animation:m-jump .8s cubic-bezier(.3,.7,.4,1) 1}.mascot.m-happy .shd{animation:m-shd .8s 1}
+.mascot.m-party .bd{animation:m-jump .8s cubic-bezier(.3,.7,.4,1) 3}.mascot.m-party .shd{animation:m-shd .8s 3}
+.mascot.m-happy .arm.l,.mascot.m-party .arm.l{animation:m-upl .4s ease-in-out 4 alternate}.mascot.m-happy .arm.r,.mascot.m-party .arm.r{animation:m-upr .4s ease-in-out 4 alternate}
+.mascot.m-happy .spk,.mascot.m-party .spk{animation:m-pop .9s ease-out both}.mascot .spk:nth-of-type(2){animation-delay:.12s}.mascot .spk:nth-of-type(3){animation-delay:.24s}
+.mascot.m-party .spk{animation-iteration-count:3}
+.mascot.m-sad .bd{animation:m-droop .5s ease-out forwards}.mascot.m-sad .lf{animation:m-wilt .6s ease-out forwards}
+.mascot.m-sad .arm.l{transform:rotate(18deg)}.mascot.m-sad .arm.r{transform:rotate(-18deg)}
+.mascot.m-sad .tear{animation:m-tear 1.3s ease-in .3s infinite}
+@keyframes m-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes m-blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes m-sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@keyframes m-wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-55deg)}}
+@keyframes m-jump{0%{transform:translateY(0) scale(1,1)}15%{transform:translateY(0) scale(1.1,.88)}45%{transform:translateY(-26px) scale(.94,1.08)}75%{transform:translateY(0) scale(1.08,.92)}100%{transform:translateY(0) scale(1,1)}}
+@keyframes m-shd{45%{transform:scale(.55);opacity:.4}}
+@keyframes m-upl{to{transform:rotate(60deg)}}@keyframes m-upr{to{transform:rotate(-60deg)}}
+@keyframes m-pop{0%{opacity:0;transform:scale(.2)}35%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:translateY(-12px) scale(.8)}}
+@keyframes m-droop{to{transform:translateY(5px) scale(1.04,.93)}}
+@keyframes m-wilt{to{transform:rotate(55deg)}}
+@keyframes m-tear{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(24px)}}
+@media (prefers-reduced-motion: reduce){.mascot *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -418,7 +462,10 @@ async function recordClip(ms=3500){const st=await navigator.mediaDevices.getUser
 const canRecord=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 
 /* ---------- little sounds ---------- */
-let actx;function beep(ok){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();
+// The companion: mascot('happy'|'sad'|'party'|'wave'), back to 'idle' after a moment.
+function mascot(m){const el=$('mascot');if(!el)return;clearTimeout(mascot.t);el.setAttribute('class','mascot');void el.offsetWidth;el.setAttribute('class','mascot m-'+m);
+ if(m!=='idle')mascot.t=setTimeout(()=>el.setAttribute('class','mascot m-idle'),{party:3000,sad:2600,wave:1800}[m]||1300)}
+let actx;function beep(ok){mascot(ok?'happy':'sad');try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();
  const t=actx.currentTime,notes=ok?[660,880]:[300,220];notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;
  g.gain.setValueAtTime(0,t+i*.12);g.gain.linearRampToValueAtTime(.18,t+i*.12+.01);g.gain.exponentialRampToValueAtTime(.001,t+i*.12+.25);o.connect(g);g.connect(actx.destination);o.start(t+i*.12);o.stop(t+i*.12+.3)})}catch(e){}}
 
@@ -428,39 +475,52 @@ function header(title,backTo){$('title').textContent=title;$('back').hidden=!bac
 function go(h){if(location.hash===h||(h===''&&!location.hash))route();else location.hash=h}
 let leave=null;
 // Which sections show on the home page: content.json "sections" (all of them when it is missing).
-const SECTIONS={flash:['✏️','Mots','Écouter et écrire','--t-flash'],dictee:['🔢','Dictée des nombres','Écouter et écrire','--t-dictee'],
- lecture:['📖','Lecture','Lire à voix haute','--t-lecture'],maths:['➕','Mathématiques','Calculer','--t-maths']};
+const SECTIONS={flash:['✏️','Mots','Écouter et écrire','--t-flash'],dictee:['🔢','Dictée des nombres','Exercice et test','--t-dictee'],
+ lecture:['📖','Lecture','Lire à voix haute','--t-lecture'],maths:['➕','Mathématiques','Exercice et test','--t-maths']};
 const shown=()=>Array.isArray(C.sections)?C.sections.filter(k=>SECTIONS[k]):Object.keys(SECTIONS);
 const isShown=k=>shown().includes(k);
 function route(){if(leave){leave();leave=null}if(!C)return;
- const [a,b]=location.hash.replace(/^#/,'').split('/').map(decodeURIComponent);
+ const [a,b,c]=location.hash.replace(/^#/,'').split('/').map(decodeURIComponent);
  window.scrollTo(0,0);
  // the sync and version footer only on the home page
  document.body.classList.toggle('inside',!!a&&a!=='');
  if(SECTIONS[a]&&!isShown(a))return home();
  if(a==='flash')b?flashDeck(b):flashMenu();
- else if(a==='dictee')dictee();
+ else if(a==='dictee')dictee(b);
  else if(a==='lecture')b?lecture(b):lectureMenu();
- else if(a==='maths')b?maths(b):mathsMenu();
- else if(a==='progres')progress();
+ else if(a==='maths')b?maths(b,c):mathsMenu();
+ else if(a==='suivi'||a==='progres')progress();
  else if(a==='envoyer')sendHomework();
  else if(a==='voix')voiceSettings();
  else{document.body.classList.remove('inside');home()}}
 window.addEventListener('hashchange',route);
 
-function weekCard(){const W=C.week;if(!W||!Array.isArray(W.items)||!W.items.length)return '';
- return `<section class="week"><h2>📌 ${esc(W.title||'Cette semaine')}</h2>${W.items.map((x,j)=>{const done=store.get('devoirs.week.'+(W.id||'w')+'.'+j,false);
-  return `<div class="wi${done?' done':''}"><button class="tick" data-tick="${j}" aria-pressed="${done}" aria-label="Fait">${done?'✓':''}</button>${x.go&&!(SECTIONS[x.go.replace(/^#/,'').split('/')[0]]&&!isShown(x.go.replace(/^#/,'').split('/')[0]))?`<button class="wl" data-go="${esc(x.go)}">${esc(x.t)} ›</button>`:`<span class="wl">${esc(x.t)}</span>`}</div>`}).join('')}</section>`}
+// Home page summary of the Tests (the exercises do not count).
+const cls=r=>r==null?'':r>=.8?'g':r>=.5?'m':'b';
+function testStrip(l){return l.length?`<span class="strip">${l.slice(-8).map(x=>`<i class="${cls(x.ok/x.n)}" title="${x.d} : ${x.ok} sur ${x.n}">${x.ok}</i>`).join('')}</span>`:''}
+function resultsSummary(){const T=store.get(TKEY,[]),cards=[];
+ if(isShown('maths')){const l=T.filter(x=>x.a==='maths'),t=l[l.length-1];
+  const work=exList().map(e=>({e,s:statOf(mKey(e.type))})).filter(x=>x.s.t>=5&&rate(x.s.last)<.8).sort((a,b)=>rate(a.s.last)-rate(b.s.last)).slice(0,3);
+  const avg=l.length?l.slice(-5).reduce((a,x)=>a+x.ok/x.n,0)/Math.min(5,l.length):null;
+  cards.push(`<div class="rcard"><b>➕ Mathématiques</b>${t?`<span>Dernier test : <strong>${t.ok} sur ${t.n}</strong>, ${whenText(t.d)}</span>
+   ${l.length>1?`<span>Moyenne des ${Math.min(5,l.length)} derniers tests : <strong class="pc ${cls(avg)}">${pct(avg)}</strong></span>`:''}${testStrip(l)}
+   <span>${work.length?'À travailler : '+work.map(x=>esc(x.e.title)).join(', '):'Pas de thème en difficulté pour l\'instant'}</span>`:'<span>Pas encore de test.</span>'}</div>`)}
+ if(isShown('dictee')){const langs=((C.dictee||{}).langs||['fr-FR']).filter(l=>KEYS[l]);
+  const rows=langs.map(g=>{const l=T.filter(x=>x.a==='dictee'&&x.lang===g),t=l[l.length-1];if(!t)return '';const lv=nLevel(g);
+   return `<span>${LANGS[g].flag} niveau ${lv+1} (${rangeText(NLADDER[lv])}) · dernier test <strong>${t.ok} sur ${t.n}</strong>, ${whenText(t.d)} ${testStrip(l)}</span>`}).join('');
+  cards.push(`<div class="rcard"><b>🔢 Dictée des nombres</b>${rows||'<span>Pas encore de test.</span>'}</div>`)}
+ return `<section class="results"><h2>📊 Suivi des résultats</h2><div class="rcards">${cards.join('')}</div>
+  <div class="row"><button class="btn" data-go="#suivi">Voir le détail ›</button></div></section>`}
 function home(){header('Mes devoirs','');
- const T=shown().map(k=>[k,...SECTIONS[k]]).concat([['progres','📊','Mes progrès','Ce qui va bien, ce qu\'on travaille','--t-progres']]);
- view().innerHTML=`${C.child?`<p class="hello">Bonjour ${esc(C.child)} ! Qu'est-ce qu'on fait aujourd'hui ?</p>`:''}${weekCard()}
+ const T=shown().map(k=>[k,...SECTIONS[k]]);
+ view().innerHTML=`${C.child?`<p class="hello">Bonjour ${esc(C.child)} ! Qu'est-ce qu'on fait aujourd'hui ?</p>`:''}
  <div class="tiles">${T.map(t=>`<button class="tile" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b><br><small>${t[3]}</small></span></button>`).join('')}</div>
+ ${resultsSummary()}
  <div class="row"><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs (parents)</button><button class="btn" data-go="#voix">🔊 Voix</button></div>`;
- view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
- view().querySelectorAll('[data-tick]').forEach(b=>b.onclick=()=>{const k='devoirs.week.'+(C.week.id||'w')+'.'+b.dataset.tick;store.set(k,!store.get(k,false));home()})}
+ view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 
 function endCard(ok,n,area,id,again,backTo,extra){
- const win=ok/n>=.8;const s=win?addStar(area,id):stars(area,id);beep(win);
+ const win=ok/n>=.8;const s=win?addStar(area,id):stars(area,id);beep(win);mascot(win?'party':'wave');
  view().innerHTML=`<div class="party">${win?'<div class="bigstar">★</div><h2>Bravo !</h2>':'<div class="bigstar" style="color:var(--accent)">💪</div><h2>Bien travaillé !</h2>'}
   <div class="score">${ok} sur ${n}</div><p style="margin:0">${win?`Tu gagnes une étoile. Ça fait ${s} étoile${s>1?'s':''} ici.`:'Encore un petit effort pour gagner une étoile (${Math.ceil(n*.8)} sur ${n}).'}</p>
   <div class="row"><button class="btn main big" id="again">Recommencer</button><button class="btn big" id="done">Terminé</button></div></div>${extra||''}`;
@@ -565,6 +625,9 @@ function record(key,right){const s=statOf(key),d=today();s.t++;if(right)s.ok++;s
 const rate=str=>str&&str.length?[...str].filter(c=>c==='1').length/str.length:null;
 const pct=x=>x==null?'–':Math.round(x*100)+' %';
 // missed questions, asked again from the next day until right
+// Every Test, as a line: when, which part, the score (and the language for the dictation).
+const TKEY='devoirs.tests';
+function testDone(a,ok,n,lang){const l=store.get(TKEY,[]);l.push(Object.assign({id:'t'+Date.now().toString(36),d:today(),a,ok,n},lang?{lang}:{}));store.set(TKEY,l.slice(-150))}
 function missAdd(key,id,item){const l=store.get(key,[]);const e=l.find(x=>x.id===id);
  if(e){e.fixed=false;e.due=tomorrow();e.n=(e.n||1)+1}else l.push(Object.assign({id,due:tomorrow(),n:1,fixed:false},item));
  const open=l.filter(x=>!x.fixed),done=l.filter(x=>x.fixed);store.set(key,open.slice(-60).concat(done.slice(-30)))}
@@ -602,40 +665,48 @@ const nKey=l=>'devoirs.n.'+l, NMISS='devoirs.nmiss';
 function nLevel(lang){const s=statOf(nKey(lang));if(s.lvl!=null)return Math.max(0,Math.min(NLADDER.length-1,s.lvl));
  const st=((C.dictee||{}).start||[0,14])[1],l=NLADDER.findIndex(r=>r[1]>=st);return l<0?NLADDER.length-1:l}
 const rangeText=r=>`de ${r[0]} à ${r[1]}`;
-function dictee(){header('Dictée des nombres','#');
+// Two parts: Exercice (free practice, any numbers, not in the results) and Test (her level, counted in the results).
+function subMenu(title,area,ex,test){header(title,'#');
+ view().innerHTML=`<div class="subs"><button class="sub" data-go="#${area}/exercice"><span class="ic">🏋️</span><span class="tx"><b>Exercice</b><small>${ex}</small><em>Pour s'entraîner, ça ne compte pas dans le suivi</em></span></button>
+  <button class="sub test" data-go="#${area}/test"><span class="ic">📝</span><span class="tx"><b>Test</b><small>${test}</small><em>C'est le test qui compte dans le suivi des résultats</em></span></button></div>`;
+ view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
+function lastTest(area,lang){const l=store.get(TKEY,[]).filter(x=>x.a===area&&(!lang||x.lang===lang));return l[l.length-1]||null}
+const whenText=d=>d===today()?"aujourd'hui":d===dstr(new Date(Date.now()-864e5))?'hier':new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+function dictee(mode){
+ if(mode!=='exercice'&&mode!=='test'){const t=lastTest('dictee');return subMenu('Dictée des nombres','dictee','Les nombres que tu veux, autant de fois que tu veux',
+  `15 nombres à ton niveau${t?` · dernier test : ${t.ok} sur ${t.n}, ${whenText(t.d)}`:''}`)}
+ const test=mode==='test';header(test?'Dictée : test':'Dictée : exercice','#dictee');
  const D=C.dictee||{},langs=(D.langs||['fr-FR']).filter(l=>KEYS[l]),N=D.count||15;
  let lang=store.get('devoirs.dictee.lang',langs[0]);if(!langs.includes(lang))lang=langs[0];
- let custom=store.get('devoirs.dictee.custom',D.start||[0,20]);let pen=store.get('devoirs.dictee.pen',false),auto=store.get('devoirs.dictee.auto',true);
+ let custom=store.get('devoirs.dictee.custom',null)||NLADDER[nLevel(lang)];let pen=store.get('devoirs.dictee.pen',false);
  view().innerHTML=`<p class="sect">Dans quelle langue ?</p><div class="chips" id="langs">${langs.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${l===lang}">${LANGS[l].flag} <span class="${isHan(l)?'han':''}">${esc(LANGS[l].name)}</span>${l==='zh-CN'?' <small>zhōngwén</small>':''}</button>`).join('')}</div>
-  <p class="sect">Quels nombres ?</p><div class="chips"><button class="chip" id="mAuto" aria-pressed="${auto}">🚀 Mon niveau</button><button class="chip" id="mFree" aria-pressed="${!auto}">🎯 Je choisis (parents)</button></div>
-  <div class="lvlbox" id="lvlbox"></div>
-  <div class="rangebox" id="rangebox"><label>De <input type="number" id="rlo" inputmode="numeric" min="0" max="999" value="${custom[0]}"></label><label>à <input type="number" id="rhi" inputmode="numeric" min="1" max="1000" value="${custom[1]}"></label><span class="heard" id="rmsg"></span></div>
+  ${test?'<p class="sect">Ton niveau</p><div class="lvlbox" id="lvlbox"></div>'
+   :`<p class="sect">Quels nombres ?</p><div class="rangebox" id="rangebox"><label>De <input type="number" id="rlo" inputmode="numeric" min="0" max="999" value="${custom[0]}"></label><label>à <input type="number" id="rhi" inputmode="numeric" min="1" max="1000" value="${custom[1]}"></label><span class="heard" id="rmsg"></span></div>`}
   <p class="sect">Comment écrire ?</p><div class="chips"><button class="chip" id="mKeys" aria-pressed="${!pen}">⌨️ Clavier</button><button class="chip" id="mPen" aria-pressed="${pen}">✏️ Stylet</button></div>
-  <div class="row" style="margin-top:12px"><button class="btn main big" id="start">C'est parti ! (${N} nombres)</button></div>
+  <div class="row" style="margin-top:12px"><button class="btn main big" id="start">${test?'Commencer le test':"C'est parti !"} (${N} nombres)</button></div>
   <div id="vw"></div>
   <p class="note" id="how"></p>`;
  const refresh=()=>{$('vw').innerHTML=voiceWarning(lang);
   $('how').textContent=(lang==='zh-CN'?"L'appareil dit un nombre. Écris-le en caractères chinois, puis appuie sur ✓. 🔊 le redit.":"L'appareil dit un nombre. Écris-le en lettres, puis appuie sur ✓. 🔊 le redit.")+(pen?" Avec le stylet : écris directement dans la case avec l'Apple Pencil, l'iPad transforme ton écriture en texte (fonction Griffonner).":"");
+  if(!test)return;
   const l=nLevel(lang),s=statOf(nKey(lang)),due=missDue(NMISS,x=>x.lang===lang,99).length;
-  $('lvlbox').hidden=!auto;$('rangebox').hidden=auto;
   $('lvlbox').innerHTML=`<b>Niveau ${l+1} sur ${NLADDER.length}</b> · nombres ${rangeText(NLADDER[l])}${s.t?` · ${pct(rate(s.last))} de réussite`:''}${due?` · ${due} nombre${due>1?'s':''} à revoir`:''}
-   <span class="lvlbtns"><button class="btn" id="ldn" aria-label="Niveau plus facile" ${l?'':'disabled'}>−</button><button class="btn" id="lup" aria-label="Niveau plus difficile" ${l<NLADDER.length-1?'':'disabled'}>+</button></span>`;
-  const setL=d=>{const s=statOf(nKey(lang));s.lvl=Math.max(0,Math.min(NLADDER.length-1,nLevel(lang)+d));store.set(nKey(lang),s);refresh()};
+   <span class="lvlbtns" title="Pour les parents"><button class="btn" id="ldn" aria-label="Niveau plus facile" ${l?'':'disabled'}>−</button><button class="btn" id="lup" aria-label="Niveau plus difficile" ${l<NLADDER.length-1?'':'disabled'}>+</button></span>`;
+  const setL=d=>{const s=statOf(nKey(lang));s.lvl=Math.max(0,Math.min(NLADDER.length-1,nLevel(lang)+d));s.since=0;store.set(nKey(lang),s);refresh()};
   $('ldn').onclick=()=>setL(-1);$('lup').onclick=()=>setL(1)};
  view().querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lang=b.dataset.l;store.set('devoirs.dictee.lang',lang);view().querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b));refresh()});
  const readCustom=()=>{const lo=Math.round(+$('rlo').value),hi=Math.round(+$('rhi').value);
   if(!Number.isFinite(lo)||!Number.isFinite(hi)||lo<0||hi>1000||lo>=hi){$('rmsg').textContent='Entre deux nombres de 0 à 1000, le premier plus petit.';return null}
   $('rmsg').textContent=`${hi-lo+1} nombres`;custom=[lo,hi];store.set('devoirs.dictee.custom',custom);return custom};
- ['rlo','rhi'].forEach(k=>$(k).addEventListener('input',readCustom));readCustom();
- const setAuto=v=>{auto=v;store.set('devoirs.dictee.auto',v);$('mAuto').setAttribute('aria-pressed',v);$('mFree').setAttribute('aria-pressed',!v);refresh()};$('mAuto').onclick=()=>setAuto(true);$('mFree').onclick=()=>setAuto(false);
+ if(!test){['rlo','rhi'].forEach(k=>$(k).addEventListener('input',readCustom));readCustom()}
  const setPen=v=>{pen=v;store.set('devoirs.dictee.pen',v);$('mKeys').setAttribute('aria-pressed',!v);$('mPen').setAttribute('aria-pressed',v);refresh()};$('mKeys').onclick=()=>setPen(false);$('mPen').onclick=()=>setPen(true);
  refresh();
- $('start').onclick=()=>{if(auto)dicteeRound(lang,null,N,pen);else{const r=readCustom();if(r)dicteeRound(lang,r,N,pen)}}}
+ $('start').onclick=()=>{if(test)dicteeRound(lang,null,N,pen);else{const r=readCustom();if(r)dicteeRound(lang,r,N,pen)}}}
 
 function shuffle(a){for(let k=a.length-1;k>0;k--){const j=rnd(0,k);[a[k],a[j]]=[a[j],a[k]]}return a}
 // The numbers of a session: up to 4 to see again, then about half from the newest part of the level, half from all of it.
 function dicteeNumbers(lang,range,N){const auto=!range,lvl=nLevel(lang),[lo,hi]=range||NLADDER[lvl];
- const qs=missDue(NMISS,x=>x.lang===lang&&x.n>=lo&&x.n<=hi,4).map(x=>x.n);
+ const qs=auto?missDue(NMISS,x=>x.lang===lang&&x.n>=lo&&x.n<=hi,4).map(x=>x.n):[];
  const fresh=auto&&lvl>0?NLADDER[lvl-1][1]+1:hi+1,newPart=[],older=[];for(let n=lo;n<=hi;n++)(n>=fresh?newPart:older).push(n);
  shuffle(newPart);const want=qs.length+Math.ceil((N-qs.length)/2);
  while(qs.length<want&&newPart.length){const n=newPart.pop();if(!qs.includes(n))qs.push(n)}
@@ -645,7 +716,7 @@ function dicteeNumbers(lang,range,N){const auto=!range,lvl=nLevel(lang),[lo,hi]=
 
 function dicteeRound(lang,range,N,pen){
  const auto=!range,lvl0=nLevel(lang),R=range||NLADDER[lvl0],qs=dicteeNumbers(lang,range,N);
- let i=0,typed='',ok=0,locked=false,unwire=null;const id=`ecrire-${lang}`,han=isHan(lang),log=[];
+ let i=0,typed='',ok=0,locked=false,unwire=null;const id=`ecrire-${lang}`+(auto?'':'-ex'),han=isHan(lang),log=[];
  leave=()=>{if(unwire)unwire()};
  const words=n=>NumWords.say(n,lang);
  const draw=()=>{if(unwire)unwire();typed='';locked=false;const n=qs[i];window.__dicteeN=n;
@@ -663,7 +734,7 @@ function dicteeRound(lang,range,N,pen){
  function check(){if(locked){next();return}if(pen)typed=$('pen').value;if(!typed.trim())return;const n=qs[i];let right;
   try{right=NumWords.accepts(n,lang,typed)}catch(e){$('fb').innerHTML='<div class="heard">Petit souci, l\'app se recharge.</div>';setTimeout(()=>location.reload(),1200);return}
   locked=true;log.push({n,typed,right});if(right)ok++;beep(right);
-  record(nKey(lang),right);const mid=lang+':'+n;if(right)missFix(NMISS,mid);else missAdd(NMISS,mid,{lang,n});
+  if(auto){record(nKey(lang),right);const mid=lang+':'+n;if(right)missFix(NMISS,mid);else missAdd(NMISS,mid,{lang,n})}
   const d=view().querySelectorAll('.dot')[i];if(d)d.classList.add(right?'ok':'no');
   box().classList.add(right?'ok':'no');if(pen)$('pen').readOnly=true;
   const w=han?`<span class="han">${words(n)}</span> <span class="pyn">${NumWords.pinyin(n)}</span>`:esc(words(n));
@@ -678,8 +749,9 @@ function dicteeRound(lang,range,N,pen){
    if(ok>=Math.ceil(N*13/15)&&l<NLADDER.length-1)l++;else if(ok<=Math.floor(N*7/15)&&l>0)l--;
    if(l!==lvl0){s.lvl=l;s.since=0;store.set(nKey(lang),s);
     move=`<p class="lvlmove ${l>lvl0?'up':'down'}">${l>lvl0?'🚀 Niveau supérieur ! La prochaine fois : nombres':'🧩 La prochaine fois, on reprend un peu plus facile : nombres'} ${rangeText(NLADDER[l])}</p>`}
-   else if(s.lvl==null){s.lvl=l;store.set(nKey(lang),s)}}
-  endCard(ok,N,'dictee',id,()=>dicteeRound(lang,range,N,pen),'#dictee',move+recap())}
+   else if(s.lvl==null){s.lvl=l;store.set(nKey(lang),s)}
+   testDone('dictee',ok,N,lang)}
+  endCard(ok,N,'dictee',id,()=>dicteeRound(lang,range,N,pen),auto?'#dictee/test':'#dictee/exercice',move+(auto?'':'<p class="note" style="text-align:center">Exercice : ça ne compte pas dans le suivi.</p>')+recap())}
  function recap(){return `<table class="recap"><thead><tr><th></th><th>Nombre</th><th>Écrit</th><th>Ça s'écrit</th></tr></thead><tbody>${log.map((x,j)=>`<tr class="${x.right?'ok':'no'}"><td><button class="btn" data-n="${x.n}" aria-label="Réécouter ${x.n}">🔊</button></td><td>${x.n}</td><td class="${han?'han':''}">${x.right?'✓ ':'✗ '}${esc(x.typed)}</td><td class="${han?'han':''}">${esc(words(x.n))}${han?`<br><small>${NumWords.pinyin(x.n)}</small>`:''}</td></tr>`).join('')}</tbody></table>`}
  draw()}
 
@@ -808,10 +880,11 @@ function exList(){return((C.maths||{}).exercises||[]).filter(e=>GEN[e.type])}
 function mLevel(e){const L=LADDER[e.type]||[e.max],s=statOf(mKey(e.type));let l=s.lvl;
  if(l==null){l=0;L.forEach((v,j)=>{if(v<=e.max)l=j})}return Math.max(0,Math.min(L.length-1,l))}
 const mMax=e=>(LADDER[e.type]||[e.max])[mLevel(e)];
-// After a round: level up after 8+ answers at 90 % or more, down at 50 % or less (on the last 10 since the last change).
-function mAdjust(e){const L=LADDER[e.type]||[e.max],key=mKey(e.type),s=statOf(key),cur=mLevel(e),n=Math.min(s.since||0,10);
- if(n<6)return 0;const r=rate(s.last.slice(-n));let nl=cur;
- if(n>=8&&r>=.9&&cur<L.length-1)nl=cur+1;else if(r<=.5&&cur>0)nl=cur-1;
+// After a test, on the theme's test answers since its last level change (at most the last 8):
+// up from 5 answers at 85 % or more (5/5, 6/6, 6/7, 7/8), down from 4 answers at 50 % or less.
+function mAdjust(e){const L=LADDER[e.type]||[e.max],key=mKey(e.type),s=statOf(key),cur=mLevel(e),n=Math.min(s.since||0,8);
+ if(n<4)return 0;const r=rate(s.last.slice(-n));let nl=cur;
+ if(n>=5&&r>=.85&&cur<L.length-1)nl=cur+1;else if(r<=.5&&cur>0)nl=cur-1;
  if(nl!==cur){s.lvl=nl;s.since=0;store.set(key,s)}return nl-cur}
 // A question is kept as a small recipe {t: theme, m: biggest number, s: seed} and rebuilt the same way from it,
 // so the list of the day and the mistakes to see again stay light in the synced data.
@@ -823,41 +896,43 @@ function make(sp){if(!GEN[sp.t])return null;const real=Math.random;Math.random=s
  const e=exList().find(x=>x.type===sp.t);q.type=sp.t;q.spec={t:sp.t,m:sp.m,s:sp.s};q.cat=e?e.title:'';q.icon=MICON[sp.t]||'➕';if(sp.r)q.recycled=sp.r;return q}
 const recycledSpecs=(filter,n)=>missDue(MMISS,filter,n).map(x=>Object.assign({},x.spec,{r:x.id}));
 
-/* The 15 of the day: up to 4 questions missed on earlier days, then one question per theme, chosen with more
-   weight where she gets the most wrong (and for themes not tried yet). The list is kept for the day (synced). */
-const DAILY=15, DKEY='devoirs.mday';
-function buildDaily(){const ex=exList();if(!ex.length)return[];
+/* The maths Test: 15 questions, up to 4 missed in earlier tests (from the next day), then one question per theme,
+   drawn with more weight where she gets the most wrong (and where there are few answers yet). A new list each time. */
+const TEST_N=15;
+function buildTest(){const ex=exList();if(!ex.length)return[];
  const sp=recycledSpecs(x=>ex.some(e=>e.type===x.spec.t),4);
  const w=e=>{const s=statOf(mKey(e.type)),r=rate(s.last);return s.t<5?2.5:1+4*(1-r)};
  let pool=ex.slice();
- while(sp.length<DAILY){if(!pool.length)pool=ex.slice();const tot=pool.reduce((a,e)=>a+w(e),0);let x=Math.random()*tot,j=0;
+ while(sp.length<TEST_N){if(!pool.length)pool=ex.slice();const tot=pool.reduce((a,e)=>a+w(e),0);let x=Math.random()*tot,j=0;
   for(;j<pool.length-1;j++){x-=w(pool[j]);if(x<=0)break}sp.push(spec(pool[j]));pool.splice(j,1)}
- return sp.sort(()=>Math.random()-.5)}
-function dailyList(){const d=today(),s=store.get(DKEY,null);
- if(!(s&&s.day===d&&Array.isArray(s.qs)&&s.qs.length)){store.set(DKEY,{day:d,qs:buildDaily().map((x,j)=>Object.assign({id:d+'-'+j},x))})}
- return store.get(DKEY,{qs:[]}).qs.map(make).filter(Boolean)}
+ return shuffle(sp).map(make).filter(Boolean)}
 const dailyKey=d=>'devoirs.daily.'+d;
 
-function mathsMenu(){header('Mathématiques','#');const ex=exList(),d=store.get(dailyKey(today()),null);
- view().innerHTML=`<button class="daily" data-id="jour"><span class="ic">📅</span><span class="tx"><b>Les 15 calculs du jour</b>
-   <small>${d?`Fait aujourd'hui : ${d.ok} sur ${d.n}${d.ok>=Math.ceil(d.n*.8)?' ⭐':''} · tu peux refaire pour t'améliorer`:'Plus de calculs là où c\'est difficile, une nouvelle liste chaque jour'}</small></span></button>
-  <p class="sect">S'entraîner sur un thème</p><div class="list">${ex.map(e=>{const s=statOf(mKey(e.type)),r=rate(s.last),lt=lvlText(e.type,mMax(e));
-   return `<button class="item" data-id="${esc(e.id)}"><span class="ic">${MICON[e.type]||'➕'}</span><span class="tx"><b>${esc(e.title)}</b><small>${[lt?'niveau '+(mLevel(e)+1)+' · '+lt:'',r!=null?pct(r)+' de réussite':'pas encore essayé'].filter(Boolean).join(' · ')}</small></span></button>`}).join('')}</div>`;
- view().querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>go('#maths/'+b.dataset.id))}
+function mathsMenu(){const t=lastTest('maths');
+ subMenu('Mathématiques','maths','Choisis un thème : additions, formes, monnaie…',`15 calculs mélangés, plus là où c'est difficile${t?` · dernier test : ${t.ok} sur ${t.n}, ${whenText(t.d)}`:''}`)}
+function mathsThemes(){header('Maths : exercice','#maths');const ex=exList();
+ view().innerHTML=`<p class="sect">Choisis un thème</p><div class="list">${ex.map(e=>{const lt=lvlText(e.type,mMax(e));
+   return `<button class="item" data-id="${esc(e.id)}"><span class="ic">${MICON[e.type]||'➕'}</span><span class="tx"><b>${esc(e.title)}</b><small>${lt?'niveau '+(mLevel(e)+1)+' · '+lt:'10 questions'}</small></span></button>`}).join('')}</div>
+  <p class="note">Les exercices sont au niveau atteint dans les tests. Ils ne comptent pas dans le suivi.</p>`;
+ view().querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>go('#maths/exercice/'+encodeURIComponent(b.dataset.id)))}
+function mathsTestIntro(){header('Maths : test','#maths');const t=lastTest('maths'),miss=missDue(MMISS,null,99).length;
+ view().innerHTML=`<div class="intro"><div class="bigic">📝</div><h2>Le test de maths</h2><p>15 calculs mélangés. Il y en a plus dans les thèmes où c'est encore difficile${miss?`, et on revoit ${Math.min(4,miss)} erreur${Math.min(4,miss)>1?'s':''} des tests d'avant`:''}.</p>
+  ${t?`<p class="heard">Dernier test : ${t.ok} sur ${t.n}, ${whenText(t.d)}</p>`:''}<div class="row"><button class="btn main big" id="start">Commencer le test</button></div></div>`;
+ $('start').onclick=()=>{header('Maths : test','#maths');runMaths({id:'test',title:'Test'},buildTest(),true)}}
+function maths(b,c){
+ if(b==='test'||b==='jour')return mathsTestIntro();
+ if(b!=='exercice')return go('#maths');
+ if(!c)return mathsThemes();
+ const E=exList().find(x=>x.id===c);if(!E)return go('#maths/exercice');header(E.title,'#maths/exercice');
+ const N=(C.maths||{}).count||10,qs=[],seen=new Set();let guard=0;
+ while(qs.length<N&&guard++<500){const q=make(spec(E));if(seen.has(q.k)&&guard<400)continue;seen.add(q.k);qs.push(q)}
+ runMaths(E,qs,false)}
 
-function maths(id){const daily=id==='jour',ex=exList();
- const E=daily?{id:'jour',title:'Les 15 calculs du jour'}:ex.find(x=>x.id===id);
- if(!E)return go('#maths');header(E.title,'#maths');
- const N=daily?DAILY:((C.maths||{}).count||10),day=today();let qs=[];
- if(daily)qs=dailyList();
- else{qs=recycledSpecs(x=>x.spec.t===E.type,3).map(make).filter(Boolean);const seen=new Set(qs.map(q=>q.k));let guard=0;
-  while(qs.length<N&&guard++<500){const q=make(spec(E));if(seen.has(q.k)&&guard<400)continue;seen.add(q.k);qs.push(q)}}
- runMaths(E,qs,daily,day)}
-
-function runMaths(E,qs,daily,day){
- let i=0,typed='',ok=0,locked=false,unwire=null;const res=[];leave=()=>{if(unwire)unwire()};
+// test: the answers count (results, levels, mistakes to see again); otherwise it is practice.
+function runMaths(E,qs,test){
+ let i=0,typed='',ok=0,locked=false,unwire=null;const res=[],day=today();leave=()=>{if(unwire)unwire()};
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
- const head=q=>`${dots()}${q.cat&&daily?`<div class="qcat">${q.icon} ${esc(q.cat)}</div>`:''}${q.recycled?'<div class="again">🔁 On revoit une erreur</div>':''}`;
+ const head=q=>`${dots()}${q.cat&&test?`<div class="qcat">${q.icon} ${esc(q.cat)}</div>`:''}${q.recycled?'<div class="again">🔁 On revoit une erreur</div>':''}`;
  const draw=()=>{if(unwire)unwire();unwire=null;typed='';locked=false;const q=qs[i];
   window.__mathQ=q;window.__mathAnswer=q.a;
   if(q.money)return drawMoney(q);
@@ -877,8 +952,8 @@ function runMaths(E,qs,daily,day){
   $('mok').onclick=()=>{if(locked){next();return}if(!sel.size)return;answer(sum())}};
  function answer(v){if(locked){next();return}if(v===''||v==null)return;locked=true;const q=qs[i],right=String(v)===String(q.a);
   res[i]=right;if(right)ok++;beep(right);
-  record(mKey(q.type),right);const mid=q.type+':'+q.k;
-  if(right){if(q.recycled)missFix(MMISS,q.recycled)}else missAdd(MMISS,mid,{spec:q.spec});
+  if(test){record(mKey(q.type),right);const mid=q.type+':'+q.k;
+   if(right){if(q.recycled)missFix(MMISS,q.recycled)}else missAdd(MMISS,mid,{spec:q.spec})}
   if(q.cmp)$('qq').textContent=q.q.replace('?',v);
   else if(q.choices)view().querySelectorAll('[data-c]').forEach(b=>{if(b.dataset.c===String(v))b.classList.add(right?'ok':'no');if(!right&&b.dataset.c===String(q.a))b.classList.add('ok')});
   else if($('ans'))$('ans').classList.add(right?'ok':'no');
@@ -890,16 +965,17 @@ function runMaths(E,qs,daily,day){
      <button class="btn main big" id="nx">${i===qs.length-1?'Fini ★':'Suivant ▶'}</button>`;
   if(right){const at=i;setTimeout(()=>{if(i===at&&locked&&document.body.contains($('fb')))next()},1100)}else{$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
  function next(){i++;if(i<qs.length)draw();else finish()}
- function finish(){if(unwire)unwire();
-  if(daily){const prev=store.get(dailyKey(day),null);if(!prev||ok>prev.ok)store.set(dailyKey(day),{ok,n:qs.length})}
-  // levels and the per-theme summary
-  const ex=exList(),types=[...new Set(qs.map(q=>q.type))],moves=[];
-  types.forEach(t=>{const e=ex.find(x=>x.type===t);if(!e)return;const d=mAdjust(e);if(d)moves.push({e,d})});
-  const rows=types.map(t=>{const e=ex.find(x=>x.type===t),js=qs.map((q,j)=>q.type===t?j:-1).filter(j=>j>=0),good=js.filter(j=>res[j]).length;
-   return `<tr class="${good===js.length?'ok':'no'}"><td>${MICON[t]||''} ${esc(e?e.title:t)}</td><td>${good} / ${js.length}</td></tr>`}).join('');
-  const extra=`${moves.map(m=>`<p class="lvlmove ${m.d>0?'up':'down'}">${m.d>0?'🚀 Niveau supérieur':'🧩 On reprend un peu plus facile'} en ${esc(m.e.title)} : ${esc(lvlText(m.e.type,mMax(m.e)))}</p>`).join('')}
-   ${daily?`<table class="recap"><thead><tr><th>Thème</th><th>Juste</th></tr></thead><tbody>${rows}</tbody></table>`:''}`;
-  endCard(ok,qs.length,'maths',E.id,()=>maths(E.id),'#maths',extra)}
+ function finish(){if(unwire)unwire();let extra='';
+  if(test){const prev=store.get(dailyKey(day),null);if(!prev||ok>prev.ok)store.set(dailyKey(day),{ok,n:qs.length});testDone('maths',ok,qs.length);
+   // levels and the per-theme summary
+   const ex=exList(),types=[...new Set(qs.map(q=>q.type))],moves=[];
+   types.forEach(t=>{const e=ex.find(x=>x.type===t);if(!e)return;const d=mAdjust(e);if(d)moves.push({e,d})});
+   const rows=types.map(t=>{const e=ex.find(x=>x.type===t),js=qs.map((q,j)=>q.type===t?j:-1).filter(j=>j>=0),good=js.filter(j=>res[j]).length;
+    return `<tr class="${good===js.length?'ok':'no'}"><td>${MICON[t]||''} ${esc(e?e.title:t)}</td><td>${good} / ${js.length}</td></tr>`}).join('');
+   extra=`${moves.map(m=>`<p class="lvlmove ${m.d>0?'up':'down'}">${m.d>0?'🚀 Niveau supérieur':'🧩 On reprend un peu plus facile'} en ${esc(m.e.title)} : ${esc(lvlText(m.e.type,mMax(m.e)))}</p>`).join('')}
+    <table class="recap"><thead><tr><th>Thème</th><th>Juste</th></tr></thead><tbody>${rows}</tbody></table>`}
+  else extra='<p class="note" style="text-align:center">Exercice : ça ne compte pas dans le suivi.</p>';
+  endCard(ok,qs.length,'maths',test?'test':E.id,test?()=>mathsTestIntro():()=>maths('exercice',E.id),test?'#maths':'#maths/exercice',extra)}
  draw()}
 
 /* ---------- progress: statistics per category ---------- */
@@ -912,10 +988,12 @@ function trend(s){const l=s.last||'';if(l.length<10)return '';const h=Math.floor
 function statRow(icon,title,sub,s){const r=rate(s.last);
  return `<div class="srow"><span class="ic">${icon}</span><span class="tx"><b>${esc(title)}</b><small>${sub}</small></span>
   <span class="sv"><span class="pc ${r==null?'':r>=.8?'g':r>=.5?'m':'b'}">${r==null?'–':pct(r)}</span>${trend(s)}<small>${s.t} réponse${s.t>1?'s':''}</small></span>${spark(s.hist)}</div>`}
-function progress(){header('Mes progrès','#');let html='';
+function progress(){header('Suivi des résultats','#');let html='<p class="note" style="margin:0">Seuls les tests comptent ici, les exercices n\'entrent pas dans le suivi.</p>';
+ const T=store.get(TKEY,[]).slice(-10).reverse();
+ if(T.length)html+=`<p class="sect">📝 Derniers tests</p><div class="tests">${T.map(x=>`<div><span>${x.a==='maths'?'➕ Maths':'🔢 Dictée '+(LANGS[x.lang]?LANGS[x.lang].flag:'')} · ${whenText(x.d)}</span><span class="pc ${cls(x.ok/x.n)}">${x.ok} sur ${x.n}</span></div>`).join('')}</div>`;
  // the 15 of the day, last 14 days
  const days=[];for(let k=13;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const id=dstr(d),v=store.get(dailyKey(id),null);days.push({id,v})}
- if(isShown('maths')&&days.some(x=>x.v)){html+=`<p class="sect">📅 Les 15 calculs du jour (2 dernières semaines)</p><div class="days">${days.map(x=>{const r=x.v?x.v.ok/x.v.n:null,d=new Date(x.id+'T12:00');
+ if(isShown('maths')&&days.some(x=>x.v)){html+=`<p class="sect">📅 Test de maths, meilleur score du jour (2 dernières semaines)</p><div class="days">${days.map(x=>{const r=x.v?x.v.ok/x.v.n:null,d=new Date(x.id+'T12:00');
    return `<div class="day"><span class="bar"><i class="${r==null?'':r>=.8?'g':r>=.5?'m':'b'}" style="height:${r==null?0:Math.max(6,Math.round(r*100))}%"></i></span><b>${x.v?x.v.ok:''}</b><small>${'DLMMJVS'[d.getDay()]}</small></div>`}).join('')}</div>`}
  if(isShown('maths')){const ex=exList().map(e=>({e,s:statOf(mKey(e.type))})),miss=store.get(MMISS,[]).filter(x=>!x.fixed).length;
   const sub=({e,s})=>[lvlText(e.type,mMax(e))?'niveau '+(mLevel(e)+1)+' · '+lvlText(e.type,mMax(e)):'',s.t?'':'pas encore essayé'].filter(Boolean).join(' · ');
@@ -927,7 +1005,7 @@ function progress(){header('Mes progrès','#');let html='';
  if(isShown('dictee')){const D=C.dictee||{},langs=(D.langs||['fr-FR']).filter(l=>KEYS[l]),miss=store.get(NMISS,[]).filter(x=>!x.fixed);
   html+=`<p class="sect">🔢 Dictée des nombres</p><div class="stats">${langs.map(l=>{const s=statOf(nKey(l)),lv=nLevel(l),m=miss.filter(x=>x.lang===l).map(x=>x.n).sort((a,b)=>a-b);
    return statRow(LANGS[l].flag,LANGS[l].name+(l==='zh-CN'?' (zhōngwén)':''),`niveau ${lv+1} · nombres ${rangeText(NLADDER[lv])}${m.length?` · à revoir : ${m.slice(0,8).join(', ')}${m.length>8?'…':''}`:''}`,s)}).join('')}</div>`}
- html+=`<p class="note">Le pourcentage porte sur les 20 dernières réponses. La flèche compare les 10 plus récentes aux 10 d'avant. Les barres montrent les derniers jours d'entraînement : vert à 80 % et plus, orange de 50 à 79 %, rouge en dessous.</p>`;
+ html+=`<p class="note">Le pourcentage porte sur les 20 dernières réponses en test. La flèche compare les 10 plus récentes aux 10 d'avant. Les barres montrent les derniers jours de test : vert à 80 % et plus, orange de 50 à 79 %, rouge en dessous.</p>`;
  view().innerHTML=html}
 
 /* ---------- parents: which voice reads each language on this device ---------- */
@@ -983,9 +1061,9 @@ if(C){showTotal();route()} // without the content (no key yet), sync.js shows th
 </script>
 
 <script>
-const APP_RELEASE="1.9.0";
+const APP_RELEASE="1.10.0";
 const APP_DATE="2026-12-18";
-const APP_VERSION="202612180703";
+const APP_VERSION="202612180718";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
@@ -995,9 +1073,33 @@ const APP_SYNC={app:"devoirs",prefixes:["devoirs."],content:"devoirs-content"};
 window.addEventListener('storage',e=>{
   const k=e.key||''; if(!k.startsWith('devoirs.')||!C) return;
   if(k.startsWith('devoirs.stars.')){showTotal();const h=location.hash;if(!h||h==='#flash'||h==='#lecture'||h==='#maths')route();}
-  else if(location.hash==='#progres'&&(k.startsWith('devoirs.m.')||k.startsWith('devoirs.n.')||k.startsWith('devoirs.daily.')))route();
+  else if((location.hash==='#suivi'||location.hash==='#progres'||!location.hash)&&(k.startsWith('devoirs.m.')||k.startsWith('devoirs.n.')||k.startsWith('devoirs.daily.')||k===TKEY))route();
 });
 </script>
+<div class="mascot m-idle" id="mascot" aria-hidden="true"><svg viewBox="0 0 120 132">
+ <ellipse class="shd" cx="60" cy="125" rx="30" ry="5" fill="rgba(0,0,0,.14)"/>
+ <g class="spk h"><path d="M14 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#F2A900"/></g>
+ <g class="spk h"><path d="M104 18l2.4 5.6 5.6 2.4-5.6 2.4-2.4 5.6-2.4-5.6-5.6-2.4 5.6-2.4z" fill="#FF7FA3"/></g>
+ <g class="spk h"><path d="M108 62l2 4.6 4.6 2-4.6 2-2 4.6-2-4.6-4.6-2 4.6-2z" fill="#4CC488"/></g>
+ <g class="bd">
+  <ellipse cx="45" cy="118" rx="11" ry="6" fill="#E0731F"/><ellipse cx="75" cy="118" rx="11" ry="6" fill="#E0731F"/>
+  <ellipse class="arm l" cx="20" cy="80" rx="8" ry="13" fill="#F4892B"/><ellipse class="arm r" cx="100" cy="80" rx="8" ry="13" fill="#F4892B"/>
+  <g class="lf"><path d="M60 26 C60 20 60 16 61 11" stroke="#3A9A50" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+   <path d="M61 12 C52 2 40 6 42 12 C46 16 56 16 61 12Z" fill="#4CB860"/><path d="M61 12 C68 1 82 4 80 11 C76 16 66 15 61 12Z" fill="#5CCB70"/></g>
+  <path d="M60 24 C92 24 106 50 106 80 C106 106 87 120 60 120 C33 120 14 106 14 80 C14 50 28 24 60 24Z" fill="#FF9F43"/>
+  <ellipse cx="60" cy="96" rx="27" ry="19" fill="#FFD9A8"/>
+  <ellipse cx="33" cy="80" rx="7.5" ry="4.5" fill="#FF6B81" opacity=".55"/><ellipse cx="87" cy="80" rx="7.5" ry="4.5" fill="#FF6B81" opacity=".55"/>
+  <g class="eyes n"><ellipse cx="45" cy="62" rx="9" ry="10.5" fill="#fff"/><ellipse cx="75" cy="62" rx="9" ry="10.5" fill="#fff"/>
+   <circle cx="47" cy="64" r="5.5" fill="#1F2A44"/><circle cx="77" cy="64" r="5.5" fill="#1F2A44"/><circle cx="49" cy="61.5" r="1.8" fill="#fff"/><circle cx="79" cy="61.5" r="1.8" fill="#fff"/></g>
+  <g class="h" fill="none" stroke="#1F2A44" stroke-width="4" stroke-linecap="round"><path d="M37 65 Q45 54 53 65"/><path d="M67 65 Q75 54 83 65"/></g>
+  <g class="s"><ellipse cx="45" cy="64" rx="9" ry="9.5" fill="#fff"/><ellipse cx="75" cy="64" rx="9" ry="9.5" fill="#fff"/>
+   <circle cx="45" cy="68" r="5" fill="#1F2A44"/><circle cx="75" cy="68" r="5" fill="#1F2A44"/>
+   <path d="M35 53 L52 48 M68 48 L85 53" stroke="#1F2A44" stroke-width="3.5" stroke-linecap="round"/></g>
+  <path class="n" d="M51 81 Q60 89 69 81" stroke="#1F2A44" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <g class="h"><path d="M47 79 Q60 99 73 79 Z" fill="#8C2F39"/><path d="M53 88 Q60 95 67 88 Q60 85 53 88Z" fill="#FF7F8E"/></g>
+  <path class="s" d="M51 89 Q60 81 69 89" stroke="#1F2A44" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <path class="s tear" d="M84 72 C84 72 80 78 80 81 A4 4 0 0 0 88 81 C88 78 84 72 84 72Z" fill="#6FB7FF"/>
+ </g></svg></div>
 <div id="app-updates"></div>
 <script src="sync.js"></script>
 <script src="updates.js"></script>

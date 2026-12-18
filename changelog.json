@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.10.0",
+    "date": "2026-12-18",
+    "notes": [
+      "Exercice et Test dans chaque section : seul le test compte dans le suivi. Résumé « Suivi des résultats » sur l'accueil. Un petit compagnon en bas à gauche, content quand c'est juste, triste quand c'est faux. Dizaines et unités retiré, carte « Cette semaine » retirée."
+    ]
+  },
+  {
     "version": "1.9.0",
     "date": "2026-12-18",
     "notes": [
