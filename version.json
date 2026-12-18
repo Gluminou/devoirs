@@ -1,8 +1,8 @@
 {
-  "v": "202612180537",
-  "version": "1.8.0",
+  "v": "202612180703",
+  "version": "1.9.0",
   "date": "2026-12-18",
   "notes": [
-    "Maths : « Les 15 calculs du jour », un calcul de chaque thème, la même liste toute la journée sur tous les appareils et une nouvelle chaque matin. Les thèmes restent là pour s'entraîner."
+    "Résultats suivis par thème : niveau qui monte, erreurs reprises le lendemain, 15 calculs du jour ciblés sur les difficultés. Page Mes progrès. Correction visible avec le calcul, points verts et rouges. Dictée des nombres en sessions de 15 avec niveaux. Monnaie sans total affiché. Mots et Lecture masqués, pied de page seulement sur l'accueil."
   ]
 }

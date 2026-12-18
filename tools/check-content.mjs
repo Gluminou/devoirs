@@ -80,6 +80,13 @@ for (const e of (C.maths || {}).exercises || []) {
   if (!(e.max >= 2 && e.max <= 1000)) bad.push(`maths "${e.id}": max must be 2 to 1000`);
   if (!e.title) bad.push(`maths "${e.id}": no title`);
 }
+// One exercise per type: results and levels are kept per type.
+{ const seen = new Set(); for (const e of (C.maths || {}).exercises || []) { if (seen.has(e.type)) bad.push(`maths: two exercises of type "${e.type}" (keep one, its level grows by itself)`); seen.add(e.type); } }
+const SECTIONS = ['flash', 'dictee', 'lecture', 'maths'];
+if (C.sections !== undefined) {
+  if (!Array.isArray(C.sections) || !C.sections.length) bad.push('sections: must be a non-empty list');
+  else for (const k of C.sections) if (!SECTIONS.includes(k)) bad.push(`sections: unknown section "${k}"`);
+}
 
 const W = C.week;
 if (W) {

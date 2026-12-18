@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.9.0",
+    "date": "2026-12-18",
+    "notes": [
+      "Résultats suivis par thème : niveau qui monte, erreurs reprises le lendemain, 15 calculs du jour ciblés sur les difficultés. Page Mes progrès. Correction visible avec le calcul, points verts et rouges. Dictée des nombres en sessions de 15 avec niveaux. Monnaie sans total affiché. Mots et Lecture masqués, pied de page seulement sur l'accueil."
+    ]
+  },
+  {
     "version": "1.8.0",
     "date": "2026-12-18",
     "notes": [

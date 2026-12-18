@@ -200,6 +200,32 @@ main:empty{display:none}
 @keyframes pop{0%{transform:scale(.2) rotate(-40deg)}80%{transform:scale(1.15)}100%{transform:scale(1)}}
 .party .score{font-family:var(--display);font-size:30px;font-weight:600}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* corrections, levels, progress */
+.dot.cur{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.corr{width:min(560px,100%);border:3px solid var(--bad);border-radius:22px;padding:14px 16px;background:color-mix(in srgb,var(--bad) 8%,var(--bg));display:flex;flex-direction:column;gap:6px;align-items:center}
+.corr .yours{color:var(--muted);font-size:18px}.corr .yours s{color:var(--bad);font-weight:800;text-decoration-thickness:3px}
+.corr .calc{font-family:var(--display);font-size:clamp(30px,8vw,44px);font-weight:600;line-height:1.2;text-align:center}
+.corr .calc b{color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent);border-radius:10px;padding:0 8px}
+.corr .calc .num{color:var(--accent)}
+.corr .why{font-size:18px;font-weight:700;text-align:center}
+.again{text-align:center;font-weight:800;color:var(--t-dictee)}
+.lvlmove{margin:0;text-align:center;font-weight:800;font-size:19px}.lvlmove.up{color:var(--ok)}.lvlmove.down{color:var(--accent)}
+.lvlbox{background:var(--paper);border-radius:16px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.lvlbox[hidden],.rangebox[hidden]{display:none}
+.lvlbtns{margin-left:auto;display:flex;gap:6px}.lvlbtns .btn{min-width:48px}
+.sh{font-size:18px;margin-top:4px}
+.stats{display:flex;flex-direction:column;gap:8px}
+.srow{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"ic tx sv" "ic sp sp";gap:4px 12px;align-items:center;background:var(--paper);border-radius:16px;padding:10px 14px}
+.srow .ic{grid-area:ic;font-size:30px}.srow .tx{grid-area:tx;min-width:0}.srow .tx b{display:block;font-family:var(--display);font-weight:600;font-size:18px}.srow .tx small{color:var(--muted);font-weight:700}
+.srow .sv{grid-area:sv;text-align:right;display:flex;flex-direction:column;align-items:flex-end}.srow .sv small{color:var(--muted);font-size:13px}
+.srow .pc{font-family:var(--display);font-weight:600;font-size:22px}.pc.g{color:var(--ok)}.pc.m{color:var(--t-dictee)}.pc.b{color:var(--bad)}
+.tr{font-weight:900;font-size:18px;color:var(--muted)}.tr.up{color:var(--ok)}.tr.down{color:var(--bad)}
+.spark{grid-area:sp;width:180px;height:45px;justify-self:end}.spark .g,.day .g{fill:var(--ok);background:var(--ok)}.spark .m,.day .m{fill:var(--t-dictee);background:var(--t-dictee)}.spark .b,.day .b{fill:var(--bad);background:var(--bad)}
+.days{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;align-items:end}
+.day{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted)}.day b{color:var(--ink);font-size:13px;min-height:18px}
+.day .bar{height:70px;width:100%;max-width:26px;background:var(--paper);border-radius:6px;display:flex;align-items:flex-end;overflow:hidden}.day .bar i{display:block;width:100%;border-radius:6px}
+:root{--t-progres:#8A5A2B}
+body.inside #app-sync,body.inside #app-updates{display:none}
 </style>
 </head>
 <body>
@@ -401,23 +427,32 @@ const view=()=>$('view');
 function header(title,backTo){$('title').textContent=title;$('back').hidden=!backTo;$('back').onclick=()=>{stopListening();if(hasTTS)speechSynthesis.cancel();go(backTo)}}
 function go(h){if(location.hash===h||(h===''&&!location.hash))route();else location.hash=h}
 let leave=null;
+// Which sections show on the home page: content.json "sections" (all of them when it is missing).
+const SECTIONS={flash:['✏️','Mots','Écouter et écrire','--t-flash'],dictee:['🔢','Dictée des nombres','Écouter et écrire','--t-dictee'],
+ lecture:['📖','Lecture','Lire à voix haute','--t-lecture'],maths:['➕','Mathématiques','Calculer','--t-maths']};
+const shown=()=>Array.isArray(C.sections)?C.sections.filter(k=>SECTIONS[k]):Object.keys(SECTIONS);
+const isShown=k=>shown().includes(k);
 function route(){if(leave){leave();leave=null}if(!C)return;
  const [a,b]=location.hash.replace(/^#/,'').split('/').map(decodeURIComponent);
  window.scrollTo(0,0);
+ // the sync and version footer only on the home page
+ document.body.classList.toggle('inside',!!a&&a!=='');
+ if(SECTIONS[a]&&!isShown(a))return home();
  if(a==='flash')b?flashDeck(b):flashMenu();
  else if(a==='dictee')dictee();
  else if(a==='lecture')b?lecture(b):lectureMenu();
  else if(a==='maths')b?maths(b):mathsMenu();
+ else if(a==='progres')progress();
  else if(a==='envoyer')sendHomework();
  else if(a==='voix')voiceSettings();
- else home()}
+ else{document.body.classList.remove('inside');home()}}
 window.addEventListener('hashchange',route);
 
 function weekCard(){const W=C.week;if(!W||!Array.isArray(W.items)||!W.items.length)return '';
  return `<section class="week"><h2>📌 ${esc(W.title||'Cette semaine')}</h2>${W.items.map((x,j)=>{const done=store.get('devoirs.week.'+(W.id||'w')+'.'+j,false);
-  return `<div class="wi${done?' done':''}"><button class="tick" data-tick="${j}" aria-pressed="${done}" aria-label="Fait">${done?'✓':''}</button>${x.go?`<button class="wl" data-go="${esc(x.go)}">${esc(x.t)} ›</button>`:`<span class="wl">${esc(x.t)}</span>`}</div>`}).join('')}</section>`}
+  return `<div class="wi${done?' done':''}"><button class="tick" data-tick="${j}" aria-pressed="${done}" aria-label="Fait">${done?'✓':''}</button>${x.go&&!(SECTIONS[x.go.replace(/^#/,'').split('/')[0]]&&!isShown(x.go.replace(/^#/,'').split('/')[0]))?`<button class="wl" data-go="${esc(x.go)}">${esc(x.t)} ›</button>`:`<span class="wl">${esc(x.t)}</span>`}</div>`}).join('')}</section>`}
 function home(){header('Mes devoirs','');
- const T=[['flash','✏️','Mots','Écouter et écrire','--t-flash'],['dictee','🔢','Dictée des nombres','Écouter et écrire','--t-dictee'],['lecture','📖','Lecture','Lire à voix haute','--t-lecture'],['maths','➕','Mathématiques','Calculer','--t-maths']];
+ const T=shown().map(k=>[k,...SECTIONS[k]]).concat([['progres','📊','Mes progrès','Ce qui va bien, ce qu\'on travaille','--t-progres']]);
  view().innerHTML=`${C.child?`<p class="hello">Bonjour ${esc(C.child)} ! Qu'est-ce qu'on fait aujourd'hui ?</p>`:''}${weekCard()}
  <div class="tiles">${T.map(t=>`<button class="tile" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b><br><small>${t[3]}</small></span></button>`).join('')}</div>
  <div class="row"><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs (parents)</button><button class="btn" data-go="#voix">🔊 Voix</button></div>`;
@@ -427,7 +462,7 @@ function home(){header('Mes devoirs','');
 function endCard(ok,n,area,id,again,backTo,extra){
  const win=ok/n>=.8;const s=win?addStar(area,id):stars(area,id);beep(win);
  view().innerHTML=`<div class="party">${win?'<div class="bigstar">★</div><h2>Bravo !</h2>':'<div class="bigstar" style="color:var(--accent)">💪</div><h2>Bien travaillé !</h2>'}
-  <div class="score">${ok} sur ${n}</div><p style="margin:0">${win?`Tu gagnes une étoile. Ça fait ${s} étoile${s>1?'s':''} ici.`:'Encore un petit effort pour gagner une étoile (8 sur 10).'}</p>
+  <div class="score">${ok} sur ${n}</div><p style="margin:0">${win?`Tu gagnes une étoile. Ça fait ${s} étoile${s>1?'s':''} ici.`:'Encore un petit effort pour gagner une étoile (${Math.ceil(n*.8)} sur ${n}).'}</p>
   <div class="row"><button class="btn main big" id="again">Recommencer</button><button class="btn big" id="done">Terminé</button></div></div>${extra||''}`;
  $('again').onclick=again;$('done').onclick=()=>go(backTo);
  view().querySelectorAll('.recap [data-n]').forEach(b=>b.onclick=()=>speak(b.dataset.n,store.get('devoirs.dictee.lang','fr-FR'),.7))}
@@ -520,6 +555,23 @@ function writeDeck(d){header(d.title,'#flash');
   view().querySelectorAll('.recap [data-w]').forEach(b=>b.onclick=()=>speak(b.dataset.w,lang,.7))}}
  draw()}
 
+/* ---------- results, levels and mistakes to see again ---------- */
+const tomorrow=()=>{const d=new Date();d.setDate(d.getDate()+1);return dstr(d)};
+const today=()=>dstr(new Date());
+const dstr=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function statOf(key){return Object.assign({lvl:null,t:0,ok:0,last:'',since:0,hist:[]},store.get(key,{}))}
+function record(key,right){const s=statOf(key),d=today();s.t++;if(right)s.ok++;s.last=(s.last+(right?'1':'0')).slice(-20);s.since=(s.since||0)+1;
+ let h=s.hist.find(x=>x.id===d);if(!h){h={id:d,t:0,ok:0};s.hist.push(h)}h.t++;if(right)h.ok++;s.hist=s.hist.slice(-60);store.set(key,s)}
+const rate=str=>str&&str.length?[...str].filter(c=>c==='1').length/str.length:null;
+const pct=x=>x==null?'–':Math.round(x*100)+' %';
+// missed questions, asked again from the next day until right
+function missAdd(key,id,item){const l=store.get(key,[]);const e=l.find(x=>x.id===id);
+ if(e){e.fixed=false;e.due=tomorrow();e.n=(e.n||1)+1}else l.push(Object.assign({id,due:tomorrow(),n:1,fixed:false},item));
+ const open=l.filter(x=>!x.fixed),done=l.filter(x=>x.fixed);store.set(key,open.slice(-60).concat(done.slice(-30)))}
+function missFix(key,id){const l=store.get(key,[]);const e=l.find(x=>x.id===id);if(e&&!e.fixed){e.fixed=true;store.set(key,l)}}
+function missDue(key,filter,n){const d=today();return store.get(key,[]).filter(x=>!x.fixed&&x.due<=d&&(!filter||filter(x))).slice(0,n)}
+
+
 /* ---------- 2. number dictation ---------- */
 function keypad(onDigit,onBack,onOk){return{html:`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="b" aria-label="Effacer">⌫</button><button data-k="0">0</button><button data-k="ok" class="go" aria-label="Valider">✓</button></div>`,
  wire(root){root.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;k==='b'?onBack():k==='ok'?onOk():onDigit(k)});
@@ -542,35 +594,63 @@ function letterBoard(lang,onKey,onBack,onOk){const K=KEYS[lang],han=isHan(lang);
    if(k==='Enter'){e.preventDefault();onOk()}else if(k==='Backspace'){e.preventDefault();onBack()}else if(K.allow.test(k)){e.preventDefault();onKey(k)}};
   document.addEventListener('keydown',kd);return()=>document.removeEventListener('keydown',kd)}}}
 
+/* Sessions of 15 numbers. In "my level" mode the range grows with her: after a session at 13/15 or more the
+   next level opens, at 7/15 or less it goes back one. Numbers she got wrong come back in the next sessions
+   (from the next day) until she writes them right. Parents can still pick the numbers themselves. */
+const NLADDER=[[0,10],[0,16],[0,20],[0,30],[0,50],[0,69],[0,79],[0,100]];
+const nKey=l=>'devoirs.n.'+l, NMISS='devoirs.nmiss';
+function nLevel(lang){const s=statOf(nKey(lang));if(s.lvl!=null)return Math.max(0,Math.min(NLADDER.length-1,s.lvl));
+ const st=((C.dictee||{}).start||[0,14])[1],l=NLADDER.findIndex(r=>r[1]>=st);return l<0?NLADDER.length-1:l}
+const rangeText=r=>`de ${r[0]} à ${r[1]}`;
 function dictee(){header('Dictée des nombres','#');
- const D=C.dictee||{},langs=(D.langs||['fr-FR']).filter(l=>KEYS[l]),N=D.count||10;
+ const D=C.dictee||{},langs=(D.langs||['fr-FR']).filter(l=>KEYS[l]),N=D.count||15;
  let lang=store.get('devoirs.dictee.lang',langs[0]);if(!langs.includes(lang))lang=langs[0];
- let custom=store.get('devoirs.dictee.custom',D.start||[0,20]);let digits=false,pen=store.get('devoirs.dictee.pen',false);
+ let custom=store.get('devoirs.dictee.custom',D.start||[0,20]);let pen=store.get('devoirs.dictee.pen',false),auto=store.get('devoirs.dictee.auto',true);
  view().innerHTML=`<p class="sect">Dans quelle langue ?</p><div class="chips" id="langs">${langs.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${l===lang}">${LANGS[l].flag} <span class="${isHan(l)?'han':''}">${esc(LANGS[l].name)}</span>${l==='zh-CN'?' <small>zhōngwén</small>':''}</button>`).join('')}</div>
-  <p class="sect">Quels nombres ?</p>
+  <p class="sect">Quels nombres ?</p><div class="chips"><button class="chip" id="mAuto" aria-pressed="${auto}">🚀 Mon niveau</button><button class="chip" id="mFree" aria-pressed="${!auto}">🎯 Je choisis (parents)</button></div>
+  <div class="lvlbox" id="lvlbox"></div>
   <div class="rangebox" id="rangebox"><label>De <input type="number" id="rlo" inputmode="numeric" min="0" max="999" value="${custom[0]}"></label><label>à <input type="number" id="rhi" inputmode="numeric" min="1" max="1000" value="${custom[1]}"></label><span class="heard" id="rmsg"></span></div>
   <p class="sect">Comment écrire ?</p><div class="chips"><button class="chip" id="mKeys" aria-pressed="${!pen}">⌨️ Clavier</button><button class="chip" id="mPen" aria-pressed="${pen}">✏️ Stylet</button></div>
-  <div class="row" style="margin-top:12px"><button class="btn main big" id="start">C'est parti !</button></div>
+  <div class="row" style="margin-top:12px"><button class="btn main big" id="start">C'est parti ! (${N} nombres)</button></div>
   <div id="vw"></div>
   <p class="note" id="how"></p>`;
- const refresh=()=>{$('vw').innerHTML=voiceWarning(lang);$('how').textContent=(lang==='zh-CN'?"L'appareil dit un nombre. Écris-le en caractères chinois, puis appuie sur ✓. 🔊 le redit.":"L'appareil dit un nombre. Écris-le en lettres, puis appuie sur ✓. 🔊 le redit.")+(pen?" Avec le stylet : écris directement dans la case avec l'Apple Pencil, l'iPad transforme ton écriture en texte (fonction Griffonner).":"")};refresh();
+ const refresh=()=>{$('vw').innerHTML=voiceWarning(lang);
+  $('how').textContent=(lang==='zh-CN'?"L'appareil dit un nombre. Écris-le en caractères chinois, puis appuie sur ✓. 🔊 le redit.":"L'appareil dit un nombre. Écris-le en lettres, puis appuie sur ✓. 🔊 le redit.")+(pen?" Avec le stylet : écris directement dans la case avec l'Apple Pencil, l'iPad transforme ton écriture en texte (fonction Griffonner).":"");
+  const l=nLevel(lang),s=statOf(nKey(lang)),due=missDue(NMISS,x=>x.lang===lang,99).length;
+  $('lvlbox').hidden=!auto;$('rangebox').hidden=auto;
+  $('lvlbox').innerHTML=`<b>Niveau ${l+1} sur ${NLADDER.length}</b> · nombres ${rangeText(NLADDER[l])}${s.t?` · ${pct(rate(s.last))} de réussite`:''}${due?` · ${due} nombre${due>1?'s':''} à revoir`:''}
+   <span class="lvlbtns"><button class="btn" id="ldn" aria-label="Niveau plus facile" ${l?'':'disabled'}>−</button><button class="btn" id="lup" aria-label="Niveau plus difficile" ${l<NLADDER.length-1?'':'disabled'}>+</button></span>`;
+  const setL=d=>{const s=statOf(nKey(lang));s.lvl=Math.max(0,Math.min(NLADDER.length-1,nLevel(lang)+d));store.set(nKey(lang),s);refresh()};
+  $('ldn').onclick=()=>setL(-1);$('lup').onclick=()=>setL(1)};
  view().querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lang=b.dataset.l;store.set('devoirs.dictee.lang',lang);view().querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b));refresh()});
  const readCustom=()=>{const lo=Math.round(+$('rlo').value),hi=Math.round(+$('rhi').value);
   if(!Number.isFinite(lo)||!Number.isFinite(hi)||lo<0||hi>1000||lo>=hi){$('rmsg').textContent='Entre deux nombres de 0 à 1000, le premier plus petit.';return null}
   $('rmsg').textContent=`${hi-lo+1} nombres`;custom=[lo,hi];store.set('devoirs.dictee.custom',custom);return custom};
  ['rlo','rhi'].forEach(k=>$(k).addEventListener('input',readCustom));readCustom();
+ const setAuto=v=>{auto=v;store.set('devoirs.dictee.auto',v);$('mAuto').setAttribute('aria-pressed',v);$('mFree').setAttribute('aria-pressed',!v);refresh()};$('mAuto').onclick=()=>setAuto(true);$('mFree').onclick=()=>setAuto(false);
  const setPen=v=>{pen=v;store.set('devoirs.dictee.pen',v);$('mKeys').setAttribute('aria-pressed',!v);$('mPen').setAttribute('aria-pressed',v);refresh()};$('mKeys').onclick=()=>setPen(false);$('mPen').onclick=()=>setPen(true);
- $('start').onclick=()=>{const r=readCustom();if(r)dicteeRound(lang,r,N,digits,pen)}}
+ refresh();
+ $('start').onclick=()=>{if(auto)dicteeRound(lang,null,N,pen);else{const r=readCustom();if(r)dicteeRound(lang,r,N,pen)}}}
 
-function dicteeRound(lang,[lo,hi],N,digits,pen){
- const pool=[];for(let n=lo;n<=hi;n++)pool.push(n);for(let k=pool.length-1;k>0;k--){const j=rnd(0,k);[pool[k],pool[j]]=[pool[j],pool[k]]}
- const qs=[];while(qs.length<N)qs.push(pool[qs.length%pool.length]);
- let i=0,typed='',ok=0,locked=false,unwire=null;const id=`ecrire-${lang}-${lo}-${hi}`,han=isHan(lang),log=[];
+function shuffle(a){for(let k=a.length-1;k>0;k--){const j=rnd(0,k);[a[k],a[j]]=[a[j],a[k]]}return a}
+// The numbers of a session: up to 4 to see again, then about half from the newest part of the level, half from all of it.
+function dicteeNumbers(lang,range,N){const auto=!range,lvl=nLevel(lang),[lo,hi]=range||NLADDER[lvl];
+ const qs=missDue(NMISS,x=>x.lang===lang&&x.n>=lo&&x.n<=hi,4).map(x=>x.n);
+ const fresh=auto&&lvl>0?NLADDER[lvl-1][1]+1:hi+1,newPart=[],older=[];for(let n=lo;n<=hi;n++)(n>=fresh?newPart:older).push(n);
+ shuffle(newPart);const want=qs.length+Math.ceil((N-qs.length)/2);
+ while(qs.length<want&&newPart.length){const n=newPart.pop();if(!qs.includes(n))qs.push(n)}
+ const rest=shuffle(newPart.concat(older).filter(n=>!qs.includes(n)));
+ while(qs.length<N)qs.push(rest.length?rest.pop():rnd(lo,hi));
+ return shuffle(qs)}
+
+function dicteeRound(lang,range,N,pen){
+ const auto=!range,lvl0=nLevel(lang),R=range||NLADDER[lvl0],qs=dicteeNumbers(lang,range,N);
+ let i=0,typed='',ok=0,locked=false,unwire=null;const id=`ecrire-${lang}`,han=isHan(lang),log=[];
  leave=()=>{if(unwire)unwire()};
  const words=n=>NumWords.say(n,lang);
- const draw=()=>{if(unwire)unwire();typed='';locked=false;const n=qs[i];
+ const draw=()=>{if(unwire)unwire();typed='';locked=false;const n=qs[i];window.__dicteeN=n;
   const kb=pen?null:letterBoard(lang,c=>{if(locked||typed.length>=40)return;if(c===' '&&(!typed||typed.endsWith(' ')))return;typed+=c;show()},()=>{if(locked)return;typed=typed.slice(0,-1);show()},check);
-  view().innerHTML=`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}"></span>`).join('')}</div>
+  view().innerHTML=`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${log[j]?log[j].right?' ok':' no':''}"></span>`).join('')}</div>
    <div class="row"><button class="btn big main" id="hear">🔊 Écouter</button><button class="btn big" id="slow">🐢 Lentement</button></div>
    ${pen?`<input class="written penin${han?' han':''}" id="pen" lang="${lang}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-label="Écris le nombre ici" placeholder="✏️ Écris ici">
    <div class="row"><button class="btn" id="penclear">Effacer</button><button class="btn ok big" id="penok">✓ Valider</button></div>`
@@ -583,12 +663,23 @@ function dicteeRound(lang,[lo,hi],N,digits,pen){
  function check(){if(locked){next();return}if(pen)typed=$('pen').value;if(!typed.trim())return;const n=qs[i];let right;
   try{right=NumWords.accepts(n,lang,typed)}catch(e){$('fb').innerHTML='<div class="heard">Petit souci, l\'app se recharge.</div>';setTimeout(()=>location.reload(),1200);return}
   locked=true;log.push({n,typed,right});if(right)ok++;beep(right);
+  record(nKey(lang),right);const mid=lang+':'+n;if(right)missFix(NMISS,mid);else missAdd(NMISS,mid,{lang,n});
+  const d=view().querySelectorAll('.dot')[i];if(d)d.classList.add(right?'ok':'no');
   box().classList.add(right?'ok':'no');if(pen)$('pen').readOnly=true;
   const w=han?`<span class="han">${words(n)}</span> <span class="pyn">${NumWords.pinyin(n)}</span>`:esc(words(n));
-  $('fb').innerHTML=`<div class="say ${right?'ok':'no'}">${right?'Bravo !':'Ça s\'écrit :'}</div><div class="model">${right?'':w}</div>${right&&han?`<div class="heard">${NumWords.pinyin(n)}</div>`:''}${right?'':`<button class="btn main" id="nx">${i===N-1?'Fini ★':'Suivant ▶'}</button>`}`;
-  if(right)autoNext();else $('nx').onclick=next}
+  $('fb').innerHTML=right?`<div class="say ok">Bravo !</div>${han?`<div class="heard">${NumWords.pinyin(n)}</div>`:''}`
+   :`<div class="corr"><div class="say no">Pas tout à fait</div><div class="yours">Tu as écrit : <s class="${han?'han':''}">${esc(typed)}</s></div>
+    <div class="calc"><span class="num">${n}</span> s'écrit</div><div class="model">${w}</div></div><button class="btn main big" id="nx">${i===N-1?'Fini ★':'Suivant ▶'}</button>`;
+  if(right)autoNext();else{$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
  function autoNext(){const at=i;setTimeout(()=>{if(i===at&&locked&&document.body.contains($('fb')))next()},1100)}
- function next(){i++;if(i<N)draw();else{if(unwire)unwire();endCard(ok,N,'dictee',id,()=>dicteeRound(lang,[lo,hi],N,digits,pen),'#dictee',recap())}}
+ function next(){i++;if(i<N)draw();else finish()}
+ function finish(){if(unwire)unwire();let move='';
+  if(auto){const s=statOf(nKey(lang));let l=lvl0;
+   if(ok>=Math.ceil(N*13/15)&&l<NLADDER.length-1)l++;else if(ok<=Math.floor(N*7/15)&&l>0)l--;
+   if(l!==lvl0){s.lvl=l;s.since=0;store.set(nKey(lang),s);
+    move=`<p class="lvlmove ${l>lvl0?'up':'down'}">${l>lvl0?'🚀 Niveau supérieur ! La prochaine fois : nombres':'🧩 La prochaine fois, on reprend un peu plus facile : nombres'} ${rangeText(NLADDER[l])}</p>`}
+   else if(s.lvl==null){s.lvl=l;store.set(nKey(lang),s)}}
+  endCard(ok,N,'dictee',id,()=>dicteeRound(lang,range,N,pen),'#dictee',move+recap())}
  function recap(){return `<table class="recap"><thead><tr><th></th><th>Nombre</th><th>Écrit</th><th>Ça s'écrit</th></tr></thead><tbody>${log.map((x,j)=>`<tr class="${x.right?'ok':'no'}"><td><button class="btn" data-n="${x.n}" aria-label="Réécouter ${x.n}">🔊</button></td><td>${x.n}</td><td class="${han?'han':''}">${x.right?'✓ ':'✗ '}${esc(x.typed)}</td><td class="${han?'han':''}">${esc(words(x.n))}${han?`<br><small>${NumWords.pinyin(x.n)}</small>`:''}</td></tr>`).join('')}</tbody></table>`}
  draw()}
 
@@ -652,47 +743,57 @@ async function readRun(L){const all=[];L.sections.forEach((s,si)=>{if(s.kind!=='
  step()}
 
 /* ---------- 4. maths ---------- */
+/* Every answer is recorded per theme (synced): totals, the last 20 answers, a day-by-day history and a level.
+   A theme's level rises after 8 answers or more at 90 % and falls at 50 % or less, so the numbers grow with her.
+   A missed question is kept and asked again from the next day until she gets it right.
+   The 15 calculations of the day give more room to the themes where she makes the most mistakes. */
 const EMO=['🍎','⭐','🐟','🌸','🚗','🎈','🐞','🍓'];
 function frames(n,e){const f=[];for(let s=0;s<n;s+=10){const c=Math.min(10,n-s);f.push(`<div class="frame">${Array.from({length:10},(_,j)=>`<span>${j<c?e:''}</span>`).join('')}</div>`)}return `<div class="frames" aria-label="${n} objets">${f.join('')}</div>`}
+// Levels: the biggest number used, per theme.
+const LADDER={add:[5,10,20,50,100],sub:[5,10,20,50,100],trou:[10,20,50],soustrou:[10,20,50],comp:[5,10],count:[10,20,30],
+ compare:[20,50,100],next:[20,69,100],prev:[20,69,100],double:[5,10,20,50],dizaines:[39,69,99],monnaie:[8,12,15],
+ probleme:[10,20,50],droite:[10,20],saut:[20,40,100],rendu:[10,15,19],formes:[0]};
+function lvlText(type,m){return type==='formes'?'':type==='comp'?`faire ${m}`:type==='rendu'?`prix jusqu'à ${m} €`:type==='monnaie'?`jusqu'à ${m} €`:`jusqu'à ${m}`}
 const GEN={
- add:m=>{const a=rnd(0,m),b=rnd(0,m-a);return{q:`${a} + ${b} = ?`,a:a+b,k:`${a}+${b}`}},
- sub:m=>{const a=rnd(1,m),b=rnd(0,a);return{q:`${a} − ${b} = ?`,a:a-b,k:`${a}-${b}`}},
- comp:m=>{const a=rnd(0,m);return{q:`${a} + ? = ${m}`,a:m-a,k:a,l:`Combien pour faire ${m} ?`}},
- count:m=>{const n=rnd(1,m);return{html:frames(n,pick(EMO)),a:n,k:n,l:'Combien y en a-t-il ?'}},
- compare:m=>{const a=rnd(0,m),b=Math.random()<.15?a:rnd(0,m);return{q:`${a} ? ${b}`,a:a<b?'<':a>b?'>':'=',k:`${a}?${b}`,cmp:1,l:'Plus petit, plus grand ou pareil ?'}},
- next:m=>{const a=rnd(0,m-1);return{q:`${a} → ?`,a:a+1,k:a,l:'Le nombre juste après'}},
- prev:m=>{const a=rnd(1,m);return{q:`? → ${a}`,a:a-1,k:a,l:'Le nombre juste avant'}},
- double:m=>{const a=rnd(1,m);return{q:`${a} + ${a} = ?`,a:2*a,k:a,l:'Le double'}},
- // additions à trous : 8 + ? = 12, ou ? + 3 = 11
- trou:m=>{const c=rnd(2,m),a=rnd(0,c),b=c-a;return Math.random()<.5?{q:`${a} + ? = ${c}`,a:b,k:`${a}+?=${c}`,l:'Complète l\'addition à trou'}:{q:`? + ${b} = ${c}`,a:a,k:`?+${b}=${c}`,l:'Complète l\'addition à trou'}},
- // dizaines et unités : des barres de 10 et des cubes, ou « 4 dizaines et 5 unités »
- dizaines:m=>{const n=rnd(11,Math.max(11,m)),t=Math.floor(n/10),u=n%10;
-  if(Math.random()<.35)return{q:`${t} dizaine${t>1?'s':''} et ${u} unité${u>1?'s':''} = ?`,a:n,k:'t'+n,l:'Quel nombre ?'};
-  return{html:`<div class="blocks" aria-label="${t} dizaines et ${u} unités">${'<span class="rod"></span>'.repeat(t)}<span class="units">${'<span class="cube"></span>'.repeat(u)}</span></div>`,a:n,k:n,l:'Combien de dizaines et d\'unités ? Écris le nombre.'}},
- // la monnaie : touche les pièces et le billet pour faire la somme demandée
- monnaie:m=>{const purse=[5,2,2,2,1,1,1,1].filter(v=>v<=m||v===1),max=purse.reduce((a,b)=>a+b,0),t=rnd(2,Math.min(m,max));return{money:{target:t,purse},a:t,k:'€'+t,l:`Fais ${t} € avec les pièces et le billet`}},
- // petits problèmes, lus à voix haute
+ add:m=>{const a=rnd(0,m),b=rnd(0,m-a);return{q:`${a} + ${b} = ?`,a:a+b,k:`${a}+${b}`,calc:[`${a} + ${b} = `,a+b,'']}},
+ sub:m=>{const a=rnd(1,m),b=rnd(0,a);return{q:`${a} − ${b} = ?`,a:a-b,k:`${a}-${b}`,calc:[`${a} − ${b} = `,a-b,''],why:`Vérifie : ${a-b} + ${b} = ${a}.`}},
+ comp:m=>{const a=rnd(0,m);return{q:`${a} + ? = ${m}`,a:m-a,k:a,l:`Combien pour faire ${m} ?`,calc:[`${a} + `,m-a,` = ${m}`],why:`De ${a} à ${m}, il manque ${m-a}.`}},
+ count:m=>{const n=rnd(1,m),t=Math.floor(n/10),u=n%10;return{html:frames(n,pick(EMO)),a:n,k:n,l:'Combien y en a-t-il ?',
+  calc:n<10?['',n,'']:[`${Array(t).fill(10).join(' + ')}${u?' + '+u:''} = `,n,''],why:n<10?'Compte les cases une par une.':'Chaque boîte pleine fait 10.'}},
+ compare:m=>{const a=rnd(0,m),b=Math.random()<.15?a:rnd(0,m),s=a<b?'<':a>b?'>':'=';return{q:`${a} ? ${b}`,a:s,k:`${a}?${b}`,cmp:1,l:'Plus petit, plus grand ou pareil ?',
+  calc:[`${a} `,s,` ${b}`],why:a<b?`${a} est plus petit que ${b}.`:a>b?`${a} est plus grand que ${b}.`:'Les deux nombres sont pareils.'}},
+ next:m=>{const a=rnd(0,m-1);return{q:`${a} → ?`,a:a+1,k:a,l:'Le nombre juste après',calc:[`${a} → `,a+1,''],why:`Après ${a}, on dit ${a+1}.`}},
+ prev:m=>{const a=rnd(1,m);return{q:`? → ${a}`,a:a-1,k:a,l:'Le nombre juste avant',calc:['',a-1,` → ${a}`],why:`Juste avant ${a}, il y a ${a-1}.`}},
+ double:m=>{const a=rnd(1,m);return{q:`${a} + ${a} = ?`,a:2*a,k:a,l:'Le double',calc:[`${a} + ${a} = `,2*a,'']}},
+ trou:m=>{const c=rnd(2,m),a=rnd(0,c),b=c-a;return Math.random()<.5
+  ?{q:`${a} + ? = ${c}`,a:b,k:`${a}+?=${c}`,l:'Complète l\'addition à trou',calc:[`${a} + `,b,` = ${c}`],why:`De ${a} à ${c}, il manque ${b}.`}
+  :{q:`? + ${b} = ${c}`,a:a,k:`?+${b}=${c}`,l:'Complète l\'addition à trou',calc:['',a,` + ${b} = ${c}`],why:`${c} − ${b} = ${a}.`}},
+ dizaines:m=>{const n=rnd(11,Math.max(11,m)),t=Math.floor(n/10),u=n%10,calc=[`${t} dizaine${t>1?'s':''} = ${t*10}, puis ${t*10} + ${u} = `,n,''];
+  if(Math.random()<.35)return{q:`${t} dizaine${t>1?'s':''} et ${u} unité${u>1?'s':''} = ?`,a:n,k:'t'+n,l:'Quel nombre ?',calc};
+  return{html:`<div class="blocks" aria-label="${t} dizaines et ${u} unités">${'<span class="rod"></span>'.repeat(t)}<span class="units">${'<span class="cube"></span>'.repeat(u)}</span></div>`,a:n,k:n,l:'Combien de dizaines et d\'unités ? Écris le nombre.',calc,why:'Une barre = 10, un cube = 1.'}},
+ monnaie:m=>{const purse=[5,2,2,2,1,1,1,1].filter(v=>v<=m||v===1),max=purse.reduce((a,b)=>a+b,0),t=rnd(2,Math.min(m,max));
+  let need=t;const parts=[];purse.forEach(v=>{if(v<=need){need-=v;parts.push(v)}});
+  return{money:{target:t,purse},a:t,k:'€'+t,unit:' €',l:`Fais ${t} € avec les pièces et le billet`,calc:[parts.length>1?parts.join(' + ')+' = ':'',t,' €'],why:'Additionne la valeur de chaque pièce que tu touches.'}},
  probleme:m=>{const P=[
-   (a,b)=>[`Il y a ${a} passagers dans le bus. À l'arrêt, ${b} personnes descendent. Combien reste-t-il de personnes dans le bus ?`,a-b],
-   (a,b)=>[`Il y a ${a} oiseaux sur l'arbre. ${b} s'envolent. Combien d'oiseaux restent sur l'arbre ?`,a-b],
-   (a,b)=>[`Lola a ${a} billes. Amine lui en donne ${b}. Combien de billes a Lola maintenant ?`,a+b],
-   (a,b)=>[`Mamie a fait ${a} crêpes. Elle en fait encore ${b}. Combien de crêpes y a-t-il en tout ?`,a+b],
-   (a,b)=>[`Dans la classe, il y a ${a} filles et ${b} garçons. Combien d'enfants y a-t-il ?`,a+b]];
-  const j=rnd(0,P.length-1),sub=j<2,a=sub?rnd(3,m):rnd(1,m-1),b=sub?rnd(1,a-1):rnd(1,m-a),[txt,ans]=P[j](a,b);return{html:`<p class="pb">${esc(txt)}</p>`,say:txt,a:ans,k:j+'-'+a+'-'+b,l:'Fais un dessin dans ta tête, puis écris la réponse.'}}};
-// --- added for the sheet of 30 November to 4 December ---
-Object.assign(GEN,{
- // soustractions à trous : 8 − ? = 6
- soustrou:m=>{const a=rnd(2,m),c=rnd(0,a-1);return{q:`${a} − ? = ${c}`,a:a-c,k:`${a}-?=${c}`,l:'Complète la soustraction'}},
- // soustraire en reculant sur la droite des nombres
- droite:m=>{const a=rnd(2,m),b=rnd(1,a);return{q:`${a} − ${b} = ?`,html:`<div class="q" id="qq">${a} − ${b} = ?</div>${numberLine(m,a)}`,a:a-b,k:`${a}-${b}`,l:'Pars de '+a+' et recule de '+b+' sur la droite'}},
- // compter de 2 en 2
- saut:m=>{const st=2*rnd(0,Math.max(0,Math.floor((m-6)/2))),seq=[st,st+2,st+4,st+6],h=rnd(1,3);const show=seq.map((x,j)=>j===h?'?':x).join(', ');return{q:show,a:seq[h],k:show,l:'Compte de 2 en 2'}},
- // rendre la monnaie
+   (a,b)=>[`Il y a ${a} passagers dans le bus. À l'arrêt, ${b} personnes descendent. Combien reste-t-il de personnes dans le bus ?`,'-','Des personnes descendent : on enlève.'],
+   (a,b)=>[`Il y a ${a} oiseaux sur l'arbre. ${b} s'envolent. Combien d'oiseaux restent sur l'arbre ?`,'-','Des oiseaux partent : on enlève.'],
+   (a,b)=>[`Lola a ${a} billes. Amine lui en donne ${b}. Combien de billes a Lola maintenant ?`,'+','Lola en reçoit : on ajoute.'],
+   (a,b)=>[`Mamie a fait ${a} crêpes. Elle en fait encore ${b}. Combien de crêpes y a-t-il en tout ?`,'+','Il y en a encore : on ajoute.'],
+   (a,b)=>[`Dans la classe, il y a ${a} filles et ${b} garçons. Combien d'enfants y a-t-il ?`,'+','On réunit les filles et les garçons : on ajoute.']];
+  const j=rnd(0,P.length-1),sub=j<2,a=sub?rnd(3,m):rnd(1,m-1),b=sub?rnd(1,a-1):rnd(1,m-a),[txt,op,why]=P[j](a,b),ans=sub?a-b:a+b;
+  return{html:`<p class="pb">${esc(txt)}</p>`,say:txt,a:ans,k:j+'-'+a+'-'+b,l:'Fais un dessin dans ta tête, puis écris la réponse.',calc:[`${a} ${op==='-'?'−':'+'} ${b} = `,ans,''],why}},
+ soustrou:m=>{const a=rnd(2,m),c=rnd(0,a-1);return{q:`${a} − ? = ${c}`,a:a-c,k:`${a}-?=${c}`,l:'Complète la soustraction',calc:[`${a} − `,a-c,` = ${c}`],why:`Vérifie : ${c} + ${a-c} = ${a}.`}},
+ droite:m=>{const a=rnd(2,m),b=rnd(1,a),hops=[];for(let x=a-1;x>=a-b;x--)hops.push(x);
+  return{q:`${a} − ${b} = ?`,html:`<div class="q" id="qq">${a} − ${b} = ?</div>${numberLine(m,a)}`,a:a-b,k:`${a}-${b}`,l:'Pars de '+a+' et recule de '+b+' sur la droite',
+   calc:[`${a} − ${b} = `,a-b,''],why:b<=8?`Pars de ${a} et recule : ${hops.join(', ')}.`:`Pars de ${a} et recule de ${b} petits bonds.`}},
+ saut:m=>{const st=2*rnd(0,Math.max(0,Math.floor((m-6)/2))),seq=[st,st+2,st+4,st+6],h=rnd(1,3),show=seq.map((x,j)=>j===h?'?':x).join(', ');
+  return{q:show,a:seq[h],k:show,l:'Compte de 2 en 2',calc:[seq.slice(0,h).join(', ')+', ',seq[h],h<3?', '+seq.slice(h+1).join(', '):''],why:'On ajoute 2 à chaque fois.'}},
  rendu:m=>{const p=rnd(2,Math.min(m,19)),pay=p<10?[10]:p<15?[10,5]:[20],tot=pay.reduce((a,b)=>a+b,0);if(tot===p)return GEN.rendu(m);const toy=pick(['🧸','🪣','🎈','🚗','🪀','🧩','⚽']);
   const txt=`Le jouet coûte ${p} euros. Tu paies avec ${pay.map(b=>'un billet de '+b+' euros').join(' et ')}. Combien le vendeur te rend-il ?`;
-  return{html:`<div class="shop"><span class="toy">${toy}</span><span class="tag">${p} €</span><span class="paid">${pay.map(b=>`<span class="bill b${b}">${b} €</span>`).join('')}</span></div><p class="pb">${esc(txt.replace(/ euros/g,' €'))}</p>`,say:txt,a:tot-p,k:p+'/'+tot,l:'Rendre la monnaie'}},
- // reconnaître les formes
- formes:()=>{const kinds=['carré','rectangle','triangle','cercle'],kd=pick(kinds);return{html:shapeSVG(kd),choices:kinds,a:kd,k:kd+Math.random(),l:'Quelle est cette forme ?'}}});
+  return{html:`<div class="shop"><span class="toy">${toy}</span><span class="tag">${p} €</span><span class="paid">${pay.map(b=>`<span class="bill b${b}">${b} €</span>`).join('')}</span></div><p class="pb">${esc(txt.replace(/ euros/g,' €'))}</p>`,
+   say:txt,a:tot-p,k:p+'/'+tot,unit:' €',l:'Rendre la monnaie',calc:[`${tot} − ${p} = `,tot-p,' €'],why:`Tu as donné ${tot} €, le jouet coûte ${p} € : de ${p} à ${tot}, il manque ${tot-p}.`}},
+ formes:()=>{const kinds=['carré','rectangle','triangle','cercle'],kd=pick(kinds),W={carré:'4 côtés tous pareils.',rectangle:'4 côtés : 2 longs et 2 courts.',triangle:'3 côtés et 3 pointes.',cercle:'Tout rond, sans aucun coin.'};
+  return{html:shapeSVG(kd),choices:kinds,a:kd,k:kd+'-'+rnd(0,9999),l:'Quelle est cette forme ?',calc:['C\'est un ',kd,''],why:W[kd]}}};
 function numberLine(m,a){return `<div class="nline" aria-hidden="true">${Array.from({length:m+1},(_,j)=>`<span class="tk${j===a?' here':''}"><i></i>${j}</span>`).join('')}</div>`}
 function shapeSVG(kd){const r=rnd(-35,35),c='currentColor';let el;
  if(kd==='cercle'){const R=rnd(45,80);el=`<circle cx="100" cy="100" r="${R}"/>`}
@@ -701,60 +802,133 @@ function shapeSVG(kd){const r=rnd(-35,35),c='currentColor';let el;
  else{const T=pick([[[40,160],[160,160],[100,45]],[[40,160],[160,160],[40,50]],[[30,150],[170,160],[120,40]],[[90,30],[120,170],[70,160]]]);el=`<polygon points="${T.map(q=>q.join(',')).join(' ')}" transform="rotate(${r} 100 100)"/>`}
  return `<svg class="shape" viewBox="0 0 200 200" role="img" aria-label="une forme"><g fill="none" stroke="${c}" stroke-width="5" stroke-linejoin="round">${el}</g></svg>`}
 const MICON={soustrou:'❓',droite:'📏',saut:'🦘',rendu:'🧾',formes:'🔷',add:'➕',sub:'➖',comp:'🔟',count:'🍎',compare:'⚖️',next:'⏩',prev:'⏪',double:'✌️',trou:'❓',dizaines:'🧱',monnaie:'💶',probleme:'🚌'};
-function mathsMenu(){header('Mathématiques','#');const ex=(C.maths||{}).exercises||[],d=store.get(dailyKey(today()),null);
- view().innerHTML=`<button class="daily" data-id="jour"><span class="ic">📅</span><span class="tx"><b>Les 15 calculs du jour</b>
-   <small>${d?`Fait aujourd'hui : ${d.ok} sur ${d.n}${d.ok>=Math.ceil(d.n*.8)?' ⭐':''} · tu peux refaire pour t'améliorer`:'Un calcul de chaque thème, une nouvelle liste chaque jour'}</small></span></button>
-  <p class="sect">S'entraîner sur un thème</p><div class="list">${ex.map(e=>{const s=stars('maths',e.id);return `<button class="item" data-id="${esc(e.id)}"><span class="ic">${MICON[e.type]||'➕'}</span><span class="tx"><b>${esc(e.title)}</b><small>10 questions${s?' · ⭐ '+s:''}</small></span></button>`}).join('')}</div>`;
- view().querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>go('#maths/'+b.dataset.id))}
 
-/* The 15 questions of the day: one from each of 15 themes, the same list all day and on every device
-   (drawn from a seed made of the date), and a new list each morning. */
-const DAILY=15;
-const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const mKey=t=>'devoirs.m.'+t, MMISS='devoirs.mmiss';
+function exList(){return((C.maths||{}).exercises||[]).filter(e=>GEN[e.type])}
+function mLevel(e){const L=LADDER[e.type]||[e.max],s=statOf(mKey(e.type));let l=s.lvl;
+ if(l==null){l=0;L.forEach((v,j)=>{if(v<=e.max)l=j})}return Math.max(0,Math.min(L.length-1,l))}
+const mMax=e=>(LADDER[e.type]||[e.max])[mLevel(e)];
+// After a round: level up after 8+ answers at 90 % or more, down at 50 % or less (on the last 10 since the last change).
+function mAdjust(e){const L=LADDER[e.type]||[e.max],key=mKey(e.type),s=statOf(key),cur=mLevel(e),n=Math.min(s.since||0,10);
+ if(n<6)return 0;const r=rate(s.last.slice(-n));let nl=cur;
+ if(n>=8&&r>=.9&&cur<L.length-1)nl=cur+1;else if(r<=.5&&cur>0)nl=cur-1;
+ if(nl!==cur){s.lvl=nl;s.since=0;store.set(key,s)}return nl-cur}
+// A question is kept as a small recipe {t: theme, m: biggest number, s: seed} and rebuilt the same way from it,
+// so the list of the day and the mistakes to see again stay light in the synced data.
 function seeded(seed){let h=2166136261;for(const c of String(seed)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}
  return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
-function dailyQuestions(day){const ex=((C.maths||{}).exercises||[]).filter(e=>GEN[e.type]);if(!ex.length)return[];
- const real=Math.random;Math.random=seeded('devoirs-'+day);
- try{const order=ex.slice().sort(()=>Math.random()-.5),qs=[];
-  // one question per theme; if there are fewer themes than 15, go round again
-  for(let j=0;qs.length<DAILY&&j<DAILY*3;j++){const e=order[j%order.length],q=GEN[e.type](e.max);q.cat=e.title;q.icon=MICON[e.type]||'➕';qs.push(q)}
-  return qs}finally{Math.random=real}}
+const spec=e=>({t:e.type,m:mMax(e),s:Math.floor(Math.random()*1e9)});
+function make(sp){if(!GEN[sp.t])return null;const real=Math.random;Math.random=seeded('q'+sp.s);let q;
+ try{q=GEN[sp.t](sp.m)}finally{Math.random=real}
+ const e=exList().find(x=>x.type===sp.t);q.type=sp.t;q.spec={t:sp.t,m:sp.m,s:sp.s};q.cat=e?e.title:'';q.icon=MICON[sp.t]||'➕';if(sp.r)q.recycled=sp.r;return q}
+const recycledSpecs=(filter,n)=>missDue(MMISS,filter,n).map(x=>Object.assign({},x.spec,{r:x.id}));
+
+/* The 15 of the day: up to 4 questions missed on earlier days, then one question per theme, chosen with more
+   weight where she gets the most wrong (and for themes not tried yet). The list is kept for the day (synced). */
+const DAILY=15, DKEY='devoirs.mday';
+function buildDaily(){const ex=exList();if(!ex.length)return[];
+ const sp=recycledSpecs(x=>ex.some(e=>e.type===x.spec.t),4);
+ const w=e=>{const s=statOf(mKey(e.type)),r=rate(s.last);return s.t<5?2.5:1+4*(1-r)};
+ let pool=ex.slice();
+ while(sp.length<DAILY){if(!pool.length)pool=ex.slice();const tot=pool.reduce((a,e)=>a+w(e),0);let x=Math.random()*tot,j=0;
+  for(;j<pool.length-1;j++){x-=w(pool[j]);if(x<=0)break}sp.push(spec(pool[j]));pool.splice(j,1)}
+ return sp.sort(()=>Math.random()-.5)}
+function dailyList(){const d=today(),s=store.get(DKEY,null);
+ if(!(s&&s.day===d&&Array.isArray(s.qs)&&s.qs.length)){store.set(DKEY,{day:d,qs:buildDaily().map((x,j)=>Object.assign({id:d+'-'+j},x))})}
+ return store.get(DKEY,{qs:[]}).qs.map(make).filter(Boolean)}
 const dailyKey=d=>'devoirs.daily.'+d;
-function maths(id){const daily=id==='jour';
- const E=daily?{id:'jour',title:'Les 15 calculs du jour'}:((C.maths||{}).exercises||[]).find(x=>x.id===id);
- if(!E||(!daily&&!GEN[E.type]))return go('#maths');header(E.title,'#maths');
- const N=(C.maths||{}).count||10,day=today(),seen=new Set();let qs=[],guard=0;
- if(daily)qs=dailyQuestions(day);
- else while(qs.length<N&&guard++<500){const q=GEN[E.type](E.max);if(seen.has(q.k)&&guard<400)continue;seen.add(q.k);qs.push(q)}
- let i=0,typed='',ok=0,locked=false,unwire=null;leave=()=>{if(unwire)unwire()};
+
+function mathsMenu(){header('Mathématiques','#');const ex=exList(),d=store.get(dailyKey(today()),null);
+ view().innerHTML=`<button class="daily" data-id="jour"><span class="ic">📅</span><span class="tx"><b>Les 15 calculs du jour</b>
+   <small>${d?`Fait aujourd'hui : ${d.ok} sur ${d.n}${d.ok>=Math.ceil(d.n*.8)?' ⭐':''} · tu peux refaire pour t'améliorer`:'Plus de calculs là où c\'est difficile, une nouvelle liste chaque jour'}</small></span></button>
+  <p class="sect">S'entraîner sur un thème</p><div class="list">${ex.map(e=>{const s=statOf(mKey(e.type)),r=rate(s.last),lt=lvlText(e.type,mMax(e));
+   return `<button class="item" data-id="${esc(e.id)}"><span class="ic">${MICON[e.type]||'➕'}</span><span class="tx"><b>${esc(e.title)}</b><small>${[lt?'niveau '+(mLevel(e)+1)+' · '+lt:'',r!=null?pct(r)+' de réussite':'pas encore essayé'].filter(Boolean).join(' · ')}</small></span></button>`}).join('')}</div>`;
+ view().querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>go('#maths/'+b.dataset.id))}
+
+function maths(id){const daily=id==='jour',ex=exList();
+ const E=daily?{id:'jour',title:'Les 15 calculs du jour'}:ex.find(x=>x.id===id);
+ if(!E)return go('#maths');header(E.title,'#maths');
+ const N=daily?DAILY:((C.maths||{}).count||10),day=today();let qs=[];
+ if(daily)qs=dailyList();
+ else{qs=recycledSpecs(x=>x.spec.t===E.type,3).map(make).filter(Boolean);const seen=new Set(qs.map(q=>q.k));let guard=0;
+  while(qs.length<N&&guard++<500){const q=make(spec(E));if(seen.has(q.k)&&guard<400)continue;seen.add(q.k);qs.push(q)}}
+ runMaths(E,qs,daily,day)}
+
+function runMaths(E,qs,daily,day){
+ let i=0,typed='',ok=0,locked=false,unwire=null;const res=[];leave=()=>{if(unwire)unwire()};
+ const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
+ const head=q=>`${dots()}${q.cat&&daily?`<div class="qcat">${q.icon} ${esc(q.cat)}</div>`:''}${q.recycled?'<div class="again">🔁 On revoit une erreur</div>':''}`;
  const draw=()=>{if(unwire)unwire();unwire=null;typed='';locked=false;const q=qs[i];
   window.__mathQ=q;window.__mathAnswer=q.a;
   if(q.money)return drawMoney(q);
-  const kp=(q.cmp||q.choices)?null:keypad(d=>{if(locked||typed.length>=4)return;typed+=d;$('ans').textContent=typed},()=>{if(locked)return;typed=typed.slice(0,-1);$('ans').textContent=typed||' '},()=>answer(typed));
-  view().innerHTML=`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}"></span>`).join('')}</div>
-   ${q.cat?`<div class="qcat">${q.icon} ${esc(q.cat)}</div>`:''}${q.l?`<div class="ql">${esc(q.l)}</div>`:''}${q.html||`<div class="q" id="qq">${esc(q.q)}</div>`}${q.say?'<div class="row"><button class="btn" id="qsay">🔊 Écouter</button></div>':''}
+  const kp=(q.cmp||q.choices)?null:keypad(d=>{if(locked||typed.length>=4)return;typed+=d;$('ans').textContent=typed},()=>{if(locked)return;typed=typed.slice(0,-1);$('ans').textContent=typed||' '},()=>answer(typed));
+  view().innerHTML=`${head(q)}${q.l?`<div class="ql">${esc(q.l)}</div>`:''}${q.html||`<div class="q" id="qq">${esc(q.q)}</div>`}${q.say?'<div class="row"><button class="btn" id="qsay">🔊 Écouter</button></div>':''}
    ${q.choices?`<div class="choices">${q.choices.map(c=>`<button data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:q.cmp?`<div class="cmp">${['<','=','>'].map(s=>`<button data-c="${s}">${s}</button>`).join('')}</div>`:'<div class="answer" id="ans">&nbsp;</div>'}
    <div class="fb" id="fb"></div>${kp?kp.html:''}`;
   if(kp)unwire=kp.wire(view());else view().querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>answer(b.dataset.c));
   if(q.say){$('qsay').onclick=()=>speak(q.say,'fr-FR',.8);setTimeout(()=>speak(q.say,'fr-FR',.8),300)}};
+ // Paying with coins: no running total on screen, she adds up in her head.
  const drawMoney=q=>{const sel=new Set();
-  view().innerHTML=`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}"></span>`).join('')}</div>
-   ${q.cat?`<div class="qcat">${q.icon} ${esc(q.cat)}</div>`:''}<div class="ql">${esc(q.l)}</div><div class="target">${q.money.target} €</div>
+  view().innerHTML=`${head(q)}<div class="ql">${esc(q.l)}</div><div class="target">${q.money.target} €</div>
    <div class="purse">${q.money.purse.map((v,j)=>`<button class="${v===5?'bill':'coin c'+v}" data-j="${j}" aria-pressed="false">${v} €</button>`).join('')}</div>
-   <div class="answer" id="ans">0 €</div><div class="fb" id="fb"></div><div class="row"><button class="btn big ok" id="mok">✓ Valider</button></div>`;
+   <div class="fb" id="fb"></div><div class="row"><button class="btn big ok" id="mok">✓ Valider</button></div>`;
   const sum=()=>[...sel].reduce((a,j)=>a+q.money.purse[j],0);
-  view().querySelectorAll('.purse button').forEach(b=>b.onclick=()=>{if(locked)return;const j=+b.dataset.j;sel.has(j)?sel.delete(j):sel.add(j);b.setAttribute('aria-pressed',sel.has(j));$('ans').textContent=sum()+' €'});
-  $('mok').onclick=()=>{if(locked){next();return}answer(sum())}};
- function answer(v){if(locked){next();return}if(v===''||v==null)return;locked=true;const q=qs[i],right=String(v)===String(q.a);if(right)ok++;beep(right);
-  if(q.cmp)$('qq').textContent=q.q.replace('?',v);else if(q.choices)view().querySelectorAll('[data-c]').forEach(b=>{if(b.dataset.c===String(v))b.classList.add(right?'ok':'no');if(b.dataset.c===String(q.a))b.classList.add('ok')});else $('ans').classList.add(right?'ok':'no');
-  const full=q.choices?String(q.a):q.html&&/shop/.test(q.html)?`${q.a} €`:q.money?`${q.a} €`:q.cmp?q.q.replace('?',q.a):q.q?q.q.replace('?',q.a):String(q.a);
-  $('fb').innerHTML=`<div class="say ${right?'ok':'no'}">${right?'Bravo !':'Pas tout à fait'}</div>${right?'':`<div class="heard">La réponse : <b>${esc(full)}</b></div>`}${right?'':`<button class="btn main" id="nx">${i===N-1?'Fini ★':'Suivant ▶'}</button>`}`;
-  if(right)autoNext();else $('nx').onclick=next}
- function autoNext(){const at=i;setTimeout(()=>{if(i===at&&locked&&document.body.contains($('fb')))next()},1100)}
- function next(){i++;if(i<qs.length)draw();else{if(unwire)unwire();if(daily){const prev=store.get(dailyKey(day),null);if(!prev||ok>prev.ok)store.set(dailyKey(day),{ok,n:qs.length})}
-  endCard(ok,qs.length,'maths',E.id,()=>maths(id),'#maths')}}
+  view().querySelectorAll('.purse button').forEach(b=>b.onclick=()=>{if(locked)return;const j=+b.dataset.j;sel.has(j)?sel.delete(j):sel.add(j);b.setAttribute('aria-pressed',sel.has(j))});
+  $('mok').onclick=()=>{if(locked){next();return}if(!sel.size)return;answer(sum())}};
+ function answer(v){if(locked){next();return}if(v===''||v==null)return;locked=true;const q=qs[i],right=String(v)===String(q.a);
+  res[i]=right;if(right)ok++;beep(right);
+  record(mKey(q.type),right);const mid=q.type+':'+q.k;
+  if(right){if(q.recycled)missFix(MMISS,q.recycled)}else missAdd(MMISS,mid,{spec:q.spec});
+  if(q.cmp)$('qq').textContent=q.q.replace('?',v);
+  else if(q.choices)view().querySelectorAll('[data-c]').forEach(b=>{if(b.dataset.c===String(v))b.classList.add(right?'ok':'no');if(!right&&b.dataset.c===String(q.a))b.classList.add('ok')});
+  else if($('ans'))$('ans').classList.add(right?'ok':'no');
+  const d=view().querySelectorAll('.dot')[i];if(d)d.classList.add(right?'ok':'no');
+  const c=q.calc||['',q.a,''];
+  $('fb').innerHTML=right?`<div class="say ok">Bravo !</div>`
+   :`<div class="corr"><div class="say no">Pas tout à fait</div><div class="yours">Ta réponse : <s>${esc(v)}${esc(q.unit||'')}</s></div>
+     <div class="calc">${esc(c[0])}<b>${esc(c[1])}</b>${esc(c[2])}</div>${q.why?`<div class="why">${esc(q.why)}</div>`:''}</div>
+     <button class="btn main big" id="nx">${i===qs.length-1?'Fini ★':'Suivant ▶'}</button>`;
+  if(right){const at=i;setTimeout(()=>{if(i===at&&locked&&document.body.contains($('fb')))next()},1100)}else{$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
+ function next(){i++;if(i<qs.length)draw();else finish()}
+ function finish(){if(unwire)unwire();
+  if(daily){const prev=store.get(dailyKey(day),null);if(!prev||ok>prev.ok)store.set(dailyKey(day),{ok,n:qs.length})}
+  // levels and the per-theme summary
+  const ex=exList(),types=[...new Set(qs.map(q=>q.type))],moves=[];
+  types.forEach(t=>{const e=ex.find(x=>x.type===t);if(!e)return;const d=mAdjust(e);if(d)moves.push({e,d})});
+  const rows=types.map(t=>{const e=ex.find(x=>x.type===t),js=qs.map((q,j)=>q.type===t?j:-1).filter(j=>j>=0),good=js.filter(j=>res[j]).length;
+   return `<tr class="${good===js.length?'ok':'no'}"><td>${MICON[t]||''} ${esc(e?e.title:t)}</td><td>${good} / ${js.length}</td></tr>`}).join('');
+  const extra=`${moves.map(m=>`<p class="lvlmove ${m.d>0?'up':'down'}">${m.d>0?'🚀 Niveau supérieur':'🧩 On reprend un peu plus facile'} en ${esc(m.e.title)} : ${esc(lvlText(m.e.type,mMax(m.e)))}</p>`).join('')}
+   ${daily?`<table class="recap"><thead><tr><th>Thème</th><th>Juste</th></tr></thead><tbody>${rows}</tbody></table>`:''}`;
+  endCard(ok,qs.length,'maths',E.id,()=>maths(E.id),'#maths',extra)}
  draw()}
 
+/* ---------- progress: statistics per category ---------- */
+// Little bars, one per day she practised (the last 12): height = share of right answers.
+function spark(hist){const h=(hist||[]).filter(x=>x.t).slice(-12);if(!h.length)return '';
+ const o=(12-h.length)*10;return `<svg class="spark" viewBox="0 0 120 30" aria-hidden="true">${h.map((x,j)=>{const r=x.ok/x.t,hh=Math.max(3,Math.round(r*28));
+  return `<rect x="${o+j*10+1}" y="${30-hh}" width="8" height="${hh}" rx="2" class="${r>=.8?'g':r>=.5?'m':'b'}"><title>${x.id} : ${x.ok} sur ${x.t}</title></rect>`}).join('')}</svg>`}
+function trend(s){const l=s.last||'';if(l.length<10)return '';const h=Math.floor(l.length/2),a=rate(l.slice(0,h)),b=rate(l.slice(h)),d=b-a;
+ return d>=.15?'<span class="tr up" title="en progrès">↗</span>':d<=-.15?'<span class="tr down" title="en baisse">↘</span>':'<span class="tr" title="stable">→</span>'}
+function statRow(icon,title,sub,s){const r=rate(s.last);
+ return `<div class="srow"><span class="ic">${icon}</span><span class="tx"><b>${esc(title)}</b><small>${sub}</small></span>
+  <span class="sv"><span class="pc ${r==null?'':r>=.8?'g':r>=.5?'m':'b'}">${r==null?'–':pct(r)}</span>${trend(s)}<small>${s.t} réponse${s.t>1?'s':''}</small></span>${spark(s.hist)}</div>`}
+function progress(){header('Mes progrès','#');let html='';
+ // the 15 of the day, last 14 days
+ const days=[];for(let k=13;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const id=dstr(d),v=store.get(dailyKey(id),null);days.push({id,v})}
+ if(isShown('maths')&&days.some(x=>x.v)){html+=`<p class="sect">📅 Les 15 calculs du jour (2 dernières semaines)</p><div class="days">${days.map(x=>{const r=x.v?x.v.ok/x.v.n:null,d=new Date(x.id+'T12:00');
+   return `<div class="day"><span class="bar"><i class="${r==null?'':r>=.8?'g':r>=.5?'m':'b'}" style="height:${r==null?0:Math.max(6,Math.round(r*100))}%"></i></span><b>${x.v?x.v.ok:''}</b><small>${'DLMMJVS'[d.getDay()]}</small></div>`}).join('')}</div>`}
+ if(isShown('maths')){const ex=exList().map(e=>({e,s:statOf(mKey(e.type))})),miss=store.get(MMISS,[]).filter(x=>!x.fixed).length;
+  const sub=({e,s})=>[lvlText(e.type,mMax(e))?'niveau '+(mLevel(e)+1)+' · '+lvlText(e.type,mMax(e)):'',s.t?'':'pas encore essayé'].filter(Boolean).join(' · ');
+  const work=ex.filter(x=>x.s.t>=5&&rate(x.s.last)<.8).sort((a,b)=>rate(a.s.last)-rate(b.s.last)),good=ex.filter(x=>x.s.t>=5&&rate(x.s.last)>=.8),start=ex.filter(x=>x.s.t<5);
+  html+=`<p class="sect">➕ Mathématiques${miss?` · ${miss} erreur${miss>1?'s':''} à revoir`:''}</p>`;
+  if(work.length)html+=`<h3 class="sh">💪 À travailler</h3><div class="stats">${work.map(x=>statRow(MICON[x.e.type]||'➕',x.e.title,sub(x),x.s)).join('')}</div>`;
+  if(good.length)html+=`<h3 class="sh">🌟 Ça va bien</h3><div class="stats">${good.map(x=>statRow(MICON[x.e.type]||'➕',x.e.title,sub(x),x.s)).join('')}</div>`;
+  if(start.length)html+=`<h3 class="sh">🌱 Pas encore assez de réponses</h3><div class="stats">${start.map(x=>statRow(MICON[x.e.type]||'➕',x.e.title,sub(x),x.s)).join('')}</div>`}
+ if(isShown('dictee')){const D=C.dictee||{},langs=(D.langs||['fr-FR']).filter(l=>KEYS[l]),miss=store.get(NMISS,[]).filter(x=>!x.fixed);
+  html+=`<p class="sect">🔢 Dictée des nombres</p><div class="stats">${langs.map(l=>{const s=statOf(nKey(l)),lv=nLevel(l),m=miss.filter(x=>x.lang===l).map(x=>x.n).sort((a,b)=>a-b);
+   return statRow(LANGS[l].flag,LANGS[l].name+(l==='zh-CN'?' (zhōngwén)':''),`niveau ${lv+1} · nombres ${rangeText(NLADDER[lv])}${m.length?` · à revoir : ${m.slice(0,8).join(', ')}${m.length>8?'…':''}`:''}`,s)}).join('')}</div>`}
+ html+=`<p class="note">Le pourcentage porte sur les 20 dernières réponses. La flèche compare les 10 plus récentes aux 10 d'avant. Les barres montrent les derniers jours d'entraînement : vert à 80 % et plus, orange de 50 à 79 %, rouge en dessous.</p>`;
+ view().innerHTML=html}
 
 /* ---------- parents: which voice reads each language on this device ---------- */
 const SAMPLE={'fr-FR':'Avec elle, dans la maison. Onze, douze, deux. Il va à la mer.','en-GB':'Look, they said you can come with us.','zh-CN':'你好，谢谢，再见。','zh-HK':'你好，多謝，再見。'};
@@ -809,18 +983,19 @@ if(C){showTotal();route()} // without the content (no key yet), sync.js shows th
 </script>
 
 <script>
-const APP_RELEASE="1.8.0";
+const APP_RELEASE="1.9.0";
 const APP_DATE="2026-12-18";
-const APP_VERSION="202612180537";
+const APP_VERSION="202612180703";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
-// stars earned, the help setting per language and the last dictation choices.
+// stars earned, results and levels per theme, mistakes to see again, and the last dictation choices.
 const APP_SYNC={app:"devoirs",prefixes:["devoirs."],content:"devoirs-content"};
 // Stars won on another device: update the count, and the list on screen.
 window.addEventListener('storage',e=>{
   const k=e.key||''; if(!k.startsWith('devoirs.')||!C) return;
   if(k.startsWith('devoirs.stars.')){showTotal();const h=location.hash;if(!h||h==='#flash'||h==='#lecture'||h==='#maths')route();}
+  else if(location.hash==='#progres'&&(k.startsWith('devoirs.m.')||k.startsWith('devoirs.n.')||k.startsWith('devoirs.daily.')))route();
 });
 </script>
 <div id="app-updates"></div>
