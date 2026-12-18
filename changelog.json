@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.1.0",
+    "date": "2026-12-18",
+    "notes": [
+      "Nouveau bestiaire : 10 monstres par catégorie, différents en maths, en dictée et en géographie. Animation et fanfare à chaque nouvel équipement. Arène centrée, personnage plus grand. Océans délimités, Antarctique visible, correction en gris sauf la bonne réponse. Chaque exercice a son niveau, qui monte avec un bon score. Le suivi s'ouvre par catégorie depuis l'accueil."
+    ]
+  },
+  {
     "version": "2.0.0",
     "date": "2026-12-18",
     "notes": [

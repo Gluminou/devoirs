@@ -1,8 +1,8 @@
 {
-  "v": "202612180752",
-  "version": "2.0.0",
+  "v": "202612181011",
+  "version": "2.1.0",
   "date": "2026-12-18",
   "notes": [
-    "Le jeu des monstres : chaque test est un combat, niveau après niveau, et Chloé gagne l'équipement de scientifique, de reporter ou d'exploratrice. Son personnage à composer remplace le compagnon. Nouvelle catégorie Géographie : continents, océans, drapeaux, pays. Les étoiles sont retirées."
+    "Nouveau bestiaire : 10 monstres par catégorie, différents en maths, en dictée et en géographie. Animation et fanfare à chaque nouvel équipement. Arène centrée, personnage plus grand. Océans délimités, Antarctique visible, correction en gris sauf la bonne réponse. Chaque exercice a son niveau, qui monte avec un bon score. Le suivi s'ouvre par catégorie depuis l'accueil."
   ]
 }

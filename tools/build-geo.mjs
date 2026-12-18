@@ -80,17 +80,24 @@ for (const f of feature(world, world.objects.countries).features) {
 // Big countries first, so small ones are drawn on top and stay easy to tap.
 regions.sort((a, b) => b.area - a.area || a.id.localeCompare(b.id));
 
-// Ocean zones for taps, drawn under the land: boxes in longitude and latitude, curved by the projection.
-const box = (lo1, lo2, la1, la2) => { const pts = [], s = 12;
-  for (let k = 0; k <= s; k++) pts.push([lo1 + (lo2 - lo1) * k / s, la1]);
-  for (let k = 0; k <= s; k++) pts.push([lo2, la1 + (la2 - la1) * k / s]);
-  for (let k = 0; k <= s; k++) pts.push([lo2 - (lo2 - lo1) * k / s, la2]);
-  for (let k = 0; k <= s; k++) pts.push([lo1, la2 - (la2 - la1) * k / s]);
-  return 'M' + pts.map(p => proj(p).map(v => v.toFixed(1)).join(',')).join('L') + 'Z'; };
+// Ocean zones: together they cover the whole sea between 60° S and 66° N, so a tap anywhere in it lands in an
+// ocean, and their edges draw the borders between oceans. Their sides run through land wherever they can
+// (the land is drawn on top), and cross the sea only where the oceans really meet: south of Africa (20° E),
+// south of Tasmania (147° E), the Drake Passage (68° W), the Indonesian islands and the Bering Strait.
+// Corners in longitude and latitude; each side is cut into short steps so it curves with the projection.
+const zone = pts => { const out = [];
+  for (let k = 0; k < pts.length; k++) { const [a, b] = [pts[k], pts[(k + 1) % pts.length]];
+    const n = Math.max(1, Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])) / 2));
+    for (let j = 0; j < n; j++) out.push([a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n]); }
+  return 'M' + out.map(p => proj(p).map(v => v.toFixed(1)).join(',')).join('L') + 'Z'; };
+const AMERICAS = [[-68, -60], [-68, -55], [-70, -50], [-70, -40], [-70, -20], [-75, -10], [-78, 0], [-77, 8], [-84, 10.5], [-86, 13], [-89, 15],
+  [-92, 17], [-95, 17.5], [-100, 22], [-108, 32], [-118, 45], [-125, 55], [-140, 62], [-155, 66]];
+const INDONESIA = [[147, -60], [147, -40], [130, -12], [125, -9], [115, -9], [105, -6], [100, 2], [100, 15], [100, 31]];
+const AFRICA = [[20, -60], [20, -35], [25, -25], [30, 0], [32, 20], [32.5, 30]];
 const oceans = [
-  { id: 'pac', d: box(-179.9, -78, -60, 58) + box(145, 179.9, -60, 58) + box(118, 145, 0, 45) },
-  { id: 'atl', d: box(-80, -8, 5, 65) + box(-55, 14, -60, 5) },
-  { id: 'ind', d: box(40, 118, -60, 22) },
+  { id: 'pac', d: zone([[-180, -60], ...AMERICAS, [-168, 66], [-179.9, 66]]) + zone([...INDONESIA, [100, 66], [179.9, 66], [179.9, -60]]) },
+  { id: 'atl', d: zone([...AFRICA, [36.5, 34], [40, 40], [45, 60], [60, 66], [-155, 66], ...AMERICAS.slice(0, -1).reverse()]) },
+  { id: 'ind', d: zone([...AFRICA, [35, 31], [48, 31], ...INDONESIA.slice().reverse()]) },
 ];
 // Zoomed views: a box in longitude and latitude, as an SVG viewBox.
 const view = (lo1, lo2, la1, la2) => { const p = [[lo1, la1], [lo2, la1], [lo1, la2], [lo2, la2], [(lo1 + lo2) / 2, la1], [(lo1 + lo2) / 2, la2]].map(x => proj(x));
