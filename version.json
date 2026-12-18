@@ -1,8 +1,8 @@
 {
-  "v": "202612181036",
-  "version": "2.2.0",
+  "v": "202612181109",
+  "version": "3.0.0",
   "date": "2026-12-18",
   "notes": [
-    "Le test de géographie mélange les thèmes. Récompenses après les 6 objets : un familier, les objets en or, le familier qui grandit, puis des trophées. Bestiaire des monstres battus. Page de chaque catégorie avec le personnage en grand. Gros boutons d'écoute séparés des réponses. Suivi des résultats repliable."
+    "Nouvelle catégorie Science. Toutes les catégories se présentent de la même façon, avec le personnage en grand et les monstres battus. Mon personnage : look, tenues et monstres battus. Niveaux sans plafond (CE1, CE2). Espace parents : compétences, erreurs détaillées, temps passé, repères du programme. Remise à zéro de la progression."
   ]
 }

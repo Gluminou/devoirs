@@ -9,7 +9,7 @@ const file = process.argv[2];
 if (!file) { console.error('node tools/check-content.mjs <content.json>'); process.exit(1); }
 const C = JSON.parse(readFileSync(file, 'utf8'));
 const LANGS = ['fr-FR', 'zh-CN', 'en-GB', 'zh-HK'];
-const TYPES = ['add', 'sub', 'comp', 'count', 'compare', 'next', 'prev', 'double', 'trou', 'dizaines', 'monnaie', 'probleme', 'soustrou', 'droite', 'saut', 'rendu', 'formes'];
+const TYPES = ['add', 'sub', 'comp', 'count', 'compare', 'next', 'prev', 'double', 'trou', 'dizaines', 'monnaie', 'probleme', 'soustrou', 'droite', 'saut', 'rendu', 'formes', 'mult', 'heure', 'moitie', 'centaines'];
 const KINDS = ['lettres', 'syllabes', 'mots', 'phrases', 'texte'];
 // Reading notation: "·" between syllables, [x] around a silent letter. Brackets must pair up and never nest.
 const badMarks = t => { let open = false; for (const ch of String(t)) { if (ch === '[') { if (open) return true; open = true; } else if (ch === ']') { if (!open) return true; open = false; } } return open || /\[\]|··/.test(t); };
@@ -72,17 +72,17 @@ for (const l of C.reading || []) {
 const D = C.dictee || {};
 for (const l of D.langs || []) if (!['fr-FR', 'zh-CN', 'en-GB'].includes(l)) bad.push(`dictee: language "${l}" has no numbers in words`);
 if (D.start && (!Array.isArray(D.start) || D.start.length !== 2 || D.start[0] < 0 || D.start[1] > 1000 || D.start[0] >= D.start[1])) bad.push(`dictee: bad start range ${JSON.stringify(D.start)}`);
-for (const r of D.ranges || []) if (!Array.isArray(r) || r.length !== 2 || r[0] < 0 || r[1] > 1000 || r[0] >= r[1]) bad.push(`dictee: bad range ${JSON.stringify(r)}`);
+for (const r of D.ranges || []) if (!Array.isArray(r) || r.length !== 2 || r[0] < 0 || r[1] > 10000 || r[0] >= r[1]) bad.push(`dictee: bad range ${JSON.stringify(r)}`);
 
 ids((C.maths || {}).exercises, 'maths');
 for (const e of (C.maths || {}).exercises || []) {
   if (!TYPES.includes(e.type)) bad.push(`maths "${e.id}": unknown type "${e.type}"`);
-  if (!(e.max >= 2 && e.max <= 1000)) bad.push(`maths "${e.id}": max must be 2 to 1000`);
+  if (!(e.max >= 1 && e.max <= 10000)) bad.push(`maths "${e.id}": max must be 1 to 10000`);
   if (!e.title) bad.push(`maths "${e.id}": no title`);
 }
 // One exercise per type: results and levels are kept per type.
 { const seen = new Set(); for (const e of (C.maths || {}).exercises || []) { if (seen.has(e.type)) bad.push(`maths: two exercises of type "${e.type}" (keep one, its level grows by itself)`); seen.add(e.type); } }
-const SECTIONS = ['flash', 'dictee', 'lecture', 'maths', 'geo'];
+const SECTIONS = ['flash', 'dictee', 'lecture', 'maths', 'geo', 'science'];
 if (C.sections !== undefined) {
   if (!Array.isArray(C.sections) || !C.sections.length) bad.push('sections: must be a non-empty list');
   else for (const k of C.sections) if (!SECTIONS.includes(k)) bad.push(`sections: unknown section "${k}"`);
@@ -91,7 +91,7 @@ if (C.sections !== undefined) {
 // Geography: every place must exist in geo.js (map shape or flag, and a French name).
 if (C.geo) {
   const src = readFileSync(new URL('../geo.js', import.meta.url), 'utf8'), w = {}; new Function('window', src)(w); const G = w.GEO;
-  const KINDS = ['continents', 'oceans', 'flags', 'countries', 'continent'], CONTS = ['af', 'am', 'an', 'as', 'eu', 'oc'];
+  const KINDS = ['continents', 'oceans', 'flags', 'countries', 'continent', 'capitals'], CONTS = ['af', 'am', 'an', 'as', 'eu', 'oc'];
   const lv = C.geo.levels;
   if (!Array.isArray(lv) || !lv.length) bad.push('geo: levels must be a non-empty list');
   else lv.forEach((l, i) => {
@@ -104,11 +104,29 @@ if (C.geo) {
       if (l.kind === 'oceans' && !G.oceans.some(o => o.id === id)) bad.push(`${w2}: "${id}" is not an ocean`);
       if (l.kind === 'flags' && !G.flags.includes(id)) bad.push(`${w2}: no flag for "${id}"`);
       if ((l.kind === 'countries' || l.kind === 'continent') && !G.regions.some(r => r.id === id)) bad.push(`${w2}: "${id}" is not on the map`);
+      if (l.kind === 'capitals' && !(G.capitals || {})[id]) bad.push(`${w2}: no capital for "${id}" (add it to tools/build-geo.mjs)`);
       if (l.kind === 'continent' && id === 'ru') bad.push(`${w2}: Russia is on two continents, leave it out`);
     }
   });
 }
+// Science: themes, and questions with 2 to 4 choices, the right one among them, a level from 0.
+if (C.science) {
+  const S = C.science, th = (S.themes || []).map(t => t.id);
+  if (!th.length) bad.push('science: no themes');
+  ids(S.questions, 'science');
+  for (const q of S.questions || []) {
+    const w3 = `science "${q.id}"`;
+    if (!th.includes(q.th)) bad.push(`${w3}: unknown theme "${q.th}"`);
+    if (!(Number.isInteger(q.lvl) && q.lvl >= 0)) bad.push(`${w3}: bad level`);
+    if (!q.q) bad.push(`${w3}: no question`);
+    if (!Array.isArray(q.ch) || q.ch.length < 2 || q.ch.length > 4) bad.push(`${w3}: needs 2 to 4 choices`);
+    else if (!(Number.isInteger(q.a) && q.a >= 0 && q.a < q.ch.length)) bad.push(`${w3}: the right answer is not among the choices`);
+    if (new Set((q.ch || []).map(c => c[0])).size !== (q.ch || []).length) bad.push(`${w3}: two choices are the same`);
+  }
+  for (const t of th) if (!(S.questions || []).some(q => q.th === t && q.lvl === 0)) bad.push(`science: theme "${t}" has no level 0 question`);
+}
+if (C.reset !== undefined && !(typeof C.reset === 'string' && C.reset)) bad.push('reset: must be a non-empty string');
 if (C.week) bad.push('week: the week card is no longer shown, remove "week"');
 
 if (bad.length) { console.error('Content check failed:'); bad.forEach(b => console.error('  - ' + b)); process.exit(1); }
-console.log(`Content OK: ${(C.flashcards || []).length} decks (${cards} cards), ${(C.reading || []).length} reading lessons, ${((C.maths || {}).exercises || []).length} maths exercises.`);
+console.log(`Content OK: ${(C.flashcards || []).length} decks (${cards} cards), ${(C.reading || []).length} reading lessons, ${((C.maths || {}).exercises || []).length} maths exercises, ${((C.geo || {}).levels || []).length} geography levels, ${((C.science || {}).questions || []).length} science questions.`);
