@@ -239,7 +239,7 @@ body.inside #app-sync,body.inside #app-updates{display:none}
 /* the little companion, bottom left: happy on a right answer, sad on a wrong one */
 body{padding-bottom:110px}
 #mascot{position:fixed;left:max(8px,env(safe-area-inset-left,0px));bottom:calc(6px + env(safe-area-inset-bottom,0px));width:clamp(70px,11vw,100px);z-index:40;pointer-events:none}
-body.battle #mascot{display:none}
+body.battle #mascot,body.nocorner #mascot{display:none}
 .mascot svg{display:block;width:100%;height:auto;overflow:visible}
 .mascot .bd,.mascot .shd,.mascot .lf,.mascot .arm,.mascot .eyes,.mascot .tear,.mascot .spk{transform-box:fill-box}
 .mascot .bd{transform-origin:50% 100%}.mascot .shd{transform-origin:50% 50%}.mascot .lf{transform-origin:50% 100%}
@@ -439,7 +439,7 @@ details.results:not([open]){padding-bottom:16px}
 .mstrip .ms span{width:78px}.mstrip .ms svg{width:100%;height:auto}.mstrip .ms small{font-size:12px;font-weight:800;text-align:center;line-height:1.1}
 .mstrip .ms.got{background:color-mix(in srgb,var(--ok) 12%,var(--paper))}
 .mstrip .ms .shadow svg{filter:brightness(0);opacity:.16}.mstrip .ms.next{outline:2px dashed var(--accent)}.mstrip .ms.next .shadow svg{opacity:.32}
-.mstrip.small .ms{width:70px;padding:4px}.mstrip.small .ms span{width:58px}.mstrip.small .ms small{font-size:10px}
+.mstrip.small .ms{width:80px;padding:4px}.mstrip.small .ms span{width:62px}.mstrip.small .ms small{font-size:10px;white-space:nowrap}.mstrip.small .ms.got small{white-space:normal}
 .mcat{margin:6px 0 0;font-weight:800}
 .subs .sub small{font-weight:700}
 .tile.perso .tav{width:64px;display:block}.tile.perso .tav svg{width:100%;height:auto}
@@ -462,7 +462,11 @@ table.comp td small,table.errs td small{color:var(--muted)}
 table.comp .ref{color:#5B6B8C;font-style:italic}
 table.comp .spark{width:120px;height:30px}
 table.errs td.bad{color:var(--bad);font-weight:700}table.errs td.good{color:var(--ok);font-weight:700}
-.ptable{display:flex;flex-direction:column;gap:6px}
+.ptable{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.pbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.pbtns .btn{width:100%;margin:0;white-space:normal;min-height:52px}
+@media (min-width:900px){.pbtns{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mlang{margin:10px 0 2px;font-weight:700;font-size:14px;color:var(--muted)}
 .prow{display:grid;grid-template-columns:1.3fr 1fr 1.4fr 1fr;gap:8px;align-items:center;text-align:left;border:0;background:var(--bg);border-radius:12px;padding:8px 12px;font:inherit;font-size:14px;color:inherit;cursor:pointer}
 .prow b{font-size:15px}
 @media (max-width:640px){.prow{grid-template-columns:1fr 1fr}}
@@ -710,6 +714,8 @@ function route(){if(leave){leave();leave=null}if(!C)return;battle=null;arenaStop
  window.scrollTo(0,0);
  // the sync and version footer only on the home page
  document.body.classList.toggle('inside',!!a&&a!=='');
+ // no little corner character where she is already large in the middle (Mon personnage, the category pages) nor on the parents' pages
+ document.body.classList.toggle('nocorner',a==='perso'||a==='bestiaire'||(!!CATS[a]&&!b)||['suivi','progres','parents','voix','envoyer'].includes(a));
  if(SECTIONS[a]&&!isShown(a))return home();
  // her character in the corner wears the equipment of the category on screen
  companion(CATS[a]?a:'');
@@ -911,7 +917,8 @@ const level=(cat,lang)=>Math.max(0,Math.floor(+store.get(lvlKey(cat,lang),0)||0)
 /* What the monsters beaten in a category bring, in order (dictation: the best language counts):
    victories 1 to 6, the 6 pieces of equipment; 7, a familiar (a little companion animal); 8 to 13, each piece
    turns to gold, one by one; 14, the familiar grows up; after that, a trophy for every monster. */
-function wins(cat){if(cat==='dictee'){const langs=((C.dictee||{}).langs||['fr-FR']);return Math.max(0,...langs.map(l=>level('dictee',l)))}return level(cat)}
+// victories of a category; in dictation each language has its own monsters and every one beaten counts for the rewards
+function wins(cat){if(cat==='dictee'){const langs=((C.dictee||{}).langs||['fr-FR']);return langs.reduce((t,l)=>t+level('dictee',l),0)}return level(cat)}
 function gearState(cat,v){v=v==null?wins(cat):v;return{v,items:Math.min(6,v),pet:v>=14?2:v>=7?1:0,gold:Math.max(0,Math.min(6,v-7)),trophies:Math.max(0,v-14)}}
 const gearCount=cat=>gearState(cat).items;
 const PETS={
@@ -1018,8 +1025,22 @@ const MNAMES={
  dictee:['Chuchoti','Bruitou','Perroquor','Bavardeau','Tambourin','Mégaphor','Écholoss','Cacophon','Vacarmus','Roi Brouhaha'],
  geo:['Champinou','Champignator','Cactoufou','Cactor','Rocaille','Cristalor','Pieuvrocéan','Kraknor','Volcanor','Titan Tellurique'],
  science:['Microbou','Bactérix','Moustikor','Scarabor','Plantivore','Gobemouche','Tornadou','Orageor','Planétor','Roi Cosmos']};
+// Dictation: a family per language, the same noise makers dressed differently, with names in their own language.
+const DNAMES={fr:MNAMES.dictee,
+ en:['Whispy','Rumbles','Parrotron','Chatterbox','Drummle','Megaphonz','Echozilla','Cacophonix','Clamorus','King Hullabaloo'],
+ zh:['小嘘嘘 (xiǎo xūxū)','咕噜噜 (gūlūlū)','鹦鹉怪 (yīngwǔ guài)','话匣子 (huàxiázi)','咚咚鼓 (dōngdōng gǔ)','大喇叭 (dà lǎba)','回声龙 (huíshēng lóng)','乱哄哄 (luàn hōnghōng)','闹翻天 (nào fāntiān)','噪音大王 (zàoyīn dàwáng)']};
+const dlc=l=>{l=String(l||'fr').slice(0,2);return DNAMES[l]?l:'fr'};
+const DHUE={fr:40,en:105,zh:195};
+// where the hat sits on each of the 5 dictation monsters: x, y, size (small, big)
+const DHAT=[[[80,74,.85],[80,68,.95]],[[80,46,1],[80,46,1.05]],[[80,46,1.05],[80,46,1.1]],[[80,66,.95],[80,62,1]],[[80,30,.8],[80,30,.85]]];
+const HATS={fr:`<path d="M-27 -4 Q-30 -22 -4 -24 Q26 -24 28 -8 Q30 2 2 2 Q-26 2 -27 -4 Z" fill="#1E3A8A" stroke="#2A2340" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 -24 L1 -32" stroke="#2A2340" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="17" cy="-10" r="6" fill="#DC2626" stroke="#2A2340" stroke-width="2"/><circle cx="17" cy="-10" r="4" fill="#fff"/><circle cx="17" cy="-10" r="2" fill="#2563EB"/>`,
+ en:`<ellipse cx="0" cy="0" rx="28" ry="6" fill="#111827" stroke="#2A2340" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-16 0 L-15 -36 Q0 -40 15 -36 L16 0 Z" fill="#1F2937" stroke="#2A2340" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-15.6 -12 L15.6 -12 L15.8 -4 L-15.8 -4 Z" fill="#DC2626"/><path d="M-15.7 -8 L15.7 -8" stroke="#fff" stroke-width="2"/><path d="M-15.6 -12 L15.6 -12 M-15.8 -4 L15.8 -4" stroke="#1D4ED8" stroke-width="1.5"/>`,
+ zh:`<path d="M-38 2 L0 -28 L38 2 Q0 10 -38 2 Z" fill="#E9C46A" stroke="#2A2340" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-19 -13 L19 -13 M-28 -5 L28 -5" stroke="#B7892E" stroke-width="2"/><path d="M0 -28 L-6 3 M0 -28 L6 3" stroke="#B7892E" stroke-width="1.5"/>
+  <circle cx="0" cy="-28" r="4" fill="#DC2626" stroke="#2A2340" stroke-width="2"/><path d="M-30 4 Q-34 16 -28 22 M-30 4 Q-24 14 -22 20" stroke="#DC2626" stroke-width="3" fill="none" stroke-linecap="round"/>`};
 const ROMAN=['II','III','IV','V','VI','VII','VIII','IX','X','XI'];
-const monsterName=(L,cat)=>{const n=(MNAMES[cat]||MNAMES.maths);return n[Math.min(L,9)]+(L>9?' '+ROMAN[Math.min(L-10,9)]:'')};
+const monsterName=(L,cat,lang)=>{const n=cat==='dictee'&&lang?DNAMES[dlc(lang)]:(MNAMES[cat]||MNAMES.maths);return n[Math.min(L,9)]+(L>9?' '+ROMAN[Math.min(L-10,9)]:'')};
 const monScale=L=>(0.62+0.042*Math.min(L,9)).toFixed(2);
 let monUid=0;
 const OL='#2A2340',SW='stroke="#2A2340" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
@@ -1192,28 +1213,33 @@ const BODY_COL={maths:['#A78BFA','#8B5CF6','#C084FC','#7C3AED','#94A3B8','#64748
  dictee:['#2DD4BF','#14B8A6','#5EEAD4','#0D9488','#F59E0B','#EA580C','#0F766E','#115E59','#0D9488','#134E4A'],
  geo:['#EF4444','#9333EA','#22C55E','#15803D','#A8A29E','#78716C','#8B5CF6','#0D9488','#78716C','#57534E'],
  science:['#A3E635','#65A30D','#38BDF8','#0369A1','#22C55E','#15803D','#CBD5E1','#64748B','#F97316','#C2410C']};
-function monsterSVG(L,cat){cat=BEAST[cat]?cat:'maths';const k=Math.min(L,9),stage=Math.floor(k/2),big=k%2===1,id='mg'+(++monUid);
+function monsterSVG(L,cat,lang){cat=BEAST[cat]?cat:'maths';const k=Math.min(L,9),stage=Math.floor(k/2),big=k%2===1,id='mg'+(++monUid);
  const hue=L>9?` style="filter:hue-rotate(${(L-9)*35}deg)"`:'';
- return `<svg viewBox="-6 -14 172 172" class="mon"${hue} aria-hidden="true"><defs>${rg(id,BODY_COL[cat][k])}</defs>
- <ellipse cx="80" cy="150" rx="${46+stage*4}" ry="6" fill="rgba(0,0,0,.18)"/><g class="mb">${BEAST[cat][stage](id,big)}</g></svg>`}
+ let body=BEAST[cat][stage](id,big),defs=rg(id,BODY_COL[cat][k]);
+ // a dictation monster of a given language: its own colours (an SVG filter, which Safari applies to SVG groups) and its hat
+ if(cat==='dictee'&&lang){const l=dlc(lang),[x,y,z]=DHAT[stage][big?1:0];
+  defs+=`<filter id="${id}h" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="${DHUE[l]}"/></filter>`;
+  body=`<g filter="url(#${id}h)">${body}</g><g transform="translate(${x} ${y}) scale(${z}) rotate(-8)">${HATS[l]}</g>`}
+ return `<svg viewBox="-6 -14 172 172" class="mon"${hue} aria-hidden="true"><defs>${defs}</defs>
+ <ellipse cx="80" cy="150" rx="${46+stage*4}" ry="6" fill="rgba(0,0,0,.18)"/><g class="mb">${body}</g></svg>`}
 
 /* The fight: a Test is a monster. Each right answer takes some of its life; at 0 it is beaten and the next level opens.
    If it still stands after the last question, it runs away and comes back next time. A wrong answer costs her nothing. */
 const hitsToWin=L=>L<2?10:12;
 let battle=null;
 // The arena sits above the questions for the whole test (outside #view, which each question redraws).
-function arenaStart(cat,L){$('arenahost').innerHTML=arenaHTML(cat,L);document.body.classList.add('battle')}
+function arenaStart(cat,L,lang){$('arenahost').innerHTML=arenaHTML(cat,L,lang);document.body.classList.add('battle')}
 function arenaStop(){const h=$('arenahost');if(h)h.innerHTML='';document.body.classList.remove('battle')}
 // Before a Test: the monster to beat, and a button to start.
 function testIntro(cat,lang,L,start,extra){arenaStop();battle=null;
- view().innerHTML=`<div class="intro"><div class="duel"><div class="mascot m-wave">${avatarSVG(cat)}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat)}</div></div>
-  <h2>Niveau ${L} : ${esc(monsterName(L,cat))}</h2><p>Chaque bonne réponse lui enlève des points de vie. Il faut ${hitsToWin(L)} bonnes réponses sur ${TEST_N} pour le battre.</p>${extra||''}
+ view().innerHTML=`<div class="intro"><div class="duel"><div class="mascot m-wave">${avatarSVG(cat)}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
+  <h2>Niveau ${L} : ${esc(monsterName(L,cat,lang))}</h2><p>Chaque bonne réponse lui enlève des points de vie. Il faut ${hitsToWin(L)} bonnes réponses sur ${TEST_N} pour le battre.</p>${extra||''}
   <div class="row"><button class="btn main big" id="fight">⚔️ Combattre !</button></div></div>`;
- $('fight').onclick=()=>{arenaStart(cat,L);start()}}
-function arenaHTML(cat,L){const hits=hitsToWin(L),dmg=5+5*L;battle={cat,L,hits,dmg,max:hits*dmg,hp:hits*dmg,dead:false};
+ $('fight').onclick=()=>{arenaStart(cat,L,lang);start()}}
+function arenaHTML(cat,L,lang){const hits=hitsToWin(L),dmg=5+5*L;battle={cat,L,lang,hits,dmg,max:hits*dmg,hp:hits*dmg,dead:false};
  // the monster's name and life bar across the top, centred; below, her and the monster face to face
- return `<div class="arena" id="arena"><div class="atop"><div class="fname">Niveau ${L} · ${esc(monsterName(L,cat))}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${battle.hp} / ${battle.max}</span></div></div>
-  <div class="afield"><div class="me mascot m-idle">${avatarSVG(cat)}</div><div class="foe"><div class="monster idle" id="mon" style="--s:${monScale(L)}">${monsterSVG(L,cat)}</div></div></div><div class="shot" id="shot"></div></div>`}
+ return `<div class="arena" id="arena"><div class="atop"><div class="fname">Niveau ${L} · ${esc(monsterName(L,cat,lang))}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${battle.hp} / ${battle.max}</span></div></div>
+  <div class="afield"><div class="me mascot m-idle">${avatarSVG(cat)}</div><div class="foe"><div class="monster idle" id="mon" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div></div><div class="shot" id="shot"></div></div>`}
 function battleHit(){if(!battle||battle.dead)return;battle.hp=Math.max(0,battle.hp-battle.dmg);const m=$('mon'),s=$('shot');if(!m)return;
  if(s){const A=$('arena').getBoundingClientRect(),me=document.querySelector('.arena .me').getBoundingClientRect(),mr=m.getBoundingClientRect(),y0=me.top+me.height*.5;
   s.style.left=(me.right-A.left-14)+'px';s.style.top=(y0-A.top-12)+'px';s.style.setProperty('--dx',(mr.left+mr.width/2-me.right)+'px');s.style.setProperty('--dy',(mr.top+mr.height*.5-y0)+'px');
@@ -1245,14 +1271,14 @@ function gearReveal(cat,v){const r=rewardOf(cat,v);const old=$('reveal');if(old)
  setTimeout(()=>speak(r.say,'fr-FR',.9),2500);
  $('rok').onclick=()=>{el.classList.add('out');setTimeout(()=>el.remove(),300)}}
 // Called when a Test ends: next level if the monster fell, a line in the results either way.
-function battleEnd(ok,n,again,backTo,extra,lang){const b=battle;battle=null;arenaStop();const win=b&&b.dead,cat=b?b.cat:'maths',L=b?b.L:0;
+function battleEnd(ok,n,again,backTo,extra,lang){const b=battle;battle=null;arenaStop();if(b&&b.lang)lang=b.lang;const win=b&&b.dead,cat=b?b.cat:'maths',L=b?b.L:0;
  const before=wins(cat);if(win)store.set(lvlKey(cat,lang),L+1);const after=wins(cat),rw=after>before?rewardOf(cat,after):null;
  testDone(cat,ok,n,lang,L,win);sfx(win?'victory':'flee');mascot(win?'party':'wave');if(rw)setTimeout(()=>gearReveal(cat,after),900);
- view().innerHTML=`<div class="party end">${win?`<div class="ko-mon">${monsterSVG(L,cat)}</div><h2>Victoire !</h2><p>Tu as battu ${esc(monsterName(L,cat))}, le monstre du niveau ${L}.</p>`
-   :`<div class="flee-mon">${monsterSVG(L,cat)}</div><h2>Il s'est enfui !</h2><p>${esc(monsterName(L,cat))} avait encore ${b?b.hp:0} points de vie. Il reviendra au prochain test : tu vas l'avoir !</p>`}
+ view().innerHTML=`<div class="party end">${win?`<div class="ko-mon">${monsterSVG(L,cat,lang)}</div><h2>Victoire !</h2><p>Tu as battu ${esc(monsterName(L,cat,lang))}, le monstre du niveau ${L}.</p>`
+   :`<div class="flee-mon">${monsterSVG(L,cat,lang)}</div><h2>Il s'est enfui !</h2><p>${esc(monsterName(L,cat,lang))} avait encore ${b?b.hp:0} points de vie. Il reviendra au prochain test : tu vas l'avoir !</p>`}
   <div class="score">${ok} sur ${n}</div>
   ${rw?`<div class="gear"><div class="mascot m-party">${avatarSVG(cat,after)}</div><p><b>${esc(rw.title)}</b><br>${esc(cap(rw.name))}</p></div>`:''}
-  ${win?`<p class="next">Prochain monstre : niveau ${L+1}, ${esc(monsterName(L+1,cat))}</p>`:''}
+  ${win?`<p class="next">Prochain monstre : niveau ${L+1}, ${esc(monsterName(L+1,cat,lang))}</p>`:''}
   <div class="row"><button class="btn main big" id="again">${win?'Combattre le suivant':'Réessayer'}</button><button class="btn big" id="done">Terminer</button></div></div>${extra||''}`;
  $('again').onclick=again;$('done').onclick=()=>go(backTo);
  view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,store.get('devoirs.dictee.lang','fr-FR'),.7))}
@@ -1657,10 +1683,13 @@ function statRow(icon,title,sub,s){const r=rate(s.last);
 /* ---------- the child's pages: a category, its exercises, its tests ---------- */
 // A category page: her character large in the middle, dressed for the category, the monsters beaten and the
 // ones still waiting in the shadows, then two big buttons: Exercice (practice) and Test (the fight).
-function monstersStrip(cat,opt){opt=opt||{};const v=wins(cat),n=Math.max(opt.min||6,v+(opt.ahead==null?3:opt.ahead));
+function monstersStrip(cat,opt){opt=opt||{};const lang=opt.lang;
+ // dictation: one row per language, each with its own monsters
+ if(cat==='dictee'&&!lang)return dLangs().map(l=>`<p class="mlang">${LANGS[l].flag} ${esc(langTitle(l))} · ${nLevel(l)} battu${nLevel(l)>1?'s':''}</p>${monstersStrip(cat,{...opt,lang:l})}`).join('');
+ const v=lang?nLevel(lang):wins(cat),n=Math.max(opt.min||6,v+(opt.ahead==null?3:opt.ahead));
  return `<div class="mstrip${opt.small?' small':''}">${Array.from({length:n},(_,L)=>L<v
-  ?`<div class="ms got"><span>${monsterSVG(L,cat)}</span><small>${esc(monsterName(L,cat))}</small></div>`
-  :`<div class="ms${L===v?' next':''}"><span class="shadow">${monsterSVG(L,cat)}</span><small>${L===v?'Le prochain !':'???'}</small></div>`).join('')}</div>`}
+  ?`<div class="ms got"><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`
+  :`<div class="ms${L===v?' next':''}"><span class="shadow">${monsterSVG(L,cat,lang)}</span><small>${L===v?'Le prochain !':'???'}</small></div>`).join('')}</div>`}
 const FUN={dictee:["Écoute bien et écris le nombre en lettres !","Combats les monstres des nombres"],maths:["Entraîne-toi sur tes tours de magie","Lance tes sorts contre les monstres"],
  geo:["Explore les continents, les pays et les drapeaux","Pars à l'aventure contre les monstres"],science:["Découvre le monde comme une vraie savante","Fais tes expériences contre les monstres"]};
 function catHome(cat){header(CATS[cat].name,'#');const v=wins(cat);
@@ -1689,7 +1718,7 @@ function dictee(b,c){const N=(C.dictee||{}).count||15;
    return testIntro('dictee',c,L,()=>dicteeRound(c,null,N,dPen()),`<p class="heard">${LANGS[c].flag} ${esc(langTitle(c))} · nombres ${rangeText(nRange(L))}</p>${voiceWarning(c)}`)}
   header('Dictée : test','#dictee');
   view().innerHTML=`<p class="sect">Choisis ta langue de combat</p><div class="list">${dLangs().map(l=>{const L=nLevel(l);
-   return `<button class="item ex fight" data-go="#dictee/test/${l}"><span class="mini">${monsterSVG(L,'dictee')}</span><span class="tx"><b>${LANGS[l].flag} ${esc(langTitle(l))}</b><small>Niveau ${L} · ${esc(monsterName(L,'dictee'))}</small></span></button>`}).join('')}</div>`;
+   return `<button class="item ex fight" data-go="#dictee/test/${l}"><span class="mini">${monsterSVG(L,'dictee',l)}</span><span class="tx"><b>${LANGS[l].flag} ${esc(langTitle(l))}</b><small>Niveau ${L} · ${esc(monsterName(L,'dictee',l))}</small></span></button>`}).join('')}</div>`;
   return view().querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go))}
  catHome('dictee')}
 // Parents: how she writes (keyboard or Apple Pencil) and a free dictation on any range (not recorded).
@@ -1803,7 +1832,7 @@ function home(){header('Mes devoirs','');
  <details class="results" id="suivihome"${store.get('devoirs-local.suivi',false)?' open':''}><summary><h2>👨‍👩‍👧 Espace parents</h2><span class="fold">▾</span></summary>
   <div class="ptable">${Object.keys(CATS).filter(isShown).map(c=>{const T2=store.get(TKEY,[]).filter(x=>x.a===c),t=T2[T2.length-1];
    return `<button class="prow" data-go="#suivi/${c}"><b>${CATS[c].icon} ${esc(CATS[c].name)}</b><span>${catLevelLine(c)}</span><span>${t?`dernier test ${whenText(t.d)} : ${t.ok}/${t.n}`:'pas encore de test'}</span><span>${minutesWeek(c)} min cette semaine</span></button>`}).join('')}</div>
-  <div class="row"><button class="btn main" data-go="#suivi">📊 Suivi détaillé</button><button class="btn" data-go="#parents">⚙️ Réglages de la dictée</button><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs</button><button class="btn" data-go="#voix">🔊 Voix</button></div></details>`;
+  <div class="pbtns"><button class="btn main" data-go="#suivi">📊 Suivi détaillé</button><button class="btn" data-go="#parents">⚙️ Réglages de la dictée</button><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs</button><button class="btn" data-go="#voix">🔊 Voix</button></div></details>`;
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  const d=$('suivihome');if(d)d.addEventListener('toggle',()=>store.set('devoirs-local.suivi',d.open))}
 
@@ -1911,9 +1940,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="3.0.0";
+const APP_RELEASE="3.1.0";
 const APP_DATE="2026-12-18";
-const APP_VERSION="202612181109";
+const APP_VERSION="202612181148";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
