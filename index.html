@@ -238,7 +238,8 @@ body.inside #app-sync,body.inside #app-updates{display:none}
 
 /* the little companion, bottom left: happy on a right answer, sad on a wrong one */
 body{padding-bottom:110px}
-.mascot{position:fixed;left:max(8px,env(safe-area-inset-left,0px));bottom:calc(6px + env(safe-area-inset-bottom,0px));width:clamp(70px,12vw,110px);z-index:40;pointer-events:none}
+#mascot{position:fixed;left:max(8px,env(safe-area-inset-left,0px));bottom:calc(6px + env(safe-area-inset-bottom,0px));width:clamp(70px,11vw,100px);z-index:40;pointer-events:none}
+body.battle #mascot{display:none}
 .mascot svg{display:block;width:100%;height:auto;overflow:visible}
 .mascot .bd,.mascot .shd,.mascot .lf,.mascot .arm,.mascot .eyes,.mascot .tear,.mascot .spk{transform-box:fill-box}
 .mascot .bd{transform-origin:50% 100%}.mascot .shd{transform-origin:50% 50%}.mascot .lf{transform-origin:50% 100%}
@@ -269,7 +270,85 @@ body{padding-bottom:110px}
 @keyframes m-droop{to{transform:translateY(5px) scale(1.04,.93)}}
 @keyframes m-wilt{to{transform:rotate(55deg)}}
 @keyframes m-tear{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(24px)}}
-@media (prefers-reduced-motion: reduce){.mascot *{animation:none!important}}
+
+/* her character, the arena and the monsters */
+.mascot .arm.l{transform-origin:80% 10%}.mascot .arm.r{transform-origin:20% 10%}
+.mascot .prop{transform-box:fill-box;transform-origin:50% 50%;animation:m-spin 1.2s linear infinite}
+@keyframes m-spin{to{transform:scaleX(-1)}}
+.me-btn{display:none}
+.arena{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:110px 1fr;align-items:end;gap:10px;background:linear-gradient(to bottom,color-mix(in srgb,var(--accent) 10%,var(--bg)),var(--bg));border-radius:20px;padding:8px 12px 4px;margin-bottom:6px;overflow:hidden;min-height:150px}
+.arena .me{width:100px;align-self:end}
+.foe{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
+.fname{font-family:var(--display);font-weight:600;font-size:17px}
+.hp{position:relative;width:min(320px,90%);height:20px;border-radius:10px;background:var(--line);overflow:hidden}
+.hp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#E5484D,#F2A900);transition:width .5s ease;border-radius:10px}
+.hp span{position:relative;display:block;text-align:center;font-size:13px;font-weight:800;line-height:20px;color:#1F2A44}
+.monster{width:130px;height:120px;position:relative;display:flex;align-items:flex-end;justify-content:center}
+.monster svg{width:100%;height:auto;transform:scale(var(--s,1));transform-origin:50% 100%;overflow:visible}
+.monster.idle svg{animation:mo-bob 2.2s ease-in-out infinite}
+.monster.hit svg{animation:mo-hit .5s ease-out}
+.monster.dodge svg{animation:mo-dodge .6s ease-in-out}
+.monster.ko svg{animation:mo-ko .9s ease-in forwards}
+.monster .pop{position:absolute;top:0;left:50%;transform:translateX(-50%);font-family:var(--display);font-weight:600;font-size:26px;color:#E5484D;animation:mo-pop .9s ease-out forwards;pointer-events:none;text-shadow:0 2px 0 #fff}
+.monster .pop.miss{color:var(--muted);font-size:20px}
+.shot{position:absolute;left:100px;bottom:70px;width:22px;height:22px;opacity:0;pointer-events:none}
+.shot::before{content:"✦";font-size:24px;color:#F2A900;text-shadow:0 0 8px #FFD76A}
+.shot.go{animation:shot .4s ease-in forwards}
+@keyframes shot{0%{opacity:1;transform:translate(0,0) scale(.7)}100%{opacity:1;transform:translate(min(40vw,330px),-20px) scale(1.4)}}
+@keyframes mo-bob{0%,100%{transform:scale(var(--s,1)) translateY(0)}50%{transform:scale(var(--s,1)) translateY(-4px)}}
+@keyframes mo-hit{0%{transform:scale(var(--s,1)) translateX(0);filter:brightness(2.2)}25%{transform:scale(var(--s,1)) translateX(10px)}50%{transform:scale(var(--s,1)) translateX(-8px);filter:brightness(1)}75%{transform:scale(var(--s,1)) translateX(4px)}100%{transform:scale(var(--s,1)) translateX(0)}}
+@keyframes mo-dodge{0%,100%{transform:scale(var(--s,1)) translateX(0)}40%{transform:scale(var(--s,1)) translateX(26px) rotate(8deg)}}
+@keyframes mo-ko{0%{transform:scale(var(--s,1))}30%{transform:scale(calc(var(--s,1)*1.1)) rotate(-8deg)}100%{transform:scale(.1) rotate(200deg);opacity:0}}
+@keyframes mo-pop{0%{opacity:0;transform:translate(-50%,10px)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}
+.intro .duel,.duel{display:flex;align-items:flex-end;justify-content:center;gap:14px}
+.duel .mascot{width:110px}.duel .vs{font-family:var(--display);font-weight:700;font-size:30px;color:var(--bad);align-self:center}
+.duel.small .monster{width:80px;height:74px}
+.lvlbox .duel.small{flex:none}
+.end .ko-mon{width:120px;margin:0 auto;animation:mo-ko 1.2s ease-in .4s forwards}.end .flee-mon{width:120px;margin:0 auto;animation:flee 1.4s ease-in .4s forwards}
+@keyframes flee{to{transform:translateX(60vw);opacity:0}}
+.end p{margin:0}.end .next{color:var(--muted);font-weight:700}
+.gear{display:flex;align-items:center;gap:12px;background:color-mix(in srgb,var(--star) 16%,var(--bg));border-radius:18px;padding:10px 14px;text-align:left}
+.gear .mascot{width:90px;flex:none}
+/* home */
+.makeme{display:flex;align-items:center;gap:14px;border:2px dashed var(--accent);background:var(--paper);border-radius:22px;padding:12px 16px;text-align:left}
+.makeme .mascot{width:80px;flex:none}
+.rrows{display:flex;flex-direction:column;gap:8px}
+.rrow{display:flex;align-items:center;gap:12px;background:var(--bg);border:0;border-radius:16px;padding:8px 12px;text-align:left}
+.rrow .mini{width:58px;flex:none}.rrow .mini svg{width:100%;height:auto}
+.rrow .tx{display:flex;flex-direction:column}.rrow b{font-family:var(--display);font-weight:600;font-size:17px}.rrow small{color:var(--muted);font-weight:700}
+/* character editor */
+.persobox{display:flex;align-items:flex-end;justify-content:center;gap:16px;flex-wrap:wrap}
+.persobox .big{width:150px}.looks{display:flex;gap:10px}.look{display:flex;flex-direction:column;align-items:center}.look .mascot{width:80px}.look small{color:var(--muted);font-weight:700}
+.chip.sw{width:46px;height:46px;border-radius:50%;background:var(--c);padding:0;border:3px solid var(--line)}
+.chip.sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+/* progress */
+.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.ccard{background:var(--paper);border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.ccard>b{font-family:var(--display);font-weight:600}.ccard .mascot{width:90px}.ccard small{color:var(--muted);font-weight:700}
+.gearlist{list-style:none;margin:0;padding:0;font-size:14px;text-align:left;color:var(--muted)}.gearlist li.got{color:var(--ink);font-weight:700}
+.tests div{gap:12px}
+.recap.wide td:first-child{width:auto}.recap.wide td{font-size:17px;font-family:var(--body)}
+/* geography */
+.gq{display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--display);font-weight:600;font-size:clamp(22px,5vw,30px);text-align:center}
+.mapbox{border-radius:18px;overflow:hidden;border:2px solid var(--line);background:#BFE3F7}
+.map{display:block;width:100%;height:auto;max-height:52vh}
+.map .rg{stroke-width:.6px;vector-effect:non-scaling-stroke}
+.map .oc{fill:transparent}
+.map.tap .rg,.map.tap .oc{cursor:pointer}
+.map .oc.hi{fill:#2F7FD0;opacity:.75}
+.map .rg.good{fill:#24965F!important;stroke:#24965F!important}.map .rg.bad{fill:#D6455D!important;stroke:#D6455D!important}
+.map .oc.good{fill:#24965F;opacity:.6}.map .oc.bad{fill:#D6455D;opacity:.5}
+.flags{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:14px;justify-content:center}
+.gf{border:3px solid var(--line);border-radius:14px;padding:6px;background:var(--bg)}.gf img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.gf.ok{border-color:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 35%,transparent)}.gf.no{border-color:var(--bad);opacity:.6}
+.bigflag{display:flex;justify-content:center}.bigflag img{width:min(320px,80%);border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.bigflag.small img{width:160px}
+.gchoices{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.gc{display:flex;align-items:center;gap:10px;border:2px solid var(--line);background:var(--paper);border-radius:16px;padding:12px 16px;font-family:var(--display);font-weight:600;font-size:22px;min-height:60px}
+.gc .hear{font-size:18px;padding:4px 6px;border-radius:10px;background:var(--bg)}
+.gc.ok{background:var(--ok);border-color:var(--ok);color:#fff}.gc.no{background:var(--bad);border-color:var(--bad);color:#fff}
+:root{--t-geo:#2E9E62}
+@media (prefers-reduced-motion: reduce){.mascot *,.monster svg,.shot{animation:none!important}}
 </style>
 </head>
 <body>
@@ -277,11 +356,14 @@ body{padding-bottom:110px}
   <header class="top">
     <button class="back" id="back" aria-label="Retour" hidden>←</button>
     <h1 id="title">Mes devoirs</h1>
-    <span class="total" id="total"></span>
+    <button class="me-btn" id="mebtn" aria-label="Mon personnage" hidden></button>
   </header>
+  <div id="arenahost"></div>
   <main id="view" aria-live="polite"></main>
 </div>
+<div class="mascot m-idle" id="mascot" aria-hidden="true"></div>
 
+<script src="geo.js"></script>
 <script id="numwords">
 /* Numbers written out in words, for the number dictation.
    Kept inside the page (not in a separate file) so a cached old copy can never be paired with a newer page.
@@ -378,10 +460,9 @@ const isHan=l=>/^zh/.test(l);
 const plain=t=>String(t??'').replace(/[·\[\]]/g,'');
 
 /* ---------- stars ---------- */
+// Stars are gone (the monsters replaced them); the hidden Mots and Lecture menus still ask for a count.
 const starKey=(area,id)=>`devoirs.stars.${area}.${id}`;
-const stars=(area,id)=>store.get(starKey(area,id),0);
-function addStar(area,id){const n=stars(area,id)+1;store.set(starKey(area,id),n);showTotal();return n}
-function showTotal(){let t=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('devoirs.stars.'))t+=+store.get(k,0)||0}$('total').textContent=t?`⭐ ${t}`:''}
+const stars=()=>0;
 
 /* ---------- voice: the device reads aloud ---------- */
 let voices=[];
@@ -462,9 +543,6 @@ async function recordClip(ms=3500){const st=await navigator.mediaDevices.getUser
 const canRecord=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 
 /* ---------- little sounds ---------- */
-// The companion: mascot('happy'|'sad'|'party'|'wave'), back to 'idle' after a moment.
-function mascot(m){const el=$('mascot');if(!el)return;clearTimeout(mascot.t);el.setAttribute('class','mascot');void el.offsetWidth;el.setAttribute('class','mascot m-'+m);
- if(m!=='idle')mascot.t=setTimeout(()=>el.setAttribute('class','mascot m-idle'),{party:3000,sad:2600,wave:1800}[m]||1300)}
 let actx;function beep(ok){mascot(ok?'happy':'sad');try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();
  const t=actx.currentTime,notes=ok?[660,880]:[300,220];notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;
  g.gain.setValueAtTime(0,t+i*.12);g.gain.linearRampToValueAtTime(.18,t+i*.12+.01);g.gain.exponentialRampToValueAtTime(.001,t+i*.12+.25);o.connect(g);g.connect(actx.destination);o.start(t+i*.12);o.stop(t+i*.12+.3)})}catch(e){}}
@@ -476,53 +554,68 @@ function go(h){if(location.hash===h||(h===''&&!location.hash))route();else locat
 let leave=null;
 // Which sections show on the home page: content.json "sections" (all of them when it is missing).
 const SECTIONS={flash:['✏️','Mots','Écouter et écrire','--t-flash'],dictee:['🔢','Dictée des nombres','Exercice et test','--t-dictee'],
- lecture:['📖','Lecture','Lire à voix haute','--t-lecture'],maths:['➕','Mathématiques','Exercice et test','--t-maths']};
+ lecture:['📖','Lecture','Lire à voix haute','--t-lecture'],maths:['➕','Mathématiques','Exercice et test','--t-maths'],geo:['🌍','Géographie','Exercice et test','--t-geo']};
 const shown=()=>Array.isArray(C.sections)?C.sections.filter(k=>SECTIONS[k]):Object.keys(SECTIONS);
 const isShown=k=>shown().includes(k);
-function route(){if(leave){leave();leave=null}if(!C)return;
+function route(){if(leave){leave();leave=null}if(!C)return;battle=null;arenaStop();
  const [a,b,c]=location.hash.replace(/^#/,'').split('/').map(decodeURIComponent);
  window.scrollTo(0,0);
  // the sync and version footer only on the home page
  document.body.classList.toggle('inside',!!a&&a!=='');
  if(SECTIONS[a]&&!isShown(a))return home();
+ // her character in the corner wears the equipment of the category on screen
+ companion(CATS[a]?a:'');
  if(a==='flash')b?flashDeck(b):flashMenu();
  else if(a==='dictee')dictee(b);
  else if(a==='lecture')b?lecture(b):lectureMenu();
  else if(a==='maths')b?maths(b,c):mathsMenu();
+ else if(a==='geo')b?geo(b,c):geoMenu();
+ else if(a==='perso')persoScreen();
  else if(a==='suivi'||a==='progres')progress();
  else if(a==='envoyer')sendHomework();
  else if(a==='voix')voiceSettings();
  else{document.body.classList.remove('inside');home()}}
 window.addEventListener('hashchange',route);
 
-// Home page summary of the Tests (the exercises do not count).
+// Home page: the sections, her character, and where she stands against the monsters.
 const cls=r=>r==null?'':r>=.8?'g':r>=.5?'m':'b';
-function testStrip(l){return l.length?`<span class="strip">${l.slice(-8).map(x=>`<i class="${cls(x.ok/x.n)}" title="${x.d} : ${x.ok} sur ${x.n}">${x.ok}</i>`).join('')}</span>`:''}
-function resultsSummary(){const T=store.get(TKEY,[]),cards=[];
- if(isShown('maths')){const l=T.filter(x=>x.a==='maths'),t=l[l.length-1];
-  const work=exList().map(e=>({e,s:statOf(mKey(e.type))})).filter(x=>x.s.t>=5&&rate(x.s.last)<.8).sort((a,b)=>rate(a.s.last)-rate(b.s.last)).slice(0,3);
-  const avg=l.length?l.slice(-5).reduce((a,x)=>a+x.ok/x.n,0)/Math.min(5,l.length):null;
-  cards.push(`<div class="rcard"><b>➕ Mathématiques</b>${t?`<span>Dernier test : <strong>${t.ok} sur ${t.n}</strong>, ${whenText(t.d)}</span>
-   ${l.length>1?`<span>Moyenne des ${Math.min(5,l.length)} derniers tests : <strong class="pc ${cls(avg)}">${pct(avg)}</strong></span>`:''}${testStrip(l)}
-   <span>${work.length?'À travailler : '+work.map(x=>esc(x.e.title)).join(', '):'Pas de thème en difficulté pour l\'instant'}</span>`:'<span>Pas encore de test.</span>'}</div>`)}
- if(isShown('dictee')){const langs=((C.dictee||{}).langs||['fr-FR']).filter(l=>KEYS[l]);
-  const rows=langs.map(g=>{const l=T.filter(x=>x.a==='dictee'&&x.lang===g),t=l[l.length-1];if(!t)return '';const lv=nLevel(g);
-   return `<span>${LANGS[g].flag} niveau ${lv+1} (${rangeText(NLADDER[lv])}) · dernier test <strong>${t.ok} sur ${t.n}</strong>, ${whenText(t.d)} ${testStrip(l)}</span>`}).join('');
-  cards.push(`<div class="rcard"><b>🔢 Dictée des nombres</b>${rows||'<span>Pas encore de test.</span>'}</div>`)}
- return `<section class="results"><h2>📊 Suivi des résultats</h2><div class="rcards">${cards.join('')}</div>
+function catLevels(){const out=[];
+ if(isShown('maths'))out.push({cat:'maths',L:level('maths'),label:'Mathématiques'});
+ if(isShown('dictee'))((C.dictee||{}).langs||['fr-FR']).filter(l=>KEYS[l]).forEach(l=>out.push({cat:'dictee',lang:l,L:level('dictee',l),label:'Dictée '+LANGS[l].flag}));
+ if(isShown('geo'))out.push({cat:'geo',L:level('geo'),label:'Géographie'});
+ return out}
+function resultsSummary(){const T=store.get(TKEY,[]);
+ const rows=catLevels().map(x=>{const t=T.filter(y=>y.a===x.cat&&(!x.lang||y.lang===x.lang)).pop();
+  return `<button class="rrow" data-go="#${x.cat}/test"><span class="mini">${monsterSVG(x.L,x.cat)}</span><span class="tx"><b>${CATS[x.cat].icon} ${esc(x.label)}</b>
+   <small>${x.L?`${x.L} monstre${x.L>1?'s':''} battu${x.L>1?'s':''} · `:''}prochain : niveau ${x.L}, ${esc(monsterName(x.L))}</small>
+   ${t?`<small>Dernier test ${whenText(t.d)} : ${t.ok} sur ${t.n}, ${t.win?'victoire ⚔️':'il s\'est enfui'}</small>`:''}</span></button>`}).join('');
+ return `<section class="results"><h2>📊 Suivi des résultats</h2><div class="rrows">${rows}</div>
   <div class="row"><button class="btn" data-go="#suivi">Voir le détail ›</button></div></section>`}
 function home(){header('Mes devoirs','');
- const T=shown().map(k=>[k,...SECTIONS[k]]);
+ const T=shown().map(k=>[k,...SECTIONS[k]]),made=!!store.get('devoirs.avatar',null);
  view().innerHTML=`${C.child?`<p class="hello">Bonjour ${esc(C.child)} ! Qu'est-ce qu'on fait aujourd'hui ?</p>`:''}
+ ${made?'':`<button class="makeme" data-go="#perso"><span class="mascot m-wave">${avatarSVG('')}</span><span><b>✨ Crée ton personnage</b><br>Choisis tes cheveux, ta peau et ta tenue. C'est toi qui combats les monstres !</span></button>`}
  <div class="tiles">${T.map(t=>`<button class="tile" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b><br><small>${t[3]}</small></span></button>`).join('')}</div>
  ${resultsSummary()}
- <div class="row"><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs (parents)</button><button class="btn" data-go="#voix">🔊 Voix</button></div>`;
+ <div class="row"><button class="btn" data-go="#perso">🎨 Mon personnage</button><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs (parents)</button><button class="btn" data-go="#voix">🔊 Voix</button></div>`;
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
+// Her character: she picks the hair, the skin and the outfit; the look stays the same in every category.
+function persoScreen(){header('Mon personnage','#');let a=avatar();
+ const row=(k,title,swatch)=>`<p class="sect">${title}</p><div class="chips">${AV_OPT[k].map(([v,l])=>`<button class="chip${swatch?' sw':''}" data-k="${k}" data-v="${v}" aria-pressed="${a[k]===v}" ${swatch?`style="--c:${v}" aria-label="${l||'couleur'}"`:''}>${swatch?'':esc(l)}</button>`).join('')}</div>`;
+ const draw=()=>{view().innerHTML=`<div class="persobox"><div class="mascot m-idle big">${avatarSVG('',0,a)}</div>
+   <div class="looks">${Object.keys(CATS).filter(isShown).map(c=>`<div class="look"><div class="mascot m-idle">${avatarSVG(c,6,a)}</div><small>${esc(CATS[c].hero)}</small></div>`).join('')}</div></div>
+   <p class="note" style="text-align:center;margin:0">À droite, tes tenues complètes, quand tu auras battu 6 monstres dans chaque catégorie.</p>
+   ${row('hair','Coiffure')}${row('hairColor','Couleur des cheveux',1)}${row('skin','Couleur de peau',1)}${row('outfit','Couleur de la tenue',1)}
+   <div class="row"><button class="btn main big" id="saveme">C'est moi !</button></div>`;
+  view().querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{a[b.dataset.k]=b.dataset.v;draw()});
+  $('saveme').onclick=()=>{store.set('devoirs.avatar',a);companionCat=undefined;companion('');mascot('party');go('#')}};
+ draw()}
 
+// End of an Exercice: the score, and again or done. (Tests end with battleEnd.)
 function endCard(ok,n,area,id,again,backTo,extra){
- const win=ok/n>=.8;const s=win?addStar(area,id):stars(area,id);beep(win);mascot(win?'party':'wave');
- view().innerHTML=`<div class="party">${win?'<div class="bigstar">★</div><h2>Bravo !</h2>':'<div class="bigstar" style="color:var(--accent)">💪</div><h2>Bien travaillé !</h2>'}
-  <div class="score">${ok} sur ${n}</div><p style="margin:0">${win?`Tu gagnes une étoile. Ça fait ${s} étoile${s>1?'s':''} ici.`:'Encore un petit effort pour gagner une étoile (${Math.ceil(n*.8)} sur ${n}).'}</p>
+ const good=ok/n>=.8;beep(good);mascot(good?'party':'wave');
+ view().innerHTML=`<div class="party">${good?'<div class="bigstar">🎉</div><h2>Bravo !</h2>':'<div class="bigstar">💪</div><h2>Bien travaillé !</h2>'}
+  <div class="score">${ok} sur ${n}</div>
   <div class="row"><button class="btn main big" id="again">Recommencer</button><button class="btn big" id="done">Terminé</button></div></div>${extra||''}`;
  $('again').onclick=again;$('done').onclick=()=>go(backTo);
  view().querySelectorAll('.recap [data-n]').forEach(b=>b.onclick=()=>speak(b.dataset.n,store.get('devoirs.dictee.lang','fr-FR'),.7))}
@@ -627,13 +720,161 @@ const pct=x=>x==null?'–':Math.round(x*100)+' %';
 // missed questions, asked again from the next day until right
 // Every Test, as a line: when, which part, the score (and the language for the dictation).
 const TKEY='devoirs.tests';
-function testDone(a,ok,n,lang){const l=store.get(TKEY,[]);l.push(Object.assign({id:'t'+Date.now().toString(36),d:today(),a,ok,n},lang?{lang}:{}));store.set(TKEY,l.slice(-150))}
+function testDone(a,ok,n,lang,lvl,win){const l=store.get(TKEY,[]);l.push(Object.assign({id:'t'+Date.now().toString(36),d:today(),a,ok,n,lvl,win:!!win},lang?{lang}:{}));store.set(TKEY,l.slice(-150))}
 function missAdd(key,id,item){const l=store.get(key,[]);const e=l.find(x=>x.id===id);
  if(e){e.fixed=false;e.due=tomorrow();e.n=(e.n||1)+1}else l.push(Object.assign({id,due:tomorrow(),n:1,fixed:false},item));
  const open=l.filter(x=>!x.fixed),done=l.filter(x=>x.fixed);store.set(key,open.slice(-60).concat(done.slice(-30)))}
 function missFix(key,id){const l=store.get(key,[]);const e=l.find(x=>x.id===id);if(e&&!e.fixed){e.fixed=true;store.set(key,l)}}
 function missDue(key,filter,n){const d=today();return store.get(key,[]).filter(x=>!x.fixed&&x.due<=d&&(!filter||filter(x))).slice(0,n)}
 
+
+/* ---------- Chloé's character, her equipment, the monsters ---------- */
+/* Her character is drawn from her choices (hair, skin, outfit) and stays the same everywhere; in each category she
+   wears that category's equipment, one more piece for each monster beaten there (6 pieces per category). */
+const AV_OPT={
+ hair:[['long','Longs'],['couettes','Couettes'],['queue','Queue de cheval'],['court','Carré'],['boucles','Bouclés']],
+ hairColor:[['#2B2420','Noirs'],['#4A3020','Bruns'],['#7A4E2D','Châtains'],['#E3B25A','Blonds'],['#C1592B','Roux']],
+ skin:[['#FCE0C9',''],['#F1C7A1',''],['#D9A27A',''],['#A86F4C',''],['#6E4630','']],
+ outfit:[['#F06A9E','Rose'],['#8E6BE8','Violet'],['#3D8BF2','Bleu'],['#3CB97A','Vert'],['#F2C230','Jaune'],['#E5484D','Rouge']]};
+const AV_DEF={hair:'long',hairColor:'#4A3020',skin:'#F1C7A1',outfit:'#F06A9E'};
+const avatar=()=>Object.assign({},AV_DEF,store.get('devoirs.avatar',{}));
+const CATS={maths:{name:'Mathématiques',hero:'scientifique',icon:'➕',hue:268},dictee:{name:'Dictée des nombres',hero:'reporter',icon:'🔢',hue:182},geo:{name:'Géographie',hero:'exploratrice',icon:'🌍',hue:132}};
+// Equipment: [name, layer, drawing]. Layers: back (behind her), body (over the outfit), neck, head, face, rhand, lhand.
+const EQUIP={
+ maths:[
+  ['les lunettes de laboratoire','head','<g><path d="M38 44 Q60 38 82 44" stroke="#555" stroke-width="3" fill="none"/><circle cx="51" cy="45" r="6.5" fill="#BFE6FF" stroke="#4A5A6A" stroke-width="2.5"/><circle cx="69" cy="45" r="6.5" fill="#BFE6FF" stroke="#4A5A6A" stroke-width="2.5"/></g>'],
+  ['la blouse blanche','body','<g><path d="M41 90 L36 126 L54 126 L57 92 Z" fill="#fff" stroke="#D5DBE6"/><path d="M79 90 L84 126 L66 126 L63 92 Z" fill="#fff" stroke="#D5DBE6"/><path d="M50 89 L57 97 L55 90 Z M70 89 L63 97 L65 90 Z" fill="#E8EDF5"/></g>'],
+  ['l\'éprouvette magique','rhand','<g transform="rotate(-15 90 112)"><rect x="86" y="96" width="8" height="24" rx="4" fill="#E9F6FF" stroke="#7A8FA6" stroke-width="1.5"/><rect x="87" y="107" width="6" height="12" rx="3" fill="#56D68B"/><circle cx="90" cy="94" r="2" fill="#56D68B" opacity=".8"/><circle cx="93" cy="89" r="1.5" fill="#56D68B" opacity=".6"/></g>'],
+  ['le nœud papillon','neck','<g><path d="M60 92 L51 87 L51 97 Z M60 92 L69 87 L69 97 Z" fill="#E5484D"/><circle cx="60" cy="92" r="2.6" fill="#B52F38"/></g>'],
+  ['les crayons de savante','body','<g><rect x="43" y="102" width="10" height="8" rx="1.5" fill="#EEF2F8" stroke="#C9D1DE"/><rect x="45" y="96" width="2" height="8" fill="#3D8BF2"/><rect x="49" y="97" width="2" height="7" fill="#F2A900"/></g>'],
+  ['le chapeau à hélice','head','<g><path d="M40 40 Q60 18 80 40 Z" fill="#F2C230"/><path d="M40 40 Q60 34 80 40" stroke="#E5484D" stroke-width="3" fill="none"/><rect x="58.5" y="15" width="3" height="10" fill="#555"/><g class="prop"><ellipse cx="51" cy="15" rx="9" ry="2.6" fill="#3D8BF2"/><ellipse cx="69" cy="15" rx="9" ry="2.6" fill="#E5484D"/></g></g>']],
+ dictee:[
+  ['le casque pour bien écouter','head','<g><path d="M35 60 Q35 28 60 28 Q85 28 85 60" stroke="#333B55" stroke-width="4" fill="none"/><rect x="29" y="53" width="10" height="15" rx="4" fill="#E5484D"/><rect x="81" y="53" width="10" height="15" rx="4" fill="#E5484D"/></g>'],
+  ['le béret','head','<g><ellipse cx="64" cy="34" rx="23" ry="9" fill="#C0392B" transform="rotate(-8 64 34)"/><circle cx="66" cy="25" r="2.5" fill="#8E2A20"/></g>'],
+  ['le crayon géant','rhand','<g transform="rotate(25 90 112)"><rect x="87" y="86" width="7" height="30" fill="#F2C230"/><path d="M87 116 L94 116 L90.5 124 Z" fill="#F5D9B0"/><path d="M89.3 121 L91.7 121 L90.5 124 Z" fill="#333"/><rect x="87" y="83" width="7" height="4" fill="#F28CA0"/></g>'],
+  ['l\'écharpe','neck','<g><path d="M47 87 Q60 95 73 87 L73 93 Q60 101 47 93 Z" fill="#3D8BF2"/><path d="M66 93 L70 110 L76 108 L72 92 Z" fill="#3D8BF2"/><path d="M52 90 L52 96 M60 92 L60 98 M68 90 L68 96" stroke="#fff" stroke-width="2"/></g>'],
+  ['le carnet de reporter','lhand','<g transform="rotate(-10 30 112)"><rect x="20" y="104" width="16" height="20" rx="2" fill="#2B5CC8"/><rect x="22" y="106" width="12" height="16" fill="#fff"/><path d="M24 110 H32 M24 114 H32 M24 118 H30" stroke="#9AA6C2" stroke-width="1.2"/></g>'],
+  ['la cape des nombres','back','<g><path d="M42 88 L28 140 Q60 148 92 140 L78 88 Z" fill="#8E3BD8"/><text x="60" y="134" font-size="10" text-anchor="middle" fill="#F2C230" font-family="sans-serif" font-weight="700">1 2 3</text></g>']],
+ geo:[
+  ['le chapeau d\'exploratrice','head','<g><ellipse cx="60" cy="38" rx="31" ry="6.5" fill="#C9A66B"/><path d="M42 38 Q43 18 60 18 Q77 18 78 38 Z" fill="#D9B97E"/><rect x="42.5" y="31" width="35" height="5" fill="#7A5A32"/></g>'],
+  ['les jumelles','neck','<g><path d="M48 88 Q60 104 72 88" stroke="#5A4030" stroke-width="1.8" fill="none"/><rect x="51" y="98" width="7" height="10" rx="2" fill="#333B55"/><rect x="62" y="98" width="7" height="10" rx="2" fill="#333B55"/><rect x="57" y="101" width="6" height="3" fill="#333B55"/></g>'],
+  ['le sac à dos','back','<g><rect x="34" y="92" width="52" height="30" rx="8" fill="#9A6B3A"/><rect x="40" y="116" width="40" height="8" rx="3" fill="#7A5228"/></g>'],
+  ['la boussole','rhand','<g><circle cx="91" cy="121" r="8" fill="#F2C230" stroke="#9A7A20" stroke-width="2"/><circle cx="91" cy="121" r="5.5" fill="#fff"/><path d="M91 116 L93 121 L91 126 L89 121 Z" fill="#E5484D"/><path d="M91 121 L93 121 L91 126 L89 121 Z" fill="#333"/></g>'],
+  ['le gilet à poches','body','<g><path d="M42 91 L38 120 L55 120 L57 93 Z M78 91 L82 120 L65 120 L63 93 Z" fill="#8A9A5B"/><rect x="42" y="104" width="9" height="8" rx="1.5" fill="#6F7E45"/><rect x="69" y="104" width="9" height="8" rx="1.5" fill="#6F7E45"/></g>'],
+  ['la carte au trésor','lhand','<g transform="rotate(-12 28 114)"><rect x="16" y="106" width="22" height="16" fill="#F3E2B8" stroke="#B8955A"/><path d="M19 118 Q25 110 30 115 T36 109" stroke="#C0392B" stroke-width="1.5" fill="none" stroke-dasharray="2 2"/><path d="M33 108 l3 3 m0 -3 l-3 3" stroke="#C0392B" stroke-width="1.5"/></g>']]};
+const lvlKey=(cat,lang)=>'devoirs.lvl.'+cat+(lang?'.'+lang:'');
+const level=(cat,lang)=>Math.max(0,Math.floor(+store.get(lvlKey(cat,lang),0)||0));
+// Pieces of equipment won in a category: one per monster beaten (for the dictation, the best language counts).
+function gearCount(cat){if(cat==='dictee'){const langs=((C.dictee||{}).langs||['fr-FR']);return Math.min(6,Math.max(0,...langs.map(l=>level('dictee',l))))}
+ return Math.min(6,level(cat))}
+function hairBack(a){const c=a.hairColor;switch(a.hair){
+ case 'long':return `<path d="M34 54 Q28 92 34 112 L86 112 Q92 92 86 54 Z" fill="${c}"/>`;
+ case 'couettes':return `<ellipse cx="31" cy="74" rx="8" ry="15" fill="${c}"/><ellipse cx="89" cy="74" rx="8" ry="15" fill="${c}"/><circle cx="35" cy="60" r="3.5" fill="#F28CA0"/><circle cx="85" cy="60" r="3.5" fill="#F28CA0"/>`;
+ case 'queue':return `<path d="M80 40 Q100 52 94 86 Q90 96 86 90 Q92 66 78 50 Z" fill="${c}"/><circle cx="82" cy="44" r="3.5" fill="#F28CA0"/>`;
+ case 'court':return `<path d="M35 54 Q32 80 40 86 L80 86 Q88 80 85 54 Z" fill="${c}"/>`;
+ default:return `<g fill="${c}">${[[36,50],[34,62],[36,74],[40,84],[84,50],[86,62],[84,74],[80,84],[44,40],[76,40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9"/>`).join('')}</g>`}}
+function hairFront(a){const c=a.hairColor;return a.hair==='boucles'
+ ?`<g fill="${c}">${[[42,40],[52,34],[63,33],[74,37],[80,46],[38,50]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8.5"/>`).join('')}</g>`
+ :`<path d="M35 58 Q34 32 60 32 Q86 32 85 58 Q80 46 70 44 Q64 50 54 46 Q44 46 35 58 Z" fill="${c}"/>`}
+// cat: '' for the base look, or a category to wear its equipment (n pieces, by default all the ones won).
+function avatarSVG(cat,n,av){const a=av||avatar(),items=cat&&EQUIP[cat]?EQUIP[cat].slice(0,n==null?gearCount(cat):n):[];
+ const L=l=>items.filter(x=>x[1]===l).map(x=>x[2]).join('');
+ const coat=cat==='maths'&&items.length>=2,sleeve=coat?'#fff':a.outfit;
+ return `<svg viewBox="0 0 120 160" class="av" aria-hidden="true">
+ <ellipse class="shd" cx="60" cy="154" rx="28" ry="4.5" fill="rgba(0,0,0,.14)"/>
+ <g class="spk h"><path d="M10 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#F2A900"/></g>
+ <g class="spk h"><path d="M106 26l2.4 5.6 5.6 2.4-5.6 2.4-2.4 5.6-2.4-5.6-5.6-2.4 5.6-2.4z" fill="#FF7FA3"/></g>
+ <g class="spk h"><path d="M110 78l2 4.6 4.6 2-4.6 2-2 4.6-2-4.6-4.6-2 4.6-2z" fill="#4CC488"/></g>
+ <g class="bd">${L('back')}${hairBack(a)}
+  <rect x="49" y="120" width="8" height="26" rx="3" fill="${a.skin}"/><rect x="63" y="120" width="8" height="26" rx="3" fill="${a.skin}"/>
+  <ellipse cx="52" cy="148" rx="8" ry="4.5" fill="#E5484D"/><ellipse cx="68" cy="148" rx="8" ry="4.5" fill="#E5484D"/>
+  <g class="arm l"><rect x="29" y="92" width="10" height="26" rx="5" fill="${sleeve}" transform="rotate(12 34 94)"/><circle cx="30" cy="119" r="5" fill="${a.skin}"/>${L('lhand')}</g>
+  <g class="arm r"><rect x="81" y="92" width="10" height="26" rx="5" fill="${sleeve}" transform="rotate(-12 86 94)"/><circle cx="90" cy="119" r="5" fill="${a.skin}"/>${L('rhand')}</g>
+  <path d="M44 88 Q60 84 76 88 L86 126 Q60 132 34 126 Z" fill="${a.outfit}"/>${L('body')}
+  <rect x="55" y="78" width="10" height="11" fill="${a.skin}"/>${L('neck')}
+  <circle cx="60" cy="58" r="25" fill="${a.skin}"/><circle cx="35.5" cy="61" r="4" fill="${a.skin}"/><circle cx="84.5" cy="61" r="4" fill="${a.skin}"/>
+  <ellipse cx="45" cy="69" rx="5" ry="3" fill="#FF6B81" opacity=".45"/><ellipse cx="75" cy="69" rx="5" ry="3" fill="#FF6B81" opacity=".45"/>
+  <g class="eyes n"><ellipse cx="51" cy="60" rx="3.4" ry="4.4" fill="#1F2A44"/><ellipse cx="69" cy="60" rx="3.4" ry="4.4" fill="#1F2A44"/><circle cx="52.3" cy="58.4" r="1.3" fill="#fff"/><circle cx="70.3" cy="58.4" r="1.3" fill="#fff"/></g>
+  <g class="h" fill="none" stroke="#1F2A44" stroke-width="2.8" stroke-linecap="round"><path d="M46 61 Q51 55 56 61"/><path d="M64 61 Q69 55 74 61"/></g>
+  <g class="s"><ellipse cx="51" cy="62" rx="3.2" ry="3.8" fill="#1F2A44"/><ellipse cx="69" cy="62" rx="3.2" ry="3.8" fill="#1F2A44"/><path d="M45 53 L55 51 M65 51 L75 53" stroke="#1F2A44" stroke-width="2.2" stroke-linecap="round"/></g>
+  <path class="n" d="M54 70 Q60 75 66 70" stroke="#B23A48" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <path class="h" d="M53 68 Q60 80 67 68 Z" fill="#B23A48"/>
+  <path class="s" d="M54 74 Q60 69 66 74" stroke="#B23A48" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <path class="s tear" d="M77 64 C77 64 74 69 74 71 A3 3 0 0 0 80 71 C80 69 77 64 77 64Z" fill="#6FB7FF"/>
+  ${hairFront(a)}${L('face')}${L('head')}
+ </g></svg>`}
+// The companion in the corner: her character, dressed for the category on screen.
+let companionCat=null;
+function companion(cat){const el=$('mascot');if(!el)return;if(companionCat===cat&&el.firstElementChild)return;companionCat=cat;el.innerHTML=avatarSVG(cat||'')}
+// mood('happy'|'sad'|'party'|'wave'|'idle') on every picture of her on screen, back to 'idle' after a moment.
+function mascot(m){document.querySelectorAll('.mascot').forEach(el=>{clearTimeout(el._t);el.classList.remove('m-idle','m-happy','m-sad','m-party','m-wave');void el.offsetWidth;el.classList.add('m-'+m);
+ if(m!=='idle')el._t=setTimeout(()=>{el.classList.remove('m-'+m);el.classList.add('m-idle')},{party:3000,sad:2600,wave:1800}[m]||1300)})}
+
+/* Monsters: one per level and category, bigger and fiercer level after level. */
+const MNAMES=['Gloupi','Bouboule','Cornichu','Grognon','Griffou','Piquemou','Écaillor','Ailégor','Tonnerroc','Roi Gromor'];
+const monsterName=L=>MNAMES[Math.min(L,9)]+(L>9?' '+['II','III','IV','V','VI','VII','VIII','IX','X'][Math.min(L-10,8)]:'');
+function monsterSVG(L,cat){const hue=(CATS[cat]||CATS.maths).hue,t=Math.min(L,12),dark=Math.max(28,58-t*2.5),col=`hsl(${hue} 62% ${dark}%)`,light=`hsl(${hue} 70% ${Math.min(85,dark+25)}%)`,deep=`hsl(${hue} 60% ${dark-14}%)`;
+ const eyes=L>=8?[[44,58],[60,50],[76,58]]:L>=1?[[48,58],[72,58]]:[[60,56]],er=L>=1?7.5-Math.min(L,8)*.2:11;
+ const angry=L>=3,teeth=L>=2,horns=L>=2,feet=L>=1,arms=L>=3,spikes=L>=4,plate=L>=5,wings=L>=6,crown=L>=8,aura=L>=9;
+ const hs=6+Math.min(L,10)*1.6;
+ return `<svg viewBox="-20 -30 160 170" class="mon" aria-hidden="true">
+ ${aura?`<ellipse cx="60" cy="80" rx="72" ry="70" fill="${light}" opacity=".35" class="aura"/>`:''}
+ ${wings?`<g class="wing" fill="${deep}"><path d="M30 60 Q-6 20 -14 64 Q2 56 8 72 Q14 60 30 78 Z"/><path d="M90 60 Q126 20 134 64 Q118 56 112 72 Q106 60 90 78 Z"/></g>`:''}
+ <ellipse cx="60" cy="134" rx="40" ry="6" fill="rgba(0,0,0,.18)"/>
+ <g class="mb">
+ ${feet?`<ellipse cx="40" cy="126" rx="13" ry="8" fill="${deep}"/><ellipse cx="80" cy="126" rx="13" ry="8" fill="${deep}"/>`:''}
+ ${arms?`<path d="M18 80 Q2 92 8 108 L14 104 L16 112 L22 104 Q20 94 28 88 Z" fill="${col}"/><path d="M102 80 Q118 92 112 108 L106 104 L104 112 L98 104 Q100 94 92 88 Z" fill="${col}"/>`:''}
+ ${horns?`<path d="M38 34 Q${30-hs/2} ${22-hs} ${28-hs/3} ${14-hs} Q44 20 48 30 Z" fill="#F3E6C8"/><path d="M82 34 Q${90+hs/2} ${22-hs} ${92+hs/3} ${14-hs} Q76 20 72 30 Z" fill="#F3E6C8"/>`:''}
+ ${spikes?`<path d="M34 34 L40 18 L48 28 L56 12 L64 26 L72 14 L78 30 L86 20 L88 36 Z" fill="${deep}"/>`:''}
+ ${L===0?`<path d="M60 24 Q92 60 92 96 Q92 128 60 128 Q28 128 28 96 Q28 60 60 24 Z" fill="${col}"/>`
+   :`<path d="M60 26 C96 26 106 62 104 92 C102 120 84 130 60 130 C36 130 18 120 16 92 C14 62 24 26 60 26 Z" fill="${col}"/>`}
+ <ellipse cx="60" cy="100" rx="${L===0?18:28}" ry="${L===0?16:22}" fill="${light}" opacity=".55"/>
+ ${plate?`<g fill="${deep}" opacity=".7"><path d="M42 92 H78 L74 100 H46 Z"/><path d="M44 104 H76 L72 112 H48 Z"/></g>`:''}
+ ${eyes.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${er}" fill="#fff"/><circle class="pup" cx="${x}" cy="${y+1.5}" r="${er*.5}" fill="#1F2A44"/>`).join('')}
+ ${angry?eyes.map(([x,y])=>{const t=y-er-2;return x<60?`<path d="M${x-er-2} ${t-4} L${x+er} ${t+2}" stroke="#1F2A44" stroke-width="3" stroke-linecap="round"/>`:x>60?`<path d="M${x-er} ${t+2} L${x+er+2} ${t-4}" stroke="#1F2A44" stroke-width="3" stroke-linecap="round"/>`:`<path d="M${x-er} ${t} L${x+er} ${t}" stroke="#1F2A44" stroke-width="3" stroke-linecap="round"/>`}).join(''):''}
+ <path d="M${teeth?42:50} 80 Q60 ${teeth?96:88} ${teeth?78:70} 80 Z" fill="#5A1E2E"/>
+ ${teeth?`<path d="M45 81 L48 88 L51 82 Z M69 82 L72 88 L75 81 Z" fill="#fff"/>${L>=5?'<path d="M55 83 L57.5 89 L60 83.5 Z M60 83.5 L62.5 89 L65 83 Z" fill="#fff"/>':''}`:''}
+ ${crown?`<path d="M40 28 L44 8 L52 20 L60 4 L68 20 L76 8 L80 28 Z" fill="#F2C230" stroke="#B8901A" stroke-width="2"/><circle cx="60" cy="16" r="3" fill="#E5484D"/>`:''}
+ </g>
+ <g class="dmg"></g></svg>`}
+
+/* The fight: a Test is a monster. Each right answer takes some of its life; at 0 it is beaten and the next level opens.
+   If it still stands after the last question, it runs away and comes back next time. A wrong answer costs her nothing. */
+const hitsToWin=L=>L<2?10:12;
+let battle=null;
+// The arena sits above the questions for the whole test (outside #view, which each question redraws).
+function arenaStart(cat,L){$('arenahost').innerHTML=arenaHTML(cat,L);document.body.classList.add('battle')}
+function arenaStop(){const h=$('arenahost');if(h)h.innerHTML='';document.body.classList.remove('battle')}
+// Before a Test: the monster to beat, and a button to start.
+function testIntro(cat,lang,L,start,extra){arenaStop();battle=null;
+ view().innerHTML=`<div class="intro"><div class="duel"><div class="mascot m-wave">${avatarSVG(cat)}</div><span class="vs">VS</span><div class="monster idle" style="--s:${(0.62+Math.min(L,10)*0.04).toFixed(2)}">${monsterSVG(L,cat)}</div></div>
+  <h2>Niveau ${L} : ${esc(monsterName(L))}</h2><p>Chaque bonne réponse lui enlève des points de vie. Il faut ${hitsToWin(L)} bonnes réponses sur ${TEST_N} pour le battre.</p>${extra||''}
+  <div class="row"><button class="btn main big" id="fight">⚔️ Combattre !</button></div></div>`;
+ $('fight').onclick=()=>{arenaStart(cat,L);start()}}
+function arenaHTML(cat,L){const hits=hitsToWin(L),dmg=5+5*L;battle={cat,L,hits,dmg,max:hits*dmg,hp:hits*dmg,dead:false};
+ return `<div class="arena" id="arena"><div class="me mascot m-idle">${avatarSVG(cat)}</div><div class="shot" id="shot"></div>
+  <div class="foe"><div class="fname">Niveau ${L} · ${esc(monsterName(L))}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${battle.hp} / ${battle.max}</span></div>
+  <div class="monster idle" id="mon" style="--s:${(0.62+Math.min(L,10)*0.04).toFixed(2)}">${monsterSVG(L,cat)}</div></div></div>`}
+function battleHit(){if(!battle||battle.dead)return;battle.hp=Math.max(0,battle.hp-battle.dmg);const m=$('mon'),s=$('shot');if(!m)return;
+ if(s){s.classList.remove('go');void s.offsetWidth;s.classList.add('go')}
+ setTimeout(()=>{if(!$('mon'))return;m.classList.remove('hit','dodge','idle');void m.offsetWidth;m.classList.add('hit');
+  const pop=document.createElement('span');pop.className='pop';pop.textContent='−'+battle.dmg;m.appendChild(pop);setTimeout(()=>pop.remove(),900);
+  $('hpbar').style.width=(100*battle.hp/battle.max)+'%';$('hptxt').textContent=`${battle.hp} / ${battle.max}`;
+  if(battle.hp<=0){battle.dead=true;setTimeout(()=>{if($('mon')){$('mon').classList.add('ko')}},350)}},380)}
+function battleMiss(){if(!battle||battle.dead)return;const m=$('mon');if(!m)return;m.classList.remove('hit','dodge','idle');void m.offsetWidth;m.classList.add('dodge');
+ const pop=document.createElement('span');pop.className='pop miss';pop.textContent='Raté !';m.appendChild(pop);setTimeout(()=>pop.remove(),900)}
+// Called when a Test ends: next level if the monster fell, a line in the results either way.
+function battleEnd(ok,n,again,backTo,extra,lang){const b=battle;battle=null;arenaStop();const win=b&&b.dead,cat=b?b.cat:'maths',L=b?b.L:0;
+ const before=gearCount(cat);if(win)store.set(lvlKey(cat,lang),L+1);const after=gearCount(cat),newGear=after>before?EQUIP[cat][after-1]:null;
+ testDone(cat,ok,n,lang,L,win);beep(win);mascot(win?'party':'wave');
+ view().innerHTML=`<div class="party end">${win?`<div class="ko-mon">${monsterSVG(L,cat)}</div><h2>Victoire !</h2><p>Tu as battu ${esc(monsterName(L))}, le monstre du niveau ${L}.</p>`
+   :`<div class="flee-mon">${monsterSVG(L,cat)}</div><h2>Il s'est enfui !</h2><p>${esc(monsterName(L))} avait encore ${b?b.hp:0} points de vie. Il reviendra au prochain test : tu vas l'avoir !</p>`}
+  <div class="score">${ok} sur ${n}</div>
+  ${newGear?`<div class="gear"><div class="mascot m-party">${avatarSVG(cat,after)}</div><p><b>Nouvel équipement : ${esc(newGear[0])} !</b><br>Ta tenue de ${CATS[cat].hero} grandit.</p></div>`:''}
+  ${win?`<p class="next">Prochain monstre : niveau ${L+1}, ${esc(monsterName(L+1))}</p>`:''}
+  <div class="row"><button class="btn main big" id="again">${win?'Combattre le suivant':'Réessayer'}</button><button class="btn big" id="done">Terminé</button></div></div>${extra||''}`;
+ $('again').onclick=again;$('done').onclick=()=>go(backTo);
+ view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,store.get('devoirs.dictee.lang','fr-FR'),.7))}
 
 /* ---------- 2. number dictation ---------- */
 function keypad(onDigit,onBack,onOk){return{html:`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="b" aria-label="Effacer">⌫</button><button data-k="0">0</button><button data-k="ok" class="go" aria-label="Valider">✓</button></div>`,
@@ -662,8 +903,9 @@ function letterBoard(lang,onKey,onBack,onOk){const K=KEYS[lang],han=isHan(lang);
    (from the next day) until she writes them right. Parents can still pick the numbers themselves. */
 const NLADDER=[[0,10],[0,16],[0,20],[0,30],[0,50],[0,69],[0,79],[0,100]];
 const nKey=l=>'devoirs.n.'+l, NMISS='devoirs.nmiss';
-function nLevel(lang){const s=statOf(nKey(lang));if(s.lvl!=null)return Math.max(0,Math.min(NLADDER.length-1,s.lvl));
- const st=((C.dictee||{}).start||[0,14])[1],l=NLADDER.findIndex(r=>r[1]>=st);return l<0?NLADDER.length-1:l}
+// The numbers of a dictation monster: level L uses NLADDER[L] (the last range for the levels after it).
+const nRange=L=>NLADDER[Math.min(L,NLADDER.length-1)];
+const nLevel=lang=>level('dictee',lang);
 const rangeText=r=>`de ${r[0]} à ${r[1]}`;
 // Two parts: Exercice (free practice, any numbers, not in the results) and Test (her level, counted in the results).
 function subMenu(title,area,ex,test){header(title,'#');
@@ -678,22 +920,20 @@ function dictee(mode){
  const test=mode==='test';header(test?'Dictée : test':'Dictée : exercice','#dictee');
  const D=C.dictee||{},langs=(D.langs||['fr-FR']).filter(l=>KEYS[l]),N=D.count||15;
  let lang=store.get('devoirs.dictee.lang',langs[0]);if(!langs.includes(lang))lang=langs[0];
- let custom=store.get('devoirs.dictee.custom',null)||NLADDER[nLevel(lang)];let pen=store.get('devoirs.dictee.pen',false);
+ let custom=store.get('devoirs.dictee.custom',null)||nRange(nLevel(lang));let pen=store.get('devoirs.dictee.pen',false);
  view().innerHTML=`<p class="sect">Dans quelle langue ?</p><div class="chips" id="langs">${langs.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${l===lang}">${LANGS[l].flag} <span class="${isHan(l)?'han':''}">${esc(LANGS[l].name)}</span>${l==='zh-CN'?' <small>zhōngwén</small>':''}</button>`).join('')}</div>
-  ${test?'<p class="sect">Ton niveau</p><div class="lvlbox" id="lvlbox"></div>'
+  ${test?'<p class="sect">Le monstre à battre</p><div class="lvlbox" id="lvlbox"></div>'
    :`<p class="sect">Quels nombres ?</p><div class="rangebox" id="rangebox"><label>De <input type="number" id="rlo" inputmode="numeric" min="0" max="999" value="${custom[0]}"></label><label>à <input type="number" id="rhi" inputmode="numeric" min="1" max="1000" value="${custom[1]}"></label><span class="heard" id="rmsg"></span></div>`}
   <p class="sect">Comment écrire ?</p><div class="chips"><button class="chip" id="mKeys" aria-pressed="${!pen}">⌨️ Clavier</button><button class="chip" id="mPen" aria-pressed="${pen}">✏️ Stylet</button></div>
-  <div class="row" style="margin-top:12px"><button class="btn main big" id="start">${test?'Commencer le test':"C'est parti !"} (${N} nombres)</button></div>
+  <div class="row" style="margin-top:12px"><button class="btn main big" id="start">${test?'⚔️ Combattre !':"C'est parti !"} (${N} nombres)</button></div>
   <div id="vw"></div>
   <p class="note" id="how"></p>`;
  const refresh=()=>{$('vw').innerHTML=voiceWarning(lang);
   $('how').textContent=(lang==='zh-CN'?"L'appareil dit un nombre. Écris-le en caractères chinois, puis appuie sur ✓. 🔊 le redit.":"L'appareil dit un nombre. Écris-le en lettres, puis appuie sur ✓. 🔊 le redit.")+(pen?" Avec le stylet : écris directement dans la case avec l'Apple Pencil, l'iPad transforme ton écriture en texte (fonction Griffonner).":"");
   if(!test)return;
-  const l=nLevel(lang),s=statOf(nKey(lang)),due=missDue(NMISS,x=>x.lang===lang,99).length;
-  $('lvlbox').innerHTML=`<b>Niveau ${l+1} sur ${NLADDER.length}</b> · nombres ${rangeText(NLADDER[l])}${s.t?` · ${pct(rate(s.last))} de réussite`:''}${due?` · ${due} nombre${due>1?'s':''} à revoir`:''}
-   <span class="lvlbtns" title="Pour les parents"><button class="btn" id="ldn" aria-label="Niveau plus facile" ${l?'':'disabled'}>−</button><button class="btn" id="lup" aria-label="Niveau plus difficile" ${l<NLADDER.length-1?'':'disabled'}>+</button></span>`;
-  const setL=d=>{const s=statOf(nKey(lang));s.lvl=Math.max(0,Math.min(NLADDER.length-1,nLevel(lang)+d));s.since=0;store.set(nKey(lang),s);refresh()};
-  $('ldn').onclick=()=>setL(-1);$('lup').onclick=()=>setL(1)};
+  const l=nLevel(lang),due=missDue(NMISS,x=>x.lang===lang,99).length;
+  $('lvlbox').innerHTML=`<div class="duel small"><div class="monster idle" style="--s:${(0.62+Math.min(l,10)*0.04).toFixed(2)}">${monsterSVG(l,'dictee')}</div></div>
+   <span><b>Niveau ${l} : ${esc(monsterName(l))}</b><br>Nombres ${rangeText(nRange(l))}. Il faut ${hitsToWin(l)} bonnes réponses sur ${N} pour le battre.${due?` On revoit ${Math.min(4,due)} nombre${due>1?'s':''} raté${due>1?'s':''}.`:''}</span>`};
  view().querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lang=b.dataset.l;store.set('devoirs.dictee.lang',lang);view().querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b));refresh()});
  const readCustom=()=>{const lo=Math.round(+$('rlo').value),hi=Math.round(+$('rhi').value);
   if(!Number.isFinite(lo)||!Number.isFinite(hi)||lo<0||hi>1000||lo>=hi){$('rmsg').textContent='Entre deux nombres de 0 à 1000, le premier plus petit.';return null}
@@ -701,13 +941,13 @@ function dictee(mode){
  if(!test){['rlo','rhi'].forEach(k=>$(k).addEventListener('input',readCustom));readCustom()}
  const setPen=v=>{pen=v;store.set('devoirs.dictee.pen',v);$('mKeys').setAttribute('aria-pressed',!v);$('mPen').setAttribute('aria-pressed',v);refresh()};$('mKeys').onclick=()=>setPen(false);$('mPen').onclick=()=>setPen(true);
  refresh();
- $('start').onclick=()=>{if(test)dicteeRound(lang,null,N,pen);else{const r=readCustom();if(r)dicteeRound(lang,r,N,pen)}}}
+ $('start').onclick=()=>{if(test){arenaStart('dictee',nLevel(lang));dicteeRound(lang,null,N,pen)}else{const r=readCustom();if(r)dicteeRound(lang,r,N,pen)}}}
 
 function shuffle(a){for(let k=a.length-1;k>0;k--){const j=rnd(0,k);[a[k],a[j]]=[a[j],a[k]]}return a}
 // The numbers of a session: up to 4 to see again, then about half from the newest part of the level, half from all of it.
-function dicteeNumbers(lang,range,N){const auto=!range,lvl=nLevel(lang),[lo,hi]=range||NLADDER[lvl];
+function dicteeNumbers(lang,range,N){const auto=!range,lvl=nLevel(lang),[lo,hi]=range||nRange(lvl);
  const qs=auto?missDue(NMISS,x=>x.lang===lang&&x.n>=lo&&x.n<=hi,4).map(x=>x.n):[];
- const fresh=auto&&lvl>0?NLADDER[lvl-1][1]+1:hi+1,newPart=[],older=[];for(let n=lo;n<=hi;n++)(n>=fresh?newPart:older).push(n);
+ const fresh=auto&&lvl>0&&lvl<NLADDER.length?NLADDER[lvl-1][1]+1:hi+1,newPart=[],older=[];for(let n=lo;n<=hi;n++)(n>=fresh?newPart:older).push(n);
  shuffle(newPart);const want=qs.length+Math.ceil((N-qs.length)/2);
  while(qs.length<want&&newPart.length){const n=newPart.pop();if(!qs.includes(n))qs.push(n)}
  const rest=shuffle(newPart.concat(older).filter(n=>!qs.includes(n)));
@@ -715,7 +955,7 @@ function dicteeNumbers(lang,range,N){const auto=!range,lvl=nLevel(lang),[lo,hi]=
  return shuffle(qs)}
 
 function dicteeRound(lang,range,N,pen){
- const auto=!range,lvl0=nLevel(lang),R=range||NLADDER[lvl0],qs=dicteeNumbers(lang,range,N);
+ const auto=!range,qs=dicteeNumbers(lang,range,N);
  let i=0,typed='',ok=0,locked=false,unwire=null;const id=`ecrire-${lang}`+(auto?'':'-ex'),han=isHan(lang),log=[];
  leave=()=>{if(unwire)unwire()};
  const words=n=>NumWords.say(n,lang);
@@ -734,7 +974,7 @@ function dicteeRound(lang,range,N,pen){
  function check(){if(locked){next();return}if(pen)typed=$('pen').value;if(!typed.trim())return;const n=qs[i];let right;
   try{right=NumWords.accepts(n,lang,typed)}catch(e){$('fb').innerHTML='<div class="heard">Petit souci, l\'app se recharge.</div>';setTimeout(()=>location.reload(),1200);return}
   locked=true;log.push({n,typed,right});if(right)ok++;beep(right);
-  if(auto){record(nKey(lang),right);const mid=lang+':'+n;if(right)missFix(NMISS,mid);else missAdd(NMISS,mid,{lang,n})}
+  if(auto){record(nKey(lang),right);const mid=lang+':'+n;if(right)missFix(NMISS,mid);else missAdd(NMISS,mid,{lang,n});right?battleHit():battleMiss()}
   const d=view().querySelectorAll('.dot')[i];if(d)d.classList.add(right?'ok':'no');
   box().classList.add(right?'ok':'no');if(pen)$('pen').readOnly=true;
   const w=han?`<span class="han">${words(n)}</span> <span class="pyn">${NumWords.pinyin(n)}</span>`:esc(words(n));
@@ -742,16 +982,11 @@ function dicteeRound(lang,range,N,pen){
    :`<div class="corr"><div class="say no">Pas tout à fait</div><div class="yours">Tu as écrit : <s class="${han?'han':''}">${esc(typed)}</s></div>
     <div class="calc"><span class="num">${n}</span> s'écrit</div><div class="model">${w}</div></div><button class="btn main big" id="nx">${i===N-1?'Fini ★':'Suivant ▶'}</button>`;
   if(right)autoNext();else{$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
- function autoNext(){const at=i;setTimeout(()=>{if(i===at&&locked&&document.body.contains($('fb')))next()},1100)}
+ function autoNext(){const at=i;setTimeout(()=>{if(i===at&&locked&&document.body.contains($('fb'))){if(auto&&battle&&battle.dead)finish();else next()}},1300)}
  function next(){i++;if(i<N)draw();else finish()}
- function finish(){if(unwire)unwire();let move='';
-  if(auto){const s=statOf(nKey(lang));let l=lvl0;
-   if(ok>=Math.ceil(N*13/15)&&l<NLADDER.length-1)l++;else if(ok<=Math.floor(N*7/15)&&l>0)l--;
-   if(l!==lvl0){s.lvl=l;s.since=0;store.set(nKey(lang),s);
-    move=`<p class="lvlmove ${l>lvl0?'up':'down'}">${l>lvl0?'🚀 Niveau supérieur ! La prochaine fois : nombres':'🧩 La prochaine fois, on reprend un peu plus facile : nombres'} ${rangeText(NLADDER[l])}</p>`}
-   else if(s.lvl==null){s.lvl=l;store.set(nKey(lang),s)}
-   testDone('dictee',ok,N,lang)}
-  endCard(ok,N,'dictee',id,()=>dicteeRound(lang,range,N,pen),auto?'#dictee/test':'#dictee/exercice',move+(auto?'':'<p class="note" style="text-align:center">Exercice : ça ne compte pas dans le suivi.</p>')+recap())}
+ function finish(){if(unwire)unwire();
+  if(auto)return battleEnd(ok,log.length,()=>dictee('test'),'#dictee',recap(),lang);
+  endCard(ok,N,'dictee',id,()=>dicteeRound(lang,range,N,pen),'#dictee/exercice','<p class="note" style="text-align:center">Exercice : ça ne compte pas dans le suivi.</p>'+recap())}
  function recap(){return `<table class="recap"><thead><tr><th></th><th>Nombre</th><th>Écrit</th><th>Ça s'écrit</th></tr></thead><tbody>${log.map((x,j)=>`<tr class="${x.right?'ok':'no'}"><td><button class="btn" data-n="${x.n}" aria-label="Réécouter ${x.n}">🔊</button></td><td>${x.n}</td><td class="${han?'han':''}">${x.right?'✓ ':'✗ '}${esc(x.typed)}</td><td class="${han?'han':''}">${esc(words(x.n))}${han?`<br><small>${NumWords.pinyin(x.n)}</small>`:''}</td></tr>`).join('')}</tbody></table>`}
  draw()}
 
@@ -796,7 +1031,7 @@ function wireChrono(L){let t0=0,tick=null;const b=$('chr');if(!b)return;
   clearInterval(tick);const sec=Math.max(1,Math.round((Date.now()-t0)/1000));t0=0;b.textContent='⏱ Chrono';b.classList.remove('rec');
   const before=bestChrono(L.id),l=store.get(chronoKey(L.id),[]);l.push({id:String(Date.now()),d:new Date().toISOString().slice(0,10),s:sec});store.set(chronoKey(L.id),l.slice(-30));
   $('clock').textContent=fmtTime(sec);const better=before!=null&&sec<before;beep(true);
-  $('chrInfo').innerHTML=`${better?'<b>Record battu ! </b>':''}Temps : ${fmtTime(sec)}${before!=null?` · Meilleur avant : ${fmtTime(before)}`:''}`;if(better)addStar('chrono',L.id)}}
+  $('chrInfo').innerHTML=`${better?'<b>Record battu ! </b>':''}Temps : ${fmtTime(sec)}${before!=null?` · Meilleur avant : ${fmtTime(before)}`:''}`;}}
 
 async function readRun(L){const all=[];L.sections.forEach((s,si)=>{if(s.kind!=='lettres')s.items.forEach((t,j)=>all.push({si,j,t}))});
  let k=0,ok=0;const fb=$('fb'),btn=$('readAll');btn.hidden=true;let stop=false;leave=()=>{stop=true;stopListening()};
@@ -821,10 +1056,15 @@ async function readRun(L){const all=[];L.sections.forEach((s,si)=>{if(s.kind!=='
    The 15 calculations of the day give more room to the themes where she makes the most mistakes. */
 const EMO=['🍎','⭐','🐟','🌸','🚗','🎈','🐞','🍓'];
 function frames(n,e){const f=[];for(let s=0;s<n;s+=10){const c=Math.min(10,n-s);f.push(`<div class="frame">${Array.from({length:10},(_,j)=>`<span>${j<c?e:''}</span>`).join('')}</div>`)}return `<div class="frames" aria-label="${n} objets">${f.join('')}</div>`}
-// Levels: the biggest number used, per theme.
-const LADDER={add:[5,10,20,50,100],sub:[5,10,20,50,100],trou:[10,20,50],soustrou:[10,20,50],comp:[5,10],count:[10,20,30],
- compare:[20,50,100],next:[20,69,100],prev:[20,69,100],double:[5,10,20,50],dizaines:[39,69,99],monnaie:[8,12,15],
- probleme:[10,20,50],droite:[10,20],saut:[20,40,100],rendu:[10,15,19],formes:[0]};
+/* Maths monster levels (CP): at each level some themes open, and the numbers grow. For each theme, the steps
+   [from level, biggest number]. The Test at level L mixes the open themes, with more questions where she makes mistakes. */
+const MSTEPS={count:[[0,10],[2,20],[5,30]],add:[[0,5],[1,10],[3,20],[6,50],[8,100]],next:[[0,10],[2,30],[4,69],[6,100]],
+ prev:[[1,10],[3,30],[5,69],[7,100]],compare:[[1,10],[3,20],[5,50],[7,100]],formes:[[1,0]],sub:[[2,5],[3,10],[5,20],[8,50]],
+ double:[[2,5],[4,10],[7,20]],comp:[[3,5],[4,10]],trou:[[4,10],[6,20]],monnaie:[[4,8],[6,12],[8,15]],soustrou:[[5,10],[7,20]],
+ droite:[[5,10],[7,20]],saut:[[6,20],[8,40],[9,100]],probleme:[[6,10],[8,20]],rendu:[[7,10],[8,15],[9,19]],dizaines:[[3,39],[5,69],[7,99]]};
+const firstLevel=t=>(MSTEPS[t]||[[0]])[0][0];
+// Biggest number of a theme at level L (at least its first step, for the exercises).
+function maxAt(t,L){const st=MSTEPS[t];if(!st)return 10;let m=st[0][1];st.forEach(([l,v])=>{if(l<=L)m=v});return m}
 function lvlText(type,m){return type==='formes'?'':type==='comp'?`faire ${m}`:type==='rendu'?`prix jusqu'à ${m} €`:type==='monnaie'?`jusqu'à ${m} €`:`jusqu'à ${m}`}
 const GEN={
  add:m=>{const a=rnd(0,m),b=rnd(0,m-a);return{q:`${a} + ${b} = ?`,a:a+b,k:`${a}+${b}`,calc:[`${a} + ${b} = `,a+b,'']}},
@@ -877,20 +1117,13 @@ const MICON={soustrou:'❓',droite:'📏',saut:'🦘',rendu:'🧾',formes:'🔷'
 
 const mKey=t=>'devoirs.m.'+t, MMISS='devoirs.mmiss';
 function exList(){return((C.maths||{}).exercises||[]).filter(e=>GEN[e.type])}
-function mLevel(e){const L=LADDER[e.type]||[e.max],s=statOf(mKey(e.type));let l=s.lvl;
- if(l==null){l=0;L.forEach((v,j)=>{if(v<=e.max)l=j})}return Math.max(0,Math.min(L.length-1,l))}
-const mMax=e=>(LADDER[e.type]||[e.max])[mLevel(e)];
-// After a test, on the theme's test answers since its last level change (at most the last 8):
-// up from 5 answers at 85 % or more (5/5, 6/6, 6/7, 7/8), down from 4 answers at 50 % or less.
-function mAdjust(e){const L=LADDER[e.type]||[e.max],key=mKey(e.type),s=statOf(key),cur=mLevel(e),n=Math.min(s.since||0,8);
- if(n<4)return 0;const r=rate(s.last.slice(-n));let nl=cur;
- if(n>=5&&r>=.85&&cur<L.length-1)nl=cur+1;else if(r<=.5&&cur>0)nl=cur-1;
- if(nl!==cur){s.lvl=nl;s.since=0;store.set(key,s)}return nl-cur}
+const mMax=e=>maxAt(e.type,level('maths'));
 // A question is kept as a small recipe {t: theme, m: biggest number, s: seed} and rebuilt the same way from it,
 // so the list of the day and the mistakes to see again stay light in the synced data.
 function seeded(seed){let h=2166136261;for(const c of String(seed)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}
  return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 const spec=e=>({t:e.type,m:mMax(e),s:Math.floor(Math.random()*1e9)});
+
 function make(sp){if(!GEN[sp.t])return null;const real=Math.random;Math.random=seeded('q'+sp.s);let q;
  try{q=GEN[sp.t](sp.m)}finally{Math.random=real}
  const e=exList().find(x=>x.type===sp.t);q.type=sp.t;q.spec={t:sp.t,m:sp.m,s:sp.s};q.cat=e?e.title:'';q.icon=MICON[sp.t]||'➕';if(sp.r)q.recycled=sp.r;return q}
@@ -899,33 +1132,32 @@ const recycledSpecs=(filter,n)=>missDue(MMISS,filter,n).map(x=>Object.assign({},
 /* The maths Test: 15 questions, up to 4 missed in earlier tests (from the next day), then one question per theme,
    drawn with more weight where she gets the most wrong (and where there are few answers yet). A new list each time. */
 const TEST_N=15;
-function buildTest(){const ex=exList();if(!ex.length)return[];
- const sp=recycledSpecs(x=>ex.some(e=>e.type===x.spec.t),4);
+function buildTest(L){const ex=exList().filter(e=>firstLevel(e.type)<=L);if(!ex.length)return[];
+ const sp=recycledSpecs(x=>ex.some(e=>e.type===x.spec.t),4).map(x=>Object.assign(x,{m:Math.min(x.m,maxAt(x.t,L))}));
  const w=e=>{const s=statOf(mKey(e.type)),r=rate(s.last);return s.t<5?2.5:1+4*(1-r)};
  let pool=ex.slice();
- while(sp.length<TEST_N){if(!pool.length)pool=ex.slice();const tot=pool.reduce((a,e)=>a+w(e),0);let x=Math.random()*tot,j=0;
-  for(;j<pool.length-1;j++){x-=w(pool[j]);if(x<=0)break}sp.push(spec(pool[j]));pool.splice(j,1)}
+ while(sp.length<TEST_N){if(!pool.length)pool=ex.slice();const tot=pool.reduce((a,e)=>a+w(e)*(firstLevel(e.type)===L?1.5:1),0);let x=Math.random()*tot,j=0;
+  for(;j<pool.length-1;j++){x-=w(pool[j])*(firstLevel(pool[j].type)===L?1.5:1);if(x<=0)break}sp.push(spec(pool[j]));pool.splice(j,1)}
  return shuffle(sp).map(make).filter(Boolean)}
 const dailyKey=d=>'devoirs.daily.'+d;
 
-function mathsMenu(){const t=lastTest('maths');
- subMenu('Mathématiques','maths','Choisis un thème : additions, formes, monnaie…',`15 calculs mélangés, plus là où c'est difficile${t?` · dernier test : ${t.ok} sur ${t.n}, ${whenText(t.d)}`:''}`)}
-function mathsThemes(){header('Maths : exercice','#maths');const ex=exList();
- view().innerHTML=`<p class="sect">Choisis un thème</p><div class="list">${ex.map(e=>{const lt=lvlText(e.type,mMax(e));
-   return `<button class="item" data-id="${esc(e.id)}"><span class="ic">${MICON[e.type]||'➕'}</span><span class="tx"><b>${esc(e.title)}</b><small>${lt?'niveau '+(mLevel(e)+1)+' · '+lt:'10 questions'}</small></span></button>`}).join('')}</div>
-  <p class="note">Les exercices sont au niveau atteint dans les tests. Ils ne comptent pas dans le suivi.</p>`;
+function mathsMenu(){const L=level('maths');
+ subMenu('Mathématiques','maths','Choisis un thème : additions, formes, monnaie…',`Monstre du niveau ${L}, ${esc(monsterName(L))}`)}
+function mathsThemes(){header('Maths : exercice','#maths');const ex=exList(),L=level('maths');
+ view().innerHTML=`<p class="sect">Choisis un thème</p><div class="list">${ex.map(e=>{const lt=lvlText(e.type,maxAt(e.type,Math.max(L,firstLevel(e.type))));
+   return `<button class="item" data-id="${esc(e.id)}"><span class="ic">${MICON[e.type]||'➕'}</span><span class="tx"><b>${esc(e.title)}</b><small>${lt||'10 questions'}${firstLevel(e.type)>L?' · pas encore dans les tests':''}</small></span></button>`}).join('')}</div>
+  <p class="note">Les exercices suivent le niveau atteint dans les tests. Ils ne comptent pas dans le suivi.</p>`;
  view().querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>go('#maths/exercice/'+encodeURIComponent(b.dataset.id)))}
-function mathsTestIntro(){header('Maths : test','#maths');const t=lastTest('maths'),miss=missDue(MMISS,null,99).length;
- view().innerHTML=`<div class="intro"><div class="bigic">📝</div><h2>Le test de maths</h2><p>15 calculs mélangés. Il y en a plus dans les thèmes où c'est encore difficile${miss?`, et on revoit ${Math.min(4,miss)} erreur${Math.min(4,miss)>1?'s':''} des tests d'avant`:''}.</p>
-  ${t?`<p class="heard">Dernier test : ${t.ok} sur ${t.n}, ${whenText(t.d)}</p>`:''}<div class="row"><button class="btn main big" id="start">Commencer le test</button></div></div>`;
- $('start').onclick=()=>{header('Maths : test','#maths');runMaths({id:'test',title:'Test'},buildTest(),true)}}
+function mathsTestIntro(){header('Maths : test','#maths');const L=level('maths'),open=exList().filter(e=>firstLevel(e.type)===L);
+ testIntro('maths','',L,()=>runMaths({id:'test',title:'Test'},buildTest(L),true),open.length&&L>0?`<p class="heard">Nouveau dans ce niveau : ${open.map(e=>esc(e.title)).join(', ')}</p>`:'')}
 function maths(b,c){
  if(b==='test'||b==='jour')return mathsTestIntro();
  if(b!=='exercice')return go('#maths');
  if(!c)return mathsThemes();
  const E=exList().find(x=>x.id===c);if(!E)return go('#maths/exercice');header(E.title,'#maths/exercice');
  const N=(C.maths||{}).count||10,qs=[],seen=new Set();let guard=0;
- while(qs.length<N&&guard++<500){const q=make(spec(E));if(seen.has(q.k)&&guard<400)continue;seen.add(q.k);qs.push(q)}
+ const m=maxAt(E.type,Math.max(level('maths'),firstLevel(E.type)));
+ while(qs.length<N&&guard++<500){const q=make({t:E.type,m,s:Math.floor(Math.random()*1e9)});if(seen.has(q.k)&&guard<400)continue;seen.add(q.k);qs.push(q)}
  runMaths(E,qs,false)}
 
 // test: the answers count (results, levels, mistakes to see again); otherwise it is practice.
@@ -953,7 +1185,7 @@ function runMaths(E,qs,test){
  function answer(v){if(locked){next();return}if(v===''||v==null)return;locked=true;const q=qs[i],right=String(v)===String(q.a);
   res[i]=right;if(right)ok++;beep(right);
   if(test){record(mKey(q.type),right);const mid=q.type+':'+q.k;
-   if(right){if(q.recycled)missFix(MMISS,q.recycled)}else missAdd(MMISS,mid,{spec:q.spec})}
+   if(right){if(q.recycled)missFix(MMISS,q.recycled)}else missAdd(MMISS,mid,{spec:q.spec});right?battleHit():battleMiss()}
   if(q.cmp)$('qq').textContent=q.q.replace('?',v);
   else if(q.choices)view().querySelectorAll('[data-c]').forEach(b=>{if(b.dataset.c===String(v))b.classList.add(right?'ok':'no');if(!right&&b.dataset.c===String(q.a))b.classList.add('ok')});
   else if($('ans'))$('ans').classList.add(right?'ok':'no');
@@ -963,19 +1195,111 @@ function runMaths(E,qs,test){
    :`<div class="corr"><div class="say no">Pas tout à fait</div><div class="yours">Ta réponse : <s>${esc(v)}${esc(q.unit||'')}</s></div>
      <div class="calc">${esc(c[0])}<b>${esc(c[1])}</b>${esc(c[2])}</div>${q.why?`<div class="why">${esc(q.why)}</div>`:''}</div>
      <button class="btn main big" id="nx">${i===qs.length-1?'Fini ★':'Suivant ▶'}</button>`;
-  if(right){const at=i;setTimeout(()=>{if(i===at&&locked&&document.body.contains($('fb')))next()},1100)}else{$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
+  if(right){const at=i;setTimeout(()=>{if(i===at&&locked&&document.body.contains($('fb'))){if(test&&battle&&battle.dead)finish();else next()}},1300)}else{$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
  function next(){i++;if(i<qs.length)draw();else finish()}
- function finish(){if(unwire)unwire();let extra='';
-  if(test){const prev=store.get(dailyKey(day),null);if(!prev||ok>prev.ok)store.set(dailyKey(day),{ok,n:qs.length});testDone('maths',ok,qs.length);
-   // levels and the per-theme summary
-   const ex=exList(),types=[...new Set(qs.map(q=>q.type))],moves=[];
-   types.forEach(t=>{const e=ex.find(x=>x.type===t);if(!e)return;const d=mAdjust(e);if(d)moves.push({e,d})});
-   const rows=types.map(t=>{const e=ex.find(x=>x.type===t),js=qs.map((q,j)=>q.type===t?j:-1).filter(j=>j>=0),good=js.filter(j=>res[j]).length;
+ function finish(){if(unwire)unwire();const n=res.filter(x=>x!=null).length;
+  if(test){const prev=store.get(dailyKey(day),null);if(!prev||ok>prev.ok)store.set(dailyKey(day),{ok,n});
+   const ex=exList(),done=qs.slice(0,n),types=[...new Set(done.map(q=>q.type))];
+   const rows=types.map(t=>{const e=ex.find(x=>x.type===t),js=done.map((q,j)=>q.type===t?j:-1).filter(j=>j>=0),good=js.filter(j=>res[j]).length;
     return `<tr class="${good===js.length?'ok':'no'}"><td>${MICON[t]||''} ${esc(e?e.title:t)}</td><td>${good} / ${js.length}</td></tr>`}).join('');
-   extra=`${moves.map(m=>`<p class="lvlmove ${m.d>0?'up':'down'}">${m.d>0?'🚀 Niveau supérieur':'🧩 On reprend un peu plus facile'} en ${esc(m.e.title)} : ${esc(lvlText(m.e.type,mMax(m.e)))}</p>`).join('')}
-    <table class="recap"><thead><tr><th>Thème</th><th>Juste</th></tr></thead><tbody>${rows}</tbody></table>`}
-  else extra='<p class="note" style="text-align:center">Exercice : ça ne compte pas dans le suivi.</p>';
-  endCard(ok,qs.length,'maths',test?'test':E.id,test?()=>mathsTestIntro():()=>maths('exercice',E.id),test?'#maths':'#maths/exercice',extra)}
+   return battleEnd(ok,n,()=>mathsTestIntro(),'#maths',`<table class="recap wide"><thead><tr><th>Thème</th><th>Juste</th></tr></thead><tbody>${rows}</tbody></table>`)}
+  endCard(ok,qs.length,'maths',E.id,()=>maths('exercice',E.id),'#maths/exercice','<p class="note" style="text-align:center">Exercice : ça ne compte pas dans le suivi.</p>')}
+ draw()}
+
+/* ---------- 5. geography ---------- */
+/* Levels come from content.json (geo.levels): each one a kind of question and the places it uses, from the
+   biggest and best known to the smaller ones. Every question is spoken, and every answer can be heard
+   (🔊), so she does not need to read. The map and flags come from geo.js and flags/ (tools/build-geo.mjs). */
+const GKIND={continents:['Les continents','🗺️'],oceans:['Les océans','🌊'],flags:['Les drapeaux','🚩'],countries:['Les pays sur la carte','📍'],continent:['Sur quel continent ?','🧭']};
+const CONT_COL={af:'#F0A43A',am:'#E8665A',an:'#D7DEE8',as:'#E2C34A',eu:'#5B8DEF',oc:'#4CB87A'};
+const EUROPE_V=['fr','gb','es','it','de','pt','be','ch','gr','se','ie','nl','no'],ASIA_V=['jp','kr','th','vn'];
+const gname=id=>(window.GEO&&GEO.names[id])||{n:id,a:id,d:'de '+id};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const gKey=k=>'devoirs.g.'+k, GMISS='devoirs.gmiss';
+const geoLevels=()=>((C.geo||{}).levels||[]).filter(l=>GKIND[l.kind]&&Array.isArray(l.items)&&l.items.length);
+const contOf=id=>{const r=window.GEO&&GEO.regions.find(x=>x.id===id);return r?r.c:null};
+const contIn=c=>({af:'en Afrique',am:'en Amérique',an:'en Antarctique',as:'en Asie',eu:'en Europe',oc:'en Océanie'})[c]||'';
+function mapSVG(o){const v=GEO.views[o.view||'world'],hi=o.hi;
+ const fill=r=>o.mode==='cont'?CONT_COL[r.c]:(hi&&(r.id===hi||(o.hiCont&&r.c===hi))?'#F07A2B':'#E4DCC8');
+ const stroke=r=>o.mode==='cont'?CONT_COL[r.c]:'#fff';
+ return `<svg class="map${o.tap?' tap':''}" viewBox="${v.join(' ')}" role="img" aria-label="carte">
+  <rect x="${v[0]-50}" y="${v[1]-50}" width="${v[2]+100}" height="${v[3]+100}" fill="#BFE3F7"/>
+  ${GEO.oceans.map(x=>`<path class="oc${hi===x.id?' hi':''}" data-o="${x.id}" d="${x.d}"/>`).join('')}
+  ${GEO.regions.map(r=>`<path class="rg" data-id="${r.id}" data-c="${r.c}" d="${r.d}" fill="${fill(r)}" stroke="${stroke(r)}"/>`).join('')}</svg>`}
+// A question is kept as a small recipe {k: kind, f: form, id, s: seed} and rebuilt the same way.
+function makeGeo(sp){if(!window.GEO||!GKIND[sp.k])return null;const real=Math.random;Math.random=seeded('g'+sp.s);
+ try{const {k,f,id}=sp,N=gname(id),lv=geoLevels(),upTo=Math.max(level('geo'),lv.findIndex(l=>l.kind===k&&l.items.includes(id)));
+  // wrong answers come from places she has already met (same kind, levels up to hers)
+  const same=[...new Set(lv.slice(0,upTo+1).filter(l=>l.kind===k).flatMap(l=>l.items))].filter(x=>x!==id);
+  const others=n=>shuffle(same.slice()).slice(0,n);
+  const q={type:k,kind:k,form:f,id,spec:{k,f,id,s:sp.s},cat:GKIND[k][0],icon:GKIND[k][1],k:k+':'+f+':'+id};
+  const view=k==='countries'?(EUROPE_V.includes(id)?'europe':ASIA_V.includes(id)?'asie':'world'):'world';
+  if(f==='tap'){q.say=`Touche ${N.a}.`;q.map={view,mode:k==='continents'?'cont':'plain',tap:true};q.a=id;q.show=cap(N.n);
+   q.fix=`C'est ici : ${N.a}.`}
+  else if(f==='which'){q.say=k==='continents'?"Comment s'appelle ce continent ?":k==='oceans'?"Comment s'appelle cet océan ?":"Comment s'appelle ce pays ?";
+   q.map={view,mode:'plain',hi:id,hiCont:k==='continents'};q.choices=shuffle([id,...others(2)]);q.a=id;q.fix=`C'est ${N.a}.`}
+  else if(f==='flag'){q.say=`Quel est le drapeau ${N.d} ?`;q.flags=shuffle([id,...others(3)]);q.a=id;q.fix=`Voici le drapeau ${N.d}.`}
+  else if(f==='flagname'){q.say="C'est quel drapeau ?";q.flag=id;q.choices=shuffle([id,...others(2)]);q.a=id;q.fix=`C'est le drapeau ${N.d}.`}
+  else{const c=contOf(id);q.say=`${cap(N.a)} ${/^les /.test(N.a)?'sont':'est'} sur quel continent ?`;q.map={view:'world',mode:'plain',hi:id};
+   q.choices=shuffle([c,...shuffle(['eu','as','af','am','oc'].filter(x=>x!==c)).slice(0,2)]);q.a=c;q.fix=`${cap(N.a)} ${/^les /.test(N.a)?'sont':'est'} ${contIn(c)}.`}
+  return q}finally{Math.random=real}}
+const formsOf=k=>k==='flags'?['flag','flagname']:k==='continent'?['cont']:['tap','which'];
+const gspec=(k,id)=>({k,f:pick(formsOf(k)),id,s:Math.floor(Math.random()*1e9)});
+// The geography Test at level L: about 60 % from the level's own places, the rest from the levels before.
+function buildGeoTest(L){const lv=geoLevels();if(!lv.length)return[];const cur=Math.min(L,lv.length-1),past=lv.slice(0,cur),now=L>=lv.length?lv:[lv[cur]];
+ const known=new Set(lv.slice(0,cur+1).flatMap(l=>l.items.map(i=>l.kind+':'+i)));
+ const sp=missDue(GMISS,x=>known.has(x.spec.k+':'+x.spec.id),4).map(x=>Object.assign({},x.spec,{r:x.id}));
+ const nNow=Math.ceil((TEST_N-sp.length)*(past.length?.6:1));let last='';
+ const draw=pool=>{let l,id,g=0;do{l=pick(pool);id=pick(l.items)}while(id===last&&g++<10);last=id;return gspec(l.kind,id)};
+ while(sp.length<TEST_N){sp.push(draw(sp.length<nNow+Math.min(4,sp.length)?now:past.length?past:now))}
+ return shuffle(sp).map(x=>{const q=makeGeo(x);if(q&&x.r)q.recycled=x.r;return q}).filter(Boolean)}
+function geoMenu(){if(!window.GEO)return view().innerHTML='<p class="note">La carte n\'est pas encore chargée. Recharge la page.</p>';
+ const L=level('geo');subMenu('Géographie','geo','Les continents, les océans, les drapeaux, les pays',`Monstre du niveau ${L}, ${esc(monsterName(L))}`)}
+function geoThemes(){header('Géographie : exercice','#geo');const lv=geoLevels(),L=level('geo');
+ const kinds=[...new Set(lv.map(l=>l.kind))];
+ view().innerHTML=`<p class="sect">Choisis un thème</p><div class="list">${kinds.map(k=>`<button class="item" data-k="${k}"><span class="ic">${GKIND[k][1]}</span><span class="tx"><b>${esc(GKIND[k][0])}</b><small>${esc(geoPool(k,L).map(id=>gname(id).n).slice(0,4).join(', '))}${geoPool(k,L).length>4?'…':''}</small></span></button>`).join('')}</div>
+  <p class="note">Les exercices reprennent ce que tu as déjà vu dans les tests (au moins le début de chaque thème). Ils ne comptent pas dans le suivi.</p>`;
+ view().querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>go('#geo/exercice/'+b.dataset.k))}
+// Places of one kind she can practise: the levels already reached, or at least the first level of that kind.
+function geoPool(k,L){const lv=geoLevels(),first=lv.findIndex(l=>l.kind===k);if(first<0)return[];return [...new Set(lv.slice(0,Math.max(L,first)+1).filter(l=>l.kind===k).flatMap(l=>l.items))]}
+function geo(b,c){if(!window.GEO)return geoMenu();
+ if(b==='test'){const L=level('geo');header('Géographie : test','#geo');return testIntro('geo','',L,()=>runGeo({id:'test',title:'Test'},buildGeoTest(L),true,L))}
+ if(b!=='exercice')return go('#geo');if(!c||!GKIND[c])return geoThemes();
+ header(GKIND[c][0],'#geo/exercice');const pool=geoPool(c,level('geo'));const qs=[];let last='';
+ for(let j=0;j<10&&pool.length;j++){let id,g=0;do{id=pick(pool)}while(id===last&&pool.length>1&&g++<10);last=id;const q=makeGeo(gspec(c,id));if(q)qs.push(q)}
+ runGeo({id:c,title:GKIND[c][0]},qs,false)}
+function runGeo(E,qs,test,L){
+ let i=0,ok=0,locked=false;const res=[];leave=null;
+ const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
+ const opt=id=>`<button class="gc" data-ch="${id}"><span>${esc(cap(gname(id).n))}</span><span class="hear" data-say="${id}" role="button" aria-label="Écouter">🔊</span></button>`;
+ const draw=()=>{locked=false;const q=qs[i];window.__geoQ=q;window.__mathAnswer=q.a;
+  view().innerHTML=`${dots()}<div class="qcat">${q.icon} ${esc(q.cat)}</div>${q.recycled?'<div class="again">🔁 On revoit une erreur</div>':''}
+   <div class="gq"><span>${esc(q.say)}</span> <button class="btn" id="qsay" aria-label="Réécouter">🔊</button></div>
+   ${q.map?`<div class="mapbox">${mapSVG(q.map)}</div>`:''}${q.flag?`<div class="bigflag"><img src="flags/${q.flag}.svg" alt="un drapeau"></div>`:''}
+   ${q.flags?`<div class="flags">${q.flags.map(id=>`<button class="gf" data-ch="${id}"><img src="flags/${id}.svg" alt=""></button>`).join('')}</div>`:''}
+   ${q.choices?`<div class="gchoices">${q.choices.map(opt).join('')}</div>`:''}<div class="fb" id="fb"></div>`;
+  view().querySelectorAll('[data-say]').forEach(x=>x.onclick=e=>{e.stopPropagation();speak(cap(gname(x.dataset.say).n),'fr-FR',.8)});
+  view().querySelectorAll('[data-ch]').forEach(x=>x.onclick=()=>answer(x.dataset.ch,x));
+  if(q.map&&q.map.tap)view().querySelector('.map').addEventListener('click',e=>{const t=e.target.closest('[data-id],[data-o]');if(!t)return;
+   answer(q.kind==='oceans'?t.dataset.o:q.kind==='continents'?t.dataset.c:t.dataset.id,t)});
+  $('qsay').onclick=()=>speak(q.say,'fr-FR',.85);setTimeout(()=>speak(q.say,'fr-FR',.85),250)};
+ function answer(v,el){if(locked){next();return}if(!v)return;locked=true;const q=qs[i],right=v===q.a;res[i]=right;if(right)ok++;beep(right);
+  if(test){record(gKey(q.kind),right);if(right){if(q.recycled)missFix(GMISS,q.recycled)}else missAdd(GMISS,q.k,{spec:q.spec})}
+  if(test)right?battleHit():battleMiss();
+  const svg=view().querySelector('.map');
+  if(q.map&&q.map.tap){svg.querySelectorAll(q.kind==='oceans'?`[data-o="${q.a}"]`:q.kind==='continents'?`[data-c="${q.a}"]`:`[data-id="${q.a}"]`).forEach(p=>p.classList.add('good'));
+   if(!right)svg.querySelectorAll(q.kind==='oceans'?`[data-o="${v}"]`:q.kind==='continents'?`[data-c="${v}"]`:`[data-id="${v}"]`).forEach(p=>p.classList.add('bad'))}
+  view().querySelectorAll('[data-ch]').forEach(b=>{if(b.dataset.ch===v)b.classList.add(right?'ok':'no');if(!right&&b.dataset.ch===q.a)b.classList.add('ok')});
+  const d=view().querySelectorAll('.dot')[i];if(d)d.classList.add(right?'ok':'no');
+  $('fb').innerHTML=right?`<div class="say ok">Bravo !</div>`
+   :`<div class="corr"><div class="say no">Pas tout à fait</div>${q.form==='flag'?`<div class="bigflag small"><img src="flags/${q.a}.svg" alt=""></div>`:''}<div class="calc"><b>${esc(q.fix)}</b></div></div>
+     <button class="btn main big" id="nx">${i===qs.length-1?'Fini ★':'Suivant ▶'}</button>`;
+  if(right){const at=i;setTimeout(()=>{if(i===at&&locked&&document.body.contains($('fb'))){if(test&&battle&&battle.dead)finish();else next()}},1300)}
+  else{setTimeout(()=>speak(q.fix,'fr-FR',.85),500);$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
+ function next(){i++;if(i<qs.length)draw();else finish()}
+ function finish(){const n=res.filter(x=>x!=null).length;
+  if(test)return battleEnd(ok,n,()=>geo('test'),'#geo',`<table class="recap wide"><thead><tr><th>Question</th><th>Réponse</th></tr></thead><tbody>${qs.slice(0,n).map((q,j)=>`<tr class="${res[j]?'ok':'no'}"><td>${q.icon} ${esc(q.say)}</td><td>${res[j]?'✓':'✗'} ${esc(cap(gname(q.form==='cont'?q.a:q.id).n))}</td></tr>`).join('')}</tbody></table>`);
+  endCard(ok,qs.length,'geo',E.id,()=>geo('exercice',E.id),'#geo/exercice','<p class="note" style="text-align:center">Exercice : ça ne compte pas dans le suivi.</p>')}
  draw()}
 
 /* ---------- progress: statistics per category ---------- */
@@ -988,23 +1312,27 @@ function trend(s){const l=s.last||'';if(l.length<10)return '';const h=Math.floor
 function statRow(icon,title,sub,s){const r=rate(s.last);
  return `<div class="srow"><span class="ic">${icon}</span><span class="tx"><b>${esc(title)}</b><small>${sub}</small></span>
   <span class="sv"><span class="pc ${r==null?'':r>=.8?'g':r>=.5?'m':'b'}">${r==null?'–':pct(r)}</span>${trend(s)}<small>${s.t} réponse${s.t>1?'s':''}</small></span>${spark(s.hist)}</div>`}
-function progress(){header('Suivi des résultats','#');let html='<p class="note" style="margin:0">Seuls les tests comptent ici, les exercices n\'entrent pas dans le suivi.</p>';
+function progress(){header('Suivi des résultats','#');let html='<p class="note" style="margin:0">Seuls les tests (les combats) comptent ici, les exercices n\'entrent pas dans le suivi.</p>';
+ // monsters and equipment, per category
+ html+=`<p class="sect">⚔️ Les monstres et l'équipement</p><div class="cards3">${Object.keys(CATS).filter(isShown).map(c=>{const g=gearCount(c),lv=catLevels().filter(x=>x.cat===c);
+  return `<div class="ccard"><b>${CATS[c].icon} ${esc(CATS[c].name)}</b><div class="mascot m-idle">${avatarSVG(c)}</div>
+   <small>${lv.map(x=>`${x.lang?LANGS[x.lang].flag+' ':''}niveau ${x.L}, ${x.L} monstre${x.L>1?'s':''} battu${x.L>1?'s':''}`).join('<br>')}</small>
+   <ul class="gearlist">${EQUIP[c].map((e,j)=>`<li class="${j<g?'got':''}">${j<g?'✓':'🔒'} ${esc(e[0])}</li>`).join('')}</ul></div>`}).join('')}</div>`;
  const T=store.get(TKEY,[]).slice(-10).reverse();
- if(T.length)html+=`<p class="sect">📝 Derniers tests</p><div class="tests">${T.map(x=>`<div><span>${x.a==='maths'?'➕ Maths':'🔢 Dictée '+(LANGS[x.lang]?LANGS[x.lang].flag:'')} · ${whenText(x.d)}</span><span class="pc ${cls(x.ok/x.n)}">${x.ok} sur ${x.n}</span></div>`).join('')}</div>`;
- // the 15 of the day, last 14 days
- const days=[];for(let k=13;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const id=dstr(d),v=store.get(dailyKey(id),null);days.push({id,v})}
- if(isShown('maths')&&days.some(x=>x.v)){html+=`<p class="sect">📅 Test de maths, meilleur score du jour (2 dernières semaines)</p><div class="days">${days.map(x=>{const r=x.v?x.v.ok/x.v.n:null,d=new Date(x.id+'T12:00');
-   return `<div class="day"><span class="bar"><i class="${r==null?'':r>=.8?'g':r>=.5?'m':'b'}" style="height:${r==null?0:Math.max(6,Math.round(r*100))}%"></i></span><b>${x.v?x.v.ok:''}</b><small>${'DLMMJVS'[d.getDay()]}</small></div>`}).join('')}</div>`}
- if(isShown('maths')){const ex=exList().map(e=>({e,s:statOf(mKey(e.type))})),miss=store.get(MMISS,[]).filter(x=>!x.fixed).length;
-  const sub=({e,s})=>[lvlText(e.type,mMax(e))?'niveau '+(mLevel(e)+1)+' · '+lvlText(e.type,mMax(e)):'',s.t?'':'pas encore essayé'].filter(Boolean).join(' · ');
-  const work=ex.filter(x=>x.s.t>=5&&rate(x.s.last)<.8).sort((a,b)=>rate(a.s.last)-rate(b.s.last)),good=ex.filter(x=>x.s.t>=5&&rate(x.s.last)>=.8),start=ex.filter(x=>x.s.t<5);
-  html+=`<p class="sect">➕ Mathématiques${miss?` · ${miss} erreur${miss>1?'s':''} à revoir`:''}</p>`;
-  if(work.length)html+=`<h3 class="sh">💪 À travailler</h3><div class="stats">${work.map(x=>statRow(MICON[x.e.type]||'➕',x.e.title,sub(x),x.s)).join('')}</div>`;
-  if(good.length)html+=`<h3 class="sh">🌟 Ça va bien</h3><div class="stats">${good.map(x=>statRow(MICON[x.e.type]||'➕',x.e.title,sub(x),x.s)).join('')}</div>`;
-  if(start.length)html+=`<h3 class="sh">🌱 Pas encore assez de réponses</h3><div class="stats">${start.map(x=>statRow(MICON[x.e.type]||'➕',x.e.title,sub(x),x.s)).join('')}</div>`}
+ const tname=x=>x.a==='maths'?'➕ Maths':x.a==='geo'?'🌍 Géo':'🔢 Dictée '+(LANGS[x.lang]?LANGS[x.lang].flag:'');
+ if(T.length)html+=`<p class="sect">📝 Derniers tests</p><div class="tests">${T.map(x=>`<div><span>${tname(x)}${x.lvl!=null?` · niveau ${x.lvl}`:''} · ${whenText(x.d)}</span><span>${x.win===true?'⚔️ victoire':x.win===false?'💨 enfui':''}</span><span class="pc ${cls(x.ok/x.n)}">${x.ok} sur ${x.n}</span></div>`).join('')}</div>`;
+ const groupsOf=(items,sub)=>{const work=items.filter(x=>x.s.t>=5&&rate(x.s.last)<.8).sort((a,b)=>rate(a.s.last)-rate(b.s.last)),good=items.filter(x=>x.s.t>=5&&rate(x.s.last)>=.8),start=items.filter(x=>x.s.t<5);let h='';
+  if(work.length)h+=`<h3 class="sh">💪 À travailler</h3><div class="stats">${work.map(sub).join('')}</div>`;
+  if(good.length)h+=`<h3 class="sh">🌟 Ça va bien</h3><div class="stats">${good.map(sub).join('')}</div>`;
+  if(start.length)h+=`<h3 class="sh">🌱 Pas encore assez de réponses</h3><div class="stats">${start.map(sub).join('')}</div>`;return h};
+ if(isShown('maths')){const L=level('maths'),ex=exList().filter(e=>firstLevel(e.type)<=L).map(e=>({e,s:statOf(mKey(e.type))})),miss=store.get(MMISS,[]).filter(x=>!x.fixed).length;
+  html+=`<p class="sect">➕ Mathématiques${miss?` · ${miss} erreur${miss>1?'s':''} à revoir`:''}</p>`+groupsOf(ex,x=>statRow(MICON[x.e.type]||'➕',x.e.title,lvlText(x.e.type,maxAt(x.e.type,L))||'',x.s))}
  if(isShown('dictee')){const D=C.dictee||{},langs=(D.langs||['fr-FR']).filter(l=>KEYS[l]),miss=store.get(NMISS,[]).filter(x=>!x.fixed);
   html+=`<p class="sect">🔢 Dictée des nombres</p><div class="stats">${langs.map(l=>{const s=statOf(nKey(l)),lv=nLevel(l),m=miss.filter(x=>x.lang===l).map(x=>x.n).sort((a,b)=>a-b);
-   return statRow(LANGS[l].flag,LANGS[l].name+(l==='zh-CN'?' (zhōngwén)':''),`niveau ${lv+1} · nombres ${rangeText(NLADDER[lv])}${m.length?` · à revoir : ${m.slice(0,8).join(', ')}${m.length>8?'…':''}`:''}`,s)}).join('')}</div>`}
+   return statRow(LANGS[l].flag,LANGS[l].name+(l==='zh-CN'?' (zhōngwén)':''),`niveau ${lv} · nombres ${rangeText(nRange(lv))}${m.length?` · à revoir : ${m.slice(0,8).join(', ')}${m.length>8?'…':''}`:''}`,s)}).join('')}</div>`}
+ if(isShown('geo')){const kinds=[...new Set(geoLevels().map(l=>l.kind))].map(k=>({k,s:statOf(gKey(k))})).filter(x=>x.s.t||geoPool(x.k,level('geo')).length&&geoLevels().findIndex(l=>l.kind===x.k)<=level('geo'));
+  const miss=store.get(GMISS,[]).filter(x=>!x.fixed).length;
+  html+=`<p class="sect">🌍 Géographie${miss?` · ${miss} erreur${miss>1?'s':''} à revoir`:''}</p>`+groupsOf(kinds,x=>statRow(GKIND[x.k][1],GKIND[x.k][0],'',x.s))}
  html+=`<p class="note">Le pourcentage porte sur les 20 dernières réponses en test. La flèche compare les 10 plus récentes aux 10 d'avant. Les barres montrent les derniers jours de test : vert à 80 % et plus, orange de 50 à 79 %, rouge en dessous.</p>`;
  view().innerHTML=html}
 
@@ -1057,13 +1385,13 @@ function sendHomework(){header('Envoyer des devoirs','#');
    beep(true);$('memo').value='';draw();$('fb').innerHTML=`<div class="say ok">Envoyé !</div><div class="heard">${sent} photo${sent>1?'s':''} dans la boîte des devoirs. Dis à Claude « traite les devoirs ».</div>`}
   catch(e){draw();$('fb').innerHTML=`<div class="say no">${sent?`${sent} sur ${total} envoyée${sent>1?'s':''}`:'Pas envoyé'}</div><div class="heard">${esc(e.message==='image'?"Une photo n'a pas pu être lue.":e.message||'Vérifie la connexion.')} Les photos restantes sont gardées : appuie de nouveau sur Envoyer.</div>`}}}
 
-if(C){showTotal();route()} // without the content (no key yet), sync.js shows the key screen
+if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="1.10.0";
+const APP_RELEASE="2.0.0";
 const APP_DATE="2026-12-18";
-const APP_VERSION="202612180718";
+const APP_VERSION="202612180752";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
@@ -1072,34 +1400,10 @@ const APP_SYNC={app:"devoirs",prefixes:["devoirs."],content:"devoirs-content"};
 // Stars won on another device: update the count, and the list on screen.
 window.addEventListener('storage',e=>{
   const k=e.key||''; if(!k.startsWith('devoirs.')||!C) return;
-  if(k.startsWith('devoirs.stars.')){showTotal();const h=location.hash;if(!h||h==='#flash'||h==='#lecture'||h==='#maths')route();}
-  else if((location.hash==='#suivi'||location.hash==='#progres'||!location.hash)&&(k.startsWith('devoirs.m.')||k.startsWith('devoirs.n.')||k.startsWith('devoirs.daily.')||k===TKEY))route();
+  if(k==='devoirs.avatar'||k.startsWith('devoirs.lvl.')){const c=companionCat;companionCat=undefined;companion(c)}
+  if((location.hash==='#suivi'||location.hash==='#progres'||!location.hash)&&(k.startsWith('devoirs.m.')||k.startsWith('devoirs.n.')||k.startsWith('devoirs.daily.')||k===TKEY))route();
 });
 </script>
-<div class="mascot m-idle" id="mascot" aria-hidden="true"><svg viewBox="0 0 120 132">
- <ellipse class="shd" cx="60" cy="125" rx="30" ry="5" fill="rgba(0,0,0,.14)"/>
- <g class="spk h"><path d="M14 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#F2A900"/></g>
- <g class="spk h"><path d="M104 18l2.4 5.6 5.6 2.4-5.6 2.4-2.4 5.6-2.4-5.6-5.6-2.4 5.6-2.4z" fill="#FF7FA3"/></g>
- <g class="spk h"><path d="M108 62l2 4.6 4.6 2-4.6 2-2 4.6-2-4.6-4.6-2 4.6-2z" fill="#4CC488"/></g>
- <g class="bd">
-  <ellipse cx="45" cy="118" rx="11" ry="6" fill="#E0731F"/><ellipse cx="75" cy="118" rx="11" ry="6" fill="#E0731F"/>
-  <ellipse class="arm l" cx="20" cy="80" rx="8" ry="13" fill="#F4892B"/><ellipse class="arm r" cx="100" cy="80" rx="8" ry="13" fill="#F4892B"/>
-  <g class="lf"><path d="M60 26 C60 20 60 16 61 11" stroke="#3A9A50" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-   <path d="M61 12 C52 2 40 6 42 12 C46 16 56 16 61 12Z" fill="#4CB860"/><path d="M61 12 C68 1 82 4 80 11 C76 16 66 15 61 12Z" fill="#5CCB70"/></g>
-  <path d="M60 24 C92 24 106 50 106 80 C106 106 87 120 60 120 C33 120 14 106 14 80 C14 50 28 24 60 24Z" fill="#FF9F43"/>
-  <ellipse cx="60" cy="96" rx="27" ry="19" fill="#FFD9A8"/>
-  <ellipse cx="33" cy="80" rx="7.5" ry="4.5" fill="#FF6B81" opacity=".55"/><ellipse cx="87" cy="80" rx="7.5" ry="4.5" fill="#FF6B81" opacity=".55"/>
-  <g class="eyes n"><ellipse cx="45" cy="62" rx="9" ry="10.5" fill="#fff"/><ellipse cx="75" cy="62" rx="9" ry="10.5" fill="#fff"/>
-   <circle cx="47" cy="64" r="5.5" fill="#1F2A44"/><circle cx="77" cy="64" r="5.5" fill="#1F2A44"/><circle cx="49" cy="61.5" r="1.8" fill="#fff"/><circle cx="79" cy="61.5" r="1.8" fill="#fff"/></g>
-  <g class="h" fill="none" stroke="#1F2A44" stroke-width="4" stroke-linecap="round"><path d="M37 65 Q45 54 53 65"/><path d="M67 65 Q75 54 83 65"/></g>
-  <g class="s"><ellipse cx="45" cy="64" rx="9" ry="9.5" fill="#fff"/><ellipse cx="75" cy="64" rx="9" ry="9.5" fill="#fff"/>
-   <circle cx="45" cy="68" r="5" fill="#1F2A44"/><circle cx="75" cy="68" r="5" fill="#1F2A44"/>
-   <path d="M35 53 L52 48 M68 48 L85 53" stroke="#1F2A44" stroke-width="3.5" stroke-linecap="round"/></g>
-  <path class="n" d="M51 81 Q60 89 69 81" stroke="#1F2A44" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-  <g class="h"><path d="M47 79 Q60 99 73 79 Z" fill="#8C2F39"/><path d="M53 88 Q60 95 67 88 Q60 85 53 88Z" fill="#FF7F8E"/></g>
-  <path class="s" d="M51 89 Q60 81 69 89" stroke="#1F2A44" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-  <path class="s tear" d="M84 72 C84 72 80 78 80 81 A4 4 0 0 0 88 81 C88 78 84 72 84 72Z" fill="#6FB7FF"/>
- </g></svg></div>
 <div id="app-updates"></div>
 <script src="sync.js"></script>
 <script src="updates.js"></script>

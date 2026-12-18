@@ -82,12 +82,32 @@ for (const e of (C.maths || {}).exercises || []) {
 }
 // One exercise per type: results and levels are kept per type.
 { const seen = new Set(); for (const e of (C.maths || {}).exercises || []) { if (seen.has(e.type)) bad.push(`maths: two exercises of type "${e.type}" (keep one, its level grows by itself)`); seen.add(e.type); } }
-const SECTIONS = ['flash', 'dictee', 'lecture', 'maths'];
+const SECTIONS = ['flash', 'dictee', 'lecture', 'maths', 'geo'];
 if (C.sections !== undefined) {
   if (!Array.isArray(C.sections) || !C.sections.length) bad.push('sections: must be a non-empty list');
   else for (const k of C.sections) if (!SECTIONS.includes(k)) bad.push(`sections: unknown section "${k}"`);
 }
 
+// Geography: every place must exist in geo.js (map shape or flag, and a French name).
+if (C.geo) {
+  const src = readFileSync(new URL('../geo.js', import.meta.url), 'utf8'), w = {}; new Function('window', src)(w); const G = w.GEO;
+  const KINDS = ['continents', 'oceans', 'flags', 'countries', 'continent'], CONTS = ['af', 'am', 'an', 'as', 'eu', 'oc'];
+  const lv = C.geo.levels;
+  if (!Array.isArray(lv) || !lv.length) bad.push('geo: levels must be a non-empty list');
+  else lv.forEach((l, i) => {
+    const w2 = `geo level ${i}`;
+    if (!KINDS.includes(l.kind)) bad.push(`${w2}: unknown kind "${l.kind}"`);
+    if (!Array.isArray(l.items) || l.items.length < (l.kind === 'flags' ? 4 : 3)) bad.push(`${w2}: needs at least ${l.kind === 'flags' ? 4 : 3} places (for the wrong answers)`);
+    for (const id of l.items || []) {
+      if (!G.names[id]) bad.push(`${w2}: no French name for "${id}" (add it to tools/build-geo.mjs)`);
+      if (l.kind === 'continents' && !CONTS.includes(id)) bad.push(`${w2}: "${id}" is not a continent`);
+      if (l.kind === 'oceans' && !G.oceans.some(o => o.id === id)) bad.push(`${w2}: "${id}" is not an ocean`);
+      if (l.kind === 'flags' && !G.flags.includes(id)) bad.push(`${w2}: no flag for "${id}"`);
+      if ((l.kind === 'countries' || l.kind === 'continent') && !G.regions.some(r => r.id === id)) bad.push(`${w2}: "${id}" is not on the map`);
+      if (l.kind === 'continent' && id === 'ru') bad.push(`${w2}: Russia is on two continents, leave it out`);
+    }
+  });
+}
 if (C.week) bad.push('week: the week card is no longer shown, remove "week"');
 
 if (bad.length) { console.error('Content check failed:'); bad.forEach(b => console.error('  - ' + b)); process.exit(1); }

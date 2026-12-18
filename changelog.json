@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.0.0",
+    "date": "2026-12-18",
+    "notes": [
+      "Le jeu des monstres : chaque test est un combat, niveau après niveau, et Chloé gagne l'équipement de scientifique, de reporter ou d'exploratrice. Son personnage à composer remplace le compagnon. Nouvelle catégorie Géographie : continents, océans, drapeaux, pays. Les étoiles sont retirées."
+    ]
+  },
+  {
     "version": "1.10.0",
     "date": "2026-12-18",
     "notes": [

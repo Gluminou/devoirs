@@ -24,9 +24,17 @@ jobs:
         with:
           node-version: '22'
 
-      # Aucun fichier généré ici : index.html s'écrit à la main. Le contenu des devoirs
-      # vit dans le dépôt privé Gluminou/devoirs-data et se vérifie là-bas avec
-      # tools/check-content.mjs avant chaque envoi.
+      # index.html s'écrit à la main. Le contenu des devoirs vit dans le dépôt privé
+      # Gluminou/devoirs-data et se vérifie là-bas avec tools/check-content.mjs.
+      # Fichiers générés : geo.js (la carte du monde) et flags/ (les drapeaux), fabriqués
+      # par tools/build-geo.mjs. On les refabrique ici avec les mêmes versions des
+      # paquets et on exige qu'ils soient identiques à ceux du dépôt.
+      - name: La carte et les drapeaux correspondent-ils à leur source
+        run: |
+          npm install --no-save world-atlas@2.0.2 topojson-client@3.1.0 d3-geo@3.1.2 polygon-clipping@0.15.7 i18n-iso-countries@7.14.0 countries-list@3.4.1 flag-icons@7.9.0
+          node tools/build-geo.mjs
+          git status --porcelain -- geo.js flags
+          test -z "$(git status --porcelain -- geo.js flags)"
 
       # Les nombres en toutes lettres (dictée) en français, anglais et mandarin.
       - name: Nombres en toutes lettres

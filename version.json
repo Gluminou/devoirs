@@ -1,8 +1,8 @@
 {
-  "v": "202612180718",
-  "version": "1.10.0",
+  "v": "202612180752",
+  "version": "2.0.0",
   "date": "2026-12-18",
   "notes": [
-    "Exercice et Test dans chaque section : seul le test compte dans le suivi. Résumé « Suivi des résultats » sur l'accueil. Un petit compagnon en bas à gauche, content quand c'est juste, triste quand c'est faux. Dizaines et unités retiré, carte « Cette semaine » retirée."
+    "Le jeu des monstres : chaque test est un combat, niveau après niveau, et Chloé gagne l'équipement de scientifique, de reporter ou d'exploratrice. Son personnage à composer remplace le compagnon. Nouvelle catégorie Géographie : continents, océans, drapeaux, pays. Les étoiles sont retirées."
   ]
 }
