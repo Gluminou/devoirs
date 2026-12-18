@@ -1,8 +1,8 @@
 {
-  "v": "202612181011",
-  "version": "2.1.0",
+  "v": "202612181036",
+  "version": "2.2.0",
   "date": "2026-12-18",
   "notes": [
-    "Nouveau bestiaire : 10 monstres par catégorie, différents en maths, en dictée et en géographie. Animation et fanfare à chaque nouvel équipement. Arène centrée, personnage plus grand. Océans délimités, Antarctique visible, correction en gris sauf la bonne réponse. Chaque exercice a son niveau, qui monte avec un bon score. Le suivi s'ouvre par catégorie depuis l'accueil."
+    "Le test de géographie mélange les thèmes. Récompenses après les 6 objets : un familier, les objets en or, le familier qui grandit, puis des trophées. Bestiaire des monstres battus. Page de chaque catégorie avec le personnage en grand. Gros boutons d'écoute séparés des réponses. Suivi des résultats repliable."
   ]
 }

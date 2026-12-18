@@ -397,6 +397,37 @@ body{padding-bottom:150px}
 .map.solved .rg.good{fill:#24965F!important;stroke:#1B7A4C!important}
 .map.solved.oceans .oc{fill:#C9D0D8;opacity:1}
 .map.solved .oc.good{fill:#24965F!important;opacity:.85}
+
+/* v2.2 */
+.arena{flex-direction:column;align-items:stretch;gap:4px}
+.atop{display:flex;flex-direction:column;align-items:center;gap:4px}
+.atop .hp{width:min(420px,80%);height:22px}
+.afield{display:flex;justify-content:center;align-items:flex-end;gap:clamp(14px,7vw,80px)}
+.afield .foe{flex:none;width:auto}
+.gchoices{gap:14px}
+.gopt{display:flex;align-items:stretch;gap:6px}
+.gopt .hear{width:60px;min-height:60px;border-radius:16px;border:2px solid var(--line);background:var(--bg);font-size:28px;display:grid;place-items:center;padding:0}
+.gopt .hear:active{transform:scale(.95)}
+.item.ex .tx{min-width:0}.item.ex .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item.ex .tx small{display:block;white-space:nowrap}
+.list:has(.item.ex){grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+details.results>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+details.results>summary::-webkit-details-marker{display:none}
+details.results .fold{font-size:22px;transition:transform .2s}details.results[open] .fold{transform:rotate(180deg)}
+details.results:not([open]){padding-bottom:16px}
+.gearlist li.gold{color:#A16207}
+.hero{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.hero .mascot{width:clamp(180px,40vw,260px)}.heroinfo{display:flex;flex-direction:column;align-items:center;gap:4px}.heroinfo>b{font-family:var(--display);font-weight:600;font-size:24px}.heroinfo small{color:var(--muted);font-weight:700}
+.beaten{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.beaten .bm{display:flex;flex-direction:column;align-items:center;width:96px}.beaten .bm span{width:84px}.beaten .bm svg{width:100%;height:auto}.beaten .bm small{font-weight:700;font-size:13px;text-align:center}
+.beaten.big .bm{width:120px}.beaten.big .bm span{width:110px}
+.ccard{border:0;font:inherit;color:inherit;cursor:pointer}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.bcard{background:var(--paper);border-radius:16px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.bcard span{width:100px}.bcard svg{width:100%;height:auto}.bcard b{font-family:var(--display);font-weight:600;font-size:15px}.bcard small{color:var(--muted);font-weight:700;font-size:12px}
+.bcard .shadow svg{filter:brightness(0);opacity:.18}.bcard.next{outline:2px dashed var(--accent)}.bcard.next .shadow svg{opacity:.35}
+.bcard.got{background:color-mix(in srgb,var(--ok) 10%,var(--paper))}
+.av{overflow:visible}
+.reveal .goldrays{background:repeating-conic-gradient(rgba(255,200,60,.35) 0 10deg,transparent 10deg 20deg)}
 @media (prefers-reduced-motion: reduce){.mascot *,.monster svg,.shot{animation:none!important}}
 </style>
 </head>
@@ -637,11 +668,28 @@ function route(){if(leave){leave();leave=null}if(!C)return;battle=null;arenaStop
  else if(a==='maths')b?maths(b,c):mathsMenu();
  else if(a==='geo')b?geo(b,c):geoMenu();
  else if(a==='perso')persoScreen();
+ else if(a==='bestiaire')bestiary();
  else if(a==='suivi'||a==='progres')progress(b);
  else if(a==='envoyer')sendHomework();
  else if(a==='voix')voiceSettings();
  else{document.body.classList.remove('inside');home()}}
 window.addEventListener('hashchange',route);
+
+// What she has won in a category, as a list.
+function collectionHTML(c){const st=gearState(c);
+ return `<ul class="gearlist">${EQUIP[c].map((e,j)=>`<li class="${j<st.items?'got':''}${j<st.gold?' gold':''}">${j<st.gold?'🥇':j<st.items?'✓':'🔒'} ${esc(e[0])}${j<st.gold?' (en or)':''}</li>`).join('')}
+  <li class="${st.pet?'got':''}">${st.pet?'🐾':'🔒'} ${st.pet?esc(st.pet>1?PETS[c].grown:PETS[c].name):'un familier (au 7e monstre)'}</li>
+  ${st.items>=6&&st.gold<6?`<li>✨ Encore ${6-st.gold} objet${6-st.gold>1?'s':''} à passer en or</li>`:''}${st.trophies?`<li class="got">🏆 ${st.trophies} trophée${st.trophies>1?'s':''}</li>`:''}</ul>`}
+// The monsters beaten in a category (dictation: in any language), as small pictures with their names.
+function beatenHTML(c,big){const v=wins(c);if(!v)return '<p class="note">Pas encore de monstre battu. Au combat !</p>';
+ return `<div class="beaten${big?' big':''}">${Array.from({length:v},(_,L)=>`<div class="bm"><span>${monsterSVG(L,c)}</span><small>${esc(monsterName(L,c))}</small></div>`).join('')}</div>`}
+// The bestiary: every monster of every category, beaten ones in colour, the others hidden.
+function bestiary(){header('Bestiaire','#');
+ view().innerHTML=`<p class="note" style="margin:0;text-align:center">Les monstres que tu as battus. Les autres attendent dans l'ombre…</p>`+Object.keys(CATS).filter(isShown).map(c=>{const v=wins(c),n=Math.max(10,v+1);
+  return `<p class="sect">${CATS[c].icon} ${esc(CATS[c].name)} · ${v} sur ${n} battu${v>1?'s':''}</p><div class="bgrid">${Array.from({length:n},(_,L)=>L<v
+   ?`<div class="bcard got"><span>${monsterSVG(L,c)}</span><b>${esc(monsterName(L,c))}</b><small>Niveau ${L} · battu ✓</small></div>`
+   :`<div class="bcard${L===v?' next':''}"><span class="shadow">${monsterSVG(L,c)}</span><b>${L===v?'Prochain combat':'???'}</b><small>Niveau ${L}</small></div>`).join('')}</div>`}).join('');
+ view().querySelectorAll('.bcard.next').forEach(x=>x.onclick=null)}
 
 // Home page: the sections, her character, and where she stands against the monsters.
 const cls=r=>r==null?'':r>=.8?'g':r>=.5?'m':'b';
@@ -655,8 +703,8 @@ function resultsSummary(){const T=store.get(TKEY,[]);
   return `<button class="rrow" data-go="#suivi/${x.cat}"><span class="mini">${monsterSVG(x.L,x.cat)}</span><span class="tx"><b>${CATS[x.cat].icon} ${esc(x.label)}</b>
    <small>${x.L?`${x.L} monstre${x.L>1?'s':''} battu${x.L>1?'s':''} · `:''}prochain : niveau ${x.L}, ${esc(monsterName(x.L,x.cat))}</small>
    ${t?`<small>Dernier test ${whenText(t.d)} : ${t.ok} sur ${t.n}, ${t.win?'victoire ⚔️':'il s\'est enfui'}</small>`:''}</span></button>`}).join('');
- return `<section class="results"><h2>📊 Suivi des résultats</h2><div class="rrows">${rows}</div>
-  <div class="row"><button class="btn" data-go="#suivi">Voir le détail ›</button></div></section>`}
+ return `<details class="results" id="suivihome"${store.get('devoirs-local.suivi',false)?' open':''}><summary><h2>📊 Suivi des résultats</h2><span class="fold">▾</span></summary><div class="rrows">${rows}</div>
+  <div class="row"><button class="btn" data-go="#suivi">Voir le détail ›</button><button class="btn" data-go="#bestiaire">📖 Bestiaire</button></div></details>`}
 function home(){header('Mes devoirs','');
  const T=shown().map(k=>[k,...SECTIONS[k]]),made=!!store.get('devoirs.avatar',null);
  view().innerHTML=`${C.child?`<p class="hello">Bonjour ${esc(C.child)} ! Qu'est-ce qu'on fait aujourd'hui ?</p>`:''}
@@ -664,13 +712,14 @@ function home(){header('Mes devoirs','');
  <div class="tiles">${T.map(t=>`<button class="tile" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b><br><small>${t[3]}</small></span></button>`).join('')}</div>
  ${resultsSummary()}
  <div class="row"><button class="btn" data-go="#perso">🎨 Mon personnage</button><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs (parents)</button><button class="btn" data-go="#voix">🔊 Voix</button></div>`;
- view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
+ view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+ const d=$('suivihome');if(d)d.addEventListener('toggle',()=>store.set('devoirs-local.suivi',d.open))}
 // Her character: she picks the hair, the skin and the outfit; the look stays the same in every category.
 function persoScreen(){header('Mon personnage','#');let a=avatar();
  const row=(k,title,swatch)=>`<p class="sect">${title}</p><div class="chips">${AV_OPT[k].map(([v,l])=>`<button class="chip${swatch?' sw':''}" data-k="${k}" data-v="${v}" aria-pressed="${a[k]===v}" ${swatch?`style="--c:${v}" aria-label="${l||'couleur'}"`:''}>${swatch?'':esc(l)}</button>`).join('')}</div>`;
  const draw=()=>{view().innerHTML=`<div class="persobox"><div class="mascot m-idle big">${avatarSVG('',0,a)}</div>
-   <div class="looks">${Object.keys(CATS).filter(isShown).map(c=>`<div class="look"><div class="mascot m-idle">${avatarSVG(c,6,a)}</div><small>${esc(CATS[c].hero)}</small></div>`).join('')}</div></div>
-   <p class="note" style="text-align:center;margin:0">À droite, tes tenues complètes, quand tu auras battu 6 monstres dans chaque catégorie.</p>
+   <div class="looks">${Object.keys(CATS).filter(isShown).map(c=>`<div class="look"><div class="mascot m-idle">${avatarSVG(c,null,a)}</div><small>${esc(cap(CATS[c].hero))}</small></div>`).join('')}</div></div>
+   <p class="note" style="text-align:center;margin:0">À droite, tes tenues d'aujourd'hui. Chaque monstre battu t'apporte quelque chose de nouveau.</p>
    ${row('hair','Coiffure')}${row('hairColor','Couleur des cheveux',1)}${row('skin','Couleur de peau',1)}${row('outfit','Couleur de la tenue',1)}
    <div class="row"><button class="btn main big" id="saveme">C'est moi !</button></div>`;
   view().querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{a[b.dataset.k]=b.dataset.v;draw()});
@@ -682,7 +731,7 @@ function endCard(ok,n,area,id,again,backTo,extra){
  const good=ok/n>=.8;beep(good);mascot(good?'party':'wave');
  view().innerHTML=`<div class="party">${good?'<div class="bigstar">🎉</div><h2>Bravo !</h2>':'<div class="bigstar">💪</div><h2>Bien travaillé !</h2>'}
   <div class="score">${ok} sur ${n}</div>
-  <div class="row"><button class="btn main big" id="again">Recommencer</button><button class="btn big" id="done">Terminé</button></div></div>${extra||''}`;
+  <div class="row"><button class="btn main big" id="again">Recommencer</button><button class="btn big" id="done">Terminer</button></div></div>${extra||''}`;
  $('again').onclick=again;$('done').onclick=()=>go(backTo);
  view().querySelectorAll('.recap [data-n]').forEach(b=>b.onclick=()=>speak(b.dataset.n,store.get('devoirs.dictee.lang','fr-FR'),.7))}
 
@@ -840,9 +889,57 @@ function exResult(cat,id,ok,n,step,last,label){const good=ok/n>=.8;
  if(good)return '<p class="lvlmove up">🏆 Tu es au plus haut niveau de cet exercice !</p>';
  return `<p class="lvlmove down">On garde ce niveau (${esc(label(step))}). Encore un essai ?</p>`}
 const level=(cat,lang)=>Math.max(0,Math.floor(+store.get(lvlKey(cat,lang),0)||0));
-// Pieces of equipment won in a category: one per monster beaten (for the dictation, the best language counts).
-function gearCount(cat){if(cat==='dictee'){const langs=((C.dictee||{}).langs||['fr-FR']);return Math.min(6,Math.max(0,...langs.map(l=>level('dictee',l))))}
- return Math.min(6,level(cat))}
+/* What the monsters beaten in a category bring, in order (dictation: the best language counts):
+   victories 1 to 6, the 6 pieces of equipment; 7, a familiar (a little companion animal); 8 to 13, each piece
+   turns to gold, one by one; 14, the familiar grows up; after that, a trophy for every monster. */
+function wins(cat){if(cat==='dictee'){const langs=((C.dictee||{}).langs||['fr-FR']);return Math.max(0,...langs.map(l=>level('dictee',l)))}return level(cat)}
+function gearState(cat,v){v=v==null?wins(cat):v;return{v,items:Math.min(6,v),pet:v>=14?2:v>=7?1:0,gold:Math.max(0,Math.min(6,v-7)),trophies:Math.max(0,v-14)}}
+const gearCount=cat=>gearState(cat).items;
+const PETS={
+ maths:{name:'Pixel, la petite chouette savante',grown:'Pixel est devenue une chouette professeure'},
+ dictee:{name:'Écho, le chaton aux grandes oreilles',grown:'Écho est devenu un chat super-héros'},
+ geo:{name:'Filou, le bébé renard explorateur',grown:'Filou est devenu un grand renard aventurier'}};
+// The familiar, drawn around (0,0) = the middle of its feet; stage 1 baby, 2 grown up.
+function petSVG(cat,stage){const S='stroke="#2A2340" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"';let d='';
+ if(cat==='maths')d=`${stage>1?`<rect x="-19" y="-14" width="8" height="10" rx="1" fill="#3D8BF2" ${S}/><path d="M-15 -14 V-4" stroke="#fff" stroke-width="1"/>`:''}
+  <ellipse cx="0" cy="-12" rx="11" ry="12" fill="#A47148" ${S}/><ellipse cx="0" cy="-8" rx="7" ry="7" fill="#E8D3B0"/>
+  <path d="M-9 -20 L-8 -28 L-3 -22 Z M9 -20 L8 -28 L3 -22 Z" fill="#A47148" ${S}/>
+  <circle cx="-4.6" cy="-15.5" r="4.2" fill="#fff" ${S}/><circle cx="4.6" cy="-15.5" r="4.2" fill="#fff" ${S}/><circle cx="-4.2" cy="-15" r="1.9" fill="#2A2340"/><circle cx="4.2" cy="-15" r="1.9" fill="#2A2340"/>
+  <path d="M-1.6 -11.5 L1.6 -11.5 L0 -8.5 Z" fill="#F59E0B"/><path d="M-4 0 L-4 -2 M4 0 L4 -2" stroke="#F59E0B" stroke-width="2"/>
+  ${stage>1?`<path d="M-11 -26 L0 -31 L11 -26 L0 -21 Z" fill="#1F2937" ${S}/><path d="M9 -26 L11 -19" stroke="#F5C542" stroke-width="1.6"/><circle cx="11" cy="-18" r="1.6" fill="#F5C542"/>`:''}`;
+ else if(cat==='dictee')d=`${stage>1?`<path d="M-7 -14 Q-14 -2 -12 2 L12 2 Q14 -2 7 -14 Z" fill="#E5484D" ${S}/>`:''}
+  <path d="M7 -4 Q19 -4 16 -16" fill="none" stroke="#2A2340" stroke-width="5" stroke-linecap="round"/><path d="M7 -4 Q19 -4 16 -16" fill="none" stroke="#F4A259" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="0" cy="-6" rx="9" ry="7" fill="#F4A259" ${S}/>
+  <path d="M-8.5 -21 L-8 -31 L-1.5 -25 Z M8.5 -21 L8 -31 L1.5 -25 Z" fill="#F4A259" ${S}/><path d="M-7 -23 L-6.8 -28 L-3.5 -25 Z M7 -23 L6.8 -28 L3.5 -25 Z" fill="#F9A8D4"/>
+  <circle cx="0" cy="-17" r="9" fill="#F4A259" ${S}/><path d="M-2 -25 L-1 -21 M2 -25 L1 -21" stroke="#D97706" stroke-width="1.4"/>
+  <ellipse cx="-3.3" cy="-17.5" rx="1.4" ry="2" fill="#2A2340"/><ellipse cx="3.3" cy="-17.5" rx="1.4" ry="2" fill="#2A2340"/>
+  <path d="M-1.2 -14 L1.2 -14 L0 -12.6 Z" fill="#F472B6"/><path d="M-4 -13 L-10 -14 M-4 -12 L-10 -11 M4 -13 L10 -14 M4 -12 L10 -11" stroke="#2A2340" stroke-width=".8"/>
+  ${stage>1?`<path d="M-9.5 -19 Q-10 -29 0 -29 Q10 -29 9.5 -19" fill="none" stroke="#333B55" stroke-width="2.2"/><rect x="-12.5" y="-21" width="4" height="6" rx="1.5" fill="#3D8BF2" ${S}/><rect x="8.5" y="-21" width="4" height="6" rx="1.5" fill="#3D8BF2" ${S}/>`:''}`;
+ else d=`${stage>1?`<rect x="-10" y="-15" width="9" height="11" rx="2" fill="#9A6B3A" ${S}/>`:''}
+  <path d="M6 -4 Q22 -2 20 -18 Q14 -10 6 -10 Z" fill="#F97316" ${S}/><path d="M20 -18 Q19 -12 15.5 -10.5 Q18 -15 20 -18 Z" fill="#fff"/>
+  <ellipse cx="0" cy="-6" rx="8" ry="7" fill="#F97316" ${S}/><ellipse cx="0" cy="-4.5" rx="4" ry="4" fill="#FFF3E6"/>
+  <path d="M-10 -18 Q-9 -26 -6.5 -31 L-3 -24.5 L3 -24.5 L6.5 -31 Q9 -26 10 -18 Q6 -10 0 -10 Q-6 -10 -10 -18 Z" fill="#F97316" ${S}/>
+  <path d="M-9.5 -17 Q-4 -11 0 -11 Q4 -11 9.5 -17 Q4 -14.5 0 -15.5 Q-4 -14.5 -9.5 -17 Z" fill="#fff"/>
+  <circle cx="-3.6" cy="-19" r="1.5" fill="#2A2340"/><circle cx="3.6" cy="-19" r="1.5" fill="#2A2340"/><circle cx="0" cy="-13.5" r="1.4" fill="#2A2340"/>
+  <path d="M-7 -10.5 Q0 -7 7 -10.5 L6 -8 Q0 -5 -6 -8 Z" fill="#3CB97A" ${S}/>
+  ${stage>1?`<path d="M20 -18 l1.5 -3 l1.5 3 l3 1.5 l-3 1.5 l-1.5 3 l-1.5 -3 l-3 -1.5 Z" fill="#FDE047"/>`:''}`;
+ return `<g class="pet" transform="translate(109 156) scale(${stage>1?1.3:1})">${d}</g>`}
+// Turns a drawing to gold (for the gold pieces).
+const GOLD_DEF='<filter id="goldf" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.45 0.45 0.1 0 0.3  0.38 0.38 0.08 0 0.2  0.1 0.1 0.03 0 0.02  0 0 0 1 0"/></filter>';
+function trophySVG(){return `<svg viewBox="0 0 60 70" class="itm" aria-hidden="true"><path d="M14 8 H46 V22 Q46 40 30 42 Q14 40 14 22 Z" fill="#F5C542" stroke="#8A6A10" stroke-width="2.5"/>
+ <path d="M14 12 Q2 12 4 22 Q6 30 16 30 M46 12 Q58 12 56 22 Q54 30 44 30" fill="none" stroke="#8A6A10" stroke-width="3"/><rect x="26" y="42" width="8" height="10" fill="#E0B23A" stroke="#8A6A10" stroke-width="2"/>
+ <rect x="16" y="52" width="28" height="10" rx="2" fill="#7A5A32" stroke="#4A3518" stroke-width="2"/><path d="M30 16 l2.4 5 5.4.6 -4 3.7 1.1 5.3 -4.9-2.8 -4.9 2.8 1.1-5.3 -4-3.7 5.4-.6 Z" fill="#fff" opacity=".9"/></svg>`}
+// What the v-th victory brings, to show and to say.
+function rewardOf(cat,v){const E=EQUIP[cat];
+ if(v<=6)return{kind:'item',j:v-1,title:'Nouvel équipement !',name:E[v-1][0],say:'Nouvel équipement : '+E[v-1][0]+' !'};
+ if(v===7)return{kind:'pet',title:'Un familier !',name:PETS[cat].name,say:'Tu as un familier : '+PETS[cat].name+' !'};
+ if(v<=13)return{kind:'gold',j:v-8,title:'Objet en or !',name:E[v-8][0]+', en or',say:E[v-8][0]+' devient en or !'};
+ if(v===14)return{kind:'pet2',title:'Ton familier a grandi !',name:PETS[cat].grown,say:PETS[cat].grown+' !'};
+ return{kind:'trophy',title:'Un trophée !',name:'Le trophée n° '+(v-14),say:'Tu gagnes le trophée numéro '+(v-14)+' !'}}
+function rewardPicture(cat,r){
+ if(r.kind==='item'||r.kind==='gold')return `<svg viewBox="0 0 120 160" class="itm" aria-hidden="true"><defs>${GOLD_DEF}</defs>${r.kind==='gold'?`<g filter="url(#goldf)">${EQUIP[cat][r.j][2]}</g>`:EQUIP[cat][r.j][2]}</svg>`;
+ if(r.kind==='pet'||r.kind==='pet2')return `<svg viewBox="0 0 160 160" class="itm" aria-hidden="true">${petSVG(cat,r.kind==='pet'?1:2)}</svg>`;
+ return trophySVG()}
 function hairBack(a){const c=a.hairColor;switch(a.hair){
  case 'long':return `<path d="M34 54 Q28 92 34 112 L86 112 Q92 92 86 54 Z" fill="${c}"/>`;
  case 'couettes':return `<ellipse cx="31" cy="74" rx="8" ry="15" fill="${c}"/><ellipse cx="89" cy="74" rx="8" ry="15" fill="${c}"/><circle cx="35" cy="60" r="3.5" fill="#F28CA0"/><circle cx="85" cy="60" r="3.5" fill="#F28CA0"/>`;
@@ -852,11 +949,11 @@ function hairBack(a){const c=a.hairColor;switch(a.hair){
 function hairFront(a){const c=a.hairColor;return a.hair==='boucles'
  ?`<g fill="${c}">${[[42,40],[52,34],[63,33],[74,37],[80,46],[38,50]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8.5"/>`).join('')}</g>`
  :`<path d="M35 58 Q34 32 60 32 Q86 32 85 58 Q80 46 70 44 Q64 50 54 46 Q44 46 35 58 Z" fill="${c}"/>`}
-// cat: '' for the base look, or a category to wear its equipment (n pieces, by default all the ones won).
-function avatarSVG(cat,n,av){const a=av||avatar(),items=cat&&EQUIP[cat]?EQUIP[cat].slice(0,n==null?gearCount(cat):n):[];
- const L=l=>items.filter(x=>x[1]===l).map(x=>x[2]).join('');
+// cat: '' for the base look, or a category to wear what she has won there (as after v victories, by default all of hers).
+function avatarSVG(cat,v,av){const a=av||avatar(),st=cat&&EQUIP[cat]?gearState(cat,v):{items:0,gold:0,pet:0},items=cat&&EQUIP[cat]?EQUIP[cat].slice(0,st.items):[];
+ const L=l=>items.map((x,j)=>x[1]===l?(j<st.gold?`<g filter="url(#goldf)">${x[2]}</g>`:x[2]):'').join('');
  const coat=cat==='maths'&&items.length>=2,sleeve=coat?'#fff':a.outfit;
- return `<svg viewBox="0 0 120 160" class="av" aria-hidden="true">
+ return `<svg viewBox="0 0 120 160" class="av" aria-hidden="true">${st.gold?`<defs>${GOLD_DEF}</defs>`:''}
  <ellipse class="shd" cx="60" cy="154" rx="28" ry="4.5" fill="rgba(0,0,0,.14)"/>
  <g class="spk h"><path d="M10 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#F2A900"/></g>
  <g class="spk h"><path d="M106 26l2.4 5.6 5.6 2.4-5.6 2.4-2.4 5.6-2.4-5.6-5.6-2.4 5.6-2.4z" fill="#FF7FA3"/></g>
@@ -878,7 +975,7 @@ function avatarSVG(cat,n,av){const a=av||avatar(),items=cat&&EQUIP[cat]?EQUIP[ca
   <path class="s" d="M54 74 Q60 69 66 74" stroke="#B23A48" stroke-width="2.6" fill="none" stroke-linecap="round"/>
   <path class="s tear" d="M77 64 C77 64 74 69 74 71 A3 3 0 0 0 80 71 C80 69 77 64 77 64Z" fill="#6FB7FF"/>
   ${hairFront(a)}${L('face')}${L('head')}
- </g></svg>`}
+ </g>${st.pet?petSVG(cat,st.pet):''}</svg>`}
 // The companion in the corner: her character, dressed for the category on screen.
 let companionCat=null;
 function companion(cat){const el=$('mascot');if(!el)return;if(companionCat===cat&&el.firstElementChild)return;companionCat=cat;el.innerHTML=avatarSVG(cat||'')}
@@ -1051,9 +1148,9 @@ function testIntro(cat,lang,L,start,extra){arenaStop();battle=null;
   <div class="row"><button class="btn main big" id="fight">⚔️ Combattre !</button></div></div>`;
  $('fight').onclick=()=>{arenaStart(cat,L);start()}}
 function arenaHTML(cat,L){const hits=hitsToWin(L),dmg=5+5*L;battle={cat,L,hits,dmg,max:hits*dmg,hp:hits*dmg,dead:false};
- return `<div class="arena" id="arena"><div class="me mascot m-idle">${avatarSVG(cat)}</div><div class="shot" id="shot"></div>
-  <div class="foe"><div class="fname">Niveau ${L} · ${esc(monsterName(L,cat))}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${battle.hp} / ${battle.max}</span></div>
-  <div class="monster idle" id="mon" style="--s:${monScale(L)}">${monsterSVG(L,cat)}</div></div></div>`}
+ // the monster's name and life bar across the top, centred; below, her and the monster face to face
+ return `<div class="arena" id="arena"><div class="atop"><div class="fname">Niveau ${L} · ${esc(monsterName(L,cat))}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${battle.hp} / ${battle.max}</span></div></div>
+  <div class="afield"><div class="me mascot m-idle">${avatarSVG(cat)}</div><div class="foe"><div class="monster idle" id="mon" style="--s:${monScale(L)}">${monsterSVG(L,cat)}</div></div></div><div class="shot" id="shot"></div></div>`}
 function battleHit(){if(!battle||battle.dead)return;battle.hp=Math.max(0,battle.hp-battle.dmg);const m=$('mon'),s=$('shot');if(!m)return;
  if(s){const A=$('arena').getBoundingClientRect(),me=document.querySelector('.arena .me').getBoundingClientRect(),mr=m.getBoundingClientRect(),y0=me.top+me.height*.5;
   s.style.left=(me.right-A.left-14)+'px';s.style.top=(y0-A.top-12)+'px';s.style.setProperty('--dx',(mr.left+mr.width/2-me.right)+'px');s.style.setProperty('--dy',(mr.top+mr.height*.5-y0)+'px');
@@ -1070,31 +1167,30 @@ function battleMiss(){if(!battle||battle.dead)return;const m=$('mon');if(!m)retu
 function chestSVG(){return `<svg viewBox="0 0 120 100" aria-hidden="true"><g class="ch-base"><rect x="14" y="44" width="92" height="50" rx="6" fill="#B45309" ${SW}/><rect x="14" y="44" width="92" height="12" fill="#92400E" ${SW}/>
  <rect x="54" y="52" width="12" height="16" rx="2" fill="#FCD34D" ${SW}/><path d="M14 72 H106" stroke="#78350F" stroke-width="3"/></g>
  <g class="ch-lid"><path d="M14 44 Q14 16 60 16 Q106 16 106 44 Z" fill="#D97706" ${SW}/><path d="M56 16 L56 44 M64 16 L64 44" stroke="#FCD34D" stroke-width="5"/></g></svg>`}
-function itemSVG(cat,j){const it=EQUIP[cat][j];return `<svg viewBox="0 0 120 160" class="itm" aria-hidden="true">${it[2]}</svg>`}
-function gearReveal(cat,n){const it=EQUIP[cat][n-1];if(!it)return;const old=$('reveal');if(old)old.remove();
- const el=document.createElement('div');el.className='reveal';el.id='reveal';el.setAttribute('role','dialog');el.setAttribute('aria-label','Nouvel équipement');
- el.innerHTML=`<div class="rays"></div><div class="flash"></div>
-  <div class="stage"><div class="chest">${chestSVG()}</div><div class="prize">${itemSVG(cat,n-1)}</div></div>
-  <div class="rtext"><div class="rtitle">Nouvel équipement !</div><div class="rname">${esc(cap(it[0]))}</div></div>
-  <div class="rwear mascot m-party">${avatarSVG(cat,n)}</div>
+function gearReveal(cat,v){const r=rewardOf(cat,v);const old=$('reveal');if(old)old.remove();
+ const el=document.createElement('div');el.className='reveal';el.id='reveal';el.setAttribute('role','dialog');el.setAttribute('aria-label',r.title);
+ el.innerHTML=`<div class="rays${r.kind==='gold'||r.kind==='trophy'?' goldrays':''}"></div><div class="flash"></div>
+  <div class="stage"><div class="chest">${chestSVG()}</div><div class="prize">${rewardPicture(cat,r)}</div></div>
+  <div class="rtext"><div class="rtitle">${esc(r.title)}</div><div class="rname">${esc(cap(r.name))}</div></div>
+  ${r.kind==='trophy'?'':`<div class="rwear mascot m-party">${avatarSVG(cat,v)}</div>`}
   <div class="confetti">${Array.from({length:36},(_,i)=>`<i style="--x:${(Math.random()*2-1).toFixed(2)};--y:${(Math.random()*-1-.3).toFixed(2)};--r:${Math.round(Math.random()*720)}deg;--d:${(1.7+i%5*.06).toFixed(2)}s;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316'][i%5]}"></i>`).join('')}</div>
   <button class="btn main big" id="rok">Super !</button>`;
  document.body.appendChild(el);
- // fit the piece in its box (it is drawn where she wears it)
+ // fit the picture in its box (a piece is drawn where she wears it)
  requestAnimationFrame(()=>{const sv=el.querySelector('.itm');try{const bb=sv.getBBox(),p=6;sv.setAttribute('viewBox',`${bb.x-p} ${bb.y-p} ${bb.width+2*p} ${bb.height+2*p}`)}catch(e){}});
  [300,620,940].forEach(t=>setTimeout(()=>sfx('tick'),t));setTimeout(()=>sfx('open'),1250);setTimeout(()=>sfx('fanfare'),1400);
- setTimeout(()=>speak('Nouvel équipement : '+it[0]+' !','fr-FR',.9),2500);
+ setTimeout(()=>speak(r.say,'fr-FR',.9),2500);
  $('rok').onclick=()=>{el.classList.add('out');setTimeout(()=>el.remove(),300)}}
 // Called when a Test ends: next level if the monster fell, a line in the results either way.
 function battleEnd(ok,n,again,backTo,extra,lang){const b=battle;battle=null;arenaStop();const win=b&&b.dead,cat=b?b.cat:'maths',L=b?b.L:0;
- const before=gearCount(cat);if(win)store.set(lvlKey(cat,lang),L+1);const after=gearCount(cat),newGear=after>before?EQUIP[cat][after-1]:null;
- testDone(cat,ok,n,lang,L,win);sfx(win?'victory':'flee');mascot(win?'party':'wave');if(newGear)setTimeout(()=>gearReveal(cat,after),900);
+ const before=wins(cat);if(win)store.set(lvlKey(cat,lang),L+1);const after=wins(cat),rw=after>before?rewardOf(cat,after):null;
+ testDone(cat,ok,n,lang,L,win);sfx(win?'victory':'flee');mascot(win?'party':'wave');if(rw)setTimeout(()=>gearReveal(cat,after),900);
  view().innerHTML=`<div class="party end">${win?`<div class="ko-mon">${monsterSVG(L,cat)}</div><h2>Victoire !</h2><p>Tu as battu ${esc(monsterName(L,cat))}, le monstre du niveau ${L}.</p>`
    :`<div class="flee-mon">${monsterSVG(L,cat)}</div><h2>Il s'est enfui !</h2><p>${esc(monsterName(L,cat))} avait encore ${b?b.hp:0} points de vie. Il reviendra au prochain test : tu vas l'avoir !</p>`}
   <div class="score">${ok} sur ${n}</div>
-  ${newGear?`<div class="gear"><div class="mascot m-party">${avatarSVG(cat,after)}</div><p><b>Nouvel équipement : ${esc(newGear[0])} !</b><br>Ta tenue de ${CATS[cat].hero} grandit.</p></div>`:''}
+  ${rw?`<div class="gear"><div class="mascot m-party">${avatarSVG(cat,after)}</div><p><b>${esc(rw.title)}</b><br>${esc(cap(rw.name))}</p></div>`:''}
   ${win?`<p class="next">Prochain monstre : niveau ${L+1}, ${esc(monsterName(L+1,cat))}</p>`:''}
-  <div class="row"><button class="btn main big" id="again">${win?'Combattre le suivant':'Réessayer'}</button><button class="btn big" id="done">Terminé</button></div></div>${extra||''}`;
+  <div class="row"><button class="btn main big" id="again">${win?'Combattre le suivant':'Réessayer'}</button><button class="btn big" id="done">Terminer</button></div></div>${extra||''}`;
  $('again').onclick=again;$('done').onclick=()=>go(backTo);
  view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,store.get('devoirs.dictee.lang','fr-FR'),.7))}
 
@@ -1374,7 +1470,7 @@ function mStep(t){const st=MSTEPS[t]||[[0,10]],L=level('maths');let fromTests=0;
 const mStepMax=(t,j)=>(MSTEPS[t]||[[0,10]])[j][1];
 function mathsThemes(){header('Maths : exercice','#maths');const ex=exList();
  view().innerHTML=`<p class="sect">Choisis un thème</p><div class="list">${ex.map(e=>{const j=mStep(e.type),n=(MSTEPS[e.type]||[1]).length,lt=lvlText(e.type,mStepMax(e.type,j));
-   return `<button class="item" data-id="${esc(e.id)}"><span class="ic">${MICON[e.type]||'➕'}</span><span class="tx"><b>${esc(e.title)}</b><small>${n>1?`niveau ${j+1} sur ${n}`:'un seul niveau'}${lt?' · '+lt:''}</small></span></button>`}).join('')}</div>
+   return `<button class="item ex" data-id="${esc(e.id)}" title="${esc(lt||'')}"><span class="ic">${MICON[e.type]||'➕'}</span><span class="tx"><b>${esc(e.title)}</b><small>${n>1?`Niveau ${j+1} sur ${n}`:'Niveau unique'}</small></span></button>`}).join('')}</div>
   <p class="note">Avec 8 bonnes réponses sur 10, l'exercice passe au niveau suivant. Les exercices ne comptent pas dans le suivi.</p>`;
  view().querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>go('#maths/exercice/'+encodeURIComponent(b.dataset.id)))}
 function mathsTestIntro(){header('Maths : test','#maths');const L=level('maths'),open=exList().filter(e=>firstLevel(e.type)===L);
@@ -1476,19 +1572,22 @@ function makeGeo(sp){if(!window.GEO||!GKIND[sp.k])return null;const real=Math.ra
   return q}finally{Math.random=real}}
 const formsOf=k=>k==='flags'?['flag','flagname']:k==='continent'?['cont']:['tap','which'];
 const gspec=(k,id,upTo)=>({k,f:pick(formsOf(k)),id,s:Math.floor(Math.random()*1e9),upTo});
-// The geography Test at level L: about 60 % from the level's own places, the rest from the levels before.
-function buildGeoTest(L){const lv=geoLevels();if(!lv.length)return[];const cur=Math.min(L,lv.length-1),past=lv.slice(0,cur),now=L>=lv.length?lv:[lv[cur]];
- const known=new Set(lv.slice(0,cur+1).flatMap(l=>l.items.map(i=>l.kind+':'+i)));
+// The geography Test at level L mixes every theme opened so far (level 0 has only the continents):
+// about a third of the questions on what the current level brings, the rest shared out evenly between the themes.
+function buildGeoTest(L){const lv=geoLevels();if(!lv.length)return[];const cur=Math.min(L,lv.length-1),open=lv.slice(0,cur+1);
+ const kinds=[...new Set(open.map(l=>l.kind))],pool=k=>[...new Set(open.filter(l=>l.kind===k).flatMap(l=>l.items))];
+ const known=new Set(open.flatMap(l=>l.items.map(i=>l.kind+':'+i)));
  const sp=missDue(GMISS,x=>known.has(x.spec.k+':'+x.spec.id),4).map(x=>Object.assign({},x.spec,{r:x.id}));
- const nNow=Math.ceil((TEST_N-sp.length)*(past.length?.6:1));let last='';
- const draw=pool=>{let l,id,g=0;do{l=pick(pool);id=pick(l.items)}while(id===last&&g++<10);last=id;return gspec(l.kind,id)};
- while(sp.length<TEST_N){sp.push(draw(sp.length<nNow+Math.min(4,sp.length)?now:past.length?past:now))}
+ const fresh=cur>0&&L<lv.length?lv[cur]:null,nFresh=fresh?Math.round((TEST_N-sp.length)/3):0;let last='';
+ const one=(k,items)=>{let id,g=0;do{id=pick(items)}while(id===last&&items.length>1&&g++<10);last=id;return gspec(k,id,cur)};
+ for(let j=0;j<nFresh;j++)sp.push(one(fresh.kind,fresh.items));
+ let ks=shuffle(kinds.slice()),i=0;while(sp.length<TEST_N){if(i>=ks.length){ks=shuffle(kinds.slice());i=0}const k=ks[i++];sp.push(one(k,pool(k)))}
  return shuffle(sp).map(x=>{const q=makeGeo(x);if(q&&x.r)q.recycled=x.r;return q}).filter(Boolean)}
 function geoMenu(){if(!window.GEO)return view().innerHTML='<p class="note">La carte n\'est pas encore chargée. Recharge la page.</p>';
  const L=level('geo');subMenu('Géographie','geo','Les continents, les océans, les drapeaux, les pays',`Monstre du niveau ${L}, ${esc(monsterName(L,'geo'))}`)}
 function geoThemes(){header('Géographie : exercice','#geo');const lv=geoLevels(),L=level('geo');
  const kinds=[...new Set(lv.map(l=>l.kind))];
- view().innerHTML=`<p class="sect">Choisis un thème</p><div class="list">${kinds.map(k=>`<button class="item" data-k="${k}"><span class="ic">${GKIND[k][1]}</span><span class="tx"><b>${esc(GKIND[k][0])}</b><small>niveau ${gStep(k)+1} sur ${kindLevels(k).length} · ${esc(gStepPool(k,gStep(k)).map(id=>gname(id).n).slice(0,4).join(', '))}${gStepPool(k,gStep(k)).length>4?'…':''}</small></span></button>`).join('')}</div>
+ view().innerHTML=`<p class="sect">Choisis un thème</p><div class="list">${kinds.map(k=>`<button class="item ex" data-k="${k}"><span class="ic">${GKIND[k][1]}</span><span class="tx"><b>${esc(GKIND[k][0])}</b><small>${kindLevels(k).length>1?`Niveau ${gStep(k)+1} sur ${kindLevels(k).length}`:'Niveau unique'}</small></span></button>`).join('')}</div>
   <p class="note">Avec 8 bonnes réponses sur 10, l'exercice passe au niveau suivant. Les exercices ne comptent pas dans le suivi.</p>`;
  view().querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>go('#geo/exercice/'+b.dataset.k))}
 // Geography exercise level of a kind: how many of that kind's levels it uses (at least those the Tests have reached).
@@ -1506,7 +1605,8 @@ function geo(b,c){if(!window.GEO)return geoMenu();
 function runGeo(E,qs,test,L){
  let i=0,ok=0,locked=false;const res=[];leave=null;
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
- const opt=id=>`<button class="gc" data-ch="${id}"><span>${esc(cap(gname(id).n))}</span><span class="hear" data-say="${id}" role="button" aria-label="Écouter">🔊</span></button>`;
+ // each answer, with its own big 🔊 beside it (a separate button, so listening never answers)
+ const opt=id=>`<div class="gopt"><button class="gc" data-ch="${id}">${esc(cap(gname(id).n))}</button><button class="hear" data-say="${id}" aria-label="Écouter ${esc(gname(id).n)}">🔊</button></div>`;
  const draw=()=>{locked=false;const q=qs[i];window.__geoQ=q;window.__mathAnswer=q.a;
   view().innerHTML=`${dots()}<div class="qcat">${q.icon} ${esc(q.cat)}</div>${q.recycled?'<div class="again">🔁 On revoit une erreur</div>':''}
    <div class="gq"><span>${esc(q.say)}</span> <button class="btn" id="qsay" aria-label="Réécouter">🔊</button></div>
@@ -1551,11 +1651,14 @@ function statRow(icon,title,sub,s){const r=rate(s.last);
 // The results, for all categories or for one (#suivi/maths, from the home page).
 function progress(only){only=CATS[only]?only:null;const sh=c=>isShown(c)&&(!only||only===c);
  header(only?'Suivi : '+CATS[only].name:'Suivi des résultats','#');let html='<p class="note" style="margin:0">Seuls les tests (les combats) comptent ici, les exercices n\'entrent pas dans le suivi.</p>';
- // monsters and equipment, per category
- html+=`<p class="sect">⚔️ Les monstres et l'équipement</p><div class="cards3">${Object.keys(CATS).filter(sh).map(c=>{const g=gearCount(c),lv=catLevels().filter(x=>x.cat===c);
-  return `<div class="ccard"><b>${CATS[c].icon} ${esc(CATS[c].name)}</b><div class="mascot m-idle">${avatarSVG(c)}</div>
+ if(only){const lv=catLevels().filter(x=>x.cat===only);
+  html+=`<div class="hero"><div class="mascot m-wave">${avatarSVG(only)}</div><div class="heroinfo"><b>${esc(cap(CATS[only].hero))}</b>
+   <small>${lv.map(x=>`${x.lang?LANGS[x.lang].flag+' ':''}niveau ${x.L}, ${x.L} monstre${x.L>1?'s':''} battu${x.L>1?'s':''}`).join('<br>')}</small>${collectionHTML(only)}</div></div>
+   <p class="sect">👾 Les monstres battus</p>${beatenHTML(only,1)}`}
+ else html+=`<p class="sect">⚔️ Les monstres et l'équipement</p><div class="cards3">${Object.keys(CATS).filter(sh).map(c=>{const lv=catLevels().filter(x=>x.cat===c);
+  return `<button class="ccard" data-go="#suivi/${c}"><b>${CATS[c].icon} ${esc(CATS[c].name)}</b><div class="mascot m-idle">${avatarSVG(c)}</div>
    <small>${lv.map(x=>`${x.lang?LANGS[x.lang].flag+' ':''}niveau ${x.L}, ${x.L} monstre${x.L>1?'s':''} battu${x.L>1?'s':''}`).join('<br>')}</small>
-   <ul class="gearlist">${EQUIP[c].map((e,j)=>`<li class="${j<g?'got':''}">${j<g?'✓':'🔒'} ${esc(e[0])}</li>`).join('')}</ul></div>`}).join('')}</div>`;
+   ${collectionHTML(c)}</button>`}).join('')}</div><div class="row"><button class="btn" data-go="#bestiaire">📖 Le bestiaire</button></div>`;
  const T=store.get(TKEY,[]).filter(x=>!only||x.a===only).slice(-10).reverse();
  const tname=x=>x.a==='maths'?'➕ Maths':x.a==='geo'?'🌍 Géo':'🔢 Dictée '+(LANGS[x.lang]?LANGS[x.lang].flag:'');
  if(T.length)html+=`<p class="sect">📝 Derniers tests</p><div class="tests">${T.map(x=>`<div><span>${tname(x)}${x.lvl!=null?` · niveau ${x.lvl}`:''} · ${whenText(x.d)}</span><span>${x.win===true?'⚔️ victoire':x.win===false?'💨 enfui':''}</span><span class="pc ${cls(x.ok/x.n)}">${x.ok} sur ${x.n}</span></div>`).join('')}</div>`;
@@ -1628,9 +1731,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="2.1.0";
+const APP_RELEASE="2.2.0";
 const APP_DATE="2026-12-18";
-const APP_VERSION="202612181011";
+const APP_VERSION="202612181036";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

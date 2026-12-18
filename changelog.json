@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.2.0",
+    "date": "2026-12-18",
+    "notes": [
+      "Le test de géographie mélange les thèmes. Récompenses après les 6 objets : un familier, les objets en or, le familier qui grandit, puis des trophées. Bestiaire des monstres battus. Page de chaque catégorie avec le personnage en grand. Gros boutons d'écoute séparés des réponses. Suivi des résultats repliable."
+    ]
+  },
+  {
     "version": "2.1.0",
     "date": "2026-12-18",
     "notes": [
