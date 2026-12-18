@@ -85,7 +85,7 @@ const W = C.week;
 if (W) {
   if (!Array.isArray(W.items) || !W.items.length) bad.push('week: no items');
   const routes = new Set([...(C.reading || []).map(l => '#lecture/' + l.id), ...(C.flashcards || []).map(d => '#flash/' + d.id),
-    ...((C.maths || {}).exercises || []).map(e => '#maths/' + e.id), '#dictee', '#lecture', '#flash', '#maths']);
+    ...((C.maths || {}).exercises || []).map(e => '#maths/' + e.id), '#dictee', '#lecture', '#flash', '#maths', '#maths/jour']);
   for (const x of W.items || []) { if (!x.t) bad.push('week: item without text'); if (x.go && !routes.has(x.go)) bad.push(`week: "${x.t}" points to ${x.go}, which does not exist`); }
 }
 
