@@ -119,7 +119,7 @@ if (C.science) {
     if (!th.includes(q.th)) bad.push(`${w3}: unknown theme "${q.th}"`);
     if (!(Number.isInteger(q.lvl) && q.lvl >= 0)) bad.push(`${w3}: bad level`);
     if (!q.q) bad.push(`${w3}: no question`);
-    if (!Array.isArray(q.ch) || q.ch.length < 2 || q.ch.length > 4) bad.push(`${w3}: needs 2 to 4 choices`);
+    if (!Array.isArray(q.ch) || q.ch.length !== 4) bad.push(`${w3}: needs exactly 4 choices (Glums, 2026-12-19)`);
     else if (!(Number.isInteger(q.a) && q.a >= 0 && q.a < q.ch.length)) bad.push(`${w3}: the right answer is not among the choices`);
     if (new Set((q.ch || []).map(c => c[0])).size !== (q.ch || []).length) bad.push(`${w3}: two choices are the same`);
   }
