@@ -2066,7 +2066,7 @@ function avatarSVG(cat,v,av,opt){opt=opt||{};const a=av||avatar(),on=cat&&EQUIP[
  const front=worn.map(x=>{const f=eqd(x.c,x.j,3);return f?(x.g?`<g filter="url(#goldf)">${f}</g>`:f):''}).join('');
  const coat=worn.some(x=>EQUIP[x.c][x.j][0]==='la blouse blanche'),sleeve=coat?'#fff':robe&&!robe.suit?robe.c:robe&&robe.suit?robe.c:a.outfit;
  const pet=opt.noPet?null:(opt.pet!==undefined?opt.pet:myPet());
- if(newLook())return NL.avatar(a,{L,front,sleeve,robe:robe?robeSVG(robe):'',shoe:shoe?shoeSVG(shoe,a.skin):'',lhand:worn.some(x=>x.s==='lhand'),rhand:worn.some(x=>x.s==='rhand'),pet:petSVG(pet),gold:worn.some(x=>x.g)?GOLD_DEF:''});
+ if(newLook())return NL.avatar(a,{names:[...worn.map(x=>EQUIP[x.c][x.j][0]),...[[ROBES,robe],[SHOES,shoe]].map(([T,o])=>o&&(Object.values(T).flat().find(r=>r[1]===o)||[])[0]).filter(Boolean)],L,front,sleeve,robe:robe?robeSVG(robe):'',shoe:shoe?shoeSVG(shoe,a.skin):'',lhand:worn.some(x=>x.s==='lhand'),rhand:worn.some(x=>x.s==='rhand'),pet:petSVG(pet),gold:worn.some(x=>x.g)?GOLD_DEF:''});
  return `<svg viewBox="0 0 120 160" class="av" aria-hidden="true">${worn.some(x=>x.g)?`<defs>${GOLD_DEF}</defs>`:''}
  <ellipse class="shd" cx="60" cy="154" rx="28" ry="4.5" fill="rgba(0,0,0,.14)"/>
  <g class="spk h"><path d="M10 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#F2A900"/></g>
@@ -3369,9 +3369,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.29.2";
+const APP_RELEASE="4.30.0";
 const APP_DATE="2026-12-20";
-const APP_VERSION="202612191708";
+const APP_VERSION="202612191733";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

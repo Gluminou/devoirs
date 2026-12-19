@@ -54,20 +54,29 @@ const DRESS='M46.5 86.5 Q60 92 73.5 86.5 L78.5 89.5 L89.5 123.5 Q60 132 30.5 123
    rest pose, one image per hairstyle), cut into layers in art/perso/: <hair>-skin, -hair, -dress are grey shading
    (white = the base colour) tinted with her colours through a colour matrix, -fixed holds outline, eyes, mouth,
    blush and shoes, -light the highlights. Wardrobe items, expressions and arm movements are not drawn yet (next steps). */
-const PERSO={x:11.5,y:26.3,w:97,h:129.5};
+const PERSO={x:-2.42,y:11.945,w:124.7,h:143.84};
 // bump when the images of art/perso change: the iPad keeps old images with the same name in its cache otherwise
-const PERSO_V='4.29.2';
+const PERSO_V='4.30.0';
 const hex=c=>{c=String(c||'#888').replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(c.slice(i,i+2),16)/255)};
 const tint=(id,c)=>{const [r,g,b]=hex(c);return `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${r.toFixed(3)} 0 0 0 0 0 ${g.toFixed(3)} 0 0 0 0 0 ${b.toFixed(3)} 0 0 0 0 0 1 0"/></filter>`};
 const HAIRS=['long','couettes','queue','court','boucles'];
+// Étape 2: wardrobe items and expressions as layers cut from Nano Banana 3 edits of the same image (art/perso/item/).
+// ITEMS2[name] = {k: file key, slot, over/under: layers present (skin, hair, dress are tinted, fixed is as drawn), cut: 1
+// when the item hides part of her (a hand closing on a wand)}. '@happy' and '@sad' are the faces of the corner mascot.
+const ITEMS2={"la baguette magique":{"k":"maths-e0","slot":"rhand","over":["skin","fixed"],"cut":1},"le chapeau de magicienne":{"k":"maths-e1","slot":"head","over":["skin","hair","fixed"],"cut":1},"le grimoire des nombres":{"k":"maths-e2","slot":"lhand","over":["skin","fixed"]},"le collier étoile":{"k":"maths-e3","slot":"neck","over":["skin","dress","fixed"]},"la cape étoilée":{"k":"maths-e4","slot":"back","under":["skin","hair","fixed"],"over":["skin","hair","dress","fixed"]},"la boule de cristal":{"k":"maths-e5","slot":"lhand","over":["skin","fixed"],"cut":1},"les lunettes étoilées":{"k":"maths-e6","slot":"face","over":["skin","fixed"]},"la robe étoilée":{"k":"maths-r0","slot":"robe","over":["skin","fixed"]},"la robe clair de lune":{"k":"maths-r1","slot":"robe","over":["skin","fixed"]},"la robe des comètes":{"k":"maths-r2","slot":"robe","over":["skin","fixed"]},"la robe de grande magicienne":{"k":"maths-r3","slot":"robe","over":["skin","fixed"]},"les bottines pointues":{"k":"maths-s0","slot":"shoes","over":["skin","fixed"]},"les chaussons étoilés":{"k":"maths-s1","slot":"shoes","over":["skin","fixed"]},"les bottes de lune":{"k":"maths-s2","slot":"shoes","over":["skin","fixed"]},"les souliers magiques":{"k":"maths-s3","slot":"shoes","over":["skin","fixed"],"cut":1},"@happy":{"k":"face-happy","slot":"expr","over":["skin","fixed"]},"@sad":{"k":"face-sad","slot":"expr","over":["skin","fixed"]}};
+const ORDER=['robe','shoes','back','body','neck','expr','face','head','lhand','rhand'];
 function avatarImg(a,p){const id='nl'+(++uid),h=HAIRS.includes(a.hair)?a.hair:'long',I=k=>`art/perso/${h}-${k}.webp?v=${PERSO_V}`,{x,y,w,h:hh}=PERSO;
  const im=(k,f)=>`<image href="${I(k)}" x="${x}" y="${y}" width="${w}" height="${hh}"${f?` filter="url(#${id}${f})"`:''}/>`;
- return `<svg viewBox="0 0 120 160" class="av nl" aria-hidden="true"><defs>${tint(id+'s',a.skin)}${tint(id+'c',a.hairColor)}${tint(id+'o',a.outfit)}<filter id="${id}w" x="-10%" y="-10%" width="120%" height="120%"><feMorphology in="SourceAlpha" operator="dilate" radius="2" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="w"/><feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+ const T={skin:'s',hair:'c',dress:'o'},J=(it,tag)=>(it[tag]||[]).map(k=>`<image href="art/perso/item/${it.k}-${tag}-${k}.webp?v=${PERSO_V}" x="${x}" y="${y}" width="${w}" height="${hh}"${T[k]?` filter="url(#${id}${T[k]})"`:''}/>`).join('');
+ const worn=(p.names||[]).map(n=>ITEMS2[n]).filter(Boolean),faces=['happy','sad'].map(e=>ITEMS2['@'+e]).filter(Boolean);
+ const cuts=worn.filter(it=>it.cut);
+ const over=ORDER.map(sl=>sl==='expr'?faces.map(f=>`<g class="${f.k==='face-happy'?'h':'s'}">${J(f,'over')}</g>`).join(''):worn.filter(it=>it.slot===sl).map(it=>J(it,'over')).join('')).join('');
+ return `<svg viewBox="0 0 120 160" class="av nl" aria-hidden="true"><defs>${tint(id+'s',a.skin)}${tint(id+'c',a.hairColor)}${tint(id+'o',a.outfit)}<filter id="${id}w" x="-10%" y="-10%" width="120%" height="120%"><feMorphology in="SourceAlpha" operator="dilate" radius="2" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="w"/><feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter>${cuts.length?`<mask id="${id}m" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="200"><rect x="-20" y="-20" width="160" height="200" fill="#fff"/>${cuts.map(it=>`<image href="art/perso/item/${it.k}-cut.webp?v=${PERSO_V}" x="${x}" y="${y}" width="${w}" height="${hh}"/>`).join('')}</mask>`:''}</defs>
  <ellipse class="shd" cx="60" cy="154" rx="27" ry="4" fill="rgba(0,0,0,.14)"/>
  <g class="spk h"><path d="M10 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#F2A900"/></g>
  <g class="spk h"><path d="M106 26l2.4 5.6 5.6 2.4-5.6 2.4-2.4 5.6-2.4-5.6-5.6-2.4 5.6-2.4z" fill="#FF7FA3"/></g>
  <g class="spk h"><path d="M110 78l2 4.6 4.6 2-4.6 2-2 4.6-2-4.6-4.6-2 4.6-2z" fill="#4CC488"/></g>
- <g class="bd" filter="url(#${id}w)">${im('skin','s')}${im('hair','c')}${im('dress','o')}${im('fixed')}${im('light')}</g>${p.pet||''}</svg>`}
+ <g class="bd" filter="url(#${id}w)">${worn.map(it=>J(it,'under')).join('')}<g${cuts.length?` mask="url(#${id}m)"`:''}>${im('skin','s')}${im('hair','c')}${im('dress','o')}${im('fixed')}${im('light')}</g>${over}</g>${p.pet||''}</svg>`}
 // p: what avatarSVG worked out (L(slot), front, robe and shoe drawings, sleeve colour, which hands hold something, the familiar, golden items)
 function avatar(a,p){const id='nl'+(++uid),skin=a.skin,L=p.L;
  const foot=x=>`<path d="M${x-8.5} 151 Q${x-9} 143 ${x-0.5} 142.6 Q${x+8} 142.6 ${x+8.6} 151 Q${x} 153 ${x-8.5} 151Z" fill="#E5484D" ${O}/><path d="M${x-5.5} 145.6 Q${x-2} 144.2 ${x+1.5} 144.6" stroke="${HI}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;

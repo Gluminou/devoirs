@@ -1,8 +1,8 @@
 {
-  "v": "202612191708",
-  "version": "4.29.2",
+  "v": "202612191733",
+  "version": "4.30.0",
   "date": "2026-12-20",
   "notes": [
-    "Nouveau look (essai) : les images du personnage sont rechargées à chaque mise à jour (l'iPad gardait l'ancienne robe en cache)"
+    "Nouveau look (essai), étape 2 : la garde-robe de maths (accessoires, robes, chaussures) et les visages content et triste, dessinés par l'IA"
   ]
 }
