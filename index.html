@@ -426,6 +426,8 @@ body{padding-bottom:150px}
 .afield .foe{flex:none;width:auto}
 .gchoices{gap:14px}
 .gopt{display:flex;align-items:stretch;gap:6px}
+/* science (Glums): the 4 answers in 2 rows of 2, on phone and iPad */
+.gchoices.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(760px,100%);margin:0 auto}.gchoices.grid2 .gopt{min-width:0}.gchoices.grid2 .gc{flex:1;min-width:0;justify-content:center;text-align:center;font-size:clamp(16px,4.2vw,22px);overflow-wrap:anywhere}.gchoices.grid2 .hear{width:clamp(44px,10vw,60px);font-size:clamp(20px,5vw,28px)}
 .gopt .hear{width:60px;min-height:60px;border-radius:16px;border:2px solid var(--line);background:var(--bg);font-size:28px;display:grid;place-items:center;padding:0}
 .gopt .hear:active{transform:scale(.95)}
 .item.ex .tx{min-width:0}.item.ex .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item.ex .tx small{display:block;white-space:nowrap}
@@ -2729,7 +2731,7 @@ function runChoice(E,qs,test,cfg){const cat=cfg.cat,SAY=cat==='science'?.72:.85;
    <div class="gq"><span>${esc(q.say)}</span> <button class="btn" id="qsay" aria-label="Réécouter">🔊</button></div>
    ${q.pic?`<div class="bigpic">${q.pic}</div>`:''}${q.map?`<div class="mapbox">${mapSVG(q.map)}</div>`:''}${q.flag?`<div class="bigflag"><img src="flags/${q.flag}.svg" alt="un drapeau"></div>`:''}
    ${q.flags?`<div class="flags">${q.flags.map(id=>`<button class="gf" data-ch="${id}"><img src="flags/${id}.svg" alt=""></button>`).join('')}</div>`:''}
-   ${q.choices?`<div class="gchoices">${q.choices.map(id=>opt(q,id)).join('')}</div>`:''}<div class="fb" id="fb"></div>`;
+   ${q.choices?`<div class="gchoices${cat==='science'?' grid2':''}">${q.choices.map(id=>opt(q,id)).join('')}</div>`:''}<div class="fb" id="fb"></div>`;
   view().querySelectorAll('[data-say]').forEach(x=>x.onclick=e=>{e.stopPropagation();speak(cap(label(q,x.dataset.say)),'fr-FR',cat==='science'?.72:.8)});
   view().querySelectorAll('[data-ch]').forEach(x=>x.onclick=()=>answer(x.dataset.ch,x));
   if(q.map&&q.map.tap)mapLift(view().querySelector('.map'));
@@ -3022,9 +3024,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.19.1";
+const APP_RELEASE="4.19.2";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612190551";
+const APP_VERSION="202612190559";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
