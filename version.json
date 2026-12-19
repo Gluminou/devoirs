@@ -1,8 +1,8 @@
 {
-  "v": "202612191502",
-  "version": "4.26.3",
+  "v": "202612191501",
+  "version": "4.26.4",
   "date": "2026-12-19",
   "notes": [
-    "Les nouveaux dessins (décors, stickers, monstres, carte) arrivent toujours avec la mise à jour, sans rester bloqués dans le cache"
+    "Toutes les icônes ont le contour blanc des stickers, comme Mon album et Ma garde-robe"
   ]
 }

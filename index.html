@@ -503,6 +503,8 @@ table.errs td.bad{color:var(--bad);font-weight:700}table.errs td.good{color:var(
 
 /* v4: Monstres Malins. Drawn icons, themes, familiars, one reveal per kind of unlock */
 .ico{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.28em;flex:none;overflow:visible}
+/* Glums: every icon wears the white sticker outline of Mon album and Ma garde-robe (in em, so it follows the icon's size) */
+.ico{filter:drop-shadow(.05em 0 0 #fff) drop-shadow(-.05em 0 0 #fff) drop-shadow(0 .05em 0 #fff) drop-shadow(0 -.05em 0 #fff) drop-shadow(0 .05em .07em rgba(0,0,0,.3))}
 .ic .ico{width:1em;height:1em;vertical-align:middle}
 .tile .ic{font-size:50px}.sub .ic,.item .ic{display:grid;place-items:center}
 .btn .ico{width:1.3em;height:1.3em;margin-right:.15em}
@@ -3327,9 +3329,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.26.3";
+const APP_RELEASE="4.26.4";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612191502";
+const APP_VERSION="202612191501";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
