@@ -464,7 +464,6 @@ details.results:not([open]){padding-bottom:16px}
 .mstrip.small .ms{width:80px;padding:4px}.mstrip.small .ms span{width:62px}.mstrip.small .ms small{font-size:10px;white-space:nowrap}.mstrip.small .ms.got small{white-space:normal}
 .mcat{margin:6px 0 0;font-weight:800}
 .subs .sub small{font-weight:700}
-.tile.perso .tav{width:64px;display:block}.tile.perso .tav svg{width:100%;height:auto}
 .looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .look{border:0;background:var(--paper);border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;color:inherit;cursor:pointer}
 .look .mascot{width:110px}.look b{font-family:var(--display);font-weight:600}.look small{color:var(--muted);font-weight:700}
@@ -512,10 +511,6 @@ table.errs td.bad{color:var(--bad);font-weight:700}table.errs td.good{color:var(
 #arenahost:empty{display:none}
 .hello{margin:-14px 0 0;font-family:var(--display);font-weight:600;color:var(--ink);font-size:clamp(19px,4.4vw,23px)}
 .hello small{display:block;font-family:var(--body);font-weight:700;color:var(--muted);font-size:16px}
-.tile.perso{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;min-height:0;padding:12px 18px;gap:16px}
-.tile.perso .tav{width:clamp(78px,16vw,104px)}
-.tile.perso b{font-size:clamp(24px,5.4vw,30px)}
-.tile.perso .tpets{margin-left:auto;display:flex;gap:4px}
 #mascot{width:clamp(118px,21vw,190px)}
 body{padding-bottom:clamp(170px,30vw,270px)}
 /* the chosen theme: a pattern on the whole page, a band at the top, a few things that move */
@@ -653,6 +648,14 @@ body:has(.alb){padding-bottom:0}
 .wpick .pimg svg{overflow:hidden}
 .homesect{font-family:var(--display);font-weight:600;font-size:clamp(19px,4.2vw,23px);margin:4px 0 -8px}
 .homesect.acts{margin-top:14px;padding-top:20px;border-top:2px dashed var(--line)}
+/* Moi: Mon album and Ma garde-robe stacked on the left, her character big on the right (Glums, 19 December 2026); touching her opens Mon personnage */
+.moi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.moitiles{display:flex;flex-direction:column;gap:14px;min-width:0}
+.moitiles .tile.album{flex:1}
+.moihero{border:0;background:none;padding:0 18% 0 0;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;font:inherit;color:inherit;min-width:0;-webkit-tap-highlight-color:transparent}
+.moihero .mhav{display:block;width:min(100%,320px)}.moihero .mhav svg{display:block;width:100%;height:auto}
+.moihero .mhname{font-family:var(--display);font-weight:600;font-size:clamp(17px,4vw,23px);line-height:1.15;text-align:center;background:var(--t-perso);color:#fff;border-radius:999px;padding:5px 16px;box-shadow:0 3px 0 rgba(0,0,0,.12);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.moihero:active .mhav{transform:translateY(2px)}
 .decs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .dec{border:3px solid transparent;background:var(--paper);border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:4px;align-items:center;font:inherit;color:inherit}
 .dec[aria-pressed="true"]{border-color:var(--accent)}
@@ -1034,8 +1037,8 @@ function route(){if(leave){leave();leave=null}if(!C)return;battle=null;arenaStop
  window.scrollTo(0,0);
  // the sync and version footer only on the home page
  document.body.classList.toggle('inside',!!a&&a!=='');
- // no little corner character where she is already large in the middle (Mon personnage, the category pages) nor on the parents' pages
- document.body.classList.toggle('nocorner',a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||(!!CATS[a]&&!b)||['suivi','progres','parents','voix','envoyer'].includes(a));
+ // no little corner character where she is already large (the home page, Mon personnage, the category pages) nor on the parents' pages
+ document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||(!!CATS[a]&&!b)||['suivi','progres','parents','voix','envoyer'].includes(a));
  applyTheme();
  if(SECTIONS[a]&&!isShown(a))return home();
  // her character in the corner wears the equipment of the category on screen
@@ -3186,9 +3189,10 @@ const catLevelLine=c=>c==='dictee'?dLangs().map(l=>`${LANGS[l].flag} ${nLevel(l)
 function home(){header('Monstres Malins','');
  const T=shown().map(k=>[k,...SECTIONS[k]]),made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||C.child||'';
  view().innerHTML=`${who?`<p class="hello">Bonjour ${esc(who)} !<small>Qu'est-ce qu'on fait aujourd'hui ?</small></p>`:''}
- <h2 class="homesect">Moi</h2><div class="tiles"><button class="tile perso" data-go="#perso" style="background:var(--t-perso)"><span class="tav mascot m-idle">${avatarSVG('')}</span><span><b>${esc(nm||'Mon personnage')}</b><br><small>${made?'Mon look, mon familier, mon thème':'Crée ton personnage !'}</small></span></button>
+ <h2 class="homesect">Moi</h2><div class="moi"><div class="moitiles">
   ${(()=>{const m=myStickers(),th=m.filter(k=>k[0]==='s'),show=[...th.slice(-3),...m.filter(k=>k[0]==='m').slice(-3)].slice(0,3);return `<button class="tile album" data-go="#album" style="background:var(--t-album)"><span class="tstk">${show.map(k=>`<span class="stk">${stickerArt(k)}</span>`).join('')||'<span class="stk empty"></span>'}</span><span><b>Mon album</b><br><small>${m.length?`${m.length} sticker${m.length>1?'s':''}`:'Gagne des stickers !'}</small></span></button>`})()}
   ${(()=>{const w=wardrobe().filter(x=>!x.g),show=['head','robe','back','rhand','lhand','neck','shoes'].map(sl=>w.filter(x=>x.s===sl).pop()).filter(Boolean).slice(0,3);return `<button class="tile album wardrobe" data-go="#garderobe" style="background:var(--t-wardrobe)"><span class="tstk">${show.map(x=>`<span class="stk wit">${wearPicture(x)}</span>`).join('')||ico('outfit')}</span><span><b>Ma garde-robe</b><br><small>${w.length?`${w.length} chose${w.length>1?'s':''} à mettre`:'Habille ton personnage !'}</small></span></button>`})()}</div>
+  <button class="moihero" data-go="#perso" aria-label="${esc(nm||'Mon personnage')}"><span class="mhav mascot m-idle">${avatarSVG('')}</span><span class="mhname">${made?esc(nm||'Mon personnage'):'Crée ton personnage !'}</span></button></div>
   <h2 class="homesect acts">Mes activités</h2><div class="tiles">
   ${T.map(t=>`<button class="tile" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b><br><small>${esc(t[3])}</small></span></button>`).join('')}</div>
  <details class="results" id="suivihome"${store.get('devoirs-local.suivi',false)?' open':''}><summary><h2>👨‍👩‍👧 Espace parents</h2><span class="fold">▾</span></summary>
@@ -3305,9 +3309,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.23.0";
+const APP_RELEASE="4.24.0";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612191444";
+const APP_VERSION="202612191445";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

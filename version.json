@@ -1,8 +1,9 @@
 {
-  "v": "202612191444",
-  "version": "4.23.0",
+  "v": "202612191445",
+  "version": "4.24.0",
   "date": "2026-12-19",
   "notes": [
-    "Thèmes : les icônes Maths, Dictée, Géographie, Science, Exercice et Test deviennent des objets du thème (robot, fusée, hibou, perroquet...), sans chiffres, et plus grandes sur les tuiles"
+    "Accueil : ton personnage en grand à droite du bloc Moi, avec son familier ; Mon album et Ma garde-robe l'une sous l'autre à gauche",
+    "Touche ton personnage pour ouvrir Mon personnage ; plus de petit personnage dans le coin sur l'accueil"
   ]
 }

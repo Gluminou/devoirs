@@ -1,5 +1,13 @@
 [
   {
+    "version": "4.24.0",
+    "date": "2026-12-19",
+    "notes": [
+      "Accueil : ton personnage en grand à droite du bloc Moi, avec son familier ; Mon album et Ma garde-robe l'une sous l'autre à gauche",
+      "Touche ton personnage pour ouvrir Mon personnage ; plus de petit personnage dans le coin sur l'accueil"
+    ]
+  },
+  {
     "version": "4.23.0",
     "date": "2026-12-19",
     "notes": [
