@@ -1,4 +1,4 @@
-/* Monstres Malins: the album backgrounds (décors), 3 per category, won in the ladder (D0..D2).
+/* Monstres Malins: the album backgrounds (décors), 4 per category, won in the ladder (D0..D3; D3 since 4.16).
    Each is [name, svg] drawn for viewBox 0 0 400 300 (the 4:3 album page), soft enough that stickers stand out.
    window.DECOR = {maths:[...], dictee:[...], geo:[...], science:[...]}; DECOR_BLANK = the white page she starts with. */
 (function () {
@@ -40,13 +40,13 @@
     ${rep(14, () => `<circle cx="${Math.round(rnd() * 400)}" cy="${Math.round(120 + rnd() * 120)}" r="${(1.5 + rnd() * 2).toFixed(1)}" fill="#FEF08A" opacity=".9"/>`)}
     ${flower(150, 270, '#F9A8D4', .8)}${flower(270, 276, '#C4B5FD', .8)}`,
     grad('fs', '#A7F3D0', '#65A30D'));
-  const licornes = svg(`<rect width="400" height="300" fill="url(#ls)"/>
+  const licornes = svg(`<rect width="400" height="300" fill="url(#lab)"/>
     ${rep(6, i => `<path d="M-20 260 A220 220 0 0 1 420 260" stroke="${['#F87171', '#FB923C', '#FACC15', '#4ADE80', '#60A5FA', '#A78BFA'][i]}" stroke-width="12" fill="none" transform="translate(0 ${i * 12}) scale(1 ${1 - i * .02})"/>`)}
     ${cloud(40, 250, 1.6)}${cloud(360, 246, 1.8)}${cloud(120, 70, 1.1)}${cloud(300, 90, .9)}
     ${rep(18, () => star(Math.round(rnd() * 400), Math.round(rnd() * 140), (2 + rnd() * 3).toFixed(1), '#fff', .9))}
     <path d="M0 280 Q100 262 200 276 T400 272 V300 H0Z" fill="#FBCFE8"/>
     ${cloud(200, 292, 2.2, '#fff', 1)}`,
-    grad('ls', '#FBCFE8', '#C4B5FD'));
+    grad('lab', '#FBCFE8', '#C4B5FD'));
 
   /* ---------- dictée: the city, the stage, the fair ---------- */
   const ville = svg(`<rect width="400" height="300" fill="url(#vs)"/>
@@ -139,11 +139,53 @@
     ${cloud(80, 50, 1)}`,
     grad('ds', '#FDE68A', '#FED7AA'));
 
+  // 4.16: a 4th décor per category (D3), the reward of the 48th victory
+  const chateau = svg(`<rect width="400" height="300" fill="url(#cs)"/>
+    ${rep(40, () => `<circle cx="${Math.round(rnd() * 400)}" cy="${Math.round(rnd() * 160)}" r="${(.6 + rnd() * 1.4).toFixed(1)}" fill="#fff" opacity="${(.4 + rnd() * .6).toFixed(2)}"/>`)}
+    <circle cx="330" cy="60" r="26" fill="#FDE68A"/><circle cx="342" cy="52" r="24" fill="#2E1065"/>
+    <path d="M0 236 Q100 214 200 228 T400 222 V300 H0Z" fill="#6D28D9" opacity=".55"/>
+    <g fill="#C4B5FD"><rect x="120" y="120" width="160" height="120"/><rect x="100" y="90" width="40" height="150"/><rect x="260" y="90" width="40" height="150"/><rect x="175" y="70" width="50" height="80"/></g>
+    <g fill="#7C3AED"><path d="M96 92 L120 44 L144 92Z"/><path d="M256 92 L280 44 L304 92Z"/><path d="M171 72 L200 20 L229 72Z"/></g>
+    <path d="M180 240 V200 Q200 178 220 200 V240Z" fill="#4C1D95"/>
+    <g fill="#FDE047"><rect x="112" y="130" width="16" height="22" rx="8"/><rect x="272" y="130" width="16" height="22" rx="8"/><circle cx="200" cy="104" r="10"/></g>
+    <g font-family="sans-serif" font-weight="900" fill="#FDE68A" opacity=".85"><text x="40" y="110" font-size="26">3</text><text x="345" y="150" font-size="22">7</text><text x="60" y="190" font-size="20">+</text><text x="330" y="210" font-size="24">&#215;</text></g>
+    <path d="M200 20 L200 4 L218 10 L200 16" fill="#F472B6"/>
+    <path d="M0 262 Q120 250 240 262 T400 256 V300 H0Z" fill="#4C1D95"/>
+    ${star(60, 40, 7, '#FDE68A')}${star(250, 30, 5, '#FDE68A')}${star(380, 110, 5, '#FDE68A')}`,
+    grad('cs', '#1E1B4B', '#7C3AED'));
+  const biblio = svg(`<rect width="400" height="300" fill="url(#bs)"/>
+    ${rep(3, r => `<rect x="20" y="${70 + r * 70}" width="360" height="10" fill="#92400E"/>` + rep(16, i => { const h = 40 + (i * 7 + r * 5) % 18, w = 14 + (i * 3 + r) % 8; const c = ['#E5484D', '#3B82F6', '#22C55E', '#F59E0B', '#A855F7', '#14B8A6', '#F472B6'][(i + r * 2) % 7]; return `<rect x="${28 + i * 22}" y="${70 + r * 70 - h}" width="${w}" height="${h}" rx="2" fill="${c}" opacity=".85"/><rect x="${28 + i * 22}" y="${70 + r * 70 - h + 8}" width="${w}" height="3" fill="#fff" opacity=".5"/>`; }))}
+    <path d="M0 250 H400 V300 H0Z" fill="#B45309" opacity=".5"/>
+    <ellipse cx="200" cy="272" rx="150" ry="16" fill="#E5484D" opacity=".45"/>
+    <g transform="translate(330 236)"><rect x="-4" y="0" width="8" height="30" fill="#78350F"/><path d="M-22 0 L22 0 L12 -30 L-12 -30Z" fill="#FDE68A"/></g>
+    <g transform="translate(70 252)"><path d="M0 0 Q30 -14 60 0 Q90 -14 120 0 V20 Q90 6 60 20 Q30 6 0 20Z" fill="#F8FAFC" opacity=".95"/><path d="M60 0 V20" stroke="#CBD5E1" stroke-width="2"/></g>`,
+    grad('bs', '#FEF3C7', '#FCD9A8'));
+  const desert = svg(`<rect width="400" height="300" fill="url(#dss)"/>
+    <circle cx="300" cy="70" r="34" fill="#FDE047"/><circle cx="300" cy="70" r="48" fill="#FDE047" opacity=".25"/>
+    <path d="M60 200 L110 110 L160 200Z" fill="#F59E0B"/><path d="M110 110 L160 200 L128 200Z" fill="#D97706"/>
+    <path d="M150 200 L185 140 L220 200Z" fill="#FBBF24"/><path d="M185 140 L220 200 L198 200Z" fill="#D97706"/>
+    <path d="M0 210 Q80 180 170 204 T340 196 T400 200 V300 H0Z" fill="#FCD34D"/>
+    <path d="M0 250 Q120 222 230 248 T400 238 V300 H0Z" fill="#FBBF24"/>
+    <g transform="translate(330 228)"><ellipse cx="0" cy="10" rx="46" ry="12" fill="#38BDF8"/><ellipse cx="0" cy="8" rx="34" ry="7" fill="#7DD3FC"/></g>
+    ${palm(300, 236, .8)}${palm(362, 240, .65, true)}
+    <g transform="translate(70 262)" fill="#22C55E"><rect x="-6" y="-36" width="12" height="36" rx="6"/><path d="M-6 -16 H-14 Q-18 -16 -18 -20 V-28 Q-18 -31 -15 -31 Q-12 -31 -12 -28 V-22 H-6Z"/><path d="M6 -22 H14 Q18 -22 18 -26 V-32 Q18 -35 15 -35 Q12 -35 12 -32 V-28 H6Z"/></g>
+    ${cloud(80, 50, .8, '#fff', .7)}`,
+    grad('dss', '#7DD3FC', '#FDE68A'));
+  const labo = svg(`<rect width="400" height="300" fill="url(#lab)"/>
+    ${rep(9, i => `<rect x="0" y="${i * 25}" width="400" height="1.5" fill="#94A3B8" opacity=".25"/>`)}${rep(9, i => `<rect x="${i * 50}" y="0" width="1.5" height="200" fill="#94A3B8" opacity=".25"/>`)}
+    <rect x="0" y="200" width="400" height="100" fill="#64748B"/><rect x="0" y="196" width="400" height="10" fill="#94A3B8"/>
+    <g transform="translate(70 196)"><path d="M-10 -60 V-30 L-30 0 H30 L10 -30 V-60Z" fill="#E0F2FE" opacity=".9"/><path d="M-22 -10 L-30 0 H30 L22 -10Z" fill="#22C55E"/><rect x="-12" y="-66" width="24" height="7" rx="2" fill="#B45309"/>${rep(3, i => `<circle cx="${-4 + i * 6}" cy="${-76 - i * 12}" r="${3 + i}" fill="#86EFAC" opacity=".8"/>`)}</g>
+    <g transform="translate(150 196)"><rect x="-8" y="-70" width="16" height="70" rx="8" fill="#E0F2FE" opacity=".9"/><rect x="-8" y="-32" width="16" height="32" rx="8" fill="#F472B6"/></g>
+    <g transform="translate(180 196)"><rect x="-8" y="-56" width="16" height="56" rx="8" fill="#E0F2FE" opacity=".9"/><rect x="-8" y="-24" width="16" height="24" rx="8" fill="#60A5FA"/></g>
+    <g transform="translate(290 196)"><rect x="-40" y="-8" width="80" height="8" rx="3" fill="#334155"/><path d="M-6 -8 L-16 -70 L4 -76 L12 -8Z" fill="#475569"/><rect x="-24" y="-96" width="18" height="34" rx="4" fill="#334155" transform="rotate(-18 -15 -79)"/><circle cx="20" cy="-40" r="10" fill="#94A3B8"/></g>
+    <g transform="translate(340 70)"><circle r="18" fill="none" stroke="#7C3AED" stroke-width="3"/><ellipse rx="34" ry="12" fill="none" stroke="#7C3AED" stroke-width="2.5" transform="rotate(30)"/><ellipse rx="34" ry="12" fill="none" stroke="#7C3AED" stroke-width="2.5" transform="rotate(-30)"/><circle r="6" fill="#F472B6"/></g>
+    <rect x="30" y="30" width="110" height="70" rx="6" fill="#F8FAFC" opacity=".9"/><path d="M44 80 Q70 40 90 70 T130 50" stroke="#E5484D" stroke-width="3" fill="none"/>`,
+    grad('lab', '#E0F2FE', '#F1F5F9'));
   window.DECOR = {
-    maths: [['la nuit magique', nuit], ['la forêt enchantée', foret], ['l\'arc-en-ciel des licornes', licornes]],
-    dictee: [['la ville au coucher du soleil', ville], ['la scène de concert', scene], ['la fête foraine', foire]],
-    geo: [['l\'île au trésor', ile], ['le fond marin', fond], ['la montagne enneigée', neige]],
-    science: [['le jardin', jardin], ['l\'espace', espace], ['la vallée des dinosaures', dinos]]
+    maths: [['la nuit magique', nuit], ['la forêt enchantée', foret], ['l\'arc-en-ciel des licornes', licornes], ['le château des nombres', chateau]],
+    dictee: [['la ville au coucher du soleil', ville], ['la scène de concert', scene], ['la fête foraine', foire], ['la bibliothèque', biblio]],
+    geo: [['l\'île au trésor', ile], ['le fond marin', fond], ['la montagne enneigée', neige], ['le désert et l\'oasis', desert]],
+    science: [['le jardin', jardin], ['l\'espace', espace], ['la vallée des dinosaures', dinos], ['le laboratoire', labo]]
   };
   window.DECOR_BLANK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#fff"/></svg>';
 })();

@@ -125,6 +125,16 @@ if (C.science) {
   }
   for (const t of th) if (!(S.questions || []).some(q => q.th === t && q.lvl === 0)) bad.push(`science: theme "${t}" has no level 0 question`);
 }
+// Every victory must unlock something: no more geography or science levels than the unlock ladder (LADDER in index.html).
+// tools/check-ladder.mjs checks maths, dictation, the monsters and the rewards themselves.
+{
+  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), m = page.match(/const LADDER=\[([^\]]*)\]/);
+  const N = m ? m[1].split(',').length : 0;
+  const geoN = ((C.geo || {}).levels || []).length, sciN = new Set(((C.science || {}).questions || []).map(q => q.lvl)).size;
+  if (!N) bad.push('index.html: LADDER not found');
+  if (geoN > N) bad.push(`geo: ${geoN} levels, the unlock ladder has ${N}: add unlocks (and monsters) first`);
+  if (sciN > N) bad.push(`science: ${sciN} levels, the unlock ladder has ${N}: add unlocks (and monsters) first`);
+}
 if (C.reset !== undefined && !(typeof C.reset === 'string' && C.reset)) bad.push('reset: must be a non-empty string');
 if (C.week) bad.push('week: the week card is no longer shown, remove "week"');
 

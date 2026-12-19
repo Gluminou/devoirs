@@ -1,9 +1,8 @@
-/* Monsters 11 to 43 of each category (levels 10 to 42), after the ten drawn by hand in index.html.
+/* Monsters of each category drawn from parts: 38 of them, which with the ten drawn by hand in index.html make 48 (one per victory of the ladder).
    Each one is put together from drawn parts in the same style (round shapes, thick dark outline, flat colours,
    the eyes and mouths of index.html: mEye, mMouth, mix, SW, OL), from one line of SPEC below:
      shape colour eyes head arms legs pattern extras
-   They grow and get fiercer level after level: eyebrows, yellow eyes, more teeth; a crowned chief at
-   monsters 20, 30 and 40, an emperor at 43. Names: NAMES2 (dictation: one list per language).
+   They grow and get fiercer level after level: eyebrows, yellow eyes, more teeth; crowned chiefs and an emperor last. Names: NAMES2 (dictation: one list per language).
    Used by monsterSVG() and monsterName() in index.html; without this file the old variants come back. */
 (function(){
 const f=v=>(+v).toFixed(1);
@@ -116,7 +115,7 @@ const ex={
  hail:()=>[[20,30],[36,12],[140,20],[150,48],[128,6]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#E0F2FE" stroke="${OL}" stroke-width="1.8"/>`).join(''),
  stars:()=>[[16,24,6],[148,18,5],[150,100,4],[10,96,4]].map(([x,y,r])=>`<path d="${star5(x,y,r,r*.45)}" fill="#FDE047" stroke="${OL}" stroke-width="1"/>`).join('')};
 
-/* One line per monster, from monster 11 (level 10) to 43 (level 42). Bosses: 20, 30, 40 and 43. */
+/* One line per monster, in order from the weakest to the fiercest (index.html spreads the ten drawn by hand among them). */
 const SPEC={
  maths:[
   'hexa #F59E0B 2 horns stick stub sym:6 -','ball #38BDF8 1 antennae none stub sym:+ floaters:+','tri #F472B6 3 pointy stick claw sym:3 -',
@@ -129,7 +128,8 @@ const SPEC={
   'cloud #60A5FA 2 antennae stick stub sym:= floaters:+','box #F43F5E 2 horns claw claw sym:− -','box #A855F7 2 ears stick stub grid floaters:×',
   'spiky #FACC15 3 none none stub dots floaters:0','hexa #14B8A6 2 horns wings claw sym:12 -','ball #E879F9 2 horn1 stick stub spiral -',
   'pear #FB923C 2 antennae stick claw ruler -','ball #FEF3C7 2 antennae stick stub clock -','diamond #7C3AED 3 crownS wings claw sym:x aura,cape',
-  'drop #DB2777 2 horns wings claw sym:√ -','box #312E81 2 spikes claw claw dice aura','star #6D28D9 3 crownB wings claw sym:∞ aura,cape,stars'],
+  'drop #DB2777 2 horns wings claw sym:√ -','box #312E81 2 spikes claw claw dice aura','hexa #BE185D 3 spikes wings claw sym:∑ aura','diamond #0F172A 2 horns claw claw grid bolt','star #B91C1C 2 horn1 wings claw sym:% aura',
+  'spiky #4C1D95 3 horns wings claw sym:√ stars','box #111827 3 crownS wings claw dice aura,cape','star #6D28D9 3 crownB wings claw sym:∞ aura,cape,stars'],
  science:[
   'spiky #F472B6 1 none none none spots -','cloud #86EFAC 2 none none none spots bubbles','bean #B45309 2 antennae stick spider stripes -',
   'egg #F9A8D4 2 antennae bwings stub spots -','drop #22D3EE 2 antennae bwings none stripes -','ball #FDE047 2 flower stick stub spots -',
@@ -141,7 +141,8 @@ const SPEC={
   'box #94A3B8 2 antennae panels none grid -','rock #78716C 2 flame none none craters trail','rock #D6D3D1 2 spikes stick claw spiral -',
   'bean #16A34A 2 spikes stick claw belly tail','diamond #67E8F9 2 crystals stick stub shine -','can #F43F5E 1 antennae claw wheels grid bolt',
   'ball #1E1B4B 2 none none none stars ring,aura','star #F97316 2 none none none none aura,stars','rock #57534E 3 crownS claw stub craters aura,cape',
-  'spiky #A855F7 3 horns wings claw stars aura','star #22D3EE 3 horns wings claw none bolt,aura','ball #312E81 3 crownB wings claw stars ring,aura,cape'],
+  'spiky #A855F7 3 horns wings claw stars aura','star #22D3EE 3 horns wings claw none bolt,aura','star #DB2777 3 horns wings claw stars aura','can #DC2626 2 horns claw wheels grid bolt,aura','spiky #22D3EE 3 mohawk wings claw none bolt',
+  'pear #7C3AED 3 flask wings claw spots bubbles,aura','ball #0F172A 3 crownS wings claw stars ring,aura,cape','ball #312E81 3 crownB wings claw stars ring,aura,cape'],
  geo:[
   'rock #A8A29E 2 none none stub cracks -','egg #FDBA74 2 antennae none none none shell','ghost #22C55E 2 sprout fins none none bubbles',
   'bean #FCD34D 2 none none none dunes -','pear #84CC16 2 palm stick stub belly -','box #BAE6FD 2 none stick stub shine -',
@@ -153,7 +154,8 @@ const SPEC={
   'rock #EA580C 2 horns stick claw stripes -','diamond #A78BFA 2 crystals stick claw cracks -','ball #2DD4BF 2 palm fins none waves -',
   'pear #92400E 2 sprout leafy stub stripes -','tri #166534 2 spikes leafy claw scales -','cloud #34D399 2 none none none stars aura,stars',
   'rock #DC2626 2 flame claw claw cracks aura','ball #22C55E 2 horns stick stub continents -','ghost #1D4ED8 3 crownS fins tentacles waves cape,bubbles',
-  'bean #14B8A6 3 crystals wings claw spots -','tri #64748B 3 snow claw claw cracks aura','ball #16A34A 3 crownB wings claw continents ring,aura,cape'],
+  'bean #14B8A6 3 crystals wings claw spots -','tri #64748B 3 snow claw claw cracks aura','rock #7C2D12 3 horns claw claw cracks aura','cloud #475569 3 mohawk wings none none bolt,aura','diamond #BAE6FD 3 crystals wings claw shine floaters:❄',
+  'tri #B91C1C 3 flame wings claw cracks aura','ghost #1E3A8A 3 crownS wings tentacles waves cape,bolt','ball #16A34A 3 crownB wings claw continents ring,aura,cape'],
  // dictation monsters wear their language's hat: no crown on them
  dictee:[
   'egg #2DD4BF 2 none stick stub sym:é -','drop #5EEAD4 2 none none stub sym:, -','ball #F59E0B 2 ears stick stub sym:ç -',
@@ -166,36 +168,37 @@ const SPEC={
   'diamond #0EA5E9 2 horns stick claw sym:K -','tri #E11D48 2 spikes stick claw sym:! -','bean #A3E635 2 antennae stick spider stripes -',
   'cloud #FDE68A 2 none none none none speech:«_»','box #8B5CF6 2 spikes stick stub ruled -','star #14B8A6 2 horn1 wings claw sym:? -',
   'pear #F59E0B 2 pointy stick stub none waves,speech:OH_!','can #DC2626 2 spikes claw stub drum notes','diamond #0F766E 3 horns wings claw sym:A cape,aura',
-  'spiky #EA580C 3 horns stick claw none notes,waves','tri #BE123C 3 spikes wings claw sym:!! bolt,waves','star #134E4A 3 horn1 wings claw sym:Ω aura,cape,stars']};
+  'spiky #EA580C 3 horns stick claw none notes,waves','tri #BE123C 3 spikes wings claw sym:!! bolt,waves','cloud #C2410C 3 horns wings claw none speech:BLA_!,waves','box #475569 3 spikes claw claw sym:X bolt','hexa #7E22CE 3 horn1 wings claw sym:Z aura,notes',
+  'spiky #B91C1C 3 horns wings claw none bolt,waves,aura','diamond #1E293B 3 spikes wings claw sym:!? aura,cape','star #134E4A 3 horn1 wings claw sym:Ω aura,cape,stars']};
 
 const NAMES2={
  maths:['Hexagor','Plusbulle','Triplouf','Dézinzin','Étoilix','Divizou','Pourcentor','Zérovo','Fractionnette','Capitaine Compas',
   'Règlemine','Pairimpair','Multiplix','Calculodon','Losangor','Cylindrok','Pistache-Pi','Équerrex','Demi-Lune','Général Géomètre',
   'Chiffrozaure','Sommator','Soustracto','Tablix','Millionix','Dodécator','Spiralix','Kilomètrus','Horlogor','Amiral Algèbre',
-  'Hyperbolix','Gigacube','Empereur Calculus'],
+  'Hyperbolix','Gigacube','Sigmator','Théorémus','Exponentor','Algorithmor','Duc Diviseur','Empereur Calculus'],
  science:['Virussou','Amibor','Fourmidable','Papillor','Libellor','Pollenix','Grêlor','Prismor','Aimantor','Capitaine Microscope',
   'Atomix','Moléculor','Robotik','Engrenor','Fiolor','Bulleur','Électrix','Lunor','Cométor','Général Galaxie',
   'Nébulor','Satellix','Météorix','Fossilor','Dinosaurus','Cristallix','Laserus','Gravitor','Novastor','Amiral Astéro',
-  'Quasarix','Pulsator','Empereur Univers'],
+  'Quasarix','Pulsator','Supernovix','Magnétor','Plasmator','Chimérix','Duc Galactique','Empereur Univers'],
  geo:['Galetou','Coquillor','Algueron','Dunor','Palmiflor','Glaçonnet','Flocor','Corailleur','Mangrovor','Capitaine Boussole',
   'Méduzon','Banquisor','Lianor','Cascador','Geyserix','Avalanchor','Vaguelor','Désertor','Oasix','Général Glacier',
   'Fjordor','Canyonix','Stalactor','Atollix','Baobabor','Séquoïor','Aurorix','Magmator','Continentor','Amiral Océan',
-  'Archipélor','Himalayor','Empereur Planétaire'],
+  'Archipélor','Himalayor','Séismor','Typhonix','Glaciator','Volcanaute','Duc des Tempêtes','Empereur Planétaire'],
  dictee:['Accentor','Virgulon','Cédillou','Trémolo','Majuscor','Apostrofou','Pointillé','Homophonix','Muettor','Capitaine Grimoire',
   'Syllabus','Conjugator','Plurielix','Accordéon','Rimailleur','Alphabête','Gribouillor','Ratureur','Dicodingue','Général Grammaire',
   'Voyellor','Consonnix','Ponctuor','Tiretix','Guillemor','Paragraphon','Orthographix','Hurlemot','Tintamarre','Amiral Alphabet',
-  'Charivari','Raffutor','Empereur Vocabulus'],
+  'Charivari','Raffutor','Bavardor','Orthogrognon','Dictatrix','Tonitruor','Duc Brouhaha','Empereur Vocabulus'],
  en:['Accento','Commaroo','Squiggle','Dotty','Capitalor','Apostrophus','Dot-a-lot','Homophonix','Silentium','Captain Spellbook',
   'Syllablob','Verbinator','Pluralizer','Squeezebox','Rhymezilla','Alphabeast','Scribbler','Eraserus','Dictionutty','General Grammar',
   'Vowelor','Consonox','Punctuor','Hyphenator','Quotus','Paragrump','Spellosaurus','Hollerword','Din-a-saur','Admiral Alphabet',
-  'Racketron','Ruckus','Emperor Vocabulus'],
+  'Racketron','Ruckus','Blabberon','Grumpspell','Dictatrix','Thunderword','Duke Hubbub','Emperor Vocabulus'],
  zh:['小点点 (xiǎo diǎndiǎn)','逗号怪 (dòuhào guài)','句号球 (jùhào qiú)','拼音精 (pīnyīn jīng)','声调王子 (shēngdiào wángzǐ)','偏旁怪 (piānpáng guài)','笔画虫 (bǐhuà chóng)','同音怪 (tóngyīn guài)','错字精 (cuòzì jīng)','字典队长 (zìdiǎn duìzhǎng)',
   '音节怪 (yīnjié guài)','部首兽 (bùshǒu shòu)','生字龙 (shēngzì lóng)','手风琴怪 (shǒufēngqín guài)','押韵怪 (yāyùn guài)','字母兽 (zìmǔ shòu)','涂鸦怪 (túyā guài)','橡皮怪 (xiàngpí guài)','词语迷 (cíyǔ mí)','语法将军 (yǔfǎ jiāngjūn)',
   '元音怪 (yuányīn guài)','辅音怪 (fǔyīn guài)','标点兽 (biāodiǎn shòu)','横线怪 (héngxiàn guài)','引号怪 (yǐnhào guài)','段落怪 (duànluò guài)','写字龙 (xiězì lóng)','大嗓门 (dà sǎngmén)','吵翻天 (chǎo fāntiān)','汉字司令 (hànzì sīlìng)',
-  '叮叮当 (dīngdīngdāng)','轰隆隆 (hōnglōnglōng)','汉字皇帝 (hànzì huángdì)']};
+  '叮叮当 (dīngdīngdāng)','轰隆隆 (hōnglōnglōng)','大话精 (dàhuà jīng)','错别字王 (cuòbiézì wáng)','听写魔王 (tīngxiě mówáng)','雷声怪 (léishēng guài)','喧闹公爵 (xuānnào gōngjué)','汉字皇帝 (hànzì huángdì)']};
 NAMES2.fr=NAMES2.dictee;
 
-const COUNT=33;
+const COUNT=38;
 /* The monster at level L (10 to 42) of a category: {body, col, hat:[x,y,size]} (hat: where a dictation hat sits). */
 function draw(cat,L,g){const i=L-10,line=(SPEC[cat]||SPEC.maths)[i];if(!line)return null;
  const [shape,col,eyes,head,arm,leg,pat,extra]=line.split(' '),ne=+eyes||2,s=1+i/32*.22,H=80*s,t=142-H,w=40*s;

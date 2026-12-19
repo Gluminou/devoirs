@@ -1,8 +1,8 @@
 {
-  "v": "202612190518",
-  "version": "4.15.0",
+  "v": "202612190529",
+  "version": "4.16.0",
   "date": "2026-12-19",
   "notes": [
-    "Maths : tout le programme CE1 et CE2 ajouté peu à peu (centimes, fractions, longueurs, masses, partages, multiplication posée, division, périmètre), sans mur entre les niveaux"
+    "Chaque victoire débloque quelque chose jusqu'au 48e monstre : 5 récompenses et 5 monstres de plus par catégorie."
   ]
 }

@@ -45,6 +45,13 @@ jobs:
           npm install --no-save 'playwright@^1'
           npx playwright install --with-deps chromium
 
+      # Chaque victoire débloque quelque chose (Glums, 19 décembre 2026) : l'échelle des
+      # déblocages doit couvrir le plus grand nombre de victoires des maths et de la dictée,
+      # il faut un monstre par niveau, et chaque récompense de l'échelle doit être dessinée.
+      # (Géographie et science : tools/check-content.mjs, avec le contenu privé.)
+      - name: Une récompense et un monstre pour chaque victoire
+        run: node tools/check-ladder.mjs
+
       # Syntaxe de tous les .js et .json, concordance entre la version
       # embarquée et version.json, puis chargement réel de index.html dans
       # Chromium : toute exception JavaScript ou tout fichier du dépôt

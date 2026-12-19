@@ -1,0 +1,48 @@
+// Every victory must unlock something (Glums, 2026-12-19). Fails when a category can have more victories than the
+// unlock ladder, or more levels than there are monsters, or when the ladder names a reward that is not drawn.
+//   node tools/check-ladder.mjs [content.json]
+// Without content.json (it lives in the private repo Gluminou/devoirs-data) geography and science are not checked;
+// tools/check-content.mjs checks them before the content goes there.
+import { chromium } from 'playwright';
+import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+
+const root = resolve(new URL('..', import.meta.url).pathname);
+const b = await chromium.launch();
+const p = await b.newPage();
+await p.goto(pathToFileURL(resolve(root, 'index.html')).href);
+const G = await p.evaluate(() => ({
+  ladder: LADDER, mathsLevels: 1 + Math.max(...Object.values(MSTEPS).flat().map(s => s[0])),
+  dicteeLevels: NLADDER.length, dicteeLangs: Object.keys(DNAMES).length,
+  monsters: MON_HAND.length + (window.MON2 ? window.MON2.count : 0),
+  have: Object.fromEntries(['maths', 'dictee', 'geo', 'science'].map(c => [c, {
+    A: EQUIP[c].length, O: EQUIP[c].length, C: (SHOES[c] || []).length, R: (ROBES[c] || []).length,
+    F: (PETS[c] || []).length, G: (PETS[c] || []).length, T: (THEMES[c] || []).length,
+    S: ((window.STK || {})[c] || []).length, D: ((window.DECOR || {})[c] || []).length }]))
+}));
+await b.close();
+
+const N = G.ladder.length, bad = [];
+const most = { maths: G.mathsLevels, dictee: G.dicteeLevels * G.dicteeLangs };
+const file = process.argv[2];
+if (file) {
+  const C = JSON.parse(readFileSync(file, 'utf8'));
+  most.geo = ((C.geo || {}).levels || []).length;
+  most.science = new Set(((C.science || {}).questions || []).map(q => q.lvl)).size;
+}
+for (const [c, n] of Object.entries(most)) {
+  if (n > N) bad.push(`${c}: ${n} victories possible, the ladder has ${N} unlocks`);
+  const lv = c === 'dictee' ? G.dicteeLevels : n;
+  if (lv > G.monsters) bad.push(`${c}: ${lv} levels, only ${G.monsters} monsters`);
+}
+if (G.monsters < N) bad.push(`${G.monsters} monsters for a ladder of ${N}`);
+for (const [c, h] of Object.entries(G.have)) G.ladder.forEach((e, i) => {
+  const k = e[0], j = +e.slice(1);
+  if (!(k in h)) bad.push(`ladder ${i + 1}: unknown kind ${e}`);
+  else if (j >= h[k]) bad.push(`${c}, victory ${i + 1}: ${e} is not drawn (${h[k]} of kind ${k})`);
+});
+const dup = G.ladder.filter((e, i) => G.ladder.indexOf(e) !== i);
+if (dup.length) bad.push('ladder: twice ' + dup.join(', '));
+if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
+console.log(`Ladder: ${N} unlocks, ${G.monsters} monsters; most victories: ${Object.entries(most).map(([c, n]) => c + ' ' + n).join(', ')}.`);
