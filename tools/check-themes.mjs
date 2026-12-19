@@ -1,7 +1,9 @@
-// Glums' rule (19 December 2026), for every theme, now and future: a theme plays on the BACKGROUND.
-// On a phone and on an iPad, for each of the THEMES, fails when the band at the top or the ground at the bottom
-// takes more than its share of the screen, comes in front of the page, or is drawn blown up with the screen's
-// width (a drawing must keep the same proportions everywhere: "slice" or "none" is refused once laid out).
+// Glums' rules (19 December 2026), for every theme, now and future: a theme stays discreet, and it is a FRAME in
+// front of the page (14:47): the band at the top and the ground at the bottom are drawn over the page, but the page
+// keeps their height free and its sticky panels stick under the band, so at rest nothing is hidden.
+// On a phone, an iPad (both ways) and a computer, for each of the THEMES, fails when the band or the ground takes
+// more than its share of the screen, is not in front of the page, overlaps the page's reserved margins or its
+// sticky panels, or is drawn blown up with the screen's width ("slice" or "none" is refused once laid out).
 //   node tools/check-themes.mjs
 import { chromium } from 'playwright';
 import { pathToFileURL } from 'node:url';
@@ -18,11 +20,17 @@ for (const [name, [w, h]] of Object.entries(SCREENS)) {
     const out = [];
     for (const cat of Object.keys(THEMES)) THEMES[cat].forEach((T, i) => {
       window.themePreview = { cat, i }; themeOn = ''; applyTheme();
-      const dec = document.getElementById('decor'), wrap = document.querySelector('.wrap');
+      const fr = document.getElementById('tframe'), wrap = document.querySelector('.wrap'), ws = getComputedStyle(wrap);
       const z = e => parseInt(getComputedStyle(e).zIndex) || 0;
-      if (z(dec) >= z(wrap)) out.push(`${T.name}: the decor is not behind the page`);
+      if (!fr || z(fr) <= z(wrap)) out.push(`${T.name}: the band and the ground are not in front of the page`);
+      const bandH = fr.querySelector('.band') ? fr.querySelector('.band').getBoundingClientRect().height : 0;
+      const groundH = fr.querySelector('.ground') ? fr.querySelector('.ground').getBoundingClientRect().height : 0;
+      if (parseFloat(ws.paddingTop) < bandH) out.push(`${T.name}: the page starts under the band (${ws.paddingTop} < ${Math.round(bandH)}px)`);
+      if (parseFloat(ws.paddingBottom) < groundH) out.push(`${T.name}: the page ends under the ground (${ws.paddingBottom} < ${Math.round(groundH)}px)`);
+      for (const c of ['arena', 'albtop', 'wrdme']) { const e = document.createElement('div'); e.className = c; wrap.appendChild(e);
+        if (parseFloat(getComputedStyle(e).top) < bandH - 0.5) out.push(`${T.name}: the sticky .${c} sticks under the band`); e.remove(); }
       for (const k of ['band', 'ground']) {
-        const el = dec.querySelector('.' + k); if (!el) continue;
+        const el = fr.querySelector('.' + k); if (!el) continue;
         const bh = el.getBoundingClientRect().height;
         if (bh > innerHeight * MAX[k] + 1) out.push(`${T.name}: ${k} ${Math.round(bh)}px high, more than ${MAX[k] * 100} % of the screen`);
         el.querySelectorAll(':scope > svg').forEach(s => {
@@ -41,4 +49,4 @@ for (const [name, [w, h]] of Object.entries(SCREENS)) {
 }
 await b.close();
 if (bad.length) { console.error('Themes must stay in the background (Glums):\n  - ' + bad.join('\n  - ')); process.exit(1); }
-console.log(`Themes: ${Object.keys(SCREENS).length} screens checked, every band and ground stays small, behind the page, unstretched.`);
+console.log(`Themes: ${Object.keys(SCREENS).length} screens checked, every band and ground stays small, in front of the page with its room kept free, unstretched.`);
