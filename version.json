@@ -1,8 +1,8 @@
 {
-  "v": "202612191704",
-  "version": "4.29.1",
+  "v": "202612191708",
+  "version": "4.29.2",
   "date": "2026-12-20",
   "notes": [
-    "Nouveau look (essai) : reflet propre sur le côté gauche de la robe, pour toutes les couleurs (Glums)"
+    "Nouveau look (essai) : les images du personnage sont rechargées à chaque mise à jour (l'iPad gardait l'ancienne robe en cache)"
   ]
 }

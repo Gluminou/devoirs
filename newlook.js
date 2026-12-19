@@ -55,10 +55,12 @@ const DRESS='M46.5 86.5 Q60 92 73.5 86.5 L78.5 89.5 L89.5 123.5 Q60 132 30.5 123
    (white = the base colour) tinted with her colours through a colour matrix, -fixed holds outline, eyes, mouth,
    blush and shoes, -light the highlights. Wardrobe items, expressions and arm movements are not drawn yet (next steps). */
 const PERSO={x:11.5,y:26.3,w:97,h:129.5};
+// bump when the images of art/perso change: the iPad keeps old images with the same name in its cache otherwise
+const PERSO_V='4.29.2';
 const hex=c=>{c=String(c||'#888').replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(c.slice(i,i+2),16)/255)};
 const tint=(id,c)=>{const [r,g,b]=hex(c);return `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${r.toFixed(3)} 0 0 0 0 0 ${g.toFixed(3)} 0 0 0 0 0 ${b.toFixed(3)} 0 0 0 0 0 1 0"/></filter>`};
 const HAIRS=['long','couettes','queue','court','boucles'];
-function avatarImg(a,p){const id='nl'+(++uid),h=HAIRS.includes(a.hair)?a.hair:'long',I=k=>`art/perso/${h}-${k}.webp`,{x,y,w,h:hh}=PERSO;
+function avatarImg(a,p){const id='nl'+(++uid),h=HAIRS.includes(a.hair)?a.hair:'long',I=k=>`art/perso/${h}-${k}.webp?v=${PERSO_V}`,{x,y,w,h:hh}=PERSO;
  const im=(k,f)=>`<image href="${I(k)}" x="${x}" y="${y}" width="${w}" height="${hh}"${f?` filter="url(#${id}${f})"`:''}/>`;
  return `<svg viewBox="0 0 120 160" class="av nl" aria-hidden="true"><defs>${tint(id+'s',a.skin)}${tint(id+'c',a.hairColor)}${tint(id+'o',a.outfit)}<filter id="${id}w" x="-10%" y="-10%" width="120%" height="120%"><feMorphology in="SourceAlpha" operator="dilate" radius="2" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="w"/><feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
  <ellipse class="shd" cx="60" cy="154" rx="27" ry="4" fill="rgba(0,0,0,.14)"/>

@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.29.2",
+    "date": "2026-12-20",
+    "notes": [
+      "Nouveau look (essai) : les images du personnage sont rechargées à chaque mise à jour (l'iPad gardait l'ancienne robe en cache)"
+    ]
+  },
+  {
     "version": "4.29.1",
     "date": "2026-12-20",
     "notes": [
