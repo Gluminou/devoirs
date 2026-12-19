@@ -589,13 +589,13 @@ html.themed .top h1{text-shadow:0 2px 0 var(--bg),0 0 12px var(--bg)}
 .albtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px}
 .albtab{flex:none;border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;font-weight:800;font-size:15px;white-space:nowrap;display:flex;align-items:center;gap:6px}
 .albtab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.wrap:has(.alb),.wrap:has(.wrd){max-width:1500px}
-body:has(.alb),body:has(.wrd){padding-bottom:0}
-.alb{display:flex;flex-direction:column;gap:14px}
-.albtop{position:sticky;top:0;z-index:15;display:flex;flex-direction:column;gap:10px;background:var(--bg);padding:6px 0 10px;border-bottom:2px dashed var(--line)}
+.wrap:has(.alb){max-width:1500px}
+body:has(.alb){padding-bottom:0}
+.alb{display:flex;flex-direction:column;gap:14px;padding-bottom:60px}
+.albtop{position:sticky;top:0;z-index:15;margin-inline:-10px;display:flex;flex-direction:column;gap:10px;background:var(--bg);padding:6px 10px 10px;border-bottom:2px dashed var(--line)}
 .alblist{display:flex;flex-direction:column;gap:12px}.alblist .sect,.alblist .note{margin:0}
 @media (orientation:landscape) and (min-width:760px){.alb{display:grid;grid-template-columns:minmax(0,calc((100svh - 240px) * 4 / 3)) minmax(250px,1fr);align-items:start;gap:20px}
- .albtop{top:8px;border-bottom:0;padding:0}.alblist{position:sticky;top:8px;max-height:calc(100svh - 16px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px}.albtop .albpage{width:100%;min-width:0}.alblist .decs{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
+ .albtop{top:8px;border-bottom:0;padding:0;margin-inline:0}.alblist{position:sticky;top:8px;max-height:calc(100svh - 16px);overflow-y:auto;overscroll-behavior:contain;padding:0 4px 90px 0}.albtop .albpage{width:100%;min-width:0}.alblist .decs{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
 .albpage{position:relative;width:min(100%,calc((100svh - 420px) * 4 / 3));min-width:min(100%,320px);aspect-ratio:4/3;margin:0 auto;border-radius:18px;overflow:hidden;border:3px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.15);touch-action:none;user-select:none;-webkit-user-select:none}
 .albhint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;width:80%;text-align:center;font-weight:800;color:#2A2340;background:rgba(255,255,255,.8);border-radius:14px;padding:10px 12px}
 .pst{position:absolute;aspect-ratio:1;cursor:grab;touch-action:none}
@@ -607,7 +607,7 @@ body:has(.alb),body:has(.wrd){padding-bottom:0}
 .albtab.add{font-size:15px;padding:8px 14px}
 .albtools.off{opacity:.35;pointer-events:none}
 .tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px}
-.tst{border:0;background:var(--paper);border-radius:16px;padding:8px;aspect-ratio:1;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tst{border:0;background:var(--paper);border-radius:16px;padding:8px;aspect-ratio:1;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .tst:active{transform:scale(.94)}
 .ghost{position:fixed;z-index:300;width:90px;height:90px;transform:translate(-50%,-50%) rotate(-6deg) scale(1.1);pointer-events:none}
 /* the sticker reveal: a sheet, the sticker peels off and sticks */
@@ -641,12 +641,10 @@ body:has(.alb),body:has(.wrd){padding-bottom:0}
 @keyframes posterswing{0%,100%{transform:rotate(0)}30%{transform:rotate(1.6deg)}70%{transform:rotate(-1.2deg)}}
 .wrd{display:flex;flex-direction:column;gap:14px}
 .wrdme{position:sticky;top:0;z-index:15;display:flex;align-items:center;gap:14px;background:var(--bg);padding:6px 0 10px;border-bottom:2px dashed var(--line)}
-.wrdme #bigme{width:min(46vw,calc(36svh * .75));flex:none}.wrdme #bigme svg{width:100%;height:auto;display:block}
+.wrdme{justify-content:center;margin-inline:-10px;padding-inline:10px}.wrdme #bigme{width:min(46vw,calc(36svh * .75));flex:none}.wrdside{max-width:300px}.wrdme #bigme svg{width:100%;height:auto;display:block}
 .wrdside{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left}.wrdside .catline{margin:0;text-align:left;font-size:clamp(15px,3.8vw,18px)}
 .wrdside .btn{margin:0}
 .wrdlist{display:flex;flex-direction:column;gap:14px}
-@media (min-width:700px){.wrd{display:grid;grid-template-columns:min(40vw,calc((100svh - 190px) * .75),460px) 1fr;align-items:start;gap:24px}
- .wrdme{flex-direction:column;align-items:center;top:8px;border-bottom:0;padding:0}.wrdlist{position:sticky;top:8px;max-height:calc(100svh - 16px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px}.wrdme #bigme{width:100%}.wrdside{align-items:center;text-align:center}.wrdside .catline{text-align:center}}
 /* the reveal: one scene per kind of unlock. --c is the moment the prize shows */
 .reveal{--c:1.25s}
 .reveal.k-shoes{--c:.95s}.reveal.k-robe{--c:1s}.reveal.k-gold{--c:1.3s}.reveal.k-pet{--c:2.35s}.reveal.k-grow{--c:1.7s}.reveal.k-theme{--c:1.35s}
@@ -2731,6 +2729,7 @@ function albumScreen(pageId){header('Mon album','#');let A=albumGet(),pi=Math.ma
   const mv=ev=>{if(!ghost&&Math.hypot(ev.clientX-x0,ev.clientY-y0)>8){ghost=document.createElement('div');ghost.className='ghost';ghost.innerHTML=`<span class="stk">${stickerArt(k)}</span>`;document.body.appendChild(ghost)}
    if(ghost){ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px'}};
   const up=ev=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);
+   if(ev.type==='pointercancel'){if(ghost)ghost.remove();return}
    if(ghost){ghost.remove();const r=P.getBoundingClientRect();if(ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom)place(k,(ev.clientX-r.left)/r.width*100,(ev.clientY-r.top)/r.height*100)}
    else place(k,40+Math.random()*20,40+Math.random()*20)};
   window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}));
@@ -2867,9 +2866,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.8.1";
+const APP_RELEASE="4.8.2";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612190444";
+const APP_VERSION="202612190446";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
