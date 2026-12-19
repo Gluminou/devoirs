@@ -1,8 +1,8 @@
 {
-  "v": "202612191733",
-  "version": "4.30.0",
+  "v": "202612191737",
+  "version": "4.30.1",
   "date": "2026-12-20",
   "notes": [
-    "Nouveau look (essai), étape 2 : la garde-robe de maths (accessoires, robes, chaussures) et les visages content et triste, dessinés par l'IA"
+    "App plus fluide : le personnage du Nouveau look est peint une seule fois en une image ; il ne flotte plus sur l'accueil (Glums)"
   ]
 }

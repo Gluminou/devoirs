@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.30.1",
+    "date": "2026-12-20",
+    "notes": [
+      "App plus fluide : le personnage du Nouveau look est peint une seule fois en une image ; il ne flotte plus sur l'accueil (Glums)"
+    ]
+  },
+  {
     "version": "4.30.0",
     "date": "2026-12-20",
     "notes": [

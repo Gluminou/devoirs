@@ -688,6 +688,8 @@ body:has(.alb){padding-bottom:0}
 .moi .tile b,.tiles.acts .tile b,.moihero .mhname{font-size:var(--tb,22px)}
 .moi .tile small,.tiles.acts .tile small{font-size:var(--ts,14px)}
 .moihero:active .mhav{transform:translateY(2px)}
+/* the home character stands still (Glums 17:35: it floated up and down) */
+.moihero .mascot .bd,.moihero .mascot .shd{animation:none!important}
 .decs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .dec{border:3px solid transparent;background:var(--paper);border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:4px;align-items:center;font:inherit;color:inherit}
 .dec[aria-pressed="true"]{border-color:var(--accent)}
@@ -3369,9 +3371,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.30.0";
+const APP_RELEASE="4.30.1";
 const APP_DATE="2026-12-20";
-const APP_VERSION="202612191733";
+const APP_VERSION="202612191737";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

@@ -65,18 +65,57 @@ const HAIRS=['long','couettes','queue','court','boucles'];
 // when the item hides part of her (a hand closing on a wand)}. '@happy' and '@sad' are the faces of the corner mascot.
 const ITEMS2={"la baguette magique":{"k":"maths-e0","slot":"rhand","over":["skin","fixed"],"cut":1},"le chapeau de magicienne":{"k":"maths-e1","slot":"head","over":["skin","hair","fixed"],"cut":1},"le grimoire des nombres":{"k":"maths-e2","slot":"lhand","over":["skin","fixed"]},"le collier étoile":{"k":"maths-e3","slot":"neck","over":["skin","dress","fixed"]},"la cape étoilée":{"k":"maths-e4","slot":"back","under":["skin","hair","fixed"],"over":["skin","hair","dress","fixed"]},"la boule de cristal":{"k":"maths-e5","slot":"lhand","over":["skin","fixed"],"cut":1},"les lunettes étoilées":{"k":"maths-e6","slot":"face","over":["skin","fixed"]},"la robe étoilée":{"k":"maths-r0","slot":"robe","over":["skin","fixed"]},"la robe clair de lune":{"k":"maths-r1","slot":"robe","over":["skin","fixed"]},"la robe des comètes":{"k":"maths-r2","slot":"robe","over":["skin","fixed"]},"la robe de grande magicienne":{"k":"maths-r3","slot":"robe","over":["skin","fixed"]},"les bottines pointues":{"k":"maths-s0","slot":"shoes","over":["skin","fixed"]},"les chaussons étoilés":{"k":"maths-s1","slot":"shoes","over":["skin","fixed"]},"les bottes de lune":{"k":"maths-s2","slot":"shoes","over":["skin","fixed"]},"les souliers magiques":{"k":"maths-s3","slot":"shoes","over":["skin","fixed"],"cut":1},"@happy":{"k":"face-happy","slot":"expr","over":["skin","fixed"]},"@sad":{"k":"face-sad","slot":"expr","over":["skin","fixed"]}};
 const ORDER=['robe','shoes','back','body','neck','expr','face','head','lhand','rhand'];
+// 4.30.1 (Glums 17:35, « l'application commence à ramer »): the layers are painted ONCE into one picture per look
+// (hairstyle, colours, worn items), with its white sticker outline, on a canvas; the SVG then shows a single image
+// (three of them: neutral, happy, sad faces, toggled by the .n/.h/.s classes like before). No SVG filter is left on
+// the animated character. Until a look is ready (first time it is seen) the layers are shown as before, then swapped.
+const CW=740,CH=854,LOOKS=new Map(),PICS=new Map();
+const pic=src=>{if(!PICS.has(src))PICS.set(src,new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=src}));return PICS.get(src)};
+const canvas=()=>{const c=document.createElement('canvas');c.width=CW;c.height=CH;return c};
+// a grey shading layer tinted with a colour (white = the colour itself), keeping the layer's own transparency
+async function tinted(src,col){const i=await pic(src),c=canvas(),g=c.getContext('2d');g.drawImage(i,0,0,CW,CH);
+ g.globalCompositeOperation='multiply';g.fillStyle=col;g.fillRect(0,0,CW,CH);g.globalCompositeOperation='destination-in';g.drawImage(i,0,0,CW,CH);return c}
+async function paint(ctx,list){for(const [src,col] of list){ctx.drawImage(col?await tinted(src,col):await pic(src),0,0,CW,CH)}}
+// list of [src, colour or null] for a layer set of an item
+const itemLayers=(it,tag,a)=>(it[tag]||[]).map(k=>[`art/perso/item/${it.k}-${tag}-${k}.webp?v=${PERSO_V}`,{skin:a.skin,hair:a.hairColor,dress:a.outfit}[k]||null]);
+async function compose(a,h,worn,face){
+ const B=k=>`art/perso/${h}-${k}.webp?v=${PERSO_V}`,out=canvas(),o=out.getContext('2d');
+ // her body, with holes where an item hides part of her
+ const body=canvas(),bg=body.getContext('2d');
+ await paint(bg,[[B('skin'),a.skin],[B('hair'),a.hairColor],[B('dress'),a.outfit],[B('fixed')],[B('light')]]);
+ bg.globalCompositeOperation='destination-out';for(const it of worn)if(it.cut)bg.drawImage(await pic(`art/perso/item/${it.k}-cut.webp?v=${PERSO_V}`),0,0,CW,CH);bg.globalCompositeOperation='source-over';
+ const art=canvas(),g=art.getContext('2d');
+ for(const it of worn)await paint(g,itemLayers(it,'under',a));
+ g.drawImage(body,0,0);
+ for(const sl of ORDER){if(sl==='expr'){if(face)await paint(g,itemLayers(face,'over',a));continue}
+  for(const it of worn.filter(it=>it.slot===sl))await paint(g,itemLayers(it,'over',a))}
+ // white sticker outline: the silhouette in white, drawn around in a ring
+ const sil=canvas(),sg=sil.getContext('2d');sg.drawImage(art,0,0);sg.globalCompositeOperation='source-in';sg.fillStyle='#fff';sg.fillRect(0,0,CW,CH);
+ const R=12;for(let i=0;i<24;i++){const t=i/24*Math.PI*2;o.drawImage(sil,Math.cos(t)*R,Math.sin(t)*R)}for(let i=0;i<12;i++){const t=i/12*Math.PI*2;o.drawImage(sil,Math.cos(t)*R/2,Math.sin(t)*R/2)}
+ o.drawImage(art,0,0);
+ return new Promise(ok=>out.toBlob(b=>ok(b?URL.createObjectURL(b):out.toDataURL()),'image/png'))}
+function look(a,h,worn,faces){const key=[h,a.skin,a.hairColor,a.outfit,...worn.map(it=>it.k)].join('|');
+ if(!LOOKS.has(key)){const L={key,ready:null};LOOKS.set(key,L);
+  Promise.all([null,...faces].map(f=>compose(a,h,worn,f))).then(urls=>{L.ready=urls;
+   document.querySelectorAll(`g[data-nlk="${CSS.escape(key)}"]`).forEach(gr=>{gr.innerHTML=lookImgs(urls,faces)})}).catch(()=>{})}
+ return LOOKS.get(key)}
+const lookImgs=(urls,faces)=>{const {x,y,w,h:hh}=PERSO,im=u=>`<image href="${u}" x="${x}" y="${y}" width="${w}" height="${hh}"/>`;
+ return `<g class="n">${im(urls[0])}</g>`+faces.map((f,i)=>`<g class="${f.k==='face-happy'?'h':'s'}">${im(urls[i+1])}</g>`).join('')};
 function avatarImg(a,p){const id='nl'+(++uid),h=HAIRS.includes(a.hair)?a.hair:'long',I=k=>`art/perso/${h}-${k}.webp?v=${PERSO_V}`,{x,y,w,h:hh}=PERSO;
+ const worn=(p.names||[]).map(n=>ITEMS2[n]).filter(Boolean),faces=['happy','sad'].map(e=>ITEMS2['@'+e]).filter(Boolean);
+ const L=look(a,h,worn,faces);
+ const spk=`<g class="spk h"><path d="M10 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#F2A900"/></g>
+ <g class="spk h"><path d="M106 26l2.4 5.6 5.6 2.4-5.6 2.4-2.4 5.6-2.4-5.6-5.6-2.4 5.6-2.4z" fill="#FF7FA3"/></g>
+ <g class="spk h"><path d="M110 78l2 4.6 4.6 2-4.6 2-2 4.6-2-4.6-4.6-2 4.6-2z" fill="#4CC488"/></g>`;
+ if(L.ready)return `<svg viewBox="0 0 120 160" class="av nl" aria-hidden="true"><ellipse class="shd" cx="60" cy="154" rx="27" ry="4" fill="rgba(0,0,0,.14)"/>${spk}<g class="bd"><g data-nlk="${L.key}">${lookImgs(L.ready,faces)}</g></g>${p.pet||''}</svg>`;
+ // not painted yet: the layers, without the outline filter, swapped for the picture as soon as it is ready
  const im=(k,f)=>`<image href="${I(k)}" x="${x}" y="${y}" width="${w}" height="${hh}"${f?` filter="url(#${id}${f})"`:''}/>`;
  const T={skin:'s',hair:'c',dress:'o'},J=(it,tag)=>(it[tag]||[]).map(k=>`<image href="art/perso/item/${it.k}-${tag}-${k}.webp?v=${PERSO_V}" x="${x}" y="${y}" width="${w}" height="${hh}"${T[k]?` filter="url(#${id}${T[k]})"`:''}/>`).join('');
- const worn=(p.names||[]).map(n=>ITEMS2[n]).filter(Boolean),faces=['happy','sad'].map(e=>ITEMS2['@'+e]).filter(Boolean);
  const cuts=worn.filter(it=>it.cut);
  const over=ORDER.map(sl=>sl==='expr'?faces.map(f=>`<g class="${f.k==='face-happy'?'h':'s'}">${J(f,'over')}</g>`).join(''):worn.filter(it=>it.slot===sl).map(it=>J(it,'over')).join('')).join('');
- return `<svg viewBox="0 0 120 160" class="av nl" aria-hidden="true"><defs>${tint(id+'s',a.skin)}${tint(id+'c',a.hairColor)}${tint(id+'o',a.outfit)}<filter id="${id}w" x="-10%" y="-10%" width="120%" height="120%"><feMorphology in="SourceAlpha" operator="dilate" radius="2" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="w"/><feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter>${cuts.length?`<mask id="${id}m" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="200"><rect x="-20" y="-20" width="160" height="200" fill="#fff"/>${cuts.map(it=>`<image href="art/perso/item/${it.k}-cut.webp?v=${PERSO_V}" x="${x}" y="${y}" width="${w}" height="${hh}"/>`).join('')}</mask>`:''}</defs>
- <ellipse class="shd" cx="60" cy="154" rx="27" ry="4" fill="rgba(0,0,0,.14)"/>
- <g class="spk h"><path d="M10 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#F2A900"/></g>
- <g class="spk h"><path d="M106 26l2.4 5.6 5.6 2.4-5.6 2.4-2.4 5.6-2.4-5.6-5.6-2.4 5.6-2.4z" fill="#FF7FA3"/></g>
- <g class="spk h"><path d="M110 78l2 4.6 4.6 2-4.6 2-2 4.6-2-4.6-4.6-2 4.6-2z" fill="#4CC488"/></g>
- <g class="bd" filter="url(#${id}w)">${worn.map(it=>J(it,'under')).join('')}<g${cuts.length?` mask="url(#${id}m)"`:''}>${im('skin','s')}${im('hair','c')}${im('dress','o')}${im('fixed')}${im('light')}</g>${over}</g>${p.pet||''}</svg>`}
+ return `<svg viewBox="0 0 120 160" class="av nl" aria-hidden="true"><defs>${tint(id+'s',a.skin)}${tint(id+'c',a.hairColor)}${tint(id+'o',a.outfit)}${cuts.length?`<mask id="${id}m" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="200"><rect x="-20" y="-20" width="160" height="200" fill="#fff"/>${cuts.map(it=>`<image href="art/perso/item/${it.k}-cut.webp?v=${PERSO_V}" x="${x}" y="${y}" width="${w}" height="${hh}"/>`).join('')}</mask>`:''}</defs>
+ <ellipse class="shd" cx="60" cy="154" rx="27" ry="4" fill="rgba(0,0,0,.14)"/>${spk}
+ <g class="bd"><g data-nlk="${L.key}">${worn.map(it=>J(it,'under')).join('')}<g${cuts.length?` mask="url(#${id}m)"`:''}>${im('skin','s')}${im('hair','c')}${im('dress','o')}${im('fixed')}${im('light')}</g>${over}</g></g>${p.pet||''}</svg>`}
 // p: what avatarSVG worked out (L(slot), front, robe and shoe drawings, sleeve colour, which hands hold something, the familiar, golden items)
 function avatar(a,p){const id='nl'+(++uid),skin=a.skin,L=p.L;
  const foot=x=>`<path d="M${x-8.5} 151 Q${x-9} 143 ${x-0.5} 142.6 Q${x+8} 142.6 ${x+8.6} 151 Q${x} 153 ${x-8.5} 151Z" fill="#E5484D" ${O}/><path d="M${x-5.5} 145.6 Q${x-2} 144.2 ${x+1.5} 144.6" stroke="${HI}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
