@@ -1043,10 +1043,14 @@ const EQUIP={
    A an accessory, C shoes (chaussures), R a dress (robe), O an accessory turns to gold (or), F a familiar,
    G that familiar grows up, T a theme. The number is the index in the category's list.
    Written with Glums in the doc "Déblocages niveau par niveau"; familiars and themes are the rarest. */
+// Accessories she had before this ladder (devoirs.keep.<cat>) and that the ladder had not given her yet are taken out of
+// her ladder for that category, so that every victory still brings something new.
+const keepOf=cat=>Math.min(6,Math.max(0,Math.floor(+store.get('devoirs.keep.'+cat,0)||0)));
+function ladderOf(cat){const k=keepOf(cat);if(!k)return LADDER;const had=LADDER.slice(0,k);return LADDER.filter(e=>!(e[0]==='A'&&+e.slice(1)<k&&!had.includes(e)))}
 const LADDER=['A0','A1','C0','A2','F0','R0','A3','C1','A4','T0','R1','G0','A5','C2','F1','O0','R2','O1','C3','T1','O2','G1','O3','F2','R3','O4','G2','O5','T2'];
 const RARITY={A:1,C:1,R:1,O:1,G:2,F:3,T:3};
 // What the first v victories of a category brought. Accessories won before this ladder (devoirs.keep.<cat>) stay hers.
-function gearState(cat,v){v=v==null?wins(cat):v;const L=LADDER.slice(0,Math.max(0,v)),has=k=>L.filter(x=>x[0]===k).map(x=>+x.slice(1));
+function gearState(cat,v){v=v==null?wins(cat):v;const L=ladderOf(cat).slice(0,Math.max(0,v)),has=k=>L.filter(x=>x[0]===k).map(x=>+x.slice(1));
  const acc=has('A'),keep=Math.min(6,Math.max(0,Math.floor(+store.get('devoirs.keep.'+cat,0)||0)));for(let i=0;i<keep;i++)if(!acc.includes(i))acc.push(i);
  return{v,acc,gold:has('O'),shoes:has('C'),robes:has('R'),pets:has('F'),grown:has('G'),themes:has('T')}}
 const gearCount=cat=>gearState(cat).acc.length;
@@ -1176,7 +1180,7 @@ function myPets(){const l=[];Object.keys(PETS).forEach(cat=>{if(!CATS[cat])retur
 function myPet(){const ch=store.get('devoirs.pet',null);if(!ch)return null;return myPets().find(p=>p.cat===ch.cat&&p.i===ch.i)||null}
 
 // What the v-th victory of a category brings, to show and to say.
-function rewardOf(cat,v){const e=LADDER[v-1];if(!e)return null;const k=e[0],j=+e.slice(1),R={k,j,rare:RARITY[k]};
+function rewardOf(cat,v){const e=ladderOf(cat)[v-1];if(!e)return null;const k=e[0],j=+e.slice(1),R={k,j,rare:RARITY[k]};
  if(k==='A')return{...R,kind:'item',title:'Nouvel accessoire !',name:EQUIP[cat][j][0],say:'Nouvel accessoire : '+EQUIP[cat][j][0]+' !'};
  if(k==='C')return{...R,kind:'shoes',title:'Nouvelles chaussures !',name:SHOES[cat][j][0],say:'Nouvelles chaussures : '+SHOES[cat][j][0]+' !'};
  if(k==='R')return{...R,kind:'robe',title:'Nouvelle robe !',name:ROBES[cat][j][0],say:'Nouvelle robe : '+ROBES[cat][j][0]+' !'};
@@ -1706,6 +1710,9 @@ function eggSVG(cat){const c={maths:'#C4B5FD',dictee:'#FDBA74',geo:'#86EFAC',sci
  return `<svg viewBox="0 0 100 120" aria-hidden="true"><g class="egg-bottom"><path d="M12 66 Q12 116 50 116 Q88 116 88 66 L76 74 L64 62 L52 76 L40 62 L28 74 Z" fill="${c}" ${SW}/><circle cx="30" cy="96" r="5" fill="#fff" opacity=".6"/><circle cx="68" cy="100" r="4" fill="#fff" opacity=".6"/></g>
  <g class="egg-top"><path d="M12 66 Q10 6 50 6 Q90 6 88 66 L76 74 L64 62 L52 76 L40 62 L28 74 Z" fill="${c}" ${SW}/><circle cx="38" cy="30" r="6" fill="#fff" opacity=".6"/><circle cx="66" cy="44" r="5" fill="#fff" opacity=".6"/><circle cx="50" cy="20" r="3" fill="#fff" opacity=".6"/></g>
  <path class="egg-crack" d="M30 40 L38 48 L34 56 L44 60" fill="none" stroke="#2A2340" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+// Unlocks won but not yet shown (an app closed too soon, a victory on another device's old version): shown one after the other.
+function pendingReveals(){if(battle||$('reveal'))return;for(const c of Object.keys(CATS).filter(isShown)){const w=wins(c),s=+store.get('devoirs.seen.'+c,w);
+  if(w>s){store.set('devoirs.seen.'+c,s+1);if(rewardOf(c,s+1)){window._afterReveal=pendingReveals;gearReveal(c,s+1);return}}}}
 function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;
  // her first familiar follows her straight away; the next ones, if she says so
  let auto=false;if(r.kind==='pet'&&store.get('devoirs.pet',null)==null&&!myPet()){store.set('devoirs.pet',{cat,i:r.j});auto=true;companionCat=undefined;companion(cat)}const old=$('reveal');if(old)old.remove();const rare=r.rare===3,T=rare?3.2:r.kind==='grow'?2.6:1.9;
@@ -1744,7 +1751,7 @@ function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;
 // Called when a Test ends: next level if the monster fell, a line in the results either way.
 function battleEnd(ok,n,again,backTo,extra,lang){const b=battle;battle=null;arenaStop();if(b&&b.lang)lang=b.lang;const win=b&&b.dead,cat=b?b.cat:'maths',L=b?b.L:0;
  const before=wins(cat);if(win)store.set(lvlKey(cat,lang),L+1);const after=wins(cat);let rw=after>before?rewardOf(cat,after):null;
- if(rw&&rw.kind==='item'&&rw.j<(+store.get('devoirs.keep.'+cat,0)||0))rw=null; // she already had it before the ladder
+ if(after>before)store.set('devoirs.seen.'+cat,after); // the last victory whose unlock she has seen
  testDone(cat,ok,n,lang,L,win);sfx(win?'victory':'flee');mascot(win?'party':'wave');if(rw)setTimeout(()=>gearReveal(cat,after),900);
  view().innerHTML=`<div class="party end">${win?`<div class="ko-mon">${monsterSVG(L,cat,lang)}</div><h2>Victoire !</h2><p>Tu as battu ${esc(monsterName(L,cat,lang))}, le monstre du niveau ${L}.</p>`
    :`<div class="flee-mon">${monsterSVG(L,cat,lang)}</div><h2>Il s'est enfui !</h2><p>${esc(monsterName(L,cat,lang))} avait encore ${b?b.hp:0} points de vie. Il reviendra au prochain test : tu vas l'avoir !</p>`}
@@ -2284,9 +2291,9 @@ function runChoice(E,qs,test,cfg){const cat=cfg.cat;
 /* ---------- Mon personnage: her look, her outfits, the monsters she beat ---------- */
 const heroName=()=>String(store.get('devoirs.name','')||'').trim().slice(0,24);
 // Which victory brings a ladder entry ("F1" -> 15), to tell her when a locked familiar or theme comes.
-const atWin=e=>LADDER.indexOf(e)+1;
+const atWin=(e,c)=>ladderOf(c).indexOf(e)+1;
 // the victory that brings the next familiar (F) or theme (T) of a category, still to win (0: none left)
-const nextAt=(c,k)=>{const v=wins(c);const i=LADDER.findIndex((e,j)=>e[0]===k&&j>=v);return i<0?0:i+1};
+const nextAt=(c,k)=>{const v=wins(c);const i=ladderOf(c).findIndex((e,j)=>e[0]===k&&j>=v);return i<0?0:i+1};
 function persoScreen(){header(heroName()||'Mon personnage','#');let a=avatar();
  const save=()=>{store.set('devoirs.avatar',a);companionCat=undefined;companion('')};
  const cats=()=>Object.keys(CATS).filter(isShown);
@@ -2294,13 +2301,13 @@ function persoScreen(){header(heroName()||'Mon personnage','#');let a=avatar();
  // what she has first, then what is still hidden, in the order she will win them
  const order=l=>l.sort((x,y)=>(y.own-x.own)||(x.n-y.n)).map(x=>x.h).join('');
  const petPicks=()=>{const mine=myPets(),cur=myPet(),l=[];
-  cats().filter(c=>PETS[c]).forEach(c=>PETS[c].forEach((p,i)=>{const m=mine.find(x=>x.cat===c&&x.i===i),n=atWin('F'+i),nx=!m&&n===nextAt(c,'F');
+  cats().filter(c=>PETS[c]).forEach(c=>PETS[c].forEach((p,i)=>{const m=mine.find(x=>x.cat===c&&x.i===i),n=atWin('F'+i,c),nx=!m&&n===nextAt(c,'F');
    l.push({own:m?1:0,n,h:m?`<button class="pick" data-pet="${c}:${i}" aria-pressed="${!!cur&&cur.cat===c&&cur.i===i}"><span class="pimg">${petPicture(c,i,m.stage)}</span><b>${esc(p.short)}</b><small>${CATS[c].icon} ${m.stage>1?'a grandi !':esc(CATS[c].name)}</small></button>`
     :nx?`<button class="pick locked next" data-go="#${c}/test" aria-label="Combattre pour le gagner"><span class="pimg">${petPicture(c,i,1)}</span><b>Le prochain !</b><small>${CATS[c].icon} monstre ${n}</small></button>`
     :`<div class="pick locked"><span class="pimg">${petPicture(c,i,1)}</span><b>???</b><small>${CATS[c].icon} monstre ${n}</small></div>`})}));
   return `<button class="pick" data-pet="" aria-pressed="${!cur}"><span class="pimg"><span class="none">—</span></span><b>Aucun</b></button>`+order(l)};
  const themePicks=()=>{const cur=themeRef(),l=[];
-  cats().filter(c=>THEMES[c]).forEach(c=>THEMES[c].forEach((t,i)=>{const own=gearState(c).themes.includes(i),n=atWin('T'+i),nx=!own&&n===nextAt(c,'T');
+  cats().filter(c=>THEMES[c]).forEach(c=>THEMES[c].forEach((t,i)=>{const own=gearState(c).themes.includes(i),n=atWin('T'+i,c),nx=!own&&n===nextAt(c,'T');
    l.push({own:own?1:0,n,h:own?`<button class="pick" data-th="${c}:${i}" aria-pressed="${!!cur&&cur.cat===c&&cur.i===i}">${themeSwatch(c,i)}<b>${esc(t.name)}</b><small>${CATS[c].icon} ${esc(CATS[c].name)}</small></button>`
    :nx?`<button class="pick locked next" data-go="#${c}/test" aria-label="Combattre pour le gagner">${themeSwatch(c,i)}<b>Le prochain !</b><small>${CATS[c].icon} monstre ${n}</small></button>`
    :`<div class="pick locked">${themeSwatch(c,i)}<b>???</b><small>${CATS[c].icon} monstre ${n}</small></div>`})}));
@@ -2333,7 +2340,8 @@ function home(){header('Monstres Malins','');
    return `<button class="prow" data-go="#suivi/${c}"><b>${CATS[c].icon} ${esc(CATS[c].name)}</b><span>${catLevelLine(c)}</span><span>${t?`dernier test ${whenText(t.d)} : ${t.ok}/${t.n}`:'pas encore de test'}</span><span>${minutesWeek(c)} min cette semaine</span></button>`}).join('')}</div>
   <div class="pbtns"><button class="btn main" data-go="#suivi">📊 Suivi détaillé</button><button class="btn" data-go="#parents">⚙️ Réglages de la dictée</button><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs</button><button class="btn" data-go="#voix">🔊 Voix</button></div></details>`;
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
- const d=$('suivihome');if(d)d.addEventListener('toggle',()=>store.set('devoirs-local.suivi',d.open))}
+ const d=$('suivihome');if(d)d.addEventListener('toggle',()=>store.set('devoirs-local.suivi',d.open));
+ setTimeout(()=>{if(location.hash===''||location.hash==='#')pendingReveals()},700)}
 
 /* ---------- parents: detailed, school-like results ---------- */
 // Skills of the French programme (cycle 2, 2025) and what the questions of each theme practise.
@@ -2439,9 +2447,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.0.2";
+const APP_RELEASE="4.0.3";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612190134";
+const APP_VERSION="202612190144";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
@@ -2473,6 +2481,11 @@ window.addEventListener('storage',e=>{
    won stay hers: noted once in devoirs.keep.<category> (synced), and the ladder skips them when they come up. */
 (function(){try{if(store.get('devoirs.ladder',0)>=2)return;Object.keys(CATS).forEach(c=>{const w=wins(c);if(w>0)store.set('devoirs.keep.'+c,Math.min(6,w))});store.set('devoirs.ladder',2);
  companionCat=undefined;route()}catch(e){}})();
+// 4.0.3: the victories whose unlock was skipped in 4.0.0 to 4.0.2 (an accessory she already had) are shown again, with what
+// her ladder gives now. devoirs.seen.<cat> = the last victory whose unlock she has seen.
+(function(){try{if(store.get('devoirs.ladder',0)>=3)return;Object.keys(CATS).forEach(c=>{const w=wins(c),k=keepOf(c);let seen=w;
+  for(let v=k+1;v<=w;v++){const e=LADDER[v-1];if(e&&e[0]==='A'&&+e.slice(1)<k){seen=v-1;break}}
+  if(w>0)store.set('devoirs.seen.'+c,seen)});store.set('devoirs.ladder',3)}catch(e){}})();
 </script>
 <script src="updates.js"></script>
 </body>

@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.0.3",
+    "date": "2026-12-19",
+    "notes": [
+      "Chaque victoire débloque bien quelque chose : la victoire en dictée chinoise qui n'avait rien donné montre maintenant son déblocage (Écho, le chaton)."
+    ]
+  },
+  {
     "version": "4.0.2",
     "date": "2026-12-19",
     "notes": [
