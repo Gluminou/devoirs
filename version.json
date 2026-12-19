@@ -1,9 +1,9 @@
 {
-  "v": "202612190509",
-  "version": "4.13.0",
+  "v": "202612190513",
+  "version": "4.14.0",
   "date": "2026-12-19",
   "notes": [
-    "Maths et dictée calées sur le programme 2025 du CP au CE2, ses niveaux gardés",
-    "Maths : moitiés et doubles du CP, compléter à la dizaine, compter de 10 en 10, billets de 10, 20 et 50 €"
+    "Plus aucun mur entre deux niveaux : en maths, une plage ne double jamais plus d'un niveau à l'autre (39 niveaux du CP au CE2)",
+    "Dictée : paliers 300 et 3 000 ajoutés"
   ]
 }
