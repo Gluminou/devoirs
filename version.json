@@ -1,9 +1,9 @@
 {
-  "v": "202612191445",
-  "version": "4.24.0",
+  "v": "202612191449",
+  "version": "4.25.0",
   "date": "2026-12-19",
   "notes": [
-    "Accueil : ton personnage en grand à droite du bloc Moi, avec son familier ; Mon album et Ma garde-robe l'une sous l'autre à gauche",
-    "Touche ton personnage pour ouvrir Mon personnage ; plus de petit personnage dans le coin sur l'accueil"
+    "Album : les 16 décors redessinés, plus riches et plus détaillés, avec des choses qui bougent doucement (étoiles, poissons, grande roue, neige...)",
+    "Album : bouton rouge « Supprimer la page » (une page avec des stickers demande de toucher une deuxième fois, les stickers restent dans tes listes)"
   ]
 }

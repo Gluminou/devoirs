@@ -625,6 +625,7 @@ body:has(.alb){padding-bottom:0}
 .albtools .btn .ico{width:clamp(28px,8vw,38px);height:clamp(28px,8vw,38px)}
 .albtab .ico{width:22px;height:22px}
 .albtab.add{font-size:15px;padding:8px 14px}
+.delrow{display:flex;justify-content:flex-end;margin:4px 0 2px}.delrow .btn{display:flex;align-items:center;gap:6px}.delrow .ico{width:22px;height:22px}#delpage.sure{animation:delsure .5s ease-in-out 2}@keyframes delsure{50%{transform:scale(1.08)}}
 .albtools.off{opacity:.35;pointer-events:none}
 .tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px}
 .tst{border:0;background:var(--paper);border-radius:16px;padding:8px;aspect-ratio:1;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -3131,6 +3132,8 @@ const stickerPicture=(cat,j)=>`<span class="stk">${stickerArt('s:'+cat+':'+j)}</
 // Décors (D in the ladder, 3 per category, drawn in decors.js): she starts with the white page only.
 const DECS=()=>window.DECOR||{};
 const decorSVG=id=>{if(!id)return window.DECOR_BLANK||'';const [c,j]=id.split(':');const d=(DECS()[c]||[])[+j];return d?d[1]:(window.DECOR_BLANK||'')};
+// the décors move slowly (4.23); the small pictures in the list stay still, only the page and the reveal move
+const decorStillSVG=id=>window.decorStill?window.decorStill(decorSVG(id)):decorSVG(id);
 const decorName=id=>{if(!id)return 'la page blanche';const [c,j]=id.split(':');const d=(DECS()[c]||[])[+j];return d?d[0]:'un décor'};
 const myDecors=()=>Object.keys(CATS).filter(isShown).flatMap(c=>gearState(c).decors.map(j=>c+':'+j));
 // devoirs.album (synced) since 4.5: {v:2,pages:[{bg:'' or 'cat:j', s:[{k,x,y,s,r}]}]}, 1 to 8 free pages.
@@ -3149,13 +3152,14 @@ function albumScreen(pageId){header('Mon album','#');let A=albumGet(),pi=Math.ma
  view().innerHTML=`<div class="alb"><div class="albtop"><div class="albtabs" role="tablist">${A.pages.map((p,i)=>`<button class="albtab" role="tab" data-p="${i+1}" aria-selected="${i===pi}">${ico('page')}Page ${i+1}</button>`).join('')}${A.pages.length<ALBUM_MAX?`<button class="albtab add" id="addpage" aria-label="Ajouter une page">${ico('addpage')}Nouvelle page</button>`:''}</div>
   <div class="albpage" id="albpage"></div>
   <div class="albtools" id="albtools"><button class="btn" data-t="big">${ico('grow')}<span>Plus grand</span></button><button class="btn" data-t="small">${ico('shrink')}<span>Plus petit</span></button><button class="btn" data-t="turn">${ico('rotate')}<span>Tourner</span></button><button class="btn" data-t="del">${ico('peeloff')}<span>Enlever</span></button></div></div>
-  <div class="alblist"><p class="sect">Mon décor</p><div class="decs">${['',...decs].map(id=>`<button class="dec" data-bg="${id}" aria-pressed="${page().bg===id}" aria-label="${esc(cap(decorName(id)))}"><span class="dimg" style="background:${svgUrl(decorSVG(id))} center/cover"></span><small>${esc(cap(decorName(id)))}</small></button>`).join('')}</div>
+  <div class="alblist">${A.pages.length>1?`<div class="delrow"><button class="btn del" id="delpage">${ico('peeloff')}<span>Supprimer la page ${pi+1}</span></button></div>`:''}<p class="sect">Mon décor</p><div class="decs">${['',...decs].map(id=>`<button class="dec" data-bg="${id}" aria-pressed="${page().bg===id}" aria-label="${esc(cap(decorName(id)))}"><span class="dimg" style="background:${svgUrl(decorStillSVG(id))} center/cover"></span><small>${esc(cap(decorName(id)))}</small></button>`).join('')}</div>
   ${decLeft>0?`<p class="note">Encore ${decLeft} décor${decLeft>1?'s':''} à gagner en battant des monstres.</p>`:''}
   <p class="sect">Mes stickers${themed.length?` · ${themed.length}`:''}</p>${themed.length?`<div class="tray">${themed.map(k=>`<button class="tst" data-k="${k}" aria-label="${esc(stickerName(k))}"><span class="stk">${stickerArt(k)}</span></button>`).join('')}</div>`:'<p class="note">Bats des monstres pour gagner tes premiers stickers !</p>'}
   ${left>0?`<p class="note">Encore ${left} sticker${left>1?'s':''} à gagner en battant des monstres.</p>`:''}
   ${mons.length?`<p class="sect">Mes monstres battus · ${mons.length}</p><div class="tray">${mons.map(k=>`<button class="tst" data-k="${k}" aria-label="${esc(stickerName(k))}"><span class="stk">${stickerArt(k)}</span></button>`).join('')}</div>`:''}</div></div>`;
  const P=$('albpage');
- const draw=()=>{P.style.background=`${svgUrl(decorSVG(page().bg))} center/cover`;
+ let bgOn=null;
+ const draw=()=>{if(bgOn!==page().bg){bgOn=page().bg;P.style.background=`${svgUrl(decorSVG(page().bg))} center/cover`}
   P.innerHTML=items().map((it,i)=>`<div class="pst${i===sel?' on':''}" data-i="${i}" style="left:${it.x}%;top:${it.y}%;width:${it.s}%;transform:translate(-50%,-50%) rotate(${it.r||0}deg)"><span class="stk">${stickerArt(it.k)}</span></div>`).join('')+(items().length?'':'<p class="albhint">Touche un sticker en dessous pour le coller ici, ou fais-le glisser.</p>');
   $('albtools').classList.toggle('off',sel<0);
   P.querySelectorAll('.pst').forEach(el=>el.addEventListener('pointerdown',e=>grab(e,+el.dataset.i)))};
@@ -3180,6 +3184,9 @@ function albumScreen(pageId){header('Mon album','#');let A=albumGet(),pi=Math.ma
   if(t==='big')it.s=Math.min(70,Math.round(it.s*1.25*10)/10);else if(t==='small')it.s=Math.max(6,Math.round(it.s/1.25*10)/10);else if(t==='turn')it.r=((it.r||0)+30)%360;
   else{items().splice(sel,1);sel=-1;sfx('swish')}save();draw()});
  view().querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>go('#album/'+b.dataset.p));
+ // delete the page shown (never the last one). Its stickers stay in her trays. A page with stickers asks a second tap.
+ if($('delpage')){let armed=0;$('delpage').onclick=()=>{const b=$('delpage');if(page().s.length&&Date.now()-armed>4000){armed=Date.now();b.classList.add('sure');b.querySelector('span').textContent='Touche encore pour supprimer';sfx('swish');setTimeout(()=>{if(b.isConnected&&Date.now()-armed>=4000){b.classList.remove('sure');b.querySelector('span').textContent='Supprimer la page '+(pi+1)}},4100);return}
+  if(A.pages.length<=1)return;A.pages.splice(pi,1);save();sfx('swish');go('#album/'+Math.min(pi+1,A.pages.length))}}
  if($('addpage'))$('addpage').onclick=()=>{if(A.pages.length>=ALBUM_MAX)return;A.pages.push({bg:'',s:[]});save();go('#album/'+A.pages.length)};
  view().querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{page().bg=b.dataset.bg;save();sfx('swish');view().querySelectorAll('[data-bg]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
  draw()}
@@ -3309,9 +3316,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.24.0";
+const APP_RELEASE="4.25.0";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612191445";
+const APP_VERSION="202612191449";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
