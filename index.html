@@ -2157,6 +2157,13 @@ function monsterSVG(L,cat,lang){cat=BEAST[cat]?cat:'maths';const M=window.MON2,i
 /* The fight: a Test is a monster. Each right answer takes some of its life; at 0 it is beaten and the next level opens.
    If it still stands after the last question, it runs away and comes back next time. A wrong answer costs her nothing. */
 const hitsToWin=L=>L<2?10:12;
+/* Glums' rule (4.20): a Test or an exercise never asks the same question twice. Each list is filled with distinct
+   questions only (qKey); when a level has fewer distinct questions than TEST_N, the Test is shorter and the right
+   answers needed shrink in proportion (battleFit), so the monster can still be beaten. */
+const qKey=q=>q?(q.type||q.kind||'')+':'+q.k:'';
+function uniqFill(first,N,more,tries=400){const out=[],seen=new Set();const add=q=>{if(!q||out.length>=N)return;const k=qKey(q);if(seen.has(k))return;seen.add(k);out.push(q)};
+ first.forEach(add);let g=0;while(out.length<N&&g++<tries)add(more());return out}
+function battleFit(n){if(!battle||n>=TEST_N)return;const h=Math.max(1,Math.min(battle.hits,Math.ceil(n*battle.hits/TEST_N)));battle.hits=h;battle.max=battle.hp=h*battle.dmg;const t=$('hptxt');if(t)t.textContent=battle.hp+' / '+battle.max}
 let battle=null;
 // The arena sits above the questions for the whole test (outside #view, which each question redraws).
 function arenaStart(cat,L,lang){$('arenahost').innerHTML=arenaHTML(cat,L,lang);document.body.classList.add('battle')}
@@ -2300,11 +2307,11 @@ function dicteeNumbers(lang,range,N){const auto=!range,lvl=nLevel(lang),[lo,hi]=
  shuffle(newPart);const want=qs.length+Math.ceil((N-qs.length)/2);
  while(qs.length<want&&newPart.length){const n=newPart.pop();if(!qs.includes(n))qs.push(n)}
  const rest=shuffle(newPart.concat(older).filter(n=>!qs.includes(n)));
- while(qs.length<N)qs.push(rest.length?rest.pop():rnd(lo,hi));
+ while(qs.length<N&&rest.length)qs.push(rest.pop()); // never twice the same number: a small range gives a shorter list
  return shuffle(qs)}
 
 function dicteeRound(lang,range,N,pen,exJ){
- const auto=!range,qs=dicteeNumbers(lang,range,N);
+ const auto=!range,qs=dicteeNumbers(lang,range,N);if(auto)battleFit(qs.length);
  let i=0,typed='',ok=0,locked=false,unwire=null,secs=0;tickStart();const id=`ecrire-${lang}`+(auto?'':'-ex'),han=isHan(lang),log=[];
  leave=()=>{if(unwire)unwire()};
  const words=n=>NumWords.say(n,lang);
@@ -2556,7 +2563,8 @@ function buildTest(L){const ex=exList().filter(e=>firstLevel(e.type)<=L);if(!ex.
  const fresh=()=>ex.filter(e=>!(capped.has(e.type)&&used.has(e.type)));let pool=fresh(),guard=0;
  while(sp.length<TEST_N&&guard++<200){if(!pool.length)pool=fresh();if(!pool.length)break;const tot=pool.reduce((a,e)=>a+w(e)*(firstLevel(e.type)===L?1.5:1),0);let x=Math.random()*tot,j=0;
   for(;j<pool.length-1;j++){x-=w(pool[j])*(firstLevel(pool[j].type)===L?1.5:1);if(x<=0)break}if(capped.has(pool[j].type)&&used.has(pool[j].type)){pool.splice(j,1);continue}sp.push(spec(pool[j]));used.add(pool[j].type);pool.splice(j,1)}
- return shuffle(sp).map(make).filter(Boolean)}
+ const more=()=>{const e=pick(ex.filter(x=>!(capped.has(x.type)&&used.has(x.type))));return e?make(spec(e)):null};
+ return shuffle(uniqFill(shuffle(sp).map(make),TEST_N,more))}
 const dailyKey=d=>'devoirs.daily.'+d;
 
 // Maths exercise level of a theme: a step of MSTEPS (at least the step the Tests have reached).
@@ -2577,11 +2585,11 @@ function maths(b,c){
  let E=exList().find(x=>x.id===c);if(!E)return go('#maths/exercice');header(E.title,'#maths/exercice');
  const N=(C.maths||{}).count||10,qs=[],seen=new Set();let guard=0;
  const step=mStep(E.type),m=mStepMax(E.type,step);E=Object.assign({},E,{step});
- while(qs.length<N&&guard++<500){const q=make({t:E.type,m,lo:stepFloor(E.type,step,level('maths')),s:Math.floor(Math.random()*1e9)});if(seen.has(q.k)&&guard<400)continue;seen.add(q.k);qs.push(q)}
+ while(qs.length<N&&guard++<500){const q=make({t:E.type,m,lo:stepFloor(E.type,step,level('maths')),s:Math.floor(Math.random()*1e9)});if(seen.has(q.k))continue;seen.add(q.k);qs.push(q)}
  runMaths(E,qs,false)}
 
 // test: the answers count (results, levels, mistakes to see again); otherwise it is practice.
-function runMaths(E,qs,test){
+function runMaths(E,qs,test){if(test)battleFit(qs.length);
  let i=0,typed='',ok=0,locked=false,unwire=null,secs=0;const res=[],day=today();leave=()=>{if(unwire)unwire()};tickStart();
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
  const head=q=>`${dots()}${q.cat&&test?`<div class="qcat">${q.icon} ${esc(q.cat)}</div>`:''}${q.recycled?'<div class="again">🔁 On revoit une erreur</div>':''}`;
@@ -2747,7 +2755,8 @@ function buildGeoTest(L){const lv=geoLevels();if(!lv.length)return[];const cur=M
  const one=(k,items)=>{let id,g=0;do{id=pick(items)}while(id===last&&items.length>1&&g++<10);last=id;return gspec(k,id,cur)};
  for(let j=0;j<nFresh;j++)sp.push(one(fresh.kind,fresh.items));
  let ks=shuffle(kinds.slice()),i=0;while(sp.length<TEST_N){if(i>=ks.length){ks=shuffle(kinds.slice());i=0}const k=ks[i++];sp.push(one(k,pool(k)))}
- return shuffle(sp).map(x=>{const q=makeGeo(x);if(q&&x.r)q.recycled=x.r;return q}).filter(Boolean)}
+ const mk=x=>{const q=makeGeo(x);if(q&&x.r)q.recycled=x.r;return q},more=()=>{const k=pick(kinds);return mk(gspec(k,pick(pool(k)),cur))};
+ return shuffle(uniqFill(shuffle(sp).map(mk),TEST_N,more))}
 // Geography exercise level of a kind: how many of that kind's levels it uses (at least those the Tests have reached).
 const kindLevels=k=>geoLevels().map((l,i)=>l.kind===k?i:-1).filter(i=>i>=0);
 function gStep(k){const kl=kindLevels(k),L=level('geo');return exStep('geo',k,Math.max(0,kl.filter(i=>i<=L).length-1),Math.max(0,kl.length-1))}
@@ -2757,8 +2766,7 @@ function geoPool(k,L){const lv=geoLevels(),first=lv.findIndex(l=>l.kind===k);if(
 function geo(b,c){if(!window.GEO){header('Géographie','#');return view().innerHTML='<p class="note">La carte n\'est pas encore chargée. Recharge la page.</p>'}
  if(b==='test'){const L=level('geo');header('Géographie : test','#geo');return testIntro('geo','',L,()=>runChoice({id:'test',title:'Test'},buildGeoTest(L),true,{cat:'geo'}))}
  if(b!=='exercice')return catHome('geo');if(!c||!GKIND[c])return geoThemes();
- header(GKIND[c][0],'#geo/exercice');const step=gStep(c),pool=gStepPool(c,step);const qs=[];let last='';
- for(let j=0;j<10&&pool.length;j++){let id,g=0;do{id=pick(pool)}while(id===last&&pool.length>1&&g++<10);last=id;const q=makeGeo(gspec(c,id,kindLevels(c)[step]));if(q)qs.push(q)}
+ header(GKIND[c][0],'#geo/exercice');const step=gStep(c),pool=gStepPool(c,step);const qs=pool.length?uniqFill([],10,()=>makeGeo(gspec(c,pick(pool),kindLevels(c)[step]))):[];
  runChoice({id:c,title:GKIND[c][0],step},qs,false,{cat:'geo'})}
 /* ---------- progress: statistics per category ---------- */
 // Little bars, one per day she practised (the last 12): height = share of right answers.
@@ -2849,22 +2857,22 @@ const sspec=id=>({id,s:Math.floor(Math.random()*1e9)});
 function buildSciTest(L){const open=sQs().filter(q=>q.lvl<=L);if(!open.length)return[];const ths=[...new Set(open.map(q=>q.th))];
  const sp=missDue(SMISS,x=>open.some(q=>q.id===x.spec.id),4).map(x=>Object.assign({},x.spec,{r:x.id}));
  const fresh=open.filter(q=>q.lvl===L),nFresh=L>0&&fresh.length?Math.round((TEST_N-sp.length)/3):0,used=new Set(sp.map(x=>x.id));
- const take=pool=>{const p=pool.filter(q=>!used.has(q.id));const q=pick(p.length?p:pool);used.add(q.id);return sspec(q.id)};
- for(let j=0;j<nFresh;j++)sp.push(take(fresh));
- let ks=shuffle(ths.slice()),i=0;while(sp.length<TEST_N){if(i>=ks.length){ks=shuffle(ths.slice());i=0}const t=ks[i++];sp.push(take(open.filter(q=>q.th===t)))}
- return shuffle(sp).map(x=>{const q=makeSci(x);if(q&&x.r)q.recycled=x.r;return q}).filter(Boolean)}
+ const take=pool=>{let p=pool.filter(q=>!used.has(q.id));if(!p.length)p=open.filter(q=>!used.has(q.id));if(!p.length)return null;const q=pick(p);used.add(q.id);return sspec(q.id)};
+ for(let j=0;j<nFresh;j++){const x=take(fresh);if(x)sp.push(x)}
+ let ks=shuffle(ths.slice()),i=0,g=0;while(sp.length<TEST_N&&g++<200){if(i>=ks.length){ks=shuffle(ths.slice());i=0}const t=ks[i++],x=take(open.filter(q=>q.th===t));if(!x)break;sp.push(x)}
+ return shuffle(uniqFill(sp.map(x=>{const q=makeSci(x);if(q&&x.r)q.recycled=x.r;return q}),TEST_N,()=>null,0))}
 function science(b,c){
  if(b==='test'){const L=level('science');header('Science : test','#science');return testIntro('science','',L,()=>runChoice({id:'test',title:'Test'},buildSciTest(L),true,{cat:'science'}))}
  if(b==='exercice'){const T=sThemes().find(t=>t.id===c);
   if(!T)return exercisePage('science',sThemes().map(t=>({id:t.id,icon:t.icon,title:t.title,level:lvLine(sStep(t.id),sLevels(t.id).length)})),'#science/exercice/');
   header(T.title,'#science/exercice');const step=sStep(T.id),top=sLevels(T.id)[step],pool=sQs().filter(q=>q.th===T.id&&q.lvl<=top),fresh=pool.filter(q=>q.lvl===top);
-  const qs=[],used=new Set();for(let j=0;j<10&&pool.length;j++){const src=j%2===0&&fresh.length?fresh:pool,p=src.filter(q=>!used.has(q.id)),q=pick(p.length?p:src);used.add(q.id);const m=makeSci(sspec(q.id));if(m)qs.push(m)}
+  const qs=[],used=new Set();for(let j=0;j<10&&pool.length;j++){const src=j%2===0&&fresh.length?fresh:pool,p=src.filter(q=>!used.has(q.id)).length?src.filter(q=>!used.has(q.id)):pool.filter(q=>!used.has(q.id));if(!p.length)break;const q=pick(p);used.add(q.id);const m=makeSci(sspec(q.id));if(m)qs.push(m)}
   return runChoice({id:T.id,title:T.title,step},qs,false,{cat:'science'})}
  catHome('science')}
 
 /* ---------- questions with choices (geography and science) ---------- */
 // Each answer has its own big 🔊 beside it (a separate button, so listening never answers).
-function runChoice(E,qs,test,cfg){const cat=cfg.cat,SAY=cat==='science'?.72:.85; // science questions are longer sentences: read a little slower
+function runChoice(E,qs,test,cfg){if(test)battleFit(qs.length);const cat=cfg.cat,SAY=cat==='science'?.72:.85; // science questions are longer sentences: read a little slower
  let i=0,ok=0,locked=false,secs=0;const res=[];leave=null;tickStart();
  const label=(q,id)=>q.labels?q.labels[id]:cap(gname(id).n);
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
@@ -3167,9 +3175,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.20.0";
+const APP_RELEASE="4.21.0";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612190600";
+const APP_VERSION="202612190602";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

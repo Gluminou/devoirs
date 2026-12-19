@@ -72,7 +72,7 @@ Sources: Natural Earth 1:110m countries (public domain) through world-atlas, fla
 
 ## Checks
 
-`node tools/test-numbers.mjs` checks the numbers in words (the `numwords` block inside `index.html`, kept in the page so a cached old file can never be paired with a newer page) in the three dictation languages, and which written answers are accepted or refused. The CI (`.github/workflows/verification.yml`) runs it, then `verify.mjs` and `check-common.mjs` on every push.
+`node tools/test-unique.mjs` builds maths Tests and dictation lists at every level and fails if one asks the same question twice (Glums' rule, 4.20; geography and science use the same `uniqFill()`; a level with too few distinct questions gives a shorter Test, `battleFit()` lowers the right answers needed in proportion). `node tools/test-numbers.mjs` checks the numbers in words (the `numwords` block inside `index.html`, kept in the page so a cached old file can never be paired with a newer page) in the three dictation languages, and which written answers are accepted or refused. The CI (`.github/workflows/verification.yml`) runs it, then `verify.mjs` and `check-common.mjs` on every push.
 
 ## Versions
 
