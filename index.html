@@ -552,8 +552,9 @@ html.themed .top h1{text-shadow:0 2px 0 var(--bg),0 0 12px var(--bg)}
 .ghost{position:fixed;z-index:300;width:90px;height:90px;transform:translate(-50%,-50%) rotate(-6deg) scale(1.1);pointer-events:none}
 /* the sticker reveal: a sheet, the sticker peels off and sticks */
 .reveal.k-sticker{--c:1.05s}
-.reveal .sheet{position:absolute;left:50%;bottom:4%;width:62%;aspect-ratio:1.15;transform:translateX(-50%);background:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.35);background-image:radial-gradient(#E5E7EB 1.2px,transparent 1.4px);background-size:12px 12px;animation:chest-pop .4s cubic-bezier(.3,1.6,.5,1) both,box-away .45s ease-in calc(var(--c) + .2s) forwards}
-.reveal .sheet .peel{position:absolute;left:20%;top:14%;width:60%;height:72%;transform-origin:85% 85%;animation:peelwig .25s ease-in-out .3s 2,peeloff .35s ease-in calc(var(--c) - .3s) forwards}
+.reveal .sheet{position:absolute;left:50%;bottom:4%;width:62%;aspect-ratio:1.15;transform:translateX(-50%);animation:chest-pop .4s cubic-bezier(.3,1.6,.5,1) both,box-away .45s ease-in calc(var(--c) + .2s) forwards}
+.reveal .sheet::before{content:'';position:absolute;left:22%;right:22%;bottom:6%;height:12%;border-radius:50%;background:radial-gradient(rgba(0,0,0,.35),transparent 70%)}
+.reveal .sheet .peel{position:absolute;left:12%;top:4%;width:76%;height:86%;transform-origin:85% 85%;animation:peelwig .25s ease-in-out .3s 2,peeloff .35s ease-in calc(var(--c) - .3s) forwards}
 @keyframes peelwig{50%{transform:rotate(-6deg) skewX(-4deg)}}
 @keyframes peeloff{to{transform:translateY(-60%) rotate(-25deg) scale(.6);opacity:0}}
 .reveal .prize.stkprize{width:62%;height:76%;filter:none;animation:stickin .55s cubic-bezier(.2,1.6,.4,1) var(--c) forwards,float 2.4s ease-in-out calc(var(--c) + .6s) infinite}
@@ -565,6 +566,8 @@ html.themed .top h1{text-shadow:0 2px 0 var(--bg),0 0 12px var(--bg)}
 .tile.album .tstk .ico{width:52px;height:52px}
 .stk.wit svg{width:100%;height:100%}
 .wpick .pimg svg{overflow:hidden}
+.homesect{font-family:var(--display);font-weight:600;font-size:clamp(19px,4.2vw,23px);margin:4px 0 -8px}
+.homesect.acts{margin-top:14px;padding-top:20px;border-top:2px dashed var(--line)}
 /* the reveal: one scene per kind of unlock. --c is the moment the prize shows */
 .reveal{--c:1.25s}
 .reveal.k-shoes{--c:.95s}.reveal.k-robe{--c:1s}.reveal.k-gold{--c:1.3s}.reveal.k-pet{--c:2.35s}.reveal.k-grow{--c:1.7s}.reveal.k-theme{--c:1.35s}
@@ -1053,35 +1056,37 @@ const AV_DEF={hair:'long',hairColor:'#4A3020',skin:'#F1C7A1',outfit:'#F06A9E'};
 const avatar=()=>Object.assign({},AV_DEF,store.get('devoirs.avatar',{}));
 const CATS={dictee:{name:'Dictée des nombres',hero:'reporter',icon:'🔢',hue:182},maths:{name:'Mathématiques',hero:'magicienne des nombres',icon:'🪄',hue:268},geo:{name:'Géographie',hero:'exploratrice',icon:'🌍',hue:132},science:{name:'Science',hero:'scientifique',icon:'🔬',hue:95}};
 // Equipment: [name, layer, drawing]. Layers: back (behind her), body (over the outfit), neck, head, face, rhand, lhand.
+// Accessories in the order she wins them in each category (A0..A5). Since 4.3 the order spreads the places: the same victory
+// dresses a different place in each category and two accessories in a row never go to the same place.
 const EQUIP={
  maths:[
-  ['le chapeau de magicienne','head','<g><ellipse cx="60" cy="38" rx="29" ry="6" fill="#4C1D95" stroke="#2A2340" stroke-width="2"/><path d="M42 37 Q50 20 58 6 Q64 -2 72 8 L78 37 Z" fill="#6D28D9" stroke="#2A2340" stroke-width="2" stroke-linejoin="round"/><path d="M53 22 l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5Z" fill="#FDE047"/><circle cx="68" cy="16" r="2" fill="#FDE047"/><circle cx="64" cy="31" r="1.6" fill="#FDE047"/></g>'],
   ['la baguette magique','rhand','<g transform="rotate(30 90 116)"><rect x="88" y="88" width="4.5" height="32" rx="2" fill="#3B2A1A" stroke="#2A2340" stroke-width="1"/><rect x="88" y="88" width="4.5" height="5" fill="#fff"/><path d="M90.2 72 l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8Z" fill="#FDE047" stroke="#B8901A" stroke-width="1"/></g>'],
-  ['la cape étoilée','back','<g><path d="M42 88 L26 142 Q60 150 94 142 L78 88 Z" fill="#4C1D95" stroke="#2A2340" stroke-width="2"/><circle cx="36" cy="128" r="1.8" fill="#FDE047"/><circle cx="86" cy="132" r="2.2" fill="#FDE047"/><path d="M30 112 l1 2 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.5 2.2-.3Z" fill="#FDE047"/><path d="M90 114 l1 2 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.5 2.2-.3Z" fill="#FDE047"/></g>'],
-  ['le collier étoile','neck','<g><path d="M49 88 Q60 100 71 88" stroke="#F5C542" stroke-width="1.8" fill="none"/><path d="M60 95 l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6Z" fill="#FDE047" stroke="#B8901A" stroke-width="1"/></g>'],
+  ['le chapeau de magicienne','head','<g><ellipse cx="60" cy="38" rx="29" ry="6" fill="#4C1D95" stroke="#2A2340" stroke-width="2"/><path d="M42 37 Q50 20 58 6 Q64 -2 72 8 L78 37 Z" fill="#6D28D9" stroke="#2A2340" stroke-width="2" stroke-linejoin="round"/><path d="M53 22 l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5Z" fill="#FDE047"/><circle cx="68" cy="16" r="2" fill="#FDE047"/><circle cx="64" cy="31" r="1.6" fill="#FDE047"/></g>'],
   ['le grimoire des nombres','lhand','<g transform="rotate(-10 30 112)"><rect x="17" y="104" width="22" height="18" rx="2" fill="#7C3AED" stroke="#2A2340" stroke-width="1.8"/><rect x="19" y="104" width="2.5" height="18" fill="#4C1D95"/><text x="30" y="117" text-anchor="middle" font-size="7" font-weight="900" fill="#FDE047" font-family="sans-serif">1+2</text></g>'],
+  ['le collier étoile','neck','<g><path d="M49 88 Q60 100 71 88" stroke="#F5C542" stroke-width="1.8" fill="none"/><path d="M60 95 l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6Z" fill="#FDE047" stroke="#B8901A" stroke-width="1"/></g>'],
+  ['la cape étoilée','back','<g><path d="M42 88 L26 142 Q60 150 94 142 L78 88 Z" fill="#4C1D95" stroke="#2A2340" stroke-width="2"/><circle cx="36" cy="128" r="1.8" fill="#FDE047"/><circle cx="86" cy="132" r="2.2" fill="#FDE047"/><path d="M30 112 l1 2 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.5 2.2-.3Z" fill="#FDE047"/><path d="M90 114 l1 2 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.5 2.2-.3Z" fill="#FDE047"/></g>'],
   ['la boule de cristal','lhand','<g><ellipse cx="24" cy="99" rx="8" ry="2.6" fill="#4C1D95" stroke="#2A2340" stroke-width="1.6"/><circle cx="24" cy="89" r="9" fill="#C4B5FD" stroke="#2A2340" stroke-width="1.8" opacity=".95"/><circle cx="21" cy="86" r="2.5" fill="#fff" opacity=".85"/><text x="24.5" y="93" text-anchor="middle" font-size="9" font-weight="900" fill="#6D28D9" font-family="sans-serif">7</text></g>']],
  science:[
-  ['les lunettes de laboratoire','head','<g><path d="M38 44 Q60 38 82 44" stroke="#555" stroke-width="3" fill="none"/><circle cx="51" cy="45" r="6.5" fill="#BFE6FF" stroke="#4A5A6A" stroke-width="2.5"/><circle cx="69" cy="45" r="6.5" fill="#BFE6FF" stroke="#4A5A6A" stroke-width="2.5"/></g>'],
-  ['la blouse blanche','body','<g><path d="M41 90 L36 126 L54 126 L57 92 Z" fill="#fff" stroke="#D5DBE6"/><path d="M79 90 L84 126 L66 126 L63 92 Z" fill="#fff" stroke="#D5DBE6"/><path d="M50 89 L57 97 L55 90 Z M70 89 L63 97 L65 90 Z" fill="#E8EDF5"/></g>'],
-  ['l\'éprouvette magique','rhand','<g transform="rotate(-15 90 112)"><rect x="86" y="96" width="8" height="24" rx="4" fill="#E9F6FF" stroke="#7A8FA6" stroke-width="1.5"/><rect x="87" y="107" width="6" height="12" rx="3" fill="#56D68B"/><circle cx="90" cy="94" r="2" fill="#56D68B" opacity=".8"/><circle cx="93" cy="89" r="1.5" fill="#56D68B" opacity=".6"/></g>'],
+  ['les lunettes de laboratoire','face','<g><path d="M38 44 Q60 38 82 44" stroke="#555" stroke-width="3" fill="none"/><circle cx="51" cy="45" r="6.5" fill="#BFE6FF" stroke="#4A5A6A" stroke-width="2.5"/><circle cx="69" cy="45" r="6.5" fill="#BFE6FF" stroke="#4A5A6A" stroke-width="2.5"/></g>'],
   ['le nœud papillon','neck','<g><path d="M60 92 L51 87 L51 97 Z M60 92 L69 87 L69 97 Z" fill="#E5484D"/><circle cx="60" cy="92" r="2.6" fill="#B52F38"/></g>'],
-  ['les crayons de savante','body','<g><rect x="43" y="102" width="10" height="8" rx="1.5" fill="#EEF2F8" stroke="#C9D1DE"/><rect x="45" y="96" width="2" height="8" fill="#3D8BF2"/><rect x="49" y="97" width="2" height="7" fill="#F2A900"/></g>'],
+  ['l\'éprouvette magique','rhand','<g transform="rotate(-15 90 112)"><rect x="86" y="96" width="8" height="24" rx="4" fill="#E9F6FF" stroke="#7A8FA6" stroke-width="1.5"/><rect x="87" y="107" width="6" height="12" rx="3" fill="#56D68B"/><circle cx="90" cy="94" r="2" fill="#56D68B" opacity=".8"/><circle cx="93" cy="89" r="1.5" fill="#56D68B" opacity=".6"/></g>'],
+  ['la blouse blanche','body','<g><path d="M41 90 L36 126 L54 126 L57 92 Z" fill="#fff" stroke="#D5DBE6"/><path d="M79 90 L84 126 L66 126 L63 92 Z" fill="#fff" stroke="#D5DBE6"/><path d="M50 89 L57 97 L55 90 Z M70 89 L63 97 L65 90 Z" fill="#E8EDF5"/></g>'],
+  ['la loupe','lhand','<g><path d="M30.5 119 L26.2 105.5" stroke="#2A2340" stroke-width="6.5" stroke-linecap="round"/><path d="M30.5 119 L26.2 105.5" stroke="#9A6B3A" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="97" r="8.5" fill="#BFE6FF" fill-opacity=".8" stroke="#4A5A6A" stroke-width="3"/><path d="M19.5 93.5 Q21 90.5 24.5 90.3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></g>'],
   ['le chapeau à hélice','head','<g><path d="M40 40 Q60 18 80 40 Z" fill="#F2C230"/><path d="M40 40 Q60 34 80 40" stroke="#E5484D" stroke-width="3" fill="none"/><rect x="58.5" y="15" width="3" height="10" fill="#555"/><g class="prop"><ellipse cx="51" cy="15" rx="9" ry="2.6" fill="#3D8BF2"/><ellipse cx="69" cy="15" rx="9" ry="2.6" fill="#E5484D"/></g></g>']],
  dictee:[
   ['le casque pour bien écouter','head','<g><path d="M35 60 Q35 28 60 28 Q85 28 85 60" stroke="#333B55" stroke-width="4" fill="none"/><rect x="29" y="53" width="10" height="15" rx="4" fill="#E5484D"/><rect x="81" y="53" width="10" height="15" rx="4" fill="#E5484D"/></g>'],
-  ['le béret','head','<g><ellipse cx="64" cy="34" rx="23" ry="9" fill="#C0392B" transform="rotate(-8 64 34)"/><circle cx="66" cy="25" r="2.5" fill="#8E2A20"/></g>'],
   ['le crayon géant','rhand','<g transform="rotate(25 90 112)"><rect x="87" y="86" width="7" height="30" fill="#F2C230"/><path d="M87 116 L94 116 L90.5 124 Z" fill="#F5D9B0"/><path d="M89.3 121 L91.7 121 L90.5 124 Z" fill="#333"/><rect x="87" y="83" width="7" height="4" fill="#F28CA0"/></g>'],
   ['l\'écharpe','neck','<g><path d="M47 87 Q60 95 73 87 L73 93 Q60 101 47 93 Z" fill="#3D8BF2"/><path d="M66 93 L70 110 L76 108 L72 92 Z" fill="#3D8BF2"/><path d="M52 90 L52 96 M60 92 L60 98 M68 90 L68 96" stroke="#fff" stroke-width="2"/></g>'],
   ['le carnet de reporter','lhand','<g transform="rotate(-10 30 112)"><rect x="20" y="104" width="16" height="20" rx="2" fill="#2B5CC8"/><rect x="22" y="106" width="12" height="16" fill="#fff"/><path d="M24 110 H32 M24 114 H32 M24 118 H30" stroke="#9AA6C2" stroke-width="1.2"/></g>'],
+  ['le béret','head','<g><ellipse cx="64" cy="34" rx="23" ry="9" fill="#C0392B" transform="rotate(-8 64 34)"/><circle cx="66" cy="25" r="2.5" fill="#8E2A20"/></g>'],
   ['la cape des nombres','back','<g><path d="M42 88 L28 140 Q60 148 92 140 L78 88 Z" fill="#8E3BD8"/><text x="60" y="134" font-size="10" text-anchor="middle" fill="#F2C230" font-family="sans-serif" font-weight="700">1 2 3</text></g>']],
  geo:[
-  ['le chapeau d\'exploratrice','head','<g><ellipse cx="60" cy="38" rx="31" ry="6.5" fill="#C9A66B"/><path d="M42 38 Q43 18 60 18 Q77 18 78 38 Z" fill="#D9B97E"/><rect x="42.5" y="31" width="35" height="5" fill="#7A5A32"/></g>'],
-  ['les jumelles','neck','<g><path d="M48 88 Q60 104 72 88" stroke="#5A4030" stroke-width="1.8" fill="none"/><rect x="51" y="98" width="7" height="10" rx="2" fill="#333B55"/><rect x="62" y="98" width="7" height="10" rx="2" fill="#333B55"/><rect x="57" y="101" width="6" height="3" fill="#333B55"/></g>'],
   ['le sac à dos','back','<g><rect x="34" y="92" width="52" height="30" rx="8" fill="#9A6B3A"/><rect x="40" y="116" width="40" height="8" rx="3" fill="#7A5228"/></g>'],
+  ['la carte au trésor','lhand','<g transform="rotate(-12 28 114)"><rect x="16" y="106" width="22" height="16" fill="#F3E2B8" stroke="#B8955A"/><path d="M19 118 Q25 110 30 115 T36 109" stroke="#C0392B" stroke-width="1.5" fill="none" stroke-dasharray="2 2"/><path d="M33 108 l3 3 m0 -3 l-3 3" stroke="#C0392B" stroke-width="1.5"/></g>'],
+  ['le chapeau d\'exploratrice','head','<g><ellipse cx="60" cy="38" rx="31" ry="6.5" fill="#C9A66B"/><path d="M42 38 Q43 18 60 18 Q77 18 78 38 Z" fill="#D9B97E"/><rect x="42.5" y="31" width="35" height="5" fill="#7A5A32"/></g>'],
   ['la boussole','rhand','<g><circle cx="91" cy="121" r="8" fill="#F2C230" stroke="#9A7A20" stroke-width="2"/><circle cx="91" cy="121" r="5.5" fill="#fff"/><path d="M91 116 L93 121 L91 126 L89 121 Z" fill="#E5484D"/><path d="M91 121 L93 121 L91 126 L89 121 Z" fill="#333"/></g>'],
-  ['le gilet à poches','body','<g><path d="M42 91 L38 120 L55 120 L57 93 Z M78 91 L82 120 L65 120 L63 93 Z" fill="#8A9A5B"/><rect x="42" y="104" width="9" height="8" rx="1.5" fill="#6F7E45"/><rect x="69" y="104" width="9" height="8" rx="1.5" fill="#6F7E45"/></g>'],
-  ['la carte au trésor','lhand','<g transform="rotate(-12 28 114)"><rect x="16" y="106" width="22" height="16" fill="#F3E2B8" stroke="#B8955A"/><path d="M19 118 Q25 110 30 115 T36 109" stroke="#C0392B" stroke-width="1.5" fill="none" stroke-dasharray="2 2"/><path d="M33 108 l3 3 m0 -3 l-3 3" stroke="#C0392B" stroke-width="1.5"/></g>']]};
+  ['les jumelles','neck','<g><path d="M48 88 Q60 104 72 88" stroke="#5A4030" stroke-width="1.8" fill="none"/><rect x="51" y="98" width="7" height="10" rx="2" fill="#333B55"/><rect x="62" y="98" width="7" height="10" rx="2" fill="#333B55"/><rect x="57" y="101" width="6" height="3" fill="#333B55"/></g>'],
+  ['le gilet à poches','body','<g><path d="M42 91 L38 120 L55 120 L57 93 Z M78 91 L82 120 L65 120 L63 93 Z" fill="#8A9A5B"/><rect x="42" y="104" width="9" height="8" rx="1.5" fill="#6F7E45"/><rect x="69" y="104" width="9" height="8" rx="1.5" fill="#6F7E45"/></g>']]};
 /* ---------- v4: what she unlocks, monster after monster ---------- */
 /* One reward for each monster beaten in a category (in dictation the three languages add up), of 7 kinds:
    A an accessory, C shoes (chaussures), R a dress (robe), O an accessory turns to gold (or), F a familiar,
@@ -1478,9 +1483,9 @@ function hairFront(a){const c=a.hairColor;return a.hair==='boucles'
 // Her chosen familiar stands by her in every picture of her (opt.noPet to leave it out).
 /* Her own outfit (4.2): everything she unlocked, all categories mixed, one thing per place on her body.
    devoirs.outfit = {slot:'cat:j' or 'cat:j:g' (gold)}. Worn on the home page, in the corner and in Mon personnage;
-   category pages and fights keep that category's outfit. The lab goggles go on the eyes so a hat fits over them. */
+   category pages and fights keep that category's outfit. The lab goggles go on the eyes (slot face) so a hat fits over them. */
 const OUTFIT_SLOTS=[['head','Sur la tête'],['face','Sur les yeux'],['neck','Autour du cou'],['body','Par-dessus'],['back','Dans le dos'],['lhand','Dans la main gauche'],['rhand','Dans la main droite'],['robe','Ma robe'],['shoes','Mes chaussures']];
-const slotOf=(c,j)=>c==='science'&&j===0?'face':EQUIP[c][j][1];
+const slotOf=(c,j)=>EQUIP[c][j][1];
 const outfitId=x=>x.c+':'+x.j+(x.g?':g':'');
 function wardrobe(){const l=[];Object.keys(EQUIP).filter(isShown).forEach(c=>{const st=gearState(c);
  st.acc.slice().sort((a,b)=>a-b).forEach(j=>{l.push({s:slotOf(c,j),c,j,g:0});if(st.gold.includes(j))l.push({s:slotOf(c,j),c,j,g:1})});
@@ -1493,7 +1498,7 @@ function avatarSVG(cat,v,av,opt){opt=opt||{};const a=av||avatar(),on=cat&&EQUIP[
   if(st.robes.length)robe=ROBES[cat][st.robes[st.robes.length-1]][1];if(st.shoes.length)shoe=SHOES[cat][st.shoes[st.shoes.length-1]][1]}
  else if(!opt.bare)Object.values(opt.outfit||myOutfit()).forEach(x=>{if(x.s==='robe')robe=ROBES[x.c][x.j][1];else if(x.s==='shoes')shoe=SHOES[x.c][x.j][1];else worn.push(x)});
  const L=l=>worn.map(x=>x.s===l?(x.g?`<g filter="url(#goldf)">${EQUIP[x.c][x.j][2]}</g>`:EQUIP[x.c][x.j][2]):'').join('');
- const coat=worn.some(x=>x.c==='science'&&x.j===1),sleeve=coat?'#fff':robe&&!robe.suit?robe.c:robe&&robe.suit?robe.c:a.outfit;
+ const coat=worn.some(x=>EQUIP[x.c][x.j][0]==='la blouse blanche'),sleeve=coat?'#fff':robe&&!robe.suit?robe.c:robe&&robe.suit?robe.c:a.outfit;
  const pet=opt.noPet?null:(opt.pet!==undefined?opt.pet:myPet());
  return `<svg viewBox="0 0 120 160" class="av" aria-hidden="true">${worn.some(x=>x.g)?`<defs>${GOLD_DEF}</defs>`:''}
  <ellipse class="shd" cx="60" cy="154" rx="28" ry="4.5" fill="rgba(0,0,0,.14)"/>
@@ -2409,14 +2414,21 @@ function wardrobeScreen(){header('Ma garde-robe','#');
  const o={};Object.entries(myOutfit()).forEach(([k,x])=>o[k]=outfitId(x));
  const save=()=>{store.set('devoirs.outfit',o);companionCat=undefined;companion('')};
  const draw=()=>{const have=wardrobe(),cur=myOutfit(),n=Object.keys(cur).length;
-  const all=Object.keys(EQUIP).filter(isShown).reduce((t,c)=>t+EQUIP[c].length+(ROBES[c]||[]).length+(SHOES[c]||[]).length,0),own=have.filter(x=>!x.g).length;
+  // what she has not won yet, as silhouettes with the monster that brings it; the next one in each category leads to the test
+  const locked=[];Object.keys(EQUIP).filter(isShown).forEach(c=>{const st=gearState(c),nxt=[nextAt(c,'A'),nextAt(c,'R'),nextAt(c,'C')].filter(Boolean),nx=nxt.length?Math.min(...nxt):-1,nr=nx,nc=nx;
+   EQUIP[c].forEach((_,j)=>{if(!st.acc.includes(j)){const n=atWin('A'+j,c);if(n)locked.push({s:slotOf(c,j),c,j,g:0,n,next:n===nx})}});
+   (ROBES[c]||[]).forEach((_,j)=>{if(!st.robes.includes(j)){const n=atWin('R'+j,c);if(n)locked.push({s:'robe',c,j,g:0,n,next:n===nr})}});
+   (SHOES[c]||[]).forEach((_,j)=>{if(!st.shoes.includes(j)){const n=atWin('C'+j,c);if(n)locked.push({s:'shoes',c,j,g:0,n,next:n===nc})}})});
+  locked.sort((a,b)=>a.n-b.n);
   view().innerHTML=`<div class="cathero"><div class="mascot m-idle" id="bigme">${avatarSVG('')}</div>
    <p class="catline">${have.length?'Touche un objet pour le mettre. Touche-le encore pour l\'enlever.':'Bats des monstres pour gagner des habits et des accessoires !'}</p>
    ${n?'<button class="btn" id="undress">Tout enlever</button>':''}</div>
-   ${OUTFIT_SLOTS.map(([sl,label])=>{const l=have.filter(x=>x.s===sl);if(!l.length)return '';
-    return `<p class="sect">${label}</p><div class="picks">${l.map(x=>`<button class="pick wpick" data-w="${sl}|${outfitId(x)}" aria-pressed="${o[sl]===outfitId(x)}"><span class="pimg">${wearPicture(x)}</span><b>${esc(cap(wearName(x)))}</b><small>${CATS[x.c].icon} ${esc(CATS[x.c].name)}</small></button>`).join('')}</div>`}).join('')}
-   ${own<all?`<p class="note">Encore ${all-own} chose${all-own>1?'s':''} à gagner en battant des monstres.</p>`:''}`;
+   ${OUTFIT_SLOTS.map(([sl,label])=>{const l=have.filter(x=>x.s===sl),lk=locked.filter(x=>x.s===sl);if(!l.length&&!lk.length)return '';
+    return `<p class="sect">${label}</p><div class="picks">${l.map(x=>`<button class="pick wpick" data-w="${sl}|${outfitId(x)}" aria-pressed="${o[sl]===outfitId(x)}"><span class="pimg">${wearPicture(x)}</span><b>${esc(cap(wearName(x)))}</b><small>${CATS[x.c].icon} ${esc(CATS[x.c].name)}</small></button>`).join('')}${lk.map(x=>x.next
+     ?`<button class="pick wpick locked next" data-go="#${x.c}/test" aria-label="Combattre pour le gagner"><span class="pimg">${wearPicture(x)}</span><b>Le prochain !</b><small>${CATS[x.c].icon} monstre ${x.n}</small></button>`
+     :`<div class="pick wpick locked"><span class="pimg">${wearPicture(x)}</span><b>???</b><small>${CATS[x.c].icon} monstre ${x.n}</small></div>`).join('')}</div>`}).join('')}`;
   fitBoxes(view());icoify(view());
+  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   view().querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const [sl,id]=b.dataset.w.split('|');if(o[sl]===id){delete o[sl];sfx('swish')}else{o[sl]=id;sfx('pop')}save();draw();mascot('happy')});
   if($('undress'))$('undress').onclick=()=>{Object.keys(o).forEach(k=>delete o[k]);save();sfx('swish');draw()}};
  draw()}
@@ -2486,15 +2498,16 @@ const catLevelLine=c=>c==='dictee'?dLangs().map(l=>`${LANGS[l].flag} ${nLevel(l)
 function home(){header('Monstres Malins','');
  const T=shown().map(k=>[k,...SECTIONS[k]]),made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||C.child||'';
  view().innerHTML=`${who?`<p class="hello">Bonjour ${esc(who)} !<small>Qu'est-ce qu'on fait aujourd'hui ?</small></p>`:''}
- <div class="tiles"><button class="tile perso" data-go="#perso" style="background:var(--t-perso)"><span class="tav mascot m-idle">${avatarSVG('')}</span><span><b>${esc(nm||'Mon personnage')}</b><br><small>${made?'Mon look, mon familier, mon thème':'Crée ton personnage !'}</small></span></button>
+ <h2 class="homesect">Moi</h2><div class="tiles"><button class="tile perso" data-go="#perso" style="background:var(--t-perso)"><span class="tav mascot m-idle">${avatarSVG('')}</span><span><b>${esc(nm||'Mon personnage')}</b><br><small>${made?'Mon look, mon familier, mon thème':'Crée ton personnage !'}</small></span></button>
   ${(()=>{const m=myStickers(),th=m.filter(k=>k[0]==='s'),show=[...th.slice(-3),...m.filter(k=>k[0]==='m').slice(-3)].slice(0,3);return `<button class="tile album" data-go="#album" style="background:var(--t-album)"><span class="tstk">${show.map(k=>`<span class="stk">${stickerArt(k)}</span>`).join('')||'<span class="stk empty"></span>'}</span><span><b>Mon album</b><br><small>${m.length?`${m.length} sticker${m.length>1?'s':''}`:'Gagne des stickers !'}</small></span></button>`})()}
-  ${(()=>{const w=wardrobe().filter(x=>!x.g),show=['head','robe','back','rhand','lhand','neck','shoes'].map(sl=>w.filter(x=>x.s===sl).pop()).filter(Boolean).slice(0,3);return `<button class="tile album wardrobe" data-go="#garderobe" style="background:var(--t-wardrobe)"><span class="tstk">${show.map(x=>`<span class="stk wit">${wearPicture(x)}</span>`).join('')||ico('outfit')}</span><span><b>Ma garde-robe</b><br><small>${w.length?`${w.length} chose${w.length>1?'s':''} à mettre`:'Habille ton personnage !'}</small></span></button>`})()}
+  ${(()=>{const w=wardrobe().filter(x=>!x.g),show=['head','robe','back','rhand','lhand','neck','shoes'].map(sl=>w.filter(x=>x.s===sl).pop()).filter(Boolean).slice(0,3);return `<button class="tile album wardrobe" data-go="#garderobe" style="background:var(--t-wardrobe)"><span class="tstk">${show.map(x=>`<span class="stk wit">${wearPicture(x)}</span>`).join('')||ico('outfit')}</span><span><b>Ma garde-robe</b><br><small>${w.length?`${w.length} chose${w.length>1?'s':''} à mettre`:'Habille ton personnage !'}</small></span></button>`})()}</div>
+  <h2 class="homesect acts">Mes activités</h2><div class="tiles">
   ${T.map(t=>`<button class="tile" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b><br><small>${esc(t[3])}</small></span></button>`).join('')}</div>
  <details class="results" id="suivihome"${store.get('devoirs-local.suivi',false)?' open':''}><summary><h2>👨‍👩‍👧 Espace parents</h2><span class="fold">▾</span></summary>
   <div class="ptable">${Object.keys(CATS).filter(isShown).map(c=>{const T2=store.get(TKEY,[]).filter(x=>x.a===c),t=T2[T2.length-1];
    return `<button class="prow" data-go="#suivi/${c}"><b>${CATS[c].icon} ${esc(CATS[c].name)}</b><span>${catLevelLine(c)}</span><span>${t?`dernier test ${whenText(t.d)} : ${t.ok}/${t.n}`:'pas encore de test'}</span><span>${minutesWeek(c)} min cette semaine</span></button>`}).join('')}</div>
   <div class="pbtns"><button class="btn main" data-go="#suivi">📊 Suivi détaillé</button><button class="btn" data-go="#parents">⚙️ Réglages de la dictée</button><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs</button><button class="btn" data-go="#voix">🔊 Voix</button></div></details>`;
- view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+ fitBoxes(view());view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  const d=$('suivihome');if(d)d.addEventListener('toggle',()=>store.set('devoirs-local.suivi',d.open));
  setTimeout(()=>{if(location.hash===''||location.hash==='#')pendingReveals()},700)}
 
@@ -2602,9 +2615,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.2.0";
+const APP_RELEASE="4.3.0";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612190310";
+const APP_VERSION="202612190329";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
@@ -2652,6 +2665,16 @@ window.addEventListener('storage',e=>{
   store.set('devoirs.got.'+c,[]);store.set('devoirs.keep.'+c,0);
   LADDER.slice(0,w).forEach((e,i)=>{if(!had.has(e))show.push([c,i+1])})});
  store.set('devoirs.show',show);store.set('devoirs.ladder',5);companionCat=undefined;route()}catch(e){}})();
+// 4.3: accessories reordered in every category (NEWOF[c][k] = old index k's new index; the crayons of science became the
+// magnifier). She keeps the table: what the new order gives her that she did not have is shown to her, and her outfit follows.
+(function(){try{if(store.get('devoirs.ladder',0)>=6)return;const NEWOF={maths:[1,0,4,3,2,5],science:[0,3,2,1,4,5],dictee:[0,4,1,2,3,5],geo:[2,4,0,3,5,1]};
+ const show=store.get('devoirs.show',null)||[],o=store.get('devoirs.outfit',null);
+ Object.keys(CATS).forEach(c=>{if(!NEWOF[c])return;const owned=gearState(c).acc;
+  // before: she owned the old items with these same indices; now: the new items at these indices
+  const before=new Set(owned);owned.forEach(j=>{const oldIdx=NEWOF[c].indexOf(j);if(!before.has(oldIdx)){const v=atWin('A'+j,c);if(v)show.push([c,v])}})});
+ if(o&&typeof o==='object'){const n={};Object.keys(o).forEach(sl=>{const m=String(o[sl]).match(/^(\w+):(\d+)(:g)?$/);if(!m)return;if(sl==='robe'||sl==='shoes'||!NEWOF[m[1]]){n[sl]=o[sl];return}
+  const j=NEWOF[m[1]][+m[2]];if(j!=null&&EQUIP[m[1]][j])n[EQUIP[m[1]][j][1]]=m[1]+':'+j+(m[3]||'')});store.set('devoirs.outfit',n)}
+ store.set('devoirs.show',show);store.set('devoirs.ladder',6);companionCat=undefined;route()}catch(e){}})();
 </script>
 <script src="updates.js"></script>
 </body>
