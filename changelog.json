@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.5.2",
+    "date": "2026-12-19",
+    "notes": [
+      "Garde-robe : le personnage reste visible pendant qu'elle choisit."
+    ]
+  },
+  {
     "version": "4.5.1",
     "date": "2026-12-19",
     "notes": [

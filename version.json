@@ -1,8 +1,8 @@
 {
-  "v": "202612190421",
-  "version": "4.5.1",
+  "v": "202612190425",
+  "version": "4.5.2",
   "date": "2026-12-19",
   "notes": [
-    "Album : boutons dessinés et libellés sur une ligne."
+    "Garde-robe : le personnage reste visible pendant qu'elle choisit."
   ]
 }

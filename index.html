@@ -581,6 +581,14 @@ html.themed .top h1{text-shadow:0 2px 0 var(--bg),0 0 12px var(--bg)}
 .reveal .poster .pic{aspect-ratio:4/3;margin:0 4%;border:5px solid #fff;border-top:0;border-radius:0 0 10px 10px;box-shadow:0 10px 24px rgba(0,0,0,.4);transform-origin:50% 0;animation:unroll .8s cubic-bezier(.4,1.3,.6,1) .35s both,posterswing 1.6s ease-in-out 1.15s 1}
 @keyframes unroll{from{transform:scaleY(.04)}to{transform:scaleY(1)}}
 @keyframes posterswing{0%,100%{transform:rotate(0)}30%{transform:rotate(1.6deg)}70%{transform:rotate(-1.2deg)}}
+.wrd{display:flex;flex-direction:column;gap:14px}
+.wrdme{position:sticky;top:0;z-index:15;display:flex;align-items:center;gap:12px;background:var(--bg);padding:6px 0 10px;border-bottom:2px dashed var(--line)}
+.wrdme #bigme{width:clamp(96px,28vw,150px);flex:none}.wrdme #bigme svg{width:100%;height:auto;display:block}
+.wrdside{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left}.wrdside .catline{margin:0;text-align:left;font-size:clamp(15px,3.8vw,18px)}
+.wrdside .btn{margin:0}
+.wrdlist{display:flex;flex-direction:column;gap:14px}
+@media (min-width:760px){.wrd{display:grid;grid-template-columns:240px 1fr;align-items:start;gap:24px}
+ .wrdme{flex-direction:column;align-items:center;top:12px;border-bottom:0;padding:0}.wrdme #bigme{width:220px}.wrdside{align-items:center;text-align:center}.wrdside .catline{text-align:center}}
 /* the reveal: one scene per kind of unlock. --c is the moment the prize shows */
 .reveal{--c:1.25s}
 .reveal.k-shoes{--c:.95s}.reveal.k-robe{--c:1s}.reveal.k-gold{--c:1.3s}.reveal.k-pet{--c:2.35s}.reveal.k-grow{--c:1.7s}.reveal.k-theme{--c:1.35s}
@@ -2447,16 +2455,16 @@ function wardrobeScreen(){header('Ma garde-robe','#');
    (ROBES[c]||[]).forEach((_,j)=>{if(!st.robes.includes(j)){const n=atWin('R'+j,c);if(n)locked.push({s:'robe',c,j,g:0,n,next:n===nr})}});
    (SHOES[c]||[]).forEach((_,j)=>{if(!st.shoes.includes(j)){const n=atWin('C'+j,c);if(n)locked.push({s:'shoes',c,j,g:0,n,next:n===nc})}})});
   locked.sort((a,b)=>a.n-b.n);
-  view().innerHTML=`<div class="cathero"><div class="mascot m-idle" id="bigme">${avatarSVG('')}</div>
-   <p class="catline">${have.length?'Touche un objet pour le mettre. Touche-le encore pour l\'enlever.':'Bats des monstres pour gagner des habits et des accessoires !'}</p>
-   ${n?'<button class="btn" id="undress">Tout enlever</button>':''}</div>
+  view().innerHTML=`<div class="wrd"><div class="wrdme"><div class="mascot m-idle" id="bigme">${avatarSVG('')}</div>
+   <div class="wrdside"><p class="catline">${have.length?'Touche un objet pour le mettre. Touche-le encore pour l\'enlever.':'Bats des monstres pour gagner des habits et des accessoires !'}</p>
+   ${n?'<button class="btn" id="undress">Tout enlever</button>':''}</div></div><div class="wrdlist">
    ${OUTFIT_SLOTS.map(([sl,label])=>{const l=have.filter(x=>x.s===sl),lk=locked.filter(x=>x.s===sl);if(!l.length&&!lk.length)return '';
     return `<p class="sect">${label}</p><div class="picks">${l.map(x=>`<button class="pick wpick" data-w="${sl}|${outfitId(x)}" aria-pressed="${o[sl]===outfitId(x)}"><span class="pimg">${wearPicture(x)}</span><b>${esc(cap(wearName(x)))}</b><small>${CATS[x.c].icon} ${esc(CATS[x.c].name)}</small></button>`).join('')}${lk.map(x=>x.next
      ?`<button class="pick wpick locked next" data-go="#${x.c}/test" aria-label="Combattre pour le gagner"><span class="pimg">${wearPicture(x)}</span><b>Le prochain !</b><small>${CATS[x.c].icon} monstre ${x.n}</small></button>`
-     :`<div class="pick wpick locked"><span class="pimg">${wearPicture(x)}</span><b>???</b><small>${CATS[x.c].icon} monstre ${x.n}</small></div>`).join('')}</div>`}).join('')}`;
+     :`<div class="pick wpick locked"><span class="pimg">${wearPicture(x)}</span><b>???</b><small>${CATS[x.c].icon} monstre ${x.n}</small></div>`).join('')}</div>`}).join('')}</div></div>`;
   fitBoxes(view());icoify(view());
   view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-  view().querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const [sl,id]=b.dataset.w.split('|');if(o[sl]===id){delete o[sl];sfx('swish')}else{o[sl]=id;sfx('pop')}save();draw();mascot('happy')});
+  view().querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const [sl,id]=b.dataset.w.split('|');if(o[sl]===id){delete o[sl];sfx('swish')}else{o[sl]=id;sfx('pop')}save();const y=scrollY;draw();scrollTo(0,y);mascot('happy')});
   if($('undress'))$('undress').onclick=()=>{Object.keys(o).forEach(k=>delete o[k]);save();sfx('swish');draw()}};
  draw()}
 
@@ -2649,9 +2657,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.5.1";
+const APP_RELEASE="4.5.2";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612190421";
+const APP_VERSION="202612190425";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
