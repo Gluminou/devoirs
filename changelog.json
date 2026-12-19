@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.29.0",
+    "date": "2026-12-20",
+    "notes": [
+      "Nouveau look (essai), étape 1 : personnage dessiné par l'IA (variante 2), coiffures et couleurs au choix, sans accessoires pour l'instant"
+    ]
+  },
+  {
     "version": "4.28.0",
     "date": "2026-12-20",
     "notes": [

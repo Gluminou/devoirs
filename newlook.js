@@ -50,6 +50,22 @@ const hand=(x,y,skin,t)=>`<path d="M${x-4.6} ${y-3} Q${x-5.2} ${y+5.4} ${x} ${y+
 function arm(side,sleeve,skin){const l=side==='l',[sx,sy]=l?SHL:SHR,[hx,hy]=l?HL:HR,t=l?1:-1,r=l?36.5:-36.5;
  return `<g class="arm ${side}"><g transform="rotate(${r} ${sx} ${sy})"><path d="M${sx-3.2} ${sy+4} L${sx-2.6} ${sy+25} Q${sx} ${sy+26.5} ${sx+2.6} ${sy+25} L${sx+3.2} ${sy+4} Z" fill="${skin}" ${O}/><path d="M${sx-8} ${sy+9} Q${sx-9} ${sy-3} ${sx} ${sy-4} Q${sx+9} ${sy-3} ${sx+8} ${sy+9} Q${sx} ${sy+12.5} ${sx-8} ${sy+9}Z" fill="${sleeve}" ${O}/><path d="M${sx+2.5*t} ${sy-1.5} Q${sx+6*t} ${sy+2} ${sx+5.5*t} ${sy+7.5}" stroke="${SH}" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M${sx-3.5*t} ${sy-1} Q${sx-5.5*t} ${sy+1} ${sx-5.5*t} ${sy+4}" stroke="${HI}" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>${hand(hx,hy,skin,t)}</g>`}
 const DRESS='M46.5 86.5 Q60 92 73.5 86.5 L78.5 89.5 L89.5 123.5 Q60 132 30.5 123.5 L41.5 89.5 Z';
+/* Étape 1 de la refonte par calques (Glums 16:52): her character is now the image drawn by Nano Banana 3 (Variante 2 in a
+   rest pose, one image per hairstyle), cut into layers in art/perso/: <hair>-skin, -hair, -dress are grey shading
+   (white = the base colour) tinted with her colours through a colour matrix, -fixed holds outline, eyes, mouth,
+   blush and shoes, -light the highlights. Wardrobe items, expressions and arm movements are not drawn yet (next steps). */
+const PERSO={x:11.5,y:26.3,w:97,h:129.5};
+const hex=c=>{c=String(c||'#888').replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(c.slice(i,i+2),16)/255)};
+const tint=(id,c)=>{const [r,g,b]=hex(c);return `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${r.toFixed(3)} 0 0 0 0 0 ${g.toFixed(3)} 0 0 0 0 0 ${b.toFixed(3)} 0 0 0 0 0 1 0"/></filter>`};
+const HAIRS=['long','couettes','queue','court','boucles'];
+function avatarImg(a,p){const id='nl'+(++uid),h=HAIRS.includes(a.hair)?a.hair:'long',I=k=>`art/perso/${h}-${k}.webp`,{x,y,w,h:hh}=PERSO;
+ const im=(k,f)=>`<image href="${I(k)}" x="${x}" y="${y}" width="${w}" height="${hh}"${f?` filter="url(#${id}${f})"`:''}/>`;
+ return `<svg viewBox="0 0 120 160" class="av nl" aria-hidden="true"><defs>${tint(id+'s',a.skin)}${tint(id+'c',a.hairColor)}${tint(id+'o',a.outfit)}<filter id="${id}w" x="-10%" y="-10%" width="120%" height="120%"><feMorphology in="SourceAlpha" operator="dilate" radius="2" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="w"/><feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+ <ellipse class="shd" cx="60" cy="154" rx="27" ry="4" fill="rgba(0,0,0,.14)"/>
+ <g class="spk h"><path d="M10 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#F2A900"/></g>
+ <g class="spk h"><path d="M106 26l2.4 5.6 5.6 2.4-5.6 2.4-2.4 5.6-2.4-5.6-5.6-2.4 5.6-2.4z" fill="#FF7FA3"/></g>
+ <g class="spk h"><path d="M110 78l2 4.6 4.6 2-4.6 2-2 4.6-2-4.6-4.6-2 4.6-2z" fill="#4CC488"/></g>
+ <g class="bd" filter="url(#${id}w)">${im('skin','s')}${im('hair','c')}${im('dress','o')}${im('fixed')}${im('light')}</g>${p.pet||''}</svg>`}
 // p: what avatarSVG worked out (L(slot), front, robe and shoe drawings, sleeve colour, which hands hold something, the familiar, golden items)
 function avatar(a,p){const id='nl'+(++uid),skin=a.skin,L=p.L;
  const foot=x=>`<path d="M${x-8.5} 151 Q${x-9} 143 ${x-0.5} 142.6 Q${x+8} 142.6 ${x+8.6} 151 Q${x} 153 ${x-8.5} 151Z" fill="#E5484D" ${O}/><path d="M${x-5.5} 145.6 Q${x-2} 144.2 ${x+1.5} 144.6" stroke="${HI}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
@@ -108,5 +124,5 @@ const decor=id=>id==='science:0'?`url('${ART}d1-decor-jardin.webp')`:null;
 const st=document.createElement('style');st.textContent='svg.nlimg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))!important}.mascot svg.nl .arm.l{transform-origin:42px 91px}.mascot svg.nl .arm.r{transform-origin:78px 91px}';
 (document.head||document.documentElement).appendChild(st);
 
-window.NL={avatar,item,monster,pet,theme,visitor,icon,decor};
+window.NL={avatar:avatarImg,avatarCode:avatar,item,monster,pet,theme,visitor,icon,decor};
 })();
