@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.27.5",
+    "date": "2026-12-19",
+    "notes": [
+      "Nouveau look (essai) : personnage aux proportions de l'image Gemini (tête plus grande, mains, sourcils, mèches, chaussures rondes), tous les objets restent en place"
+    ]
+  },
+  {
     "version": "4.27.4",
     "date": "2026-12-19",
     "notes": [
