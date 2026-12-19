@@ -1,8 +1,8 @@
 {
-  "v": "202612190459",
-  "version": "4.11.2",
+  "v": "202612190502",
+  "version": "4.12.0",
   "date": "2026-12-19",
   "notes": [
-    "Le déblocage ne se montre plus deux fois après une victoire : la carte sous Victoire attend la fin de l'animation"
+    "Familiers : des réactions plus élaborées, en plusieurs temps, avec plusieurs bruitages. Plume crache maintenant le feu par la bouche."
   ]
 }
