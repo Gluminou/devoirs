@@ -1,8 +1,8 @@
 {
-  "v": "202612190428",
-  "version": "4.6.1",
+  "v": "202612190434",
+  "version": "4.6.2",
   "date": "2026-12-19",
   "notes": [
-    "Album : la page reste visible pendant qu'elle choisit ses stickers."
+    "Album et garde-robe : la page et le personnage en grand, toujours visibles."
   ]
 }
