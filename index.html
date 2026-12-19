@@ -664,6 +664,12 @@ body:has(.alb){padding-bottom:0}
 .moi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch}
 .moitiles{display:flex;flex-direction:column;gap:14px;min-width:0}
 .moitiles .tile.album{flex:1}
+/* the pictures of Mon album and Ma garde-robe fill the room left above the title (Glums: the box looked empty);
+   three overlapping stickers always fit the width of the box */
+.moitiles .tile.album{container-type:inline-size}
+.moitiles .tile.album .tstk{flex:1 1 0;min-height:48px;width:100%;align-items:center}
+.moitiles .tile.album .tstk .stk{flex:none;height:min(100%,calc((100cqw + 36px) / 3 - 2px),150px);width:auto;aspect-ratio:1;margin-right:-18px}
+.moitiles .tile.album .tstk .ico{flex:none;height:min(100%,150px);width:auto;aspect-ratio:1}
 .moihero{border:0;background:none;padding:0;margin:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:8px;font:inherit;color:inherit;min-width:0;-webkit-tap-highlight-color:transparent}
 /* the drawing is cropped to her and her familiar (viewBox 18 12 124 148), so she fills her column */
 .moihero .mhav{display:block;align-self:center;width:min(100%,340px)}.moihero .mhav svg{display:block;width:100%;height:auto}
@@ -3352,9 +3358,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.27.1";
+const APP_RELEASE="4.27.2";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612191542";
+const APP_VERSION="202612191547";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

@@ -1,8 +1,8 @@
 {
-  "v": "202612191542",
-  "version": "4.27.1",
+  "v": "202612191547",
+  "version": "4.27.2",
   "date": "2026-12-19",
   "notes": [
-    "Accessoires de nouveau visibles sur son personnage (4.27.0 les cachait quand le nouveau look est éteint)"
+    "Accueil : images plus grandes dans Mon album et Ma garde-robe, elles remplissent la box"
   ]
 }
