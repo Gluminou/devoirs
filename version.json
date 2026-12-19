@@ -1,8 +1,8 @@
 {
   "v": "202612191458",
-  "version": "4.26.2",
+  "version": "4.26.3",
   "date": "2026-12-19",
   "notes": [
-    "Exercice et Test : les icônes reprennent leur taille d'avant"
+    "Les nouveaux dessins (décors, stickers, monstres, carte) arrivent toujours avec la mise à jour, sans rester bloqués dans le cache"
   ]
 }
