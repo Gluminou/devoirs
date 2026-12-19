@@ -546,7 +546,12 @@ html.themed .top h1{text-shadow:0 2px 0 var(--bg),0 0 12px var(--bg)}
 .albtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px}
 .albtab{flex:none;border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;font-weight:800;font-size:15px;white-space:nowrap;display:flex;align-items:center;gap:6px}
 .albtab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.albpage{position:relative;width:min(100%,calc((100svh - 260px) * 4 / 3));min-width:min(100%,320px);aspect-ratio:4/3;margin:0 auto;border-radius:18px;overflow:hidden;border:3px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.15);touch-action:none;user-select:none;-webkit-user-select:none}
+.alb{display:flex;flex-direction:column;gap:14px}
+.albtop{position:sticky;top:0;z-index:15;display:flex;flex-direction:column;gap:10px;background:var(--bg);padding:6px 0 10px;border-bottom:2px dashed var(--line)}
+.alblist{display:flex;flex-direction:column;gap:12px}.alblist .sect,.alblist .note{margin:0}
+@media (orientation:landscape) and (min-width:760px){.alb{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(240px,1fr);align-items:start;gap:20px}
+ .albtop{top:8px;border-bottom:0;padding:0}.albtop .albpage{width:min(100%,calc((100svh - 190px) * 4 / 3))}.alblist .decs{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
+.albpage{position:relative;width:min(100%,calc(46svh * 4 / 3));min-width:min(100%,320px);aspect-ratio:4/3;margin:0 auto;border-radius:18px;overflow:hidden;border:3px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.15);touch-action:none;user-select:none;-webkit-user-select:none}
 .albhint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;width:80%;text-align:center;font-weight:800;color:#2A2340;background:rgba(255,255,255,.8);border-radius:14px;padding:10px 12px}
 .pst{position:absolute;aspect-ratio:1;cursor:grab;touch-action:none}
 .pst.on{outline:3px dashed #2A2340;outline-offset:4px;border-radius:12px;background:rgba(255,255,255,.25)}
@@ -2545,14 +2550,14 @@ function albumScreen(pageId){header('Mon album','#');let A=albumGet(),pi=Math.ma
  const page=()=>A.pages[pi];
  const items=()=>page().s;
  const save=()=>store.set('devoirs.album',A);
- view().innerHTML=`<div class="albtabs" role="tablist">${A.pages.map((p,i)=>`<button class="albtab" role="tab" data-p="${i+1}" aria-selected="${i===pi}">${ico('page')}Page ${i+1}</button>`).join('')}${A.pages.length<ALBUM_MAX?`<button class="albtab add" id="addpage" aria-label="Ajouter une page">${ico('addpage')}Nouvelle page</button>`:''}</div>
+ view().innerHTML=`<div class="alb"><div class="albtop"><div class="albtabs" role="tablist">${A.pages.map((p,i)=>`<button class="albtab" role="tab" data-p="${i+1}" aria-selected="${i===pi}">${ico('page')}Page ${i+1}</button>`).join('')}${A.pages.length<ALBUM_MAX?`<button class="albtab add" id="addpage" aria-label="Ajouter une page">${ico('addpage')}Nouvelle page</button>`:''}</div>
   <div class="albpage" id="albpage"></div>
-  <div class="albtools" id="albtools"><button class="btn" data-t="big">${ico('grow')}<span>Plus grand</span></button><button class="btn" data-t="small">${ico('shrink')}<span>Plus petit</span></button><button class="btn" data-t="turn">${ico('rotate')}<span>Tourner</span></button><button class="btn" data-t="del">${ico('peeloff')}<span>Enlever</span></button></div>
-  <p class="sect">Mon décor</p><div class="decs">${['',...decs].map(id=>`<button class="dec" data-bg="${id}" aria-pressed="${page().bg===id}" aria-label="${esc(cap(decorName(id)))}"><span class="dimg" style="background:${svgUrl(decorSVG(id))} center/cover"></span><small>${esc(cap(decorName(id)))}</small></button>`).join('')}</div>
+  <div class="albtools" id="albtools"><button class="btn" data-t="big">${ico('grow')}<span>Plus grand</span></button><button class="btn" data-t="small">${ico('shrink')}<span>Plus petit</span></button><button class="btn" data-t="turn">${ico('rotate')}<span>Tourner</span></button><button class="btn" data-t="del">${ico('peeloff')}<span>Enlever</span></button></div></div>
+  <div class="alblist"><p class="sect">Mon décor</p><div class="decs">${['',...decs].map(id=>`<button class="dec" data-bg="${id}" aria-pressed="${page().bg===id}" aria-label="${esc(cap(decorName(id)))}"><span class="dimg" style="background:${svgUrl(decorSVG(id))} center/cover"></span><small>${esc(cap(decorName(id)))}</small></button>`).join('')}</div>
   ${decLeft>0?`<p class="note">Encore ${decLeft} décor${decLeft>1?'s':''} à gagner en battant des monstres.</p>`:''}
   <p class="sect">Mes stickers${themed.length?` · ${themed.length}`:''}</p>${themed.length?`<div class="tray">${themed.map(k=>`<button class="tst" data-k="${k}" aria-label="${esc(stickerName(k))}"><span class="stk">${stickerArt(k)}</span></button>`).join('')}</div>`:'<p class="note">Bats des monstres pour gagner tes premiers stickers !</p>'}
   ${left>0?`<p class="note">Encore ${left} sticker${left>1?'s':''} à gagner en battant des monstres.</p>`:''}
-  ${mons.length?`<p class="sect">Mes monstres battus · ${mons.length}</p><div class="tray">${mons.map(k=>`<button class="tst" data-k="${k}" aria-label="${esc(stickerName(k))}"><span class="stk">${stickerArt(k)}</span></button>`).join('')}</div>`:''}`;
+  ${mons.length?`<p class="sect">Mes monstres battus · ${mons.length}</p><div class="tray">${mons.map(k=>`<button class="tst" data-k="${k}" aria-label="${esc(stickerName(k))}"><span class="stk">${stickerArt(k)}</span></button>`).join('')}</div>`:''}</div></div>`;
  const P=$('albpage');
  const draw=()=>{P.style.background=`${svgUrl(decorSVG(page().bg))} center/cover`;
   P.innerHTML=items().map((it,i)=>`<div class="pst${i===sel?' on':''}" data-i="${i}" style="left:${it.x}%;top:${it.y}%;width:${it.s}%;transform:translate(-50%,-50%) rotate(${it.r||0}deg)"><span class="stk">${stickerArt(it.k)}</span></div>`).join('')+(items().length?'':'<p class="albhint">Touche un sticker en dessous pour le coller ici, ou fais-le glisser.</p>');
@@ -2571,7 +2576,7 @@ function albumScreen(pageId){header('Mon album','#');let A=albumGet(),pi=Math.ma
    if(ghost){ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px'}};
   const up=ev=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);
    if(ghost){ghost.remove();const r=P.getBoundingClientRect();if(ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom)place(k,(ev.clientX-r.left)/r.width*100,(ev.clientY-r.top)/r.height*100)}
-   else{place(k,40+Math.random()*20,40+Math.random()*20);P.scrollIntoView({block:'nearest',behavior:'smooth'})}};
+   else place(k,40+Math.random()*20,40+Math.random()*20)};
   window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}));
  P.addEventListener('pointerdown',e=>{if(e.target===P||e.target.classList.contains('albhint')){sel=-1;draw()}});
  view().querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const it=items()[sel];if(!it)return;const t=b.dataset.t;
@@ -2706,9 +2711,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.6.0";
+const APP_RELEASE="4.6.1";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612190426";
+const APP_VERSION="202612190428";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
