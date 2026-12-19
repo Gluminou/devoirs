@@ -558,6 +558,13 @@ html.themed .top h1{text-shadow:0 2px 0 var(--bg),0 0 12px var(--bg)}
 @keyframes peeloff{to{transform:translateY(-60%) rotate(-25deg) scale(.6);opacity:0}}
 .reveal .prize.stkprize{width:62%;height:76%;filter:none;animation:stickin .55s cubic-bezier(.2,1.6,.4,1) var(--c) forwards,float 2.4s ease-in-out calc(var(--c) + .6s) infinite}
 @keyframes stickin{0%{opacity:1;transform:translate(-50%,-90%) scale(.4) rotate(-30deg)}60%{opacity:1;transform:translate(-50%,-50%) scale(1.15,.9) rotate(4deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}}
+:root{--t-wardrobe:#8B5CF6}
+.tile.album{grid-column:auto;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:14px 16px;gap:8px;min-height:0}
+.tile.album b{font-size:clamp(20px,4.6vw,26px)}
+.tile.album .tstk .stk{width:clamp(44px,9vw,58px);height:clamp(44px,9vw,58px)}
+.tile.album .tstk .ico{width:52px;height:52px}
+.stk.wit svg{width:100%;height:100%}
+.wpick .pimg svg{overflow:hidden}
 /* the reveal: one scene per kind of unlock. --c is the moment the prize shows */
 .reveal{--c:1.25s}
 .reveal.k-shoes{--c:.95s}.reveal.k-robe{--c:1s}.reveal.k-gold{--c:1.3s}.reveal.k-pet{--c:2.35s}.reveal.k-grow{--c:1.7s}.reveal.k-theme{--c:1.35s}
@@ -885,7 +892,7 @@ function route(){if(leave){leave();leave=null}if(!C)return;battle=null;arenaStop
  // the sync and version footer only on the home page
  document.body.classList.toggle('inside',!!a&&a!=='');
  // no little corner character where she is already large in the middle (Mon personnage, the category pages) nor on the parents' pages
- document.body.classList.toggle('nocorner',a==='perso'||a==='album'||a==='bestiaire'||(!!CATS[a]&&!b)||['suivi','progres','parents','voix','envoyer'].includes(a));
+ document.body.classList.toggle('nocorner',a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||(!!CATS[a]&&!b)||['suivi','progres','parents','voix','envoyer'].includes(a));
  applyTheme();
  if(SECTIONS[a]&&!isShown(a))return home();
  // her character in the corner wears the equipment of the category on screen
@@ -899,6 +906,7 @@ function route(){if(leave){leave();leave=null}if(!C)return;battle=null;arenaStop
  else if(a==='parents')parentsDictee();
  else if(a==='perso')persoScreen();
  else if(a==='album')albumScreen(b);
+ else if(a==='garderobe')wardrobeScreen();
  else if(a==='bestiaire')persoScreen();
  else if(a==='suivi'||a==='progres')progress(b);
  else if(a==='envoyer')sendHomework();
@@ -1082,7 +1090,8 @@ const EQUIP={
 // Accessories she had before this ladder (devoirs.keep.<cat>) and that the ladder had not given her yet are taken out of
 // her ladder for that category, so that every victory still brings something new.
 const keepOf=cat=>Math.min(6,Math.max(0,Math.floor(+store.get('devoirs.keep.'+cat,0)||0)));
-// A new ladder never takes back what she won: devoirs.got.<cat> = what she had won when the ladder last changed, in order;
+// Since 4.2 her ladder is LADDER exactly (got and keep emptied, Glums' choice). The mechanism stays for a future change:
+// devoirs.got.<cat> = what she had won when the ladder last changed, in order;
 // her ladder is that, then the rest of LADDER, less the accessories she already had before 4.0.
 function ladderOf(cat){const k=keepOf(cat),got=(store.get('devoirs.got.'+cat,null)||[]).filter(e=>typeof e==='string');
  return [...got,...LADDER.filter(e=>!got.includes(e)&&!(e[0]==='A'&&+e.slice(1)<k))]}
@@ -1467,12 +1476,26 @@ function hairFront(a){const c=a.hairColor;return a.hair==='boucles'
  :`<path d="M35 58 Q34 32 60 32 Q86 32 85 58 Q80 46 70 44 Q64 50 54 46 Q44 46 35 58 Z" fill="${c}"/>`}
 // cat: '' for the base look, or a category to wear what she has won there (as after v victories, by default all of hers).
 // Her chosen familiar stands by her in every picture of her (opt.noPet to leave it out).
-function avatarSVG(cat,v,av,opt){opt=opt||{};const a=av||avatar(),on=cat&&EQUIP[cat],st=on?gearState(cat,v):{acc:[],gold:[],shoes:[],robes:[]};
- const L=l=>st.acc.map(j=>{const x=EQUIP[cat][j];return x[1]===l?(st.gold.includes(j)?`<g filter="url(#goldf)">${x[2]}</g>`:x[2]):''}).join('');
- const robe=on&&st.robes.length?ROBES[cat][st.robes[st.robes.length-1]][1]:null,shoe=on&&st.shoes.length?SHOES[cat][st.shoes[st.shoes.length-1]][1]:null;
- const coat=cat==='science'&&st.acc.includes(1),sleeve=coat?'#fff':robe&&!robe.suit?robe.c:robe&&robe.suit?robe.c:a.outfit;
+/* Her own outfit (4.2): everything she unlocked, all categories mixed, one thing per place on her body.
+   devoirs.outfit = {slot:'cat:j' or 'cat:j:g' (gold)}. Worn on the home page, in the corner and in Mon personnage;
+   category pages and fights keep that category's outfit. The lab goggles go on the eyes so a hat fits over them. */
+const OUTFIT_SLOTS=[['head','Sur la tête'],['face','Sur les yeux'],['neck','Autour du cou'],['body','Par-dessus'],['back','Dans le dos'],['lhand','Dans la main gauche'],['rhand','Dans la main droite'],['robe','Ma robe'],['shoes','Mes chaussures']];
+const slotOf=(c,j)=>c==='science'&&j===0?'face':EQUIP[c][j][1];
+const outfitId=x=>x.c+':'+x.j+(x.g?':g':'');
+function wardrobe(){const l=[];Object.keys(EQUIP).filter(isShown).forEach(c=>{const st=gearState(c);
+ st.acc.slice().sort((a,b)=>a-b).forEach(j=>{l.push({s:slotOf(c,j),c,j,g:0});if(st.gold.includes(j))l.push({s:slotOf(c,j),c,j,g:1})});
+ st.robes.forEach(j=>l.push({s:'robe',c,j,g:0}));st.shoes.forEach(j=>l.push({s:'shoes',c,j,g:0}))});return l}
+// what she chose, keeping only what is still hers
+function myOutfit(){const o=store.get('devoirs.outfit',null)||{},have=wardrobe(),r={};
+ OUTFIT_SLOTS.forEach(([s])=>{const it=o[s]&&have.find(x=>x.s===s&&outfitId(x)===o[s]);if(it)r[s]=it});return r}
+function avatarSVG(cat,v,av,opt){opt=opt||{};const a=av||avatar(),on=cat&&EQUIP[cat];let worn=[],robe=null,shoe=null;
+ if(on){const st=gearState(cat,v);worn=st.acc.map(j=>({s:EQUIP[cat][j][1],c:cat,j,g:st.gold.includes(j)}));
+  if(st.robes.length)robe=ROBES[cat][st.robes[st.robes.length-1]][1];if(st.shoes.length)shoe=SHOES[cat][st.shoes[st.shoes.length-1]][1]}
+ else if(!opt.bare)Object.values(opt.outfit||myOutfit()).forEach(x=>{if(x.s==='robe')robe=ROBES[x.c][x.j][1];else if(x.s==='shoes')shoe=SHOES[x.c][x.j][1];else worn.push(x)});
+ const L=l=>worn.map(x=>x.s===l?(x.g?`<g filter="url(#goldf)">${EQUIP[x.c][x.j][2]}</g>`:EQUIP[x.c][x.j][2]):'').join('');
+ const coat=worn.some(x=>x.c==='science'&&x.j===1),sleeve=coat?'#fff':robe&&!robe.suit?robe.c:robe&&robe.suit?robe.c:a.outfit;
  const pet=opt.noPet?null:(opt.pet!==undefined?opt.pet:myPet());
- return `<svg viewBox="0 0 120 160" class="av" aria-hidden="true">${st.gold.length?`<defs>${GOLD_DEF}</defs>`:''}
+ return `<svg viewBox="0 0 120 160" class="av" aria-hidden="true">${worn.some(x=>x.g)?`<defs>${GOLD_DEF}</defs>`:''}
  <ellipse class="shd" cx="60" cy="154" rx="28" ry="4.5" fill="rgba(0,0,0,.14)"/>
  <g class="spk h"><path d="M10 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#F2A900"/></g>
  <g class="spk h"><path d="M106 26l2.4 5.6 5.6 2.4-5.6 2.4-2.4 5.6-2.4-5.6-5.6-2.4 5.6-2.4z" fill="#FF7FA3"/></g>
@@ -1754,7 +1777,9 @@ function eggSVG(cat){const c={maths:'#C4B5FD',dictee:'#FDBA74',geo:'#86EFAC',sci
  <g class="egg-top"><path d="M12 66 Q10 6 50 6 Q90 6 88 66 L76 74 L64 62 L52 76 L40 62 L28 74 Z" fill="${c}" ${SW}/><circle cx="38" cy="30" r="6" fill="#fff" opacity=".6"/><circle cx="66" cy="44" r="5" fill="#fff" opacity=".6"/><circle cx="50" cy="20" r="3" fill="#fff" opacity=".6"/></g>
  <path class="egg-crack" d="M30 40 L38 48 L34 56 L44 60" fill="none" stroke="#2A2340" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
 // Unlocks won but not yet shown (an app closed too soon, a victory on another device's old version): shown one after the other.
-function pendingReveals(){if(battle||$('reveal'))return;for(const c of Object.keys(CATS).filter(isShown)){const w=wins(c),s=+store.get('devoirs.seen.'+c,w);
+function pendingReveals(){if(battle||$('reveal'))return;
+ const q=store.get('devoirs.show',null)||[];if(q.length){const [c,v]=q[0];store.set('devoirs.show',q.slice(1));if(CATS[c]&&rewardOf(c,v)){window._afterReveal=pendingReveals;gearReveal(c,v);return}return pendingReveals()}
+ for(const c of Object.keys(CATS).filter(isShown)){const w=wins(c),s=+store.get('devoirs.seen.'+c,w);
   if(w>s){store.set('devoirs.seen.'+c,s+1);if(rewardOf(c,s+1)){window._afterReveal=pendingReveals;gearReveal(c,s+1);return}}}}
 function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;
  // her first familiar follows her straight away; the next ones, if she says so
@@ -1790,7 +1815,7 @@ function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;
  else if(r.kind==='sticker'){[.3,.55].forEach(t=>at(t,()=>sfx('tick')));at(.75,()=>sfx('peel'));at(1.1,()=>sfx('slap'));at(1.25,()=>sfx('fanfare'))}
  else{at(.3,()=>sfx('swish'));at(1.4,()=>sfx('bigfanfare'))}
  at(T+.7,()=>speak(r.say,'fr-FR',.9));
- const close=()=>{el.classList.add('out');setTimeout(()=>el.remove(),300);if(window._afterReveal){const f=window._afterReveal;window._afterReveal=null;f()}};
+ const close=()=>{el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);if(window._afterReveal){const f=window._afterReveal;window._afterReveal=null;setTimeout(f,450)}};
  if($('rtry'))$('rtry').onclick=()=>{if(r.kind==='sticker'){window._afterReveal=null;close();go('#album/'+cat);return}if(r.kind==='theme'){store.set('devoirs.theme',{cat,i:r.j});applyTheme()}else{store.set('devoirs.pet',{cat,i:r.j});companionCat=undefined;companion(cat)}close()};
  $('rok').onclick=close}
 // Called when a Test ends: next level if the monster fell, a line in the results either way.
@@ -2373,6 +2398,29 @@ function persoScreen(){header(heroName()||'Mon personnage','#');let a=avatar();
   view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))};
  draw()}
 
+/* ---------- Ma garde-robe: she dresses her own character ---------- */
+// A picture of one thing, cropped to its drawing (things are drawn where they sit on her body).
+function wearPicture(x){const a=avatar(),d=x.s==='robe'?robeSVG(ROBES[x.c][x.j][1]):x.s==='shoes'?shoeSVG(SHOES[x.c][x.j][1],a.skin):x.g?`<g filter="url(#goldf)">${EQUIP[x.c][x.j][2]}</g>`:EQUIP[x.c][x.j][2];
+ return `<svg viewBox="0 0 120 160" class="itm fitbox" aria-hidden="true">${x.g?`<defs>${GOLD_DEF}</defs>`:''}<g class="fit">${d}</g></svg>`}
+function fitBoxes(root){root.querySelectorAll('svg.fitbox').forEach(sv=>{try{const b=sv.querySelector('g.fit').getBBox(),m=Math.max(b.width,b.height)*.12+2,w=Math.max(b.width,b.height)+2*m;
+ sv.setAttribute('viewBox',`${b.x+b.width/2-w/2} ${b.y+b.height/2-w/2} ${w} ${w}`)}catch(e){}})}
+const wearName=x=>(x.s==='robe'?ROBES[x.c][x.j][0]:x.s==='shoes'?SHOES[x.c][x.j][0]:EQUIP[x.c][x.j][0])+(x.g?' en or':'');
+function wardrobeScreen(){header('Ma garde-robe','#');
+ const o={};Object.entries(myOutfit()).forEach(([k,x])=>o[k]=outfitId(x));
+ const save=()=>{store.set('devoirs.outfit',o);companionCat=undefined;companion('')};
+ const draw=()=>{const have=wardrobe(),cur=myOutfit(),n=Object.keys(cur).length;
+  const all=Object.keys(EQUIP).filter(isShown).reduce((t,c)=>t+EQUIP[c].length+(ROBES[c]||[]).length+(SHOES[c]||[]).length,0),own=have.filter(x=>!x.g).length;
+  view().innerHTML=`<div class="cathero"><div class="mascot m-idle" id="bigme">${avatarSVG('')}</div>
+   <p class="catline">${have.length?'Touche un objet pour le mettre. Touche-le encore pour l\'enlever.':'Bats des monstres pour gagner des habits et des accessoires !'}</p>
+   ${n?'<button class="btn" id="undress">Tout enlever</button>':''}</div>
+   ${OUTFIT_SLOTS.map(([sl,label])=>{const l=have.filter(x=>x.s===sl);if(!l.length)return '';
+    return `<p class="sect">${label}</p><div class="picks">${l.map(x=>`<button class="pick wpick" data-w="${sl}|${outfitId(x)}" aria-pressed="${o[sl]===outfitId(x)}"><span class="pimg">${wearPicture(x)}</span><b>${esc(cap(wearName(x)))}</b><small>${CATS[x.c].icon} ${esc(CATS[x.c].name)}</small></button>`).join('')}</div>`}).join('')}
+   ${own<all?`<p class="note">Encore ${all-own} chose${all-own>1?'s':''} à gagner en battant des monstres.</p>`:''}`;
+  fitBoxes(view());icoify(view());
+  view().querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const [sl,id]=b.dataset.w.split('|');if(o[sl]===id){delete o[sl];sfx('swish')}else{o[sl]=id;sfx('pop')}save();draw();mascot('happy')});
+  if($('undress'))$('undress').onclick=()=>{Object.keys(o).forEach(k=>delete o[k]);save();sfx('swish');draw()}};
+ draw()}
+
 /* ---------- Mon album: the sticker book ---------- */
 // Stickers: the 10 of each category won in the ladder (S, drawings in stickers.js) and, as a bonus, every monster she beat.
 // Keys: 's:<cat>:<j>', 'm:<cat>:<L>', 'm:dictee:<lang>:<L>'. The book (devoirs.album, synced): {p:{<page>:[{k,x,y,s,r}]}, blanks:n};
@@ -2439,7 +2487,8 @@ function home(){header('Monstres Malins','');
  const T=shown().map(k=>[k,...SECTIONS[k]]),made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||C.child||'';
  view().innerHTML=`${who?`<p class="hello">Bonjour ${esc(who)} !<small>Qu'est-ce qu'on fait aujourd'hui ?</small></p>`:''}
  <div class="tiles"><button class="tile perso" data-go="#perso" style="background:var(--t-perso)"><span class="tav mascot m-idle">${avatarSVG('')}</span><span><b>${esc(nm||'Mon personnage')}</b><br><small>${made?'Mon look, mon familier, mon thème':'Crée ton personnage !'}</small></span></button>
-  ${(()=>{const m=myStickers(),th=m.filter(k=>k[0]==='s'),show=[...th.slice(-3),...m.filter(k=>k[0]==='m').slice(-3)].slice(0,3);return `<button class="tile album" data-go="#album" style="background:var(--t-album)"><span class="tstk">${show.map(k=>`<span class="stk">${stickerArt(k)}</span>`).join('')||'<span class="stk empty"></span>'}</span><span><b>Mon album</b><br><small>${m.length?`${m.length} sticker${m.length>1?'s':''} à coller où tu veux`:'Gagne des stickers en battant des monstres'}</small></span></button>`})()}
+  ${(()=>{const m=myStickers(),th=m.filter(k=>k[0]==='s'),show=[...th.slice(-3),...m.filter(k=>k[0]==='m').slice(-3)].slice(0,3);return `<button class="tile album" data-go="#album" style="background:var(--t-album)"><span class="tstk">${show.map(k=>`<span class="stk">${stickerArt(k)}</span>`).join('')||'<span class="stk empty"></span>'}</span><span><b>Mon album</b><br><small>${m.length?`${m.length} sticker${m.length>1?'s':''}`:'Gagne des stickers !'}</small></span></button>`})()}
+  ${(()=>{const w=wardrobe().filter(x=>!x.g),show=['head','robe','back','rhand','lhand','neck','shoes'].map(sl=>w.filter(x=>x.s===sl).pop()).filter(Boolean).slice(0,3);return `<button class="tile album wardrobe" data-go="#garderobe" style="background:var(--t-wardrobe)"><span class="tstk">${show.map(x=>`<span class="stk wit">${wearPicture(x)}</span>`).join('')||ico('outfit')}</span><span><b>Ma garde-robe</b><br><small>${w.length?`${w.length} chose${w.length>1?'s':''} à mettre`:'Habille ton personnage !'}</small></span></button>`})()}
   ${T.map(t=>`<button class="tile" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b><br><small>${esc(t[3])}</small></span></button>`).join('')}</div>
  <details class="results" id="suivihome"${store.get('devoirs-local.suivi',false)?' open':''}><summary><h2>👨‍👩‍👧 Espace parents</h2><span class="fold">▾</span></summary>
   <div class="ptable">${Object.keys(CATS).filter(isShown).map(c=>{const T2=store.get(TKEY,[]).filter(x=>x.a===c),t=T2[T2.length-1];
@@ -2553,9 +2602,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.1.0";
+const APP_RELEASE="4.2.0";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612190202";
+const APP_VERSION="202612190310";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
@@ -2564,7 +2613,7 @@ const APP_SYNC={app:"devoirs",prefixes:["devoirs."],content:"devoirs-content"};
 // Stars won on another device: update the count, and the list on screen.
 window.addEventListener('storage',e=>{
   const k=e.key||''; if(!k.startsWith('devoirs.')||!C) return;
-  if(k==='devoirs.avatar'||k==='devoirs.pet'||k.startsWith('devoirs.lvl.')||k.startsWith('devoirs.keep.')){const c=companionCat;companionCat=undefined;companion(c)}
+  if(k==='devoirs.avatar'||k==='devoirs.pet'||k==='devoirs.outfit'||k.startsWith('devoirs.got.')||k.startsWith('devoirs.lvl.')||k.startsWith('devoirs.keep.')){const c=companionCat;companionCat=undefined;companion(c)}
   if(k==='devoirs.theme'||k.startsWith('devoirs.lvl.'))applyTheme();
   if((k==='devoirs.name'||k==='devoirs.avatar'||k==='devoirs.pet'||k==='devoirs.theme')&&(!location.hash||location.hash==='#perso'))route();
   if((location.hash==='#suivi'||location.hash==='#progres'||!location.hash)&&(k.startsWith('devoirs.m.')||k.startsWith('devoirs.n.')||k.startsWith('devoirs.daily.')||k===TKEY))route();
@@ -2595,6 +2644,14 @@ window.addEventListener('storage',e=>{
 // 4.1.0: stickers come into the ladder; what she won with the ladder of 4.0 stays hers (devoirs.got.<cat>).
 (function(){try{if(store.get('devoirs.ladder',0)>=4)return;Object.keys(CATS).forEach(c=>{const w=wins(c);if(w>0)store.set('devoirs.got.'+c,ladder29Of(c).slice(0,w))});
  store.set('devoirs.ladder',4);companionCat=undefined;route()}catch(e){}})();
+// 4.2 (Glums, 2026-12-19): what she has won is exactly the table again, LADDER's first victories in each category.
+// What the table gives that she did not have yet is shown to her (devoirs.show); what it does not give comes back
+// when she reaches it in the table.
+(function(){try{if(store.get('devoirs.ladder',0)>=5)return;const show=store.get('devoirs.show',null)||[];
+ Object.keys(CATS).forEach(c=>{const w=wins(c),k=keepOf(c),had=new Set([...ladderOf(c).slice(0,w),...Array.from({length:k},(_,i)=>'A'+i)]);
+  store.set('devoirs.got.'+c,[]);store.set('devoirs.keep.'+c,0);
+  LADDER.slice(0,w).forEach((e,i)=>{if(!had.has(e))show.push([c,i+1])})});
+ store.set('devoirs.show',show);store.set('devoirs.ladder',5);companionCat=undefined;route()}catch(e){}})();
 </script>
 <script src="updates.js"></script>
 </body>
