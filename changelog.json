@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.26.6",
+    "date": "2026-12-19",
+    "notes": [
+      "Mise à jour garantie sur les appareils installés (nouveau numéro de build)"
+    ]
+  },
+  {
     "version": "4.26.5",
     "date": "2026-12-19",
     "notes": [

@@ -1,8 +1,8 @@
 {
-  "v": "202612191502",
-  "version": "4.26.5",
+  "v": "202612191503",
+  "version": "4.26.6",
   "date": "2026-12-19",
   "notes": [
-    "Accueil : le prénom sous ton personnage est dans une box aussi large que les autres, prénom au centre"
+    "Mise à jour garantie sur les appareils installés (nouveau numéro de build)"
   ]
 }
