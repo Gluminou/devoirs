@@ -454,6 +454,14 @@ details.results:not([open]){padding-bottom:16px}
 .pcat h2{font-size:22px;margin:0}
 .psum{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}
 .sub2{margin:6px 0 0;font-weight:800;font-size:15px}
+.sleepmon{position:relative;display:flex;justify-content:center}.monster.sleep{filter:saturate(.55) brightness(.92);animation:snore 3s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes snore{0%,100%{transform:scale(1,1)}50%{transform:scale(1.04,.96)}}
+.zzz{position:absolute;right:calc(50% - 70px);top:14px;font-family:var(--display);font-weight:700;color:var(--accent);pointer-events:none}
+.zzz i{position:absolute;font-style:normal;opacity:0;animation:zz 3s ease-out infinite}.zzz i:nth-child(1){font-size:20px;animation-delay:0s}.zzz i:nth-child(2){font-size:26px;animation-delay:1s}.zzz i:nth-child(3){font-size:34px;animation-delay:2s}
+@keyframes zz{0%{opacity:0;transform:translate(0,20px)}20%{opacity:1}100%{opacity:0;transform:translate(26px,-44px)}}
+.cdlist{width:min(520px,100%);margin:0 auto}.item.cdok{opacity:.7}.cdwait h2{margin:6px 0 0}
+.cdpar{display:flex;flex-direction:column;gap:6px}.cdrow{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--bg);border-radius:12px;padding:8px 10px;font-size:15px}.cdrow .btn{flex:none;margin:0}
+@media (prefers-reduced-motion:reduce){.monster.sleep,.zzz i{animation:none}.zzz i{opacity:1;position:static}}
 .tablewrap{overflow-x:auto}
 table.comp,table.errs{width:100%;border-collapse:collapse;font-size:14px;background:var(--bg);border-radius:12px;overflow:hidden}
 table.comp th,table.errs th{text-align:left;font-size:12px;text-transform:uppercase;color:var(--muted);padding:8px;border-bottom:2px solid var(--line)}
@@ -948,7 +956,7 @@ function endCard(ok,n,area,id,again,backTo,extra){
  view().innerHTML=`<div class="party">${good?'<div class="bigstar">🎉</div><h2>Bravo !</h2>':'<div class="bigstar">💪</div><h2>Bien travaillé !</h2>'}
   <div class="score">${ok} sur ${n}</div>
   <div class="row"><button class="btn main big" id="again">Recommencer</button><button class="btn big" id="done">Terminer</button></div></div>${extra||''}`;
- $('again').onclick=again;$('done').onclick=()=>go(backTo);
+ $('again').onclick=again;$('done').onclick=()=>go(backTo);view().querySelectorAll('.party [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  view().querySelectorAll('.recap [data-n]').forEach(b=>b.onclick=()=>speak(b.dataset.n,store.get('devoirs.dictee.lang','fr-FR'),.7))}
 
 /* ---------- 1. pronunciation flashcards ---------- */
@@ -1459,12 +1467,50 @@ const lvlKey=(cat,lang)=>'devoirs.lvl.'+cat+(lang?'.'+lang:'');
    own level. A good score (80 % or more) moves it up one step; a poor score keeps it where it is. It is never below
    what the Tests have reached. */
 const exKey=(cat,id)=>'devoirs.ex.'+cat+'.'+id;
-function exStep(cat,id,fromTests,last){const v=Math.floor(+store.get(exKey(cat,id),-1));return Math.max(0,Math.min(last,Math.max(isFinite(v)?v:-1,fromTests)))}
+function exStep(cat,id,fromTests,last){if(cdPending(cat,id))return Math.max(0,Math.min(last,fromTests));const v=Math.floor(+store.get(exKey(cat,id),-1));return Math.max(0,Math.min(last,Math.max(isFinite(v)?v:-1,fromTests)))}
 // After an exercise: the message, and the next step if the score was good.
-function exResult(cat,id,ok,n,step,last,label){const good=ok/n>=.8;
- if(good&&step<last){store.set(exKey(cat,id),step+1);return `<p class="lvlmove up">🚀 Niveau supérieur ! Prochain exercice : ${esc(label(step+1))}</p>`}
- if(good)return '<p class="lvlmove up">🏆 Tu es au plus haut niveau de cet exercice !</p>';
- return `<p class="lvlmove down">On garde ce niveau (${esc(label(step))}). Encore un essai ?</p>`}
+function exResult(cat,id,ok,n,step,last,label){const good=ok/n>=.8,cd=cdAfter(cat,id,ok,n),cur=Math.floor(+store.get(exKey(cat,id),-1));
+ // a cooldown exercise runs at the monster's level: it never lowers an exercise level she already has above it
+ if(cd&&isFinite(cur)&&cur>step)return cd;
+ if(good&&step<last){store.set(exKey(cat,id),step+1);return cd+`<p class="lvlmove up">🚀 Niveau supérieur ! Prochain exercice : ${esc(label(step+1))}</p>`}
+ if(good)return cd+'<p class="lvlmove up">🏆 Tu es au plus haut niveau de cet exercice !</p>';
+ return cd+`<p class="lvlmove down">On garde ce niveau (${esc(label(step))}). Encore un essai ?</p>`}
+/* Cooldown (4.6): a monster that runs away falls asleep. To wake it she does the exercises of the themes she got
+   wrong in that fight (3 at most, the most missed first; in dictation, that language), at the monster's level,
+   with at least 6 right answers out of 10. Parents can wake it from the Espace parents.
+   devoirs.cd.<cat>[.<lang>] = {L, d, ex:[{id, ok}]}; it only counts while the monster is still level L. */
+const CD_MIN=.6,CD_MAX=3;
+const cdKey=(cat,lang)=>'devoirs.cd.'+cat+(lang?'.'+lang:'');
+const cdSub=(cat,id)=>cat==='dictee'?id:'';
+function cdOf(cat,lang){const c=store.get(cdKey(cat,lang),null);return c&&c.L===level(cat,lang)&&Array.isArray(c.ex)&&c.ex.some(e=>!e.ok)?c:null}
+function cdPending(cat,id){const c=cdOf(cat,cdSub(cat,id));return !!c&&c.ex.some(e=>e.id===id&&!e.ok)}
+function cdStart(b){const cnt={},seen=[];(b.wrong||[]).forEach(id=>{if(!(id in cnt))seen.push(id);cnt[id]=(cnt[id]||0)+1});
+ const ids=seen.filter(id=>cdRoute(b.cat,id)).sort((x,y)=>cnt[y]-cnt[x]).slice(0,CD_MAX);if(!ids.length)return null;
+ const c={L:b.L,d:today(),ex:ids.map(id=>({id,ok:false}))};store.set(cdKey(b.cat,b.lang),c);return c}
+// where an exercise of the cooldown list opens, and how it is called
+function cdRoute(cat,id){if(cat==='maths'){const e=exList().find(x=>x.type===id);return e?'#maths/exercice/'+encodeURIComponent(e.id):''}
+ if(cat==='geo')return GKIND[id]?'#geo/exercice/'+id:'';if(cat==='science')return sThemes().some(t=>t.id===id)?'#science/exercice/'+encodeURIComponent(id):'';
+ if(cat==='dictee')return dLangs().includes(id)?'#dictee/exercice/'+id:'';return ''}
+function cdLabel(cat,id){if(cat==='maths'){const e=exList().find(x=>x.type===id);return[MICON[id]||'➕',e?e.title:id]}
+ if(cat==='geo')return[GKIND[id][1],GKIND[id][0]];if(cat==='science'){const t=sThemes().find(x=>x.id===id)||{};return[t.icon||'🔬',t.title||id]}
+ return[LANGS[id].flag,langTitle(id)]}
+function cdList(cat,c){return `<div class="list cdlist">${c.ex.map(e=>{const [ic,t]=cdLabel(cat,e.id);
+  return `<button class="item ex${e.ok?' cdok':''}" data-go="${cdRoute(cat,e.id)}"><span class="ic">${e.ok?'✅':ic}</span><span class="tx"><b>${esc(t)}</b><small>${e.ok?'Réussi !':'À faire : 6 bonnes réponses sur 10'}</small></span></button>`}).join('')}</div>`}
+// after an exercise: one more done for the sleeping monster, or not yet
+function cdAfter(cat,id,ok,n){if(!cdPending(cat,id))return '';const sub=cdSub(cat,id),c=cdOf(cat,sub);
+ if(ok/n<CD_MIN)return `<p class="lvlmove down">😴 Le monstre dort encore : il faut au moins 6 bonnes réponses sur 10. Tu y es presque !</p>`;
+ c.ex.forEach(e=>{if(e.id===id)e.ok=true});store.set(cdKey(cat,sub),c);const left=c.ex.filter(e=>!e.ok).length;
+ if(!left){setTimeout(()=>speak('Le monstre est réveillé ! Tu peux le combattre.','fr-FR',.9),900);
+  return `<p class="lvlmove up">⏰ Le monstre est réveillé !</p><div class="row"><button class="btn main big" data-go="#${cat}/test${sub?'/'+sub:''}">⚔️ Le combattre</button></div>`}
+ return `<p class="lvlmove up">✅ Bravo ! Encore ${left} exercice${left>1?'s':''} pour réveiller le monstre.</p>`}
+// The Test page while the monster sleeps: the monster with its Zzz, and the exercises that wake it.
+function cdScreen(cat,lang,L,c){const n=monsterName(L,cat,lang);
+ view().innerHTML=`<div class="intro cdwait"><div class="sleepmon"><div class="monster sleep" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div><span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span></div>
+  <h2>${esc(n)} fait la sieste</h2><p>Pour le réveiller et le combattre, réussis ${c.ex.length>1?'ces exercices':'cet exercice'} :</p>${cdList(cat,c)}</div>`;
+ view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+ setTimeout(()=>speak(`${n} fait la sieste. Pour le réveiller, réussis ${c.ex.length>1?'ces exercices':'cet exercice'}.`,'fr-FR',.9),300)}
+// every sleeping monster, for the parents
+function cdAll(){const l=[];Object.keys(CATS).filter(isShown).forEach(cat=>(cat==='dictee'?dLangs():['']).forEach(lang=>{const c=cdOf(cat,lang);if(c)l.push({cat,lang,c})}));return l}
 const level=(cat,lang)=>Math.max(0,Math.floor(+store.get(lvlKey(cat,lang),0)||0));
 // victories of a category; in dictation each language has its own monsters and every one beaten counts for the rewards
 function wins(cat){if(cat==='dictee'){const langs=((C.dictee||{}).langs||['fr-FR']);return langs.reduce((t,l)=>t+level('dictee',l),0)}return level(cat)}
@@ -1781,7 +1827,7 @@ let battle=null;
 function arenaStart(cat,L,lang){$('arenahost').innerHTML=arenaHTML(cat,L,lang);document.body.classList.add('battle')}
 function arenaStop(){const h=$('arenahost');if(h)h.innerHTML='';document.body.classList.remove('battle')}
 // Before a Test: the monster to beat, and a button to start.
-function testIntro(cat,lang,L,start,extra){arenaStop();battle=null;
+function testIntro(cat,lang,L,start,extra){arenaStop();battle=null;const cd=cdOf(cat,lang);if(cd)return cdScreen(cat,lang,L,cd);
  view().innerHTML=`<div class="intro"><div class="duel"><div class="mascot m-wave">${avatarSVG(cat)}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
   <h2>Niveau ${L} : ${esc(monsterName(L,cat,lang))}</h2><p>Chaque bonne réponse lui enlève des points de vie. Il faut ${hitsToWin(L)} bonnes réponses sur ${TEST_N} pour le battre.</p>${extra||''}
   <div class="row"><button class="btn main big" id="fight">⚔️ Combattre !</button></div></div>`;
@@ -1799,7 +1845,7 @@ function battleHit(){if(!battle||battle.dead)return;battle.hp=Math.max(0,battle.
   const pop=document.createElement('span');pop.className='pop';pop.textContent='−'+battle.dmg;m.appendChild(pop);setTimeout(()=>pop.remove(),900);
   $('hpbar').style.width=(100*battle.hp/battle.max)+'%';$('hptxt').textContent=`${battle.hp} / ${battle.max}`;
   if(battle.hp<=0){battle.dead=true;setTimeout(()=>{if($('mon')){$('mon').classList.add('ko')}},350)}},380)}
-function battleMiss(){if(!battle||battle.dead)return;const m=$('mon');if(!m)return;m.classList.remove('hit','dodge','idle');void m.offsetWidth;m.classList.add('dodge');
+function battleMiss(id){if(!battle||battle.dead)return;if(id!=null)(battle.wrong||(battle.wrong=[])).push(id);const m=$('mon');if(!m)return;m.classList.remove('hit','dodge','idle');void m.offsetWidth;m.classList.add('dodge');
  const pop=document.createElement('span');pop.className='pop miss';pop.textContent='Raté !';m.appendChild(pop);setTimeout(()=>pop.remove(),900)}
 // A reward: each of the 7 kinds has its own scene. Common ones last about 3 seconds; a familiar and a theme, the
 // rarest, take about 6, with rays of light and a longer fanfare. The voice says what she won (she may not read it yet).
@@ -1860,16 +1906,16 @@ function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;
  $('rok').onclick=close}
 // Called when a Test ends: next level if the monster fell, a line in the results either way.
 function battleEnd(ok,n,again,backTo,extra,lang){const b=battle;battle=null;arenaStop();if(b&&b.lang)lang=b.lang;const win=b&&b.dead,cat=b?b.cat:'maths',L=b?b.L:0;
- const before=wins(cat);if(win)store.set(lvlKey(cat,lang),L+1);const after=wins(cat);let rw=after>before?rewardOf(cat,after):null;
+ const before=wins(cat);if(win)store.set(lvlKey(cat,lang),L+1);const cd=!win&&b?cdStart(b):null;const after=wins(cat);let rw=after>before?rewardOf(cat,after):null;
  if(after>before)store.set('devoirs.seen.'+cat,after); // the last victory whose unlock she has seen
  testDone(cat,ok,n,lang,L,win);sfx(win?'victory':'flee');mascot(win?'party':'wave');if(rw)setTimeout(()=>gearReveal(cat,after),900);
  view().innerHTML=`<div class="party end">${win?`<div class="ko-mon">${monsterSVG(L,cat,lang)}</div><h2>Victoire !</h2><p>Tu as battu ${esc(monsterName(L,cat,lang))}, le monstre du niveau ${L}.</p>`
-   :`<div class="flee-mon">${monsterSVG(L,cat,lang)}</div><h2>Il s'est enfui !</h2><p>${esc(monsterName(L,cat,lang))} avait encore ${b?b.hp:0} points de vie. Il reviendra au prochain test : tu vas l'avoir !</p>`}
+   :`<div class="flee-mon">${monsterSVG(L,cat,lang)}</div><h2>Il s'est enfui !</h2><p>${esc(monsterName(L,cat,lang))} avait encore ${b?b.hp:0} points de vie.${cd?` Il va faire la sieste. Pour le réveiller, réussis ${cd.ex.length>1?'ces exercices':'cet exercice'}, puis tu pourras le combattre :</p>${cdList(cat,cd)}`:' Il reviendra au prochain test : tu vas l\'avoir !</p>'}`}
   <div class="score">${ok} sur ${n}</div>
   ${rw?`<div class="gear"><div class="mascot m-party">${avatarSVG(cat,after)}</div><p><b>${esc(rw.title)}</b><br>${esc(cap(rw.name))}</p></div>`:''}
   ${win?`<p class="next">Prochain monstre : niveau ${L+1}, ${esc(monsterName(L+1,cat,lang))}</p>`:''}
-  <div class="row"><button class="btn main big" id="again">${win?'Combattre le suivant':'Réessayer'}</button><button class="btn big" id="done">Terminer</button></div></div>${extra||''}`;
- $('again').onclick=again;$('done').onclick=()=>go(backTo);
+  <div class="row">${cd?'':`<button class="btn main big" id="again">${win?'Combattre le suivant':'Réessayer'}</button>`}<button class="btn big" id="done">Terminer</button></div></div>${extra||''}`;
+ if($('again'))$('again').onclick=again;$('done').onclick=()=>go(backTo);view().querySelectorAll('.cdlist [data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
  view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,store.get('devoirs.dictee.lang','fr-FR'),.7))}
 
 /* ---------- 2. number dictation ---------- */
@@ -1940,7 +1986,7 @@ function dicteeRound(lang,range,N,pen,exJ){
   try{right=NumWords.accepts(n,lang,typed)}catch(e){$('fb').innerHTML='<div class="heard">Petit souci, l\'app se recharge.</div>';setTimeout(()=>location.reload(),1200);return}
   locked=true;log.push({n,typed,right});if(right)ok++;beep(right);secs+=tick();
   if(!right)logError('dictee',langTitle(lang),'Écrire '+n+' en lettres',typed,words(n),auto);
-  if(auto){record(nKey(lang),right);const mid=lang+':'+n;if(right)missFix(NMISS,mid);else missAdd(NMISS,mid,{lang,n});right?battleHit():battleMiss()}
+  if(auto){record(nKey(lang),right);const mid=lang+':'+n;if(right)missFix(NMISS,mid);else missAdd(NMISS,mid,{lang,n});right?battleHit():battleMiss(lang)}
   const d=view().querySelectorAll('.dot')[i];if(d)d.classList.add(right?'ok':'no');
   box().classList.add(right?'ok':'no');if(pen)$('pen').readOnly=true;
   const w=han?`<span class="han">${words(n)}</span> <span class="pyn">${NumWords.pinyin(n)}</span>`:esc(words(n));
@@ -2172,7 +2218,7 @@ function runMaths(E,qs,test){
   res[i]=right;if(right)ok++;beep(right);secs+=tick();
   if(!right)logError('maths',q.cat||E.title,q.q||q.say||q.l||'',String(v)+(q.unit||''),(q.calc||['',q.a,'']).join(''),test);
   if(test){record(mKey(q.type),right);const mid=q.type+':'+q.k;
-   if(right){if(q.recycled)missFix(MMISS,q.recycled)}else missAdd(MMISS,mid,{spec:q.spec});right?battleHit():battleMiss()}
+   if(right){if(q.recycled)missFix(MMISS,q.recycled)}else missAdd(MMISS,mid,{spec:q.spec});right?battleHit():battleMiss(q.type)}
   if(q.cmp)$('qq').textContent=q.q.replace('?',v);
   else if(q.choices)view().querySelectorAll('[data-c]').forEach(b=>{if(b.dataset.c===String(v))b.classList.add(right?'ok':'no');if(!right&&b.dataset.c===String(q.a))b.classList.add('ok')});
   else if($('ans'))$('ans').classList.add(right?'ok':'no');
@@ -2292,7 +2338,8 @@ function catHome(cat){header(CATS[cat].name,'#');const v=wins(cat);
  companion(cat);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 // The list of exercises of a category, the same everywhere: one line with the name, one with the level.
 function exercisePage(cat,items,goPrefix){header(CATS[cat].name+' : exercice','#'+cat);
- view().innerHTML=`<p class="sect">Choisis ton exercice</p><div class="list">${items.map(x=>`<button class="item ex" data-go="${goPrefix}${encodeURIComponent(x.id)}"><span class="ic">${x.icon}</span><span class="tx"><b>${esc(x.title)}</b><small>${esc(x.level)}</small></span></button>`).join('')}</div>
+ const wake=new Set((cat==='dictee'?dLangs():['']).flatMap(l=>{const c=cdOf(cat,l);return c?c.ex.filter(e=>!e.ok).map(e=>cdRoute(cat,e.id)):[]}));
+ view().innerHTML=`<p class="sect">Choisis ton exercice</p><div class="list">${items.map(x=>`<button class="item ex" data-go="${goPrefix}${encodeURIComponent(x.id)}"><span class="ic">${x.icon}</span><span class="tx"><b>${esc(x.title)}</b><small>${wake.has(goPrefix+encodeURIComponent(x.id))?'😴 Réveille le monstre · ':''}${esc(x.level)}</small></span></button>`).join('')}</div>
   <p class="note" style="text-align:center">Avec 8 bonnes réponses sur 10, l'exercice passe au niveau suivant. Plus tu réussis, plus ça monte !</p>`;
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 const lvLine=(j,n)=>n>1?`Niveau ${j+1}`+(j+1>=n?' · le plus haut':''):'Niveau unique';
@@ -2308,7 +2355,7 @@ function dictee(b,c){const N=(C.dictee||{}).count||15;
    return testIntro('dictee',c,L,()=>dicteeRound(c,null,N,dPen()),`<p class="heard">${LANGS[c].flag} ${esc(langTitle(c))} · nombres ${rangeText(nRange(L))}</p>${voiceWarning(c)}`)}
   header('Dictée : test','#dictee');
   view().innerHTML=`<p class="sect">Choisis ta langue de combat</p><div class="list">${dLangs().map(l=>{const L=nLevel(l);
-   return `<button class="item ex fight" data-go="#dictee/test/${l}"><span class="mini">${monsterSVG(L,'dictee',l)}</span><span class="tx"><b>${LANGS[l].flag} ${esc(langTitle(l))}</b><small>Niveau ${L} · ${esc(monsterName(L,'dictee',l))}</small></span></button>`}).join('')}</div>`;
+   return `<button class="item ex fight" data-go="#dictee/test/${l}"><span class="mini">${monsterSVG(L,'dictee',l)}</span><span class="tx"><b>${LANGS[l].flag} ${esc(langTitle(l))}</b><small>Niveau ${L} · ${esc(monsterName(L,'dictee',l))}${cdOf('dictee',l)?' · 😴 fait la sieste':''}</small></span></button>`}).join('')}</div>`;
   return view().querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go))}
  catHome('dictee')}
 // Parents: how she writes (keyboard or Apple Pencil) and a free dictation on any range (not recorded).
@@ -2376,7 +2423,7 @@ function runChoice(E,qs,test,cfg){const cat=cfg.cat;
    answer(q.kind==='oceans'?t.dataset.o:q.kind==='continents'?t.dataset.c:t.dataset.id,t)});
   $('qsay').onclick=()=>speak(q.say,'fr-FR',.85);setTimeout(()=>speak(q.say,'fr-FR',.85),250)};
  function answer(v,el){if(locked){next();return}if(!v)return;locked=true;const q=qs[i],right=v===q.a;res[i]=right;if(right)ok++;beep(right);secs+=tick();
-  if(test){record(q.statKey,right);if(right){if(q.recycled)missFix(q.missKey,q.recycled)}else missAdd(q.missKey,q.k,{spec:q.spec});right?battleHit():battleMiss()}
+  if(test){record(q.statKey,right);if(right){if(q.recycled)missFix(q.missKey,q.recycled)}else missAdd(q.missKey,q.k,{spec:q.spec});right?battleHit():battleMiss(q.kind)}
   if(!right)logError(cat,q.cat,q.say,q.form==='flag'?gname(v).n:label(q,v),q.form==='flag'?gname(q.a).n:q.labels?label(q,q.a):q.fix,test);
   const svg=view().querySelector('.map');
   // after the answer only the right place keeps a colour (green), everything else turns grey
@@ -2548,8 +2595,10 @@ function home(){header('Monstres Malins','');
  <details class="results" id="suivihome"${store.get('devoirs-local.suivi',false)?' open':''}><summary><h2>👨‍👩‍👧 Espace parents</h2><span class="fold">▾</span></summary>
   <div class="ptable">${Object.keys(CATS).filter(isShown).map(c=>{const T2=store.get(TKEY,[]).filter(x=>x.a===c),t=T2[T2.length-1];
    return `<button class="prow" data-go="#suivi/${c}"><b>${CATS[c].icon} ${esc(CATS[c].name)}</b><span>${catLevelLine(c)}</span><span>${t?`dernier test ${whenText(t.d)} : ${t.ok}/${t.n}`:'pas encore de test'}</span><span>${minutesWeek(c)} min cette semaine</span></button>`}).join('')}</div>
+  ${(()=>{const l=cdAll();return l.length?`<div class="cdpar"><p class="sub2">😴 Monstres en sieste (un test raté : les exercices les réveillent)</p>${l.map(x=>`<div class="cdrow"><span>${CATS[x.cat].icon} ${esc(CATS[x.cat].name)}${x.lang?' '+LANGS[x.lang].flag:''} · ${esc(monsterName(x.c.L,x.cat,x.lang))} · ${x.c.ex.filter(e=>e.ok).length} / ${x.c.ex.length} exercice${x.c.ex.length>1?'s':''} : ${x.c.ex.map(e=>esc(cdLabel(x.cat,e.id)[1])+(e.ok?' ✓':'')).join(', ')}</span><button class="btn" data-wake="${esc(cdKey(x.cat,x.lang))}">⏰ Réveiller</button></div>`).join('')}</div>`:''})()}
   <div class="pbtns"><button class="btn main" data-go="#suivi">📊 Suivi détaillé</button><button class="btn" data-go="#parents">⚙️ Réglages de la dictée</button><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs</button><button class="btn" data-go="#voix">🔊 Voix</button></div></details>`;
  fitBoxes(view());view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+ view().querySelectorAll('[data-wake]').forEach(b=>b.onclick=()=>{store.set(b.dataset.wake,null);home()});
  const d=$('suivihome');if(d)d.addEventListener('toggle',()=>store.set('devoirs-local.suivi',d.open));
  setTimeout(()=>{if(location.hash===''||location.hash==='#')pendingReveals()},700)}
 
@@ -2657,9 +2706,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.5.2";
+const APP_RELEASE="4.6.0";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612190425";
+const APP_VERSION="202612190426";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

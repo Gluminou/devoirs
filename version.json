@@ -1,8 +1,8 @@
 {
-  "v": "202612190425",
-  "version": "4.5.2",
+  "v": "202612190426",
+  "version": "4.6.0",
   "date": "2026-12-19",
   "notes": [
-    "Garde-robe : le personnage reste visible pendant qu'elle choisit."
+    "Monstres en sieste : un monstre qui s'enfuit s'endort, et se réveille quand elle a réussi les exercices des thèmes ratés (6 sur 10, au niveau du monstre). Les parents peuvent le réveiller."
   ]
 }

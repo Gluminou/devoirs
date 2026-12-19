@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.6.0",
+    "date": "2026-12-19",
+    "notes": [
+      "Monstres en sieste : un monstre qui s'enfuit s'endort, et se réveille quand elle a réussi les exercices des thèmes ratés (6 sur 10, au niveau du monstre). Les parents peuvent le réveiller."
+    ]
+  },
+  {
     "version": "4.5.2",
     "date": "2026-12-19",
     "notes": [
