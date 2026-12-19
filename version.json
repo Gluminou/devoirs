@@ -1,8 +1,8 @@
 {
-  "v": "202612190442",
-  "version": "4.8.0",
+  "v": "202612190444",
+  "version": "4.8.1",
   "date": "2026-12-19",
   "notes": [
-    "Familiers : en les touchant (partout sauf en combat), chacun a sa réaction et son bruitage : flamme, fumée magique, étoiles, looping, roulade, glissade, fusée... Plus grande quand il a grandi."
+    "Le bouton Effacer est rouge dans tous les exercices"
   ]
 }

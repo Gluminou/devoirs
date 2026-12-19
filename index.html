@@ -139,6 +139,7 @@ main:empty{display:none}
 .chips.lists{margin-top:-4px}.chips.lists .chip{min-height:40px;padding:6px 12px;font-size:15px}
 .vsel{font:inherit;font-size:17px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);max-width:100%;min-height:50px}
 .kbd .go{background:var(--ok);border-color:var(--ok);color:#fff}
+.pad .del,.kbd .del,.btn.del{background:var(--bad);border-color:var(--bad);color:#fff}
 
 .kbd button:active,.pad button:active,.btn:active{transform:scale(.95);filter:brightness(.92)}
 .penin{display:block;background:var(--paper);border:0;border-bottom:4px solid var(--line);border-radius:16px 16px 0 0;color:var(--ink);min-height:120px;padding:10px 14px;outline:none}
@@ -1091,7 +1092,7 @@ function writeDeck(d){header(d.title,'#flash');
    <div class="row">${c.emoji&&d.showEmoji!==false?`<span class="emoji" style="font-size:52px">${esc(c.emoji)}</span>`:''}<button class="btn big main" id="hear">🔊 Écouter</button><button class="btn big" id="slow">🐢 Lentement</button></div>
    ${c.fr&&lang!=='fr-FR'?`<p class="heard" style="text-align:center;margin:0">${esc(c.fr)}</p>`:''}
    ${pen?`<input class="written penin" id="pen" lang="${lang}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-label="Écris le mot ici" placeholder="✏️ Écris ici">
-    <div class="row"><button class="btn" id="penclear">Effacer</button><button class="btn ok big" id="penok">✓ Valider</button></div>`
+    <div class="row"><button class="btn del" id="penclear">Effacer</button><button class="btn ok big" id="penok">✓ Valider</button></div>`
     :`<div class="written" id="ans"><span id="typed"></span><span class="caret"></span></div>`}
    <div class="row"><button class="chip" id="penmode" aria-pressed="${pen}">✏️ Stylet</button></div>
    <div class="fb" id="fb"></div>${kb?kb.html:''}`;
@@ -2010,7 +2011,7 @@ function battleEnd(ok,n,again,backTo,extra,lang){const b=battle;battle=null;aren
  view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,store.get('devoirs.dictee.lang','fr-FR'),.7))}
 
 /* ---------- 2. number dictation ---------- */
-function keypad(onDigit,onBack,onOk){return{html:`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="b" aria-label="Effacer">⌫</button><button data-k="0">0</button><button data-k="ok" class="go" aria-label="Valider">✓</button></div>`,
+function keypad(onDigit,onBack,onOk){return{html:`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="b" class="del" aria-label="Effacer">⌫</button><button data-k="0">0</button><button data-k="ok" class="go" aria-label="Valider">✓</button></div>`,
  wire(root){root.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;k==='b'?onBack():k==='ok'?onOk():onDigit(k)});
   const kd=e=>{if(/^\d$/.test(e.key))onDigit(e.key);else if(e.key==='Backspace')onBack();else if(e.key==='Enter')onOk()};
   document.addEventListener('keydown',kd);return()=>document.removeEventListener('keydown',kd)}}}
@@ -2025,7 +2026,7 @@ const ZH_PY={零:'líng',一:'yī',二:'èr',三:'sān',四:'sì',五:'wǔ',六:
 function letterBoard(lang,onKey,onBack,onOk){const K=KEYS[lang],han=isHan(lang);
  const key=c=>c===' '?'':`<button data-c="${c}" class="${han?'han':''}">${c}${han?`<small>${ZH_PY[c]}</small>`:''}</button>`;
  return{html:`<div class="kbd${han?' zh':''}">${K.rows.map(r=>`<div class="kr">${[...r].map(key).join('')}</div>`).join('')}
-  <div class="kr">${han?'':'<button data-c=" " class="space">espace</button>'}<button data-c="b" class="wide" aria-label="Effacer">⌫</button><button data-c="ok" class="wide go" aria-label="Valider">✓</button></div></div>`,
+  <div class="kr">${han?'':'<button data-c=" " class="space">espace</button>'}<button data-c="b" class="wide del" aria-label="Effacer">⌫</button><button data-c="ok" class="wide go" aria-label="Valider">✓</button></div></div>`,
  wire(root){root.querySelectorAll('.kbd [data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c;c==='b'?onBack():c==='ok'?onOk():onKey(c)});
   const kd=e=>{if(e.metaKey||e.ctrlKey)return;const k=e.key.length===1?e.key.toLowerCase():e.key;
    if(k==='Enter'){e.preventDefault();onOk()}else if(k==='Backspace'){e.preventDefault();onBack()}else if(K.allow.test(k)){e.preventDefault();onKey(k)}};
@@ -2066,7 +2067,7 @@ function dicteeRound(lang,range,N,pen,exJ){
   view().innerHTML=`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${log[j]?log[j].right?' ok':' no':''}"></span>`).join('')}</div>
    <div class="row"><button class="btn big main" id="hear">🔊 Écouter</button><button class="btn big" id="slow">🐢 Lentement</button></div>
    ${pen?`<input class="written penin${han?' han':''}" id="pen" lang="${lang}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-label="Écris le nombre ici" placeholder="✏️ Écris ici">
-   <div class="row"><button class="btn" id="penclear">Effacer</button><button class="btn ok big" id="penok">✓ Valider</button></div>`
+   <div class="row"><button class="btn del" id="penclear">Effacer</button><button class="btn ok big" id="penok">✓ Valider</button></div>`
    :`<div class="written${han?' han':''}" id="ans"><span id="typed"></span><span class="caret"></span></div>`}<div class="fb" id="fb"></div>${kb?kb.html:''}`;
   unwire=kb?kb.wire(view()):null;$('hear').onclick=()=>speak(String(n),lang,.7);$('slow').onclick=()=>speak(String(n),lang,.4);
   if(pen){const f=$('pen');f.addEventListener('input',()=>{typed=f.value});f.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}});$('penok').onclick=check;$('penclear').onclick=()=>{if(locked)return;f.value='';typed='';f.focus()}}
@@ -2866,9 +2867,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.8.0";
+const APP_RELEASE="4.8.1";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612190442";
+const APP_VERSION="202612190444";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

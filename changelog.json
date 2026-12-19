@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.8.1",
+    "date": "2026-12-19",
+    "notes": [
+      "Le bouton Effacer est rouge dans tous les exercices"
+    ]
+  },
+  {
     "version": "4.8.0",
     "date": "2026-12-19",
     "notes": [
