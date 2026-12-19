@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.27.6",
+    "date": "2026-12-20",
+    "notes": [
+      "Accueil : les images de Mon album et Ma garde-robe ne se chevauchent plus"
+    ]
+  },
+  {
     "version": "4.27.5",
     "date": "2026-12-19",
     "notes": [
