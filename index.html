@@ -2582,7 +2582,7 @@ function science(b,c){
 
 /* ---------- questions with choices (geography and science) ---------- */
 // Each answer has its own big 🔊 beside it (a separate button, so listening never answers).
-function runChoice(E,qs,test,cfg){const cat=cfg.cat;
+function runChoice(E,qs,test,cfg){const cat=cfg.cat,SAY=cat==='science'?.72:.85; // science questions are longer sentences: read a little slower
  let i=0,ok=0,locked=false,secs=0;const res=[];leave=null;tickStart();
  const label=(q,id)=>q.labels?q.labels[id]:cap(gname(id).n);
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
@@ -2593,12 +2593,12 @@ function runChoice(E,qs,test,cfg){const cat=cfg.cat;
    ${q.pic?`<div class="bigpic">${q.pic}</div>`:''}${q.map?`<div class="mapbox">${mapSVG(q.map)}</div>`:''}${q.flag?`<div class="bigflag"><img src="flags/${q.flag}.svg" alt="un drapeau"></div>`:''}
    ${q.flags?`<div class="flags">${q.flags.map(id=>`<button class="gf" data-ch="${id}"><img src="flags/${id}.svg" alt=""></button>`).join('')}</div>`:''}
    ${q.choices?`<div class="gchoices">${q.choices.map(id=>opt(q,id)).join('')}</div>`:''}<div class="fb" id="fb"></div>`;
-  view().querySelectorAll('[data-say]').forEach(x=>x.onclick=e=>{e.stopPropagation();speak(cap(label(q,x.dataset.say)),'fr-FR',.8)});
+  view().querySelectorAll('[data-say]').forEach(x=>x.onclick=e=>{e.stopPropagation();speak(cap(label(q,x.dataset.say)),'fr-FR',cat==='science'?.72:.8)});
   view().querySelectorAll('[data-ch]').forEach(x=>x.onclick=()=>answer(x.dataset.ch,x));
   if(q.map&&q.map.tap)mapLift(view().querySelector('.map'));
   if(q.map&&q.map.tap)view().querySelector('.map').addEventListener('click',e=>{const t=e.target.closest('[data-id],[data-o]');if(!t)return;
    answer(q.kind==='oceans'?t.dataset.o:q.kind==='continents'?t.dataset.c:t.dataset.id,t)});
-  $('qsay').onclick=()=>speak(q.say,'fr-FR',.85);setTimeout(()=>speak(q.say,'fr-FR',.85),250)};
+  $('qsay').onclick=()=>speak(q.say,'fr-FR',SAY);setTimeout(()=>speak(q.say,'fr-FR',SAY),250)};
  function answer(v,el){if(locked){next();return}if(!v)return;locked=true;const q=qs[i],right=v===q.a;res[i]=right;if(right)ok++;beep(right);secs+=tick();
   if(test){record(q.statKey,right);if(right){if(q.recycled)missFix(q.missKey,q.recycled)}else missAdd(q.missKey,q.k,{spec:q.spec});right?battleHit():battleMiss(q.kind)}
   if(!right)logError(cat,q.cat,q.say,q.form==='flag'?gname(v).n:label(q,v),q.form==='flag'?gname(q.a).n:q.labels?label(q,q.a):q.fix,test);
@@ -2612,7 +2612,7 @@ function runChoice(E,qs,test,cfg){const cat=cfg.cat;
    :`<div class="corr"><div class="say no">Pas tout à fait</div>${q.form==='flag'?`<div class="bigflag small"><img src="flags/${q.a}.svg" alt=""></div>`:''}<div class="calc"><b>${esc(q.fix)}</b></div></div>
      <button class="btn main big" id="nx">${i===qs.length-1?'Fini ★':'Suivant ▶'}</button>`;
   if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},svg?2300:1300)}
-  else{setTimeout(()=>speak(q.fix,'fr-FR',.85),500);$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
+  else{setTimeout(()=>speak(q.fix,'fr-FR',SAY),500);$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
  function next(){i++;if(i<qs.length)draw();else finish()}
  function finish(){const n=res.filter(x=>x!=null).length;sessionDone(cat,test,n,ok,secs);
   const recap=`<table class="recap wide"><thead><tr><th>Question</th><th>Réponse</th></tr></thead><tbody>${qs.slice(0,n).map((q,j)=>`<tr class="${res[j]?'ok':'no'}"><td>${q.icon} ${esc(q.say)}</td><td>${res[j]?'✓':'✗'} ${esc(cap(q.labels?label(q,q.a):gname(q.form==='cont'||q.form==='capof'?q.a:q.id).n))}</td></tr>`).join('')}</tbody></table>`;
@@ -2885,9 +2885,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.10.0";
+const APP_RELEASE="4.10.1";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612190449";
+const APP_VERSION="202612190453";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
