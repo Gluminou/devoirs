@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.21.1",
+    "date": "2026-12-19",
+    "notes": [
+      "Thèmes : le décor reste en arrière-plan, bandeau et sol plus petits, mêmes proportions sur téléphone, iPad et ordinateur"
+    ]
+  },
+  {
     "version": "4.21.0",
     "date": "2026-12-19",
     "notes": [

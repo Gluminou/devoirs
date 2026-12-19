@@ -1,8 +1,8 @@
 {
-  "v": "202612190602",
-  "version": "4.21.0",
+  "v": "202612191401",
+  "version": "4.21.1",
   "date": "2026-12-19",
   "notes": [
-    "Un test ne pose jamais deux fois la même question, dans toutes les matières (et les exercices non plus)"
+    "Thèmes : le décor reste en arrière-plan, bandeau et sol plus petits, mêmes proportions sur téléphone, iPad et ordinateur"
   ]
 }

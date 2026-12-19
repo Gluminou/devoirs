@@ -521,8 +521,11 @@ body{padding-bottom:clamp(170px,30vw,270px)}
 /* the chosen theme: a pattern on the whole page, a band at the top, a few things that move */
 #decor{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 html:not(.themed) #decor{display:none}
-#decor .band{position:absolute;left:0;right:0;top:0;height:min(170px,24vh)}
-#decor .ground{position:absolute;left:0;right:0;bottom:0;height:min(130px,17vh)}
+#decor .band{position:absolute;left:0;right:0;top:0;height:clamp(40px,8vh,84px)}
+#decor .ground{position:absolute;left:0;right:0;bottom:0;height:clamp(36px,7vh,72px)}
+#decor .rep{display:flex;justify-content:center;overflow:hidden}#decor .rep svg{flex:none;width:auto;height:100%}
+.themed .wrap{padding-bottom:calc(clamp(36px,7vh,72px) + 24px)}
+.themed #title,.themed .hello{text-shadow:0 1px 0 var(--bg),0 0 8px var(--bg),0 0 14px var(--bg)}
 #decor .band svg,#decor .ground svg{display:block}
 #decor svg [class^="k-"]{transform-box:fill-box;transform-origin:center}
 .k-tw{animation:k-tw 3s ease-in-out infinite;animation-delay:calc(var(--j,0)*-.8s)}@keyframes k-tw{0%,100%{opacity:.35;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
@@ -1660,6 +1663,18 @@ const myThemes=()=>{const l=[];Object.keys(THEMES).forEach(cat=>{if(!CATS[cat])r
 const themeOf=()=>{const t=themeRef();return t?THEMES[t.cat][t.i]:null};
 const bandOf=T=>typeof T.band==='function'?T.band(heroName()):T.band;
 const inl=s=>(s||'').replace('<svg ','<svg width="100%" height="100%" ');
+// Glums' rule (all themes, now and future): the theme stays in the background. The band and the ground keep the
+// same proportions on every screen: their height follows the screen (CSS), and a drawing made to fill the width
+// ("slice") is laid as copies side by side, every other one mirrored so they join, instead of being blown up.
+function decoStrip(svg,cls){if(!svg)return '';
+ if(!/preserveAspectRatio="[^"]*slice"/.test(svg))return `<div class="${cls}">${inl(svg)}</div>`;
+ const vb=(svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/)||[0,400,100]).slice(1).map(Number),
+  hpx=cls==='band'?Math.max(40,Math.min(84,innerHeight*.08)):Math.max(36,Math.min(72,innerHeight*.07)),
+  w=hpx*vb[0]/vb[1],m=Math.ceil((innerWidth/w-1)/2),one=svg.replace(/preserveAspectRatio="[^"]*"/,'preserveAspectRatio="xMidYMid meet"'),
+  flip=!/<text/.test(svg);
+ let h='';for(let k=-m;k<=m;k++)h+=one.replace('<svg ',`<svg height="100%" style="aspect-ratio:${vb[0]}/${vb[1]}${flip&&k%2?';transform:scaleX(-1)':''}" `);
+ return `<div class="${cls} rep" data-n="${2*m+1}">${h}</div>`}
+let decoW=0,decoX=innerWidth;addEventListener('resize',()=>{clearTimeout(decoW);decoW=setTimeout(()=>{if(innerWidth===decoX)return;decoX=innerWidth;themeOn='';applyTheme()},300)});
 const stillMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Puts the chosen theme on the page (or the plain look). A preview (themePreview) wins over the saved one.
 let themeOn='';
@@ -1671,7 +1686,7 @@ function applyTheme(){const t=themeRef(),key=t?t.cat+':'+t.i+':'+heroName():'';i
  const T=THEMES[t.cat][t.i];
  st.textContent=`:root.themed{${Object.entries(T.v).map(([k,v])=>`--${k}:${v}`).join(';')};${T.dark?'color-scheme:dark;':'color-scheme:light;'}}
   #decor{background-image:${svgUrl(T.pat)}}`;
- dec.innerHTML=`<div class="band">${inl(bandOf(T))}</div>${T.ground?`<div class="ground">${inl(T.ground)}</div>`:''}${(T.fl||[]).map(([n,a,x,y,w],j)=>`<i class="fx a-${a}" style="left:${x}%;top:${y}%;width:${w}px;--j:${j}">${FXS[n]||''}</i>`).join('')}`;
+ dec.innerHTML=`${decoStrip(bandOf(T),'band')}${T.ground?decoStrip(T.ground,'ground'):''}${(T.fl||[]).map(([n,a,x,y,w],j)=>`<i class="fx a-${a}" style="left:${x}%;top:${y}%;width:${w}px;--j:${j}">${FXS[n]||''}</i>`).join('')}`;
  document.querySelector('meta[name=theme-color]').content=T.v.bg;visitorNext=Date.now()+9000}
 // where she touches: a little sparkle of the theme
 let lastTap=null;
@@ -3175,9 +3190,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.21.0";
+const APP_RELEASE="4.21.1";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612190602";
+const APP_VERSION="202612191401";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
