@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.23.0",
+    "date": "2026-12-19",
+    "notes": [
+      "Thèmes : les icônes Maths, Dictée, Géographie, Science, Exercice et Test deviennent des objets du thème (robot, fusée, hibou, perroquet...), sans chiffres, et plus grandes sur les tuiles"
+    ]
+  },
+  {
     "version": "4.22.0",
     "date": "2026-12-19",
     "notes": [

@@ -1,8 +1,8 @@
 {
-  "v": "202612191405",
-  "version": "4.22.0",
+  "v": "202612191444",
+  "version": "4.23.0",
   "date": "2026-12-19",
   "notes": [
-    "Thèmes : chaque thème redessine les icônes Maths, Dictée, Géographie, Science, Exercice et Test (les tuiles gardent leur couleur)"
+    "Thèmes : les icônes Maths, Dictée, Géographie, Science, Exercice et Test deviennent des objets du thème (robot, fusée, hibou, perroquet...), sans chiffres, et plus grandes sur les tuiles"
   ]
 }
