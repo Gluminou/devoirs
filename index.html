@@ -526,6 +526,38 @@ html.themed .top h1{text-shadow:0 2px 0 var(--bg),0 0 12px var(--bg)}
 .tsw.plain{background:linear-gradient(135deg,#F2F5FC,#DCE2F0)}
 .mstrip button.ms{border:0;font:inherit;color:inherit;cursor:pointer}.mstrip button.ms:active,.pick.next:active{transform:scale(.96)}
 .pick.next{opacity:1;cursor:pointer;outline:2px dashed var(--accent);outline-offset:-2px}.pick.next b{color:var(--accent)}
+/* stickers and Mon album */
+:root{--t-album:#E0821C}
+.stk{display:block;width:100%;height:100%}
+.stk svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.tile.album{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;min-height:0;padding:12px 18px;gap:16px}
+.tile.album b{font-size:clamp(22px,5vw,28px)}
+.tile.album .tstk{display:flex;flex:none}.tile.album .tstk .stk{width:clamp(44px,10vw,60px);height:clamp(44px,10vw,60px);margin-right:-10px}
+.tile.album .tstk .stk:nth-child(2){transform:rotate(-10deg)}.tile.album .tstk .stk:nth-child(3){transform:rotate(8deg)}
+.tile.album .tstk .stk.empty{border:3px dashed rgba(255,255,255,.7);border-radius:12px}
+.albtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px}
+.albtab{flex:none;border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;font-weight:800;font-size:15px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.albtab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.albtab.add{font-size:22px;padding:4px 16px}
+.albpage{position:relative;width:min(100%,calc((100svh - 260px) * 4 / 3));min-width:min(100%,320px);aspect-ratio:4/3;margin:0 auto;border-radius:18px;overflow:hidden;border:3px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.15);touch-action:none;user-select:none;-webkit-user-select:none}
+.albhint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;width:80%;text-align:center;font-weight:800;color:#2A2340;background:rgba(255,255,255,.8);border-radius:14px;padding:10px 12px}
+.pst{position:absolute;aspect-ratio:1;cursor:grab;touch-action:none}
+.pst.on{outline:3px dashed #2A2340;outline-offset:4px;border-radius:12px;background:rgba(255,255,255,.25)}
+.albtools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.albtools .btn{margin:0;min-width:0;flex:1 1 130px;max-width:200px}
+.albtools.off{opacity:.35;pointer-events:none}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px}
+.tst{border:0;background:var(--paper);border-radius:16px;padding:8px;aspect-ratio:1;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tst:active{transform:scale(.94)}
+.ghost{position:fixed;z-index:300;width:90px;height:90px;transform:translate(-50%,-50%) rotate(-6deg) scale(1.1);pointer-events:none}
+/* the sticker reveal: a sheet, the sticker peels off and sticks */
+.reveal.k-sticker{--c:1.05s}
+.reveal .sheet{position:absolute;left:50%;bottom:4%;width:62%;aspect-ratio:1.15;transform:translateX(-50%);background:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.35);background-image:radial-gradient(#E5E7EB 1.2px,transparent 1.4px);background-size:12px 12px;animation:chest-pop .4s cubic-bezier(.3,1.6,.5,1) both,box-away .45s ease-in calc(var(--c) + .2s) forwards}
+.reveal .sheet .peel{position:absolute;left:20%;top:14%;width:60%;height:72%;transform-origin:85% 85%;animation:peelwig .25s ease-in-out .3s 2,peeloff .35s ease-in calc(var(--c) - .3s) forwards}
+@keyframes peelwig{50%{transform:rotate(-6deg) skewX(-4deg)}}
+@keyframes peeloff{to{transform:translateY(-60%) rotate(-25deg) scale(.6);opacity:0}}
+.reveal .prize.stkprize{width:62%;height:76%;filter:none;animation:stickin .55s cubic-bezier(.2,1.6,.4,1) var(--c) forwards,float 2.4s ease-in-out calc(var(--c) + .6s) infinite}
+@keyframes stickin{0%{opacity:1;transform:translate(-50%,-90%) scale(.4) rotate(-30deg)}60%{opacity:1;transform:translate(-50%,-50%) scale(1.15,.9) rotate(4deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}}
 /* the reveal: one scene per kind of unlock. --c is the moment the prize shows */
 .reveal{--c:1.25s}
 .reveal.k-shoes{--c:.95s}.reveal.k-robe{--c:1s}.reveal.k-gold{--c:1.3s}.reveal.k-pet{--c:2.35s}.reveal.k-grow{--c:1.7s}.reveal.k-theme{--c:1.35s}
@@ -613,6 +645,7 @@ html.themed .top h1{text-shadow:0 2px 0 var(--bg),0 0 12px var(--bg)}
 <div class="mascot m-idle" id="mascot" aria-hidden="true"></div>
 
 <script src="geo.js"></script>
+<script src="stickers.js"></script>
 <script id="numwords">
 /* Numbers written out in words, for the number dictation.
    Kept inside the page (not in a separate file) so a cached old copy can never be paired with a newer page.
@@ -824,6 +857,8 @@ function sfx(name){try{actx=actx||new(window.AudioContext||window.webkitAudioCon
  else if(name==='victory'){[[392,0],[523,.11],[659,.22],[784,.33]].forEach(([f,t])=>note(f,t,.25,'triangle',.14));note(1047,.45,.6,'triangle',.12)}
  else if(name==='flee'){note(500,0,.5,'sawtooth',.06,160);noise(.1,.4,2000,300,.12)}
  else if(name==='hit'){noise(0,.12,1500,300,.22);note(180,0,.12,'square',.08,80)}
+ else if(name==='peel'){noise(0,.45,7000,1200,.22)}
+ else if(name==='slap'){noise(0,.09,900,200,.45);note(140,0,.1,'square',.1,60)}
  else if(name==='pop'){note(400,0,.14,'sine',.2,1000)}
  else if(name==='step'){noise(0,.06,900,500,.2);note(150,0,.06,'square',.05)}
  else if(name==='swish'){noise(0,.5,300,3500,.22)}
@@ -850,7 +885,7 @@ function route(){if(leave){leave();leave=null}if(!C)return;battle=null;arenaStop
  // the sync and version footer only on the home page
  document.body.classList.toggle('inside',!!a&&a!=='');
  // no little corner character where she is already large in the middle (Mon personnage, the category pages) nor on the parents' pages
- document.body.classList.toggle('nocorner',a==='perso'||a==='bestiaire'||(!!CATS[a]&&!b)||['suivi','progres','parents','voix','envoyer'].includes(a));
+ document.body.classList.toggle('nocorner',a==='perso'||a==='album'||a==='bestiaire'||(!!CATS[a]&&!b)||['suivi','progres','parents','voix','envoyer'].includes(a));
  applyTheme();
  if(SECTIONS[a]&&!isShown(a))return home();
  // her character in the corner wears the equipment of the category on screen
@@ -863,6 +898,7 @@ function route(){if(leave){leave();leave=null}if(!C)return;battle=null;arenaStop
  else if(a==='science')science(b,c);
  else if(a==='parents')parentsDictee();
  else if(a==='perso')persoScreen();
+ else if(a==='album')albumScreen(b);
  else if(a==='bestiaire')persoScreen();
  else if(a==='suivi'||a==='progres')progress(b);
  else if(a==='envoyer')sendHomework();
@@ -1046,13 +1082,19 @@ const EQUIP={
 // Accessories she had before this ladder (devoirs.keep.<cat>) and that the ladder had not given her yet are taken out of
 // her ladder for that category, so that every victory still brings something new.
 const keepOf=cat=>Math.min(6,Math.max(0,Math.floor(+store.get('devoirs.keep.'+cat,0)||0)));
-function ladderOf(cat){const k=keepOf(cat);if(!k)return LADDER;const had=LADDER.slice(0,k);return LADDER.filter(e=>!(e[0]==='A'&&+e.slice(1)<k&&!had.includes(e)))}
-const LADDER=['A0','A1','C0','A2','F0','R0','A3','C1','A4','T0','R1','G0','A5','C2','F1','O0','R2','O1','C3','T1','O2','G1','O3','F2','R3','O4','G2','O5','T2'];
-const RARITY={A:1,C:1,R:1,O:1,G:2,F:3,T:3};
+// A new ladder never takes back what she won: devoirs.got.<cat> = what she had won when the ladder last changed, in order;
+// her ladder is that, then the rest of LADDER, less the accessories she already had before 4.0.
+function ladderOf(cat){const k=keepOf(cat),got=(store.get('devoirs.got.'+cat,null)||[]).filter(e=>typeof e==='string');
+ return [...got,...LADDER.filter(e=>!got.includes(e)&&!(e[0]==='A'&&+e.slice(1)<k))]}
+function ladder29Of(cat){const k=keepOf(cat);if(!k)return LADDER29;const had=LADDER29.slice(0,k);return LADDER29.filter(e=>!(e[0]==='A'&&+e.slice(1)<k&&!had.includes(e)))}
+const LADDER=['A0','A1','C0','S0','A2','F0','S1','R0','A3','S2','C1','A4','T0','S3','R1','G0','S4','A5','C2','S5','F1','O0','S6','R2','O1','C3','S7','T1','O2','G1','S8','O3','F2','R3','S9','O4','G2','O5','T2'];
+// the ladder of 4.0.0 to 4.0.3, for the migrations
+const LADDER29=['A0','A1','C0','A2','F0','R0','A3','C1','A4','T0','R1','G0','A5','C2','F1','O0','R2','O1','C3','T1','O2','G1','O3','F2','R3','O4','G2','O5','T2'];
+const RARITY={A:1,C:1,R:1,O:1,S:1,G:2,F:3,T:3};
 // What the first v victories of a category brought. Accessories won before this ladder (devoirs.keep.<cat>) stay hers.
 function gearState(cat,v){v=v==null?wins(cat):v;const L=ladderOf(cat).slice(0,Math.max(0,v)),has=k=>L.filter(x=>x[0]===k).map(x=>+x.slice(1));
  const acc=has('A'),keep=Math.min(6,Math.max(0,Math.floor(+store.get('devoirs.keep.'+cat,0)||0)));for(let i=0;i<keep;i++)if(!acc.includes(i))acc.push(i);
- return{v,acc,gold:has('O'),shoes:has('C'),robes:has('R'),pets:has('F'),grown:has('G'),themes:has('T')}}
+ return{v,acc,gold:has('O'),shoes:has('C'),robes:has('R'),pets:has('F'),grown:has('G'),themes:has('T'),stickers:has('S')}}
 const gearCount=cat=>gearState(cat).acc.length;
 
 /* Shoes: drawn over her feet (feet at x 52 and 68, soles at y 152). */
@@ -1187,6 +1229,7 @@ function rewardOf(cat,v){const e=ladderOf(cat)[v-1];if(!e)return null;const k=e[
  if(k==='O')return{...R,kind:'gold',title:'Objet en or !',name:EQUIP[cat][j][0]+' en or',say:EQUIP[cat][j][0]+' devient en or !'};
  if(k==='F')return{...R,kind:'pet',title:'Un nouveau familier !',name:PETS[cat][j].name,say:'Un nouveau familier : '+PETS[cat][j].name+' !'};
  if(k==='G')return{...R,kind:'grow',title:'Ton familier a grandi !',name:PETS[cat][j].grown,say:PETS[cat][j].grown+' !'};
+ if(k==='S'){const n=((window.STK||{})[cat]||[])[j];const nm=n?n[0]:'un sticker';return{...R,kind:'sticker',title:'Nouveau sticker !',name:nm,say:'Nouveau sticker : '+nm+' !'}}
  return{...R,kind:'theme',title:'Un nouveau thème !',name:'Le thème '+THEMES[cat][j].name,say:'Un nouveau thème : '+THEMES[cat][j].name+' !'}}
 function itemPicture(cat,j,gold){return `<svg viewBox="0 0 120 160" class="itm" aria-hidden="true"><defs>${GOLD_DEF}</defs>${gold?`<g filter="url(#goldf)">${EQUIP[cat][j][2]}</g>`:EQUIP[cat][j][2]}</svg>`}
 const petPicture=(cat,j,stage)=>`<svg viewBox="-30 -46 60 50" class="itm pfit" aria-hidden="true">${petGlyph(cat,j,stage)}</svg>`;
@@ -1357,7 +1400,7 @@ const I=(x,cls)=>{if(x==null)return '';const n=EMOI[x]||(ICO[x]?x:null);return n
 // Every screen is written with emoji; once on the page, the ones used as icons become drawings.
 const EMOK=Object.keys(EMOI).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
 const EMOT=new RegExp(EMOK,'u'),EMOG=new RegExp(EMOK,'gu');
-const ICOSEL='.ic,.qcat,.again,.btn,h2,.sect,.mcat,.mlang,.prow,td,th,summary,.pick small,.look small,.lvlmove,.note,.catline';
+const ICOSEL='.albtab,.ic,.qcat,.again,.btn,h2,.sect,.mcat,.mlang,.prow,td,th,summary,.pick small,.look small,.lvlmove,.note,.catline';
 function icoify(root){if(!root)return;if(root.nodeType===3)root=root.parentNode;if(!root||!root.querySelectorAll)return;
  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),l=[];let n;
  while((n=w.nextNode())){if(!EMOT.test(n.nodeValue))continue;const p=n.parentElement;if(!p||!p.closest(ICOSEL)||p.closest('svg,.frame,textarea'))continue;l.push(n)}
@@ -1725,14 +1768,15 @@ function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;
  else if(r.kind==='gold')stage=`<div class="coins">${Array.from({length:14},(_,i)=>`<i style="--x:${(Math.random()*90+5).toFixed(0)}%;--d:${(.2+i*.07).toFixed(2)}s"></i>`).join('')}</div><div class="prize plain">${itemPicture(cat,r.j)}</div><div class="prize golden">${itemPicture(cat,r.j,1)}</div><div class="shine"></div>`;
  else if(r.kind==='pet')stage=`<div class="egg">${eggSVG(cat)}</div><div class="prize hatch">${petPicture(cat,r.j,1)}</div>`;
  else if(r.kind==='grow')stage=`<div class="aura"></div><div class="prize baby">${petPicture(cat,r.j,1)}</div><div class="prize grown">${petPicture(cat,r.j,2)}</div>`;
+ else if(r.kind==='sticker')stage=`<div class="sheet"><div class="peel">${stickerPicture(cat,r.j)}</div></div><div class="prize stkprize">${stickerPicture(cat,r.j)}</div>`;
  else stage=`<div class="paint" style="background:${THEMES[cat][r.j].v.accent}"></div><div class="tprev">${themeSwatch(cat,r.j)}</div>`;
- const wear=r.kind==='theme'||r.kind==='robe'?'':r.kind==='pet'||r.kind==='grow'?avatarSVG(cat,v,null,{pet}):avatarSVG(cat,v);
+ const wear=r.kind==='theme'||r.kind==='robe'||r.kind==='sticker'?'':r.kind==='pet'||r.kind==='grow'?avatarSVG(cat,v,null,{pet}):avatarSVG(cat,v);
  el.innerHTML=`${rare||r.kind==='gold'?`<div class="rays${r.kind==='gold'?' goldrays':''}"></div>`:''}<div class="flash"></div>
   <div class="stage">${stage}</div>
   <div class="rtext"><div class="rtitle">${esc(r.title)}</div><div class="rname">${esc(cap(r.name))}</div></div>
   ${wear?`<div class="rwear mascot m-party">${wear}</div>`:''}
   <div class="confetti">${Array.from({length:rare?60:24},(_,i)=>`<i style="--x:${(Math.random()*2-1).toFixed(2)};--y:${(Math.random()*-1-.3).toFixed(2)};--r:${Math.round(Math.random()*720)}deg;--d:${(1.7+i%5*.06).toFixed(2)}s;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316'][i%5]}"></i>`).join('')}</div>
-  <div class="rbtns">${r.kind==='theme'?`<button class="btn main big" id="rtry">Je l'essaie !</button><button class="btn big" id="rok">Plus tard</button>`:r.kind==='pet'&&!auto?`<button class="btn main big" id="rtry">Il me suit !</button><button class="btn big" id="rok">Plus tard</button>`:`<button class="btn main big" id="rok">Super !</button>`}</div>`;
+  <div class="rbtns">${r.kind==='sticker'?`<button class="btn main big" id="rtry">Voir mon album</button><button class="btn big" id="rok">Super !</button>`:r.kind==='theme'?`<button class="btn main big" id="rtry">Je l'essaie !</button><button class="btn big" id="rok">Plus tard</button>`:r.kind==='pet'&&!auto?`<button class="btn main big" id="rtry">Il me suit !</button><button class="btn big" id="rok">Plus tard</button>`:`<button class="btn main big" id="rok">Super !</button>`}</div>`;
  document.body.appendChild(el);
  // fit a piece in its box (it is drawn where she wears it)
  requestAnimationFrame(()=>el.querySelectorAll('.itm:not(.pfit)').forEach(sv=>{try{const bb=sv.getBBox(),p=6;sv.setAttribute('viewBox',`${bb.x-p} ${bb.y-p} ${bb.width+2*p} ${bb.height+2*p}`)}catch(e){}}));
@@ -1743,10 +1787,11 @@ function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;
  else if(r.kind==='gold'){for(let i=0;i<7;i++)at(.3+i*.14,()=>sfx('coin'));at(1.3,()=>sfx('bell'));at(1.5,()=>sfx('fanfare'))}
  else if(r.kind==='pet'){[.3,.8,1.3,1.6].forEach(t=>at(t,()=>sfx('tick')));at(2.2,()=>sfx('crack'));at(2.5,()=>sfx('pop'));at(2.6,()=>sfx('bigfanfare'))}
  else if(r.kind==='grow'){at(.2,()=>sfx('grow'));at(1.7,()=>sfx('pop'));at(1.9,()=>sfx('fanfare'))}
+ else if(r.kind==='sticker'){[.3,.55].forEach(t=>at(t,()=>sfx('tick')));at(.75,()=>sfx('peel'));at(1.1,()=>sfx('slap'));at(1.25,()=>sfx('fanfare'))}
  else{at(.3,()=>sfx('swish'));at(1.4,()=>sfx('bigfanfare'))}
  at(T+.7,()=>speak(r.say,'fr-FR',.9));
  const close=()=>{el.classList.add('out');setTimeout(()=>el.remove(),300);if(window._afterReveal){const f=window._afterReveal;window._afterReveal=null;f()}};
- if($('rtry'))$('rtry').onclick=()=>{if(r.kind==='theme'){store.set('devoirs.theme',{cat,i:r.j});applyTheme()}else{store.set('devoirs.pet',{cat,i:r.j});companionCat=undefined;companion(cat)}close()};
+ if($('rtry'))$('rtry').onclick=()=>{if(r.kind==='sticker'){window._afterReveal=null;close();go('#album/'+cat);return}if(r.kind==='theme'){store.set('devoirs.theme',{cat,i:r.j});applyTheme()}else{store.set('devoirs.pet',{cat,i:r.j});companionCat=undefined;companion(cat)}close()};
  $('rok').onclick=close}
 // Called when a Test ends: next level if the monster fell, a line in the results either way.
 function battleEnd(ok,n,again,backTo,extra,lang){const b=battle;battle=null;arenaStop();if(b&&b.lang)lang=b.lang;const win=b&&b.dead,cat=b?b.cat:'maths',L=b?b.L:0;
@@ -2328,12 +2373,73 @@ function persoScreen(){header(heroName()||'Mon personnage','#');let a=avatar();
   view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))};
  draw()}
 
+/* ---------- Mon album: the sticker book ---------- */
+// Stickers: the 10 of each category won in the ladder (S, drawings in stickers.js) and, as a bonus, every monster she beat.
+// Keys: 's:<cat>:<j>', 'm:<cat>:<L>', 'm:dictee:<lang>:<L>'. The book (devoirs.album, synced): {p:{<page>:[{k,x,y,s,r}]}, blanks:n};
+// pages: one per category with its decor, then blank pages. x, y: centre in % of the page; s: width in % of the page; r: degrees.
+const STKS=()=>window.STK||{};
+function myStickers(){const l=[];Object.keys(CATS).filter(isShown).forEach(c=>{if(STKS()[c])gearState(c).stickers.forEach(j=>l.push('s:'+c+':'+j))});
+ Object.keys(CATS).filter(isShown).forEach(c=>{if(c==='dictee')dLangs().forEach(g=>{for(let L=0;L<nLevel(g);L++)l.push(`m:dictee:${g}:${L}`)});else for(let L=0;L<level(c);L++)l.push(`m:${c}:${L}`)});return l}
+function stickerArt(k){const p=String(k).split(':');
+ if(p[0]==='s'){const e=(STKS()[p[1]]||[])[+p[2]];return e?`<svg viewBox="0 0 64 64" aria-hidden="true">${e[1]}</svg>`:''}
+ if(p[0]==='m')return p[1]==='dictee'?monsterSVG(+p[3],'dictee',p[2]):monsterSVG(+p[2],p[1]);return ''}
+const stickerName=k=>{const p=String(k).split(':');if(p[0]==='s'){const e=(STKS()[p[1]]||[])[+p[2]];return e?e[0]:''}return p[1]==='dictee'?monsterName(+p[3],'dictee',p[2]):monsterName(+p[2],p[1])};
+const stickerPicture=(cat,j)=>`<span class="stk">${stickerArt('s:'+cat+':'+j)}</span>`;
+const ALBUM_BG={
+ maths:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E1065"/><stop offset="1" stop-color="#7C3AED"/></linearGradient></defs><rect width="400" height="300" fill="url(#g)"/>${Array.from({length:40},(_,i)=>`<circle cx="${(i*97)%400}" cy="${(i*53)%200}" r="${1+i%3*.6}" fill="#fff" opacity="${.4+i%4*.15}"/>`).join('')}<circle cx="330" cy="60" r="30" fill="#FDE68A"/><circle cx="345" cy="52" r="26" fill="#3B1A80"/><path d="M0 250 Q80 220 160 250 T320 245 T400 240 V300 H0Z" fill="#4C1D95"/><path d="M0 275 Q100 255 200 275 T400 270 V300 H0Z" fill="#3B0F7A"/></svg>`,
+ dictee:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" fill="#BAE6FD"/><circle cx="60" cy="60" r="28" fill="#FDE047"/>${[[0,150,60,'#FCA5A5'],[60,120,50,'#FDBA74'],[110,170,70,'#A5B4FC'],[180,110,55,'#86EFAC'],[235,140,60,'#F9A8D4'],[295,100,50,'#FDE68A'],[345,160,55,'#93C5FD']].map(([x,y,w,c])=>`<rect x="${x}" y="${y}" width="${w}" height="${300-y}" fill="${c}" stroke="#2A2340" stroke-width="2"/>${Array.from({length:Math.floor((260-y)/26)},(_,r)=>[0,1].map(q=>`<rect x="${x+8+q*(w/2)}" y="${y+12+r*26}" width="${w/2-16}" height="12" rx="2" fill="#fff" opacity=".8"/>`).join('')).join('')}`).join('')}<path d="M320 100 V40 M320 40 l-12 -12 M320 40 l12 -12" stroke="#2A2340" stroke-width="3"/><rect x="0" y="270" width="400" height="30" fill="#6B7280"/><path d="M0 285 H400" stroke="#FDE047" stroke-width="3" stroke-dasharray="20 14"/></svg>`,
+ geo:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" fill="#7DD3FC"/>${Array.from({length:14},(_,i)=>`<path d="M${(i*71)%400} ${(i*43)%300} q8 -6 16 0 t16 0" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/>`).join('')}<path d="M40 80 Q70 40 120 60 Q160 70 150 110 Q130 150 90 140 Q40 130 40 80Z" fill="#86EFAC" stroke="#FCD34D" stroke-width="6"/><path d="M230 170 Q280 130 340 160 Q370 190 340 230 Q290 260 250 230 Q210 200 230 170Z" fill="#86EFAC" stroke="#FCD34D" stroke-width="6"/><path d="M250 50 Q270 30 300 45 Q310 70 280 75 Q250 75 250 50Z" fill="#86EFAC" stroke="#FCD34D" stroke-width="5"/><g transform="translate(60 240)"><circle r="26" fill="#fff" stroke="#2A2340" stroke-width="2"/><path d="M0 -22 L6 0 L0 22 L-6 0Z" fill="#E5484D" stroke="#2A2340" stroke-width="1.5"/><path d="M-22 0 L0 -5 L22 0 L0 5Z" fill="#9CA3AF" stroke="#2A2340" stroke-width="1.5"/></g></svg>`,
+ science:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" fill="#E0F2FE"/><circle cx="340" cy="56" r="30" fill="#FDE047"/>${[[60,50],[200,40]].map(([x,y])=>`<path transform="translate(${x} ${y})" d="M-30 10 Q-34 -6 -16 -6 Q-12 -20 4 -16 Q16 -22 24 -8 Q38 -6 34 10Z" fill="#fff"/>`).join('')}<path d="M0 200 Q100 180 200 200 T400 195 V300 H0Z" fill="#86EFAC"/><path d="M0 235 Q120 215 240 235 T400 230 V300 H0Z" fill="#4ADE80"/>${Array.from({length:9},(_,i)=>{const x=20+i*45,y=240+(i%3)*14,c=['#F472B6','#FDE047','#A78BFA'][i%3];return `<path d="M${x} ${y+20} V${y}" stroke="#15803D" stroke-width="3"/>${[0,72,144,216,288].map(a=>`<circle cx="${(x+6*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(y+6*Math.sin(a*Math.PI/180)).toFixed(1)}" r="5" fill="${c}"/>`).join('')}<circle cx="${x}" cy="${y}" r="3.5" fill="#F59E0B"/>`}).join('')}</svg>`,
+ blank:`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><rect width="24" height="24" fill="#FFFDF7"/><circle cx="12" cy="12" r="1.3" fill="#E7DFC9"/></svg>`};
+const albumGet=()=>{const a=store.get('devoirs.album',null)||{};return{p:a.p&&typeof a.p==='object'?a.p:{},blanks:Math.max(1,Math.min(6,+a.blanks||1))}};
+const albumPages=a=>[...Object.keys(CATS).filter(isShown).map(c=>({id:c,cat:c,label:CATS[c].name.replace('Dictée des nombres','Dictée'),icon:CATS[c].icon})),
+ ...Array.from({length:a.blanks},(_,i)=>({id:'b'+(i+1),label:'Page '+(i+1),icon:'🎨'}))];
+function albumScreen(pageId){header('Mon album','#');let A=albumGet(),pages=albumPages(A),pid=pages.find(p=>p.id===pageId)?pageId:pages[0].id,sel=-1;
+ const mine=myStickers(),themed=mine.filter(k=>k[0]==='s'),mons=mine.filter(k=>k[0]==='m'),left=Object.keys(CATS).filter(isShown).reduce((t,c)=>t+(STKS()[c]||[]).length,0)-themed.length;
+ const items=()=>(A.p[pid]=A.p[pid]||[]);
+ const save=()=>store.set('devoirs.album',A);
+ const page=()=>pages.find(p=>p.id===pid);
+ view().innerHTML=`<div class="albtabs" role="tablist">${pages.map(p=>`<button class="albtab" role="tab" data-p="${p.id}" aria-selected="${p.id===pid}">${p.icon} ${esc(p.label)}</button>`).join('')}${A.blanks<6?'<button class="albtab add" id="addpage" aria-label="Ajouter une page blanche">＋</button>':''}</div>
+  <div class="albpage" id="albpage"></div>
+  <div class="albtools" id="albtools"><button class="btn big" data-t="big">＋ Plus grand</button><button class="btn big" data-t="small">－ Plus petit</button><button class="btn big" data-t="turn">↻ Tourner</button><button class="btn big" data-t="del">✕ Enlever</button></div>
+  <p class="sect">Mes stickers${themed.length?` · ${themed.length}`:''}</p>${themed.length?`<div class="tray">${themed.map(k=>`<button class="tst" data-k="${k}" aria-label="${esc(stickerName(k))}"><span class="stk">${stickerArt(k)}</span></button>`).join('')}</div>`:'<p class="note">Bats des monstres pour gagner tes premiers stickers !</p>'}
+  ${left>0?`<p class="note">Encore ${left} sticker${left>1?'s':''} à gagner en battant des monstres.</p>`:''}
+  ${mons.length?`<p class="sect">Mes monstres battus · ${mons.length}</p><div class="tray">${mons.map(k=>`<button class="tst" data-k="${k}" aria-label="${esc(stickerName(k))}"><span class="stk">${stickerArt(k)}</span></button>`).join('')}</div>`:''}`;
+ const P=$('albpage');
+ const draw=()=>{const pg=page();P.style.background=pg.cat?`${svgUrl(ALBUM_BG[pg.cat])} center/cover`:`${svgUrl(ALBUM_BG.blank)} repeat`;
+  P.innerHTML=items().map((it,i)=>`<div class="pst${i===sel?' on':''}" data-i="${i}" style="left:${it.x}%;top:${it.y}%;width:${it.s}%;transform:translate(-50%,-50%) rotate(${it.r||0}deg)"><span class="stk">${stickerArt(it.k)}</span></div>`).join('')+(items().length?'':'<p class="albhint">Touche un sticker en dessous pour le coller ici, ou fais-le glisser.</p>');
+  $('albtools').classList.toggle('off',sel<0);
+  P.querySelectorAll('.pst').forEach(el=>el.addEventListener('pointerdown',e=>grab(e,+el.dataset.i)))};
+ // move a sticker already on the page; it comes to the front
+ function grab(e,i){e.preventDefault();e.stopPropagation();const l=items(),it=l.splice(i,1)[0];l.push(it);sel=l.length-1;draw();
+  const el=P.querySelector(`.pst[data-i="${sel}"]`),r=P.getBoundingClientRect(),x0=e.clientX,y0=e.clientY,ix=it.x,iy=it.y;let moved=false;
+  const mv=ev=>{const dx=(ev.clientX-x0)/r.width*100,dy=(ev.clientY-y0)/r.height*100;if(Math.abs(dx)+Math.abs(dy)>.8)moved=true;it.x=Math.max(0,Math.min(100,ix+dx));it.y=Math.max(0,Math.min(100,iy+dy));el.style.left=it.x+'%';el.style.top=it.y+'%'};
+  const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);if(moved)save()};
+  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}
+ const place=(k,x,y)=>{items().push({k,x:Math.round(x*10)/10,y:Math.round(y*10)/10,s:k[0]==='m'?20:18,r:0});sel=items().length-1;save();sfx('pop');draw()};
+ // a sticker from the tray: a tap puts it in the middle, a drag puts it where it is dropped
+ view().querySelectorAll('.tst').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();const k=b.dataset.k,x0=e.clientX,y0=e.clientY;let ghost=null;
+  const mv=ev=>{if(!ghost&&Math.hypot(ev.clientX-x0,ev.clientY-y0)>8){ghost=document.createElement('div');ghost.className='ghost';ghost.innerHTML=`<span class="stk">${stickerArt(k)}</span>`;document.body.appendChild(ghost)}
+   if(ghost){ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px'}};
+  const up=ev=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);
+   if(ghost){ghost.remove();const r=P.getBoundingClientRect();if(ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom)place(k,(ev.clientX-r.left)/r.width*100,(ev.clientY-r.top)/r.height*100)}
+   else{place(k,40+Math.random()*20,40+Math.random()*20);P.scrollIntoView({block:'nearest',behavior:'smooth'})}};
+  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}));
+ P.addEventListener('pointerdown',e=>{if(e.target===P||e.target.classList.contains('albhint')){sel=-1;draw()}});
+ view().querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const it=items()[sel];if(!it)return;const t=b.dataset.t;
+  if(t==='big')it.s=Math.min(70,Math.round(it.s*1.25*10)/10);else if(t==='small')it.s=Math.max(6,Math.round(it.s/1.25*10)/10);else if(t==='turn')it.r=((it.r||0)+30)%360;
+  else{items().splice(sel,1);sel=-1;sfx('swish')}save();draw()});
+ view().querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>go('#album/'+b.dataset.p));
+ if($('addpage'))$('addpage').onclick=()=>{A.blanks=Math.min(6,A.blanks+1);save();go('#album/b'+A.blanks)};
+ draw()}
+
 /* ---------- home ---------- */
 const catLevelLine=c=>c==='dictee'?dLangs().map(l=>`${LANGS[l].flag} ${nLevel(l)}`).join(' · '):`niveau ${level(c)}`;
 function home(){header('Monstres Malins','');
  const T=shown().map(k=>[k,...SECTIONS[k]]),made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||C.child||'';
  view().innerHTML=`${who?`<p class="hello">Bonjour ${esc(who)} !<small>Qu'est-ce qu'on fait aujourd'hui ?</small></p>`:''}
  <div class="tiles"><button class="tile perso" data-go="#perso" style="background:var(--t-perso)"><span class="tav mascot m-idle">${avatarSVG('')}</span><span><b>${esc(nm||'Mon personnage')}</b><br><small>${made?'Mon look, mon familier, mon thème':'Crée ton personnage !'}</small></span></button>
+  ${(()=>{const m=myStickers(),th=m.filter(k=>k[0]==='s'),show=[...th.slice(-3),...m.filter(k=>k[0]==='m').slice(-3)].slice(0,3);return `<button class="tile album" data-go="#album" style="background:var(--t-album)"><span class="tstk">${show.map(k=>`<span class="stk">${stickerArt(k)}</span>`).join('')||'<span class="stk empty"></span>'}</span><span><b>Mon album</b><br><small>${m.length?`${m.length} sticker${m.length>1?'s':''} à coller où tu veux`:'Gagne des stickers en battant des monstres'}</small></span></button>`})()}
   ${T.map(t=>`<button class="tile" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b><br><small>${esc(t[3])}</small></span></button>`).join('')}</div>
  <details class="results" id="suivihome"${store.get('devoirs-local.suivi',false)?' open':''}><summary><h2>👨‍👩‍👧 Espace parents</h2><span class="fold">▾</span></summary>
   <div class="ptable">${Object.keys(CATS).filter(isShown).map(c=>{const T2=store.get(TKEY,[]).filter(x=>x.a===c),t=T2[T2.length-1];
@@ -2447,9 +2553,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.0.3";
+const APP_RELEASE="4.1.0";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612190144";
+const APP_VERSION="202612190202";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
@@ -2484,8 +2590,11 @@ window.addEventListener('storage',e=>{
 // 4.0.3: the victories whose unlock was skipped in 4.0.0 to 4.0.2 (an accessory she already had) are shown again, with what
 // her ladder gives now. devoirs.seen.<cat> = the last victory whose unlock she has seen.
 (function(){try{if(store.get('devoirs.ladder',0)>=3)return;Object.keys(CATS).forEach(c=>{const w=wins(c),k=keepOf(c);let seen=w;
-  for(let v=k+1;v<=w;v++){const e=LADDER[v-1];if(e&&e[0]==='A'&&+e.slice(1)<k){seen=v-1;break}}
+  for(let v=k+1;v<=w;v++){const e=LADDER29[v-1];if(e&&e[0]==='A'&&+e.slice(1)<k){seen=v-1;break}}
   if(w>0)store.set('devoirs.seen.'+c,seen)});store.set('devoirs.ladder',3)}catch(e){}})();
+// 4.1.0: stickers come into the ladder; what she won with the ladder of 4.0 stays hers (devoirs.got.<cat>).
+(function(){try{if(store.get('devoirs.ladder',0)>=4)return;Object.keys(CATS).forEach(c=>{const w=wins(c);if(w>0)store.set('devoirs.got.'+c,ladder29Of(c).slice(0,w))});
+ store.set('devoirs.ladder',4);companionCat=undefined;route()}catch(e){}})();
 </script>
 <script src="updates.js"></script>
 </body>
