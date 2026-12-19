@@ -787,7 +787,7 @@ body:has(.alb){padding-bottom:0}
 <script>/* The drawings live in their own files. An update reloads the page as index.html?v=<build> (updates.js), but the
    browser kept serving the old files from its cache (4.25: Glums saw the new page without the new décors), so each
    file is asked for with that same build number: a new version always brings its own drawings. */
-(()=>{const v=encodeURIComponent(new URLSearchParams(location.search).get('v')||Date.now());for(const f of['geo','stickers','decors','monsters'])document.write(`<script src="${f}.js?v=${v}"><\/script>`)})();</script>
+(()=>{const v=encodeURIComponent(new URLSearchParams(location.search).get('v')||Date.now());for(const f of['geo','stickers','decors','monsters','newlook'])document.write(`<script src="${f}.js?v=${v}"><\/script>`)})();</script>
 <script id="numwords">
 /* Numbers written out in words, for the number dictation.
    Kept inside the page (not in a separate file) so a cached old copy can never be paired with a newer page.
@@ -889,6 +889,9 @@ const C=(()=>{try{return JSON.parse(localStorage.getItem('devoirs-content'))}cat
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// « Nouveau look (essai) » (Espace parents, this device only): the art overhaul's vertical slice, drawn by newlook.js
+const newLook=()=>!!(window.NL&&store.get('devoirs-local.newlook',false));
+const eqd=(c,j,k)=>(newLook()&&NL.item(EQUIP[c][j][0],k))??EQUIP[c][j][k];
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const LANGS={'fr-FR':{name:'Français',flag:'🇫🇷'},'zh-CN':{name:'中文',sub:'zhōngwén · mandarin',flag:'🇨🇳'},'en-GB':{name:'English',flag:'🇬🇧'},'zh-HK':{name:'廣東話',sub:'cantonais',flag:'🇭🇰'}};
@@ -1398,7 +1401,7 @@ const PETNEW={
   <circle cx="0" cy="-20" r="10" fill="#BFE6FF" opacity=".28" stroke="#7DD3FC" stroke-width="1.4"/><path d="M-6 -25 Q-3 -28 1 -28" stroke="#fff" stroke-width="1.4" fill="none" opacity=".9"/>
   ${g>1?`<rect x="7" y="-15" width="6" height="10" rx="2" fill="#E5484D" ${PS}/><path d="M8 -5 L10 0 L12 -5Z" fill="#F97316"/>${tinyStar(-12,-30,2.6,'#FDE047')}`:''}`};
 // The four first familiars keep their earlier drawings (petBase); the others are in PETNEW.
-function petGlyph(cat,i,stage){return i===0?petBase(cat,stage):(PETNEW[cat+':'+i]||(()=>''))(stage)}
+function petGlyph(cat,i,stage){if(newLook()){const g=NL.pet(cat,i,stage);if(g)return g}return i===0?petBase(cat,stage):(PETNEW[cat+':'+i]||(()=>''))(stage)}
 function petSVG(p,x){if(!p)return '';return `<g class="pet" data-p="${p.cat}:${p.i}:${p.stage}" transform="translate(${x||110} 156) scale(${p.stage>1?1.15:1})"><circle class="phit" cx="0" cy="-16" r="22" fill="none"/><g class="preact">${petGlyph(p.cat,p.i,p.stage)}</g></g>`}
 /* Touching her familiar (4.8, more elaborate in 4.12, Glums' choices): each one has its own funny reaction and its own sound effects, no voice;
    a grown familiar does the same, bigger. Everywhere it is drawn beside her, except during a fight. */
@@ -1529,7 +1532,7 @@ function rewardOf(cat,v){const e=ladderOf(cat)[v-1];if(!e)return null;const k=e[
  if(k==='D'){const d=((window.DECOR||{})[cat]||[])[j];const nm=d?d[0]:'un décor';return{...R,kind:'decor',title:'Nouveau décor !',name:nm,say:'Nouveau décor pour ton album : '+nm+' !'}}
  if(k==='S'){const n=((window.STK||{})[cat]||[])[j];const nm=n?n[0]:'un sticker';return{...R,kind:'sticker',title:'Nouveau sticker !',name:nm,say:'Nouveau sticker : '+nm+' !'}}
  return{...R,kind:'theme',title:'Un nouveau thème !',name:'Le thème '+THEMES[cat][j].name,say:'Un nouveau thème : '+THEMES[cat][j].name+' !'}}
-function itemPicture(cat,j,gold){return `<svg viewBox="0 0 120 160" class="itm" aria-hidden="true"><defs>${GOLD_DEF}</defs>${gold?`<g filter="url(#goldf)">${EQUIP[cat][j][2]}</g>`:EQUIP[cat][j][2]}</svg>`}
+function itemPicture(cat,j,gold){return `<svg viewBox="0 0 120 160" class="itm" aria-hidden="true"><defs>${GOLD_DEF}</defs>${gold?`<g filter="url(#goldf)">${eqd(cat,j,2)}</g>`:eqd(cat,j,2)}</svg>`}
 const petPicture=(cat,j,stage)=>`<svg viewBox="-30 -46 60 50" class="itm pfit" aria-hidden="true">${petGlyph(cat,j,stage)}</svg>`;
 const shoePicture=(cat,j)=>`<svg viewBox="38 126 46 34" class="itm" aria-hidden="true">${shoeSVG(SHOES[cat][j][1],avatar().skin)}</svg>`;
 
@@ -1703,7 +1706,7 @@ let decoW=0,decoX=innerWidth;addEventListener('resize',()=>{clearTimeout(decoW);
 const stillMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Puts the chosen theme on the page (or the plain look). A preview (themePreview) wins over the saved one.
 let themeOn='';
-function applyTheme(){const t=themeRef(),key=t?t.cat+':'+t.i+':'+heroName():'';if(key===themeOn&&document.getElementById('decor'))return;themeOn=key;
+function applyTheme(){const t=themeRef(),key=t?t.cat+':'+t.i+':'+heroName()+(newLook()?':nl':''):'';if(key===themeOn&&document.getElementById('decor'))return;themeOn=key;
  let st=document.getElementById('themecss');if(!st){st=document.createElement('style');st.id='themecss';document.head.appendChild(st)}
  let dec=document.getElementById('decor');if(!dec){dec=document.createElement('div');dec.id='decor';dec.setAttribute('aria-hidden','true');document.body.insertBefore(dec,document.body.firstChild)}
  document.documentElement.classList.toggle('themed',!!t);document.documentElement.classList.toggle('tdark',!!(t&&THEMES[t.cat][t.i].dark));
@@ -1712,7 +1715,8 @@ function applyTheme(){const t=themeRef(),key=t?t.cat+':'+t.i+':'+heroName():'';i
  st.textContent=`:root.themed{${Object.entries(T.v).map(([k,v])=>`--${k}:${v}`).join(';')};${T.dark?'color-scheme:dark;':'color-scheme:light;'}}
   #decor{background-image:${svgUrl(T.pat)}}`;
  let fr=document.getElementById('tframe');if(!fr){fr=document.createElement('div');fr.id='tframe';fr.setAttribute('aria-hidden','true');document.body.appendChild(fr)}
- fr.innerHTML=`${decoStrip(bandOf(T),'band')}${T.ground?decoStrip(T.ground,'ground'):''}`;
+ const NT=newLook()&&NL.theme(t.cat+':'+t.i);
+ fr.innerHTML=`${decoStrip(NT?NT.band:bandOf(T),'band')}${NT?decoStrip(NT.ground,'ground'):T.ground?decoStrip(T.ground,'ground'):''}`;
  dec.innerHTML=`${(T.fl||[]).map(([n,a,x,y,w],j)=>`<i class="fx a-${a}" style="left:${x}%;top:${y}%;width:${w}px;--j:${j}">${FXS[n]||''}</i>`).join('')}`;
  document.querySelector('meta[name=theme-color]').content=T.v.bg;visitorNext=Date.now()+9000}
 // where she touches: a little sparkle of the theme
@@ -1731,7 +1735,7 @@ let visitorNext=0;
 function themeVisitor(force){const T=themeOf();if(!T||!T.visitor||stillMotion())return;const V=T.visitor;if(document.querySelector('.visitor'))return;
  const el=document.createElement('div');el.className='visitor m-'+V.m;el.setAttribute('aria-hidden','true');el.style.width=V.w+'px';
  if(V.y==='b')el.style.bottom='calc(8px + env(safe-area-inset-bottom,0px))';else el.style.top=V.y+'%';
- el.style.setProperty('--d',(V.m==='walk'&&V.g==='snail'?16:V.m==='walk'?9:V.m==='roll'?8:7)+'s');el.innerHTML=`<div class="vb">${VIS[V.g]}</div>`;
+ el.style.setProperty('--d',(V.m==='walk'&&V.g==='snail'?16:V.m==='walk'?9:V.m==='roll'?8:7)+'s');el.innerHTML=`<div class="vb">${(newLook()&&(()=>{const t=themeRef();return t&&NL.visitor(t.cat+':'+t.i)})())||VIS[V.g]}</div>`;
  document.body.appendChild(el);el.addEventListener('animationend',e=>{if(e.target===el)el.remove()})}
 setInterval(()=>{if(!themeOf()||Date.now()<visitorNext)return;visitorNext=Date.now()+34000+Math.random()*12000;
  if(document.querySelector('#view .dots')||battle||document.getElementById('reveal')||document.hidden)return;themeVisitor()},3000);
@@ -1921,7 +1925,7 @@ const TI=(()=>{const O=IO,st=(x,y,r,c)=>tinyStar(x,y,r,c),
   test:`<path d="M15 26 L6 46 H42 L33 26Z" fill="#FDE047" opacity=".45"/>${st(24,40,3.4,'#FFFFFF')}<ellipse cx="24" cy="15" rx="9" ry="8" fill="#93C5FD" ${O}/><circle cx="24" cy="13" r="3" fill="#86EFAC" stroke="#2A2340" stroke-width="1.6"/><circle cx="23" cy="12.5" r=".9" fill="#16091F"/><circle cx="25" cy="12.5" r=".9" fill="#16091F"/><ellipse cx="24" cy="22" rx="21" ry="7" fill="#9CA3AF" ${O}/><ellipse cx="24" cy="20.5" rx="13" ry="2.6" fill="#D1D5DB"/><circle cx="11" cy="23" r="1.8" fill="#FDE047"/><circle cx="18" cy="25" r="1.8" fill="#E5484D"/><circle cx="30" cy="25" r="1.8" fill="#4ADE80"/><circle cx="37" cy="23" r="1.8" fill="#FDE047"/>`}};
  return R})();
 const TI_N=['maths','dictee','geo','science','exo','test'];
-function icoSrc(n){if(TI_N.includes(n)){const t=themeRef(),r=t&&TI[t.cat+':'+t.i];if(r&&r[n])return r[n]}return ICO[n]}
+function icoSrc(n){if(TI_N.includes(n)){const t=themeRef(),r=t&&TI[t.cat+':'+t.i];if(t&&newLook()){const g=NL.icon(t.cat+':'+t.i,n);if(g)return g}if(r&&r[n])return r[n]}return ICO[n]}
 const ico=(n,cls)=>ICO[n]?`<svg viewBox="0 0 48 48" class="ico${cls?' '+cls:''}" aria-hidden="true" overflow="visible">${icoSrc(n)}</svg>`:'';
 const I=(x,cls)=>{if(x==null)return '';const n=EMOI[x]||(ICO[x]?x:null);return n?ico(n,cls):x};
 // Every screen is written with emoji; once on the page, the ones used as icons become drawings.
@@ -2048,10 +2052,11 @@ function avatarSVG(cat,v,av,opt){opt=opt||{};const a=av||avatar(),on=cat&&EQUIP[
  if(on){const st=gearState(cat,v);worn=st.acc.map(j=>({s:EQUIP[cat][j][1],c:cat,j,g:st.gold.includes(j)}));
   if(st.robes.length)robe=ROBES[cat][st.robes[st.robes.length-1]][1];if(st.shoes.length)shoe=SHOES[cat][st.shoes[st.shoes.length-1]][1]}
  else if(!opt.bare)Object.values(opt.outfit||myOutfit()).forEach(x=>{if(x.s==='robe')robe=ROBES[x.c][x.j][1];else if(x.s==='shoes')shoe=SHOES[x.c][x.j][1];else worn.push(x)});
- const L=l=>worn.map(x=>x.s===l?(x.g?`<g filter="url(#goldf)">${EQUIP[x.c][x.j][2]}</g>`:EQUIP[x.c][x.j][2]):'').join('');
- const front=worn.map(x=>{const f=EQUIP[x.c][x.j][3];return f?(x.g?`<g filter="url(#goldf)">${f}</g>`:f):''}).join('');
+ const L=l=>worn.map(x=>x.s===l?(x.g?`<g filter="url(#goldf)">${eqd(x.c,x.j,2)}</g>`:eqd(x.c,x.j,2)):'').join('');
+ const front=worn.map(x=>{const f=eqd(x.c,x.j,3);return f?(x.g?`<g filter="url(#goldf)">${f}</g>`:f):''}).join('');
  const coat=worn.some(x=>EQUIP[x.c][x.j][0]==='la blouse blanche'),sleeve=coat?'#fff':robe&&!robe.suit?robe.c:robe&&robe.suit?robe.c:a.outfit;
  const pet=opt.noPet?null:(opt.pet!==undefined?opt.pet:myPet());
+ if(newLook())return NL.avatar(a,{L,front,sleeve,robe:robe?robeSVG(robe):'',shoe:shoe?shoeSVG(shoe,a.skin):'',lhand:worn.some(x=>x.s==='lhand'),rhand:worn.some(x=>x.s==='rhand'),pet:petSVG(pet),gold:worn.some(x=>x.g)?GOLD_DEF:''});
  return `<svg viewBox="0 0 120 160" class="av" aria-hidden="true">${worn.some(x=>x.g)?`<defs>${GOLD_DEF}</defs>`:''}
  <ellipse class="shd" cx="60" cy="154" rx="28" ry="4.5" fill="rgba(0,0,0,.14)"/>
  <g class="spk h"><path d="M10 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#F2A900"/></g>
@@ -2293,7 +2298,7 @@ const BODY_COL={maths:['#A78BFA','#8B5CF6','#C084FC','#7C3AED','#94A3B8','#64748
  dictee:['#2DD4BF','#14B8A6','#5EEAD4','#0D9488','#F59E0B','#EA580C','#0F766E','#115E59','#0D9488','#134E4A'],
  geo:['#EF4444','#9333EA','#22C55E','#15803D','#A8A29E','#78716C','#8B5CF6','#0D9488','#78716C','#57534E'],
  science:['#A3E635','#65A30D','#38BDF8','#0369A1','#22C55E','#15803D','#CBD5E1','#64748B','#F97316','#C2410C']};
-function monsterSVG(L,cat,lang){cat=BEAST[cat]?cat:'maths';const M=window.MON2,id='mg'+(++monUid),src=monSrc(L),more=src.more;
+function monsterSVG(L,cat,lang){cat=BEAST[cat]?cat:'maths';if(newLook()&&!(cat==='dictee'&&lang)){const nl=NL.monster(L,cat,lang);if(nl)return nl}const M=window.MON2,id='mg'+(++monUid),src=monSrc(L),more=src.more;
  if(src.g!=null){const r=M.draw(cat,10+src.g,id);
   if(r){let body=r.body,defs=rg(id,r.col);
    if(cat==='dictee'&&lang){const l=dlc(lang),[x,y,z]=r.hat;
@@ -2377,7 +2382,7 @@ function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;
  else if(r.kind==='pet')stage=`<div class="egg">${eggSVG(cat)}</div><div class="prize hatch">${petPicture(cat,r.j,1)}</div>`;
  else if(r.kind==='grow')stage=`<div class="aura"></div><div class="prize baby">${petPicture(cat,r.j,1)}</div><div class="prize grown">${petPicture(cat,r.j,2)}</div>`;
  else if(r.kind==='sticker')stage=`<div class="sheet"><div class="peel">${stickerPicture(cat,r.j)}</div></div><div class="prize stkprize">${stickerPicture(cat,r.j)}</div>`;
- else if(r.kind==='decor')stage=`<div class="poster"><div class="prod"></div><div class="pic" style="background:${svgUrl(decorSVG(cat+':'+r.j))} center/cover"></div></div>`;
+ else if(r.kind==='decor')stage=`<div class="poster"><div class="prod"></div><div class="pic" style="background:${decorBg(cat+':'+r.j)} center/cover"></div></div>`;
  else stage=`<div class="paint" style="background:${THEMES[cat][r.j].v.accent}"></div><div class="tprev">${themeSwatch(cat,r.j)}</div>`;
  const wear=r.kind==='theme'||r.kind==='robe'||r.kind==='sticker'||r.kind==='decor'?'':r.kind==='pet'||r.kind==='grow'?avatarSVG(cat,v,null,{pet}):avatarSVG(cat,v);
  el.innerHTML=`${rare||r.kind==='gold'?`<div class="rays${r.kind==='gold'?' goldrays':''}"></div>`:''}<div class="flash"></div>
@@ -3112,7 +3117,7 @@ function persoScreen(){header(heroName()||'Mon personnage','#');let a=avatar();
 
 /* ---------- Ma garde-robe: she dresses her own character ---------- */
 // A picture of one thing, cropped to its drawing (things are drawn where they sit on her body).
-function wearPicture(x){const a=avatar(),d=x.s==='robe'?robeSVG(ROBES[x.c][x.j][1]):x.s==='shoes'?shoeSVG(SHOES[x.c][x.j][1],a.skin):x.g?`<g filter="url(#goldf)">${EQUIP[x.c][x.j][2]}</g>`:EQUIP[x.c][x.j][2];
+function wearPicture(x){const a=avatar(),d=x.s==='robe'?robeSVG(ROBES[x.c][x.j][1]):x.s==='shoes'?shoeSVG(SHOES[x.c][x.j][1],a.skin):x.g?`<g filter="url(#goldf)">${eqd(x.c,x.j,2)}</g>`:eqd(x.c,x.j,2);
  return `<svg viewBox="0 0 120 160" class="itm fitbox" aria-hidden="true">${x.g?`<defs>${GOLD_DEF}</defs>`:''}<g class="fit">${d}</g></svg>`}
 function fitBoxes(root){root.querySelectorAll('svg.fitbox').forEach(sv=>{try{const b=sv.querySelector('g.fit').getBBox(),m=Math.max(b.width,b.height)*.12+2,w=Math.max(b.width,b.height)+2*m;
  sv.setAttribute('viewBox',`${b.x+b.width/2-w/2} ${b.y+b.height/2-w/2} ${w} ${w}`)}catch(e){}})}
@@ -3157,6 +3162,7 @@ const DECS=()=>window.DECOR||{};
 const decorSVG=id=>{if(!id)return window.DECOR_BLANK||'';const [c,j]=id.split(':');const d=(DECS()[c]||[])[+j];return d?d[1]:(window.DECOR_BLANK||'')};
 // the décors move slowly (4.23); the small pictures in the list stay still, only the page and the reveal move
 const decorStillSVG=id=>window.decorStill?window.decorStill(decorSVG(id)):decorSVG(id);
+const decorBg=(id,still)=>(newLook()&&NL.decor(id))||svgUrl(still?decorStillSVG(id):decorSVG(id));
 const decorName=id=>{if(!id)return 'la page blanche';const [c,j]=id.split(':');const d=(DECS()[c]||[])[+j];return d?d[0]:'un décor'};
 const myDecors=()=>Object.keys(CATS).filter(isShown).flatMap(c=>gearState(c).decors.map(j=>c+':'+j));
 // devoirs.album (synced) since 4.5: {v:2,pages:[{bg:'' or 'cat:j', s:[{k,x,y,s,r}]}]}, 1 to 8 free pages.
@@ -3175,14 +3181,14 @@ function albumScreen(pageId){header('Mon album','#');let A=albumGet(),pi=Math.ma
  view().innerHTML=`<div class="alb"><div class="albtop"><div class="albtabs" role="tablist">${A.pages.map((p,i)=>`<button class="albtab" role="tab" data-p="${i+1}" aria-selected="${i===pi}">${ico('page')}Page ${i+1}</button>`).join('')}${A.pages.length<ALBUM_MAX?`<button class="albtab add" id="addpage" aria-label="Ajouter une page">${ico('addpage')}Nouvelle page</button>`:''}</div>
   <div class="albpage" id="albpage"></div>
   <div class="albtools" id="albtools"><button class="btn" data-t="big">${ico('grow')}<span>Plus grand</span></button><button class="btn" data-t="small">${ico('shrink')}<span>Plus petit</span></button><button class="btn" data-t="turn">${ico('rotate')}<span>Tourner</span></button><button class="btn" data-t="del">${ico('peeloff')}<span>Enlever</span></button></div></div>
-  <div class="alblist">${A.pages.length>1?`<div class="delrow"><button class="btn del" id="delpage">${ico('peeloff')}<span>Supprimer la page ${pi+1}</span></button></div>`:''}<p class="sect">Mon décor</p><div class="decs">${['',...decs].map(id=>`<button class="dec" data-bg="${id}" aria-pressed="${page().bg===id}" aria-label="${esc(cap(decorName(id)))}"><span class="dimg" style="background:${svgUrl(decorStillSVG(id))} center/cover"></span><small>${esc(cap(decorName(id)))}</small></button>`).join('')}</div>
+  <div class="alblist">${A.pages.length>1?`<div class="delrow"><button class="btn del" id="delpage">${ico('peeloff')}<span>Supprimer la page ${pi+1}</span></button></div>`:''}<p class="sect">Mon décor</p><div class="decs">${['',...decs].map(id=>`<button class="dec" data-bg="${id}" aria-pressed="${page().bg===id}" aria-label="${esc(cap(decorName(id)))}"><span class="dimg" style="background:${decorBg(id,1)} center/cover"></span><small>${esc(cap(decorName(id)))}</small></button>`).join('')}</div>
   ${decLeft>0?`<p class="note">Encore ${decLeft} décor${decLeft>1?'s':''} à gagner en battant des monstres.</p>`:''}
   <p class="sect">Mes stickers${themed.length?` · ${themed.length}`:''}</p>${themed.length?`<div class="tray">${themed.map(k=>`<button class="tst" data-k="${k}" aria-label="${esc(stickerName(k))}"><span class="stk">${stickerArt(k)}</span></button>`).join('')}</div>`:'<p class="note">Bats des monstres pour gagner tes premiers stickers !</p>'}
   ${left>0?`<p class="note">Encore ${left} sticker${left>1?'s':''} à gagner en battant des monstres.</p>`:''}
   ${mons.length?`<p class="sect">Mes monstres battus · ${mons.length}</p><div class="tray">${mons.map(k=>`<button class="tst" data-k="${k}" aria-label="${esc(stickerName(k))}"><span class="stk">${stickerArt(k)}</span></button>`).join('')}</div>`:''}</div></div>`;
  const P=$('albpage');
  let bgOn=null;
- const draw=()=>{if(bgOn!==page().bg){bgOn=page().bg;P.style.background=`${svgUrl(decorSVG(page().bg))} center/cover`}
+ const draw=()=>{if(bgOn!==page().bg){bgOn=page().bg;P.style.background=`${decorBg(page().bg)} center/cover`}
   P.innerHTML=items().map((it,i)=>`<div class="pst${i===sel?' on':''}" data-i="${i}" style="left:${it.x}%;top:${it.y}%;width:${it.s}%;transform:translate(-50%,-50%) rotate(${it.r||0}deg)"><span class="stk">${stickerArt(it.k)}</span></div>`).join('')+(items().length?'':'<p class="albhint">Touche un sticker en dessous pour le coller ici, ou fais-le glisser.</p>');
   $('albtools').classList.toggle('off',sel<0);
   P.querySelectorAll('.pst').forEach(el=>el.addEventListener('pointerdown',e=>grab(e,+el.dataset.i)))};
@@ -3235,10 +3241,11 @@ function home(){header('Monstres Malins','');
   <div class="ptable">${Object.keys(CATS).filter(isShown).map(c=>{const T2=store.get(TKEY,[]).filter(x=>x.a===c),t=T2[T2.length-1];
    return `<button class="prow" data-go="#suivi/${c}"><b>${CATS[c].icon} ${esc(CATS[c].name)}</b><span>${catLevelLine(c)}</span><span>${t?`dernier test ${whenText(t.d)} : ${t.ok}/${t.n}`:'pas encore de test'}</span><span>${minutesWeek(c)} min cette semaine</span></button>`}).join('')}</div>
   ${(()=>{const l=cdAll();return l.length?`<div class="cdpar"><p class="sub2">😴 Monstres en sieste (un test raté : les exercices les réveillent)</p>${l.map(x=>`<div class="cdrow"><span>${CATS[x.cat].icon} ${esc(CATS[x.cat].name)}${x.lang?' '+LANGS[x.lang].flag:''} · ${esc(monsterName(x.c.L,x.cat,x.lang))} · ${x.c.ex.filter(e=>e.ok).length} / ${x.c.ex.length} exercice${x.c.ex.length>1?'s':''} : ${x.c.ex.map(e=>esc(cdLabel(x.cat,e.id)[1])+(e.ok?' ✓':'')).join(', ')}</span><button class="btn" data-wake="${esc(cdKey(x.cat,x.lang))}">⏰ Réveiller</button></div>`).join('')}</div>`:''})()}
-  <div class="pbtns"><button class="btn main" data-go="#suivi">📊 Suivi détaillé</button><button class="btn" data-go="#parents">⚙️ Réglages de la dictée</button><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs</button><button class="btn" data-go="#voix">🔊 Voix</button></div></details>`;
+  <div class="pbtns"><button class="btn main" data-go="#suivi">📊 Suivi détaillé</button><button class="btn" data-go="#parents">⚙️ Réglages de la dictée</button><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs</button><button class="btn" data-go="#voix">🔊 Voix</button><button class="btn" id="nlbtn" aria-pressed="${newLook()}">🎨 Nouveau look (essai) : ${newLook()?'activé':'désactivé'}</button></div></details>`;
  fitBoxes(view());fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  view().querySelectorAll('[data-wake]').forEach(b=>b.onclick=()=>{store.set(b.dataset.wake,null);home()});
  const d=$('suivihome');if(d)d.addEventListener('toggle',()=>store.set('devoirs-local.suivi',d.open));
+ {const b=$('nlbtn');if(b)b.onclick=()=>{store.set('devoirs-local.newlook',!newLook());themeOn='';applyTheme();home()}}
  setTimeout(()=>{if(location.hash===''||location.hash==='#')pendingReveals()},700)}
 
 /* ---------- parents: detailed, school-like results ---------- */
@@ -3345,9 +3352,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.26.7";
+const APP_RELEASE="4.27.0";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612191509";
+const APP_VERSION="202612191538";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

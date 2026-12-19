@@ -1,5 +1,14 @@
 [
   {
+    "version": "4.27.0",
+    "date": "2026-12-19",
+    "notes": [
+      "Espace parents : interrupteur « Nouveau look (essai) », sur cet appareil seulement, pour juger la refonte artistique",
+      "Nouveau look : personnage redessiné (contour, ombre, reflet, contour blanc), chapeau de magicienne, baguette et cape étoilée",
+      "Nouveau look : Pluchon, l'Empereur Calculus, Plume, le thème Jardin enchanté (bande, sol, escargot, 6 icônes) et le décor « le jardin », dessinés avec Gemini"
+    ]
+  },
+  {
     "version": "4.26.7",
     "date": "2026-12-19",
     "notes": [
