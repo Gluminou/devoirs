@@ -668,13 +668,13 @@ body:has(.alb){padding-bottom:0}
    size 40 % of the box width at most, so three always fit with their quarter overlap */
 .moitiles .tile.album{container-type:inline-size}
 .moitiles .tile.album .tstk{flex:1 1 0;min-height:44px;width:100%;align-items:center;padding-left:4px}
-.moitiles .tile.album .tstk .stk{flex:none;width:min(92px,40cqw);height:min(92px,40cqw);margin-right:max(-23px,-10cqw)}
+.moitiles .tile.album .tstk .stk{flex:none;width:min(92px,40cqw);height:min(92px,40cqw);margin-right:max(-34px,-15cqw)}
 .moitiles .tile.album .tstk .stk:nth-child(1){transform:rotate(-6deg)}
 .moitiles .tile.album .tstk .stk:nth-child(2){transform:rotate(7deg) translateY(-5px)}
 .moitiles .tile.album .tstk .stk:nth-child(3){transform:rotate(-4deg) translateY(4px)}
 .moitiles .tile.album .tstk .ico{flex:none;width:min(80px,34cqw);height:min(80px,34cqw)}
 /* clothes are drawn with room around them: they overlap more and are drawn a bit bigger */
-.moitiles .tile.wardrobe .tstk .stk{margin-right:max(-36px,-16cqw)}.moitiles .tile.wardrobe .tstk .stk svg{transform:scale(1.2)}
+.moitiles .tile.wardrobe .tstk .stk{margin-right:max(-48px,-21cqw)}.moitiles .tile.wardrobe .tstk .stk svg{transform:scale(1.2)}
 .moihero{border:0;background:none;padding:0;margin:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:8px;font:inherit;color:inherit;min-width:0;-webkit-tap-highlight-color:transparent}
 /* the drawing is cropped to her and her familiar (viewBox 18 12 124 148), so she fills her column */
 .moihero .mhav{display:block;align-self:center;width:min(100%,340px)}.moihero .mhav svg{display:block;width:100%;height:auto}
@@ -3232,6 +3232,13 @@ function albumScreen(pageId){header('Mon album','#');let A=albumGet(),pi=Math.ma
  draw()}
 
 /* ---------- home ---------- */
+// What her victories unlocked, oldest first, for the kinds given ('S' stickers, 'AORC' clothes): each category's
+// victory v brought ladderOf(cat)[v-1]; its time is that of the matching won Test in devoirs.tests (id = 't' + time in base 36).
+// Victories older than the log count as oldest. The home boxes show the last three (Glums: "les derniers unlock").
+function lastUnlocks(cats,kinds){const T=store.get(TKEY,[]),out=[];
+ cats.filter(isShown).forEach(c=>{const w=wins(c),ts=T.filter(x=>x.a===c&&x.win).map(x=>parseInt(String(x.id).slice(1),36)||0);
+  ladderOf(c).slice(0,w).forEach((e,i)=>{if(!kinds.includes(e[0]))return;const k=ts.length-(w-(i+1));out.push({c,e,t:k>=1?ts[k-1]:0,v:i+1})})});
+ return out.sort((a,b)=>a.t-b.t||a.v-b.v)}
 // Every home box keeps its title on one line and its text on one line, all boxes with the same sizes (Glums):
 // start big and go down a pixel at a time until nothing is cut.
 function fitHome(){const v=view(),T=[...v.querySelectorAll('.moi .tile b,.tiles.acts .tile b,.moihero .mhname')],S=[...v.querySelectorAll('.moi .tile small,.tiles.acts .tile small')];if(!T.length)return;
@@ -3243,8 +3250,8 @@ function home(){header('Monstres Malins','');
  const T=shown().map(k=>[k,...SECTIONS[k]]),made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||C.child||'';
  view().innerHTML=`${who?`<p class="hello">Bonjour ${esc(who)} !<small>Qu'est-ce qu'on fait aujourd'hui ?</small></p>`:''}
  <h2 class="homesect">Moi</h2><div class="moi"><div class="moitiles">
-  ${(()=>{const m=myStickers(),th=m.filter(k=>k[0]==='s'),show=[...th.slice(-3),...m.filter(k=>k[0]==='m').slice(-3)].slice(0,3);return `<button class="tile album" data-go="#album" style="background:var(--t-album)"><span class="tstk">${show.map(k=>`<span class="stk">${stickerArt(k)}</span>`).join('')||'<span class="stk empty"></span>'}</span><span><b>Mon album</b><br><small>${m.length?`${m.length} sticker${m.length>1?'s':''}`:'Gagne des stickers !'}</small></span></button>`})()}
-  ${(()=>{const w=wardrobe().filter(x=>!x.g),show=['head','robe','back','rhand','lhand','neck','shoes'].map(sl=>w.filter(x=>x.s===sl).pop()).filter(Boolean).slice(0,3);return `<button class="tile album wardrobe" data-go="#garderobe" style="background:var(--t-wardrobe)"><span class="tstk">${show.map(x=>`<span class="stk wit">${wearPicture(x)}</span>`).join('')||ico('outfit')}</span><span><b>Ma garde-robe</b><br><small>${w.length?`${w.length} chose${w.length>1?'s':''} à mettre`:'Habille-toi !'}</small></span></button>`})()}</div>
+  ${(()=>{const m=myStickers(),th=m.filter(k=>k[0]==='s'),rec=lastUnlocks(Object.keys(CATS),'S').map(u=>'s:'+u.c+':'+u.e.slice(1)).filter(k=>m.includes(k)),show=[...m.filter(k=>k[0]==='m'),...rec].slice(-3);return `<button class="tile album" data-go="#album" style="background:var(--t-album)"><span class="tstk">${show.map(k=>`<span class="stk">${stickerArt(k)}</span>`).join('')||'<span class="stk empty"></span>'}</span><span><b>Mon album</b><br><small>${m.length?`${m.length} sticker${m.length>1?'s':''}`:'Gagne des stickers !'}</small></span></button>`})()}
+  ${(()=>{const w=wardrobe().filter(x=>!x.g),all=wardrobe(),id=x=>x.c+':'+x.s+':'+x.j+':'+x.g,rec=lastUnlocks(Object.keys(EQUIP),'AORC').map(u=>{const k=u.e[0],j=+u.e.slice(1);return{s:k==='R'?'robe':k==='C'?'shoes':slotOf(u.c,j),c:u.c,j,g:k==='O'?1:0}}).filter(x=>all.some(y=>id(y)===id(x))),show=[...all.filter(x=>!rec.some(y=>id(y)===id(x))),...rec].slice(-3);return `<button class="tile album wardrobe" data-go="#garderobe" style="background:var(--t-wardrobe)"><span class="tstk">${show.map(x=>`<span class="stk wit">${wearPicture(x)}</span>`).join('')||ico('outfit')}</span><span><b>Ma garde-robe</b><br><small>${w.length?`${w.length} chose${w.length>1?'s':''} à mettre`:'Habille-toi !'}</small></span></button>`})()}</div>
   <button class="moihero" data-go="#perso" aria-label="${esc(nm||'Mon personnage')}"><span class="mhav mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="18 12 124 148"')}</span><span class="mhname">${made?esc(nm||'Mon personnage'):'Crée ton personnage !'}</span></button></div>
   <h2 class="homesect acts">Mes activités</h2><div class="tiles acts">
   ${T.map(t=>`<button class="tile" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b><br><small>${esc(t[3])}</small></span></button>`).join('')}</div>
@@ -3363,9 +3370,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.27.3";
+const APP_RELEASE="4.27.4";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612191549";
+const APP_VERSION="202612191552";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
