@@ -524,6 +524,8 @@ html.themed .top h1{text-shadow:0 2px 0 var(--bg),0 0 12px var(--bg)}
 .tsw .tsc{position:absolute;left:12px;right:12px;bottom:8px;height:20px;border-radius:6px}
 .tsw .tsc i{display:block;height:22%;margin:9% 8% 0;border-radius:3px}.tsw .tsc i+i{width:55%;margin-top:6%}
 .tsw.plain{background:linear-gradient(135deg,#F2F5FC,#DCE2F0)}
+.mstrip button.ms{border:0;font:inherit;color:inherit;cursor:pointer}.mstrip button.ms:active,.pick.next:active{transform:scale(.96)}
+.pick.next{opacity:1;cursor:pointer;outline:2px dashed var(--accent);outline-offset:-2px}.pick.next b{color:var(--accent)}
 /* the reveal: one scene per kind of unlock. --c is the moment the prize shows */
 .reveal{--c:1.25s}
 .reveal.k-shoes{--c:.95s}.reveal.k-robe{--c:1s}.reveal.k-gold{--c:1.3s}.reveal.k-pet{--c:2.35s}.reveal.k-grow{--c:1.7s}.reveal.k-theme{--c:1.35s}
@@ -2159,6 +2161,7 @@ function monstersStrip(cat,opt){opt=opt||{};const lang=opt.lang;
  const v=lang?nLevel(lang):wins(cat),n=Math.max(opt.min||6,v+(opt.ahead==null?3:opt.ahead));
  return `<div class="mstrip${opt.small?' small':''}">${Array.from({length:n},(_,L)=>L<v
   ?`<div class="ms got"><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`
+  :L===v&&opt.go?`<button class="ms next" data-go="#${cat}/test${lang?'/'+lang:''}" aria-label="Combattre le prochain monstre"><span class="shadow">${monsterSVG(L,cat,lang)}</span><small>Le prochain !</small></button>`
   :`<div class="ms${L===v?' next':''}"><span class="shadow">${monsterSVG(L,cat,lang)}</span><small>${L===v?'Le prochain !':'???'}</small></div>`).join('')}</div>`}
 const FUN={dictee:["Écoute bien et écris le nombre en lettres !","Combats les monstres des nombres"],maths:["Entraîne-toi sur tes tours de magie","Lance tes sorts contre les monstres"],
  geo:["Explore les continents, les pays et les drapeaux","Pars à l'aventure contre les monstres"],science:["Découvre le monde comme une vraie savante","Fais tes expériences contre les monstres"]};
@@ -2166,7 +2169,7 @@ function catHome(cat){header(CATS[cat].name,'#');const v=wins(cat);
  const L=cat==='dictee'?null:level(cat),nextM=L==null?'':`Niveau ${L} : ${esc(monsterName(L,cat))}`;
  view().innerHTML=`<div class="cathero"><div class="mascot m-wave">${avatarSVG(cat)}</div>
    <p class="catline">${v?`Bravo ! Tu as battu ${v} monstre${v>1?'s':''}.`:`Tu es ${esc(CATS[cat].hero)}. Prête pour ton premier monstre ?`}</p></div>
-  ${monstersStrip(cat)}
+  ${monstersStrip(cat,{go:1})}
   <div class="subs"><button class="sub" data-go="#${cat}/exercice"><span class="ic">🏋️</span><span class="tx"><b>Exercice</b><small>${FUN[cat][0]}</small></span></button>
    <button class="sub test" data-go="#${cat}/test"><span class="ic">⚔️</span><span class="tx"><b>Test</b><small>${FUN[cat][1]}${nextM?` · ${nextM}`:''}</small></span></button></div>`;
  companion(cat);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
@@ -2282,6 +2285,8 @@ function runChoice(E,qs,test,cfg){const cat=cfg.cat;
 const heroName=()=>String(store.get('devoirs.name','')||'').trim().slice(0,24);
 // Which victory brings a ladder entry ("F1" -> 15), to tell her when a locked familiar or theme comes.
 const atWin=e=>LADDER.indexOf(e)+1;
+// the victory that brings the next familiar (F) or theme (T) of a category, still to win (0: none left)
+const nextAt=(c,k)=>{const v=wins(c);const i=LADDER.findIndex((e,j)=>e[0]===k&&j>=v);return i<0?0:i+1};
 function persoScreen(){header(heroName()||'Mon personnage','#');let a=avatar();
  const save=()=>{store.set('devoirs.avatar',a);companionCat=undefined;companion('')};
  const cats=()=>Object.keys(CATS).filter(isShown);
@@ -2289,13 +2294,15 @@ function persoScreen(){header(heroName()||'Mon personnage','#');let a=avatar();
  // what she has first, then what is still hidden, in the order she will win them
  const order=l=>l.sort((x,y)=>(y.own-x.own)||(x.n-y.n)).map(x=>x.h).join('');
  const petPicks=()=>{const mine=myPets(),cur=myPet(),l=[];
-  cats().filter(c=>PETS[c]).forEach(c=>PETS[c].forEach((p,i)=>{const m=mine.find(x=>x.cat===c&&x.i===i),n=atWin('F'+i);
+  cats().filter(c=>PETS[c]).forEach(c=>PETS[c].forEach((p,i)=>{const m=mine.find(x=>x.cat===c&&x.i===i),n=atWin('F'+i),nx=!m&&n===nextAt(c,'F');
    l.push({own:m?1:0,n,h:m?`<button class="pick" data-pet="${c}:${i}" aria-pressed="${!!cur&&cur.cat===c&&cur.i===i}"><span class="pimg">${petPicture(c,i,m.stage)}</span><b>${esc(p.short)}</b><small>${CATS[c].icon} ${m.stage>1?'a grandi !':esc(CATS[c].name)}</small></button>`
+    :nx?`<button class="pick locked next" data-go="#${c}/test" aria-label="Combattre pour le gagner"><span class="pimg">${petPicture(c,i,1)}</span><b>Le prochain !</b><small>${CATS[c].icon} monstre ${n}</small></button>`
     :`<div class="pick locked"><span class="pimg">${petPicture(c,i,1)}</span><b>???</b><small>${CATS[c].icon} monstre ${n}</small></div>`})}));
   return `<button class="pick" data-pet="" aria-pressed="${!cur}"><span class="pimg"><span class="none">—</span></span><b>Aucun</b></button>`+order(l)};
  const themePicks=()=>{const cur=themeRef(),l=[];
-  cats().filter(c=>THEMES[c]).forEach(c=>THEMES[c].forEach((t,i)=>{const own=gearState(c).themes.includes(i),n=atWin('T'+i);
+  cats().filter(c=>THEMES[c]).forEach(c=>THEMES[c].forEach((t,i)=>{const own=gearState(c).themes.includes(i),n=atWin('T'+i),nx=!own&&n===nextAt(c,'T');
    l.push({own:own?1:0,n,h:own?`<button class="pick" data-th="${c}:${i}" aria-pressed="${!!cur&&cur.cat===c&&cur.i===i}">${themeSwatch(c,i)}<b>${esc(t.name)}</b><small>${CATS[c].icon} ${esc(CATS[c].name)}</small></button>`
+   :nx?`<button class="pick locked next" data-go="#${c}/test" aria-label="Combattre pour le gagner">${themeSwatch(c,i)}<b>Le prochain !</b><small>${CATS[c].icon} monstre ${n}</small></button>`
    :`<div class="pick locked">${themeSwatch(c,i)}<b>???</b><small>${CATS[c].icon} monstre ${n}</small></div>`})}));
   return `<button class="pick" data-th="" aria-pressed="${!cur}"><span class="tsw plain"></span><b>Classique</b></button>`+order(l)};
  const draw=()=>{const made=!!store.get('devoirs.avatar',null);
@@ -2305,7 +2312,7 @@ function persoScreen(){header(heroName()||'Mon personnage','#');let a=avatar();
    <p class="sect">🐾 Mon familier</p><div class="picks">${petPicks()}</div>
    <p class="sect">🎨 Mon thème</p><div class="picks">${themePicks()}</div>
    <p class="sect">👗 Mes tenues</p><div class="looks">${cats().map(c=>`<button class="look" data-go="#${c}"><div class="mascot m-idle">${avatarSVG(c,null,a)}</div><b>${esc(cap(CATS[c].hero))}</b><small>${CATS[c].icon} ${esc(CATS[c].name)}</small></button>`).join('')}</div>
-   <p class="sect">👾 Mes monstres battus</p>${cats().map(c=>`<p class="mcat">${CATS[c].icon} ${esc(CATS[c].name)} · ${wins(c)} battu${wins(c)>1?'s':''}</p>${monstersStrip(c,{min:10,ahead:1})}`).join('')}`;
+   <p class="sect">👾 Mes monstres battus</p>${cats().map(c=>`<p class="mcat">${CATS[c].icon} ${esc(CATS[c].name)} · ${wins(c)} battu${wins(c)>1?'s':''}</p>${monstersStrip(c,{min:10,ahead:1,go:1})}`).join('')}`;
   const inp=$('pname');inp.addEventListener('input',()=>{const n=inp.value.trim();store.set('devoirs.name',n);$('title').textContent=n||'Mon personnage'});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur()});
   view().querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{a[b.dataset.k]=b.dataset.v;save();sfx('pop');draw();mascot('happy')});
@@ -2432,9 +2439,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.0.1";
+const APP_RELEASE="4.0.2";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612190131";
+const APP_VERSION="202612190134";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.0.2",
+    "date": "2026-12-19",
+    "notes": [
+      "Mon personnage : « Le prochain ! » (monstre, familier, thème) mène directement au bon test."
+    ]
+  },
+  {
     "version": "4.0.1",
     "date": "2026-12-19",
     "notes": [
