@@ -538,13 +538,15 @@ html.themed .top h1{text-shadow:0 2px 0 var(--bg),0 0 12px var(--bg)}
 .albtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px}
 .albtab{flex:none;border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;font-weight:800;font-size:15px;white-space:nowrap;display:flex;align-items:center;gap:6px}
 .albtab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.albtab.add{font-size:22px;padding:4px 16px}
 .albpage{position:relative;width:min(100%,calc((100svh - 260px) * 4 / 3));min-width:min(100%,320px);aspect-ratio:4/3;margin:0 auto;border-radius:18px;overflow:hidden;border:3px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.15);touch-action:none;user-select:none;-webkit-user-select:none}
 .albhint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;width:80%;text-align:center;font-weight:800;color:#2A2340;background:rgba(255,255,255,.8);border-radius:14px;padding:10px 12px}
 .pst{position:absolute;aspect-ratio:1;cursor:grab;touch-action:none}
 .pst.on{outline:3px dashed #2A2340;outline-offset:4px;border-radius:12px;background:rgba(255,255,255,.25)}
-.albtools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.albtools .btn{margin:0;min-width:0;flex:1 1 130px;max-width:200px}
+.albtools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:640px;margin:0 auto;width:100%}
+.albtools .btn{margin:0;min-width:0;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:clamp(12px,3.4vw,16px);white-space:nowrap;line-height:1.1}
+.albtools .btn .ico{width:clamp(28px,8vw,38px);height:clamp(28px,8vw,38px)}
+.albtab .ico{width:22px;height:22px}
+.albtab.add{font-size:15px;padding:8px 14px}
 .albtools.off{opacity:.35;pointer-events:none}
 .tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px}
 .tst{border:0;background:var(--paper);border-radius:16px;padding:8px;aspect-ratio:1;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -568,11 +570,11 @@ html.themed .top h1{text-shadow:0 2px 0 var(--bg),0 0 12px var(--bg)}
 .wpick .pimg svg{overflow:hidden}
 .homesect{font-family:var(--display);font-weight:600;font-size:clamp(19px,4.2vw,23px);margin:4px 0 -8px}
 .homesect.acts{margin-top:14px;padding-top:20px;border-top:2px dashed var(--line)}
-.decs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.decs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .dec{border:3px solid transparent;background:var(--paper);border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:4px;align-items:center;font:inherit;color:inherit}
 .dec[aria-pressed="true"]{border-color:var(--accent)}
 .dec .dimg{display:block;width:100%;aspect-ratio:4/3;border-radius:8px;border:1px solid var(--line)}
-.dec small{font-weight:700;font-size:12px;line-height:1.1;color:var(--muted);text-align:center}
+.dec small{font-weight:700;font-size:12px;line-height:1.2;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .reveal.k-decor{--c:1s}
 .reveal .poster{position:absolute;left:50%;top:6%;width:86%;transform:translateX(-50%);animation:chest-pop .35s cubic-bezier(.3,1.6,.5,1) both}
 .reveal .poster .prod{height:12px;border-radius:6px;background:linear-gradient(#C08A4A,#7C4A1E);box-shadow:0 3px 6px rgba(0,0,0,.35);position:relative;z-index:1}
@@ -1367,6 +1369,12 @@ function themeSwatch(cat,i){const T=THEMES[cat][i],v=T.v;return `<span class="ts
    I(x) turns an emoji used as an icon into its drawing (any other text is returned as it is). */
 const IO='stroke="#2A2340" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
 const ICO={
+ grow:`<rect x="15" y="15" width="18" height="18" rx="4" fill="#FDE68A" ${IO}/><path d="M5 13 V5 H13 M35 5 H43 V13 M43 35 V43 H35 M13 43 H5 V35" fill="none" ${IO}/><path d="M6 6 L13 13 M42 6 L35 13 M42 42 L35 35 M6 42 L13 35" stroke="#2A2340" stroke-width="3" stroke-linecap="round"/>`,
+ shrink:`<rect x="17" y="17" width="14" height="14" rx="3.5" fill="#FDE68A" ${IO}/><path d="M6 13 H13 V6 M35 6 V13 H42 M42 35 H35 V42 M13 42 V35 H6" fill="none" ${IO}/>`,
+ rotate:`<path d="M38 24 A14 14 0 1 1 30 11.4" fill="none" stroke="#2A2340" stroke-width="7" stroke-linecap="round"/><path d="M38 24 A14 14 0 1 1 30 11.4" fill="none" stroke="#60A5FA" stroke-width="3.4" stroke-linecap="round"/><path d="M26 4 L36 10 L27 17Z" fill="#60A5FA" ${IO}/>`,
+ peeloff:`<path d="M10 14 H38 L35 42 Q35 44 33 44 H15 Q13 44 13 42Z" fill="#FCA5A5" ${IO}/><path d="M6 14 H42 M19 14 V8 Q19 6 21 6 H27 Q29 6 29 8 V14 M20 22 L21 37 M28 22 L27 37" fill="none" ${IO}/>`,
+ addpage:`<path d="M10 4 H30 L38 12 V44 H10Z" fill="#fff" ${IO}/><path d="M30 4 V12 H38" fill="none" ${IO}/><circle cx="34" cy="36" r="10" fill="#4ADE80" ${IO}/><path d="M34 31 V41 M29 36 H39" stroke="#2A2340" stroke-width="3" stroke-linecap="round"/>`,
+ page:`<path d="M10 4 H30 L38 12 V44 H10Z" fill="#fff" ${IO}/><path d="M30 4 V12 H38" fill="none" ${IO}/><path d="M16 30 l5 -7 l5 6 l3 -3 l4 4 v4 H16Z" fill="#86EFAC"/><circle cx="20" cy="18" r="3" fill="#FDE047"/>`,
  dictee:`<path d="M8 10 H40 Q44 10 44 14 V32 Q44 36 40 36 H22 L13 43 L15 36 H8 Q4 36 4 32 V14 Q4 10 8 10Z" fill="#FDBA74" ${IO}/><text x="24" y="29.5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="15" fill="#2A2340">123</text>`,
  maths:`<path d="M10 40 L30 14" stroke="#2A2340" stroke-width="7" stroke-linecap="round"/><path d="M10 40 L30 14" stroke="#7C3AED" stroke-width="3.6" stroke-linecap="round"/><path d="M33 4 l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8Z" fill="#FDE047" ${IO}/><path d="M8 14 h8 M12 10 v8" stroke="#2A2340" stroke-width="3" stroke-linecap="round"/><path d="M36 32 h8" stroke="#2A2340" stroke-width="3" stroke-linecap="round"/>`,
  geo:`<circle cx="24" cy="24" r="18" fill="#7DD3FC" ${IO}/><path d="M12 14 q6-2 9 3 q-1 5 3 7 q2 5-3 9 q-4-2-5-7 q-6-3-4-12Z M28 9 q6 1 9 6 q-4 1-6-1 q-3 0-3-5Z M30 26 q5-2 8 2 q-1 6-5 8 q-3-4-3-10Z" fill="#4ADE80" stroke="#2A2340" stroke-width="2" stroke-linejoin="round"/>`,
@@ -2482,9 +2490,9 @@ function albumScreen(pageId){header('Mon album','#');let A=albumGet(),pi=Math.ma
  const page=()=>A.pages[pi];
  const items=()=>page().s;
  const save=()=>store.set('devoirs.album',A);
- view().innerHTML=`<div class="albtabs" role="tablist">${A.pages.map((p,i)=>`<button class="albtab" role="tab" data-p="${i+1}" aria-selected="${i===pi}">📖 Page ${i+1}</button>`).join('')}${A.pages.length<ALBUM_MAX?'<button class="albtab add" id="addpage" aria-label="Ajouter une page">＋</button>':''}</div>
+ view().innerHTML=`<div class="albtabs" role="tablist">${A.pages.map((p,i)=>`<button class="albtab" role="tab" data-p="${i+1}" aria-selected="${i===pi}">${ico('page')}Page ${i+1}</button>`).join('')}${A.pages.length<ALBUM_MAX?`<button class="albtab add" id="addpage" aria-label="Ajouter une page">${ico('addpage')}Nouvelle page</button>`:''}</div>
   <div class="albpage" id="albpage"></div>
-  <div class="albtools" id="albtools"><button class="btn big" data-t="big">＋ Plus grand</button><button class="btn big" data-t="small">－ Plus petit</button><button class="btn big" data-t="turn">↻ Tourner</button><button class="btn big" data-t="del">✕ Enlever</button></div>
+  <div class="albtools" id="albtools"><button class="btn" data-t="big">${ico('grow')}<span>Plus grand</span></button><button class="btn" data-t="small">${ico('shrink')}<span>Plus petit</span></button><button class="btn" data-t="turn">${ico('rotate')}<span>Tourner</span></button><button class="btn" data-t="del">${ico('peeloff')}<span>Enlever</span></button></div>
   <p class="sect">Mon décor</p><div class="decs">${['',...decs].map(id=>`<button class="dec" data-bg="${id}" aria-pressed="${page().bg===id}" aria-label="${esc(cap(decorName(id)))}"><span class="dimg" style="background:${svgUrl(decorSVG(id))} center/cover"></span><small>${esc(cap(decorName(id)))}</small></button>`).join('')}</div>
   ${decLeft>0?`<p class="note">Encore ${decLeft} décor${decLeft>1?'s':''} à gagner en battant des monstres.</p>`:''}
   <p class="sect">Mes stickers${themed.length?` · ${themed.length}`:''}</p>${themed.length?`<div class="tray">${themed.map(k=>`<button class="tst" data-k="${k}" aria-label="${esc(stickerName(k))}"><span class="stk">${stickerArt(k)}</span></button>`).join('')}</div>`:'<p class="note">Bats des monstres pour gagner tes premiers stickers !</p>'}
@@ -2641,9 +2649,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.5.0";
+const APP_RELEASE="4.5.1";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612190415";
+const APP_VERSION="202612190421";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

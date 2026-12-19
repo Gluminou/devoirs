@@ -1,8 +1,8 @@
 {
-  "v": "202612190415",
-  "version": "4.5.0",
+  "v": "202612190421",
+  "version": "4.5.1",
   "date": "2026-12-19",
   "notes": [
-    "Décors d'album à gagner (3 par catégorie) et album en pages libres avec décor au choix."
+    "Album : boutons dessinés et libellés sur une ligne."
   ]
 }

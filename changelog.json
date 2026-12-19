@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.5.1",
+    "date": "2026-12-19",
+    "notes": [
+      "Album : boutons dessinés et libellés sur une ligne."
+    ]
+  },
+  {
     "version": "4.5.0",
     "date": "2026-12-19",
     "notes": [
