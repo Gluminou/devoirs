@@ -1,5 +1,13 @@
 [
   {
+    "version": "4.26.7",
+    "date": "2026-12-19",
+    "notes": [
+      "Accueil : personnage plus grand sur téléphone",
+      "Accueil : chaque box tient sur deux lignes (titre, puis texte), avec les mêmes tailles de texte dans toutes les box"
+    ]
+  },
+  {
     "version": "4.26.6",
     "date": "2026-12-19",
     "notes": [

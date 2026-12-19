@@ -665,9 +665,18 @@ body:has(.alb){padding-bottom:0}
 .moitiles{display:flex;flex-direction:column;gap:14px;min-width:0}
 .moitiles .tile.album{flex:1}
 .moihero{border:0;background:none;padding:0;margin:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:8px;font:inherit;color:inherit;min-width:0;-webkit-tap-highlight-color:transparent}
-.moihero .mhav{display:block;align-self:center;width:min(82%,320px);margin-right:18%}.moihero .mhav svg{display:block;width:100%;height:auto}
+/* the drawing is cropped to her and her familiar (viewBox 18 12 124 148), so she fills her column */
+.moihero .mhav{display:block;align-self:center;width:min(100%,340px)}.moihero .mhav svg{display:block;width:100%;height:auto}
+@media (max-width:600px){.moi{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
 /* her name: a box as wide as the tiles beside it, name centred (Glums) */
-.moihero .mhname{display:block;font-family:var(--display);font-weight:600;font-size:clamp(20px,4.6vw,26px);line-height:1.15;text-align:center;background:var(--t-perso);color:#fff;border-radius:24px;padding:14px 16px;box-shadow:0 3px 0 rgba(0,0,0,.12);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.moihero .mhname{display:block;font-family:var(--display);font-weight:600;line-height:1.15;text-align:center;background:var(--t-perso);color:#fff;border-radius:24px;padding:14px 12px;box-shadow:0 3px 0 rgba(0,0,0,.12);overflow:hidden;white-space:nowrap}
+/* Home boxes (Glums): one line for the title, one line for the text under it, never more, and the same sizes in every box.
+   fitHome() picks the biggest sizes (--tb, --ts) at which every box fits. */
+.moi .tile>span:last-child,.tiles.acts .tile>span:last-child{display:block;align-self:stretch;min-width:0}
+.moi .tile br,.tiles.acts .tile br{display:none}
+.moi .tile b,.tiles.acts .tile b,.moi .tile small,.tiles.acts .tile small{display:block;white-space:nowrap;overflow:hidden}
+.moi .tile b,.tiles.acts .tile b,.moihero .mhname{font-size:var(--tb,22px)}
+.moi .tile small,.tiles.acts .tile small{font-size:var(--ts,14px)}
 .moihero:active .mhav{transform:translateY(2px)}
 .decs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .dec{border:3px solid transparent;background:var(--paper);border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:4px;align-items:center;font:inherit;color:inherit}
@@ -3206,22 +3215,28 @@ function albumScreen(pageId){header('Mon album','#');let A=albumGet(),pi=Math.ma
  draw()}
 
 /* ---------- home ---------- */
+// Every home box keeps its title on one line and its text on one line, all boxes with the same sizes (Glums):
+// start big and go down a pixel at a time until nothing is cut.
+function fitHome(){const v=view(),T=[...v.querySelectorAll('.moi .tile b,.tiles.acts .tile b,.moihero .mhname')],S=[...v.querySelectorAll('.moi .tile small,.tiles.acts .tile small')];if(!T.length)return;
+ const fit=(els,k,max,min)=>{let z=max;v.style.setProperty(k,z+'px');while(z>min&&els.some(e=>e.scrollWidth>e.clientWidth+.5))v.style.setProperty(k,(--z)+'px')};
+ fit(T,'--tb',26,12);fit(S,'--ts',17,10)}
+window.addEventListener('resize',()=>{clearTimeout(fitHome._t);fitHome._t=setTimeout(fitHome,120)});
 const catLevelLine=c=>c==='dictee'?dLangs().map(l=>`${LANGS[l].flag} ${nLevel(l)}`).join(' · '):`niveau ${level(c)}`;
 function home(){header('Monstres Malins','');
  const T=shown().map(k=>[k,...SECTIONS[k]]),made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||C.child||'';
  view().innerHTML=`${who?`<p class="hello">Bonjour ${esc(who)} !<small>Qu'est-ce qu'on fait aujourd'hui ?</small></p>`:''}
  <h2 class="homesect">Moi</h2><div class="moi"><div class="moitiles">
   ${(()=>{const m=myStickers(),th=m.filter(k=>k[0]==='s'),show=[...th.slice(-3),...m.filter(k=>k[0]==='m').slice(-3)].slice(0,3);return `<button class="tile album" data-go="#album" style="background:var(--t-album)"><span class="tstk">${show.map(k=>`<span class="stk">${stickerArt(k)}</span>`).join('')||'<span class="stk empty"></span>'}</span><span><b>Mon album</b><br><small>${m.length?`${m.length} sticker${m.length>1?'s':''}`:'Gagne des stickers !'}</small></span></button>`})()}
-  ${(()=>{const w=wardrobe().filter(x=>!x.g),show=['head','robe','back','rhand','lhand','neck','shoes'].map(sl=>w.filter(x=>x.s===sl).pop()).filter(Boolean).slice(0,3);return `<button class="tile album wardrobe" data-go="#garderobe" style="background:var(--t-wardrobe)"><span class="tstk">${show.map(x=>`<span class="stk wit">${wearPicture(x)}</span>`).join('')||ico('outfit')}</span><span><b>Ma garde-robe</b><br><small>${w.length?`${w.length} chose${w.length>1?'s':''} à mettre`:'Habille ton personnage !'}</small></span></button>`})()}</div>
-  <button class="moihero" data-go="#perso" aria-label="${esc(nm||'Mon personnage')}"><span class="mhav mascot m-idle">${avatarSVG('')}</span><span class="mhname">${made?esc(nm||'Mon personnage'):'Crée ton personnage !'}</span></button></div>
-  <h2 class="homesect acts">Mes activités</h2><div class="tiles">
+  ${(()=>{const w=wardrobe().filter(x=>!x.g),show=['head','robe','back','rhand','lhand','neck','shoes'].map(sl=>w.filter(x=>x.s===sl).pop()).filter(Boolean).slice(0,3);return `<button class="tile album wardrobe" data-go="#garderobe" style="background:var(--t-wardrobe)"><span class="tstk">${show.map(x=>`<span class="stk wit">${wearPicture(x)}</span>`).join('')||ico('outfit')}</span><span><b>Ma garde-robe</b><br><small>${w.length?`${w.length} chose${w.length>1?'s':''} à mettre`:'Habille-toi !'}</small></span></button>`})()}</div>
+  <button class="moihero" data-go="#perso" aria-label="${esc(nm||'Mon personnage')}"><span class="mhav mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="18 12 124 148"')}</span><span class="mhname">${made?esc(nm||'Mon personnage'):'Crée ton personnage !'}</span></button></div>
+  <h2 class="homesect acts">Mes activités</h2><div class="tiles acts">
   ${T.map(t=>`<button class="tile" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b><br><small>${esc(t[3])}</small></span></button>`).join('')}</div>
  <details class="results" id="suivihome"${store.get('devoirs-local.suivi',false)?' open':''}><summary><h2>👨‍👩‍👧 Espace parents</h2><span class="fold">▾</span></summary>
   <div class="ptable">${Object.keys(CATS).filter(isShown).map(c=>{const T2=store.get(TKEY,[]).filter(x=>x.a===c),t=T2[T2.length-1];
    return `<button class="prow" data-go="#suivi/${c}"><b>${CATS[c].icon} ${esc(CATS[c].name)}</b><span>${catLevelLine(c)}</span><span>${t?`dernier test ${whenText(t.d)} : ${t.ok}/${t.n}`:'pas encore de test'}</span><span>${minutesWeek(c)} min cette semaine</span></button>`}).join('')}</div>
   ${(()=>{const l=cdAll();return l.length?`<div class="cdpar"><p class="sub2">😴 Monstres en sieste (un test raté : les exercices les réveillent)</p>${l.map(x=>`<div class="cdrow"><span>${CATS[x.cat].icon} ${esc(CATS[x.cat].name)}${x.lang?' '+LANGS[x.lang].flag:''} · ${esc(monsterName(x.c.L,x.cat,x.lang))} · ${x.c.ex.filter(e=>e.ok).length} / ${x.c.ex.length} exercice${x.c.ex.length>1?'s':''} : ${x.c.ex.map(e=>esc(cdLabel(x.cat,e.id)[1])+(e.ok?' ✓':'')).join(', ')}</span><button class="btn" data-wake="${esc(cdKey(x.cat,x.lang))}">⏰ Réveiller</button></div>`).join('')}</div>`:''})()}
   <div class="pbtns"><button class="btn main" data-go="#suivi">📊 Suivi détaillé</button><button class="btn" data-go="#parents">⚙️ Réglages de la dictée</button><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs</button><button class="btn" data-go="#voix">🔊 Voix</button></div></details>`;
- fitBoxes(view());view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+ fitBoxes(view());fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  view().querySelectorAll('[data-wake]').forEach(b=>b.onclick=()=>{store.set(b.dataset.wake,null);home()});
  const d=$('suivihome');if(d)d.addEventListener('toggle',()=>store.set('devoirs-local.suivi',d.open));
  setTimeout(()=>{if(location.hash===''||location.hash==='#')pendingReveals()},700)}
@@ -3330,9 +3345,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.26.6";
+const APP_RELEASE="4.26.7";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612191503";
+const APP_VERSION="202612191509";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

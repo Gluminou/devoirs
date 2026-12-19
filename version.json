@@ -1,8 +1,9 @@
 {
-  "v": "202612191503",
-  "version": "4.26.6",
+  "v": "202612191509",
+  "version": "4.26.7",
   "date": "2026-12-19",
   "notes": [
-    "Mise à jour garantie sur les appareils installés (nouveau numéro de build)"
+    "Accueil : personnage plus grand sur téléphone",
+    "Accueil : chaque box tient sur deux lignes (titre, puis texte), avec les mêmes tailles de texte dans toutes les box"
   ]
 }
