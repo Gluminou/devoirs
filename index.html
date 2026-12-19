@@ -184,7 +184,7 @@ main:empty{display:none}
 .shop{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
 .shop .toy{font-size:64px}.shop .tag{font-family:var(--display);font-size:28px;font-weight:600;border:2px solid var(--line);border-radius:10px;padding:2px 10px}
 .shop .paid{display:flex;gap:8px}.shop .bill{font-family:var(--display);font-weight:600;font-size:20px;padding:14px 16px;border-radius:8px;color:#253042}
-.shop .b5{background:linear-gradient(135deg,#C9CED6,#9CA6B5)}.shop .b10{background:linear-gradient(135deg,#F2B8A8,#D9826E)}.shop .b20{background:linear-gradient(135deg,#A9C4F0,#6F93D6)}
+.shop .b5{background:linear-gradient(135deg,#C9CED6,#9CA6B5)}.shop .b10{background:linear-gradient(135deg,#F2B8A8,#D9826E)}.shop .b20{background:linear-gradient(135deg,#A9C4F0,#6F93D6)}.b50{background:linear-gradient(135deg,#F7C98B,#E0954A)}
 .daily{border:0;border-radius:22px;padding:18px;background:var(--t-maths);color:#fff;display:flex;gap:14px;align-items:center;text-align:left;box-shadow:0 3px 0 rgba(0,0,0,.12)}
 .daily .ic{font-size:40px}.daily b{font-family:var(--display);font-size:24px;font-weight:600;display:block}.daily small{opacity:.92;font-weight:700}
 .qcat{text-align:center;font-size:14px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
@@ -2134,7 +2134,7 @@ function letterBoard(lang,onKey,onBack,onOk){const K=KEYS[lang],han=isHan(lang);
 /* Sessions of 15 numbers. In "my level" mode the range grows with her: after a session at 13/15 or more the
    next level opens, at 7/15 or less it goes back one. Numbers she got wrong come back in the next sessions
    (from the next day) until she writes them right. Parents can still pick the numbers themselves. */
-// Number ranges by level: 0-7 the CP (up to 100), 8-10 the CE1 (up to 1000), 11-13 the CE2 (up to 10 000).
+// Number ranges by level: 0-4 the CP (in words up to 50, 2025 programme), 5-10 the CE1 (up to 1000), 11-13 the CE2 (up to 10 000).
 const NLADDER=[[0,10],[0,16],[0,20],[0,30],[0,50],[0,69],[0,79],[0,100],[0,200],[0,500],[0,1000],[0,2000],[0,5000],[0,10000]];
 const nKey=l=>'devoirs.n.'+l, NMISS='devoirs.nmiss';
 // The numbers of a dictation monster: level L uses NLADDER[L] (the last range for the levels after it).
@@ -2260,26 +2260,36 @@ async function readRun(L){const all=[];L.sections.forEach((s,si)=>{if(s.kind!=='
    The 15 calculations of the day give more room to the themes where she makes the most mistakes. */
 const EMO=['🍎','⭐','🐟','🌸','🚗','🎈','🐞','🍓'];
 function frames(n,e){const f=[];for(let s=0;s<n;s+=10){const c=Math.min(10,n-s);f.push(`<div class="frame">${Array.from({length:10},(_,j)=>`<span>${j<c?e:''}</span>`).join('')}</div>`)}return `<div class="frames" aria-label="${n} objets">${f.join('')}</div>`}
-/* Maths monster levels (4.9, one grid decided with Glums): at each level at most 3 new things, a theme that opens or
-   a range that grows ("the numbers" = counting, before/after, comparing, tens and hundreds, on the same milestones as
-   the dictation: 10, 20, 30, 50, 69, 79, 100, 200, 500, 1000...). Calculations follow a little behind reading the
-   numbers. For each theme, the steps [from level, biggest number]. Levels 0-11 cover the CP (up to 100), 12-21 the
-   CE1 (up to 1000, tables of 2, 5, 10, the time), 22 and after the CE2. No top level: past its last step a theme stays.
+/* Maths monster levels (4.13, set on the 2025 programme, BO n° 41 of 31 October 2024, with Glums): at each level at
+   most 3 new things, a theme that opens or a range that grows ("the numbers" = counting, before/after, comparing, tens
+   and hundreds). Levels 0-14 cover the CP (numbers to 59 by period 2, to 100 by period 3, whole euros to 100, o'clock,
+   doubles 1-10 and tens to 50, halves of evens to 20 and 40-100, next ten, counting by 2 and by 10), 15-23 the CE1
+   (to 1000, tables, half and quarter hours, doubles and halves of the CE1 lists, written subtraction), 24 and after the
+   CE2 (to 10 000, all tables, minutes). Calculations follow a little behind reading the numbers. For each theme, the
+   steps [from level, biggest number]; for double and moitie the number names a list of the programme (DLIST, HLIST).
+   No top level: past its last step a theme stays.
    Each question has a floor: 2 out of 3 are drawn above the theme's previous step (the new part), 1 out of 3 in the
    whole range, as review. The Test at level L mixes the open themes, with more questions where she makes mistakes;
    a theme mastered and left behind for 5 levels gives at most one question. */
-const MSTEPS={count:[[0,10],[2,20],[4,30],[6,50],[8,69],[10,79],[11,100]],next:[[0,10],[2,20],[4,30],[6,50],[8,69],[10,79],[11,100],[13,200],[15,500],[17,1000],[22,2000],[24,5000],[26,10000]],add:[[0,5],[1,10],[3,20],[6,30],[9,50],[11,100],[16,200],[19,500],[21,1000]],prev:[[1,10],[2,20],[4,30],[6,50],[8,69],[10,79],[11,100],[13,200],[15,500],[17,1000],[22,2000],[24,5000],[26,10000]],compare:[[1,10],[2,20],[4,30],[6,50],[8,69],[10,79],[11,100],[13,200],[15,500],[17,1000],[22,2000],[24,5000],[26,10000]],formes:[[2,0]],sub:[[2,5],[4,10],[7,20],[10,30],[13,50],[18,100],[23,200],[25,1000]],comp:[[3,10],[15,100]],double:[[3,5],[5,10],[12,20],[20,50],[23,100]],dizaines:[[4,30],[6,50],[8,69],[10,79],[11,99]],trou:[[5,10],[8,20],[11,50],[19,100]],monnaie:[[5,5],[8,10],[14,15]],droite:[[6,10],[9,20]],soustrou:[[7,10],[14,20],[21,50],[24,100]],probleme:[[7,10],[10,20],[16,50],[22,100]],saut:[[9,20],[12,40],[18,100]],rendu:[[12,10],[17,15],[20,19]],centaines:[[13,200],[15,500],[17,999],[22,2000],[24,5000],[26,9999]],heure:[[14,1],[17,2],[20,3],[23,4]],moitie:[[15,10],[21,20],[25,100]],mult:[[16,1],[18,2],[19,3],[22,4],[24,5],[25,6],[26,7],[27,8],[28,9]]};
+const MSTEPS={count:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100]],next:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100],[15,200],[17,500],[18,1000],[24,2000],[25,5000],[26,10000]],add:[[0,5],[1,10],[3,20],[6,30],[9,50],[11,100],[17,200],[21,1000],[24,2000],[27,10000]],prev:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[15,200],[17,500],[18,1000],[24,2000],[25,5000],[26,10000]],compare:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[15,200],[17,500],[18,1000],[24,2000],[25,5000],[26,10000]],formes:[[2,0]],sub:[[2,5],[4,10],[7,20],[12,30],[15,50],[19,100],[22,1000],[28,10000]],comp:[[3,10],[23,100]],double:[[3,5],[5,10],[12,50],[17,150],[25,600]],dizaines:[[4,30],[6,59],[8,79],[9,99]],trou:[[5,10],[8,20],[13,50],[22,100]],monnaie:[[5,5],[10,15],[13,50],[20,100]],droite:[[6,10],[11,20]],soustrou:[[7,10],[14,20],[21,50],[23,100]],probleme:[[7,10],[14,50],[18,100]],moitie:[[8,20],[13,100],[20,1000],[26,1200]],heure:[[9,1],[16,2],[19,3],[25,4]],dizsup:[[10,30],[14,100]],saut:[[10,20],[19,100]],saut10:[[11,100]],rendu:[[12,10],[16,15],[21,19]],centaines:[[15,200],[17,500],[18,999],[24,2000],[25,5000],[26,9999]],mult:[[16,1],[18,2],[20,3],[22,4],[23,5],[24,6],[26,7],[27,8],[28,9]]};
 const firstLevel=t=>(MSTEPS[t]||[[0]])[0][0];
 // Floor of a question at step j of a theme: 2 times out of 3 the biggest number of the step before (the new part),
 // otherwise the one of two steps before (review, never back to the very first numbers). 0 in the first steps.
-const stepFloor=(t,j)=>{const st=MSTEPS[t];if(!st||j<1)return 0;return Math.random()<2/3?st[j-1][1]:j>=2?st[j-2][1]:0};
+// At a theme's first step, once it has been open for 2 levels, the floor is half its biggest number (2 times out of 3).
+const stepFloor=(t,j,L)=>{const st=MSTEPS[t];if(!st)return 0;if(j<1)return L!=null&&L-st[0][0]>=2&&st[0][1]>=4&&Math.random()<2/3?Math.floor(st[0][1]/2):0;return Math.random()<2/3?st[j-1][1]:j>=2?st[j-2][1]:0};
 const stepAt=(t,L)=>{const st=MSTEPS[t]||[[0,10]];let j=0;st.forEach(([l],k)=>{if(l<=L)j=k});return j};
 // Mastered and left behind: the theme's last step is 5 levels back or more, and 80 % right over its last answers.
 const mastered=(t,L)=>{const st=MSTEPS[t];if(!st||st[st.length-1][0]>L-5)return false;const s=statOf(mKey(t));return s.t>=5&&rate(s.last)>=.8};
 // Biggest number of a theme at level L (at least its first step, for the exercises).
 function maxAt(t,L){const st=MSTEPS[t];if(!st)return 10;let m=st[0][1];st.forEach(([l,v])=>{if(l<=L)m=v});return m}
+const rng=(a,b,st=1)=>{const r=[];for(let x=a;x<=b;x+=st)r.push(x);return r};
+// The numbers whose double (DLIST) or half (HLIST) is asked, per step, from the programme's lists for each year.
+const DLIST=m=>m<=20?rng(1,m):m===50?rng(1,10).concat([20,30,40,50]):m===150?rng(1,15).concat(rng(20,50,5),[100,200,300,500]):rng(1,20).concat(rng(25,75,5),rng(100,600,100));
+const HLIST=m=>m<=20?rng(2,m,2):m===100?rng(2,20,2).concat([40,60,80,100]):m===1000?rng(2,30,2).concat(rng(40,100,10),rng(200,1000,100)):rng(2,40,2).concat(rng(50,150,10),rng(200,1200,100));
+// The new part of a list (what the step adds), or the whole list.
+const newPart=(L,m,lo)=>{const all=L(m),old=lo>0?new Set(L(lo)):new Set(),n=all.filter(x=>!old.has(x));return n.length?n:all};
 const TABLES=[2,5,10,3,4,6,7,8,9],HOURS=['les heures pile','et demie','et quart','toutes les 5 minutes'];
-function lvlText(type,m){return type==='formes'?'':type==='mult'?`tables de ${TABLES.slice(0,m).join(', ')}`:type==='heure'?HOURS.slice(0,m).join(', '):type==='moitie'?`moitiés jusqu'à ${m}`:type==='comp'?`faire ${m}`:type==='rendu'?`prix jusqu'à ${m} €`:type==='monnaie'?`jusqu'à ${m} €`:`jusqu'à ${m}`}
+function lvlText(type,m){return type==='formes'?'':type==='mult'?`tables de ${TABLES.slice(0,m).join(', ')}`:type==='heure'?HOURS.slice(0,m).join(', '):type==='moitie'?`moitiés jusqu'à ${m}`:type==='double'&&m>20?`doubles jusqu'à ${Math.max(...DLIST(m))}`:type==='comp'?`faire ${m}`:type==='rendu'?`prix jusqu'à ${m} €`:type==='monnaie'?`jusqu'à ${m} €`:`jusqu'à ${m}`}
 const GEN={
  add:(m,lo=0)=>{let a,b;if(lo>0){const c=rnd(lo+1,m);a=rnd(1,c-1);b=c-a}else{a=rnd(0,m);b=rnd(0,m-a)}return{q:`${a} + ${b} = ?`,a:a+b,k:`${a}+${b}`,calc:[`${a} + ${b} = `,a+b,'']}},
  sub:(m,lo=0)=>{const a=rnd(Math.max(1,lo+1),m),b=lo>0?rnd(1,a-1):rnd(0,a);return{q:`${a} − ${b} = ?`,a:a-b,k:`${a}-${b}`,calc:[`${a} − ${b} = `,a-b,''],why:`Vérifie : ${a-b} + ${b} = ${a}.`}},
@@ -2290,14 +2300,14 @@ const GEN={
   calc:[`${a} `,s,` ${b}`],why:a<b?`${a} est plus petit que ${b}.`:a>b?`${a} est plus grand que ${b}.`:'Les deux nombres sont pareils.'}},
  next:(m,lo=0)=>{const a=rnd(Math.min(lo,m-1),m-1);return{q:`${a} → ?`,a:a+1,k:a,l:'Le nombre juste après',calc:[`${a} → `,a+1,''],why:`Après ${a}, on dit ${a+1}.`}},
  prev:(m,lo=0)=>{const a=rnd(Math.max(1,lo+1),m);return{q:`? → ${a}`,a:a-1,k:a,l:'Le nombre juste avant',calc:['',a-1,` → ${a}`],why:`Juste avant ${a}, il y a ${a-1}.`}},
- double:(m,lo=0)=>{const a=rnd(Math.max(1,lo+1),m);return{q:`${a} + ${a} = ?`,a:2*a,k:a,l:'Le double',calc:[`${a} + ${a} = `,2*a,'']}},
+ double:(m,lo=0)=>{const a=pick(newPart(DLIST,m,lo));return{q:`${a} + ${a} = ?`,a:2*a,k:a,l:'Le double',calc:[`${a} + ${a} = `,2*a,'']}},
  trou:(m,lo=0)=>{const c=rnd(Math.max(2,lo+1),m),a=lo>0?rnd(1,c-1):rnd(0,c),b=c-a;return Math.random()<.5
   ?{q:`${a} + ? = ${c}`,a:b,k:`${a}+?=${c}`,l:'Complète l\'addition à trou',calc:[`${a} + `,b,` = ${c}`],why:`De ${a} à ${c}, il manque ${b}.`}
   :{q:`? + ${b} = ${c}`,a:a,k:`?+${b}=${c}`,l:'Complète l\'addition à trou',calc:['',a,` + ${b} = ${c}`],why:`${c} − ${b} = ${a}.`}},
  dizaines:(m,lo=0)=>{const n=rnd(Math.max(11,lo+1),Math.max(11,m)),t=Math.floor(n/10),u=n%10,calc=[`${t} dizaine${t>1?'s':''} = ${t*10}, puis ${t*10} + ${u} = `,n,''];
   if(Math.random()<.35)return{q:`${t} dizaine${t>1?'s':''} et ${u} unité${u>1?'s':''} = ?`,a:n,k:'t'+n,l:'Quel nombre ?',calc};
   return{html:`<div class="blocks" aria-label="${t} dizaines et ${u} unités">${'<span class="rod"></span>'.repeat(t)}<span class="units">${'<span class="cube"></span>'.repeat(u)}</span></div>`,a:n,k:n,l:'Combien de dizaines et d\'unités ? Écris le nombre.',calc,why:'Une barre = 10, un cube = 1.'}},
- monnaie:(m,lo=0)=>{const purse=[5,2,2,2,1,1,1,1].filter(v=>v<=m||v===1),max=purse.reduce((a,b)=>a+b,0),top=Math.min(m,max),t=rnd(Math.min(top,Math.max(2,lo+1)),top);
+ monnaie:(m,lo=0)=>{const purse=(m>50?[50,20,20,10,5,2,2,1,1]:m>15?[20,10,10,5,2,2,1,1]:[5,2,2,2,1,1,1,1]).filter(v=>v<=m||v===1),max=purse.reduce((a,b)=>a+b,0),top=Math.min(m,max),t=rnd(Math.min(top,Math.max(2,lo+1)),top);
   let need=t;const parts=[];purse.forEach(v=>{if(v<=need){need-=v;parts.push(v)}});
   return{money:{target:t,purse},a:t,k:'€'+t,unit:' €',l:`Fais ${t} € avec les pièces et le billet`,calc:[parts.length>1?parts.join(' + ')+' = ':'',t,' €'],why:'Additionne la valeur de chaque pièce que tu touches.'}},
  probleme:(m,lo=0)=>{const P=[
@@ -2318,8 +2328,11 @@ const GEN={
   const txt=`Le jouet coûte ${p} euros. Tu paies avec ${pay.map(b=>'un billet de '+b+' euros').join(' et ')}. Combien le vendeur te rend-il ?`;
   return{html:`<div class="shop"><span class="toy">${toy}</span><span class="tag">${p} €</span><span class="paid">${pay.map(b=>`<span class="bill b${b}">${b} €</span>`).join('')}</span></div><p class="pb">${esc(txt.replace(/ euros/g,' €'))}</p>`,
    say:txt,a:tot-p,k:p+'/'+tot,unit:' €',l:'Rendre la monnaie',calc:[`${tot} − ${p} = `,tot-p,' €'],why:`Tu as donné ${tot} €, le jouet coûte ${p} € : de ${p} à ${tot}, il manque ${tot-p}.`}},
+ dizsup:(m,lo=0)=>{let a;do{a=rnd(Math.max(11,lo+1),m-1)}while(a%10===0);const t=Math.ceil(a/10)*10;return{q:`${a} + ? = ${t}`,a:t-a,k:'d'+a,l:'Combien pour aller à la dizaine suivante ?',calc:[`${a} + `,t-a,` = ${t}`],why:`De ${a} à ${t}, il manque ${t-a}.`}},
+ saut10:(m,lo=0)=>{const st=rnd(Math.max(0,lo-30),m-30),seq=[st,st+10,st+20,st+30],h=rnd(1,3),show=seq.map((x,j)=>j===h?'?':x).join(', ');
+  return{q:show,a:seq[h],k:'x'+show,l:'Compte de 10 en 10',calc:[seq.slice(0,h).join(', ')+', ',seq[h],h<3?', '+seq.slice(h+1).join(', '):''],why:'On ajoute 10 à chaque fois : le chiffre des dizaines avance de 1.'}},
  mult:(m,lo=0)=>{const t=pick(TABLES.slice(lo>0&&lo<m?lo:0,Math.max(1,m))),b=rnd(1,10);return{q:`${b} × ${t} = ?`,a:b*t,k:`${b}x${t}`,l:`La table de ${t}`,calc:[`${b} × ${t} = `,b*t,''],why:b<=5?`${Array(b).fill(t).join(' + ')} = ${b*t}.`:`${b} fois ${t}, c'est ${(b-1)*t} + ${t} = ${b*t}.`}},
- moitie:(m,lo=0)=>{const hi=Math.max(1,Math.floor(m/2)),a=2*rnd(Math.min(hi,Math.floor(lo/2)+1),hi);return{q:`La moitié de ${a} = ?`,a:a/2,k:'h'+a,l:'Partage en deux parts égales',calc:[`${a} ÷ 2 = `,a/2,''],why:`${a/2} + ${a/2} = ${a}.`}},
+ moitie:(m,lo=0)=>{const a=pick(newPart(HLIST,m,lo));return{q:`La moitié de ${a} = ?`,a:a/2,k:'h'+a,l:'Partage en deux parts égales',calc:[`${a} ÷ 2 = `,a/2,''],why:`${a/2} + ${a/2} = ${a}.`}},
  centaines:(m,lo=0)=>{const n=rnd(Math.max(100,lo+1),m),c=Math.floor(n/100),d=Math.floor(n/10)%10,u=n%10;return{q:`${c} centaine${c>1?'s':''}, ${d} dizaine${d>1?'s':''} et ${u} unité${u>1?'s':''} = ?`,a:n,k:'c'+n,l:'Quel nombre ?',calc:[`${c*100} + ${d*10} + ${u} = `,n,''],why:'Une centaine = 100, une dizaine = 10.'}},
  heure:(m,lo=0)=>{const H=[[0],[0,30],[0,15,30,45],Array.from({length:12},(_,j)=>j*5)],k=Math.min(4,Math.max(1,m))-1,fresh=lo>0&&lo<=k?H[k].filter(x=>!H[lo-1].includes(x)):[],h=rnd(1,12),opts=fresh.length?fresh:H[k],mm=pick(opts),f=(H,M)=>`${H} h${M?' '+String(M).padStart(2,'0'):''}`;
   const ans=f(h,mm),alt=shuffle([f(h%12+1,mm),f(h,(mm+30)%60),f(h===1?12:h-1,mm),f(h,(mm+15)%60)]);const ch=[...new Set([ans,...alt])].slice(0,4);
@@ -2338,7 +2351,7 @@ function shapeSVG(kd){const r=rnd(-35,35),c='currentColor';let el;
  else if(kd==='rectangle'){const w=rnd(130,170),h=Math.round(w/(1.6+Math.random()));el=`<rect x="${100-w/2}" y="${100-h/2}" width="${w}" height="${h}" transform="rotate(${r} 100 100)"/>`}
  else{const T=pick([[[40,160],[160,160],[100,45]],[[40,160],[160,160],[40,50]],[[30,150],[170,160],[120,40]],[[90,30],[120,170],[70,160]]]);el=`<polygon points="${T.map(q=>q.join(',')).join(' ')}" transform="rotate(${r} 100 100)"/>`}
  return `<svg class="shape" viewBox="0 0 200 200" role="img" aria-label="une forme"><g fill="none" stroke="${c}" stroke-width="5" stroke-linejoin="round">${el}</g></svg>`}
-const MICON={mult:'✖️',heure:'🕒',moitie:'🍰',centaines:'💯',soustrou:'❓',droite:'📏',saut:'🦘',rendu:'🧾',formes:'🔷',add:'➕',sub:'➖',comp:'🔟',count:'🍎',compare:'⚖️',next:'⏩',prev:'⏪',double:'✌️',trou:'❓',dizaines:'🧱',monnaie:'💶',probleme:'🚌'};
+const MICON={dizsup:'🔟',saut10:'🐸',mult:'✖️',heure:'🕒',moitie:'🍰',centaines:'💯',soustrou:'❓',droite:'📏',saut:'🦘',rendu:'🧾',formes:'🔷',add:'➕',sub:'➖',comp:'🔟',count:'🍎',compare:'⚖️',next:'⏩',prev:'⏪',double:'✌️',trou:'❓',dizaines:'🧱',monnaie:'💶',probleme:'🚌'};
 
 const mKey=t=>'devoirs.m.'+t, MMISS='devoirs.mmiss';
 function exList(){return((C.maths||{}).exercises||[]).filter(e=>GEN[e.type])}
@@ -2347,7 +2360,7 @@ const mMax=e=>maxAt(e.type,level('maths'));
 // so the list of the day and the mistakes to see again stay light in the synced data.
 function seeded(seed){let h=2166136261;for(const c of String(seed)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}
  return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
-const spec=e=>{const L=level('maths');return{t:e.type,m:mMax(e),lo:stepFloor(e.type,stepAt(e.type,L)),s:Math.floor(Math.random()*1e9)}};
+const spec=e=>{const L=level('maths');return{t:e.type,m:mMax(e),lo:stepFloor(e.type,stepAt(e.type,L),L),s:Math.floor(Math.random()*1e9)}};
 
 function make(sp){if(!GEN[sp.t])return null;const real=Math.random;Math.random=seeded('q'+sp.s);let q;
  try{q=GEN[sp.t](sp.m,Math.min(sp.lo||0,sp.m-1))}finally{Math.random=real}
@@ -2385,7 +2398,7 @@ function maths(b,c){
  let E=exList().find(x=>x.id===c);if(!E)return go('#maths/exercice');header(E.title,'#maths/exercice');
  const N=(C.maths||{}).count||10,qs=[],seen=new Set();let guard=0;
  const step=mStep(E.type),m=mStepMax(E.type,step);E=Object.assign({},E,{step});
- while(qs.length<N&&guard++<500){const q=make({t:E.type,m,lo:stepFloor(E.type,step),s:Math.floor(Math.random()*1e9)});if(seen.has(q.k)&&guard<400)continue;seen.add(q.k);qs.push(q)}
+ while(qs.length<N&&guard++<500){const q=make({t:E.type,m,lo:stepFloor(E.type,step,level('maths')),s:Math.floor(Math.random()*1e9)});if(seen.has(q.k)&&guard<400)continue;seen.add(q.k);qs.push(q)}
  runMaths(E,qs,false)}
 
 // test: the answers count (results, levels, mistakes to see again); otherwise it is practice.
@@ -2405,7 +2418,7 @@ function runMaths(E,qs,test){
  // Paying with coins: no running total on screen, she adds up in her head.
  const drawMoney=q=>{const sel=new Set();
   view().innerHTML=`${head(q)}<div class="ql">${esc(q.l)}</div><div class="target">${q.money.target} €</div>
-   <div class="purse">${q.money.purse.map((v,j)=>`<button class="${v===5?'bill':'coin c'+v}" data-j="${j}" aria-pressed="false">${v} €</button>`).join('')}</div>
+   <div class="purse">${q.money.purse.map((v,j)=>`<button class="${v>=5?'bill b'+v:'coin c'+v}" data-j="${j}" aria-pressed="false">${v} €</button>`).join('')}</div>
    <div class="fb" id="fb"></div><div class="row"><button class="btn big ok" id="mok">✓ Valider</button></div>`;
   const sum=()=>[...sel].reduce((a,j)=>a+q.money.purse[j],0);
   view().querySelectorAll('.purse button').forEach(b=>b.onclick=()=>{if(locked)return;const j=+b.dataset.j;sel.has(j)?sel.delete(j):sel.add(j);b.setAttribute('aria-pressed',sel.has(j))});
@@ -2880,8 +2893,8 @@ const MCOMP=[
  {t:'Grandeurs et mesures : monnaie, heure',types:['monnaie','rendu','heure'],ref:'Monnaie en euros dès le CP ; lecture de l\'heure au CE1.'},
  {t:'Espace et géométrie : les formes',types:['formes'],ref:'CP : reconnaître carré, rectangle, triangle, cercle.'},
  {t:'Multiplication (CE1, CE2)',types:['mult'],ref:'CE1 : tables de 2, 5 et 10 ; CE2 : les autres tables.'}];
-const BAND=(c,L)=>c==='maths'?(L<=11?'CP':L<=21?'CE1':'CE2'):c==='geo'?(L<=9?'CP':'CE1-CE2'):c==='science'?(L<=5?'CP':L<=9?'CE1':'CE2'):'';
-const dBand=r=>r[1]<=100?'CP':r[1]<=1000?'CE1':'CE2';
+const BAND=(c,L)=>c==='maths'?(L<=14?'CP':L<=23?'CE1':'CE2'):c==='geo'?(L<=9?'CP':'CE1-CE2'):c==='science'?(L<=5?'CP':L<=9?'CE1':'CE2'):'';
+const dBand=r=>r[1]<=50?'CP':r[1]<=1000?'CE1':'CE2'; // 2025 programme: numbers in words to 50 at the end of CP
 function mergeStats(keys){const out={t:0,ok:0,last:'',hist:[]};keys.forEach(k=>{const s=statOf(k);out.t+=s.t;out.ok+=s.ok;out.last=(out.last+s.last).slice(-30);
  s.hist.forEach(h=>{let e=out.hist.find(x=>x.id===h.id);if(!e){e={id:h.id,t:0,ok:0};out.hist.push(e)}e.t+=h.t;e.ok+=h.ok})});out.hist.sort((a,b)=>a.id<b.id?-1:1);return out}
 function compRow(title,s,extra){const r=rate(s.last);
@@ -2908,7 +2921,7 @@ function progress(only){only=CATS[only]?only:null;const sh=c=>isShown(c)&&(!only
   if(c==='maths'){const L=level('maths');html+=compTable(MCOMP.map(k=>{const ty=k.types.filter(t=>exList().some(e=>e.type===t));if(!ty.length)return '';
    const open=ty.filter(t=>firstLevel(t)<=L),reached=open.map(t=>lvlText(t,maxAt(t,L))).filter(Boolean);
    return compRow(k.t,mergeStats(ty.map(mKey)),`${open.length?(reached.length?'Atteint : '+esc(reached.slice(0,2).join(' ; ')):'Abordé dans les tests'):'Pas encore abordé dans les tests'}<br><span class="ref">Repère : ${esc(k.ref)}</span>`)}).join(''))}
-  if(c==='dictee')html+=compTable(dLangs().map(l=>{const L=nLevel(l),r=nRange(L);return compRow(langTitle(l),statOf(nKey(l)),`Niveau de combat ${L} : nombres ${rangeText(r)} (${dBand(r)})<br><span class="ref">Repère : écrire et lire les nombres jusqu'à 100 en fin de CP, 999 en CE1, 9 999 en CE2.</span>`)}).join(''));
+  if(c==='dictee')html+=compTable(dLangs().map(l=>{const L=nLevel(l),r=nRange(L);return compRow(langTitle(l),statOf(nKey(l)),`Niveau de combat ${L} : nombres ${rangeText(r)} (${dBand(r)})<br><span class="ref">Repère (programme 2025) : écrire les nombres en lettres jusqu'à 50 en fin de CP, jusqu'à 1 000 en CE1, 10 000 en CE2.</span>`)}).join(''));
   if(c==='geo'){const L=level('geo');html+=compTable([...new Set(geoLevels().map(l=>l.kind))].map(k=>{const kl=kindLevels(k),open=kl.filter(i=>i<=L).length;
    return compRow(GKIND[k][0],statOf(gKey(k)),`${open?`${open} niveau${open>1?'x':''} sur ${kl.length} abordé${open>1?'s':''}`:'Pas encore abordé dans les tests'}<br><span class="ref">Repère : se repérer sur une carte et un globe (cycle 2).</span>`)}).join(''))}
   if(c==='science'){const L=level('science');html+=compTable(sThemes().map(t=>{const lv=sLevels(t.id),open=lv.filter(x=>x<=L).length;
@@ -2974,9 +2987,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.12.0";
+const APP_RELEASE="4.13.0";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612190502";
+const APP_VERSION="202612190509";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
