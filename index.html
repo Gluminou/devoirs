@@ -2693,10 +2693,11 @@ const sQs=()=>((C.science||{}).questions)||[];
 const sLevels=t=>[...new Set(sQs().filter(q=>!t||q.th===t).map(q=>q.lvl))].sort((a,b)=>a-b);
 function sStep(t){const lv=sLevels(t),L=level('science');return exStep('science',t,Math.max(0,lv.filter(x=>x<=L).length-1),Math.max(0,lv.length-1))}
 function makeSci(sp){const Q=sQs().find(x=>x.id===sp.id);if(!Q)return null;const real=Math.random;Math.random=seeded('s'+sp.s);
+ // 4.20 (Glums): answer choices are text only, no picture; the question keeps its picture.
  try{const ids=Q.ch.map((_,j)=>String(j)),labels={},pics={};Q.ch.forEach((c,j)=>{labels[j]=c[0];pics[j]=c[1]||''});
   const th=sThemes().find(t=>t.id===Q.th)||{title:'',icon:'🔬'};
   const order=Q.ch.length===2&&/^(oui|non|il flotte|il coule)$/.test(Q.ch[0][0])?ids:shuffle(ids.slice());
-  return{type:Q.th,kind:Q.th,form:'sci',id:Q.id,spec:{id:Q.id,s:sp.s},k:'sci:'+Q.id,say:Q.q,pic:Q.pic,choices:order,labels,pics,a:String(Q.a),
+  return{type:Q.th,kind:Q.th,form:'sci',id:Q.id,spec:{id:Q.id,s:sp.s},k:'sci:'+Q.id,say:Q.q,pic:Q.pic,choices:order,labels,a:String(Q.a),
    fix:`${cap(Q.ch[Q.a][0])}. ${Q.why||''}`.trim(),cat:th.title,icon:th.icon,statKey:sKey(Q.th),missKey:SMISS,catId:'science'}}finally{Math.random=real}}
 const sspec=id=>({id,s:Math.floor(Math.random()*1e9)});
 // The science Test at level L: about a third on the questions of level L, the rest from all levels opened, themes shared out.
@@ -3021,9 +3022,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.19.0";
+const APP_RELEASE="4.19.1";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612190546";
+const APP_VERSION="202612190551";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
