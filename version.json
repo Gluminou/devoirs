@@ -1,8 +1,8 @@
 {
-  "v": "202612191401",
-  "version": "4.21.1",
+  "v": "202612191405",
+  "version": "4.22.0",
   "date": "2026-12-19",
   "notes": [
-    "Thèmes : le décor reste en arrière-plan, bandeau et sol plus petits, mêmes proportions sur téléphone, iPad et ordinateur"
+    "Thèmes : chaque thème redessine les icônes Maths, Dictée, Géographie, Science, Exercice et Test (les tuiles gardent leur couleur)"
   ]
 }

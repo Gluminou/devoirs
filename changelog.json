@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.22.0",
+    "date": "2026-12-19",
+    "notes": [
+      "Thèmes : chaque thème redessine les icônes Maths, Dictée, Géographie, Science, Exercice et Test (les tuiles gardent leur couleur)"
+    ]
+  },
+  {
     "version": "4.21.1",
     "date": "2026-12-19",
     "notes": [
