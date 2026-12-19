@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.26.5",
+    "date": "2026-12-19",
+    "notes": [
+      "Accueil : le prénom sous ton personnage est dans une box aussi large que les autres, prénom au centre"
+    ]
+  },
+  {
     "version": "4.26.4",
     "date": "2026-12-19",
     "notes": [

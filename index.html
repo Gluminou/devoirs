@@ -664,9 +664,10 @@ body:has(.alb){padding-bottom:0}
 .moi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch}
 .moitiles{display:flex;flex-direction:column;gap:14px;min-width:0}
 .moitiles .tile.album{flex:1}
-.moihero{border:0;background:none;padding:0 18% 0 0;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;font:inherit;color:inherit;min-width:0;-webkit-tap-highlight-color:transparent}
-.moihero .mhav{display:block;width:min(100%,320px)}.moihero .mhav svg{display:block;width:100%;height:auto}
-.moihero .mhname{font-family:var(--display);font-weight:600;font-size:clamp(17px,4vw,23px);line-height:1.15;text-align:center;background:var(--t-perso);color:#fff;border-radius:999px;padding:5px 16px;box-shadow:0 3px 0 rgba(0,0,0,.12);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.moihero{border:0;background:none;padding:0;margin:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:8px;font:inherit;color:inherit;min-width:0;-webkit-tap-highlight-color:transparent}
+.moihero .mhav{display:block;align-self:center;width:min(82%,320px);margin-right:18%}.moihero .mhav svg{display:block;width:100%;height:auto}
+/* her name: a box as wide as the tiles beside it, name centred (Glums) */
+.moihero .mhname{display:block;font-family:var(--display);font-weight:600;font-size:clamp(20px,4.6vw,26px);line-height:1.15;text-align:center;background:var(--t-perso);color:#fff;border-radius:24px;padding:14px 16px;box-shadow:0 3px 0 rgba(0,0,0,.12);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .moihero:active .mhav{transform:translateY(2px)}
 .decs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .dec{border:3px solid transparent;background:var(--paper);border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:4px;align-items:center;font:inherit;color:inherit}
@@ -3329,9 +3330,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.26.4";
+const APP_RELEASE="4.26.5";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612191501";
+const APP_VERSION="202612191502";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
