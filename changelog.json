@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.15.0",
+    "date": "2026-12-19",
+    "notes": [
+      "Maths : tout le programme CE1 et CE2 ajouté peu à peu (centimes, fractions, longueurs, masses, partages, multiplication posée, division, périmètre), sans mur entre les niveaux"
+    ]
+  },
+  {
     "version": "4.14.0",
     "date": "2026-12-19",
     "notes": [

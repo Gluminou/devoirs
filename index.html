@@ -176,7 +176,7 @@ main:empty{display:none}
 .choices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:420px;margin:0 auto;width:100%}
 .choices button{border:1.5px solid var(--line);background:var(--paper);border-radius:18px;font-family:var(--display);font-size:24px;font-weight:600;min-height:64px}
 .choices button.ok{background:var(--ok);border-color:var(--ok);color:#fff}.choices button.no{background:var(--bad);border-color:var(--bad);color:#fff}
-.shape{width:200px;height:200px;margin:0 auto;display:block;color:var(--ink)}
+.shape{width:200px;height:200px;margin:0 auto;display:block;color:var(--ink)}.shape.wide{width:min(440px,92%);height:auto}
 .nline{display:flex;justify-content:space-between;max-width:560px;width:100%;margin:0 auto;border-top:3px solid var(--ink);padding-top:0}
 .nline .tk{display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:15px;color:var(--muted)}
 .nline .tk i{width:2px;height:12px;background:var(--ink);margin-bottom:2px}
@@ -2264,15 +2264,16 @@ function frames(n,e){const f=[];for(let s=0;s<n;s+=10){const c=Math.min(10,n-s);
    most 3 new things, a theme that opens or a range that grows ("the numbers" = counting, before/after, comparing, tens
    and hundreds), and since 4.14 no wall: a range never more than doubles from one step to the next (Glums: "d'un niveau
    sur l'autre on ne doit pas voir un mur"). Levels 0-19 cover the CP (numbers to 59 by period 2, to 100 by period 3, whole euros to 100, o'clock,
-   doubles 1-10 and tens to 50, halves of evens to 20 and 40-100, next ten, counting by 2 and by 10), 20-31 the CE1
-   (to 1000, tables, half and quarter hours, doubles and halves of the CE1 lists, written subtraction), 32 and after the
-   CE2 (to 10 000, all tables, minutes). Calculations follow a little behind reading the numbers. For each theme, the
+   doubles 1-10 and tens to 50, halves of evens to 20 and 40-100, next ten, counting by 2 and by 10), 20-35 the CE1
+   (to 1000, tables, half and quarter hours, doubles and halves of the CE1 lists, written subtraction, cents, unit fractions, m/cm/km and g/kg, sharing), 36 and after
+   the CE2 (to 10 000, all tables, minutes, euros with a comma, fractions up to 1/12, unit conversions, written
+   multiplication, division as the inverse of the tables, perimeter). Calculations follow a little behind reading the numbers. For each theme, the
    steps [from level, biggest number]; for double and moitie the number names a list of the programme (DLIST, HLIST).
    No top level: past its last step a theme stays.
    Each question has a floor: 2 out of 3 are drawn above the theme's previous step (the new part), 1 out of 3 in the
    whole range, as review. The Test at level L mixes the open themes, with more questions where she makes mistakes;
    a theme mastered and left behind for 5 levels gives at most one question. */
-const MSTEPS={count:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100]],next:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100],[20,200],[22,400],[25,700],[27,1000],[32,2000],[33,4000],[35,7000],[36,10000]],add:[[0,5],[1,10],[3,20],[6,30],[9,50],[13,100],[22,200],[25,400],[28,700],[30,1000],[32,2000],[35,4000],[36,7000],[37,10000]],prev:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[20,200],[22,400],[25,700],[27,1000],[32,2000],[33,4000],[35,7000],[36,10000]],compare:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[20,200],[22,400],[25,700],[27,1000],[32,2000],[33,4000],[35,7000],[36,10000]],formes:[[2,0]],sub:[[2,5],[4,10],[7,20],[11,30],[15,50],[20,100],[26,200],[29,400],[30,700],[31,1000],[34,2000],[36,4000],[37,7000],[38,10000]],comp:[[3,10],[13,20],[17,30],[18,50],[24,100]],double:[[3,5],[5,10],[12,50],[22,100],[27,500],[33,600]],dizaines:[[4,30],[6,59],[8,79],[9,99]],trou:[[5,10],[8,20],[12,30],[16,50],[23,100]],monnaie:[[5,5],[10,10],[14,15],[17,30],[18,50],[19,100]],droite:[[6,10],[11,20]],soustrou:[[7,10],[14,20],[17,30],[24,50],[28,100]],probleme:[[7,10],[15,20],[16,30],[19,50],[23,100]],moitie:[[8,20],[14,100],[26,300],[29,1000],[34,1200]],heure:[[9,1],[21,2],[25,3],[33,4]],dizsup:[[10,30],[13,59],[16,100]],saut:[[10,20],[15,40],[18,60],[24,100]],saut10:[[11,100]],rendu:[[12,10],[21,15],[27,19]],centaines:[[20,200],[22,400],[25,700],[27,999],[32,2000],[33,4000],[35,7000],[36,9999]],mult:[[21,1],[23,2],[26,3],[28,4],[29,5],[32,6],[34,7],[35,8],[37,9]]};
+const MSTEPS={count:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100]],next:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100],[20,200],[23,400],[27,700],[30,1000],[36,2000],[38,4000],[41,7000],[43,10000]],add:[[0,5],[1,10],[3,20],[6,30],[9,50],[13,100],[22,200],[27,400],[31,700],[34,1000],[37,2000],[41,4000],[44,7000],[45,10000]],prev:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[20,200],[23,400],[27,700],[30,1000],[36,2000],[38,4000],[41,7000],[43,10000]],compare:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[20,200],[23,400],[27,700],[30,1000],[36,2000],[38,4000],[41,7000],[43,10000]],formes:[[2,0]],sub:[[2,5],[4,10],[7,20],[11,30],[15,50],[20,100],[29,200],[33,400],[34,700],[35,1000],[40,2000],[44,4000],[46,7000],[47,10000]],comp:[[3,10],[13,20],[17,30],[18,50],[26,100]],double:[[3,5],[5,10],[12,50],[22,100],[31,500],[37,600]],dizaines:[[4,30],[6,59],[8,79],[9,99]],trou:[[5,10],[8,20],[12,30],[16,50],[24,100]],monnaie:[[5,5],[10,10],[14,15],[17,30],[18,50],[19,100]],droite:[[6,10],[11,20]],soustrou:[[7,10],[14,20],[17,30],[25,50],[32,100]],probleme:[[7,10],[15,20],[16,30],[19,50],[24,100]],moitie:[[8,20],[14,100],[28,300],[32,1000],[39,1200]],heure:[[9,1],[21,2],[26,3],[38,4]],dizsup:[[10,30],[13,59],[16,100]],saut:[[10,20],[15,40],[18,60],[25,100]],saut10:[[11,100]],rendu:[[12,10],[22,15],[29,19]],centaines:[[20,200],[23,400],[27,700],[30,999],[36,2000],[38,4000],[41,7000],[43,9999]],mult:[[21,1],[23,2],[28,3],[31,4],[34,5],[36,6],[39,7],[42,8],[44,9]],longueur:[[21,1],[30,2],[39,3]],cents:[[23,200],[27,400],[30,700],[33,1000],[38,2000]],partage:[[24,20],[28,30],[33,50]],fraction:[[25,4],[29,10],[40,12]],masse:[[26,1],[32,2],[42,3]],multpose:[[36,50],[40,99],[43,200],[45,500],[46,999]],division:[[37,3],[42,6],[45,9]],perimetre:[[41,10],[43,20],[46,40]]};
 const firstLevel=t=>(MSTEPS[t]||[[0]])[0][0];
 // Floor of a question at step j of a theme: 2 times out of 3 the biggest number of the step before (the new part),
 // otherwise the one of two steps before (review, never back to the very first numbers). 0 in the first steps.
@@ -2290,7 +2291,7 @@ const HLIST=m=>m<=20?rng(2,m,2):m===100?rng(2,20,2).concat([40,60,80,100]):m===3
 // The new part of a list (what the step adds), or the whole list.
 const newPart=(L,m,lo)=>{const all=L(m),old=lo>0?new Set(L(lo)):new Set(),n=all.filter(x=>!old.has(x));return n.length?n:all};
 const TABLES=[2,5,10,3,4,6,7,8,9],HOURS=['les heures pile','et demie','et quart','toutes les 5 minutes'];
-function lvlText(type,m){return type==='formes'?'':type==='mult'?`tables de ${TABLES.slice(0,m).join(', ')}`:type==='heure'?HOURS.slice(0,m).join(', '):type==='moitie'?`moitiés jusqu'à ${Math.max(...HLIST(m))}${m===1000||m===1200?' (et des centaines)':''}`:type==='double'&&m>20?({50:'doubles de 1 à 10 et des dizaines',100:'doubles de 1 à 15 et de 5 en 5',500:'doubles jusqu\'à 15, de 5 en 5 et des centaines'}[m]||'doubles du CE2'):type==='comp'?`faire ${m}`:type==='rendu'?`prix jusqu'à ${m} €`:type==='monnaie'?`jusqu'à ${m} €`:`jusqu'à ${m}`}
+function lvlText(type,m){return type==='formes'?'':type==='mult'?`tables de ${TABLES.slice(0,m).join(', ')}`:type==='heure'?HOURS.slice(0,m).join(', '):type==='moitie'?`moitiés jusqu'à ${Math.max(...HLIST(m))}${m===1000||m===1200?' (et des centaines)':''}`:type==='double'&&m>20?({50:'doubles de 1 à 10 et des dizaines',100:'doubles de 1 à 15 et de 5 en 5',500:'doubles jusqu\'à 15, de 5 en 5 et des centaines'}[m]||'doubles du CE2'):type==='comp'?`faire ${m}`:type==='rendu'?`prix jusqu'à ${m} €`:type==='monnaie'?`jusqu'à ${m} €`:type==='cents'?(m>1000?'écriture à virgule':`jusqu'à ${m} centimes`):type==='fraction'?(m<=4?'demis et quarts':m<=10?'une part : 1/2 à 1/10':'plusieurs parts, jusqu\'à 1/12'):type==='longueur'?['cm, m ou km','m et cm','mm, cm, dm, m, km'][Math.min(3,m)-1]:type==='masse'?['g ou kg','kg et g','g, kg, t'][Math.min(3,m)-1]:type==='division'?`tables de ${TABLES.slice(0,m).join(', ')}`:type==='multpose'?`jusqu'à ${m} × 9`:type==='perimetre'?`côtés jusqu'à ${m} cm`:`jusqu'à ${m}`}
 const GEN={
  add:(m,lo=0)=>{let a,b;if(lo>0){const c=rnd(lo+1,m);a=rnd(1,c-1);b=c-a}else{a=rnd(0,m);b=rnd(0,m-a)}return{q:`${a} + ${b} = ?`,a:a+b,k:`${a}+${b}`,calc:[`${a} + ${b} = `,a+b,'']}},
  sub:(m,lo=0)=>{const a=rnd(Math.max(1,lo+1),m),b=lo>0?rnd(1,a-1):rnd(0,a);return{q:`${a} − ${b} = ?`,a:a-b,k:`${a}-${b}`,calc:[`${a} − ${b} = `,a-b,''],why:`Vérifie : ${a-b} + ${b} = ${a}.`}},
@@ -2329,6 +2330,32 @@ const GEN={
   const txt=`Le jouet coûte ${p} euros. Tu paies avec ${pay.map(b=>'un billet de '+b+' euros').join(' et ')}. Combien le vendeur te rend-il ?`;
   return{html:`<div class="shop"><span class="toy">${toy}</span><span class="tag">${p} €</span><span class="paid">${pay.map(b=>`<span class="bill b${b}">${b} €</span>`).join('')}</span></div><p class="pb">${esc(txt.replace(/ euros/g,' €'))}</p>`,
    say:txt,a:tot-p,k:p+'/'+tot,unit:' €',l:'Rendre la monnaie',calc:[`${tot} − ${p} = `,tot-p,' €'],why:`Tu as donné ${tot} €, le jouet coûte ${p} € : de ${p} à ${tot}, il manque ${tot-p}.`}},
+ cents:(m,lo=0)=>{let c;do{c=rnd(Math.max(101,lo+1),m)}while(c%100===0||c%5!==0&&m<=200);const e=Math.floor(c/100),r=c%100,cs=String(r).padStart(2,'0');
+  if(m>1000)return{q:`${e},${cs} € = ? centimes`,a:c,k:'v'+c,l:'Écris la somme en centimes',calc:[`${e},${cs} € = `,c,' c'],why:`${e} € = ${e*100} c, plus ${r} c : ${c} c.`};
+  return Math.random()<.5?{q:`${e} € et ${r} c = ? centimes`,a:c,k:'c'+c,l:'1 € = 100 centimes',calc:[`${e*100} + ${r} = `,c,' c'],why:`${e} € = ${e*100} centimes, plus ${r} : ${c}.`}
+   :{q:`${c} centimes = ? € et ${r} c`,a:e,k:'e'+c,l:'Combien d\'euros entiers ?',calc:[`${c} c = `,e,` € et ${r} c`],why:`${e*100} centimes font ${e} €, il reste ${r} c.`}},
+ fraction:m=>{const ns=m<=4?[2,4]:m<=10?[2,3,4,5,6,8,10]:[2,3,4,5,6,8,10,12],n=pick(ns),k=m<=10?1:rnd(1,n-1),ans=`${k}/${n}`,W={2:'demi',3:'tiers',4:'quart'};
+  // wrong answers: other fractions of the same year, never one worth the same (2/4 and 1/2)
+  const cand=[];ns.forEach(nn=>{for(let kk=1;kk<nn;kk++)if(Math.abs(kk/nn-k/n)>1e-9)cand.push({f:`${kk}/${nn}`,w:(nn===n?2:0)+(kk===k?2:0)+Math.random()*2})});
+  const ch=[ans,...cand.sort((x,y)=>y.w-x.w).slice(0,3).map(x=>x.f)];
+  return{html:fracSVG(n,k),choices:shuffle(ch),a:ans,k:'f'+ans+rnd(0,99),l:'Quelle part est coloriée ?',calc:['',ans,''],why:`La bande est coupée en ${n} parts égales${k===1&&W[n]?` (des ${W[n]}s)`:''} et ${k} ${k>1?'sont coloriées':'est coloriée'} : ${ans}.`}},
+ longueur:m=>{if(m<=1){const O=[['un crayon','cm'],['une gomme','cm'],['un livre','cm'],['ta main','cm'],['la salle de classe','m'],['une piscine','m'],['un grand arbre','m'],['la cour de récréation','m'],['la route entre deux villes','km'],['un voyage en voiture','km']],[o,u]=pick(O);
+   return{choices:['cm','m','km'],a:u,k:'u'+o,l:'Quelle unité pour mesurer ?',q:o[0].toUpperCase()+o.slice(1),calc:['On mesure en ',u,''],why:'Petit objet : cm. Pièce, arbre, piscine : m. Entre deux villes : km.'}}
+  const C=m<=2?[['m','cm',100]]:[['m','cm',100],['km','m',1000],['cm','mm',10],['dm','cm',10],['m','dm',10]],[big,small,f]=pick(C),x=rnd(2,9);
+  return Math.random()<.5?{q:`${x} ${big} = ? ${small}`,a:x*f,k:big+x,l:'Convertis',calc:[`${x} ${big} = `,x*f,` ${small}`],why:`1 ${big} = ${f} ${small}, donc ${x} ${big} = ${x*f} ${small}.`}
+   :{q:`${x*f} ${small} = ? ${big}`,a:x,k:small+x*f,l:'Convertis',calc:[`${x*f} ${small} = `,x,` ${big}`],why:`${f} ${small} = 1 ${big}.`}},
+ masse:m=>{if(m<=1){const O=[['une plume','g'],['une pomme','g'],['un bonbon','g'],['une lettre','g'],['un sac de pommes de terre','kg'],['un enfant','kg'],['une valise','kg'],['un chien','kg']],[o,u]=pick(O);
+   return{choices:['g','kg'],a:u,k:'u'+o,l:'Quelle unité pour peser ?',q:o[0].toUpperCase()+o.slice(1),calc:['On pèse en ',u,''],why:'Léger : en grammes (g). Lourd : en kilogrammes (kg).'}}
+  const [big,small,f]=m<=2?['kg','g',1000]:pick([['kg','g',1000],['t','kg',1000]]),x=rnd(2,9);
+  return Math.random()<.5?{q:`${x} ${big} = ? ${small}`,a:x*f,k:big+x,l:'Convertis',calc:[`${x} ${big} = `,x*f,` ${small}`],why:`1 ${big} = ${f} ${small}.`}
+   :{q:`${x*f} ${small} = ? ${big}`,a:x,k:small+x*f,l:'Convertis',calc:[`${x*f} ${small} = `,x,` ${big}`],why:`${f} ${small} = 1 ${big}.`}},
+ partage:(m,lo=0)=>{let n,q;do{n=rnd(2,5);q=rnd(2,Math.floor(m/n))}while(n*q<=lo&&lo<m-5);const t=n*q,it=pick([['bonbons','enfants'],['billes','amis'],['images','copains'],['gâteaux','assiettes']]);
+  const txt=`On partage ${t} ${it[0]} entre ${n} ${it[1]}, chacun autant. Combien chacun en a-t-il ?`;
+  return{html:`<p class="pb">${esc(txt)}</p>`,say:txt,a:q,k:'p'+t+'/'+n,l:'Partage en parts égales',calc:[`${n} × `,q,` = ${t}`],why:`${n} fois ${q}, ça fait ${t}.`}},
+ multpose:(m,lo=0)=>{const a=rnd(Math.max(11,lo+1),m),b=rnd(2,9);return{q:`${a} × ${b} = ?`,a:a*b,k:`${a}x${b}`,l:'Calcule (tu peux poser l\'opération)',calc:[`${a} × ${b} = `,a*b,''],why:`${a} × ${b} = ${a-a%10} × ${b} + ${a%10} × ${b} = ${(a-a%10)*b} + ${(a%10)*b}.`}},
+ division:(m,lo=0)=>{const t=pick(TABLES.slice(lo>0&&lo<m?lo:0,Math.max(1,m))),b=rnd(1,10);return{q:`${b*t} ÷ ${t} = ?`,a:b,k:`${b*t}/${t}`,l:'La division, c\'est la table à l\'envers',calc:[`${b*t} ÷ ${t} = `,b,''],why:`${b} × ${t} = ${b*t}.`}},
+ perimetre:(m,lo=0)=>{const sq=Math.random()<.3,a=rnd(Math.max(2,Math.floor(lo/2)),m),b=sq?a:rnd(2,m),p=2*(a+b);
+  return{html:rectSVG(a,b),a:p,k:'r'+a+'x'+b,unit:' cm',l:'Quel est le périmètre ? (le tour de la figure)',calc:[`${a} + ${b} + ${a} + ${b} = `,p,' cm'],why:'Le périmètre, c\'est la longueur du tour : on additionne les 4 côtés.'}},
  dizsup:(m,lo=0)=>{let a;do{a=rnd(Math.max(11,lo+1),m-1)}while(a%10===0);const t=Math.ceil(a/10)*10;return{q:`${a} + ? = ${t}`,a:t-a,k:'d'+a,l:'Combien pour aller à la dizaine suivante ?',calc:[`${a} + `,t-a,` = ${t}`],why:`De ${a} à ${t}, il manque ${t-a}.`}},
  saut10:(m,lo=0)=>{const st=rnd(Math.max(0,lo-30),m-30),seq=[st,st+10,st+20,st+30],h=rnd(1,3),show=seq.map((x,j)=>j===h?'?':x).join(', ');
   return{q:show,a:seq[h],k:'x'+show,l:'Compte de 10 en 10',calc:[seq.slice(0,h).join(', ')+', ',seq[h],h<3?', '+seq.slice(h+1).join(', '):''],why:'On ajoute 10 à chaque fois : le chiffre des dizaines avance de 1.'}},
@@ -2340,6 +2367,10 @@ const GEN={
   return{html:clockSVG(h,mm),choices:shuffle(ch),a:ans,k:'t'+h+':'+mm,l:'Quelle heure est-il ?',calc:['Il est ',ans,''],why:'La petite aiguille montre les heures, la grande les minutes.'}},
  formes:()=>{const kinds=['carré','rectangle','triangle','cercle'],kd=pick(kinds),W={carré:'4 côtés tous pareils.',rectangle:'4 côtés : 2 longs et 2 courts.',triangle:'3 côtés et 3 pointes.',cercle:'Tout rond, sans aucun coin.'};
   return{html:shapeSVG(kd),choices:kinds,a:kd,k:kd+'-'+rnd(0,9999),l:'Quelle est cette forme ?',calc:['C\'est un ',kd,''],why:W[kd]}}};
+// A band cut in n equal parts, k coloured (fractions).
+function fracSVG(n,k){const w=300/n;return `<svg class="shape wide" viewBox="0 0 320 90" role="img" aria-label="une bande en ${n} parts">${Array.from({length:n},(_,j)=>`<rect x="${10+j*w}" y="15" width="${w}" height="60" fill="${j<k?'#F2A900':'#fff'}" stroke="currentColor" stroke-width="3"/>`).join('')}</svg>`}
+// A rectangle with its sides written in cm (perimeter).
+function rectSVG(a,b){const k=Math.min(220/a,130/b),W=Math.max(50,a*k),H=Math.max(40,b*k);return `<svg class="shape wide" viewBox="0 0 300 200" role="img" aria-label="un rectangle de ${a} cm sur ${b} cm"><rect x="${150-W/2}" y="${100-H/2}" width="${W}" height="${H}" fill="none" stroke="currentColor" stroke-width="4"/><text x="150" y="${100-H/2-8}" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor" font-family="sans-serif">${a} cm</text><text x="${150+W/2+8}" y="106" font-size="20" font-weight="700" fill="currentColor" font-family="sans-serif">${b} cm</text></svg>`}
 // A clock face: small hand for the hours, big hand for the minutes.
 function clockSVG(h,m){const ang=(v,r)=>[100+r*Math.sin(v*Math.PI/180),100-r*Math.cos(v*Math.PI/180)].map(x=>x.toFixed(1)),hh=ang((h%12)*30+m/2,48),mh=ang(m*6,72);
  return `<svg class="shape" viewBox="0 0 200 200" role="img" aria-label="une horloge"><circle cx="100" cy="100" r="92" fill="#fff" stroke="currentColor" stroke-width="6"/>${Array.from({length:12},(_,j)=>{const p=ang((j+1)*30,74);return `<text x="${p[0]}" y="${(+p[1]+7).toFixed(1)}" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor" font-family="sans-serif">${j+1}</text>`}).join('')}
@@ -2352,7 +2383,7 @@ function shapeSVG(kd){const r=rnd(-35,35),c='currentColor';let el;
  else if(kd==='rectangle'){const w=rnd(130,170),h=Math.round(w/(1.6+Math.random()));el=`<rect x="${100-w/2}" y="${100-h/2}" width="${w}" height="${h}" transform="rotate(${r} 100 100)"/>`}
  else{const T=pick([[[40,160],[160,160],[100,45]],[[40,160],[160,160],[40,50]],[[30,150],[170,160],[120,40]],[[90,30],[120,170],[70,160]]]);el=`<polygon points="${T.map(q=>q.join(',')).join(' ')}" transform="rotate(${r} 100 100)"/>`}
  return `<svg class="shape" viewBox="0 0 200 200" role="img" aria-label="une forme"><g fill="none" stroke="${c}" stroke-width="5" stroke-linejoin="round">${el}</g></svg>`}
-const MICON={dizsup:'🔟',saut10:'🐸',mult:'✖️',heure:'🕒',moitie:'🍰',centaines:'💯',soustrou:'❓',droite:'📏',saut:'🦘',rendu:'🧾',formes:'🔷',add:'➕',sub:'➖',comp:'🔟',count:'🍎',compare:'⚖️',next:'⏩',prev:'⏪',double:'✌️',trou:'❓',dizaines:'🧱',monnaie:'💶',probleme:'🚌'};
+const MICON={cents:'🪙',fraction:'🍕',longueur:'📏',masse:'⚖️',partage:'🍬',multpose:'✖️',division:'➗',perimetre:'📐',dizsup:'🔟',saut10:'🐸',mult:'✖️',heure:'🕒',moitie:'🍰',centaines:'💯',soustrou:'❓',droite:'📏',saut:'🦘',rendu:'🧾',formes:'🔷',add:'➕',sub:'➖',comp:'🔟',count:'🍎',compare:'⚖️',next:'⏩',prev:'⏪',double:'✌️',trou:'❓',dizaines:'🧱',monnaie:'💶',probleme:'🚌'};
 
 const mKey=t=>'devoirs.m.'+t, MMISS='devoirs.mmiss';
 function exList(){return((C.maths||{}).exercises||[]).filter(e=>GEN[e.type])}
@@ -2410,7 +2441,7 @@ function runMaths(E,qs,test){
  const draw=()=>{if(unwire)unwire();unwire=null;typed='';locked=false;const q=qs[i];
   window.__mathQ=q;window.__mathAnswer=q.a;
   if(q.money)return drawMoney(q);
-  const kp=(q.cmp||q.choices)?null:keypad(d=>{if(locked||typed.length>=4)return;typed+=d;$('ans').textContent=typed},()=>{if(locked)return;typed=typed.slice(0,-1);$('ans').textContent=typed||' '},()=>answer(typed));
+  const kp=(q.cmp||q.choices)?null:keypad(d=>{if(locked||typed.length>=5)return;typed+=d;$('ans').textContent=typed},()=>{if(locked)return;typed=typed.slice(0,-1);$('ans').textContent=typed||' '},()=>answer(typed));
   view().innerHTML=`${head(q)}${q.l?`<div class="ql">${esc(q.l)}</div>`:''}${q.html||`<div class="q" id="qq">${esc(q.q)}</div>`}${q.say?'<div class="row"><button class="btn" id="qsay">🔊 Écouter</button></div>':''}
    ${q.choices?`<div class="choices">${q.choices.map(c=>`<button data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:q.cmp?`<div class="cmp">${['<','=','>'].map(s=>`<button data-c="${s}">${s}</button>`).join('')}</div>`:'<div class="answer" id="ans">&nbsp;</div>'}
    <div class="fb" id="fb"></div>${kp?kp.html:''}`;
@@ -2894,7 +2925,7 @@ const MCOMP=[
  {t:'Grandeurs et mesures : monnaie, heure',types:['monnaie','rendu','heure'],ref:'Monnaie en euros dès le CP ; lecture de l\'heure au CE1.'},
  {t:'Espace et géométrie : les formes',types:['formes'],ref:'CP : reconnaître carré, rectangle, triangle, cercle.'},
  {t:'Multiplication (CE1, CE2)',types:['mult'],ref:'CE1 : tables de 2, 5 et 10 ; CE2 : les autres tables.'}];
-const BAND=(c,L)=>c==='maths'?(L<=19?'CP':L<=31?'CE1':'CE2'):c==='geo'?(L<=9?'CP':'CE1-CE2'):c==='science'?(L<=5?'CP':L<=9?'CE1':'CE2'):'';
+const BAND=(c,L)=>c==='maths'?(L<=19?'CP':L<=35?'CE1':'CE2'):c==='geo'?(L<=9?'CP':'CE1-CE2'):c==='science'?(L<=5?'CP':L<=9?'CE1':'CE2'):'';
 const dBand=r=>r[1]<=50?'CP':r[1]<=1000?'CE1':'CE2'; // 2025 programme: numbers in words to 50 at the end of CP
 function mergeStats(keys){const out={t:0,ok:0,last:'',hist:[]};keys.forEach(k=>{const s=statOf(k);out.t+=s.t;out.ok+=s.ok;out.last=(out.last+s.last).slice(-30);
  s.hist.forEach(h=>{let e=out.hist.find(x=>x.id===h.id);if(!e){e={id:h.id,t:0,ok:0};out.hist.push(e)}e.t+=h.t;e.ok+=h.ok})});out.hist.sort((a,b)=>a.id<b.id?-1:1);return out}
@@ -2988,9 +3019,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.14.0";
+const APP_RELEASE="4.15.0";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612190513";
+const APP_VERSION="202612190518";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
