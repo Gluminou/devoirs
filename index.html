@@ -2019,11 +2019,11 @@ function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;
 function battleEnd(ok,n,again,backTo,extra,lang){const b=battle;battle=null;arenaStop();if(b&&b.lang)lang=b.lang;const win=b&&b.dead,cat=b?b.cat:'maths',L=b?b.L:0;
  const before=wins(cat);if(win)store.set(lvlKey(cat,lang),L+1);const cd=!win&&b?cdStart(b):null;const after=wins(cat);let rw=after>before?rewardOf(cat,after):null;
  if(after>before)store.set('devoirs.seen.'+cat,after); // the last victory whose unlock she has seen
- testDone(cat,ok,n,lang,L,win);sfx(win?'victory':'flee');mascot(win?'party':'wave');if(rw)setTimeout(()=>gearReveal(cat,after),900);
+ testDone(cat,ok,n,lang,L,win);sfx(win?'victory':'flee');mascot(win?'party':'wave');if(rw)setTimeout(()=>{window._afterReveal=()=>{const g=$('endgear');if(g)g.style.visibility=''};gearReveal(cat,after)},900); // the unlock card under the victory waits for the reveal, so it is not seen twice
  view().innerHTML=`<div class="party end">${win?`<div class="ko-mon">${monsterSVG(L,cat,lang)}</div><h2>Victoire !</h2><p>Tu as battu ${esc(monsterName(L,cat,lang))}, le monstre du niveau ${L}.</p>`
    :`<div class="flee-mon">${monsterSVG(L,cat,lang)}</div><h2>Il s'est enfui !</h2><p>${esc(monsterName(L,cat,lang))} avait encore ${b?b.hp:0} points de vie.${cd?` Il va faire la sieste. Pour le réveiller, réussis ${cd.ex.length>1?'ces exercices':'cet exercice'}, puis tu pourras le combattre :</p>${cdList(cat,cd)}`:' Il reviendra au prochain test : tu vas l\'avoir !</p>'}`}
   <div class="score">${ok} sur ${n}</div>
-  ${rw?`<div class="gear"><div class="mascot m-party">${avatarSVG(cat,after)}</div><p><b>${esc(rw.title)}</b><br>${esc(cap(rw.name))}</p></div>`:''}
+  ${rw?`<div class="gear" id="endgear" style="visibility:hidden"><div class="mascot m-party">${avatarSVG(cat,after)}</div><p><b>${esc(rw.title)}</b><br>${esc(cap(rw.name))}</p></div>`:''}
   ${win?`<p class="next">Prochain monstre : niveau ${L+1}, ${esc(monsterName(L+1,cat,lang))}</p>`:''}
   <div class="row">${cd?'':`<button class="btn main big" id="again">${win?'Combattre le suivant':'Réessayer'}</button>`}<button class="btn big" id="done">Terminer</button></div></div>${extra||''}`;
  if($('again'))$('again').onclick=again;$('done').onclick=()=>go(backTo);view().querySelectorAll('.cdlist [data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
@@ -2894,7 +2894,7 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.11.1";
+const APP_RELEASE="4.11.2";
 const APP_DATE="2026-12-19";
 const APP_VERSION="202612190459";
 </script>

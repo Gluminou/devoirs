@@ -1,8 +1,8 @@
 {
   "v": "202612190459",
-  "version": "4.11.1",
+  "version": "4.11.2",
   "date": "2026-12-19",
   "notes": [
-    "Accessoires mieux placés : les objets tenus en main se voient devant la robe, le sac à dos a ses bretelles, les capes leur attache."
+    "Le déblocage ne se montre plus deux fois après une victoire : la carte sous Victoire attend la fin de l'animation"
   ]
 }

@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.11.2",
+    "date": "2026-12-19",
+    "notes": [
+      "Le déblocage ne se montre plus deux fois après une victoire : la carte sous Victoire attend la fin de l'animation"
+    ]
+  },
+  {
     "version": "4.11.1",
     "date": "2026-12-19",
     "notes": [
