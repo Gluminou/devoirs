@@ -239,6 +239,31 @@ body.inside #app-sync,body.inside #app-updates{display:none}
 /* the little companion, bottom left: happy on a right answer, sad on a wrong one */
 body{padding-bottom:110px}
 #mascot{position:fixed;left:max(8px,env(safe-area-inset-left,0px));bottom:calc(6px + env(safe-area-inset-bottom,0px));width:clamp(70px,11vw,100px);z-index:40;pointer-events:none}
+g.pet{cursor:pointer;pointer-events:auto}g.pet .phit{pointer-events:all}body.battle g.pet,.arena g.pet,.reveal g.pet,.duel g.pet{pointer-events:none}.pet .pfx{pointer-events:none}
+.pet .preact{transform-box:fill-box;transform-origin:50% 100%}.pet{--a:1}.pet.pbig{--a:1.5}
+.pr-maths0 .preact{animation:pr-recoil .35s ease-out 2}@keyframes pr-recoil{50%{transform:translateX(calc(-3px * var(--a))) rotate(-6deg)}}
+.pet .fxflame{transform-box:fill-box;transform-origin:0 50%;animation:pr-flame 1s ease-out both}@keyframes pr-flame{0%{transform:scaleX(0);opacity:0}25%{transform:scaleX(1.1);opacity:1}70%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1.3);opacity:0}}
+.pr-maths1 .preact{animation:pr-vanish 1.3s ease-in-out}@keyframes pr-vanish{0%,100%{opacity:1;transform:scale(1)}30%,60%{opacity:0;transform:scale(.3) rotate(180deg)}}
+.pet .fxpuff{transform-box:fill-box;transform-origin:center;animation:pr-puff 1s ease-out calc(var(--j) * .05s) both}@keyframes pr-puff{0%{transform:scale(0);opacity:0}30%{transform:scale(1.2);opacity:.9}100%{transform:scale(1.8);opacity:0}}
+.pr-maths2 .preact{animation:pr-blink .26s steps(2) 5}@keyframes pr-blink{50%{opacity:.25}}
+.pet .fxs{transform-box:fill-box;transform-origin:center;animation:pr-star 1.1s ease-out calc(var(--j) * .08s) both}@keyframes pr-star{0%{transform:scale(0) rotate(0);opacity:0}40%{transform:scale(calc(1.3 * var(--a))) rotate(90deg);opacity:1}100%{transform:translateY(12px) scale(.4) rotate(180deg);opacity:0}}
+.pr-dictee0 .preact{animation:pr-shake .18s ease-in-out 6}@keyframes pr-shake{25%{transform:rotate(calc(-9deg * var(--a)))}75%{transform:rotate(calc(9deg * var(--a)))}}
+.pet .fxwave{animation:pr-wave .9s ease-out calc(var(--j) * .15s) both}@keyframes pr-wave{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+.pr-dictee1 .preact{animation:pr-flap .2s ease-in-out 5}@keyframes pr-flap{50%{transform:translateY(calc(-6px * var(--a))) scale(1.08,.94)}}
+.pet .fxbubble{transform-box:fill-box;transform-origin:50% 100%;animation:pr-pop 1.2s ease-out both}@keyframes pr-pop{0%{transform:scale(0);opacity:0}20%{transform:scale(1.1);opacity:1}80%{transform:scale(1);opacity:1}100%{opacity:0}}
+.pr-dictee2 .preact{transform-origin:50% 50%;animation:pr-loop 1.1s ease-in-out}@keyframes pr-loop{0%{transform:none}25%{transform:translate(calc(8px * var(--a)),calc(-14px * var(--a))) rotate(-90deg)}50%{transform:translate(0,calc(-26px * var(--a))) rotate(-180deg)}75%{transform:translate(calc(-8px * var(--a)),calc(-14px * var(--a))) rotate(-270deg)}100%{transform:rotate(-360deg)}}
+.pet .fxnote{animation:pr-note 1.2s ease-out calc(var(--j) * .15s) both}@keyframes pr-note{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+.pr-geo0 .preact{transform-origin:50% 50%;animation:pr-roll 1s ease-in-out}@keyframes pr-roll{0%{transform:none}50%{transform:translateX(calc(14px * var(--a))) rotate(360deg)}100%{transform:translateX(0) rotate(720deg)}}
+.pet .fxdust{animation:pr-dust .8s ease-out calc(.1s + var(--j) * .06s) both}@keyframes pr-dust{0%{opacity:0;transform:none}30%{opacity:1}100%{opacity:0;transform:translate(-6px,-6px) scale(1.6)}}
+.pr-geo1 .preact{animation:pr-hide 1.3s ease-in-out}@keyframes pr-hide{0%,100%{transform:none}20%,65%{transform:scale(1.1,.55)}80%{transform:scale(.95,1.12)}}
+.pr-geo2 .preact{animation:pr-slide 1.3s ease-in-out}@keyframes pr-slide{0%,100%{transform:none}20%{transform:rotate(-80deg) translateY(4px)}60%{transform:translateX(calc(22px * var(--a))) rotate(-80deg) translateY(4px)}85%{transform:translateX(0) rotate(0)}}
+.pr-science0 .preact{animation:pr-spin .9s ease-in-out}@keyframes pr-spin{0%,100%{transform:scaleX(1)}25%{transform:scaleX(-.1)}50%{transform:scaleX(-1)}75%{transform:scaleX(.1)}}
+.pet .fxhoot{animation:pr-pop 1.1s ease-out both;transform-box:fill-box;transform-origin:0 100%}
+.pr-science1 .preact{animation:pr-zig 1.2s ease-in-out}@keyframes pr-zig{0%,100%{transform:none}15%{transform:translate(calc(-12px * var(--a)),-10px)}35%{transform:translate(calc(10px * var(--a)),-20px)}55%{transform:translate(calc(-10px * var(--a)),-14px)}75%{transform:translate(calc(12px * var(--a)),-6px)}}
+.pet .fxtrail{animation:pr-wave .9s ease-out calc(var(--j) * .1s) both}
+.pr-science2 .preact{animation:pr-rocket 1.4s cubic-bezier(.5,0,.5,1)}@keyframes pr-rocket{0%,100%{transform:none}10%{transform:scale(1.05,.9)}45%{transform:translateY(calc(-40px * var(--a)))}80%{transform:translateY(0) scale(1.08,.88)}90%{transform:translateY(-4px)}}
+.pet .fxsmoke{transform-box:fill-box;transform-origin:center;animation:pr-puff .9s ease-out calc(.1s + var(--j) * .07s) both}
+@media (prefers-reduced-motion:reduce){.pet .preact{animation-duration:.01s!important}}
 body.battle #mascot,body.nocorner #mascot{display:none}
 .mascot svg{display:block;width:100%;height:auto;overflow:visible}
 .mascot .bd,.mascot .shd,.mascot .lf,.mascot .arm,.mascot .eyes,.mascot .tear,.mascot .spk{transform-box:fill-box}
@@ -930,6 +955,20 @@ function sfx(name){try{actx=actx||new(window.AudioContext||window.webkitAudioCon
  else if(name==='bell'){[1318,1976,2637].forEach((f,i)=>note(f,i*.02,1.3,'sine',.08))}
  else if(name==='crack'){noise(0,.08,3000,1200,.35);noise(.1,.06,2500,900,.3);noise(.22,.1,2000,600,.3)}
  else if(name==='grow'){note(200,0,1.5,'sine',.08,900);note(300,.1,1.4,'triangle',.05,1350)}
+ // the familiars' sounds when she touches them
+ else if(name==='pet-flame'){noise(0,.7,500,180,.35);note(110,0,.5,'sawtooth',.04,70)}
+ else if(name==='pet-poof'){noise(0,.35,2500,600,.3);[1318,1568,2093].forEach((f,i)=>note(f,.5+i*.08,.25,'sine',.06))}
+ else if(name==='pet-twinkle'){[2093,2637,3136,2637,3520,4186].forEach((f,i)=>note(f,i*.09,.22,'sine',.06))}
+ else if(name==='pet-meow'){note(650,0,.18,'sawtooth',.05,900);note(900,.16,.35,'sawtooth',.05,520);note(500,.55,.15,'triangle',.04,700)}
+ else if(name==='pet-squawk'){note(900,0,.12,'square',.06,1400);note(1300,.14,.16,'square',.06,800);noise(.3,.15,2000,900,.12)}
+ else if(name==='pet-loop'){[523,659,784,988,1175,988].forEach((f,i)=>note(f,i*.12,.16,'square',.045))}
+ else if(name==='pet-roll'){noise(0,.6,300,1800,.18);note(240,.55,.15,'sine',.12,480)}
+ else if(name==='pet-hide'){note(400,0,.3,'sine',.14,150);note(200,.8,.25,'sine',.14,600)}
+ else if(name==='pet-slide'){noise(0,.9,3500,800,.15);note(700,0,.5,'sine',.06,300)}
+ else if(name==='pet-hoot'){note(420,0,.28,'sine',.18,380);note(420,.4,.4,'sine',.18,360)}
+ else if(name==='pet-buzz'){const o=actx.createOscillator(),g=actx.createGain(),l=actx.createOscillator(),lg=actx.createGain();o.type='sawtooth';o.frequency.value=220;l.frequency.value=9;lg.gain.value=30;l.connect(lg);lg.connect(o.frequency);
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.06,t0+.05);g.gain.setValueAtTime(.06,t0+.9);g.gain.exponentialRampToValueAtTime(.001,t0+1.1);o.connect(g);g.connect(actx.destination);o.start(t0);l.start(t0);o.stop(t0+1.15);l.stop(t0+1.15)}
+ else if(name==='pet-rocket'){noise(0,.7,200,3000,.3);note(150,0,.6,'sawtooth',.05,900);note(500,.9,.2,'sine',.12,250)}
  else if(name==='bigfanfare'){sfx('fanfare');[[784,1.2],[988,1.35],[1175,1.5],[1568,1.7]].forEach(([f,t])=>{note(f,t,.35,'square',.06);note(f,t,.4,'triangle',.1)});[784,988,1175,1568].forEach(f=>note(f,1.9,1.4,'triangle',.08))}
 }catch(e){}}
 
@@ -1288,7 +1327,35 @@ const PETNEW={
   ${g>1?`<rect x="7" y="-15" width="6" height="10" rx="2" fill="#E5484D" ${PS}/><path d="M8 -5 L10 0 L12 -5Z" fill="#F97316"/>${tinyStar(-12,-30,2.6,'#FDE047')}`:''}`};
 // The four first familiars keep their earlier drawings (petBase); the others are in PETNEW.
 function petGlyph(cat,i,stage){return i===0?petBase(cat,stage):(PETNEW[cat+':'+i]||(()=>''))(stage)}
-function petSVG(p,x){if(!p)return '';return `<g class="pet" transform="translate(${x||110} 156) scale(${p.stage>1?1.15:1})">${petGlyph(p.cat,p.i,p.stage)}</g>`}
+function petSVG(p,x){if(!p)return '';return `<g class="pet" data-p="${p.cat}:${p.i}:${p.stage}" transform="translate(${x||110} 156) scale(${p.stage>1?1.15:1})"><circle class="phit" cx="0" cy="-16" r="22" fill="none"/><g class="preact">${petGlyph(p.cat,p.i,p.stage)}</g></g>`}
+/* Touching her familiar (4.8, Glums' choices): each one has its own funny reaction and its own sound effect, no voice;
+   a grown familiar does the same, bigger. Everywhere it is drawn beside her, except during a fight. */
+const PET_FX={
+ 'maths:0':['flame',1.1],'maths:1':['poof',1.3],'maths:2':['twinkle',1.3],
+ 'dictee:0':['meow',1.1],'dictee:1':['squawk',1.2],'dictee:2':['loop',1.3],
+ 'geo:0':['roll',1.1],'geo:1':['hide',1.4],'geo:2':['slide',1.4],
+ 'science:0':['hoot',1.2],'science:1':['buzz',1.3],'science:2':['rocket',1.5]};
+const PS2='stroke="#2A2340" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"';
+function petFx(key,big){const n=big?2:1,star=(x,y,c,j)=>`<path class="fxs" style="--j:${j}" transform="translate(${x} ${y})" d="M0 -4 L1.2 -1.2 L4 0 L1.2 1.2 L0 4 L-1.2 1.2 L-4 0 L-1.2 -1.2 Z" fill="${c}"/>`;
+ if(key==='maths:0')return `<g class="fxflame" transform="translate(12 -18) scale(${big?1.6:1})"><path d="M0 0 Q8 -6 18 -2 Q12 0 20 4 Q10 4 16 9 Q6 6 0 2 Z" fill="#F97316" ${PS2}/><path d="M2 1 Q8 -2 13 0 Q9 2 12 5 Q6 4 2 2 Z" fill="#FDE047"/></g>`;
+ if(key==='maths:1')return Array.from({length:4*n},(_,j)=>`<circle class="fxpuff" style="--j:${j}" cx="${(j%4-1.5)*7}" cy="${-14-(j>3?10:0)}" r="${6+j%2*2}" fill="#C4B5FD" opacity=".9"/>`).join('')+star(0,-34,'#FDE047',2);
+ if(key==='maths:2')return Array.from({length:6*n},(_,j)=>star(Math.cos(j*1.05)*(16+j*2),-18+Math.sin(j*1.05)*(14+j),['#FDE047','#F472B6','#60A5FA'][j%3],j)).join('');
+ if(key==='dictee:0')return Array.from({length:3*n},(_,j)=>`<path class="fxwave" style="--j:${j}" d="M${12+j*5} -26 q5 8 0 16" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round"/><path class="fxwave" style="--j:${j}" d="M${-12-j*5} -26 q-5 8 0 16" fill="none" stroke="#F97316" stroke-width="2" stroke-linecap="round"/>`).join('');
+ if(key==='dictee:1')return `<g class="fxbubble" transform="translate(-4 -40) scale(${big?1.3:1})"><path d="M-18 -14 H18 Q22 -14 22 -10 V0 Q22 4 18 4 H4 L0 10 L-2 4 H-18 Q-22 4 -22 0 V-10 Q-22 -14 -18 -14 Z" fill="#fff" ${PS2}/><text x="0" y="-1.5" text-anchor="middle" font-size="10" font-weight="800" fill="#E5484D" font-family="system-ui,sans-serif">Bravo !</text></g>`;
+ if(key==='dictee:2')return Array.from({length:3*n},(_,j)=>`<g class="fxnote" style="--j:${j}" transform="translate(${-14+j*12} -30)"><path d="M0 0 V-9 L6 -11 V-2" fill="none" stroke="${['#A78BFA','#F472B6','#34D399'][j%3]}" stroke-width="1.8"/><circle cx="-1.6" cy="0" r="2.4" fill="${['#A78BFA','#F472B6','#34D399'][j%3]}"/><circle cx="4.4" cy="-2" r="2.4" fill="${['#A78BFA','#F472B6','#34D399'][j%3]}"/></g>`).join('');
+ if(key==='geo:0'||key==='geo:2')return Array.from({length:4*n},(_,j)=>`<circle class="fxdust" style="--j:${j}" cx="${-10-j*4}" cy="${-2-j%2*3}" r="${2.5+j%2}" fill="${key==='geo:2'?'#E0F2FE':'#E8D3B0'}" stroke="#2A2340" stroke-width=".6"/>`).join('');
+ if(key==='geo:1')return star(-12,-24,'#FDE047',3)+star(12,-28,'#FDE047',5);
+ if(key==='science:0')return `<g class="fxhoot"><text x="0" y="-40" text-anchor="middle" font-size="${big?12:9}" font-weight="800" fill="#7C5CBF" font-family="system-ui,sans-serif">hou hou !</text></g>`;
+ if(key==='science:1')return Array.from({length:5*n},(_,j)=>`<circle class="fxtrail" style="--j:${j}" cx="${-20+j*8}" cy="${-20+(j%2?-6:6)}" r="1.4" fill="#2A2340" opacity=".5"/>`).join('');
+ if(key==='science:2')return Array.from({length:5*n},(_,j)=>`<circle class="fxsmoke" style="--j:${j}" cx="${(j%3-1)*5}" cy="0" r="${3+j%2*2}" fill="${j%2?'#FDE68A':'#E5E7EB'}" ${PS2}/>`).join('');
+ return ''}
+function petReact(g){if(g.classList.contains('preacting'))return;const [cat,i,st]=(g.dataset.p||'').split(':'),key=cat+':'+i,R=PET_FX[key];if(!R)return;const big=+st>1;
+ const fx=document.createElementNS('http://www.w3.org/2000/svg','g');fx.setAttribute('class','pfx');fx.innerHTML=petFx(key,big);g.appendChild(fx);
+ g.classList.add('preacting','pr-'+cat+i);if(big)g.classList.add('pbig');sfx('pet-'+R[0]);if(big)setTimeout(()=>sfx('pet-'+R[0]),220);
+ setTimeout(()=>{g.classList.remove('preacting','pr-'+cat+i,'pbig');fx.remove()},R[1]*1000+(big?300:0))}
+// one listener for every familiar on every screen; it runs first, so touching the familiar does not press the button it sits in
+document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('g.pet[data-p]');if(!g)return;
+ if(document.body.classList.contains('battle')||g.closest('.arena,.reveal,.duel'))return;e.stopPropagation();e.preventDefault();petReact(g)},true);
 // Every familiar she has, and the one that follows her (devoirs.pet: {cat,i}; false = none).
 function myPets(){const l=[];Object.keys(PETS).forEach(cat=>{if(!CATS[cat])return;const st=gearState(cat);st.pets.forEach(i=>l.push({cat,i,stage:st.grown.includes(i)?2:1}))});return l}
 function myPet(){const ch=store.get('devoirs.pet',null);if(!ch)return null;return myPets().find(p=>p.cat===ch.cat&&p.i===ch.i)||null}
@@ -2799,9 +2866,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.7.0";
+const APP_RELEASE="4.8.0";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612190437";
+const APP_VERSION="202612190442";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

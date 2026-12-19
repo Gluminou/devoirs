@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.8.0",
+    "date": "2026-12-19",
+    "notes": [
+      "Familiers : en les touchant (partout sauf en combat), chacun a sa réaction et son bruitage : flamme, fumée magique, étoiles, looping, roulade, glissade, fusée... Plus grande quand il a grandi."
+    ]
+  },
+  {
     "version": "4.7.0",
     "date": "2026-12-19",
     "notes": [
