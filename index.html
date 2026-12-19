@@ -477,7 +477,7 @@ details.results:not([open]){padding-bottom:16px}
 .cathero{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .cathero .mascot{width:clamp(170px,36vw,240px)}
 .catline{margin:0;font-family:var(--display);font-weight:600;font-size:clamp(20px,4.5vw,26px)}
-.mstrip{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 10px;scroll-snap-type:x proximity;justify-content:safe center}
+.mstrip{position:relative;display:flex;gap:10px;overflow-x:auto;padding:6px 2px 10px;scroll-snap-type:x proximity;justify-content:safe center}
 .mstrip .ms{flex:none;width:92px;display:flex;flex-direction:column;align-items:center;gap:2px;scroll-snap-align:center;background:var(--paper);border-radius:14px;padding:6px}
 .mstrip .ms span{width:78px}.mstrip .ms svg{width:100%;height:auto}.mstrip .ms small{font-size:12px;font-weight:800;text-align:center;line-height:1.1}
 .mstrip .ms.got{background:color-mix(in srgb,var(--ok) 12%,var(--paper))}
@@ -734,6 +734,7 @@ body:has(.alb){padding-bottom:0}
 <script src="geo.js"></script>
 <script src="stickers.js"></script>
 <script src="decors.js"></script>
+<script src="monsters.js"></script>
 <script id="numwords">
 /* Numbers written out in words, for the number dictation.
    Kept inside the page (not in a separate file) so a cached old copy can never be paired with a newer page.
@@ -1726,7 +1727,10 @@ const HATS={fr:`<path d="M-27 -4 Q-30 -22 -4 -24 Q26 -24 28 -8 Q30 2 2 2 Q-26 2 
  zh:`<path d="M-38 2 L0 -28 L38 2 Q0 10 -38 2 Z" fill="#E9C46A" stroke="#2A2340" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-19 -13 L19 -13 M-28 -5 L28 -5" stroke="#B7892E" stroke-width="2"/><path d="M0 -28 L-6 3 M0 -28 L6 3" stroke="#B7892E" stroke-width="1.5"/>
   <circle cx="0" cy="-28" r="4" fill="#DC2626" stroke="#2A2340" stroke-width="2"/><path d="M-30 4 Q-34 16 -28 22 M-30 4 Q-24 14 -22 20" stroke="#DC2626" stroke-width="3" fill="none" stroke-linecap="round"/>`};
 const ROMAN=['II','III','IV','V','VI','VII','VIII','IX','X','XI'];
-const monsterName=(L,cat,lang)=>{const n=cat==='dictee'&&lang?DNAMES[dlc(lang)]:(MNAMES[cat]||MNAMES.maths);return n[Math.min(L,9)]+(L>9?' '+ROMAN[Math.min(L-10,9)]:'')};
+// monsters 11 to 43 come from monsters.js (window.MON2); after the 43rd, the last one comes back with a number
+const monsterName=(L,cat,lang)=>{const M=window.MON2;
+ if(M&&L>=10){const n=M.names[cat==='dictee'&&lang?dlc(lang):cat]||M.names[cat]||M.names.maths,j=Math.min(L-10,M.count-1);return n[j]+(L-10>=M.count?' '+ROMAN[Math.min(L-10-M.count,9)]:'')}
+ const n=cat==='dictee'&&lang?DNAMES[dlc(lang)]:(MNAMES[cat]||MNAMES.maths);return n[Math.min(L,9)]+(L>9?' '+ROMAN[Math.min(L-10,9)]:'')};
 const monScale=L=>(0.62+0.042*Math.min(L,9)).toFixed(2);
 let monUid=0;
 const OL='#2A2340',SW='stroke="#2A2340" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
@@ -1899,7 +1903,15 @@ const BODY_COL={maths:['#A78BFA','#8B5CF6','#C084FC','#7C3AED','#94A3B8','#64748
  dictee:['#2DD4BF','#14B8A6','#5EEAD4','#0D9488','#F59E0B','#EA580C','#0F766E','#115E59','#0D9488','#134E4A'],
  geo:['#EF4444','#9333EA','#22C55E','#15803D','#A8A29E','#78716C','#8B5CF6','#0D9488','#78716C','#57534E'],
  science:['#A3E635','#65A30D','#38BDF8','#0369A1','#22C55E','#15803D','#CBD5E1','#64748B','#F97316','#C2410C']};
-function monsterSVG(L,cat,lang){cat=BEAST[cat]?cat:'maths';const k=Math.min(L,9),stage=Math.floor(k/2),big=k%2===1,id='mg'+(++monUid);
+function monsterSVG(L,cat,lang){cat=BEAST[cat]?cat:'maths';const M=window.MON2,id='mg'+(++monUid);
+ if(M&&L>=10){const j=Math.min(L,9+M.count),r=M.draw(cat,j,id),more=L-j;
+  if(r){let body=r.body,defs=rg(id,r.col);
+   if(cat==='dictee'&&lang){const l=dlc(lang),[x,y,z]=r.hat;
+    defs+=`<filter id="${id}h" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="${DHUE[l]}"/></filter>`;
+    body=`<g filter="url(#${id}h)">${body}</g><g transform="translate(${x} ${y}) scale(${z}) rotate(-8)">${HATS[l]}</g>`}
+   return `<svg viewBox="-6 -14 172 172" class="mon"${more>0?` style="filter:hue-rotate(${more*35}deg)"`:''} aria-hidden="true"><defs>${defs}</defs>
+ <ellipse cx="80" cy="150" rx="${r.shadow||52}" ry="6" fill="rgba(0,0,0,.18)"/><g class="mb">${body}</g></svg>`}}
+ const k=Math.min(L,9),stage=Math.floor(k/2),big=k%2===1;
  const hue=L>9?` style="filter:hue-rotate(${(L-9)*35}deg)"`:'';
  let body=BEAST[cat][stage](id,big),defs=rg(id,BODY_COL[cat][k]);
  // a dictation monster of a given language: its own colours (an SVG filter, which Safari applies to SVG groups) and its hat
@@ -2480,10 +2492,12 @@ function statRow(icon,title,sub,s){const r=rate(s.last);
 /* ---------- the child's pages: a category, its exercises, its tests ---------- */
 // A category page: her character large in the middle, dressed for the category, the monsters beaten and the
 // ones still waiting in the shadows, then two big buttons: Exercice (practice) and Test (the fight).
+// each strip opens on the next monster to beat
+function stripsToNext(){document.querySelectorAll('.mstrip').forEach(s=>{if(s._done)return;s._done=1;const n=s.querySelector('.ms.next');if(n)s.scrollLeft=Math.max(0,n.offsetLeft-s.clientWidth/2+n.offsetWidth/2)})}
 function monstersStrip(cat,opt){opt=opt||{};const lang=opt.lang;
  // dictation: one row per language, each with its own monsters
  if(cat==='dictee'&&!lang)return dLangs().map(l=>`<p class="mlang">${LANGS[l].flag} ${esc(langTitle(l))} · ${nLevel(l)} battu${nLevel(l)>1?'s':''}</p>${monstersStrip(cat,{...opt,lang:l})}`).join('');
- const v=lang?nLevel(lang):wins(cat),n=Math.max(opt.min||6,v+(opt.ahead==null?3:opt.ahead));
+ const v=lang?nLevel(lang):wins(cat),n=Math.max(LADDER.length,v+1);setTimeout(stripsToNext,0);
  return `<div class="mstrip${opt.small?' small':''}">${Array.from({length:n},(_,L)=>L<v
   ?`<div class="ms got"><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`
   :L===v&&opt.go?`<button class="ms next" data-go="#${cat}/test${lang?'/'+lang:''}" aria-label="Combattre le prochain monstre"><span class="shadow">${monsterSVG(L,cat,lang)}</span><small>Le prochain !</small></button>`
@@ -2871,9 +2885,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.9.0";
+const APP_RELEASE="4.10.0";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612190447";
+const APP_VERSION="202612190449";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
