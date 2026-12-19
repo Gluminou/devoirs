@@ -851,12 +851,14 @@ function voiceFor(lang){const list=voicesFor(lang);if(!list.length)return null;
 // What the voice should say: a lone accented letter is read as its name ("a accent grave"), so "à" is said "a".
 const SAY_FIX={'à':'a','À':'a','où':'ou','Où':'ou'};
 function sayable(text){const t=plain(text).trim();return SAY_FIX[t]||t}
+// Everything read aloud is slowed by READ_PACE (4.19, Glums: « lis plus doucement »), on top of each call's own rate.
+const READ_PACE=.82;
 function speak(text,lang,rate=.8,voice){return new Promise(res=>{
  if(!hasTTS){res(false);return}
  const v=voice||voiceFor(lang);
  if(!v&&voices.length){res(false);return} // never let the browser fall back on a voice of another language
  try{speechSynthesis.cancel()}catch(e){}
- const t=sayable(text);window.__lastSpoken=plain(text);const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:lang;if(v)u.voice=v;u.rate=rate;
+ const t=sayable(text);window.__lastSpoken=plain(text);const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:lang;if(v)u.voice=v;u.rate=Math.max(.3,rate*READ_PACE);
  let done=false;const fin=ok=>{if(!done){done=true;res(ok)}};
  u.onend=()=>fin(true);
  // an online voice that fails (no network): retry once with the best voice installed on the device
@@ -3019,9 +3021,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.18.0";
+const APP_RELEASE="4.19.0";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612190545";
+const APP_VERSION="202612190546";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
