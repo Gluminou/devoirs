@@ -1,6 +1,6 @@
 {
-  "name": "Mes devoirs",
-  "short_name": "Devoirs",
+  "name": "Monstres Malins",
+  "short_name": "Monstres Malins",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

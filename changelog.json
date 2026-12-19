@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.0.0",
+    "date": "2026-12-19",
+    "notes": [
+      "Monstres Malins : nouveau nom, icône de l'app avec la tête de son personnage, nom du personnage, 12 familiers et 12 thèmes à choisir dans Mon personnage, chaussures et robes, un déblocage par victoire avec une animation par type, icônes dessinées, bandeau de synchronisation replié."
+    ]
+  },
+  {
     "version": "3.1.0",
     "date": "2026-12-18",
     "notes": [
