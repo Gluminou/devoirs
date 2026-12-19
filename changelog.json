@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.27.1",
+    "date": "2026-12-19",
+    "notes": [
+      "Accessoires de nouveau visibles sur son personnage (4.27.0 les cachait quand le nouveau look est éteint)"
+    ]
+  },
+  {
     "version": "4.27.0",
     "date": "2026-12-19",
     "notes": [

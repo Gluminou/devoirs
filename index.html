@@ -891,7 +891,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // « Nouveau look (essai) » (Espace parents, this device only): the art overhaul's vertical slice, drawn by newlook.js
 const newLook=()=>!!(window.NL&&store.get('devoirs-local.newlook',false));
-const eqd=(c,j,k)=>(newLook()&&NL.item(EQUIP[c][j][0],k))??EQUIP[c][j][k];
+const eqd=(c,j,k)=>{if(newLook()){const r=NL.item(EQUIP[c][j][0],k);if(r!=null)return r}return EQUIP[c][j][k]};
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const LANGS={'fr-FR':{name:'Français',flag:'🇫🇷'},'zh-CN':{name:'中文',sub:'zhōngwén · mandarin',flag:'🇨🇳'},'en-GB':{name:'English',flag:'🇬🇧'},'zh-HK':{name:'廣東話',sub:'cantonais',flag:'🇭🇰'}};
@@ -3352,9 +3352,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.27.0";
+const APP_RELEASE="4.27.1";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612191538";
+const APP_VERSION="202612191542";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
