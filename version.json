@@ -1,8 +1,8 @@
 {
-  "v": "202612191450",
-  "version": "4.26.0",
+  "v": "202612191455",
+  "version": "4.26.1",
   "date": "2026-12-19",
   "notes": [
-    "Thèmes : le bandeau et le sol passent au premier plan comme un cadre, la page leur laisse la place, rien n'est caché au repos"
+    "Accueil : les icônes des catégories reprennent leur taille d'avant"
   ]
 }
