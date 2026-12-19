@@ -1,8 +1,10 @@
 {
-  "v": "202612190446",
-  "version": "4.8.2",
+  "v": "202612190447",
+  "version": "4.9.0",
   "date": "2026-12-19",
   "notes": [
-    "Garde-robe : personnage en grand fixé en haut. Album : on fait défiler tous les stickers."
+    "Maths : une nouvelle grille de niveaux, au plus 3 nouveautés par niveau, du CP au CE2",
+    "Maths : les questions d'un niveau restent à ce niveau (2 sur 3 dans la nouvelle tranche, 1 sur 3 en révision proche)",
+    "Maths : un thème maîtrisé depuis longtemps ne donne plus qu'une question par test"
   ]
 }

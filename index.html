@@ -2159,64 +2159,68 @@ async function readRun(L){const all=[];L.sections.forEach((s,si)=>{if(s.kind!=='
    The 15 calculations of the day give more room to the themes where she makes the most mistakes. */
 const EMO=['🍎','⭐','🐟','🌸','🚗','🎈','🐞','🍓'];
 function frames(n,e){const f=[];for(let s=0;s<n;s+=10){const c=Math.min(10,n-s);f.push(`<div class="frame">${Array.from({length:10},(_,j)=>`<span>${j<c?e:''}</span>`).join('')}</div>`)}return `<div class="frames" aria-label="${n} objets">${f.join('')}</div>`}
-/* Maths monster levels: at each level some themes open, and the numbers grow. For each theme, the steps
-   [from level, biggest number]. Levels 0-9 cover the CP (numbers up to 100), 10-14 the CE1 (up to 1000, tables of
-   2, 5, 10, the time), 15 and after the CE2. There is no top level: past the last step the theme stays at its biggest.
-   The Test at level L mixes the open themes, with more questions where she makes mistakes. */
-const MSTEPS={count:[[0,10],[2,20],[5,30],[10,50]],add:[[0,5],[1,10],[3,20],[6,50],[8,100],[11,200],[14,1000]],
- next:[[0,10],[2,30],[4,69],[6,100],[10,200],[13,1000],[16,10000]],prev:[[1,10],[3,30],[5,69],[7,100],[11,1000],[16,10000]],
- compare:[[1,10],[3,20],[5,50],[7,100],[10,1000],[15,10000]],formes:[[1,0]],sub:[[2,5],[3,10],[5,20],[8,50],[11,100],[14,1000]],
- double:[[2,5],[4,10],[7,20],[11,50],[14,100]],comp:[[3,5],[4,10],[12,100]],trou:[[4,10],[6,20],[10,50],[13,100]],
- monnaie:[[4,8],[6,12],[8,15]],soustrou:[[5,10],[7,20],[11,50],[14,100]],droite:[[5,10],[7,20]],saut:[[6,20],[8,40],[9,100]],
- probleme:[[6,10],[8,20],[11,50],[14,100]],rendu:[[7,10],[8,15],[9,19]],moitie:[[8,10],[11,20],[15,100]],heure:[[10,1],[12,2],[15,3],[17,4]],
- centaines:[[10,999],[16,9999]],mult:[[11,1],[12,2],[13,3],[15,4],[16,5],[17,6],[18,7],[19,8],[20,9]],dizaines:[[3,39],[5,69],[7,99]]};
+/* Maths monster levels (4.9, one grid decided with Glums): at each level at most 3 new things, a theme that opens or
+   a range that grows ("the numbers" = counting, before/after, comparing, tens and hundreds, on the same milestones as
+   the dictation: 10, 20, 30, 50, 69, 79, 100, 200, 500, 1000...). Calculations follow a little behind reading the
+   numbers. For each theme, the steps [from level, biggest number]. Levels 0-11 cover the CP (up to 100), 12-21 the
+   CE1 (up to 1000, tables of 2, 5, 10, the time), 22 and after the CE2. No top level: past its last step a theme stays.
+   Each question has a floor: 2 out of 3 are drawn above the theme's previous step (the new part), 1 out of 3 in the
+   whole range, as review. The Test at level L mixes the open themes, with more questions where she makes mistakes;
+   a theme mastered and left behind for 5 levels gives at most one question. */
+const MSTEPS={count:[[0,10],[2,20],[4,30],[6,50],[8,69],[10,79],[11,100]],next:[[0,10],[2,20],[4,30],[6,50],[8,69],[10,79],[11,100],[13,200],[15,500],[17,1000],[22,2000],[24,5000],[26,10000]],add:[[0,5],[1,10],[3,20],[6,30],[9,50],[11,100],[16,200],[19,500],[21,1000]],prev:[[1,10],[2,20],[4,30],[6,50],[8,69],[10,79],[11,100],[13,200],[15,500],[17,1000],[22,2000],[24,5000],[26,10000]],compare:[[1,10],[2,20],[4,30],[6,50],[8,69],[10,79],[11,100],[13,200],[15,500],[17,1000],[22,2000],[24,5000],[26,10000]],formes:[[2,0]],sub:[[2,5],[4,10],[7,20],[10,30],[13,50],[18,100],[23,200],[25,1000]],comp:[[3,10],[15,100]],double:[[3,5],[5,10],[12,20],[20,50],[23,100]],dizaines:[[4,30],[6,50],[8,69],[10,79],[11,99]],trou:[[5,10],[8,20],[11,50],[19,100]],monnaie:[[5,5],[8,10],[14,15]],droite:[[6,10],[9,20]],soustrou:[[7,10],[14,20],[21,50],[24,100]],probleme:[[7,10],[10,20],[16,50],[22,100]],saut:[[9,20],[12,40],[18,100]],rendu:[[12,10],[17,15],[20,19]],centaines:[[13,200],[15,500],[17,999],[22,2000],[24,5000],[26,9999]],heure:[[14,1],[17,2],[20,3],[23,4]],moitie:[[15,10],[21,20],[25,100]],mult:[[16,1],[18,2],[19,3],[22,4],[24,5],[25,6],[26,7],[27,8],[28,9]]};
 const firstLevel=t=>(MSTEPS[t]||[[0]])[0][0];
+// Floor of a question at step j of a theme: 2 times out of 3 the biggest number of the step before (the new part),
+// otherwise the one of two steps before (review, never back to the very first numbers). 0 in the first steps.
+const stepFloor=(t,j)=>{const st=MSTEPS[t];if(!st||j<1)return 0;return Math.random()<2/3?st[j-1][1]:j>=2?st[j-2][1]:0};
+const stepAt=(t,L)=>{const st=MSTEPS[t]||[[0,10]];let j=0;st.forEach(([l],k)=>{if(l<=L)j=k});return j};
+// Mastered and left behind: the theme's last step is 5 levels back or more, and 80 % right over its last answers.
+const mastered=(t,L)=>{const st=MSTEPS[t];if(!st||st[st.length-1][0]>L-5)return false;const s=statOf(mKey(t));return s.t>=5&&rate(s.last)>=.8};
 // Biggest number of a theme at level L (at least its first step, for the exercises).
 function maxAt(t,L){const st=MSTEPS[t];if(!st)return 10;let m=st[0][1];st.forEach(([l,v])=>{if(l<=L)m=v});return m}
 const TABLES=[2,5,10,3,4,6,7,8,9],HOURS=['les heures pile','et demie','et quart','toutes les 5 minutes'];
 function lvlText(type,m){return type==='formes'?'':type==='mult'?`tables de ${TABLES.slice(0,m).join(', ')}`:type==='heure'?HOURS.slice(0,m).join(', '):type==='moitie'?`moitiés jusqu'à ${m}`:type==='comp'?`faire ${m}`:type==='rendu'?`prix jusqu'à ${m} €`:type==='monnaie'?`jusqu'à ${m} €`:`jusqu'à ${m}`}
 const GEN={
- add:m=>{const a=rnd(0,m),b=rnd(0,m-a);return{q:`${a} + ${b} = ?`,a:a+b,k:`${a}+${b}`,calc:[`${a} + ${b} = `,a+b,'']}},
- sub:m=>{const a=rnd(1,m),b=rnd(0,a);return{q:`${a} − ${b} = ?`,a:a-b,k:`${a}-${b}`,calc:[`${a} − ${b} = `,a-b,''],why:`Vérifie : ${a-b} + ${b} = ${a}.`}},
- comp:m=>{const a=m>=100?5*rnd(0,m/5):rnd(0,m);return{q:`${a} + ? = ${m}`,a:m-a,k:a,l:`Combien pour faire ${m} ?`,calc:[`${a} + `,m-a,` = ${m}`],why:`De ${a} à ${m}, il manque ${m-a}.`}},
- count:m=>{const n=rnd(1,m),t=Math.floor(n/10),u=n%10;return{html:frames(n,pick(EMO)),a:n,k:n,l:'Combien y en a-t-il ?',
+ add:(m,lo=0)=>{let a,b;if(lo>0){const c=rnd(lo+1,m);a=rnd(1,c-1);b=c-a}else{a=rnd(0,m);b=rnd(0,m-a)}return{q:`${a} + ${b} = ?`,a:a+b,k:`${a}+${b}`,calc:[`${a} + ${b} = `,a+b,'']}},
+ sub:(m,lo=0)=>{const a=rnd(Math.max(1,lo+1),m),b=lo>0?rnd(1,a-1):rnd(0,a);return{q:`${a} − ${b} = ?`,a:a-b,k:`${a}-${b}`,calc:[`${a} − ${b} = `,a-b,''],why:`Vérifie : ${a-b} + ${b} = ${a}.`}},
+ comp:m=>{const a=m>=100?5*rnd(1,m/5-1):rnd(1,m-1);return{q:`${a} + ? = ${m}`,a:m-a,k:a,l:`Combien pour faire ${m} ?`,calc:[`${a} + `,m-a,` = ${m}`],why:`De ${a} à ${m}, il manque ${m-a}.`}},
+ count:(m,lo=0)=>{const n=rnd(Math.max(1,lo+1),m),t=Math.floor(n/10),u=n%10;return{html:frames(n,pick(EMO)),a:n,k:n,l:'Combien y en a-t-il ?',
   calc:n<10?['',n,'']:[`${Array(t).fill(10).join(' + ')}${u?' + '+u:''} = `,n,''],why:n<10?'Compte les cases une par une.':'Chaque boîte pleine fait 10.'}},
- compare:m=>{const a=rnd(0,m),b=Math.random()<.15?a:rnd(0,m),s=a<b?'<':a>b?'>':'=';return{q:`${a} ? ${b}`,a:s,k:`${a}?${b}`,cmp:1,l:'Plus petit, plus grand ou pareil ?',
+ compare:(m,lo=0)=>{const a=rnd(lo,m),b=Math.random()<.15?a:rnd(lo,m),s=a<b?'<':a>b?'>':'=';return{q:`${a} ? ${b}`,a:s,k:`${a}?${b}`,cmp:1,l:'Plus petit, plus grand ou pareil ?',
   calc:[`${a} `,s,` ${b}`],why:a<b?`${a} est plus petit que ${b}.`:a>b?`${a} est plus grand que ${b}.`:'Les deux nombres sont pareils.'}},
- next:m=>{const a=rnd(0,m-1);return{q:`${a} → ?`,a:a+1,k:a,l:'Le nombre juste après',calc:[`${a} → `,a+1,''],why:`Après ${a}, on dit ${a+1}.`}},
- prev:m=>{const a=rnd(1,m);return{q:`? → ${a}`,a:a-1,k:a,l:'Le nombre juste avant',calc:['',a-1,` → ${a}`],why:`Juste avant ${a}, il y a ${a-1}.`}},
- double:m=>{const a=rnd(1,m);return{q:`${a} + ${a} = ?`,a:2*a,k:a,l:'Le double',calc:[`${a} + ${a} = `,2*a,'']}},
- trou:m=>{const c=rnd(2,m),a=rnd(0,c),b=c-a;return Math.random()<.5
+ next:(m,lo=0)=>{const a=rnd(Math.min(lo,m-1),m-1);return{q:`${a} → ?`,a:a+1,k:a,l:'Le nombre juste après',calc:[`${a} → `,a+1,''],why:`Après ${a}, on dit ${a+1}.`}},
+ prev:(m,lo=0)=>{const a=rnd(Math.max(1,lo+1),m);return{q:`? → ${a}`,a:a-1,k:a,l:'Le nombre juste avant',calc:['',a-1,` → ${a}`],why:`Juste avant ${a}, il y a ${a-1}.`}},
+ double:(m,lo=0)=>{const a=rnd(Math.max(1,lo+1),m);return{q:`${a} + ${a} = ?`,a:2*a,k:a,l:'Le double',calc:[`${a} + ${a} = `,2*a,'']}},
+ trou:(m,lo=0)=>{const c=rnd(Math.max(2,lo+1),m),a=lo>0?rnd(1,c-1):rnd(0,c),b=c-a;return Math.random()<.5
   ?{q:`${a} + ? = ${c}`,a:b,k:`${a}+?=${c}`,l:'Complète l\'addition à trou',calc:[`${a} + `,b,` = ${c}`],why:`De ${a} à ${c}, il manque ${b}.`}
   :{q:`? + ${b} = ${c}`,a:a,k:`?+${b}=${c}`,l:'Complète l\'addition à trou',calc:['',a,` + ${b} = ${c}`],why:`${c} − ${b} = ${a}.`}},
- dizaines:m=>{const n=rnd(11,Math.max(11,m)),t=Math.floor(n/10),u=n%10,calc=[`${t} dizaine${t>1?'s':''} = ${t*10}, puis ${t*10} + ${u} = `,n,''];
+ dizaines:(m,lo=0)=>{const n=rnd(Math.max(11,lo+1),Math.max(11,m)),t=Math.floor(n/10),u=n%10,calc=[`${t} dizaine${t>1?'s':''} = ${t*10}, puis ${t*10} + ${u} = `,n,''];
   if(Math.random()<.35)return{q:`${t} dizaine${t>1?'s':''} et ${u} unité${u>1?'s':''} = ?`,a:n,k:'t'+n,l:'Quel nombre ?',calc};
   return{html:`<div class="blocks" aria-label="${t} dizaines et ${u} unités">${'<span class="rod"></span>'.repeat(t)}<span class="units">${'<span class="cube"></span>'.repeat(u)}</span></div>`,a:n,k:n,l:'Combien de dizaines et d\'unités ? Écris le nombre.',calc,why:'Une barre = 10, un cube = 1.'}},
- monnaie:m=>{const purse=[5,2,2,2,1,1,1,1].filter(v=>v<=m||v===1),max=purse.reduce((a,b)=>a+b,0),t=rnd(2,Math.min(m,max));
+ monnaie:(m,lo=0)=>{const purse=[5,2,2,2,1,1,1,1].filter(v=>v<=m||v===1),max=purse.reduce((a,b)=>a+b,0),top=Math.min(m,max),t=rnd(Math.min(top,Math.max(2,lo+1)),top);
   let need=t;const parts=[];purse.forEach(v=>{if(v<=need){need-=v;parts.push(v)}});
   return{money:{target:t,purse},a:t,k:'€'+t,unit:' €',l:`Fais ${t} € avec les pièces et le billet`,calc:[parts.length>1?parts.join(' + ')+' = ':'',t,' €'],why:'Additionne la valeur de chaque pièce que tu touches.'}},
- probleme:m=>{const P=[
+ probleme:(m,lo=0)=>{const P=[
    (a,b)=>[`Il y a ${a} passagers dans le bus. À l'arrêt, ${b} personnes descendent. Combien reste-t-il de personnes dans le bus ?`,'-','Des personnes descendent : on enlève.'],
    (a,b)=>[`Il y a ${a} oiseaux sur l'arbre. ${b} s'envolent. Combien d'oiseaux restent sur l'arbre ?`,'-','Des oiseaux partent : on enlève.'],
    (a,b)=>[`Lola a ${a} billes. Amine lui en donne ${b}. Combien de billes a Lola maintenant ?`,'+','Lola en reçoit : on ajoute.'],
    (a,b)=>[`Mamie a fait ${a} crêpes. Elle en fait encore ${b}. Combien de crêpes y a-t-il en tout ?`,'+','Il y en a encore : on ajoute.'],
    (a,b)=>[`Dans la classe, il y a ${a} filles et ${b} garçons. Combien d'enfants y a-t-il ?`,'+','On réunit les filles et les garçons : on ajoute.']];
-  const j=rnd(0,P.length-1),sub=j<2,a=sub?rnd(3,m):rnd(1,m-1),b=sub?rnd(1,a-1):rnd(1,m-a),[txt,op,why]=P[j](a,b),ans=sub?a-b:a+b;
+  const j=rnd(0,P.length-1),sub=j<2,a=sub?rnd(Math.max(3,lo+1),m):rnd(1,m-1),b=sub?rnd(1,a-1):rnd(Math.max(1,lo+1-a),m-a),[txt,op,why]=P[j](a,b),ans=sub?a-b:a+b;
   return{html:`<p class="pb">${esc(txt)}</p>`,say:txt,a:ans,k:j+'-'+a+'-'+b,l:'Fais un dessin dans ta tête, puis écris la réponse.',calc:[`${a} ${op==='-'?'−':'+'} ${b} = `,ans,''],why}},
- soustrou:m=>{const a=rnd(2,m),c=rnd(0,a-1);return{q:`${a} − ? = ${c}`,a:a-c,k:`${a}-?=${c}`,l:'Complète la soustraction',calc:[`${a} − `,a-c,` = ${c}`],why:`Vérifie : ${c} + ${a-c} = ${a}.`}},
- droite:m=>{const a=rnd(2,m),b=rnd(1,a),hops=[];for(let x=a-1;x>=a-b;x--)hops.push(x);
+ soustrou:(m,lo=0)=>{const a=rnd(Math.max(2,lo+1),m),c=rnd(0,a-1);return{q:`${a} − ? = ${c}`,a:a-c,k:`${a}-?=${c}`,l:'Complète la soustraction',calc:[`${a} − `,a-c,` = ${c}`],why:`Vérifie : ${c} + ${a-c} = ${a}.`}},
+ droite:(m,lo=0)=>{const a=rnd(Math.max(2,lo+1),m),b=rnd(1,a),hops=[];for(let x=a-1;x>=a-b;x--)hops.push(x);
   return{q:`${a} − ${b} = ?`,html:`<div class="q" id="qq">${a} − ${b} = ?</div>${numberLine(m,a)}`,a:a-b,k:`${a}-${b}`,l:'Pars de '+a+' et recule de '+b+' sur la droite',
    calc:[`${a} − ${b} = `,a-b,''],why:b<=8?`Pars de ${a} et recule : ${hops.join(', ')}.`:`Pars de ${a} et recule de ${b} petits bonds.`}},
- saut:m=>{const st=2*rnd(0,Math.max(0,Math.floor((m-6)/2))),seq=[st,st+2,st+4,st+6],h=rnd(1,3),show=seq.map((x,j)=>j===h?'?':x).join(', ');
+ saut:(m,lo=0)=>{const hi=Math.max(0,Math.floor((m-6)/2)),st=2*rnd(Math.min(hi,Math.max(0,Math.ceil((lo-5)/2))),hi),seq=[st,st+2,st+4,st+6],h=rnd(1,3),show=seq.map((x,j)=>j===h?'?':x).join(', ');
   return{q:show,a:seq[h],k:show,l:'Compte de 2 en 2',calc:[seq.slice(0,h).join(', ')+', ',seq[h],h<3?', '+seq.slice(h+1).join(', '):''],why:'On ajoute 2 à chaque fois.'}},
- rendu:m=>{const p=rnd(2,Math.min(m,19)),pay=p<10?[10]:p<15?[10,5]:[20],tot=pay.reduce((a,b)=>a+b,0);if(tot===p)return GEN.rendu(m);const toy=pick(['🧸','🪣','🎈','🚗','🪀','🧩','⚽']);
+ rendu:(m,lo=0)=>{const top=Math.min(m,19),p=rnd(Math.min(top,Math.max(2,lo+1)),top),pay=p<10?[10]:p<15?[10,5]:[20],tot=pay.reduce((a,b)=>a+b,0);if(tot===p)return GEN.rendu(m,lo);const toy=pick(['🧸','🪣','🎈','🚗','🪀','🧩','⚽']);
   const txt=`Le jouet coûte ${p} euros. Tu paies avec ${pay.map(b=>'un billet de '+b+' euros').join(' et ')}. Combien le vendeur te rend-il ?`;
   return{html:`<div class="shop"><span class="toy">${toy}</span><span class="tag">${p} €</span><span class="paid">${pay.map(b=>`<span class="bill b${b}">${b} €</span>`).join('')}</span></div><p class="pb">${esc(txt.replace(/ euros/g,' €'))}</p>`,
    say:txt,a:tot-p,k:p+'/'+tot,unit:' €',l:'Rendre la monnaie',calc:[`${tot} − ${p} = `,tot-p,' €'],why:`Tu as donné ${tot} €, le jouet coûte ${p} € : de ${p} à ${tot}, il manque ${tot-p}.`}},
- mult:m=>{const t=pick(TABLES.slice(0,Math.max(1,m))),b=rnd(1,10);return{q:`${b} × ${t} = ?`,a:b*t,k:`${b}x${t}`,l:`La table de ${t}`,calc:[`${b} × ${t} = `,b*t,''],why:b<=5?`${Array(b).fill(t).join(' + ')} = ${b*t}.`:`${b} fois ${t}, c'est ${(b-1)*t} + ${t} = ${b*t}.`}},
- moitie:m=>{const a=2*rnd(1,Math.max(1,Math.floor(m/2)));return{q:`La moitié de ${a} = ?`,a:a/2,k:'h'+a,l:'Partage en deux parts égales',calc:[`${a} ÷ 2 = `,a/2,''],why:`${a/2} + ${a/2} = ${a}.`}},
- centaines:m=>{const n=rnd(100,m),c=Math.floor(n/100),d=Math.floor(n/10)%10,u=n%10;return{q:`${c} centaine${c>1?'s':''}, ${d} dizaine${d>1?'s':''} et ${u} unité${u>1?'s':''} = ?`,a:n,k:'c'+n,l:'Quel nombre ?',calc:[`${c*100} + ${d*10} + ${u} = `,n,''],why:'Une centaine = 100, une dizaine = 10.'}},
- heure:m=>{const h=rnd(1,12),opts=[[0],[0,30],[0,15,30,45],Array.from({length:12},(_,j)=>j*5)][Math.min(4,Math.max(1,m))-1],mm=pick(opts),f=(H,M)=>`${H} h${M?' '+String(M).padStart(2,'0'):''}`;
+ mult:(m,lo=0)=>{const t=pick(TABLES.slice(lo>0&&lo<m?lo:0,Math.max(1,m))),b=rnd(1,10);return{q:`${b} × ${t} = ?`,a:b*t,k:`${b}x${t}`,l:`La table de ${t}`,calc:[`${b} × ${t} = `,b*t,''],why:b<=5?`${Array(b).fill(t).join(' + ')} = ${b*t}.`:`${b} fois ${t}, c'est ${(b-1)*t} + ${t} = ${b*t}.`}},
+ moitie:(m,lo=0)=>{const hi=Math.max(1,Math.floor(m/2)),a=2*rnd(Math.min(hi,Math.floor(lo/2)+1),hi);return{q:`La moitié de ${a} = ?`,a:a/2,k:'h'+a,l:'Partage en deux parts égales',calc:[`${a} ÷ 2 = `,a/2,''],why:`${a/2} + ${a/2} = ${a}.`}},
+ centaines:(m,lo=0)=>{const n=rnd(Math.max(100,lo+1),m),c=Math.floor(n/100),d=Math.floor(n/10)%10,u=n%10;return{q:`${c} centaine${c>1?'s':''}, ${d} dizaine${d>1?'s':''} et ${u} unité${u>1?'s':''} = ?`,a:n,k:'c'+n,l:'Quel nombre ?',calc:[`${c*100} + ${d*10} + ${u} = `,n,''],why:'Une centaine = 100, une dizaine = 10.'}},
+ heure:(m,lo=0)=>{const H=[[0],[0,30],[0,15,30,45],Array.from({length:12},(_,j)=>j*5)],k=Math.min(4,Math.max(1,m))-1,fresh=lo>0&&lo<=k?H[k].filter(x=>!H[lo-1].includes(x)):[],h=rnd(1,12),opts=fresh.length?fresh:H[k],mm=pick(opts),f=(H,M)=>`${H} h${M?' '+String(M).padStart(2,'0'):''}`;
   const ans=f(h,mm),alt=shuffle([f(h%12+1,mm),f(h,(mm+30)%60),f(h===1?12:h-1,mm),f(h,(mm+15)%60)]);const ch=[...new Set([ans,...alt])].slice(0,4);
   return{html:clockSVG(h,mm),choices:shuffle(ch),a:ans,k:'t'+h+':'+mm,l:'Quelle heure est-il ?',calc:['Il est ',ans,''],why:'La petite aiguille montre les heures, la grande les minutes.'}},
  formes:()=>{const kinds=['carré','rectangle','triangle','cercle'],kd=pick(kinds),W={carré:'4 côtés tous pareils.',rectangle:'4 côtés : 2 longs et 2 courts.',triangle:'3 côtés et 3 pointes.',cercle:'Tout rond, sans aucun coin.'};
@@ -2242,22 +2246,23 @@ const mMax=e=>maxAt(e.type,level('maths'));
 // so the list of the day and the mistakes to see again stay light in the synced data.
 function seeded(seed){let h=2166136261;for(const c of String(seed)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}
  return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
-const spec=e=>({t:e.type,m:mMax(e),s:Math.floor(Math.random()*1e9)});
+const spec=e=>{const L=level('maths');return{t:e.type,m:mMax(e),lo:stepFloor(e.type,stepAt(e.type,L)),s:Math.floor(Math.random()*1e9)}};
 
 function make(sp){if(!GEN[sp.t])return null;const real=Math.random;Math.random=seeded('q'+sp.s);let q;
- try{q=GEN[sp.t](sp.m)}finally{Math.random=real}
- const e=exList().find(x=>x.type===sp.t);q.type=sp.t;q.spec={t:sp.t,m:sp.m,s:sp.s};q.cat=e?e.title:'';q.icon=MICON[sp.t]||'➕';if(sp.r)q.recycled=sp.r;return q}
+ try{q=GEN[sp.t](sp.m,Math.min(sp.lo||0,sp.m-1))}finally{Math.random=real}
+ const e=exList().find(x=>x.type===sp.t);q.type=sp.t;q.spec={t:sp.t,m:sp.m,s:sp.s};if(sp.lo)q.spec.lo=sp.lo;q.cat=e?e.title:'';q.icon=MICON[sp.t]||'➕';if(sp.r)q.recycled=sp.r;return q}
 const recycledSpecs=(filter,n)=>missDue(MMISS,filter,n).map(x=>Object.assign({},x.spec,{r:x.id}));
 
 /* The maths Test: 15 questions, up to 4 missed in earlier tests (from the next day), then one question per theme,
    drawn with more weight where she gets the most wrong (and where there are few answers yet). A new list each time. */
 const TEST_N=15;
 function buildTest(L){const ex=exList().filter(e=>firstLevel(e.type)<=L);if(!ex.length)return[];
- const sp=recycledSpecs(x=>ex.some(e=>e.type===x.spec.t),4).map(x=>Object.assign(x,{m:Math.min(x.m,maxAt(x.t,L))}));
+ const sp=recycledSpecs(x=>ex.some(e=>e.type===x.spec.t),4).map(x=>Object.assign(x,{m:Math.min(x.m,maxAt(x.t,L))},x.lo>=Math.min(x.m,maxAt(x.t,L))?{lo:0}:{}));
  const w=e=>{const s=statOf(mKey(e.type)),r=rate(s.last);return s.t<5?2.5:1+4*(1-r)};
- let pool=ex.slice();
- while(sp.length<TEST_N){if(!pool.length)pool=ex.slice();const tot=pool.reduce((a,e)=>a+w(e)*(firstLevel(e.type)===L?1.5:1),0);let x=Math.random()*tot,j=0;
-  for(;j<pool.length-1;j++){x-=w(pool[j])*(firstLevel(pool[j].type)===L?1.5:1);if(x<=0)break}sp.push(spec(pool[j]));pool.splice(j,1)}
+ const capped=new Set(ex.filter(e=>mastered(e.type,L)).map(e=>e.type)),used=new Set(sp.map(x=>x.t));
+ const fresh=()=>ex.filter(e=>!(capped.has(e.type)&&used.has(e.type)));let pool=fresh(),guard=0;
+ while(sp.length<TEST_N&&guard++<200){if(!pool.length)pool=fresh();if(!pool.length)break;const tot=pool.reduce((a,e)=>a+w(e)*(firstLevel(e.type)===L?1.5:1),0);let x=Math.random()*tot,j=0;
+  for(;j<pool.length-1;j++){x-=w(pool[j])*(firstLevel(pool[j].type)===L?1.5:1);if(x<=0)break}if(capped.has(pool[j].type)&&used.has(pool[j].type)){pool.splice(j,1);continue}sp.push(spec(pool[j]));used.add(pool[j].type);pool.splice(j,1)}
  return shuffle(sp).map(make).filter(Boolean)}
 const dailyKey=d=>'devoirs.daily.'+d;
 
@@ -2279,7 +2284,7 @@ function maths(b,c){
  let E=exList().find(x=>x.id===c);if(!E)return go('#maths/exercice');header(E.title,'#maths/exercice');
  const N=(C.maths||{}).count||10,qs=[],seen=new Set();let guard=0;
  const step=mStep(E.type),m=mStepMax(E.type,step);E=Object.assign({},E,{step});
- while(qs.length<N&&guard++<500){const q=make({t:E.type,m,s:Math.floor(Math.random()*1e9)});if(seen.has(q.k)&&guard<400)continue;seen.add(q.k);qs.push(q)}
+ while(qs.length<N&&guard++<500){const q=make({t:E.type,m,lo:stepFloor(E.type,step),s:Math.floor(Math.random()*1e9)});if(seen.has(q.k)&&guard<400)continue;seen.add(q.k);qs.push(q)}
  runMaths(E,qs,false)}
 
 // test: the answers count (results, levels, mistakes to see again); otherwise it is practice.
@@ -2772,7 +2777,7 @@ const MCOMP=[
  {t:'Grandeurs et mesures : monnaie, heure',types:['monnaie','rendu','heure'],ref:'Monnaie en euros dès le CP ; lecture de l\'heure au CE1.'},
  {t:'Espace et géométrie : les formes',types:['formes'],ref:'CP : reconnaître carré, rectangle, triangle, cercle.'},
  {t:'Multiplication (CE1, CE2)',types:['mult'],ref:'CE1 : tables de 2, 5 et 10 ; CE2 : les autres tables.'}];
-const BAND=(c,L)=>c==='maths'?(L<=9?'CP':L<=14?'CE1':'CE2'):c==='geo'?(L<=9?'CP':'CE1-CE2'):c==='science'?(L<=5?'CP':L<=9?'CE1':'CE2'):'';
+const BAND=(c,L)=>c==='maths'?(L<=11?'CP':L<=21?'CE1':'CE2'):c==='geo'?(L<=9?'CP':'CE1-CE2'):c==='science'?(L<=5?'CP':L<=9?'CE1':'CE2'):'';
 const dBand=r=>r[1]<=100?'CP':r[1]<=1000?'CE1':'CE2';
 function mergeStats(keys){const out={t:0,ok:0,last:'',hist:[]};keys.forEach(k=>{const s=statOf(k);out.t+=s.t;out.ok+=s.ok;out.last=(out.last+s.last).slice(-30);
  s.hist.forEach(h=>{let e=out.hist.find(x=>x.id===h.id);if(!e){e={id:h.id,t:0,ok:0};out.hist.push(e)}e.t+=h.t;e.ok+=h.ok})});out.hist.sort((a,b)=>a.id<b.id?-1:1);return out}
@@ -2866,9 +2871,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.8.2";
+const APP_RELEASE="4.9.0";
 const APP_DATE="2026-12-19";
-const APP_VERSION="202612190446";
+const APP_VERSION="202612190447";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

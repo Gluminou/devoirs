@@ -1,5 +1,14 @@
 [
   {
+    "version": "4.9.0",
+    "date": "2026-12-19",
+    "notes": [
+      "Maths : une nouvelle grille de niveaux, au plus 3 nouveautés par niveau, du CP au CE2",
+      "Maths : les questions d'un niveau restent à ce niveau (2 sur 3 dans la nouvelle tranche, 1 sur 3 en révision proche)",
+      "Maths : un thème maîtrisé depuis longtemps ne donne plus qu'une question par test"
+    ]
+  },
+  {
     "version": "4.8.2",
     "date": "2026-12-19",
     "notes": [
