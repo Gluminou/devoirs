@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.45.1",
+    "date": "2026-12-20",
+    "notes": [
+      "Premier lancement : classes CP et CE1 seulement pour l'instant, le combat d'essai ne dépasse pas la fin du CE1"
+    ]
+  },
+  {
     "version": "4.45.0",
     "date": "2026-12-20",
     "notes": [

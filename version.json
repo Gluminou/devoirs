@@ -1,8 +1,8 @@
 {
-  "v": "202612201551",
-  "version": "4.45.0",
+  "v": "202612201552",
+  "version": "4.45.1",
   "date": "2026-12-20",
   "notes": [
-    "Accueil réorganisé : ton personnage en premier, puis six tuiles (Moi, Ma garde-robe, Mes familiers, Mon bestiaire, Mes thèmes, Mes stickers)"
+    "Premier lancement : classes CP et CE1 seulement pour l'instant, le combat d'essai ne dépasse pas la fin du CE1"
   ]
 }

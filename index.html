@@ -3699,7 +3699,8 @@ function sendHomework(){header('Envoyer des devoirs','#');
    The mascot (art/guide/mascotte.webp, GUIDE) speaks with the device's voice; a tap on it says it again. */
 // poses: wave (hello), point (shows where to tap), cheer (bravo), think; a pose not drawn yet falls back to wave
 const GUIDE={name:'Gribouille',poses:['wave','point','cheer','think'],img:p=>'art/guide/'+(GUIDE.poses.includes(p)?p:'wave')+'.webp?v=1'};
-const GRADES=[['CP','CP'],['CE1','CE1'],['CE2','CE2']];
+// Glums (2026-12-20): CP and CE1 only for now; CE2 and beyond later (add ['CE2','CE2'] and lift TRIAL_TOP)
+const GRADES=[['CP','CP'],['CE1','CE1']],TRIAL_TOP='CE2';
 function guideSay(el,text,opt={}){const b=el.querySelector('.gbub');if(b)b.innerHTML=esc(text).replace(/\n/g,'<br>');
  el.querySelector('.gimg').classList.remove('gtalk');void el.offsetWidth;el.querySelector('.gimg').classList.add('gtalk');
  if(!opt.silent)speak(text,'fr-FR',.9)}
@@ -3779,7 +3780,7 @@ const placeNeeded=(cat,lang)=>{const f=store.get(FTUE_KEY,null);return !!(f&&f.p
 const GRADE_START={maths:{CP:0,CE1:20,CE2:36},dictee:{CP:0,CE1:5,CE2:12},geo:{CP:0,CE1:10,CE2:15},science:{CP:0,CE1:6,CE2:10}};
 function levelsOf(cat){return cat==='maths'?LADDER.length:cat==='dictee'?NLADDER.length:cat==='geo'?geoLevels().length:Math.max(0,...sQs().map(q=>+q.lvl||0))+1}
 function trialProbes(cat){const M=levelsOf(cat),g=store.get('devoirs.grade','CP')||'CP',G=GRADE_START[cat]||{CP:0},s=G[g]||0,
-  nx=g==='CP'?G.CE1:g==='CE1'?G.CE2:M-1,lo=Math.max(0,s-3),hi=Math.max(lo,Math.min(M-1,(nx==null?M-1:nx)+2)),N=Math.min(cat==='dictee'?7:10,hi-lo+1),out=[];
+  nx=g==='CP'?G.CE1:g==='CE1'?G.CE2:M-1,top=TRIAL_TOP&&G[TRIAL_TOP]!=null?G[TRIAL_TOP]-1:M-1,lo=Math.max(0,s-3),hi=Math.max(lo,Math.min(M-1,top,(nx==null?M-1:nx)+2)),N=Math.min(cat==='dictee'?7:10,hi-lo+1),out=[];
  for(let k=0;k<N;k++){const L=N<2?lo:Math.round(lo+(hi-lo)*k/(N-1));if(!out.includes(L))out.push(L)}return out}
 // one question per probe level, the newest thing of that level
 function trialQs(cat,lang,levels){const seen=new Set(),out=[],lv=[];const add=(q,L)=>{if(!q||seen.has(qKey(q)))return false;seen.add(qKey(q));out.push(q);lv.push(L);return true};
@@ -3887,9 +3888,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.45.0";
+const APP_RELEASE="4.45.1";
 const APP_DATE="2026-12-20";
-const APP_VERSION="202612201551";
+const APP_VERSION="202612201552";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
