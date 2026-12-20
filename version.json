@@ -1,9 +1,8 @@
 {
-  "v": "202612201638",
-  "version": "4.50.0",
+  "v": "202612201644",
+  "version": "4.51.0",
   "date": "2026-12-21",
   "notes": [
-    "Suivi et Espace parents : chaque matière a son niveau de classe (CP débutant, avancé ou expert, puis CE1, CE2), calculé sur le niveau de combat.",
-    "Maths : chaque exercice est nommé avec jusqu'où vont les tests (Compter les objets : jusqu'à 100...)."
+    "Suivi détaillé : un encart par langue pour la dictée des nombres (français, anglais, chinois), chacun avec son niveau, ses tests et ses erreurs. Depuis l'Espace parents, une ligne de dictée ouvre le suivi de sa langue."
   ]
 }
