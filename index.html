@@ -594,7 +594,11 @@ html.themed .top h1{text-shadow:0 2px 0 var(--bg),0 0 12px var(--bg)}
 .nameline input{font-family:var(--display);font-weight:600;font-size:clamp(24px,6vw,30px);text-align:center;width:min(100%,340px);border:2px solid var(--line);border-radius:16px;padding:8px 12px;background:var(--paper);color:var(--ink)}
 .nameline input:focus{outline:3px solid var(--accent);border-color:transparent}
 .nameline small{color:var(--muted);font-weight:700}
+/* Mon familier, Mon thème: always two rows of boxes (Glums, 20 December 2026), on the phone as on the iPad; when they do
+   not all fit, the rows slide sideways together and the next column peeks out at the edge */
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.picks.two{grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-template-columns:repeat(var(--cols,7),minmax(108px,1fr));gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:3px 3px 6px;margin:-3px -3px 0;scrollbar-width:none}
+.picks.two::-webkit-scrollbar{display:none}.picks.two>*{scroll-snap-align:start}.picks.two .pick{padding:8px 4px}.picks.two .pick b{font-size:14px}
 .pick{border:3px solid transparent;background:var(--paper);border-radius:16px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;color:inherit;text-align:center;min-height:110px;justify-content:center}
 .pick[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
 .pick b{font-family:var(--display);font-weight:600;font-size:15px;line-height:1.1}
@@ -3144,21 +3148,23 @@ function persoScreen(){header(heroName()||'Mon personnage','#');let a=avatar();
  const petPicks=()=>{const mine=myPets(),cur=myPet(),l=[];
   cats().filter(c=>PETS[c]).forEach(c=>PETS[c].forEach((p,i)=>{const m=mine.find(x=>x.cat===c&&x.i===i),n=atWin('F'+i,c),nx=!m&&n===nextAt(c,'F');
    l.push({own:m?1:0,n,h:m?`<button class="pick" data-pet="${c}:${i}" aria-pressed="${!!cur&&cur.cat===c&&cur.i===i}"><span class="pimg">${petPicture(c,i,m.stage)}</span><b>${esc(p.short)}</b><small>${CATS[c].icon} ${m.stage>1?'a grandi !':esc(CATS[c].name)}</small></button>`
-    :nx?`<button class="pick locked next" data-go="#${c}/test" aria-label="Combattre pour le gagner"><span class="pimg">${petPicture(c,i,1)}</span><b>Le prochain !</b><small>${CATS[c].icon} monstre ${n}</small></button>`
+    :nx?`<button class="pick locked next" data-go="#${c}/test" aria-label="Combattre pour le gagner"><span class="pimg">${petPicture(c,i,1)}</span><b>Le prochain&nbsp;!</b><small>${CATS[c].icon} monstre ${n}</small></button>`
     :`<div class="pick locked"><span class="pimg">${petPicture(c,i,1)}</span><b>???</b><small>${CATS[c].icon} monstre ${n}</small></div>`})}));
   return `<button class="pick" data-pet="" aria-pressed="${!cur}"><span class="pimg"><span class="none">—</span></span><b>Aucun</b></button>`+order(l)};
  const themePicks=()=>{const cur=themeRef(),l=[];
   cats().filter(c=>THEMES[c]).forEach(c=>THEMES[c].forEach((t,i)=>{const own=gearState(c).themes.includes(i),n=atWin('T'+i,c),nx=!own&&n===nextAt(c,'T');
    l.push({own:own?1:0,n,h:own?`<button class="pick" data-th="${c}:${i}" aria-pressed="${!!cur&&cur.cat===c&&cur.i===i}">${themeSwatch(c,i)}<b>${esc(t.name)}</b><small>${CATS[c].icon} ${esc(CATS[c].name)}</small></button>`
-   :nx?`<button class="pick locked next" data-go="#${c}/test" aria-label="Combattre pour le gagner">${themeSwatch(c,i)}<b>Le prochain !</b><small>${CATS[c].icon} monstre ${n}</small></button>`
+   :nx?`<button class="pick locked next" data-go="#${c}/test" aria-label="Combattre pour le gagner">${themeSwatch(c,i)}<b>Le prochain&nbsp;!</b><small>${CATS[c].icon} monstre ${n}</small></button>`
    :`<div class="pick locked">${themeSwatch(c,i)}<b>???</b><small>${CATS[c].icon} monstre ${n}</small></div>`})}));
   return `<button class="pick" data-th="" aria-pressed="${!cur}"><span class="tsw plain"></span><b>Classique</b></button>`+order(l)};
+ // the boxes laid in two rows: as many columns as half the boxes, rounded up
+ const twoRows=h=>`<div class="picks two" style="--cols:${Math.ceil(((h.match(/class="pick[ "]/g)||[]).length||1)/2)}">${h}</div>`;
  const draw=()=>{const made=!!store.get('devoirs.avatar',null);
   view().innerHTML=`<div class="cathero"><div class="mascot m-idle" id="bigme">${avatarSVG('',0,a)}</div>${made?'':'<p class="catline">Crée ton personnage : c\'est toi qui combats les monstres !</p>'}</div>
    <div class="nameline"><input id="pname" maxlength="24" value="${esc(heroName())}" placeholder="Son nom" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Le nom de ton personnage"><small>Le nom de ton personnage</small></div>
    ${row('hair','Ma coiffure')}${row('hairColor','Mes cheveux',1)}${row('skin','Ma peau',1)}${row('outfit','Ma tenue',1)}
-   <p class="sect">🐾 Mon familier</p><div class="picks">${petPicks()}</div>
-   <p class="sect">🎨 Mon thème</p><div class="picks">${themePicks()}</div>
+   <p class="sect">🐾 Mon familier</p>${twoRows(petPicks())}
+   <p class="sect">🎨 Mon thème</p>${twoRows(themePicks())}
    <p class="sect">👗 Mes tenues</p><div class="looks">${cats().map(c=>`<button class="look" data-go="#${c}"><div class="mascot m-idle">${avatarSVG(c,null,a)}</div><b>${esc(cap(CATS[c].hero))}</b><small>${CATS[c].icon} ${esc(CATS[c].name)}</small></button>`).join('')}</div>
    <p class="sect">👾 Mes monstres battus</p>${cats().map(c=>`<p class="mcat">${CATS[c].icon} ${esc(CATS[c].name)} · ${wins(c)} battu${wins(c)>1?'s':''}</p>${monstersStrip(c,{min:10,ahead:1,go:1})}`).join('')}`;
   const inp=$('pname');inp.addEventListener('input',()=>{const n=inp.value.trim();store.set('devoirs.name',n);$('title').textContent=n||'Mon personnage'});
@@ -3193,7 +3199,7 @@ function wardrobeScreen(){header('Ma garde-robe','#');
    ${n?'<button class="btn" id="undress">Tout enlever</button>':''}</div></div><div class="wrdlist">
    ${OUTFIT_SLOTS.map(([sl,label])=>{const l=have.filter(x=>x.s===sl),lk=locked.filter(x=>x.s===sl);if(!l.length&&!lk.length)return '';
     return `<p class="sect">${label}</p><div class="picks">${l.map(x=>`<button class="pick wpick" data-w="${sl}|${outfitId(x)}" aria-pressed="${o[sl]===outfitId(x)}"><span class="pimg">${wearPicture(x)}</span><b>${esc(cap(wearName(x)))}</b><small>${CATS[x.c].icon} ${esc(CATS[x.c].name)}</small></button>`).join('')}${lk.map(x=>x.next
-     ?`<button class="pick wpick locked next" data-go="#${x.c}/test" aria-label="Combattre pour le gagner"><span class="pimg">${wearPicture(x,1)}</span><b>Le prochain !</b><small>${CATS[x.c].icon} monstre ${x.n}</small></button>`
+     ?`<button class="pick wpick locked next" data-go="#${x.c}/test" aria-label="Combattre pour le gagner"><span class="pimg">${wearPicture(x,1)}</span><b>Le prochain&nbsp;!</b><small>${CATS[x.c].icon} monstre ${x.n}</small></button>`
      :`<div class="pick wpick locked"><span class="pimg">${wearPicture(x,1)}</span><b>???</b><small>${CATS[x.c].icon} monstre ${x.n}</small></div>`).join('')}</div>`}).join('')}</div></div>`;
   fitBoxes(view());icoify(view());
   view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
@@ -3420,9 +3426,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.34.0";
+const APP_RELEASE="4.34.1";
 const APP_DATE="2026-12-20";
-const APP_VERSION="202612200307";
+const APP_VERSION="202612200313";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

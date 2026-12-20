@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.34.1",
+    "date": "2026-12-20",
+    "notes": [
+      "Mon personnage : les familiers et les thèmes restent sur deux lignes, sur le téléphone comme sur l'iPad ; on fait glisser de côté pour voir la suite"
+    ]
+  },
+  {
     "version": "4.34.0",
     "date": "2026-12-20",
     "notes": [
