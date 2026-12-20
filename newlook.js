@@ -113,11 +113,19 @@ async function compose(a,h,worn,faces,flat){
  const sil=ring(bodies[0]);
  const pics=[...bodies.map(c=>{const o=canvas(),g=o.getContext('2d');g.drawImage(sil,0,0);g.drawImage(c,0,0);return o}),...arms.flatMap(c=>[c,ring(c)])];
  return Promise.all(pics.map(blob))}
-function look(a,h,worn,faces){const key=[h,a.skin,a.hairColor,a.outfit,faces.length,...worn.map(it=>it.k)].join('|');
+// 4.40 (Glums: « en changeant la coiffure pour la première fois il y a un temps de chargement ») : a look asked with
+// low=1 is painted ahead of time, one at a time, after a short pause, so the other hairstyles are ready before she taps.
+let WQ=Promise.resolve(),WGEN=0; // a new warm() drops the looks still waiting from the previous one (she changed a colour)
+function look(a,h,worn,faces,low){const key=[h,a.skin,a.hairColor,a.outfit,faces.length,...worn.map(it=>it.k)].join('|');
  if(!LOOKS.has(key)){const L={key,ready:null};LOOKS.set(key,L);
-  compose(a,h,worn,faces).then(urls=>{L.ready=urls;
-   document.querySelectorAll(`g[data-nlk="${CSS.escape(key)}"]`).forEach(gr=>{gr.innerHTML=lookImgs(urls,faces)})}).catch(()=>{})}
+  L.run=()=>{if(L.started)return;L.started=1;return compose(a,h,worn,faces).then(urls=>{L.ready=urls;
+   document.querySelectorAll(`g[data-nlk="${CSS.escape(key)}"]`).forEach(gr=>{gr.innerHTML=lookImgs(urls,faces)})}).catch(()=>{})};
+  if(low)WQ=WQ.then(()=>new Promise(ok=>setTimeout(ok,120))).then(()=>{if(low===WGEN)return L.run();if(!L.started)LOOKS.delete(key)});else L.run()}
+ else if(!low)LOOKS.get(key).run(); // asked on screen while still waiting its turn: paint it now
  return LOOKS.get(key)}
+// paint her look with every other hairstyle (same colours, same clothes) in the background
+function warm(a,p){const worn=(p.names||[]).map(n=>ITEMS2[n]).filter(Boolean),faces=['happy','sad'].map(e=>ITEMS2['@'+e]).filter(Boolean);
+ const g=++WGEN;HAIRS.forEach(h=>look(a,h,worn,faces,g));return ''}
 // urls: bodies (neutral, then one per face), then left arm, its outline, right arm, its outline
 const lookImgs=(urls,faces)=>{const {x,y,w,h:hh}=PERSO,im=u=>`<image href="${u}" x="${x}" y="${y}" width="${w}" height="${hh}"/>`,n=faces.length+1,[al,alo,ar,aro]=urls.slice(n);
  return `<g class="arm l">${im(alo)}</g><g class="arm r">${im(aro)}</g><g class="n">${im(urls[0])}</g>`+faces.map((f,i)=>`<g class="${f.k==='face-happy'?'h':'s'}">${im(urls[i+1])}</g>`).join('')
@@ -224,5 +232,5 @@ const decor=id=>id==='science:0'?`url('${ART}d1-decor-jardin.webp')`:null;
 const st=document.createElement('style');st.textContent='svg.nlimg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))!important}.mascot svg.nl .arm.l{transform-origin:34.9px 104.3px}.mascot svg.nl .arm.r{transform-origin:81.8px 104px}.mascot.m-sad svg.nl .arm.l{transform:rotate(-12deg)}.mascot.m-sad svg.nl .arm.r{transform:rotate(12deg)}';
 (document.head||document.documentElement).appendChild(st);
 
-window.NL={avatar:avatarImg,thumb,fxShift:{'maths:0':[-3,-7]},avatarCode:avatar,item,monster,pet,theme,visitor,icon,decor};
+window.NL={avatar:avatarImg,warm,thumb,fxShift:{'maths:0':[-3,-7]},avatarCode:avatar,item,monster,pet,theme,visitor,icon,decor};
 })();

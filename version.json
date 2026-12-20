@@ -1,9 +1,11 @@
 {
-  "v": "202612201539",
-  "version": "4.40.0",
+  "v": "202612201541",
+  "version": "4.41.0",
   "date": "2026-12-20",
   "notes": [
-    "Espace parents : une ligne par langue de dictée (français, anglais, chinois), chacune avec son niveau, son dernier test et ses minutes de la semaine.",
-    "Pied de page plus compact : plus de grand vide sous la ligne de synchronisation, et la ligne ne garde que le numéro de version."
+    "Accueil : trois nouvelles tuiles Familiers, Bestiaire et Thèmes, chacune avec sa page (ils quittent Mon personnage)",
+    "Cadenas à la place de « Le prochain ! » : fermé pour ce qui n'est pas encore gagnable, ouvert (doré) pour ce que la prochaine victoire apporte",
+    "Le personnage ne flotte plus, et son familier ne lui cache plus la main",
+    "Premier changement de coiffure plus rapide (les autres coiffures sont préparées à l'avance)"
   ]
 }

@@ -1,5 +1,15 @@
 [
   {
+    "version": "4.41.0",
+    "date": "2026-12-20",
+    "notes": [
+      "Accueil : trois nouvelles tuiles Familiers, Bestiaire et Thèmes, chacune avec sa page (ils quittent Mon personnage)",
+      "Cadenas à la place de « Le prochain ! » : fermé pour ce qui n'est pas encore gagnable, ouvert (doré) pour ce que la prochaine victoire apporte",
+      "Le personnage ne flotte plus, et son familier ne lui cache plus la main",
+      "Premier changement de coiffure plus rapide (les autres coiffures sont préparées à l'avance)"
+    ]
+  },
+  {
     "version": "4.40.0",
     "date": "2026-12-20",
     "notes": [
