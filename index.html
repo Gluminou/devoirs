@@ -3597,15 +3597,20 @@ function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),allP=cats.r
  const thShow=(tcur?[tcur,...ths.filter(t=>!(t.c===tcur.cat&&t.i===tcur.i))].map(t=>t.cat!==undefined?{c:t.cat,i:t.i}:t):ths).slice(0,2);
  const m=myStickers(),rec=lastUnlocks(Object.keys(CATS),'S').map(u=>'s:'+u.c+':'+u.e.slice(1)).filter(k=>m.includes(k)),stk=[...m.filter(k=>k[0]==='m'),...rec].slice(-3);
  const w=wardrobe().filter(x=>!x.g),all=wardrobe(),id=x=>x.c+':'+x.s+':'+x.j+':'+x.g,wrec=lastUnlocks(Object.keys(EQUIP),'AORC').map(u=>{const k=u.e[0],j=+u.e.slice(1);return{s:k==='R'?'robe':k==='C'?'shoes':slotOf(u.c,j),c:u.c,j,g:k==='O'?1:0}}).filter(x=>all.some(y=>id(y)===id(x))),wshow=[...all.filter(x=>!wrec.some(y=>id(y)===id(x))),...wrec].slice(-3);
+ // every tile says « X sur Y » (Glums 4.47.3): what she has out of what there is to win. Stickers: the themed ones
+ // (beaten monsters are counted in the bestiary); bestiary: every monster of the ladder, each dictation language apart.
+ const allW=cats.filter(c=>EQUIP[c]).reduce((t,c)=>t+EQUIP[c].length+(ROBES[c]||[]).length+(SHOES[c]||[]).length,0);
+ const allM=cats.reduce((t,c)=>t+(c==='dictee'?dLangs().length:1)*Math.max(LADDER.length,c==='dictee'?0:wins(c)),0);
+ const nS=m.filter(k=>k[0]==='s').length,allS=cats.filter(c=>STKS()[c]).reduce((t,c)=>t+LADDER.filter(e=>e[0]==='S').length,0);
  const face=`<span class="stk face mascot">${avatarSVG('',0,null,{noPet:true}).replace('viewBox="0 0 120 160"','viewBox="16 4 88 88"')}</span>`;
  const tile=(go,col,pics,title,line,cls)=>`<button class="tile${cls?' '+cls:''}" data-go="${go}" style="background:var(${col})"><span class="tstk">${pics||'<span class="stk empty"></span>'}</span><span><b>${title}</b><br><small>${line}</small></span></button>`;
  return `<div class="tiles coll">
   ${tile('#perso','--t-perso',face,'Moi',made?esc(nm||'Mon personnage'):'Crée ton personnage !')}
-  ${tile('#garderobe','--t-wardrobe',wshow.map(x=>`<span class="stk wit">${wearPicture(x)}</span>`).join(''),'Ma garde-robe',w.length?`${w.length} chose${w.length>1?'s':''} à mettre`:'Habille-toi !','wardrobe')}
+  ${tile('#garderobe','--t-wardrobe',wshow.map(x=>`<span class="stk wit">${wearPicture(x)}</span>`).join(''),'Ma garde-robe',`${w.length} sur ${allW}`,'wardrobe')}
   ${tile('#familiers','--t-pets',petShow.map(p=>`<span class="stk">${petPicture(p.cat,p.i,p.stage)}</span>`).join(''),'Mes familiers',`${pets.length} sur ${allP}`)}
-  ${tile('#bestiaire','--t-best',won.map(x=>`<span class="stk">${monsterSVG(x.lvl,x.a,x.lang)}</span>`).join(''),'Mon bestiaire',`${beaten} battu${beaten>1?'s':''}`)}
+  ${tile('#bestiaire','--t-best',won.map(x=>`<span class="stk">${monsterSVG(x.lvl,x.a,x.lang)}</span>`).join(''),'Mon bestiaire',`${beaten} sur ${allM}`)}
   ${tile('#themes','--t-themes',thShow.map(t=>`<span class="stk tw">${themeSwatch(t.c,t.i)}</span>`).join(''),'Mes thèmes',`${ths.length} sur ${allT}`)}
-  ${tile('#album','--t-album',stk.map(k=>`<span class="stk">${stickerArt(k)}</span>`).join(''),'Mes stickers',m.length?`${m.length} sticker${m.length>1?'s':''}`:'Gagne des stickers !')}</div>`}
+  ${tile('#album','--t-album',stk.map(k=>`<span class="stk">${stickerArt(k)}</span>`).join(''),'Mes stickers',`${nS} sur ${allS}`)}</div>`}
 function home(){header('Monstres Malins','');
  const T=shown().map(k=>[k,...SECTIONS[k]]),made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||childName();
  view().innerHTML=`${who?`<p class="hello">Bonjour ${esc(who)} !<small>Qu'est-ce qu'on fait aujourd'hui ?</small></p>`:''}
@@ -3977,9 +3982,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.52.0";
+const APP_RELEASE="4.52.1";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612201645";
+const APP_VERSION="202612201646";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
