@@ -1,8 +1,8 @@
 {
-  "v": "202612200139",
-  "version": "4.32.0",
+  "v": "202612200146",
+  "version": "4.32.1",
   "date": "2026-12-20",
   "notes": [
-    "Nouveau look : 48 monstres de maths redessinés, bras qui bougent, vignettes de la garde-robe portées par son personnage"
+    "Nouveau look : les vignettes de la garde-robe restent dans leur case sur l'accueil"
   ]
 }

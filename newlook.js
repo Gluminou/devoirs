@@ -153,7 +153,7 @@ function thumb(name,a,locked,box,gold){const it=ITEMS2[name];let b0=it&&TBOX[it.
  const m=it.slot==='robe'||it.slot==='back'?3:4,c=[(b0[0]+b0[2])/2,(b0[1]+b0[3])/2],hw=Math.max((b0[2]-b0[0])/2+m,22),hh=Math.max((b0[3]-b0[1])/2+m,22),b=[c[0]-hw,c[1]-hh,c[0]+hw,c[1]+hh],vb=`${b[0]} ${b[1]} ${b[2]-b[0]} ${b[3]-b[1]}`,[X,Y,W,H]=box||[b[0],b[1],b[2]-b[0],b[3]-b[1]];
  const raw=()=>['under','over'].map(t=>(it[t]||[]).map(k=>timg(`art/perso/item/${it.k}-${t}-${k}.webp?v=${PERSO_V}`)).join('')).join('');
  let inner;if(gold)inner=`<g filter="url(#goldf)">${raw()}</g>`;else if(locked)inner=raw();else{const h=HAIRS.includes(a.hair)?a.hair:'long',T=thumbLook(a,h,it);inner=`<g data-nlt="${T.key}">${T.ready?timg(T.ready):raw()}</g>`}
- return `<svg x="${X}" y="${Y}" width="${W}" height="${H}" viewBox="${vb}" overflow="hidden">${inner}</svg>`}
+ return `<svg x="${X}" y="${Y}" width="${W}" height="${H}" viewBox="${vb}" overflow="hidden" style="overflow:hidden;filter:none">${inner}</svg>`}
 // p: what avatarSVG worked out (L(slot), front, robe and shoe drawings, sleeve colour, which hands hold something, the familiar, golden items)
 function avatar(a,p){const id='nl'+(++uid),skin=a.skin,L=p.L;
  const foot=x=>`<path d="M${x-8.5} 151 Q${x-9} 143 ${x-0.5} 142.6 Q${x+8} 142.6 ${x+8.6} 151 Q${x} 153 ${x-8.5} 151Z" fill="#E5484D" ${O}/><path d="M${x-5.5} 145.6 Q${x-2} 144.2 ${x+1.5} 144.6" stroke="${HI}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;

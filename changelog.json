@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.32.1",
+    "date": "2026-12-20",
+    "notes": [
+      "Nouveau look : les vignettes de la garde-robe restent dans leur case sur l'accueil"
+    ]
+  },
+  {
     "version": "4.32.0",
     "date": "2026-12-20",
     "notes": [
