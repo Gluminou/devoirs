@@ -674,6 +674,7 @@ html.themed .top h1{text-shadow:0 2px 0 var(--bg),0 0 12px var(--bg)}
 .lk{position:absolute;left:50%;top:50%;width:28px;height:32px;margin:-16px 0 0 -14px;pointer-events:none;filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 0 2px #fff)}
 .lk svg{display:block;width:100%;height:100%;overflow:visible!important;filter:none!important;opacity:1!important}
 .ms .shadow .lk{width:26px;height:30px;margin:-15px 0 0 -13px}.mstrip.small .ms .shadow .lk{width:24px;height:27px;margin:-14px 0 0 -12px}
+img.zz{height:1.7em;width:auto;vertical-align:-.55em;margin-right:.15em}
 .lk.open{animation:lk-wig 3.2s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes lk-wig{0%,78%,100%{transform:rotate(0)}84%{transform:rotate(-9deg)}90%{transform:rotate(8deg)}95%{transform:rotate(-4deg)}}
 @media (prefers-reduced-motion:reduce){.lk.open{animation:none}}
@@ -2636,7 +2637,8 @@ function battleMiss(id){if(battle&&battle.trial)battle.trial.log.push(0);if(!bat
  const pop=document.createElement('span');pop.className='pop miss';pop.textContent='Raté !';m.appendChild(pop);setTimeout(()=>pop.remove(),900)}
 // A reward: each of the 7 kinds has its own scene. Common ones last about 3 seconds; a familiar and a theme, the
 // rarest, take about 6, with rays of light and a longer fanfare. The voice says what she won (she may not read it yet).
-function chestSVG(){return `<svg viewBox="0 0 120 100" aria-hidden="true"><g class="ch-base"><rect x="14" y="44" width="92" height="50" rx="6" fill="#B45309" ${SW}/><rect x="14" y="44" width="92" height="12" fill="#92400E" ${SW}/>
+function chestSVG(){if(newLook())return `<svg viewBox="0 0 120 100" aria-hidden="true" style="overflow:visible"><g class="ch-base"><image href="${NL.ui('chest-base')}" x="18" y="32.5" width="84" height="61.5"/></g><g class="ch-lid"><image href="${NL.ui('chest-lid')}" x="16" y="6" width="88" height="50"/></g></svg>`;
+ return `<svg viewBox="0 0 120 100" aria-hidden="true"><g class="ch-base"><rect x="14" y="44" width="92" height="50" rx="6" fill="#B45309" ${SW}/><rect x="14" y="44" width="92" height="12" fill="#92400E" ${SW}/>
  <rect x="54" y="52" width="12" height="16" rx="2" fill="#FCD34D" ${SW}/><path d="M14 72 H106" stroke="#78350F" stroke-width="3"/></g>
  <g class="ch-lid"><path d="M14 44 Q14 16 60 16 Q106 16 106 44 Z" fill="#D97706" ${SW}/><path d="M56 16 L56 44 M64 16 L64 44" stroke="#FCD34D" stroke-width="5"/></g></svg>`}
 function shoeboxSVG(c){return `<svg viewBox="0 0 120 100" aria-hidden="true"><g class="sb-base"><rect x="16" y="46" width="88" height="44" rx="4" fill="${c}" ${SW}/><path d="M16 60 H104" stroke="#2A2340" stroke-width="2" opacity=".3"/><circle cx="60" cy="72" r="8" fill="#fff" opacity=".85"/>${tinyStar(60,72,5,c)}</g>
@@ -3235,7 +3237,8 @@ function statRow(icon,title,sub,s){const r=rate(s.last);
 // each strip opens on the next monster to beat
 // 4.40 padlocks over what is still to win (Glums): closed = not yet, open = her next victory brings it. Temporary drawing in
 // the app's style (plum outline, flat fills); the final art is queued at the end of the art overhaul.
-function lockSVG(open){const O='#2B1E3F';return `<svg viewBox="0 0 40 46" aria-hidden="true">${open
+function lockSVG(open){if(newLook())return `<svg viewBox="0 0 40 46" aria-hidden="true"><image href="${NL.ui(open?'lock-open':'lock-closed')}" x="0" y="0" width="40" height="46" preserveAspectRatio="xMidYMax meet"/></svg>`;
+ const O='#2B1E3F';return `<svg viewBox="0 0 40 46" aria-hidden="true">${open
  ?`<path d="M28 23V12a8 8 0 0 0-16 0V9" transform="rotate(-24 28 23) translate(0 -3)" fill="none" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M28 23V12a8 8 0 0 0-16 0V9" transform="rotate(-24 28 23) translate(0 -3)" fill="none" stroke="#C9CFDD" stroke-width="3" stroke-linecap="round"/>`
  :`<path d="M12 23V14a8 8 0 0 1 16 0V23" fill="none" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M12 23V14a8 8 0 0 1 16 0V23" fill="none" stroke="#A9B1C6" stroke-width="3" stroke-linecap="round"/>`}
  <rect x="5" y="20" width="30" height="23" rx="6" fill="${open?'#FFC93C':'#8A93AE'}" stroke="${O}" stroke-width="2.6"/><path d="M9 25.5h14" stroke="${open?'#FFE9A6':'#B9C0D3'}" stroke-width="2.6" stroke-linecap="round"/>
@@ -3269,7 +3272,7 @@ function exercisePage(cat,items,goPrefix){header(CATS[cat].name+' : exercice','#
  const wake=new Set((cat==='dictee'?dLangs():['']).flatMap(l=>{const c=cdOf(cat,l);return c?c.ex.filter(e=>!e.ok).map(e=>cdRoute(cat,e.id)):[]}));
  const route=x=>goPrefix+encodeURIComponent(x.id),z=x=>wake.has(route(x));
  // mastered exercises go down to their own list, unless one is needed to wake a sleeping monster
- const btn=x=>`<button class="item ex" data-go="${route(x)}"><span class="ic">${x.icon}</span><span class="tx"><b>${esc(x.title)}</b><small>${x.nw?'<span class="exnew">Nouveau !</span> ':''}${z(x)?'😴 Réveille le monstre · ':''}${lvHtml(x.j,x.n,x.m)}</small></span></button>`;
+ const btn=x=>`<button class="item ex" data-go="${route(x)}"><span class="ic">${x.icon}</span><span class="tx"><b>${esc(x.title)}</b><small>${x.nw?'<span class="exnew">Nouveau !</span> ':''}${z(x)?`${newLook()?`<img class="zz" src="${NL.ui('sleep')}" alt="">`:'😴'} Réveille le monstre · `:''}${lvHtml(x.j,x.n,x.m)}</small></span></button>`;
  const todo=items.filter(x=>!x.m||z(x)),done=items.filter(x=>x.m&&!z(x));
  view().innerHTML=`<p class="note exrule">Avec 8 bonnes réponses sur 10, l'exercice passe au niveau suivant. Plus tu réussis, plus ça monte !</p>
   ${todo.length?`<p class="sect">Choisis ton exercice</p><div class="list">${todo.map(btn).join('')}</div>`:''}
@@ -3515,7 +3518,7 @@ const DECS=()=>window.DECOR||{};
 const decorSVG=id=>{if(!id)return window.DECOR_BLANK||'';const [c,j]=id.split(':');const d=(DECS()[c]||[])[+j];return d?d[1]:(window.DECOR_BLANK||'')};
 // the décors move slowly (4.23); the small pictures in the list stay still, only the page and the reveal move
 const decorStillSVG=id=>window.decorStill?window.decorStill(decorSVG(id)):decorSVG(id);
-const decorBg=(id,still)=>(newLook()&&NL.decor(id))||svgUrl(still?decorStillSVG(id):decorSVG(id));
+const decorBg=(id,still)=>(newLook()&&NL.decor(id,still))||svgUrl(still?decorStillSVG(id):decorSVG(id));
 const decorName=id=>{if(!id)return 'la page blanche';const [c,j]=id.split(':');const d=(DECS()[c]||[])[+j];return d?d[0]:'un décor'};
 const myDecors=()=>Object.keys(CATS).filter(isShown).flatMap(c=>gearState(c).decors.map(j=>c+':'+j));
 // devoirs.album (synced) since 4.5: {v:2,pages:[{bg:'' or 'cat:j', s:[{k,x,y,s,r}]}]}, 1 to 8 free pages.

@@ -228,20 +228,51 @@ function monster(L,cat,lang){if(!MONCATS.includes(cat)||!(L>=0&&L<48))return nul
 // the grown one from the new baby (art/pet/<cat>-<i>-<stage>.webp, white outline baked); feet at (0,0) like the code ones
 const PET_CATS=['maths','dictee','geo','science'];
 const pet=(cat,i,stage)=>PET_CATS.includes(cat)&&i>=0&&i<3?`<image href="${ART}pet/${cat}-${i}-${stage>1?2:1}.webp?v=${PERSO_V}" x="-25" y="-47" width="50" height="48" preserveAspectRatio="xMidYMax meet"/>`:null;
-// the Jardin enchanté theme (science, index 1)
+// the Jardin enchanté theme (science, index 1), drawn first (pilot); the 11 others came with the night overhaul
+// (Glums 2026-12-20: band, ground, visitor and the 6 icons all by AI, art/theme/<cat>-<i>-<part>.webp).
+// THM is written by the image script: band (b) and ground (g) sizes in pixels.
 const JARDIN='science:1';
-const strip=f=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1408 176" preserveAspectRatio="xMidYMid slice"><image href="${ART}${f}" width="1408" height="176"/></svg>`;
-const theme=key=>key===JARDIN?{band:strip('t1-bande.webp'),ground:strip('t2-sol.webp')}:null;
-const visitor=key=>key===JARDIN?`<img src="${ART}t3-escargot.webp" alt="" style="width:100%;display:block">`:null;
+const THM={};
+const strip=(f,w=1408,h=176)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice"><image href="${ART}${f}" width="${w}" height="${h}"/></svg>`;
+const tf=key=>'theme/'+key.replace(':','-');
+const theme=key=>key===JARDIN?{band:strip('t1-bande.webp'),ground:strip('t2-sol.webp')}:THM[key]?{band:strip(`${tf(key)}-band.webp?v=${PERSO_V}`,...THM[key].b),ground:strip(`${tf(key)}-ground.webp?v=${PERSO_V}`,...THM[key].g)}:null;
+const visitor=key=>key===JARDIN?`<img src="${ART}t3-escargot.webp" alt="" style="width:100%;display:block">`:THM[key]?`<img src="${ART}${tf(key)}-visitor.webp?v=${PERSO_V}" alt="" style="width:100%;display:block">`:null;
 const ICONS={maths:'i1-maths-tournesol',dictee:'i2-dictee-abeille',geo:'i3-geo-escargot',science:'i4-science-pot',exo:'i5-exo-graines',test:'i6-test-coccinelle'};
-const icon=(key,n)=>key===JARDIN&&ICONS[n]?img(ICONS[n]+'.webp',-3,-3,54,54):null;
-// album décor « le jardin » (science, index 0): a CSS background
-const decor=id=>id==='science:0'?`url('${ART}d1-decor-jardin.webp')`:null;
+const icon=(key,n)=>key===JARDIN&&ICONS[n]?img(ICONS[n]+'.webp',-3,-3,54,54):THM[key]&&ICONS[n]?img(`${tf(key)}-${n}.webp?v=${PERSO_V}`,-3,-3,54,54):null;
+// album décors: « le jardin » (science, index 0) from the pilot; the 15 others drawn by AI (art/decor/<cat>-<j>.webp,
+// DEC written by the image script). Glums chose « image IA + petites animations »: a light animated SVG laid on top
+// (twinkles, bubbles, snow, petals...), left out for the still thumbnails.
+const DEC=new Set([]);
+const decArt=id=>id==='science:0'?`url('${ART}d1-decor-jardin.webp')`:DEC.has(id.replace(':','-'))?`url('${ART}decor/${id.replace(':','-')}.webp?v=${PERSO_V}')`:null;
+const DFX={'maths:0':'star','maths:1':'leaf','maths:2':'spark','maths:3':'spark','dictee:0':'bird','dictee:1':'note','dictee:2':'confetti','dictee:3':'dust',
+ 'geo:0':'gull','geo:1':'bubble','geo:2':'snow','geo:3':'heat','science:0':'petal','science:1':'star','science:2':'leaf','science:3':'bubble'};
+function decFx(kind){let r=7;const rnd=()=>((r=(r*9301+49297)%233280)/233280),P=[];
+ const sh={star:'<path d="M0-6L1.5-1.5 6 0 1.5 1.5 0 6-1.5 1.5-6 0-1.5-1.5Z" fill="#FFF6C8"/>',spark:'<path d="M0-6L1.5-1.5 6 0 1.5 1.5 0 6-1.5 1.5-6 0-1.5-1.5Z" fill="#fff"/>',
+  leaf:'<path d="M-5 0Q0-5 5 0Q0 5-5 0Z" fill="#8FCB5C" stroke="#2B1E3F" stroke-width=".8"/>',petal:'<path d="M-4 0Q0-4 4 0Q0 4-4 0Z" fill="#FFC1DC" stroke="#2B1E3F" stroke-width=".7"/>',
+  bubble:'<circle r="4" fill="rgba(255,255,255,.25)" stroke="#fff" stroke-width="1"/>',snow:'<circle r="2.6" fill="#fff"/>',dust:'<circle r="1.6" fill="#FFF3C4"/>',heat:'<circle r="1.8" fill="#FFF3C4"/>',
+  note:'<path d="M0 3a2.6 2 0 1 1 0-.1V-6h4" fill="none" stroke="#FFE07A" stroke-width="1.8"/><ellipse cx="-2.4" cy="3" rx="2.6" ry="2" fill="#FFE07A"/>',
+  confetti:'<rect x="-2" y="-3" width="4" height="6" rx="1"/>',bird:'<path d="M-6-1Q-3-4 0 0Q3-4 6-1" fill="none" stroke="#2B1E3F" stroke-width="1.4"/>',gull:'<path d="M-6-1Q-3-4 0 0Q3-4 6-1" fill="none" stroke="#2B1E3F" stroke-width="1.4"/>'}[kind];
+ const CC=['#FF6FA8','#FFD23F','#5BC0EB','#9BE564','#B28DFF'],n={star:14,spark:12,bubble:10,snow:26,dust:14,heat:8,leaf:7,petal:9,note:7,confetti:16,bird:3,gull:3}[kind];
+ const an={star:'tw',spark:'tw',bubble:'rise',snow:'fall',dust:'fl',heat:'rise',leaf:'fall',petal:'fall',note:'rise',confetti:'fall',bird:'fly',gull:'fly'}[kind];
+ for(let k=0;k<n;k++){const x=(rnd()*400).toFixed(0),y=(an==='fall'?rnd()*-60:an==='rise'?260+rnd()*60:kind==='star'||kind==='spark'?rnd()*150:20+rnd()*100).toFixed(0),
+  d=(an==='tw'?2+rnd()*3:an==='fly'?18+rnd()*10:8+rnd()*8).toFixed(1),dl=(-rnd()*12).toFixed(1),s=(.7+rnd()*.7).toFixed(2);
+  P.push(`<g transform="translate(${x} ${y}) scale(${s})"><g class="${an}" style="animation-duration:${d}s;animation-delay:${dl}s"${kind==='confetti'?` fill="${CC[k%5]}"`:''}>${sh}</g></g>`)}
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><style>
+.tw{animation:tw 3s ease-in-out infinite alternate}@keyframes tw{from{opacity:.15}to{opacity:1}}
+.rise{animation:rise 10s linear infinite}@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-300px);opacity:0}}
+.fall{animation:fall 12s linear infinite}@keyframes fall{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:1}100%{transform:translate(30px,380px) rotate(300deg);opacity:.8}}
+.fl{animation:fl 9s ease-in-out infinite alternate}@keyframes fl{0%{transform:translate(0,0);opacity:.2}50%{opacity:1}100%{transform:translate(18px,-14px);opacity:.3}}
+.fly{animation:fly 24s linear infinite}@keyframes fly{from{transform:translateX(-460px)}to{transform:translateX(460px)}}
+</style>${P.join('')}</svg>`}
+const decor=(id,still)=>{const a=decArt(id);if(!a)return null;if(still||!DFX[id])return a;
+ return `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(decFx(DFX[id]))}") center/cover,${a}`};
+// interface pictures (padlocks, « Réveille le monstre », treasure chest), art/ui/*.webp
+const ui=n=>`${ART}ui/${n}.webp?v=${PERSO_V}`;
 
 // images already carry their white outline: no second one from the sticker CSS
 // her arms pivot at their new shoulders (42/78,91) in the corner mascot's animations
 const st=document.createElement('style');st.textContent='svg.nlimg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))!important}.mascot svg.nl .arm.l{transform-origin:34.9px 104.3px}.mascot svg.nl .arm.r{transform-origin:81.8px 104px}.mascot.m-sad svg.nl .arm.l{transform:rotate(-12deg)}.mascot.m-sad svg.nl .arm.r{transform:rotate(12deg)}';
 (document.head||document.documentElement).appendChild(st);
 
-window.NL={avatar:avatarImg,warm,thumb,wear,sticker,fxShift:{'maths:0':[-3,-7]},avatarCode:avatar,item,monster,pet,theme,visitor,icon,decor};
+window.NL={avatar:avatarImg,warm,thumb,wear,sticker,fxShift:{'maths:0':[-3,-7]},avatarCode:avatar,item,monster,pet,theme,visitor,icon,decor,ui};
 })();
