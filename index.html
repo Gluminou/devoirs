@@ -1026,7 +1026,7 @@ const ftueDone=()=>store.set(FTUE_KEY,{done:new Date().toISOString().slice(0,10)
 // (devoirs.child); without them (Chloé), the content's choices stay.
 const profLangs=()=>{const l=store.get('devoirs.langs',null);return Array.isArray(l)&&l.length?l:(((C||{}).dictee||{}).langs||['fr-FR'])};
 const childName=()=>String(store.get('devoirs.child','')||'').trim()||(SBX?'':(C||{}).child||'');
-// The AI art (newlook.js) is the app's look for everyone since 4.39 (Glums adopted it; the parents' switch is gone).
+// The AI art (newlook.js) is the app's look for everyone since 4.47 (Glums adopted it; the parents' switch is gone).
 // The code drawings stay as the fallback if newlook.js fails to load.
 const newLook=()=>!!window.NL;
 const eqd=(c,j,k)=>{if(newLook()){const r=NL.item(EQUIP[c][j][0],k);if(r!=null)return r}return EQUIP[c][j][k]};
