@@ -517,7 +517,7 @@ table.errs td.bad{color:var(--bad);font-weight:700}table.errs td.good{color:var(
 .ftipx{position:absolute;top:8px;right:8px;border:0;background:transparent;font-size:20px;font-weight:800;color:var(--muted);width:32px;height:32px}
 @keyframes fup{from{transform:translate(-50%,30px);opacity:0}}
 .tiles.fpulse .tile{animation:fpulse 1.2s ease-in-out 4}@keyframes fpulse{50%{transform:scale(1.04);box-shadow:0 0 0 6px rgba(255,200,60,.7)}}
-.trialarena .hp{display:none}.fcard.trial{margin-top:8px}.party.trial #tafter{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.trialarena .hp{display:none}.fcard.trial{margin:8px auto auto;gap:18px}.fcard.trial .fme{width:min(46vw,210px)}.fcard.trial .row{justify-content:center}.trial .guide .gimg{width:clamp(96px,22vw,170px)}.trial .guide .gbub{flex:1;text-align:left}.party.trial{width:min(100%,680px);margin:0 auto}.party.trial #tsay,.party.trial #tafter{display:flex;flex-direction:column;gap:12px;margin-top:6px;width:100%}.party.trial #tafter[hidden]{display:none}.party.trial .row{justify-content:center}
 .sub.fpulse1,.fpulse1{animation:fpulse 1.2s ease-in-out 4}
 body.in-ftue #sbxbar{z-index:80}
 body.sbx .ftip{bottom:calc(env(safe-area-inset-bottom) + 66px)}
@@ -3814,7 +3814,7 @@ function guideTip(text,target,pose='point'){const old=$('ftip');if(old)old.remov
 function trialIntro(cat,lang){arenaStop();battle=null;header(CATS[cat].name+' : combat d\'essai','#');companion(cat);
  const t=trialSay(cat,lang);
  view().innerHTML=`<div class="fcard trial">${guideHTML(t,'think')}<div class="mascot m-wave fme">${avatarSVG(cat)}</div><div class="row"><button class="btn main big" id="tgo">⚔️ C'est parti !</button></div></div>`;
- guideWire(view());setTimeout(()=>gSpeak(t),300);
+ document.body.classList.add('nocorner');guideWire(view());setTimeout(()=>gSpeak(t),300);
  $('tgo').onclick=()=>{const P=trialProbes(cat),T=trialQs(cat,lang,P);if(!T.qs.length){store.set(placeKey(cat,lang),{L:0,d:today()});return route()}
   arenaStart(cat,T.levels[0],lang);Object.assign(battle,{trial:{cat,lang,levels:T.levels,qs:T.qs,log:[]},hits:999,max:999,hp:999});
   const a=$('arena');if(a){a.classList.add('trialarena');const f=a.querySelector('.fname');if(f)f.textContent='Combat d\'essai'}
@@ -3824,15 +3824,18 @@ function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();c
  // the last level answered right before two misses in a row
  let best=-1,miss=0;for(let k=0;k<T.levels.length&&k<T.log.length;k++){if(T.log[k]){best=T.levels[k];miss=0}else if(++miss>=2)break}
  const L=Math.max(0,best);store.set(lvlKey(cat,lang),L);store.set(placeKey(cat,lang),{L,d:today()});
- const v=wins(cat),r=rewardOf(cat,v);store.set('devoirs.seen.'+cat,v);sfx('victory');mascot('party');
- const mon=monsterName(L,cat,lang),t=G_SAY.trialEnd;
- view().innerHTML=`<div class="party end trial"><div class="duel"><div class="mascot m-party">${avatarSVG(cat)}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
+ const v=wins(cat),r=rewardOf(cat,v);store.set('devoirs.seen.'+cat,v);sfx('victory');
+ // One thing after the other (Glums 4.45.3): the victory and Gribouille's sentence, with her as she was (the prize is
+ // not on her yet); she opens her present herself; the reveal plays alone; then she wears it and Gribouille goes on.
+ const mon=monsterName(L,cat,lang),t=G_SAY.trialEnd,wearIt=r&&(r.kind==='item'||r.kind==='shoes'||r.kind==='robe');
+ view().innerHTML=`<div class="party end trial"><div class="duel"><div class="mascot m-party" id="tme">${avatarSVG(cat,r?v-1:v)}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
   <h2>Tu commences au niveau ${L} !</h2><p>${ok} bonne${ok>1?'s':''} réponse${ok>1?'s':''} sur ${n}. Ton premier monstre : ${esc(mon)}.</p>
-  <div id="tafter" style="visibility:hidden">${guideHTML(r&&(r.kind==='item'||r.kind==='shoes'||r.kind==='robe')?G_SAY.wear:G_SAY.fight,'point')}
-  <div class="row">${r&&(r.kind==='item'||r.kind==='shoes'||r.kind==='robe')?'<button class="btn main big" id="twear">👗 Ma garde-robe</button>':''}<button class="btn big${r&&(r.kind==='item'||r.kind==='shoes'||r.kind==='robe')?'':' main'}" id="tfight">⚔️ Combattre ${esc(mon)}</button><button class="btn big" id="tdone">Plus tard</button></div></div></div>${extra||''}`;
- guideWire(view());setTimeout(()=>gSpeak(t),400);
- const after=()=>{const a=$('tafter');if(a){a.style.visibility='';const g=a.querySelector('.guide');if(g)gSpeak(g.dataset.say)}};
- if(r)setTimeout(()=>{window._afterReveal=after;gearReveal(cat,v)},5200);else after();
+  <div id="tsay">${guideHTML(t,'cheer')}${r?'<div class="row"><button class="btn main big" id="topen">🎁 Ouvrir mon cadeau</button></div>':''}</div>
+  <div id="tafter"${r?' hidden':''}>${r?guideHTML(wearIt?G_SAY.wear:G_SAY.fight,'point'):''}
+  <div class="row">${wearIt?'<button class="btn main big" id="twear">👗 Ma garde-robe</button>':''}<button class="btn big${wearIt?'':' main'}" id="tfight">⚔️ Combattre ${esc(mon)}</button><button class="btn big" id="tdone">Plus tard</button></div></div></div>${extra||''}`;
+ document.body.classList.add('nocorner');scrollTo(0,0);guideWire(view());mascot('party');const say=setTimeout(()=>gSpeak(t),900);
+ const after=()=>{const a=$('tafter'),me=$('tme');if(!a)return;if(me){me.innerHTML=avatarSVG(cat,v);mascot('party')}a.hidden=false;const g=a.querySelector('.guide');if(g)setTimeout(()=>gSpeak(g.dataset.say),500)};
+ if($('topen'))$('topen').onclick=()=>{clearTimeout(say);hush();const s=$('tsay');if(s)s.remove();window._afterReveal=after;gearReveal(cat,v)};
  if($('twear'))$('twear').onclick=()=>go('#garderobe');$('tfight').onclick=()=>go(cat==='dictee'?'#dictee/test/'+lang:'#'+cat+'/test');$('tdone').onclick=()=>go('#'+cat);
  view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,lang||'fr-FR',.7))}
 
@@ -3902,9 +3905,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.45.2";
-const APP_DATE="2026-12-20";
-const APP_VERSION="202612201554";
+const APP_RELEASE="4.45.3";
+const APP_DATE="2026-12-21";
+const APP_VERSION="202612201602";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
