@@ -1599,7 +1599,10 @@ const PETNEW={
 function petGlyph(cat,i,stage){if(newLook()){const g=NL.pet(cat,i,stage);if(g)return g}return i===0?petBase(cat,stage):(PETNEW[cat+':'+i]||(()=>''))(stage)}
 // 4.40 (Glums: the familiar covered her hand): the new-look character is wider, so her familiar stands further right
 const PET_X_NL=134;
-function petSVG(p,x){if(!p)return '';return `<g class="pet" data-p="${p.cat}:${p.i}:${p.stage}" transform="translate(${x||110} 156) scale(${p.stage>1?1.15:1})"><circle class="phit" cx="0" cy="-16" r="22" fill="none"/><g class="preact">${petGlyph(p.cat,p.i,p.stage)}</g></g>`}
+// 4.46 (Glums): a familiar that can fly hovers by her head, the others stand by her feet
+const PET_FLY=new Set(['maths:0','maths:2','dictee:1','dictee:2','science:0','science:1']); // Plume, Lumi, Coco, Bip, Pixel, Bzz
+const petY=p=>PET_FLY.has(p.cat+':'+p.i)?(p.stage>1?88:84):156;
+function petSVG(p,x){if(!p)return '';return `<g class="pet" data-p="${p.cat}:${p.i}:${p.stage}" transform="translate(${x||110} ${petY(p)}) scale(${p.stage>1?1.15:1})"><circle class="phit" cx="0" cy="-16" r="22" fill="none"/><g class="preact">${petGlyph(p.cat,p.i,p.stage)}</g></g>`}
 /* Touching her familiar (4.8, more elaborate in 4.12, Glums' choices): each one has its own funny reaction and its own sound effects, no voice;
    a grown familiar does the same, bigger. Everywhere it is drawn beside her, except during a fight. */
 /* Each reaction is a little scene in three beats (getting ready, the action, a finish), played with the Web
@@ -3911,9 +3914,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.45.4";
+const APP_RELEASE="4.46.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612201603";
+const APP_VERSION="202612201605";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
