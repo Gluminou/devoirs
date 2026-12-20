@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.38.0",
+    "date": "2026-12-20",
+    "notes": [
+      "Espace parents : « Rejouer le premier lancement » (profil d'essai vide, jamais synchronisé) et « Sauvegardes » de sa progression, restaurables en un geste"
+    ]
+  },
+  {
     "version": "4.37.1",
     "date": "2026-12-20",
     "notes": [

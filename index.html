@@ -494,6 +494,9 @@ table.comp .spark{width:120px;height:30px}
 table.errs td.bad{color:var(--bad);font-weight:700}table.errs td.good{color:var(--ok);font-weight:700}
 .ptable{display:flex;flex-direction:column;gap:6px;margin-top:12px}
 .pbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+#sbxbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:60;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 16px);background:#2b2d42;color:#fff;border-radius:999px;padding:6px 6px 6px 14px;font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#sbxbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sbxbar button{flex:none;border:0;border-radius:999px;padding:8px 12px;font:inherit;background:#fff;color:#2b2d42}#sbxbar button[data-x=quit]{background:var(--bad);color:#fff}
+.bkrow{text-align:left}.bkrow small{color:var(--muted)}
 .pbtns .btn{width:100%;margin:0;white-space:normal;min-height:52px}
 @media (min-width:900px){.pbtns{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .mlang{margin:10px 0 2px;font-weight:700;font-size:14px;color:var(--muted)}
@@ -912,7 +915,30 @@ body:has(.alb){padding-bottom:0}
 const C=(()=>{try{return JSON.parse(localStorage.getItem('devoirs-content'))}catch(e){return null}})();
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* « Rejouer le premier lancement » (Espace parents, Glums 2026-12-20): a test profile, empty, kept in this tab's
+   sessionStorage only (mm.sandbox) and never synced. Every devoirs.* key the page reads or writes goes there through LS;
+   everything else (the content, the sync key, this device's settings) is the real one. The real profile in localStorage
+   is never read or written while it runs (tools/check-sandbox.mjs). It ends with « Quitter l'essai », when the app is
+   closed, or after 30 minutes without a touch, so Chloé never finds an empty profile. */
+const SBX_KEY='mm.sandbox',SBX_IDLE=30*60e3;
+const SBX=(()=>{try{const s=JSON.parse(sessionStorage.getItem(SBX_KEY));if(!s||typeof s!=='object')return null;
+ if(Date.now()-(+s.at||0)>SBX_IDLE){sessionStorage.removeItem(SBX_KEY);return null}s.d=s.d&&typeof s.d==='object'?s.d:{};return s}catch(e){return null}})();
+const sbxSave=()=>{if(!SBX)return;SBX.at=Date.now();try{sessionStorage.setItem(SBX_KEY,JSON.stringify(SBX))}catch(e){}};
+const LS=SBX?(()=>{const m=SBX.d,own=k=>String(k).indexOf('devoirs.')===0,has=k=>Object.prototype.hasOwnProperty.call(m,k);
+ const keys=()=>{const o=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&!own(k))o.push(k)}return o.concat(Object.keys(m))};
+ return{getItem:k=>own(k)?(has(k)?m[k]:null):localStorage.getItem(k),setItem:(k,v)=>{if(own(k)){m[k]=String(v);sbxSave()}else localStorage.setItem(k,v)},
+  removeItem:k=>{if(own(k)){delete m[k];sbxSave()}else localStorage.removeItem(k)},key:i=>keys()[i]??null,get length(){return keys().length}}})():localStorage;
+function sbxStart(){try{sessionStorage.setItem(SBX_KEY,JSON.stringify({at:Date.now(),d:{}}))}catch(e){return}location.replace(location.pathname)}
+function sbxQuit(){try{sessionStorage.removeItem(SBX_KEY)}catch(e){}location.replace(location.pathname)}
+const store={get(k,d){try{const v=LS.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{LS.setItem(k,JSON.stringify(v))}catch(e){}}};
+// Her real progression as it was when the page opened, before any migration: what an automatic backup saves.
+const BOOT_SNAP=SBX?null:(()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('devoirs.')===0)o[k]=localStorage.getItem(k)}}catch(e){}return o})();
+/* First launch (FTUE, to be designed with Glums step by step): it is for a profile that was never used. A profile with
+   progress is marked done once (devoirs.ftue, synced) and hasProgress() guards it too, so Chloé never sees it. */
+const FTUE_KEY='devoirs.ftue';
+function hasProgress(){for(let i=0;i<LS.length;i++){const k=LS.key(i)||'';if(k==='devoirs.name'||k==='devoirs.avatar'||k==='devoirs.tests'||k==='devoirs.sessions'||k.startsWith('devoirs.lvl.')||k.startsWith('devoirs.got.'))return true}return false}
+const ftueNeeded=()=>!store.get(FTUE_KEY,null)&&!hasProgress();
+const ftueDone=()=>store.set(FTUE_KEY,{done:new Date().toISOString().slice(0,10)});
 // « Nouveau look (essai) » (Espace parents, this device only): the art overhaul's vertical slice, drawn by newlook.js
 const newLook=()=>!!(window.NL&&store.get('devoirs-local.newlook',false));
 const eqd=(c,j,k)=>{if(newLook()){const r=NL.item(EQUIP[c][j][0],k);if(r!=null)return r}return EQUIP[c][j][k]};
@@ -1137,7 +1163,7 @@ function route(){if(leave){leave();leave=null}if(!C)return;battle=null;arenaStop
  // the sync and version footer only on the home page
  document.body.classList.toggle('inside',!!a&&a!=='');
  // no little corner character where she is already large (the home page, Mon personnage, the category pages) nor on the parents' pages
- document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||(!!CATS[a]&&!b)||['suivi','progres','parents','voix','envoyer'].includes(a));
+ document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||(!!CATS[a]&&!b)||['suivi','progres','parents','voix','envoyer','sauvegardes'].includes(a));
  applyTheme();
  if(SECTIONS[a]&&!isShown(a))return home();
  // her character in the corner wears the equipment of the category on screen
@@ -1156,6 +1182,7 @@ function route(){if(leave){leave();leave=null}if(!C)return;battle=null;arenaStop
  else if(a==='suivi'||a==='progres')progress(b);
  else if(a==='envoyer')sendHomework();
  else if(a==='voix')voiceSettings();
+ else if(a==='sauvegardes')backupsScreen();
  else{document.body.classList.remove('inside');home()}}
 window.addEventListener('hashchange',route);
 
@@ -1176,7 +1203,7 @@ const canWrite=l=>!!KEYS[l]&&!isHan(l);
 function flashMenu(){header('Mots','#');
  const grp=d=>d.group||`${LANGS[d.lang].flag} ${LANGS[d.lang].name}${LANGS[d.lang].sub?' · '+LANGS[d.lang].sub:''}`;
  view().innerHTML=groups(C.flashcards.map(d=>Object.assign({},d,{group:grp(d)})),'').map(([g,ds])=>`<p class="sect">${esc(g)}</p>
-  <div class="list">${ds.map(d=>{let s=0;for(let k=0;k<localStorage.length;k++){const n=localStorage.key(k)||'';if(n===starKey('flash',d.id)||n.startsWith(starKey('flash',d.id)+'.')||n===starKey('flash',d.id+'-ecrire'))s+=+store.get(n,0)||0}return `<button class="item" data-id="${esc(d.id)}"><span class="ic">${d.icon||d.cards[0].emoji||'🗣️'}</span><span class="tx"><b class="${isHan(d.lang)?'han':''}">${esc(d.title)}</b><small>${[d.cards.length+' mots'+(canWrite(d.lang)?', 10 au hasard à chaque fois':''),s?'⭐ '+s:''].filter(Boolean).join(' · ')}</small></span></button>`}).join('')}</div>`).join('')+
+  <div class="list">${ds.map(d=>{let s=0;for(let k=0;k<LS.length;k++){const n=LS.key(k)||'';if(n===starKey('flash',d.id)||n.startsWith(starKey('flash',d.id)+'.')||n===starKey('flash',d.id+'-ecrire'))s+=+store.get(n,0)||0}return `<button class="item" data-id="${esc(d.id)}"><span class="ic">${d.icon||d.cards[0].emoji||'🗣️'}</span><span class="tx"><b class="${isHan(d.lang)?'han':''}">${esc(d.title)}</b><small>${[d.cards.length+' mots'+(canWrite(d.lang)?', 10 au hasard à chaque fois':''),s?'⭐ '+s:''].filter(Boolean).join(' · ')}</small></span></button>`}).join('')}</div>`).join('')+
   `<p class="note">Français et English : écoute le mot et écris-le, comme à la dictée ou au spelling test. Chinois : écoute le mot, puis appuie sur 🎤 et répète-le.</p>`;
  view().querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>go('#flash/'+b.dataset.id))}
 
@@ -2414,7 +2441,7 @@ const runKey=(cat,lang)=>'devoirs.run.'+cat+(lang?'.'+lang:'');
 function runGet(cat,lang){let r=null;try{const v=store.get(runKey(cat,lang),null);r=typeof v==='string'?JSON.parse(v):v}catch(e){}
  return r&&r.L===level(cat,lang)&&Array.isArray(r.qs)&&r.qs.length&&r.i>=0?r:null}
 function runSave(r){if(r)store.set(runKey(r.cat,r.lang),JSON.stringify(r))}
-function runClear(cat,lang){try{localStorage.removeItem(runKey(cat,lang))}catch(e){}}
+function runClear(cat,lang){try{LS.removeItem(runKey(cat,lang))}catch(e){}}
 // A new run, or the saved one resumed: the arena gets back the monster's life and the themes missed (for the cooldown).
 function runOpen(run,cat,lang,qs){if(!battle)return null;
  if(run){Object.assign(battle,{hits:run.hits,max:run.max,hp:run.hp,wrong:(run.wrong||[]).slice(),dead:run.hp<=0});battle.run=run;
@@ -3363,7 +3390,7 @@ function fitHome(){const v=view(),T=[...v.querySelectorAll('.moi .tile b,.tiles.
 window.addEventListener('resize',()=>{clearTimeout(fitHome._t);fitHome._t=setTimeout(fitHome,120)});
 const catLevelLine=c=>c==='dictee'?dLangs().map(l=>`${LANGS[l].flag} ${nLevel(l)}`).join(' · '):`niveau ${level(c)}`;
 function home(){header('Monstres Malins','');
- const T=shown().map(k=>[k,...SECTIONS[k]]),made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||C.child||'';
+ const T=shown().map(k=>[k,...SECTIONS[k]]),made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||(SBX?'':C.child)||'';
  view().innerHTML=`${who?`<p class="hello">Bonjour ${esc(who)} !<small>Qu'est-ce qu'on fait aujourd'hui ?</small></p>`:''}
  <h2 class="homesect">Moi</h2><div class="moi"><div class="moitiles">
   ${(()=>{const m=myStickers(),th=m.filter(k=>k[0]==='s'),rec=lastUnlocks(Object.keys(CATS),'S').map(u=>'s:'+u.c+':'+u.e.slice(1)).filter(k=>m.includes(k)),show=[...m.filter(k=>k[0]==='m'),...rec].slice(-3);return `<button class="tile album" data-go="#album" style="background:var(--t-album)"><span class="tstk">${show.map(k=>`<span class="stk">${stickerArt(k)}</span>`).join('')||'<span class="stk empty"></span>'}</span><span><b>Mon album</b><br><small>${m.length?`${m.length} sticker${m.length>1?'s':''}`:'Gagne des stickers !'}</small></span></button>`})()}
@@ -3376,11 +3403,12 @@ function home(){header('Monstres Malins','');
    return `<button class="prow" data-go="#suivi/${c}"><b>${CATS[c].icon} ${esc(CATS[c].name)}</b><span>${catLevelLine(c)}</span><span>${t?`dernier test ${whenText(t.d)} : ${t.ok}/${t.n}`:'pas encore de test'}</span><span>${minutesWeek(c)} min cette semaine</span></button>`}).join('')}</div>
   ${(()=>{const l=cdAll();return l.length?`<div class="cdpar"><p class="sub2">😴 Monstres en sieste (un test raté : les exercices les réveillent)</p>${l.map(x=>`<div class="cdrow"><span>${CATS[x.cat].icon} ${esc(CATS[x.cat].name)}${x.lang?' '+LANGS[x.lang].flag:''} · ${esc(monsterName(x.c.L,x.cat,x.lang))} · ${x.c.ex.filter(e=>e.ok).length} / ${x.c.ex.length} exercice${x.c.ex.length>1?'s':''} : ${x.c.ex.map(e=>esc(cdLabel(x.cat,e.id)[1])+(e.ok?' ✓':'')).join(', ')}</span><button class="btn" data-wake="${esc(cdKey(x.cat,x.lang))}">⏰ Réveiller</button></div>`).join('')}</div>`:''})()}
   ${(()=>{const l=runAll();return l.length?`<div class="cdpar"><p class="sub2">⚔️ Tests quittés avant la fin (ils reprennent là où elle les a laissés)</p>${l.map(x=>`<div class="cdrow"><span>${runLine(x.cat,x.lang,x.r)}</span></div>`).join('')}</div>`:''})()}
-  <div class="pbtns"><button class="btn main" data-go="#suivi">📊 Suivi détaillé</button><button class="btn" data-go="#parents">⚙️ Réglages de la dictée</button><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs</button><button class="btn" data-go="#voix">🔊 Voix</button><button class="btn" id="nlbtn" aria-pressed="${newLook()}">🎨 Nouveau look (essai) : ${newLook()?'activé':'désactivé'}</button></div></details>`;
+  <div class="pbtns"><button class="btn main" data-go="#suivi">📊 Suivi détaillé</button><button class="btn" data-go="#parents">⚙️ Réglages de la dictée</button><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs</button><button class="btn" data-go="#voix">🔊 Voix</button><button class="btn" id="nlbtn" aria-pressed="${newLook()}">🎨 Nouveau look (essai) : ${newLook()?'activé':'désactivé'}</button>${SBX?`<button class="btn" id="sbxbtn">🚪 Quitter l'essai du premier lancement</button>`:`<button class="btn" data-go="#sauvegardes">💾 Sauvegardes</button><button class="btn" id="sbxbtn">🧪 Rejouer le premier lancement</button>`}</div></details>`;
  fitBoxes(view());fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  view().querySelectorAll('[data-wake]').forEach(b=>b.onclick=()=>{store.set(b.dataset.wake,null);home()});
  const d=$('suivihome');if(d)d.addEventListener('toggle',()=>store.set('devoirs-local.suivi',d.open));
  {const b=$('nlbtn');if(b)b.onclick=()=>{store.set('devoirs-local.newlook',!newLook());themeOn='';applyTheme();home()}}
+ {const b=$('sbxbtn');if(b)b.onclick=()=>SBX?sbxQuit():sbxStart()}
  setTimeout(()=>{if(location.hash===''||location.hash==='#')pendingReveals()},700)}
 
 /* ---------- parents: detailed, school-like results ---------- */
@@ -3493,13 +3521,65 @@ function sendHomework(){header('Envoyer des devoirs','#');
    beep(true);$('memo').value='';draw();$('fb').innerHTML=`<div class="say ok">Envoyé !</div><div class="heard">${sent} photo${sent>1?'s':''} dans la boîte des devoirs. Dis à Claude « traite les devoirs ».</div>`}
   catch(e){draw();$('fb').innerHTML=`<div class="say no">${sent?`${sent} sur ${total} envoyée${sent>1?'s':''}`:'Pas envoyé'}</div><div class="heard">${esc(e.message==='image'?"Une photo n'a pas pu être lue.":e.message||'Vérifie la connexion.')} Les photos restantes sont gardées : appuie de nouveau sur Envoyer.</div>`}}}
 
+/* ---------- parents: backups of her progression ---------- */
+/* A copy of every synced devoirs.* key goes into backups/ of the private repo Gluminou/devoirs-data, with the device's
+   sync key (Read and write): automatically at the first opening of a new version (her progression as it was before
+   that version's migrations, BOOT_SNAP; at most one every 6 hours across all devices), on demand, and before a
+   restore. « Restaurer » puts a backup back in one gesture (and a confirmation): the keys are written as this device's
+   own changes, so the sync sends them, and the removals, to the other devices. devoirs.reset stays as it is. */
+const BK_DIR='backups',BK_GAP=6*3600e3;
+const BK_WHY={auto:'Automatique (nouvelle version)',manuel:'Faite à la main','avant-restauration':'Juste avant une restauration'};
+const bkRepo=()=>window.appSync?appSync.repo:'Gluminou/devoirs-data';
+const bkSnap=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('devoirs.')===0)o[k]=localStorage.getItem(k)}return o};
+function bkTime(name){const m=String(name).match(/^(\d{4})-(\d\d)-(\d\d)-(\d\d)(\d\d)(\d\d)?/);return m?Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)):0}
+function bkWhy(name){const r=String(name).replace(/^\d{4}-\d\d-\d\d-\d{4}(\d\d)?-?/,'').replace(/\.json$/,'');return BK_WHY[r]||(/^claude/.test(r)?'Faite par Claude'+(r.length>7?' ('+r.slice(7).replace(/-/g,' ')+')':''):r||'Sauvegarde')}
+async function bkCall(path,opt={}){const r=await fetch(`https://api.github.com/repos/${bkRepo()}/contents/${path}`,{cache:'no-store',...opt,
+ headers:{Authorization:'Bearer '+syncKey(),Accept:'application/vnd.github+json','Content-Type':'application/json'}});
+ if(r.status===404&&!opt.method)return null;
+ if(!r.ok)throw new Error(r.status===403||r.status===404?"Cette clé ne peut pas écrire dans le dépôt des devoirs.":r.status===401?'Clé refusée ou expirée.':'Erreur GitHub '+r.status);return r.json()}
+async function bkList(){const l=await bkCall(BK_DIR);return (Array.isArray(l)?l:[]).filter(f=>/\.json$/.test(f.name)).map(f=>({name:f.name,path:f.path,t:bkTime(f.name)})).sort((a,b)=>b.t-a.t||(a.name<b.name?1:-1))}
+async function bkSave(data,why){if(!syncKey())throw new Error('Aucune clé sur cet appareil.');
+ const d=new Date(),z=n=>String(n).padStart(2,'0'),stamp=`${d.getUTCFullYear()}-${z(d.getUTCMonth()+1)}-${z(d.getUTCDate())}-${z(d.getUTCHours())}${z(d.getUTCMinutes())}${z(d.getUTCSeconds())}`;
+ const file={v:1,app:'devoirs',at:d.toISOString(),why,release:typeof APP_RELEASE!=='undefined'?APP_RELEASE:'',by:localStorage.getItem('gsync.device')||'',data};
+ const name=`${stamp}-${why}.json`;
+ await bkCall(`${BK_DIR}/${name}`,{method:'PUT',body:JSON.stringify({message:`Sauvegarde de la progression (${BK_WHY[why]||why})`,content:btoa(unescape(encodeURIComponent(JSON.stringify(file,null,1))))})});return name}
+async function bkRead(path){const j=await bkCall(path);if(!j||!j.content)throw new Error('Sauvegarde introuvable.');
+ const f=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));if(!f||!f.data||typeof f.data!=='object')throw new Error('Sauvegarde illisible.');return f}
+function bkSummary(data){const g=k=>{try{return JSON.parse(data[k])}catch(e){return null}},nm=g('devoirs.name'),t=g('devoirs.tests');
+ const lv=Object.keys(data).filter(k=>k.startsWith('devoirs.lvl.')).sort().map(k=>{const [c,l]=k.slice(12).split('.');return `${CATS[c]?CATS[c].name:c}${l&&LANGS[l]?' '+LANGS[l].flag:''} ${g(k)}`});
+ return `${nm?`<b>${esc(nm)}</b> · `:''}${Array.isArray(t)?`${t.length} test${t.length>1?'s':''}`:'aucun test'}${lv.length?` · niveaux : ${esc(lv.join(', '))}`:''}`}
+async function bkRestore(path){if(SBX)throw new Error("Pas pendant l'essai du premier lancement.");const f=await bkRead(path);
+ await bkSave(bkSnap(),'avant-restauration');
+ const keep='devoirs.reset',now=bkSnap();
+ Object.keys(now).forEach(k=>{if(k!==keep&&!(k in f.data))localStorage.removeItem(k)});
+ Object.keys(f.data).forEach(k=>{if(k!==keep&&k.indexOf('devoirs.')===0&&typeof f.data[k]==='string')localStorage.setItem(k,f.data[k])});
+ try{if(window.appSync)await appSync.sync()}catch(e){}
+ location.replace(location.pathname)}
+async function autoBackup(){try{if(SBX||!syncKey()||!BOOT_SNAP||!Object.keys(BOOT_SNAP).length)return;
+ const v=typeof APP_VERSION!=='undefined'?APP_VERSION:'';if(store.get('devoirs-local.bk',null)===v)return;
+ const l=await bkList();if(!(l[0]&&Date.now()-l[0].t<BK_GAP))await bkSave(BOOT_SNAP,'auto');store.set('devoirs-local.bk',v)}catch(e){}}
+function backupsScreen(){header('Sauvegardes','#');
+ if(SBX){view().innerHTML=`<p class="note">Pendant l'essai du premier lancement, les sauvegardes sont fermées : sa vraie progression n'est pas sur cet écran.</p>`;return}
+ view().innerHTML=`<p class="note" style="text-align:left;margin:0">Une copie de toute sa progression (niveaux, résultats, déblocages, personnage, album, garde-robe) est rangée dans le dépôt privé à chaque nouvelle version de l'app, au plus une toutes les 6 heures. Tu peux en faire une maintenant. « Restaurer » remet la progression de ce moment-là sur tous les appareils ; juste avant, une copie de l'état actuel est faite, donc rien n'est perdu.</p>
+  <div class="row"><button class="btn big main" id="bksave">💾 Sauvegarder maintenant</button></div><div class="fb" id="bkfb"></div>
+  <div class="cdpar" id="bklist"><p class="heard">Chargement des sauvegardes…</p></div>`;
+ const fb=(ok,t)=>{$('bkfb').innerHTML=`<div class="say ${ok?'ok':'no'}">${esc(t)}</div>`};
+ const draw=async()=>{try{const l=await bkList();$('bklist').innerHTML=l.length?l.slice(0,20).map(x=>`<div class="cdrow bkrow" data-p="${esc(x.path)}"><span><b>${esc(new Date(x.t).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</b><br><small>${esc(bkWhy(x.name))}</small><span class="bksum"></span></span><button class="btn" data-r>↩️ Restaurer</button></div>`).join(''):'<p class="heard">Pas encore de sauvegarde.</p>';
+   $('bklist').querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{const row=b.closest('.bkrow'),p=row.dataset.p,sum=row.querySelector('.bksum');
+    if(b.dataset.sure){b.disabled=true;b.textContent='Restauration…';try{await bkRestore(p)}catch(e){b.disabled=false;b.textContent='↩️ Restaurer';fb(false,e.message||'Vérifie la connexion.')}return}
+    b.disabled=true;try{const f=await bkRead(p);sum.innerHTML=`<br><small>${bkSummary(f.data)}</small>`;b.dataset.sure=1;b.classList.add('del');b.textContent='Oui, restaurer'}catch(e){fb(false,e.message||'Vérifie la connexion.')}b.disabled=false})}
+  catch(e){$('bklist').innerHTML=`<p class="heard">${esc(e.message||'Vérifie la connexion.')}</p>`}};
+ $('bksave').onclick=async()=>{const b=$('bksave');b.disabled=true;try{await bkSave(bkSnap(),'manuel');fb(true,'Sauvegardé !');draw()}catch(e){fb(false,e.message||'Vérifie la connexion.')}b.disabled=false};
+ if(!syncKey()){$('bklist').innerHTML='<p class="heard">Aucune clé sur cet appareil.</p>';return}
+ draw()}
+
 if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.37.1";
+const APP_RELEASE="4.38.0";
 const APP_DATE="2026-12-20";
-const APP_VERSION="202612200354";
+const APP_VERSION="202612200356";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
@@ -3564,6 +3644,17 @@ window.addEventListener('storage',e=>{
  Object.keys(CATS).forEach(c=>{const w=wins(c),got=(store.get('devoirs.got.'+c,null)||[]);if(w<=0||w>=OLD.length||got.length||keepOf(c))return;
   const had=OLD.slice(0,w);if(had.join()!==LADDER.slice(0,w).join())store.set('devoirs.got.'+c,had)});
  store.set('devoirs.ladder',7);companionCat=undefined;route()}catch(e){}})();
+// 4.37 (Glums, 2026-12-20): the first launch (FTUE) is for new profiles only. A profile that already has progress is
+// marked as having done it, once, so it never plays for Chloé.
+(function(){try{if(store.get(FTUE_KEY,null)||!hasProgress())return;store.set(FTUE_KEY,{done:new Date().toISOString().slice(0,10),was:'profil existant'})}catch(e){}})();
+// The test profile of « Rejouer le premier lancement »: a band says so on every screen, with a way out.
+if(SBX){const bar=document.createElement('div');bar.id='sbxbar';bar.setAttribute('role','status');
+ bar.innerHTML=`<span>🧪 Essai du premier lancement</span><button type="button" data-x="again">Recommencer</button><button type="button" data-x="quit">Quitter</button>`;
+ bar.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='quit')sbxQuit();else{SBX.d={};sbxSave();location.replace(location.pathname)}};
+ document.body.appendChild(bar);let lb=0;
+ addEventListener('pointerdown',()=>{if(Date.now()-lb>30e3){lb=Date.now();sbxSave()}},true);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-SBX.at>SBX_IDLE)sbxQuit()})}
+else setTimeout(autoBackup,5000);
 </script>
 <script src="updates.js"></script>
 </body>

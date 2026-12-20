@@ -1,8 +1,8 @@
 {
-  "v": "202612200354",
-  "version": "4.37.1",
+  "v": "202612200356",
+  "version": "4.38.0",
   "date": "2026-12-20",
   "notes": [
-    "Nouveau look : monstres de dictée sans chapeau rapporté (couleur de langue gardée)"
+    "Espace parents : « Rejouer le premier lancement » (profil d'essai vide, jamais synchronisé) et « Sauvegardes » de sa progression, restaurables en un geste"
   ]
 }
