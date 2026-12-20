@@ -4,6 +4,7 @@
 //     so the FTUE never plays for her;
 //  2. in the test profile (sessionStorage mm.sandbox): the page starts empty (ftueNeeded()), every write or removal
 //     goes to the test profile, and the real localStorage keys stay byte for byte as they were.
+//  3. the trial fight (placement) never starts for her, and her victories stay her levels.
 // Fails on any difference, or on a JavaScript error.
 //   node tools/check-sandbox.mjs
 import { chromium } from 'playwright';
@@ -46,6 +47,8 @@ const realKeys = p => p.evaluate(() => {
   const r = await realKeys(p);
   if (!r['devoirs.ftue']) bad.push('real profile with progress: devoirs.ftue was not set, the first launch could play for her');
   if (await p.evaluate(() => ftueNeeded())) bad.push('real profile with progress: ftueNeeded() is true');
+  if (await p.evaluate(() => ['maths', 'geo', 'science'].some(c => placeNeeded(c, '')) || placeNeeded('dictee', 'fr-FR'))) bad.push('real profile: a trial fight (placement) could start for her');
+  if (await p.evaluate(() => wins('maths')) !== 7) bad.push('real profile: her victories changed (wins)');
   for (const [k, v] of Object.entries(REAL)) if (r[k] !== v) bad.push(`real profile: ${k} changed on load`);
   if (await p.evaluate(() => !!document.getElementById('sbxbar'))) bad.push('real profile: the test-profile band is showing');
   errs.forEach(e => bad.push('real profile: ' + e));

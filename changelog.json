@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.43.0",
+    "date": "2026-12-20",
+    "notes": [
+      "Premier lancement, étape 2 (profil neuf seulement) : combat d'essai à la 1re visite de chaque matière, niveau de départ, 1er déblocage, Gribouille revient pour les nouveautés"
+    ]
+  },
+  {
     "version": "4.42.0",
     "date": "2026-12-20",
     "notes": [
