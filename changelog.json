@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.52.4",
+    "date": "2026-12-21",
+    "notes": [
+      "Science : le Suivi affiche bien « CP expert » (le changement annoncé en 4.52.3 manquait)."
+    ]
+  },
+  {
     "version": "4.52.3",
     "date": "2026-12-21",
     "notes": [
