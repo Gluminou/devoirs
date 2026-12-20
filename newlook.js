@@ -56,7 +56,7 @@ const DRESS='M46.5 86.5 Q60 92 73.5 86.5 L78.5 89.5 L89.5 123.5 Q60 132 30.5 123
    blush and shoes, -light the highlights. Wardrobe items, expressions and arm movements are not drawn yet (next steps). */
 const PERSO={x:-2.42,y:11.945,w:124.7,h:143.84};
 // bump when the images of art/perso change: the iPad keeps old images with the same name in its cache otherwise
-const PERSO_V='4.31.0';
+const PERSO_V='4.32.0';
 const hex=c=>{c=String(c||'#888').replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(c.slice(i,i+2),16)/255)};
 const tint=(id,c)=>{const [r,g,b]=hex(c);return `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${r.toFixed(3)} 0 0 0 0 0 ${g.toFixed(3)} 0 0 0 0 0 ${b.toFixed(3)} 0 0 0 0 0 1 0"/></filter>`};
 const HAIRS=['long','couettes','queue','court','boucles'];
@@ -78,29 +78,50 @@ async function tinted(src,col){const i=await pic(src),c=canvas(),g=c.getContext(
 async function paint(ctx,list){for(const [src,col] of list){ctx.drawImage(col?await tinted(src,col):await pic(src),0,0,CW,CH)}}
 // list of [src, colour or null] for a layer set of an item
 const itemLayers=(it,tag,a)=>(it[tag]||[]).map(k=>[`art/perso/item/${it.k}-${tag}-${k}.webp?v=${PERSO_V}`,{skin:a.skin,hair:a.hairColor,dress:a.outfit}[k]||null]);
-async function compose(a,h,worn,face){
- const B=k=>`art/perso/${h}-${k}.webp?v=${PERSO_V}`,out=canvas(),o=out.getContext('2d');
- // her body, with holes where an item hides part of her
- const body=canvas(),bg=body.getContext('2d');
- await paint(bg,[[B('skin'),a.skin],[B('hair'),a.hairColor],[B('dress'),a.outfit],[B('fixed')],[B('light')]]);
- bg.globalCompositeOperation='destination-out';for(const it of worn)if(it.cut)bg.drawImage(await pic(`art/perso/item/${it.k}-cut.webp?v=${PERSO_V}`),0,0,CW,CH);bg.globalCompositeOperation='source-over';
- const art=canvas(),g=art.getContext('2d');
- for(const it of worn)await paint(g,itemLayers(it,'under',a));
- g.drawImage(body,0,0);
- for(const sl of ORDER){if(sl==='expr'){if(face)await paint(g,itemLayers(face,'over',a));continue}
-  for(const it of worn.filter(it=>it.slot===sl))await paint(g,itemLayers(it,'over',a))}
- // white sticker outline: the silhouette in white, drawn around in a ring
- const sil=canvas(),sg=sil.getContext('2d');sg.drawImage(art,0,0);sg.globalCompositeOperation='source-in';sg.fillStyle='#fff';sg.fillRect(0,0,CW,CH);
- const R=12;for(let i=0;i<24;i++){const t=i/24*Math.PI*2;o.drawImage(sil,Math.cos(t)*R,Math.sin(t)*R)}for(let i=0;i<12;i++){const t=i/12*Math.PI*2;o.drawImage(sil,Math.cos(t)*R/2,Math.sin(t)*R/2)}
- o.drawImage(art,0,0);
- return new Promise(ok=>out.toBlob(b=>ok(b?URL.createObjectURL(b):out.toDataURL()),'image/png'))}
-function look(a,h,worn,faces){const key=[h,a.skin,a.hairColor,a.outfit,...worn.map(it=>it.k)].join('|');
+// 4.32 (Glums: « les bras qui bougent »): the arms are cut out (art/perso/arm-l/-r masks, from a Nano Banana 3 edit of
+// base-b without arms; patch-* closes the sleeves and, for long hair, shows the hair behind) and painted as their own
+// pictures, with what she holds in that hand, so the .arm.l/.arm.r animations (wave, cheer, droop) turn them at the
+// shoulder. Item pixels lying on an arm (sleeves of the space suit…) go with the arm.
+const blob=c=>new Promise(ok=>c.toBlob(b=>ok(b?URL.createObjectURL(b):c.toDataURL()),'image/png'));
+const masked=(src,mask,op)=>{const c=canvas(),g=c.getContext('2d');g.drawImage(src,0,0);g.globalCompositeOperation=op;g.drawImage(mask,0,0,CW,CH);g.globalCompositeOperation='source-over';return c};
+// white sticker outline: the silhouette in white, drawn around in a ring (art on top when given)
+function ring(sil,art){const out=canvas(),o=out.getContext('2d'),w=canvas(),sg=w.getContext('2d');sg.drawImage(sil,0,0);sg.globalCompositeOperation='source-in';sg.fillStyle='#fff';sg.fillRect(0,0,CW,CH);
+ const R=12;for(let i=0;i<24;i++){const t=i/24*Math.PI*2;o.drawImage(w,Math.cos(t)*R,Math.sin(t)*R)}for(let i=0;i<12;i++){const t=i/12*Math.PI*2;o.drawImage(w,Math.cos(t)*R/2,Math.sin(t)*R/2)}
+ if(art)o.drawImage(art,0,0);return out}
+async function compose(a,h,worn,faces,flat){
+ const B=k=>`art/perso/${h}-${k}.webp?v=${PERSO_V}`,PT=k=>`art/perso/patch-${k}.webp?v=${PERSO_V}`;
+ const [mL,mR]=await Promise.all(['l','r'].map(s=>pic(`art/perso/arm-${s}.webp?v=${PERSO_V}`)));
+ // her whole figure, with holes where an item hides part of her (a hand closing on a wand)
+ const full=canvas(),fg=full.getContext('2d');
+ await paint(fg,[[B('skin'),a.skin],[B('hair'),a.hairColor],[B('dress'),a.outfit],[B('fixed')],[B('light')]]);
+ fg.globalCompositeOperation='destination-out';for(const it of worn)if(it.cut)fg.drawImage(await pic(`art/perso/item/${it.k}-cut.webp?v=${PERSO_V}`),0,0,CW,CH);fg.globalCompositeOperation='source-over';
+ if(flat){const c=canvas(),g=c.getContext('2d');for(const it of worn)await paint(g,itemLayers(it,'under',a));g.drawImage(full,0,0);
+  for(const sl of ORDER)for(const it of worn.filter(it=>it.slot===sl))await paint(g,itemLayers(it,'over',a));return [await blob(ring(c,c))]}
+ // the body without its arms, sleeves closed
+ const body=canvas(),bg=body.getContext('2d');bg.drawImage(full,0,0);bg.globalCompositeOperation='destination-out';bg.drawImage(mL,0,0,CW,CH);bg.drawImage(mR,0,0,CW,CH);bg.globalCompositeOperation='source-over';
+ await paint(bg,[...(h==='long'?[[PT('hair'),a.hairColor]]:[]),[PT('fixed')],[PT('light')]]);
+ // items: under the body, over it (per face), in each hand
+ const under=canvas(),ug=under.getContext('2d');for(const it of worn)await paint(ug,itemLayers(it,'under',a));
+ const over=async face=>{const c=canvas(),g=c.getContext('2d');
+  for(const sl of ORDER){if(sl==='lhand'||sl==='rhand')continue;if(sl==='expr'){if(face)await paint(g,itemLayers(face,'over',a));continue}
+   for(const it of worn.filter(it=>it.slot===sl))await paint(g,itemLayers(it,'over',a))}return c};
+ const arm=async(m,sl)=>{const c=masked(full,m,'destination-in'),g=c.getContext('2d');g.drawImage(masked(await over(null),m,'destination-in'),0,0);
+  for(const it of worn.filter(it=>it.slot===sl))await paint(g,itemLayers(it,'over',a));return c};
+ const arms=[await arm(mL,'lhand'),await arm(mR,'rhand')];
+ const bodies=[];for(const f of [null,...faces]){const c=canvas(),g=c.getContext('2d');g.drawImage(under,0,0);g.drawImage(body,0,0);
+  let o=await over(f);o=masked(masked(o,mL,'destination-out'),mR,'destination-out');g.drawImage(o,0,0);bodies.push(c)}
+ const sil=ring(bodies[0]);
+ const pics=[...bodies.map(c=>{const o=canvas(),g=o.getContext('2d');g.drawImage(sil,0,0);g.drawImage(c,0,0);return o}),...arms.flatMap(c=>[c,ring(c)])];
+ return Promise.all(pics.map(blob))}
+function look(a,h,worn,faces){const key=[h,a.skin,a.hairColor,a.outfit,faces.length,...worn.map(it=>it.k)].join('|');
  if(!LOOKS.has(key)){const L={key,ready:null};LOOKS.set(key,L);
-  Promise.all([null,...faces].map(f=>compose(a,h,worn,f))).then(urls=>{L.ready=urls;
+  compose(a,h,worn,faces).then(urls=>{L.ready=urls;
    document.querySelectorAll(`g[data-nlk="${CSS.escape(key)}"]`).forEach(gr=>{gr.innerHTML=lookImgs(urls,faces)})}).catch(()=>{})}
  return LOOKS.get(key)}
-const lookImgs=(urls,faces)=>{const {x,y,w,h:hh}=PERSO,im=u=>`<image href="${u}" x="${x}" y="${y}" width="${w}" height="${hh}"/>`;
- return `<g class="n">${im(urls[0])}</g>`+faces.map((f,i)=>`<g class="${f.k==='face-happy'?'h':'s'}">${im(urls[i+1])}</g>`).join('')};
+// urls: bodies (neutral, then one per face), then left arm, its outline, right arm, its outline
+const lookImgs=(urls,faces)=>{const {x,y,w,h:hh}=PERSO,im=u=>`<image href="${u}" x="${x}" y="${y}" width="${w}" height="${hh}"/>`,n=faces.length+1,[al,alo,ar,aro]=urls.slice(n);
+ return `<g class="arm l">${im(alo)}</g><g class="arm r">${im(aro)}</g><g class="n">${im(urls[0])}</g>`+faces.map((f,i)=>`<g class="${f.k==='face-happy'?'h':'s'}">${im(urls[i+1])}</g>`).join('')
+  +`<g class="arm l">${im(al)}</g><g class="arm r">${im(ar)}</g>`};
 function avatarImg(a,p){const id='nl'+(++uid),h=HAIRS.includes(a.hair)?a.hair:'long',I=k=>`art/perso/${h}-${k}.webp?v=${PERSO_V}`,{x,y,w,h:hh}=PERSO;
  const worn=(p.names||[]).map(n=>ITEMS2[n]).filter(Boolean),faces=['happy','sad'].map(e=>ITEMS2['@'+e]).filter(Boolean);
  const L=look(a,h,worn,faces);
@@ -116,6 +137,23 @@ function avatarImg(a,p){const id='nl'+(++uid),h=HAIRS.includes(a.hair)?a.hair:'l
  return `<svg viewBox="0 0 120 160" class="av nl" aria-hidden="true"><defs>${tint(id+'s',a.skin)}${tint(id+'c',a.hairColor)}${tint(id+'o',a.outfit)}${cuts.length?`<mask id="${id}m" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="200"><rect x="-20" y="-20" width="160" height="200" fill="#fff"/>${cuts.map(it=>`<image href="art/perso/item/${it.k}-cut.webp?v=${PERSO_V}" x="${x}" y="${y}" width="${w}" height="${hh}"/>`).join('')}</mask>`:''}</defs>
  <ellipse class="shd" cx="60" cy="154" rx="27" ry="4" fill="rgba(0,0,0,.14)"/>${spk}
  <g class="bd"><g data-nlk="${L.key}">${worn.map(it=>J(it,'under')).join('')}<g${cuts.length?` mask="url(#${id}m)"`:''}>${im('skin','s')}${im('hair','c')}${im('dress','o')}${im('fixed')}${im('light')}</g>${over}</g></g>${p.pet||''}</svg>`}
+// 4.32 wardrobe pictures: each item worn by her own character (her colours), cropped to the item (TBOX, in the
+// 120x160 frame, made by refonte-art/calques/tbox.py); robes show the whole dress. Painted once (queued, one at a time),
+// meanwhile and for locked items (shown as a shadow) the item's own layers, untinted; golden items: those layers
+// through the gold filter.
+const TBOX={"maths-e0":[82.7,80.0,116.2,127.0],"maths-e1":[19.1,15.1,98.0,68.5],"maths-e2":[11.7,101.0,38.2,126.1],"maths-e3":[46.6,90.4,70.0,103.9],"maths-e4":[22.5,88.4,94.3,147.4],"maths-e5":[15.9,93.5,37.3,124.5],"maths-e6":[38.0,56.9,78.8,78.5],"maths-r0":[35.7,90.3,81.0,134.9],"maths-r1":[35.5,90.3,81.0,134.9],"maths-r2":[35.7,90.3,81.3,134.7],"maths-r3":[35.7,90.3,81.0,134.9],"maths-s0":[36.2,140.1,80.5,154.4],"maths-s1":[39.7,144.3,76.9,154.1],"maths-s2":[39.0,137.4,77.6,154.8],"maths-s3":[35.7,143.7,81.2,153.8],"dictee-e0":[22.4,29.5,94.3,80.7],"dictee-e1":[74.9,56.7,112.5,128.2],"dictee-e2":[43.6,87.7,74.6,103.9],"dictee-e3":[11.4,99.2,39.0,128.7],"dictee-e4":[25.2,24.2,80.7,55.9],"dictee-e5":[25.2,88.4,91.6,145.7],"dictee-e6":[34.1,55.9,82.5,77.0],"dictee-r0":[33.6,89.9,83.0,136.4],"dictee-r1":[36.2,98.7,80.7,134.9],"dictee-r2":[35.5,90.3,81.5,134.7],"dictee-r3":[35.7,90.3,81.0,134.7],"dictee-s0":[38.5,141.1,78.3,154.9],"dictee-s1":[40.2,143.3,76.4,154.9],"dictee-s2":[40.2,136.1,76.6,154.8],"dictee-s3":[38.0,139.6,78.6,155.4],"geo-e0":[34.8,86.7,82.0,126.8],"geo-e1":[1.3,109.0,34.8,133.7],"geo-e2":[19.0,23.7,97.8,64.3],"geo-e3":[83.7,107.1,103.4,133.0],"geo-e4":[48.3,90.3,68.5,118.9],"geo-e5":[36.5,90.1,80.2,125.1],"geo-e6":[30.9,41.8,88.2,78.3],"geo-r0":[35.5,89.9,81.2,134.9],"geo-r1":[35.5,90.3,81.2,135.1],"geo-r2":[35.7,90.3,81.2,134.7],"geo-r3":[35.7,90.3,81.2,134.7],"geo-s0":[39.4,139.3,77.3,154.9],"geo-s1":[39.5,144.5,77.1,154.8],"geo-s2":[33.3,143.8,83.5,155.8],"geo-s3":[40.6,137.3,76.1,154.1],"science-e0":[31.6,41.8,84.7,60.5],"science-e1":[47.8,92.1,69.0,103.6],"science-e2":[82.2,88.2,111.7,126.8],"science-e3":[27.2,89.9,89.4,131.4],"science-e4":[1.1,85.9,38.9,126.3],"science-e5":[29.9,15.5,86.9,53.5],"science-e6":[31.3,61.5,85.2,76.6],"science-r0":[35.7,90.3,81.2,135.1],"science-r1":[35.5,90.3,81.2,134.7],"science-r2":[27.9,89.6,88.9,142.8],"science-r3":[35.7,90.3,81.2,134.7],"science-s0":[39.0,140.6,77.8,155.1],"science-s1":[39.5,136.6,77.3,154.6],"science-s2":[38.7,141.1,78.3,155.4],"science-s3":[40.2,136.1,76.8,154.9]};
+const THUMBS=new Map();let TQ=Promise.resolve();
+function thumbLook(a,h,it){const key=[h,a.skin,a.hairColor,a.outfit,it.k].join('|');
+ if(!THUMBS.has(key)){const T={key,ready:null};THUMBS.set(key,T);
+  TQ=TQ.then(()=>compose(a,h,[it],[],1)).then(u=>{T.ready=u[0];document.querySelectorAll(`g[data-nlt="${CSS.escape(key)}"]`).forEach(g=>{g.innerHTML=timg(u[0])})}).catch(()=>{})}
+ return THUMBS.get(key)}
+const timg=u=>{const {x,y,w,h}=PERSO;return `<image href="${u}" x="${x}" y="${y}" width="${w}" height="${h}"/>`};
+function thumb(name,a,locked,box,gold){const it=ITEMS2[name];let b0=it&&TBOX[it.k];if(!b0)return null;
+ if(it.slot==='robe')b0=[Math.min(b0[0],35.5),Math.min(b0[1],89.5),Math.max(b0[2],81.5),Math.max(b0[3],136)];
+ const m=it.slot==='robe'||it.slot==='back'?3:4,c=[(b0[0]+b0[2])/2,(b0[1]+b0[3])/2],hw=Math.max((b0[2]-b0[0])/2+m,22),hh=Math.max((b0[3]-b0[1])/2+m,22),b=[c[0]-hw,c[1]-hh,c[0]+hw,c[1]+hh],vb=`${b[0]} ${b[1]} ${b[2]-b[0]} ${b[3]-b[1]}`,[X,Y,W,H]=box||[b[0],b[1],b[2]-b[0],b[3]-b[1]];
+ const raw=()=>['under','over'].map(t=>(it[t]||[]).map(k=>timg(`art/perso/item/${it.k}-${t}-${k}.webp?v=${PERSO_V}`)).join('')).join('');
+ let inner;if(gold)inner=`<g filter="url(#goldf)">${raw()}</g>`;else if(locked)inner=raw();else{const h=HAIRS.includes(a.hair)?a.hair:'long',T=thumbLook(a,h,it);inner=`<g data-nlt="${T.key}">${T.ready?timg(T.ready):raw()}</g>`}
+ return `<svg x="${X}" y="${Y}" width="${W}" height="${H}" viewBox="${vb}" overflow="hidden">${inner}</svg>`}
 // p: what avatarSVG worked out (L(slot), front, robe and shoe drawings, sleeve colour, which hands hold something, the familiar, golden items)
 function avatar(a,p){const id='nl'+(++uid),skin=a.skin,L=p.L;
  const foot=x=>`<path d="M${x-8.5} 151 Q${x-9} 143 ${x-0.5} 142.6 Q${x+8} 142.6 ${x+8.6} 151 Q${x} 153 ${x-8.5} 151Z" fill="#E5484D" ${O}/><path d="M${x-5.5} 145.6 Q${x-2} 144.2 ${x+1.5} 144.6" stroke="${HI}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
@@ -154,9 +192,11 @@ const item=(name,k)=>{const r=ITEMS[name];return r?(k===3?r[1]||'':r[0]):null};
 
 /* ---------- Gemini images ---------- */
 // maths monsters: level 0 Pluchon, level 47 Empereur Calculus (the 48th); same frame as monsterSVG
-const MON={'maths:0':'m1-pluchon.webp','maths:47':'m2-empereur-calculus.webp'};
+// 4.32 (Glums chose « réinventé », pilot 3): all 48 maths monsters redrawn by Nano Banana 3 from their code drawing
+// (art/mon/maths-<level>.webp, white outline baked), standing on the shadow
+const MON={};for(let L=0;L<48;L++)MON['maths:'+L]=`mon/maths-${L}.webp?v=${PERSO_V}`;
 function monster(L,cat,lang){const f=MON[cat+':'+L];if(!f)return null;
- return `<svg viewBox="-6 -14 172 172" class="mon nlimg" aria-hidden="true"><ellipse cx="80" cy="150" rx="46" ry="6" fill="rgba(0,0,0,.18)"/><g class="mb">${img(f,-2,-12,164,164)}</g></svg>`}
+ return `<svg viewBox="-6 -14 172 172" class="mon nlimg" aria-hidden="true"><ellipse cx="80" cy="150" rx="46" ry="6" fill="rgba(0,0,0,.18)"/><g class="mb"><image href="${ART}${f}" x="-2" y="-12" width="164" height="164" preserveAspectRatio="xMidYMax meet"/></g></svg>`}
 // Plume, the maths familiar (grown too, the app makes it bigger)
 const pet=(cat,i)=>cat==='maths'&&i===0?img('p1-plume.webp',-22,-42,44,44):null;
 // the Jardin enchanté theme (science, index 1)
@@ -171,8 +211,8 @@ const decor=id=>id==='science:0'?`url('${ART}d1-decor-jardin.webp')`:null;
 
 // images already carry their white outline: no second one from the sticker CSS
 // her arms pivot at their new shoulders (42/78,91) in the corner mascot's animations
-const st=document.createElement('style');st.textContent='svg.nlimg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))!important}.mascot svg.nl .arm.l{transform-origin:42px 91px}.mascot svg.nl .arm.r{transform-origin:78px 91px}';
+const st=document.createElement('style');st.textContent='svg.nlimg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))!important}.mascot svg.nl .arm.l{transform-origin:34.9px 104.3px}.mascot svg.nl .arm.r{transform-origin:81.8px 104px}.mascot.m-sad svg.nl .arm.l{transform:rotate(-12deg)}.mascot.m-sad svg.nl .arm.r{transform:rotate(12deg)}';
 (document.head||document.documentElement).appendChild(st);
 
-window.NL={avatar:avatarImg,avatarCode:avatar,item,monster,pet,theme,visitor,icon,decor};
+window.NL={avatar:avatarImg,thumb,avatarCode:avatar,item,monster,pet,theme,visitor,icon,decor};
 })();
