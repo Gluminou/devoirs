@@ -1,8 +1,9 @@
 {
-  "v": "202612201700",
-  "version": "4.52.5",
+  "v": "202612201721",
+  "version": "4.53.0",
   "date": "2026-12-21",
   "notes": [
-    "Plus de chiffres : 9 monstres de maths, grimoire, boule de cristal et cape des nombres portés"
+    "Géographie : elle suit maintenant le programme de CP. Nouveaux thèmes « La Terre » (globe, planisphère, la France, où vivent les gens, les océans entre les continents) et « Autour de l'école » (gauche et droite, plan de la classe, plan du quartier)",
+    "Drapeaux, pays et capitales restent en bonus : environ 1 question sur 5 dans les tests"
   ]
 }

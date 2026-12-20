@@ -470,6 +470,8 @@ details.results:not([open]){padding-bottom:16px}
 .look{border:0;background:var(--paper);border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;color:inherit;cursor:pointer}
 .look .mascot{width:110px}.look b{font-family:var(--display);font-weight:600}.look small{color:var(--muted);font-weight:700}
 .bigpic{font-size:clamp(72px,18vw,120px);line-height:1.1;text-align:center}
+.bigpic svg.gscene{display:block;margin:0 auto;width:min(560px,100%);height:auto;max-height:46vh;border-radius:18px;border:3px solid var(--line)}
+.gc .cpic svg.gpic{width:44px;height:44px;display:block}
 .gc .cpic{font-size:28px;margin-right:8px}
 .item.fight .mini{width:56px;flex:none}.item.fight .mini svg{width:100%;height:auto}
 .pnote{margin:0 auto;max-width:640px;text-align:center;color:var(--muted);font-size:15px}
@@ -915,7 +917,7 @@ body:has(.alb){padding-bottom:0}
 <script>/* The drawings live in their own files. An update reloads the page as index.html?v=<build> (updates.js), but the
    browser kept serving the old files from its cache (4.25: Glums saw the new page without the new décors), so each
    file is asked for with that same build number: a new version always brings its own drawings. */
-(()=>{const v=encodeURIComponent(new URLSearchParams(location.search).get('v')||Date.now());for(const f of['geo','stickers','decors','monsters','newlook'])document.write(`<script src="${f}.js?v=${v}"><\/script>`)})();</script>
+(()=>{const v=encodeURIComponent(new URLSearchParams(location.search).get('v')||Date.now());for(const f of['geo','geoq','stickers','decors','monsters','newlook'])document.write(`<script src="${f}.js?v=${v}"><\/script>`)})();</script>
 <script id="numwords">
 /* Numbers written out in words, for the number dictation.
    Kept inside the page (not in a separate file) so a cached old copy can never be paired with a newer page.
@@ -3090,13 +3092,22 @@ function runMaths(E,qs,test,run){if(test&&!run)battleFit(qs.length);
 /* Levels come from content.json (geo.levels): each one a kind of question and the places it uses, from the
    biggest and best known to the smaller ones. Every question is spoken, and every answer can be heard
    (🔊), so she does not need to read. The map and flags come from geo.js and flags/ (tools/build-geo.mjs). */
-const GKIND={continents:['Les continents','🗺️'],oceans:['Les océans','🌊'],flags:['Les drapeaux','🚩'],countries:['Les pays sur la carte','📍'],capitals:['Les capitales','🏛️'],continent:['Sur quel continent ?','🧭']};
+const GKIND={ecole:['Autour de l\'école','🏫'],monde:['La Terre','🌍'],continents:['Les continents','🗺️'],oceans:['Les océans','🌊'],flags:['Les drapeaux','🚩'],countries:['Les pays sur la carte','📍'],capitals:['Les capitales','🏛️'],continent:['Sur quel continent ?','🧭']};
 const CONT_COL={af:'#F0A43A',am:'#E8665A',an:'#E6EAEF',as:'#E2C34A',eu:'#5B8DEF',oc:'#4CB87A'};
 const EUROPE_V=['fr','gb','es','it','de','pt','be','ch','gr','se','ie','nl','no'],ASIA_V=['jp','kr','th','vn'];
 const gname=id=>(window.GEO&&GEO.names[id])||{n:id,a:id,d:'de '+id};
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const gKey=k=>'devoirs.g.'+k, GMISS='devoirs.gmiss';
 const geoLevels=()=>((C.geo||{}).levels||[]).filter(l=>GKIND[l.kind]&&Array.isArray(l.items)&&l.items.length);
+/* 4.53 (Glums, programme of 2026): geo.levels is the programme (CP 0-9, then CE1 10-19, CE2 20-29); flags, countries
+   and capitals are not in it, Glums kept them as a bonus (geo.bonus): about 1 question in 5 in a Test, not counted in
+   her class level. Bonus level b opens at geography level bonusAt(b), spread over the 30 levels of the 3 classes. */
+const GEO_PLAN=30, GBANK=k=>k==='ecole'||k==='monde';
+const geoBonus=()=>((C.geo||{}).bonus||[]).filter(l=>GKIND[l.kind]&&Array.isArray(l.items)&&l.items.length);
+const bonusAt=b=>Math.round(b*GEO_PLAN/Math.max(1,geoBonus().length));
+// every level, programme and bonus, with the geography level where it opens
+const geoAll=()=>[...geoLevels().map((l,i)=>Object.assign({at:i},l)),...geoBonus().map((l,b)=>Object.assign({at:bonusAt(b),bonus:true},l))];
+const isBonusKind=k=>!geoLevels().some(l=>l.kind===k)&&geoBonus().some(l=>l.kind===k);
 const contOf=id=>{const r=window.GEO&&GEO.regions.find(x=>x.id===id);return r?r.c:null};
 const contIn=c=>({af:'en Afrique',am:'en Amérique',an:'en Antarctique',as:'en Asie',eu:'en Europe',oc:'en Océanie'})[c]||'';
 /* The map is an explorer's treasure map (4.7, Glums' choice): a parchment frame, drawn waves on the sea, a compass
@@ -3151,10 +3162,10 @@ const PLACE_ART={
  ind:`<path d="M-18 -16 Q-4 -30 12 -18 Q18 -16 22 -12 Q18 -8 12 -6 Q-4 6 -18 -8 L-26 -2 L-24 -12 L-26 -22 Z" fill="#F97316" ${MS} stroke-width="1.6"/><path d="M-10 -25 Q-6 -16 -10 -5 M2 -25 Q6 -16 2 -6" fill="none" stroke="#fff" stroke-width="4"/><path d="M-10 -25 Q-6 -16 -10 -5 M2 -25 Q6 -16 2 -6" fill="none" stroke="#2A2340" stroke-width=".8"/><circle cx="13" cy="-15" r="2" fill="#fff" ${MS} stroke-width=".8"/><circle cx="13.5" cy="-15" r="1" fill="#2A2340"/>`};
 // After a right answer on a map: the pin with her head drops on the place, sparkles, then the place's animal pops up.
 function mapReward(svg,q){const fx=svg.querySelector('.mfx');if(!fx||!window.GEO)return;const vb=svg.viewBox.baseVal,v=[vb.x,vb.y,vb.width,vb.height];
- let d=null,art=null;
- if(q.kind==='oceans'){art=q.a}
- else{const id=q.kind==='continents'?CONT_PIN[q.a]:q.id,r=GEO.regions.find(x=>x.id===id);d=r&&r.d;art=q.kind==='continents'?q.a:contOf(q.id)}
- const m=q.kind==='oceans'?(OCEAN_PIN[q.a]&&{x:OCEAN_PIN[q.a][0],y:OCEAN_PIN[q.a][1]}):d&&pieceMiddle(d);if(!m)return;
+ let d=null,art=null;const oc=q.kind==='oceans'?q.a:q.pinO;
+ if(oc){art=oc}
+ else{const id=q.pin||(q.kind==='continents'?CONT_PIN[q.a]:q.id),r=GEO.regions.find(x=>x.id===id);d=r&&r.d;art=q.art||(q.kind==='continents'?q.a:contOf(q.id))}
+ const m=oc?(OCEAN_PIN[oc]&&{x:OCEAN_PIN[oc][0],y:OCEAN_PIN[oc][1]}):d&&pieceMiddle(d);if(!m)return;
  const R=v[2]*(v[2]<300?.04:.024);
  const x=Math.min(v[0]+v[2]-R*2,Math.max(v[0]+R*2,m.x)),y=Math.min(v[1]+v[3],Math.max(v[1]+R*3.4,m.y));
  const head=headSVG().replace('<svg ',`<svg x="${-R*.92}" y="${-R*3.32}" width="${R*1.84}" height="${R*1.84}" `);
@@ -3176,9 +3187,10 @@ function mapLift(svg){const fx=svg.querySelector('.mfx');let cur=null;const drop
  ['pointerup','pointercancel','pointerleave'].forEach(ev=>svg.addEventListener(ev,drop))}
 // A question is kept as a small recipe {k: kind, f: form, id, s: seed} and rebuilt the same way.
 function makeGeo(sp){if(!window.GEO||!GKIND[sp.k])return null;const real=Math.random;Math.random=seeded('g'+sp.s);
- try{const {k,f,id}=sp,N=gname(id),lv=geoLevels(),upTo=Math.max(level('geo'),lv.findIndex(l=>l.kind===k&&l.items.includes(id)),sp.upTo||0);
+ try{const {k,f,id}=sp,N=gname(id),lv=geoAll(),mine=lv.find(l=>l.kind===k&&l.items.includes(id)),upTo=Math.max(level('geo'),mine?mine.at:-1,sp.upTo||0);
+  if(GBANK(k))return bankGeo(sp);
   // wrong answers come from places she has already met (same kind, levels up to hers)
-  const same=[...new Set(lv.slice(0,upTo+1).filter(l=>l.kind===k).flatMap(l=>l.items))].filter(x=>x!==id);
+  const same=[...new Set(lv.filter(l=>l.at<=upTo&&l.kind===k).flatMap(l=>l.items))].filter(x=>x!==id);
   const others=n=>shuffle(same.slice()).slice(0,n);
   const q={type:k,kind:k,form:f,id,spec:{k,f,id,s:sp.s},cat:GKIND[k][0],icon:GKIND[k][1],k:k+':'+f+':'+id,statKey:gKey(k),missKey:GMISS,catId:'geo'};
   const view=k==='countries'?(EUROPE_V.includes(id)?'europe':ASIA_V.includes(id)?'asie':'world'):'world';
@@ -3193,26 +3205,36 @@ function makeGeo(sp){if(!window.GEO||!GKIND[sp.k])return null;const real=Math.ra
   else{const c=contOf(id);q.say=`${cap(N.a)} ${/^les /.test(N.a)?'sont':'est'} sur quel continent ?`;q.map={view:'world',mode:'plain',hi:id};
    q.choices=shuffle([c,...shuffle(['eu','as','af','am','oc'].filter(x=>x!==c)).slice(0,2)]);q.a=c;q.fix=`${cap(N.a)} ${/^les /.test(N.a)?'sont':'est'} ${contIn(c)}.`}
   return q}finally{Math.random=real}}
-const formsOf=k=>k==='flags'?['flag','flagname']:k==='continent'?['cont']:k==='capitals'?['cap','capof']:['tap','which'];
+// The questions of geoq.js (monde: the Earth, ecole: around school): the drawing and the choices come from there.
+function bankGeo(sp){const {k,id}=sp,B=window.GEOQ&&GEOQ[k]&&GEOQ[k][id];if(!B)return null;const r=B();
+ const q=Object.assign({type:k,kind:k,form:'q',id,spec:{k,f:'q',id,s:sp.s},cat:GKIND[k][0],icon:GKIND[k][1],k:k+':q:'+id+(r.v?':'+r.v:''),statKey:gKey(k),missKey:GMISS,catId:'geo'},r);
+ if(q.choices){q.labels=Object.assign({},q.labels);q.choices.forEach(c=>{if(q.labels[c]==null)q.labels[c]=cap(gname(c).n)})}
+ // where the pin with her head drops after a right answer
+ const a=q.a;if(q.map){if(OCEAN_PIN[a])q.pinO=a;else if(CONT_PIN[a]){q.pin=CONT_PIN[a];q.art=a}else if(window.GEO.regions.some(x=>x.id===a)){q.pin=a;q.art=contOf(a)}}
+ q.good=OCEAN_PIN[a]?`[data-o="${a}"]`:CONT_PIN[a]?`[data-c="${a}"]`:`[data-id="${a}"]`;
+ if(!q.labels)q.show=cap(gname(a).n);return q}
+const formsOf=k=>GBANK(k)?['q']:k==='flags'?['flag','flagname']:k==='continent'?['cont']:k==='capitals'?['cap','capof']:['tap','which'];
 const gspec=(k,id,upTo)=>({k,f:pick(formsOf(k)),id,s:Math.floor(Math.random()*1e9),upTo});
 // The geography Test at level L mixes every theme opened so far (level 0 has only the continents):
 // about a third of the questions on what the current level brings, the rest shared out evenly between the themes.
-function buildGeoTest(L){const lv=geoLevels();if(!lv.length)return[];const cur=Math.min(L,lv.length-1),open=lv.slice(0,cur+1);
- const kinds=[...new Set(open.map(l=>l.kind))],pool=k=>[...new Set(open.filter(l=>l.kind===k).flatMap(l=>l.items))];
- const known=new Set(open.flatMap(l=>l.items.map(i=>l.kind+':'+i)));
+function buildGeoTest(L){const lv=geoLevels();if(!lv.length)return[];const cur=Math.min(L,lv.length-1),open=lv.slice(0,cur+1),bon=geoAll().filter(l=>l.bonus&&l.at<=L);
+ const kinds=[...new Set(open.map(l=>l.kind))],bkinds=[...new Set(bon.map(l=>l.kind))],pool=k=>[...new Set(open.concat(bon).filter(l=>l.kind===k).flatMap(l=>l.items))];
+ const known=new Set(open.concat(bon).flatMap(l=>l.items.map(i=>l.kind+':'+i)));
  const sp=missDue(GMISS,x=>known.has(x.spec.k+':'+x.spec.id),4).map(x=>Object.assign({},x.spec,{r:x.id}));
  const fresh=cur>0&&L<lv.length?lv[cur]:null,nFresh=fresh?Math.round((TEST_N-sp.length)/3):0;let last='';
  const one=(k,items)=>{let id,g=0;do{id=pick(items)}while(id===last&&items.length>1&&g++<10);last=id;return gspec(k,id,cur)};
  for(let j=0;j<nFresh;j++)sp.push(one(fresh.kind,fresh.items));
+ // the bonus (flags, countries, capitals): 1 question in 5, shared out between its themes
+ let bs=shuffle(bkinds.slice());for(let j=0;bs.length&&j<Math.round(TEST_N/5);j++){const k=bs[j%bs.length];sp.push(one(k,pool(k)))}
  let ks=shuffle(kinds.slice()),i=0;while(sp.length<TEST_N){if(i>=ks.length){ks=shuffle(kinds.slice());i=0}const k=ks[i++];sp.push(one(k,pool(k)))}
  const mk=x=>{const q=makeGeo(x);if(q&&x.r)q.recycled=x.r;return q},more=()=>{const k=pick(kinds);return mk(gspec(k,pick(pool(k)),cur))};
  return shuffle(uniqFill(shuffle(sp).map(mk),TEST_N,more))}
 // Geography exercise level of a kind: how many of that kind's levels it uses (at least those the Tests have reached).
-const kindLevels=k=>geoLevels().map((l,i)=>l.kind===k?i:-1).filter(i=>i>=0);
+const kindLevels=k=>geoAll().filter(l=>l.kind===k).map(l=>l.at);
 function gStep(k){const kl=kindLevels(k),L=level('geo');return exStep('geo',k,Math.max(0,kl.filter(i=>i<=L).length-1),Math.max(0,kl.length-1))}
-const gStepPool=(k,j)=>[...new Set(kindLevels(k).slice(0,j+1).flatMap(i=>geoLevels()[i].items))];
+const gStepPool=(k,j)=>[...new Set(geoAll().filter(l=>l.kind===k).slice(0,j+1).flatMap(l=>l.items))];
 // Places of one kind she can practise: the levels already reached, or at least the first level of that kind.
-function geoPool(k,L){const lv=geoLevels(),first=lv.findIndex(l=>l.kind===k);if(first<0)return[];return [...new Set(lv.slice(0,Math.max(L,first)+1).filter(l=>l.kind===k).flatMap(l=>l.items))]}
+function geoPool(k,L){const lv=geoAll().filter(l=>l.kind===k);if(!lv.length)return[];return [...new Set(lv.filter(l=>l.at<=Math.max(L,lv[0].at)).flatMap(l=>l.items))]}
 function geo(b,c){if(!window.GEO){header('Géographie','#');return view().innerHTML='<p class="note">La carte n\'est pas encore chargée. Recharge la page.</p>'}
  if(b==='test'){const L=level('geo');header('Géographie : test','#geo');return testIntro('geo','',L,()=>runChoice({id:'test',title:'Test'},buildGeoTest(L),true,{cat:'geo'}),'',
   r=>{const qs=runQs(r,makeGeo);if(!qs){runClear('geo');return geo('test')}runChoice({id:'test',title:'Test'},qs,true,{cat:'geo'},r)})}
@@ -3365,7 +3387,7 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run)battleFit(qs.length);const c
   if(!right)logError(cat,q.cat,q.say,q.form==='flag'?gname(v).n:label(q,v),q.form==='flag'?gname(q.a).n:q.labels?label(q,q.a):q.fix,test);
   const svg=view().querySelector('.map');
   // after the answer only the right place keeps a colour (green), everything else turns grey
-  if(svg&&q.kind!=='continent'){svg.classList.add('solved');svg.querySelectorAll(q.kind==='oceans'?`[data-o="${q.a}"]`:q.kind==='continents'?`[data-c="${q.a}"]`:`[data-id="${q.a}"]`).forEach(p=>p.classList.add('good'))}
+  if(svg&&q.kind!=='continent'){svg.classList.add('solved');svg.querySelectorAll(q.good||(q.kind==='oceans'?`[data-o="${q.a}"]`:q.kind==='continents'?`[data-c="${q.a}"]`:`[data-id="${q.a}"]`)).forEach(p=>p.classList.add('good'))}
   if(svg){const l=svg.querySelector('.lift');if(l)l.remove();if(right)mapReward(svg,q)}
   view().querySelectorAll('[data-ch]').forEach(b=>{if(b.dataset.ch===v)b.classList.add(right?'ok':'no');if(!right&&b.dataset.ch===q.a)b.classList.add('ok')});
   const d=view().querySelectorAll('.dot')[i];if(d)d.classList.add(right?'ok':'no');
@@ -3376,7 +3398,7 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run)battleFit(qs.length);const c
   else{setTimeout(()=>speak(q.fix,'fr-FR',SAY),500);$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
  function next(){i++;if(i<qs.length)draw();else finish()}
  function finish(){const n=res.filter(x=>x!=null).length;sessionDone(cat,test,n,ok,secs);
-  const recap=`<table class="recap wide"><thead><tr><th>Question</th><th>Réponse</th></tr></thead><tbody>${qs.slice(0,n).map((q,j)=>`<tr class="${res[j]?'ok':'no'}"><td>${q.icon} ${esc(q.say)}</td><td>${res[j]?'✓':'✗'} ${esc(cap(q.labels?label(q,q.a):gname(q.form==='cont'||q.form==='capof'?q.a:q.id).n))}</td></tr>`).join('')}</tbody></table>`;
+  const recap=`<table class="recap wide"><thead><tr><th>Question</th><th>Réponse</th></tr></thead><tbody>${qs.slice(0,n).map((q,j)=>`<tr class="${res[j]?'ok':'no'}"><td>${q.icon} ${esc(q.say)}</td><td>${res[j]?'✓':'✗'} ${esc(cap(q.labels?label(q,q.a):gname(q.form==='cont'||q.form==='capof'||q.form==='q'?q.a:q.id).n))}</td></tr>`).join('')}</tbody></table>`;
   if(test)return battleEnd(ok,n,cat==='geo'?()=>geo('test'):()=>science('test'),'#'+cat,recap);
   let msg='';
   if(cat==='geo'){const kl=kindLevels(E.id);msg=exResult('geo',E.id,ok,qs.length,E.step||0,Math.max(0,kl.length-1),j=>'niveau '+(j+1))}
@@ -3653,7 +3675,7 @@ const dBand=r=>r[1]<=50?'CP':r[1]<=1000?'CE1':'CE2'; // 2025 programme: numbers 
    the numbers written (CP up to 50, CE1 up to 1 000, then CE2, dBand); science CP 0-13 (the simple one-notion questions),
    CE1 14-23 and CE2 24-33 (demanding questions to come; Glums chose on cards, her level and objects kept); geography
    CP 0-9, then CE1 10-15 and CE2 16-21 (assumed: the content marks CE1-CE2 together). Above the last range: CE2 expert. */
-const CLASS_RANGES={maths:[['CP',0,19],['CE1',20,35],['CE2',36,47]],science:[['CP',0,13],['CE1',14,23],['CE2',24,33]],geo:[['CP',0,9],['CE1',10,15],['CE2',16,21]],
+const CLASS_RANGES={maths:[['CP',0,19],['CE1',20,35],['CE2',36,47]],science:[['CP',0,13],['CE1',14,23],['CE2',24,33]],geo:[['CP',0,9],['CE1',10,19],['CE2',20,29]],
  dictee:['CP','CE1','CE2'].map(k=>{const ls=NLADDER.map((r,i)=>dBand(r)===k?i:-1).filter(i=>i>=0);return [k,ls[0],ls[ls.length-1]]})};
 function classLevel(c,L){const R=CLASS_RANGES[c];if(!R)return '';const T=['débutant','avancé','expert'];
  for(const [k,a,b] of R)if(L<=b){const n=b-a+1;return k+' '+T[Math.min(2,Math.floor(Math.max(0,L-a)*3/n))]}
@@ -3700,8 +3722,8 @@ function progress(only,onlyLang){only=CATS[only]?only:null;onlyLang=only==='dict
    const open=ty.filter(t=>firstLevel(t)<=L),nm=t=>(exList().find(e=>e.type===t)||{}).title||t,reached=open.map(t=>{let x=lvlText(t,maxAt(t,L))||'';const n=nm(t);if(x.toLowerCase()===n.toLowerCase())x='';x=x.replace(/^moitiés /,'');return esc(n)+(x?' : '+esc(x):'')});
    return compRow(k.t,mergeStats(ty.map(mKey)),open.length?reached.join(' · '):'Pas encore abordé dans les tests')}).join(''))}
   if(c==='dictee')html+=compTable(compRow('Écrire les nombres en lettres',statOf(nKey(l)),`Les tests vont jusqu'à ${nRange(L)[1].toLocaleString('fr-FR')}`));
-  if(c==='geo'){html+=compTable([...new Set(geoLevels().map(x=>x.kind))].map(k=>{const kl=kindLevels(k),open=kl.filter(i=>i<=L).length;
-   return compRow(GKIND[k][0],statOf(gKey(k)),`${open?`${open} niveau${open>1?'x':''} sur ${kl.length} abordé${open>1?'s':''}`:'Pas encore abordé dans les tests'}`)}).join(''))}
+  if(c==='geo'){html+=compTable([...new Set(geoAll().map(x=>x.kind))].map(k=>{const kl=kindLevels(k),open=kl.filter(i=>i<=L).length;
+   return compRow(GKIND[k][0]+(isBonusKind(k)?' (bonus, hors programme)':''),statOf(gKey(k)),`${open?`${open} niveau${open>1?'x':''} sur ${kl.length} abordé${open>1?'s':''}`:'Pas encore abordé dans les tests'}`)}).join(''))}
   if(c==='science'){html+=compTable(sThemes().map(t=>{const lv=sLevels(t.id),open=lv.filter(x=>x<=L).length;
    return compRow(t.title,statOf(sKey(t.id)),`${open} niveau${open>1?'x':''} sur ${lv.length} abordé${open>1?'s':''}`)}).join(''))}
   html+=`<p class="sub2">Erreurs récentes</p>${errorsSection(c,only?20:8,l?langTitle(l):'')}`;
@@ -3713,7 +3735,7 @@ function progress(only,onlyLang){only=CATS[only]?only:null;onlyLang=only==='dict
  view().querySelectorAll('[data-errl]').forEach(b=>b.onclick=()=>{store.set('devoirs-local.errlang',b.dataset.errl);view().querySelectorAll('[data-errl]').forEach(x=>x.setAttribute('aria-pressed',x===b));view().querySelectorAll('[data-errw]').forEach(w=>w.hidden=w.dataset.errw!==b.dataset.errl)})}
 
 // 4.42: like maths, a kind of question shows once the Tests have opened it.
-function geoThemes(){const L=level('geo');return exercisePage('geo',[...new Set(geoLevels().map(l=>l.kind))].filter(k=>kindLevels(k)[0]<=L).map(k=>({id:k,icon:GKIND[k][1],title:GKIND[k][0],j:gStep(k),n:kindLevels(k).length,m:exMastered('geo',k,kindLevels(k).length-1),nw:L>0&&kindLevels(k)[0]===L})),'#geo/exercice/')}
+function geoThemes(){const L=level('geo');return exercisePage('geo',[...new Set(geoAll().map(l=>l.kind))].filter(k=>kindLevels(k)[0]<=L).map(k=>({id:k,icon:GKIND[k][1],title:GKIND[k][0]+(isBonusKind(k)?' (bonus)':''),j:gStep(k),n:kindLevels(k).length,m:exMastered('geo',k,kindLevels(k).length-1),nw:L>0&&kindLevels(k)[0]===L})),'#geo/exercice/')}
 
 /* ---------- parents: which voice reads each language on this device ---------- */
 const SAMPLE={'fr-FR':'Avec elle, dans la maison. Onze, douze, deux. Il va à la mer.','en-GB':'Look, they said you can come with us.','zh-CN':'你好，谢谢，再见。','zh-HK':'你好，多謝，再見。'};
@@ -3869,7 +3891,7 @@ function guideNovelty(kind){const f=store.get(FTUE_KEY,null);if(!f||!f.place||!G
    starts at the last level answered right before two misses in a row. It always gives the first unlock (it counts as
    the first victory, winsAt()), and the mascot then shows the wardrobe. Never for Chloé (no devoirs.ftue.place). */
 const placeNeeded=(cat,lang)=>{const f=store.get(FTUE_KEY,null);return !!(f&&f.place)&&!store.get(placeKey(cat,lang),null)&&level(cat,lang)===0};
-const GRADE_START={maths:{CP:0,CE1:20,CE2:36},dictee:{CP:0,CE1:5,CE2:12},geo:{CP:0,CE1:10,CE2:15},science:{CP:0,CE1:6,CE2:10}};
+const GRADE_START={maths:{CP:0,CE1:20,CE2:36},dictee:{CP:0,CE1:5,CE2:12},geo:{CP:0,CE1:10,CE2:20},science:{CP:0,CE1:14,CE2:24}};
 function levelsOf(cat){return cat==='maths'?LADDER.length:cat==='dictee'?NLADDER.length:cat==='geo'?geoLevels().length:Math.max(0,...sQs().map(q=>+q.lvl||0))+1}
 function trialProbes(cat){const M=levelsOf(cat),g=store.get('devoirs.grade','CP')||'CP',G=GRADE_START[cat]||{CP:0},s=G[g]||0,
   nx=g==='CP'?G.CE1:g==='CE1'?G.CE2:M-1,top=TRIAL_TOP&&G[TRIAL_TOP]!=null?G[TRIAL_TOP]-1:M-1,lo=Math.max(0,s-3),hi=Math.max(lo,Math.min(M-1,top,(nx==null?M-1:nx)+2)),N=Math.min(cat==='dictee'?7:10,hi-lo+1),out=[];
@@ -3983,9 +4005,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.52.5";
+const APP_RELEASE="4.53.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612201700";
+const APP_VERSION="202612201721";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

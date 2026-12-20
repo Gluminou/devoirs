@@ -91,12 +91,23 @@ if (C.sections !== undefined) {
 // Geography: every place must exist in geo.js (map shape or flag, and a French name).
 if (C.geo) {
   const src = readFileSync(new URL('../geo.js', import.meta.url), 'utf8'), w = {}; new Function('window', src)(w); const G = w.GEO;
-  const KINDS = ['continents', 'oceans', 'flags', 'countries', 'continent', 'capitals'], CONTS = ['af', 'am', 'an', 'as', 'eu', 'oc'];
-  const lv = C.geo.levels;
+  // 4.53: ecole and monde are the drawn questions of geoq.js (their items are question names there, any number);
+  // geo.bonus holds flags, countries and capitals (out of the programme, about 1 question in 5 in a Test).
+  const qsrc = readFileSync(new URL('../geoq.js', import.meta.url), 'utf8'), wq = { Math }; new Function('window', qsrc)(wq); const Q = wq.GEOQ;
+  const KINDS = ['continents', 'oceans', 'flags', 'countries', 'continent', 'capitals', 'ecole', 'monde'], CONTS = ['af', 'am', 'an', 'as', 'eu', 'oc'];
+  const lv = C.geo.levels, bonus = C.geo.bonus || [];
   if (!Array.isArray(lv) || !lv.length) bad.push('geo: levels must be a non-empty list');
-  else lv.forEach((l, i) => {
-    const w2 = `geo level ${i}`;
+  if (!Array.isArray(bonus)) bad.push('geo: bonus must be a list');
+  for (const l of bonus) if (['ecole', 'monde', 'continents', 'oceans'].includes(l.kind)) bad.push(`geo bonus: "${l.kind}" is in the programme, put it in levels`);
+  if (Array.isArray(lv)) [...lv.map((l, i) => [l, `geo level ${i}`]), ...(Array.isArray(bonus) ? bonus : []).map((l, i) => [l, `geo bonus ${i}`])].forEach(([l, w2]) => {
     if (!KINDS.includes(l.kind)) bad.push(`${w2}: unknown kind "${l.kind}"`);
+    if (Q[l.kind]) { if (!Array.isArray(l.items) || !l.items.length) bad.push(`${w2}: no question`);
+      for (const id of l.items || []) { if (!Q[l.kind][id]) { bad.push(`${w2}: no question "${id}" in geoq.js`); continue; }
+        for (let s = 0; s < 40; s++) { const q = Q[l.kind][id](); if (!q.say || !q.fix || q.a == null) { bad.push(`${w2}: "${id}" builds an incomplete question`); break; }
+          if (q.choices && !q.choices.includes(q.a)) { bad.push(`${w2}: "${id}": the right answer is not among the choices`); break; }
+          if (q.choices && new Set(q.choices).size !== q.choices.length) { bad.push(`${w2}: "${id}": two choices are the same`); break; }
+          for (const c of q.choices || []) if (!(q.labels && q.labels[c]) && !G.names[c]) { bad.push(`${w2}: "${id}": no name for the choice "${c}"`); break; } } }
+      return; }
     if (!Array.isArray(l.items) || l.items.length < (l.kind === 'flags' ? 4 : 3)) bad.push(`${w2}: needs at least ${l.kind === 'flags' ? 4 : 3} places (for the wrong answers)`);
     for (const id of l.items || []) {
       if (!G.names[id]) bad.push(`${w2}: no French name for "${id}" (add it to tools/build-geo.mjs)`);

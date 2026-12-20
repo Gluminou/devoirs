@@ -57,8 +57,9 @@ const list = await page.evaluate(({ NMAX, PMAX }) => {
     add('fr-FR', q.say); add('fr-FR', q.fix); q.choices.forEach(c => add('fr-FR', cap(q.labels[c]))); }
   // geography: every place in every form, and every name that can be a choice
   const ids = new Set(['eu', 'as', 'af', 'am', 'oc']);
-  for (const l of geoLevels()) for (const id of l.items) { ids.add(id);
-    for (const f of formsOf(l.kind)) for (let s = 1; s <= 4; s++) { const q = makeGeo({ k: l.kind, f, id, s, upTo: 99 }); if (!q) continue;
+  for (const l of (typeof geoAll === 'function' ? geoAll() : geoLevels())) for (const id of l.items) { if (!GBANK(l.kind)) ids.add(id);
+    // the drawn questions (geoq.js) have many drawings, and the names and objects change with them
+    for (const f of formsOf(l.kind)) for (let s = 1; s <= (GBANK(l.kind) ? 300 : 4); s++) { const q = makeGeo({ k: l.kind, f, id, s, upTo: 99 }); if (!q) continue;
       add('fr-FR', q.say); add('fr-FR', q.fix); (q.choices || []).forEach(c => add('fr-FR', cap(q.labels ? q.labels[c] : gname(c).n))); } }
   const CAP = (window.GEO && GEO.capitals) || {};
   ids.forEach(id => { add('fr-FR', cap(gname(id).n)); if (CAP[id]) add('fr-FR', CAP[id]); });
