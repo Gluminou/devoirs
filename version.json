@@ -1,8 +1,8 @@
 {
-  "v": "202612200356",
-  "version": "4.38.0",
+  "v": "202612200518",
+  "version": "4.38.1",
   "date": "2026-12-20",
   "notes": [
-    "Espace parents : « Rejouer le premier lancement » (profil d'essai vide, jamais synchronisé) et « Sauvegardes » de sa progression, restaurables en un geste"
+    "Nouveau look : 48 monstres de géographie dessinés par IA"
   ]
 }
