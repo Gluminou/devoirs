@@ -1235,7 +1235,11 @@ let leave=null;
 // Which sections show on the home page: content.json "sections" (all of them when it is missing).
 const SECTIONS={flash:['✏️','Mots','Écouter et écrire','--t-flash'],dictee:['🔢','Dictée des nombres','Exercice et test','--t-dictee'],
  lecture:['📖','Lecture','Lire à voix haute','--t-lecture'],maths:['🪄','Mathématiques','Exercice et test','--t-maths'],geo:['🌍','Géographie','Exercice et test','--t-geo'],science:['🔬','Science','Exercice et test','--t-science']};
-const shown=()=>Array.isArray(C.sections)?C.sections.filter(k=>SECTIONS[k]):Object.keys(SECTIONS);
+// Parents choose the subjects (Glums 2026-12-20, first launch and Espace parents): devoirs.subjects, when set, keeps
+// only those; Chloé has no such key and keeps them all. Hiding a subject erases nothing.
+const SUBJECTS=['dictee','maths','geo','science'];
+const shown=()=>{const base=Array.isArray(C.sections)?C.sections.filter(k=>SECTIONS[k]):Object.keys(SECTIONS),p=store.get('devoirs.subjects',null);
+ if(!Array.isArray(p))return base;const l=base.filter(k=>!SUBJECTS.includes(k)||p.includes(k));return l.some(k=>SUBJECTS.includes(k))?l:base};
 const isShown=k=>shown().includes(k);
 function route(){if(leave){leave();leave=null}if(!C)return;battle=null;arenaStop();
  const [a,b,c]=location.hash.replace(/^#/,'').split('/').map(decodeURIComponent);
@@ -1243,7 +1247,7 @@ function route(){if(leave){leave();leave=null}if(!C)return;battle=null;arenaStop
  // the sync and version footer only on the home page
  document.body.classList.toggle('inside',!!a&&a!=='');
  // no little corner character where she is already large (the home page, Mon personnage, the category pages) nor on the parents' pages
- document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||(!!CATS[a]&&!b)||['suivi','progres','parents','voix','envoyer','sauvegardes'].includes(a));
+ document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||(!!CATS[a]&&!b)||['suivi','progres','parents','voix','envoyer','sauvegardes','matieres'].includes(a));
  applyTheme();
  if(SECTIONS[a]&&!isShown(a))return home();
  // her character in the corner wears the equipment of the category on screen
@@ -1265,6 +1269,7 @@ function route(){if(leave){leave();leave=null}if(!C)return;battle=null;arenaStop
  else if(a==='envoyer')sendHomework();
  else if(a==='voix')voiceSettings();
  else if(a==='sauvegardes')backupsScreen();
+ else if(a==='matieres')subjectsScreen();
  else{document.body.classList.remove('inside');home()}}
 window.addEventListener('hashchange',route);
 
@@ -3554,7 +3559,7 @@ function home(){header('Monstres Malins','');
    return `<button class="prow" data-go="#suivi/${c}"><b>${CATS[c].icon} ${l?`Dictée ${LANGS[l].flag} ${esc(langTitle(l))}`:esc(CATS[c].name)}</b><span>niveau ${l?nLevel(l):level(c)}</span><span>${t?`dernier test ${whenText(t.d)} : ${t.ok}/${t.n}`:'pas encore de test'}</span><span>${minutesWeek(c,l)} min cette semaine</span></button>`})).join('')}</div>
   ${(()=>{const l=cdAll();return l.length?`<div class="cdpar"><p class="sub2">😴 Monstres en sieste (un test raté : les exercices les réveillent)</p>${l.map(x=>`<div class="cdrow"><span>${CATS[x.cat].icon} ${esc(CATS[x.cat].name)}${x.lang?' '+LANGS[x.lang].flag:''} · ${esc(monsterName(x.c.L,x.cat,x.lang))} · ${x.c.ex.filter(e=>e.ok).length} / ${x.c.ex.length} exercice${x.c.ex.length>1?'s':''} : ${x.c.ex.map(e=>esc(cdLabel(x.cat,e.id)[1])+(e.ok?' ✓':'')).join(', ')}</span><button class="btn" data-wake="${esc(cdKey(x.cat,x.lang))}">⏰ Réveiller</button></div>`).join('')}</div>`:''})()}
   ${(()=>{const l=runAll();return l.length?`<div class="cdpar"><p class="sub2">⚔️ Tests quittés avant la fin (ils reprennent là où elle les a laissés)</p>${l.map(x=>`<div class="cdrow"><span>${runLine(x.cat,x.lang,x.r)}</span></div>`).join('')}</div>`:''})()}
-  <div class="pbtns"><button class="btn main" data-go="#suivi">📊 Suivi détaillé</button><button class="btn" data-go="#parents">⚙️ Réglages de la dictée</button><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs</button><button class="btn" data-go="#voix">🔊 Voix</button><button class="btn" id="nlbtn" aria-pressed="${newLook()}">🎨 Nouveau look (essai) : ${newLook()?'activé':'désactivé'}</button>${SBX?`<button class="btn" id="sbxbtn">🚪 Quitter l'essai du premier lancement</button>`:`<button class="btn" data-go="#sauvegardes">💾 Sauvegardes</button><button class="btn" id="sbxbtn">🧪 Rejouer le premier lancement</button>`}</div></details>`;
+  <div class="pbtns"><button class="btn main" data-go="#suivi">📊 Suivi détaillé</button><button class="btn" data-go="#parents">⚙️ Réglages de la dictée</button><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs</button><button class="btn" data-go="#voix">🔊 Voix</button><button class="btn" id="nlbtn" aria-pressed="${newLook()}">🎨 Nouveau look (essai) : ${newLook()?'activé':'désactivé'}</button>${SBX?`<button class="btn" id="sbxbtn">🚪 Quitter l'essai du premier lancement</button>`:`<button class="btn" data-go="#matieres">📚 Matières</button><button class="btn" data-go="#sauvegardes">💾 Sauvegardes</button><button class="btn" id="sbxbtn">🧪 Rejouer le premier lancement</button>`}</div></details>`;
  fitBoxes(view());fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  view().querySelectorAll('[data-wake]').forEach(b=>b.onclick=()=>{store.set(b.dataset.wake,null);home()});
  const d=$('suivihome');if(d)d.addEventListener('toggle',()=>store.set('devoirs-local.suivi',d.open));
@@ -3700,21 +3705,23 @@ function ftueParent(el){
  el.innerHTML=`<div class="fcard">${guideHTML(hi)}<div class="frow"><button class="btn main big" id="fpar">Je suis un parent</button></div></div>`;
  guideWire(el);setTimeout(()=>speak(hi.replace('\n',' '),'fr-FR',.9),400);
  $('fpar').onclick=()=>{sfx('pop');form()};
- function form(){let grade=store.get('devoirs.grade','')||'CP',langs=store.get('devoirs.langs',null)||['fr-FR'];
+ function form(){let grade=store.get('devoirs.grade','')||'CP',langs=store.get('devoirs.langs',null)||['fr-FR'],subs=store.get('devoirs.subjects',null)||SUBJECTS.slice();
   const LL=['fr-FR','en-GB','zh-CN'].filter(l=>KEYS[l]);
   const draw=()=>{el.innerHTML=`<div class="fcard fparent"><h2>Pour les parents</h2>
    <label class="sect" for="fchild">Le prénom de l'enfant</label>
    <input id="fchild" class="finput" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" value="${esc(store.get('devoirs.child','')||'')}" placeholder="Prénom">
    <p class="sect">Sa classe</p><div class="chips">${GRADES.map(([v,l])=>`<button class="chip" data-g="${v}" aria-pressed="${grade===v}">${l}</button>`).join('')}</div>
    <p class="fnote">Elle sert de point de départ au petit combat d'essai de chaque matière, qui trouve son vrai niveau.</p>
-   <p class="sect">Les langues de la dictée des nombres</p><div class="chips">${LL.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${langs.includes(l)}">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?` <small>${esc(LANGS[l].sub.split(' · ')[0])}</small>`:''}</button>`).join('')}</div>
+   <p class="sect">Les matières</p><div class="chips">${SUBJECTS.map(k=>`<button class="chip" data-s="${k}" aria-pressed="${subs.includes(k)}">${SECTIONS[k][0]} ${esc(SECTIONS[k][1])}</button>`).join('')}</div>
+   ${subs.includes('dictee')?`<p class="sect">Les langues de la dictée des nombres</p><div class="chips">${LL.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${langs.includes(l)}">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?` <small>${esc(LANGS[l].sub.split(' · ')[0])}</small>`:''}</button>`).join('')}</div>`:''}
    <p class="fnote">Tout se change plus tard dans l'Espace parents.</p>
    <div class="frow"><button class="btn ok big" id="fgo">C'est prêt</button></div></div>`;
    el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{grade=b.dataset.g;keep();draw()});
+   el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;subs=subs.includes(k)?subs.filter(x=>x!==k):[...subs,k];if(!subs.length)subs=[k];keep();draw()});
    el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const l=b.dataset.l;langs=langs.includes(l)?langs.filter(x=>x!==l):[...langs,l];if(!langs.length)langs=[l];keep();draw()});
    $('fchild').addEventListener('keydown',e=>{if(e.key==='Enter')$('fchild').blur()});
    $('fgo').onclick=()=>{keep();store.set('devoirs.ftuestep','child');sfx('pop');handOver()}};
-  const keep=()=>{const i=$('fchild');if(i)store.set('devoirs.child',i.value.trim().slice(0,24));store.set('devoirs.grade',grade);store.set('devoirs.langs',LL.filter(l=>langs.includes(l)))};
+  const keep=()=>{const i=$('fchild');if(i)store.set('devoirs.child',i.value.trim().slice(0,24));store.set('devoirs.grade',grade);store.set('devoirs.langs',LL.filter(l=>langs.includes(l)));store.set('devoirs.subjects',SUBJECTS.filter(k=>subs.includes(k)))};
   draw()}
  function handOver(){const n=childName();const t=`Merci ! Maintenant, passe l'iPad à ${n||'ton enfant'}.`;
   el.innerHTML=`<div class="fcard">${guideHTML(t,'point')}<div class="frow"><button class="btn main big" id="fme">${n?`C'est moi, ${esc(n)} !`:"C'est moi !"}</button></div></div>`;
@@ -3804,6 +3811,16 @@ function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();c
  if($('twear'))$('twear').onclick=()=>go('#garderobe');$('tfight').onclick=()=>go(cat==='dictee'?'#dictee/test/'+lang:'#'+cat+'/test');$('tdone').onclick=()=>go('#'+cat);
  view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,lang||'fr-FR',.7))}
 
+/* ---------- parents: the subjects and dictation languages of this child ---------- */
+function subjectsScreen(){header('Matières','#');const LL=['fr-FR','en-GB','zh-CN'].filter(l=>KEYS[l]);
+ const draw=()=>{const subs=shown().filter(k=>SUBJECTS.includes(k)),langs=dLangs();
+  view().innerHTML=`<p class="note" style="text-align:left;margin:0">Les matières cochées apparaissent sur l'accueil. Retirer une matière n'efface rien : sa progression revient telle quelle si tu la remets.</p>
+   <p class="sect">Les matières</p><div class="chips">${SUBJECTS.map(k=>`<button class="chip" data-s="${k}" aria-pressed="${subs.includes(k)}">${SECTIONS[k][0]} ${esc(SECTIONS[k][1])}</button>`).join('')}</div>
+   ${subs.includes('dictee')?`<p class="sect">Les langues de la dictée des nombres</p><div class="chips">${LL.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${langs.includes(l)}">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?` <small>${esc(LANGS[l].sub.split(' · ')[0])}</small>`:''}</button>`).join('')}</div>`:''}`;
+  view().querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;let n=subs.includes(k)?subs.filter(x=>x!==k):[...subs,k];if(!n.length)return;store.set('devoirs.subjects',SUBJECTS.filter(x=>n.includes(x)));sfx('pop');draw()});
+  view().querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const l=b.dataset.l;let n=langs.includes(l)?langs.filter(x=>x!==l):[...langs,l];if(!n.length)return;store.set('devoirs.langs',LL.filter(x=>n.includes(x)));sfx('pop');draw()})};
+ draw()}
+
 /* ---------- parents: backups of her progression ---------- */
 /* A copy of every synced devoirs.* key goes into backups/ of the private repo Gluminou/devoirs-data, with the device's
    sync key (Read and write): automatically at the first opening of a new version (her progression as it was before
@@ -3860,9 +3877,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.43.0";
+const APP_RELEASE="4.44.0";
 const APP_DATE="2026-12-20";
-const APP_VERSION="202612201547";
+const APP_VERSION="202612201549";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

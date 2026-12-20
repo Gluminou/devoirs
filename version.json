@@ -1,8 +1,8 @@
 {
-  "v": "202612201547",
-  "version": "4.43.0",
+  "v": "202612201549",
+  "version": "4.44.0",
   "date": "2026-12-20",
   "notes": [
-    "Premier lancement, étape 2 (profil neuf seulement) : combat d'essai à la 1re visite de chaque matière, niveau de départ, 1er déblocage, Gribouille revient pour les nouveautés"
+    "Parents : choix des matières et des langues de dictée (premier lancement et Espace parents, bouton Matières)"
   ]
 }

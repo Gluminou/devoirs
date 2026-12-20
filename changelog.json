@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.44.0",
+    "date": "2026-12-20",
+    "notes": [
+      "Parents : choix des matières et des langues de dictée (premier lancement et Espace parents, bouton Matières)"
+    ]
+  },
+  {
     "version": "4.43.0",
     "date": "2026-12-20",
     "notes": [
