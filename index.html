@@ -956,7 +956,7 @@ const SAY_FIX={'à':'a','À':'a','où':'ou','Où':'ou'};
 function sayable(text){const t=plain(text).trim();return SAY_FIX[t]||t}
 // Everything read aloud is slowed by READ_PACE (4.19, Glums: « lis plus doucement »), on top of each call's own rate.
 const READ_PACE=.82;
-/* ---------- recorded voice (4.34, Glums: Google Chirp 3 HD, voice « Leda », free tier) ----------
+/* ---------- recorded voice (4.37, Glums: Google Chirp 3 HD, voice « Leda », free tier) ----------
    Everything the app says with a fixed text is recorded once into voix/<lang>/<key>.mp3 by tools/voix.mjs
    (key = voxKey of the text as speak() would say it). voix/index.json lists the clips; a text with no clip
    (maths problems with big numbers, a new list not recorded yet, no network) is read by the device's voice as before.
@@ -3497,9 +3497,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.36.0";
+const APP_RELEASE="4.37.0";
 const APP_DATE="2026-12-20";
-const APP_VERSION="202612200349";
+const APP_VERSION="202612200352";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

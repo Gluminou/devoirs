@@ -1,8 +1,9 @@
 {
-  "v": "202612200349",
-  "version": "4.36.0",
+  "v": "202612200352",
+  "version": "4.37.0",
   "date": "2026-12-20",
   "notes": [
-    "Nouveau look : 48 monstres de dictée redessinés (couleur et chapeau de langue gardés), garde-robe : objets seuls"
+    "Nouvelle voix enregistrée (Leda), la même sur tous les appareils, pour les nombres, les mots, la géographie, la science et les messages",
+    "Sur iPad, les questions se lisent toutes seules dès le premier toucher dans l'app"
   ]
 }

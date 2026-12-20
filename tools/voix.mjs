@@ -1,0 +1,139 @@
+// Records the app's voice: every fixed text the app reads aloud becomes voix/<lang>/<key>.mp3,
+// spoken by Google Chirp 3 HD, voice « Leda » (Glums' choice, 20 December 2026: free up to
+// 1 million characters a month). index.html plays a clip when voix/index.json lists it, and
+// falls back on the device's voice otherwise.
+//
+//   node tools/voix.mjs <path to devoirs-data/content.json> [--dry]
+//
+// The texts come from the app itself: the page is opened in Chromium with the private content,
+// and its own builders (geography, science, maths problems, rewards, monsters, word lists,
+// reading, numbers in words) are run to list what speak() would say; the key is the page's own
+// voxKey(). Only missing clips are recorded; clips no text needs any more are deleted.
+// --dry lists and counts without recording.
+//
+// Google key: in Claude's environment the proxy adds it (network secret for
+// texttospeech.googleapis.com). Elsewhere, set GOOGLE_TTS_KEY.
+// Chromium: the `playwright` or `playwright-core` package; CHROME=<path> to use an installed Chrome.
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, unlinkSync, statSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const args = process.argv.slice(2), dry = args.includes('--dry');
+const contentPath = args.find(a => !a.startsWith('--'));
+if (!contentPath) { console.error('usage: node tools/voix.mjs <content.json> [--dry]'); process.exit(1); }
+const content = readFileSync(contentPath, 'utf8');
+
+const VOICE = 'Leda', RATE = 0.75, ID = 'chirp3-leda-1';
+const NMAX = 1000; // numbers recorded for the dictation, in each language (more would mean thousands of files)
+const PMAX = 20;   // maths word problems are recorded up to this range; above, too many variants
+const TTS = { 'fr-FR': 'fr-FR', 'en-GB': 'en-GB', 'zh-CN': 'cmn-CN', 'zh-HK': 'yue-HK' };
+const DIR = { 'fr-FR': 'fr', 'en-GB': 'en', 'zh-CN': 'zh', 'zh-HK': 'yue' };
+
+let pw;
+try { pw = await import('playwright'); } catch { pw = await import('playwright-core'); }
+const browser = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+const page = await browser.newPage();
+await page.addInitScript(c => { localStorage.setItem('devoirs-content', c); }, content);
+const errors = [];
+page.on('pageerror', e => errors.push(e.message));
+await page.goto(pathToFileURL(join(root, 'index.html')).href);
+await page.waitForTimeout(1500);
+if (errors.length) { console.error('page errors:\n' + errors.join('\n')); }
+
+const list = await page.evaluate(({ NMAX, PMAX }) => {
+  const out = [];
+  const add = (lang, text, src) => { const t = sayable(String(text == null ? '' : text)); if (t) out.push([lang, t, src == null ? t : String(src), voxKey(t)]); };
+  // dictation of numbers: the page says the digits, the clip says the words
+  const DL = (C.dictee && C.dictee.langs) || ['fr-FR', 'en-GB', 'zh-CN'];
+  for (const l of DL) for (let n = 0; n <= NMAX; n++) add(l, String(n), NumWords.say(n, l));
+  // word decks and reading (also hidden ones)
+  for (const d of C.flashcards || []) for (const c of d.cards || []) add(d.lang, c.say || c.t);
+  for (const L of C.reading || []) { const lang = L.lang || 'fr-FR';
+    for (const s of L.sections || []) for (const it of s.items || []) { add(lang, it);
+      for (const w of String(it).split(/\s+/)) add(lang, plain(w).replace(/[^\p{L}'’-]/gu, '')); } }
+  // science: question, answer + reason, each choice
+  for (const Q of sQs()) { const q = makeSci({ id: Q.id, s: 1 }); if (!q) continue;
+    add('fr-FR', q.say); add('fr-FR', q.fix); q.choices.forEach(c => add('fr-FR', cap(q.labels[c]))); }
+  // geography: every place in every form, and every name that can be a choice
+  const ids = new Set(['eu', 'as', 'af', 'am', 'oc']);
+  for (const l of geoLevels()) for (const id of l.items) { ids.add(id);
+    for (const f of formsOf(l.kind)) for (let s = 1; s <= 4; s++) { const q = makeGeo({ k: l.kind, f, id, s, upTo: 99 }); if (!q) continue;
+      add('fr-FR', q.say); add('fr-FR', q.fix); (q.choices || []).forEach(c => add('fr-FR', cap(q.labels ? q.labels[c] : gname(c).n))); } }
+  const CAP = (window.GEO && GEO.capitals) || {};
+  ids.forEach(id => { add('fr-FR', cap(gname(id).n)); if (CAP[id]) add('fr-FR', CAP[id]); });
+  // maths: the spoken questions (word problems, change, sharing), every variant drawn until no new one comes
+  for (const t of ['rendu', 'partage', 'probleme']) { if (!GEN[t] || !MSTEPS[t]) continue;
+    for (const [, m] of MSTEPS[t]) { if (t === 'probleme' && m > PMAX) continue;
+      const seen = new Set(); let calm = 0;
+      for (let s = 0; s < 60000 && calm < 4000; s++) { const real = Math.random; Math.random = seeded('q' + s); let q = null;
+        try { q = GEN[t](m, 0); } catch (e) {} finally { Math.random = real; }
+        if (q && q.say && !seen.has(q.say)) { seen.add(q.say); calm = 0; add('fr-FR', q.say); } else calm++; } } }
+  // what is said when something is unlocked (rewardOf) and around sleeping monsters
+  for (const cat of Object.keys(CATS)) {
+    (EQUIP[cat] || []).forEach(x => { add('fr-FR', 'Nouvel accessoire : ' + x[0] + ' !'); add('fr-FR', x[0] + ' devient en or !'); });
+    (SHOES[cat] || []).forEach(x => add('fr-FR', 'Nouvelles chaussures : ' + x[0] + ' !'));
+    (ROBES[cat] || []).forEach(x => add('fr-FR', 'Nouvelle robe : ' + x[0] + ' !'));
+    (PETS[cat] || []).forEach(p => { add('fr-FR', 'Un nouveau familier : ' + p.name + ' !'); add('fr-FR', p.grown + ' !'); });
+    ((window.DECOR || {})[cat] || []).forEach(d => add('fr-FR', 'Nouveau décor pour ton album : ' + d[0] + ' !'));
+    ((window.STK || {})[cat] || []).forEach(n => add('fr-FR', 'Nouveau sticker : ' + n[0] + ' !'));
+    (THEMES[cat] || []).forEach(t => add('fr-FR', 'Un nouveau thème : ' + t.name + ' !'));
+    for (const lang of cat === 'dictee' ? DL : [undefined]) for (let L = 0; L < LADDER.length + 2; L++) { const n = monsterName(L, cat, lang);
+      add('fr-FR', `${n} fait la sieste. Pour le réveiller, réussis ces exercices.`); add('fr-FR', `${n} fait la sieste. Pour le réveiller, réussis cet exercice.`); } }
+  add('fr-FR', 'Le monstre est réveillé ! Tu peux le combattre.');
+  return out;
+}, { NMAX, PMAX });
+await browser.close();
+
+// one clip per language and text; two texts with one key would play the wrong clip
+const want = {}; let chars = 0;
+for (const [lang, t, src, key] of list) {
+  if (!DIR[lang]) continue;
+  const m = want[lang] = want[lang] || new Map();
+  if (m.has(key)) { if (m.get(key).t !== t) { console.error(`same key ${key} for "${t}" and "${m.get(key).t}"`); process.exit(1); } continue; }
+  m.set(key, { t, src }); chars += [...src].length;
+}
+let missing = [];
+for (const lang of Object.keys(want)) for (const [key, x] of want[lang]) {
+  const f = join(root, 'voix', DIR[lang], key + '.mp3');
+  if (!existsSync(f)) missing.push({ lang, key, ...x, f });
+}
+const total = Object.values(want).reduce((a, m) => a + m.size, 0);
+console.log(`${total} clips (${Object.entries(want).map(([l, m]) => l + ' ' + m.size).join(', ')}), ${chars} characters; ${missing.length} to record (${missing.reduce((a, x) => a + [...x.src].length, 0)} characters).`);
+if (dry) process.exit(0);
+
+async function synth(x) {
+  const body = { input: { text: x.src }, voice: { languageCode: TTS[x.lang], name: `${TTS[x.lang]}-Chirp3-HD-${VOICE}` },
+    audioConfig: { audioEncoding: 'MP3', sampleRateHertz: 24000, speakingRate: RATE } };
+  for (let a = 0; a < 30; a++) { // the free quota allows a few hundred requests a minute: wait when Google says so
+    const r = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize', { method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GOOGLE_TTS_KEY || 'dummy' }, body: JSON.stringify(body) });
+    if (r.ok) { const j = await r.json(); mkdirSync(dirname(x.f), { recursive: true }); writeFileSync(x.f, Buffer.from(j.audioContent, 'base64')); return; }
+    if (r.status === 429 || r.status >= 500) { await new Promise(s => setTimeout(s, Math.min(60000, 5000 * (a + 1)))); continue; }
+    throw new Error(`${r.status} for "${x.src}": ${(await r.text()).slice(0, 200)}`);
+  }
+  throw new Error(`gave up on "${x.src}"`);
+}
+let done = 0;
+const queue = missing.slice();
+await Promise.all(Array.from({ length: 3 }, async () => {
+  while (queue.length) { const x = queue.shift(); await synth(x); if (++done % 250 === 0) console.log(`${done}/${missing.length}`); }
+}));
+
+// free check: a clip much too short or too long for its text is suspicious (32 kbit/s mp3: 4000 bytes a second)
+const odd = [];
+for (const lang of Object.keys(want)) for (const [key, x] of want[lang]) {
+  const sec = statSync(join(root, 'voix', DIR[lang], key + '.mp3')).size / 4000, n = [...x.src].length;
+  const lo = /^zh/.test(lang) ? n * 0.12 : n * 0.03, hi = (/^zh/.test(lang) ? n * 0.6 : n * 0.2) + 3;
+  if (sec < Math.min(lo, 0.3) || sec > hi) odd.push(`${lang} ${key} ${sec.toFixed(1)} s "${x.src}"`);
+}
+if (odd.length) console.log(`check by ear (${odd.length}):\n` + odd.join('\n'));
+
+// the list the app reads, and the clips nothing needs any more
+const index = { id: ID, voice: `Chirp 3 HD ${VOICE}` };
+for (const lang of Object.keys(DIR)) { const d = DIR[lang]; if (want[lang]) index[d] = [...want[lang].keys()].sort().join(' ');
+  const dir = join(root, 'voix', d); if (!existsSync(dir)) continue;
+  let gone = 0; for (const f of readdirSync(dir)) if (f.endsWith('.mp3') && !(want[lang] && want[lang].has(f.slice(0, -4)))) { unlinkSync(join(dir, f)); gone++; }
+  if (gone) console.log(`${d}: ${gone} clips no longer needed, deleted`); }
+writeFileSync(join(root, 'voix', 'index.json'), JSON.stringify(index) + '\n');
+console.log(`recorded ${done}; voix/index.json written.`);
