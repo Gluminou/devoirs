@@ -1,8 +1,9 @@
 {
-  "v": "202612200318",
-  "version": "4.34.2",
+  "v": "202612200336",
+  "version": "4.35.0",
   "date": "2026-12-20",
   "notes": [
-    "Mon personnage : dans chaque case des familiers, des thèmes et des tenues, le nom tient sur une ligne et la catégorie sur une ligne"
+    "De vrais sons dans le jeu : bonne réponse, erreur, coup sur le monstre, victoire et déblocage.",
+    "Pixel la chouette et Plume le dragon ont de nouveaux sons quand on les touche, et Plume pousse un petit cri de joie."
   ]
 }

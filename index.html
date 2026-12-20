@@ -1009,12 +1009,23 @@ async function recordClip(ms=3500){const st=await navigator.mediaDevices.getUser
 const canRecord=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 
 /* ---------- little sounds ---------- */
-let actx;function beep(ok){mascot(ok?'happy':'sad');if(ok)themeBurst();try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();
+// Sound files Glums chose on 2026-12-20 (Freesound, CC0, list in art/sfx/README.md). They are fetched and decoded
+// at her first touch; until one is ready, or if it fails, the synthesised sound below plays instead.
+// Volume of each file, set so they sit with the synthesised sounds still in use (the error stays soft, the fire a little louder).
+const SFX_FILES={ok:.6,ko:.21,hit:.4,victory:.55,fanfare:.6,'pet-whoosh':.6,'pet-hoot':.37,'pet-flap':.22,'pet-inhale':.44,'pet-flame':.39,'pet-puff':.49,'pet-cry':.58},SFX_V=1,sfxBuf={};
+let actx;
+function sfxLoad(){if(sfxLoad.done)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}sfxLoad.done=1;
+ Object.keys(SFX_FILES).forEach(n=>fetch(`art/sfx/${n}.mp3?v=${SFX_V}`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((ok,ko)=>actx.decodeAudioData(a,ok,ko))).then(b=>{sfxBuf[n]=b}).catch(()=>{}))}
+addEventListener('pointerdown',sfxLoad,{once:true,capture:true});
+function sfxFile(n){const b=sfxBuf[n];if(!b||!actx)return false;const s=actx.createBufferSource(),g=actx.createGain();g.gain.value=SFX_FILES[n];s.buffer=b;s.connect(g);g.connect(actx.destination);s.start();return true}
+function beep(ok){mascot(ok?'happy':'sad');if(ok)themeBurst();try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();sfxLoad();
+ if(sfxFile(ok?'ok':'ko'))return;
  const t=actx.currentTime,notes=ok?[660,880]:[300,220];notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;
  g.gain.setValueAtTime(0,t+i*.12);g.gain.linearRampToValueAtTime(.18,t+i*.12+.01);g.gain.exponentialRampToValueAtTime(.001,t+i*.12+.25);o.connect(g);g.connect(actx.destination);o.start(t+i*.12);o.stop(t+i*.12+.3)})}catch(e){}}
 
-// Little synthesised sounds for the game (no audio files): tick, open, fanfare, victory, flee.
-function sfx(name){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();const t0=actx.currentTime;
+// Little synthesised sounds for the game: tick, open, fanfare, victory, flee. A chosen sound file (SFX_FILES) plays instead when it is loaded.
+function sfx(name){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();sfxLoad();const t0=actx.currentTime;
+ if(sfxFile(name==='bigfanfare'?'fanfare':name))return;
  const note=(f,t,d,type,vol,f2)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type||'triangle';o.frequency.setValueAtTime(f,t0+t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+t+d);
   g.gain.setValueAtTime(0,t0+t);g.gain.linearRampToValueAtTime(vol||.16,t0+t+.015);g.gain.exponentialRampToValueAtTime(.001,t0+t+d);o.connect(g);g.connect(actx.destination);o.start(t0+t);o.stop(t0+t+d+.05)};
  const noise=(t,d,f1,f2,vol)=>{const n=actx.sampleRate*d,buf=actx.createBuffer(1,n,actx.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<n;i++)ch[i]=Math.random()*2-1;
@@ -1446,7 +1457,7 @@ const PET_FX={
    W(F.querySelector('.flame'),[{transform:'scale(0,.5)',opacity:0},{offset:.12,transform:`scale(${a},1)`,opacity:1},{offset:.28,transform:`scale(${.88*a},1.15)`},{offset:.44,transform:`scale(${1.08*a},.92)`},{offset:.6,transform:`scale(${.92*a},1.1)`},{offset:.8,transform:`scale(${1.05*a},1)`,opacity:1},{transform:`scale(${1.3*a},.4)`,opacity:0}],{duration:820,delay:560,origin:'100% 50%'});
    F.querySelectorAll('.em').forEach((e,j)=>W(e,[{transform:'none',opacity:0},{offset:.2,opacity:1},{transform:`translate(${-6-j*3}px,${10+j*3}px)`,opacity:0}],{duration:700,delay:780+j*90}));
    F.querySelectorAll('.sm').forEach((e,j)=>W(e,[{transform:'scale(.3)',opacity:0},{offset:.3,opacity:.9},{transform:`translate(${j?4:-4}px,-16px) scale(2)`,opacity:0}],{duration:800,delay:1550+j*120}));
-   S('pet-inhale',0);S('pet-flame',560);S('pet-puff',1550)}},
+   S('pet-inhale',0);S('pet-flame',560);S('pet-puff',1550);S('pet-cry',1850)}},
  // Zéro the black cat: a twirl, POOF in magic smoke, stars turn round, it pops back and lands
  'maths:1':{d:2300,fx:a=>`${[0,1,2,3,4,5,6].map(j=>`<circle class="pf" cx="${Math.cos(j*.9)*8}" cy="${-14+Math.sin(j*.9)*8}" r="${5+j%3}" fill="${j%2?'#C4B5FD':'#A78BFA'}"/>`).join('')}
   ${[0,1,2,3,4].map(j=>pStar(0,-16,['#FDE047','#F472B6','#fff'][j%3],3.2).replace('class="st"',`class="orb" data-j="${j}"`)).join('')}${[0,1,2,3,4,5].map(j=>pStar(Math.cos(j*1.05)*4,-16+Math.sin(j*1.05)*4,'#FDE047',2.6).replace('class="st"',`class="bur" data-j="${j}"`)).join('')}`,
@@ -3441,9 +3452,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.34.2";
+const APP_RELEASE="4.35.0";
 const APP_DATE="2026-12-20";
-const APP_VERSION="202612200318";
+const APP_VERSION="202612200336";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

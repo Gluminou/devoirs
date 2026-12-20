@@ -71,6 +71,10 @@ node tools/build-geo.mjs
 
 Sources: Natural Earth 1:110m countries (public domain) through world-atlas, flags from flag-icons (MIT). Russia is cut at the Urals (60° E) between Europe and Asia, French Guiana is apart from France. The ocean zones cover the whole sea between 60° S and 66° N; their sides run through land except where oceans really meet (20° E south of Africa, 147° E south of Tasmania, 68° W at the Drake Passage, the Indonesian islands, the Bering Strait), so their edges draw the borders. A new place in the geography levels needs its French name in `tools/build-geo.mjs` (and a flag there for a flag question); `check-content` refuses a place the map or the flags do not have. The CI rebuilds both and fails if they differ from the repo.
 
+## Sound effects
+
+Most game sounds are synthesised in `sfx()` / `beep()` in `index.html`. Twelve moments play a real sound file instead (right and wrong answers, hit, victory, unlock, and the reactions of Pixel the owl and Plume the dragon): `art/sfx/`, listed with their CC0 sources in `art/sfx/README.md`. They load at the first touch; until then, or if one fails, the synthesised sound plays.
+
 ## Checks
 
 `node tools/test-unique.mjs` builds maths Tests and dictation lists at every level and fails if one asks the same question twice (Glums' rule, 4.20; geography and science use the same `uniqFill()`; a level with too few distinct questions gives a shorter Test, `battleFit()` lowers the right answers needed in proportion). `node tools/test-numbers.mjs` checks the numbers in words (the `numwords` block inside `index.html`, kept in the page so a cached old file can never be paired with a newer page) in the three dictation languages, and which written answers are accepted or refused. The CI (`.github/workflows/verification.yml`) runs it, then `verify.mjs` and `check-common.mjs` on every push.
