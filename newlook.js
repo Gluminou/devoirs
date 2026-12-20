@@ -232,7 +232,7 @@ const pet=(cat,i,stage)=>PET_CATS.includes(cat)&&i>=0&&i<3?`<image href="${ART}p
 // (Glums 2026-12-20: band, ground, visitor and the 6 icons all by AI, art/theme/<cat>-<i>-<part>.webp).
 // THM is written by the image script: band (b) and ground (g) sizes in pixels.
 const JARDIN='science:1';
-const THM={"dictee:0":{"b":[1039,176],"g":[1152,176]},"dictee:1":{"b":[784,176],"g":[919,176]},"dictee:2":{"b":[751,176],"g":[1035,176]},"geo:0":{"b":[973,176],"g":[1152,176]},"geo:1":{"b":[1168,176],"g":[1138,176]},"geo:2":{"b":[1178,176],"g":[1011,176]},"maths:0":{"b":[1211,176],"g":[1043,176]},"maths:1":{"b":[1035,176],"g":[1361,176]},"maths:2":{"b":[1152,176],"g":[1152,176]}};
+const THM={"dictee:0":{"b":[1043,176],"g":[1184,176]},"dictee:1":{"b":[912,176],"g":[919,176]},"dictee:2":{"b":[840,176],"g":[1047,176]},"geo:0":{"b":[984,176],"g":[1168,176]},"geo:1":{"b":[1168,176],"g":[1173,176]},"geo:2":{"b":[1178,176],"g":[1022,176]},"maths:0":{"b":[1211,176],"g":[1051,176]},"maths:1":{"b":[1055,176],"g":[1398,176]},"maths:2":{"b":[1152,176],"g":[1189,176]},"science:0":{"b":[826,176],"g":[1405,176]},"science:2":{"b":[1361,176],"g":[1178,176]}};
 const strip=(f,w=1408,h=176)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice"><image href="${ART}${f}" width="${w}" height="${h}"/></svg>`;
 const tf=key=>'theme/'+key.replace(':','-');
 const theme=key=>key===JARDIN?{band:strip('t1-bande.webp'),ground:strip('t2-sol.webp')}:THM[key]?{band:strip(`${tf(key)}-band.webp?v=${PERSO_V}`,...THM[key].b),ground:strip(`${tf(key)}-ground.webp?v=${PERSO_V}`,...THM[key].g)}:null;
