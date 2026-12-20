@@ -1520,7 +1520,7 @@ const PET_FX={
    F.querySelectorAll('.st').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.25,transform:`translate(${Math.cos(j*.9)*16*a}px,${Math.sin(j*.9)*16*a}px) scale(${a}) rotate(90deg)`,opacity:1},{transform:`translate(${Math.cos(j*.9)*24*a}px,${Math.sin(j*.9)*24*a+8}px) scale(.4) rotate(200deg)`,opacity:0}],{duration:900,delay:1650}));
    S('pet-tick',0);S('pet-tick',300);S('pet-tick',600);S('pet-rocket',1050);S('pet-chime',1650);S('pet-thud',2600)}}};
 function petReact(g){if(g.classList.contains('preacting'))return;const [cat,i,st]=(g.dataset.p||'').split(':'),R=PET_FX[cat+':'+i],P=g.querySelector('.preact');if(!R||!P||!P.animate)return;
- const a=+st>1?1.5:1,fx=document.createElementNS('http://www.w3.org/2000/svg','g');fx.setAttribute('class','pfx');fx.innerHTML=R.fx(a);g.appendChild(fx);g.classList.add('preacting');
+ const a=+st>1?1.5:1,fx=document.createElementNS('http://www.w3.org/2000/svg','g');fx.setAttribute('class','pfx');fx.innerHTML=R.fx(a);{const sh=newLook()&&NL.fxShift&&NL.fxShift[cat+':'+i];if(sh)fx.setAttribute('transform',`translate(${sh[0]*a} ${sh[1]*a})`)}g.appendChild(fx);g.classList.add('preacting');
  const anims=[],timers=[],still=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const W=(el,kf,o)=>{if(!el)return;o=Object.assign({fill:'both',easing:'ease-in-out'},o);if(o.origin){el.style.transformOrigin=o.origin;delete o.origin}if(still)o.duration=Math.min(o.duration,300);anims.push(el.animate(kf,o))};
  const S=(n,t)=>timers.push(setTimeout(()=>sfx(n),t));
@@ -3373,9 +3373,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.32.1";
+const APP_RELEASE="4.33.0";
 const APP_DATE="2026-12-20";
-const APP_VERSION="202612200146";
+const APP_VERSION="202612200213";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

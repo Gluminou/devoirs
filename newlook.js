@@ -56,7 +56,7 @@ const DRESS='M46.5 86.5 Q60 92 73.5 86.5 L78.5 89.5 L89.5 123.5 Q60 132 30.5 123
    blush and shoes, -light the highlights. Wardrobe items, expressions and arm movements are not drawn yet (next steps). */
 const PERSO={x:-2.42,y:11.945,w:124.7,h:143.84};
 // bump when the images of art/perso change: the iPad keeps old images with the same name in its cache otherwise
-const PERSO_V='4.32.0';
+const PERSO_V='4.33.0';
 const hex=c=>{c=String(c||'#888').replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(c.slice(i,i+2),16)/255)};
 const tint=(id,c)=>{const [r,g,b]=hex(c);return `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${r.toFixed(3)} 0 0 0 0 0 ${g.toFixed(3)} 0 0 0 0 0 ${b.toFixed(3)} 0 0 0 0 0 1 0"/></filter>`};
 const HAIRS=['long','couettes','queue','court','boucles'];
@@ -198,7 +198,10 @@ const MON={};for(let L=0;L<48;L++)MON['maths:'+L]=`mon/maths-${L}.webp?v=${PERSO
 function monster(L,cat,lang){const f=MON[cat+':'+L];if(!f)return null;
  return `<svg viewBox="-6 -14 172 172" class="mon nlimg" aria-hidden="true"><ellipse cx="80" cy="150" rx="46" ry="6" fill="rgba(0,0,0,.18)"/><g class="mb"><image href="${ART}${f}" x="-2" y="-12" width="164" height="164" preserveAspectRatio="xMidYMax meet"/></g></svg>`}
 // Plume, the maths familiar (grown too, the app makes it bigger)
-const pet=(cat,i)=>cat==='maths'&&i===0?img('p1-plume.webp',-22,-42,44,44):null;
+// 4.33 (Glums: « refaire les familiers »): the 12 familiars, baby (stage 1) and grown (stage 2), redrawn by Nano Banana 3,
+// the grown one from the new baby (art/pet/<cat>-<i>-<stage>.webp, white outline baked); feet at (0,0) like the code ones
+const PET_CATS=['maths','dictee','geo','science'];
+const pet=(cat,i,stage)=>PET_CATS.includes(cat)&&i>=0&&i<3?`<image href="${ART}pet/${cat}-${i}-${stage>1?2:1}.webp?v=${PERSO_V}" x="-25" y="-47" width="50" height="48" preserveAspectRatio="xMidYMax meet"/>`:null;
 // the Jardin enchanté theme (science, index 1)
 const JARDIN='science:1';
 const strip=f=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1408 176" preserveAspectRatio="xMidYMid slice"><image href="${ART}${f}" width="1408" height="176"/></svg>`;
@@ -214,5 +217,5 @@ const decor=id=>id==='science:0'?`url('${ART}d1-decor-jardin.webp')`:null;
 const st=document.createElement('style');st.textContent='svg.nlimg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))!important}.mascot svg.nl .arm.l{transform-origin:34.9px 104.3px}.mascot svg.nl .arm.r{transform-origin:81.8px 104px}.mascot.m-sad svg.nl .arm.l{transform:rotate(-12deg)}.mascot.m-sad svg.nl .arm.r{transform:rotate(12deg)}';
 (document.head||document.documentElement).appendChild(st);
 
-window.NL={avatar:avatarImg,thumb,avatarCode:avatar,item,monster,pet,theme,visitor,icon,decor};
+window.NL={avatar:avatarImg,thumb,fxShift:{'maths:0':[-3,-7]},avatarCode:avatar,item,monster,pet,theme,visitor,icon,decor};
 })();
