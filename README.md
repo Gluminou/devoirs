@@ -32,7 +32,7 @@ Homework app for Chloé (CP), built as a game for her and a detailed results are
 
 - **Mots** and **Lecture** (hidden for now, content kept): word decks written from dictation, Mandarin and Cantonese pronunciation with the microphone; the Calimots reading pages with coloured syllables, silent letters in grey and a reading chrono.
 
-### First launch, test profile and backups (4.37, Glums 2026-12-20)
+### First launch, test profile and backups (4.38, Glums 2026-12-20)
 
 The app will be sold one day, so it will get a first launch (FTUE), designed with Glums step by step. It is only for a profile that was never used: `ftueNeeded()` is true when `devoirs.ftue` is missing and the profile has no progress (`hasProgress()`: a name, a character, tests, sessions, levels or unlocks). A migration marks every profile that already has progress (`devoirs.ftue`, synced), so it never plays for Chloé; the FTUE calls `ftueDone()` when it ends.
 

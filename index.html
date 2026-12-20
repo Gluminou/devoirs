@@ -3644,7 +3644,7 @@ window.addEventListener('storage',e=>{
  Object.keys(CATS).forEach(c=>{const w=wins(c),got=(store.get('devoirs.got.'+c,null)||[]);if(w<=0||w>=OLD.length||got.length||keepOf(c))return;
   const had=OLD.slice(0,w);if(had.join()!==LADDER.slice(0,w).join())store.set('devoirs.got.'+c,had)});
  store.set('devoirs.ladder',7);companionCat=undefined;route()}catch(e){}})();
-// 4.37 (Glums, 2026-12-20): the first launch (FTUE) is for new profiles only. A profile that already has progress is
+// 4.38 (Glums, 2026-12-20): the first launch (FTUE) is for new profiles only. A profile that already has progress is
 // marked as having done it, once, so it never plays for Chloé.
 (function(){try{if(store.get(FTUE_KEY,null)||!hasProgress())return;store.set(FTUE_KEY,{done:new Date().toISOString().slice(0,10),was:'profil existant'})}catch(e){}})();
 // The test profile of « Rejouer le premier lancement »: a band says so on every screen, with a way out.
