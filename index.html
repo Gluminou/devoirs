@@ -496,6 +496,29 @@ table.errs td.bad{color:var(--bad);font-weight:700}table.errs td.good{color:var(
 .pbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
 #sbxbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:60;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 16px);background:#2b2d42;color:#fff;border-radius:999px;padding:6px 6px 6px 14px;font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 #sbxbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sbxbar button{flex:none;border:0;border-radius:999px;padding:8px 12px;font:inherit;background:#fff;color:#2b2d42}#sbxbar button[data-x=quit]{background:var(--bad);color:#fff}
+/* first launch (FTUE) and the guide mascot */
+.ftue{position:fixed;inset:0;z-index:70;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--paper);display:flex;justify-content:center;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 70px);animation:fin .3s ease-out}
+.ftue.out{opacity:0;transition:opacity .3s}@keyframes fin{from{opacity:0}}
+.fcard{width:min(100%,640px);display:flex;flex-direction:column;gap:12px;align-items:stretch;margin:auto 0}
+.fcard h2{text-align:center;margin:0}.fparent{background:var(--bg);border-radius:24px;padding:20px;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+.fparent .sect{margin:8px 0 0}.fnote{margin:0;color:var(--muted);font-size:15px;text-align:center}
+.finput{font:inherit;font-weight:800;font-size:22px;text-align:center;border:2px solid var(--line);border-radius:16px;padding:10px 12px;background:var(--bg);color:var(--ink)}
+.frow{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.guide{display:flex;align-items:center;gap:14px}.guide .gimg{width:clamp(120px,30vw,250px);height:auto;flex:none;cursor:pointer;transform-origin:50% 100%;animation:gbob 2.6s ease-in-out infinite;-webkit-user-select:none;user-select:none}
+.guide .gbub{position:relative;background:var(--bg);border:2px solid var(--line);border-radius:22px;padding:14px 16px;font-weight:800;font-size:clamp(17px,4.2vw,21px);line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.guide .gbub:before{content:'';position:absolute;left:-11px;top:44%;width:18px;height:18px;background:var(--bg);border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:rotate(45deg)}
+.guide .gimg.gtalk{animation:gtalk .5s ease-in-out 2,gbob 2.6s ease-in-out 1s infinite}
+@keyframes gbob{50%{transform:translateY(-6px) rotate(-2deg)}}@keyframes gtalk{30%{transform:scale(1.06,.94)}60%{transform:scale(.96,1.05)}}
+.fme{width:min(52vw,230px);margin:0 auto}.fme svg{width:100%;height:auto}
+.fmake .guide .gimg{width:clamp(90px,22vw,130px)}
+.ftip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:65;width:min(calc(100vw - 20px),560px);background:var(--paper);border-radius:24px;padding:10px 40px 10px 10px;box-shadow:0 8px 30px rgba(0,0,0,.22);animation:fup .4s ease-out}
+.ftip .gimg{width:clamp(80px,20vw,110px)}.ftip .gbub{font-size:clamp(15px,3.8vw,18px)}
+.ftipx{position:absolute;top:8px;right:8px;border:0;background:transparent;font-size:20px;font-weight:800;color:var(--muted);width:32px;height:32px}
+@keyframes fup{from{transform:translate(-50%,30px);opacity:0}}
+.tiles.fpulse .tile{animation:fpulse 1.2s ease-in-out 4}@keyframes fpulse{50%{transform:scale(1.04);box-shadow:0 0 0 6px rgba(255,200,60,.7)}}
+body.in-ftue #sbxbar{z-index:80}
+body.sbx .ftip{bottom:calc(env(safe-area-inset-bottom) + 66px)}
+@media (prefers-reduced-motion:reduce){.guide .gimg,.tiles.fpulse .tile{animation:none}}
 .bkrow{text-align:left}.bkrow small{color:var(--muted)}
 .pbtns .btn{width:100%;margin:0;white-space:normal;min-height:52px}
 @media (min-width:900px){.pbtns{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -936,9 +959,15 @@ const BOOT_SNAP=SBX?null:(()=>{const o={};try{for(let i=0;i<localStorage.length;
 /* First launch (FTUE, to be designed with Glums step by step): it is for a profile that was never used. A profile with
    progress is marked done once (devoirs.ftue, synced) and hasProgress() guards it too, so Chloé never sees it. */
 const FTUE_KEY='devoirs.ftue';
-function hasProgress(){for(let i=0;i<LS.length;i++){const k=LS.key(i)||'';if(k==='devoirs.name'||k==='devoirs.avatar'||k==='devoirs.tests'||k==='devoirs.sessions'||k.startsWith('devoirs.lvl.')||k.startsWith('devoirs.got.'))return true}return false}
+// (migrations write empty devoirs.got/keep/show keys on any profile: they are not progress)
+function hasProgress(){const v=k=>store.get(k,null);for(let i=0;i<LS.length;i++){const k=LS.key(i)||'',x=v(k);
+ if(k==='devoirs.avatar'||k==='devoirs.name'&&x||(k==='devoirs.tests'||k==='devoirs.sessions')&&(Array.isArray(x)?x.length:x&&Object.keys(x).length)||k.startsWith('devoirs.lvl.')&&+x>0)return true}return false}
 const ftueNeeded=()=>!store.get(FTUE_KEY,null)&&!hasProgress();
-const ftueDone=()=>store.set(FTUE_KEY,{done:new Date().toISOString().slice(0,10)});
+const ftueDone=()=>store.set(FTUE_KEY,{done:new Date().toISOString().slice(0,10),place:1});
+// A profile made by the first launch chooses its dictation languages (devoirs.langs) and gives the child's first name
+// (devoirs.child); without them (Chloé), the content's choices stay.
+const profLangs=()=>{const l=store.get('devoirs.langs',null);return Array.isArray(l)&&l.length?l:(((C||{}).dictee||{}).langs||['fr-FR'])};
+const childName=()=>String(store.get('devoirs.child','')||'').trim()||(SBX?'':(C||{}).child||'');
 // « Nouveau look (essai) » (Espace parents, this device only): the art overhaul's vertical slice, drawn by newlook.js
 const newLook=()=>!!(window.NL&&store.get('devoirs-local.newlook',false));
 const eqd=(c,j,k)=>{if(newLook()){const r=NL.item(EQUIP[c][j][0],k);if(r!=null)return r}return EQUIP[c][j][k]};
@@ -2090,7 +2119,7 @@ function cdScreen(cat,lang,L,c){const n=monsterName(L,cat,lang);
 function cdAll(){const l=[];Object.keys(CATS).filter(isShown).forEach(cat=>(cat==='dictee'?dLangs():['']).forEach(lang=>{const c=cdOf(cat,lang);if(c)l.push({cat,lang,c})}));return l}
 const level=(cat,lang)=>Math.max(0,Math.floor(+store.get(lvlKey(cat,lang),0)||0));
 // victories of a category; in dictation each language has its own monsters and every one beaten counts for the rewards
-function wins(cat){if(cat==='dictee'){const langs=((C.dictee||{}).langs||['fr-FR']);return langs.reduce((t,l)=>t+level('dictee',l),0)}return level(cat)}
+function wins(cat){if(cat==='dictee'){const langs=profLangs();return langs.reduce((t,l)=>t+level('dictee',l),0)}return level(cat)}
 // The familiar, drawn around (0,0) = the middle of its feet; stage 1 baby, 2 grown up.
 function petBase(cat,stage){const S='stroke="#2A2340" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"';let d='';
  if(cat==='maths')d=`${stage>1?`<path d="M-8 -16 Q-30 -34 -26 -10 Q-18 -14 -8 -8 Z M8 -16 Q30 -34 26 -10 Q18 -14 8 -8 Z" fill="#A78BFA" ${S}/>`:`<path d="M-7 -13 Q-20 -24 -18 -8 Q-12 -10 -7 -7 Z M7 -13 Q20 -24 18 -8 Q12 -10 7 -7 Z" fill="#A78BFA" ${S}/>`}
@@ -3110,7 +3139,7 @@ function exercisePage(cat,items,goPrefix){header(CATS[cat].name+' : exercice','#
 const lvLine=(j,n)=>n>1?`Niveau ${j+1}`+(j+1>=n?' · le plus haut':''):'Niveau unique';
 
 /* ---------- dictation: one line per language, a monster per language ---------- */
-const dLangs=()=>(((C.dictee||{}).langs)||['fr-FR']).filter(l=>KEYS[l]);
+const dLangs=()=>profLangs().filter(l=>KEYS[l]);
 const langTitle=l=>LANGS[l].name+(l==='zh-CN'?' (zhōngwén)':'');
 const dPen=()=>!!store.get('devoirs.dictee.pen',false);
 function dictee(b,c){const N=(C.dictee||{}).count||15;
@@ -3390,7 +3419,7 @@ function fitHome(){const v=view(),T=[...v.querySelectorAll('.moi .tile b,.tiles.
 window.addEventListener('resize',()=>{clearTimeout(fitHome._t);fitHome._t=setTimeout(fitHome,120)});
 const catLevelLine=c=>c==='dictee'?dLangs().map(l=>`${LANGS[l].flag} ${nLevel(l)}`).join(' · '):`niveau ${level(c)}`;
 function home(){header('Monstres Malins','');
- const T=shown().map(k=>[k,...SECTIONS[k]]),made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||(SBX?'':C.child)||'';
+ const T=shown().map(k=>[k,...SECTIONS[k]]),made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||childName();
  view().innerHTML=`${who?`<p class="hello">Bonjour ${esc(who)} !<small>Qu'est-ce qu'on fait aujourd'hui ?</small></p>`:''}
  <h2 class="homesect">Moi</h2><div class="moi"><div class="moitiles">
   ${(()=>{const m=myStickers(),th=m.filter(k=>k[0]==='s'),rec=lastUnlocks(Object.keys(CATS),'S').map(u=>'s:'+u.c+':'+u.e.slice(1)).filter(k=>m.includes(k)),show=[...m.filter(k=>k[0]==='m'),...rec].slice(-3);return `<button class="tile album" data-go="#album" style="background:var(--t-album)"><span class="tstk">${show.map(k=>`<span class="stk">${stickerArt(k)}</span>`).join('')||'<span class="stk empty"></span>'}</span><span><b>Mon album</b><br><small>${m.length?`${m.length} sticker${m.length>1?'s':''}`:'Gagne des stickers !'}</small></span></button>`})()}
@@ -3409,6 +3438,7 @@ function home(){header('Monstres Malins','');
  const d=$('suivihome');if(d)d.addEventListener('toggle',()=>store.set('devoirs-local.suivi',d.open));
  {const b=$('nlbtn');if(b)b.onclick=()=>{store.set('devoirs-local.newlook',!newLook());themeOn='';applyTheme();home()}}
  {const b=$('sbxbtn');if(b)b.onclick=()=>SBX?sbxQuit():sbxStart()}
+ if(ftueNeeded()){ftueOpen();return}
  setTimeout(()=>{if(location.hash===''||location.hash==='#')pendingReveals()},700)}
 
 /* ---------- parents: detailed, school-like results ---------- */
@@ -3521,6 +3551,72 @@ function sendHomework(){header('Envoyer des devoirs','#');
    beep(true);$('memo').value='';draw();$('fb').innerHTML=`<div class="say ok">Envoyé !</div><div class="heard">${sent} photo${sent>1?'s':''} dans la boîte des devoirs. Dis à Claude « traite les devoirs ».</div>`}
   catch(e){draw();$('fb').innerHTML=`<div class="say no">${sent?`${sent} sur ${total} envoyée${sent>1?'s':''}`:'Pas envoyé'}</div><div class="heard">${esc(e.message==='image'?"Une photo n'a pas pu être lue.":e.message||'Vérifie la connexion.')} Les photos restantes sont gardées : appuie de nouveau sur Envoyer.</div>`}}}
 
+/* ---------- first launch (FTUE), Glums 2026-12-20 ---------- */
+/* Only for a brand-new profile (ftueNeeded()): never for Chloé. Parent first (the child's first name, class and
+   dictation languages), then the guide mascot introduces itself to the child, who makes a character in a few taps;
+   then the mascot points at the subjects. The first visit of each subject brings a trial fight (to come).
+   The mascot (art/guide/mascotte.webp, GUIDE) speaks with the device's voice; a tap on it says it again. */
+const GUIDE={name:'Gribouille',img:'art/guide/mascotte.webp'};
+const GRADES=[['CP','CP'],['CE1','CE1'],['CE2','CE2']];
+function guideSay(el,text,opt={}){const b=el.querySelector('.gbub');if(b)b.innerHTML=esc(text).replace(/\n/g,'<br>');
+ el.querySelector('.gimg').classList.remove('gtalk');void el.offsetWidth;el.querySelector('.gimg').classList.add('gtalk');
+ if(!opt.silent)speak(text,'fr-FR',.9)}
+function ftueOpen(){const old=$('ftue');if(old)old.remove();
+ const el=document.createElement('div');el.id='ftue';el.className='ftue';el.setAttribute('role','dialog');el.setAttribute('aria-label','Premier lancement');
+ document.body.appendChild(el);document.body.classList.add('in-ftue');
+ const stage=store.get('devoirs.ftuestep','')==='child'?ftueChild:ftueParent;stage(el)}
+function ftueClose(){const el=$('ftue');if(el){el.classList.add('out');setTimeout(()=>el.remove(),300)}document.body.classList.remove('in-ftue')}
+const guideHTML=(text,pose='wave')=>`<div class="guide g-${pose}"><img class="gimg" src="${GUIDE.img}" alt="${esc(GUIDE.name)}" draggable="false"><div class="gbub">${esc(text).replace(/\n/g,'<br>')}</div></div>`;
+function guideWire(el,text){const g=el.querySelector('.gimg');if(g)g.onclick=()=>{sfx('pop');guideSay(el,el.querySelector('.gbub').textContent)}}
+function ftueParent(el){
+ const hi=`Bonjour ! Je suis ${GUIDE.name}, un monstre malin.\nUn grand peut-il m'aider à préparer le jeu ?`;
+ el.innerHTML=`<div class="fcard">${guideHTML(hi)}<div class="frow"><button class="btn main big" id="fpar">Je suis un parent</button></div></div>`;
+ guideWire(el);setTimeout(()=>speak(hi.replace('\n',' '),'fr-FR',.9),400);
+ $('fpar').onclick=()=>{sfx('pop');form()};
+ function form(){let grade=store.get('devoirs.grade','')||'CP',langs=store.get('devoirs.langs',null)||['fr-FR'];
+  const LL=['fr-FR','en-GB','zh-CN'].filter(l=>KEYS[l]);
+  const draw=()=>{el.innerHTML=`<div class="fcard fparent"><h2>Pour les parents</h2>
+   <label class="sect" for="fchild">Le prénom de l'enfant</label>
+   <input id="fchild" class="finput" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" value="${esc(store.get('devoirs.child','')||'')}" placeholder="Prénom">
+   <p class="sect">Sa classe</p><div class="chips">${GRADES.map(([v,l])=>`<button class="chip" data-g="${v}" aria-pressed="${grade===v}">${l}</button>`).join('')}</div>
+   <p class="fnote">Elle sert de point de départ au petit combat d'essai de chaque matière, qui trouve son vrai niveau.</p>
+   <p class="sect">Les langues de la dictée des nombres</p><div class="chips">${LL.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${langs.includes(l)}">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?` <small>${esc(LANGS[l].sub.split(' · ')[0])}</small>`:''}</button>`).join('')}</div>
+   <p class="fnote">Tout se change plus tard dans l'Espace parents.</p>
+   <div class="frow"><button class="btn ok big" id="fgo">C'est prêt</button></div></div>`;
+   el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{grade=b.dataset.g;keep();draw()});
+   el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const l=b.dataset.l;langs=langs.includes(l)?langs.filter(x=>x!==l):[...langs,l];if(!langs.length)langs=[l];keep();draw()});
+   $('fchild').addEventListener('keydown',e=>{if(e.key==='Enter')$('fchild').blur()});
+   $('fgo').onclick=()=>{keep();store.set('devoirs.ftuestep','child');sfx('pop');handOver()}};
+  const keep=()=>{const i=$('fchild');if(i)store.set('devoirs.child',i.value.trim().slice(0,24));store.set('devoirs.grade',grade);store.set('devoirs.langs',LL.filter(l=>langs.includes(l)))};
+  draw()}
+ function handOver(){const n=childName();const t=`Merci ! Maintenant, passe l'iPad à ${n||'ton enfant'}.`;
+  el.innerHTML=`<div class="fcard">${guideHTML(t)}<div class="frow"><button class="btn main big" id="fme">${n?`C'est moi, ${esc(n)} !`:"C'est moi !"}</button></div></div>`;
+  guideWire(el);speak(t,'fr-FR',.9);$('fme').onclick=()=>{sfx('pop');ftueChild(el)}}}
+function ftueChild(el){const n=childName();
+ const t=`Salut ${n||'toi'} ! Je suis ${GUIDE.name}, un monstre malin.\nLes autres monstres adorent les questions difficiles. Ensemble, on va tous les battre !`;
+ el.innerHTML=`<div class="fcard">${guideHTML(t,'hello')}<div class="frow"><button class="btn main big" id="fgo">On y va !</button></div></div>`;
+ guideWire(el);setTimeout(()=>speak(t.replace('\n',' '),'fr-FR',.9),300);
+ $('fgo').onclick=()=>{sfx('pop');make()};
+ function make(){let a=avatar();
+  const row=(k,title,sw)=>`<p class="sect">${title}</p><div class="chips">${AV_OPT[k].map(([v,l])=>`<button class="chip${sw?' sw':''}" data-k="${k}" data-v="${v}" aria-pressed="${a[k]===v}" ${sw?`style="--c:${v}" aria-label="${l||'couleur'}"`:''}>${sw?'':esc(l)}</button>`).join('')}</div>`;
+  const say='Crée ton personnage : c\'est toi qui vas combattre les monstres !';
+  const draw=()=>{el.innerHTML=`<div class="fcard fmake">${guideHTML(say,'point')}
+   <div class="fme mascot m-idle">${avatarSVG('',0,a,{noPet:true})}</div>
+   <div class="nameline"><input id="fname" maxlength="24" value="${esc(store.get('devoirs.ftuename',null)??n)}" placeholder="Son nom" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Le nom de ton personnage"><small>Le nom de ton personnage</small></div>
+   ${row('hair','Ma coiffure')}${row('hairColor','Mes cheveux',1)}${row('skin','Ma peau',1)}${row('outfit','Ma tenue',1)}
+   <div class="frow"><button class="btn ok big" id="fdone">C'est moi !</button></div></div>`;
+   guideWire(el);
+   $('fname').addEventListener('input',()=>store.set('devoirs.ftuename',$('fname').value));$('fname').addEventListener('keydown',e=>{if(e.key==='Enter')$('fname').blur()});
+   el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{a[b.dataset.k]=b.dataset.v;sfx('pop');const y=el.scrollTop;draw();el.scrollTop=y;mascot('happy')});
+   $('fdone').onclick=()=>{const nm=($('fname').value||'').trim().slice(0,24);store.set('devoirs.avatar',a);if(nm)store.set('devoirs.name',nm);
+    LS.removeItem('devoirs.ftuename');LS.removeItem('devoirs.ftuestep');ftueDone();sfx('fanfare');companionCat=undefined;tour()}};
+  draw();speak(say,'fr-FR',.9)}
+ function tour(){const who=heroName()||n,t=`Bravo${who?' '+who:''} ! Maintenant, choisis une matière pour ton premier combat.`;
+  ftueClose();go('');setTimeout(()=>{const acts=document.querySelector('.tiles.acts');if(acts){acts.scrollIntoView({behavior:'smooth',block:'center'});acts.classList.add('fpulse')}
+   const tip=document.createElement('div');tip.className='ftip';tip.id='ftip';tip.innerHTML=guideHTML(t,'point')+'<button class="ftipx" aria-label="Fermer">✕</button>';document.body.appendChild(tip);
+   speak(t,'fr-FR',.9);const off=()=>{tip.remove();if(acts)acts.classList.remove('fpulse');window.removeEventListener('hashchange',off)};
+   tip.querySelector('.ftipx').onclick=off;tip.querySelector('.gimg').onclick=()=>speak(t,'fr-FR',.9);window.addEventListener('hashchange',off)},350)}}
+
 /* ---------- parents: backups of her progression ---------- */
 /* A copy of every synced devoirs.* key goes into backups/ of the private repo Gluminou/devoirs-data, with the device's
    sync key (Read and write): automatically at the first opening of a new version (her progression as it was before
@@ -3577,9 +3673,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.38.3";
+const APP_RELEASE="4.39.0";
 const APP_DATE="2026-12-20";
-const APP_VERSION="202612200604";
+const APP_VERSION="202612201523";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
@@ -3651,7 +3747,7 @@ window.addEventListener('storage',e=>{
 if(SBX){const bar=document.createElement('div');bar.id='sbxbar';bar.setAttribute('role','status');
  bar.innerHTML=`<span>🧪 Essai du premier lancement</span><button type="button" data-x="again">Recommencer</button><button type="button" data-x="quit">Quitter</button>`;
  bar.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='quit')sbxQuit();else{SBX.d={};sbxSave();location.replace(location.pathname)}};
- document.body.appendChild(bar);let lb=0;
+ document.body.appendChild(bar);document.body.classList.add('sbx');let lb=0;
  addEventListener('pointerdown',()=>{if(Date.now()-lb>30e3){lb=Date.now();sbxSave()}},true);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-SBX.at>SBX_IDLE)sbxQuit()})}
 else setTimeout(autoBackup,5000);
