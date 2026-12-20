@@ -1,5 +1,15 @@
 [
   {
+    "version": "4.42.0",
+    "date": "2026-12-20",
+    "notes": [
+      "Exercices : le niveau ressort en couleur, « Niveau 3 sur 14 », sans le détail à côté du titre",
+      "La règle « Avec 8 bonnes réponses sur 10 » passe en haut de la liste",
+      "Un exercice réussi à 8 sur 10 à son dernier niveau descend dans « Déjà maîtrisés 🏆 », toujours jouable",
+      "Maths et géographie : seuls les thèmes ouverts par les Tests s'affichent, les nouveaux marqués « Nouveau ! »"
+    ]
+  },
+  {
     "version": "4.41.1",
     "date": "2026-12-20",
     "notes": [

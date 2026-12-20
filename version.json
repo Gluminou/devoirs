@@ -1,8 +1,11 @@
 {
-  "v": "202612201543",
-  "version": "4.41.1",
+  "v": "202612201545",
+  "version": "4.42.0",
   "date": "2026-12-20",
   "notes": [
-    "Ma garde-robe : chaque case tient sur deux lignes (le nom sur une, la catégorie sur l'autre), avec les cadenas"
+    "Exercices : le niveau ressort en couleur, « Niveau 3 sur 14 », sans le détail à côté du titre",
+    "La règle « Avec 8 bonnes réponses sur 10 » passe en haut de la liste",
+    "Un exercice réussi à 8 sur 10 à son dernier niveau descend dans « Déjà maîtrisés 🏆 », toujours jouable",
+    "Maths et géographie : seuls les thèmes ouverts par les Tests s'affichent, les nouveaux marqués « Nouveau ! »"
   ]
 }

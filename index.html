@@ -432,6 +432,7 @@ body{padding-bottom:150px}
 .gopt .hear{width:60px;min-height:60px;border-radius:16px;border:2px solid var(--line);background:var(--bg);font-size:28px;display:grid;place-items:center;padding:0}
 .gopt .hear:active{transform:scale(.95)}
 .item.ex .tx{min-width:0}.item.ex .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item.ex .tx small{display:block;white-space:nowrap}
+.item.ex .lvn{color:var(--accent);font-weight:800}.item.ex .lvof{color:var(--muted);font-weight:600}.note.exrule{margin:0 auto 4px}.sect.exdone{margin-top:18px}.exnew{background:var(--star);color:#1F2A44;border-radius:999px;padding:1px 8px;font-weight:800;font-size:.85em}
 .list:has(.item.ex){grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
 details.results>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
 details.results>summary::-webkit-details-marker{display:none}
@@ -2125,13 +2126,16 @@ const lvlKey=(cat,lang)=>'devoirs.lvl.'+cat+(lang?'.'+lang:'');
    own level. A good score (80 % or more) moves it up one step; a poor score keeps it where it is. It is never below
    what the Tests have reached. */
 const exKey=(cat,id)=>'devoirs.ex.'+cat+'.'+id;
+const exMastered=(cat,id,last)=>Math.floor(+store.get(exKey(cat,id),-1))>last;
 function exStep(cat,id,fromTests,last){if(cdPending(cat,id))return Math.max(0,Math.min(last,fromTests));const v=Math.floor(+store.get(exKey(cat,id),-1));return Math.max(0,Math.min(last,Math.max(isFinite(v)?v:-1,fromTests)))}
 // After an exercise: the message, and the next step if the score was good.
 function exResult(cat,id,ok,n,step,last,label){const good=ok/n>=.8,cd=cdAfter(cat,id,ok,n),cur=Math.floor(+store.get(exKey(cat,id),-1));
  // a cooldown exercise runs at the monster's level: it never lowers an exercise level she already has above it
  if(cd&&isFinite(cur)&&cur>step)return cd;
  if(good&&step<last){store.set(exKey(cat,id),step+1);return cd+`<p class="lvlmove up">🚀 Niveau supérieur ! Prochain exercice : ${esc(label(step+1))}</p>`}
- if(good)return cd+'<p class="lvlmove up">🏆 Tu es au plus haut niveau de cet exercice !</p>';
+ // 4.42 (Glums): a good score at the last level masters the exercise; it is stored as last+1, which exStep caps
+ // back to the last level, and the list moves it down to « Déjà maîtrisés ».
+ if(good){const was=cur>last;if(!was)store.set(exKey(cat,id),last+1);return cd+`<p class="lvlmove up">🏆 ${was?'Exercice déjà maîtrisé : bonne révision !':'Exercice maîtrisé ! Il rejoint « Déjà maîtrisés », tu pourras toujours le refaire.'}</p>`}
  return cd+`<p class="lvlmove down">On garde ce niveau (${esc(label(step))}). Encore un essai ?</p>`}
 /* Cooldown (4.6): a monster that runs away falls asleep. To wake it she does the exercises of the themes she got
    wrong in that fight (3 at most, the most missed first; in dictation, that language), at the monster's level,
@@ -2948,7 +2952,8 @@ const dailyKey=d=>'devoirs.daily.'+d;
 // Maths exercise level of a theme: a step of MSTEPS (at least the step the Tests have reached).
 function mStep(t){const st=MSTEPS[t]||[[0,10]],L=level('maths');let fromTests=0;st.forEach(([l],j)=>{if(l<=L)fromTests=j});return exStep('maths',t,fromTests,st.length-1)}
 const mStepMax=(t,j)=>(MSTEPS[t]||[[0,10]])[j][1];
-function mathsThemes(){return exercisePage('maths',exList().map(e=>{const j=mStep(e.type),n=(MSTEPS[e.type]||[1]).length,lt=lvlText(e.type,mStepMax(e.type,j));return{id:e.id,icon:MICON[e.type]||'➕',title:e.title,level:lvLine(j,n)+(lt?' · '+lt:'')}}),'#maths/exercice/')}
+// 4.42 (Glums): only the themes her Tests have opened; the ones opened by the last victory say « Nouveau ! ».
+function mathsThemes(){const L=level('maths');return exercisePage('maths',exList().filter(e=>firstLevel(e.type)<=L).map(e=>{const j=mStep(e.type),n=(MSTEPS[e.type]||[1]).length;return{id:e.id,icon:MICON[e.type]||'➕',title:e.title,j,n,m:exMastered('maths',e.type,n-1),nw:L>0&&firstLevel(e.type)===L}}),'#maths/exercice/')}
 function mathsThemesOld(){header('Maths : exercice','#maths');const ex=exList();
  view().innerHTML=`<p class="sect">Choisis un thème</p><div class="list">${ex.map(e=>{const j=mStep(e.type),n=(MSTEPS[e.type]||[1]).length,lt=lvlText(e.type,mStepMax(e.type,j));
    return `<button class="item ex" data-id="${esc(e.id)}" title="${esc(lt||'')}"><span class="ic">${MICON[e.type]||'➕'}</span><span class="tx"><b>${esc(e.title)}</b><small>${n>1?`Niveau ${j+1} sur ${n}`:'Niveau unique'}</small></span></button>`}).join('')}</div>
@@ -3192,13 +3197,20 @@ function catHome(cat){header(CATS[cat].name,'#');const v=wins(cat);
   <div class="subs"><button class="sub" data-go="#${cat}/exercice"><span class="ic">🏋️</span><span class="tx"><b>Exercice</b><small>${FUN[cat][0]}</small></span></button>
    <button class="sub test" data-go="#${cat}/test"><span class="ic">⚔️</span><span class="tx"><b>Test</b><small>${cat!=='dictee'&&runGet(cat)?'⚔️ Ton combat t\'attend !':FUN[cat][1]+(nextM?` · ${nextM}`:'')}</small></span></button></div>`;
  companion(cat);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
-// The list of exercises of a category, the same everywhere: one line with the name, one with the level.
+// The list of exercises of a category, the same everywhere: one line with the name, one with the level (4.42, Glums:
+// the level stands out in colour, the detail of the exercise is gone, the 8-out-of-10 rule sits at the top).
 function exercisePage(cat,items,goPrefix){header(CATS[cat].name+' : exercice','#'+cat);
  const wake=new Set((cat==='dictee'?dLangs():['']).flatMap(l=>{const c=cdOf(cat,l);return c?c.ex.filter(e=>!e.ok).map(e=>cdRoute(cat,e.id)):[]}));
- view().innerHTML=`<p class="sect">Choisis ton exercice</p><div class="list">${items.map(x=>`<button class="item ex" data-go="${goPrefix}${encodeURIComponent(x.id)}"><span class="ic">${x.icon}</span><span class="tx"><b>${esc(x.title)}</b><small>${wake.has(goPrefix+encodeURIComponent(x.id))?'😴 Réveille le monstre · ':''}${esc(x.level)}</small></span></button>`).join('')}</div>
-  <p class="note" style="text-align:center">Avec 8 bonnes réponses sur 10, l'exercice passe au niveau suivant. Plus tu réussis, plus ça monte !</p>`;
+ const route=x=>goPrefix+encodeURIComponent(x.id),z=x=>wake.has(route(x));
+ // mastered exercises go down to their own list, unless one is needed to wake a sleeping monster
+ const btn=x=>`<button class="item ex" data-go="${route(x)}"><span class="ic">${x.icon}</span><span class="tx"><b>${esc(x.title)}</b><small>${x.nw?'<span class="exnew">Nouveau !</span> ':''}${z(x)?'😴 Réveille le monstre · ':''}${lvHtml(x.j,x.n,x.m)}</small></span></button>`;
+ const todo=items.filter(x=>!x.m||z(x)),done=items.filter(x=>x.m&&!z(x));
+ view().innerHTML=`<p class="note exrule">Avec 8 bonnes réponses sur 10, l'exercice passe au niveau suivant. Plus tu réussis, plus ça monte !</p>
+  ${todo.length?`<p class="sect">Choisis ton exercice</p><div class="list">${todo.map(btn).join('')}</div>`:''}
+  ${done.length?`<p class="sect exdone">Déjà maîtrisés 🏆</p><div class="list">${done.map(btn).join('')}</div>`:''}`;
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
-const lvLine=(j,n)=>n>1?`Niveau ${j+1}`+(j+1>=n?' · le plus haut':''):'Niveau unique';
+// « Niveau 3 sur 14 »: the level in colour, the top in grey; a 🏆 once the exercise is mastered (8/10 at its last level).
+const lvHtml=(j,n,m)=>(n>1?`<span class="lvn">Niveau ${j+1}</span> <span class="lvof">sur ${n}</span>`:'<span class="lvn">Niveau unique</span>')+(m?' 🏆':'');
 
 /* ---------- dictation: one line per language, a monster per language ---------- */
 const dLangs=()=>profLangs().filter(l=>KEYS[l]);
@@ -3206,7 +3218,7 @@ const langTitle=l=>LANGS[l].name+(l==='zh-CN'?' (zhōngwén)':'');
 const dPen=()=>!!store.get('devoirs.dictee.pen',false);
 function dictee(b,c){const N=(C.dictee||{}).count||15;
  if(b==='exercice'){if(c&&dLangs().includes(c)){header('Dictée : '+LANGS[c].name,'#dictee/exercice');const j=dStep(c);return dicteeRound(c,nRange(j),N,dPen(),j)}
-  return exercisePage('dictee',dLangs().map(l=>({id:l,icon:LANGS[l].flag,title:langTitle(l),level:`${lvLine(dStep(l),NLADDER.length)} · ${rangeText(nRange(dStep(l)))}`})),'#dictee/exercice/')}
+  return exercisePage('dictee',dLangs().map(l=>({id:l,icon:LANGS[l].flag,title:langTitle(l),j:dStep(l),n:NLADDER.length,m:exMastered('dictee',l,NLADDER.length-1)})),'#dictee/exercice/')}
  if(b==='test'){if(c&&dLangs().includes(c)){header('Dictée : test','#dictee/test');const L=nLevel(c);
    return testIntro('dictee',c,L,()=>dicteeRound(c,null,N,dPen()),`<p class="heard">${LANGS[c].flag} ${esc(langTitle(c))} · nombres ${rangeText(nRange(L))}</p>${voiceWarning(c)}`,r=>dicteeRound(c,null,N,dPen(),undefined,r))}
   header('Dictée : test','#dictee');
@@ -3256,7 +3268,7 @@ function science(b,c){
  if(b==='test'){const L=level('science');header('Science : test','#science');return testIntro('science','',L,()=>runChoice({id:'test',title:'Test'},buildSciTest(L),true,{cat:'science'}),'',
   r=>{const qs=runQs(r,makeSci);if(!qs){runClear('science');return science('test')}runChoice({id:'test',title:'Test'},qs,true,{cat:'science'},r)})}
  if(b==='exercice'){const T=sThemes().find(t=>t.id===c);
-  if(!T)return exercisePage('science',sThemes().map(t=>({id:t.id,icon:t.icon,title:t.title,level:lvLine(sStep(t.id),sLevels(t.id).length)})),'#science/exercice/');
+  if(!T)return exercisePage('science',sThemes().map(t=>({id:t.id,icon:t.icon,title:t.title,j:sStep(t.id),n:sLevels(t.id).length,m:exMastered('science',t.id,sLevels(t.id).length-1)})),'#science/exercice/');
   header(T.title,'#science/exercice');const step=sStep(T.id),top=sLevels(T.id)[step],pool=sQs().filter(q=>q.th===T.id&&q.lvl<=top),fresh=pool.filter(q=>q.lvl===top);
   const qs=[],used=new Set();for(let j=0;j<10&&pool.length;j++){const src=j%2===0&&fresh.length?fresh:pool,p=src.filter(q=>!used.has(q.id)).length?src.filter(q=>!used.has(q.id)):pool.filter(q=>!used.has(q.id));if(!p.length)break;const q=pick(p);used.add(q.id);const m=makeSci(sspec(q.id));if(m)qs.push(m)}
   return runChoice({id:T.id,title:T.title,step},qs,false,{cat:'science'})}
@@ -3600,7 +3612,8 @@ function progress(only){only=CATS[only]?only:null;const sh=c=>isShown(c)&&(!only
  html+=`<p class="note" style="text-align:center">Réussite : part de bonnes réponses sur les 30 dernières réponses en test. Tendance : les plus récentes comparées aux précédentes. Barres : un jour de test chacune, vert à 80 % et plus, orange de 50 à 79 %, rouge en dessous.</p>`;
  view().innerHTML=html;view().querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go))}
 
-function geoThemes(){return exercisePage('geo',[...new Set(geoLevels().map(l=>l.kind))].map(k=>({id:k,icon:GKIND[k][1],title:GKIND[k][0],level:lvLine(gStep(k),kindLevels(k).length)})),'#geo/exercice/')}
+// 4.42: like maths, a kind of question shows once the Tests have opened it.
+function geoThemes(){const L=level('geo');return exercisePage('geo',[...new Set(geoLevels().map(l=>l.kind))].filter(k=>kindLevels(k)[0]<=L).map(k=>({id:k,icon:GKIND[k][1],title:GKIND[k][0],j:gStep(k),n:kindLevels(k).length,m:exMastered('geo',k,kindLevels(k).length-1),nw:L>0&&kindLevels(k)[0]===L})),'#geo/exercice/')}
 
 /* ---------- parents: which voice reads each language on this device ---------- */
 const SAMPLE={'fr-FR':'Avec elle, dans la maison. Onze, douze, deux. Il va à la mer.','en-GB':'Look, they said you can come with us.','zh-CN':'你好，谢谢，再见。','zh-HK':'你好，多謝，再見。'};
@@ -3779,9 +3792,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.41.1";
+const APP_RELEASE="4.42.0";
 const APP_DATE="2026-12-20";
-const APP_VERSION="202612201543";
+const APP_VERSION="202612201545";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
