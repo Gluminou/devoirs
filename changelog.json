@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.44.1",
+    "date": "2026-12-20",
+    "notes": [
+      "Gribouille : pose « réfléchit » au combat d'essai"
+    ]
+  },
+  {
     "version": "4.44.0",
     "date": "2026-12-20",
     "notes": [

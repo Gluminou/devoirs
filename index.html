@@ -3688,7 +3688,7 @@ function sendHomework(){header('Envoyer des devoirs','#');
    then the mascot points at the subjects. The first visit of each subject brings a trial fight (to come).
    The mascot (art/guide/mascotte.webp, GUIDE) speaks with the device's voice; a tap on it says it again. */
 // poses: wave (hello), point (shows where to tap), cheer (bravo), think; a pose not drawn yet falls back to wave
-const GUIDE={name:'Gribouille',poses:['wave','point','cheer'],img:p=>'art/guide/'+(GUIDE.poses.includes(p)?p:'wave')+'.webp?v=1'};
+const GUIDE={name:'Gribouille',poses:['wave','point','cheer','think'],img:p=>'art/guide/'+(GUIDE.poses.includes(p)?p:'wave')+'.webp?v=1'};
 const GRADES=[['CP','CP'],['CE1','CE1'],['CE2','CE2']];
 function guideSay(el,text,opt={}){const b=el.querySelector('.gbub');if(b)b.innerHTML=esc(text).replace(/\n/g,'<br>');
  el.querySelector('.gimg').classList.remove('gtalk');void el.offsetWidth;el.querySelector('.gimg').classList.add('gtalk');
@@ -3877,9 +3877,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.44.0";
+const APP_RELEASE="4.44.1";
 const APP_DATE="2026-12-20";
-const APP_VERSION="202612201549";
+const APP_VERSION="202612201550";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

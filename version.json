@@ -1,8 +1,8 @@
 {
-  "v": "202612201549",
-  "version": "4.44.0",
+  "v": "202612201550",
+  "version": "4.44.1",
   "date": "2026-12-20",
   "notes": [
-    "Parents : choix des matières et des langues de dictée (premier lancement et Espace parents, bouton Matières)"
+    "Gribouille : pose « réfléchit » au combat d'essai"
   ]
 }
