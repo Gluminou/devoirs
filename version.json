@@ -1,11 +1,8 @@
 {
-  "v": "202612201541",
-  "version": "4.41.0",
+  "v": "202612201543",
+  "version": "4.41.1",
   "date": "2026-12-20",
   "notes": [
-    "Accueil : trois nouvelles tuiles Familiers, Bestiaire et Thèmes, chacune avec sa page (ils quittent Mon personnage)",
-    "Cadenas à la place de « Le prochain ! » : fermé pour ce qui n'est pas encore gagnable, ouvert (doré) pour ce que la prochaine victoire apporte",
-    "Le personnage ne flotte plus, et son familier ne lui cache plus la main",
-    "Premier changement de coiffure plus rapide (les autres coiffures sont préparées à l'avance)"
+    "Ma garde-robe : chaque case tient sur deux lignes (le nom sur une, la catégorie sur l'autre), avec les cadenas"
   ]
 }

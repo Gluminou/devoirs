@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.41.1",
+    "date": "2026-12-20",
+    "notes": [
+      "Ma garde-robe : chaque case tient sur deux lignes (le nom sur une, la catégorie sur l'autre), avec les cadenas"
+    ]
+  },
+  {
     "version": "4.41.0",
     "date": "2026-12-20",
     "notes": [
