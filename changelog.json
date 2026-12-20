@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.38.2",
+    "date": "2026-12-20",
+    "notes": [
+      "Nouveau look : lettres retirées de 27 monstres de dictée"
+    ]
+  },
+  {
     "version": "4.38.1",
     "date": "2026-12-20",
     "notes": [
