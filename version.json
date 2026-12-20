@@ -1,8 +1,8 @@
 {
-  "v": "202612200313",
-  "version": "4.34.1",
+  "v": "202612200318",
+  "version": "4.34.2",
   "date": "2026-12-20",
   "notes": [
-    "Mon personnage : les familiers et les thèmes restent sur deux lignes, sur le téléphone comme sur l'iPad ; on fait glisser de côté pour voir la suite"
+    "Mon personnage : dans chaque case des familiers, des thèmes et des tenues, le nom tient sur une ligne et la catégorie sur une ligne"
   ]
 }

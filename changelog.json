@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.34.2",
+    "date": "2026-12-20",
+    "notes": [
+      "Mon personnage : dans chaque case des familiers, des thèmes et des tenues, le nom tient sur une ligne et la catégorie sur une ligne"
+    ]
+  },
+  {
     "version": "4.34.1",
     "date": "2026-12-20",
     "notes": [

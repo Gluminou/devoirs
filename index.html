@@ -597,8 +597,13 @@ html.themed .top h1{text-shadow:0 2px 0 var(--bg),0 0 12px var(--bg)}
 /* Mon familier, Mon thème: always two rows of boxes (Glums, 20 December 2026), on the phone as on the iPad; when they do
    not all fit, the rows slide sideways together and the next column peeks out at the edge */
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
-.picks.two{grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-template-columns:repeat(var(--cols,7),minmax(108px,1fr));gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:3px 3px 6px;margin:-3px -3px 0;scrollbar-width:none}
-.picks.two::-webkit-scrollbar{display:none}.picks.two>*{scroll-snap-align:start}.picks.two .pick{padding:8px 4px}.picks.two .pick b{font-size:14px}
+.picks.two{grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-template-columns:repeat(var(--cols,7),minmax(var(--cw,108px),1fr));gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:3px 3px 6px;margin:-3px -3px 0;scrollbar-width:none}
+.picks.two::-webkit-scrollbar{display:none}.picks.two>*{scroll-snap-align:start}.picks.two .pick{padding:8px 4px;min-width:0}
+/* every box of Mon personnage: its name on ONE line and its category on ONE line, never more (Glums, 20 December 2026);
+   fitPerso() widens the columns a little, then shrinks the letters of the whole row of boxes until every name fits */
+.picks.two .pick b,.picks.two .pick small,.looks .look b,.looks .look small{display:block;max-width:100%;white-space:nowrap;overflow:hidden}
+.picks.two .pick b{font-size:var(--pb,14px)}.picks.two .pick small{font-size:var(--ps,12px)}
+.looks .look{min-width:0}.looks .look b{font-size:var(--pb,17px)}.looks .look small{font-size:var(--ps,14px)}
 .pick{border:3px solid transparent;background:var(--paper);border-radius:16px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;color:inherit;text-align:center;min-height:110px;justify-content:center}
 .pick[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
 .pick b{font-family:var(--display);font-weight:600;font-size:15px;line-height:1.1}
@@ -3172,8 +3177,18 @@ function persoScreen(){header(heroName()||'Mon personnage','#');let a=avatar();
   view().querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{a[b.dataset.k]=b.dataset.v;save();sfx('pop');draw();mascot('happy')});
   view().querySelectorAll('[data-pet]').forEach(b=>b.onclick=()=>{const v=b.dataset.pet;store.set('devoirs.pet',v?{cat:v.split(':')[0],i:+v.split(':')[1]}:false);save();sfx('pop');draw();mascot('party')});
   view().querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{const v=b.dataset.th;store.set('devoirs.theme',v?{cat:v.split(':')[0],i:+v.split(':')[1]}:false);applyTheme();sfx('swish');draw()});
-  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))};
+  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  fitPerso();document.fonts&&document.fonts.ready.then(()=>setTimeout(fitPerso,0))};
  draw()}
+// One line per text in each box (Glums): same letter size for every box of a row, as big as fits.
+function fitPerso(){view().querySelectorAll('.picks.two,.looks').forEach(g=>{
+ const B=[...g.querySelectorAll('b')],S=[...g.querySelectorAll('small')],over=l=>l.some(e=>e.scrollWidth>e.clientWidth+.5);
+ const fit=(els,k,max,min)=>{let z=max;g.style.setProperty(k,z+'px');while(z>min&&over(els))g.style.setProperty(k,(--z)+'px')};
+ if(g.classList.contains('two')){g.style.setProperty('--pb','14px');g.style.setProperty('--ps','12px');g.style.setProperty('--cw','108px');
+  const need=Math.max(...B.map(e=>e.scrollWidth),...S.map(e=>e.scrollWidth))+12;g.style.setProperty('--cw',Math.min(160,Math.max(108,need))+'px');
+  fit(B,'--pb',14,11);fit(S,'--ps',12,10)}
+ else{fit(B,'--pb',17,11);fit(S,'--ps',14,9)}})}
+window.addEventListener('resize',()=>{if(location.hash!=='#perso')return;clearTimeout(fitPerso._t);fitPerso._t=setTimeout(fitPerso,120)});
 
 /* ---------- Ma garde-robe: she dresses her own character ---------- */
 // A picture of one thing, cropped to its drawing (things are drawn where they sit on her body).
@@ -3426,9 +3441,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.34.1";
+const APP_RELEASE="4.34.2";
 const APP_DATE="2026-12-20";
-const APP_VERSION="202612200313";
+const APP_VERSION="202612200318";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
