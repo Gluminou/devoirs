@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.37.1",
+    "date": "2026-12-20",
+    "notes": [
+      "Nouveau look : monstres de dictée sans chapeau rapporté (couleur de langue gardée)"
+    ]
+  },
+  {
     "version": "4.37.0",
     "date": "2026-12-20",
     "notes": [
