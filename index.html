@@ -3627,8 +3627,8 @@ const dBand=r=>r[1]<=50?'CP':r[1]<=1000?'CE1':'CE2'; // 2025 programme: numbers 
 function mergeStats(keys){const out={t:0,ok:0,last:'',hist:[]};keys.forEach(k=>{const s=statOf(k);out.t+=s.t;out.ok+=s.ok;out.last=(out.last+s.last).slice(-30);
  s.hist.forEach(h=>{let e=out.hist.find(x=>x.id===h.id);if(!e){e={id:h.id,t:0,ok:0};out.hist.push(e)}e.t+=h.t;e.ok+=h.ok})});out.hist.sort((a,b)=>a.id<b.id?-1:1);return out}
 function compRow(title,s,extra){const r=rate(s.last);
- return `<tr><td><b>${esc(title)}</b>${extra?`<br><small>${extra}</small>`:''}</td><td class="pc ${cls(r)}">${r==null?'–':pct(r)}</td><td>${trend(s)||'–'}</td><td>${s.t}</td><td>${spark(s.hist)}</td></tr>`}
-function compTable(rows){return `<div class="tablewrap"><table class="comp"><thead><tr><th>Compétence</th><th>Réussite</th><th>Tendance</th><th>Réponses</th><th>Jours de test</th></tr></thead><tbody>${rows}</tbody></table></div>`}
+ return `<tr><td><b>${esc(title)}</b>${extra?`<br><small>${extra}</small>`:''}</td><td class="pc ${cls(r)}">${r==null?'–':pct(r)}</td><td>${trend(s)||'–'}</td><td>${s.t}</td></tr>`}
+function compTable(rows){return `<div class="tablewrap"><table class="comp"><thead><tr><th>Compétence</th><th>Réussite</th><th>Tendance</th><th>Réponses</th></tr></thead><tbody>${rows}</tbody></table></div>`}
 // minutes spent (tests and exercises), from the session log
 // lang: only the dictation sessions in that language. Sessions logged before 4.40.0 carry no language: a Test's
 // session is matched to its Test record (written a moment later), an exercise's cannot be and is not counted.
@@ -3673,7 +3673,7 @@ function progress(only){only=CATS[only]?only:null;const sh=c=>isShown(c)&&(!only
   html+=`<p class="sub2">Erreurs récentes</p>${c==='dictee'?dicteeErrors(only?20:8):errorsSection(c,only?20:8)}`;
   if(only)html+=`<div class="row"><button class="btn" data-go="#suivi">Tout le suivi</button></div>`;
   html+='</div></details>'}
- html+=`<p class="note" style="text-align:center">Réussite : part de bonnes réponses sur les 30 dernières réponses en test. Tendance : les plus récentes comparées aux précédentes. Barres : un jour de test chacune, vert à 80 % et plus, orange de 50 à 79 %, rouge en dessous.</p>`;
+ html+=`<p class="note" style="text-align:center">Réussite : part de bonnes réponses sur les 30 dernières réponses en test. Tendance : les plus récentes comparées aux précédentes.</p>`;
  view().innerHTML=html;view().querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
  view().querySelectorAll('details.pcat').forEach(d=>d.addEventListener('toggle',()=>{const o=new Set(store.get('devoirs-local.suivi.open',[])||[]);d.open?o.add(d.dataset.cat):o.delete(d.dataset.cat);store.set('devoirs-local.suivi.open',[...o])}));
  view().querySelectorAll('[data-errl]').forEach(b=>b.onclick=()=>{store.set('devoirs-local.errlang',b.dataset.errl);view().querySelectorAll('[data-errl]').forEach(x=>x.setAttribute('aria-pressed',x===b));view().querySelectorAll('[data-errw]').forEach(w=>w.hidden=w.dataset.errw!==b.dataset.errl)})}
@@ -3949,9 +3949,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.49.0";
+const APP_RELEASE="4.49.1";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612201634";
+const APP_VERSION="202612201636";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

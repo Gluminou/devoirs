@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.49.1",
+    "date": "2026-12-21",
+    "notes": [
+      "Suivi détaillé : la colonne « jours de test » est retirée."
+    ]
+  },
+  {
     "version": "4.49.0",
     "date": "2026-12-21",
     "notes": [
