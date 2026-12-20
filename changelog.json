@@ -1,5 +1,13 @@
 [
   {
+    "version": "4.50.0",
+    "date": "2026-12-21",
+    "notes": [
+      "Suivi et Espace parents : chaque matière a son niveau de classe (CP débutant, avancé ou expert, puis CE1, CE2), calculé sur le niveau de combat.",
+      "Maths : chaque exercice est nommé avec jusqu'où vont les tests (Compter les objets : jusqu'à 100...)."
+    ]
+  },
+  {
     "version": "4.49.1",
     "date": "2026-12-21",
     "notes": [

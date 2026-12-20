@@ -485,7 +485,7 @@ details.pcat .fold{font-size:22px;transition:transform .2s}details.pcat[open] .f
 .twkh{margin:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:14px}.twkh>span{color:var(--muted)}.twkh>span b{color:var(--ink)}
 .twk .days{grid-template-columns:repeat(7,1fr)}.twk .day small{text-align:center;line-height:1.15}.twk .day.now small{color:var(--ink);font-weight:800}
 .chips.errl{display:flex;flex-wrap:wrap;gap:6px}.chips.errl .chip{font-size:13px;padding:4px 12px;min-height:0}
-table.errs td{white-space:nowrap}
+table.errs td{white-space:nowrap}@media (min-width:641px){table.errs td:nth-child(2){max-width:0;width:48%;overflow:hidden;text-overflow:ellipsis}}
 .psum{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}
 .sub2{margin:6px 0 0;font-weight:800;font-size:15px}
 .sleepmon{position:relative;display:flex;justify-content:center}.monster.sleep{filter:saturate(.55) brightness(.92);animation:snore 3s ease-in-out infinite;transform-origin:50% 100%}
@@ -539,7 +539,7 @@ body.sbx .ftip{bottom:calc(env(safe-area-inset-bottom) + 66px)}
 @media (min-width:900px){.pbtns{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .mlang{margin:10px 0 2px;font-weight:700;font-size:14px;color:var(--muted)}
 /* Glums (20 Dec 2026): every row of the parents' table on ONE line, phone included */
-.prow{display:grid;grid-template-columns:minmax(0,1.6fr) .6fr 1.5fr .9fr;white-space:nowrap;gap:8px;align-items:center;text-align:left;border:0;background:var(--bg);border-radius:12px;padding:8px 12px;font:inherit;font-size:14px;color:inherit;cursor:pointer}
+.prow{display:grid;grid-template-columns:minmax(0,1.5fr) 1fr 1.4fr .8fr;white-space:nowrap;gap:8px;align-items:center;text-align:left;border:0;background:var(--bg);border-radius:12px;padding:8px 12px;font:inherit;font-size:14px;color:inherit;cursor:pointer}
 .prow b{font-size:15px}
 .prow>*{overflow:hidden;text-overflow:ellipsis}.prow.phead{background:none;cursor:default;padding-block:0;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
 .prow .ws{display:none}
@@ -3600,7 +3600,7 @@ function home(){header('Monstres Malins','');
    if(by==='lvl')rows.sort((a,b)=>b.L-a.L);
    return `<div class="psort"><span>Trier :</span><button class="chip" data-psort="lvl" aria-pressed="${by==='lvl'}">Niveau le plus haut</button><button class="chip" data-psort="cat" aria-pressed="${by!=='lvl'}">Par matière</button></div>
   <div class="ptable"><div class="prow phead" aria-hidden="true"><span>Matière</span><span><span class="wl">Niveau</span><span class="ws">Niv.</span></span><span><span class="wl">Dernier test</span><span class="ws">Test</span></span><span><span class="wl">7 derniers jours</span><span class="ws">7 jours</span></span></div>${rows.map(({c,l,L})=>{const t=lastTest(c,l);
-   return `<button class="prow" data-go="#suivi/${c}"><b>${CATS[c].icon} ${l?`<span class="wl">Dictée </span>${LANGS[l].flag} ${esc(LANGS[l].name)}<span class="wl">${l==='zh-CN'?' (zhōngwén)':''}</span>`:esc(CATS[c].name)}</b><span>${L}</span><span>${t?`${t.ok}/${t.n} · <span class="wl">${whenText(t.d)}</span><span class="ws">${whenShort(t.d)}</span>`:'–'}</span><span>${minutesWeek(c,l)} min</span></button>`}).join('')}</div>`})()}
+   return `<button class="prow" data-go="#suivi/${c}"><b>${CATS[c].icon} ${l?`<span class="wl">Dictée </span>${LANGS[l].flag} ${esc(LANGS[l].name)}<span class="wl">${l==='zh-CN'?' (zhōngwén)':''}</span>`:esc(CATS[c].name)}</b><span>${L}<span class="wl"> · ${classLevel(c,L)}</span></span><span>${t?`${t.ok}/${t.n} · <span class="wl">${whenText(t.d)}</span><span class="ws">${whenShort(t.d)}</span>`:'–'}</span><span>${minutesWeek(c,l)} min</span></button>`}).join('')}</div>`})()}
   ${(()=>{const l=cdAll();return l.length?`<div class="cdpar"><p class="sub2">😴 Monstres en sieste (un test raté : les exercices les réveillent)</p>${l.map(x=>`<div class="cdrow"><span>${CATS[x.cat].icon} ${esc(CATS[x.cat].name)}${x.lang?' '+LANGS[x.lang].flag:''} · ${esc(monsterName(x.c.L,x.cat,x.lang))} · ${x.c.ex.filter(e=>e.ok).length} / ${x.c.ex.length} exercice${x.c.ex.length>1?'s':''} : ${x.c.ex.map(e=>esc(cdLabel(x.cat,e.id)[1])+(e.ok?' ✓':'')).join(', ')}</span><button class="btn" data-wake="${esc(cdKey(x.cat,x.lang))}">⏰ Réveiller</button></div>`).join('')}</div>`:''})()}
   ${(()=>{const l=runAll();return l.length?`<div class="cdpar"><p class="sub2">⚔️ Tests quittés avant la fin (ils reprennent là où elle les a laissés)</p>${l.map(x=>`<div class="cdrow"><span>${runLine(x.cat,x.lang,x.r)}</span></div>`).join('')}</div>`:''})()}
   <div class="pbtns"><button class="btn main" data-go="#suivi">📊 Suivi détaillé</button><button class="btn" data-go="#parents">⚙️ Réglages de la dictée</button><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs</button><button class="btn" data-go="#voix">🔊 Voix</button>${SBX?`<button class="btn" id="sbxbtn">🚪 Quitter l'essai du premier lancement</button>`:`<button class="btn" data-go="#matieres">📚 Matières</button><button class="btn" data-go="#sauvegardes">💾 Sauvegardes</button><button class="btn" id="sbxbtn">🧪 Rejouer le premier lancement</button>`}</div></details>`;
@@ -3624,6 +3624,15 @@ const MCOMP=[
  {t:'Multiplication (CE1, CE2)',types:['mult'],ref:'CE1 : tables de 2, 5 et 10 ; CE2 : les autres tables.'}];
 const BAND=(c,L)=>c==='maths'?(L<=19?'CP':L<=35?'CE1':'CE2'):c==='geo'?(L<=9?'CP':'CE1-CE2'):c==='science'?(L<=5?'CP':L<=9?'CE1':'CE2'):'';
 const dBand=r=>r[1]<=50?'CP':r[1]<=1000?'CE1':'CE2'; // 2025 programme: numbers in words to 50 at the end of CP
+/* Class level for the parents (Glums chose on a card, 20 Dec 2026): each class covers a range of combat levels,
+   cut into three equal parts, débutant / avancé / expert. Maths CP 0-19, CE1 20-35, CE2 36-47 (MSTEPS); dictation by
+   the numbers written (CP up to 50, CE1 up to 1 000, then CE2, dBand); science CP 0-5, CE1 6-9, CE2 10-13; geography
+   CP 0-9, then CE1 10-15 and CE2 16-21 (assumed: the content marks CE1-CE2 together). Above the last range: CE2 expert. */
+const CLASS_RANGES={maths:[['CP',0,19],['CE1',20,35],['CE2',36,47]],science:[['CP',0,5],['CE1',6,9],['CE2',10,13]],geo:[['CP',0,9],['CE1',10,15],['CE2',16,21]],
+ dictee:['CP','CE1','CE2'].map(k=>{const ls=NLADDER.map((r,i)=>dBand(r)===k?i:-1).filter(i=>i>=0);return [k,ls[0],ls[ls.length-1]]})};
+function classLevel(c,L){const R=CLASS_RANGES[c];if(!R)return '';const T=['débutant','avancé','expert'];
+ for(const [k,a,b] of R)if(L<=b){const n=b-a+1;return k+' '+T[Math.min(2,Math.floor(Math.max(0,L-a)*3/n))]}
+ return R[R.length-1][0]+' expert'}
 function mergeStats(keys){const out={t:0,ok:0,last:'',hist:[]};keys.forEach(k=>{const s=statOf(k);out.t+=s.t;out.ok+=s.ok;out.last=(out.last+s.last).slice(-30);
  s.hist.forEach(h=>{let e=out.hist.find(x=>x.id===h.id);if(!e){e={id:h.id,t:0,ok:0};out.hist.push(e)}e.t+=h.t;e.ok+=h.ok})});out.hist.sort((a,b)=>a.id<b.id?-1:1);return out}
 function compRow(title,s,extra){const r=rate(s.last);
@@ -3645,7 +3654,7 @@ function timeSection(only){const S=store.get(SLOG,[]).filter(x=>!only||x.a===onl
 // Glums (20 Dec 2026): one line per mistake, no « test » / « exercice »; dictation: a language to choose.
 function errorsSection(only,n,th){const E=store.get(ELOG,[]).filter(x=>(!only||x.a===only)&&(!th||x.th===th)).slice(-(n||15)).reverse();
  if(!E.length)return `<p class="note">Aucune erreur enregistrée${th?' dans cette langue':only?' dans cette catégorie':''}.</p>`;
- return `<div class="tablewrap"><table class="errs"><thead><tr><th>Date</th><th>Question</th><th>Sa réponse</th><th>Bonne réponse</th></tr></thead><tbody>${E.map(x=>`<tr><td>${esc(whenShort(x.d)==='auj.'?"aujourd'hui":whenShort(x.d))}</td><td>${only==='dictee'&&th?'':esc(x.th?x.th+' : ':'')}${esc(x.q)}</td><td class="bad">${esc(x.you)}</td><td class="good">${esc(x.good)}</td></tr>`).join('')}</tbody></table></div>`}
+ return `<div class="tablewrap"><table class="errs"><thead><tr><th>Date</th><th>Question</th><th>Sa réponse</th><th>Bonne réponse</th></tr></thead><tbody>${E.map(x=>`<tr><td>${esc(whenShort(x.d)==='auj.'?"aujourd'hui":whenShort(x.d))}</td><td title="${esc(x.q)}">${only==='dictee'&&th?'':esc(x.th?x.th+' : ':'')}${esc(x.q)}</td><td class="bad">${esc(x.you)}</td><td class="good">${esc(x.good)}</td></tr>`).join('')}</tbody></table></div>`}
 function dicteeErrors(n){const ls=dLangs(),cur=ls.includes(store.get('devoirs-local.errlang',''))?store.get('devoirs-local.errlang',''):ls[0]||'';
  return `<div class="chips errl">${ls.map(l=>`<button class="chip" data-errl="${l}" aria-pressed="${l===cur}">${LANGS[l].flag} ${esc(LANGS[l].name)}</button>`).join('')}</div>
   ${ls.map(l=>`<div class="errw" data-errw="${l}"${l===cur?'':' hidden'}>${errorsSection('dictee',n,langTitle(l))}</div>`).join('')}`}
@@ -3658,14 +3667,15 @@ function progress(only){only=CATS[only]?only:null;const sh=c=>isShown(c)&&(!only
  for(const c of Object.keys(CATS).filter(sh)){const T=store.get(TKEY,[]).filter(x=>x.a===c),last=T[T.length-1];
   // Glums (20 Dec 2026): each category folds and unfolds; folded by default, remembered on this device
   const op=only===c||(store.get('devoirs-local.suivi.open',[])||[]).includes(c);
-  html+=`<details class="pcat" data-cat="${c}"${op?' open':''}><summary><h2>${CATS[c].icon} ${esc(CATS[c].name)}</h2><span class="pcl">${c==='dictee'?dLangs().map(l=>`${LANGS[l].flag} ${nLevel(l)}`).join(' · '):'niveau '+level(c)}</span><span class="fold">▾</span></summary><div class="pcb">`;
-  if(c!=='dictee'){const L=level(c);html+=`<div class="psum"><span>Niveau de combat <b>${L}</b></span><span>${T.length} test${T.length>1?'s':''}${last?`, dernier ${whenText(last.d)} : ${last.ok}/${last.n} (${last.win?'réussi':'non réussi'}${last.p?`, quitté ${last.p} fois en cours`:''})`:''}</span></div>`}
+  html+=`<details class="pcat" data-cat="${c}"${op?' open':''}><summary><h2>${CATS[c].icon} ${esc(CATS[c].name)}</h2><span class="pcl">${c==='dictee'?dLangs().map(l=>`${LANGS[l].flag} ${classLevel(c,nLevel(l))}`).join(' · '):classLevel(c,level(c))}</span><span class="fold">▾</span></summary><div class="pcb">`;
+  if(c!=='dictee'){const L=level(c);html+=`<div class="psum"><span>Niveau de combat <b>${L}</b> · <b>${classLevel(c,L)}</b></span><span>${T.length} test${T.length>1?'s':''}${last?`, dernier ${whenText(last.d)} : ${last.ok}/${last.n} (${last.win?'réussi':'non réussi'}${last.p?`, quitté ${last.p} fois en cours`:''})`:''}</span></div>`}
   {const runs=(c==='dictee'?dLangs():['']).map(l=>({l,r:runGet(c,l)})).filter(x=>x.r),cut=T.filter(x=>x.p);
    if(runs.length||cut.length)html+=`<div class="psum runsum">${runs.map(x=>`<span>⚔️ Test en cours : ${runLine(c,x.l,x.r)}</span>`).join('')}${cut.length?`<span>${cut.length} test${cut.length>1?'s':''} sur ${T.length} quitté${cut.length>1?'s':''} puis repris, ${cut.reduce((a,x)=>a+x.p,0)} sortie${cut.reduce((a,x)=>a+x.p,0)>1?'s':''} en tout (depuis le 20 décembre 2026)</span>`:''}</div>`}
   if(c==='maths'){const L=level('maths');html+=compTable(MCOMP.map(k=>{const ty=k.types.filter(t=>exList().some(e=>e.type===t));if(!ty.length)return '';
-   const open=ty.filter(t=>firstLevel(t)<=L),reached=open.map(t=>lvlText(t,maxAt(t,L))).filter(Boolean);
-   return compRow(k.t,mergeStats(ty.map(mKey)),`${open.length?(reached.length?'Atteint : '+esc(reached.slice(0,2).join(' ; ')):'Abordé dans les tests'):'Pas encore abordé dans les tests'}`)}).join(''))}
-  if(c==='dictee')html+=compTable(dLangs().map(l=>{const L=nLevel(l),r=nRange(L);return compRow(langTitle(l),statOf(nKey(l)),`Niveau de combat ${L} : nombres ${rangeText(r)}`)}).join(''));
+   // Glums (card, 20 Dec 2026): each exercise named with how far the Tests take it, « Compter : jusqu'à 100 · ... »
+   const open=ty.filter(t=>firstLevel(t)<=L),nm=t=>(exList().find(e=>e.type===t)||{}).title||t,reached=open.map(t=>{let x=lvlText(t,maxAt(t,L))||'';const n=nm(t);if(x.toLowerCase()===n.toLowerCase())x='';x=x.replace(/^moitiés /,'');return esc(n)+(x?' : '+esc(x):'')});
+   return compRow(k.t,mergeStats(ty.map(mKey)),open.length?reached.join(' · '):'Pas encore abordé dans les tests')}).join(''))}
+  if(c==='dictee')html+=compTable(dLangs().map(l=>{const L=nLevel(l),r=nRange(L);return compRow(langTitle(l),statOf(nKey(l)),`Niveau de combat ${L} : nombres ${rangeText(r)} · <b>${classLevel('dictee',L)}</b>`)}).join(''));
   if(c==='geo'){const L=level('geo');html+=compTable([...new Set(geoLevels().map(l=>l.kind))].map(k=>{const kl=kindLevels(k),open=kl.filter(i=>i<=L).length;
    return compRow(GKIND[k][0],statOf(gKey(k)),`${open?`${open} niveau${open>1?'x':''} sur ${kl.length} abordé${open>1?'s':''}`:'Pas encore abordé dans les tests'}`)}).join(''))}
   if(c==='science'){const L=level('science');html+=compTable(sThemes().map(t=>{const lv=sLevels(t.id),open=lv.filter(x=>x<=L).length;
@@ -3949,9 +3959,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.49.1";
+const APP_RELEASE="4.50.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612201636";
+const APP_VERSION="202612201638";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

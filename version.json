@@ -1,8 +1,9 @@
 {
-  "v": "202612201636",
-  "version": "4.49.1",
+  "v": "202612201638",
+  "version": "4.50.0",
   "date": "2026-12-21",
   "notes": [
-    "Suivi détaillé : la colonne « jours de test » est retirée."
+    "Suivi et Espace parents : chaque matière a son niveau de classe (CP débutant, avancé ou expert, puis CE1, CE2), calculé sur le niveau de combat.",
+    "Maths : chaque exercice est nommé avec jusqu'où vont les tests (Compter les objets : jusqu'à 100...)."
   ]
 }
