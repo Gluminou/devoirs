@@ -956,19 +956,58 @@ const SAY_FIX={'à':'a','À':'a','où':'ou','Où':'ou'};
 function sayable(text){const t=plain(text).trim();return SAY_FIX[t]||t}
 // Everything read aloud is slowed by READ_PACE (4.19, Glums: « lis plus doucement »), on top of each call's own rate.
 const READ_PACE=.82;
-function speak(text,lang,rate=.8,voice){return new Promise(res=>{
+/* ---------- recorded voice (4.34, Glums: Google Chirp 3 HD, voice « Leda », free tier) ----------
+   Everything the app says with a fixed text is recorded once into voix/<lang>/<key>.mp3 by tools/voix.mjs
+   (key = voxKey of the text as speak() would say it). voix/index.json lists the clips; a text with no clip
+   (maths problems with big numbers, a new list not recorded yet, no network) is read by the device's voice as before.
+   The clips were recorded at the pace of rate VOX_BASE; other rates play them faster or slower, pitch kept. */
+const VOX_DIR={'fr-FR':'fr','en-GB':'en','zh-CN':'zh','zh-HK':'yue'};
+const VOX_BASE=.75;
+function voxKey(t){let a=0xdeadbeef,b=0x41c6ce57;for(const c of String(t)){const k=c.codePointAt(0);a=Math.imul(a^k,2654435761);b=Math.imul(b^k,1597334677)}
+ a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);
+ return(4294967296*(2097151&b)+(a>>>0)).toString(36)}
+let VOX=null;
+const voxOn=()=>localStorage.getItem('devoirs-local.vox')!=='off';
+try{fetch('voix/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const o={id:j.id||''};Object.keys(VOX_DIR).forEach(l=>{const d=VOX_DIR[l];if(j[d])o[d]=new Set(j[d].split(' '))});VOX=o}).catch(()=>{})}catch(e){}
+const voxHas=(t,lang)=>{const d=VOX_DIR[lang];return!!(VOX&&voxOn()&&d&&VOX[d]&&VOX[d].has(voxKey(t)))};
+const voxLang=lang=>{const d=VOX_DIR[lang];return!!(VOX&&voxOn()&&d&&VOX[d]&&VOX[d].size)};
+// One audio element for every clip. iOS lets a page start sound by itself (a question read as it appears, after a
+// timer) only once a touch has started it: the first touch (touchend or click, the events iOS counts) plays a tiny
+// silence on the element and an empty sentence on the device voice, so both can then speak without a tap.
+const VA=typeof Audio==='function'?new Audio():null;
+if(VA){VA.preload='auto';VA.preservesPitch=true;VA.webkitPreservesPitch=true;VA.mozPreservesPitch=true}
+let soundUnlocked=false;
+function unlockSound(){if(soundUnlocked)return;soundUnlocked=true;['touchend','click','keydown'].forEach(e=>document.removeEventListener(e,unlockSound,true));
+ try{if(hasTTS&&!speechSynthesis.speaking){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}
+ if(VA&&!VA.src){VA.muted=true;VA.src='data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//OEwAAAAAAAAAAAAEluZm8AAAAPAAAABQAAAqAAbW1tbW1tbW1tbW1tbW1tbW1tbZKSkpKSkpKSkpKSkpKSkpKSkpKStra2tra2tra2tra2tra2tra2trbb29vb29vb29vb29vb29vb29vb2///////////////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQEUAAAAAAAAAKgvT9A1gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//NExAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExFMAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKYAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
+  const back=()=>{VA.muted=false};try{const p=VA.play();if(p&&p.then)p.then(()=>{if(/^data:/.test(VA.src))VA.pause();back()},back);else back()}catch(e){back()}}}
+['touchend','click','keydown'].forEach(e=>document.addEventListener(e,unlockSound,true));
+let voxEnd=null;
+function hush(){try{if(hasTTS)speechSynthesis.cancel()}catch(e){}if(VA){try{VA.pause()}catch(e){}}if(voxEnd){const f=voxEnd;voxEnd=null;f(false)}}
+// Plays the clip of t; resolves true when it ends, false if stopped, null if it could not play (then the device voice reads it).
+function voxPlay(t,lang,rate){return new Promise(res=>{let done=false;const fin=ok=>{if(done)return;done=true;if(voxEnd===fin)voxEnd=null;res(ok)};
+ VA.onended=()=>fin(true);VA.onerror=()=>fin(null);voxEnd=fin;
+ VA.muted=false;VA.src=`voix/${VOX_DIR[lang]}/${voxKey(t)}.mp3?v=${encodeURIComponent(VOX.id)}`;
+ const r=Math.min(1.3,Math.max(.6,rate/VOX_BASE));VA.defaultPlaybackRate=r;VA.playbackRate=r;
+ setTimeout(()=>fin(true),8000+t.length*250);
+ try{const p=VA.play();if(p&&p.catch)p.catch(()=>fin(null))}catch(e){fin(null)}})}
+function speak(text,lang,rate=.8,voice){hush();const t=sayable(text);window.__lastSpoken=plain(text);
+ if(!voice&&VA&&t&&voxHas(t,lang))return voxPlay(t,lang,rate).then(ok=>ok===null?devSpeak(text,lang,rate):ok);
+ return devSpeak(text,lang,rate,voice)}
+function devSpeak(text,lang,rate=.8,voice){return new Promise(res=>{
  if(!hasTTS){res(false);return}
  const v=voice||voiceFor(lang);
  if(!v&&voices.length){res(false);return} // never let the browser fall back on a voice of another language
  try{speechSynthesis.cancel()}catch(e){}
- const t=sayable(text);window.__lastSpoken=plain(text);const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:lang;if(v)u.voice=v;u.rate=Math.max(.3,rate*READ_PACE);
+ const t=sayable(text);const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:lang;if(v)u.voice=v;u.rate=Math.max(.3,rate*READ_PACE);
  let done=false;const fin=ok=>{if(!done){done=true;res(ok)}};
  u.onend=()=>fin(true);
  // an online voice that fails (no network): retry once with the best voice installed on the device
- u.onerror=e=>{if(!voice&&v&&!v.localService&&e&&e.error!=='interrupted'&&e.error!=='canceled'){const loc=voicesFor(lang).find(x=>x.localService);if(loc){done=true;speak(text,lang,rate,loc).then(res);return}}fin(false)};
+ u.onerror=e=>{if(!voice&&v&&!v.localService&&e&&e.error!=='interrupted'&&e.error!=='canceled'){const loc=voicesFor(lang).find(x=>x.localService);if(loc){done=true;devSpeak(text,lang,rate,loc).then(res);return}}fin(false)};
  setTimeout(()=>fin(true),6000+t.length*200);
  setTimeout(()=>{try{speechSynthesis.speak(u)}catch(e){fin(false)}},60)})}
 function voiceWarning(lang){
+ if(voxLang(lang))return '';
  if(!hasTTS)return '<p class="warn">Cet appareil ne sait pas lire à voix haute.</p>';
  if(voices.length&&!voiceFor(lang)){const n=LANGS[lang]?LANGS[lang].sub||LANGS[lang].name:lang;
   return `<p class="warn">Pas de voix ${esc(n)} sur cet appareil, l'app reste muette plutôt que de lire avec un mauvais accent. Voir l'écran <a href="#voix">🔊 Voix</a>.</p>`}
@@ -1084,7 +1123,7 @@ function sfx(name){try{actx=actx||new(window.AudioContext||window.webkitAudioCon
 
 /* ---------- screens ---------- */
 const view=()=>$('view');
-function header(title,backTo){$('title').textContent=title;$('back').hidden=!backTo;$('back').onclick=()=>{stopListening();if(hasTTS)speechSynthesis.cancel();go(backTo)}}
+function header(title,backTo){$('title').textContent=title;$('back').hidden=!backTo;$('back').onclick=()=>{stopListening();hush();go(backTo)}}
 function go(h){if(location.hash===h||(h===''&&!location.hash))route();else location.hash=h}
 let leave=null;
 // Which sections show on the home page: content.json "sections" (all of them when it is missing).
@@ -3403,10 +3442,16 @@ function geoThemes(){return exercisePage('geo',[...new Set(geoLevels().map(l=>l.
 const SAMPLE={'fr-FR':'Avec elle, dans la maison. Onze, douze, deux. Il va à la mer.','en-GB':'Look, they said you can come with us.','zh-CN':'你好，谢谢，再见。','zh-HK':'你好，多謝，再見。'};
 function voiceSettings(){header('Voix','#');
  const langs=['fr-FR','en-GB','zh-CN','zh-HK'];
- view().innerHTML=`<p class="note" style="text-align:left;margin:0">La qualité dépend des voix installées sur l'appareil. L'app choisit la meilleure de chaque langue ; tu peux en choisir une autre et l'écouter. Sur ordinateur, Microsoft Edge a des voix « Natural » presque parfaites (Denise, Henri, Vivienne en français). Sur iPad : Réglages, Accessibilité, Contenu énoncé, Voix, Français, puis télécharger une voix « Premium » ou « améliorée » (Audrey, Thomas).</p>
+ const rec=VOX?Object.keys(VOX_DIR).filter(l=>VOX[VOX_DIR[l]]&&VOX[VOX_DIR[l]].size).map(l=>LANGS[l]?LANGS[l].name+(LANGS[l].sub?' ('+LANGS[l].sub+')':''):l):[];
+ view().innerHTML=`<section class="vrow"><p class="sect">🎙️ Voix enregistrée (Leda)</p>
+  <p class="note" style="text-align:left;margin:0">${rec.length?`Les questions, les mots et les nombres sont lus par une voix enregistrée, la même sur tous les appareils : ${esc(rec.join(', '))}. Ce qui n'est pas enregistré (grands problèmes de maths, nouvelle liste pas encore enregistrée) est lu par la voix de l'appareil, choisie plus bas.`:'Les voix enregistrées ne sont pas encore chargées (pas de réseau ?). La voix de l\'appareil, choisie plus bas, lit tout.'}</p>
+  <div class="row"><button class="chip" id="voxsw" aria-pressed="${voxOn()}">${voxOn()?'Activée sur cet appareil':'Désactivée sur cet appareil'}</button>${rec.length?'<button class="btn" id="voxtest">▶ Écouter</button>':''}</div></section>
+  <p class="note" style="text-align:left;margin:0">La qualité dépend des voix installées sur l'appareil. L'app choisit la meilleure de chaque langue ; tu peux en choisir une autre et l'écouter. Sur ordinateur, Microsoft Edge a des voix « Natural » presque parfaites (Denise, Henri, Vivienne en français). Sur iPad : Réglages, Accessibilité, Contenu énoncé, Voix, Français, puis télécharger une voix « Premium » ou « améliorée » (Audrey, Thomas).</p>
   ${langs.map(l=>{const list=voicesFor(l),cur=voiceFor(l);return `<section class="vrow"><p class="sect">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?' · '+esc(LANGS[l].sub):''}</p>
    ${list.length?`<div class="row"><select class="vsel" data-l="${l}">${list.map(v=>`<option value="${esc(v.voiceURI)}" ${cur===v?'selected':''}>${esc(v.name)}${v.localService?'':' (en ligne)'}${voiceScore(v,l)>=80?' ★':''}</option>`).join('')}</select><button class="btn" data-test="${l}">▶ Écouter</button></div>`
     :`<p class="warn">Aucune voix pour cette langue sur cet appareil.</p>`}</section>`}).join('')}`;
+ $('voxsw').onclick=()=>{localStorage.setItem('devoirs-local.vox',voxOn()?'off':'on');voiceSettings()};
+ if($('voxtest'))$('voxtest').onclick=()=>speak('Que mange la vache ?','fr-FR',.8);
  view().querySelectorAll('.vsel').forEach(sel=>sel.onchange=()=>{localStorage.setItem(pickedKey(sel.dataset.l),sel.value);speak(SAMPLE[sel.dataset.l],sel.dataset.l,.85)});
  view().querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>speak(SAMPLE[b.dataset.test],b.dataset.test,.85))}
 if(hasTTS)speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>{if(location.hash==='#voix')voiceSettings()});

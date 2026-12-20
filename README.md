@@ -40,7 +40,20 @@ Per category: the combat level and its programme year (CP, CE1, CE2), a table of
 
 `content.json` → `reset`: when it changes, the first device to see it erases every synced `devoirs.*` key (progression, results, rewards, mistakes, settings, character) and stores the value in `devoirs.reset`; the deletions sync to the other devices, which do not erase again. The voice choice, kept on each device, stays.
 
-Listening uses the browser's speech recognition (Safari and Chrome); reading aloud uses the device's voices. The app takes the best voice of the right language (natural/neural, premium/enhanced, Google, then the rest; never novelty voices), retries with an installed voice when an online one fails, and stays silent rather than read with another language's voice. The 🔊 Voix screen lists the voices per language on this device, plays a sample and keeps the choice locally. Best results: Microsoft Edge on a computer (Natural voices), a Premium voice on iPad.
+Listening uses the browser's speech recognition (Safari and Chrome). Reading aloud uses, since 4.34, a **recorded voice** (Google Chirp 3 HD « Leda », the same on every device, see below) for every text that has a clip, and the device's voices for the rest. The app takes the best voice of the right language (natural/neural, premium/enhanced, Google, then the rest; never novelty voices), retries with an installed voice when an online one fails, and stays silent rather than read with another language's voice. The 🔊 Voix screen lists the voices per language on this device, plays a sample and keeps the choice locally. Best results: Microsoft Edge on a computer (Natural voices), a Premium voice on iPad.
+
+## The recorded voice
+
+Since 4.34 (Glums' choice, 20 December 2026: Chirp 3 HD, free up to 1 million characters a month, voice « Leda » in every language) the app reads with recorded clips: `voix/<fr|en|zh|yue>/<key>.mp3`, listed in `voix/index.json`. `speak()` plays the clip whose key is `voxKey()` of the text as it would be said; with no clip (maths word problems above 20, a list not recorded yet, no network) the device's voice reads it as before. One audio element plays every clip; the first touch unlocks it on iOS. The rate of each call is kept by playing faster or slower (`VOX_BASE`, pitch kept). The 🔊 Voix screen can turn the recorded voice off on a device (`devoirs-local.vox`).
+
+The clips are made by `tools/voix.mjs`, which opens the page with the private content and runs the app's own builders to list what it can say (numbers 0 to 1000 in the three dictation languages, said in words; word decks; reading; geography; science; maths change, sharing and word problems up to 20; unlock and monster messages), records the missing clips and deletes the ones no text needs. Run it after every content change (new word list, new science questions...), then release:
+
+```
+npm install --no-save playwright-core   # or playwright
+NODE_USE_ENV_PROXY=1 CHROME=/usr/bin/google-chrome node tools/voix.mjs ../devoirs-data/content.json
+```
+
+The Google key (Cloud Text-to-Speech API only) is a network secret of Claude's environment for `texttospeech.googleapis.com`; elsewhere set `GOOGLE_TTS_KEY`. `--dry` only counts. The free quota allows about 220 clips a minute, the script waits when Google asks.
 
 ## Sending homework from the app
 
