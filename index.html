@@ -802,6 +802,12 @@ body:has(.alb){padding-bottom:0}
 .wrdme{justify-content:center;margin-inline:-10px;padding-inline:10px}.wrdme #bigme{width:min(46vw,calc(36svh * .75));flex:none}.wrdside{max-width:300px}.wrdme #bigme svg{width:100%;height:auto;display:block}
 .wrdside{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left}.wrdside .catline{margin:0;text-align:left;font-size:clamp(15px,3.8vw,18px)}
 .wrdside .btn{margin:0}
+/* 4.46.1 (Glums: the flying familiar covered the wardrobe's text, removed): her familiar stands outside her drawing's frame,
+   on the right, so wherever she is shown with one, room is kept for it and the pair stays centred */
+.wrdme #bigme:has(.pet){margin-right:calc(min(46vw,calc(36svh * .75)) * .34)}
+.cathero .mascot:has(.pet){margin-right:calc(clamp(170px,36vw,240px) * .3)}
+.pagehero .mascot:has(.pet){margin-right:calc(min(52vw,230px) * .3)}
+.look .mascot:has(.pet){margin-right:32px}
 .wrdlist{display:flex;flex-direction:column;gap:14px}
 /* the reveal: one scene per kind of unlock. --c is the moment the prize shows */
 .reveal{--c:1.25s}
@@ -3445,7 +3451,7 @@ function wardrobeScreen(){header('Ma garde-robe','#');
    (SHOES[c]||[]).forEach((_,j)=>{if(!st.shoes.includes(j)){const n=atWin('C'+j,c);if(n)locked.push({s:'shoes',c,j,g:0,n,next:n===nc})}})});
   locked.sort((a,b)=>a.n-b.n);
   view().innerHTML=`<div class="wrd"><div class="wrdme"><div class="mascot m-idle" id="bigme">${avatarSVG('')}</div>
-   <div class="wrdside"><p class="catline">${have.length?'Touche un objet pour le mettre. Touche-le encore pour l\'enlever.':'Bats des monstres pour gagner des habits et des accessoires !'}</p>
+   <div class="wrdside">
    ${n?'<button class="btn" id="undress">Tout enlever</button>':''}</div></div><div class="wrdlist">
    ${OUTFIT_SLOTS.map(([sl,label])=>{const l=have.filter(x=>x.s===sl),lk=locked.filter(x=>x.s===sl);if(!l.length&&!lk.length)return '';
     return `<p class="sect">${label}</p><div class="picks full wr">${l.map(x=>`<button class="pick wpick" data-w="${sl}|${outfitId(x)}" aria-pressed="${o[sl]===outfitId(x)}"><span class="pimg">${wearPicture(x)}</span><b>${esc(cap(wearName(x)))}</b><small>${CATS[x.c].icon} ${esc(CATS[x.c].name)}</small></button>`).join('')}${lk.map(x=>x.next
@@ -3917,9 +3923,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.47.1";
+const APP_RELEASE="4.47.2";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612201611";
+const APP_VERSION="202612201618";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
