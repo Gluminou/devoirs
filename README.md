@@ -6,7 +6,7 @@ Live at https://gluminou.github.io/devoirs/
 
 ## The activities
 
-Homework app for Chloé (CP), built as a game for her and a detailed results area for her parents. The home page shows the categories listed in `content.json` → `sections` (`dictee`, `maths`, `geo`, `science`; Mots and Lecture are kept but hidden), and the folded **Espace parents**. Since 4.42 (Glums) the home page opens on her character, alone on its row at its usual size with her familiar (a tap opens Mon personnage), then six tiles, 3 columns on a large screen and 2 on a phone, each with a few pictures of what she has: **Moi** (`#perso`: name, hairstyle, hair, skin, outfit colour, her outfits per subject), **Ma garde-robe**, **Mes familiers**, **Mon bestiaire**, **Mes thèmes**, **Mes stickers** (`#album`), then « Mes activités ». The sync and version footer shows on the home page only.
+Homework app for Chloé (CP), built as a game for her and a detailed results area for her parents. The home page shows the categories listed in `content.json` → `sections` (`dictee`, `maths`, `geo`, `science`; Mots and Lecture are kept but hidden), and the folded **Espace parents**. Since 4.45 (Glums) the home page opens on her character, alone on its row at its usual size with her familiar (a tap opens Mon personnage), then six tiles, 3 columns on a large screen and 2 on a phone, each with a few pictures of what she has: **Moi** (`#perso`: name, hairstyle, hair, skin, outfit colour, her outfits per subject), **Ma garde-robe**, **Mes familiers**, **Mon bestiaire**, **Mes thèmes**, **Mes stickers** (`#album`), then « Mes activités ». The sync and version footer shows on the home page only.
 
 ### For Chloé
 

@@ -694,7 +694,7 @@ html.themed .top h1{text-shadow:0 2px 0 var(--bg),0 0 12px var(--bg)}
 .tiles.coll .tile br{display:none}
 .tiles.coll .tile b,.tiles.coll .tile small{display:block;white-space:nowrap;overflow:hidden}
 .tiles.coll .tile b{font-size:var(--tb,22px)}.tiles.coll .tile small{font-size:var(--ts,14px)}
-/* 4.42 home (Glums): her character first, alone on its row at its usual size, then the six tiles */
+/* 4.45 home (Glums): her character first, alone on its row at its usual size, then the six tiles */
 .tiles.coll{margin-top:4px}
 .moihero .mhav.mascot{width:min(100%,440px)} /* the frame is wider (room for her familiar): same size of character as before */
 @media (max-width:600px){.tiles.coll{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -3538,7 +3538,7 @@ function fitHome(){const v=view(),T=[...v.querySelectorAll('.tiles.acts .tile b,
  const fit=(els,k,max,min)=>{let z=max;v.style.setProperty(k,z+'px');while(z>min&&els.some(e=>e.scrollWidth>e.clientWidth+.5))v.style.setProperty(k,(--z)+'px')};
  fit(T,'--tb',26,12);fit(S,'--ts',17,10)}
 window.addEventListener('resize',()=>{clearTimeout(fitHome._t);fitHome._t=setTimeout(fitHome,120)});
-// Under her character, six tiles (Glums 4.42): Moi, Ma garde-robe, Mes familiers, Mon bestiaire, Mes thèmes,
+// Under her character, six tiles (Glums 4.45): Moi, Ma garde-robe, Mes familiers, Mon bestiaire, Mes thèmes,
 // Mes stickers, each with a few pictures of what she has; 3 columns on a large screen, 2 on a phone.
 function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),allP=cats.reduce((t,c)=>t+(PETS[c]||[]).length,0),nm=heroName(),made=!!store.get('devoirs.avatar',null);
  const petShow=(cur?[cur,...pets.filter(p=>!(p.cat===cur.cat&&p.i===cur.i))]:pets).slice(0,3);
