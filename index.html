@@ -475,6 +475,17 @@ details.results:not([open]){padding-bottom:16px}
 .pnote{margin:0 auto;max-width:640px;text-align:center;color:var(--muted);font-size:15px}
 .pcat{background:var(--paper);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
 .pcat h2{font-size:22px;margin:0}
+details.pcat>summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer}details.pcat>summary::-webkit-details-marker{display:none}
+details.pcat>summary h2{flex:1}details.pcat .pcl{font-size:14px;font-weight:700;color:var(--muted);white-space:nowrap}
+details.pcat .fold{font-size:22px;transition:transform .2s}details.pcat[open] .fold{transform:rotate(180deg)}
+.pcb{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.ptime{background:var(--paper);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}.ptime h2{font-size:22px;margin:0}.ptime .note{margin:0;text-align:left;font-size:13px}
+.twks{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:640px){.twks{grid-template-columns:1fr}}
+.twk{background:var(--bg);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.twkh{margin:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:14px}.twkh>span{color:var(--muted)}.twkh>span b{color:var(--ink)}
+.twk .days{grid-template-columns:repeat(7,1fr)}.twk .day small{text-align:center;line-height:1.15}.twk .day.now small{color:var(--ink);font-weight:800}
+.chips.errl{display:flex;flex-wrap:wrap;gap:6px}.chips.errl .chip{font-size:13px;padding:4px 12px;min-height:0}
+table.errs td{white-space:nowrap}
 .psum{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}
 .sub2{margin:6px 0 0;font-weight:800;font-size:15px}
 .sleepmon{position:relative;display:flex;justify-content:center}.monster.sleep{filter:saturate(.55) brightness(.92);animation:snore 3s ease-in-out infinite;transform-origin:50% 100%}
@@ -527,9 +538,12 @@ body.sbx .ftip{bottom:calc(env(safe-area-inset-bottom) + 66px)}
 .pbtns .btn{width:100%;margin:0;white-space:normal;min-height:52px}
 @media (min-width:900px){.pbtns{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .mlang{margin:10px 0 2px;font-weight:700;font-size:14px;color:var(--muted)}
-.prow{display:grid;grid-template-columns:minmax(0,1.6fr) .7fr 1.5fr 1fr;gap:8px;align-items:center;text-align:left;border:0;background:var(--bg);border-radius:12px;padding:8px 12px;font:inherit;font-size:14px;color:inherit;cursor:pointer}
+/* Glums (20 Dec 2026): every row of the parents' table on ONE line, phone included */
+.prow{display:grid;grid-template-columns:minmax(0,1.6fr) .6fr 1.5fr .9fr;white-space:nowrap;gap:8px;align-items:center;text-align:left;border:0;background:var(--bg);border-radius:12px;padding:8px 12px;font:inherit;font-size:14px;color:inherit;cursor:pointer}
 .prow b{font-size:15px}
-@media (max-width:640px){.prow{grid-template-columns:1fr 1fr}.prow b{grid-column:1/-1}}
+.prow>*{overflow:hidden;text-overflow:ellipsis}.prow.phead{background:none;cursor:default;padding-block:0;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+.prow .ws{display:none}
+@media (max-width:640px){.prow{grid-template-columns:minmax(0,1fr) 2em 6.2em 3.9em;gap:5px;padding:8px 10px;font-size:13px}.prow b{font-size:13.5px}.prow .wl{display:none}.prow .ws{display:inline}.prow.phead{font-size:9.5px;letter-spacing:0}.prow.phead>*{overflow:visible}}
 @media (prefers-reduced-motion: reduce){.mascot *,.monster svg,.shot{animation:none!important}}
 
 /* v4: Monstres Malins. Drawn icons, themes, familiars, one reveal per kind of unlock */
@@ -1291,6 +1305,8 @@ window.addEventListener('hashchange',route);
 
 const cls=r=>r==null?'':r>=.8?'g':r>=.5?'m':'b';
 function lastTest(area,lang){const l=store.get(TKEY,[]).filter(x=>x.a===area&&(!lang||x.lang===lang));return l[l.length-1]||null}
+// short form for narrow rows (Espace parents on a phone)
+const whenShort=d=>d===today()?'auj.':d===dstr(new Date(Date.now()-864e5))?'hier':new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'numeric'});
 const whenText=d=>d===today()?"aujourd'hui":d===dstr(new Date(Date.now()-864e5))?'hier':new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
 // End of an Exercice: the score, and again or done. (Tests end with battleEnd.)
 function endCard(ok,n,area,id,again,backTo,extra){
@@ -3583,8 +3599,8 @@ function home(){header('Monstres Malins','');
    // Glums (20 Dec 2026): highest level first by default; « Par matière » gives back the order of the tiles
    if(by==='lvl')rows.sort((a,b)=>b.L-a.L);
    return `<div class="psort"><span>Trier :</span><button class="chip" data-psort="lvl" aria-pressed="${by==='lvl'}">Niveau le plus haut</button><button class="chip" data-psort="cat" aria-pressed="${by!=='lvl'}">Par matière</button></div>
-  <div class="ptable">${rows.map(({c,l,L})=>{const t=lastTest(c,l);
-   return `<button class="prow" data-go="#suivi/${c}"><b>${CATS[c].icon} ${l?`Dictée ${LANGS[l].flag} ${esc(langTitle(l))}`:esc(CATS[c].name)}</b><span>niveau ${L}</span><span>${t?`dernier test ${whenText(t.d)} : ${t.ok}/${t.n}`:'pas encore de test'}</span><span>${minutesWeek(c,l)} min cette semaine</span></button>`}).join('')}</div>`})()}
+  <div class="ptable"><div class="prow phead" aria-hidden="true"><span>Matière</span><span><span class="wl">Niveau</span><span class="ws">Niv.</span></span><span><span class="wl">Dernier test</span><span class="ws">Test</span></span><span><span class="wl">7 derniers jours</span><span class="ws">7 jours</span></span></div>${rows.map(({c,l,L})=>{const t=lastTest(c,l);
+   return `<button class="prow" data-go="#suivi/${c}"><b>${CATS[c].icon} ${l?`<span class="wl">Dictée </span>${LANGS[l].flag} ${esc(LANGS[l].name)}<span class="wl">${l==='zh-CN'?' (zhōngwén)':''}</span>`:esc(CATS[c].name)}</b><span>${L}</span><span>${t?`${t.ok}/${t.n} · <span class="wl">${whenText(t.d)}</span><span class="ws">${whenShort(t.d)}</span>`:'–'}</span><span>${minutesWeek(c,l)} min</span></button>`}).join('')}</div>`})()}
   ${(()=>{const l=cdAll();return l.length?`<div class="cdpar"><p class="sub2">😴 Monstres en sieste (un test raté : les exercices les réveillent)</p>${l.map(x=>`<div class="cdrow"><span>${CATS[x.cat].icon} ${esc(CATS[x.cat].name)}${x.lang?' '+LANGS[x.lang].flag:''} · ${esc(monsterName(x.c.L,x.cat,x.lang))} · ${x.c.ex.filter(e=>e.ok).length} / ${x.c.ex.length} exercice${x.c.ex.length>1?'s':''} : ${x.c.ex.map(e=>esc(cdLabel(x.cat,e.id)[1])+(e.ok?' ✓':'')).join(', ')}</span><button class="btn" data-wake="${esc(cdKey(x.cat,x.lang))}">⏰ Réveiller</button></div>`).join('')}</div>`:''})()}
   ${(()=>{const l=runAll();return l.length?`<div class="cdpar"><p class="sub2">⚔️ Tests quittés avant la fin (ils reprennent là où elle les a laissés)</p>${l.map(x=>`<div class="cdrow"><span>${runLine(x.cat,x.lang,x.r)}</span></div>`).join('')}</div>`:''})()}
   <div class="pbtns"><button class="btn main" data-go="#suivi">📊 Suivi détaillé</button><button class="btn" data-go="#parents">⚙️ Réglages de la dictée</button><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs</button><button class="btn" data-go="#voix">🔊 Voix</button>${SBX?`<button class="btn" id="sbxbtn">🚪 Quitter l'essai du premier lancement</button>`:`<button class="btn" data-go="#matieres">📚 Matières</button><button class="btn" data-go="#sauvegardes">💾 Sauvegardes</button><button class="btn" id="sbxbtn">🧪 Rejouer le premier lancement</button>`}</div></details>`;
@@ -3620,13 +3636,19 @@ function sessLang(x,T){if(x.lang||x.a!=='dictee')return x.lang||'';const t=parse
 function minutesWeek(c,lang){const d0=new Date();d0.setDate(d0.getDate()-6);const from=dstr(d0),T=lang?store.get(TKEY,[]):[];return Math.round(store.get(SLOG,[]).filter(x=>(!c||x.a===c)&&x.d>=from&&(!lang||sessLang(x,T)===lang)).reduce((a,x)=>a+x.sec,0)/60)}
 function timeSection(only){const S=store.get(SLOG,[]).filter(x=>!only||x.a===only),days=[];
  for(let k=13;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const id=dstr(d),l=S.filter(x=>x.d===id);days.push({id,min:l.reduce((a,x)=>a+x.sec,0)/60,t:l.filter(x=>x.m==='test').length,e:l.filter(x=>x.m!=='test').length})}
- const max=Math.max(10,...days.map(x=>x.min)),w1=days.slice(7).reduce((a,x)=>a+x.min,0),w0=days.slice(0,7).reduce((a,x)=>a+x.min,0);
- return `<p class="sect">⏱️ Temps de travail</p><div class="psum"><span><b>${Math.round(w1)} min</b> ces 7 derniers jours</span><span>${Math.round(w0)} min les 7 jours d'avant</span><span>${days.slice(7).reduce((a,x)=>a+x.t,0)} tests, ${days.slice(7).reduce((a,x)=>a+x.e,0)} exercices cette semaine</span></div>
-  <div class="days">${days.map(x=>{const d=new Date(x.id+'T12:00');return `<div class="day"><span class="bar"><i class="g" style="height:${x.min?Math.max(6,Math.round(x.min/max*100)):0}%"></i></span><b>${x.min?Math.round(x.min):''}</b><small>${'DLMMJVS'[d.getDay()]}</small></div>`}).join('')}</div>
-  <p class="note" style="text-align:center;margin:0">Minutes par jour, tests et exercices ensemble (une pause de plus de 90 secondes entre deux réponses n'est pas comptée).</p>`}
-function errorsSection(only,n){const E=store.get(ELOG,[]).filter(x=>!only||x.a===only).slice(-(n||15)).reverse();
- if(!E.length)return `<p class="note">Aucune erreur enregistrée${only?' dans cette catégorie':''}.</p>`;
- return `<div class="tablewrap"><table class="errs"><thead><tr><th>Date</th><th>Question</th><th>Sa réponse</th><th>Bonne réponse</th></tr></thead><tbody>${E.map(x=>`<tr><td>${esc(whenText(x.d))}<br><small>${x.m==='test'?'test':'exercice'}${only?'':' · '+esc((CATS[x.a]||{}).name||x.a)}</small></td><td>${esc(x.th?x.th+' : ':'')}${esc(x.q)}</td><td class="bad">${esc(x.you)}</td><td class="good">${esc(x.good)}</td></tr>`).join('')}</tbody></table></div>`}
+ const max=Math.max(10,...days.map(x=>x.min)),wk=a=>({min:Math.round(a.reduce((s,x)=>s+x.min,0)),t:a.reduce((s,x)=>s+x.t,0),e:a.reduce((s,x)=>s+x.e,0)}),w0=wk(days.slice(0,7)),w1=wk(days.slice(7));
+ // Glums (20 Dec 2026): « un peu désordonné ». Two weeks side by side, each with its total, then the bars per day.
+ const week=(title,w,a)=>`<div class="twk"><p class="twkh"><b>${title}</b><span><b>${w.min} min</b> · ${w.t} test${w.t>1?'s':''} · ${w.e} exercice${w.e>1?'s':''}</span></p>
+  <div class="days">${a.map(x=>{const d=new Date(x.id+'T12:00');return `<div class="day${x.id===today()?' now':''}"><b>${x.min?Math.round(x.min):''}</b><span class="bar"><i class="g" style="height:${x.min?Math.max(6,Math.round(x.min/max*100)):0}%"></i></span><small>${'DLMMJVS'[d.getDay()]}<br>${d.getDate()}</small></div>`}).join('')}</div></div>`;
+ return `<section class="ptime"><h2>⏱️ Temps de travail</h2><div class="twks">${week("La semaine d'avant",w0,days.slice(0,7))}${week('Ces 7 derniers jours',w1,days.slice(7))}</div>
+  <p class="note">Minutes par jour, tests et exercices ensemble. Une pause de plus de 90 secondes entre deux réponses n'est pas comptée.</p></section>`}
+// Glums (20 Dec 2026): one line per mistake, no « test » / « exercice »; dictation: a language to choose.
+function errorsSection(only,n,th){const E=store.get(ELOG,[]).filter(x=>(!only||x.a===only)&&(!th||x.th===th)).slice(-(n||15)).reverse();
+ if(!E.length)return `<p class="note">Aucune erreur enregistrée${th?' dans cette langue':only?' dans cette catégorie':''}.</p>`;
+ return `<div class="tablewrap"><table class="errs"><thead><tr><th>Date</th><th>Question</th><th>Sa réponse</th><th>Bonne réponse</th></tr></thead><tbody>${E.map(x=>`<tr><td>${esc(whenShort(x.d)==='auj.'?"aujourd'hui":whenShort(x.d))}</td><td>${only==='dictee'&&th?'':esc(x.th?x.th+' : ':'')}${esc(x.q)}</td><td class="bad">${esc(x.you)}</td><td class="good">${esc(x.good)}</td></tr>`).join('')}</tbody></table></div>`}
+function dicteeErrors(n){const ls=dLangs(),cur=ls.includes(store.get('devoirs-local.errlang',''))?store.get('devoirs-local.errlang',''):ls[0]||'';
+ return `<div class="chips errl">${ls.map(l=>`<button class="chip" data-errl="${l}" aria-pressed="${l===cur}">${LANGS[l].flag} ${esc(LANGS[l].name)}</button>`).join('')}</div>
+  ${ls.map(l=>`<div class="errw" data-errw="${l}"${l===cur?'':' hidden'}>${errorsSection('dictee',n,langTitle(l))}</div>`).join('')}`}
 // for the parents: an unfinished Test, where it stands and how many times she left it
 function runLine(cat,lang,r){const left=(r.p||0)+1;return `${CATS[cat].icon} ${esc(CATS[cat].name)}${lang?' '+LANGS[lang].flag:''} · niveau ${r.L} · ${r.i} question${r.i>1?'s':''} sur ${r.qs.length}, ${r.ok} juste${r.ok>1?'s':''} · commencé ${esc(whenText(r.d))} · quitté ${left} fois`}
 function progress(only){only=CATS[only]?only:null;const sh=c=>isShown(c)&&(!only||only===c);
@@ -3634,23 +3656,27 @@ function progress(only){only=CATS[only]?only:null;const sh=c=>isShown(c)&&(!only
  let html=`<p class="pnote">Espace parents. Les taux de réussite et les niveaux viennent des tests (les combats) ; le temps et les erreurs comptent aussi les exercices.</p>`;
  html+=timeSection(only);
  for(const c of Object.keys(CATS).filter(sh)){const T=store.get(TKEY,[]).filter(x=>x.a===c),last=T[T.length-1];
-  html+=`<section class="pcat"><h2>${CATS[c].icon} ${esc(CATS[c].name)}</h2>`;
-  if(c!=='dictee'){const L=level(c);html+=`<div class="psum"><span>Niveau de combat <b>${L}</b> · programme <b>${BAND(c,L)}</b></span><span>${T.length} test${T.length>1?'s':''}${last?`, dernier ${whenText(last.d)} : ${last.ok}/${last.n} (${last.win?'réussi':'non réussi'}${last.p?`, quitté ${last.p} fois en cours`:''})`:''}</span></div>`}
+  // Glums (20 Dec 2026): each category folds and unfolds; folded by default, remembered on this device
+  const op=only===c||(store.get('devoirs-local.suivi.open',[])||[]).includes(c);
+  html+=`<details class="pcat" data-cat="${c}"${op?' open':''}><summary><h2>${CATS[c].icon} ${esc(CATS[c].name)}</h2><span class="pcl">${c==='dictee'?dLangs().map(l=>`${LANGS[l].flag} ${nLevel(l)}`).join(' · '):'niveau '+level(c)}</span><span class="fold">▾</span></summary><div class="pcb">`;
+  if(c!=='dictee'){const L=level(c);html+=`<div class="psum"><span>Niveau de combat <b>${L}</b></span><span>${T.length} test${T.length>1?'s':''}${last?`, dernier ${whenText(last.d)} : ${last.ok}/${last.n} (${last.win?'réussi':'non réussi'}${last.p?`, quitté ${last.p} fois en cours`:''})`:''}</span></div>`}
   {const runs=(c==='dictee'?dLangs():['']).map(l=>({l,r:runGet(c,l)})).filter(x=>x.r),cut=T.filter(x=>x.p);
    if(runs.length||cut.length)html+=`<div class="psum runsum">${runs.map(x=>`<span>⚔️ Test en cours : ${runLine(c,x.l,x.r)}</span>`).join('')}${cut.length?`<span>${cut.length} test${cut.length>1?'s':''} sur ${T.length} quitté${cut.length>1?'s':''} puis repris, ${cut.reduce((a,x)=>a+x.p,0)} sortie${cut.reduce((a,x)=>a+x.p,0)>1?'s':''} en tout (depuis le 20 décembre 2026)</span>`:''}</div>`}
   if(c==='maths'){const L=level('maths');html+=compTable(MCOMP.map(k=>{const ty=k.types.filter(t=>exList().some(e=>e.type===t));if(!ty.length)return '';
    const open=ty.filter(t=>firstLevel(t)<=L),reached=open.map(t=>lvlText(t,maxAt(t,L))).filter(Boolean);
-   return compRow(k.t,mergeStats(ty.map(mKey)),`${open.length?(reached.length?'Atteint : '+esc(reached.slice(0,2).join(' ; ')):'Abordé dans les tests'):'Pas encore abordé dans les tests'}<br><span class="ref">Repère : ${esc(k.ref)}</span>`)}).join(''))}
-  if(c==='dictee')html+=compTable(dLangs().map(l=>{const L=nLevel(l),r=nRange(L);return compRow(langTitle(l),statOf(nKey(l)),`Niveau de combat ${L} : nombres ${rangeText(r)} (${dBand(r)})<br><span class="ref">Repère (programme 2025) : écrire les nombres en lettres jusqu'à 50 en fin de CP, jusqu'à 1 000 en CE1, 10 000 en CE2.</span>`)}).join(''));
+   return compRow(k.t,mergeStats(ty.map(mKey)),`${open.length?(reached.length?'Atteint : '+esc(reached.slice(0,2).join(' ; ')):'Abordé dans les tests'):'Pas encore abordé dans les tests'}`)}).join(''))}
+  if(c==='dictee')html+=compTable(dLangs().map(l=>{const L=nLevel(l),r=nRange(L);return compRow(langTitle(l),statOf(nKey(l)),`Niveau de combat ${L} : nombres ${rangeText(r)}`)}).join(''));
   if(c==='geo'){const L=level('geo');html+=compTable([...new Set(geoLevels().map(l=>l.kind))].map(k=>{const kl=kindLevels(k),open=kl.filter(i=>i<=L).length;
-   return compRow(GKIND[k][0],statOf(gKey(k)),`${open?`${open} niveau${open>1?'x':''} sur ${kl.length} abordé${open>1?'s':''}`:'Pas encore abordé dans les tests'}<br><span class="ref">Repère : se repérer sur une carte et un globe (cycle 2).</span>`)}).join(''))}
+   return compRow(GKIND[k][0],statOf(gKey(k)),`${open?`${open} niveau${open>1?'x':''} sur ${kl.length} abordé${open>1?'s':''}`:'Pas encore abordé dans les tests'}`)}).join(''))}
   if(c==='science'){const L=level('science');html+=compTable(sThemes().map(t=>{const lv=sLevels(t.id),open=lv.filter(x=>x<=L).length;
-   return compRow(t.title,statOf(sKey(t.id)),`${open} niveau${open>1?'x':''} sur ${lv.length} abordé${open>1?'s':''}<br><span class="ref">Repère : questionner le monde du vivant, de la matière, de l'espace et du temps (cycle 2).</span>`)}).join(''))}
-  html+=`<p class="sub2">Monstres battus</p>${monstersStrip(c,{small:1,ahead:2})}<p class="sub2">Erreurs récentes</p>${errorsSection(c,only?20:6)}`;
+   return compRow(t.title,statOf(sKey(t.id)),`${open} niveau${open>1?'x':''} sur ${lv.length} abordé${open>1?'s':''}`)}).join(''))}
+  html+=`<p class="sub2">Erreurs récentes</p>${c==='dictee'?dicteeErrors(only?20:8):errorsSection(c,only?20:8)}`;
   if(only)html+=`<div class="row"><button class="btn" data-go="#suivi">Tout le suivi</button></div>`;
-  html+='</section>'}
+  html+='</div></details>'}
  html+=`<p class="note" style="text-align:center">Réussite : part de bonnes réponses sur les 30 dernières réponses en test. Tendance : les plus récentes comparées aux précédentes. Barres : un jour de test chacune, vert à 80 % et plus, orange de 50 à 79 %, rouge en dessous.</p>`;
- view().innerHTML=html;view().querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go))}
+ view().innerHTML=html;view().querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
+ view().querySelectorAll('details.pcat').forEach(d=>d.addEventListener('toggle',()=>{const o=new Set(store.get('devoirs-local.suivi.open',[])||[]);d.open?o.add(d.dataset.cat):o.delete(d.dataset.cat);store.set('devoirs-local.suivi.open',[...o])}));
+ view().querySelectorAll('[data-errl]').forEach(b=>b.onclick=()=>{store.set('devoirs-local.errlang',b.dataset.errl);view().querySelectorAll('[data-errl]').forEach(x=>x.setAttribute('aria-pressed',x===b));view().querySelectorAll('[data-errw]').forEach(w=>w.hidden=w.dataset.errw!==b.dataset.errl)})}
 
 // 4.42: like maths, a kind of question shows once the Tests have opened it.
 function geoThemes(){const L=level('geo');return exercisePage('geo',[...new Set(geoLevels().map(l=>l.kind))].filter(k=>kindLevels(k)[0]<=L).map(k=>({id:k,icon:GKIND[k][1],title:GKIND[k][0],j:gStep(k),n:kindLevels(k).length,m:exMastered('geo',k,kindLevels(k).length-1),nw:L>0&&kindLevels(k)[0]===L})),'#geo/exercice/')}
@@ -3923,9 +3949,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.48.0";
+const APP_RELEASE="4.49.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612201632";
+const APP_VERSION="202612201634";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
