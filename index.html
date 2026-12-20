@@ -494,6 +494,7 @@ table.comp .ref{color:#5B6B8C;font-style:italic}
 table.comp .spark{width:120px;height:30px}
 table.errs td.bad{color:var(--bad);font-weight:700}table.errs td.good{color:var(--ok);font-weight:700}
 .ptable{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.psort{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:14px;font-weight:700}.psort .chip{font-size:13px;padding:4px 12px;min-height:0}.psort+.ptable{margin-top:6px}
 .pbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
 #sbxbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:60;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 16px);background:#2b2d42;color:#fff;border-radius:999px;padding:6px 6px 6px 14px;font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 #sbxbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sbxbar button{flex:none;border:0;border-radius:999px;padding:8px 12px;font:inherit;background:#fff;color:#2b2d42}#sbxbar button[data-x=quit]{background:var(--bad);color:#fff}
@@ -3565,13 +3566,18 @@ function home(){header('Monstres Malins','');
   <h2 class="homesect acts">Mes activités</h2><div class="tiles acts">
   ${T.map(t=>`<button class="tile" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b><br><small>${esc(t[3])}</small></span></button>`).join('')}</div>
  <details class="results" id="suivihome"${store.get('devoirs-local.suivi',false)?' open':''}><summary><h2>👨‍👩‍👧 Espace parents</h2><span class="fold">▾</span></summary>
-  <div class="ptable">${Object.keys(CATS).filter(isShown).flatMap(c=>(c==='dictee'?dLangs():['']).map(l=>{const t=lastTest(c,l);
-   return `<button class="prow" data-go="#suivi/${c}"><b>${CATS[c].icon} ${l?`Dictée ${LANGS[l].flag} ${esc(langTitle(l))}`:esc(CATS[c].name)}</b><span>niveau ${l?nLevel(l):level(c)}</span><span>${t?`dernier test ${whenText(t.d)} : ${t.ok}/${t.n}`:'pas encore de test'}</span><span>${minutesWeek(c,l)} min cette semaine</span></button>`})).join('')}</div>
+  ${(()=>{const by=store.get('devoirs-local.psort','lvl'),rows=Object.keys(CATS).filter(isShown).flatMap(c=>(c==='dictee'?dLangs():['']).map(l=>({c,l,L:l?nLevel(l):level(c)})));
+   // Glums (20 Dec 2026): highest level first by default; « Par matière » gives back the order of the tiles
+   if(by==='lvl')rows.sort((a,b)=>b.L-a.L);
+   return `<div class="psort"><span>Trier :</span><button class="chip" data-psort="lvl" aria-pressed="${by==='lvl'}">Niveau le plus haut</button><button class="chip" data-psort="cat" aria-pressed="${by!=='lvl'}">Par matière</button></div>
+  <div class="ptable">${rows.map(({c,l,L})=>{const t=lastTest(c,l);
+   return `<button class="prow" data-go="#suivi/${c}"><b>${CATS[c].icon} ${l?`Dictée ${LANGS[l].flag} ${esc(langTitle(l))}`:esc(CATS[c].name)}</b><span>niveau ${L}</span><span>${t?`dernier test ${whenText(t.d)} : ${t.ok}/${t.n}`:'pas encore de test'}</span><span>${minutesWeek(c,l)} min cette semaine</span></button>`}).join('')}</div>`})()}
   ${(()=>{const l=cdAll();return l.length?`<div class="cdpar"><p class="sub2">😴 Monstres en sieste (un test raté : les exercices les réveillent)</p>${l.map(x=>`<div class="cdrow"><span>${CATS[x.cat].icon} ${esc(CATS[x.cat].name)}${x.lang?' '+LANGS[x.lang].flag:''} · ${esc(monsterName(x.c.L,x.cat,x.lang))} · ${x.c.ex.filter(e=>e.ok).length} / ${x.c.ex.length} exercice${x.c.ex.length>1?'s':''} : ${x.c.ex.map(e=>esc(cdLabel(x.cat,e.id)[1])+(e.ok?' ✓':'')).join(', ')}</span><button class="btn" data-wake="${esc(cdKey(x.cat,x.lang))}">⏰ Réveiller</button></div>`).join('')}</div>`:''})()}
   ${(()=>{const l=runAll();return l.length?`<div class="cdpar"><p class="sub2">⚔️ Tests quittés avant la fin (ils reprennent là où elle les a laissés)</p>${l.map(x=>`<div class="cdrow"><span>${runLine(x.cat,x.lang,x.r)}</span></div>`).join('')}</div>`:''})()}
   <div class="pbtns"><button class="btn main" data-go="#suivi">📊 Suivi détaillé</button><button class="btn" data-go="#parents">⚙️ Réglages de la dictée</button><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs</button><button class="btn" data-go="#voix">🔊 Voix</button><button class="btn" id="nlbtn" aria-pressed="${newLook()}">🎨 Nouveau look (essai) : ${newLook()?'activé':'désactivé'}</button>${SBX?`<button class="btn" id="sbxbtn">🚪 Quitter l'essai du premier lancement</button>`:`<button class="btn" data-go="#matieres">📚 Matières</button><button class="btn" data-go="#sauvegardes">💾 Sauvegardes</button><button class="btn" id="sbxbtn">🧪 Rejouer le premier lancement</button>`}</div></details>`;
  fitBoxes(view());fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  view().querySelectorAll('[data-wake]').forEach(b=>b.onclick=()=>{store.set(b.dataset.wake,null);home()});
+ view().querySelectorAll('[data-psort]').forEach(b=>b.onclick=()=>{store.set('devoirs-local.psort',b.dataset.psort);home()});
  const d=$('suivihome');if(d)d.addEventListener('toggle',()=>store.set('devoirs-local.suivi',d.open));
  {const b=$('nlbtn');if(b)b.onclick=()=>{store.set('devoirs-local.newlook',!newLook());themeOn='';applyTheme();home()}}
  {const b=$('sbxbtn');if(b)b.onclick=()=>SBX?sbxQuit():sbxStart()}
@@ -3905,9 +3911,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.45.3";
+const APP_RELEASE="4.45.4";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612201602";
+const APP_VERSION="202612201603";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
