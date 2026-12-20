@@ -242,7 +242,7 @@ const icon=(key,n)=>key===JARDIN&&ICONS[n]?img(ICONS[n]+'.webp',-3,-3,54,54):THM
 // album décors: « le jardin » (science, index 0) from the pilot; the 15 others drawn by AI (art/decor/<cat>-<j>.webp,
 // DEC written by the image script). Glums chose « image IA + petites animations »: a light animated SVG laid on top
 // (twinkles, bubbles, snow, petals...), left out for the still thumbnails.
-const DEC=new Set([]);
+const DEC=new Set(["dictee-2", "geo-1", "maths-0"]);
 const decArt=id=>id==='science:0'?`url('${ART}d1-decor-jardin.webp')`:DEC.has(id.replace(':','-'))?`url('${ART}decor/${id.replace(':','-')}.webp?v=${PERSO_V}')`:null;
 const DFX={'maths:0':'star','maths:1':'leaf','maths:2':'spark','maths:3':'spark','dictee:0':'bird','dictee:1':'note','dictee:2':'confetti','dictee:3':'dust',
  'geo:0':'gull','geo:1':'bubble','geo:2':'snow','geo:3':'heat','science:0':'petal','science:1':'star','science:2':'leaf','science:3':'bubble'};
@@ -265,7 +265,7 @@ function decFx(kind){let r=7;const rnd=()=>((r=(r*9301+49297)%233280)/233280),P=
 .fly{animation:fly 24s linear infinite}@keyframes fly{from{transform:translateX(-460px)}to{transform:translateX(460px)}}
 </style>${P.join('')}</svg>`}
 const decor=(id,still)=>{const a=decArt(id);if(!a)return null;if(still||!DFX[id])return a;
- return `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(decFx(DFX[id]))}") center/cover,${a}`};
+ return `url('data:image/svg+xml,${encodeURIComponent(decFx(DFX[id])).replace(/'/g,'%27')}') center/cover,${a}`};
 // interface pictures (padlocks, « Réveille le monstre », treasure chest), art/ui/*.webp
 const ui=n=>`${ART}ui/${n}.webp?v=${PERSO_V}`;
 
