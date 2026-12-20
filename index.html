@@ -694,6 +694,12 @@ html.themed .top h1{text-shadow:0 2px 0 var(--bg),0 0 12px var(--bg)}
 .tiles.coll .tile br{display:none}
 .tiles.coll .tile b,.tiles.coll .tile small{display:block;white-space:nowrap;overflow:hidden}
 .tiles.coll .tile b{font-size:var(--tb,22px)}.tiles.coll .tile small{font-size:var(--ts,14px)}
+/* 4.42 home (Glums): her character first, alone on its row at its usual size, then the six tiles */
+.tiles.coll{margin-top:4px}
+.moihero .mhav.mascot{width:min(100%,440px)} /* the frame is wider (room for her familiar): same size of character as before */
+@media (max-width:600px){.tiles.coll{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tiles.coll .tstk .stk.face{width:min(64px,calc(33cqw - 3px));height:min(64px,calc(33cqw - 3px));border-radius:50%}
+.tiles.coll .tstk .stk.face.mascot svg{overflow:hidden;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
 :root{--t-pets:#E0566F;--t-best:#5A4A78;--t-themes:#1F8FB8}
 /* stickers and Mon album */
 :root{--t-album:#E0821C}
@@ -3528,29 +3534,33 @@ function lastUnlocks(cats,kinds){const T=store.get(TKEY,[]),out=[];
  return out.sort((a,b)=>a.t-b.t||a.v-b.v)}
 // Every home box keeps its title on one line and its text on one line, all boxes with the same sizes (Glums):
 // start big and go down a pixel at a time until nothing is cut.
-function fitHome(){const v=view(),T=[...v.querySelectorAll('.moi .tile b,.tiles.acts .tile b,.tiles.coll .tile b,.moihero .mhname')],S=[...v.querySelectorAll('.moi .tile small,.tiles.acts .tile small,.tiles.coll .tile small')];if(!T.length)return;
+function fitHome(){const v=view(),T=[...v.querySelectorAll('.tiles.acts .tile b,.tiles.coll .tile b')],S=[...v.querySelectorAll('.tiles.acts .tile small,.tiles.coll .tile small')];if(!T.length)return;
  const fit=(els,k,max,min)=>{let z=max;v.style.setProperty(k,z+'px');while(z>min&&els.some(e=>e.scrollWidth>e.clientWidth+.5))v.style.setProperty(k,(--z)+'px')};
  fit(T,'--tb',26,12);fit(S,'--ts',17,10)}
 window.addEventListener('resize',()=>{clearTimeout(fitHome._t);fitHome._t=setTimeout(fitHome,120)});
-// Familiers, Bestiaire, Thèmes (Glums 4.40): three tiles under Moi, each with a few pictures of what she has
-function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),allP=cats.reduce((t,c)=>t+(PETS[c]||[]).length,0);
+// Under her character, six tiles (Glums 4.42): Moi, Ma garde-robe, Mes familiers, Mon bestiaire, Mes thèmes,
+// Mes stickers, each with a few pictures of what she has; 3 columns on a large screen, 2 on a phone.
+function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),allP=cats.reduce((t,c)=>t+(PETS[c]||[]).length,0),nm=heroName(),made=!!store.get('devoirs.avatar',null);
  const petShow=(cur?[cur,...pets.filter(p=>!(p.cat===cur.cat&&p.i===cur.i))]:pets).slice(0,3);
  // the last monsters she beat, from her tests (each won test names the level of its monster)
  const won=store.get(TKEY,[]).filter(x=>x.win&&cats.includes(x.a)&&x.lvl!=null).slice(-3).reverse(),beaten=cats.reduce((t,c)=>t+wins(c),0);
  const ths=[];cats.filter(c=>THEMES[c]).forEach(c=>gearState(c).themes.forEach(i=>ths.push({c,i})));const tcur=themeRef(),allT=cats.reduce((t,c)=>t+(THEMES[c]||[]).length,0);
  const thShow=(tcur?[tcur,...ths.filter(t=>!(t.c===tcur.cat&&t.i===tcur.i))].map(t=>t.cat!==undefined?{c:t.cat,i:t.i}:t):ths).slice(0,2);
- const tile=(go,col,pics,title,line)=>`<button class="tile" data-go="${go}" style="background:var(${col})"><span class="tstk">${pics||'<span class="stk empty"></span>'}</span><span><b>${title}</b><br><small>${line}</small></span></button>`;
+ const m=myStickers(),rec=lastUnlocks(Object.keys(CATS),'S').map(u=>'s:'+u.c+':'+u.e.slice(1)).filter(k=>m.includes(k)),stk=[...m.filter(k=>k[0]==='m'),...rec].slice(-3);
+ const w=wardrobe().filter(x=>!x.g),all=wardrobe(),id=x=>x.c+':'+x.s+':'+x.j+':'+x.g,wrec=lastUnlocks(Object.keys(EQUIP),'AORC').map(u=>{const k=u.e[0],j=+u.e.slice(1);return{s:k==='R'?'robe':k==='C'?'shoes':slotOf(u.c,j),c:u.c,j,g:k==='O'?1:0}}).filter(x=>all.some(y=>id(y)===id(x))),wshow=[...all.filter(x=>!wrec.some(y=>id(y)===id(x))),...wrec].slice(-3);
+ const face=`<span class="stk face mascot">${avatarSVG('',0,null,{noPet:true}).replace('viewBox="0 0 120 160"','viewBox="16 4 88 88"')}</span>`;
+ const tile=(go,col,pics,title,line,cls)=>`<button class="tile${cls?' '+cls:''}" data-go="${go}" style="background:var(${col})"><span class="tstk">${pics||'<span class="stk empty"></span>'}</span><span><b>${title}</b><br><small>${line}</small></span></button>`;
  return `<div class="tiles coll">
-  ${tile('#familiers','--t-pets',petShow.map(p=>`<span class="stk">${petPicture(p.cat,p.i,p.stage)}</span>`).join(''),'Familiers',`${pets.length} sur ${allP}`)}
-  ${tile('#bestiaire','--t-best',won.map(x=>`<span class="stk">${monsterSVG(x.lvl,x.a,x.lang)}</span>`).join(''),'Bestiaire',`${beaten} battu${beaten>1?'s':''}`)}
-  ${tile('#themes','--t-themes',thShow.map(t=>`<span class="stk tw">${themeSwatch(t.c,t.i)}</span>`).join(''),'Thèmes',`${ths.length} sur ${allT}`)}</div>`}
+  ${tile('#perso','--t-perso',face,'Moi',made?esc(nm||'Mon personnage'):'Crée ton personnage !')}
+  ${tile('#garderobe','--t-wardrobe',wshow.map(x=>`<span class="stk wit">${wearPicture(x)}</span>`).join(''),'Ma garde-robe',w.length?`${w.length} chose${w.length>1?'s':''} à mettre`:'Habille-toi !','wardrobe')}
+  ${tile('#familiers','--t-pets',petShow.map(p=>`<span class="stk">${petPicture(p.cat,p.i,p.stage)}</span>`).join(''),'Mes familiers',`${pets.length} sur ${allP}`)}
+  ${tile('#bestiaire','--t-best',won.map(x=>`<span class="stk">${monsterSVG(x.lvl,x.a,x.lang)}</span>`).join(''),'Mon bestiaire',`${beaten} battu${beaten>1?'s':''}`)}
+  ${tile('#themes','--t-themes',thShow.map(t=>`<span class="stk tw">${themeSwatch(t.c,t.i)}</span>`).join(''),'Mes thèmes',`${ths.length} sur ${allT}`)}
+  ${tile('#album','--t-album',stk.map(k=>`<span class="stk">${stickerArt(k)}</span>`).join(''),'Mes stickers',m.length?`${m.length} sticker${m.length>1?'s':''}`:'Gagne des stickers !')}</div>`}
 function home(){header('Monstres Malins','');
  const T=shown().map(k=>[k,...SECTIONS[k]]),made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||childName();
  view().innerHTML=`${who?`<p class="hello">Bonjour ${esc(who)} !<small>Qu'est-ce qu'on fait aujourd'hui ?</small></p>`:''}
- <h2 class="homesect">Moi</h2><div class="moi"><div class="moitiles">
-  ${(()=>{const m=myStickers(),th=m.filter(k=>k[0]==='s'),rec=lastUnlocks(Object.keys(CATS),'S').map(u=>'s:'+u.c+':'+u.e.slice(1)).filter(k=>m.includes(k)),show=[...m.filter(k=>k[0]==='m'),...rec].slice(-3);return `<button class="tile album" data-go="#album" style="background:var(--t-album)"><span class="tstk">${show.map(k=>`<span class="stk">${stickerArt(k)}</span>`).join('')||'<span class="stk empty"></span>'}</span><span><b>Mon album</b><br><small>${m.length?`${m.length} sticker${m.length>1?'s':''}`:'Gagne des stickers !'}</small></span></button>`})()}
-  ${(()=>{const w=wardrobe().filter(x=>!x.g),all=wardrobe(),id=x=>x.c+':'+x.s+':'+x.j+':'+x.g,rec=lastUnlocks(Object.keys(EQUIP),'AORC').map(u=>{const k=u.e[0],j=+u.e.slice(1);return{s:k==='R'?'robe':k==='C'?'shoes':slotOf(u.c,j),c:u.c,j,g:k==='O'?1:0}}).filter(x=>all.some(y=>id(y)===id(x))),show=[...all.filter(x=>!rec.some(y=>id(y)===id(x))),...rec].slice(-3);return `<button class="tile album wardrobe" data-go="#garderobe" style="background:var(--t-wardrobe)"><span class="tstk">${show.map(x=>`<span class="stk wit">${wearPicture(x)}</span>`).join('')||ico('outfit')}</span><span><b>Ma garde-robe</b><br><small>${w.length?`${w.length} chose${w.length>1?'s':''} à mettre`:'Habille-toi !'}</small></span></button>`})()}</div>
-  <button class="moihero" data-go="#perso" aria-label="${esc(nm||'Mon personnage')}"><span class="mhav mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="18 12 124 148"')}</span><span class="mhname">${made?esc(nm||'Mon personnage'):'Crée ton personnage !'}</span></button></div>
+ <button class="moihero" data-go="#perso" aria-label="${esc(nm||'Mon personnage')}"><span class="mhav mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="0 10 160 150"')}</span></button>
   ${collTiles()}
   <h2 class="homesect acts">Mes activités</h2><div class="tiles acts">
   ${T.map(t=>`<button class="tile" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b><br><small>${esc(t[3])}</small></span></button>`).join('')}</div>
@@ -3877,9 +3887,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.44.1";
+const APP_RELEASE="4.45.0";
 const APP_DATE="2026-12-20";
-const APP_VERSION="202612201550";
+const APP_VERSION="202612201551";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

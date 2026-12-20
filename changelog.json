@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.45.0",
+    "date": "2026-12-20",
+    "notes": [
+      "Accueil réorganisé : ton personnage en premier, puis six tuiles (Moi, Ma garde-robe, Mes familiers, Mon bestiaire, Mes thèmes, Mes stickers)"
+    ]
+  },
+  {
     "version": "4.44.1",
     "date": "2026-12-20",
     "notes": [
