@@ -286,6 +286,7 @@ body.battle #mascot,body.nocorner #mascot{display:none}
 .hp{position:relative;width:min(320px,90%);height:20px;border-radius:10px;background:var(--line);overflow:hidden}
 .hp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#E5484D,#F2A900);transition:width .5s ease;border-radius:10px}
 .hp span{position:relative;display:block;text-align:center;font-size:13px;font-weight:800;line-height:20px;color:#1F2A44}
+.runhp{margin:6px auto 14px}
 .monster{width:130px;height:120px;position:relative;display:flex;align-items:flex-end;justify-content:center}
 .monster svg{width:100%;height:auto;transform:scale(var(--s,1));transform-origin:50% 100%;overflow:visible}
 .monster.idle svg{animation:mo-bob 2.2s ease-in-out infinite}
@@ -1211,7 +1212,7 @@ const pct=x=>x==null?'–':Math.round(x*100)+' %';
 // missed questions, asked again from the next day until right
 // Every Test, as a line: when, which part, the score (and the language for the dictation).
 const TKEY='devoirs.tests';
-function testDone(a,ok,n,lang,lvl,win){const l=store.get(TKEY,[]);l.push(Object.assign({id:'t'+Date.now().toString(36),d:today(),a,ok,n,lvl,win:!!win},lang?{lang}:{}));store.set(TKEY,l.slice(-150))}
+function testDone(a,ok,n,lang,lvl,win,p){const l=store.get(TKEY,[]);l.push(Object.assign({id:'t'+Date.now().toString(36),d:today(),a,ok,n,lvl,win:!!win},lang?{lang}:{},p?{p}:{}));store.set(TKEY,l.slice(-150))}
 // Parents' view: every mistake (question, her answer, the right one) and the time spent, tests and exercises.
 const ELOG='devoirs.errlog', SLOG='devoirs.sessions';
 function logError(a,th,q,you,good,test){const l=store.get(ELOG,[]);l.push({id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:today(),a,th:String(th||''),q:String(q||'').slice(0,140),you:String(you==null?'':you).slice(0,80),good:String(good==null?'':good).slice(0,120),m:test?'test':'ex'});store.set(ELOG,l.slice(-200))}
@@ -2345,11 +2346,43 @@ let battle=null;
 function arenaStart(cat,L,lang){$('arenahost').innerHTML=arenaHTML(cat,L,lang);document.body.classList.add('battle')}
 function arenaStop(){const h=$('arenahost');if(h)h.innerHTML='';document.body.classList.remove('battle')}
 // Before a Test: the monster to beat, and a button to start.
-function testIntro(cat,lang,L,start,extra){arenaStop();battle=null;const cd=cdOf(cat,lang);if(cd)return cdScreen(cat,lang,L,cd);
+/* A Test cannot be reset by leaving it (4.34, Glums found the loophole): from the first question, the Test is saved
+   after every answer in devoirs.run.<cat>[.<lang>] (synced like the rest): its questions as recipes, the answers given,
+   the monster's life. Leaving (back button, home, closing the app) keeps it; the Test page then only offers to resume
+   it, same questions, same mistakes, on any device. A new Test of that category starts only once it is finished.
+   The value is a JSON string, so a sync merge never mixes two runs. p = how many times she came back to it. */
+const runKey=(cat,lang)=>'devoirs.run.'+cat+(lang?'.'+lang:'');
+function runGet(cat,lang){let r=null;try{const v=store.get(runKey(cat,lang),null);r=typeof v==='string'?JSON.parse(v):v}catch(e){}
+ return r&&r.L===level(cat,lang)&&Array.isArray(r.qs)&&r.qs.length&&r.i>=0?r:null}
+function runSave(r){if(r)store.set(runKey(r.cat,r.lang),JSON.stringify(r))}
+function runClear(cat,lang){try{localStorage.removeItem(runKey(cat,lang))}catch(e){}}
+// A new run, or the saved one resumed: the arena gets back the monster's life and the themes missed (for the cooldown).
+function runOpen(run,cat,lang,qs){if(!battle)return null;
+ if(run){Object.assign(battle,{hits:run.hits,max:run.max,hp:run.hp,wrong:(run.wrong||[]).slice(),dead:run.hp<=0});battle.run=run;
+  const t=$('hptxt'),b=$('hpbar');if(t)t.textContent=battle.hp+' / '+battle.max;if(b)b.style.width=(100*battle.hp/battle.max)+'%';if(battle.dead&&$('mon'))$('mon').classList.add('ko');return run}
+ const r={v:1,cat,lang:lang||'',L:battle.L,d:today(),t:Date.now(),qs,i:0,res:'',ok:0,secs:0,p:0};battle.run=r;runTick(r,0,0,'');return r}
+// after each answer: i questions done, ok right, res '1'/'0' per answer, and the monster as it is now
+function runTick(r,i,ok,res,secs,extra){if(!r||!battle)return;Object.assign(r,{i,ok,res,secs:Math.round(secs||0),hp:battle.hp,hits:battle.hits,max:battle.max,wrong:battle.wrong||[]},extra||{});runSave(r)}
+// every Test left before the end, for the parents
+function runAll(){const l=[];Object.keys(CATS).filter(isShown).forEach(cat=>(cat==='dictee'?dLangs():['']).forEach(lang=>{const r=runGet(cat,lang);if(r)l.push({cat,lang,r})}));return l}
+// rebuild the saved questions from their recipes; null if one can no longer be made (content changed): a new Test then
+function runQs(r,make){const qs=r.qs.map(sp=>{const q=make(sp);if(q&&sp.r)q.recycled=sp.r;return q});return qs.every(Boolean)?qs:null}
+const runSpec=q=>Object.assign({},q.spec,q.recycled?{r:q.recycled}:{});
+function testIntro(cat,lang,L,start,extra,resume){arenaStop();battle=null;
+ const run=resume?runGet(cat,lang):null;if(run)return runIntro(cat,lang,L,run,resume,extra);
+ const cd=cdOf(cat,lang);if(cd)return cdScreen(cat,lang,L,cd);
  view().innerHTML=`<div class="intro"><div class="duel"><div class="mascot m-wave">${avatarSVG(cat)}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
   <h2>Niveau ${L} : ${esc(monsterName(L,cat,lang))}</h2><p>Chaque bonne réponse lui enlève des points de vie. Il faut ${hitsToWin(L)} bonnes réponses sur ${TEST_N} pour le battre.</p>${extra||''}
   <div class="row"><button class="btn main big" id="fight">⚔️ Combattre !</button></div></div>`;
  $('fight').onclick=()=>{arenaStart(cat,L,lang);start()}}
+// The Test page while a fight is unfinished: only "resume", with the monster's life where she left it.
+function runIntro(cat,lang,L,run,resume,extra){const n=monsterName(L,cat,lang),left=run.qs.length-run.i;
+ view().innerHTML=`<div class="intro"><div class="duel"><div class="mascot m-wave">${avatarSVG(cat)}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
+  <h2>Niveau ${L} : ${esc(n)}</h2><p>Ton combat n'est pas fini ! ${esc(n)} a encore ${run.hp} points de vie sur ${run.max}. Tu as répondu à ${run.i} question${run.i>1?'s':''} sur ${run.qs.length}${left>0?`, il en reste ${left}`:''}.</p>
+  <div class="hp runhp"><i style="width:${Math.round(100*run.hp/run.max)}%"></i><span>${run.hp} / ${run.max}</span></div>${extra||''}
+  <div class="row"><button class="btn main big" id="fight">⚔️ Reprendre le combat</button></div></div>`;
+ setTimeout(()=>{if($('fight'))speak(`Ton combat contre ${n} n'est pas fini. On le reprend !`,'fr-FR',.9)},300);
+ $('fight').onclick=()=>{const r=runGet(cat,lang);if(!r)return route();r.p=(r.p||0)+1;runSave(r);arenaStart(cat,L,lang);resume(r)}}
 function arenaHTML(cat,L,lang){const hits=hitsToWin(L),dmg=5+5*L;battle={cat,L,lang,hits,dmg,max:hits*dmg,hp:hits*dmg,dead:false};
  // the monster's name and life bar across the top, centred; below, her and the monster face to face
  return `<div class="arena" id="arena"><div class="atop"><div class="fname">Niveau ${L} · ${esc(monsterName(L,cat,lang))}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${battle.hp} / ${battle.max}</span></div></div>
@@ -2426,10 +2459,11 @@ function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;
  if($('rtry'))$('rtry').onclick=()=>{if(r.kind==='sticker'||r.kind==='decor'){window._afterReveal=null;close();go('#album');return}if(r.kind==='theme'){store.set('devoirs.theme',{cat,i:r.j});applyTheme()}else{store.set('devoirs.pet',{cat,i:r.j});companionCat=undefined;companion(cat)}close()};
  $('rok').onclick=close}
 // Called when a Test ends: next level if the monster fell, a line in the results either way.
-function battleEnd(ok,n,again,backTo,extra,lang){const b=battle;battle=null;arenaStop();if(b&&b.lang)lang=b.lang;const win=b&&b.dead,cat=b?b.cat:'maths',L=b?b.L:0;
+function battleEnd(ok,n,again,backTo,extra,lang){const b=battle;battle=null;arenaStop();if(b&&b.lang)lang=b.lang;const win=b&&b.dead,cat=b?b.cat:'maths',L=b?b.L:0,pauses=b&&b.run?b.run.p||0:0;
+ if(b)runClear(cat,lang); // the Test is over: the next one is a new one
  const before=wins(cat);if(win)store.set(lvlKey(cat,lang),L+1);const cd=!win&&b?cdStart(b):null;const after=wins(cat);let rw=after>before?rewardOf(cat,after):null;
  if(after>before)store.set('devoirs.seen.'+cat,after); // the last victory whose unlock she has seen
- testDone(cat,ok,n,lang,L,win);sfx(win?'victory':'flee');mascot(win?'party':'wave');if(rw)setTimeout(()=>{window._afterReveal=()=>{const g=$('endgear');if(g)g.style.visibility=''};gearReveal(cat,after)},900); // the unlock card under the victory waits for the reveal, so it is not seen twice
+ testDone(cat,ok,n,lang,L,win,pauses);sfx(win?'victory':'flee');mascot(win?'party':'wave');if(rw)setTimeout(()=>{window._afterReveal=()=>{const g=$('endgear');if(g)g.style.visibility=''};gearReveal(cat,after)},900); // the unlock card under the victory waits for the reveal, so it is not seen twice
  view().innerHTML=`<div class="party end">${win?`<div class="ko-mon">${monsterSVG(L,cat,lang)}</div><h2>Victoire !</h2><p>Tu as battu ${esc(monsterName(L,cat,lang))}, le monstre du niveau ${L}.</p>`
    :`<div class="flee-mon">${monsterSVG(L,cat,lang)}</div><h2>Il s'est enfui !</h2><p>${esc(monsterName(L,cat,lang))} avait encore ${b?b.hp:0} points de vie.${cd?` Il va faire la sieste. Pour le réveiller, réussis ${cd.ex.length>1?'ces exercices':'cet exercice'}, puis tu pourras le combattre :</p>${cdList(cat,cd)}`:' Il reviendra au prochain test : tu vas l\'avoir !</p>'}`}
   <div class="score">${ok} sur ${n}</div>
@@ -2486,9 +2520,10 @@ function dicteeNumbers(lang,range,N){const auto=!range,lvl=nLevel(lang),[lo,hi]=
  while(qs.length<N&&rest.length)qs.push(rest.pop()); // never twice the same number: a small range gives a shorter list
  return shuffle(qs)}
 
-function dicteeRound(lang,range,N,pen,exJ){
- const auto=!range,qs=dicteeNumbers(lang,range,N);if(auto)battleFit(qs.length);
+function dicteeRound(lang,range,N,pen,exJ,run){
+ const auto=!range,qs=run?run.qs.slice():dicteeNumbers(lang,range,N);if(auto&&!run)battleFit(qs.length);N=qs.length; // a small range gives a shorter list
  let i=0,typed='',ok=0,locked=false,unwire=null,secs=0;tickStart();const id=`ecrire-${lang}`+(auto?'':'-ex'),han=isHan(lang),log=[];
+ const R=auto?runOpen(run,'dictee',lang,qs):null;if(R&&run){i=run.i;ok=run.ok;secs=run.secs||0;(run.log||[]).forEach(x=>log.push(x))}
  leave=()=>{if(unwire)unwire()};
  const words=n=>NumWords.say(n,lang);
  const draw=()=>{if(unwire)unwire();typed='';locked=false;const n=qs[i];window.__dicteeN=n;
@@ -2507,7 +2542,7 @@ function dicteeRound(lang,range,N,pen,exJ){
   try{right=NumWords.accepts(n,lang,typed)}catch(e){$('fb').innerHTML='<div class="heard">Petit souci, l\'app se recharge.</div>';setTimeout(()=>location.reload(),1200);return}
   locked=true;log.push({n,typed,right});if(right)ok++;beep(right);secs+=tick();
   if(!right)logError('dictee',langTitle(lang),'Écrire '+n+' en lettres',typed,words(n),auto);
-  if(auto){record(nKey(lang),right);const mid=lang+':'+n;if(right)missFix(NMISS,mid);else missAdd(NMISS,mid,{lang,n});right?battleHit():battleMiss(lang)}
+  if(auto){record(nKey(lang),right);const mid=lang+':'+n;if(right)missFix(NMISS,mid);else missAdd(NMISS,mid,{lang,n});right?battleHit():battleMiss(lang);runTick(R,i+1,ok,log.map(x=>x.right?'1':'0').join(''),secs,{log})}
   const d=view().querySelectorAll('.dot')[i];if(d)d.classList.add(right?'ok':'no');
   box().classList.add(right?'ok':'no');if(pen)$('pen').readOnly=true;
   const w=han?`<span class="han">${words(n)}</span> <span class="pyn">${NumWords.pinyin(n)}</span>`:esc(words(n));
@@ -2522,7 +2557,7 @@ function dicteeRound(lang,range,N,pen,exJ){
   const msg=exJ==null?'':exResult('dictee',lang,ok,N,exJ,NLADDER.length-1,j=>'nombres '+rangeText(nRange(j)));
   endCard(ok,N,'dictee',id,()=>exJ==null?dicteeRound(lang,range,N,pen):(()=>{const j=dStep(lang);dicteeRound(lang,nRange(j),N,pen,j)})(),exJ==null?'#parents':'#dictee/exercice',msg+recap())}
  function recap(){return `<table class="recap"><thead><tr><th></th><th>Nombre</th><th>Écrit</th><th>Ça s'écrit</th></tr></thead><tbody>${log.map((x,j)=>`<tr class="${x.right?'ok':'no'}"><td><button class="btn" data-n="${x.n}" aria-label="Réécouter ${x.n}">🔊</button></td><td>${x.n}</td><td class="${han?'han':''}">${x.right?'✓ ':'✗ '}${esc(x.typed)}</td><td class="${han?'han':''}">${esc(words(x.n))}${han?`<br><small>${NumWords.pinyin(x.n)}</small>`:''}</td></tr>`).join('')}</tbody></table>`}
- draw()}
+ if(R&&run&&(i>=qs.length||battle.dead))finish();else draw()}
 
 /* ---------- 3. reading ---------- */
 const muteHTML=s=>esc(s).replace(/\[([^\]]*)\]/g,'<span class="mute">$1</span>');
@@ -2753,7 +2788,8 @@ function mathsThemesOld(){header('Maths : exercice','#maths');const ex=exList();
   <p class="note">Avec 8 bonnes réponses sur 10, l'exercice passe au niveau suivant. Les exercices ne comptent pas dans le suivi.</p>`;
  view().querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>go('#maths/exercice/'+encodeURIComponent(b.dataset.id)))}
 function mathsTestIntro(){header('Maths : test','#maths');const L=level('maths'),open=exList().filter(e=>firstLevel(e.type)===L);
- testIntro('maths','',L,()=>runMaths({id:'test',title:'Test'},buildTest(L),true),open.length&&L>0?`<p class="heard">Nouveau dans ce niveau : ${open.map(e=>esc(e.title)).join(', ')}</p>`:'')}
+ testIntro('maths','',L,()=>runMaths({id:'test',title:'Test'},buildTest(L),true),open.length&&L>0?`<p class="heard">Nouveau dans ce niveau : ${open.map(e=>esc(e.title)).join(', ')}</p>`:'',
+  r=>{const qs=runQs(r,make);if(!qs){runClear('maths');return mathsTestIntro()}runMaths({id:'test',title:'Test'},qs,true,r)})}
 function maths(b,c){
  if(b==='test'||b==='jour')return mathsTestIntro();
  if(b!=='exercice')return catHome('maths');
@@ -2765,8 +2801,9 @@ function maths(b,c){
  runMaths(E,qs,false)}
 
 // test: the answers count (results, levels, mistakes to see again); otherwise it is practice.
-function runMaths(E,qs,test){if(test)battleFit(qs.length);
+function runMaths(E,qs,test,run){if(test&&!run)battleFit(qs.length);
  let i=0,typed='',ok=0,locked=false,unwire=null,secs=0;const res=[],day=today();leave=()=>{if(unwire)unwire()};tickStart();
+ const R=test?runOpen(run,'maths','',qs.map(runSpec)):null;if(R&&run){i=run.i;ok=run.ok;secs=run.secs||0;[...run.res].forEach((c,j)=>res[j]=c==='1')}
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
  const head=q=>`${dots()}${q.cat&&test?`<div class="qcat">${q.icon} ${esc(q.cat)}</div>`:''}${q.recycled?'<div class="again">🔁 On revoit une erreur</div>':''}`;
  const draw=()=>{if(unwire)unwire();unwire=null;typed='';locked=false;const q=qs[i];
@@ -2790,7 +2827,7 @@ function runMaths(E,qs,test){if(test)battleFit(qs.length);
   res[i]=right;if(right)ok++;beep(right);secs+=tick();
   if(!right)logError('maths',q.cat||E.title,q.q||q.say||q.l||'',String(v)+(q.unit||''),(q.calc||['',q.a,'']).join(''),test);
   if(test){record(mKey(q.type),right);const mid=q.type+':'+q.k;
-   if(right){if(q.recycled)missFix(MMISS,q.recycled)}else missAdd(MMISS,mid,{spec:q.spec});right?battleHit():battleMiss(q.type)}
+   if(right){if(q.recycled)missFix(MMISS,q.recycled)}else missAdd(MMISS,mid,{spec:q.spec});right?battleHit():battleMiss(q.type);runTick(R,i+1,ok,res.map(x=>x?'1':'0').join(''),secs)}
   if(q.cmp)$('qq').textContent=q.q.replace('?',v);
   else if(q.choices)view().querySelectorAll('[data-c]').forEach(b=>{if(b.dataset.c===String(v))b.classList.add(right?'ok':'no');if(!right&&b.dataset.c===String(q.a))b.classList.add('ok')});
   else if($('ans'))$('ans').classList.add(right?'ok':'no');
@@ -2810,7 +2847,7 @@ function runMaths(E,qs,test){if(test)battleFit(qs.length);
    return battleEnd(ok,n,()=>mathsTestIntro(),'#maths',`<table class="recap wide"><thead><tr><th>Thème</th><th>Juste</th></tr></thead><tbody>${rows}</tbody></table>`)}
   const last=(MSTEPS[E.type]||[1]).length-1,msg=exResult('maths',E.type,ok,qs.length,E.step||0,last,j=>lvlText(E.type,mStepMax(E.type,j))||'niveau '+(j+1));
   endCard(ok,qs.length,'maths',E.id,()=>maths('exercice',E.id),'#maths/exercice',msg)}
- draw()}
+ if(R&&run&&(i>=qs.length||battle.dead))finish();else draw()}
 
 /* ---------- 5. geography ---------- */
 /* Levels come from content.json (geo.levels): each one a kind of question and the places it uses, from the
@@ -2940,7 +2977,8 @@ const gStepPool=(k,j)=>[...new Set(kindLevels(k).slice(0,j+1).flatMap(i=>geoLeve
 // Places of one kind she can practise: the levels already reached, or at least the first level of that kind.
 function geoPool(k,L){const lv=geoLevels(),first=lv.findIndex(l=>l.kind===k);if(first<0)return[];return [...new Set(lv.slice(0,Math.max(L,first)+1).filter(l=>l.kind===k).flatMap(l=>l.items))]}
 function geo(b,c){if(!window.GEO){header('Géographie','#');return view().innerHTML='<p class="note">La carte n\'est pas encore chargée. Recharge la page.</p>'}
- if(b==='test'){const L=level('geo');header('Géographie : test','#geo');return testIntro('geo','',L,()=>runChoice({id:'test',title:'Test'},buildGeoTest(L),true,{cat:'geo'}))}
+ if(b==='test'){const L=level('geo');header('Géographie : test','#geo');return testIntro('geo','',L,()=>runChoice({id:'test',title:'Test'},buildGeoTest(L),true,{cat:'geo'}),'',
+  r=>{const qs=runQs(r,makeGeo);if(!qs){runClear('geo');return geo('test')}runChoice({id:'test',title:'Test'},qs,true,{cat:'geo'},r)})}
  if(b!=='exercice')return catHome('geo');if(!c||!GKIND[c])return geoThemes();
  header(GKIND[c][0],'#geo/exercice');const step=gStep(c),pool=gStepPool(c,step);const qs=pool.length?uniqFill([],10,()=>makeGeo(gspec(c,pick(pool),kindLevels(c)[step]))):[];
  runChoice({id:c,title:GKIND[c][0],step},qs,false,{cat:'geo'})}
@@ -2975,7 +3013,7 @@ function catHome(cat){header(CATS[cat].name,'#');const v=wins(cat);
    <p class="catline">${v?`Bravo ! Tu as battu ${v} monstre${v>1?'s':''}.`:`Tu es ${esc(CATS[cat].hero)}. Prête pour ton premier monstre ?`}</p></div>
   ${monstersStrip(cat,{go:1})}
   <div class="subs"><button class="sub" data-go="#${cat}/exercice"><span class="ic">🏋️</span><span class="tx"><b>Exercice</b><small>${FUN[cat][0]}</small></span></button>
-   <button class="sub test" data-go="#${cat}/test"><span class="ic">⚔️</span><span class="tx"><b>Test</b><small>${FUN[cat][1]}${nextM?` · ${nextM}`:''}</small></span></button></div>`;
+   <button class="sub test" data-go="#${cat}/test"><span class="ic">⚔️</span><span class="tx"><b>Test</b><small>${cat!=='dictee'&&runGet(cat)?'⚔️ Ton combat t\'attend !':FUN[cat][1]+(nextM?` · ${nextM}`:'')}</small></span></button></div>`;
  companion(cat);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 // The list of exercises of a category, the same everywhere: one line with the name, one with the level.
 function exercisePage(cat,items,goPrefix){header(CATS[cat].name+' : exercice','#'+cat);
@@ -2993,10 +3031,10 @@ function dictee(b,c){const N=(C.dictee||{}).count||15;
  if(b==='exercice'){if(c&&dLangs().includes(c)){header('Dictée : '+LANGS[c].name,'#dictee/exercice');const j=dStep(c);return dicteeRound(c,nRange(j),N,dPen(),j)}
   return exercisePage('dictee',dLangs().map(l=>({id:l,icon:LANGS[l].flag,title:langTitle(l),level:`${lvLine(dStep(l),NLADDER.length)} · ${rangeText(nRange(dStep(l)))}`})),'#dictee/exercice/')}
  if(b==='test'){if(c&&dLangs().includes(c)){header('Dictée : test','#dictee/test');const L=nLevel(c);
-   return testIntro('dictee',c,L,()=>dicteeRound(c,null,N,dPen()),`<p class="heard">${LANGS[c].flag} ${esc(langTitle(c))} · nombres ${rangeText(nRange(L))}</p>${voiceWarning(c)}`)}
+   return testIntro('dictee',c,L,()=>dicteeRound(c,null,N,dPen()),`<p class="heard">${LANGS[c].flag} ${esc(langTitle(c))} · nombres ${rangeText(nRange(L))}</p>${voiceWarning(c)}`,r=>dicteeRound(c,null,N,dPen(),undefined,r))}
   header('Dictée : test','#dictee');
   view().innerHTML=`<p class="sect">Choisis ta langue de combat</p><div class="list">${dLangs().map(l=>{const L=nLevel(l);
-   return `<button class="item ex fight" data-go="#dictee/test/${l}"><span class="mini">${monsterSVG(L,'dictee',l)}</span><span class="tx"><b>${LANGS[l].flag} ${esc(langTitle(l))}</b><small>Niveau ${L} · ${esc(monsterName(L,'dictee',l))}${cdOf('dictee',l)?' · 😴 fait la sieste':''}</small></span></button>`}).join('')}</div>`;
+   return `<button class="item ex fight" data-go="#dictee/test/${l}"><span class="mini">${monsterSVG(L,'dictee',l)}</span><span class="tx"><b>${LANGS[l].flag} ${esc(langTitle(l))}</b><small>Niveau ${L} · ${esc(monsterName(L,'dictee',l))}${runGet('dictee',l)?' · ⚔️ combat à finir':cdOf('dictee',l)?' · 😴 fait la sieste':''}</small></span></button>`}).join('')}</div>`;
   return view().querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go))}
  catHome('dictee')}
 // Parents: how she writes (keyboard or Apple Pencil) and a free dictation on any range (not recorded).
@@ -3038,7 +3076,8 @@ function buildSciTest(L){const open=sQs().filter(q=>q.lvl<=L);if(!open.length)re
  let ks=shuffle(ths.slice()),i=0,g=0;while(sp.length<TEST_N&&g++<200){if(i>=ks.length){ks=shuffle(ths.slice());i=0}const t=ks[i++],x=take(open.filter(q=>q.th===t));if(!x)break;sp.push(x)}
  return shuffle(uniqFill(sp.map(x=>{const q=makeSci(x);if(q&&x.r)q.recycled=x.r;return q}),TEST_N,()=>null,0))}
 function science(b,c){
- if(b==='test'){const L=level('science');header('Science : test','#science');return testIntro('science','',L,()=>runChoice({id:'test',title:'Test'},buildSciTest(L),true,{cat:'science'}))}
+ if(b==='test'){const L=level('science');header('Science : test','#science');return testIntro('science','',L,()=>runChoice({id:'test',title:'Test'},buildSciTest(L),true,{cat:'science'}),'',
+  r=>{const qs=runQs(r,makeSci);if(!qs){runClear('science');return science('test')}runChoice({id:'test',title:'Test'},qs,true,{cat:'science'},r)})}
  if(b==='exercice'){const T=sThemes().find(t=>t.id===c);
   if(!T)return exercisePage('science',sThemes().map(t=>({id:t.id,icon:t.icon,title:t.title,level:lvLine(sStep(t.id),sLevels(t.id).length)})),'#science/exercice/');
   header(T.title,'#science/exercice');const step=sStep(T.id),top=sLevels(T.id)[step],pool=sQs().filter(q=>q.th===T.id&&q.lvl<=top),fresh=pool.filter(q=>q.lvl===top);
@@ -3048,8 +3087,9 @@ function science(b,c){
 
 /* ---------- questions with choices (geography and science) ---------- */
 // Each answer has its own big 🔊 beside it (a separate button, so listening never answers).
-function runChoice(E,qs,test,cfg){if(test)battleFit(qs.length);const cat=cfg.cat,SAY=cat==='science'?.72:.85; // science questions are longer sentences: read a little slower
+function runChoice(E,qs,test,cfg,run){if(test&&!run)battleFit(qs.length);const cat=cfg.cat,SAY=cat==='science'?.72:.85; // science questions are longer sentences: read a little slower
  let i=0,ok=0,locked=false,secs=0;const res=[];leave=null;tickStart();
+ const R=test?runOpen(run,cat,'',qs.map(runSpec)):null;if(R&&run){i=run.i;ok=run.ok;secs=run.secs||0;[...run.res].forEach((c,j)=>res[j]=c==='1')}
  const label=(q,id)=>q.labels?q.labels[id]:cap(gname(id).n);
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
  const opt=(q,id)=>`<div class="gopt"><button class="gc" data-ch="${id}">${q.pics&&q.pics[id]?`<span class="cpic">${q.pics[id]}</span>`:''}${esc(cap(label(q,id)))}</button><button class="hear" data-say="${esc(id)}" aria-label="Écouter ${esc(label(q,id))}">🔊</button></div>`;
@@ -3066,7 +3106,7 @@ function runChoice(E,qs,test,cfg){if(test)battleFit(qs.length);const cat=cfg.cat
    answer(q.kind==='oceans'?t.dataset.o:q.kind==='continents'?t.dataset.c:t.dataset.id,t)});
   $('qsay').onclick=()=>speak(q.say,'fr-FR',SAY);setTimeout(()=>speak(q.say,'fr-FR',SAY),250)};
  function answer(v,el){if(locked){next();return}if(!v)return;locked=true;const q=qs[i],right=v===q.a;res[i]=right;if(right)ok++;beep(right);secs+=tick();
-  if(test){record(q.statKey,right);if(right){if(q.recycled)missFix(q.missKey,q.recycled)}else missAdd(q.missKey,q.k,{spec:q.spec});right?battleHit():battleMiss(q.kind)}
+  if(test){record(q.statKey,right);if(right){if(q.recycled)missFix(q.missKey,q.recycled)}else missAdd(q.missKey,q.k,{spec:q.spec});right?battleHit():battleMiss(q.kind);runTick(R,i+1,ok,res.map(x=>x?'1':'0').join(''),secs)}
   if(!right)logError(cat,q.cat,q.say,q.form==='flag'?gname(v).n:label(q,v),q.form==='flag'?gname(q.a).n:q.labels?label(q,q.a):q.fix,test);
   const svg=view().querySelector('.map');
   // after the answer only the right place keeps a colour (green), everything else turns grey
@@ -3087,7 +3127,7 @@ function runChoice(E,qs,test,cfg){if(test)battleFit(qs.length);const cat=cfg.cat
   if(cat==='geo'){const kl=kindLevels(E.id);msg=exResult('geo',E.id,ok,qs.length,E.step||0,Math.max(0,kl.length-1),j=>'niveau '+(j+1))}
   else msg=exResult('science',E.id,ok,qs.length,E.step||0,Math.max(0,sLevels(E.id).length-1),j=>'niveau '+(j+1));
   endCard(ok,qs.length,cat,E.id,cat==='geo'?()=>geo('exercice',E.id):()=>science('exercice',E.id),'#'+cat+'/exercice',msg)}
- draw()}
+ if(R&&run&&(i>=qs.length||battle.dead))finish();else draw()}
 
 /* ---------- Mon personnage: her look, her outfits, the monsters she beat ---------- */
 const heroName=()=>String(store.get('devoirs.name','')||'').trim().slice(0,24);
@@ -3264,6 +3304,7 @@ function home(){header('Monstres Malins','');
   <div class="ptable">${Object.keys(CATS).filter(isShown).map(c=>{const T2=store.get(TKEY,[]).filter(x=>x.a===c),t=T2[T2.length-1];
    return `<button class="prow" data-go="#suivi/${c}"><b>${CATS[c].icon} ${esc(CATS[c].name)}</b><span>${catLevelLine(c)}</span><span>${t?`dernier test ${whenText(t.d)} : ${t.ok}/${t.n}`:'pas encore de test'}</span><span>${minutesWeek(c)} min cette semaine</span></button>`}).join('')}</div>
   ${(()=>{const l=cdAll();return l.length?`<div class="cdpar"><p class="sub2">😴 Monstres en sieste (un test raté : les exercices les réveillent)</p>${l.map(x=>`<div class="cdrow"><span>${CATS[x.cat].icon} ${esc(CATS[x.cat].name)}${x.lang?' '+LANGS[x.lang].flag:''} · ${esc(monsterName(x.c.L,x.cat,x.lang))} · ${x.c.ex.filter(e=>e.ok).length} / ${x.c.ex.length} exercice${x.c.ex.length>1?'s':''} : ${x.c.ex.map(e=>esc(cdLabel(x.cat,e.id)[1])+(e.ok?' ✓':'')).join(', ')}</span><button class="btn" data-wake="${esc(cdKey(x.cat,x.lang))}">⏰ Réveiller</button></div>`).join('')}</div>`:''})()}
+  ${(()=>{const l=runAll();return l.length?`<div class="cdpar"><p class="sub2">⚔️ Tests quittés avant la fin (ils reprennent là où elle les a laissés)</p>${l.map(x=>`<div class="cdrow"><span>${runLine(x.cat,x.lang,x.r)}</span></div>`).join('')}</div>`:''})()}
   <div class="pbtns"><button class="btn main" data-go="#suivi">📊 Suivi détaillé</button><button class="btn" data-go="#parents">⚙️ Réglages de la dictée</button><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs</button><button class="btn" data-go="#voix">🔊 Voix</button><button class="btn" id="nlbtn" aria-pressed="${newLook()}">🎨 Nouveau look (essai) : ${newLook()?'activé':'désactivé'}</button></div></details>`;
  fitBoxes(view());fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  view().querySelectorAll('[data-wake]').forEach(b=>b.onclick=()=>{store.set(b.dataset.wake,null);home()});
@@ -3299,13 +3340,17 @@ function timeSection(only){const S=store.get(SLOG,[]).filter(x=>!only||x.a===onl
 function errorsSection(only,n){const E=store.get(ELOG,[]).filter(x=>!only||x.a===only).slice(-(n||15)).reverse();
  if(!E.length)return `<p class="note">Aucune erreur enregistrée${only?' dans cette catégorie':''}.</p>`;
  return `<div class="tablewrap"><table class="errs"><thead><tr><th>Date</th><th>Question</th><th>Sa réponse</th><th>Bonne réponse</th></tr></thead><tbody>${E.map(x=>`<tr><td>${esc(whenText(x.d))}<br><small>${x.m==='test'?'test':'exercice'}${only?'':' · '+esc((CATS[x.a]||{}).name||x.a)}</small></td><td>${esc(x.th?x.th+' : ':'')}${esc(x.q)}</td><td class="bad">${esc(x.you)}</td><td class="good">${esc(x.good)}</td></tr>`).join('')}</tbody></table></div>`}
+// for the parents: an unfinished Test, where it stands and how many times she left it
+function runLine(cat,lang,r){const left=(r.p||0)+1;return `${CATS[cat].icon} ${esc(CATS[cat].name)}${lang?' '+LANGS[lang].flag:''} · niveau ${r.L} · ${r.i} question${r.i>1?'s':''} sur ${r.qs.length}, ${r.ok} juste${r.ok>1?'s':''} · commencé ${esc(whenText(r.d))} · quitté ${left} fois`}
 function progress(only){only=CATS[only]?only:null;const sh=c=>isShown(c)&&(!only||only===c);
  header(only?'Suivi : '+CATS[only].name:'Suivi des résultats','#');
  let html=`<p class="pnote">Espace parents. Les taux de réussite et les niveaux viennent des tests (les combats) ; le temps et les erreurs comptent aussi les exercices.</p>`;
  html+=timeSection(only);
  for(const c of Object.keys(CATS).filter(sh)){const T=store.get(TKEY,[]).filter(x=>x.a===c),last=T[T.length-1];
   html+=`<section class="pcat"><h2>${CATS[c].icon} ${esc(CATS[c].name)}</h2>`;
-  if(c!=='dictee'){const L=level(c);html+=`<div class="psum"><span>Niveau de combat <b>${L}</b> · programme <b>${BAND(c,L)}</b></span><span>${T.length} test${T.length>1?'s':''}${last?`, dernier ${whenText(last.d)} : ${last.ok}/${last.n} (${last.win?'réussi':'non réussi'})`:''}</span></div>`}
+  if(c!=='dictee'){const L=level(c);html+=`<div class="psum"><span>Niveau de combat <b>${L}</b> · programme <b>${BAND(c,L)}</b></span><span>${T.length} test${T.length>1?'s':''}${last?`, dernier ${whenText(last.d)} : ${last.ok}/${last.n} (${last.win?'réussi':'non réussi'}${last.p?`, quitté ${last.p} fois en cours`:''})`:''}</span></div>`}
+  {const runs=(c==='dictee'?dLangs():['']).map(l=>({l,r:runGet(c,l)})).filter(x=>x.r),cut=T.filter(x=>x.p);
+   if(runs.length||cut.length)html+=`<div class="psum runsum">${runs.map(x=>`<span>⚔️ Test en cours : ${runLine(c,x.l,x.r)}</span>`).join('')}${cut.length?`<span>${cut.length} test${cut.length>1?'s':''} sur ${T.length} quitté${cut.length>1?'s':''} puis repris, ${cut.reduce((a,x)=>a+x.p,0)} sortie${cut.reduce((a,x)=>a+x.p,0)>1?'s':''} en tout (depuis le 20 décembre 2026)</span>`:''}</div>`}
   if(c==='maths'){const L=level('maths');html+=compTable(MCOMP.map(k=>{const ty=k.types.filter(t=>exList().some(e=>e.type===t));if(!ty.length)return '';
    const open=ty.filter(t=>firstLevel(t)<=L),reached=open.map(t=>lvlText(t,maxAt(t,L))).filter(Boolean);
    return compRow(k.t,mergeStats(ty.map(mKey)),`${open.length?(reached.length?'Atteint : '+esc(reached.slice(0,2).join(' ; ')):'Abordé dans les tests'):'Pas encore abordé dans les tests'}<br><span class="ref">Repère : ${esc(k.ref)}</span>`)}).join(''))}
@@ -3375,9 +3420,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.33.3";
+const APP_RELEASE="4.34.0";
 const APP_DATE="2026-12-20";
-const APP_VERSION="202612200241";
+const APP_VERSION="202612200307";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

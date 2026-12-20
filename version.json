@@ -1,8 +1,9 @@
 {
-  "v": "202612200241",
-  "version": "4.33.3",
+  "v": "202612200307",
+  "version": "4.34.0",
   "date": "2026-12-20",
   "notes": [
-    "Nouveau look : Lumi et Bip grands refaits, évolution plus marquée"
+    "Un test quitté avant la fin reprend là où il était : mêmes questions, mêmes erreurs, même sur un autre appareil. Pas de nouveau test tant qu'il n'est pas fini.",
+    "Espace parents : les tests quittés avant la fin et le nombre de sorties sont affichés."
   ]
 }

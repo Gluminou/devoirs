@@ -1,5 +1,13 @@
 [
   {
+    "version": "4.34.0",
+    "date": "2026-12-20",
+    "notes": [
+      "Un test quitté avant la fin reprend là où il était : mêmes questions, mêmes erreurs, même sur un autre appareil. Pas de nouveau test tant qu'il n'est pas fini.",
+      "Espace parents : les tests quittés avant la fin et le nombre de sorties sont affichés."
+    ]
+  },
+  {
     "version": "4.33.3",
     "date": "2026-12-20",
     "notes": [
