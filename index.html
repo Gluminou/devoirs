@@ -3471,7 +3471,7 @@ const STKS=()=>window.STK||{};
 function myStickers(){const l=[];Object.keys(CATS).filter(isShown).forEach(c=>{if(STKS()[c])gearState(c).stickers.forEach(j=>l.push('s:'+c+':'+j))});
  Object.keys(CATS).filter(isShown).forEach(c=>{if(c==='dictee')dLangs().forEach(g=>{for(let L=0;L<nLevel(g);L++)l.push(`m:dictee:${g}:${L}`)});else for(let L=0;L<level(c);L++)l.push(`m:${c}:${L}`)});return l}
 function stickerArt(k){const p=String(k).split(':');
- if(p[0]==='s'){const e=(STKS()[p[1]]||[])[+p[2]];return e?`<svg viewBox="0 0 64 64" aria-hidden="true">${e[1]}</svg>`:''}
+ if(p[0]==='s'){const e=(STKS()[p[1]]||[])[+p[2]],nl=newLook()&&NL.sticker&&NL.sticker(p[1],+p[2]);return nl?`<svg viewBox="0 0 64 64" aria-hidden="true">${nl}</svg>`:e?`<svg viewBox="0 0 64 64" aria-hidden="true">${e[1]}</svg>`:''}
  if(p[0]==='m')return p[1]==='dictee'?monsterSVG(+p[3],'dictee',p[2]):monsterSVG(+p[2],p[1]);return ''}
 const stickerName=k=>{const p=String(k).split(':');if(p[0]==='s'){const e=(STKS()[p[1]]||[])[+p[2]];return e?e[0]:''}return p[1]==='dictee'?monsterName(+p[3],'dictee',p[2]):monsterName(+p[2],p[1])};
 const stickerPicture=(cat,j)=>`<span class="stk">${stickerArt('s:'+cat+':'+j)}</span>`;
@@ -3923,9 +3923,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.47.2";
+const APP_RELEASE="4.48.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612201618";
+const APP_VERSION="202612201632";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
