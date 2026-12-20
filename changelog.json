@@ -1,5 +1,13 @@
 [
   {
+    "version": "4.40.0",
+    "date": "2026-12-20",
+    "notes": [
+      "Espace parents : une ligne par langue de dictée (français, anglais, chinois), chacune avec son niveau, son dernier test et ses minutes de la semaine.",
+      "Pied de page plus compact : plus de grand vide sous la ligne de synchronisation, et la ligne ne garde que le numéro de version."
+    ]
+  },
+  {
     "version": "4.39.0",
     "date": "2026-12-20",
     "notes": [

@@ -26,7 +26,10 @@ for (const [name, [w, h]] of Object.entries(SCREENS)) {
       const bandH = fr.querySelector('.band') ? fr.querySelector('.band').getBoundingClientRect().height : 0;
       const groundH = fr.querySelector('.ground') ? fr.querySelector('.ground').getBoundingClientRect().height : 0;
       if (parseFloat(ws.paddingTop) < bandH) out.push(`${T.name}: the page starts under the band (${ws.paddingTop} < ${Math.round(bandH)}px)`);
-      if (parseFloat(ws.paddingBottom) < groundH) out.push(`${T.name}: the page ends under the ground (${ws.paddingBottom} < ${Math.round(groundH)}px)`);
+      // where the sync and version line shows (the home page), it comes last and keeps the room above the ground
+      const foot = document.getElementById('app-updates'), last = foot && foot.getClientRects().length ? foot : wrap;
+      const room = parseFloat(getComputedStyle(last).paddingBottom);
+      if (room < groundH) out.push(`${T.name}: the page ends under the ground (${room}px < ${Math.round(groundH)}px)`);
       for (const c of ['arena', 'albtop', 'wrdme']) { const e = document.createElement('div'); e.className = c; wrap.appendChild(e);
         if (parseFloat(getComputedStyle(e).top) < bandH - 0.5) out.push(`${T.name}: the sticky .${c} sticks under the band`); e.remove(); }
       for (const k of ['band', 'ground']) {

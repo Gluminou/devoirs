@@ -1,8 +1,9 @@
 {
-  "v": "202612201523",
-  "version": "4.39.0",
+  "v": "202612201539",
+  "version": "4.40.0",
   "date": "2026-12-20",
   "notes": [
-    "Premier lancement, étape 1 (profil neuf seulement) : la mascotte Gribouille, l'écran parent (prénom, classe, langues), la création express du personnage"
+    "Espace parents : une ligne par langue de dictée (français, anglais, chinois), chacune avec son niveau, son dernier test et ses minutes de la semaine.",
+    "Pied de page plus compact : plus de grand vide sous la ligne de synchronisation, et la ligne ne garde que le numéro de version."
   ]
 }

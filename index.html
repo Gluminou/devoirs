@@ -523,9 +523,9 @@ body.sbx .ftip{bottom:calc(env(safe-area-inset-bottom) + 66px)}
 .pbtns .btn{width:100%;margin:0;white-space:normal;min-height:52px}
 @media (min-width:900px){.pbtns{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .mlang{margin:10px 0 2px;font-weight:700;font-size:14px;color:var(--muted)}
-.prow{display:grid;grid-template-columns:1.3fr 1fr 1.4fr 1fr;gap:8px;align-items:center;text-align:left;border:0;background:var(--bg);border-radius:12px;padding:8px 12px;font:inherit;font-size:14px;color:inherit;cursor:pointer}
+.prow{display:grid;grid-template-columns:minmax(0,1.6fr) .7fr 1.5fr 1fr;gap:8px;align-items:center;text-align:left;border:0;background:var(--bg);border-radius:12px;padding:8px 12px;font:inherit;font-size:14px;color:inherit;cursor:pointer}
 .prow b{font-size:15px}
-@media (max-width:640px){.prow{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.prow{grid-template-columns:1fr 1fr}.prow b{grid-column:1/-1}}
 @media (prefers-reduced-motion: reduce){.mascot *,.monster svg,.shot{animation:none!important}}
 
 /* v4: Monstres Malins. Drawn icons, themes, familiars, one reveal per kind of unlock */
@@ -560,6 +560,12 @@ html:not(.themed) #tframe{display:none}
 @media (orientation:landscape) and (min-width:760px){.themed .albtop{top:calc(var(--band-h) + 8px)}}
 .themed #title,.themed .hello{text-shadow:0 1px 0 var(--bg),0 0 8px var(--bg),0 0 14px var(--bg)}
 #tframe .band svg,#tframe .ground svg{display:block}
+/* Glums (20 Dec 2026): the sync and update line takes too little room to justify the blank under it. The pages
+   without the corner character need no room for it at the bottom; on the home page the line sits right under the
+   content, and stays above the theme's ground (fixed, in front). */
+body.nocorner{padding-bottom:0}
+body:not(.inside) .wrap{padding-bottom:6px}
+#app-updates.au{padding:0 12px calc(var(--ground-h,0px) + 10px)}
 #decor svg [class^="k-"]{transform-box:fill-box;transform-origin:center}
 .k-tw{animation:k-tw 3s ease-in-out infinite;animation-delay:calc(var(--j,0)*-.8s)}@keyframes k-tw{0%,100%{opacity:.35;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
 .k-bob{animation:k-bob 5s ease-in-out infinite;animation-delay:calc(var(--j,0)*-1.6s)}@keyframes k-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
@@ -1334,7 +1340,7 @@ function logError(a,th,q,you,good,test){const l=store.get(ELOG,[]);l.push({id:'e
 // time: each answer counts the time since the previous one (or the start), at most 90 seconds
 let tickAt=0;const tickStart=()=>{tickAt=Date.now()};
 function tick(){const now=Date.now(),sec=tickAt?Math.min(90,Math.round((now-tickAt)/1000)):0;tickAt=now;return sec}
-function sessionDone(a,test,n,ok,sec){if(!n)return;const l=store.get(SLOG,[]);l.push({id:'s'+Date.now().toString(36),d:today(),a,m:test?'test':'ex',n,ok,sec});store.set(SLOG,l.slice(-500))}
+function sessionDone(a,test,n,ok,sec,lang){if(!n)return;const l=store.get(SLOG,[]);l.push(Object.assign({id:'s'+Date.now().toString(36),d:today(),a,m:test?'test':'ex',n,ok,sec},lang?{lang}:{}));store.set(SLOG,l.slice(-500))}
 function missAdd(key,id,item){const l=store.get(key,[]);const e=l.find(x=>x.id===id);
  if(e){e.fixed=false;e.due=tomorrow();e.n=(e.n||1)+1}else l.push(Object.assign({id,due:tomorrow(),n:1,fixed:false},item));
  const open=l.filter(x=>!x.fixed),done=l.filter(x=>x.fixed);store.set(key,open.slice(-60).concat(done.slice(-30)))}
@@ -2667,7 +2673,7 @@ function dicteeRound(lang,range,N,pen,exJ,run){
   if(right)autoNext();else{$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
  function autoNext(){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(auto&&battle&&battle.dead)finish();else next()}},1300)}
  function next(){i++;if(i<N)draw();else finish()}
- function finish(){if(unwire)unwire();sessionDone('dictee',auto,log.length,ok,secs);
+ function finish(){if(unwire)unwire();sessionDone('dictee',auto,log.length,ok,secs,lang);
   if(auto)return battleEnd(ok,log.length,()=>dictee('test',lang),'#dictee',recap(),lang);
   const msg=exJ==null?'':exResult('dictee',lang,ok,N,exJ,NLADDER.length-1,j=>'nombres '+rangeText(nRange(j)));
   endCard(ok,N,'dictee',id,()=>exJ==null?dicteeRound(lang,range,N,pen):(()=>{const j=dStep(lang);dicteeRound(lang,nRange(j),N,pen,j)})(),exJ==null?'#parents':'#dictee/exercice',msg+recap())}
@@ -3417,7 +3423,6 @@ function fitHome(){const v=view(),T=[...v.querySelectorAll('.moi .tile b,.tiles.
  const fit=(els,k,max,min)=>{let z=max;v.style.setProperty(k,z+'px');while(z>min&&els.some(e=>e.scrollWidth>e.clientWidth+.5))v.style.setProperty(k,(--z)+'px')};
  fit(T,'--tb',26,12);fit(S,'--ts',17,10)}
 window.addEventListener('resize',()=>{clearTimeout(fitHome._t);fitHome._t=setTimeout(fitHome,120)});
-const catLevelLine=c=>c==='dictee'?dLangs().map(l=>`${LANGS[l].flag} ${nLevel(l)}`).join(' · '):`niveau ${level(c)}`;
 function home(){header('Monstres Malins','');
  const T=shown().map(k=>[k,...SECTIONS[k]]),made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||childName();
  view().innerHTML=`${who?`<p class="hello">Bonjour ${esc(who)} !<small>Qu'est-ce qu'on fait aujourd'hui ?</small></p>`:''}
@@ -3428,8 +3433,8 @@ function home(){header('Monstres Malins','');
   <h2 class="homesect acts">Mes activités</h2><div class="tiles acts">
   ${T.map(t=>`<button class="tile" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b><br><small>${esc(t[3])}</small></span></button>`).join('')}</div>
  <details class="results" id="suivihome"${store.get('devoirs-local.suivi',false)?' open':''}><summary><h2>👨‍👩‍👧 Espace parents</h2><span class="fold">▾</span></summary>
-  <div class="ptable">${Object.keys(CATS).filter(isShown).map(c=>{const T2=store.get(TKEY,[]).filter(x=>x.a===c),t=T2[T2.length-1];
-   return `<button class="prow" data-go="#suivi/${c}"><b>${CATS[c].icon} ${esc(CATS[c].name)}</b><span>${catLevelLine(c)}</span><span>${t?`dernier test ${whenText(t.d)} : ${t.ok}/${t.n}`:'pas encore de test'}</span><span>${minutesWeek(c)} min cette semaine</span></button>`}).join('')}</div>
+  <div class="ptable">${Object.keys(CATS).filter(isShown).flatMap(c=>(c==='dictee'?dLangs():['']).map(l=>{const t=lastTest(c,l);
+   return `<button class="prow" data-go="#suivi/${c}"><b>${CATS[c].icon} ${l?`Dictée ${LANGS[l].flag} ${esc(langTitle(l))}`:esc(CATS[c].name)}</b><span>niveau ${l?nLevel(l):level(c)}</span><span>${t?`dernier test ${whenText(t.d)} : ${t.ok}/${t.n}`:'pas encore de test'}</span><span>${minutesWeek(c,l)} min cette semaine</span></button>`})).join('')}</div>
   ${(()=>{const l=cdAll();return l.length?`<div class="cdpar"><p class="sub2">😴 Monstres en sieste (un test raté : les exercices les réveillent)</p>${l.map(x=>`<div class="cdrow"><span>${CATS[x.cat].icon} ${esc(CATS[x.cat].name)}${x.lang?' '+LANGS[x.lang].flag:''} · ${esc(monsterName(x.c.L,x.cat,x.lang))} · ${x.c.ex.filter(e=>e.ok).length} / ${x.c.ex.length} exercice${x.c.ex.length>1?'s':''} : ${x.c.ex.map(e=>esc(cdLabel(x.cat,e.id)[1])+(e.ok?' ✓':'')).join(', ')}</span><button class="btn" data-wake="${esc(cdKey(x.cat,x.lang))}">⏰ Réveiller</button></div>`).join('')}</div>`:''})()}
   ${(()=>{const l=runAll();return l.length?`<div class="cdpar"><p class="sub2">⚔️ Tests quittés avant la fin (ils reprennent là où elle les a laissés)</p>${l.map(x=>`<div class="cdrow"><span>${runLine(x.cat,x.lang,x.r)}</span></div>`).join('')}</div>`:''})()}
   <div class="pbtns"><button class="btn main" data-go="#suivi">📊 Suivi détaillé</button><button class="btn" data-go="#parents">⚙️ Réglages de la dictée</button><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs</button><button class="btn" data-go="#voix">🔊 Voix</button><button class="btn" id="nlbtn" aria-pressed="${newLook()}">🎨 Nouveau look (essai) : ${newLook()?'activé':'désactivé'}</button>${SBX?`<button class="btn" id="sbxbtn">🚪 Quitter l'essai du premier lancement</button>`:`<button class="btn" data-go="#sauvegardes">💾 Sauvegardes</button><button class="btn" id="sbxbtn">🧪 Rejouer le premier lancement</button>`}</div></details>`;
@@ -3459,7 +3464,10 @@ function compRow(title,s,extra){const r=rate(s.last);
  return `<tr><td><b>${esc(title)}</b>${extra?`<br><small>${extra}</small>`:''}</td><td class="pc ${cls(r)}">${r==null?'–':pct(r)}</td><td>${trend(s)||'–'}</td><td>${s.t}</td><td>${spark(s.hist)}</td></tr>`}
 function compTable(rows){return `<div class="tablewrap"><table class="comp"><thead><tr><th>Compétence</th><th>Réussite</th><th>Tendance</th><th>Réponses</th><th>Jours de test</th></tr></thead><tbody>${rows}</tbody></table></div>`}
 // minutes spent (tests and exercises), from the session log
-function minutesWeek(c){const d0=new Date();d0.setDate(d0.getDate()-6);const from=dstr(d0);return Math.round(store.get(SLOG,[]).filter(x=>(!c||x.a===c)&&x.d>=from).reduce((a,x)=>a+x.sec,0)/60)}
+// lang: only the dictation sessions in that language. Sessions logged before 4.40.0 carry no language: a Test's
+// session is matched to its Test record (written a moment later), an exercise's cannot be and is not counted.
+function sessLang(x,T){if(x.lang||x.a!=='dictee')return x.lang||'';const t=parseInt(String(x.id).slice(1),36)||0,m=t&&x.m==='test'?T.find(y=>y.a==='dictee'&&y.lang&&Math.abs((parseInt(String(y.id).slice(1),36)||0)-t)<20000):null;return m?m.lang:''}
+function minutesWeek(c,lang){const d0=new Date();d0.setDate(d0.getDate()-6);const from=dstr(d0),T=lang?store.get(TKEY,[]):[];return Math.round(store.get(SLOG,[]).filter(x=>(!c||x.a===c)&&x.d>=from&&(!lang||sessLang(x,T)===lang)).reduce((a,x)=>a+x.sec,0)/60)}
 function timeSection(only){const S=store.get(SLOG,[]).filter(x=>!only||x.a===only),days=[];
  for(let k=13;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const id=dstr(d),l=S.filter(x=>x.d===id);days.push({id,min:l.reduce((a,x)=>a+x.sec,0)/60,t:l.filter(x=>x.m==='test').length,e:l.filter(x=>x.m!=='test').length})}
  const max=Math.max(10,...days.map(x=>x.min)),w1=days.slice(7).reduce((a,x)=>a+x.min,0),w0=days.slice(0,7).reduce((a,x)=>a+x.min,0);
@@ -3673,9 +3681,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.39.0";
+const APP_RELEASE="4.40.0";
 const APP_DATE="2026-12-20";
-const APP_VERSION="202612201523";
+const APP_VERSION="202612201539";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
