@@ -1,8 +1,8 @@
 {
-  "v": "202612201606",
-  "version": "4.47.0",
+  "v": "202612201611",
+  "version": "4.47.1",
   "date": "2026-12-21",
   "notes": [
-    "Nouveau look pour tous (bouton retiré de l'Espace parents) ; garde-robe : les 60 objets dessinés seuls par IA"
+    "Profil d'essai : l'Espace parents commence replié"
   ]
 }

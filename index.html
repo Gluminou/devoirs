@@ -1001,6 +1001,8 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
    everything else (the content, the sync key, this device's settings) is the real one. The real profile in localStorage
    is never read or written while it runs (tools/check-sandbox.mjs). It ends with « Quitter l'essai », when the app is
    closed, or after 30 minutes without a touch, so Chloé never finds an empty profile. */
+// Espace parents folded or not: in the test profile its own state (starts folded, like for a new family), the device's one stays as it is
+const SUIVI_K=()=>SBX?'devoirs.ui.suivi':'devoirs-local.suivi';
 const SBX_KEY='mm.sandbox',SBX_IDLE=30*60e3;
 const SBX=(()=>{try{const s=JSON.parse(sessionStorage.getItem(SBX_KEY));if(!s||typeof s!=='object')return null;
  if(Date.now()-(+s.at||0)>SBX_IDLE){sessionStorage.removeItem(SBX_KEY);return null}s.d=s.d&&typeof s.d==='object'?s.d:{};return s}catch(e){return null}})();
@@ -3570,7 +3572,7 @@ function home(){header('Monstres Malins','');
   ${collTiles()}
   <h2 class="homesect acts">Mes activités</h2><div class="tiles acts">
   ${T.map(t=>`<button class="tile" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b><br><small>${esc(t[3])}</small></span></button>`).join('')}</div>
- <details class="results" id="suivihome"${store.get('devoirs-local.suivi',false)?' open':''}><summary><h2>👨‍👩‍👧 Espace parents</h2><span class="fold">▾</span></summary>
+ <details class="results" id="suivihome"${store.get(SUIVI_K(),false)?' open':''}><summary><h2>👨‍👩‍👧 Espace parents</h2><span class="fold">▾</span></summary>
   ${(()=>{const by=store.get('devoirs-local.psort','lvl'),rows=Object.keys(CATS).filter(isShown).flatMap(c=>(c==='dictee'?dLangs():['']).map(l=>({c,l,L:l?nLevel(l):level(c)})));
    // Glums (20 Dec 2026): highest level first by default; « Par matière » gives back the order of the tiles
    if(by==='lvl')rows.sort((a,b)=>b.L-a.L);
@@ -3583,7 +3585,7 @@ function home(){header('Monstres Malins','');
  fitBoxes(view());fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  view().querySelectorAll('[data-wake]').forEach(b=>b.onclick=()=>{store.set(b.dataset.wake,null);home()});
  view().querySelectorAll('[data-psort]').forEach(b=>b.onclick=()=>{store.set('devoirs-local.psort',b.dataset.psort);home()});
- const d=$('suivihome');if(d)d.addEventListener('toggle',()=>store.set('devoirs-local.suivi',d.open));
+ const d=$('suivihome');if(d)d.addEventListener('toggle',()=>store.set(SUIVI_K(),d.open));
  {const b=$('sbxbtn');if(b)b.onclick=()=>SBX?sbxQuit():sbxStart()}
  if(ftueNeeded()){ftueOpen();return}
  setTimeout(()=>{if(location.hash===''||location.hash==='#')pendingReveals()},700)}
@@ -3915,9 +3917,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.47.0";
+const APP_RELEASE="4.47.1";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612201606";
+const APP_VERSION="202612201611";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
