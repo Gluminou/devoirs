@@ -81,6 +81,8 @@ const list = await page.evaluate(({ NMAX, PMAX }) => {
     for (const lang of cat === 'dictee' ? DL : [undefined]) for (let L = 0; L < LADDER.length + 2; L++) { const n = monsterName(L, cat, lang);
       add('fr-FR', `${n} fait la sieste. Pour le réveiller, réussis ces exercices.`); add('fr-FR', `${n} fait la sieste. Pour le réveiller, réussis cet exercice.`); } }
   add('fr-FR', 'Le monstre est réveillé ! Tu peux le combattre.');
+  // Gribouille, the guide of the first launch: his fixed sentences
+  if (typeof guideSayAll === 'function') guideSayAll().forEach(t => add('fr-FR', t));
   return out;
 }, { NMAX, PMAX });
 await browser.close();

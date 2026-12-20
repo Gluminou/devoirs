@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.45.2",
+    "date": "2026-12-20",
+    "notes": [
+      "Gribouille parle avec la voix enregistrée de l'app (19 phrases fixes, sans prénom ni nombre)"
+    ]
+  },
+  {
     "version": "4.45.1",
     "date": "2026-12-20",
     "notes": [

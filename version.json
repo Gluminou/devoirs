@@ -1,8 +1,8 @@
 {
-  "v": "202612201552",
-  "version": "4.45.1",
+  "v": "202612201554",
+  "version": "4.45.2",
   "date": "2026-12-20",
   "notes": [
-    "Premier lancement : classes CP et CE1 seulement pour l'instant, le combat d'essai ne dépasse pas la fin du CE1"
+    "Gribouille parle avec la voix enregistrée de l'app (19 phrases fixes, sans prénom ni nombre)"
   ]
 }
