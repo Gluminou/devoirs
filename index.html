@@ -1026,8 +1026,9 @@ const ftueDone=()=>store.set(FTUE_KEY,{done:new Date().toISOString().slice(0,10)
 // (devoirs.child); without them (Chloé), the content's choices stay.
 const profLangs=()=>{const l=store.get('devoirs.langs',null);return Array.isArray(l)&&l.length?l:(((C||{}).dictee||{}).langs||['fr-FR'])};
 const childName=()=>String(store.get('devoirs.child','')||'').trim()||(SBX?'':(C||{}).child||'');
-// « Nouveau look (essai) » (Espace parents, this device only): the art overhaul's vertical slice, drawn by newlook.js
-const newLook=()=>!!(window.NL&&store.get('devoirs-local.newlook',false));
+// The AI art (newlook.js) is the app's look for everyone since 4.39 (Glums adopted it; the parents' switch is gone).
+// The code drawings stay as the fallback if newlook.js fails to load.
+const newLook=()=>!!window.NL;
 const eqd=(c,j,k)=>{if(newLook()){const r=NL.item(EQUIP[c][j][0],k);if(r!=null)return r}return EQUIP[c][j][k]};
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -1732,9 +1733,9 @@ function rewardOf(cat,v){const e=ladderOf(cat)[v-1];if(!e)return null;const k=e[
  if(k==='D'){const d=((window.DECOR||{})[cat]||[])[j];const nm=d?d[0]:'un décor';return{...R,kind:'decor',title:'Nouveau décor !',name:nm,say:'Nouveau décor pour ton album : '+nm+' !'}}
  if(k==='S'){const n=((window.STK||{})[cat]||[])[j];const nm=n?n[0]:'un sticker';return{...R,kind:'sticker',title:'Nouveau sticker !',name:nm,say:'Nouveau sticker : '+nm+' !'}}
  return{...R,kind:'theme',title:'Un nouveau thème !',name:'Le thème '+THEMES[cat][j].name,say:'Un nouveau thème : '+THEMES[cat][j].name+' !'}}
-function itemPicture(cat,j,gold){return `<svg viewBox="0 0 120 160" class="itm" aria-hidden="true"><defs>${GOLD_DEF}</defs>${gold?`<g filter="url(#goldf)">${eqd(cat,j,2)}</g>`:eqd(cat,j,2)}</svg>`}
+function itemPicture(cat,j,gold){const nw=newLook()&&NL.wear&&NL.wear(cat,'x',j,gold);if(nw)return `<svg viewBox="0 0 120 160" class="itm" aria-hidden="true"><defs>${GOLD_DEF}</defs><g transform="translate(10 34)">${nw}</g></svg>`;return `<svg viewBox="0 0 120 160" class="itm" aria-hidden="true"><defs>${GOLD_DEF}</defs>${gold?`<g filter="url(#goldf)">${eqd(cat,j,2)}</g>`:eqd(cat,j,2)}</svg>`}
 const petPicture=(cat,j,stage)=>`<svg viewBox="-30 -46 60 50" class="itm pfit" aria-hidden="true">${petGlyph(cat,j,stage)}</svg>`;
-const shoePicture=(cat,j)=>`<svg viewBox="38 126 46 34" class="itm" aria-hidden="true">${shoeSVG(SHOES[cat][j][1],avatar().skin)}</svg>`;
+const shoePicture=(cat,j)=>newLook()&&NL.wear&&NL.wear(cat,'shoes',j)?`<svg viewBox="0 0 100 100" class="itm" aria-hidden="true">${NL.wear(cat,'shoes',j)}</svg>`:`<svg viewBox="38 126 46 34" class="itm" aria-hidden="true">${shoeSVG(SHOES[cat][j][1],avatar().skin)}</svg>`;
 
 /* Themes: 3 per category, won in the ladder (T). She picks one in Mon personnage (devoirs.theme: {cat,i}) and it
    dresses the whole app: colours, a light pattern, a decor along the top and a few things moving slowly.
@@ -3424,8 +3425,9 @@ window.addEventListener('resize',()=>{if(!['#perso','#familiers','#themes','#gar
 /* ---------- Ma garde-robe: she dresses her own character ---------- */
 // A picture of one thing, cropped to its drawing (things are drawn where they sit on her body).
 // Glums 03:44: the wardrobe shows the item on its own (the 4.32 crops of her wearing it confused Chloé), so the drawings stay
-// the item drawings until the items are drawn alone in the new style; NL.thumb is kept for that step.
-function wearPicture(x,locked){const a=avatar(),d=x.s==='robe'?robeSVG(ROBES[x.c][x.j][1]):x.s==='shoes'?shoeSVG(SHOES[x.c][x.j][1],a.skin):x.g?`<g filter="url(#goldf)">${eqd(x.c,x.j,2)}</g>`:eqd(x.c,x.j,2);
+// the items drawn alone by AI (NL.wear, art/item), else the code drawings.
+function wearPicture(x,locked){const nw=newLook()&&NL.wear&&NL.wear(x.c,x.s,x.j,x.g);if(nw)return `<svg viewBox="0 0 100 100" class="itm" aria-hidden="true">${x.g?`<defs>${GOLD_DEF}</defs>`:''}${nw}</svg>`;
+ const a=avatar(),d=x.s==='robe'?robeSVG(ROBES[x.c][x.j][1]):x.s==='shoes'?shoeSVG(SHOES[x.c][x.j][1],a.skin):x.g?`<g filter="url(#goldf)">${eqd(x.c,x.j,2)}</g>`:eqd(x.c,x.j,2);
  return `<svg viewBox="0 0 120 160" class="itm fitbox" aria-hidden="true">${x.g?`<defs>${GOLD_DEF}</defs>`:''}<g class="fit">${d}</g></svg>`}
 function fitBoxes(root){root.querySelectorAll('svg.fitbox').forEach(sv=>{try{const b=sv.querySelector('g.fit').getBBox(),m=Math.max(b.width,b.height)*.12+2,w=Math.max(b.width,b.height)+2*m;
  sv.setAttribute('viewBox',`${b.x+b.width/2-w/2} ${b.y+b.height/2-w/2} ${w} ${w}`)}catch(e){}})}
@@ -3577,12 +3579,11 @@ function home(){header('Monstres Malins','');
    return `<button class="prow" data-go="#suivi/${c}"><b>${CATS[c].icon} ${l?`Dictée ${LANGS[l].flag} ${esc(langTitle(l))}`:esc(CATS[c].name)}</b><span>niveau ${L}</span><span>${t?`dernier test ${whenText(t.d)} : ${t.ok}/${t.n}`:'pas encore de test'}</span><span>${minutesWeek(c,l)} min cette semaine</span></button>`}).join('')}</div>`})()}
   ${(()=>{const l=cdAll();return l.length?`<div class="cdpar"><p class="sub2">😴 Monstres en sieste (un test raté : les exercices les réveillent)</p>${l.map(x=>`<div class="cdrow"><span>${CATS[x.cat].icon} ${esc(CATS[x.cat].name)}${x.lang?' '+LANGS[x.lang].flag:''} · ${esc(monsterName(x.c.L,x.cat,x.lang))} · ${x.c.ex.filter(e=>e.ok).length} / ${x.c.ex.length} exercice${x.c.ex.length>1?'s':''} : ${x.c.ex.map(e=>esc(cdLabel(x.cat,e.id)[1])+(e.ok?' ✓':'')).join(', ')}</span><button class="btn" data-wake="${esc(cdKey(x.cat,x.lang))}">⏰ Réveiller</button></div>`).join('')}</div>`:''})()}
   ${(()=>{const l=runAll();return l.length?`<div class="cdpar"><p class="sub2">⚔️ Tests quittés avant la fin (ils reprennent là où elle les a laissés)</p>${l.map(x=>`<div class="cdrow"><span>${runLine(x.cat,x.lang,x.r)}</span></div>`).join('')}</div>`:''})()}
-  <div class="pbtns"><button class="btn main" data-go="#suivi">📊 Suivi détaillé</button><button class="btn" data-go="#parents">⚙️ Réglages de la dictée</button><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs</button><button class="btn" data-go="#voix">🔊 Voix</button><button class="btn" id="nlbtn" aria-pressed="${newLook()}">🎨 Nouveau look (essai) : ${newLook()?'activé':'désactivé'}</button>${SBX?`<button class="btn" id="sbxbtn">🚪 Quitter l'essai du premier lancement</button>`:`<button class="btn" data-go="#matieres">📚 Matières</button><button class="btn" data-go="#sauvegardes">💾 Sauvegardes</button><button class="btn" id="sbxbtn">🧪 Rejouer le premier lancement</button>`}</div></details>`;
+  <div class="pbtns"><button class="btn main" data-go="#suivi">📊 Suivi détaillé</button><button class="btn" data-go="#parents">⚙️ Réglages de la dictée</button><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs</button><button class="btn" data-go="#voix">🔊 Voix</button>${SBX?`<button class="btn" id="sbxbtn">🚪 Quitter l'essai du premier lancement</button>`:`<button class="btn" data-go="#matieres">📚 Matières</button><button class="btn" data-go="#sauvegardes">💾 Sauvegardes</button><button class="btn" id="sbxbtn">🧪 Rejouer le premier lancement</button>`}</div></details>`;
  fitBoxes(view());fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  view().querySelectorAll('[data-wake]').forEach(b=>b.onclick=()=>{store.set(b.dataset.wake,null);home()});
  view().querySelectorAll('[data-psort]').forEach(b=>b.onclick=()=>{store.set('devoirs-local.psort',b.dataset.psort);home()});
  const d=$('suivihome');if(d)d.addEventListener('toggle',()=>store.set('devoirs-local.suivi',d.open));
- {const b=$('nlbtn');if(b)b.onclick=()=>{store.set('devoirs-local.newlook',!newLook());themeOn='';applyTheme();home()}}
  {const b=$('sbxbtn');if(b)b.onclick=()=>SBX?sbxQuit():sbxStart()}
  if(ftueNeeded()){ftueOpen();return}
  setTimeout(()=>{if(location.hash===''||location.hash==='#')pendingReveals()},700)}
@@ -3914,9 +3915,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.46.0";
+const APP_RELEASE="4.47.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612201605";
+const APP_VERSION="202612201606";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
