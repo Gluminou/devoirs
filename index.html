@@ -1567,9 +1567,9 @@ function rewardOf(cat,v){const e=ladderOf(cat)[v-1];if(!e)return null;const k=e[
  if(k==='D'){const d=((window.DECOR||{})[cat]||[])[j];const nm=d?d[0]:'un décor';return{...R,kind:'decor',title:'Nouveau décor !',name:nm,say:'Nouveau décor pour ton album : '+nm+' !'}}
  if(k==='S'){const n=((window.STK||{})[cat]||[])[j];const nm=n?n[0]:'un sticker';return{...R,kind:'sticker',title:'Nouveau sticker !',name:nm,say:'Nouveau sticker : '+nm+' !'}}
  return{...R,kind:'theme',title:'Un nouveau thème !',name:'Le thème '+THEMES[cat][j].name,say:'Un nouveau thème : '+THEMES[cat][j].name+' !'}}
-function itemPicture(cat,j,gold){const nt=newLook()&&NL.thumb&&NL.thumb(EQUIP[cat][j][0],avatar(),0,[0,0,120,160],gold),d=nt||eqd(cat,j,2);return `<svg viewBox="0 0 120 160" class="itm" aria-hidden="true"><defs>${GOLD_DEF}</defs>${gold&&!nt?`<g filter="url(#goldf)">${d}</g>`:d}</svg>`}
+function itemPicture(cat,j,gold){return `<svg viewBox="0 0 120 160" class="itm" aria-hidden="true"><defs>${GOLD_DEF}</defs>${gold?`<g filter="url(#goldf)">${eqd(cat,j,2)}</g>`:eqd(cat,j,2)}</svg>`}
 const petPicture=(cat,j,stage)=>`<svg viewBox="-30 -46 60 50" class="itm pfit" aria-hidden="true">${petGlyph(cat,j,stage)}</svg>`;
-const shoePicture=(cat,j)=>`<svg viewBox="38 126 46 34" class="itm" aria-hidden="true">${(newLook()&&NL.thumb&&NL.thumb(SHOES[cat][j][0],avatar(),0,[38,126,46,34]))||shoeSVG(SHOES[cat][j][1],avatar().skin)}</svg>`;
+const shoePicture=(cat,j)=>`<svg viewBox="38 126 46 34" class="itm" aria-hidden="true">${shoeSVG(SHOES[cat][j][1],avatar().skin)}</svg>`;
 
 /* Themes: 3 per category, won in the ladder (T). She picks one in Mon personnage (devoirs.theme: {cat,i}) and it
    dresses the whole app: colours, a light pattern, a decor along the top and a few things moving slowly.
@@ -2333,7 +2333,7 @@ const BODY_COL={maths:['#A78BFA','#8B5CF6','#C084FC','#7C3AED','#94A3B8','#64748
  dictee:['#2DD4BF','#14B8A6','#5EEAD4','#0D9488','#F59E0B','#EA580C','#0F766E','#115E59','#0D9488','#134E4A'],
  geo:['#EF4444','#9333EA','#22C55E','#15803D','#A8A29E','#78716C','#8B5CF6','#0D9488','#78716C','#57534E'],
  science:['#A3E635','#65A30D','#38BDF8','#0369A1','#22C55E','#15803D','#CBD5E1','#64748B','#F97316','#C2410C']};
-function monsterSVG(L,cat,lang){cat=BEAST[cat]?cat:'maths';if(newLook()&&!(cat==='dictee'&&lang)){const nl=NL.monster(L,cat,lang);if(nl)return nl}const M=window.MON2,id='mg'+(++monUid),src=monSrc(L),more=src.more;
+function monsterSVG(L,cat,lang){cat=BEAST[cat]?cat:'maths';if(newLook()){const nl=NL.monster(L,cat,lang);if(nl)return nl}const M=window.MON2,id='mg'+(++monUid),src=monSrc(L),more=src.more;
  if(src.g!=null){const r=M.draw(cat,10+src.g,id);
   if(r){let body=r.body,defs=rg(id,r.col);
    if(cat==='dictee'&&lang){const l=dlc(lang),[x,y,z]=r.hat;
@@ -3203,9 +3203,9 @@ window.addEventListener('resize',()=>{if(location.hash!=='#perso')return;clearTi
 
 /* ---------- Ma garde-robe: she dresses her own character ---------- */
 // A picture of one thing, cropped to its drawing (things are drawn where they sit on her body).
-function wearPicture(x,locked){const a=avatar(),nt=newLook()&&NL.thumb&&NL.thumb(wearName({...x,g:0}),a,locked,[2,2,96,96],x.g);
- if(nt)return `<svg viewBox="0 0 100 100" class="itm nlt" aria-hidden="true">${x.g?`<defs>${GOLD_DEF}</defs>`:''}${nt}</svg>`;
- const d=x.s==='robe'?robeSVG(ROBES[x.c][x.j][1]):x.s==='shoes'?shoeSVG(SHOES[x.c][x.j][1],a.skin):x.g?`<g filter="url(#goldf)">${eqd(x.c,x.j,2)}</g>`:eqd(x.c,x.j,2);
+// Glums 03:44: the wardrobe shows the item on its own (the 4.32 crops of her wearing it confused Chloé), so the drawings stay
+// the item drawings until the items are drawn alone in the new style; NL.thumb is kept for that step.
+function wearPicture(x,locked){const a=avatar(),d=x.s==='robe'?robeSVG(ROBES[x.c][x.j][1]):x.s==='shoes'?shoeSVG(SHOES[x.c][x.j][1],a.skin):x.g?`<g filter="url(#goldf)">${eqd(x.c,x.j,2)}</g>`:eqd(x.c,x.j,2);
  return `<svg viewBox="0 0 120 160" class="itm fitbox" aria-hidden="true">${x.g?`<defs>${GOLD_DEF}</defs>`:''}<g class="fit">${d}</g></svg>`}
 function fitBoxes(root){root.querySelectorAll('svg.fitbox').forEach(sv=>{try{const b=sv.querySelector('g.fit').getBBox(),m=Math.max(b.width,b.height)*.12+2,w=Math.max(b.width,b.height)+2*m;
  sv.setAttribute('viewBox',`${b.x+b.width/2-w/2} ${b.y+b.height/2-w/2} ${w} ${w}`)}catch(e){}})}
@@ -3452,9 +3452,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.35.0";
+const APP_RELEASE="4.36.0";
 const APP_DATE="2026-12-20";
-const APP_VERSION="202612200336";
+const APP_VERSION="202612200349";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

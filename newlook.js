@@ -192,11 +192,18 @@ const item=(name,k)=>{const r=ITEMS[name];return r?(k===3?r[1]||'':r[0]):null};
 
 /* ---------- Gemini images ---------- */
 // maths monsters: level 0 Pluchon, level 47 Empereur Calculus (the 48th); same frame as monsterSVG
-// 4.32 (Glums chose « réinventé », pilot 3): all 48 maths monsters redrawn by Nano Banana 3 from their code drawing
-// (art/mon/maths-<level>.webp, white outline baked), standing on the shadow
-const MON={};for(let L=0;L<48;L++)MON['maths:'+L]=`mon/maths-${L}.webp?v=${PERSO_V}`;
-function monster(L,cat,lang){const f=MON[cat+':'+L];if(!f)return null;
- return `<svg viewBox="-6 -14 172 172" class="mon nlimg" aria-hidden="true"><ellipse cx="80" cy="150" rx="46" ry="6" fill="rgba(0,0,0,.18)"/><g class="mb"><image href="${ART}${f}" x="-2" y="-12" width="164" height="164" preserveAspectRatio="xMidYMax meet"/></g></svg>`}
+// 4.32 (Glums chose « réinventé », pilot 3): the 48 maths monsters redrawn by Nano Banana 3 from their code drawing,
+// 4.34 the other subjects the same way (art/mon/<cat>-<level>.webp, white outline baked), standing on the shadow.
+// Dictée: the monster takes its language's colour (hue, DHUE) and hat (HATS), the hat put on top of its head (DHAT,
+// measured on each picture by monproc2.py: x, y, size).
+const MONCATS=['maths','dictee'];
+const DHAT={"0":[79.6,3.2,1],"1":[75.9,-6.7,1],"2":[79.8,23.3,1],"3":[86.6,-8.7,1],"4":[84.9,-5.0,1],"5":[98.0,-5.9,1],"6":[92.3,5.2,1],"7":[84.1,-0.1,1],"8":[80.8,-0.1,1],"9":[80.4,-0.1,1],"10":[85.7,-11.2,1],"11":[76.3,4.8,1],"12":[79.6,1.9,1],"13":[82.3,-2.6,1],"14":[79.6,-6.7,1],"15":[70.8,4.4,1],"16":[78.2,-9.9,1],"17":[81.4,-11.2,1],"18":[85.1,-2.2,1],"19":[65.9,12.6,1],"20":[82.0,17.9,1],"21":[75.1,-11.2,1],"22":[83.7,-11.2,1],"23":[87.8,9.7,1],"24":[80.0,17.5,1],"25":[74.7,0.3,1],"26":[75.1,15.1,1],"27":[77.1,-4.6,1],"28":[67.3,10.5,1],"29":[76.5,-11.2,1],"30":[79.6,2.8,1],"31":[73.4,3.2,1],"32":[88.2,-11.2,1],"33":[90.0,-11.2,1],"34":[79.6,14.2,1],"35":[79.6,3.2,1],"36":[88.4,-11.2,1],"37":[78.4,0.7,1],"38":[79.6,16.7,1],"39":[103.4,15.1,1],"40":[79.6,33.5,1],"41":[79.6,25.7,1],"42":[84.1,-9.1,1],"43":[79.6,33.9,1],"44":[79.6,47.0,1],"45":[80.0,-11.2,1],"46":[79.6,8.9,1],"47":[79.6,-4.2,1]};
+function monster(L,cat,lang){if(!MONCATS.includes(cat)||!(L>=0&&L<48))return null;
+ let im=`<image href="${ART}mon/${cat}-${L}.webp?v=${PERSO_V}" x="-2" y="-12" width="164" height="164" preserveAspectRatio="xMidYMax meet"/>`,defs='';
+ if(cat==='dictee'&&lang&&typeof dlc==='function'){const l=dlc(lang),id='nlm'+(++uid),h=DHAT[L]||[80,8,1];
+  defs=`<defs><filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="${DHUE[l]}"/></filter></defs>`;
+  im=`<g filter="url(#${id})">${im}</g><g transform="translate(${h[0]} ${Math.max(h[1]+10,14)}) scale(${Math.max(.6,.85*h[2])}) rotate(-8)">${HATS[l]}</g>`}
+ return `<svg viewBox="-6 -14 172 172" class="mon nlimg" aria-hidden="true">${defs}<ellipse cx="80" cy="150" rx="46" ry="6" fill="rgba(0,0,0,.18)"/><g class="mb">${im}</g></svg>`}
 // Plume, the maths familiar (grown too, the app makes it bigger)
 // 4.33 (Glums: « refaire les familiers »): the 12 familiars, baby (stage 1) and grown (stage 2), redrawn by Nano Banana 3,
 // the grown one from the new baby (art/pet/<cat>-<i>-<stage>.webp, white outline baked); feet at (0,0) like the code ones

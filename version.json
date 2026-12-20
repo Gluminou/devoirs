@@ -1,9 +1,8 @@
 {
-  "v": "202612200336",
-  "version": "4.35.0",
+  "v": "202612200349",
+  "version": "4.36.0",
   "date": "2026-12-20",
   "notes": [
-    "De vrais sons dans le jeu : bonne réponse, erreur, coup sur le monstre, victoire et déblocage.",
-    "Pixel la chouette et Plume le dragon ont de nouveaux sons quand on les touche, et Plume pousse un petit cri de joie."
+    "Nouveau look : 48 monstres de dictée redessinés (couleur et chapeau de langue gardés), garde-robe : objets seuls"
   ]
 }
