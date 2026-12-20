@@ -1,8 +1,8 @@
 {
-  "v": "202612201646",
-  "version": "4.52.1",
+  "v": "202612201649",
+  "version": "4.52.2",
   "date": "2026-12-21",
   "notes": [
-    "Accueil : chaque tuile dit « X sur Y » (ce qu'elle a sur ce qu'il y a à gagner)"
+    "Science : le Suivi indique de quelle classe viennent les sujets (« sujets de CE2 ») au lieu d'un niveau de classe, en attendant des questions plus exigeantes."
   ]
 }
