@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.33.1",
+    "date": "2026-12-20",
+    "notes": [
+      "Nouveau look : vignettes de la garde-robe plus petites et séparées sur l'accueil"
+    ]
+  },
+  {
     "version": "4.33.0",
     "date": "2026-12-20",
     "notes": [

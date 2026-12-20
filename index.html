@@ -674,6 +674,8 @@ body:has(.alb){padding-bottom:0}
 .moitiles .tile.album .tstk .ico{flex:none;width:min(80px,34cqw);height:min(80px,34cqw)}
 /* clothes are drawn with room around them: drawn a bit bigger */
 .moitiles .tile.wardrobe .tstk .stk svg{transform:scale(1.2)}
+/* new look: the wardrobe pictures are square crops of her wearing the item, so smaller and unscaled to stay apart (Glums 02:34) */
+.moitiles .tile.wardrobe .tstk:has(svg.nlt){gap:16px}.moitiles .tile.wardrobe .tstk .stk:has(svg.nlt){width:min(70px,calc(25cqw - 8px));height:min(70px,calc(25cqw - 8px))}.moitiles .tile.wardrobe .tstk .stk svg.nlt{transform:none}
 .moihero{border:0;background:none;padding:0;margin:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:8px;font:inherit;color:inherit;min-width:0;-webkit-tap-highlight-color:transparent}
 /* the drawing is cropped to her and her familiar (viewBox 18 12 124 148), so she fills her column */
 .moihero .mhav{display:block;align-self:center;width:min(100%,340px)}.moihero .mhav svg{display:block;width:100%;height:auto}
@@ -3130,7 +3132,7 @@ function persoScreen(){header(heroName()||'Mon personnage','#');let a=avatar();
 /* ---------- Ma garde-robe: she dresses her own character ---------- */
 // A picture of one thing, cropped to its drawing (things are drawn where they sit on her body).
 function wearPicture(x,locked){const a=avatar(),nt=newLook()&&NL.thumb&&NL.thumb(wearName({...x,g:0}),a,locked,[2,2,96,96],x.g);
- if(nt)return `<svg viewBox="0 0 100 100" class="itm" aria-hidden="true">${x.g?`<defs>${GOLD_DEF}</defs>`:''}${nt}</svg>`;
+ if(nt)return `<svg viewBox="0 0 100 100" class="itm nlt" aria-hidden="true">${x.g?`<defs>${GOLD_DEF}</defs>`:''}${nt}</svg>`;
  const d=x.s==='robe'?robeSVG(ROBES[x.c][x.j][1]):x.s==='shoes'?shoeSVG(SHOES[x.c][x.j][1],a.skin):x.g?`<g filter="url(#goldf)">${eqd(x.c,x.j,2)}</g>`:eqd(x.c,x.j,2);
  return `<svg viewBox="0 0 120 160" class="itm fitbox" aria-hidden="true">${x.g?`<defs>${GOLD_DEF}</defs>`:''}<g class="fit">${d}</g></svg>`}
 function fitBoxes(root){root.querySelectorAll('svg.fitbox').forEach(sv=>{try{const b=sv.querySelector('g.fit').getBBox(),m=Math.max(b.width,b.height)*.12+2,w=Math.max(b.width,b.height)+2*m;
@@ -3373,9 +3375,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.33.0";
+const APP_RELEASE="4.33.1";
 const APP_DATE="2026-12-20";
-const APP_VERSION="202612200213";
+const APP_VERSION="202612200237";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
