@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.106.0",
+    "date": "2026-12-21",
+    "notes": [
+      "Premier lancement plus clair (Gribouille parle d'abord, PAR-07 à PAR-11), Espace parents rangé (PAR-12, PAR-13), personnage du coin pendant les combats (JEU-12), tuiles de l'accueil sur téléphone (TEC-10), voix anglaises des questions de science (SON-06)"
+    ]
+  },
+  {
     "version": "4.105.0",
     "date": "2026-12-21",
     "notes": [
