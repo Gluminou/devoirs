@@ -1299,7 +1299,10 @@ function voxPlay(t,lang,rate){return new Promise(res=>{let done=false;const fin=
  const r=Math.min(1.4,Math.max(.6,rate/VOX_BASE*PACE_UP));VA.defaultPlaybackRate=r;VA.playbackRate=r;
  setTimeout(()=>fin(true),8000+t.length*250);
  try{const p=VA.play();if(p&&p.catch)p.catch(()=>fin(null))}catch(e){fin(null)}})}
-function speak(text,lang,rate=.8,voice){hush();const t=sayable(text);window.__lastSpoken=plain(text);
+// 4.104 (backlog LOC-06): a French or English voice cannot read Chinese characters: the name of a Chinese dictation
+// monster, « 咕噜噜 (gūlūlū) », is said from its pinyin without the tone marks (« gululu »); other characters are left out.
+const hanSay=(t,lang)=>typeof t!=='string'||/^zh/i.test(lang||'')||!/[\u3400-\u9fff]/.test(t)?t:t.replace(/[\u3400-\u9fff]+\s*[(（]([^)）]+)[)）]/g,(m,py)=>py.normalize('NFD').replace(/[\u0300-\u036f]/g,'')).replace(/[\u3400-\u9fff]+/g,'').replace(/ {2,}/g,' ');
+function speak(text,lang,rate=.8,voice){hush();text=hanSay(text,lang);const t=sayable(text);window.__lastSpoken=plain(text);
  if(!voice&&VA&&t&&voxHas(t,lang))return voxPlay(t,lang,rate).then(ok=>ok===null?devSpeak(text,lang,rate):ok);
  return devSpeak(text,lang,rate,voice)}
 function devSpeak(text,lang,rate=.8,voice){return new Promise(res=>{
