@@ -3432,48 +3432,48 @@ const lockBadge=open=>`<span class="lk${open?' open':''}">${lockSVG(open)}</span
 function stripsToNext(){document.querySelectorAll('.mstrip').forEach(s=>{if(s._done)return;s._done=1;const n=s.querySelector('.ms.next');if(n)s.scrollLeft=Math.max(0,n.offsetLeft-s.clientWidth/2+n.offsetWidth/2)})}
 function monstersStrip(cat,opt){opt=opt||{};const lang=opt.lang;
  // dictation: one row per language, each with its own monsters
- if(cat==='dictee'&&!lang)return dLangs().map(l=>`<p class="mlang">${LANGS[l].flag} ${esc(langTitle(l))} · ${nLevel(l)} battu${nLevel(l)>1?'s':''}</p>${monstersStrip(cat,{...opt,lang:l})}`).join('');
+ if(cat==='dictee'&&!lang)return dLangs().map(l=>`<p class="mlang">${LANGS[l].flag} ${esc(langTitle(l))} · ${nLevel(l)>1?tt('{n} battus',{n:nLevel(l)}):tt('{n} battu',{n:nLevel(l)})}</p>${monstersStrip(cat,{...opt,lang:l})}`).join('');
  const v=lang?nLevel(lang):wins(cat),n=Math.max(LADDER.length,v+1);setTimeout(stripsToNext,0);
  return `<div class="mstrip${opt.small?' small':''}">${Array.from({length:n},(_,L)=>L<v
   ?`<div class="ms got"><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`
   :monsterBox(L,v,cat,lang,opt.go)).join('')}</div>`}
 // a monster still to beat: its shadow with a padlock, open for the next one (a tap goes to the fight when go is set)
-const monsterBox=(L,v,cat,lang,go)=>L===v&&go?`<button class="ms next" data-go="#${cat}/test${lang?'/'+lang:''}" aria-label="Combattre ce monstre"><span class="shadow">${monsterSVG(L,cat,lang)}${lockBadge(1)}</span><small>???</small></button>`
+const monsterBox=(L,v,cat,lang,go)=>L===v&&go?`<button class="ms next" data-go="#${cat}/test${lang?'/'+lang:''}" aria-label="${tt('Combattre ce monstre')}"><span class="shadow">${monsterSVG(L,cat,lang)}${lockBadge(1)}</span><small>???</small></button>`
   :`<div class="ms${L===v?' next':''}"><span class="shadow">${monsterSVG(L,cat,lang)}${lockBadge(L===v)}</span><small>???</small></div>`;
-const FUN={dictee:["Écoute bien et écris le nombre en lettres !","Combats les monstres des nombres"],maths:["Entraîne-toi sur tes tours de magie","Lance tes sorts contre les monstres"],
- geo:["Explore les continents, les pays et les drapeaux","Pars à l'aventure contre les monstres"],science:["Découvre le monde comme une vraie savante","Fais tes expériences contre les monstres"]};
+const FUN={dictee:[tt("Écoute bien et écris le nombre en lettres !"),tt("Combats les monstres des nombres")],maths:[tt("Entraîne-toi sur tes tours de magie"),tt("Lance tes sorts contre les monstres")],
+ geo:[tt("Explore les continents, les pays et les drapeaux"),tt("Pars à l'aventure contre les monstres")],science:[tt("Découvre le monde comme une vraie savante"),tt("Fais tes expériences contre les monstres")]};
 function catHome(cat){header(CATS[cat].name,'#');if(cat!=='dictee'&&placeNeeded(cat))return trialIntro(cat,'');const v=wins(cat);
- const L=cat==='dictee'?null:level(cat),nextM=L==null?'':`Niveau ${L} : ${esc(monsterName(L,cat))}`;
+ const L=cat==='dictee'?null:level(cat),nextM=L==null?'':tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat))});
  view().innerHTML=`<div class="cathero"><div class="mascot m-wave">${avatarSVG(cat)}</div>
-   <p class="catline">${v?`Bravo ! Tu as battu ${v} monstre${v>1?'s':''}.`:`Tu es ${esc(CATS[cat].hero)}. Prête pour ton premier monstre ?`}</p></div>
+   <p class="catline">${v?(v>1?tt('Bravo ! Tu as battu {v} monstres.',{v}):tt('Bravo ! Tu as battu 1 monstre.')):tt('Tu es {hero}. Prête pour ton premier monstre ?',{hero:esc(CATS[cat].hero)})}</p></div>
   ${monstersStrip(cat,{go:1})}
-  <div class="subs"><button class="sub" data-go="#${cat}/exercice"><span class="ic">🏋️</span><span class="tx"><b>Exercice</b><small>${FUN[cat][0]}</small></span></button>
-   <button class="sub test" data-go="#${cat}/test"><span class="ic">⚔️</span><span class="tx"><b>Test</b><small>${cat!=='dictee'&&runGet(cat)?'⚔️ Ton combat t\'attend !':FUN[cat][1]+(nextM?` · ${nextM}`:'')}</small></span></button></div>`;
+  <div class="subs"><button class="sub" data-go="#${cat}/exercice"><span class="ic">🏋️</span><span class="tx"><b>${tt('Exercice')}</b><small>${FUN[cat][0]}</small></span></button>
+   <button class="sub test" data-go="#${cat}/test"><span class="ic">⚔️</span><span class="tx"><b>${tt('Test')}</b><small>${cat!=='dictee'&&runGet(cat)?'⚔️ '+tt("Ton combat t'attend !"):FUN[cat][1]+(nextM?` · ${nextM}`:'')}</small></span></button></div>`;
  companion(cat);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  if(cat==='dictee'&&dLangs().some(l=>placeNeeded('dictee',l)))guideTip(G_SAY.dictee,'.sub.test')}
 // The list of exercises of a category, the same everywhere: one line with the name, one with the level (4.42, Glums:
 // the level stands out in colour, the detail of the exercise is gone, the 8-out-of-10 rule sits at the top).
-function exercisePage(cat,items,goPrefix){header(CATS[cat].name+' : exercice','#'+cat);
+function exercisePage(cat,items,goPrefix){header(tt('{cat} : exercice',{cat:CATS[cat].name}),'#'+cat);
  // 4.59 (Glums: « on ne voit pas bien où le monstre dort »): the exercises that wake a sleeping monster come first,
  // in their own framed box with the monster snoring beside them, one box per sleeping monster (dictation: per language).
  const naps=(cat==='dictee'?dLangs():['']).map(l=>{const c=cdOf(cat,l);return c?{l,c,routes:new Set(c.ex.filter(e=>!e.ok).map(e=>cdRoute(cat,e.id)))}:null}).filter(Boolean);
  const wake=new Set(naps.flatMap(n=>[...n.routes]));
  const route=x=>goPrefix+encodeURIComponent(x.id),z=x=>wake.has(route(x));
  const zz=()=>newLook()?`<img class="zz" src="${NL.ui('sleep')}" alt="">`:'😴';
- const btn=x=>`<button class="item ex${z(x)?' wake':''}" data-go="${route(x)}"><span class="ic">${x.icon}</span><span class="tx"><b>${esc(x.title)}</b><small>${x.nw?'<span class="exnew">Nouveau !</span> ':''}${z(x)?`<span class="wakepill">${zz()} Réveille le monstre</span> `:''}${lvHtml(x.j,x.n,x.m)}</small></span></button>`;
+ const btn=x=>`<button class="item ex${z(x)?' wake':''}" data-go="${route(x)}"><span class="ic">${x.icon}</span><span class="tx"><b>${esc(x.title)}</b><small>${x.nw?`<span class="exnew">${tt('Nouveau !')}</span> `:''}${z(x)?`<span class="wakepill">${zz()} ${tt('Réveille le monstre')}</span> `:''}${lvHtml(x.j,x.n,x.m)}</small></span></button>`;
  const napBox=n=>{const L=level(cat,n.l||undefined),mine=items.filter(x=>n.routes.has(route(x)));if(!mine.length)return '';
   return `<section class="wakebox"><div class="wakehead"><div class="sleepmon"><div class="monster sleep" style="--s:${monScale(L)}">${monsterSVG(L,cat,n.l||undefined)}</div><span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span></div>
-   <div><b>${esc(monsterName(L,cat,n.l||undefined))} fait la sieste${n.l?' '+LANGS[n.l].flag:''}</b><small>Pour le réveiller, réussis ${mine.length>1?'ces exercices':'cet exercice'} avec 7 bonnes réponses sur 10.</small></div></div>
+   <div><b>${tt('{name} fait la sieste',{name:esc(monsterName(L,cat,n.l||undefined))})}${n.l?' '+LANGS[n.l].flag:''}</b><small>${mine.length>1?tt('Pour le réveiller, réussis ces exercices avec 7 bonnes réponses sur 10.'):tt('Pour le réveiller, réussis cet exercice avec 7 bonnes réponses sur 10.')}</small></div></div>
    <div class="list">${mine.map(btn).join('')}</div></section>`};
  // mastered exercises go down to their own list
  const todo=items.filter(x=>!x.m&&!z(x)),done=items.filter(x=>x.m&&!z(x));
- view().innerHTML=`<p class="note exrule">Avec 8 bonnes réponses sur 10, l'exercice passe au niveau suivant. Plus tu réussis, plus ça monte !</p>
+ view().innerHTML=`<p class="note exrule">${tt("Avec 8 bonnes réponses sur 10, l'exercice passe au niveau suivant. Plus tu réussis, plus ça monte !")}</p>
   ${naps.map(napBox).join('')}
-  ${todo.length?`<p class="sect">${wake.size?'Les autres exercices':'Choisis ton exercice'}</p><div class="list">${todo.map(btn).join('')}</div>`:''}
-  ${done.length?`<p class="sect exdone">Déjà maîtrisés 🏆</p><div class="list">${done.map(btn).join('')}</div>`:''}`;
+  ${todo.length?`<p class="sect">${wake.size?tt('Les autres exercices'):tt('Choisis ton exercice')}</p><div class="list">${todo.map(btn).join('')}</div>`:''}
+  ${done.length?`<p class="sect exdone">${tt('Déjà maîtrisés')} 🏆</p><div class="list">${done.map(btn).join('')}</div>`:''}`;
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 // « Niveau 3 sur 14 »: the level in colour, the top in grey; a 🏆 once the exercise is mastered (8/10 at its last level).
-const lvHtml=(j,n,m)=>(n>1?`<span class="lvn">Niveau ${j+1}</span> <span class="lvof">sur ${n}</span>`:'<span class="lvn">Niveau unique</span>')+(m?' 🏆':'');
+const lvHtml=(j,n,m)=>(n>1?`<span class="lvn">${tt('Niveau {n}',{n:j+1})}</span> <span class="lvof">${tt('sur {n}',{n})}</span>`:`<span class="lvn">${tt('Niveau unique')}</span>`)+(m?' 🏆':'');
 
 /* ---------- dictation: one line per language, a monster per language ---------- */
 const dLangs=()=>profLangs().filter(l=>KEYS[l]);
@@ -4210,9 +4210,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.63.0";
+const APP_RELEASE="4.64.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612210259";
+const APP_VERSION="202612210300";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

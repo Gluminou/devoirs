@@ -1,13 +1,8 @@
 {
-  "v": "202612210259",
-  "version": "4.63.0",
+  "v": "202612210300",
+  "version": "4.64.0",
   "date": "2026-12-21",
   "notes": [
-    "Science : l'image d'une question ne donne plus la réponse (64 images changées), et l'icône du thème n'apparaît plus au-dessus des questions",
-    "Maths, lire l'heure : un sablier remplace l'horloge qui montrait une heure",
-    "Tuile Moi : la tête du personnage reste dans sa case sur l'iPad",
-    "Le bouton retour reste en haut à gauche quand on fait défiler la page",
-    "Garde-robe : plus de bouton « Tout enlever »",
-    "Album : 20 stickers au plus par page, et des stickers ni trop petits ni trop grands"
+    "Préparation de l'anglais : pages des matières et listes d'exercices prêtes à être traduites (rien ne change en français)"
   ]
 }
