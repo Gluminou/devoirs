@@ -931,7 +931,7 @@ body:has(.alb){padding-bottom:0}
    Used by the page (window.NumWords) and by tools/test-numbers.mjs in the CI, which reads this block.
      NumWords.say(n, lang) -> text the voice reads and the child sees after answering
      NumWords.pinyin(n)    -> pinyin of the Mandarin form (shown under the characters)
-   Languages: fr-FR, en-GB, zh-CN. Range 0 to 10 000. */
+   Languages: fr-FR, en-GB, zh-CN. Range 0 to 10 000, 99 999 in Mandarin (万). */
 (function (g) {
   var FR = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix',
     'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize', 'dix-sept', 'dix-huit', 'dix-neuf'];
@@ -991,23 +991,31 @@ body:has(.alb){padding-bottom:0}
       if (s < 100) { var tz = s < 20 ? ['一十' + (s % 10 ? ZH[s % 10] : ''), ['yī', 'shí'].concat(s % 10 ? [PY[s % 10]] : [])] : zh(s); return [c2 + '零' + tz[0], p2.concat(['líng'], tz[1])]; }
       var hz = zh(s); return [c2 + hz[0], p2.concat(hz[1])];
     }
-    return ['一万', ['yí', 'wàn']];
+    // 4.58 (Glums): Mandarin goes on to 99 999 to learn 万 wàn. 一万 is yí wàn, 两万 liǎng wàn; a missing thousands digit is 零 (一万零五百)
+    var m = Math.floor(n / 10000), q = n % 10000;
+    var mc = m === 1 ? '一' : m === 2 ? '两' : ZH[m], mp = m === 1 ? 'yí' : m === 2 ? 'liǎng' : PY[m];
+    var c3 = mc + '万', p3 = [mp, 'wàn'];
+    if (q === 0) return [c3, p3];
+    if (q < 10) return [c3 + '零' + ZH[q], p3.concat(['líng', PY[q]])];
+    if (q < 20) { var x = q % 10; return [c3 + '零一十' + (x ? ZH[x] : ''), p3.concat(['líng', 'yī', 'shí'], x ? [PY[x]] : [])]; }
+    if (q < 1000) { var qz = zh(q); return [c3 + '零' + qz[0], p3.concat(['líng'], qz[1])]; }
+    var kz = zh(q); return [c3 + kz[0], p3.concat(kz[1])];
   }
 
-  function check(n) { if (!(Number.isInteger(n) && n >= 0 && n <= 10000)) throw new Error('number out of range: ' + n); }
+  function check(n, lang) { var top = /^zh/i.test(lang || 'zh') ? 99999 : 10000; if (!(Number.isInteger(n) && n >= 0 && n <= top)) throw new Error('number out of range: ' + n); }
   g.NumWords = {
     say: function (n, lang) {
-      check(n);
+      check(n, lang);
       if (/^zh/i.test(lang)) return zh(n)[0];
       if (/^en/i.test(lang)) return en(n);
       return fr(n);
     },
-    pinyin: function (n) { check(n); return zh(n)[1].join(' '); },
+    pinyin: function (n) { check(n, 'zh'); return zh(n)[1].join(' '); },
     // Is what the child wrote a right way to write n? Accents count.
     // French: traditional spelling, or the 1990 one with hyphens everywhere (vingt-et-un, deux-cent-un).
     // English: with or without "and". Mandarin: 两 or 二 for a 2 before 百, 千 or at the start.
     accepts: function (n, lang, text) {
-      check(n);
+      check(n, lang);
       var t = String(text || '').toLowerCase().trim().replace(/\s+/g, ' ').replace(/ ?- ?/g, '-');
       var w = this.say(n, lang), ok = [w];
       if (/^zh/i.test(lang)) { t = t.replace(/\s/g, '').replace(/两/g, '二'); ok = [w.replace(/两/g, '二')]; }
@@ -2622,7 +2630,7 @@ function testIntro(cat,lang,L,start,extra,resume){arenaStop();battle=null;if(pla
  const run=resume?runGet(cat,lang):null;if(run)return runIntro(cat,lang,L,run,resume,extra);
  const cd=cdOf(cat,lang);if(cd)return cdScreen(cat,lang,L,cd);
  view().innerHTML=`<div class="intro"><div class="duel"><div class="mascot m-wave">${avatarSVG(cat)}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
-  <h2>Niveau ${L} : ${esc(monsterName(L,cat,lang))}</h2><p>Chaque bonne réponse lui enlève des points de vie. Il faut ${hitsToWin(L)} bonnes réponses sur ${TEST_N} pour le battre.</p>${extra||''}
+  <h2>Niveau ${L} : ${esc(monsterName(L,cat,lang))}</h2><p>Chaque bonne réponse lui enlève des points de vie. Il faut ${hitsToWin(L)} bonnes réponses sur ${TEST_N} pour le battre.</p>${L>=levelsOf(cat,lang)?'<p class="heard">🏆 Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.</p>':''}${extra||''}
   <div class="row"><button class="btn main big" id="fight">⚔️ Combattre !</button></div></div>`;
  $('fight').onclick=()=>{arenaStart(cat,L,lang);start()}}
 // The Test page while a fight is unfinished: only "resume", with the monster's life where she left it.
@@ -2750,21 +2758,25 @@ function letterBoard(lang,onKey,onBack,onOk){const K=KEYS[lang],han=isHan(lang);
    next level opens, at 7/15 or less it goes back one. Numbers she got wrong come back in the next sessions
    (from the next day) until she writes them right. Parents can still pick the numbers themselves. */
 // Number ranges by level: 0-4 the CP (in words up to 50, 2025 programme), 5-11 the CE1 (up to 1000), 12-15 the CE2 (up to 10 000).
-const NLADDER=[[0,10],[0,16],[0,20],[0,30],[0,50],[0,69],[0,79],[0,100],[0,200],[0,300],[0,500],[0,1000],[0,2000],[0,3000],[0,5000],[0,10000]]; // 4.14: 300 and 3000 added, no range more than doubles
+// 4.58 (Glums' cards): a subject can be finished. In words, after 1 000 the only new thing is « mille » / « thousand » (CE2):
+// French and English end at 9 999. Mandarin goes on to 99 999, because 万 (wàn) is a real new rule.
+const NLADDER=[[0,10],[0,16],[0,20],[0,30],[0,50],[0,69],[0,79],[0,100],[0,200],[0,300],[0,500],[0,1000],[0,2000],[0,9999]];
+const NZH=NLADDER.concat([[0,20000],[0,99999]]);
+const nLad=lang=>/^zh/i.test(lang||'')?NZH:NLADDER;
 const nKey=l=>'devoirs.n.'+l, NMISS='devoirs.nmiss';
 // The numbers of a dictation monster: level L uses NLADDER[L] (the last range for the levels after it).
-const nRange=L=>NLADDER[Math.min(L,NLADDER.length-1)];
+const nRange=(L,lang)=>{const R=nLad(lang);return R[Math.min(L,R.length-1)]};
 const nLevel=lang=>level('dictee',lang);
 const rangeText=r=>`de ${r[0]} à ${r[1]}`;
 // Two parts: Exercice (free practice, any numbers, not in the results) and Test (her level, counted in the results).
 // Dictation exercise level in one language (at least the Test level).
-const dStep=lang=>exStep('dictee',lang,Math.min(nLevel(lang),NLADDER.length-1),NLADDER.length-1);
+const dStep=lang=>exStep('dictee',lang,Math.min(nLevel(lang),nLad(lang).length-1),nLad(lang).length-1);
 
 function shuffle(a){for(let k=a.length-1;k>0;k--){const j=rnd(0,k);[a[k],a[j]]=[a[j],a[k]]}return a}
 // The numbers of a session: up to 4 to see again, then about half from the newest part of the level, half from all of it.
-function dicteeNumbers(lang,range,N){const auto=!range,lvl=nLevel(lang),[lo,hi]=range||nRange(lvl);
+function dicteeNumbers(lang,range,N){const auto=!range,lvl=nLevel(lang),[lo,hi]=range||nRange(lvl,lang);
  const qs=auto?missDue(NMISS,x=>x.lang===lang&&x.n>=lo&&x.n<=hi,4).map(x=>x.n):[];
- const fresh=auto&&lvl>0&&lvl<NLADDER.length?NLADDER[lvl-1][1]+1:hi+1,newPart=[],older=[];for(let n=lo;n<=hi;n++)(n>=fresh?newPart:older).push(n);
+ const fresh=auto&&lvl>0&&lvl<nLad(lang).length?nLad(lang)[lvl-1][1]+1:hi+1,newPart=[],older=[];for(let n=lo;n<=hi;n++)(n>=fresh?newPart:older).push(n);
  shuffle(newPart);const want=qs.length+Math.ceil((N-qs.length)/2);
  while(qs.length<want&&newPart.length){const n=newPart.pop();if(!qs.includes(n))qs.push(n)}
  const rest=shuffle(newPart.concat(older).filter(n=>!qs.includes(n)));
@@ -2805,8 +2817,8 @@ function dicteeRound(lang,range,N,pen,exJ,run){
  function next(){i++;if(i<N)draw();else finish()}
  function finish(){if(unwire)unwire();sessionDone('dictee',auto,log.length,ok,secs,lang);
   if(auto)return battleEnd(ok,log.length,()=>dictee('test',lang),'#dictee',recap(),lang);
-  const msg=exJ==null?'':exResult('dictee',lang,ok,N,exJ,NLADDER.length-1,j=>'nombres '+rangeText(nRange(j)));
-  endCard(ok,N,'dictee',id,()=>exJ==null?dicteeRound(lang,range,N,pen):(()=>{const j=dStep(lang);dicteeRound(lang,nRange(j),N,pen,j)})(),exJ==null?'#parents':'#dictee/exercice',msg+recap())}
+  const msg=exJ==null?'':exResult('dictee',lang,ok,N,exJ,nLad(lang).length-1,j=>'nombres '+rangeText(nRange(j,lang)));
+  endCard(ok,N,'dictee',id,()=>exJ==null?dicteeRound(lang,range,N,pen):(()=>{const j=dStep(lang);dicteeRound(lang,nRange(j,lang),N,pen,j)})(),exJ==null?'#parents':'#dictee/exercice',msg+recap())}
  function recap(){return `<table class="recap"><thead><tr><th></th><th>Nombre</th><th>Écrit</th><th>Ça s'écrit</th></tr></thead><tbody>${log.map((x,j)=>`<tr class="${x.right?'ok':'no'}"><td><button class="btn" data-n="${x.n}" aria-label="Réécouter ${x.n}">🔊</button></td><td>${x.n}</td><td class="${han?'han':''}">${x.right?'✓ ':'✗ '}${esc(x.typed)}</td><td class="${han?'han':''}">${esc(words(x.n))}${han?`<br><small>${NumWords.pinyin(x.n)}</small>`:''}</td></tr>`).join('')}</tbody></table>`}
  if(R&&run&&(i>=qs.length||battle.dead))finish();else draw()}
 
@@ -3339,10 +3351,10 @@ const dLangs=()=>profLangs().filter(l=>KEYS[l]);
 const langTitle=l=>LANGS[l].name+(l==='zh-CN'?' (zhōngwén)':'');
 const dPen=()=>!!store.get('devoirs.dictee.pen',false);
 function dictee(b,c){const N=(C.dictee||{}).count||15;
- if(b==='exercice'){if(c&&dLangs().includes(c)){header('Dictée : '+LANGS[c].name,'#dictee/exercice');const j=dStep(c);return dicteeRound(c,nRange(j),N,dPen(),j)}
-  return exercisePage('dictee',dLangs().map(l=>({id:l,icon:LANGS[l].flag,title:langTitle(l),j:dStep(l),n:NLADDER.length,m:exMastered('dictee',l,NLADDER.length-1)})),'#dictee/exercice/')}
+ if(b==='exercice'){if(c&&dLangs().includes(c)){header('Dictée : '+LANGS[c].name,'#dictee/exercice');const j=dStep(c);return dicteeRound(c,nRange(j,c),N,dPen(),j)}
+  return exercisePage('dictee',dLangs().map(l=>({id:l,icon:LANGS[l].flag,title:langTitle(l),j:dStep(l),n:nLad(l).length,m:exMastered('dictee',l,nLad(l).length-1)})),'#dictee/exercice/')}
  if(b==='test'){if(c&&dLangs().includes(c)){header('Dictée : test','#dictee/test');const L=nLevel(c);
-   return testIntro('dictee',c,L,()=>dicteeRound(c,null,N,dPen()),`<p class="heard">${LANGS[c].flag} ${esc(langTitle(c))} · nombres ${rangeText(nRange(L))}</p>${voiceWarning(c)}`,r=>dicteeRound(c,null,N,dPen(),undefined,r))}
+   return testIntro('dictee',c,L,()=>dicteeRound(c,null,N,dPen()),`<p class="heard">${LANGS[c].flag} ${esc(langTitle(c))} · nombres ${rangeText(nRange(L,c))}</p>${voiceWarning(c)}`,r=>dicteeRound(c,null,N,dPen(),undefined,r))}
   header('Dictée : test','#dictee');
   view().innerHTML=`<p class="sect">Choisis ta langue de combat</p><div class="list">${dLangs().map(l=>{const L=nLevel(l);
    return `<button class="item ex fight" data-go="#dictee/test/${l}"><span class="mini">${monsterSVG(L,'dictee',l)}</span><span class="tx"><b>${LANGS[l].flag} ${esc(langTitle(l))}</b><small>Niveau ${L} · ${esc(monsterName(L,'dictee',l))}${runGet('dictee',l)?' · ⚔️ combat à finir':cdOf('dictee',l)?' · 😴 fait la sieste':''}</small></span></button>`}).join('')}</div>`;
@@ -3680,7 +3692,7 @@ function home(){header('Monstres Malins','');
    if(by==='lvl')rows.sort((a,b)=>b.L-a.L);
    return `<div class="psort"><span>Trier :</span><button class="chip" data-psort="lvl" aria-pressed="${by==='lvl'}">Niveau le plus haut</button><button class="chip" data-psort="cat" aria-pressed="${by!=='lvl'}">Par matière</button></div>
   <div class="ptable"><div class="prow phead" aria-hidden="true"><span>Matière</span><span><span class="wl">Niveau</span><span class="ws">Niv.</span></span><span><span class="wl">Dernier test</span><span class="ws">Test</span></span><span><span class="wl">7 derniers jours</span><span class="ws">7 jours</span></span></div>${rows.map(({c,l,L})=>{const t=lastTest(c,l);
-   return `<button class="prow" data-go="#suivi/${c}${l?'/'+l:''}"><b>${CATS[c].icon} ${l?`<span class="wl">Dictée </span>${LANGS[l].flag} ${esc(LANGS[l].name)}<span class="wl">${l==='zh-CN'?' (zhōngwén)':''}</span>`:esc(CATS[c].name)}</b><span>${L}<span class="wl"> · ${classLevel(c,L)}</span></span><span>${t?`${t.ok}/${t.n} · <span class="wl">${whenText(t.d)}</span><span class="ws">${whenShort(t.d)}</span>`:'–'}</span><span>${minutesWeek(c,l)} min</span></button>`}).join('')}</div>`})()}
+   return `<button class="prow" data-go="#suivi/${c}${l?'/'+l:''}"><b>${CATS[c].icon} ${l?`<span class="wl">Dictée </span>${LANGS[l].flag} ${esc(LANGS[l].name)}<span class="wl">${l==='zh-CN'?' (zhōngwén)':''}</span>`:esc(CATS[c].name)}</b><span>${L}<span class="wl"> · ${classLevel(c,L,l)}</span></span><span>${t?`${t.ok}/${t.n} · <span class="wl">${whenText(t.d)}</span><span class="ws">${whenShort(t.d)}</span>`:'–'}</span><span>${minutesWeek(c,l)} min</span></button>`}).join('')}</div>`})()}
   ${(()=>{const l=cdAll();return l.length?`<div class="cdpar"><p class="sub2">😴 Monstres en sieste (un test raté : les exercices les réveillent)</p>${l.map(x=>`<div class="cdrow"><span>${CATS[x.cat].icon} ${esc(CATS[x.cat].name)}${x.lang?' '+LANGS[x.lang].flag:''} · ${esc(monsterName(x.c.L,x.cat,x.lang))} · ${x.c.ex.filter(e=>e.ok).length} / ${x.c.ex.length} exercice${x.c.ex.length>1?'s':''} : ${x.c.ex.map(e=>esc(cdLabel(x.cat,e.id)[1])+(e.ok?' ✓':'')).join(', ')}</span><button class="btn" data-wake="${esc(cdKey(x.cat,x.lang))}">⏰ Réveiller</button></div>`).join('')}</div>`:''})()}
   ${(()=>{const l=runAll();return l.length?`<div class="cdpar"><p class="sub2">⚔️ Tests quittés avant la fin (ils reprennent là où elle les a laissés)</p>${l.map(x=>`<div class="cdrow"><span>${runLine(x.cat,x.lang,x.r)}</span></div>`).join('')}</div>`:''})()}
   <div class="pbtns"><button class="btn main" data-go="#suivi">📊 Suivi détaillé</button><button class="btn" data-go="#parents">⚙️ Réglages de la dictée</button><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs</button><button class="btn" data-go="#voix">🔊 Voix</button>${SBX?`<button class="btn" id="sbxbtn">🚪 Quitter l'essai du premier lancement</button>`:`<button class="btn" data-go="#matieres">📚 Matières</button><button class="btn" data-go="#sauvegardes">💾 Sauvegardes</button><button class="btn" id="sbxbtn">🧪 Rejouer le premier lancement</button>`}</div></details>`;
@@ -3711,8 +3723,9 @@ const dBand=r=>r[1]<=50?'CP':r[1]<=1000?'CE1':'CE2'; // 2025 programme: numbers 
    CP 0-9, then CE1 10-15 and CE2 16-21 (assumed: the content marks CE1-CE2 together). Above the last range: CE2 expert. */
 const CLASS_RANGES={maths:[['CP',0,19],['CE1',20,35],['CE2',36,47]],science:[['CP',0,13],['CE1',14,23],['CE2',24,33]],geo:[['CP',0,9],['CE1',10,19],['CE2',20,29]],
  dictee:['CP','CE1','CE2'].map(k=>{const ls=NLADDER.map((r,i)=>dBand(r)===k?i:-1).filter(i=>i>=0);return [k,ls[0],ls[ls.length-1]]})};
-function classLevel(c,L){const R=CLASS_RANGES[c];if(!R)return '';const T=['débutant','avancé','expert'];
- for(const [k,a,b] of R)if(L<=b){const n=b-a+1;return k+' '+T[Math.min(2,Math.floor(Math.max(0,L-a)*3/n))]}
+// 4.58: past the last level of a subject (or of a dictation language), the subject is finished: « terminé »
+function classLevel(c,L,lang){const R=CLASS_RANGES[c];if(!R)return '';const T=['débutant','avancé','expert'];if(L>=levelsOf(c,lang))return 'programme terminé';
+ for(const [k,a,b] of R)if(L<=b){const n=b-a+1;return k+' '+T[n<3?(L>=b?2:0):Math.min(2,Math.floor(Math.max(0,L-a)*3/n))]}
  return R[R.length-1][0]+' expert'}
 function mergeStats(keys){const out={t:0,ok:0,last:'',hist:[]};keys.forEach(k=>{const s=statOf(k);out.t+=s.t;out.ok+=s.ok;out.last=(out.last+s.last).slice(-30);
  s.hist.forEach(h=>{let e=out.hist.find(x=>x.id===h.id);if(!e){e={id:h.id,t:0,ok:0};out.hist.push(e)}e.t+=h.t;e.ok+=h.ok})});out.hist.sort((a,b)=>a.id<b.id?-1:1);return out}
@@ -3747,15 +3760,15 @@ function progress(only,onlyLang){only=CATS[only]?only:null;onlyLang=only==='dict
  for(const {c,l} of units){const T=store.get(TKEY,[]).filter(x=>x.a===c&&(!l||x.lang===l)),last=T[T.length-1],key=l?c+':'+l:c,L=l?nLevel(l):level(c);
   // Glums (20 Dec 2026): each box folds and unfolds; folded by default, remembered on this device
   const op=only===c||(store.get('devoirs-local.suivi.open',[])||[]).includes(key);
-  html+=`<details class="pcat" data-cat="${key}"${op?' open':''}><summary><h2>${CATS[c].icon} ${l?`Dictée ${LANGS[l].flag} ${esc(langTitle(l))}`:esc(CATS[c].name)}</h2><span class="pcl">${classLevel(c,L)}</span><span class="fold">▾</span></summary><div class="pcb">`;
-  html+=`<div class="psum"><span>Niveau de combat <b>${L}</b> · <b>${classLevel(c,L)}</b>${l?` · nombres ${rangeText(nRange(L))}`:''}</span><span>${T.length} test${T.length>1?'s':''}${last?`, dernier ${whenText(last.d)} : ${last.ok}/${last.n} (${last.win?'réussi':'non réussi'}${last.p?`, quitté ${last.p} fois en cours`:''})`:''}</span></div>`;
+  html+=`<details class="pcat" data-cat="${key}"${op?' open':''}><summary><h2>${CATS[c].icon} ${l?`Dictée ${LANGS[l].flag} ${esc(langTitle(l))}`:esc(CATS[c].name)}</h2><span class="pcl">${classLevel(c,L,l)}</span><span class="fold">▾</span></summary><div class="pcb">`;
+  html+=`<div class="psum"><span>Niveau de combat <b>${L}</b> · <b>${classLevel(c,L,l)}</b>${l?` · nombres ${rangeText(nRange(L,l))}`:''}</span><span>${T.length} test${T.length>1?'s':''}${last?`, dernier ${whenText(last.d)} : ${last.ok}/${last.n} (${last.win?'réussi':'non réussi'}${last.p?`, quitté ${last.p} fois en cours`:''})`:''}</span></div>`;
   {const r=runGet(c,l),cut=T.filter(x=>x.p);
    if(r||cut.length)html+=`<div class="psum runsum">${r?`<span>⚔️ Test en cours : ${runLine(c,l,r)}</span>`:''}${cut.length?`<span>${cut.length} test${cut.length>1?'s':''} sur ${T.length} quitté${cut.length>1?'s':''} puis repris, ${cut.reduce((a,x)=>a+x.p,0)} sortie${cut.reduce((a,x)=>a+x.p,0)>1?'s':''} en tout (depuis le 20 décembre 2026)</span>`:''}</div>`}
   if(c==='maths'){html+=compTable(MCOMP.map(k=>{const ty=k.types.filter(t=>exList().some(e=>e.type===t));if(!ty.length)return '';
    // Glums (card, 20 Dec 2026): each exercise named with how far the Tests take it, « Compter : jusqu'à 100 · ... »
    const open=ty.filter(t=>firstLevel(t)<=L),nm=t=>(exList().find(e=>e.type===t)||{}).title||t,reached=open.map(t=>{let x=lvlText(t,maxAt(t,L))||'';const n=nm(t);if(x.toLowerCase()===n.toLowerCase())x='';x=x.replace(/^moitiés /,'');return esc(n)+(x?' : '+esc(x):'')});
    return compRow(k.t,mergeStats(ty.map(mKey)),open.length?reached.join(' · '):'Pas encore abordé dans les tests')}).join(''))}
-  if(c==='dictee')html+=compTable(compRow('Écrire les nombres en lettres',statOf(nKey(l)),`Les tests vont jusqu'à ${nRange(L)[1].toLocaleString('fr-FR')}`));
+  if(c==='dictee')html+=compTable(compRow('Écrire les nombres en lettres',statOf(nKey(l)),`Les tests vont jusqu'à ${nRange(L,l)[1].toLocaleString('fr-FR')}`));
   if(c==='geo'){html+=compTable([...new Set(geoAll().map(x=>x.kind))].map(k=>{const kl=kindLevels(k),open=kl.filter(i=>i<=L).length;
    return compRow(GKIND[k][0]+(isBonusKind(k)?' (bonus, hors programme)':''),statOf(gKey(k)),`${open?`${open} niveau${open>1?'x':''} sur ${kl.length} abordé${open>1?'s':''}`:'Pas encore abordé dans les tests'}`)}).join(''))}
   if(c==='science'){html+=compTable(sThemes().map(t=>{const lv=sLevels(t.id),open=lv.filter(x=>x<=L).length;
@@ -3926,7 +3939,7 @@ function guideNovelty(kind){const f=store.get(FTUE_KEY,null);if(!f||!f.place||!G
    the first victory, winsAt()), and the mascot then shows the wardrobe. Never for Chloé (no devoirs.ftue.place). */
 const placeNeeded=(cat,lang)=>{const f=store.get(FTUE_KEY,null);return !!(f&&f.place)&&!store.get(placeKey(cat,lang),null)&&level(cat,lang)===0};
 const GRADE_START={maths:{CP:0,CE1:20,CE2:36},dictee:{CP:0,CE1:5,CE2:12},geo:{CP:0,CE1:10,CE2:20},science:{CP:0,CE1:14,CE2:24}};
-function levelsOf(cat){return cat==='maths'?LADDER.length:cat==='dictee'?NLADDER.length:cat==='geo'?geoLevels().length:Math.max(0,...sQs().map(q=>+q.lvl||0))+1}
+function levelsOf(cat,lang){return cat==='maths'?LADDER.length:cat==='dictee'?nLad(lang).length:cat==='geo'?geoLevels().length:Math.max(0,...sQs().map(q=>+q.lvl||0))+1}
 function trialProbes(cat){const M=levelsOf(cat),g=store.get('devoirs.grade','CP')||'CP',G=GRADE_START[cat]||{CP:0},s=G[g]||0,
   nx=g==='CP'?G.CE1:g==='CE1'?G.CE2:M-1,top=TRIAL_TOP&&G[TRIAL_TOP]!=null?G[TRIAL_TOP]-1:M-1,lo=Math.max(0,s-3),hi=Math.max(lo,Math.min(M-1,top,(nx==null?M-1:nx)+2)),N=Math.min(cat==='dictee'?7:10,hi-lo+1),out=[];
  for(let k=0;k<N;k++){const L=N<2?lo:Math.round(lo+(hi-lo)*k/(N-1));if(!out.includes(L))out.push(L)}return out}
@@ -3937,7 +3950,7 @@ function trialQs(cat,lang,levels){const seen=new Set(),out=[],lv=[];const add=(q
    q=make({t:E.type,m:maxAt(E.type,L),lo:stepFloor(E.type,stepAt(E.type,L),L),s:Math.floor(Math.random()*1e9)})}
   else if(cat==='geo'){const l=geoLevels()[L];if(!l)break;q=makeGeo(gspec(l.kind,pick(l.items),L))}
   else if(cat==='science'){const p=sQs().filter(x=>+x.lvl===L);if(!p.length)break;q=makeSci(sspec(pick(p).id))}
-  else{const [a,b]=nRange(L),f=L>0?NLADDER[L-1][1]+1:a;q={k:rnd(f,b),type:'n'};q=Object.assign(q,{spec:q.k})}
+  else{const [a,b]=nRange(L,lang),f=L>0?nLad(lang)[L-1][1]+1:a;q={k:rnd(f,b),type:'n'};q=Object.assign(q,{spec:q.k})}
   if(add(q,L))break}});
  return {qs:cat==='dictee'?out.map(q=>q.k):out,levels:lv}}
 function guideTip(text,target,pose='point'){const old=$('ftip');if(old)old.remove();const tip=document.createElement('div');tip.className='ftip';tip.id='ftip';
@@ -4041,9 +4054,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.57.0";
+const APP_RELEASE="4.58.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612210213";
+const APP_VERSION="202612210223";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

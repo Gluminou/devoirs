@@ -14,7 +14,8 @@ const p = await b.newPage();
 await p.goto(pathToFileURL(resolve(root, 'index.html')).href);
 const G = await p.evaluate(() => ({
   ladder: LADDER, mathsLevels: 1 + Math.max(...Object.values(MSTEPS).flat().map(s => s[0])),
-  dicteeLevels: NLADDER.length, dicteeLangs: Object.keys(DNAMES).length,
+  dicteeLevels: Math.max(...Object.keys(DNAMES).map(l => nLad(l).length)),
+  dicteeAll: Object.keys(DNAMES).reduce((n, l) => n + nLad(l).length, 0),
   monsters: MON_HAND.length + (window.MON2 ? window.MON2.count : 0),
   have: Object.fromEntries(['maths', 'dictee', 'geo', 'science'].map(c => [c, {
     A: EQUIP[c].length, O: EQUIP[c].length, C: (SHOES[c] || []).length, R: (ROBES[c] || []).length,
@@ -24,7 +25,7 @@ const G = await p.evaluate(() => ({
 await b.close();
 
 const N = G.ladder.length, bad = [];
-const most = { maths: G.mathsLevels, dictee: G.dicteeLevels * G.dicteeLangs };
+const most = { maths: G.mathsLevels, dictee: G.dicteeAll };
 const file = process.argv[2];
 if (file) {
   const C = JSON.parse(readFileSync(file, 'utf8'));

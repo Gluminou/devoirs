@@ -20,10 +20,11 @@ const cases = {
     1005: 'one thousand and five', 2300: 'two thousand three hundred', 4321: 'four thousand three hundred and twenty-one', 10000: 'ten thousand' },
   'zh-CN': { 0: '零', 7: '七', 10: '十', 11: '十一', 20: '二十', 47: '四十七', 99: '九十九', 100: '一百',
     101: '一百零一', 110: '一百一十', 115: '一百一十五', 200: '两百', 345: '三百四十五',
-    1000: '一千', 1005: '一千零五', 1010: '一千零一十', 1050: '一千零五十', 1200: '一千两百', 2000: '两千', 3456: '三千四百五十六', 10000: '一万' }
+    1000: '一千', 1005: '一千零五', 1010: '一千零一十', 1050: '一千零五十', 1200: '一千两百', 2000: '两千', 3456: '三千四百五十六', 10000: '一万',
+    10005: '一万零五', 10010: '一万零一十', 10015: '一万零一十五', 10500: '一万零五百', 12000: '一万两千', 20000: '两万', 23456: '两万三千四百五十六', 99999: '九万九千九百九十九' }
 };
 const pinyin = { 0: 'líng', 11: 'shí yī', 47: 'sì shí qī', 100: 'yì bǎi', 101: 'yì bǎi líng yī', 200: 'liǎng bǎi',
-  1000: 'yì qiān', 1005: 'yì qiān líng wǔ', 2000: 'liǎng qiān', 10000: 'yí wàn' };
+  1000: 'yì qiān', 1005: 'yì qiān líng wǔ', 2000: 'liǎng qiān', 10000: 'yí wàn', 20000: 'liǎng wàn' };
 let bad = 0, n = 0;
 for (const [lang, list] of Object.entries(cases)) for (const [k, want] of Object.entries(list)) {
   n++; const got = N.say(+k, lang); if (got !== want) { bad++; console.error(`${lang} ${k}: "${got}", expected "${want}"`); }
@@ -45,5 +46,7 @@ for (const [k, l, t, want] of writes) { n++; if (N.accepts(k, l, t) !== want) { 
 for (let i = 0; i <= 10000; i++) for (const l of ['fr-FR', 'en-GB', 'zh-CN']) if (!N.accepts(i, l, N.say(i, l))) { bad++; console.error(`${l} ${i}: own spelling refused`); }
 // every number from 0 to 10 000 gives something, in every language
 for (let i = 0; i <= 10000; i++) for (const l of ['fr-FR', 'en-GB', 'zh-CN']) if (!N.say(i, l)) { bad++; console.error(`${l} ${i}: empty`); }
+// Chinese goes on to 99 999 (dictation with 万 wàn)
+for (let i = 10001; i <= 99999; i++) { const w = N.say(i, 'zh-CN'); if (!w || !N.accepts(i, 'zh-CN', w)) { bad++; if (bad < 20) console.error(`zh-CN ${i}: "${w}" empty or refused`); } }
 if (bad) { console.error(`\n${bad} wrong answer(s).`); process.exit(1); }
-console.log(`Numbers in words: ${n} known answers right, 0 to 10 000 complete in 3 languages.`);
+console.log(`Numbers in words: ${n} known answers right, 0 to 10 000 complete in 3 languages, Chinese to 99 999.`);

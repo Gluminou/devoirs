@@ -23,7 +23,7 @@ const C={maths:{exercises:Object.keys(GEN).map(t=>({id:t,type:t,title:t}))}};
 this.run=()=>{const bad=[];let tests=0;
  const top=Math.max(...Object.values(MSTEPS).map(st=>st[st.length-1][0]))+2;
  for(LV=0;LV<=top;LV++)for(let r=0;r<40;r++){const qs=buildTest(LV);tests++;const keys=qs.map(qKey);if(new Set(keys).size!==keys.length)bad.push('maths level '+LV+': '+keys.filter((k,i)=>keys.indexOf(k)!==i).join(', '));if(qs.length<TEST_N)bad.push('maths level '+LV+': only '+qs.length+' questions')}
- for(LV=0;LV<NLADDER.length;LV++)for(let r=0;r<40;r++){const ns=dicteeNumbers('fr-FR',null,TEST_N);tests++;if(new Set(ns).size!==ns.length)bad.push('dictation level '+LV+': a number twice')}
+ for(const lg of ['fr-FR','zh-CN'])for(LV=0;LV<nLad(lg).length;LV++)for(let r=0;r<40;r++){const ns=dicteeNumbers(lg,null,TEST_N);tests++;if(new Set(ns).size!==ns.length)bad.push('dictation '+lg+' level '+LV+': a number twice')}
  return {bad,tests}};`;
 const ctx = {}; vm.createContext(ctx); vm.runInContext(code.replace('const C=', 'var C='), ctx);
 const { bad, tests } = ctx.run();
