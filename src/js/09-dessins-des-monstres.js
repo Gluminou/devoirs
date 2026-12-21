@@ -24,6 +24,10 @@ const ROMAN=['II','III','IV','V','VI','VII','VIII','IX','X','XI'];
 // (BEAST, MNAMES) take the places of MON_HAND, the monsters of monsters.js (window.MON2) fill the others in their order.
 // After the 48th, the last one comes back with another colour and a number. Without monsters.js: the ten, then variants.
 const MON_HAND=[0,2,5,10,14,19,24,30,37,45];
+// 4.111 (backlog CON-18, Glums 21/12): the maths have 52 levels, so 4 more monsters, drawn by AI (art/mon/maths-48 to 51).
+// They come before the emperor, who stays the last one (level 51); monTotal = the monsters of a subject.
+const MON_EXTRA={maths:4},MON_XNAMES={maths:['Pyramidor','Grand Quadrillor','Prince Périmètre','Archiduc Abaque']};
+const monTotal=cat=>LADDER.length+(MON_EXTRA[cat]||0);
 function monSrc(L){const M=window.MON2;if(!M)return{h:Math.min(L,9),more:Math.max(0,L-9)};
  const last=MON_HAND.length+M.count-1,more=Math.max(0,L-last);L=Math.min(L,last);
  const h=MON_HAND.indexOf(L);return h>=0?{h,more}:{g:L-MON_HAND.filter(x=>x<L).length,more}}
@@ -31,6 +35,7 @@ function monSrc(L){const M=window.MON2;if(!M)return{h:Math.min(L,9),more:Math.ma
 // family of their dictation language
 const monTr=x=>{const d=((window.I18N||{}).monsters||{})[UIL];return d&&d[x]||x};
 const monsterName=(L,cat,lang)=>{if(cat==='lecture'&&window.LECT){const m=LECT.MON,x=L-(m.length-1);return monTr(m[Math.min(L,m.length-1)])+(x>0?' '+ROMAN[Math.min(x-1,9)]:'')}
+ const X=MON_EXTRA[cat],E=LADDER.length-1;if(X&&L>=E){if(L<E+X)return monTr(MON_XNAMES[cat][L-E]);L-=X}
  const r=monSrc(L),M=window.MON2,more=r.more?' '+ROMAN[Math.min(r.more-1,9)]:'';
  if(r.g!=null){const n=M.names[cat==='dictee'&&lang?dlc(lang):cat]||M.names[cat]||M.names.maths;return monTr(n[r.g])+more}
  const n=cat==='dictee'&&lang?DNAMES[dlc(lang)]:(MNAMES[cat]||MNAMES.maths);return monTr(n[r.h])+more};
