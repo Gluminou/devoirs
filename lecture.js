@@ -383,11 +383,12 @@ const FR={code:'fr-FR',steps:FR_STEPS,words:FR_WORDS,sp:' ',
  sent:(a,rel,b)=>(frDet(a,1)+a.w+' est '+(rel==='on'?'sur':'sous')+' '+frDet(b)+b.w+'.').split(' ').map(t=>({t})),
  sentences:frSentences};
 
-/* ---------- English: Letters and Sounds (Glums' choice) ---------- */
+/* ---------- English: Little Wandle Letters and Sounds Revised (a DfE-validated phonics programme, Glums 21 Dec:
+   follow each country's official programme) ---------- */
+// Reception autumn 1 and 2 (phase 2), spring (phase 3), summer (phase 4), then Year 1 (phase 5).
 const EN_STEPS=[
- {n:'s a t p i n m d'},{n:'g o c k ck'},{n:'e u r'},{n:'h b f ff l ll ss'},{n:'j v w x y z zz qu'},
- {n:'ch sh th ng'},{n:'ai ee igh oa oo'},{n:'ar or ur ow oi ear air er'},{n:'phase 4 : st, fr, nd…'},{n:'phase 5 : ay ou ie ea oy ir, a-e i-e o-e'}];
-// '# step' then one word a line: word | emoji | a (on or under something) or s (a thing to be on or under)
+ {n:'s a t p i n m d'},{n:'g o c k ck e u r'},{n:'h b f l'},{n:'ff ll ss j v w x'},{n:'y z zz qu ch sh th ng nk'},
+ {n:'ai ee igh oa oo'},{n:'ar or ur ow oi ear air er'},{n:'phase 4 : st, fr, nd…'},{n:'Year 1 : ay ou oy ea ir ie'},{n:'Year 1 : a-e i-e o-e u-e ew aw wh ph'}];
 const EN_WORDS=(()=>{let k=-1;return `# 0
 map|🗺️
 pan|🍳
@@ -403,7 +404,6 @@ pig|🐷|a
 cap|🧢
 sock|🧦
 tick|✔️
-# 2
 sun|☀️
 nut|🥜
 cup|🥤
@@ -417,7 +417,7 @@ rock|🪨|s
 net|🥅
 mug|☕
 rocket|🚀|s
-# 3
+# 2
 hat|👒
 bat|🦇|a
 bed|🛏️|s
@@ -425,26 +425,26 @@ bus|🚌|s
 bag|👜
 leg|🦵
 log|🪵|s
-bell|🔔
-doll|🪆
 hen|🐔|a
 hut|🛖|s
 bin|🗑️|s
-kiss|💋
 hippo|🦛|a
 lemon|🍋
 rabbit|🐰|a
-# 4
+# 3
+bell|🔔
+doll|🪆
+kiss|💋
 jug|🫗
 van|🚐|s
 web|🕸️
 box|📦|s
 fox|🦊|a
-yak|🐃|a
 jet|✈️|s
-yo-yo|🪀
 taxi|🚕|s
-# 5
+# 4
+yak|🐃|a
+yo-yo|🪀
 chips|🍟
 chick|🐤|a
 ship|🚢|s
@@ -457,7 +457,7 @@ king|🤴|a
 wing|🪽
 cash|💵
 chess|♟️
-# 6
+# 5
 rain|🌧️
 nail|💅
 bee|🐝|a
@@ -475,7 +475,7 @@ book|📖
 cook|🧑‍🍳|a
 hook|🪝
 tooth|🦷
-# 7
+# 6
 car|🚗|s
 jar|🫙
 fork|🍴
@@ -496,7 +496,7 @@ popcorn|🍿
 shark|🦈|a
 church|⛪|s
 torch|🔦
-# 8
+# 7
 frog|🐸|a
 crab|🦀|a
 drum|🥁|s
@@ -521,7 +521,7 @@ swim|🏊
 sled|🛷|s
 tractor|🚜|s
 scarf|🧣
-# 9
+# 8
 house|🏠|s
 mouse|🐭|a
 cloud|☁️|s
@@ -534,6 +534,9 @@ boy|👦|a
 bird|🐦|a
 shirt|👕
 girl|👧|a
+crayon|🖍️
+mouth|👄
+# 9
 whale|🐳|a
 phone|📱
 screw|🔩
@@ -550,91 +553,101 @@ skate|⛸️
 grapes|🍇
 saw|🪚
 paw|🐾
-dolphin|🐬|a
-crayon|🖍️
-mouth|👄`.split('\n').flatMap(l=>{if(l[0]==='#'){k=+l.slice(1);return[]}const[w,e,r]=l.split('|');return[{w,e,a:r==='a',s:r==='s',k,p:w}]})})();
-// Sentences to put back in order, decodable at their step (tricky words: the, to, I, no, go, into from the start;
-// he she we me be was you they all are my her from phase 3; said have like so do some come were there little one
-// when out what from phase 4).
+dolphin|🐬|a`.split('\n').flatMap(l=>{if(l[0]==='#'){k=+l.slice(1);return[]}const[w,e,r]=l.split('|');return[{w,e,a:r==='a',s:r==='s',k,p:w}]})})();
+// Sentences to put back in order, decodable at their step (tricky words as in Little Wandle: is, I, the from the
+// start; as, and, has, his, her, go, no, to, into, she, he, of, we, me, be in autumn 2; was, you, they, my, by, all,
+// are in spring; said, so, have, like, some, come, do, were, here, little, there, when, what, one, out in summer).
 const EN_SENT=`0|Sam is sad.|I tap the tin.|Dad and Pam sit.|I sit in a pit.|Tim and Sid nap.|Pip is mad at Dad.
-1|The cat is on a mat.|Dad got a big dog.|I can pat the pig.|Go and pat the cat.|The dog sat on a sock.|Tom can kick it.
-2|The duck can run.|Mum got a red cup.|The rat is in the mud.|I got ten eggs.|Pop the pen in a cup.|The rocket is red.
-3|The hen is in the hut.|Dad has a big red bus.|Kim fell off the bed.|A bat can fit in a bag.|Ben had a doll and a bell.|Get the lemon in the bag.
-4|The fox is in the box.|A yak can get wet.|Jim has a red van.|Zak can zip up the bag.|The jet is quick.|Get the jug and the cup.
-5|The chick is on the ship.|I can sing a song.|The king has a ring.|I had chips with fish.|This shell is thin.|The fish is in the bath.
-6|The goat is in the rain.|She can see the moon.|We are all in the boat.|My feet are wet.|He has a book and a coat.|You can see the sheep.
-7|The cow is on the farm.|The owl sat on the chair.|Her hair is long.|My car is in the park.|I can hear a horn.|They are in the garden.
-8|The frog is in the pond.|I like the little star.|Come and swim in the pond.|What is in the tent?|There is a crab on the sand.|We have some sweets.
-9|The snake is in the cake.|A mouse is in my house.|The boy has a toy kite.|I like to ride my bike.|Can you see the whale?|The girl has a pink shirt.`
+1|The cat is on a mat.|Dad got a big dog.|I can pat the pig.|Go and pat the cat.|The dog sat on a sock.|Tom can kick it.|The duck can run.|Mum got a red cup.|The rat is in the mud.|I got ten eggs.|Pop the pen in a cup.|The rocket is red.
+2|The hen is in the hut.|Dad has a big red bus.|A bat can fit in a bag.|Get the lemon in the bag.
+3|Kim fell off the bed.|Ben had a doll and a bell.|The fox is in the box.|Jim has a red van.|Get the jug and the cup.
+4|A yak can get wet.|Zak can zip up the bag.|The jet is quick.|The chick is on the ship.|I can sing a song.|The king has a ring.|I had chips with fish.|This shell is thin.|The fish is in the bath.
+5|The goat is in the rain.|She can see the moon.|We are all in the boat.|My feet are wet.|He has a book and a coat.|You can see the sheep.
+6|The cow is on the farm.|The owl sat on the chair.|Her hair is long.|My car is in the park.|I can hear a horn.|They are in the garden.
+7|The frog is in the pond.|I like the little star.|Come and swim in the pond.|What is in the tent?|There is a crab on the sand.|We have some sweets.
+8|The boy has a toy.|I can see a bird in the tree.|The girl has a pie.|My shirt is red.|A mouse is in my house.|The girl has a pink shirt.
+9|The snake is in the cake.|The boy has a toy kite.|I like to ride my bike.|Can you see the whale?`
  .split('\n').flatMap(l=>{const[k,...s]=l.split('|');return s.map(x=>({w:x.split(' ').map(t=>({t})),k:+k,p:x}))});
 const EN={code:'en-GB',steps:EN_STEPS,words:EN_WORDS,sp:' ',
  word:x=>esc(x.w),tok:t=>esc(t.t),plain:t=>t,
- rels:k=>k>=7?['on','under']:['on'], // under needs er
+ rels:k=>k>=6?['on','under']:['on'], // under needs er
  sent:(a,rel,b)=>`The ${a.w} is ${rel} the ${b.w}.`.split(' ').map(t=>({t})),
  sentences:()=>EN_SENT};
 
-/* ---------- Mandarin: pictographs first, then her first words (Glums' choice) ---------- */
-const ZH_STEPS=[{n:'premiers pictogrammes'},{n:'la nature'},{n:'les animaux'},{n:'le corps et la maison'},{n:'mes premiers mots'},
- {n:'fleurs, étoiles et livres'},{n:'encore des animaux'},{n:'la maison et les voyages'}];
+/* ---------- Mandarin: the order of the national first-grade textbook (统编版 一年级上册, 2024 edition: 识字 lessons
+   1 to 7 first, then the reading units), Glums 21 Dec: follow each country's official programme. Pictographs come
+   first in the textbook too. Steps 4 to 7 gather the picturable first-grade words of the reading units. ---------- */
+const ZH_STEPS=[{n:'leçons 1 à 3 : les gens et le corps'},{n:'leçon 4 : la nature'},{n:'leçons 5 et 6 : le temps, les plantes'},
+ {n:'leçon 7 : le cartable'},{n:'les saisons : les animaux'},{n:"l'école et la famille"},{n:'animaux et voyages'},{n:'la maison'}];
 // '# step' then: characters | pinyin | emoji | a or s (as in English) | look (words with the same look make the traps)
 const ZH_WORDS=(()=>{let k=-1;return `# 0
 人|rén|🧍|a|person
 口|kǒu|👄||box
-山|shān|⛰️|s|tri
-水|shuǐ|💧||water
-火|huǒ|🔥||water
-日|rì|☀️||box
-# 1
-月|yuè|🌙|s|box
-木|mù|🌳|s|tree
+耳|ěr|👂||box
 目|mù|👁️||box
 手|shǒu|✋||horn
+足|zú|🦶||box
+# 1
+日|rì|☀️||box
+月|yuè|🌙|s|box
+山|shān|⛰️|s|tri
+川|chuān|🏞️|s|tri
+水|shuǐ|💧||water
+火|huǒ|🔥||water
 田|tián|🌾||box
-雨|yǔ|🌧️||water
-石|shí|🪨|s|tri
+禾|hé|🌱||tree
 # 2
+云|yún|☁️|s|tri
+雨|yǔ|🌧️||water
+风|fēng|🌬️||person
+花|huā|🌸||grass
+鸟|niǎo|🐦|a|bird
+虫|chóng|🐛|a|box
+木|mù|🌳|s|tree
+林|lín|🌲|s|tree
+心|xīn|❤️||water
+# 3
+刀|dāo|🔪||person
+尺|chǐ|📏||person
+笔|bǐ|✏️||grass
+书|shū|📖|s|book
+书包|shūbāo|🎒|s|book
+米|mǐ|🍚||tree
+门|mén|🚪|s|door
+# 4
 鱼|yú|🐟|a|bird
+鸡|jī|🐔|a|bird
+鸭|yā|🦆|a|bird
+狗|gǒu|🐶|a|dog
+猫|māo|🐱|a|dog
 马|mǎ|🐴|a|bird
 牛|niú|🐮|a|horn
 羊|yáng|🐑|a|horn
-鸟|niǎo|🐦|a|bird
-虫|chóng|🐛|a|box
-# 3
-耳|ěr|👂||box
-心|xīn|❤️||water
-门|mén|🚪|s|door
-车|chē|🚗|s|door
-刀|dāo|🔪||person
-米|mǐ|🍚||tree
-# 4
-猫|māo|🐱|a|dog
-狗|gǒu|🐶|a|dog
-苹果|píngguǒ|🍎||fruit
-妈妈|māma|👩|a|ma
-爸爸|bàba|👨|a|ma
+草|cǎo|🌿||grass
+雪|xuě|❄️||water
+星|xīng|⭐||box
+石|shí|🪨|s|tri
+# 5
 老师|lǎoshī|🧑‍🏫|a|old
 学校|xuéxiào|🏫|s|school
+医院|yīyuàn|🏥|s|school
 朋友|péngyǒu|🧑‍🤝‍🧑||ma
+妈妈|māma|👩|a|ma
+爸爸|bàba|👨|a|ma
 你好|nǐ hǎo|👋||hi
 谢谢|xièxie|🙏||hi
 红色|hóngsè|🟥||hi
-# 5
-花|huā|🌸||grass
-草|cǎo|🌿||grass
-云|yún|☁️|s|tri
-星|xīng|⭐||box
-书|shū|📖|s|book
+苹果|píngguǒ|🍎||fruit
 球|qiú|⚽|s|book
 # 6
-鸡|jī|🐔|a|bird
-鸭|yā|🦆|a|bird
 兔|tù|🐰|a|bird
 熊猫|xióngmāo|🐼|a|dog
 老虎|lǎohǔ|🐯|a|old
 猴子|hóuzi|🐒|a|dog
-# 7
-飞机|fēijī|✈️|s|fly
+车|chē|🚗|s|door
 船|chuán|🚢|s|fly
+飞机|fēijī|✈️|s|fly
+# 7
 房子|fángzi|🏠|s|house
 床|chuáng|🛏️|s|house
 椅子|yǐzi|🪑|s|tree
@@ -642,23 +655,25 @@ const ZH_WORDS=(()=>{let k=-1;return `# 0
 蛋|dàn|🥚||egg
 面包|miànbāo|🍞||egg`.split('\n').flatMap(l=>{if(l[0]==='#'){k=+l.slice(1);return[]}const[w,py,e,r,v]=l.split('|');return[{w,py,e,a:r==='a',s:r==='s',v,k,p:w}]})})();
 // Little words of the sentences, with the step where they first come (their pinyin shows while they are new).
-const ZH_FUNC={'我':['wǒ',2],'是':['shì',2],'有':['yǒu',2],'在':['zài',2],'上':['shàng',2],'很':['hěn',2],'大':['dà',2],
- '下':['xià',3],'小':['xiǎo',3],'吃':['chī',3],'的':['de',3],'爱':['ài',4],'好':['hǎo',4],'红':['hóng',4],'看':['kàn',5],'天':['tiān',5]};
+const ZH_FUNC={'我':['wǒ',0],'上':['shàng',0],'下':['xià',0],'天':['tiān',0],'是':['shì',1],'有':['yǒu',1],'在':['zài',1],
+ '很':['hěn',2],'大':['dà',2],'小':['xiǎo',2],'红':['hóng',2],'吃':['chī',3],'的':['de',3],'爱':['ài',4],'好':['hǎo',4],'看':['kàn',4]};
 const zhTok=t=>{const x=ZH_WORDS.find(w=>w.w===t);if(x)return{t,py:x.py,k:x.k};const f=ZH_FUNC[t];return f?{t,py:f[0],k:f[1]}:{t,k:0}};
-const ZH_SENT=`2|我 有 鱼|牛 在 山 上|鸟 在 木 上|我 是 人|羊 很 大|马 在 山 上
+const ZH_SENT=`1|我 有 手|人 在 山 上|我 是 人|日 在 山 上|水 在 田 上
+2|鸟 在 木 上|虫 在 花 上|云 在 山 上|林 很 大
+4|我 有 鱼|牛 在 山 上|羊 很 大|马 在 山 上
 3|我 有 车|我 吃 米|虫 在 门 下|我 的 手 很 小|马 在 车 下|牛 在 车 上
 4|我 爱 妈妈|爸爸 有 狗|猫 在 学校|我 有 朋友|我 吃 苹果|我 的 老师 很 好
 5|我 看 书|猫 在 草 上|天 上 有 云|我 有 球|花 很 红|天 上 有 星
 6|熊猫 吃 草|兔 在 花 下|猴子 在 木 上|老虎 很 大|鸡 吃 米|鸭 在 水 上
 7|我 的 床 很 小|船 在 水 上|飞机 在 天 上|我 吃 蛋|爸爸 吃 面包|猫 在 椅子 下`
- .split('\n').flatMap(l=>{const[k,...s]=l.split('|');return s.map(x=>({w:x.split(' ').map(zhTok),k:+k,p:x.replace(/ /g,'')}))});
+ .split('\n').flatMap(l=>{const[,...s]=l.split('|');return s.map(x=>{const w=x.split(' ').map(zhTok);return{w,k:Math.max(...w.map(t=>t.k)),p:x.replace(/ /g,'')}})});
 // pinyin above a word while it is new: at its own step and the next one (Glums: « au début, puis masqué »)
 const ruby=(t,py,kw,k)=>py&&k-kw<=1?`<ruby>${esc(t)}<rt>${esc(py)}</rt></ruby>`:esc(t);
 // Glums 2026-12-21: putting a Chinese sentence back in order is too hard at her level, so not offered yet.
 const ZH={code:'zh-CN',steps:ZH_STEPS,words:ZH_WORDS,sp:'',han:1,no:['ordre'],
  word:(x,k)=>ruby(x.w,x.py,x.k,k),tok:(t,k)=>ruby(t.t,t.py,t.k,k),plain:t=>t,
  like:(a,b)=>(a.v&&a.v===b.v?3:0)+([...a.w].some(c=>b.w.includes(c))?2:0)+(a.w.length===b.w.length?1:0),
- rels:k=>k>=3?['on','under']:['on'],
+ rels:k=>k>=1?['on','under']:['on'],
  sent:(a,rel,b)=>[{t:a.w,py:a.py,k:a.k},zhTok('在'),{t:b.w,py:b.py,k:b.k},zhTok(rel==='on'?'上':'下')],
  sentences:()=>ZH_SENT};
 
@@ -675,9 +690,14 @@ function like(a,b){let p=0,q=0;while(p<a.length&&a[p]===b[p])p++;while(q<a.lengt
 function traps(pk,t,pool,n){const c=pool.filter(x=>x!==t&&x.e!==t.e).map(x=>({x,v:(pk.like?pk.like(t,x):like(t.p,x.p))+Math.random()*1.2})).sort((u,v)=>v.v-u.v);
  return shuffle(c.slice(0,n+2)).slice(0,n).map(o=>o.x)}
 
+// Word pictures drawn in the game's style (art/lw/<code points>.webp, Glums 21 Dec): LW lists the drawn ones, written by
+// the image script; an emoji with no drawing shows as itself.
+const LW=new Set(["1f344", "1f34a", "1f353", "1f35a", "1f366", "1f3aa", "1f3ca", "1f3d4", "1f400", "1f43a", "1f441", "1f44d", "1f475", "1f577", "1f6b2", "1f6cf", "1f992", "1f999", "1f9c0", "1f9da", "1f9f1", "1f9f5", "2600", "2702", "2744"]),LW_V='1';
+const lwKey=e=>[...String(e)].filter(c=>c!=='\ufe0f').map(c=>c.codePointAt(0).toString(16)).join('-');
+const pe=e=>LW.has(lwKey(e))?`<img class="lwi" src="art/lw/${lwKey(e)}.webp?v=${LW_V}" alt="" draggable="false">`:e;
 // The picture of « A on B »: A small over B; « A under B »: B over A small.
 const scene=(top,bot)=>`<span class="lscene"><span class="t">${top}</span><span class="u">${bot}</span></span>`;
-const pic=(a,rel,b)=>rel==='on'?scene(`<i class="sm">${a.e}</i>`,b.e):scene(b.e,`<i class="sm">${a.e}</i>`);
+const pic=(a,rel,b)=>rel==='on'?scene(`<i class="sm">${pe(a.e)}</i>`,pe(b.e)):scene(pe(b.e),`<i class="sm">${pe(a.e)}</i>`);
 
 const EX=[
  {id:'mot-image',icon:'🖼️',title:()=>tt('Lis le mot, trouve l\'image'),say:()=>tt('Lis le mot dans ta tête, puis touche la bonne image.')},
@@ -741,6 +761,7 @@ const CSS=`.lword{font-family:var(--display);font-weight:700;font-size:clamp(46p
 .lpics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:min(820px,100%);margin:0 auto}@media (max-width:620px){.lpics{grid-template-columns:repeat(2,1fr);width:min(420px,100%)}}
 .lpic{border:3px solid var(--line);background:var(--paper);border-radius:22px;font-size:clamp(50px,14vw,86px);line-height:1;padding:14px 0;min-height:118px;display:flex;align-items:center;justify-content:center}
 .lpic.ok{border-color:var(--ok);box-shadow:0 0 0 5px color-mix(in srgb,var(--ok) 35%,transparent)}.lpic.no{border-color:var(--bad);opacity:.55}
+.lwi{width:1.15em;height:1.15em;object-fit:contain;vertical-align:middle;-webkit-user-drag:none;user-select:none}
 .lscene{display:inline-flex;flex-direction:column;align-items:center;line-height:.95}.lscene .sm{font-style:normal;font-size:.62em}.lscene .t,.lscene .u{display:block}
 .lpics.sc .lpic{font-size:clamp(44px,11vw,72px)}
 .lwords{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(720px,100%);margin:0 auto}
@@ -797,8 +818,8 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
  const top=q=>`${dots()}<div class="lconsigne"><span>${esc(exOfQ(q).say())}</span><button class="btn" id="lsay" aria-label="${esc(tt('Réécouter la consigne'))}">🔊</button></div>`;
  const draw=()=>{locked=false;const q=qs[i],id=q.id;let h='';
-  if(id==='mot-image')h=`<div class="lword">${pk.word(q.t,k)}</div><div class="lpics">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${o.e}</button>`).join('')}</div>`;
-  else if(id==='image-mot')h=`<div class="lbig" aria-hidden="true">${q.t.e}</div><div class="lwords">${q.opts.map((o,j)=>`<button class="gc" data-j="${j}"><span>${pk.word(o,k)}</span></button>`).join('')}</div>`;
+  if(id==='mot-image')h=`<div class="lword">${pk.word(q.t,k)}</div><div class="lpics">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${pe(o.e)}</button>`).join('')}</div>`;
+  else if(id==='image-mot')h=`<div class="lbig" aria-hidden="true">${pe(q.t.e)}</div><div class="lwords">${q.opts.map((o,j)=>`<button class="gc" data-j="${j}"><span>${pk.word(o,k)}</span></button>`).join('')}</div>`;
   else if(id==='phrase-image')h=`<div class="lsent">${sent(q.s)}</div><div class="lpics sc">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${o.h}</button>`).join('')}</div>`;
   else h=`<div class="lline" id="lline"></div><div class="lbank">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}">${tk(q.w)(o.x)}</button>`).join('')}</div>
    <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${tt('Retirer le dernier mot')}</button><button class="btn main big" id="lok" disabled>${tt('Valider ✓')}</button></div>`;
