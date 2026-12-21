@@ -9,7 +9,8 @@
 // and its own builders (geography, science, maths problems, rewards, monsters, word lists,
 // reading, numbers in words) are run to list what speak() would say; the key is the page's own
 // voxKey(). Only missing clips are recorded; clips no text needs any more are deleted.
-// --dry lists and counts without recording.
+// --dry lists and counts without recording. --only=fr-FR,zh-CN records (and prunes) those languages only, when
+// another language is being recorded elsewhere; voix/index.json lists only clips that exist.
 //
 // Google key: in Claude's environment the proxy adds it (network secret for
 // texttospeech.googleapis.com). Elsewhere, set GOOGLE_TTS_KEY.
@@ -21,6 +22,7 @@ import { spawnSync } from 'node:child_process';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2), dry = args.includes('--dry');
+const only = ((args.find(a => a.startsWith('--only=')) || '').slice(7)).split(',').filter(Boolean);
 const contentPath = args.find(a => !a.startsWith('--'));
 if (!contentPath) { console.error('usage: node tools/voix.mjs <content.json> [--dry]'); process.exit(1); }
 const content = readFileSync(contentPath, 'utf8');
@@ -112,7 +114,7 @@ for (const [lang, t, src, key] of list) {
 let missing = [];
 for (const lang of Object.keys(want)) for (const [key, x] of want[lang]) {
   const f = join(root, 'voix', DIR[lang], key + '.mp3');
-  if (!existsSync(f)) missing.push({ lang, key, ...x, f });
+  if (!existsSync(f) && (!only.length || only.includes(lang))) missing.push({ lang, key, ...x, f });
 }
 const total = Object.values(want).reduce((a, m) => a + m.size, 0);
 console.log(`${total} clips (${Object.entries(want).map(([l, m]) => l + ' ' + m.size).join(', ')}), ${chars} characters; ${missing.length} to record (${missing.reduce((a, x) => a + [...x.src].length, 0)} characters).`);
@@ -154,7 +156,8 @@ await Promise.all(Array.from({ length: 3 }, async () => {
 // free check: a clip much too short or too long for its text is suspicious (32 kbit/s mp3: 4000 bytes a second)
 const odd = [];
 for (const lang of Object.keys(want)) for (const [key, x] of want[lang]) {
-  const sec = statSync(join(root, 'voix', DIR[lang], key + '.mp3')).size / 4000, n = [...x.src].length;
+  const cf = join(root, 'voix', DIR[lang], key + '.mp3'); if (!existsSync(cf)) continue;
+  const sec = statSync(cf).size / 4000, n = [...x.src].length;
   const lo = /^zh/.test(lang) ? n * 0.12 : n * 0.03, hi = (/^zh/.test(lang) ? n * 0.6 : n * 0.2) + 3;
   if (sec < Math.min(lo, 0.3) || sec > hi) odd.push(`${lang} ${key} ${sec.toFixed(1)} s "${x.src}"`);
 }
@@ -164,6 +167,8 @@ if (odd.length) console.log(`check by ear (${odd.length}):\n` + odd.join('\n'));
 const index = { id: ID, voice: `Chirp 3 HD ${VOICE}` };
 for (const lang of Object.keys(DIR)) { const d = DIR[lang]; if (want[lang]) index[d] = [...want[lang].keys()].sort().join(' ');
   const dir = join(root, 'voix', d); if (!existsSync(dir)) continue;
+  if (want[lang]) index[d] = [...want[lang].keys()].filter(k => existsSync(join(dir, k + '.mp3'))).sort().join(' ');
+  if (only.length && !only.includes(lang)) continue;
   let gone = 0; for (const f of readdirSync(dir)) if (f.endsWith('.mp3') && !(want[lang] && want[lang].has(f.slice(0, -4)))) { unlinkSync(join(dir, f)); gone++; }
   if (gone) console.log(`${d}: ${gone} clips no longer needed, deleted`); }
 writeFileSync(join(root, 'voix', 'index.json'), JSON.stringify(index) + '\n');
