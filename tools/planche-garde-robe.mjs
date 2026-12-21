@@ -8,7 +8,7 @@
 //                 dos            chaque objet du dos sur les 7 coiffures, fille puis garçon
 //                 A/B            chaque objet de la place A (colonnes) avec chaque objet de la place B (lignes),
 //                                sur la fille aux cheveux longs puis le garçon à la brosse (ex. head/face, back/body)
-//                 robe/A         chaque robe (lignes) avec chaque objet de la place A (colonnes), fille seulement
+//                 robe/A         chaque robe (lignes) avec chaque objet de la place A (colonnes), fille puis garçon
 //   places        head face neck body back lhand rhand (et robe, shoes à gauche du /)
 //   --sortie D    dossier des images (défaut : /tmp/planches)
 //   --lignes N    lignes par image (défaut : 8)
@@ -73,7 +73,7 @@ const specs = await page.evaluate(noms => {
       return { nom, cols: items(s).map(col), rows: ['f', 'm'].flatMap(g => HAIRS.map(h => ({ label: `${h} ${g === 'f' ? 'fille' : 'garçon'}`, av: { hair: h, genre: g } }))) };
     }
     const [a, b] = nom.split('/');
-    if (a === 'robe') return { nom, cols: items(b).map(col), rows: robes().map(r => ({ label: r.n, av: { hair: 'long', genre: 'f' }, outfit: { robe: r } })) };
+    if (a === 'robe') return { nom, cols: items(b).map(col), rows: qui.flatMap(([g, h]) => robes().map(r => ({ label: `${r.n} (${g === 'f' ? 'fille' : 'garçon'})`, av: { hair: h, genre: g }, outfit: { robe: r } }))) };
     return { nom, cols: items(a).map(col), rows: qui.flatMap(([g, h]) => items(b).map(x => ({ label: `${x.n} (${g === 'f' ? 'fille' : 'garçon'})`, av: { hair: h, genre: g }, outfit: { [b]: x } }))) };
   });
 }, opt.planches);
