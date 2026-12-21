@@ -1,5 +1,14 @@
 [
   {
+    "version": "4.100.0",
+    "date": "2026-12-21",
+    "notes": [
+      "Le « VS » avant un combat ne cache plus le familier",
+      "Mon album : jusqu'à 35 stickers par page (avant : 20)",
+      "Espace parents : la Lecture montre aussi son niveau de classe, pour chaque langue (CP débutant, Reception, Year 1…)"
+    ]
+  },
+  {
     "version": "4.99.0",
     "date": "2026-12-21",
     "notes": [

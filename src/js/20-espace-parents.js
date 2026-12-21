@@ -16,12 +16,18 @@ const dBand=r=>r[1]<=50?'CP':r[1]<=1000?'CE1':'CE2'; // 2025 programme: numbers 
    CE1 14-23 and CE2 24-33 (demanding questions to come; Glums chose on cards, her level and objects kept); geography
    CP 0-9, then CE1 10-15 and CE2 16-21 (assumed: the content marks CE1-CE2 together). Above the last range: CE2 expert. */
 const CLASS_RANGES={maths:[['CP',0,19],['CE1',20,35],['CE2',36,47]],science:[['CP',0,13],['CE1',14,23],['CE2',24,33]],geo:[['CP',0,9],['CE1',10,19],['CE2',20,29]],
- dictee:['CP','CE1','CE2'].map(k=>{const ls=NLADDER.map((r,i)=>dBand(r)===k?i:-1).filter(i=>i>=0);return [k,ls[0],ls[ls.length-1]]})};
+ dictee:['CP','CE1','CE2'].map(k=>{const ls=NLADDER.map((r,i)=>dBand(r)===k?i:-1).filter(i=>i>=0);return [k,ls[0],ls[ls.length-1]]}),
+ // 4.100 (backlog CON-10): Lecture, per language, on each country's official programme. A 4th entry [a,b] gives the
+ // first levels of « avancé » and « expert » when the thirds would not follow the programme.
+ // French: the CP of the official guide (lecture.js FR_STEPS), débutant = periods 1-2 (levels 0-12), avancé = period 3
+ // (13-21), expert = periods 4-5 (22-34). English: Letters and Sounds, phases 2 to 4 are Reception (levels 0-4 phase 2,
+ // 5-7 phase 3, 8 phase 4), phase 5 is Year 1 (level 9). Chinese: the first characters of 一年级 (grade 1, the CP's age).
+ lecture:{'fr-FR':[['CP',0,34,[13,22]]],'en-GB':[['Reception',0,8,[5,8]],['Year 1',9,9,[99,99]]],'zh-CN':[['CP',0,7]]}};
 // 4.58: past the last level of a subject (or of a dictation language), the subject is finished: « terminé »
 // (classes and parts shown in the app's language: CP = Year 2 in England, 一年级 in China, by age)
-const CLASS_NAME=k=>k==='CP'?tt('CP'):k==='CE1'?tt('CE1'):k==='CE2'?tt('CE2'):k;
-function classLevel(c,L,lang){const R=CLASS_RANGES[c];if(!R)return '';const T=[tt('débutant'),tt('avancé'),tt('expert')];if(L>=levelsOf(c,lang))return tt('programme terminé');
- for(const [k,a,b] of R)if(L<=b){const n=b-a+1;return CLASS_NAME(k)+' '+T[n<3?(L>=b?2:0):Math.min(2,Math.floor(Math.max(0,L-a)*3/n))]}
+const CLASS_NAME=k=>k==='CP'?tt('CP'):k==='CE1'?tt('CE1'):k==='CE2'?tt('CE2'):k==='Reception'?tt('Reception|année d’école en Angleterre'):k==='Year 1'?tt('Year 1|année d’école en Angleterre'):k;
+function classLevel(c,L,lang){let R=CLASS_RANGES[c];if(R&&!Array.isArray(R))R=R[lang]||R[Object.keys(R)[0]];if(!R)return '';const T=[tt('débutant'),tt('avancé'),tt('expert')];if(L>=levelsOf(c,lang))return tt('programme terminé');
+ for(const [k,a,b,cut] of R)if(L<=b){const n=b-a+1;return CLASS_NAME(k)+' '+T[cut?(L>=cut[1]?2:L>=cut[0]?1:0):n<3?(L>=b?2:0):Math.min(2,Math.floor(Math.max(0,L-a)*3/n))]}
  return CLASS_NAME(R[R.length-1][0])+' '+T[2]}
 function mergeStats(keys){const out={t:0,ok:0,last:'',hist:[]};keys.forEach(k=>{const s=statOf(k);out.t+=s.t;out.ok+=s.ok;out.last=(out.last+s.last).slice(-30);
  s.hist.forEach(h=>{let e=out.hist.find(x=>x.id===h.id);if(!e){e={id:h.id,t:0,ok:0};out.hist.push(e)}e.t+=h.t;e.ok+=h.ok})});out.hist.sort((a,b)=>a.id<b.id?-1:1);return out}

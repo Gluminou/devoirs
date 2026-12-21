@@ -370,7 +370,10 @@ body{padding-bottom:150px}
 .arena .monster{width:clamp(140px,26vw,210px);height:clamp(130px,24vw,195px)}
 .shot{left:0;top:0}
 @keyframes shot{0%{opacity:1;transform:translate(0,0) scale(.7) rotate(0)}100%{opacity:1;transform:translate(var(--dx,200px),var(--dy,0px)) scale(1.5) rotate(360deg)}}
-.duel .mascot{width:clamp(120px,20vw,150px)}.intro .monster{width:150px;height:140px}
+.duel .mascot{width:clamp(120px,20vw,150px)}
+/* 4.100 (backlog JEU-07, Glums saw it on the iPad): her familiar stands or flies past the right edge of her drawing
+   (about a third of its width), so the « VS » keeps clear of it */
+.duel .mascot:has(g.pet){margin-right:clamp(40px,6.8vw,51px)}.intro .monster{width:150px;height:140px}
 .reveal{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 40%,#3B2A6B,#120A2A 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;animation:rv-in .3s ease-out}
 .reveal.out{animation:rv-out .3s ease-in forwards}
 @keyframes rv-in{from{opacity:0}}@keyframes rv-out{to{opacity:0}}

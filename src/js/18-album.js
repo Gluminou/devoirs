@@ -27,7 +27,8 @@ const ALBUM_MAX=8;
 // 4.74 (Glums: 12 % was too big a minimum, « la limite vraiment c'est de toujours pouvoir sélectionner les stickers et
 // les bouger »): the drawing can go down to 5 %, and every sticker on the page catches a touch on at least 48 px
 // around its centre (.pst::before), whatever the size of its drawing and of the screen.
-const ALBUM_STK=20,ALBUM_SMIN=5,ALBUM_SMAX=48;
+// 4.100 (Glums, backlog JEU-08): 35 stickers a page (20 before).
+const ALBUM_STK=35,ALBUM_SMIN=5,ALBUM_SMAX=48;
 const albSize=v=>Math.max(ALBUM_SMIN,Math.min(ALBUM_SMAX,+v||18));
 function albumGet(){const a=store.get('devoirs.album',null)||{};
  if(a.v===2&&Array.isArray(a.pages)&&a.pages.length)return{v:2,pages:a.pages.slice(0,ALBUM_MAX).map(p=>({bg:typeof p.bg==='string'?p.bg:'',s:Array.isArray(p.s)?p.s.map(it=>Object.assign({},it,{s:albSize(it.s)})):[]}))};
