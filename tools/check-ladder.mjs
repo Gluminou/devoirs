@@ -28,7 +28,7 @@ const G = await p.evaluate(() => ({
   // 4.107 (JEU-10): a subject with a mini-game has its own ladder (the game at the 12th victory)
   // 4.111 (CON-18): the maths have 4 levels more than the ladder: 4 stickers after the 48 (MATHS_TAIL) and 4 monsters more
   tails: TAILS, monx: MON_EXTRA, mathsAll: ladderOf('maths').length,
-  ladders: Object.fromEntries(['maths', 'dictee', 'geo', 'science', 'lecture'].map(c => [c, ladderBase(c)]))
+  ladders: Object.fromEntries(['maths', 'dictee', 'geo', 'science', 'lecture', 'histoire'].map(c => [c, ladderBase(c)]))
 }));
 await b.close();
 
