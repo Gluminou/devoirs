@@ -1,8 +1,8 @@
 {
-  "v": "202612211004",
-  "version": "4.94.1",
+  "v": "202612211017",
+  "version": "4.95.0",
   "date": "2026-12-21",
   "notes": [
-    "Lecture : la voix lit chaque consigne une seule fois par test ou exercice (le bouton 🔊 la relit à la demande)"
+    "Voix anglaise : toutes les phrases de l'app enregistrées avec Leda (anglais britannique)"
   ]
 }
