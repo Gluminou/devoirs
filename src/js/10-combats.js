@@ -130,7 +130,7 @@ function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;track('deblocage
  if($('rtry'))$('rtry').onclick=()=>{if(r.kind==='sticker'||r.kind==='decor'){window._afterReveal=null;close();go('#album');return}if(r.kind==='theme'){store.set('devoirs.theme',{cat,i:r.j});track('theme_choisi',{c:cat,i:r.j});applyTheme()}else{store.set('devoirs.pet',{cat,i:r.j});companionCat=undefined;companion(cat)}close()};
  $('rok').onclick=close}
 // Called when a Test ends: next level if the monster fell, a line in the results either way.
-function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return trialEnd(ok,n,extra);const b=battle;battle=null;arenaStop();if(b&&b.lang)lang=b.lang;const win=b&&b.dead,cat=b?b.cat:'maths',L=b?b.L:0,pauses=b&&b.run?b.run.p||0:0;
+function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return trialEnd(ok,n,extra);ftueFirstFightDone();const b=battle;battle=null;arenaStop();if(b&&b.lang)lang=b.lang;const win=b&&b.dead,cat=b?b.cat:'maths',L=b?b.L:0,pauses=b&&b.run?b.run.p||0:0;
  if(b)runClear(cat,lang); // the Test is over: the next one is a new one
  const before=wins(cat);if(win)store.set(lvlKey(cat,lang),L+1);const cd=!win&&b?cdStart(b):null;const after=wins(cat);let rw=after>before?rewardOf(cat,after):null;
  if(after>before)store.set('devoirs.seen.'+cat,after); // the last victory whose unlock she has seen

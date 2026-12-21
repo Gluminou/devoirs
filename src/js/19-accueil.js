@@ -42,13 +42,16 @@ function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),allP=cats.r
 const ofN=(n,m)=>tt('{n} sur {m}',{n,m});
 // singular or plural: French says « 0 test », English « 0 tests » (pl(n, singular, plural), both written with tt)
 const pl=(n,one,many)=>(UIL==='fr'?n>1:n!==1)?many:one;
+// « Mes activités »: one tile per subject
+function actTiles(){const T=shown().map(k=>[k,...SECTIONS[k]]);return `<h2 class="homesect acts">${tt('Mes activités')}</h2><div class="tiles acts">
+  ${T.map(t=>`<button class="tile" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b><br><small>${esc(t[3])}</small></span></button>`).join('')}</div>`}
 function home(){header(tt('Monstres Malins|nom de l\'app'),'');
- const T=shown().map(k=>[k,...SECTIONS[k]]),made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||childName();
+ if(ftuePicking())return homePick(); // first launch, backlog PAR-08: until her first fight, only the activities
+ const made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||childName();
  view().innerHTML=`${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small></p>`:''}
  <button class="moihero" data-go="#perso" aria-label="${esc(nm||tt('Mon personnage'))}"><span class="mhav mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="0 10 160 150"')}</span></button>
   ${collTiles()}
-  <h2 class="homesect acts">${tt('Mes activités')}</h2><div class="tiles acts">
-  ${T.map(t=>`<button class="tile" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b><br><small>${esc(t[3])}</small></span></button>`).join('')}</div>
+  ${actTiles()}
  <details class="results adult" id="suivihome"${store.get(SUIVI_K(),false)?' open':''}><summary><h2>👨‍👩‍👧 ${tt('Espace parents')}</h2><span class="fold">▾</span></summary>
   ${(()=>{const by=store.get('devoirs-local.psort','lvl'),rows=Object.keys(CATS).filter(isShown).flatMap(c=>catLangs(c).map(l=>({c,l,L:level(c,l)})));
    // Glums (20 Dec 2026): highest level first by default; « Par matière » gives back the order of the tiles
@@ -65,5 +68,5 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  const d=$('suivihome');if(d)d.addEventListener('toggle',()=>store.set(SUIVI_K(),d.open));
  {const b=$('sbxbtn');if(b)b.onclick=()=>SBX?sbxQuit():sbxStart()}
  if(ftueNeeded()){ftueOpen();return}
- setTimeout(()=>{if(location.hash===''||location.hash==='#')pendingReveals()},700)}
+ setTimeout(()=>{if(location.hash!==''&&location.hash!=='#')return;pendingReveals();homeTourMaybe()},700)}
 

@@ -50,7 +50,7 @@ main:empty{display:none}
 
 /* home */
 .hello{font-size:19px;color:var(--muted);margin:-6px 0 0}
-.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .tile{border:0;border-radius:24px;padding:20px 16px;min-height:150px;color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:10px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
 .tile .ic{font-size:44px;line-height:1}
 .tile b{font-family:var(--display);font-size:clamp(20px,4.6vw,26px);font-weight:600;line-height:1.15}
@@ -548,7 +548,11 @@ table.errs td.bad{color:var(--bad);font-weight:700}table.errs td.good{color:var(
 .guide{display:flex;align-items:center;gap:14px}.guide .gimg{width:clamp(120px,30vw,250px);height:auto;flex:none;cursor:pointer;transform-origin:50% 100%;animation:gbob 2.6s ease-in-out infinite;-webkit-user-select:none;user-select:none}
 .guide .gbub{position:relative;background:var(--bg);border:2px solid var(--line);border-radius:22px;padding:14px 16px;font-weight:800;font-size:clamp(17px,4.2vw,21px);line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.06)}
 .guide .gbub:before{content:'';position:absolute;left:-11px;top:44%;width:18px;height:18px;background:var(--bg);border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:rotate(45deg)}
-.guide .gimg.gtalk{animation:gtalk .5s ease-in-out 2,gbob 2.6s ease-in-out 1s infinite}
+/* backlog PAR-09: the screen first, then Gribouille hops in, then his bubble (speech starts at G_IN = 750 ms) */
+.guide .gimg{opacity:0;animation:gin .45s cubic-bezier(.3,1.5,.5,1) .3s forwards,gbob 2.6s ease-in-out .75s infinite}.guide .gbub{opacity:0;animation:gbin .3s ease-out .55s forwards}
+.guide.gnow .gimg{opacity:1;animation:gbob 2.6s ease-in-out infinite}.guide.gnow .gbub{opacity:1;animation:none}
+@keyframes gin{from{opacity:0;transform:translateY(30px) scale(.85)}to{opacity:1;transform:none}}@keyframes gbin{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.guide .gimg.gtalk{opacity:1;animation:gtalk .5s ease-in-out 2,gbob 2.6s ease-in-out 1s infinite}
 @keyframes gbob{50%{transform:translateY(-6px) rotate(-2deg)}}@keyframes gtalk{30%{transform:scale(1.06,.94)}60%{transform:scale(.96,1.05)}}
 .fme{width:min(52vw,230px);margin:0 auto}.fme svg{width:100%;height:auto}
 .fmake .guide .gimg{width:clamp(90px,22vw,130px)}
@@ -561,7 +565,7 @@ table.errs td.bad{color:var(--bad);font-weight:700}table.errs td.good{color:var(
 .sub.fpulse1,.fpulse1{animation:fpulse 1.2s ease-in-out 4}
 body.in-ftue #sbxbar{z-index:80}
 body.sbx .ftip{bottom:calc(env(safe-area-inset-bottom) + 66px)}
-@media (prefers-reduced-motion:reduce){.guide .gimg,.tiles.fpulse .tile{animation:none}}
+@media (prefers-reduced-motion:reduce){.guide .gimg,.guide .gbub,.tiles.fpulse .tile{animation:none;opacity:1}}
 .bkrow{text-align:left}.bkrow small{color:var(--muted)}
 .pbtns .btn{width:100%;margin:0;white-space:normal;min-height:52px}
 @media (min-width:900px){.pbtns{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -979,3 +983,13 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .dipni{font-size:28px}.dipn>span:nth-child(2){flex:1;min-width:0}.dipnl{font-family:var(--display);font-weight:600;color:var(--accent);white-space:nowrap}
 #dprint{display:none}
 @media print{body.printing>*:not(#dprint){display:none!important}body.printing #dprint{display:block}body.printing{background:#fff!important;padding:0!important}#dprint .dipl{box-shadow:none;width:100%;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}#dprint .dipme{width:220px;height:250px}#dprint .dipseal{right:10px;top:10px}}
+
+/* backlog PAR-08: choosing the first fight, only the activities */
+.fpickw{padding-top:8px}.fpickw .homesect{margin-top:0}
+/* backlog PAR-11: Gribouille's guided visit of home, one lit place at a time */
+.gtour{position:fixed;inset:0;z-index:72;cursor:pointer}
+.gthole{position:fixed;border-radius:22px;box-shadow:0 0 0 200vmax rgba(28,16,48,.62);transition:all .35s ease;pointer-events:none}
+.gtlit{position:relative;z-index:73;pointer-events:none}
+.gtbox{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(calc(100vw - 20px),600px);background:var(--paper);border-radius:24px;padding:12px;box-shadow:0 8px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px;cursor:default}
+.gtour.gttop .gtbox{bottom:auto;top:calc(env(safe-area-inset-top) + 12px)}
+.gtbox .gimg{width:clamp(80px,20vw,120px)}.gtbox .gbub{flex:1;font-size:clamp(15px,3.8vw,19px)}.gtbox .row{justify-content:flex-end;margin:0}
