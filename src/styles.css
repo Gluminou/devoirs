@@ -1114,3 +1114,11 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .reveal .prize.minip{display:grid;place-items:center}
 .minipic{font-size:clamp(90px,26vw,150px);line-height:1}
 .gbpic .minipic{font-size:clamp(56px,14vw,84px)}
+
+/* PAR-17: the time spent today, on every screen (switch in Espace parents) */
+#chrono{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px);z-index:40;pointer-events:none;
+ font:700 15px/1 var(--display);color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:99px;padding:6px 10px;box-shadow:0 2px 8px rgba(0,0,0,.12);opacity:.92}
+.pchrono{cursor:pointer;justify-content:space-between}.pchrono>span{flex:1 1 220px;font-weight:800}.pchrono small{display:block;font-weight:400;color:var(--muted);margin-top:2px}
+.pswitch{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:99px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .2s}
+.pswitch::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.pswitch:checked{background:var(--ok)}.pswitch:checked::after{transform:translateX(22px)}

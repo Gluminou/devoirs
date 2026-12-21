@@ -1429,6 +1429,12 @@ window.I18N={
   "la tour aux fleurs":"the flower tower",
   "le coffre aux histoires":"the story chest",
   "le bateau en papier":"the paper boat",
+  // PAR-17
+  "Afficher le temps passé aujourd'hui":"Show time spent today",
+  "Temps passé dans l'app aujourd'hui : {t}":"Time in the app today: {t}",
+  "Un petit compteur sur tous les écrans, remis à zéro chaque jour. Il s'arrête quand personne ne touche l'écran.":"A small counter on every screen, back to zero each day. It stops when nobody touches the screen.",
+  "{h} h {mm}":"{h} h {mm}",
+  "{m} min":"{m} min",
  },
  zh:{
   "La langue de l'app":"应用语言",
@@ -2828,6 +2834,12 @@ window.I18N={
   "la tour aux fleurs":"开满花的高塔",
   "le coffre aux histoires":"故事宝箱",
   "le bateau en papier":"纸船",
+  // PAR-17
+  "Afficher le temps passé aujourd'hui":"显示今天用了多长时间",
+  "Temps passé dans l'app aujourd'hui : {t}":"今天在应用里的时间：{t}",
+  "Un petit compteur sur tous les écrans, remis à zéro chaque jour. Il s'arrête quand personne ne touche l'écran.":"每个页面上都有一个小计时器，每天从零开始。没有人碰屏幕时会暂停。",
+  "{h} h {mm}":"{h}小时{mm}分",
+  "{m} min":"{m}分钟",
  }
 };
 // Place names by geo.js id (4.82): [name, with its article, « of » form, plural verb (1), capital]. French comes from
