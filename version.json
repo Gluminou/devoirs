@@ -1,8 +1,11 @@
 {
-  "v": "202612210223",
-  "version": "4.58.0",
+  "v": "202612210245",
+  "version": "4.59.0",
   "date": "2026-12-21",
   "notes": [
-    "Dictée des nombres : fin à 9 999 en français et en anglais, 万 jusqu'à 99 999 en chinois, matière terminée = révision avec déblocages"
+    "Exercices : le monstre qui dort est bien visible (cadre en tête de liste), il faut 7 bonnes réponses sur 10 pour le réveiller",
+    "Corrections plus petites et plus précises : ta réponse, la bonne réponse et une explication 💡 (calcul, science, géographie)",
+    "Voix un peu plus rapide, et plus d'attente quand on touche 🔊 : voix préchargées et silences de début coupés",
+    "Maths : plus d'exercice de droite graduée de 0 à 10"
   ]
 }

@@ -198,11 +198,16 @@ main:empty{display:none}
 /* corrections, levels, progress */
 .dot.cur{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
 .corr{width:min(560px,100%);border:3px solid var(--bad);border-radius:22px;padding:14px 16px;background:color-mix(in srgb,var(--bad) 8%,var(--bg));display:flex;flex-direction:column;gap:6px;align-items:center}
-.corr .yours{color:var(--muted);font-size:18px}.corr .yours s{color:var(--bad);font-weight:800;text-decoration-thickness:3px}
-.corr .calc{font-family:var(--display);font-size:clamp(30px,8vw,44px);font-weight:600;line-height:1.2;text-align:center}
+.corr .yours{color:var(--muted);font-size:16px}.corr .yours s{color:var(--bad);font-weight:800;text-decoration-thickness:3px}
+/* 4.59 (Glums: « le texte de correction est trop gros »): smaller correction, in three lines: what she answered,
+   the right answer, then 💡 why */
+.corr .say{font-size:22px}
+.corr .calc{font-family:var(--display);font-size:clamp(22px,5.5vw,30px);font-weight:600;line-height:1.25;text-align:center}
+.corr .good{font-size:18px;font-weight:700;text-align:center;line-height:1.35}.corr .good b{color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent);border-radius:8px;padding:0 6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.corr .model{font-size:clamp(22px,5.5vw,30px)}
 .corr .calc b{color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent);border-radius:10px;padding:0 8px}
 .corr .calc .num{color:var(--accent)}
-.corr .why{font-size:18px;font-weight:700;text-align:center}
+.corr .why{font-size:16px;font-weight:600;text-align:center;line-height:1.35;max-width:46ch}
 .again{text-align:center;font-weight:800;color:var(--t-dictee)}
 .lvlmove{margin:0;text-align:center;font-weight:800;font-size:19px}.lvlmove.up{color:var(--ok)}.lvlmove.down{color:var(--accent)}
 .lvlbox{background:var(--paper);border-radius:16px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.lvlbox[hidden],.rangebox[hidden]{display:none}
@@ -432,6 +437,11 @@ body{padding-bottom:150px}
 .gopt .hear{width:60px;min-height:60px;border-radius:16px;border:2px solid var(--line);background:var(--bg);font-size:28px;display:grid;place-items:center;padding:0}
 .gopt .hear:active{transform:scale(.95)}
 .item.ex .tx{min-width:0}.item.ex .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item.ex .tx small{display:block;white-space:nowrap}
+.wakebox{border:3px solid #7C6CF0;background:color-mix(in srgb,#7C6CF0 13%,var(--bg));border-radius:24px;padding:12px;display:flex;flex-direction:column;gap:10px;margin:4px 0 8px;box-shadow:0 6px 18px color-mix(in srgb,#7C6CF0 25%,transparent)}
+.wakehead{display:flex;align-items:center;gap:12px}.wakehead>div:last-child{min-width:0}.wakehead b{display:block;font-family:var(--display);font-size:22px;font-weight:600;line-height:1.15}.wakehead small{display:block;font-size:15px;font-weight:700;color:var(--muted);margin-top:2px}
+.wakehead .sleepmon{width:96px;flex:none}.wakehead .monster{width:96px;height:88px}.wakehead .zzz{right:auto;left:58px;top:-14px}
+.item.ex.wake .tx small{white-space:normal}.item.ex.wake .wakepill{display:block;width:max-content;margin:3px 0 2px}
+.item.ex.wake{border:2.5px solid #7C6CF0;background:var(--bg)}.wakepill{background:#7C6CF0;color:#fff;border-radius:999px;padding:1px 9px 1px 6px;font-weight:800;font-size:.9em}.wakepill img.zz{height:1.4em;vertical-align:-.4em}
 .item.ex .lvn{color:var(--accent);font-weight:800}.item.ex .lvof{color:var(--muted);font-weight:600}.note.exrule{margin:0 auto 4px}.sect.exdone{margin-top:18px}.exnew{background:var(--star);color:#1F2A44;border-radius:999px;padding:1px 8px;font-weight:800;font-size:.85em}
 .list:has(.item.ex){grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
 details.results>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
@@ -1108,7 +1118,8 @@ function voiceFor(lang){const list=voicesFor(lang);if(!list.length)return null;
 const SAY_FIX={'à':'a','À':'a','où':'ou','Où':'ou'};
 function sayable(text){const t=plain(text).trim();return SAY_FIX[t]||t}
 // Everything read aloud is slowed by READ_PACE (4.19, Glums: « lis plus doucement »), on top of each call's own rate.
-const READ_PACE=.82;
+// 4.59 (Glums: « accélère légèrement ») everything spoken, recorded clips and device voice, goes PACE_UP faster.
+const PACE_UP=1.1,READ_PACE=.82*PACE_UP;
 /* ---------- recorded voice (4.37, Glums: Google Chirp 3 HD, voice « Leda », free tier) ----------
    Everything the app says with a fixed text is recorded once into voix/<lang>/<key>.mp3 by tools/voix.mjs
    (key = voxKey of the text as speak() would say it). voix/index.json lists the clips; a text with no clip
@@ -1137,11 +1148,21 @@ function unlockSound(){if(soundUnlocked)return;soundUnlocked=true;['touchend','c
 ['touchend','click','keydown'].forEach(e=>document.addEventListener(e,unlockSound,true));
 let voxEnd=null;
 function hush(){try{if(hasTTS)speechSynthesis.cancel()}catch(e){}if(VA){try{VA.pause()}catch(e){}}if(voxEnd){const f=voxEnd;voxEnd=null;f(false)}}
+// 4.59 (Glums: a wait between the tap on 🔊 and the voice): the clips a screen may say (question, each answer,
+// correction) are fetched ahead into memory as blob URLs, so a tap plays at once instead of waiting for the network.
+const VOXMEM=new Map();
+const voxUrl=(t,lang)=>`voix/${VOX_DIR[lang]}/${voxKey(t)}.mp3?v=${encodeURIComponent(VOX.id)}`;
+function voxPre(texts,lang='fr-FR'){if(!VA||!VOX||typeof fetch!=='function'||!window.URL||!URL.createObjectURL)return;
+ (texts||[]).forEach(x=>{const t=sayable(x==null?'':String(x));if(!t||!voxHas(t,lang))return;const u=voxUrl(t,lang);
+  if(VOXMEM.has(u)){const v=VOXMEM.get(u);VOXMEM.delete(u);VOXMEM.set(u,v);return}
+  VOXMEM.set(u,null);fetch(u).then(r=>r.ok?r.blob():null).then(b=>{if(b&&b.size&&VOXMEM.has(u))VOXMEM.set(u,URL.createObjectURL(b));else VOXMEM.delete(u)}).catch(()=>VOXMEM.delete(u))});
+ // the 120 most recent clips stay in memory (a few kB each)
+ for(const [k,v] of VOXMEM){if(VOXMEM.size<=120)break;if(v&&VA.src===v)continue;if(v)URL.revokeObjectURL(v);VOXMEM.delete(k)}}
 // Plays the clip of t; resolves true when it ends, false if stopped, null if it could not play (then the device voice reads it).
 function voxPlay(t,lang,rate){return new Promise(res=>{let done=false;const fin=ok=>{if(done)return;done=true;if(voxEnd===fin)voxEnd=null;res(ok)};
  VA.onended=()=>fin(true);VA.onerror=()=>fin(null);voxEnd=fin;
- VA.muted=false;VA.src=`voix/${VOX_DIR[lang]}/${voxKey(t)}.mp3?v=${encodeURIComponent(VOX.id)}`;
- const r=Math.min(1.3,Math.max(.6,rate/VOX_BASE));VA.defaultPlaybackRate=r;VA.playbackRate=r;
+ VA.muted=false;const u=voxUrl(t,lang);VA.src=VOXMEM.get(u)||u;
+ const r=Math.min(1.4,Math.max(.6,rate/VOX_BASE*PACE_UP));VA.defaultPlaybackRate=r;VA.playbackRate=r;
  setTimeout(()=>fin(true),8000+t.length*250);
  try{const p=VA.play();if(p&&p.catch)p.catch(()=>fin(null))}catch(e){fin(null)}})}
 function speak(text,lang,rate=.8,voice){hush();const t=sayable(text);window.__lastSpoken=plain(text);
@@ -2221,9 +2242,9 @@ function exResult(cat,id,ok,n,step,last,label){const good=ok/n>=.8,cd=cdAfter(ca
  return cd+`<p class="lvlmove down">On garde ce niveau (${esc(label(step))}). Encore un essai ?</p>`}
 /* Cooldown (4.6): a monster that runs away falls asleep. To wake it she does the exercises of the themes she got
    wrong in that fight (3 at most, the most missed first; in dictation, that language), at the monster's level,
-   with at least 6 right answers out of 10. Parents can wake it from the Espace parents.
+   with at least 7 right answers out of 10 (4.59, Glums; 6 before). Parents can wake it from the Espace parents.
    devoirs.cd.<cat>[.<lang>] = {L, d, ex:[{id, ok}]}; it only counts while the monster is still level L. */
-const CD_MIN=.6,CD_MAX=3;
+const CD_MIN=.7,CD_MAX=3;
 const cdKey=(cat,lang)=>'devoirs.cd.'+cat+(lang?'.'+lang:'');
 const cdSub=(cat,id)=>cat==='dictee'?id:'';
 function cdOf(cat,lang){const c=store.get(cdKey(cat,lang),null);return c&&c.L===level(cat,lang)&&Array.isArray(c.ex)&&c.ex.some(e=>!e.ok)?c:null}
@@ -2239,10 +2260,10 @@ function cdLabel(cat,id){if(cat==='maths'){const e=exList().find(x=>x.type===id)
  if(cat==='geo')return[GKIND[id][1],GKIND[id][0]];if(cat==='science'){const t=sThemes().find(x=>x.id===id)||{};return[t.icon||'🔬',t.title||id]}
  return[LANGS[id].flag,langTitle(id)]}
 function cdList(cat,c){return `<div class="list cdlist">${c.ex.map(e=>{const [ic,t]=cdLabel(cat,e.id);
-  return `<button class="item ex${e.ok?' cdok':''}" data-go="${cdRoute(cat,e.id)}"><span class="ic">${e.ok?'✅':ic}</span><span class="tx"><b>${esc(t)}</b><small>${e.ok?'Réussi !':'À faire : 6 bonnes réponses sur 10'}</small></span></button>`}).join('')}</div>`}
+  return `<button class="item ex${e.ok?' cdok':''}" data-go="${cdRoute(cat,e.id)}"><span class="ic">${e.ok?'✅':ic}</span><span class="tx"><b>${esc(t)}</b><small>${e.ok?'Réussi !':'À faire : 7 bonnes réponses sur 10'}</small></span></button>`}).join('')}</div>`}
 // after an exercise: one more done for the sleeping monster, or not yet
 function cdAfter(cat,id,ok,n){if(!cdPending(cat,id))return '';const sub=cdSub(cat,id),c=cdOf(cat,sub);
- if(ok/n<CD_MIN)return `<p class="lvlmove down">😴 Le monstre dort encore : il faut au moins 6 bonnes réponses sur 10. Tu y es presque !</p>`;
+ if(ok/n<CD_MIN)return `<p class="lvlmove down">😴 Le monstre dort encore : il faut au moins 7 bonnes réponses sur 10. Tu y es presque !</p>`;
  c.ex.forEach(e=>{if(e.id===id)e.ok=true});store.set(cdKey(cat,sub),c);const left=c.ex.filter(e=>!e.ok).length;
  if(!left){setTimeout(()=>speak('Le monstre est réveillé ! Tu peux le combattre.','fr-FR',.9),900);
   return `<p class="lvlmove up">⏰ Le monstre est réveillé !</p><div class="row"><button class="btn main big" data-go="#${cat}/test${sub?'/'+sub:''}">⚔️ Le combattre</button></div>`}
@@ -2798,7 +2819,7 @@ function dicteeRound(lang,range,N,pen,exJ,run){
    :`<div class="written${han?' han':''}" id="ans"><span id="typed"></span><span class="caret"></span></div>`}<div class="fb" id="fb"></div>${kb?kb.html:''}`;
   unwire=kb?kb.wire(view()):null;$('hear').onclick=()=>speak(String(n),lang,.7);$('slow').onclick=()=>speak(String(n),lang,.4);
   if(pen){const f=$('pen');f.addEventListener('input',()=>{typed=f.value});f.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}});$('penok').onclick=check;$('penclear').onclick=()=>{if(locked)return;f.value='';typed='';f.focus()}}
-  setTimeout(()=>speak(String(n),lang,.7),250)};
+  voxPre([String(n)],lang);setTimeout(()=>speak(String(n),lang,.7),250)};
  const show=()=>{$('typed').textContent=typed};
  const box=()=>$('ans')||$('pen');
  function check(){if(locked){next();return}if(pen)typed=$('pen').value;if(!typed.trim())return;const n=qs[i];let right;
@@ -2845,6 +2866,7 @@ function lecture(id){const L=C.reading.find(x=>x.id===id);if(!L)return go('#lect
   `<div class="row" style="margin-top:8px"><button class="btn main big" id="readAll">🎤 Je lis tout seul</button></div><div class="fb" id="fb"></div>
   <p class="note">Avec 🎤, chaque case s'allume à son tour : lis-la à voix haute.</p>`;
  const item=(si,j)=>L.sections[si].items[j];
+ voxPre(L.sections.flatMap(x=>x.items||[]).slice(0,60),L.lang);
  view().querySelectorAll('[data-tap]').forEach(b=>b.onclick=()=>speak(item(+b.dataset.s,+b.dataset.i),L.lang,.7));
  view().querySelectorAll('.phr .w').forEach(w=>w.onclick=e=>{e.stopPropagation();if(w.dataset.w)speak(w.dataset.w,L.lang,.7)});
  view().querySelectorAll('[data-say]').forEach(b=>b.onclick=e=>{e.stopPropagation();const[si,j]=b.dataset.say.split('-').map(Number);speak(item(si,j),L.lang,.75)});
@@ -2901,7 +2923,7 @@ function frames(n,e){const f=[];for(let s=0;s<n;s+=10){const c=Math.min(10,n-s);
    Each question has a floor: 2 out of 3 are drawn above the theme's previous step (the new part), 1 out of 3 in the
    whole range, as review. The Test at level L mixes the open themes, with more questions where she makes mistakes;
    a theme mastered and left behind for 5 levels gives at most one question. */
-const MSTEPS={count:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100]],next:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100],[20,200],[23,400],[27,700],[30,1000],[36,2000],[38,4000],[41,7000],[43,10000]],add:[[0,5],[1,10],[3,20],[6,30],[9,50],[13,100],[22,200],[27,400],[31,700],[34,1000],[37,2000],[41,4000],[44,7000],[45,10000]],prev:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[20,200],[23,400],[27,700],[30,1000],[36,2000],[38,4000],[41,7000],[43,10000]],compare:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[20,200],[23,400],[27,700],[30,1000],[36,2000],[38,4000],[41,7000],[43,10000]],formes:[[2,0]],sub:[[2,5],[4,10],[7,20],[11,30],[15,50],[20,100],[29,200],[33,400],[34,700],[35,1000],[40,2000],[44,4000],[46,7000],[47,10000]],comp:[[3,10],[13,20],[17,30],[18,50],[26,100]],double:[[3,5],[5,10],[12,50],[22,100],[31,500],[37,600]],dizaines:[[4,30],[6,59],[8,79],[9,99]],trou:[[5,10],[8,20],[12,30],[16,50],[24,100]],monnaie:[[5,5],[10,10],[14,15],[17,30],[18,50],[19,100]],droite:[[6,10],[11,20]],soustrou:[[7,10],[14,20],[17,30],[25,50],[32,100]],probleme:[[7,10],[15,20],[16,30],[19,50],[24,100]],moitie:[[8,20],[14,100],[28,300],[32,1000],[39,1200]],heure:[[9,1],[21,2],[26,3],[38,4]],dizsup:[[10,30],[13,59],[16,100]],saut:[[10,20],[15,40],[18,60],[25,100]],saut10:[[11,100]],rendu:[[12,10],[22,15],[29,19]],centaines:[[20,200],[23,400],[27,700],[30,999],[36,2000],[38,4000],[41,7000],[43,9999]],mult:[[21,1],[23,2],[28,3],[31,4],[34,5],[36,6],[39,7],[42,8],[44,9]],longueur:[[21,1],[30,2],[39,3]],cents:[[23,200],[27,400],[30,700],[33,1000],[38,2000]],partage:[[24,20],[28,30],[33,50]],fraction:[[25,4],[29,10],[40,12]],masse:[[26,1],[32,2],[42,3]],multpose:[[36,50],[40,99],[43,200],[45,500],[46,999]],division:[[37,3],[42,6],[45,9]],perimetre:[[41,10],[43,20],[46,40]]};
+const MSTEPS={count:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100]],next:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100],[20,200],[23,400],[27,700],[30,1000],[36,2000],[38,4000],[41,7000],[43,10000]],add:[[0,5],[1,10],[3,20],[6,30],[9,50],[13,100],[22,200],[27,400],[31,700],[34,1000],[37,2000],[41,4000],[44,7000],[45,10000]],prev:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[20,200],[23,400],[27,700],[30,1000],[36,2000],[38,4000],[41,7000],[43,10000]],compare:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[20,200],[23,400],[27,700],[30,1000],[36,2000],[38,4000],[41,7000],[43,10000]],formes:[[2,0]],sub:[[2,5],[4,10],[7,20],[11,30],[15,50],[20,100],[29,200],[33,400],[34,700],[35,1000],[40,2000],[44,4000],[46,7000],[47,10000]],comp:[[3,10],[13,20],[17,30],[18,50],[26,100]],double:[[3,5],[5,10],[12,50],[22,100],[31,500],[37,600]],dizaines:[[4,30],[6,59],[8,79],[9,99]],trou:[[5,10],[8,20],[12,30],[16,50],[24,100]],monnaie:[[5,5],[10,10],[14,15],[17,30],[18,50],[19,100]],droite:[[11,20]],soustrou:[[7,10],[14,20],[17,30],[25,50],[32,100]],probleme:[[7,10],[15,20],[16,30],[19,50],[24,100]],moitie:[[8,20],[14,100],[28,300],[32,1000],[39,1200]],heure:[[9,1],[21,2],[26,3],[38,4]],dizsup:[[10,30],[13,59],[16,100]],saut:[[10,20],[15,40],[18,60],[25,100]],saut10:[[11,100]],rendu:[[12,10],[22,15],[29,19]],centaines:[[20,200],[23,400],[27,700],[30,999],[36,2000],[38,4000],[41,7000],[43,9999]],mult:[[21,1],[23,2],[28,3],[31,4],[34,5],[36,6],[39,7],[42,8],[44,9]],longueur:[[21,1],[30,2],[39,3]],cents:[[23,200],[27,400],[30,700],[33,1000],[38,2000]],partage:[[24,20],[28,30],[33,50]],fraction:[[25,4],[29,10],[40,12]],masse:[[26,1],[32,2],[42,3]],multpose:[[36,50],[40,99],[43,200],[45,500],[46,999]],division:[[37,3],[42,6],[45,9]],perimetre:[[41,10],[43,20],[46,40]]};
 const firstLevel=t=>(MSTEPS[t]||[[0]])[0][0];
 // Floor of a question at step j of a theme: 2 times out of 3 the biggest number of the step before (the new part),
 // otherwise the one of two steps before (review, never back to the very first numbers). 0 in the first steps.
@@ -2920,9 +2942,28 @@ const HLIST=m=>m<=20?rng(2,m,2):m===100?rng(2,20,2).concat([40,60,80,100]):m===3
 const newPart=(L,m,lo)=>{const all=L(m),old=lo>0?new Set(L(lo)):new Set(),n=all.filter(x=>!old.has(x));return n.length?n:all};
 const TABLES=[2,5,10,3,4,6,7,8,9],HOURS=['les heures pile','et demie','et quart','toutes les 5 minutes'];
 function lvlText(type,m){return type==='formes'?'':type==='mult'?`tables de ${TABLES.slice(0,m).join(', ')}`:type==='heure'?HOURS.slice(0,m).join(', '):type==='moitie'?`moitiés jusqu'à ${Math.max(...HLIST(m))}${m===1000||m===1200?' (et des centaines)':''}`:type==='double'&&m>20?({50:'doubles de 1 à 10 et des dizaines',100:'doubles de 1 à 15 et de 5 en 5',500:'doubles jusqu\'à 15, de 5 en 5 et des centaines'}[m]||'doubles du CE2'):type==='comp'?`faire ${m}`:type==='rendu'?`prix jusqu'à ${m} €`:type==='monnaie'?`jusqu'à ${m} €`:type==='cents'?(m>1000?'écriture à virgule':`jusqu'à ${m} centimes`):type==='fraction'?(m<=4?'demis et quarts':m<=10?'une part : 1/2 à 1/10':'plusieurs parts, jusqu\'à 1/12'):type==='longueur'?['cm, m ou km','m et cm','mm, cm, dm, m, km'][Math.min(3,m)-1]:type==='masse'?['g ou kg','kg et g','g, kg, t'][Math.min(3,m)-1]:type==='division'?`tables de ${TABLES.slice(0,m).join(', ')}`:type==='multpose'?`jusqu'à ${m} × 9`:type==='perimetre'?`côtés jusqu'à ${m} cm`:`jusqu'à ${m}`}
+// French spacing: a colon, ! or ? never starts a line
+const nbsp=t=>String(t).replace(/ ([:;!?])/g,'\u00a0$1');
+// 4.59 (Glums: « apporte plus de précisions »): after a wrong addition, subtraction or double, a way to find it.
+function addWhy(a,b){const big=Math.max(a,b),sm=Math.min(a,b),c=a+b;
+ if(!sm)return `Ajouter zéro ne change rien : ${c}.`;
+ if(sm<=4&&c<=20)return `Pars de ${big} et avance de ${sm} : ${Array.from({length:sm},(_,j)=>big+j+1).join(', ')}.`;
+ if(big<100&&sm<10&&big%10+sm>10){const to=10-big%10;return `Passe par ${big+to} : ${big} + ${to} = ${big+to}, puis ${big+to} + ${sm-to} = ${c}.`}
+ if(a<100&&b<100&&a>=10&&b>=10){const ta=a-a%10,tb=b-b%10,u=a%10+b%10;return `Les dizaines : ${ta} + ${tb} = ${ta+tb}. Les unités : ${a%10} + ${b%10} = ${u}. Ensemble : ${ta+tb} + ${u} = ${c}.`}
+ if(sm<10&&big<100)return `Pars de ${big} et avance de ${sm} : tu arrives à ${c}.`;
+ return `Vérifie : ${c} − ${b} = ${a}.`}
+function subWhy(a,b){const c=a-b;
+ if(!b)return `Enlever zéro ne change rien : ${a}.`;
+ if(b<=4&&a<=20)return `Pars de ${a} et recule de ${b} : ${Array.from({length:b},(_,j)=>a-j-1).join(', ')}. Vérifie : ${c} + ${b} = ${a}.`;
+ if(a<100&&b<10&&a%10>0&&a%10<b){const to=a%10;return `Passe par ${a-to} : ${a} − ${to} = ${a-to}, puis ${a-to} − ${b-to} = ${c}.`}
+ if(a<100&&b>=10&&a%10>=b%10){const ta=a-a%10,tb=b-b%10;return `Les dizaines : ${ta} − ${tb} = ${ta-tb}. Les unités : ${a%10} − ${b%10} = ${a%10-b%10}. Ensemble : ${c}.`}
+ return `Vérifie : ${c} + ${b} = ${a}.`}
+function doubleWhy(a){if(a<10||a>=100)return `Le double de ${a}, c'est ${a} + ${a} = ${2*a}.`;
+ const t=a-a%10,u=a%10;if(!u)return `Le double de ${a}, c'est ${a/10} dizaines + ${a/10} dizaines = ${a/5} dizaines, donc ${2*a}.`;
+ return `Le double de ${t}, c'est ${2*t}. Le double de ${u}, c'est ${2*u}. Ensemble : ${2*t} + ${2*u} = ${2*a}.`}
 const GEN={
- add:(m,lo=0)=>{let a,b;if(lo>0){const c=rnd(lo+1,m);a=rnd(1,c-1);b=c-a}else{a=rnd(0,m);b=rnd(0,m-a)}return{q:`${a} + ${b} = ?`,a:a+b,k:`${a}+${b}`,calc:[`${a} + ${b} = `,a+b,'']}},
- sub:(m,lo=0)=>{const a=rnd(Math.max(1,lo+1),m),b=lo>0?rnd(1,a-1):rnd(0,a);return{q:`${a} − ${b} = ?`,a:a-b,k:`${a}-${b}`,calc:[`${a} − ${b} = `,a-b,''],why:`Vérifie : ${a-b} + ${b} = ${a}.`}},
+ add:(m,lo=0)=>{let a,b;if(lo>0){const c=rnd(lo+1,m);a=rnd(1,c-1);b=c-a}else{a=rnd(0,m);b=rnd(0,m-a)}return{q:`${a} + ${b} = ?`,a:a+b,k:`${a}+${b}`,calc:[`${a} + ${b} = `,a+b,''],why:addWhy(a,b)}},
+ sub:(m,lo=0)=>{const a=rnd(Math.max(1,lo+1),m),b=lo>0?rnd(1,a-1):rnd(0,a);return{q:`${a} − ${b} = ?`,a:a-b,k:`${a}-${b}`,calc:[`${a} − ${b} = `,a-b,''],why:subWhy(a,b)}},
  comp:m=>{const a=m>=100?5*rnd(1,m/5-1):rnd(1,m-1);return{q:`${a} + ? = ${m}`,a:m-a,k:a,l:`Combien pour faire ${m} ?`,calc:[`${a} + `,m-a,` = ${m}`],why:`De ${a} à ${m}, il manque ${m-a}.`}},
  count:(m,lo=0)=>{const n=rnd(Math.max(1,lo+1),m),t=Math.floor(n/10),u=n%10;return{html:frames(n,pick(EMO)),a:n,k:n,l:'Combien y en a-t-il ?',
   calc:n<10?['',n,'']:[`${Array(t).fill(10).join(' + ')}${u?' + '+u:''} = `,n,''],why:n<10?'Compte les cases une par une.':'Chaque boîte pleine fait 10.'}},
@@ -2930,7 +2971,7 @@ const GEN={
   calc:[`${a} `,s,` ${b}`],why:a<b?`${a} est plus petit que ${b}.`:a>b?`${a} est plus grand que ${b}.`:'Les deux nombres sont pareils.'}},
  next:(m,lo=0)=>{const a=rnd(Math.min(lo,m-1),m-1);return{q:`${a} → ?`,a:a+1,k:a,l:'Le nombre juste après',calc:[`${a} → `,a+1,''],why:`Après ${a}, on dit ${a+1}.`}},
  prev:(m,lo=0)=>{const a=rnd(Math.max(1,lo+1),m);return{q:`? → ${a}`,a:a-1,k:a,l:'Le nombre juste avant',calc:['',a-1,` → ${a}`],why:`Juste avant ${a}, il y a ${a-1}.`}},
- double:(m,lo=0)=>{const a=pick(newPart(DLIST,m,lo));return{q:`${a} + ${a} = ?`,a:2*a,k:a,l:'Le double',calc:[`${a} + ${a} = `,2*a,'']}},
+ double:(m,lo=0)=>{const a=pick(newPart(DLIST,m,lo));return{q:`${a} + ${a} = ?`,a:2*a,k:a,l:'Le double',calc:[`${a} + ${a} = `,2*a,''],why:doubleWhy(a)}},
  trou:(m,lo=0)=>{const c=rnd(Math.max(2,lo+1),m),a=lo>0?rnd(1,c-1):rnd(0,c),b=c-a;return Math.random()<.5
   ?{q:`${a} + ? = ${c}`,a:b,k:`${a}+?=${c}`,l:'Complète l\'addition à trou',calc:[`${a} + `,b,` = ${c}`],why:`De ${a} à ${c}, il manque ${b}.`}
   :{q:`? + ${b} = ${c}`,a:a,k:`?+${b}=${c}`,l:'Complète l\'addition à trou',calc:['',a,` + ${b} = ${c}`],why:`${c} − ${b} = ${a}.`}},
@@ -3078,7 +3119,7 @@ function runMaths(E,qs,test,run){if(test&&!run)battleFit(qs.length);
    ${q.choices?`<div class="choices">${q.choices.map(c=>`<button data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:q.cmp?`<div class="cmp">${['<','=','>'].map(s=>`<button data-c="${s}">${s}</button>`).join('')}</div>`:'<div class="answer" id="ans">&nbsp;</div>'}
    <div class="fb" id="fb"></div>${kp?kp.html:''}`;
   if(kp)unwire=kp.wire(view());else view().querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>answer(b.dataset.c));
-  if(q.say){$('qsay').onclick=()=>speak(q.say,'fr-FR',.8);setTimeout(()=>speak(q.say,'fr-FR',.8),300)}};
+  if(q.say){voxPre([q.say]);$('qsay').onclick=()=>speak(q.say,'fr-FR',.8);setTimeout(()=>speak(q.say,'fr-FR',.8),300)}};
  // Paying with coins: no running total on screen, she adds up in her head.
  const drawMoney=q=>{const sel=new Set();
   view().innerHTML=`${head(q)}<div class="ql">${esc(q.l)}</div><div class="target">${q.money.target} €</div>
@@ -3099,7 +3140,7 @@ function runMaths(E,qs,test,run){if(test&&!run)battleFit(qs.length);
   const c=q.calc||['',q.a,''];
   $('fb').innerHTML=right?`<div class="say ok">Bravo !</div>`
    :`<div class="corr"><div class="say no">Pas tout à fait</div><div class="yours">Ta réponse : <s>${esc(v)}${esc(q.unit||'')}</s></div>
-     <div class="calc">${esc(c[0])}<b>${esc(c[1])}</b>${esc(c[2])}</div>${q.why?`<div class="why">${esc(q.why)}</div>`:''}</div>
+     <div class="calc">${esc(c[0])}<b>${esc(c[1])}</b>${esc(c[2])}</div>${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}</div>
      <button class="btn main big" id="nx">${i===qs.length-1?'Fini ★':'Suivant ▶'}</button>`;
   if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},1300)}else{$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
  function next(){i++;if(i<qs.length)draw();else finish()}
@@ -3117,6 +3158,39 @@ function runMaths(E,qs,test,run){if(test&&!run)battleFit(qs.length);
 /* Levels come from content.json (geo.levels): each one a kind of question and the places it uses, from the
    biggest and best known to the smaller ones. Every question is spoken, and every answer can be heard
    (🔊), so she does not need to read. The map and flags come from geo.js and flags/ (tools/build-geo.mjs). */
+// 4.59 (Glums: « apporte plus de précisions » after a wrong answer): one short fact per place, shown under the right
+// answer (💡) and read with it. No digits: the voice reads them in English.
+const GFACT={
+ af:"L'Afrique est au sud de l'Europe, de l'autre côté de la mer Méditerranée.",am:"L'Amérique va du nord au sud de la Terre, entre l'océan Atlantique et l'océan Pacifique.",
+ an:"L'Antarctique est tout en bas de la Terre, autour du pôle Sud. Il est couvert de glace.",as:"L'Asie est le plus grand continent. Elle est à l'est de l'Europe.",
+ eu:"L'Europe est au nord de l'Afrique et à l'ouest de l'Asie. La France est en Europe.",oc:"L'Océanie est au milieu de l'océan Pacifique, avec l'Australie et beaucoup d'îles.",
+ pac:"L'océan Pacifique est le plus grand océan. Il est entre l'Asie et l'Amérique.",atl:"L'océan Atlantique est entre l'Europe, l'Afrique et l'Amérique.",
+ ind:"L'océan Indien est au sud de l'Asie, entre l'Afrique et l'Australie.",
+ paris:"Paris est la capitale de la France, en Europe.",newyork:"New York est une très grande ville des États-Unis, en Amérique, au bord de l'océan Atlantique.",
+ tokyo:"Tokyo est la capitale du Japon, en Asie. C'est une ville immense.",lecaire:"Le Caire est la capitale de l'Égypte, en Afrique, au bord du Nil.",
+ saopaulo:"São Paulo est la plus grande ville du Brésil, en Amérique du Sud.",sydney:"Sydney est une grande ville d'Australie, en Océanie, au bord de l'océan Pacifique.",
+ mexico:"Mexico est la capitale du Mexique, en Amérique.",hongkong:"Hong Kong est une grande ville de Chine, en Asie, au bord de la mer.",
+ lagos:"Lagos est une très grande ville du Nigeria, en Afrique, au bord de l'océan Atlantique.",
+ fparis:"Paris est la capitale et la plus grande ville de France. La Seine la traverse.",lyon:"Lyon est à l'est de la France, là où le Rhône et la Saône se rejoignent.",
+ marseille:"Marseille est au sud de la France, au bord de la mer Méditerranée.",lille:"Lille est tout au nord de la France, près de la Belgique.",
+ toulouse:"Toulouse est au sud-ouest de la France. La Garonne la traverse.",
+ nil:"Le Nil coule en Afrique jusqu'à la mer Méditerranée. C'est l'un des plus longs fleuves du monde.",
+ amazone:"L'Amazone coule en Amérique du Sud, dans une immense forêt. C'est le fleuve qui a le plus d'eau.",
+ mississippi:"Le Mississippi coule en Amérique du Nord, aux États-Unis, du nord vers le sud.",yangtse:"Le Yangtsé coule en Chine. C'est le plus long fleuve d'Asie.",
+ seine:"La Seine traverse Paris et se jette dans la Manche, au nord.",loire:"La Loire est le plus long fleuve de France. Elle se jette dans l'océan Atlantique.",
+ rhone:"Le Rhône descend des Alpes, traverse Lyon et se jette dans la mer Méditerranée.",garonne:"La Garonne descend des Pyrénées et traverse Toulouse puis Bordeaux.",
+ rhin:"Le Rhin coule à l'est de la France : il sépare la France et l'Allemagne.",
+ himalaya:"L'Himalaya est en Asie. Les plus hautes montagnes du monde y sont, comme l'Everest.",alpes:"Les Alpes sont en Europe : en France, en Suisse et en Italie.",
+ andes:"Les Andes sont en Amérique du Sud, tout le long de l'océan Pacifique.",rocheuses:"Les Rocheuses sont à l'ouest de l'Amérique du Nord.",
+ atlas:"L'Atlas est au nord de l'Afrique, au Maroc et en Algérie.",
+ falpes:"Les Alpes sont à l'est de la France. Le mont Blanc, la plus haute montagne de France, y est.",pyrenees:"Les Pyrénées sont au sud de la France : elles séparent la France et l'Espagne.",
+ mcentral:"Le Massif central est au centre de la France. On y trouve d'anciens volcans.",vosges:"Les Vosges sont au nord-est de la France, près de l'Allemagne.",
+ jura:"Le Jura est à l'est de la France, près de la Suisse.",corse:"La Corse est une île de la mer Méditerranée, pleine de montagnes.",
+ sahara:"Le Sahara est au nord de l'Afrique. C'est le plus grand désert chaud du monde.",arabie:"Le désert d'Arabie est en Asie, juste à côté de l'Afrique.",
+ gobi:"Le désert de Gobi est en Asie, en Chine et en Mongolie. L'hiver, il y fait très froid.",antarc:"L'Antarctique est un désert froid : il y tombe très peu de neige, et tout est gelé.",
+ chaude:"La zone chaude est au milieu de la Terre, autour de l'équateur : il y fait chaud toute l'année.",
+ temperee:"La zone tempérée est entre la zone chaude et la zone froide : il y a quatre saisons. La France est dedans.",
+ froide:"Les zones froides sont près des pôles, tout en haut et tout en bas de la Terre."};
 const GKIND={ecole:['Autour de l\'école','🏫'],monde:['La Terre','🌍'],villes:['Les grandes villes du monde','🏙️'],climats:['Les zones de climat','🌡️'],deserts:['Les déserts','🏜️'],fleuves:['Les grands fleuves','🏞️'],montagnes:['Les grandes montagnes','🏔️'],agglos:['Les grandes villes de France','🏙️'],fleuvesfr:['Les fleuves de France','🌊'],massifs:['Les montagnes de France','⛰️'],paysages:['Les paysages','🏘️'],france:['La France','🇫🇷'],continents:['Les continents','🗺️'],oceans:['Les océans','🌊'],flags:['Les drapeaux','🚩'],countries:['Les pays sur la carte','📍'],capitals:['Les capitales','🏛️'],continent:['Sur quel continent ?','🧭']};
 const CONT_COL={af:'#F0A43A',am:'#E8665A',an:'#E6EAEF',as:'#E2C34A',eu:'#5B8DEF',oc:'#4CB87A'};
 const EUROPE_V=['fr','gb','es','it','de','pt','be','ch','gr','se','ie','nl','no'],ASIA_V=['jp','kr','th','vn'];
@@ -3237,7 +3311,7 @@ function makeGeo(sp){if(!window.GEO||!GKIND[sp.k])return null;const real=Math.ra
    if(f==='tap'){q.say=`Touche ${N.a}.`;q.map={view,mode:'plain',tap:true,feats:all};q.a=id;q.show=cap(N.n);q.fix=`C'est ici : ${N.a}.`}
    else{q.say=k==='climats'?'Comment s\'appelle cette zone de climat ?':k==='villes'||k==='agglos'?'Comment s\'appelle cette grande ville ?':k==='deserts'?'Comment s\'appelle ce désert ?':k==='montagnes'||k==='massifs'?'Comment s\'appellent ces montagnes ?':'Comment s\'appelle ce fleuve ?';
     q.map={view,mode:'plain',feats:all,fhi:id};q.choices=shuffle([id,...others(2)]);q.a=id;q.fix=`C'est ${N.a}.`}
-   q.good=`[data-f="${id}"]`;q.pinF=id;return q}
+   q.good=`[data-f="${id}"]`;q.pinF=id;return geoWhy(q,GFACT[id])}
   if(f==='tap'){q.say=`Touche ${N.a}.`;q.map={view,mode:k==='continents'?'cont':'plain',tap:true,oceans:k==='oceans'};q.a=id;q.show=cap(N.n);
    q.fix=`C'est ici : ${N.a}.`}
   else if(f==='which'){q.say=k==='continents'?"Comment s'appelle ce continent ?":k==='oceans'?"Comment s'appelle cet océan ?":"Comment s'appelle ce pays ?";
@@ -3248,7 +3322,10 @@ function makeGeo(sp){if(!window.GEO||!GKIND[sp.k])return null;const real=Math.ra
   else if(f==='capof'){const C2=GEO.capitals||{};q.say=`${C2[id]} est la capitale de quel pays ?`;q.choices=shuffle([id,...others(2)]);q.a=id;q.fix=`${C2[id]} est la capitale ${N.d}.`}
   else{const c=contOf(id);q.say=`${cap(N.a)} ${/^les /.test(N.a)?'sont':'est'} sur quel continent ?`;q.map={view:'world',mode:'plain',hi:id};
    q.choices=shuffle([c,...shuffle(['eu','as','af','am','oc'].filter(x=>x!==c)).slice(0,2)]);q.a=c;q.fix=`${cap(N.a)} ${/^les /.test(N.a)?'sont':'est'} ${contIn(c)}.`}
+  if(f==='tap'||f==='which')return geoWhy(q,GFACT[id]||(k==='countries'&&contIn(contOf(id))?`${cap(N.a)} ${/^les /.test(N.a)?'sont':'est'} ${contIn(contOf(id))}.`:''));
   return q}finally{Math.random=real}}
+// the fact goes under the right answer, and the voice reads both (q.fix); q.fixShow is the right answer alone
+function geoWhy(q,why){if(why){q.why=why;q.fixShow=q.fix;q.fix=q.fix+' '+why}return q}
 // The questions of geoq.js (monde: the Earth, ecole: around school): the drawing and the choices come from there.
 function bankGeo(sp){const {k,id}=sp,B=window.GEOQ&&GEOQ[k]&&GEOQ[k][id];if(!B)return null;const r=B();
  const q=Object.assign({type:k,kind:k,form:'q',id,spec:{k,f:'q',id,s:sp.s},cat:GKIND[k][0],icon:GKIND[k][1],k:k+':q:'+id+(r.v?':'+r.v:''),statKey:gKey(k),missKey:GMISS,catId:'geo'},r);
@@ -3334,13 +3411,22 @@ function catHome(cat){header(CATS[cat].name,'#');if(cat!=='dictee'&&placeNeeded(
 // The list of exercises of a category, the same everywhere: one line with the name, one with the level (4.42, Glums:
 // the level stands out in colour, the detail of the exercise is gone, the 8-out-of-10 rule sits at the top).
 function exercisePage(cat,items,goPrefix){header(CATS[cat].name+' : exercice','#'+cat);
- const wake=new Set((cat==='dictee'?dLangs():['']).flatMap(l=>{const c=cdOf(cat,l);return c?c.ex.filter(e=>!e.ok).map(e=>cdRoute(cat,e.id)):[]}));
+ // 4.59 (Glums: « on ne voit pas bien où le monstre dort »): the exercises that wake a sleeping monster come first,
+ // in their own framed box with the monster snoring beside them, one box per sleeping monster (dictation: per language).
+ const naps=(cat==='dictee'?dLangs():['']).map(l=>{const c=cdOf(cat,l);return c?{l,c,routes:new Set(c.ex.filter(e=>!e.ok).map(e=>cdRoute(cat,e.id)))}:null}).filter(Boolean);
+ const wake=new Set(naps.flatMap(n=>[...n.routes]));
  const route=x=>goPrefix+encodeURIComponent(x.id),z=x=>wake.has(route(x));
- // mastered exercises go down to their own list, unless one is needed to wake a sleeping monster
- const btn=x=>`<button class="item ex" data-go="${route(x)}"><span class="ic">${x.icon}</span><span class="tx"><b>${esc(x.title)}</b><small>${x.nw?'<span class="exnew">Nouveau !</span> ':''}${z(x)?`${newLook()?`<img class="zz" src="${NL.ui('sleep')}" alt="">`:'😴'} Réveille le monstre · `:''}${lvHtml(x.j,x.n,x.m)}</small></span></button>`;
- const todo=items.filter(x=>!x.m||z(x)),done=items.filter(x=>x.m&&!z(x));
+ const zz=()=>newLook()?`<img class="zz" src="${NL.ui('sleep')}" alt="">`:'😴';
+ const btn=x=>`<button class="item ex${z(x)?' wake':''}" data-go="${route(x)}"><span class="ic">${x.icon}</span><span class="tx"><b>${esc(x.title)}</b><small>${x.nw?'<span class="exnew">Nouveau !</span> ':''}${z(x)?`<span class="wakepill">${zz()} Réveille le monstre</span> `:''}${lvHtml(x.j,x.n,x.m)}</small></span></button>`;
+ const napBox=n=>{const L=level(cat,n.l||undefined),mine=items.filter(x=>n.routes.has(route(x)));if(!mine.length)return '';
+  return `<section class="wakebox"><div class="wakehead"><div class="sleepmon"><div class="monster sleep" style="--s:${monScale(L)}">${monsterSVG(L,cat,n.l||undefined)}</div><span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span></div>
+   <div><b>${esc(monsterName(L,cat,n.l||undefined))} fait la sieste${n.l?' '+LANGS[n.l].flag:''}</b><small>Pour le réveiller, réussis ${mine.length>1?'ces exercices':'cet exercice'} avec 7 bonnes réponses sur 10.</small></div></div>
+   <div class="list">${mine.map(btn).join('')}</div></section>`};
+ // mastered exercises go down to their own list
+ const todo=items.filter(x=>!x.m&&!z(x)),done=items.filter(x=>x.m&&!z(x));
  view().innerHTML=`<p class="note exrule">Avec 8 bonnes réponses sur 10, l'exercice passe au niveau suivant. Plus tu réussis, plus ça monte !</p>
-  ${todo.length?`<p class="sect">Choisis ton exercice</p><div class="list">${todo.map(btn).join('')}</div>`:''}
+  ${naps.map(napBox).join('')}
+  ${todo.length?`<p class="sect">${wake.size?'Les autres exercices':'Choisis ton exercice'}</p><div class="list">${todo.map(btn).join('')}</div>`:''}
   ${done.length?`<p class="sect exdone">Déjà maîtrisés 🏆</p><div class="list">${done.map(btn).join('')}</div>`:''}`;
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 // « Niveau 3 sur 14 »: the level in colour, the top in grey; a 🏆 once the exercise is mastered (8/10 at its last level).
@@ -3388,7 +3474,7 @@ function makeSci(sp){const Q=sQs().find(x=>x.id===sp.id);if(!Q)return null;const
   const th=sThemes().find(t=>t.id===Q.th)||{title:'',icon:'🔬'};
   const order=Q.ch.length===2&&/^(oui|non|il flotte|il coule)$/.test(Q.ch[0][0])?ids:shuffle(ids.slice());
   return{type:Q.th,kind:Q.th,form:'sci',id:Q.id,spec:{id:Q.id,s:sp.s},k:'sci:'+Q.id,say:Q.q,pic:Q.pic,choices:order,labels,a:String(Q.a),
-   fix:`${cap(Q.ch[Q.a][0])}. ${Q.why||''}`.trim(),cat:th.title,icon:th.icon,statKey:sKey(Q.th),missKey:SMISS,catId:'science'}}finally{Math.random=real}}
+   fix:`${cap(Q.ch[Q.a][0])}. ${Q.why||''}`.trim(),ans:cap(Q.ch[Q.a][0]),why:Q.why||'',cat:th.title,icon:th.icon,statKey:sKey(Q.th),missKey:SMISS,catId:'science'}}finally{Math.random=real}}
 const sspec=id=>({id,s:Math.floor(Math.random()*1e9)});
 // The science Test at level L: about a third on the questions of level L, the rest from all levels opened, themes shared out.
 function buildSciTest(L){const open=sQs().filter(q=>q.lvl<=L);if(!open.length)return[];const ths=[...new Set(open.map(q=>q.th))];
@@ -3414,6 +3500,8 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run)battleFit(qs.length);const c
  let i=0,ok=0,locked=false,secs=0;const res=[];leave=null;tickStart();
  const R=test?runOpen(run,cat,'',qs.map(runSpec)):null;if(R&&run){i=run.i;ok=run.ok;secs=run.secs||0;[...run.res].forEach((c,j)=>res[j]=c==='1')}
  const label=(q,id)=>q.labels?q.labels[id]:cap(gname(id).n);
+ // what she chose, in words, for the correction (none for a flag: the right flag is shown instead)
+ const yourTxt=(q,v)=>{if(q.form==='flag'||q.flags||(q.labels?q.labels[v]==null:!(window.GEO&&GEO.names[v])))return '';try{const t=label(q,v);return t?cap(t):''}catch(e){return ''}};
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
  const opt=(q,id)=>`<div class="gopt"><button class="gc" data-ch="${id}">${q.pics&&q.pics[id]?`<span class="cpic">${q.pics[id]}</span>`:''}${esc(cap(label(q,id)))}</button><button class="hear" data-say="${esc(id)}" aria-label="Écouter ${esc(label(q,id))}">🔊</button></div>`;
  const draw=()=>{locked=false;const q=qs[i];window.__geoQ=q;window.__mathAnswer=q.a;
@@ -3427,10 +3515,11 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run)battleFit(qs.length);const c
   if(q.map&&q.map.tap)mapLift(view().querySelector('.map'));
   if(q.map&&q.map.tap)view().querySelector('.map').addEventListener('click',e=>{if(q.map.feats){const f=e.target.closest('[data-f]');if(f)answer(f.dataset.f,f);return}const t=e.target.closest('[data-id],[data-o]');if(!t)return;
    answer(q.kind==='oceans'?t.dataset.o:q.kind==='continents'?t.dataset.c:t.dataset.id,t)});
+  voxPre([q.say,...(q.choices||[]).map(id=>cap(label(q,id))),q.fix]);
   $('qsay').onclick=()=>speak(q.say,'fr-FR',SAY);setTimeout(()=>speak(q.say,'fr-FR',SAY),250)};
  function answer(v,el){if(locked){next();return}if(!v)return;locked=true;const q=qs[i],right=v===q.a;res[i]=right;if(right)ok++;beep(right);secs+=tick();
   if(test){record(q.statKey,right);if(right){if(q.recycled)missFix(q.missKey,q.recycled)}else missAdd(q.missKey,q.k,{spec:q.spec});right?battleHit():battleMiss(q.kind);runTick(R,i+1,ok,res.map(x=>x?'1':'0').join(''),secs)}
-  if(!right)logError(cat,q.cat,q.say,q.form==='flag'?gname(v).n:label(q,v),q.form==='flag'?gname(q.a).n:q.labels?label(q,q.a):q.fix,test);
+  if(!right)logError(cat,q.cat,q.say,q.form==='flag'?gname(v).n:label(q,v),q.form==='flag'?gname(q.a).n:q.labels?label(q,q.a):q.fixShow||q.fix,test);
   const svg=view().querySelector('.map');
   // after the answer only the right place keeps a colour (green), everything else turns grey
   if(svg&&q.kind!=='continent'){svg.classList.add('solved');svg.querySelectorAll(q.good||(q.kind==='oceans'?`[data-o="${q.a}"]`:q.kind==='continents'?`[data-c="${q.a}"]`:`[data-id="${q.a}"]`)).forEach(p=>p.classList.add('good'))}
@@ -3438,7 +3527,8 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run)battleFit(qs.length);const c
   view().querySelectorAll('[data-ch]').forEach(b=>{if(b.dataset.ch===v)b.classList.add(right?'ok':'no');if(!right&&b.dataset.ch===q.a)b.classList.add('ok')});
   const d=view().querySelectorAll('.dot')[i];if(d)d.classList.add(right?'ok':'no');
   $('fb').innerHTML=right?`<div class="say ok">Bravo !</div>`
-   :`<div class="corr"><div class="say no">Pas tout à fait</div>${q.form==='flag'?`<div class="bigflag small"><img src="flags/${q.a}.svg" alt=""></div>`:''}<div class="calc"><b>${esc(q.fix)}</b></div></div>
+   :`<div class="corr"><div class="say no">Pas tout à fait</div>${yourTxt(q,v)?`<div class="yours">Ta réponse : <s>${esc(yourTxt(q,v))}</s></div>`:''}${q.form==='flag'?`<div class="bigflag small"><img src="flags/${q.a}.svg" alt=""></div>`:''}
+     <div class="good">${q.ans!=null?`La bonne réponse : <b>${esc(q.ans)}</b>`:`<b>${esc(q.fixShow||q.fix)}</b>`}</div>${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}</div>
      <button class="btn main big" id="nx">${i===qs.length-1?'Fini ★':'Suivant ▶'}</button>`;
   if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},svg?2300:1300)}
   else{setTimeout(()=>speak(q.fix,'fr-FR',SAY),500);$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
@@ -4054,9 +4144,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.58.0";
+const APP_RELEASE="4.59.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612210223";
+const APP_VERSION="202612210245";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

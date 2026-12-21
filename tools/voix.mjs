@@ -17,6 +17,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, unlinkSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { spawnSync } from 'node:child_process';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2), dry = args.includes('--dry');
@@ -24,7 +25,7 @@ const contentPath = args.find(a => !a.startsWith('--'));
 if (!contentPath) { console.error('usage: node tools/voix.mjs <content.json> [--dry]'); process.exit(1); }
 const content = readFileSync(contentPath, 'utf8');
 
-const VOICE = 'Leda', RATE = 0.75, ID = 'chirp3-leda-1';
+const VOICE = 'Leda', RATE = 0.75, ID = 'chirp3-leda-2'; // -2: leading silences cut (4.59)
 const NMAX = 1000; // numbers recorded for the dictation, in each language (more would mean thousands of files)
 const PMAX = 20;   // maths word problems are recorded up to this range; above, too many variants
 const TTS = { 'fr-FR': 'fr-FR', 'en-GB': 'en-GB', 'zh-CN': 'cmn-CN', 'zh-HK': 'yue-HK' };
@@ -105,13 +106,28 @@ const total = Object.values(want).reduce((a, m) => a + m.size, 0);
 console.log(`${total} clips (${Object.entries(want).map(([l, m]) => l + ' ' + m.size).join(', ')}), ${chars} characters; ${missing.length} to record (${missing.reduce((a, x) => a + [...x.src].length, 0)} characters).`);
 if (dry) process.exit(0);
 
+// Chirp sometimes starts a clip with up to a second of silence, heard as a wait after a tap on 🔊 (Glums, 4.59):
+// with ffmpeg installed, the silence before the voice is cut down to 0.05 s (frames copied, not re-encoded).
+const hasFfmpeg = spawnSync('ffmpeg', ['-version']).status === 0;
+if (!hasFfmpeg) console.log('ffmpeg not found: new clips keep their leading silence.');
+function trimStart(f) {
+  if (!hasFfmpeg) return;
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-i', f, '-af', 'silencedetect=n=-45dB:d=0.03', '-f', 'null', '-'], { encoding: 'utf8' });
+  const m = /silence_start: (\S+)[\s\S]*?silence_end: (\S+)/.exec(r.stderr || '');
+  if (!m || +m[1] > 0.01 || +m[2] <= 0.12) return;
+  const tmp = f + '.tmp.mp3';
+  const c = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-ss', String(+m[2] - 0.05), '-i', f, '-c', 'copy', '-map_metadata', '-1', tmp]);
+  if (c.status === 0) writeFileSync(f, readFileSync(tmp));
+  try { unlinkSync(tmp); } catch {}
+}
+
 async function synth(x) {
   const body = { input: { text: x.src }, voice: { languageCode: TTS[x.lang], name: `${TTS[x.lang]}-Chirp3-HD-${VOICE}` },
     audioConfig: { audioEncoding: 'MP3', sampleRateHertz: 24000, speakingRate: RATE } };
   for (let a = 0; a < 30; a++) { // the free quota allows a few hundred requests a minute: wait when Google says so
     const r = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize', { method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GOOGLE_TTS_KEY || 'dummy' }, body: JSON.stringify(body) });
-    if (r.ok) { const j = await r.json(); mkdirSync(dirname(x.f), { recursive: true }); writeFileSync(x.f, Buffer.from(j.audioContent, 'base64')); return; }
+    if (r.ok) { const j = await r.json(); mkdirSync(dirname(x.f), { recursive: true }); writeFileSync(x.f, Buffer.from(j.audioContent, 'base64')); trimStart(x.f); return; }
     if (r.status === 429 || r.status >= 500) { await new Promise(s => setTimeout(s, Math.min(60000, 5000 * (a + 1)))); continue; }
     throw new Error(`${r.status} for "${x.src}": ${(await r.text()).slice(0, 200)}`);
   }
