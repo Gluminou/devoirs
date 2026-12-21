@@ -555,11 +555,57 @@ const FR_TEXTS=FR_TEXTS_SRC.split(/^## /m).filter(Boolean).map(b=>{const L=b.tri
   ...qs.flatMap(Q=>Q.pic?[]:Q.a.map(frSentStep)));
  return{title,s,qs,k,p:plainW(title)}}).filter(x=>isFinite(x.k));
 const frDet=(x,cap)=>{const v=/^[aeiouyéâîô]/i.test(x.w.replace(/^\[h\]/,''))?"l'":x.g==='f'?'la ':'le ';return cap?v[0].toUpperCase()+v.slice(1):v};
+/* Vocabulary (CON-22, programme of CP: words sorted by themes and categories, the generic word and its specific
+   words). Pictures only, so it needs no reading: the question is heard and shown. A word belongs to one big family
+   (animal, fruit…) and maybe to smaller ones (ferme, oiseau…). Three tiers, by the step of the exercise: big families
+   far apart, then close ones (fruit or légume, oiseau or insecte), then the animals by where they live. */
+const VOC_CAT={animal:'un animal',ferme:'un animal de la ferme',sauvage:'un animal sauvage',mer:'un animal de la mer',
+ oiseau:'un oiseau',insecte:'un insecte',fruit:'un fruit',legume:'un légume',vetement:'un vêtement',
+ instrument:'un instrument de musique',transport:'un moyen de transport',corps:'une partie du corps',meuble:'un meuble',
+ personne:'une personne',plante:'une plante',jouet:'un jouet'};
+const VOC_SRC=`animal: rat lama loup fourmi chat cheval vache mouche souris ours âne poule tortue mouton lion koala canard cochon lézard panda crabe tigre kangourou lapin poussin pingouin zèbre baleine éléphant dauphin girafe araignée cygne serpent chien papillon grenouille gorille écureuil abeille
+ferme: vache poule mouton cochon âne poussin cheval
+sauvage: loup lion tigre panda kangourou zèbre éléphant girafe gorille koala ours
+mer: baleine dauphin crabe
+oiseau: poule canard pingouin cygne poussin
+insecte: fourmi mouche abeille papillon
+fruit: pomme ananas banane melon coco fraise cerise orange citron poire kiwi
+legume: chou carotte brocoli citrouille ail
+vetement: foulard robe manteau kimono chaussette
+instrument: violon tambour flûte guitare trompette saxophone
+transport: vélo moto bus avion camion auto train navire taxi
+corps: bouche dent main nez œil oreille pouce
+meuble: lit chaise fauteuil
+personne: mamie papa bébé pompier astronaute pirate reine roi magicien fille
+plante: tulipe rose fleur sapin arbre cactus
+jouet: ballon nounours robot`;
+const VOC_BIG=['animal','fruit','legume','vetement','instrument','transport','corps','meuble','personne','plante','jouet'],VOC_SMALL=['ferme','sauvage','mer','oiseau','insecte'];
+const VOC_IN={};VOC_SRC.split('\n').forEach(l=>{const [c,ws]=l.split(': ');VOC_IN[c]=ws.split(' ').map(w=>FRW.get(w)).filter(Boolean)});
+const vocHas=(c,x)=>VOC_IN[c].includes(x);
+const vocBig=x=>VOC_BIG.find(c=>vocHas(c,x));
+// the tier of a step: 1 big families, 2 close families, 3 where animals live
+const vocTier=k=>k<9?1:k<20?2:3;
+const VOC_TIER={1:['animal','fruit','vetement','instrument','transport','corps','personne','plante','jouet'],2:['legume','meuble','oiseau','insecte'],3:['ferme','sauvage','mer']};
+// what a word is, said at the level of the question (« Le lion est un animal sauvage. » when the question was about the farm)
+function vocSay(x,c){const subs=c==='oiseau'||c==='insecte'?['oiseau','insecte']:['ferme','sauvage','mer'];
+ const cat=(VOC_SMALL.includes(c)&&subs.find(t=>vocHas(t,x)))||vocBig(x);
+ return (frDet(x,1)+x.w+' est '+VOC_CAT[cat]+'.').split(' ').map(t=>({t}))}
+const VOC_ALL=[...new Set(Object.values(VOC_IN).flat())];
+// the words that can stand against a family (never one of it): near = the most tempting ones (fruit against légume,
+// another animal against oiseau, an animal living elsewhere against ferme)
+function vocOthers(c){const not=VOC_ALL.filter(x=>!vocHas(c,x));
+ if(c==='legume'||c==='fruit')return{near:VOC_IN[c==='fruit'?'legume':'fruit'],all:not};
+ if(c==='oiseau'||c==='insecte')return{near:VOC_IN.animal.filter(x=>!vocHas(c,x)),all:not};
+ if(VOC_SMALL.includes(c)){const a=VOC_IN.animal.filter(x=>!vocHas(c,x));return{near:a.filter(x=>['ferme','sauvage','mer'].some(t=>vocHas(t,x))),all:a}}
+ const far=not.filter(x=>vocBig(x)!==c);return{near:far,all:far}}
+const vocQ=(c,f)=>f==='in'?`Lequel est ${VOC_CAT[c]} ?`:`Lequel n'est pas ${VOC_CAT[c]} ?`;
+// one question: f 'out' (three of the family and one intruder to find) or 'in' (one of the family among three others)
+function vocMake(c,f,t,opts){return{c,f,t,opts,Q:vocQ(c,f),fx:vocSay(t,c)}}
 const FR={code:'fr-FR',steps:FR_STEPS,words:FR_WORDS,sp:' ',
  word:x=>sylHTML(x.w),tok:t=>sylHTML(t.t),plain:t=>plainW(t),
  rels:k=>k>=FR_SOUS?['on','under']:['on'],
  sent:(a,rel,b)=>(frDet(a,1)+a.w+' est '+(rel==='on'?'sur':'sous')+' '+frDet(b)+b.w+'.').split(' ').map(t=>({t})),
- sentences:frSentences,texts:FR_TEXTS,
+ sentences:frSentences,texts:FR_TEXTS,voc:1,
  // spelling (CON-20): words she can write from what she hears: no silent letter but a final e, no double consonant
  spell:x=>{const w=x.w.replace(/·/g,''),br=w.match(/\[[^\]]*\]/g)||[],pl=w.replace(/[\[\]]/g,'');
   return /^[a-zàâçéèêëîïôûùœ]+$/.test(pl)&&br.every(b=>b==='[e]')&&(!br.length||w.endsWith('[e]'))&&!/([bcdfgklmnprstvz])\1/.test(pl)&&pl.length<=8}};
@@ -749,7 +795,7 @@ const EN_SENT=`0|Sam is sad.|I tap the tin.|Dad and Pam sit.|I sit in a pit.|Tim
 8|The boy has a toy.|I can see a bird in the tree.|The girl has a pie.|My shirt is red.|A mouse is in my house.|The girl has a pink shirt.
 9|The snake is in the cake.|The boy has a toy kite.|I like to ride my bike.|Can you see the whale?`
  .split('\n').flatMap(l=>{const[k,...s]=l.split('|');return s.map(x=>({w:x.split(' ').map(t=>({t})),k:+k,p:x}))});
-const EN={code:'en-GB',steps:EN_STEPS,words:EN_WORDS,sp:' ',no:['texte'],spell:x=>/^[a-z]+$/.test(x.w)&&x.w.length<=8,
+const EN={code:'en-GB',steps:EN_STEPS,words:EN_WORDS,sp:' ',no:['texte','vocab'],spell:x=>/^[a-z]+$/.test(x.w)&&x.w.length<=8,
  word:x=>esc(x.w),tok:t=>esc(t.t),plain:t=>t,
  rels:k=>k>=6?['on','under']:['on'], // under needs er
  sent:(a,rel,b)=>`The ${a.w} is ${rel} the ${b.w}.`.split(' ').map(t=>({t})),
@@ -851,7 +897,7 @@ const ZH_SENT=`1|我 有 手|人 在 山 上|我 是 人|日 在 山 上|水 在
 // pinyin above a word while it is new: at its own step and the next one (Glums: « au début, puis masqué »)
 const ruby=(t,py,kw,k)=>py&&k-kw<=1?`<ruby>${esc(t)}<rt>${esc(py)}</rt></ruby>`:esc(t);
 // Glums 2026-12-21: putting a Chinese sentence back in order is too hard at her level, so not offered yet.
-const ZH={code:'zh-CN',steps:ZH_STEPS,words:ZH_WORDS,sp:'',han:1,no:['ordre','texte','ecrire'],
+const ZH={code:'zh-CN',steps:ZH_STEPS,words:ZH_WORDS,sp:'',han:1,no:['ordre','texte','ecrire','vocab'],
  word:(x,k)=>ruby(x.w,x.py,x.k,k),tok:(t,k)=>ruby(t.t,t.py,t.k,k),plain:t=>t,
  like:(a,b)=>(a.v&&a.v===b.v?3:0)+([...a.w].some(c=>b.w.includes(c))?2:0)+(a.w.length===b.w.length?1:0),
  rels:k=>k>=1?['on','under']:['on'],
@@ -886,6 +932,7 @@ const EX=[
  {id:'phrase-image',icon:'🧩',title:()=>tt('Lis la phrase, trouve l\'image'),say:()=>tt('Lis toute la phrase, puis touche le bon dessin.')},
  {id:'ordre',icon:'🔀',title:()=>tt('Remets la phrase dans l\'ordre'),say:()=>tt('Touche les mots dans l\'ordre pour faire la phrase.')},
  {id:'ecrire',icon:'✏️',title:()=>tt('Écris le mot que tu entends'),say:()=>tt('Écoute le mot, puis écris-le avec les lettres.')},
+ {id:'vocab',icon:'🗂️',title:()=>tt('Les familles de mots'),say:()=>tt('Écoute la question, puis touche le bon dessin.')},
  {id:'texte',icon:'📖',title:()=>tt('Lis un petit texte'),say:()=>tt('Lis le texte dans ta tête, puis réponds à la question.')}];
 // The exercises a language offers (a pack can leave some out for now).
 const exOf=pk=>EX.filter(e=>!(pk.no||[]).includes(e.id));
@@ -896,7 +943,8 @@ function firstStep(pk,id){const L=lastOf(pk);
   if(id==='phrase-image'&&w.filter(x=>x.a).length>=2&&w.filter(x=>x.s).length>=2)return k;
   if(id==='ordre'&&pk.sentences().filter(x=>x.k<=k).length>=4)return k
   if(id==='texte'&&(pk.texts||[]).filter(x=>x.k<=k).length>=2)return k
-  if(id==='ecrire'&&pk.spell&&w.filter(pk.spell).length>=4)return k}
+  if(id==='ecrire'&&pk.spell&&w.filter(pk.spell).length>=4)return k
+  if(id==='vocab'&&pk.voc)return k}
  return L}
 // Levels of the exercises (4.80, Lecture is a subject): synced with the rest of her progress, devoirs.lect.<lang>.<exercise>.
 // The trial kept them on the device (devoirs-local.lect.[<lang>.]<exercise>): copied once, nothing lost.
@@ -936,6 +984,12 @@ function build(pk,id,k){const qs=[],used=new Set(),N=10;
    const alt=[[a,rel==='on'?'under':'on',b],...more.slice(0,2)];
    const opts=shuffle([[a,rel,b],...alt]);if(opts.length<4)continue;
    qs.push({s:pk.sent(a,rel,b),src:[a.p,rel,b.p],srcs:opts.map(o=>[o[0].p,o[1],o[2].p]),fresh:x.k===k,opts:opts.map(o=>({h:pic(...o),ok:o[0]===a&&o[1]===rel&&o[2]===b}))})}}
+ else if(id==='vocab'){const T=vocTier(k),cats=[1,2,3].filter(t=>t<=T).flatMap(t=>VOC_TIER[t]),fresh=VOC_TIER[T];
+  // half the questions on the families of her tier; « in » (find the one of the family) is the easier form
+  for(let tries=0;qs.length<N&&tries<200;tries++){const c=Math.random()<.5?pick(fresh):pick(cats),f=Math.random()<(T===1?.5:.3)?'in':'out';
+   const O=vocOthers(c),src=O.near.length>=3&&(Math.random()<.6||['ferme','sauvage','mer'].includes(c))?O.near:O.all;let t,opts;
+   if(f==='out'){t=pick(src);opts=[t,...shuffle(VOC_IN[c]).slice(0,3)]}else{t=pick(VOC_IN[c]);opts=[t,...shuffle(src).slice(0,3)]}
+   const key='v:'+c+'|'+f+'|'+t.p;if(used.has(key)||new Set(opts.map(o=>o.e)).size<4)continue;used.add(key);qs.push(vocMake(c,f,t,shuffle(opts)))}}
  else if(id==='ecrire'){const pool=wordsAt(pk,k).filter(pk.spell||(()=>false)),fresh=pool.filter(x=>x.k===k);
   for(let j=0;j<N;j++){const t=take(pool,fresh,x=>x.p);if(!t)break;qs.push(spellQ(pk,t))}}
  else if(id==='texte'){const pool=(pk.texts||[]).filter(x=>x.k<=k),fresh=pool.filter(x=>x.k===k);
@@ -1025,6 +1079,8 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   if(id==='mot-image')h=`<div class="lword">${pk.word(q.t,k)}</div><div class="lpics">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${pe(o.e)}</button>`).join('')}</div>`;
   else if(id==='image-mot')h=`<div class="lbig" aria-hidden="true">${pe(q.t.e)}</div><div class="lwords">${q.opts.map((o,j)=>`<button class="gc" data-j="${j}"><span>${pk.word(o,k)}</span></button>`).join('')}</div>`;
   else if(id==='phrase-image')h=`<div class="lsent">${sent(q.s)}</div><div class="lpics sc">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${o.h}</button>`).join('')}</div>`;
+  else if(id==='vocab')h=`<div class="lq"><span>${esc(q.Q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button></div>
+   <div class="lpics">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${pe(o.e)}</button>`).join('')}</div>`;
   else if(id==='ecrire')h=`<div class="lbig lsm" aria-hidden="true">${pe(q.t.e)}</div><div class="row" style="justify-content:center"><button class="btn big" id="lhear">🔊 ${tt('Réécouter le mot')}</button></div>
    <div class="lline lspell" id="lline"></div><div class="lbank lspell">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}">${esc(o.x.t)}</button>`).join('')}</div>
    <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${tt('Retirer la dernière lettre')}</button><button class="btn main big" id="lok" disabled>${tt('Valider ✓')}</button></div>`;
@@ -1041,7 +1097,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   // comes; after that only the 🔊 button reads it again
   // a question on a text is read aloud each time (it checks what she understood, not how she reads the question);
   // its instruction then only plays from its 🔊 button
-  if(id==='texte'){const sq=()=>speak(q.Q.q,pk.code,.8);$('lqsay').onclick=sq;setTimeout(()=>{if(alive&&qs[i]===q)sq()},250)}
+  if(id==='texte'||id==='vocab'){const sq=()=>speak(id==='vocab'?q.Q:q.Q.q,pk.code,.8);$('lqsay').onclick=sq;setTimeout(()=>{if(alive&&qs[i]===q)sq()},250)}
   // the word to write is said each time (that is the question); the instruction only from its 🔊 button
   else if(id==='ecrire'){const sw=()=>speak(pk.plain(q.t.w),pk.code,.8);$('lhear').onclick=sw;setTimeout(()=>{if(alive&&qs[i]===q)sw()},250)}
   else if(!said.has(id)){said.add(id);setTimeout(()=>{if(alive)sayUI(say)},250)}
@@ -1066,12 +1122,12 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   // the correction always shows the pinyin (she needs to hear and see the right answer)
   // a text: the sentence that holds the answer lights up in the text, and it is what the voice says
   const fs=id==='texte'&&q.Q.fix>=0?q.tx.s[q.Q.fix]:null;
-  const toks=id==='ordre'?q.w:id==='phrase-image'?q.s:id==='texte'?(fs?fs.w:[{t:q.right}]):[{t:q.t.w,py:q.t.py,k:k}];
-  const fixHTML=id==='texte'?(q.Q.pic?pe(wordOf(q.right).e)+' ':'')+pk.tok({t:q.right},k):toks.map(t=>pk.tok(Object.assign({},t,{k}),k)).join(pk.sp),fixSay=plainOf(toks);
+  const toks=id==='vocab'?q.fx:id==='ordre'?q.w:id==='phrase-image'?q.s:id==='texte'?(fs?fs.w:[{t:q.right}]):[{t:q.t.w,py:q.t.py,k:k}];
+  const fixHTML=id==='texte'?(q.Q.pic?pe(wordOf(q.right).e)+' ':'')+pk.tok({t:q.right},k):(id==='vocab'?pe(q.t.e)+' ':'')+toks.map(t=>pk.tok(Object.assign({},t,{k}),k)).join(pk.sp),fixSay=plainOf(toks);
   if(fs&&!right){const el=view().querySelector(`#ltext [data-s="${q.Q.fix}"]`);if(el)el.classList.add('lhl')}
   if(test){if(right)battleHit();else battleMiss(lang+'|'+id);if(R)runTick(R,i+1,ok,res.map(x=>x?'1':'0').join(''),ms/1000)}
-  if(!right&&typeof logError==='function'){const you=byTiles?orderTxt:id==='phrase-image'?'':id==='texte'?pk.plain(q.opts[j]):id==='image-mot'?pk.plain(q.opts[j].w):q.opts[j].e;
-   logError('lecture',exOfQ(q).title()+(pk!==FR?' · '+pk.code:''),id==='texte'?q.tx.p+' : '+q.Q.q:id==='image-mot'||id==='ecrire'?q.t.e:id==='mot-image'?pk.plain(q.t.w):fixSay,you,id==='texte'?pk.plain(q.right):fixSay,test)}
+  if(!right&&typeof logError==='function'){const you=byTiles?orderTxt:id==='phrase-image'?'':id==='vocab'?pk.plain(q.opts[j].w):id==='texte'?pk.plain(q.opts[j]):id==='image-mot'?pk.plain(q.opts[j].w):q.opts[j].e;
+   logError('lecture',exOfQ(q).title()+(pk!==FR?' · '+pk.code:''),id==='texte'?q.tx.p+' : '+q.Q.q:id==='vocab'?q.Q+' ('+q.opts.map(o=>pk.plain(o.w)).join(', ')+')':id==='image-mot'||id==='ecrire'?q.t.e:id==='mot-image'?pk.plain(q.t.w):fixSay,you,id==='texte'?pk.plain(q.right):fixSay,test)}
   if(right){$('fb').innerHTML=`<div class="say ok">${tt('Bravo !')}</div>`;const at=i;
    setTimeout(()=>{if(alive&&i===at){if(test&&typeof battle!=='undefined'&&battle&&battle.dead)finish();else next()}},byTiles?1500:1100);return}
   $('fb').innerHTML=`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div><div class="lfix ${pk.han?'lhan':''}">${fixHTML}</div></div><button class="btn main big" id="nx">${i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
@@ -1101,10 +1157,11 @@ function run(id){const pk=P(),E=exOf(pk).find(e=>e.id===id);if(!E)return menu();
 // 15 questions mixing the exercises the language offers at the monster's step (each kind in turn, half on what the
 // step brings); past the last step every step is revised. A word, a picture sentence or a sentence to put in order
 // comes once only (a Test never repeats a question, Glums): the key is the word, whatever the kind.
-const qKeyOf=q=>q.id==='mot-image'||q.id==='image-mot'||q.id==='ecrire'?'w:'+q.t.p:q.id==='phrase-image'?'p:'+q.src.join('|'):q.id==='texte'?'x:'+q.tx.p+'|'+q.qi:'s:'+q.t.p;
-function specOf(q){if(q.id==='ecrire')return{x:q.id,t:q.t.p,o:q.o.map(y=>y.x.t)};if(q.id==='texte')return{x:q.id,t:q.tx.p,q:q.qi,o:q.opts.map(a=>q.Q.a.indexOf(a))};if(q.id==='phrase-image')return{x:q.id,s:q.src,o:q.srcs};if(q.id==='ordre')return{x:q.id,t:q.t.p,o:q.o.map(y=>y.i)};return{x:q.id,t:q.t.p,o:q.opts.map(o=>o.p)}}
+const qKeyOf=q=>q.id==='mot-image'||q.id==='image-mot'||q.id==='ecrire'?'w:'+q.t.p:q.id==='phrase-image'?'p:'+q.src.join('|'):q.id==='texte'?'x:'+q.tx.p+'|'+q.qi:q.id==='vocab'?'v:'+q.c+'|'+q.f+'|'+q.t.p:'s:'+q.t.p;
+function specOf(q){if(q.id==='vocab')return{x:q.id,c:q.c,f:q.f,t:q.t.p,o:q.opts.map(o=>o.p)};if(q.id==='ecrire')return{x:q.id,t:q.t.p,o:q.o.map(y=>y.x.t)};if(q.id==='texte')return{x:q.id,t:q.tx.p,q:q.qi,o:q.opts.map(a=>q.Q.a.indexOf(a))};if(q.id==='phrase-image')return{x:q.id,s:q.src,o:q.srcs};if(q.id==='ordre')return{x:q.id,t:q.t.p,o:q.o.map(y=>y.i)};return{x:q.id,t:q.t.p,o:q.opts.map(o=>o.p)}}
 function finishQ(q){q.k=qKeyOf(q);q.type='lect';q.spec=specOf(q);return q}
 function makeQ(pk,sp){const W=p=>pk.words.find(x=>x.p===p);
+ if(sp.x==='vocab'){const t=W(sp.t),opts=(sp.o||[]).map(W);if(!t||!VOC_CAT[sp.c]||opts.length!==4||opts.some(o=>!o))return null;return finishQ(Object.assign(vocMake(sp.c,sp.f,t,opts),{id:'vocab'}))}
  if(sp.x==='ecrire'){const t=W(sp.t);if(!t||!Array.isArray(sp.o))return null;return finishQ(Object.assign(spellQ(pk,t,sp.o),{id:'ecrire'}))}
  if(sp.x==='texte'){const t=(pk.texts||[]).find(x=>x.p===sp.t);if(!t||!t.qs[sp.q]||sp.o.length!==t.qs[sp.q].a.length||sp.o.some(i=>i<0))return null;return finishQ(Object.assign(textQ(t,sp.q,sp.o),{id:'texte'}))}
  if(sp.x==='mot-image'||sp.x==='image-mot'){const t=W(sp.t),opts=sp.o.map(W);if(!t||opts.some(o=>!o))return null;return finishQ({id:sp.x,t,opts})}
@@ -1128,7 +1185,7 @@ function testList(){const L=langs();if(L.length<2)return testPage(L[0]);header(t
  view().querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go))}
 // The placement trial: one question a probe level, on what that level brings when it can (never « ordre »: too long)
 function trialQs(lang,lv){const pk=PACKS[lang],seen=new Set(),qs=[],out=[];
- lv.forEach(L=>{const k=Math.min(L,lastOf(pk)),ids=exOf(pk).filter(e=>firstStep(pk,e.id)<=k&&e.id!=='ordre'&&e.id!=='texte'&&e.id!=='ecrire').map(e=>e.id);
+ lv.forEach(L=>{const k=Math.min(L,lastOf(pk)),ids=exOf(pk).filter(e=>firstStep(pk,e.id)<=k&&e.id!=='ordre'&&e.id!=='texte'&&e.id!=='ecrire'&&e.id!=='vocab').map(e=>e.id);
   for(let g=0;g<20&&ids.length;g++){const id=pick(ids),l=build(pk,id,k).map(q=>finishQ(Object.assign(q,{id}))).filter(q=>!seen.has(q.k));
    const q=l.find(x=>x.t?x.t.k===k:x.fresh)||(g>10?l[0]:null);if(!q)continue;seen.add(q.k);qs.push(q);out.push(L);break}});
  return {qs,levels:out}}
@@ -1147,6 +1204,7 @@ function sayAll(){const out=EX.map(e=>['fr-FR',e.say()]);
   phraseBank(pk).forEach(x=>out.push([pk.code,sayOf(pk,pk.sent(x.a,x.rel,x.b))]));
   pk.sentences().forEach(x=>out.push([pk.code,sayOf(pk,x.w)]));
   // the questions on the texts and what their corrections say (the sentence that holds the answer, or the answer)
+  if(pk.voc)Object.keys(VOC_CAT).forEach(c=>{out.push([pk.code,vocQ(c,'in')],[pk.code,vocQ(c,'out')]);VOC_ALL.forEach(x=>out.push([pk.code,sayOf(pk,vocSay(x,c))]))});
   (pk.texts||[]).forEach(t=>t.qs.forEach(Q=>{out.push([pk.code,Q.q]);out.push([pk.code,Q.fix>=0?sayOf(pk,t.s[Q.fix].w):pk.plain(Q.a[0])])}))}
  return out}
 // The names of the 48 monsters of Lecture (world of tales, drawn 2026-12-21), the same in every language.
