@@ -25,7 +25,7 @@ function stripsToNext(){document.querySelectorAll('.mstrip').forEach(s=>{if(s._d
 function monstersStrip(cat,opt){opt=opt||{};const lang=opt.lang;
  // dictation: one row per language, each with its own monsters
  if(langCat(cat)&&!lang)return catLangs(cat).map(l=>{const n=level(cat,l);return `<p class="mlang">${langRow(cat,l)} · ${n>1?tt('{n} battus',{n}):tt('{n} battu',{n})}</p>${monstersStrip(cat,{...opt,lang:l})}`}).join('');
- const v=lang?level(cat,lang):wins(cat),n=Math.max(monTotal(cat),v+1);setTimeout(stripsToNext,0);
+ const v=lang?level(cat,lang):wins(cat),n=Math.max(monTotal(cat),v);setTimeout(stripsToNext,0);
  return `<div class="mstrip${opt.small?' small':''}">${Array.from({length:n},(_,L)=>L<v
   ?`<div class="ms got"><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`
   :monsterBox(L,v,cat,lang,opt.go)).join('')}</div>`}

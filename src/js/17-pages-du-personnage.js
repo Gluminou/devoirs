@@ -60,7 +60,7 @@ function themesScreen(){header(tt('Mes thèmes'),'#');
 // one category at a time (tabs), every monster of its ladder: beaten ones in colour with their name
 function bestiaryScreen(cat){header(tt('Mon bestiaire'),'#');const cats=pickCats().filter(c=>CATS[c]);
  if(!cats.includes(cat))cat=store.get('devoirs-local.best',cats[0]);if(!cats.includes(cat))cat=cats[0];store.set('devoirs-local.best',cat);
- const grid=(lang)=>{const v=lang?level(cat,lang):wins(cat),n=Math.max(monTotal(cat),v+1);
+ const grid=(lang)=>{const v=lang?level(cat,lang):wins(cat),n=Math.max(monTotal(cat),v);
   return `<div class="mgrid">${Array.from({length:n},(_,L)=>L<v?`<div class="ms got"><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`:monsterBox(L,v,cat,lang,1)).join('')}</div>`};
  const v=wins(cat);
  view().innerHTML=`<div class="besttabs">${cats.map(c=>`<button class="chip" data-go="#bestiaire/${c}" aria-pressed="${c===cat}">${CATS[c].icon} ${esc(CATS[c].name)}</button>`).join('')}</div>
