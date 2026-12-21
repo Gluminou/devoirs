@@ -85,6 +85,7 @@ const TRACK={
  reponse:['c','k','r','sec','m'],    // one answer: question key (no text), r 1|0, seconds, m test|ex
  deblocage_vu:['c','v','type'],      // unlock reveal: victory number, kind
  theme_choisi:['c','i'],familier_choisi:['c','i'],familier_touche:['c','i'],
+ diplome:['id'],                     // 4.105: a diploma won, subject|language|class (e.g. maths||CP)
  erreur_js:['m','f','ln'],           // a JavaScript error: message (80 characters), file, line
  echec_synchro:['code']};
 const TRK_K='devoirs-local.track',TRK_ID='devoirs-local.track.id',TRK_SES='devoirs-local.track.ses',TRK_OFF='devoirs-local.track.off',TRK_MAX=1500,TRK_GAP=30*60e3,TRK_RENEW=395*864e5;
