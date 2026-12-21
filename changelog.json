@@ -1,5 +1,13 @@
 [
   {
+    "version": "4.73.0",
+    "date": "2026-12-21",
+    "notes": [
+      "Chaque familier a maintenant ses vrais sons quand on le touche, choisis un par un.",
+      "Bip et Pingo poussent un petit cri à la fin de leur scène."
+    ]
+  },
+  {
     "version": "4.72.3",
     "date": "2026-12-21",
     "notes": [

@@ -1301,17 +1301,34 @@ const canRecord=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&
 // Sound files Glums chose on 2026-12-20 (Freesound, CC0, list in art/sfx/README.md). They are fetched and decoded
 // at her first touch; until one is ready, or if it fails, the synthesised sound below plays instead.
 // Volume of each file, set so they sit with the synthesised sounds still in use (the error stays soft, the fire a little louder).
-const SFX_FILES={ok:.6,ko:.21,hit:.4,victory:.55,fanfare:.6,'pet-whoosh':.6,'pet-hoot':.37,'pet-flap':.22,'pet-inhale':.44,'pet-flame':.39,'pet-puff':.49,'pet-cry':.58},SFX_V=1,sfxBuf={};
+const SFX_FILES={ok:.6,ko:.21,hit:.4,victory:.55,fanfare:.6,'pet-whoosh':.6,'pet-hoot':.37,'pet-flap':.22,'pet-inhale':.44,'pet-flame':.39,'pet-puff':.49,'pet-cry':.58},SFX_V=2,sfxBuf={};
+// Each familiar's own sounds (Glums' choices, 2026-12-21), art/sfx/pet/<category>-<n>/<sound>.mp3, with their volume.
+// A familiar's sound not listed here uses the shared one above (Pixel's wing flap for Bip), or the synthesised one.
+const PET_SFX={'maths-1':{'pet-poof':0.63,'pet-pop':0.44,'pet-swirl':0.68},
+ 'maths-2':{'pet-chime':0.68,'pet-twinkle':0.62},
+ 'dictee-0':{'pet-meow':0.68,'pet-pop':0.51},
+ 'dictee-1':{'pet-hop':0.52,'pet-squawk':0.76},
+ 'dictee-2':{'pet-cry':0.59,'pet-loop':0.56,'pet-pop':0.31},
+ 'geo-0':{'pet-pop':0.68,'pet-roll':0.6,'pet-spring':0.75,'pet-thud':0.25},
+ 'geo-1':{'pet-hide':0.65,'pet-spring':0.36,'pet-tick':0.74,'pet-wobble':0.37},
+ 'geo-2':{'pet-cry':0.72,'pet-shake':0.91,'pet-slide':0.79,'pet-step':0.3},
+ 'science-1':{'pet-buzz':0.26,'pet-chime':0.58,'pet-pop':0.51},
+ 'science-2':{'pet-chime':0.68,'pet-rocket':0.59,'pet-thud':0.23,'pet-tick':0.21}};
+// The same file played again more softly: Écho's meow echoes, Coco's second « Bravo ! ».
+const PET_ECHO={'pet-meow2':['pet-meow',.5],'pet-meow3':['pet-meow',.25],'pet-squawk2':['pet-squawk',.8]};
 let actx;
 function sfxLoad(){if(sfxLoad.done)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}sfxLoad.done=1;
- Object.keys(SFX_FILES).forEach(n=>fetch(`art/sfx/${n}.mp3?v=${SFX_V}`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((ok,ko)=>actx.decodeAudioData(a,ok,ko))).then(b=>{sfxBuf[n]=b}).catch(()=>{}))}
+ [...Object.keys(SFX_FILES),...Object.entries(PET_SFX).flatMap(([k,o])=>Object.keys(o).map(n=>k+'/'+n))].forEach(n=>fetch(`art/sfx/${n.includes('/')?'pet/':''}${n}.mp3?v=${SFX_V}`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((ok,ko)=>actx.decodeAudioData(a,ok,ko))).then(b=>{sfxBuf[n]=b}).catch(()=>{}))}
 addEventListener('pointerdown',sfxLoad,{once:true,capture:true});
-function sfxFile(n){const b=sfxBuf[n];if(!b||!actx)return false;const s=actx.createBufferSource(),g=actx.createGain();g.gain.value=SFX_FILES[n];s.buffer=b;s.connect(g);g.connect(actx.destination);s.start();return true}
+function sfxFile(n,vol){const b=sfxBuf[n];if(!b||!actx)return false;const s=actx.createBufferSource(),g=actx.createGain();g.gain.value=vol??SFX_FILES[n];s.buffer=b;s.connect(g);g.connect(actx.destination);s.start();return true}
 function beep(ok){mascot(ok?'happy':'sad');if(ok)themeBurst();try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();sfxLoad();
  if(sfxFile(ok?'ok':'ko'))return;
  const t=actx.currentTime,notes=ok?[660,880]:[300,220];notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;
  g.gain.setValueAtTime(0,t+i*.12);g.gain.linearRampToValueAtTime(.18,t+i*.12+.01);g.gain.exponentialRampToValueAtTime(.001,t+i*.12+.25);o.connect(g);g.connect(actx.destination);o.start(t+i*.12);o.stop(t+i*.12+.3)})}catch(e){}}
 
+// A familiar's sound when she touches it: its own file, else the shared sound (a cry only plays from its own file).
+function sfxPet(k,n){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();sfxLoad();
+ const [f,v]=PET_ECHO[n]||[n,1],o=PET_SFX[k];if(o&&o[f]&&sfxFile(k+'/'+f,o[f]*v))return;if(n==='pet-cry'&&k!=='maths-0')return}catch(e){}sfx(n)}
 // Little synthesised sounds for the game: tick, open, fanfare, victory, flee. A chosen sound file (SFX_FILES) plays instead when it is loaded.
 function sfx(name){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();sfxLoad();const t0=actx.currentTime;
  if(sfxFile(name==='bigfanfare'?'fanfare':name))return;
@@ -1849,7 +1866,7 @@ const PET_FX={
   play:(P,F,a,W,S)=>{const loop=Array.from({length:9},(_,k)=>{const t=k/8*Math.PI*2;return[Math.sin(t)*14,-20+Math.cos(t)*-14+0,`rotate(${-k*45}deg)`]});
    W(P,[{transform:'none'},{offset:.1,transform:'scale(1.08,.9)'},{offset:.2,transform:`translateY(${-20*a}px)`},...pPath(loop,a).map((f,k)=>Object.assign(f,{offset:.2+k*.06})),{offset:.78,transform:`translateY(${-10*a}px) rotate(-720deg)`},{offset:.88,transform:'scale(1.08,.9)'},{offset:.94,transform:'none'}],{duration:2500,origin:'50% 50%'});
    F.querySelectorAll('.nt').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.2,transform:`scale(${a})`,opacity:1},{transform:`translate(${(j-2)*3}px,-18px) scale(${a}) rotate(${j%2?20:-20}deg)`,opacity:0}],{duration:1000,delay:500+j*200}));
-   S('pet-flap',0);S('pet-loop',500);S('pet-pop',2200)}},
+   S('pet-flap',0);S('pet-cry',250);S('pet-loop',500);S('pet-pop',2200)}},
  // Filou the fox cub: crouches, a big rolling jump, lands in a puff of dust, wags, runs back
  'geo:0':{d:2400,fx:a=>`${[0,1,2,3,4].map(j=>`<circle class="du" cx="${16+(j-2)*4}" cy="-1" r="${2.6+j%2}" fill="#E8D3B0" stroke="#2A2340" stroke-width=".6"/>`).join('')}${pStar(22,-30,'#FDE047',4)}`,
   play:(P,F,a,W,S)=>{W(P,[{transform:'none'},{offset:.12,transform:'scale(1.1,.82)'},{offset:.2,transform:`translate(${4*a}px,${-14*a}px) rotate(90deg)`},{offset:.3,transform:`translate(${10*a}px,${-18*a}px) rotate(220deg)`},{offset:.4,transform:`translate(${16*a}px,${-6*a}px) rotate(330deg)`},{offset:.45,transform:`translate(${18*a}px,0) rotate(360deg) scale(1.1,.85)`},{offset:.5,transform:`translate(${18*a}px,0) rotate(360deg)`},
@@ -1869,7 +1886,7 @@ const PET_FX={
     ...[.74,.77,.8,.83].map((o,k)=>({offset:o,transform:`translate(${sx}px,0) rotate(${k%2?9:-9}deg)`})),{offset:.86,transform:`translate(${sx}px,0)`},{offset:.97,transform:'none'}],{duration:2800});
    F.querySelectorAll('.sn').forEach((e,j)=>W(e,[{transform:`translate(${(j/8)*sx}px,0) scale(0)`,opacity:0},{offset:.2,transform:`translate(${(j/8)*sx-3}px,-6px) scale(${a})`,opacity:1},{transform:`translate(${(j/8)*sx-8}px,-12px) scale(.4)`,opacity:0}],{duration:600,delay:900+j*100}));
    F.querySelectorAll('.st').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.3,transform:`scale(${a})`,opacity:1},{transform:`translateY(14px) scale(.5) rotate(120deg)`,opacity:0}],{duration:800,delay:2050+j*80}));
-   S('pet-step',0);S('pet-step',280);S('pet-step',560);S('pet-slide',900);S('pet-shake',2050)}},
+   S('pet-step',0);S('pet-step',280);S('pet-step',560);S('pet-slide',900);S('pet-shake',2050);S('pet-cry',2450)}},
  // Pixel the owl: a look, the head turns all the way round twice, « hou hou ! » with notes, a happy flap
  'science:0':{d:2500,fx:a=>`${pBubble(0,-38,'hou hou !','#7C5CBF','hb')}${pNote(-18,-26,'#A78BFA')}${pNote(14,-28,'#F472B6')}`,
   play:(P,F,a,W,S)=>{W(P,[{transform:'none'},{offset:.08,transform:'translateY(-2px)'},{offset:.14,transform:'none'},{offset:.22,transform:'scaleX(-.1)'},{offset:.3,transform:'scaleX(-1)'},{offset:.38,transform:'scaleX(.1)'},{offset:.46,transform:'scaleX(1)'},{offset:.52,transform:'scaleX(-.1)'},{offset:.58,transform:'scaleX(-1)'},{offset:.64,transform:'scaleX(.1)'},{offset:.7,transform:'none'},
@@ -1901,7 +1918,7 @@ function petReact(g){if(g.classList.contains('preacting'))return;const [cat,i,st
  const a=+st>1?1.5:1,fx=document.createElementNS('http://www.w3.org/2000/svg','g');fx.setAttribute('class','pfx');fx.innerHTML=R.fx(a);{const sh=newLook()&&NL.fxShift&&NL.fxShift[cat+':'+i];if(sh)fx.setAttribute('transform',`translate(${sh[0]*a} ${sh[1]*a})`)}g.appendChild(fx);g.classList.add('preacting');
  const anims=[],timers=[],still=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const W=(el,kf,o)=>{if(!el)return;o=Object.assign({fill:'both',easing:'ease-in-out'},o);if(o.origin){el.style.transformOrigin=o.origin;delete o.origin}if(still)o.duration=Math.min(o.duration,300);anims.push(el.animate(kf,o))};
- const S=(n,t)=>timers.push(setTimeout(()=>sfx(n),t));
+ const S=(n,t)=>timers.push(setTimeout(()=>sfxPet(cat+'-'+i,n),t));
  try{R.play(P,fx,a,W,S)}catch(e){}
  timers.push(setTimeout(()=>{anims.forEach(x=>x.cancel());P.querySelectorAll('.jet').forEach(x=>x.remove());fx.remove();g.classList.remove('preacting')},R.d+150))}
 // one listener for every familiar on every screen; it runs first, so touching the familiar does not press the button it sits in
@@ -4321,9 +4338,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.72.3";
+const APP_RELEASE="4.73.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612210421";
+const APP_VERSION="202612210425";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

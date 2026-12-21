@@ -108,7 +108,7 @@ Glums wants usage statistics once the app is sold (Claude Doc « Monstres Malins
 
 ## Sound effects
 
-Most game sounds are synthesised in `sfx()` / `beep()` in `index.html`. Twelve moments play a real sound file instead (right and wrong answers, hit, victory, unlock, and the reactions of Pixel the owl and Plume the dragon): `art/sfx/`, listed with their CC0 sources in `art/sfx/README.md`. They load at the first touch; until then, or if one fails, the synthesised sound plays.
+Most game sounds are synthesised in `sfx()` / `beep()` in `index.html`. Twelve moments play a real sound file instead (right and wrong answers, hit, victory, unlock, and the reactions of Pixel the owl and Plume the dragon), and every other familiar has its own files in `art/sfx/pet/` (`PET_SFX`, played by `sfxPet()`): `art/sfx/`, listed with their CC0 sources in `art/sfx/README.md`. They load at the first touch; until then, or if one fails, the synthesised sound plays.
 
 ## Checks
 
