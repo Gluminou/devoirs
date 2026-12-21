@@ -1559,9 +1559,9 @@ function missDue(key,filter,n){const d=today();return store.get(key,[]).filter(x
 /* Her character is drawn from her choices (hair, skin, outfit) and stays the same everywhere; in each category she
    wears that category's equipment, one more piece for each monster beaten there (6 pieces per category). */
 const AV_OPT={
- genre:[['f','Une fille'],['m','Un garçon']],
- body:[['robe','Une robe'],['short','T-shirt et short']],
- hair:[['long','Longs'],['couettes','Couettes'],['queue','Queue de cheval'],['court','Carré'],['boucles','Bouclés'],['brosse','En brosse'],['meche','Avec une mèche']],
+ genre:[['f',tt('Une fille')],['m',tt('Un garçon')]],
+ body:[['robe',tt('Une robe')],['short',tt('T-shirt et short')]],
+ hair:[['long','Longs'],['couettes','Couettes'],['queue','Queue de cheval'],['court','Carré'],['boucles','Bouclés'],['brosse',tt('En brosse')],['meche',tt('Avec une mèche')]],
  hairColor:[['#2B2420','Noirs'],['#4A3020','Bruns'],['#7A4E2D','Châtains'],['#E3B25A','Blonds'],['#C1592B','Roux']],
  skin:[['#FCE0C9',''],['#F1C7A1',''],['#D9A27A',''],['#A86F4C',''],['#6E4630','']],
  outfit:[['#F06A9E','Rose'],['#8E6BE8','Violet'],['#3D8BF2','Bleu'],['#3CB97A','Vert'],['#F2C230','Jaune'],['#E5484D','Rouge']]};
@@ -1574,12 +1574,12 @@ const boy=()=>avatar().genre==='m',fm=(f,m)=>boy()?m:f,shortsOn=()=>avatar().bod
 function avPick(a,k,v){a[k]=v;if(k!=='genre')return;a.body=v==='m'?'short':'robe';
  if(v==='m'&&['long','couettes','queue'].includes(a.hair))a.hair='brosse';if(v==='f'&&['brosse','meche'].includes(a.hair))a.hair='long'}
 // the T-shirt and shorts twin of each dress: same unlock (R0-R3), shown and worn when her style is « T-shirt et short »
-const ENSEMBLES={maths:["l'ensemble étoilé","l'ensemble clair de lune","l'ensemble des comètes","l'ensemble de grande magie"],
- dictee:["l'ensemble trench de reporter","l'ensemble à notes de musique","l'ensemble papier journal","l'ensemble micro d'or"],
- geo:["l'ensemble safari","l'ensemble de la jungle","l'ensemble des mers","l'ensemble des neiges"],
- science:["l'ensemble à molécules","l'ensemble fleuri du jardin","la combinaison spatiale","l'ensemble arc-en-ciel du prisme"]};
-const MASC={'le chapeau de magicienne':'le chapeau de magicien',"le chapeau d'exploratrice":"le chapeau d'explorateur",'le tablier de jardinière':'le tablier de jardinier',
- 'la robe de grande magicienne':'la robe de grand magicien','magicienne des nombres':'magicien des nombres','exploratrice':'explorateur'};
+const ENSEMBLES={maths:[tt("l'ensemble étoilé"),tt("l'ensemble clair de lune"),tt("l'ensemble des comètes"),tt("l'ensemble de grande magie")],
+ dictee:[tt("l'ensemble trench de reporter"),tt("l'ensemble à notes de musique"),tt("l'ensemble papier journal"),tt("l'ensemble micro d'or")],
+ geo:[tt("l'ensemble safari"),tt("l'ensemble de la jungle"),tt("l'ensemble des mers"),tt("l'ensemble des neiges")],
+ science:[tt("l'ensemble à molécules"),tt("l'ensemble fleuri du jardin"),tt("la combinaison spatiale"),tt("l'ensemble arc-en-ciel du prisme")]};
+const MASC={'le chapeau de magicienne':tt('le chapeau de magicien'),"le chapeau d'exploratrice":tt("le chapeau d'explorateur"),'le tablier de jardinière':tt('le tablier de jardinier'),
+ 'la robe de grande magicienne':tt('la robe de grand magicien'),'magicienne des nombres':tt('magicien des nombres'),'exploratrice':tt('explorateur')};
 const masc=n=>boy()&&MASC[n]||n;
 // names to SHOW (EQUIP and ROBES names stay the keys of the drawings)
 const itemName=(c,j)=>masc(EQUIP[c][j][0]),robeName=(c,j)=>shortsOn()?ENSEMBLES[c][j]:masc(ROBES[c][j][0]),heroOf=c=>masc(CATS[c].hero);
@@ -1909,7 +1909,7 @@ function myPet(){const ch=store.get('devoirs.pet',null);if(!ch)return null;retur
 function rewardOf(cat,v){const e=ladderOf(cat)[v-1];if(!e)return null;const k=e[0],j=+e.slice(1),R={k,j,rare:RARITY[k]};
  if(k==='A')return{...R,kind:'item',title:'Nouvel accessoire !',name:itemName(cat,j),say:'Nouvel accessoire : '+itemName(cat,j)+' !'};
  if(k==='C')return{...R,kind:'shoes',title:'Nouvelles chaussures !',name:SHOES[cat][j][0],say:'Nouvelles chaussures : '+SHOES[cat][j][0]+' !'};
- if(k==='R')return{...R,kind:'robe',title:shortsOn()?'Nouvel ensemble !':'Nouvelle robe !',name:robeName(cat,j),say:(shortsOn()?'Nouvel ensemble : ':'Nouvelle robe : ')+robeName(cat,j)+' !'};
+ if(k==='R')return{...R,kind:'robe',title:shortsOn()?tt('Nouvel ensemble !'):'Nouvelle robe !',name:robeName(cat,j),say:shortsOn()?tt('Nouvel ensemble : {n} !',{n:robeName(cat,j)}):'Nouvelle robe : '+robeName(cat,j)+' !'};
  if(k==='O')return{...R,kind:'gold',title:'Objet en or !',name:itemName(cat,j)+' en or',say:itemName(cat,j)+' devient en or !'};
  if(k==='F')return{...R,kind:'pet',title:'Un nouveau familier !',name:PETS[cat][j].name,say:'Un nouveau familier : '+PETS[cat][j].name+' !'};
  if(k==='G')return{...R,kind:'grow',title:'Ton familier a grandi !',name:PETS[cat][j].grown,say:PETS[cat][j].grown+' !'};
@@ -3710,7 +3710,7 @@ function persoScreen(){header(heroName()||'Mon personnage','#');let a=avatar();
  const draw=()=>{const made=!!store.get('devoirs.avatar',null);
   view().innerHTML=`<div class="cathero"><div class="mascot m-idle" id="bigme">${avatarSVG('',0,a)}</div>${made?'':'<p class="catline">Crée ton personnage : c\'est toi qui combats les monstres !</p>'}</div>
    <div class="nameline"><input id="pname" maxlength="24" value="${esc(heroName())}" placeholder="Son nom" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Le nom de ton personnage"><small>Le nom de ton personnage</small></div>
-   ${row('genre','Je suis')}${row('body','Mon style')}${row('hair','Ma coiffure')}${row('hairColor','Mes cheveux',1)}${row('skin','Ma peau',1)}${row('outfit','Ma tenue',1)}
+   ${row('genre',tt('Je suis'))}${row('body',tt('Mon style'))}${row('hair','Ma coiffure')}${row('hairColor','Mes cheveux',1)}${row('skin','Ma peau',1)}${row('outfit','Ma tenue',1)}
    <p class="sect">${shortsOn()?'👕':'👗'} Mes tenues</p><div class="looks">${cats().map(c=>`<button class="look" data-go="#${c}"><div class="mascot m-idle">${avatarSVG(c,null,a)}</div><b>${esc(cap(heroOf(c)))}</b><small>${CATS[c].icon} ${esc(CATS[c].name)}</small></button>`).join('')}</div>`;
   const inp=$('pname');inp.addEventListener('input',()=>{const n=inp.value.trim();store.set('devoirs.name',n);$('title').textContent=n||'Mon personnage'});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur()});
@@ -3782,7 +3782,7 @@ function wardrobeScreen(){header('Ma garde-robe','#');
    (SHOES[c]||[]).forEach((_,j)=>{if(!st.shoes.includes(j)){const n=atWin('C'+j,c);if(n)locked.push({s:'shoes',c,j,g:0,n,next:n===nc})}})});
   locked.sort((a,b)=>a.n-b.n);
   view().innerHTML=`<div class="wrd"><div class="wrdme"><div class="mascot m-idle" id="bigme">${avatarSVG('')}</div></div><div class="wrdlist">
-   ${OUTFIT_SLOTS.map(([sl,label])=>{if(sl==='robe'&&shortsOn())label='Mon ensemble';const l=have.filter(x=>x.s===sl),lk=locked.filter(x=>x.s===sl);if(!l.length&&!lk.length)return '';
+   ${OUTFIT_SLOTS.map(([sl,label])=>{if(sl==='robe'&&shortsOn())label=tt('Mon ensemble');const l=have.filter(x=>x.s===sl),lk=locked.filter(x=>x.s===sl);if(!l.length&&!lk.length)return '';
     return `<p class="sect">${label}</p><div class="picks full wr">${l.map(x=>`<button class="pick wpick" data-w="${sl}|${outfitId(x)}" aria-pressed="${o[sl]===outfitId(x)}"><span class="pimg">${wearPicture(x)}</span><b>${esc(cap(wearName(x)))}</b><small>${CATS[x.c].icon} ${esc(CATS[x.c].name)}</small></button>`).join('')}${lk.map(x=>x.next
      ?`<button class="pick wpick locked next" data-go="#${x.c}/test" aria-label="Combattre pour le gagner"><span class="pimg">${wearPicture(x,1)}${lockBadge(1)}</span><b>???</b><small>${CATS[x.c].icon} monstre ${x.n}</small></button>`
      :`<div class="pick wpick locked"><span class="pimg">${wearPicture(x,1)}${lockBadge(0)}</span><b>???</b><small>${CATS[x.c].icon} monstre ${x.n}</small></div>`).join('')}</div>`}).join('')}</div></div>`;
@@ -4152,7 +4152,7 @@ function ftueChild(el){const n=childName();
   const draw=()=>{el.innerHTML=`<div class="fcard fmake">${guideHTML(say,'point')}
    <div class="fme mascot m-idle">${avatarSVG('',0,a,{noPet:true})}</div>
    <div class="nameline"><input id="fname" maxlength="24" value="${esc(store.get('devoirs.ftuename',null)??n)}" placeholder="Son nom" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Le nom de ton personnage"><small>Le nom de ton personnage</small></div>
-   ${row('genre','Je suis')}${row('body','Mon style')}${row('hair','Ma coiffure')}${row('hairColor','Mes cheveux',1)}${row('skin','Ma peau',1)}${row('outfit','Ma tenue',1)}
+   ${row('genre',tt('Je suis'))}${row('body',tt('Mon style'))}${row('hair','Ma coiffure')}${row('hairColor','Mes cheveux',1)}${row('skin','Ma peau',1)}${row('outfit','Ma tenue',1)}
    <div class="frow"><button class="btn ok big" id="fdone">C'est moi !</button></div></div>`;
    guideWire(el);
    $('fname').addEventListener('input',()=>store.set('devoirs.ftuename',$('fname').value));$('fname').addEventListener('keydown',e=>{if(e.key==='Enter')$('fname').blur()});
