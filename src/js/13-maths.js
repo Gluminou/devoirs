@@ -208,7 +208,7 @@ function gridSVG(things,path){const S=52,X=40,Y=10,cx=c=>X+c*S+S/2,cy=r=>Y+(3-r)
  return s+'</svg>'}
 const cellName=(c,r)=>'ABCD'[c]+(r+1);
 // the six solids, drawn in perspective; the hidden edges dashed
-function solidSVG(kind,col){const dk=mix(col,'#000000',.25),lt=mix(col,'#ffffff',.35),O='stroke="currentColor" stroke-width="4" stroke-linejoin="round"',H='stroke="currentColor" stroke-width="2.5" stroke-dasharray="7 6" fill="none"';let el='';
+function solidSVG(kind,[col,lt,dk]){const O='stroke="currentColor" stroke-width="4" stroke-linejoin="round"',H='stroke="currentColor" stroke-width="2.5" stroke-dasharray="7 6" fill="none"';let el='';
  const box=(x,y,w,h,d)=>{const p=(a,b)=>a+','+b;
   return `<path d="M${p(x,y)} L${p(x+d,y-d)} L${p(x+w+d,y-d)} L${p(x+w,y)}Z" fill="${lt}" ${O}/><path d="M${p(x+w,y)} L${p(x+w+d,y-d)} L${p(x+w+d,y+h-d)} L${p(x+w,y+h)}Z" fill="${dk}" ${O}/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}" ${O}/>`+
    `<path d="M${p(x+d,y-d)} V${y+h-d} H${x+w+d}" ${H}/><path d="M${p(x,y+h)} L${p(x+d,y+h-d)}" ${H}/>`};
@@ -287,7 +287,7 @@ Object.assign(GEN,{
   if(SOL_OBJ[k]&&Math.random()<.4){const e=pick(SOL_OBJ[k]),txt=tt('Lequel a la forme {d} ?',{d:solOf(k)}),others=Object.keys(SOL_OBJ).filter(x=>x!==k).map(x=>pick(SOL_OBJ[x]));
    return{html:pbq(txt),say:txt,choices:fourOf(e,others),a:e,k:'o'+k+e,l:tt('Les solides'),calc:['',e,''],why:solWhy(k)}}
   const nm=solName(k),txt=tt('Quel est ce solide ?');
-  return{html:pbq(txt)+solidSVG(k,pick(['#F2A900','#60A5FA','#F472B6','#4ADE80','#A78BFA'])),say:txt,choices:fourOf(nm,SOLIDS.filter(x=>x!==k).map(solName)),a:nm,k:'s'+k+rnd(0,99),l:tt('Les solides'),calc:['',nm,''],why:solWhy(k)}},
+  return{html:pbq(txt)+solidSVG(k,pick([['#F2A900','#F8CF6B','#B57F00'],['#60A5FA','#A0C9FC','#2F7FE0'],['#F472B6','#F9A9D3','#D9468F'],['#4ADE80','#8FEBB0','#22A95A'],['#A78BFA','#CBBAFC','#7C5BE0']])),say:txt,choices:fourOf(nm,SOLIDS.filter(x=>x!==k).map(solName)),a:nm,k:'s'+k+rnd(0,99),l:tt('Les solides'),calc:['',nm,''],why:solWhy(k)}},
  paquets:(m,lo=0)=>{const words=m>=2&&(lo>=1||Math.random()<.5),n=rnd(2,5),k=rnd(2,words?6:5),sum=Array(n).fill(k).join(' + '),p=n*k,pj=rnd(0,2),[e,tx]=PACK()[pj];
   const why=tt('{n} paquets de {k}, c’est {sum} = {p}. On dit aussi {n} fois {k}.',{n,k,sum,p});
   if(words){const txt=tx(n,k);return{html:pbq(txt),say:txt,a:p,k:'w'+pj+'/'+n+'x'+k,l:tt('Fais un dessin dans ta tête, puis écris la réponse.'),calc:[sum+' = ',p,''],why}}
