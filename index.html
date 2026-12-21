@@ -3739,6 +3739,14 @@ const MSTEPS={count:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100]],next:[[0,10],[2
 // French (Chloé) is unchanged. Some England Year 2 steps land early in the Year 3 levels: the 3-per-level rule wins.
 const MSTEPS_PAYS={en:{heure:[[4,1],[6,2],[25,3],[29,4]],fraction:[[9,4],[30,10],[38,12]],mult:[[23,1],[24,2],[25,3],[32,4],[34,5],[35,6],[41,7],[43,8],[45,9],[46,10],[48,11]],division:[[30,3],[40,6],[46,9]],longueur:[[13,0],[25,1],[39,2],[43,3]],masse:[[14,0],[27,1],[40,2],[46,3]],multpose:[[33,50],[39,99],[42,200],[44,500],[47,999]],perimetre:[[36,10],[44,20],[47,40]]},zh:{heure:[[9,1],[23,2],[25,3],[30,4]],mult:[[24,1],[25,2],[27,3],[29,4],[30,5],[32,6],[33,7],[34,8]],division:[[39,5],[40,8]],longueur:[[25,1],[36,2],[43,3]],masse:[[40,1],[42,2],[43,3]],fraction:[[42,4],[44,10],[47,12]],next:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],prev:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],compare:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],centaines:[[24,200],[27,400],[31,700],[34,999],[35,2000],[38,4000],[39,7000],[41,9999]]}};
 Object.assign(MSTEPS,MSTEPS_PAYS[UIL]||{});
+// SON-03: above range 20 the word problems (probleme, probleme2) come from a fixed bank, the same on every device (seeded
+// by the range), so tools/voix.mjs can record each of them: they are read by the recorded voice, not the device's.
+// gen() draws one problem's numbers; with a lower bound (Tests), only the bank's problems above it are kept.
+const PBANK_N=50,PBANKS={};
+function pbBank(key,gen){if(PBANKS[key])return PBANKS[key];const real=Math.random;let s=0;for(const ch of key)s=(s*31+ch.charCodeAt(0))>>>0;
+ Math.random=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};const out=[],seen=new Set();
+ try{for(let i=0;i<PBANK_N*20&&out.length<PBANK_N;i++){const x=gen(),k=x.join();if(!seen.has(k)){seen.add(k);out.push(x)}}}finally{Math.random=real}
+ return PBANKS[key]=out}
 const firstLevel=t=>(MSTEPS[t]||[[0]])[0][0];
 // Floor of a question at step j of a theme: 2 times out of 3 the biggest number of the step before (the new part),
 // otherwise the one of two steps before (review, never back to the very first numbers). 0 in the first steps.
@@ -3839,7 +3847,9 @@ const GEN={
    (a,b)=>[tt('Lola a {A}. Amine lui en donne {B}. Combien de billes a Lola maintenant ?',{A:pl(a,tt('une bille'),tt('{n} billes',{n:a})),B:pl(b,tt('une|bille'),String(b))}),'+',tt('Lola en reçoit : on ajoute.')],
    (a,b)=>[tt('Mamie a fait {A}. Elle en fait encore {B}. Combien de crêpes y a-t-il en tout ?',{A:pl(a,tt('une crêpe'),tt('{n} crêpes',{n:a})),B:pl(b,tt('une|crêpe'),String(b))}),'+',tt('Il y en a encore : on ajoute.')],
    (a,b)=>[tt("Dans la classe, il y a {A} et {B}. Combien d'enfants y a-t-il ?",{A:pl(a,tt('une fille'),tt('{n} filles',{n:a})),B:pl(b,tt('un garçon'),tt('{n} garçons',{n:b}))}),'+',tt('On réunit les filles et les garçons : on ajoute.')]];
-  const j=rnd(0,P.length-1),sub=j<2,a=sub?rnd(Math.max(3,lo+1),m):rnd(1,m-1),b=sub?rnd(1,a-1):rnd(Math.max(1,lo+1-a),m-a),[txt,op,why]=P[j](a,b),ans=sub?a-b:a+b;
+  const draw=lo=>{const j=rnd(0,P.length-1),a=j<2?rnd(Math.max(3,lo+1),m):rnd(1,m-1),b=j<2?rnd(1,a-1):rnd(Math.max(1,lo+1-a),m-a);return [j,a,b]};
+  let nb=draw(lo);if(m>20){const ok=pbBank('probleme'+m,()=>draw(0)).filter(([j,a,b])=>(j<2?a:a+b)>lo);if(ok.length>=3)nb=ok[Math.floor(Math.random()*ok.length)]}
+  const [j,a,b]=nb,sub=j<2,[txt,op,why]=P[j](a,b),ans=sub?a-b:a+b;
   return{html:`<p class="pb">${esc(txt)}</p>`,say:txt,a:ans,k:j+'-'+a+'-'+b,l:tt('Fais un dessin dans ta tête, puis écris la réponse.'),calc:[`${a} ${op==='-'?'−':'+'} ${b} = `,ans,''],why:`${why} ${a} ${op==='-'?'−':'+'} ${b} = ${ans}.`}},
  soustrou:(m,lo=0)=>{const a=rnd(Math.max(2,lo+1),m),c=rnd(0,a-1);return{q:`${a} − ? = ${c}`,a:a-c,k:`${a}-?=${c}`,l:tt('Complète la soustraction'),calc:[`${a} − `,a-c,` = ${c}`],why:tt("Le nombre caché, c'est ce qu'on enlève : {a} − {c} = {d}. Vérifie : {a} − {d} = {c}.",{a,c,d:a-c})}},
  droite:(m,lo=0)=>{const a=rnd(Math.max(2,lo+1),m),b=rnd(1,a),hops=[];for(let x=a-1;x>=a-b;x--)hops.push(x);
@@ -4007,10 +4017,13 @@ Object.assign(GEN,{
   const b=kind==='max'?Math.max(...v):Math.min(...v),r=rows.find(x=>x[2]===b),txt=kind==='max'?tt('Lequel a été le plus choisi ?'):tt('Lequel a été le moins choisi ?');
   return{html:pbq(txt)+tbl,say:txt,choices:shuffle(rows.map(x=>x[1])),a:r[1],k:kind+v.join('.'),l:tt('Lis le tableau'),calc:['',r[1],''],
    why:kind==='max'?tt('Le plus grand nombre du tableau est {n} : c’est {x}.',{n:b,x:r[1]}):tt('Le plus petit nombre du tableau est {n} : c’est {x}.',{n:b,x:r[1]})}},
- probleme2:(m)=>{const j=rnd(0,3);let a,b,c,ans,op;
-  if(j<2){a=rnd(5,m-6);b=rnd(2,Math.min(9,m-a));c=rnd(2,Math.min(9,a+b-1));ans=a+b-c;op=['+','−']}
-  else if(j===2){a=rnd(3,m-6);b=rnd(2,Math.min(9,m-a-2));c=rnd(2,Math.min(9,m-a-b));ans=a+b+c;op=['+','+']}
-  else{a=rnd(8,m);b=rnd(2,Math.min(9,a-4));c=rnd(2,Math.min(9,a-b-1));ans=a-b-c;op=['−','−']}
+ probleme2:(m)=>{let a,b,c,ans,op;
+  const draw=()=>{const j=rnd(0,3);
+   if(j<2){a=rnd(5,m-6);b=rnd(2,Math.min(9,m-a));c=rnd(2,Math.min(9,a+b-1))}
+   else if(j===2){a=rnd(3,m-6);b=rnd(2,Math.min(9,m-a-2));c=rnd(2,Math.min(9,m-a-b))}
+   else{a=rnd(8,m);b=rnd(2,Math.min(9,a-4));c=rnd(2,Math.min(9,a-b-1))}return [j,a,b,c]};
+  const bank=pbBank('probleme2-'+m,draw),j=(([J,A,B,C])=>(a=A,b=B,c=C,J))(bank[Math.floor(Math.random()*bank.length)]);
+  if(j<2){ans=a+b-c;op=['+','−']}else if(j===2){ans=a+b+c;op=['+','+']}else{ans=a-b-c;op=['−','−']}
   const T=[tt('Léo a {a} billes. Il en gagne {b} à la récré, puis il en perd {c}. Combien de billes a-t-il maintenant ?',{a,b,c}),
    tt("Dans le bus, il y a {a} personnes. À l'arrêt, {b} personnes montent, puis {c} personnes descendent. Combien de personnes y a-t-il maintenant dans le bus ?",{a,b,c}),
    tt('Nina a {a} images. Sa sœur lui en donne {b}, puis son papi lui en donne {c}. Combien d’images a-t-elle en tout ?',{a,b,c}),
