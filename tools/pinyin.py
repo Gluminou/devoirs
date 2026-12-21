@@ -7,7 +7,8 @@ with pypinyin (words first, so 长大 is zhǎng dà and 银行 yín háng) and w
 found in a text, its syllables:  window.PINYIN={"你好":"nǐ hǎo", ...}
 The page (index.html, pyWalk) puts each syllable above its character in a <ruby>.
 
-A wrong reading: add the run and its right syllables to tools/pinyin-fix.txt (« 了不起 = liǎo bu qǐ »),
+A wrong reading: add the word and its right syllables to tools/pinyin-fix.txt (« 了不起 = liǎo bu qǐ »; in
+brackets, « [只] = zhī », only when the whole run is that word),
 then run this tool again. CI (tools/check-i18n.mjs) fails when a run of a Mandarin text has no pinyin.
 
 Usage (only when Mandarin texts change):  pip install pypinyin  then  python3 tools/pinyin.py
@@ -39,7 +40,7 @@ if os.path.exists(fix_file):
         line = line.split('#')[0].strip()
         if '=' in line:
             run, syl = (x.strip() for x in line.split('=', 1))
-            if len(syl.split()) != len(run):
+            if len(syl.split()) != len(run.strip('[]')):
                 sys.exit(f'pinyin-fix.txt: « {run} » has {len(run)} characters but {len(syl.split())} syllables')
             fixes[run] = syl
 
@@ -58,9 +59,9 @@ def sandhi(run, syl):
             continue
         nxt = run[i + 1] if i + 1 < len(run) else ''
         if c == '一':
-            if i and nxt and run[i - 1] == nxt:
+            if i and nxt and run[i - 1] == nxt and not (i > 1 and run[i - 2] == '一'):  # 看一看, not 一个一个
                 syl[i] = 'yi'
-            elif not nxt or (i and run[i - 1] == '第') or run[i + 1:i + 3] == '年级':
+            elif not nxt or (i and run[i - 1] in '第之') or run[i + 1:i + 3] == '年级':
                 syl[i] = 'yī'
             else:
                 syl[i] = 'yí' if tone(syl[i + 1]) in (4, 0) else 'yì'
@@ -84,6 +85,10 @@ for t in texts:
 for run in runs:
     syl = sandhi(run, runs[run].split())
     for word, good in sorted(fixes.items(), key=lambda x: len(x[0])):
+        if word.startswith('[') and word.endswith(']'):  # [只] = zhī: only when the whole run is that word
+            if run == word[1:-1]:
+                syl = good.split()
+            continue
         i = run.find(word)
         while i >= 0:
             syl[i:i + len(word)] = good.split()

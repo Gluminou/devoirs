@@ -23,3 +23,14 @@
 做得好 = zuò de hǎo
 长裙 = cháng qún
 听不懂 = tīng bu dǒng
+只鸟 = zhī niǎo
+[只] = zhī
+地数 = de shǔ
+往后数 = wǎng hòu shǔ
+往前数 = wǎng qián shǔ
+数到 = shǔ dào
+边数 = biān shǔ
+还差 = hái chà
+来量 = lái liáng
+单位量 = dān wèi liáng
+时候 = shí hou
