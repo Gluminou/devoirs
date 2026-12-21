@@ -490,7 +490,7 @@ details.results:not([open]){padding-bottom:16px}
 .reveal .goldrays{background:repeating-conic-gradient(rgba(255,200,60,.35) 0 10deg,transparent 10deg 20deg)}
 
 /* v3: category pages, Mon personnage, parents */
-:root{--t-science:#B8338A;--t-perso:#C2508A;--t-histoire:#A0522D;--t-orthographe:#7B4FD8}
+:root{--t-science:#B8338A;--t-perso:#C2508A;--t-histoire:#A0522D;--t-orthographe:#7B4FD8;--t-grammaire:#0F766E}
 .cathero{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .cathero .mascot{width:clamp(170px,36vw,240px)}
 .catline{margin:0;font-family:var(--display);font-weight:600;font-size:clamp(20px,4.5vw,26px)}
@@ -1164,6 +1164,12 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
  .hp2 .tiles.coll .tile:nth-child(n+5),.hp3 .tiles.coll .tile:nth-child(-n+4){display:none}
  .hpage .tiles.acts,.hpage .tiles.coll{grid-template-columns:repeat(2,minmax(0,1fr))}.hpage .tiles.acts .tile{min-height:80px}
  .htabs button{font-size:15px}.hgo{width:60px;height:60px}.hgo svg{width:36px;height:36px}}
+/* 4.112: seven or eight subjects on a phone: the activity tiles get flatter (icon beside the name) so the page still fits */
+@media (max-width:600px){.hpage .tiles.acts:has(>.tile:nth-child(7)){gap:10px}
+ .hpage .tiles.acts:has(>.tile:nth-child(7)) .tile{min-height:62px;flex-direction:row;align-items:center;justify-content:flex-start;padding:10px 12px;gap:8px}
+ .hpage .tiles.acts:has(>.tile:nth-child(7)) .tile .ic{font-size:30px}.hpage .tiles.acts:has(>.tile:nth-child(7)) .tile .ic svg{width:34px;height:34px}
+ .hpage .tiles.acts:has(>.tile:nth-child(7)) .tile>span:last-child{align-self:center;min-width:0}
+ .hpage .tiles.acts:has(>.tile:nth-child(7)) .tile b{display:block;white-space:normal;font-size:15px;line-height:1.1;hyphens:auto}}
 
 /* PAR-17: the time spent today, on every screen (switch in Espace parents) */
 #chrono{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px);z-index:40;pointer-events:none;

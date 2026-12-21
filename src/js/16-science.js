@@ -4,8 +4,11 @@
 // 4.106 (backlog CON-09): Histoire is a subject of the same kind (content.json histoire.themes / .questions): every
 // function takes the subject, science by default, so science keeps its keys (devoirs.s.<theme>, devoirs.smiss).
 const QCM={science:{key:'devoirs.s.',miss:'devoirs.smiss',title:()=>tt('Science : test')},histoire:{key:'devoirs.h.',miss:'devoirs.hmiss',title:()=>tt('Histoire : test')},
- orthographe:{key:'devoirs.o.',miss:'devoirs.omiss',title:()=>tt('Orthographe : test')}};
+ orthographe:{key:'devoirs.o.',miss:'devoirs.omiss',title:()=>tt('Orthographe : test')},
+ grammaire:{key:'devoirs.g.',miss:'devoirs.gmiss',title:()=>tt('Grammaire : test')}};
 const QCM_CATS=Object.keys(QCM);
+// 4.112: in Orthographe and Grammaire a choice is shown as written (its case is part of the question), the correction is the reason
+const RAWCASE=['orthographe','grammaire'];
 const sKey=(t,cat='science')=>QCM[cat].key+t, SMISS='devoirs.smiss';
 // 4.112 (Orthographe): only the themes that have questions in the app language (French words, English tricky words)
 const sThemes=(cat='science')=>{const q=new Set(sQs(cat).map(x=>x.th));return(((C[cat]||{}).themes)||[]).filter(t=>q.has(t.id)).map(t=>UIL==='fr'?t:{...t,title:tc(t.title)})};
@@ -24,7 +27,7 @@ function makeSci(sp,cat='science'){const Q=sQs(cat).find(x=>x.id===sp.id);if(!Q)
   const th=sThemes(cat).find(t=>t.id===Q.th)||{title:'',icon:'🔬'};
   const order=Q.ch.length===2&&/^(oui|non|il flotte|il coule)$/.test(Q.ch[0][0])?ids:shuffle(ids.slice());
   return{type:Q.th,kind:Q.th,form:'sci',id:Q.id,spec:{id:Q.id,s:sp.s},k:'sci:'+Q.id,say:tc(Q.q),voice:Q.v?tc(Q.v):'',noHear:!!Q.noear,pic:Q.pic,choices:order,labels,a:String(Q.a),
-   fix:`${cap(labels[Q.a])}. ${tc(Q.why||'')}`.trim(),ans:cap(labels[Q.a]),why:tc(Q.why||''),cat:th.title,icon:th.icon,statKey:sKey(Q.th,cat),missKey:QCM[cat].miss,catId:cat}}finally{Math.random=real}}
+   fix:RAWCASE.includes(cat)?tc(Q.why||''):`${cap(labels[Q.a])}. ${tc(Q.why||'')}`.trim(),ans:RAWCASE.includes(cat)?labels[Q.a]:cap(labels[Q.a]),raw:RAWCASE.includes(cat),why:tc(Q.why||''),cat:th.title,icon:th.icon,statKey:sKey(Q.th,cat),missKey:QCM[cat].miss,catId:cat}}finally{Math.random=real}}
 const sspec=id=>({id,s:Math.floor(Math.random()*1e9)});
 // The science Test at level L: about a third on the questions of level L, the rest from all levels opened, themes shared out.
 function buildSciTest(L,cat='science'){const open=sQs(cat).filter(q=>q.lvl<=L);if(!open.length)return[];const ths=[...new Set(open.map(q=>q.th))];
@@ -37,6 +40,7 @@ function buildSciTest(L,cat='science'){const open=sQs(cat).filter(q=>q.lvl<=L);i
 function science(b,c){return qcmSubject('science',b,c)}
 function histoire(b,c){return qcmSubject('histoire',b,c)}
 function orthographe(b,c){return qcmSubject('orthographe',b,c)}
+function grammaire(b,c){return qcmSubject('grammaire',b,c)}
 function qcmSubject(cat,b,c){
  if(b==='test'){const L=level(cat);header(QCM[cat].title(),'#'+cat);return testIntro(cat,'',L,()=>runChoice({id:'test',title:'Test'},buildSciTest(L,cat),true,{cat}),'',
   r=>{const qs=runQs(r,sp=>makeSci(sp,cat));if(!qs){runClear(cat);return qcmSubject(cat,'test')}runChoice({id:'test',title:'Test'},qs,true,{cat},r)})}
@@ -54,11 +58,11 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run)battleFit(qs.length);const c
  const R=test?runOpen(run,cat,'',qs.map(runSpec)):null;if(R&&run){i=run.i;ok=run.ok;secs=run.secs||0;[...run.res].forEach((c,j)=>res[j]=c==='1')}
  const label=(q,id)=>q.labels?q.labels[id]:cap(gname(id).n);
  // what she chose, in words, for the correction (none for a flag: the right flag is shown instead)
- const yourTxt=(q,v)=>{if(q.form==='flag'||q.flags||(q.labels?q.labels[v]==null:!(window.GEO&&GEO.names[v])))return '';try{const t=label(q,v);return t?cap(t):''}catch(e){return ''}};
+ const yourTxt=(q,v)=>{if(q.form==='flag'||q.flags||(q.labels?q.labels[v]==null:!(window.GEO&&GEO.names[v])))return '';try{const t=label(q,v);return t?(q.raw?t:cap(t)):''}catch(e){return ''}};
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
  // 4.112 (Orthographe): the spellings of one word sound the same, so they have no 🔊 (q.noHear); the question can be
  // spoken differently from what is written (q.voice: the word to write is said, never shown)
- const opt=(q,id)=>`<div class="gopt${q.noHear?' noear':''}"><button class="gc" data-ch="${id}">${q.pics&&q.pics[id]?`<span class="cpic">${q.pics[id]}</span>`:''}${esc(q.noHear?label(q,id):cap(label(q,id)))}</button>${q.noHear?'':`<button class="hear" data-say="${esc(id)}" aria-label="${tt('Écouter {x}',{x:esc(label(q,id))})}">🔊</button>`}</div>`;
+ const opt=(q,id)=>`<div class="gopt${q.noHear?' noear':''}"><button class="gc" data-ch="${id}">${q.pics&&q.pics[id]?`<span class="cpic">${q.pics[id]}</span>`:''}${esc(q.noHear||q.raw?label(q,id):cap(label(q,id)))}</button>${q.noHear?'':`<button class="hear" data-say="${esc(id)}" aria-label="${tt('Écouter {x}',{x:esc(label(q,id))})}">🔊</button>`}</div>`;
  const draw=()=>{locked=false;const q=qs[i];window.__geoQ=q;window.__mathAnswer=q.a;
   view().innerHTML=`${dots()}<div class="qcat">${QCM_CATS.includes(q.catId)?'':q.icon+' '}${esc(q.cat)}</div>${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}
    <div class="gq"><span>${esc(q.say)}</span> <button class="btn" id="qsay" aria-label="${tt('Réécouter')}">🔊</button></div>

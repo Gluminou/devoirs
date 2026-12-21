@@ -125,5 +125,20 @@ window.STK={
   [/*i18n*/'la lettre cachetée',`<circle cx="32" cy="32" r="27" fill="#FEF3C7" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">✉️</text>`],
   [/*i18n*/'la pile de livres',`<circle cx="32" cy="32" r="27" fill="#FDE7C8" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">📚</text>`],
   [/*i18n*/'le pot à crayons',`<circle cx="32" cy="32" r="27" fill="#D1FAE5" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🖍️</text>`],
-  [/*i18n*/'le parchemin d\'or',`<circle cx="32" cy="32" r="27" fill="#FEF3C7" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">📜</text>`]]};
+  [/*i18n*/'le parchemin d\'or',`<circle cx="32" cy="32" r="27" fill="#FEF3C7" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">📜</text>`]],
+ // Grammaire (backlog CON-44): AI drawings later (newlook.js STKA); these are the fallback
+ grammaire:[
+  [/*i18n*/'la loupe d\'or',`<circle cx="32" cy="32" r="27" fill="#FEF3C7" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🔍</text>`],
+  [/*i18n*/'l\'empreinte',`<circle cx="32" cy="32" r="27" fill="#E7E5E4" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">👣</text>`],
+  [/*i18n*/'la clé mystérieuse',`<circle cx="32" cy="32" r="27" fill="#FDE68A" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🗝️</text>`],
+  [/*i18n*/'le carnet secret',`<circle cx="32" cy="32" r="27" fill="#CCFBF1" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">📓</text>`],
+  [/*i18n*/'la lampe de poche',`<circle cx="32" cy="32" r="27" fill="#E0E7FF" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🔦</text>`],
+  [/*i18n*/'le chapeau de détective',`<circle cx="32" cy="32" r="27" fill="#E7D3B0" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🎩</text>`],
+  [/*i18n*/'la boussole',`<circle cx="32" cy="32" r="27" fill="#DBEAFE" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🧭</text>`],
+  [/*i18n*/'le cadenas',`<circle cx="32" cy="32" r="27" fill="#E5E7EB" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🔒</text>`],
+  [/*i18n*/'la lettre mystère',`<circle cx="32" cy="32" r="27" fill="#FCE7F3" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">💌</text>`],
+  [/*i18n*/'le badge doré',`<circle cx="32" cy="32" r="27" fill="#FEF3C7" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🏅</text>`],
+  [/*i18n*/'la valise d\'enquête',`<circle cx="32" cy="32" r="27" fill="#FDE7C8" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🧳</text>`],
+  [/*i18n*/'les jumelles',`<circle cx="32" cy="32" r="27" fill="#D1FAE5" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🔭</text>`],
+  [/*i18n*/'le puzzle',`<circle cx="32" cy="32" r="27" fill="#EDE9FE" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🧩</text>`]]};
 })();

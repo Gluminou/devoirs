@@ -51,7 +51,8 @@ const SHOES={
  lecture:[[/*i18n*/'les pantoufles douillettes',{k:'flat',c:'#F9A8D4',deco:'fur'}],[/*i18n*/'les bottes de sept lieues',{k:'boot',c:'#7C2D12',c2:'#FDE047',h:135,deco:'lace'}]],
  // Histoire (backlog CON-09)
  histoire:[[/*i18n*/'les sandales romaines',{k:'sandal',c:'#B45309'}],[/*i18n*/'les bottes de chevalier',{k:'boot',c:'#6B7280',c2:'#D1D5DB',h:135,deco:'stripe'}]],
- orthographe:[[/*i18n*/'les chaussons à plumes',{k:'flat',c:'#C4B5FD',deco:'fur'}],[/*i18n*/'les bottines d\'écrivain',{k:'boot',c:'#4C1D95',c2:'#C4B5FD',h:135,deco:'lace'}]]};
+ orthographe:[[/*i18n*/'les chaussons à plumes',{k:'flat',c:'#C4B5FD',deco:'fur'}],[/*i18n*/'les bottines d\'écrivain',{k:'boot',c:'#4C1D95',c2:'#C4B5FD',h:135,deco:'lace'}]],
+ grammaire:[[/*i18n*/'les chaussures à empreintes',{k:'flat',c:'#0F766E',deco:'lace'}],[/*i18n*/'les bottes d\'inspecteur',{k:'boot',c:'#78350F',c2:'#14B8A6',h:135,deco:'stripe'}]]};
 const tinyStar=(x,y,r,c)=>`<path d="M${x} ${y-r}l${r*.3} ${r*.62} ${r*.68}.1-${r*.5} ${r*.47}.12 ${r*.68}-${r*.6}-${r*.33}-${r*.6}.33.12-${r*.68}-${r*.5}-${r*.47}.68-.1Z" fill="${c}"/>`;
 function shoeSVG(s,skin){const S='stroke="#2A2340" stroke-width="1.4" stroke-linejoin="round"';
  return [52,68].map(x=>{let d='';const h=s.h||136;
@@ -87,7 +88,8 @@ const ROBES={
   [/*i18n*/'la combinaison spatiale',{c:'#F3F4F6',t:'#9CA3AF',suit:1}],[/*i18n*/"la robe arc-en-ciel du prisme",{c:'#FFFFFF',t:'#7C3AED',deco:'rainbow'}]],
  lecture:[[/*i18n*/'la robe de conteuse',{c:'#7C3AED',t:'#FDE047',deco:'star',dc:'#FDE047'}],[/*i18n*/'la robe de princesse des contes',{c:'#F9A8D4',t:'#FDE047',deco:'flower',dc:'#FFFFFF',belt:'#FDE047'}]],
  histoire:[[/*i18n*/'la tunique romaine',{c:'#F5F5F4',t:'#B91C1C',deco:'leaf',dc:'#65A30D',belt:'#B45309'}],[/*i18n*/'la robe de châtelaine',{c:'#7F1D1D',t:'#FACC15',deco:'star',dc:'#FACC15',belt:'#FACC15'}]],
- orthographe:[[/*i18n*/'la robe encrier',{c:'#1E3A8A',t:'#93C5FD',deco:'star',dc:'#93C5FD'}],[/*i18n*/'la robe parchemin',{c:'#FEF3C7',t:'#7B4FD8',deco:'leaf',dc:'#7B4FD8',belt:'#7B4FD8'}]]};
+ orthographe:[[/*i18n*/'la robe encrier',{c:'#1E3A8A',t:'#93C5FD',deco:'star',dc:'#93C5FD'}],[/*i18n*/'la robe parchemin',{c:'#FEF3C7',t:'#7B4FD8',deco:'leaf',dc:'#7B4FD8',belt:'#7B4FD8'}]],
+ grammaire:[[/*i18n*/'la robe à carreaux',{c:'#14B8A6',t:'#0F766E',deco:'star',dc:'#FDE047'}],[/*i18n*/'la robe d\'enquêtrice',{c:'#C2A878',t:'#0F766E',deco:'leaf',dc:'#0F766E',belt:'#78350F'}]]};
 const RPTS=[[52,99],[68,103],[44,116],[60,113],[76,117],[51,126],[69,127],[38,129],[82,129]];
 function robeSVG(r){const S='stroke="#2A2340" stroke-width="1.6" stroke-linejoin="round"';
  if(r.suit)return `<rect x="48" y="118" width="10" height="27" rx="3" fill="${r.c}" ${S}/><rect x="62" y="118" width="10" height="27" rx="3" fill="${r.c}" ${S}/>
@@ -127,7 +129,9 @@ const PETS={
  // Histoire (backlog CON-09): one familiar per theme (Préhistoire, Rome, château fort)
  histoire:[{name:tt('Frisou, le bébé mammouth'),short:'Frisou',grown:tt('Frisou est devenu un grand mammouth laineux')},{name:tt('Romu, le louveteau'),short:'Romu',grown:tt('Romu est devenu un grand loup romain')},{name:tt('Galop, le petit poney'),short:'Galop',grown:tt('Galop est devenu un fier cheval de chevalier')}],
  // Orthographe (backlog CON-07): one familiar per theme (bureau du scribe, papeterie, jardin des encres)
- orthographe:[{name:tt('Virgule, la petite chenille'),short:'Virgule',grown:tt('Virgule est devenue un grand papillon')},{name:tt('Picot, le bébé hérisson'),short:'Picot',grown:tt('Picot est devenu un grand hérisson')},{name:tt('Encrette, le bébé poulpe'),short:'Encrette',grown:tt('Encrette est devenue une grande pieuvre')}]};
+ orthographe:[{name:tt('Virgule, la petite chenille'),short:'Virgule',grown:tt('Virgule est devenue un grand papillon')},{name:tt('Picot, le bébé hérisson'),short:'Picot',grown:tt('Picot est devenu un grand hérisson')},{name:tt('Encrette, le bébé poulpe'),short:'Encrette',grown:tt('Encrette est devenue une grande pieuvre')}],
+ // Grammaire (backlog CON-44): one familiar per theme (bureau du détective, bibliothèque secrète, ville sous la lune)
+ grammaire:[{name:tt('Flair, le chiot détective'),short:'Flair',grown:tt('Flair est devenu un grand chien détective')},{name:tt('Indice, le chaton curieux'),short:'Indice',grown:tt('Indice est devenu un grand chat malin')},{name:tt('Loupiot, le petit raton laveur'),short:'Loupiot',grown:tt('Loupiot est devenu un grand raton laveur')}]};
 const PS='stroke="#2A2340" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"';
 const PEYE=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r||1.6}" fill="#2A2340"/><circle cx="${x+.5}" cy="${y-.6}" r=".55" fill="#fff"/>`;
 const PETNEW={
@@ -351,6 +355,27 @@ const PET_FX={
    S('pet-inhale',100);S('pet-cry',550);S('pet-hop',1850);S('pet-hop',2200)}},
  // Galop the little pony: gallops on the spot, rears up, a golden horseshoe pops above, sparkles
  'orthographe:2':{d:2600,fx:a=>`<path class="fer" d="M-6 -40 Q-7 -50 0 -50 Q7 -50 6 -40" fill="none" stroke="#2A2340" stroke-width="4.6" stroke-linecap="round"/><path class="fer" d="M-6 -40 Q-7 -50 0 -50 Q7 -50 6 -40" fill="none" stroke="#7B4FD8" stroke-width="2.6" stroke-linecap="round"/>${[0,1,2,3].map(j=>pStar(Math.cos(j*1.6)*14,-30+Math.sin(j*1.6)*8,['#FDE047','#F472B6','#1E3A8A','#FDE047'][j],3)).join('')}`,
+  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},...[.08,.16,.24,.32].map((o,k)=>({offset:o,transform:k%2?'none':`translateY(${-4*a}px)`})),{offset:.42,transform:'rotate(-22deg) translateY(-2px)'},{offset:.6,transform:'rotate(-24deg) translateY(-3px)'},{offset:.7,transform:'none'},{offset:.78,transform:'scale(1.06,.94)'},{offset:.86,transform:'none'}],{duration:2600});
+   F.querySelectorAll('.fer').forEach(e=>W(e,[{transform:'scale(0)',opacity:0},{offset:.2,transform:`scale(${1.2*a})`,opacity:1},{offset:.35,transform:`scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:1100,delay:1100,origin:'50% 100%'}));
+   F.querySelectorAll('.st').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.4,transform:`scale(${a})`,opacity:1},{transform:`scale(${a}) rotate(140deg)`,opacity:0}],{duration:800,delay:1700+j*90}));
+   S('pet-step',0);S('pet-step',200);S('pet-step',400);S('pet-step',600);S('pet-spring',1050);S('pet-chime',1300);S('pet-twinkle',1750)}},
+ // Grammaire (backlog CON-44): the same three little shows, new words (Flair, Indice).
+ // Frisou the baby mammoth: lifts its trunk, « wouf ! », a spray of water drops, a stomp that shakes the stars
+ 'grammaire:0':{d:2600,fx:a=>`${pBubble(10,-40,'wouf !','#B45309','hb')}${[0,1,2,3].map(j=>`<path class="dr" d="M12 -30 q-2 3 0 5 q2 -2 0 -5Z" fill="#1E3A8A" ${PS2}/>`).join('')}${[0,1,2].map(j=>pStar((j-1)*14,-2,'#FDE047',3)).join('')}`,
+  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},{offset:.12,transform:'rotate(-8deg) translateY(-2px)'},{offset:.4,transform:'rotate(-10deg) translateY(-3px)'},{offset:.55,transform:'none'},{offset:.62,transform:`translateY(${-6*a}px)`},{offset:.7,transform:'scale(1.08,.9)'},{offset:.78,transform:'none'},{offset:.84,transform:'translateX(-1px)'},{offset:.88,transform:'translateX(1px)'},{offset:.92,transform:'none'}],{duration:2600});
+   W(F.querySelector('.hb'),[{transform:'scale(0)',opacity:0},{offset:.15,transform:`scale(${1.15*a})`,opacity:1},{offset:.25,transform:`scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:1100,delay:350});
+   F.querySelectorAll('.dr').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.2,transform:`scale(${a})`,opacity:1},{transform:`translate(${(j-1.5)*8*a}px,${-16*a}px) scale(${a})`,opacity:0}],{duration:700,delay:900+j*90}));
+   F.querySelectorAll('.st').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.3,transform:`scale(${a})`,opacity:1},{transform:`translateY(-8px) scale(${a}) rotate(120deg)`,opacity:0}],{duration:700,delay:1850+j*90}));
+   S('pet-inhale',0);S('pet-hoot',350);S('pet-puff',900);S('pet-thud',1800);S('pet-twinkle',1950)}},
+ // Romu the wolf cub: sits up, howls « miaou ? » at a little moon that rises, then wags and hops
+ 'grammaire:1':{d:2700,fx:a=>`<path class="mn" d="M-14 -44 a7 7 0 1 0 6 11 a5.5 5.5 0 1 1 -6 -11Z" fill="#FDE68A" ${PS2}/>${pBubble(10,-36,'miaou ?','#64748B','hb')}${pNote(-20,-24,'#94A3B8')}`,
+  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},{offset:.1,transform:'scale(.95,1.08)'},{offset:.2,transform:'rotate(-12deg) scale(.95,1.1)'},{offset:.55,transform:'rotate(-14deg) scale(.95,1.1)'},{offset:.62,transform:'none'},{offset:.7,transform:`translateY(${-7*a}px)`},{offset:.76,transform:'none'},{offset:.82,transform:`translateY(${-5*a}px)`},{offset:.88,transform:'none'}],{duration:2700});
+   W(F.querySelector('.mn'),[{transform:'translateY(8px) scale(0)',opacity:0},{offset:.25,transform:`scale(${a})`,opacity:1},{offset:.8,opacity:1},{opacity:0}],{duration:1700,delay:200});
+   W(F.querySelector('.hb'),[{transform:'scale(0)',opacity:0},{offset:.15,transform:`scale(${1.15*a})`,opacity:1},{offset:.25,transform:`scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:1200,delay:550});
+   F.querySelectorAll('.nt').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.25,transform:`scale(${a})`,opacity:1},{transform:`translate(-6px,-14px) scale(${a})`,opacity:0}],{duration:900,delay:800}));
+   S('pet-inhale',100);S('pet-cry',550);S('pet-hop',1850);S('pet-hop',2200)}},
+ // Galop the little pony: gallops on the spot, rears up, a golden horseshoe pops above, sparkles
+ 'grammaire:2':{d:2600,fx:a=>`<path class="fer" d="M-6 -40 Q-7 -50 0 -50 Q7 -50 6 -40" fill="none" stroke="#2A2340" stroke-width="4.6" stroke-linecap="round"/><path class="fer" d="M-6 -40 Q-7 -50 0 -50 Q7 -50 6 -40" fill="none" stroke="#14B8A6" stroke-width="2.6" stroke-linecap="round"/>${[0,1,2,3].map(j=>pStar(Math.cos(j*1.6)*14,-30+Math.sin(j*1.6)*8,['#FDE047','#F472B6','#1E3A8A','#FDE047'][j],3)).join('')}`,
   play:(P,F,a,W,S)=>{W(P,[{transform:'none'},...[.08,.16,.24,.32].map((o,k)=>({offset:o,transform:k%2?'none':`translateY(${-4*a}px)`})),{offset:.42,transform:'rotate(-22deg) translateY(-2px)'},{offset:.6,transform:'rotate(-24deg) translateY(-3px)'},{offset:.7,transform:'none'},{offset:.78,transform:'scale(1.06,.94)'},{offset:.86,transform:'none'}],{duration:2600});
    F.querySelectorAll('.fer').forEach(e=>W(e,[{transform:'scale(0)',opacity:0},{offset:.2,transform:`scale(${1.2*a})`,opacity:1},{offset:.35,transform:`scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:1100,delay:1100,origin:'50% 100%'}));
    F.querySelectorAll('.st').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.4,transform:`scale(${a})`,opacity:1},{transform:`scale(${a}) rotate(140deg)`,opacity:0}],{duration:800,delay:1700+j*90}));
@@ -585,7 +610,24 @@ const THEMES={
    pat:sv('0 0 80 80','<g opacity=".3"><path d="M18 12 q-5 8 0 12 q5 -4 0 -12Z" fill="#1E3A8A"/><path d="M60 50 q-5 8 0 12 q5 -4 0 -12Z" fill="#7B4FD8"/></g>').replace('<svg ','<svg width="80" height="80" '),
    band:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 110" preserveAspectRatio="xMidYMin slice">${[[40,'#1E3A8A'],[150,'#7B4FD8'],[260,'#0EA5E9'],[370,'#1E3A8A']].map(([x,c])=>`<path d="M${x} 0 V30" stroke="#16A34A" stroke-width="3"/><path d="M${x} 52 q-12 -14 0 -26 q12 12 0 26Z" fill="${c}" stroke="#2A2340" stroke-width="1.6"/>`).join('')}</svg>`,
    fl:[['leaf','drift',0,40,20],['star','tw',8,44,14],['spark','tw',92,60,14]],
-   tap:['star','spark','leaf'],burst:['star','spark','leaf'],visitor:{g:'bfly',m:'fly',w:120,y:20}}]};
+   tap:['star','spark','leaf'],burst:['star','spark','leaf'],visitor:{g:'bfly',m:'fly',w:120,y:20}}],
+ // Grammaire (backlog CON-44): drawn by AI later (newlook.js THM), the code below is the fallback and the particles
+ grammaire:[
+  {name:tt('Le bureau du détective'),v:{bg:'#F1F5F4',paper:'#FFFFFF',ink:'#1F2E2C',muted:'#5B6E6B',line:'#D3E0DD',accent:'#0F766E','accent-ink':'#FFFFFF'},
+   pat:sv('0 0 100 100','<g fill="none" stroke="#0F766E" stroke-width="2" opacity=".25"><circle cx="24" cy="28" r="8"/><path d="M30 34 l8 8"/><circle cx="74" cy="72" r="3" fill="#0F766E"/></g>').replace('<svg ','<svg width="100" height="100" '),
+   band:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 110" preserveAspectRatio="xMidYMin slice"><rect x="0" y="0" width="400" height="14" fill="#0F766E" opacity=".5"/>${[70,330].map(x=>`<path d="M${x} 14 V34" stroke="#2A2340" stroke-width="1.6"/><path d="M${x-16} 34 H${x+16} L${x+10} 52 H${x-10} Z" fill="#FDE68A" stroke="#2A2340" stroke-width="1.6"/>`).join('')}</svg>`,
+   fl:[['leaf','drift',0,40,22],['star','tw',8,40,14],['spark','tw',92,60,14]],
+   tap:['star','spark','leaf'],burst:['star','spark','heart'],visitor:{g:'bfly',m:'fly',w:120,y:20}},
+  {name:tt('La bibliothèque secrète'),v:{bg:'#FBF5EC',paper:'#FFFFFF',ink:'#3A2A1A',muted:'#7A6A55',line:'#EADCC2',accent:'#B45309','accent-ink':'#FFFFFF'},
+   pat:sv('0 0 90 90','<g opacity=".25"><rect x="12" y="14" width="6" height="20" fill="#B45309"/><rect x="20" y="16" width="6" height="18" fill="#0F766E"/><rect x="58" y="56" width="6" height="20" fill="#7B4FD8"/></g>').replace('<svg ','<svg width="90" height="90" '),
+   band:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 110" preserveAspectRatio="xMidYMin slice"><rect x="0" y="0" width="400" height="40" fill="#8A5A2B" opacity=".55"/>${[20,34,48,62,330,344,358,372].map((x,k)=>`<rect x="${x}" y="${6+k%3*3}" width="11" height="${30-k%3*3}" fill="${['#B91C1C','#0F766E','#1D4ED8'][k%3]}" stroke="#2A2340" stroke-width="1.2"/>`).join('')}</svg>`,
+   fl:[['star','tw',8,44,14],['starw','tw',92,60,14],['heart','rise',86,100,14]],
+   tap:['star','starw','heart'],burst:['star','starw','heart'],visitor:{g:'bfly',m:'fly',w:120,y:20}},
+  {name:tt('La ville sous la lune'),v:{bg:'#E9EEF8',paper:'#FFFFFF',ink:'#1E2640',muted:'#56607E',line:'#CED6EA',accent:'#334155','accent-ink':'#FFFFFF'},
+   pat:sv('0 0 80 80','<g opacity=".3"><path d="M20 14 a6 6 0 1 0 5 9 a4.5 4.5 0 1 1 -5 -9Z" fill="#334155"/><circle cx="60" cy="56" r="2" fill="#FACC15"/></g>').replace('<svg ','<svg width="80" height="80" '),
+   band:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 110" preserveAspectRatio="xMidYMin slice"><path d="M340 10 a16 16 0 1 0 14 24 a12 12 0 1 1 -14 -24Z" fill="#FDE68A" stroke="#2A2340" stroke-width="1.6"/>${[30,80,130].map(x=>`<circle cx="${x}" cy="${12+x%20}" r="2.4" fill="#FACC15"/>`).join('')}</svg>`,
+   fl:[['star','tw',8,30,16],['starw','tw',90,50,14],['cloud','drift',0,40,60]],
+   tap:['star','starw','starp'],burst:['star','starw','starp'],visitor:{g:'bfly',m:'fly',w:120,y:20}}]};
 const themeRef=()=>{if(window.themePreview)return themePreview;const t=store.get('devoirs.theme',null);if(!t||!THEMES[t.cat]||!THEMES[t.cat][t.i])return null;return gearState(t.cat).themes.includes(t.i)?t:null};
 const myThemes=()=>{const l=[];Object.keys(THEMES).forEach(cat=>{if(!CATS[cat])return;gearState(cat).themes.forEach(i=>l.push({cat,i}))});return l};
 const themeOf=()=>{const t=themeRef();return t?THEMES[t.cat][t.i]:null};

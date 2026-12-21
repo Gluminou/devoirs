@@ -200,6 +200,8 @@ const NAMES2={
 NAMES2.histoire=['Silexou','Coquillou','Ossoufou','Mammouchou','Peinturlou','Menhirou','Dolmenor','Amphoron','Mosaïquor','Capitaine Parchemin','Lampador','Sandalor','Tunicor','Gladiatroll','Colisor','Légionor','Catapultor','Bouclior','Gaulophage','Général Centurion','Blasonor','Écuyor','Herseor','Armurix','Donjonor','Gargouillor','Pont-Levisor','Chevalor Noir','Dragonnier','Amiral Bombarde','Fantômanoir','Roi Sablier','Chronophage','Oubliettor','Spectre des Siècles','Grimoiror','Duc du Passé','Empereur Chronos'];
 // Orthographe (backlog CON-07)
 NAMES2.orthographe=['Pâtou','Gribouilleur','Mélangeot','Inversor','Oublitou','Lettrou','Doublor','Muettou','Cédillor','Capitaine Rature','Pointillou','Virgulor','Apostrophor','Trémator','Circonflor','Homophor','Pluriel Farceur','Syllabor','Barbouilleur','Amiral Pâté','Encrapod','Plumor','Taillecrayon','Papivore','Gommeur Fou','Effaçor','Encreur Masqué','Graphomane','Lexicor','Grand Ratureur','Calligrafou','Orthogrogne','Accordéor','Conjugor','Spectre des Fautes','Bibliothor','Duc du Dictionnaire','Empereur Alphabet'];
+// Grammaire (backlog CON-44)
+NAMES2.grammaire=['Mélimot','Désordou','Majuscou','Interrogou','Exclamor','Nepasou','Nomou','Propror','Déterminor','Inspecteur Virgule','Groupinou','Complétor','Genrix','Nombrix','Accordou','Présentor','Futurix','Imparfaitou','Passécompor','Commissaire Point','Infinitor','Radicor','Terminor','Impératou','Guillemor','Jamaisor','Adverbix','Invariablor','Pluraux','Fémininor','Faisor','Allor','Disor','Venor','Spectre des Temps','Voyor','Duc de la Phrase','Empereur Verbe'];
 NAMES2.fr=NAMES2.dictee;
 
 const COUNT=38;
