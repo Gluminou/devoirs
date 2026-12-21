@@ -1,8 +1,8 @@
 {
-  "v": "202612211024",
-  "version": "4.98.0",
+  "v": "202612211035",
+  "version": "4.99.0",
   "date": "2026-12-21",
   "notes": [
-    "Lecture : si le fichier de la lecture n'a pas été chargé, l'app le recharge, la tuile Lecture revient"
+    "Le premier thème arrive au 3e monstre battu (avant : au 7e). Rien de ce qui est gagné ne bouge : en géographie et en lecture, le thème arrive à la prochaine victoire"
   ]
 }

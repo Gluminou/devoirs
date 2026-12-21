@@ -12,7 +12,7 @@ import { resolve } from 'node:path';
 const root = resolve(new URL('..', import.meta.url).pathname);
 const SCREENS = { 'téléphone': [390, 844], 'iPad': [1180, 820], 'iPad portrait': [820, 1180], 'ordinateur': [1600, 900] };
 const MAX = { band: 0.11, ground: 0.10 };
-const b = await chromium.launch(), bad = [];
+const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), bad = [];
 for (const [name, [w, h]] of Object.entries(SCREENS)) {
   const p = await b.newPage({ viewport: { width: w, height: h } });
   await p.goto(pathToFileURL(resolve(root, 'index.html')).href);

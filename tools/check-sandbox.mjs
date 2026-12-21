@@ -21,7 +21,7 @@ const REAL = {
   'devoirs.avatar': JSON.stringify({ hair: 'queue' }),
 };
 const bad = [];
-const b = await chromium.launch();
+const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 
 async function open(sandbox) {
   const ctx = await b.newContext();
