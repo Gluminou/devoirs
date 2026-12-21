@@ -1097,21 +1097,25 @@ const tc=x=>{if(UIL==='fr'||x==null||x==='')return x;const c=((C||{}).i18n||{})[
 const uiDone=l=>l==='fr'||!!((window.I18N||{}).ready||{})[l];
 /* Pinyin (Glums 2026-12-21: simplified Chinese, the pinyin ABOVE the characters on the child's side, none on the parents'
    side). The texts hold characters only; pinyin.js (written by tools/pinyin.py) gives the syllables of each run of
-   characters. Whatever the page shows is then rewritten here, one <ruby> per character: tt() and tc() keep returning
+   characters (the private content's own texts: content.json › i18n.zhpy, written by the same tool). Whatever the page
+   shows is then rewritten here, one <ruby> per character: tt() and tc() keep returning
    plain characters, so speech, aria labels and stored texts never carry pinyin. Skipped: the parents' pages
    (body.padult), any .adult block, [data-nopy], form fields and drawings (svg). A run built from two texts (a name
    put in a sentence) is cut into known runs, longest first; a character met nowhere gets no pinyin. Text under 13 px
    keeps no pinyin. Each character sits in an even cell (ruby>.hz), as in Chinese school books. */
 const HAN_RE=/[\u3400-\u4dbf\u4e00-\u9fff]+/g;
-function pySyl(r){const P=window.PINYIN||{};if(P[r])return P[r].split(' ');const out=[];
- for(let i=0;i<r.length;){let j=r.length;while(j>i+1&&!P[r.slice(i,j)])j--;const w=r.slice(i,j);out.push(...(P[w]?P[w].split(' '):['']));i=j}return out}
+function pySyl(r){const P=window.PINYIN||{},Q=((C&&C.i18n)||{}).zhpy||{},g=w=>P[w]||Q[w];if(g(r))return g(r).split(' ');const out=[];
+ for(let i=0;i<r.length;){let j=r.length;while(j>i+1&&!g(r.slice(i,j)))j--;const w=r.slice(i,j);out.push(...(g(w)?g(w).split(' '):['']));i=j}return out}
 function pyText(t){const v=t.nodeValue;HAN_RE.lastIndex=0;if(!HAN_RE.test(v))return;HAN_RE.lastIndex=0;
  // tiny captions (under 13 px: the pets' « level 23 » lines...) stay without pinyin, it would not fit nor be read
  if(t.parentElement&&parseFloat(getComputedStyle(t.parentElement).fontSize)<13)return;
  const f=document.createDocumentFragment();let k=0,m;
  while((m=HAN_RE.exec(v))){if(m.index>k)f.append(v.slice(k,m.index));const sy=pySyl(m[0]);
   [...m[0]].forEach((c,i)=>{const r=document.createElement('ruby'),b=document.createElement('span');b.className='hz';b.textContent=c;r.append(b);const rt=document.createElement('rt');rt.textContent=sy[i]||'';r.append(rt);f.append(r)});k=m.index+m[0].length}
- if(k<v.length)f.append(v.slice(k));t.replaceWith(f)}
+ if(k<v.length)f.append(v.slice(k));
+ // in a flex or grid box (answer buttons...) the text was one item that wraps: keep it one, else each character is an item
+ const d=t.parentElement?getComputedStyle(t.parentElement).display:'';
+ if(/flex|grid/.test(d)){const w=document.createElement('span');w.className='pyw';w.append(f);t.replaceWith(w)}else t.replaceWith(f)}
 const PY_SKIP='.adult,[data-nopy],svg,ruby,script,style,textarea,input,select,option,title';
 function pyWalk(n){if(UIL!=='zh'||document.body.classList.contains('padult'))return;
  if(n.nodeType===3){const p=n.parentElement;if(p&&!p.closest(PY_SKIP))pyText(n);return}
@@ -4387,9 +4391,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.89.0";
+const APP_RELEASE="4.90.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612210544";
+const APP_VERSION="202612210553";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
