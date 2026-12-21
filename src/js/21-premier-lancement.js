@@ -47,7 +47,11 @@ const G_SAY={hi:tt("Bonjour ! Je suis {g}, un monstre malin. Un grand peut-il m'
  trialEnd:tt('Bravo ! Tu as battu ton premier monstre. Et pour ce combat, tu as gagné quelque chose !'),
  wear:tt('Va le mettre dans ta garde-robe !'),fight:tt('On attaque ton premier vrai combat ?'),
  dictee:tt("Touche Test et choisis une langue : on commence par un combat d'essai !"),
- lecture:tt("Touche Test et choisis une langue : un petit combat d'essai trouve où tu en es en lecture !")};
+ // PAR-14: Lecture has no trial fight (4.80): its first Test is her first fight, Gribouille shows the way there too
+ lecture:tt('Touche Test pour ton premier combat de lecture !'),
+ retry:tt("Pas grave, ce monstre est coriace ! Touche Réessayer : tu vas y arriver."),
+ // PAR-14: with (almost) every answer wrong, Gribouille does not say she beat it; the present stays hers
+ trialTry:tt("Bravo, tu as fini ton premier combat ! Et pour ce combat, tu as gagné quelque chose !")};
 // (French keeps « en english » as recorded; other languages name the language in their own words)
 // the languages chosen serve the dictation of numbers and the reading (4.80)
 const langsTitle=subs=>subs.includes('dictee')&&subs.includes('lecture')?tt('Les langues de la dictée des nombres et de la lecture'):subs.includes('lecture')?tt('Les langues de la lecture'):tt('Les langues de la dictée des nombres');
@@ -108,16 +112,12 @@ function ftueChild(el){const n=childName();
 // character, the collections, the parents' panel): only the activities now, with Gribouille at the bottom, until her
 // first fight ends (devoirs.ftuepick, cleared by trialEnd or battleEnd). Never for Chloé (set only by the first launch).
 const ftuePicking=()=>!!store.get('devoirs.ftuepick',false)&&!ftueNeeded();
-function homePick(){document.body.classList.add('nocorner');view().innerHTML=`<div class="fpickw">${actTiles()}</div>`; // the tiles come just after Gribouille (PAR-09)
- fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);
- view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
- const t=window._pickSay||G_SAY.pick;window._pickSay=null;
- setTimeout(()=>{if(!ftuePicking()||(location.hash&&location.hash!=='#'))return;const acts=document.querySelector('.tiles.acts');if(acts)acts.classList.add('fpulse');
-  guideTip(t,null,'cheer',t===G_SAY.pick?G_SAY.pick:G_SAY.tour);const tip=$('ftip');if(!tip)return;
-  // the tip sits at the bottom of the screen: the page gets room under it so that no subject tile stays hidden
-  document.body.style.paddingBottom=(tip.offsetHeight+24)+'px';const x=tip.querySelector('.ftipx');
-  const off=()=>{document.body.style.paddingBottom='';if(acts)acts.classList.remove('fpulse');window.removeEventListener('hashchange',off)};
-  if(x)x.addEventListener('click',off);window.addEventListener('hashchange',off)},0)}
+// PAR-15 (Glums 2026-12-21): Gribouille at the TOP of this screen, big and first, then the tiles (more room under the title)
+function homePick(){document.body.classList.add('nocorner');const t=window._pickSay||G_SAY.pick;window._pickSay=null;
+ view().innerHTML=`<div class="fpickg">${guideHTML(t,'cheer',t===G_SAY.pick?G_SAY.pick:G_SAY.tour)}</div><div class="fpickw">${actTiles()}</div>`;
+ fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);guideWire(view());
+ view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));const acts=document.querySelector('.tiles.acts');if(acts)acts.classList.add('fpulse');
+ setTimeout(()=>{if(ftuePicking()&&(!location.hash||location.hash==='#'))gSpeak(t===G_SAY.pick?G_SAY.pick:G_SAY.tour)},G_IN)}
 // the end of her very first fight (the trial fight, or a Lecture Test which has none): the guided visit of home is next
 function ftueFirstFightDone(){if(!store.get('devoirs.ftuepick',false))return;store.set('devoirs.ftuepick',null);store.set('devoirs.ftuehome',1)}
 
@@ -125,12 +125,16 @@ function ftueFirstFightDone(){if(!store.get('devoirs.ftuepick',false))return;sto
 // shows her home, one place at a time (the rest of the screen darkened), in one short sentence each, then how the
 // activities work. « Suivant » or a tap anywhere goes on; « Passer » stops. Once (devoirs.ftuehome); sentences are
 // fixed so that they can be recorded (guideSayAll).
-const G_TOUR=[['#perso',tt("Voici ton personnage. Touche-le pour changer ton look, ton familier ou ton thème.")],
+// PAR-14 (Glums 2026-12-21): « Moi » changes her name and her look, not the familiar nor the theme (their own tiles)
+const G_TOUR=[['#perso',tt('Voici ton personnage. Touche-le pour changer son nom, sa coiffure ou sa tenue.')],
  ['#garderobe',tt('Ta garde-robe : tous les habits que tu gagnes. Choisis ce que tu portes !')],
  ['#familiers',tt('Tes familiers : de petits compagnons qui te suivent partout.')],
  ['#bestiaire',tt('Ton bestiaire : tous les monstres que tu as battus.')],
  ['#themes',tt('Tes thèmes : ils changent les couleurs de tout le jeu.')],
  ['#album',tt('Tes stickers : colle-les où tu veux dans ton album.')],
+ // PAR-15: the diplomas too (and the mini-games, JEU-10)
+ ['#diplomes',tt('Tes diplômes : quand tu finis une classe dans une matière, tu gagnes ton diplôme !')],
+ ['#minijeux',tt('Tes mini-jeux : de petits jeux que tu débloques en gagnant des combats.')],
  ['acts',tt("Dans chaque matière : Exercices pour t'entraîner, Test pour combattre un monstre. Chaque victoire t'apporte un cadeau !")]];
 function homeTourMaybe(){if(!store.get('devoirs.ftuehome',false)||ftuePicking()||ftueNeeded()||battle||document.querySelector('.reveal,#gtour'))return;homeTour()}
 function homeTour(){const steps=G_TOUR.filter(([k])=>k==='acts'?document.querySelector('.tiles.acts'):document.querySelector(`.tiles.coll [data-go="${k}"]`));if(!steps.length)return;
@@ -138,7 +142,7 @@ function homeTour(){const steps=G_TOUR.filter(([k])=>k==='acts'?document.querySe
  const el=document.createElement('div');el.id='gtour';el.className='gtour';el.setAttribute('role','dialog');el.setAttribute('aria-label',tt("Visite de l'accueil"));
  el.innerHTML=`<div class="gthole"></div><div class="gtbox"><div class="gtsay"></div><div class="row"><button class="btn" id="gtskip">${tt('Passer')}</button><button class="btn main big" id="gtnext"></button></div></div>`;
  document.body.appendChild(el);document.body.classList.add('in-gtour');let k=-1,lit=null;
- const end=()=>{hush();if(lit)lit.classList.remove('gtlit');el.remove();document.body.classList.remove('in-gtour');window.removeEventListener('hashchange',end);window.removeEventListener('resize',place)};
+ const end=()=>{hush();if(lit)lit.classList.remove('gtlit');el.remove();document.body.classList.remove('in-gtour');window.removeEventListener('hashchange',end);window.removeEventListener('resize',place);window.removeEventListener('scroll',place)};
  function place(){if(!lit)return;const r=lit.getBoundingClientRect(),h=el.querySelector('.gthole'),m=8;Object.assign(h.style,{left:r.left-m+'px',top:r.top-m+'px',width:r.width+2*m+'px',height:r.height+2*m+'px'});
   // Gribouille's box goes to the half of the screen the lit place leaves free
   el.classList.toggle('gttop',r.top+r.height/2>innerHeight/2)}
@@ -146,10 +150,10 @@ function homeTour(){const steps=G_TOUR.filter(([k])=>k==='acts'?document.querySe
   lit=key==='acts'?document.querySelector('.tiles.acts'):document.querySelector(`.tiles.coll [data-go="${key}"]`);lit.classList.add('gtlit');
   const r=lit.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight*.55)scrollTo({top:scrollY+r.top-(innerHeight*.5-r.height)/2,behavior:'instant'});
   el.querySelector('.gtsay').innerHTML=guideHTML(say,k===steps.length-1?'cheer':'point');$('gtnext').textContent=k===steps.length-1?tt('À toi de jouer !'):tt('Suivant');
-  requestAnimationFrame(place);hush();setTimeout(()=>{if(el.isConnected&&steps[k][1]===say)gSpeak(say)},G_IN)}
+  requestAnimationFrame(place);[120,320,650].forEach(d=>setTimeout(place,d));hush();setTimeout(()=>{if(el.isConnected&&steps[k][1]===say)gSpeak(say)},G_IN)}
  $('gtnext').onclick=e=>{e.stopPropagation();next()};$('gtskip').onclick=e=>{e.stopPropagation();end()};
  el.addEventListener('click',e=>{if(!e.target.closest('.gimg'))next()});guideWire(el);
- window.addEventListener('hashchange',end);window.addEventListener('resize',place);next()}
+ window.addEventListener('hashchange',end);window.addEventListener('resize',place);window.addEventListener('scroll',place,{passive:true});next()}
 
 
 // Glums (2026-12-20): after the first launch the mascot disappears, and comes back only to present something new: the
@@ -206,7 +210,7 @@ function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();c
  const v=wins(cat),r=rewardOf(cat,v);store.set('devoirs.seen.'+cat,v);sfx('victory');
  // One thing after the other (Glums 4.45.3): the victory and Gribouille's sentence, with her as she was (the prize is
  // not on her yet); she opens her present herself; the reveal plays alone; then she wears it and Gribouille goes on.
- const mon=monsterName(L,cat,lang),t=G_SAY.trialEnd,wearIt=r&&(r.kind==='item'||r.kind==='shoes'||r.kind==='robe');
+ const mon=monsterName(L,cat,lang),t=ok*2>=n?G_SAY.trialEnd:G_SAY.trialTry,wearIt=r&&(r.kind==='item'||r.kind==='shoes'||r.kind==='robe');
  view().innerHTML=`<div class="party end trial"><div class="duel"><div class="mascot m-party" id="tme">${avatarSVG(cat,r?v-1:v)}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
   <p>${pl(ok,tt('{ok} bonne réponse sur {n}.',{ok,n}),tt('{ok} bonnes réponses sur {n}.',{ok,n}))}</p>
   <div id="tsay">${guideHTML(t,'cheer')}${r?`<div class="row"><button class="btn main big" id="topen">🎁 ${tt('Ouvrir mon cadeau')}</button></div>`:''}</div>

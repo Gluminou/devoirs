@@ -27,7 +27,7 @@ window.I18N={
   "Mots":"Words",
   "Écouter et écrire":"Listen and write",
   "Dictée des nombres":"Number dictation",
-  "Exercice et test":"Practice and test","Un nouveau mini-jeu !":"A new mini-game!","Un nouveau mini-jeu : {n} !":"A new mini-game: {n}!","un mini-jeu":"a mini-game","Jouer !":"Play!",
+  "Exercice et test":"Practice and test","Voici ton personnage. Touche-le pour changer son nom, sa coiffure ou sa tenue.":"This is your character. Tap it to change its name, hairstyle or outfit.","Tes diplômes : quand tu finis une classe dans une matière, tu gagnes ton diplôme !":"Your diplomas: when you finish a school year in a subject, you win its diploma!","Tes mini-jeux : de petits jeux que tu débloques en gagnant des combats.":"Your mini-games: little games you unlock by winning battles.","Touche Test pour ton premier combat de lecture !":"Tap Test for your first reading battle!","Pas grave, ce monstre est coriace ! Touche Réessayer : tu vas y arriver.":"Never mind, this monster is tough! Tap Try again: you can do it.","Bravo, tu as fini ton premier combat ! Et pour ce combat, tu as gagné quelque chose !":"Well done, you finished your first battle! And for this battle, you won something!","Un nouveau mini-jeu !":"A new mini-game!","Un nouveau mini-jeu : {n} !":"A new mini-game: {n}!","un mini-jeu":"a mini-game","Jouer !":"Play!",
   "Attrape les nombres":"Catch the numbers",
   "Mémory des mots":"Word memory",
   "Mes mini-jeux":"My mini-games",
@@ -69,7 +69,7 @@ window.I18N={
   "Restauration des sauvegardes":"Restore a backup",
   "Admin":"Admin",
   "Choisis une matière pour ton premier combat !":"Choose a subject for your first fight!",
-  "Voici ton personnage. Touche-le pour changer ton look, ton familier ou ton thème.":"Here is your character. Tap it to change your look, your pet or your theme.",
+  
   "Ta garde-robe : tous les habits que tu gagnes. Choisis ce que tu portes !":"Your wardrobe: all the clothes you win. Choose what you wear!",
   "Tes familiers : de petits compagnons qui te suivent partout.":"Your pets: little friends who follow you everywhere.",
   "Ton bestiaire : tous les monstres que tu as battus.":"Your monster book: all the monsters you have beaten.",
@@ -1363,7 +1363,7 @@ window.I18N={
   "Nuit des histoires":"Story Night",
   "Lis des mots et des phrases, comme dans les contes":"Read words and sentences, like in fairy tales",
   "Affronte les monstres des contes":"Take on the fairy-tale monsters",
-  "Touche Test et choisis une langue : un petit combat d'essai trouve où tu en es en lecture !":"Tap Test and choose a language: a little trial fight finds out where you are in reading!",
+  
   "Les langues de la dictée des nombres et de la lecture":"Languages for number dictation and reading",
   "Les langues de la lecture":"Reading languages",
   "Voici ton combat d'essai de lecture {lang} ! Lis comme tu peux : il sert à savoir où tu commences. Tu ne peux pas perdre !":"Here is your {lang} reading trial fight! Read as best you can: it shows where you start. You can't lose!",
@@ -1418,7 +1418,7 @@ window.I18N={
   "Mots":"词语",
   "Écouter et écrire":"听一听，写一写",
   "Dictée des nombres":"数字听写",
-  "Exercice et test":"练习和测试","Un nouveau mini-jeu !":"一个新的小游戏！","Un nouveau mini-jeu : {n} !":"一个新的小游戏：{n}！","un mini-jeu":"一个小游戏","Jouer !":"开始玩！",
+  "Exercice et test":"练习和测试","Voici ton personnage. Touche-le pour changer son nom, sa coiffure ou sa tenue.":"这是你的角色。点一下，可以改名字、发型或衣服。","Tes diplômes : quand tu finis une classe dans une matière, tu gagnes ton diplôme !":"你的奖状：一门科目学完一个年级，你就能得到奖状！","Tes mini-jeux : de petits jeux que tu débloques en gagnant des combats.":"你的小游戏：打赢战斗就能解锁的小游戏。","Touche Test pour ton premier combat de lecture !":"点“测试”，开始你的第一场阅读战斗！","Pas grave, ce monstre est coriace ! Touche Réessayer : tu vas y arriver.":"没关系，这个怪兽很厉害！点“再试一次”，你一定能行。","Bravo, tu as fini ton premier combat ! Et pour ce combat, tu as gagné quelque chose !":"真棒，你完成了第一场战斗！这场战斗，你还赢得了一样东西！","Un nouveau mini-jeu !":"一个新的小游戏！","Un nouveau mini-jeu : {n} !":"一个新的小游戏：{n}！","un mini-jeu":"一个小游戏","Jouer !":"开始玩！",
   "Attrape les nombres":"抓数字",
   "Mémory des mots":"词语翻翻乐",
   "Mes mini-jeux":"我的小游戏",
@@ -1460,7 +1460,7 @@ window.I18N={
   "Restauration des sauvegardes":"恢复备份",
   "Admin":"管理",
   "Choisis une matière pour ton premier combat !":"选一门科目，开始你的第一场战斗吧！",
-  "Voici ton personnage. Touche-le pour changer ton look, ton familier ou ton thème.":"这是你的角色。点一下，就能换造型、小伙伴或主题。",
+  
   "Ta garde-robe : tous les habits que tu gagnes. Choisis ce que tu portes !":"你的衣柜：你赢来的所有衣服。选你想穿的吧！",
   "Tes familiers : de petits compagnons qui te suivent partout.":"你的小伙伴：它们到哪儿都跟着你。",
   "Ton bestiaire : tous les monstres que tu as battus.":"你的怪兽图鉴：你打败过的所有怪兽。",
@@ -2742,7 +2742,7 @@ window.I18N={
   "Nuit des histoires":"故事之夜",
   "Lis des mots et des phrases, comme dans les contes":"读词语和句子，就像在童话里一样",
   "Affronte les monstres des contes":"挑战童话里的怪兽",
-  "Touche Test et choisis une langue : un petit combat d'essai trouve où tu en es en lecture !":"点“测试”，选一种语言：一场小小的试玩对战会找出你的阅读水平！",
+  
   "Les langues de la dictée des nombres et de la lecture":"数字听写和阅读的语言",
   "Les langues de la lecture":"阅读的语言",
   "Voici ton combat d'essai de lecture {lang} ! Lis comme tu peux : il sert à savoir où tu commences. Tu ne peux pas perdre !":"这是你的{lang}阅读试玩对战！尽力读就好：它是用来看看你从哪里开始的。你不会输的！",
