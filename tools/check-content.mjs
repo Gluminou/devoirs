@@ -9,7 +9,7 @@ const file = process.argv[2];
 if (!file) { console.error('node tools/check-content.mjs <content.json>'); process.exit(1); }
 const C = JSON.parse(readFileSync(file, 'utf8'));
 const LANGS = ['fr-FR', 'zh-CN', 'en-GB', 'zh-HK'];
-const TYPES = ['add', 'sub', 'comp', 'count', 'compare', 'next', 'prev', 'double', 'trou', 'dizaines', 'monnaie', 'probleme', 'soustrou', 'droite', 'saut', 'rendu', 'formes', 'mult', 'heure', 'moitie', 'centaines', 'dizsup', 'saut10', 'cents', 'fraction', 'longueur', 'masse', 'partage', 'multpose', 'division', 'perimetre'];
+const TYPES = ['add', 'sub', 'comp', 'count', 'compare', 'next', 'prev', 'double', 'trou', 'dizaines', 'monnaie', 'probleme', 'soustrou', 'droite', 'saut', 'rendu', 'formes', 'mult', 'heure', 'moitie', 'centaines', 'dizsup', 'saut10', 'cents', 'fraction', 'longueur', 'masse', 'partage', 'multpose', 'ordinal', 'reperage', 'solides', 'paquets', 'donnees', 'probleme2', 'addpose', 'division', 'perimetre'];
 const KINDS = ['lettres', 'syllabes', 'mots', 'phrases', 'texte'];
 // Reading notation: "·" between syllables, [x] around a silent letter. Brackets must pair up and never nest.
 const badMarks = t => { let open = false; for (const ch of String(t)) { if (ch === '[') { if (open) return true; open = true; } else if (ch === ']') { if (!open) return true; open = false; } } return open || /\[\]|··/.test(t); };
@@ -93,6 +93,8 @@ if (C.geo) {
   const src = readFileSync(new URL('../geo.js', import.meta.url), 'utf8'), w = {}; new Function('window', src)(w); const G = w.GEO;
   // 4.53: ecole and monde are the drawn questions of geoq.js (their items are question names there, any number);
   // geo.bonus holds flags, countries and capitals (out of the programme, about 1 question in 5 in a Test).
+  // since 4.89 geoq.js translates through tt() (i18n.js): here, the French text alone
+  globalThis.tt = globalThis.tt || ((t, v) => String(t).split('|')[0].replace(/\{(\w+)\}/g, (m, k) => v && k in v ? v[k] : m));
   const qsrc = readFileSync(new URL('../geoq.js', import.meta.url), 'utf8'), wq = { Math }; new Function('window', qsrc)(wq); const Q = wq.GEOQ;
   const FK = ['villes', 'climats', 'deserts', 'fleuves', 'montagnes', 'agglos', 'fleuvesfr', 'massifs'];
   const KINDS = ['continents', 'oceans', 'flags', 'countries', 'continent', 'capitals', 'ecole', 'monde', 'paysages', 'france', ...FK], CONTS = ['af', 'am', 'an', 'as', 'eu', 'oc'];

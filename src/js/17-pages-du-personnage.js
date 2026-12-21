@@ -60,7 +60,7 @@ function themesScreen(){header(tt('Mes thèmes'),'#');
 // one category at a time (tabs), every monster of its ladder: beaten ones in colour with their name
 function bestiaryScreen(cat){header(tt('Mon bestiaire'),'#');const cats=pickCats().filter(c=>CATS[c]);
  if(!cats.includes(cat))cat=store.get('devoirs-local.best',cats[0]);if(!cats.includes(cat))cat=cats[0];store.set('devoirs-local.best',cat);
- const grid=(lang)=>{const v=lang?level(cat,lang):wins(cat),n=Math.max(LADDER.length,v+1);
+ const grid=(lang)=>{const v=lang?level(cat,lang):wins(cat),n=Math.max(monTotal(cat),v);
   return `<div class="mgrid">${Array.from({length:n},(_,L)=>L<v?`<div class="ms got"><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`:monsterBox(L,v,cat,lang,1)).join('')}</div>`};
  const v=wins(cat);
  view().innerHTML=`<div class="besttabs">${cats.map(c=>`<button class="chip" data-go="#bestiaire/${c}" aria-pressed="${c===cat}">${CATS[c].icon} ${esc(CATS[c].name)}</button>`).join('')}</div>
@@ -71,7 +71,13 @@ function bestiaryScreen(cat){header(tt('Mon bestiaire'),'#');const cats=pickCats
 // One line per text in each box (Glums): same letter size for every box of a row, as big as fits.
 function fitPerso(){view().querySelectorAll('.picks.two,.picks.full,.looks').forEach(g=>{
  const B=[...g.querySelectorAll('b')],S=[...g.querySelectorAll('small')],over=l=>l.some(e=>e.scrollWidth>e.clientWidth+.5);
- const fit=(els,k,max,min)=>{let z=max;g.style.setProperty(k,z+'px');while(z>min&&over(els))g.style.setProperty(k,(--z)+'px')};
+ // the biggest size from max down to min where no text overflows its box. 4.102 (TEC-09): the first guess comes from how
+ // much the widest text is too wide (text width follows the font size), then one step at a time: 2 or 3 layouts instead of
+ // up to 6 per row, same result.
+ const fit=(els,k,max,min)=>{let z=max;g.style.setProperty(k,z+'px');if(z<=min||!over(els))return;
+  const r=Math.max(...els.map(e=>e.clientWidth?e.scrollWidth/e.clientWidth:1));z=Math.max(min,Math.min(max-1,Math.floor(max/r)));g.style.setProperty(k,z+'px');
+  if(over(els)){while(z>min&&over(els))g.style.setProperty(k,(--z)+'px');return}
+  while(z+1<max){g.style.setProperty(k,(z+1)+'px');if(over(els)){g.style.setProperty(k,z+'px');return}z++}};
  if(g.classList.contains('two')){g.style.setProperty('--pb','14px');g.style.setProperty('--ps','12px');g.style.setProperty('--cw','108px');
   const need=Math.max(...B.map(e=>e.scrollWidth),...S.map(e=>e.scrollWidth))+12;g.style.setProperty('--cw',Math.min(160,Math.max(108,need))+'px');
   fit(B,'--pb',14,11);fit(S,'--ps',12,10)}
@@ -106,8 +112,14 @@ function wardrobeScreen(){header(tt('Ma garde-robe'),'#');
      :`<div class="pick wpick locked"><span class="pimg">${wearPicture(x,1)}${lockBadge(0)}</span><b>???</b><small>${CATS[x.c].icon} ${tt('monstre {n}',{n:x.n})}</small></div>`).join('')}</div>`}).join('')}</div></div>`;
   fitBoxes(view());icoify(view());fitPerso();document.fonts&&document.fonts.ready.then(()=>setTimeout(fitPerso,0));
   view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-  view().querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const [sl,id]=b.dataset.w.split('|');if(o[sl]===id){delete o[sl];sfx('swish')}else{o[sl]=id;sfx('pop')}save();const y=scrollY,ly=view().querySelector('.wrdlist').scrollTop;draw();scrollTo(0,y);view().querySelector('.wrdlist').scrollTop=ly;mascot('happy')});
+  // 4.102 (backlog TEC-09): a tap only changes what it touches, the pressed boxes of that place and the big character.
+  // Redrawing the 75 boxes and their 200 drawings on every tap took about 6 s on a slow iPad (CPU / 6).
+  view().querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const [sl,id]=b.dataset.w.split('|');if(o[sl]===id){delete o[sl];sfx('swish')}else{o[sl]=id;sfx('pop')}save();
+   view().querySelectorAll('[data-w]').forEach(x=>{const [s2,i2]=x.dataset.w.split('|');if(s2===sl)x.setAttribute('aria-pressed',String(o[sl]===i2))});
+   const me=$('bigme');if(me)me.innerHTML=avatarSVG('');mascot('happy')});
   // 4.63 (Glums): no « Tout enlever » button; a tap on a worn thing still takes it off.
   };
- draw()}
+ draw();
+ // 4.104 (PAR-01): coming from the present of the first launch, the thing she has just won glows, in view
+ if(window._wrdNew){const b=view().querySelector(`[data-w="${CSS.escape(window._wrdNew)}"]`);window._wrdNew=null;if(b){b.classList.add('fresh');setTimeout(()=>b.scrollIntoView({behavior:'smooth',block:'center'}),300)}}}
 

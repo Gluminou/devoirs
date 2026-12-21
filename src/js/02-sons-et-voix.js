@@ -32,6 +32,9 @@ function sayable(text){const t=plain(text).trim();return SAY_FIX[t]||t}
 // Everything read aloud is slowed by READ_PACE (4.19, Glums: « lis plus doucement »), on top of each call's own rate.
 // 4.59 (Glums: « accélère légèrement ») everything spoken, recorded clips and device voice, goes PACE_UP faster.
 const PACE_UP=1.1,READ_PACE=.82*PACE_UP;
+// Backlog SON-07 (Glums 2026-12-21): the parents set the speed of every voice of the app (Espace parents › Réglages),
+// a factor on top of the rest: 0.7 (much slower) to 1.3 (faster), 1 = as before. The « Lentement » buttons are gone.
+const VSPD_K='devoirs.voixvit',VSPD=()=>{const v=+store.get(VSPD_K,1);return v>=.7&&v<=1.3?v:1};
 /* ---------- recorded voice (4.37, Glums: Google Chirp 3 HD, voice « Leda », free tier) ----------
    Everything the app says with a fixed text is recorded once into voix/<lang>/<key>.mp3 by tools/voix.mjs
    (key = voxKey of the text as speak() would say it). voix/index.json lists the clips; a text with no clip
@@ -74,10 +77,13 @@ function voxPre(texts,lang='fr-FR'){if(!VA||!VOX||typeof fetch!=='function'||!wi
 function voxPlay(t,lang,rate){return new Promise(res=>{let done=false;const fin=ok=>{if(done)return;done=true;if(voxEnd===fin)voxEnd=null;res(ok)};
  VA.onended=()=>fin(true);VA.onerror=()=>fin(null);voxEnd=fin;
  VA.muted=false;const u=voxUrl(t,lang);VA.src=VOXMEM.get(u)||u;
- const r=Math.min(1.4,Math.max(.6,rate/VOX_BASE*PACE_UP));VA.defaultPlaybackRate=r;VA.playbackRate=r;
+ const r=Math.min(1.6,Math.max(.5,rate/VOX_BASE*PACE_UP*VSPD()));VA.defaultPlaybackRate=r;VA.playbackRate=r;
  setTimeout(()=>fin(true),8000+t.length*250);
  try{const p=VA.play();if(p&&p.catch)p.catch(()=>fin(null))}catch(e){fin(null)}})}
-function speak(text,lang,rate=.8,voice){hush();const t=sayable(text);window.__lastSpoken=plain(text);
+// 4.104 (backlog LOC-06): a French or English voice cannot read Chinese characters: the name of a Chinese dictation
+// monster, « 咕噜噜 (gūlūlū) », is said from its pinyin without the tone marks (« gululu »); other characters are left out.
+const hanSay=(t,lang)=>typeof t!=='string'||/^zh/i.test(lang||'')||!/[\u3400-\u9fff]/.test(t)?t:t.replace(/[\u3400-\u9fff]+\s*[(（]([^)）]+)[)）]/g,(m,py)=>py.normalize('NFD').replace(/[\u0300-\u036f]/g,'')).replace(/[\u3400-\u9fff]+/g,'').replace(/ {2,}/g,' ');
+function speak(text,lang,rate=.8,voice){hush();text=hanSay(text,lang);const t=sayable(text);window.__lastSpoken=plain(text);
  if(!voice&&VA&&t&&voxHas(t,lang))return voxPlay(t,lang,rate).then(ok=>ok===null?devSpeak(text,lang,rate):ok);
  return devSpeak(text,lang,rate,voice)}
 function devSpeak(text,lang,rate=.8,voice){return new Promise(res=>{
@@ -85,7 +91,7 @@ function devSpeak(text,lang,rate=.8,voice){return new Promise(res=>{
  const v=voice||voiceFor(lang);
  if(!v&&voices.length){res(false);return} // never let the browser fall back on a voice of another language
  try{speechSynthesis.cancel()}catch(e){}
- const t=sayable(text);const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:lang;if(v)u.voice=v;u.rate=Math.max(.3,rate*READ_PACE);
+ const t=sayable(text);const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:lang;if(v)u.voice=v;u.rate=Math.max(.3,rate*READ_PACE*VSPD());
  let done=false;const fin=ok=>{if(!done){done=true;res(ok)}};
  u.onend=()=>fin(true);
  // an online voice that fails (no network): retry once with the best voice installed on the device
@@ -139,7 +145,7 @@ const canRecord=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&
 // Volume of each file, set so they sit together: frequent ones (pop, swish, tick, coin, step) softer, the error soft, the fire and the big fanfare a little louder.
 const SFX_FILES={ok:.53,ko:.21,hit:.46,victory:.55,flee:.7,pop:.23,swish:.7,tick:.17,open:.38,step:.25,coin:.14,bell:.38,crack:.86,grow:.47,peel:.68,slap:.41,fanfare:.6,bigfanfare:.35,'pet-whoosh':.6,'pet-hoot':.37,'pet-flap':.54,'pet-inhale':.37,'pet-flame':.39,'pet-puff':.49},SFX_V=3,sfxBuf={};
 // Each familiar's own sounds (Glums' choices, 2026-12-21), art/sfx/pet/<category>-<n>/<sound>.mp3, with their volume.
-// A familiar's sound not listed here uses the shared one above (Pixel's wing flap for Bip), or the synthesised one.
+// A familiar's sound not listed here uses the shared one above (the wing flap, first Pixel the owl's, for Bip and Pompon), or the synthesised one.
 const PET_SFX={'maths-1':{'pet-poof':0.63,'pet-pop':0.44,'pet-swirl':0.68},
  'maths-2':{'pet-chime':0.68,'pet-twinkle':0.62},
  'dictee-0':{'pet-meow':0.68,'pet-pop':0.51},
@@ -217,6 +223,10 @@ function sfx(name){try{actx=actx||new(window.AudioContext||window.webkitAudioCon
  else if(name==='pet-shake'){[0,.08,.16,.24].forEach(t=>noise(t,.06,5000,2500,.08))}
  else if(name==='pet-whoosh'){noise(0,.4,500,2500,.12)}
  else if(name==='pet-slide'){noise(0,.9,3500,800,.15);note(700,0,.5,'sine',.06,300)}
+ // Pixel the chameleon (ART-09): the tongue flicks out, a gulp, a rising sparkle while it changes colour
+ else if(name==='pet-tongue'){note(260,0,.12,'sine',.16,1500);noise(0,.1,3000,1500,.08)}
+ else if(name==='pet-gulp'){note(520,0,.16,'sine',.18,150);note(180,.14,.1,'sine',.12,110)}
+ else if(name==='pet-colors'){[784,988,1175,1397,1568,1976].forEach((f,i)=>note(f,i*.16,.3,'sine',.06,f*1.06))}
  else if(name==='pet-hoot'){note(420,0,.28,'sine',.18,380);note(420,.4,.4,'sine',.18,360)}
  else if(name==='pet-buzz'){const o=actx.createOscillator(),g=actx.createGain(),l=actx.createOscillator(),lg=actx.createGain();o.type='sawtooth';o.frequency.value=220;l.frequency.value=9;lg.gain.value=30;l.connect(lg);lg.connect(o.frequency);
   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.06,t0+.05);g.gain.setValueAtTime(.06,t0+.9);g.gain.exponentialRampToValueAtTime(.001,t0+1.1);o.connect(g);g.connect(actx.destination);o.start(t0);l.start(t0);o.stop(t0+1.15);l.stop(t0+1.15)}

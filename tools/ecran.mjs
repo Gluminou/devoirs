@@ -15,6 +15,7 @@
 //   --pleine         toute la page, pas seulement ce qui tient à l'écran
 //   --attente MS     temps laissé aux dessins et animations avant la capture (défaut : 1500)
 //   --ftue           laisse le premier lancement s'ouvrir
+//   --fige           écran figé pour comparer deux versions : mouvements réduits, hasard et date fixes
 //   --avant JS       code lancé dans la page après le chargement, avant d'aller à l'écran (ex. "store.set('devoirs.lvl.geo',5)")
 //
 // Chromium : le paquet playwright (npm install --no-save playwright) ; CHROME=<chemin> pour un Chrome installé.
@@ -44,6 +45,7 @@ for (let i = 0; i < args.length; i++) {
   else if (a === '--avant') opt.avant = val();
   else if (a === '--pleine') opt.pleine = true;
   else if (a === '--ftue') opt.ftue = true;
+  else if (a === '--fige') opt.fige = true;
   else if (a.startsWith('--')) fail(`option inconnue ${a}`);
   else opt.ecrans.push(a);
 }
@@ -87,7 +89,10 @@ const erreurs = [];
 const slug = e => (e.replace(/^#/, '') || 'accueil').replace(/[^a-zA-Z0-9-]+/g, '-');
 for (const t of tailles) {
   const { width, height, ...reste } = TAILLES[t];
-  const ctx = await navigateur.newContext({ viewport: { width, height }, ...reste, locale: 'fr-FR' });
+  const ctx = await navigateur.newContext({ viewport: { width, height }, ...reste, locale: 'fr-FR', ...(opt.fige ? { reducedMotion: 'reduce' } : {}) });
+  if (opt.fige) await ctx.addInitScript(() => { // the same « random » numbers on every run
+    let a = 20261221; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  });
   await ctx.addInitScript(s => {
     if (sessionStorage.getItem('ecran.seme')) return;
     sessionStorage.setItem('ecran.seme', '1'); localStorage.clear();
@@ -95,6 +100,7 @@ for (const t of tailles) {
   }, store);
   const page = await ctx.newPage();
   page.on('pageerror', e => erreurs.push(`${t} : ${e.message}`));
+  if (opt.fige) await page.clock.setFixedTime(new Date('2026-12-21T09:00:00+08:00'));
   await page.goto(base);
   await page.waitForTimeout(800);
   // no sync key here: the key screen is taken away, as the real app does once a key is entered
@@ -107,6 +113,15 @@ for (const t of tailles) {
   for (const e of opt.ecrans) {
     await page.evaluate(h => { if (location.hash === h) route(); else location.hash = h; }, e === '#' ? '' : e);
     await page.waitForTimeout(opt.attente ?? 1500);
+    if (opt.fige) await page.evaluate(() => { // every movement stopped at its start: CSS, Web Animations and SVG (SMIL)
+      if (!document.getElementById('ecran-fige')) { const st = document.createElement('style'); st.id = 'ecran-fige';
+        st.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}'; document.head.appendChild(st); }
+      document.getAnimations().forEach(a => { try { a.pause(); a.currentTime = 0; } catch (e) {} });
+      document.querySelectorAll('svg').forEach(s => { try { s.pauseAnimations(); s.setCurrentTime(0); } catch (e) {} });
+      // a drawing used as a background image (album décors: petals, snow...) keeps moving inside its own document: left out
+      document.querySelectorAll('*').forEach(el => { const b = getComputedStyle(el).backgroundImage;
+        if (b && b.includes('data:image/svg+xml') && /@keyframes|animation/.test(decodeURIComponent(b))) el.style.backgroundImage = b.replace(/url\("data:image\/svg\+xml[^"]*"\)/g, 'none'); });
+    });
     const f = join(sortie, `${slug(e)}-${t}.png`);
     await page.screenshot({ path: f, fullPage: !!opt.pleine });
     console.log(f);

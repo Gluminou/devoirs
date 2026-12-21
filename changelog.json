@@ -1,5 +1,98 @@
 [
   {
+    "version": "4.111.0",
+    "date": "2026-12-22",
+    "notes": [
+      "Nouvel accueil : ton personnage en grand et des pages qui glissent (Mes activités, Mes trésors). Géographie : les lieux de l'école et du quartier. Maths : la fin du CP (4 niveaux, 4 monstres). Espace parents : compteur du temps passé."
+    ]
+  },
+  {
+    "version": "4.110.0",
+    "date": "2026-12-22",
+    "notes": [
+      "Points cardinaux en géographie (CON-26) ; sciences du CP recalées sur le programme 2026 avec 59 nouvelles questions et le thème Les objets (CON-23, CON-24, CON-25) ; garde-robe avec cheveux courts (ART-10), combinaison spatiale (ART-03), livre de Pompon en couleur (ART-13)"
+    ]
+  },
+  {
+    "version": "4.109.0",
+    "date": "2026-12-21",
+    "notes": [
+      "Pixel devient un petit caméléon (ART-09) ; objets du dos bien portés avec les cheveux courts et la queue de cheval (ART-10, 1re partie)"
+    ]
+  },
+  {
+    "version": "4.108.0",
+    "date": "2026-12-21",
+    "notes": [
+      "Une couleur bien distincte par matière (ART-08), boîte à chaussures et cabine d'essayage redessinées (ART-04), premier lancement corrigé et Gribouille plus grand (PAR-14, PAR-15), Espace parents plus clair (PAR-16), vitesse des voix réglable par les parents (SON-07)"
+    ]
+  },
+  {
+    "version": "4.107.0",
+    "date": "2026-12-21",
+    "notes": [
+      "Mini-jeux à gagner (Attrape les nombres, Mémory des mots) à la 12e victoire en maths et en lecture (JEU-10), pages de victoire et de défaite plus fun (JEU-13), animation de réveil des monstres endormis (JEU-14), familier qui ne cache plus le titre (JEU-11)"
+    ]
+  },
+  {
+    "version": "4.106.0",
+    "date": "2026-12-21",
+    "notes": [
+      "Premier lancement plus clair (Gribouille parle d'abord, PAR-07 à PAR-11), Espace parents rangé (PAR-12, PAR-13), personnage du coin pendant les combats (JEU-12), tuiles de l'accueil sur téléphone (TEC-10), voix anglaises des questions de science (SON-06)"
+    ]
+  },
+  {
+    "version": "4.105.0",
+    "date": "2026-12-21",
+    "notes": [
+      "Le dernier monstre de chaque classe devient un grand boss : le battre donne un diplôme",
+      "Nouvelle page « Mes diplômes » sur l'accueil, avec un bouton pour imprimer"
+    ]
+  },
+  {
+    "version": "4.104.0",
+    "date": "2026-12-21",
+    "notes": [
+      "Premier lancement : fin du combat d'essai plus claire, un seul bouton, l'objet gagné brille dans la garde-robe, Gribouille ne cache plus les matières",
+      "Anglais et mandarin ouverts dans le choix de la langue",
+      "Dictée des nombres CE2 : montée plus douce jusqu'à 9 999",
+      "Noms chinois des monstres de la dictée mieux prononcés"
+    ]
+  },
+  {
+    "version": "4.103.0",
+    "date": "2026-12-21",
+    "notes": [
+      "L'app s'ouvre sans réseau, avec les dessins et les voix déjà vus",
+      "Polices dans l'app : plus aucune demande à Google à l'ouverture"
+    ]
+  },
+  {
+    "version": "4.102.0",
+    "date": "2026-12-21",
+    "notes": [
+      "Science en anglais et en mandarin : questions propres au programme de chaque pays",
+      "Ma garde-robe plus légère quand on essaie un objet"
+    ]
+  },
+  {
+    "version": "4.101.0",
+    "date": "2026-12-21",
+    "notes": [
+      "Écran de choix de la langue au tout premier lancement",
+      "Maths en anglais et en mandarin : ordre des thèmes selon le programme de chaque pays"
+    ]
+  },
+  {
+    "version": "4.100.0",
+    "date": "2026-12-21",
+    "notes": [
+      "Le « VS » avant un combat ne cache plus le familier",
+      "Mon album : jusqu'à 35 stickers par page (avant : 20)",
+      "Espace parents : la Lecture montre aussi son niveau de classe, pour chaque langue (CP débutant, Reception, Year 1…)"
+    ]
+  },
+  {
     "version": "4.99.0",
     "date": "2026-12-21",
     "notes": [

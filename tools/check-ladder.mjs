@@ -24,7 +24,11 @@ const G = await p.evaluate(() => ({
   have: Object.fromEntries(['maths', 'dictee', 'geo', 'science', 'lecture'].map(c => [c, {
     A: EQUIP[c].length, O: EQUIP[c].length, C: (SHOES[c] || []).length, R: (ROBES[c] || []).length,
     F: (PETS[c] || []).length, G: (PETS[c] || []).length, T: (THEMES[c] || []).length,
-    S: ((window.STK || {})[c] || []).length, D: ((window.DECOR || {})[c] || []).length }]))
+    S: ((window.STK || {})[c] || []).length, D: ((window.DECOR || {})[c] || []).length, M: MINI[c] ? 1 : 0 }])),
+  // 4.107 (JEU-10): a subject with a mini-game has its own ladder (the game at the 12th victory)
+  // 4.111 (CON-18): the maths have 4 levels more than the ladder: 4 stickers after the 48 (MATHS_TAIL) and 4 monsters more
+  tails: TAILS, monx: MON_EXTRA, mathsAll: ladderOf('maths').length,
+  ladders: Object.fromEntries(['maths', 'dictee', 'geo', 'science', 'lecture'].map(c => [c, ladderBase(c)]))
 }));
 await b.close();
 
@@ -37,21 +41,27 @@ if (file) {
   most.science = new Set(((C.science || {}).questions || []).map(q => q.lvl)).size;
 }
 for (const [c, n] of Object.entries(most)) {
-  if (n > N) bad.push(`${c}: ${n} victories possible, the ladder has ${N} unlocks`);
+  const cap = N + (c === 'lecture' ? 0 : (G.tails[c] || []).length), mons = G.monsters + (G.monx[c] || 0);
+  if (n > cap) bad.push(`${c}: ${n} victories possible, the ladder has ${cap} unlocks`);
   const lv = c === 'dictee' ? G.dicteeLevels : n;
-  if (lv > G.monsters) bad.push(`${c}: ${lv} levels, only ${G.monsters} monsters`);
+  if (lv > mons) bad.push(`${c}: ${lv} levels, only ${mons} monsters`);
 }
 if (G.monsters < N) bad.push(`${G.monsters} monsters for a ladder of ${N}`);
 { const L = G.lecture;
   if (L.all > L.ladder) bad.push(`lecture: ${L.all} victories possible, its ladder has ${L.ladder} unlocks`);
   if (L.most > L.monsters) bad.push(`lecture: ${L.most} levels in one language, only ${L.monsters} monsters`);
   L.tail.forEach((e, i) => { if (+e.slice(1) >= G.have.lecture[e[0]]) bad.push(`lecture, victory ${N + i + 1}: ${e} is not drawn`); }); }
-for (const [c, h] of Object.entries(G.have)) G.ladder.forEach((e, i) => {
+(G.tails.maths || []).forEach((e, i) => { if (+e.slice(1) >= G.have.maths[e[0]]) bad.push(`maths, victory ${N + i + 1}: ${e} is not drawn`); });
+if (G.mathsAll !== N + G.tails.maths.length) bad.push(`maths: its ladder has ${G.mathsAll} unlocks, not ${N + G.tails.maths.length}`);
+for (const [c, h] of Object.entries(G.have)) G.ladders[c].forEach((e, i) => {
   const k = e[0], j = +e.slice(1);
   if (!(k in h)) bad.push(`ladder ${i + 1}: unknown kind ${e}`);
   else if (j >= h[k]) bad.push(`${c}, victory ${i + 1}: ${e} is not drawn (${h[k]} of kind ${k})`);
 });
-const dup = G.ladder.filter((e, i) => G.ladder.indexOf(e) !== i);
-if (dup.length) bad.push('ladder: twice ' + dup.join(', '));
+for (const [c, L] of Object.entries(G.ladders)) {
+  if (L.length !== N) bad.push(`${c}: its ladder has ${L.length} unlocks, not ${N}`);
+  const dup = L.filter((e, i) => L.indexOf(e) !== i);
+  if (dup.length) bad.push(`${c} ladder: twice ` + dup.join(', '));
+}
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
 console.log(`Ladder: ${N} unlocks, ${G.monsters} monsters; most victories: ${Object.entries(most).map(([c, n]) => c + ' ' + n).join(', ')}, lecture ${G.lecture.all} (ladder ${G.lecture.ladder}).`);

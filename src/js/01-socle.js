@@ -23,7 +23,7 @@ function sbxStart(){try{sessionStorage.setItem(SBX_KEY,JSON.stringify({at:Date.n
 function sbxQuit(){try{sessionStorage.removeItem(SBX_KEY)}catch(e){}location.replace(location.pathname)}
 const store={get(k,d){try{const v=LS.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{LS.setItem(k,JSON.stringify(v))}catch(e){}}};
 /* Language of the app (localisation, Glums 2026-12-21; i18n.js holds the translations and tt()). Chosen per profile in
-   Espace parents › Matières (devoirs.lang, synced; in the test profile, its own). Read once here: a change reloads the page.
+   Espace parents › Choix de la langue (devoirs.lang, synced; in the test profile, its own). Read once here: a change reloads the page.
    en = British English, zh = simplified Chinese. UI_LOC formats dates and numbers, UI_VOICE is the voice of the app's own
    sentences (not of the dictation, whose languages stay the ones chosen for the child). */
 const UI_LANGS={fr:{name:'Français',flag:'🇫🇷',loc:'fr-FR',voice:'fr-FR'},en:{name:'English',flag:'🇬🇧',loc:'en-GB',voice:'en-GB'},zh:{name:'中文',sub:'zhōngwén',flag:'🇨🇳',loc:'zh-CN',voice:'zh-CN'}};
@@ -81,10 +81,12 @@ const TRACK={
  essai_debut:['c','l','n'],essai_fin:['c','l','n','ok','q'],essai_quitte:['c','l','n'],  // trial (placement) fight
  test_debut:['c','l','n'],test_reprise:['c','l','n','p'],test_quitte:['c','l','n'],
  test_fin:['c','l','n','r','ok','q','p','z'],   // r gagne|fui, z 1 when the monster falls asleep
+ reveil:['c','l','n'],               // backlog JEU-14: a sleeping monster woken by her exercises
  exercice_fin:['c','l','ok','q','sec'],
  reponse:['c','k','r','sec','m'],    // one answer: question key (no text), r 1|0, seconds, m test|ex
  deblocage_vu:['c','v','type'],      // unlock reveal: victory number, kind
  theme_choisi:['c','i'],familier_choisi:['c','i'],familier_touche:['c','i'],
+ diplome:['id'],                     // 4.105: a diploma won, subject|language|class (e.g. maths||CP)
  erreur_js:['m','f','ln'],           // a JavaScript error: message (80 characters), file, line
  echec_synchro:['code']};
 const TRK_K='devoirs-local.track',TRK_ID='devoirs-local.track.id',TRK_SES='devoirs-local.track.ses',TRK_OFF='devoirs-local.track.off',TRK_MAX=1500,TRK_GAP=30*60e3,TRK_RENEW=395*864e5;
@@ -136,3 +138,6 @@ const isHan=l=>/^zh/.test(l);
 // Reading notation: · between syllables, [x] for a silent letter (shown grey). plain() gives the text to read aloud or to compare.
 const plain=t=>String(t??'').replace(/[·\[\]]/g,'');
 
+// 4.103 (backlog TEC-08): sw.js keeps a copy of the page, the scripts, and the drawings and voices already seen, so the
+// app opens without network; online, everything still comes from the network first (updates as before).
+if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

@@ -33,9 +33,10 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  // the sync and version footer only on the home page
  document.body.classList.toggle('inside',!!a&&a!=='');
  // the parents' pages: no pinyin above Chinese (Glums 2026-12-21)
- document.body.classList.toggle('padult',['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','journal'].includes(a));
- // no little corner character where she is already large (the home page, Mon personnage, the category pages) nor on the parents' pages
- document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||(!!CATS[a]&&!b)||['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','journal'].includes(a));
+ document.body.classList.toggle('padult',['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal'].includes(a));
+ // no little corner character where she is already large (the home page, Mon personnage, the category pages, and every
+ // Test screen: before the fight, « Reprendre le combat », victory and defeat, backlog JEU-12) nor on the parents' pages
+ document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||a==='diplomes'||a==='minijeux'||(!!CATS[a]&&(!b||b==='test'))||['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal'].includes(a));
  applyTheme();
  if(SECTIONS[a]&&!isShown(a))return home();
  // her character in the corner wears the equipment of the category on screen
@@ -53,11 +54,14 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  else if(a==='bestiaire')bestiaryScreen(b);
  else if(a==='familiers')petsScreen();
  else if(a==='themes')themesScreen();
+ else if(a==='diplomes')diplomasScreen(b);
+ else if(a==='minijeux')miniScreen(b);
  else if(a==='suivi'||a==='progres')progress(b,c);
  else if(a==='envoyer')sendHomework();
  else if(a==='voix')voiceSettings();
  else if(a==='sauvegardes')backupsScreen();
  else if(a==='matieres')subjectsScreen();
+ else if(a==='langue')languageScreen();
  else if(a==='journal')journalScreen();
  else{document.body.classList.remove('inside');home()}}
 window.addEventListener('hashchange',route);
@@ -142,7 +146,7 @@ function writeDeck(d){header(d.title,'#flash');
   const kb=pen?null:letterBoard(lang,ch=>{if(locked||typed.length>=40)return;if(ch===' '&&(!typed||typed.endsWith(' ')))return;typed+=ch;$('typed').textContent=typed},()=>{if(locked)return;typed=typed.slice(0,-1);$('typed').textContent=typed},check);
   view().innerHTML=`${voiceWarning(lang)}
    <div class="dots">${cards.map((_,j)=>`<span class="dot${j===i?' cur':j<i?(log[j].right?' ok':' no'):''}"></span>`).join('')}</div>
-   <div class="row">${c.emoji&&d.showEmoji!==false?`<span class="emoji" style="font-size:52px">${esc(c.emoji)}</span>`:''}<button class="btn big main" id="hear">🔊 Écouter</button><button class="btn big" id="slow">🐢 Lentement</button></div>
+   <div class="row">${c.emoji&&d.showEmoji!==false?`<span class="emoji" style="font-size:52px">${esc(c.emoji)}</span>`:''}<button class="btn big main" id="hear">🔊 Écouter</button></div>
    ${c.fr&&lang!=='fr-FR'?`<p class="heard" style="text-align:center;margin:0">${esc(c.fr)}</p>`:''}
    ${pen?`<input class="written penin" id="pen" lang="${lang}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-label="Écris le mot ici" placeholder="✏️ Écris ici">
     <div class="row"><button class="btn del" id="penclear">Effacer</button><button class="btn ok big" id="penok">✓ Valider</button></div>`
@@ -150,7 +154,7 @@ function writeDeck(d){header(d.title,'#flash');
    <div class="row"><button class="chip" id="penmode" aria-pressed="${pen}">✏️ Stylet</button></div>
    <div class="fb" id="fb"></div>${kb?kb.html:''}`;
   if(kb)unwire=kb.wire(view());
-  $('hear').onclick=()=>speak(say,lang,.7);$('slow').onclick=()=>speak(say,lang,.45);
+  $('hear').onclick=()=>speak(say,lang,.7);
   $('penmode').onclick=()=>{pen=!pen;store.set('devoirs.dictee.pen',pen);draw()};
   if(pen){const f=$('pen');f.addEventListener('input',()=>{typed=f.value});f.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}});$('penok').onclick=check;$('penclear').onclick=()=>{if(locked)return;f.value='';typed=''}}
   setTimeout(()=>speak(say,lang,.7),250)};

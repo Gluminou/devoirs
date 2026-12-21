@@ -75,12 +75,16 @@ list.push(...await page.evaluate(({ NMAX, PMAX, first }) => {
   const CAP = (window.GEO && GEO.capitals) || {};
   ids.forEach(id => { add(V, cap(gname(id).n)); if (CAP[id]) add(V, CAP[id]); });
   // maths: the spoken questions (word problems, change, sharing), every variant drawn until no new one comes
-  for (const t of ['rendu', 'partage', 'probleme']) { if (!GEN[t] || !MSTEPS[t]) continue;
+  // 4.111 (CON-12 à CON-17): the spoken CP questions (ranks, position, solids, groups, tables, ruler, balance); the two-step
+  // problems (probleme2) have too many variants: device voice, like the problems above PMAX
+  for (const t of ['rendu', 'partage', 'probleme', 'ordinal', 'reperage', 'solides', 'paquets', 'donnees', 'longueur', 'masse']) { if (!GEN[t] || !MSTEPS[t]) continue;
     for (const [, m] of MSTEPS[t]) { if (t === 'probleme' && m > PMAX) continue;
       const seen = new Set(); let calm = 0;
       for (let s = 0; s < 60000 && calm < 4000; s++) { const real = Math.random; Math.random = seeded('q' + s); let q = null;
         try { q = GEN[t](m, 0); } catch (e) {} finally { Math.random = real; }
         if (q && q.say && !seen.has(q.say)) { seen.add(q.say); calm = 0; add(V, q.say); } else calm++; } } }
+  // the example of the voices' speed in Espace parents (SON-07)
+  add(V, tt('Bonjour ! Voici la vitesse de la voix.'));
   // what is said when something is unlocked (rewardOf, same texts and names) and around sleeping monsters
   for (const cat of Object.keys(CATS)) {
     (EQUIP[cat] || []).forEach((x, j) => { const n = itemName(cat, j); add(V, tt('Nouvel accessoire : {n} !', { n })); add(V, tt('{n} devient en or !', { n })); });
@@ -90,6 +94,8 @@ list.push(...await page.evaluate(({ NMAX, PMAX, first }) => {
     ((window.DECOR || {})[cat] || []).forEach(d => add(V, tt('Nouveau décor pour ton album : {n} !', { n: tc(d[0]) })));
     ((window.STK || {})[cat] || []).forEach(n => add(V, tt('Nouveau sticker : {n} !', { n: tc(n[0]) })));
     (THEMES[cat] || []).forEach(t => add(V, tt('Un nouveau thème : {n} !', { n: t.name })));
+    if (typeof MINI === 'object' && MINI[cat]) add(V, tt('Un nouveau mini-jeu : {n} !', { n: MINI[cat].name() }));
+    if (cat === 'lecture') add(V, tt('Trouve les paires : un mot et son image !'));
     for (const lang of cat === 'dictee' ? DL : [undefined]) for (let L = 0; L < LADDER.length + 2; L++) { const name = monsterName(L, cat, lang);
       add(V, tt('{name} fait la sieste. Pour le réveiller, réussis ces exercices.', { name })); add(V, tt('{name} fait la sieste. Pour le réveiller, réussis cet exercice.', { name })); } }
   add(V, tt('Le monstre est réveillé ! Tu peux le combattre.'));

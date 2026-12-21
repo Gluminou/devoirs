@@ -7,8 +7,8 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'index.html'), 'utf8');
 const cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); if (i < 0 || j < 0) throw new Error('test-unique: cannot find ' + a); return src.slice(i, j); };
-const code = `
-const pl=(n,o,m)=>n>1?m:o,UIL='fr',UI_VOICE='fr-FR',tt=(x,v)=>String(x).split('|')[0].replace(/\\{(\\w+)\\}/g,(m,k)=>v&&k in v?v[k]:m),tc=x=>x;
+const codeFor = UIL => `
+const pl=(n,o,m)=>n>1?m:o,UIL='${UIL}',UI_VOICE='fr-FR',tt=(x,v)=>String(x).split('|')[0].replace(/\\{(\\w+)\\}/g,(m,k)=>v&&k in v?v[k]:m),tc=x=>x;
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[Math.floor(Math.random()*a.length)];
 function shuffle(a){for(let k=a.length-1;k>0;k--){const j=rnd(0,k);[a[k],a[j]]=[a[j],a[k]]}return a}
 const esc=x=>String(x),frames=()=>'',numberLine=()=>'',shapeSVG=()=>'',EMO=['x'];const $=()=>null;
@@ -26,8 +26,10 @@ this.run=()=>{const bad=[];let tests=0;
  for(LV=0;LV<=top;LV++)for(let r=0;r<40;r++){const qs=buildTest(LV);tests++;const keys=qs.map(qKey);if(new Set(keys).size!==keys.length)bad.push('maths level '+LV+': '+keys.filter((k,i)=>keys.indexOf(k)!==i).join(', '));if(qs.length<TEST_N)bad.push('maths level '+LV+': only '+qs.length+' questions')}
  for(const lg of ['fr-FR','zh-CN'])for(LV=0;LV<nLad(lg).length;LV++)for(let r=0;r<40;r++){const ns=dicteeNumbers(lg,null,TEST_N);tests++;if(new Set(ns).size!==ns.length)bad.push('dictation '+lg+' level '+LV+': a number twice')}
  return {bad,tests}};`;
-const ctx = {}; vm.createContext(ctx); vm.runInContext(code.replace('const C=', 'var C='), ctx);
-const { bad, tests } = ctx.run();
+// 4.101 (CON-11): the maths themes come in another order in English and in Mandarin (MSTEPS_PAYS): every language
+const bad = []; let tests = 0;
+for (const UIL of ['fr', 'en', 'zh']) { const ctx = {}; vm.createContext(ctx); vm.runInContext(codeFor(UIL).replace('const C=', 'var C='), ctx);
+  const r = ctx.run(); bad.push(...r.bad.map(b => UIL + ' ' + b)); tests += r.tests; }
 // Lecture (lecture.js, 4.80): every language, every step and past the last, 20 Tests each: a word, a picture sentence
 // or a sentence to order comes once only.
 let ltests = 0;

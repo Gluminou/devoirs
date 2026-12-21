@@ -189,7 +189,7 @@ const I=(x,cls)=>{if(x==null)return '';const n=EMOI[x]||(ICO[x]?x:null);return n
 // Every screen is written with emoji; once on the page, the ones used as icons become drawings.
 const EMOK=Object.keys(EMOI).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
 const EMOT=new RegExp(EMOK,'u'),EMOG=new RegExp(EMOK,'gu');
-const ICOSEL='.albtab,.ic,.qcat,.again,.btn,h2,.sect,.mcat,.mlang,.prow,td,th,summary,.pick small,.look small,.lvlmove,.note,.catline';
+const ICOSEL='.albtab,.ic,.qcat,.again,.btn,h2,.sect,.mcat,.mlang,.prow,.psub,td,th,summary,.pick small,.look small,.lvlmove,.note,.catline';
 function icoify(root){if(!root)return;if(root.nodeType===3)root=root.parentNode;if(!root||!root.querySelectorAll)return;
  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),l=[];let n;
  while((n=w.nextNode())){if(!EMOT.test(n.nodeValue))continue;const p=n.parentElement;if(!p||!p.closest(ICOSEL)||p.closest('svg,.frame,textarea'))continue;l.push(n)}
