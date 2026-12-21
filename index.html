@@ -1178,6 +1178,14 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
  .hp2 .tiles.coll .tile:nth-child(n+5),.hp3 .tiles.coll .tile:nth-child(-n+4){display:none}
  .hpage .tiles.acts,.hpage .tiles.coll{grid-template-columns:repeat(2,minmax(0,1fr))}.hpage .tiles.acts .tile{min-height:80px}
  .htabs button{font-size:15px}.hgo{width:60px;height:60px}.hgo svg{width:36px;height:36px}}
+
+/* PAR-17: the time spent today, on every screen (switch in Espace parents) */
+#chrono{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px);z-index:40;pointer-events:none;
+ font:700 15px/1 var(--display);color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:99px;padding:6px 10px;box-shadow:0 2px 8px rgba(0,0,0,.12);opacity:.92}
+.pchrono{cursor:pointer;justify-content:space-between}.pchrono>span{flex:1 1 220px;font-weight:800}.pchrono small{display:block;font-weight:400;color:var(--muted);margin-top:2px}
+.pswitch{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:99px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .2s}
+.pswitch::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.pswitch:checked{background:var(--ok)}.pswitch:checked::after{transform:translateX(22px)}
 </style>
 </head>
 <body>
@@ -4601,6 +4609,7 @@ function parentsPanel(){const d0=new Date();d0.setDate(d0.getDate()-6);const fro
   <p class="psec">${tt('Réglages')}</p>
   <div class="pbtns">${SBX?'':`<button class="btn" data-go="#matieres">📚 ${tt('Choix des matières')}</button><button class="btn" data-go="#langue">🌍 ${tt('Choix de la langue')}</button><button class="btn" data-go="#sauvegardes">💾 ${tt('Restauration des sauvegardes')}</button>`}</div>
   <div class="pspeed"><label for="vspd">🔊 ${tt('Vitesse des voix')}</label><div class="pspr"><small>${tt('Plus lente')}</small><input type="range" id="vspd" min="0.7" max="1.3" step="0.1" value="${VSPD()}"><small>${tt('Plus rapide')}</small></div><button class="btn" id="vspdt">${tt('Écouter')}</button></div>
+  <label class="pspeed pchrono"><span>⏱ ${tt("Afficher le temps passé aujourd'hui")}<small>${tt("Un petit compteur sur tous les écrans, remis à zéro chaque jour. Il s'arrête quand personne ne touche l'écran.")}</small></span><input type="checkbox" class="pswitch" id="chronosw"${chronoOn()?' checked':''}></label>
   <p class="psec">${tt('Admin')}</p>
   <div class="pbtns">${SBX?`<button class="btn" id="sbxbtn">🚪 ${tt("Quitter l'essai du premier lancement")}</button>`:`<button class="btn" id="sbxbtn">🧪 ${tt('Rejouer le premier lancement')}</button>`}</div>`}
 // « 3 sur 12 » on the home tiles
@@ -4643,6 +4652,7 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
   homeTo(Math.min(homePg,homePages().length-1),true)}
  view().querySelectorAll('[data-wake]').forEach(b=>b.onclick=()=>{store.set(b.dataset.wake,null);home()});
  view().querySelectorAll('[data-psort]').forEach(b=>b.onclick=()=>{store.set('devoirs-local.psort',b.dataset.psort);home()});
+ {const c=$('chronosw');if(c)c.onchange=()=>{store.set(CHRONO_K,c.checked);chronoDraw()}} // PAR-17
  {const r=$('vspd'),say=()=>speak(tt('Bonjour ! Voici la vitesse de la voix.'),UI_VOICE,.9);if(r){r.onchange=()=>{store.set(VSPD_K,Math.round(+r.value*10)/10);say()};$('vspdt').onclick=say}} // SON-07
  const d=$('suivihome');if(d)d.addEventListener('toggle',()=>store.set(SUIVI_K(),d.open));
  {const b=$('sbxbtn');if(b)b.onclick=()=>SBX?sbxQuit():sbxStart()}
@@ -5254,6 +5264,28 @@ function miniMemory(cat){const W=[...miniWords()].sort(()=>Math.random()-.5),see
   if(a.i===z.i){found++;$('mpts').textContent=found;open.forEach(o=>o.classList.add('got'));open=[];sfx('pop');if(found===six.length)finish()}
   else setTimeout(()=>{open.forEach(o=>o.classList.remove('up'));open=[]},900)});
  const off=miniClock(MINI_SEC*1.5,finish);window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
+/* ---------- PAR-17: time spent in the app today ---------- */
+/* Glums (backlog PAR-17, 21/12): a switch in Espace parents › Réglages shows a counter of the time spent in the app,
+   on every screen. Assumed (to confirm with Glums): the time of TODAY on this device, counted only while the app is
+   on screen and in use (no touch for 3 minutes = paused, as when she leaves the iPad on the table), back to 0 each day.
+   The switch is synced (devoirs.chrono, a parents' setting for all the devices); the count stays on the device
+   (devoirs-local.chrono, written every 10 seconds, so syncing does not run all the time). Neighbour of PAR-05 (a
+   session timer set by the parents), which can start from this count. */
+const CHRONO_K='devoirs.chrono',CHRONO_T='devoirs-local.chrono',CHRONO_IDLE=180000;
+function chronoOn(){return store.get('devoirs.chrono',false)===true} // a declaration: the home page (Espace parents) draws before this file runs
+let chronoSec=0,chronoDay='',chronoSeen=Date.now(),chronoSaved=0;
+function chronoLoad(){const t=store.get(CHRONO_T,null)||{};chronoDay=today();chronoSec=t.d===chronoDay?Math.max(0,Math.floor(+t.s||0)):0}
+const chronoText=s=>{const m=Math.floor(s/60);return m<60?tt('{m} min',{m}):tt('{h} h {mm}',{h:Math.floor(m/60),mm:String(m%60).padStart(2,'0')})};
+function chronoDraw(){let el=document.getElementById('chrono');
+ if(!chronoOn()){if(el)el.remove();return}
+ if(!el){el=document.createElement('div');el.id='chrono';el.setAttribute('role','timer');document.body.appendChild(el)}
+ const t=chronoText(chronoSec);if(el.dataset.t!==t){el.dataset.t=t;el.innerHTML=`<span aria-hidden="true">⏱</span> ${esc(t)}`;el.setAttribute('aria-label',tt("Temps passé dans l'app aujourd'hui : {t}",{t}))}}
+['pointerdown','keydown','touchstart','wheel'].forEach(e=>document.addEventListener(e,()=>{chronoSeen=Date.now()},{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){chronoSeen=Date.now();chronoLoad();chronoDraw()}});
+chronoLoad();
+setInterval(()=>{if(document.visibilityState!=='visible')return;if(today()!==chronoDay)chronoLoad();
+ if(Date.now()-chronoSeen<CHRONO_IDLE){chronoSec++;if(chronoSec-chronoSaved>=10){chronoSaved=chronoSec;store.set(CHRONO_T,{d:chronoDay,s:chronoSec})}}
+ chronoDraw()},1000);
 </script>
 
 <script>
