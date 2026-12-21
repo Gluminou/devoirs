@@ -79,3 +79,7 @@
 窗户 = chuāng hu
 铺的 = pū de
 [涂涂] = tú tú
+大喇叭 = dà lǎ ba
+轰隆隆 = hōng lōng lōng
+原子 = yuán zǐ
+离子 = lí zǐ
