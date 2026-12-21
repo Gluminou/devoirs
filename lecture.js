@@ -17,8 +17,6 @@
      shows above a word while it is new (its step or the one after), then the character alone (Glums' choice); traps
      share a look (a tag per word: 'box' for 日 目 田 口...). */
 (()=>{
-const ON_KEY='devoirs-local.lecture';
-const on=()=>localStorage.getItem(ON_KEY)==='on';
 const plainW=w=>String(w).replace(/[·\[\]]/g,'');
 
 /* ---------- French ---------- */
@@ -697,9 +695,14 @@ function firstStep(pk,id){const L=lastOf(pk);
   if(id==='phrase-image'&&w.filter(x=>x.a).length>=2&&w.filter(x=>x.s).length>=2)return k;
   if(id==='ordre'&&pk.sentences().filter(x=>x.k<=k).length>=4)return k}
  return L}
-// French keeps the keys of 4.56 (devoirs-local.lect.<exercise>); the other languages have their own.
-const lvKey=(pk,id)=>'devoirs-local.lect.'+(pk===FR?'':pk.code+'.')+id;
-const stepFor=(pk,id)=>{const f=firstStep(pk,id),L=lastOf(pk),v=+store.get(lvKey(pk,id),f);return Math.max(f,Math.min(L,isFinite(v)?Math.floor(v):f))};
+// Levels of the exercises (4.80, Lecture is a subject): synced with the rest of her progress, devoirs.lect.<lang>.<exercise>.
+// The trial kept them on the device (devoirs-local.lect.[<lang>.]<exercise>): copied once, nothing lost.
+const lvKey=(pk,id)=>'devoirs.lect.'+pk.code+'.'+id;
+const oldKey=(pk,id)=>'devoirs-local.lect.'+(pk===FR?'':pk.code+'.')+id;
+let moved=false;
+function migrate(){if(moved)return;moved=true;
+ for(const pk of Object.values(PACKS))for(const e of EX){const o=store.get(oldKey(pk,e.id),null);if(o!=null&&store.get(lvKey(pk,e.id),null)==null)store.set(lvKey(pk,e.id),+o)}}
+const stepFor=(pk,id)=>{migrate();const f=firstStep(pk,id),L=lastOf(pk),v=+store.get(lvKey(pk,id),f);return Math.max(f,Math.min(L,isFinite(v)?Math.floor(v):f))};
 const mastered=(pk,id)=>+store.get(lvKey(pk,id),-1)>lastOf(pk);
 
 /* The sentences with a picture are a fixed bank (12 a step, drawn once with a fixed seed), so each one can have its
@@ -729,7 +732,7 @@ function build(pk,id,k){const qs=[],used=new Set(),N=10;
    const more=shuffle([[a2,rel,b],[a,rel,b2]]).concat(shuffle([[a2,rel,b2],[a3,rel,b],[a,rel,b3]])).filter(o=>o[0]&&o[2]&&o[0]!==o[2]);
    const alt=[[a,rel==='on'?'under':'on',b],...more.slice(0,2)];
    const opts=shuffle([[a,rel,b],...alt]);if(opts.length<4)continue;
-   qs.push({s:pk.sent(a,rel,b),opts:opts.map(o=>({h:pic(...o),ok:o[0]===a&&o[1]===rel&&o[2]===b}))})}}
+   qs.push({s:pk.sent(a,rel,b),src:[a.p,rel,b.p],srcs:opts.map(o=>[o[0].p,o[1],o[2].p]),fresh:x.k===k,opts:opts.map(o=>({h:pic(...o),ok:o[0]===a&&o[1]===rel&&o[2]===b}))})}}
  else{const pool=pk.sentences().filter(x=>x.k<=k),fresh=pool.filter(x=>x.k===k);
   for(let j=0;j<N;j++){const t=take(pool,fresh,x=>x.p);if(!t)break;const w=t.w;let o;
    for(let z=0;z<20;z++){o=shuffle(w.map((x,i)=>({x,i})));if(o.some((y,i)=>y.x.t!==w[i].t))break}qs.push({t,w,o})}}
@@ -766,46 +769,57 @@ const sayUI=t=>speak(t,uiVoice(),.8);
 const stepName=(pk,k)=>pk===EN?tt('les sons {s}',{s:pk.steps[k].n}):pk.steps[k].n;
 const langName=l=>(typeof LANGS!=='undefined'&&LANGS[l])?`${LANGS[l].flag} ${esc(LANGS[l].name)}${l==='zh-CN'?' <small>zhōngwén</small>':''}`:l;
 
-function menu(){css();header(tt('Lecture'),'#');const pk=P(),L=langs();
- view().innerHTML=`<p class="note exrule">${tt('Lecture sans micro')} <span class="ltrial">${tt('essai')}</span><br>${tt('Lis dans ta tête et touche la bonne réponse. Avec 8 bonnes réponses sur 10, l\'exercice passe au niveau suivant.')}</p>
-  ${L.length>1?`<div class="llangs">${L.map(l=>`<button class="chip" data-lang="${l}" aria-pressed="${l===pk.code}">${langName(l)}</button>`).join('')}</div>`:''}
-  <p class="sect">${tt('Choisis ton exercice')}</p><div class="list">${exOf(pk).map(e=>{const f=firstStep(pk,e.id),k=stepFor(pk,e.id);
-   return `<button class="item ex" data-go="#lecture/${e.id}"><span class="ic">${e.icon}</span><span class="tx"><b>${esc(e.title())}</b><small>${lvHtml(k-f,lastOf(pk)-f+1,mastered(pk,e.id))} · ${esc(stepName(pk,k))}</small></span></button>`}).join('')}</div>
-  <p class="note">${pk===FR?tt('Les niveaux suivent l\'ordre des sons du manuel Calimots.'):pk===EN?tt('Les niveaux suivent l\'ordre Letters and Sounds de l\'école anglaise.'):tt('Les niveaux commencent par les caractères qui ressemblent à ce qu\'ils dessinent. Le pinyin aide au début, puis le caractère reste seul.')} ${tt('Essai : rien ne se gagne ici, et la progression reste sur cet appareil.')}</p>`;
- view().querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{localStorage.setItem('devoirs-local.lect.lang',b.dataset.lang);sfx('pop');menu()});
- view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
+// The exercises of one language, in the page every subject has (sleeping monster first, mastered ones below), with a
+// chip per language on top (😴 where a monster of that language sleeps).
+function menu(){css();migrate();const pk=P(),L=langs(),lang=pk.code;
+ exercisePage('lecture',exOf(pk).map(e=>{const f=firstStep(pk,e.id),k=stepFor(pk,e.id);
+  return{id:lang+'|'+e.id,icon:e.icon,title:e.title(),j:k-f,n:lastOf(pk)-f+1,m:mastered(pk,e.id)}}),'#lecture/exercice/');
+ const v=view();
+ if(L.length>1){const d=document.createElement('div');d.className='llangs';
+  d.innerHTML=L.map(l=>`<button class="chip" data-lang="${l}" aria-pressed="${l===lang}">${langName(l)}${cdOf('lecture',l)?' 😴':''}</button>`).join('');
+  const r=v.querySelector('.exrule');v.insertBefore(d,r?r.nextSibling:v.firstChild)}
+ const n=document.createElement('p');n.className='note';
+ n.textContent=pk===FR?tt('Les niveaux suivent l\'ordre des sons du manuel Calimots.'):pk===EN?tt('Les niveaux suivent l\'ordre Letters and Sounds de l\'école anglaise.'):tt('Les niveaux commencent par les caractères qui ressemblent à ce qu\'ils dessinent. Le pinyin aide au début, puis le caractère reste seul.');
+ v.appendChild(n);
+ v.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{P1(b.dataset.lang);sfx('pop');menu()})}
 
-function run(id){css();const E=exOf(P()).find(e=>e.id===id);if(!E)return menu();
- const pk=P(),k=stepFor(pk,id),qs=build(pk,id,k),L=lastOf(pk);header(E.title(),'#lecture');
- if(!qs.length){view().innerHTML=`<p class="note">${tt('Pas encore assez de mots pour cet exercice.')}</p>`;return}
+/* One run of questions, for an exercise (10 of one kind) or a Test (4.80: 15 mixing the kinds, against the monster of
+   the language, with the arena above; also the placement trial). Each question carries its kind (q.id). */
+function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">${tt('Pas encore assez de mots pour cet exercice.')}</p>`;return}
+ const test=!!M.test,lang=pk.code;if(test&&!M.run&&typeof battleFit==='function')battleFit(qs.length);
  let i=0,ok=0,locked=false,t0=0,ms=0,alive=true;const res=[];
+ const R=test&&typeof runOpen==='function'?runOpen(M.run,'lecture',lang,qs.map(q=>q.spec)):null;
+ if(R&&M.run){i=M.run.i;ok=M.run.ok;ms=(M.run.secs||0)*1000;[...M.run.res].forEach((c,j)=>res[j]=c==='1')}
  leave=()=>{alive=false;hush()};
  // One sentence shows pinyin on all its words or on none: while one word is new, every word has it (Glums saw a tile without).
  const tk=toks=>{const on=pk.han&&toks.some(t=>t.py&&k-t.k<=1);return t=>pk.tok(on?Object.assign({},t,{k}):t,k)};
  const sent=toks=>toks.map(tk(toks)).join(pk.sp);
  const plainOf=toks=>sayOf(pk,toks);
+ const exOfQ=q=>EX.find(e=>e.id===q.id);
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
- const top=()=>`${dots()}<div class="lconsigne"><span>${esc(E.say())}</span><button class="btn" id="lsay" aria-label="${esc(tt('Réécouter la consigne'))}">🔊</button></div>`;
- const draw=()=>{locked=false;const q=qs[i];let h='';
+ const top=q=>`${dots()}<div class="lconsigne"><span>${esc(exOfQ(q).say())}</span><button class="btn" id="lsay" aria-label="${esc(tt('Réécouter la consigne'))}">🔊</button></div>`;
+ const draw=()=>{locked=false;const q=qs[i],id=q.id;let h='';
   if(id==='mot-image')h=`<div class="lword">${pk.word(q.t,k)}</div><div class="lpics">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${o.e}</button>`).join('')}</div>`;
   else if(id==='image-mot')h=`<div class="lbig" aria-hidden="true">${q.t.e}</div><div class="lwords">${q.opts.map((o,j)=>`<button class="gc" data-j="${j}"><span>${pk.word(o,k)}</span></button>`).join('')}</div>`;
   else if(id==='phrase-image')h=`<div class="lsent">${sent(q.s)}</div><div class="lpics sc">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${o.h}</button>`).join('')}</div>`;
   else h=`<div class="lline" id="lline"></div><div class="lbank">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}">${tk(q.w)(o.x)}</button>`).join('')}</div>
    <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${tt('Retirer le dernier mot')}</button><button class="btn main big" id="lok" disabled>${tt('Valider ✓')}</button></div>`;
-  view().innerHTML=`<div class="${pk.han?'lhan':''}">${top()+h}</div><div class="fb" id="fb"></div>`;
-  $('lsay').onclick=()=>sayUI(E.say());if(i===0)setTimeout(()=>{if(alive)sayUI(E.say())},250);
+  view().innerHTML=`<div class="${pk.han?'lhan':''}">${top(q)+h}</div><div class="fb" id="fb"></div>`;
+  const say=exOfQ(q).say();$('lsay').onclick=()=>sayUI(say);
+  // the instruction is read at the start, and in a Test each time the kind of question changes
+  if(i===0||(test&&qs[i-1].id!==id))setTimeout(()=>{if(alive)sayUI(say)},250);
   t0=Date.now();
   if(id==='ordre')wireOrder(q);else view().querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>answer(+b.dataset.j,b))};
  function wireOrder(q){const placed=[],line=$('lline');
   const paint=()=>{const v=$('lok');if(v)v.disabled=placed.length<q.o.length;line.innerHTML=placed.map((j,n)=>`<button class="ltile" data-p="${n}">${tk(q.w)(q.o[j].x)}</button>`).join('');
    view().querySelectorAll('.lbank .ltile').forEach(b=>b.classList.toggle('gone',placed.includes(+b.dataset.j)));
    line.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(locked)return;placed.splice(+b.dataset.p,1);paint()})};
-  view().querySelectorAll('.lbank .ltile').forEach(b=>b.onclick=()=>{if(locked)return;const j=+b.dataset.j;if(placed.includes(j))return;placed.push(j);sfx('pop');paint();
-   });
+  view().querySelectorAll('.lbank .ltile').forEach(b=>b.onclick=()=>{if(locked)return;const j=+b.dataset.j;if(placed.includes(j))return;placed.push(j);sfx('pop');paint()});
   // Glums (4.70): she checks herself with « Valider », once every word is placed; nothing is judged before
-  $('lok').onclick=()=>{if(locked||placed.length<q.o.length)return;const good=placed.every((j,n)=>q.o[j].x.t===q.w[n].t);line.classList.add(good?'ok':'no');answer(good?1:0,null,good)};
+  $('lok').onclick=()=>{if(locked||placed.length<q.o.length)return;const good=placed.every((j,n)=>q.o[j].x.t===q.w[n].t);line.classList.add(good?'ok':'no');
+   answer(good?1:0,null,good,placed.map(j=>pk.plain(q.o[j].x.t)).join(pk.sp))};
   $('lundo').onclick=()=>{if(locked||!placed.length)return;placed.pop();paint()}}
- function answer(j,el,orderOk){if(locked)return;locked=true;const q=qs[i];ms+=Math.min(60000,Date.now()-t0);
+ function answer(j,el,orderOk,orderTxt){if(locked)return;locked=true;const q=qs[i],id=q.id;ms+=Math.min(60000,Date.now()-t0);
   const right=id==='ordre'?!!orderOk:id==='phrase-image'?q.opts[j].ok:q.opts[j]===q.t;res[i]=right;if(right)ok++;beep(right);
   if(id!=='ordre')view().querySelectorAll('[data-j]').forEach(b=>{const n=+b.dataset.j,good=id==='phrase-image'?q.opts[n].ok:q.opts[n]===q.t;
    if(n===j)b.classList.add(right?'ok':'no');if(!right&&good)b.classList.add('ok')});
@@ -813,21 +827,75 @@ function run(id){css();const E=exOf(P()).find(e=>e.id===id);if(!E)return menu();
   // the correction always shows the pinyin (she needs to hear and see the right answer)
   const toks=id==='ordre'?q.w:id==='phrase-image'?q.s:[{t:q.t.w,py:q.t.py,k:k}];
   const fixHTML=toks.map(t=>pk.tok(Object.assign({},t,{k}),k)).join(pk.sp),fixSay=plainOf(toks);
-  if(right){$('fb').innerHTML=`<div class="say ok">${tt('Bravo !')}</div>`;const at=i;setTimeout(()=>{if(alive&&i===at)next()},id==='ordre'?1500:1100);return}
+  if(test){if(right)battleHit();else battleMiss(lang+'|'+id);if(R)runTick(R,i+1,ok,res.map(x=>x?'1':'0').join(''),ms/1000)}
+  if(!right&&typeof logError==='function'){const you=id==='ordre'?orderTxt:id==='phrase-image'?'':id==='image-mot'?pk.plain(q.opts[j].w):q.opts[j].e;
+   logError('lecture',exOfQ(q).title()+(pk!==FR?' · '+pk.code:''),id==='image-mot'?q.t.e:id==='mot-image'?pk.plain(q.t.w):fixSay,you,fixSay,test)}
+  if(right){$('fb').innerHTML=`<div class="say ok">${tt('Bravo !')}</div>`;const at=i;
+   setTimeout(()=>{if(alive&&i===at){if(test&&typeof battle!=='undefined'&&battle&&battle.dead)finish();else next()}},id==='ordre'?1500:1100);return}
   $('fb').innerHTML=`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div><div class="lfix ${pk.han?'lhan':''}">${fixHTML}</div></div><button class="btn main big" id="nx">${i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
   const sayFix=()=>alive?speak(fixSay,pk.code,.8):null;
   if(typeof fixWait==='function')fixWait($('nx'),sayFix);else setTimeout(sayFix,450);$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}
  function next(){if(typeof hush==='function')hush();i++;if(i<qs.length)draw();else finish()}
- function finish(){const n=qs.length,good=ok/n>=.8,cur=+store.get(lvKey(pk,id),-1);let msg;
+ function finish(){const n=res.filter(x=>x!=null).length,secs=Math.round(ms/1000);
+  if(typeof sessionDone==='function')sessionDone('lecture',test,n,ok,secs,lang);
+  if(test)return battleEnd(ok,n,()=>testPage(lang),'#lecture','',lang);
+  M.done(ok,n,ms)}
+ if(i>=qs.length)return finish();
+ draw()}
+
+// An exercise: 10 questions of one kind at her level of that exercise, in the language chosen on the page.
+function run(id){const pk=P(),E=exOf(pk).find(e=>e.id===id);if(!E)return menu();
+ const k=stepFor(pk,id),L=lastOf(pk);header(E.title(),'#lecture/exercice');
+ play(pk,build(pk,id,k).map(q=>Object.assign(q,{id})),k,{done(ok,n,ms){const good=ok/n>=.8,cur=+store.get(lvKey(pk,id),-1);let msg;
   if(good&&k<L){store.set(lvKey(pk,id),k+1);msg=`<p class="lvlmove up">🚀 ${tt('Niveau supérieur ! Prochain exercice : {step}',{step:esc(stepName(pk,k+1))})}</p>`}
   else if(good){if(!(cur>L))store.set(lvKey(pk,id),L+1);msg=`<p class="lvlmove up">🏆 ${tt('Exercice maîtrisé : tu as lu tout ce qui est prévu jusqu\'ici !')}</p>`}
   else msg=`<p class="lvlmove down">${tt('On garde ce niveau ({step}). Encore un essai ?',{step:esc(stepName(pk,k))})}</p>`;
+  // one more done for a monster asleep in this language (the exercises of the kinds she missed in the fight)
+  const cd=typeof cdAfter==='function'?cdAfter('lecture',pk.code+'|'+id,ok,n):'';
   const avg=Math.round(ms/n/100)/10,log=store.get('devoirs-local.lect.log',[]);log.push({d:new Date().toISOString().slice(0,10),lang:pk.code,id,k,ok,n,s:avg});store.set('devoirs-local.lect.log',log.slice(-60));
-  endCard(ok,n,'lecture',id,()=>run(id),'#lecture',msg+`<p class="note">⏱ ${tt('{s} s en moyenne par question',{s:String(avg).replace('.',',')})}</p>`)}
- draw()}
+  endCard(ok,n,'lecture',id,()=>run(id),'#lecture/exercice',cd+msg+`<p class="note">⏱ ${tt('{s} s en moyenne par question',{s:String(avg).replace('.',',')})}</p>`)}})}
 
-function route(b){if(!b)return menu();run(b)}
-function toggle(){localStorage.setItem(ON_KEY,on()?'off':'on')}
+/* ---------- Tests (4.80): the monsters of Lecture, one row per language like the dictation ---------- */
+// 15 questions mixing the exercises the language offers at the monster's step (each kind in turn, half on what the
+// step brings); past the last step every step is revised. A word, a picture sentence or a sentence to put in order
+// comes once only (a Test never repeats a question, Glums): the key is the word, whatever the kind.
+const qKeyOf=q=>q.id==='mot-image'||q.id==='image-mot'?'w:'+q.t.p:q.id==='phrase-image'?'p:'+q.src.join('|'):'s:'+q.t.p;
+function specOf(q){if(q.id==='phrase-image')return{x:q.id,s:q.src,o:q.srcs};if(q.id==='ordre')return{x:q.id,t:q.t.p,o:q.o.map(y=>y.i)};return{x:q.id,t:q.t.p,o:q.opts.map(o=>o.p)}}
+function finishQ(q){q.k=qKeyOf(q);q.type='lect';q.spec=specOf(q);return q}
+function makeQ(pk,sp){const W=p=>pk.words.find(x=>x.p===p);
+ if(sp.x==='mot-image'||sp.x==='image-mot'){const t=W(sp.t),opts=sp.o.map(W);if(!t||opts.some(o=>!o))return null;return finishQ({id:sp.x,t,opts})}
+ if(sp.x==='phrase-image'){const [a,rel,b]=[W(sp.s[0]),sp.s[1],W(sp.s[2])];if(!a||!b)return null;const opts=sp.o.map(([x,r,y])=>[W(x),r,W(y)]);if(opts.some(o=>!o[0]||!o[2]))return null;
+  return finishQ({id:sp.x,s:pk.sent(a,rel,b),src:sp.s,srcs:sp.o,opts:opts.map(o=>({h:pic(...o),ok:o[0]===a&&o[1]===rel&&o[2]===b}))})}
+ const t=pk.sentences().find(x=>x.p===sp.t);if(!t||sp.o.length!==t.w.length)return null;return finishQ({id:'ordre',t,w:t.w,o:sp.o.map(i=>({x:t.w[i],i}))})}
+const N_TEST=15;
+function testQs(pk,k,n){const lists=exOf(pk).filter(e=>firstStep(pk,e.id)<=k).map(e=>build(pk,e.id,k).map(q=>finishQ(Object.assign(q,{id:e.id}))));
+ const out=[],seen=new Set();for(let r=0;out.length<n&&r<12;r++)lists.forEach(l=>{const q=l[r];if(q&&out.length<n&&!seen.has(q.k)){seen.add(q.k);out.push(q)}});
+ return out}
+const levels=lang=>PACKS[lang]?PACKS[lang].steps.length:0;
+// The Test page of one language: the monster, then the fight (or the one left unfinished, or the sleeping monster)
+function testPage(lang){const pk=PACKS[lang];if(!pk)return go('#lecture/test');P1(lang);css();
+ header(tt('Lecture : test'),'#lecture/test');const L=level('lecture',lang),last=lastOf(pk),k=Math.min(L,last);
+ const start=run=>{const qs=run?runQs(run,sp=>makeQ(pk,sp)):null;if(run&&!qs){runClear('lecture',lang);return testPage(lang)}
+  play(pk,qs||testQs(pk,k,N_TEST),k,{test:1,run:qs?run:null})};
+ testIntro('lecture',lang,L,()=>start(null),`<p class="heard">${langName(lang)} · ${esc(L>last?tt('révision de tous les sons'):stepName(pk,k))}</p>`,r=>start(r))}
+function testList(){const L=langs();if(L.length<2)return testPage(L[0]);header(tt('Lecture : test'),'#lecture');
+ view().innerHTML=`<p class="sect">${tt('Choisis ta langue de combat')}</p><div class="list">${L.map(l=>{const n=level('lecture',l);
+  return `<button class="item ex fight" data-go="#lecture/test/${l}"><span class="mini">${monsterSVG(n,'lecture',l)}</span><span class="tx"><b>${langName(l)}</b><small>${tt('Niveau {L} : {name}',{L:n,name:esc(monsterName(n,'lecture',l))})}${runGet('lecture',l)?' · ⚔️ '+tt('combat à finir'):cdOf('lecture',l)?' · 😴 '+tt('fait la sieste'):''}</small></span></button>`}).join('')}</div>`;
+ view().querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go))}
+// The placement trial: one question a probe level, on what that level brings when it can (never « ordre »: too long)
+function trialQs(lang,lv){const pk=PACKS[lang],seen=new Set(),qs=[],out=[];
+ lv.forEach(L=>{const k=Math.min(L,lastOf(pk)),ids=exOf(pk).filter(e=>firstStep(pk,e.id)<=k&&e.id!=='ordre').map(e=>e.id);
+  for(let g=0;g<20&&ids.length;g++){const id=pick(ids),l=build(pk,id,k).map(q=>finishQ(Object.assign(q,{id}))).filter(q=>!seen.has(q.k));
+   const q=l.find(x=>x.t?x.t.k===k:x.fresh)||(g>10?l[0]:null);if(!q)continue;seen.add(q.k);qs.push(q);out.push(L);break}});
+ return {qs,levels:out}}
+function playTrial(lang,qs){const pk=PACKS[lang];P1(lang);play(pk,qs,lastOf(pk),{test:1})}
+
+const P1=l=>{if(PACKS[l])localStorage.setItem('devoirs-local.lect.lang',l)};
+// #lecture/exercice[/<lang>[|<exercise>]], #lecture/test[/<lang>]; the old #lecture/<exercise> of the trial still opens
+function route(b,c){migrate();
+ if(b==='test')return c?testPage(c):testList();
+ if(b==='exercice'){if(c){const [l,id]=c.split('|');if(langs().includes(l))P1(l);if(id)return run(id)}return menu()}
+ if(EX.some(e=>e.id===b))return run(b);return menu()}
 // Everything the Lecture says, for tools/voix.mjs: the instructions (in French, the app's language) and, in each
 // language, every word, every sentence of the bank and every sentence to put in order (what a correction says).
 function sayAll(){const out=EX.map(e=>['fr-FR',e.say()]);
@@ -835,5 +903,12 @@ function sayAll(){const out=EX.map(e=>['fr-FR',e.say()]);
   phraseBank(pk).forEach(x=>out.push([pk.code,sayOf(pk,pk.sent(x.a,x.rel,x.b))]));
   pk.sentences().forEach(x=>out.push([pk.code,sayOf(pk,x.w)]))}
  return out}
-window.LECT={on,toggle,route,sayAll,phraseBank,PACKS,graphemes,frSentences,build,firstStep,pageStep};
+// The names of the 48 monsters of Lecture (world of tales, drawn 2026-12-21), the same in every language.
+const MON=['Pagelot','Gribouillon','Marque-Pou','Encrinou','Plumichon','Croque-Page','Bavardou','Syllabulle','Chuchoti','Tourne-Page','Rimailleur','Contapoil',
+ 'Lunettor','Fabulo','Pantouflard','Ogrelet','Loupiot','Citrouillard','Lanterno','Reine Bavarde','Dragonnet des Contes','Miroiro','Haricouille','Sorcinette',
+ 'Trollivre',"Pain d'Épicier",'Grenouillot','Chat Bottard','Pantin Menteur','Grand Méchant Lourd','Licornette',"Génie de l'Encrier",'Tapis Volard','Plumassier','Capitaine Chapitre','Géant Grimoire',
+ 'Fée Rature','Bouquinosaure','Sphinx Devinette','Kraken des Pages','Roi Grimoire','Dame Dictionnaire','Chimère Conteuse','Phénix Plume',"Golem d'Encre",'Hydre Bavarde','Dragon Bibliothécaire','Empereur des Histoires'];
+window.LECT={route,sayAll,phraseBank,PACKS,graphemes,frSentences,build,firstStep,pageStep,langs,levels,trialQs,playTrial,testQs,makeQ,MON,
+ lastOf:l=>PACKS[l]?lastOf(PACKS[l]):0,exLabel:(l,id)=>{const e=EX.find(x=>x.id===id);return e?[e.icon,e.title()+(langs().length>1&&LANGS[l]?' '+LANGS[l].flag:'')]:['📖',id]},
+ has:(l,id)=>!!PACKS[l]&&exOf(PACKS[l]).some(e=>e.id===id)};
 })();

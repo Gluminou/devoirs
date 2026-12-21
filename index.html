@@ -1407,13 +1407,14 @@ function go(h){if(location.hash===h||(h===''&&!location.hash))route();else locat
 let leave=null;
 // Which sections show on the home page: content.json "sections" (all of them when it is missing).
 const SECTIONS={flash:['✏️',tt('Mots'),tt('Écouter et écrire'),'--t-flash'],dictee:['🔢',tt('Dictée des nombres'),tt('Exercice et test'),'--t-dictee'],
- lecture:['📖',tt('Lecture'),tt('Lire et comprendre'),'--t-lecture'],maths:['🪄',tt('Mathématiques'),tt('Exercice et test'),'--t-maths'],geo:['🌍',tt('Géographie'),tt('Exercice et test'),'--t-geo'],science:['🔬',tt('Science'),tt('Exercice et test'),'--t-science']};
+ lecture:['📖',tt('Lecture'),tt('Exercice et test'),'--t-lecture'],maths:['🪄',tt('Mathématiques'),tt('Exercice et test'),'--t-maths'],geo:['🌍',tt('Géographie'),tt('Exercice et test'),'--t-geo'],science:['🔬',tt('Science'),tt('Exercice et test'),'--t-science']};
 // Parents choose the subjects (Glums 2026-12-20, first launch and Espace parents): devoirs.subjects, when set, keeps
 // only those; Chloé has no such key and keeps them all. Hiding a subject erases nothing.
-const SUBJECTS=['dictee','maths','geo','science'];
-// « Lecture sans micro » (lecture.js, a trial since 4.56): shown on a device where a parent turned it on in Matières.
-const shown=()=>{const l=shown0();return window.LECT&&LECT.on()&&!l.includes('lecture')?[...l,'lecture']:l};
-const shown0=()=>{const base=Array.isArray(C.sections)?C.sections.filter(k=>SECTIONS[k]):Object.keys(SECTIONS),p=store.get('devoirs.subjects',null);
+const SUBJECTS=['dictee','lecture','maths','geo','science'];
+// 4.80: Lecture (lecture.js) is a subject like the others, after the dictation, even when content.json does not list it yet.
+const shown=()=>shown0();
+const shown0=()=>{let base=Array.isArray(C.sections)?C.sections.filter(k=>SECTIONS[k]):Object.keys(SECTIONS),p=store.get('devoirs.subjects',null);
+ if(!window.LECT)base=base.filter(k=>k!=='lecture');else if(!base.includes('lecture')){const i=base.indexOf('dictee');base=[...base];base.splice(i<0?0:i+1,0,'lecture')}
  if(!Array.isArray(p))return base;const l=base.filter(k=>!SUBJECTS.includes(k)||p.includes(k));return l.some(k=>SUBJECTS.includes(k))?l:base};
 const isShown=k=>shown().includes(k);
 function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;if(battle&&!battle.dead)track(battle.trial?'essai_quitte':'test_quitte',{c:battle.cat,l:battle.lang,n:battle.L});battle=null;arenaStop();
@@ -1430,7 +1431,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  companion(CATS[a]?a:'');
  if(a==='flash')b?flashDeck(b):flashMenu();
  else if(a==='dictee')dictee(b,c);
- else if(a==='lecture')window.LECT&&LECT.on()?LECT.route(b):b?lecture(b):lectureMenu();
+ else if(a==='lecture')b?LECT.route(b,c):catHome('lecture');
  else if(a==='maths')b?maths(b,c):catHome('maths');
  else if(a==='geo')b?geo(b,c):catHome('geo');
  else if(a==='science')science(b,c);
@@ -1601,13 +1602,16 @@ function avPick(a,k,v){a[k]=v;if(k!=='genre')return;a.body=v==='m'?'short':'robe
 const ENSEMBLES={maths:[tt("l'ensemble étoilé"),tt("l'ensemble clair de lune"),tt("l'ensemble des comètes"),tt("l'ensemble de grande magie")],
  dictee:[tt("l'ensemble trench de reporter"),tt("l'ensemble à notes de musique"),tt("l'ensemble papier journal"),tt("l'ensemble micro d'or")],
  geo:[tt("l'ensemble safari"),tt("l'ensemble de la jungle"),tt("l'ensemble des mers"),tt("l'ensemble des neiges")],
- science:[tt("l'ensemble à molécules"),tt("l'ensemble fleuri du jardin"),tt("la combinaison spatiale"),tt("l'ensemble arc-en-ciel du prisme")]};
+ science:[tt("l'ensemble à molécules"),tt("l'ensemble fleuri du jardin"),tt("la combinaison spatiale"),tt("l'ensemble arc-en-ciel du prisme")],
+ lecture:[tt("l'ensemble de conteur"),tt("l'ensemble de prince des contes")]};
 const MASC={'le chapeau de magicienne':tt('le chapeau de magicien'),"le chapeau d'exploratrice":tt("le chapeau d'explorateur"),'le tablier de jardinière':tt('le tablier de jardinier'),
- 'la robe de grande magicienne':tt('la robe de grand magicien'),'magicienne des nombres':tt('magicien des nombres'),'exploratrice':tt('explorateur')};
+ 'la robe de grande magicienne':tt('la robe de grand magicien'),'magicienne des nombres':tt('magicien des nombres'),'exploratrice':tt('explorateur'),
+ 'le gilet de conteuse':tt('le gilet de conteur'),'conteuse':tt('conteur')};
 const masc=n=>boy()&&MASC[n]||n;
 // names to SHOW (EQUIP and ROBES names stay the keys of the drawings)
 const itemName=(c,j)=>tc(masc(EQUIP[c][j][0])),robeName=(c,j)=>shortsOn()?ENSEMBLES[c][j]:tc(masc(ROBES[c][j][0])),heroOf=c=>masc(CATS[c].hero),shoeName=(c,j)=>tc(SHOES[c][j][0]);
-const CATS={dictee:{name:tt('Dictée des nombres'),hero:tt('reporter'),icon:'🔢',hue:182},maths:{name:tt('Mathématiques'),hero:tt('magicienne des nombres'),icon:'🪄',hue:268},geo:{name:tt('Géographie'),hero:tt('exploratrice'),icon:'🌍',hue:132},science:{name:tt('Science'),hero:tt('scientifique'),icon:'🔬',hue:95}};
+const CATS={dictee:{name:tt('Dictée des nombres'),hero:tt('reporter'),icon:'🔢',hue:182},maths:{name:tt('Mathématiques'),hero:tt('magicienne des nombres'),icon:'🪄',hue:268},geo:{name:tt('Géographie'),hero:tt('exploratrice'),icon:'🌍',hue:132},science:{name:tt('Science'),hero:tt('scientifique'),icon:'🔬',hue:95},
+ lecture:{name:tt('Lecture'),hero:tt('conteuse'),icon:'📖',hue:172}};
 // Equipment: [name, layer, drawing]. Layers: back (behind her), body (over the outfit), neck, head, face, rhand, lhand.
 // Accessories in the order she wins them in each category (A0..A6; A6, for the eyes, added in 4.4). Since 4.3 the order spreads the places: the same victory
 // dresses a different place in each category and two accessories in a row never go to the same place.
@@ -1659,7 +1663,20 @@ const EQUIP={
   [/*i18n*/'la lampe frontale','head','<g><path d="M36 47 Q60 33 84 47" stroke="#1F2937" stroke-width="4.5" fill="none" stroke-linecap="round"/><rect x="53" y="33" width="14" height="10" rx="3.5" fill="#F97316" stroke="#2A2340" stroke-width="1.6"/><circle cx="60" cy="38" r="3.4" fill="#FEF9C3" stroke="#2A2340" stroke-width="1"/><path d="M60 30 V25 M52 32 L48.5 28.5 M68 32 L71.5 28.5" stroke="#FDE047" stroke-width="2.2" stroke-linecap="round"/></g>'],
   [/*i18n*/'la gourde','neck','<g><path d="M49 88 Q52 100 64 104 M71 88 Q72 96 70 101" stroke="#7C4A1E" stroke-width="1.8" fill="none"/><ellipse cx="68" cy="110" rx="7.5" ry="8.5" fill="#0EA5E9" stroke="#2A2340" stroke-width="1.6"/><rect x="65.5" y="99.5" width="5" height="3.5" rx="1" fill="#64748B" stroke="#2A2340" stroke-width="1"/><path d="M61 110 H75" stroke="#7C4A1E" stroke-width="2.2"/><path d="M64.5 105 Q66 103.5 68 103.5" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>'],
   [/*i18n*/'le poncho','body','<g><path d="M44 86 Q60 82 76 86 L92 113 Q60 123 28 113 Z" fill="#F97316" stroke="#9A3412" stroke-width="1.5" stroke-linejoin="round"/><path d="M36 102 Q60 110 84 102" stroke="#FDE047" stroke-width="3" fill="none"/><path d="M33 107 Q60 116 87 107" stroke="#14B8A6" stroke-width="2.6" fill="none"/><path d="M38 98 l3 -3 3 3 3 -3 3 3 M70 98 l3 -3 3 3 3 -3 3 3" stroke="#BE123C" stroke-width="1.6" fill="none" stroke-linejoin="round"/><path d="M32 115 v4 M38 117 v4 M44 118.5 v4 M50 119.5 v4 M56 120 v4 M64 120 v4 M70 119.5 v4 M76 118.5 v4 M82 117 v4 M88 115 v4" stroke="#9A3412" stroke-width="1.6" stroke-linecap="round"/><path d="M54 86 Q60 92 66 86" fill="#FCD34D" stroke="#9A3412" stroke-width="1.2"/></g>'],
-  [/*i18n*/'la longue-vue','lhand','<g transform="rotate(-38 30 118)"><rect x="26.5" y="92" width="7" height="28" rx="2" fill="#B45309" stroke="#2A2340" stroke-width="1.5"/><rect x="25" y="80" width="10" height="14" rx="2" fill="#D4A017" stroke="#2A2340" stroke-width="1.5"/><rect x="24" y="76" width="12" height="5" rx="1.5" fill="#92400E" stroke="#2A2340" stroke-width="1.3"/><path d="M27 84 V91" stroke="#FEF08A" stroke-width="1.4" stroke-linecap="round"/><rect x="26.5" y="104" width="7" height="2.5" fill="#D4A017"/></g>']]};
+  [/*i18n*/'la longue-vue','lhand','<g transform="rotate(-38 30 118)"><rect x="26.5" y="92" width="7" height="28" rx="2" fill="#B45309" stroke="#2A2340" stroke-width="1.5"/><rect x="25" y="80" width="10" height="14" rx="2" fill="#D4A017" stroke="#2A2340" stroke-width="1.5"/><rect x="24" y="76" width="12" height="5" rx="1.5" fill="#92400E" stroke="#2A2340" stroke-width="1.3"/><path d="M27 84 V91" stroke="#FEF08A" stroke-width="1.4" stroke-linecap="round"/><rect x="26.5" y="104" width="7" height="2.5" fill="#D4A017"/></g>']],
+ // 4.80 Lecture (world of tales). The AI drawings (newlook.js) are what she sees; these code drawings are the fallback.
+ lecture:[
+  [/*i18n*/'le livre de contes','lhand','<g transform="rotate(-10 30 112)"><rect x="14" y="97" width="22" height="18" rx="2" fill="#B91C1C" stroke="#2A2340" stroke-width="1.8"/><rect x="16" y="97" width="2.5" height="18" fill="#7F1D1D"/><path d="M27 101 l1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.5Z" fill="#FDE047"/></g>'],
+  [/*i18n*/'le gilet de conteuse','body','<g><path d="M42 91 L38 121 L55 121 L57 93 Z M78 91 L82 121 L65 121 L63 93 Z" fill="#7C3AED" stroke="#4C1D95" stroke-width="1.2" stroke-linejoin="round"/><circle cx="52" cy="104" r="1.6" fill="#FDE047"/><circle cx="52" cy="112" r="1.6" fill="#FDE047"/><circle cx="68" cy="104" r="1.6" fill="#FDE047"/><circle cx="68" cy="112" r="1.6" fill="#FDE047"/></g>'],
+  [/*i18n*/'la cape rouge à capuchon','back','<g><path d="M42 88 L26 142 Q60 150 94 142 L78 88 Z" fill="#DC2626" stroke="#2A2340" stroke-width="2"/><path d="M34 62 Q32 26 60 24 Q88 26 86 62 L80 88 L40 88 Z" fill="#B91C1C" stroke="#2A2340" stroke-width="2"/></g>','<g><circle cx="60" cy="89" r="2.6" fill="#FDE047" stroke="#2A2340" stroke-width="1"/></g>'],
+  [/*i18n*/'le bonnet de nuit','head','<g><path d="M38 40 Q44 14 66 16 Q86 18 96 34 Q88 30 80 30 Q82 36 82 40 Z" fill="#60A5FA" stroke="#2A2340" stroke-width="2" stroke-linejoin="round"/><path d="M38 40 Q60 34 82 40" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="97" cy="36" r="4.5" fill="#fff" stroke="#2A2340" stroke-width="1.6"/></g>'],
+  [/*i18n*/'la plume magique','rhand','<g transform="rotate(28 90 116)"><path d="M90 122 L90 92" stroke="#2A2340" stroke-width="1.6"/><path d="M90 76 Q99 86 95 104 Q92 108 90 110 Q86 100 86 90 Q86 80 90 76Z" fill="#F0ABFC" stroke="#2A2340" stroke-width="1.6"/><path d="M90 80 V108" stroke="#C026D3" stroke-width="1"/></g>'],
+  [/*i18n*/'le médaillon cœur','neck','<g><path d="M49 88 Q60 100 71 88" stroke="#F5C542" stroke-width="1.8" fill="none"/><path d="M60 104 Q52 98 54.5 94.5 Q57 92 60 95.5 Q63 92 65.5 94.5 Q68 98 60 104Z" fill="#F43F5E" stroke="#B8901A" stroke-width="1.2"/></g>'],
+  [/*i18n*/'les lunettes de lecture','face','<g><circle cx="51" cy="60" r="6.5" fill="#E0F2FE" fill-opacity=".35" stroke="#92400E" stroke-width="2.4"/><circle cx="69" cy="60" r="6.5" fill="#E0F2FE" fill-opacity=".35" stroke="#92400E" stroke-width="2.4"/><path d="M57.5 59 Q60 57 62.5 59" stroke="#92400E" stroke-width="2" fill="none"/></g>'],
+  [/*i18n*/'la lanterne des histoires','lhand','<g><path d="M28 92 V88" stroke="#2A2340" stroke-width="1.6"/><path d="M22 96 L34 96 L32 92 L24 92 Z" fill="#92400E" stroke="#2A2340" stroke-width="1.4"/><rect x="21" y="96" width="14" height="16" rx="2" fill="#FDE68A" stroke="#2A2340" stroke-width="1.6"/><path d="M28 99 q-3 5 0 9 q3 -4 0 -9Z" fill="#F97316"/><rect x="20" y="112" width="16" height="4" rx="1.5" fill="#92400E" stroke="#2A2340" stroke-width="1.4"/></g>'],
+  [/*i18n*/'la couronne de fleurs','head','<g><path d="M40 40 Q60 32 80 40" stroke="#16A34A" stroke-width="3" fill="none"/><circle cx="44" cy="38" r="4" fill="#F472B6" stroke="#2A2340" stroke-width="1.2"/><circle cx="52" cy="35" r="4" fill="#FDE047" stroke="#2A2340" stroke-width="1.2"/><circle cx="60" cy="34" r="4.4" fill="#60A5FA" stroke="#2A2340" stroke-width="1.2"/><circle cx="68" cy="35" r="4" fill="#FDE047" stroke="#2A2340" stroke-width="1.2"/><circle cx="76" cy="38" r="4" fill="#F472B6" stroke="#2A2340" stroke-width="1.2"/></g>'],
+  [/*i18n*/'la clé dorée','rhand','<g transform="rotate(30 90 116)"><circle cx="90" cy="88" r="6" fill="none" stroke="#2A2340" stroke-width="4.5"/><circle cx="90" cy="88" r="6" fill="none" stroke="#FACC15" stroke-width="2.6"/><rect x="88.5" y="94" width="3.2" height="26" fill="#FACC15" stroke="#2A2340" stroke-width="1.2"/><path d="M91.5 112 h5 M91.5 117 h4" stroke="#2A2340" stroke-width="2.6"/></g>'],
+  [/*i18n*/'le sac-livre','back','<g><rect x="36" y="80" width="48" height="42" rx="6" fill="#2563EB" stroke="#2A2340" stroke-width="2"/><rect x="38" y="80" width="5" height="42" fill="#1E3A8A"/></g>','<g fill="none" stroke-linecap="round"><path d="M46 87 Q43 102 45 121 M74 87 Q77 102 75 121" stroke="#2A2340" stroke-width="6"/><path d="M46 87 Q43 102 45 121 M74 87 Q77 102 75 121" stroke="#1E3A8A" stroke-width="3.6"/></g>']]};
 /* ---------- v4: what she unlocks, monster after monster ---------- */
 /* One reward for each monster beaten in a category (in dictation the three languages add up), of 7 kinds:
    A an accessory, C shoes (chaussures), R a dress (robe), O an accessory turns to gold (or), F a familiar,
@@ -1672,7 +1689,9 @@ const keepOf=cat=>Math.min(6,Math.max(0,Math.floor(+store.get('devoirs.keep.'+ca
 // devoirs.got.<cat> = what she had won when the ladder last changed, in order;
 // her ladder is that, then the rest of LADDER, less the accessories she already had before 4.0.
 function ladderOf(cat){const k=keepOf(cat),got=(store.get('devoirs.got.'+cat,null)||[]).filter(e=>typeof e==='string');
- return [...got,...LADDER.filter(e=>!got.includes(e)&&!(e[0]==='A'&&+e.slice(1)<k))]}
+ return [...got,...LADDER.filter(e=>!got.includes(e)&&!(e[0]==='A'&&+e.slice(1)<k)),...(cat==='lecture'?LECT_TAIL.filter(e=>!got.includes(e)):[])]}
+// 4.80: Lecture in three languages can reach 53 victories (35 + 10 + 8 levels): 5 more stickers after the 48 (Glums' card)
+const LECT_TAIL=['S13','S14','S15','S16','S17'];
 function ladder29Of(cat){const k=keepOf(cat);if(!k)return LADDER29;const had=LADDER29.slice(0,k);return LADDER29.filter(e=>!(e[0]==='A'&&+e.slice(1)<k&&!had.includes(e)))}
 // 4.42 (Glums 2026-12-20): 3rd and 4th shoes and dresses (C2, C3, R2, R3) replaced by 4 more accessories A7-A10, so that each
 // body place has about as many choices as the dresses; ROBES and SHOES keep their 4 entries (art files are named by index)
@@ -1695,7 +1714,8 @@ const SHOES={
  geo:[[/*i18n*/'les chaussures de marche',{k:'boot',c:'#8B5A2B',c2:'#D9B97E',h:140,deco:'lace'}],[/*i18n*/'les sandales du désert',{k:'sandal',c:'#C9A66B',c2:'#8B5A2B'}],
   [/*i18n*/'les palmes',{k:'flipper',c:'#22C3E6'}],[/*i18n*/'les bottes de neige',{k:'boot',c:'#60A5FA',h:135,deco:'fur'}]],
  science:[[/*i18n*/'les baskets de labo',{k:'sneaker',c:'#FFFFFF',c2:'#0E9F8E',lace:'#0E9F8E'}],[/*i18n*/'les bottes de jardin',{k:'boot',c:'#3CB97A',h:137,deco:'leaf'}],
-  [/*i18n*/'les baskets à ressorts',{k:'sneaker',c:'#F97316',deco:'spring'}],[/*i18n*/'les bottes lunaires',{k:'boot',c:'#E5E7EB',c2:'#9CA3AF',h:135,deco:'stripe'}]]};
+  [/*i18n*/'les baskets à ressorts',{k:'sneaker',c:'#F97316',deco:'spring'}],[/*i18n*/'les bottes lunaires',{k:'boot',c:'#E5E7EB',c2:'#9CA3AF',h:135,deco:'stripe'}]],
+ lecture:[[/*i18n*/'les pantoufles douillettes',{k:'flat',c:'#F9A8D4',deco:'fur'}],[/*i18n*/'les bottes de sept lieues',{k:'boot',c:'#7C2D12',c2:'#FDE047',h:135,deco:'lace'}]]};
 const tinyStar=(x,y,r,c)=>`<path d="M${x} ${y-r}l${r*.3} ${r*.62} ${r*.68}.1-${r*.5} ${r*.47}.12 ${r*.68}-${r*.6}-${r*.33}-${r*.6}.33.12-${r*.68}-${r*.5}-${r*.47}.68-.1Z" fill="${c}"/>`;
 function shoeSVG(s,skin){const S='stroke="#2A2340" stroke-width="1.4" stroke-linejoin="round"';
  return [52,68].map(x=>{let d='';const h=s.h||136;
@@ -1728,7 +1748,8 @@ const ROBES={
  geo:[[/*i18n*/'la robe safari',{c:'#C9A66B',t:'#7A5A32',deco:'pockets',belt:'#7A5A32'}],[/*i18n*/'la robe de la jungle',{c:'#2E9E62',t:'#14532D',deco:'leaf',dc:'#86EFAC'}],
   [/*i18n*/'la robe des mers',{c:'#1E88C8',t:'#E0F2FE',deco:'wave',dc:'#E0F2FE'}],[/*i18n*/'la robe des neiges',{c:'#DBEAFE',t:'#FFFFFF',deco:'flake',dc:'#60A5FA',fur:1}]],
  science:[[/*i18n*/'la robe à molécules',{c:'#14B8A6',t:'#0F766E',deco:'molecule',dc:'#FFFFFF'}],[/*i18n*/'la robe fleurie du jardin',{c:'#FDE68A',t:'#6DB33F',deco:'flower',dc:'#F472B6'}],
-  [/*i18n*/'la combinaison spatiale',{c:'#F3F4F6',t:'#9CA3AF',suit:1}],[/*i18n*/"la robe arc-en-ciel du prisme",{c:'#FFFFFF',t:'#7C3AED',deco:'rainbow'}]]};
+  [/*i18n*/'la combinaison spatiale',{c:'#F3F4F6',t:'#9CA3AF',suit:1}],[/*i18n*/"la robe arc-en-ciel du prisme",{c:'#FFFFFF',t:'#7C3AED',deco:'rainbow'}]],
+ lecture:[[/*i18n*/'la robe de conteuse',{c:'#7C3AED',t:'#FDE047',deco:'star',dc:'#FDE047'}],[/*i18n*/'la robe de princesse des contes',{c:'#F9A8D4',t:'#FDE047',deco:'flower',dc:'#FFFFFF',belt:'#FDE047'}]]};
 const RPTS=[[52,99],[68,103],[44,116],[60,113],[76,117],[51,126],[69,127],[38,129],[82,129]];
 function robeSVG(r){const S='stroke="#2A2340" stroke-width="1.6" stroke-linejoin="round"';
  if(r.suit)return `<rect x="48" y="118" width="10" height="27" rx="3" fill="${r.c}" ${S}/><rect x="62" y="118" width="10" height="27" rx="3" fill="${r.c}" ${S}/>
@@ -1763,7 +1784,8 @@ const PETS={
  maths:[{name:tt('Plume, le bébé dragon'),short:'Plume',grown:tt('Plume est devenu un grand dragon magicien')},{name:tt('Zéro, le chat noir de magicienne'),short:'Zéro',grown:tt('Zéro est devenu un grand chat sorcier')},{name:tt('Lumi, la luciole étoile'),short:'Lumi',grown:tt('Lumi brille comme une étoile filante')}],
  dictee:[{name:tt('Écho, le chaton aux grandes oreilles'),short:'Écho',grown:tt('Écho est devenu un chat super-héros')},{name:tt('Coco, le perroquet'),short:'Coco',grown:tt('Coco est devenu un perroquet reporter')},{name:tt('Bip, la petite chauve-souris'),short:'Bip',grown:tt('Bip est devenue une chauve-souris DJ')}],
  geo:[{name:tt('Filou, le bébé renard'),short:'Filou',grown:tt('Filou est devenu un grand renard aventurier')},{name:tt('Carapace, la tortue au dos en carte du monde'),short:'Carapace',grown:tt('Carapace est devenue une grande tortue exploratrice')},{name:tt('Pingo, le pingouin'),short:'Pingo',grown:tt('Pingo est devenu un pingouin des neiges')}],
- science:[{name:tt('Pixel, la petite chouette'),short:'Pixel',grown:tt('Pixel est devenue une chouette professeure')},{name:tt("Bzz, l'abeille"),short:'Bzz',grown:tt('Bzz est devenue une abeille savante')},{name:tt('Comète, le lapin astronaute'),short:'Comète',grown:tt('Comète est devenu un lapin capitaine de fusée')}]};
+ science:[{name:tt('Pixel, la petite chouette'),short:'Pixel',grown:tt('Pixel est devenue une chouette professeure')},{name:tt("Bzz, l'abeille"),short:'Bzz',grown:tt('Bzz est devenue une abeille savante')},{name:tt('Comète, le lapin astronaute'),short:'Comète',grown:tt('Comète est devenu un lapin capitaine de fusée')}],
+ lecture:[{name:tt('Pompon, le petit hibou'),short:'Pompon',grown:tt('Pompon est devenu un grand hibou savant')},{name:tt('Nounours, le petit ourson'),short:'Nounours',grown:tt('Nounours est devenu un grand ours conteur')},{name:tt('Lulu, la souris des livres'),short:'Lulu',grown:tt('Lulu est devenue une grande souris bibliothécaire')}]};
 const PS='stroke="#2A2340" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"';
 const PEYE=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r||1.6}" fill="#2A2340"/><circle cx="${x+.5}" cy="${y-.6}" r=".55" fill="#fff"/>`;
 const PETNEW={
@@ -1808,7 +1830,7 @@ function petGlyph(cat,i,stage){if(newLook()){const g=NL.pet(cat,i,stage);if(g)re
 // 4.40 (Glums: the familiar covered her hand): the new-look character is wider, so her familiar stands further right
 const PET_X_NL=134;
 // 4.46 (Glums): a familiar that can fly hovers by her head, the others stand by her feet
-const PET_FLY=new Set(['maths:0','maths:2','dictee:1','dictee:2','science:0','science:1']); // Plume, Lumi, Coco, Bip, Pixel, Bzz
+const PET_FLY=new Set(['maths:0','maths:2','dictee:1','dictee:2','science:0','science:1','lecture:0']); // Plume, Lumi, Coco, Bip, Pixel, Bzz, Pompon
 const petY=p=>PET_FLY.has(p.cat+':'+p.i)?(p.stage>1?88:84):156;
 function petSVG(p,x){if(!p)return '';return `<g class="pet" data-p="${p.cat}:${p.i}:${p.stage}" transform="translate(${x||110} ${petY(p)}) scale(${p.stage>1?1.15:1})"><circle class="phit" cx="0" cy="-16" r="22" fill="none"/><g class="preact">${petGlyph(p.cat,p.i,p.stage)}</g></g>`}
 /* Touching her familiar (4.8, more elaborate in 4.12, Glums' choices): each one has its own funny reaction and its own sound effects, no voice;
@@ -1914,7 +1936,30 @@ const PET_FX={
    [0,1,2].forEach(j=>W(F.querySelector('.cd'+j),[{transform:'scale(0)',opacity:0},{offset:.2,transform:`scale(${1.2*a})`,opacity:1},{offset:.7,transform:`scale(${a})`,opacity:1},{transform:`scale(${a})`,opacity:0}],{duration:300,delay:j*300}));
    F.querySelectorAll('.sk').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.2,transform:`scale(${a})`,opacity:1},{transform:`translate(${(j-2.5)*5}px,-4px) scale(${2*a})`,opacity:0}],{duration:800,delay:1050+j*40}));
    F.querySelectorAll('.st').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.25,transform:`translate(${Math.cos(j*.9)*16*a}px,${Math.sin(j*.9)*16*a}px) scale(${a}) rotate(90deg)`,opacity:1},{transform:`translate(${Math.cos(j*.9)*24*a}px,${Math.sin(j*.9)*24*a+8}px) scale(.4) rotate(200deg)`,opacity:0}],{duration:900,delay:1650}));
-   S('pet-tick',0);S('pet-tick',300);S('pet-tick',600);S('pet-rocket',1050);S('pet-chime',1650);S('pet-thud',2600)}}};
+   S('pet-tick',0);S('pet-tick',300);S('pet-tick',600);S('pet-rocket',1050);S('pet-chime',1650);S('pet-thud',2600)}},
+ // 4.80 Pompon the little owl: flaps up, a little book opens above it and its pages fly away like birds, lands with a wink
+ 'lecture:0':{d:2600,fx:a=>`<g class="bk"><path d="M0 -40 Q-7 -44 -13 -42 V-33 Q-7 -35 0 -31 Q7 -35 13 -33 V-42 Q7 -44 0 -40Z" fill="#fff" ${PS2}/><path d="M0 -40 V-31" ${PS2}/></g>${[0,1,2].map(j=>`<path class="pg" d="M-3 -38 q3 -3 6 0 q-3 2 -6 0Z" fill="${['#FDE68A','#BFDBFE','#FBCFE8'][j]}" ${PS2}/>`).join('')}${pStar(-14,-30,'#FDE047',3)}${pStar(14,-26,'#FDE047',3)}`,
+  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},{offset:.1,transform:'scale(1.06,.92)'},{offset:.22,transform:`translateY(${-10*a}px) scale(.96,1.06)`},{offset:.3,transform:`translateY(${-12*a}px) rotate(-6deg)`},{offset:.38,transform:`translateY(${-12*a}px) rotate(6deg)`},{offset:.46,transform:`translateY(${-11*a}px)`},{offset:.8,transform:`translateY(${-6*a}px)`},{offset:.9,transform:'scale(1.06,.92)'},{transform:'none'}],{duration:2600});
+   W(F.querySelector('.bk'),[{transform:'scale(0)',opacity:0},{offset:.2,transform:`scale(${1.15*a})`,opacity:1},{offset:.3,transform:`scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:1500,delay:600,origin:'50% 100%'});
+   F.querySelectorAll('.pg').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.15,transform:`scale(${a})`,opacity:1},{offset:.5,transform:`translate(${(j-1)*12*a}px,${-12*a}px) scale(${a}) rotate(${(j-1)*30}deg)`},{transform:`translate(${(j-1)*22*a}px,${-26*a}px) scale(${.6*a}) rotate(${(j-1)*60}deg)`,opacity:0}],{duration:1100,delay:1000+j*160}));
+   F.querySelectorAll('.st').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.4,transform:`scale(${a})`,opacity:1},{transform:`scale(${a}) rotate(120deg)`,opacity:0}],{duration:700,delay:1900+j*120}));
+   S('pet-flap',0);S('pet-flap',350);S('pet-pop',650);S('pet-whoosh',1050);S('pet-hoot',1700);S('pet-chime',1950)}},
+ // Nounours the bear cub: a big stretch and a yawn, falls asleep (Zzz), a honey pot pops up, wakes and jumps with a heart
+ 'lecture:1':{d:3000,fx:a=>`${['z','z','Z'].map((t,j)=>`<text class="zz" x="${10+j*5}" y="${-26-j*6}" font-size="${6+j*2}" font-weight="900" fill="#7C5CBF" font-family="sans-serif">${t}</text>`).join('')}
+  <g class="hn"><path d="M-6 -46 h12 l1 3 q2 9 -7 10 q-9 -1 -7 -10Z" fill="#F59E0B" ${PS2}/><rect x="-6.5" y="-48" width="13" height="3" rx="1.2" fill="#FDE68A" ${PS2}/></g>
+  <path class="ht" d="M0 -34 c-1 -2 -4 -2 -3.5 .6 c.5 1.6 3.5 3.4 3.5 3.4 s3 -1.8 3.5 -3.4 c.5 -2.6 -2.5 -2.6 -3.5 -.6 Z" fill="#F472B6"/>`,
+  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},{offset:.12,transform:'scale(.94,1.14)'},{offset:.2,transform:'scale(1.04,.96)'},{offset:.28,transform:'rotate(-8deg) translateY(1px)'},{offset:.5,transform:'rotate(-10deg) translateY(1px) scale(1,.96)'},{offset:.6,transform:'rotate(-10deg) translateY(1px) scale(1,.96)'},{offset:.66,transform:`translateY(${-12*a}px) scale(.96,1.06)`},{offset:.74,transform:'scale(1.08,.9)'},{offset:.82,transform:'none'},{transform:'none'}],{duration:3000});
+   F.querySelectorAll('.zz').forEach((e,j)=>W(e,[{transform:'translate(0,0) scale(0)',opacity:0},{offset:.3,transform:`translate(0,-4px) scale(${a})`,opacity:1},{transform:`translate(6px,-14px) scale(${a})`,opacity:0}],{duration:1000,delay:700+j*220}));
+   W(F.querySelector('.hn'),[{transform:'scale(0)',opacity:0},{offset:.2,transform:`scale(${1.2*a})`,opacity:1},{offset:.35,transform:`scale(${a})`},{offset:.8,opacity:1},{opacity:0}],{duration:900,delay:1750,origin:'50% 100%'});
+   W(F.querySelector('.ht'),[{transform:'scale(0)',opacity:0},{offset:.3,transform:`scale(${1.2*a})`,opacity:1},{transform:`translateY(-12px) scale(${a})`,opacity:0}],{duration:900,delay:2300});
+   S('pet-inhale',0);S('pet-puff',700);S('pet-pop',1750);S('pet-hop',1980);S('pet-chime',2300)}},
+ // Lulu the book mouse: sniffs, dives into a book that wobbles, pops out of the top with her ears first, a twirl and sparkles
+ 'lecture:2':{d:2700,fx:a=>`<g class="lb"><rect x="-11" y="-14" width="22" height="14" rx="2" fill="#2563EB" ${PS2}/><rect x="-11" y="-14" width="3" height="14" fill="#1E3A8A"/><path d="M-8 -14 h17" stroke="#fff" stroke-width="1.4"/></g>${[0,1,2,3].map(j=>pStar(Math.cos(j*1.6)*14,-22+Math.sin(j*1.6)*10,['#FDE047','#F472B6','#60A5FA','#FDE047'][j],2.6)).join('')}`,
+  play:(P,F,a,W,S)=>{const b=F.querySelector('.lb');
+   W(P,[{transform:'none',opacity:1},{offset:.08,transform:'translateX(1px) rotate(4deg)',opacity:1},{offset:.14,transform:'translateX(-1px) rotate(-4deg)',opacity:1},{offset:.2,transform:'none',opacity:1},{offset:.28,transform:`translateY(${-8*a}px)`,opacity:1},{offset:.36,transform:'translateY(6px) scale(.2)',opacity:0},{offset:.6,transform:'translateY(6px) scale(.2)',opacity:0},{offset:.7,transform:`translateY(${-14*a}px) scale(1)`,opacity:1},{offset:.8,transform:'rotate(360deg)',opacity:1},{offset:.9,transform:'scale(1.06,.92)',opacity:1},{transform:'none',opacity:1}],{duration:2700});
+   W(b,[{transform:'scale(0)',opacity:0},{offset:.12,transform:`scale(${a})`,opacity:1},{offset:.3,transform:`scale(${a}) rotate(-6deg)`},{offset:.4,transform:`scale(${a}) rotate(6deg)`},{offset:.5,transform:`scale(${a}) rotate(-6deg)`},{offset:.62,transform:`scale(${a})`,opacity:1},{transform:`scale(${a})`,opacity:0}],{duration:1900,delay:500,origin:'50% 100%'});
+   F.querySelectorAll('.st').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.4,transform:`scale(${a})`,opacity:1},{transform:`scale(${a}) rotate(140deg)`,opacity:0}],{duration:800,delay:1900+j*90}));
+   S('pet-step',0);S('pet-hide',700);S('pet-wobble',1050);S('pet-spring',1850);S('pet-twinkle',2050)}}};
 function petReact(g){if(g.classList.contains('preacting'))return;const [cat,i,st]=(g.dataset.p||'').split(':'),R=PET_FX[cat+':'+i],P=g.querySelector('.preact');if(!R||!P||!P.animate)return;track('familier_touche',{c:cat,i:+i});
  const a=+st>1?1.5:1,fx=document.createElementNS('http://www.w3.org/2000/svg','g');fx.setAttribute('class','pfx');fx.innerHTML=R.fx(a);{const sh=newLook()&&NL.fxShift&&NL.fxShift[cat+':'+i];if(sh)fx.setAttribute('transform',`translate(${sh[0]*a} ${sh[1]*a})`)}g.appendChild(fx);g.classList.add('preacting');
  const anims=[],timers=[],still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2093,7 +2138,24 @@ const THEMES={
    band:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMin meet"><ellipse cx="200" cy="40" rx="160" ry="40" fill="#7C3AED" opacity=".12"/><g class="k-bob"><circle cx="340" cy="50" r="28" fill="#F97316" ${SO}/><path d="M318 42 Q340 34 362 44 M316 58 Q340 50 364 60" stroke="#FDBA74" stroke-width="4" fill="none"/><g class="k-ring"><ellipse cx="340" cy="50" rx="48" ry="10" fill="none" stroke="#FDE68A" stroke-width="5" transform="rotate(-14 340 50)"/></g></g><g class="k-bob" style="--j:1"><circle cx="250" cy="26" r="11" fill="#93C5FD" ${SO}/><circle cx="246" cy="22" r="3" fill="#BFDBFE"/></g><circle cx="290" cy="96" r="6" fill="#C4B5FD"/>${[[160,30],[200,80],[120,60]].map(([x,y],j)=>`<g class="k-tw" style="--j:${j}">${tinyStar(x,y,4,'#fff')}</g>`).join('')}</svg>`,
    ground:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100" preserveAspectRatio="xMidYMax slice"><path d="M0 74 Q100 60 200 72 T400 70 V100 H0Z" fill="#9CA3AF"/><g fill="#6B7280"><ellipse cx="60" cy="86" rx="16" ry="5"/><ellipse cx="250" cy="84" rx="22" ry="6"/><ellipse cx="350" cy="90" rx="10" ry="3"/></g><path d="M150 72 V40" stroke="#E5E7EB" stroke-width="2.4"/><g class="k-flag"><path d="M150 40 L176 46 L150 54Z" fill="#E5484D"/></g></svg>`,
    fl:[['rocket','drift',0,70,44],['astro','bob',8,44,40],['planetb','tw',90,58,24],['star','tw',8,30,14],['starw','tw',92,40,12],['starb','tw',50,88,12]],
-   tap:['star','starw','starb'],burst:['star','starw','starb','planet'],visitor:{g:'ufo',m:'fly',w:140,y:16}}]};
+   tap:['star','starw','starb'],burst:['star','starw','starb','planet'],visitor:{g:'ufo',m:'fly',w:140,y:16}}],
+ // 4.80 Lecture: drawn by AI (newlook.js THM: band, ground, visitor, icons); the code below is the fallback and the particles
+ lecture:[
+  {name:tt('Livre de contes'),v:{bg:'#FBF1DC',paper:'#FFFAEE',ink:'#3B2A1A',muted:'#7A6343',line:'#E8D5A8',accent:'#B91C1C','accent-ink':'#FFFFFF'},
+   pat:sv('0 0 100 100','<g fill="none" stroke="#C9A66B" stroke-width="1.2" opacity=".4"><path d="M14 30 q8-6 16 0 q8-6 16 0 v12 q-8-6-16 0 q-8-6-16 0Z"/><path d="M70 74 l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6-4.5-4 6-1Z"/></g>').replace('<svg ','<svg width="100" height="100" '),
+   band:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 110" preserveAspectRatio="xMidYMin slice"><path d="M0 0 H400 V14 Q300 30 200 14 Q100 30 0 14Z" fill="#B91C1C" opacity=".25"/>${[50,130,270,350].map((x,j)=>`<g class="k-bob" style="--j:${j}"><path d="M${x} 0 V${18+j%2*12}" stroke="#8B5A2B" stroke-width="1.2"/><path d="M${x} ${24+j%2*12} q-9 -6 -18 -3 v14 q9 -3 18 3 q9 -6 18 -3 v-14 q-9 -3 -18 3Z" fill="#FFF7E6" stroke="#8B5A2B" stroke-width="1.6"/></g>`).join('')}</svg>`,
+   fl:[['feather','fall',80,0,26],['star','tw',8,40,16],['starw','tw',92,62,14],['bfly','drift',0,50,22],['heart','rise',50,100,16]],
+   tap:['star','starw','heart'],burst:['star','starw','heart','feather'],visitor:{g:'bfly',m:'fly',w:120,y:20}},
+  {name:tt('Château enchanté'),sparkle:1,v:{bg:'#FCE7F3',paper:'#FFFFFF',ink:'#3A2A4A',muted:'#7A6A8A',line:'#F5D0E8',accent:'#C026D3','accent-ink':'#FFFFFF'},
+   pat:sv('0 0 80 80',`<g opacity=".35">${tinyStar(14,16,5,'#F9A8D4')}${tinyStar(56,50,4,'#C4B5FD')}<circle cx="60" cy="14" r="3" fill="#FDE68A"/></g>`).replace('<svg ','<svg width="80" height="80" '),
+   band:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 110" preserveAspectRatio="xMidYMin slice">${[[30,'#F9A8D4'],[360,'#C4B5FD']].map(([x,c])=>`<g><rect x="${x-14}" y="0" width="28" height="62" fill="${c}" stroke="#7A3E6A" stroke-width="2"/><path d="M${x-18} 62 L${x} 86 L${x+18} 62Z" fill="#E879F9" stroke="#7A3E6A" stroke-width="2"/><rect x="${x-5}" y="22" width="10" height="16" rx="5" fill="#FDE68A"/></g>`).join('')}${[110,170,230,290].map((x,j)=>`<path class="k-bob" style="--j:${j}" d="M${x} 0 V10 L${x+10} 18 L${x+20} 10 V0Z" fill="${['#F472B6','#A78BFA','#FDE047','#60A5FA'][j]}"/>`).join('')}</svg>`,
+   fl:[['cloud','drift',0,30,70],['heart','rise',10,100,18],['heartv','rise',86,100,16],['starp','tw',6,44,16],['spark','tw',92,56,16]],
+   tap:['spark','starp','heart','heartv'],burst:['heart','starp','spark','heartv'],visitor:{g:'unicorn',m:'walk',w:140,y:'b'}},
+  {name:tt('Nuit des histoires'),dark:1,v:{bg:'#1C1840',paper:'#2A2560',ink:'#F3F0FF',muted:'#C2B8F0',line:'#3E3484',accent:'#FDBA4D','accent-ink':'#1C1840'},
+   pat:sv('0 0 90 90','<g fill="#fff"><circle cx="12" cy="16" r="1.1"/><circle cx="64" cy="34" r=".9"/><circle cx="38" cy="72" r="1"/></g>').replace('<svg ','<svg width="90" height="90" '),
+   band:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 110" preserveAspectRatio="xMaxYMin meet"><path d="M352 20 a26 26 0 1 0 22 40 a20 20 0 1 1 -22 -40Z" fill="#FDE68A"/>${[60,140,220].map((x,j)=>`<g class="k-bob" style="--j:${j}"><path d="M${x} 0 V${16+j%2*10}" stroke="#C2B8F0" stroke-width="1.2"/><rect x="${x-8}" y="${16+j%2*10}" width="16" height="20" rx="6" fill="#FDBA4D" stroke="#7C2D12" stroke-width="1.6"/></g>`).join('')}</svg>`,
+   fl:[['star','tw',8,30,16],['starw','tw',90,50,14],['starp','tw',50,80,12],['shoot','shoot',70,6,60],['cloud','drift',0,40,60]],
+   tap:['star','starw','starp'],burst:['star','starw','starp'],visitor:{g:'comet',m:'fly',w:200,y:14}}]};
 const themeRef=()=>{if(window.themePreview)return themePreview;const t=store.get('devoirs.theme',null);if(!t||!THEMES[t.cat]||!THEMES[t.cat][t.i])return null;return gearState(t.cat).themes.includes(t.i)?t:null};
 const myThemes=()=>{const l=[];Object.keys(THEMES).forEach(cat=>{if(!CATS[cat])return;gearState(cat).themes.forEach(i=>l.push({cat,i}))});return l};
 const themeOf=()=>{const t=themeRef();return t?THEMES[t.cat][t.i]:null};
@@ -2337,7 +2399,7 @@ const TI=(()=>{const O=IO,st=(x,y,r,c)=>tinyStar(x,y,r,c),
   exo:`<rect x="11" y="38" width="26" height="8" rx="3" fill="#D1D5DB" ${O}/><circle cx="24" cy="23" r="18" fill="#F3F4F6" ${O}/><rect x="11" y="14" width="26" height="18" rx="9" fill="#1E3A8A" ${O}/><path d="M15 19 Q18 15 23 16" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>${st(30,21,2,'#FDE047')}${st(20,27,1.5,'#FFFFFF')}<rect x="38" y="16" width="5" height="10" rx="2" fill="#E5484D" ${O}/><circle cx="24" cy="8" r="1.6" fill="#E5484D"/>`,
   test:`<path d="M15 26 L6 46 H42 L33 26Z" fill="#FDE047" opacity=".45"/>${st(24,40,3.4,'#FFFFFF')}<ellipse cx="24" cy="15" rx="9" ry="8" fill="#93C5FD" ${O}/><circle cx="24" cy="13" r="3" fill="#86EFAC" stroke="#2A2340" stroke-width="1.6"/><circle cx="23" cy="12.5" r=".9" fill="#16091F"/><circle cx="25" cy="12.5" r=".9" fill="#16091F"/><ellipse cx="24" cy="22" rx="21" ry="7" fill="#9CA3AF" ${O}/><ellipse cx="24" cy="20.5" rx="13" ry="2.6" fill="#D1D5DB"/><circle cx="11" cy="23" r="1.8" fill="#FDE047"/><circle cx="18" cy="25" r="1.8" fill="#E5484D"/><circle cx="30" cy="25" r="1.8" fill="#4ADE80"/><circle cx="37" cy="23" r="1.8" fill="#FDE047"/>`}};
  return R})();
-const TI_N=['maths','dictee','geo','science','exo','test'];
+const TI_N=['maths','dictee','geo','science','lecture','exo','test'];
 function icoSrc(n){if(TI_N.includes(n)){const t=themeRef(),r=t&&TI[t.cat+':'+t.i];if(t&&newLook()){const g=NL.icon(t.cat+':'+t.i,n);if(g)return g}if(r&&r[n])return r[n]}return ICO[n]}
 const ico=(n,cls)=>ICO[n]?`<svg viewBox="0 0 48 48" class="ico${cls?' '+cls:''}" aria-hidden="true" overflow="visible">${icoSrc(n)}</svg>`:'';
 const I=(x,cls)=>{if(x==null)return '';const n=EMOI[x]||(ICO[x]?x:null);return n?ico(n,cls):x};
@@ -2373,7 +2435,7 @@ function exResult(cat,id,ok,n,step,last,label){const good=ok/n>=.8,cd=cdAfter(ca
    devoirs.cd.<cat>[.<lang>] = {L, d, ex:[{id, ok}]}; it only counts while the monster is still level L. */
 const CD_MIN=.7,CD_MAX=3;
 const cdKey=(cat,lang)=>'devoirs.cd.'+cat+(lang?'.'+lang:'');
-const cdSub=(cat,id)=>cat==='dictee'?id:'';
+const cdSub=(cat,id)=>cat==='dictee'?id:cat==='lecture'?String(id).split('|')[0]:'';
 function cdOf(cat,lang){const c=store.get(cdKey(cat,lang),null);return c&&c.L===level(cat,lang)&&Array.isArray(c.ex)&&c.ex.some(e=>!e.ok)?c:null}
 function cdPending(cat,id){const c=cdOf(cat,cdSub(cat,id));return !!c&&c.ex.some(e=>e.id===id&&!e.ok)}
 function cdStart(b){const cnt={},seen=[];(b.wrong||[]).forEach(id=>{if(!(id in cnt))seen.push(id);cnt[id]=(cnt[id]||0)+1});
@@ -2382,9 +2444,11 @@ function cdStart(b){const cnt={},seen=[];(b.wrong||[]).forEach(id=>{if(!(id in c
 // where an exercise of the cooldown list opens, and how it is called
 function cdRoute(cat,id){if(cat==='maths'){const e=exList().find(x=>x.type===id);return e?'#maths/exercice/'+encodeURIComponent(e.id):''}
  if(cat==='geo')return GKIND[id]?'#geo/exercice/'+id:'';if(cat==='science')return sThemes().some(t=>t.id===id)?'#science/exercice/'+encodeURIComponent(id):'';
- if(cat==='dictee')return dLangs().includes(id)?'#dictee/exercice/'+id:'';return ''}
+ if(cat==='dictee')return dLangs().includes(id)?'#dictee/exercice/'+id:'';
+ if(cat==='lecture'){const [l,e]=String(id).split('|');return window.LECT&&LECT.has(l,e)?'#lecture/exercice/'+encodeURIComponent(id):''}return ''}
 function cdLabel(cat,id){if(cat==='maths'){const e=exList().find(x=>x.type===id);return[MICON[id]||'➕',e?e.title:id]}
  if(cat==='geo')return[GKIND[id][1],GKIND[id][0]];if(cat==='science'){const t=sThemes().find(x=>x.id===id)||{};return[t.icon||'🔬',t.title||id]}
+ if(cat==='lecture'){const [l,e]=String(id).split('|');return window.LECT?LECT.exLabel(l,e):['📖',e]}
  return[LANGS[id].flag,langTitle(id)]}
 function cdList(cat,c){return `<div class="list cdlist">${c.ex.map(e=>{const [ic,t]=cdLabel(cat,e.id);
   return `<button class="item ex${e.ok?' cdok':''}" data-go="${cdRoute(cat,e.id)}"><span class="ic">${e.ok?'✅':ic}</span><span class="tx"><b>${esc(t)}</b><small>${e.ok?'Réussi !':'À faire : 7 bonnes réponses sur 10'}</small></span></button>`}).join('')}</div>`}
@@ -2402,7 +2466,7 @@ function cdScreen(cat,lang,L,c){const n=monsterName(L,cat,lang);
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  setTimeout(()=>speak(`${n} fait la sieste. Pour le réveiller, réussis ${c.ex.length>1?'ces exercices':'cet exercice'}.`,'fr-FR',.9),300)}
 // every sleeping monster, for the parents
-function cdAll(){const l=[];Object.keys(CATS).filter(isShown).forEach(cat=>(cat==='dictee'?dLangs():['']).forEach(lang=>{const c=cdOf(cat,lang);if(c)l.push({cat,lang,c})}));return l}
+function cdAll(){const l=[];Object.keys(CATS).filter(isShown).forEach(cat=>catLangs(cat).forEach(lang=>{const c=cdOf(cat,lang);if(c)l.push({cat,lang,c})}));return l}
 const level=(cat,lang)=>Math.max(0,Math.floor(+store.get(lvlKey(cat,lang),0)||0));
 // victories of a category; in dictation each language has its own monsters and every one beaten counts for the rewards
 // A child placed by a trial fight (devoirs.place.<cat>[.<lang>] = {L}) starts at level L but with one victory, the trial:
@@ -2410,7 +2474,7 @@ const level=(cat,lang)=>Math.max(0,Math.floor(+store.get(lvlKey(cat,lang),0)||0)
 const placeKey=(cat,lang)=>'devoirs.place.'+cat+(lang?'.'+lang:'');
 const winsAt=(cat,lang)=>{const L=level(cat,lang),p=store.get(placeKey(cat,lang),null);return p&&p.L!=null?Math.max(0,L-p.L+1):L};
 // Every language she has played counts, even one the parents have unticked since: nothing won is ever taken back (4.63.1).
-function wins(cat){if(cat==='dictee'){const langs=[...new Set([...Object.keys(LANGS),...profLangs()])];return langs.reduce((t,l)=>t+winsAt('dictee',l),0)}return winsAt(cat)}
+function wins(cat){if(langCat(cat)){const langs=[...new Set([...Object.keys(LANGS),...profLangs()])];return langs.reduce((t,l)=>t+winsAt(cat,l),0)}return winsAt(cat)}
 // The familiar, drawn around (0,0) = the middle of its feet; stage 1 baby, 2 grown up.
 function petBase(cat,stage){const S='stroke="#2A2340" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"';let d='';
  if(cat==='maths')d=`${stage>1?`<path d="M-8 -16 Q-30 -34 -26 -10 Q-18 -14 -8 -8 Z M8 -16 Q30 -34 26 -10 Q18 -14 8 -8 Z" fill="#A78BFA" ${S}/>`:`<path d="M-7 -13 Q-20 -24 -18 -8 Q-12 -10 -7 -7 Z M7 -13 Q20 -24 18 -8 Q12 -10 7 -7 Z" fill="#A78BFA" ${S}/>`}
@@ -2544,7 +2608,8 @@ const MON_HAND=[0,2,5,10,14,19,24,30,37,45];
 function monSrc(L){const M=window.MON2;if(!M)return{h:Math.min(L,9),more:Math.max(0,L-9)};
  const last=MON_HAND.length+M.count-1,more=Math.max(0,L-last);L=Math.min(L,last);
  const h=MON_HAND.indexOf(L);return h>=0?{h,more}:{g:L-MON_HAND.filter(x=>x<L).length,more}}
-const monsterName=(L,cat,lang)=>{const r=monSrc(L),M=window.MON2,more=r.more?' '+ROMAN[Math.min(r.more-1,9)]:'';
+const monsterName=(L,cat,lang)=>{if(cat==='lecture'&&window.LECT){const m=LECT.MON,x=L-(m.length-1);return m[Math.min(L,m.length-1)]+(x>0?' '+ROMAN[Math.min(x-1,9)]:'')}
+ const r=monSrc(L),M=window.MON2,more=r.more?' '+ROMAN[Math.min(r.more-1,9)]:'';
  if(r.g!=null){const n=M.names[cat==='dictee'&&lang?dlc(lang):cat]||M.names[cat]||M.names.maths;return n[r.g]+more}
  const n=cat==='dictee'&&lang?DNAMES[dlc(lang)]:(MNAMES[cat]||MNAMES.maths);return n[r.h]+more};
 // the ten drawn by hand grow with their rank among themselves; the others are drawn at their size
@@ -2720,7 +2785,7 @@ const BODY_COL={maths:['#A78BFA','#8B5CF6','#C084FC','#7C3AED','#94A3B8','#64748
  dictee:['#2DD4BF','#14B8A6','#5EEAD4','#0D9488','#F59E0B','#EA580C','#0F766E','#115E59','#0D9488','#134E4A'],
  geo:['#EF4444','#9333EA','#22C55E','#15803D','#A8A29E','#78716C','#8B5CF6','#0D9488','#78716C','#57534E'],
  science:['#A3E635','#65A30D','#38BDF8','#0369A1','#22C55E','#15803D','#CBD5E1','#64748B','#F97316','#C2410C']};
-function monsterSVG(L,cat,lang){cat=BEAST[cat]?cat:'maths';if(newLook()){const nl=NL.monster(L,cat,lang);if(nl)return nl}const M=window.MON2,id='mg'+(++monUid),src=monSrc(L),more=src.more;
+function monsterSVG(L,cat,lang){if(newLook()){const nl=NL.monster(L,cat,lang);if(nl)return nl}cat=BEAST[cat]?cat:'maths';const M=window.MON2,id='mg'+(++monUid),src=monSrc(L),more=src.more;
  if(src.g!=null){const r=M.draw(cat,10+src.g,id);
   if(r){let body=r.body,defs=rg(id,r.col);
    if(cat==='dictee'&&lang){const l=dlc(lang),[x,y,z]=r.hat;
@@ -2771,7 +2836,7 @@ function runOpen(run,cat,lang,qs){if(!battle||battle.trial)return null;
 // after each answer: i questions done, ok right, res '1'/'0' per answer, and the monster as it is now
 function runTick(r,i,ok,res,secs,extra){if(!r||!battle)return;Object.assign(r,{i,ok,res,secs:Math.round(secs||0),hp:battle.hp,hits:battle.hits,max:battle.max,wrong:battle.wrong||[]},extra||{});runSave(r)}
 // every Test left before the end, for the parents
-function runAll(){const l=[];Object.keys(CATS).filter(isShown).forEach(cat=>(cat==='dictee'?dLangs():['']).forEach(lang=>{const r=runGet(cat,lang);if(r)l.push({cat,lang,r})}));return l}
+function runAll(){const l=[];Object.keys(CATS).filter(isShown).forEach(cat=>catLangs(cat).forEach(lang=>{const r=runGet(cat,lang);if(r)l.push({cat,lang,r})}));return l}
 // rebuild the saved questions from their recipes; null if one can no longer be made (content changed): a new Test then
 function runQs(r,make){const qs=r.qs.map(sp=>{const q=make(sp);if(q&&sp.r)q.recycled=sp.r;return q});return qs.every(Boolean)?qs:null}
 const runSpec=q=>Object.assign({},q.spec,q.recycled?{r:q.recycled}:{});
@@ -3559,8 +3624,8 @@ const lockBadge=open=>`<span class="lk${open?' open':''}">${lockSVG(open)}</span
 function stripsToNext(){document.querySelectorAll('.mstrip').forEach(s=>{if(s._done)return;s._done=1;const n=s.querySelector('.ms.next');if(n)s.scrollLeft=Math.max(0,n.offsetLeft-s.clientWidth/2+n.offsetWidth/2)})}
 function monstersStrip(cat,opt){opt=opt||{};const lang=opt.lang;
  // dictation: one row per language, each with its own monsters
- if(cat==='dictee'&&!lang)return dLangs().map(l=>`<p class="mlang">${LANGS[l].flag} ${esc(langTitle(l))} · ${nLevel(l)>1?tt('{n} battus',{n:nLevel(l)}):tt('{n} battu',{n:nLevel(l)})}</p>${monstersStrip(cat,{...opt,lang:l})}`).join('');
- const v=lang?nLevel(lang):wins(cat),n=Math.max(LADDER.length,v+1);setTimeout(stripsToNext,0);
+ if(langCat(cat)&&!lang)return catLangs(cat).map(l=>{const n=level(cat,l);return `<p class="mlang">${langRow(cat,l)} · ${n>1?tt('{n} battus',{n}):tt('{n} battu',{n})}</p>${monstersStrip(cat,{...opt,lang:l})}`}).join('');
+ const v=lang?level(cat,lang):wins(cat),n=Math.max(LADDER.length,v+1);setTimeout(stripsToNext,0);
  return `<div class="mstrip${opt.small?' small':''}">${Array.from({length:n},(_,L)=>L<v
   ?`<div class="ms got"><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`
   :monsterBox(L,v,cat,lang,opt.go)).join('')}</div>`}
@@ -3568,22 +3633,23 @@ function monstersStrip(cat,opt){opt=opt||{};const lang=opt.lang;
 const monsterBox=(L,v,cat,lang,go)=>L===v&&go?`<button class="ms next" data-go="#${cat}/test${lang?'/'+lang:''}" aria-label="${tt('Combattre ce monstre')}"><span class="shadow">${monsterSVG(L,cat,lang)}${lockBadge(1)}</span><small>???</small></button>`
   :`<div class="ms${L===v?' next':''}"><span class="shadow">${monsterSVG(L,cat,lang)}${lockBadge(L===v)}</span><small>???</small></div>`;
 const FUN={dictee:[tt("Écoute bien et écris le nombre en lettres !"),tt("Combats les monstres des nombres")],maths:[tt("Entraîne-toi sur tes tours de magie"),tt("Lance tes sorts contre les monstres")],
- geo:[tt("Explore les continents, les pays et les drapeaux"),tt("Pars à l'aventure contre les monstres")],science:[tt("Découvre le monde comme une vraie savante"),tt("Fais tes expériences contre les monstres")]};
-function catHome(cat){header(CATS[cat].name,'#');if(cat!=='dictee'&&placeNeeded(cat))return trialIntro(cat,'');const v=wins(cat);
- const L=cat==='dictee'?null:level(cat),nextM=L==null?'':tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat))});
+ geo:[tt("Explore les continents, les pays et les drapeaux"),tt("Pars à l'aventure contre les monstres")],
+ lecture:[tt("Lis des mots et des phrases, comme dans les contes"),tt("Affronte les monstres des contes")],science:[tt("Découvre le monde comme une vraie savante"),tt("Fais tes expériences contre les monstres")]};
+function catHome(cat){header(CATS[cat].name,'#');if(!langCat(cat)&&placeNeeded(cat))return trialIntro(cat,'');const v=wins(cat);
+ const L=langCat(cat)?null:level(cat),nextM=L==null?'':tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat))});
  view().innerHTML=`<div class="cathero"><div class="mascot m-wave">${avatarSVG(cat)}</div>
    <p class="catline">${v?(v>1?tt('Bravo ! Tu as battu {v} monstres.',{v}):tt('Bravo ! Tu as battu 1 monstre.')):fm(tt('Tu es {hero}. Prête pour ton premier monstre ?',{hero:esc(heroOf(cat))}),tt('Tu es {hero}. Prêt pour ton premier monstre ?',{hero:esc(heroOf(cat))}))}</p></div>
   ${monstersStrip(cat,{go:1})}
   <div class="subs"><button class="sub" data-go="#${cat}/exercice"><span class="ic">🏋️</span><span class="tx"><b>${tt('Exercice')}</b><small>${FUN[cat][0]}</small></span></button>
-   <button class="sub test" data-go="#${cat}/test"><span class="ic">⚔️</span><span class="tx"><b>${tt('Test')}</b><small>${cat!=='dictee'&&runGet(cat)?'⚔️ '+tt("Ton combat t'attend !"):FUN[cat][1]+(nextM?` · ${nextM}`:'')}</small></span></button></div>`;
+   <button class="sub test" data-go="#${cat}/test"><span class="ic">⚔️</span><span class="tx"><b>${tt('Test')}</b><small>${!langCat(cat)&&runGet(cat)?'⚔️ '+tt("Ton combat t'attend !"):FUN[cat][1]+(nextM?` · ${nextM}`:'')}</small></span></button></div>`;
  companion(cat);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
- if(cat==='dictee'&&dLangs().some(l=>placeNeeded('dictee',l)))guideTip(G_SAY.dictee,'.sub.test')}
+ if(langCat(cat)&&catLangs(cat).some(l=>placeNeeded(cat,l)))guideTip(G_SAY[cat],'.sub.test')}
 // The list of exercises of a category, the same everywhere: one line with the name, one with the level (4.42, Glums:
 // the level stands out in colour, the detail of the exercise is gone, the 8-out-of-10 rule sits at the top).
 function exercisePage(cat,items,goPrefix){header(tt('{cat} : exercice',{cat:CATS[cat].name}),'#'+cat);
  // 4.59 (Glums: « on ne voit pas bien où le monstre dort »): the exercises that wake a sleeping monster come first,
  // in their own framed box with the monster snoring beside them, one box per sleeping monster (dictation: per language).
- const naps=(cat==='dictee'?dLangs():['']).map(l=>{const c=cdOf(cat,l);return c?{l,c,routes:new Set(c.ex.filter(e=>!e.ok).map(e=>cdRoute(cat,e.id)))}:null}).filter(Boolean);
+ const naps=catLangs(cat).map(l=>{const c=cdOf(cat,l);return c?{l,c,routes:new Set(c.ex.filter(e=>!e.ok).map(e=>cdRoute(cat,e.id)))}:null}).filter(Boolean);
  const wake=new Set(naps.flatMap(n=>[...n.routes]));
  const route=x=>goPrefix+encodeURIComponent(x.id),z=x=>wake.has(route(x));
  const zz=()=>newLook()?`<img class="zz" src="${NL.ui('sleep')}" alt="">`:'😴';
@@ -3604,6 +3670,10 @@ const lvHtml=(j,n,m)=>(n>1?`<span class="lvn">${tt('Niveau {n}',{n:j+1})}</span>
 
 /* ---------- dictation: one line per language, a monster per language ---------- */
 const dLangs=()=>profLangs().filter(l=>KEYS[l]);
+// 4.80: the dictation and the reading have one row of monsters per language; the others one row
+const langCat=c=>c==='dictee'||c==='lecture';
+const catLangs=c=>c==='dictee'?dLangs():c==='lecture'?(window.LECT?LECT.langs():[]):[''];
+const langRow=(c,l)=>`${LANGS[l].flag} ${esc(langTitle(l))}`;
 const langTitle=l=>LANGS[l].name+(l==='zh-CN'?' (zhōngwén)':'');
 const dPen=()=>!!store.get('devoirs.dictee.pen',false);
 function dictee(b,c){const N=(C.dictee||{}).count||15;
@@ -3779,12 +3849,12 @@ function themesScreen(){header(tt('Mes thèmes'),'#');
 // one category at a time (tabs), every monster of its ladder: beaten ones in colour with their name
 function bestiaryScreen(cat){header(tt('Mon bestiaire'),'#');const cats=pickCats().filter(c=>CATS[c]);
  if(!cats.includes(cat))cat=store.get('devoirs-local.best',cats[0]);if(!cats.includes(cat))cat=cats[0];store.set('devoirs-local.best',cat);
- const grid=(lang)=>{const v=lang?nLevel(lang):wins(cat),n=Math.max(LADDER.length,v+1);
+ const grid=(lang)=>{const v=lang?level(cat,lang):wins(cat),n=Math.max(LADDER.length,v+1);
   return `<div class="mgrid">${Array.from({length:n},(_,L)=>L<v?`<div class="ms got"><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`:monsterBox(L,v,cat,lang,1)).join('')}</div>`};
  const v=wins(cat);
  view().innerHTML=`<div class="besttabs">${cats.map(c=>`<button class="chip" data-go="#bestiaire/${c}" aria-pressed="${c===cat}">${CATS[c].icon} ${esc(CATS[c].name)}</button>`).join('')}</div>
   <p class="pageline">${v} monstre${v>1?'s':''} battu${v>1?'s':''}</p>
-  ${cat==='dictee'?dLangs().map(l=>`<p class="mlang">${LANGS[l].flag} ${esc(langTitle(l))} · ${nLevel(l)} battu${nLevel(l)>1?'s':''}</p>${grid(l)}`).join(''):grid()}`;
+  ${langCat(cat)?catLangs(cat).map(l=>{const n=level(cat,l);return `<p class="mlang">${langRow(cat,l)} · ${n>1?tt('{n} battus',{n}):tt('{n} battu',{n})}</p>${grid(l)}`}).join(''):grid()}`;
  icoify(view());
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 // One line per text in each box (Glums): same letter size for every box of a row, as big as fits.
@@ -3836,11 +3906,11 @@ function wardrobeScreen(){header(tt('Ma garde-robe'),'#');
 // pages: one per category with its decor, then blank pages. x, y: centre in % of the page; s: width in % of the page; r: degrees.
 const STKS=()=>window.STK||{};
 function myStickers(){const l=[];Object.keys(CATS).filter(isShown).forEach(c=>{if(STKS()[c])gearState(c).stickers.forEach(j=>l.push('s:'+c+':'+j))});
- Object.keys(CATS).filter(isShown).forEach(c=>{if(c==='dictee')dLangs().forEach(g=>{for(let L=0;L<nLevel(g);L++)l.push(`m:dictee:${g}:${L}`)});else for(let L=0;L<level(c);L++)l.push(`m:${c}:${L}`)});return l}
+ Object.keys(CATS).filter(isShown).forEach(c=>{if(langCat(c))catLangs(c).forEach(g=>{for(let L=0;L<level(c,g);L++)l.push(`m:${c}:${g}:${L}`)});else for(let L=0;L<level(c);L++)l.push(`m:${c}:${L}`)});return l}
 function stickerArt(k){const p=String(k).split(':');
  if(p[0]==='s'){const e=(STKS()[p[1]]||[])[+p[2]],nl=newLook()&&NL.sticker&&NL.sticker(p[1],+p[2]);return nl?`<svg viewBox="0 0 64 64" aria-hidden="true">${nl}</svg>`:e?`<svg viewBox="0 0 64 64" aria-hidden="true">${e[1]}</svg>`:''}
- if(p[0]==='m')return p[1]==='dictee'?monsterSVG(+p[3],'dictee',p[2]):monsterSVG(+p[2],p[1]);return ''}
-const stickerName=k=>{const p=String(k).split(':');if(p[0]==='s'){const e=(STKS()[p[1]]||[])[+p[2]];return e?tc(e[0]):''}return p[1]==='dictee'?monsterName(+p[3],'dictee',p[2]):monsterName(+p[2],p[1])};
+ if(p[0]==='m')return langCat(p[1])?monsterSVG(+p[3],p[1],p[2]):monsterSVG(+p[2],p[1]);return ''}
+const stickerName=k=>{const p=String(k).split(':');if(p[0]==='s'){const e=(STKS()[p[1]]||[])[+p[2]];return e?tc(e[0]):''}return langCat(p[1])?monsterName(+p[3],p[1],p[2]):monsterName(+p[2],p[1])};
 const stickerPicture=(cat,j)=>`<span class="stk">${stickerArt('s:'+cat+':'+j)}</span>`;
 // Décors (D in the ladder, 3 per category, drawn in decors.js): she starts with the white page only.
 const DECS=()=>window.DECOR||{};
@@ -3947,8 +4017,8 @@ function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),allP=cats.r
  // every tile says « X sur Y » (Glums 4.47.3): what she has out of what there is to win. Stickers: the themed ones
  // (beaten monsters are counted in the bestiary); bestiary: every monster of the ladder, each dictation language apart.
  const allW=cats.filter(c=>EQUIP[c]).reduce((t,c)=>t+EQUIP[c].length+(ROBES[c]||[]).length+(SHOES[c]||[]).length,0);
- const allM=cats.reduce((t,c)=>t+(c==='dictee'?dLangs().length:1)*Math.max(LADDER.length,c==='dictee'?0:wins(c)),0);
- const nS=m.filter(k=>k[0]==='s').length,allS=cats.filter(c=>STKS()[c]).reduce((t,c)=>t+LADDER.filter(e=>e[0]==='S').length,0);
+ const allM=cats.reduce((t,c)=>t+(langCat(c)?catLangs(c).length:1)*Math.max(LADDER.length,langCat(c)?0:wins(c)),0);
+ const nS=m.filter(k=>k[0]==='s').length,allS=cats.filter(c=>STKS()[c]).reduce((t,c)=>t+ladderOf(c).filter(e=>e[0]==='S').length,0);
  const face=`<span class="stk face mascot">${avatarSVG('',0,null,{noPet:true})}</span>`;
  const tile=(go,col,pics,title,line,cls)=>`<button class="tile${cls?' '+cls:''}" data-go="${go}" style="background:var(${col})"><span class="tstk">${pics||'<span class="stk empty"></span>'}</span><span><b>${title}</b><br><small>${line}</small></span></button>`;
  return `<div class="tiles coll">
@@ -3970,12 +4040,12 @@ function home(){header('Monstres Malins','');
   <h2 class="homesect acts">${tt('Mes activités')}</h2><div class="tiles acts">
   ${T.map(t=>`<button class="tile" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b><br><small>${esc(t[3])}</small></span></button>`).join('')}</div>
  <details class="results" id="suivihome"${store.get(SUIVI_K(),false)?' open':''}><summary><h2>👨‍👩‍👧 ${tt('Espace parents')}</h2><span class="fold">▾</span></summary>
-  ${(()=>{const by=store.get('devoirs-local.psort','lvl'),rows=Object.keys(CATS).filter(isShown).flatMap(c=>(c==='dictee'?dLangs():['']).map(l=>({c,l,L:l?nLevel(l):level(c)})));
+  ${(()=>{const by=store.get('devoirs-local.psort','lvl'),rows=Object.keys(CATS).filter(isShown).flatMap(c=>catLangs(c).map(l=>({c,l,L:level(c,l)})));
    // Glums (20 Dec 2026): highest level first by default; « Par matière » gives back the order of the tiles
    if(by==='lvl')rows.sort((a,b)=>b.L-a.L);
    return `<div class="psort"><span>${tt('Trier :')}</span><button class="chip" data-psort="lvl" aria-pressed="${by==='lvl'}">${tt('Niveau le plus haut')}</button><button class="chip" data-psort="cat" aria-pressed="${by!=='lvl'}">${tt('Par matière')}</button></div>
   <div class="ptable"><div class="prow phead" aria-hidden="true"><span>${tt('Matière')}</span><span><span class="wl">${tt('Niveau')}</span><span class="ws">${tt('Niv.')}</span></span><span><span class="wl">${tt('Dernier test')}</span><span class="ws">${tt('Test')}</span></span><span><span class="wl">${tt('7 derniers jours')}</span><span class="ws">${tt('7 jours')}</span></span></div>${rows.map(({c,l,L})=>{const t=lastTest(c,l);
-   return `<button class="prow" data-go="#suivi/${c}${l?'/'+l:''}"><b>${CATS[c].icon} ${l?`<span class="wl">${tt('Dictée')} </span>${LANGS[l].flag} ${esc(LANGS[l].name)}<span class="wl">${l==='zh-CN'?' (zhōngwén)':''}</span>`:esc(CATS[c].name)}</b><span>${L}<span class="wl"> · ${classLevel(c,L,l)}</span></span><span>${t?`${t.ok}/${t.n} · <span class="wl">${whenText(t.d)}</span><span class="ws">${whenShort(t.d)}</span>`:'–'}</span><span>${minutesWeek(c,l)} min</span></button>`}).join('')}</div>`})()}
+   return `<button class="prow" data-go="#suivi/${c}${l?'/'+l:''}"><b>${CATS[c].icon} ${l?`<span class="wl">${c==='lecture'?tt('Lecture'):tt('Dictée')} </span>${LANGS[l].flag} ${esc(LANGS[l].name)}<span class="wl">${l==='zh-CN'?' (zhōngwén)':''}</span>`:esc(CATS[c].name)}</b><span>${L}<span class="wl"> · ${classLevel(c,L,l)}</span></span><span>${t?`${t.ok}/${t.n} · <span class="wl">${whenText(t.d)}</span><span class="ws">${whenShort(t.d)}</span>`:'–'}</span><span>${minutesWeek(c,l)} min</span></button>`}).join('')}</div>`})()}
   ${(()=>{const l=cdAll();return l.length?`<div class="cdpar"><p class="sub2">😴 ${tt('Monstres en sieste (un test raté : les exercices les réveillent)')}</p>${l.map(x=>{const v={ok:x.c.ex.filter(e=>e.ok).length,n:x.c.ex.length};return `<div class="cdrow"><span>${CATS[x.cat].icon} ${esc(CATS[x.cat].name)}${x.lang?' '+LANGS[x.lang].flag:''} · ${esc(monsterName(x.c.L,x.cat,x.lang))} · ${v.n>1?tt('{ok} / {n} exercices :',v):tt('{ok} / {n} exercice :',v)} ${x.c.ex.map(e=>esc(cdLabel(x.cat,e.id)[1])+(e.ok?' ✓':'')).join(', ')}</span><button class="btn" data-wake="${esc(cdKey(x.cat,x.lang))}">⏰ ${tt('Réveiller')}</button></div>`}).join('')}</div>`:''})()}
   ${(()=>{const l=runAll();return l.length?`<div class="cdpar"><p class="sub2">⚔️ ${tt('Tests quittés avant la fin (ils reprennent là où elle les a laissés)')}</p>${l.map(x=>`<div class="cdrow"><span>${runLine(x.cat,x.lang,x.r)}</span></div>`).join('')}</div>`:''})()}
   <div class="pbtns"><button class="btn main" data-go="#suivi">📊 ${tt('Suivi détaillé')}</button><button class="btn" data-go="#parents">⚙️ ${tt('Réglages de la dictée')}</button><button class="btn" data-go="#envoyer">📷 ${tt('Envoyer des devoirs')}</button><button class="btn" data-go="#voix">🔊 ${tt('Voix')}</button>${SBX?`<button class="btn" data-go="#journal">📈 ${tt("Journal d'usage")}</button><button class="btn" id="sbxbtn">🚪 ${tt("Quitter l'essai du premier lancement")}</button>`:`<button class="btn" data-go="#matieres">📚 ${tt('Matières')}</button><button class="btn" data-go="#sauvegardes">💾 ${tt('Sauvegardes')}</button><button class="btn" data-go="#journal">📈 ${tt("Journal d'usage")}</button><button class="btn" id="sbxbtn">🧪 ${tt('Rejouer le premier lancement')}</button>`}</div></details>`;
@@ -4036,17 +4106,17 @@ function errorsSection(only,n,th){const E=store.get(ELOG,[]).filter(x=>(!only||x
  return `<div class="tablewrap"><table class="errs"><thead><tr><th>${tt('Date')}</th><th>${tt('Question')}</th><th>${tt('Sa réponse')}</th><th>${tt('Bonne réponse')}</th></tr></thead><tbody>${E.map(x=>`<tr><td>${esc(x.d===today()?whenText(x.d):whenShort(x.d))}</td><td title="${esc(x.q)}">${only==='dictee'&&th?'':esc(x.th?x.th+' : ':'')}${esc(x.q)}</td><td class="bad">${esc(x.you)}</td><td class="good">${esc(x.good)}</td></tr>`).join('')}</tbody></table></div>`}
 // for the parents: an unfinished Test, where it stands and how many times she left it
 function runLine(cat,lang,r){const left=(r.p||0)+1,v={i:r.i,n:r.qs.length,ok:r.ok};return `${CATS[cat].icon} ${esc(CATS[cat].name)}${lang?' '+LANGS[lang].flag:''} · ${tt('niveau {L}',{L:r.L})} · ${pl(r.i,tt('{i} question sur {n}',v),tt('{i} questions sur {n}',v))}, ${r.ok>1?tt('{ok} justes',v):tt('{ok} juste',v)} · ${tt('commencé {when}',{when:esc(whenText(r.d))})} · ${left>1?tt('quitté {k} fois',{k:left}):tt('quitté 1 fois')}`}
-function progress(only,onlyLang){only=CATS[only]?only:null;onlyLang=only==='dictee'&&LANGS[onlyLang]?onlyLang:'';const sh=c=>isShown(c)&&(!only||only===c);
+function progress(only,onlyLang){only=CATS[only]?only:null;onlyLang=langCat(only)&&LANGS[onlyLang]?onlyLang:'';const sh=c=>isShown(c)&&(!only||only===c);
  header(only?tt('Suivi : {cat}',{cat:CATS[only].name})+(onlyLang?' '+LANGS[onlyLang].flag:''):tt('Suivi des résultats'),'#');
  let html=`<p class="pnote">${tt('Espace parents. Les taux de réussite et les niveaux viennent des tests (les combats) ; le temps et les erreurs comptent aussi les exercices.')}</p>`;
  html+=timeSection(only,onlyLang);
  // Glums (20 Dec 2026): one box per dictation language, like the rows of the Espace parents
- const units=Object.keys(CATS).filter(sh).flatMap(c=>c==='dictee'?dLangs().filter(l=>!onlyLang||l===onlyLang).map(l=>({c,l})):[{c,l:''}]);
- for(const {c,l} of units){const T=store.get(TKEY,[]).filter(x=>x.a===c&&(!l||x.lang===l)),last=T[T.length-1],key=l?c+':'+l:c,L=l?nLevel(l):level(c);
+ const units=Object.keys(CATS).filter(sh).flatMap(c=>catLangs(c).filter(l=>!l||!onlyLang||l===onlyLang).map(l=>({c,l})));
+ for(const {c,l} of units){const T=store.get(TKEY,[]).filter(x=>x.a===c&&(!l||x.lang===l)),last=T[T.length-1],key=l?c+':'+l:c,L=level(c,l);
   // Glums (20 Dec 2026): each box folds and unfolds; folded by default, remembered on this device
   const op=only===c||(store.get('devoirs-local.suivi.open',[])||[]).includes(key);
-  html+=`<details class="pcat" data-cat="${key}"${op?' open':''}><summary><h2>${CATS[c].icon} ${l?`${tt('Dictée')} ${LANGS[l].flag} ${esc(langTitle(l))}`:esc(CATS[c].name)}</h2><span class="pcl">${classLevel(c,L,l)}</span><span class="fold">▾</span></summary><div class="pcb">`;
-  html+=`<div class="psum"><span>${tt('Niveau de combat')} <b>${L}</b> · <b>${classLevel(c,L,l)}</b>${l?` · ${tt('nombres {r}',{r:rangeText(nRange(L,l))})}`:''}</span><span>${pl(T.length,tt('{n} test',{n:T.length}),tt('{n} tests',{n:T.length}))}${last?`, ${tt('dernier {when}',{when:whenText(last.d)})} : ${last.ok}/${last.n} (${last.win?tt('réussi'):tt('non réussi')}${last.p?`, ${tt('quitté {k} fois en cours',{k:last.p})}`:''})`:''}</span></div>`;
+  html+=`<details class="pcat" data-cat="${key}"${op?' open':''}><summary><h2>${CATS[c].icon} ${l?`${c==='lecture'?tt('Lecture'):tt('Dictée')} ${LANGS[l].flag} ${esc(langTitle(l))}`:esc(CATS[c].name)}</h2><span class="pcl">${classLevel(c,L,l)}</span><span class="fold">▾</span></summary><div class="pcb">`;
+  html+=`<div class="psum"><span>${tt('Niveau de combat')} <b>${L}</b> · <b>${classLevel(c,L,l)}</b>${l&&c==='dictee'?` · ${tt('nombres {r}',{r:rangeText(nRange(L,l))})}`:''}</span><span>${pl(T.length,tt('{n} test',{n:T.length}),tt('{n} tests',{n:T.length}))}${last?`, ${tt('dernier {when}',{when:whenText(last.d)})} : ${last.ok}/${last.n} (${last.win?tt('réussi'):tt('non réussi')}${last.p?`, ${tt('quitté {k} fois en cours',{k:last.p})}`:''})`:''}</span></div>`;
   {const r=runGet(c,l),cut=T.filter(x=>x.p);
    if(r||cut.length)html+=`<div class="psum runsum">${r?`<span>⚔️ ${tt('Test en cours :')} ${runLine(c,l,r)}</span>`:''}${cut.length?`<span>${(v=>(v.n>1?tt('{n} tests sur {all} quittés puis repris',v):tt('{n} test sur {all} quitté puis repris',v))+', '+(v.k>1?tt('{k} sorties en tout (depuis le 20 décembre 2026)',v):tt('{k} sortie en tout (depuis le 20 décembre 2026)',v)))({n:cut.length,all:T.length,k:cut.reduce((a,x)=>a+x.p,0)})}</span>`:''}</div>`}
   if(c==='maths'){html+=compTable(MCOMP.map(k=>{const ty=k.types.filter(t=>exList().some(e=>e.type===t));if(!ty.length)return '';
@@ -4153,12 +4223,15 @@ const G_SAY={hi:tt("Bonjour ! Je suis {g}, un monstre malin. Un grand peut-il m'
  tour:tt('Bravo ! Maintenant, choisis une matière pour ton premier combat.'),
  trialEnd:tt("Bravo ! Voici ton niveau de départ et ton premier monstre. Et pour ce combat d'essai, tu as gagné quelque chose !"),
  wear:tt('Va le mettre dans ta garde-robe !'),fight:tt('On attaque ton premier vrai combat ?'),
- dictee:tt("Touche Test et choisis une langue : on commence par un combat d'essai !")};
+ dictee:tt("Touche Test et choisis une langue : on commence par un combat d'essai !"),
+ lecture:tt("Touche Test et choisis une langue : un petit combat d'essai trouve où tu en es en lecture !")};
 // (French keeps « en english » as recorded; other languages name the language in their own words)
+// the languages chosen serve the dictation of numbers and the reading (4.80)
+const langsTitle=subs=>subs.includes('dictee')&&subs.includes('lecture')?tt('Les langues de la dictée des nombres et de la lecture'):subs.includes('lecture')?tt('Les langues de la lecture'):tt('Les langues de la dictée des nombres');
 const LANG_IN={'fr-FR':tt('en français'),'en-GB':tt('en anglais'),'zh-CN':tt('en mandarin'),'zh-HK':tt('en cantonais')};
-const trialSay=(cat,lang)=>cat==='dictee'?tt("Voici ton combat d'essai de dictée {lang} ! Réponds comme tu peux : il sert à savoir où tu commences. Tu ne peux pas perdre !",{lang:UIL==='fr'?'en '+LANGS[lang].name.toLowerCase():LANG_IN[lang]||LANGS[lang].name}):tt("Voici ton combat d'essai de {cat} ! Réponds comme tu peux : il sert à savoir où tu commences. Tu ne peux pas perdre !",{cat:UIL==='zh'?CATS[cat].name:CATS[cat].name.toLowerCase()});
+const trialSay=(cat,lang)=>cat==='lecture'?tt("Voici ton combat d'essai de lecture {lang} ! Lis comme tu peux : il sert à savoir où tu commences. Tu ne peux pas perdre !",{lang:UIL==='fr'?'en '+LANGS[lang].name.toLowerCase():LANG_IN[lang]||LANGS[lang].name}):cat==='dictee'?tt("Voici ton combat d'essai de dictée {lang} ! Réponds comme tu peux : il sert à savoir où tu commences. Tu ne peux pas perdre !",{lang:UIL==='fr'?'en '+LANGS[lang].name.toLowerCase():LANG_IN[lang]||LANGS[lang].name}):tt("Voici ton combat d'essai de {cat} ! Réponds comme tu peux : il sert à savoir où tu commences. Tu ne peux pas perdre !",{cat:UIL==='zh'?CATS[cat].name:CATS[cat].name.toLowerCase()});
 // every sentence Gribouille can say (tools/voix.mjs records them)
-function guideSayAll(){return [...Object.values(G_SAY),...Object.values(GUIDE_NEWS),...SUBJECTS.flatMap(c=>c==='dictee'?['fr-FR','en-GB','zh-CN'].filter(l=>LANGS[l]).map(l=>trialSay(c,l)):[trialSay(c,'')])]}
+function guideSayAll(){return [...Object.values(G_SAY),...Object.values(GUIDE_NEWS),...SUBJECTS.flatMap(c=>langCat(c)?['fr-FR','en-GB','zh-CN'].filter(l=>LANGS[l]).map(l=>trialSay(c,l)):[trialSay(c,'')])]}
 function ftueParent(el){
  const hi=G_SAY.hi;
  el.innerHTML=`<div class="fcard">${guideHTML(hi)}<div class="frow"><button class="btn main big" id="fpar">${tt('Je suis un parent')}</button></div></div>`;
@@ -4172,7 +4245,7 @@ function ftueParent(el){
    <p class="sect">${tt('Sa classe')}</p><div class="chips">${GRADES.map(([v,l])=>`<button class="chip" data-g="${v}" aria-pressed="${grade===v}">${l}</button>`).join('')}</div>
    <p class="fnote">${tt("Elle sert de point de départ au petit combat d'essai de chaque matière, qui trouve son vrai niveau.")}</p>
    <p class="sect">${tt('Les matières')}</p><div class="chips">${SUBJECTS.map(k=>`<button class="chip" data-s="${k}" aria-pressed="${subs.includes(k)}">${SECTIONS[k][0]} ${esc(SECTIONS[k][1])}</button>`).join('')}</div>
-   ${subs.includes('dictee')?`<p class="sect">${tt('Les langues de la dictée des nombres')}</p><div class="chips">${LL.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${langs.includes(l)}">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?` <small>${esc(LANGS[l].sub.split(' · ')[0])}</small>`:''}</button>`).join('')}</div>`:''}
+   ${subs.includes('dictee')||subs.includes('lecture')?`<p class="sect">${langsTitle(subs)}</p><div class="chips">${LL.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${langs.includes(l)}">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?` <small>${esc(LANGS[l].sub.split(' · ')[0])}</small>`:''}</button>`).join('')}</div>`:''}
    <p class="fnote">${tt("Tout se change plus tard dans l'Espace parents.")}</p>
    <div class="frow"><button class="btn ok big" id="fgo">${tt("C'est prêt")}</button></div></div>`;
    el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{grade=b.dataset.g;keep();draw()});
@@ -4224,14 +4297,15 @@ function guideNovelty(kind){const f=store.get(FTUE_KEY,null);if(!f||!f.place||!G
    little below the start of the child's class (devoirs.grade) to a little past its end, one per probe level; the child
    starts at the last level answered right before two misses in a row. It always gives the first unlock (it counts as
    the first victory, winsAt()), and the mascot then shows the wardrobe. Never for Chloé (no devoirs.ftue.place). */
-const placeNeeded=(cat,lang)=>{const f=store.get(FTUE_KEY,null);return !!(f&&f.place)&&!store.get(placeKey(cat,lang),null)&&level(cat,lang)===0};
-const GRADE_START={maths:{CP:0,CE1:20,CE2:36},dictee:{CP:0,CE1:5,CE2:12},geo:{CP:0,CE1:10,CE2:20},science:{CP:0,CE1:14,CE2:24}};
-function levelsOf(cat,lang){return cat==='maths'?LADDER.length:cat==='dictee'?nLad(lang).length:cat==='geo'?geoLevels().length:Math.max(0,...sQs().map(q=>+q.lvl||0))+1}
-function trialProbes(cat){const M=levelsOf(cat),g=store.get('devoirs.grade','CP')||'CP',G=GRADE_START[cat]||{CP:0},s=G[g]||0,
+// 4.80: Lecture opens with a trial for every child, Chloé too (its levels are new to everyone)
+const placeNeeded=(cat,lang)=>{const f=store.get(FTUE_KEY,null);return !!(cat==='lecture'||f&&f.place)&&!store.get(placeKey(cat,lang),null)&&level(cat,lang)===0};
+const GRADE_START={maths:{CP:0,CE1:20,CE2:36},dictee:{CP:0,CE1:5,CE2:12},geo:{CP:0,CE1:10,CE2:20},science:{CP:0,CE1:14,CE2:24},lecture:{CP:0}};
+function levelsOf(cat,lang){return cat==='maths'?LADDER.length:cat==='dictee'?nLad(lang).length:cat==='lecture'?(window.LECT?LECT.levels(lang):1):cat==='geo'?geoLevels().length:Math.max(0,...sQs().map(q=>+q.lvl||0))+1}
+function trialProbes(cat,lang){const M=levelsOf(cat,lang),g=store.get('devoirs.grade','CP')||'CP',G=GRADE_START[cat]||{CP:0},s=G[g]||0,
   nx=g==='CP'?G.CE1:g==='CE1'?G.CE2:M-1,top=TRIAL_TOP&&G[TRIAL_TOP]!=null?G[TRIAL_TOP]-1:M-1,lo=Math.max(0,s-3),hi=Math.max(lo,Math.min(M-1,top,(nx==null?M-1:nx)+2)),N=Math.min(cat==='dictee'?7:10,hi-lo+1),out=[];
  for(let k=0;k<N;k++){const L=N<2?lo:Math.round(lo+(hi-lo)*k/(N-1));if(!out.includes(L))out.push(L)}return out}
 // one question per probe level, the newest thing of that level
-function trialQs(cat,lang,levels){const seen=new Set(),out=[],lv=[];const add=(q,L)=>{if(!q||seen.has(qKey(q)))return false;seen.add(qKey(q));out.push(q);lv.push(L);return true};
+function trialQs(cat,lang,levels){if(cat==='lecture')return LECT.trialQs(lang,levels);const seen=new Set(),out=[],lv=[];const add=(q,L)=>{if(!q||seen.has(qKey(q)))return false;seen.add(qKey(q));out.push(q);lv.push(L);return true};
  levels.forEach(L=>{for(let g=0;g<30;g++){let q=null;
   if(cat==='maths'){const ex=exList().filter(e=>firstLevel(e.type)<=L);if(!ex.length)break;const top=Math.max(...ex.map(e=>firstLevel(e.type))),E=pick(g<15?ex.filter(e=>firstLevel(e.type)===top):ex);
    q=make({t:E.type,m:maxAt(E.type,L),lo:stepFloor(E.type,stepAt(E.type,L),L),s:Math.floor(Math.random()*1e9)})}
@@ -4249,11 +4323,11 @@ function trialIntro(cat,lang){arenaStop();battle=null;header(tt("{cat} : combat 
  const t=trialSay(cat,lang);
  view().innerHTML=`<div class="fcard trial">${guideHTML(t,'think')}<div class="mascot m-wave fme">${avatarSVG(cat)}</div><div class="row"><button class="btn main big" id="tgo">⚔️ ${tt("C'est parti !")}</button></div></div>`;
  document.body.classList.add('nocorner');guideWire(view());setTimeout(()=>gSpeak(t),300);
- $('tgo').onclick=()=>{const P=trialProbes(cat),T=trialQs(cat,lang,P);if(!T.qs.length){store.set(placeKey(cat,lang),{L:0,d:today()});return route()}
+ $('tgo').onclick=()=>{const P=trialProbes(cat,lang),T=trialQs(cat,lang,P);if(!T.qs.length){store.set(placeKey(cat,lang),{L:0,d:today()});return route()}
   arenaStart(cat,T.levels[0],lang);track('essai_debut',{c:cat,l:lang,n:T.levels[0]});Object.assign(battle,{trial:{cat,lang,levels:T.levels,qs:T.qs,log:[]},hits:999,max:999,hp:999});
   const a=$('arena');if(a){a.classList.add('trialarena');const f=a.querySelector('.fname');if(f)f.textContent=tt("Combat d'essai")}
   const E={id:'test',title:tt("Combat d'essai")};
-  if(cat==='maths')runMaths(E,T.qs,true);else if(cat==='dictee')dicteeRound(lang,null,T.qs.length,dPen());else runChoice(E,T.qs,true,{cat})}}
+  if(cat==='maths')runMaths(E,T.qs,true);else if(cat==='dictee')dicteeRound(lang,null,T.qs.length,dPen());else if(cat==='lecture')LECT.playTrial(lang,T.qs);else runChoice(E,T.qs,true,{cat})}}
 function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();const {cat,lang}=T;
  // the last level answered right before two misses in a row
  let best=-1,miss=0;for(let k=0;k<T.levels.length&&k<T.log.length;k++){if(T.log[k]){best=T.levels[k];miss=0}else if(++miss>=2)break}
@@ -4270,7 +4344,7 @@ function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();c
  document.body.classList.add('nocorner');scrollTo(0,0);guideWire(view());mascot('party');const say=setTimeout(()=>gSpeak(t),900);
  const after=()=>{const a=$('tafter'),me=$('tme');if(!a)return;if(me){me.innerHTML=avatarSVG(cat,v);mascot('party')}a.hidden=false;const g=a.querySelector('.guide');if(g)setTimeout(()=>gSpeak(g.dataset.say),500)};
  if($('topen'))$('topen').onclick=()=>{clearTimeout(say);hush();const s=$('tsay');if(s)s.remove();window._afterReveal=after;gearReveal(cat,v)};
- if($('twear'))$('twear').onclick=()=>go('#garderobe');$('tfight').onclick=()=>go(cat==='dictee'?'#dictee/test/'+lang:'#'+cat+'/test');$('tdone').onclick=()=>go('#'+cat);
+ if($('twear'))$('twear').onclick=()=>go('#garderobe');$('tfight').onclick=()=>go(langCat(cat)?'#'+cat+'/test/'+lang:'#'+cat+'/test');$('tdone').onclick=()=>go('#'+cat);
  view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,lang||'fr-FR',.7))}
 
 /* ---------- parents: the subjects and dictation languages of this child ---------- */
@@ -4280,11 +4354,10 @@ function subjectsScreen(){header(tt('Matières'),'#');const LL=['fr-FR','en-GB',
    <p class="note" style="text-align:left;margin:0">${tt("Les textes pas encore traduits restent en français. Les langues de la dictée ne changent pas.")}</p>
    <p class="note" style="text-align:left;margin:0">${tt("Les matières cochées apparaissent sur l'accueil. Retirer une matière n'efface rien : sa progression revient telle quelle si tu la remets.")}</p>
    <p class="sect">${tt('Les matières')}</p><div class="chips">${SUBJECTS.map(k=>`<button class="chip" data-s="${k}" aria-pressed="${subs.includes(k)}">${SECTIONS[k][0]} ${esc(SECTIONS[k][1])}</button>`).join('')}</div>
-   ${subs.includes('dictee')?`<p class="sect">${tt('Les langues de la dictée des nombres')}</p><div class="chips">${LL.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${langs.includes(l)}">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?` <small>${esc(LANGS[l].sub.split(' · ')[0])}</small>`:''}</button>`).join('')}</div>`:''}
-   ${window.LECT?`<p class="sect">${tt('En essai, sur cet appareil seulement')}</p><div class="chips"><button class="chip" id="lectsw" aria-pressed="${LECT.on()}">📖 ${tt('Lecture sans micro')}</button></div><p class="note" style="text-align:left;margin:0">${tt('Des exercices de lecture sans micro, sans monstre ni déblocage. Ils ne changent rien à sa progression.')}</p>`:''}`;
+   ${subs.includes('dictee')||subs.includes('lecture')?`<p class="sect">${langsTitle(subs)}</p><div class="chips">${LL.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${langs.includes(l)}">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?` <small>${esc(LANGS[l].sub.split(' · ')[0])}</small>`:''}</button>`).join('')}</div>`:''}
+   `;
   view().querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;let n=subs.includes(k)?subs.filter(x=>x!==k):[...subs,k];if(!n.length)return;store.set('devoirs.subjects',SUBJECTS.filter(x=>n.includes(x)));sfx('pop');draw()});
   view().querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{const l=b.dataset.ui;if(l===UIL)return;store.set('devoirs.lang',l);sfx('pop');setTimeout(()=>location.reload(),150)});
-  const ls=$('lectsw');if(ls)ls.onclick=()=>{LECT.toggle();sfx('pop');draw()};
   view().querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const l=b.dataset.l;let n=langs.includes(l)?langs.filter(x=>x!==l):[...langs,l];if(!n.length)return;store.set('devoirs.langs',LL.filter(x=>n.includes(x)));sfx('pop');draw()})};
  draw()}
 

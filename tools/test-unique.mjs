@@ -28,5 +28,17 @@ this.run=()=>{const bad=[];let tests=0;
  return {bad,tests}};`;
 const ctx = {}; vm.createContext(ctx); vm.runInContext(code.replace('const C=', 'var C='), ctx);
 const { bad, tests } = ctx.run();
+// Lecture (lecture.js, 4.80): every language, every step and past the last, 20 Tests each: a word, a picture sentence
+// or a sentence to order comes once only.
+let ltests = 0;
+{ const lx = { window: {}, Math, tt: (t, v) => v ? t.replace(/\{(\w+)\}/g, (_, k) => v[k]) : t, rnd: (a, b) => a + Math.floor(Math.random() * (b - a + 1)) };
+  lx.pick = a => a[Math.floor(Math.random() * a.length)];
+  lx.shuffle = a => { for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
+  lx.esc = t => String(t); lx.localStorage = { getItem: () => null, setItem() {} }; lx.store = { get: (k, d) => d, set() {} };
+  vm.createContext(lx); vm.runInContext(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'lecture.js'), 'utf8'), lx);
+  const L = lx.window.LECT;
+  for (const [lg, pk] of Object.entries(L.PACKS)) for (let k = 0; k <= pk.steps.length; k++) for (let r = 0; r < 20; r++) {
+    const qs = L.testQs(pk, Math.min(k, pk.steps.length - 1), 15), keys = qs.map(q => q.k); ltests++;
+    if (new Set(keys).size !== keys.length) bad.push(`lecture ${lg} step ${k}: ${keys.filter((x, i) => keys.indexOf(x) !== i).join(', ')}`); } }
 if (bad.length) { console.error('Repeated questions:\n  ' + [...new Set(bad)].slice(0, 20).join('\n  ')); process.exit(1); }
-console.log(`No repeated question: ${tests} maths Tests and dictation lists built, every level.`);
+console.log(`No repeated question: ${tests} maths Tests and dictation lists built, every level; ${ltests} reading Tests.`);

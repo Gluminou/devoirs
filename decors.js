@@ -523,11 +523,17 @@
       lg('lw', ['#7DD3FC', '#E0F2FE']) + rg('bulb', '#FEF08A', .7));
   })();
 
+  function contes(sky, hill, e) {
+    return svg(`<rect width="400" height="300" fill="${sky}"/><path d="M0 220 Q100 170 200 210 T400 200 V300 H0Z" fill="${hill}"/><text x="300" y="190" font-size="90" text-anchor="middle">${e}</text>`);
+  }
   window.DECOR = {
     maths: [[/*i18n*/'la nuit magique', nuit], [/*i18n*/'la forêt enchantée', foret], [/*i18n*/'l\'arc-en-ciel des licornes', licornes], [/*i18n*/'le château des nombres', chateau]],
     dictee: [[/*i18n*/'la ville au coucher du soleil', ville], [/*i18n*/'la scène de concert', scene], [/*i18n*/'la fête foraine', foire], [/*i18n*/'la bibliothèque', biblio]],
     geo: [[/*i18n*/'l\'île au trésor', ile], [/*i18n*/'le fond marin', fond], [/*i18n*/'la montagne enneigée', neige], [/*i18n*/'le désert et l\'oasis', desert]],
-    science: [[/*i18n*/'le jardin', jardin], [/*i18n*/'l\'espace', espace], [/*i18n*/'la vallée des dinosaures', dinos], [/*i18n*/'le laboratoire', labo]]
+    science: [[/*i18n*/'le jardin', jardin], [/*i18n*/'l\'espace', espace], [/*i18n*/'la vallée des dinosaures', dinos], [/*i18n*/'le laboratoire', labo]],
+    // 4.80 Lecture: drawn by AI (newlook.js DEC); a simple sky and hills as the fallback
+    lecture: [[/*i18n*/'le pays des contes', contes('#BFE3FF', '#86C26B', '🏰')], [/*i18n*/'la chambre des histoires du soir', contes('#3B2F6B', '#6D5BA8', '🌙')],
+      [/*i18n*/'le village des contes', contes('#FDE7C8', '#A3C46B', '🏡')], [/*i18n*/'le royaume dans les nuages', contes('#E0F2FE', '#FFFFFF', '☁️')]]
   };
   window.decorStill = s => String(s).replace(ANIM, '');
   window.DECOR_BLANK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#fff"/></svg>';

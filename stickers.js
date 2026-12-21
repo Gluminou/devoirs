@@ -69,5 +69,26 @@ window.STK={
   [/*i18n*/'l\'arc-en-ciel du prisme',`<path d="M2 34 L24 30" stroke="#2A2340" stroke-width="7" stroke-linecap="round"/><path d="M2 34 L24 30" stroke="#fff" stroke-width="3" stroke-linecap="round"/>${['#E5484D','#F59E0B','#FDE047','#34D399','#60A5FA','#A78BFA'].map((c,i)=>`<path d="M36 32 L62 ${20+i*5}" stroke="${c}" stroke-width="4"/>`).join('')}<path d="M30 10 L48 46 H12Z" fill="#E0F2FE" fill-opacity=".85" ${O}/><path d="M30 10 L26 46" stroke="#fff" stroke-width="2" opacity=".8"/>`],
   [/*i18n*/'l\'ampoule',`<path d="M32 4 Q50 4 50 24 Q50 34 42 40 V46 H22 V40 Q14 34 14 24 Q14 4 32 4Z" fill="#FDE047" ${O}/><path d="M26 40 Q24 28 28 24 Q32 30 36 24 Q40 28 38 40" ${T}/><rect x="22" y="46" width="20" height="10" rx="2" fill="#94A3B8" ${O}/><path d="M22 51 H42" stroke="#2A2340" stroke-width="1.6"/><path d="M28 56 Q32 62 36 56" fill="#475569" ${O}/><path d="M4 18 L9 20 M60 18 L55 20 M8 6 L12 10 M56 6 L52 10" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>${eye(26,20,2)}${eye(38,20,2)}`],
   [/*i18n*/'le petit robot',`<path d="M32 10 V4" stroke="#2A2340" stroke-width="3"/><circle cx="32" cy="4" r="3" fill="#E5484D" ${O}/><rect x="14" y="10" width="36" height="24" rx="6" fill="#94A3B8" ${O}/><rect x="19" y="15" width="26" height="14" rx="4" fill="#1E293B"/><circle cx="26" cy="22" r="3" fill="#67E8F9"/><circle cx="38" cy="22" r="3" fill="#67E8F9"/><rect x="18" y="36" width="28" height="20" rx="5" fill="#60A5FA" ${O}/><circle cx="32" cy="46" r="4" fill="#FDE047" ${O}/><path d="M18 42 L8 48 M46 42 L56 48" stroke="#2A2340" stroke-width="4" stroke-linecap="round"/><path d="M24 56 V62 M40 56 V62" stroke="#2A2340" stroke-width="4" stroke-linecap="round"/>`],
-  [/*i18n*/'la goutte d\'eau',`<path d="M32 4 Q52 30 52 42 A20 20 0 0 1 12 42 Q12 30 32 4Z" fill="#38BDF8" ${O}/><path d="M20 40 Q20 32 26 26" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>${eye(26,42,2.4)}${eye(38,42,2.4)}${smile(32,48,3.4)}${cheek(21,47)}${cheek(43,47)}${spark(56,12,4,'#BAE6FD')}`]]};
+  [/*i18n*/'la goutte d\'eau',`<path d="M32 4 Q52 30 52 42 A20 20 0 0 1 12 42 Q12 30 32 4Z" fill="#38BDF8" ${O}/><path d="M20 40 Q20 32 26 26" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>${eye(26,42,2.4)}${eye(38,42,2.4)}${smile(32,48,3.4)}${cheek(21,47)}${cheek(43,47)}${spark(56,12,4,'#BAE6FD')}`]],
+ // 4.80 Lecture (tales): drawn by AI (newlook.js STKA); these are the fallback
+ lecture:[
+  [/*i18n*/'le livre ouvert magique',`<circle cx="32" cy="32" r="27" fill="#FDE68A" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">📖</text>`],
+  [/*i18n*/'le château des contes',`<circle cx="32" cy="32" r="27" fill="#FBCFE8" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🏰</text>`],
+  [/*i18n*/'la citrouille carrosse',`<circle cx="32" cy="32" r="27" fill="#FED7AA" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🎃</text>`],
+  [/*i18n*/'le haricot magique',`<circle cx="32" cy="32" r="27" fill="#BBF7D0" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🌱</text>`],
+  [/*i18n*/'la pantoufle de verre',`<circle cx="32" cy="32" r="27" fill="#BFDBFE" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">👠</text>`],
+  [/*i18n*/'la lampe merveilleuse',`<circle cx="32" cy="32" r="27" fill="#FDE68A" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🪔</text>`],
+  [/*i18n*/'le tapis volant',`<circle cx="32" cy="32" r="27" fill="#DDD6FE" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🧞</text>`],
+  [/*i18n*/'la plume et l\'encrier',`<circle cx="32" cy="32" r="27" fill="#E0E7FF" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🪶</text>`],
+  [/*i18n*/'la maison en pain d\'épices',`<circle cx="32" cy="32" r="27" fill="#FED7AA" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🏠</text>`],
+  [/*i18n*/'la grenouille couronnée',`<circle cx="32" cy="32" r="27" fill="#BBF7D0" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🐸</text>`],
+  [/*i18n*/'la baguette de fée',`<circle cx="32" cy="32" r="27" fill="#FBCFE8" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🪄</text>`],
+  [/*i18n*/'la lanterne magique',`<circle cx="32" cy="32" r="27" fill="#FDE68A" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🏮</text>`],
+  [/*i18n*/'le dragon qui lit',`<circle cx="32" cy="32" r="27" fill="#BBF7D0" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🐉</text>`],
+  // S13-S17: Lecture only, victories 49 to 53
+  [/*i18n*/'le miroir magique',`<circle cx="32" cy="32" r="27" fill="#E0E7FF" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🪞</text>`],
+  [/*i18n*/'la pomme brillante',`<circle cx="32" cy="32" r="27" fill="#FECACA" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🍎</text>`],
+  [/*i18n*/'la tour aux fleurs',`<circle cx="32" cy="32" r="27" fill="#FBCFE8" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🌸</text>`],
+  [/*i18n*/'le coffre aux histoires',`<circle cx="32" cy="32" r="27" fill="#FDE68A" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🧰</text>`],
+  [/*i18n*/'le bateau en papier',`<circle cx="32" cy="32" r="27" fill="#BFDBFE" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">⛵</text>`]]};
 })();

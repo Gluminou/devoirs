@@ -17,7 +17,11 @@ const G = await p.evaluate(() => ({
   dicteeLevels: Math.max(...Object.keys(DNAMES).map(l => nLad(l).length)),
   dicteeAll: Object.keys(DNAMES).reduce((n, l) => n + nLad(l).length, 0),
   monsters: MON_HAND.length + (window.MON2 ? window.MON2.count : 0),
-  have: Object.fromEntries(['maths', 'dictee', 'geo', 'science'].map(c => [c, {
+  // Lecture (4.80): one row of monsters per language like the dictation, its own 48 names, 5 stickers more after the 48
+  lecture: { all: LECT.langs ? Object.keys(LECT.PACKS).reduce((n, l) => n + LECT.levels(l), 0) : 0,
+    most: Math.max(...Object.keys(LECT.PACKS).map(l => LECT.levels(l))), monsters: LECT.MON.length,
+    ladder: ladderOf('lecture').length, tail: LECT_TAIL },
+  have: Object.fromEntries(['maths', 'dictee', 'geo', 'science', 'lecture'].map(c => [c, {
     A: EQUIP[c].length, O: EQUIP[c].length, C: (SHOES[c] || []).length, R: (ROBES[c] || []).length,
     F: (PETS[c] || []).length, G: (PETS[c] || []).length, T: (THEMES[c] || []).length,
     S: ((window.STK || {})[c] || []).length, D: ((window.DECOR || {})[c] || []).length }]))
@@ -38,6 +42,10 @@ for (const [c, n] of Object.entries(most)) {
   if (lv > G.monsters) bad.push(`${c}: ${lv} levels, only ${G.monsters} monsters`);
 }
 if (G.monsters < N) bad.push(`${G.monsters} monsters for a ladder of ${N}`);
+{ const L = G.lecture;
+  if (L.all > L.ladder) bad.push(`lecture: ${L.all} victories possible, its ladder has ${L.ladder} unlocks`);
+  if (L.most > L.monsters) bad.push(`lecture: ${L.most} levels in one language, only ${L.monsters} monsters`);
+  L.tail.forEach((e, i) => { if (+e.slice(1) >= G.have.lecture[e[0]]) bad.push(`lecture, victory ${N + i + 1}: ${e} is not drawn`); }); }
 for (const [c, h] of Object.entries(G.have)) G.ladder.forEach((e, i) => {
   const k = e[0], j = +e.slice(1);
   if (!(k in h)) bad.push(`ladder ${i + 1}: unknown kind ${e}`);
@@ -46,4 +54,4 @@ for (const [c, h] of Object.entries(G.have)) G.ladder.forEach((e, i) => {
 const dup = G.ladder.filter((e, i) => G.ladder.indexOf(e) !== i);
 if (dup.length) bad.push('ladder: twice ' + dup.join(', '));
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
-console.log(`Ladder: ${N} unlocks, ${G.monsters} monsters; most victories: ${Object.entries(most).map(([c, n]) => c + ' ' + n).join(', ')}.`);
+console.log(`Ladder: ${N} unlocks, ${G.monsters} monsters; most victories: ${Object.entries(most).map(([c, n]) => c + ' ' + n).join(', ')}, lecture ${G.lecture.all} (ladder ${G.lecture.ladder}).`);
