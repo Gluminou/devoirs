@@ -3,7 +3,7 @@
 function subjectsScreen(){header(tt('Choix des matières'),'#');const LL=['fr-FR','en-GB','zh-CN'].filter(l=>KEYS[l]);
  const draw=()=>{const subs=shown().filter(k=>SUBJECTS.includes(k)),langs=dLangs();
   view().innerHTML=`<p class="note" style="text-align:left;margin:0">${tt("Les matières cochées apparaissent sur l'accueil. Retirer une matière n'efface rien : sa progression revient telle quelle si tu la remets.")}</p>
-   <p class="sect">${tt('Les matières')}</p><div class="chips">${SUBJECTS.map(k=>`<button class="chip" data-s="${k}" aria-pressed="${subs.includes(k)}">${SECTIONS[k][0]} ${esc(SECTIONS[k][1])}</button>`).join('')}</div>
+   <p class="sect">${tt('Les matières')}</p><div class="chips">${subjectsAvail().map(k=>`<button class="chip" data-s="${k}" aria-pressed="${subs.includes(k)}">${SECTIONS[k][0]} ${esc(SECTIONS[k][1])}</button>`).join('')}</div>
    ${subs.includes('dictee')||subs.includes('lecture')?`<p class="sect">${langsTitle(subs)}</p><div class="chips">${LL.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${langs.includes(l)}">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?` <small>${esc(LANGS[l].sub.split(' · ')[0])}</small>`:''}</button>`).join('')}</div>`:''}
    `;
   view().querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;let n=subs.includes(k)?subs.filter(x=>x!==k):[...subs,k];if(!n.length)return;store.set('devoirs.subjects',SUBJECTS.filter(x=>n.includes(x)));sfx('pop');draw()});

@@ -489,7 +489,7 @@ details.results:not([open]){padding-bottom:16px}
 .reveal .goldrays{background:repeating-conic-gradient(rgba(255,200,60,.35) 0 10deg,transparent 10deg 20deg)}
 
 /* v3: category pages, Mon personnage, parents */
-:root{--t-science:#B8338A;--t-perso:#C2508A}
+:root{--t-science:#B8338A;--t-perso:#C2508A;--t-histoire:#A0522D}
 .cathero{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .cathero .mascot{width:clamp(170px,36vw,240px)}
 .catline{margin:0;font-family:var(--display);font-weight:600;font-size:clamp(20px,4.5vw,26px)}

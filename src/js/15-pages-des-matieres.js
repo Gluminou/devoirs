@@ -34,7 +34,8 @@ const monsterBox=(L,v,cat,lang,go)=>L===v&&go?`<button class="ms next" data-go="
   :`<div class="ms${L===v?' next':''}"><span class="shadow">${monsterSVG(L,cat,lang)}${lockBadge(L===v)}</span><small>???</small></div>`;
 const FUN={dictee:[tt("Écoute bien et écris le nombre en lettres !"),tt("Combats les monstres des nombres")],maths:[tt("Entraîne-toi sur tes tours de magie"),tt("Lance tes sorts contre les monstres")],
  geo:[tt("Explore les continents, les pays et les drapeaux"),tt("Pars à l'aventure contre les monstres")],
- lecture:[tt("Lis des mots et des phrases, comme dans les contes"),tt("Affronte les monstres des contes")],science:[tt("Découvre le monde comme une vraie savante"),tt("Fais tes expériences contre les monstres")]};
+ lecture:[tt("Lis des mots et des phrases, comme dans les contes"),tt("Affronte les monstres des contes")],science:[tt("Découvre le monde comme une vraie savante"),tt("Fais tes expériences contre les monstres")],
+ histoire:[tt("Remonte le temps, des cavernes aux châteaux forts"),tt("Affronte les monstres du passé")]};
 function catHome(cat){header(CATS[cat].name,'#');if(!langCat(cat)&&placeNeeded(cat))return trialIntro(cat,'');const v=wins(cat);
  const L=langCat(cat)?null:level(cat),nextM=L==null?'':tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat))});
  view().innerHTML=`<div class="cathero"><div class="mascot m-wave">${avatarSVG(cat)}</div>

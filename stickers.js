@@ -95,5 +95,20 @@ window.STK={
   [/*i18n*/'la pomme brillante',`<circle cx="32" cy="32" r="27" fill="#FECACA" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🍎</text>`],
   [/*i18n*/'la tour aux fleurs',`<circle cx="32" cy="32" r="27" fill="#FBCFE8" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🌸</text>`],
   [/*i18n*/'le coffre aux histoires',`<circle cx="32" cy="32" r="27" fill="#FDE68A" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🧰</text>`],
-  [/*i18n*/'le bateau en papier',`<circle cx="32" cy="32" r="27" fill="#BFDBFE" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">⛵</text>`]]};
+  [/*i18n*/'le bateau en papier',`<circle cx="32" cy="32" r="27" fill="#BFDBFE" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">⛵</text>`]],
+ // Histoire (backlog CON-09): drawn by AI (newlook.js STKA) once the art is made; these are the fallback
+ histoire:[
+  [/*i18n*/'le cheval de Lascaux',`<circle cx="32" cy="32" r="27" fill="#FDE7C8" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🐎</text>`],
+  [/*i18n*/'la main peinte',`<circle cx="32" cy="32" r="27" fill="#FED7AA" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">✋</text>`],
+  [/*i18n*/'le petit mammouth',`<circle cx="32" cy="32" r="27" fill="#E7D3B0" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🦣</text>`],
+  [/*i18n*/'le silex taillé',`<circle cx="32" cy="32" r="27" fill="#E5E7EB" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🪨</text>`],
+  [/*i18n*/'l\'amphore',`<circle cx="32" cy="32" r="27" fill="#FDE68A" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🏺</text>`],
+  [/*i18n*/'le casque de gladiateur',`<circle cx="32" cy="32" r="27" fill="#E5E7EB" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">⛑️</text>`],
+  [/*i18n*/'l\'aqueduc',`<circle cx="32" cy="32" r="27" fill="#BFDBFE" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🌉</text>`],
+  [/*i18n*/'le Colisée',`<circle cx="32" cy="32" r="27" fill="#FDE7C8" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🏟️</text>`],
+  [/*i18n*/'le château fort',`<circle cx="32" cy="32" r="27" fill="#E0E7FF" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🏰</text>`],
+  [/*i18n*/'le chevalier',`<circle cx="32" cy="32" r="27" fill="#CBD5E1" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🤺</text>`],
+  [/*i18n*/'la couronne du roi',`<circle cx="32" cy="32" r="27" fill="#FDE68A" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">👑</text>`],
+  [/*i18n*/'le blason',`<circle cx="32" cy="32" r="27" fill="#FECACA" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🛡️</text>`],
+  [/*i18n*/'le parchemin',`<circle cx="32" cy="32" r="27" fill="#FEF3C7" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">📜</text>`]]};
 })();

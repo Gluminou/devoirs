@@ -82,7 +82,7 @@ function shoeboxSVG(c){if(newLook())return `<svg viewBox="0 0 120 100" aria-hidd
 function cabinSVG(){if(newLook())return `<img class="cabimg" src="${NL.ui('cabin')}" alt="">`;
  return `<svg viewBox="0 0 160 200" preserveAspectRatio="none" aria-hidden="true"><rect x="4" y="4" width="152" height="192" rx="10" fill="none" stroke="#F5C542" stroke-width="6"/>
  <path d="M4 14 H156" stroke="#8B5A2B" stroke-width="8"/></svg>`}
-function eggSVG(cat){const c={maths:'#C4B5FD',dictee:'#FDBA74',geo:'#86EFAC',science:'#99F6E4'}[cat]||'#FDE68A';
+function eggSVG(cat){const c={maths:'#C4B5FD',dictee:'#FDBA74',geo:'#86EFAC',science:'#99F6E4',histoire:'#FCD9B0'}[cat]||'#FDE68A';
  return `<svg viewBox="0 0 100 120" aria-hidden="true"><g class="egg-bottom"><path d="M12 66 Q12 116 50 116 Q88 116 88 66 L76 74 L64 62 L52 76 L40 62 L28 74 Z" fill="${c}" ${SW}/><circle cx="30" cy="96" r="5" fill="#fff" opacity=".6"/><circle cx="68" cy="100" r="4" fill="#fff" opacity=".6"/></g>
  <g class="egg-top"><path d="M12 66 Q10 6 50 6 Q90 6 88 66 L76 74 L64 62 L52 76 L40 62 L28 74 Z" fill="${c}" ${SW}/><circle cx="38" cy="30" r="6" fill="#fff" opacity=".6"/><circle cx="66" cy="44" r="5" fill="#fff" opacity=".6"/><circle cx="50" cy="20" r="3" fill="#fff" opacity=".6"/></g>
  <path class="egg-crack" d="M30 40 L38 48 L34 56 L44 60" fill="none" stroke="#2A2340" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`}

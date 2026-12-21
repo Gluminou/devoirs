@@ -16,14 +16,22 @@ function go(h){if(location.hash===h||(h===''&&!location.hash))route();else locat
 let leave=null;
 // Which sections show on the home page: content.json "sections" (all of them when it is missing).
 const SECTIONS={flash:['✏️',tt('Mots'),tt('Écouter et écrire'),'--t-flash'],dictee:['🔢',tt('Dictée des nombres'),tt('Exercice et test'),'--t-dictee'],
- lecture:['📖',tt('Lecture'),tt('Exercice et test'),'--t-lecture'],maths:['🪄',tt('Mathématiques'),tt('Exercice et test'),'--t-maths'],geo:['🌍',tt('Géographie'),tt('Exercice et test'),'--t-geo'],science:['🔬',tt('Science'),tt('Exercice et test'),'--t-science']};
+ lecture:['📖',tt('Lecture'),tt('Exercice et test'),'--t-lecture'],maths:['🪄',tt('Mathématiques'),tt('Exercice et test'),'--t-maths'],geo:['🌍',tt('Géographie'),tt('Exercice et test'),'--t-geo'],science:['🔬',tt('Science'),tt('Exercice et test'),'--t-science'],
+ histoire:['🏰',tt('Histoire'),tt('Exercice et test'),'--t-histoire']};
 // Parents choose the subjects (Glums 2026-12-20, first launch and Espace parents): devoirs.subjects, when set, keeps
 // only those; Chloé has no such key and keeps them all. Hiding a subject erases nothing.
-const SUBJECTS=['dictee','lecture','maths','geo','science'];
+const SUBJECTS=['dictee','lecture','maths','geo','science','histoire'];
 // 4.80: Lecture (lecture.js) is a subject like the others, after the dictation, even when content.json does not list it yet.
 const shown=()=>shown0();
-const shown0=()=>{let base=Array.isArray(C.sections)?C.sections.filter(k=>SECTIONS[k]):Object.keys(SECTIONS),p=store.get('devoirs.subjects',null);
+// the sections the content and the app language offer, before the parents' choice (subjectsAvail: the chips of the parents)
+const shownBase=()=>{let base=Array.isArray(C.sections)?C.sections.filter(k=>SECTIONS[k]):Object.keys(SECTIONS);
  if(!window.LECT)base=base.filter(k=>k!=='lecture');else if(!base.includes('lecture')){const i=base.indexOf('dictee');base=[...base];base.splice(i<0?0:i+1,0,'lecture')}
+ // Histoire (backlog CON-09): shown only once content.json has its questions (C.histoire), after the science; French app
+ // only for now (the questions follow the French programme; England and China have their own, open question)
+ if(UIL!=='fr'||!(C.histoire&&(C.histoire.questions||[]).length))base=base.filter(k=>k!=='histoire');else if(!base.includes('histoire'))base=[...base,'histoire'];
+ return base};
+const subjectsAvail=()=>{const b=shownBase();return SUBJECTS.filter(k=>b.includes(k))};
+const shown0=()=>{const base=shownBase(),p=store.get('devoirs.subjects',null);
  if(!Array.isArray(p))return base;const l=base.filter(k=>!SUBJECTS.includes(k)||p.includes(k));return l.some(k=>SUBJECTS.includes(k))?l:base};
 const isShown=k=>shown().includes(k);
 function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;if(battle&&!battle.dead)track(battle.trial?'essai_quitte':'test_quitte',{c:battle.cat,l:battle.lang,n:battle.L});battle=null;arenaStop();
@@ -47,6 +55,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  else if(a==='maths')b?maths(b,c):catHome('maths');
  else if(a==='geo')b?geo(b,c):catHome('geo');
  else if(a==='science')science(b,c);
+ else if(a==='histoire')histoire(b,c);
  else if(a==='parents')parentsDictee();
  else if(a==='perso')persoScreen();
  else if(a==='album')albumScreen(b);

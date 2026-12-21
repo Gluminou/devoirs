@@ -29,11 +29,11 @@ function cdStart(b){const cnt={},seen=[];(b.wrong||[]).forEach(id=>{if(!(id in c
  const c={L:b.L,d:today(),ex:ids.map(id=>({id,ok:false}))};store.set(cdKey(b.cat,b.lang),c);return c}
 // where an exercise of the cooldown list opens, and how it is called
 function cdRoute(cat,id){if(cat==='maths'){const e=exList().find(x=>x.type===id);return e?'#maths/exercice/'+encodeURIComponent(e.id):''}
- if(cat==='geo')return GKIND[id]?'#geo/exercice/'+id:'';if(cat==='science')return sThemes().some(t=>t.id===id)?'#science/exercice/'+encodeURIComponent(id):'';
+ if(cat==='geo')return GKIND[id]?'#geo/exercice/'+id:'';if(QCM_CATS.includes(cat))return sThemes(cat).some(t=>t.id===id)?'#'+cat+'/exercice/'+encodeURIComponent(id):'';
  if(cat==='dictee')return dLangs().includes(id)?'#dictee/exercice/'+id:'';
  if(cat==='lecture'){const [l,e]=String(id).split('|');return window.LECT&&LECT.has(l,e)?'#lecture/exercice/'+encodeURIComponent(id):''}return ''}
 function cdLabel(cat,id){if(cat==='maths'){const e=exList().find(x=>x.type===id);return[MICON[id]||'➕',e?e.title:id]}
- if(cat==='geo')return[GKIND[id][1],GKIND[id][0]];if(cat==='science'){const t=sThemes().find(x=>x.id===id)||{};return[t.icon||'🔬',t.title||id]}
+ if(cat==='geo')return[GKIND[id][1],GKIND[id][0]];if(QCM_CATS.includes(cat)){const t=sThemes(cat).find(x=>x.id===id)||{};return[t.icon||CATS[cat].icon,t.title||id]}
  if(cat==='lecture'){const [l,e]=String(id).split('|');return window.LECT?LECT.exLabel(l,e):['📖',e]}
  return[LANGS[id].flag,langTitle(id)]}
 function cdList(cat,c){return `<div class="list cdlist">${c.ex.map(e=>{const [ic,t]=cdLabel(cat,e.id);

@@ -21,7 +21,7 @@ const G = await p.evaluate(() => ({
   lecture: { all: LECT.langs ? Object.keys(LECT.PACKS).reduce((n, l) => n + LECT.levels(l), 0) : 0,
     most: Math.max(...Object.keys(LECT.PACKS).map(l => LECT.levels(l))), monsters: LECT.MON.length,
     ladder: ladderOf('lecture').length, tail: LECT_TAIL },
-  have: Object.fromEntries(['maths', 'dictee', 'geo', 'science', 'lecture'].map(c => [c, {
+  have: Object.fromEntries(['maths', 'dictee', 'geo', 'science', 'lecture', 'histoire'].map(c => [c, {
     A: EQUIP[c].length, O: EQUIP[c].length, C: (SHOES[c] || []).length, R: (ROBES[c] || []).length,
     F: (PETS[c] || []).length, G: (PETS[c] || []).length, T: (THEMES[c] || []).length,
     S: ((window.STK || {})[c] || []).length, D: ((window.DECOR || {})[c] || []).length, M: MINI[c] ? 1 : 0 }])),
@@ -39,6 +39,7 @@ if (file) {
   const C = JSON.parse(readFileSync(file, 'utf8'));
   most.geo = ((C.geo || {}).levels || []).length;
   most.science = new Set(((C.science || {}).questions || []).map(q => q.lvl)).size;
+  most.histoire = new Set(((C.histoire || {}).questions || []).map(q => q.lvl)).size;
 }
 for (const [c, n] of Object.entries(most)) {
   const cap = N + (c === 'lecture' ? 0 : (G.tails[c] || []).length), mons = G.monsters + (G.monx[c] || 0);
