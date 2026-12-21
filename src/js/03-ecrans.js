@@ -146,7 +146,7 @@ function writeDeck(d){header(d.title,'#flash');
   const kb=pen?null:letterBoard(lang,ch=>{if(locked||typed.length>=40)return;if(ch===' '&&(!typed||typed.endsWith(' ')))return;typed+=ch;$('typed').textContent=typed},()=>{if(locked)return;typed=typed.slice(0,-1);$('typed').textContent=typed},check);
   view().innerHTML=`${voiceWarning(lang)}
    <div class="dots">${cards.map((_,j)=>`<span class="dot${j===i?' cur':j<i?(log[j].right?' ok':' no'):''}"></span>`).join('')}</div>
-   <div class="row">${c.emoji&&d.showEmoji!==false?`<span class="emoji" style="font-size:52px">${esc(c.emoji)}</span>`:''}<button class="btn big main" id="hear">🔊 Écouter</button><button class="btn big" id="slow">🐢 Lentement</button></div>
+   <div class="row">${c.emoji&&d.showEmoji!==false?`<span class="emoji" style="font-size:52px">${esc(c.emoji)}</span>`:''}<button class="btn big main" id="hear">🔊 Écouter</button></div>
    ${c.fr&&lang!=='fr-FR'?`<p class="heard" style="text-align:center;margin:0">${esc(c.fr)}</p>`:''}
    ${pen?`<input class="written penin" id="pen" lang="${lang}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-label="Écris le mot ici" placeholder="✏️ Écris ici">
     <div class="row"><button class="btn del" id="penclear">Effacer</button><button class="btn ok big" id="penok">✓ Valider</button></div>`
@@ -154,7 +154,7 @@ function writeDeck(d){header(d.title,'#flash');
    <div class="row"><button class="chip" id="penmode" aria-pressed="${pen}">✏️ Stylet</button></div>
    <div class="fb" id="fb"></div>${kb?kb.html:''}`;
   if(kb)unwire=kb.wire(view());
-  $('hear').onclick=()=>speak(say,lang,.7);$('slow').onclick=()=>speak(say,lang,.45);
+  $('hear').onclick=()=>speak(say,lang,.7);
   $('penmode').onclick=()=>{pen=!pen;store.set('devoirs.dictee.pen',pen);draw()};
   if(pen){const f=$('pen');f.addEventListener('input',()=>{typed=f.value});f.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}});$('penok').onclick=check;$('penclear').onclick=()=>{if(locked)return;f.value='';typed=''}}
   setTimeout(()=>speak(say,lang,.7),250)};

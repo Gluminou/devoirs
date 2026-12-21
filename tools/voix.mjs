@@ -81,6 +81,8 @@ list.push(...await page.evaluate(({ NMAX, PMAX, first }) => {
       for (let s = 0; s < 60000 && calm < 4000; s++) { const real = Math.random; Math.random = seeded('q' + s); let q = null;
         try { q = GEN[t](m, 0); } catch (e) {} finally { Math.random = real; }
         if (q && q.say && !seen.has(q.say)) { seen.add(q.say); calm = 0; add(V, q.say); } else calm++; } } }
+  // the example of the voices' speed in Espace parents (SON-07)
+  add(V, tt('Bonjour ! Voici la vitesse de la voix.'));
   // what is said when something is unlocked (rewardOf, same texts and names) and around sleeping monsters
   for (const cat of Object.keys(CATS)) {
     (EQUIP[cat] || []).forEach((x, j) => { const n = itemName(cat, j); add(V, tt('Nouvel accessoire : {n} !', { n })); add(V, tt('{n} devient en or !', { n })); });

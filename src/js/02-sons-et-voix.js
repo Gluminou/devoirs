@@ -32,6 +32,9 @@ function sayable(text){const t=plain(text).trim();return SAY_FIX[t]||t}
 // Everything read aloud is slowed by READ_PACE (4.19, Glums: « lis plus doucement »), on top of each call's own rate.
 // 4.59 (Glums: « accélère légèrement ») everything spoken, recorded clips and device voice, goes PACE_UP faster.
 const PACE_UP=1.1,READ_PACE=.82*PACE_UP;
+// Backlog SON-07 (Glums 2026-12-21): the parents set the speed of every voice of the app (Espace parents › Réglages),
+// a factor on top of the rest: 0.7 (much slower) to 1.3 (faster), 1 = as before. The « Lentement » buttons are gone.
+const VSPD_K='devoirs.voixvit',VSPD=()=>{const v=+store.get(VSPD_K,1);return v>=.7&&v<=1.3?v:1};
 /* ---------- recorded voice (4.37, Glums: Google Chirp 3 HD, voice « Leda », free tier) ----------
    Everything the app says with a fixed text is recorded once into voix/<lang>/<key>.mp3 by tools/voix.mjs
    (key = voxKey of the text as speak() would say it). voix/index.json lists the clips; a text with no clip
@@ -74,7 +77,7 @@ function voxPre(texts,lang='fr-FR'){if(!VA||!VOX||typeof fetch!=='function'||!wi
 function voxPlay(t,lang,rate){return new Promise(res=>{let done=false;const fin=ok=>{if(done)return;done=true;if(voxEnd===fin)voxEnd=null;res(ok)};
  VA.onended=()=>fin(true);VA.onerror=()=>fin(null);voxEnd=fin;
  VA.muted=false;const u=voxUrl(t,lang);VA.src=VOXMEM.get(u)||u;
- const r=Math.min(1.4,Math.max(.6,rate/VOX_BASE*PACE_UP));VA.defaultPlaybackRate=r;VA.playbackRate=r;
+ const r=Math.min(1.6,Math.max(.5,rate/VOX_BASE*PACE_UP*VSPD()));VA.defaultPlaybackRate=r;VA.playbackRate=r;
  setTimeout(()=>fin(true),8000+t.length*250);
  try{const p=VA.play();if(p&&p.catch)p.catch(()=>fin(null))}catch(e){fin(null)}})}
 // 4.104 (backlog LOC-06): a French or English voice cannot read Chinese characters: the name of a Chinese dictation
@@ -88,7 +91,7 @@ function devSpeak(text,lang,rate=.8,voice){return new Promise(res=>{
  const v=voice||voiceFor(lang);
  if(!v&&voices.length){res(false);return} // never let the browser fall back on a voice of another language
  try{speechSynthesis.cancel()}catch(e){}
- const t=sayable(text);const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:lang;if(v)u.voice=v;u.rate=Math.max(.3,rate*READ_PACE);
+ const t=sayable(text);const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:lang;if(v)u.voice=v;u.rate=Math.max(.3,rate*READ_PACE*VSPD());
  let done=false;const fin=ok=>{if(!done){done=true;res(ok)}};
  u.onend=()=>fin(true);
  // an online voice that fails (no network): retry once with the best voice installed on the device

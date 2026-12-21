@@ -61,11 +61,11 @@ function dicteeRound(lang,range,N,pen,exJ,run){
  const draw=()=>{if(unwire)unwire();typed='';locked=false;const n=qs[i];window.__dicteeN=n;
   const kb=pen?null:letterBoard(lang,c=>{if(locked||typed.length>=40)return;if(c===' '&&(!typed||typed.endsWith(' ')))return;typed+=c;show()},()=>{if(locked)return;typed=typed.slice(0,-1);show()},check);
   view().innerHTML=`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${log[j]?log[j].right?' ok':' no':''}"></span>`).join('')}</div>
-   <div class="row"><button class="btn big main" id="hear">🔊 ${tt('Écouter')}</button><button class="btn big" id="slow">🐢 ${tt('Lentement')}</button></div>
+   <div class="row"><button class="btn big main" id="hear">🔊 ${tt('Écouter')}</button></div>
    ${pen?`<input class="written penin${han?' han':''}" id="pen" lang="${lang}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-label="${tt('Écris le nombre ici')}" placeholder="✏️ ${tt('Écris ici')}">
    <div class="row"><button class="btn del" id="penclear">${tt('Effacer')}</button><button class="btn ok big" id="penok">✓ ${tt('Valider')}</button></div>`
    :`<div class="written${han?' han':''}" id="ans"><span id="typed"></span><span class="caret"></span></div>`}<div class="fb" id="fb"></div>${kb?kb.html:''}`;
-  unwire=kb?kb.wire(view()):null;$('hear').onclick=()=>speak(String(n),lang,.7);$('slow').onclick=()=>speak(String(n),lang,.4);
+  unwire=kb?kb.wire(view()):null;$('hear').onclick=()=>speak(String(n),lang,.7);
   if(pen){const f=$('pen');f.addEventListener('input',()=>{typed=f.value});f.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}});$('penok').onclick=check;$('penclear').onclick=()=>{if(locked)return;f.value='';typed='';f.focus()}}
   voxPre([String(n)],lang);setTimeout(()=>speak(String(n),lang,.7),250)};
  const show=()=>{$('typed').textContent=typed};
