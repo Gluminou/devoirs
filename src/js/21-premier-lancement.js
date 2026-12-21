@@ -8,10 +8,11 @@
 const GUIDE={name:tt('Gribouille|nom de la mascotte'),poses:['wave','point','cheer','think'],img:p=>'art/guide/'+(GUIDE.poses.includes(p)?p:'wave')+'.webp?v=1'};
 // Glums (2026-12-20): CP and CE1 only for now; CE2 and beyond later (add ['CE2','CE2'] and lift TRIAL_TOP)
 const GRADES=[['CP',tt('CP')],['CE1',tt('CE1')]],TRIAL_TOP='CE2';
-// Backlog PAR-09 (Glums 2026-12-21: « Gribouille apparaît toujours en premier, avant le reste de l'écran »): the screen
-// comes first, then Gribouille hops in (.guide animation gin, delay in styles.css) and speaks once he is there, G_IN ms
-// after the screen. A screen redrawn under the same sentence (the character maker) keeps him still (.gnow).
-const G_IN=750;
+// Backlog PAR-09 (Glums 2026-12-21: « Gribouille devrait tout le temps apparaître en premier »): on every screen of the
+// first launch Gribouille hops in first and starts speaking (G_IN ms), then the rest of the screen comes (buttons, form,
+// her character: .fcard children and the trial pages, delays in styles.css). A screen redrawn under the same sentence
+// (the character maker) stays still (.fnow).
+const G_IN=350;
 function guideSay(el,text,opt={}){const b=el.querySelector('.gbub');if(b)b.innerHTML=esc(text).replace(/\n/g,'<br>');
  el.querySelector('.gimg').classList.remove('gtalk');void el.offsetWidth;el.querySelector('.gimg').classList.add('gtalk');
  if(!opt.silent)speak(text,'fr-FR',.9)}
@@ -88,7 +89,7 @@ function ftueChild(el){const n=childName();
  function make(){let a=avatar();
   const row=(k,title,sw)=>`<p class="sect">${title}</p><div class="chips">${AV_OPT[k].map(([v,l])=>`<button class="chip${sw?' sw':''}" data-k="${k}" data-v="${v}" aria-pressed="${a[k]===v}" ${sw?`style="--c:${v}" aria-label="${l||tt('couleur')}"`:''}>${sw?'':esc(l)}</button>`).join('')}</div>`;
   const say=G_SAY.make;let drawn=0;
-  const draw=()=>{el.innerHTML=`<div class="fcard fmake">${guideHTML(say,'point').replace('class="guide ',drawn++?'class="guide gnow ':'class="guide ')}
+  const draw=()=>{el.innerHTML=`<div class="fcard fmake${drawn++?' fnow':''}">${guideHTML(say,'point')}
    <div class="fme mascot m-idle">${avatarSVG('',0,a,{noPet:true})}</div>
    <div class="nameline"><input id="fname" maxlength="24" value="${esc(store.get('devoirs.ftuename',null)??n)}" placeholder="${tt('Son nom')}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="${tt('Le nom de ton personnage')}"><small>${tt('Le nom de ton personnage')}</small></div>
    ${row('genre',tt('Je suis'))}${row('hair',tt('Ma coiffure'))}${row('hairColor',tt('Mes cheveux'),1)}${row('skin',tt('Ma peau'),1)}${row('outfit',tt('Ma tenue'),1)}
@@ -107,7 +108,7 @@ function ftueChild(el){const n=childName();
 // character, the collections, the parents' panel): only the activities now, with Gribouille at the bottom, until her
 // first fight ends (devoirs.ftuepick, cleared by trialEnd or battleEnd). Never for Chloé (set only by the first launch).
 const ftuePicking=()=>!!store.get('devoirs.ftuepick',false)&&!ftueNeeded();
-function homePick(){document.body.classList.add('nocorner');view().innerHTML=`<div class="fpickw">${actTiles()}</div>`;
+function homePick(){document.body.classList.add('nocorner');view().innerHTML=`<div class="fpickw">${actTiles()}</div>`; // the tiles come just after Gribouille (PAR-09)
  fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  const t=window._pickSay||G_SAY.pick;window._pickSay=null;
@@ -116,7 +117,7 @@ function homePick(){document.body.classList.add('nocorner');view().innerHTML=`<d
   // the tip sits at the bottom of the screen: the page gets room under it so that no subject tile stays hidden
   document.body.style.paddingBottom=(tip.offsetHeight+24)+'px';const x=tip.querySelector('.ftipx');
   const off=()=>{document.body.style.paddingBottom='';if(acts)acts.classList.remove('fpulse');window.removeEventListener('hashchange',off)};
-  if(x)x.addEventListener('click',off);window.addEventListener('hashchange',off)},250)}
+  if(x)x.addEventListener('click',off);window.addEventListener('hashchange',off)},0)}
 // the end of her very first fight (the trial fight, or a Lecture Test which has none): the guided visit of home is next
 function ftueFirstFightDone(){if(!store.get('devoirs.ftuepick',false))return;store.set('devoirs.ftuepick',null);store.set('devoirs.ftuehome',1)}
 

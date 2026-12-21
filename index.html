@@ -563,11 +563,15 @@ table.errs td.bad{color:var(--bad);font-weight:700}table.errs td.good{color:var(
 .guide{display:flex;align-items:center;gap:14px}.guide .gimg{width:clamp(120px,30vw,250px);height:auto;flex:none;cursor:pointer;transform-origin:50% 100%;animation:gbob 2.6s ease-in-out infinite;-webkit-user-select:none;user-select:none}
 .guide .gbub{position:relative;background:var(--bg);border:2px solid var(--line);border-radius:22px;padding:14px 16px;font-weight:800;font-size:clamp(17px,4.2vw,21px);line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.06)}
 .guide .gbub:before{content:'';position:absolute;left:-11px;top:44%;width:18px;height:18px;background:var(--bg);border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:rotate(45deg)}
-/* backlog PAR-09: the screen first, then Gribouille hops in, then his bubble (speech starts at G_IN = 750 ms) */
-.guide .gimg{opacity:0;animation:gin .45s cubic-bezier(.3,1.5,.5,1) .3s forwards,gbob 2.6s ease-in-out .75s infinite}.guide .gbub{opacity:0;animation:gbin .3s ease-out .55s forwards}
-.guide.gnow .gimg{opacity:1;animation:gbob 2.6s ease-in-out infinite}.guide.gnow .gbub{opacity:1;animation:none}
+/* backlog PAR-09 (Glums: « Gribouille devrait tout le temps apparaître en premier »): Gribouille hops in at once and speaks
+   (G_IN = 350 ms), then the rest of the screen comes in. .fnow: the same screen redrawn, nothing moves */
+.guide .gimg{animation:gin .4s cubic-bezier(.3,1.5,.5,1) both,gbob 2.6s ease-in-out .4s infinite}.guide .gbub{animation:gbin .3s ease-out .15s both}
 @keyframes gin{from{opacity:0;transform:translateY(30px) scale(.85)}to{opacity:1;transform:none}}@keyframes gbin{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
-.guide .gimg.gtalk{opacity:1;animation:gtalk .5s ease-in-out 2,gbob 2.6s ease-in-out 1s infinite}
+.fcard>:not(.guide),.party.trial>:not(#tsay),.party.trial #tsay>:not(.guide),.party.trial #tafter>:not(.guide),.fpickw{animation:gafter .4s ease-out .9s both}
+.fcard.fnow>*,.fcard.fnow .guide .gimg,.fcard.fnow .guide .gbub{animation-delay:0s;animation-duration:0s}.fcard.fnow .guide .gimg{animation:gbob 2.6s ease-in-out infinite}
+@keyframes gafter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.fcard.flang>*,.fcard.fparent>*{animation:none}
+.guide .gimg.gtalk{animation:gtalk .5s ease-in-out 2,gbob 2.6s ease-in-out 1s infinite}
 @keyframes gbob{50%{transform:translateY(-6px) rotate(-2deg)}}@keyframes gtalk{30%{transform:scale(1.06,.94)}60%{transform:scale(.96,1.05)}}
 .fme{width:min(52vw,230px);margin:0 auto}.fme svg{width:100%;height:auto}
 .fmake .guide .gimg{width:clamp(90px,22vw,130px)}
@@ -580,7 +584,7 @@ table.errs td.bad{color:var(--bad);font-weight:700}table.errs td.good{color:var(
 .sub.fpulse1,.fpulse1{animation:fpulse 1.2s ease-in-out 4}
 body.in-ftue #sbxbar{z-index:80}
 body.sbx .ftip{bottom:calc(env(safe-area-inset-bottom) + 66px)}
-@media (prefers-reduced-motion:reduce){.guide .gimg,.guide .gbub,.tiles.fpulse .tile{animation:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.guide .gimg,.guide .gbub,.tiles.fpulse .tile,.fcard>*,.party.trial *,.fpickw{animation:none!important;opacity:1}}
 .bkrow{text-align:left}.bkrow small{color:var(--muted)}
 .pbtns .btn{width:100%;margin:0;white-space:normal;min-height:52px}
 @media (min-width:900px){.pbtns{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -4391,10 +4395,11 @@ function sendHomework(){header(tt('Envoyer des devoirs'),'#');
 const GUIDE={name:tt('Gribouille|nom de la mascotte'),poses:['wave','point','cheer','think'],img:p=>'art/guide/'+(GUIDE.poses.includes(p)?p:'wave')+'.webp?v=1'};
 // Glums (2026-12-20): CP and CE1 only for now; CE2 and beyond later (add ['CE2','CE2'] and lift TRIAL_TOP)
 const GRADES=[['CP',tt('CP')],['CE1',tt('CE1')]],TRIAL_TOP='CE2';
-// Backlog PAR-09 (Glums 2026-12-21: « Gribouille apparaît toujours en premier, avant le reste de l'écran »): the screen
-// comes first, then Gribouille hops in (.guide animation gin, delay in styles.css) and speaks once he is there, G_IN ms
-// after the screen. A screen redrawn under the same sentence (the character maker) keeps him still (.gnow).
-const G_IN=750;
+// Backlog PAR-09 (Glums 2026-12-21: « Gribouille devrait tout le temps apparaître en premier »): on every screen of the
+// first launch Gribouille hops in first and starts speaking (G_IN ms), then the rest of the screen comes (buttons, form,
+// her character: .fcard children and the trial pages, delays in styles.css). A screen redrawn under the same sentence
+// (the character maker) stays still (.fnow).
+const G_IN=350;
 function guideSay(el,text,opt={}){const b=el.querySelector('.gbub');if(b)b.innerHTML=esc(text).replace(/\n/g,'<br>');
  el.querySelector('.gimg').classList.remove('gtalk');void el.offsetWidth;el.querySelector('.gimg').classList.add('gtalk');
  if(!opt.silent)speak(text,'fr-FR',.9)}
@@ -4471,7 +4476,7 @@ function ftueChild(el){const n=childName();
  function make(){let a=avatar();
   const row=(k,title,sw)=>`<p class="sect">${title}</p><div class="chips">${AV_OPT[k].map(([v,l])=>`<button class="chip${sw?' sw':''}" data-k="${k}" data-v="${v}" aria-pressed="${a[k]===v}" ${sw?`style="--c:${v}" aria-label="${l||tt('couleur')}"`:''}>${sw?'':esc(l)}</button>`).join('')}</div>`;
   const say=G_SAY.make;let drawn=0;
-  const draw=()=>{el.innerHTML=`<div class="fcard fmake">${guideHTML(say,'point').replace('class="guide ',drawn++?'class="guide gnow ':'class="guide ')}
+  const draw=()=>{el.innerHTML=`<div class="fcard fmake${drawn++?' fnow':''}">${guideHTML(say,'point')}
    <div class="fme mascot m-idle">${avatarSVG('',0,a,{noPet:true})}</div>
    <div class="nameline"><input id="fname" maxlength="24" value="${esc(store.get('devoirs.ftuename',null)??n)}" placeholder="${tt('Son nom')}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="${tt('Le nom de ton personnage')}"><small>${tt('Le nom de ton personnage')}</small></div>
    ${row('genre',tt('Je suis'))}${row('hair',tt('Ma coiffure'))}${row('hairColor',tt('Mes cheveux'),1)}${row('skin',tt('Ma peau'),1)}${row('outfit',tt('Ma tenue'),1)}
@@ -4490,7 +4495,7 @@ function ftueChild(el){const n=childName();
 // character, the collections, the parents' panel): only the activities now, with Gribouille at the bottom, until her
 // first fight ends (devoirs.ftuepick, cleared by trialEnd or battleEnd). Never for Chloé (set only by the first launch).
 const ftuePicking=()=>!!store.get('devoirs.ftuepick',false)&&!ftueNeeded();
-function homePick(){document.body.classList.add('nocorner');view().innerHTML=`<div class="fpickw">${actTiles()}</div>`;
+function homePick(){document.body.classList.add('nocorner');view().innerHTML=`<div class="fpickw">${actTiles()}</div>`; // the tiles come just after Gribouille (PAR-09)
  fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  const t=window._pickSay||G_SAY.pick;window._pickSay=null;
@@ -4499,7 +4504,7 @@ function homePick(){document.body.classList.add('nocorner');view().innerHTML=`<d
   // the tip sits at the bottom of the screen: the page gets room under it so that no subject tile stays hidden
   document.body.style.paddingBottom=(tip.offsetHeight+24)+'px';const x=tip.querySelector('.ftipx');
   const off=()=>{document.body.style.paddingBottom='';if(acts)acts.classList.remove('fpulse');window.removeEventListener('hashchange',off)};
-  if(x)x.addEventListener('click',off);window.addEventListener('hashchange',off)},250)}
+  if(x)x.addEventListener('click',off);window.addEventListener('hashchange',off)},0)}
 // the end of her very first fight (the trial fight, or a Lecture Test which has none): the guided visit of home is next
 function ftueFirstFightDone(){if(!store.get('devoirs.ftuepick',false))return;store.set('devoirs.ftuepick',null);store.set('devoirs.ftuehome',1)}
 
