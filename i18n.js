@@ -1797,7 +1797,9 @@ window.I18N={
   "Minuteur de séance":"Session timer",
   "Après ce temps passé dans l'app, Gribouille propose une pause. Il ne coupe jamais un combat en cours.":"After this much time in the app, Scribble suggests a break. He never stops a fight in the middle.",
   "{n} min":"{n} min",
-  "Désactivé":"Off"
+  "Désactivé":"Off",
+  "Des statistiques anonymes d'usage (écrans ouverts, combats, réponses justes ou fausses, déblocages, erreurs de l'app) sont notées sur cet appareil et envoyées à notre propre petit serveur, pour améliorer l'app pendant la bêta. Aucun prénom, nom de personnage, texte tapé ni voix n'y figure. Le bouton ci-dessous arrête l'envoi.":"Anonymous usage statistics (screens opened, fights, right or wrong answers, unlocks, app errors) are noted on this device and sent to our own small server, to improve the app during the beta. No first name, character name, typed text or voice is included. The button below stops sending.",
+  "{n} en attente d'envoi.":"{n} waiting to be sent."
  },
  zh:{
   "La langue de l'app":"应用语言",
@@ -3565,7 +3567,9 @@ window.I18N={
   "Minuteur de séance":"学习计时器",
   "Après ce temps passé dans l'app, Gribouille propose une pause. Il ne coupe jamais un combat en cours.":"在应用里玩了这么久以后，涂涂会提醒休息。正在进行的战斗不会被打断。",
   "{n} min":"{n} 分钟",
-  "Désactivé":"关闭"
+  "Désactivé":"关闭",
+  "Des statistiques anonymes d'usage (écrans ouverts, combats, réponses justes ou fausses, déblocages, erreurs de l'app) sont notées sur cet appareil et envoyées à notre propre petit serveur, pour améliorer l'app pendant la bêta. Aucun prénom, nom de personnage, texte tapé ni voix n'y figure. Le bouton ci-dessous arrête l'envoi.":"本设备会记录匿名使用统计（打开的页面、战斗、答对答错、解锁、应用错误），并发送到我们自己的小服务器，用于在测试期间改进应用。其中没有名字、角色名、输入的文字或声音。下面的按钮可以停止发送。",
+  "{n} en attente d'envoi.":"{n}条等待发送。"
  }
 };
 // Place names by geo.js id (4.82): [name, with its article, « of » form, plural verb (1), capital]. French comes from

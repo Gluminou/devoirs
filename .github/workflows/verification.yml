@@ -82,6 +82,11 @@ jobs:
       - name: Le journal d'usage reste anonyme et local
         run: node tools/check-track.mjs
 
+      # Statistiques de la bêta, étape 2 (BIZ-05) : le serveur serveur-stats/ suit la liste TRACK de l'app, ne garde rien
+      # d'autre, et la page n'envoie rien sans adresse (version de la famille), jamais deux fois, jamais le profil d'essai.
+      - name: Le serveur des statistiques de la bêta suit les règles
+        run: node tools/test-serveur-stats.mjs
+
       # Syntaxe de tous les .js et .json, concordance entre la version
       # embarquée et version.json, puis chargement réel de index.html dans
       # Chromium : toute exception JavaScript ou tout fichier du dépôt
