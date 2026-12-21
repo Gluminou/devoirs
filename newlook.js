@@ -56,7 +56,7 @@ const DRESS='M46.5 86.5 Q60 92 73.5 86.5 L78.5 89.5 L89.5 123.5 Q60 132 30.5 123
    blush and shoes, -light the highlights. Wardrobe items, expressions and arm movements are not drawn yet (next steps). */
 const PERSO={x:-2.42,y:11.945,w:124.7,h:143.84};
 // bump when the images of art/perso change: the iPad keeps old images with the same name in its cache otherwise
-const PERSO_V='4.93.0';
+const PERSO_V='4.109.0';
 const hex=c=>{c=String(c||'#888').replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(c.slice(i,i+2),16)/255)};
 const tint=(id,c)=>{const [r,g,b]=hex(c);return `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${r.toFixed(3)} 0 0 0 0 0 ${g.toFixed(3)} 0 0 0 0 0 ${b.toFixed(3)} 0 0 0 0 0 1 0"/></filter>`};
 const HAIRS=['long','couettes','queue','court','boucles','brosse','meche'];
@@ -101,8 +101,16 @@ function ring(sil,art){const out=canvas(),o=out.getContext('2d'),w=canvas(),sg=w
 // 4.61: back items (capes, backpacks…) were cut on the bob haircut; with the two short haircuts, what lay behind the bob
 // would float beside the head, so art/perso/headgap.webp (bob minus the short haircuts, above the chin) erases it
 const GAP=['brosse','meche'];
-async function paintIt(g,it,tag,a,h){const L=itemLayers(it,tag,a);if(!(it.slot==='back'&&GAP.includes(h)))return paint(g,L);
- const c=canvas(),cg=c.getContext('2d');await paint(cg,L);cg.globalCompositeOperation='destination-out';cg.drawImage(await pic(`art/perso/headgap.webp?v=${PERSO_V}`),0,0,CW,CH);g.drawImage(c,0,0)}
+// ART-10: the wings and the jetpack went through the head there and were left with a hole where the bob hid them;
+// their under layer for the short haircuts is the same, already erased and with that hole filled (-g; -q for the
+// ponytail; made by tools/gapfill.py)
+const GAPFILL=new Set(['maths-e8','science-e10']);
+// ART-10: the ponytail leaves the left side of the bob empty too, where a cape's collar line then floated by her cheek:
+// art/perso/gap-queue.webp (bob minus the ponytail haircut, above the chin) erases it
+const GAPQ='queue';
+async function paintIt(g,it,tag,a,h){const L=itemLayers(it,tag,a),q=h===GAPQ;if(!(it.slot==='back'&&(GAP.includes(h)||q)))return paint(g,L);
+ if(tag==='under'&&GAPFILL.has(it.k))return paint(g,L.map(([src,col])=>[src.replace('-under-fixed.webp',`-under-fixed-${q?'q':'g'}.webp`),col]));
+ const c=canvas(),cg=c.getContext('2d');await paint(cg,L);cg.globalCompositeOperation='destination-out';cg.drawImage(await pic(`art/perso/${q?'gap-queue':'headgap'}.webp?v=${PERSO_V}`),0,0,CW,CH);g.drawImage(c,0,0)}
 async function compose(a,h,worn,faces,flat){a={...a,robeOn:robeOn(worn)};
  const B=k=>`art/perso/${BD(a)}${h}-${k}.webp?v=${PERSO_V}`,PT=k=>`art/perso/${BD(a)}patch-${k}.webp?v=${PERSO_V}`;
  const [mL,mR]=await Promise.all(['l','r'].map(s=>pic(`art/perso/${BD(a)}arm-${s}.webp?v=${PERSO_V}`)));
