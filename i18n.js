@@ -1629,7 +1629,13 @@ window.I18N={
   "{h} h {mm}":"{h} h {mm}",
   "{m} min":"{m} min",
   "Outils de fabrication de l'app. Cette page n'existe pas dans la version vendue.":"Tools for building the app. This page does not exist in the version for sale.",
-  "Un profil d'essai, vide, qui n'est pas synchronisé : la progression de l'enfant ne bouge pas.":"An empty trial profile that is not synced: the child's progress does not change."
+  "Un profil d'essai, vide, qui n'est pas synchronisé : la progression de l'enfant ne bouge pas.":"An empty trial profile that is not synced: the child's progress does not change.",
+  "Annuler":"Cancel",
+  "Réservé aux parents":"For parents only",
+  "Pour continuer, un adulte répond à cette question :":"To continue, an adult answers this question:",
+  "Combien font {a} fois {b} ?":"What is {a} times {b}?",
+  "Réponse en chiffres":"Answer in figures",
+  "Ce n'est pas ça. Voici une autre question.":"That's not it. Here is another question."
  },
  zh:{
   "La langue de l'app":"应用语言",
@@ -3229,7 +3235,13 @@ window.I18N={
   "{h} h {mm}":"{h}小时{mm}分",
   "{m} min":"{m}分钟",
   "Outils de fabrication de l'app. Cette page n'existe pas dans la version vendue.":"制作应用的工具。销售版本中没有这一页。",
-  "Un profil d'essai, vide, qui n'est pas synchronisé : la progression de l'enfant ne bouge pas.":"一个空白、不同步的试用档案：孩子的进度不会改变。"
+  "Un profil d'essai, vide, qui n'est pas synchronisé : la progression de l'enfant ne bouge pas.":"一个空白、不同步的试用档案：孩子的进度不会改变。",
+  "Annuler":"取消",
+  "Réservé aux parents":"仅限家长",
+  "Pour continuer, un adulte répond à cette question :":"请一位大人回答这个问题后继续：",
+  "Combien font {a} fois {b} ?":"{a}乘以{b}等于多少？",
+  "Réponse en chiffres":"用数字回答",
+  "Ce n'est pas ça. Voici une autre question.":"不对。换一道题。"
  }
 };
 // Place names by geo.js id (4.82): [name, with its article, « of » form, plural verb (1), capital]. French comes from

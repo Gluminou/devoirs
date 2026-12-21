@@ -1171,3 +1171,13 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .pswitch{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:99px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .2s}
 .pswitch::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
 .pswitch:checked{background:var(--ok)}.pswitch:checked::after{transform:translateX(22px)}
+/* porte parentale (PAR-04) */
+#pgate{position:fixed;inset:0;z-index:60;background:rgba(15,20,40,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+#pgate .pgcard{background:var(--bg);color:var(--ink);border-radius:22px;padding:22px 20px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:10px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+#pgate h2{font-size:24px}#pgate .pgsub{margin:0;color:var(--muted);font-size:15px}
+#pgate .pgq{margin:4px 0;font-family:var(--display);font-weight:600;font-size:21px}
+#pgate input{font:inherit;font-size:28px;text-align:center;width:150px;margin:0 auto;padding:8px;border:2px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink)}
+#pgate input:focus{outline:3px solid var(--accent);outline-offset:1px}
+#pgate .pgmsg{margin:0;min-height:1.4em;color:var(--bad);font-size:15px}
+#pgate .pgbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#pgate .shake{animation:albshake .45s ease-in-out}

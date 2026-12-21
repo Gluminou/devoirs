@@ -99,7 +99,7 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  <div class="hpanel"><div class="htabs"><button data-pg="0"><span class="ti">⚔️</span>${tt('Mes activités')}</button><button data-pg="1"><span class="ti">🎒</span>${tt('Mes trésors')}</button></div>
   <div class="htrack"><section class="hpage">${actTiles(true)}</section><section class="hpage hp2">${coll}</section><section class="hpage hp3">${coll}</section></div>
   <div class="hnav"><button class="hgo l" aria-label="${tt('Page précédente')}">${HARROW}</button><div class="hdots"><span></span><span></span><span class="d3"></span></div><button class="hgo r" aria-label="${tt('Page suivante')}">${HARROW}</button></div></div></div>
- <details class="results adult" id="suivihome"${store.get(SUIVI_K(),false)?' open':''}><summary><h2>👨‍👩‍👧 ${tt('Espace parents')}</h2><span class="fold">▾</span></summary>
+ <details class="results adult" id="suivihome"${store.get(SUIVI_K(),false)&&pgateOk()?' open':''}><summary><h2>👨‍👩‍👧 ${tt('Espace parents')}</h2><span class="fold">▾</span></summary>
   ${parentsPanel()}</div></details>`;
  fitBoxes(view());fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  {const v=view(),tr=v.querySelector('.htrack'),cur=()=>{const P=homePages(),x=tr.scrollLeft;let best=0;P.forEach((p,k)=>{if(Math.abs(p.offsetLeft-tr.offsetLeft-x)<Math.abs(P[best].offsetLeft-tr.offsetLeft-x))best=k});return best};
@@ -112,5 +112,6 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  {const c=$('chronosw');if(c)c.onchange=()=>{store.set(CHRONO_K,c.checked);chronoDraw()}} // PAR-17
  {const r=$('vspd'),say=()=>speak(tt('Bonjour ! Voici la vitesse de la voix.'),UI_VOICE,.9);if(r){r.onchange=()=>{store.set(VSPD_K,Math.round(+r.value*10)/10);say()};$('vspdt').onclick=say}} // SON-07
  const d=$('suivihome');if(d)d.addEventListener('toggle',()=>store.set(SUIVI_K(),d.open));
+ pgateDetails(d); // PAR-04: an adult opens it (it reopens by itself only within the 15 minutes of an answered gate)
  if(ftueNeeded()){ftueOpen();return}
  setTimeout(()=>{if(location.hash!==''&&location.hash!=='#')return;pendingReveals();homeTourMaybe()},700)}
