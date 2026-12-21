@@ -918,7 +918,7 @@ body:has(.alb){padding-bottom:0}
 <script>/* The drawings live in their own files. An update reloads the page as index.html?v=<build> (updates.js), but the
    browser kept serving the old files from its cache (4.25: Glums saw the new page without the new décors), so each
    file is asked for with that same build number: a new version always brings its own drawings. */
-(()=>{const v=encodeURIComponent(new URLSearchParams(location.search).get('v')||Date.now());for(const f of['geo','geoq','stickers','decors','monsters','newlook'])document.write(`<script src="${f}.js?v=${v}"><\/script>`)})();</script>
+(()=>{const v=encodeURIComponent(new URLSearchParams(location.search).get('v')||Date.now());for(const f of['geo','geoq','stickers','decors','monsters','newlook','lecture'])document.write(`<script src="${f}.js?v=${v}"><\/script>`)})();</script>
 <script id="numwords">
 /* Numbers written out in words, for the number dictation.
    Kept inside the page (not in a separate file) so a cached old copy can never be paired with a newer page.
@@ -1267,11 +1267,13 @@ function go(h){if(location.hash===h||(h===''&&!location.hash))route();else locat
 let leave=null;
 // Which sections show on the home page: content.json "sections" (all of them when it is missing).
 const SECTIONS={flash:['✏️','Mots','Écouter et écrire','--t-flash'],dictee:['🔢','Dictée des nombres','Exercice et test','--t-dictee'],
- lecture:['📖','Lecture','Lire à voix haute','--t-lecture'],maths:['🪄','Mathématiques','Exercice et test','--t-maths'],geo:['🌍','Géographie','Exercice et test','--t-geo'],science:['🔬','Science','Exercice et test','--t-science']};
+ lecture:['📖','Lecture','Lire et comprendre','--t-lecture'],maths:['🪄','Mathématiques','Exercice et test','--t-maths'],geo:['🌍','Géographie','Exercice et test','--t-geo'],science:['🔬','Science','Exercice et test','--t-science']};
 // Parents choose the subjects (Glums 2026-12-20, first launch and Espace parents): devoirs.subjects, when set, keeps
 // only those; Chloé has no such key and keeps them all. Hiding a subject erases nothing.
 const SUBJECTS=['dictee','maths','geo','science'];
-const shown=()=>{const base=Array.isArray(C.sections)?C.sections.filter(k=>SECTIONS[k]):Object.keys(SECTIONS),p=store.get('devoirs.subjects',null);
+// « Lecture sans micro » (lecture.js, a trial since 4.56): shown on a device where a parent turned it on in Matières.
+const shown=()=>{const l=shown0();return window.LECT&&LECT.on()&&!l.includes('lecture')?[...l,'lecture']:l};
+const shown0=()=>{const base=Array.isArray(C.sections)?C.sections.filter(k=>SECTIONS[k]):Object.keys(SECTIONS),p=store.get('devoirs.subjects',null);
  if(!Array.isArray(p))return base;const l=base.filter(k=>!SUBJECTS.includes(k)||p.includes(k));return l.some(k=>SUBJECTS.includes(k))?l:base};
 const isShown=k=>shown().includes(k);
 function route(){if(leave){leave();leave=null}if(!C)return;battle=null;arenaStop();
@@ -1287,7 +1289,7 @@ function route(){if(leave){leave();leave=null}if(!C)return;battle=null;arenaStop
  companion(CATS[a]?a:'');
  if(a==='flash')b?flashDeck(b):flashMenu();
  else if(a==='dictee')dictee(b,c);
- else if(a==='lecture')b?lecture(b):lectureMenu();
+ else if(a==='lecture')window.LECT&&LECT.on()?LECT.route(b):b?lecture(b):lectureMenu();
  else if(a==='maths')b?maths(b,c):catHome('maths');
  else if(a==='geo')b?geo(b,c):catHome('geo');
  else if(a==='science')science(b,c);
@@ -3950,8 +3952,10 @@ function subjectsScreen(){header('Matières','#');const LL=['fr-FR','en-GB','zh-
  const draw=()=>{const subs=shown().filter(k=>SUBJECTS.includes(k)),langs=dLangs();
   view().innerHTML=`<p class="note" style="text-align:left;margin:0">Les matières cochées apparaissent sur l'accueil. Retirer une matière n'efface rien : sa progression revient telle quelle si tu la remets.</p>
    <p class="sect">Les matières</p><div class="chips">${SUBJECTS.map(k=>`<button class="chip" data-s="${k}" aria-pressed="${subs.includes(k)}">${SECTIONS[k][0]} ${esc(SECTIONS[k][1])}</button>`).join('')}</div>
-   ${subs.includes('dictee')?`<p class="sect">Les langues de la dictée des nombres</p><div class="chips">${LL.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${langs.includes(l)}">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?` <small>${esc(LANGS[l].sub.split(' · ')[0])}</small>`:''}</button>`).join('')}</div>`:''}`;
+   ${subs.includes('dictee')?`<p class="sect">Les langues de la dictée des nombres</p><div class="chips">${LL.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${langs.includes(l)}">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?` <small>${esc(LANGS[l].sub.split(' · ')[0])}</small>`:''}</button>`).join('')}</div>`:''}
+   ${window.LECT?`<p class="sect">En essai, sur cet appareil seulement</p><div class="chips"><button class="chip" id="lectsw" aria-pressed="${LECT.on()}">📖 Lecture sans micro</button></div><p class="note" style="text-align:left;margin:0">Des exercices de lecture sans micro, sans monstre ni déblocage. Ils ne changent rien à sa progression.</p>`:''}`;
   view().querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;let n=subs.includes(k)?subs.filter(x=>x!==k):[...subs,k];if(!n.length)return;store.set('devoirs.subjects',SUBJECTS.filter(x=>n.includes(x)));sfx('pop');draw()});
+  const ls=$('lectsw');if(ls)ls.onclick=()=>{LECT.toggle();sfx('pop');draw()};
   view().querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const l=b.dataset.l;let n=langs.includes(l)?langs.filter(x=>x!==l):[...langs,l];if(!n.length)return;store.set('devoirs.langs',LL.filter(x=>n.includes(x)));sfx('pop');draw()})};
  draw()}
 
@@ -4011,9 +4015,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.55.0";
+const APP_RELEASE="4.56.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612210053";
+const APP_VERSION="202612210121";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
