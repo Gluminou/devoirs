@@ -164,7 +164,7 @@ window.GEOQ = (() => {
     'entre-ind': between('ind', 'Quel océan est entre l\'Afrique et l\'Océanie ?'),
     grand: () => ({ say: 'Quel est le plus grand océan de la Terre ?', map: Object.assign({ oceans: true }, WORLD), choices: shuf(OCEANS.slice()), a: 'pac', fix: 'C\'est l\'océan Pacifique, le plus grand de tous.' })
   };
-  /* ---------- CE1: the world (4.56) ---------- */
+  /* ---------- CE1: the world (4.57) ---------- */
   const T = (say, choices, a, fix, labels, map) => () => ({ say, choices: shuf(choices.slice()), a, fix, labels, map });
   Object.assign(monde, {
     'fleuve-mer': T("Un fleuve, c'est un cours d'eau qui se jette…", ['mer', 'riv', 'lac'], 'mer', "Un fleuve se jette dans la mer ou dans l'océan.",
@@ -191,7 +191,7 @@ window.GEOQ = (() => {
     'ville-hk': T('Hong Kong est une très grande ville de quel continent ?', ['as', 'oc', 'eu'], 'as', 'Hong Kong est en Asie, au sud de la Chine.')
   });
 
-  /* ---------- CE2: France (4.56) ---------- */
+  /* ---------- CE2: France (4.57) ---------- */
   const FR = (feats, fhi) => ({ view: 'france', mode: 'plain', feats, fhi });
   const france = {
     guyane: () => ({ say: 'La Guyane est un morceau de la France. Elle est en orange. Sur quel continent est-elle ?', map: { view: 'world', mode: 'plain', hi: 'gf' },

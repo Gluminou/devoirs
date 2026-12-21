@@ -109,7 +109,7 @@ if (C.geo) {
           if (q.choices && new Set(q.choices).size !== q.choices.length) { bad.push(`${w2}: "${id}": two choices are the same`); break; }
           for (const c of q.choices || []) if (!(q.labels && q.labels[c]) && !G.names[c]) { bad.push(`${w2}: "${id}": no name for the choice "${c}"`); break; } } }
       return; }
-    // 4.56: places drawn on the map (geo.js GEO.feat); a level may bring only 2, the wrong answers come from the levels before
+    // 4.57: places drawn on the map (geo.js GEO.feat); a level may bring only 2, the wrong answers come from the levels before
     if (FK.includes(l.kind)) { for (const id of l.items || []) if (!(G.feat || {})[id] || !G.names[id]) bad.push(`${w2}: "${id}" is not a drawn place with a name in geo.js`);
       if (!Array.isArray(l.items) || l.items.length < 2) bad.push(`${w2}: needs at least 2 places`); return; }
     if (!Array.isArray(l.items) || l.items.length < (l.kind === 'flags' ? 4 : 3)) bad.push(`${w2}: needs at least ${l.kind === 'flags' ? 4 : 3} places (for the wrong answers)`);

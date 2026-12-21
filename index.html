@@ -3116,7 +3116,7 @@ const geoLevels=()=>((C.geo||{}).levels||[]).filter(l=>GKIND[l.kind]&&Array.isAr
    and capitals are not in it, Glums kept them as a bonus (geo.bonus): about 1 question in 5 in a Test, not counted in
    her class level. Bonus level b opens at geography level bonusAt(b), spread over the 30 levels of the 3 classes. */
 const GEO_PLAN=30, GBANK=k=>k==='ecole'||k==='monde'||k==='paysages'||k==='france';
-// 4.56: places drawn on top of the map (geo.js GEO.feat): cities, rivers, mountains, deserts, climate zones; the France ones on the France map
+// 4.57: places drawn on top of the map (geo.js GEO.feat): cities, rivers, mountains, deserts, climate zones; the France ones on the France map
 const FKIND={villes:'world',climats:'world',deserts:'world',fleuves:'world',montagnes:'world',agglos:'france',fleuvesfr:'france',massifs:'france'};
 const geoBonus=()=>((C.geo||{}).bonus||[]).filter(l=>GKIND[l.kind]&&Array.isArray(l.items)&&l.items.length);
 const bonusAt=b=>Math.round(b*GEO_PLAN/Math.max(1,geoBonus().length));
