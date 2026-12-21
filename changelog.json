@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.71.0",
+    "date": "2026-12-21",
+    "notes": [
+      "Version garçon : dans Mon personnage, « Je suis une fille / un garçon » accorde les textes, « Mon style » donne une robe ou un t-shirt et un short (16 ensembles assortis aux robes), 2 coupes courtes en plus (En brosse, Avec une mèche)"
+    ]
+  },
+  {
     "version": "4.70.0",
     "date": "2026-12-21",
     "notes": [
