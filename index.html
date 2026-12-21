@@ -1210,6 +1210,11 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .pdig>div{background:var(--bg);border-radius:12px;padding:8px 12px;font-size:14px}
 .pdig .psub{margin:0 0 4px}.pdig p{margin:0}.pdig ul{margin:0;padding-left:18px}.pdig li{margin:2px 0}.pdig small{color:var(--muted)}
 .pdig .pdw.low{box-shadow:inset 0 0 0 2px var(--bad)}.pdig .btn{margin-top:6px;font-size:14px;padding:6px 12px}
+/* PAR-05: the session timer (Réglages) and the pause screen */
+.pseance{justify-content:space-between}.pseance>span{flex:1 1 220px;font-weight:800}.pseance small{display:block;font-weight:400;color:var(--muted);margin-top:2px}
+.pseance select{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--paper);color:var(--ink)}
+.fcard.seance{margin:40px auto auto;align-items:center;text-align:center}.seance #seplus{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:8px}
+.seance #seplus small{font-weight:400;font-size:13px;opacity:.75}
 </style>
 </head>
 <body>
@@ -1768,6 +1773,8 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  if(SECTIONS[a]&&!isShown(a))return home();
  // parents' pages behind the parental gate (PAR-04); « Annuler » goes back home
  if(PARENT_PAGES.includes(a)&&!pgateOk()){pgateAsk(route,()=>go('#'));return}
+ // the session timer (PAR-05): time is up, the next screen she opens is the pause screen (not the parents' pages)
+ if(!PARENT_PAGES.includes(a)&&seanceUp()){companion('');seanceScreen();return}
  // her character in the corner wears the equipment of the category on screen
  companion(CATS[a]?a:'');
  if(a==='flash')b?flashDeck(b):flashMenu();
@@ -4877,7 +4884,8 @@ function parentsPanel(){const d0=new Date();d0.setDate(d0.getDate()-6);const fro
   <p class="psec">${tt('Réglages')}</p>
   <div class="pbtns">${SBX?'':`<button class="btn" data-go="#matieres">📚 ${tt('Choix des matières')}</button><button class="btn" data-go="#langue">🌍 ${tt('Choix de la langue')}</button><button class="btn" data-go="#sauvegardes">💾 ${tt('Restauration des sauvegardes')}</button>`}</div>
   <div class="pspeed"><label for="vspd">🔊 ${tt('Vitesse des voix')}</label><div class="pspr"><small>${tt('Plus lente')}</small><input type="range" id="vspd" min="0.7" max="1.3" step="0.1" value="${VSPD()}"><small>${tt('Plus rapide')}</small></div><button class="btn" id="vspdt">${tt('Écouter')}</button></div>
-  <label class="pspeed pchrono"><span>⏱ ${tt("Afficher le temps passé aujourd'hui")}<small>${tt("Un petit compteur sur tous les écrans, remis à zéro chaque jour. Il s'arrête quand personne ne touche l'écran.")}</small></span><input type="checkbox" class="pswitch" id="chronosw"${chronoOn()?' checked':''}></label>`}
+  <label class="pspeed pchrono"><span>⏱ ${tt("Afficher le temps passé aujourd'hui")}<small>${tt("Un petit compteur sur tous les écrans, remis à zéro chaque jour. Il s'arrête quand personne ne touche l'écran.")}</small></span><input type="checkbox" class="pswitch" id="chronosw"${chronoOn()?' checked':''}></label>
+  ${seanceSetting()}`}
 // « 3 sur 12 » on the home tiles
 const ofN=(n,m)=>tt('{n} sur {m}',{n,m});
 // singular or plural: French says « 0 test », English « 0 tests » (pl(n, singular, plural), both written with tt)
@@ -4919,6 +4927,7 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  view().querySelectorAll('[data-wake]').forEach(b=>b.onclick=()=>{store.set(b.dataset.wake,null);home()});
  view().querySelectorAll('[data-psort]').forEach(b=>b.onclick=()=>{store.set('devoirs-local.psort',b.dataset.psort);home()});
  {const c=$('chronosw');if(c)c.onchange=()=>{store.set(CHRONO_K,c.checked);chronoDraw()}} // PAR-17
+ seanceWire(); // PAR-05
  {const r=$('vspd'),say=()=>speak(tt('Bonjour ! Voici la vitesse de la voix.'),UI_VOICE,.9);if(r){r.onchange=()=>{store.set(VSPD_K,Math.round(+r.value*10)/10);say()};$('vspdt').onclick=say}} // SON-07
  const d=$('suivihome');if(d)d.addEventListener('toggle',()=>store.set(SUIVI_K(),d.open));
  pgateDetails(d); // PAR-04: an adult opens it (it reopens by itself only within the 15 minutes of an answered gate)
@@ -5634,6 +5643,39 @@ function adminScreen(){header(tt('Admin'),'#');
   <div class="pbtns one">${SBX?`<button class="btn main" id="sbxbtn">🚪 ${tt("Quitter l'essai du premier lancement")}</button>`:`<button class="btn main" id="sbxbtn">🧪 ${tt('Rejouer le premier lancement')}</button>`}</div>
   <p class="note">${tt("Un profil d'essai, vide, qui n'est pas synchronisé : la progression de l'enfant ne bouge pas.")}</p>`;
  $('sbxbtn').onclick=()=>SBX?sbxQuit():sbxStart()}
+/* ---------- PAR-05: session timer set by the parents ---------- */
+/* Glums' backlog (PAR-05, « minuteur de séance réglable par les parents »). Assumed (to confirm with Glums):
+   - in Espace parents › Réglages, « Minuteur de séance »: off, 10, 15, 20, 30 or 45 minutes (devoirs.minuteur, synced:
+     a parents' setting for all the devices);
+   - the time counts like the PAR-17 counter (25-chrono.js): only while the app is on screen and used, 3 minutes without a
+     touch = paused; it is kept on the device (devoirs-local.seance) and a session ends after 30 minutes away;
+   - two minutes before the end, Gribouille says so; when the time is up she is never stopped in the middle of something:
+     the next screen she opens (except the parents' pages) is a pause screen, where Gribouille says it is time for a break;
+   - « Encore 5 minutes » is for the parents, behind the parental gate (PAR-04).
+   Function declarations only: the home page (Espace parents) draws before this file runs. */
+const SEANCE_GAP=1800000; // keys written out in the functions: devoirs.minuteur (synced), devoirs-local.seance (this device)
+var seanceNow=null; // var: route() may ask seanceUp() before this file has run
+function seanceMin(){const m=+store.get('devoirs.minuteur',0);return [10,15,20,30,45].includes(m)?m:0}
+function seanceLoad(){const x=store.get('devoirs-local.seance',null)||{};seanceNow={s:+x.s||0,last:+x.last||0,plus:+x.plus||0,warn:!!x.warn};
+ if(Date.now()-seanceNow.last>1800000)seanceNow={s:0,last:0,plus:0,warn:false};return seanceNow}
+function seanceSave(){store.set('devoirs-local.seance',seanceNow)}
+function seanceLeft(){const m=seanceMin();if(!m)return Infinity;const x=seanceNow||seanceLoad();return (m+x.plus)*60-x.s}
+function seanceUp(){return seanceLeft()<=0}
+function seanceSays(){return {pause:tt("C'est l'heure de faire une pause ! Tu as bien travaillé. Reviens jouer un peu plus tard."),
+ soon:tt("Encore deux minutes, puis ce sera l'heure de faire une pause.")}}
+function seanceScreen(){const t=seanceSays().pause;
+ view().innerHTML=`<div class="fcard seance">${guideHTML(t,'cheer')}<button class="btn" id="seplus">🔒 ${tt('Encore 5 minutes')}<small>${tt('Pour les parents')}</small></button></div>`;
+ guideWire(view());setTimeout(()=>gSpeak(t),G_IN);
+ $('seplus').onclick=()=>pgateAsk(()=>{seanceLoad();seanceNow.plus=Math.max(seanceNow.plus,Math.ceil(seanceNow.s/60)-seanceMin())+5;seanceNow.warn=false;seanceSave();route()},()=>{})}
+// Réglages: the choice of the parents (drawn by parentsPanel, wired here)
+function seanceSetting(){const m=seanceMin();return `<label class="pspeed pseance"><span>⏳ ${tt('Minuteur de séance')}<small>${tt("Après ce temps passé dans l'app, Gribouille propose une pause. Il ne coupe jamais un combat en cours.")}</small></span>
+ <select id="seancesel">${[0,10,15,20,30,45].map(n=>`<option value="${n}"${n===m?' selected':''}>${n?tt('{n} min',{n}):tt('Désactivé')}</option>`).join('')}</select></label>`}
+function seanceWire(){const s=$('seancesel');if(s)s.onchange=()=>{store.set('devoirs.minuteur',+s.value);seanceLoad();seanceNow.plus=0;seanceNow.warn=false;seanceSave()}}
+seanceLoad();
+setInterval(()=>{if(document.visibilityState!=='visible'||!seanceMin())return;if(Date.now()-chronoSeen>=CHRONO_IDLE)return;
+ if(Date.now()-seanceNow.last>SEANCE_GAP)seanceNow={s:0,last:0,plus:0,warn:false};
+ seanceNow.s++;seanceNow.last=Date.now();if(seanceNow.s%10===0)seanceSave();
+ const left=seanceLeft();if(left<=120&&left>0&&!seanceNow.warn&&!battle){seanceNow.warn=true;seanceSave();guideTip(seanceSays().soon,null,'point')}},1000);
 </script>
 
 <script>

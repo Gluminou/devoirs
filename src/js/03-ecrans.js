@@ -57,6 +57,8 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  if(SECTIONS[a]&&!isShown(a))return home();
  // parents' pages behind the parental gate (PAR-04); « Annuler » goes back home
  if(PARENT_PAGES.includes(a)&&!pgateOk()){pgateAsk(route,()=>go('#'));return}
+ // the session timer (PAR-05): time is up, the next screen she opens is the pause screen (not the parents' pages)
+ if(!PARENT_PAGES.includes(a)&&seanceUp()){companion('');seanceScreen();return}
  // her character in the corner wears the equipment of the category on screen
  companion(CATS[a]?a:'');
  if(a==='flash')b?flashDeck(b):flashMenu();

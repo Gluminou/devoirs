@@ -1790,7 +1790,14 @@ window.I18N={
   "Point à travailler":"Point to work on",
   "Pas de monstre battu cette semaine.":"No monster beaten this week.",
   "Rien cette semaine.":"Nothing this week.",
-  "et {n} autres":"and {n} more"
+  "et {n} autres":"and {n} more",
+  "C'est l'heure de faire une pause ! Tu as bien travaillé. Reviens jouer un peu plus tard.":"Time for a break! You worked really well. Come back and play a little later.",
+  "Encore deux minutes, puis ce sera l'heure de faire une pause.":"Two more minutes, then it will be time for a break.",
+  "Encore 5 minutes":"5 more minutes",
+  "Minuteur de séance":"Session timer",
+  "Après ce temps passé dans l'app, Gribouille propose une pause. Il ne coupe jamais un combat en cours.":"After this much time in the app, Scribble suggests a break. He never stops a fight in the middle.",
+  "{n} min":"{n} min",
+  "Désactivé":"Off"
  },
  zh:{
   "La langue de l'app":"应用语言",
@@ -3551,7 +3558,14 @@ window.I18N={
   "Point à travailler":"需要加强的",
   "Pas de monstre battu cette semaine.":"本周没有打败怪兽。",
   "Rien cette semaine.":"本周还没有练习。",
-  "et {n} autres":"等{n}项"
+  "et {n} autres":"等{n}项",
+  "C'est l'heure de faire une pause ! Tu as bien travaillé. Reviens jouer un peu plus tard.":"该休息一下啦！你学得真棒。过一会儿再来玩吧。",
+  "Encore deux minutes, puis ce sera l'heure de faire une pause.":"还有两分钟，然后就该休息啦。",
+  "Encore 5 minutes":"再玩5分钟",
+  "Minuteur de séance":"学习计时器",
+  "Après ce temps passé dans l'app, Gribouille propose une pause. Il ne coupe jamais un combat en cours.":"在应用里玩了这么久以后，涂涂会提醒休息。正在进行的战斗不会被打断。",
+  "{n} min":"{n} 分钟",
+  "Désactivé":"关闭"
  }
 };
 // Place names by geo.js id (4.82): [name, with its article, « of » form, plural verb (1), capital]. French comes from
