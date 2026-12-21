@@ -533,7 +533,16 @@
     science: [[/*i18n*/'le jardin', jardin], [/*i18n*/'l\'espace', espace], [/*i18n*/'la vallée des dinosaures', dinos], [/*i18n*/'le laboratoire', labo]],
     // 4.80 Lecture: drawn by AI (newlook.js DEC); a simple sky and hills as the fallback
     lecture: [[/*i18n*/'le pays des contes', contes('#BFE3FF', '#86C26B', '🏰')], [/*i18n*/'la chambre des histoires du soir', contes('#3B2F6B', '#6D5BA8', '🌙')],
-      [/*i18n*/'le village des contes', contes('#FDE7C8', '#A3C46B', '🏡')], [/*i18n*/'le royaume dans les nuages', contes('#E0F2FE', '#FFFFFF', '☁️')]]
+      [/*i18n*/'le village des contes', contes('#FDE7C8', '#A3C46B', '🏡')], [/*i18n*/'le royaume dans les nuages', contes('#E0F2FE', '#FFFFFF', '☁️')]],
+    // Histoire (backlog CON-09): AI drawings to come (newlook.js DEC); the same simple sky and hills as the fallback
+    histoire: [[/*i18n*/'la grotte ornée', contes('#5B3A29', '#8B5E3C', '🔥')], [/*i18n*/'le forum romain', contes('#FDE7C8', '#D6C3A0', '🏛️')],
+      [/*i18n*/'la cour du château fort', contes('#BFDBFE', '#94A3B8', '🏰')], [/*i18n*/'le musée d\'histoire', contes('#F5F5F4', '#D6D3D1', '🏺')]],
+    // Orthographe (backlog CON-07): AI drawings to come
+    orthographe: [[/*i18n*/'la salle d\'écriture', contes('#EDE9FE', '#C4B5FD', '✍️')], [/*i18n*/'la grande bibliothèque', contes('#FDE7C8', '#B45309', '📚')],
+      [/*i18n*/'l\'atelier de calligraphie', contes('#FFF7ED', '#FDBA74', '🖋️')], [/*i18n*/'la forêt des plumes', contes('#E0F2FE', '#86C26B', '🪶')]],
+    // Grammaire (backlog CON-44): AI drawings to come
+    grammaire: [[/*i18n*/'le bureau de l\'inspecteur', contes('#CCFBF1', '#C2A878', '🔍')], [/*i18n*/'la rue des enquêtes', contes('#E0E7FF', '#94A3B8', '🏙️')],
+      [/*i18n*/'la bibliothèque aux secrets', contes('#FDE7C8', '#8A5A2B', '📚')], [/*i18n*/'le grenier mystérieux', contes('#F5F5F4', '#A8A29E', '🕯️')]]
   };
   window.decorStill = s => String(s).replace(ANIM, '');
   window.DECOR_BLANK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#fff"/></svg>';

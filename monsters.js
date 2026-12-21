@@ -196,6 +196,12 @@ const NAMES2={
   '音节怪 (yīnjié guài)','部首兽 (bùshǒu shòu)','生字龙 (shēngzì lóng)','手风琴怪 (shǒufēngqín guài)','押韵怪 (yāyùn guài)','字母兽 (zìmǔ shòu)','涂鸦怪 (túyā guài)','橡皮怪 (xiàngpí guài)','词语迷 (cíyǔ mí)','语法将军 (yǔfǎ jiāngjūn)',
   '元音怪 (yuányīn guài)','辅音怪 (fǔyīn guài)','标点兽 (biāodiǎn shòu)','横线怪 (héngxiàn guài)','引号怪 (yǐnhào guài)','段落怪 (duànluò guài)','写字龙 (xiězì lóng)','大嗓门 (dà sǎngmén)','吵翻天 (chǎo fāntiān)','汉字司令 (hànzì sīlìng)',
   '叮叮当 (dīngdīngdāng)','轰隆隆 (hōnglōnglōng)','大话精 (dàhuà jīng)','错别字王 (cuòbiézì wáng)','听写魔王 (tīngxiě mówáng)','雷声怪 (léishēng guài)','喧闹公爵 (xuānnào gōngjué)','汉字皇帝 (hànzì huángdì)']};
+// Histoire (backlog CON-09)
+NAMES2.histoire=['Silexou','Coquillou','Ossoufou','Mammouchou','Peinturlou','Menhirou','Dolmenor','Amphoron','Mosaïquor','Capitaine Parchemin','Lampador','Sandalor','Tunicor','Gladiatroll','Colisor','Légionor','Catapultor','Bouclior','Gaulophage','Général Centurion','Blasonor','Écuyor','Herseor','Armurix','Donjonor','Gargouillor','Pont-Levisor','Chevalor Noir','Dragonnier','Amiral Bombarde','Fantômanoir','Roi Sablier','Chronophage','Oubliettor','Spectre des Siècles','Grimoiror','Duc du Passé','Empereur Chronos'];
+// Orthographe (backlog CON-07)
+NAMES2.orthographe=['Pâtou','Gribouilleur','Mélangeot','Inversor','Oublitou','Lettrou','Doublor','Muettou','Cédillor','Capitaine Rature','Pointillou','Virgulor','Apostrophor','Trémator','Circonflor','Homophor','Pluriel Farceur','Syllabor','Barbouilleur','Amiral Pâté','Encrapod','Plumor','Taillecrayon','Papivore','Gommeur Fou','Effaçor','Encreur Masqué','Graphomane','Lexicor','Grand Ratureur','Calligrafou','Orthogrogne','Accordéor','Conjugor','Spectre des Fautes','Bibliothor','Duc du Dictionnaire','Empereur Alphabet'];
+// Grammaire (backlog CON-44)
+NAMES2.grammaire=['Mélimot','Désordou','Majuscou','Interrogou','Exclamor','Nepasou','Nomou','Propror','Déterminor','Inspecteur Virgule','Groupinou','Complétor','Genrix','Nombrix','Accordou','Présentor','Futurix','Imparfaitou','Passécompor','Commissaire Point','Infinitor','Radicor','Terminor','Impératou','Guillemor','Jamaisor','Adverbix','Invariablor','Pluraux','Fémininor','Faisor','Allor','Disor','Venor','Spectre des Temps','Voyor','Duc de la Phrase','Empereur Verbe'];
 NAMES2.fr=NAMES2.dictee;
 
 const COUNT=38;

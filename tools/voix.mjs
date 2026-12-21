@@ -64,8 +64,10 @@ list.push(...await page.evaluate(({ NMAX, PMAX, first }) => {
       for (const w of String(it).split(/\s+/)) add(lang, plain(w).replace(/[^\p{L}'’-]/gu, '')); } }
   }
   // science: question, answer + reason, each choice
-  for (const Q of sQs()) { const q = makeSci({ id: Q.id, s: 1 }); if (!q) continue;
-    add(V, q.say); add(V, q.fix); q.choices.forEach(c => add(V, cap(q.labels[c]))); }
+  // 4.112: every subject of questions with choices (science, histoire, orthographe); a spelling question is said with
+  // its word (q.voice) and its choices are never said (q.noHear: they sound the same)
+  for (const cat of (typeof QCM_CATS !== 'undefined' ? QCM_CATS : ['science'])) for (const Q of sQs(cat)) { const q = makeSci({ id: Q.id, s: 1 }, cat); if (!q) continue;
+    add(V, q.voice || q.say); add(V, q.fix); if (!q.noHear) q.choices.forEach(c => add(V, cap(q.labels[c]))); }
   // geography: every place in every form, and every name that can be a choice
   const ids = new Set(['eu', 'as', 'af', 'am', 'oc']);
   for (const l of (typeof geoAll === 'function' ? geoAll() : geoLevels())) for (const id of l.items) { if (!GBANK(l.kind)) ids.add(id);

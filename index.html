@@ -476,6 +476,7 @@ body{padding-bottom:150px}
 .gchoices.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(760px,100%);margin:0 auto}.gchoices.grid2 .gopt{min-width:0}.gchoices.grid2 .gc{flex:1;min-width:0;justify-content:center;text-align:center;font-size:clamp(16px,4.2vw,22px);overflow-wrap:anywhere}.gchoices.grid2 .hear{width:clamp(44px,10vw,60px);font-size:clamp(20px,5vw,28px)}
 .gopt .hear{width:60px;min-height:60px;border-radius:16px;border:2px solid var(--line);background:var(--bg);font-size:28px;display:grid;place-items:center;padding:0}
 .gopt .hear:active{transform:scale(.95)}
+.gopt.noear .gc{font-size:clamp(20px,5vw,30px);letter-spacing:.02em;justify-content:center}
 .item.ex .tx{min-width:0}.item.ex .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item.ex .tx small{display:block;white-space:nowrap}
 .wakebox{border:3px solid #7C6CF0;background:color-mix(in srgb,#7C6CF0 13%,var(--bg));border-radius:24px;padding:12px;display:flex;flex-direction:column;gap:10px;margin:4px 0 8px;box-shadow:0 6px 18px color-mix(in srgb,#7C6CF0 25%,transparent)}
 .wakehead{display:flex;align-items:center;gap:12px}.wakehead>div:last-child{min-width:0}.wakehead b{display:block;font-family:var(--display);font-size:22px;font-weight:600;line-height:1.15}.wakehead small{display:block;font-size:15px;font-weight:700;color:var(--muted);margin-top:2px}
@@ -504,7 +505,7 @@ details.results:not([open]){padding-bottom:16px}
 .reveal .goldrays{background:repeating-conic-gradient(rgba(255,200,60,.35) 0 10deg,transparent 10deg 20deg)}
 
 /* v3: category pages, Mon personnage, parents */
-:root{--t-science:#B8338A;--t-perso:#C2508A}
+:root{--t-science:#B8338A;--t-perso:#C2508A;--t-histoire:#A0522D;--t-orthographe:#7B4FD8;--t-grammaire:#0F766E}
 .cathero{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .cathero .mascot{width:clamp(170px,36vw,240px)}
 .catline{margin:0;font-family:var(--display);font-weight:600;font-size:clamp(20px,4.5vw,26px)}
@@ -1178,6 +1179,12 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
  .hp2 .tiles.coll .tile:nth-child(n+5),.hp3 .tiles.coll .tile:nth-child(-n+4){display:none}
  .hpage .tiles.acts,.hpage .tiles.coll{grid-template-columns:repeat(2,minmax(0,1fr))}.hpage .tiles.acts .tile{min-height:80px}
  .htabs button{font-size:15px}.hgo{width:60px;height:60px}.hgo svg{width:36px;height:36px}}
+/* 4.112: seven or eight subjects on a phone: the activity tiles get flatter (icon beside the name) so the page still fits */
+@media (max-width:600px){.hpage .tiles.acts:has(>.tile:nth-child(7)){gap:10px}
+ .hpage .tiles.acts:has(>.tile:nth-child(7)) .tile{min-height:62px;flex-direction:row;align-items:center;justify-content:flex-start;padding:10px 12px;gap:8px}
+ .hpage .tiles.acts:has(>.tile:nth-child(7)) .tile .ic{font-size:30px}.hpage .tiles.acts:has(>.tile:nth-child(7)) .tile .ic svg{width:34px;height:34px}
+ .hpage .tiles.acts:has(>.tile:nth-child(7)) .tile>span:last-child{align-self:center;min-width:0}
+ .hpage .tiles.acts:has(>.tile:nth-child(7)) .tile b{display:block;white-space:normal;font-size:15px;line-height:1.1;hyphens:auto}}
 
 /* PAR-17: the time spent today, on every screen (switch in Espace parents) */
 #chrono{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px);z-index:40;pointer-events:none;
@@ -1713,14 +1720,30 @@ function go(h){if(location.hash===h||(h===''&&!location.hash))route();else locat
 let leave=null;
 // Which sections show on the home page: content.json "sections" (all of them when it is missing).
 const SECTIONS={flash:['✏️',tt('Mots'),tt('Écouter et écrire'),'--t-flash'],dictee:['🔢',tt('Dictée des nombres'),tt('Exercice et test'),'--t-dictee'],
- lecture:['📖',tt('Lecture'),tt('Exercice et test'),'--t-lecture'],maths:['🪄',tt('Mathématiques'),tt('Exercice et test'),'--t-maths'],geo:['🌍',tt('Géographie'),tt('Exercice et test'),'--t-geo'],science:['🔬',tt('Science'),tt('Exercice et test'),'--t-science']};
+ lecture:['📖',tt('Lecture'),tt('Exercice et test'),'--t-lecture'],maths:['🪄',tt('Mathématiques'),tt('Exercice et test'),'--t-maths'],geo:['🌍',tt('Géographie'),tt('Exercice et test'),'--t-geo'],science:['🔬',tt('Science'),tt('Exercice et test'),'--t-science'],
+ histoire:['🏰',tt('Histoire'),tt('Exercice et test'),'--t-histoire'],
+ orthographe:['✍️',tt('Orthographe'),tt('Exercice et test'),'--t-orthographe'],
+ grammaire:['🔍',tt('Grammaire'),tt('Exercice et test'),'--t-grammaire']};
 // Parents choose the subjects (Glums 2026-12-20, first launch and Espace parents): devoirs.subjects, when set, keeps
 // only those; Chloé has no such key and keeps them all. Hiding a subject erases nothing.
-const SUBJECTS=['dictee','lecture','maths','geo','science'];
+const SUBJECTS=['dictee','lecture','maths','geo','science','histoire','orthographe','grammaire'];
 // 4.80: Lecture (lecture.js) is a subject like the others, after the dictation, even when content.json does not list it yet.
 const shown=()=>shown0();
-const shown0=()=>{let base=Array.isArray(C.sections)?C.sections.filter(k=>SECTIONS[k]):Object.keys(SECTIONS),p=store.get('devoirs.subjects',null);
+// the sections the content and the app language offer, before the parents' choice (subjectsAvail: the chips of the parents)
+const shownBase=()=>{let base=Array.isArray(C.sections)?C.sections.filter(k=>SECTIONS[k]):Object.keys(SECTIONS);
  if(!window.LECT)base=base.filter(k=>k!=='lecture');else if(!base.includes('lecture')){const i=base.indexOf('dictee');base=[...base];base.splice(i<0?0:i+1,0,'lecture')}
+ // Histoire (backlog CON-09): shown only once content.json has its questions (C.histoire), after the science; French app
+ // only for now (the questions follow the French programme; England and China have their own, open question)
+ if(UIL!=='fr'||!(C.histoire&&(C.histoire.questions||[]).length))base=base.filter(k=>k!=='histoire');else if(!base.includes('histoire'))base=[...base,'histoire'];
+ // Orthographe (backlog CON-07, CON-21): shown once content.json has questions for the app language (French words and
+ // grammar, English tricky words); none in Mandarin for now
+ if(!sQs('orthographe').length)base=base.filter(k=>k!=='orthographe');else if(!base.includes('orthographe'))base=[...base,'orthographe'];
+ // Grammaire (backlog CON-44, Glums: a subject from CE1): French only, shown in CE1 and CE2, or once Orthographe reaches the CE1
+ const gOpen=UIL==='fr'&&sQs('grammaire').length&&(String(store.get('devoirs.grade','')||'CP')!=='CP'||level('orthographe')>=14);
+ if(!gOpen)base=base.filter(k=>k!=='grammaire');else if(!base.includes('grammaire'))base=[...base,'grammaire'];
+ return base};
+const subjectsAvail=()=>{const b=shownBase();return SUBJECTS.filter(k=>b.includes(k))};
+const shown0=()=>{const base=shownBase(),p=store.get('devoirs.subjects',null);
  if(!Array.isArray(p))return base;const l=base.filter(k=>!SUBJECTS.includes(k)||p.includes(k));return l.some(k=>SUBJECTS.includes(k))?l:base};
 const isShown=k=>shown().includes(k);
 function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;if(battle&&!battle.dead)track(battle.trial?'essai_quitte':'test_quitte',{c:battle.cat,l:battle.lang,n:battle.L});battle=null;arenaStop();
@@ -1746,6 +1769,9 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  else if(a==='maths')b?maths(b,c):catHome('maths');
  else if(a==='geo')b?geo(b,c):catHome('geo');
  else if(a==='science')science(b,c);
+ else if(a==='histoire')histoire(b,c);
+ else if(a==='orthographe')orthographe(b,c);
+ else if(a==='grammaire')grammaire(b,c);
  else if(a==='parents')parentsDictee();
  else if(a==='perso')persoScreen();
  else if(a==='album')albumScreen(b);
@@ -1918,15 +1944,21 @@ const ENSEMBLES={maths:[tt("l'ensemble étoilé"),tt("l'ensemble clair de lune")
  dictee:[tt("l'ensemble trench de reporter"),tt("l'ensemble à notes de musique"),tt("l'ensemble papier journal"),tt("l'ensemble micro d'or")],
  geo:[tt("l'ensemble safari"),tt("l'ensemble de la jungle"),tt("l'ensemble des mers"),tt("l'ensemble des neiges")],
  science:[tt("l'ensemble à molécules"),tt("l'ensemble fleuri du jardin"),tt("la combinaison spatiale"),tt("l'ensemble arc-en-ciel du prisme")],
- lecture:[tt("l'ensemble de conteur"),tt("l'ensemble de prince des contes")]};
+ lecture:[tt("l'ensemble de conteur"),tt("l'ensemble de prince des contes")],
+ histoire:[tt("l'ensemble romain"),tt("l'ensemble de chevalier")],
+ orthographe:[tt("l'ensemble d'écrivain"),tt("l'ensemble de scribe")],
+ grammaire:[tt("l'ensemble de détective"),tt("l'ensemble d'inspecteur")]};
 const MASC={'le chapeau de magicienne':tt('le chapeau de magicien'),"le chapeau d'exploratrice":tt("le chapeau d'explorateur"),'le tablier de jardinière':tt('le tablier de jardinier'),
  'la robe de grande magicienne':tt('la robe de grand magicien'),'magicienne des nombres':tt('magicien des nombres'),'exploratrice':tt('explorateur'),
- 'le gilet de conteuse':tt('le gilet de conteur'),'conteuse':tt('conteur')};
+ 'le gilet de conteuse':tt('le gilet de conteur'),'conteuse':tt('conteur'),'écrivaine':tt('écrivain')};
 const masc=n=>boy()&&MASC[n]||n;
 // names to SHOW (EQUIP and ROBES names stay the keys of the drawings)
 const itemName=(c,j)=>tc(masc(EQUIP[c][j][0])),robeName=(c,j)=>shortsOn()?ENSEMBLES[c][j]:tc(masc(ROBES[c][j][0])),heroOf=c=>masc(CATS[c].hero),shoeName=(c,j)=>tc(SHOES[c][j][0]);
 const CATS={dictee:{name:tt('Dictée des nombres'),hero:tt('reporter'),icon:'🔢',hue:182},maths:{name:tt('Mathématiques'),hero:tt('magicienne des nombres'),icon:'🪄',hue:268},geo:{name:tt('Géographie'),hero:tt('exploratrice'),icon:'🌍',hue:132},science:{name:tt('Science'),hero:tt('scientifique'),icon:'🔬',hue:95},
- lecture:{name:tt('Lecture'),hero:tt('conteuse'),icon:'📖',hue:172}};
+ lecture:{name:tt('Lecture'),hero:tt('conteuse'),icon:'📖',hue:172},
+ histoire:{name:tt('Histoire'),hero:tt('archéologue'),icon:'🏰',hue:25},
+ orthographe:{name:tt('Orthographe'),hero:tt('écrivaine'),icon:'✍️',hue:265},
+ grammaire:{name:tt('Grammaire'),hero:tt('détective'),icon:'🔍',hue:175}};
 // Equipment: [name, layer, drawing]. Layers: back (behind her), body (over the outfit), neck, head, face, rhand, lhand.
 // Accessories in the order she wins them in each category (A0..A6; A6, for the eyes, added in 4.4). Since 4.3 the order spreads the places: the same victory
 // dresses a different place in each category and two accessories in a row never go to the same place.
@@ -1991,7 +2023,47 @@ const EQUIP={
   [/*i18n*/'la lanterne des histoires','lhand','<g><path d="M28 92 V88" stroke="#2A2340" stroke-width="1.6"/><path d="M22 96 L34 96 L32 92 L24 92 Z" fill="#92400E" stroke="#2A2340" stroke-width="1.4"/><rect x="21" y="96" width="14" height="16" rx="2" fill="#FDE68A" stroke="#2A2340" stroke-width="1.6"/><path d="M28 99 q-3 5 0 9 q3 -4 0 -9Z" fill="#F97316"/><rect x="20" y="112" width="16" height="4" rx="1.5" fill="#92400E" stroke="#2A2340" stroke-width="1.4"/></g>'],
   [/*i18n*/'la couronne de fleurs','head','<g><path d="M40 40 Q60 32 80 40" stroke="#16A34A" stroke-width="3" fill="none"/><circle cx="44" cy="38" r="4" fill="#F472B6" stroke="#2A2340" stroke-width="1.2"/><circle cx="52" cy="35" r="4" fill="#FDE047" stroke="#2A2340" stroke-width="1.2"/><circle cx="60" cy="34" r="4.4" fill="#60A5FA" stroke="#2A2340" stroke-width="1.2"/><circle cx="68" cy="35" r="4" fill="#FDE047" stroke="#2A2340" stroke-width="1.2"/><circle cx="76" cy="38" r="4" fill="#F472B6" stroke="#2A2340" stroke-width="1.2"/></g>'],
   [/*i18n*/'la clé dorée','rhand','<g transform="rotate(30 90 116)"><circle cx="90" cy="88" r="6" fill="none" stroke="#2A2340" stroke-width="4.5"/><circle cx="90" cy="88" r="6" fill="none" stroke="#FACC15" stroke-width="2.6"/><rect x="88.5" y="94" width="3.2" height="26" fill="#FACC15" stroke="#2A2340" stroke-width="1.2"/><path d="M91.5 112 h5 M91.5 117 h4" stroke="#2A2340" stroke-width="2.6"/></g>'],
-  [/*i18n*/'le sac-livre','back','<g><rect x="36" y="80" width="48" height="42" rx="6" fill="#2563EB" stroke="#2A2340" stroke-width="2"/><rect x="38" y="80" width="5" height="42" fill="#1E3A8A"/></g>','<g fill="none" stroke-linecap="round"><path d="M46 87 Q43 102 45 121 M74 87 Q77 102 75 121" stroke="#2A2340" stroke-width="6"/><path d="M46 87 Q43 102 45 121 M74 87 Q77 102 75 121" stroke="#1E3A8A" stroke-width="3.6"/></g>']]};
+  [/*i18n*/'le sac-livre','back','<g><rect x="36" y="80" width="48" height="42" rx="6" fill="#2563EB" stroke="#2A2340" stroke-width="2"/><rect x="38" y="80" width="5" height="42" fill="#1E3A8A"/></g>','<g fill="none" stroke-linecap="round"><path d="M46 87 Q43 102 45 121 M74 87 Q77 102 75 121" stroke="#2A2340" stroke-width="6"/><path d="M46 87 Q43 102 45 121 M74 87 Q77 102 75 121" stroke="#1E3A8A" stroke-width="3.6"/></g>']],
+ // Histoire (backlog CON-09, places A0..A10: neck, face, body, back, body, rhand, head, back, lhand, face, head). The AI
+ // drawings (newlook.js) will be what she sees; these code drawings are the fallback.
+ histoire:[
+  [/*i18n*/'le collier de coquillages','neck','<g><path d="M49 88 Q60 100 71 88" stroke="#92400E" stroke-width="1.6" fill="none"/><path d="M52 96 q-3 -4 0 -6 q3 2 0 6Z" fill="#FDE7D6" stroke="#2A2340" stroke-width="1"/><path d="M56 99 q-3 -4 0 -6 q3 2 0 6Z" fill="#FDE7D6" stroke="#2A2340" stroke-width="1"/><path d="M60 101 q-3 -4 0 -6 q3 2 0 6Z" fill="#FDE7D6" stroke="#2A2340" stroke-width="1"/><path d="M64 99 q-3 -4 0 -6 q3 2 0 6Z" fill="#FDE7D6" stroke="#2A2340" stroke-width="1"/><path d="M68 96 q-3 -4 0 -6 q3 2 0 6Z" fill="#FDE7D6" stroke="#2A2340" stroke-width="1"/></g>'],
+  [/*i18n*/'les lunettes d\'archéologue','face','<g><rect x="43" y="54" width="15" height="12" rx="4" fill="#BAE6FD" fill-opacity=".45" stroke="#78350F" stroke-width="2.4"/><rect x="62" y="54" width="15" height="12" rx="4" fill="#BAE6FD" fill-opacity=".45" stroke="#78350F" stroke-width="2.4"/><path d="M58 59 h4" stroke="#78350F" stroke-width="2.4"/><path d="M43 59 L36 57 M77 59 L84 57" stroke="#78350F" stroke-width="2.4"/></g>'],
+  [/*i18n*/'le gilet de fouilles','body','<g><path d="M42 91 L38 121 L55 121 L57 93 Z M78 91 L82 121 L65 121 L63 93 Z" fill="#A3A36B" stroke="#4D4D2A" stroke-width="1.2" stroke-linejoin="round"/><rect x="42" y="103" width="10" height="8" rx="1" fill="#8A8A55" stroke="#4D4D2A" stroke-width="1"/><rect x="68" y="103" width="10" height="8" rx="1" fill="#8A8A55" stroke="#4D4D2A" stroke-width="1"/></g>'],
+  [/*i18n*/'la cape de chevalier','back','<g><path d="M42 88 L26 142 Q60 150 94 142 L78 88 Z" fill="#1D4ED8" stroke="#2A2340" stroke-width="2"/><path d="M60 112 l4 8 -4 8 -4 -8Z" fill="#FDE047" stroke="#2A2340" stroke-width="1"/></g>','<g><circle cx="45" cy="89" r="2.6" fill="#FDE047" stroke="#2A2340" stroke-width="1"/><circle cx="75" cy="89" r="2.6" fill="#FDE047" stroke="#2A2340" stroke-width="1"/></g>'],
+  [/*i18n*/'la cuirasse romaine','body','<g><path d="M41 92 Q60 98 79 92 L81 116 Q60 122 39 116 Z" fill="#D97706" stroke="#2A2340" stroke-width="1.6" stroke-linejoin="round"/><path d="M44 101 Q60 106 76 101 M43 109 Q60 114 77 109" stroke="#92400E" stroke-width="1.6" fill="none"/></g>'],
+  [/*i18n*/'le pinceau de fouilles','rhand','<g transform="rotate(28 90 116)"><rect x="88.5" y="90" width="3.2" height="30" rx="1.2" fill="#B45309" stroke="#2A2340" stroke-width="1.2"/><rect x="87.5" y="86" width="5.2" height="5" fill="#9CA3AF" stroke="#2A2340" stroke-width="1"/><path d="M87 86 Q86 78 90 74 Q94 78 93 86Z" fill="#F5DEB3" stroke="#2A2340" stroke-width="1.2"/></g>'],
+  [/*i18n*/'le casque romain','head','<g><path d="M38 44 Q38 18 60 16 Q82 18 82 44 L76 44 Q74 26 60 25 Q46 26 44 44 Z" fill="#D4D4D8" stroke="#2A2340" stroke-width="2" stroke-linejoin="round"/><path d="M48 18 Q60 0 72 18" fill="#DC2626" stroke="#2A2340" stroke-width="1.6"/><path d="M38 44 L36 56 L44 54 L44 44 M82 44 L84 56 L76 54 L76 44" fill="#A1A1AA" stroke="#2A2340" stroke-width="1.6" stroke-linejoin="round"/></g>'],
+  [/*i18n*/'le carquois','back','<g transform="rotate(20 60 100)"><rect x="70" y="72" width="12" height="42" rx="4" fill="#92400E" stroke="#2A2340" stroke-width="2"/><path d="M73 72 V60 M76 72 V58 M79 72 V61" stroke="#78350F" stroke-width="1.4"/><path d="M71 60 l2 -4 2 4 M74 58 l2 -4 2 4 M77 61 l2 -4 2 4" fill="#F5F5F4" stroke="#2A2340" stroke-width="1"/></g>','<g><path d="M46 87 L76 118" stroke="#2A2340" stroke-width="5" stroke-linecap="round"/><path d="M46 87 L76 118" stroke="#78350F" stroke-width="3" stroke-linecap="round"/></g>'],
+  [/*i18n*/'le bouclier','lhand','<g><path d="M16 94 H40 V106 Q40 118 28 124 Q16 118 16 106 Z" fill="#B91C1C" stroke="#2A2340" stroke-width="1.8" stroke-linejoin="round"/><path d="M28 96 V121 M18 106 H38" stroke="#FDE047" stroke-width="2.4"/></g>'],
+  [/*i18n*/'les peintures préhistoriques','face','<g opacity=".85"><path d="M42 66 h7 M42 70 h7" stroke="#B45309" stroke-width="2" stroke-linecap="round"/><path d="M71 66 h7 M71 70 h7" stroke="#B45309" stroke-width="2" stroke-linecap="round"/><circle cx="60" cy="47" r="1.8" fill="#DC2626"/></g>'],
+  [/*i18n*/'la couronne royale','head','<g><path d="M43 40 L41 24 L51 31 L60 18 L69 31 L79 24 L77 40 Q60 44 43 40 Z" fill="#FACC15" stroke="#2A2340" stroke-width="1.8" stroke-linejoin="round"/><circle cx="60" cy="33" r="2.6" fill="#DC2626" stroke="#2A2340" stroke-width="1"/><circle cx="50" cy="35" r="2" fill="#2563EB" stroke="#2A2340" stroke-width="1"/><circle cx="70" cy="35" r="2" fill="#16A34A" stroke="#2A2340" stroke-width="1"/><path d="M44 38 Q60 41 76 38" stroke="#D9A514" stroke-width="2" fill="none"/></g>']],
+ // Orthographe (backlog CON-07, same places as Histoire). AI drawings to come (newlook.js); these code drawings are the fallback.
+ orthographe:[
+  [/*i18n*/'le foulard à pois d\'encre','neck','<g><path d="M46 88 Q60 98 74 88 L72 94 Q60 103 48 94 Z" fill="#7B4FD8" stroke="#2A2340" stroke-width="1.6" stroke-linejoin="round"/><path d="M60 96 L54 110 L62 108 Z" fill="#7B4FD8" stroke="#2A2340" stroke-width="1.4" stroke-linejoin="round"/><circle cx="54" cy="93" r="1.4" fill="#1E1B4B"/><circle cx="64" cy="95" r="1.4" fill="#1E1B4B"/><circle cx="69" cy="91" r="1.2" fill="#1E1B4B"/></g>'],
+  [/*i18n*/'les lunettes rondes de lecture','face','<g><circle cx="51" cy="60" r="7" fill="#E0E7FF" fill-opacity=".4" stroke="#4C1D95" stroke-width="2.2"/><circle cx="69" cy="60" r="7" fill="#E0E7FF" fill-opacity=".4" stroke="#4C1D95" stroke-width="2.2"/><path d="M58 59 h4 M44 59 L37 57 M76 59 L83 57" stroke="#4C1D95" stroke-width="2.2"/></g>'],
+  [/*i18n*/'le tablier taché d\'encre','body','<g><path d="M44 92 H76 L79 124 H41 Z" fill="#F5F5F4" stroke="#2A2340" stroke-width="1.6" stroke-linejoin="round"/><circle cx="52" cy="104" r="3" fill="#1E3A8A"/><circle cx="68" cy="113" r="2.4" fill="#7B4FD8"/><circle cx="62" cy="99" r="1.6" fill="#1E3A8A"/><rect x="53" y="110" width="12" height="8" rx="1" fill="#E7E5E4" stroke="#2A2340" stroke-width="1"/></g>'],
+  [/*i18n*/'les ailes de plume','back','<g><path d="M44 92 Q20 80 14 104 Q26 102 30 110 Q38 104 46 106 Z" fill="#FFFFFF" stroke="#2A2340" stroke-width="1.8" stroke-linejoin="round"/><path d="M76 92 Q100 80 106 104 Q94 102 90 110 Q82 104 74 106 Z" fill="#FFFFFF" stroke="#2A2340" stroke-width="1.8" stroke-linejoin="round"/><path d="M22 98 Q32 96 42 100 M98 98 Q88 96 78 100" stroke="#C4B5FD" stroke-width="1.6" fill="none"/></g>'],
+  [/*i18n*/'le gilet d\'écrivain','body','<g><path d="M42 91 L38 121 L55 121 L57 93 Z M78 91 L82 121 L65 121 L63 93 Z" fill="#4C1D95" stroke="#2A2340" stroke-width="1.2" stroke-linejoin="round"/><circle cx="52" cy="104" r="1.6" fill="#FDE047"/><circle cx="52" cy="112" r="1.6" fill="#FDE047"/><path d="M70 100 l3 -8" stroke="#FDE047" stroke-width="1.6"/></g>'],
+  [/*i18n*/'la plume d\'oie','rhand','<g transform="rotate(24 90 116)"><path d="M90 120 L90 96" stroke="#2A2340" stroke-width="1.6"/><path d="M90 98 Q80 84 88 66 Q98 80 90 98 Z" fill="#FFFFFF" stroke="#2A2340" stroke-width="1.4" stroke-linejoin="round"/><path d="M89 92 Q86 82 88 72" stroke="#C4B5FD" stroke-width="1.2" fill="none"/><path d="M89 120 l1 5 1 -5" fill="#1E1B4B"/></g>'],
+  [/*i18n*/'le béret d\'artiste','head','<g><ellipse cx="60" cy="30" rx="24" ry="9" fill="#7B4FD8" stroke="#2A2340" stroke-width="2"/><path d="M38 32 Q60 40 82 32" stroke="#2A2340" stroke-width="1.6" fill="none"/><path d="M60 21 v-5" stroke="#2A2340" stroke-width="2.4" stroke-linecap="round"/></g>'],
+  [/*i18n*/'le cartable magique','back','<g><rect x="36" y="80" width="48" height="40" rx="6" fill="#7B4FD8" stroke="#2A2340" stroke-width="2"/><path d="M36 92 H84" stroke="#2A2340" stroke-width="1.6"/><rect x="56" y="89" width="8" height="7" rx="1.5" fill="#FDE047" stroke="#2A2340" stroke-width="1"/></g>','<g fill="none" stroke-linecap="round"><path d="M46 87 Q43 102 45 121 M74 87 Q77 102 75 121" stroke="#2A2340" stroke-width="6"/><path d="M46 87 Q43 102 45 121 M74 87 Q77 102 75 121" stroke="#4C1D95" stroke-width="3.6"/></g>'],
+  [/*i18n*/'l\'encrier','lhand','<g><path d="M19 102 H37 V118 Q37 122 33 122 H23 Q19 122 19 118 Z" fill="#1E3A8A" stroke="#2A2340" stroke-width="1.8" stroke-linejoin="round"/><rect x="23" y="96" width="10" height="6" rx="1" fill="#475569" stroke="#2A2340" stroke-width="1.4"/><path d="M23 106 Q28 104 33 106" stroke="#93C5FD" stroke-width="1.4" fill="none"/></g>'],
+  [/*i18n*/'la moustache à l\'encre','face','<g><path d="M60 72 Q54 66 47 70 Q51 76 60 73 Q69 76 73 70 Q66 66 60 72 Z" fill="#1E1B4B" opacity=".9"/></g>'],
+  [/*i18n*/'la couronne de plumes','head','<g><path d="M42 40 Q60 44 78 40" stroke="#4C1D95" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M46 39 Q40 24 47 14 Q52 26 50 39Z M58 38 Q54 20 60 8 Q66 20 62 38Z M70 39 Q68 24 73 14 Q80 24 74 39Z" fill="#FFFFFF" stroke="#2A2340" stroke-width="1.4" stroke-linejoin="round"/><path d="M60 12 V36 M47 18 L49 36 M73 18 L71 36" stroke="#C4B5FD" stroke-width="1"/></g>']],
+ // Grammaire (backlog CON-44, same places as Histoire): AI drawings to come (newlook.js); these code drawings are the fallback.
+ grammaire:[
+  [/*i18n*/'le nœud papillon à carreaux','neck','<g><path d="M60 92 L48 86 L48 98 Z M60 92 L72 86 L72 98 Z" fill="#0F766E" stroke="#2A2340" stroke-width="1.6" stroke-linejoin="round"/><path d="M52 88 V96 M68 88 V96" stroke="#99F6E4" stroke-width="1.2"/><circle cx="60" cy="92" r="3" fill="#134E4A" stroke="#2A2340" stroke-width="1.2"/></g>'],
+  [/*i18n*/'le monocle','face','<g><circle cx="69" cy="60" r="7.5" fill="#E0F2FE" fill-opacity=".45" stroke="#B45309" stroke-width="2.4"/><path d="M76 63 Q82 76 78 90" stroke="#B45309" stroke-width="1.2" fill="none"/></g>'],
+  [/*i18n*/'l\'imperméable de détective','body','<g><path d="M42 90 L36 126 H58 L58 94 Z M78 90 L84 126 H62 L62 94 Z" fill="#C2A878" stroke="#2A2340" stroke-width="1.4" stroke-linejoin="round"/><path d="M38 108 H58 M62 108 H82" stroke="#8A6D3B" stroke-width="2"/><circle cx="54" cy="100" r="1.4" fill="#2A2340"/><circle cx="66" cy="100" r="1.4" fill="#2A2340"/></g>'],
+  [/*i18n*/'la cape à carreaux','back','<g><path d="M42 88 L26 142 Q60 150 94 142 L78 88 Z" fill="#14B8A6" stroke="#2A2340" stroke-width="2"/><path d="M38 110 H82 M34 128 H86 M52 90 L46 146 M68 90 L74 146" stroke="#0F766E" stroke-width="2"/></g>'],
+  [/*i18n*/'le badge d\'inspecteur','body','<g><path d="M70 98 l4 -3 4 3 v6 q-4 4 -8 0Z" fill="#FACC15" stroke="#2A2340" stroke-width="1.2" stroke-linejoin="round"/><circle cx="74" cy="100" r="1.4" fill="#B45309"/></g>'],
+  [/*i18n*/'la loupe','rhand','<g transform="rotate(-20 90 116)"><path d="M90 122 L90 104" stroke="#78350F" stroke-width="4" stroke-linecap="round"/><circle cx="90" cy="94" r="10" fill="#E0F2FE" fill-opacity=".55" stroke="#2A2340" stroke-width="2.6"/><path d="M85 90 Q87 87 90 87" stroke="#fff" stroke-width="1.6" fill="none"/></g>'],
+  [/*i18n*/'le chapeau de détective','head','<g><path d="M38 40 Q38 22 60 20 Q82 22 82 40 Z" fill="#A08660" stroke="#2A2340" stroke-width="2" stroke-linejoin="round"/><path d="M34 40 Q60 48 86 40 L84 44 Q60 52 36 44 Z" fill="#8A6D3B" stroke="#2A2340" stroke-width="1.6"/><path d="M40 36 Q60 40 80 36" stroke="#14B8A6" stroke-width="3" fill="none"/></g>'],
+  [/*i18n*/'le sac à indices','back','<g><rect x="38" y="82" width="44" height="38" rx="6" fill="#B45309" stroke="#2A2340" stroke-width="2"/><path d="M38 94 H82" stroke="#2A2340" stroke-width="1.6"/><circle cx="60" cy="98" r="3" fill="#FACC15" stroke="#2A2340" stroke-width="1"/></g>','<g fill="none" stroke-linecap="round"><path d="M46 87 Q43 102 45 121 M74 87 Q77 102 75 121" stroke="#2A2340" stroke-width="6"/><path d="M46 87 Q43 102 45 121 M74 87 Q77 102 75 121" stroke="#78350F" stroke-width="3.6"/></g>'],
+  [/*i18n*/'le carnet d\'enquête','lhand','<g><rect x="18" y="98" width="20" height="24" rx="2" fill="#0F766E" stroke="#2A2340" stroke-width="1.8"/><path d="M21 98 V122" stroke="#134E4A" stroke-width="2"/><rect x="24" y="104" width="10" height="4" rx="1" fill="#FEF3C7"/></g>'],
+  [/*i18n*/'le masque de détective','face','<g><path d="M40 56 Q50 50 58 57 Q60 59 62 57 Q70 50 80 56 Q80 66 70 66 Q62 64 60 61 Q58 64 50 66 Q40 66 40 56 Z" fill="#134E4A" stroke="#2A2340" stroke-width="1.4"/><ellipse cx="50" cy="59" rx="4" ry="3" fill="#F5D0B5"/><ellipse cx="70" cy="59" rx="4" ry="3" fill="#F5D0B5"/></g>'],
+  [/*i18n*/'le chapeau melon doré','head','<g><path d="M42 40 Q42 18 60 18 Q78 18 78 40 Z" fill="#FACC15" stroke="#2A2340" stroke-width="2" stroke-linejoin="round"/><path d="M34 41 Q60 47 86 41" stroke="#2A2340" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M34 41 Q60 47 86 41" stroke="#D9A514" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M43 34 Q60 38 77 34" stroke="#0F766E" stroke-width="3" fill="none"/></g>']]};
 /* ---------- v4: what she unlocks, monster after monster ---------- */
 /* One reward for each monster beaten in a category (in dictation the three languages add up), of 7 kinds:
    A an accessory, C shoes (chaussures), R a dress (robe), O an accessory turns to gold (or), F a familiar,
@@ -2042,7 +2114,11 @@ const SHOES={
   [/*i18n*/'les palmes',{k:'flipper',c:'#22C3E6'}],[/*i18n*/'les bottes de neige',{k:'boot',c:'#60A5FA',h:135,deco:'fur'}]],
  science:[[/*i18n*/'les baskets de labo',{k:'sneaker',c:'#FFFFFF',c2:'#0E9F8E',lace:'#0E9F8E'}],[/*i18n*/'les bottes de jardin',{k:'boot',c:'#3CB97A',h:137,deco:'leaf'}],
   [/*i18n*/'les baskets à ressorts',{k:'sneaker',c:'#F97316',deco:'spring'}],[/*i18n*/'les bottes lunaires',{k:'boot',c:'#E5E7EB',c2:'#9CA3AF',h:135,deco:'stripe'}]],
- lecture:[[/*i18n*/'les pantoufles douillettes',{k:'flat',c:'#F9A8D4',deco:'fur'}],[/*i18n*/'les bottes de sept lieues',{k:'boot',c:'#7C2D12',c2:'#FDE047',h:135,deco:'lace'}]]};
+ lecture:[[/*i18n*/'les pantoufles douillettes',{k:'flat',c:'#F9A8D4',deco:'fur'}],[/*i18n*/'les bottes de sept lieues',{k:'boot',c:'#7C2D12',c2:'#FDE047',h:135,deco:'lace'}]],
+ // Histoire (backlog CON-09)
+ histoire:[[/*i18n*/'les sandales romaines',{k:'sandal',c:'#B45309'}],[/*i18n*/'les bottes de chevalier',{k:'boot',c:'#6B7280',c2:'#D1D5DB',h:135,deco:'stripe'}]],
+ orthographe:[[/*i18n*/'les chaussons à plumes',{k:'flat',c:'#C4B5FD',deco:'fur'}],[/*i18n*/'les bottines d\'écrivain',{k:'boot',c:'#4C1D95',c2:'#C4B5FD',h:135,deco:'lace'}]],
+ grammaire:[[/*i18n*/'les chaussures à empreintes',{k:'flat',c:'#0F766E',deco:'lace'}],[/*i18n*/'les bottes d\'inspecteur',{k:'boot',c:'#78350F',c2:'#14B8A6',h:135,deco:'stripe'}]]};
 const tinyStar=(x,y,r,c)=>`<path d="M${x} ${y-r}l${r*.3} ${r*.62} ${r*.68}.1-${r*.5} ${r*.47}.12 ${r*.68}-${r*.6}-${r*.33}-${r*.6}.33.12-${r*.68}-${r*.5}-${r*.47}.68-.1Z" fill="${c}"/>`;
 function shoeSVG(s,skin){const S='stroke="#2A2340" stroke-width="1.4" stroke-linejoin="round"';
  return [52,68].map(x=>{let d='';const h=s.h||136;
@@ -2076,7 +2152,10 @@ const ROBES={
   [/*i18n*/'la robe des mers',{c:'#1E88C8',t:'#E0F2FE',deco:'wave',dc:'#E0F2FE'}],[/*i18n*/'la robe des neiges',{c:'#DBEAFE',t:'#FFFFFF',deco:'flake',dc:'#60A5FA',fur:1}]],
  science:[[/*i18n*/'la robe à molécules',{c:'#14B8A6',t:'#0F766E',deco:'molecule',dc:'#FFFFFF'}],[/*i18n*/'la robe fleurie du jardin',{c:'#FDE68A',t:'#6DB33F',deco:'flower',dc:'#F472B6'}],
   [/*i18n*/'la combinaison spatiale',{c:'#F3F4F6',t:'#9CA3AF',suit:1}],[/*i18n*/"la robe arc-en-ciel du prisme",{c:'#FFFFFF',t:'#7C3AED',deco:'rainbow'}]],
- lecture:[[/*i18n*/'la robe de conteuse',{c:'#7C3AED',t:'#FDE047',deco:'star',dc:'#FDE047'}],[/*i18n*/'la robe de princesse des contes',{c:'#F9A8D4',t:'#FDE047',deco:'flower',dc:'#FFFFFF',belt:'#FDE047'}]]};
+ lecture:[[/*i18n*/'la robe de conteuse',{c:'#7C3AED',t:'#FDE047',deco:'star',dc:'#FDE047'}],[/*i18n*/'la robe de princesse des contes',{c:'#F9A8D4',t:'#FDE047',deco:'flower',dc:'#FFFFFF',belt:'#FDE047'}]],
+ histoire:[[/*i18n*/'la tunique romaine',{c:'#F5F5F4',t:'#B91C1C',deco:'leaf',dc:'#65A30D',belt:'#B45309'}],[/*i18n*/'la robe de châtelaine',{c:'#7F1D1D',t:'#FACC15',deco:'star',dc:'#FACC15',belt:'#FACC15'}]],
+ orthographe:[[/*i18n*/'la robe encrier',{c:'#1E3A8A',t:'#93C5FD',deco:'star',dc:'#93C5FD'}],[/*i18n*/'la robe parchemin',{c:'#FEF3C7',t:'#7B4FD8',deco:'leaf',dc:'#7B4FD8',belt:'#7B4FD8'}]],
+ grammaire:[[/*i18n*/'la robe à carreaux',{c:'#14B8A6',t:'#0F766E',deco:'star',dc:'#FDE047'}],[/*i18n*/'la robe d\'enquêtrice',{c:'#C2A878',t:'#0F766E',deco:'leaf',dc:'#0F766E',belt:'#78350F'}]]};
 const RPTS=[[52,99],[68,103],[44,116],[60,113],[76,117],[51,126],[69,127],[38,129],[82,129]];
 function robeSVG(r){const S='stroke="#2A2340" stroke-width="1.6" stroke-linejoin="round"';
  if(r.suit)return `<rect x="48" y="118" width="10" height="27" rx="3" fill="${r.c}" ${S}/><rect x="62" y="118" width="10" height="27" rx="3" fill="${r.c}" ${S}/>
@@ -2112,7 +2191,13 @@ const PETS={
  dictee:[{name:tt('Écho, le chaton aux grandes oreilles'),short:'Écho',grown:tt('Écho est devenu un chat super-héros')},{name:tt('Coco, le perroquet'),short:'Coco',grown:tt('Coco est devenu un perroquet reporter')},{name:tt('Bip, la petite chauve-souris'),short:'Bip',grown:tt('Bip est devenue une chauve-souris DJ')}],
  geo:[{name:tt('Filou, le bébé renard'),short:'Filou',grown:tt('Filou est devenu un grand renard aventurier')},{name:tt('Carapace, la tortue au dos en carte du monde'),short:'Carapace',grown:tt('Carapace est devenue une grande tortue exploratrice')},{name:tt('Pingo, le pingouin'),short:'Pingo',grown:tt('Pingo est devenu un pingouin des neiges')}],
  science:[{name:tt('Pixel, le petit caméléon'),short:'Pixel',grown:tt('Pixel est devenu un caméléon savant')},{name:tt("Bzz, l'abeille"),short:'Bzz',grown:tt('Bzz est devenue une abeille savante')},{name:tt('Comète, le lapin astronaute'),short:'Comète',grown:tt('Comète est devenu un lapin capitaine de fusée')}],
- lecture:[{name:tt('Pompon, le petit hibou'),short:'Pompon',grown:tt('Pompon est devenu un grand hibou savant')},{name:tt('Nounours, le petit ourson'),short:'Nounours',grown:tt('Nounours est devenu un grand ours conteur')},{name:tt('Lulu, la souris des livres'),short:'Lulu',grown:tt('Lulu est devenue une grande souris bibliothécaire')}]};
+ lecture:[{name:tt('Pompon, le petit hibou'),short:'Pompon',grown:tt('Pompon est devenu un grand hibou savant')},{name:tt('Nounours, le petit ourson'),short:'Nounours',grown:tt('Nounours est devenu un grand ours conteur')},{name:tt('Lulu, la souris des livres'),short:'Lulu',grown:tt('Lulu est devenue une grande souris bibliothécaire')}],
+ // Histoire (backlog CON-09): one familiar per theme (Préhistoire, Rome, château fort)
+ histoire:[{name:tt('Frisou, le bébé mammouth'),short:'Frisou',grown:tt('Frisou est devenu un grand mammouth laineux')},{name:tt('Romu, le louveteau'),short:'Romu',grown:tt('Romu est devenu un grand loup romain')},{name:tt('Galop, le petit poney'),short:'Galop',grown:tt('Galop est devenu un fier cheval de chevalier')}],
+ // Orthographe (backlog CON-07): one familiar per theme (bureau du scribe, papeterie, jardin des encres)
+ orthographe:[{name:tt('Virgule, la petite chenille'),short:'Virgule',grown:tt('Virgule est devenue un grand papillon')},{name:tt('Picot, le bébé hérisson'),short:'Picot',grown:tt('Picot est devenu un grand hérisson')},{name:tt('Encrette, le bébé poulpe'),short:'Encrette',grown:tt('Encrette est devenue une grande pieuvre')}],
+ // Grammaire (backlog CON-44): one familiar per theme (bureau du détective, bibliothèque secrète, ville sous la lune)
+ grammaire:[{name:tt('Flair, le chiot détective'),short:'Flair',grown:tt('Flair est devenu un grand chien détective')},{name:tt('Indice, le chaton curieux'),short:'Indice',grown:tt('Indice est devenu un grand chat malin')},{name:tt('Loupiot, le petit raton laveur'),short:'Loupiot',grown:tt('Loupiot est devenu un grand raton laveur')}]};
 const PS='stroke="#2A2340" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"';
 const PEYE=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r||1.6}" fill="#2A2340"/><circle cx="${x+.5}" cy="${y-.6}" r=".55" fill="#fff"/>`;
 const PETNEW={
@@ -2298,7 +2383,69 @@ const PET_FX={
    W(P,[{transform:'none',opacity:1},{offset:.08,transform:'translateX(1px) rotate(4deg)',opacity:1},{offset:.14,transform:'translateX(-1px) rotate(-4deg)',opacity:1},{offset:.2,transform:'none',opacity:1},{offset:.28,transform:`translateY(${-8*a}px)`,opacity:1},{offset:.36,transform:'translateY(6px) scale(.2)',opacity:0},{offset:.6,transform:'translateY(6px) scale(.2)',opacity:0},{offset:.7,transform:`translateY(${-14*a}px) scale(1)`,opacity:1},{offset:.8,transform:'rotate(360deg)',opacity:1},{offset:.9,transform:'scale(1.06,.92)',opacity:1},{transform:'none',opacity:1}],{duration:2700});
    W(b,[{transform:'scale(0)',opacity:0},{offset:.12,transform:`scale(${a})`,opacity:1},{offset:.3,transform:`scale(${a}) rotate(-6deg)`},{offset:.4,transform:`scale(${a}) rotate(6deg)`},{offset:.5,transform:`scale(${a}) rotate(-6deg)`},{offset:.62,transform:`scale(${a})`,opacity:1},{transform:`scale(${a})`,opacity:0}],{duration:1900,delay:500,origin:'50% 100%'});
    F.querySelectorAll('.st').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.4,transform:`scale(${a})`,opacity:1},{transform:`scale(${a}) rotate(140deg)`,opacity:0}],{duration:800,delay:1900+j*90}));
-   S('pet-step',0);S('pet-hide',700);S('pet-wobble',1050);S('pet-spring',1850);S('pet-twinkle',2050)}}};
+   S('pet-step',0);S('pet-hide',700);S('pet-wobble',1050);S('pet-spring',1850);S('pet-twinkle',2050)}},
+ // Histoire (backlog CON-09). Frisou the baby mammoth: lifts its trunk, « pouêt ! », a spray of water drops, a stomp that shakes the stars
+ 'histoire:0':{d:2600,fx:a=>`${pBubble(10,-40,'pouêt !','#B45309','hb')}${[0,1,2,3].map(j=>`<path class="dr" d="M12 -30 q-2 3 0 5 q2 -2 0 -5Z" fill="#60A5FA" ${PS2}/>`).join('')}${[0,1,2].map(j=>pStar((j-1)*14,-2,'#FDE047',3)).join('')}`,
+  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},{offset:.12,transform:'rotate(-8deg) translateY(-2px)'},{offset:.4,transform:'rotate(-10deg) translateY(-3px)'},{offset:.55,transform:'none'},{offset:.62,transform:`translateY(${-6*a}px)`},{offset:.7,transform:'scale(1.08,.9)'},{offset:.78,transform:'none'},{offset:.84,transform:'translateX(-1px)'},{offset:.88,transform:'translateX(1px)'},{offset:.92,transform:'none'}],{duration:2600});
+   W(F.querySelector('.hb'),[{transform:'scale(0)',opacity:0},{offset:.15,transform:`scale(${1.15*a})`,opacity:1},{offset:.25,transform:`scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:1100,delay:350});
+   F.querySelectorAll('.dr').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.2,transform:`scale(${a})`,opacity:1},{transform:`translate(${(j-1.5)*8*a}px,${-16*a}px) scale(${a})`,opacity:0}],{duration:700,delay:900+j*90}));
+   F.querySelectorAll('.st').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.3,transform:`scale(${a})`,opacity:1},{transform:`translateY(-8px) scale(${a}) rotate(120deg)`,opacity:0}],{duration:700,delay:1850+j*90}));
+   S('pet-inhale',0);S('pet-hoot',350);S('pet-puff',900);S('pet-thud',1800);S('pet-twinkle',1950)}},
+ // Romu the wolf cub: sits up, howls « aouuu ! » at a little moon that rises, then wags and hops
+ 'histoire:1':{d:2700,fx:a=>`<path class="mn" d="M-14 -44 a7 7 0 1 0 6 11 a5.5 5.5 0 1 1 -6 -11Z" fill="#FDE68A" ${PS2}/>${pBubble(10,-36,'aouuu !','#64748B','hb')}${pNote(-20,-24,'#94A3B8')}`,
+  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},{offset:.1,transform:'scale(.95,1.08)'},{offset:.2,transform:'rotate(-12deg) scale(.95,1.1)'},{offset:.55,transform:'rotate(-14deg) scale(.95,1.1)'},{offset:.62,transform:'none'},{offset:.7,transform:`translateY(${-7*a}px)`},{offset:.76,transform:'none'},{offset:.82,transform:`translateY(${-5*a}px)`},{offset:.88,transform:'none'}],{duration:2700});
+   W(F.querySelector('.mn'),[{transform:'translateY(8px) scale(0)',opacity:0},{offset:.25,transform:`scale(${a})`,opacity:1},{offset:.8,opacity:1},{opacity:0}],{duration:1700,delay:200});
+   W(F.querySelector('.hb'),[{transform:'scale(0)',opacity:0},{offset:.15,transform:`scale(${1.15*a})`,opacity:1},{offset:.25,transform:`scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:1200,delay:550});
+   F.querySelectorAll('.nt').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.25,transform:`scale(${a})`,opacity:1},{transform:`translate(-6px,-14px) scale(${a})`,opacity:0}],{duration:900,delay:800}));
+   S('pet-inhale',100);S('pet-cry',550);S('pet-hop',1850);S('pet-hop',2200)}},
+ // Galop the little pony: gallops on the spot, rears up, a golden horseshoe pops above, sparkles
+ 'histoire:2':{d:2600,fx:a=>`<path class="fer" d="M-6 -40 Q-7 -50 0 -50 Q7 -50 6 -40" fill="none" stroke="#2A2340" stroke-width="4.6" stroke-linecap="round"/><path class="fer" d="M-6 -40 Q-7 -50 0 -50 Q7 -50 6 -40" fill="none" stroke="#FACC15" stroke-width="2.6" stroke-linecap="round"/>${[0,1,2,3].map(j=>pStar(Math.cos(j*1.6)*14,-30+Math.sin(j*1.6)*8,['#FDE047','#F472B6','#60A5FA','#FDE047'][j],3)).join('')}`,
+  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},...[.08,.16,.24,.32].map((o,k)=>({offset:o,transform:k%2?'none':`translateY(${-4*a}px)`})),{offset:.42,transform:'rotate(-22deg) translateY(-2px)'},{offset:.6,transform:'rotate(-24deg) translateY(-3px)'},{offset:.7,transform:'none'},{offset:.78,transform:'scale(1.06,.94)'},{offset:.86,transform:'none'}],{duration:2600});
+   F.querySelectorAll('.fer').forEach(e=>W(e,[{transform:'scale(0)',opacity:0},{offset:.2,transform:`scale(${1.2*a})`,opacity:1},{offset:.35,transform:`scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:1100,delay:1100,origin:'50% 100%'}));
+   F.querySelectorAll('.st').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.4,transform:`scale(${a})`,opacity:1},{transform:`scale(${a}) rotate(140deg)`,opacity:0}],{duration:800,delay:1700+j*90}));
+   S('pet-step',0);S('pet-step',200);S('pet-step',400);S('pet-step',600);S('pet-spring',1050);S('pet-chime',1300);S('pet-twinkle',1750)}},
+ // Orthographe (backlog CON-07): the same three little shows as Histoire, new words (Virgule, Picot), ink drops for Encrette.
+ // Frisou the baby mammoth: lifts its trunk, « hop là ! », a spray of water drops, a stomp that shakes the stars
+ 'orthographe:0':{d:2600,fx:a=>`${pBubble(10,-40,'hop là !','#B45309','hb')}${[0,1,2,3].map(j=>`<path class="dr" d="M12 -30 q-2 3 0 5 q2 -2 0 -5Z" fill="#1E3A8A" ${PS2}/>`).join('')}${[0,1,2].map(j=>pStar((j-1)*14,-2,'#FDE047',3)).join('')}`,
+  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},{offset:.12,transform:'rotate(-8deg) translateY(-2px)'},{offset:.4,transform:'rotate(-10deg) translateY(-3px)'},{offset:.55,transform:'none'},{offset:.62,transform:`translateY(${-6*a}px)`},{offset:.7,transform:'scale(1.08,.9)'},{offset:.78,transform:'none'},{offset:.84,transform:'translateX(-1px)'},{offset:.88,transform:'translateX(1px)'},{offset:.92,transform:'none'}],{duration:2600});
+   W(F.querySelector('.hb'),[{transform:'scale(0)',opacity:0},{offset:.15,transform:`scale(${1.15*a})`,opacity:1},{offset:.25,transform:`scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:1100,delay:350});
+   F.querySelectorAll('.dr').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.2,transform:`scale(${a})`,opacity:1},{transform:`translate(${(j-1.5)*8*a}px,${-16*a}px) scale(${a})`,opacity:0}],{duration:700,delay:900+j*90}));
+   F.querySelectorAll('.st').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.3,transform:`scale(${a})`,opacity:1},{transform:`translateY(-8px) scale(${a}) rotate(120deg)`,opacity:0}],{duration:700,delay:1850+j*90}));
+   S('pet-inhale',0);S('pet-hoot',350);S('pet-puff',900);S('pet-thud',1800);S('pet-twinkle',1950)}},
+ // Romu the wolf cub: sits up, howls « pik pik ! » at a little moon that rises, then wags and hops
+ 'orthographe:1':{d:2700,fx:a=>`<path class="mn" d="M-14 -44 a7 7 0 1 0 6 11 a5.5 5.5 0 1 1 -6 -11Z" fill="#FDE68A" ${PS2}/>${pBubble(10,-36,'pik pik !','#64748B','hb')}${pNote(-20,-24,'#94A3B8')}`,
+  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},{offset:.1,transform:'scale(.95,1.08)'},{offset:.2,transform:'rotate(-12deg) scale(.95,1.1)'},{offset:.55,transform:'rotate(-14deg) scale(.95,1.1)'},{offset:.62,transform:'none'},{offset:.7,transform:`translateY(${-7*a}px)`},{offset:.76,transform:'none'},{offset:.82,transform:`translateY(${-5*a}px)`},{offset:.88,transform:'none'}],{duration:2700});
+   W(F.querySelector('.mn'),[{transform:'translateY(8px) scale(0)',opacity:0},{offset:.25,transform:`scale(${a})`,opacity:1},{offset:.8,opacity:1},{opacity:0}],{duration:1700,delay:200});
+   W(F.querySelector('.hb'),[{transform:'scale(0)',opacity:0},{offset:.15,transform:`scale(${1.15*a})`,opacity:1},{offset:.25,transform:`scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:1200,delay:550});
+   F.querySelectorAll('.nt').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.25,transform:`scale(${a})`,opacity:1},{transform:`translate(-6px,-14px) scale(${a})`,opacity:0}],{duration:900,delay:800}));
+   S('pet-inhale',100);S('pet-cry',550);S('pet-hop',1850);S('pet-hop',2200)}},
+ // Galop the little pony: gallops on the spot, rears up, a golden horseshoe pops above, sparkles
+ 'orthographe:2':{d:2600,fx:a=>`<path class="fer" d="M-6 -40 Q-7 -50 0 -50 Q7 -50 6 -40" fill="none" stroke="#2A2340" stroke-width="4.6" stroke-linecap="round"/><path class="fer" d="M-6 -40 Q-7 -50 0 -50 Q7 -50 6 -40" fill="none" stroke="#7B4FD8" stroke-width="2.6" stroke-linecap="round"/>${[0,1,2,3].map(j=>pStar(Math.cos(j*1.6)*14,-30+Math.sin(j*1.6)*8,['#FDE047','#F472B6','#1E3A8A','#FDE047'][j],3)).join('')}`,
+  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},...[.08,.16,.24,.32].map((o,k)=>({offset:o,transform:k%2?'none':`translateY(${-4*a}px)`})),{offset:.42,transform:'rotate(-22deg) translateY(-2px)'},{offset:.6,transform:'rotate(-24deg) translateY(-3px)'},{offset:.7,transform:'none'},{offset:.78,transform:'scale(1.06,.94)'},{offset:.86,transform:'none'}],{duration:2600});
+   F.querySelectorAll('.fer').forEach(e=>W(e,[{transform:'scale(0)',opacity:0},{offset:.2,transform:`scale(${1.2*a})`,opacity:1},{offset:.35,transform:`scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:1100,delay:1100,origin:'50% 100%'}));
+   F.querySelectorAll('.st').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.4,transform:`scale(${a})`,opacity:1},{transform:`scale(${a}) rotate(140deg)`,opacity:0}],{duration:800,delay:1700+j*90}));
+   S('pet-step',0);S('pet-step',200);S('pet-step',400);S('pet-step',600);S('pet-spring',1050);S('pet-chime',1300);S('pet-twinkle',1750)}},
+ // Grammaire (backlog CON-44): the same three little shows, new words (Flair, Indice).
+ // Frisou the baby mammoth: lifts its trunk, « wouf ! », a spray of water drops, a stomp that shakes the stars
+ 'grammaire:0':{d:2600,fx:a=>`${pBubble(10,-40,'wouf !','#B45309','hb')}${[0,1,2,3].map(j=>`<path class="dr" d="M12 -30 q-2 3 0 5 q2 -2 0 -5Z" fill="#1E3A8A" ${PS2}/>`).join('')}${[0,1,2].map(j=>pStar((j-1)*14,-2,'#FDE047',3)).join('')}`,
+  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},{offset:.12,transform:'rotate(-8deg) translateY(-2px)'},{offset:.4,transform:'rotate(-10deg) translateY(-3px)'},{offset:.55,transform:'none'},{offset:.62,transform:`translateY(${-6*a}px)`},{offset:.7,transform:'scale(1.08,.9)'},{offset:.78,transform:'none'},{offset:.84,transform:'translateX(-1px)'},{offset:.88,transform:'translateX(1px)'},{offset:.92,transform:'none'}],{duration:2600});
+   W(F.querySelector('.hb'),[{transform:'scale(0)',opacity:0},{offset:.15,transform:`scale(${1.15*a})`,opacity:1},{offset:.25,transform:`scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:1100,delay:350});
+   F.querySelectorAll('.dr').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.2,transform:`scale(${a})`,opacity:1},{transform:`translate(${(j-1.5)*8*a}px,${-16*a}px) scale(${a})`,opacity:0}],{duration:700,delay:900+j*90}));
+   F.querySelectorAll('.st').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.3,transform:`scale(${a})`,opacity:1},{transform:`translateY(-8px) scale(${a}) rotate(120deg)`,opacity:0}],{duration:700,delay:1850+j*90}));
+   S('pet-inhale',0);S('pet-hoot',350);S('pet-puff',900);S('pet-thud',1800);S('pet-twinkle',1950)}},
+ // Romu the wolf cub: sits up, howls « miaou ? » at a little moon that rises, then wags and hops
+ 'grammaire:1':{d:2700,fx:a=>`<path class="mn" d="M-14 -44 a7 7 0 1 0 6 11 a5.5 5.5 0 1 1 -6 -11Z" fill="#FDE68A" ${PS2}/>${pBubble(10,-36,'miaou ?','#64748B','hb')}${pNote(-20,-24,'#94A3B8')}`,
+  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},{offset:.1,transform:'scale(.95,1.08)'},{offset:.2,transform:'rotate(-12deg) scale(.95,1.1)'},{offset:.55,transform:'rotate(-14deg) scale(.95,1.1)'},{offset:.62,transform:'none'},{offset:.7,transform:`translateY(${-7*a}px)`},{offset:.76,transform:'none'},{offset:.82,transform:`translateY(${-5*a}px)`},{offset:.88,transform:'none'}],{duration:2700});
+   W(F.querySelector('.mn'),[{transform:'translateY(8px) scale(0)',opacity:0},{offset:.25,transform:`scale(${a})`,opacity:1},{offset:.8,opacity:1},{opacity:0}],{duration:1700,delay:200});
+   W(F.querySelector('.hb'),[{transform:'scale(0)',opacity:0},{offset:.15,transform:`scale(${1.15*a})`,opacity:1},{offset:.25,transform:`scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:1200,delay:550});
+   F.querySelectorAll('.nt').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.25,transform:`scale(${a})`,opacity:1},{transform:`translate(-6px,-14px) scale(${a})`,opacity:0}],{duration:900,delay:800}));
+   S('pet-inhale',100);S('pet-cry',550);S('pet-hop',1850);S('pet-hop',2200)}},
+ // Galop the little pony: gallops on the spot, rears up, a golden horseshoe pops above, sparkles
+ 'grammaire:2':{d:2600,fx:a=>`<path class="fer" d="M-6 -40 Q-7 -50 0 -50 Q7 -50 6 -40" fill="none" stroke="#2A2340" stroke-width="4.6" stroke-linecap="round"/><path class="fer" d="M-6 -40 Q-7 -50 0 -50 Q7 -50 6 -40" fill="none" stroke="#14B8A6" stroke-width="2.6" stroke-linecap="round"/>${[0,1,2,3].map(j=>pStar(Math.cos(j*1.6)*14,-30+Math.sin(j*1.6)*8,['#FDE047','#F472B6','#1E3A8A','#FDE047'][j],3)).join('')}`,
+  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},...[.08,.16,.24,.32].map((o,k)=>({offset:o,transform:k%2?'none':`translateY(${-4*a}px)`})),{offset:.42,transform:'rotate(-22deg) translateY(-2px)'},{offset:.6,transform:'rotate(-24deg) translateY(-3px)'},{offset:.7,transform:'none'},{offset:.78,transform:'scale(1.06,.94)'},{offset:.86,transform:'none'}],{duration:2600});
+   F.querySelectorAll('.fer').forEach(e=>W(e,[{transform:'scale(0)',opacity:0},{offset:.2,transform:`scale(${1.2*a})`,opacity:1},{offset:.35,transform:`scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:1100,delay:1100,origin:'50% 100%'}));
+   F.querySelectorAll('.st').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.4,transform:`scale(${a})`,opacity:1},{transform:`scale(${a}) rotate(140deg)`,opacity:0}],{duration:800,delay:1700+j*90}));
+   S('pet-step',0);S('pet-step',200);S('pet-step',400);S('pet-step',600);S('pet-spring',1050);S('pet-chime',1300);S('pet-twinkle',1750)}}};
 function petReact(g){if(g.classList.contains('preacting'))return;const [cat,i,st]=(g.dataset.p||'').split(':'),R=PET_FX[cat+':'+i],P=g.querySelector('.preact');if(!R||!P||!P.animate)return;track('familier_touche',{c:cat,i:+i});
  const a=+st>1?1.5:1,fx=document.createElementNS('http://www.w3.org/2000/svg','g');fx.setAttribute('class','pfx');fx.innerHTML=R.fx(a);{const sh=newLook()&&NL.fxShift&&NL.fxShift[cat+':'+i];if(sh)fx.setAttribute('transform',`translate(${sh[0]*a} ${sh[1]*a})`)}g.appendChild(fx);g.classList.add('preacting');
  const anims=[],timers=[],still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2495,7 +2642,58 @@ const THEMES={
    pat:sv('0 0 90 90','<g fill="#fff"><circle cx="12" cy="16" r="1.1"/><circle cx="64" cy="34" r=".9"/><circle cx="38" cy="72" r="1"/></g>').replace('<svg ','<svg width="90" height="90" '),
    band:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 110" preserveAspectRatio="xMaxYMin meet"><path d="M352 20 a26 26 0 1 0 22 40 a20 20 0 1 1 -22 -40Z" fill="#FDE68A"/>${[60,140,220].map((x,j)=>`<g class="k-bob" style="--j:${j}"><path d="M${x} 0 V${16+j%2*10}" stroke="#C2B8F0" stroke-width="1.2"/><rect x="${x-8}" y="${16+j%2*10}" width="16" height="20" rx="6" fill="#FDBA4D" stroke="#7C2D12" stroke-width="1.6"/></g>`).join('')}</svg>`,
    fl:[['star','tw',8,30,16],['starw','tw',90,50,14],['starp','tw',50,80,12],['shoot','shoot',70,6,60],['cloud','drift',0,40,60]],
-   tap:['star','starw','starp'],burst:['star','starw','starp'],visitor:{g:'comet',m:'fly',w:200,y:14}}]};
+   tap:['star','starw','starp'],burst:['star','starw','starp'],visitor:{g:'comet',m:'fly',w:200,y:14}}],
+ // Histoire (backlog CON-09): drawn by AI (newlook.js THM), the code below is the fallback and the particles
+ histoire:[
+  {name:tt('Grotte préhistorique'),v:{bg:'#F3E3CC',paper:'#FFF8EE',ink:'#3B2414',muted:'#7A5A3A',line:'#E2C9A6',accent:'#B45309','accent-ink':'#FFFFFF'},
+   pat:sv('0 0 100 100','<g fill="#B45309" opacity=".25"><path d="M20 30 q4 -8 10 -4 q2 6 -2 10 l-6 2Z"/><circle cx="72" cy="70" r="3"/><circle cx="80" cy="64" r="2"/></g>').replace('<svg ','<svg width="100" height="100" '),
+   band:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 110" preserveAspectRatio="xMidYMin slice"><path d="M0 0 H400 V22 Q360 44 320 24 Q280 40 240 22 Q200 46 160 24 Q120 40 80 22 Q40 44 0 24Z" fill="#8B5E3C" opacity=".55"/><path d="M60 36 l4 14 M200 40 l3 12 M330 36 l4 14" stroke="#8B5E3C" stroke-width="5" stroke-linecap="round" opacity=".55"/></svg>`,
+   fl:[['leaf','drift',0,40,22],['star','tw',8,40,14],['spark','tw',92,60,14]],
+   tap:['star','spark','leaf'],burst:['star','spark','leaf'],visitor:{g:'bfly',m:'fly',w:120,y:20}},
+  {name:tt('Rome antique'),v:{bg:'#FBF3E4',paper:'#FFFFFF',ink:'#3A2A1A',muted:'#7A6A55',line:'#EADCC2',accent:'#B91C1C','accent-ink':'#FFFFFF'},
+   pat:sv('0 0 90 90','<g fill="none" stroke="#B91C1C" stroke-width="1.2" opacity=".25"><path d="M10 20 h14 v-6 h-8 v3 h4"/><path d="M56 66 h14 v-6 h-8 v3 h4"/></g>').replace('<svg ','<svg width="90" height="90" '),
+   band:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 110" preserveAspectRatio="xMidYMin slice"><rect x="0" y="0" width="400" height="12" fill="#D6C3A0"/>${[40,120,280,360].map(x=>`<rect x="${x-7}" y="12" width="14" height="44" fill="#F1E7D2" stroke="#8A7350" stroke-width="1.6"/><rect x="${x-10}" y="54" width="20" height="5" fill="#D6C3A0" stroke="#8A7350" stroke-width="1.4"/>`).join('')}</svg>`,
+   fl:[['leaf','drift',0,40,20],['star','tw',8,44,14],['starw','tw',92,60,14]],
+   tap:['star','starw','leaf'],burst:['star','starw','leaf','heart'],visitor:{g:'bfly',m:'fly',w:120,y:20}},
+  {name:tt('Château fort'),v:{bg:'#E8EEF5',paper:'#FFFFFF',ink:'#1F2A3A',muted:'#5A6A80',line:'#CBD5E1',accent:'#1D4ED8','accent-ink':'#FFFFFF'},
+   pat:sv('0 0 80 80','<g opacity=".3"><path d="M14 14 h12 v10 q-6 6 -12 0Z" fill="#1D4ED8"/><path d="M56 52 h12 v10 q-6 6 -12 0Z" fill="#B91C1C"/></g>').replace('<svg ','<svg width="80" height="80" '),
+   band:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 110" preserveAspectRatio="xMidYMin slice">${[[30,'#94A3B8'],[370,'#94A3B8']].map(([x,c])=>`<rect x="${x-16}" y="0" width="32" height="60" fill="${c}" stroke="#475569" stroke-width="2"/><path d="M${x-16} 60 h8 v-6 h8 v6 h8 v-6 h8 v6" fill="none" stroke="#475569" stroke-width="2"/><path d="M${x} 6 V28" stroke="#475569" stroke-width="1.6"/><path d="M${x} 6 l14 5 -14 5Z" fill="#B91C1C"/>`).join('')}</svg>`,
+   fl:[['cloud','drift',0,30,60],['star','tw',8,44,14],['heart','rise',86,100,14]],
+   tap:['star','starw','heart'],burst:['star','starw','heart'],visitor:{g:'bfly',m:'fly',w:120,y:20}}],
+ // Orthographe (backlog CON-07): drawn by AI later (newlook.js THM), the code below is the fallback and the particles
+ orthographe:[
+  {name:tt('Le bureau du scribe'),v:{bg:'#F4EFE6',paper:'#FFFCF5',ink:'#2B2140',muted:'#6B5E80',line:'#E4DACB',accent:'#7B4FD8','accent-ink':'#FFFFFF'},
+   pat:sv('0 0 100 100','<g fill="#7B4FD8" opacity=".22"><path d="M20 40 Q16 26 24 14 Q30 28 24 40Z"/><circle cx="74" cy="72" r="4"/><circle cx="82" cy="66" r="2"/></g>').replace('<svg ','<svg width="100" height="100" '),
+   band:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 110" preserveAspectRatio="xMidYMin slice"><rect x="0" y="0" width="400" height="16" fill="#C4B5FD" opacity=".6"/>${[60,200,340].map(x=>`<path d="M${x} 16 Q${x-8} 40 ${x} 58 Q${x+8} 40 ${x} 16Z" fill="#FFFFFF" stroke="#7B4FD8" stroke-width="1.6"/>`).join('')}</svg>`,
+   fl:[['leaf','drift',0,40,22],['star','tw',8,40,14],['starp','tw',92,60,14]],
+   tap:['star','starp','leaf'],burst:['star','starp','heart'],visitor:{g:'bfly',m:'fly',w:120,y:20}},
+  {name:tt('La papeterie enchantée'),v:{bg:'#FFF4F8',paper:'#FFFFFF',ink:'#3A1F35',muted:'#7A5A70',line:'#F5D5E3',accent:'#DB2777','accent-ink':'#FFFFFF'},
+   pat:sv('0 0 90 90','<g opacity=".25"><rect x="12" y="14" width="22" height="7" rx="2" fill="#DB2777"/><rect x="54" y="62" width="16" height="10" rx="2" fill="#7B4FD8"/></g>').replace('<svg ','<svg width="90" height="90" '),
+   band:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 110" preserveAspectRatio="xMidYMin slice">${[[40,'#F59E0B'],[110,'#DB2777'],[290,'#7B4FD8'],[360,'#10B981']].map(([x,c])=>`<rect x="${x-8}" y="0" width="16" height="46" fill="${c}" stroke="#2A2340" stroke-width="1.6"/><path d="M${x-8} 46 L${x} 60 L${x+8} 46Z" fill="#FDE7C8" stroke="#2A2340" stroke-width="1.6"/>`).join('')}</svg>`,
+   fl:[['heart','rise',86,100,14],['star','tw',8,44,14],['starw','tw',92,60,14]],
+   tap:['star','starw','heart'],burst:['star','starw','heart'],visitor:{g:'bfly',m:'fly',w:120,y:20}},
+  {name:tt('Le jardin des encres'),v:{bg:'#ECF3FF',paper:'#FFFFFF',ink:'#1E2A4A',muted:'#56658A',line:'#CFDCF5',accent:'#1E3A8A','accent-ink':'#FFFFFF'},
+   pat:sv('0 0 80 80','<g opacity=".3"><path d="M18 12 q-5 8 0 12 q5 -4 0 -12Z" fill="#1E3A8A"/><path d="M60 50 q-5 8 0 12 q5 -4 0 -12Z" fill="#7B4FD8"/></g>').replace('<svg ','<svg width="80" height="80" '),
+   band:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 110" preserveAspectRatio="xMidYMin slice">${[[40,'#1E3A8A'],[150,'#7B4FD8'],[260,'#0EA5E9'],[370,'#1E3A8A']].map(([x,c])=>`<path d="M${x} 0 V30" stroke="#16A34A" stroke-width="3"/><path d="M${x} 52 q-12 -14 0 -26 q12 12 0 26Z" fill="${c}" stroke="#2A2340" stroke-width="1.6"/>`).join('')}</svg>`,
+   fl:[['leaf','drift',0,40,20],['star','tw',8,44,14],['spark','tw',92,60,14]],
+   tap:['star','spark','leaf'],burst:['star','spark','leaf'],visitor:{g:'bfly',m:'fly',w:120,y:20}}],
+ // Grammaire (backlog CON-44): drawn by AI later (newlook.js THM), the code below is the fallback and the particles
+ grammaire:[
+  {name:tt('Le bureau du détective'),v:{bg:'#F1F5F4',paper:'#FFFFFF',ink:'#1F2E2C',muted:'#5B6E6B',line:'#D3E0DD',accent:'#0F766E','accent-ink':'#FFFFFF'},
+   pat:sv('0 0 100 100','<g fill="none" stroke="#0F766E" stroke-width="2" opacity=".25"><circle cx="24" cy="28" r="8"/><path d="M30 34 l8 8"/><circle cx="74" cy="72" r="3" fill="#0F766E"/></g>').replace('<svg ','<svg width="100" height="100" '),
+   band:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 110" preserveAspectRatio="xMidYMin slice"><rect x="0" y="0" width="400" height="14" fill="#0F766E" opacity=".5"/>${[70,330].map(x=>`<path d="M${x} 14 V34" stroke="#2A2340" stroke-width="1.6"/><path d="M${x-16} 34 H${x+16} L${x+10} 52 H${x-10} Z" fill="#FDE68A" stroke="#2A2340" stroke-width="1.6"/>`).join('')}</svg>`,
+   fl:[['leaf','drift',0,40,22],['star','tw',8,40,14],['spark','tw',92,60,14]],
+   tap:['star','spark','leaf'],burst:['star','spark','heart'],visitor:{g:'bfly',m:'fly',w:120,y:20}},
+  {name:tt('La bibliothèque secrète'),v:{bg:'#FBF5EC',paper:'#FFFFFF',ink:'#3A2A1A',muted:'#7A6A55',line:'#EADCC2',accent:'#B45309','accent-ink':'#FFFFFF'},
+   pat:sv('0 0 90 90','<g opacity=".25"><rect x="12" y="14" width="6" height="20" fill="#B45309"/><rect x="20" y="16" width="6" height="18" fill="#0F766E"/><rect x="58" y="56" width="6" height="20" fill="#7B4FD8"/></g>').replace('<svg ','<svg width="90" height="90" '),
+   band:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 110" preserveAspectRatio="xMidYMin slice"><rect x="0" y="0" width="400" height="40" fill="#8A5A2B" opacity=".55"/>${[20,34,48,62,330,344,358,372].map((x,k)=>`<rect x="${x}" y="${6+k%3*3}" width="11" height="${30-k%3*3}" fill="${['#B91C1C','#0F766E','#1D4ED8'][k%3]}" stroke="#2A2340" stroke-width="1.2"/>`).join('')}</svg>`,
+   fl:[['star','tw',8,44,14],['starw','tw',92,60,14],['heart','rise',86,100,14]],
+   tap:['star','starw','heart'],burst:['star','starw','heart'],visitor:{g:'bfly',m:'fly',w:120,y:20}},
+  {name:tt('La ville sous la lune'),v:{bg:'#E9EEF8',paper:'#FFFFFF',ink:'#1E2640',muted:'#56607E',line:'#CED6EA',accent:'#334155','accent-ink':'#FFFFFF'},
+   pat:sv('0 0 80 80','<g opacity=".3"><path d="M20 14 a6 6 0 1 0 5 9 a4.5 4.5 0 1 1 -5 -9Z" fill="#334155"/><circle cx="60" cy="56" r="2" fill="#FACC15"/></g>').replace('<svg ','<svg width="80" height="80" '),
+   band:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 110" preserveAspectRatio="xMidYMin slice"><path d="M340 10 a16 16 0 1 0 14 24 a12 12 0 1 1 -14 -24Z" fill="#FDE68A" stroke="#2A2340" stroke-width="1.6"/>${[30,80,130].map(x=>`<circle cx="${x}" cy="${12+x%20}" r="2.4" fill="#FACC15"/>`).join('')}</svg>`,
+   fl:[['star','tw',8,30,16],['starw','tw',90,50,14],['cloud','drift',0,40,60]],
+   tap:['star','starw','starp'],burst:['star','starw','starp'],visitor:{g:'bfly',m:'fly',w:120,y:20}}]};
 const themeRef=()=>{if(window.themePreview)return themePreview;const t=store.get('devoirs.theme',null);if(!t||!THEMES[t.cat]||!THEMES[t.cat][t.i])return null;return gearState(t.cat).themes.includes(t.i)?t:null};
 const myThemes=()=>{const l=[];Object.keys(THEMES).forEach(cat=>{if(!CATS[cat])return;gearState(cat).themes.forEach(i=>l.push({cat,i}))});return l};
 const themeOf=()=>{const t=themeRef();return t?THEMES[t.cat][t.i]:null};
@@ -2565,6 +2763,9 @@ const ICO={
  peeloff:`<path d="M10 14 H38 L35 42 Q35 44 33 44 H15 Q13 44 13 42Z" fill="#FCA5A5" ${IO}/><path d="M6 14 H42 M19 14 V8 Q19 6 21 6 H27 Q29 6 29 8 V14 M20 22 L21 37 M28 22 L27 37" fill="none" ${IO}/>`,
  addpage:`<path d="M10 4 H30 L38 12 V44 H10Z" fill="#fff" ${IO}/><path d="M30 4 V12 H38" fill="none" ${IO}/><circle cx="34" cy="36" r="10" fill="#4ADE80" ${IO}/><path d="M34 31 V41 M29 36 H39" stroke="#2A2340" stroke-width="3" stroke-linecap="round"/>`,
  page:`<path d="M10 4 H30 L38 12 V44 H10Z" fill="#fff" ${IO}/><path d="M30 4 V12 H38" fill="none" ${IO}/><path d="M16 30 l5 -7 l5 6 l3 -3 l4 4 v4 H16Z" fill="#86EFAC"/><circle cx="20" cy="18" r="3" fill="#FDE047"/>`,
+ grammaire:`<circle cx="20" cy="20" r="13" fill="#CCFBF1" ${IO}/><path d="M14 16 Q17 12 21 12" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M30 30 L42 42" stroke="#2A2340" stroke-width="7" stroke-linecap="round"/><path d="M30 30 L42 42" stroke="#0F766E" stroke-width="4" stroke-linecap="round"/>`,
+ orthographe:`<path d="M12 40 Q8 22 22 10 Q34 2 40 6 Q38 18 28 28 Q20 36 12 40Z" fill="#EDE9FE" ${IO}/><path d="M12 40 L30 18" stroke="#7B4FD8" stroke-width="2.6" stroke-linecap="round"/><path d="M8 44 L12 40" stroke="#2A2340" stroke-width="3" stroke-linecap="round"/><path d="M26 42 h14" stroke="#1E3A8A" stroke-width="3" stroke-linecap="round"/>`,
+ histoire:`<path d="M6 44 V16 H14 V22 H19 V16 H29 V22 H34 V16 H42 V44Z" fill="#E7D3B0" ${IO}/><path d="M19 44 V34 Q24 28 29 34 V44Z" fill="#92400E" ${IO}/><path d="M24 16 V4" stroke="#2A2340" stroke-width="2.4"/><path d="M24 4 L35 8 L24 12Z" fill="#DC2626" ${IO}/><rect x="10" y="26" width="4" height="6" rx="1" fill="#2A2340"/><rect x="34" y="26" width="4" height="6" rx="1" fill="#2A2340"/>`,
  dictee:`<path d="M8 10 H40 Q44 10 44 14 V32 Q44 36 40 36 H22 L13 43 L15 36 H8 Q4 36 4 32 V14 Q4 10 8 10Z" fill="#FDBA74" ${IO}/><text x="24" y="29.5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="15" fill="#2A2340">123</text>`,
  maths:`<path d="M10 40 L30 14" stroke="#2A2340" stroke-width="7" stroke-linecap="round"/><path d="M10 40 L30 14" stroke="#7C3AED" stroke-width="3.6" stroke-linecap="round"/><path d="M33 4 l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8Z" fill="#FDE047" ${IO}/><path d="M8 14 h8 M12 10 v8" stroke="#2A2340" stroke-width="3" stroke-linecap="round"/><path d="M36 32 h8" stroke="#2A2340" stroke-width="3" stroke-linecap="round"/>`,
  geo:`<circle cx="24" cy="24" r="18" fill="#7DD3FC" ${IO}/><path d="M12 14 q6-2 9 3 q-1 5 3 7 q2 5-3 9 q-4-2-5-7 q-6-3-4-12Z M28 9 q6 1 9 6 q-4 1-6-1 q-3 0-3-5Z M30 26 q5-2 8 2 q-1 6-5 8 q-3-4-3-10Z" fill="#4ADE80" stroke="#2A2340" stroke-width="2" stroke-linejoin="round"/>`,
@@ -2623,7 +2824,7 @@ const ICO={
  gb:`<rect x="4" y="10" width="40" height="28" rx="5" fill="#1E3A8A" ${IO}/><path d="M6 12 L42 36 M42 12 L6 36" stroke="#fff" stroke-width="5"/><path d="M6 12 L42 36 M42 12 L6 36" stroke="#DC2626" stroke-width="2"/><path d="M24 11 V37 M5 24 H43" stroke="#fff" stroke-width="7"/><path d="M24 11 V37 M5 24 H43" stroke="#DC2626" stroke-width="4"/><rect x="4" y="10" width="40" height="28" rx="5" fill="none" ${IO}/>`,
  cn:`<rect x="4" y="10" width="40" height="28" rx="5" fill="#DC2626" ${IO}/>${tinyStar(13,19,5,'#FDE047')}${[[21,13],[24,17],[24,22],[21,26]].map(([x,y])=>tinyStar(x,y,1.6,'#FDE047')).join('')}`,
  hk:`<rect x="4" y="10" width="40" height="28" rx="5" fill="#DC2626" ${IO}/>${[0,72,144,216,288].map(a=>`<ellipse cx="${24+5*Math.cos((a-90)*Math.PI/180)}" cy="${24+5*Math.sin((a-90)*Math.PI/180)}" rx="2.6" ry="5" fill="#fff" transform="rotate(${a} ${24+5*Math.cos((a-90)*Math.PI/180)} ${24+5*Math.sin((a-90)*Math.PI/180)})"/>`).join('')}`};
-const EMOI={'🪄':'maths','🔢':'dictee','➕':'plus','🌍':'geo','🔬':'science','✏️':'flash','📖':'lecture','🏋️':'exo','⚔️':'test','👗':'outfit','👾':'monster','👨‍👩‍👧':'parents','📊':'chart','⚙️':'gear','📷':'camera','🔊':'speaker','🔁':'again','🚀':'rocket','🏆':'trophy','⭐':'star','🐾':'paw','🎨':'palette','🎤':'mic',
+const EMOI={'🪄':'maths','🔢':'dictee','➕':'plus','🌍':'geo','🔬':'science','✏️':'flash','📖':'lecture','🏰':'histoire','✍️':'orthographe','🔍':'grammaire','🏋️':'exo','⚔️':'test','👗':'outfit','👾':'monster','👨‍👩‍👧':'parents','📊':'chart','⚙️':'gear','📷':'camera','🔊':'speaker','🔁':'again','🚀':'rocket','🏆':'trophy','⭐':'star','🐾':'paw','🎨':'palette','🎤':'mic',
  '✖️':'mult','🕒':'clock','⏳':'hourglass','🍰':'half','💯':'hundred','❓':'question','📏':'ruler','🦘':'hop','🧾':'receipt','🔷':'shapes','➖':'minus','🔟':'ten','🍎':'apple','⚖️':'scale','⏩':'next','⏪':'prev','✌️':'double','🧱':'bricks','💶':'euro','🚌':'bus',
  '🗺️':'map','🌊':'ocean','🚩':'flag','📍':'pin','🏛️':'capital','🧭':'compass','🐛':'bug','🫀':'heart','🧊':'ice','🌦️':'weather','🇫🇷':'fr','🇬🇧':'gb','🇨🇳':'cn','🇭🇰':'hk'};
 /* ---------- theme icons (Glums: the theme redraws the category, Exercice and Test icons; tiles keep their colour) ---------- */
@@ -2739,7 +2940,7 @@ const TI=(()=>{const O=IO,st=(x,y,r,c)=>tinyStar(x,y,r,c),
   exo:`<rect x="11" y="38" width="26" height="8" rx="3" fill="#D1D5DB" ${O}/><circle cx="24" cy="23" r="18" fill="#F3F4F6" ${O}/><rect x="11" y="14" width="26" height="18" rx="9" fill="#1E3A8A" ${O}/><path d="M15 19 Q18 15 23 16" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>${st(30,21,2,'#FDE047')}${st(20,27,1.5,'#FFFFFF')}<rect x="38" y="16" width="5" height="10" rx="2" fill="#E5484D" ${O}/><circle cx="24" cy="8" r="1.6" fill="#E5484D"/>`,
   test:`<path d="M15 26 L6 46 H42 L33 26Z" fill="#FDE047" opacity=".45"/>${st(24,40,3.4,'#FFFFFF')}<ellipse cx="24" cy="15" rx="9" ry="8" fill="#93C5FD" ${O}/><circle cx="24" cy="13" r="3" fill="#86EFAC" stroke="#2A2340" stroke-width="1.6"/><circle cx="23" cy="12.5" r=".9" fill="#16091F"/><circle cx="25" cy="12.5" r=".9" fill="#16091F"/><ellipse cx="24" cy="22" rx="21" ry="7" fill="#9CA3AF" ${O}/><ellipse cx="24" cy="20.5" rx="13" ry="2.6" fill="#D1D5DB"/><circle cx="11" cy="23" r="1.8" fill="#FDE047"/><circle cx="18" cy="25" r="1.8" fill="#E5484D"/><circle cx="30" cy="25" r="1.8" fill="#4ADE80"/><circle cx="37" cy="23" r="1.8" fill="#FDE047"/>`}};
  return R})();
-const TI_N=['maths','dictee','geo','science','lecture','exo','test'];
+const TI_N=['maths','dictee','geo','science','lecture','histoire','orthographe','grammaire','exo','test'];
 function icoSrc(n){if(TI_N.includes(n)){const t=themeRef(),r=t&&TI[t.cat+':'+t.i];if(t&&newLook()){const g=NL.icon(t.cat+':'+t.i,n);if(g)return g}if(r&&r[n])return r[n]}return ICO[n]}
 const ico=(n,cls)=>ICO[n]?`<svg viewBox="0 0 48 48" class="ico${cls?' '+cls:''}" aria-hidden="true" overflow="visible">${icoSrc(n)}</svg>`:'';
 const I=(x,cls)=>{if(x==null)return '';const n=EMOI[x]||(ICO[x]?x:null);return n?ico(n,cls):x};
@@ -2783,11 +2984,11 @@ function cdStart(b){const cnt={},seen=[];(b.wrong||[]).forEach(id=>{if(!(id in c
  const c={L:b.L,d:today(),ex:ids.map(id=>({id,ok:false}))};store.set(cdKey(b.cat,b.lang),c);return c}
 // where an exercise of the cooldown list opens, and how it is called
 function cdRoute(cat,id){if(cat==='maths'){const e=exList().find(x=>x.type===id);return e?'#maths/exercice/'+encodeURIComponent(e.id):''}
- if(cat==='geo')return GKIND[id]?'#geo/exercice/'+id:'';if(cat==='science')return sThemes().some(t=>t.id===id)?'#science/exercice/'+encodeURIComponent(id):'';
+ if(cat==='geo')return GKIND[id]?'#geo/exercice/'+id:'';if(QCM_CATS.includes(cat))return sThemes(cat).some(t=>t.id===id)?'#'+cat+'/exercice/'+encodeURIComponent(id):'';
  if(cat==='dictee')return dLangs().includes(id)?'#dictee/exercice/'+id:'';
  if(cat==='lecture'){const [l,e]=String(id).split('|');return window.LECT&&LECT.has(l,e)?'#lecture/exercice/'+encodeURIComponent(id):''}return ''}
 function cdLabel(cat,id){if(cat==='maths'){const e=exList().find(x=>x.type===id);return[MICON[id]||'➕',e?e.title:id]}
- if(cat==='geo')return[GKIND[id][1],GKIND[id][0]];if(cat==='science'){const t=sThemes().find(x=>x.id===id)||{};return[t.icon||'🔬',t.title||id]}
+ if(cat==='geo')return[GKIND[id][1],GKIND[id][0]];if(QCM_CATS.includes(cat)){const t=sThemes(cat).find(x=>x.id===id)||{};return[t.icon||CATS[cat].icon,t.title||id]}
  if(cat==='lecture'){const [l,e]=String(id).split('|');return window.LECT?LECT.exLabel(l,e):['📖',e]}
  return[LANGS[id].flag,langTitle(id)]}
 function cdList(cat,c){return `<div class="list cdlist">${c.ex.map(e=>{const [ic,t]=cdLabel(cat,e.id);
@@ -2941,7 +3142,13 @@ const MNAMES={
  maths:['Pluchon','Cubitou','Triangluche','Moinsor','Abakor','Calcubot','Divizor','Géomaure','Équatox','Roi Infinitus'],
  dictee:['Chuchoti','Bruitou','Perroquor','Bavardeau','Tambourin','Mégaphor','Écholoss','Cacophon','Vacarmus','Roi Brouhaha'],
  geo:['Champinou','Champignator','Cactoufou','Cactor','Rocaille','Cristalor','Pieuvrocéan','Kraknor','Volcanor','Titan Tellurique'],
- science:['Microbou','Bactérix','Moustikor','Scarabor','Plantivore','Gobemouche','Tornadou','Orageor','Planétor','Roi Cosmos']};
+ science:['Microbou','Bactérix','Moustikor','Scarabor','Plantivore','Gobemouche','Tornadou','Orageor','Planétor','Roi Cosmos'],
+ // Histoire (backlog CON-09): from the dust of the caves to the castle; their drawings are AI art (newlook.js), maths shapes as fallback
+ histoire:['Poussiérou','Fossilou','Grottin','Bifaçor','Sablichrone','Aqueducor','Druidou','Heaumor','Trébuchor','Titan des Âges'],
+ // Orthographe (backlog CON-07): the monsters of spelling mistakes, ink blots and erasers; AI art later, maths shapes as fallback
+ orthographe:['Tachou','Ratourou','Gommitou','Bavurix','Fautor','Accentrix','Majuscor','Ponctuor','Dictionor','Roi Grimoire'],
+ // Grammaire (backlog CON-44): the monsters that mix up sentences; AI art later, maths shapes as fallback
+ grammaire:['Phrasou','Pointigrou','Sujetou','Verbinou','Pronomix','Adjectou','Accordix','Négator','Tempstor','Roi Syntaxe']};
 // Dictation: a family per language, the same noise makers dressed differently, with names in their own language.
 const DNAMES={fr:MNAMES.dictee,
  en:['Whispy','Rumbles','Parrotron','Chatterbox','Drummle','Megaphonz','Echozilla','Cacophonix','Clamorus','King Hullabaloo'],
@@ -3250,7 +3457,7 @@ function shoeboxSVG(c){if(newLook())return `<svg viewBox="0 0 120 100" aria-hidd
 function cabinSVG(){if(newLook())return `<img class="cabimg" src="${NL.ui('cabin')}" alt="">`;
  return `<svg viewBox="0 0 160 200" preserveAspectRatio="none" aria-hidden="true"><rect x="4" y="4" width="152" height="192" rx="10" fill="none" stroke="#F5C542" stroke-width="6"/>
  <path d="M4 14 H156" stroke="#8B5A2B" stroke-width="8"/></svg>`}
-function eggSVG(cat){const c={maths:'#C4B5FD',dictee:'#FDBA74',geo:'#86EFAC',science:'#99F6E4'}[cat]||'#FDE68A';
+function eggSVG(cat){const c={maths:'#C4B5FD',dictee:'#FDBA74',geo:'#86EFAC',science:'#99F6E4',histoire:'#FCD9B0',orthographe:'#DDD6FE',grammaire:'#A7F3D0'}[cat]||'#FDE68A';
  return `<svg viewBox="0 0 100 120" aria-hidden="true"><g class="egg-bottom"><path d="M12 66 Q12 116 50 116 Q88 116 88 66 L76 74 L64 62 L52 76 L40 62 L28 74 Z" fill="${c}" ${SW}/><circle cx="30" cy="96" r="5" fill="#fff" opacity=".6"/><circle cx="68" cy="100" r="4" fill="#fff" opacity=".6"/></g>
  <g class="egg-top"><path d="M12 66 Q10 6 50 6 Q90 6 88 66 L76 74 L64 62 L52 76 L40 62 L28 74 Z" fill="${c}" ${SW}/><circle cx="38" cy="30" r="6" fill="#fff" opacity=".6"/><circle cx="66" cy="44" r="5" fill="#fff" opacity=".6"/><circle cx="50" cy="20" r="3" fill="#fff" opacity=".6"/></g>
  <path class="egg-crack" d="M30 40 L38 48 L34 56 L44 60" fill="none" stroke="#2A2340" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
@@ -4179,7 +4386,10 @@ const monsterBox=(L,v,cat,lang,go)=>L===v&&go?`<button class="ms next" data-go="
   :`<div class="ms${L===v?' next':''}"><span class="shadow">${monsterSVG(L,cat,lang)}${lockBadge(L===v)}</span><small>???</small></div>`;
 const FUN={dictee:[tt("Écoute bien et écris le nombre en lettres !"),tt("Combats les monstres des nombres")],maths:[tt("Entraîne-toi sur tes tours de magie"),tt("Lance tes sorts contre les monstres")],
  geo:[tt("Explore les continents, les pays et les drapeaux"),tt("Pars à l'aventure contre les monstres")],
- lecture:[tt("Lis des mots et des phrases, comme dans les contes"),tt("Affronte les monstres des contes")],science:[tt("Découvre le monde comme une vraie savante"),tt("Fais tes expériences contre les monstres")]};
+ lecture:[tt("Lis des mots et des phrases, comme dans les contes"),tt("Affronte les monstres des contes")],science:[tt("Découvre le monde comme une vraie savante"),tt("Fais tes expériences contre les monstres")],
+ histoire:[tt("Remonte le temps, des cavernes aux châteaux forts"),tt("Affronte les monstres du passé")],
+ orthographe:[tt("Écris les mots sans faute, comme une vraie écrivaine"),tt("Affronte les monstres des fautes")],
+ grammaire:[tt("Mène l'enquête sur les mots, comme une vraie détective"),tt("Affronte les monstres de la grammaire")]};
 function catHome(cat){header(CATS[cat].name,'#');if(!langCat(cat)&&placeNeeded(cat))return trialIntro(cat,'');const v=wins(cat);
  const L=langCat(cat)?null:level(cat),nextM=L==null?'':tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat))});
  view().innerHTML=`<div class="cathero"><div class="mascot m-wave">${avatarSVG(cat)}</div>
@@ -4249,66 +4459,81 @@ function parentsDictee(){header(tt('Réglages de la dictée'),'#');let pen=dPen(
 /* ---------- science ---------- */
 /* Questions from content.json (science.questions): a theme, a level (0-5 CP, 6-9 CE1, 10-13 CE2), the question
    (spoken), a picture, 2 to 4 choices (each can be heard) and the reason shown after a mistake. */
-const sKey=t=>'devoirs.s.'+t, SMISS='devoirs.smiss';
-const sThemes=()=>(((C.science||{}).themes)||[]).map(t=>UIL==='fr'?t:{...t,title:tc(t.title)});
+// 4.106 (backlog CON-09): Histoire is a subject of the same kind (content.json histoire.themes / .questions): every
+// function takes the subject, science by default, so science keeps its keys (devoirs.s.<theme>, devoirs.smiss).
+const QCM={science:{key:'devoirs.s.',miss:'devoirs.smiss',title:()=>tt('Science : test')},histoire:{key:'devoirs.h.',miss:'devoirs.hmiss',title:()=>tt('Histoire : test')},
+ orthographe:{key:'devoirs.o.',miss:'devoirs.omiss',title:()=>tt('Orthographe : test')},
+ grammaire:{key:'devoirs.g.',miss:'devoirs.gmiss',title:()=>tt('Grammaire : test')}};
+const QCM_CATS=Object.keys(QCM);
+// 4.112: in Orthographe and Grammaire a choice is shown as written (its case is part of the question), the correction is the reason
+const RAWCASE=['orthographe','grammaire'];
+const sKey=(t,cat='science')=>QCM[cat].key+t, SMISS='devoirs.smiss';
+// 4.112 (Orthographe): only the themes that have questions in the app language (French words, English tricky words)
+const sThemes=(cat='science')=>{const q=new Set(sQs(cat).map(x=>x.th));return(((C[cat]||{}).themes)||[]).filter(t=>q.has(t.id)).map(t=>UIL==='fr'?t:{...t,title:tc(t.title)})};
 // 4.102 (backlog CON-11): a question can belong to one country's programme only, "pays":["en"] (England: rocks and
 // fossils, light, sound, circuits in Year 3-4) or ["zh"] (China: weather, air, movement, silkworms); the UI language
 // stands for the country. French questions have no "pays" and are asked in every language.
-const sQs=()=>(((C.science||{}).questions)||[]).filter(q=>!q.pays||q.pays.includes(UIL));
-const sLevels=t=>[...new Set(sQs().filter(q=>!t||q.th===t).map(q=>q.lvl))].sort((a,b)=>a-b);
-function sStep(t){const lv=sLevels(t),L=level('science');return exStep('science',t,Math.max(0,lv.filter(x=>x<=L).length-1),Math.max(0,lv.length-1))}
-function makeSci(sp){const Q=sQs().find(x=>x.id===sp.id);if(!Q)return null;const real=Math.random;Math.random=seeded('s'+sp.s);
+const sQs=(cat='science')=>(((C[cat]||{}).questions)||[]).filter(q=>!q.pays||q.pays.includes(UIL));
+const sLevels=(t,cat='science')=>[...new Set(sQs(cat).filter(q=>!t||q.th===t).map(q=>q.lvl))].sort((a,b)=>a-b);
+function sStep(t,cat='science'){const lv=sLevels(t,cat),L=level(cat);return exStep(cat,t,Math.max(0,lv.filter(x=>x<=L).length-1),Math.max(0,lv.length-1))}
+function makeSci(sp,cat='science'){const Q=sQs(cat).find(x=>x.id===sp.id);if(!Q)return null;const real=Math.random;Math.random=seeded('s'+sp.s);
  // 4.20 (Glums): answer choices are text only, no picture; the question keeps its picture.
  // 4.63 (Glums: « la réponse est visible via l'icône »): the question's picture never shows the answer (pictures checked
  // one by one in devoirs-data content.json), and the theme's icon is left out of the question's header (the heart of
  // « Le corps humain » gave away « le cœur », the ice cube of « La matière » « la glace »).
  try{const ids=Q.ch.map((_,j)=>String(j)),labels={},pics={};Q.ch.forEach((c,j)=>{labels[j]=tc(c[0]);pics[j]=c[1]||''});
-  const th=sThemes().find(t=>t.id===Q.th)||{title:'',icon:'🔬'};
+  const th=sThemes(cat).find(t=>t.id===Q.th)||{title:'',icon:'🔬'};
   const order=Q.ch.length===2&&/^(oui|non|il flotte|il coule)$/.test(Q.ch[0][0])?ids:shuffle(ids.slice());
-  return{type:Q.th,kind:Q.th,form:'sci',id:Q.id,spec:{id:Q.id,s:sp.s},k:'sci:'+Q.id,say:tc(Q.q),pic:Q.pic,choices:order,labels,a:String(Q.a),
-   fix:`${cap(labels[Q.a])}. ${tc(Q.why||'')}`.trim(),ans:cap(labels[Q.a]),why:tc(Q.why||''),cat:th.title,icon:th.icon,statKey:sKey(Q.th),missKey:SMISS,catId:'science'}}finally{Math.random=real}}
+  return{type:Q.th,kind:Q.th,form:'sci',id:Q.id,spec:{id:Q.id,s:sp.s},k:'sci:'+Q.id,say:tc(Q.q),voice:Q.v?tc(Q.v):'',noHear:!!Q.noear,pic:Q.pic,choices:order,labels,a:String(Q.a),
+   fix:RAWCASE.includes(cat)?tc(Q.why||''):`${cap(labels[Q.a])}. ${tc(Q.why||'')}`.trim(),ans:RAWCASE.includes(cat)?labels[Q.a]:cap(labels[Q.a]),raw:RAWCASE.includes(cat),why:tc(Q.why||''),cat:th.title,icon:th.icon,statKey:sKey(Q.th,cat),missKey:QCM[cat].miss,catId:cat}}finally{Math.random=real}}
 const sspec=id=>({id,s:Math.floor(Math.random()*1e9)});
 // The science Test at level L: about a third on the questions of level L, the rest from all levels opened, themes shared out.
-function buildSciTest(L){const open=sQs().filter(q=>q.lvl<=L);if(!open.length)return[];const ths=[...new Set(open.map(q=>q.th))];
- const sp=missDue(SMISS,x=>open.some(q=>q.id===x.spec.id),4).map(x=>Object.assign({},x.spec,{r:x.id}));
+function buildSciTest(L,cat='science'){const open=sQs(cat).filter(q=>q.lvl<=L);if(!open.length)return[];const ths=[...new Set(open.map(q=>q.th))];
+ const sp=missDue(QCM[cat].miss,x=>open.some(q=>q.id===x.spec.id),4).map(x=>Object.assign({},x.spec,{r:x.id}));
  const fresh=open.filter(q=>q.lvl===L),nFresh=L>0&&fresh.length?Math.round((TEST_N-sp.length)/3):0,used=new Set(sp.map(x=>x.id));
  const take=pool=>{let p=pool.filter(q=>!used.has(q.id));if(!p.length)p=open.filter(q=>!used.has(q.id));if(!p.length)return null;const q=pick(p);used.add(q.id);return sspec(q.id)};
  for(let j=0;j<nFresh;j++){const x=take(fresh);if(x)sp.push(x)}
  let ks=shuffle(ths.slice()),i=0,g=0;while(sp.length<TEST_N&&g++<200){if(i>=ks.length){ks=shuffle(ths.slice());i=0}const t=ks[i++],x=take(open.filter(q=>q.th===t));if(!x)break;sp.push(x)}
- return shuffle(uniqFill(sp.map(x=>{const q=makeSci(x);if(q&&x.r)q.recycled=x.r;return q}),TEST_N,()=>null,0))}
-function science(b,c){
- if(b==='test'){const L=level('science');header(tt('Science : test'),'#science');return testIntro('science','',L,()=>runChoice({id:'test',title:'Test'},buildSciTest(L),true,{cat:'science'}),'',
-  r=>{const qs=runQs(r,makeSci);if(!qs){runClear('science');return science('test')}runChoice({id:'test',title:'Test'},qs,true,{cat:'science'},r)})}
- if(b==='exercice'){const T=sThemes().find(t=>t.id===c);
-  if(!T)return exercisePage('science',sThemes().map(t=>({id:t.id,icon:t.icon,title:t.title,j:sStep(t.id),n:sLevels(t.id).length,m:exMastered('science',t.id,sLevels(t.id).length-1)})),'#science/exercice/');
-  header(T.title,'#science/exercice');const step=sStep(T.id),top=sLevels(T.id)[step],pool=sQs().filter(q=>q.th===T.id&&q.lvl<=top),fresh=pool.filter(q=>q.lvl===top);
-  const qs=[],used=new Set();for(let j=0;j<10&&pool.length;j++){const src=j%2===0&&fresh.length?fresh:pool,p=src.filter(q=>!used.has(q.id)).length?src.filter(q=>!used.has(q.id)):pool.filter(q=>!used.has(q.id));if(!p.length)break;const q=pick(p);used.add(q.id);const m=makeSci(sspec(q.id));if(m)qs.push(m)}
-  return runChoice({id:T.id,title:T.title,step},qs,false,{cat:'science'})}
- catHome('science')}
+ return shuffle(uniqFill(sp.map(x=>{const q=makeSci(x,cat);if(q&&x.r)q.recycled=x.r;return q}),TEST_N,()=>null,0))}
+function science(b,c){return qcmSubject('science',b,c)}
+function histoire(b,c){return qcmSubject('histoire',b,c)}
+function orthographe(b,c){return qcmSubject('orthographe',b,c)}
+function grammaire(b,c){return qcmSubject('grammaire',b,c)}
+function qcmSubject(cat,b,c){
+ if(b==='test'){const L=level(cat);header(QCM[cat].title(),'#'+cat);return testIntro(cat,'',L,()=>runChoice({id:'test',title:'Test'},buildSciTest(L,cat),true,{cat}),'',
+  r=>{const qs=runQs(r,sp=>makeSci(sp,cat));if(!qs){runClear(cat);return qcmSubject(cat,'test')}runChoice({id:'test',title:'Test'},qs,true,{cat},r)})}
+ if(b==='exercice'){const T=sThemes(cat).find(t=>t.id===c);
+  if(!T)return exercisePage(cat,sThemes(cat).map(t=>({id:t.id,icon:t.icon,title:t.title,j:sStep(t.id,cat),n:sLevels(t.id,cat).length,m:exMastered(cat,t.id,sLevels(t.id,cat).length-1)})),'#'+cat+'/exercice/');
+  header(T.title,'#'+cat+'/exercice');const step=sStep(T.id,cat),top=sLevels(T.id,cat)[step],pool=sQs(cat).filter(q=>q.th===T.id&&q.lvl<=top),fresh=pool.filter(q=>q.lvl===top);
+  const qs=[],used=new Set();for(let j=0;j<10&&pool.length;j++){const src=j%2===0&&fresh.length?fresh:pool,p=src.filter(q=>!used.has(q.id)).length?src.filter(q=>!used.has(q.id)):pool.filter(q=>!used.has(q.id));if(!p.length)break;const q=pick(p);used.add(q.id);const m=makeSci(sspec(q.id),cat);if(m)qs.push(m)}
+  return runChoice({id:T.id,title:T.title,step},qs,false,{cat})}
+ catHome(cat)}
 
 /* ---------- questions with choices (geography and science) ---------- */
 // Each answer has its own big 🔊 beside it (a separate button, so listening never answers).
-function runChoice(E,qs,test,cfg,run){if(test&&!run)battleFit(qs.length);const cat=cfg.cat,SAY=cat==='science'?.72:.85; // science questions are longer sentences: read a little slower
+function runChoice(E,qs,test,cfg,run){if(test&&!run)battleFit(qs.length);const cat=cfg.cat,qcm=QCM_CATS.includes(cat),SAY=qcm?.72:.85; // science questions are longer sentences: read a little slower
  let i=0,ok=0,locked=false,secs=0;const res=[];leave=null;tickStart();
  const R=test?runOpen(run,cat,'',qs.map(runSpec)):null;if(R&&run){i=run.i;ok=run.ok;secs=run.secs||0;[...run.res].forEach((c,j)=>res[j]=c==='1')}
  const label=(q,id)=>q.labels?q.labels[id]:cap(gname(id).n);
  // what she chose, in words, for the correction (none for a flag: the right flag is shown instead)
- const yourTxt=(q,v)=>{if(q.form==='flag'||q.flags||(q.labels?q.labels[v]==null:!(window.GEO&&GEO.names[v])))return '';try{const t=label(q,v);return t?cap(t):''}catch(e){return ''}};
+ const yourTxt=(q,v)=>{if(q.form==='flag'||q.flags||(q.labels?q.labels[v]==null:!(window.GEO&&GEO.names[v])))return '';try{const t=label(q,v);return t?(q.raw?t:cap(t)):''}catch(e){return ''}};
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
- const opt=(q,id)=>`<div class="gopt"><button class="gc" data-ch="${id}">${q.pics&&q.pics[id]?`<span class="cpic">${q.pics[id]}</span>`:''}${esc(cap(label(q,id)))}</button><button class="hear" data-say="${esc(id)}" aria-label="${tt('Écouter {x}',{x:esc(label(q,id))})}">🔊</button></div>`;
+ // 4.112 (Orthographe): the spellings of one word sound the same, so they have no 🔊 (q.noHear); the question can be
+ // spoken differently from what is written (q.voice: the word to write is said, never shown)
+ const opt=(q,id)=>`<div class="gopt${q.noHear?' noear':''}"><button class="gc" data-ch="${id}">${q.pics&&q.pics[id]?`<span class="cpic">${q.pics[id]}</span>`:''}${esc(q.noHear||q.raw?label(q,id):cap(label(q,id)))}</button>${q.noHear?'':`<button class="hear" data-say="${esc(id)}" aria-label="${tt('Écouter {x}',{x:esc(label(q,id))})}">🔊</button>`}</div>`;
  const draw=()=>{locked=false;const q=qs[i];window.__geoQ=q;window.__mathAnswer=q.a;
-  view().innerHTML=`${dots()}<div class="qcat">${q.catId==='science'?'':q.icon+' '}${esc(q.cat)}</div>${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}
+  view().innerHTML=`${dots()}<div class="qcat">${QCM_CATS.includes(q.catId)?'':q.icon+' '}${esc(q.cat)}</div>${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}
    <div class="gq"><span>${esc(q.say)}</span> <button class="btn" id="qsay" aria-label="${tt('Réécouter')}">🔊</button></div>
    ${q.pic?`<div class="bigpic">${q.pic}</div>`:''}${q.map?`<div class="mapbox">${mapSVG(q.map)}</div>`:''}${q.flag?`<div class="bigflag"><img src="flags/${q.flag}.svg" alt="${tt('un drapeau')}"></div>`:''}
    ${q.flags?`<div class="flags">${q.flags.map(id=>`<button class="gf" data-ch="${id}"><img src="flags/${id}.svg" alt=""></button>`).join('')}</div>`:''}
-   ${q.choices?`<div class="gchoices${cat==='science'?' grid2':''}">${q.choices.map(id=>opt(q,id)).join('')}</div>`:''}<div class="fb" id="fb"></div>`;
-  view().querySelectorAll('[data-say]').forEach(x=>x.onclick=e=>{e.stopPropagation();speak(cap(label(q,x.dataset.say)),UI_VOICE,cat==='science'?.72:.8)});
+   ${q.choices?`<div class="gchoices${qcm?' grid2':''}">${q.choices.map(id=>opt(q,id)).join('')}</div>`:''}<div class="fb" id="fb"></div>`;
+  view().querySelectorAll('[data-say]').forEach(x=>x.onclick=e=>{e.stopPropagation();speak(cap(label(q,x.dataset.say)),UI_VOICE,qcm?.72:.8)});
   view().querySelectorAll('[data-ch]').forEach(x=>x.onclick=()=>answer(x.dataset.ch,x));
   if(q.map&&q.map.tap)mapLift(view().querySelector('.map'));
   if(q.map&&q.map.tap)view().querySelector('.map').addEventListener('click',e=>{if(q.map.feats){const f=e.target.closest('[data-f]');if(f)answer(f.dataset.f,f);return}const t=e.target.closest('[data-id],[data-o]');if(!t)return;
    answer(q.kind==='oceans'?t.dataset.o:q.kind==='continents'?t.dataset.c:t.dataset.id,t)});
-  voxPre([q.say,...(q.choices||[]).map(id=>cap(label(q,id))),q.fix]);
-  $('qsay').onclick=()=>speak(q.say,UI_VOICE,SAY);setTimeout(()=>speak(q.say,UI_VOICE,SAY),250)};
+  const said=q.voice||q.say;voxPre([said,...(q.noHear?[]:(q.choices||[]).map(id=>cap(label(q,id)))),q.fix]);
+  $('qsay').onclick=()=>speak(said,UI_VOICE,SAY);setTimeout(()=>speak(said,UI_VOICE,SAY),250)};
  function answer(v,el){if(locked){if(!fixWaiting())next();return}if(!v)return;locked=true;const q=qs[i],right=v===q.a;res[i]=right;if(right)ok++;beep(right);secs+=tick();track('reponse',{c:cat,k:qKey(q),r:right,sec:tickLast,m:test?'test':'ex'});
   if(test){record(q.statKey,right);if(right){if(q.recycled)missFix(q.missKey,q.recycled)}else missAdd(q.missKey,q.k,{spec:q.spec});right?battleHit():battleMiss(q.kind);runTick(R,i+1,ok,res.map(x=>x?'1':'0').join(''),secs)}
   if(!right)logError(cat,q.cat,q.say,q.form==='flag'?gname(v).n:label(q,v),q.form==='flag'?gname(q.a).n:q.labels?label(q,q.a):q.fixShow||q.fix,test);
@@ -4329,11 +4554,11 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run)battleFit(qs.length);const c
  function next(){hush();i++;if(i<qs.length)draw();else finish()}
  function finish(){const n=res.filter(x=>x!=null).length;sessionDone(cat,test,n,ok,secs);
   const recap=`<table class="recap wide"><thead><tr><th>${tt('Question')}</th><th>${tt('Réponse')}</th></tr></thead><tbody>${qs.slice(0,n).map((q,j)=>`<tr class="${res[j]?'ok':'no'}"><td>${q.icon} ${esc(q.say)}</td><td>${res[j]?'✓':'✗'} ${esc(cap(q.labels?label(q,q.a):gname(q.form==='cont'||q.form==='capof'||q.form==='q'?q.a:q.id).n))}</td></tr>`).join('')}</tbody></table>`;
-  if(test)return battleEnd(ok,n,cat==='geo'?()=>geo('test'):()=>science('test'),'#'+cat,recap);
+  if(test)return battleEnd(ok,n,cat==='geo'?()=>geo('test'):()=>qcmSubject(cat,'test'),'#'+cat,recap);
   let msg='';
   if(cat==='geo'){const kl=kindLevels(E.id);msg=exResult('geo',E.id,ok,qs.length,E.step||0,Math.max(0,kl.length-1),j=>tt('niveau {n}',{n:j+1}))}
-  else msg=exResult('science',E.id,ok,qs.length,E.step||0,Math.max(0,sLevels(E.id).length-1),j=>tt('niveau {n}',{n:j+1}));
-  endCard(ok,qs.length,cat,E.id,cat==='geo'?()=>geo('exercice',E.id):()=>science('exercice',E.id),'#'+cat+'/exercice',msg)}
+  else msg=exResult(cat,E.id,ok,qs.length,E.step||0,Math.max(0,sLevels(E.id,cat).length-1),j=>tt('niveau {n}',{n:j+1}));
+  endCard(ok,qs.length,cat,E.id,cat==='geo'?()=>geo('exercice',E.id):()=>qcmSubject(cat,'exercice',E.id),'#'+cat+'/exercice',msg)}
  if(R&&run&&(i>=qs.length||battle.dead))finish();else draw()}
 
 /* ---------- Mon personnage: her look, her outfits, the monsters she beat ---------- */
@@ -4679,14 +4904,14 @@ const MCOMP=[
  {t:tt('Grandeurs et mesures : monnaie, heure'),types:['monnaie','rendu','heure'],ref:tt('Monnaie en euros dès le CP ; lecture de l\'heure au CE1.')},
  {t:tt('Espace et géométrie : les formes'),types:['formes'],ref:tt('CP : reconnaître carré, rectangle, triangle, cercle.')},
  {t:tt('Multiplication (CE1, CE2)'),types:['mult'],ref:tt('CE1 : tables de 2, 5 et 10 ; CE2 : les autres tables.')}];
-const BAND=(c,L)=>c==='maths'?(L<=23?'CP':L<=39?'CE1':'CE2'):c==='geo'?(L<=9?'CP':'CE1-CE2'):c==='science'?(L<=5?'CP':L<=9?'CE1':'CE2'):'';
+const BAND=(c,L)=>c==='maths'?(L<=23?'CP':L<=39?'CE1':'CE2'):c==='geo'?(L<=9?'CP':'CE1-CE2'):c==='science'?(L<=5?'CP':L<=9?'CE1':'CE2'):c==='histoire'||c==='orthographe'?(L<=13?'CP':L<=23?'CE1':'CE2'):c==='grammaire'?(L<=9?'CE1':'CE2'):'';
 const dBand=r=>r[1]<=50?'CP':r[1]<=1000?'CE1':'CE2'; // 2025 programme: numbers in words to 50 at the end of CP
 /* Class level for the parents (Glums chose on a card, 20 Dec 2026): each class covers a range of combat levels,
    cut into three equal parts, débutant / avancé / expert. Maths CP 0-23, CE1 24-39, CE2 40-51 (MSTEPS, 4.111); dictation by
    the numbers written (CP up to 50, CE1 up to 1 000, then CE2, dBand); science CP 0-13 (the simple one-notion questions),
    CE1 14-23 and CE2 24-33 (demanding questions to come; Glums chose on cards, her level and objects kept); geography
    CP 0-9, then CE1 10-15 and CE2 16-21 (assumed: the content marks CE1-CE2 together). Above the last range: CE2 expert. */
-const CLASS_RANGES={maths:[['CP',0,23],['CE1',24,39],['CE2',40,51]],science:[['CP',0,13],['CE1',14,23],['CE2',24,33]],geo:[['CP',0,9],['CE1',10,19],['CE2',20,29]],
+const CLASS_RANGES={maths:[['CP',0,23],['CE1',24,39],['CE2',40,51]],science:[['CP',0,13],['CE1',14,23],['CE2',24,33]],histoire:[['CP',0,13],['CE1',14,23],['CE2',24,33]],orthographe:[['CP',0,13],['CE1',14,23],['CE2',24,33]],grammaire:[['CE1',0,9],['CE2',10,19]],geo:[['CP',0,9],['CE1',10,19],['CE2',20,29]],
  dictee:['CP','CE1','CE2'].map(k=>{const ls=NLADDER.map((r,i)=>dBand(r)===k?i:-1).filter(i=>i>=0);return [k,ls[0],ls[ls.length-1]]}),
  // 4.100 (backlog CON-10): Lecture, per language, on each country's official programme. A 4th entry [a,b] gives the
  // first levels of « avancé » and « expert » when the thirds would not follow the programme.
@@ -4744,8 +4969,8 @@ function progress(only,onlyLang){only=CATS[only]?only:null;onlyLang=langCat(only
   if(c==='dictee')html+=compTable(compRow(tt('Écrire les nombres en lettres'),statOf(nKey(l)),tt("Les tests vont jusqu'à {n}",{n:nRange(L,l)[1].toLocaleString(UI_LOC)})));
   if(c==='geo'){html+=compTable([...new Set(geoAll().map(x=>x.kind))].map(k=>{const kl=kindLevels(k),open=kl.filter(i=>i<=L).length;
    return compRow(GKIND[k][0]+(isBonusKind(k)?' '+tt('(bonus, hors programme)'):''),statOf(gKey(k)),open?(open>1?tt('{n} niveaux sur {all} abordés',{n:open,all:kl.length}):tt('{n} niveau sur {all} abordé',{n:open,all:kl.length})):tt('Pas encore abordé dans les tests'))}).join(''))}
-  if(c==='science'){html+=compTable(sThemes().map(t=>{const lv=sLevels(t.id),open=lv.filter(x=>x<=L).length;
-   return compRow(t.title,statOf(sKey(t.id)),pl(open,tt('{n} niveau sur {all} abordé',{n:open,all:lv.length}),tt('{n} niveaux sur {all} abordés',{n:open,all:lv.length})))}).join(''))}
+  if(QCM_CATS.includes(c)){html+=compTable(sThemes(c).map(t=>{const lv=sLevels(t.id,c),open=lv.filter(x=>x<=L).length;
+   return compRow(t.title,statOf(sKey(t.id,c)),pl(open,tt('{n} niveau sur {all} abordé',{n:open,all:lv.length}),tt('{n} niveaux sur {all} abordés',{n:open,all:lv.length})))}).join(''))}
   html+=`<p class="sub2">${tt('Erreurs récentes')}</p>${errorsSection(c,only?20:8,l?langTitle(l):'')}`;
   if(only)html+=`<div class="row"><button class="btn" data-go="#suivi">${tt('Tout le suivi')}</button></div>`;
   html+='</div></details>'}
@@ -4917,14 +5142,14 @@ function ftueParent(el){
  el.innerHTML=`<div class="fcard">${guideHTML(hi)}<div class="frow"><button class="btn main big" id="fpar">${tt('Je suis un parent')}</button></div></div>`;
  guideWire(el);setTimeout(()=>gSpeak(hi),G_IN);
  $('fpar').onclick=()=>{sfx('pop');form()};
- function form(){let grade=store.get('devoirs.grade','')||'CP',langs=store.get('devoirs.langs',null)||['fr-FR'],subs=store.get('devoirs.subjects',null)||SUBJECTS.slice();
+ function form(){let grade=store.get('devoirs.grade','')||'CP',langs=store.get('devoirs.langs',null)||['fr-FR'],subs=store.get('devoirs.subjects',null)||subjectsAvail();
   const LL=['fr-FR','en-GB','zh-CN'].filter(l=>KEYS[l]);
   const draw=()=>{el.innerHTML=`<div class="fcard fparent adult"><h2>${tt('Pour les parents')}</h2>
    <label class="sect" for="fchild">${tt("Le prénom de l'enfant")}</label>
    <input id="fchild" class="finput" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" value="${esc(store.get('devoirs.child','')||'')}" placeholder="${tt('Prénom')}">
    <p class="sect">${tt('Sa classe')}</p><div class="chips">${GRADES.map(([v,l])=>`<button class="chip" data-g="${v}" aria-pressed="${grade===v}">${l}</button>`).join('')}</div>
    <p class="fnote">${tt("Elle sert de point de départ au petit combat d'essai de chaque matière, qui trouve son vrai niveau.")}</p>
-   <p class="sect">${tt('Les matières')}</p><div class="chips">${SUBJECTS.map(k=>`<button class="chip" data-s="${k}" aria-pressed="${subs.includes(k)}">${SECTIONS[k][0]} ${esc(SECTIONS[k][1])}</button>`).join('')}</div>
+   <p class="sect">${tt('Les matières')}</p><div class="chips">${subjectsAvail().map(k=>`<button class="chip" data-s="${k}" aria-pressed="${subs.includes(k)}">${SECTIONS[k][0]} ${esc(SECTIONS[k][1])}</button>`).join('')}</div>
    ${subs.includes('dictee')||subs.includes('lecture')?`<p class="sect">${langsTitle(subs)}</p><div class="chips">${LL.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${langs.includes(l)}">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?` <small>${esc(LANGS[l].sub.split(' · ')[0])}</small>`:''}</button>`).join('')}</div>`:''}
    <p class="fnote">${tt("Tout se change plus tard dans l'Espace parents.")}</p>
    <div class="frow"><button class="btn ok big" id="fgo">${tt("C'est prêt")}</button></div></div>`;
@@ -5034,8 +5259,8 @@ function guideNovelty(kind){const f=store.get(FTUE_KEY,null);if(!f||!f.place||!G
    the first victory, winsAt()), and the mascot then shows the wardrobe. Never for Chloé (no devoirs.ftue.place). */
 // 4.80: Lecture starts at the first monster for every child (Glums' card), no placement trial
 const placeNeeded=(cat,lang)=>{const f=store.get(FTUE_KEY,null);return !!(cat!=='lecture'&&f&&f.place)&&!store.get(placeKey(cat,lang),null)&&level(cat,lang)===0};
-const GRADE_START={maths:{CP:0,CE1:24,CE2:40},dictee:{CP:0,CE1:5,CE2:12},geo:{CP:0,CE1:10,CE2:20},science:{CP:0,CE1:14,CE2:24},lecture:{CP:0}};
-function levelsOf(cat,lang){return cat==='maths'?monTotal('maths'):cat==='dictee'?nLad(lang).length:cat==='lecture'?(window.LECT?LECT.levels(lang):1):cat==='geo'?geoLevels().length:Math.max(0,...sQs().map(q=>+q.lvl||0))+1}
+const GRADE_START={maths:{CP:0,CE1:24,CE2:40},dictee:{CP:0,CE1:5,CE2:12},geo:{CP:0,CE1:10,CE2:20},science:{CP:0,CE1:14,CE2:24},histoire:{CP:0,CE1:14,CE2:24},orthographe:{CP:0,CE1:14,CE2:24},grammaire:{CP:0,CE1:0,CE2:10},lecture:{CP:0}};
+function levelsOf(cat,lang){return cat==='maths'?monTotal('maths'):cat==='dictee'?nLad(lang).length:cat==='lecture'?(window.LECT?LECT.levels(lang):1):cat==='geo'?geoLevels().length:Math.max(0,...sQs(QCM_CATS.includes(cat)?cat:'science').map(q=>+q.lvl||0))+1}
 function trialProbes(cat,lang){const M=levelsOf(cat,lang),g=store.get('devoirs.grade','CP')||'CP',G=GRADE_START[cat]||{CP:0},s=G[g]||0,
   nx=g==='CP'?G.CE1:g==='CE1'?G.CE2:M-1,top=TRIAL_TOP&&G[TRIAL_TOP]!=null?G[TRIAL_TOP]-1:M-1,lo=Math.max(0,s-3),hi=Math.max(lo,Math.min(M-1,top,(nx==null?M-1:nx)+2)),N=Math.min(cat==='dictee'?7:10,hi-lo+1),out=[];
  for(let k=0;k<N;k++){const L=N<2?lo:Math.round(lo+(hi-lo)*k/(N-1));if(!out.includes(L))out.push(L)}return out}
@@ -5045,7 +5270,7 @@ function trialQs(cat,lang,levels){if(cat==='lecture')return LECT.trialQs(lang,le
   if(cat==='maths'){const ex=exList().filter(e=>firstLevel(e.type)<=L);if(!ex.length)break;const top=Math.max(...ex.map(e=>firstLevel(e.type))),E=pick(g<15?ex.filter(e=>firstLevel(e.type)===top):ex);
    q=make({t:E.type,m:maxAt(E.type,L),lo:stepFloor(E.type,stepAt(E.type,L),L),s:Math.floor(Math.random()*1e9)})}
   else if(cat==='geo'){const l=geoLevels()[L];if(!l)break;q=makeGeo(gspec(l.kind,pick(l.items),L))}
-  else if(cat==='science'){const p=sQs().filter(x=>+x.lvl===L);if(!p.length)break;q=makeSci(sspec(pick(p).id))}
+  else if(QCM_CATS.includes(cat)){const p=sQs(cat).filter(x=>+x.lvl===L);if(!p.length)break;q=makeSci(sspec(pick(p).id),cat)}
   else{const [a,b]=nRange(L,lang),f=L>0?nLad(lang)[L-1][1]+1:a;q={k:rnd(f,b),type:'n'};q=Object.assign(q,{spec:q.k})}
   if(add(q,L))break}});
  return {qs:cat==='dictee'?out.map(q=>q.k):out,levels:lv}}
@@ -5090,7 +5315,7 @@ function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();c
 function subjectsScreen(){header(tt('Choix des matières'),'#');const LL=['fr-FR','en-GB','zh-CN'].filter(l=>KEYS[l]);
  const draw=()=>{const subs=shown().filter(k=>SUBJECTS.includes(k)),langs=dLangs();
   view().innerHTML=`<p class="note" style="text-align:left;margin:0">${tt("Les matières cochées apparaissent sur l'accueil. Retirer une matière n'efface rien : sa progression revient telle quelle si tu la remets.")}</p>
-   <p class="sect">${tt('Les matières')}</p><div class="chips">${SUBJECTS.map(k=>`<button class="chip" data-s="${k}" aria-pressed="${subs.includes(k)}">${SECTIONS[k][0]} ${esc(SECTIONS[k][1])}</button>`).join('')}</div>
+   <p class="sect">${tt('Les matières')}</p><div class="chips">${subjectsAvail().map(k=>`<button class="chip" data-s="${k}" aria-pressed="${subs.includes(k)}">${SECTIONS[k][0]} ${esc(SECTIONS[k][1])}</button>`).join('')}</div>
    ${subs.includes('dictee')||subs.includes('lecture')?`<p class="sect">${langsTitle(subs)}</p><div class="chips">${LL.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${langs.includes(l)}">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?` <small>${esc(LANGS[l].sub.split(' · ')[0])}</small>`:''}</button>`).join('')}</div>`:''}
    `;
   view().querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;let n=subs.includes(k)?subs.filter(x=>x!==k):[...subs,k];if(!n.length)return;store.set('devoirs.subjects',SUBJECTS.filter(x=>n.includes(x)));sfx('pop');draw()});
