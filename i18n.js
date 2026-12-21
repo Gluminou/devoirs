@@ -1628,6 +1628,8 @@ window.I18N={
   "Un petit compteur sur tous les écrans, remis à zéro chaque jour. Il s'arrête quand personne ne touche l'écran.":"A small counter on every screen, back to zero each day. It stops when nobody touches the screen.",
   "{h} h {mm}":"{h} h {mm}",
   "{m} min":"{m} min",
+  "Outils de fabrication de l'app. Cette page n'existe pas dans la version vendue.":"Tools for building the app. This page does not exist in the version for sale.",
+  "Un profil d'essai, vide, qui n'est pas synchronisé : la progression de l'enfant ne bouge pas.":"An empty trial profile that is not synced: the child's progress does not change."
  },
  zh:{
   "La langue de l'app":"应用语言",
@@ -3226,6 +3228,8 @@ window.I18N={
   "Un petit compteur sur tous les écrans, remis à zéro chaque jour. Il s'arrête quand personne ne touche l'écran.":"每个页面上都有一个小计时器，每天从零开始。没有人碰屏幕时会暂停。",
   "{h} h {mm}":"{h}小时{mm}分",
   "{m} min":"{m}分钟",
+  "Outils de fabrication de l'app. Cette page n'existe pas dans la version vendue.":"制作应用的工具。销售版本中没有这一页。",
+  "Un profil d'essai, vide, qui n'est pas synchronisé : la progression de l'enfant ne bouge pas.":"一个空白、不同步的试用档案：孩子的进度不会改变。"
  }
 };
 // Place names by geo.js id (4.82): [name, with its article, « of » form, plural verb (1), capital]. French comes from
