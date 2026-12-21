@@ -3788,7 +3788,7 @@ function mapSVG(o){const v=GEO.views[o.view||'world'],hi=o.hi,k=v[2]/960;
   <rect x="${v[0]-50}" y="${v[1]-50}" width="${v[2]+100}" height="${v[3]+100}" fill="#A9DAF3"/><rect x="${v[0]-50}" y="${v[1]-50}" width="${v[2]+100}" height="${v[3]+100}" fill="url(#mwav)"/>
   ${GEO.oceans.map(x=>`<path class="oc${hi===x.id?' hi':''}" data-o="${x.id}" d="${x.d}"/>`).join('')}
   <g class="lands" filter="url(#mrel)">${(o.view==='france'&&GEO.fr50?GEO.fr50:GEO.regions).map(r=>`<path class="rg" data-id="${r.id}" data-c="${r.c}" d="${r.d}" fill="${fill(r)}" stroke="${stroke(r)}"/>`).join('')}</g>
-  ${o.feats?featSVG(o,k):''}<g class="mdeco" aria-hidden="true">${mapDeco(o.view||'world',v)}</g><g class="mfx"></g></svg>`}
+  ${o.feats?featSVG(o,k):''}<g class="mdeco" aria-hidden="true">${mapDeco(o.view||'world',v,o.rose)}</g><g class="mfx"></g></svg>`}
 // The places of GEO.feat on a map: o.feats = the ones to draw, o.fhi = the one asked about (the others are left out then).
 // A line (river, mountains) gets a wide invisible copy so a finger finds it; mountains get little peaks along the line.
 function featSVG(o,k){const F=GEO.feat||{},ids=(o.fhi?[o.fhi]:o.feats).filter(id=>F[id]),pts=d=>(d.match(/-?\d+(\.\d+)?/g)||[]).map(Number).reduce((a,n,j)=>(j%2?a[a.length-1].push(n):a.push([n]),a),[]);
@@ -3802,12 +3802,13 @@ function featSVG(o,k){const F=GEO.feat||{},ids=(o.fhi?[o.fhi]:o.feats).filter(id
  return `<g class="feats">${ids.map(one).join('')}</g>`}
 const MS='stroke="#2A2340" stroke-linejoin="round" stroke-linecap="round"';
 // the compass rose, in a corner of every map; boats, a whale and waves at sea on the world map
-function mapDeco(view,v){const k=v[2]/960,at=(x,y,z,c,body)=>`<g transform="translate(${x} ${y}) scale(${z})"><g class="${c}">${body}</g></g>`;
+function mapDeco(view,v,big){const k=v[2]/960,at=(x,y,z,c,body)=>`<g transform="translate(${x} ${y}) scale(${z})"><g class="${c}">${body}</g></g>`;
  const rose=`<circle r="26" fill="#FFF8E6" fill-opacity=".85" ${MS} stroke-width="1.6"/><circle r="20" fill="none" stroke="#B7894A" stroke-width="1" stroke-dasharray="2 2"/>
   <path d="M0 -24 L5 -5 L0 0 Z" fill="#D6455D" ${MS} stroke-width="1"/><path d="M0 -24 L-5 -5 L0 0 Z" fill="#F07A7F" ${MS} stroke-width="1"/>
   <path d="M0 24 L5 5 L0 0 Z M24 0 L5 5 L0 0 Z M-24 0 L-5 -5 L0 0 Z" fill="#8B5A2B" ${MS} stroke-width="1"/><path d="M0 24 L-5 5 L0 0 Z M24 0 L5 -5 L0 0 Z M-24 0 L-5 5 L0 0 Z" fill="#C79A5B" ${MS} stroke-width="1"/>
   <text y="-28" text-anchor="middle" font-size="11" font-weight="800" fill="#2A2340" font-family="system-ui,sans-serif">N</text>`;
- let d=at(v[0]+v[2]*.075,v[1]+v[3]-v[2]*.075,.9*k*(view==='world'?1:1.6),'rose',rose);
+ // a question about the cardinal points (CON-26) asks for a bigger rose: map.rose
+ let d=at(v[0]+v[2]*(big?.1:.075),v[1]+v[3]-v[2]*(big?.1:.075),.9*k*(view==='world'?1:1.6)*(big?2.2:1),'rose',rose);
  if(view!=='world')return d;
  const boat=c=>`<path d="M-16 0 L16 0 L11 8 L-11 8 Z" fill="#A0522D" ${MS} stroke-width="1.4"/><path d="M0 0 V-26" ${MS} stroke-width="1.6"/><path d="M1 -25 L15 -4 L1 -4 Z" fill="#FFF8E6" ${MS} stroke-width="1.2"/><path d="M-1 -22 L-12 -4 L-1 -4 Z" fill="${c}" ${MS} stroke-width="1.2"/><path d="M0 -26 L7 -29 L0 -31" fill="#D6455D" ${MS} stroke-width="1"/>`;
  const whale=`<g class="spout"><path d="M-6 -16 Q-8 -24 -12 -26 M-6 -16 Q-5 -25 -2 -28 M-6 -16 Q-3 -22 2 -23" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></g>

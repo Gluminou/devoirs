@@ -201,6 +201,28 @@ window.GEOQ = (() => {
     'ville-hk': T(/*i18n*/'Hong Kong est une très grande ville de quel continent ?', ['as', 'oc', 'eu'], 'as', /*i18n*/'Hong Kong est en Asie, au sud de la Chine.')
   });
 
+  /* ---------- CP: the cardinal points on the planisphère (backlog CON-26, programme of cycle 2, BO n°22 of 28 May 2026:
+     « se repérer sur un planisphère »). The compass rose in the corner of the map shows the North. ---------- */
+  const DIRL = { haut: /*i18n*/'En haut', bas: /*i18n*/'En bas', gauche: /*i18n*/'À gauche', droite: /*i18n*/'À droite' };
+  const DIRS = ['haut', 'bas', 'gauche', 'droite'];
+  const WROSE = Object.assign({ rose: 1 }, WORLD);
+  const NS = { nord: /*i18n*/'Au nord', sud: /*i18n*/'Au sud' };
+  Object.assign(monde, {
+    'ou-nord': T(/*i18n*/'La rose des vents, dans le coin de la carte, montre le Nord. Où est le Nord sur la carte ?', DIRS, 'haut',
+      /*i18n*/"Le Nord est en haut de la carte. Le Sud est en bas, l'Est à droite et l'Ouest à gauche.", DIRL, WROSE),
+    'ou-sud': T(/*i18n*/'Où est le Sud sur la carte ?', DIRS, 'bas', /*i18n*/'Le Sud est en bas de la carte, à l\'opposé du Nord.', DIRL, WROSE),
+    'ou-est': T(/*i18n*/"Où est l'Est sur la carte ?", DIRS, 'droite', /*i18n*/"L'Est est à droite de la carte, du côté où le Soleil se lève.", DIRL, WROSE),
+    'ou-ouest': T(/*i18n*/"Où est l'Ouest sur la carte ?", DIRS, 'gauche', /*i18n*/"L'Ouest est à gauche de la carte, du côté où le Soleil se couche.", DIRL, WROSE),
+    'eu-nord-af': T(/*i18n*/"L'Europe est-elle au nord ou au sud de l'Afrique ?", ['nord', 'sud'], 'nord',
+      /*i18n*/"L'Europe est au nord de l'Afrique : au-dessus, sur la carte.", NS, WROSE),
+    'an-sud': T(/*i18n*/'Quel continent est tout au sud de la Terre ?', ['an', 'eu', 'as'], 'an',
+      /*i18n*/"C'est l'Antarctique, tout en bas de la carte, autour du pôle Sud.", null, WROSE),
+    'as-est': T(/*i18n*/"Quel continent est à l'est de l'Europe ?", ['as', 'am', 'af'], 'as',
+      /*i18n*/"C'est l'Asie, à droite de l'Europe sur la carte.", null, WROSE),
+    'am-ouest': T(/*i18n*/"Quel continent est à l'ouest de l'Europe, de l'autre côté de l'océan Atlantique ?", ['am', 'as', 'oc'], 'am',
+      /*i18n*/"C'est l'Amérique, à gauche de l'Europe sur la carte.", null, WROSE)
+  });
+
   /* ---------- CE2: France (4.57) ---------- */
   const FR = (feats, fhi) => ({ view: 'france', mode: 'plain', feats, fhi });
   const france = {

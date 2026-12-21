@@ -83,3 +83,4 @@
 轰隆隆 = hōng lōng lōng
 原子 = yuán zǐ
 离子 = lí zǐ
+落下 = luò xià
