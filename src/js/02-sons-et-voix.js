@@ -145,7 +145,7 @@ const canRecord=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&
 // Volume of each file, set so they sit together: frequent ones (pop, swish, tick, coin, step) softer, the error soft, the fire and the big fanfare a little louder.
 const SFX_FILES={ok:.53,ko:.21,hit:.46,victory:.55,flee:.7,pop:.23,swish:.7,tick:.17,open:.38,step:.25,coin:.14,bell:.38,crack:.86,grow:.47,peel:.68,slap:.41,fanfare:.6,bigfanfare:.35,'pet-whoosh':.6,'pet-hoot':.37,'pet-flap':.54,'pet-inhale':.37,'pet-flame':.39,'pet-puff':.49},SFX_V=3,sfxBuf={};
 // Each familiar's own sounds (Glums' choices, 2026-12-21), art/sfx/pet/<category>-<n>/<sound>.mp3, with their volume.
-// A familiar's sound not listed here uses the shared one above (Pixel's wing flap for Bip), or the synthesised one.
+// A familiar's sound not listed here uses the shared one above (the wing flap, first Pixel the owl's, for Bip and Pompon), or the synthesised one.
 const PET_SFX={'maths-1':{'pet-poof':0.63,'pet-pop':0.44,'pet-swirl':0.68},
  'maths-2':{'pet-chime':0.68,'pet-twinkle':0.62},
  'dictee-0':{'pet-meow':0.68,'pet-pop':0.51},
@@ -223,6 +223,10 @@ function sfx(name){try{actx=actx||new(window.AudioContext||window.webkitAudioCon
  else if(name==='pet-shake'){[0,.08,.16,.24].forEach(t=>noise(t,.06,5000,2500,.08))}
  else if(name==='pet-whoosh'){noise(0,.4,500,2500,.12)}
  else if(name==='pet-slide'){noise(0,.9,3500,800,.15);note(700,0,.5,'sine',.06,300)}
+ // Pixel the chameleon (ART-09): the tongue flicks out, a gulp, a rising sparkle while it changes colour
+ else if(name==='pet-tongue'){note(260,0,.12,'sine',.16,1500);noise(0,.1,3000,1500,.08)}
+ else if(name==='pet-gulp'){note(520,0,.16,'sine',.18,150);note(180,.14,.1,'sine',.12,110)}
+ else if(name==='pet-colors'){[784,988,1175,1397,1568,1976].forEach((f,i)=>note(f,i*.16,.3,'sine',.06,f*1.06))}
  else if(name==='pet-hoot'){note(420,0,.28,'sine',.18,380);note(420,.4,.4,'sine',.18,360)}
  else if(name==='pet-buzz'){const o=actx.createOscillator(),g=actx.createGain(),l=actx.createOscillator(),lg=actx.createGain();o.type='sawtooth';o.frequency.value=220;l.frequency.value=9;lg.gain.value=30;l.connect(lg);lg.connect(o.frequency);
   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.06,t0+.05);g.gain.setValueAtTime(.06,t0+.9);g.gain.exponentialRampToValueAtTime(.001,t0+1.1);o.connect(g);g.connect(actx.destination);o.start(t0);l.start(t0);o.stop(t0+1.15);l.stop(t0+1.15)}

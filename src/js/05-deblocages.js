@@ -115,7 +115,7 @@ const PETS={
  maths:[{name:tt('Plume, le bébé dragon'),short:'Plume',grown:tt('Plume est devenu un grand dragon magicien')},{name:tt('Zéro, le chat noir de magicienne'),short:'Zéro',grown:tt('Zéro est devenu un grand chat sorcier')},{name:tt('Lumi, la luciole étoile'),short:'Lumi',grown:tt('Lumi brille comme une étoile filante')}],
  dictee:[{name:tt('Écho, le chaton aux grandes oreilles'),short:'Écho',grown:tt('Écho est devenu un chat super-héros')},{name:tt('Coco, le perroquet'),short:'Coco',grown:tt('Coco est devenu un perroquet reporter')},{name:tt('Bip, la petite chauve-souris'),short:'Bip',grown:tt('Bip est devenue une chauve-souris DJ')}],
  geo:[{name:tt('Filou, le bébé renard'),short:'Filou',grown:tt('Filou est devenu un grand renard aventurier')},{name:tt('Carapace, la tortue au dos en carte du monde'),short:'Carapace',grown:tt('Carapace est devenue une grande tortue exploratrice')},{name:tt('Pingo, le pingouin'),short:'Pingo',grown:tt('Pingo est devenu un pingouin des neiges')}],
- science:[{name:tt('Pixel, la petite chouette'),short:'Pixel',grown:tt('Pixel est devenue une chouette professeure')},{name:tt("Bzz, l'abeille"),short:'Bzz',grown:tt('Bzz est devenue une abeille savante')},{name:tt('Comète, le lapin astronaute'),short:'Comète',grown:tt('Comète est devenu un lapin capitaine de fusée')}],
+ science:[{name:tt('Pixel, le petit caméléon'),short:'Pixel',grown:tt('Pixel est devenu un caméléon savant')},{name:tt("Bzz, l'abeille"),short:'Bzz',grown:tt('Bzz est devenue une abeille savante')},{name:tt('Comète, le lapin astronaute'),short:'Comète',grown:tt('Comète est devenu un lapin capitaine de fusée')}],
  lecture:[{name:tt('Pompon, le petit hibou'),short:'Pompon',grown:tt('Pompon est devenu un grand hibou savant')},{name:tt('Nounours, le petit ourson'),short:'Nounours',grown:tt('Nounours est devenu un grand ours conteur')},{name:tt('Lulu, la souris des livres'),short:'Lulu',grown:tt('Lulu est devenue une grande souris bibliothécaire')}]};
 const PS='stroke="#2A2340" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"';
 const PEYE=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r||1.6}" fill="#2A2340"/><circle cx="${x+.5}" cy="${y-.6}" r=".55" fill="#fff"/>`;
@@ -161,7 +161,7 @@ function petGlyph(cat,i,stage){if(newLook()){const g=NL.pet(cat,i,stage);if(g)re
 // 4.40 (Glums: the familiar covered her hand): the new-look character is wider, so her familiar stands further right
 const PET_X_NL=134;
 // 4.46 (Glums): a familiar that can fly hovers by her head, the others stand by her feet
-const PET_FLY=new Set(['maths:0','maths:2','dictee:1','dictee:2','science:0','science:1','lecture:0']); // Plume, Lumi, Coco, Bip, Pixel, Bzz, Pompon
+const PET_FLY=new Set(['maths:0','maths:2','dictee:1','dictee:2','science:1','lecture:0']); // Plume, Lumi, Coco, Bip, Bzz, Pompon (Pixel the chameleon walks, ART-09)
 const petY=p=>PET_FLY.has(p.cat+':'+p.i)?(p.stage>1?88:84):156;
 function petSVG(p,x){if(!p)return '';return `<g class="pet" data-p="${p.cat}:${p.i}:${p.stage}" transform="translate(${x||110} ${petY(p)}) scale(${p.stage>1?1.15:1})"><circle class="phit" cx="0" cy="-16" r="22" fill="none"/><g class="preact">${petGlyph(p.cat,p.i,p.stage)}</g></g>`}
 /* Touching her familiar (4.8, more elaborate in 4.12, Glums' choices): each one has its own funny reaction and its own sound effects, no voice;
@@ -241,13 +241,25 @@ const PET_FX={
    F.querySelectorAll('.sn').forEach((e,j)=>W(e,[{transform:`translate(${(j/8)*sx}px,0) scale(0)`,opacity:0},{offset:.2,transform:`translate(${(j/8)*sx-3}px,-6px) scale(${a})`,opacity:1},{transform:`translate(${(j/8)*sx-8}px,-12px) scale(.4)`,opacity:0}],{duration:600,delay:900+j*100}));
    F.querySelectorAll('.st').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.3,transform:`scale(${a})`,opacity:1},{transform:`translateY(14px) scale(.5) rotate(120deg)`,opacity:0}],{duration:800,delay:2050+j*80}));
    S('pet-step',0);S('pet-step',280);S('pet-step',560);S('pet-slide',900);S('pet-shake',2050);S('pet-cry',2450)}},
- // Pixel the owl: a look, the head turns all the way round twice, « hou hou ! » with notes, a happy flap
- 'science:0':{d:2500,fx:a=>`${pBubble(0,-38,'hou hou !','#7C5CBF','hb')}${pNote(-18,-26,'#A78BFA')}${pNote(14,-28,'#F472B6')}`,
-  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},{offset:.08,transform:'translateY(-2px)'},{offset:.14,transform:'none'},{offset:.22,transform:'scaleX(-.1)'},{offset:.3,transform:'scaleX(-1)'},{offset:.38,transform:'scaleX(.1)'},{offset:.46,transform:'scaleX(1)'},{offset:.52,transform:'scaleX(-.1)'},{offset:.58,transform:'scaleX(-1)'},{offset:.64,transform:'scaleX(.1)'},{offset:.7,transform:'none'},
-    ...[.76,.8,.84,.88].map((o,k)=>({offset:o,transform:k%2?'scale(1.08,.92)':`translateY(${-5*a}px) scale(.94,1.08)`})),{offset:.94,transform:'none'}],{duration:2500});
-   W(F.querySelector('.hb'),[{transform:'scale(0)',opacity:0},{offset:.15,transform:`scale(${1.15*a})`,opacity:1},{offset:.25,transform:`scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:1100,delay:1250});
-   F.querySelectorAll('.nt').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.25,transform:`scale(${a})`,opacity:1},{transform:`translate(${j?6:-6}px,-14px) scale(${a})`,opacity:0}],{duration:900,delay:1400+j*200}));
-   S('pet-whoosh',450);S('pet-whoosh',1000);S('pet-hoot',1250);S('pet-flap',1900)}},
+ // ART-09 (Glums 2026-12-21): Pixel is now a chameleon. A star appears, it leans, its tongue shoots out and catches the star,
+ // gulp, then it changes colour (blue, violet, pink, orange) and comes back green with a little hop. The colours are
+ // copies of its drawing laid on top through a hue filter, so they need no extra image. Mouth and star per stage.
+ 'science:0':{d:2900,fx:a=>{const g=a>1,m=g?[-3.7,-31.1]:[-12.7,-21.8],t=g?[-30,-48]:[-34,-36],dx=t[0]-m[0],dy=t[1]-m[1],L=Math.hypot(dx,dy);
+   return `<defs>${[100,170,230,-60].map((h,k)=>`<filter id="pxh${k}" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="${h}"/></filter>`).join('')}</defs>
+  ${[0,1,2,3].map(k=>`<g class="hu" filter="url(#pxh${k})" opacity="0">${petGlyph('science',0,g?2:1)}</g>`).join('')}
+  <g class="tg">${['#2A2340','#F47A9B'].map((c,k)=>`<path class="tl" d="M${m[0]} ${m[1]} L${(t[0]-dx/L*2).toFixed(1)} ${(t[1]-dy/L*2).toFixed(1)}" pathLength="1" stroke-dasharray="1 2" stroke-dashoffset="1" stroke="${c}" stroke-width="${k?2:3.6}" stroke-linecap="round" fill="none"/>`).join('')}<circle class="tt" data-d="${(dx-dx/L).toFixed(1)},${(dy-dy/L).toFixed(1)}" cx="${m[0]}" cy="${m[1]}" r="2.6" fill="#F47A9B" opacity="0" ${PS2}/></g>
+  <g class="cs" data-d="${(m[0]-t[0]).toFixed(1)},${(m[1]-t[1]).toFixed(1)}">${pStar(t[0],t[1],'#FDE047',4.2)}</g>
+  ${[0,1,2,3,4].map(j=>pStar(Math.cos(j*1.26)*16,-20+Math.sin(j*1.26)*14,['#60A5FA','#A78BFA','#F472B6','#FB923C','#FDE047'][j],2.8).replace('class="st"','class="sp"')).join('')}`},
+  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},{offset:.1,transform:'rotate(-4deg)'},{offset:.2,transform:'rotate(-4deg) scale(1.04,.95)'},{offset:.27,transform:'rotate(-6deg) translateX(-1px)'},{offset:.42,transform:'rotate(-5deg)'},{offset:.47,transform:'scale(1.09,.93)'},{offset:.52,transform:'none'},
+    {offset:.88,transform:'none'},{offset:.93,transform:`translateY(${-6*a}px) scale(.95,1.06)`},{offset:.97,transform:'scale(1.06,.94)'},{transform:'none'}],{duration:2900,easing:'linear'});
+   const cs=F.querySelector('.cs'),[ddx,ddy]=(cs&&cs.dataset.d||'0,0').split(',').map(Number);
+   W(cs,[{transform:'scale(0) rotate(0)',opacity:0},{offset:.1,transform:`scale(${1.2*a}) rotate(40deg)`,opacity:1},{offset:.2,transform:`scale(${a}) rotate(60deg)`},{offset:.45,transform:`translateY(-2px) scale(${a}) rotate(110deg)`},{offset:.8,transform:`scale(${a}) rotate(150deg)`,opacity:1},{offset:.9,transform:`translate(${ddx*.5}px,${ddy*.5}px) scale(${.6*a})`,opacity:1},{transform:`translate(${ddx}px,${ddy}px) scale(.2)`,opacity:0}],{duration:1400,easing:'linear'});
+   const tt=F.querySelector('.tt'),[tx,ty]=(tt&&tt.dataset.d||'0,0').split(',').map(Number),TG={duration:560,delay:820,easing:'linear'};
+   F.querySelectorAll('.tl').forEach(e=>W(e,[{strokeDashoffset:1,easing:'ease-out'},{offset:.4,strokeDashoffset:0},{offset:.55,strokeDashoffset:0},{strokeDashoffset:1}],TG));
+   W(tt,[{transform:'none',opacity:0,easing:'ease-out'},{offset:.05,opacity:1,easing:'ease-out'},{offset:.4,transform:`translate(${tx}px,${ty}px)`},{offset:.55,transform:`translate(${tx}px,${ty}px)`},{offset:.95,opacity:1},{transform:'none',opacity:0}],TG);
+   F.querySelectorAll('.hu').forEach((e,k)=>W(e,[{opacity:0},{offset:.25,opacity:1},{offset:.75,opacity:1},{opacity:0}],{duration:400,delay:1500+k*220}));
+   F.querySelectorAll('.sp').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.3,transform:`scale(${a}) rotate(80deg)`,opacity:1},{transform:`translate(${Math.cos(j*1.26)*8*a}px,${Math.sin(j*1.26)*8*a}px) scale(${.5*a}) rotate(200deg)`,opacity:0}],{duration:700,delay:1550+j*150}));
+   S('pet-twinkle',100);S('pet-tongue',820);S('pet-gulp',1330);S('pet-colors',1500);S('pet-hop',2580);S('pet-chime',2650)}},
  // Bzz the bee: a figure of eight with a dotted trail, a flower grows, she lands on it, pollen hearts
  'science:1':{d:2800,fx:a=>`${Array.from({length:10},(_,j)=>`<circle class="dt" data-j="${j}" cx="0" cy="-18" r="1.2" fill="#2A2340"/>`).join('')}
   <g class="fl"><path d="M22 0 V-14" stroke="#22C55E" stroke-width="2"/><path d="M22 -7 q5 -3 7 1 q-5 2 -7 -1 Z" fill="#22C55E"/>${[0,1,2,3,4].map(k=>`<circle cx="${22+Math.cos(k*1.26)*4}" cy="${-17+Math.sin(k*1.26)*4}" r="3" fill="#F472B6" ${PS2}/>`).join('')}<circle cx="22" cy="-17" r="2.4" fill="#FDE047" ${PS2}/></g>
