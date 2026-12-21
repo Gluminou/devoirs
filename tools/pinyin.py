@@ -29,6 +29,7 @@ DUMP = r"""
 const vm=require('vm'),fs=require('fs');const window={};vm.runInNewContext(fs.readFileSync(process.argv[1],'utf8'),{window});
 const I=window.I18N,out=[...Object.values(I.zh||{})];
 for(const v of Object.values((I.geo||{}).zh||{}))out.push(...[].concat(v).filter(x=>typeof x==='string'));
+out.push(...Object.values((I.monsters||{}).zh||{}));
 console.log(JSON.stringify(out));
 """
 texts = json.loads(subprocess.run(['node', '-e', DUMP, os.path.join(ROOT, 'i18n.js')],

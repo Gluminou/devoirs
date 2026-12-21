@@ -76,6 +76,7 @@ for (const lang of ['en', 'zh']) {
   catch (e) { errors.push('pinyin.js does not load: ' + e.message); }
   const P = pw.PINYIN || {}, zh = [...Object.values(I.zh || {})];
   for (const v of Object.values((I.geo || {}).zh || {})) zh.push(...[].concat(v).filter(x => typeof x === 'string'));
+  zh.push(...Object.values((I.monsters || {}).zh || {}));
   const bad = new Set();
   for (const t of zh) for (const r of String(t).split('|')[0].match(/[\u3400-\u4dbf\u4e00-\u9fff]+/g) || [])
     if (!P[r] || P[r].split(' ').length !== r.length) bad.add(r);

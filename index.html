@@ -2642,10 +2642,13 @@ const MON_HAND=[0,2,5,10,14,19,24,30,37,45];
 function monSrc(L){const M=window.MON2;if(!M)return{h:Math.min(L,9),more:Math.max(0,L-9)};
  const last=MON_HAND.length+M.count-1,more=Math.max(0,L-last);L=Math.min(L,last);
  const h=MON_HAND.indexOf(L);return h>=0?{h,more}:{g:L-MON_HAND.filter(x=>x<L).length,more}}
-const monsterName=(L,cat,lang)=>{if(cat==='lecture'&&window.LECT){const m=LECT.MON,x=L-(m.length-1);return m[Math.min(L,m.length-1)]+(x>0?' '+ROMAN[Math.min(x-1,9)]:'')}
+// in the language of the app (i18n.js › I18N.monsters, looked up by the French name); the dictation monsters keep the
+// family of their dictation language
+const monTr=x=>{const d=((window.I18N||{}).monsters||{})[UIL];return d&&d[x]||x};
+const monsterName=(L,cat,lang)=>{if(cat==='lecture'&&window.LECT){const m=LECT.MON,x=L-(m.length-1);return monTr(m[Math.min(L,m.length-1)])+(x>0?' '+ROMAN[Math.min(x-1,9)]:'')}
  const r=monSrc(L),M=window.MON2,more=r.more?' '+ROMAN[Math.min(r.more-1,9)]:'';
- if(r.g!=null){const n=M.names[cat==='dictee'&&lang?dlc(lang):cat]||M.names[cat]||M.names.maths;return n[r.g]+more}
- const n=cat==='dictee'&&lang?DNAMES[dlc(lang)]:(MNAMES[cat]||MNAMES.maths);return n[r.h]+more};
+ if(r.g!=null){const n=M.names[cat==='dictee'&&lang?dlc(lang):cat]||M.names[cat]||M.names.maths;return monTr(n[r.g])+more}
+ const n=cat==='dictee'&&lang?DNAMES[dlc(lang)]:(MNAMES[cat]||MNAMES.maths);return monTr(n[r.h])+more};
 // the ten drawn by hand grow with their rank among themselves; the others are drawn at their size
 const monScale=L=>{const r=monSrc(L);return (r.h!=null&&!r.more?0.62+0.042*r.h:1).toFixed(2)};
 let monUid=0;

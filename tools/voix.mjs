@@ -34,61 +34,71 @@ const DIR = { 'fr-FR': 'fr', 'en-GB': 'en', 'zh-CN': 'zh', 'zh-HK': 'yue' };
 let pw;
 try { pw = await import('playwright'); } catch { pw = await import('playwright-core'); }
 const browser = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+// The app's own sentences are recorded in each language of the app that has a voice (Glums 2026-12-21: English with
+// the same voice, Leda en-GB). The page is opened once per language (devoirs.lang); what does not change with the
+// language of the app (numbers, word lists, reading) is listed on the first pass only.
+const UI = ['fr', 'en'];
+const list = [];
+for (const ui of UI) {
 const page = await browser.newPage();
-await page.addInitScript(c => { localStorage.setItem('devoirs-content', c); }, content);
+await page.addInitScript(([c, ui]) => { localStorage.setItem('devoirs-content', c); localStorage.setItem('devoirs.lang', JSON.stringify(ui)); }, [content, ui]);
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
 await page.goto(pathToFileURL(join(root, 'index.html')).href);
 await page.waitForTimeout(1500);
 if (errors.length) { console.error('page errors:\n' + errors.join('\n')); }
 
-const list = await page.evaluate(({ NMAX, PMAX }) => {
-  const out = [];
+list.push(...await page.evaluate(({ NMAX, PMAX, first }) => {
+  const out = [], V = UI_VOICE; // the voice of the app's own sentences in this language
   const add = (lang, text, src) => { const t = sayable(String(text == null ? '' : text)); if (t) out.push([lang, t, src == null ? t : String(src), voxKey(t)]); };
-  // dictation of numbers: the page says the digits, the clip says the words
   const DL = (C.dictee && C.dictee.langs) || ['fr-FR', 'en-GB', 'zh-CN'];
+  if (first) {
+  // dictation of numbers: the page says the digits, the clip says the words
   for (const l of DL) for (let n = 0; n <= NMAX; n++) add(l, String(n), NumWords.say(n, l));
   // word decks and reading (also hidden ones)
   for (const d of C.flashcards || []) for (const c of d.cards || []) add(d.lang, c.say || c.t);
   for (const L of C.reading || []) { const lang = L.lang || 'fr-FR';
     for (const s of L.sections || []) for (const it of s.items || []) { add(lang, it);
       for (const w of String(it).split(/\s+/)) add(lang, plain(w).replace(/[^\p{L}'’-]/gu, '')); } }
+  }
   // science: question, answer + reason, each choice
   for (const Q of sQs()) { const q = makeSci({ id: Q.id, s: 1 }); if (!q) continue;
-    add('fr-FR', q.say); add('fr-FR', q.fix); q.choices.forEach(c => add('fr-FR', cap(q.labels[c]))); }
+    add(V, q.say); add(V, q.fix); q.choices.forEach(c => add(V, cap(q.labels[c]))); }
   // geography: every place in every form, and every name that can be a choice
   const ids = new Set(['eu', 'as', 'af', 'am', 'oc']);
   for (const l of (typeof geoAll === 'function' ? geoAll() : geoLevels())) for (const id of l.items) { if (!GBANK(l.kind)) ids.add(id);
     // the drawn questions (geoq.js) have many drawings, and the names and objects change with them
     for (const f of formsOf(l.kind)) for (let s = 1; s <= (GBANK(l.kind) ? 300 : 4); s++) { const q = makeGeo({ k: l.kind, f, id, s, upTo: 99 }); if (!q) continue;
-      add('fr-FR', q.say); add('fr-FR', q.fix); (q.choices || []).forEach(c => add('fr-FR', cap(q.labels ? q.labels[c] : gname(c).n))); } }
+      add(V, q.say); add(V, q.fix); (q.choices || []).forEach(c => add(V, cap(q.labels ? q.labels[c] : gname(c).n))); } }
   const CAP = (window.GEO && GEO.capitals) || {};
-  ids.forEach(id => { add('fr-FR', cap(gname(id).n)); if (CAP[id]) add('fr-FR', CAP[id]); });
+  ids.forEach(id => { add(V, cap(gname(id).n)); if (CAP[id]) add(V, CAP[id]); });
   // maths: the spoken questions (word problems, change, sharing), every variant drawn until no new one comes
   for (const t of ['rendu', 'partage', 'probleme']) { if (!GEN[t] || !MSTEPS[t]) continue;
     for (const [, m] of MSTEPS[t]) { if (t === 'probleme' && m > PMAX) continue;
       const seen = new Set(); let calm = 0;
       for (let s = 0; s < 60000 && calm < 4000; s++) { const real = Math.random; Math.random = seeded('q' + s); let q = null;
         try { q = GEN[t](m, 0); } catch (e) {} finally { Math.random = real; }
-        if (q && q.say && !seen.has(q.say)) { seen.add(q.say); calm = 0; add('fr-FR', q.say); } else calm++; } } }
-  // what is said when something is unlocked (rewardOf) and around sleeping monsters
+        if (q && q.say && !seen.has(q.say)) { seen.add(q.say); calm = 0; add(V, q.say); } else calm++; } } }
+  // what is said when something is unlocked (rewardOf, same texts and names) and around sleeping monsters
   for (const cat of Object.keys(CATS)) {
-    (EQUIP[cat] || []).forEach(x => { add('fr-FR', 'Nouvel accessoire : ' + x[0] + ' !'); add('fr-FR', x[0] + ' devient en or !'); });
-    (SHOES[cat] || []).forEach(x => add('fr-FR', 'Nouvelles chaussures : ' + x[0] + ' !'));
-    (ROBES[cat] || []).forEach(x => add('fr-FR', 'Nouvelle robe : ' + x[0] + ' !'));
-    (PETS[cat] || []).forEach(p => { add('fr-FR', 'Un nouveau familier : ' + p.name + ' !'); add('fr-FR', p.grown + ' !'); });
-    ((window.DECOR || {})[cat] || []).forEach(d => add('fr-FR', 'Nouveau décor pour ton album : ' + d[0] + ' !'));
-    ((window.STK || {})[cat] || []).forEach(n => add('fr-FR', 'Nouveau sticker : ' + n[0] + ' !'));
-    (THEMES[cat] || []).forEach(t => add('fr-FR', 'Un nouveau thème : ' + t.name + ' !'));
-    for (const lang of cat === 'dictee' ? DL : [undefined]) for (let L = 0; L < LADDER.length + 2; L++) { const n = monsterName(L, cat, lang);
-      add('fr-FR', `${n} fait la sieste. Pour le réveiller, réussis ces exercices.`); add('fr-FR', `${n} fait la sieste. Pour le réveiller, réussis cet exercice.`); } }
-  add('fr-FR', 'Le monstre est réveillé ! Tu peux le combattre.');
+    (EQUIP[cat] || []).forEach((x, j) => { const n = itemName(cat, j); add(V, tt('Nouvel accessoire : {n} !', { n })); add(V, tt('{n} devient en or !', { n })); });
+    (SHOES[cat] || []).forEach((x, j) => add(V, tt('Nouvelles chaussures : {n} !', { n: shoeName(cat, j) })));
+    (ROBES[cat] || []).forEach((x, j) => add(V, tt('Nouvelle robe : {n} !', { n: robeName(cat, j) })));
+    (PETS[cat] || []).forEach(p => { add(V, tt('Un nouveau familier : {n} !', { n: p.name })); add(V, tt('{n} !', { n: p.grown })); });
+    ((window.DECOR || {})[cat] || []).forEach(d => add(V, tt('Nouveau décor pour ton album : {n} !', { n: tc(d[0]) })));
+    ((window.STK || {})[cat] || []).forEach(n => add(V, tt('Nouveau sticker : {n} !', { n: tc(n[0]) })));
+    (THEMES[cat] || []).forEach(t => add(V, tt('Un nouveau thème : {n} !', { n: t.name })));
+    for (const lang of cat === 'dictee' ? DL : [undefined]) for (let L = 0; L < LADDER.length + 2; L++) { const name = monsterName(L, cat, lang);
+      add(V, tt('{name} fait la sieste. Pour le réveiller, réussis ces exercices.', { name })); add(V, tt('{name} fait la sieste. Pour le réveiller, réussis cet exercice.', { name })); } }
+  add(V, tt('Le monstre est réveillé ! Tu peux le combattre.'));
   // Lecture sans micro (lecture.js): instructions, and in each language every word and sentence a correction reads
-  if (window.LECT && LECT.sayAll) LECT.sayAll().forEach(([l, t]) => add(l, t));
+  if (first && window.LECT && LECT.sayAll) LECT.sayAll().forEach(([l, t]) => add(l, t));
   // Gribouille, the guide of the first launch: his fixed sentences
-  if (typeof guideSayAll === 'function') guideSayAll().forEach(t => add('fr-FR', t));
+  if (typeof guideSayAll === 'function') guideSayAll().forEach(t => add(V, t));
   return out;
-}, { NMAX, PMAX });
+}, { NMAX, PMAX, first: ui === UI[0] }));
+await page.close();
+}
 await browser.close();
 
 // one clip per language and text; two texts with one key would play the wrong clip
