@@ -924,9 +924,15 @@ body:has(.alb){padding-bottom:0}
 @keyframes goldin2{from{opacity:0;transform:scale(.3) rotate(-10deg)}to{opacity:1;transform:none}}
 .reveal.k-theme.live{background:transparent;transition:background .8s}.reveal.k-theme.live .stage,.reveal.k-theme.live .rays,.reveal.k-theme.live .flash,.reveal.k-theme.live .confetti{opacity:0;transition:opacity .6s}
 .reveal.k-theme.live .rays{animation:none;opacity:0}.reveal.k-theme.live .paint{animation:none;opacity:0;transition:opacity .5s}
-.reveal.k-theme.live .rtext{background:rgba(20,12,40,.55);padding:10px 22px;border-radius:20px}
+.reveal.k-theme.live .rtext{background:rgba(20,12,40,.78);padding:10px 22px;border-radius:20px}
+/* 4.74 (Glums' screenshot: the theme reveal over the end of a Test): while the screen turns into the new theme, the page under it
+   (end card, its buttons, the results) is hidden, so only the theme's background, band, ground and visitor show around the reveal */
+html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .reveal.k-theme .rtext{z-index:2}.reveal.k-theme .rtitle{color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35)}
 @media (max-height:620px){.reveal .stage{height:min(40vw,180px)}.reveal .rwear{width:96px}}
+/* a phone on its side: everything shrinks so the prize, the text and the buttons all fit */
+@media (max-height:480px){.reveal{gap:4px}.reveal .stage{height:140px;width:180px}.reveal .rwear{width:64px}.reveal .rtitle{font-size:26px}.reveal .rname{font-size:19px}
+ .reveal .tprev .tsw{width:170px;height:110px}.reveal .btn.big{padding-top:8px;padding-bottom:8px;min-height:50px}}
 @media (prefers-reduced-motion: reduce){#decor .fx,#decor svg *,#tframe svg *{animation:none!important}.tapspark,.tburst,.visitor{display:none}}
 </style>
 </head>
@@ -2802,7 +2808,7 @@ function pendingReveals(){if(battle||$('reveal'))return;
   if(w>s){store.set('devoirs.seen.'+c,s+1);if(rewardOf(c,s+1)){window._afterReveal=pendingReveals;gearReveal(c,s+1);return}}}}
 function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;track('deblocage_vu',{c:cat,v,type:r.kind});
  // her first familiar follows her straight away; the next ones, if she says so
- let auto=false;if(r.kind==='pet'&&store.get('devoirs.pet',null)==null&&!myPet()){store.set('devoirs.pet',{cat,i:r.j});auto=true;companionCat=undefined;companion(cat)}const old=$('reveal');if(old)old.remove();const rare=r.rare===3,T=rare?3.2:r.kind==='grow'?2.6:1.9;
+ let auto=false;if(r.kind==='pet'&&store.get('devoirs.pet',null)==null&&!myPet()){store.set('devoirs.pet',{cat,i:r.j});auto=true;companionCat=undefined;companion(cat)}const old=$('reveal');if(old)old.remove();document.documentElement.classList.remove('rvlive');const rare=r.rare===3,T=rare?3.2:r.kind==='grow'?2.6:1.9;
  const el=document.createElement('div');el.className='reveal k-'+r.kind+(rare?' rare':'');el.id='reveal';el.style.setProperty('--t',T+'s');el.setAttribute('role','dialog');el.setAttribute('aria-label',r.title);
  const pet={cat,i:r.j,stage:r.kind==='grow'?2:1};
  let stage='';
@@ -2837,9 +2843,9 @@ function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;track('deblocage
  else{at(.3,()=>sfx('swish'));at(1.4,()=>sfx('bigfanfare'))}
  at(T+.7,()=>speak(r.say,'fr-FR',.9));
  // a new theme: the whole screen turns into it, live, with its visitor and a big burst; then she keeps it or not
- if(r.kind==='theme')at(T+.2,()=>{if(!el.isConnected)return;window.themePreview={cat,i:r.j};applyTheme();el.classList.add('live');
+ if(r.kind==='theme')at(T+.2,()=>{if(!el.isConnected)return;window.themePreview={cat,i:r.j};applyTheme();el.classList.add('live');document.documentElement.classList.add('rvlive');
   setTimeout(()=>{themeVisitor(true);themeBurst(innerWidth/2,innerHeight*.35,22)},500);setTimeout(()=>themeBurst(innerWidth*.25,innerHeight*.6,14),1100);setTimeout(()=>themeBurst(innerWidth*.75,innerHeight*.6,14),1500)});
- const close=()=>{setTimeout(()=>guideNovelty(r.kind),700);if(window.themePreview){window.themePreview=null;applyTheme()}el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);if(window._afterReveal){const f=window._afterReveal;window._afterReveal=null;setTimeout(f,450)}};
+ const close=()=>{document.documentElement.classList.remove('rvlive');setTimeout(()=>guideNovelty(r.kind),700);if(window.themePreview){window.themePreview=null;applyTheme()}el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);if(window._afterReveal){const f=window._afterReveal;window._afterReveal=null;setTimeout(f,450)}};
  if($('rtry'))$('rtry').onclick=()=>{if(r.kind==='sticker'||r.kind==='decor'){window._afterReveal=null;close();go('#album');return}if(r.kind==='theme'){store.set('devoirs.theme',{cat,i:r.j});track('theme_choisi',{c:cat,i:r.j});applyTheme()}else{store.set('devoirs.pet',{cat,i:r.j});companionCat=undefined;companion(cat)}close()};
  $('rok').onclick=close}
 // Called when a Test ends: next level if the monster fell, a line in the results either way.
@@ -4315,9 +4321,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.72.2";
+const APP_RELEASE="4.72.3";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612210414";
+const APP_VERSION="202612210421";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

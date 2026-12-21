@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.72.3",
+    "date": "2026-12-21",
+    "notes": [
+      "Nouveau thème gagné à la fin d'un test : la carte de victoire ne se voit plus à travers, la page est masquée pendant l'aperçu du thème ; sur téléphone couché, chaque déblocage tient dans l'écran"
+    ]
+  },
+  {
     "version": "4.72.2",
     "date": "2026-12-21",
     "notes": [

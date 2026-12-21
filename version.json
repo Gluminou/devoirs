@@ -1,8 +1,8 @@
 {
-  "v": "202612210414",
-  "version": "4.72.2",
+  "v": "202612210421",
+  "version": "4.72.3",
   "date": "2026-12-21",
   "notes": [
-    "Mon personnage : le style suit le choix fille ou garçon (robe pour une fille, t-shirt et short pour un garçon), « Mon style » retiré"
+    "Nouveau thème gagné à la fin d'un test : la carte de victoire ne se voit plus à travers, la page est masquée pendant l'aperçu du thème ; sur téléphone couché, chaque déblocage tient dans l'écran"
   ]
 }
