@@ -35,7 +35,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  // the parents' pages: no pinyin above Chinese (Glums 2026-12-21)
  document.body.classList.toggle('padult',['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','journal'].includes(a));
  // no little corner character where she is already large (the home page, Mon personnage, the category pages) nor on the parents' pages
- document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||(!!CATS[a]&&!b)||['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','journal'].includes(a));
+ document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||a==='diplomes'||(!!CATS[a]&&!b)||['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','journal'].includes(a));
  applyTheme();
  if(SECTIONS[a]&&!isShown(a))return home();
  // her character in the corner wears the equipment of the category on screen
@@ -53,6 +53,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  else if(a==='bestiaire')bestiaryScreen(b);
  else if(a==='familiers')petsScreen();
  else if(a==='themes')themesScreen();
+ else if(a==='diplomes')diplomasScreen(b);
  else if(a==='suivi'||a==='progres')progress(b,c);
  else if(a==='envoyer')sendHomework();
  else if(a==='voix')voiceSettings();

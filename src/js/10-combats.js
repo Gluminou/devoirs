@@ -39,9 +39,11 @@ const runSpec=q=>Object.assign({},q.spec,q.recycled?{r:q.recycled}:{});
 function testIntro(cat,lang,L,start,extra,resume){arenaStop();battle=null;if(placeNeeded(cat,lang))return trialIntro(cat,lang);
  const run=resume?runGet(cat,lang):null;if(run)return runIntro(cat,lang,L,run,resume,extra);
  const cd=cdOf(cat,lang);if(cd)return cdScreen(cat,lang,L,cd);
- view().innerHTML=`<div class="intro"><div class="duel"><div class="mascot m-wave">${avatarSVG(cat)}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
-  <h2>${tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat,lang))})}</h2><p>${tt('Chaque bonne réponse lui enlève des points de vie. Il faut {h} bonnes réponses sur {n} pour le battre.',{h:hitsToWin(L),n:TEST_N})}</p>${L>=levelsOf(cat,lang)?`<p class="heard">🏆 ${tt('Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.')}</p>`:''}${extra||''}
+ const boss=bossClass(cat,lang,L); // 4.105 (JEU-04): the last monster of a class is its grand boss, same Test, bigger entrance
+ view().innerHTML=`<div class="intro${boss?' bossin':''}">${boss?`<p class="bossban">👑 ${tt('Le grand boss du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="duel"><div class="mascot m-wave">${avatarSVG(cat)}</div><span class="vs">VS</span><div class="monster idle${boss?' boss':''}" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
+  <h2>${tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat,lang))})}</h2>${boss?`<p class="heard">📜 ${tt('Bats-le pour gagner ton diplôme du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<p>${tt('Chaque bonne réponse lui enlève des points de vie. Il faut {h} bonnes réponses sur {n} pour le battre.',{h:hitsToWin(L),n:TEST_N})}</p>${L>=levelsOf(cat,lang)?`<p class="heard">🏆 ${tt('Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.')}</p>`:''}${extra||''}
   <div class="row"><button class="btn main big" id="fight">⚔️ ${tt('Combattre !')}</button></div></div>`;
+ if(boss){sfx('bigfanfare');setTimeout(()=>{if($('fight'))speak(tt('Attention, voici le grand boss du {classe} ! Bats-le pour gagner ton diplôme.',{classe:CLASS_NAME(boss)}),UI_VOICE,.9)},700)}
  $('fight').onclick=()=>{arenaStart(cat,L,lang);track('test_debut',{c:cat,l:lang,n:L});start()}}
 // The Test page while a fight is unfinished: only "resume", with the monster's life where she left it.
 function runIntro(cat,lang,L,run,resume,extra){const n=monsterName(L,cat,lang),left=run.qs.length-run.i;
@@ -54,7 +56,7 @@ function runIntro(cat,lang,L,run,resume,extra){const n=monsterName(L,cat,lang),l
 function arenaHTML(cat,L,lang){const hits=hitsToWin(L),dmg=5+5*L;battle={cat,L,lang,hits,dmg,max:hits*dmg,hp:hits*dmg,dead:false};
  // the monster's name and life bar across the top, centred; below, her and the monster face to face
  return `<div class="arena" id="arena"><div class="atop"><div class="fname">${tt('Niveau {L} · {name}',{L,name:esc(monsterName(L,cat,lang))})}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${battle.hp} / ${battle.max}</span></div></div>
-  <div class="afield"><div class="me mascot m-idle">${avatarSVG(cat)}</div><div class="foe"><div class="monster idle" id="mon" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div></div><div class="shot" id="shot"></div></div>`}
+  <div class="afield"><div class="me mascot m-idle">${avatarSVG(cat)}</div><div class="foe"><div class="monster idle${bossClass(cat,lang,L)?' boss':''}" id="mon" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div></div><div class="shot" id="shot"></div></div>`}
 function battleHit(){if(battle&&battle.trial)battle.trial.log.push(1);if(!battle||battle.dead)return;battle.hp=Math.max(0,battle.hp-battle.dmg);const m=$('mon'),s=$('shot');if(!m)return;
  if(s){const A=$('arena').getBoundingClientRect(),me=document.querySelector('.arena .me').getBoundingClientRect(),mr=m.getBoundingClientRect(),y0=me.top+me.height*.5;
   s.style.left=(me.right-A.left-14)+'px';s.style.top=(y0-A.top-12)+'px';s.style.setProperty('--dx',(mr.left+mr.width/2-me.right)+'px');s.style.setProperty('--dy',(mr.top+mr.height*.5-y0)+'px');
@@ -132,7 +134,8 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
  if(b)runClear(cat,lang); // the Test is over: the next one is a new one
  const before=wins(cat);if(win)store.set(lvlKey(cat,lang),L+1);const cd=!win&&b?cdStart(b):null;const after=wins(cat);let rw=after>before?rewardOf(cat,after):null;
  if(after>before)store.set('devoirs.seen.'+cat,after); // the last victory whose unlock she has seen
- testDone(cat,ok,n,lang,L,win,pauses);track('test_fin',{c:cat,l:lang,n:L,r:win?'gagne':'fui',ok,q:n,p:pauses,z:!!cd});sfx(win?'victory':'flee');mascot(win?'party':'wave');if(rw)setTimeout(()=>{window._afterReveal=()=>{const g=$('endgear');if(g)g.style.visibility=''};gearReveal(cat,after)},900); // the unlock card under the victory waits for the reveal, so it is not seen twice
+ const dips=win&&b?diplomaWin(cat,lang,L):[]; // 4.105 (JEU-04): the grand boss of a class gives its diploma, after the unlock
+ testDone(cat,ok,n,lang,L,win,pauses);track('test_fin',{c:cat,l:lang,n:L,r:win?'gagne':'fui',ok,q:n,p:pauses,z:!!cd});sfx(win?'victory':'flee');mascot(win?'party':'wave');if(rw)setTimeout(()=>{window._afterReveal=()=>{const g=$('endgear');if(g)g.style.visibility='';if(dips.length)setTimeout(()=>diplomaReveal(dips),400)};gearReveal(cat,after)},900);else if(dips.length)setTimeout(()=>diplomaReveal(dips),900); // the unlock card under the victory waits for the reveal, so it is not seen twice
  view().innerHTML=`<div class="party end">${win?`<div class="ko-mon">${monsterSVG(L,cat,lang)}</div><h2>${tt('Victoire !')}</h2><p>${tt('Tu as battu {name}, le monstre du niveau {L}.',{name:esc(monsterName(L,cat,lang)),L})}</p>`
    :`<div class="flee-mon">${monsterSVG(L,cat,lang)}</div><h2>${tt("Il s'est enfui !")}</h2><p>${tt('{name} avait encore {hp} points de vie.',{name:esc(monsterName(L,cat,lang)),hp:b?b.hp:0})}${cd?` ${cd.ex.length>1?tt('Il va faire la sieste. Pour le réveiller, réussis ces exercices, puis tu pourras le combattre :'):tt('Il va faire la sieste. Pour le réveiller, réussis cet exercice, puis tu pourras le combattre :')}</p>${cdList(cat,cd)}`:` ${tt("Il reviendra au prochain test : tu vas l'avoir !")}</p>`}`}
   <div class="score">${ofN(ok,n)}</div>

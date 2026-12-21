@@ -1,0 +1,68 @@
+/* ---------- diplomas (4.105, backlog JEU-04, Glums' cards of 21/12) ----------
+   The last monster of a class (CP, CE1, CE2; Reception and Year 1 in English reading) is the class's « grand boss »:
+   same questions and same length as any Test, only a bigger look and a special entrance (Glums: no wall). Beating it
+   gives the diploma of that class in that subject (one per dictation or reading language). When every subject shown
+   (each of its languages too) has the diploma of a class, the « grand diplôme » of that class follows.
+   Diplomas live in devoirs.diplomas {id: date}; id = cat|lang|class, the grand one *||class. Page #diplomes (home tile)
+   shows them; each opens big, with a print button (the iPad's print sheet also saves a PDF). Drawn in code, free. */
+// function declarations (not const): the home page can be drawn before this file has run
+function dipAll(){return store.get('devoirs.diplomas',null)||{}}
+function dipId(cat,lang,k){return cat+'|'+(lang||'')+'|'+k}
+// the classes of a subject (in one language), as [class, first level, last level]
+function dipRanges(cat,lang){let R=CLASS_RANGES[cat];if(R&&!Array.isArray(R))R=R[lang]||null;return R||[]}
+// the class whose grand boss is the monster of level L (null if L is not the end of a class)
+function bossClass(cat,lang,L){const r=dipRanges(cat,lang).find(x=>x[2]===L);return r?r[0]:null}
+// every diploma there is to win for the subjects shown: [{id,cat,lang,k,L}], the grand ones last
+function dipList(){const out=[],ks=[];
+ shown().filter(c=>CLASS_RANGES[c]).forEach(cat=>catLangs(cat).forEach(lang=>dipRanges(cat,lang).forEach(([k,,b])=>{out.push({id:dipId(cat,lang,k),cat,lang,k,L:b});if(!ks.includes(k))ks.push(k)})));
+ // grand diplomas for the French classes only (English Reception / Year 1 exist in one subject: no « all subjects » there)
+ ks.filter(k=>['CP','CE1','CE2'].includes(k)).forEach(k=>out.push({id:'*||'+k,cat:'*',lang:'',k,grand:1}));return out}
+// a grand diploma is won when every subject (and language) that has this class has its diploma
+function dipGrandDone(k,D){const l=dipList().filter(x=>!x.grand&&x.k===k);return l.length>0&&l.every(x=>D[x.id])}
+// after a won Test at level L: the new diplomas (ids), already saved
+function diplomaWin(cat,lang,L){const k=bossClass(cat,lang,L);if(!k)return [];const D=dipAll(),id=dipId(cat,lang,k),got=[];
+ if(!D[id]){D[id]=today();got.push(id)}
+ if(got.length&&!D['*||'+k]&&dipGrandDone(k,D)){D['*||'+k]=today();got.push('*||'+k)}
+ if(got.length){store.set('devoirs.diplomas',D);got.forEach(i=>track('diplome',{id:i}))}return got}
+function dipParse(id){const [cat,lang,k]=id.split('|');return{cat,lang,k,grand:cat==='*'}}
+function dipSubject(cat,lang){return SECTIONS[cat]?SECTIONS[cat][1]+(lang&&LANGS[lang]?' · '+langTitle(lang):''):''}
+function dipDate(d){try{return new Date(d+'T12:00:00').toLocaleDateString(UI_LOC,{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}}
+// the diploma itself: parchment, her name and character, the class and subject, the date, Gribouille's signature
+function diplomaCard(id,date){const {cat,lang,k,grand}=dipParse(id),who=heroName()||childName()||'';
+ const what=grand?tt('pour avoir terminé le {classe} dans toutes ses matières !',{classe:CLASS_NAME(k)})
+  :tt('pour avoir terminé le {classe} en {matiere}',{classe:CLASS_NAME(k),matiere:dipSubject(cat,lang)});
+ return `<div class="dipl${grand?' grand':''}"><div class="dipin">
+  <div class="dipico">${grand?'🏆':(SECTIONS[cat]||['📜'])[0]}</div>
+  <div class="diptitle">${grand?tt('Grand diplôme'):tt('Diplôme')}</div>
+  ${who?`<div class="dipto">${tt('décerné à')}</div><div class="dipname">${esc(who)}</div>`:''}
+  <div class="dipme mascot">${avatarSVG('',0,null,{noPet:true})}</div>
+  <div class="dipwhat">${esc(what)}</div>
+  <div class="dipfoot"><span class="dipdate">${esc(dipDate(date||today()))}</span><span class="dipsign"><img src="${GUIDE.img('cheer')}" alt=""><span>${tt('Signé : {name}',{name:esc(GUIDE.name)})}</span></span></div>
+  <div class="dipseal" aria-hidden="true">★</div></div></div>`}
+// the ceremony after the victory: one diploma at a time
+function diplomaReveal(ids,after){if(!ids||!ids.length){if(after)after();return}const id=ids[0],{grand,k}=dipParse(id);
+ const old=$('dipshow');if(old)old.remove();const el=document.createElement('div');el.className='reveal dipshow';el.id='dipshow';el.setAttribute('role','dialog');
+ el.innerHTML=`<div class="rays"></div><div class="flash"></div><div class="dipstage">${diplomaCard(id,dipAll()[id])}</div>
+  <div class="rbtns"><button class="btn main big" id="dipsee">📜 ${tt('Voir mes diplômes')}</button><button class="btn big" id="dipok">${tt('Super !')}</button></div>
+  <div class="confetti">${Array.from({length:60},(_,i)=>`<i style="--x:${(Math.random()*2-1).toFixed(2)};--y:${(Math.random()*-1-.3).toFixed(2)};--r:${Math.round(Math.random()*720)}deg;--d:${(1.7+i%5*.06).toFixed(2)}s;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316'][i%5]}"></i>`).join('')}</div>`;
+ document.body.appendChild(el);sfx('bigfanfare');
+ setTimeout(()=>speak(grand?tt('Bravo ! Tu as terminé le {classe} dans toutes tes matières. Voici ton grand diplôme !',{classe:CLASS_NAME(k)}):tt('Bravo ! Tu as battu le grand boss. Voici ton diplôme !'),UI_VOICE,.9),900);
+ const close=next=>{hush();el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);next()};
+ $('dipok').onclick=()=>close(()=>setTimeout(()=>diplomaReveal(ids.slice(1),after),350));
+ $('dipsee').onclick=()=>close(()=>go('#diplomes'))}
+// print one diploma alone (print CSS hides the rest of the page)
+function diplomaPrint(id){const old=$('dprint');if(old)old.remove();const d=document.createElement('div');d.id='dprint';d.innerHTML=diplomaCard(id,dipAll()[id]);document.body.appendChild(d);document.body.classList.add('printing');
+ const done=()=>{document.body.classList.remove('printing');d.remove();window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
+ // let the character's picture load before the print sheet opens
+ setTimeout(()=>{try{window.print()}catch(e){done()}},400)}
+// the page « Mes diplômes »: the ones she has (the grand ones first), then what is next in each subject
+function diplomasScreen(open){header(tt('Mes diplômes'),'#');const D=dipAll(),L=dipList(),have=L.filter(x=>D[x.id]).sort((a,b)=>(b.grand||0)-(a.grand||0)||String(D[b.id]).localeCompare(String(D[a.id])));
+ if(open&&D[open]){view().innerHTML=`<div class="dipbig">${diplomaCard(open,D[open])}</div><div class="row"><button class="btn main big" id="dprintb">🖨️ ${tt('Imprimer')}</button><button class="btn big" id="dback">${tt('Mes diplômes')}</button></div>
+  <p class="heard">${tt("Sur l'iPad, la fenêtre d'impression permet aussi d'enregistrer le diplôme en PDF.")}</p>`;
+  $('dprintb').onclick=()=>diplomaPrint(open);$('dback').onclick=()=>go('#diplomes');header(tt('Mes diplômes'),'#diplomes');return}
+ // next diploma per subject (and language): the first class not won yet
+ const next=[];shown().filter(c=>CLASS_RANGES[c]).forEach(cat=>catLangs(cat).forEach(lang=>{const x=L.find(y=>!y.grand&&y.cat===cat&&y.lang===lang&&!D[y.id]);if(x)next.push(x)}));
+ view().innerHTML=`${have.length?`<div class="diplist">${have.map(x=>`<button class="dipmini" data-d="${esc(x.id)}" aria-label="${esc(x.grand?tt('Grand diplôme'):tt('Diplôme'))}">${diplomaCard(x.id,D[x.id])}</button>`).join('')}</div>`
+  :`<p class="hello"><small>${tt("Pas encore de diplôme. Bats le grand boss d'une classe pour gagner ton premier !")}</small></p>`}
+  ${next.length?`<p class="sect">${tt('Les prochains diplômes')}</p><div class="dipnext">${next.map(x=>`<div class="dipn"><span class="dipni">${SECTIONS[x.cat][0]}</span><span><b>${esc(dipSubject(x.cat,x.lang))}</b><br><small>${tt('Diplôme du {classe} : bats le grand boss du niveau {L}',{classe:CLASS_NAME(x.k),L:x.L})}</small></span><span class="dipnl">${level(x.cat,x.lang||undefined)} / ${x.L}</span></div>`).join('')}</div>`:''}`;
+ view().querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>go('#diplomes/'+encodeURIComponent(b.dataset.d)))}
