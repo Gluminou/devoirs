@@ -559,7 +559,10 @@ const FR={code:'fr-FR',steps:FR_STEPS,words:FR_WORDS,sp:' ',
  word:x=>sylHTML(x.w),tok:t=>sylHTML(t.t),plain:t=>plainW(t),
  rels:k=>k>=FR_SOUS?['on','under']:['on'],
  sent:(a,rel,b)=>(frDet(a,1)+a.w+' est '+(rel==='on'?'sur':'sous')+' '+frDet(b)+b.w+'.').split(' ').map(t=>({t})),
- sentences:frSentences,texts:FR_TEXTS};
+ sentences:frSentences,texts:FR_TEXTS,
+ // spelling (CON-20): words she can write from what she hears: no silent letter but a final e, no double consonant
+ spell:x=>{const w=x.w.replace(/·/g,''),br=w.match(/\[[^\]]*\]/g)||[],pl=w.replace(/[\[\]]/g,'');
+  return /^[a-zàâçéèêëîïôûùœ]+$/.test(pl)&&br.every(b=>b==='[e]')&&(!br.length||w.endsWith('[e]'))&&!/([bcdfgklmnprstvz])\1/.test(pl)&&pl.length<=8}};
 
 /* ---------- English: Little Wandle Letters and Sounds Revised (a DfE-validated phonics programme, Glums 21 Dec:
    follow each country's official programme) ---------- */
@@ -746,7 +749,7 @@ const EN_SENT=`0|Sam is sad.|I tap the tin.|Dad and Pam sit.|I sit in a pit.|Tim
 8|The boy has a toy.|I can see a bird in the tree.|The girl has a pie.|My shirt is red.|A mouse is in my house.|The girl has a pink shirt.
 9|The snake is in the cake.|The boy has a toy kite.|I like to ride my bike.|Can you see the whale?`
  .split('\n').flatMap(l=>{const[k,...s]=l.split('|');return s.map(x=>({w:x.split(' ').map(t=>({t})),k:+k,p:x}))});
-const EN={code:'en-GB',steps:EN_STEPS,words:EN_WORDS,sp:' ',no:['texte'],
+const EN={code:'en-GB',steps:EN_STEPS,words:EN_WORDS,sp:' ',no:['texte'],spell:x=>/^[a-z]+$/.test(x.w)&&x.w.length<=8,
  word:x=>esc(x.w),tok:t=>esc(t.t),plain:t=>t,
  rels:k=>k>=6?['on','under']:['on'], // under needs er
  sent:(a,rel,b)=>`The ${a.w} is ${rel} the ${b.w}.`.split(' ').map(t=>({t})),
@@ -848,7 +851,7 @@ const ZH_SENT=`1|我 有 手|人 在 山 上|我 是 人|日 在 山 上|水 在
 // pinyin above a word while it is new: at its own step and the next one (Glums: « au début, puis masqué »)
 const ruby=(t,py,kw,k)=>py&&k-kw<=1?`<ruby>${esc(t)}<rt>${esc(py)}</rt></ruby>`:esc(t);
 // Glums 2026-12-21: putting a Chinese sentence back in order is too hard at her level, so not offered yet.
-const ZH={code:'zh-CN',steps:ZH_STEPS,words:ZH_WORDS,sp:'',han:1,no:['ordre','texte'],
+const ZH={code:'zh-CN',steps:ZH_STEPS,words:ZH_WORDS,sp:'',han:1,no:['ordre','texte','ecrire'],
  word:(x,k)=>ruby(x.w,x.py,x.k,k),tok:(t,k)=>ruby(t.t,t.py,t.k,k),plain:t=>t,
  like:(a,b)=>(a.v&&a.v===b.v?3:0)+([...a.w].some(c=>b.w.includes(c))?2:0)+(a.w.length===b.w.length?1:0),
  rels:k=>k>=1?['on','under']:['on'],
@@ -882,6 +885,7 @@ const EX=[
  {id:'image-mot',icon:'🔤',title:()=>tt('Regarde l\'image, trouve le mot'),say:()=>tt('Regarde l\'image et touche le mot qui va avec.')},
  {id:'phrase-image',icon:'🧩',title:()=>tt('Lis la phrase, trouve l\'image'),say:()=>tt('Lis toute la phrase, puis touche le bon dessin.')},
  {id:'ordre',icon:'🔀',title:()=>tt('Remets la phrase dans l\'ordre'),say:()=>tt('Touche les mots dans l\'ordre pour faire la phrase.')},
+ {id:'ecrire',icon:'✏️',title:()=>tt('Écris le mot que tu entends'),say:()=>tt('Écoute le mot, puis écris-le avec les lettres.')},
  {id:'texte',icon:'📖',title:()=>tt('Lis un petit texte'),say:()=>tt('Lis le texte dans ta tête, puis réponds à la question.')}];
 // The exercises a language offers (a pack can leave some out for now).
 const exOf=pk=>EX.filter(e=>!(pk.no||[]).includes(e.id));
@@ -891,7 +895,8 @@ function firstStep(pk,id){const L=lastOf(pk);
   if((id==='mot-image'||id==='image-mot')&&w.length>=4)return k;
   if(id==='phrase-image'&&w.filter(x=>x.a).length>=2&&w.filter(x=>x.s).length>=2)return k;
   if(id==='ordre'&&pk.sentences().filter(x=>x.k<=k).length>=4)return k
-  if(id==='texte'&&(pk.texts||[]).filter(x=>x.k<=k).length>=2)return k}
+  if(id==='texte'&&(pk.texts||[]).filter(x=>x.k<=k).length>=2)return k
+  if(id==='ecrire'&&pk.spell&&w.filter(pk.spell).length>=4)return k}
  return L}
 // Levels of the exercises (4.80, Lecture is a subject): synced with the rest of her progress, devoirs.lect.<lang>.<exercise>.
 // The trial kept them on the device (devoirs-local.lect.[<lang>.]<exercise>): copied once, nothing lost.
@@ -931,6 +936,8 @@ function build(pk,id,k){const qs=[],used=new Set(),N=10;
    const alt=[[a,rel==='on'?'under':'on',b],...more.slice(0,2)];
    const opts=shuffle([[a,rel,b],...alt]);if(opts.length<4)continue;
    qs.push({s:pk.sent(a,rel,b),src:[a.p,rel,b.p],srcs:opts.map(o=>[o[0].p,o[1],o[2].p]),fresh:x.k===k,opts:opts.map(o=>({h:pic(...o),ok:o[0]===a&&o[1]===rel&&o[2]===b}))})}}
+ else if(id==='ecrire'){const pool=wordsAt(pk,k).filter(pk.spell||(()=>false)),fresh=pool.filter(x=>x.k===k);
+  for(let j=0;j<N;j++){const t=take(pool,fresh,x=>x.p);if(!t)break;qs.push(spellQ(pk,t))}}
  else if(id==='texte'){const pool=(pk.texts||[]).filter(x=>x.k<=k),fresh=pool.filter(x=>x.k===k);
   // three texts, each with its questions in order (the text stays on screen for all of them)
   for(let j=0;j<3;j++){const t=take(pool,fresh,x=>x.p);if(!t)break;t.qs.forEach((Q,qi)=>qs.push(textQ(t,qi)))}}
@@ -939,6 +946,12 @@ function build(pk,id,k){const qs=[],used=new Set(),N=10;
    for(let z=0;z<20;z++){o=shuffle(w.map((x,i)=>({x,i})));if(o.some((y,i)=>y.x.t!==w[i].t))break}qs.push({t,w,o})}}
  return qs}
 
+// A word to spell: its letters, plus 2 or 3 letters that look or sound like them (b d p q, m n, f v, s z…), shuffled.
+const LOOK={b:'dp',d:'bt',p:'bq',q:'pg',m:'n',n:'mu',f:'v',v:'f',s:'zc',z:'s',t:'d',c:'ks',k:'c',g:'j',j:'g',u:'no',o:'au',a:'oe',e:'éa',é:'èe',è:'ée',ê:'èe',i:'ly',l:'ir',r:'l',h:'n',w:'v',x:'s',y:'i'};
+function spellQ(pk,t,order){const L=[...pk.plain(t.w).toLowerCase()],w=L.map(c=>({t:c}));
+ if(order)return{t,w,o:order.map(c=>({x:{t:c},i:-1}))};
+ const near=[...new Set(L.flatMap(c=>[...(LOOK[c]||'')]))].filter(c=>!L.includes(c)),extra=shuffle(near).slice(0,L.length<=4?2:3);
+ return{t,w,o:shuffle([...L,...extra]).map(c=>({x:{t:c},i:-1}))}}
 // One question on a text: its answers in a shuffled order (or the order of a Test being resumed)
 function textQ(t,qi,order){const Q=t.qs[qi];return{tx:t,qi,Q,opts:order?order.map(i=>Q.a[i]):shuffle([...Q.a]),right:Q.a[0]}}
 const CSS=`.lword{font-family:var(--display);font-weight:700;font-size:clamp(46px,12vw,84px);text-align:center;margin:6px 0 16px;line-height:1.15}
@@ -968,9 +981,10 @@ const CSS=`.lword{font-family:var(--display);font-weight:700;font-size:clamp(46p
 .ltext .lttl{text-align:center;font-weight:700;margin:0 0 4px;font-size:1.08em}.ltext .lts{border-radius:8px;transition:background .3s}
 .ltext .lts.lhl{background:color-mix(in srgb,var(--ok) 24%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 24%,transparent)}
 .lq{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:clamp(20px,4.4vw,28px);text-align:center;margin:4px auto 12px;max-width:900px}
+.lbig.lsm{font-size:clamp(70px,18vw,110px);margin:0 0 6px}.lspell .ltile{min-width:56px;font-size:clamp(28px,7vw,40px);text-transform:none}.lline.lspell{gap:6px}
 .lpics.tx .lpic{font-size:clamp(42px,10vw,66px);min-height:92px;padding:10px 0}.lwords.tx .gc{font-size:clamp(20px,4.6vw,30px);min-height:64px}`;
-function css(){const old=document.getElementById('lectcss');if(old&&old.dataset.v==='3')return;if(old)old.remove();
- const s=document.createElement('style');s.id='lectcss';s.dataset.v='3';s.textContent=CSS;document.head.appendChild(s)}
+function css(){const old=document.getElementById('lectcss');if(old&&old.dataset.v==='4')return;if(old)old.remove();
+ const s=document.createElement('style');s.id='lectcss';s.dataset.v='4';s.textContent=CSS;document.head.appendChild(s)}
 
 const uiVoice=()=>typeof UI_VOICE!=='undefined'?UI_VOICE:'fr-FR';
 const sayUI=t=>speak(t,uiVoice(),.8);
@@ -1011,6 +1025,9 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   if(id==='mot-image')h=`<div class="lword">${pk.word(q.t,k)}</div><div class="lpics">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${pe(o.e)}</button>`).join('')}</div>`;
   else if(id==='image-mot')h=`<div class="lbig" aria-hidden="true">${pe(q.t.e)}</div><div class="lwords">${q.opts.map((o,j)=>`<button class="gc" data-j="${j}"><span>${pk.word(o,k)}</span></button>`).join('')}</div>`;
   else if(id==='phrase-image')h=`<div class="lsent">${sent(q.s)}</div><div class="lpics sc">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${o.h}</button>`).join('')}</div>`;
+  else if(id==='ecrire')h=`<div class="lbig lsm" aria-hidden="true">${pe(q.t.e)}</div><div class="row" style="justify-content:center"><button class="btn big" id="lhear">🔊 ${tt('Réécouter le mot')}</button></div>
+   <div class="lline lspell" id="lline"></div><div class="lbank lspell">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}">${esc(o.x.t)}</button>`).join('')}</div>
+   <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${tt('Retirer la dernière lettre')}</button><button class="btn main big" id="lok" disabled>${tt('Valider ✓')}</button></div>`;
   else if(id==='texte'){const T=q.tx;
    h=`<div class="ltext" id="ltext"><p class="lttl">${pk.tok({t:T.title},k)}</p>${T.s.map((x,n)=>`<span class="lts" data-s="${n}">${sent(x.w)}</span>`).join(' ')}</div>
    <div class="lq"><span>${esc(q.Q.q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button></div>`+(q.Q.pic
@@ -1025,22 +1042,25 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   // a question on a text is read aloud each time (it checks what she understood, not how she reads the question);
   // its instruction then only plays from its 🔊 button
   if(id==='texte'){const sq=()=>speak(q.Q.q,pk.code,.8);$('lqsay').onclick=sq;setTimeout(()=>{if(alive&&qs[i]===q)sq()},250)}
+  // the word to write is said each time (that is the question); the instruction only from its 🔊 button
+  else if(id==='ecrire'){const sw=()=>speak(pk.plain(q.t.w),pk.code,.8);$('lhear').onclick=sw;setTimeout(()=>{if(alive&&qs[i]===q)sw()},250)}
   else if(!said.has(id)){said.add(id);setTimeout(()=>{if(alive)sayUI(say)},250)}
   t0=Date.now();
-  if(id==='ordre')wireOrder(q);else view().querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>answer(+b.dataset.j,b))};
- function wireOrder(q){const placed=[],line=$('lline');
-  const paint=()=>{const v=$('lok');if(v)v.disabled=placed.length<q.o.length;line.innerHTML=placed.map((j,n)=>`<button class="ltile" data-p="${n}">${tk(q.w)(q.o[j].x)}</button>`).join('');
+  if(id==='ordre'||id==='ecrire')wireOrder(q,id==='ecrire');else view().querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>answer(+b.dataset.j,b))};
+ function wireOrder(q,letters){const placed=[],line=$('lline'),need=letters?1:q.o.length,tile=o=>letters?esc(o.x.t):tk(q.w)(o.x);
+  const paint=()=>{const v=$('lok');if(v)v.disabled=placed.length<need;line.innerHTML=placed.map((j,n)=>`<button class="ltile" data-p="${n}">${tile(q.o[j])}</button>`).join('');
    view().querySelectorAll('.lbank .ltile').forEach(b=>b.classList.toggle('gone',placed.includes(+b.dataset.j)));
    line.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(locked)return;placed.splice(+b.dataset.p,1);paint()})};
   view().querySelectorAll('.lbank .ltile').forEach(b=>b.onclick=()=>{if(locked)return;const j=+b.dataset.j;if(placed.includes(j))return;placed.push(j);sfx('pop');paint()});
   // Glums (4.70): she checks herself with « Valider », once every word is placed; nothing is judged before
-  $('lok').onclick=()=>{if(locked||placed.length<q.o.length)return;const good=placed.every((j,n)=>q.o[j].x.t===q.w[n].t);line.classList.add(good?'ok':'no');
-   answer(good?1:0,null,good,placed.map(j=>pk.plain(q.o[j].x.t)).join(pk.sp))};
+  // (letters: she may leave some tiles, the word is right when its letters are all there, in order, and nothing more)
+  $('lok').onclick=()=>{if(locked||placed.length<need)return;const good=placed.length===q.w.length&&placed.every((j,n)=>q.o[j].x.t===q.w[n].t);line.classList.add(good?'ok':'no');
+   answer(good?1:0,null,good,placed.map(j=>pk.plain(q.o[j].x.t)).join(letters?'':pk.sp))};
   $('lundo').onclick=()=>{if(locked||!placed.length)return;placed.pop();paint()}}
  function answer(j,el,orderOk,orderTxt){if(locked)return;locked=true;const q=qs[i],id=q.id;ms+=Math.min(60000,Date.now()-t0);
   const isOk=n=>id==='phrase-image'?q.opts[n].ok:id==='texte'?q.opts[n]===q.right:q.opts[n]===q.t;
-  const right=id==='ordre'?!!orderOk:isOk(j);res[i]=right;if(right)ok++;beep(right);
-  if(id!=='ordre')view().querySelectorAll('[data-j]').forEach(b=>{const n=+b.dataset.j,good=isOk(n);
+  const byTiles=id==='ordre'||id==='ecrire',right=byTiles?!!orderOk:isOk(j);res[i]=right;if(right)ok++;beep(right);
+  if(!byTiles)view().querySelectorAll('[data-j]').forEach(b=>{const n=+b.dataset.j,good=isOk(n);
    if(n===j)b.classList.add(right?'ok':'no');if(!right&&good)b.classList.add('ok')});
   const d=view().querySelectorAll('.dot')[i];if(d)d.classList.add(right?'ok':'no');
   // the correction always shows the pinyin (she needs to hear and see the right answer)
@@ -1050,10 +1070,10 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   const fixHTML=id==='texte'?(q.Q.pic?pe(wordOf(q.right).e)+' ':'')+pk.tok({t:q.right},k):toks.map(t=>pk.tok(Object.assign({},t,{k}),k)).join(pk.sp),fixSay=plainOf(toks);
   if(fs&&!right){const el=view().querySelector(`#ltext [data-s="${q.Q.fix}"]`);if(el)el.classList.add('lhl')}
   if(test){if(right)battleHit();else battleMiss(lang+'|'+id);if(R)runTick(R,i+1,ok,res.map(x=>x?'1':'0').join(''),ms/1000)}
-  if(!right&&typeof logError==='function'){const you=id==='ordre'?orderTxt:id==='phrase-image'?'':id==='texte'?pk.plain(q.opts[j]):id==='image-mot'?pk.plain(q.opts[j].w):q.opts[j].e;
-   logError('lecture',exOfQ(q).title()+(pk!==FR?' · '+pk.code:''),id==='texte'?q.tx.p+' : '+q.Q.q:id==='image-mot'?q.t.e:id==='mot-image'?pk.plain(q.t.w):fixSay,you,id==='texte'?pk.plain(q.right):fixSay,test)}
+  if(!right&&typeof logError==='function'){const you=byTiles?orderTxt:id==='phrase-image'?'':id==='texte'?pk.plain(q.opts[j]):id==='image-mot'?pk.plain(q.opts[j].w):q.opts[j].e;
+   logError('lecture',exOfQ(q).title()+(pk!==FR?' · '+pk.code:''),id==='texte'?q.tx.p+' : '+q.Q.q:id==='image-mot'||id==='ecrire'?q.t.e:id==='mot-image'?pk.plain(q.t.w):fixSay,you,id==='texte'?pk.plain(q.right):fixSay,test)}
   if(right){$('fb').innerHTML=`<div class="say ok">${tt('Bravo !')}</div>`;const at=i;
-   setTimeout(()=>{if(alive&&i===at){if(test&&typeof battle!=='undefined'&&battle&&battle.dead)finish();else next()}},id==='ordre'?1500:1100);return}
+   setTimeout(()=>{if(alive&&i===at){if(test&&typeof battle!=='undefined'&&battle&&battle.dead)finish();else next()}},byTiles?1500:1100);return}
   $('fb').innerHTML=`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div><div class="lfix ${pk.han?'lhan':''}">${fixHTML}</div></div><button class="btn main big" id="nx">${i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
   const sayFix=()=>alive?speak(fixSay,pk.code,.8):null;
   if(typeof fixWait==='function')fixWait($('nx'),sayFix);else setTimeout(sayFix,450);$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}
@@ -1081,10 +1101,11 @@ function run(id){const pk=P(),E=exOf(pk).find(e=>e.id===id);if(!E)return menu();
 // 15 questions mixing the exercises the language offers at the monster's step (each kind in turn, half on what the
 // step brings); past the last step every step is revised. A word, a picture sentence or a sentence to put in order
 // comes once only (a Test never repeats a question, Glums): the key is the word, whatever the kind.
-const qKeyOf=q=>q.id==='mot-image'||q.id==='image-mot'?'w:'+q.t.p:q.id==='phrase-image'?'p:'+q.src.join('|'):q.id==='texte'?'x:'+q.tx.p+'|'+q.qi:'s:'+q.t.p;
-function specOf(q){if(q.id==='texte')return{x:q.id,t:q.tx.p,q:q.qi,o:q.opts.map(a=>q.Q.a.indexOf(a))};if(q.id==='phrase-image')return{x:q.id,s:q.src,o:q.srcs};if(q.id==='ordre')return{x:q.id,t:q.t.p,o:q.o.map(y=>y.i)};return{x:q.id,t:q.t.p,o:q.opts.map(o=>o.p)}}
+const qKeyOf=q=>q.id==='mot-image'||q.id==='image-mot'||q.id==='ecrire'?'w:'+q.t.p:q.id==='phrase-image'?'p:'+q.src.join('|'):q.id==='texte'?'x:'+q.tx.p+'|'+q.qi:'s:'+q.t.p;
+function specOf(q){if(q.id==='ecrire')return{x:q.id,t:q.t.p,o:q.o.map(y=>y.x.t)};if(q.id==='texte')return{x:q.id,t:q.tx.p,q:q.qi,o:q.opts.map(a=>q.Q.a.indexOf(a))};if(q.id==='phrase-image')return{x:q.id,s:q.src,o:q.srcs};if(q.id==='ordre')return{x:q.id,t:q.t.p,o:q.o.map(y=>y.i)};return{x:q.id,t:q.t.p,o:q.opts.map(o=>o.p)}}
 function finishQ(q){q.k=qKeyOf(q);q.type='lect';q.spec=specOf(q);return q}
 function makeQ(pk,sp){const W=p=>pk.words.find(x=>x.p===p);
+ if(sp.x==='ecrire'){const t=W(sp.t);if(!t||!Array.isArray(sp.o))return null;return finishQ(Object.assign(spellQ(pk,t,sp.o),{id:'ecrire'}))}
  if(sp.x==='texte'){const t=(pk.texts||[]).find(x=>x.p===sp.t);if(!t||!t.qs[sp.q]||sp.o.length!==t.qs[sp.q].a.length||sp.o.some(i=>i<0))return null;return finishQ(Object.assign(textQ(t,sp.q,sp.o),{id:'texte'}))}
  if(sp.x==='mot-image'||sp.x==='image-mot'){const t=W(sp.t),opts=sp.o.map(W);if(!t||opts.some(o=>!o))return null;return finishQ({id:sp.x,t,opts})}
  if(sp.x==='phrase-image'){const [a,rel,b]=[W(sp.s[0]),sp.s[1],W(sp.s[2])];if(!a||!b)return null;const opts=sp.o.map(([x,r,y])=>[W(x),r,W(y)]);if(opts.some(o=>!o[0]||!o[2]))return null;
@@ -1107,7 +1128,7 @@ function testList(){const L=langs();if(L.length<2)return testPage(L[0]);header(t
  view().querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go))}
 // The placement trial: one question a probe level, on what that level brings when it can (never « ordre »: too long)
 function trialQs(lang,lv){const pk=PACKS[lang],seen=new Set(),qs=[],out=[];
- lv.forEach(L=>{const k=Math.min(L,lastOf(pk)),ids=exOf(pk).filter(e=>firstStep(pk,e.id)<=k&&e.id!=='ordre'&&e.id!=='texte').map(e=>e.id);
+ lv.forEach(L=>{const k=Math.min(L,lastOf(pk)),ids=exOf(pk).filter(e=>firstStep(pk,e.id)<=k&&e.id!=='ordre'&&e.id!=='texte'&&e.id!=='ecrire').map(e=>e.id);
   for(let g=0;g<20&&ids.length;g++){const id=pick(ids),l=build(pk,id,k).map(q=>finishQ(Object.assign(q,{id}))).filter(q=>!seen.has(q.k));
    const q=l.find(x=>x.t?x.t.k===k:x.fresh)||(g>10?l[0]:null);if(!q)continue;seen.add(q.k);qs.push(q);out.push(L);break}});
  return {qs,levels:out}}
