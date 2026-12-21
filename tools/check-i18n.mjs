@@ -4,6 +4,7 @@
 //   - tt() is called with anything but a written text (a variable or a `${…}` template can never be found in i18n.js);
 //   - a translation does not have the same {placeholders} as its French text;
 //   - i18n.js does not load.
+// Also collects names marked /*i18n*/'…' in tables the code looks up by their French name (shown through tc()).
 // Lists, without failing, the texts still to translate in each language and the translations no text uses any more.
 // Usage: node tools/check-i18n.mjs [--list]   (--list prints every missing text)
 import fs from 'node:fs';
@@ -37,6 +38,14 @@ for (const f of files) {
     const lit = '\'"`'.includes(s[i]) ? readLiteral(s, i) : null;
     const after = lit ? s.slice(lit[1]).match(/^\s*[,)]/) : null;
     if (!lit || !after) { errors.push(`${f}:${lineOf(s, m.index)}: tt() needs a written French text as its first argument: ${s.slice(m.index, m.index + 60).split('\n')[0]}`); continue; }
+    if (!keys.has(lit[0])) keys.set(lit[0], `${f}:${lineOf(s, m.index)}`);
+  }
+  // names kept in French in a table because the code looks them up by name (EQUIP, SHOES, ROBES, stickers, décors):
+  // marked /*i18n*/'name' where they are written, translated where they are shown with tc()
+  const mk = /\/\*i18n\*\/\s*/g;
+  while ((m = mk.exec(s))) {
+    const i = m.index + m[0].length, lit = '\'"`'.includes(s[i]) ? readLiteral(s, i) : null;
+    if (!lit) { errors.push(`${f}:${lineOf(s, m.index)}: /*i18n*/ must be followed by a written text`); continue; }
     if (!keys.has(lit[0])) keys.set(lit[0], `${f}:${lineOf(s, m.index)}`);
   }
 }

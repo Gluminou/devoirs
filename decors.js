@@ -524,10 +524,10 @@
   })();
 
   window.DECOR = {
-    maths: [['la nuit magique', nuit], ['la forêt enchantée', foret], ['l\'arc-en-ciel des licornes', licornes], ['le château des nombres', chateau]],
-    dictee: [['la ville au coucher du soleil', ville], ['la scène de concert', scene], ['la fête foraine', foire], ['la bibliothèque', biblio]],
-    geo: [['l\'île au trésor', ile], ['le fond marin', fond], ['la montagne enneigée', neige], ['le désert et l\'oasis', desert]],
-    science: [['le jardin', jardin], ['l\'espace', espace], ['la vallée des dinosaures', dinos], ['le laboratoire', labo]]
+    maths: [[/*i18n*/'la nuit magique', nuit], [/*i18n*/'la forêt enchantée', foret], [/*i18n*/'l\'arc-en-ciel des licornes', licornes], [/*i18n*/'le château des nombres', chateau]],
+    dictee: [[/*i18n*/'la ville au coucher du soleil', ville], [/*i18n*/'la scène de concert', scene], [/*i18n*/'la fête foraine', foire], [/*i18n*/'la bibliothèque', biblio]],
+    geo: [[/*i18n*/'l\'île au trésor', ile], [/*i18n*/'le fond marin', fond], [/*i18n*/'la montagne enneigée', neige], [/*i18n*/'le désert et l\'oasis', desert]],
+    science: [[/*i18n*/'le jardin', jardin], [/*i18n*/'l\'espace', espace], [/*i18n*/'la vallée des dinosaures', dinos], [/*i18n*/'le laboratoire', labo]]
   };
   window.decorStill = s => String(s).replace(ANIM, '');
   window.DECOR_BLANK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#fff"/></svg>';
