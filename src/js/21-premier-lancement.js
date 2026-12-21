@@ -6,8 +6,9 @@
 // poses: wave (hello), point (shows where to tap), cheer (bravo), think; a pose not drawn yet falls back to wave
 // the mascot's name per language (Glums 2026-12-21: Scribble in English)
 const GUIDE={name:tt('Gribouille|nom de la mascotte'),poses:['wave','point','cheer','think'],img:p=>'art/guide/'+(GUIDE.poses.includes(p)?p:'wave')+'.webp?v=1'};
-// Glums (2026-12-20): CP and CE1 only for now; CE2 and beyond later (add ['CE2','CE2'] and lift TRIAL_TOP)
-const GRADES=[['CP',tt('CP')],['CE1',tt('CE1')]],TRIAL_TOP='CE2';
+// Glums (2026-12-20): CP and CE1 only at first. 4.113 (backlog CON-04): CE2 opens too; the trial may then probe the
+// CE2 levels (TRIAL_TOP empty = no cap). A class after CE2 needs its content first (CON-06, CM1).
+const GRADES=[['CP',tt('CP')],['CE1',tt('CE1')],['CE2',tt('CE2')]],TRIAL_TOP='';
 // Backlog PAR-09 (Glums 2026-12-21: « Gribouille devrait tout le temps apparaître en premier »): on every screen of the
 // first launch Gribouille hops in first and starts speaking (G_IN ms), then the rest of the screen comes (buttons, form,
 // her character: .fcard children and the trial pages, delays in styles.css). A screen redrawn under the same sentence
