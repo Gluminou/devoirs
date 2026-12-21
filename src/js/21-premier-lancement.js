@@ -21,7 +21,7 @@ function ftueOpen(){const old=$('ftue');if(old)old.remove();const again=!!old;
  const step=store.get('devoirs.ftuestep',''),stage=step==='child'?ftueChild:step==='parent'?ftueParent:ftueLang;if(!again)track('ftue_etape',{etape:stage===ftueChild?'reprise_enfant':stage===ftueParent?'reprise_parent':'debut'});stage(el)}
 // 4.101 (backlog PAR-06): the very first screen chooses the language of the app, before Gribouille speaks, so that he
 // speaks it. Written in the three languages at once (nothing is chosen yet); the device's language is shown first.
-// A language not yet validated by Glums says « en préparation », as in Espace parents › Matières, and can still be
+// A language not yet validated by Glums says « en préparation », as in Espace parents › Choix de la langue, and can still be
 // chosen. Choosing another language than the current one reloads the page (UIL is read once) and the first launch
 // goes on with the parents' screen (devoirs.ftuestep 'parent').
 function ftueLang(el){const dev=String((navigator.languages&&navigator.languages[0])||navigator.language||'fr').slice(0,2).toLowerCase();

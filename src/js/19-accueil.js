@@ -38,6 +38,29 @@ function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),allP=cats.r
   ${tile('#album','--t-album',stk.map(k=>`<span class="stk">${stickerArt(k)}</span>`).join(''),tt('Mes stickers'),ofN(nS,allS))}
   ${(()=>{const D=dipAll(),L=dipList(),n=L.filter(x=>D[x.id]).length;/* 4.105 (JEU-04): diplomas, a wide tile under the six */
    return tile('#diplomes','--t-dipl',L.filter(x=>D[x.id]).slice(-3).map(x=>`<span class="stk dipk">${x.grand?'🏆':'📜'}</span>`).join(''),tt('Mes diplômes'),ofN(n,L.length),'wide')})()}</div>`}
+/* ---------- Espace parents, on the home page ---------- */
+// Backlog PAR-12 (Glums 2026-12-21): « Réglages de la dictée », « Envoyer des devoirs », « Voix » and « Journal d'usage »
+// leave the Espace parents (their pages stay at their address); « Choix des matières », « Choix de la langue »,
+// « Restauration des sauvegardes »; an « Admin » part at the bottom with « Rejouer le premier lancement ».
+// Backlog PAR-13: in the order a parent looks: this week at a glance, the level of each subject (a subject not started
+// yet is greyed), what waits for them (sleeping monsters, Tests left unfinished), the detailed follow-up, the settings.
+function parentsPanel(){const d0=new Date();d0.setDate(d0.getDate()-6);const from=dstr(d0),cats=Object.keys(CATS).filter(isShown);
+ const T=store.get(TKEY,[]).filter(x=>x.d>=from&&cats.includes(x.a)),min=cats.reduce((a,c)=>a+minutesWeek(c),0),won=T.filter(x=>x.win).length;
+ const week=`<div class="pweek"><span><b>${min}</b> ${tt('min')}</span><span><b>${T.length}</b> ${pl(T.length,tt('test'),tt('tests'))}</span><span><b>${won}</b> ${pl(won,tt('victoire'),tt('victoires'))}</span></div>`;
+ const watch=[(()=>{const l=cdAll();return l.length?`<div class="cdpar"><p class="sub2">😴 ${tt('Monstres en sieste (un test raté : les exercices les réveillent)')}</p>${l.map(x=>{const v={ok:x.c.ex.filter(e=>e.ok).length,n:x.c.ex.length};return `<div class="cdrow"><span>${CATS[x.cat].icon} ${esc(CATS[x.cat].name)}${x.lang?' '+LANGS[x.lang].flag:''} · ${esc(monsterName(x.c.L,x.cat,x.lang))} · ${v.n>1?tt('{ok} / {n} exercices :',v):tt('{ok} / {n} exercice :',v)} ${x.c.ex.map(e=>esc(cdLabel(x.cat,e.id)[1])+(e.ok?' ✓':'')).join(', ')}</span><button class="btn" data-wake="${esc(cdKey(x.cat,x.lang))}">⏰ ${tt('Réveiller')}</button></div>`}).join('')}</div>`:''})(),(()=>{const l=runAll();return l.length?`<div class="cdpar"><p class="sub2">⚔️ ${tt('Tests quittés avant la fin (ils reprennent là où elle les a laissés)')}</p>${l.map(x=>`<div class="cdrow"><span>${runLine(x.cat,x.lang,x.r)}</span></div>`).join('')}</div>`:''})()].join('');
+ return `<p class="psec">${tt('Ces 7 derniers jours')}</p>${week}
+  <div class="psech"><p class="psec">${tt('Niveau par matière')}</p>${(()=>{const by=store.get('devoirs-local.psort','lvl');return `<div class="psort">${['lvl','cat'].map(k=>`<button class="chip" data-psort="${k}" aria-pressed="${(by==='lvl')===(k==='lvl')}">${k==='lvl'?tt('Niveau le plus haut'):tt('Par matière')}</button>`).join('')}</div>`})()}</div>
+  ${(()=>{const by=store.get('devoirs-local.psort','lvl'),rows=Object.keys(CATS).filter(isShown).flatMap(c=>catLangs(c).map(l=>({c,l,L:level(c,l)})));
+   // Glums (20 Dec 2026): highest level first by default; « Par matière » gives back the order of the tiles
+   if(by==='lvl')rows.sort((a,b)=>b.L-a.L);
+   return `<div class="ptable"><div class="prow phead" aria-hidden="true"><span>${tt('Matière')}</span><span><span class="wl">${tt('Niveau')}</span><span class="ws">${tt('Niv.')}</span></span><span><span class="wl">${tt('Dernier test')}</span><span class="ws">${tt('Test')}</span></span><span><span class="wl">${tt('7 derniers jours')}</span><span class="ws">${tt('7 jours')}</span></span></div>${rows.map(({c,l,L})=>{const t=lastTest(c,l),m=minutesWeek(c,l);
+   return `<button class="prow${t||m?'':' pnone'}" data-go="#suivi/${c}${l?'/'+l:''}"><b>${CATS[c].icon} ${l?`<span class="wl">${c==='lecture'?tt('Lecture'):tt('Dictée')} </span>${LANGS[l].flag} ${esc(LANGS[l].name)}<span class="wl">${l==='zh-CN'?' (zhōngwén)':''}</span>`:esc(CATS[c].name)}</b><span>${L}<span class="wl"> · ${classLevel(c,L,l)}</span></span><span>${t?`${t.ok}/${t.n} · <span class="wl">${whenText(t.d)}</span><span class="ws">${whenShort(t.d)}</span>`:'–'}</span><span>${m} min</span></button>`}).join('')}</div>`})()}
+  ${watch?`<p class="psec">${tt('À surveiller')}</p>${watch}`:''}
+  <div class="pbtns one"><button class="btn main" data-go="#suivi">📊 ${tt('Suivi détaillé')}</button></div>
+  <p class="psec">${tt('Réglages')}</p>
+  <div class="pbtns">${SBX?'':`<button class="btn" data-go="#matieres">📚 ${tt('Choix des matières')}</button><button class="btn" data-go="#langue">🌍 ${tt('Choix de la langue')}</button><button class="btn" data-go="#sauvegardes">💾 ${tt('Restauration des sauvegardes')}</button>`}</div>
+  <p class="psec">${tt('Admin')}</p>
+  <div class="pbtns">${SBX?`<button class="btn" id="sbxbtn">🚪 ${tt("Quitter l'essai du premier lancement")}</button>`:`<button class="btn" id="sbxbtn">🧪 ${tt('Rejouer le premier lancement')}</button>`}</div>`}
 // « 3 sur 12 » on the home tiles
 const ofN=(n,m)=>tt('{n} sur {m}',{n,m});
 // singular or plural: French says « 0 test », English « 0 tests » (pl(n, singular, plural), both written with tt)
@@ -53,15 +76,7 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
   ${collTiles()}
   ${actTiles()}
  <details class="results adult" id="suivihome"${store.get(SUIVI_K(),false)?' open':''}><summary><h2>👨‍👩‍👧 ${tt('Espace parents')}</h2><span class="fold">▾</span></summary>
-  ${(()=>{const by=store.get('devoirs-local.psort','lvl'),rows=Object.keys(CATS).filter(isShown).flatMap(c=>catLangs(c).map(l=>({c,l,L:level(c,l)})));
-   // Glums (20 Dec 2026): highest level first by default; « Par matière » gives back the order of the tiles
-   if(by==='lvl')rows.sort((a,b)=>b.L-a.L);
-   return `<div class="psort"><span>${tt('Trier :')}</span><button class="chip" data-psort="lvl" aria-pressed="${by==='lvl'}">${tt('Niveau le plus haut')}</button><button class="chip" data-psort="cat" aria-pressed="${by!=='lvl'}">${tt('Par matière')}</button></div>
-  <div class="ptable"><div class="prow phead" aria-hidden="true"><span>${tt('Matière')}</span><span><span class="wl">${tt('Niveau')}</span><span class="ws">${tt('Niv.')}</span></span><span><span class="wl">${tt('Dernier test')}</span><span class="ws">${tt('Test')}</span></span><span><span class="wl">${tt('7 derniers jours')}</span><span class="ws">${tt('7 jours')}</span></span></div>${rows.map(({c,l,L})=>{const t=lastTest(c,l);
-   return `<button class="prow" data-go="#suivi/${c}${l?'/'+l:''}"><b>${CATS[c].icon} ${l?`<span class="wl">${c==='lecture'?tt('Lecture'):tt('Dictée')} </span>${LANGS[l].flag} ${esc(LANGS[l].name)}<span class="wl">${l==='zh-CN'?' (zhōngwén)':''}</span>`:esc(CATS[c].name)}</b><span>${L}<span class="wl"> · ${classLevel(c,L,l)}</span></span><span>${t?`${t.ok}/${t.n} · <span class="wl">${whenText(t.d)}</span><span class="ws">${whenShort(t.d)}</span>`:'–'}</span><span>${minutesWeek(c,l)} min</span></button>`}).join('')}</div>`})()}
-  ${(()=>{const l=cdAll();return l.length?`<div class="cdpar"><p class="sub2">😴 ${tt('Monstres en sieste (un test raté : les exercices les réveillent)')}</p>${l.map(x=>{const v={ok:x.c.ex.filter(e=>e.ok).length,n:x.c.ex.length};return `<div class="cdrow"><span>${CATS[x.cat].icon} ${esc(CATS[x.cat].name)}${x.lang?' '+LANGS[x.lang].flag:''} · ${esc(monsterName(x.c.L,x.cat,x.lang))} · ${v.n>1?tt('{ok} / {n} exercices :',v):tt('{ok} / {n} exercice :',v)} ${x.c.ex.map(e=>esc(cdLabel(x.cat,e.id)[1])+(e.ok?' ✓':'')).join(', ')}</span><button class="btn" data-wake="${esc(cdKey(x.cat,x.lang))}">⏰ ${tt('Réveiller')}</button></div>`}).join('')}</div>`:''})()}
-  ${(()=>{const l=runAll();return l.length?`<div class="cdpar"><p class="sub2">⚔️ ${tt('Tests quittés avant la fin (ils reprennent là où elle les a laissés)')}</p>${l.map(x=>`<div class="cdrow"><span>${runLine(x.cat,x.lang,x.r)}</span></div>`).join('')}</div>`:''})()}
-  <div class="pbtns"><button class="btn main" data-go="#suivi">📊 ${tt('Suivi détaillé')}</button><button class="btn" data-go="#parents">⚙️ ${tt('Réglages de la dictée')}</button><button class="btn" data-go="#envoyer">📷 ${tt('Envoyer des devoirs')}</button><button class="btn" data-go="#voix">🔊 ${tt('Voix')}</button>${SBX?`<button class="btn" data-go="#journal">📈 ${tt("Journal d'usage")}</button><button class="btn" id="sbxbtn">🚪 ${tt("Quitter l'essai du premier lancement")}</button>`:`<button class="btn" data-go="#matieres">📚 ${tt('Matières')}</button><button class="btn" data-go="#sauvegardes">💾 ${tt('Sauvegardes')}</button><button class="btn" data-go="#journal">📈 ${tt("Journal d'usage")}</button><button class="btn" id="sbxbtn">🧪 ${tt('Rejouer le premier lancement')}</button>`}</div></details>`;
+  ${parentsPanel()}</div></details>`;
  fitBoxes(view());fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  view().querySelectorAll('[data-wake]').forEach(b=>b.onclick=()=>{store.set(b.dataset.wake,null);home()});
  view().querySelectorAll('[data-psort]').forEach(b=>b.onclick=()=>{store.set('devoirs-local.psort',b.dataset.psort);home()});

@@ -1008,6 +1008,17 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .gtbox{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(calc(100vw - 20px),600px);background:var(--paper);border-radius:24px;padding:12px;box-shadow:0 8px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px;cursor:default}
 .gtour.gttop .gtbox{bottom:auto;top:calc(env(safe-area-inset-top) + 12px)}
 .gtbox .gimg{width:clamp(80px,20vw,120px)}.gtbox .gbub{flex:1;font-size:clamp(15px,3.8vw,19px)}.gtbox .row{justify-content:flex-end;margin:0}
+/* backlog PAR-13: Espace parents in parts, in the order a parent looks */
+.psec{margin:14px 0 0;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.psech{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;flex-wrap:wrap}.psech .psort{margin-top:6px}.psech+.ptable{margin-top:6px}
+.pweek{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}.pweek span{background:var(--bg);border-radius:12px;padding:8px 10px;text-align:center;font-size:14px}.pweek b{display:block;font-size:24px;line-height:1.1}
+.prow.pnone{opacity:.5}
+.pbtns.one{grid-template-columns:1fr}.results .psec+.pbtns{margin-top:6px}
+@media (min-width:600px){.results .psec+.pbtns:not(.one){grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cdrow .btn{font-size:15px;min-height:40px;padding:6px 12px}.cdrow{font-size:14px}
+.cdpar .sub2{font-size:14px}
+.results .psec+.pbtns:not(.one) .btn{font-size:16px;min-height:46px}
+@media (max-width:599px){.results .psec+.pbtns:not(.one){grid-template-columns:1fr;gap:8px}.results .psec+.pbtns:not(.one) .btn{justify-content:flex-start;text-align:left}}
 </style>
 </head>
 <body>
@@ -1153,7 +1164,7 @@ function sbxStart(){try{sessionStorage.setItem(SBX_KEY,JSON.stringify({at:Date.n
 function sbxQuit(){try{sessionStorage.removeItem(SBX_KEY)}catch(e){}location.replace(location.pathname)}
 const store={get(k,d){try{const v=LS.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{LS.setItem(k,JSON.stringify(v))}catch(e){}}};
 /* Language of the app (localisation, Glums 2026-12-21; i18n.js holds the translations and tt()). Chosen per profile in
-   Espace parents › Matières (devoirs.lang, synced; in the test profile, its own). Read once here: a change reloads the page.
+   Espace parents › Choix de la langue (devoirs.lang, synced; in the test profile, its own). Read once here: a change reloads the page.
    en = British English, zh = simplified Chinese. UI_LOC formats dates and numbers, UI_VOICE is the voice of the app's own
    sentences (not of the dictation, whose languages stay the ones chosen for the child). */
 const UI_LANGS={fr:{name:'Français',flag:'🇫🇷',loc:'fr-FR',voice:'fr-FR'},en:{name:'English',flag:'🇬🇧',loc:'en-GB',voice:'en-GB'},zh:{name:'中文',sub:'zhōngwén',flag:'🇨🇳',loc:'zh-CN',voice:'zh-CN'}};
@@ -1534,10 +1545,10 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  // the sync and version footer only on the home page
  document.body.classList.toggle('inside',!!a&&a!=='');
  // the parents' pages: no pinyin above Chinese (Glums 2026-12-21)
- document.body.classList.toggle('padult',['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','journal'].includes(a));
+ document.body.classList.toggle('padult',['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal'].includes(a));
  // no little corner character where she is already large (the home page, Mon personnage, the category pages, and every
  // Test screen: before the fight, « Reprendre le combat », victory and defeat, backlog JEU-12) nor on the parents' pages
- document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||a==='diplomes'||(!!CATS[a]&&(!b||b==='test'))||['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','journal'].includes(a));
+ document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||a==='diplomes'||(!!CATS[a]&&(!b||b==='test'))||['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal'].includes(a));
  applyTheme();
  if(SECTIONS[a]&&!isShown(a))return home();
  // her character in the corner wears the equipment of the category on screen
@@ -1561,6 +1572,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  else if(a==='voix')voiceSettings();
  else if(a==='sauvegardes')backupsScreen();
  else if(a==='matieres')subjectsScreen();
+ else if(a==='langue')languageScreen();
  else if(a==='journal')journalScreen();
  else{document.body.classList.remove('inside');home()}}
 window.addEventListener('hashchange',route);
@@ -4179,6 +4191,29 @@ function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),allP=cats.r
   ${tile('#album','--t-album',stk.map(k=>`<span class="stk">${stickerArt(k)}</span>`).join(''),tt('Mes stickers'),ofN(nS,allS))}
   ${(()=>{const D=dipAll(),L=dipList(),n=L.filter(x=>D[x.id]).length;/* 4.105 (JEU-04): diplomas, a wide tile under the six */
    return tile('#diplomes','--t-dipl',L.filter(x=>D[x.id]).slice(-3).map(x=>`<span class="stk dipk">${x.grand?'🏆':'📜'}</span>`).join(''),tt('Mes diplômes'),ofN(n,L.length),'wide')})()}</div>`}
+/* ---------- Espace parents, on the home page ---------- */
+// Backlog PAR-12 (Glums 2026-12-21): « Réglages de la dictée », « Envoyer des devoirs », « Voix » and « Journal d'usage »
+// leave the Espace parents (their pages stay at their address); « Choix des matières », « Choix de la langue »,
+// « Restauration des sauvegardes »; an « Admin » part at the bottom with « Rejouer le premier lancement ».
+// Backlog PAR-13: in the order a parent looks: this week at a glance, the level of each subject (a subject not started
+// yet is greyed), what waits for them (sleeping monsters, Tests left unfinished), the detailed follow-up, the settings.
+function parentsPanel(){const d0=new Date();d0.setDate(d0.getDate()-6);const from=dstr(d0),cats=Object.keys(CATS).filter(isShown);
+ const T=store.get(TKEY,[]).filter(x=>x.d>=from&&cats.includes(x.a)),min=cats.reduce((a,c)=>a+minutesWeek(c),0),won=T.filter(x=>x.win).length;
+ const week=`<div class="pweek"><span><b>${min}</b> ${tt('min')}</span><span><b>${T.length}</b> ${pl(T.length,tt('test'),tt('tests'))}</span><span><b>${won}</b> ${pl(won,tt('victoire'),tt('victoires'))}</span></div>`;
+ const watch=[(()=>{const l=cdAll();return l.length?`<div class="cdpar"><p class="sub2">😴 ${tt('Monstres en sieste (un test raté : les exercices les réveillent)')}</p>${l.map(x=>{const v={ok:x.c.ex.filter(e=>e.ok).length,n:x.c.ex.length};return `<div class="cdrow"><span>${CATS[x.cat].icon} ${esc(CATS[x.cat].name)}${x.lang?' '+LANGS[x.lang].flag:''} · ${esc(monsterName(x.c.L,x.cat,x.lang))} · ${v.n>1?tt('{ok} / {n} exercices :',v):tt('{ok} / {n} exercice :',v)} ${x.c.ex.map(e=>esc(cdLabel(x.cat,e.id)[1])+(e.ok?' ✓':'')).join(', ')}</span><button class="btn" data-wake="${esc(cdKey(x.cat,x.lang))}">⏰ ${tt('Réveiller')}</button></div>`}).join('')}</div>`:''})(),(()=>{const l=runAll();return l.length?`<div class="cdpar"><p class="sub2">⚔️ ${tt('Tests quittés avant la fin (ils reprennent là où elle les a laissés)')}</p>${l.map(x=>`<div class="cdrow"><span>${runLine(x.cat,x.lang,x.r)}</span></div>`).join('')}</div>`:''})()].join('');
+ return `<p class="psec">${tt('Ces 7 derniers jours')}</p>${week}
+  <div class="psech"><p class="psec">${tt('Niveau par matière')}</p>${(()=>{const by=store.get('devoirs-local.psort','lvl');return `<div class="psort">${['lvl','cat'].map(k=>`<button class="chip" data-psort="${k}" aria-pressed="${(by==='lvl')===(k==='lvl')}">${k==='lvl'?tt('Niveau le plus haut'):tt('Par matière')}</button>`).join('')}</div>`})()}</div>
+  ${(()=>{const by=store.get('devoirs-local.psort','lvl'),rows=Object.keys(CATS).filter(isShown).flatMap(c=>catLangs(c).map(l=>({c,l,L:level(c,l)})));
+   // Glums (20 Dec 2026): highest level first by default; « Par matière » gives back the order of the tiles
+   if(by==='lvl')rows.sort((a,b)=>b.L-a.L);
+   return `<div class="ptable"><div class="prow phead" aria-hidden="true"><span>${tt('Matière')}</span><span><span class="wl">${tt('Niveau')}</span><span class="ws">${tt('Niv.')}</span></span><span><span class="wl">${tt('Dernier test')}</span><span class="ws">${tt('Test')}</span></span><span><span class="wl">${tt('7 derniers jours')}</span><span class="ws">${tt('7 jours')}</span></span></div>${rows.map(({c,l,L})=>{const t=lastTest(c,l),m=minutesWeek(c,l);
+   return `<button class="prow${t||m?'':' pnone'}" data-go="#suivi/${c}${l?'/'+l:''}"><b>${CATS[c].icon} ${l?`<span class="wl">${c==='lecture'?tt('Lecture'):tt('Dictée')} </span>${LANGS[l].flag} ${esc(LANGS[l].name)}<span class="wl">${l==='zh-CN'?' (zhōngwén)':''}</span>`:esc(CATS[c].name)}</b><span>${L}<span class="wl"> · ${classLevel(c,L,l)}</span></span><span>${t?`${t.ok}/${t.n} · <span class="wl">${whenText(t.d)}</span><span class="ws">${whenShort(t.d)}</span>`:'–'}</span><span>${m} min</span></button>`}).join('')}</div>`})()}
+  ${watch?`<p class="psec">${tt('À surveiller')}</p>${watch}`:''}
+  <div class="pbtns one"><button class="btn main" data-go="#suivi">📊 ${tt('Suivi détaillé')}</button></div>
+  <p class="psec">${tt('Réglages')}</p>
+  <div class="pbtns">${SBX?'':`<button class="btn" data-go="#matieres">📚 ${tt('Choix des matières')}</button><button class="btn" data-go="#langue">🌍 ${tt('Choix de la langue')}</button><button class="btn" data-go="#sauvegardes">💾 ${tt('Restauration des sauvegardes')}</button>`}</div>
+  <p class="psec">${tt('Admin')}</p>
+  <div class="pbtns">${SBX?`<button class="btn" id="sbxbtn">🚪 ${tt("Quitter l'essai du premier lancement")}</button>`:`<button class="btn" id="sbxbtn">🧪 ${tt('Rejouer le premier lancement')}</button>`}</div>`}
 // « 3 sur 12 » on the home tiles
 const ofN=(n,m)=>tt('{n} sur {m}',{n,m});
 // singular or plural: French says « 0 test », English « 0 tests » (pl(n, singular, plural), both written with tt)
@@ -4194,15 +4229,7 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
   ${collTiles()}
   ${actTiles()}
  <details class="results adult" id="suivihome"${store.get(SUIVI_K(),false)?' open':''}><summary><h2>👨‍👩‍👧 ${tt('Espace parents')}</h2><span class="fold">▾</span></summary>
-  ${(()=>{const by=store.get('devoirs-local.psort','lvl'),rows=Object.keys(CATS).filter(isShown).flatMap(c=>catLangs(c).map(l=>({c,l,L:level(c,l)})));
-   // Glums (20 Dec 2026): highest level first by default; « Par matière » gives back the order of the tiles
-   if(by==='lvl')rows.sort((a,b)=>b.L-a.L);
-   return `<div class="psort"><span>${tt('Trier :')}</span><button class="chip" data-psort="lvl" aria-pressed="${by==='lvl'}">${tt('Niveau le plus haut')}</button><button class="chip" data-psort="cat" aria-pressed="${by!=='lvl'}">${tt('Par matière')}</button></div>
-  <div class="ptable"><div class="prow phead" aria-hidden="true"><span>${tt('Matière')}</span><span><span class="wl">${tt('Niveau')}</span><span class="ws">${tt('Niv.')}</span></span><span><span class="wl">${tt('Dernier test')}</span><span class="ws">${tt('Test')}</span></span><span><span class="wl">${tt('7 derniers jours')}</span><span class="ws">${tt('7 jours')}</span></span></div>${rows.map(({c,l,L})=>{const t=lastTest(c,l);
-   return `<button class="prow" data-go="#suivi/${c}${l?'/'+l:''}"><b>${CATS[c].icon} ${l?`<span class="wl">${c==='lecture'?tt('Lecture'):tt('Dictée')} </span>${LANGS[l].flag} ${esc(LANGS[l].name)}<span class="wl">${l==='zh-CN'?' (zhōngwén)':''}</span>`:esc(CATS[c].name)}</b><span>${L}<span class="wl"> · ${classLevel(c,L,l)}</span></span><span>${t?`${t.ok}/${t.n} · <span class="wl">${whenText(t.d)}</span><span class="ws">${whenShort(t.d)}</span>`:'–'}</span><span>${minutesWeek(c,l)} min</span></button>`}).join('')}</div>`})()}
-  ${(()=>{const l=cdAll();return l.length?`<div class="cdpar"><p class="sub2">😴 ${tt('Monstres en sieste (un test raté : les exercices les réveillent)')}</p>${l.map(x=>{const v={ok:x.c.ex.filter(e=>e.ok).length,n:x.c.ex.length};return `<div class="cdrow"><span>${CATS[x.cat].icon} ${esc(CATS[x.cat].name)}${x.lang?' '+LANGS[x.lang].flag:''} · ${esc(monsterName(x.c.L,x.cat,x.lang))} · ${v.n>1?tt('{ok} / {n} exercices :',v):tt('{ok} / {n} exercice :',v)} ${x.c.ex.map(e=>esc(cdLabel(x.cat,e.id)[1])+(e.ok?' ✓':'')).join(', ')}</span><button class="btn" data-wake="${esc(cdKey(x.cat,x.lang))}">⏰ ${tt('Réveiller')}</button></div>`}).join('')}</div>`:''})()}
-  ${(()=>{const l=runAll();return l.length?`<div class="cdpar"><p class="sub2">⚔️ ${tt('Tests quittés avant la fin (ils reprennent là où elle les a laissés)')}</p>${l.map(x=>`<div class="cdrow"><span>${runLine(x.cat,x.lang,x.r)}</span></div>`).join('')}</div>`:''})()}
-  <div class="pbtns"><button class="btn main" data-go="#suivi">📊 ${tt('Suivi détaillé')}</button><button class="btn" data-go="#parents">⚙️ ${tt('Réglages de la dictée')}</button><button class="btn" data-go="#envoyer">📷 ${tt('Envoyer des devoirs')}</button><button class="btn" data-go="#voix">🔊 ${tt('Voix')}</button>${SBX?`<button class="btn" data-go="#journal">📈 ${tt("Journal d'usage")}</button><button class="btn" id="sbxbtn">🚪 ${tt("Quitter l'essai du premier lancement")}</button>`:`<button class="btn" data-go="#matieres">📚 ${tt('Matières')}</button><button class="btn" data-go="#sauvegardes">💾 ${tt('Sauvegardes')}</button><button class="btn" data-go="#journal">📈 ${tt("Journal d'usage")}</button><button class="btn" id="sbxbtn">🧪 ${tt('Rejouer le premier lancement')}</button>`}</div></details>`;
+  ${parentsPanel()}</div></details>`;
  fitBoxes(view());fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  view().querySelectorAll('[data-wake]').forEach(b=>b.onclick=()=>{store.set(b.dataset.wake,null);home()});
  view().querySelectorAll('[data-psort]').forEach(b=>b.onclick=()=>{store.set('devoirs-local.psort',b.dataset.psort);home()});
@@ -4377,7 +4404,7 @@ function ftueOpen(){const old=$('ftue');if(old)old.remove();const again=!!old;
  const step=store.get('devoirs.ftuestep',''),stage=step==='child'?ftueChild:step==='parent'?ftueParent:ftueLang;if(!again)track('ftue_etape',{etape:stage===ftueChild?'reprise_enfant':stage===ftueParent?'reprise_parent':'debut'});stage(el)}
 // 4.101 (backlog PAR-06): the very first screen chooses the language of the app, before Gribouille speaks, so that he
 // speaks it. Written in the three languages at once (nothing is chosen yet); the device's language is shown first.
-// A language not yet validated by Glums says « en préparation », as in Espace parents › Matières, and can still be
+// A language not yet validated by Glums says « en préparation », as in Espace parents › Choix de la langue, and can still be
 // chosen. Choosing another language than the current one reloads the page (UIL is read once) and the first launch
 // goes on with the parents' screen (devoirs.ftuestep 'parent').
 function ftueLang(el){const dev=String((navigator.languages&&navigator.languages[0])||navigator.language||'fr').slice(0,2).toLowerCase();
@@ -4575,18 +4602,20 @@ function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();c
  view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,lang||'fr-FR',.7))}
 
 /* ---------- parents: the subjects and dictation languages of this child ---------- */
-function subjectsScreen(){header(tt('Matières'),'#');const LL=['fr-FR','en-GB','zh-CN'].filter(l=>KEYS[l]);
+// backlog PAR-12 (Glums 2026-12-21): « Choix des matières » and « Choix de la langue » (of the app) are two pages
+function subjectsScreen(){header(tt('Choix des matières'),'#');const LL=['fr-FR','en-GB','zh-CN'].filter(l=>KEYS[l]);
  const draw=()=>{const subs=shown().filter(k=>SUBJECTS.includes(k)),langs=dLangs();
-  view().innerHTML=`<p class="sect">${tt("La langue de l'app")}</p><div class="chips">${Object.keys(UI_LANGS).map(l=>`<button class="chip" data-ui="${l}" aria-pressed="${l===UIL}">${UI_LANGS[l].flag} ${esc(UI_LANGS[l].name)}${UI_LANGS[l].sub?` <small>${esc(UI_LANGS[l].sub)}</small>`:''}${uiDone(l)?'':` <small>(${tt('en préparation')})</small>`}</button>`).join('')}</div>
-   <p class="note" style="text-align:left;margin:0">${tt("Les textes pas encore traduits restent en français. Les langues de la dictée ne changent pas.")}</p>
-   <p class="note" style="text-align:left;margin:0">${tt("Les matières cochées apparaissent sur l'accueil. Retirer une matière n'efface rien : sa progression revient telle quelle si tu la remets.")}</p>
+  view().innerHTML=`<p class="note" style="text-align:left;margin:0">${tt("Les matières cochées apparaissent sur l'accueil. Retirer une matière n'efface rien : sa progression revient telle quelle si tu la remets.")}</p>
    <p class="sect">${tt('Les matières')}</p><div class="chips">${SUBJECTS.map(k=>`<button class="chip" data-s="${k}" aria-pressed="${subs.includes(k)}">${SECTIONS[k][0]} ${esc(SECTIONS[k][1])}</button>`).join('')}</div>
    ${subs.includes('dictee')||subs.includes('lecture')?`<p class="sect">${langsTitle(subs)}</p><div class="chips">${LL.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${langs.includes(l)}">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?` <small>${esc(LANGS[l].sub.split(' · ')[0])}</small>`:''}</button>`).join('')}</div>`:''}
    `;
   view().querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;let n=subs.includes(k)?subs.filter(x=>x!==k):[...subs,k];if(!n.length)return;store.set('devoirs.subjects',SUBJECTS.filter(x=>n.includes(x)));sfx('pop');draw()});
-  view().querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{const l=b.dataset.ui;if(l===UIL)return;store.set('devoirs.lang',l);sfx('pop');setTimeout(()=>location.reload(),150)});
   view().querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const l=b.dataset.l;let n=langs.includes(l)?langs.filter(x=>x!==l):[...langs,l];if(!n.length)return;store.set('devoirs.langs',LL.filter(x=>n.includes(x)));sfx('pop');draw()})};
  draw()}
+function languageScreen(){header(tt('Choix de la langue'),'#');
+ view().innerHTML=`<p class="sect">${tt("La langue de l'app")}</p><div class="chips">${Object.keys(UI_LANGS).map(l=>`<button class="chip" data-ui="${l}" aria-pressed="${l===UIL}">${UI_LANGS[l].flag} ${esc(UI_LANGS[l].name)}${UI_LANGS[l].sub?` <small>${esc(UI_LANGS[l].sub)}</small>`:''}${uiDone(l)?'':` <small>(${tt('en préparation')})</small>`}</button>`).join('')}</div>
+  <p class="note" style="text-align:left;margin:0">${tt("Les textes pas encore traduits restent en français. Les langues de la dictée ne changent pas.")}</p>`;
+ view().querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{const l=b.dataset.ui;if(l===UIL)return;store.set('devoirs.lang',l);sfx('pop');setTimeout(()=>location.reload(),150)})}
 
 /* ---------- parents: backups of her progression ---------- */
 /* A copy of every synced devoirs.* key goes into backups/ of the private repo Gluminou/devoirs-data, with the device's
@@ -4640,7 +4669,7 @@ function journalScreen(){header(tt("Journal d'usage"),'#');
   <div class="row"><button class="btn del" id="trkclr">${tt('Vider le journal')}</button></div>`;
  $('trksw').onclick=()=>{on?localStorage.setItem(TRK_OFF,'1'):localStorage.removeItem(TRK_OFF);journalScreen()};
  let sure=false;$('trkclr').onclick=()=>{if(!sure){sure=true;$('trkclr').textContent=tt('Toucher encore pour vider');return}trkSet(TRK_K,[]);journalScreen()}}
-function backupsScreen(){header(tt('Sauvegardes'),'#');
+function backupsScreen(){header(tt('Restauration des sauvegardes'),'#');
  if(SBX){view().innerHTML=`<p class="note">${tt("Pendant l'essai du premier lancement, les sauvegardes sont fermées : sa vraie progression n'est pas sur cet écran.")}</p>`;return}
  view().innerHTML=`<p class="note" style="text-align:left;margin:0">${tt("Une copie de toute sa progression (niveaux, résultats, déblocages, personnage, album, garde-robe) est rangée dans le dépôt privé à chaque nouvelle version de l'app, au plus une toutes les 6 heures. Tu peux en faire une maintenant. « Restaurer » remet la progression de ce moment-là sur tous les appareils ; juste avant, une copie de l'état actuel est faite, donc rien n'est perdu.")}</p>
   <div class="row"><button class="btn big main" id="bksave">💾 ${tt('Sauvegarder maintenant')}</button></div><div class="fb" id="bkfb"></div>

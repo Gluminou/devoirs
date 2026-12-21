@@ -9,7 +9,7 @@
    en = British English (colour, maths, Year 2/3/4 for CP/CE1/CE2). zh = simplified Chinese; on the child's side the
    page shows the pinyin above each character: zh holds characters only, tools/pinyin.py writes pinyin.js from them.
 
-   The language is chosen per profile in Espace parents › Matières (devoirs.lang, synced); index.html sets I18N.lang
+   The language is chosen per profile in Espace parents › Choix de la langue (devoirs.lang, synced); index.html sets I18N.lang
    when it starts and reloads the page when it changes. This file is loaded before the drawings, so they can call tt()
    inside their functions (never at the top of the file: the language is not known yet when they load).
    tools/check-i18n.mjs (CI) lists the texts still to translate in each language and fails when tt() is called with
@@ -28,6 +28,18 @@ window.I18N={
   "Écouter et écrire":"Listen and write",
   "Dictée des nombres":"Number dictation",
   "Exercice et test":"Practice and test",
+  "min":"min",
+  "test":"test",
+  "tests":"tests",
+  "victoire":"victory",
+  "victoires":"victories",
+  "Niveau par matière":"Level per subject",
+  "À surveiller":"To keep an eye on",
+  "Réglages":"Settings",
+  "Choix des matières":"Choice of subjects",
+  "Choix de la langue":"Choice of language",
+  "Restauration des sauvegardes":"Restore a backup",
+  "Admin":"Admin",
   "Choisis une matière pour ton premier combat !":"Choose a subject for your first fight!",
   "Voici ton personnage. Touche-le pour changer ton look, ton familier ou ton thème.":"Here is your character. Tap it to change your look, your pet or your theme.",
   "Ta garde-robe : tous les habits que tu gagnes. Choisis ce que tu portes !":"Your wardrobe: all the clothes you win. Choose what you wear!",
@@ -1379,6 +1391,18 @@ window.I18N={
   "Écouter et écrire":"听一听，写一写",
   "Dictée des nombres":"数字听写",
   "Exercice et test":"练习和测试",
+  "min":"分钟",
+  "test":"次测试",
+  "tests":"次测试",
+  "victoire":"次胜利",
+  "victoires":"次胜利",
+  "Niveau par matière":"各科等级",
+  "À surveiller":"需要留意",
+  "Réglages":"设置",
+  "Choix des matières":"选择科目",
+  "Choix de la langue":"选择语言",
+  "Restauration des sauvegardes":"恢复备份",
+  "Admin":"管理",
   "Choisis une matière pour ton premier combat !":"选一门科目，开始你的第一场战斗吧！",
   "Voici ton personnage. Touche-le pour changer ton look, ton familier ou ton thème.":"这是你的角色。点一下，就能换造型、小伙伴或主题。",
   "Ta garde-robe : tous les habits que tu gagnes. Choisis ce que tu portes !":"你的衣柜：你赢来的所有衣服。选你想穿的吧！",
