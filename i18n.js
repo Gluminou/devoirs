@@ -1065,6 +1065,13 @@ window.I18N={
   "Cette clé ne peut pas écrire dans le dépôt des devoirs.":"This key can't write to the homework repository.",
   "Clé refusée ou expirée.":"Key refused or expired.",
   "Erreur GitHub {n}":"GitHub error {n}",
+  "Record battu !":"New record!",
+  "Temps : {t}":"Time: {t}",
+  "Meilleur avant : {t}":"Best before: {t}",
+  "{n} monstre battu":"{n} monster beaten",
+  "{n} monstres battus":"{n} monsters beaten",
+  "Mes monstres battus":"Monsters I've beaten",
+  "Dictée : {lang}":"Dictation: {lang}",
  },
  zh:{
   "La langue de l'app":"应用语言",

@@ -3013,7 +3013,7 @@ function wireChrono(L){let t0=0,tick=null;const b=$('chr');if(!b)return;
   clearInterval(tick);const sec=Math.max(1,Math.round((Date.now()-t0)/1000));t0=0;b.textContent='⏱ Chrono';b.classList.remove('rec');
   const before=bestChrono(L.id),l=store.get(chronoKey(L.id),[]);l.push({id:String(Date.now()),d:new Date().toISOString().slice(0,10),s:sec});store.set(chronoKey(L.id),l.slice(-30));
   $('clock').textContent=fmtTime(sec);const better=before!=null&&sec<before;beep(true);
-  $('chrInfo').innerHTML=`${better?'<b>Record battu ! </b>':''}Temps : ${fmtTime(sec)}${before!=null?` · Meilleur avant : ${fmtTime(before)}`:''}`;}}
+  $('chrInfo').innerHTML=`${better?`<b>${tt('Record battu !')} </b>`:''}${tt('Temps : {t}',{t:fmtTime(sec)})}${before!=null?` · ${tt('Meilleur avant : {t}',{t:fmtTime(before)})}`:''}`;}}
 
 async function readRun(L){const all=[];L.sections.forEach((s,si)=>{if(s.kind!=='lettres')s.items.forEach((t,j)=>all.push({si,j,t}))});
  let k=0,ok=0;const fb=$('fb'),btn=$('readAll');btn.hidden=true;let stop=false;leave=()=>{stop=true;stopListening()};
@@ -3607,7 +3607,7 @@ const dLangs=()=>profLangs().filter(l=>KEYS[l]);
 const langTitle=l=>LANGS[l].name+(l==='zh-CN'?' (zhōngwén)':'');
 const dPen=()=>!!store.get('devoirs.dictee.pen',false);
 function dictee(b,c){const N=(C.dictee||{}).count||15;
- if(b==='exercice'){if(c&&dLangs().includes(c)){header('Dictée : '+LANGS[c].name,'#dictee/exercice');const j=dStep(c);return dicteeRound(c,nRange(j,c),N,dPen(),j)}
+ if(b==='exercice'){if(c&&dLangs().includes(c)){header(tt('Dictée : {lang}',{lang:LANGS[c].name}),'#dictee/exercice');const j=dStep(c);return dicteeRound(c,nRange(j,c),N,dPen(),j)}
   return exercisePage('dictee',dLangs().map(l=>({id:l,icon:LANGS[l].flag,title:langTitle(l),j:dStep(l),n:nLad(l).length,m:exMastered('dictee',l,nLad(l).length-1)})),'#dictee/exercice/')}
  if(b==='test'){if(c&&dLangs().includes(c)){header(tt('Dictée : test'),'#dictee/test');const L=nLevel(c);
    return testIntro('dictee',c,L,()=>dicteeRound(c,null,N,dPen()),`<p class="heard">${LANGS[c].flag} ${esc(langTitle(c))} · ${tt('nombres {r}',{r:rangeText(nRange(L,c))})}</p>${voiceWarning(c)}`,r=>dicteeRound(c,null,N,dPen(),undefined,r))}
@@ -3783,8 +3783,8 @@ function bestiaryScreen(cat){header(tt('Mon bestiaire'),'#');const cats=pickCats
   return `<div class="mgrid">${Array.from({length:n},(_,L)=>L<v?`<div class="ms got"><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`:monsterBox(L,v,cat,lang,1)).join('')}</div>`};
  const v=wins(cat);
  view().innerHTML=`<div class="besttabs">${cats.map(c=>`<button class="chip" data-go="#bestiaire/${c}" aria-pressed="${c===cat}">${CATS[c].icon} ${esc(CATS[c].name)}</button>`).join('')}</div>
-  <p class="pageline">${v} monstre${v>1?'s':''} battu${v>1?'s':''}</p>
-  ${cat==='dictee'?dLangs().map(l=>`<p class="mlang">${LANGS[l].flag} ${esc(langTitle(l))} · ${nLevel(l)} battu${nLevel(l)>1?'s':''}</p>${grid(l)}`).join(''):grid()}`;
+  <p class="pageline">${pl(v,tt('{n} monstre battu',{n:v}),tt('{n} monstres battus',{n:v}))}</p>
+  ${cat==='dictee'?dLangs().map(l=>`<p class="mlang">${LANGS[l].flag} ${esc(langTitle(l))} · ${nLevel(l)>1?tt('{n} battus',{n:nLevel(l)}):tt('{n} battu',{n:nLevel(l)})}</p>${grid(l)}`).join(''):grid()}`;
  icoify(view());
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 // One line per text in each box (Glums): same letter size for every box of a row, as big as fits.
@@ -3879,7 +3879,7 @@ function albumScreen(pageId){header(tt('Mon album'),'#');let A=albumGet(),pi=Mat
   <p class="note albfull" id="albfull" hidden>${tt('Ta page est pleine : {n} stickers !',{n:ALBUM_STK})} ${A.pages.length<ALBUM_MAX?tt("Ajoute une nouvelle page pour en coller d'autres."):tt('Enlève un sticker pour en coller un autre.')}</p>
   <p class="sect">${tt('Mes stickers')}${themed.length?` · ${themed.length}`:''}</p>${themed.length?`<div class="tray">${themed.map(k=>`<button class="tst" data-k="${k}" aria-label="${esc(stickerName(k))}"><span class="stk">${stickerArt(k)}</span></button>`).join('')}</div>`:`<p class="note">${tt('Bats des monstres pour gagner tes premiers stickers !')}</p>`}
   ${left>0?`<p class="note">${pl(left,tt('Encore {n} sticker à gagner en battant des monstres.',{n:left}),tt('Encore {n} stickers à gagner en battant des monstres.',{n:left}))}</p>`:''}
-  ${mons.length?`<p class="sect">Mes monstres battus · ${mons.length}</p><div class="tray">${mons.map(k=>`<button class="tst" data-k="${k}" aria-label="${esc(stickerName(k))}"><span class="stk">${stickerArt(k)}</span></button>`).join('')}</div>`:''}</div></div>`;
+  ${mons.length?`<p class="sect">${tt('Mes monstres battus')} · ${mons.length}</p><div class="tray">${mons.map(k=>`<button class="tst" data-k="${k}" aria-label="${esc(stickerName(k))}"><span class="stk">${stickerArt(k)}</span></button>`).join('')}</div>`:''}</div></div>`;
  const P=$('albpage');
  let bgOn=null;
  const draw=()=>{if(bgOn!==page().bg){bgOn=page().bg;P.style.background=`${decorBg(page().bg)} center/cover`}
@@ -4359,9 +4359,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.84.0";
+const APP_RELEASE="4.85.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612210522";
+const APP_VERSION="202612210525";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
