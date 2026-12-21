@@ -1560,17 +1560,17 @@ function missDue(key,filter,n){const d=today();return store.get(key,[]).filter(x
    wears that category's equipment, one more piece for each monster beaten there (6 pieces per category). */
 const AV_OPT={
  genre:[['f',tt('Une fille')],['m',tt('Un garçon')]],
- body:[['robe',tt('Une robe')],['short',tt('T-shirt et short')]],
  hair:[['long','Longs'],['couettes','Couettes'],['queue','Queue de cheval'],['court','Carré'],['boucles','Bouclés'],['brosse',tt('En brosse')],['meche',tt('Avec une mèche')]],
  hairColor:[['#2B2420','Noirs'],['#4A3020','Bruns'],['#7A4E2D','Châtains'],['#E3B25A','Blonds'],['#C1592B','Roux']],
  skin:[['#FCE0C9',''],['#F1C7A1',''],['#D9A27A',''],['#A86F4C',''],['#6E4630','']],
  outfit:[['#F06A9E','Rose'],['#8E6BE8','Violet'],['#3D8BF2','Bleu'],['#3CB97A','Vert'],['#F2C230','Jaune'],['#E5484D','Rouge']]};
 const AV_DEF={genre:'f',body:'robe',hair:'long',hairColor:'#4A3020',skin:'#F1C7A1',outfit:'#F06A9E'};
-const avatar=()=>Object.assign({},AV_DEF,store.get('devoirs.avatar',{}));
-// 4.61 (Glums 2026-12-21, version garçon): « Je suis une fille / un garçon » only changes the agreement of a few French
-// words; « Mon style » (a dress, or a T-shirt and shorts) is free for everyone. Without these keys (Chloé) nothing changes.
+// 4.71.1 (Glums 04:13): the style follows boy or girl, a boy never wears a dress and a girl never the T-shirt and shorts
+const avatar=()=>{const a=Object.assign({},AV_DEF,store.get('devoirs.avatar',{}));a.body=a.genre==='m'?'short':'robe';return a};
+// 4.61 (Glums 2026-12-21, version garçon): « Je suis une fille / un garçon » changes the agreement of a few French
+// words and the style: a dress for a girl, a T-shirt and shorts for a boy (4.71.1, no free choice). Without these keys (Chloé) nothing changes.
 const boy=()=>avatar().genre==='m',fm=(f,m)=>boy()?m:f,shortsOn=()=>avatar().body==='short';
-// choosing boy or girl also sets the usual style and, if needed, a hairstyle; both stay free to change after
+// choosing boy or girl also sets the style and, if needed, a hairstyle (the hairstyle stays free to change after)
 function avPick(a,k,v){a[k]=v;if(k!=='genre')return;a.body=v==='m'?'short':'robe';
  if(v==='m'&&['long','couettes','queue'].includes(a.hair))a.hair='brosse';if(v==='f'&&['brosse','meche'].includes(a.hair))a.hair='long'}
 // the T-shirt and shorts twin of each dress: same unlock (R0-R3), shown and worn when her style is « T-shirt et short »
@@ -3710,7 +3710,7 @@ function persoScreen(){header(heroName()||'Mon personnage','#');let a=avatar();
  const draw=()=>{const made=!!store.get('devoirs.avatar',null);
   view().innerHTML=`<div class="cathero"><div class="mascot m-idle" id="bigme">${avatarSVG('',0,a)}</div>${made?'':'<p class="catline">Crée ton personnage : c\'est toi qui combats les monstres !</p>'}</div>
    <div class="nameline"><input id="pname" maxlength="24" value="${esc(heroName())}" placeholder="Son nom" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Le nom de ton personnage"><small>Le nom de ton personnage</small></div>
-   ${row('genre',tt('Je suis'))}${row('body',tt('Mon style'))}${row('hair','Ma coiffure')}${row('hairColor','Mes cheveux',1)}${row('skin','Ma peau',1)}${row('outfit','Ma tenue',1)}
+   ${row('genre',tt('Je suis'))}${row('hair','Ma coiffure')}${row('hairColor','Mes cheveux',1)}${row('skin','Ma peau',1)}${row('outfit','Ma tenue',1)}
    <p class="sect">${shortsOn()?'👕':'👗'} Mes tenues</p><div class="looks">${cats().map(c=>`<button class="look" data-go="#${c}"><div class="mascot m-idle">${avatarSVG(c,null,a)}</div><b>${esc(cap(heroOf(c)))}</b><small>${CATS[c].icon} ${esc(CATS[c].name)}</small></button>`).join('')}</div>`;
   const inp=$('pname');inp.addEventListener('input',()=>{const n=inp.value.trim();store.set('devoirs.name',n);$('title').textContent=n||'Mon personnage'});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur()});
@@ -4152,7 +4152,7 @@ function ftueChild(el){const n=childName();
   const draw=()=>{el.innerHTML=`<div class="fcard fmake">${guideHTML(say,'point')}
    <div class="fme mascot m-idle">${avatarSVG('',0,a,{noPet:true})}</div>
    <div class="nameline"><input id="fname" maxlength="24" value="${esc(store.get('devoirs.ftuename',null)??n)}" placeholder="Son nom" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Le nom de ton personnage"><small>Le nom de ton personnage</small></div>
-   ${row('genre',tt('Je suis'))}${row('body',tt('Mon style'))}${row('hair','Ma coiffure')}${row('hairColor','Mes cheveux',1)}${row('skin','Ma peau',1)}${row('outfit','Ma tenue',1)}
+   ${row('genre',tt('Je suis'))}${row('hair','Ma coiffure')}${row('hairColor','Mes cheveux',1)}${row('skin','Ma peau',1)}${row('outfit','Ma tenue',1)}
    <div class="frow"><button class="btn ok big" id="fdone">C'est moi !</button></div></div>`;
    guideWire(el);
    $('fname').addEventListener('input',()=>store.set('devoirs.ftuename',$('fname').value));$('fname').addEventListener('keydown',e=>{if(e.key==='Enter')$('fname').blur()});
@@ -4315,9 +4315,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.72.1";
+const APP_RELEASE="4.72.2";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612210412";
+const APP_VERSION="202612210414";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
