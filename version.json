@@ -1,8 +1,8 @@
 {
-  "v": "202612210340",
-  "version": "4.69.0",
+  "v": "202612210354",
+  "version": "4.70.0",
   "date": "2026-12-21",
   "notes": [
-    "Lecture sans micro (essai) en anglais (ordre Letters and Sounds) et en mandarin (pictogrammes d'abord, pinyin au début puis masqué)"
+    "Lecture : 4 choix au lieu de 3, bouton Valider pour remettre la phrase en ordre, phrases françaises plus naturelles"
   ]
 }

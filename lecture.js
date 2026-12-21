@@ -153,8 +153,32 @@ function frSentences(){const all=(typeof C!=='undefined'&&C&&C.reading)||[],out=
    x=x.trim();const key=plainW(x);
    // a lone ! or ? (French spacing) stays with the word before it, so it never becomes a tile of its own
    const w=x.split(/\s+/).reduce((a,t)=>{if(/^[!?.,]+$/.test(t)&&a.length)a[a.length-1]+='\u00a0'+t;else a.push(t);return a},[]);
-   if(w.length<3||w.length>7||/[«»":;…]/.test(x)||seen.has(key))return;seen.add(key);out.push({w:w.map(t=>({t})),k,p:key})})))});
+   // Glums (4.69): « Il lit, Kali ? » or « Et Kali, lui, rit. » were hard to rebuild:
+   // only plain statements of 4 to 7 words with one possible order: a full stop at the end, no « et », « mais », « ou »,
+   // at most one place or company (« dans la rue avec Kali » could be said both ways)
+   if(w.length<4||w.length>7||!/\.$/.test(x)||/[«»":;…,?!\d]/.test(x)||/(^|\s)(et|mais|ou)\s/i.test(plainW(x))||(plainW(x).match(/(^|\s)(à|dans|sur|sous|avec|chez|en)\s/gi)||[]).length>1||seen.has(key))return;seen.add(key);out.push({w:w.map(t=>({t})),k,p:key})})))});
+ FR_OWN.forEach(x=>{if(!seen.has(x.p)){seen.add(x.p);out.push(x)}});
  return out}
+/* Sentences written for the app (Glums 4.70: natural, one order only, no comma): each opens at the step where
+   every word can be read, the little words of the chenille des mots outils and the manual's names aside. */
+const FR_TOOLS=new Set(['à','là','est','un','une','il','y','a','elle','sur','et','dans','avec',"c'est",'le','la','les','l']);
+const FR_NAMES=new Set(['lola','amine','kali','léo','mamie','papa','julie','nina','tonton','tatie']);
+const frSentStep=x=>Math.max(0,...x.replace(/[.!?]/g,'').split(/\s+/).flatMap(t=>t.split(/['’]/)).map(t=>t.toLowerCase()).filter(t=>t&&!FR_TOOLS.has(plainW(t))&&!FR_NAMES.has(plainW(t))).map(frStep));
+const FR_OWN=`Lo·la est là.|Il y a un ra[t].|Lo·la a un li[t].|Le ra[t] est sur le li[t].|Lo·la ri[t] a·vec A·min[e].|Le ra[t] est dans la ru[e].
+Le la·ma est sur le mur.|La fé[e] ri[t] a·vec Lo·la.|Ma·mi[e] li[t] sur le li[t].|Il y a un[e] fé[e] sur l'îl[e].
+Le lou[p] est sur le mur.|La four·mi est sur la rou[e].|Il y a un fou·lar[d] sur le li[t].
+Lo·la a un vé·lo.|Le vé·lo est dans la ru[e].|Ma·mi[e] lav[e] le vé·lo.|A·min[e] a vu un lou[p].
+Le cha[t] est sur le vé·lo.|Ma·mi[e] a un cha[t] rou[x].|Le che·val est dans l'al·lé[e].
+Lo·la jou[e] a·vec le cha[t].|Ju·li[e] a un jo·li vé·lo.|Ju·li[e] est un[e] a·mi[e].
+La sou·ri[s] est sur le mur.|Le cha[t] est sous le li[t].|Lo·la sou·ri[t] à Ma·mi[e].|L'ours est sur l'îl[e].
+La lun[e] lui[t] sur la ru[e].|Le nou·nour[s] est sur le li[t].|Il y a un ni[d] sur le mur.|L'ân[e] est dans la ru[e].
+Pa·pa ré·par[e] le vé·lo.|Lo·la a un[e] pomm[e].|La soup[e] est sur la napp[e].|La poul[e] est sous le li[t].
+La tor·tu[e] est sous le ta·pi[s].|Lo·la a un[e] tart[e] à la to·mat[e].|Le pi·rat[e] est sur la mo·to.
+Le bé·bé jou[e] a·vec la ball[e].|Le ro·bo[t] est sur le bus.|Lo·la a un[e] jo·li[e] rob[e].|Il y a un[e] bull[e] sur le bol.
+Le mou·ton est sur le pon[t].|Le cha·ton jou[e] a·vec un bal·lon.|Le pom·pie[r] mon·t[e] sur le mur.|Ton·ton a un bon·bon.
+Le ca·nar[d] est sur le lac.|Le co·chon est dans la cour.|Le ca·mion est sur le pon[t].|Le ko·a·la est sur l'ar·br[e].
+Pa·pa est dans l'au·to.|La chau·ssur[e] est sous le li[t].|L'au·to est dans la ru[e].`
+ .split(/[|\n]/).map(x=>({w:x.split(' ').map(t=>({t})),k:frSentStep(x),p:plainW(x)})).filter(x=>isFinite(x.k));
 // « sur » is a word of the chenille des mots outils (read from the start); « sous » needs s and ou.
 const frDet=(x,cap)=>{const v=/^[aeiouyéâîô]/i.test(x.w.replace(/^\[h\]/,''))?"l'":x.g==='f'?'la ':'le ';return cap?v[0].toUpperCase()+v.slice(1):v};
 const FR={code:'fr-FR',steps:FR_STEPS,words:FR_WORDS,sp:' ',
@@ -496,13 +520,15 @@ function build(pk,id,k){const qs=[],used=new Set(),N=10;
  const take=(pool,fresh,keyOf)=>{const src=fresh.filter(x=>!used.has(keyOf(x))).length&&Math.random()<.5?fresh:pool,left=src.filter(x=>!used.has(keyOf(x)));
   const l=left.length?left:pool.filter(x=>!used.has(keyOf(x)));if(!l.length)return null;const x=pick(l);used.add(keyOf(x));return x};
  if(id==='mot-image'||id==='image-mot'){const pool=wordsAt(pk,k),fresh=pool.filter(x=>x.k===k);
-  for(let j=0;j<N;j++){const t=take(pool,fresh,x=>x.p);if(!t)break;qs.push({t,opts:shuffle([t,...traps(pk,t,pool,2)])})}}
+  for(let j=0;j<N;j++){const t=take(pool,fresh,x=>x.p);if(!t)break;qs.push({t,opts:shuffle([t,...traps(pk,t,pool,3)])})}}
  else if(id==='phrase-image'){const pool=wordsAt(pk,k),A=pool.filter(x=>x.a),S=pool.filter(x=>x.s),rels=pk.rels(k);
   for(let tries=0;qs.length<N&&tries<200;tries++){const a=pick(A),b=pick(S.filter(x=>x!==a)),rel=pick(rels);if(!b)break;const key=a.p+rel+b.p;if(used.has(key))continue;used.add(key);
    // traps: the same two upside down, another one on top, another thing under (each picture different)
-   const alt=[[a,rel==='on'?'under':'on',b]];
-   const a2=traps(pk,a,A.filter(x=>x!==b),1)[0],b2=traps(pk,b,S.filter(x=>x!==a),1)[0];if(a2)alt.push([a2,rel,b]);if(b2)alt.push([a,rel,b2]);
-   const opts=shuffle([[a,rel,b],...shuffle(alt).slice(0,2)]);if(opts.length<3)continue;
+   // Glums (4.70): four pictures. Always the same two upside down, then another one on top, another thing under
+   const [a2,a3]=traps(pk,a,A.filter(x=>x!==b),2),[b2,b3]=traps(pk,b,S.filter(x=>x!==a),2);
+   const more=shuffle([[a2,rel,b],[a,rel,b2]]).concat(shuffle([[a2,rel,b2],[a3,rel,b],[a,rel,b3]])).filter(o=>o[0]&&o[2]&&o[0]!==o[2]);
+   const alt=[[a,rel==='on'?'under':'on',b],...more.slice(0,2)];
+   const opts=shuffle([[a,rel,b],...alt]);if(opts.length<4)continue;
    qs.push({s:pk.sent(a,rel,b),opts:opts.map(o=>({h:pic(...o),ok:o[0]===a&&o[1]===rel&&o[2]===b}))})}}
  else{const pool=pk.sentences().filter(x=>x.k<=k),fresh=pool.filter(x=>x.k===k);
   for(let j=0;j<N;j++){const t=take(pool,fresh,x=>x.p);if(!t)break;const w=t.w;let o;
@@ -511,13 +537,13 @@ function build(pk,id,k){const qs=[],used=new Set(),N=10;
 
 const CSS=`.lword{font-family:var(--display);font-weight:700;font-size:clamp(46px,12vw,84px);text-align:center;margin:6px 0 16px;line-height:1.15}
 .lsent{font-family:var(--display);font-weight:600;font-size:clamp(26px,6.4vw,44px);text-align:center;margin:6px auto 16px;line-height:1.35;max-width:900px}
-.lpics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(660px,100%);margin:0 auto}
+.lpics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:min(820px,100%);margin:0 auto}@media (max-width:620px){.lpics{grid-template-columns:repeat(2,1fr);width:min(420px,100%)}}
 .lpic{border:3px solid var(--line);background:var(--paper);border-radius:22px;font-size:clamp(50px,14vw,86px);line-height:1;padding:14px 0;min-height:118px;display:flex;align-items:center;justify-content:center}
 .lpic.ok{border-color:var(--ok);box-shadow:0 0 0 5px color-mix(in srgb,var(--ok) 35%,transparent)}.lpic.no{border-color:var(--bad);opacity:.55}
 .lscene{display:inline-flex;flex-direction:column;align-items:center;line-height:.95}.lscene .sm{font-style:normal;font-size:.62em}.lscene .t,.lscene .u{display:block}
 .lpics.sc .lpic{font-size:clamp(44px,11vw,72px)}
-.lwords{display:grid;grid-template-columns:1fr;gap:12px;width:min(520px,100%);margin:0 auto}
-.lwords .gc{justify-content:center;font-size:clamp(30px,7vw,44px);min-height:76px}
+.lwords{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(720px,100%);margin:0 auto}
+.lwords .gc{justify-content:center;font-size:clamp(26px,6.4vw,44px);min-height:76px;min-width:0}
 .lbig{font-size:clamp(90px,24vw,150px);line-height:1.1;text-align:center;margin:4px 0 14px}
 .lline{min-height:78px;border-bottom:3px dashed var(--line);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:flex-end;padding:8px;width:min(900px,100%);margin:0 auto}
 .lbank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px auto 8px;width:min(900px,100%)}
@@ -560,20 +586,22 @@ function run(id){css();const E=EX.find(e=>e.id===id);if(!E)return menu();
  const top=()=>`${dots()}<div class="lconsigne"><span>${esc(E.say())}</span><button class="btn" id="lsay" aria-label="${esc(tt('Réécouter la consigne'))}">🔊</button></div>`;
  const draw=()=>{locked=false;const q=qs[i];let h='';
   if(id==='mot-image')h=`<div class="lword">${pk.word(q.t,k)}</div><div class="lpics">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${o.e}</button>`).join('')}</div>`;
-  else if(id==='image-mot')h=`<div class="lbig" aria-hidden="true">${q.t.e}</div><div class="lwords">${q.opts.map((o,j)=>`<button class="gc" data-j="${j}">${pk.word(o,k)}</button>`).join('')}</div>`;
+  else if(id==='image-mot')h=`<div class="lbig" aria-hidden="true">${q.t.e}</div><div class="lwords">${q.opts.map((o,j)=>`<button class="gc" data-j="${j}"><span>${pk.word(o,k)}</span></button>`).join('')}</div>`;
   else if(id==='phrase-image')h=`<div class="lsent">${sent(q.s)}</div><div class="lpics sc">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${o.h}</button>`).join('')}</div>`;
   else h=`<div class="lline" id="lline"></div><div class="lbank">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}">${pk.tok(o.x,k)}</button>`).join('')}</div>
-   <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${tt('Retirer le dernier mot')}</button></div>`;
+   <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${tt('Retirer le dernier mot')}</button><button class="btn main big" id="lok" disabled>${tt('Valider ✓')}</button></div>`;
   view().innerHTML=`<div class="${pk.han?'lhan':''}">${top()+h}</div><div class="fb" id="fb"></div>`;
   $('lsay').onclick=()=>sayUI(E.say());if(i===0)setTimeout(()=>{if(alive)sayUI(E.say())},250);
   t0=Date.now();
   if(id==='ordre')wireOrder(q);else view().querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>answer(+b.dataset.j,b))};
  function wireOrder(q){const placed=[],line=$('lline');
-  const paint=()=>{line.innerHTML=placed.map((j,n)=>`<button class="ltile" data-p="${n}">${pk.tok(q.o[j].x,k)}</button>`).join('');
+  const paint=()=>{const v=$('lok');if(v)v.disabled=placed.length<q.o.length;line.innerHTML=placed.map((j,n)=>`<button class="ltile" data-p="${n}">${pk.tok(q.o[j].x,k)}</button>`).join('');
    view().querySelectorAll('.lbank .ltile').forEach(b=>b.classList.toggle('gone',placed.includes(+b.dataset.j)));
    line.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(locked)return;placed.splice(+b.dataset.p,1);paint()})};
   view().querySelectorAll('.lbank .ltile').forEach(b=>b.onclick=()=>{if(locked)return;const j=+b.dataset.j;if(placed.includes(j))return;placed.push(j);sfx('pop');paint();
-   if(placed.length===q.o.length){const good=placed.every((j,n)=>q.o[j].x.t===q.w[n].t);line.classList.add(good?'ok':'no');answer(good?1:0,null,good)}});
+   });
+  // Glums (4.70): she checks herself with « Valider », once every word is placed; nothing is judged before
+  $('lok').onclick=()=>{if(locked||placed.length<q.o.length)return;const good=placed.every((j,n)=>q.o[j].x.t===q.w[n].t);line.classList.add(good?'ok':'no');answer(good?1:0,null,good)};
   $('lundo').onclick=()=>{if(locked||!placed.length)return;placed.pop();paint()}}
  function answer(j,el,orderOk){if(locked)return;locked=true;const q=qs[i];ms+=Math.min(60000,Date.now()-t0);
   const right=id==='ordre'?!!orderOk:id==='phrase-image'?q.opts[j].ok:q.opts[j]===q.t;res[i]=right;if(right)ok++;beep(right);
