@@ -322,6 +322,9 @@ body.battle #mascot,body.nocorner #mascot{display:none}
 .end p{margin:0}.end .next{color:var(--muted);font-weight:700}
 .gear{display:flex;align-items:center;gap:12px;background:color-mix(in srgb,var(--star) 16%,var(--bg));border-radius:18px;padding:10px 14px;text-align:left}
 .gear .mascot{width:90px;flex:none}
+/* backlog JEU-11 (vu sur l'iPad le 21/12): the flying familiar flies out of the drawing, to the right; the unlock card under
+   « Victoire ! » keeps its title clear of it (like the VS of the fight, JEU-07) */
+.gear .mascot:has(g.pet){margin-right:34px}
 /* home */
 .makeme{display:flex;align-items:center;gap:14px;border:2px dashed var(--accent);background:var(--paper);border-radius:22px;padding:12px 16px;text-align:left}
 .makeme .mascot{width:80px;flex:none}
