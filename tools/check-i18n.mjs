@@ -3,7 +3,8 @@
 // Fails when:
 //   - tt() is called with anything but a written text (a variable or a `${…}` template can never be found in i18n.js);
 //   - a translation does not have the same {placeholders} as its French text;
-//   - i18n.js does not load.
+//   - i18n.js does not load;
+//   - a run of Chinese characters of a Mandarin text has no pinyin in pinyin.js (tools/pinyin.py writes it).
 // Also collects names marked /*i18n*/'…' in tables the code looks up by their French name (shown through tc()).
 // Lists, without failing, the texts still to translate in each language and the translations no text uses any more.
 // Usage: node tools/check-i18n.mjs [--list]   (--list prints every missing text)
@@ -12,7 +13,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const files = ['index.html', ...fs.readdirSync(root).filter(f => f.endsWith('.js') && !['i18n.js', 'geo.js', 'sync.js', 'updates.js'].includes(f)).sort()];
+const files = ['index.html', ...fs.readdirSync(root).filter(f => f.endsWith('.js') && !['i18n.js', 'pinyin.js', 'geo.js', 'sync.js', 'updates.js'].includes(f)).sort()];
 const errors = [], keys = new Map();
 
 function readLiteral(s, i) { // s[i] is the opening quote; returns [text, index after the closing quote] or null
@@ -66,5 +67,19 @@ for (const lang of ['en', 'zh']) {
   console.log(`${lang}: ${keys.size - missing.length} of ${keys.size} translated${missing.length ? `, ${missing.length} still in French` : ''}${unused.length ? `, ${unused.length} no longer used` : ''}.`);
   if (list) for (const k of missing) console.log(`  ${keys.get(k)}  ${k}`);
   for (const k of unused) console.log(`  (${lang}, no longer used) ${k}`);
+}
+// Pinyin (shown above the characters on the child's side): every run of Chinese characters of a Mandarin text needs
+// its syllables in pinyin.js, one per character. Written by: python3 tools/pinyin.py (needs pip install pypinyin).
+{
+  const pw = {};
+  try { vm.runInNewContext(fs.readFileSync(path.join(root, 'pinyin.js'), 'utf8'), { window: pw }); }
+  catch (e) { errors.push('pinyin.js does not load: ' + e.message); }
+  const P = pw.PINYIN || {}, zh = [...Object.values(I.zh || {})];
+  for (const v of Object.values((I.geo || {}).zh || {})) zh.push(...[].concat(v).filter(x => typeof x === 'string'));
+  const bad = new Set();
+  for (const t of zh) for (const r of String(t).split('|')[0].match(/[\u3400-\u4dbf\u4e00-\u9fff]+/g) || [])
+    if (!P[r] || P[r].split(' ').length !== r.length) bad.add(r);
+  if (bad.size) errors.push(`pinyin.js lacks ${bad.size} run(s) of Chinese characters (${[...bad].slice(0, 5).join(', ')}…): run python3 tools/pinyin.py`);
+  else console.log(`pinyin: ${Object.keys(P).length} runs of Chinese characters, all with their pinyin.`);
 }
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }

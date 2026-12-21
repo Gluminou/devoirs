@@ -236,6 +236,8 @@ body.inside #app-sync,body.inside #app-updates{display:none}
 .intro{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}.intro .bigic{font-size:64px}.intro p{margin:0;max-width:520px}
 .results{background:var(--paper);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .results h2{font-size:22px}
+/* pinyin above the Chinese characters on the child's side (pyWalk) */
+ruby{ruby-position:over;ruby-align:center}ruby>.hz{display:inline-block;width:max(1.3em,27px);text-align:center;text-indent:0}rt{letter-spacing:-.02em;font-size:max(.5em,10px);font-weight:600;letter-spacing:0;line-height:1;font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;text-transform:none;font-style:normal}
 .rcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
 .rcard{background:var(--bg);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:16px}
 .rcard>b{font-family:var(--display);font-weight:600;font-size:18px}
@@ -952,7 +954,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 <script>/* The drawings live in their own files. An update reloads the page as index.html?v=<build> (updates.js), but the
    browser kept serving the old files from its cache (4.25: Glums saw the new page without the new décors), so each
    file is asked for with that same build number: a new version always brings its own drawings. */
-(()=>{const v=encodeURIComponent(new URLSearchParams(location.search).get('v')||Date.now());for(const f of['i18n','geo','geoq','stickers','decors','monsters','newlook','lecture'])document.write(`<script src="${f}.js?v=${v}"><\/script>`)})();</script>
+(()=>{const v=encodeURIComponent(new URLSearchParams(location.search).get('v')||Date.now());for(const f of['i18n','pinyin','geo','geoq','stickers','decors','monsters','newlook','lecture'])document.write(`<script src="${f}.js?v=${v}"><\/script>`)})();</script>
 <script id="numwords">
 /* Numbers written out in words, for the number dictation.
    Kept inside the page (not in a separate file) so a cached old copy can never be paired with a newer page.
@@ -1093,6 +1095,30 @@ I18N.lang=UIL;document.documentElement.lang=UIL==='zh'?'zh-Hans':UIL==='en'?'en-
 // content.json › i18n.<lang> (keyed by the French text, like i18n.js), then in i18n.js, else keeps the French.
 const tc=x=>{if(UIL==='fr'||x==null||x==='')return x;const c=((C||{}).i18n||{})[UIL]||{},d=(window.I18N||{})[UIL]||{},k=String(x);return typeof c[k]==='string'&&c[k]?c[k]:typeof d[k]==='string'&&d[k]?d[k]:x};
 const uiDone=l=>l==='fr'||!!((window.I18N||{}).ready||{})[l];
+/* Pinyin (Glums 2026-12-21: simplified Chinese, the pinyin ABOVE the characters on the child's side, none on the parents'
+   side). The texts hold characters only; pinyin.js (written by tools/pinyin.py) gives the syllables of each run of
+   characters. Whatever the page shows is then rewritten here, one <ruby> per character: tt() and tc() keep returning
+   plain characters, so speech, aria labels and stored texts never carry pinyin. Skipped: the parents' pages
+   (body.padult), any .adult block, [data-nopy], form fields and drawings (svg). A run built from two texts (a name
+   put in a sentence) is cut into known runs, longest first; a character met nowhere gets no pinyin. Text under 13 px
+   keeps no pinyin. Each character sits in an even cell (ruby>.hz), as in Chinese school books. */
+const HAN_RE=/[\u3400-\u4dbf\u4e00-\u9fff]+/g;
+function pySyl(r){const P=window.PINYIN||{};if(P[r])return P[r].split(' ');const out=[];
+ for(let i=0;i<r.length;){let j=r.length;while(j>i+1&&!P[r.slice(i,j)])j--;const w=r.slice(i,j);out.push(...(P[w]?P[w].split(' '):['']));i=j}return out}
+function pyText(t){const v=t.nodeValue;HAN_RE.lastIndex=0;if(!HAN_RE.test(v))return;HAN_RE.lastIndex=0;
+ // tiny captions (under 13 px: the pets' « level 23 » lines...) stay without pinyin, it would not fit nor be read
+ if(t.parentElement&&parseFloat(getComputedStyle(t.parentElement).fontSize)<13)return;
+ const f=document.createDocumentFragment();let k=0,m;
+ while((m=HAN_RE.exec(v))){if(m.index>k)f.append(v.slice(k,m.index));const sy=pySyl(m[0]);
+  [...m[0]].forEach((c,i)=>{const r=document.createElement('ruby'),b=document.createElement('span');b.className='hz';b.textContent=c;r.append(b);const rt=document.createElement('rt');rt.textContent=sy[i]||'';r.append(rt);f.append(r)});k=m.index+m[0].length}
+ if(k<v.length)f.append(v.slice(k));t.replaceWith(f)}
+const PY_SKIP='.adult,[data-nopy],svg,ruby,script,style,textarea,input,select,option,title';
+function pyWalk(n){if(UIL!=='zh'||document.body.classList.contains('padult'))return;
+ if(n.nodeType===3){const p=n.parentElement;if(p&&!p.closest(PY_SKIP))pyText(n);return}
+ if(n.nodeType!==1||n.closest(PY_SKIP))return;
+ const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT,{acceptNode:x=>x.parentElement.closest(PY_SKIP)?NodeFilter.FILTER_REJECT:HAN_RE.test(x.nodeValue)?(HAN_RE.lastIndex=0,NodeFilter.FILTER_ACCEPT):NodeFilter.FILTER_SKIP}),l=[];
+ while(w.nextNode())l.push(w.currentNode);l.forEach(pyText)}
+if(UIL==='zh')new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')pyWalk(m.target);else m.addedNodes.forEach(pyWalk)}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 /* Usage journal (Glums 2026-12-21, Claude Doc « Monstres Malins : statistiques d'usage après la sortie »). Step 1 of 3:
    events are only written on this device (devoirs-local.track, never synced, never sent); a hidden page of the
    Espace parents (#journal) shows them. Later steps: a beta sends them to our own small server, then the public release.
@@ -1422,6 +1448,8 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  window.scrollTo(0,0);
  // the sync and version footer only on the home page
  document.body.classList.toggle('inside',!!a&&a!=='');
+ // the parents' pages: no pinyin above Chinese (Glums 2026-12-21)
+ document.body.classList.toggle('padult',['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','journal'].includes(a));
  // no little corner character where she is already large (the home page, Mon personnage, the category pages) nor on the parents' pages
  document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||(!!CATS[a]&&!b)||['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','journal'].includes(a));
  applyTheme();
@@ -3969,7 +3997,7 @@ function home(){header('Monstres Malins','');
   ${collTiles()}
   <h2 class="homesect acts">${tt('Mes activités')}</h2><div class="tiles acts">
   ${T.map(t=>`<button class="tile" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b><br><small>${esc(t[3])}</small></span></button>`).join('')}</div>
- <details class="results" id="suivihome"${store.get(SUIVI_K(),false)?' open':''}><summary><h2>👨‍👩‍👧 ${tt('Espace parents')}</h2><span class="fold">▾</span></summary>
+ <details class="results adult" id="suivihome"${store.get(SUIVI_K(),false)?' open':''}><summary><h2>👨‍👩‍👧 ${tt('Espace parents')}</h2><span class="fold">▾</span></summary>
   ${(()=>{const by=store.get('devoirs-local.psort','lvl'),rows=Object.keys(CATS).filter(isShown).flatMap(c=>(c==='dictee'?dLangs():['']).map(l=>({c,l,L:l?nLevel(l):level(c)})));
    // Glums (20 Dec 2026): highest level first by default; « Par matière » gives back the order of the tiles
    if(by==='lvl')rows.sort((a,b)=>b.L-a.L);
@@ -4166,7 +4194,7 @@ function ftueParent(el){
  $('fpar').onclick=()=>{sfx('pop');form()};
  function form(){let grade=store.get('devoirs.grade','')||'CP',langs=store.get('devoirs.langs',null)||['fr-FR'],subs=store.get('devoirs.subjects',null)||SUBJECTS.slice();
   const LL=['fr-FR','en-GB','zh-CN'].filter(l=>KEYS[l]);
-  const draw=()=>{el.innerHTML=`<div class="fcard fparent"><h2>${tt('Pour les parents')}</h2>
+  const draw=()=>{el.innerHTML=`<div class="fcard fparent adult"><h2>${tt('Pour les parents')}</h2>
    <label class="sect" for="fchild">${tt("Le prénom de l'enfant")}</label>
    <input id="fchild" class="finput" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" value="${esc(store.get('devoirs.child','')||'')}" placeholder="${tt('Prénom')}">
    <p class="sect">${tt('Sa classe')}</p><div class="chips">${GRADES.map(([v,l])=>`<button class="chip" data-g="${v}" aria-pressed="${grade===v}">${l}</button>`).join('')}</div>
@@ -4359,9 +4387,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.85.0";
+const APP_RELEASE="4.86.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612210525";
+const APP_VERSION="202612210536";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
