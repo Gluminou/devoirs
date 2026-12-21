@@ -733,8 +733,11 @@ img.zz{height:1.7em;width:auto;vertical-align:-.55em;margin-right:.15em}
 .tiles.coll{margin-top:4px}
 .moihero .mhav.mascot{width:min(100%,440px)} /* the frame is wider (room for her familiar): same size of character as before */
 @media (max-width:600px){.tiles.coll{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.tiles.coll .tstk .stk.face{width:min(64px,calc(33cqw - 3px));height:min(64px,calc(33cqw - 3px));border-radius:50%}
-.tiles.coll .tstk .stk.face.mascot svg{overflow:hidden;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+/* 4.63 (Glums: on the iPad the head filled the whole right of the Moi box): the crop no longer relies on the SVG's
+   viewBox and overflow (Safari drew the whole character past it). The full character is laid out bigger than the box,
+   placed so that its head (x 16-104, y 4-92 of 120x160) fills it, and the box itself clips (overflow:hidden). */
+.tiles.coll .tstk .stk.face{position:relative;overflow:hidden;width:min(64px,calc(33cqw - 3px));height:min(64px,calc(33cqw - 3px));filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.tiles.coll .tstk .stk.face.mascot svg{position:absolute;left:-18.18%;top:-4.55%;width:136.36%;height:181.82%;max-width:none;overflow:visible;filter:none}
 :root{--t-pets:#E0566F;--t-best:#5A4A78;--t-themes:#1F8FB8}
 /* stickers and Mon album */
 :root{--t-album:#E0821C}
@@ -766,6 +769,13 @@ body:has(.alb){padding-bottom:0}
 .albtab.add{font-size:15px;padding:8px 14px}
 .delrow{display:flex;justify-content:flex-end;margin:4px 0 2px}.delrow .btn{display:flex;align-items:center;gap:6px}.delrow .ico{width:22px;height:22px}#delpage.sure{animation:delsure .5s ease-in-out 2}@keyframes delsure{50%{transform:scale(1.08)}}
 .albtools.off{opacity:.35;pointer-events:none}
+.bfloat .albtabs{padding-left:62px}.bfloat .arena .atop{padding-left:56px}
+.backfloat{position:fixed;z-index:25;top:calc(env(safe-area-inset-top,0px) + var(--band-h) + 8px);box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.albtools .btn:disabled{opacity:.35}
+.tray.full .tst{opacity:.45}
+.albfull{font-weight:800;color:var(--ink);background:color-mix(in srgb,var(--accent) 18%,var(--paper));border-radius:14px;padding:10px 12px}
+.albfull.shake{animation:albshake .45s ease-in-out}@keyframes albshake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.albmsg{top:auto;bottom:10px;transform:translateX(-50%);animation:albmsg 2.6s ease-in forwards;pointer-events:none}@keyframes albmsg{0%,80%{opacity:1}100%{opacity:0}}
 .tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px}
 .tst{border:0;background:var(--paper);border-radius:16px;padding:8px;aspect-ratio:1;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .tst:active{transform:scale(.94)}
@@ -1309,7 +1319,18 @@ function sfx(name){try{actx=actx||new(window.AudioContext||window.webkitAudioCon
 
 /* ---------- screens ---------- */
 const view=()=>$('view');
-function header(title,backTo){$('title').textContent=title;$('back').hidden=!backTo;$('back').onclick=()=>{stopListening();hush();go(backTo)}}
+function header(title,backTo){$('title').textContent=title;$('back').hidden=!backTo;$('back').onclick=()=>{stopListening();hush();go(backTo)};backFloat()}
+// 4.63 (Glums: « lock le bouton de retour »): once the page scrolls past the header, a copy of the back button stays
+// at the top left of the screen, under the theme's band, in front of the page and its sticky panels; a tap on it is a
+// tap on the real one. It follows the real one's place, so it seems to stop there.
+function backFloat(){let f=$('backfloat');
+ if(!f){f=document.createElement('button');f.id='backfloat';f.className='back backfloat';f.setAttribute('aria-label','Retour');f.hidden=true;
+  f.onclick=()=>$('back').click();document.body.appendChild(f);
+  let q=0;const on=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;backFloat()})};addEventListener('scroll',on,{passive:true});addEventListener('resize',on)}
+ const b=$('back');if(!b||b.hidden){f.hidden=true;document.documentElement.classList.remove('bfloat');return}
+ const r=b.getBoundingClientRect(),bd=document.documentElement.classList.contains('themed')&&document.querySelector('#tframe .band'),band=bd?bd.getBoundingClientRect().height:0;
+ const show=r.top<band+6;
+ if(show){f.innerHTML=b.innerHTML;f.style.left=Math.max(8,r.left)+'px'}f.hidden=!show;document.documentElement.classList.toggle('bfloat',show)}
 function go(h){if(location.hash===h||(h===''&&!location.hash))route();else location.hash=h}
 let leave=null;
 // Which sections show on the home page: content.json "sections" (all of them when it is missing).
@@ -2073,6 +2094,8 @@ const ICO={
  palette:`<path d="M24 5 Q43 5 43 22 Q43 31 34 30 Q28 29 29 35 Q30 43 22 43 Q5 42 5 24 Q5 5 24 5Z" fill="#FDE68A" ${IO}/><circle cx="15" cy="22" r="3.6" fill="#E5484D"/><circle cx="20" cy="13" r="3.6" fill="#3D8BF2"/><circle cx="31" cy="13" r="3.6" fill="#34D399"/><circle cx="35" cy="22" r="3.6" fill="#A78BFA"/>`,
  mic:`<rect x="17" y="4" width="14" height="24" rx="7" fill="#F472B6" ${IO}/><path d="M11 22 Q11 34 24 34 Q37 34 37 22 M24 34 V43 M16 43 H32" fill="none" ${IO}/>`,
  mult:`<circle cx="24" cy="24" r="19" fill="#FDBA74" ${IO}/><path d="M16 16 L32 32 M32 16 L16 32" stroke="#2A2340" stroke-width="5" stroke-linecap="round"/>`,
+ // 4.63: the « heure » theme of maths, whose header showed the clock above « Quelle heure est-il ? »: an hourglass tells no time
+ hourglass:`<path d="M14 8 Q14 20 24 24 Q14 28 14 40 H34 Q34 28 24 24 Q34 20 34 8Z" fill="#E0F2FE" ${IO}/><path d="M19 12 H29 Q27 18 24 20 Q21 18 19 12Z M17 38 Q24 30 31 38Z" fill="#FBBF24"/><path d="M11 6 H37 M11 42 H37" stroke="#2A2340" stroke-width="4" stroke-linecap="round"/>`,
  clock:`<circle cx="24" cy="24" r="19" fill="#fff" ${IO}/><path d="M24 12 V24 L32 28" ${IO}/><circle cx="24" cy="24" r="2" fill="#2A2340"/>${[0,90,180,270].map(a=>`<circle cx="${24+15*Math.cos(a*Math.PI/180)}" cy="${24+15*Math.sin(a*Math.PI/180)}" r="1.6" fill="#2A2340"/>`).join('')}`,
  half:`<circle cx="24" cy="24" r="18" fill="#FDE68A" ${IO}/><path d="M24 6 A18 18 0 0 1 24 42 Z" fill="#F472B6" ${IO}/><path d="M24 4 V44" stroke="#2A2340" stroke-width="3" stroke-dasharray="3 3"/>`,
  hundred:`<rect x="3" y="10" width="42" height="28" rx="8" fill="#E5484D" ${IO}/><text x="24" y="31" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="17" fill="#fff">100</text>`,
@@ -2107,7 +2130,7 @@ const ICO={
  cn:`<rect x="4" y="10" width="40" height="28" rx="5" fill="#DC2626" ${IO}/>${tinyStar(13,19,5,'#FDE047')}${[[21,13],[24,17],[24,22],[21,26]].map(([x,y])=>tinyStar(x,y,1.6,'#FDE047')).join('')}`,
  hk:`<rect x="4" y="10" width="40" height="28" rx="5" fill="#DC2626" ${IO}/>${[0,72,144,216,288].map(a=>`<ellipse cx="${24+5*Math.cos((a-90)*Math.PI/180)}" cy="${24+5*Math.sin((a-90)*Math.PI/180)}" rx="2.6" ry="5" fill="#fff" transform="rotate(${a} ${24+5*Math.cos((a-90)*Math.PI/180)} ${24+5*Math.sin((a-90)*Math.PI/180)})"/>`).join('')}`};
 const EMOI={'🪄':'maths','🔢':'dictee','➕':'plus','🌍':'geo','🔬':'science','✏️':'flash','📖':'lecture','🏋️':'exo','⚔️':'test','👗':'outfit','👾':'monster','👨‍👩‍👧':'parents','📊':'chart','⚙️':'gear','📷':'camera','🔊':'speaker','🔁':'again','🚀':'rocket','🏆':'trophy','⭐':'star','🐾':'paw','🎨':'palette','🎤':'mic',
- '✖️':'mult','🕒':'clock','🍰':'half','💯':'hundred','❓':'question','📏':'ruler','🦘':'hop','🧾':'receipt','🔷':'shapes','➖':'minus','🔟':'ten','🍎':'apple','⚖️':'scale','⏩':'next','⏪':'prev','✌️':'double','🧱':'bricks','💶':'euro','🚌':'bus',
+ '✖️':'mult','🕒':'clock','⏳':'hourglass','🍰':'half','💯':'hundred','❓':'question','📏':'ruler','🦘':'hop','🧾':'receipt','🔷':'shapes','➖':'minus','🔟':'ten','🍎':'apple','⚖️':'scale','⏩':'next','⏪':'prev','✌️':'double','🧱':'bricks','💶':'euro','🚌':'bus',
  '🗺️':'map','🌊':'ocean','🚩':'flag','📍':'pin','🏛️':'capital','🧭':'compass','🐛':'bug','🫀':'heart','🧊':'ice','🌦️':'weather','🇫🇷':'fr','🇬🇧':'gb','🇨🇳':'cn','🇭🇰':'hk'};
 /* ---------- theme icons (Glums: the theme redraws the category, Exercice and Test icons; tiles keep their colour) ---------- */
 const TI=(()=>{const O=IO,st=(x,y,r,c)=>tinyStar(x,y,r,c),
@@ -2294,7 +2317,7 @@ const level=(cat,lang)=>Math.max(0,Math.floor(+store.get(lvlKey(cat,lang),0)||0)
 // the unlocks start from the first (Glums' choice). Chloé has no place key: wins = level, as before.
 const placeKey=(cat,lang)=>'devoirs.place.'+cat+(lang?'.'+lang:'');
 const winsAt=(cat,lang)=>{const L=level(cat,lang),p=store.get(placeKey(cat,lang),null);return p&&p.L!=null?Math.max(0,L-p.L+1):L};
-// Every language she has played counts, even one the parents have unticked since: nothing won is ever taken back (4.60.1).
+// Every language she has played counts, even one the parents have unticked since: nothing won is ever taken back (4.63.1).
 function wins(cat){if(cat==='dictee'){const langs=[...new Set([...Object.keys(LANGS),...profLangs()])];return langs.reduce((t,l)=>t+winsAt('dictee',l),0)}return winsAt(cat)}
 // The familiar, drawn around (0,0) = the middle of its feet; stage 1 baby, 2 grown up.
 function petBase(cat,stage){const S='stroke="#2A2340" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"';let d='';
@@ -3072,7 +3095,7 @@ function shapeSVG(kd){const r=rnd(-35,35),c='currentColor';let el;
  else if(kd==='rectangle'){const w=rnd(130,170),h=Math.round(w/(1.6+Math.random()));el=`<rect x="${100-w/2}" y="${100-h/2}" width="${w}" height="${h}" transform="rotate(${r} 100 100)"/>`}
  else{const T=pick([[[40,160],[160,160],[100,45]],[[40,160],[160,160],[40,50]],[[30,150],[170,160],[120,40]],[[90,30],[120,170],[70,160]]]);el=`<polygon points="${T.map(q=>q.join(',')).join(' ')}" transform="rotate(${r} 100 100)"/>`}
  return `<svg class="shape" viewBox="0 0 200 200" role="img" aria-label="une forme"><g fill="none" stroke="${c}" stroke-width="5" stroke-linejoin="round">${el}</g></svg>`}
-const MICON={cents:'🪙',fraction:'🍕',longueur:'📏',masse:'⚖️',partage:'🍬',multpose:'✖️',division:'➗',perimetre:'📐',dizsup:'🔟',saut10:'🐸',mult:'✖️',heure:'🕒',moitie:'🍰',centaines:'💯',soustrou:'❓',droite:'📏',saut:'🦘',rendu:'🧾',formes:'🔷',add:'➕',sub:'➖',comp:'🔟',count:'🍎',compare:'⚖️',next:'⏩',prev:'⏪',double:'✌️',trou:'❓',dizaines:'🧱',monnaie:'💶',probleme:'🚌'};
+const MICON={cents:'🪙',fraction:'🍕',longueur:'📏',masse:'⚖️',partage:'🍬',multpose:'✖️',division:'➗',perimetre:'📐',dizsup:'🔟',saut10:'🐸',mult:'✖️',heure:'⏳',moitie:'🍰',centaines:'💯',soustrou:'❓',droite:'📏',saut:'🦘',rendu:'🧾',formes:'🔷',add:'➕',sub:'➖',comp:'🔟',count:'🍎',compare:'⚖️',next:'⏩',prev:'⏪',double:'✌️',trou:'❓',dizaines:'🧱',monnaie:'💶',probleme:'🚌'};
 
 const mKey=t=>'devoirs.m.'+t, MMISS='devoirs.mmiss';
 function exList(){return((C.maths||{}).exercises||[]).filter(e=>GEN[e.type])}
@@ -3211,7 +3234,7 @@ const GFACT={
  chaude:"La zone chaude est au milieu de la Terre, autour de l'équateur : il y fait chaud toute l'année.",
  temperee:"La zone tempérée est entre la zone chaude et la zone froide : il y a quatre saisons. La France est dedans.",
  froide:"Les zones froides sont près des pôles, tout en haut et tout en bas de la Terre."};
-const GKIND={ecole:['Autour de l\'école','🏫'],monde:['La Terre','🌍'],villes:['Les grandes villes du monde','🏙️'],climats:['Les zones de climat','🌡️'],deserts:['Les déserts','🏜️'],fleuves:['Les grands fleuves','🏞️'],montagnes:['Les grandes montagnes','🏔️'],agglos:['Les grandes villes de France','🏙️'],fleuvesfr:['Les fleuves de France','🌊'],massifs:['Les montagnes de France','⛰️'],paysages:['Les paysages','🏘️'],france:['La France','🇫🇷'],continents:['Les continents','🗺️'],oceans:['Les océans','🌊'],flags:['Les drapeaux','🚩'],countries:['Les pays sur la carte','📍'],capitals:['Les capitales','🏛️'],continent:['Sur quel continent ?','🧭']};
+const GKIND={ecole:['Autour de l\'école','🏫'],monde:['La Terre','🌍'],villes:['Les grandes villes du monde','🏙️'],climats:['Les zones de climat','🌡️'],deserts:['Les déserts','🏜️'],fleuves:['Les grands fleuves','🏞️'],montagnes:['Les grandes montagnes','🏔️'],agglos:['Les grandes villes de France','🏙️'],fleuvesfr:['Les fleuves de France','🌊'],massifs:['Les montagnes de France','⛰️'],paysages:['Les paysages','🖼️'],france:['La France','🇫🇷'],continents:['Les continents','🗺️'],oceans:['Les océans','🌊'],flags:['Les drapeaux','🚩'],countries:['Les pays sur la carte','📍'],capitals:['Les capitales','🏛️'],continent:['Sur quel continent ?','🧭']};
 const CONT_COL={af:'#F0A43A',am:'#E8665A',an:'#E6EAEF',as:'#E2C34A',eu:'#5B8DEF',oc:'#4CB87A'};
 const EUROPE_V=['fr','gb','es','it','de','pt','be','ch','gr','se','ie','nl','no'],ASIA_V=['jp','kr','th','vn'];
 const gname=id=>(window.GEO&&GEO.names[id])||{n:id,a:id,d:'de '+id};
@@ -3490,6 +3513,9 @@ const sLevels=t=>[...new Set(sQs().filter(q=>!t||q.th===t).map(q=>q.lvl))].sort(
 function sStep(t){const lv=sLevels(t),L=level('science');return exStep('science',t,Math.max(0,lv.filter(x=>x<=L).length-1),Math.max(0,lv.length-1))}
 function makeSci(sp){const Q=sQs().find(x=>x.id===sp.id);if(!Q)return null;const real=Math.random;Math.random=seeded('s'+sp.s);
  // 4.20 (Glums): answer choices are text only, no picture; the question keeps its picture.
+ // 4.63 (Glums: « la réponse est visible via l'icône »): the question's picture never shows the answer (pictures checked
+ // one by one in devoirs-data content.json), and the theme's icon is left out of the question's header (the heart of
+ // « Le corps humain » gave away « le cœur », the ice cube of « La matière » « la glace »).
  try{const ids=Q.ch.map((_,j)=>String(j)),labels={},pics={};Q.ch.forEach((c,j)=>{labels[j]=c[0];pics[j]=c[1]||''});
   const th=sThemes().find(t=>t.id===Q.th)||{title:'',icon:'🔬'};
   const order=Q.ch.length===2&&/^(oui|non|il flotte|il coule)$/.test(Q.ch[0][0])?ids:shuffle(ids.slice());
@@ -3525,7 +3551,7 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run)battleFit(qs.length);const c
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
  const opt=(q,id)=>`<div class="gopt"><button class="gc" data-ch="${id}">${q.pics&&q.pics[id]?`<span class="cpic">${q.pics[id]}</span>`:''}${esc(cap(label(q,id)))}</button><button class="hear" data-say="${esc(id)}" aria-label="Écouter ${esc(label(q,id))}">🔊</button></div>`;
  const draw=()=>{locked=false;const q=qs[i];window.__geoQ=q;window.__mathAnswer=q.a;
-  view().innerHTML=`${dots()}<div class="qcat">${q.icon} ${esc(q.cat)}</div>${q.recycled?'<div class="again">🔁 On revoit une erreur</div>':''}
+  view().innerHTML=`${dots()}<div class="qcat">${q.catId==='science'?'':q.icon+' '}${esc(q.cat)}</div>${q.recycled?'<div class="again">🔁 On revoit une erreur</div>':''}
    <div class="gq"><span>${esc(q.say)}</span> <button class="btn" id="qsay" aria-label="Réécouter">🔊</button></div>
    ${q.pic?`<div class="bigpic">${q.pic}</div>`:''}${q.map?`<div class="mapbox">${mapSVG(q.map)}</div>`:''}${q.flag?`<div class="bigflag"><img src="flags/${q.flag}.svg" alt="un drapeau"></div>`:''}
    ${q.flags?`<div class="flags">${q.flags.map(id=>`<button class="gf" data-ch="${id}"><img src="flags/${id}.svg" alt=""></button>`).join('')}</div>`:''}
@@ -3665,9 +3691,7 @@ function wardrobeScreen(){header('Ma garde-robe','#');
    (ROBES[c]||[]).forEach((_,j)=>{if(!st.robes.includes(j)){const n=atWin('R'+j,c);if(n)locked.push({s:'robe',c,j,g:0,n,next:n===nr})}});
    (SHOES[c]||[]).forEach((_,j)=>{if(!st.shoes.includes(j)){const n=atWin('C'+j,c);if(n)locked.push({s:'shoes',c,j,g:0,n,next:n===nc})}})});
   locked.sort((a,b)=>a.n-b.n);
-  view().innerHTML=`<div class="wrd"><div class="wrdme"><div class="mascot m-idle" id="bigme">${avatarSVG('')}</div>
-   <div class="wrdside">
-   ${n?'<button class="btn" id="undress">Tout enlever</button>':''}</div></div><div class="wrdlist">
+  view().innerHTML=`<div class="wrd"><div class="wrdme"><div class="mascot m-idle" id="bigme">${avatarSVG('')}</div></div><div class="wrdlist">
    ${OUTFIT_SLOTS.map(([sl,label])=>{const l=have.filter(x=>x.s===sl),lk=locked.filter(x=>x.s===sl);if(!l.length&&!lk.length)return '';
     return `<p class="sect">${label}</p><div class="picks full wr">${l.map(x=>`<button class="pick wpick" data-w="${sl}|${outfitId(x)}" aria-pressed="${o[sl]===outfitId(x)}"><span class="pimg">${wearPicture(x)}</span><b>${esc(cap(wearName(x)))}</b><small>${CATS[x.c].icon} ${esc(CATS[x.c].name)}</small></button>`).join('')}${lk.map(x=>x.next
      ?`<button class="pick wpick locked next" data-go="#${x.c}/test" aria-label="Combattre pour le gagner"><span class="pimg">${wearPicture(x,1)}${lockBadge(1)}</span><b>???</b><small>${CATS[x.c].icon} monstre ${x.n}</small></button>`
@@ -3675,7 +3699,8 @@ function wardrobeScreen(){header('Ma garde-robe','#');
   fitBoxes(view());icoify(view());fitPerso();document.fonts&&document.fonts.ready.then(()=>setTimeout(fitPerso,0));
   view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   view().querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const [sl,id]=b.dataset.w.split('|');if(o[sl]===id){delete o[sl];sfx('swish')}else{o[sl]=id;sfx('pop')}save();const y=scrollY,ly=view().querySelector('.wrdlist').scrollTop;draw();scrollTo(0,y);view().querySelector('.wrdlist').scrollTop=ly;mascot('happy')});
-  if($('undress'))$('undress').onclick=()=>{Object.keys(o).forEach(k=>delete o[k]);save();sfx('swish');draw()}};
+  // 4.63 (Glums): no « Tout enlever » button; a tap on a worn thing still takes it off.
+  };
  draw()}
 
 /* ---------- Mon album: the sticker book ---------- */
@@ -3701,8 +3726,13 @@ const myDecors=()=>Object.keys(CATS).filter(isShown).flatMap(c=>gearState(c).dec
 // devoirs.album (synced) since 4.5: {v:2,pages:[{bg:'' or 'cat:j', s:[{k,x,y,s,r}]}]}, 1 to 8 free pages.
 // The 4.1 book (one page per category + blank pages) is kept: every page that held stickers becomes a white page.
 const ALBUM_MAX=8;
+// 4.63 (Glums): the app slowed down with many stickers on one page, and the smallest were tiny. A page holds at most
+// ALBUM_STK stickers (a fuller page keeps what it has, nothing is taken off, it just takes no more), and a sticker is
+// ALBUM_SMIN to ALBUM_SMAX % of the page's width (smaller ones are brought up to the minimum when the book is read).
+const ALBUM_STK=20,ALBUM_SMIN=12,ALBUM_SMAX=48;
+const albSize=v=>Math.max(ALBUM_SMIN,Math.min(ALBUM_SMAX,+v||18));
 function albumGet(){const a=store.get('devoirs.album',null)||{};
- if(a.v===2&&Array.isArray(a.pages)&&a.pages.length)return{v:2,pages:a.pages.slice(0,ALBUM_MAX).map(p=>({bg:typeof p.bg==='string'?p.bg:'',s:Array.isArray(p.s)?p.s:[]}))};
+ if(a.v===2&&Array.isArray(a.pages)&&a.pages.length)return{v:2,pages:a.pages.slice(0,ALBUM_MAX).map(p=>({bg:typeof p.bg==='string'?p.bg:'',s:Array.isArray(p.s)?p.s.map(it=>Object.assign({},it,{s:albSize(it.s)})):[]}))};
  const old=a.p&&typeof a.p==='object'?a.p:{},pages=Object.keys(old).filter(k=>Array.isArray(old[k])&&old[k].length).map(k=>({bg:'',s:old[k]}));
  return{v:2,pages:pages.length?pages.slice(0,ALBUM_MAX):[{bg:'',s:[]}]}}
 function albumScreen(pageId){header('Mon album','#');let A=albumGet(),pi=Math.max(0,Math.min(A.pages.length-1,(+pageId||1)-1)),sel=-1;
@@ -3716,6 +3746,7 @@ function albumScreen(pageId){header('Mon album','#');let A=albumGet(),pi=Math.ma
   <div class="albtools" id="albtools"><button class="btn" data-t="big">${ico('grow')}<span>Plus grand</span></button><button class="btn" data-t="small">${ico('shrink')}<span>Plus petit</span></button><button class="btn" data-t="turn">${ico('rotate')}<span>Tourner</span></button><button class="btn" data-t="del">${ico('peeloff')}<span>Enlever</span></button></div></div>
   <div class="alblist">${A.pages.length>1?`<div class="delrow"><button class="btn del" id="delpage">${ico('peeloff')}<span>Supprimer la page ${pi+1}</span></button></div>`:''}<p class="sect">Mon décor</p><div class="decs">${['',...decs].map(id=>`<button class="dec" data-bg="${id}" aria-pressed="${page().bg===id}" aria-label="${esc(cap(decorName(id)))}"><span class="dimg" style="background:${decorBg(id,1)} center/cover"></span><small>${esc(cap(decorName(id)))}</small></button>`).join('')}</div>
   ${decLeft>0?`<p class="note">Encore ${decLeft} décor${decLeft>1?'s':''} à gagner en battant des monstres.</p>`:''}
+  <p class="note albfull" id="albfull" hidden>Ta page est pleine : ${ALBUM_STK} stickers ! ${A.pages.length<ALBUM_MAX?'Ajoute une nouvelle page pour en coller d\'autres.':'Enlève un sticker pour en coller un autre.'}</p>
   <p class="sect">Mes stickers${themed.length?` · ${themed.length}`:''}</p>${themed.length?`<div class="tray">${themed.map(k=>`<button class="tst" data-k="${k}" aria-label="${esc(stickerName(k))}"><span class="stk">${stickerArt(k)}</span></button>`).join('')}</div>`:'<p class="note">Bats des monstres pour gagner tes premiers stickers !</p>'}
   ${left>0?`<p class="note">Encore ${left} sticker${left>1?'s':''} à gagner en battant des monstres.</p>`:''}
   ${mons.length?`<p class="sect">Mes monstres battus · ${mons.length}</p><div class="tray">${mons.map(k=>`<button class="tst" data-k="${k}" aria-label="${esc(stickerName(k))}"><span class="stk">${stickerArt(k)}</span></button>`).join('')}</div>`:''}</div></div>`;
@@ -3724,6 +3755,8 @@ function albumScreen(pageId){header('Mon album','#');let A=albumGet(),pi=Math.ma
  const draw=()=>{if(bgOn!==page().bg){bgOn=page().bg;P.style.background=`${decorBg(page().bg)} center/cover`}
   P.innerHTML=items().map((it,i)=>`<div class="pst${i===sel?' on':''}" data-i="${i}" style="left:${it.x}%;top:${it.y}%;width:${it.s}%;transform:translate(-50%,-50%) rotate(${it.r||0}deg)"><span class="stk">${stickerArt(it.k)}</span></div>`).join('')+(items().length?'':'<p class="albhint">Touche un sticker en dessous pour le coller ici, ou fais-le glisser.</p>');
   $('albtools').classList.toggle('off',sel<0);
+  const it=items()[sel];view().querySelectorAll('[data-t="big"],[data-t="small"]').forEach(b=>b.disabled=!!it&&(b.dataset.t==='big'?it.s>=ALBUM_SMAX:it.s<=ALBUM_SMIN));
+  const fn=$('albfull');if(fn)fn.hidden=!full();view().querySelectorAll('.tray').forEach(t=>t.classList.toggle('full',full()));
   P.querySelectorAll('.pst').forEach(el=>el.addEventListener('pointerdown',e=>grab(e,+el.dataset.i)))};
  // move a sticker already on the page; it comes to the front
  function grab(e,i){e.preventDefault();e.stopPropagation();const l=items(),it=l.splice(i,1)[0];l.push(it);sel=l.length-1;draw();
@@ -3731,7 +3764,11 @@ function albumScreen(pageId){header('Mon album','#');let A=albumGet(),pi=Math.ma
   const mv=ev=>{const dx=(ev.clientX-x0)/r.width*100,dy=(ev.clientY-y0)/r.height*100;if(Math.abs(dx)+Math.abs(dy)>.8)moved=true;it.x=Math.max(0,Math.min(100,ix+dx));it.y=Math.max(0,Math.min(100,iy+dy));el.style.left=it.x+'%';el.style.top=it.y+'%'};
   const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);if(moved)save()};
   window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}
- const place=(k,x,y)=>{items().push({k,x:Math.round(x*10)/10,y:Math.round(y*10)/10,s:k[0]==='m'?20:18,r:0});sel=items().length-1;save();sfx('pop');draw()};
+ const full=()=>items().length>=ALBUM_STK;
+ const fullNote=()=>{const n=$('albfull');if(n){n.hidden=false;n.classList.remove('shake');void n.offsetWidth;n.classList.add('shake')}sfx('swish');
+  // also said on the page itself, which stays on screen while the trays scroll
+  const P=$('albpage');if(P){P.querySelectorAll('.albmsg').forEach(e=>e.remove());const m=document.createElement('p');m.className='albhint albmsg';m.textContent='Page pleine ! '+(A.pages.length<ALBUM_MAX?'Ajoute une nouvelle page.':'Enlève un sticker.');P.appendChild(m);setTimeout(()=>m.remove(),2700)}};
+ const place=(k,x,y)=>{if(full()){fullNote();return}items().push({k,x:Math.round(x*10)/10,y:Math.round(y*10)/10,s:k[0]==='m'?20:18,r:0});sel=items().length-1;save();sfx('pop');draw()};
  // a sticker from the tray: a tap puts it in the middle, a drag puts it where it is dropped
  view().querySelectorAll('.tst').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();const k=b.dataset.k,x0=e.clientX,y0=e.clientY;let ghost=null;
   const mv=ev=>{if(!ghost&&Math.hypot(ev.clientX-x0,ev.clientY-y0)>8){ghost=document.createElement('div');ghost.className='ghost';ghost.innerHTML=`<span class="stk">${stickerArt(k)}</span>`;document.body.appendChild(ghost)}
@@ -3743,7 +3780,7 @@ function albumScreen(pageId){header('Mon album','#');let A=albumGet(),pi=Math.ma
   window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}));
  P.addEventListener('pointerdown',e=>{if(e.target===P||e.target.classList.contains('albhint')){sel=-1;draw()}});
  view().querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const it=items()[sel];if(!it)return;const t=b.dataset.t;
-  if(t==='big')it.s=Math.min(70,Math.round(it.s*1.25*10)/10);else if(t==='small')it.s=Math.max(6,Math.round(it.s/1.25*10)/10);else if(t==='turn')it.r=((it.r||0)+30)%360;
+  if(t==='big')it.s=Math.min(ALBUM_SMAX,Math.round(it.s*1.25*10)/10);else if(t==='small')it.s=Math.max(ALBUM_SMIN,Math.round(it.s/1.25*10)/10);else if(t==='turn')it.r=((it.r||0)+30)%360;
   else{items().splice(sel,1);sel=-1;sfx('swish')}save();draw()});
  view().querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>go('#album/'+b.dataset.p));
  // delete the page shown (never the last one). Its stickers stay in her trays. A page with stickers asks a second tap.
@@ -3782,7 +3819,7 @@ function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),allP=cats.r
  const allW=cats.filter(c=>EQUIP[c]).reduce((t,c)=>t+EQUIP[c].length+(ROBES[c]||[]).length+(SHOES[c]||[]).length,0);
  const allM=cats.reduce((t,c)=>t+(c==='dictee'?dLangs().length:1)*Math.max(LADDER.length,c==='dictee'?0:wins(c)),0);
  const nS=m.filter(k=>k[0]==='s').length,allS=cats.filter(c=>STKS()[c]).reduce((t,c)=>t+LADDER.filter(e=>e[0]==='S').length,0);
- const face=`<span class="stk face mascot">${avatarSVG('',0,null,{noPet:true}).replace('viewBox="0 0 120 160"','viewBox="16 4 88 88"')}</span>`;
+ const face=`<span class="stk face mascot">${avatarSVG('',0,null,{noPet:true})}</span>`;
  const tile=(go,col,pics,title,line,cls)=>`<button class="tile${cls?' '+cls:''}" data-go="${go}" style="background:var(${col})"><span class="tstk">${pics||'<span class="stk empty"></span>'}</span><span><b>${title}</b><br><small>${line}</small></span></button>`;
  return `<div class="tiles coll">
   ${tile('#perso','--t-perso',face,tt('Moi'),made?esc(nm||tt('Mon personnage')):tt('Crée ton personnage !'))}
@@ -4173,9 +4210,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.62.0";
+const APP_RELEASE="4.63.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612210258";
+const APP_VERSION="202612210259";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
