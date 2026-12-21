@@ -14,7 +14,18 @@ function guideSay(el,text,opt={}){const b=el.querySelector('.gbub');if(b)b.inner
 function ftueOpen(){const old=$('ftue');if(old)old.remove();const again=!!old;
  const el=document.createElement('div');el.id='ftue';el.className='ftue';el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Premier lancement'));
  document.body.appendChild(el);document.body.classList.add('in-ftue');
- const stage=store.get('devoirs.ftuestep','')==='child'?ftueChild:ftueParent;if(!again)track('ftue_etape',{etape:stage===ftueChild?'reprise_enfant':'debut'});stage(el)}
+ const step=store.get('devoirs.ftuestep',''),stage=step==='child'?ftueChild:step==='parent'?ftueParent:ftueLang;if(!again)track('ftue_etape',{etape:stage===ftueChild?'reprise_enfant':stage===ftueParent?'reprise_parent':'debut'});stage(el)}
+// 4.101 (backlog PAR-06): the very first screen chooses the language of the app, before Gribouille speaks, so that he
+// speaks it. Written in the three languages at once (nothing is chosen yet); the device's language is shown first.
+// A language not yet validated by Glums says « en préparation », as in Espace parents › Matières, and can still be
+// chosen. Choosing another language than the current one reloads the page (UIL is read once) and the first launch
+// goes on with the parents' screen (devoirs.ftuestep 'parent').
+function ftueLang(el){const dev=String((navigator.languages&&navigator.languages[0])||navigator.language||'fr').slice(0,2).toLowerCase();
+ const ls=Object.keys(UI_LANGS).sort((a,b)=>(b===dev)-(a===dev));
+ el.innerHTML=`<div class="fcard flang"><h2>Choisis ta langue<br><span lang="en">Choose your language</span><br><span lang="zh">选择语言</span> <small class="flpy">xuǎnzé yǔyán</small></h2>
+  <div class="flangs">${ls.map(l=>`<button class="btn big fl" data-ui="${l}"><span class="flflag">${UI_LANGS[l].flag}</span><b>${esc(UI_LANGS[l].name)}</b>${UI_LANGS[l].sub?` <small>${esc(UI_LANGS[l].sub)}</small>`:''}${uiDone(l)?'':` <small class="flprep">(${tt('en préparation')})</small>`}</button>`).join('')}</div></div>`;
+ el.querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{const l=b.dataset.ui;sfx('pop');store.set('devoirs.lang',l);store.set('devoirs.ftuestep','parent');track('ftue_etape',{etape:'langue',l});
+  if(l!==UIL)setTimeout(()=>location.reload(),150);else ftueParent(el)})}
 function ftueClose(){const el=$('ftue');if(el){el.classList.add('out');setTimeout(()=>el.remove(),300)}document.body.classList.remove('in-ftue')}
 // what Gribouille SAYS is always a fixed sentence (no name, no number), so it is recorded in the app's voice
 // (tools/voix.mjs reads guideSayAll()); the bubble may show the child's name.
