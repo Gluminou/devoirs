@@ -1082,6 +1082,9 @@ const UI_LOC=UI_LANGS[UIL].loc,UI_VOICE=UI_LANGS[UIL].voice;
 if(!window.I18N||typeof window.tt!=='function'){window.I18N={en:{},zh:{}};window.tt=(fr,v)=>(fr=String(fr).split('|')[0],v?fr.replace(/\{(\w+)\}/g,(m,k)=>Object.prototype.hasOwnProperty.call(v,k)?String(v[k]):m):fr)}
 I18N.lang=UIL;document.documentElement.lang=UIL==='zh'?'zh-Hans':UIL==='en'?'en-GB':'fr';
 // The language list says « en préparation » until i18n.js marks the language ready (I18N.ready, when Glums validates it).
+// Texts that come from the private content (exercise names, science themes and questions...): tc(text) looks in
+// content.json › i18n.<lang> (keyed by the French text, like i18n.js), then in i18n.js, else keeps the French.
+const tc=x=>{if(UIL==='fr'||x==null||x==='')return x;const c=((C||{}).i18n||{})[UIL]||{},d=(window.I18N||{})[UIL]||{},k=String(x);return typeof c[k]==='string'&&c[k]?c[k]:typeof d[k]==='string'&&d[k]?d[k]:x};
 const uiDone=l=>l==='fr'||!!((window.I18N||{}).ready||{})[l];
 // Her real progression as it was when the page opened, before any migration: what an automatic backup saves.
 const BOOT_SNAP=SBX?null:(()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('devoirs.')===0)o[k]=localStorage.getItem(k)}}catch(e){}return o})();
@@ -3098,7 +3101,7 @@ function shapeSVG(kd){const r=rnd(-35,35),c='currentColor';let el;
 const MICON={cents:'🪙',fraction:'🍕',longueur:'📏',masse:'⚖️',partage:'🍬',multpose:'✖️',division:'➗',perimetre:'📐',dizsup:'🔟',saut10:'🐸',mult:'✖️',heure:'⏳',moitie:'🍰',centaines:'💯',soustrou:'❓',droite:'📏',saut:'🦘',rendu:'🧾',formes:'🔷',add:'➕',sub:'➖',comp:'🔟',count:'🍎',compare:'⚖️',next:'⏩',prev:'⏪',double:'✌️',trou:'❓',dizaines:'🧱',monnaie:'💶',probleme:'🚌'};
 
 const mKey=t=>'devoirs.m.'+t, MMISS='devoirs.mmiss';
-function exList(){return((C.maths||{}).exercises||[]).filter(e=>GEN[e.type])}
+function exList(){return((C.maths||{}).exercises||[]).filter(e=>GEN[e.type]).map(e=>UIL==='fr'?e:{...e,title:tc(e.title)})}
 const mMax=e=>maxAt(e.type,level('maths'));
 // A question is kept as a small recipe {t: theme, m: biggest number, s: seed} and rebuilt the same way from it,
 // so the list of the day and the mistakes to see again stay light in the synced data.
@@ -3234,7 +3237,7 @@ const GFACT={
  chaude:"La zone chaude est au milieu de la Terre, autour de l'équateur : il y fait chaud toute l'année.",
  temperee:"La zone tempérée est entre la zone chaude et la zone froide : il y a quatre saisons. La France est dedans.",
  froide:"Les zones froides sont près des pôles, tout en haut et tout en bas de la Terre."};
-const GKIND={ecole:['Autour de l\'école','🏫'],monde:['La Terre','🌍'],villes:['Les grandes villes du monde','🏙️'],climats:['Les zones de climat','🌡️'],deserts:['Les déserts','🏜️'],fleuves:['Les grands fleuves','🏞️'],montagnes:['Les grandes montagnes','🏔️'],agglos:['Les grandes villes de France','🏙️'],fleuvesfr:['Les fleuves de France','🌊'],massifs:['Les montagnes de France','⛰️'],paysages:['Les paysages','🖼️'],france:['La France','🇫🇷'],continents:['Les continents','🗺️'],oceans:['Les océans','🌊'],flags:['Les drapeaux','🚩'],countries:['Les pays sur la carte','📍'],capitals:['Les capitales','🏛️'],continent:['Sur quel continent ?','🧭']};
+const GKIND={ecole:[tt('Autour de l\'école'),'🏫'],monde:[tt('La Terre'),'🌍'],villes:[tt('Les grandes villes du monde'),'🏙️'],climats:[tt('Les zones de climat'),'🌡️'],deserts:[tt('Les déserts'),'🏜️'],fleuves:[tt('Les grands fleuves'),'🏞️'],montagnes:[tt('Les grandes montagnes'),'🏔️'],agglos:[tt('Les grandes villes de France'),'🏙️'],fleuvesfr:[tt('Les fleuves de France'),'🌊'],massifs:[tt('Les montagnes de France'),'⛰️'],paysages:[tt('Les paysages'),'🖼️'],france:[tt('La France'),'🇫🇷'],continents:[tt('Les continents'),'🗺️'],oceans:[tt('Les océans'),'🌊'],flags:[tt('Les drapeaux'),'🚩'],countries:[tt('Les pays sur la carte'),'📍'],capitals:[tt('Les capitales'),'🏛️'],continent:[tt('Sur quel continent ?'),'🧭']};
 const CONT_COL={af:'#F0A43A',am:'#E8665A',an:'#E6EAEF',as:'#E2C34A',eu:'#5B8DEF',oc:'#4CB87A'};
 const EUROPE_V=['fr','gb','es','it','de','pt','be','ch','gr','se','ie','nl','no'],ASIA_V=['jp','kr','th','vn'];
 const gname=id=>(window.GEO&&GEO.names[id])||{n:id,a:id,d:'de '+id};
@@ -3507,7 +3510,7 @@ function parentsDictee(){header('Réglages de la dictée','#');let pen=dPen();co
 /* Questions from content.json (science.questions): a theme, a level (0-5 CP, 6-9 CE1, 10-13 CE2), the question
    (spoken), a picture, 2 to 4 choices (each can be heard) and the reason shown after a mistake. */
 const sKey=t=>'devoirs.s.'+t, SMISS='devoirs.smiss';
-const sThemes=()=>((C.science||{}).themes)||[];
+const sThemes=()=>(((C.science||{}).themes)||[]).map(t=>UIL==='fr'?t:{...t,title:tc(t.title)});
 const sQs=()=>((C.science||{}).questions)||[];
 const sLevels=t=>[...new Set(sQs().filter(q=>!t||q.th===t).map(q=>q.lvl))].sort((a,b)=>a-b);
 function sStep(t){const lv=sLevels(t),L=level('science');return exStep('science',t,Math.max(0,lv.filter(x=>x<=L).length-1),Math.max(0,lv.length-1))}
@@ -4210,9 +4213,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.64.0";
+const APP_RELEASE="4.65.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612210300";
+const APP_VERSION="202612210302";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
