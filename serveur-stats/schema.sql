@@ -14,3 +14,13 @@ CREATE TABLE IF NOT EXISTS evenements (
 );
 CREATE INDEX IF NOT EXISTS evenements_t ON evenements (t);
 CREATE INDEX IF NOT EXISTS evenements_recu ON evenements (recu);
+
+-- Liste d'attente de la bêta (BIZ-07) : l'adresse e-mail d'un parent, seulement pour l'inviter ; effacée à la fin de la
+-- bêta, ou plus tôt à sa demande (DELETE /attente?email=…).
+CREATE TABLE IF NOT EXISTS attente (
+  email TEXT PRIMARY KEY,
+  enfants INTEGER NOT NULL,
+  classe TEXT NOT NULL,
+  langue TEXT NOT NULL,
+  jour TEXT NOT NULL
+);

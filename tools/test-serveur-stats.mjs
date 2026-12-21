@@ -25,13 +25,17 @@ for (const e of Object.keys(TRACK)) if (!eq(TRACK[e], CHAMPS[e])) bad.push(`cham
 
 // 2. the Worker with a fake D1
 function fakeDB() {
-  const rows = [], log = [];
+  const rows = [], log = [], wait = [];
   const stmt = (sql, a = []) => ({
     sql, a, bind: (...x) => stmt(sql, x),
-    run: async () => { log.push([sql, a]); if (/^DELETE/.test(sql)) { const before = rows.length; for (let i = rows.length - 1; i >= 0; i--) if (rows[i].recu < a[0]) rows.splice(i, 1); return { meta: { changes: before - rows.length } }; } return {}; },
+    all: async () => ({ results: /FROM attente/.test(sql) ? wait.slice() : [] }),
+    run: async () => { log.push([sql, a]);
+      if (/INTO attente/.test(sql)) { if (!wait.some(w => w.email === a[0])) wait.push({ email: a[0], enfants: a[1], classe: a[2], langue: a[3], jour: a[4] }); return {}; }
+      if (/^DELETE FROM attente/.test(sql)) { const i = wait.findIndex(w => w.email === a[0]); if (i >= 0) wait.splice(i, 1); return {}; }
+      if (/^DELETE/.test(sql)) { const before = rows.length; for (let i = rows.length - 1; i >= 0; i--) if (rows[i].recu < a[0]) rows.splice(i, 1); return { meta: { changes: before - rows.length } }; } return {}; },
   });
   return {
-    rows, log, prepare: sql => stmt(sql),
+    rows, log, wait, prepare: sql => stmt(sql),
     batch: async list => list.map(s => {
       if (/^INSERT OR IGNORE/.test(s.sql)) {
         const [recu, install, version, t, session, e, champs] = s.a;
@@ -74,6 +78,22 @@ r = await call('POST', '/', 'x'.repeat(100_001)); if (r.status !== 413) bad.push
 r = await call('OPTIONS', '/'); if (r.status !== 204 || !r.headers.get('Access-Control-Allow-Methods')) bad.push('OPTIONS (pré-vérification CORS) refusée');
 r = await call('GET', '/rapport'); if (r.status !== 401) bad.push('rapport donné sans clé');
 r = await call('GET', '/rapport', null, { Authorization: 'Bearer cle-secrete' }); if (r.status !== 200) bad.push('rapport refusé avec la clé : ' + r.status);
+// the beta waiting list (BIZ-07)
+const ins = (o, h) => call('POST', '/attente', JSON.stringify(o), h);
+r = await ins({ email: ' Parent@Exemple.fr ', enfants: 9, classe: 'CP', langue: 'en', nom: 'Chloé' }, { Origin: 'https://beta.example' });
+if (r.status !== 204) bad.push('attente : inscription refusée ' + r.status);
+await ins({ email: 'parent@exemple.fr', enfants: 1 });
+if (env.DB.wait.length !== 1 || !eq(env.DB.wait[0], { email: 'parent@exemple.fr', enfants: 6, classe: 'CP', langue: 'en', jour: env.DB.wait[0].jour })) bad.push('attente : ligne mal nettoyée ou doublée ' + JSON.stringify(env.DB.wait));
+for (const e of ['pas-une-adresse', 'a@b', '<x>@y.fr']) { r = await ins({ email: e }); if (r.status !== 400) bad.push(`attente : adresse « ${e} » acceptée`); }
+r = await call('GET', '/attente'); if (r.status !== 401) bad.push('attente : liste donnée sans clé');
+r = await call('GET', '/attente', null, { Authorization: 'Bearer cle-secrete' });
+if (r.status !== 200 || (await r.json()).length !== 1) bad.push('attente : liste refusée avec la clé');
+r = await call('DELETE', '/attente?email=parent@exemple.fr'); if (r.status !== 401 || env.DB.wait.length !== 1) bad.push('attente : retrait sans clé');
+await call('DELETE', '/attente?email=PARENT@exemple.fr', null, { Authorization: 'Bearer cle-secrete' });
+if (env.DB.wait.length) bad.push('attente : retrait avec la clé sans effet');
+const env3 = { ...env, ORIGINE: 'https://beta.example, https://page.example' };
+r = await worker.fetch(new Request('https://stats.test/attente', { method: 'OPTIONS', headers: { Origin: 'https://page.example' } }), env3);
+if (r.headers.get('Access-Control-Allow-Origin') !== 'https://page.example') bad.push('CORS : la page de présentation (2e origine) refusée');
 env.DB.rows.push({ recu: '2020-01-01', install: 'x', version: '', t: 1, session: 'x', e: 'ecran', champs: '{}' });
 await worker.scheduled({}, env);
 if (env.DB.rows.some(x => x.recu === '2020-01-01')) bad.push('la tâche de nuit n\'efface pas les lignes de plus de 25 mois');

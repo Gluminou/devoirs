@@ -7,6 +7,9 @@
 //                On n'enregistre ni l'adresse IP, ni l'appareil, ni l'heure exacte de réception (le jour seulement).
 //   GET /rapport un résumé des 7 derniers jours (familles actives, sessions, combats, réponses), protégé par la clé
 //                secrète RAPPORT (en-tête Authorization: Bearer …), pour le compte rendu de la semaine.
+//   POST /attente  la liste d'attente de la bêta (BIZ-07, page de présentation) : {email, enfants, classe, langue}.
+//                L'adresse sert seulement à inviter à la bêta ; une adresse déjà inscrite n'est pas doublée.
+//   GET /attente la liste, pour envoyer les invitations (même clé RAPPORT). DELETE /attente?email=… la retire.
 //   chaque nuit  les lignes de plus de 25 mois sont effacées (exemption « mesure d'audience » de la CNIL).
 //
 // Les tests : node tools/test-serveur-stats.mjs (sans Cloudflare : une fausse base en mémoire).
@@ -20,15 +23,21 @@ export const CHAMPS = {
 };
 const MAX_CORPS = 100_000, MAX_EV = 500, GARDE_JOURS = 760; // 25 mois
 
-const entetes = env => ({
-  'Access-Control-Allow-Origin': env.ORIGINE || '*',
-  'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+// ORIGINE : une adresse ou plusieurs séparées par des virgules (l'app de la bêta, la page de présentation)
+const origine = (env, req) => {
+  const l = String(env.ORIGINE || '*').split(',').map(x => x.trim()).filter(Boolean), o = req && req.headers.get('Origin');
+  return l.includes('*') ? '*' : o && l.includes(o) ? o : l[0];
+};
+const entetes = (env, req) => ({
+  'Access-Control-Allow-Origin': origine(env, req), Vary: 'Origin',
+  'Access-Control-Allow-Methods': 'POST, GET, DELETE, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
   'Access-Control-Max-Age': '86400',
   'Cache-Control': 'no-store',
 });
+let REQ = null; // la requête en cours (pour l'en-tête CORS)
 const reponse = (env, code, corps) => new Response(corps == null ? null : JSON.stringify(corps), {
-  status: code, headers: { ...entetes(env), ...(corps == null ? {} : { 'Content-Type': 'application/json' }) },
+  status: code, headers: { ...entetes(env, REQ), ...(corps == null ? {} : { 'Content-Type': 'application/json' }) },
 });
 
 // un événement propre, ou null
@@ -62,9 +71,33 @@ async function recoit(req, env) {
   return reponse(env, 204);
 }
 
+const cleOk = (req, env) => !!env.RAPPORT && (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '') === env.RAPPORT;
+const EMAIL = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,100}\.[a-z]{2,24}$/i;
+async function attente(req, env, url) {
+  if (req.method === 'POST') {
+    const texte = await req.text();
+    if (texte.length > 2000) return reponse(env, 413, { erreur: 'trop gros' });
+    let x; try { x = JSON.parse(texte); } catch { return reponse(env, 400, { erreur: 'JSON illisible' }); }
+    const email = String(x && x.email || '').trim().toLowerCase();
+    if (!EMAIL.test(email)) return reponse(env, 400, { erreur: 'adresse invalide' });
+    const enfants = Math.min(6, Math.max(1, Math.round(+x.enfants) || 1));
+    const classe = ['PS-GS', 'CP', 'CE1', 'CE2', 'autre'].includes(x.classe) ? x.classe : 'autre';
+    const langue = ['fr', 'en', 'zh'].includes(x.langue) ? x.langue : 'fr';
+    await env.DB.prepare('INSERT OR IGNORE INTO attente (email, enfants, classe, langue, jour) VALUES (?1, ?2, ?3, ?4, ?5)')
+      .bind(email, enfants, classe, langue, new Date().toISOString().slice(0, 10)).run();
+    return reponse(env, 204);
+  }
+  if (!cleOk(req, env)) return reponse(env, 401, { erreur: 'clé refusée' });
+  if (req.method === 'DELETE') {
+    await env.DB.prepare('DELETE FROM attente WHERE email = ?1').bind(String(url.searchParams.get('email') || '').trim().toLowerCase()).run();
+    return reponse(env, 204);
+  }
+  const r = await env.DB.prepare('SELECT email, enfants, classe, langue, jour FROM attente ORDER BY jour').all();
+  return reponse(env, 200, r.results || []);
+}
+
 async function rapport(req, env) {
-  const cle = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
-  if (!env.RAPPORT || cle !== env.RAPPORT) return reponse(env, 401, { erreur: 'clé refusée' });
+  if (!cleOk(req, env)) return reponse(env, 401, { erreur: 'clé refusée' });
   const depuis = Math.floor(Date.now() / 1000) - 7 * 86400, q = (sql, ...a) => env.DB.prepare(sql).bind(...a);
   const [familles, sessions, parEvenement, combats, reponses] = await env.DB.batch([
     q('SELECT COUNT(DISTINCT install) AS n FROM evenements WHERE t >= ?1', depuis),
@@ -82,7 +115,9 @@ async function rapport(req, env) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    REQ = req;
     if (req.method === 'OPTIONS') return reponse(env, 204);
+    if (url.pathname === '/attente' && ['POST', 'GET', 'DELETE'].includes(req.method)) return attente(req, env, url);
     if (req.method === 'POST' && url.pathname === '/') return recoit(req, env);
     if (req.method === 'GET' && url.pathname === '/rapport') return rapport(req, env);
     return reponse(env, 404, { erreur: 'introuvable' });

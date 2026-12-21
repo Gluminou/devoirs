@@ -11,7 +11,11 @@ rien : seule la version bêta, fabriquée avec `node tools/build.mjs --vente --s
   dans la liste `CHAMPS` (copie de `TRACK` dans `src/js/01-socle.js`, vérifiée par `tools/test-serveur-stats.mjs`),
   n'écrit ni adresse IP, ni appareil, ni heure de réception (le jour seulement), et efface chaque nuit ce qui a plus de
   25 mois. `GET /rapport` donne le résumé des 7 derniers jours pour le compte rendu de la semaine (clé secrète).
-- `schema.sql` : une seule table `evenements`.
+- `POST /attente` : la liste d'attente de la page de présentation (BIZ-07, brouillon dans les fichiers du projet,
+  presentation/index.html, constante `ATTENTE_URL`). Une adresse e-mail de parent, le nombre d'enfants, la classe et la
+  langue ; `GET /attente` la donne pour les invitations, `DELETE /attente?email=…` en retire une (clé RAPPORT).
+  La liste est effacée à la fin de la bêta.
+- `schema.sql` : la table `evenements` et la table `attente`.
 - `wrangler.toml` : la configuration (base D1 dans l'Union européenne, tâche de nuit, pas de journal des requêtes).
 
 ## Coût
@@ -32,7 +36,7 @@ Au-delà, le plan payant coûte 5 $ par mois.
    npx wrangler d1 create monstres-malins-stats --jurisdiction=eu     # recopier database_id dans wrangler.toml
    npx wrangler d1 execute monstres-malins-stats --remote --file=schema.sql
    npx wrangler secret put RAPPORT                                     # une longue clé au hasard, pour /rapport
-   # dans wrangler.toml : ORIGINE = l'adresse où la bêta est publiée
+   # dans wrangler.toml : ORIGINE = l'adresse de la bêta et celle de la page de présentation, séparées par une virgule
    npx wrangler deploy                                                 # donne l'adresse https://monstres-malins-stats.<compte>.workers.dev
    ```
 3. Fabriquer la bêta : `node tools/build.mjs --vente --stats https://monstres-malins-stats.<compte>.workers.dev/`

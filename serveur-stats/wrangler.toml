@@ -9,7 +9,7 @@ workers_dev = true
 enabled = false
 
 [vars]
-# L'adresse où l'app de la bêta est publiée (seule autorisée à envoyer depuis un navigateur).
+# Les adresses autorisées à envoyer depuis un navigateur, séparées par des virgules : l'app de la bêta, la page de présentation (BIZ-07).
 ORIGINE = "https://A-REMPLACER.example"
 
 [[d1_databases]]
