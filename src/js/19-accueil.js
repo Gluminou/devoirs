@@ -74,19 +74,40 @@ function parentsPanel(){const d0=new Date();d0.setDate(d0.getDate()-6);const fro
 const ofN=(n,m)=>tt('{n} sur {m}',{n,m});
 // singular or plural: French says « 0 test », English « 0 tests » (pl(n, singular, plural), both written with tt)
 const pl=(n,one,many)=>(UIL==='fr'?n>1:n!==1)?many:one;
-// « Mes activités »: one tile per subject
-function actTiles(){const T=shown().map(k=>[k,...SECTIONS[k]]);return `<h2 class="homesect acts">${tt('Mes activités')}</h2><div class="tiles acts">
-  ${T.map(t=>`<button class="tile" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b><br><small>${esc(t[3])}</small></span></button>`).join('')}</div>`}
+// « Mes activités »: one tile per subject. Backlog ART-12 (Glums 2026-12-21): the icon and the subject's name only,
+// no « Exercice et test » under it. The new home (JEU-16) shows them under its tab, without the title.
+function actTiles(noTitle){const T=shown().map(k=>[k,...SECTIONS[k]]);return `${noTitle?'':`<h2 class="homesect acts">${tt('Mes activités')}</h2>`}<div class="tiles acts">
+  ${T.map(t=>`<button class="tile" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b></span></button>`).join('')}</div>`}
+/* Backlog JEU-16 (Glums' choice E, 2026-12-21): the greeting, then her character big and still in the middle (touching
+   her opens Mon personnage), then two tabs « Mes activités » / « Mes trésors » over pages that slide sideways: the
+   activities (3 columns on the iPad, 2 on a phone), then the eight collection tiles, all the same size (ART-11: 4
+   columns on the iPad; on a phone two pages of 4). Under the pages a big round yellow arrow that nudges, and dots.
+   In landscape, her character on the left and the pages on the right. The page she was on is kept while the app is
+   open (back from the wardrobe, she is still on her treasures). Espace parents unchanged, at the bottom. */
+const HARROW='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18 H26 V8 L44 24 L26 40 V30 H8 Z" fill="#fff" stroke="#2A2340" stroke-width="4" stroke-linejoin="round"/></svg>';
+let homePg=0;
+// the pages actually shown (2 on a large screen, 3 on a phone) and a way to slide to one of them, for the guided tour
+const homePages=()=>[...view().querySelectorAll('.hpage')].filter(x=>x.offsetParent);
+function homeTo(i,instant){const tr=view().querySelector('.htrack');if(!tr)return;const P=homePages();i=Math.max(0,Math.min(P.length-1,i));homePg=i;
+ tr.scrollTo({left:P[i]?P[i].offsetLeft-tr.offsetLeft:0,behavior:instant?'instant':'smooth'});homeMarks(i)}
+function homeMarks(i){const v=view(),n=homePages().length;v.querySelectorAll('.htabs button').forEach((b,k)=>b.setAttribute('aria-pressed',String((k===0)===(i===0))));
+ v.querySelectorAll('.hdots span').forEach((d,k)=>d.classList.toggle('on',k===i));const r=v.querySelector('.hgo.r'),l=v.querySelector('.hgo.l');if(r)r.classList.toggle('off',i>=n-1);if(l)l.classList.toggle('off',i===0)}
 function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  if(ftuePicking())return homePick(); // first launch, backlog PAR-08: until her first fight, only the activities
- const made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||childName();
- view().innerHTML=`${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small></p>`:''}
- <button class="moihero" data-go="#perso" aria-label="${esc(nm||tt('Mon personnage'))}"><span class="mhav mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="0 10 160 150"')}</span></button>
-  ${collTiles()}
-  ${actTiles()}
+ const made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||childName(),coll=collTiles();
+ view().innerHTML=`<div class="hwrap"><div class="hhero">${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small></p>`:''}
+ <button class="moihero" data-go="#perso" aria-label="${esc(nm||tt('Mon personnage'))}"><span class="mhav mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="0 10 160 150"')}</span></button></div>
+ <div class="hpanel"><div class="htabs"><button data-pg="0"><span class="ti">⚔️</span>${tt('Mes activités')}</button><button data-pg="1"><span class="ti">🎒</span>${tt('Mes trésors')}</button></div>
+  <div class="htrack"><section class="hpage">${actTiles(true)}</section><section class="hpage hp2">${coll}</section><section class="hpage hp3">${coll}</section></div>
+  <div class="hnav"><button class="hgo l" aria-label="${tt('Page précédente')}">${HARROW}</button><div class="hdots"><span></span><span></span><span class="d3"></span></div><button class="hgo r" aria-label="${tt('Page suivante')}">${HARROW}</button></div></div></div>
  <details class="results adult" id="suivihome"${store.get(SUIVI_K(),false)?' open':''}><summary><h2>👨‍👩‍👧 ${tt('Espace parents')}</h2><span class="fold">▾</span></summary>
   ${parentsPanel()}</div></details>`;
  fitBoxes(view());fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+ {const v=view(),tr=v.querySelector('.htrack'),cur=()=>{const P=homePages(),x=tr.scrollLeft;let best=0;P.forEach((p,k)=>{if(Math.abs(p.offsetLeft-tr.offsetLeft-x)<Math.abs(P[best].offsetLeft-tr.offsetLeft-x))best=k});return best};
+  tr.addEventListener('scroll',()=>{clearTimeout(tr._t);tr._t=setTimeout(()=>{homePg=cur();homeMarks(homePg)},60)},{passive:true});
+  v.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{sfx('pop');homeTo(+b.dataset.pg)});
+  v.querySelector('.hgo.r').onclick=()=>{sfx('pop');homeTo(cur()+1)};v.querySelector('.hgo.l').onclick=()=>{sfx('pop');homeTo(cur()-1)};
+  homeTo(Math.min(homePg,homePages().length-1),true)}
  view().querySelectorAll('[data-wake]').forEach(b=>b.onclick=()=>{store.set(b.dataset.wake,null);home()});
  view().querySelectorAll('[data-psort]').forEach(b=>b.onclick=()=>{store.set('devoirs-local.psort',b.dataset.psort);home()});
  {const r=$('vspd'),say=()=>speak(tt('Bonjour ! Voici la vitesse de la voix.'),UI_VOICE,.9);if(r){r.onchange=()=>{store.set(VSPD_K,Math.round(+r.value*10)/10);say()};$('vspdt').onclick=say}} // SON-07
@@ -94,4 +115,3 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  {const b=$('sbxbtn');if(b)b.onclick=()=>SBX?sbxQuit():sbxStart()}
  if(ftueNeeded()){ftueOpen();return}
  setTimeout(()=>{if(location.hash!==''&&location.hash!=='#')return;pendingReveals();homeTourMaybe()},700)}
-

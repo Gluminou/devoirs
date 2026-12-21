@@ -126,7 +126,10 @@ function ftueFirstFightDone(){if(!store.get('devoirs.ftuepick',false))return;sto
 // activities work. « Suivant » or a tap anywhere goes on; « Passer » stops. Once (devoirs.ftuehome); sentences are
 // fixed so that they can be recorded (guideSayAll).
 // PAR-14 (Glums 2026-12-21): « Moi » changes her name and her look, not the familiar nor the theme (their own tiles)
-const G_TOUR=[['#perso',tt('Voici ton personnage. Touche-le pour changer son nom, sa coiffure ou sa tenue.')],
+// JEU-16 (Glums 2026-12-21, new home E): the visit starts with the yellow arrow (Gribouille shows the swipe), the
+// treasures are shown on their page (the pages slide by themselves), and it ends back on the activities.
+const G_TOUR=[['swipe',tt('Glisse ton doigt vers la gauche, ou touche la flèche jaune, pour voir tes trésors !')],
+ ['#perso',tt('Voici ton personnage. Touche-le pour changer son nom, sa coiffure ou sa tenue.')],
  ['#garderobe',tt('Ta garde-robe : tous les habits que tu gagnes. Choisis ce que tu portes !')],
  ['#familiers',tt('Tes familiers : de petits compagnons qui te suivent partout.')],
  ['#bestiaire',tt('Ton bestiaire : tous les monstres que tu as battus.')],
@@ -137,7 +140,13 @@ const G_TOUR=[['#perso',tt('Voici ton personnage. Touche-le pour changer son nom
  ['#minijeux',tt('Tes mini-jeux : de petits jeux que tu débloques en gagnant des combats.')],
  ['acts',tt("Dans chaque matière : Exercices pour t'entraîner, Test pour combattre un monstre. Chaque victoire t'apporte un cadeau !")]];
 function homeTourMaybe(){if(!store.get('devoirs.ftuehome',false)||ftuePicking()||ftueNeeded()||battle||document.querySelector('.reveal,#gtour'))return;homeTour()}
-function homeTour(){const steps=G_TOUR.filter(([k])=>k==='acts'?document.querySelector('.tiles.acts'):document.querySelector(`.tiles.coll [data-go="${k}"]`));if(!steps.length)return;
+// the place a step lights: the activities, the yellow arrow, or a collection tile on the page where it is shown
+// (on a phone the treasures take two pages); the pages slide there first
+function tourSpot(k,slide){const pg=e=>{if(slide&&e&&typeof homeTo==='function'){const P=homePages(),i=P.indexOf(e.closest('.hpage'));if(i>=0)homeTo(i,true)}return e};
+ if(k==='acts')return pg(document.querySelector('.hpage .tiles.acts')||document.querySelector('.tiles.acts'));
+ if(k==='swipe'){const a=document.querySelector('.hgo.r');if(a&&slide)homeTo(0,true);return a&&a.offsetParent?a:null}
+ return pg([...document.querySelectorAll(`.tiles.coll [data-go="${k}"]`)].find(e=>e.offsetParent)||null)}
+function homeTour(){const steps=G_TOUR.filter(([k])=>tourSpot(k));if(!steps.length)return;
  store.set('devoirs.ftuehome',null);track('ftue_etape',{etape:'visite'});
  const el=document.createElement('div');el.id='gtour';el.className='gtour';el.setAttribute('role','dialog');el.setAttribute('aria-label',tt("Visite de l'accueil"));
  el.innerHTML=`<div class="gthole"></div><div class="gtbox"><div class="gtsay"></div><div class="row"><button class="btn" id="gtskip">${tt('Passer')}</button><button class="btn main big" id="gtnext"></button></div></div>`;
@@ -147,7 +156,7 @@ function homeTour(){const steps=G_TOUR.filter(([k])=>k==='acts'?document.querySe
   // Gribouille's box goes to the half of the screen the lit place leaves free
   el.classList.toggle('gttop',r.top+r.height/2>innerHeight/2)}
  function next(){if(++k>=steps.length)return end();sfx('pop');const [key,say]=steps[k];if(lit)lit.classList.remove('gtlit');
-  lit=key==='acts'?document.querySelector('.tiles.acts'):document.querySelector(`.tiles.coll [data-go="${key}"]`);lit.classList.add('gtlit');
+  lit=tourSpot(key,true);lit.classList.add('gtlit');
   const r=lit.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight*.55)scrollTo({top:scrollY+r.top-(innerHeight*.5-r.height)/2,behavior:'instant'});
   el.querySelector('.gtsay').innerHTML=guideHTML(say,k===steps.length-1?'cheer':'point');$('gtnext').textContent=k===steps.length-1?tt('À toi de jouer !'):tt('Suivant');
   requestAnimationFrame(place);[120,320,650].forEach(d=>setTimeout(place,d));hush();setTimeout(()=>{if(el.isConnected&&steps[k][1]===say)gSpeak(say)},G_IN)}
