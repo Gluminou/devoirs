@@ -23,11 +23,14 @@ function letterBoard(lang,onKey,onBack,onOk){const K=KEYS[lang],han=isHan(lang);
 /* Sessions of 15 numbers. In "my level" mode the range grows with her: after a session at 13/15 or more the
    next level opens, at 7/15 or less it goes back one. Numbers she got wrong come back in the next sessions
    (from the next day) until she writes them right. Parents can still pick the numbers themselves. */
-// Number ranges by level: 0-4 the CP (in words up to 50, 2025 programme), 5-11 the CE1 (up to 1000), 12-15 the CE2 (up to 10 000).
+// Number ranges by level: 0-4 the CP (in words up to 50, 2025 programme), 5-11 the CE1 (up to 1000), 12-14 the CE2 (up to 10 000).
 // 4.58 (Glums' cards): a subject can be finished. In words, after 1 000 the only new thing is « mille » / « thousand » (CE2):
 // French and English end at 9 999. Mandarin goes on to 99 999, because 万 (wàn) is a real new rule.
-const NLADDER=[[0,10],[0,16],[0,20],[0,30],[0,50],[0,69],[0,79],[0,100],[0,200],[0,300],[0,500],[0,1000],[0,2000],[0,9999]];
-const NZH=NLADDER.concat([[0,20000],[0,99999]]);
+// 4.104 (backlog CON-02): the CE2 had 2 levels with a jump from 2 000 to 9 999 (x5), Mandarin from 20 000 to 99 999 (x5).
+// Now 2 000, 5 000, 9 999 and Mandarin 25 000, 50 000, 99 999: never more than x2.5 from one level to the next.
+// The 3 languages share one unlock ladder (48): 15 + 15 + 18 levels = 48. More levels need more unlocks first.
+const NLADDER=[[0,10],[0,16],[0,20],[0,30],[0,50],[0,69],[0,79],[0,100],[0,200],[0,300],[0,500],[0,1000],[0,2000],[0,5000],[0,9999]];
+const NZH=NLADDER.concat([[0,25000],[0,50000],[0,99999]]);
 const nLad=lang=>/^zh/i.test(lang||'')?NZH:NLADDER;
 const nKey=l=>'devoirs.n.'+l, NMISS='devoirs.nmiss';
 // The numbers of a dictation monster: level L uses NLADDER[L] (the last range for the levels after it).

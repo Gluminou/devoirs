@@ -17,7 +17,8 @@
 window.I18N={
  lang:'fr',
  // A language shows « en préparation » in the language list until it is marked ready (when Glums validates it).
- ready:{en:false,zh:false},
+ // 4.104 (backlog LOC-04, Glums 21/12 12:35): English and Mandarin opened; Mandarin still awaits a native proofreader (LOC-05).
+ ready:{en:true,zh:true},
  en:{
   "La langue de l'app":"App language",
   "en préparation":"coming soon",
