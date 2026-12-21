@@ -1777,6 +1777,20 @@ window.I18N={
   "la couronne du roi":"the king's crown",
   "le blason":"the coat of arms",
   "le parchemin":"the scroll",
+  "Nombres en lettres":"Numbers in words",
+  "niveau {a} → {b}":"level {a} → {b}",
+  "Nouveau : {list}":"New: {list}",
+  "{n} réponse":"{n} answer",
+  "{n} réponses":"{n} answers",
+  "Voir le suivi":"See the progress",
+  "Rien à signaler : tout ce qui a été travaillé cette semaine dépasse 70 % de réussite.":"Nothing to report: everything practised this week is above 70 % success.",
+  "Pas encore assez de réponses cette semaine pour le dire.":"Not enough answers yet this week to tell.",
+  "Appris cette semaine":"Learned this week",
+  "Le plus travaillé":"Most practised",
+  "Point à travailler":"Point to work on",
+  "Pas de monstre battu cette semaine.":"No monster beaten this week.",
+  "Rien cette semaine.":"Nothing this week.",
+  "et {n} autres":"and {n} more"
  },
  zh:{
   "La langue de l'app":"应用语言",
@@ -3524,6 +3538,20 @@ window.I18N={
   "la couronne du roi":"国王的王冠",
   "le blason":"纹章",
   "le parchemin":"羊皮纸卷",
+  "Nombres en lettres":"数字的写法",
+  "niveau {a} → {b}":"等级 {a} → {b}",
+  "Nouveau : {list}":"新内容：{list}",
+  "{n} réponse":"{n}次回答",
+  "{n} réponses":"{n}次回答",
+  "Voir le suivi":"查看学习情况",
+  "Rien à signaler : tout ce qui a été travaillé cette semaine dépasse 70 % de réussite.":"一切正常：本周练习的内容正确率都超过70%。",
+  "Pas encore assez de réponses cette semaine pour le dire.":"本周回答还不够多，暂时无法判断。",
+  "Appris cette semaine":"本周学会的",
+  "Le plus travaillé":"练习最多的",
+  "Point à travailler":"需要加强的",
+  "Pas de monstre battu cette semaine.":"本周没有打败怪兽。",
+  "Rien cette semaine.":"本周还没有练习。",
+  "et {n} autres":"等{n}项"
  }
 };
 // Place names by geo.js id (4.82): [name, with its article, « of » form, plural verb (1), capital]. French comes from

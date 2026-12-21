@@ -1203,6 +1203,11 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 #pgate .pgmsg{margin:0;min-height:1.4em;color:var(--bad);font-size:15px}
 #pgate .pgbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 #pgate .shake{animation:albshake .45s ease-in-out}
+/* résumé de la semaine (PAR-03) */
+.pdig{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:8px;align-items:start}
+.pdig>div{background:var(--bg);border-radius:12px;padding:8px 12px;font-size:14px}
+.pdig .psub{margin:0 0 4px}.pdig p{margin:0}.pdig ul{margin:0;padding-left:18px}.pdig li{margin:2px 0}.pdig small{color:var(--muted)}
+.pdig .pdw.low{box-shadow:inset 0 0 0 2px var(--bad)}.pdig .btn{margin-top:6px;font-size:14px;padding:6px 12px}
 </style>
 </head>
 <body>
@@ -4835,7 +4840,7 @@ function parentsPanel(){const d0=new Date();d0.setDate(d0.getDate()-6);const fro
    return `<div class="prow pw">${subj(x.cat,x.lang)}<span class="pwd"><span>${esc(monsterName(x.c.L,x.cat,x.lang))}</span><small>${v.n>1?tt('{ok} / {n} exercices :',v):tt('{ok} / {n} exercice :',v)} ${x.c.ex.map(e=>esc(cdLabel(x.cat,e.id)[1])+(e.ok?' ✓':'')).join(', ')}</small></span><button class="btn" data-wake="${esc(cdKey(x.cat,x.lang))}">⏰ ${tt('Réveiller')}</button></div>`}).join('')}</div>`:''})(),
   (()=>{const l=runAll();return l.length?`<div class="cdpar"><p class="psub">⚔️ ${tt('Tests quittés avant la fin (ils reprennent là où elle les a laissés)')}</p>${l.map(x=>{const r=x.r,left=(r.p||0)+1,v={i:r.i,n:r.qs.length,ok:r.ok};
    return `<button class="prow pw" data-go="#suivi/${x.cat}${x.lang?'/'+x.lang:''}">${subj(x.cat,x.lang)}<span class="pwd"><span>${tt('niveau {L}',{L:r.L})} · ${pl(r.i,tt('{i} question sur {n}',v),tt('{i} questions sur {n}',v))}, ${r.ok>1?tt('{ok} justes',v):tt('{ok} juste',v)}</span><small>${tt('commencé {when}',{when:esc(whenText(r.d))})} · ${left>1?tt('quitté {k} fois',{k:left}):tt('quitté 1 fois')}</small></span><span></span></button>`}).join('')}</div>`:''})()].join('');
- return `<p class="psec">${tt('Ces 7 derniers jours')}</p>${week}
+ return `<p class="psec">${tt('Ces 7 derniers jours')}</p>${week}${weekDigest(cats,from,T)}
   <div class="psech"><p class="psec">${tt('Niveau par matière')}</p>${(()=>{const by=store.get('devoirs-local.psort','lvl');return `<div class="psort">${['lvl','cat'].map(k=>`<button class="chip" data-psort="${k}" aria-pressed="${(by==='lvl')===(k==='lvl')}">${k==='lvl'?tt('Niveau le plus haut'):tt('Par matière')}</button>`).join('')}</div>`})()}</div>
   ${(()=>{const by=store.get('devoirs-local.psort','lvl'),rows=Object.keys(CATS).filter(isShown).flatMap(c=>catLangs(c).map(l=>({c,l,L:level(c,l)})));
    // Glums (20 Dec 2026): highest level first by default; « Par matière » gives back the order of the tiles
@@ -5076,6 +5081,36 @@ function pgateAsk(then,cancel){
 // the Espace parents on the home page: opening it goes through the gate (closing never does)
 function pgateDetails(d){if(!d)return;const s=d.querySelector('summary');if(!s)return;
  s.addEventListener('click',e=>{if(d.open||pgateOk())return;e.preventDefault();pgateAsk(()=>{d.open=true})})}
+/* ---------- résumé de la semaine (backlog PAR-03, 2026-12-21) ---------- */
+/* Under the 3 numbers of « Ces 7 derniers jours »: what was learned (monsters beaten, level before and after, the
+   themes those levels opened), the most practised themes, and the one point to work on: the theme with the lowest
+   success rate this week among those with at least 8 answers this week, if it is under 70 %. Everything comes from the
+   per-day counts already kept for each theme (statOf(key).hist), Tests and exercises together. Lecture has no theme
+   counts: it only shows in « Appris cette semaine ». Function declarations only: the home page draws before this file runs. */
+function digThemes(cats){const out=[];
+ if(cats.includes('maths')){const seen=new Set();exList().forEach(e=>{if(seen.has(e.type))return;seen.add(e.type);out.push({c:'maths',title:e.title,key:mKey(e.type),first:firstLevel(e.type)})})}
+ if(cats.includes('geo'))[...new Set(geoAll().map(x=>x.kind))].forEach(k=>out.push({c:'geo',title:GKIND[k]?GKIND[k][0]:k,key:gKey(k),first:Math.min(...kindLevels(k))}));
+ if(cats.includes('science'))sThemes().forEach(t=>out.push({c:'science',title:t.title,key:sKey(t.id),first:(sLevels(t.id)[0]??0)}));
+ if(cats.includes('dictee'))catLangs('dictee').forEach(l=>out.push({c:'dictee',lang:l,title:tt('Nombres en lettres')+(l?' '+LANGS[l].flag:''),key:nKey(l)}));
+ return out}
+function weekDigest(cats,from,T){
+ const unit=(c,l)=>`${CATS[c].icon} ${esc(CATS[c].name)}${l?' '+LANGS[l].flag:''}`;
+ // learned: per subject (per language for the dictation and Lecture), monsters beaten this week and what they opened
+ const th=digThemes(cats),learned=[];
+ cats.forEach(c=>catLangs(c).forEach(l=>{const w=T.filter(x=>x.a===c&&x.win&&(!l||x.lang===l)).length;if(!w)return;
+  const L=level(c,l),L0=Math.max(0,L-w),nw=th.filter(t=>t.c===c&&t.first!=null&&t.first>L0&&t.first<=L).map(t=>esc(t.title));
+  learned.push(`<li>${unit(c,l)} : ${pl(w,tt('{n} monstre battu',{n:w}),tt('{n} monstres battus',{n:w}))}, ${tt('niveau {a} → {b}',{a:L0,b:L})}${nw.length?`<br><small>${tt('Nouveau : {list}',{list:nw.slice(0,4).join(', ')+(nw.length>4?', '+tt('et {n} autres',{n:nw.length-4}):'')})}</small>`:''}</li>`)}));
+ // practised: answers and success per theme this week
+ const wk=th.map(t=>{const h=statOf(t.key).hist.filter(x=>x.id>=from);return {...t,n:h.reduce((a,x)=>a+x.t,0),ok:h.reduce((a,x)=>a+x.ok,0)}}).filter(t=>t.n>0);
+ const line=t=>`${CATS[t.c].icon} ${esc(t.title)} : ${pl(t.n,tt('{n} réponse',{n:t.n}),tt('{n} réponses',{n:t.n}))}, ${pct(t.ok/t.n).replace(' ','\u00a0')}`;
+ const most=[...wk].sort((a,b)=>b.n-a.n).slice(0,3);
+ const enough=wk.filter(t=>t.n>=8),low=enough.filter(t=>t.ok/t.n<.7).sort((a,b)=>a.ok/a.n-b.ok/b.n||b.n-a.n)[0];
+ const work=low?`<p>${line(low)}</p><button class="btn" data-go="#suivi/${low.c}${low.lang?'/'+low.lang:''}">📊 ${tt('Voir le suivi')}</button>`
+  :`<p>${enough.length?tt('Rien à signaler : tout ce qui a été travaillé cette semaine dépasse 70 % de réussite.'):tt('Pas encore assez de réponses cette semaine pour le dire.')}</p>`;
+ return `<div class="pdig">
+  <div><p class="psub">🎓 ${tt('Appris cette semaine')}</p>${learned.length?`<ul>${learned.join('')}</ul>`:`<p>${tt('Pas de monstre battu cette semaine.')}</p>`}</div>
+  <div><p class="psub">💪 ${tt('Le plus travaillé')}</p>${most.length?`<ul>${most.map(t=>`<li>${line(t)}</li>`).join('')}</ul>`:`<p>${tt('Rien cette semaine.')}</p>`}</div>
+  <div class="pdw${low?' low':''}"><p class="psub">🎯 ${tt('Point à travailler')}</p>${work}</div></div>`}
 /* ---------- first launch (FTUE), Glums 2026-12-20 ---------- */
 /* Only for a brand-new profile (ftueNeeded()): never for Chloé. Parent first (the child's first name, class and
    dictation languages), then the guide mascot introduces itself to the child, who makes a character in a few taps;
