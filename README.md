@@ -14,6 +14,8 @@ Depuis le 21 décembre 2026 (backlog TEC-04), `index.html` est **fabriqué** : s
 
 Les fichiers de `src/js/` s'exécutent comme un seul script, dans l'ordre : une déclaration `function` est visible partout, mais du code qui s'exécute au chargement ne peut utiliser qu'un `const` ou un `let` déclaré plus haut. Un nouveau fichier s'ajoute par une ligne `@@include` dans `src/index.html`, à sa place. En cas de conflit git sur `index.html`, garder n'importe quelle version puis relancer `node tools/build.mjs`.
 
+**Version vendue (backlog PAR-18).** La page Admin (`src/js/26-admin.js` : « Rejouer le premier lancement », ouverte par le lien « 🛠 Admin » du pied de page, derrière la roue) est incluse par une ligne `@@include-admin` au lieu de `@@include`. `node tools/build.mjs --vente` saute ces lignes : la version commercialisée n'a ni la page ni le lien. Tout futur outil de fabrication va dans ce fichier (ou un autre fichier inclus par `@@include-admin`). Le lien passe par `window.APP_FOOTER_LINKS`, un emplacement du pied de page commun (app-common `updates.js`) vide par défaut dans les autres apps.
+
 ## Hors ligne et polices (4.103)
 
 - `sw.js` (service worker) garde une copie de la page, des scripts, des polices, et des dessins et voix déjà vus :
