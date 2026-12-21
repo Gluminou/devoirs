@@ -114,12 +114,16 @@ const GAPSLOTS=new Set(['back','body','neck','robe']);
 // little by the explorer and propeller hats): item/<k>-cut-<haircut>.webp erases them (made by tools/cut-courte.py)
 const CUTH={"maths-e1":["brosse","meche"],"geo-e2":["brosse","meche"],"science-e5":["brosse","meche"]};
 const cutsOf=(worn,h)=>worn.flatMap(it=>[...(it.cut?[`art/perso/${it.s?'s/':''}item/${it.k}-cut.webp?v=${PERSO_V}`]:[]),...((CUTH[it.k]||[]).includes(h)?[`art/perso/item/${it.k}-cut-${h}.webp?v=${PERSO_V}`]:[])]);
+const SUIT='science-r2';
 async function paintIt(g,it,tag,a,h){const L=itemLayers(it,tag,a),q=h===GAPQ;if(!(GAPSLOTS.has(it.slot)&&(GAP.includes(h)||q)))return paint(g,L);
  if(tag==='under'&&GAPFILL.has(it.k))return paint(g,L.map(([src,col])=>[src.replace('-under-fixed.webp',`-under-fixed-${q?'q':'g'}.webp`),col]));
  const c=canvas(),cg=c.getContext('2d');await paint(cg,L);cg.globalCompositeOperation='destination-out';cg.drawImage(await pic(`art/perso/${q?'gap-queue':'headgap'}.webp?v=${PERSO_V}`),0,0,CW,CH);g.drawImage(c,0,0)}
 async function compose(a,h,worn,faces,flat){a={...a,robeOn:robeOn(worn)};
  const B=k=>`art/perso/${BD(a)}${h}-${k}.webp?v=${PERSO_V}`,PT=k=>`art/perso/${BD(a)}patch-${k}.webp?v=${PERSO_V}`;
- const [mL,mR]=await Promise.all(['l','r'].map(s=>pic(`art/perso/${BD(a)}arm-${s}.webp?v=${PERSO_V}`)));
+ // ART-03: in the space suit the whole long sleeve turns with the arm (its own arm masks, from the shoulder seam), and
+ // the suit's shoulders are closed underneath (patch cut from a Nano Banana 3 edit of the suit without arms)
+ const suit=worn.some(it=>it.k===SUIT&&!it.s),SA=k=>`art/perso/item/${SUIT}-${k}.webp?v=${PERSO_V}`;
+ const [mL,mR]=await Promise.all(['l','r'].map(s=>pic(suit?SA('arm-'+s):`art/perso/${BD(a)}arm-${s}.webp?v=${PERSO_V}`)));
  // her whole figure, with holes where an item hides part of her (a hand closing on a wand)
  const full=canvas(),fg=full.getContext('2d');
  await paint(fg,[[B('skin'),a.skin],[B('hair'),a.hairColor],[B('dress'),a.outfit],[B('fixed')],[B('light')]]);
@@ -128,7 +132,8 @@ async function compose(a,h,worn,faces,flat){a={...a,robeOn:robeOn(worn)};
   for(const sl of ORDER)for(const it of worn.filter(it=>it.slot===sl))await paintIt(g,it,'over',a,h);return [await blob(ring(c,c))]}
  // the body without its arms, sleeves closed
  const body=canvas(),bg=body.getContext('2d');bg.drawImage(full,0,0);bg.globalCompositeOperation='destination-out';bg.drawImage(mL,0,0,CW,CH);bg.drawImage(mR,0,0,CW,CH);bg.globalCompositeOperation='source-over';
- await paint(bg,[...(h==='long'?[[PT('hair'),a.hairColor]]:[]),[PT('fixed')],[PT('light')]]);
+ if(suit)await paint(bg,[...(h==='long'?[[SA('patch-hair'),a.hairColor]]:[]),[SA('patch-fixed')]]);
+ else await paint(bg,[...(h==='long'?[[PT('hair'),a.hairColor]]:[]),[PT('fixed')],[PT('light')]]);
  // items: under the body, over it (per face), in each hand
  const under=canvas(),ug=under.getContext('2d');for(const it of worn)await paintIt(ug,it,'under',a,h);
  const over=async face=>{const c=canvas(),g=c.getContext('2d');
@@ -162,7 +167,7 @@ const lookImgs=(urls,faces)=>{const {x,y,w,h:hh}=PERSO,im=u=>`<image href="${u}"
 const itemOf=(a,n)=>(BD(a)&&ITEMS2S[n])||ITEMS2[n];
 function avatarImg(a,p){const id='nl'+(++uid),h=HAIRS.includes(a.hair)?a.hair:'long',I=k=>`art/perso/${BD(a)}${h}-${k}.webp?v=${PERSO_V}`,{x,y,w,h:hh}=PERSO;
  const worn=(p.names||[]).map(n=>itemOf(a,n)).filter(Boolean),faces=['happy','sad'].map(e=>ITEMS2['@'+e]).filter(Boolean);
- const L=look(a,h,worn,faces),cls=worn.some(it=>it.k==='science-r2')?'av nl still':'av nl'; // ART-03: the space suit's long sleeves would tear when the arms turn, so they stay down
+ const L=look(a,h,worn,faces),cls=worn.some(it=>it.k===SUIT)?(BD(a)?'av nl still':'av nl suit'):'av nl'; // ART-03: the suit's sleeves turn at the shoulder seam (.suit pivots); the boy's suit is not cut that way yet, his arms stay down
  const spk=`<g class="spk h"><path d="M10 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#F2A900"/></g>
  <g class="spk h"><path d="M106 26l2.4 5.6 5.6 2.4-5.6 2.4-2.4 5.6-2.4-5.6-5.6-2.4 5.6-2.4z" fill="#FF7FA3"/></g>
  <g class="spk h"><path d="M110 78l2 4.6 4.6 2-4.6 2-2 4.6-2-4.6-4.6-2 4.6-2z" fill="#4CC488"/></g>`;
