@@ -72,6 +72,11 @@ jobs:
       - name: Le profil d'essai ne touche pas à sa progression
         run: node tools/check-sandbox.mjs
 
+      # Journal d'usage, étape 1 (Glums, 21 décembre 2026) : les événements restent sur l'appareil, anonymes, limités à
+      # la liste TRACK ; rien n'est envoyé, rien n'est écrit dans les clés synchronisées.
+      - name: Le journal d'usage reste anonyme et local
+        run: node tools/check-track.mjs
+
       # Syntaxe de tous les .js et .json, concordance entre la version
       # embarquée et version.json, puis chargement réel de index.html dans
       # Chromium : toute exception JavaScript ou tout fichier du dépôt

@@ -1086,6 +1086,51 @@ I18N.lang=UIL;document.documentElement.lang=UIL==='zh'?'zh-Hans':UIL==='en'?'en-
 // content.json › i18n.<lang> (keyed by the French text, like i18n.js), then in i18n.js, else keeps the French.
 const tc=x=>{if(UIL==='fr'||x==null||x==='')return x;const c=((C||{}).i18n||{})[UIL]||{},d=(window.I18N||{})[UIL]||{},k=String(x);return typeof c[k]==='string'&&c[k]?c[k]:typeof d[k]==='string'&&d[k]?d[k]:x};
 const uiDone=l=>l==='fr'||!!((window.I18N||{}).ready||{})[l];
+/* Usage journal (Glums 2026-12-21, Claude Doc « Monstres Malins : statistiques d'usage après la sortie »). Step 1 of 3:
+   events are only written on this device (devoirs-local.track, never synced, never sent); a hidden page of the
+   Espace parents (#journal) shows them. Later steps: a beta sends them to our own small server, then the public release.
+   Rules of the Doc: no first name, character name, typed text, voice, photo, key, IP or device id in an event; only the
+   events and fields listed in TRACK (anything else is dropped), short values. A random id per install, renewed every
+   13 months, only counts returns. The parents' switch on that page stops all writing. The test profile of « Rejouer le
+   premier lancement » is written too, marked x:1, so the first launch can be checked (tools/check-track.mjs). */
+const TRACK={
+ session_debut:['v','app','j'],      // app opened (or back after 30 min): version, tablette|telephone|ordinateur, days since install
+ arriere_plan:[],                    // app hidden (end of a session, unless it comes back within 30 min)
+ ecran:['p','d'],                    // a screen: first part of the address (accueil, maths, garderobe, suivi...), then the next one
+ ftue_etape:['etape'],               // first launch: debut, reprise_enfant, parent_ok, enfant, perso, fini
+ essai_debut:['c','l','n'],essai_fin:['c','l','n','ok','q'],essai_quitte:['c','l','n'],  // trial (placement) fight
+ test_debut:['c','l','n'],test_reprise:['c','l','n','p'],test_quitte:['c','l','n'],
+ test_fin:['c','l','n','r','ok','q','p','z'],   // r gagne|fui, z 1 when the monster falls asleep
+ exercice_fin:['c','l','ok','q','sec'],
+ reponse:['c','k','r','sec','m'],    // one answer: question key (no text), r 1|0, seconds, m test|ex
+ deblocage_vu:['c','v','type'],      // unlock reveal: victory number, kind
+ theme_choisi:['c','i'],familier_choisi:['c','i'],familier_touche:['c','i'],
+ erreur_js:['m','f','ln'],           // a JavaScript error: message (80 characters), file, line
+ echec_synchro:['code']};
+const TRK_K='devoirs-local.track',TRK_ID='devoirs-local.track.id',TRK_SES='devoirs-local.track.ses',TRK_OFF='devoirs-local.track.off',TRK_MAX=1500,TRK_GAP=30*60e3,TRK_RENEW=395*864e5;
+const trackOn=()=>localStorage.getItem(TRK_OFF)!=='1';
+const trkGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+const trkSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const trkRnd=n=>{const a=new Uint8Array(n);(window.crypto||{getRandomValues:x=>x.map(()=>Math.random()*256|0)}).getRandomValues(a);return Array.from(a,b=>b.toString(16).padStart(2,'0')).join('')};
+let trkReady=false,trkHash=null;const trkQ=[];
+function trkDevice(){const w=Math.min(screen.width,screen.height),touch=navigator.maxTouchPoints>0;return !touch?'ordinateur':w>=600?'tablette':'telephone'}
+function trkClean(e,p){const o={};(TRACK[e]||[]).filter(f=>!['t','s','e','x'].includes(f)).forEach(f=>{const v=p&&p[f];if(v==null||v==='')return;
+ o[f]=typeof v==='number'?Math.round(v*10)/10:typeof v==='boolean'?(v?1:0):String(v).slice(0,f==='m'?80:40)});return o}
+function trkWrite(e,p,t){if(!trackOn())return;const now=t||Date.now();
+ let id=trkGet(TRK_ID,null);if(!id||!id.id||now-id.at>TRK_RENEW){id={id:trkRnd(8),at:now};trkSet(TRK_ID,id)}
+ let s=trkGet(TRK_SES,null);const l=trkGet(TRK_K,[]);const push=(ev,pp,tt)=>l.push(Object.assign({t:Math.round(tt/1000),s:s.id,e:ev},trkClean(ev,pp),SBX?{x:1}:{}));
+ if(!s||!s.id||now-s.last>TRK_GAP){s={id:trkRnd(4),last:now};let v='';try{v=APP_RELEASE}catch(x){}
+  push('session_debut',{v,app:trkDevice(),j:Math.floor((now-id.at)/864e5)},now)}
+ if(e!=='session_debut')push(e,p,now);s.last=now;trkSet(TRK_SES,s);trkSet(TRK_K,l.slice(-TRK_MAX))}
+// Write one event of TRACK (unknown names and fields are dropped). Before the page has finished loading, events wait.
+function track(e,p){try{if(!TRACK[e])return;if(!trkReady){trkQ.push([e,p,Date.now()]);return}trkWrite(e,p)}catch(x){}}
+function trackBoot(){if(trkReady)return;trkReady=true;trkQ.splice(0).forEach(([e,p,t])=>{try{trkWrite(e,p,t)}catch(x){}})}
+let trkErrs=0;// at most 20 JavaScript errors per page load, so a broken loop cannot fill the journal
+window.addEventListener('error',ev=>++trkErrs<=20&&track('erreur_js',{m:ev.message,f:String(ev.filename||'').split('/').pop().split('?')[0],ln:ev.lineno}));
+window.addEventListener('unhandledrejection',ev=>++trkErrs<=20&&track('erreur_js',{m:'promesse : '+String(ev.reason&&ev.reason.message||ev.reason||'')}));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')track('arriere_plan')});
+// only the HTTP status: the message names the private repo, so its owner
+window.addEventListener('appsyncstatus',ev=>{const i=ev.detail||{};if(i.state==='err'){const m=/\b[1-5]\d\d\b/.exec(String(i.message||''));track('echec_synchro',{code:m?m[0]:'err'})}});
 // Her real progression as it was when the page opened, before any migration: what an automatic backup saves.
 const BOOT_SNAP=SBX?null:(()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('devoirs.')===0)o[k]=localStorage.getItem(k)}}catch(e){}return o})();
 /* First launch (FTUE, to be designed with Glums step by step): it is for a profile that was never used. A profile with
@@ -1347,13 +1392,14 @@ const shown=()=>{const l=shown0();return window.LECT&&LECT.on()&&!l.includes('le
 const shown0=()=>{const base=Array.isArray(C.sections)?C.sections.filter(k=>SECTIONS[k]):Object.keys(SECTIONS),p=store.get('devoirs.subjects',null);
  if(!Array.isArray(p))return base;const l=base.filter(k=>!SUBJECTS.includes(k)||p.includes(k));return l.some(k=>SUBJECTS.includes(k))?l:base};
 const isShown=k=>shown().includes(k);
-function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;battle=null;arenaStop();
+function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;if(battle&&!battle.dead)track(battle.trial?'essai_quitte':'test_quitte',{c:battle.cat,l:battle.lang,n:battle.L});battle=null;arenaStop();
  const [a,b,c]=location.hash.replace(/^#/,'').split('/').map(decodeURIComponent);
+ if(location.hash!==trkHash){trkHash=location.hash;track('ecran',{p:a||'accueil',d:b})}
  window.scrollTo(0,0);
  // the sync and version footer only on the home page
  document.body.classList.toggle('inside',!!a&&a!=='');
  // no little corner character where she is already large (the home page, Mon personnage, the category pages) nor on the parents' pages
- document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||(!!CATS[a]&&!b)||['suivi','progres','parents','voix','envoyer','sauvegardes','matieres'].includes(a));
+ document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||(!!CATS[a]&&!b)||['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','journal'].includes(a));
  applyTheme();
  if(SECTIONS[a]&&!isShown(a))return home();
  // her character in the corner wears the equipment of the category on screen
@@ -1376,6 +1422,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  else if(a==='voix')voiceSettings();
  else if(a==='sauvegardes')backupsScreen();
  else if(a==='matieres')subjectsScreen();
+ else if(a==='journal')journalScreen();
  else{document.body.classList.remove('inside');home()}}
 window.addEventListener('hashchange',route);
 
@@ -1499,8 +1546,8 @@ const ELOG='devoirs.errlog', SLOG='devoirs.sessions';
 function logError(a,th,q,you,good,test){const l=store.get(ELOG,[]);l.push({id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:today(),a,th:String(th||''),q:String(q||'').slice(0,140),you:String(you==null?'':you).slice(0,80),good:String(good==null?'':good).slice(0,120),m:test?'test':'ex'});store.set(ELOG,l.slice(-200))}
 // time: each answer counts the time since the previous one (or the start), at most 90 seconds
 let tickAt=0;const tickStart=()=>{tickAt=Date.now()};
-function tick(){const now=Date.now(),sec=tickAt?Math.min(90,Math.round((now-tickAt)/1000)):0;tickAt=now;return sec}
-function sessionDone(a,test,n,ok,sec,lang){if(!n)return;const l=store.get(SLOG,[]);l.push(Object.assign({id:'s'+Date.now().toString(36),d:today(),a,m:test?'test':'ex',n,ok,sec},lang?{lang}:{}));store.set(SLOG,l.slice(-500))}
+let tickLast=0;function tick(){const now=Date.now(),sec=tickAt?Math.min(90,Math.round((now-tickAt)/1000)):0;tickAt=now;tickLast=sec;return sec}
+function sessionDone(a,test,n,ok,sec,lang){if(!n)return;if(!test)track('exercice_fin',{c:a,l:lang,ok,q:n,sec});const l=store.get(SLOG,[]);l.push(Object.assign({id:'s'+Date.now().toString(36),d:today(),a,m:test?'test':'ex',n,ok,sec},lang?{lang}:{}));store.set(SLOG,l.slice(-500))}
 function missAdd(key,id,item){const l=store.get(key,[]);const e=l.find(x=>x.id===id);
  if(e){e.fixed=false;e.due=tomorrow();e.n=(e.n||1)+1}else l.push(Object.assign({id,due:tomorrow(),n:1,fixed:false},item));
  const open=l.filter(x=>!x.fixed),done=l.filter(x=>x.fixed);store.set(key,open.slice(-60).concat(done.slice(-30)))}
@@ -1826,7 +1873,7 @@ const PET_FX={
    F.querySelectorAll('.sk').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.2,transform:`scale(${a})`,opacity:1},{transform:`translate(${(j-2.5)*5}px,-4px) scale(${2*a})`,opacity:0}],{duration:800,delay:1050+j*40}));
    F.querySelectorAll('.st').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.25,transform:`translate(${Math.cos(j*.9)*16*a}px,${Math.sin(j*.9)*16*a}px) scale(${a}) rotate(90deg)`,opacity:1},{transform:`translate(${Math.cos(j*.9)*24*a}px,${Math.sin(j*.9)*24*a+8}px) scale(.4) rotate(200deg)`,opacity:0}],{duration:900,delay:1650}));
    S('pet-tick',0);S('pet-tick',300);S('pet-tick',600);S('pet-rocket',1050);S('pet-chime',1650);S('pet-thud',2600)}}};
-function petReact(g){if(g.classList.contains('preacting'))return;const [cat,i,st]=(g.dataset.p||'').split(':'),R=PET_FX[cat+':'+i],P=g.querySelector('.preact');if(!R||!P||!P.animate)return;
+function petReact(g){if(g.classList.contains('preacting'))return;const [cat,i,st]=(g.dataset.p||'').split(':'),R=PET_FX[cat+':'+i],P=g.querySelector('.preact');if(!R||!P||!P.animate)return;track('familier_touche',{c:cat,i:+i});
  const a=+st>1?1.5:1,fx=document.createElementNS('http://www.w3.org/2000/svg','g');fx.setAttribute('class','pfx');fx.innerHTML=R.fx(a);{const sh=newLook()&&NL.fxShift&&NL.fxShift[cat+':'+i];if(sh)fx.setAttribute('transform',`translate(${sh[0]*a} ${sh[1]*a})`)}g.appendChild(fx);g.classList.add('preacting');
  const anims=[],timers=[],still=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const W=(el,kf,o)=>{if(!el)return;o=Object.assign({fill:'both',easing:'ease-in-out'},o);if(o.origin){el.style.transformOrigin=o.origin;delete o.origin}if(still)o.duration=Math.min(o.duration,300);anims.push(el.animate(kf,o))};
@@ -2692,7 +2739,7 @@ function testIntro(cat,lang,L,start,extra,resume){arenaStop();battle=null;if(pla
  view().innerHTML=`<div class="intro"><div class="duel"><div class="mascot m-wave">${avatarSVG(cat)}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
   <h2>Niveau ${L} : ${esc(monsterName(L,cat,lang))}</h2><p>Chaque bonne réponse lui enlève des points de vie. Il faut ${hitsToWin(L)} bonnes réponses sur ${TEST_N} pour le battre.</p>${L>=levelsOf(cat,lang)?'<p class="heard">🏆 Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.</p>':''}${extra||''}
   <div class="row"><button class="btn main big" id="fight">⚔️ Combattre !</button></div></div>`;
- $('fight').onclick=()=>{arenaStart(cat,L,lang);start()}}
+ $('fight').onclick=()=>{arenaStart(cat,L,lang);track('test_debut',{c:cat,l:lang,n:L});start()}}
 // The Test page while a fight is unfinished: only "resume", with the monster's life where she left it.
 function runIntro(cat,lang,L,run,resume,extra){const n=monsterName(L,cat,lang),left=run.qs.length-run.i;
  view().innerHTML=`<div class="intro"><div class="duel"><div class="mascot m-wave">${avatarSVG(cat)}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
@@ -2700,7 +2747,7 @@ function runIntro(cat,lang,L,run,resume,extra){const n=monsterName(L,cat,lang),l
   <div class="hp runhp"><i style="width:${Math.round(100*run.hp/run.max)}%"></i><span>${run.hp} / ${run.max}</span></div>${extra||''}
   <div class="row"><button class="btn main big" id="fight">⚔️ Reprendre le combat</button></div></div>`;
  setTimeout(()=>{if($('fight'))speak(`Ton combat contre ${n} n'est pas fini. On le reprend !`,'fr-FR',.9)},300);
- $('fight').onclick=()=>{const r=runGet(cat,lang);if(!r)return route();r.p=(r.p||0)+1;runSave(r);arenaStart(cat,L,lang);resume(r)}}
+ $('fight').onclick=()=>{const r=runGet(cat,lang);if(!r)return route();r.p=(r.p||0)+1;runSave(r);arenaStart(cat,L,lang);track('test_reprise',{c:cat,l:lang,n:L,p:r.p});resume(r)}}
 function arenaHTML(cat,L,lang){const hits=hitsToWin(L),dmg=5+5*L;battle={cat,L,lang,hits,dmg,max:hits*dmg,hp:hits*dmg,dead:false};
  // the monster's name and life bar across the top, centred; below, her and the monster face to face
  return `<div class="arena" id="arena"><div class="atop"><div class="fname">Niveau ${L} · ${esc(monsterName(L,cat,lang))}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${battle.hp} / ${battle.max}</span></div></div>
@@ -2735,7 +2782,7 @@ function pendingReveals(){if(battle||$('reveal'))return;
  const q=store.get('devoirs.show',null)||[];if(q.length){const [c,v]=q[0];store.set('devoirs.show',q.slice(1));if(CATS[c]&&rewardOf(c,v)){window._afterReveal=pendingReveals;gearReveal(c,v);return}return pendingReveals()}
  for(const c of Object.keys(CATS).filter(isShown)){const w=wins(c),s=+store.get('devoirs.seen.'+c,w);
   if(w>s){store.set('devoirs.seen.'+c,s+1);if(rewardOf(c,s+1)){window._afterReveal=pendingReveals;gearReveal(c,s+1);return}}}}
-function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;
+function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;track('deblocage_vu',{c:cat,v,type:r.kind});
  // her first familiar follows her straight away; the next ones, if she says so
  let auto=false;if(r.kind==='pet'&&store.get('devoirs.pet',null)==null&&!myPet()){store.set('devoirs.pet',{cat,i:r.j});auto=true;companionCat=undefined;companion(cat)}const old=$('reveal');if(old)old.remove();const rare=r.rare===3,T=rare?3.2:r.kind==='grow'?2.6:1.9;
  const el=document.createElement('div');el.className='reveal k-'+r.kind+(rare?' rare':'');el.id='reveal';el.style.setProperty('--t',T+'s');el.setAttribute('role','dialog');el.setAttribute('aria-label',r.title);
@@ -2775,14 +2822,14 @@ function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;
  if(r.kind==='theme')at(T+.2,()=>{if(!el.isConnected)return;window.themePreview={cat,i:r.j};applyTheme();el.classList.add('live');
   setTimeout(()=>{themeVisitor(true);themeBurst(innerWidth/2,innerHeight*.35,22)},500);setTimeout(()=>themeBurst(innerWidth*.25,innerHeight*.6,14),1100);setTimeout(()=>themeBurst(innerWidth*.75,innerHeight*.6,14),1500)});
  const close=()=>{setTimeout(()=>guideNovelty(r.kind),700);if(window.themePreview){window.themePreview=null;applyTheme()}el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);if(window._afterReveal){const f=window._afterReveal;window._afterReveal=null;setTimeout(f,450)}};
- if($('rtry'))$('rtry').onclick=()=>{if(r.kind==='sticker'||r.kind==='decor'){window._afterReveal=null;close();go('#album');return}if(r.kind==='theme'){store.set('devoirs.theme',{cat,i:r.j});applyTheme()}else{store.set('devoirs.pet',{cat,i:r.j});companionCat=undefined;companion(cat)}close()};
+ if($('rtry'))$('rtry').onclick=()=>{if(r.kind==='sticker'||r.kind==='decor'){window._afterReveal=null;close();go('#album');return}if(r.kind==='theme'){store.set('devoirs.theme',{cat,i:r.j});track('theme_choisi',{c:cat,i:r.j});applyTheme()}else{store.set('devoirs.pet',{cat,i:r.j});companionCat=undefined;companion(cat)}close()};
  $('rok').onclick=close}
 // Called when a Test ends: next level if the monster fell, a line in the results either way.
 function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return trialEnd(ok,n,extra);const b=battle;battle=null;arenaStop();if(b&&b.lang)lang=b.lang;const win=b&&b.dead,cat=b?b.cat:'maths',L=b?b.L:0,pauses=b&&b.run?b.run.p||0:0;
  if(b)runClear(cat,lang); // the Test is over: the next one is a new one
  const before=wins(cat);if(win)store.set(lvlKey(cat,lang),L+1);const cd=!win&&b?cdStart(b):null;const after=wins(cat);let rw=after>before?rewardOf(cat,after):null;
  if(after>before)store.set('devoirs.seen.'+cat,after); // the last victory whose unlock she has seen
- testDone(cat,ok,n,lang,L,win,pauses);sfx(win?'victory':'flee');mascot(win?'party':'wave');if(rw)setTimeout(()=>{window._afterReveal=()=>{const g=$('endgear');if(g)g.style.visibility=''};gearReveal(cat,after)},900); // the unlock card under the victory waits for the reveal, so it is not seen twice
+ testDone(cat,ok,n,lang,L,win,pauses);track('test_fin',{c:cat,l:lang,n:L,r:win?'gagne':'fui',ok,q:n,p:pauses,z:!!cd});sfx(win?'victory':'flee');mascot(win?'party':'wave');if(rw)setTimeout(()=>{window._afterReveal=()=>{const g=$('endgear');if(g)g.style.visibility=''};gearReveal(cat,after)},900); // the unlock card under the victory waits for the reveal, so it is not seen twice
  view().innerHTML=`<div class="party end">${win?`<div class="ko-mon">${monsterSVG(L,cat,lang)}</div><h2>Victoire !</h2><p>Tu as battu ${esc(monsterName(L,cat,lang))}, le monstre du niveau ${L}.</p>`
    :`<div class="flee-mon">${monsterSVG(L,cat,lang)}</div><h2>Il s'est enfui !</h2><p>${esc(monsterName(L,cat,lang))} avait encore ${b?b.hp:0} points de vie.${cd?` Il va faire la sieste. Pour le réveiller, réussis ${cd.ex.length>1?'ces exercices':'cet exercice'}, puis tu pourras le combattre :</p>${cdList(cat,cd)}`:' Il reviendra au prochain test : tu vas l\'avoir !</p>'}`}
   <div class="score">${ok} sur ${n}</div>
@@ -2863,7 +2910,7 @@ function dicteeRound(lang,range,N,pen,exJ,run){
  const box=()=>$('ans')||$('pen');
  function check(){if(locked){next();return}if(pen)typed=$('pen').value;if(!typed.trim())return;const n=qs[i];let right;
   try{right=NumWords.accepts(n,lang,typed)}catch(e){$('fb').innerHTML='<div class="heard">Petit souci, l\'app se recharge.</div>';setTimeout(()=>location.reload(),1200);return}
-  locked=true;log.push({n,typed,right});if(right)ok++;beep(right);secs+=tick();
+  locked=true;log.push({n,typed,right});if(right)ok++;beep(right);secs+=tick();track('reponse',{c:'dictee',k:lang+':'+n,r:right,sec:tickLast,m:auto?'test':'ex'});
   if(!right)logError('dictee',langTitle(lang),'Écrire '+n+' en lettres',typed,words(n),auto);
   if(auto){record(nKey(lang),right);const mid=lang+':'+n;if(right)missFix(NMISS,mid);else missAdd(NMISS,mid,{lang,n});right?battleHit():battleMiss(lang);runTick(R,i+1,ok,log.map(x=>x.right?'1':'0').join(''),secs,{log})}
   const d=view().querySelectorAll('.dot')[i];if(d)d.classList.add(right?'ok':'no');
@@ -3175,7 +3222,7 @@ function runMaths(E,qs,test,run){if(test&&!run)battleFit(qs.length);
   view().querySelectorAll('.purse button').forEach(b=>b.onclick=()=>{if(locked)return;const j=+b.dataset.j;sel.has(j)?sel.delete(j):sel.add(j);b.setAttribute('aria-pressed',sel.has(j))});
   $('mok').onclick=()=>{if(locked){next();return}if(!sel.size)return;answer(sum())}};
  function answer(v){if(locked){next();return}if(v===''||v==null)return;locked=true;const q=qs[i],right=String(v)===String(q.a);
-  res[i]=right;if(right)ok++;beep(right);secs+=tick();
+  res[i]=right;if(right)ok++;beep(right);secs+=tick();track('reponse',{c:'maths',k:qKey(q),r:right,sec:tickLast,m:test?'test':'ex'});
   if(!right)logError('maths',q.cat||E.title,q.q||q.say||q.l||'',String(v)+(q.unit||''),(q.calc||['',q.a,'']).join(''),test);
   if(test){record(mKey(q.type),right);const mid=q.type+':'+q.k;
    if(right){if(q.recycled)missFix(MMISS,q.recycled)}else missAdd(MMISS,mid,{spec:q.spec});right?battleHit():battleMiss(q.type);runTick(R,i+1,ok,res.map(x=>x?'1':'0').join(''),secs)}
@@ -3566,7 +3613,7 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run)battleFit(qs.length);const c
    answer(q.kind==='oceans'?t.dataset.o:q.kind==='continents'?t.dataset.c:t.dataset.id,t)});
   voxPre([q.say,...(q.choices||[]).map(id=>cap(label(q,id))),q.fix]);
   $('qsay').onclick=()=>speak(q.say,'fr-FR',SAY);setTimeout(()=>speak(q.say,'fr-FR',SAY),250)};
- function answer(v,el){if(locked){if(!fixWaiting())next();return}if(!v)return;locked=true;const q=qs[i],right=v===q.a;res[i]=right;if(right)ok++;beep(right);secs+=tick();
+ function answer(v,el){if(locked){if(!fixWaiting())next();return}if(!v)return;locked=true;const q=qs[i],right=v===q.a;res[i]=right;if(right)ok++;beep(right);secs+=tick();track('reponse',{c:cat,k:qKey(q),r:right,sec:tickLast,m:test?'test':'ex'});
   if(test){record(q.statKey,right);if(right){if(q.recycled)missFix(q.missKey,q.recycled)}else missAdd(q.missKey,q.k,{spec:q.spec});right?battleHit():battleMiss(q.kind);runTick(R,i+1,ok,res.map(x=>x?'1':'0').join(''),secs)}
   if(!right)logError(cat,q.cat,q.say,q.form==='flag'?gname(v).n:label(q,v),q.form==='flag'?gname(q.a).n:q.labels?label(q,q.a):q.fixShow||q.fix,test);
   const svg=view().querySelector('.map');
@@ -3614,8 +3661,8 @@ function themePicks(){const cur=themeRef(),l=[];
   :nx?`<button class="pick locked next" data-go="#${c}/test" aria-label="Combattre pour le gagner"><span class="tswbox">${themeSwatch(c,i)}${lockBadge(1)}</span><b>???</b><small>${CATS[c].icon} monstre ${n}</small></button>`
   :`<div class="pick locked"><span class="tswbox">${themeSwatch(c,i)}${lockBadge(0)}</span><b>???</b><small>${CATS[c].icon} monstre ${n}</small></div>`})}));
  return `<button class="pick" data-th="" aria-pressed="${!cur}"><span class="tsw plain"></span><b>Classique</b><small>&nbsp;</small></button>`+orderPicks(l)}
-const pickPet=v=>{store.set('devoirs.pet',v?{cat:v.split(':')[0],i:+v.split(':')[1]}:false);companionCat=undefined;companion('')};
-const pickTheme=v=>{store.set('devoirs.theme',v?{cat:v.split(':')[0],i:+v.split(':')[1]}:false);applyTheme()};
+const pickPet=v=>{track('familier_choisi',v?{c:v.split(':')[0],i:+v.split(':')[1]}:{});store.set('devoirs.pet',v?{cat:v.split(':')[0],i:+v.split(':')[1]}:false);companionCat=undefined;companion('')};
+const pickTheme=v=>{track('theme_choisi',v?{c:v.split(':')[0],i:+v.split(':')[1]}:{});store.set('devoirs.theme',v?{cat:v.split(':')[0],i:+v.split(':')[1]}:false);applyTheme()};
 function persoScreen(){header(heroName()||'Mon personnage','#');let a=avatar();
  const save=()=>{store.set('devoirs.avatar',a);companionCat=undefined;companion('')};
  const cats=pickCats;
@@ -3849,7 +3896,7 @@ function home(){header('Monstres Malins','');
    return `<button class="prow" data-go="#suivi/${c}${l?'/'+l:''}"><b>${CATS[c].icon} ${l?`<span class="wl">${tt('Dictée')} </span>${LANGS[l].flag} ${esc(LANGS[l].name)}<span class="wl">${l==='zh-CN'?' (zhōngwén)':''}</span>`:esc(CATS[c].name)}</b><span>${L}<span class="wl"> · ${classLevel(c,L,l)}</span></span><span>${t?`${t.ok}/${t.n} · <span class="wl">${whenText(t.d)}</span><span class="ws">${whenShort(t.d)}</span>`:'–'}</span><span>${minutesWeek(c,l)} min</span></button>`}).join('')}</div>`})()}
   ${(()=>{const l=cdAll();return l.length?`<div class="cdpar"><p class="sub2">😴 ${tt('Monstres en sieste (un test raté : les exercices les réveillent)')}</p>${l.map(x=>{const v={ok:x.c.ex.filter(e=>e.ok).length,n:x.c.ex.length};return `<div class="cdrow"><span>${CATS[x.cat].icon} ${esc(CATS[x.cat].name)}${x.lang?' '+LANGS[x.lang].flag:''} · ${esc(monsterName(x.c.L,x.cat,x.lang))} · ${v.n>1?tt('{ok} / {n} exercices :',v):tt('{ok} / {n} exercice :',v)} ${x.c.ex.map(e=>esc(cdLabel(x.cat,e.id)[1])+(e.ok?' ✓':'')).join(', ')}</span><button class="btn" data-wake="${esc(cdKey(x.cat,x.lang))}">⏰ ${tt('Réveiller')}</button></div>`}).join('')}</div>`:''})()}
   ${(()=>{const l=runAll();return l.length?`<div class="cdpar"><p class="sub2">⚔️ ${tt('Tests quittés avant la fin (ils reprennent là où elle les a laissés)')}</p>${l.map(x=>`<div class="cdrow"><span>${runLine(x.cat,x.lang,x.r)}</span></div>`).join('')}</div>`:''})()}
-  <div class="pbtns"><button class="btn main" data-go="#suivi">📊 ${tt('Suivi détaillé')}</button><button class="btn" data-go="#parents">⚙️ ${tt('Réglages de la dictée')}</button><button class="btn" data-go="#envoyer">📷 ${tt('Envoyer des devoirs')}</button><button class="btn" data-go="#voix">🔊 ${tt('Voix')}</button>${SBX?`<button class="btn" id="sbxbtn">🚪 ${tt("Quitter l'essai du premier lancement")}</button>`:`<button class="btn" data-go="#matieres">📚 ${tt('Matières')}</button><button class="btn" data-go="#sauvegardes">💾 ${tt('Sauvegardes')}</button><button class="btn" id="sbxbtn">🧪 ${tt('Rejouer le premier lancement')}</button>`}</div></details>`;
+  <div class="pbtns"><button class="btn main" data-go="#suivi">📊 ${tt('Suivi détaillé')}</button><button class="btn" data-go="#parents">⚙️ ${tt('Réglages de la dictée')}</button><button class="btn" data-go="#envoyer">📷 ${tt('Envoyer des devoirs')}</button><button class="btn" data-go="#voix">🔊 ${tt('Voix')}</button>${SBX?`<button class="btn" data-go="#journal">📈 ${tt("Journal d'usage")}</button><button class="btn" id="sbxbtn">🚪 ${tt("Quitter l'essai du premier lancement")}</button>`:`<button class="btn" data-go="#matieres">📚 ${tt('Matières')}</button><button class="btn" data-go="#sauvegardes">💾 ${tt('Sauvegardes')}</button><button class="btn" data-go="#journal">📈 ${tt("Journal d'usage")}</button><button class="btn" id="sbxbtn">🧪 ${tt('Rejouer le premier lancement')}</button>`}</div></details>`;
  fitBoxes(view());fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  view().querySelectorAll('[data-wake]').forEach(b=>b.onclick=()=>{store.set(b.dataset.wake,null);home()});
  view().querySelectorAll('[data-psort]').forEach(b=>b.onclick=()=>{store.set('devoirs-local.psort',b.dataset.psort);home()});
@@ -4007,10 +4054,10 @@ const GRADES=[['CP','CP'],['CE1','CE1']],TRIAL_TOP='CE2';
 function guideSay(el,text,opt={}){const b=el.querySelector('.gbub');if(b)b.innerHTML=esc(text).replace(/\n/g,'<br>');
  el.querySelector('.gimg').classList.remove('gtalk');void el.offsetWidth;el.querySelector('.gimg').classList.add('gtalk');
  if(!opt.silent)speak(text,'fr-FR',.9)}
-function ftueOpen(){const old=$('ftue');if(old)old.remove();
+function ftueOpen(){const old=$('ftue');if(old)old.remove();const again=!!old;
  const el=document.createElement('div');el.id='ftue';el.className='ftue';el.setAttribute('role','dialog');el.setAttribute('aria-label','Premier lancement');
  document.body.appendChild(el);document.body.classList.add('in-ftue');
- const stage=store.get('devoirs.ftuestep','')==='child'?ftueChild:ftueParent;stage(el)}
+ const stage=store.get('devoirs.ftuestep','')==='child'?ftueChild:ftueParent;if(!again)track('ftue_etape',{etape:stage===ftueChild?'reprise_enfant':'debut'});stage(el)}
 function ftueClose(){const el=$('ftue');if(el){el.classList.add('out');setTimeout(()=>el.remove(),300)}document.body.classList.remove('in-ftue')}
 // what Gribouille SAYS is always a fixed sentence (no name, no number), so it is recorded in the app's voice
 // (tools/voix.mjs reads guideSayAll()); the bubble may show the child's name.
@@ -4048,17 +4095,17 @@ function ftueParent(el){
    el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;subs=subs.includes(k)?subs.filter(x=>x!==k):[...subs,k];if(!subs.length)subs=[k];keep();draw()});
    el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const l=b.dataset.l;langs=langs.includes(l)?langs.filter(x=>x!==l):[...langs,l];if(!langs.length)langs=[l];keep();draw()});
    $('fchild').addEventListener('keydown',e=>{if(e.key==='Enter')$('fchild').blur()});
-   $('fgo').onclick=()=>{keep();store.set('devoirs.ftuestep','child');sfx('pop');handOver()}};
+   $('fgo').onclick=()=>{keep();store.set('devoirs.ftuestep','child');track('ftue_etape',{etape:'parent_ok'});sfx('pop');handOver()}};
   const keep=()=>{const i=$('fchild');if(i)store.set('devoirs.child',i.value.trim().slice(0,24));store.set('devoirs.grade',grade);store.set('devoirs.langs',LL.filter(l=>langs.includes(l)));store.set('devoirs.subjects',SUBJECTS.filter(k=>subs.includes(k)))};
   draw()}
  function handOver(){const n=childName();const t=`Merci ! Maintenant, passe l'iPad à ${n||'ton enfant'}.`;
   el.innerHTML=`<div class="fcard">${guideHTML(t,'point',G_SAY.hand)}<div class="frow"><button class="btn main big" id="fme">${n?`C'est moi, ${esc(n)} !`:"C'est moi !"}</button></div></div>`;
-  guideWire(el);gSpeak(G_SAY.hand);$('fme').onclick=()=>{sfx('pop');ftueChild(el)}}}
+  guideWire(el);gSpeak(G_SAY.hand);$('fme').onclick=()=>{sfx('pop');track('ftue_etape',{etape:'enfant'});ftueChild(el)}}}
 function ftueChild(el){const n=childName();
  const t=`Salut ${n||'toi'} ! Je suis ${GUIDE.name}, un monstre malin.\nLes autres monstres adorent les questions difficiles. Ensemble, on va tous les battre !`;
  el.innerHTML=`<div class="fcard">${guideHTML(t,'wave',G_SAY.child)}<div class="frow"><button class="btn main big" id="fgo">On y va !</button></div></div>`;
  guideWire(el);setTimeout(()=>gSpeak(G_SAY.child),300);
- $('fgo').onclick=()=>{sfx('pop');make()};
+ $('fgo').onclick=()=>{sfx('pop');track('ftue_etape',{etape:'perso'});make()};
  function make(){let a=avatar();
   const row=(k,title,sw)=>`<p class="sect">${title}</p><div class="chips">${AV_OPT[k].map(([v,l])=>`<button class="chip${sw?' sw':''}" data-k="${k}" data-v="${v}" aria-pressed="${a[k]===v}" ${sw?`style="--c:${v}" aria-label="${l||'couleur'}"`:''}>${sw?'':esc(l)}</button>`).join('')}</div>`;
   const say=G_SAY.make;
@@ -4071,7 +4118,7 @@ function ftueChild(el){const n=childName();
    $('fname').addEventListener('input',()=>store.set('devoirs.ftuename',$('fname').value));$('fname').addEventListener('keydown',e=>{if(e.key==='Enter')$('fname').blur()});
    el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{a[b.dataset.k]=b.dataset.v;sfx('pop');const y=el.scrollTop;draw();el.scrollTop=y;mascot('happy')});
    $('fdone').onclick=()=>{const nm=($('fname').value||'').trim().slice(0,24);store.set('devoirs.avatar',a);if(nm)store.set('devoirs.name',nm);
-    LS.removeItem('devoirs.ftuename');LS.removeItem('devoirs.ftuestep');ftueDone();sfx('fanfare');companionCat=undefined;tour()}};
+    LS.removeItem('devoirs.ftuename');LS.removeItem('devoirs.ftuestep');ftueDone();track('ftue_etape',{etape:'fini'});sfx('fanfare');companionCat=undefined;tour()}};
   draw();gSpeak(say)}
  function tour(){const who=heroName()||n,t=`Bravo${who?' '+who:''} ! Maintenant, choisis une matière pour ton premier combat.`;
   ftueClose();go('');setTimeout(()=>{const acts=document.querySelector('.tiles.acts');if(acts){acts.scrollIntoView({behavior:'smooth',block:'center'});acts.classList.add('fpulse')}
@@ -4119,14 +4166,14 @@ function trialIntro(cat,lang){arenaStop();battle=null;header(CATS[cat].name+' : 
  view().innerHTML=`<div class="fcard trial">${guideHTML(t,'think')}<div class="mascot m-wave fme">${avatarSVG(cat)}</div><div class="row"><button class="btn main big" id="tgo">⚔️ C'est parti !</button></div></div>`;
  document.body.classList.add('nocorner');guideWire(view());setTimeout(()=>gSpeak(t),300);
  $('tgo').onclick=()=>{const P=trialProbes(cat),T=trialQs(cat,lang,P);if(!T.qs.length){store.set(placeKey(cat,lang),{L:0,d:today()});return route()}
-  arenaStart(cat,T.levels[0],lang);Object.assign(battle,{trial:{cat,lang,levels:T.levels,qs:T.qs,log:[]},hits:999,max:999,hp:999});
+  arenaStart(cat,T.levels[0],lang);track('essai_debut',{c:cat,l:lang,n:T.levels[0]});Object.assign(battle,{trial:{cat,lang,levels:T.levels,qs:T.qs,log:[]},hits:999,max:999,hp:999});
   const a=$('arena');if(a){a.classList.add('trialarena');const f=a.querySelector('.fname');if(f)f.textContent='Combat d\'essai'}
   const E={id:'test',title:'Combat d\'essai'};
   if(cat==='maths')runMaths(E,T.qs,true);else if(cat==='dictee')dicteeRound(lang,null,T.qs.length,dPen());else runChoice(E,T.qs,true,{cat})}}
 function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();const {cat,lang}=T;
  // the last level answered right before two misses in a row
  let best=-1,miss=0;for(let k=0;k<T.levels.length&&k<T.log.length;k++){if(T.log[k]){best=T.levels[k];miss=0}else if(++miss>=2)break}
- const L=Math.max(0,best);store.set(lvlKey(cat,lang),L);store.set(placeKey(cat,lang),{L,d:today()});
+ const L=Math.max(0,best);store.set(lvlKey(cat,lang),L);store.set(placeKey(cat,lang),{L,d:today()});track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});
  const v=wins(cat),r=rewardOf(cat,v);store.set('devoirs.seen.'+cat,v);sfx('victory');
  // One thing after the other (Glums 4.45.3): the victory and Gribouille's sentence, with her as she was (the prize is
  // not on her yet); she opens her present herself; the reveal plays alone; then she wears it and Gribouille goes on.
@@ -4194,6 +4241,21 @@ async function bkRestore(path){if(SBX)throw new Error("Pas pendant l'essai du pr
 async function autoBackup(){try{if(SBX||!syncKey()||!BOOT_SNAP||!Object.keys(BOOT_SNAP).length)return;
  const v=typeof APP_VERSION!=='undefined'?APP_VERSION:'';if(store.get('devoirs-local.bk',null)===v)return;
  const l=await bkList();if(!(l[0]&&Date.now()-l[0].t<BK_GAP))await bkSave(BOOT_SNAP,'auto');store.set('devoirs-local.bk',v)}catch(e){}}
+// « 📈 Journal d'usage » (Espace parents): what the usage journal has written on this device. Nothing is sent anywhere.
+function journalScreen(){header(tt("Journal d'usage"),'#');
+ const l=trkGet(TRK_K,[]),on=trackOn(),wk=Date.now()/1000-7*86400,cnt={};l.filter(x=>x.t>=wk).forEach(x=>{cnt[x.e]=(cnt[x.e]||0)+1});
+ const ses=new Set(l.map(x=>x.s)).size,first=l[0]?new Date(l[0].t*1000).toLocaleDateString(UI_LOC,{day:'numeric',month:'long'}):'';
+ const when=t=>new Date(t*1000).toLocaleString(UI_LOC,{weekday:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+ const fields=x=>Object.keys(x).filter(k=>!['t','s','e','x'].includes(k)).map(k=>k+'='+x[k]).join(' ');
+ view().innerHTML=`<p class="note" style="text-align:left;margin:0">${tt("Des statistiques anonymes d'usage (écrans ouverts, combats, réponses justes ou fausses, déblocages, erreurs de l'app) sont notées sur cet appareil seulement. Rien n'est envoyé. Aucun prénom, nom de personnage, texte tapé ni voix n'y figure. Plus tard, avec des familles testeuses, ces mêmes données anonymes iront vers notre propre petit serveur.")}</p>
+  <div class="row"><button class="chip" id="trksw" aria-pressed="${on}">${on?tt('Statistiques anonymes : activées sur cet appareil'):tt('Statistiques anonymes : désactivées sur cet appareil')}</button></div>
+  <p class="sect">${tt('{n} événements, {s} sessions',{n:l.length,s:ses})}${first?' · '+tt('depuis le {d}',{d:esc(first)}):''}</p>
+  <div class="cdpar">${Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).map(e=>`<div class="cdrow"><span>${esc(e)}</span><b>${cnt[e]}</b></div>`).join('')||`<p class="heard">${tt('Rien ces 7 derniers jours.')}</p>`}</div>
+  <p class="sect">${tt('Les 40 derniers')}</p>
+  <div class="cdpar">${l.slice(-40).reverse().map(x=>`<div class="cdrow"><span><b>${esc(x.e)}</b>${x.x?` <small>(${tt('essai')})</small>`:''}<br><small>${esc(fields(x))}</small></span><small>${esc(when(x.t))}</small></div>`).join('')}</div>
+  <div class="row"><button class="btn del" id="trkclr">${tt('Vider le journal')}</button></div>`;
+ $('trksw').onclick=()=>{on?localStorage.setItem(TRK_OFF,'1'):localStorage.removeItem(TRK_OFF);journalScreen()};
+ let sure=false;$('trkclr').onclick=()=>{if(!sure){sure=true;$('trkclr').textContent=tt('Toucher encore pour vider');return}trkSet(TRK_K,[]);journalScreen()}}
 function backupsScreen(){header('Sauvegardes','#');
  if(SBX){view().innerHTML=`<p class="note">Pendant l'essai du premier lancement, les sauvegardes sont fermées : sa vraie progression n'est pas sur cet écran.</p>`;return}
  view().innerHTML=`<p class="note" style="text-align:left;margin:0">Une copie de toute sa progression (niveaux, résultats, déblocages, personnage, album, garde-robe) est rangée dans le dépôt privé à chaque nouvelle version de l'app, au plus une toutes les 6 heures. Tu peux en faire une maintenant. « Restaurer » remet la progression de ce moment-là sur tous les appareils ; juste avant, une copie de l'état actuel est faite, donc rien n'est perdu.</p>
@@ -4213,14 +4275,15 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.65.0";
+const APP_RELEASE="4.66.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612210302";
+const APP_VERSION="202612210303";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
 // stars earned, results and levels per theme, mistakes to see again, and the last dictation choices.
 const APP_SYNC={app:"devoirs",prefixes:["devoirs."],content:"devoirs-content"};
+trackBoot(); // the usage journal can now write (APP_RELEASE exists)
 // Stars won on another device: update the count, and the list on screen.
 window.addEventListener('storage',e=>{
   const k=e.key||''; if(!k.startsWith('devoirs.')||!C) return;
