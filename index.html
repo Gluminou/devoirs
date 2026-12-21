@@ -1068,7 +1068,7 @@ const store={get(k,d){try{const v=LS.getItem(k);return v==null?d:JSON.parse(v)}c
 const UI_LANGS={fr:{name:'Français',flag:'🇫🇷',loc:'fr-FR',voice:'fr-FR'},en:{name:'English',flag:'🇬🇧',loc:'en-GB',voice:'en-GB'},zh:{name:'中文',sub:'zhōngwén',flag:'🇨🇳',loc:'zh-CN',voice:'zh-CN'}};
 const UIL=(l=>UI_LANGS[l]?l:'fr')(store.get('devoirs.lang','fr'));
 const UI_LOC=UI_LANGS[UIL].loc,UI_VOICE=UI_LANGS[UIL].voice;
-if(!window.I18N||typeof window.tt!=='function'){window.I18N={en:{},zh:{}};window.tt=(fr,v)=>v?String(fr).replace(/\{(\w+)\}/g,(m,k)=>Object.prototype.hasOwnProperty.call(v,k)?String(v[k]):m):String(fr)}
+if(!window.I18N||typeof window.tt!=='function'){window.I18N={en:{},zh:{}};window.tt=(fr,v)=>(fr=String(fr).split('|')[0],v?fr.replace(/\{(\w+)\}/g,(m,k)=>Object.prototype.hasOwnProperty.call(v,k)?String(v[k]):m):fr)}
 I18N.lang=UIL;document.documentElement.lang=UIL==='zh'?'zh-Hans':UIL==='en'?'en-GB':'fr';
 // The language list says « en préparation » until i18n.js marks the language ready (I18N.ready, when Glums validates it).
 const uiDone=l=>l==='fr'||!!((window.I18N||{}).ready||{})[l];
@@ -1312,8 +1312,8 @@ function header(title,backTo){$('title').textContent=title;$('back').hidden=!bac
 function go(h){if(location.hash===h||(h===''&&!location.hash))route();else location.hash=h}
 let leave=null;
 // Which sections show on the home page: content.json "sections" (all of them when it is missing).
-const SECTIONS={flash:['✏️','Mots','Écouter et écrire','--t-flash'],dictee:['🔢','Dictée des nombres','Exercice et test','--t-dictee'],
- lecture:['📖','Lecture','Lire et comprendre','--t-lecture'],maths:['🪄','Mathématiques','Exercice et test','--t-maths'],geo:['🌍','Géographie','Exercice et test','--t-geo'],science:['🔬','Science','Exercice et test','--t-science']};
+const SECTIONS={flash:['✏️',tt('Mots'),tt('Écouter et écrire'),'--t-flash'],dictee:['🔢',tt('Dictée des nombres'),tt('Exercice et test'),'--t-dictee'],
+ lecture:['📖',tt('Lecture'),tt('Lire et comprendre'),'--t-lecture'],maths:['🪄',tt('Mathématiques'),tt('Exercice et test'),'--t-maths'],geo:['🌍',tt('Géographie'),tt('Exercice et test'),'--t-geo'],science:['🔬',tt('Science'),tt('Exercice et test'),'--t-science']};
 // Parents choose the subjects (Glums 2026-12-20, first launch and Espace parents): devoirs.subjects, when set, keeps
 // only those; Chloé has no such key and keeps them all. Hiding a subject erases nothing.
 const SUBJECTS=['dictee','maths','geo','science'];
@@ -1357,8 +1357,8 @@ window.addEventListener('hashchange',route);
 const cls=r=>r==null?'':r>=.8?'g':r>=.5?'m':'b';
 function lastTest(area,lang){const l=store.get(TKEY,[]).filter(x=>x.a===area&&(!lang||x.lang===lang));return l[l.length-1]||null}
 // short form for narrow rows (Espace parents on a phone)
-const whenShort=d=>d===today()?'auj.':d===dstr(new Date(Date.now()-864e5))?'hier':new Date(d+'T12:00').toLocaleDateString(UI_LOC,{day:'numeric',month:'numeric'});
-const whenText=d=>d===today()?"aujourd'hui":d===dstr(new Date(Date.now()-864e5))?'hier':new Date(d+'T12:00').toLocaleDateString(UI_LOC,{weekday:'long',day:'numeric',month:'long'});
+const whenShort=d=>d===today()?tt('auj.'):d===dstr(new Date(Date.now()-864e5))?tt('hier|court'):new Date(d+'T12:00').toLocaleDateString(UI_LOC,{day:'numeric',month:'numeric'});
+const whenText=d=>d===today()?tt("aujourd'hui"):d===dstr(new Date(Date.now()-864e5))?tt('hier'):new Date(d+'T12:00').toLocaleDateString(UI_LOC,{weekday:'long',day:'numeric',month:'long'});
 // End of an Exercice: the score, and again or done. (Tests end with battleEnd.)
 function endCard(ok,n,area,id,again,backTo,extra){
  const good=ok/n>=.8;beep(good);mascot(good?'party':'wave');
@@ -1493,7 +1493,7 @@ const AV_OPT={
  outfit:[['#F06A9E','Rose'],['#8E6BE8','Violet'],['#3D8BF2','Bleu'],['#3CB97A','Vert'],['#F2C230','Jaune'],['#E5484D','Rouge']]};
 const AV_DEF={hair:'long',hairColor:'#4A3020',skin:'#F1C7A1',outfit:'#F06A9E'};
 const avatar=()=>Object.assign({},AV_DEF,store.get('devoirs.avatar',{}));
-const CATS={dictee:{name:'Dictée des nombres',hero:'reporter',icon:'🔢',hue:182},maths:{name:'Mathématiques',hero:'magicienne des nombres',icon:'🪄',hue:268},geo:{name:'Géographie',hero:'exploratrice',icon:'🌍',hue:132},science:{name:'Science',hero:'scientifique',icon:'🔬',hue:95}};
+const CATS={dictee:{name:tt('Dictée des nombres'),hero:tt('reporter'),icon:'🔢',hue:182},maths:{name:tt('Mathématiques'),hero:tt('magicienne des nombres'),icon:'🪄',hue:268},geo:{name:tt('Géographie'),hero:tt('exploratrice'),icon:'🌍',hue:132},science:{name:tt('Science'),hero:tt('scientifique'),icon:'🔬',hue:95}};
 // Equipment: [name, layer, drawing]. Layers: back (behind her), body (over the outfit), neck, head, face, rhand, lhand.
 // Accessories in the order she wins them in each category (A0..A6; A6, for the eyes, added in 4.4). Since 4.3 the order spreads the places: the same victory
 // dresses a different place in each category and two accessories in a row never go to the same place.
@@ -3775,29 +3775,31 @@ function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),allP=cats.r
  const face=`<span class="stk face mascot">${avatarSVG('',0,null,{noPet:true}).replace('viewBox="0 0 120 160"','viewBox="16 4 88 88"')}</span>`;
  const tile=(go,col,pics,title,line,cls)=>`<button class="tile${cls?' '+cls:''}" data-go="${go}" style="background:var(${col})"><span class="tstk">${pics||'<span class="stk empty"></span>'}</span><span><b>${title}</b><br><small>${line}</small></span></button>`;
  return `<div class="tiles coll">
-  ${tile('#perso','--t-perso',face,'Moi',made?esc(nm||'Mon personnage'):'Crée ton personnage !')}
-  ${tile('#garderobe','--t-wardrobe',wshow.map(x=>`<span class="stk wit">${wearPicture(x)}</span>`).join(''),'Ma garde-robe',`${w.length} sur ${allW}`,'wardrobe')}
-  ${tile('#familiers','--t-pets',petShow.map(p=>`<span class="stk">${petPicture(p.cat,p.i,p.stage)}</span>`).join(''),'Mes familiers',`${pets.length} sur ${allP}`)}
-  ${tile('#bestiaire','--t-best',won.map(x=>`<span class="stk">${monsterSVG(x.lvl,x.a,x.lang)}</span>`).join(''),'Mon bestiaire',`${beaten} sur ${allM}`)}
-  ${tile('#themes','--t-themes',thShow.map(t=>`<span class="stk tw">${themeSwatch(t.c,t.i)}</span>`).join(''),'Mes thèmes',`${ths.length} sur ${allT}`)}
-  ${tile('#album','--t-album',stk.map(k=>`<span class="stk">${stickerArt(k)}</span>`).join(''),'Mes stickers',`${nS} sur ${allS}`)}</div>`}
+  ${tile('#perso','--t-perso',face,tt('Moi'),made?esc(nm||tt('Mon personnage')):tt('Crée ton personnage !'))}
+  ${tile('#garderobe','--t-wardrobe',wshow.map(x=>`<span class="stk wit">${wearPicture(x)}</span>`).join(''),tt('Ma garde-robe'),ofN(w.length,allW),'wardrobe')}
+  ${tile('#familiers','--t-pets',petShow.map(p=>`<span class="stk">${petPicture(p.cat,p.i,p.stage)}</span>`).join(''),tt('Mes familiers'),ofN(pets.length,allP))}
+  ${tile('#bestiaire','--t-best',won.map(x=>`<span class="stk">${monsterSVG(x.lvl,x.a,x.lang)}</span>`).join(''),tt('Mon bestiaire'),ofN(beaten,allM))}
+  ${tile('#themes','--t-themes',thShow.map(t=>`<span class="stk tw">${themeSwatch(t.c,t.i)}</span>`).join(''),tt('Mes thèmes'),ofN(ths.length,allT))}
+  ${tile('#album','--t-album',stk.map(k=>`<span class="stk">${stickerArt(k)}</span>`).join(''),tt('Mes stickers'),ofN(nS,allS))}</div>`}
+// « 3 sur 12 » on the home tiles
+const ofN=(n,m)=>tt('{n} sur {m}',{n,m});
 function home(){header('Monstres Malins','');
  const T=shown().map(k=>[k,...SECTIONS[k]]),made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||childName();
- view().innerHTML=`${who?`<p class="hello">Bonjour ${esc(who)} !<small>Qu'est-ce qu'on fait aujourd'hui ?</small></p>`:''}
- <button class="moihero" data-go="#perso" aria-label="${esc(nm||'Mon personnage')}"><span class="mhav mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="0 10 160 150"')}</span></button>
+ view().innerHTML=`${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small></p>`:''}
+ <button class="moihero" data-go="#perso" aria-label="${esc(nm||tt('Mon personnage'))}"><span class="mhav mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="0 10 160 150"')}</span></button>
   ${collTiles()}
-  <h2 class="homesect acts">Mes activités</h2><div class="tiles acts">
+  <h2 class="homesect acts">${tt('Mes activités')}</h2><div class="tiles acts">
   ${T.map(t=>`<button class="tile" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b><br><small>${esc(t[3])}</small></span></button>`).join('')}</div>
- <details class="results" id="suivihome"${store.get(SUIVI_K(),false)?' open':''}><summary><h2>👨‍👩‍👧 Espace parents</h2><span class="fold">▾</span></summary>
+ <details class="results" id="suivihome"${store.get(SUIVI_K(),false)?' open':''}><summary><h2>👨‍👩‍👧 ${tt('Espace parents')}</h2><span class="fold">▾</span></summary>
   ${(()=>{const by=store.get('devoirs-local.psort','lvl'),rows=Object.keys(CATS).filter(isShown).flatMap(c=>(c==='dictee'?dLangs():['']).map(l=>({c,l,L:l?nLevel(l):level(c)})));
    // Glums (20 Dec 2026): highest level first by default; « Par matière » gives back the order of the tiles
    if(by==='lvl')rows.sort((a,b)=>b.L-a.L);
-   return `<div class="psort"><span>Trier :</span><button class="chip" data-psort="lvl" aria-pressed="${by==='lvl'}">Niveau le plus haut</button><button class="chip" data-psort="cat" aria-pressed="${by!=='lvl'}">Par matière</button></div>
-  <div class="ptable"><div class="prow phead" aria-hidden="true"><span>Matière</span><span><span class="wl">Niveau</span><span class="ws">Niv.</span></span><span><span class="wl">Dernier test</span><span class="ws">Test</span></span><span><span class="wl">7 derniers jours</span><span class="ws">7 jours</span></span></div>${rows.map(({c,l,L})=>{const t=lastTest(c,l);
-   return `<button class="prow" data-go="#suivi/${c}${l?'/'+l:''}"><b>${CATS[c].icon} ${l?`<span class="wl">Dictée </span>${LANGS[l].flag} ${esc(LANGS[l].name)}<span class="wl">${l==='zh-CN'?' (zhōngwén)':''}</span>`:esc(CATS[c].name)}</b><span>${L}<span class="wl"> · ${classLevel(c,L,l)}</span></span><span>${t?`${t.ok}/${t.n} · <span class="wl">${whenText(t.d)}</span><span class="ws">${whenShort(t.d)}</span>`:'–'}</span><span>${minutesWeek(c,l)} min</span></button>`}).join('')}</div>`})()}
-  ${(()=>{const l=cdAll();return l.length?`<div class="cdpar"><p class="sub2">😴 Monstres en sieste (un test raté : les exercices les réveillent)</p>${l.map(x=>`<div class="cdrow"><span>${CATS[x.cat].icon} ${esc(CATS[x.cat].name)}${x.lang?' '+LANGS[x.lang].flag:''} · ${esc(monsterName(x.c.L,x.cat,x.lang))} · ${x.c.ex.filter(e=>e.ok).length} / ${x.c.ex.length} exercice${x.c.ex.length>1?'s':''} : ${x.c.ex.map(e=>esc(cdLabel(x.cat,e.id)[1])+(e.ok?' ✓':'')).join(', ')}</span><button class="btn" data-wake="${esc(cdKey(x.cat,x.lang))}">⏰ Réveiller</button></div>`).join('')}</div>`:''})()}
-  ${(()=>{const l=runAll();return l.length?`<div class="cdpar"><p class="sub2">⚔️ Tests quittés avant la fin (ils reprennent là où elle les a laissés)</p>${l.map(x=>`<div class="cdrow"><span>${runLine(x.cat,x.lang,x.r)}</span></div>`).join('')}</div>`:''})()}
-  <div class="pbtns"><button class="btn main" data-go="#suivi">📊 Suivi détaillé</button><button class="btn" data-go="#parents">⚙️ Réglages de la dictée</button><button class="btn" data-go="#envoyer">📷 Envoyer des devoirs</button><button class="btn" data-go="#voix">🔊 Voix</button>${SBX?`<button class="btn" id="sbxbtn">🚪 Quitter l'essai du premier lancement</button>`:`<button class="btn" data-go="#matieres">📚 Matières</button><button class="btn" data-go="#sauvegardes">💾 Sauvegardes</button><button class="btn" id="sbxbtn">🧪 Rejouer le premier lancement</button>`}</div></details>`;
+   return `<div class="psort"><span>${tt('Trier :')}</span><button class="chip" data-psort="lvl" aria-pressed="${by==='lvl'}">${tt('Niveau le plus haut')}</button><button class="chip" data-psort="cat" aria-pressed="${by!=='lvl'}">${tt('Par matière')}</button></div>
+  <div class="ptable"><div class="prow phead" aria-hidden="true"><span>${tt('Matière')}</span><span><span class="wl">${tt('Niveau')}</span><span class="ws">${tt('Niv.')}</span></span><span><span class="wl">${tt('Dernier test')}</span><span class="ws">${tt('Test')}</span></span><span><span class="wl">${tt('7 derniers jours')}</span><span class="ws">${tt('7 jours')}</span></span></div>${rows.map(({c,l,L})=>{const t=lastTest(c,l);
+   return `<button class="prow" data-go="#suivi/${c}${l?'/'+l:''}"><b>${CATS[c].icon} ${l?`<span class="wl">${tt('Dictée')} </span>${LANGS[l].flag} ${esc(LANGS[l].name)}<span class="wl">${l==='zh-CN'?' (zhōngwén)':''}</span>`:esc(CATS[c].name)}</b><span>${L}<span class="wl"> · ${classLevel(c,L,l)}</span></span><span>${t?`${t.ok}/${t.n} · <span class="wl">${whenText(t.d)}</span><span class="ws">${whenShort(t.d)}</span>`:'–'}</span><span>${minutesWeek(c,l)} min</span></button>`}).join('')}</div>`})()}
+  ${(()=>{const l=cdAll();return l.length?`<div class="cdpar"><p class="sub2">😴 ${tt('Monstres en sieste (un test raté : les exercices les réveillent)')}</p>${l.map(x=>{const v={ok:x.c.ex.filter(e=>e.ok).length,n:x.c.ex.length};return `<div class="cdrow"><span>${CATS[x.cat].icon} ${esc(CATS[x.cat].name)}${x.lang?' '+LANGS[x.lang].flag:''} · ${esc(monsterName(x.c.L,x.cat,x.lang))} · ${v.n>1?tt('{ok} / {n} exercices :',v):tt('{ok} / {n} exercice :',v)} ${x.c.ex.map(e=>esc(cdLabel(x.cat,e.id)[1])+(e.ok?' ✓':'')).join(', ')}</span><button class="btn" data-wake="${esc(cdKey(x.cat,x.lang))}">⏰ ${tt('Réveiller')}</button></div>`}).join('')}</div>`:''})()}
+  ${(()=>{const l=runAll();return l.length?`<div class="cdpar"><p class="sub2">⚔️ ${tt('Tests quittés avant la fin (ils reprennent là où elle les a laissés)')}</p>${l.map(x=>`<div class="cdrow"><span>${runLine(x.cat,x.lang,x.r)}</span></div>`).join('')}</div>`:''})()}
+  <div class="pbtns"><button class="btn main" data-go="#suivi">📊 ${tt('Suivi détaillé')}</button><button class="btn" data-go="#parents">⚙️ ${tt('Réglages de la dictée')}</button><button class="btn" data-go="#envoyer">📷 ${tt('Envoyer des devoirs')}</button><button class="btn" data-go="#voix">🔊 ${tt('Voix')}</button>${SBX?`<button class="btn" id="sbxbtn">🚪 ${tt("Quitter l'essai du premier lancement")}</button>`:`<button class="btn" data-go="#matieres">📚 ${tt('Matières')}</button><button class="btn" data-go="#sauvegardes">💾 ${tt('Sauvegardes')}</button><button class="btn" id="sbxbtn">🧪 ${tt('Rejouer le premier lancement')}</button>`}</div></details>`;
  fitBoxes(view());fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  view().querySelectorAll('[data-wake]').forEach(b=>b.onclick=()=>{store.set(b.dataset.wake,null);home()});
  view().querySelectorAll('[data-psort]').forEach(b=>b.onclick=()=>{store.set('devoirs-local.psort',b.dataset.psort);home()});
@@ -3826,9 +3828,11 @@ const dBand=r=>r[1]<=50?'CP':r[1]<=1000?'CE1':'CE2'; // 2025 programme: numbers 
 const CLASS_RANGES={maths:[['CP',0,19],['CE1',20,35],['CE2',36,47]],science:[['CP',0,13],['CE1',14,23],['CE2',24,33]],geo:[['CP',0,9],['CE1',10,19],['CE2',20,29]],
  dictee:['CP','CE1','CE2'].map(k=>{const ls=NLADDER.map((r,i)=>dBand(r)===k?i:-1).filter(i=>i>=0);return [k,ls[0],ls[ls.length-1]]})};
 // 4.58: past the last level of a subject (or of a dictation language), the subject is finished: « terminé »
-function classLevel(c,L,lang){const R=CLASS_RANGES[c];if(!R)return '';const T=['débutant','avancé','expert'];if(L>=levelsOf(c,lang))return 'programme terminé';
- for(const [k,a,b] of R)if(L<=b){const n=b-a+1;return k+' '+T[n<3?(L>=b?2:0):Math.min(2,Math.floor(Math.max(0,L-a)*3/n))]}
- return R[R.length-1][0]+' expert'}
+// (classes and parts shown in the app's language: CP = Year 2 in England, 一年级 in China, by age)
+const CLASS_NAME=k=>k==='CP'?tt('CP'):k==='CE1'?tt('CE1'):k==='CE2'?tt('CE2'):k;
+function classLevel(c,L,lang){const R=CLASS_RANGES[c];if(!R)return '';const T=[tt('débutant'),tt('avancé'),tt('expert')];if(L>=levelsOf(c,lang))return tt('programme terminé');
+ for(const [k,a,b] of R)if(L<=b){const n=b-a+1;return CLASS_NAME(k)+' '+T[n<3?(L>=b?2:0):Math.min(2,Math.floor(Math.max(0,L-a)*3/n))]}
+ return CLASS_NAME(R[R.length-1][0])+' '+T[2]}
 function mergeStats(keys){const out={t:0,ok:0,last:'',hist:[]};keys.forEach(k=>{const s=statOf(k);out.t+=s.t;out.ok+=s.ok;out.last=(out.last+s.last).slice(-30);
  s.hist.forEach(h=>{let e=out.hist.find(x=>x.id===h.id);if(!e){e={id:h.id,t:0,ok:0};out.hist.push(e)}e.t+=h.t;e.ok+=h.ok})});out.hist.sort((a,b)=>a.id<b.id?-1:1);return out}
 function compRow(title,s,extra){const r=rate(s.last);
@@ -3852,7 +3856,7 @@ function errorsSection(only,n,th){const E=store.get(ELOG,[]).filter(x=>(!only||x
  if(!E.length)return `<p class="note">Aucune erreur enregistrée${th?' dans cette langue':only?' dans cette catégorie':''}.</p>`;
  return `<div class="tablewrap"><table class="errs"><thead><tr><th>Date</th><th>Question</th><th>Sa réponse</th><th>Bonne réponse</th></tr></thead><tbody>${E.map(x=>`<tr><td>${esc(whenShort(x.d)==='auj.'?"aujourd'hui":whenShort(x.d))}</td><td title="${esc(x.q)}">${only==='dictee'&&th?'':esc(x.th?x.th+' : ':'')}${esc(x.q)}</td><td class="bad">${esc(x.you)}</td><td class="good">${esc(x.good)}</td></tr>`).join('')}</tbody></table></div>`}
 // for the parents: an unfinished Test, where it stands and how many times she left it
-function runLine(cat,lang,r){const left=(r.p||0)+1;return `${CATS[cat].icon} ${esc(CATS[cat].name)}${lang?' '+LANGS[lang].flag:''} · niveau ${r.L} · ${r.i} question${r.i>1?'s':''} sur ${r.qs.length}, ${r.ok} juste${r.ok>1?'s':''} · commencé ${esc(whenText(r.d))} · quitté ${left} fois`}
+function runLine(cat,lang,r){const left=(r.p||0)+1,v={i:r.i,n:r.qs.length,ok:r.ok};return `${CATS[cat].icon} ${esc(CATS[cat].name)}${lang?' '+LANGS[lang].flag:''} · ${tt('niveau {L}',{L:r.L})} · ${r.i>1?tt('{i} questions sur {n}',v):tt('{i} question sur {n}',v)}, ${r.ok>1?tt('{ok} justes',v):tt('{ok} juste',v)} · ${tt('commencé {when}',{when:esc(whenText(r.d))})} · ${left>1?tt('quitté {k} fois',{k:left}):tt('quitté 1 fois')}`}
 function progress(only,onlyLang){only=CATS[only]?only:null;onlyLang=only==='dictee'&&LANGS[onlyLang]?onlyLang:'';const sh=c=>isShown(c)&&(!only||only===c);
  header(only?'Suivi : '+CATS[only].name+(onlyLang?' '+LANGS[onlyLang].flag:''):'Suivi des résultats','#');
  let html=`<p class="pnote">Espace parents. Les taux de réussite et les niveaux viennent des tests (les combats) ; le temps et les erreurs comptent aussi les exercices.</p>`;
@@ -4089,7 +4093,7 @@ function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();c
  view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,lang||'fr-FR',.7))}
 
 /* ---------- parents: the subjects and dictation languages of this child ---------- */
-function subjectsScreen(){header('Matières','#');const LL=['fr-FR','en-GB','zh-CN'].filter(l=>KEYS[l]);
+function subjectsScreen(){header(tt('Matières'),'#');const LL=['fr-FR','en-GB','zh-CN'].filter(l=>KEYS[l]);
  const draw=()=>{const subs=shown().filter(k=>SUBJECTS.includes(k)),langs=dLangs();
   view().innerHTML=`<p class="sect">${tt("La langue de l'app")}</p><div class="chips">${Object.keys(UI_LANGS).map(l=>`<button class="chip" data-ui="${l}" aria-pressed="${l===UIL}">${UI_LANGS[l].flag} ${esc(UI_LANGS[l].name)}${UI_LANGS[l].sub?` <small>${esc(UI_LANGS[l].sub)}</small>`:''}${uiDone(l)?'':` <small>(${tt('en préparation')})</small>`}</button>`).join('')}</div>
    <p class="note" style="text-align:left;margin:0">${tt("Les textes pas encore traduits restent en français. Les langues de la dictée ne changent pas.")}</p>
@@ -4159,9 +4163,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.60.1";
+const APP_RELEASE="4.61.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612210256";
+const APP_VERSION="202612210257";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
