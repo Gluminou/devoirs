@@ -1,9 +1,9 @@
 {
-  "v": "202612211212",
-  "version": "4.102.0",
+  "v": "202612211224",
+  "version": "4.103.0",
   "date": "2026-12-21",
   "notes": [
-    "Science en anglais et en mandarin : questions propres au programme de chaque pays",
-    "Ma garde-robe plus légère quand on essaie un objet"
+    "L'app s'ouvre sans réseau, avec les dessins et les voix déjà vus",
+    "Polices dans l'app : plus aucune demande à Google à l'ouverture"
   ]
 }
