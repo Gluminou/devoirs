@@ -105,6 +105,8 @@ list.push(...await page.evaluate(({ NMAX, PMAX, first }) => {
   if (first && window.LECT && LECT.sayAll) LECT.sayAll().forEach(([l, t]) => add(l, t));
   // Gribouille, the guide of the first launch: his fixed sentences
   if (typeof guideSayAll === 'function') guideSayAll().forEach(t => add(V, t));
+  // the session timer (PAR-05): Gribouille's two sentences
+  if (typeof seanceSays === 'function') Object.values(seanceSays()).forEach(t => add(V, t));
   return out;
 }, { NMAX, PMAX, first: ui === UI[0] }));
 await page.close();
