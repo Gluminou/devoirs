@@ -3094,12 +3094,14 @@ const GEN={
  monnaie:(m,lo=0)=>{const purse=(m>50?[50,20,20,10,5,2,2,1,1]:m>15?[20,10,10,5,2,2,1,1]:[5,2,2,2,1,1,1,1]).filter(v=>v<=m||v===1),max=purse.reduce((a,b)=>a+b,0),top=Math.min(m,max),t=rnd(Math.min(top,Math.max(2,lo+1)),top);
   let need=t;const parts=[];purse.forEach(v=>{if(v<=need){need-=v;parts.push(v)}});
   return{money:{target:t,purse},a:t,k:'€'+t,unit:' €',l:`Fais ${t} € avec les pièces et le billet`,calc:[parts.length>1?parts.join(' + ')+' = ':'',t,' €'],why:parts.length>1?`Prends d'abord la plus grosse pièce ou le plus gros billet qui ne dépasse pas, puis complète : ${parts.join(' € + ')} € = ${t} €.`:`Une seule pièce suffit : ${t} €.`}},
- probleme:(m,lo=0)=>{const P=[
-   (a,b)=>[`Il y a ${a} passagers dans le bus. À l'arrêt, ${b} personnes descendent. Combien reste-t-il de personnes dans le bus ?`,'-','Des personnes descendent : on enlève.'],
-   (a,b)=>[`Il y a ${a} oiseaux sur l'arbre. ${b} s'envolent. Combien d'oiseaux restent sur l'arbre ?`,'-','Des oiseaux partent : on enlève.'],
-   (a,b)=>[`Lola a ${a} billes. Amine lui en donne ${b}. Combien de billes a Lola maintenant ?`,'+','Lola en reçoit : on ajoute.'],
-   (a,b)=>[`Mamie a fait ${a} crêpes. Elle en fait encore ${b}. Combien de crêpes y a-t-il en tout ?`,'+','Il y en a encore : on ajoute.'],
-   (a,b)=>[`Dans la classe, il y a ${a} filles et ${b} garçons. Combien d'enfants y a-t-il ?`,'+','On réunit les filles et les garçons : on ajoute.']];
+ probleme:(m,lo=0)=>{// 4.69 (Glums heard « un fille »): with 1 the noun is singular and the article agrees (une fille, un garçon)
+  const nb=(k,one,many,fem)=>k===1?(fem?'une ':'un ')+one:k+' '+many,en=(k,fem)=>k===1?(fem?'une':'un'):k;
+  const P=[
+   (a,b)=>[`Il y a ${nb(a,'passager','passagers')} dans le bus. À l'arrêt, ${nb(b,'personne','personnes',1)} ${b>1?'descendent':'descend'}. Combien reste-t-il de personnes dans le bus ?`,'-','Des personnes descendent : on enlève.'],
+   (a,b)=>[`Il y a ${nb(a,'oiseau','oiseaux')} sur l'arbre. ${b>1?b+' s\'envolent':'Un oiseau s\'envole'}. Combien d'oiseaux restent sur l'arbre ?`,'-','Des oiseaux partent : on enlève.'],
+   (a,b)=>[`Lola a ${nb(a,'bille','billes',1)}. Amine lui en donne ${en(b,1)}. Combien de billes a Lola maintenant ?`,'+','Lola en reçoit : on ajoute.'],
+   (a,b)=>[`Mamie a fait ${nb(a,'crêpe','crêpes',1)}. Elle en fait encore ${en(b,1)}. Combien de crêpes y a-t-il en tout ?`,'+','Il y en a encore : on ajoute.'],
+   (a,b)=>[`Dans la classe, il y a ${nb(a,'fille','filles',1)} et ${nb(b,'garçon','garçons')}. Combien d'enfants y a-t-il ?`,'+','On réunit les filles et les garçons : on ajoute.']];
   const j=rnd(0,P.length-1),sub=j<2,a=sub?rnd(Math.max(3,lo+1),m):rnd(1,m-1),b=sub?rnd(1,a-1):rnd(Math.max(1,lo+1-a),m-a),[txt,op,why]=P[j](a,b),ans=sub?a-b:a+b;
   return{html:`<p class="pb">${esc(txt)}</p>`,say:txt,a:ans,k:j+'-'+a+'-'+b,l:'Fais un dessin dans ta tête, puis écris la réponse.',calc:[`${a} ${op==='-'?'−':'+'} ${b} = `,ans,''],why:`${why} ${a} ${op==='-'?'−':'+'} ${b} = ${ans}.`}},
  soustrou:(m,lo=0)=>{const a=rnd(Math.max(2,lo+1),m),c=rnd(0,a-1);return{q:`${a} − ? = ${c}`,a:a-c,k:`${a}-?=${c}`,l:'Complète la soustraction',calc:[`${a} − `,a-c,` = ${c}`],why:`Le nombre caché, c'est ce qu'on enlève : ${a} − ${c} = ${a-c}. Vérifie : ${a} − ${a-c} = ${c}.`}},
@@ -4295,9 +4297,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.68.0";
+const APP_RELEASE="4.68.1";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612210307";
+const APP_VERSION="202612210324";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
