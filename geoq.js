@@ -164,6 +164,102 @@ window.GEOQ = (() => {
     'entre-ind': between('ind', 'Quel océan est entre l\'Afrique et l\'Océanie ?'),
     grand: () => ({ say: 'Quel est le plus grand océan de la Terre ?', map: Object.assign({ oceans: true }, WORLD), choices: shuf(OCEANS.slice()), a: 'pac', fix: 'C\'est l\'océan Pacifique, le plus grand de tous.' })
   };
+  /* ---------- CE1: the world (4.56) ---------- */
+  const T = (say, choices, a, fix, labels, map) => () => ({ say, choices: shuf(choices.slice()), a, fix, labels, map });
+  Object.assign(monde, {
+    'fleuve-mer': T("Un fleuve, c'est un cours d'eau qui se jette…", ['mer', 'riv', 'lac'], 'mer', "Un fleuve se jette dans la mer ou dans l'océan.",
+      { mer: "Dans la mer ou l'océan", riv: 'Dans une rivière', lac: 'Dans une flaque' }),
+    riviere: T("Une rivière, c'est un cours d'eau qui se jette…", ['fl', 'mer', 'des'], 'fl', "Une rivière se jette dans un fleuve ou dans une autre rivière. Le fleuve, lui, va jusqu'à la mer.",
+      { fl: 'Dans un fleuve ou une autre rivière', mer: "Toujours dans l'océan", des: 'Dans le désert' }),
+    'nil-desert': T('Quel grand fleuve traverse le désert du Sahara ?', ['nil', 'amazone', 'mississippi'], 'nil', "C'est le Nil : il apporte l'eau au milieu du désert, en Égypte."),
+    'amazone-foret': T("L'Amazone traverse une immense forêt où il fait chaud et humide. Dans quelle zone de climat ?", ['chaude', 'temperee', 'froide'], 'chaude', "L'Amazone coule dans la zone chaude, près de l'équateur."),
+    'foyer-as': T('Où vivent le plus de personnes sur la Terre ?', ['asie', 'sahara', 'antarc'], 'asie', "En Asie de l'Est et du Sud, en Chine et en Inde : c'est le plus grand foyer de peuplement.",
+      { asie: "En Asie de l'Est et du Sud", sahara: 'Dans le Sahara', antarc: 'En Antarctique' }),
+    'peu-montagne': T('Pourquoi vit-on peu en haute montagne ?', ['dur', 'air', 'chaud'], 'dur', "En haute montagne il fait froid, et c'est difficile de construire et de cultiver.",
+      { dur: "Il fait froid, c'est difficile d'y cultiver", air: "Il n'y a pas d'air du tout", chaud: 'Il y fait trop chaud' }),
+    'peu-desert': T('Pourquoi le Sahara a-t-il très peu d\'habitants ?', ['eau', 'froid', 'mer'], 'eau', "Il y a très peu d'eau : on vit surtout près des oasis et du Nil.",
+      { eau: "Il y a très peu d'eau", froid: 'Il y fait trop froid', mer: 'La mer le recouvre' }),
+    'antarc-desert': T("Pourquoi dit-on que l'Antarctique est un désert ?", ['sec', 'sable', 'chaud'], 'sec', "Un désert, c'est un endroit où il tombe très peu de pluie ou de neige. Il peut être chaud ou froid.",
+      { sec: 'Il y tombe très peu de neige ou de pluie', sable: 'Il est couvert de sable', chaud: 'Il y fait très chaud' }),
+    'chaude-ou': T('Où se trouve la zone chaude ?', ['equ', 'pol', 'fr'], 'equ', "La zone chaude entoure l'équateur, au milieu de la Terre.",
+      { equ: "Au milieu de la Terre, autour de l'équateur", pol: 'Autour des pôles', fr: 'Seulement en France' }),
+    'froide-ou': T('Où se trouvent les zones froides ?', ['pol', 'equ', 'af'], 'pol', 'Les zones froides sont autour des deux pôles, tout en haut et tout en bas de la Terre.',
+      { pol: 'Autour des pôles', equ: "Autour de l'équateur", af: "Au milieu de l'Afrique" }),
+    'france-zone': T('Dans quelle zone de climat se trouve la France ?', ['temperee', 'chaude', 'froide'], 'temperee', "La France est dans la zone tempérée : ni trop chaud, ni trop froid, avec quatre saisons."),
+    'andes-ou': T('Les Andes sont des montagnes de quel continent ?', ['am', 'as', 'af'], 'am', "Les Andes longent l'ouest de l'Amérique du Sud."),
+    'himalaya-ou': T("L'Himalaya, les plus hautes montagnes du monde, est sur quel continent ?", ['as', 'eu', 'am'], 'as', "L'Himalaya est en Asie. Le mont Everest y est le plus haut sommet du monde."),
+    'ville-hk': T('Hong Kong est une très grande ville de quel continent ?', ['as', 'oc', 'eu'], 'as', 'Hong Kong est en Asie, au sud de la Chine.')
+  });
+
+  /* ---------- CE2: France (4.56) ---------- */
+  const FR = (feats, fhi) => ({ view: 'france', mode: 'plain', feats, fhi });
+  const france = {
+    guyane: () => ({ say: 'La Guyane est un morceau de la France. Elle est en orange. Sur quel continent est-elle ?', map: { view: 'world', mode: 'plain', hi: 'gf' },
+      choices: shuf(['am', 'eu', 'af']), a: 'am', fix: "La Guyane est en Amérique du Sud. C'est un département français d'outre-mer." }),
+    maroni: T('Quel fleuve coule en Guyane, en Amérique du Sud ?', ['maroni', 'seine', 'rhin'], 'maroni', 'Le Maroni sépare la Guyane du Suriname.', { maroni: 'Le Maroni', seine: 'La Seine', rhin: 'Le Rhin' }),
+    reunion: T("La Réunion est une île française de l'océan Indien, avec de hautes montagnes. Comment s'appelle son plus haut sommet ?", ['piton', 'blanc', 'puy'], 'piton',
+      'Le Piton des Neiges, un ancien volcan, est le plus haut sommet de la Réunion.', { piton: 'Le Piton des Neiges', blanc: 'Le mont Blanc', puy: 'Le puy de Dôme' }),
+    densite: T('En France, où vivent le plus de personnes ?', ['villes', 'mont', 'foret'], 'villes', 'Les Français vivent surtout dans les grandes villes et autour.',
+      { villes: 'Dans les grandes villes et autour', mont: 'En haute montagne', foret: 'Au milieu des forêts' }),
+    'peu-hab': () => ({ say: 'Sur cette carte de France, où y a-t-il le moins d\'habitants ?', map: FR(['falpes', 'pyrenees', 'fparis', 'lyon', 'marseille']),
+      choices: shuf(['mont', 'paris', 'lyon']), a: 'mont', labels: { mont: 'Dans les hautes montagnes', paris: 'À Paris', lyon: 'À Lyon' }, fix: 'En haute montagne, il y a peu de villages et peu d\'habitants.' }),
+    'seine-paris': () => ({ say: 'Quel fleuve traverse Paris ?', map: FR(['seine', 'loire', 'rhone', 'fparis']), choices: shuf(['seine', 'loire', 'rhone']), a: 'seine', fix: 'La Seine traverse Paris, puis va jusqu\'à la Manche.' }),
+    'rhone-lyon': () => ({ say: 'Quel fleuve traverse Lyon ?', map: FR(['seine', 'garonne', 'rhone', 'lyon']), choices: shuf(['rhone', 'seine', 'garonne']), a: 'rhone', fix: 'Le Rhône traverse Lyon, puis descend jusqu\'à la mer Méditerranée.' }),
+    'garonne-tlse': () => ({ say: 'Quel fleuve traverse Toulouse ?', map: FR(['garonne', 'loire', 'rhin', 'toulouse']), choices: shuf(['garonne', 'loire', 'rhin']), a: 'garonne', fix: 'La Garonne traverse Toulouse puis Bordeaux, avant l\'océan Atlantique.' }),
+    'pyr-esp': T("Quelles montagnes séparent la France et l'Espagne ?", ['pyrenees', 'vosges', 'falpes'], 'pyrenees', "Les Pyrénées font la frontière avec l'Espagne."),
+    'alpes-it': T("Quelles montagnes séparent la France et l'Italie ?", ['falpes', 'pyrenees', 'jura'], 'falpes', "Les Alpes font la frontière avec l'Italie et la Suisse."),
+    'loire-long': T('Quel est le plus long fleuve de France ?', ['loire', 'seine', 'garonne'], 'loire', 'La Loire est le plus long fleuve de France. Elle se jette dans l\'océan Atlantique.'),
+    'rhin-front': T("Quel fleuve fait une partie de la frontière entre la France et l'Allemagne ?", ['rhin', 'rhone', 'seine'], 'rhin', "C'est le Rhin, près de Strasbourg."),
+    montblanc: T('Le mont Blanc, le plus haut sommet de France, est dans…', ['falpes', 'pyrenees', 'mcentral'], 'falpes', 'Le mont Blanc est dans les Alpes.')
+  };
+
+  /* ---------- CE2: landscapes (where people live, where they work), drawn ---------- */
+  const sky = (c = '#EAF6FF') => `<rect width="300" height="200" fill="${c}"/>`;
+  const win = (x, y, w, h, c = '#A9DAF3') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" ${S} stroke-width="1"/>`;
+  const house = (x, y, z, wall, roof) => at(x, y, z, `<path d="M-20 0 V-24 H20 V0 Z" fill="${wall}" ${S} stroke-width="1.6"/><path d="M-25 -22 L0 -42 L25 -22 Z" fill="${roof}" ${S} stroke-width="1.6"/><path d="M-5 0 V-12 H5 V0" fill="#8B5A2B" ${S} stroke-width="1.2"/>${win(-16, -19, 7, 6)}${win(9, -19, 7, 6)}`);
+  const tree = (x, y, z) => at(x, y, z, OBJ.arbre[1]);
+  const car = (x, y, c) => `<g transform="translate(${x} ${y})"><rect x="-9" y="-5" width="18" height="7" rx="2" fill="${c}" ${S} stroke-width="1"/><rect x="-5" y="-9" width="10" height="5" rx="1.5" fill="${c}" ${S} stroke-width="1"/><circle cx="-5" cy="2.5" r="2" fill="#2A2340"/><circle cx="5" cy="2.5" r="2" fill="#2A2340"/></g>`;
+  const tower = (x, w, h, c, base = 170) => { let s = `<rect x="${x}" y="${base - h}" width="${w}" height="${h}" fill="${c}" ${S} stroke-width="1.6"/>`;
+    for (let yy = base - h + 6; yy < base - 8; yy += 10) for (let xx = x + 4; xx < x + w - 6; xx += 9) s += win(xx, yy, 5, 6); return s; };
+  const SCENE = {
+    village: () => sky() + `<rect y="120" width="300" height="80" fill="#B9DD8A"/><path d="M0 150 Q80 135 150 150 T300 145 V200 H0 Z" fill="#E7D77A"/><path d="M0 172 H300" stroke="#C9B96A" stroke-width="2" stroke-dasharray="8 6"/>
+      ${at(150, 140, 1, `<path d="M-14 0 V-40 H14 V0 Z" fill="#E9DCC0" ${S} stroke-width="1.6"/><path d="M-8 -40 L0 -70 L8 -40 Z" fill="#8D7B68" ${S} stroke-width="1.6"/><path d="M-4 0 V-14 Q0 -20 4 -14 V0" fill="#8B5A2B"/><circle cy="-30" r="4" fill="#F5C542" ${S} stroke-width="1"/>`)}
+      ${house(95, 142, 1, '#FFF1D6', '#D6455D')}${house(205, 140, 1.05, '#F7E2A8', '#C0563A')}${house(60, 128, .7, '#FFF1D6', '#C0563A')}${house(245, 126, .7, '#FFF1D6', '#D6455D')}${tree(28, 140, .7)}${tree(275, 150, .8)}${tree(180, 128, .5)}`,
+    centre: () => sky('#F4ECD8') + `<rect y="150" width="300" height="50" fill="#CFC4B0"/>${Array.from({ length: 8 }, (_, j) => `<path d="M${j * 30} 200 L${j * 30 + 20} 150" stroke="#B5A98F" stroke-width="1"/>`).join('')}
+      ${[[0, 70, '#E9C9A0'], [42, 90, '#F2DDBE'], [84, 80, '#E3B88E']].map(([x, h, c]) => `<rect x="${x}" y="${150 - h}" width="42" height="${h}" fill="${c}" ${S} stroke-width="1.6"/><path d="M${x} ${150 - h} L${x + 21} ${140 - h} L${x + 42} ${150 - h}" fill="#7A5A44" ${S} stroke-width="1.4"/>${[0, 1, 2].map(r => win(x + 7, 150 - h + 10 + r * 22, 9, 13) + win(x + 26, 150 - h + 10 + r * 22, 9, 13)).join('')}`).join('')}
+      ${at(190, 150, 1, `<path d="M-34 0 V-70 H34 V0 Z" fill="#D9CDB4" ${S} stroke-width="1.8"/><path d="M-20 -70 V-110 L-14 -122 L-8 -110 V-70 M8 -70 V-110 L14 -122 L20 -110 V-70" fill="#C9BB9E" ${S} stroke-width="1.6"/><circle cy="-48" r="12" fill="#8FB8E0" ${S} stroke-width="1.6"/><path d="M-10 0 V-24 Q0 -36 10 -24 V0" fill="#6B4A1E" ${S} stroke-width="1.4"/>`)}
+      <rect x="236" y="85" width="64" height="65" fill="#EFD3AE" ${S} stroke-width="1.6"/>${[0, 1].map(r => win(244, 95 + r * 24, 10, 14) + win(266, 95 + r * 24, 10, 14) + win(286, 95 + r * 24, 8, 14)).join('')}`,
+    grandens: () => sky() + `<rect y="160" width="300" height="40" fill="#B9DD8A"/>${tower(14, 120, 70, '#E6EAEF')}${tower(150, 46, 130, '#F2DDBE')}${tower(208, 80, 95, '#DCE7F5')}${tree(140, 186, .55)}${tree(292, 190, .5)}${car(60, 188, '#5B8DEF')}${car(250, 190, '#E8505B')}`,
+    pavillon: () => sky() + `<rect y="110" width="300" height="90" fill="#B9DD8A"/><path d="M0 160 Q150 140 300 165" stroke="#CFC4B0" stroke-width="12" fill="none"/>
+      ${[[40, 140], [110, 138], [180, 140], [250, 143], [70, 192], [150, 188], [230, 194]].map(([x, y], j) => `<rect x="${x - 30}" y="${y - 4}" width="60" height="10" fill="#9ACD6A"/><path d="M${x - 30} ${y + 6} H${x + 30}" stroke="#FFF8E6" stroke-width="1.5" stroke-dasharray="3 2"/>` + house(x, y, .85, '#FFF1D6', j % 2 ? '#C0563A' : '#D6455D')).join('')}`,
+    industrie: () => sky('#E3E8EE') + `<rect y="160" width="300" height="40" fill="#C9C3B6"/>
+      <path d="M20 160 V110 L50 125 V110 L80 125 V110 L110 125 V160 Z" fill="#9AA6B2" ${S} stroke-width="1.8"/><rect x="120" y="60" width="16" height="100" fill="#B7894A" ${S} stroke-width="1.6"/><rect x="146" y="80" width="14" height="80" fill="#B7894A" ${S} stroke-width="1.6"/>
+      <circle cx="132" cy="48" r="10" fill="#fff" opacity=".8"/><circle cx="144" cy="36" r="13" fill="#fff" opacity=".7"/><circle cx="156" cy="70" r="8" fill="#fff" opacity=".8"/>
+      <rect x="175" y="118" width="110" height="42" fill="#C7CED6" ${S} stroke-width="1.8"/><path d="M175 118 L230 100 L285 118" fill="#AEB7C1" ${S} stroke-width="1.6"/><rect x="190" y="132" width="26" height="28" fill="#5E6B7A"/><rect x="240" y="132" width="26" height="28" fill="#5E6B7A"/>
+      <g transform="translate(80 186)"><rect x="-30" y="-14" width="40" height="18" fill="#E8505B" ${S} stroke-width="1.2"/><rect x="10" y="-10" width="14" height="14" fill="#F5C542" ${S} stroke-width="1.2"/><circle cx="-20" cy="5" r="4" fill="#2A2340"/><circle cx="16" cy="5" r="4" fill="#2A2340"/></g>`,
+    agricole: () => sky() + `<rect y="95" width="300" height="105" fill="#E7D77A"/>${[0, 1, 2, 3, 4].map(j => `<path d="M${-40 + j * 80} 200 L${70 + j * 40} 95" stroke="${j % 2 ? '#C9B96A' : '#9ACD6A'}" stroke-width="30"/>`).join('')}
+      <rect x="200" y="62" width="60" height="40" fill="#C0563A" ${S} stroke-width="1.8"/><path d="M195 64 L230 40 L265 64 Z" fill="#8B5A2B" ${S} stroke-width="1.6"/><rect x="222" y="78" width="16" height="24" fill="#FFF1D6" ${S} stroke-width="1.2"/><rect x="268" y="48" width="16" height="54" rx="8" fill="#9AA6B2" ${S} stroke-width="1.6"/>
+      <g transform="translate(95 170)"><rect x="-18" y="-22" width="22" height="16" fill="#4CB87A" ${S} stroke-width="1.4"/><rect x="-6" y="-34" width="14" height="14" fill="#A9DAF3" ${S} stroke-width="1.4"/><circle cx="-12" cy="0" r="10" fill="#2A2340"/><circle cx="-12" cy="0" r="4" fill="#9AA6B2"/><circle cx="12" cy="3" r="6" fill="#2A2340"/></g>`,
+    commerce: () => sky() + `<rect y="120" width="300" height="80" fill="#C9C3B6"/><rect x="40" y="60" width="220" height="62" fill="#F7E2A8" ${S} stroke-width="1.8"/><rect x="40" y="60" width="220" height="12" fill="#E8505B" ${S} stroke-width="1.6"/>
+      <rect x="130" y="92" width="40" height="30" fill="#A9DAF3" ${S} stroke-width="1.4"/><g transform="translate(150 82)"><path d="M-9 -4 H-6 L-3 5 H7 L9 -1 H-5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="-2" cy="8" r="1.6" fill="#fff"/><circle cx="6" cy="8" r="1.6" fill="#fff"/></g>
+      ${[0, 1, 2, 3, 4, 5, 6, 7].map(j => `<path d="M${20 + j * 36} 140 V196" stroke="#fff" stroke-width="1.5"/>`).join('')}${[[38, 150, '#5B8DEF'], [74, 186, '#E8505B'], [110, 152, '#4CB87A'], [182, 184, '#F5C542'], [218, 152, '#8E6BE8'], [254, 186, '#5B8DEF'], [146, 184, '#9AA6B2']].map(([x, y, c]) => car(x, y, c)).join('')}`,
+    affaires: () => sky('#DCEBFA') + `<rect y="175" width="300" height="25" fill="#C9C3B6"/>
+      ${[[10, 50, 120, '#8FB8E0'], [66, 40, 160, '#6FA1D6'], [112, 56, 135, '#A9C8EA'], [174, 38, 170, '#5E8FC9'], [218, 60, 110, '#8FB8E0'], [282, 18, 80, '#A9C8EA']].map(([x, w, h, c]) => `<rect x="${x}" y="${175 - h}" width="${w}" height="${h}" fill="${c}" ${S} stroke-width="1.6"/>${Array.from({ length: Math.floor(h / 12) }, (_, r) => `<path d="M${x + 3} ${175 - h + 8 + r * 12} H${x + w - 3}" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/>`).join('')}`).join('')}`,
+    station: () => sky() + `<path d="M0 170 L70 50 L120 120 L180 30 L250 110 L300 70 V200 H0 Z" fill="#9AA6B2" ${S} stroke-width="1.8"/><path d="M52 80 L70 50 L88 76 L78 72 L70 80 Z M160 64 L180 30 L200 60 L188 56 L180 66 Z M280 86 L300 70 V96 Z" fill="#fff"/>
+      <path d="M0 150 Q100 110 300 140 V200 H0 Z" fill="#fff" ${S} stroke-width="1.4"/><path d="M60 180 L200 70" stroke="#2A2340" stroke-width="1.4"/>${[0.3, 0.55, 0.8].map(t => `<g transform="translate(${60 + 140 * t} ${180 - 110 * t})"><path d="M0 0 V8" stroke="#2A2340" stroke-width="1.2"/><rect x="-6" y="8" width="12" height="7" rx="2" fill="#E8505B" ${S} stroke-width="1"/></g>`).join('')}
+      ${house(230, 172, .8, '#C97B3C', '#6B4A1E')}${house(268, 178, .7, '#C97B3C', '#6B4A1E')}<path d="M120 160 l10 8 M126 156 l10 8" stroke="#5B8DEF" stroke-width="2.4" stroke-linecap="round"/>`
+  };
+  const PL = { village: 'Un village', centre: 'Un centre-ville ancien', grandens: 'Un grand ensemble', pavillon: 'Un lotissement de maisons',
+    industrie: 'Une zone industrielle', agricole: 'Un paysage agricole', commerce: 'Une zone commerciale', affaires: "Un quartier d'affaires", station: 'Une station de ski' };
+  const PFIX = { village: 'Un village : quelques maisons et une église au milieu des champs.', centre: 'Un centre-ville ancien : de vieux immeubles serrés, une cathédrale, des rues pavées.',
+    grandens: 'Un grand ensemble : de grands immeubles avec beaucoup de logements.', pavillon: 'Un lotissement : des maisons qui se ressemblent, chacune avec son jardin.',
+    industrie: 'Une zone industrielle : des usines et des entrepôts où l\'on fabrique des choses.', agricole: 'Un paysage agricole : des champs, une ferme et un tracteur.',
+    commerce: 'Une zone commerciale : de grands magasins entourés de parkings.', affaires: 'Un quartier d\'affaires : de grandes tours de bureaux.',
+    station: 'Une station de ski : des pistes, des remontées et des chalets.' };
+  const HOME = ['village', 'centre', 'grandens', 'pavillon'], WORK = ['industrie', 'agricole', 'commerce', 'affaires', 'station'];
+  const paysages = Object.fromEntries(Object.keys(SCENE).map(id => [id, () => { const grp = HOME.includes(id) ? HOME : WORK, ch = [id, ...shuf(grp.filter(x => x !== id)).slice(0, 2)];
+    return { say: HOME.includes(id) ? 'Ici, des gens habitent. Comment s\'appelle ce paysage ?' : 'Ici, des gens travaillent. Comment s\'appelle ce paysage ?', pic: svg('0 0 300 200', SCENE[id]()),
+      choices: shuf(ch), labels: Object.fromEntries(ch.map(x => [x, PL[x]])), a: id, fix: PFIX[id] }; }]));
   const ecole = { droite: () => sideQ(true), gauche: () => sideQ(false), main: handQ, plan: planQ, dessus: aboveQ, trajet: walkQ, face: acrossQ };
-  return { monde, ecole };
+  return { monde, ecole, france, paysages };
 })();

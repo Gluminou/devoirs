@@ -94,11 +94,12 @@ if (C.geo) {
   // 4.53: ecole and monde are the drawn questions of geoq.js (their items are question names there, any number);
   // geo.bonus holds flags, countries and capitals (out of the programme, about 1 question in 5 in a Test).
   const qsrc = readFileSync(new URL('../geoq.js', import.meta.url), 'utf8'), wq = { Math }; new Function('window', qsrc)(wq); const Q = wq.GEOQ;
-  const KINDS = ['continents', 'oceans', 'flags', 'countries', 'continent', 'capitals', 'ecole', 'monde'], CONTS = ['af', 'am', 'an', 'as', 'eu', 'oc'];
+  const FK = ['villes', 'climats', 'deserts', 'fleuves', 'montagnes', 'agglos', 'fleuvesfr', 'massifs'];
+  const KINDS = ['continents', 'oceans', 'flags', 'countries', 'continent', 'capitals', 'ecole', 'monde', 'paysages', 'france', ...FK], CONTS = ['af', 'am', 'an', 'as', 'eu', 'oc'];
   const lv = C.geo.levels, bonus = C.geo.bonus || [];
   if (!Array.isArray(lv) || !lv.length) bad.push('geo: levels must be a non-empty list');
   if (!Array.isArray(bonus)) bad.push('geo: bonus must be a list');
-  for (const l of bonus) if (['ecole', 'monde', 'continents', 'oceans'].includes(l.kind)) bad.push(`geo bonus: "${l.kind}" is in the programme, put it in levels`);
+  for (const l of bonus) if (['ecole', 'monde', 'continents', 'oceans', 'paysages', 'france', ...FK].includes(l.kind)) bad.push(`geo bonus: "${l.kind}" is in the programme, put it in levels`);
   if (Array.isArray(lv)) [...lv.map((l, i) => [l, `geo level ${i}`]), ...(Array.isArray(bonus) ? bonus : []).map((l, i) => [l, `geo bonus ${i}`])].forEach(([l, w2]) => {
     if (!KINDS.includes(l.kind)) bad.push(`${w2}: unknown kind "${l.kind}"`);
     if (Q[l.kind]) { if (!Array.isArray(l.items) || !l.items.length) bad.push(`${w2}: no question`);
@@ -108,6 +109,9 @@ if (C.geo) {
           if (q.choices && new Set(q.choices).size !== q.choices.length) { bad.push(`${w2}: "${id}": two choices are the same`); break; }
           for (const c of q.choices || []) if (!(q.labels && q.labels[c]) && !G.names[c]) { bad.push(`${w2}: "${id}": no name for the choice "${c}"`); break; } } }
       return; }
+    // 4.56: places drawn on the map (geo.js GEO.feat); a level may bring only 2, the wrong answers come from the levels before
+    if (FK.includes(l.kind)) { for (const id of l.items || []) if (!(G.feat || {})[id] || !G.names[id]) bad.push(`${w2}: "${id}" is not a drawn place with a name in geo.js`);
+      if (!Array.isArray(l.items) || l.items.length < 2) bad.push(`${w2}: needs at least 2 places`); return; }
     if (!Array.isArray(l.items) || l.items.length < (l.kind === 'flags' ? 4 : 3)) bad.push(`${w2}: needs at least ${l.kind === 'flags' ? 4 : 3} places (for the wrong answers)`);
     for (const id of l.items || []) {
       if (!G.names[id]) bad.push(`${w2}: no French name for "${id}" (add it to tools/build-geo.mjs)`);
