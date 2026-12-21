@@ -3643,11 +3643,11 @@ function makeSci(sp){const Q=sQs().find(x=>x.id===sp.id);if(!Q)return null;const
  // 4.63 (Glums: « la réponse est visible via l'icône »): the question's picture never shows the answer (pictures checked
  // one by one in devoirs-data content.json), and the theme's icon is left out of the question's header (the heart of
  // « Le corps humain » gave away « le cœur », the ice cube of « La matière » « la glace »).
- try{const ids=Q.ch.map((_,j)=>String(j)),labels={},pics={};Q.ch.forEach((c,j)=>{labels[j]=c[0];pics[j]=c[1]||''});
+ try{const ids=Q.ch.map((_,j)=>String(j)),labels={},pics={};Q.ch.forEach((c,j)=>{labels[j]=tc(c[0]);pics[j]=c[1]||''});
   const th=sThemes().find(t=>t.id===Q.th)||{title:'',icon:'🔬'};
   const order=Q.ch.length===2&&/^(oui|non|il flotte|il coule)$/.test(Q.ch[0][0])?ids:shuffle(ids.slice());
-  return{type:Q.th,kind:Q.th,form:'sci',id:Q.id,spec:{id:Q.id,s:sp.s},k:'sci:'+Q.id,say:Q.q,pic:Q.pic,choices:order,labels,a:String(Q.a),
-   fix:`${cap(Q.ch[Q.a][0])}. ${Q.why||''}`.trim(),ans:cap(Q.ch[Q.a][0]),why:Q.why||'',cat:th.title,icon:th.icon,statKey:sKey(Q.th),missKey:SMISS,catId:'science'}}finally{Math.random=real}}
+  return{type:Q.th,kind:Q.th,form:'sci',id:Q.id,spec:{id:Q.id,s:sp.s},k:'sci:'+Q.id,say:tc(Q.q),pic:Q.pic,choices:order,labels,a:String(Q.a),
+   fix:`${cap(labels[Q.a])}. ${tc(Q.why||'')}`.trim(),ans:cap(labels[Q.a]),why:tc(Q.why||''),cat:th.title,icon:th.icon,statKey:sKey(Q.th),missKey:SMISS,catId:'science'}}finally{Math.random=real}}
 const sspec=id=>({id,s:Math.floor(Math.random()*1e9)});
 // The science Test at level L: about a third on the questions of level L, the rest from all levels opened, themes shared out.
 function buildSciTest(L){const open=sQs().filter(q=>q.lvl<=L);if(!open.length)return[];const ths=[...new Set(open.map(q=>q.th))];
@@ -4359,9 +4359,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.82.0";
+const APP_RELEASE="4.83.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612210513";
+const APP_VERSION="202612210520";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

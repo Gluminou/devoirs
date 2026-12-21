@@ -153,5 +153,9 @@ if (C.science) {
 if (C.reset !== undefined && !(typeof C.reset === 'string' && C.reset)) bad.push('reset: must be a non-empty string');
 if (C.week) bad.push('week: the week card is no longer shown, remove "week"');
 
+// languages (information only while English is being prepared): science texts with no English yet in i18n.en
+if (C.science) { const en = (C.i18n || {}).en || {}, miss = new Set();
+  for (const q of C.science.questions || []) for (const t of [q.q, q.why, ...(q.ch || []).map(c => c[0])]) if (t && !en[t]) miss.add(t);
+  if (miss.size) console.log(`English: ${miss.size} science texts not translated yet (content.json › i18n.en).`); }
 if (bad.length) { console.error('Content check failed:'); bad.forEach(b => console.error('  - ' + b)); process.exit(1); }
 console.log(`Content OK: ${(C.flashcards || []).length} decks (${cards} cards), ${(C.reading || []).length} reading lessons, ${((C.maths || {}).exercises || []).length} maths exercises, ${((C.geo || {}).levels || []).length} geography levels, ${((C.science || {}).questions || []).length} science questions.`);
