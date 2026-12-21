@@ -3,7 +3,10 @@
    (spoken), a picture, 2 to 4 choices (each can be heard) and the reason shown after a mistake. */
 const sKey=t=>'devoirs.s.'+t, SMISS='devoirs.smiss';
 const sThemes=()=>(((C.science||{}).themes)||[]).map(t=>UIL==='fr'?t:{...t,title:tc(t.title)});
-const sQs=()=>((C.science||{}).questions)||[];
+// 4.102 (backlog CON-11): a question can belong to one country's programme only, "pays":["en"] (England: rocks and
+// fossils, light, sound, circuits in Year 3-4) or ["zh"] (China: weather, air, movement, silkworms); the UI language
+// stands for the country. French questions have no "pays" and are asked in every language.
+const sQs=()=>(((C.science||{}).questions)||[]).filter(q=>!q.pays||q.pays.includes(UIL));
 const sLevels=t=>[...new Set(sQs().filter(q=>!t||q.th===t).map(q=>q.lvl))].sort((a,b)=>a-b);
 function sStep(t){const lv=sLevels(t),L=level('science');return exStep('science',t,Math.max(0,lv.filter(x=>x<=L).length-1),Math.max(0,lv.length-1))}
 function makeSci(sp){const Q=sQs().find(x=>x.id===sp.id);if(!Q)return null;const real=Math.random;Math.random=seeded('s'+sp.s);

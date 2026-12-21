@@ -93,6 +93,8 @@ if (C.geo) {
   const src = readFileSync(new URL('../geo.js', import.meta.url), 'utf8'), w = {}; new Function('window', src)(w); const G = w.GEO;
   // 4.53: ecole and monde are the drawn questions of geoq.js (their items are question names there, any number);
   // geo.bonus holds flags, countries and capitals (out of the programme, about 1 question in 5 in a Test).
+  // since 4.89 geoq.js translates through tt() (i18n.js): here, the French text alone
+  globalThis.tt = globalThis.tt || ((t, v) => String(t).split('|')[0].replace(/\{(\w+)\}/g, (m, k) => v && k in v ? v[k] : m));
   const qsrc = readFileSync(new URL('../geoq.js', import.meta.url), 'utf8'), wq = { Math }; new Function('window', qsrc)(wq); const Q = wq.GEOQ;
   const FK = ['villes', 'climats', 'deserts', 'fleuves', 'montagnes', 'agglos', 'fleuvesfr', 'massifs'];
   const KINDS = ['continents', 'oceans', 'flags', 'countries', 'continent', 'capitals', 'ecole', 'monde', 'paysages', 'france', ...FK], CONTS = ['af', 'am', 'an', 'as', 'eu', 'oc'];
