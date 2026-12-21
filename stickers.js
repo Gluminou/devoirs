@@ -110,5 +110,20 @@ window.STK={
   [/*i18n*/'le chevalier',`<circle cx="32" cy="32" r="27" fill="#CBD5E1" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🤺</text>`],
   [/*i18n*/'la couronne du roi',`<circle cx="32" cy="32" r="27" fill="#FDE68A" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">👑</text>`],
   [/*i18n*/'le blason',`<circle cx="32" cy="32" r="27" fill="#FECACA" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🛡️</text>`],
-  [/*i18n*/'le parchemin',`<circle cx="32" cy="32" r="27" fill="#FEF3C7" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">📜</text>`]]};
+  [/*i18n*/'le parchemin',`<circle cx="32" cy="32" r="27" fill="#FEF3C7" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">📜</text>`]],
+ // Orthographe (backlog CON-07): AI drawings later (newlook.js STKA); these are the fallback
+ orthographe:[
+  [/*i18n*/'la plume magique',`<circle cx="32" cy="32" r="27" fill="#EDE9FE" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🪶</text>`],
+  [/*i18n*/'l\'encrier',`<circle cx="32" cy="32" r="27" fill="#DBEAFE" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🫙</text>`],
+  [/*i18n*/'le crayon',`<circle cx="32" cy="32" r="27" fill="#FEF3C7" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">✏️</text>`],
+  [/*i18n*/'la gomme',`<circle cx="32" cy="32" r="27" fill="#FCE7F3" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🧽</text>`],
+  [/*i18n*/'le cahier',`<circle cx="32" cy="32" r="27" fill="#E0E7FF" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">📒</text>`],
+  [/*i18n*/'le dictionnaire',`<circle cx="32" cy="32" r="27" fill="#FDE68A" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">📕</text>`],
+  [/*i18n*/'le stylo plume',`<circle cx="32" cy="32" r="27" fill="#DDD6FE" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🖋️</text>`],
+  [/*i18n*/'le marque-page',`<circle cx="32" cy="32" r="27" fill="#FECACA" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🔖</text>`],
+  [/*i18n*/'la loupe',`<circle cx="32" cy="32" r="27" fill="#E5E7EB" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🔍</text>`],
+  [/*i18n*/'la lettre cachetée',`<circle cx="32" cy="32" r="27" fill="#FEF3C7" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">✉️</text>`],
+  [/*i18n*/'la pile de livres',`<circle cx="32" cy="32" r="27" fill="#FDE7C8" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">📚</text>`],
+  [/*i18n*/'le pot à crayons',`<circle cx="32" cy="32" r="27" fill="#D1FAE5" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🖍️</text>`],
+  [/*i18n*/'le parchemin d\'or',`<circle cx="32" cy="32" r="27" fill="#FEF3C7" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">📜</text>`]]};
 })();

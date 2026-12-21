@@ -198,6 +198,8 @@ const NAMES2={
   '叮叮当 (dīngdīngdāng)','轰隆隆 (hōnglōnglōng)','大话精 (dàhuà jīng)','错别字王 (cuòbiézì wáng)','听写魔王 (tīngxiě mówáng)','雷声怪 (léishēng guài)','喧闹公爵 (xuānnào gōngjué)','汉字皇帝 (hànzì huángdì)']};
 // Histoire (backlog CON-09)
 NAMES2.histoire=['Silexou','Coquillou','Ossoufou','Mammouchou','Peinturlou','Menhirou','Dolmenor','Amphoron','Mosaïquor','Capitaine Parchemin','Lampador','Sandalor','Tunicor','Gladiatroll','Colisor','Légionor','Catapultor','Bouclior','Gaulophage','Général Centurion','Blasonor','Écuyor','Herseor','Armurix','Donjonor','Gargouillor','Pont-Levisor','Chevalor Noir','Dragonnier','Amiral Bombarde','Fantômanoir','Roi Sablier','Chronophage','Oubliettor','Spectre des Siècles','Grimoiror','Duc du Passé','Empereur Chronos'];
+// Orthographe (backlog CON-07)
+NAMES2.orthographe=['Pâtou','Gribouilleur','Mélangeot','Inversor','Oublitou','Lettrou','Doublor','Muettou','Cédillor','Capitaine Rature','Pointillou','Virgulor','Apostrophor','Trémator','Circonflor','Homophor','Pluriel Farceur','Syllabor','Barbouilleur','Amiral Pâté','Encrapod','Plumor','Taillecrayon','Papivore','Gommeur Fou','Effaçor','Encreur Masqué','Graphomane','Lexicor','Grand Ratureur','Calligrafou','Orthogrogne','Accordéor','Conjugor','Spectre des Fautes','Bibliothor','Duc du Dictionnaire','Empereur Alphabet'];
 NAMES2.fr=NAMES2.dictee;
 
 const COUNT=38;

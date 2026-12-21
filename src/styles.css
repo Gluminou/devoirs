@@ -461,6 +461,7 @@ body{padding-bottom:150px}
 .gchoices.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(760px,100%);margin:0 auto}.gchoices.grid2 .gopt{min-width:0}.gchoices.grid2 .gc{flex:1;min-width:0;justify-content:center;text-align:center;font-size:clamp(16px,4.2vw,22px);overflow-wrap:anywhere}.gchoices.grid2 .hear{width:clamp(44px,10vw,60px);font-size:clamp(20px,5vw,28px)}
 .gopt .hear{width:60px;min-height:60px;border-radius:16px;border:2px solid var(--line);background:var(--bg);font-size:28px;display:grid;place-items:center;padding:0}
 .gopt .hear:active{transform:scale(.95)}
+.gopt.noear .gc{font-size:clamp(20px,5vw,30px);letter-spacing:.02em;justify-content:center}
 .item.ex .tx{min-width:0}.item.ex .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item.ex .tx small{display:block;white-space:nowrap}
 .wakebox{border:3px solid #7C6CF0;background:color-mix(in srgb,#7C6CF0 13%,var(--bg));border-radius:24px;padding:12px;display:flex;flex-direction:column;gap:10px;margin:4px 0 8px;box-shadow:0 6px 18px color-mix(in srgb,#7C6CF0 25%,transparent)}
 .wakehead{display:flex;align-items:center;gap:12px}.wakehead>div:last-child{min-width:0}.wakehead b{display:block;font-family:var(--display);font-size:22px;font-weight:600;line-height:1.15}.wakehead small{display:block;font-size:15px;font-weight:700;color:var(--muted);margin-top:2px}
@@ -489,7 +490,7 @@ details.results:not([open]){padding-bottom:16px}
 .reveal .goldrays{background:repeating-conic-gradient(rgba(255,200,60,.35) 0 10deg,transparent 10deg 20deg)}
 
 /* v3: category pages, Mon personnage, parents */
-:root{--t-science:#B8338A;--t-perso:#C2508A;--t-histoire:#A0522D}
+:root{--t-science:#B8338A;--t-perso:#C2508A;--t-histoire:#A0522D;--t-orthographe:#7B4FD8}
 .cathero{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .cathero .mascot{width:clamp(170px,36vw,240px)}
 .catline{margin:0;font-family:var(--display);font-weight:600;font-size:clamp(20px,4.5vw,26px)}

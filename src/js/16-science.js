@@ -3,10 +3,12 @@
    (spoken), a picture, 2 to 4 choices (each can be heard) and the reason shown after a mistake. */
 // 4.106 (backlog CON-09): Histoire is a subject of the same kind (content.json histoire.themes / .questions): every
 // function takes the subject, science by default, so science keeps its keys (devoirs.s.<theme>, devoirs.smiss).
-const QCM={science:{key:'devoirs.s.',miss:'devoirs.smiss',title:()=>tt('Science : test')},histoire:{key:'devoirs.h.',miss:'devoirs.hmiss',title:()=>tt('Histoire : test')}};
+const QCM={science:{key:'devoirs.s.',miss:'devoirs.smiss',title:()=>tt('Science : test')},histoire:{key:'devoirs.h.',miss:'devoirs.hmiss',title:()=>tt('Histoire : test')},
+ orthographe:{key:'devoirs.o.',miss:'devoirs.omiss',title:()=>tt('Orthographe : test')}};
 const QCM_CATS=Object.keys(QCM);
 const sKey=(t,cat='science')=>QCM[cat].key+t, SMISS='devoirs.smiss';
-const sThemes=(cat='science')=>(((C[cat]||{}).themes)||[]).map(t=>UIL==='fr'?t:{...t,title:tc(t.title)});
+// 4.112 (Orthographe): only the themes that have questions in the app language (French words, English tricky words)
+const sThemes=(cat='science')=>{const q=new Set(sQs(cat).map(x=>x.th));return(((C[cat]||{}).themes)||[]).filter(t=>q.has(t.id)).map(t=>UIL==='fr'?t:{...t,title:tc(t.title)})};
 // 4.102 (backlog CON-11): a question can belong to one country's programme only, "pays":["en"] (England: rocks and
 // fossils, light, sound, circuits in Year 3-4) or ["zh"] (China: weather, air, movement, silkworms); the UI language
 // stands for the country. French questions have no "pays" and are asked in every language.
@@ -21,7 +23,7 @@ function makeSci(sp,cat='science'){const Q=sQs(cat).find(x=>x.id===sp.id);if(!Q)
  try{const ids=Q.ch.map((_,j)=>String(j)),labels={},pics={};Q.ch.forEach((c,j)=>{labels[j]=tc(c[0]);pics[j]=c[1]||''});
   const th=sThemes(cat).find(t=>t.id===Q.th)||{title:'',icon:'🔬'};
   const order=Q.ch.length===2&&/^(oui|non|il flotte|il coule)$/.test(Q.ch[0][0])?ids:shuffle(ids.slice());
-  return{type:Q.th,kind:Q.th,form:'sci',id:Q.id,spec:{id:Q.id,s:sp.s},k:'sci:'+Q.id,say:tc(Q.q),pic:Q.pic,choices:order,labels,a:String(Q.a),
+  return{type:Q.th,kind:Q.th,form:'sci',id:Q.id,spec:{id:Q.id,s:sp.s},k:'sci:'+Q.id,say:tc(Q.q),voice:Q.v?tc(Q.v):'',noHear:!!Q.noear,pic:Q.pic,choices:order,labels,a:String(Q.a),
    fix:`${cap(labels[Q.a])}. ${tc(Q.why||'')}`.trim(),ans:cap(labels[Q.a]),why:tc(Q.why||''),cat:th.title,icon:th.icon,statKey:sKey(Q.th,cat),missKey:QCM[cat].miss,catId:cat}}finally{Math.random=real}}
 const sspec=id=>({id,s:Math.floor(Math.random()*1e9)});
 // The science Test at level L: about a third on the questions of level L, the rest from all levels opened, themes shared out.
@@ -34,6 +36,7 @@ function buildSciTest(L,cat='science'){const open=sQs(cat).filter(q=>q.lvl<=L);i
  return shuffle(uniqFill(sp.map(x=>{const q=makeSci(x,cat);if(q&&x.r)q.recycled=x.r;return q}),TEST_N,()=>null,0))}
 function science(b,c){return qcmSubject('science',b,c)}
 function histoire(b,c){return qcmSubject('histoire',b,c)}
+function orthographe(b,c){return qcmSubject('orthographe',b,c)}
 function qcmSubject(cat,b,c){
  if(b==='test'){const L=level(cat);header(QCM[cat].title(),'#'+cat);return testIntro(cat,'',L,()=>runChoice({id:'test',title:'Test'},buildSciTest(L,cat),true,{cat}),'',
   r=>{const qs=runQs(r,sp=>makeSci(sp,cat));if(!qs){runClear(cat);return qcmSubject(cat,'test')}runChoice({id:'test',title:'Test'},qs,true,{cat},r)})}
@@ -53,7 +56,9 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run)battleFit(qs.length);const c
  // what she chose, in words, for the correction (none for a flag: the right flag is shown instead)
  const yourTxt=(q,v)=>{if(q.form==='flag'||q.flags||(q.labels?q.labels[v]==null:!(window.GEO&&GEO.names[v])))return '';try{const t=label(q,v);return t?cap(t):''}catch(e){return ''}};
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
- const opt=(q,id)=>`<div class="gopt"><button class="gc" data-ch="${id}">${q.pics&&q.pics[id]?`<span class="cpic">${q.pics[id]}</span>`:''}${esc(cap(label(q,id)))}</button><button class="hear" data-say="${esc(id)}" aria-label="${tt('Écouter {x}',{x:esc(label(q,id))})}">🔊</button></div>`;
+ // 4.112 (Orthographe): the spellings of one word sound the same, so they have no 🔊 (q.noHear); the question can be
+ // spoken differently from what is written (q.voice: the word to write is said, never shown)
+ const opt=(q,id)=>`<div class="gopt${q.noHear?' noear':''}"><button class="gc" data-ch="${id}">${q.pics&&q.pics[id]?`<span class="cpic">${q.pics[id]}</span>`:''}${esc(q.noHear?label(q,id):cap(label(q,id)))}</button>${q.noHear?'':`<button class="hear" data-say="${esc(id)}" aria-label="${tt('Écouter {x}',{x:esc(label(q,id))})}">🔊</button>`}</div>`;
  const draw=()=>{locked=false;const q=qs[i];window.__geoQ=q;window.__mathAnswer=q.a;
   view().innerHTML=`${dots()}<div class="qcat">${QCM_CATS.includes(q.catId)?'':q.icon+' '}${esc(q.cat)}</div>${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}
    <div class="gq"><span>${esc(q.say)}</span> <button class="btn" id="qsay" aria-label="${tt('Réécouter')}">🔊</button></div>
@@ -65,8 +70,8 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run)battleFit(qs.length);const c
   if(q.map&&q.map.tap)mapLift(view().querySelector('.map'));
   if(q.map&&q.map.tap)view().querySelector('.map').addEventListener('click',e=>{if(q.map.feats){const f=e.target.closest('[data-f]');if(f)answer(f.dataset.f,f);return}const t=e.target.closest('[data-id],[data-o]');if(!t)return;
    answer(q.kind==='oceans'?t.dataset.o:q.kind==='continents'?t.dataset.c:t.dataset.id,t)});
-  voxPre([q.say,...(q.choices||[]).map(id=>cap(label(q,id))),q.fix]);
-  $('qsay').onclick=()=>speak(q.say,UI_VOICE,SAY);setTimeout(()=>speak(q.say,UI_VOICE,SAY),250)};
+  const said=q.voice||q.say;voxPre([said,...(q.noHear?[]:(q.choices||[]).map(id=>cap(label(q,id)))),q.fix]);
+  $('qsay').onclick=()=>speak(said,UI_VOICE,SAY);setTimeout(()=>speak(said,UI_VOICE,SAY),250)};
  function answer(v,el){if(locked){if(!fixWaiting())next();return}if(!v)return;locked=true;const q=qs[i],right=v===q.a;res[i]=right;if(right)ok++;beep(right);secs+=tick();track('reponse',{c:cat,k:qKey(q),r:right,sec:tickLast,m:test?'test':'ex'});
   if(test){record(q.statKey,right);if(right){if(q.recycled)missFix(q.missKey,q.recycled)}else missAdd(q.missKey,q.k,{spec:q.spec});right?battleHit():battleMiss(q.kind);runTick(R,i+1,ok,res.map(x=>x?'1':'0').join(''),secs)}
   if(!right)logError(cat,q.cat,q.say,q.form==='flag'?gname(v).n:label(q,v),q.form==='flag'?gname(q.a).n:q.labels?label(q,q.a):q.fixShow||q.fix,test);

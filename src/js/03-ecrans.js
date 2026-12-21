@@ -17,10 +17,11 @@ let leave=null;
 // Which sections show on the home page: content.json "sections" (all of them when it is missing).
 const SECTIONS={flash:['✏️',tt('Mots'),tt('Écouter et écrire'),'--t-flash'],dictee:['🔢',tt('Dictée des nombres'),tt('Exercice et test'),'--t-dictee'],
  lecture:['📖',tt('Lecture'),tt('Exercice et test'),'--t-lecture'],maths:['🪄',tt('Mathématiques'),tt('Exercice et test'),'--t-maths'],geo:['🌍',tt('Géographie'),tt('Exercice et test'),'--t-geo'],science:['🔬',tt('Science'),tt('Exercice et test'),'--t-science'],
- histoire:['🏰',tt('Histoire'),tt('Exercice et test'),'--t-histoire']};
+ histoire:['🏰',tt('Histoire'),tt('Exercice et test'),'--t-histoire'],
+ orthographe:['✍️',tt('Orthographe'),tt('Exercice et test'),'--t-orthographe']};
 // Parents choose the subjects (Glums 2026-12-20, first launch and Espace parents): devoirs.subjects, when set, keeps
 // only those; Chloé has no such key and keeps them all. Hiding a subject erases nothing.
-const SUBJECTS=['dictee','lecture','maths','geo','science','histoire'];
+const SUBJECTS=['dictee','lecture','maths','geo','science','histoire','orthographe'];
 // 4.80: Lecture (lecture.js) is a subject like the others, after the dictation, even when content.json does not list it yet.
 const shown=()=>shown0();
 // the sections the content and the app language offer, before the parents' choice (subjectsAvail: the chips of the parents)
@@ -29,6 +30,9 @@ const shownBase=()=>{let base=Array.isArray(C.sections)?C.sections.filter(k=>SEC
  // Histoire (backlog CON-09): shown only once content.json has its questions (C.histoire), after the science; French app
  // only for now (the questions follow the French programme; England and China have their own, open question)
  if(UIL!=='fr'||!(C.histoire&&(C.histoire.questions||[]).length))base=base.filter(k=>k!=='histoire');else if(!base.includes('histoire'))base=[...base,'histoire'];
+ // Orthographe (backlog CON-07, CON-21): shown once content.json has questions for the app language (French words and
+ // grammar, English tricky words); none in Mandarin for now
+ if(!sQs('orthographe').length)base=base.filter(k=>k!=='orthographe');else if(!base.includes('orthographe'))base=[...base,'orthographe'];
  return base};
 const subjectsAvail=()=>{const b=shownBase();return SUBJECTS.filter(k=>b.includes(k))};
 const shown0=()=>{const base=shownBase(),p=store.get('devoirs.subjects',null);
@@ -56,6 +60,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  else if(a==='geo')b?geo(b,c):catHome('geo');
  else if(a==='science')science(b,c);
  else if(a==='histoire')histoire(b,c);
+ else if(a==='orthographe')orthographe(b,c);
  else if(a==='parents')parentsDictee();
  else if(a==='perso')persoScreen();
  else if(a==='album')albumScreen(b);

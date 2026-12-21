@@ -21,14 +21,14 @@ const G = await p.evaluate(() => ({
   lecture: { all: LECT.langs ? Object.keys(LECT.PACKS).reduce((n, l) => n + LECT.levels(l), 0) : 0,
     most: Math.max(...Object.keys(LECT.PACKS).map(l => LECT.levels(l))), monsters: LECT.MON.length,
     ladder: ladderOf('lecture').length, tail: LECT_TAIL },
-  have: Object.fromEntries(['maths', 'dictee', 'geo', 'science', 'lecture', 'histoire'].map(c => [c, {
+  have: Object.fromEntries(['maths', 'dictee', 'geo', 'science', 'lecture', 'histoire', 'orthographe'].map(c => [c, {
     A: EQUIP[c].length, O: EQUIP[c].length, C: (SHOES[c] || []).length, R: (ROBES[c] || []).length,
     F: (PETS[c] || []).length, G: (PETS[c] || []).length, T: (THEMES[c] || []).length,
     S: ((window.STK || {})[c] || []).length, D: ((window.DECOR || {})[c] || []).length, M: MINI[c] ? 1 : 0 }])),
   // 4.107 (JEU-10): a subject with a mini-game has its own ladder (the game at the 12th victory)
   // 4.111 (CON-18): the maths have 4 levels more than the ladder: 4 stickers after the 48 (MATHS_TAIL) and 4 monsters more
   tails: TAILS, monx: MON_EXTRA, mathsAll: ladderOf('maths').length,
-  ladders: Object.fromEntries(['maths', 'dictee', 'geo', 'science', 'lecture', 'histoire'].map(c => [c, ladderBase(c)]))
+  ladders: Object.fromEntries(['maths', 'dictee', 'geo', 'science', 'lecture', 'histoire', 'orthographe'].map(c => [c, ladderBase(c)]))
 }));
 await b.close();
 
@@ -40,6 +40,7 @@ if (file) {
   most.geo = ((C.geo || {}).levels || []).length;
   most.science = new Set(((C.science || {}).questions || []).map(q => q.lvl)).size;
   most.histoire = new Set(((C.histoire || {}).questions || []).map(q => q.lvl)).size;
+  most.orthographe = new Set(((C.orthographe || {}).questions || []).map(q => q.lvl)).size;
 }
 for (const [c, n] of Object.entries(most)) {
   const cap = N + (c === 'lecture' ? 0 : (G.tails[c] || []).length), mons = G.monsters + (G.monx[c] || 0);
