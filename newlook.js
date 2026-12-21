@@ -110,6 +110,10 @@ const GAPFILL=new Set(['maths-e8','science-e10']);
 const GAPQ='queue';
 // the same lines traced along the bob were left on the clothes too (vests, apron, collar, a dress): erased the same way
 const GAPSLOTS=new Set(['back','body','neck','robe']);
+// ART-02: the hats were cut on the bob too, so the spikes of the short haircuts rose behind the wizard hat's cone (and a
+// little by the explorer and propeller hats): item/<k>-cut-<haircut>.webp erases them (made by tools/cut-courte.py)
+const CUTH={"maths-e1":["brosse","meche"],"geo-e2":["brosse","meche"],"science-e5":["brosse","meche"]};
+const cutsOf=(worn,h)=>worn.flatMap(it=>[...(it.cut?[`art/perso/${it.s?'s/':''}item/${it.k}-cut.webp?v=${PERSO_V}`]:[]),...((CUTH[it.k]||[]).includes(h)?[`art/perso/item/${it.k}-cut-${h}.webp?v=${PERSO_V}`]:[])]);
 async function paintIt(g,it,tag,a,h){const L=itemLayers(it,tag,a),q=h===GAPQ;if(!(GAPSLOTS.has(it.slot)&&(GAP.includes(h)||q)))return paint(g,L);
  if(tag==='under'&&GAPFILL.has(it.k))return paint(g,L.map(([src,col])=>[src.replace('-under-fixed.webp',`-under-fixed-${q?'q':'g'}.webp`),col]));
  const c=canvas(),cg=c.getContext('2d');await paint(cg,L);cg.globalCompositeOperation='destination-out';cg.drawImage(await pic(`art/perso/${q?'gap-queue':'headgap'}.webp?v=${PERSO_V}`),0,0,CW,CH);g.drawImage(c,0,0)}
@@ -119,7 +123,7 @@ async function compose(a,h,worn,faces,flat){a={...a,robeOn:robeOn(worn)};
  // her whole figure, with holes where an item hides part of her (a hand closing on a wand)
  const full=canvas(),fg=full.getContext('2d');
  await paint(fg,[[B('skin'),a.skin],[B('hair'),a.hairColor],[B('dress'),a.outfit],[B('fixed')],[B('light')]]);
- fg.globalCompositeOperation='destination-out';for(const it of worn)if(it.cut)fg.drawImage(await pic(`art/perso/${it.s?'s/':''}item/${it.k}-cut.webp?v=${PERSO_V}`),0,0,CW,CH);fg.globalCompositeOperation='source-over';
+ fg.globalCompositeOperation='destination-out';for(const u of cutsOf(worn,h))fg.drawImage(await pic(u),0,0,CW,CH);fg.globalCompositeOperation='source-over';
  if(flat){const c=canvas(),g=c.getContext('2d');for(const it of worn)await paintIt(g,it,'under',a,h);g.drawImage(full,0,0);
   for(const sl of ORDER)for(const it of worn.filter(it=>it.slot===sl))await paintIt(g,it,'over',a,h);return [await blob(ring(c,c))]}
  // the body without its arms, sleeves closed
@@ -166,9 +170,9 @@ function avatarImg(a,p){const id='nl'+(++uid),h=HAIRS.includes(a.hair)?a.hair:'l
  // not painted yet: the layers, without the outline filter, swapped for the picture as soon as it is ready
  const im=(k,f)=>`<image href="${I(k)}" x="${x}" y="${y}" width="${w}" height="${hh}"${f?` filter="url(#${id}${f})"`:''}/>`;
  const T={skin:'s',hair:'c',dress:'o'},J=(it,tag)=>layerKeys(it,tag,robeOn(worn)).map(k=>`<image href="art/perso/${it.s?'s/':''}item/${it.k}-${tag}-${k}.webp?v=${PERSO_V}" x="${x}" y="${y}" width="${w}" height="${hh}"${T[k]?` filter="url(#${id}${T[k]})"`:''}/>`).join('');
- const cuts=worn.filter(it=>it.cut);
+ const cuts=cutsOf(worn,h);
  const over=ORDER.map(sl=>sl==='expr'?faces.map(f=>`<g class="${f.k==='face-happy'?'h':'s'}">${J(f,'over')}</g>`).join(''):worn.filter(it=>it.slot===sl).map(it=>J(it,'over')).join('')).join('');
- return `<svg viewBox="0 0 120 160" class="${cls}" aria-hidden="true"><defs>${tint(id+'s',a.skin)}${tint(id+'c',a.hairColor)}${tint(id+'o',a.outfit)}${cuts.length?`<mask id="${id}m" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="200"><rect x="-20" y="-20" width="160" height="200" fill="#fff"/>${cuts.map(it=>`<image href="art/perso/${it.s?'s/':''}item/${it.k}-cut.webp?v=${PERSO_V}" x="${x}" y="${y}" width="${w}" height="${hh}"/>`).join('')}</mask>`:''}</defs>
+ return `<svg viewBox="0 0 120 160" class="${cls}" aria-hidden="true"><defs>${tint(id+'s',a.skin)}${tint(id+'c',a.hairColor)}${tint(id+'o',a.outfit)}${cuts.length?`<mask id="${id}m" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="200"><rect x="-20" y="-20" width="160" height="200" fill="#fff"/>${cuts.map(u=>`<image href="${u}" x="${x}" y="${y}" width="${w}" height="${hh}"/>`).join('')}</mask>`:''}</defs>
  <ellipse class="shd" cx="60" cy="154" rx="27" ry="4" fill="rgba(0,0,0,.14)"/>${spk}
  <g class="bd"><g data-nlk="${L.key}">${worn.map(it=>J(it,'under')).join('')}<g${cuts.length?` mask="url(#${id}m)"`:''}>${im('skin','s')}${im('hair','c')}${im('dress','o')}${im('fixed')}${im('light')}</g>${over}</g></g>${p.pet||''}</svg>`}
 // 4.32 wardrobe pictures: each item worn by her own character (her colours), cropped to the item (TBOX, in the
