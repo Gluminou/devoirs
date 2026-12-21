@@ -1,8 +1,8 @@
 {
-  "v": "202612210253",
-  "version": "4.60.0",
+  "v": "202612210256",
+  "version": "4.60.1",
   "date": "2026-12-21",
   "notes": [
-    "Préparation de l'app en anglais et en mandarin : choix de la langue de l'app dans Espace parents › Matières (rien n'est encore traduit, tout reste en français)"
+    "Décocher une langue de dictée ne retire plus aucun objet ni familier gagné"
   ]
 }
