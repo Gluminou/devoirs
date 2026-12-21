@@ -202,6 +202,7 @@ main:empty{display:none}
 /* 4.59 (Glums: « le texte de correction est trop gros »): smaller correction, in three lines: what she answered,
    the right answer, then 💡 why */
 .corr .say{font-size:22px}
+.btn.fixwait{opacity:.55;filter:grayscale(.4);animation:fixpulse 1.2s ease-in-out infinite}@keyframes fixpulse{50%{opacity:.8}}
 .corr .calc{font-family:var(--display);font-size:clamp(22px,5.5vw,30px);font-weight:600;line-height:1.25;text-align:center}
 .corr .good{font-size:18px;font-weight:700;text-align:center;line-height:1.35}.corr .good b{color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent);border-radius:8px;padding:0 6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .corr .model{font-size:clamp(22px,5.5vw,30px)}
@@ -1322,7 +1323,7 @@ const shown=()=>{const l=shown0();return window.LECT&&LECT.on()&&!l.includes('le
 const shown0=()=>{const base=Array.isArray(C.sections)?C.sections.filter(k=>SECTIONS[k]):Object.keys(SECTIONS),p=store.get('devoirs.subjects',null);
  if(!Array.isArray(p))return base;const l=base.filter(k=>!SUBJECTS.includes(k)||p.includes(k));return l.some(k=>SUBJECTS.includes(k))?l:base};
 const isShown=k=>shown().includes(k);
-function route(){if(leave){leave();leave=null}if(!C)return;battle=null;arenaStop();
+function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;battle=null;arenaStop();
  const [a,b,c]=location.hash.replace(/^#/,'').split('/').map(decodeURIComponent);
  window.scrollTo(0,0);
  // the sync and version footer only on the home page
@@ -2954,6 +2955,13 @@ const HLIST=m=>m<=20?rng(2,m,2):m===100?rng(2,20,2).concat([40,60,80,100]):m===3
 const newPart=(L,m,lo)=>{const all=L(m),old=lo>0?new Set(L(lo)):new Set(),n=all.filter(x=>!old.has(x));return n.length?n:all};
 const TABLES=[2,5,10,3,4,6,7,8,9],HOURS=['les heures pile','et demie','et quart','toutes les 5 minutes'];
 function lvlText(type,m){return type==='formes'?'':type==='mult'?`tables de ${TABLES.slice(0,m).join(', ')}`:type==='heure'?HOURS.slice(0,m).join(', '):type==='moitie'?`moitiés jusqu'à ${Math.max(...HLIST(m))}${m===1000||m===1200?' (et des centaines)':''}`:type==='double'&&m>20?({50:'doubles de 1 à 10 et des dizaines',100:'doubles de 1 à 15 et de 5 en 5',500:'doubles jusqu\'à 15, de 5 en 5 et des centaines'}[m]||'doubles du CE2'):type==='comp'?`faire ${m}`:type==='rendu'?`prix jusqu'à ${m} €`:type==='monnaie'?`jusqu'à ${m} €`:type==='cents'?(m>1000?'écriture à virgule':`jusqu'à ${m} centimes`):type==='fraction'?(m<=4?'demis et quarts':m<=10?'une part : 1/2 à 1/10':'plusieurs parts, jusqu\'à 1/12'):type==='longueur'?['cm, m ou km','m et cm','mm, cm, dm, m, km'][Math.min(3,m)-1]:type==='masse'?['g ou kg','kg et g','g, kg, t'][Math.min(3,m)-1]:type==='division'?`tables de ${TABLES.slice(0,m).join(', ')}`:type==='multpose'?`jusqu'à ${m} × 9`:type==='perimetre'?`côtés jusqu'à ${m} cm`:`jusqu'à ${m}`}
+// After a wrong answer the voice reads the correction and the Suivant button (b) stays asleep until it ends (Glums 4.61:
+// she hears the whole explanation). say() returns speak()'s promise; with no voice it ends at once. 30 s at most.
+let fixBtn=null;
+function fixWait(b,say){if(!b)return;fixBtn=b;b.disabled=true;b.classList.add('fixwait');const lab=b.innerHTML;b.innerHTML=tt('🔊 Écoute bien…');
+ let done=false;const wake=()=>{if(done)return;done=true;if(fixBtn===b)fixBtn=null;if(!document.body.contains(b))return;b.disabled=false;b.classList.remove('fixwait');b.innerHTML=lab};
+ setTimeout(()=>{if(!document.body.contains(b)){wake();return}Promise.resolve(say()).then(wake,wake)},300);setTimeout(wake,30000)}
+const fixWaiting=()=>!!(fixBtn&&document.body.contains(fixBtn)&&fixBtn.disabled);
 // French spacing: a colon, ! or ? never starts a line
 const nbsp=t=>String(t).replace(/ ([:;!?])/g,'\u00a0$1');
 // 4.59 (Glums: « apporte plus de précisions »): after a wrong addition, subtraction or double, a way to find it.
@@ -3529,7 +3537,7 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run)battleFit(qs.length);const c
    answer(q.kind==='oceans'?t.dataset.o:q.kind==='continents'?t.dataset.c:t.dataset.id,t)});
   voxPre([q.say,...(q.choices||[]).map(id=>cap(label(q,id))),q.fix]);
   $('qsay').onclick=()=>speak(q.say,'fr-FR',SAY);setTimeout(()=>speak(q.say,'fr-FR',SAY),250)};
- function answer(v,el){if(locked){next();return}if(!v)return;locked=true;const q=qs[i],right=v===q.a;res[i]=right;if(right)ok++;beep(right);secs+=tick();
+ function answer(v,el){if(locked){if(!fixWaiting())next();return}if(!v)return;locked=true;const q=qs[i],right=v===q.a;res[i]=right;if(right)ok++;beep(right);secs+=tick();
   if(test){record(q.statKey,right);if(right){if(q.recycled)missFix(q.missKey,q.recycled)}else missAdd(q.missKey,q.k,{spec:q.spec});right?battleHit():battleMiss(q.kind);runTick(R,i+1,ok,res.map(x=>x?'1':'0').join(''),secs)}
   if(!right)logError(cat,q.cat,q.say,q.form==='flag'?gname(v).n:label(q,v),q.form==='flag'?gname(q.a).n:q.labels?label(q,q.a):q.fixShow||q.fix,test);
   const svg=view().querySelector('.map');
@@ -3543,8 +3551,10 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run)battleFit(qs.length);const c
      <div class="good">${q.ans!=null?`La bonne réponse : <b>${esc(q.ans)}</b>`:`<b>${esc(q.fixShow||q.fix)}</b>`}</div>${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}</div>
      <button class="btn main big" id="nx">${i===qs.length-1?'Fini ★':'Suivant ▶'}</button>`;
   if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},svg?2300:1300)}
-  else{setTimeout(()=>speak(q.fix,'fr-FR',SAY),500);$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
- function next(){i++;if(i<qs.length)draw();else finish()}
+  // 4.61 (Glums: « je veux que l'utilisateur entende l'explication de la correction dans son intégralité »): Suivant
+  // waits until the voice has read the whole correction (fixWait), then wakes up
+  else{fixWait($('nx'),()=>speak(q.fix,'fr-FR',SAY));$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
+ function next(){hush();i++;if(i<qs.length)draw();else finish()}
  function finish(){const n=res.filter(x=>x!=null).length;sessionDone(cat,test,n,ok,secs);
   const recap=`<table class="recap wide"><thead><tr><th>Question</th><th>Réponse</th></tr></thead><tbody>${qs.slice(0,n).map((q,j)=>`<tr class="${res[j]?'ok':'no'}"><td>${q.icon} ${esc(q.say)}</td><td>${res[j]?'✓':'✗'} ${esc(cap(q.labels?label(q,q.a):gname(q.form==='cont'||q.form==='capof'||q.form==='q'?q.a:q.id).n))}</td></tr>`).join('')}</tbody></table>`;
   if(test)return battleEnd(ok,n,cat==='geo'?()=>geo('test'):()=>science('test'),'#'+cat,recap);
@@ -4163,9 +4173,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.61.0";
+const APP_RELEASE="4.62.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612210257";
+const APP_VERSION="202612210258";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

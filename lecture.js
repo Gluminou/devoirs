@@ -264,8 +264,8 @@ function run(id){css();const E=EX.find(e=>e.id===id);if(!E)return menu();
   const fix=id==='ordre'?q.t.t:id==='phrase-image'?q.s:q.t.w;
   if(right){$('fb').innerHTML=`<div class="say ok">Bravo !</div>`;const at=i;setTimeout(()=>{if(alive&&i===at)next()},id==='ordre'?1500:1100);return}
   $('fb').innerHTML=`<div class="corr"><div class="say no">Pas tout à fait</div><div class="lfix">${sylHTML(fix)}</div></div><button class="btn main big" id="nx">${i===qs.length-1?'Fini ★':'Suivant ▶'}</button>`;
-  setTimeout(()=>{if(alive)say(plainW(fix))},450);$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}
- function next(){i++;if(i<qs.length)draw();else finish()}
+  if(typeof fixWait==='function')fixWait($('nx'),()=>alive?say(plainW(fix)):null);else setTimeout(()=>{if(alive)say(plainW(fix))},450);$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}
+ function next(){if(typeof hush==='function')hush();i++;if(i<qs.length)draw();else finish()}
  function finish(){const n=qs.length,good=ok/n>=.8,f=firstStep[id](),cur=+store.get(lvKey(id),f);let msg;
   if(good&&k<LAST){store.set(lvKey(id),k+1);msg=`<p class="lvlmove up">🚀 Niveau supérieur ! Prochain exercice : ${esc(STEPS[k+1].n)}</p>`}
   else if(good){if(!(cur>LAST))store.set(lvKey(id),LAST+1);msg=`<p class="lvlmove up">🏆 Exercice maîtrisé : tu as lu tous les sons du manuel jusqu'ici !</p>`}
