@@ -141,3 +141,34 @@ function sendHomework(){header(tt('Envoyer des devoirs'),'#');
    beep(true);$('memo').value='';draw();$('fb').innerHTML=`<div class="say ok">${tt('Envoyé !')}</div><div class="heard">${pl(sent,tt('{n} photo dans la boîte des devoirs. Dis à Claude « traite les devoirs ».',{n:sent}),tt('{n} photos dans la boîte des devoirs. Dis à Claude « traite les devoirs ».',{n:sent}))}</div>`}
   catch(e){draw();$('fb').innerHTML=`<div class="say no">${sent?(sent>1?tt('{n} sur {all} envoyées',{n:sent,all:total}):tt('{n} sur {all} envoyée',{n:sent,all:total})):tt('Pas envoyé')}</div><div class="heard">${esc(e.message==='image'?tt("Une photo n'a pas pu être lue."):e.message||tt('Vérifie la connexion.'))} ${tt('Les photos restantes sont gardées : appuie de nouveau sur Envoyer.')}</div>`}}}
 
+
+/* ---------- résumé de la semaine (backlog PAR-03, 2026-12-21) ---------- */
+/* Under the 3 numbers of « Ces 7 derniers jours »: what was learned (monsters beaten, level before and after, the
+   themes those levels opened), the most practised themes, and the one point to work on: the theme with the lowest
+   success rate this week among those with at least 8 answers this week, if it is under 70 %. Everything comes from the
+   per-day counts already kept for each theme (statOf(key).hist), Tests and exercises together. Lecture has no theme
+   counts: it only shows in « Appris cette semaine ». Function declarations only: the home page draws before this file runs. */
+function digThemes(cats){const out=[];
+ if(cats.includes('maths')){const seen=new Set();exList().forEach(e=>{if(seen.has(e.type))return;seen.add(e.type);out.push({c:'maths',title:e.title,key:mKey(e.type),first:firstLevel(e.type)})})}
+ if(cats.includes('geo'))[...new Set(geoAll().map(x=>x.kind))].forEach(k=>out.push({c:'geo',title:GKIND[k]?GKIND[k][0]:k,key:gKey(k),first:Math.min(...kindLevels(k))}));
+ if(cats.includes('science'))sThemes().forEach(t=>out.push({c:'science',title:t.title,key:sKey(t.id),first:(sLevels(t.id)[0]??0)}));
+ if(cats.includes('dictee'))catLangs('dictee').forEach(l=>out.push({c:'dictee',lang:l,title:tt('Nombres en lettres')+(l?' '+LANGS[l].flag:''),key:nKey(l)}));
+ return out}
+function weekDigest(cats,from,T){
+ const unit=(c,l)=>`${CATS[c].icon} ${esc(CATS[c].name)}${l?' '+LANGS[l].flag:''}`;
+ // learned: per subject (per language for the dictation and Lecture), monsters beaten this week and what they opened
+ const th=digThemes(cats),learned=[];
+ cats.forEach(c=>catLangs(c).forEach(l=>{const w=T.filter(x=>x.a===c&&x.win&&(!l||x.lang===l)).length;if(!w)return;
+  const L=level(c,l),L0=Math.max(0,L-w),nw=th.filter(t=>t.c===c&&t.first!=null&&t.first>L0&&t.first<=L).map(t=>esc(t.title));
+  learned.push(`<li>${unit(c,l)} : ${pl(w,tt('{n} monstre battu',{n:w}),tt('{n} monstres battus',{n:w}))}, ${tt('niveau {a} → {b}',{a:L0,b:L})}${nw.length?`<br><small>${tt('Nouveau : {list}',{list:nw.slice(0,4).join(', ')+(nw.length>4?', '+tt('et {n} autres',{n:nw.length-4}):'')})}</small>`:''}</li>`)}));
+ // practised: answers and success per theme this week
+ const wk=th.map(t=>{const h=statOf(t.key).hist.filter(x=>x.id>=from);return {...t,n:h.reduce((a,x)=>a+x.t,0),ok:h.reduce((a,x)=>a+x.ok,0)}}).filter(t=>t.n>0);
+ const line=t=>`${CATS[t.c].icon} ${esc(t.title)} : ${pl(t.n,tt('{n} réponse',{n:t.n}),tt('{n} réponses',{n:t.n}))}, ${pct(t.ok/t.n).replace(' ','\u00a0')}`;
+ const most=[...wk].sort((a,b)=>b.n-a.n).slice(0,3);
+ const enough=wk.filter(t=>t.n>=8),low=enough.filter(t=>t.ok/t.n<.7).sort((a,b)=>a.ok/a.n-b.ok/b.n||b.n-a.n)[0];
+ const work=low?`<p>${line(low)}</p><button class="btn" data-go="#suivi/${low.c}${low.lang?'/'+low.lang:''}">📊 ${tt('Voir le suivi')}</button>`
+  :`<p>${enough.length?tt('Rien à signaler : tout ce qui a été travaillé cette semaine dépasse 70 % de réussite.'):tt('Pas encore assez de réponses cette semaine pour le dire.')}</p>`;
+ return `<div class="pdig">
+  <div><p class="psub">🎓 ${tt('Appris cette semaine')}</p>${learned.length?`<ul>${learned.join('')}</ul>`:`<p>${tt('Pas de monstre battu cette semaine.')}</p>`}</div>
+  <div><p class="psub">💪 ${tt('Le plus travaillé')}</p>${most.length?`<ul>${most.map(t=>`<li>${line(t)}</li>`).join('')}</ul>`:`<p>${tt('Rien cette semaine.')}</p>`}</div>
+  <div class="pdw${low?' low':''}"><p class="psub">🎯 ${tt('Point à travailler')}</p>${work}</div></div>`}

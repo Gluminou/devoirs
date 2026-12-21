@@ -1171,3 +1171,8 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .pswitch{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:99px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .2s}
 .pswitch::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
 .pswitch:checked{background:var(--ok)}.pswitch:checked::after{transform:translateX(22px)}
+/* résumé de la semaine (PAR-03) */
+.pdig{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:8px;align-items:start}
+.pdig>div{background:var(--bg);border-radius:12px;padding:8px 12px;font-size:14px}
+.pdig .psub{margin:0 0 4px}.pdig p{margin:0}.pdig ul{margin:0;padding-left:18px}.pdig li{margin:2px 0}.pdig small{color:var(--muted)}
+.pdig .pdw.low{box-shadow:inset 0 0 0 2px var(--bad)}.pdig .btn{margin-top:6px;font-size:14px;padding:6px 12px}
