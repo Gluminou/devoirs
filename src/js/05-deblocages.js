@@ -10,9 +10,11 @@ const keepOf=cat=>Math.min(6,Math.max(0,Math.floor(+store.get('devoirs.keep.'+ca
 // devoirs.got.<cat> = what she had won when the ladder last changed, in order;
 // her ladder is that, then the rest of LADDER, less the accessories she already had before 4.0.
 function ladderOf(cat,base){base=base||ladderBase(cat);const k=keepOf(cat),got=(store.get('devoirs.got.'+cat,null)||[]).filter(e=>typeof e==='string');
- return [...got,...base.filter(e=>!got.includes(e)&&!(e[0]==='A'&&+e.slice(1)<k)),...(cat==='lecture'?LECT_TAIL.filter(e=>!got.includes(e)):[])]}
+ return [...got,...base.filter(e=>!got.includes(e)&&!(e[0]==='A'&&+e.slice(1)<k)),...(TAILS[cat]||[]).filter(e=>!got.includes(e))]}
 // 4.80: Lecture in three languages can reach 53 victories (35 + 10 + 8 levels): 5 more stickers after the 48 (Glums' card)
 const LECT_TAIL=['S13','S14','S15','S16','S17'];
+// 4.111 (backlog CON-18, Glums 21/12): the maths have 52 levels (4 CP levels added), so 4 stickers more after the 48
+const MATHS_TAIL=['S13','S14','S15','S16'],TAILS={lecture:LECT_TAIL,maths:MATHS_TAIL};
 function ladder29Of(cat){const k=keepOf(cat);if(!k)return LADDER29;const had=LADDER29.slice(0,k);return LADDER29.filter(e=>!(e[0]==='A'&&+e.slice(1)<k&&!had.includes(e)))}
 // 4.42 (Glums 2026-12-20): 3rd and 4th shoes and dresses (C2, C3, R2, R3) replaced by 4 more accessories A7-A10, so that each
 // body place has about as many choices as the dresses; ROBES and SHOES keep their 4 entries (art files are named by index)

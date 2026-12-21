@@ -25,7 +25,7 @@ function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),allP=cats.r
  // every tile says « X sur Y » (Glums 4.47.3): what she has out of what there is to win. Stickers: the themed ones
  // (beaten monsters are counted in the bestiary); bestiary: every monster of the ladder, each dictation language apart.
  const allW=cats.filter(c=>EQUIP[c]).reduce((t,c)=>t+EQUIP[c].length+(ROBES[c]||[]).length+(SHOES[c]||[]).length,0);
- const allM=cats.reduce((t,c)=>t+(langCat(c)?catLangs(c).length:1)*Math.max(LADDER.length,langCat(c)?0:wins(c)),0);
+ const allM=cats.reduce((t,c)=>t+(langCat(c)?catLangs(c).length:1)*Math.max(monTotal(c),langCat(c)?0:wins(c)),0);
  const nS=m.filter(k=>k[0]==='s').length,allS=cats.filter(c=>STKS()[c]).reduce((t,c)=>t+ladderOf(c).filter(e=>e[0]==='S').length,0);
  const face=`<span class="stk face mascot">${avatarSVG('',0,null,{noPet:true})}</span>`;
  const tile=(go,col,pics,title,line,cls)=>`<button class="tile${cls?' '+cls:''}" data-go="${go}" style="background:var(${col})"><span class="tstk">${pics||'<span class="stk empty"></span>'}</span><span><b>${title}</b><br><small>${line}</small></span></button>`;

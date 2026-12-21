@@ -75,7 +75,9 @@ list.push(...await page.evaluate(({ NMAX, PMAX, first }) => {
   const CAP = (window.GEO && GEO.capitals) || {};
   ids.forEach(id => { add(V, cap(gname(id).n)); if (CAP[id]) add(V, CAP[id]); });
   // maths: the spoken questions (word problems, change, sharing), every variant drawn until no new one comes
-  for (const t of ['rendu', 'partage', 'probleme']) { if (!GEN[t] || !MSTEPS[t]) continue;
+  // 4.111 (CON-12 à CON-17): the spoken CP questions (ranks, position, solids, groups, tables, ruler, balance); the two-step
+  // problems (probleme2) have too many variants: device voice, like the problems above PMAX
+  for (const t of ['rendu', 'partage', 'probleme', 'ordinal', 'reperage', 'solides', 'paquets', 'donnees', 'longueur', 'masse']) { if (!GEN[t] || !MSTEPS[t]) continue;
     for (const [, m] of MSTEPS[t]) { if (t === 'probleme' && m > PMAX) continue;
       const seen = new Set(); let calm = 0;
       for (let s = 0; s < 60000 && calm < 4000; s++) { const real = Math.random; Math.random = seeded('q' + s); let q = null;

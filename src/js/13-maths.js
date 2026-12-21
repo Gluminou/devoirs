@@ -8,9 +8,11 @@ function frames(n,e){const f=[];for(let s=0;s<n;s+=10){const c=Math.min(10,n-s);
 /* Maths monster levels (4.13, set on the 2025 programme, BO n° 41 of 31 October 2024, with Glums): at each level at
    most 3 new things, a theme that opens or a range that grows ("the numbers" = counting, before/after, comparing, tens
    and hundreds), and since 4.14 no wall: a range never more than doubles from one step to the next (Glums: "d'un niveau
-   sur l'autre on ne doit pas voir un mur"). Levels 0-19 cover the CP (numbers to 59 by period 2, to 100 by period 3, whole euros to 100, o'clock,
-   doubles 1-10 and tens to 50, halves of evens to 20 and 40-100, next ten, counting by 2 and by 10), 20-35 the CE1
-   (to 1000, tables, half and quarter hours, doubles and halves of the CE1 lists, written subtraction, cents, unit fractions, m/cm/km and g/kg, sharing), 36 and after
+   sur l'autre on ne doit pas voir un mur"). Levels 0-23 cover the CP (numbers to 59 by period 2, to 100 by period 3, whole euros to 100, o'clock,
+   doubles 1-10 and tens to 50, halves of evens to 20 and 40-100, next ten, counting by 2 and by 10; since 4.111 (backlog CON-18,
+   Glums 21/12: 4 levels inserted after 11, where Chloé was) also ordinals, position and the grid, solids, groups, reading a table,
+   ruler and balance, sharing, two-step problems at 12-15 and written addition at 23), 24-39 the CE1
+   (to 1000, tables, half and quarter hours, doubles and halves of the CE1 lists, written subtraction, cents, unit fractions, m/cm/km and g/kg, sharing), 40 and after
    the CE2 (to 10 000, all tables, minutes, euros with a comma, fractions up to 1/12, unit conversions, written
    multiplication, division as the inverse of the tables, perimeter). Calculations follow a little behind reading the numbers. For each theme, the
    steps [from level, biggest number]; for double and moitie the number names a list of the programme (DLIST, HLIST).
@@ -18,15 +20,15 @@ function frames(n,e){const f=[];for(let s=0;s<n;s+=10){const c=Math.min(10,n-s);
    Each question has a floor: 2 out of 3 are drawn above the theme's previous step (the new part), 1 out of 3 in the
    whole range, as review. The Test at level L mixes the open themes, with more questions where she makes mistakes;
    a theme mastered and left behind for 5 levels gives at most one question. */
-const MSTEPS={count:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100]],next:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100],[20,200],[23,400],[27,700],[30,1000],[36,2000],[38,4000],[41,7000],[43,10000]],add:[[0,5],[1,10],[3,20],[6,30],[9,50],[13,100],[22,200],[27,400],[31,700],[34,1000],[37,2000],[41,4000],[44,7000],[45,10000]],prev:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[20,200],[23,400],[27,700],[30,1000],[36,2000],[38,4000],[41,7000],[43,10000]],compare:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[20,200],[23,400],[27,700],[30,1000],[36,2000],[38,4000],[41,7000],[43,10000]],formes:[[2,0]],sub:[[2,5],[4,10],[7,20],[11,30],[15,50],[20,100],[29,200],[33,400],[34,700],[35,1000],[40,2000],[44,4000],[46,7000],[47,10000]],comp:[[3,10],[13,20],[17,30],[18,50],[26,100]],double:[[3,5],[5,10],[12,50],[22,100],[31,500],[37,600]],dizaines:[[4,30],[6,59],[8,79],[9,99]],trou:[[5,10],[8,20],[12,30],[16,50],[24,100]],monnaie:[[5,5],[10,10],[14,15],[17,30],[18,50],[19,100]],droite:[[11,20]],soustrou:[[7,10],[14,20],[17,30],[25,50],[32,100]],probleme:[[7,10],[15,20],[16,30],[19,50],[24,100]],moitie:[[8,20],[14,100],[28,300],[32,1000],[39,1200]],heure:[[9,1],[21,2],[26,3],[38,4]],dizsup:[[10,30],[13,59],[16,100]],saut:[[10,20],[15,40],[18,60],[25,100]],saut10:[[11,100]],rendu:[[12,10],[22,15],[29,19]],centaines:[[20,200],[23,400],[27,700],[30,999],[36,2000],[38,4000],[41,7000],[43,9999]],mult:[[21,1],[23,2],[28,3],[31,4],[34,5],[36,6],[39,7],[42,8],[44,9]],longueur:[[21,1],[30,2],[39,3]],cents:[[23,200],[27,400],[30,700],[33,1000],[38,2000]],partage:[[24,20],[28,30],[33,50]],fraction:[[25,4],[29,10],[40,12]],masse:[[26,1],[32,2],[42,3]],multpose:[[36,50],[40,99],[43,200],[45,500],[46,999]],division:[[37,3],[42,6],[45,9]],perimetre:[[41,10],[43,20],[46,40]]};
+const MSTEPS={count:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100]],next:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[40,2000],[42,4000],[45,7000],[47,10000]],add:[[0,5],[1,10],[3,20],[6,30],[9,50],[17,100],[26,200],[31,400],[35,700],[38,1000],[41,2000],[45,4000],[48,7000],[49,10000]],prev:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[40,2000],[42,4000],[45,7000],[47,10000]],compare:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[40,2000],[42,4000],[45,7000],[47,10000]],formes:[[2,0]],sub:[[2,5],[4,10],[7,20],[11,30],[19,50],[24,100],[33,200],[37,400],[38,700],[39,1000],[44,2000],[48,4000],[50,7000],[51,10000]],comp:[[3,10],[17,20],[21,30],[22,50],[30,100]],double:[[3,5],[5,10],[16,50],[26,100],[35,500],[41,600]],dizaines:[[4,30],[6,59],[8,79],[9,99]],trou:[[5,10],[8,20],[16,30],[20,50],[28,100]],monnaie:[[5,5],[10,10],[18,15],[21,30],[22,50],[23,100]],droite:[[11,20]],soustrou:[[7,10],[18,20],[21,30],[29,50],[36,100]],probleme:[[7,10],[19,20],[20,30],[23,50],[28,100]],moitie:[[8,20],[18,100],[32,300],[36,1000],[43,1200]],heure:[[9,1],[25,2],[30,3],[42,4]],dizsup:[[10,30],[17,59],[20,100]],saut:[[10,20],[19,40],[22,60],[29,100]],saut10:[[11,100]],rendu:[[16,10],[26,15],[33,19]],centaines:[[24,200],[27,400],[31,700],[34,999],[40,2000],[42,4000],[45,7000],[47,9999]],mult:[[25,1],[27,2],[32,3],[35,4],[38,5],[40,6],[43,7],[46,8],[48,9]],longueur:[[13,0],[25,1],[34,2],[43,3]],cents:[[27,200],[31,400],[34,700],[37,1000],[42,2000]],partage:[[15,10],[28,20],[32,30],[37,50]],fraction:[[29,4],[33,10],[44,12]],masse:[[14,0],[30,1],[36,2],[46,3]],multpose:[[40,50],[44,99],[47,200],[49,500],[50,999]],division:[[41,3],[46,6],[49,9]],perimetre:[[45,10],[47,20],[50,40]],ordinal:[[12,10],[14,20]],reperage:[[12,1],[14,2]],solides:[[12,1]],paquets:[[13,1],[15,2]],donnees:[[13,1]],probleme2:[[15,30]],addpose:[[23,99]]};
 // 4.101 (backlog CON-11, Glums 21/12 : chaque langue suit le programme officiel de son pays). Same levels and the same
-// class ranges (CP 0-19 = Year 2 = 一年级, CE1 = Year 3 = 二年级, CE2 = Year 4 = 三年级); only the order of the themes
+// class ranges (CP 0-23 = Year 2 = 一年级, CE1 = Year 3 = 二年级, CE2 = Year 4 = 三年级); only the order of the themes
 // changes, still at most 3 new things per level and no range more than doubling. England (National Curriculum 2014):
 // time and fractions from Year 2, tables 2, 5, 10 then 3, 4, 8 (Year 3) then 6, 7, 9, 11, 12 (Year 4), written
 // multiplication and perimeter in Year 3, no decimetres. China (人教版): 整时 in grade 1, all the 口诀 tables (5, 2, 3, 4, 6,
 // 7, 8, 9) and 几时几分 in grade 2, numbers to 10 000 and 表内除法 at the end of grade 2, fractions and 吨 in grade 3.
 // French (Chloé) is unchanged. Some England Year 2 steps land early in the Year 3 levels: the 3-per-level rule wins.
-const MSTEPS_PAYS={en:{heure:[[4,1],[6,2],[21,3],[25,4]],fraction:[[9,4],[26,10],[34,12]],mult:[[19,1],[20,2],[21,3],[28,4],[30,5],[31,6],[37,7],[39,8],[41,9],[42,10],[44,11]],division:[[26,3],[36,6],[42,9]],longueur:[[21,1],[35,2],[39,3]],masse:[[23,1],[36,2],[42,3]],multpose:[[29,50],[35,99],[38,200],[40,500],[43,999]],perimetre:[[32,10],[40,20],[43,40]]},zh:{heure:[[9,1],[19,2],[21,3],[26,4]],mult:[[20,1],[21,2],[23,3],[25,4],[26,5],[28,6],[29,7],[30,8]],division:[[35,5],[36,8]],longueur:[[21,1],[32,2],[39,3]],masse:[[36,1],[38,2],[39,3]],fraction:[[38,4],[40,10],[43,12]],next:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100],[20,200],[23,400],[27,700],[30,1000],[31,2000],[34,4000],[35,7000],[37,10000]],prev:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[20,200],[23,400],[27,700],[30,1000],[31,2000],[34,4000],[35,7000],[37,10000]],compare:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[20,200],[23,400],[27,700],[30,1000],[31,2000],[34,4000],[35,7000],[37,10000]],centaines:[[20,200],[23,400],[27,700],[30,999],[31,2000],[34,4000],[35,7000],[37,9999]]}};
+const MSTEPS_PAYS={en:{heure:[[4,1],[6,2],[25,3],[29,4]],fraction:[[9,4],[30,10],[38,12]],mult:[[23,1],[24,2],[25,3],[32,4],[34,5],[35,6],[41,7],[43,8],[45,9],[46,10],[48,11]],division:[[30,3],[40,6],[46,9]],longueur:[[13,0],[25,1],[39,2],[43,3]],masse:[[14,0],[27,1],[40,2],[46,3]],multpose:[[33,50],[39,99],[42,200],[44,500],[47,999]],perimetre:[[36,10],[44,20],[47,40]]},zh:{heure:[[9,1],[23,2],[25,3],[30,4]],mult:[[24,1],[25,2],[27,3],[29,4],[30,5],[32,6],[33,7],[34,8]],division:[[39,5],[40,8]],longueur:[[25,1],[36,2],[43,3]],masse:[[40,1],[42,2],[43,3]],fraction:[[42,4],[44,10],[47,12]],next:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],prev:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],compare:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],centaines:[[24,200],[27,400],[31,700],[34,999],[35,2000],[38,4000],[39,7000],[41,9999]]}};
 Object.assign(MSTEPS,MSTEPS_PAYS[UIL]||{});
 const firstLevel=t=>(MSTEPS[t]||[[0]])[0][0];
 // Floor of a question at step j of a theme: 2 times out of 3 the biggest number of the step before (the new part),
@@ -45,7 +47,7 @@ const HLIST=m=>m<=20?rng(2,m,2):m===100?rng(2,20,2).concat([40,60,80,100]):m===3
 // The new part of a list (what the step adds), or the whole list.
 const newPart=(L,m,lo)=>{const all=L(m),old=lo>0?new Set(L(lo)):new Set(),n=all.filter(x=>!old.has(x));return n.length?n:all};
 const TABLES={en:[2,5,10,3,4,8,6,7,9,11,12],zh:[5,2,3,4,6,7,8,9]}[UIL]||[2,5,10,3,4,6,7,8,9],HOURS=[tt('les heures pile'),tt('et demie'),tt('et quart'),tt('toutes les 5 minutes')];
-function lvlText(type,m){return type==='formes'?'':type==='mult'?tt('tables de {l}',{l:TABLES.slice(0,m).join(', ')}):type==='heure'?HOURS.slice(0,m).join(', '):type==='moitie'?(m===1000||m===1200?tt("moitiés jusqu'à {n} (et des centaines)",{n:Math.max(...HLIST(m))}):tt("moitiés jusqu'à {n}",{n:Math.max(...HLIST(m))})):type==='double'&&m>20?({50:tt('doubles de 1 à 10 et des dizaines'),100:tt('doubles de 1 à 15 et de 5 en 5'),500:tt("doubles jusqu'à 15, de 5 en 5 et des centaines")}[m]||tt('doubles du CE2')):type==='comp'?tt('faire {n}',{n:m}):type==='rendu'?tt("prix jusqu'à {n} €",{n:m}):type==='monnaie'?tt("jusqu'à {n} €",{n:m}):type==='cents'?(m>1000?tt('écriture à virgule'):tt("jusqu'à {n} centimes",{n:m})):type==='fraction'?(m<=4?tt('demis et quarts'):m<=10?tt('une part : 1/2 à 1/10'):tt("plusieurs parts, jusqu'à 1/12")):type==='longueur'?[tt('cm, m ou km'),tt('m et cm'),tt('mm, cm, dm, m, km')][Math.min(3,m)-1]:type==='masse'?[tt('g ou kg'),tt('kg et g'),tt('g, kg, t')][Math.min(3,m)-1]:type==='division'?tt('tables de {l}',{l:TABLES.slice(0,m).join(', ')}):type==='multpose'?tt("jusqu'à {n} × 9",{n:m}):type==='perimetre'?tt("côtés jusqu'à {n} cm",{n:m}):tt("jusqu'à {n}",{n:m})}
+function lvlText(type,m){return type==='formes'?'':type==='mult'?tt('tables de {l}',{l:TABLES.slice(0,m).join(', ')}):type==='heure'?HOURS.slice(0,m).join(', '):type==='moitie'?(m===1000||m===1200?tt("moitiés jusqu'à {n} (et des centaines)",{n:Math.max(...HLIST(m))}):tt("moitiés jusqu'à {n}",{n:Math.max(...HLIST(m))})):type==='double'&&m>20?({50:tt('doubles de 1 à 10 et des dizaines'),100:tt('doubles de 1 à 15 et de 5 en 5'),500:tt("doubles jusqu'à 15, de 5 en 5 et des centaines")}[m]||tt('doubles du CE2')):type==='comp'?tt('faire {n}',{n:m}):type==='rendu'?tt("prix jusqu'à {n} €",{n:m}):type==='monnaie'?tt("jusqu'à {n} €",{n:m}):type==='cents'?(m>1000?tt('écriture à virgule'):tt("jusqu'à {n} centimes",{n:m})):type==='fraction'?(m<=4?tt('demis et quarts'):m<=10?tt('une part : 1/2 à 1/10'):tt("plusieurs parts, jusqu'à 1/12")):type==='longueur'?[tt('comparer, mesurer en cm'),tt('cm, m ou km'),tt('m et cm'),tt('mm, cm, dm, m, km')][Math.min(3,m)]:type==='masse'?[tt('comparer avec la balance'),tt('g ou kg'),tt('kg et g'),tt('g, kg, t')][Math.min(3,m)]:type==='ordinal'?(m<=10?tt('du 1er au 10e'):tt('du 1er au 20e')):type==='reperage'?(m<2?tt('gauche, droite, sur, sous, devant, derrière'):tt('le quadrillage')):type==='paquets'?(m<2?tt('paquets dessinés'):tt('paquets et problèmes')):type==='solides'||type==='donnees'?'':type==='division'?tt('tables de {l}',{l:TABLES.slice(0,m).join(', ')}):type==='multpose'?tt("jusqu'à {n} × 9",{n:m}):type==='perimetre'?tt("côtés jusqu'à {n} cm",{n:m}):tt("jusqu'à {n}",{n:m})}
 // After a wrong answer the voice reads the correction and the Suivant button (b) stays asleep until it ends (Glums 4.61:
 // she hears the whole explanation). say() returns speak()'s promise; with no voice it ends at once. 30 s at most.
 let fixBtn=null;
@@ -149,12 +151,12 @@ const GEN={
   const cand=[];ns.forEach(nn=>{for(let kk=1;kk<nn;kk++)if(Math.abs(kk/nn-k/n)>1e-9)cand.push({f:`${kk}/${nn}`,w:(nn===n?2:0)+(kk===k?2:0)+Math.random()*2})});
   const ch=[ans,...cand.sort((x,y)=>y.w-x.w).slice(0,3).map(x=>x.f)],v={n,k,f:ans,w:W[n]};
   return{html:fracSVG(n,k),choices:shuffle(ch),a:ans,k:'f'+ans+rnd(0,99),l:tt('Quelle part est coloriée ?'),calc:['',ans,''],why:k===1&&W[n]?tt('La bande est coupée en {n} parts égales (des {w}) et {k} est coloriée : {f}.',v):pl(k,tt('La bande est coupée en {n} parts égales et {k} est coloriée : {f}.',v),tt('La bande est coupée en {n} parts égales et {k} sont coloriées : {f}.',v))}},
- longueur:m=>{if(m<=1){const O=[['un crayon','cm',tt('un crayon')],['une gomme','cm',tt('une gomme')],['un livre','cm',tt('un livre')],['ta main','cm',tt('ta main')],['la salle de classe','m',tt('la salle de classe')],['une piscine','m',tt('une piscine')],['un grand arbre','m',tt('un grand arbre')],['la cour de récréation','m',tt('la cour de récréation')],['la route entre deux villes','km',tt('la route entre deux villes')],['un voyage en voiture','km',tt('un voyage en voiture')]],[o,u,s]=pick(O);
+ longueur:m=>{if(m===0)return lenCP();if(m<=1){const O=[['un crayon','cm',tt('un crayon')],['une gomme','cm',tt('une gomme')],['un livre','cm',tt('un livre')],['ta main','cm',tt('ta main')],['la salle de classe','m',tt('la salle de classe')],['une piscine','m',tt('une piscine')],['un grand arbre','m',tt('un grand arbre')],['la cour de récréation','m',tt('la cour de récréation')],['la route entre deux villes','km',tt('la route entre deux villes')],['un voyage en voiture','km',tt('un voyage en voiture')]],[o,u,s]=pick(O);
    return{choices:['cm','m','km'],a:u,k:'u'+o,l:tt('Quelle unité pour mesurer ?'),q:s[0].toUpperCase()+s.slice(1),calc:[tt('On mesure en')+' ',u,''],why:tt('Petit objet : cm. Pièce, arbre, piscine : m. Entre deux villes : km.')}}
   const C=m<=2?[['m','cm',100]]:[['m','cm',100],['km','m',1000],['cm','mm',10],['dm','cm',10],['m','dm',10]].filter(c=>UIL!=='en'||!c.includes('dm')),[big,small,f]=pick(C),x=rnd(2,9);
   return Math.random()<.5?{q:`${x} ${big} = ? ${small}`,a:x*f,k:big+x,l:tt('Convertis'),calc:[`${x} ${big} = `,x*f,` ${small}`],why:tt('1 {big} = {f} {small}, donc {x} {big} = {y} {small}.',{big,f,small,x,y:x*f})}
    :{q:`${x*f} ${small} = ? ${big}`,a:x,k:small+x*f,l:tt('Convertis'),calc:[`${x*f} ${small} = `,x,` ${big}`],why:`${f} ${small} = 1 ${big}.`}},
- masse:m=>{if(m<=1){const O=[['une plume','g',tt('une plume')],['une pomme','g',tt('une pomme')],['un bonbon','g',tt('un bonbon')],['une lettre','g',tt('une lettre')],['un sac de pommes de terre','kg',tt('un sac de pommes de terre')],['un enfant','kg',tt('un enfant')],['une valise','kg',tt('une valise')],['un chien','kg',tt('un chien')]],[o,u,s]=pick(O);
+ masse:m=>{if(m===0)return masseCP();if(m<=1){const O=[['une plume','g',tt('une plume')],['une pomme','g',tt('une pomme')],['un bonbon','g',tt('un bonbon')],['une lettre','g',tt('une lettre')],['un sac de pommes de terre','kg',tt('un sac de pommes de terre')],['un enfant','kg',tt('un enfant')],['une valise','kg',tt('une valise')],['un chien','kg',tt('un chien')]],[o,u,s]=pick(O);
    return{choices:['g','kg'],a:u,k:'u'+o,l:tt('Quelle unité pour peser ?'),q:s[0].toUpperCase()+s.slice(1),calc:[tt('On pèse en')+' ',u,''],why:tt('Léger : en grammes (g). Lourd : en kilogrammes (kg).')}}
   const [big,small,f]=m<=2?['kg','g',1000]:pick([['kg','g',1000],['t','kg',1000]]),x=rnd(2,9);
   return Math.random()<.5?{q:`${x} ${big} = ? ${small}`,a:x*f,k:big+x,l:tt('Convertis'),calc:[`${x} ${big} = `,x*f,` ${small}`],why:`1 ${big} = ${f} ${small}.`}
@@ -177,6 +179,142 @@ const GEN={
   return{html:clockSVG(h,mm),choices:shuffle(ch),a:ans,k:'t'+h+':'+mm,l:tt('Quelle heure est-il ?'),calc:[tt('Il est|heure')+' ',ans,''],why:clockWhy(h,mm)}},
  formes:()=>{const kinds=['carré','rectangle','triangle','cercle'],kd=pick(kinds),W={carré:tt('4 côtés tous pareils.'),rectangle:tt('4 côtés : 2 longs et 2 courts.'),triangle:tt('3 côtés et 3 pointes.'),cercle:tt('Tout rond, sans aucun coin.')};
   return{html:shapeSVG(kd),choices:kinds.map(x=>SHAPES[x]),a:SHAPES[kd],k:kd+'-'+rnd(0,9999),l:tt('Quelle est cette forme ?'),calc:[tt("C'est un|forme")+' ',SHAPES[kd],''],why:W[kd]}}};
+// 4.111 (backlog CON-12 to CON-17, « pour finir le CP », programme of 2025): ordinals, position words and the grid, solids,
+// groups (the meaning of multiplication), reading a table, two-step problems, written addition, and lengths with a ruler
+// and masses with a balance before the units of the CE1 (longueur and masse, step 0). Drawn in code, no images.
+// The questions that a CP child cannot read yet are spoken (say), and their sentences are few, so tools/voix.mjs records them.
+const ANIMS=()=>[['🐱',tt('le chat'),tt('du chat')],['🐶',tt('le chien'),tt('du chien')],['🐰',tt('le lapin'),tt('du lapin')],['🐸',tt('la grenouille'),tt('de la grenouille')],
+ ['🐥',tt('le poussin'),tt('du poussin')],['🐻',tt("l'ours"),tt("de l'ours")],['🦊',tt('le renard'),tt('du renard')],['🐷',tt('le cochon'),tt('du cochon')],
+ ['🐮',tt('la vache'),tt('de la vache')],['🐵',tt('le singe'),tt('du singe')],['🐼',tt('le panda'),tt('du panda')],['🐯',tt('le tigre'),tt('du tigre')]];
+const ORDW=()=>[tt('premier'),tt('deuxième'),tt('troisième'),tt('quatrième'),tt('cinquième'),tt('sixième'),tt('septième'),tt('huitième'),tt('neuvième'),tt('dixième'),
+ tt('onzième'),tt('douzième'),tt('treizième'),tt('quatorzième'),tt('quinzième'),tt('seizième'),tt('dix-septième'),tt('dix-huitième'),tt('dix-neuvième'),tt('vingtième')];
+// 1er, 2e… (1st, 2nd… ; 第1, 第2…)
+const ordAbbr=n=>UIL==='en'?n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th'):n===1?tt('1er|rang'):tt('{n}e|rang',{n});
+const capF=s=>{s=String(s);return s.charAt(0).toUpperCase()+s.slice(1)};
+const pbq=txt=>`<p class="pb">${esc(txt)}</p>`;
+// four different answers, the right one among them
+const fourOf=(a,others)=>{const out=[a];shuffle(others).forEach(x=>{if(out.length<4&&!out.includes(x))out.push(x)});return shuffle(out)};
+// the animals in a queue, the flag at the front; rows of ten so that she can count them
+function queueHTML(row){const L=[];for(let s=0;s<row.length;s+=10)L.push(row.slice(s,s+10));
+ return `<div class="ordq" aria-hidden="true">${L.map((r,j)=>`<div class="ordl">${j?'<span class="ordf"></span>':'<span class="ordf">🏁</span>'}${r.map(e=>`<span>${e}</span>`).join('')}</div>`).join('')}</div>`}
+// a little grid, columns A-D and rows 1-4 (1 at the bottom); things = [[col,row,emoji]]; path = arrows drawn from a cell
+function gridSVG(things,path){const S=52,X=40,Y=10,cx=c=>X+c*S+S/2,cy=r=>Y+(3-r)*S+S/2;
+ let s=`<svg class="shape grid4" viewBox="0 0 260 260" role="img" aria-label="${tt('un quadrillage')}"><g fill="#fff" stroke="currentColor" stroke-width="2">`;
+ for(let c=0;c<4;c++)for(let r=0;r<4;r++)s+=`<rect x="${X+c*S}" y="${Y+r*S}" width="${S}" height="${S}"/>`;
+ s+='</g><g font-family="Fredoka,sans-serif" font-size="20" font-weight="700" fill="currentColor" text-anchor="middle">';
+ for(let c=0;c<4;c++)s+=`<text x="${cx(c)}" y="${Y+4*S+24}">${'ABCD'[c]}</text>`;
+ for(let r=0;r<4;r++)s+=`<text x="${X-16}" y="${cy(r)+7}">${r+1}</text>`;
+ s+='</g>';things.forEach(([c,r,e])=>s+=`<text x="${cx(c)}" y="${cy(r)+12}" font-size="32" text-anchor="middle">${e}</text>`);
+ return s+'</svg>'}
+const cellName=(c,r)=>'ABCD'[c]+(r+1);
+// the six solids, drawn in perspective; the hidden edges dashed
+function solidSVG(kind,col){const dk=mix(col,'#000000',.25),lt=mix(col,'#ffffff',.35),O='stroke="currentColor" stroke-width="4" stroke-linejoin="round"',H='stroke="currentColor" stroke-width="2.5" stroke-dasharray="7 6" fill="none"';let el='';
+ const box=(x,y,w,h,d)=>{const p=(a,b)=>a+','+b;
+  return `<path d="M${p(x,y)} L${p(x+d,y-d)} L${p(x+w+d,y-d)} L${p(x+w,y)}Z" fill="${lt}" ${O}/><path d="M${p(x+w,y)} L${p(x+w+d,y-d)} L${p(x+w+d,y+h-d)} L${p(x+w,y+h)}Z" fill="${dk}" ${O}/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}" ${O}/>`+
+   `<path d="M${p(x+d,y-d)} V${y+h-d} H${x+w+d}" ${H}/><path d="M${p(x,y+h)} L${p(x+d,y+h-d)}" ${H}/>`};
+ if(kind==='cube')el=box(48,72,86,86,36);
+ else if(kind==='pave')el=box(28,92,118,62,40);
+ else if(kind==='boule')el=`<circle cx="100" cy="102" r="70" fill="${col}" ${O}/><path d="M30 102 A70 22 0 0 0 170 102" fill="none" stroke="${dk}" stroke-width="3"/><path d="M30 102 A70 22 0 0 1 170 102" ${H} opacity=".5"/><ellipse cx="74" cy="72" rx="16" ry="10" fill="${lt}" transform="rotate(-30 74 72)"/>`;
+ else if(kind==='cylindre')el=`<path d="M48 52 V152 A52 16 0 0 0 152 152 V52Z" fill="${col}" ${O}/><path d="M48 152 A52 16 0 0 1 152 152" ${H}/><ellipse cx="100" cy="52" rx="52" ry="16" fill="${lt}" ${O}/>`;
+ else if(kind==='cone')el=`<path d="M100 28 L44 156 A56 17 0 0 0 156 156Z" fill="${col}" ${O}/><path d="M44 156 A56 17 0 0 1 156 156" ${H}/>`;
+ else el=`<path d="M104 30 L40 160 L130 160Z" fill="${col}" ${O}/><path d="M104 30 L130 160 L168 132Z" fill="${dk}" ${O}/><path d="M40 160 L82 132 L168 132" ${H}/><path d="M104 30 L82 132" ${H}/>`;
+ return `<svg class="shape" viewBox="0 0 200 200" role="img" aria-label="${tt('un solide')}">${el}</svg>`}
+const SOLIDS=['cube','pave','boule','cylindre','cone','pyramide'];
+const solName=k=>({cube:tt('cube'),pave:tt('pavé'),boule:tt('boule'),cylindre:tt('cylindre'),cone:tt('cône'),pyramide:tt('pyramide')})[k];
+const solOf=k=>({cube:tt("d'un cube"),pave:tt("d'un pavé"),boule:tt("d'une boule"),cylindre:tt("d'un cylindre"),cone:tt("d'un cône"),pyramide:tt("d'une pyramide")})[k];
+const solWhy=k=>({cube:tt('Le cube a 6 faces carrées, toutes pareilles.'),pave:tt('Le pavé a 6 faces rectangulaires, comme une boîte.'),boule:tt('La boule est toute ronde : elle roule dans tous les sens.'),
+ cylindre:tt('Le cylindre a un disque à chaque bout et un côté arrondi qui roule, comme une boîte de conserve.'),cone:tt('Le cône a un disque en bas et une pointe en haut, comme un cornet de glace.'),
+ pyramide:tt('La pyramide a une base et des faces en triangle qui se rejoignent en une pointe.')})[k];
+const SOL_OBJ={cube:['🎲','🧊'],pave:['📦','🧱'],boule:['⚽','🏀'],cylindre:['🥫','🥁'],cone:['🍦']};
+// a ruler in cm with a line to measure (from 0), or three lines to compare
+function rulerSVG(n,col){const U=21,X=22;let s=`<svg class="shape wide" viewBox="0 0 300 120" role="img" aria-label="${tt('une règle')}"><line x1="${X}" y1="26" x2="${X+n*U}" y2="26" stroke="${col}" stroke-width="8" stroke-linecap="butt"/>`+
+ `<rect x="${X-12}" y="48" width="${12*U+24}" height="56" rx="6" fill="#FDE68A" stroke="currentColor" stroke-width="2.5"/>`;
+ for(let k=0;k<=12;k++){s+=`<line x1="${X+k*U}" y1="48" x2="${X+k*U}" y2="66" stroke="currentColor" stroke-width="2"/><text x="${X+k*U}" y="86" font-size="14" font-family="Fredoka,sans-serif" text-anchor="middle" fill="currentColor">${k}</text>`;
+  if(k<12)s+=`<line x1="${X+k*U+U/2}" y1="48" x2="${X+k*U+U/2}" y2="58" stroke="currentColor" stroke-width="1.2"/>`}
+ return s+`<line x1="${X}" y1="14" x2="${X}" y2="48" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3"/></svg>`}
+const LCOL=()=>[['#E5484D',tt('le rouge')],['#2B5CC8',tt('le bleu')],['#16A34A',tt('le vert')]];
+function barsSVG(ls){return `<svg class="shape wide" viewBox="0 0 300 130" role="img" aria-label="${tt('trois traits')}"><line x1="20" y1="8" x2="20" y2="122" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>${ls.map(([n,c],j)=>`<line x1="20" y1="${26+j*40}" x2="${20+n*21}" y2="${26+j*40}" stroke="${c}" stroke-width="12" stroke-linecap="round"/>`).join('')}</svg>`}
+function lenCP(lo){if(Math.random()<.6){const n=rnd(2,12),c=pick(LCOL());
+  return{html:pbq(tt('Combien mesure le trait ? Réponds en centimètres.'))+rulerSVG(n,c[0]),say:tt('Combien mesure le trait ? Réponds en centimètres.'),a:n,k:'r'+n,unit:' cm',l:tt('Mesure avec la règle'),
+   calc:['',n,' cm'],why:tt("Le trait part du 0 et s'arrête au {n} : il mesure {n} cm.",{n})}}
+ const C=LCOL(),ns=shuffle(rnd(0,1)?[5,8,11]:[4,7,12]).map(x=>x+rnd(-1,0)),long=Math.random()<.5,best=ns.indexOf(long?Math.max(...ns):Math.min(...ns)),txt=long?tt('Quel trait est le plus long ?'):tt('Quel trait est le plus court ?');
+ return{html:pbq(txt)+barsSVG(ns.map((n,j)=>[n,C[j][0]])),say:txt,choices:shuffle(C.map(c=>c[1])),a:C[best][1],k:'b'+ns.join('-')+long,l:tt('Compare les longueurs'),calc:['',C[best][1],''],
+  why:long?tt("Les traits partent tous du même endroit : le plus long est celui qui va le plus loin, {c}.",{c:C[best][1]}):tt("Les traits partent tous du même endroit : le plus court est celui qui s'arrête le plus tôt, {c}.",{c:C[best][1]})}}
+// a balance: the heavier side goes down
+const WEIGHTS=()=>[['🪶',tt('la plume'),1],['🎈',tt('le ballon'),2],['🍓',tt('la fraise'),3],['🍎',tt('la pomme'),5],['📕',tt('le livre'),7],['🪨',tt('le caillou'),8],['🍉',tt('la pastèque'),10],['🎃',tt('la citrouille'),11]];
+function balanceSVG(l,r,tilt){const a=tilt*14,rad=a*Math.PI/180,dx=80*Math.cos(rad),dy=80*Math.sin(rad),L=[150-dx,60-dy],R=[150+dx,60+dy];
+ const pan=([x,y],e)=>`<line x1="${x}" y1="${y}" x2="${x-26}" y2="${y+40}" stroke="currentColor" stroke-width="2"/><line x1="${x}" y1="${y}" x2="${x+26}" y2="${y+40}" stroke="currentColor" stroke-width="2"/><path d="M${x-34} ${y+40} H${x+34} Q${x} ${y+60} ${x-34} ${y+40}Z" fill="#CBD5E1" stroke="currentColor" stroke-width="3"/><text x="${x}" y="${y+36}" font-size="34" text-anchor="middle">${e}</text>`;
+ return `<svg class="shape wide" viewBox="0 0 300 190" role="img" aria-label="${tt('une balance')}"><path d="M150 60 L130 176 H170Z" fill="#94A3B8" stroke="currentColor" stroke-width="3"/><rect x="104" y="172" width="92" height="12" rx="5" fill="#64748B" stroke="currentColor" stroke-width="3"/>`+
+  `<line x1="${L[0]}" y1="${L[1]}" x2="${R[0]}" y2="${R[1]}" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><circle cx="150" cy="60" r="7" fill="#F2A900" stroke="currentColor" stroke-width="3"/>${pan(L,l)}${pan(R,r)}</svg>`}
+function masseCP(){let x,y;do{[x,y]=shuffle(WEIGHTS())}while(Math.abs(x[2]-y[2])<2);const heavy=Math.random()<.6,ans=heavy?(x[2]>y[2]?x:y):(x[2]<y[2]?x:y),txt=heavy?tt('Quel est le plus lourd ?'):tt('Quel est le plus léger ?');
+ return{html:pbq(txt)+balanceSVG(x[0],y[0],x[2]>y[2]?-1:1),say:txt,choices:shuffle([x[1],y[1]]),a:ans[1],k:'b'+x[0]+y[0]+heavy,l:tt('Regarde la balance'),calc:['',ans[1],''],
+  why:heavy?tt('Sur une balance, le côté le plus lourd descend. Ici, c’est {x}.',{x:ans[1]}):tt('Sur une balance, le côté le plus léger monte. Ici, c’est {x}.',{x:ans[1]})}}
+const PACK=()=>[['🍎',(n,k)=>tt("Il y a {n} boîtes. Dans chaque boîte, il y a {k} pommes. Combien de pommes y a-t-il en tout ?",{n,k})],
+ ['🌷',(n,k)=>tt('Léa fait {n} bouquets de {k} fleurs. Combien de fleurs utilise-t-elle ?',{n,k})],['🔵',(n,k)=>tt('Il y a {n} enfants. Chaque enfant a {k} billes. Combien de billes y a-t-il en tout ?',{n,k})]];
+const DATA=()=>[{t:tt('Le fruit préféré des enfants de la classe'),r:[['🍎',tt('la pomme')],['🍌',tt('la banane')],['🍓',tt('la fraise')],['🍒',tt('la cerise')]]},
+ {t:tt("L'animal préféré des enfants de la classe"),r:[['🐱',tt('le chat')],['🐶',tt('le chien')],['🐰',tt('le lapin')],['🐟',tt('le poisson')]]}];
+Object.assign(GEN,{
+ ordinal:(m,lo=0)=>{const A=ANIMS(),n=m<=10?rnd(5,10):rnd(12,20),idx=shuffle(A.map((_,j)=>j));let row=idx.slice(0,Math.min(n,A.length));
+  while(row.length<n)row.push(rnd(0,A.length-1));row=shuffle(row);const W=ORDW(),once=row.map((x,j)=>row.filter(y=>y===x).length===1?j:-1).filter(j=>j>=0);
+  const pFrom=Math.min(n,Math.max(1,lo+1)),who=Math.random()<.5||!once.length;
+  if(who){const p=rnd(pFrom,n),e=A[row[p-1]][0],txt=tt('Qui est le {o} dans la file ?',{o:W[p-1]}),near=[row[p-2],row[p],row[p-3],row[p+1]].filter(x=>x!=null).map(x=>A[x][0]);
+   return{html:pbq(txt)+queueHTML(row.map(x=>A[x][0])),say:txt,choices:fourOf(e,[...near,...row.map(x=>A[x][0])]),a:e,k:'o'+row.join('.')+'/'+p,l:tt('Les rangs'),calc:['',e,''],
+    why:tt('Compte depuis le drapeau, un animal après l’autre, jusqu’au {o} : c’est {a}.',{o:W[p-1],a:A[row[p-1]][1]})}}
+  const cand=once.filter(j=>j+1>=pFrom),p=1+(cand.length?pick(cand):pick(once)),an=A[row[p-1]],txt=tt('À quelle place est {a} dans la file ?',{a:an[1]}),ch=[p-1,p+1,p-2,p+2,p+3].filter(x=>x>=1&&x<=n).map(ordAbbr);
+  return{html:pbq(txt)+queueHTML(row.map(x=>A[x][0])),say:txt,choices:fourOf(ordAbbr(p),ch),a:ordAbbr(p),k:'p'+row.join('.')+'/'+p,l:tt('Les rangs'),calc:['',ordAbbr(p),''],
+   why:tt('Compte depuis le drapeau : {a} est le {o}.',{a:capF(an[1]),o:W[p-1]})}},
+ reperage:(m,lo=0)=>{const A=shuffle(ANIMS());
+  if(m>=2&&(lo>=1||Math.random()<.5)){if(Math.random()<.5){const cells=shuffle(Array.from({length:16},(_,j)=>[j%4,Math.floor(j/4)])).slice(0,3),[c,r]=cells[0],an=A[0],txt=tt('Dans quelle case est {a} ?',{a:an[1]}),ans=cellName(c,r);
+    return{html:pbq(txt)+gridSVG(cells.map(([x,y],j)=>[x,y,A[j][0]])),say:txt,choices:fourOf(ans,[cellName(r<4?Math.min(3,r):0,c),cellName(cells[1][0],cells[1][1]),cellName((c+1)%4,r),cellName(c,(r+1)%4),cellName(c,(r+3)%4)]),a:ans,k:'g'+cells.flat().join('')+an[0],l:tt('Le quadrillage'),calc:['',ans,''],
+     why:tt('Descends sous {a} pour lire la lettre de la colonne, {l}, puis va à gauche pour lire le nombre de la ligne, {n} : {c}.',{a:an[1],l:'ABCD'[c],n:r+1,c:ans})}}
+   const D={'→':[1,0],'←':[-1,0],'↑':[0,1],'↓':[0,-1]};let c,r,path,ec,er;
+   do{c=rnd(0,3);r=rnd(0,3);path=Array.from({length:rnd(2,4)},()=>pick(Object.keys(D)));ec=c;er=r;path.forEach(k=>{ec+=D[k][0];er+=D[k][1]})}while(ec<0||ec>3||er<0||er>3||(ec===c&&er===r));
+   const txt=tt('Le robot suit les flèches. Dans quelle case arrive-t-il ?'),ans=cellName(ec,er);
+   return{html:pbq(txt)+`<div class="arrows" aria-label="${path.join(' ')}">${path.map(k=>`<span>${k}</span>`).join('')}</div>`+gridSVG([[c,r,'🤖']]),say:txt,choices:fourOf(ans,[cellName(c,r),cellName(Math.max(0,Math.min(3,ec+1)),er),cellName(ec,Math.max(0,Math.min(3,er-1))),cellName(er,ec),cellName(Math.max(0,ec-1),er)]),a:ans,k:'m'+c+r+path.join(''),l:tt('Le quadrillage'),calc:['',ans,''],
+    why:tt('Le robot part de {s}. Fais avancer ton doigt d’une case pour chaque flèche, dans l’ordre : il arrive en {e}.',{s:cellName(c,r),e:ans})}}
+  const kind=pick(['lr','lr','sur','devant']);
+  if(kind==='lr'){const three=A.slice(0,3),mid=three[1],left=Math.random()<.5,txt=left?tt('Qui est juste à gauche {d} ?',{d:mid[2]}):tt('Qui est juste à droite {d} ?',{d:mid[2]}),ans=left?three[0]:three[2];
+   return{html:pbq(txt)+`<div class="shelf" aria-hidden="true">${three.map(x=>`<span>${x[0]}</span>`).join('')}</div>`,say:txt,choices:fourOf(ans[0],[three[0][0],three[2][0],mid[0],A[3][0]]),a:ans[0],k:'l'+three.map(x=>x[0]).join('')+left,l:tt('Gauche et droite'),calc:['',ans[0],''],
+    why:(left?tt('La gauche, c’est le côté de ta main gauche, quand tu regardes l’image : {a} est à gauche {d}.',{a:capF(ans[1]),d:mid[2]}):tt('La droite, c’est le côté de ta main droite, quand tu regardes l’image : {a} est à droite {d}.',{a:capF(ans[1]),d:mid[2]}))}}
+  const an=A[0],txt=tt('Où est {a} ?',{a:an[1]});
+  if(kind==='sur'){const up=Math.random()<.5,ch=[tt('sur la table'),tt('sous la table')];
+   return{html:pbq(txt)+`<svg class="shape wide" viewBox="0 0 300 190" role="img" aria-label="${tt('une table')}"><rect x="40" y="86" width="220" height="16" rx="5" fill="#B7791F" stroke="currentColor" stroke-width="3"/><rect x="56" y="102" width="14" height="80" fill="#975A16" stroke="currentColor" stroke-width="3"/><rect x="230" y="102" width="14" height="80" fill="#975A16" stroke="currentColor" stroke-width="3"/><text x="150" y="${up?78:170}" font-size="56" text-anchor="middle">${an[0]}</text></svg>`,
+    say:txt,choices:ch,a:ch[up?0:1],k:'s'+an[0]+up,l:tt('Sur, sous, devant, derrière'),calc:['',ch[up?0:1],''],why:up?tt("L'animal est posé sur le dessus de la table : sur la table."):tt("L'animal est en dessous, entre les pieds : sous la table.")}}
+  const front=Math.random()<.5,ch=[tt('devant la boîte'),tt('derrière la boîte')],box='<rect x="90" y="70" width="120" height="100" rx="6" fill="#D6A461" stroke="currentColor" stroke-width="3"/><path d="M90 92 H210" stroke="currentColor" stroke-width="2"/>',a=`<text x="${front?150:150}" y="${front?178:84}" font-size="${front?62:56}" text-anchor="middle">${an[0]}</text>`;
+  return{html:pbq(txt)+`<svg class="shape wide" viewBox="0 0 300 190" role="img" aria-label="${tt('une boîte')}">${front?box+a:a+box}</svg>`,say:txt,choices:ch,a:ch[front?0:1],k:'d'+an[0]+front,l:tt('Sur, sous, devant, derrière'),calc:['',ch[front?0:1],''],
+   why:front?tt("L'animal se voit en entier et cache le bas de la boîte : devant la boîte."):tt("La boîte cache une partie de l'animal : derrière la boîte.")}},
+ solides:()=>{const k=pick(SOLIDS);
+  if(SOL_OBJ[k]&&Math.random()<.4){const e=pick(SOL_OBJ[k]),txt=tt('Lequel a la forme {d} ?',{d:solOf(k)}),others=Object.keys(SOL_OBJ).filter(x=>x!==k).map(x=>pick(SOL_OBJ[x]));
+   return{html:pbq(txt),say:txt,choices:fourOf(e,others),a:e,k:'o'+k+e,l:tt('Les solides'),calc:['',e,''],why:solWhy(k)}}
+  const nm=solName(k),txt=tt('Quel est ce solide ?');
+  return{html:pbq(txt)+solidSVG(k,pick(['#F2A900','#60A5FA','#F472B6','#4ADE80','#A78BFA'])),say:txt,choices:fourOf(nm,SOLIDS.filter(x=>x!==k).map(solName)),a:nm,k:'s'+k+rnd(0,99),l:tt('Les solides'),calc:['',nm,''],why:solWhy(k)}},
+ paquets:(m,lo=0)=>{const words=m>=2&&(lo>=1||Math.random()<.5),n=rnd(2,5),k=rnd(2,words?6:5),sum=Array(n).fill(k).join(' + '),p=n*k,pj=rnd(0,2),[e,tx]=PACK()[pj];
+  const why=tt('{n} paquets de {k}, c’est {sum} = {p}. On dit aussi {n} fois {k}.',{n,k,sum,p});
+  if(words){const txt=tx(n,k);return{html:pbq(txt),say:txt,a:p,k:'w'+pj+'/'+n+'x'+k,l:tt('Fais un dessin dans ta tête, puis écris la réponse.'),calc:[sum+' = ',p,''],why}}
+  return{html:pbq(tt('Combien y en a-t-il en tout ?'))+`<div class="packs" aria-hidden="true">${Array.from({length:n},()=>`<span class="pk">${Array(k).fill(e).join('')}</span>`).join('')}</div>`,say:tt('Combien y en a-t-il en tout ?'),a:p,k:'d'+n+'x'+k,l:tt('Les paquets'),calc:[sum+' = ',p,''],why}},
+ donnees:()=>{const D=pick(DATA());let v;do{v=D.r.map(()=>rnd(2,12))}while(new Set(v).size<v.length);const rows=D.r.map((r,j)=>[...r,v[j]]),kind=pick(['n','n','max','min']);
+  const tbl=`<table class="tbl"><caption>${esc(D.t)}</caption><tbody>${rows.map(r=>`<tr><th>${r[0]} ${esc(capF(r[1]))}</th><td>${r[2]}</td></tr>`).join('')}</tbody></table>`;
+  if(kind==='n'){const r=pick(rows),txt=tt("Combien d'enfants ont choisi {x} ?",{x:r[1]});return{html:pbq(txt)+tbl,say:txt,a:r[2],k:'n'+v.join('.')+r[0],l:tt('Lis le tableau'),calc:['',r[2],''],why:tt('Trouve la ligne « {x} » : on y lit {n}.',{x:capF(r[1]),n:r[2]})}}
+  const b=kind==='max'?Math.max(...v):Math.min(...v),r=rows.find(x=>x[2]===b),txt=kind==='max'?tt('Lequel a été le plus choisi ?'):tt('Lequel a été le moins choisi ?');
+  return{html:pbq(txt)+tbl,say:txt,choices:shuffle(rows.map(x=>x[1])),a:r[1],k:kind+v.join('.'),l:tt('Lis le tableau'),calc:['',r[1],''],
+   why:kind==='max'?tt('Le plus grand nombre du tableau est {n} : c’est {x}.',{n:b,x:r[1]}):tt('Le plus petit nombre du tableau est {n} : c’est {x}.',{n:b,x:r[1]})}},
+ probleme2:(m)=>{const j=rnd(0,3);let a,b,c,ans,op;
+  if(j<2){a=rnd(5,m-6);b=rnd(2,Math.min(9,m-a));c=rnd(2,Math.min(9,a+b-1));ans=a+b-c;op=['+','−']}
+  else if(j===2){a=rnd(3,m-6);b=rnd(2,Math.min(9,m-a-2));c=rnd(2,Math.min(9,m-a-b));ans=a+b+c;op=['+','+']}
+  else{a=rnd(8,m);b=rnd(2,Math.min(9,a-4));c=rnd(2,Math.min(9,a-b-1));ans=a-b-c;op=['−','−']}
+  const T=[tt('Léo a {a} billes. Il en gagne {b} à la récré, puis il en perd {c}. Combien de billes a-t-il maintenant ?',{a,b,c}),
+   tt("Dans le bus, il y a {a} personnes. À l'arrêt, {b} personnes montent, puis {c} personnes descendent. Combien de personnes y a-t-il maintenant dans le bus ?",{a,b,c}),
+   tt('Nina a {a} images. Sa sœur lui en donne {b}, puis son papi lui en donne {c}. Combien d’images a-t-elle en tout ?',{a,b,c}),
+   tt('Il y a {a} gâteaux sur la table. Tom en mange {b}, puis Zoé en mange {c}. Combien de gâteaux reste-t-il ?',{a,b,c})][j];
+  const s1=op[0]==='+'?a+b:a-b;
+  return{html:pbq(T),say:T,a:ans,k:j+'-'+a+'-'+b+'-'+c,l:tt('Un problème en deux étapes'),calc:[`${a} ${op[0]} ${b} ${op[1]} ${c} = `,ans,''],
+   why:tt('Deux étapes. D’abord {a} {o1} {b} = {s}. Puis {s} {o2} {c} = {r}.',{a,b,c,s:s1,r:ans,o1:op[0],o2:op[1]})}},
+ addpose:(m,lo=0)=>{const carry=Math.random()<.6;let a,b;do{a=rnd(11,m-11);b=rnd(11,m-a)}while(((a%10+b%10)>=10)!==carry||a+b>m);
+  const s=a+b,u=a%10+b%10,cell=x=>`<span>${x}</span>`;
+  return{html:`<div class="pose" aria-label="${a} + ${b}">${cell('')}${cell(Math.floor(a/10))}${cell(a%10)}${cell('+')}${cell(Math.floor(b/10))}${cell(b%10)}</div>`,
+   a:s,k:`${a}+${b}p`,l:tt('Calcule en colonnes : les unités d’abord'),calc:[`${a} + ${b} = `,s,''],
+   why:carry?tt('Les unités : {u1} + {u2} = {u}, on écrit {w} et on retient 1 dizaine. Les dizaines : 1 + {t1} + {t2} = {t}. Résultat : {s}.',{u1:a%10,u2:b%10,u,w:u-10,t1:Math.floor(a/10),t2:Math.floor(b/10),t:1+Math.floor(a/10)+Math.floor(b/10),s})
+    :tt('Les unités : {u1} + {u2} = {u}. Les dizaines : {t1} + {t2} = {t}. Résultat : {s}.',{u1:a%10,u2:b%10,u,t1:Math.floor(a/10),t2:Math.floor(b/10),t:Math.floor(a/10)+Math.floor(b/10),s})}}});
 // A band cut in n equal parts, k coloured (fractions).
 function fracSVG(n,k){const w=300/n;return `<svg class="shape wide" viewBox="0 0 320 90" role="img" aria-label="${tt('une bande en {n} parts',{n})}">${Array.from({length:n},(_,j)=>`<rect x="${10+j*w}" y="15" width="${w}" height="60" fill="${j<k?'#F2A900':'#fff'}" stroke="currentColor" stroke-width="3"/>`).join('')}</svg>`}
 // A rectangle with its sides written in cm (perimeter).
@@ -193,7 +331,7 @@ function shapeSVG(kd){const r=rnd(-35,35),c='currentColor';let el;
  else if(kd==='rectangle'){const w=rnd(130,170),h=Math.round(w/(1.6+Math.random()));el=`<rect x="${100-w/2}" y="${100-h/2}" width="${w}" height="${h}" transform="rotate(${r} 100 100)"/>`}
  else{const T=pick([[[40,160],[160,160],[100,45]],[[40,160],[160,160],[40,50]],[[30,150],[170,160],[120,40]],[[90,30],[120,170],[70,160]]]);el=`<polygon points="${T.map(q=>q.join(',')).join(' ')}" transform="rotate(${r} 100 100)"/>`}
  return `<svg class="shape" viewBox="0 0 200 200" role="img" aria-label="${tt('une forme')}"><g fill="none" stroke="${c}" stroke-width="5" stroke-linejoin="round">${el}</g></svg>`}
-const MICON={cents:'🪙',fraction:'🍕',longueur:'📏',masse:'⚖️',partage:'🍬',multpose:'✖️',division:'➗',perimetre:'📐',dizsup:'🔟',saut10:'🐸',mult:'✖️',heure:'⏳',moitie:'🍰',centaines:'💯',soustrou:'❓',droite:'📏',saut:'🦘',rendu:'🧾',formes:'🔷',add:'➕',sub:'➖',comp:'🔟',count:'🍎',compare:'⚖️',next:'⏩',prev:'⏪',double:'✌️',trou:'❓',dizaines:'🧱',monnaie:'💶',probleme:'🚌'};
+const MICON={ordinal:'🥇',reperage:'🧭',solides:'🧊',paquets:'📦',donnees:'📊',probleme2:'🧮',addpose:'✏️',cents:'🪙',fraction:'🍕',longueur:'📏',masse:'⚖️',partage:'🍬',multpose:'✖️',division:'➗',perimetre:'📐',dizsup:'🔟',saut10:'🐸',mult:'✖️',heure:'⏳',moitie:'🍰',centaines:'💯',soustrou:'❓',droite:'📏',saut:'🦘',rendu:'🧾',formes:'🔷',add:'➕',sub:'➖',comp:'🔟',count:'🍎',compare:'⚖️',next:'⏩',prev:'⏪',double:'✌️',trou:'❓',dizaines:'🧱',monnaie:'💶',probleme:'🚌'};
 
 const mKey=t=>'devoirs.m.'+t, MMISS='devoirs.mmiss';
 function exList(){return((C.maths||{}).exercises||[]).filter(e=>GEN[e.type]).map(e=>UIL==='fr'?e:{...e,title:tc(e.title)})}
@@ -257,7 +395,7 @@ function runMaths(E,qs,test,run){if(test&&!run)battleFit(qs.length);
   if(q.money)return drawMoney(q);
   const kp=(q.cmp||q.choices)?null:keypad(d=>{if(locked||typed.length>=5)return;typed+=d;$('ans').textContent=typed},()=>{if(locked)return;typed=typed.slice(0,-1);$('ans').textContent=typed||' '},()=>answer(typed));
   view().innerHTML=`${head(q)}${q.l?`<div class="ql">${esc(q.l)}</div>`:''}${q.html||`<div class="q" id="qq">${esc(q.q)}</div>`}${q.say?`<div class="row"><button class="btn" id="qsay">🔊 ${tt('Écouter')}</button></div>`:''}
-   ${q.choices?`<div class="choices">${q.choices.map(c=>`<button data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:q.cmp?`<div class="cmp">${['<','=','>'].map(s=>`<button data-c="${s}">${s}</button>`).join('')}</div>`:'<div class="answer" id="ans">&nbsp;</div>'}
+   ${q.choices?`<div class="choices">${q.choices.map(c=>`<button data-c="${esc(c)}"${/^\p{Extended_Pictographic}/u.test(c)?' class="emo"':''}>${esc(c)}</button>`).join('')}</div>`:q.cmp?`<div class="cmp">${['<','=','>'].map(s=>`<button data-c="${s}">${s}</button>`).join('')}</div>`:'<div class="answer" id="ans">&nbsp;</div>'}
    <div class="fb" id="fb"></div>${kp?kp.html:''}`;
   if(kp)unwire=kp.wire(view());else view().querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>answer(b.dataset.c));
   if(q.say){voxPre([q.say]);$('qsay').onclick=()=>speak(q.say,UI_VOICE,.8);setTimeout(()=>speak(q.say,UI_VOICE,.8),300)}};
