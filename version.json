@@ -1,11 +1,9 @@
 {
-  "v": "202612211249",
-  "version": "4.104.0",
+  "v": "202612211327",
+  "version": "4.105.0",
   "date": "2026-12-21",
   "notes": [
-    "Premier lancement : fin du combat d'essai plus claire, un seul bouton, l'objet gagné brille dans la garde-robe, Gribouille ne cache plus les matières",
-    "Anglais et mandarin ouverts dans le choix de la langue",
-    "Dictée des nombres CE2 : montée plus douce jusqu'à 9 999",
-    "Noms chinois des monstres de la dictée mieux prononcés"
+    "Le dernier monstre de chaque classe devient un grand boss : le battre donne un diplôme",
+    "Nouvelle page « Mes diplômes » sur l'accueil, avec un bouton pour imprimer"
   ]
 }
