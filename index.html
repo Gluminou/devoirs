@@ -3037,6 +3037,26 @@ function fixWait(b,say){if(!b)return;fixBtn=b;b.disabled=true;b.classList.add('f
 const fixWaiting=()=>!!(fixBtn&&document.body.contains(fixBtn)&&fixBtn.disabled);
 // French spacing: a colon, ! or ? never starts a line
 const nbsp=t=>String(t).replace(/ ([:;!?])/g,'\u00a0$1');
+// 4.63 (Glums: « améliore les explications »): each correction shows HOW to find the answer, with her numbers.
+function gapWhy(a,t){const g=t-a;if(g<=0)return `${a} + 0 = ${t}.`;
+ if(g<=4)return `Compte à partir de ${a} : ${Array.from({length:g},(_,j)=>a+j+1).join(', ')}. Cela fait ${g} bond${g>1?'s':''}.`;
+ if(t%10===0&&a%10&&g<10)return `${a%10} + ${g} = 10, donc ${a} + ${g} = ${t}.`;
+ if(t%10===0&&a%10===0)return `En dizaines : ${a/10} dizaine${a>=20?'s':''} + ${g/10} dizaine${g>=20?'s':''} = ${t/10} dizaines. Il manque donc ${g}.`;
+ if(t%10===0){const up=a+10-a%10;return `D'abord jusqu'à ${up} : ${a} + ${up-a} = ${up}. Puis ${up} + ${t-up} = ${t}. En tout : ${up-a} + ${t-up} = ${g}.`}
+ return `Il manque ${t} − ${a} = ${g}. Vérifie : ${a} + ${g} = ${t}.`}
+function clockWhy(h,m){const nx=h%12+1;
+ if(!m)return `La petite aiguille est sur le ${h} : ${h} heure${h>1?'s':''}. La grande aiguille est tout en haut, sur le 12 : c'est pile.`;
+ const g=m===30?'sur le 6 : c\'est et demie, trente minutes':m===15?'sur le 3 : c\'est et quart, quinze minutes':m===45?'sur le 9 : quarante-cinq minutes':`sur le ${m/5} : on compte de 5 en 5, cela fait ${m} minutes`;
+ return `La grande aiguille est ${g}. La petite aiguille est entre le ${h} et le ${nx} : elle a passé le ${h}, il est donc ${h} h ${String(m).padStart(2,'0')}.`}
+function countWhy(n){if(n<10)return `Compte en touchant chaque objet une seule fois : ${Array.from({length:n},(_,j)=>j+1).join(', ')}. Le dernier nombre dit, c'est combien il y en a.`;
+ const t=Math.floor(n/10),u=n%10;return `Il y a ${t} boîte${t>1?'s':''} pleine${t>1?'s':''} de 10, donc ${t*10}${u?`, et encore ${u} : ${t*10} + ${u} = ${n}`:''}.`}
+function cmpWhy(a,b){if(a===b)return `${a} et ${b}, c'est le même nombre : on écrit =.`;
+ const lo=Math.min(a,b),hi=Math.max(a,b),tip=' La pointe du signe montre toujours le plus petit.';
+ if(hi<10)return `Quand on compte, ${lo} vient avant ${hi} : ${lo} est plus petit.`+tip;
+ const sa=String(a),sb=String(b);if(sa.length!==sb.length)return `${hi} s'écrit avec ${String(hi).length} chiffres, ${lo} avec ${String(lo).length} seulement : ${hi} est plus grand.`+tip;
+ const P=['unités','dizaines','centaines','milliers'],L=sa.length;for(let j=0;j<L;j++)if(sa[j]!==sb[j]){const pl=P[L-1-j];
+  return `${j?`Même début, alors on regarde les ${pl}`:`On regarde d'abord les ${pl}`} : ${sa[j]} pour ${a}, ${sb[j]} pour ${b}. Donc ${lo} est plus petit que ${hi}.`+tip}
+ return ''}
 // 4.59 (Glums: « apporte plus de précisions »): after a wrong addition, subtraction or double, a way to find it.
 function addWhy(a,b){const big=Math.max(a,b),sm=Math.min(a,b),c=a+b;
  if(!sm)return `Ajouter zéro ne change rien : ${c}.`;
@@ -3057,23 +3077,23 @@ function doubleWhy(a){if(a<10||a>=100)return `Le double de ${a}, c'est ${a} + ${
 const GEN={
  add:(m,lo=0)=>{let a,b;if(lo>0){const c=rnd(lo+1,m);a=rnd(1,c-1);b=c-a}else{a=rnd(0,m);b=rnd(0,m-a)}return{q:`${a} + ${b} = ?`,a:a+b,k:`${a}+${b}`,calc:[`${a} + ${b} = `,a+b,''],why:addWhy(a,b)}},
  sub:(m,lo=0)=>{const a=rnd(Math.max(1,lo+1),m),b=lo>0?rnd(1,a-1):rnd(0,a);return{q:`${a} − ${b} = ?`,a:a-b,k:`${a}-${b}`,calc:[`${a} − ${b} = `,a-b,''],why:subWhy(a,b)}},
- comp:m=>{const a=m>=100?5*rnd(1,m/5-1):rnd(1,m-1);return{q:`${a} + ? = ${m}`,a:m-a,k:a,l:`Combien pour faire ${m} ?`,calc:[`${a} + `,m-a,` = ${m}`],why:`De ${a} à ${m}, il manque ${m-a}.`}},
+ comp:m=>{const a=m>=100?5*rnd(1,m/5-1):rnd(1,m-1);return{q:`${a} + ? = ${m}`,a:m-a,k:a,l:`Combien pour faire ${m} ?`,calc:[`${a} + `,m-a,` = ${m}`],why:gapWhy(a,m)}},
  count:(m,lo=0)=>{const n=rnd(Math.max(1,lo+1),m),t=Math.floor(n/10),u=n%10;return{html:frames(n,pick(EMO)),a:n,k:n,l:'Combien y en a-t-il ?',
-  calc:n<10?['',n,'']:[`${Array(t).fill(10).join(' + ')}${u?' + '+u:''} = `,n,''],why:n<10?'Compte les cases une par une.':'Chaque boîte pleine fait 10.'}},
+  calc:n<10?['',n,'']:[`${Array(t).fill(10).join(' + ')}${u?' + '+u:''} = `,n,''],why:countWhy(n)}},
  compare:(m,lo=0)=>{const a=rnd(lo,m),b=Math.random()<.15?a:rnd(lo,m),s=a<b?'<':a>b?'>':'=';return{q:`${a} ? ${b}`,a:s,k:`${a}?${b}`,cmp:1,l:'Plus petit, plus grand ou pareil ?',
-  calc:[`${a} `,s,` ${b}`],why:a<b?`${a} est plus petit que ${b}.`:a>b?`${a} est plus grand que ${b}.`:'Les deux nombres sont pareils.'}},
- next:(m,lo=0)=>{const a=rnd(Math.min(lo,m-1),m-1);return{q:`${a} → ?`,a:a+1,k:a,l:'Le nombre juste après',calc:[`${a} → `,a+1,''],why:`Après ${a}, on dit ${a+1}.`}},
- prev:(m,lo=0)=>{const a=rnd(Math.max(1,lo+1),m);return{q:`? → ${a}`,a:a-1,k:a,l:'Le nombre juste avant',calc:['',a-1,` → ${a}`],why:`Juste avant ${a}, il y a ${a-1}.`}},
+  calc:[`${a} `,s,` ${b}`],why:cmpWhy(a,b)}},
+ next:(m,lo=0)=>{const a=rnd(Math.min(lo,m-1),m-1);return{q:`${a} → ?`,a:a+1,k:a,l:'Le nombre juste après',calc:[`${a} → `,a+1,''],why:a%10===9?`Après ${a}, on dit ${a+1} : les unités repartent à zéro et on passe à la dizaine suivante.`:`Après ${a}, on dit ${a+1} : c'est ${a} + 1.`}},
+ prev:(m,lo=0)=>{const a=rnd(Math.max(1,lo+1),m);return{q:`? → ${a}`,a:a-1,k:a,l:'Le nombre juste avant',calc:['',a-1,` → ${a}`],why:a%10===0?`Juste avant ${a}, il y a ${a-1} : on revient à la dizaine d'avant, et les unités finissent par 9.`:`Juste avant ${a}, il y a ${a-1} : c'est ${a} − 1.`}},
  double:(m,lo=0)=>{const a=pick(newPart(DLIST,m,lo));return{q:`${a} + ${a} = ?`,a:2*a,k:a,l:'Le double',calc:[`${a} + ${a} = `,2*a,''],why:doubleWhy(a)}},
  trou:(m,lo=0)=>{const c=rnd(Math.max(2,lo+1),m),a=lo>0?rnd(1,c-1):rnd(0,c),b=c-a;return Math.random()<.5
-  ?{q:`${a} + ? = ${c}`,a:b,k:`${a}+?=${c}`,l:'Complète l\'addition à trou',calc:[`${a} + `,b,` = ${c}`],why:`De ${a} à ${c}, il manque ${b}.`}
-  :{q:`? + ${b} = ${c}`,a:a,k:`?+${b}=${c}`,l:'Complète l\'addition à trou',calc:['',a,` + ${b} = ${c}`],why:`${c} − ${b} = ${a}.`}},
+  ?{q:`${a} + ? = ${c}`,a:b,k:`${a}+?=${c}`,l:'Complète l\'addition à trou',calc:[`${a} + `,b,` = ${c}`],why:gapWhy(a,c)}
+  :{q:`? + ${b} = ${c}`,a:a,k:`?+${b}=${c}`,l:'Complète l\'addition à trou',calc:['',a,` + ${b} = ${c}`],why:`Le nombre caché, c'est ${c} − ${b} = ${a}. Vérifie : ${a} + ${b} = ${c}.`}},
  dizaines:(m,lo=0)=>{const n=rnd(Math.max(11,lo+1),Math.max(11,m)),t=Math.floor(n/10),u=n%10,calc=[`${t} dizaine${t>1?'s':''} = ${t*10}, puis ${t*10} + ${u} = `,n,''];
-  if(Math.random()<.35)return{q:`${t} dizaine${t>1?'s':''} et ${u} unité${u>1?'s':''} = ?`,a:n,k:'t'+n,l:'Quel nombre ?',calc};
-  return{html:`<div class="blocks" aria-label="${t} dizaines et ${u} unités">${'<span class="rod"></span>'.repeat(t)}<span class="units">${'<span class="cube"></span>'.repeat(u)}</span></div>`,a:n,k:n,l:'Combien de dizaines et d\'unités ? Écris le nombre.',calc,why:'Une barre = 10, un cube = 1.'}},
+  if(Math.random()<.35)return{q:`${t} dizaine${t>1?'s':''} et ${u} unité${u>1?'s':''} = ?`,a:n,k:'t'+n,l:'Quel nombre ?',calc,why:`${t} dizaine${t>1?'s':''} = ${t*10}, et ${u} unité${u>1?'s':''} : ${t*10} + ${u} = ${n}.`};
+  return{html:`<div class="blocks" aria-label="${t} dizaines et ${u} unités">${'<span class="rod"></span>'.repeat(t)}<span class="units">${'<span class="cube"></span>'.repeat(u)}</span></div>`,a:n,k:n,l:'Combien de dizaines et d\'unités ? Écris le nombre.',calc,why:`Il y a ${t} barre${t>1?'s':''} de 10, donc ${t*10}, et ${u} cube${u>1?'s':''} de 1 : ${t*10} + ${u} = ${n}.`}},
  monnaie:(m,lo=0)=>{const purse=(m>50?[50,20,20,10,5,2,2,1,1]:m>15?[20,10,10,5,2,2,1,1]:[5,2,2,2,1,1,1,1]).filter(v=>v<=m||v===1),max=purse.reduce((a,b)=>a+b,0),top=Math.min(m,max),t=rnd(Math.min(top,Math.max(2,lo+1)),top);
   let need=t;const parts=[];purse.forEach(v=>{if(v<=need){need-=v;parts.push(v)}});
-  return{money:{target:t,purse},a:t,k:'€'+t,unit:' €',l:`Fais ${t} € avec les pièces et le billet`,calc:[parts.length>1?parts.join(' + ')+' = ':'',t,' €'],why:'Additionne la valeur de chaque pièce que tu touches.'}},
+  return{money:{target:t,purse},a:t,k:'€'+t,unit:' €',l:`Fais ${t} € avec les pièces et le billet`,calc:[parts.length>1?parts.join(' + ')+' = ':'',t,' €'],why:parts.length>1?`Prends d'abord la plus grosse pièce ou le plus gros billet qui ne dépasse pas, puis complète : ${parts.join(' € + ')} € = ${t} €.`:`Une seule pièce suffit : ${t} €.`}},
  probleme:(m,lo=0)=>{const P=[
    (a,b)=>[`Il y a ${a} passagers dans le bus. À l'arrêt, ${b} personnes descendent. Combien reste-t-il de personnes dans le bus ?`,'-','Des personnes descendent : on enlève.'],
    (a,b)=>[`Il y a ${a} oiseaux sur l'arbre. ${b} s'envolent. Combien d'oiseaux restent sur l'arbre ?`,'-','Des oiseaux partent : on enlève.'],
@@ -3081,13 +3101,13 @@ const GEN={
    (a,b)=>[`Mamie a fait ${a} crêpes. Elle en fait encore ${b}. Combien de crêpes y a-t-il en tout ?`,'+','Il y en a encore : on ajoute.'],
    (a,b)=>[`Dans la classe, il y a ${a} filles et ${b} garçons. Combien d'enfants y a-t-il ?`,'+','On réunit les filles et les garçons : on ajoute.']];
   const j=rnd(0,P.length-1),sub=j<2,a=sub?rnd(Math.max(3,lo+1),m):rnd(1,m-1),b=sub?rnd(1,a-1):rnd(Math.max(1,lo+1-a),m-a),[txt,op,why]=P[j](a,b),ans=sub?a-b:a+b;
-  return{html:`<p class="pb">${esc(txt)}</p>`,say:txt,a:ans,k:j+'-'+a+'-'+b,l:'Fais un dessin dans ta tête, puis écris la réponse.',calc:[`${a} ${op==='-'?'−':'+'} ${b} = `,ans,''],why}},
- soustrou:(m,lo=0)=>{const a=rnd(Math.max(2,lo+1),m),c=rnd(0,a-1);return{q:`${a} − ? = ${c}`,a:a-c,k:`${a}-?=${c}`,l:'Complète la soustraction',calc:[`${a} − `,a-c,` = ${c}`],why:`Vérifie : ${c} + ${a-c} = ${a}.`}},
+  return{html:`<p class="pb">${esc(txt)}</p>`,say:txt,a:ans,k:j+'-'+a+'-'+b,l:'Fais un dessin dans ta tête, puis écris la réponse.',calc:[`${a} ${op==='-'?'−':'+'} ${b} = `,ans,''],why:`${why} ${a} ${op==='-'?'−':'+'} ${b} = ${ans}.`}},
+ soustrou:(m,lo=0)=>{const a=rnd(Math.max(2,lo+1),m),c=rnd(0,a-1);return{q:`${a} − ? = ${c}`,a:a-c,k:`${a}-?=${c}`,l:'Complète la soustraction',calc:[`${a} − `,a-c,` = ${c}`],why:`Le nombre caché, c'est ce qu'on enlève : ${a} − ${c} = ${a-c}. Vérifie : ${a} − ${a-c} = ${c}.`}},
  droite:(m,lo=0)=>{const a=rnd(Math.max(2,lo+1),m),b=rnd(1,a),hops=[];for(let x=a-1;x>=a-b;x--)hops.push(x);
   return{q:`${a} − ${b} = ?`,html:`<div class="q" id="qq">${a} − ${b} = ?</div>${numberLine(m,a)}`,a:a-b,k:`${a}-${b}`,l:'Pars de '+a+' et recule de '+b+' sur la droite',
-   calc:[`${a} − ${b} = `,a-b,''],why:b<=8?`Pars de ${a} et recule : ${hops.join(', ')}.`:`Pars de ${a} et recule de ${b} petits bonds.`}},
+   calc:[`${a} − ${b} = `,a-b,''],why:b<=8?`Pars de ${a} et recule de ${b} bond${b>1?'s':''} : ${hops.join(', ')}.`:`Pars de ${a} et recule de ${b} petits bonds : tu arrives à ${a-b}.`}},
  saut:(m,lo=0)=>{const hi=Math.max(0,Math.floor((m-6)/2)),st=2*rnd(Math.min(hi,Math.max(0,Math.ceil((lo-5)/2))),hi),seq=[st,st+2,st+4,st+6],h=rnd(1,3),show=seq.map((x,j)=>j===h?'?':x).join(', ');
-  return{q:show,a:seq[h],k:show,l:'Compte de 2 en 2',calc:[seq.slice(0,h).join(', ')+', ',seq[h],h<3?', '+seq.slice(h+1).join(', '):''],why:'On ajoute 2 à chaque fois.'}},
+  return{q:show,a:seq[h],k:show,l:'Compte de 2 en 2',calc:[seq.slice(0,h).join(', ')+', ',seq[h],h<3?', '+seq.slice(h+1).join(', '):''],why:`De 2 en 2 : chaque nombre, c'est celui d'avant + 2. ${seq[h-1]} + 2 = ${seq[h]}.`}},
  rendu:(m,lo=0)=>{const top=Math.min(m,19),p=rnd(Math.min(top,Math.max(2,lo+1)),top),pay=p<10?[10]:p<15?[10,5]:[20],tot=pay.reduce((a,b)=>a+b,0);if(tot===p)return GEN.rendu(m,lo);const toy=pick(['🧸','🪣','🎈','🚗','🪀','🧩','⚽']);
   const txt=`Le jouet coûte ${p} euros. Tu paies avec ${pay.map(b=>'un billet de '+b+' euros').join(' et ')}. Combien le vendeur te rend-il ?`;
   return{html:`<div class="shop"><span class="toy">${toy}</span><span class="tag">${p} €</span><span class="paid">${pay.map(b=>`<span class="bill b${b}">${b} €</span>`).join('')}</span></div><p class="pb">${esc(txt.replace(/ euros/g,' €'))}</p>`,
@@ -3096,11 +3116,11 @@ const GEN={
   if(m>1000)return{q:`${e},${cs} € = ? centimes`,a:c,k:'v'+c,l:'Écris la somme en centimes',calc:[`${e},${cs} € = `,c,' c'],why:`${e} € = ${e*100} c, plus ${r} c : ${c} c.`};
   return Math.random()<.5?{q:`${e} € et ${r} c = ? centimes`,a:c,k:'c'+c,l:'1 € = 100 centimes',calc:[`${e*100} + ${r} = `,c,' c'],why:`${e} € = ${e*100} centimes, plus ${r} : ${c}.`}
    :{q:`${c} centimes = ? € et ${r} c`,a:e,k:'e'+c,l:'Combien d\'euros entiers ?',calc:[`${c} c = `,e,` € et ${r} c`],why:`${e*100} centimes font ${e} €, il reste ${r} c.`}},
- fraction:m=>{const ns=m<=4?[2,4]:m<=10?[2,3,4,5,6,8,10]:[2,3,4,5,6,8,10,12],n=pick(ns),k=m<=10?1:rnd(1,n-1),ans=`${k}/${n}`,W={2:'demi',3:'tiers',4:'quart'};
+ fraction:m=>{const ns=m<=4?[2,4]:m<=10?[2,3,4,5,6,8,10]:[2,3,4,5,6,8,10,12],n=pick(ns),k=m<=10?1:rnd(1,n-1),ans=`${k}/${n}`,W={2:'demis',3:'tiers',4:'quarts'};
   // wrong answers: other fractions of the same year, never one worth the same (2/4 and 1/2)
   const cand=[];ns.forEach(nn=>{for(let kk=1;kk<nn;kk++)if(Math.abs(kk/nn-k/n)>1e-9)cand.push({f:`${kk}/${nn}`,w:(nn===n?2:0)+(kk===k?2:0)+Math.random()*2})});
   const ch=[ans,...cand.sort((x,y)=>y.w-x.w).slice(0,3).map(x=>x.f)];
-  return{html:fracSVG(n,k),choices:shuffle(ch),a:ans,k:'f'+ans+rnd(0,99),l:'Quelle part est coloriée ?',calc:['',ans,''],why:`La bande est coupée en ${n} parts égales${k===1&&W[n]?` (des ${W[n]}s)`:''} et ${k} ${k>1?'sont coloriées':'est coloriée'} : ${ans}.`}},
+  return{html:fracSVG(n,k),choices:shuffle(ch),a:ans,k:'f'+ans+rnd(0,99),l:'Quelle part est coloriée ?',calc:['',ans,''],why:`La bande est coupée en ${n} parts égales${k===1&&W[n]?` (des ${W[n]})`:''} et ${k} ${k>1?'sont coloriées':'est coloriée'} : ${ans}.`}},
  longueur:m=>{if(m<=1){const O=[['un crayon','cm'],['une gomme','cm'],['un livre','cm'],['ta main','cm'],['la salle de classe','m'],['une piscine','m'],['un grand arbre','m'],['la cour de récréation','m'],['la route entre deux villes','km'],['un voyage en voiture','km']],[o,u]=pick(O);
    return{choices:['cm','m','km'],a:u,k:'u'+o,l:'Quelle unité pour mesurer ?',q:o[0].toUpperCase()+o.slice(1),calc:['On mesure en ',u,''],why:'Petit objet : cm. Pièce, arbre, piscine : m. Entre deux villes : km.'}}
   const C=m<=2?[['m','cm',100]]:[['m','cm',100],['km','m',1000],['cm','mm',10],['dm','cm',10],['m','dm',10]],[big,small,f]=pick(C),x=rnd(2,9);
@@ -3113,20 +3133,20 @@ const GEN={
    :{q:`${x*f} ${small} = ? ${big}`,a:x,k:small+x*f,l:'Convertis',calc:[`${x*f} ${small} = `,x,` ${big}`],why:`${f} ${small} = 1 ${big}.`}},
  partage:(m,lo=0)=>{let n,q;do{n=rnd(2,5);q=rnd(2,Math.floor(m/n))}while(n*q<=lo&&lo<m-5);const t=n*q,it=pick([['bonbons','enfants'],['billes','amis'],['images','copains'],['gâteaux','assiettes']]);
   const txt=`On partage ${t} ${it[0]} entre ${n} ${it[1]}, chacun autant. Combien chacun en a-t-il ?`;
-  return{html:`<p class="pb">${esc(txt)}</p>`,say:txt,a:q,k:'p'+t+'/'+n,l:'Partage en parts égales',calc:[`${n} × `,q,` = ${t}`],why:`${n} fois ${q}, ça fait ${t}.`}},
- multpose:(m,lo=0)=>{const a=rnd(Math.max(11,lo+1),m),b=rnd(2,9);return{q:`${a} × ${b} = ?`,a:a*b,k:`${a}x${b}`,l:'Calcule (tu peux poser l\'opération)',calc:[`${a} × ${b} = `,a*b,''],why:`${a} × ${b} = ${a-a%10} × ${b} + ${a%10} × ${b} = ${(a-a%10)*b} + ${(a%10)*b}.`}},
- division:(m,lo=0)=>{const t=pick(TABLES.slice(lo>0&&lo<m?lo:0,Math.max(1,m))),b=rnd(1,10);return{q:`${b*t} ÷ ${t} = ?`,a:b,k:`${b*t}/${t}`,l:'La division, c\'est la table à l\'envers',calc:[`${b*t} ÷ ${t} = `,b,''],why:`${b} × ${t} = ${b*t}.`}},
+  return{html:`<p class="pb">${esc(txt)}</p>`,say:txt,a:q,k:'p'+t+'/'+n,l:'Partage en parts égales',calc:[`${n} × `,q,` = ${t}`],why:`Distribue un par un, chacun son tour : à la fin, chacun en a ${q}. Vérifie : ${n} fois ${q}, ça fait ${t}.`}},
+ multpose:(m,lo=0)=>{const a=rnd(Math.max(11,lo+1),m),b=rnd(2,9);return{q:`${a} × ${b} = ?`,a:a*b,k:`${a}x${b}`,l:'Calcule (tu peux poser l\'opération)',calc:[`${a} × ${b} = `,a*b,''],why:a%10===0?`${a} × ${b}, c'est ${a/10} dizaines × ${b} = ${a/10*b} dizaines, donc ${a*b}.`:`Coupe ${a} en ${a-a%10} et ${a%10} : ${a-a%10} × ${b} = ${(a-a%10)*b}, ${a%10} × ${b} = ${(a%10)*b}, puis ${(a-a%10)*b} + ${(a%10)*b} = ${a*b}.`}},
+ division:(m,lo=0)=>{const t=pick(TABLES.slice(lo>0&&lo<m?lo:0,Math.max(1,m))),b=rnd(1,10);return{q:`${b*t} ÷ ${t} = ?`,a:b,k:`${b*t}/${t}`,l:'La division, c\'est la table à l\'envers',calc:[`${b*t} ÷ ${t} = `,b,''],why:`${b*t} ÷ ${t}, c'est chercher combien de fois ${t} il y a dans ${b*t}. Dans la table de ${t} : ${b} × ${t} = ${b*t}, donc ${b}.`}},
  perimetre:(m,lo=0)=>{const sq=Math.random()<.3,a=rnd(Math.max(2,Math.floor(lo/2)),m),b=sq?a:rnd(2,m),p=2*(a+b);
-  return{html:rectSVG(a,b),a:p,k:'r'+a+'x'+b,unit:' cm',l:'Quel est le périmètre ? (le tour de la figure)',calc:[`${a} + ${b} + ${a} + ${b} = `,p,' cm'],why:'Le périmètre, c\'est la longueur du tour : on additionne les 4 côtés.'}},
- dizsup:(m,lo=0)=>{let a;do{a=rnd(Math.max(11,lo+1),m-1)}while(a%10===0);const t=Math.ceil(a/10)*10;return{q:`${a} + ? = ${t}`,a:t-a,k:'d'+a,l:'Combien pour aller à la dizaine suivante ?',calc:[`${a} + `,t-a,` = ${t}`],why:`De ${a} à ${t}, il manque ${t-a}.`}},
+  return{html:rectSVG(a,b),a:p,k:'r'+a+'x'+b,unit:' cm',l:'Quel est le périmètre ? (le tour de la figure)',calc:[`${a} + ${b} + ${a} + ${b} = `,p,' cm'],why:`Le périmètre, c'est la longueur du tour : on additionne les 4 côtés, ${a} + ${b} + ${a} + ${b} = ${p} cm.`}},
+ dizsup:(m,lo=0)=>{let a;do{a=rnd(Math.max(11,lo+1),m-1)}while(a%10===0);const t=Math.ceil(a/10)*10;return{q:`${a} + ? = ${t}`,a:t-a,k:'d'+a,l:'Combien pour aller à la dizaine suivante ?',calc:[`${a} + `,t-a,` = ${t}`],why:gapWhy(a,t)}},
  saut10:(m,lo=0)=>{const st=rnd(Math.max(0,lo-30),m-30),seq=[st,st+10,st+20,st+30],h=rnd(1,3),show=seq.map((x,j)=>j===h?'?':x).join(', ');
-  return{q:show,a:seq[h],k:'x'+show,l:'Compte de 10 en 10',calc:[seq.slice(0,h).join(', ')+', ',seq[h],h<3?', '+seq.slice(h+1).join(', '):''],why:'On ajoute 10 à chaque fois : le chiffre des dizaines avance de 1.'}},
- mult:(m,lo=0)=>{const t=pick(TABLES.slice(lo>0&&lo<m?lo:0,Math.max(1,m))),b=rnd(1,10);return{q:`${b} × ${t} = ?`,a:b*t,k:`${b}x${t}`,l:`La table de ${t}`,calc:[`${b} × ${t} = `,b*t,''],why:b<=5?`${Array(b).fill(t).join(' + ')} = ${b*t}.`:`${b} fois ${t}, c'est ${(b-1)*t} + ${t} = ${b*t}.`}},
- moitie:(m,lo=0)=>{const a=pick(newPart(HLIST,m,lo));return{q:`La moitié de ${a} = ?`,a:a/2,k:'h'+a,l:'Partage en deux parts égales',calc:[`${a} ÷ 2 = `,a/2,''],why:`${a/2} + ${a/2} = ${a}.`}},
- centaines:(m,lo=0)=>{const n=rnd(Math.max(100,lo+1),m),c=Math.floor(n/100),d=Math.floor(n/10)%10,u=n%10;return{q:`${c} centaine${c>1?'s':''}, ${d} dizaine${d>1?'s':''} et ${u} unité${u>1?'s':''} = ?`,a:n,k:'c'+n,l:'Quel nombre ?',calc:[`${c*100} + ${d*10} + ${u} = `,n,''],why:'Une centaine = 100, une dizaine = 10.'}},
+  return{q:show,a:seq[h],k:'x'+show,l:'Compte de 10 en 10',calc:[seq.slice(0,h).join(', ')+', ',seq[h],h<3?', '+seq.slice(h+1).join(', '):''],why:`De 10 en 10 : on ajoute 10, le chiffre des dizaines avance de 1 et les unités ne bougent pas. ${seq[h-1]} + 10 = ${seq[h]}.`}},
+ mult:(m,lo=0)=>{const t=pick(TABLES.slice(lo>0&&lo<m?lo:0,Math.max(1,m))),b=rnd(1,10);return{q:`${b} × ${t} = ?`,a:b*t,k:`${b}x${t}`,l:`La table de ${t}`,calc:[`${b} × ${t} = `,b*t,''],why:b<=5?`${b} fois ${t}, c'est ${Array(b).fill(t).join(' + ')} = ${b*t}.`:`${b} × ${t}, c'est ${b-1} × ${t} = ${(b-1)*t}, plus encore ${t} : ${b*t}.`}},
+ moitie:(m,lo=0)=>{const a=pick(newPart(HLIST,m,lo));return{q:`La moitié de ${a} = ?`,a:a/2,k:'h'+a,l:'Partage en deux parts égales',calc:[`${a} ÷ 2 = `,a/2,''],why:`La moitié, c'est partager en deux parts égales : ${a/2} et ${a/2}, car ${a/2} + ${a/2} = ${a}.`}},
+ centaines:(m,lo=0)=>{const n=rnd(Math.max(100,lo+1),m),c=Math.floor(n/100),d=Math.floor(n/10)%10,u=n%10;return{q:`${c} centaine${c>1?'s':''}, ${d} dizaine${d>1?'s':''} et ${u} unité${u>1?'s':''} = ?`,a:n,k:'c'+n,l:'Quel nombre ?',calc:[`${c*100} + ${d*10} + ${u} = `,n,''],why:`${c} centaine${c>1?'s':''} = ${c*100}, ${d} dizaine${d>1?'s':''} = ${d*10}, ${u} unité${u>1?'s':''} = ${u} : ${c*100} + ${d*10} + ${u} = ${n}.`}},
  heure:(m,lo=0)=>{const H=[[0],[0,30],[0,15,30,45],Array.from({length:12},(_,j)=>j*5)],k=Math.min(4,Math.max(1,m))-1,fresh=lo>0&&lo<=k?H[k].filter(x=>!H[lo-1].includes(x)):[],h=rnd(1,12),opts=fresh.length?fresh:H[k],mm=pick(opts),f=(H,M)=>`${H} h${M?' '+String(M).padStart(2,'0'):''}`;
   const ans=f(h,mm),alt=shuffle([f(h%12+1,mm),f(h,(mm+30)%60),f(h===1?12:h-1,mm),f(h,(mm+15)%60)]);const ch=[...new Set([ans,...alt])].slice(0,4);
-  return{html:clockSVG(h,mm),choices:shuffle(ch),a:ans,k:'t'+h+':'+mm,l:'Quelle heure est-il ?',calc:['Il est ',ans,''],why:'La petite aiguille montre les heures, la grande les minutes.'}},
+  return{html:clockSVG(h,mm),choices:shuffle(ch),a:ans,k:'t'+h+':'+mm,l:'Quelle heure est-il ?',calc:['Il est ',ans,''],why:clockWhy(h,mm)}},
  formes:()=>{const kinds=['carré','rectangle','triangle','cercle'],kd=pick(kinds),W={carré:'4 côtés tous pareils.',rectangle:'4 côtés : 2 longs et 2 courts.',triangle:'3 côtés et 3 pointes.',cercle:'Tout rond, sans aucun coin.'};
   return{html:shapeSVG(kd),choices:kinds,a:kd,k:kd+'-'+rnd(0,9999),l:'Quelle est cette forme ?',calc:['C\'est un ',kd,''],why:W[kd]}}};
 // A band cut in n equal parts, k coloured (fractions).
@@ -4275,9 +4295,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.67.1";
+const APP_RELEASE="4.68.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612210305";
+const APP_VERSION="202612210307";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
