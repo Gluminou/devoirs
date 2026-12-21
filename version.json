@@ -1,9 +1,8 @@
 {
-  "v": "202612210440",
-  "version": "4.75.0",
+  "v": "202612210442",
+  "version": "4.76.0",
   "date": "2026-12-21",
   "notes": [
-    "Tous les sons du jeu sont maintenant de vrais sons : boutons, révélation des récompenses, monstre qui s'enfuit, grande fanfare.",
-    "Nouveaux sons pour la bonne réponse, le coup sur le monstre, l'aile de Pixel, le souffle et le feu de Plume. Plume ne crie plus."
+    "Lecture: the whole Calimots CP in French (35 levels, 115 new words with a picture, sentences for every sound), at her own pace; ambiguous pictures removed"
   ]
 }

@@ -36,20 +36,86 @@ const FR_STEPS=[
  {n:'le son b',g:['b']},
  {n:'les sons on et om',g:['on']},
  {n:'les sons c et k',g:['c']},
- {n:'le son au',g:['au']}];
+ {n:'le son au',g:['au']},
+ // Calimots units 3 to 5 (programmation sent by Glums 21 December): one level per week of the manual
+ {n:'les sons z et d',g:['z','d']},
+ {n:'an, am, en, em',g:['an']},
+ {n:'fl, bl, fr, br…',g:['Cl']},
+ {n:'révision : b, d, p, q',g:[]},
+ {n:'les sons g et gu',g:['g']},
+ {n:'in, im, ain, ein',g:['in']},
+ {n:'er et ez',g:['er']},
+ {n:'è, ê, ai, ei, et',g:['è']},
+ {n:'ph, eu et œu',g:['ph','eu']},
+ {n:'oi, ent à la fin',g:['oi','ent']},
+ {n:'le son oin',g:['oin']},
+ {n:'c et ç qui font s',g:['ç']},
+ {n:'g et ge qui font j',g:['gj']},
+ {n:'le son gn',g:['gn']},
+ {n:'ette, elle, el, er, ec',g:['èc']},
+ {n:'ion, ier, ien, ti',g:['yod','tion']},
+ {n:'oy, ay, uy, ill',g:['ay','ill']},
+ {n:'ail, eil, euil',g:['ail']},
+ {n:'aille, eille, euille, un',g:['aill','un','yn']},
+ {n:'les sons x et w',g:['x','w']},
+ {n:'révision',g:[]}];
 const FR_KNOWN=FR_STEPS.map((_,k)=>new Set(FR_STEPS.slice(0,k+1).flatMap(s=>s.g)));
-const VOW='aeiouyéèêëâàîïôûù';
+const VOW='aeiouyéèêëâàîïôûùœ';
+/* The sounds a word needs, in the manual's terms. A silent letter [like this] costs nothing but still counts as what
+   follows (ba·nan[e]: no « an »; ro·s[e]: s between vowels is z); a syllable dot stops a digraph (li·on is not « ion »).
+   'Cl' marks two consonants read together (fl, br, tr…); 'èc' is e read è before two consonants or a last one (sel, ette). */
 function graphemes(w){
- const s=String(w).toLowerCase().replace(/\[[^\]]*\]/g,'').replace(/[·'’\-\s!?.,;:«»"]/g,''),out=[];
- for(let i=0;i<s.length;){
-  const two=s.slice(i,i+2),nx=s[i+2]||'';
-  if(two==='ch'||two==='ou'||two==='au'){out.push(two);i+=2;continue}
-  // on / om sound only before a consonant other than n, m, or at the end (pont, pompier; not kimono, pomme)
-  if((two==='on'||two==='om')&&!(nx&&(VOW+'nm').includes(nx))){out.push('on');i+=2;continue}
-  const c=s[i];
-  if(s[i+1]===c&&!VOW.includes(c)){out.push(c);i+=2;continue}
-  out.push(c);i++}
- return out.map(g=>({y:'i','î':'i','â':'a','ô':'o','û':'u',k:'c'}[g]||g))}
+ const A=[];let mute=0,b=0;
+ for(const ch of String(w).toLowerCase()){if(ch==='['){mute=1;continue}if(ch===']'){mute=0;continue}
+  if(ch==='·'){b=1;continue}if(/['’\-\s!?.,;:«»"]/.test(ch))continue;A.push({c:ch,m:mute,b});b=0}
+ const n=A.length,out=[],c=i=>i>=0&&i<n?A[i].c:'',V=i=>VOW.includes(c(i)||'#');
+ // the pronounced letters s from i, with no syllable dot inside unless br
+ const at=(i,x,br)=>{for(let j=0;j<x.length;j++){const y=A[i+j];if(!y||y.c!==x[j]||y.m||(j&&y.b&&!br))return false}return true};
+ const nas=i=>!(V(i)||c(i)==='n'||c(i)==='m');
+ const multi=A.some(x=>x.b),last=i=>!A.slice(i).some(x=>!x.m);
+ if(n>=3&&A.slice(-3).every(x=>x.m)&&A.slice(-3).map(x=>x.c).join('')==='ent')out.push('ent');
+ for(let i=0;i<n;){
+  if(A[i].m){i++;continue}
+  const go=(l,...g)=>{out.push(...g);i+=l},C=A[i].c,R=x=>at(i,x),RB=x=>at(i,x,1);
+  if(R('eau'))go(3,'au');
+  else if(RB('euill')&&V(i+5))go(5,'aill');else if(RB('œill')&&V(i+4))go(4,'aill');
+  else if((RB('aill')||RB('eill'))&&V(i+4))go(4,'aill');
+  else if(RB('ouill'))go(5,'ou','ill');
+  else if(R('euil')&&!V(i+4)&&c(i+4)!=='l')go(4,'ail');else if(R('œil')&&!V(i+3)&&c(i+3)!=='l')go(3,'ail');
+  else if((R('ail')||R('eil'))&&!V(i+3)&&c(i+3)!=='l')go(3,'ail');
+  else if(R('oin')&&nas(i+3))go(3,'oin');
+  else if((R('ain')||R('aim')||R('ein'))&&nas(i+3))go(3,'in');
+  else if(R('ien')&&nas(i+3))go(3,'yod','in');
+  else if(R('ti')&&at(i+2,'on'))go(2,'tion');
+  else if((RB('oy')||RB('ay')||RB('uy'))&&V(i+2))go(2,'ay');
+  else if(R('oi'))go(2,'oi');
+  else if(R('ou'))go(2,'ou');else if(R('au'))go(2,'au');
+  else if(R('eu')||R('œu'))go(2,'eu');else if(C==='œ')go(1,'eu');
+  else if(R('ai')||R('ei'))go(2,'è');
+  else if(R('ch'))go(2,'ch');else if(R('ph'))go(2,'ph');else if(R('gn'))go(2,'gn');
+  else if(R('qu'))go(2,'c');
+  else if(R('gu')&&'eiyéèê'.includes(c(i+2)||'#'))go(2,'g');
+  else if(R('ge')&&'aou'.includes(c(i+2)||'#'))go(2,'gj');
+  else if((R('an')||R('am')||R('en')||R('em'))&&nas(i+2))go(2,'an');
+  else if((R('in')||R('im'))&&nas(i+2))go(2,'in');
+  else if((R('yn')||R('ym'))&&nas(i+2))go(2,'yn');
+  else if((R('on')||R('om'))&&nas(i+2))go(2,'on');
+  else if((R('un')||R('um'))&&nas(i+2))go(2,'un');
+  else if((R('er')||R('ez'))&&last(i+2))go(2,R('ez')||multi?'er':'èc');
+  else if(C==='e'&&A[i+1]&&A[i+1].m&&last(i+1)&&'rz'.includes(c(i+1)))go(1,'er');
+  else if(C==='e'&&A[i+1]&&A[i+1].m&&last(i+1)&&c(i+1)==='t')go(1,'è');
+  else if(RB('ill')&&(V(i+3)||i+3>=n))go(3,'ill');
+  else if(C==='i'&&A[i+1]&&!A[i+1].m&&!A[i+1].b&&V(i+1))go(1,'yod');
+  else if(C==='e'){const x=c(i+1),y=c(i+2),cons=z=>z&&!VOW.includes(z);
+   const ec=cons(x)&&!A[i+1].m&&(x==='x'||y===x||(cons(y)&&!(('bcdfgptv'.includes(x))&&'lr'.includes(y)&&!A[i+2].b))||last(i+2));
+   go(1,ec?'èc':'e')}
+  else if(C==='è'||C==='ê')go(1,'è');
+  else if(C==='c'&&'eiyéèê'.includes(c(i+1)||'#'))go(1,'ç');
+  else if(C==='g'&&'eiyéèê'.includes(c(i+1)||'#'))go(1,'gj');
+  else if(!VOW.includes(C)&&c(i+1)===C&&!A[i+1].m)go(2,C);
+  else if(C==='s'&&V(i-1)&&V(i+1))go(1,'z');
+  else{go(1,C);if('bcdfgkptv'.includes(C)&&A[i]&&'lr'.includes(c(i))&&!A[i].b&&!A[i].m)out.push('Cl')}}
+ return out.map(g=>({y:'i','î':'i','ï':'i','â':'a','à':'a','ô':'o','û':'u','ù':'u','ë':'e',k:'c'}[g]||g))}
 const frStep=w=>{const g=graphemes(w);const k=FR_KNOWN.findIndex(K=>g.every(x=>K.has(x)));return k<0?Infinity:k};
 // notation | emoji | gender (le / la) | a: can be the one on or under something, s: a thing to be on or under.
 // One emoji per word within a language, never shared, so a picture always names one word.
@@ -57,20 +123,17 @@ const FR_WORDS=`ra[t]|🐀|m|a
 ri[z]|🍚|m|
 li[t]|🛏️|m|s
 îl[e]|🏝️|f|s
-li·la[s]|🪻|m|
 fé[e]|🧚|f|a
 fil|🧵|m|
 mur|🧱|m|s
 la·ma|🦙|m|a
 ma·mi[e]|👵|f|a
-fu·mé[e]|💨|f|
 lou[p]|🐺|m|a
 rou[e]|🛞|f|
 four·mi|🐜|f|a
 fou·lar[d]|🧣|m|
 vé·lo|🚲|m|s
 o·liv[e]|🫒|f|
-lav[e]|🌋|f|
 cha[t]|🐱|m|a
 chou|🥬|m|
 che·val|🐴|m|a
@@ -103,20 +166,18 @@ patt[e]|🐾|f|
 tass[e]|☕|f|
 pi·rat[e]|🏴‍☠️|m|
 sty·lo|🖊️|m|
-rout[e]|🛣️|f|
 bé·bé|👶|m|a
 bull[e]|🫧|f|
 rob[e]|👗|f|
 bol|🥣|m|s
 ba·nan[e]|🍌|f|
 ball[e]|🎾|f|
-barb[e]|🧔|f|
 bus|🚌|m|s
 bouch[e]|👄|f|
 bott[es]|👢|f|
 ro·bo[t]|🤖|m|a
 pon[t]|🌉|m|s
-pom·pie[r]|🧑‍🚒|m|a
+pom·pier|🧑‍🚒|m|a
 bon·bon|🍬|m|
 bal·lon|🎈|m|s
 mou·ton|🐑|m|a
@@ -141,10 +202,126 @@ co·co|🥥|f|
 é·col[e]|🏫|f|
 au·to|🚗|f|s
 chau·ssur[e]|👟|f|
-as·tro·naut[e]|🧑‍🚀|m|a`.split('\n').map(l=>{const[w,e,g,r]=l.split('|');return{w,e,g,a:r==='a',s:r==='s',k:frStep(w),p:plainW(w)}});
+as·tro·naut[e]|🧑‍🚀|m|a
+dé|🎲|m|s
+dou·ch[e]|🚿|f|
+lé·zar[d]|🦎|m|a
+ca·deau|🎁|m|s
+ro·s[e]|🌹|f|
+di·no·sau·r[e]|🦕|m|a
+den[t]|🦷|f|
+pan·da|🐼|m|a
+man·teau|🧥|m|
+tam·bour|🥁|m|s
+ru·ban|🎀|m|
+ten·t[e]|⛺|f|s
+di·a·man[t]|💎|m|
+frit[e]|🍟|f|
+crab[e]|🦀|m|a
+dra·peau|🚩|m|
+cloch[e]|🔔|f|
+bro·co·li|🥦|m|
+ar·br[e]|🌳|m|s
+flût[e]|🪈|f|
+gâ·teau|🎂|m|s
+gui·tar[e]|🎸|f|
+ba·gu[e]|💍|f|
+ti·gr[e]|🐯|m|a
+dra·gon|🐉|m|a
+kan·gou·rou|🦘|m|a
+la·pin|🐰|m|a
+sa·pin|🎄|m|s
+main|✋|f|
+pain|🍞|m|
+train|🚆|m|s
+pou·ssin|🐥|m|a
+pin·gouin|🐧|m|a
+ro·cher|🪨|m|s
+nez|👃|m|
+dan·ser|💃|m|
+chan·ter|🎤|m|
+ra·mer|🚣|m|
+frai·s[e]|🍓|f|
+lai[t]|🥛|m|
+chai·s[e]|🪑|f|s
+fê·t[e]|🎉|f|
+zè·br[e]|🦓|m|a
+ba·lai|🧹|m|
+mai·son|🏠|f|s
+rei·n[e]|👸|f|a
+ba·lei·n[e]|🐋|f|a
+crê·p[e]|🥞|f|
+é·lé·phan[t]|🐘|m|a
+dau·phin|🐬|m|a
+fleur|🌸|f|
+feu|🔥|m|
+cœur|❤️|m|
+œuf|🥚|m|
+roi|👑|m|a
+oi·seau|🐦|m|a
+poi·sson|🐟|m|a
+é·toil[e]|⭐|f|
+poir[e]|🍐|f|
+mi·roir|🪞|m|
+poin[g]|👊|m|
+ci·tron|🍋|m|
+gla·çon|🧊|m|
+ce·ri·s[e]|🍒|f|
+ci·seau[x]|✂️|m|
+pou·c[e]|👍|m|
+cir·qu[e]|🎪|m|
+glac[e]|🍦|f|
+o·ran·g[e]|🍊|f|
+gi·raf[e]|🦒|f|a
+an·g[e]|👼|m|a
+fro·ma·g[e]|🧀|m|
+nei·g[e]|❄️|f|
+na·ger|🏊|m|
+a·rai·gné[e]|🕷️|f|a
+mon·ta·gn[e]|🏔️|f|s
+cham·pi·gnon|🍄|m|s
+cy·gn[e]|🦢|m|a
+pei·gn[e]|🪮|m|
+lu·nett[es]|👓|f|
+chau·ssett[e]|🧦|f|
+ser·pen[t]|🐍|m|a
+sel|🧂|m|
+mer|🌊|f|
+é·chell[e]|🪜|f|
+pou·bell[e]|🗑️|f|s
+trom·pett[e]|🎺|f|
+chien|🐶|m|a
+pa·nier|🧺|m|s
+ma·gi·cien|🧙|m|a
+po·tion|🧪|f|
+cra·yon|✏️|m|
+fill[e]|👧|f|a
+che·nill[e]|🐛|f|a
+pa·pi·llon|🦋|m|a
+co·quill[e]|🐚|f|
+gre·nouill[e]|🐸|f|a
+go·rill[e]|🦍|m|a
+ci·trouill[e]|🎃|f|s
+so·leil|☀️|m|
+ré·veil|⏰|m|
+ail|🧄|m|
+é·cu·reuil|🐿️|m|a
+œil|👁️|m|
+fau·teuil|💺|m|s
+a·beill[e]|🐝|f|a
+bou·teill[e]|🍾|f|
+o·reill[e]|👂|f|
+feuill[e]|🍃|f|s
+mé·daill[e]|🏅|f|
+ta·xi|🚕|m|s
+box[e]|🥊|f|
+sa·xo·phon[e]|🎷|m|
+ki·wi|🥝|m|
+wa·gon|🚃|m|s`.split('\n').map(l=>{const[w,e,g,r]=l.split('|');return{w,e,g,a:r==='a',s:r==='s',k:frStep(w),p:plainW(w)}});
 /* The sentences of the manual: the step of a page is the sound it teaches; a page with no number takes the step
    of the numbered pages of its week. A new page beyond the last step goes to the last step. */
-const PAGE_STEP=[[20,0],[22,1],[25,2],[26,3],[27,4],[28,5],[29,6],[30,7],[31,8],[33,9],[34,10],[35,11]];
+const PAGE_STEP=[[20,0],[22,1],[25,2],[26,3],[27,4],[28,5],[29,6],[30,7],[31,8],[33,9],[34,10],[35,11],[37,12],[39,13],
+ [41,14],[43,15],[45,16],[47,17],[49,18],[51,19],[53,20],[55,21],[57,22],[59,23],[61,24],[63,25],[65,26],[67,27],[69,28],[71,29],[73,30],[75,31],[77,32],[79,33],[80,34]];
 function pageStep(L,all){if(L.page){const e=PAGE_STEP.find(([p])=>L.page<=p);return e?e[1]:FR_STEPS.length-1}
  if(L.week!=null){const s=all.filter(x=>x.page&&x.week===L.week).map(x=>pageStep(x,all));if(s.length)return Math.max(...s)}return Infinity}
 function frSentences(){const all=(typeof C!=='undefined'&&C&&C.reading)||[],out=[],seen=new Set();
@@ -161,9 +338,12 @@ function frSentences(){const all=(typeof C!=='undefined'&&C&&C.reading)||[],out=
  return out}
 /* Sentences written for the app (Glums 4.70: natural, one order only, no comma): each opens at the step where
    every word can be read, the little words of the chenille des mots outils and the manual's names aside. */
-const FR_TOOLS=new Set(['à','là','est','un','une','il','y','a','elle','sur','et','dans','avec',"c'est",'le','la','les','l']);
+// The mots outils of the manual's chenille, read as wholes from the step of their week; c, l, d, j, qu are elisions (c'est, l'île).
+const FR_TOOLS=new Map([...['à','là','est','un','une','il','y','a','elle','sur','et','dans','avec',"c'est",'c','le','la','les','des','l','j'].map(w=>[w,0]),
+ ['en',3],['son',3],['de',3],['d',3],['chez',4],['mais',5],['trop',7],['mon',7],['non',9],['bien',10],['ce',10],['très',12],['rien',13],['qu',12],
+ ['quelle',15],['ces',15],['tes',17],['quelques',18],['quel',18],['être',19],['ses',19],['mes',20],['cet',21],['leur',22]]);
 const FR_NAMES=new Set(['lola','amine','kali','léo','mamie','papa','julie','nina','tonton','tatie']);
-const frSentStep=x=>Math.max(0,...x.replace(/[.!?]/g,'').split(/\s+/).flatMap(t=>t.split(/['’]/)).map(t=>t.toLowerCase()).filter(t=>t&&!FR_TOOLS.has(plainW(t))&&!FR_NAMES.has(plainW(t))).map(frStep));
+const frSentStep=x=>Math.max(0,...x.replace(/[.!?]/g,'').split(/\s+/).flatMap(t=>t.split(/['’]/)).map(t=>t.toLowerCase()).filter(t=>t&&!FR_NAMES.has(plainW(t))).map(t=>FR_TOOLS.has(plainW(t))?FR_TOOLS.get(plainW(t)):frStep(t)));
 const FR_OWN=`Lo·la est là.|Il y a un ra[t].|Lo·la a un li[t].|Le ra[t] est sur le li[t].|Lo·la ri[t] a·vec A·min[e].|Le ra[t] est dans la ru[e].
 Le la·ma est sur le mur.|La fé[e] ri[t] a·vec Lo·la.|Ma·mi[e] li[t] sur le li[t].|Il y a un[e] fé[e] sur l'îl[e].
 Le lou[p] est sur le mur.|La four·mi est sur la rou[e].|Il y a un fou·lar[d] sur le li[t].
@@ -175,9 +355,29 @@ La lun[e] lui[t] sur la ru[e].|Le nou·nour[s] est sur le li[t].|Il y a un ni[d]
 Pa·pa ré·par[e] le vé·lo.|Lo·la a un[e] pomm[e].|La soup[e] est sur la napp[e].|La poul[e] est sous le li[t].
 La tor·tu[e] est sous le ta·pi[s].|Lo·la a un[e] tart[e] à la to·mat[e].|Le pi·rat[e] est sur la mo·to.
 Le bé·bé jou[e] a·vec la ball[e].|Le ro·bo[t] est sur le bus.|Lo·la a un[e] jo·li[e] rob[e].|Il y a un[e] bull[e] sur le bol.
-Le mou·ton est sur le pon[t].|Le cha·ton jou[e] a·vec un bal·lon.|Le pom·pie[r] mon·t[e] sur le mur.|Ton·ton a un bon·bon.
+Le mou·ton est sur le pon[t].|Le cha·ton jou[e] a·vec un bal·lon.|Le pom·pier mon·t[e] sur le mur.|Ton·ton a un bon·bon.
 Le ca·nar[d] est sur le lac.|Le co·chon est dans la cour.|Le ca·mion est sur le pon[t].|Le ko·a·la est sur l'ar·br[e].
-Pa·pa est dans l'au·to.|La chau·ssur[e] est sous le li[t].|L'au·to est dans la ru[e].`
+Pa·pa est dans l'au·to.|La chau·ssur[e] est sous le li[t].|L'au·to est dans la ru[e].
+Le lé·zar[d] est sur le dé.|Lo·la a un ca·deau.|Le di·no·sau·r[e] est dans la dou·ch[e].|Ma·mi[e] a un[e] ro·s[e].
+Le pan·da a un ru·ban.|Ma·man est dans la ten·t[e].|Lo·la a mal à la den[t].|Le tam·bour est sous le li[t].
+Le cra·b[e] est sur le sa·bl[e].|Lo·la a un[e] frit[e].|La cloch[e] est dans l'ar·br[e].|Pa·pa a un dra·peau.
+Le bé·bé dor[t] dans le li[t].|Le dé est sous le bol.
+Le dra·gon a un gâ·teau.|Le kan·gou·rou a un[e] gui·tar[e].|La ba·gu[e] est sur le gâ·teau.|Le ti·gr[e] est sous l'ar·br[e].
+Le la·pin est sous le sa·pin.|Le train est sur le pon[t].|Le pou·ssin est dans ma main.|Lo·la a du pain.
+Lo·la va dan·ser a·vec Lé·o.|Le pin·gouin est sur le ro·cher.|A·min[e] a·dor[e] chan·ter.|Il va ra·mer sur le lac.
+La rei·n[e] est dans la mai·son.|Lo·la a un[e] frai·s[e].|Pa·pa fai[t] un[e] crê·p[e].|Le zè·br[e] est dans la fo·rê[t].
+L'é·lé·phan[t] a un[e] fleur.|Le dau·phin sau·t[e] dans l'eau.|La poul[e] a pon·du un œuf.|Le feu est dans la che·mi·né[e].
+Le roi est sur la chai·s[e].|Les oi·seau[x] chan·t[ent].|Le poi·sson est dans l'eau.|Les en·fan[ts] jou[ent] dans la cour.
+Le che·val est loin.|Le cha[t] est dans un coin.|Le pin·gouin a un poin[g] fer·mé.
+La ce·ri·s[e] est sur le gâ·teau.|Le ci·tron est sur la ta·bl[e].|Lo·la a un[e] glac[e] au ci·tron.
+La gi·raf[e] man·g[e] un[e] o·ran·g[e].|L'an·g[e] a un[e] ro·s[e].|Le pi·geon est sur le toi[t].|Lo·la na·g[e] a·vec Pa·pa.
+L'a·rai·gné[e] est sur le mur.|Il y a de la nei·g[e] sur la mon·ta·gn[e].|Le cy·gn[e] est sur le lac.|Le cham·pi·gnon est sous l'ar·br[e].
+La ba·lei·n[e] est dans la mer.|Le ser·pen[t] est sous la chai·s[e].|La chau·ssett[e] est sous le li[t].|L'é·chell[e] est contr[e] le mur.
+Le chien est dans la ni·ch[e].|Le ma·gi·cien a un[e] po·tion.|L'a·vion est dans le ciel.|Le pom·pier mon·t[e] sur l'é·chell[e].
+Le pa·pi·llon est sur la fleur.|La gre·nouill[e] est dans l'eau.|La fill[e] a un cra·yon.|Le go·rill[e] est dans l'ar·br[e].
+Le so·leil bri·ll[e] dans le ciel.|L'é·cu·reuil est dans l'ar·br[e].|Le ré·veil est sur la ta·bl[e].|Pa·pa dor[t] dans le fau·teuil.
+L'a·beill[e] est sur la fleur.|La feuill[e] tom·b[e] de l'ar·br[e].|Lo·la a un[e] mé·daill[e].|Le la·pin a de gran·d[es] o·reill[es].|Lun·di Lo·la va à l'é·col[e].
+Le ta·xi est dans la ru[e].|Le wa·gon est der·riè·r[e] le train.|Pa·pa jou[e] du sa·xo·phon[e].|Lo·la man·g[e] un ki·wi.`
  .split(/[|\n]/).map(x=>({w:x.split(' ').map(t=>({t})),k:frSentStep(x),p:plainW(x)})).filter(x=>isFinite(x.k));
 // « sur » is a word of the chenille des mots outils (read from the start); « sous » needs s and ou.
 const frDet=(x,cap)=>{const v=/^[aeiouyéâîô]/i.test(x.w.replace(/^\[h\]/,''))?"l'":x.g==='f'?'la ':'le ';return cap?v[0].toUpperCase()+v.slice(1):v};
@@ -196,12 +396,9 @@ const EN_WORDS=(()=>{let k=-1;return `# 0
 map|🗺️
 pan|🍳
 ant|🐜|a
-tap|🚰
 pin|📌
-tin|🥫
 dad|👨
 sad|😢
-mad|😠
 nap|😴
 # 1
 dog|🐶|a
@@ -210,8 +407,6 @@ pig|🐷|a
 cap|🧢
 sock|🧦
 tick|✔️
-pot|🍯
-kid|🧒|a
 # 2
 sun|☀️
 nut|🥜
@@ -232,7 +427,6 @@ bat|🦇|a
 bed|🛏️|s
 bus|🚌|s
 bag|👜
-fan|🪭
 leg|🦵
 log|🪵|s
 bell|🔔
@@ -241,12 +435,9 @@ hen|🐔|a
 hut|🛖|s
 bin|🗑️|s
 kiss|💋
-hug|🫂
 hippo|🦛|a
 lemon|🍋
 rabbit|🐰|a
-button|🔘
-muffin|🧁
 # 4
 jug|🫗
 van|🚐|s
@@ -278,7 +469,6 @@ feet|🦶
 sheep|🐑|a
 seed|🌱
 queen|👑|a
-night|🌃
 light|💡
 boat|⛵|s
 goat|🐐|a
@@ -294,14 +484,11 @@ car|🚗|s
 jar|🫙
 fork|🍴
 corn|🌽
-horn|📯
 cow|🐄|a
 owl|🦉|a
 coin|🪙
-oil|🛢️
 ear|👂
 beard|🧔
-hair|💇
 chair|🪑|s
 letter|✉️
 hammer|🔨
@@ -311,7 +498,6 @@ tower|🗼|s
 farmer|🧑‍🌾|a
 popcorn|🍿
 shark|🦈|a
-surf|🏄
 church|⛪|s
 torch|🔦
 # 8
@@ -323,7 +509,6 @@ tent|⛺|s
 nest|🪺
 milk|🥛
 hand|✋
-lamp|🪔
 tree|🌳|s
 star|⭐
 snail|🐌|a
@@ -370,7 +555,6 @@ grapes|🍇
 saw|🪚
 paw|🐾
 dolphin|🐬|a
-smile|😊
 crayon|🖍️
 mouth|👄`.split('\n').flatMap(l=>{if(l[0]==='#'){k=+l.slice(1);return[]}const[w,e,r]=l.split('|');return[{w,e,a:r==='a',s:r==='s',k,p:w}]})})();
 // Sentences to put back in order, decodable at their step (tricky words: the, to, I, no, go, into from the start;
