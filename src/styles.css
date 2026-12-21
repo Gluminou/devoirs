@@ -1052,3 +1052,26 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 @keyframes dust{0%{opacity:0;transform:scale(.4)}30%{opacity:1}100%{opacity:0;transform:translateX(-40px) scale(1.4)}}
 .end.lose .goodjob{font-weight:700;font-size:17px}.end.lose .stars{display:block;font-size:18px;letter-spacing:1px;margin-bottom:2px;animation:pop .5s ease-out .4s both}
 @media (prefers-reduced-motion:reduce){.end.lose .flee-mon,.end.lose .dust,.gbhalo::before,.gearbig.go *,.endconf{animation:none!important}.endconf{display:none}}
+/* backlog JEU-10: mini-games */
+.minilist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.minicard{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;border-radius:22px;padding:18px 12px;background:var(--paper);font:inherit;color:inherit;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.minicard .miniic{font-size:54px;line-height:1.1}.minicard b{font-family:var(--display);font-size:20px}.minicard small{color:var(--muted);font-weight:700}
+.minicard.locked{opacity:.55;cursor:default}
+.minigame{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.minirule{margin:0;text-align:center;font-family:var(--display);font-size:clamp(20px,5vw,28px);font-weight:700}
+.mclockw{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.mclockw i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#34D399,#F5C542);border-radius:99px}
+.mscore{text-align:center;font-family:var(--display);font-size:24px}
+.catchbox{position:relative;height:min(62vh,560px);border-radius:24px;background:linear-gradient(#DBEAFE,#EFF6FF);overflow:hidden;touch-action:manipulation}
+.bub{position:absolute;bottom:-90px;width:clamp(64px,16vw,86px);aspect-ratio:1;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 30% 30%,#fff8,transparent 40%),var(--h);color:#fff;font-family:var(--display);font-weight:700;font-size:clamp(24px,6vw,32px);text-shadow:0 2px 0 rgba(0,0,0,.25);box-shadow:0 4px 10px rgba(0,0,0,.15);animation:bubup var(--d) linear forwards;cursor:pointer;padding:0}
+.bub.popd{animation:bubpop .35s ease-out forwards}.bub.nope{animation:bubno .4s ease-in-out forwards}
+@keyframes bubup{to{transform:translateY(calc(-1 * min(62vh,560px) - 100px))}}
+@keyframes bubpop{to{transform:scale(1.6);opacity:0}}@keyframes bubno{30%{transform:translateX(-8px)}60%{transform:translateX(8px)}100%{opacity:0}}
+.memgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:640px;width:100%;margin:0 auto}
+@media (max-width:600px){.memgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.memc{position:relative;aspect-ratio:3/4;border:0;padding:0;background:none;perspective:600px;cursor:pointer}
+.memc>span{position:absolute;inset:0;display:grid;place-items:center;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .35s ease;box-shadow:0 3px 8px rgba(0,0,0,.15)}
+.memc .mback{background:repeating-linear-gradient(45deg,var(--accent),var(--accent) 10px,color-mix(in srgb,var(--accent) 80%,#fff) 10px 20px);color:#fff;font-family:var(--display);font-size:34px;font-weight:700}
+.memc .mface{background:var(--paper);transform:rotateY(180deg);font-size:clamp(40px,10vw,60px)}.memc .mface.mw{font-family:var(--display);font-weight:700;font-size:clamp(20px,5vw,28px);padding:4px;text-align:center;word-break:break-word}
+.memc.up .mback{transform:rotateY(180deg)}.memc.up .mface{transform:none}
+.memc.got .mface{background:color-mix(in srgb,#34D399 25%,var(--paper));animation:pop .4s ease-out}
+@media (prefers-reduced-motion:reduce){.bub{animation-duration:calc(var(--d) * 1.6)}}
