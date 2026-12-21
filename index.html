@@ -4466,13 +4466,16 @@ function backupsScreen(){header(tt('Sauvegardes'),'#');
  if(!syncKey()){$('bklist').innerHTML=`<p class="heard">${tt('Aucune clé sur cet appareil.')}</p>`;return}
  draw()}
 
+// lecture.js missing (a download that failed, e.g. during a publication: Glums lost the Lecture tile at 4.97.0):
+// fetch it once more, then draw the page again
+if(!window.LECT){const s=document.createElement('script');s.src='lecture.js?v='+Date.now();s.onload=()=>{if(C&&window.LECT)route()};document.head.appendChild(s)}
 if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.97.0";
+const APP_RELEASE="4.98.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612211019";
+const APP_VERSION="202612211024";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

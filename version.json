@@ -1,8 +1,8 @@
 {
-  "v": "202612211019",
-  "version": "4.97.0",
+  "v": "202612211024",
+  "version": "4.98.0",
   "date": "2026-12-21",
   "notes": [
-    "Voix anglaise : récompenses de la lecture"
+    "Lecture : si le fichier de la lecture n'a pas été chargé, l'app le recharge, la tuile Lecture revient"
   ]
 }
