@@ -793,7 +793,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
  const tk=toks=>{const on=pk.han&&toks.some(t=>t.py&&k-t.k<=1);return t=>pk.tok(on?Object.assign({},t,{k}):t,k)};
  const sent=toks=>toks.map(tk(toks)).join(pk.sp);
  const plainOf=toks=>sayOf(pk,toks);
- const exOfQ=q=>EX.find(e=>e.id===q.id);
+ const exOfQ=q=>EX.find(e=>e.id===q.id),said=new Set();
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
  const top=q=>`${dots()}<div class="lconsigne"><span>${esc(exOfQ(q).say())}</span><button class="btn" id="lsay" aria-label="${esc(tt('Réécouter la consigne'))}">🔊</button></div>`;
  const draw=()=>{locked=false;const q=qs[i],id=q.id;let h='';
@@ -804,8 +804,9 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
    <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${tt('Retirer le dernier mot')}</button><button class="btn main big" id="lok" disabled>${tt('Valider ✓')}</button></div>`;
   view().innerHTML=`<div class="${pk.han?'lhan':''}">${top(q)+h}</div><div class="fb" id="fb"></div>`;
   const say=exOfQ(q).say();$('lsay').onclick=()=>sayUI(say);
-  // the instruction is read at the start, and in a Test each time the kind of question changes
-  if(i===0||(test&&qs[i-1].id!==id))setTimeout(()=>{if(alive)sayUI(say)},250);
+  // Glums (21 Dec): each instruction is read aloud once per Test or exercise, the first time its kind of question
+  // comes; after that only the 🔊 button reads it again
+  if(!said.has(id)){said.add(id);setTimeout(()=>{if(alive)sayUI(say)},250)}
   t0=Date.now();
   if(id==='ordre')wireOrder(q);else view().querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>answer(+b.dataset.j,b))};
  function wireOrder(q){const placed=[],line=$('lline');

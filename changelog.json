@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.94.1",
+    "date": "2026-12-21",
+    "notes": [
+      "Lecture : la voix lit chaque consigne une seule fois par test ou exercice (le bouton 🔊 la relit à la demande)"
+    ]
+  },
+  {
     "version": "4.94.0",
     "date": "2026-12-21",
     "notes": [
