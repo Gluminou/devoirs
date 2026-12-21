@@ -292,6 +292,36 @@ window.GEOQ = (() => {
   const paysages = Object.fromEntries(Object.keys(SCENE).map(id => [id, () => { const grp = HOME.includes(id) ? HOME : WORK, ch = [id, ...shuf(grp.filter(x => x !== id)).slice(0, 2)];
     return { say: HOME.includes(id) ? tt('Ici, des gens habitent. Comment s\'appelle ce paysage ?') : tt('Ici, des gens travaillent. Comment s\'appelle ce paysage ?'), pic: svg('0 0 300 200', SCENE[id]()),
       choices: shuf(ch), labels: Object.fromEntries(ch.map(x => [x, tn(PL[x])])), a: id, fix: tn(PFIX[id]) }; }]));
-  const ecole = { droite: () => sideQ(true), gauche: () => sideQ(false), main: handQ, plan: planQ, dessus: aboveQ, trajet: walkQ, face: acrossQ };
+
+  /* ---------- CP: the places of the school and of the neighbourhood, drawn pictures (CON-27, 4.111) ---------- */
+  // [name, question about what is done there, correction]; pictures art/lieux/<id>.webp (no text in them)
+  const LIEU = {
+    classe: [/*i18n*/'la classe', /*i18n*/'Où apprend-on à lire, à écrire et à compter avec la maîtresse ?', /*i18n*/'Dans la classe, on apprend à lire, à écrire et à compter.'],
+    cour: [/*i18n*/'la cour de récréation', /*i18n*/'Où joue-t-on pendant la récréation ?', /*i18n*/'Pendant la récréation, on joue dans la cour.'],
+    preau: [/*i18n*/'le préau', /*i18n*/'Il pleut pendant la récréation. Où reste-t-on au sec ?', /*i18n*/'Sous le préau : c\'est un abri avec un toit, ouvert sur les côtés.'],
+    refectoire: [/*i18n*/'la cantine', /*i18n*/'Où mange-t-on à midi, à l\'école ?', /*i18n*/'À midi, on mange à la cantine.'],
+    bibliotheque: [/*i18n*/'la bibliothèque', /*i18n*/'Où peut-on lire et emprunter des livres ?', /*i18n*/'À la bibliothèque, on lit et on emprunte des livres.'],
+    boulangerie: [/*i18n*/'la boulangerie', /*i18n*/'Où achète-t-on du pain et des croissants ?', /*i18n*/'On achète le pain et les croissants à la boulangerie.'],
+    pharmacie: [/*i18n*/'la pharmacie', /*i18n*/'Où achète-t-on des médicaments ?', /*i18n*/'On achète les médicaments à la pharmacie : on la reconnaît à sa croix verte.'],
+    mairie: [/*i18n*/'la mairie', /*i18n*/'Où travaille le maire de la ville ?', /*i18n*/'Le maire travaille à la mairie. On y fête aussi les mariages.'],
+    parc: [/*i18n*/'le parc', /*i18n*/'Où peut-on se promener sur l\'herbe, faire de la balançoire et voir des canards ?', /*i18n*/'Au parc, on se promène, on joue et on peut voir des canards.'],
+    carrefour: [/*i18n*/'le carrefour', /*i18n*/'Comment s\'appelle l\'endroit où deux rues se croisent ?', /*i18n*/'C\'est un carrefour. On traverse sur le passage piéton, quand le petit bonhomme est vert.']
+  };
+  const L_ECOLE = ['classe', 'cour', 'preau', 'refectoire', 'bibliotheque'], L_QUARTIER = ['boulangerie', 'pharmacie', 'mairie', 'parc', 'carrefour'];
+  const lieuImg = (id, cls, w, h) => svg(`0 0 ${w} ${h}`, `<image href="art/lieux/${id}.webp?v=1" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`, cls);
+  const lieuPics = ids => Object.fromEntries(ids.map(x => [x, lieuImg(x, 'gpic gphoto', 400, 300)]));
+  const lieuCh = (grp, a) => [a, ...shuf(grp.filter(x => x !== a)).slice(0, 2)];
+  const lieuLabels = ids => Object.fromEntries(ids.map(x => [x, tn(LIEU[x][0])]));
+  function lieuQ(grp, say) { // a picture: which place is it?
+    const a = grp[rnd(grp.length)], ch = lieuCh(grp, a);
+    return { say, pic: lieuImg(a, 'gscene', 400, 300), a, choices: shuf(ch), labels: lieuLabels(ch), fix: tt('C\'est {x}.', { x: tn(LIEU[a][0]) }) + ' ' + tn(LIEU[a][2]), v: a };
+  }
+  function roleQ(grp) { // what is done there: pick the picture
+    const a = grp[rnd(grp.length)], ch = lieuCh(grp, a);
+    return { say: tn(LIEU[a][1]), a, choices: shuf(ch), labels: lieuLabels(ch), pics: lieuPics(ch), fix: tn(LIEU[a][2]), v: a };
+  }
+  const ecole = { droite: () => sideQ(true), gauche: () => sideQ(false), main: handQ, plan: planQ, dessus: aboveQ, trajet: walkQ, face: acrossQ,
+    'lieu-ecole': () => lieuQ(L_ECOLE, tt('Dans quel lieu de l\'école sommes-nous ?')), 'role-ecole': () => roleQ(L_ECOLE),
+    'lieu-quartier': () => lieuQ(L_QUARTIER, tt('Quel est ce lieu du quartier ?')), 'role-quartier': () => roleQ(L_QUARTIER) };
   return { monde, ecole, france, paysages };
 })();
