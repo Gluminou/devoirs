@@ -806,6 +806,7 @@ body:has(.alb){padding-bottom:0}
 .tile.album .tstk .ico{width:52px;height:52px}
 .stk.wit svg{width:100%;height:100%}
 .wpick .pimg svg{overflow:hidden}
+.wpick.fresh{animation:fpulse 1.2s ease-in-out 5;box-shadow:0 0 0 4px rgba(255,200,60,.9)}
 .homesect{font-family:var(--display);font-weight:600;font-size:clamp(19px,4.2vw,23px);margin:4px 0 -8px}
 .homesect.acts{margin-top:14px;padding-top:20px;border-top:2px dashed var(--line)}
 /* Moi: Mon album and Ma garde-robe stacked on the left, her character big on the right (Glums, 19 December 2026); touching her opens Mon personnage */

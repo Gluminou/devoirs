@@ -119,5 +119,7 @@ function wardrobeScreen(){header(tt('Ma garde-robe'),'#');
    const me=$('bigme');if(me)me.innerHTML=avatarSVG('');mascot('happy')});
   // 4.63 (Glums): no « Tout enlever » button; a tap on a worn thing still takes it off.
   };
- draw()}
+ draw();
+ // 4.104 (PAR-01): coming from the present of the first launch, the thing she has just won glows, in view
+ if(window._wrdNew){const b=view().querySelector(`[data-w="${CSS.escape(window._wrdNew)}"]`);window._wrdNew=null;if(b){b.classList.add('fresh');setTimeout(()=>b.scrollIntoView({behavior:'smooth',block:'center'}),300)}}}
 
