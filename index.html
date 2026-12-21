@@ -1090,6 +1090,8 @@ const UIL=(l=>UI_LANGS[l]?l:'fr')(store.get('devoirs.lang','fr'));
 const UI_LOC=UI_LANGS[UIL].loc,UI_VOICE=UI_LANGS[UIL].voice;
 if(!window.I18N||typeof window.tt!=='function'){window.I18N={en:{},zh:{}};window.tt=(fr,v)=>(fr=String(fr).split('|')[0],v?fr.replace(/\{(\w+)\}/g,(m,k)=>Object.prototype.hasOwnProperty.call(v,k)?String(v[k]):m):fr)}
 I18N.lang=UIL;document.documentElement.lang=UIL==='zh'?'zh-Hans':UIL==='en'?'en-GB':'fr';
+// the app's name per language (Glums 2026-12-21: Clever Monsters, 聪明小怪兽); the installed icon keeps the name it was added with
+document.title=tt('Monstres Malins|nom de l\'app');
 // The language list says « en préparation » until i18n.js marks the language ready (I18N.ready, when Glums validates it).
 // Texts that come from the private content (exercise names, science themes and questions...): tc(text) looks in
 // content.json › i18n.<lang> (keyed by the French text, like i18n.js), then in i18n.js, else keeps the French.
@@ -3994,7 +3996,7 @@ function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),allP=cats.r
 const ofN=(n,m)=>tt('{n} sur {m}',{n,m});
 // singular or plural: French says « 0 test », English « 0 tests » (pl(n, singular, plural), both written with tt)
 const pl=(n,one,many)=>(UIL==='fr'?n>1:n!==1)?many:one;
-function home(){header('Monstres Malins','');
+function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  const T=shown().map(k=>[k,...SECTIONS[k]]),made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||childName();
  view().innerHTML=`${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small></p>`:''}
  <button class="moihero" data-go="#perso" aria-label="${esc(nm||tt('Mon personnage'))}"><span class="mhav mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="0 10 160 150"')}</span></button>
@@ -4162,7 +4164,8 @@ function sendHomework(){header(tt('Envoyer des devoirs'),'#');
    then the mascot points at the subjects. The first visit of each subject brings a trial fight (to come).
    The mascot (art/guide/mascotte.webp, GUIDE) speaks with the device's voice; a tap on it says it again. */
 // poses: wave (hello), point (shows where to tap), cheer (bravo), think; a pose not drawn yet falls back to wave
-const GUIDE={name:'Gribouille',poses:['wave','point','cheer','think'],img:p=>'art/guide/'+(GUIDE.poses.includes(p)?p:'wave')+'.webp?v=1'};
+// the mascot's name per language (Glums 2026-12-21: Scribble in English)
+const GUIDE={name:tt('Gribouille|nom de la mascotte'),poses:['wave','point','cheer','think'],img:p=>'art/guide/'+(GUIDE.poses.includes(p)?p:'wave')+'.webp?v=1'};
 // Glums (2026-12-20): CP and CE1 only for now; CE2 and beyond later (add ['CE2','CE2'] and lift TRIAL_TOP)
 const GRADES=[['CP',tt('CP')],['CE1',tt('CE1')]],TRIAL_TOP='CE2';
 function guideSay(el,text,opt={}){const b=el.querySelector('.gbub');if(b)b.innerHTML=esc(text).replace(/\n/g,'<br>');
@@ -4391,9 +4394,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.90.0";
+const APP_RELEASE="4.91.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612210553";
+const APP_VERSION="202612210936";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

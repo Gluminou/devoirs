@@ -71,3 +71,11 @@
 转着 = zhuàn zhe
 转动 = zhuàn dòng
 转到 = zhuàn dào
+哪只 = nǎ zhī
+挨着 = āi zhe
+长椅 = cháng yǐ
+这种 = zhè zhǒng
+种庄稼 = zhòng zhuāng jia
+窗户 = chuāng hu
+铺的 = pū de
+[涂涂] = tú tú
