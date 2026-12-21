@@ -474,7 +474,8 @@ const ZH_SENT=`2|我 有 鱼|牛 在 山 上|鸟 在 木 上|我 是 人|羊 很
  .split('\n').flatMap(l=>{const[k,...s]=l.split('|');return s.map(x=>({w:x.split(' ').map(zhTok),k:+k,p:x.replace(/ /g,'')}))});
 // pinyin above a word while it is new: at its own step and the next one (Glums: « au début, puis masqué »)
 const ruby=(t,py,kw,k)=>py&&k-kw<=1?`<ruby>${esc(t)}<rt>${esc(py)}</rt></ruby>`:esc(t);
-const ZH={code:'zh-CN',steps:ZH_STEPS,words:ZH_WORDS,sp:'',han:1,
+// Glums 2026-12-21: putting a Chinese sentence back in order is too hard at her level, so not offered yet.
+const ZH={code:'zh-CN',steps:ZH_STEPS,words:ZH_WORDS,sp:'',han:1,no:['ordre'],
  word:(x,k)=>ruby(x.w,x.py,x.k,k),tok:(t,k)=>ruby(t.t,t.py,t.k,k),plain:t=>t,
  like:(a,b)=>(a.v&&a.v===b.v?3:0)+([...a.w].some(c=>b.w.includes(c))?2:0)+(a.w.length===b.w.length?1:0),
  rels:k=>k>=3?['on','under']:['on'],
@@ -503,6 +504,8 @@ const EX=[
  {id:'image-mot',icon:'🔤',title:()=>tt('Regarde l\'image, trouve le mot'),say:()=>tt('Regarde l\'image et touche le mot qui va avec.')},
  {id:'phrase-image',icon:'🧩',title:()=>tt('Lis la phrase, trouve l\'image'),say:()=>tt('Lis toute la phrase, puis touche le bon dessin.')},
  {id:'ordre',icon:'🔀',title:()=>tt('Remets la phrase dans l\'ordre'),say:()=>tt('Touche les mots dans l\'ordre pour faire la phrase.')}];
+// The exercises a language offers (a pack can leave some out for now).
+const exOf=pk=>EX.filter(e=>!(pk.no||[]).includes(e.id));
 const wordsAt=(pk,k)=>pk.words.filter(x=>x.k<=k);
 function firstStep(pk,id){const L=lastOf(pk);
  for(let k=0;k<=L;k++){const w=wordsAt(pk,k);
@@ -582,18 +585,20 @@ const langName=l=>(typeof LANGS!=='undefined'&&LANGS[l])?`${LANGS[l].flag} ${esc
 function menu(){css();header(tt('Lecture'),'#');const pk=P(),L=langs();
  view().innerHTML=`<p class="note exrule">${tt('Lecture sans micro')} <span class="ltrial">${tt('essai')}</span><br>${tt('Lis dans ta tête et touche la bonne réponse. Avec 8 bonnes réponses sur 10, l\'exercice passe au niveau suivant.')}</p>
   ${L.length>1?`<div class="llangs">${L.map(l=>`<button class="chip" data-lang="${l}" aria-pressed="${l===pk.code}">${langName(l)}</button>`).join('')}</div>`:''}
-  <p class="sect">${tt('Choisis ton exercice')}</p><div class="list">${EX.map(e=>{const f=firstStep(pk,e.id),k=stepFor(pk,e.id);
+  <p class="sect">${tt('Choisis ton exercice')}</p><div class="list">${exOf(pk).map(e=>{const f=firstStep(pk,e.id),k=stepFor(pk,e.id);
    return `<button class="item ex" data-go="#lecture/${e.id}"><span class="ic">${e.icon}</span><span class="tx"><b>${esc(e.title())}</b><small>${lvHtml(k-f,lastOf(pk)-f+1,mastered(pk,e.id))} · ${esc(stepName(pk,k))}</small></span></button>`}).join('')}</div>
   <p class="note">${pk===FR?tt('Les niveaux suivent l\'ordre des sons du manuel Calimots.'):pk===EN?tt('Les niveaux suivent l\'ordre Letters and Sounds de l\'école anglaise.'):tt('Les niveaux commencent par les caractères qui ressemblent à ce qu\'ils dessinent. Le pinyin aide au début, puis le caractère reste seul.')} ${tt('Essai : rien ne se gagne ici, et la progression reste sur cet appareil.')}</p>`;
  view().querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{localStorage.setItem('devoirs-local.lect.lang',b.dataset.lang);sfx('pop');menu()});
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 
-function run(id){css();const E=EX.find(e=>e.id===id);if(!E)return menu();
+function run(id){css();const E=exOf(P()).find(e=>e.id===id);if(!E)return menu();
  const pk=P(),k=stepFor(pk,id),qs=build(pk,id,k),L=lastOf(pk);header(E.title(),'#lecture');
  if(!qs.length){view().innerHTML=`<p class="note">${tt('Pas encore assez de mots pour cet exercice.')}</p>`;return}
  let i=0,ok=0,locked=false,t0=0,ms=0,alive=true;const res=[];
  leave=()=>{alive=false;hush()};
- const sent=toks=>toks.map(t=>pk.tok(t,k)).join(pk.sp);
+ // One sentence shows pinyin on all its words or on none: while one word is new, every word has it (Glums saw a tile without).
+ const tk=toks=>{const on=pk.han&&toks.some(t=>t.py&&k-t.k<=1);return t=>pk.tok(on?Object.assign({},t,{k}):t,k)};
+ const sent=toks=>toks.map(tk(toks)).join(pk.sp);
  const plainOf=toks=>sayOf(pk,toks);
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
  const top=()=>`${dots()}<div class="lconsigne"><span>${esc(E.say())}</span><button class="btn" id="lsay" aria-label="${esc(tt('Réécouter la consigne'))}">🔊</button></div>`;
@@ -601,14 +606,14 @@ function run(id){css();const E=EX.find(e=>e.id===id);if(!E)return menu();
   if(id==='mot-image')h=`<div class="lword">${pk.word(q.t,k)}</div><div class="lpics">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${o.e}</button>`).join('')}</div>`;
   else if(id==='image-mot')h=`<div class="lbig" aria-hidden="true">${q.t.e}</div><div class="lwords">${q.opts.map((o,j)=>`<button class="gc" data-j="${j}"><span>${pk.word(o,k)}</span></button>`).join('')}</div>`;
   else if(id==='phrase-image')h=`<div class="lsent">${sent(q.s)}</div><div class="lpics sc">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${o.h}</button>`).join('')}</div>`;
-  else h=`<div class="lline" id="lline"></div><div class="lbank">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}">${pk.tok(o.x,k)}</button>`).join('')}</div>
+  else h=`<div class="lline" id="lline"></div><div class="lbank">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}">${tk(q.w)(o.x)}</button>`).join('')}</div>
    <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${tt('Retirer le dernier mot')}</button><button class="btn main big" id="lok" disabled>${tt('Valider ✓')}</button></div>`;
   view().innerHTML=`<div class="${pk.han?'lhan':''}">${top()+h}</div><div class="fb" id="fb"></div>`;
   $('lsay').onclick=()=>sayUI(E.say());if(i===0)setTimeout(()=>{if(alive)sayUI(E.say())},250);
   t0=Date.now();
   if(id==='ordre')wireOrder(q);else view().querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>answer(+b.dataset.j,b))};
  function wireOrder(q){const placed=[],line=$('lline');
-  const paint=()=>{const v=$('lok');if(v)v.disabled=placed.length<q.o.length;line.innerHTML=placed.map((j,n)=>`<button class="ltile" data-p="${n}">${pk.tok(q.o[j].x,k)}</button>`).join('');
+  const paint=()=>{const v=$('lok');if(v)v.disabled=placed.length<q.o.length;line.innerHTML=placed.map((j,n)=>`<button class="ltile" data-p="${n}">${tk(q.w)(q.o[j].x)}</button>`).join('');
    view().querySelectorAll('.lbank .ltile').forEach(b=>b.classList.toggle('gone',placed.includes(+b.dataset.j)));
    line.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(locked)return;placed.splice(+b.dataset.p,1);paint()})};
   view().querySelectorAll('.lbank .ltile').forEach(b=>b.onclick=()=>{if(locked)return;const j=+b.dataset.j;if(placed.includes(j))return;placed.push(j);sfx('pop');paint();
