@@ -3604,17 +3604,17 @@ function dictee(b,c){const N=(C.dictee||{}).count||15;
   return view().querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go))}
  catHome('dictee')}
 // Parents: how she writes (keyboard or Apple Pencil) and a free dictation on any range (not recorded).
-function parentsDictee(){header('Réglages de la dictée','#');let pen=dPen();const langs=dLangs();let lang=langs[0],r=store.get('devoirs.dictee.custom',[0,100]);
- const draw=()=>{view().innerHTML=`<p class="note" style="margin:0;text-align:center">Pour les parents.</p>
-  <p class="sect">Comment Chloé écrit</p><div class="chips"><button class="chip" id="mKeys" aria-pressed="${!pen}">⌨️ Clavier à l'écran</button><button class="chip" id="mPen" aria-pressed="${pen}">✏️ Stylet (Apple Pencil, Griffonner)</button></div>
-  <p class="sect">Dictée libre (ne compte pas dans le suivi)</p><div class="chips">${langs.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${l===lang}">${LANGS[l].flag} ${esc(LANGS[l].name)}</button>`).join('')}</div>
-  <div class="rangebox"><label>De <input type="number" id="rlo" inputmode="numeric" min="0" max="9999" value="${r[0]}"></label><label>à <input type="number" id="rhi" inputmode="numeric" min="1" max="10000" value="${r[1]}"></label><span class="heard" id="rmsg"></span></div>
-  <div class="row"><button class="btn main big" id="free">Lancer la dictée libre</button></div>`;
+function parentsDictee(){header(tt('Réglages de la dictée'),'#');let pen=dPen();const langs=dLangs();let lang=langs[0],r=store.get('devoirs.dictee.custom',[0,100]);
+ const draw=()=>{view().innerHTML=`<p class="note" style="margin:0;text-align:center">${tt('Pour les parents.')}</p>
+  <p class="sect">${childName()?tt('Comment {name} écrit',{name:esc(childName())}):tt("Comment l'enfant écrit")}</p><div class="chips"><button class="chip" id="mKeys" aria-pressed="${!pen}">⌨️ ${tt("Clavier à l'écran")}</button><button class="chip" id="mPen" aria-pressed="${pen}">✏️ ${tt('Stylet (Apple Pencil, Griffonner)')}</button></div>
+  <p class="sect">${tt('Dictée libre (ne compte pas dans le suivi)')}</p><div class="chips">${langs.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${l===lang}">${LANGS[l].flag} ${esc(LANGS[l].name)}</button>`).join('')}</div>
+  <div class="rangebox"><label>${tt('De')} <input type="number" id="rlo" inputmode="numeric" min="0" max="9999" value="${r[0]}"></label><label>${tt('à')} <input type="number" id="rhi" inputmode="numeric" min="1" max="10000" value="${r[1]}"></label><span class="heard" id="rmsg"></span></div>
+  <div class="row"><button class="btn main big" id="free">${tt('Lancer la dictée libre')}</button></div>`;
   $('mKeys').onclick=()=>{pen=false;store.set('devoirs.dictee.pen',false);draw()};$('mPen').onclick=()=>{pen=true;store.set('devoirs.dictee.pen',true);draw()};
   view().querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lang=b.dataset.l;draw()});
   $('free').onclick=()=>{const lo=Math.round(+$('rlo').value),hi=Math.round(+$('rhi').value);
-   if(!Number.isFinite(lo)||!Number.isFinite(hi)||lo<0||hi>10000||lo>=hi){$('rmsg').textContent='Deux nombres de 0 à 10 000, le premier plus petit.';return}
-   r=[lo,hi];store.set('devoirs.dictee.custom',r);header('Dictée libre','#parents');dicteeRound(lang,r,(C.dictee||{}).count||15,pen)}};
+   if(!Number.isFinite(lo)||!Number.isFinite(hi)||lo<0||hi>10000||lo>=hi){$('rmsg').textContent=tt('Deux nombres de 0 à 10 000, le premier plus petit.');return}
+   r=[lo,hi];store.set('devoirs.dictee.custom',r);header(tt('Dictée libre'),'#parents');dicteeRound(lang,r,(C.dictee||{}).count||15,pen)}};
  draw()}
 
 /* ---------- science ---------- */
@@ -4058,16 +4058,16 @@ function geoThemes(){const L=level('geo');return exercisePage('geo',[...new Set(
 
 /* ---------- parents: which voice reads each language on this device ---------- */
 const SAMPLE={'fr-FR':'Avec elle, dans la maison. Onze, douze, deux. Il va à la mer.','en-GB':'Look, they said you can come with us.','zh-CN':'你好，谢谢，再见。','zh-HK':'你好，多謝，再見。'};
-function voiceSettings(){header('Voix','#');
+function voiceSettings(){header(tt('Voix'),'#');
  const langs=['fr-FR','en-GB','zh-CN','zh-HK'];
  const rec=VOX?Object.keys(VOX_DIR).filter(l=>VOX[VOX_DIR[l]]&&VOX[VOX_DIR[l]].size).map(l=>LANGS[l]?LANGS[l].name+(LANGS[l].sub?' ('+LANGS[l].sub+')':''):l):[];
- view().innerHTML=`<section class="vrow"><p class="sect">🎙️ Voix enregistrée (Leda)</p>
-  <p class="note" style="text-align:left;margin:0">${rec.length?`Les questions, les mots et les nombres sont lus par une voix enregistrée, la même sur tous les appareils : ${esc(rec.join(', '))}. Ce qui n'est pas enregistré (grands problèmes de maths, nouvelle liste pas encore enregistrée) est lu par la voix de l'appareil, choisie plus bas.`:'Les voix enregistrées ne sont pas encore chargées (pas de réseau ?). La voix de l\'appareil, choisie plus bas, lit tout.'}</p>
-  <div class="row"><button class="chip" id="voxsw" aria-pressed="${voxOn()}">${voxOn()?'Activée sur cet appareil':'Désactivée sur cet appareil'}</button>${rec.length?'<button class="btn" id="voxtest">▶ Écouter</button>':''}</div></section>
-  <p class="note" style="text-align:left;margin:0">La qualité dépend des voix installées sur l'appareil. L'app choisit la meilleure de chaque langue ; tu peux en choisir une autre et l'écouter. Sur ordinateur, Microsoft Edge a des voix « Natural » presque parfaites (Denise, Henri, Vivienne en français). Sur iPad : Réglages, Accessibilité, Contenu énoncé, Voix, Français, puis télécharger une voix « Premium » ou « améliorée » (Audrey, Thomas).</p>
+ view().innerHTML=`<section class="vrow"><p class="sect">🎙️ ${tt('Voix enregistrée (Leda)')}</p>
+  <p class="note" style="text-align:left;margin:0">${rec.length?tt("Les questions, les mots et les nombres sont lus par une voix enregistrée, la même sur tous les appareils : {l}. Ce qui n'est pas enregistré (grands problèmes de maths, nouvelle liste pas encore enregistrée) est lu par la voix de l'appareil, choisie plus bas.",{l:esc(rec.join(', '))}):tt("Les voix enregistrées ne sont pas encore chargées (pas de réseau ?). La voix de l'appareil, choisie plus bas, lit tout.")}</p>
+  <div class="row"><button class="chip" id="voxsw" aria-pressed="${voxOn()}">${voxOn()?tt('Activée sur cet appareil'):tt('Désactivée sur cet appareil')}</button>${rec.length?`<button class="btn" id="voxtest">▶ ${tt('Écouter')}</button>`:''}</div></section>
+  <p class="note" style="text-align:left;margin:0">${tt("La qualité dépend des voix installées sur l'appareil. L'app choisit la meilleure de chaque langue ; tu peux en choisir une autre et l'écouter. Sur ordinateur, Microsoft Edge a des voix « Natural » presque parfaites (Denise, Henri, Vivienne en français). Sur iPad : Réglages, Accessibilité, Contenu énoncé, Voix, Français, puis télécharger une voix « Premium » ou « améliorée » (Audrey, Thomas).")}</p>
   ${langs.map(l=>{const list=voicesFor(l),cur=voiceFor(l);return `<section class="vrow"><p class="sect">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?' · '+esc(LANGS[l].sub):''}</p>
-   ${list.length?`<div class="row"><select class="vsel" data-l="${l}">${list.map(v=>`<option value="${esc(v.voiceURI)}" ${cur===v?'selected':''}>${esc(v.name)}${v.localService?'':' (en ligne)'}${voiceScore(v,l)>=80?' ★':''}</option>`).join('')}</select><button class="btn" data-test="${l}">▶ Écouter</button></div>`
-    :`<p class="warn">Aucune voix pour cette langue sur cet appareil.</p>`}</section>`}).join('')}`;
+   ${list.length?`<div class="row"><select class="vsel" data-l="${l}">${list.map(v=>`<option value="${esc(v.voiceURI)}" ${cur===v?'selected':''}>${esc(v.name)}${v.localService?'':' '+tt('(en ligne)')}${voiceScore(v,l)>=80?' ★':''}</option>`).join('')}</select><button class="btn" data-test="${l}">▶ ${tt('Écouter')}</button></div>`
+    :`<p class="warn">${tt('Aucune voix pour cette langue sur cet appareil.')}</p>`}</section>`}).join('')}`;
  $('voxsw').onclick=()=>{localStorage.setItem('devoirs-local.vox',voxOn()?'off':'on');voiceSettings()};
  if($('voxtest'))$('voxtest').onclick=()=>speak('Que mange la vache ?','fr-FR',.8);
  view().querySelectorAll('.vsel').forEach(sel=>sel.onchange=()=>{localStorage.setItem(pickedKey(sel.dataset.l),sel.value);speak(SAMPLE[sel.dataset.l],sel.dataset.l,.85)});
@@ -4085,31 +4085,31 @@ function shrink(file,max=2000){return new Promise((res,rej)=>{const url=URL.crea
 async function putFile(path,b64,msg){const r=await fetch(`https://api.github.com/repos/${window.appSync?appSync.repo:'Gluminou/devoirs-data'}/contents/${path}`,{method:'PUT',
  headers:{Authorization:'Bearer '+syncKey(),Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({message:msg,content:b64})});
  if(!r.ok)throw new Error(r.status===403||r.status===404?"Cette clé ne peut pas écrire dans le dépôt des devoirs.":r.status===401?'Clé refusée ou expirée.':'Erreur GitHub '+r.status);}
-function sendHomework(){header('Envoyer des devoirs','#');
- view().innerHTML=`<p class="note" style="text-align:left;margin:0">Ajoute autant de photos ou de captures d'écran que tu veux : chaque choix s'ajoute à la liste. Ajoute un mot si besoin, puis envoie tout d'un coup. Ensuite, dis à Claude « traite les devoirs ».</p>
-  <div class="row"><label class="btn big main">🖼️ Ajouter des photos<input type="file" id="files" accept="image/*" multiple hidden></label>
-   <label class="btn big">📷 Prendre une photo<input type="file" id="cam" accept="image/*" capture="environment" hidden></label></div>
+function sendHomework(){header(tt('Envoyer des devoirs'),'#');
+ view().innerHTML=`<p class="note" style="text-align:left;margin:0">${tt("Ajoute autant de photos ou de captures d'écran que tu veux : chaque choix s'ajoute à la liste. Ajoute un mot si besoin, puis envoie tout d'un coup. Ensuite, dis à Claude « traite les devoirs ».")}</p>
+  <div class="row"><label class="btn big main">🖼️ ${tt('Ajouter des photos')}<input type="file" id="files" accept="image/*" multiple hidden></label>
+   <label class="btn big">📷 ${tt('Prendre une photo')}<input type="file" id="cam" accept="image/*" capture="environment" hidden></label></div>
   <p class="heard" id="count" style="text-align:center;margin:0"></p>
   <div class="thumbs" id="thumbs"></div>
-  <label class="sect" for="memo">Un mot pour Claude (facultatif)</label>
-  <textarea id="memo" rows="3" class="memo" placeholder="Ex. : dictée de mots de l'école chinoise pour vendredi"></textarea>
-  <div class="row"><button class="btn big ok" id="send" disabled>Envoyer</button></div><div class="fb" id="fb"></div>`;
+  <label class="sect" for="memo">${tt('Un mot pour Claude (facultatif)')}</label>
+  <textarea id="memo" rows="3" class="memo" placeholder="${tt("Ex. : dictée de mots de l'école chinoise pour vendredi")}"></textarea>
+  <div class="row"><button class="btn big ok" id="send" disabled>${tt('Envoyer')}</button></div><div class="fb" id="fb"></div>`;
  let files=[];// {f, url}
- const draw=()=>{$('thumbs').innerHTML=files.map((x,j)=>`<span class="th"><img alt="Photo ${j+1}" src="${x.url}"><button data-x="${j}" aria-label="Retirer la photo ${j+1}">✕</button></span>`).join('');
-  $('count').textContent=files.length?`${files.length} photo${files.length>1?'s':''} prête${files.length>1?'s':''} à envoyer`:'';
-  const b=$('send');b.disabled=!files.length;b.textContent=files.length>1?`Envoyer les ${files.length} photos`:'Envoyer';
+ const draw=()=>{$('thumbs').innerHTML=files.map((x,j)=>`<span class="th"><img alt="${tt('Photo {n}',{n:j+1})}" src="${x.url}"><button data-x="${j}" aria-label="${tt('Retirer la photo {n}',{n:j+1})}">✕</button></span>`).join('');
+  $('count').textContent=files.length?pl(files.length,tt('{n} photo prête à envoyer',{n:files.length}),tt('{n} photos prêtes à envoyer',{n:files.length})):'';
+  const b=$('send');b.disabled=!files.length;b.textContent=files.length>1?tt('Envoyer les {n} photos',{n:files.length}):tt('Envoyer');
   $('thumbs').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const x=files.splice(+b.dataset.x,1)[0];URL.revokeObjectURL(x.url);draw()})};
  const add=e=>{for(const f of e.target.files)files.push({f,url:URL.createObjectURL(f)});e.target.value='';$('fb').innerHTML='';draw()};
  $('files').onchange=add;$('cam').onchange=add;
- $('send').onclick=async()=>{if(!syncKey()){$('fb').innerHTML='<div class="say no">Aucune clé sur cet appareil.</div>';return}
+ $('send').onclick=async()=>{if(!syncKey()){$('fb').innerHTML=`<div class="say no">${tt('Aucune clé sur cet appareil.')}</div>`;return}
   const b=$('send');b.disabled=true;const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15),dev=(localStorage.getItem('gsync.device')||'').replace(/[^\w-]+/g,'-').slice(0,20);
   const total=files.length;let sent=0;
-  try{while(files.length){b.textContent=`Envoi ${sent+1} sur ${total}…`;
+  try{while(files.length){b.textContent=tt('Envoi {i} sur {n}…',{i:sent+1,n:total});
     await putFile(`inbox/${stamp}-${sent+1}.jpg`,await shrink(files[0].f),`Devoirs envoyés depuis l'app${dev?' ('+dev+')':''}`);
     URL.revokeObjectURL(files.shift().url);sent++;draw();b.disabled=true}
    const memo=$('memo').value.trim();if(memo)await putFile(`inbox/${stamp}-note.txt`,btoa(unescape(encodeURIComponent(memo))),'Mot pour Claude');
-   beep(true);$('memo').value='';draw();$('fb').innerHTML=`<div class="say ok">Envoyé !</div><div class="heard">${sent} photo${sent>1?'s':''} dans la boîte des devoirs. Dis à Claude « traite les devoirs ».</div>`}
-  catch(e){draw();$('fb').innerHTML=`<div class="say no">${sent?`${sent} sur ${total} envoyée${sent>1?'s':''}`:'Pas envoyé'}</div><div class="heard">${esc(e.message==='image'?"Une photo n'a pas pu être lue.":e.message||'Vérifie la connexion.')} Les photos restantes sont gardées : appuie de nouveau sur Envoyer.</div>`}}}
+   beep(true);$('memo').value='';draw();$('fb').innerHTML=`<div class="say ok">${tt('Envoyé !')}</div><div class="heard">${pl(sent,tt('{n} photo dans la boîte des devoirs. Dis à Claude « traite les devoirs ».',{n:sent}),tt('{n} photos dans la boîte des devoirs. Dis à Claude « traite les devoirs ».',{n:sent}))}</div>`}
+  catch(e){draw();$('fb').innerHTML=`<div class="say no">${sent?(sent>1?tt('{n} sur {all} envoyées',{n:sent,all:total}):tt('{n} sur {all} envoyée',{n:sent,all:total})):tt('Pas envoyé')}</div><div class="heard">${esc(e.message==='image'?tt("Une photo n'a pas pu être lue."):e.message||tt('Vérifie la connexion.'))} ${tt('Les photos restantes sont gardées : appuie de nouveau sur Envoyer.')}</div>`}}}
 
 /* ---------- first launch (FTUE), Glums 2026-12-20 ---------- */
 /* Only for a brand-new profile (ftueNeeded()): never for Chloé. Parent first (the child's first name, class and
@@ -4157,7 +4157,7 @@ function ftueParent(el){
    <p class="sect">Sa classe</p><div class="chips">${GRADES.map(([v,l])=>`<button class="chip" data-g="${v}" aria-pressed="${grade===v}">${l}</button>`).join('')}</div>
    <p class="fnote">Elle sert de point de départ au petit combat d'essai de chaque matière, qui trouve son vrai niveau.</p>
    <p class="sect">Les matières</p><div class="chips">${SUBJECTS.map(k=>`<button class="chip" data-s="${k}" aria-pressed="${subs.includes(k)}">${SECTIONS[k][0]} ${esc(SECTIONS[k][1])}</button>`).join('')}</div>
-   ${subs.includes('dictee')?`<p class="sect">Les langues de la dictée des nombres</p><div class="chips">${LL.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${langs.includes(l)}">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?` <small>${esc(LANGS[l].sub.split(' · ')[0])}</small>`:''}</button>`).join('')}</div>`:''}
+   ${subs.includes('dictee')?`<p class="sect">${tt('Les langues de la dictée des nombres')}</p><div class="chips">${LL.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${langs.includes(l)}">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?` <small>${esc(LANGS[l].sub.split(' · ')[0])}</small>`:''}</button>`).join('')}</div>`:''}
    <p class="fnote">Tout se change plus tard dans l'Espace parents.</p>
    <div class="frow"><button class="btn ok big" id="fgo">C'est prêt</button></div></div>`;
    el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{grade=b.dataset.g;keep();draw()});
@@ -4263,10 +4263,10 @@ function subjectsScreen(){header(tt('Matières'),'#');const LL=['fr-FR','en-GB',
  const draw=()=>{const subs=shown().filter(k=>SUBJECTS.includes(k)),langs=dLangs();
   view().innerHTML=`<p class="sect">${tt("La langue de l'app")}</p><div class="chips">${Object.keys(UI_LANGS).map(l=>`<button class="chip" data-ui="${l}" aria-pressed="${l===UIL}">${UI_LANGS[l].flag} ${esc(UI_LANGS[l].name)}${UI_LANGS[l].sub?` <small>${esc(UI_LANGS[l].sub)}</small>`:''}${uiDone(l)?'':` <small>(${tt('en préparation')})</small>`}</button>`).join('')}</div>
    <p class="note" style="text-align:left;margin:0">${tt("Les textes pas encore traduits restent en français. Les langues de la dictée ne changent pas.")}</p>
-   <p class="note" style="text-align:left;margin:0">Les matières cochées apparaissent sur l'accueil. Retirer une matière n'efface rien : sa progression revient telle quelle si tu la remets.</p>
-   <p class="sect">Les matières</p><div class="chips">${SUBJECTS.map(k=>`<button class="chip" data-s="${k}" aria-pressed="${subs.includes(k)}">${SECTIONS[k][0]} ${esc(SECTIONS[k][1])}</button>`).join('')}</div>
-   ${subs.includes('dictee')?`<p class="sect">Les langues de la dictée des nombres</p><div class="chips">${LL.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${langs.includes(l)}">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?` <small>${esc(LANGS[l].sub.split(' · ')[0])}</small>`:''}</button>`).join('')}</div>`:''}
-   ${window.LECT?`<p class="sect">En essai, sur cet appareil seulement</p><div class="chips"><button class="chip" id="lectsw" aria-pressed="${LECT.on()}">📖 Lecture sans micro</button></div><p class="note" style="text-align:left;margin:0">Des exercices de lecture sans micro, sans monstre ni déblocage. Ils ne changent rien à sa progression.</p>`:''}`;
+   <p class="note" style="text-align:left;margin:0">${tt("Les matières cochées apparaissent sur l'accueil. Retirer une matière n'efface rien : sa progression revient telle quelle si tu la remets.")}</p>
+   <p class="sect">${tt('Les matières')}</p><div class="chips">${SUBJECTS.map(k=>`<button class="chip" data-s="${k}" aria-pressed="${subs.includes(k)}">${SECTIONS[k][0]} ${esc(SECTIONS[k][1])}</button>`).join('')}</div>
+   ${subs.includes('dictee')?`<p class="sect">${tt('Les langues de la dictée des nombres')}</p><div class="chips">${LL.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${langs.includes(l)}">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?` <small>${esc(LANGS[l].sub.split(' · ')[0])}</small>`:''}</button>`).join('')}</div>`:''}
+   ${window.LECT?`<p class="sect">${tt('En essai, sur cet appareil seulement')}</p><div class="chips"><button class="chip" id="lectsw" aria-pressed="${LECT.on()}">📖 ${tt('Lecture sans micro')}</button></div><p class="note" style="text-align:left;margin:0">${tt('Des exercices de lecture sans micro, sans monstre ni déblocage. Ils ne changent rien à sa progression.')}</p>`:''}`;
   view().querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;let n=subs.includes(k)?subs.filter(x=>x!==k):[...subs,k];if(!n.length)return;store.set('devoirs.subjects',SUBJECTS.filter(x=>n.includes(x)));sfx('pop');draw()});
   view().querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{const l=b.dataset.ui;if(l===UIL)return;store.set('devoirs.lang',l);sfx('pop');setTimeout(()=>location.reload(),150)});
   const ls=$('lectsw');if(ls)ls.onclick=()=>{LECT.toggle();sfx('pop');draw()};
@@ -4280,11 +4280,11 @@ function subjectsScreen(){header(tt('Matières'),'#');const LL=['fr-FR','en-GB',
    restore. « Restaurer » puts a backup back in one gesture (and a confirmation): the keys are written as this device's
    own changes, so the sync sends them, and the removals, to the other devices. devoirs.reset stays as it is. */
 const BK_DIR='backups',BK_GAP=6*3600e3;
-const BK_WHY={auto:'Automatique (nouvelle version)',manuel:'Faite à la main','avant-restauration':'Juste avant une restauration'};
+const BK_WHY={auto:tt('Automatique (nouvelle version)'),manuel:tt('Faite à la main'),'avant-restauration':tt('Juste avant une restauration')};
 const bkRepo=()=>window.appSync?appSync.repo:'Gluminou/devoirs-data';
 const bkSnap=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('devoirs.')===0)o[k]=localStorage.getItem(k)}return o};
 function bkTime(name){const m=String(name).match(/^(\d{4})-(\d\d)-(\d\d)-(\d\d)(\d\d)(\d\d)?/);return m?Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)):0}
-function bkWhy(name){const r=String(name).replace(/^\d{4}-\d\d-\d\d-\d{4}(\d\d)?-?/,'').replace(/\.json$/,'');return BK_WHY[r]||(/^claude/.test(r)?'Faite par Claude'+(r.length>7?' ('+r.slice(7).replace(/-/g,' ')+')':''):r||'Sauvegarde')}
+function bkWhy(name){const r=String(name).replace(/^\d{4}-\d\d-\d\d-\d{4}(\d\d)?-?/,'').replace(/\.json$/,'');return BK_WHY[r]||(/^claude/.test(r)?tt('Faite par Claude')+(r.length>7?' ('+r.slice(7).replace(/-/g,' ')+')':''):r||tt('Sauvegarde'))}
 async function bkCall(path,opt={}){const r=await fetch(`https://api.github.com/repos/${bkRepo()}/contents/${path}`,{cache:'no-store',...opt,
  headers:{Authorization:'Bearer '+syncKey(),Accept:'application/vnd.github+json','Content-Type':'application/json'}});
  if(r.status===404&&!opt.method)return null;
@@ -4299,8 +4299,8 @@ async function bkRead(path){const j=await bkCall(path);if(!j||!j.content)throw n
  const f=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));if(!f||!f.data||typeof f.data!=='object')throw new Error('Sauvegarde illisible.');return f}
 function bkSummary(data){const g=k=>{try{return JSON.parse(data[k])}catch(e){return null}},nm=g('devoirs.name'),t=g('devoirs.tests');
  const lv=Object.keys(data).filter(k=>k.startsWith('devoirs.lvl.')).sort().map(k=>{const [c,l]=k.slice(12).split('.');return `${CATS[c]?CATS[c].name:c}${l&&LANGS[l]?' '+LANGS[l].flag:''} ${g(k)}`});
- return `${nm?`<b>${esc(nm)}</b> · `:''}${Array.isArray(t)?`${t.length} test${t.length>1?'s':''}`:'aucun test'}${lv.length?` · niveaux : ${esc(lv.join(', '))}`:''}`}
-async function bkRestore(path){if(SBX)throw new Error("Pas pendant l'essai du premier lancement.");const f=await bkRead(path);
+ return `${nm?`<b>${esc(nm)}</b> · `:''}${Array.isArray(t)?pl(t.length,tt('{n} test',{n:t.length}),tt('{n} tests',{n:t.length})):tt('aucun test')}${lv.length?` · ${tt('niveaux : {l}',{l:esc(lv.join(', '))})}`:''}`}
+async function bkRestore(path){if(SBX)throw new Error(tt("Pas pendant l'essai du premier lancement."));const f=await bkRead(path);
  await bkSave(bkSnap(),'avant-restauration');
  const keep='devoirs.reset',now=bkSnap();
  Object.keys(now).forEach(k=>{if(k!==keep&&!(k in f.data))localStorage.removeItem(k)});
@@ -4325,28 +4325,28 @@ function journalScreen(){header(tt("Journal d'usage"),'#');
   <div class="row"><button class="btn del" id="trkclr">${tt('Vider le journal')}</button></div>`;
  $('trksw').onclick=()=>{on?localStorage.setItem(TRK_OFF,'1'):localStorage.removeItem(TRK_OFF);journalScreen()};
  let sure=false;$('trkclr').onclick=()=>{if(!sure){sure=true;$('trkclr').textContent=tt('Toucher encore pour vider');return}trkSet(TRK_K,[]);journalScreen()}}
-function backupsScreen(){header('Sauvegardes','#');
- if(SBX){view().innerHTML=`<p class="note">Pendant l'essai du premier lancement, les sauvegardes sont fermées : sa vraie progression n'est pas sur cet écran.</p>`;return}
- view().innerHTML=`<p class="note" style="text-align:left;margin:0">Une copie de toute sa progression (niveaux, résultats, déblocages, personnage, album, garde-robe) est rangée dans le dépôt privé à chaque nouvelle version de l'app, au plus une toutes les 6 heures. Tu peux en faire une maintenant. « Restaurer » remet la progression de ce moment-là sur tous les appareils ; juste avant, une copie de l'état actuel est faite, donc rien n'est perdu.</p>
-  <div class="row"><button class="btn big main" id="bksave">💾 Sauvegarder maintenant</button></div><div class="fb" id="bkfb"></div>
-  <div class="cdpar" id="bklist"><p class="heard">Chargement des sauvegardes…</p></div>`;
+function backupsScreen(){header(tt('Sauvegardes'),'#');
+ if(SBX){view().innerHTML=`<p class="note">${tt("Pendant l'essai du premier lancement, les sauvegardes sont fermées : sa vraie progression n'est pas sur cet écran.")}</p>`;return}
+ view().innerHTML=`<p class="note" style="text-align:left;margin:0">${tt("Une copie de toute sa progression (niveaux, résultats, déblocages, personnage, album, garde-robe) est rangée dans le dépôt privé à chaque nouvelle version de l'app, au plus une toutes les 6 heures. Tu peux en faire une maintenant. « Restaurer » remet la progression de ce moment-là sur tous les appareils ; juste avant, une copie de l'état actuel est faite, donc rien n'est perdu.")}</p>
+  <div class="row"><button class="btn big main" id="bksave">💾 ${tt('Sauvegarder maintenant')}</button></div><div class="fb" id="bkfb"></div>
+  <div class="cdpar" id="bklist"><p class="heard">${tt('Chargement des sauvegardes…')}</p></div>`;
  const fb=(ok,t)=>{$('bkfb').innerHTML=`<div class="say ${ok?'ok':'no'}">${esc(t)}</div>`};
- const draw=async()=>{try{const l=await bkList();$('bklist').innerHTML=l.length?l.slice(0,20).map(x=>`<div class="cdrow bkrow" data-p="${esc(x.path)}"><span><b>${esc(new Date(x.t).toLocaleString(UI_LOC,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</b><br><small>${esc(bkWhy(x.name))}</small><span class="bksum"></span></span><button class="btn" data-r>↩️ Restaurer</button></div>`).join(''):'<p class="heard">Pas encore de sauvegarde.</p>';
+ const draw=async()=>{try{const l=await bkList();$('bklist').innerHTML=l.length?l.slice(0,20).map(x=>`<div class="cdrow bkrow" data-p="${esc(x.path)}"><span><b>${esc(new Date(x.t).toLocaleString(UI_LOC,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</b><br><small>${esc(bkWhy(x.name))}</small><span class="bksum"></span></span><button class="btn" data-r>↩️ ${tt('Restaurer')}</button></div>`).join(''):`<p class="heard">${tt('Pas encore de sauvegarde.')}</p>`;
    $('bklist').querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{const row=b.closest('.bkrow'),p=row.dataset.p,sum=row.querySelector('.bksum');
-    if(b.dataset.sure){b.disabled=true;b.textContent='Restauration…';try{await bkRestore(p)}catch(e){b.disabled=false;b.textContent='↩️ Restaurer';fb(false,e.message||'Vérifie la connexion.')}return}
-    b.disabled=true;try{const f=await bkRead(p);sum.innerHTML=`<br><small>${bkSummary(f.data)}</small>`;b.dataset.sure=1;b.classList.add('del');b.textContent='Oui, restaurer'}catch(e){fb(false,e.message||'Vérifie la connexion.')}b.disabled=false})}
-  catch(e){$('bklist').innerHTML=`<p class="heard">${esc(e.message||'Vérifie la connexion.')}</p>`}};
- $('bksave').onclick=async()=>{const b=$('bksave');b.disabled=true;try{await bkSave(bkSnap(),'manuel');fb(true,'Sauvegardé !');draw()}catch(e){fb(false,e.message||'Vérifie la connexion.')}b.disabled=false};
- if(!syncKey()){$('bklist').innerHTML='<p class="heard">Aucune clé sur cet appareil.</p>';return}
+    if(b.dataset.sure){b.disabled=true;b.textContent=tt('Restauration…');try{await bkRestore(p)}catch(e){b.disabled=false;b.textContent='↩️ '+tt('Restaurer');fb(false,e.message||tt('Vérifie la connexion.'))}return}
+    b.disabled=true;try{const f=await bkRead(p);sum.innerHTML=`<br><small>${bkSummary(f.data)}</small>`;b.dataset.sure=1;b.classList.add('del');b.textContent=tt('Oui, restaurer')}catch(e){fb(false,e.message||tt('Vérifie la connexion.'))}b.disabled=false})}
+  catch(e){$('bklist').innerHTML=`<p class="heard">${esc(e.message||tt('Vérifie la connexion.'))}</p>`}};
+ $('bksave').onclick=async()=>{const b=$('bksave');b.disabled=true;try{await bkSave(bkSnap(),'manuel');fb(true,tt('Sauvegardé !'));draw()}catch(e){fb(false,e.message||tt('Vérifie la connexion.'))}b.disabled=false};
+ if(!syncKey()){$('bklist').innerHTML=`<p class="heard">${tt('Aucune clé sur cet appareil.')}</p>`;return}
  draw()}
 
 if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.78.0";
+const APP_RELEASE="4.79.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612210454";
+const APP_VERSION="202612210457";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
