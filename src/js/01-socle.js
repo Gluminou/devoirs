@@ -136,3 +136,6 @@ const isHan=l=>/^zh/.test(l);
 // Reading notation: · between syllables, [x] for a silent letter (shown grey). plain() gives the text to read aloud or to compare.
 const plain=t=>String(t??'').replace(/[·\[\]]/g,'');
 
+// 4.103 (backlog TEC-08): sw.js keeps a copy of the page, the scripts, and the drawings and voices already seen, so the
+// app opens without network; online, everything still comes from the network first (updates as before).
+if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

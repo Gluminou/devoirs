@@ -14,6 +14,15 @@ Depuis le 21 décembre 2026 (backlog TEC-04), `index.html` est **fabriqué** : s
 
 Les fichiers de `src/js/` s'exécutent comme un seul script, dans l'ordre : une déclaration `function` est visible partout, mais du code qui s'exécute au chargement ne peut utiliser qu'un `const` ou un `let` déclaré plus haut. Un nouveau fichier s'ajoute par une ligne `@@include` dans `src/index.html`, à sa place. En cas de conflit git sur `index.html`, garder n'importe quelle version puis relancer `node tools/build.mjs`.
 
+## Hors ligne et polices (4.103)
+
+- `sw.js` (service worker) garde une copie de la page, des scripts, des polices, et des dessins et voix déjà vus :
+  l'app s'ouvre sans réseau. En ligne, tout vient d'abord du réseau, donc une nouvelle version arrive comme avant.
+  Seuls `art/` et `voix/` avec `?v=` sont pris dans la copie en premier (leur `?v=` change quand le fichier change).
+  Pour tout effacer sur un appareil : changer `CACHE` dans `sw.js`.
+- Les polices (Andika, Fredoka, Nunito) sont dans `fonts/` (latin et latin-ext, licence OFL jointe) : plus aucune
+  demande à Google à l'ouverture.
+
 ## The activities
 
 Homework app for Chloé (CP), built as a game for her and a detailed results area for her parents. The home page shows the categories listed in `content.json` → `sections` (`dictee`, `maths`, `geo`, `science`; Mots and Lecture are kept but hidden), and the folded **Espace parents**. Since 4.45 (Glums) the home page opens on her character, alone on its row at its usual size with her familiar (a tap opens Mon personnage), then six tiles, 3 columns on a large screen and 2 on a phone, each with a few pictures of what she has: **Moi** (`#perso`: name, hairstyle, hair, skin, outfit colour, her outfits per subject), **Ma garde-robe**, **Mes familiers**, **Mon bestiaire**, **Mes thèmes**, **Mes stickers** (`#album`), then « Mes activités ». The sync and version footer shows on the home page only.
