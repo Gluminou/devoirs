@@ -1,8 +1,8 @@
 {
-  "v": "202612211423",
-  "version": "4.106.0",
+  "v": "202612211453",
+  "version": "4.107.0",
   "date": "2026-12-21",
   "notes": [
-    "Premier lancement plus clair (Gribouille parle d'abord, PAR-07 à PAR-11), Espace parents rangé (PAR-12, PAR-13), personnage du coin pendant les combats (JEU-12), tuiles de l'accueil sur téléphone (TEC-10), voix anglaises des questions de science (SON-06)"
+    "Mini-jeux à gagner (Attrape les nombres, Mémory des mots) à la 12e victoire en maths et en lecture (JEU-10), pages de victoire et de défaite plus fun (JEU-13), animation de réveil des monstres endormis (JEU-14), familier qui ne cache plus le titre (JEU-11)"
   ]
 }
