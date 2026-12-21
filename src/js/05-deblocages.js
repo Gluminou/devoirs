@@ -9,7 +9,7 @@ const keepOf=cat=>Math.min(6,Math.max(0,Math.floor(+store.get('devoirs.keep.'+ca
 // Since 4.2 her ladder is LADDER exactly (got and keep emptied, Glums' choice). The mechanism stays for a future change:
 // devoirs.got.<cat> = what she had won when the ladder last changed, in order;
 // her ladder is that, then the rest of LADDER, less the accessories she already had before 4.0.
-function ladderOf(cat,base){base=base||LADDER;const k=keepOf(cat),got=(store.get('devoirs.got.'+cat,null)||[]).filter(e=>typeof e==='string');
+function ladderOf(cat,base){base=base||ladderBase(cat);const k=keepOf(cat),got=(store.get('devoirs.got.'+cat,null)||[]).filter(e=>typeof e==='string');
  return [...got,...base.filter(e=>!got.includes(e)&&!(e[0]==='A'&&+e.slice(1)<k)),...(cat==='lecture'?LECT_TAIL.filter(e=>!got.includes(e)):[])]}
 // 4.80: Lecture in three languages can reach 53 victories (35 + 10 + 8 levels): 5 more stickers after the 48 (Glums' card)
 const LECT_TAIL=['S13','S14','S15','S16','S17'];
@@ -18,13 +18,22 @@ function ladder29Of(cat){const k=keepOf(cat);if(!k)return LADDER29;const had=LAD
 // body place has about as many choices as the dresses; ROBES and SHOES keep their 4 entries (art files are named by index)
 // 4.99 (Glums, backlog JEU-03): the first theme comes at the 3rd victory (it was the 7th); the familiar stays at the 5th.
 const LADDER=['A0','A1','T0','C0','F0','S0','A2','S1','D0','R0','A3','S2','C1','A4','S3','R1','G0','D1','S4','A5','A7','S5','F1','O0','S6','A8','A6','O1','A9','S7','T1','D2','O2','G1','S8','O3','F2','A10','S9','O4','G2','O5','T2','S10','O6','S11','S12','D3'];
+// 4.107 (Glums' card, backlog JEU-10): a subject that has a mini-game gives it at the 12th victory, in place of a sticker
+// (S2: that subject has 12 stickers to win, not 13; one she has already won stays hers). The other subjects keep
+// their sticker until their game exists: add the game to MINI (its code in 24-mini-jeux.js).
+const MINI={
+ maths:{id:'attrape',icon:'🫧',name:()=>tt('Attrape les nombres'),play:c=>miniCatch(c)},
+ lecture:{id:'memory',icon:'🃏',name:()=>tt('Mémory des mots'),play:c=>miniMemory(c)}};
+const MINI_CATS=Object.keys(MINI);
+const LADDER_M=LADDER.map(e=>e==='S2'?'M0':e);
+const ladderBase=cat=>MINI_CATS.includes(cat)?LADDER_M:LADDER;
 // the ladder of 4.0.0 to 4.0.3, for the migrations
 const LADDER29=['A0','A1','C0','A2','F0','R0','A3','C1','A4','T0','R1','G0','A5','C2','F1','O0','R2','O1','C3','T1','O2','G1','O3','F2','R3','O4','G2','O5','T2'];
-const RARITY={A:1,C:1,R:1,O:1,S:1,D:2,G:2,F:3,T:3};
+const RARITY={A:1,C:1,R:1,O:1,S:1,D:2,G:2,F:3,T:3,M:3};
 // What the first v victories of a category brought. Accessories won before this ladder (devoirs.keep.<cat>) stay hers.
 function gearState(cat,v){v=v==null?wins(cat):v;const L=ladderOf(cat).slice(0,Math.max(0,v)),has=k=>L.filter(x=>x[0]===k).map(x=>+x.slice(1));
  const acc=has('A'),keep=Math.min(6,Math.max(0,Math.floor(+store.get('devoirs.keep.'+cat,0)||0)));for(let i=0;i<keep;i++)if(!acc.includes(i))acc.push(i);
- return{v,acc,gold:has('O'),shoes:has('C'),robes:has('R'),pets:has('F'),grown:has('G'),themes:has('T'),stickers:has('S'),decors:has('D')}}
+ return{v,acc,gold:has('O'),shoes:has('C'),robes:has('R'),pets:has('F'),grown:has('G'),themes:has('T'),stickers:has('S'),decors:has('D'),minis:has('M')}}
 const gearCount=cat=>gearState(cat).acc.length;
 
 /* Shoes: drawn over her feet (feet at x 52 and 68, soles at y 152). */
@@ -306,6 +315,7 @@ function rewardOf(cat,v){const e=ladderOf(cat)[v-1];if(!e)return null;const k=e[
  if(k==='G')return{...R,kind:'grow',title:tt('Ton familier a grandi !'),name:PETS[cat][j].grown,say:tt('{n} !',{n:PETS[cat][j].grown})};
  if(k==='D'){const d=((window.DECOR||{})[cat]||[])[j];const nm=d?tc(d[0]):tt('un décor');return{...R,kind:'decor',title:tt('Nouveau décor !'),name:nm,say:tt('Nouveau décor pour ton album : {n} !',{n:nm})}}
  if(k==='S'){const n=((window.STK||{})[cat]||[])[j];const nm=n?tc(n[0]):tt('un sticker');return{...R,kind:'sticker',title:tt('Nouveau sticker !'),name:nm,say:tt('Nouveau sticker : {n} !',{n:nm})}}
+ if(k==='M'){const nm=miniName(cat);return{...R,kind:'mini',title:tt('Un nouveau mini-jeu !'),name:nm,say:tt('Un nouveau mini-jeu : {n} !',{n:nm})}}
  return{...R,kind:'theme',title:tt('Un nouveau thème !'),name:tt('Le thème {n}',{n:THEMES[cat][j].name}),say:tt('Un nouveau thème : {n} !',{n:THEMES[cat][j].name})}}
 function itemPicture(cat,j,gold){const nw=newLook()&&NL.wear&&NL.wear(cat,'x',j,gold);if(nw)return `<svg viewBox="0 0 120 160" class="itm" aria-hidden="true"><defs>${GOLD_DEF}</defs><g transform="translate(10 34)">${nw}</g></svg>`;return `<svg viewBox="0 0 120 160" class="itm" aria-hidden="true"><defs>${GOLD_DEF}</defs>${gold?`<g filter="url(#goldf)">${eqd(cat,j,2)}</g>`:eqd(cat,j,2)}</svg>`}
 const petPicture=(cat,j,stage)=>`<svg viewBox="-30 -46 60 50" class="itm pfit" aria-hidden="true">${petGlyph(cat,j,stage)}</svg>`;

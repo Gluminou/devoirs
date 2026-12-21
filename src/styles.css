@@ -957,9 +957,9 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
  .reveal .tprev .tsw{width:170px;height:110px}.reveal .btn.big{padding-top:8px;padding-bottom:8px;min-height:50px}}
 @media (prefers-reduced-motion: reduce){#decor .fx,#decor svg *,#tframe svg *{animation:none!important}.tapspark,.tburst,.visitor{display:none}}
 /* 4.105 (backlog JEU-04): grand boss of a class, diplomas, « Mes diplômes » */
-:root{--t-dipl:#A16207}
+:root{--t-dipl:#A16207;--t-mini:#0E7490}
 .tiles.coll .tile.wide{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;gap:16px;text-align:left}.tiles.coll .tile.wide>span:last-child{flex:1}
-.tiles.coll .tstk .stk.dipk{font-size:min(40px,9cqw);display:grid;place-items:center;line-height:1}
+.tiles.coll .tstk .stk.dipk{font-size:min(44px,22cqw);display:grid;place-items:center;line-height:1}
 .intro.bossin .duel .monster.boss{animation:boss-in .9s cubic-bezier(.3,1.5,.5,1) both,boss-glow 1.6s ease-in-out .9s infinite}
 .monster.boss{--s2:1.22;filter:drop-shadow(0 0 14px rgba(255,190,60,.95)) drop-shadow(0 0 4px rgba(220,40,40,.6))}
 .monster.boss svg{transform:scale(var(--s2));transform-origin:50% 100%}
@@ -1075,3 +1075,16 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .memc.up .mback{transform:rotateY(180deg)}.memc.up .mface{transform:none}
 .memc.got .mface{background:color-mix(in srgb,#34D399 25%,var(--paper));animation:pop .4s ease-out}
 @media (prefers-reduced-motion:reduce){.bub{animation-duration:calc(var(--d) * 1.6)}}
+
+/* JEU-10: the reveal of a mini-game (12th victory): bubbles rise and pop (maths), or cards come and turn (Lecture),
+   then the game's picture */
+.reveal.k-mini{--c:1.5s}
+.reveal .mrv{position:absolute;inset:0}
+.reveal .mrb{position:absolute;left:var(--x);bottom:0;width:20%;aspect-ratio:1;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 30% 30%,#fff8,transparent 40%),var(--h);opacity:0;animation:mrbup .9s ease-out calc(var(--i) * .1s) forwards}
+@keyframes mrbup{0%{opacity:0;transform:translateY(20%) scale(.4)}20%{opacity:1}80%{opacity:1;transform:translateY(-150%) scale(1)}100%{opacity:0;transform:translateY(-170%) scale(1.6)}}
+.reveal .mrc{position:absolute;bottom:20%;left:calc(9% + var(--i) * 21%);width:17%;aspect-ratio:3/4;border-radius:10px;border:3px solid #fff;background:repeating-linear-gradient(45deg,#A78BFA,#A78BFA 6px,#C4B5FD 6px 12px);opacity:0;animation:mrcin .35s cubic-bezier(.3,1.6,.5,1) calc(var(--i) * .18s) forwards,mrcflip .45s ease-in calc(.95s + var(--i) * .1s) forwards}
+@keyframes mrcin{from{opacity:0;transform:translateY(30px) scale(.5)}to{opacity:1;transform:none}}
+@keyframes mrcflip{from{opacity:1}to{opacity:0;transform:rotateY(90deg) translateY(-30px)}}
+.reveal .prize.minip{display:grid;place-items:center}
+.minipic{font-size:clamp(90px,26vw,150px);line-height:1}
+.gbpic .minipic{font-size:clamp(56px,14vw,84px)}

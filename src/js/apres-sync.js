@@ -42,6 +42,13 @@
  Object.keys(CATS).forEach(c=>{const w=wins(c);if(w<=0)return;const had=ladderOf(c,OLD).slice(0,w);
   if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
  store.set('devoirs.ladder',8);companionCat=undefined;route()}catch(e){}})();
+// 4.107 (Glums' card, backlog JEU-10): in a subject with a mini-game, the 12th victory gives the game instead of a
+// sticker. Where she already has 12 victories or more there, what she won is pinned (the sticker stays hers) and the
+// game comes at her next victory in that subject.
+(function(){try{if(store.get('devoirs.ladder',0)>=9)return;
+ MINI_CATS.forEach(c=>{const w=wins(c);if(w<=0)return;const had=ladderOf(c,LADDER).slice(0,w);
+  if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
+ store.set('devoirs.ladder',9);companionCat=undefined;route()}catch(e){}})();
 // 4.38 (Glums, 2026-12-20): the first launch (FTUE) is for new profiles only. A profile that already has progress is
 // marked as having done it, once, so it never plays for Chloé.
 (function(){try{if(store.get(FTUE_KEY,null)||!hasProgress())return;store.set(FTUE_KEY,{done:new Date().toISOString().slice(0,10),was:'profil existant'})}catch(e){}})();

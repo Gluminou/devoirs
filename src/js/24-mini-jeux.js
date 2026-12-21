@@ -4,12 +4,13 @@
    follow the rule, a rule at her level) and « Mémory des mots » (Lecture: find the pairs word / picture, with the words
    she can read). A game lasts about a minute (PAR-05 will let the parents set it). Nothing is lost or counted in her
    levels: a game only keeps its best score (devoirs.mini.<id>.best). Page « Mes mini-jeux » (#minijeux). */
-const MINI={
- maths:{id:'attrape',icon:'🫧',name:()=>tt('Attrape les nombres'),play:miniCatch},
- lecture:{id:'memory',icon:'🃏',name:()=>tt('Mémory des mots'),play:miniMemory}};
+// The list of the games, MINI, is in 05-deblocages.js: the home page draws before this file runs.
 const MINI_SEC=60;
+// its name and its picture, for the reveal of the unlock and the end of the fight (MINI_CATS in 05 lists the subjects)
+function miniName(cat){const m=MINI[cat];return m?m.name():tt('un mini-jeu')}
+function miniPic(cat){const m=MINI[cat];return `<span class="minipic">${m?m.icon:'🎮'}</span>`}
 const miniBest=id=>+store.get('devoirs.mini.'+id+'.best',0)||0;
-// which games she has: a ladder step 'M0' won in that subject (until the ladder has them, none)
+// which games she has: the ladder step 'M0' won in that subject (12th victory, Glums' card)
 function miniHave(cat){return !!MINI[cat]&&isShown(cat)&&ladderOf(cat).slice(0,wins(cat)).some(e=>e[0]==='M')}
 function miniScreen(which){const cats=Object.keys(MINI).filter(c=>isShown(c));
  if(which){const c=cats.find(k=>MINI[k].id===which);if(c&&(miniHave(c)||window._miniTry)){header(MINI[c].name(),'#minijeux');return MINI[c].play(c)}}

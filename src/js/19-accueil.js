@@ -37,7 +37,9 @@ function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),allP=cats.r
   ${tile('#themes','--t-themes',thShow.map(t=>`<span class="stk tw">${themeSwatch(t.c,t.i)}</span>`).join(''),tt('Mes thèmes'),ofN(ths.length,allT))}
   ${tile('#album','--t-album',stk.map(k=>`<span class="stk">${stickerArt(k)}</span>`).join(''),tt('Mes stickers'),ofN(nS,allS))}
   ${(()=>{const D=dipAll(),L=dipList(),n=L.filter(x=>D[x.id]).length;/* 4.105 (JEU-04): diplomas, a wide tile under the six */
-   return tile('#diplomes','--t-dipl',L.filter(x=>D[x.id]).slice(-3).map(x=>`<span class="stk dipk">${x.grand?'🏆':'📜'}</span>`).join(''),tt('Mes diplômes'),ofN(n,L.length),'wide')})()}</div>`}
+   return tile('#diplomes','--t-dipl',L.filter(x=>D[x.id]).slice(-3).map(x=>`<span class="stk dipk">${x.grand?'🏆':'📜'}</span>`).join(''),tt('Mes diplômes'),ofN(n,L.length))})()}
+  ${(()=>{const M=Object.keys(MINI).filter(isShown),h=M.filter(miniHave);/* JEU-10: the mini-games, next to the diplomas */
+   return tile('#minijeux','--t-mini',h.map(c=>`<span class="stk dipk">${MINI[c].icon}</span>`).join(''),tt('Mes mini-jeux'),ofN(h.length,M.length))})()}</div>`}
 /* ---------- Espace parents, on the home page ---------- */
 // Backlog PAR-12 (Glums 2026-12-21): « Réglages de la dictée », « Envoyer des devoirs », « Voix » and « Journal d'usage »
 // leave the Espace parents (their pages stay at their address); « Choix des matières », « Choix de la langue »,

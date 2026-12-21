@@ -90,6 +90,8 @@ list.push(...await page.evaluate(({ NMAX, PMAX, first }) => {
     ((window.DECOR || {})[cat] || []).forEach(d => add(V, tt('Nouveau décor pour ton album : {n} !', { n: tc(d[0]) })));
     ((window.STK || {})[cat] || []).forEach(n => add(V, tt('Nouveau sticker : {n} !', { n: tc(n[0]) })));
     (THEMES[cat] || []).forEach(t => add(V, tt('Un nouveau thème : {n} !', { n: t.name })));
+    if (typeof MINI === 'object' && MINI[cat]) add(V, tt('Un nouveau mini-jeu : {n} !', { n: MINI[cat].name() }));
+    if (cat === 'lecture') add(V, tt('Trouve les paires : un mot et son image !'));
     for (const lang of cat === 'dictee' ? DL : [undefined]) for (let L = 0; L < LADDER.length + 2; L++) { const name = monsterName(L, cat, lang);
       add(V, tt('{name} fait la sieste. Pour le réveiller, réussis ces exercices.', { name })); add(V, tt('{name} fait la sieste. Pour le réveiller, réussis cet exercice.', { name })); } }
   add(V, tt('Le monstre est réveillé ! Tu peux le combattre.'));

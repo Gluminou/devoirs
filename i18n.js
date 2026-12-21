@@ -27,7 +27,7 @@ window.I18N={
   "Mots":"Words",
   "Écouter et écrire":"Listen and write",
   "Dictée des nombres":"Number dictation",
-  "Exercice et test":"Practice and test",
+  "Exercice et test":"Practice and test","Un nouveau mini-jeu !":"A new mini-game!","Un nouveau mini-jeu : {n} !":"A new mini-game: {n}!","un mini-jeu":"a mini-game","Jouer !":"Play!",
   "Attrape les nombres":"Catch the numbers",
   "Mémory des mots":"Word memory",
   "Mes mini-jeux":"My mini-games",
@@ -105,7 +105,7 @@ window.I18N={
   "Qu'est-ce qu'on fait aujourd'hui ?":"What shall we do today?",
   "Mes activités":"My activities",
   "Espace parents":"Parents' corner",
-  "Trier :":"Sort:",
+  
   "Niveau le plus haut":"Highest level",
   "Par matière":"By subject",
   "Matière":"Subject",
@@ -126,8 +126,8 @@ window.I18N={
   "Envoyer des devoirs":"Send homework",
   "Voix":"Voices",
   "Quitter l'essai du premier lancement":"Leave the first-launch trial",
-  "Matières":"Subjects",
-  "Sauvegardes":"Backups",
+  
+  
   "Rejouer le premier lancement":"Replay the first launch",
   "CP":"Year 2",
   "CE1":"Year 3",
@@ -217,7 +217,7 @@ window.I18N={
   "Victoire !":"Victory!",
   "Tu as battu {name}, le monstre du niveau {L}.":"You beat {name}, the level {L} monster.",
   "Il s'est enfui !":"It ran away!",
-  "{name} avait encore {hp} points de vie.":"{name} still had {hp} health points.",
+  
   "Il va faire la sieste. Pour le réveiller, réussis ces exercices, puis tu pourras le combattre :":"It's going to have a nap. To wake it up, do well in these practice rounds, then you can fight it:",
   "Il va faire la sieste. Pour le réveiller, réussis cet exercice, puis tu pourras le combattre :":"It's going to have a nap. To wake it up, do well in this practice round, then you can fight it:",
   "Il reviendra au prochain test : tu vas l'avoir !":"It will be back at the next test: you'll get it!",
@@ -1418,7 +1418,7 @@ window.I18N={
   "Mots":"词语",
   "Écouter et écrire":"听一听，写一写",
   "Dictée des nombres":"数字听写",
-  "Exercice et test":"练习和测试",
+  "Exercice et test":"练习和测试","Un nouveau mini-jeu !":"一个新的小游戏！","Un nouveau mini-jeu : {n} !":"一个新的小游戏：{n}！","un mini-jeu":"一个小游戏","Jouer !":"开始玩！",
   "Attrape les nombres":"抓数字",
   "Mémory des mots":"词语翻翻乐",
   "Mes mini-jeux":"我的小游戏",
@@ -1702,7 +1702,7 @@ window.I18N={
   "Mes stickers":"我的贴纸",
   "Mes activités":"我的活动",
   "Espace parents":"家长专区",
-  "Trier :":"排序：",
+  
   "Niveau le plus haut":"等级最高",
   "Par matière":"按科目",
   "Matière":"科目",
@@ -1728,8 +1728,8 @@ window.I18N={
   "Réglages de la dictée":"听写设置",
   "Envoyer des devoirs":"发送作业",
   "Voix":"声音",
-  "Matières":"科目",
-  "Sauvegardes":"备份",
+  
+  
   "Journal d'usage":"使用记录",
   "Rejouer le premier lancement":"重新体验首次启动",
   "Son nom":"它的名字",
@@ -1812,7 +1812,7 @@ window.I18N={
   "Victoire !":"胜利！",
   "Tu as battu {name}, le monstre du niveau {L}.":"你打败了第{L}级的怪兽{name}。",
   "Il s'est enfui !":"它逃跑了！",
-  "{name} avait encore {hp} points de vie.":"{name}还剩{hp}点血。",
+  
   "Il va faire la sieste. Pour le réveiller, réussis ces exercices, puis tu pourras le combattre :":"它要去睡午觉了。完成这些练习叫醒它，然后就能再挑战它：",
   "Il va faire la sieste. Pour le réveiller, réussis cet exercice, puis tu pourras le combattre :":"它要去睡午觉了。完成这个练习叫醒它，然后就能再挑战它：",
   "Il reviendra au prochain test : tu vas l'avoir !":"下次测试它还会来：你一定能打败它！",

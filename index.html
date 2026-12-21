@@ -972,9 +972,9 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
  .reveal .tprev .tsw{width:170px;height:110px}.reveal .btn.big{padding-top:8px;padding-bottom:8px;min-height:50px}}
 @media (prefers-reduced-motion: reduce){#decor .fx,#decor svg *,#tframe svg *{animation:none!important}.tapspark,.tburst,.visitor{display:none}}
 /* 4.105 (backlog JEU-04): grand boss of a class, diplomas, « Mes diplômes » */
-:root{--t-dipl:#A16207}
+:root{--t-dipl:#A16207;--t-mini:#0E7490}
 .tiles.coll .tile.wide{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;gap:16px;text-align:left}.tiles.coll .tile.wide>span:last-child{flex:1}
-.tiles.coll .tstk .stk.dipk{font-size:min(40px,9cqw);display:grid;place-items:center;line-height:1}
+.tiles.coll .tstk .stk.dipk{font-size:min(44px,22cqw);display:grid;place-items:center;line-height:1}
 .intro.bossin .duel .monster.boss{animation:boss-in .9s cubic-bezier(.3,1.5,.5,1) both,boss-glow 1.6s ease-in-out .9s infinite}
 .monster.boss{--s2:1.22;filter:drop-shadow(0 0 14px rgba(255,190,60,.95)) drop-shadow(0 0 4px rgba(220,40,40,.6))}
 .monster.boss svg{transform:scale(var(--s2));transform-origin:50% 100%}
@@ -1090,6 +1090,19 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .memc.up .mback{transform:rotateY(180deg)}.memc.up .mface{transform:none}
 .memc.got .mface{background:color-mix(in srgb,#34D399 25%,var(--paper));animation:pop .4s ease-out}
 @media (prefers-reduced-motion:reduce){.bub{animation-duration:calc(var(--d) * 1.6)}}
+
+/* JEU-10: the reveal of a mini-game (12th victory): bubbles rise and pop (maths), or cards come and turn (Lecture),
+   then the game's picture */
+.reveal.k-mini{--c:1.5s}
+.reveal .mrv{position:absolute;inset:0}
+.reveal .mrb{position:absolute;left:var(--x);bottom:0;width:20%;aspect-ratio:1;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 30% 30%,#fff8,transparent 40%),var(--h);opacity:0;animation:mrbup .9s ease-out calc(var(--i) * .1s) forwards}
+@keyframes mrbup{0%{opacity:0;transform:translateY(20%) scale(.4)}20%{opacity:1}80%{opacity:1;transform:translateY(-150%) scale(1)}100%{opacity:0;transform:translateY(-170%) scale(1.6)}}
+.reveal .mrc{position:absolute;bottom:20%;left:calc(9% + var(--i) * 21%);width:17%;aspect-ratio:3/4;border-radius:10px;border:3px solid #fff;background:repeating-linear-gradient(45deg,#A78BFA,#A78BFA 6px,#C4B5FD 6px 12px);opacity:0;animation:mrcin .35s cubic-bezier(.3,1.6,.5,1) calc(var(--i) * .18s) forwards,mrcflip .45s ease-in calc(.95s + var(--i) * .1s) forwards}
+@keyframes mrcin{from{opacity:0;transform:translateY(30px) scale(.5)}to{opacity:1;transform:none}}
+@keyframes mrcflip{from{opacity:1}to{opacity:0;transform:rotateY(90deg) translateY(-30px)}}
+.reveal .prize.minip{display:grid;place-items:center}
+.minipic{font-size:clamp(90px,26vw,150px);line-height:1}
+.gbpic .minipic{font-size:clamp(56px,14vw,84px)}
 </style>
 </head>
 <body>
@@ -1887,7 +1900,7 @@ const keepOf=cat=>Math.min(6,Math.max(0,Math.floor(+store.get('devoirs.keep.'+ca
 // Since 4.2 her ladder is LADDER exactly (got and keep emptied, Glums' choice). The mechanism stays for a future change:
 // devoirs.got.<cat> = what she had won when the ladder last changed, in order;
 // her ladder is that, then the rest of LADDER, less the accessories she already had before 4.0.
-function ladderOf(cat,base){base=base||LADDER;const k=keepOf(cat),got=(store.get('devoirs.got.'+cat,null)||[]).filter(e=>typeof e==='string');
+function ladderOf(cat,base){base=base||ladderBase(cat);const k=keepOf(cat),got=(store.get('devoirs.got.'+cat,null)||[]).filter(e=>typeof e==='string');
  return [...got,...base.filter(e=>!got.includes(e)&&!(e[0]==='A'&&+e.slice(1)<k)),...(cat==='lecture'?LECT_TAIL.filter(e=>!got.includes(e)):[])]}
 // 4.80: Lecture in three languages can reach 53 victories (35 + 10 + 8 levels): 5 more stickers after the 48 (Glums' card)
 const LECT_TAIL=['S13','S14','S15','S16','S17'];
@@ -1896,13 +1909,22 @@ function ladder29Of(cat){const k=keepOf(cat);if(!k)return LADDER29;const had=LAD
 // body place has about as many choices as the dresses; ROBES and SHOES keep their 4 entries (art files are named by index)
 // 4.99 (Glums, backlog JEU-03): the first theme comes at the 3rd victory (it was the 7th); the familiar stays at the 5th.
 const LADDER=['A0','A1','T0','C0','F0','S0','A2','S1','D0','R0','A3','S2','C1','A4','S3','R1','G0','D1','S4','A5','A7','S5','F1','O0','S6','A8','A6','O1','A9','S7','T1','D2','O2','G1','S8','O3','F2','A10','S9','O4','G2','O5','T2','S10','O6','S11','S12','D3'];
+// 4.107 (Glums' card, backlog JEU-10): a subject that has a mini-game gives it at the 12th victory, in place of a sticker
+// (S2: that subject has 12 stickers to win, not 13; one she has already won stays hers). The other subjects keep
+// their sticker until their game exists: add the game to MINI (its code in 24-mini-jeux.js).
+const MINI={
+ maths:{id:'attrape',icon:'🫧',name:()=>tt('Attrape les nombres'),play:c=>miniCatch(c)},
+ lecture:{id:'memory',icon:'🃏',name:()=>tt('Mémory des mots'),play:c=>miniMemory(c)}};
+const MINI_CATS=Object.keys(MINI);
+const LADDER_M=LADDER.map(e=>e==='S2'?'M0':e);
+const ladderBase=cat=>MINI_CATS.includes(cat)?LADDER_M:LADDER;
 // the ladder of 4.0.0 to 4.0.3, for the migrations
 const LADDER29=['A0','A1','C0','A2','F0','R0','A3','C1','A4','T0','R1','G0','A5','C2','F1','O0','R2','O1','C3','T1','O2','G1','O3','F2','R3','O4','G2','O5','T2'];
-const RARITY={A:1,C:1,R:1,O:1,S:1,D:2,G:2,F:3,T:3};
+const RARITY={A:1,C:1,R:1,O:1,S:1,D:2,G:2,F:3,T:3,M:3};
 // What the first v victories of a category brought. Accessories won before this ladder (devoirs.keep.<cat>) stay hers.
 function gearState(cat,v){v=v==null?wins(cat):v;const L=ladderOf(cat).slice(0,Math.max(0,v)),has=k=>L.filter(x=>x[0]===k).map(x=>+x.slice(1));
  const acc=has('A'),keep=Math.min(6,Math.max(0,Math.floor(+store.get('devoirs.keep.'+cat,0)||0)));for(let i=0;i<keep;i++)if(!acc.includes(i))acc.push(i);
- return{v,acc,gold:has('O'),shoes:has('C'),robes:has('R'),pets:has('F'),grown:has('G'),themes:has('T'),stickers:has('S'),decors:has('D')}}
+ return{v,acc,gold:has('O'),shoes:has('C'),robes:has('R'),pets:has('F'),grown:has('G'),themes:has('T'),stickers:has('S'),decors:has('D'),minis:has('M')}}
 const gearCount=cat=>gearState(cat).acc.length;
 
 /* Shoes: drawn over her feet (feet at x 52 and 68, soles at y 152). */
@@ -2184,6 +2206,7 @@ function rewardOf(cat,v){const e=ladderOf(cat)[v-1];if(!e)return null;const k=e[
  if(k==='G')return{...R,kind:'grow',title:tt('Ton familier a grandi !'),name:PETS[cat][j].grown,say:tt('{n} !',{n:PETS[cat][j].grown})};
  if(k==='D'){const d=((window.DECOR||{})[cat]||[])[j];const nm=d?tc(d[0]):tt('un décor');return{...R,kind:'decor',title:tt('Nouveau décor !'),name:nm,say:tt('Nouveau décor pour ton album : {n} !',{n:nm})}}
  if(k==='S'){const n=((window.STK||{})[cat]||[])[j];const nm=n?tc(n[0]):tt('un sticker');return{...R,kind:'sticker',title:tt('Nouveau sticker !'),name:nm,say:tt('Nouveau sticker : {n} !',{n:nm})}}
+ if(k==='M'){const nm=miniName(cat);return{...R,kind:'mini',title:tt('Un nouveau mini-jeu !'),name:nm,say:tt('Un nouveau mini-jeu : {n} !',{n:nm})}}
  return{...R,kind:'theme',title:tt('Un nouveau thème !'),name:tt('Le thème {n}',{n:THEMES[cat][j].name}),say:tt('Un nouveau thème : {n} !',{n:THEMES[cat][j].name})}}
 function itemPicture(cat,j,gold){const nw=newLook()&&NL.wear&&NL.wear(cat,'x',j,gold);if(nw)return `<svg viewBox="0 0 120 160" class="itm" aria-hidden="true"><defs>${GOLD_DEF}</defs><g transform="translate(10 34)">${nw}</g></svg>`;return `<svg viewBox="0 0 120 160" class="itm" aria-hidden="true"><defs>${GOLD_DEF}</defs>${gold?`<g filter="url(#goldf)">${eqd(cat,j,2)}</g>`:eqd(cat,j,2)}</svg>`}
 const petPicture=(cat,j,stage)=>`<svg viewBox="-30 -46 60 50" class="itm pfit" aria-hidden="true">${petGlyph(cat,j,stage)}</svg>`;
@@ -3124,14 +3147,15 @@ function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;track('deblocage
  else if(r.kind==='grow')stage=`<div class="aura"></div><div class="prize baby">${petPicture(cat,r.j,1)}</div><div class="prize grown">${petPicture(cat,r.j,2)}</div>`;
  else if(r.kind==='sticker')stage=`<div class="sheet"><div class="peel">${stickerPicture(cat,r.j)}</div></div><div class="prize stkprize">${stickerPicture(cat,r.j)}</div>`;
  else if(r.kind==='decor')stage=`<div class="poster"><div class="prod"></div><div class="pic" style="background:${decorBg(cat+':'+r.j)} center/cover"></div></div>`;
+ else if(r.kind==='mini')stage=`<div class="mrv">${cat==='lecture'?Array.from({length:4},(_,i)=>`<i class="mrc" style="--i:${i}"></i>`).join(''):Array.from({length:6},(_,i)=>`<i class="mrb" style="--x:${6+i*15}%;--i:${i};--h:${['#60A5FA','#F472B6','#34D399','#F5C542','#A78BFA','#F97316'][i]}"></i>`).join('')}</div><div class="prize minip">${miniPic(cat)}</div>`;
  else stage=`<div class="paint" style="background:${THEMES[cat][r.j].v.accent}"></div><div class="tprev">${themeSwatch(cat,r.j)}</div>`;
- const wear=r.kind==='theme'||r.kind==='robe'||r.kind==='sticker'||r.kind==='decor'?'':r.kind==='pet'||r.kind==='grow'?avatarSVG(cat,v,null,{pet}):avatarSVG(cat,v);
+ const wear=r.kind==='theme'||r.kind==='robe'||r.kind==='sticker'||r.kind==='decor'||r.kind==='mini'?'':r.kind==='pet'||r.kind==='grow'?avatarSVG(cat,v,null,{pet}):avatarSVG(cat,v);
  el.innerHTML=`${rare||r.kind==='gold'?`<div class="rays${r.kind==='gold'?' goldrays':''}"></div>`:''}<div class="flash"></div>
   <div class="stage">${stage}</div>
   <div class="rtext"><div class="rtitle">${esc(r.title)}</div><div class="rname">${esc(cap(r.name))}</div></div>
   ${wear?`<div class="rwear mascot m-party">${wear}</div>`:''}
   <div class="confetti">${Array.from({length:rare?60:24},(_,i)=>`<i style="--x:${(Math.random()*2-1).toFixed(2)};--y:${(Math.random()*-1-.3).toFixed(2)};--r:${Math.round(Math.random()*720)}deg;--d:${(1.7+i%5*.06).toFixed(2)}s;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316'][i%5]}"></i>`).join('')}</div>
-  <div class="rbtns">${r.kind==='sticker'||r.kind==='decor'?`<button class="btn main big" id="rtry">Voir mon album</button><button class="btn big" id="rok">Super !</button>`:r.kind==='theme'?`<button class="btn main big" id="rtry">Je le garde !</button><button class="btn big" id="rok">Plus tard</button>`:r.kind==='pet'&&!auto?`<button class="btn main big" id="rtry">Il me suit !</button><button class="btn big" id="rok">Plus tard</button>`:`<button class="btn main big" id="rok">Super !</button>`}</div>`;
+  <div class="rbtns">${r.kind==='sticker'||r.kind==='decor'?`<button class="btn main big" id="rtry">Voir mon album</button><button class="btn big" id="rok">Super !</button>`:r.kind==='mini'?`<button class="btn main big" id="rtry">${tt("Jouer !")}</button><button class="btn big" id="rok">${tt("Plus tard")}</button>`:r.kind==='theme'?`<button class="btn main big" id="rtry">Je le garde !</button><button class="btn big" id="rok">Plus tard</button>`:r.kind==='pet'&&!auto?`<button class="btn main big" id="rtry">Il me suit !</button><button class="btn big" id="rok">Plus tard</button>`:`<button class="btn main big" id="rok">Super !</button>`}</div>`;
  document.body.appendChild(el);
  // fit a piece in its box (it is drawn where she wears it)
  requestAnimationFrame(()=>el.querySelectorAll('.itm:not(.pfit)').forEach(sv=>{try{const bb=sv.getBBox(),p=6;sv.setAttribute('viewBox',`${bb.x-p} ${bb.y-p} ${bb.width+2*p} ${bb.height+2*p}`)}catch(e){}}));
@@ -3144,18 +3168,19 @@ function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;track('deblocage
  else if(r.kind==='grow'){at(.2,()=>sfx('grow'));at(1.7,()=>sfx('pop'));at(1.9,()=>sfx('fanfare'))}
  else if(r.kind==='decor'){at(.3,()=>sfx('swish'));at(.9,()=>sfx('pop'));at(1.2,()=>sfx('fanfare'))}
  else if(r.kind==='sticker'){[.3,.55].forEach(t=>at(t,()=>sfx('tick')));at(.75,()=>sfx('peel'));at(1.1,()=>sfx('slap'));at(1.25,()=>sfx('fanfare'))}
+ else if(r.kind==='mini'){[.75,.9,1.05,1.2,1.35].forEach(t=>at(t,()=>sfx('pop')));at(1.55,()=>sfx('bigfanfare'))}
  else{at(.3,()=>sfx('swish'));at(1.4,()=>sfx('bigfanfare'))}
  at(T+.7,()=>speak(r.say,UI_VOICE,.9));
  // a new theme: the whole screen turns into it, live, with its visitor and a big burst; then she keeps it or not
  if(r.kind==='theme')at(T+.2,()=>{if(!el.isConnected)return;window.themePreview={cat,i:r.j};applyTheme();el.classList.add('live');document.documentElement.classList.add('rvlive');
   setTimeout(()=>{themeVisitor(true);themeBurst(innerWidth/2,innerHeight*.35,22)},500);setTimeout(()=>themeBurst(innerWidth*.25,innerHeight*.6,14),1100);setTimeout(()=>themeBurst(innerWidth*.75,innerHeight*.6,14),1500)});
  const close=()=>{document.documentElement.classList.remove('rvlive');setTimeout(()=>guideNovelty(r.kind),700);if(window.themePreview){window.themePreview=null;applyTheme()}el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);if(window._afterReveal){const f=window._afterReveal;window._afterReveal=null;setTimeout(f,450)}};
- if($('rtry'))$('rtry').onclick=()=>{if(r.kind==='sticker'||r.kind==='decor'){window._afterReveal=null;close();go('#album');return}if(r.kind==='theme'){store.set('devoirs.theme',{cat,i:r.j});track('theme_choisi',{c:cat,i:r.j});applyTheme()}else{store.set('devoirs.pet',{cat,i:r.j});companionCat=undefined;companion(cat)}close()};
+ if($('rtry'))$('rtry').onclick=()=>{if(r.kind==='sticker'||r.kind==='decor'){window._afterReveal=null;close();go('#album');return}if(r.kind==='mini'){window._afterReveal=null;close();go('#minijeux/'+MINI[cat].id);return}if(r.kind==='theme'){store.set('devoirs.theme',{cat,i:r.j});track('theme_choisi',{c:cat,i:r.j});applyTheme()}else{store.set('devoirs.pet',{cat,i:r.j});companionCat=undefined;companion(cat)}close()};
  $('rok').onclick=close}
 // JEU-13: the picture of what a victory brought, for the end of the Test
 function prizePic(cat,r){const j=r.j;if(r.kind==='item'||r.kind==='gold')return wearPicture({c:cat,s:slotOf(cat,j),j,g:r.kind==='gold'?1:0});
  if(r.kind==='robe'||r.kind==='shoes')return wearPicture({c:cat,s:r.kind,j,g:0});if(r.kind==='pet'||r.kind==='grow')return petPicture(cat,j,r.kind==='grow'?2:1);
- if(r.kind==='sticker')return stickerPicture(cat,j);if(r.kind==='decor')return `<span class="gbdecor" style="background:${decorBg(cat+':'+j)} center/cover"></span>`;return themeSwatch(cat,j)}
+ if(r.kind==='sticker')return stickerPicture(cat,j);if(r.kind==='mini')return miniPic(cat);if(r.kind==='decor')return `<span class="gbdecor" style="background:${decorBg(cat+':'+j)} center/cover"></span>`;return themeSwatch(cat,j)}
 // JEU-13: a party on screen, confetti falling for a few seconds
 function endParty(){const old=$('endconf');if(old)old.remove();const c=document.createElement('div');c.id='endconf';c.className='endconf';c.setAttribute('aria-hidden','true');
  c.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${(Math.random()*100).toFixed(1)}%;--d:${(2.2+Math.random()*1.6).toFixed(2)}s;--w:${(Math.random()*.8).toFixed(2)}s;--r:${Math.round(Math.random()*900-450)}deg;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316','#A78BFA'][i%6]}"></i>`).join('');
@@ -4292,7 +4317,9 @@ function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),allP=cats.r
   ${tile('#themes','--t-themes',thShow.map(t=>`<span class="stk tw">${themeSwatch(t.c,t.i)}</span>`).join(''),tt('Mes thèmes'),ofN(ths.length,allT))}
   ${tile('#album','--t-album',stk.map(k=>`<span class="stk">${stickerArt(k)}</span>`).join(''),tt('Mes stickers'),ofN(nS,allS))}
   ${(()=>{const D=dipAll(),L=dipList(),n=L.filter(x=>D[x.id]).length;/* 4.105 (JEU-04): diplomas, a wide tile under the six */
-   return tile('#diplomes','--t-dipl',L.filter(x=>D[x.id]).slice(-3).map(x=>`<span class="stk dipk">${x.grand?'🏆':'📜'}</span>`).join(''),tt('Mes diplômes'),ofN(n,L.length),'wide')})()}</div>`}
+   return tile('#diplomes','--t-dipl',L.filter(x=>D[x.id]).slice(-3).map(x=>`<span class="stk dipk">${x.grand?'🏆':'📜'}</span>`).join(''),tt('Mes diplômes'),ofN(n,L.length))})()}
+  ${(()=>{const M=Object.keys(MINI).filter(isShown),h=M.filter(miniHave);/* JEU-10: the mini-games, next to the diplomas */
+   return tile('#minijeux','--t-mini',h.map(c=>`<span class="stk dipk">${MINI[c].icon}</span>`).join(''),tt('Mes mini-jeux'),ofN(h.length,M.length))})()}</div>`}
 /* ---------- Espace parents, on the home page ---------- */
 // Backlog PAR-12 (Glums 2026-12-21): « Réglages de la dictée », « Envoyer des devoirs », « Voix » and « Journal d'usage »
 // leave the Espace parents (their pages stay at their address); « Choix des matières », « Choix de la langue »,
@@ -4865,12 +4892,13 @@ function diplomasScreen(open){header(tt('Mes diplômes'),'#');const D=dipAll(),L
    follow the rule, a rule at her level) and « Mémory des mots » (Lecture: find the pairs word / picture, with the words
    she can read). A game lasts about a minute (PAR-05 will let the parents set it). Nothing is lost or counted in her
    levels: a game only keeps its best score (devoirs.mini.<id>.best). Page « Mes mini-jeux » (#minijeux). */
-const MINI={
- maths:{id:'attrape',icon:'🫧',name:()=>tt('Attrape les nombres'),play:miniCatch},
- lecture:{id:'memory',icon:'🃏',name:()=>tt('Mémory des mots'),play:miniMemory}};
+// The list of the games, MINI, is in 05-deblocages.js: the home page draws before this file runs.
 const MINI_SEC=60;
+// its name and its picture, for the reveal of the unlock and the end of the fight (MINI_CATS in 05 lists the subjects)
+function miniName(cat){const m=MINI[cat];return m?m.name():tt('un mini-jeu')}
+function miniPic(cat){const m=MINI[cat];return `<span class="minipic">${m?m.icon:'🎮'}</span>`}
 const miniBest=id=>+store.get('devoirs.mini.'+id+'.best',0)||0;
-// which games she has: a ladder step 'M0' won in that subject (until the ladder has them, none)
+// which games she has: the ladder step 'M0' won in that subject (12th victory, Glums' card)
 function miniHave(cat){return !!MINI[cat]&&isShown(cat)&&ladderOf(cat).slice(0,wins(cat)).some(e=>e[0]==='M')}
 function miniScreen(which){const cats=Object.keys(MINI).filter(c=>isShown(c));
  if(which){const c=cats.find(k=>MINI[k].id===which);if(c&&(miniHave(c)||window._miniTry)){header(MINI[c].name(),'#minijeux');return MINI[c].play(c)}}
@@ -5010,6 +5038,13 @@ window.addEventListener('storage',e=>{
  Object.keys(CATS).forEach(c=>{const w=wins(c);if(w<=0)return;const had=ladderOf(c,OLD).slice(0,w);
   if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
  store.set('devoirs.ladder',8);companionCat=undefined;route()}catch(e){}})();
+// 4.107 (Glums' card, backlog JEU-10): in a subject with a mini-game, the 12th victory gives the game instead of a
+// sticker. Where she already has 12 victories or more there, what she won is pinned (the sticker stays hers) and the
+// game comes at her next victory in that subject.
+(function(){try{if(store.get('devoirs.ladder',0)>=9)return;
+ MINI_CATS.forEach(c=>{const w=wins(c);if(w<=0)return;const had=ladderOf(c,LADDER).slice(0,w);
+  if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
+ store.set('devoirs.ladder',9);companionCat=undefined;route()}catch(e){}})();
 // 4.38 (Glums, 2026-12-20): the first launch (FTUE) is for new profiles only. A profile that already has progress is
 // marked as having done it, once, so it never plays for Chloé.
 (function(){try{if(store.get(FTUE_KEY,null)||!hasProgress())return;store.set(FTUE_KEY,{done:new Date().toISOString().slice(0,10),was:'profil existant'})}catch(e){}})();
