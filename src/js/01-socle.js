@@ -81,6 +81,7 @@ const TRACK={
  essai_debut:['c','l','n'],essai_fin:['c','l','n','ok','q'],essai_quitte:['c','l','n'],  // trial (placement) fight
  test_debut:['c','l','n'],test_reprise:['c','l','n','p'],test_quitte:['c','l','n'],
  test_fin:['c','l','n','r','ok','q','p','z'],   // r gagne|fui, z 1 when the monster falls asleep
+ reveil:['c','l','n'],               // backlog JEU-14: a sleeping monster woken by her exercises
  exercice_fin:['c','l','ok','q','sec'],
  reponse:['c','k','r','sec','m'],    // one answer: question key (no text), r 1|0, seconds, m test|ex
  deblocage_vu:['c','v','type'],      // unlock reveal: victory number, kind

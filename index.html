@@ -1026,6 +1026,21 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .cdpar .sub2{font-size:14px}
 .results .psec+.pbtns:not(.one) .btn{font-size:16px;min-height:46px}
 @media (max-width:599px){.results .psec+.pbtns:not(.one){grid-template-columns:1fr;gap:8px}.results .psec+.pbtns:not(.one) .btn{justify-content:flex-start;text-align:left}}
+/* backlog JEU-14: a sleeping monster wakes up (wakeReveal) */
+.wakervl .stage{display:flex;align-items:flex-end;justify-content:center}
+.wakervl .wkmon{position:relative;width:min(56vw,240px);height:min(50vw,210px)}.wakervl .wkmon .monster{width:100%;height:100%}
+.wakervl .zzz{right:4%;top:0;color:#FDE68A}.wakervl.awake .zzz{display:none}
+.wakervl .wkclock{position:absolute;left:4%;top:-6%;font-size:clamp(44px,12vw,64px);line-height:1;z-index:1;opacity:0;animation:wkdrop .35s cubic-bezier(.3,1.6,.5,1) .45s forwards,wkring .09s ease-in-out .6s 8 alternate,wkaway .4s ease-in 1.45s forwards}
+.wakervl .wkbang{position:absolute;right:8%;top:-4%;font-family:var(--display);font-weight:700;font-size:clamp(48px,13vw,72px);color:#FDE68A;text-shadow:0 3px 0 #92400E;opacity:0;transform:scale(0)}
+.wakervl.awake .wkbang{animation:wkbang .5s cubic-bezier(.3,1.8,.5,1) forwards}
+.wakervl.awake .wkmon .monster{animation:wkjump .55s cubic-bezier(.3,1.4,.5,1),wkready 1.1s ease-in-out .6s infinite;transform-origin:50% 100%}
+@keyframes wkdrop{from{opacity:0;transform:translateY(-60px)}to{opacity:1;transform:none}}
+@keyframes wkring{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes wkaway{to{opacity:0;transform:translate(-30px,-40px) rotate(-40deg) scale(.6)}}
+@keyframes wkbang{0%{opacity:0;transform:scale(0)}60%{opacity:1;transform:scale(1.25)}100%{opacity:1;transform:scale(1)}}
+@keyframes wkjump{0%{transform:scale(1.1,.85)}45%{transform:translateY(-34%) scale(.92,1.1)}80%{transform:translateY(0) scale(1.08,.92)}100%{transform:none}}
+@keyframes wkready{0%,100%{transform:none}50%{transform:translateY(-4%) rotate(-3deg)}}
+@media (prefers-reduced-motion:reduce){.wakervl .wkclock{display:none}.wakervl.awake .wkbang{opacity:1;transform:none;animation:none}.wakervl.awake .wkmon .monster{animation:none}}
 </style>
 </head>
 <body>
@@ -1229,6 +1244,7 @@ const TRACK={
  essai_debut:['c','l','n'],essai_fin:['c','l','n','ok','q'],essai_quitte:['c','l','n'],  // trial (placement) fight
  test_debut:['c','l','n'],test_reprise:['c','l','n','p'],test_quitte:['c','l','n'],
  test_fin:['c','l','n','r','ok','q','p','z'],   // r gagne|fui, z 1 when the monster falls asleep
+ reveil:['c','l','n'],               // backlog JEU-14: a sleeping monster woken by her exercises
  exercice_fin:['c','l','ok','q','sec'],
  reponse:['c','k','r','sec','m'],    // one answer: question key (no text), r 1|0, seconds, m test|ex
  deblocage_vu:['c','v','type'],      // unlock reveal: victory number, kind
@@ -2590,9 +2606,25 @@ function cdList(cat,c){return `<div class="list cdlist">${c.ex.map(e=>{const [ic
 function cdAfter(cat,id,ok,n){if(!cdPending(cat,id))return '';const sub=cdSub(cat,id),c=cdOf(cat,sub);
  if(ok/n<CD_MIN)return `<p class="lvlmove down">😴 ${tt('Le monstre dort encore : il faut au moins 7 bonnes réponses sur 10. Tu y es presque !')}</p>`;
  c.ex.forEach(e=>{if(e.id===id)e.ok=true});store.set(cdKey(cat,sub),c);const left=c.ex.filter(e=>!e.ok).length;
- if(!left){setTimeout(()=>speak(tt('Le monstre est réveillé ! Tu peux le combattre.'),UI_VOICE,.9),900);
+ if(!left){setTimeout(()=>wakeReveal(cat,sub,c.L),700);
   return `<p class="lvlmove up">⏰ ${tt('Le monstre est réveillé !')}</p><div class="row"><button class="btn main big" data-go="#${cat}/test${sub?'/'+sub:''}">⚔️ ${tt('Le combattre')}</button></div>`}
  return `<p class="lvlmove up">✅ ${pl(left,tt('Bravo ! Encore {n} exercice pour réveiller le monstre.',{n:left}),tt('Bravo ! Encore {n} exercices pour réveiller le monstre.',{n:left}))}</p>`}
+// Backlog JEU-14 (Glums 2026-12-21): her exercises woke the monster, and she must feel it. Full screen, one thing after
+// the other: it snores, an alarm clock rings and shakes, flash, the monster jumps up awake (« ! »), confetti, then
+// « Réveillé ! {name} t'attend pour le combat ! » and the voice; « Le combattre » goes to the Test, « Plus tard » stays.
+function wakeReveal(cat,lang,L){const n=monsterName(L,cat,lang),old=$('wakervl');if(old)old.remove();track('reveil',{c:cat,l:lang,n:L});
+ const el=document.createElement('div');el.id='wakervl';el.className='reveal wakervl';el.style.setProperty('--c','1.3s');el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Le monstre est réveillé !'));
+ el.innerHTML=`<div class="rays"></div><div class="flash"></div>
+  <div class="stage"><span class="wkclock" aria-hidden="true">⏰</span><div class="wkmon"><div class="monster sleep" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div><span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span><span class="wkbang" aria-hidden="true">!</span></div></div>
+  <div class="rtext"><div class="rtitle">${tt('Réveillé !')}</div><div class="rname">${tt("{name} t'attend pour le combat !",{name:esc(n)})}</div></div>
+  <div class="confetti">${Array.from({length:24},(_,i)=>`<i style="--x:${(Math.random()*2-1).toFixed(2)};--y:${(Math.random()*-1-.3).toFixed(2)};--r:${Math.round(Math.random()*720)}deg;--d:${(1.7+i%5*.06).toFixed(2)}s;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316'][i%5]}"></i>`).join('')}</div>
+  <div class="rbtns"><button class="btn main big" id="wkgo">⚔️ ${tt('Le combattre')}</button><button class="btn big" id="wkno">${tt('Plus tard')}</button></div>`;
+ document.body.appendChild(el);const at=(t,f)=>setTimeout(()=>{if(el.isConnected)f()},t*1000);
+ [.6,.75,.9,1.05].forEach(t=>at(t,()=>sfx('tick')));at(1.1,()=>sfx('bell'));
+ at(1.3,()=>{el.classList.add('awake');const m=el.querySelector('.monster');if(m)m.classList.remove('sleep');sfx('pop')});at(1.5,()=>sfx('fanfare'));
+ at(2.9,()=>speak(tt('Le monstre est réveillé ! Tu peux le combattre.'),UI_VOICE,.9));
+ const close=then=>{hush();el.classList.add('out');el.removeAttribute('id');setTimeout(()=>{el.remove();if(then)then()},300)};
+ $('wkgo').onclick=()=>close(()=>go('#'+cat+'/test'+(lang?'/'+lang:'')));$('wkno').onclick=()=>close()}
 // The Test page while the monster sleeps: the monster with its Zzz, and the exercises that wake it.
 function cdScreen(cat,lang,L,c){const n=monsterName(L,cat,lang);
  view().innerHTML=`<div class="intro cdwait"><div class="sleepmon"><div class="monster sleep" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div><span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span></div>
