@@ -12,6 +12,7 @@
 //   places        head face neck body back lhand rhand (et robe, shoes à gauche du /)
 //   --sortie D    dossier des images (défaut : /tmp/planches)
 //   --lignes N    lignes par image (défaut : 8)
+//   --bras        bras levés (comme quand elle fête une victoire) : manches et objets tenus qui suivent le bras
 //
 // Rien n'est écrit dans devoirs-data : la page tourne en local, profil vide. CHROME=<chemin> pour un Chrome installé.
 import { readFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
@@ -26,6 +27,7 @@ for (let i = 0; i < args.length; i++) {
   const a = args[i], val = () => args[++i] ?? fail(`${a} attend une valeur`);
   if (a === '--sortie') opt.sortie = val();
   else if (a === '--lignes') opt.lignes = +val();
+  else if (a === '--bras') opt.bras = true;
   else if (a.startsWith('--')) fail(`option inconnue ${a}`);
   else opt.planches.push(a);
 }
@@ -83,7 +85,7 @@ for (const sp of specs) {
   if (!sp.cols.length || !sp.rows.length) { console.error(`${sp.nom} : rien à montrer`); continue; }
   for (let k = 0; k * parImage < sp.rows.length; k++) {
     const rows = sp.rows.slice(k * parImage, (k + 1) * parImage);
-    await page.evaluate(({ cols, rows }) => {
+    await page.evaluate(({ cols, rows, bras }) => {
       document.getElementById('gridbox')?.remove();
       const box = document.createElement('div'); box.id = 'gridbox';
       box.style.cssText = 'position:absolute;left:0;top:0;z-index:99999;background:#e9eef5;padding:6px;font:11px system-ui,sans-serif';
@@ -94,12 +96,12 @@ for (const sp of specs) {
           return `<td style="width:120px;background:#fff;border:1px solid #ccd">${avatarSVG('', 0, a, { outfit: Object.assign({}, r.outfit || {}, c.outfit), noPet: true })}</td>`;
         }).join('') + '</tr>';
       });
-      box.innerHTML = '<style>#gridbox .h,#gridbox .s{display:none}</style>' + h + '</table>'; document.body.appendChild(box);
-    }, { cols: sp.cols, rows });
+      box.innerHTML = '<style>#gridbox .h,#gridbox .s{display:none}' + (bras ? '#gridbox .arm.l{transform-box:view-box;transform-origin:34px 94px;transform:rotate(60deg)}#gridbox .arm.r{transform-box:view-box;transform-origin:86px 94px;transform:rotate(-60deg)}' : '') + '</style>' + h + '</table>'; document.body.appendChild(box);
+    }, { cols: sp.cols, rows, bras: !!opt.bras });
     // every look painted once (one picture per look instead of its layers)
     await page.waitForFunction(() => [...document.querySelectorAll('#gridbox g[data-nlk]')].every(g => g.querySelector('image[href^="blob:"]')), null, { timeout: 180000, polling: 500 }).catch(() => console.error('certains dessins ne sont pas finis'));
     await page.waitForTimeout(300);
-    const f = join(sortie, `${sp.nom.replace('/', '-')}-${k + 1}.png`);
+    const f = join(sortie, `${sp.nom.replace('/', '-')}${opt.bras ? '-bras' : ''}-${k + 1}.png`);
     await page.locator('#gridbox').screenshot({ path: f });
     console.log(f);
   }

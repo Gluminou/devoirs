@@ -158,17 +158,17 @@ const lookImgs=(urls,faces)=>{const {x,y,w,h:hh}=PERSO,im=u=>`<image href="${u}"
 const itemOf=(a,n)=>(BD(a)&&ITEMS2S[n])||ITEMS2[n];
 function avatarImg(a,p){const id='nl'+(++uid),h=HAIRS.includes(a.hair)?a.hair:'long',I=k=>`art/perso/${BD(a)}${h}-${k}.webp?v=${PERSO_V}`,{x,y,w,h:hh}=PERSO;
  const worn=(p.names||[]).map(n=>itemOf(a,n)).filter(Boolean),faces=['happy','sad'].map(e=>ITEMS2['@'+e]).filter(Boolean);
- const L=look(a,h,worn,faces);
+ const L=look(a,h,worn,faces),cls=worn.some(it=>it.k==='science-r2')?'av nl still':'av nl'; // ART-03: the space suit's long sleeves would tear when the arms turn, so they stay down
  const spk=`<g class="spk h"><path d="M10 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#F2A900"/></g>
  <g class="spk h"><path d="M106 26l2.4 5.6 5.6 2.4-5.6 2.4-2.4 5.6-2.4-5.6-5.6-2.4 5.6-2.4z" fill="#FF7FA3"/></g>
  <g class="spk h"><path d="M110 78l2 4.6 4.6 2-4.6 2-2 4.6-2-4.6-4.6-2 4.6-2z" fill="#4CC488"/></g>`;
- if(L.ready)return `<svg viewBox="0 0 120 160" class="av nl" aria-hidden="true"><ellipse class="shd" cx="60" cy="154" rx="27" ry="4" fill="rgba(0,0,0,.14)"/>${spk}<g class="bd"><g data-nlk="${L.key}">${lookImgs(L.ready,faces)}</g></g>${p.pet||''}</svg>`;
+ if(L.ready)return `<svg viewBox="0 0 120 160" class="${cls}" aria-hidden="true"><ellipse class="shd" cx="60" cy="154" rx="27" ry="4" fill="rgba(0,0,0,.14)"/>${spk}<g class="bd"><g data-nlk="${L.key}">${lookImgs(L.ready,faces)}</g></g>${p.pet||''}</svg>`;
  // not painted yet: the layers, without the outline filter, swapped for the picture as soon as it is ready
  const im=(k,f)=>`<image href="${I(k)}" x="${x}" y="${y}" width="${w}" height="${hh}"${f?` filter="url(#${id}${f})"`:''}/>`;
  const T={skin:'s',hair:'c',dress:'o'},J=(it,tag)=>layerKeys(it,tag,robeOn(worn)).map(k=>`<image href="art/perso/${it.s?'s/':''}item/${it.k}-${tag}-${k}.webp?v=${PERSO_V}" x="${x}" y="${y}" width="${w}" height="${hh}"${T[k]?` filter="url(#${id}${T[k]})"`:''}/>`).join('');
  const cuts=worn.filter(it=>it.cut);
  const over=ORDER.map(sl=>sl==='expr'?faces.map(f=>`<g class="${f.k==='face-happy'?'h':'s'}">${J(f,'over')}</g>`).join(''):worn.filter(it=>it.slot===sl).map(it=>J(it,'over')).join('')).join('');
- return `<svg viewBox="0 0 120 160" class="av nl" aria-hidden="true"><defs>${tint(id+'s',a.skin)}${tint(id+'c',a.hairColor)}${tint(id+'o',a.outfit)}${cuts.length?`<mask id="${id}m" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="200"><rect x="-20" y="-20" width="160" height="200" fill="#fff"/>${cuts.map(it=>`<image href="art/perso/${it.s?'s/':''}item/${it.k}-cut.webp?v=${PERSO_V}" x="${x}" y="${y}" width="${w}" height="${hh}"/>`).join('')}</mask>`:''}</defs>
+ return `<svg viewBox="0 0 120 160" class="${cls}" aria-hidden="true"><defs>${tint(id+'s',a.skin)}${tint(id+'c',a.hairColor)}${tint(id+'o',a.outfit)}${cuts.length?`<mask id="${id}m" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="200"><rect x="-20" y="-20" width="160" height="200" fill="#fff"/>${cuts.map(it=>`<image href="art/perso/${it.s?'s/':''}item/${it.k}-cut.webp?v=${PERSO_V}" x="${x}" y="${y}" width="${w}" height="${hh}"/>`).join('')}</mask>`:''}</defs>
  <ellipse class="shd" cx="60" cy="154" rx="27" ry="4" fill="rgba(0,0,0,.14)"/>${spk}
  <g class="bd"><g data-nlk="${L.key}">${worn.map(it=>J(it,'under')).join('')}<g${cuts.length?` mask="url(#${id}m)"`:''}>${im('skin','s')}${im('hair','c')}${im('dress','o')}${im('fixed')}${im('light')}</g>${over}</g></g>${p.pet||''}</svg>`}
 // 4.32 wardrobe pictures: each item worn by her own character (her colours), cropped to the item (TBOX, in the
