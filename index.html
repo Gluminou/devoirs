@@ -3326,40 +3326,44 @@ function runMaths(E,qs,test,run){if(test&&!run)battleFit(qs.length);
 // 4.59 (Glums: « apporte plus de précisions » after a wrong answer): one short fact per place, shown under the right
 // answer (💡) and read with it. No digits: the voice reads them in English.
 const GFACT={
- af:"L'Afrique est au sud de l'Europe, de l'autre côté de la mer Méditerranée.",am:"L'Amérique va du nord au sud de la Terre, entre l'océan Atlantique et l'océan Pacifique.",
- an:"L'Antarctique est tout en bas de la Terre, autour du pôle Sud. Il est couvert de glace.",as:"L'Asie est le plus grand continent. Elle est à l'est de l'Europe.",
- eu:"L'Europe est au nord de l'Afrique et à l'ouest de l'Asie. La France est en Europe.",oc:"L'Océanie est au milieu de l'océan Pacifique, avec l'Australie et beaucoup d'îles.",
- pac:"L'océan Pacifique est le plus grand océan. Il est entre l'Asie et l'Amérique.",atl:"L'océan Atlantique est entre l'Europe, l'Afrique et l'Amérique.",
- ind:"L'océan Indien est au sud de l'Asie, entre l'Afrique et l'Australie.",
- paris:"Paris est la capitale de la France, en Europe.",newyork:"New York est une très grande ville des États-Unis, en Amérique, au bord de l'océan Atlantique.",
- tokyo:"Tokyo est la capitale du Japon, en Asie. C'est une ville immense.",lecaire:"Le Caire est la capitale de l'Égypte, en Afrique, au bord du Nil.",
- saopaulo:"São Paulo est la plus grande ville du Brésil, en Amérique du Sud.",sydney:"Sydney est une grande ville d'Australie, en Océanie, au bord de l'océan Pacifique.",
- mexico:"Mexico est la capitale du Mexique, en Amérique.",hongkong:"Hong Kong est une grande ville de Chine, en Asie, au bord de la mer.",
- lagos:"Lagos est une très grande ville du Nigeria, en Afrique, au bord de l'océan Atlantique.",
- fparis:"Paris est la capitale et la plus grande ville de France. La Seine la traverse.",lyon:"Lyon est à l'est de la France, là où le Rhône et la Saône se rejoignent.",
- marseille:"Marseille est au sud de la France, au bord de la mer Méditerranée.",lille:"Lille est tout au nord de la France, près de la Belgique.",
- toulouse:"Toulouse est au sud-ouest de la France. La Garonne la traverse.",
- nil:"Le Nil coule en Afrique jusqu'à la mer Méditerranée. C'est l'un des plus longs fleuves du monde.",
- amazone:"L'Amazone coule en Amérique du Sud, dans une immense forêt. C'est le fleuve qui a le plus d'eau.",
- mississippi:"Le Mississippi coule en Amérique du Nord, aux États-Unis, du nord vers le sud.",yangtse:"Le Yangtsé coule en Chine. C'est le plus long fleuve d'Asie.",
- seine:"La Seine traverse Paris et se jette dans la Manche, au nord.",loire:"La Loire est le plus long fleuve de France. Elle se jette dans l'océan Atlantique.",
- rhone:"Le Rhône descend des Alpes, traverse Lyon et se jette dans la mer Méditerranée.",garonne:"La Garonne descend des Pyrénées et traverse Toulouse puis Bordeaux.",
- rhin:"Le Rhin coule à l'est de la France : il sépare la France et l'Allemagne.",
- himalaya:"L'Himalaya est en Asie. Les plus hautes montagnes du monde y sont, comme l'Everest.",alpes:"Les Alpes sont en Europe : en France, en Suisse et en Italie.",
- andes:"Les Andes sont en Amérique du Sud, tout le long de l'océan Pacifique.",rocheuses:"Les Rocheuses sont à l'ouest de l'Amérique du Nord.",
- atlas:"L'Atlas est au nord de l'Afrique, au Maroc et en Algérie.",
- falpes:"Les Alpes sont à l'est de la France. Le mont Blanc, la plus haute montagne de France, y est.",pyrenees:"Les Pyrénées sont au sud de la France : elles séparent la France et l'Espagne.",
- mcentral:"Le Massif central est au centre de la France. On y trouve d'anciens volcans.",vosges:"Les Vosges sont au nord-est de la France, près de l'Allemagne.",
- jura:"Le Jura est à l'est de la France, près de la Suisse.",corse:"La Corse est une île de la mer Méditerranée, pleine de montagnes.",
- sahara:"Le Sahara est au nord de l'Afrique. C'est le plus grand désert chaud du monde.",arabie:"Le désert d'Arabie est en Asie, juste à côté de l'Afrique.",
- gobi:"Le désert de Gobi est en Asie, en Chine et en Mongolie. L'hiver, il y fait très froid.",antarc:"L'Antarctique est un désert froid : il y tombe très peu de neige, et tout est gelé.",
- chaude:"La zone chaude est au milieu de la Terre, autour de l'équateur : il y fait chaud toute l'année.",
- temperee:"La zone tempérée est entre la zone chaude et la zone froide : il y a quatre saisons. La France est dedans.",
- froide:"Les zones froides sont près des pôles, tout en haut et tout en bas de la Terre."};
+ af:tt("L'Afrique est au sud de l'Europe, de l'autre côté de la mer Méditerranée."),am:tt("L'Amérique va du nord au sud de la Terre, entre l'océan Atlantique et l'océan Pacifique."),
+ an:tt("L'Antarctique est tout en bas de la Terre, autour du pôle Sud. Il est couvert de glace."),as:tt("L'Asie est le plus grand continent. Elle est à l'est de l'Europe."),
+ eu:tt("L'Europe est au nord de l'Afrique et à l'ouest de l'Asie. La France est en Europe."),oc:tt("L'Océanie est au milieu de l'océan Pacifique, avec l'Australie et beaucoup d'îles."),
+ pac:tt("L'océan Pacifique est le plus grand océan. Il est entre l'Asie et l'Amérique."),atl:tt("L'océan Atlantique est entre l'Europe, l'Afrique et l'Amérique."),
+ ind:tt("L'océan Indien est au sud de l'Asie, entre l'Afrique et l'Australie."),
+ paris:tt("Paris est la capitale de la France, en Europe."),newyork:tt("New York est une très grande ville des États-Unis, en Amérique, au bord de l'océan Atlantique."),
+ tokyo:tt("Tokyo est la capitale du Japon, en Asie. C'est une ville immense."),lecaire:tt("Le Caire est la capitale de l'Égypte, en Afrique, au bord du Nil."),
+ saopaulo:tt("São Paulo est la plus grande ville du Brésil, en Amérique du Sud."),sydney:tt("Sydney est une grande ville d'Australie, en Océanie, au bord de l'océan Pacifique."),
+ mexico:tt("Mexico est la capitale du Mexique, en Amérique."),hongkong:tt("Hong Kong est une grande ville de Chine, en Asie, au bord de la mer."),
+ lagos:tt("Lagos est une très grande ville du Nigeria, en Afrique, au bord de l'océan Atlantique."),
+ fparis:tt("Paris est la capitale et la plus grande ville de France. La Seine la traverse."),lyon:tt("Lyon est à l'est de la France, là où le Rhône et la Saône se rejoignent."),
+ marseille:tt("Marseille est au sud de la France, au bord de la mer Méditerranée."),lille:tt("Lille est tout au nord de la France, près de la Belgique."),
+ toulouse:tt("Toulouse est au sud-ouest de la France. La Garonne la traverse."),
+ nil:tt("Le Nil coule en Afrique jusqu'à la mer Méditerranée. C'est l'un des plus longs fleuves du monde."),
+ amazone:tt("L'Amazone coule en Amérique du Sud, dans une immense forêt. C'est le fleuve qui a le plus d'eau."),
+ mississippi:tt("Le Mississippi coule en Amérique du Nord, aux États-Unis, du nord vers le sud."),yangtse:tt("Le Yangtsé coule en Chine. C'est le plus long fleuve d'Asie."),
+ seine:tt("La Seine traverse Paris et se jette dans la Manche, au nord."),loire:tt("La Loire est le plus long fleuve de France. Elle se jette dans l'océan Atlantique."),
+ rhone:tt("Le Rhône descend des Alpes, traverse Lyon et se jette dans la mer Méditerranée."),garonne:tt("La Garonne descend des Pyrénées et traverse Toulouse puis Bordeaux."),
+ rhin:tt("Le Rhin coule à l'est de la France : il sépare la France et l'Allemagne."),
+ himalaya:tt("L'Himalaya est en Asie. Les plus hautes montagnes du monde y sont, comme l'Everest."),alpes:tt("Les Alpes sont en Europe : en France, en Suisse et en Italie."),
+ andes:tt("Les Andes sont en Amérique du Sud, tout le long de l'océan Pacifique."),rocheuses:tt("Les Rocheuses sont à l'ouest de l'Amérique du Nord."),
+ atlas:tt("L'Atlas est au nord de l'Afrique, au Maroc et en Algérie."),
+ falpes:tt("Les Alpes sont à l'est de la France. Le mont Blanc, la plus haute montagne de France, y est."),pyrenees:tt("Les Pyrénées sont au sud de la France : elles séparent la France et l'Espagne."),
+ mcentral:tt("Le Massif central est au centre de la France. On y trouve d'anciens volcans."),vosges:tt("Les Vosges sont au nord-est de la France, près de l'Allemagne."),
+ jura:tt("Le Jura est à l'est de la France, près de la Suisse."),corse:tt("La Corse est une île de la mer Méditerranée, pleine de montagnes."),
+ sahara:tt("Le Sahara est au nord de l'Afrique. C'est le plus grand désert chaud du monde."),arabie:tt("Le désert d'Arabie est en Asie, juste à côté de l'Afrique."),
+ gobi:tt("Le désert de Gobi est en Asie, en Chine et en Mongolie. L'hiver, il y fait très froid."),antarc:tt("L'Antarctique est un désert froid : il y tombe très peu de neige, et tout est gelé."),
+ chaude:tt("La zone chaude est au milieu de la Terre, autour de l'équateur : il y fait chaud toute l'année."),
+ temperee:tt("La zone tempérée est entre la zone chaude et la zone froide : il y a quatre saisons. La France est dedans."),
+ froide:tt("Les zones froides sont près des pôles, tout en haut et tout en bas de la Terre.")};
 const GKIND={ecole:[tt('Autour de l\'école'),'🏫'],monde:[tt('La Terre'),'🌍'],villes:[tt('Les grandes villes du monde'),'🏙️'],climats:[tt('Les zones de climat'),'🌡️'],deserts:[tt('Les déserts'),'🏜️'],fleuves:[tt('Les grands fleuves'),'🏞️'],montagnes:[tt('Les grandes montagnes'),'🏔️'],agglos:[tt('Les grandes villes de France'),'🏙️'],fleuvesfr:[tt('Les fleuves de France'),'🌊'],massifs:[tt('Les montagnes de France'),'⛰️'],paysages:[tt('Les paysages'),'🖼️'],france:[tt('La France'),'🇫🇷'],continents:[tt('Les continents'),'🗺️'],oceans:[tt('Les océans'),'🌊'],flags:[tt('Les drapeaux'),'🚩'],countries:[tt('Les pays sur la carte'),'📍'],capitals:[tt('Les capitales'),'🏛️'],continent:[tt('Sur quel continent ?'),'🧭']};
 const CONT_COL={af:'#F0A43A',am:'#E8665A',an:'#E6EAEF',as:'#E2C34A',eu:'#5B8DEF',oc:'#4CB87A'};
 const EUROPE_V=['fr','gb','es','it','de','pt','be','ch','gr','se','ie','nl','no'],ASIA_V=['jp','kr','th','vn'];
-const gname=id=>(window.GEO&&GEO.names[id])||{n:id,a:id,d:'de '+id};
+// 4.82 (languages): place names come from geo.js in French; I18N.geo.<lang>[id] = [name, with its article, « of » form,
+// plural (1), capital] replaces them in another language. p: the name takes a plural verb (« les Alpes sont »).
+const geoLoc=id=>{const L=UIL!=='fr'&&((window.I18N||{}).geo||{})[UIL];return L&&L[id]};
+const gname=id=>{const x=geoLoc(id);if(x)return{n:x[0],a:x[1],d:x[2],p:!!x[3]};const g=(window.GEO&&GEO.names[id])||{n:id,a:id,d:'de '+id};return Object.assign({p:/^les /.test(g.a)},g)};
+const geoCaps=()=>{const C=Object.assign({},(window.GEO&&GEO.capitals)||{});for(const k in C){const x=geoLoc(k);if(x&&x[4])C[k]=x[4]}return C};
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const gKey=k=>'devoirs.g.'+k, GMISS='devoirs.gmiss';
 const geoLevels=()=>((C.geo||{}).levels||[]).filter(l=>GKIND[l.kind]&&Array.isArray(l.items)&&l.items.length);
@@ -3375,7 +3379,8 @@ const bonusAt=b=>Math.round(b*GEO_PLAN/Math.max(1,geoBonus().length));
 const geoAll=()=>[...geoLevels().map((l,i)=>Object.assign({at:i},l)),...geoBonus().map((l,b)=>Object.assign({at:bonusAt(b),bonus:true},l))];
 const isBonusKind=k=>!geoLevels().some(l=>l.kind===k)&&geoBonus().some(l=>l.kind===k);
 const contOf=id=>{const r=window.GEO&&GEO.regions.find(x=>x.id===id);return r?r.c:null};
-const contIn=c=>({af:'en Afrique',am:'en Amérique',an:'en Antarctique',as:'en Asie',eu:'en Europe',oc:'en Océanie'})[c]||'';
+const contIn=c=>({af:tt('en Afrique'),am:tt('en Amérique'),an:tt('en Antarctique'),as:tt('en Asie'),eu:tt('en Europe'),oc:tt('en Océanie')})[c]||'';
+const isAre=(N,one,many)=>N.p?many:one;
 /* The map is an explorer's treasure map (4.7, Glums' choice): a parchment frame, drawn waves on the sea, a compass
    rose, boats and a whale at sea (never on land, so they neither hide a place nor give an answer away), land with a
    little relief. The decoration moves slowly and never catches a tap. The place she touches lifts under her finger;
@@ -3385,7 +3390,7 @@ function mapSVG(o){const v=GEO.views[o.view||'world'],hi=o.hi,k=v[2]/960;
  const fill=r=>o.mode==='cont'?CONT_COL[r.c]:(hi&&(r.id===hi||(o.hiCont&&r.c===hi))?'#F07A2B':o.view==='france'&&r.id!=='fr'?'#D9D2C2':'#EEDDB4');
  // Antarctica gets a grey outline so it stands out from the light blue sea
  const stroke=r=>r.c==='an'?'#9AA6B2':o.mode==='cont'?CONT_COL[r.c]:'#FFF8E6';
- return `<svg class="map${o.tap?' tap':''}${o.oceans?' oceans':''}" data-mode="${o.mode||''}" viewBox="${v.join(' ')}" role="img" aria-label="carte">
+ return `<svg class="map${o.tap?' tap':''}${o.oceans?' oceans':''}" data-mode="${o.mode||''}" viewBox="${v.join(' ')}" role="img" aria-label="${tt('carte')}">
   <defs><pattern id="mwav" width="${36*k}" height="${18*k}" patternUnits="userSpaceOnUse"><path d="M${4*k} ${7*k} q${3*k} ${-3*k} ${6*k} 0 t${6*k} 0" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="${1.1*k}" stroke-linecap="round"/><path d="M${22*k} ${15*k} q${3*k} ${-3*k} ${6*k} 0" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="${1*k}" stroke-linecap="round"/></pattern>
    <filter id="mrel" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="${.8*k}" dy="${1.4*k}" stdDeviation="${.6*k}" flood-color="#6B4A1E" flood-opacity=".45"/></filter></defs>
   <rect x="${v[0]-50}" y="${v[1]-50}" width="${v[2]+100}" height="${v[3]+100}" fill="#A9DAF3"/><rect x="${v[0]-50}" y="${v[1]-50}" width="${v[2]+100}" height="${v[3]+100}" fill="url(#mwav)"/>
@@ -3473,21 +3478,21 @@ function makeGeo(sp){if(!window.GEO||!GKIND[sp.k])return null;const real=Math.ra
   const q={type:k,kind:k,form:f,id,spec:{k,f,id,s:sp.s},cat:GKIND[k][0],icon:GKIND[k][1],k:k+':'+f+':'+id,statKey:gKey(k),missKey:GMISS,catId:'geo'};
   const view=FKIND[k]||(k==='countries'?(EUROPE_V.includes(id)?'europe':ASIA_V.includes(id)?'asie':'world'):'world');
   if(FKIND[k]){const all=[id,...same];
-   if(f==='tap'){q.say=`Touche ${N.a}.`;q.map={view,mode:'plain',tap:true,feats:all};q.a=id;q.show=cap(N.n);q.fix=`C'est ici : ${N.a}.`}
-   else{q.say=k==='climats'?'Comment s\'appelle cette zone de climat ?':k==='villes'||k==='agglos'?'Comment s\'appelle cette grande ville ?':k==='deserts'?'Comment s\'appelle ce désert ?':k==='montagnes'||k==='massifs'?'Comment s\'appellent ces montagnes ?':'Comment s\'appelle ce fleuve ?';
-    q.map={view,mode:'plain',feats:all,fhi:id};q.choices=shuffle([id,...others(2)]);q.a=id;q.fix=`C'est ${N.a}.`}
+   if(f==='tap'){q.say=tt('Touche {a}.',{a:N.a});q.map={view,mode:'plain',tap:true,feats:all};q.a=id;q.show=cap(N.n);q.fix=tt("C'est ici : {a}.",{a:N.a})}
+   else{q.say=k==='climats'?tt("Comment s'appelle cette zone de climat ?"):k==='villes'||k==='agglos'?tt("Comment s'appelle cette grande ville ?"):k==='deserts'?tt("Comment s'appelle ce désert ?"):k==='montagnes'||k==='massifs'?tt("Comment s'appellent ces montagnes ?"):tt("Comment s'appelle ce fleuve ?");
+    q.map={view,mode:'plain',feats:all,fhi:id};q.choices=shuffle([id,...others(2)]);q.a=id;q.fix=tt("C'est {a}.",{a:N.a})}
    q.good=`[data-f="${id}"]`;q.pinF=id;return geoWhy(q,GFACT[id])}
-  if(f==='tap'){q.say=`Touche ${N.a}.`;q.map={view,mode:k==='continents'?'cont':'plain',tap:true,oceans:k==='oceans'};q.a=id;q.show=cap(N.n);
-   q.fix=`C'est ici : ${N.a}.`}
-  else if(f==='which'){q.say=k==='continents'?"Comment s'appelle ce continent ?":k==='oceans'?"Comment s'appelle cet océan ?":"Comment s'appelle ce pays ?";
-   q.map={view,mode:'plain',hi:id,hiCont:k==='continents',oceans:k==='oceans'};q.choices=shuffle([id,...others(2)]);q.a=id;q.fix=`C'est ${N.a}.`}
-  else if(f==='flag'){q.say=`Quel est le drapeau ${N.d} ?`;q.flags=shuffle([id,...others(3)]);q.a=id;q.fix=`Voici le drapeau ${N.d}.`}
-  else if(f==='flagname'){q.say="C'est quel drapeau ?";q.flag=id;q.choices=shuffle([id,...others(2)]);q.a=id;q.fix=`C'est le drapeau ${N.d}.`}
-  else if(f==='cap'){const C2=GEO.capitals||{};q.say=`Quelle est la capitale ${N.d} ?`;q.choices=shuffle([id,...others(2)]);q.labels={};q.choices.forEach(x=>q.labels[x]=C2[x]||x);q.a=id;q.fix=`La capitale ${N.d} est ${C2[id]}.`}
-  else if(f==='capof'){const C2=GEO.capitals||{};q.say=`${C2[id]} est la capitale de quel pays ?`;q.choices=shuffle([id,...others(2)]);q.a=id;q.fix=`${C2[id]} est la capitale ${N.d}.`}
-  else{const c=contOf(id);q.say=`${cap(N.a)} ${/^les /.test(N.a)?'sont':'est'} sur quel continent ?`;q.map={view:'world',mode:'plain',hi:id};
-   q.choices=shuffle([c,...shuffle(['eu','as','af','am','oc'].filter(x=>x!==c)).slice(0,2)]);q.a=c;q.fix=`${cap(N.a)} ${/^les /.test(N.a)?'sont':'est'} ${contIn(c)}.`}
-  if(f==='tap'||f==='which')return geoWhy(q,GFACT[id]||(k==='countries'&&contIn(contOf(id))?`${cap(N.a)} ${/^les /.test(N.a)?'sont':'est'} ${contIn(contOf(id))}.`:''));
+  if(f==='tap'){q.say=tt('Touche {a}.',{a:N.a});q.map={view,mode:k==='continents'?'cont':'plain',tap:true,oceans:k==='oceans'};q.a=id;q.show=cap(N.n);
+   q.fix=tt("C'est ici : {a}.",{a:N.a})}
+  else if(f==='which'){q.say=k==='continents'?tt("Comment s'appelle ce continent ?"):k==='oceans'?tt("Comment s'appelle cet océan ?"):tt("Comment s'appelle ce pays ?");
+   q.map={view,mode:'plain',hi:id,hiCont:k==='continents',oceans:k==='oceans'};q.choices=shuffle([id,...others(2)]);q.a=id;q.fix=tt("C'est {a}.",{a:N.a})}
+  else if(f==='flag'){q.say=tt('Quel est le drapeau {d} ?',{d:N.d});q.flags=shuffle([id,...others(3)]);q.a=id;q.fix=tt('Voici le drapeau {d}.',{d:N.d})}
+  else if(f==='flagname'){q.say=tt("C'est quel drapeau ?");q.flag=id;q.choices=shuffle([id,...others(2)]);q.a=id;q.fix=tt("C'est le drapeau {d}.",{d:N.d})}
+  else if(f==='cap'){const C2=geoCaps();q.say=tt('Quelle est la capitale {d} ?',{d:N.d});q.choices=shuffle([id,...others(2)]);q.labels={};q.choices.forEach(x=>q.labels[x]=C2[x]||x);q.a=id;q.fix=tt('La capitale {d} est {c}.',{d:N.d,c:C2[id]})}
+  else if(f==='capof'){const C2=geoCaps();q.say=tt('{c} est la capitale de quel pays ?',{c:C2[id]});q.choices=shuffle([id,...others(2)]);q.a=id;q.fix=tt('{c} est la capitale {d}.',{c:C2[id],d:N.d})}
+  else{const c=contOf(id),A=cap(N.a);q.say=isAre(N,tt('{A} est sur quel continent ?',{A}),tt('{A} sont sur quel continent ?',{A}));q.map={view:'world',mode:'plain',hi:id};
+   q.choices=shuffle([c,...shuffle(['eu','as','af','am','oc'].filter(x=>x!==c)).slice(0,2)]);q.a=c;q.fix=isAre(N,tt('{A} est {c}.',{A,c:contIn(c)}),tt('{A} sont {c}.',{A,c:contIn(c)}))}
+  if(f==='tap'||f==='which'){const A=cap(N.a),c=contIn(contOf(id));return geoWhy(q,GFACT[id]||(k==='countries'&&c?isAre(N,tt('{A} est {c}.',{A,c}),tt('{A} sont {c}.',{A,c})):''))}
   return q}finally{Math.random=real}}
 // the fact goes under the right answer, and the voice reads both (q.fix); q.fixShow is the right answer alone
 function geoWhy(q,why){if(why){q.why=why;q.fixShow=q.fix;q.fix=q.fix+' '+why}return q}
@@ -3522,7 +3527,7 @@ function gStep(k){const kl=kindLevels(k),L=level('geo');return exStep('geo',k,Ma
 const gStepPool=(k,j)=>[...new Set(geoAll().filter(l=>l.kind===k).slice(0,j+1).flatMap(l=>l.items))];
 // Places of one kind she can practise: the levels already reached, or at least the first level of that kind.
 function geoPool(k,L){const lv=geoAll().filter(l=>l.kind===k);if(!lv.length)return[];return [...new Set(lv.filter(l=>l.at<=Math.max(L,lv[0].at)).flatMap(l=>l.items))]}
-function geo(b,c){if(!window.GEO){header('Géographie','#');return view().innerHTML='<p class="note">La carte n\'est pas encore chargée. Recharge la page.</p>'}
+function geo(b,c){if(!window.GEO){header(tt('Géographie'),'#');return view().innerHTML=`<p class="note">${tt("La carte n'est pas encore chargée. Recharge la page.")}</p>`}
  if(b==='test'){const L=level('geo');header(tt('Géographie : test'),'#geo');return testIntro('geo','',L,()=>runChoice({id:'test',title:'Test'},buildGeoTest(L),true,{cat:'geo'}),'',
   r=>{const qs=runQs(r,makeGeo);if(!qs){runClear('geo');return geo('test')}runChoice({id:'test',title:'Test'},qs,true,{cat:'geo'},r)})}
  if(b!=='exercice')return catHome('geo');if(!c||!GKIND[c])return geoThemes();
@@ -3671,20 +3676,20 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run)battleFit(qs.length);const c
  // what she chose, in words, for the correction (none for a flag: the right flag is shown instead)
  const yourTxt=(q,v)=>{if(q.form==='flag'||q.flags||(q.labels?q.labels[v]==null:!(window.GEO&&GEO.names[v])))return '';try{const t=label(q,v);return t?cap(t):''}catch(e){return ''}};
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
- const opt=(q,id)=>`<div class="gopt"><button class="gc" data-ch="${id}">${q.pics&&q.pics[id]?`<span class="cpic">${q.pics[id]}</span>`:''}${esc(cap(label(q,id)))}</button><button class="hear" data-say="${esc(id)}" aria-label="Écouter ${esc(label(q,id))}">🔊</button></div>`;
+ const opt=(q,id)=>`<div class="gopt"><button class="gc" data-ch="${id}">${q.pics&&q.pics[id]?`<span class="cpic">${q.pics[id]}</span>`:''}${esc(cap(label(q,id)))}</button><button class="hear" data-say="${esc(id)}" aria-label="${tt('Écouter {x}',{x:esc(label(q,id))})}">🔊</button></div>`;
  const draw=()=>{locked=false;const q=qs[i];window.__geoQ=q;window.__mathAnswer=q.a;
   view().innerHTML=`${dots()}<div class="qcat">${q.catId==='science'?'':q.icon+' '}${esc(q.cat)}</div>${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}
-   <div class="gq"><span>${esc(q.say)}</span> <button class="btn" id="qsay" aria-label="Réécouter">🔊</button></div>
-   ${q.pic?`<div class="bigpic">${q.pic}</div>`:''}${q.map?`<div class="mapbox">${mapSVG(q.map)}</div>`:''}${q.flag?`<div class="bigflag"><img src="flags/${q.flag}.svg" alt="un drapeau"></div>`:''}
+   <div class="gq"><span>${esc(q.say)}</span> <button class="btn" id="qsay" aria-label="${tt('Réécouter')}">🔊</button></div>
+   ${q.pic?`<div class="bigpic">${q.pic}</div>`:''}${q.map?`<div class="mapbox">${mapSVG(q.map)}</div>`:''}${q.flag?`<div class="bigflag"><img src="flags/${q.flag}.svg" alt="${tt('un drapeau')}"></div>`:''}
    ${q.flags?`<div class="flags">${q.flags.map(id=>`<button class="gf" data-ch="${id}"><img src="flags/${id}.svg" alt=""></button>`).join('')}</div>`:''}
    ${q.choices?`<div class="gchoices${cat==='science'?' grid2':''}">${q.choices.map(id=>opt(q,id)).join('')}</div>`:''}<div class="fb" id="fb"></div>`;
-  view().querySelectorAll('[data-say]').forEach(x=>x.onclick=e=>{e.stopPropagation();speak(cap(label(q,x.dataset.say)),'fr-FR',cat==='science'?.72:.8)});
+  view().querySelectorAll('[data-say]').forEach(x=>x.onclick=e=>{e.stopPropagation();speak(cap(label(q,x.dataset.say)),UI_VOICE,cat==='science'?.72:.8)});
   view().querySelectorAll('[data-ch]').forEach(x=>x.onclick=()=>answer(x.dataset.ch,x));
   if(q.map&&q.map.tap)mapLift(view().querySelector('.map'));
   if(q.map&&q.map.tap)view().querySelector('.map').addEventListener('click',e=>{if(q.map.feats){const f=e.target.closest('[data-f]');if(f)answer(f.dataset.f,f);return}const t=e.target.closest('[data-id],[data-o]');if(!t)return;
    answer(q.kind==='oceans'?t.dataset.o:q.kind==='continents'?t.dataset.c:t.dataset.id,t)});
   voxPre([q.say,...(q.choices||[]).map(id=>cap(label(q,id))),q.fix]);
-  $('qsay').onclick=()=>speak(q.say,'fr-FR',SAY);setTimeout(()=>speak(q.say,'fr-FR',SAY),250)};
+  $('qsay').onclick=()=>speak(q.say,UI_VOICE,SAY);setTimeout(()=>speak(q.say,UI_VOICE,SAY),250)};
  function answer(v,el){if(locked){if(!fixWaiting())next();return}if(!v)return;locked=true;const q=qs[i],right=v===q.a;res[i]=right;if(right)ok++;beep(right);secs+=tick();track('reponse',{c:cat,k:qKey(q),r:right,sec:tickLast,m:test?'test':'ex'});
   if(test){record(q.statKey,right);if(right){if(q.recycled)missFix(q.missKey,q.recycled)}else missAdd(q.missKey,q.k,{spec:q.spec});right?battleHit():battleMiss(q.kind);runTick(R,i+1,ok,res.map(x=>x?'1':'0').join(''),secs)}
   if(!right)logError(cat,q.cat,q.say,q.form==='flag'?gname(v).n:label(q,v),q.form==='flag'?gname(q.a).n:q.labels?label(q,q.a):q.fixShow||q.fix,test);
@@ -3694,21 +3699,21 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run)battleFit(qs.length);const c
   if(svg){const l=svg.querySelector('.lift');if(l)l.remove();if(right)mapReward(svg,q)}
   view().querySelectorAll('[data-ch]').forEach(b=>{if(b.dataset.ch===v)b.classList.add(right?'ok':'no');if(!right&&b.dataset.ch===q.a)b.classList.add('ok')});
   const d=view().querySelectorAll('.dot')[i];if(d)d.classList.add(right?'ok':'no');
-  $('fb').innerHTML=right?`<div class="say ok">Bravo !</div>`
-   :`<div class="corr"><div class="say no">Pas tout à fait</div>${yourTxt(q,v)?`<div class="yours">Ta réponse : <s>${esc(yourTxt(q,v))}</s></div>`:''}${q.form==='flag'?`<div class="bigflag small"><img src="flags/${q.a}.svg" alt=""></div>`:''}
-     <div class="good">${q.ans!=null?`La bonne réponse : <b>${esc(q.ans)}</b>`:`<b>${esc(q.fixShow||q.fix)}</b>`}</div>${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}</div>
-     <button class="btn main big" id="nx">${i===qs.length-1?'Fini ★':'Suivant ▶'}</button>`;
+  $('fb').innerHTML=right?`<div class="say ok">${tt('Bravo !')}</div>`
+   :`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div>${yourTxt(q,v)?`<div class="yours">${tt('Ta réponse :')} <s>${esc(yourTxt(q,v))}</s></div>`:''}${q.form==='flag'?`<div class="bigflag small"><img src="flags/${q.a}.svg" alt=""></div>`:''}
+     <div class="good">${q.ans!=null?`${tt('La bonne réponse :')} <b>${esc(q.ans)}</b>`:`<b>${esc(q.fixShow||q.fix)}</b>`}</div>${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}</div>
+     <button class="btn main big" id="nx">${i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
   if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},svg?2300:1300)}
   // 4.61 (Glums: « je veux que l'utilisateur entende l'explication de la correction dans son intégralité »): Suivant
   // waits until the voice has read the whole correction (fixWait), then wakes up
-  else{fixWait($('nx'),()=>speak(q.fix,'fr-FR',SAY));$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
+  else{fixWait($('nx'),()=>speak(q.fix,UI_VOICE,SAY));$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
  function next(){hush();i++;if(i<qs.length)draw();else finish()}
  function finish(){const n=res.filter(x=>x!=null).length;sessionDone(cat,test,n,ok,secs);
-  const recap=`<table class="recap wide"><thead><tr><th>Question</th><th>Réponse</th></tr></thead><tbody>${qs.slice(0,n).map((q,j)=>`<tr class="${res[j]?'ok':'no'}"><td>${q.icon} ${esc(q.say)}</td><td>${res[j]?'✓':'✗'} ${esc(cap(q.labels?label(q,q.a):gname(q.form==='cont'||q.form==='capof'||q.form==='q'?q.a:q.id).n))}</td></tr>`).join('')}</tbody></table>`;
+  const recap=`<table class="recap wide"><thead><tr><th>${tt('Question')}</th><th>${tt('Réponse')}</th></tr></thead><tbody>${qs.slice(0,n).map((q,j)=>`<tr class="${res[j]?'ok':'no'}"><td>${q.icon} ${esc(q.say)}</td><td>${res[j]?'✓':'✗'} ${esc(cap(q.labels?label(q,q.a):gname(q.form==='cont'||q.form==='capof'||q.form==='q'?q.a:q.id).n))}</td></tr>`).join('')}</tbody></table>`;
   if(test)return battleEnd(ok,n,cat==='geo'?()=>geo('test'):()=>science('test'),'#'+cat,recap);
   let msg='';
-  if(cat==='geo'){const kl=kindLevels(E.id);msg=exResult('geo',E.id,ok,qs.length,E.step||0,Math.max(0,kl.length-1),j=>'niveau '+(j+1))}
-  else msg=exResult('science',E.id,ok,qs.length,E.step||0,Math.max(0,sLevels(E.id).length-1),j=>'niveau '+(j+1));
+  if(cat==='geo'){const kl=kindLevels(E.id);msg=exResult('geo',E.id,ok,qs.length,E.step||0,Math.max(0,kl.length-1),j=>tt('niveau {n}',{n:j+1}))}
+  else msg=exResult('science',E.id,ok,qs.length,E.step||0,Math.max(0,sLevels(E.id).length-1),j=>tt('niveau {n}',{n:j+1}));
   endCard(ok,qs.length,cat,E.id,cat==='geo'?()=>geo('exercice',E.id):()=>science('exercice',E.id),'#'+cat+'/exercice',msg)}
  if(R&&run&&(i>=qs.length||battle.dead))finish();else draw()}
 
@@ -4354,9 +4359,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.81.0";
+const APP_RELEASE="4.82.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612210509";
+const APP_VERSION="202612210513";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
