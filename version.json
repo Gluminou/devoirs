@@ -1,8 +1,8 @@
 {
-  "v": "202612210357",
-  "version": "4.71.0",
+  "v": "202612210401",
+  "version": "4.72.0",
   "date": "2026-12-21",
   "notes": [
-    "Version garçon : dans Mon personnage, « Je suis une fille / un garçon » accorde les textes, « Mon style » donne une robe ou un t-shirt et un short (16 ensembles assortis aux robes), 2 coupes courtes en plus (En brosse, Avec une mèche)"
+    "Lecture : consignes et corrections lues par la voix enregistrée (Chirp), en français, anglais et mandarin"
   ]
 }

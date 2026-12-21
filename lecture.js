@@ -515,15 +515,28 @@ const lvKey=(pk,id)=>'devoirs-local.lect.'+(pk===FR?'':pk.code+'.')+id;
 const stepFor=(pk,id)=>{const f=firstStep(pk,id),L=lastOf(pk),v=+store.get(lvKey(pk,id),f);return Math.max(f,Math.min(L,isFinite(v)?Math.floor(v):f))};
 const mastered=(pk,id)=>+store.get(lvKey(pk,id),-1)>lastOf(pk);
 
+/* The sentences with a picture are a fixed bank (12 a step, drawn once with a fixed seed), so each one can have its
+   recorded voice for the correction (tools/voix.mjs, LECT.sayAll): every animal on every thing would be thousands. */
+function rng(seed){let h=1779033703^seed.length;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),3432918353),h=h<<13|h>>>19;
+ return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+const banks=new Map();
+function phraseBank(pk){if(banks.has(pk))return banks.get(pk);const out=[],seen=new Set(),r=rng('lect-'+pk.code),pk1=a=>a[Math.floor(r()*a.length)];
+ pk.steps.forEach((_,k)=>{const W=wordsAt(pk,k),A=W.filter(x=>x.a),S=W.filter(x=>x.s),rels=pk.rels(k);if(A.length<2||S.length<2)return;
+  // what the step brings first: a new animal or a new thing, or « under » when it comes
+  const isNew=(a,b,rel)=>a.k===k||b.k===k||(rel==='under'&&!pk.rels(k-1).includes('under'));
+  for(let n=0,t=0;n<12&&t<600;t++){const a=pk1(A),b=pk1(S.filter(x=>x!==a)),rel=pk1(rels);if(!b)break;const key=a.p+'|'+rel+'|'+b.p;
+   if(seen.has(key)||(t<300&&!isNew(a,b,rel)))continue;seen.add(key);out.push({a,rel,b,k,key});n++}});
+ banks.set(pk,out);return out}
+const sayOf=(pk,toks)=>toks.map(t=>pk.plain(t.t)).join(pk.sp);
+
 // Ten questions; half on what the step brings (when there is enough), never twice the same.
 function build(pk,id,k){const qs=[],used=new Set(),N=10;
  const take=(pool,fresh,keyOf)=>{const src=fresh.filter(x=>!used.has(keyOf(x))).length&&Math.random()<.5?fresh:pool,left=src.filter(x=>!used.has(keyOf(x)));
   const l=left.length?left:pool.filter(x=>!used.has(keyOf(x)));if(!l.length)return null;const x=pick(l);used.add(keyOf(x));return x};
  if(id==='mot-image'||id==='image-mot'){const pool=wordsAt(pk,k),fresh=pool.filter(x=>x.k===k);
   for(let j=0;j<N;j++){const t=take(pool,fresh,x=>x.p);if(!t)break;qs.push({t,opts:shuffle([t,...traps(pk,t,pool,3)])})}}
- else if(id==='phrase-image'){const pool=wordsAt(pk,k),A=pool.filter(x=>x.a),S=pool.filter(x=>x.s),rels=pk.rels(k);
-  for(let tries=0;qs.length<N&&tries<200;tries++){const a=pick(A),b=pick(S.filter(x=>x!==a)),rel=pick(rels);if(!b)break;const key=a.p+rel+b.p;if(used.has(key))continue;used.add(key);
-   // traps: the same two upside down, another one on top, another thing under (each picture different)
+ else if(id==='phrase-image'){const pool=wordsAt(pk,k),A=pool.filter(x=>x.a),S=pool.filter(x=>x.s),bank=phraseBank(pk),fresh=bank.filter(x=>x.k===k),all=bank.filter(x=>x.k<=k);
+  for(let tries=0;qs.length<N&&tries<200;tries++){const x=take(all,fresh,x=>x.key);if(!x)break;const{a,rel,b}=x;
    // Glums (4.70): four pictures. Always the same two upside down, then another one on top, another thing under
    const [a2,a3]=traps(pk,a,A.filter(x=>x!==b),2),[b2,b3]=traps(pk,b,S.filter(x=>x!==a),2);
    const more=shuffle([[a2,rel,b],[a,rel,b2]]).concat(shuffle([[a2,rel,b2],[a3,rel,b],[a,rel,b3]])).filter(o=>o[0]&&o[2]&&o[0]!==o[2]);
@@ -581,7 +594,7 @@ function run(id){css();const E=EX.find(e=>e.id===id);if(!E)return menu();
  let i=0,ok=0,locked=false,t0=0,ms=0,alive=true;const res=[];
  leave=()=>{alive=false;hush()};
  const sent=toks=>toks.map(t=>pk.tok(t,k)).join(pk.sp);
- const plainOf=toks=>toks.map(t=>pk.plain(t.t)).join(pk.sp);
+ const plainOf=toks=>sayOf(pk,toks);
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
  const top=()=>`${dots()}<div class="lconsigne"><span>${esc(E.say())}</span><button class="btn" id="lsay" aria-label="${esc(tt('Réécouter la consigne'))}">🔊</button></div>`;
  const draw=()=>{locked=false;const q=qs[i];let h='';
@@ -626,5 +639,12 @@ function run(id){css();const E=EX.find(e=>e.id===id);if(!E)return menu();
 
 function route(b){if(!b)return menu();run(b)}
 function toggle(){localStorage.setItem(ON_KEY,on()?'off':'on')}
-window.LECT={on,toggle,route,PACKS,graphemes,frSentences,build,firstStep,pageStep};
+// Everything the Lecture says, for tools/voix.mjs: the instructions (in French, the app's language) and, in each
+// language, every word, every sentence of the bank and every sentence to put in order (what a correction says).
+function sayAll(){const out=EX.map(e=>['fr-FR',e.say()]);
+ for(const pk of Object.values(PACKS)){pk.words.forEach(x=>out.push([pk.code,pk.plain(x.w)]));
+  phraseBank(pk).forEach(x=>out.push([pk.code,sayOf(pk,pk.sent(x.a,x.rel,x.b))]));
+  pk.sentences().forEach(x=>out.push([pk.code,sayOf(pk,x.w)]))}
+ return out}
+window.LECT={on,toggle,route,sayAll,phraseBank,PACKS,graphemes,frSentences,build,firstStep,pageStep};
 })();
