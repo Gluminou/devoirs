@@ -108,7 +108,9 @@ const GAPFILL=new Set(['maths-e8','science-e10']);
 // ART-10: the ponytail leaves the left side of the bob empty too, where a cape's collar line then floated by her cheek:
 // art/perso/gap-queue.webp (bob minus the ponytail haircut, above the chin) erases it
 const GAPQ='queue';
-async function paintIt(g,it,tag,a,h){const L=itemLayers(it,tag,a),q=h===GAPQ;if(!(it.slot==='back'&&(GAP.includes(h)||q)))return paint(g,L);
+// the same lines traced along the bob were left on the clothes too (vests, apron, collar, a dress): erased the same way
+const GAPSLOTS=new Set(['back','body','neck','robe']);
+async function paintIt(g,it,tag,a,h){const L=itemLayers(it,tag,a),q=h===GAPQ;if(!(GAPSLOTS.has(it.slot)&&(GAP.includes(h)||q)))return paint(g,L);
  if(tag==='under'&&GAPFILL.has(it.k))return paint(g,L.map(([src,col])=>[src.replace('-under-fixed.webp',`-under-fixed-${q?'q':'g'}.webp`),col]));
  const c=canvas(),cg=c.getContext('2d');await paint(cg,L);cg.globalCompositeOperation='destination-out';cg.drawImage(await pic(`art/perso/${q?'gap-queue':'headgap'}.webp?v=${PERSO_V}`),0,0,CW,CH);g.drawImage(c,0,0)}
 async function compose(a,h,worn,faces,flat){a={...a,robeOn:robeOn(worn)};
