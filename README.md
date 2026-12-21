@@ -126,6 +126,8 @@ Every game sound is a real sound file (`art/sfx/`, listed with their CC0 sources
 
 ## Checks
 
+`node tools/ecran.mjs --profil ../devoirs-data/data.json '#' '#maths' '#garde-robe'` (backlog TEC-02) prend des captures de l'app sur 4 tailles d'écran (téléphone, iPad, iPad en paysage, ordinateur), avec le vrai contenu et un profil copié dans un navigateur jetable : rien n'est écrit dans devoirs-data ni synchronisé. `--avant "store.set('devoirs.lvl.geo',5)"` prépare un état, `--ftue` laisse le premier lancement s'ouvrir, `--pleine` prend toute la page ; `CHROME=/usr/bin/google-chrome` utilise un Chrome installé (aussi pour check-ladder, check-sandbox, check-themes, check-track et voix.mjs). Les erreurs JavaScript de la page font échouer.
+
 `node tools/test-unique.mjs` builds maths Tests and dictation lists at every level and fails if one asks the same question twice (Glums' rule, 4.20; geography and science use the same `uniqFill()`; a level with too few distinct questions gives a shorter Test, `battleFit()` lowers the right answers needed in proportion). `node tools/check-i18n.mjs` checks the texts to translate (see Languages of the app). `node tools/test-numbers.mjs` checks the numbers in words (the `numwords` block inside `index.html`, kept in the page so a cached old file can never be paired with a newer page) in the three dictation languages, and which written answers are accepted or refused. The CI (`.github/workflows/verification.yml`) runs it, then `verify.mjs` and `check-common.mjs` on every push.
 
 ## Versions
