@@ -20,3 +20,6 @@
 一场 = yì chǎng
 分子 = fēn zǐ
 哪里 = nǎ lǐ
+做得好 = zuò de hǎo
+长裙 = cháng qún
+听不懂 = tīng bu dǒng

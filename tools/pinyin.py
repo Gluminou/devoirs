@@ -79,16 +79,16 @@ for t in texts:
         syl = [s[0] for s in pinyin(run, style=Style.TONE, heteronym=False, errors=lambda x: ['?'] * len(x))]
         runs[run] = ' '.join(syl)
 
-# fixes apply to a whole run or to a word inside a run, shorter first so that a longer fix wins;
-# then the tone of 一 and 不
+# the tone of 一 and 不 first, then the fixes (a whole run or a word inside a run, shorter first so that a longer
+# fix wins)
 for run in runs:
-    syl = runs[run].split()
+    syl = sandhi(run, runs[run].split())
     for word, good in sorted(fixes.items(), key=lambda x: len(x[0])):
         i = run.find(word)
         while i >= 0:
             syl[i:i + len(word)] = good.split()
             i = run.find(word, i + 1)
-    runs[run] = ' '.join(sandhi(run, syl))
+    runs[run] = ' '.join(syl)
 
 body = ',\n'.join(f'{json.dumps(k, ensure_ascii=False)}:{json.dumps(v, ensure_ascii=False)}' for k, v in sorted(runs.items()))
 open(os.path.join(ROOT, 'pinyin.js'), 'w', encoding='utf-8').write(
