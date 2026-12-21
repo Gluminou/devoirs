@@ -141,3 +141,42 @@ function sendHomework(){header(tt('Envoyer des devoirs'),'#');
    beep(true);$('memo').value='';draw();$('fb').innerHTML=`<div class="say ok">${tt('Envoyé !')}</div><div class="heard">${pl(sent,tt('{n} photo dans la boîte des devoirs. Dis à Claude « traite les devoirs ».',{n:sent}),tt('{n} photos dans la boîte des devoirs. Dis à Claude « traite les devoirs ».',{n:sent}))}</div>`}
   catch(e){draw();$('fb').innerHTML=`<div class="say no">${sent?(sent>1?tt('{n} sur {all} envoyées',{n:sent,all:total}):tt('{n} sur {all} envoyée',{n:sent,all:total})):tt('Pas envoyé')}</div><div class="heard">${esc(e.message==='image'?tt("Une photo n'a pas pu être lue."):e.message||tt('Vérifie la connexion.'))} ${tt('Les photos restantes sont gardées : appuie de nouveau sur Envoyer.')}</div>`}}}
 
+
+/* ---------- porte parentale (backlog PAR-04, 2026-12-21) ---------- */
+/* Before the Espace parents opens, and before any parents' page (address typed or link followed), an adult answers a
+   multiplication written in words: 12 to 19 times 6 to 9 (72 to 171), out of reach of a 6 to 8 year old, typed with the
+   keypad. It is the « adult-level task » Apple asks for in its Kids category. Answered once, it stays open 15 minutes in
+   this tab (sessionStorage, never synced), so a parent going through several pages answers once. Wrong answer: another
+   question. The question is never read aloud. */
+const PGATE_K='mm.pgate',PGATE_T=15*60e3;
+const PARENT_PAGES=['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','admin'];
+function pgateOk(){try{return Date.now()-(+sessionStorage.getItem(PGATE_K)||0)<PGATE_T}catch(e){return false}}
+function pgateAsk(then,cancel){
+ if(pgateOk())return then();
+ const old=$('pgate');if(old)old.remove();
+ const lang={fr:'fr-FR',en:'en-GB',zh:'zh-CN'}[UIL]||'fr-FR';
+ const word=n=>{try{return NumWords.say(n,lang)}catch(e){return String(n)}};
+ let a,b;
+ const box=document.createElement('div');box.id='pgate';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','pgateh');
+ const ask=()=>{a=12+Math.floor(Math.random()*8);b=6+Math.floor(Math.random()*4);
+  box.querySelector('.pgq').textContent=tt('Combien font {a} fois {b} ?',{a:word(a),b:word(b)});
+  const i=box.querySelector('input');i.value='';i.focus()};
+ box.innerHTML=`<form class="pgcard" novalidate><h2 id="pgateh">🔒 ${tt('Réservé aux parents')}</h2>
+  <p class="pgsub">${tt('Pour continuer, un adulte répond à cette question :')}</p>
+  <p class="pgq"></p>
+  <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" aria-label="${tt('Réponse en chiffres')}">
+  <p class="pgmsg" aria-live="polite"></p>
+  <div class="pgbtns"><button type="button" class="btn" data-pg="no">${tt('Annuler')}</button><button type="submit" class="btn main">${tt('Valider')}</button></div></form>`;
+ document.body.appendChild(box);
+ const close=()=>{box.remove();document.removeEventListener('keydown',onKey)},
+  onKey=e=>{if(e.key==='Escape'){close();cancel&&cancel()}};
+ document.addEventListener('keydown',onKey);
+ box.querySelector('[data-pg=no]').onclick=()=>{close();cancel&&cancel()};
+ box.querySelector('form').onsubmit=e=>{e.preventDefault();const v=+box.querySelector('input').value.replace(/\D/g,'');
+  if(v===a*b){try{sessionStorage.setItem(PGATE_K,String(Date.now()))}catch(e){}close();then();return}
+  const f=box.querySelector('.pgcard');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');
+  box.querySelector('.pgmsg').textContent=tt('Ce n\'est pas ça. Voici une autre question.');ask()};
+ ask()}
+// the Espace parents on the home page: opening it goes through the gate (closing never does)
+function pgateDetails(d){if(!d)return;const s=d.querySelector('summary');if(!s)return;
+ s.addEventListener('click',e=>{if(d.open||pgateOk())return;e.preventDefault();pgateAsk(()=>{d.open=true})})}

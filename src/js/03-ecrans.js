@@ -39,6 +39,8 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||a==='diplomes'||a==='minijeux'||(!!CATS[a]&&(!b||b==='test'))||['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal'].includes(a));
  applyTheme();
  if(SECTIONS[a]&&!isShown(a))return home();
+ // parents' pages behind the parental gate (PAR-04); « Annuler » goes back home
+ if(PARENT_PAGES.includes(a)&&!pgateOk()){pgateAsk(route,()=>go('#'));return}
  // her character in the corner wears the equipment of the category on screen
  companion(CATS[a]?a:'');
  if(a==='flash')b?flashDeck(b):flashMenu();

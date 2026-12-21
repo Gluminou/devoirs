@@ -16,6 +16,8 @@
 //   --attente MS     temps laissé aux dessins et animations avant la capture (défaut : 1500)
 //   --ftue           laisse le premier lancement s'ouvrir
 //   --fige           écran figé pour comparer deux versions : mouvements réduits, hasard et date fixes
+//   --porte          laisse la porte parentale fermée (PAR-04) ; sans elle, la porte est déjà ouverte, comme pour un
+//                    parent qui vient de répondre, et les pages des parents se voient directement
 //   --avant JS       code lancé dans la page après le chargement, avant d'aller à l'écran (ex. "store.set('devoirs.lvl.geo',5)")
 //
 // Chromium : le paquet playwright (npm install --no-save playwright) ; CHROME=<chemin> pour un Chrome installé.
@@ -46,6 +48,7 @@ for (let i = 0; i < args.length; i++) {
   else if (a === '--pleine') opt.pleine = true;
   else if (a === '--ftue') opt.ftue = true;
   else if (a === '--fige') opt.fige = true;
+  else if (a === '--porte') opt.porte = true;
   else if (a.startsWith('--')) fail(`option inconnue ${a}`);
   else opt.ecrans.push(a);
 }
@@ -93,6 +96,7 @@ for (const t of tailles) {
   if (opt.fige) await ctx.addInitScript(() => { // the same « random » numbers on every run
     let a = 20261221; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   });
+  if (!opt.porte) await ctx.addInitScript(() => { try { sessionStorage.setItem('mm.pgate', String(Date.now())); } catch (e) {} });
   await ctx.addInitScript(s => {
     if (sessionStorage.getItem('ecran.seme')) return;
     sessionStorage.setItem('ecran.seme', '1'); localStorage.clear();

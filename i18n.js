@@ -1628,6 +1628,12 @@ window.I18N={
   "Un petit compteur sur tous les écrans, remis à zéro chaque jour. Il s'arrête quand personne ne touche l'écran.":"A small counter on every screen, back to zero each day. It stops when nobody touches the screen.",
   "{h} h {mm}":"{h} h {mm}",
   "{m} min":"{m} min",
+  "Annuler":"Cancel",
+  "Réservé aux parents":"For parents only",
+  "Pour continuer, un adulte répond à cette question :":"To continue, an adult answers this question:",
+  "Combien font {a} fois {b} ?":"What is {a} times {b}?",
+  "Réponse en chiffres":"Answer in figures",
+  "Ce n'est pas ça. Voici une autre question.":"That's not it. Here is another question."
  },
  zh:{
   "La langue de l'app":"应用语言",
@@ -3226,6 +3232,12 @@ window.I18N={
   "Un petit compteur sur tous les écrans, remis à zéro chaque jour. Il s'arrête quand personne ne touche l'écran.":"每个页面上都有一个小计时器，每天从零开始。没有人碰屏幕时会暂停。",
   "{h} h {mm}":"{h}小时{mm}分",
   "{m} min":"{m}分钟",
+  "Annuler":"取消",
+  "Réservé aux parents":"仅限家长",
+  "Pour continuer, un adulte répond à cette question :":"请一位大人回答这个问题后继续：",
+  "Combien font {a} fois {b} ?":"{a}乘以{b}等于多少？",
+  "Réponse en chiffres":"用数字回答",
+  "Ce n'est pas ça. Voici une autre question.":"不对。换一道题。"
  }
 };
 // Place names by geo.js id (4.82): [name, with its article, « of » form, plural verb (1), capital]. French comes from
