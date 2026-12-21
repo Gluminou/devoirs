@@ -1290,7 +1290,7 @@ function judge(heard,target,lang){const t=clean(target,lang);let best=0,said=hea
   if(t.length>=2&&(` ${c} `).includes(` ${t} `))s=Math.max(s,.95);if(isHan(lang)&&c.includes(t))s=Math.max(s,.95);
   if(s>best){best=s;said=h}}
  return{score:best,said}}
-const micError=e=>e==='not-allowed'||e==='service-not-allowed'?"Le micro n'est pas autorisé. Autorise-le dans les réglages du navigateur, puis réessaie.":e==='no-speech'?"Je n'ai rien entendu. Parle un peu plus fort, tout près.":e==='language-not-supported'?"Cet appareil ne sait pas écouter cette langue. Enregistre-toi et compare.":"Je n'ai pas réussi à écouter. Réessaie.";
+const micError=e=>e==='not-allowed'||e==='service-not-allowed'?tt("Le micro n'est pas autorisé. Autorise-le dans les réglages du navigateur, puis réessaie."):e==='no-speech'?tt("Je n'ai rien entendu. Parle un peu plus fort, tout près."):e==='language-not-supported'?tt("Cet appareil ne sait pas écouter cette langue. Enregistre-toi et compare."):tt("Je n'ai pas réussi à écouter. Réessaie.");
 
 /* Record and play back: works even where the device can't recognise speech. */
 async function recordClip(ms=3500){const st=await navigator.mediaDevices.getUserMedia({audio:true});
@@ -2362,11 +2362,11 @@ function exStep(cat,id,fromTests,last){if(cdPending(cat,id))return Math.max(0,Ma
 function exResult(cat,id,ok,n,step,last,label){const good=ok/n>=.8,cd=cdAfter(cat,id,ok,n),cur=Math.floor(+store.get(exKey(cat,id),-1));
  // a cooldown exercise runs at the monster's level: it never lowers an exercise level she already has above it
  if(cd&&isFinite(cur)&&cur>step)return cd;
- if(good&&step<last){store.set(exKey(cat,id),step+1);return cd+`<p class="lvlmove up">🚀 Niveau supérieur ! Prochain exercice : ${esc(label(step+1))}</p>`}
+ if(good&&step<last){store.set(exKey(cat,id),step+1);return cd+`<p class="lvlmove up">🚀 ${tt('Niveau supérieur ! Prochain exercice : {x}',{x:esc(label(step+1))})}</p>`}
  // 4.42 (Glums): a good score at the last level masters the exercise; it is stored as last+1, which exStep caps
  // back to the last level, and the list moves it down to « Déjà maîtrisés ».
- if(good){const was=cur>last;if(!was)store.set(exKey(cat,id),last+1);return cd+`<p class="lvlmove up">🏆 ${was?'Exercice déjà maîtrisé : bonne révision !':'Exercice maîtrisé ! Il rejoint « Déjà maîtrisés », tu pourras toujours le refaire.'}</p>`}
- return cd+`<p class="lvlmove down">On garde ce niveau (${esc(label(step))}). Encore un essai ?</p>`}
+ if(good){const was=cur>last;if(!was)store.set(exKey(cat,id),last+1);return cd+`<p class="lvlmove up">🏆 ${was?tt('Exercice déjà maîtrisé : bonne révision !'):tt('Exercice maîtrisé ! Il rejoint « Déjà maîtrisés », tu pourras toujours le refaire.')}</p>`}
+ return cd+`<p class="lvlmove down">${tt('On garde ce niveau ({x}). Encore un essai ?',{x:esc(label(step))})}</p>`}
 /* Cooldown (4.6): a monster that runs away falls asleep. To wake it she does the exercises of the themes she got
    wrong in that fight (3 at most, the most missed first; in dictation, that language), at the monster's level,
    with at least 7 right answers out of 10 (4.59, Glums; 6 before). Parents can wake it from the Espace parents.
@@ -2387,20 +2387,20 @@ function cdLabel(cat,id){if(cat==='maths'){const e=exList().find(x=>x.type===id)
  if(cat==='geo')return[GKIND[id][1],GKIND[id][0]];if(cat==='science'){const t=sThemes().find(x=>x.id===id)||{};return[t.icon||'🔬',t.title||id]}
  return[LANGS[id].flag,langTitle(id)]}
 function cdList(cat,c){return `<div class="list cdlist">${c.ex.map(e=>{const [ic,t]=cdLabel(cat,e.id);
-  return `<button class="item ex${e.ok?' cdok':''}" data-go="${cdRoute(cat,e.id)}"><span class="ic">${e.ok?'✅':ic}</span><span class="tx"><b>${esc(t)}</b><small>${e.ok?'Réussi !':'À faire : 7 bonnes réponses sur 10'}</small></span></button>`}).join('')}</div>`}
+  return `<button class="item ex${e.ok?' cdok':''}" data-go="${cdRoute(cat,e.id)}"><span class="ic">${e.ok?'✅':ic}</span><span class="tx"><b>${esc(t)}</b><small>${e.ok?tt('Réussi !'):tt('À faire : 7 bonnes réponses sur 10')}</small></span></button>`}).join('')}</div>`}
 // after an exercise: one more done for the sleeping monster, or not yet
 function cdAfter(cat,id,ok,n){if(!cdPending(cat,id))return '';const sub=cdSub(cat,id),c=cdOf(cat,sub);
- if(ok/n<CD_MIN)return `<p class="lvlmove down">😴 Le monstre dort encore : il faut au moins 7 bonnes réponses sur 10. Tu y es presque !</p>`;
+ if(ok/n<CD_MIN)return `<p class="lvlmove down">😴 ${tt('Le monstre dort encore : il faut au moins 7 bonnes réponses sur 10. Tu y es presque !')}</p>`;
  c.ex.forEach(e=>{if(e.id===id)e.ok=true});store.set(cdKey(cat,sub),c);const left=c.ex.filter(e=>!e.ok).length;
- if(!left){setTimeout(()=>speak('Le monstre est réveillé ! Tu peux le combattre.','fr-FR',.9),900);
-  return `<p class="lvlmove up">⏰ Le monstre est réveillé !</p><div class="row"><button class="btn main big" data-go="#${cat}/test${sub?'/'+sub:''}">⚔️ Le combattre</button></div>`}
- return `<p class="lvlmove up">✅ Bravo ! Encore ${left} exercice${left>1?'s':''} pour réveiller le monstre.</p>`}
+ if(!left){setTimeout(()=>speak(tt('Le monstre est réveillé ! Tu peux le combattre.'),UI_VOICE,.9),900);
+  return `<p class="lvlmove up">⏰ ${tt('Le monstre est réveillé !')}</p><div class="row"><button class="btn main big" data-go="#${cat}/test${sub?'/'+sub:''}">⚔️ ${tt('Le combattre')}</button></div>`}
+ return `<p class="lvlmove up">✅ ${pl(left,tt('Bravo ! Encore {n} exercice pour réveiller le monstre.',{n:left}),tt('Bravo ! Encore {n} exercices pour réveiller le monstre.',{n:left}))}</p>`}
 // The Test page while the monster sleeps: the monster with its Zzz, and the exercises that wake it.
 function cdScreen(cat,lang,L,c){const n=monsterName(L,cat,lang);
  view().innerHTML=`<div class="intro cdwait"><div class="sleepmon"><div class="monster sleep" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div><span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span></div>
-  <h2>${esc(n)} fait la sieste</h2><p>Pour le réveiller et le combattre, réussis ${c.ex.length>1?'ces exercices':'cet exercice'} :</p>${cdList(cat,c)}</div>`;
+  <h2>${tt('{name} fait la sieste',{name:esc(n)})}</h2><p>${c.ex.length>1?tt('Pour le réveiller et le combattre, réussis ces exercices :'):tt('Pour le réveiller et le combattre, réussis cet exercice :')}</p>${cdList(cat,c)}</div>`;
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
- setTimeout(()=>speak(`${n} fait la sieste. Pour le réveiller, réussis ${c.ex.length>1?'ces exercices':'cet exercice'}.`,'fr-FR',.9),300)}
+ setTimeout(()=>speak(c.ex.length>1?tt('{name} fait la sieste. Pour le réveiller, réussis ces exercices.',{name:n}):tt('{name} fait la sieste. Pour le réveiller, réussis cet exercice.',{name:n}),UI_VOICE,.9),300)}
 // every sleeping monster, for the parents
 function cdAll(){const l=[];Object.keys(CATS).filter(isShown).forEach(cat=>(cat==='dictee'?dLangs():['']).forEach(lang=>{const c=cdOf(cat,lang);if(c)l.push({cat,lang,c})}));return l}
 const level=(cat,lang)=>Math.max(0,Math.floor(+store.get(lvlKey(cat,lang),0)||0));
@@ -2941,9 +2941,9 @@ function dicteeRound(lang,range,N,pen,exJ,run){
  const draw=()=>{if(unwire)unwire();typed='';locked=false;const n=qs[i];window.__dicteeN=n;
   const kb=pen?null:letterBoard(lang,c=>{if(locked||typed.length>=40)return;if(c===' '&&(!typed||typed.endsWith(' ')))return;typed+=c;show()},()=>{if(locked)return;typed=typed.slice(0,-1);show()},check);
   view().innerHTML=`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${log[j]?log[j].right?' ok':' no':''}"></span>`).join('')}</div>
-   <div class="row"><button class="btn big main" id="hear">🔊 Écouter</button><button class="btn big" id="slow">🐢 Lentement</button></div>
-   ${pen?`<input class="written penin${han?' han':''}" id="pen" lang="${lang}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-label="Écris le nombre ici" placeholder="✏️ Écris ici">
-   <div class="row"><button class="btn del" id="penclear">Effacer</button><button class="btn ok big" id="penok">✓ Valider</button></div>`
+   <div class="row"><button class="btn big main" id="hear">🔊 ${tt('Écouter')}</button><button class="btn big" id="slow">🐢 ${tt('Lentement')}</button></div>
+   ${pen?`<input class="written penin${han?' han':''}" id="pen" lang="${lang}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-label="${tt('Écris le nombre ici')}" placeholder="✏️ ${tt('Écris ici')}">
+   <div class="row"><button class="btn del" id="penclear">${tt('Effacer')}</button><button class="btn ok big" id="penok">✓ ${tt('Valider')}</button></div>`
    :`<div class="written${han?' han':''}" id="ans"><span id="typed"></span><span class="caret"></span></div>`}<div class="fb" id="fb"></div>${kb?kb.html:''}`;
   unwire=kb?kb.wire(view()):null;$('hear').onclick=()=>speak(String(n),lang,.7);$('slow').onclick=()=>speak(String(n),lang,.4);
   if(pen){const f=$('pen');f.addEventListener('input',()=>{typed=f.value});f.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}});$('penok').onclick=check;$('penclear').onclick=()=>{if(locked)return;f.value='';typed='';f.focus()}}
@@ -2951,16 +2951,16 @@ function dicteeRound(lang,range,N,pen,exJ,run){
  const show=()=>{$('typed').textContent=typed};
  const box=()=>$('ans')||$('pen');
  function check(){if(locked){next();return}if(pen)typed=$('pen').value;if(!typed.trim())return;const n=qs[i];let right;
-  try{right=NumWords.accepts(n,lang,typed)}catch(e){$('fb').innerHTML='<div class="heard">Petit souci, l\'app se recharge.</div>';setTimeout(()=>location.reload(),1200);return}
+  try{right=NumWords.accepts(n,lang,typed)}catch(e){$('fb').innerHTML=`<div class="heard">${tt("Petit souci, l'app se recharge.")}</div>`;setTimeout(()=>location.reload(),1200);return}
   locked=true;log.push({n,typed,right});if(right)ok++;beep(right);secs+=tick();track('reponse',{c:'dictee',k:lang+':'+n,r:right,sec:tickLast,m:auto?'test':'ex'});
-  if(!right)logError('dictee',langTitle(lang),'Écrire '+n+' en lettres',typed,words(n),auto);
+  if(!right)logError('dictee',langTitle(lang),tt('Écrire {n} en lettres',{n}),typed,words(n),auto);
   if(auto){record(nKey(lang),right);const mid=lang+':'+n;if(right)missFix(NMISS,mid);else missAdd(NMISS,mid,{lang,n});right?battleHit():battleMiss(lang);runTick(R,i+1,ok,log.map(x=>x.right?'1':'0').join(''),secs,{log})}
   const d=view().querySelectorAll('.dot')[i];if(d)d.classList.add(right?'ok':'no');
   box().classList.add(right?'ok':'no');if(pen)$('pen').readOnly=true;
   const w=han?`<span class="han">${words(n)}</span> <span class="pyn">${NumWords.pinyin(n)}</span>`:esc(words(n));
-  $('fb').innerHTML=right?`<div class="say ok">Bravo !</div>${han?`<div class="heard">${NumWords.pinyin(n)}</div>`:''}`
-   :`<div class="corr"><div class="say no">Pas tout à fait</div><div class="yours">Tu as écrit : <s class="${han?'han':''}">${esc(typed)}</s></div>
-    <div class="calc"><span class="num">${n}</span> s'écrit</div><div class="model">${w}</div></div><button class="btn main big" id="nx">${i===N-1?'Fini ★':'Suivant ▶'}</button>`;
+  $('fb').innerHTML=right?`<div class="say ok">${tt('Bravo !')}</div>${han?`<div class="heard">${NumWords.pinyin(n)}</div>`:''}`
+   :`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div><div class="yours">${tt('Tu as écrit :')} <s class="${han?'han':''}">${esc(typed)}</s></div>
+    <div class="calc">${tt('{n} s\'écrit',{n:`<span class="num">${n}</span>`})}</div><div class="model">${w}</div></div><button class="btn main big" id="nx">${i===N-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
   if(right)autoNext();else{$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
  function autoNext(){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(auto&&battle&&battle.dead)finish();else next()}},1300)}
  function next(){i++;if(i<N)draw();else finish()}
@@ -2968,7 +2968,7 @@ function dicteeRound(lang,range,N,pen,exJ,run){
   if(auto)return battleEnd(ok,log.length,()=>dictee('test',lang),'#dictee',recap(),lang);
   const msg=exJ==null?'':exResult('dictee',lang,ok,N,exJ,nLad(lang).length-1,j=>tt('nombres {r}',{r:rangeText(nRange(j,lang))}));
   endCard(ok,N,'dictee',id,()=>exJ==null?dicteeRound(lang,range,N,pen):(()=>{const j=dStep(lang);dicteeRound(lang,nRange(j,lang),N,pen,j)})(),exJ==null?'#parents':'#dictee/exercice',msg+recap())}
- function recap(){return `<table class="recap"><thead><tr><th></th><th>Nombre</th><th>Écrit</th><th>Ça s'écrit</th></tr></thead><tbody>${log.map((x,j)=>`<tr class="${x.right?'ok':'no'}"><td><button class="btn" data-n="${x.n}" aria-label="Réécouter ${x.n}">🔊</button></td><td>${x.n}</td><td class="${han?'han':''}">${x.right?'✓ ':'✗ '}${esc(x.typed)}</td><td class="${han?'han':''}">${esc(words(x.n))}${han?`<br><small>${NumWords.pinyin(x.n)}</small>`:''}</td></tr>`).join('')}</tbody></table>`}
+ function recap(){return `<table class="recap"><thead><tr><th></th><th>${tt('Nombre')}</th><th>${tt('Écrit')}</th><th>${tt("Ça s'écrit")}</th></tr></thead><tbody>${log.map((x,j)=>`<tr class="${x.right?'ok':'no'}"><td><button class="btn" data-n="${x.n}" aria-label="${tt('Réécouter {n}',{n:x.n})}">🔊</button></td><td>${x.n}</td><td class="${han?'han':''}">${x.right?'✓ ':'✗ '}${esc(x.typed)}</td><td class="${han?'han':''}">${esc(words(x.n))}${han?`<br><small>${NumWords.pinyin(x.n)}</small>`:''}</td></tr>`).join('')}</tbody></table>`}
  if(R&&run&&(i>=qs.length||battle.dead))finish();else draw()}
 
 /* ---------- 3. reading ---------- */
@@ -2977,7 +2977,7 @@ function sylHTML(text){return String(text).split(/(\s+)/).map(part=>{if(/^\s+$/.
  const m=part.match(/^([^\p{L}\[]*)(.*?)([^\p{L}\]]*)$/u);const syl=m[2].split('·');
  return esc(m[1])+syl.map((s,j)=>`<span class="syl${j%2}">${muteHTML(s)}</span>`).join('')+esc(m[3])}).join('')}
 function phraseHTML(text){return String(text).split(/\s+/).map(w=>`<span class="w" data-w="${esc(plain(w).replace(/[^\p{L}'’-]/gu,''))}">${sylHTML(w)}</span>`).join(' ')}
-const KIND={lettres:'Les lettres',syllabes:'Les syllabes',mots:'Les mots',phrases:'Les phrases',texte:'Le texte'};
+const KIND={lettres:tt('Les lettres'),syllabes:tt('Les syllabes'),mots:tt('Les mots'),phrases:tt('Les phrases'),texte:tt('Le texte')};
 const LINES=k=>k==='phrases'||k==='texte';
 
 function groups(list,def){const g=[];list.forEach(x=>{const n=x.group||def;let e=g.find(y=>y[0]===n);if(!e)g.push(e=[n,[]]);e[1].push(x)});return g}
@@ -3865,25 +3865,25 @@ function albumGet(){const a=store.get('devoirs.album',null)||{};
  if(a.v===2&&Array.isArray(a.pages)&&a.pages.length)return{v:2,pages:a.pages.slice(0,ALBUM_MAX).map(p=>({bg:typeof p.bg==='string'?p.bg:'',s:Array.isArray(p.s)?p.s.map(it=>Object.assign({},it,{s:albSize(it.s)})):[]}))};
  const old=a.p&&typeof a.p==='object'?a.p:{},pages=Object.keys(old).filter(k=>Array.isArray(old[k])&&old[k].length).map(k=>({bg:'',s:old[k]}));
  return{v:2,pages:pages.length?pages.slice(0,ALBUM_MAX):[{bg:'',s:[]}]}}
-function albumScreen(pageId){header('Mon album','#');let A=albumGet(),pi=Math.max(0,Math.min(A.pages.length-1,(+pageId||1)-1)),sel=-1;
+function albumScreen(pageId){header(tt('Mon album'),'#');let A=albumGet(),pi=Math.max(0,Math.min(A.pages.length-1,(+pageId||1)-1)),sel=-1;
  const mine=myStickers(),themed=mine.filter(k=>k[0]==='s'),mons=mine.filter(k=>k[0]==='m'),left=Object.keys(CATS).filter(isShown).reduce((t,c)=>t+(STKS()[c]||[]).length,0)-themed.length;
  const decs=myDecors(),decLeft=Object.keys(CATS).filter(isShown).reduce((t,c)=>t+(DECS()[c]||[]).length,0)-decs.length;
  const page=()=>A.pages[pi];
  const items=()=>page().s;
  const save=()=>store.set('devoirs.album',A);
- view().innerHTML=`<div class="alb"><div class="albtop"><div class="albtabs" role="tablist">${A.pages.map((p,i)=>`<button class="albtab" role="tab" data-p="${i+1}" aria-selected="${i===pi}">${ico('page')}Page ${i+1}</button>`).join('')}${A.pages.length<ALBUM_MAX?`<button class="albtab add" id="addpage" aria-label="Ajouter une page">${ico('addpage')}Nouvelle page</button>`:''}</div>
+ view().innerHTML=`<div class="alb"><div class="albtop"><div class="albtabs" role="tablist">${A.pages.map((p,i)=>`<button class="albtab" role="tab" data-p="${i+1}" aria-selected="${i===pi}">${ico('page')}${tt('Page {n}',{n:i+1})}</button>`).join('')}${A.pages.length<ALBUM_MAX?`<button class="albtab add" id="addpage" aria-label="${tt('Ajouter une page')}">${ico('addpage')}${tt('Nouvelle page')}</button>`:''}</div>
   <div class="albpage" id="albpage"></div>
-  <div class="albtools" id="albtools"><button class="btn" data-t="big">${ico('grow')}<span>Plus grand</span></button><button class="btn" data-t="small">${ico('shrink')}<span>Plus petit</span></button><button class="btn" data-t="turn">${ico('rotate')}<span>Tourner</span></button><button class="btn" data-t="del">${ico('peeloff')}<span>Enlever</span></button></div></div>
-  <div class="alblist">${A.pages.length>1?`<div class="delrow"><button class="btn del" id="delpage">${ico('peeloff')}<span>Supprimer la page ${pi+1}</span></button></div>`:''}<p class="sect">Mon décor</p><div class="decs">${['',...decs].map(id=>`<button class="dec" data-bg="${id}" aria-pressed="${page().bg===id}" aria-label="${esc(cap(decorName(id)))}"><span class="dimg" style="background:${decorBg(id,1)} center/cover"></span><small>${esc(cap(decorName(id)))}</small></button>`).join('')}</div>
-  ${decLeft>0?`<p class="note">Encore ${decLeft} décor${decLeft>1?'s':''} à gagner en battant des monstres.</p>`:''}
-  <p class="note albfull" id="albfull" hidden>Ta page est pleine : ${ALBUM_STK} stickers ! ${A.pages.length<ALBUM_MAX?'Ajoute une nouvelle page pour en coller d\'autres.':'Enlève un sticker pour en coller un autre.'}</p>
-  <p class="sect">Mes stickers${themed.length?` · ${themed.length}`:''}</p>${themed.length?`<div class="tray">${themed.map(k=>`<button class="tst" data-k="${k}" aria-label="${esc(stickerName(k))}"><span class="stk">${stickerArt(k)}</span></button>`).join('')}</div>`:'<p class="note">Bats des monstres pour gagner tes premiers stickers !</p>'}
-  ${left>0?`<p class="note">Encore ${left} sticker${left>1?'s':''} à gagner en battant des monstres.</p>`:''}
+  <div class="albtools" id="albtools"><button class="btn" data-t="big">${ico('grow')}<span>${tt('Plus grand')}</span></button><button class="btn" data-t="small">${ico('shrink')}<span>${tt('Plus petit')}</span></button><button class="btn" data-t="turn">${ico('rotate')}<span>${tt('Tourner')}</span></button><button class="btn" data-t="del">${ico('peeloff')}<span>${tt('Enlever')}</span></button></div></div>
+  <div class="alblist">${A.pages.length>1?`<div class="delrow"><button class="btn del" id="delpage">${ico('peeloff')}<span>${tt('Supprimer la page {n}',{n:pi+1})}</span></button></div>`:''}<p class="sect">${tt('Mon décor')}</p><div class="decs">${['',...decs].map(id=>`<button class="dec" data-bg="${id}" aria-pressed="${page().bg===id}" aria-label="${esc(cap(decorName(id)))}"><span class="dimg" style="background:${decorBg(id,1)} center/cover"></span><small>${esc(cap(decorName(id)))}</small></button>`).join('')}</div>
+  ${decLeft>0?`<p class="note">${pl(decLeft,tt('Encore {n} décor à gagner en battant des monstres.',{n:decLeft}),tt('Encore {n} décors à gagner en battant des monstres.',{n:decLeft}))}</p>`:''}
+  <p class="note albfull" id="albfull" hidden>${tt('Ta page est pleine : {n} stickers !',{n:ALBUM_STK})} ${A.pages.length<ALBUM_MAX?tt("Ajoute une nouvelle page pour en coller d'autres."):tt('Enlève un sticker pour en coller un autre.')}</p>
+  <p class="sect">${tt('Mes stickers')}${themed.length?` · ${themed.length}`:''}</p>${themed.length?`<div class="tray">${themed.map(k=>`<button class="tst" data-k="${k}" aria-label="${esc(stickerName(k))}"><span class="stk">${stickerArt(k)}</span></button>`).join('')}</div>`:`<p class="note">${tt('Bats des monstres pour gagner tes premiers stickers !')}</p>`}
+  ${left>0?`<p class="note">${pl(left,tt('Encore {n} sticker à gagner en battant des monstres.',{n:left}),tt('Encore {n} stickers à gagner en battant des monstres.',{n:left}))}</p>`:''}
   ${mons.length?`<p class="sect">Mes monstres battus · ${mons.length}</p><div class="tray">${mons.map(k=>`<button class="tst" data-k="${k}" aria-label="${esc(stickerName(k))}"><span class="stk">${stickerArt(k)}</span></button>`).join('')}</div>`:''}</div></div>`;
  const P=$('albpage');
  let bgOn=null;
  const draw=()=>{if(bgOn!==page().bg){bgOn=page().bg;P.style.background=`${decorBg(page().bg)} center/cover`}
-  P.innerHTML=items().map((it,i)=>`<div class="pst${i===sel?' on':''}" data-i="${i}" style="left:${it.x}%;top:${it.y}%;width:${it.s}%;transform:translate(-50%,-50%) rotate(${it.r||0}deg)"><span class="stk">${stickerArt(it.k)}</span></div>`).join('')+(items().length?'':'<p class="albhint">Touche un sticker en dessous pour le coller ici, ou fais-le glisser.</p>');
+  P.innerHTML=items().map((it,i)=>`<div class="pst${i===sel?' on':''}" data-i="${i}" style="left:${it.x}%;top:${it.y}%;width:${it.s}%;transform:translate(-50%,-50%) rotate(${it.r||0}deg)"><span class="stk">${stickerArt(it.k)}</span></div>`).join('')+(items().length?'':`<p class="albhint">${tt('Touche un sticker en dessous pour le coller ici, ou fais-le glisser.')}</p>`);
   $('albtools').classList.toggle('off',sel<0);
   const it=items()[sel];view().querySelectorAll('[data-t="big"],[data-t="small"]').forEach(b=>b.disabled=!!it&&(b.dataset.t==='big'?it.s>=ALBUM_SMAX:it.s<=ALBUM_SMIN));
   const fn=$('albfull');if(fn)fn.hidden=!full();view().querySelectorAll('.tray').forEach(t=>t.classList.toggle('full',full()));
@@ -3897,7 +3897,7 @@ function albumScreen(pageId){header('Mon album','#');let A=albumGet(),pi=Math.ma
  const full=()=>items().length>=ALBUM_STK;
  const fullNote=()=>{const n=$('albfull');if(n){n.hidden=false;n.classList.remove('shake');void n.offsetWidth;n.classList.add('shake')}sfx('swish');
   // also said on the page itself, which stays on screen while the trays scroll
-  const P=$('albpage');if(P){P.querySelectorAll('.albmsg').forEach(e=>e.remove());const m=document.createElement('p');m.className='albhint albmsg';m.textContent='Page pleine ! '+(A.pages.length<ALBUM_MAX?'Ajoute une nouvelle page.':'Enlève un sticker.');P.appendChild(m);setTimeout(()=>m.remove(),2700)}};
+  const P=$('albpage');if(P){P.querySelectorAll('.albmsg').forEach(e=>e.remove());const m=document.createElement('p');m.className='albhint albmsg';m.textContent=tt('Page pleine !')+' '+(A.pages.length<ALBUM_MAX?tt('Ajoute une nouvelle page.'):tt('Enlève un sticker.'));P.appendChild(m);setTimeout(()=>m.remove(),2700)}};
  const place=(k,x,y)=>{if(full()){fullNote();return}items().push({k,x:Math.round(x*10)/10,y:Math.round(y*10)/10,s:k[0]==='m'?20:18,r:0});sel=items().length-1;save();sfx('pop');draw()};
  // a sticker from the tray: a tap puts it in the middle, a drag puts it where it is dropped
  view().querySelectorAll('.tst').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();const k=b.dataset.k,x0=e.clientX,y0=e.clientY;let ghost=null;
@@ -3914,7 +3914,7 @@ function albumScreen(pageId){header('Mon album','#');let A=albumGet(),pi=Math.ma
   else{items().splice(sel,1);sel=-1;sfx('swish')}save();draw()});
  view().querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>go('#album/'+b.dataset.p));
  // delete the page shown (never the last one). Its stickers stay in her trays. A page with stickers asks a second tap.
- if($('delpage')){let armed=0;$('delpage').onclick=()=>{const b=$('delpage');if(page().s.length&&Date.now()-armed>4000){armed=Date.now();b.classList.add('sure');b.querySelector('span').textContent='Touche encore pour supprimer';sfx('swish');setTimeout(()=>{if(b.isConnected&&Date.now()-armed>=4000){b.classList.remove('sure');b.querySelector('span').textContent='Supprimer la page '+(pi+1)}},4100);return}
+ if($('delpage')){let armed=0;$('delpage').onclick=()=>{const b=$('delpage');if(page().s.length&&Date.now()-armed>4000){armed=Date.now();b.classList.add('sure');b.querySelector('span').textContent=tt('Touche encore pour supprimer');sfx('swish');setTimeout(()=>{if(b.isConnected&&Date.now()-armed>=4000){b.classList.remove('sure');b.querySelector('span').textContent=tt('Supprimer la page {n}',{n:pi+1})}},4100);return}
   if(A.pages.length<=1)return;A.pages.splice(pi,1);save();sfx('swish');go('#album/'+Math.min(pi+1,A.pages.length))}}
  if($('addpage'))$('addpage').onclick=()=>{if(A.pages.length>=ALBUM_MAX)return;A.pages.push({bg:'',s:[]});save();go('#album/'+A.pages.length)};
  view().querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{page().bg=b.dataset.bg;save();sfx('swish');view().querySelectorAll('[data-bg]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
@@ -4097,7 +4097,7 @@ function shrink(file,max=2000){return new Promise((res,rej)=>{const url=URL.crea
   res(c.toDataURL('image/jpeg',.85).split(',')[1])};img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('image'))};img.src=url})}
 async function putFile(path,b64,msg){const r=await fetch(`https://api.github.com/repos/${window.appSync?appSync.repo:'Gluminou/devoirs-data'}/contents/${path}`,{method:'PUT',
  headers:{Authorization:'Bearer '+syncKey(),Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({message:msg,content:b64})});
- if(!r.ok)throw new Error(r.status===403||r.status===404?"Cette clé ne peut pas écrire dans le dépôt des devoirs.":r.status===401?'Clé refusée ou expirée.':'Erreur GitHub '+r.status);}
+ if(!r.ok)throw new Error(r.status===403||r.status===404?tt("Cette clé ne peut pas écrire dans le dépôt des devoirs."):r.status===401?tt('Clé refusée ou expirée.'):tt('Erreur GitHub {n}',{n:r.status}));}
 function sendHomework(){header(tt('Envoyer des devoirs'),'#');
  view().innerHTML=`<p class="note" style="text-align:left;margin:0">${tt("Ajoute autant de photos ou de captures d'écran que tu veux : chaque choix s'ajoute à la liste. Ajoute un mot si besoin, puis envoie tout d'un coup. Ensuite, dis à Claude « traite les devoirs ».")}</p>
   <div class="row"><label class="btn big main">🖼️ ${tt('Ajouter des photos')}<input type="file" id="files" accept="image/*" multiple hidden></label>
@@ -4303,9 +4303,9 @@ function bkWhy(name){const r=String(name).replace(/^\d{4}-\d\d-\d\d-\d{4}(\d\d)?
 async function bkCall(path,opt={}){const r=await fetch(`https://api.github.com/repos/${bkRepo()}/contents/${path}`,{cache:'no-store',...opt,
  headers:{Authorization:'Bearer '+syncKey(),Accept:'application/vnd.github+json','Content-Type':'application/json'}});
  if(r.status===404&&!opt.method)return null;
- if(!r.ok)throw new Error(r.status===403||r.status===404?"Cette clé ne peut pas écrire dans le dépôt des devoirs.":r.status===401?'Clé refusée ou expirée.':'Erreur GitHub '+r.status);return r.json()}
+ if(!r.ok)throw new Error(r.status===403||r.status===404?tt("Cette clé ne peut pas écrire dans le dépôt des devoirs."):r.status===401?tt('Clé refusée ou expirée.'):tt('Erreur GitHub {n}',{n:r.status}));return r.json()}
 async function bkList(){const l=await bkCall(BK_DIR);return (Array.isArray(l)?l:[]).filter(f=>/\.json$/.test(f.name)).map(f=>({name:f.name,path:f.path,t:bkTime(f.name)})).sort((a,b)=>b.t-a.t||(a.name<b.name?1:-1))}
-async function bkSave(data,why){if(!syncKey())throw new Error('Aucune clé sur cet appareil.');
+async function bkSave(data,why){if(!syncKey())throw new Error(tt('Aucune clé sur cet appareil.'));
  const d=new Date(),z=n=>String(n).padStart(2,'0'),stamp=`${d.getUTCFullYear()}-${z(d.getUTCMonth()+1)}-${z(d.getUTCDate())}-${z(d.getUTCHours())}${z(d.getUTCMinutes())}${z(d.getUTCSeconds())}`;
  const file={v:1,app:'devoirs',at:d.toISOString(),why,release:typeof APP_RELEASE!=='undefined'?APP_RELEASE:'',by:localStorage.getItem('gsync.device')||'',data};
  const name=`${stamp}-${why}.json`;
@@ -4359,9 +4359,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.83.0";
+const APP_RELEASE="4.84.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612210520";
+const APP_VERSION="202612210522";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
