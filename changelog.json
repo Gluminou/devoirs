@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.60.0",
+    "date": "2026-12-21",
+    "notes": [
+      "Préparation de l'app en anglais et en mandarin : choix de la langue de l'app dans Espace parents › Matières (rien n'est encore traduit, tout reste en français)"
+    ]
+  },
+  {
     "version": "4.59.0",
     "date": "2026-12-21",
     "notes": [

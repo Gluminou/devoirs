@@ -1,11 +1,8 @@
 {
-  "v": "202612210245",
-  "version": "4.59.0",
+  "v": "202612210253",
+  "version": "4.60.0",
   "date": "2026-12-21",
   "notes": [
-    "Exercices : le monstre qui dort est bien visible (cadre en tête de liste), il faut 7 bonnes réponses sur 10 pour le réveiller",
-    "Corrections plus petites et plus précises : ta réponse, la bonne réponse et une explication 💡 (calcul, science, géographie)",
-    "Voix un peu plus rapide, et plus d'attente quand on touche 🔊 : voix préchargées et silences de début coupés",
-    "Maths : plus d'exercice de droite graduée de 0 à 10"
+    "Préparation de l'app en anglais et en mandarin : choix de la langue de l'app dans Espace parents › Matières (rien n'est encore traduit, tout reste en français)"
   ]
 }

@@ -44,6 +44,12 @@ jobs:
       - name: Pas de question répétée dans un test
         run: node tools/test-unique.mjs
 
+      # L'app en anglais et en mandarin (Glums, 21 décembre 2026) : chaque texte passe par tt('texte français'),
+      # les traductions sont dans i18n.js. Échoue si tt() reçoit autre chose qu'un texte écrit ou si une traduction
+      # perd un {repère} ; liste les textes encore en français dans chaque langue.
+      - name: Textes à traduire
+        run: node tools/check-i18n.mjs
+
       - name: Installer le navigateur
         run: |
           npm install --no-save 'playwright@^1'

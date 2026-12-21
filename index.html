@@ -934,7 +934,7 @@ body:has(.alb){padding-bottom:0}
 <script>/* The drawings live in their own files. An update reloads the page as index.html?v=<build> (updates.js), but the
    browser kept serving the old files from its cache (4.25: Glums saw the new page without the new décors), so each
    file is asked for with that same build number: a new version always brings its own drawings. */
-(()=>{const v=encodeURIComponent(new URLSearchParams(location.search).get('v')||Date.now());for(const f of['geo','geoq','stickers','decors','monsters','newlook','lecture'])document.write(`<script src="${f}.js?v=${v}"><\/script>`)})();</script>
+(()=>{const v=encodeURIComponent(new URLSearchParams(location.search).get('v')||Date.now());for(const f of['i18n','geo','geoq','stickers','decors','monsters','newlook','lecture'])document.write(`<script src="${f}.js?v=${v}"><\/script>`)})();</script>
 <script id="numwords">
 /* Numbers written out in words, for the number dictation.
    Kept inside the page (not in a separate file) so a cached old copy can never be paired with a newer page.
@@ -1061,6 +1061,17 @@ const LS=SBX?(()=>{const m=SBX.d,own=k=>String(k).indexOf('devoirs.')===0,has=k=
 function sbxStart(){try{sessionStorage.setItem(SBX_KEY,JSON.stringify({at:Date.now(),d:{}}))}catch(e){return}location.replace(location.pathname)}
 function sbxQuit(){try{sessionStorage.removeItem(SBX_KEY)}catch(e){}location.replace(location.pathname)}
 const store={get(k,d){try{const v=LS.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{LS.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* Language of the app (localisation, Glums 2026-12-21; i18n.js holds the translations and tt()). Chosen per profile in
+   Espace parents › Matières (devoirs.lang, synced; in the test profile, its own). Read once here: a change reloads the page.
+   en = British English, zh = simplified Chinese. UI_LOC formats dates and numbers, UI_VOICE is the voice of the app's own
+   sentences (not of the dictation, whose languages stay the ones chosen for the child). */
+const UI_LANGS={fr:{name:'Français',flag:'🇫🇷',loc:'fr-FR',voice:'fr-FR'},en:{name:'English',flag:'🇬🇧',loc:'en-GB',voice:'en-GB'},zh:{name:'中文',sub:'zhōngwén',flag:'🇨🇳',loc:'zh-CN',voice:'zh-CN'}};
+const UIL=(l=>UI_LANGS[l]?l:'fr')(store.get('devoirs.lang','fr'));
+const UI_LOC=UI_LANGS[UIL].loc,UI_VOICE=UI_LANGS[UIL].voice;
+if(!window.I18N||typeof window.tt!=='function'){window.I18N={en:{},zh:{}};window.tt=(fr,v)=>v?String(fr).replace(/\{(\w+)\}/g,(m,k)=>Object.prototype.hasOwnProperty.call(v,k)?String(v[k]):m):String(fr)}
+I18N.lang=UIL;document.documentElement.lang=UIL==='zh'?'zh-Hans':UIL==='en'?'en-GB':'fr';
+// The language list says « en préparation » until i18n.js marks the language ready (I18N.ready, when Glums validates it).
+const uiDone=l=>l==='fr'||!!((window.I18N||{}).ready||{})[l];
 // Her real progression as it was when the page opened, before any migration: what an automatic backup saves.
 const BOOT_SNAP=SBX?null:(()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('devoirs.')===0)o[k]=localStorage.getItem(k)}}catch(e){}return o})();
 /* First launch (FTUE, to be designed with Glums step by step): it is for a profile that was never used. A profile with
@@ -1346,8 +1357,8 @@ window.addEventListener('hashchange',route);
 const cls=r=>r==null?'':r>=.8?'g':r>=.5?'m':'b';
 function lastTest(area,lang){const l=store.get(TKEY,[]).filter(x=>x.a===area&&(!lang||x.lang===lang));return l[l.length-1]||null}
 // short form for narrow rows (Espace parents on a phone)
-const whenShort=d=>d===today()?'auj.':d===dstr(new Date(Date.now()-864e5))?'hier':new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'numeric'});
-const whenText=d=>d===today()?"aujourd'hui":d===dstr(new Date(Date.now()-864e5))?'hier':new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+const whenShort=d=>d===today()?'auj.':d===dstr(new Date(Date.now()-864e5))?'hier':new Date(d+'T12:00').toLocaleDateString(UI_LOC,{day:'numeric',month:'numeric'});
+const whenText=d=>d===today()?"aujourd'hui":d===dstr(new Date(Date.now()-864e5))?'hier':new Date(d+'T12:00').toLocaleDateString(UI_LOC,{weekday:'long',day:'numeric',month:'long'});
 // End of an Exercice: the score, and again or done. (Tests end with battleEnd.)
 function endCard(ok,n,area,id,again,backTo,extra){
  const good=ok/n>=.8;beep(good);mascot(good?'party':'wave');
@@ -3858,7 +3869,7 @@ function progress(only,onlyLang){only=CATS[only]?only:null;onlyLang=only==='dict
    // Glums (card, 20 Dec 2026): each exercise named with how far the Tests take it, « Compter : jusqu'à 100 · ... »
    const open=ty.filter(t=>firstLevel(t)<=L),nm=t=>(exList().find(e=>e.type===t)||{}).title||t,reached=open.map(t=>{let x=lvlText(t,maxAt(t,L))||'';const n=nm(t);if(x.toLowerCase()===n.toLowerCase())x='';x=x.replace(/^moitiés /,'');return esc(n)+(x?' : '+esc(x):'')});
    return compRow(k.t,mergeStats(ty.map(mKey)),open.length?reached.join(' · '):'Pas encore abordé dans les tests')}).join(''))}
-  if(c==='dictee')html+=compTable(compRow('Écrire les nombres en lettres',statOf(nKey(l)),`Les tests vont jusqu'à ${nRange(L,l)[1].toLocaleString('fr-FR')}`));
+  if(c==='dictee')html+=compTable(compRow('Écrire les nombres en lettres',statOf(nKey(l)),`Les tests vont jusqu'à ${nRange(L,l)[1].toLocaleString(UI_LOC)}`));
   if(c==='geo'){html+=compTable([...new Set(geoAll().map(x=>x.kind))].map(k=>{const kl=kindLevels(k),open=kl.filter(i=>i<=L).length;
    return compRow(GKIND[k][0]+(isBonusKind(k)?' (bonus, hors programme)':''),statOf(gKey(k)),`${open?`${open} niveau${open>1?'x':''} sur ${kl.length} abordé${open>1?'s':''}`:'Pas encore abordé dans les tests'}`)}).join(''))}
   if(c==='science'){html+=compTable(sThemes().map(t=>{const lv=sLevels(t.id),open=lv.filter(x=>x<=L).length;
@@ -4079,11 +4090,14 @@ function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();c
 /* ---------- parents: the subjects and dictation languages of this child ---------- */
 function subjectsScreen(){header('Matières','#');const LL=['fr-FR','en-GB','zh-CN'].filter(l=>KEYS[l]);
  const draw=()=>{const subs=shown().filter(k=>SUBJECTS.includes(k)),langs=dLangs();
-  view().innerHTML=`<p class="note" style="text-align:left;margin:0">Les matières cochées apparaissent sur l'accueil. Retirer une matière n'efface rien : sa progression revient telle quelle si tu la remets.</p>
+  view().innerHTML=`<p class="sect">${tt("La langue de l'app")}</p><div class="chips">${Object.keys(UI_LANGS).map(l=>`<button class="chip" data-ui="${l}" aria-pressed="${l===UIL}">${UI_LANGS[l].flag} ${esc(UI_LANGS[l].name)}${UI_LANGS[l].sub?` <small>${esc(UI_LANGS[l].sub)}</small>`:''}${uiDone(l)?'':` <small>(${tt('en préparation')})</small>`}</button>`).join('')}</div>
+   <p class="note" style="text-align:left;margin:0">${tt("Les textes pas encore traduits restent en français. Les langues de la dictée ne changent pas.")}</p>
+   <p class="note" style="text-align:left;margin:0">Les matières cochées apparaissent sur l'accueil. Retirer une matière n'efface rien : sa progression revient telle quelle si tu la remets.</p>
    <p class="sect">Les matières</p><div class="chips">${SUBJECTS.map(k=>`<button class="chip" data-s="${k}" aria-pressed="${subs.includes(k)}">${SECTIONS[k][0]} ${esc(SECTIONS[k][1])}</button>`).join('')}</div>
    ${subs.includes('dictee')?`<p class="sect">Les langues de la dictée des nombres</p><div class="chips">${LL.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${langs.includes(l)}">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?` <small>${esc(LANGS[l].sub.split(' · ')[0])}</small>`:''}</button>`).join('')}</div>`:''}
    ${window.LECT?`<p class="sect">En essai, sur cet appareil seulement</p><div class="chips"><button class="chip" id="lectsw" aria-pressed="${LECT.on()}">📖 Lecture sans micro</button></div><p class="note" style="text-align:left;margin:0">Des exercices de lecture sans micro, sans monstre ni déblocage. Ils ne changent rien à sa progression.</p>`:''}`;
   view().querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;let n=subs.includes(k)?subs.filter(x=>x!==k):[...subs,k];if(!n.length)return;store.set('devoirs.subjects',SUBJECTS.filter(x=>n.includes(x)));sfx('pop');draw()});
+  view().querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{const l=b.dataset.ui;if(l===UIL)return;store.set('devoirs.lang',l);sfx('pop');setTimeout(()=>location.reload(),150)});
   const ls=$('lectsw');if(ls)ls.onclick=()=>{LECT.toggle();sfx('pop');draw()};
   view().querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const l=b.dataset.l;let n=langs.includes(l)?langs.filter(x=>x!==l):[...langs,l];if(!n.length)return;store.set('devoirs.langs',LL.filter(x=>n.includes(x)));sfx('pop');draw()})};
  draw()}
@@ -4131,7 +4145,7 @@ function backupsScreen(){header('Sauvegardes','#');
   <div class="row"><button class="btn big main" id="bksave">💾 Sauvegarder maintenant</button></div><div class="fb" id="bkfb"></div>
   <div class="cdpar" id="bklist"><p class="heard">Chargement des sauvegardes…</p></div>`;
  const fb=(ok,t)=>{$('bkfb').innerHTML=`<div class="say ${ok?'ok':'no'}">${esc(t)}</div>`};
- const draw=async()=>{try{const l=await bkList();$('bklist').innerHTML=l.length?l.slice(0,20).map(x=>`<div class="cdrow bkrow" data-p="${esc(x.path)}"><span><b>${esc(new Date(x.t).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</b><br><small>${esc(bkWhy(x.name))}</small><span class="bksum"></span></span><button class="btn" data-r>↩️ Restaurer</button></div>`).join(''):'<p class="heard">Pas encore de sauvegarde.</p>';
+ const draw=async()=>{try{const l=await bkList();$('bklist').innerHTML=l.length?l.slice(0,20).map(x=>`<div class="cdrow bkrow" data-p="${esc(x.path)}"><span><b>${esc(new Date(x.t).toLocaleString(UI_LOC,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</b><br><small>${esc(bkWhy(x.name))}</small><span class="bksum"></span></span><button class="btn" data-r>↩️ Restaurer</button></div>`).join(''):'<p class="heard">Pas encore de sauvegarde.</p>';
    $('bklist').querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{const row=b.closest('.bkrow'),p=row.dataset.p,sum=row.querySelector('.bksum');
     if(b.dataset.sure){b.disabled=true;b.textContent='Restauration…';try{await bkRestore(p)}catch(e){b.disabled=false;b.textContent='↩️ Restaurer';fb(false,e.message||'Vérifie la connexion.')}return}
     b.disabled=true;try{const f=await bkRead(p);sum.innerHTML=`<br><small>${bkSummary(f.data)}</small>`;b.dataset.sure=1;b.classList.add('del');b.textContent='Oui, restaurer'}catch(e){fb(false,e.message||'Vérifie la connexion.')}b.disabled=false})}
@@ -4144,9 +4158,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.59.0";
+const APP_RELEASE="4.60.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612210245";
+const APP_VERSION="202612210253";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

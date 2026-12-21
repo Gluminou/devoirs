@@ -1,0 +1,61 @@
+// Localisation check (Glums 2026-12-21: the app in English and Mandarin, one screen at a time).
+// Every text of the app goes through tt('French text'); i18n.js holds the translations, keyed by that French text.
+// Fails when:
+//   - tt() is called with anything but a written text (a variable or a `${…}` template can never be found in i18n.js);
+//   - a translation does not have the same {placeholders} as its French text;
+//   - i18n.js does not load.
+// Lists, without failing, the texts still to translate in each language and the translations no text uses any more.
+// Usage: node tools/check-i18n.mjs [--list]   (--list prints every missing text)
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const files = ['index.html', ...fs.readdirSync(root).filter(f => f.endsWith('.js') && !['i18n.js', 'geo.js', 'sync.js', 'updates.js'].includes(f)).sort()];
+const errors = [], keys = new Map();
+
+function readLiteral(s, i) { // s[i] is the opening quote; returns [text, index after the closing quote] or null
+  const q = s[i]; let out = '';
+  for (let j = i + 1; j < s.length; j++) {
+    const c = s[j];
+    if (c === '\\') { const n = s[++j]; out += n === 'n' ? '\n' : n === 't' ? '\t' : n; continue; }
+    if (q === '`' && c === '$' && s[j + 1] === '{') return null;
+    if (c === q) return [out, j + 1];
+    if (c === '\n' && q !== '`') return null;
+    out += c;
+  }
+  return null;
+}
+const lineOf = (s, i) => s.slice(0, i).split('\n').length;
+
+for (const f of files) {
+  const s = fs.readFileSync(path.join(root, f), 'utf8');
+  const re = /(?<![\w$.])tt\(\s*/g; let m;
+  while ((m = re.exec(s))) {
+    const i = m.index + m[0].length;
+    if (s[i] === ')') continue; // « tt() » in a comment
+    const lit = '\'"`'.includes(s[i]) ? readLiteral(s, i) : null;
+    const after = lit ? s.slice(lit[1]).match(/^\s*[,)]/) : null;
+    if (!lit || !after) { errors.push(`${f}:${lineOf(s, m.index)}: tt() needs a written French text as its first argument: ${s.slice(m.index, m.index + 60).split('\n')[0]}`); continue; }
+    if (!keys.has(lit[0])) keys.set(lit[0], `${f}:${lineOf(s, m.index)}`);
+  }
+}
+
+const win = {};
+try { vm.runInNewContext(fs.readFileSync(path.join(root, 'i18n.js'), 'utf8'), { window: win }); }
+catch (e) { errors.push('i18n.js does not load: ' + e.message); }
+const I = win.I18N || {};
+const ph = s => [...String(s).matchAll(/\{(\w+)\}/g)].map(x => x[1]).sort().join(',');
+const list = process.argv.includes('--list');
+console.log(`${keys.size} texts go through tt().`);
+for (const lang of ['en', 'zh']) {
+  const d = I[lang];
+  if (!d || typeof d !== 'object') { errors.push(`i18n.js: I18N.${lang} is missing`); continue; }
+  const missing = [...keys.keys()].filter(k => typeof d[k] !== 'string' || !d[k]);
+  const unused = Object.keys(d).filter(k => !keys.has(k));
+  for (const [k, v] of Object.entries(d)) if (keys.has(k) && typeof v === 'string' && ph(k) !== ph(v)) errors.push(`i18n.js ${lang}: « ${v} » must have the placeholders of « ${k} » (${ph(k) || 'none'})`);
+  console.log(`${lang}: ${keys.size - missing.length} of ${keys.size} translated${missing.length ? `, ${missing.length} still in French` : ''}${unused.length ? `, ${unused.length} no longer used` : ''}.`);
+  if (list) for (const k of missing) console.log(`  ${keys.get(k)}  ${k}`);
+  for (const k of unused) console.log(`  (${lang}, no longer used) ${k}`);
+}
+if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
