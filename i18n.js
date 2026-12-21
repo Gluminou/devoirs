@@ -1797,7 +1797,22 @@ window.I18N={
   "Minuteur de séance":"Session timer",
   "Après ce temps passé dans l'app, Gribouille propose une pause. Il ne coupe jamais un combat en cours.":"After this much time in the app, Scribble suggests a break. He never stops a fight in the middle.",
   "{n} min":"{n} min",
-  "Désactivé":"Off"
+  "Désactivé":"Off",
+ "Les enfants":"Children",
+ "Juste avant de retirer un enfant":"Just before removing a child",
+ "Nouvel enfant":"New child",
+ "Enfant {n}":"Child {n}",
+ "Qui joue ?":"Who's playing?",
+ "Changer de joueur":"Change player",
+ "Chaque enfant a sa propre progression, ses récompenses et ses réglages. Quand il y a plusieurs enfants, l'app demande qui joue à chaque ouverture.":"Each child has their own progress, rewards and settings. When there are several children, the app asks who is playing each time it opens.",
+ "Joue en ce moment":"Playing now",
+ "Jouer":"Play",
+ "Retirer":"Remove",
+ "Retirer {name} et toute sa progression ? Une sauvegarde de toute la famille est faite juste avant.":"Remove {name} and all their progress? A backup of the whole family is made just before.",
+ "Oui, retirer":"Yes, remove",
+ "Ajouter un enfant":"Add a child",
+ "Retrait en cours…":"Removing…",
+ "Sauvegarde impossible, rien n'a été retiré : {m}":"Backup failed, nothing was removed: {m}"
  },
  zh:{
   "La langue de l'app":"应用语言",
@@ -3565,7 +3580,22 @@ window.I18N={
   "Minuteur de séance":"学习计时器",
   "Après ce temps passé dans l'app, Gribouille propose une pause. Il ne coupe jamais un combat en cours.":"在应用里玩了这么久以后，涂涂会提醒休息。正在进行的战斗不会被打断。",
   "{n} min":"{n} 分钟",
-  "Désactivé":"关闭"
+  "Désactivé":"关闭",
+  "Les enfants":"孩子们",
+  "Juste avant de retirer un enfant":"移除孩子之前",
+  "Nouvel enfant":"新孩子",
+  "Enfant {n}":"孩子{n}",
+  "Qui joue ?":"谁来玩？",
+  "Changer de joueur":"换一个玩家",
+  "Chaque enfant a sa propre progression, ses récompenses et ses réglages. Quand il y a plusieurs enfants, l'app demande qui joue à chaque ouverture.":"每个孩子都有自己的进度、奖励和设置。有几个孩子时，每次打开应用都会问谁来玩。",
+  "Joue en ce moment":"正在玩",
+  "Jouer":"玩",
+  "Retirer":"移除",
+  "Retirer {name} et toute sa progression ? Une sauvegarde de toute la famille est faite juste avant.":"移除{name}和全部进度吗？移除之前会先备份全家的数据。",
+  "Oui, retirer":"是的，移除",
+  "Ajouter un enfant":"添加孩子",
+  "Retrait en cours…":"正在移除…",
+  "Sauvegarde impossible, rien n'a été retiré : {m}":"无法备份，什么都没有移除：{m}"
  }
 };
 // Place names by geo.js id (4.82): [name, with its article, « of » form, plural verb (1), capital]. French comes from

@@ -149,7 +149,7 @@ function sendHomework(){header(tt('Envoyer des devoirs'),'#');
    this tab (sessionStorage, never synced), so a parent going through several pages answers once. Wrong answer: another
    question. The question is never read aloud. */
 const PGATE_K='mm.pgate',PGATE_T=15*60e3;
-const PARENT_PAGES=['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','admin'];
+const PARENT_PAGES=['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','admin','enfants'];
 function pgateOk(){try{return Date.now()-(+sessionStorage.getItem(PGATE_K)||0)<PGATE_T}catch(e){return false}}
 function pgateAsk(then,cancel){
  if(pgateOk())return then();

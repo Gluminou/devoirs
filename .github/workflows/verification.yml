@@ -77,6 +77,11 @@ jobs:
       - name: Le profil d'essai ne touche pas à sa progression
         run: node tools/check-sandbox.mjs
 
+      # Plusieurs enfants (PAR-02, 21 décembre 2026) : chaque enfant a ses propres clés, la progression de Chloé ne bouge
+      # jamais, et « Qui joue ? » ne s'affiche que pour une famille de plusieurs enfants.
+      - name: Un autre enfant ne touche pas à sa progression
+        run: node tools/check-enfants.mjs
+
       # Journal d'usage, étape 1 (Glums, 21 décembre 2026) : les événements restent sur l'appareil, anonymes, limités à
       # la liste TRACK ; rien n'est envoyé, rien n'est écrit dans les clés synchronisées.
       - name: Le journal d'usage reste anonyme et local

@@ -21,7 +21,7 @@ function languageScreen(){header(tt('Choix de la langue'),'#');
    restore. « Restaurer » puts a backup back in one gesture (and a confirmation): the keys are written as this device's
    own changes, so the sync sends them, and the removals, to the other devices. devoirs.reset stays as it is. */
 const BK_DIR='backups',BK_GAP=6*3600e3;
-const BK_WHY={auto:tt('Automatique (nouvelle version)'),manuel:tt('Faite à la main'),'avant-restauration':tt('Juste avant une restauration')};
+const BK_WHY={auto:tt('Automatique (nouvelle version)'),manuel:tt('Faite à la main'),'avant-restauration':tt('Juste avant une restauration'),'avant-retrait-enfant':tt('Juste avant de retirer un enfant')};
 const bkRepo=()=>window.appSync?appSync.repo:'Gluminou/devoirs-data';
 const bkSnap=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('devoirs.')===0)o[k]=localStorage.getItem(k)}return o};
 function bkTime(name){const m=String(name).match(/^(\d{4})-(\d\d)-(\d\d)-(\d\d)(\d\d)(\d\d)?/);return m?Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)):0}
