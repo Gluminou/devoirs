@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.89.0",
+    "date": "2026-12-21",
+    "notes": [
+      "Préparation du mandarin : tous les textes de l'app traduits (géographie, album, lecture, Espace parents), noms des lieux en chinois"
+    ]
+  },
+  {
     "version": "4.88.0",
     "date": "2026-12-21",
     "notes": [

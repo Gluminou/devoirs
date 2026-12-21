@@ -34,3 +34,10 @@
 来量 = lái liáng
 单位量 = dān wèi liáng
 时候 = shí hou
+升得 = shēng de
+都会 = dōu huì
+长针 = cháng zhēn
+长的 = cháng de
+边长 = biān cháng
+[长] = cháng
+都柏林 = dū bó lín
