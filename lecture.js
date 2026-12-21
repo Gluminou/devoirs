@@ -8,9 +8,9 @@
    Each language is a pack (PACKS): its steps, its words with a picture, how a word and a sentence are drawn, the
    sentences to put back in order. Reading content is written per language, never translated; the interface texts
    go through tt().
-   - French: the order of the sounds of her manual (Calimots, content.json > reading). A word opens at the first step
+   - French: the order of the official CP guide (Éducation nationale). A word opens at the first step
      where every sound it needs is known (graphemes(): silent letters [like this] and doubled consonants are free).
-     Sentences to put in order come from the manual pages of that step, so they stay in the private content.
+     A sentence to put in order opens at the step where all its words can be read.
    - English (Glums chose Letters and Sounds): phase 2, 3, 4 then 5, set by set; each word is listed at the step where
      it becomes decodable, tricky words (the, was, said...) are read as wholes, as at school.
    - Mandarin (Glums chose pictographs first, then her first words): small groups of simplified characters; pinyin
@@ -20,46 +20,48 @@
 const plainW=w=>String(w).replace(/[·\[\]]/g,'');
 
 /* ---------- French ---------- */
+// The order of the official guide « Pour enseigner la lecture et l'écriture au CP » (Éducation nationale, focus
+// « Un exemple de progression dans l'étude des correspondances graphèmes-phonèmes », periods 1 to 5): the app is sold,
+// so it follows no manual (Glums 21 December). Vowels come with l and r so that the first level has words to read.
 const FR_STEPS=[
- {n:'les voyelles, l et r',g:['a','e','i','o','u','é','l','r']},
- {n:'les sons f et m',g:['f','m']},
+ {n:'les voyelles, l et r',g:['a','é','i','o','u','l','r']},
+ {n:'les sons f et j',g:['f','j']},
  {n:'le son ou',g:['ou']},
- {n:'le son v',g:['v']},
- {n:'le son ch',g:['ch']},
- {n:'le son j',g:['j']},
- {n:'le son s',g:['s']},
- {n:'le son n',g:['n']},
- {n:'le son p',g:['p']},
- {n:'le son t',g:['t']},
- {n:'le son b',g:['b']},
- {n:'les sons on et om',g:['on']},
- {n:'les sons c et k',g:['c']},
- {n:'le son au',g:['au']},
- // Calimots units 3 to 5 (programmation sent by Glums 21 December): one level per week of the manual
- {n:'les sons z et d',g:['z','d']},
- {n:'an, am, en, em',g:['an']},
- {n:'fl, bl, fr, br…',g:['Cl']},
+ {n:'e et eu',g:['e','eu']},
+ {n:'fl, fr, bl, cl…',g:['Cl']},
+ {n:'les sons v et ch',g:['v','ch']},
+ {n:'les sons p et t',g:['p','t']},
+ {n:'les sons b et d',g:['b','d']},
  {n:'révision : b, d, p, q',g:[]},
- {n:'les sons g et gu',g:['g']},
+ {n:'les sons m et n',g:['m','n']},
+ {n:'les sons gn et z',g:['gn','z']},
+ {n:'s, ss et s qui fait z',g:['s']},
+ {n:'révision',g:[]},
+ {n:'c, k et qu',g:['c']},
+ {n:'g et gu',g:['g']},
+ {n:'an, am, en, em',g:['an']},
+ {n:'on, om et un',g:['on','un']},
  {n:'in, im, ain, ein',g:['in']},
- {n:'er et ez',g:['er']},
- {n:'è, ê, ai, ei, et',g:['è']},
- {n:'ph, eu et œu',g:['ph','eu']},
- {n:'oi, ent à la fin',g:['oi','ent']},
- {n:'le son oin',g:['oin']},
+ {n:'oi et oin',g:['oi','oin']},
+ {n:'au et eau',g:['au']},
+ {n:'è, ê, ai, ei, ent muet',g:['è','ent']},
+ {n:'révision',g:[]},
+ {n:'elle, esse, ette, er, ec',g:['èc']},
+ {n:'er, ez, et à la fin',g:['er']},
+ {n:'ph et h',g:['ph','h']},
  {n:'c et ç qui font s',g:['ç']},
  {n:'g et ge qui font j',g:['gj']},
- {n:'le son gn',g:['gn']},
- {n:'ette, elle, el, er, ec',g:['èc']},
- {n:'ion, ier, ien, ti',g:['yod','tion']},
- {n:'oy, ay, uy, ill',g:['ay','ill']},
- {n:'ail, eil, euil',g:['ail']},
- {n:'aille, eille, euille, un',g:['aill','un','yn']},
- {n:'les sons x et w',g:['x','w']},
+ {n:'i qui fait y : ciel, ien',g:['yod']},
+ {n:'le son x',g:['x']},
+ {n:'révision : in, ain, ein, yn',g:['yn']},
+ {n:'tion',g:['tion']},
+ {n:'ay, oy, uy, ail, eil',g:['ay','ail']},
+ {n:'ill, aille, eille',g:['ill','aill']},
+ {n:'le son w',g:['w']},
  {n:'révision',g:[]}];
 const FR_KNOWN=FR_STEPS.map((_,k)=>new Set(FR_STEPS.slice(0,k+1).flatMap(s=>s.g)));
 const VOW='aeiouyéèêëâàîïôûùœ';
-/* The sounds a word needs, in the manual's terms. A silent letter [like this] costs nothing but still counts as what
+/* The sounds a word needs. A silent letter [like this] costs nothing but still counts as what
    follows (ba·nan[e]: no « an »; ro·s[e]: s between vowels is z); a syllable dot stops a digraph (li·on is not « ion »).
    'Cl' marks two consonants read together (fl, br, tr…); 'èc' is e read è before two consonants or a last one (sel, ette). */
 function graphemes(w){
@@ -316,16 +318,12 @@ box[e]|🥊|f|
 sa·xo·phon[e]|🎷|m|
 ki·wi|🥝|m|
 wa·gon|🚃|m|s`.split('\n').map(l=>{const[w,e,g,r]=l.split('|');return{w,e,g,a:r==='a',s:r==='s',k:frStep(w),p:plainW(w)}});
-/* The sentences of the manual: the step of a page is the sound it teaches; a page with no number takes the step
-   of the numbered pages of its week. A new page beyond the last step goes to the last step. */
-const PAGE_STEP=[[20,0],[22,1],[25,2],[26,3],[27,4],[28,5],[29,6],[30,7],[31,8],[33,9],[34,10],[35,11],[37,12],[39,13],
- [41,14],[43,15],[45,16],[47,17],[49,18],[51,19],[53,20],[55,21],[57,22],[59,23],[61,24],[63,25],[65,26],[67,27],[69,28],[71,29],[73,30],[75,31],[77,32],[79,33],[80,34]];
-function pageStep(L,all){if(L.page){const e=PAGE_STEP.find(([p])=>L.page<=p);return e?e[1]:FR_STEPS.length-1}
- if(L.week!=null){const s=all.filter(x=>x.page&&x.week===L.week).map(x=>pageStep(x,all));if(s.length)return Math.max(...s)}return Infinity}
+/* Sentences from the private content (content.json > reading), if any: each opens at the step where every word
+   can be read, like the app's own sentences (no manual page order since the official order, 21 December). */
 function frSentences(){const all=(typeof C!=='undefined'&&C&&C.reading)||[],out=[],seen=new Set();
- all.filter(L=>(L.lang||'fr-FR').startsWith('fr')).forEach(L=>{const k=pageStep(L,all);if(!isFinite(k))return;
+ all.filter(L=>(L.lang||'fr-FR').startsWith('fr')).forEach(L=>{
   (L.sections||[]).filter(s=>s.kind==='phrases'||s.kind==='texte').forEach(s=>s.items.forEach(t=>String(t).split(/(?<=[.!?])\s+/).forEach(x=>{
-   x=x.trim();const key=plainW(x);
+   x=x.trim();const key=plainW(x),k=frSentStep(x);if(!isFinite(k))return;
    // a lone ! or ? (French spacing) stays with the word before it, so it never becomes a tile of its own
    const w=x.split(/\s+/).reduce((a,t)=>{if(/^[!?.,]+$/.test(t)&&a.length)a[a.length-1]+='\u00a0'+t;else a.push(t);return a},[]);
    // Glums (4.69): « Il lit, Kali ? » or « Et Kali, lui, rit. » were hard to rebuild:
@@ -335,11 +333,10 @@ function frSentences(){const all=(typeof C!=='undefined'&&C&&C.reading)||[],out=
  FR_OWN.forEach(x=>{if(!seen.has(x.p)){seen.add(x.p);out.push(x)}});
  return out}
 /* Sentences written for the app (Glums 4.70: natural, one order only, no comma): each opens at the step where
-   every word can be read, the little words of the chenille des mots outils and the manual's names aside. */
-// The mots outils of the manual's chenille, read as wholes from the step of their week; c, l, d, j, qu are elisions (c'est, l'île).
+   every word can be read, the little words read as wholes and the characters' names aside. */
+// Little words read as wholes from the start; the others open when they can be read; c, l, d, j, qu are elisions (c'est, l'île).
 const FR_TOOLS=new Map([...['à','là','est','un','une','il','y','a','elle','sur','et','dans','avec',"c'est",'c','le','la','les','des','l','j'].map(w=>[w,0]),
- ['en',3],['son',3],['de',3],['d',3],['chez',4],['mais',5],['trop',7],['mon',7],['non',9],['bien',10],['ce',10],['très',12],['rien',13],['qu',12],
- ['quelle',15],['ces',15],['tes',17],['quelques',18],['quel',18],['être',19],['ses',19],['mes',20],['cet',21],['leur',22]]);
+ ...['en','son','de','d','chez','mais','trop','mon','non','bien','ce','très','rien','qu','quelle','ces','tes','quelques','quel','être','ses','mes','cet','leur'].map(w=>[w,frStep(w)])]);
 const FR_NAMES=new Set(['lola','amine','kali','léo','mamie','papa','julie','nina','tonton','tatie']);
 const frSentStep=x=>Math.max(0,...x.replace(/[.!?]/g,'').split(/\s+/).flatMap(t=>t.split(/['’]/)).map(t=>t.toLowerCase()).filter(t=>t&&!FR_NAMES.has(plainW(t))).map(t=>FR_TOOLS.has(plainW(t))?FR_TOOLS.get(plainW(t)):frStep(t)));
 const FR_OWN=`Lo·la est là.|Il y a un ra[t].|Lo·la a un li[t].|Le ra[t] est sur le li[t].|Lo·la ri[t] a·vec A·min[e].|Le ra[t] est dans la ru[e].
@@ -378,10 +375,11 @@ L'a·beill[e] est sur la fleur.|La feuill[e] tom·b[e] de l'ar·br[e].|Lo·la a 
 Le ta·xi est dans la ru[e].|Le wa·gon est der·riè·r[e] le train.|Pa·pa jou[e] du sa·xo·phon[e].|Lo·la man·g[e] un ki·wi.`
  .split(/[|\n]/).map(x=>({w:x.split(' ').map(t=>({t})),k:frSentStep(x),p:plainW(x)})).filter(x=>isFinite(x.k));
 // « sur » is a word of the chenille des mots outils (read from the start); « sous » needs s and ou.
+const FR_SOUS=frStep('sous');
 const frDet=(x,cap)=>{const v=/^[aeiouyéâîô]/i.test(x.w.replace(/^\[h\]/,''))?"l'":x.g==='f'?'la ':'le ';return cap?v[0].toUpperCase()+v.slice(1):v};
 const FR={code:'fr-FR',steps:FR_STEPS,words:FR_WORDS,sp:' ',
  word:x=>sylHTML(x.w),tok:t=>sylHTML(t.t),plain:t=>plainW(t),
- rels:k=>k>=6?['on','under']:['on'],
+ rels:k=>k>=FR_SOUS?['on','under']:['on'],
  sent:(a,rel,b)=>(frDet(a,1)+a.w+' est '+(rel==='on'?'sur':'sous')+' '+frDet(b)+b.w+'.').split(' ').map(t=>({t})),
  sentences:frSentences};
 
@@ -779,7 +777,7 @@ function menu(){css();migrate();const pk=P(),L=langs(),lang=pk.code;
   d.innerHTML=L.map(l=>`<button class="chip" data-lang="${l}" aria-pressed="${l===lang}">${langName(l)}${cdOf('lecture',l)?' 😴':''}</button>`).join('');
   const r=v.querySelector('.exrule');v.insertBefore(d,r?r.nextSibling:v.firstChild)}
  const n=document.createElement('p');n.className='note';
- n.textContent=pk===FR?tt('Les niveaux suivent l\'ordre des sons du manuel Calimots.'):pk===EN?tt('Les niveaux suivent l\'ordre Letters and Sounds de l\'école anglaise.'):tt('Les niveaux commencent par les caractères qui ressemblent à ce qu\'ils dessinent. Le pinyin aide au début, puis le caractère reste seul.');
+ n.textContent=pk===FR?tt('Les niveaux suivent la progression du guide officiel du CP (Éducation nationale).'):pk===EN?tt('Les niveaux suivent l\'ordre Letters and Sounds de l\'école anglaise.'):tt('Les niveaux commencent par les caractères qui ressemblent à ce qu\'ils dessinent. Le pinyin aide au début, puis le caractère reste seul.');
  v.appendChild(n);
  v.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{P1(b.dataset.lang);sfx('pop');menu()})}
 
@@ -908,7 +906,7 @@ const MON=['Pagelot','Gribouillon','Marque-Pou','Encrinou','Plumichon','Croque-P
  'Lunettor','Fabulo','Pantouflard','Ogrelet','Loupiot','Citrouillard','Lanterno','Reine Bavarde','Dragonnet des Contes','Miroiro','Haricouille','Sorcinette',
  'Trollivre',"Pain d'Épicier",'Grenouillot','Chat Bottard','Pantin Menteur','Grand Méchant Lourd','Licornette',"Génie de l'Encrier",'Tapis Volard','Plumassier','Capitaine Chapitre','Géant Grimoire',
  'Fée Rature','Bouquinosaure','Sphinx Devinette','Kraken des Pages','Roi Grimoire','Dame Dictionnaire','Chimère Conteuse','Phénix Plume',"Golem d'Encre",'Hydre Bavarde','Dragon Bibliothécaire','Empereur des Histoires'];
-window.LECT={route,sayAll,phraseBank,PACKS,graphemes,frSentences,build,firstStep,pageStep,langs,levels,trialQs,playTrial,testQs,makeQ,MON,
+window.LECT={route,sayAll,phraseBank,PACKS,graphemes,frSentences,build,firstStep,langs,levels,trialQs,playTrial,testQs,makeQ,MON,
  lastOf:l=>PACKS[l]?lastOf(PACKS[l]):0,exLabel:(l,id)=>{const e=EX.find(x=>x.id===id);return e?[e.icon,e.title()+(langs().length>1&&LANGS[l]?' '+LANGS[l].flag:'')]:['📖',id]},
  has:(l,id)=>!!PACKS[l]&&exOf(PACKS[l]).some(e=>e.id===id)};
 })();
