@@ -1,0 +1,113 @@
+/* ---------- Mon personnage: her look, her outfits, the monsters she beat ---------- */
+const heroName=()=>String(store.get('devoirs.name','')||'').trim().slice(0,24);
+// Which victory brings a ladder entry ("F1" -> 15), to tell her when a locked familiar or theme comes.
+const atWin=(e,c)=>ladderOf(c).indexOf(e)+1;
+// the victory that brings the next familiar (F) or theme (T) of a category, still to win (0: none left)
+const nextAt=(c,k)=>{const v=wins(c);const i=ladderOf(c).findIndex((e,j)=>e[0]===k&&j>=v);return i<0?0:i+1};
+// Familiars and themes, as boxes: what she has first, then what is still hidden (padlock), in the order she will win them.
+const orderPicks=l=>l.sort((x,y)=>(y.own-x.own)||(x.n-y.n)).map(x=>x.h).join('');
+const pickCats=()=>Object.keys(CATS).filter(isShown);
+function petPicks(){const mine=myPets(),cur=myPet(),l=[];
+ pickCats().filter(c=>PETS[c]).forEach(c=>PETS[c].forEach((p,i)=>{const m=mine.find(x=>x.cat===c&&x.i===i),n=atWin('F'+i,c),nx=!m&&n===wins(c)+1;
+  l.push({own:m?1:0,n,h:m?`<button class="pick" data-pet="${c}:${i}" aria-pressed="${!!cur&&cur.cat===c&&cur.i===i}"><span class="pimg">${petPicture(c,i,m.stage)}</span><b>${esc(p.short)}</b><small>${CATS[c].icon} ${m.stage>1?tt('a grandi !'):esc(CATS[c].name)}</small></button>`
+   :nx?`<button class="pick locked next" data-go="#${c}/test" aria-label="${tt('Combattre pour le gagner')}"><span class="pimg">${petPicture(c,i,1)}${lockBadge(1)}</span><b>???</b><small>${CATS[c].icon} ${tt('monstre {n}',{n})}</small></button>`
+   :`<div class="pick locked"><span class="pimg">${petPicture(c,i,1)}${lockBadge(0)}</span><b>???</b><small>${CATS[c].icon} ${tt('monstre {n}',{n})}</small></div>`})}));
+ return `<button class="pick" data-pet="" aria-pressed="${!cur}"><span class="pimg"><span class="none">—</span></span><b>${tt('Aucun')}</b><small>&nbsp;</small></button>`+orderPicks(l)}
+function themePicks(){const cur=themeRef(),l=[];
+ pickCats().filter(c=>THEMES[c]).forEach(c=>THEMES[c].forEach((t,i)=>{const own=gearState(c).themes.includes(i),n=atWin('T'+i,c),nx=!own&&n===wins(c)+1;
+  l.push({own:own?1:0,n,h:own?`<button class="pick" data-th="${c}:${i}" aria-pressed="${!!cur&&cur.cat===c&&cur.i===i}">${themeSwatch(c,i)}<b>${esc(t.name)}</b><small>${CATS[c].icon} ${esc(CATS[c].name)}</small></button>`
+  :nx?`<button class="pick locked next" data-go="#${c}/test" aria-label="${tt('Combattre pour le gagner')}"><span class="tswbox">${themeSwatch(c,i)}${lockBadge(1)}</span><b>???</b><small>${CATS[c].icon} ${tt('monstre {n}',{n})}</small></button>`
+  :`<div class="pick locked"><span class="tswbox">${themeSwatch(c,i)}${lockBadge(0)}</span><b>???</b><small>${CATS[c].icon} ${tt('monstre {n}',{n})}</small></div>`})}));
+ return `<button class="pick" data-th="" aria-pressed="${!cur}"><span class="tsw plain"></span><b>${tt('Classique')}</b><small>&nbsp;</small></button>`+orderPicks(l)}
+const pickPet=v=>{track('familier_choisi',v?{c:v.split(':')[0],i:+v.split(':')[1]}:{});store.set('devoirs.pet',v?{cat:v.split(':')[0],i:+v.split(':')[1]}:false);companionCat=undefined;companion('')};
+const pickTheme=v=>{track('theme_choisi',v?{c:v.split(':')[0],i:+v.split(':')[1]}:{});store.set('devoirs.theme',v?{cat:v.split(':')[0],i:+v.split(':')[1]}:false);applyTheme()};
+function persoScreen(){header(heroName()||tt('Mon personnage'),'#');let a=avatar();
+ const save=()=>{store.set('devoirs.avatar',a);companionCat=undefined;companion('')};
+ const cats=pickCats;
+ const row=(k,title,swatch)=>`<p class="sect">${title}</p><div class="chips">${AV_OPT[k].map(([v,l])=>`<button class="chip${swatch?' sw':''}" data-k="${k}" data-v="${v}" aria-pressed="${a[k]===v}" ${swatch?`style="--c:${v}" aria-label="${l||tt('couleur')}"`:''}>${swatch?'':esc(l)}</button>`).join('')}</div>`;
+ const draw=()=>{const made=!!store.get('devoirs.avatar',null);
+  view().innerHTML=`<div class="cathero"><div class="mascot m-idle" id="bigme">${avatarSVG('',0,a)}</div>${made?'':`<p class="catline">${tt("Crée ton personnage : c'est toi qui combats les monstres !")}</p>`}</div>
+   <div class="nameline"><input id="pname" maxlength="24" value="${esc(heroName())}" placeholder="${tt('Son nom')}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="${tt('Le nom de ton personnage')}"><small>${tt('Le nom de ton personnage')}</small></div>
+   ${row('genre',tt('Je suis'))}${row('hair',tt('Ma coiffure'))}${row('hairColor',tt('Mes cheveux'),1)}${row('skin',tt('Ma peau'),1)}${row('outfit',tt('Ma tenue'),1)}
+   <p class="sect">${shortsOn()?'👕':'👗'} ${tt('Mes tenues')}</p><div class="looks">${cats().map(c=>`<button class="look" data-go="#${c}"><div class="mascot m-idle">${avatarSVG(c,null,a)}</div><b>${esc(cap(heroOf(c)))}</b><small>${CATS[c].icon} ${esc(CATS[c].name)}</small></button>`).join('')}</div>`;
+  const inp=$('pname');inp.addEventListener('input',()=>{const n=inp.value.trim();store.set('devoirs.name',n);$('title').textContent=n||tt('Mon personnage')});
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur()});
+  view().querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{avPick(a,b.dataset.k,b.dataset.v);save();sfx('pop');draw();mascot('happy')});
+  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  // the other hairstyles are painted ahead, in the background, so the first tap on one is quick (new look)
+  if(newLook())avatarSVG('',0,a,{warm:1});
+  fitPerso();document.fonts&&document.fonts.ready.then(()=>setTimeout(fitPerso,0))};
+ draw()}
+/* ---------- Mes familiers, Mes thèmes, Mon bestiaire (home tiles since 4.40, Glums): what she has, and what is still
+   to win under a padlock (open for what her next victory brings: a tap goes to that fight) ---------- */
+function petsScreen(){header(tt('Mes familiers'),'#');
+ const draw=()=>{const n=myPets().length,all=pickCats().reduce((t,c)=>t+(PETS[c]||[]).length,0);
+  view().innerHTML=`<div class="pagehero"><div class="mascot m-idle" id="bigme">${avatarSVG('')}</div></div>
+   <p class="pageline">${n?(n>1?tt("{n} familiers sur {all} · touche-en un pour qu'il t'accompagne",{n,all}):tt("{n} familier sur {all} · touche-en un pour qu'il t'accompagne",{n,all})):tt('Bats des monstres pour gagner ton premier familier !')}</p>
+   <div class="picks full">${petPicks()}</div>`;
+  view().querySelectorAll('[data-pet]').forEach(b=>b.onclick=()=>{pickPet(b.dataset.pet);sfx('pop');draw();mascot('party')});
+  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  fitPerso();document.fonts&&document.fonts.ready.then(()=>setTimeout(fitPerso,0))};
+ draw()}
+function themesScreen(){header(tt('Mes thèmes'),'#');
+ const draw=()=>{const n=pickCats().reduce((t,c)=>t+(THEMES[c]?gearState(c).themes.length:0),0),all=pickCats().reduce((t,c)=>t+(THEMES[c]||[]).length,0);
+  view().innerHTML=`<p class="pageline">${n?(n>1?tt("{n} thèmes sur {all} · touche-en un pour changer tout l'écran",{n,all}):tt("{n} thème sur {all} · touche-en un pour changer tout l'écran",{n,all})):tt('Bats des monstres pour gagner ton premier thème !')}</p>
+   <div class="picks full thg">${themePicks()}</div>`;
+  view().querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{pickTheme(b.dataset.th);sfx('swish');draw()});
+  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  fitPerso();document.fonts&&document.fonts.ready.then(()=>setTimeout(fitPerso,0))};
+ draw()}
+// one category at a time (tabs), every monster of its ladder: beaten ones in colour with their name
+function bestiaryScreen(cat){header(tt('Mon bestiaire'),'#');const cats=pickCats().filter(c=>CATS[c]);
+ if(!cats.includes(cat))cat=store.get('devoirs-local.best',cats[0]);if(!cats.includes(cat))cat=cats[0];store.set('devoirs-local.best',cat);
+ const grid=(lang)=>{const v=lang?level(cat,lang):wins(cat),n=Math.max(LADDER.length,v+1);
+  return `<div class="mgrid">${Array.from({length:n},(_,L)=>L<v?`<div class="ms got"><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`:monsterBox(L,v,cat,lang,1)).join('')}</div>`};
+ const v=wins(cat);
+ view().innerHTML=`<div class="besttabs">${cats.map(c=>`<button class="chip" data-go="#bestiaire/${c}" aria-pressed="${c===cat}">${CATS[c].icon} ${esc(CATS[c].name)}</button>`).join('')}</div>
+  <p class="pageline">${pl(v,tt('{n} monstre battu',{n:v}),tt('{n} monstres battus',{n:v}))}</p>
+  ${langCat(cat)?catLangs(cat).map(l=>{const n=level(cat,l);return `<p class="mlang">${langRow(cat,l)} · ${n>1?tt('{n} battus',{n}):tt('{n} battu',{n})}</p>${grid(l)}`}).join(''):grid()}`;
+ icoify(view());
+ view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
+// One line per text in each box (Glums): same letter size for every box of a row, as big as fits.
+function fitPerso(){view().querySelectorAll('.picks.two,.picks.full,.looks').forEach(g=>{
+ const B=[...g.querySelectorAll('b')],S=[...g.querySelectorAll('small')],over=l=>l.some(e=>e.scrollWidth>e.clientWidth+.5);
+ const fit=(els,k,max,min)=>{let z=max;g.style.setProperty(k,z+'px');while(z>min&&over(els))g.style.setProperty(k,(--z)+'px')};
+ if(g.classList.contains('two')){g.style.setProperty('--pb','14px');g.style.setProperty('--ps','12px');g.style.setProperty('--cw','108px');
+  const need=Math.max(...B.map(e=>e.scrollWidth),...S.map(e=>e.scrollWidth))+12;g.style.setProperty('--cw',Math.min(160,Math.max(108,need))+'px');
+  fit(B,'--pb',14,11);fit(S,'--ps',12,10)}
+ else if(g.classList.contains('full')){fit(B,'--pb',15,10);fit(S,'--ps',12,9)}
+ else{fit(B,'--pb',17,11);fit(S,'--ps',14,9)}})}
+window.addEventListener('resize',()=>{if(!['#perso','#familiers','#themes','#garderobe'].includes(location.hash))return;clearTimeout(fitPerso._t);fitPerso._t=setTimeout(fitPerso,120)});
+
+/* ---------- Ma garde-robe: she dresses her own character ---------- */
+// A picture of one thing, cropped to its drawing (things are drawn where they sit on her body).
+// Glums 03:44: the wardrobe shows the item on its own (the 4.32 crops of her wearing it confused Chloé), so the drawings stay
+// the items drawn alone by AI (NL.wear, art/item), else the code drawings.
+function wearPicture(x,locked){const nw=newLook()&&NL.wear&&NL.wear(x.c,x.s,x.j,x.g,avatar().body);if(nw)return `<svg viewBox="0 0 100 100" class="itm" aria-hidden="true">${x.g?`<defs>${GOLD_DEF}</defs>`:''}${nw}</svg>`;
+ const a=avatar(),d=x.s==='robe'?robeSVG(ROBES[x.c][x.j][1]):x.s==='shoes'?shoeSVG(SHOES[x.c][x.j][1],a.skin):x.g?`<g filter="url(#goldf)">${eqd(x.c,x.j,2)}</g>`:eqd(x.c,x.j,2);
+ return `<svg viewBox="0 0 120 160" class="itm fitbox" aria-hidden="true">${x.g?`<defs>${GOLD_DEF}</defs>`:''}<g class="fit">${d}</g></svg>`}
+function fitBoxes(root){root.querySelectorAll('svg.fitbox').forEach(sv=>{try{const b=sv.querySelector('g.fit').getBBox(),m=Math.max(b.width,b.height)*.12+2,w=Math.max(b.width,b.height)+2*m;
+ sv.setAttribute('viewBox',`${b.x+b.width/2-w/2} ${b.y+b.height/2-w/2} ${w} ${w}`)}catch(e){}})}
+const wearName=x=>(n=>x.g?tt('{n} en or',{n}):n)(x.s==='robe'?robeName(x.c,x.j):x.s==='shoes'?shoeName(x.c,x.j):itemName(x.c,x.j));
+function wardrobeScreen(){header(tt('Ma garde-robe'),'#');
+ const o={};Object.entries(myOutfit()).forEach(([k,x])=>o[k]=outfitId(x));
+ const save=()=>{store.set('devoirs.outfit',o);companionCat=undefined;companion('')};
+ const draw=()=>{const have=wardrobe(),cur=myOutfit(),n=Object.keys(cur).length;
+  // what she has not won yet, as silhouettes with the monster that brings it and a padlock; the next one in each category has an open padlock and leads to the test
+  const locked=[];Object.keys(EQUIP).filter(isShown).forEach(c=>{const st=gearState(c),nx=wins(c)+1,nr=nx,nc=nx; // open padlock: what her very next victory there brings
+   EQUIP[c].forEach((_,j)=>{if(!st.acc.includes(j)){const n=atWin('A'+j,c);if(n)locked.push({s:slotOf(c,j),c,j,g:0,n,next:n===nx})}});
+   (ROBES[c]||[]).forEach((_,j)=>{if(!st.robes.includes(j)){const n=atWin('R'+j,c);if(n)locked.push({s:'robe',c,j,g:0,n,next:n===nr})}});
+   (SHOES[c]||[]).forEach((_,j)=>{if(!st.shoes.includes(j)){const n=atWin('C'+j,c);if(n)locked.push({s:'shoes',c,j,g:0,n,next:n===nc})}})});
+  locked.sort((a,b)=>a.n-b.n);
+  view().innerHTML=`<div class="wrd"><div class="wrdme"><div class="mascot m-idle" id="bigme">${avatarSVG('')}</div></div><div class="wrdlist">
+   ${OUTFIT_SLOTS.map(([sl,label])=>{if(sl==='robe'&&shortsOn())label=tt('Mon ensemble');const l=have.filter(x=>x.s===sl),lk=locked.filter(x=>x.s===sl);if(!l.length&&!lk.length)return '';
+    return `<p class="sect">${label}</p><div class="picks full wr">${l.map(x=>`<button class="pick wpick" data-w="${sl}|${outfitId(x)}" aria-pressed="${o[sl]===outfitId(x)}"><span class="pimg">${wearPicture(x)}</span><b>${esc(cap(wearName(x)))}</b><small>${CATS[x.c].icon} ${esc(CATS[x.c].name)}</small></button>`).join('')}${lk.map(x=>x.next
+     ?`<button class="pick wpick locked next" data-go="#${x.c}/test" aria-label="${tt('Combattre pour le gagner')}"><span class="pimg">${wearPicture(x,1)}${lockBadge(1)}</span><b>???</b><small>${CATS[x.c].icon} ${tt('monstre {n}',{n:x.n})}</small></button>`
+     :`<div class="pick wpick locked"><span class="pimg">${wearPicture(x,1)}${lockBadge(0)}</span><b>???</b><small>${CATS[x.c].icon} ${tt('monstre {n}',{n:x.n})}</small></div>`).join('')}</div>`}).join('')}</div></div>`;
+  fitBoxes(view());icoify(view());fitPerso();document.fonts&&document.fonts.ready.then(()=>setTimeout(fitPerso,0));
+  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  view().querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const [sl,id]=b.dataset.w.split('|');if(o[sl]===id){delete o[sl];sfx('swish')}else{o[sl]=id;sfx('pop')}save();const y=scrollY,ly=view().querySelector('.wrdlist').scrollTop;draw();scrollTo(0,y);view().querySelector('.wrdlist').scrollTop=ly;mascot('happy')});
+  // 4.63 (Glums): no « Tout enlever » button; a tap on a worn thing still takes it off.
+  };
+ draw()}
+

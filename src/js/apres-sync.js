@@ -1,0 +1,55 @@
+/* The ladder of rewards changed on 2026-12-19 (one reward per victory, 7 kinds). The accessories she had already
+   won stay hers: noted once in devoirs.keep.<category> (synced), and the ladder skips them when they come up. */
+(function(){try{if(store.get('devoirs.ladder',0)>=2)return;Object.keys(CATS).forEach(c=>{const w=wins(c);if(w>0)store.set('devoirs.keep.'+c,Math.min(6,w))});store.set('devoirs.ladder',2);
+ companionCat=undefined;route()}catch(e){}})();
+// 4.0.3: the victories whose unlock was skipped in 4.0.0 to 4.0.2 (an accessory she already had) are shown again, with what
+// her ladder gives now. devoirs.seen.<cat> = the last victory whose unlock she has seen.
+(function(){try{if(store.get('devoirs.ladder',0)>=3)return;Object.keys(CATS).forEach(c=>{const w=wins(c),k=keepOf(c);let seen=w;
+  for(let v=k+1;v<=w;v++){const e=LADDER29[v-1];if(e&&e[0]==='A'&&+e.slice(1)<k){seen=v-1;break}}
+  if(w>0)store.set('devoirs.seen.'+c,seen)});store.set('devoirs.ladder',3)}catch(e){}})();
+// 4.1.0: stickers come into the ladder; what she won with the ladder of 4.0 stays hers (devoirs.got.<cat>).
+(function(){try{if(store.get('devoirs.ladder',0)>=4)return;Object.keys(CATS).forEach(c=>{const w=wins(c);if(w>0)store.set('devoirs.got.'+c,ladder29Of(c).slice(0,w))});
+ store.set('devoirs.ladder',4);companionCat=undefined;route()}catch(e){}})();
+// 4.2 (Glums, 2026-12-19): what she has won is exactly the table again, LADDER's first victories in each category.
+// What the table gives that she did not have yet is shown to her (devoirs.show); what it does not give comes back
+// when she reaches it in the table.
+(function(){try{if(store.get('devoirs.ladder',0)>=5)return;const show=store.get('devoirs.show',null)||[];
+ Object.keys(CATS).forEach(c=>{const w=wins(c),k=keepOf(c),had=new Set([...ladderOf(c).slice(0,w),...Array.from({length:k},(_,i)=>'A'+i)]);
+  store.set('devoirs.got.'+c,[]);store.set('devoirs.keep.'+c,0);
+  LADDER.slice(0,w).forEach((e,i)=>{if(!had.has(e))show.push([c,i+1])})});
+ store.set('devoirs.show',show);store.set('devoirs.ladder',5);companionCat=undefined;route()}catch(e){}})();
+// 4.3: accessories reordered in every category (NEWOF[c][k] = old index k's new index; the crayons of science became the
+// magnifier). She keeps the table: what the new order gives her that she did not have is shown to her, and her outfit follows.
+(function(){try{if(store.get('devoirs.ladder',0)>=6)return;const NEWOF={maths:[1,0,4,3,2,5],science:[0,3,2,1,4,5],dictee:[0,4,1,2,3,5],geo:[2,4,0,3,5,1]};
+ const show=store.get('devoirs.show',null)||[],o=store.get('devoirs.outfit',null);
+ Object.keys(CATS).forEach(c=>{if(!NEWOF[c])return;const owned=gearState(c).acc;
+  // before: she owned the old items with these same indices; now: the new items at these indices
+  const before=new Set(owned);owned.forEach(j=>{const oldIdx=NEWOF[c].indexOf(j);if(!before.has(oldIdx)){const v=atWin('A'+j,c);if(v)show.push([c,v])}})});
+ if(o&&typeof o==='object'){const n={};Object.keys(o).forEach(sl=>{const m=String(o[sl]).match(/^(\w+):(\d+)(:g)?$/);if(!m)return;if(sl==='robe'||sl==='shoes'||!NEWOF[m[1]]){n[sl]=o[sl];return}
+  const j=NEWOF[m[1]][+m[2]];if(j!=null&&EQUIP[m[1]][j])n[EQUIP[m[1]][j][1]]=m[1]+':'+j+(m[3]||'')});store.set('devoirs.outfit',n)}
+ store.set('devoirs.show',show);store.set('devoirs.ladder',6);companionCat=undefined;route()}catch(e){}})();
+// 4.17 (Glums, 2026-12-19): the first theme comes at the 7th victory, the first familiar moves up to the 5th. Nothing she
+// won is taken back: in each category, what the old order had given her is pinned (devoirs.got.<cat>), and the rest
+// of her ladder follows the new order, so what she missed comes at her next victories and she is back on the table.
+(function(){try{if(store.get('devoirs.ladder',0)>=7)return;const OLD=['A0','A1','C0','S0','A2','F0','S1','R0','A3','D0','S2','C1','A4','T0'];
+ Object.keys(CATS).forEach(c=>{const w=wins(c),got=(store.get('devoirs.got.'+c,null)||[]);if(w<=0||w>=OLD.length||got.length||keepOf(c))return;
+  const had=OLD.slice(0,w);if(had.join()!==LADDER.slice(0,w).join())store.set('devoirs.got.'+c,had)});
+ store.set('devoirs.ladder',7);companionCat=undefined;route()}catch(e){}})();
+// 4.99 (Glums, backlog JEU-03): the first theme moves from the 7th victory to the 3rd. Nothing she won is taken back and
+// nothing she has moves: where the new order would give her first victories differently, what the old order gave her is
+// pinned in devoirs.got.<cat>, and the theme comes at her next victory there.
+(function(){try{if(store.get('devoirs.ladder',0)>=8)return;const OLD=['A0','A1','C0','S0','F0','A2','T0','S1','D0',...LADDER.slice(9)];
+ Object.keys(CATS).forEach(c=>{const w=wins(c);if(w<=0)return;const had=ladderOf(c,OLD).slice(0,w);
+  if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
+ store.set('devoirs.ladder',8);companionCat=undefined;route()}catch(e){}})();
+// 4.38 (Glums, 2026-12-20): the first launch (FTUE) is for new profiles only. A profile that already has progress is
+// marked as having done it, once, so it never plays for Chloé.
+(function(){try{if(store.get(FTUE_KEY,null)||!hasProgress())return;store.set(FTUE_KEY,{done:new Date().toISOString().slice(0,10),was:'profil existant'})}catch(e){}})();
+// The test profile of « Rejouer le premier lancement »: a band says so on every screen, with a way out.
+if(SBX){const bar=document.createElement('div');bar.id='sbxbar';bar.setAttribute('role','status');
+ bar.innerHTML=`<span>🧪 Essai du premier lancement</span><button type="button" data-x="again">Recommencer</button><button type="button" data-x="quit">Quitter</button>`;
+ bar.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='quit')sbxQuit();else{SBX.d={};sbxSave();location.replace(location.pathname)}};
+ document.body.appendChild(bar);document.body.classList.add('sbx');let lb=0;
+ addEventListener('pointerdown',()=>{if(Date.now()-lb>30e3){lb=Date.now();sbxSave()}},true);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-SBX.at>SBX_IDLE)sbxQuit()})}
+else setTimeout(autoBackup,5000);

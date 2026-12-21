@@ -1,0 +1,144 @@
+
+/* The fight: a Test is a monster. Each right answer takes some of its life; at 0 it is beaten and the next level opens.
+   If it still stands after the last question, it runs away and comes back next time. A wrong answer costs her nothing. */
+const hitsToWin=L=>L<2?10:12;
+/* Glums' rule (4.20): a Test or an exercise never asks the same question twice. Each list is filled with distinct
+   questions only (qKey); when a level has fewer distinct questions than TEST_N, the Test is shorter and the right
+   answers needed shrink in proportion (battleFit), so the monster can still be beaten. */
+const qKey=q=>q?(q.type||q.kind||'')+':'+q.k:'';
+function uniqFill(first,N,more,tries=400){const out=[],seen=new Set();const add=q=>{if(!q||out.length>=N)return;const k=qKey(q);if(seen.has(k))return;seen.add(k);out.push(q)};
+ first.forEach(add);let g=0;while(out.length<N&&g++<tries)add(more());return out}
+function battleFit(n){if(!battle||n>=TEST_N)return;const h=Math.max(1,Math.min(battle.hits,Math.ceil(n*battle.hits/TEST_N)));battle.hits=h;battle.max=battle.hp=h*battle.dmg;const t=$('hptxt');if(t)t.textContent=battle.hp+' / '+battle.max}
+let battle=null;
+// The arena sits above the questions for the whole test (outside #view, which each question redraws).
+function arenaStart(cat,L,lang){$('arenahost').innerHTML=arenaHTML(cat,L,lang);document.body.classList.add('battle')}
+function arenaStop(){const h=$('arenahost');if(h)h.innerHTML='';document.body.classList.remove('battle')}
+// Before a Test: the monster to beat, and a button to start.
+/* A Test cannot be reset by leaving it (4.34, Glums found the loophole): from the first question, the Test is saved
+   after every answer in devoirs.run.<cat>[.<lang>] (synced like the rest): its questions as recipes, the answers given,
+   the monster's life. Leaving (back button, home, closing the app) keeps it; the Test page then only offers to resume
+   it, same questions, same mistakes, on any device. A new Test of that category starts only once it is finished.
+   The value is a JSON string, so a sync merge never mixes two runs. p = how many times she came back to it. */
+const runKey=(cat,lang)=>'devoirs.run.'+cat+(lang?'.'+lang:'');
+function runGet(cat,lang){let r=null;try{const v=store.get(runKey(cat,lang),null);r=typeof v==='string'?JSON.parse(v):v}catch(e){}
+ return r&&r.L===level(cat,lang)&&Array.isArray(r.qs)&&r.qs.length&&r.i>=0?r:null}
+function runSave(r){if(r)store.set(runKey(r.cat,r.lang),JSON.stringify(r))}
+function runClear(cat,lang){try{LS.removeItem(runKey(cat,lang))}catch(e){}}
+// A new run, or the saved one resumed: the arena gets back the monster's life and the themes missed (for the cooldown).
+function runOpen(run,cat,lang,qs){if(!battle||battle.trial)return null;
+ if(run){Object.assign(battle,{hits:run.hits,max:run.max,hp:run.hp,wrong:(run.wrong||[]).slice(),dead:run.hp<=0});battle.run=run;
+  const t=$('hptxt'),b=$('hpbar');if(t)t.textContent=battle.hp+' / '+battle.max;if(b)b.style.width=(100*battle.hp/battle.max)+'%';if(battle.dead&&$('mon'))$('mon').classList.add('ko');return run}
+ const r={v:1,cat,lang:lang||'',L:battle.L,d:today(),t:Date.now(),qs,i:0,res:'',ok:0,secs:0,p:0};battle.run=r;runTick(r,0,0,'');return r}
+// after each answer: i questions done, ok right, res '1'/'0' per answer, and the monster as it is now
+function runTick(r,i,ok,res,secs,extra){if(!r||!battle)return;Object.assign(r,{i,ok,res,secs:Math.round(secs||0),hp:battle.hp,hits:battle.hits,max:battle.max,wrong:battle.wrong||[]},extra||{});runSave(r)}
+// every Test left before the end, for the parents
+function runAll(){const l=[];Object.keys(CATS).filter(isShown).forEach(cat=>catLangs(cat).forEach(lang=>{const r=runGet(cat,lang);if(r)l.push({cat,lang,r})}));return l}
+// rebuild the saved questions from their recipes; null if one can no longer be made (content changed): a new Test then
+function runQs(r,make){const qs=r.qs.map(sp=>{const q=make(sp);if(q&&sp.r)q.recycled=sp.r;return q});return qs.every(Boolean)?qs:null}
+const runSpec=q=>Object.assign({},q.spec,q.recycled?{r:q.recycled}:{});
+function testIntro(cat,lang,L,start,extra,resume){arenaStop();battle=null;if(placeNeeded(cat,lang))return trialIntro(cat,lang);
+ const run=resume?runGet(cat,lang):null;if(run)return runIntro(cat,lang,L,run,resume,extra);
+ const cd=cdOf(cat,lang);if(cd)return cdScreen(cat,lang,L,cd);
+ view().innerHTML=`<div class="intro"><div class="duel"><div class="mascot m-wave">${avatarSVG(cat)}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
+  <h2>${tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat,lang))})}</h2><p>${tt('Chaque bonne réponse lui enlève des points de vie. Il faut {h} bonnes réponses sur {n} pour le battre.',{h:hitsToWin(L),n:TEST_N})}</p>${L>=levelsOf(cat,lang)?`<p class="heard">🏆 ${tt('Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.')}</p>`:''}${extra||''}
+  <div class="row"><button class="btn main big" id="fight">⚔️ ${tt('Combattre !')}</button></div></div>`;
+ $('fight').onclick=()=>{arenaStart(cat,L,lang);track('test_debut',{c:cat,l:lang,n:L});start()}}
+// The Test page while a fight is unfinished: only "resume", with the monster's life where she left it.
+function runIntro(cat,lang,L,run,resume,extra){const n=monsterName(L,cat,lang),left=run.qs.length-run.i;
+ view().innerHTML=`<div class="intro"><div class="duel"><div class="mascot m-wave">${avatarSVG(cat)}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
+  <h2>${tt('Niveau {L} : {name}',{L,name:esc(n)})}</h2><p>${tt("Ton combat n'est pas fini ! {name} a encore {hp} points de vie sur {max}.",{name:esc(n),hp:run.hp,max:run.max})} ${(v=>pl(run.i,0,1)?(left>0?tt('Tu as répondu à {i} questions sur {n}, il en reste {left}.',v):tt('Tu as répondu à {i} questions sur {n}.',v)):(left>0?tt('Tu as répondu à {i} question sur {n}, il en reste {left}.',v):tt('Tu as répondu à {i} question sur {n}.',v)))({i:run.i,n:run.qs.length,left})}</p>
+  <div class="hp runhp"><i style="width:${Math.round(100*run.hp/run.max)}%"></i><span>${run.hp} / ${run.max}</span></div>${extra||''}
+  <div class="row"><button class="btn main big" id="fight">⚔️ ${tt('Reprendre le combat')}</button></div></div>`;
+ setTimeout(()=>{if($('fight'))speak(tt("Ton combat contre {name} n'est pas fini. On le reprend !",{name:n}),UI_VOICE,.9)},300);
+ $('fight').onclick=()=>{const r=runGet(cat,lang);if(!r)return route();r.p=(r.p||0)+1;runSave(r);arenaStart(cat,L,lang);track('test_reprise',{c:cat,l:lang,n:L,p:r.p});resume(r)}}
+function arenaHTML(cat,L,lang){const hits=hitsToWin(L),dmg=5+5*L;battle={cat,L,lang,hits,dmg,max:hits*dmg,hp:hits*dmg,dead:false};
+ // the monster's name and life bar across the top, centred; below, her and the monster face to face
+ return `<div class="arena" id="arena"><div class="atop"><div class="fname">${tt('Niveau {L} · {name}',{L,name:esc(monsterName(L,cat,lang))})}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${battle.hp} / ${battle.max}</span></div></div>
+  <div class="afield"><div class="me mascot m-idle">${avatarSVG(cat)}</div><div class="foe"><div class="monster idle" id="mon" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div></div><div class="shot" id="shot"></div></div>`}
+function battleHit(){if(battle&&battle.trial)battle.trial.log.push(1);if(!battle||battle.dead)return;battle.hp=Math.max(0,battle.hp-battle.dmg);const m=$('mon'),s=$('shot');if(!m)return;
+ if(s){const A=$('arena').getBoundingClientRect(),me=document.querySelector('.arena .me').getBoundingClientRect(),mr=m.getBoundingClientRect(),y0=me.top+me.height*.5;
+  s.style.left=(me.right-A.left-14)+'px';s.style.top=(y0-A.top-12)+'px';s.style.setProperty('--dx',(mr.left+mr.width/2-me.right)+'px');s.style.setProperty('--dy',(mr.top+mr.height*.5-y0)+'px');
+  s.classList.remove('go');void s.offsetWidth;s.classList.add('go')}
+ setTimeout(()=>sfx('hit'),360);
+ setTimeout(()=>{if(!$('mon'))return;m.classList.remove('hit','dodge','idle');void m.offsetWidth;m.classList.add('hit');
+  const pop=document.createElement('span');pop.className='pop';pop.textContent='−'+battle.dmg;m.appendChild(pop);setTimeout(()=>pop.remove(),900);
+  $('hpbar').style.width=(100*battle.hp/battle.max)+'%';$('hptxt').textContent=`${battle.hp} / ${battle.max}`;
+  if(battle.hp<=0){battle.dead=true;setTimeout(()=>{if($('mon')){$('mon').classList.add('ko')}},350)}},380)}
+function battleMiss(id){if(battle&&battle.trial)battle.trial.log.push(0);if(!battle||battle.dead)return;if(id!=null)(battle.wrong||(battle.wrong=[])).push(id);const m=$('mon');if(!m)return;m.classList.remove('hit','dodge','idle');void m.offsetWidth;m.classList.add('dodge');
+ const pop=document.createElement('span');pop.className='pop miss';pop.textContent=tt('Raté !');m.appendChild(pop);setTimeout(()=>pop.remove(),900)}
+// A reward: each of the 7 kinds has its own scene. Common ones last about 3 seconds; a familiar and a theme, the
+// rarest, take about 6, with rays of light and a longer fanfare. The voice says what she won (she may not read it yet).
+function chestSVG(){if(newLook())return `<svg viewBox="0 0 120 100" aria-hidden="true" style="overflow:visible"><g class="ch-base"><image href="${NL.ui('chest-base')}" x="18" y="32.5" width="84" height="61.5"/></g><g class="ch-lid"><image href="${NL.ui('chest-lid')}" x="16" y="6" width="88" height="50"/></g></svg>`;
+ return `<svg viewBox="0 0 120 100" aria-hidden="true"><g class="ch-base"><rect x="14" y="44" width="92" height="50" rx="6" fill="#B45309" ${SW}/><rect x="14" y="44" width="92" height="12" fill="#92400E" ${SW}/>
+ <rect x="54" y="52" width="12" height="16" rx="2" fill="#FCD34D" ${SW}/><path d="M14 72 H106" stroke="#78350F" stroke-width="3"/></g>
+ <g class="ch-lid"><path d="M14 44 Q14 16 60 16 Q106 16 106 44 Z" fill="#D97706" ${SW}/><path d="M56 16 L56 44 M64 16 L64 44" stroke="#FCD34D" stroke-width="5"/></g></svg>`}
+function shoeboxSVG(c){return `<svg viewBox="0 0 120 100" aria-hidden="true"><g class="sb-base"><rect x="16" y="46" width="88" height="44" rx="4" fill="${c}" ${SW}/><path d="M16 60 H104" stroke="#2A2340" stroke-width="2" opacity=".3"/><circle cx="60" cy="72" r="8" fill="#fff" opacity=".85"/>${tinyStar(60,72,5,c)}</g>
+ <g class="sb-lid"><rect x="10" y="34" width="100" height="16" rx="4" fill="${mix(c,'#ffffff',.25)}" ${SW}/><path d="M50 34 Q60 22 70 34" stroke="#E5484D" stroke-width="4" fill="none"/></g></svg>`}
+function cabinSVG(){return `<svg viewBox="0 0 160 200" preserveAspectRatio="none" aria-hidden="true"><rect x="4" y="4" width="152" height="192" rx="10" fill="none" stroke="#F5C542" stroke-width="6"/>
+ <path d="M4 14 H156" stroke="#8B5A2B" stroke-width="8"/></svg>`}
+function eggSVG(cat){const c={maths:'#C4B5FD',dictee:'#FDBA74',geo:'#86EFAC',science:'#99F6E4'}[cat]||'#FDE68A';
+ return `<svg viewBox="0 0 100 120" aria-hidden="true"><g class="egg-bottom"><path d="M12 66 Q12 116 50 116 Q88 116 88 66 L76 74 L64 62 L52 76 L40 62 L28 74 Z" fill="${c}" ${SW}/><circle cx="30" cy="96" r="5" fill="#fff" opacity=".6"/><circle cx="68" cy="100" r="4" fill="#fff" opacity=".6"/></g>
+ <g class="egg-top"><path d="M12 66 Q10 6 50 6 Q90 6 88 66 L76 74 L64 62 L52 76 L40 62 L28 74 Z" fill="${c}" ${SW}/><circle cx="38" cy="30" r="6" fill="#fff" opacity=".6"/><circle cx="66" cy="44" r="5" fill="#fff" opacity=".6"/><circle cx="50" cy="20" r="3" fill="#fff" opacity=".6"/></g>
+ <path class="egg-crack" d="M30 40 L38 48 L34 56 L44 60" fill="none" stroke="#2A2340" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+// Unlocks won but not yet shown (an app closed too soon, a victory on another device's old version): shown one after the other.
+function pendingReveals(){if(battle||$('reveal'))return;
+ const q=store.get('devoirs.show',null)||[];if(q.length){const [c,v]=q[0];store.set('devoirs.show',q.slice(1));if(CATS[c]&&rewardOf(c,v)){window._afterReveal=pendingReveals;gearReveal(c,v);return}return pendingReveals()}
+ for(const c of Object.keys(CATS).filter(isShown)){const w=wins(c),s=+store.get('devoirs.seen.'+c,w);
+  if(w>s){store.set('devoirs.seen.'+c,s+1);if(rewardOf(c,s+1)){window._afterReveal=pendingReveals;gearReveal(c,s+1);return}}}}
+function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;track('deblocage_vu',{c:cat,v,type:r.kind});
+ // her first familiar follows her straight away; the next ones, if she says so
+ let auto=false;if(r.kind==='pet'&&store.get('devoirs.pet',null)==null&&!myPet()){store.set('devoirs.pet',{cat,i:r.j});auto=true;companionCat=undefined;companion(cat)}const old=$('reveal');if(old)old.remove();document.documentElement.classList.remove('rvlive');const rare=r.rare===3,T=rare?3.2:r.kind==='grow'?2.6:1.9;
+ const el=document.createElement('div');el.className='reveal k-'+r.kind+(rare?' rare':'');el.id='reveal';el.style.setProperty('--t',T+'s');el.setAttribute('role','dialog');el.setAttribute('aria-label',r.title);
+ const pet={cat,i:r.j,stage:r.kind==='grow'?2:1};
+ let stage='';
+ if(r.kind==='item')stage=`<div class="chest">${chestSVG()}</div><div class="prize">${itemPicture(cat,r.j)}</div>`;
+ else if(r.kind==='shoes')stage=`<div class="shoebox">${shoeboxSVG(SHOES[cat][r.j][1].c)}</div><div class="prize walk">${shoePicture(cat,r.j)}</div>`;
+ else if(r.kind==='robe')stage=`<div class="cabin">${cabinSVG()}<div class="spin mascot m-idle">${avatarSVG(cat,v,null,{noPet:true})}</div><div class="curtain l"></div><div class="curtain r"></div></div>`;
+ else if(r.kind==='gold')stage=`<div class="coins">${Array.from({length:14},(_,i)=>`<i style="--x:${(Math.random()*90+5).toFixed(0)}%;--d:${(.2+i*.07).toFixed(2)}s"></i>`).join('')}</div><div class="prize plain">${itemPicture(cat,r.j)}</div><div class="prize golden">${itemPicture(cat,r.j,1)}</div><div class="shine"></div>`;
+ else if(r.kind==='pet')stage=`<div class="egg">${eggSVG(cat)}</div><div class="prize hatch">${petPicture(cat,r.j,1)}</div>`;
+ else if(r.kind==='grow')stage=`<div class="aura"></div><div class="prize baby">${petPicture(cat,r.j,1)}</div><div class="prize grown">${petPicture(cat,r.j,2)}</div>`;
+ else if(r.kind==='sticker')stage=`<div class="sheet"><div class="peel">${stickerPicture(cat,r.j)}</div></div><div class="prize stkprize">${stickerPicture(cat,r.j)}</div>`;
+ else if(r.kind==='decor')stage=`<div class="poster"><div class="prod"></div><div class="pic" style="background:${decorBg(cat+':'+r.j)} center/cover"></div></div>`;
+ else stage=`<div class="paint" style="background:${THEMES[cat][r.j].v.accent}"></div><div class="tprev">${themeSwatch(cat,r.j)}</div>`;
+ const wear=r.kind==='theme'||r.kind==='robe'||r.kind==='sticker'||r.kind==='decor'?'':r.kind==='pet'||r.kind==='grow'?avatarSVG(cat,v,null,{pet}):avatarSVG(cat,v);
+ el.innerHTML=`${rare||r.kind==='gold'?`<div class="rays${r.kind==='gold'?' goldrays':''}"></div>`:''}<div class="flash"></div>
+  <div class="stage">${stage}</div>
+  <div class="rtext"><div class="rtitle">${esc(r.title)}</div><div class="rname">${esc(cap(r.name))}</div></div>
+  ${wear?`<div class="rwear mascot m-party">${wear}</div>`:''}
+  <div class="confetti">${Array.from({length:rare?60:24},(_,i)=>`<i style="--x:${(Math.random()*2-1).toFixed(2)};--y:${(Math.random()*-1-.3).toFixed(2)};--r:${Math.round(Math.random()*720)}deg;--d:${(1.7+i%5*.06).toFixed(2)}s;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316'][i%5]}"></i>`).join('')}</div>
+  <div class="rbtns">${r.kind==='sticker'||r.kind==='decor'?`<button class="btn main big" id="rtry">Voir mon album</button><button class="btn big" id="rok">Super !</button>`:r.kind==='theme'?`<button class="btn main big" id="rtry">Je le garde !</button><button class="btn big" id="rok">Plus tard</button>`:r.kind==='pet'&&!auto?`<button class="btn main big" id="rtry">Il me suit !</button><button class="btn big" id="rok">Plus tard</button>`:`<button class="btn main big" id="rok">Super !</button>`}</div>`;
+ document.body.appendChild(el);
+ // fit a piece in its box (it is drawn where she wears it)
+ requestAnimationFrame(()=>el.querySelectorAll('.itm:not(.pfit)').forEach(sv=>{try{const bb=sv.getBBox(),p=6;sv.setAttribute('viewBox',`${bb.x-p} ${bb.y-p} ${bb.width+2*p} ${bb.height+2*p}`)}catch(e){}}));
+ const at=(t,f)=>setTimeout(f,t*1000);
+ if(r.kind==='item'){[.3,.62,.94].forEach(t=>at(t,()=>sfx('tick')));at(1.25,()=>sfx('open'));at(1.4,()=>sfx('fanfare'))}
+ else if(r.kind==='shoes'){[.3,.6].forEach(t=>at(t,()=>sfx('tick')));at(.9,()=>sfx('pop'));[1.2,1.45,1.7,1.95].forEach(t=>at(t,()=>sfx('step')));at(1.5,()=>sfx('fanfare'))}
+ else if(r.kind==='robe'){at(.9,()=>sfx('swish'));at(1.3,()=>sfx('fanfare'))}
+ else if(r.kind==='gold'){for(let i=0;i<7;i++)at(.3+i*.14,()=>sfx('coin'));at(1.3,()=>sfx('bell'));at(1.5,()=>sfx('fanfare'))}
+ else if(r.kind==='pet'){[.3,.8,1.3,1.6].forEach(t=>at(t,()=>sfx('tick')));at(2.2,()=>sfx('crack'));at(2.5,()=>sfx('pop'));at(2.6,()=>sfx('bigfanfare'))}
+ else if(r.kind==='grow'){at(.2,()=>sfx('grow'));at(1.7,()=>sfx('pop'));at(1.9,()=>sfx('fanfare'))}
+ else if(r.kind==='decor'){at(.3,()=>sfx('swish'));at(.9,()=>sfx('pop'));at(1.2,()=>sfx('fanfare'))}
+ else if(r.kind==='sticker'){[.3,.55].forEach(t=>at(t,()=>sfx('tick')));at(.75,()=>sfx('peel'));at(1.1,()=>sfx('slap'));at(1.25,()=>sfx('fanfare'))}
+ else{at(.3,()=>sfx('swish'));at(1.4,()=>sfx('bigfanfare'))}
+ at(T+.7,()=>speak(r.say,UI_VOICE,.9));
+ // a new theme: the whole screen turns into it, live, with its visitor and a big burst; then she keeps it or not
+ if(r.kind==='theme')at(T+.2,()=>{if(!el.isConnected)return;window.themePreview={cat,i:r.j};applyTheme();el.classList.add('live');document.documentElement.classList.add('rvlive');
+  setTimeout(()=>{themeVisitor(true);themeBurst(innerWidth/2,innerHeight*.35,22)},500);setTimeout(()=>themeBurst(innerWidth*.25,innerHeight*.6,14),1100);setTimeout(()=>themeBurst(innerWidth*.75,innerHeight*.6,14),1500)});
+ const close=()=>{document.documentElement.classList.remove('rvlive');setTimeout(()=>guideNovelty(r.kind),700);if(window.themePreview){window.themePreview=null;applyTheme()}el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);if(window._afterReveal){const f=window._afterReveal;window._afterReveal=null;setTimeout(f,450)}};
+ if($('rtry'))$('rtry').onclick=()=>{if(r.kind==='sticker'||r.kind==='decor'){window._afterReveal=null;close();go('#album');return}if(r.kind==='theme'){store.set('devoirs.theme',{cat,i:r.j});track('theme_choisi',{c:cat,i:r.j});applyTheme()}else{store.set('devoirs.pet',{cat,i:r.j});companionCat=undefined;companion(cat)}close()};
+ $('rok').onclick=close}
+// Called when a Test ends: next level if the monster fell, a line in the results either way.
+function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return trialEnd(ok,n,extra);const b=battle;battle=null;arenaStop();if(b&&b.lang)lang=b.lang;const win=b&&b.dead,cat=b?b.cat:'maths',L=b?b.L:0,pauses=b&&b.run?b.run.p||0:0;
+ if(b)runClear(cat,lang); // the Test is over: the next one is a new one
+ const before=wins(cat);if(win)store.set(lvlKey(cat,lang),L+1);const cd=!win&&b?cdStart(b):null;const after=wins(cat);let rw=after>before?rewardOf(cat,after):null;
+ if(after>before)store.set('devoirs.seen.'+cat,after); // the last victory whose unlock she has seen
+ testDone(cat,ok,n,lang,L,win,pauses);track('test_fin',{c:cat,l:lang,n:L,r:win?'gagne':'fui',ok,q:n,p:pauses,z:!!cd});sfx(win?'victory':'flee');mascot(win?'party':'wave');if(rw)setTimeout(()=>{window._afterReveal=()=>{const g=$('endgear');if(g)g.style.visibility=''};gearReveal(cat,after)},900); // the unlock card under the victory waits for the reveal, so it is not seen twice
+ view().innerHTML=`<div class="party end">${win?`<div class="ko-mon">${monsterSVG(L,cat,lang)}</div><h2>${tt('Victoire !')}</h2><p>${tt('Tu as battu {name}, le monstre du niveau {L}.',{name:esc(monsterName(L,cat,lang)),L})}</p>`
+   :`<div class="flee-mon">${monsterSVG(L,cat,lang)}</div><h2>${tt("Il s'est enfui !")}</h2><p>${tt('{name} avait encore {hp} points de vie.',{name:esc(monsterName(L,cat,lang)),hp:b?b.hp:0})}${cd?` ${cd.ex.length>1?tt('Il va faire la sieste. Pour le réveiller, réussis ces exercices, puis tu pourras le combattre :'):tt('Il va faire la sieste. Pour le réveiller, réussis cet exercice, puis tu pourras le combattre :')}</p>${cdList(cat,cd)}`:` ${tt("Il reviendra au prochain test : tu vas l'avoir !")}</p>`}`}
+  <div class="score">${ofN(ok,n)}</div>
+  ${rw?`<div class="gear" id="endgear" style="visibility:hidden"><div class="mascot m-party">${avatarSVG(cat,after)}</div><p><b>${esc(rw.title)}</b><br>${esc(cap(rw.name))}</p></div>`:''}
+  ${win?`<p class="next">${tt('Prochain monstre : niveau {L}, {name}',{L:L+1,name:esc(monsterName(L+1,cat,lang))})}</p>`:''}
+  <div class="row">${cd?'':`<button class="btn main big" id="again">${win?tt('Combattre le suivant'):tt('Réessayer')}</button>`}<button class="btn big" id="done">${tt('Terminer')}</button></div></div>${extra||''}`;
+ if($('again'))$('again').onclick=again;$('done').onclick=()=>go(backTo);view().querySelectorAll('.cdlist [data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
+ view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,store.get('devoirs.dictee.lang','fr-FR'),.7))}
+

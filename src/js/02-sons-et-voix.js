@@ -1,0 +1,226 @@
+/* ---------- stars ---------- */
+// Stars are gone (the monsters replaced them); the hidden Mots and Lecture menus still ask for a count.
+const starKey=(area,id)=>`devoirs.stars.${area}.${id}`;
+const stars=()=>0;
+
+/* ---------- voice: the device reads aloud ---------- */
+let voices=[];
+const hasTTS='speechSynthesis' in window;
+function loadVoices(){try{voices=speechSynthesis.getVoices()||[]}catch(e){voices=[]}}
+if(hasTTS){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+const nl=l=>String(l||'').toLowerCase().replace('_','-');
+/* Picking the voice. Devices carry many voices of very uneven quality, and a browser left to itself
+   may fall back on its default (English) voice. So: only voices of the right language, best first
+   (natural/neural, premium/enhanced, then Google, then the rest), novelty voices never. The choice can be
+   changed per device on the "Voix" screen (stored locally, not synced: each device has its own voices). */
+const NOVELTY=/\b(albert|bad news|bahh|bells|boing|bubbles|cellos|eddy|flo|fred|good news|grandma|grandpa|jester|junior|kathy|organ|ralph|reed|rocko|sandy|shelley|superstar|trinoids|whisper|wobble|zarvox|jacques)\b/i;
+function langOK(v,lang){const l=nl(v.lang),L=nl(lang);
+ if(L==='zh-hk')return l==='zh-hk'||l.startsWith('yue');
+ if(L==='zh-cn')return l==='zh-cn'||l.startsWith('cmn')||l==='zh';
+ return l.split('-')[0]===L.split('-')[0]}
+function voiceScore(v,lang){const n=(v.name||'')+' '+(v.voiceURI||'');let s=0;
+ if(/natural|neural/i.test(n))s+=100;if(/premium/i.test(n))s+=90;if(/enhanced|amélior/i.test(n))s+=80;
+ if(/google/i.test(n))s+=50;if(/online/i.test(n))s+=30;if(nl(v.lang)===nl(lang))s+=15;if(v.localService)s+=5;
+ if(NOVELTY.test(v.name||''))s-=500;return s}
+function voicesFor(lang){return voices.filter(v=>langOK(v,lang)).sort((a,b)=>voiceScore(b,lang)-voiceScore(a,lang))}
+const pickedKey=lang=>'devoirs-local.voice.'+lang;
+function voiceFor(lang){const list=voicesFor(lang);if(!list.length)return null;
+ const want=localStorage.getItem(pickedKey(lang));return list.find(v=>v.voiceURI===want)||list[0]}
+// What the voice should say: a lone accented letter is read as its name ("a accent grave"), so "à" is said "a".
+const SAY_FIX={'à':'a','À':'a','où':'ou','Où':'ou'};
+function sayable(text){const t=plain(text).trim();return SAY_FIX[t]||t}
+// Everything read aloud is slowed by READ_PACE (4.19, Glums: « lis plus doucement »), on top of each call's own rate.
+// 4.59 (Glums: « accélère légèrement ») everything spoken, recorded clips and device voice, goes PACE_UP faster.
+const PACE_UP=1.1,READ_PACE=.82*PACE_UP;
+/* ---------- recorded voice (4.37, Glums: Google Chirp 3 HD, voice « Leda », free tier) ----------
+   Everything the app says with a fixed text is recorded once into voix/<lang>/<key>.mp3 by tools/voix.mjs
+   (key = voxKey of the text as speak() would say it). voix/index.json lists the clips; a text with no clip
+   (maths problems with big numbers, a new list not recorded yet, no network) is read by the device's voice as before.
+   The clips were recorded at the pace of rate VOX_BASE; other rates play them faster or slower, pitch kept. */
+const VOX_DIR={'fr-FR':'fr','en-GB':'en','zh-CN':'zh','zh-HK':'yue'};
+const VOX_BASE=.75;
+function voxKey(t){let a=0xdeadbeef,b=0x41c6ce57;for(const c of String(t)){const k=c.codePointAt(0);a=Math.imul(a^k,2654435761);b=Math.imul(b^k,1597334677)}
+ a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);
+ return(4294967296*(2097151&b)+(a>>>0)).toString(36)}
+let VOX=null;
+const voxOn=()=>localStorage.getItem('devoirs-local.vox')!=='off';
+try{fetch('voix/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const o={id:j.id||''};Object.keys(VOX_DIR).forEach(l=>{const d=VOX_DIR[l];if(j[d])o[d]=new Set(j[d].split(' '))});VOX=o}).catch(()=>{})}catch(e){}
+const voxHas=(t,lang)=>{const d=VOX_DIR[lang];return!!(VOX&&voxOn()&&d&&VOX[d]&&VOX[d].has(voxKey(t)))};
+const voxLang=lang=>{const d=VOX_DIR[lang];return!!(VOX&&voxOn()&&d&&VOX[d]&&VOX[d].size)};
+// One audio element for every clip. iOS lets a page start sound by itself (a question read as it appears, after a
+// timer) only once a touch has started it: the first touch (touchend or click, the events iOS counts) plays a tiny
+// silence on the element and an empty sentence on the device voice, so both can then speak without a tap.
+const VA=typeof Audio==='function'?new Audio():null;
+if(VA){VA.preload='auto';VA.preservesPitch=true;VA.webkitPreservesPitch=true;VA.mozPreservesPitch=true}
+let soundUnlocked=false;
+function unlockSound(){if(soundUnlocked)return;soundUnlocked=true;['touchend','click','keydown'].forEach(e=>document.removeEventListener(e,unlockSound,true));
+ try{if(hasTTS&&!speechSynthesis.speaking){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}
+ if(VA&&!VA.src){VA.muted=true;VA.src='data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//OEwAAAAAAAAAAAAEluZm8AAAAPAAAABQAAAqAAbW1tbW1tbW1tbW1tbW1tbW1tbZKSkpKSkpKSkpKSkpKSkpKSkpKStra2tra2tra2tra2tra2tra2trbb29vb29vb29vb29vb29vb29vb2///////////////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQEUAAAAAAAAAKgvT9A1gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//NExAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExFMAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKYAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
+  const back=()=>{VA.muted=false};try{const p=VA.play();if(p&&p.then)p.then(()=>{if(/^data:/.test(VA.src))VA.pause();back()},back);else back()}catch(e){back()}}}
+['touchend','click','keydown'].forEach(e=>document.addEventListener(e,unlockSound,true));
+let voxEnd=null;
+function hush(){try{if(hasTTS)speechSynthesis.cancel()}catch(e){}if(VA){try{VA.pause()}catch(e){}}if(voxEnd){const f=voxEnd;voxEnd=null;f(false)}}
+// 4.59 (Glums: a wait between the tap on 🔊 and the voice): the clips a screen may say (question, each answer,
+// correction) are fetched ahead into memory as blob URLs, so a tap plays at once instead of waiting for the network.
+const VOXMEM=new Map();
+const voxUrl=(t,lang)=>`voix/${VOX_DIR[lang]}/${voxKey(t)}.mp3?v=${encodeURIComponent(VOX.id)}`;
+function voxPre(texts,lang='fr-FR'){if(!VA||!VOX||typeof fetch!=='function'||!window.URL||!URL.createObjectURL)return;
+ (texts||[]).forEach(x=>{const t=sayable(x==null?'':String(x));if(!t||!voxHas(t,lang))return;const u=voxUrl(t,lang);
+  if(VOXMEM.has(u)){const v=VOXMEM.get(u);VOXMEM.delete(u);VOXMEM.set(u,v);return}
+  VOXMEM.set(u,null);fetch(u).then(r=>r.ok?r.blob():null).then(b=>{if(b&&b.size&&VOXMEM.has(u))VOXMEM.set(u,URL.createObjectURL(b));else VOXMEM.delete(u)}).catch(()=>VOXMEM.delete(u))});
+ // the 120 most recent clips stay in memory (a few kB each)
+ for(const [k,v] of VOXMEM){if(VOXMEM.size<=120)break;if(v&&VA.src===v)continue;if(v)URL.revokeObjectURL(v);VOXMEM.delete(k)}}
+// Plays the clip of t; resolves true when it ends, false if stopped, null if it could not play (then the device voice reads it).
+function voxPlay(t,lang,rate){return new Promise(res=>{let done=false;const fin=ok=>{if(done)return;done=true;if(voxEnd===fin)voxEnd=null;res(ok)};
+ VA.onended=()=>fin(true);VA.onerror=()=>fin(null);voxEnd=fin;
+ VA.muted=false;const u=voxUrl(t,lang);VA.src=VOXMEM.get(u)||u;
+ const r=Math.min(1.4,Math.max(.6,rate/VOX_BASE*PACE_UP));VA.defaultPlaybackRate=r;VA.playbackRate=r;
+ setTimeout(()=>fin(true),8000+t.length*250);
+ try{const p=VA.play();if(p&&p.catch)p.catch(()=>fin(null))}catch(e){fin(null)}})}
+function speak(text,lang,rate=.8,voice){hush();const t=sayable(text);window.__lastSpoken=plain(text);
+ if(!voice&&VA&&t&&voxHas(t,lang))return voxPlay(t,lang,rate).then(ok=>ok===null?devSpeak(text,lang,rate):ok);
+ return devSpeak(text,lang,rate,voice)}
+function devSpeak(text,lang,rate=.8,voice){return new Promise(res=>{
+ if(!hasTTS){res(false);return}
+ const v=voice||voiceFor(lang);
+ if(!v&&voices.length){res(false);return} // never let the browser fall back on a voice of another language
+ try{speechSynthesis.cancel()}catch(e){}
+ const t=sayable(text);const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:lang;if(v)u.voice=v;u.rate=Math.max(.3,rate*READ_PACE);
+ let done=false;const fin=ok=>{if(!done){done=true;res(ok)}};
+ u.onend=()=>fin(true);
+ // an online voice that fails (no network): retry once with the best voice installed on the device
+ u.onerror=e=>{if(!voice&&v&&!v.localService&&e&&e.error!=='interrupted'&&e.error!=='canceled'){const loc=voicesFor(lang).find(x=>x.localService);if(loc){done=true;devSpeak(text,lang,rate,loc).then(res);return}}fin(false)};
+ setTimeout(()=>fin(true),6000+t.length*200);
+ setTimeout(()=>{try{speechSynthesis.speak(u)}catch(e){fin(false)}},60)})}
+function voiceWarning(lang){
+ if(voxLang(lang))return '';
+ if(!hasTTS)return '<p class="warn">Cet appareil ne sait pas lire à voix haute.</p>';
+ if(voices.length&&!voiceFor(lang)){const n=LANGS[lang]?LANGS[lang].sub||LANGS[lang].name:lang;
+  return `<p class="warn">Pas de voix ${esc(n)} sur cet appareil, l'app reste muette plutôt que de lire avec un mauvais accent. Voir l'écran <a href="#voix">🔊 Voix</a>.</p>`}
+ return ''}
+
+/* ---------- microphone: the device listens ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const webkitOnly=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Safari/.test(navigator.userAgent)&&!/Chrome|CriOS|Android|Edg/.test(navigator.userAgent));
+// Cantonese: Safari knows it as zh-HK, Chrome as yue-Hant-HK.
+const recLang=l=>l==='zh-HK'&&!webkitOnly?'yue-Hant-HK':l;
+let listening=null;
+function listen(lang){return new Promise((res,rej)=>{
+ if(!SR){rej('none');return}
+ const r=new SR();r.lang=recLang(lang);r.interimResults=false;r.maxAlternatives=5;r.continuous=false;
+ const got=[];let failed=null;
+ r.onresult=e=>{for(const x of e.results)for(const a of x)got.push(a.transcript)};
+ r.onerror=e=>{failed=e.error||'error'};
+ r.onend=()=>{listening=null;if(failed&&!got.length)rej(failed);else res(got)};
+ try{r.start();listening=r}catch(e){rej('start')}
+ setTimeout(()=>{try{r.stop()}catch(e){}},9000)})}
+function stopListening(){if(listening)try{listening.stop()}catch(e){}}
+function clean(s,lang){s=plain(s).toLowerCase();
+ if(isHan(lang))return s.replace(/[^㐀-鿿0-9a-z]/g,'');
+ return s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
+function lev(a,b){const m=[...a],n=[...b];let p=Array.from({length:n.length+1},(_,i)=>i);
+ for(let i=1;i<=m.length;i++){const c=[i];for(let j=1;j<=n.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(m[i-1]===n[j-1]?0:1));p=c}return p[n.length]}
+function judge(heard,target,lang){const t=clean(target,lang);let best=0,said=heard[0]||'';
+ for(const h of heard){const c=clean(h,lang);if(!c)continue;let s=c===t?1:1-lev(c,t)/Math.max([...c].length,[...t].length);
+  if(t.length>=2&&(` ${c} `).includes(` ${t} `))s=Math.max(s,.95);if(isHan(lang)&&c.includes(t))s=Math.max(s,.95);
+  if(s>best){best=s;said=h}}
+ return{score:best,said}}
+const micError=e=>e==='not-allowed'||e==='service-not-allowed'?tt("Le micro n'est pas autorisé. Autorise-le dans les réglages du navigateur, puis réessaie."):e==='no-speech'?tt("Je n'ai rien entendu. Parle un peu plus fort, tout près."):e==='language-not-supported'?tt("Cet appareil ne sait pas écouter cette langue. Enregistre-toi et compare."):tt("Je n'ai pas réussi à écouter. Réessaie.");
+
+/* Record and play back: works even where the device can't recognise speech. */
+async function recordClip(ms=3500){const st=await navigator.mediaDevices.getUserMedia({audio:true});
+ const mr=new MediaRecorder(st),ch=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+ return new Promise(res=>{mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());res(URL.createObjectURL(new Blob(ch,{type:mr.mimeType||'audio/mp4'})))};mr.start();setTimeout(()=>{if(mr.state!=='inactive')mr.stop()},ms)})}
+const canRecord=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+
+/* ---------- little sounds ---------- */
+// Sound files Glums chose on 2026-12-20 and 2026-12-21 (Freesound, CC0, list in art/sfx/README.md). They are fetched and decoded
+// at her first touch; until one is ready, or if it fails, the synthesised sound below plays instead.
+// Volume of each file, set so they sit together: frequent ones (pop, swish, tick, coin, step) softer, the error soft, the fire and the big fanfare a little louder.
+const SFX_FILES={ok:.53,ko:.21,hit:.46,victory:.55,flee:.7,pop:.23,swish:.7,tick:.17,open:.38,step:.25,coin:.14,bell:.38,crack:.86,grow:.47,peel:.68,slap:.41,fanfare:.6,bigfanfare:.35,'pet-whoosh':.6,'pet-hoot':.37,'pet-flap':.54,'pet-inhale':.37,'pet-flame':.39,'pet-puff':.49},SFX_V=3,sfxBuf={};
+// Each familiar's own sounds (Glums' choices, 2026-12-21), art/sfx/pet/<category>-<n>/<sound>.mp3, with their volume.
+// A familiar's sound not listed here uses the shared one above (Pixel's wing flap for Bip), or the synthesised one.
+const PET_SFX={'maths-1':{'pet-poof':0.63,'pet-pop':0.44,'pet-swirl':0.68},
+ 'maths-2':{'pet-chime':0.68,'pet-twinkle':0.62},
+ 'dictee-0':{'pet-meow':0.68,'pet-pop':0.51},
+ 'dictee-1':{'pet-hop':0.52,'pet-squawk':0.76},
+ 'dictee-2':{'pet-cry':0.59,'pet-loop':0.56,'pet-pop':0.31},
+ 'geo-0':{'pet-pop':0.68,'pet-roll':0.6,'pet-spring':0.75,'pet-thud':0.25},
+ 'geo-1':{'pet-hide':0.65,'pet-spring':0.36,'pet-tick':0.74,'pet-wobble':0.37},
+ 'geo-2':{'pet-cry':0.72,'pet-shake':0.91,'pet-slide':0.79,'pet-step':0.3},
+ 'science-1':{'pet-buzz':0.26,'pet-chime':0.58,'pet-pop':0.51},
+ 'science-2':{'pet-chime':0.68,'pet-rocket':0.59,'pet-thud':0.23,'pet-tick':0.21}};
+// The same file played again more softly: Écho's meow echoes, Coco's second « Bravo ! ».
+const PET_ECHO={'pet-meow2':['pet-meow',.5],'pet-meow3':['pet-meow',.25],'pet-squawk2':['pet-squawk',.8]};
+let actx;
+function sfxLoad(){if(sfxLoad.done)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}sfxLoad.done=1;
+ [...Object.keys(SFX_FILES),...Object.entries(PET_SFX).flatMap(([k,o])=>Object.keys(o).map(n=>k+'/'+n))].forEach(n=>fetch(`art/sfx/${n.includes('/')?'pet/':''}${n}.mp3?v=${SFX_V}`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((ok,ko)=>actx.decodeAudioData(a,ok,ko))).then(b=>{sfxBuf[n]=b}).catch(()=>{}))}
+addEventListener('pointerdown',sfxLoad,{once:true,capture:true});
+function sfxFile(n,vol){const b=sfxBuf[n];if(!b||!actx)return false;const s=actx.createBufferSource(),g=actx.createGain();g.gain.value=vol??SFX_FILES[n];s.buffer=b;s.connect(g);g.connect(actx.destination);s.start();return true}
+function beep(ok){mascot(ok?'happy':'sad');if(ok)themeBurst();try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();sfxLoad();
+ if(sfxFile(ok?'ok':'ko'))return;
+ const t=actx.currentTime,notes=ok?[660,880]:[300,220];notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;
+ g.gain.setValueAtTime(0,t+i*.12);g.gain.linearRampToValueAtTime(.18,t+i*.12+.01);g.gain.exponentialRampToValueAtTime(.001,t+i*.12+.25);o.connect(g);g.connect(actx.destination);o.start(t+i*.12);o.stop(t+i*.12+.3)})}catch(e){}}
+
+// A familiar's sound when she touches it: its own file, else the shared sound (a cry only plays from its own file).
+function sfxPet(k,n){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();sfxLoad();
+ const [f,v]=PET_ECHO[n]||[n,1],o=PET_SFX[k];if(o&&o[f]&&sfxFile(k+'/'+f,o[f]*v))return;if(n==='pet-cry')return}catch(e){}sfx(n)}
+// Little synthesised sounds for the game: tick, open, fanfare, victory, flee. A chosen sound file (SFX_FILES) plays instead when it is loaded.
+function sfx(name){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();sfxLoad();const t0=actx.currentTime;
+ if(sfxFile(name)||(name==='bigfanfare'&&sfxFile('fanfare')))return;
+ const note=(f,t,d,type,vol,f2)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type||'triangle';o.frequency.setValueAtTime(f,t0+t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+t+d);
+  g.gain.setValueAtTime(0,t0+t);g.gain.linearRampToValueAtTime(vol||.16,t0+t+.015);g.gain.exponentialRampToValueAtTime(.001,t0+t+d);o.connect(g);g.connect(actx.destination);o.start(t0+t);o.stop(t0+t+d+.05)};
+ const noise=(t,d,f1,f2,vol)=>{const n=actx.sampleRate*d,buf=actx.createBuffer(1,n,actx.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<n;i++)ch[i]=Math.random()*2-1;
+  const src=actx.createBufferSource(),bp=actx.createBiquadFilter(),g=actx.createGain();src.buffer=buf;bp.type='bandpass';bp.Q.value=2;bp.frequency.setValueAtTime(f1,t0+t);bp.frequency.exponentialRampToValueAtTime(f2,t0+t+d);
+  g.gain.setValueAtTime(vol||.25,t0+t);g.gain.exponentialRampToValueAtTime(.001,t0+t+d);src.connect(bp);bp.connect(g);g.connect(actx.destination);src.start(t0+t);src.stop(t0+t+d)};
+ if(name==='tick'){note(520,0,.07,'square',.08);note(780,.02,.06,'square',.05)}
+ else if(name==='open'){noise(0,.5,400,4000,.3);note(300,0,.35,'sawtooth',.06,1200)}
+ else if(name==='fanfare'){[[523,0],[659,.13],[784,.26],[1047,.39]].forEach(([f,t])=>{note(f,t,.2,'square',.07);note(f,t,.22,'triangle',.12)});
+  [523,659,784,1047].forEach(f=>{note(f,.55,1.1,'triangle',.09);note(f*2,.55,.9,'sine',.03)});
+  [1568,2093,2637,3136,2637,3136,4186].forEach((f,i)=>note(f,.6+i*.07,.18,'sine',.05))}
+ else if(name==='victory'){[[392,0],[523,.11],[659,.22],[784,.33]].forEach(([f,t])=>note(f,t,.25,'triangle',.14));note(1047,.45,.6,'triangle',.12)}
+ else if(name==='flee'){note(500,0,.5,'sawtooth',.06,160);noise(.1,.4,2000,300,.12)}
+ else if(name==='hit'){noise(0,.12,1500,300,.22);note(180,0,.12,'square',.08,80)}
+ else if(name==='peel'){noise(0,.45,7000,1200,.22)}
+ else if(name==='slap'){noise(0,.09,900,200,.45);note(140,0,.1,'square',.1,60)}
+ else if(name==='pop'){note(400,0,.14,'sine',.2,1000)}
+ else if(name==='step'){noise(0,.06,900,500,.2);note(150,0,.06,'square',.05)}
+ else if(name==='swish'){noise(0,.5,300,3500,.22)}
+ else if(name==='coin'){note(1760,0,.07,'square',.04);note(2637,.04,.2,'triangle',.07)}
+ else if(name==='bell'){[1318,1976,2637].forEach((f,i)=>note(f,i*.02,1.3,'sine',.08))}
+ else if(name==='crack'){noise(0,.08,3000,1200,.35);noise(.1,.06,2500,900,.3);noise(.22,.1,2000,600,.3)}
+ else if(name==='grow'){note(200,0,1.5,'sine',.08,900);note(300,.1,1.4,'triangle',.05,1350)}
+ // the familiars' sounds when she touches them
+ else if(name==='pet-flame'){noise(0,.7,500,180,.35);note(110,0,.5,'sawtooth',.04,70)}
+ else if(name==='pet-poof'){noise(0,.35,2500,600,.3);[1318,1568,2093].forEach((f,i)=>note(f,.5+i*.08,.25,'sine',.06))}
+ else if(name==='pet-twinkle'){[2093,2637,3136,2637,3520,4186].forEach((f,i)=>note(f,i*.09,.22,'sine',.06))}
+ else if(name==='pet-meow'){note(650,0,.18,'sawtooth',.05,900);note(900,.16,.35,'sawtooth',.05,520);note(500,.55,.15,'triangle',.04,700)}
+ else if(name==='pet-squawk'){note(900,0,.12,'square',.06,1400);note(1300,.14,.16,'square',.06,800);noise(.3,.15,2000,900,.12)}
+ else if(name==='pet-loop'){[523,659,784,988,1175,988].forEach((f,i)=>note(f,i*.12,.16,'square',.045))}
+ else if(name==='pet-roll'){noise(0,.6,300,1800,.18);note(240,.55,.15,'sine',.12,480)}
+ else if(name==='pet-hide'){note(400,0,.3,'sine',.14,150)}
+ else if(name==='pet-inhale'){noise(0,.5,300,1400,.12);note(180,0,.5,'sine',.05,360)}
+ else if(name==='pet-puff'){noise(0,.18,1200,400,.15);noise(.14,.18,1200,400,.12)}
+ else if(name==='pet-swirl'){note(400,0,.35,'sine',.08,1200)}
+ else if(name==='pet-pop'){note(500,0,.12,'sine',.18,1200)}
+ else if(name==='pet-chime'){[1568,2093,2637].forEach((f,i)=>note(f,i*.07,.6,'sine',.06))}
+ else if(name==='pet-meow2'){note(780,0,.14,'sawtooth',.03,1000);note(1000,.12,.25,'sawtooth',.03,620)}
+ else if(name==='pet-meow3'){note(900,0,.12,'sawtooth',.016,1150);note(1150,.1,.2,'sawtooth',.016,720)}
+ else if(name==='pet-hop'){note(300,0,.12,'sine',.14,700)}
+ else if(name==='pet-squawk2'){note(1000,0,.1,'square',.05,1500);note(1400,.12,.14,'square',.05,900)}
+ else if(name==='pet-flap'){[0,.1,.2,.3].forEach(t=>noise(t,.07,1500,600,.12))}
+ else if(name==='pet-spring'){note(200,0,.35,'sine',.14,900)}
+ else if(name==='pet-thud'){noise(0,.12,500,150,.3);note(90,0,.12,'sine',.18,50)}
+ else if(name==='pet-tick'){note(880,0,.06,'square',.05)}
+ else if(name==='pet-wobble'){[0,.12,.24,.36].forEach((t,i)=>note(i%2?260:320,t,.1,'triangle',.08))}
+ else if(name==='pet-step'){note(260,0,.06,'triangle',.1);noise(0,.05,1200,600,.08)}
+ else if(name==='pet-shake'){[0,.08,.16,.24].forEach(t=>noise(t,.06,5000,2500,.08))}
+ else if(name==='pet-whoosh'){noise(0,.4,500,2500,.12)}
+ else if(name==='pet-slide'){noise(0,.9,3500,800,.15);note(700,0,.5,'sine',.06,300)}
+ else if(name==='pet-hoot'){note(420,0,.28,'sine',.18,380);note(420,.4,.4,'sine',.18,360)}
+ else if(name==='pet-buzz'){const o=actx.createOscillator(),g=actx.createGain(),l=actx.createOscillator(),lg=actx.createGain();o.type='sawtooth';o.frequency.value=220;l.frequency.value=9;lg.gain.value=30;l.connect(lg);lg.connect(o.frequency);
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.06,t0+.05);g.gain.setValueAtTime(.06,t0+.9);g.gain.exponentialRampToValueAtTime(.001,t0+1.1);o.connect(g);g.connect(actx.destination);o.start(t0);l.start(t0);o.stop(t0+1.15);l.stop(t0+1.15)}
+ else if(name==='pet-rocket'){noise(0,.7,200,3000,.3);note(150,0,.6,'sawtooth',.05,900);note(500,.9,.2,'sine',.12,250)}
+ else if(name==='bigfanfare'){sfx('fanfare');[[784,1.2],[988,1.35],[1175,1.5],[1568,1.7]].forEach(([f,t])=>{note(f,t,.35,'square',.06);note(f,t,.4,'triangle',.1)});[784,988,1175,1568].forEach(f=>note(f,1.9,1.4,'triangle',.08))}
+}catch(e){}}
+

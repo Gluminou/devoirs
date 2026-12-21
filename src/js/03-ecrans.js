@@ -1,0 +1,193 @@
+/* ---------- screens ---------- */
+const view=()=>$('view');
+function header(title,backTo){$('title').textContent=title;$('back').hidden=!backTo;$('back').onclick=()=>{stopListening();hush();go(backTo)};backFloat()}
+// 4.63 (Glums: « lock le bouton de retour »): once the page scrolls past the header, a copy of the back button stays
+// at the top left of the screen, under the theme's band, in front of the page and its sticky panels; a tap on it is a
+// tap on the real one. It follows the real one's place, so it seems to stop there.
+function backFloat(){let f=$('backfloat');
+ if(!f){f=document.createElement('button');f.id='backfloat';f.className='back backfloat';f.setAttribute('aria-label','Retour');f.hidden=true;
+  f.onclick=()=>$('back').click();document.body.appendChild(f);
+  let q=0;const on=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;backFloat()})};addEventListener('scroll',on,{passive:true});addEventListener('resize',on)}
+ const b=$('back');if(!b||b.hidden){f.hidden=true;document.documentElement.classList.remove('bfloat');return}
+ const r=b.getBoundingClientRect(),bd=document.documentElement.classList.contains('themed')&&document.querySelector('#tframe .band'),band=bd?bd.getBoundingClientRect().height:0;
+ const show=r.top<band+6;
+ if(show){f.innerHTML=b.innerHTML;f.style.left=Math.max(8,r.left)+'px'}f.hidden=!show;document.documentElement.classList.toggle('bfloat',show)}
+function go(h){if(location.hash===h||(h===''&&!location.hash))route();else location.hash=h}
+let leave=null;
+// Which sections show on the home page: content.json "sections" (all of them when it is missing).
+const SECTIONS={flash:['✏️',tt('Mots'),tt('Écouter et écrire'),'--t-flash'],dictee:['🔢',tt('Dictée des nombres'),tt('Exercice et test'),'--t-dictee'],
+ lecture:['📖',tt('Lecture'),tt('Exercice et test'),'--t-lecture'],maths:['🪄',tt('Mathématiques'),tt('Exercice et test'),'--t-maths'],geo:['🌍',tt('Géographie'),tt('Exercice et test'),'--t-geo'],science:['🔬',tt('Science'),tt('Exercice et test'),'--t-science']};
+// Parents choose the subjects (Glums 2026-12-20, first launch and Espace parents): devoirs.subjects, when set, keeps
+// only those; Chloé has no such key and keeps them all. Hiding a subject erases nothing.
+const SUBJECTS=['dictee','lecture','maths','geo','science'];
+// 4.80: Lecture (lecture.js) is a subject like the others, after the dictation, even when content.json does not list it yet.
+const shown=()=>shown0();
+const shown0=()=>{let base=Array.isArray(C.sections)?C.sections.filter(k=>SECTIONS[k]):Object.keys(SECTIONS),p=store.get('devoirs.subjects',null);
+ if(!window.LECT)base=base.filter(k=>k!=='lecture');else if(!base.includes('lecture')){const i=base.indexOf('dictee');base=[...base];base.splice(i<0?0:i+1,0,'lecture')}
+ if(!Array.isArray(p))return base;const l=base.filter(k=>!SUBJECTS.includes(k)||p.includes(k));return l.some(k=>SUBJECTS.includes(k))?l:base};
+const isShown=k=>shown().includes(k);
+function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;if(battle&&!battle.dead)track(battle.trial?'essai_quitte':'test_quitte',{c:battle.cat,l:battle.lang,n:battle.L});battle=null;arenaStop();
+ const [a,b,c]=location.hash.replace(/^#/,'').split('/').map(decodeURIComponent);
+ if(location.hash!==trkHash){trkHash=location.hash;track('ecran',{p:a||'accueil',d:b})}
+ window.scrollTo(0,0);
+ // the sync and version footer only on the home page
+ document.body.classList.toggle('inside',!!a&&a!=='');
+ // the parents' pages: no pinyin above Chinese (Glums 2026-12-21)
+ document.body.classList.toggle('padult',['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','journal'].includes(a));
+ // no little corner character where she is already large (the home page, Mon personnage, the category pages) nor on the parents' pages
+ document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||(!!CATS[a]&&!b)||['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','journal'].includes(a));
+ applyTheme();
+ if(SECTIONS[a]&&!isShown(a))return home();
+ // her character in the corner wears the equipment of the category on screen
+ companion(CATS[a]?a:'');
+ if(a==='flash')b?flashDeck(b):flashMenu();
+ else if(a==='dictee')dictee(b,c);
+ else if(a==='lecture')b?LECT.route(b,c):catHome('lecture');
+ else if(a==='maths')b?maths(b,c):catHome('maths');
+ else if(a==='geo')b?geo(b,c):catHome('geo');
+ else if(a==='science')science(b,c);
+ else if(a==='parents')parentsDictee();
+ else if(a==='perso')persoScreen();
+ else if(a==='album')albumScreen(b);
+ else if(a==='garderobe')wardrobeScreen();
+ else if(a==='bestiaire')bestiaryScreen(b);
+ else if(a==='familiers')petsScreen();
+ else if(a==='themes')themesScreen();
+ else if(a==='suivi'||a==='progres')progress(b,c);
+ else if(a==='envoyer')sendHomework();
+ else if(a==='voix')voiceSettings();
+ else if(a==='sauvegardes')backupsScreen();
+ else if(a==='matieres')subjectsScreen();
+ else if(a==='journal')journalScreen();
+ else{document.body.classList.remove('inside');home()}}
+window.addEventListener('hashchange',route);
+
+const cls=r=>r==null?'':r>=.8?'g':r>=.5?'m':'b';
+function lastTest(area,lang){const l=store.get(TKEY,[]).filter(x=>x.a===area&&(!lang||x.lang===lang));return l[l.length-1]||null}
+// short form for narrow rows (Espace parents on a phone)
+const whenShort=d=>d===today()?tt('auj.'):d===dstr(new Date(Date.now()-864e5))?tt('hier|court'):new Date(d+'T12:00').toLocaleDateString(UI_LOC,{day:'numeric',month:'numeric'});
+const whenText=d=>d===today()?tt("aujourd'hui"):d===dstr(new Date(Date.now()-864e5))?tt('hier'):new Date(d+'T12:00').toLocaleDateString(UI_LOC,{weekday:'long',day:'numeric',month:'long'});
+// End of an Exercice: the score, and again or done. (Tests end with battleEnd.)
+function endCard(ok,n,area,id,again,backTo,extra){
+ const good=ok/n>=.8;beep(good);mascot(good?'party':'wave');
+ view().innerHTML=`<div class="party">${good?`<div class="bigstar">🎉</div><h2>${tt('Bravo !')}</h2>`:`<div class="bigstar">💪</div><h2>${tt('Bien travaillé !')}</h2>`}
+  <div class="score">${ofN(ok,n)}</div>
+  <div class="row"><button class="btn main big" id="again">${tt('Recommencer')}</button><button class="btn big" id="done">${tt('Terminer')}</button></div></div>${extra||''}`;
+ $('again').onclick=again;$('done').onclick=()=>go(backTo);view().querySelectorAll('.party [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+ view().querySelectorAll('.recap [data-n]').forEach(b=>b.onclick=()=>speak(b.dataset.n,store.get('devoirs.dictee.lang','fr-FR'),.7))}
+
+/* ---------- 1. pronunciation flashcards ---------- */
+const canWrite=l=>!!KEYS[l]&&!isHan(l);
+function flashMenu(){header('Mots','#');
+ const grp=d=>d.group||`${LANGS[d.lang].flag} ${LANGS[d.lang].name}${LANGS[d.lang].sub?' · '+LANGS[d.lang].sub:''}`;
+ view().innerHTML=groups(C.flashcards.map(d=>Object.assign({},d,{group:grp(d)})),'').map(([g,ds])=>`<p class="sect">${esc(g)}</p>
+  <div class="list">${ds.map(d=>{let s=0;for(let k=0;k<LS.length;k++){const n=LS.key(k)||'';if(n===starKey('flash',d.id)||n.startsWith(starKey('flash',d.id)+'.')||n===starKey('flash',d.id+'-ecrire'))s+=+store.get(n,0)||0}return `<button class="item" data-id="${esc(d.id)}"><span class="ic">${d.icon||d.cards[0].emoji||'🗣️'}</span><span class="tx"><b class="${isHan(d.lang)?'han':''}">${esc(d.title)}</b><small>${[d.cards.length+' mots'+(canWrite(d.lang)?', 10 au hasard à chaque fois':''),s?'⭐ '+s:''].filter(Boolean).join(' · ')}</small></span></button>`}).join('')}</div>`).join('')+
+  `<p class="note">Français et English : écoute le mot et écris-le, comme à la dictée ou au spelling test. Chinois : écoute le mot, puis appuie sur 🎤 et répète-le.</p>`;
+ view().querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>go('#flash/'+b.dataset.id))}
+
+/* A deck can hold several lists (one per lesson: "Spelling list 10", "Dictée semaine 6"...). She practises one list, or a mix of all. */
+/* Writing words: each round takes 10 words at random from the whole language deck (every lesson adds its words to it). */
+const ROUND=10;
+function mixed(d){return Object.assign({},d,{cards:d.cards.slice().sort(()=>Math.random()-.5).slice(0,Math.min(ROUND,d.cards.length))})}
+function flashDeck(id){const full=C.flashcards.find(x=>x.id===id);if(!full)return go('#flash');
+ if(canWrite(full.lang))return writeDeck(mixed(full)); // French and English: writing only
+ const d=full,P={key:d.id}; // Chinese: say it (pronunciation with the microphone)
+ header(d.title,'#flash');$('title').classList.toggle('han',isHan(d.lang));
+ const cards=d.cards.slice();let i=0;const res=[];let help=store.get('devoirs.help.'+d.lang,true);let clip=null;
+ leave=()=>{$('title').classList.remove('han');if(clip)URL.revokeObjectURL(clip)};
+ const draw=()=>{const c=cards[i];const han=isHan(d.lang);
+  view().innerHTML=`${voiceWarning(d.lang)}
+  <div class="card"><div class="emoji">${esc(c.emoji||'')}</div><div class="word${han?' han':''}">${sylHTML(c.t)}</div>
+   ${c.pron?`<div class="pron" ${help?'':'hidden'}>${esc(c.pron)}</div>`:''}${c.fr?`<div class="trans" ${help?'':'hidden'}>${esc(c.fr)}</div>`:''}</div>
+  <div class="row"><button class="btn big" id="hear">🔊 Écouter</button><button class="btn big main" id="mic">🎤 À toi !</button>${canRecord?'<button class="btn big" id="rec">⏺ M\'enregistrer</button>':''}</div>
+  <div class="fb" id="fb"></div>
+  <div class="row"><button class="btn" id="prev" ${i?'':'disabled'} aria-label="Carte précédente">◀</button>
+   <div class="dots">${cards.map((_,j)=>`<span class="dot${j===i?' cur':res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>
+   <button class="btn" id="next">${i===cards.length-1?'Fini ★':'▶'}</button></div>
+  ${(c.pron||c.fr)?`<div class="row"><button class="chip" id="help" aria-pressed="${help}">${han?'Pinyin et traduction':'Traduction'}</button></div>`:''}`;
+  const fb=$('fb'),say=c.say||c.t;
+  $('hear').onclick=()=>speak(say,d.lang,.75);
+  const verdict=(ok,txt,heard)=>{if(ok!=null)res[i]=ok;beep(!!ok);
+   fb.innerHTML=`<div class="say ${ok?'ok':'no'}">${txt}</div>${heard?`<div class="heard">J'ai entendu : « <span class="${isHan(d.lang)?'han':''}">${esc(heard)}</span> »</div>`:''}
+   ${ok?'':'<div class="row"><button class="btn ok" id="fine">C\'était bien ✓</button><button class="btn" id="redo">Encore ↻</button></div>'}`;
+   const f=$('fine');if(f)f.onclick=()=>verdict(true,'Bravo !','');const r=$('redo');if(r)r.onclick=()=>{fb.innerHTML='';speak(say,d.lang,.75)};
+   if(ok)draw2()};
+  const draw2=()=>{const dots=view().querySelectorAll('.dot');dots[i].className='dot cur ok'};
+  $('mic').onclick=async()=>{const b=$('mic');
+   if(!SR){fb.innerHTML=`<div class="heard">Cet appareil ne sait pas reconnaître la voix ici.${canRecord?' Appuie sur ⏺ pour t\'enregistrer, puis compare avec 🔊.':''}</div><div class="row"><button class="btn ok" id="fine">C'était bien ✓</button></div>`;$('fine').onclick=()=>verdict(true,'Bravo !','');return}
+   if(listening){stopListening();return}
+   b.textContent='● Je t\'écoute…';b.classList.add('rec');fb.innerHTML='';
+   try{const heard=await listen(d.lang);const j=judge(heard,say,d.lang);
+    if(j.score>=.75)verdict(true,'Bravo !',j.said);else if(j.score>=.5)verdict(null,'Presque !',j.said);else verdict(null,'Essaie encore',j.said||'…')}
+   catch(e){fb.innerHTML=`<div class="heard">${micError(e)}</div><div class="row"><button class="btn ok" id="fine">C'était bien ✓</button></div>`;$('fine').onclick=()=>verdict(true,'Bravo !','')}
+   finally{if($('mic')){$('mic').textContent='🎤 À toi !';$('mic').classList.remove('rec')}}};
+  const rb=$('rec');if(rb)rb.onclick=async()=>{if(rb.classList.contains('rec'))return;rb.textContent='● Parle…';rb.classList.add('rec');
+   try{if(clip)URL.revokeObjectURL(clip);clip=await recordClip();
+    fb.innerHTML=`<div class="row"><button class="btn" id="mine">▶ Ma voix</button><button class="btn" id="model">🔊 Le modèle</button></div><div class="row"><button class="btn ok" id="fine">C'était pareil ✓</button></div>`;
+    $('mine').onclick=()=>new Audio(clip).play().catch(()=>{});$('model').onclick=()=>speak(say,d.lang,.75);$('fine').onclick=()=>verdict(true,'Bravo !','');
+    new Audio(clip).play().catch(()=>{})}
+   catch(e){fb.innerHTML=`<div class="heard">${micError('not-allowed')}</div>`}
+   finally{if($('rec')){$('rec').textContent='⏺ M\'enregistrer';$('rec').classList.remove('rec')}}};
+  $('prev').onclick=()=>{if(i){i--;draw()}};
+  $('next').onclick=()=>{if(res[i]==null)res[i]=false;if(i<cards.length-1){i++;draw()}else endCard(res.filter(x=>x).length,cards.length,'flash',P.key,()=>{i=0;res.length=0;draw()},'#flash')};
+  const h=$('help');if(h)h.onclick=()=>{help=!help;store.set('devoirs.help.'+d.lang,help);draw()}};
+ draw()}
+
+/* Writing a word list: the device says each word, she writes it (spelling test, dictée de mots). */
+function writeDeck(d){header(d.title,'#flash');
+ const lang=d.lang,cards=d.cards.slice().sort(()=>Math.random()-.5),N=cards.length;let pen=store.get('devoirs.dictee.pen',false);
+ let i=0,typed='',ok=0,locked=false,unwire=null;const log=[];
+ leave=()=>{if(unwire)unwire()};
+ const draw=()=>{if(unwire)unwire();unwire=null;typed='';locked=false;const c=cards[i],say=c.say||plain(c.t);
+  const kb=pen?null:letterBoard(lang,ch=>{if(locked||typed.length>=40)return;if(ch===' '&&(!typed||typed.endsWith(' ')))return;typed+=ch;$('typed').textContent=typed},()=>{if(locked)return;typed=typed.slice(0,-1);$('typed').textContent=typed},check);
+  view().innerHTML=`${voiceWarning(lang)}
+   <div class="dots">${cards.map((_,j)=>`<span class="dot${j===i?' cur':j<i?(log[j].right?' ok':' no'):''}"></span>`).join('')}</div>
+   <div class="row">${c.emoji&&d.showEmoji!==false?`<span class="emoji" style="font-size:52px">${esc(c.emoji)}</span>`:''}<button class="btn big main" id="hear">🔊 Écouter</button><button class="btn big" id="slow">🐢 Lentement</button></div>
+   ${c.fr&&lang!=='fr-FR'?`<p class="heard" style="text-align:center;margin:0">${esc(c.fr)}</p>`:''}
+   ${pen?`<input class="written penin" id="pen" lang="${lang}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-label="Écris le mot ici" placeholder="✏️ Écris ici">
+    <div class="row"><button class="btn del" id="penclear">Effacer</button><button class="btn ok big" id="penok">✓ Valider</button></div>`
+    :`<div class="written" id="ans"><span id="typed"></span><span class="caret"></span></div>`}
+   <div class="row"><button class="chip" id="penmode" aria-pressed="${pen}">✏️ Stylet</button></div>
+   <div class="fb" id="fb"></div>${kb?kb.html:''}`;
+  if(kb)unwire=kb.wire(view());
+  $('hear').onclick=()=>speak(say,lang,.7);$('slow').onclick=()=>speak(say,lang,.45);
+  $('penmode').onclick=()=>{pen=!pen;store.set('devoirs.dictee.pen',pen);draw()};
+  if(pen){const f=$('pen');f.addEventListener('input',()=>{typed=f.value});f.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}});$('penok').onclick=check;$('penclear').onclick=()=>{if(locked)return;f.value='';typed=''}}
+  setTimeout(()=>speak(say,lang,.7),250)};
+ const norm=t=>String(t||'').toLowerCase().replace(/[’]/g,"'").replace(/\s+/g,' ').trim();
+ function check(){if(locked){next();return}if(pen)typed=$('pen').value;if(!typed.trim())return;locked=true;const c=cards[i],want=plain(c.t),right=norm(typed)===norm(want)||(c.alt||[]).some(a=>norm(a)===norm(typed));
+  log.push({t:want,typed,right});if(right)ok++;beep(right);($('ans')||$('pen')).classList.add(right?'ok':'no');if(pen)$('pen').readOnly=true;
+  $('fb').innerHTML=`<div class="say ${right?'ok':'no'}">${right?'Bravo !':'Ça s\'écrit :'}</div>${right?'':`<div class="model">${esc(want)}</div><button class="btn main" id="nx">${i===N-1?'Fini ★':'Suivant ▶'}</button>`}`;
+  if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt))next()},1100)}else $('nx').onclick=next}
+ function next(){i++;if(i<N)draw();else{if(unwire)unwire();endCard(ok,N,'flash',d.id+'-ecrire',()=>writeDeck(mixed(C.flashcards.find(x=>x.id===d.id))),'#flash',
+  `<table class="recap"><thead><tr><th></th><th>Écrit</th><th>Ça s'écrit</th></tr></thead><tbody>${log.map(x=>`<tr class="${x.right?'ok':'no'}"><td><button class="btn" data-w="${esc(x.t)}" aria-label="Réécouter">🔊</button></td><td>${x.right?'✓ ':'✗ '}${esc(x.typed)}</td><td>${esc(x.t)}</td></tr>`).join('')}</tbody></table>`);
+  view().querySelectorAll('.recap [data-w]').forEach(b=>b.onclick=()=>speak(b.dataset.w,lang,.7))}}
+ draw()}
+
+/* ---------- results, levels and mistakes to see again ---------- */
+const tomorrow=()=>{const d=new Date();d.setDate(d.getDate()+1);return dstr(d)};
+const today=()=>dstr(new Date());
+const dstr=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function statOf(key){return Object.assign({lvl:null,t:0,ok:0,last:'',since:0,hist:[]},store.get(key,{}))}
+function record(key,right){const s=statOf(key),d=today();s.t++;if(right)s.ok++;s.last=(s.last+(right?'1':'0')).slice(-20);s.since=(s.since||0)+1;
+ let h=s.hist.find(x=>x.id===d);if(!h){h={id:d,t:0,ok:0};s.hist.push(h)}h.t++;if(right)h.ok++;s.hist=s.hist.slice(-60);store.set(key,s)}
+const rate=str=>str&&str.length?[...str].filter(c=>c==='1').length/str.length:null;
+const pct=x=>x==null?'–':Math.round(x*100)+' %';
+// missed questions, asked again from the next day until right
+// Every Test, as a line: when, which part, the score (and the language for the dictation).
+const TKEY='devoirs.tests';
+function testDone(a,ok,n,lang,lvl,win,p){const l=store.get(TKEY,[]);l.push(Object.assign({id:'t'+Date.now().toString(36),d:today(),a,ok,n,lvl,win:!!win},lang?{lang}:{},p?{p}:{}));store.set(TKEY,l.slice(-150))}
+// Parents' view: every mistake (question, her answer, the right one) and the time spent, tests and exercises.
+const ELOG='devoirs.errlog', SLOG='devoirs.sessions';
+function logError(a,th,q,you,good,test){const l=store.get(ELOG,[]);l.push({id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:today(),a,th:String(th||''),q:String(q||'').slice(0,140),you:String(you==null?'':you).slice(0,80),good:String(good==null?'':good).slice(0,120),m:test?'test':'ex'});store.set(ELOG,l.slice(-200))}
+// time: each answer counts the time since the previous one (or the start), at most 90 seconds
+let tickAt=0;const tickStart=()=>{tickAt=Date.now()};
+let tickLast=0;function tick(){const now=Date.now(),sec=tickAt?Math.min(90,Math.round((now-tickAt)/1000)):0;tickAt=now;tickLast=sec;return sec}
+function sessionDone(a,test,n,ok,sec,lang){if(!n)return;if(!test)track('exercice_fin',{c:a,l:lang,ok,q:n,sec});const l=store.get(SLOG,[]);l.push(Object.assign({id:'s'+Date.now().toString(36),d:today(),a,m:test?'test':'ex',n,ok,sec},lang?{lang}:{}));store.set(SLOG,l.slice(-500))}
+function missAdd(key,id,item){const l=store.get(key,[]);const e=l.find(x=>x.id===id);
+ if(e){e.fixed=false;e.due=tomorrow();e.n=(e.n||1)+1}else l.push(Object.assign({id,due:tomorrow(),n:1,fixed:false},item));
+ const open=l.filter(x=>!x.fixed),done=l.filter(x=>x.fixed);store.set(key,open.slice(-60).concat(done.slice(-30)))}
+function missFix(key,id){const l=store.get(key,[]);const e=l.find(x=>x.id===id);if(e&&!e.fixed){e.fixed=true;store.set(key,l)}}
+function missDue(key,filter,n){const d=today();return store.get(key,[]).filter(x=>!x.fixed&&x.due<=d&&(!filter||filter(x))).slice(0,n)}
+
+

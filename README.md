@@ -4,6 +4,16 @@
 
 Live at https://gluminou.github.io/devoirs/
 
+## Modifier le code : src/, jamais index.html
+
+Depuis le 21 décembre 2026 (backlog TEC-04), `index.html` est **fabriqué** : ses sources sont découpées par domaine dans `src/`. Le gabarit `src/index.html` contient la page, et chaque ligne `@@include <chemin>` y est remplacée par le fichier correspondant : `src/styles.css`, `src/version.js` (écrit par `tools/release.mjs`), `src/js/nombres-en-lettres.js`, `src/js/01-socle.js` à `src/js/22-matieres-et-sauvegardes.js` dans l'ordre d'exécution (sons et voix, écrans, personnage, déblocages, icônes et thèmes, exercices et sieste, avatar, dessins des monstres, combats, dictée, maths, géographie, pages des matières, science, pages du personnage, album, accueil, Espace parents, premier lancement, matières et sauvegardes) et `src/js/apres-sync.js` (migrations, lancé après sync.js).
+
+1. Modifier le bon fichier de `src/`.
+2. `node tools/build.mjs` refabrique `index.html` (même ordre, même code, un seul fichier publié : l'iPad ne peut pas mélanger deux versions de morceaux).
+3. Committer `src/` et `index.html` ensemble. La vérification automatique (`node tools/build.mjs --check`) refuse un `index.html` qui ne correspond pas à ses sources.
+
+Les fichiers de `src/js/` s'exécutent comme un seul script, dans l'ordre : une déclaration `function` est visible partout, mais du code qui s'exécute au chargement ne peut utiliser qu'un `const` ou un `let` déclaré plus haut. Un nouveau fichier s'ajoute par une ligne `@@include` dans `src/index.html`, à sa place. En cas de conflit git sur `index.html`, garder n'importe quelle version puis relancer `node tools/build.mjs`.
+
 ## The activities
 
 Homework app for Chloé (CP), built as a game for her and a detailed results area for her parents. The home page shows the categories listed in `content.json` → `sections` (`dictee`, `maths`, `geo`, `science`; Mots and Lecture are kept but hidden), and the folded **Espace parents**. Since 4.45 (Glums) the home page opens on her character, alone on its row at its usual size with her familiar (a tap opens Mon personnage), then six tiles, 3 columns on a large screen and 2 on a phone, each with a few pictures of what she has: **Moi** (`#perso`: name, hairstyle, hair, skin, outfit colour, her outfits per subject), **Ma garde-robe**, **Mes familiers**, **Mon bestiaire**, **Mes thèmes**, **Mes stickers** (`#album`), then « Mes activités ». The sync and version footer shows on the home page only.

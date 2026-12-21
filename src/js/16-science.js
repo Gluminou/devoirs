@@ -1,0 +1,87 @@
+/* ---------- science ---------- */
+/* Questions from content.json (science.questions): a theme, a level (0-5 CP, 6-9 CE1, 10-13 CE2), the question
+   (spoken), a picture, 2 to 4 choices (each can be heard) and the reason shown after a mistake. */
+const sKey=t=>'devoirs.s.'+t, SMISS='devoirs.smiss';
+const sThemes=()=>(((C.science||{}).themes)||[]).map(t=>UIL==='fr'?t:{...t,title:tc(t.title)});
+const sQs=()=>((C.science||{}).questions)||[];
+const sLevels=t=>[...new Set(sQs().filter(q=>!t||q.th===t).map(q=>q.lvl))].sort((a,b)=>a-b);
+function sStep(t){const lv=sLevels(t),L=level('science');return exStep('science',t,Math.max(0,lv.filter(x=>x<=L).length-1),Math.max(0,lv.length-1))}
+function makeSci(sp){const Q=sQs().find(x=>x.id===sp.id);if(!Q)return null;const real=Math.random;Math.random=seeded('s'+sp.s);
+ // 4.20 (Glums): answer choices are text only, no picture; the question keeps its picture.
+ // 4.63 (Glums: « la réponse est visible via l'icône »): the question's picture never shows the answer (pictures checked
+ // one by one in devoirs-data content.json), and the theme's icon is left out of the question's header (the heart of
+ // « Le corps humain » gave away « le cœur », the ice cube of « La matière » « la glace »).
+ try{const ids=Q.ch.map((_,j)=>String(j)),labels={},pics={};Q.ch.forEach((c,j)=>{labels[j]=tc(c[0]);pics[j]=c[1]||''});
+  const th=sThemes().find(t=>t.id===Q.th)||{title:'',icon:'🔬'};
+  const order=Q.ch.length===2&&/^(oui|non|il flotte|il coule)$/.test(Q.ch[0][0])?ids:shuffle(ids.slice());
+  return{type:Q.th,kind:Q.th,form:'sci',id:Q.id,spec:{id:Q.id,s:sp.s},k:'sci:'+Q.id,say:tc(Q.q),pic:Q.pic,choices:order,labels,a:String(Q.a),
+   fix:`${cap(labels[Q.a])}. ${tc(Q.why||'')}`.trim(),ans:cap(labels[Q.a]),why:tc(Q.why||''),cat:th.title,icon:th.icon,statKey:sKey(Q.th),missKey:SMISS,catId:'science'}}finally{Math.random=real}}
+const sspec=id=>({id,s:Math.floor(Math.random()*1e9)});
+// The science Test at level L: about a third on the questions of level L, the rest from all levels opened, themes shared out.
+function buildSciTest(L){const open=sQs().filter(q=>q.lvl<=L);if(!open.length)return[];const ths=[...new Set(open.map(q=>q.th))];
+ const sp=missDue(SMISS,x=>open.some(q=>q.id===x.spec.id),4).map(x=>Object.assign({},x.spec,{r:x.id}));
+ const fresh=open.filter(q=>q.lvl===L),nFresh=L>0&&fresh.length?Math.round((TEST_N-sp.length)/3):0,used=new Set(sp.map(x=>x.id));
+ const take=pool=>{let p=pool.filter(q=>!used.has(q.id));if(!p.length)p=open.filter(q=>!used.has(q.id));if(!p.length)return null;const q=pick(p);used.add(q.id);return sspec(q.id)};
+ for(let j=0;j<nFresh;j++){const x=take(fresh);if(x)sp.push(x)}
+ let ks=shuffle(ths.slice()),i=0,g=0;while(sp.length<TEST_N&&g++<200){if(i>=ks.length){ks=shuffle(ths.slice());i=0}const t=ks[i++],x=take(open.filter(q=>q.th===t));if(!x)break;sp.push(x)}
+ return shuffle(uniqFill(sp.map(x=>{const q=makeSci(x);if(q&&x.r)q.recycled=x.r;return q}),TEST_N,()=>null,0))}
+function science(b,c){
+ if(b==='test'){const L=level('science');header(tt('Science : test'),'#science');return testIntro('science','',L,()=>runChoice({id:'test',title:'Test'},buildSciTest(L),true,{cat:'science'}),'',
+  r=>{const qs=runQs(r,makeSci);if(!qs){runClear('science');return science('test')}runChoice({id:'test',title:'Test'},qs,true,{cat:'science'},r)})}
+ if(b==='exercice'){const T=sThemes().find(t=>t.id===c);
+  if(!T)return exercisePage('science',sThemes().map(t=>({id:t.id,icon:t.icon,title:t.title,j:sStep(t.id),n:sLevels(t.id).length,m:exMastered('science',t.id,sLevels(t.id).length-1)})),'#science/exercice/');
+  header(T.title,'#science/exercice');const step=sStep(T.id),top=sLevels(T.id)[step],pool=sQs().filter(q=>q.th===T.id&&q.lvl<=top),fresh=pool.filter(q=>q.lvl===top);
+  const qs=[],used=new Set();for(let j=0;j<10&&pool.length;j++){const src=j%2===0&&fresh.length?fresh:pool,p=src.filter(q=>!used.has(q.id)).length?src.filter(q=>!used.has(q.id)):pool.filter(q=>!used.has(q.id));if(!p.length)break;const q=pick(p);used.add(q.id);const m=makeSci(sspec(q.id));if(m)qs.push(m)}
+  return runChoice({id:T.id,title:T.title,step},qs,false,{cat:'science'})}
+ catHome('science')}
+
+/* ---------- questions with choices (geography and science) ---------- */
+// Each answer has its own big 🔊 beside it (a separate button, so listening never answers).
+function runChoice(E,qs,test,cfg,run){if(test&&!run)battleFit(qs.length);const cat=cfg.cat,SAY=cat==='science'?.72:.85; // science questions are longer sentences: read a little slower
+ let i=0,ok=0,locked=false,secs=0;const res=[];leave=null;tickStart();
+ const R=test?runOpen(run,cat,'',qs.map(runSpec)):null;if(R&&run){i=run.i;ok=run.ok;secs=run.secs||0;[...run.res].forEach((c,j)=>res[j]=c==='1')}
+ const label=(q,id)=>q.labels?q.labels[id]:cap(gname(id).n);
+ // what she chose, in words, for the correction (none for a flag: the right flag is shown instead)
+ const yourTxt=(q,v)=>{if(q.form==='flag'||q.flags||(q.labels?q.labels[v]==null:!(window.GEO&&GEO.names[v])))return '';try{const t=label(q,v);return t?cap(t):''}catch(e){return ''}};
+ const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
+ const opt=(q,id)=>`<div class="gopt"><button class="gc" data-ch="${id}">${q.pics&&q.pics[id]?`<span class="cpic">${q.pics[id]}</span>`:''}${esc(cap(label(q,id)))}</button><button class="hear" data-say="${esc(id)}" aria-label="${tt('Écouter {x}',{x:esc(label(q,id))})}">🔊</button></div>`;
+ const draw=()=>{locked=false;const q=qs[i];window.__geoQ=q;window.__mathAnswer=q.a;
+  view().innerHTML=`${dots()}<div class="qcat">${q.catId==='science'?'':q.icon+' '}${esc(q.cat)}</div>${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}
+   <div class="gq"><span>${esc(q.say)}</span> <button class="btn" id="qsay" aria-label="${tt('Réécouter')}">🔊</button></div>
+   ${q.pic?`<div class="bigpic">${q.pic}</div>`:''}${q.map?`<div class="mapbox">${mapSVG(q.map)}</div>`:''}${q.flag?`<div class="bigflag"><img src="flags/${q.flag}.svg" alt="${tt('un drapeau')}"></div>`:''}
+   ${q.flags?`<div class="flags">${q.flags.map(id=>`<button class="gf" data-ch="${id}"><img src="flags/${id}.svg" alt=""></button>`).join('')}</div>`:''}
+   ${q.choices?`<div class="gchoices${cat==='science'?' grid2':''}">${q.choices.map(id=>opt(q,id)).join('')}</div>`:''}<div class="fb" id="fb"></div>`;
+  view().querySelectorAll('[data-say]').forEach(x=>x.onclick=e=>{e.stopPropagation();speak(cap(label(q,x.dataset.say)),UI_VOICE,cat==='science'?.72:.8)});
+  view().querySelectorAll('[data-ch]').forEach(x=>x.onclick=()=>answer(x.dataset.ch,x));
+  if(q.map&&q.map.tap)mapLift(view().querySelector('.map'));
+  if(q.map&&q.map.tap)view().querySelector('.map').addEventListener('click',e=>{if(q.map.feats){const f=e.target.closest('[data-f]');if(f)answer(f.dataset.f,f);return}const t=e.target.closest('[data-id],[data-o]');if(!t)return;
+   answer(q.kind==='oceans'?t.dataset.o:q.kind==='continents'?t.dataset.c:t.dataset.id,t)});
+  voxPre([q.say,...(q.choices||[]).map(id=>cap(label(q,id))),q.fix]);
+  $('qsay').onclick=()=>speak(q.say,UI_VOICE,SAY);setTimeout(()=>speak(q.say,UI_VOICE,SAY),250)};
+ function answer(v,el){if(locked){if(!fixWaiting())next();return}if(!v)return;locked=true;const q=qs[i],right=v===q.a;res[i]=right;if(right)ok++;beep(right);secs+=tick();track('reponse',{c:cat,k:qKey(q),r:right,sec:tickLast,m:test?'test':'ex'});
+  if(test){record(q.statKey,right);if(right){if(q.recycled)missFix(q.missKey,q.recycled)}else missAdd(q.missKey,q.k,{spec:q.spec});right?battleHit():battleMiss(q.kind);runTick(R,i+1,ok,res.map(x=>x?'1':'0').join(''),secs)}
+  if(!right)logError(cat,q.cat,q.say,q.form==='flag'?gname(v).n:label(q,v),q.form==='flag'?gname(q.a).n:q.labels?label(q,q.a):q.fixShow||q.fix,test);
+  const svg=view().querySelector('.map');
+  // after the answer only the right place keeps a colour (green), everything else turns grey
+  if(svg&&q.kind!=='continent'){svg.classList.add('solved');svg.querySelectorAll(q.good||(q.kind==='oceans'?`[data-o="${q.a}"]`:q.kind==='continents'?`[data-c="${q.a}"]`:`[data-id="${q.a}"]`)).forEach(p=>p.classList.add('good'))}
+  if(svg){const l=svg.querySelector('.lift');if(l)l.remove();if(right)mapReward(svg,q)}
+  view().querySelectorAll('[data-ch]').forEach(b=>{if(b.dataset.ch===v)b.classList.add(right?'ok':'no');if(!right&&b.dataset.ch===q.a)b.classList.add('ok')});
+  const d=view().querySelectorAll('.dot')[i];if(d)d.classList.add(right?'ok':'no');
+  $('fb').innerHTML=right?`<div class="say ok">${tt('Bravo !')}</div>`
+   :`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div>${yourTxt(q,v)?`<div class="yours">${tt('Ta réponse :')} <s>${esc(yourTxt(q,v))}</s></div>`:''}${q.form==='flag'?`<div class="bigflag small"><img src="flags/${q.a}.svg" alt=""></div>`:''}
+     <div class="good">${q.ans!=null?`${tt('La bonne réponse :')} <b>${esc(q.ans)}</b>`:`<b>${esc(q.fixShow||q.fix)}</b>`}</div>${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}</div>
+     <button class="btn main big" id="nx">${i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
+  if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},svg?2300:1300)}
+  // 4.61 (Glums: « je veux que l'utilisateur entende l'explication de la correction dans son intégralité »): Suivant
+  // waits until the voice has read the whole correction (fixWait), then wakes up
+  else{fixWait($('nx'),()=>speak(q.fix,UI_VOICE,SAY));$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
+ function next(){hush();i++;if(i<qs.length)draw();else finish()}
+ function finish(){const n=res.filter(x=>x!=null).length;sessionDone(cat,test,n,ok,secs);
+  const recap=`<table class="recap wide"><thead><tr><th>${tt('Question')}</th><th>${tt('Réponse')}</th></tr></thead><tbody>${qs.slice(0,n).map((q,j)=>`<tr class="${res[j]?'ok':'no'}"><td>${q.icon} ${esc(q.say)}</td><td>${res[j]?'✓':'✗'} ${esc(cap(q.labels?label(q,q.a):gname(q.form==='cont'||q.form==='capof'||q.form==='q'?q.a:q.id).n))}</td></tr>`).join('')}</tbody></table>`;
+  if(test)return battleEnd(ok,n,cat==='geo'?()=>geo('test'):()=>science('test'),'#'+cat,recap);
+  let msg='';
+  if(cat==='geo'){const kl=kindLevels(E.id);msg=exResult('geo',E.id,ok,qs.length,E.step||0,Math.max(0,kl.length-1),j=>tt('niveau {n}',{n:j+1}))}
+  else msg=exResult('science',E.id,ok,qs.length,E.step||0,Math.max(0,sLevels(E.id).length-1),j=>tt('niveau {n}',{n:j+1}));
+  endCard(ok,qs.length,cat,E.id,cat==='geo'?()=>geo('exercice',E.id):()=>science('exercice',E.id),'#'+cat+'/exercice',msg)}
+ if(R&&run&&(i>=qs.length||battle.dead))finish();else draw()}
+

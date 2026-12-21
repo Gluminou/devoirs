@@ -1,0 +1,56 @@
+
+const lvlKey=(cat,lang)=>'devoirs.lvl.'+cat+(lang?'.'+lang:'');
+/* Exercise levels: each exercise (a maths theme, a kind of geography question, the dictation in one language) has its
+   own level. A good score (80 % or more) moves it up one step; a poor score keeps it where it is. It is never below
+   what the Tests have reached. */
+const exKey=(cat,id)=>'devoirs.ex.'+cat+'.'+id;
+const exMastered=(cat,id,last)=>Math.floor(+store.get(exKey(cat,id),-1))>last;
+function exStep(cat,id,fromTests,last){if(cdPending(cat,id))return Math.max(0,Math.min(last,fromTests));const v=Math.floor(+store.get(exKey(cat,id),-1));return Math.max(0,Math.min(last,Math.max(isFinite(v)?v:-1,fromTests)))}
+// After an exercise: the message, and the next step if the score was good.
+function exResult(cat,id,ok,n,step,last,label){const good=ok/n>=.8,cd=cdAfter(cat,id,ok,n),cur=Math.floor(+store.get(exKey(cat,id),-1));
+ // a cooldown exercise runs at the monster's level: it never lowers an exercise level she already has above it
+ if(cd&&isFinite(cur)&&cur>step)return cd;
+ if(good&&step<last){store.set(exKey(cat,id),step+1);return cd+`<p class="lvlmove up">🚀 ${tt('Niveau supérieur ! Prochain exercice : {x}',{x:esc(label(step+1))})}</p>`}
+ // 4.42 (Glums): a good score at the last level masters the exercise; it is stored as last+1, which exStep caps
+ // back to the last level, and the list moves it down to « Déjà maîtrisés ».
+ if(good){const was=cur>last;if(!was)store.set(exKey(cat,id),last+1);return cd+`<p class="lvlmove up">🏆 ${was?tt('Exercice déjà maîtrisé : bonne révision !'):tt('Exercice maîtrisé ! Il rejoint « Déjà maîtrisés », tu pourras toujours le refaire.')}</p>`}
+ return cd+`<p class="lvlmove down">${tt('On garde ce niveau ({x}). Encore un essai ?',{x:esc(label(step))})}</p>`}
+/* Cooldown (4.6): a monster that runs away falls asleep. To wake it she does the exercises of the themes she got
+   wrong in that fight (3 at most, the most missed first; in dictation, that language), at the monster's level,
+   with at least 7 right answers out of 10 (4.59, Glums; 6 before). Parents can wake it from the Espace parents.
+   devoirs.cd.<cat>[.<lang>] = {L, d, ex:[{id, ok}]}; it only counts while the monster is still level L. */
+const CD_MIN=.7,CD_MAX=3;
+const cdKey=(cat,lang)=>'devoirs.cd.'+cat+(lang?'.'+lang:'');
+const cdSub=(cat,id)=>cat==='dictee'?id:cat==='lecture'?String(id).split('|')[0]:'';
+function cdOf(cat,lang){const c=store.get(cdKey(cat,lang),null);return c&&c.L===level(cat,lang)&&Array.isArray(c.ex)&&c.ex.some(e=>!e.ok)?c:null}
+function cdPending(cat,id){const c=cdOf(cat,cdSub(cat,id));return !!c&&c.ex.some(e=>e.id===id&&!e.ok)}
+function cdStart(b){const cnt={},seen=[];(b.wrong||[]).forEach(id=>{if(!(id in cnt))seen.push(id);cnt[id]=(cnt[id]||0)+1});
+ const ids=seen.filter(id=>cdRoute(b.cat,id)).sort((x,y)=>cnt[y]-cnt[x]).slice(0,CD_MAX);if(!ids.length)return null;
+ const c={L:b.L,d:today(),ex:ids.map(id=>({id,ok:false}))};store.set(cdKey(b.cat,b.lang),c);return c}
+// where an exercise of the cooldown list opens, and how it is called
+function cdRoute(cat,id){if(cat==='maths'){const e=exList().find(x=>x.type===id);return e?'#maths/exercice/'+encodeURIComponent(e.id):''}
+ if(cat==='geo')return GKIND[id]?'#geo/exercice/'+id:'';if(cat==='science')return sThemes().some(t=>t.id===id)?'#science/exercice/'+encodeURIComponent(id):'';
+ if(cat==='dictee')return dLangs().includes(id)?'#dictee/exercice/'+id:'';
+ if(cat==='lecture'){const [l,e]=String(id).split('|');return window.LECT&&LECT.has(l,e)?'#lecture/exercice/'+encodeURIComponent(id):''}return ''}
+function cdLabel(cat,id){if(cat==='maths'){const e=exList().find(x=>x.type===id);return[MICON[id]||'➕',e?e.title:id]}
+ if(cat==='geo')return[GKIND[id][1],GKIND[id][0]];if(cat==='science'){const t=sThemes().find(x=>x.id===id)||{};return[t.icon||'🔬',t.title||id]}
+ if(cat==='lecture'){const [l,e]=String(id).split('|');return window.LECT?LECT.exLabel(l,e):['📖',e]}
+ return[LANGS[id].flag,langTitle(id)]}
+function cdList(cat,c){return `<div class="list cdlist">${c.ex.map(e=>{const [ic,t]=cdLabel(cat,e.id);
+  return `<button class="item ex${e.ok?' cdok':''}" data-go="${cdRoute(cat,e.id)}"><span class="ic">${e.ok?'✅':ic}</span><span class="tx"><b>${esc(t)}</b><small>${e.ok?tt('Réussi !'):tt('À faire : 7 bonnes réponses sur 10')}</small></span></button>`}).join('')}</div>`}
+// after an exercise: one more done for the sleeping monster, or not yet
+function cdAfter(cat,id,ok,n){if(!cdPending(cat,id))return '';const sub=cdSub(cat,id),c=cdOf(cat,sub);
+ if(ok/n<CD_MIN)return `<p class="lvlmove down">😴 ${tt('Le monstre dort encore : il faut au moins 7 bonnes réponses sur 10. Tu y es presque !')}</p>`;
+ c.ex.forEach(e=>{if(e.id===id)e.ok=true});store.set(cdKey(cat,sub),c);const left=c.ex.filter(e=>!e.ok).length;
+ if(!left){setTimeout(()=>speak(tt('Le monstre est réveillé ! Tu peux le combattre.'),UI_VOICE,.9),900);
+  return `<p class="lvlmove up">⏰ ${tt('Le monstre est réveillé !')}</p><div class="row"><button class="btn main big" data-go="#${cat}/test${sub?'/'+sub:''}">⚔️ ${tt('Le combattre')}</button></div>`}
+ return `<p class="lvlmove up">✅ ${pl(left,tt('Bravo ! Encore {n} exercice pour réveiller le monstre.',{n:left}),tt('Bravo ! Encore {n} exercices pour réveiller le monstre.',{n:left}))}</p>`}
+// The Test page while the monster sleeps: the monster with its Zzz, and the exercises that wake it.
+function cdScreen(cat,lang,L,c){const n=monsterName(L,cat,lang);
+ view().innerHTML=`<div class="intro cdwait"><div class="sleepmon"><div class="monster sleep" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div><span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span></div>
+  <h2>${tt('{name} fait la sieste',{name:esc(n)})}</h2><p>${c.ex.length>1?tt('Pour le réveiller et le combattre, réussis ces exercices :'):tt('Pour le réveiller et le combattre, réussis cet exercice :')}</p>${cdList(cat,c)}</div>`;
+ view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+ setTimeout(()=>speak(c.ex.length>1?tt('{name} fait la sieste. Pour le réveiller, réussis ces exercices.',{name:n}):tt('{name} fait la sieste. Pour le réveiller, réussis cet exercice.',{name:n}),UI_VOICE,.9),300)}
+// every sleeping monster, for the parents
+function cdAll(){const l=[];Object.keys(CATS).filter(isShown).forEach(cat=>catLangs(cat).forEach(lang=>{const c=cdOf(cat,lang);if(c)l.push({cat,lang,c})}));return l}
+const level=(cat,lang)=>Math.max(0,Math.floor(+store.get(lvlKey(cat,lang),0)||0));

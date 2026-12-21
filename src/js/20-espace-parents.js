@@ -1,0 +1,137 @@
+/* ---------- parents: detailed, school-like results ---------- */
+// Skills of the French programme (cycle 2, 2025) and what the questions of each theme practise.
+const MCOMP=[
+ {t:tt('Nombres : dénombrer, lire, comparer, ordonner'),types:['count','next','prev','compare','centaines','saut'],ref:tt('Fin de CP : nombres jusqu\'à 100 ; CE1 : jusqu\'à 999 ; CE2 : jusqu\'à 9 999.')},
+ {t:tt('Calcul mental : additions'),types:['add','double','trou','comp'],ref:tt('Fin de CP : compléments à 10, doubles, additions dans les nombres jusqu\'à 100.')},
+ {t:tt('Calcul mental : soustractions'),types:['sub','soustrou','droite','moitie'],ref:tt('Fin de CP : soustractions simples (15 − 6, 45 − 30) dans les nombres jusqu\'à 100.')},
+ {t:tt('Résolution de problèmes'),types:['probleme','rendu'],ref:tt('Fin de CP : problèmes d\'ajout, de retrait, de partie-tout, jusqu\'à 100.')},
+ {t:tt('Grandeurs et mesures : monnaie, heure'),types:['monnaie','rendu','heure'],ref:tt('Monnaie en euros dès le CP ; lecture de l\'heure au CE1.')},
+ {t:tt('Espace et géométrie : les formes'),types:['formes'],ref:tt('CP : reconnaître carré, rectangle, triangle, cercle.')},
+ {t:tt('Multiplication (CE1, CE2)'),types:['mult'],ref:tt('CE1 : tables de 2, 5 et 10 ; CE2 : les autres tables.')}];
+const BAND=(c,L)=>c==='maths'?(L<=19?'CP':L<=35?'CE1':'CE2'):c==='geo'?(L<=9?'CP':'CE1-CE2'):c==='science'?(L<=5?'CP':L<=9?'CE1':'CE2'):'';
+const dBand=r=>r[1]<=50?'CP':r[1]<=1000?'CE1':'CE2'; // 2025 programme: numbers in words to 50 at the end of CP
+/* Class level for the parents (Glums chose on a card, 20 Dec 2026): each class covers a range of combat levels,
+   cut into three equal parts, débutant / avancé / expert. Maths CP 0-19, CE1 20-35, CE2 36-47 (MSTEPS); dictation by
+   the numbers written (CP up to 50, CE1 up to 1 000, then CE2, dBand); science CP 0-13 (the simple one-notion questions),
+   CE1 14-23 and CE2 24-33 (demanding questions to come; Glums chose on cards, her level and objects kept); geography
+   CP 0-9, then CE1 10-15 and CE2 16-21 (assumed: the content marks CE1-CE2 together). Above the last range: CE2 expert. */
+const CLASS_RANGES={maths:[['CP',0,19],['CE1',20,35],['CE2',36,47]],science:[['CP',0,13],['CE1',14,23],['CE2',24,33]],geo:[['CP',0,9],['CE1',10,19],['CE2',20,29]],
+ dictee:['CP','CE1','CE2'].map(k=>{const ls=NLADDER.map((r,i)=>dBand(r)===k?i:-1).filter(i=>i>=0);return [k,ls[0],ls[ls.length-1]]})};
+// 4.58: past the last level of a subject (or of a dictation language), the subject is finished: « terminé »
+// (classes and parts shown in the app's language: CP = Year 2 in England, 一年级 in China, by age)
+const CLASS_NAME=k=>k==='CP'?tt('CP'):k==='CE1'?tt('CE1'):k==='CE2'?tt('CE2'):k;
+function classLevel(c,L,lang){const R=CLASS_RANGES[c];if(!R)return '';const T=[tt('débutant'),tt('avancé'),tt('expert')];if(L>=levelsOf(c,lang))return tt('programme terminé');
+ for(const [k,a,b] of R)if(L<=b){const n=b-a+1;return CLASS_NAME(k)+' '+T[n<3?(L>=b?2:0):Math.min(2,Math.floor(Math.max(0,L-a)*3/n))]}
+ return CLASS_NAME(R[R.length-1][0])+' '+T[2]}
+function mergeStats(keys){const out={t:0,ok:0,last:'',hist:[]};keys.forEach(k=>{const s=statOf(k);out.t+=s.t;out.ok+=s.ok;out.last=(out.last+s.last).slice(-30);
+ s.hist.forEach(h=>{let e=out.hist.find(x=>x.id===h.id);if(!e){e={id:h.id,t:0,ok:0};out.hist.push(e)}e.t+=h.t;e.ok+=h.ok})});out.hist.sort((a,b)=>a.id<b.id?-1:1);return out}
+function compRow(title,s,extra){const r=rate(s.last);
+ return `<tr><td><b>${esc(title)}</b>${extra?`<br><small>${extra}</small>`:''}</td><td class="pc ${cls(r)}">${r==null?'–':pct(r)}</td><td>${trend(s)||'–'}</td><td>${s.t}</td></tr>`}
+function compTable(rows){return `<div class="tablewrap"><table class="comp"><thead><tr><th>${tt('Compétence')}</th><th>${tt('Réussite')}</th><th>${tt('Tendance')}</th><th>${tt('Réponses')}</th></tr></thead><tbody>${rows}</tbody></table></div>`}
+// minutes spent (tests and exercises), from the session log
+// lang: only the dictation sessions in that language. Sessions logged before 4.40.0 carry no language: a Test's
+// session is matched to its Test record (written a moment later), an exercise's cannot be and is not counted.
+function sessLang(x,T){if(x.lang||x.a!=='dictee')return x.lang||'';const t=parseInt(String(x.id).slice(1),36)||0,m=t&&x.m==='test'?T.find(y=>y.a==='dictee'&&y.lang&&Math.abs((parseInt(String(y.id).slice(1),36)||0)-t)<20000):null;return m?m.lang:''}
+function minutesWeek(c,lang){const d0=new Date();d0.setDate(d0.getDate()-6);const from=dstr(d0),T=lang?store.get(TKEY,[]):[];return Math.round(store.get(SLOG,[]).filter(x=>(!c||x.a===c)&&x.d>=from&&(!lang||sessLang(x,T)===lang)).reduce((a,x)=>a+x.sec,0)/60)}
+function timeSection(only,lang){const TT=lang?store.get(TKEY,[]):[],S=store.get(SLOG,[]).filter(x=>(!only||x.a===only)&&(!lang||sessLang(x,TT)===lang)),days=[];
+ for(let k=13;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const id=dstr(d),l=S.filter(x=>x.d===id);days.push({id,min:l.reduce((a,x)=>a+x.sec,0)/60,t:l.filter(x=>x.m==='test').length,e:l.filter(x=>x.m!=='test').length})}
+ const max=Math.max(10,...days.map(x=>x.min)),wk=a=>({min:Math.round(a.reduce((s,x)=>s+x.min,0)),t:a.reduce((s,x)=>s+x.t,0),e:a.reduce((s,x)=>s+x.e,0)}),w0=wk(days.slice(0,7)),w1=wk(days.slice(7));
+ // Glums (20 Dec 2026): « un peu désordonné ». Two weeks side by side, each with its total, then the bars per day.
+ const week=(title,w,a)=>`<div class="twk"><p class="twkh"><b>${title}</b><span><b>${w.min} min</b> · ${pl(w.t,tt('{n} test',{n:w.t}),tt('{n} tests',{n:w.t}))} · ${pl(w.e,tt('{n} exercice',{n:w.e}),tt('{n} exercices',{n:w.e}))}</span></p>
+  <div class="days">${a.map(x=>{const d=new Date(x.id+'T12:00');return `<div class="day${x.id===today()?' now':''}"><b>${x.min?Math.round(x.min):''}</b><span class="bar"><i class="g" style="height:${x.min?Math.max(6,Math.round(x.min/max*100)):0}%"></i></span><small>${d.toLocaleDateString(UI_LOC,{weekday:'narrow'})}<br>${d.getDate()}</small></div>`}).join('')}</div></div>`;
+ return `<section class="ptime"><h2>⏱️ ${tt('Temps de travail')}</h2><div class="twks">${week(tt("La semaine d'avant"),w0,days.slice(0,7))}${week(tt('Ces 7 derniers jours'),w1,days.slice(7))}</div>
+  <p class="note">${tt("Minutes par jour, tests et exercices ensemble. Une pause de plus de 90 secondes entre deux réponses n'est pas comptée.")}</p></section>`}
+// Glums (20 Dec 2026): one line per mistake, no « test » / « exercice »; dictation: a language to choose.
+function errorsSection(only,n,th){const E=store.get(ELOG,[]).filter(x=>(!only||x.a===only)&&(!th||x.th===th)).slice(-(n||15)).reverse();
+ if(!E.length)return `<p class="note">${th?tt('Aucune erreur enregistrée dans cette langue.'):only?tt('Aucune erreur enregistrée dans cette catégorie.'):tt('Aucune erreur enregistrée.')}</p>`;
+ return `<div class="tablewrap"><table class="errs"><thead><tr><th>${tt('Date')}</th><th>${tt('Question')}</th><th>${tt('Sa réponse')}</th><th>${tt('Bonne réponse')}</th></tr></thead><tbody>${E.map(x=>`<tr><td>${esc(x.d===today()?whenText(x.d):whenShort(x.d))}</td><td title="${esc(x.q)}">${only==='dictee'&&th?'':esc(x.th?x.th+' : ':'')}${esc(x.q)}</td><td class="bad">${esc(x.you)}</td><td class="good">${esc(x.good)}</td></tr>`).join('')}</tbody></table></div>`}
+// for the parents: an unfinished Test, where it stands and how many times she left it
+function runLine(cat,lang,r){const left=(r.p||0)+1,v={i:r.i,n:r.qs.length,ok:r.ok};return `${CATS[cat].icon} ${esc(CATS[cat].name)}${lang?' '+LANGS[lang].flag:''} · ${tt('niveau {L}',{L:r.L})} · ${pl(r.i,tt('{i} question sur {n}',v),tt('{i} questions sur {n}',v))}, ${r.ok>1?tt('{ok} justes',v):tt('{ok} juste',v)} · ${tt('commencé {when}',{when:esc(whenText(r.d))})} · ${left>1?tt('quitté {k} fois',{k:left}):tt('quitté 1 fois')}`}
+function progress(only,onlyLang){only=CATS[only]?only:null;onlyLang=langCat(only)&&LANGS[onlyLang]?onlyLang:'';const sh=c=>isShown(c)&&(!only||only===c);
+ header(only?tt('Suivi : {cat}',{cat:CATS[only].name})+(onlyLang?' '+LANGS[onlyLang].flag:''):tt('Suivi des résultats'),'#');
+ let html=`<p class="pnote">${tt('Espace parents. Les taux de réussite et les niveaux viennent des tests (les combats) ; le temps et les erreurs comptent aussi les exercices.')}</p>`;
+ html+=timeSection(only,onlyLang);
+ // Glums (20 Dec 2026): one box per dictation language, like the rows of the Espace parents
+ const units=Object.keys(CATS).filter(sh).flatMap(c=>catLangs(c).filter(l=>!l||!onlyLang||l===onlyLang).map(l=>({c,l})));
+ for(const {c,l} of units){const T=store.get(TKEY,[]).filter(x=>x.a===c&&(!l||x.lang===l)),last=T[T.length-1],key=l?c+':'+l:c,L=level(c,l);
+  // Glums (20 Dec 2026): each box folds and unfolds; folded by default, remembered on this device
+  const op=only===c||(store.get('devoirs-local.suivi.open',[])||[]).includes(key);
+  html+=`<details class="pcat" data-cat="${key}"${op?' open':''}><summary><h2>${CATS[c].icon} ${l?`${c==='lecture'?tt('Lecture'):tt('Dictée')} ${LANGS[l].flag} ${esc(langTitle(l))}`:esc(CATS[c].name)}</h2><span class="pcl">${classLevel(c,L,l)}</span><span class="fold">▾</span></summary><div class="pcb">`;
+  html+=`<div class="psum"><span>${tt('Niveau de combat')} <b>${L}</b> · <b>${classLevel(c,L,l)}</b>${l&&c==='dictee'?` · ${tt('nombres {r}',{r:rangeText(nRange(L,l))})}`:''}</span><span>${pl(T.length,tt('{n} test',{n:T.length}),tt('{n} tests',{n:T.length}))}${last?`, ${tt('dernier {when}',{when:whenText(last.d)})} : ${last.ok}/${last.n} (${last.win?tt('réussi'):tt('non réussi')}${last.p?`, ${tt('quitté {k} fois en cours',{k:last.p})}`:''})`:''}</span></div>`;
+  {const r=runGet(c,l),cut=T.filter(x=>x.p);
+   if(r||cut.length)html+=`<div class="psum runsum">${r?`<span>⚔️ ${tt('Test en cours :')} ${runLine(c,l,r)}</span>`:''}${cut.length?`<span>${(v=>(v.n>1?tt('{n} tests sur {all} quittés puis repris',v):tt('{n} test sur {all} quitté puis repris',v))+', '+(v.k>1?tt('{k} sorties en tout (depuis le 20 décembre 2026)',v):tt('{k} sortie en tout (depuis le 20 décembre 2026)',v)))({n:cut.length,all:T.length,k:cut.reduce((a,x)=>a+x.p,0)})}</span>`:''}</div>`}
+  if(c==='maths'){html+=compTable(MCOMP.map(k=>{const ty=k.types.filter(t=>exList().some(e=>e.type===t));if(!ty.length)return '';
+   // Glums (card, 20 Dec 2026): each exercise named with how far the Tests take it, « Compter : jusqu'à 100 · ... »
+   const open=ty.filter(t=>firstLevel(t)<=L),nm=t=>(exList().find(e=>e.type===t)||{}).title||t,reached=open.map(t=>{let x=lvlText(t,maxAt(t,L))||'';const n=nm(t);if(x.toLowerCase()===n.toLowerCase())x='';x=x.replace(new RegExp('^'+tt('moitiés')+' '),'');return x?tt('{a} : {b}',{a:esc(n),b:esc(x)}):esc(n)});
+   return compRow(k.t,mergeStats(ty.map(mKey)),open.length?reached.join(' · '):tt('Pas encore abordé dans les tests'))}).join(''))}
+  if(c==='dictee')html+=compTable(compRow(tt('Écrire les nombres en lettres'),statOf(nKey(l)),tt("Les tests vont jusqu'à {n}",{n:nRange(L,l)[1].toLocaleString(UI_LOC)})));
+  if(c==='geo'){html+=compTable([...new Set(geoAll().map(x=>x.kind))].map(k=>{const kl=kindLevels(k),open=kl.filter(i=>i<=L).length;
+   return compRow(GKIND[k][0]+(isBonusKind(k)?' '+tt('(bonus, hors programme)'):''),statOf(gKey(k)),open?(open>1?tt('{n} niveaux sur {all} abordés',{n:open,all:kl.length}):tt('{n} niveau sur {all} abordé',{n:open,all:kl.length})):tt('Pas encore abordé dans les tests'))}).join(''))}
+  if(c==='science'){html+=compTable(sThemes().map(t=>{const lv=sLevels(t.id),open=lv.filter(x=>x<=L).length;
+   return compRow(t.title,statOf(sKey(t.id)),pl(open,tt('{n} niveau sur {all} abordé',{n:open,all:lv.length}),tt('{n} niveaux sur {all} abordés',{n:open,all:lv.length})))}).join(''))}
+  html+=`<p class="sub2">${tt('Erreurs récentes')}</p>${errorsSection(c,only?20:8,l?langTitle(l):'')}`;
+  if(only)html+=`<div class="row"><button class="btn" data-go="#suivi">${tt('Tout le suivi')}</button></div>`;
+  html+='</div></details>'}
+ html+=`<p class="note" style="text-align:center">${tt('Réussite : part de bonnes réponses sur les 30 dernières réponses en test. Tendance : les plus récentes comparées aux précédentes.')}</p>`;
+ view().innerHTML=html;view().querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
+ view().querySelectorAll('details.pcat').forEach(d=>d.addEventListener('toggle',()=>{const o=new Set(store.get('devoirs-local.suivi.open',[])||[]);d.open?o.add(d.dataset.cat):o.delete(d.dataset.cat);store.set('devoirs-local.suivi.open',[...o])}));
+ view().querySelectorAll('[data-errl]').forEach(b=>b.onclick=()=>{store.set('devoirs-local.errlang',b.dataset.errl);view().querySelectorAll('[data-errl]').forEach(x=>x.setAttribute('aria-pressed',x===b));view().querySelectorAll('[data-errw]').forEach(w=>w.hidden=w.dataset.errw!==b.dataset.errl)})}
+
+// 4.42: like maths, a kind of question shows once the Tests have opened it.
+function geoThemes(){const L=level('geo');return exercisePage('geo',[...new Set(geoAll().map(l=>l.kind))].filter(k=>kindLevels(k)[0]<=L).map(k=>({id:k,icon:GKIND[k][1],title:GKIND[k][0]+(isBonusKind(k)?' '+tt('(bonus)'):''),j:gStep(k),n:kindLevels(k).length,m:exMastered('geo',k,kindLevels(k).length-1),nw:L>0&&kindLevels(k)[0]===L})),'#geo/exercice/')}
+
+/* ---------- parents: which voice reads each language on this device ---------- */
+const SAMPLE={'fr-FR':'Avec elle, dans la maison. Onze, douze, deux. Il va à la mer.','en-GB':'Look, they said you can come with us.','zh-CN':'你好，谢谢，再见。','zh-HK':'你好，多謝，再見。'};
+function voiceSettings(){header(tt('Voix'),'#');
+ const langs=['fr-FR','en-GB','zh-CN','zh-HK'];
+ const rec=VOX?Object.keys(VOX_DIR).filter(l=>VOX[VOX_DIR[l]]&&VOX[VOX_DIR[l]].size).map(l=>LANGS[l]?LANGS[l].name+(LANGS[l].sub?' ('+LANGS[l].sub+')':''):l):[];
+ view().innerHTML=`<section class="vrow"><p class="sect">🎙️ ${tt('Voix enregistrée (Leda)')}</p>
+  <p class="note" style="text-align:left;margin:0">${rec.length?tt("Les questions, les mots et les nombres sont lus par une voix enregistrée, la même sur tous les appareils : {l}. Ce qui n'est pas enregistré (grands problèmes de maths, nouvelle liste pas encore enregistrée) est lu par la voix de l'appareil, choisie plus bas.",{l:esc(rec.join(', '))}):tt("Les voix enregistrées ne sont pas encore chargées (pas de réseau ?). La voix de l'appareil, choisie plus bas, lit tout.")}</p>
+  <div class="row"><button class="chip" id="voxsw" aria-pressed="${voxOn()}">${voxOn()?tt('Activée sur cet appareil'):tt('Désactivée sur cet appareil')}</button>${rec.length?`<button class="btn" id="voxtest">▶ ${tt('Écouter')}</button>`:''}</div></section>
+  <p class="note" style="text-align:left;margin:0">${tt("La qualité dépend des voix installées sur l'appareil. L'app choisit la meilleure de chaque langue ; tu peux en choisir une autre et l'écouter. Sur ordinateur, Microsoft Edge a des voix « Natural » presque parfaites (Denise, Henri, Vivienne en français). Sur iPad : Réglages, Accessibilité, Contenu énoncé, Voix, Français, puis télécharger une voix « Premium » ou « améliorée » (Audrey, Thomas).")}</p>
+  ${langs.map(l=>{const list=voicesFor(l),cur=voiceFor(l);return `<section class="vrow"><p class="sect">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?' · '+esc(LANGS[l].sub):''}</p>
+   ${list.length?`<div class="row"><select class="vsel" data-l="${l}">${list.map(v=>`<option value="${esc(v.voiceURI)}" ${cur===v?'selected':''}>${esc(v.name)}${v.localService?'':' '+tt('(en ligne)')}${voiceScore(v,l)>=80?' ★':''}</option>`).join('')}</select><button class="btn" data-test="${l}">▶ ${tt('Écouter')}</button></div>`
+    :`<p class="warn">${tt('Aucune voix pour cette langue sur cet appareil.')}</p>`}</section>`}).join('')}`;
+ $('voxsw').onclick=()=>{localStorage.setItem('devoirs-local.vox',voxOn()?'off':'on');voiceSettings()};
+ if($('voxtest'))$('voxtest').onclick=()=>speak('Que mange la vache ?','fr-FR',.8);
+ view().querySelectorAll('.vsel').forEach(sel=>sel.onchange=()=>{localStorage.setItem(pickedKey(sel.dataset.l),sel.value);speak(SAMPLE[sel.dataset.l],sel.dataset.l,.85)});
+ view().querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>speak(SAMPLE[b.dataset.test],b.dataset.test,.85))}
+if(hasTTS)speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>{if(location.hash==='#voix')voiceSettings()});
+
+/* ---------- parents: send photos of homework ---------- */
+/* Photos go into inbox/ of the private repo Gluminou/devoirs-data, with the device's sync key.
+   Claude reads them from there, turns them into cards, lessons or exercises, then moves them to inbox/done/. */
+function syncKey(){try{if(localStorage.getItem('gsync.off.devoirs'))return '';return localStorage.getItem('gsync.key.devoirs')||localStorage.getItem('gsync.key')||''}catch(e){return ''}}
+function shrink(file,max=2000){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),img=new Image();
+ img.onload=()=>{const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+  c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  res(c.toDataURL('image/jpeg',.85).split(',')[1])};img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('image'))};img.src=url})}
+async function putFile(path,b64,msg){const r=await fetch(`https://api.github.com/repos/${window.appSync?appSync.repo:'Gluminou/devoirs-data'}/contents/${path}`,{method:'PUT',
+ headers:{Authorization:'Bearer '+syncKey(),Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({message:msg,content:b64})});
+ if(!r.ok)throw new Error(r.status===403||r.status===404?tt("Cette clé ne peut pas écrire dans le dépôt des devoirs."):r.status===401?tt('Clé refusée ou expirée.'):tt('Erreur GitHub {n}',{n:r.status}));}
+function sendHomework(){header(tt('Envoyer des devoirs'),'#');
+ view().innerHTML=`<p class="note" style="text-align:left;margin:0">${tt("Ajoute autant de photos ou de captures d'écran que tu veux : chaque choix s'ajoute à la liste. Ajoute un mot si besoin, puis envoie tout d'un coup. Ensuite, dis à Claude « traite les devoirs ».")}</p>
+  <div class="row"><label class="btn big main">🖼️ ${tt('Ajouter des photos')}<input type="file" id="files" accept="image/*" multiple hidden></label>
+   <label class="btn big">📷 ${tt('Prendre une photo')}<input type="file" id="cam" accept="image/*" capture="environment" hidden></label></div>
+  <p class="heard" id="count" style="text-align:center;margin:0"></p>
+  <div class="thumbs" id="thumbs"></div>
+  <label class="sect" for="memo">${tt('Un mot pour Claude (facultatif)')}</label>
+  <textarea id="memo" rows="3" class="memo" placeholder="${tt("Ex. : dictée de mots de l'école chinoise pour vendredi")}"></textarea>
+  <div class="row"><button class="btn big ok" id="send" disabled>${tt('Envoyer')}</button></div><div class="fb" id="fb"></div>`;
+ let files=[];// {f, url}
+ const draw=()=>{$('thumbs').innerHTML=files.map((x,j)=>`<span class="th"><img alt="${tt('Photo {n}',{n:j+1})}" src="${x.url}"><button data-x="${j}" aria-label="${tt('Retirer la photo {n}',{n:j+1})}">✕</button></span>`).join('');
+  $('count').textContent=files.length?pl(files.length,tt('{n} photo prête à envoyer',{n:files.length}),tt('{n} photos prêtes à envoyer',{n:files.length})):'';
+  const b=$('send');b.disabled=!files.length;b.textContent=files.length>1?tt('Envoyer les {n} photos',{n:files.length}):tt('Envoyer');
+  $('thumbs').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const x=files.splice(+b.dataset.x,1)[0];URL.revokeObjectURL(x.url);draw()})};
+ const add=e=>{for(const f of e.target.files)files.push({f,url:URL.createObjectURL(f)});e.target.value='';$('fb').innerHTML='';draw()};
+ $('files').onchange=add;$('cam').onchange=add;
+ $('send').onclick=async()=>{if(!syncKey()){$('fb').innerHTML=`<div class="say no">${tt('Aucune clé sur cet appareil.')}</div>`;return}
+  const b=$('send');b.disabled=true;const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15),dev=(localStorage.getItem('gsync.device')||'').replace(/[^\w-]+/g,'-').slice(0,20);
+  const total=files.length;let sent=0;
+  try{while(files.length){b.textContent=tt('Envoi {i} sur {n}…',{i:sent+1,n:total});
+    await putFile(`inbox/${stamp}-${sent+1}.jpg`,await shrink(files[0].f),`Devoirs envoyés depuis l'app${dev?' ('+dev+')':''}`);
+    URL.revokeObjectURL(files.shift().url);sent++;draw();b.disabled=true}
+   const memo=$('memo').value.trim();if(memo)await putFile(`inbox/${stamp}-note.txt`,btoa(unescape(encodeURIComponent(memo))),'Mot pour Claude');
+   beep(true);$('memo').value='';draw();$('fb').innerHTML=`<div class="say ok">${tt('Envoyé !')}</div><div class="heard">${pl(sent,tt('{n} photo dans la boîte des devoirs. Dis à Claude « traite les devoirs ».',{n:sent}),tt('{n} photos dans la boîte des devoirs. Dis à Claude « traite les devoirs ».',{n:sent}))}</div>`}
+  catch(e){draw();$('fb').innerHTML=`<div class="say no">${sent?(sent>1?tt('{n} sur {all} envoyées',{n:sent,all:total}):tt('{n} sur {all} envoyée',{n:sent,all:total})):tt('Pas envoyé')}</div><div class="heard">${esc(e.message==='image'?tt("Une photo n'a pas pu être lue."):e.message||tt('Vérifie la connexion.'))} ${tt('Les photos restantes sont gardées : appuie de nouveau sur Envoyer.')}</div>`}}}
+

@@ -1,0 +1,214 @@
+/* ---------- 5. geography ---------- */
+/* Levels come from content.json (geo.levels): each one a kind of question and the places it uses, from the
+   biggest and best known to the smaller ones. Every question is spoken, and every answer can be heard
+   (🔊), so she does not need to read. The map and flags come from geo.js and flags/ (tools/build-geo.mjs). */
+// 4.59 (Glums: « apporte plus de précisions » after a wrong answer): one short fact per place, shown under the right
+// answer (💡) and read with it. No digits: the voice reads them in English.
+const GFACT={
+ af:tt("L'Afrique est au sud de l'Europe, de l'autre côté de la mer Méditerranée."),am:tt("L'Amérique va du nord au sud de la Terre, entre l'océan Atlantique et l'océan Pacifique."),
+ an:tt("L'Antarctique est tout en bas de la Terre, autour du pôle Sud. Il est couvert de glace."),as:tt("L'Asie est le plus grand continent. Elle est à l'est de l'Europe."),
+ eu:tt("L'Europe est au nord de l'Afrique et à l'ouest de l'Asie. La France est en Europe."),oc:tt("L'Océanie est au milieu de l'océan Pacifique, avec l'Australie et beaucoup d'îles."),
+ pac:tt("L'océan Pacifique est le plus grand océan. Il est entre l'Asie et l'Amérique."),atl:tt("L'océan Atlantique est entre l'Europe, l'Afrique et l'Amérique."),
+ ind:tt("L'océan Indien est au sud de l'Asie, entre l'Afrique et l'Australie."),
+ paris:tt("Paris est la capitale de la France, en Europe."),newyork:tt("New York est une très grande ville des États-Unis, en Amérique, au bord de l'océan Atlantique."),
+ tokyo:tt("Tokyo est la capitale du Japon, en Asie. C'est une ville immense."),lecaire:tt("Le Caire est la capitale de l'Égypte, en Afrique, au bord du Nil."),
+ saopaulo:tt("São Paulo est la plus grande ville du Brésil, en Amérique du Sud."),sydney:tt("Sydney est une grande ville d'Australie, en Océanie, au bord de l'océan Pacifique."),
+ mexico:tt("Mexico est la capitale du Mexique, en Amérique."),hongkong:tt("Hong Kong est une grande ville de Chine, en Asie, au bord de la mer."),
+ lagos:tt("Lagos est une très grande ville du Nigeria, en Afrique, au bord de l'océan Atlantique."),
+ fparis:tt("Paris est la capitale et la plus grande ville de France. La Seine la traverse."),lyon:tt("Lyon est à l'est de la France, là où le Rhône et la Saône se rejoignent."),
+ marseille:tt("Marseille est au sud de la France, au bord de la mer Méditerranée."),lille:tt("Lille est tout au nord de la France, près de la Belgique."),
+ toulouse:tt("Toulouse est au sud-ouest de la France. La Garonne la traverse."),
+ nil:tt("Le Nil coule en Afrique jusqu'à la mer Méditerranée. C'est l'un des plus longs fleuves du monde."),
+ amazone:tt("L'Amazone coule en Amérique du Sud, dans une immense forêt. C'est le fleuve qui a le plus d'eau."),
+ mississippi:tt("Le Mississippi coule en Amérique du Nord, aux États-Unis, du nord vers le sud."),yangtse:tt("Le Yangtsé coule en Chine. C'est le plus long fleuve d'Asie."),
+ seine:tt("La Seine traverse Paris et se jette dans la Manche, au nord."),loire:tt("La Loire est le plus long fleuve de France. Elle se jette dans l'océan Atlantique."),
+ rhone:tt("Le Rhône descend des Alpes, traverse Lyon et se jette dans la mer Méditerranée."),garonne:tt("La Garonne descend des Pyrénées et traverse Toulouse puis Bordeaux."),
+ rhin:tt("Le Rhin coule à l'est de la France : il sépare la France et l'Allemagne."),
+ himalaya:tt("L'Himalaya est en Asie. Les plus hautes montagnes du monde y sont, comme l'Everest."),alpes:tt("Les Alpes sont en Europe : en France, en Suisse et en Italie."),
+ andes:tt("Les Andes sont en Amérique du Sud, tout le long de l'océan Pacifique."),rocheuses:tt("Les Rocheuses sont à l'ouest de l'Amérique du Nord."),
+ atlas:tt("L'Atlas est au nord de l'Afrique, au Maroc et en Algérie."),
+ falpes:tt("Les Alpes sont à l'est de la France. Le mont Blanc, la plus haute montagne de France, y est."),pyrenees:tt("Les Pyrénées sont au sud de la France : elles séparent la France et l'Espagne."),
+ mcentral:tt("Le Massif central est au centre de la France. On y trouve d'anciens volcans."),vosges:tt("Les Vosges sont au nord-est de la France, près de l'Allemagne."),
+ jura:tt("Le Jura est à l'est de la France, près de la Suisse."),corse:tt("La Corse est une île de la mer Méditerranée, pleine de montagnes."),
+ sahara:tt("Le Sahara est au nord de l'Afrique. C'est le plus grand désert chaud du monde."),arabie:tt("Le désert d'Arabie est en Asie, juste à côté de l'Afrique."),
+ gobi:tt("Le désert de Gobi est en Asie, en Chine et en Mongolie. L'hiver, il y fait très froid."),antarc:tt("L'Antarctique est un désert froid : il y tombe très peu de neige, et tout est gelé."),
+ chaude:tt("La zone chaude est au milieu de la Terre, autour de l'équateur : il y fait chaud toute l'année."),
+ temperee:tt("La zone tempérée est entre la zone chaude et la zone froide : il y a quatre saisons. La France est dedans."),
+ froide:tt("Les zones froides sont près des pôles, tout en haut et tout en bas de la Terre.")};
+const GKIND={ecole:[tt('Autour de l\'école'),'🏫'],monde:[tt('La Terre'),'🌍'],villes:[tt('Les grandes villes du monde'),'🏙️'],climats:[tt('Les zones de climat'),'🌡️'],deserts:[tt('Les déserts'),'🏜️'],fleuves:[tt('Les grands fleuves'),'🏞️'],montagnes:[tt('Les grandes montagnes'),'🏔️'],agglos:[tt('Les grandes villes de France'),'🏙️'],fleuvesfr:[tt('Les fleuves de France'),'🌊'],massifs:[tt('Les montagnes de France'),'⛰️'],paysages:[tt('Les paysages'),'🖼️'],france:[tt('La France'),'🇫🇷'],continents:[tt('Les continents'),'🗺️'],oceans:[tt('Les océans'),'🌊'],flags:[tt('Les drapeaux'),'🚩'],countries:[tt('Les pays sur la carte'),'📍'],capitals:[tt('Les capitales'),'🏛️'],continent:[tt('Sur quel continent ?'),'🧭']};
+const CONT_COL={af:'#F0A43A',am:'#E8665A',an:'#E6EAEF',as:'#E2C34A',eu:'#5B8DEF',oc:'#4CB87A'};
+const EUROPE_V=['fr','gb','es','it','de','pt','be','ch','gr','se','ie','nl','no'],ASIA_V=['jp','kr','th','vn'];
+// 4.82 (languages): place names come from geo.js in French; I18N.geo.<lang>[id] = [name, with its article, « of » form,
+// plural (1), capital] replaces them in another language. p: the name takes a plural verb (« les Alpes sont »).
+const geoLoc=id=>{const L=UIL!=='fr'&&((window.I18N||{}).geo||{})[UIL];return L&&L[id]};
+const gname=id=>{const x=geoLoc(id);if(x)return{n:x[0],a:x[1],d:x[2],p:!!x[3]};const g=(window.GEO&&GEO.names[id])||{n:id,a:id,d:'de '+id};return Object.assign({p:/^les /.test(g.a)},g)};
+const geoCaps=()=>{const C=Object.assign({},(window.GEO&&GEO.capitals)||{});for(const k in C){const x=geoLoc(k);if(x&&x[4])C[k]=x[4]}return C};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const gKey=k=>'devoirs.g.'+k, GMISS='devoirs.gmiss';
+const geoLevels=()=>((C.geo||{}).levels||[]).filter(l=>GKIND[l.kind]&&Array.isArray(l.items)&&l.items.length);
+/* 4.53 (Glums, programme of 2026): geo.levels is the programme (CP 0-9, then CE1 10-19, CE2 20-29); flags, countries
+   and capitals are not in it, Glums kept them as a bonus (geo.bonus): about 1 question in 5 in a Test, not counted in
+   her class level. Bonus level b opens at geography level bonusAt(b), spread over the 30 levels of the 3 classes. */
+const GEO_PLAN=30, GBANK=k=>k==='ecole'||k==='monde'||k==='paysages'||k==='france';
+// 4.57: places drawn on top of the map (geo.js GEO.feat): cities, rivers, mountains, deserts, climate zones; the France ones on the France map
+const FKIND={villes:'world',climats:'world',deserts:'world',fleuves:'world',montagnes:'world',agglos:'france',fleuvesfr:'france',massifs:'france'};
+const geoBonus=()=>((C.geo||{}).bonus||[]).filter(l=>GKIND[l.kind]&&Array.isArray(l.items)&&l.items.length);
+const bonusAt=b=>Math.round(b*GEO_PLAN/Math.max(1,geoBonus().length));
+// every level, programme and bonus, with the geography level where it opens
+const geoAll=()=>[...geoLevels().map((l,i)=>Object.assign({at:i},l)),...geoBonus().map((l,b)=>Object.assign({at:bonusAt(b),bonus:true},l))];
+const isBonusKind=k=>!geoLevels().some(l=>l.kind===k)&&geoBonus().some(l=>l.kind===k);
+const contOf=id=>{const r=window.GEO&&GEO.regions.find(x=>x.id===id);return r?r.c:null};
+const contIn=c=>({af:tt('en Afrique'),am:tt('en Amérique'),an:tt('en Antarctique'),as:tt('en Asie'),eu:tt('en Europe'),oc:tt('en Océanie')})[c]||'';
+const isAre=(N,one,many)=>N.p?many:one;
+/* The map is an explorer's treasure map (4.7, Glums' choice): a parchment frame, drawn waves on the sea, a compass
+   rose, boats and a whale at sea (never on land, so they neither hide a place nor give an answer away), land with a
+   little relief. The decoration moves slowly and never catches a tap. The place she touches lifts under her finger;
+   after a right answer a pin with her character's head drops on it, and the animal or monument of the place pops up
+   (only after the answer: before, it would give the answer away). */
+function mapSVG(o){const v=GEO.views[o.view||'world'],hi=o.hi,k=v[2]/960;
+ const fill=r=>o.mode==='cont'?CONT_COL[r.c]:(hi&&(r.id===hi||(o.hiCont&&r.c===hi))?'#F07A2B':o.view==='france'&&r.id!=='fr'?'#D9D2C2':'#EEDDB4');
+ // Antarctica gets a grey outline so it stands out from the light blue sea
+ const stroke=r=>r.c==='an'?'#9AA6B2':o.mode==='cont'?CONT_COL[r.c]:'#FFF8E6';
+ return `<svg class="map${o.tap?' tap':''}${o.oceans?' oceans':''}" data-mode="${o.mode||''}" viewBox="${v.join(' ')}" role="img" aria-label="${tt('carte')}">
+  <defs><pattern id="mwav" width="${36*k}" height="${18*k}" patternUnits="userSpaceOnUse"><path d="M${4*k} ${7*k} q${3*k} ${-3*k} ${6*k} 0 t${6*k} 0" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="${1.1*k}" stroke-linecap="round"/><path d="M${22*k} ${15*k} q${3*k} ${-3*k} ${6*k} 0" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="${1*k}" stroke-linecap="round"/></pattern>
+   <filter id="mrel" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="${.8*k}" dy="${1.4*k}" stdDeviation="${.6*k}" flood-color="#6B4A1E" flood-opacity=".45"/></filter></defs>
+  <rect x="${v[0]-50}" y="${v[1]-50}" width="${v[2]+100}" height="${v[3]+100}" fill="#A9DAF3"/><rect x="${v[0]-50}" y="${v[1]-50}" width="${v[2]+100}" height="${v[3]+100}" fill="url(#mwav)"/>
+  ${GEO.oceans.map(x=>`<path class="oc${hi===x.id?' hi':''}" data-o="${x.id}" d="${x.d}"/>`).join('')}
+  <g class="lands" filter="url(#mrel)">${(o.view==='france'&&GEO.fr50?GEO.fr50:GEO.regions).map(r=>`<path class="rg" data-id="${r.id}" data-c="${r.c}" d="${r.d}" fill="${fill(r)}" stroke="${stroke(r)}"/>`).join('')}</g>
+  ${o.feats?featSVG(o,k):''}<g class="mdeco" aria-hidden="true">${mapDeco(o.view||'world',v)}</g><g class="mfx"></g></svg>`}
+// The places of GEO.feat on a map: o.feats = the ones to draw, o.fhi = the one asked about (the others are left out then).
+// A line (river, mountains) gets a wide invisible copy so a finger finds it; mountains get little peaks along the line.
+function featSVG(o,k){const F=GEO.feat||{},ids=(o.fhi?[o.fhi]:o.feats).filter(id=>F[id]),pts=d=>(d.match(/-?\d+(\.\d+)?/g)||[]).map(Number).reduce((a,n,j)=>(j%2?a[a.length-1].push(n):a.push([n]),a),[]);
+ const peaks=d=>{const p=pts(d),st=14*k;let out='',carry=0;for(let j=1;j<p.length;j++){const [x0,y0]=p[j-1],[x1,y1]=p[j],L=Math.hypot(x1-x0,y1-y0);let t=carry;
+   while(t<L){const x=x0+(x1-x0)*t/L,y=y0+(y1-y0)*t/L;out+=`M${(x-6*k).toFixed(2)} ${(y+3.5*k).toFixed(2)}L${x.toFixed(2)} ${(y-7*k).toFixed(2)}L${(x+6*k).toFixed(2)} ${(y+3.5*k).toFixed(2)}Z`;t+=st}carry=t-L}return out};
+ const one=id=>{const f=F[id],hi=o.fhi===id?' fhi':'';
+  if(f.t==='city')return `<g class="ft city${hi}" data-f="${id}"><circle cx="${f.x}" cy="${f.y}" r="${(18*k).toFixed(2)}" fill="transparent"/><circle class="dot" cx="${f.x}" cy="${f.y}" r="${(7*k).toFixed(2)}" stroke-width="${(2.5*k).toFixed(2)}"/></g>`;
+  if(f.t==='river')return `<g class="ft river${hi}" data-f="${id}"><path d="${f.d}" fill="none" stroke="transparent" stroke-width="${(14*k).toFixed(2)}" stroke-linecap="round"/><path class="ln" d="${f.d}" fill="none" stroke-width="${(3.4*k).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  if(f.t==='mount')return `<g class="ft mount${hi}" data-f="${id}"><path d="${f.d}" fill="none" stroke="transparent" stroke-width="${(16*k).toFixed(2)}" stroke-linecap="round"/><path class="ln" d="${f.d}" fill="none" stroke-width="${(6*k).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/><path class="pk" d="${peaks(f.d)}" stroke-width="${(.8*k).toFixed(2)}"/></g>`;
+  return `<path class="ft ${f.t}${hi} z-${id}" data-f="${id}" d="${f.d}" stroke-width="${(1*k).toFixed(2)}"/>`};
+ return `<g class="feats">${ids.map(one).join('')}</g>`}
+const MS='stroke="#2A2340" stroke-linejoin="round" stroke-linecap="round"';
+// the compass rose, in a corner of every map; boats, a whale and waves at sea on the world map
+function mapDeco(view,v){const k=v[2]/960,at=(x,y,z,c,body)=>`<g transform="translate(${x} ${y}) scale(${z})"><g class="${c}">${body}</g></g>`;
+ const rose=`<circle r="26" fill="#FFF8E6" fill-opacity=".85" ${MS} stroke-width="1.6"/><circle r="20" fill="none" stroke="#B7894A" stroke-width="1" stroke-dasharray="2 2"/>
+  <path d="M0 -24 L5 -5 L0 0 Z" fill="#D6455D" ${MS} stroke-width="1"/><path d="M0 -24 L-5 -5 L0 0 Z" fill="#F07A7F" ${MS} stroke-width="1"/>
+  <path d="M0 24 L5 5 L0 0 Z M24 0 L5 5 L0 0 Z M-24 0 L-5 -5 L0 0 Z" fill="#8B5A2B" ${MS} stroke-width="1"/><path d="M0 24 L-5 5 L0 0 Z M24 0 L5 -5 L0 0 Z M-24 0 L-5 5 L0 0 Z" fill="#C79A5B" ${MS} stroke-width="1"/>
+  <text y="-28" text-anchor="middle" font-size="11" font-weight="800" fill="#2A2340" font-family="system-ui,sans-serif">N</text>`;
+ let d=at(v[0]+v[2]*.075,v[1]+v[3]-v[2]*.075,.9*k*(view==='world'?1:1.6),'rose',rose);
+ if(view!=='world')return d;
+ const boat=c=>`<path d="M-16 0 L16 0 L11 8 L-11 8 Z" fill="#A0522D" ${MS} stroke-width="1.4"/><path d="M0 0 V-26" ${MS} stroke-width="1.6"/><path d="M1 -25 L15 -4 L1 -4 Z" fill="#FFF8E6" ${MS} stroke-width="1.2"/><path d="M-1 -22 L-12 -4 L-1 -4 Z" fill="${c}" ${MS} stroke-width="1.2"/><path d="M0 -26 L7 -29 L0 -31" fill="#D6455D" ${MS} stroke-width="1"/>`;
+ const whale=`<g class="spout"><path d="M-6 -16 Q-8 -24 -12 -26 M-6 -16 Q-5 -25 -2 -28 M-6 -16 Q-3 -22 2 -23" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></g>
+  <path d="M-18 0 Q-20 -16 -4 -16 Q14 -16 18 -4 L26 -10 L24 0 L28 6 L18 2 Q10 6 -6 6 Q-16 6 -18 0 Z" fill="#4F7CC4" ${MS} stroke-width="1.4"/><path d="M-16 1 Q0 6 16 1" fill="none" stroke="#D7E6FA" stroke-width="2"/><circle cx="-10" cy="-7" r="1.6" fill="#2A2340"/>`;
+ const wave=`<path d="M-9 0 q4.5 -5 9 0 t9 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
+ d+=at(330,178,1,'boat',boat('#F5C542'))+at(128,318,.85,'boat b2',boat('#60A5FA'))+at(655,372,1,'whale',whale);
+ [[62,236],[420,305],[862,345],[560,428],[252,410],[470,110],[205,250],[760,430]].forEach(([x,y],j)=>d+=at(x,y,1,'wave w'+(j%3),wave));
+ return d}
+// Where to put the pin: the middle of the biggest piece of a place (so Alaska or an island does not pull it away).
+const CONT_PIN={eu:'de',af:'cf',as:'cn',am:'us',oc:'au',an:'aq'};
+// the oceans wrap around the map, so their pin has a fixed place in open sea (world map)
+const OCEAN_PIN={pac:[118,250],atl:[395,300],ind:[668,300]};
+function pieceMiddle(d){let best=null;d.split('M').filter(Boolean).forEach(part=>{const n=part.match(/-?\d+(\.\d+)?/g)||[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ for(let j=0;j+1<n.length;j+=2){const x=+n[j],y=+n[j+1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ const a=(x1-x0)*(y1-y0);if(isFinite(a)&&(!best||a>best.a))best={a,x:(x0+x1)/2,y:(y0+y1)/2}});return best}
+// the animal or monument of each continent and ocean, drawn standing on (0,0), about 50 high
+const PLACE_ART={
+ eu:`<path d="M-14 0 L-4 -34 L-2 -50 L0 -56 L2 -50 L4 -34 L14 0 L8 0 Q0 -14 -8 0 Z" fill="#8D7B68" ${MS} stroke-width="1.6"/><path d="M-9 -18 H9 M-6 -34 H6" ${MS} stroke-width="2"/><path d="M-3 -40 L3 -46 M3 -40 L-3 -46 M-6 -24 L6 -30 M6 -24 L-6 -30" stroke="#5D4E3F" stroke-width="1"/><path d="M0 -56 L7 -59 L0 -62" fill="#D6455D" ${MS} stroke-width="1"/>`,
+ af:`<path d="M-12 -2 V-18 M-4 -2 V-18 M6 -2 V-18 M13 -2 V-18" ${MS} stroke-width="3"/><ellipse cx="0" cy="-22" rx="16" ry="8" fill="#F5C542" ${MS} stroke-width="1.6"/><path d="M8 -26 L16 -50 L22 -48 L14 -22 Z" fill="#F5C542" ${MS} stroke-width="1.6"/><ellipse cx="21" cy="-52" rx="7" ry="4.5" fill="#F5C542" ${MS} stroke-width="1.6"/><path d="M18 -56 V-61 M22 -56 V-61" ${MS} stroke-width="1.6"/><circle cx="21" cy="-53" r="1.2" fill="#2A2340"/><circle cx="-6" cy="-23" r="2.6" fill="#B7791F"/><circle cx="4" cy="-20" r="2.2" fill="#B7791F"/><circle cx="14" cy="-36" r="1.8" fill="#B7791F"/><path d="M-16 -22 L-21 -14" ${MS} stroke-width="1.6"/>`,
+ as:`<ellipse cx="0" cy="-14" rx="16" ry="14" fill="#fff" ${MS} stroke-width="1.6"/><ellipse cx="-12" cy="-6" rx="5" ry="6" fill="#2A2340"/><ellipse cx="12" cy="-6" rx="5" ry="6" fill="#2A2340"/><circle cx="0" cy="-34" r="12" fill="#fff" ${MS} stroke-width="1.6"/><circle cx="-10" cy="-44" r="4.5" fill="#2A2340"/><circle cx="10" cy="-44" r="4.5" fill="#2A2340"/><ellipse cx="-5" cy="-35" rx="3.2" ry="4" fill="#2A2340"/><ellipse cx="5" cy="-35" rx="3.2" ry="4" fill="#2A2340"/><circle cx="-4.6" cy="-35.5" r="1" fill="#fff"/><circle cx="5.4" cy="-35.5" r="1" fill="#fff"/><ellipse cx="0" cy="-29" rx="2" ry="1.4" fill="#2A2340"/><path d="M8 -14 L18 -24" stroke="#4CB87A" stroke-width="2.4" stroke-linecap="round"/><path d="M18 -24 l3 -4 M15 -21 l5 -1" stroke="#4CB87A" stroke-width="1.6" stroke-linecap="round"/>`,
+ am:`<path d="M-12 -2 V-16 M-5 -2 V-16 M6 -2 V-16 M12 -2 V-16" ${MS} stroke-width="3"/><path d="M-17 -18 Q-17 -28 -2 -28 Q12 -28 14 -24 L14 -46 Q14 -52 20 -52 Q24 -52 24 -48 L22 -18 Q14 -12 0 -12 Q-17 -12 -17 -18 Z" fill="#F3E7D3" ${MS} stroke-width="1.6"/><path d="M15 -51 L14 -58 L18 -53 M21 -52 L22 -59 L24 -52" fill="#F3E7D3" ${MS} stroke-width="1.4"/><circle cx="20" cy="-47" r="1.3" fill="#2A2340"/><path d="M-9 -27 H5 V-17 H-9 Z" fill="#D6455D" ${MS} stroke-width="1.2"/><path d="M-9 -22 H5" stroke="#F5C542" stroke-width="1.6"/><path d="M14 -38 H23" stroke="#60A5FA" stroke-width="2.4"/>`,
+ oc:`<path d="M-20 -2 Q-26 -10 -14 -14" fill="none" ${MS} stroke-width="4"/><path d="M-12 -2 Q-20 -24 -4 -34 Q6 -40 8 -30 Q12 -14 4 -4 Z" fill="#C97B3C" ${MS} stroke-width="1.6"/><ellipse cx="-2" cy="-14" rx="5" ry="6" fill="#E8B07A" ${MS} stroke-width="1.2"/><circle cx="-2" cy="-17" r="3" fill="#C97B3C" ${MS} stroke-width="1"/><path d="M2 -36 Q6 -48 16 -44 Q20 -40 12 -34 Z" fill="#C97B3C" ${MS} stroke-width="1.6"/><path d="M4 -42 L1 -54 L7 -45 M8 -44 L8 -56 L11 -45" fill="#C97B3C" ${MS} stroke-width="1.4"/><circle cx="11" cy="-41" r="1.3" fill="#2A2340"/><path d="M6 -2 H18 M-10 -2 H2" ${MS} stroke-width="3"/><path d="M6 -26 L12 -20" ${MS} stroke-width="2"/>`,
+ an:`<ellipse cx="0" cy="-20" rx="13" ry="20" fill="#2A2340"/><ellipse cx="0" cy="-16" rx="8" ry="14" fill="#fff"/><circle cx="-4" cy="-32" r="2" fill="#fff"/><circle cx="4" cy="-32" r="2" fill="#fff"/><circle cx="-4" cy="-32" r="1" fill="#2A2340"/><circle cx="4" cy="-32" r="1" fill="#2A2340"/><path d="M-3 -28 L3 -28 L0 -24 Z" fill="#F59E0B"/><path d="M-13 -22 L-18 -10 M13 -22 L18 -10" stroke="#2A2340" stroke-width="4" stroke-linecap="round"/><path d="M-8 0 L-2 0 M2 0 L8 0" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>`,
+ pac:`<path d="M-20 -6 Q-16 -2 -12 -4 M12 -4 Q16 -2 20 -6 M-12 -14 L-18 -18 M12 -14 L18 -18" ${MS} stroke-width="3"/><ellipse cx="24" cy="-12" rx="6" ry="4.5" fill="#7BC67B" ${MS} stroke-width="1.4"/><circle cx="26" cy="-13" r="1" fill="#2A2340"/><path d="M-16 -6 Q-16 -26 0 -26 Q16 -26 16 -6 Z" fill="#3F8F4A" ${MS} stroke-width="1.6"/><path d="M-8 -6 L-4 -18 L4 -18 L8 -6 M-4 -18 L0 -26 M4 -18 L0 -26" fill="none" stroke="#2A5A30" stroke-width="1.2"/>`,
+ atl:`<path d="M-22 -4 Q-10 -36 18 -30 L24 -36 L24 -26 Q26 -22 20 -22 Q2 -26 -12 0 Z" fill="#8FA8C8" ${MS} stroke-width="1.6"/><path d="M-22 -4 L-28 -2 L-24 4 Z" fill="#8FA8C8" ${MS} stroke-width="1.4"/><path d="M0 -26 L4 -36 L8 -28" fill="#8FA8C8" ${MS} stroke-width="1.4"/><circle cx="16" cy="-27" r="1.3" fill="#2A2340"/><path d="M-10 -10 Q4 -24 18 -24" fill="none" stroke="#DCE7F5" stroke-width="2"/>`,
+ ind:`<path d="M-18 -16 Q-4 -30 12 -18 Q18 -16 22 -12 Q18 -8 12 -6 Q-4 6 -18 -8 L-26 -2 L-24 -12 L-26 -22 Z" fill="#F97316" ${MS} stroke-width="1.6"/><path d="M-10 -25 Q-6 -16 -10 -5 M2 -25 Q6 -16 2 -6" fill="none" stroke="#fff" stroke-width="4"/><path d="M-10 -25 Q-6 -16 -10 -5 M2 -25 Q6 -16 2 -6" fill="none" stroke="#2A2340" stroke-width=".8"/><circle cx="13" cy="-15" r="2" fill="#fff" ${MS} stroke-width=".8"/><circle cx="13.5" cy="-15" r="1" fill="#2A2340"/>`};
+// After a right answer on a map: the pin with her head drops on the place, sparkles, then the place's animal pops up.
+function mapReward(svg,q){const fx=svg.querySelector('.mfx');if(!fx||!window.GEO)return;const vb=svg.viewBox.baseVal,v=[vb.x,vb.y,vb.width,vb.height];
+ let d=null,art=null;const oc=q.kind==='oceans'?q.a:q.pinO,ff=q.pinF&&GEO.feat&&GEO.feat[q.pinF];
+ if(ff){if(ff.t==='city')d=`M${ff.x} ${ff.y}`;else if(ff.t==='zone'||ff.t==='desert')d=ff.d;else{const p=(ff.d.match(/-?\d+(\.\d+)?/g)||[]).map(Number),j=2*Math.floor(p.length/4);d=`M${p[j]} ${p[j+1]}`}}
+ else if(oc){art=oc}
+ else{const id=q.pin||(q.kind==='continents'?CONT_PIN[q.a]:q.id),r=GEO.regions.find(x=>x.id===id);d=r&&r.d;art=q.art||(q.kind==='continents'?q.a:contOf(q.id))}
+ const m=oc&&!ff?(OCEAN_PIN[oc]&&{x:OCEAN_PIN[oc][0],y:OCEAN_PIN[oc][1]}):d&&pieceMiddle(d);if(!m)return;
+ const R=v[2]*(v[2]<300?.04:.024);
+ const x=Math.min(v[0]+v[2]-R*2,Math.max(v[0]+R*2,m.x)),y=Math.min(v[1]+v[3],Math.max(v[1]+R*3.4,m.y));
+ const head=headSVG().replace('<svg ',`<svg x="${-R*.92}" y="${-R*3.32}" width="${R*1.84}" height="${R*1.84}" `);
+ const stars=Array.from({length:6},(_,j)=>{const a=j*Math.PI/3,px=Math.cos(a)*R*2.2,py=-R*2.4+Math.sin(a)*R*2.2;return `<path class="spk" style="--j:${j}" transform="translate(${px.toFixed(2)} ${py.toFixed(2)}) scale(${(R/10).toFixed(3)})" d="M0 -5 L1.4 -1.4 L5 0 L1.4 1.4 L0 5 L-1.4 1.4 L-5 0 L-1.4 -1.4 Z" fill="#F5C542"/>`}).join('');
+ const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('transform',`translate(${x} ${y})`);
+ const side=x>v[0]+v[2]*.75?-1:1,aZ=R/14;
+ g.innerHTML=`<ellipse rx="${R*.5}" ry="${R*.18}" fill="#000" opacity=".25"/><g class="pindrop" style="--dy:${(R*5).toFixed(1)}px"><path d="M0 0 L0 ${-R*1.6}" stroke="#2A2340" stroke-width="${R*.22}" stroke-linecap="round"/>
+  <circle cy="${-R*2.4}" r="${R*1.05}" fill="#fff" stroke="#D6455D" stroke-width="${R*.22}"/>${head}</g>${stars}
+  ${art&&PLACE_ART[art]?`<g transform="translate(${side*R*3.2} ${R*.4}) scale(${aZ.toFixed(3)})"><g class="pani">${PLACE_ART[art]}</g></g>`:''}`;
+ fx.appendChild(g)}
+// The place she touches lifts a little under her finger (a copy drawn on top; the tap still goes to the place).
+function mapLift(svg){const fx=svg.querySelector('.mfx');let cur=null;const drop=()=>{if(cur){const c=cur;cur=null;c.classList.add('down');setTimeout(()=>c.remove(),160)}};
+ svg.addEventListener('pointerdown',e=>{drop();if(svg.classList.contains('solved'))return;const t=e.target.closest('[data-id],[data-o]');if(!t||!fx)return;
+  const cont=svg.closest('.mapbox')&&svg.dataset.mode==='cont'&&t.dataset.c;
+  const parts=t.dataset.o?[t]:cont?[...svg.querySelectorAll(`.rg[data-c="${t.dataset.c}"]`)]:[t];
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','lift'+(t.dataset.o?' sea':''));
+  parts.forEach(p=>{const c=p.cloneNode(false);c.removeAttribute('data-id');c.removeAttribute('data-o');c.removeAttribute('data-c');c.removeAttribute('class');g.appendChild(c)});
+  fx.appendChild(g);cur=g});
+ ['pointerup','pointercancel','pointerleave'].forEach(ev=>svg.addEventListener(ev,drop))}
+// A question is kept as a small recipe {k: kind, f: form, id, s: seed} and rebuilt the same way.
+function makeGeo(sp){if(!window.GEO||!GKIND[sp.k])return null;const real=Math.random;Math.random=seeded('g'+sp.s);
+ try{const {k,f,id}=sp,N=gname(id),lv=geoAll(),mine=lv.find(l=>l.kind===k&&l.items.includes(id)),upTo=Math.max(level('geo'),mine?mine.at:-1,sp.upTo||0);
+  if(GBANK(k))return bankGeo(sp);
+  // wrong answers come from places she has already met (same kind, levels up to hers)
+  const same=[...new Set(lv.filter(l=>l.at<=upTo&&l.kind===k).flatMap(l=>l.items))].filter(x=>x!==id);
+  const others=n=>shuffle(same.slice()).slice(0,n);
+  const q={type:k,kind:k,form:f,id,spec:{k,f,id,s:sp.s},cat:GKIND[k][0],icon:GKIND[k][1],k:k+':'+f+':'+id,statKey:gKey(k),missKey:GMISS,catId:'geo'};
+  const view=FKIND[k]||(k==='countries'?(EUROPE_V.includes(id)?'europe':ASIA_V.includes(id)?'asie':'world'):'world');
+  if(FKIND[k]){const all=[id,...same];
+   if(f==='tap'){q.say=tt('Touche {a}.',{a:N.a});q.map={view,mode:'plain',tap:true,feats:all};q.a=id;q.show=cap(N.n);q.fix=tt("C'est ici : {a}.",{a:N.a})}
+   else{q.say=k==='climats'?tt("Comment s'appelle cette zone de climat ?"):k==='villes'||k==='agglos'?tt("Comment s'appelle cette grande ville ?"):k==='deserts'?tt("Comment s'appelle ce désert ?"):k==='montagnes'||k==='massifs'?tt("Comment s'appellent ces montagnes ?"):tt("Comment s'appelle ce fleuve ?");
+    q.map={view,mode:'plain',feats:all,fhi:id};q.choices=shuffle([id,...others(2)]);q.a=id;q.fix=tt("C'est {a}.",{a:N.a})}
+   q.good=`[data-f="${id}"]`;q.pinF=id;return geoWhy(q,GFACT[id])}
+  if(f==='tap'){q.say=tt('Touche {a}.',{a:N.a});q.map={view,mode:k==='continents'?'cont':'plain',tap:true,oceans:k==='oceans'};q.a=id;q.show=cap(N.n);
+   q.fix=tt("C'est ici : {a}.",{a:N.a})}
+  else if(f==='which'){q.say=k==='continents'?tt("Comment s'appelle ce continent ?"):k==='oceans'?tt("Comment s'appelle cet océan ?"):tt("Comment s'appelle ce pays ?");
+   q.map={view,mode:'plain',hi:id,hiCont:k==='continents',oceans:k==='oceans'};q.choices=shuffle([id,...others(2)]);q.a=id;q.fix=tt("C'est {a}.",{a:N.a})}
+  else if(f==='flag'){q.say=tt('Quel est le drapeau {d} ?',{d:N.d});q.flags=shuffle([id,...others(3)]);q.a=id;q.fix=tt('Voici le drapeau {d}.',{d:N.d})}
+  else if(f==='flagname'){q.say=tt("C'est quel drapeau ?");q.flag=id;q.choices=shuffle([id,...others(2)]);q.a=id;q.fix=tt("C'est le drapeau {d}.",{d:N.d})}
+  else if(f==='cap'){const C2=geoCaps();q.say=tt('Quelle est la capitale {d} ?',{d:N.d});q.choices=shuffle([id,...others(2)]);q.labels={};q.choices.forEach(x=>q.labels[x]=C2[x]||x);q.a=id;q.fix=tt('La capitale {d} est {c}.',{d:N.d,c:C2[id]})}
+  else if(f==='capof'){const C2=geoCaps();q.say=tt('{c} est la capitale de quel pays ?',{c:C2[id]});q.choices=shuffle([id,...others(2)]);q.a=id;q.fix=tt('{c} est la capitale {d}.',{c:C2[id],d:N.d})}
+  else{const c=contOf(id),A=cap(N.a);q.say=isAre(N,tt('{A} est sur quel continent ?',{A}),tt('{A} sont sur quel continent ?',{A}));q.map={view:'world',mode:'plain',hi:id};
+   q.choices=shuffle([c,...shuffle(['eu','as','af','am','oc'].filter(x=>x!==c)).slice(0,2)]);q.a=c;q.fix=isAre(N,tt('{A} est {c}.',{A,c:contIn(c)}),tt('{A} sont {c}.',{A,c:contIn(c)}))}
+  if(f==='tap'||f==='which'){const A=cap(N.a),c=contIn(contOf(id));return geoWhy(q,GFACT[id]||(k==='countries'&&c?isAre(N,tt('{A} est {c}.',{A,c}),tt('{A} sont {c}.',{A,c})):''))}
+  return q}finally{Math.random=real}}
+// the fact goes under the right answer, and the voice reads both (q.fix); q.fixShow is the right answer alone
+function geoWhy(q,why){if(why){q.why=why;q.fixShow=q.fix;q.fix=q.fix+' '+why}return q}
+// The questions of geoq.js (monde: the Earth, ecole: around school): the drawing and the choices come from there.
+function bankGeo(sp){const {k,id}=sp,B=window.GEOQ&&GEOQ[k]&&GEOQ[k][id];if(!B)return null;const r=B();
+ const q=Object.assign({type:k,kind:k,form:'q',id,spec:{k,f:'q',id,s:sp.s},cat:GKIND[k][0],icon:GKIND[k][1],k:k+':q:'+id+(r.v?':'+r.v:''),statKey:gKey(k),missKey:GMISS,catId:'geo'},r);
+ if(q.choices){q.labels=Object.assign({},q.labels);q.choices.forEach(c=>{if(q.labels[c]==null)q.labels[c]=cap(gname(c).n)})}
+ // where the pin with her head drops after a right answer
+ const a=q.a;if(q.map&&GEO.feat&&GEO.feat[a]){q.pinF=a;q.good=`[data-f="${a}"]`;return q}
+ if(q.map){if(OCEAN_PIN[a])q.pinO=a;else if(CONT_PIN[a]){q.pin=CONT_PIN[a];q.art=a}else if(window.GEO.regions.some(x=>x.id===a)){q.pin=a;q.art=contOf(a)}}
+ q.good=OCEAN_PIN[a]?`[data-o="${a}"]`:CONT_PIN[a]?`[data-c="${a}"]`:`[data-id="${a}"]`;
+ if(!q.labels)q.show=cap(gname(a).n);return q}
+const formsOf=k=>GBANK(k)?['q']:k==='flags'?['flag','flagname']:k==='continent'?['cont']:k==='capitals'?['cap','capof']:['tap','which'];
+const gspec=(k,id,upTo)=>({k,f:pick(formsOf(k)),id,s:Math.floor(Math.random()*1e9),upTo});
+// The geography Test at level L mixes every theme opened so far (level 0 has only the continents):
+// about a third of the questions on what the current level brings, the rest shared out evenly between the themes.
+function buildGeoTest(L){const lv=geoLevels();if(!lv.length)return[];const cur=Math.min(L,lv.length-1),open=lv.slice(0,cur+1),bon=geoAll().filter(l=>l.bonus&&l.at<=L);
+ const kinds=[...new Set(open.map(l=>l.kind))],bkinds=[...new Set(bon.map(l=>l.kind))],pool=k=>[...new Set(open.concat(bon).filter(l=>l.kind===k).flatMap(l=>l.items))];
+ const known=new Set(open.concat(bon).flatMap(l=>l.items.map(i=>l.kind+':'+i)));
+ const sp=missDue(GMISS,x=>known.has(x.spec.k+':'+x.spec.id),4).map(x=>Object.assign({},x.spec,{r:x.id}));
+ const fresh=cur>0&&L<lv.length?lv[cur]:null,nFresh=fresh?Math.round((TEST_N-sp.length)/3):0;let last='';
+ const one=(k,items)=>{let id,g=0;do{id=pick(items)}while(id===last&&items.length>1&&g++<10);last=id;return gspec(k,id,cur)};
+ for(let j=0;j<nFresh;j++)sp.push(one(fresh.kind,fresh.items));
+ // the bonus (flags, countries, capitals): 1 question in 5, shared out between its themes
+ let bs=shuffle(bkinds.slice());for(let j=0;bs.length&&j<Math.round(TEST_N/5);j++){const k=bs[j%bs.length];sp.push(one(k,pool(k)))}
+ let ks=shuffle(kinds.slice()),i=0;while(sp.length<TEST_N){if(i>=ks.length){ks=shuffle(kinds.slice());i=0}const k=ks[i++];sp.push(one(k,pool(k)))}
+ const mk=x=>{const q=makeGeo(x);if(q&&x.r)q.recycled=x.r;return q},more=()=>{const k=pick(kinds);return mk(gspec(k,pick(pool(k)),cur))};
+ return shuffle(uniqFill(shuffle(sp).map(mk),TEST_N,more))}
+// Geography exercise level of a kind: how many of that kind's levels it uses (at least those the Tests have reached).
+const kindLevels=k=>geoAll().filter(l=>l.kind===k).map(l=>l.at);
+function gStep(k){const kl=kindLevels(k),L=level('geo');return exStep('geo',k,Math.max(0,kl.filter(i=>i<=L).length-1),Math.max(0,kl.length-1))}
+const gStepPool=(k,j)=>[...new Set(geoAll().filter(l=>l.kind===k).slice(0,j+1).flatMap(l=>l.items))];
+// Places of one kind she can practise: the levels already reached, or at least the first level of that kind.
+function geoPool(k,L){const lv=geoAll().filter(l=>l.kind===k);if(!lv.length)return[];return [...new Set(lv.filter(l=>l.at<=Math.max(L,lv[0].at)).flatMap(l=>l.items))]}
+function geo(b,c){if(!window.GEO){header(tt('Géographie'),'#');return view().innerHTML=`<p class="note">${tt("La carte n'est pas encore chargée. Recharge la page.")}</p>`}
+ if(b==='test'){const L=level('geo');header(tt('Géographie : test'),'#geo');return testIntro('geo','',L,()=>runChoice({id:'test',title:'Test'},buildGeoTest(L),true,{cat:'geo'}),'',
+  r=>{const qs=runQs(r,makeGeo);if(!qs){runClear('geo');return geo('test')}runChoice({id:'test',title:'Test'},qs,true,{cat:'geo'},r)})}
+ if(b!=='exercice')return catHome('geo');if(!c||!GKIND[c])return geoThemes();
+ header(GKIND[c][0],'#geo/exercice');const step=gStep(c),pool=gStepPool(c,step);const qs=pool.length?uniqFill([],10,()=>makeGeo(gspec(c,pick(pool),kindLevels(c)[step]))):[];
+ runChoice({id:c,title:GKIND[c][0],step},qs,false,{cat:'geo'})}

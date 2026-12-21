@@ -1,0 +1,154 @@
+/* ---------- first launch (FTUE), Glums 2026-12-20 ---------- */
+/* Only for a brand-new profile (ftueNeeded()): never for Chloé. Parent first (the child's first name, class and
+   dictation languages), then the guide mascot introduces itself to the child, who makes a character in a few taps;
+   then the mascot points at the subjects. The first visit of each subject brings a trial fight (to come).
+   The mascot (art/guide/mascotte.webp, GUIDE) speaks with the device's voice; a tap on it says it again. */
+// poses: wave (hello), point (shows where to tap), cheer (bravo), think; a pose not drawn yet falls back to wave
+// the mascot's name per language (Glums 2026-12-21: Scribble in English)
+const GUIDE={name:tt('Gribouille|nom de la mascotte'),poses:['wave','point','cheer','think'],img:p=>'art/guide/'+(GUIDE.poses.includes(p)?p:'wave')+'.webp?v=1'};
+// Glums (2026-12-20): CP and CE1 only for now; CE2 and beyond later (add ['CE2','CE2'] and lift TRIAL_TOP)
+const GRADES=[['CP',tt('CP')],['CE1',tt('CE1')]],TRIAL_TOP='CE2';
+function guideSay(el,text,opt={}){const b=el.querySelector('.gbub');if(b)b.innerHTML=esc(text).replace(/\n/g,'<br>');
+ el.querySelector('.gimg').classList.remove('gtalk');void el.offsetWidth;el.querySelector('.gimg').classList.add('gtalk');
+ if(!opt.silent)speak(text,'fr-FR',.9)}
+function ftueOpen(){const old=$('ftue');if(old)old.remove();const again=!!old;
+ const el=document.createElement('div');el.id='ftue';el.className='ftue';el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Premier lancement'));
+ document.body.appendChild(el);document.body.classList.add('in-ftue');
+ const stage=store.get('devoirs.ftuestep','')==='child'?ftueChild:ftueParent;if(!again)track('ftue_etape',{etape:stage===ftueChild?'reprise_enfant':'debut'});stage(el)}
+function ftueClose(){const el=$('ftue');if(el){el.classList.add('out');setTimeout(()=>el.remove(),300)}document.body.classList.remove('in-ftue')}
+// what Gribouille SAYS is always a fixed sentence (no name, no number), so it is recorded in the app's voice
+// (tools/voix.mjs reads guideSayAll()); the bubble may show the child's name.
+const guideHTML=(text,pose='wave',say)=>`<div class="guide g-${pose}" data-say="${esc(say||text)}"><img class="gimg" src="${GUIDE.img(pose)}" onerror="this.onerror=null;this.src=GUIDE.img('wave')" alt=""${esc(GUIDE.name)}" draggable="false"><div class="gbub">${esc(text).replace(/\n/g,'<br>')}</div></div>`;
+function guideWire(el){el.querySelectorAll('.guide').forEach(g=>{const i=g.querySelector('.gimg');if(i)i.onclick=()=>{sfx('pop');i.classList.remove('gtalk');void i.offsetWidth;i.classList.add('gtalk');gSpeak(g.dataset.say)}})}
+const gSpeak=t=>speak(t,UI_VOICE,.9);
+const G_SAY={hi:tt("Bonjour ! Je suis {g}, un monstre malin. Un grand peut-il m'aider à préparer le jeu ?",{g:GUIDE.name}),
+ hand:tt("Merci ! Maintenant, passe l'iPad à ton enfant."),
+ child:tt('Salut ! Je suis {g}, un monstre malin. Les autres monstres adorent les questions difficiles. Ensemble, on va tous les battre !',{g:GUIDE.name}),
+ make:tt("Crée ton personnage : c'est toi qui vas combattre les monstres !"),
+ tour:tt('Bravo ! Maintenant, choisis une matière pour ton premier combat.'),
+ trialEnd:tt("Bravo ! Voici ton niveau de départ et ton premier monstre. Et pour ce combat d'essai, tu as gagné quelque chose !"),
+ wear:tt('Va le mettre dans ta garde-robe !'),fight:tt('On attaque ton premier vrai combat ?'),
+ dictee:tt("Touche Test et choisis une langue : on commence par un combat d'essai !"),
+ lecture:tt("Touche Test et choisis une langue : un petit combat d'essai trouve où tu en es en lecture !")};
+// (French keeps « en english » as recorded; other languages name the language in their own words)
+// the languages chosen serve the dictation of numbers and the reading (4.80)
+const langsTitle=subs=>subs.includes('dictee')&&subs.includes('lecture')?tt('Les langues de la dictée des nombres et de la lecture'):subs.includes('lecture')?tt('Les langues de la lecture'):tt('Les langues de la dictée des nombres');
+const LANG_IN={'fr-FR':tt('en français'),'en-GB':tt('en anglais'),'zh-CN':tt('en mandarin'),'zh-HK':tt('en cantonais')};
+const trialSay=(cat,lang)=>cat==='lecture'?tt("Voici ton combat d'essai de lecture {lang} ! Lis comme tu peux : il sert à savoir où tu commences. Tu ne peux pas perdre !",{lang:UIL==='fr'?'en '+LANGS[lang].name.toLowerCase():LANG_IN[lang]||LANGS[lang].name}):cat==='dictee'?tt("Voici ton combat d'essai de dictée {lang} ! Réponds comme tu peux : il sert à savoir où tu commences. Tu ne peux pas perdre !",{lang:UIL==='fr'?'en '+LANGS[lang].name.toLowerCase():LANG_IN[lang]||LANGS[lang].name}):tt("Voici ton combat d'essai de {cat} ! Réponds comme tu peux : il sert à savoir où tu commences. Tu ne peux pas perdre !",{cat:UIL==='zh'?CATS[cat].name:CATS[cat].name.toLowerCase()});
+// every sentence Gribouille can say (tools/voix.mjs records them)
+function guideSayAll(){return [...Object.values(G_SAY),...Object.values(GUIDE_NEWS),...SUBJECTS.flatMap(c=>langCat(c)?['fr-FR','en-GB','zh-CN'].filter(l=>LANGS[l]).map(l=>trialSay(c,l)):[trialSay(c,'')])]}
+function ftueParent(el){
+ const hi=G_SAY.hi;
+ el.innerHTML=`<div class="fcard">${guideHTML(hi)}<div class="frow"><button class="btn main big" id="fpar">${tt('Je suis un parent')}</button></div></div>`;
+ guideWire(el);setTimeout(()=>gSpeak(hi),400);
+ $('fpar').onclick=()=>{sfx('pop');form()};
+ function form(){let grade=store.get('devoirs.grade','')||'CP',langs=store.get('devoirs.langs',null)||['fr-FR'],subs=store.get('devoirs.subjects',null)||SUBJECTS.slice();
+  const LL=['fr-FR','en-GB','zh-CN'].filter(l=>KEYS[l]);
+  const draw=()=>{el.innerHTML=`<div class="fcard fparent adult"><h2>${tt('Pour les parents')}</h2>
+   <label class="sect" for="fchild">${tt("Le prénom de l'enfant")}</label>
+   <input id="fchild" class="finput" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" value="${esc(store.get('devoirs.child','')||'')}" placeholder="${tt('Prénom')}">
+   <p class="sect">${tt('Sa classe')}</p><div class="chips">${GRADES.map(([v,l])=>`<button class="chip" data-g="${v}" aria-pressed="${grade===v}">${l}</button>`).join('')}</div>
+   <p class="fnote">${tt("Elle sert de point de départ au petit combat d'essai de chaque matière, qui trouve son vrai niveau.")}</p>
+   <p class="sect">${tt('Les matières')}</p><div class="chips">${SUBJECTS.map(k=>`<button class="chip" data-s="${k}" aria-pressed="${subs.includes(k)}">${SECTIONS[k][0]} ${esc(SECTIONS[k][1])}</button>`).join('')}</div>
+   ${subs.includes('dictee')||subs.includes('lecture')?`<p class="sect">${langsTitle(subs)}</p><div class="chips">${LL.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${langs.includes(l)}">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?` <small>${esc(LANGS[l].sub.split(' · ')[0])}</small>`:''}</button>`).join('')}</div>`:''}
+   <p class="fnote">${tt("Tout se change plus tard dans l'Espace parents.")}</p>
+   <div class="frow"><button class="btn ok big" id="fgo">${tt("C'est prêt")}</button></div></div>`;
+   el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{grade=b.dataset.g;keep();draw()});
+   el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;subs=subs.includes(k)?subs.filter(x=>x!==k):[...subs,k];if(!subs.length)subs=[k];keep();draw()});
+   el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const l=b.dataset.l;langs=langs.includes(l)?langs.filter(x=>x!==l):[...langs,l];if(!langs.length)langs=[l];keep();draw()});
+   $('fchild').addEventListener('keydown',e=>{if(e.key==='Enter')$('fchild').blur()});
+   $('fgo').onclick=()=>{keep();store.set('devoirs.ftuestep','child');track('ftue_etape',{etape:'parent_ok'});sfx('pop');handOver()}};
+  const keep=()=>{const i=$('fchild');if(i)store.set('devoirs.child',i.value.trim().slice(0,24));store.set('devoirs.grade',grade);store.set('devoirs.langs',LL.filter(l=>langs.includes(l)));store.set('devoirs.subjects',SUBJECTS.filter(k=>subs.includes(k)))};
+  draw()}
+ function handOver(){const n=childName();const t=n?tt("Merci ! Maintenant, passe l'iPad à {name}.",{name:n}):G_SAY.hand;
+  el.innerHTML=`<div class="fcard">${guideHTML(t,'point',G_SAY.hand)}<div class="frow"><button class="btn main big" id="fme">${n?tt("C'est moi, {name} !",{name:esc(n)}):tt("C'est moi !")}</button></div></div>`;
+  guideWire(el);gSpeak(G_SAY.hand);$('fme').onclick=()=>{sfx('pop');track('ftue_etape',{etape:'enfant'});ftueChild(el)}}}
+function ftueChild(el){const n=childName();
+ const t=tt('Salut {name} ! Je suis {g}, un monstre malin.\nLes autres monstres adorent les questions difficiles. Ensemble, on va tous les battre !',{name:n||tt('toi'),g:GUIDE.name});
+ el.innerHTML=`<div class="fcard">${guideHTML(t,'wave',G_SAY.child)}<div class="frow"><button class="btn main big" id="fgo">${tt('On y va !')}</button></div></div>`;
+ guideWire(el);setTimeout(()=>gSpeak(G_SAY.child),300);
+ $('fgo').onclick=()=>{sfx('pop');track('ftue_etape',{etape:'perso'});make()};
+ function make(){let a=avatar();
+  const row=(k,title,sw)=>`<p class="sect">${title}</p><div class="chips">${AV_OPT[k].map(([v,l])=>`<button class="chip${sw?' sw':''}" data-k="${k}" data-v="${v}" aria-pressed="${a[k]===v}" ${sw?`style="--c:${v}" aria-label="${l||tt('couleur')}"`:''}>${sw?'':esc(l)}</button>`).join('')}</div>`;
+  const say=G_SAY.make;
+  const draw=()=>{el.innerHTML=`<div class="fcard fmake">${guideHTML(say,'point')}
+   <div class="fme mascot m-idle">${avatarSVG('',0,a,{noPet:true})}</div>
+   <div class="nameline"><input id="fname" maxlength="24" value="${esc(store.get('devoirs.ftuename',null)??n)}" placeholder="${tt('Son nom')}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="${tt('Le nom de ton personnage')}"><small>${tt('Le nom de ton personnage')}</small></div>
+   ${row('genre',tt('Je suis'))}${row('hair',tt('Ma coiffure'))}${row('hairColor',tt('Mes cheveux'),1)}${row('skin',tt('Ma peau'),1)}${row('outfit',tt('Ma tenue'),1)}
+   <div class="frow"><button class="btn ok big" id="fdone">${tt("C'est moi !")}</button></div></div>`;
+   guideWire(el);
+   $('fname').addEventListener('input',()=>store.set('devoirs.ftuename',$('fname').value));$('fname').addEventListener('keydown',e=>{if(e.key==='Enter')$('fname').blur()});
+   el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{avPick(a,b.dataset.k,b.dataset.v);sfx('pop');const y=el.scrollTop;draw();el.scrollTop=y;mascot('happy')});
+   $('fdone').onclick=()=>{const nm=($('fname').value||'').trim().slice(0,24);store.set('devoirs.avatar',a);if(nm)store.set('devoirs.name',nm);
+    LS.removeItem('devoirs.ftuename');LS.removeItem('devoirs.ftuestep');ftueDone();track('ftue_etape',{etape:'fini'});sfx('fanfare');companionCat=undefined;tour()}};
+  draw();gSpeak(say)}
+ function tour(){const who=heroName()||n,t=who?tt('Bravo {name} ! Maintenant, choisis une matière pour ton premier combat.',{name:who}):G_SAY.tour;
+  ftueClose();go('');setTimeout(()=>{const acts=document.querySelector('.tiles.acts');if(acts){acts.scrollIntoView({behavior:'smooth',block:'center'});acts.classList.add('fpulse')}
+   const tip=document.createElement('div');tip.className='ftip';tip.id='ftip';tip.innerHTML=guideHTML(t,'cheer',G_SAY.tour)+`<button class="ftipx" aria-label="${tt('Fermer')}">✕</button>`;document.body.appendChild(tip);
+   gSpeak(G_SAY.tour);const off=()=>{tip.remove();if(acts)acts.classList.remove('fpulse');window.removeEventListener('hashchange',off)};
+   tip.querySelector('.ftipx').onclick=off;guideWire(tip);window.addEventListener('hashchange',off)},350)}}
+
+// Glums (2026-12-20): after the first launch the mascot disappears, and comes back only to present something new: the
+// first familiar, theme, sticker or décor (once each, devoirs.guide). Only for profiles made by the first launch.
+const GUIDE_NEWS={pet:tt("Ton premier familier ! Il te suit partout. Touche-le pour voir ce qu'il sait faire !"),
+ theme:tt('Ton premier thème ! Il change les couleurs de tout le jeu. Tu peux en changer dans Mon personnage.'),
+ sticker:tt('Ton premier sticker ! Va le coller où tu veux dans Mon album.'),
+ decor:tt('Un décor pour ton album ! Choisis-le pour une page de Mon album.')};
+function guideNovelty(kind){const f=store.get(FTUE_KEY,null);if(!f||!f.place||!GUIDE_NEWS[kind]||battle)return;const seen=store.get('devoirs.guide',null)||[];if(seen.includes(kind))return;
+ store.set('devoirs.guide',[...seen,kind]);guideTip(GUIDE_NEWS[kind],null,'cheer')}
+
+/* ---------- trial fight (placement), first visit of each subject, for a profile made by the first launch ---------- */
+/* Glums' choices (2026-12-20): about 2 minutes, presented by the mascot, it cannot be lost. Its questions climb from a
+   little below the start of the child's class (devoirs.grade) to a little past its end, one per probe level; the child
+   starts at the last level answered right before two misses in a row. It always gives the first unlock (it counts as
+   the first victory, winsAt()), and the mascot then shows the wardrobe. Never for Chloé (no devoirs.ftue.place). */
+// 4.80: Lecture starts at the first monster for every child (Glums' card), no placement trial
+const placeNeeded=(cat,lang)=>{const f=store.get(FTUE_KEY,null);return !!(cat!=='lecture'&&f&&f.place)&&!store.get(placeKey(cat,lang),null)&&level(cat,lang)===0};
+const GRADE_START={maths:{CP:0,CE1:20,CE2:36},dictee:{CP:0,CE1:5,CE2:12},geo:{CP:0,CE1:10,CE2:20},science:{CP:0,CE1:14,CE2:24},lecture:{CP:0}};
+function levelsOf(cat,lang){return cat==='maths'?LADDER.length:cat==='dictee'?nLad(lang).length:cat==='lecture'?(window.LECT?LECT.levels(lang):1):cat==='geo'?geoLevels().length:Math.max(0,...sQs().map(q=>+q.lvl||0))+1}
+function trialProbes(cat,lang){const M=levelsOf(cat,lang),g=store.get('devoirs.grade','CP')||'CP',G=GRADE_START[cat]||{CP:0},s=G[g]||0,
+  nx=g==='CP'?G.CE1:g==='CE1'?G.CE2:M-1,top=TRIAL_TOP&&G[TRIAL_TOP]!=null?G[TRIAL_TOP]-1:M-1,lo=Math.max(0,s-3),hi=Math.max(lo,Math.min(M-1,top,(nx==null?M-1:nx)+2)),N=Math.min(cat==='dictee'?7:10,hi-lo+1),out=[];
+ for(let k=0;k<N;k++){const L=N<2?lo:Math.round(lo+(hi-lo)*k/(N-1));if(!out.includes(L))out.push(L)}return out}
+// one question per probe level, the newest thing of that level
+function trialQs(cat,lang,levels){if(cat==='lecture')return LECT.trialQs(lang,levels);const seen=new Set(),out=[],lv=[];const add=(q,L)=>{if(!q||seen.has(qKey(q)))return false;seen.add(qKey(q));out.push(q);lv.push(L);return true};
+ levels.forEach(L=>{for(let g=0;g<30;g++){let q=null;
+  if(cat==='maths'){const ex=exList().filter(e=>firstLevel(e.type)<=L);if(!ex.length)break;const top=Math.max(...ex.map(e=>firstLevel(e.type))),E=pick(g<15?ex.filter(e=>firstLevel(e.type)===top):ex);
+   q=make({t:E.type,m:maxAt(E.type,L),lo:stepFloor(E.type,stepAt(E.type,L),L),s:Math.floor(Math.random()*1e9)})}
+  else if(cat==='geo'){const l=geoLevels()[L];if(!l)break;q=makeGeo(gspec(l.kind,pick(l.items),L))}
+  else if(cat==='science'){const p=sQs().filter(x=>+x.lvl===L);if(!p.length)break;q=makeSci(sspec(pick(p).id))}
+  else{const [a,b]=nRange(L,lang),f=L>0?nLad(lang)[L-1][1]+1:a;q={k:rnd(f,b),type:'n'};q=Object.assign(q,{spec:q.k})}
+  if(add(q,L))break}});
+ return {qs:cat==='dictee'?out.map(q=>q.k):out,levels:lv}}
+function guideTip(text,target,pose='point'){const old=$('ftip');if(old)old.remove();const tip=document.createElement('div');tip.className='ftip';tip.id='ftip';
+ tip.innerHTML=guideHTML(text,pose)+`<button class="ftipx" aria-label="${tt('Fermer')}">✕</button>`;document.body.appendChild(tip);
+ const t=target&&document.querySelector(target);if(t)t.classList.add('fpulse1');
+ const off=()=>{tip.remove();if(t)t.classList.remove('fpulse1');window.removeEventListener('hashchange',off)};
+ tip.querySelector('.ftipx').onclick=off;guideWire(tip);window.addEventListener('hashchange',off);setTimeout(()=>gSpeak(text),300)}
+function trialIntro(cat,lang){arenaStop();battle=null;header(tt("{cat} : combat d'essai",{cat:CATS[cat].name}),'#');companion(cat);
+ const t=trialSay(cat,lang);
+ view().innerHTML=`<div class="fcard trial">${guideHTML(t,'think')}<div class="mascot m-wave fme">${avatarSVG(cat)}</div><div class="row"><button class="btn main big" id="tgo">⚔️ ${tt("C'est parti !")}</button></div></div>`;
+ document.body.classList.add('nocorner');guideWire(view());setTimeout(()=>gSpeak(t),300);
+ $('tgo').onclick=()=>{const P=trialProbes(cat,lang),T=trialQs(cat,lang,P);if(!T.qs.length){store.set(placeKey(cat,lang),{L:0,d:today()});return route()}
+  arenaStart(cat,T.levels[0],lang);track('essai_debut',{c:cat,l:lang,n:T.levels[0]});Object.assign(battle,{trial:{cat,lang,levels:T.levels,qs:T.qs,log:[]},hits:999,max:999,hp:999});
+  const a=$('arena');if(a){a.classList.add('trialarena');const f=a.querySelector('.fname');if(f)f.textContent=tt("Combat d'essai")}
+  const E={id:'test',title:tt("Combat d'essai")};
+  if(cat==='maths')runMaths(E,T.qs,true);else if(cat==='dictee')dicteeRound(lang,null,T.qs.length,dPen());else if(cat==='lecture')LECT.playTrial(lang,T.qs);else runChoice(E,T.qs,true,{cat})}}
+function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();const {cat,lang}=T;
+ // the last level answered right before two misses in a row
+ let best=-1,miss=0;for(let k=0;k<T.levels.length&&k<T.log.length;k++){if(T.log[k]){best=T.levels[k];miss=0}else if(++miss>=2)break}
+ const L=Math.max(0,best);store.set(lvlKey(cat,lang),L);store.set(placeKey(cat,lang),{L,d:today()});track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});
+ const v=wins(cat),r=rewardOf(cat,v);store.set('devoirs.seen.'+cat,v);sfx('victory');
+ // One thing after the other (Glums 4.45.3): the victory and Gribouille's sentence, with her as she was (the prize is
+ // not on her yet); she opens her present herself; the reveal plays alone; then she wears it and Gribouille goes on.
+ const mon=monsterName(L,cat,lang),t=G_SAY.trialEnd,wearIt=r&&(r.kind==='item'||r.kind==='shoes'||r.kind==='robe');
+ view().innerHTML=`<div class="party end trial"><div class="duel"><div class="mascot m-party" id="tme">${avatarSVG(cat,r?v-1:v)}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
+  <h2>${tt('Tu commences au niveau {L} !',{L})}</h2><p>${pl(ok,tt('{ok} bonne réponse sur {n}.',{ok,n}),tt('{ok} bonnes réponses sur {n}.',{ok,n}))} ${tt('Ton premier monstre : {name}.',{name:esc(mon)})}</p>
+  <div id="tsay">${guideHTML(t,'cheer')}${r?`<div class="row"><button class="btn main big" id="topen">🎁 ${tt('Ouvrir mon cadeau')}</button></div>`:''}</div>
+  <div id="tafter"${r?' hidden':''}>${r?guideHTML(wearIt?G_SAY.wear:G_SAY.fight,'point'):''}
+  <div class="row">${wearIt?`<button class="btn main big" id="twear">👗 ${tt('Ma garde-robe')}</button>`:''}<button class="btn big${wearIt?'':' main'}" id="tfight">⚔️ ${tt('Combattre {name}',{name:esc(mon)})}</button><button class="btn big" id="tdone">${tt('Plus tard')}</button></div></div></div>${extra||''}`;
+ document.body.classList.add('nocorner');scrollTo(0,0);guideWire(view());mascot('party');const say=setTimeout(()=>gSpeak(t),900);
+ const after=()=>{const a=$('tafter'),me=$('tme');if(!a)return;if(me){me.innerHTML=avatarSVG(cat,v);mascot('party')}a.hidden=false;const g=a.querySelector('.guide');if(g)setTimeout(()=>gSpeak(g.dataset.say),500)};
+ if($('topen'))$('topen').onclick=()=>{clearTimeout(say);hush();const s=$('tsay');if(s)s.remove();window._afterReveal=after;gearReveal(cat,v)};
+ if($('twear'))$('twear').onclick=()=>go('#garderobe');$('tfight').onclick=()=>go(langCat(cat)?'#'+cat+'/test/'+lang:'#'+cat+'/test');$('tdone').onclick=()=>go('#'+cat);
+ view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,lang||'fr-FR',.7))}
+

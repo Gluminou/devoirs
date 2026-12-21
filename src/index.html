@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+<meta name="theme-color" content="#2B5CC8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Monstres Malins">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Monstres Malins</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap">
+<style>
+@@include styles.css
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header class="top">
+    <button class="back" id="back" aria-label="Retour" hidden>←</button>
+    <h1 id="title">Monstres Malins</h1>
+    <button class="me-btn" id="mebtn" aria-label="Mon personnage" hidden></button>
+  </header>
+  <div id="arenahost"></div>
+  <main id="view" aria-live="polite"></main>
+</div>
+<div class="mascot m-idle" id="mascot" aria-hidden="true"></div>
+
+<script>/* The drawings live in their own files. An update reloads the page as index.html?v=<build> (updates.js), but the
+   browser kept serving the old files from its cache (4.25: Glums saw the new page without the new décors), so each
+   file is asked for with that same build number: a new version always brings its own drawings. */
+(()=>{const v=encodeURIComponent(new URLSearchParams(location.search).get('v')||Date.now());for(const f of['i18n','pinyin','geo','geoq','stickers','decors','monsters','newlook','lecture'])document.write(`<script src="${f}.js?v=${v}"><\/script>`)})();</script>
+<script id="numwords">
+@@include js/nombres-en-lettres.js
+</script>
+<script>
+@@include js/01-socle.js
+@@include js/02-sons-et-voix.js
+@@include js/03-ecrans.js
+@@include js/04-personnage.js
+@@include js/05-deblocages.js
+@@include js/06-icones-et-themes.js
+@@include js/07-exercices-et-sieste.js
+@@include js/08-avatar.js
+@@include js/09-dessins-des-monstres.js
+@@include js/10-combats.js
+@@include js/11-dictee.js
+@@include js/12-lecture-ancienne.js
+@@include js/13-maths.js
+@@include js/14-geographie.js
+@@include js/15-pages-des-matieres.js
+@@include js/16-science.js
+@@include js/17-pages-du-personnage.js
+@@include js/18-album.js
+@@include js/19-accueil.js
+@@include js/20-espace-parents.js
+@@include js/21-premier-lancement.js
+@@include js/22-matieres-et-sauvegardes.js
+</script>
+
+<script>
+@@include version.js
+</script>
+<script>
+// Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
+// stars earned, results and levels per theme, mistakes to see again, and the last dictation choices.
+const APP_SYNC={app:"devoirs",prefixes:["devoirs."],content:"devoirs-content"};
+trackBoot(); // the usage journal can now write (APP_RELEASE exists)
+// Stars won on another device: update the count, and the list on screen.
+window.addEventListener('storage',e=>{
+  const k=e.key||''; if(!k.startsWith('devoirs.')||!C) return;
+  if(k==='devoirs.avatar'||k==='devoirs.pet'||k==='devoirs.outfit'||k.startsWith('devoirs.got.')||k.startsWith('devoirs.lvl.')||k.startsWith('devoirs.keep.')){const c=companionCat;companionCat=undefined;companion(c)}
+  if(k==='devoirs.theme'||k.startsWith('devoirs.lvl.'))applyTheme();
+  if((k==='devoirs.name'||k==='devoirs.avatar'||k==='devoirs.pet'||k==='devoirs.theme')&&(!location.hash||location.hash==='#perso'))route();
+  if((location.hash==='#suivi'||location.hash==='#progres'||!location.hash)&&(k.startsWith('devoirs.m.')||k.startsWith('devoirs.n.')||k.startsWith('devoirs.daily.')||k===TKEY))route();
+});
+</script>
+<div id="app-updates"></div>
+<script src="sync.js"></script>
+<script>
+/* Starting again from zero. When content.json carries a new "reset" value, the first device to see it erases the
+   whole progression (levels, results, rewards, mistakes, settings, her character) and notes the value in
+   devoirs.reset, which is synced: the other devices receive the deletions and do not erase a second time.
+   It runs after sync.js so that the removals are sent as deletions, not taken back from the other devices. */
+(function(){try{const r=C&&C.reset;if(!r||localStorage.getItem('devoirs.reset')===JSON.stringify(r))return;
+ const keys=[];for(let k=0;k<localStorage.length;k++){const n=localStorage.key(k);if(n&&n.indexOf('devoirs.')===0&&n!=='devoirs.reset')keys.push(n)}
+ keys.forEach(n=>localStorage.removeItem(n));localStorage.setItem('devoirs.reset',JSON.stringify(r));
+ companionCat=undefined;route()}catch(e){}})();
+</script>
+<script>
+@@include js/apres-sync.js
+</script>
+<script src="updates.js"></script>
+</body>
+</html>

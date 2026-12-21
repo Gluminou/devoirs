@@ -1,0 +1,49 @@
+// Fabrique index.html à partir de ses sources dans src/ (backlog TEC-04, Glums, 21 décembre 2026).
+//
+// Plusieurs fils de travail modifiaient le même gros index.html en même temps, et la 4.67.0 est sortie
+// cassée à cause d'un conflit. Les sources sont donc découpées par domaine dans src/ (styles, sons et voix,
+// déblocages, combats, maths, géographie, science, Espace parents...). Le gabarit src/index.html contient
+// la page, et chaque ligne « @@include <chemin> » y est remplacée par le fichier src/<chemin>, tel quel.
+//
+// La page publiée reste UN SEUL fichier : l'iPad ne peut jamais mélanger deux versions de morceaux
+// (c'est ce qui avait fait disparaître la tuile Lecture en 4.97), et le code s'exécute exactement
+// comme avant, dans le même ordre.
+//
+//   node tools/build.mjs           réécrit index.html
+//   node tools/build.mjs --check   échoue si index.html ne correspond pas à ses sources (vérification automatique)
+//
+// On ne modifie jamais index.html à la main : on modifie src/, puis on lance node tools/build.mjs.
+// En cas de conflit git sur index.html, on garde n'importe quelle version et on relance la fabrication.
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const src = join(root, 'src');
+const fail = m => { console.error('build: ' + m); process.exit(1); };
+
+const lines = readFileSync(join(src, 'index.html'), 'utf8').split('\n');
+const used = new Set();
+let out = '';
+lines.forEach((line, i) => {
+  const m = /^@@include (\S+)$/.exec(line);
+  if (!m) { out += line + (i < lines.length - 1 ? '\n' : ''); return; }
+  const f = join(src, m[1]);
+  if (!existsSync(f)) fail(`src/index.html ligne ${i + 1} : src/${m[1]} n'existe pas.`);
+  if (used.has(m[1])) fail(`src/${m[1]} est inclus deux fois.`);
+  used.add(m[1]);
+  const body = readFileSync(f, 'utf8');
+  if (!body.endsWith('\n')) fail(`src/${m[1]} doit finir par un retour à la ligne.`);
+  if (/^@@include /m.test(body)) fail(`src/${m[1]} contient un @@include : un seul niveau, dans src/index.html.`);
+  out += body.slice(0, -1) + (i < lines.length - 1 ? '\n' : '');
+});
+
+const target = join(root, 'index.html');
+if (process.argv.includes('--check')) {
+  const now = existsSync(target) ? readFileSync(target, 'utf8') : '';
+  if (now !== out) fail("index.html ne correspond pas à src/. On modifie src/, jamais index.html, puis on lance « node tools/build.mjs ».");
+  console.log(`index.html correspond à ses sources (${used.size} fichiers dans src/).`);
+} else {
+  writeFileSync(target, out);
+  console.log(`index.html fabriqué à partir de ${used.size} fichiers de src/.`);
+}

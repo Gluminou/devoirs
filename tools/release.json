@@ -1,1 +1,1 @@
-{"source": "index.html", "build": []}
+{"source": "src/version.js", "build": ["node tools/build.mjs"]}

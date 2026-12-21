@@ -24,6 +24,11 @@ jobs:
         with:
           node-version: '22'
 
+      # index.html est fabriqué à partir de src/ (backlog TEC-04) : plusieurs fils le modifiaient en même temps
+      # et la 4.67.0 est sortie cassée à cause d'un conflit. On modifie src/, puis « node tools/build.mjs ».
+      - name: index.html correspond-il à ses sources (src/)
+        run: node tools/build.mjs --check
+
       # index.html s'écrit à la main. Le contenu des devoirs vit dans le dépôt privé
       # Gluminou/devoirs-data et se vérifie là-bas avec tools/check-content.mjs.
       # Fichiers générés : geo.js (la carte du monde) et flags/ (les drapeaux), fabriqués
