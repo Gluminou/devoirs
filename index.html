@@ -1299,10 +1299,10 @@ async function recordClip(ms=3500){const st=await navigator.mediaDevices.getUser
 const canRecord=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 
 /* ---------- little sounds ---------- */
-// Sound files Glums chose on 2026-12-20 (Freesound, CC0, list in art/sfx/README.md). They are fetched and decoded
+// Sound files Glums chose on 2026-12-20 and 2026-12-21 (Freesound, CC0, list in art/sfx/README.md). They are fetched and decoded
 // at her first touch; until one is ready, or if it fails, the synthesised sound below plays instead.
-// Volume of each file, set so they sit with the synthesised sounds still in use (the error stays soft, the fire a little louder).
-const SFX_FILES={ok:.6,ko:.21,hit:.4,victory:.55,fanfare:.6,'pet-whoosh':.6,'pet-hoot':.37,'pet-flap':.22,'pet-inhale':.44,'pet-flame':.39,'pet-puff':.49,'pet-cry':.58},SFX_V=2,sfxBuf={};
+// Volume of each file, set so they sit together: frequent ones (pop, swish, tick, coin, step) softer, the error soft, the fire and the big fanfare a little louder.
+const SFX_FILES={ok:.53,ko:.21,hit:.46,victory:.55,flee:.7,pop:.23,swish:.7,tick:.17,open:.38,step:.25,coin:.14,bell:.38,crack:.86,grow:.47,peel:.68,slap:.41,fanfare:.6,bigfanfare:.35,'pet-whoosh':.6,'pet-hoot':.37,'pet-flap':.54,'pet-inhale':.37,'pet-flame':.39,'pet-puff':.49},SFX_V=3,sfxBuf={};
 // Each familiar's own sounds (Glums' choices, 2026-12-21), art/sfx/pet/<category>-<n>/<sound>.mp3, with their volume.
 // A familiar's sound not listed here uses the shared one above (Pixel's wing flap for Bip), or the synthesised one.
 const PET_SFX={'maths-1':{'pet-poof':0.63,'pet-pop':0.44,'pet-swirl':0.68},
@@ -1329,10 +1329,10 @@ function beep(ok){mascot(ok?'happy':'sad');if(ok)themeBurst();try{actx=actx||new
 
 // A familiar's sound when she touches it: its own file, else the shared sound (a cry only plays from its own file).
 function sfxPet(k,n){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();sfxLoad();
- const [f,v]=PET_ECHO[n]||[n,1],o=PET_SFX[k];if(o&&o[f]&&sfxFile(k+'/'+f,o[f]*v))return;if(n==='pet-cry'&&k!=='maths-0')return}catch(e){}sfx(n)}
+ const [f,v]=PET_ECHO[n]||[n,1],o=PET_SFX[k];if(o&&o[f]&&sfxFile(k+'/'+f,o[f]*v))return;if(n==='pet-cry')return}catch(e){}sfx(n)}
 // Little synthesised sounds for the game: tick, open, fanfare, victory, flee. A chosen sound file (SFX_FILES) plays instead when it is loaded.
 function sfx(name){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();sfxLoad();const t0=actx.currentTime;
- if(sfxFile(name==='bigfanfare'?'fanfare':name))return;
+ if(sfxFile(name)||(name==='bigfanfare'&&sfxFile('fanfare')))return;
  const note=(f,t,d,type,vol,f2)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type||'triangle';o.frequency.setValueAtTime(f,t0+t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+t+d);
   g.gain.setValueAtTime(0,t0+t);g.gain.linearRampToValueAtTime(vol||.16,t0+t+.015);g.gain.exponentialRampToValueAtTime(.001,t0+t+d);o.connect(g);g.connect(actx.destination);o.start(t0+t);o.stop(t0+t+d+.05)};
  const noise=(t,d,f1,f2,vol)=>{const n=actx.sampleRate*d,buf=actx.createBuffer(1,n,actx.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<n;i++)ch[i]=Math.random()*2-1;
@@ -1830,7 +1830,7 @@ const PET_FX={
    W(F.querySelector('.flame'),[{transform:'scale(0,.5)',opacity:0},{offset:.12,transform:`scale(${a},1)`,opacity:1},{offset:.28,transform:`scale(${.88*a},1.15)`},{offset:.44,transform:`scale(${1.08*a},.92)`},{offset:.6,transform:`scale(${.92*a},1.1)`},{offset:.8,transform:`scale(${1.05*a},1)`,opacity:1},{transform:`scale(${1.3*a},.4)`,opacity:0}],{duration:820,delay:560,origin:'100% 50%'});
    F.querySelectorAll('.em').forEach((e,j)=>W(e,[{transform:'none',opacity:0},{offset:.2,opacity:1},{transform:`translate(${-6-j*3}px,${10+j*3}px)`,opacity:0}],{duration:700,delay:780+j*90}));
    F.querySelectorAll('.sm').forEach((e,j)=>W(e,[{transform:'scale(.3)',opacity:0},{offset:.3,opacity:.9},{transform:`translate(${j?4:-4}px,-16px) scale(2)`,opacity:0}],{duration:800,delay:1550+j*120}));
-   S('pet-inhale',0);S('pet-flame',560);S('pet-puff',1550);S('pet-cry',1850)}},
+   S('pet-inhale',0);S('pet-flame',560);S('pet-puff',1550)}},
  // Zéro the black cat: a twirl, POOF in magic smoke, stars turn round, it pops back and lands
  'maths:1':{d:2300,fx:a=>`${[0,1,2,3,4,5,6].map(j=>`<circle class="pf" cx="${Math.cos(j*.9)*8}" cy="${-14+Math.sin(j*.9)*8}" r="${5+j%3}" fill="${j%2?'#C4B5FD':'#A78BFA'}"/>`).join('')}
   ${[0,1,2,3,4].map(j=>pStar(0,-16,['#FDE047','#F472B6','#fff'][j%3],3.2).replace('class="st"',`class="orb" data-j="${j}"`)).join('')}${[0,1,2,3,4,5].map(j=>pStar(Math.cos(j*1.05)*4,-16+Math.sin(j*1.05)*4,'#FDE047',2.6).replace('class="st"',`class="bur" data-j="${j}"`)).join('')}`,
@@ -4342,9 +4342,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.74.0";
+const APP_RELEASE="4.75.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612210433";
+const APP_VERSION="202612210440";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

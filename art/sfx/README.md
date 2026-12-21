@@ -1,24 +1,35 @@
 # Sound effects
 
-Chosen by Glums on 2026-12-20 from a listening page (Pixel the owl and Plume the dragon first, plus the main moments of the game).
-All from [Freesound](https://freesound.org), licence **CC0** (public domain, no credit required; listed here anyway). Each one was trimmed and its loudness evened out; the playback volume of each file is `SFX_FILES` in `index.html`.
+Chosen by Glums from listening pages (2026-12-20, full review 2026-12-21). All from [Freesound](https://freesound.org), licence **CC0** (public domain, no credit required; listed here anyway), except Coco's « Bravo ! » (Google Chirp voice, pitched up). Each one was trimmed and its loudness evened out; the playback volume of each file is `SFX_FILES` in `index.html`.
 
 | File | Plays for | Source |
 |---|---|---|
+| `ok.mp3` | right answer | [Success Chime](https://freesound.org/people/Qvantor/sounds/878601/) by Qvantor |
+| `ko.mp3` | wrong answer | [Cartoon Wobble Jelly](https://freesound.org/people/Qvantor/sounds/882278/) by Qvantor |
+| `hit.mp3` | hit on the monster | [CartoonPunch.wav](https://freesound.org/people/nicholasdaryl/sounds/563356/) by nicholasdaryl |
+| `victory.mp3` | monster beaten | [Win Jingle](https://freesound.org/people/Qvantor/sounds/878610/) by Qvantor |
+| `flee.mp3` | the monster runs away | [8-Bit Lose Life](https://freesound.org/people/Qvantor/sounds/878326/) by Qvantor |
+| `pop.mp3` | taps: choosing clothes, a familiar, placing a sticker, settings | [Message Pop](https://freesound.org/people/Qvantor/sounds/879790/) by Qvantor |
+| `swish.mp3` | theme or décor change, taking off, deleting | [UI Hover Micro Swish](https://freesound.org/people/Qvantor/sounds/878248/) by Qvantor |
+| `tick.mp3` | suspense before a reveal | [Wooden Thud (Mono)](https://freesound.org/people/Breviceps/sounds/449955/) by Breviceps |
+| `open.mp3` | accessory reveal | [Treasure Chest Open](https://freesound.org/people/steprock/sounds/771164/) by steprock |
+| `step.mp3` | shoes reveal | [Wood step Sample 4](https://freesound.org/people/Notarget/sounds/434759/) by Notarget |
+| `coin.mp3` | gold reveal (7 times) | [8-Bit Coin Pickup](https://freesound.org/people/Qvantor/sounds/878307/) by Qvantor |
+| `bell.mp3` | gold reveal | [Bright Bell](https://freesound.org/people/Qvantor/sounds/879796/) by Qvantor |
+| `crack.mp3` | familiar egg cracks | [egg crack4.wav](https://freesound.org/people/Reitanna/sounds/244735/) by Reitanna |
+| `grow.mp3` | familiar grows | [Level Up Magic Harp](https://freesound.org/people/Qvantor/sounds/878598/) by Qvantor |
+| `peel.mp3` | sticker peeled | [Scotch Tape.wav](https://freesound.org/people/Mrthenoronha/sounds/369915/) by Mrthenoronha |
+| `slap.mp3` | sticker stuck | [Cartoon Splat](https://freesound.org/people/Breviceps/sounds/445117/) by Breviceps |
+| `fanfare.mp3` | unlock reveal (fanfare and bigfanfare) | [Treasure Chest Reveal](https://freesound.org/people/Qvantor/sounds/878615/) by Qvantor |
+| `bigfanfare.mp3` | familiar and theme reveal | [Level Up Epic Brass](https://freesound.org/people/Qvantor/sounds/878597/) by Qvantor |
 | `pet-whoosh.mp3` | Pixel's head turns | [Cartoon Spin Whirl](https://freesound.org/people/Qvantor/sounds/882288/) by Qvantor |
 | `pet-hoot.mp3` | Pixel's « hou hou » | [owl_hooting_000102_0145S3 002-070 000-002 068-074.wav](https://freesound.org/people/Gerent/sounds/558396/) by Gerent |
-| `pet-flap.mp3` | wing flaps (Pixel, Bip) | [Light Wing Flap](https://freesound.org/people/TurboFool/sounds/561009/) by TurboFool |
-| `pet-inhale.mp3` | Plume breathes in | [Power Up Charge](https://freesound.org/people/Qvantor/sounds/878599/) by Qvantor |
-| `pet-flame.mp3` | Plume's fire | [fire-whoosh.wav](https://freesound.org/people/hnhnh/sounds/244926/) by hnhnh |
+| `pet-flap.mp3` | wing flaps (Pixel, Bip) | [Wing Flap 1.wav](https://freesound.org/people/_stubb/sounds/389634/) by _stubb |
+| `pet-inhale.mp3` | Plume breathes in | [Inhale_10115a.wav](https://freesound.org/people/otherthings/sounds/65620/) by otherthings |
+| `pet-flame.mp3` | Plume's fire | [Fireball](https://freesound.org/people/NearTheAtmoshphere/sounds/683179/) by NearTheAtmoshphere |
 | `pet-puff.mp3` | Plume's smoke | [steam_burst.wav](https://freesound.org/people/pengo_au/sounds/90143/) by pengo_au |
-| `pet-cry.mp3` | Plume's little cry of joy | [Raptor / Small Dragon cry](https://freesound.org/people/HowesenbergFilms/sounds/828228/) by HowesenbergFilms |
-| `ok.mp3` | right answer | [Correct Answer Ding](https://freesound.org/people/Qvantor/sounds/878603/) by Qvantor |
-| `ko.mp3` | wrong answer | [Cartoon Wobble Jelly](https://freesound.org/people/Qvantor/sounds/882278/) by Qvantor |
-| `hit.mp3` | hit on the monster | [Cartoon Bonk Head Hit](https://freesound.org/people/Qvantor/sounds/882289/) by Qvantor |
-| `victory.mp3` | monster beaten | [Win Jingle](https://freesound.org/people/Qvantor/sounds/878610/) by Qvantor |
-| `fanfare.mp3` | unlock reveal (fanfare and bigfanfare) | [Treasure Chest Reveal](https://freesound.org/people/Qvantor/sounds/878615/) by Qvantor |
 
-Changing a sound: replace the file with the same name and bump `SFX_V` in `index.html` (the iPad keeps old files otherwise). Other sounds (tick, pop, swish, coins…) are still synthesised in `sfx()`.
+Changing a sound: replace the file with the same name and bump `SFX_V` in `index.html` (the iPad keeps old files otherwise). Plume has no cry (Glums, 2026-12-21). Nothing is synthesised any more except as a fallback while the files load.
 
 ## Each familiar's own sounds (2026-12-21)
 

@@ -1,8 +1,9 @@
 {
-  "v": "202612210433",
-  "version": "4.74.0",
+  "v": "202612210440",
+  "version": "4.75.0",
   "date": "2026-12-21",
   "notes": [
-    "Album : les stickers peuvent de nouveau être tout petits, et même les plus petits se touchent et se déplacent facilement"
+    "Tous les sons du jeu sont maintenant de vrais sons : boutons, révélation des récompenses, monstre qui s'enfuit, grande fanfare.",
+    "Nouveaux sons pour la bonne réponse, le coup sur le monstre, l'aile de Pixel, le souffle et le feu de Plume. Plume ne crie plus."
   ]
 }

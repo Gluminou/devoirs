@@ -1,5 +1,13 @@
 [
   {
+    "version": "4.75.0",
+    "date": "2026-12-21",
+    "notes": [
+      "Tous les sons du jeu sont maintenant de vrais sons : boutons, révélation des récompenses, monstre qui s'enfuit, grande fanfare.",
+      "Nouveaux sons pour la bonne réponse, le coup sur le monstre, l'aile de Pixel, le souffle et le feu de Plume. Plume ne crie plus."
+    ]
+  },
+  {
     "version": "4.74.0",
     "date": "2026-12-21",
     "notes": [
