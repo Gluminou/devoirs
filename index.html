@@ -761,6 +761,7 @@ body:has(.alb){padding-bottom:0}
 .albpage{position:relative;width:min(100%,calc((100svh - 420px) * 4 / 3));min-width:min(100%,320px);aspect-ratio:4/3;margin:0 auto;border-radius:18px;overflow:hidden;border:3px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.15);touch-action:none;user-select:none;-webkit-user-select:none}
 .albhint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;width:80%;text-align:center;font-weight:800;color:#2A2340;background:rgba(255,255,255,.8);border-radius:14px;padding:10px 12px}
 .pst{position:absolute;aspect-ratio:1;cursor:grab;touch-action:none}
+.pst::before{content:'';position:absolute;left:50%;top:50%;width:max(100%,48px);height:max(100%,48px);transform:translate(-50%,-50%);border-radius:50%}
 .pst.on{outline:3px dashed #2A2340;outline-offset:4px;border-radius:12px;background:rgba(255,255,255,.25)}
 .albtools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:640px;margin:0 auto;width:100%}
 .albtools .btn{margin:0;min-width:0;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:clamp(12px,3.4vw,16px);white-space:nowrap;line-height:1.1}
@@ -3842,7 +3843,10 @@ const ALBUM_MAX=8;
 // 4.63 (Glums): the app slowed down with many stickers on one page, and the smallest were tiny. A page holds at most
 // ALBUM_STK stickers (a fuller page keeps what it has, nothing is taken off, it just takes no more), and a sticker is
 // ALBUM_SMIN to ALBUM_SMAX % of the page's width (smaller ones are brought up to the minimum when the book is read).
-const ALBUM_STK=20,ALBUM_SMIN=12,ALBUM_SMAX=48;
+// 4.74 (Glums: 12 % was too big a minimum, « la limite vraiment c'est de toujours pouvoir sélectionner les stickers et
+// les bouger »): the drawing can go down to 5 %, and every sticker on the page catches a touch on at least 48 px
+// around its centre (.pst::before), whatever the size of its drawing and of the screen.
+const ALBUM_STK=20,ALBUM_SMIN=5,ALBUM_SMAX=48;
 const albSize=v=>Math.max(ALBUM_SMIN,Math.min(ALBUM_SMAX,+v||18));
 function albumGet(){const a=store.get('devoirs.album',null)||{};
  if(a.v===2&&Array.isArray(a.pages)&&a.pages.length)return{v:2,pages:a.pages.slice(0,ALBUM_MAX).map(p=>({bg:typeof p.bg==='string'?p.bg:'',s:Array.isArray(p.s)?p.s.map(it=>Object.assign({},it,{s:albSize(it.s)})):[]}))};
@@ -4338,9 +4342,9 @@ if(C){route()} // without the content (no key yet), sync.js shows the key screen
 </script>
 
 <script>
-const APP_RELEASE="4.73.0";
+const APP_RELEASE="4.74.0";
 const APP_DATE="2026-12-21";
-const APP_VERSION="202612210425";
+const APP_VERSION="202612210433";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

@@ -1,9 +1,8 @@
 {
-  "v": "202612210425",
-  "version": "4.73.0",
+  "v": "202612210433",
+  "version": "4.74.0",
   "date": "2026-12-21",
   "notes": [
-    "Chaque familier a maintenant ses vrais sons quand on le touche, choisis un par un.",
-    "Bip et Pingo poussent un petit cri à la fin de leur scène."
+    "Album : les stickers peuvent de nouveau être tout petits, et même les plus petits se touchent et se déplacent facilement"
   ]
 }
