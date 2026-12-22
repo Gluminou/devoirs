@@ -107,6 +107,7 @@ const TRACK={
  test_fin:['c','l','n','r','ok','q','p','z'],   // r gagne|fui, z 1 when the monster falls asleep
  reveil:['c','l','n'],               // backlog JEU-14: a sleeping monster woken by her exercises
  exercice_fin:['c','l','ok','q','sec'],
+ oeuf_choisi:['c'],                  // PAR-27: the egg of the first familiar
  reponse:['c','k','r','sec','m'],    // one answer: question key (no text), r 1|0, seconds, m test|ex
  deblocage_vu:['c','v','type'],      // unlock reveal: victory number, kind
  theme_choisi:['c','i'],familier_choisi:['c','i'],familier_forme:['c','i','f'],familier_touche:['c','i'],

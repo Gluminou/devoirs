@@ -18,6 +18,7 @@ export const CHAMPS = {
   essai_debut: ['c', 'l', 'n'], essai_fin: ['c', 'l', 'n', 'ok', 'q'], essai_quitte: ['c', 'l', 'n'],
   test_debut: ['c', 'l', 'n'], test_reprise: ['c', 'l', 'n', 'p'], test_quitte: ['c', 'l', 'n'],
   test_fin: ['c', 'l', 'n', 'r', 'ok', 'q', 'p', 'z'], reveil: ['c', 'l', 'n'], exercice_fin: ['c', 'l', 'ok', 'q', 'sec'],
+  oeuf_choisi: ['c'],
   reponse: ['c', 'k', 'r', 'sec', 'm'], deblocage_vu: ['c', 'v', 'type'], theme_choisi: ['c', 'i'], familier_choisi: ['c', 'i'], familier_forme: ['c', 'i', 'f'],
   familier_touche: ['c', 'i'], effet_choisi: ['c', 'i'], diplome: ['id'], erreur_js: ['m', 'f', 'ln'], echec_synchro: ['code'],
 };

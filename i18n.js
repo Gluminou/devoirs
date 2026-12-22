@@ -2254,6 +2254,10 @@ window.I18N={
   "la tornade":"tornado",
   "la pluie de cœurs":"heart shower",
   "les points d'exclamation":"exclamation marks",
+ // PAR-27 choix de l'œuf
+  "Choisis ton œuf !":"Choose your egg!",
+  "Choisis ton œuf ! Un petit compagnon est caché dedans.":"Choose your egg! A little friend is hiding inside.",
+  "Œuf {n}":"Egg {n}",
  },
  zh:{
  "Je suis plus grand que {n}.":"我比{n}大。",
@@ -4478,6 +4482,10 @@ window.I18N={
   "la tornade":"龙卷风",
   "la pluie de cœurs":"爱心雨",
   "les points d'exclamation":"感叹号",
+ // PAR-27 choix de l'œuf
+  "Choisis ton œuf !":"选一个蛋吧！",
+  "Choisis ton œuf ! Un petit compagnon est caché dedans.":"选一个蛋吧！里面藏着一个小伙伴。",
+  "Œuf {n}":"第{n}个蛋",
  }
 };
 // Place names by geo.js id (4.82): [name, with its article, « of » form, plural verb (1), capital]. French comes from
