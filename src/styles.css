@@ -1287,3 +1287,11 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .famerr{color:#b3261e;text-align:left}
 /* CON-03: everything won in this subject */
 .allwon{display:flex;flex-direction:column;gap:10px;align-items:center;margin:8px auto;max-width:640px}.allwon .row{justify-content:center;flex-wrap:wrap}
+/* JEU-27, JEU-31: Mots mêlés, Vivant ou pas, Drapeaux éclair */
+.mmart{display:flex;flex-direction:column;gap:2px;background:#FFFDF6;border-radius:14px;border:3px solid #fff;box-shadow:0 3px 6px rgba(0,0,0,.25);padding:8px;font-family:var(--display);color:#2A2340;font-size:18px;letter-spacing:4px;width:96px;height:96px;justify-content:center;align-items:center}
+.mmclues{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.mmclue{font-family:var(--display);font-weight:700;font-size:24px;min-width:48px;text-align:center;padding:4px 10px;border-radius:12px;background:var(--paper);border:2px solid var(--line)}.mmclue.got{background:#34D399;color:#fff;border-color:#34D399;text-decoration:line-through}
+.mmgrid{display:grid;grid-template-columns:repeat(var(--s),1fr);gap:4px;width:min(100%,calc(100dvh - 300px),520px);margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.mmc{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;background:var(--paper);border:2px solid var(--line);font-family:var(--display);font-weight:700;font-size:clamp(18px,5vw,30px)}.mmc.sel{background:#FDE68A;border-color:#F5C542}.mmc.got{background:color-mix(in srgb,#34D399 35%,var(--paper));border-color:#34D399}
+.vivcard{display:grid;place-items:center;width:min(220px,50vw);aspect-ratio:1;margin:6px auto;border-radius:28px;background:var(--paper);border:3px solid var(--line);font-size:96px;transition:transform .2s}.vivcard .lwi{width:80%;height:80%;object-fit:contain}.vivcard.ok{border-color:#34D399;transform:scale(1.05)}.vivcard.no{border-color:#E5484D;animation:bubno .4s}
+.vivbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:520px;margin:0 auto;width:100%}.vivbtns .btn{font-size:clamp(18px,4.6vw,24px)}
+.drapname{text-align:center;font-family:var(--display);font-weight:700;font-size:clamp(26px,7vw,40px);margin:6px 0}.drapf{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:560px;margin:0 auto}.drapf .gf.ok{outline:4px solid #34D399}.drapf .gf.no{outline:4px solid #E5484D}

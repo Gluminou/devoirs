@@ -25,7 +25,11 @@ const LADDER=['A0','A1','T0','C0','F0','S0','A2','S1','D0','R0','A3','S2','C1','
 // their sticker until their game exists: add the game to MINI (its code in 24-mini-jeux.js).
 const MINI={
  maths:{id:'attrape',icon:'🫧',name:()=>tt('Attrape les nombres'),play:c=>miniCatch(c)},
- lecture:{id:'memory',icon:'🃏',name:()=>tt('Mémory des mots'),play:c=>miniMemory(c)}};
+ lecture:{id:'memory',icon:'🃏',name:()=>tt('Mémory des mots'),play:c=>miniMemory(c)},
+ // 4.121 (backlog JEU-27, JEU-31): Dictée (Glums' card: Mots mêlés, the numbers in letters), Science, Geography
+ dictee:{id:'motsmeles',icon:'🔠',name:()=>tt('Mots mêlés'),play:c=>miniMotsMeles(c)},
+ science:{id:'vivant',icon:'🌱',name:()=>tt('Vivant ou pas ?'),play:c=>miniVivant(c)},
+ geo:{id:'drapeaux',icon:'🚩',name:()=>tt('Drapeaux éclair'),play:c=>miniDrapeaux(c)}};
 const MINI_CATS=Object.keys(MINI);
 const LADDER_M=LADDER.map(e=>e==='S2'?'M0':e);
 const ladderBase=cat=>MINI_CATS.includes(cat)?LADDER_M:LADDER;
