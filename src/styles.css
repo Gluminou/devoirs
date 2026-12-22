@@ -1482,3 +1482,18 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.tuegg.wobble{animation:none}}
 /* PAR-36: the first adventure, Espace parents */
 .pfirst{margin-bottom:10px}.pfirst .pdig small{display:block;margin-top:4px}
+/* PAR-27: three eggs, the child picks one */
+.eggpick{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;background:radial-gradient(circle at 50% 45%,#3B2A6E,#1B1338);animation:eggin .3s ease-out}
+@keyframes eggin{from{opacity:0}}
+@keyframes eggshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+.eggpick.out{opacity:0;transition:opacity .3s}
+.eggpick .epg{width:min(720px,100%)}.eggpick .gbub{flex:1}
+.eggs{display:flex;gap:clamp(12px,4vw,40px);justify-content:center;align-items:flex-end;width:min(760px,100%)}
+.eggb{background:none;border:0;padding:0;flex:1 1 0;max-width:200px;cursor:pointer;filter:drop-shadow(0 8px 0 rgba(0,0,0,.25));transition:opacity .35s,transform .35s}
+.eggi{display:block;transform-origin:50% 100%;animation:eggwob2 1.6s ease-in-out calc(var(--k) * .35s) infinite}
+.eggi svg{width:100%;height:auto;overflow:visible}
+@keyframes eggwob2{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-8deg)}80%{transform:rotate(7deg)}90%{transform:rotate(-4deg)}}
+.eggpick.picked .eggb:not(.on){opacity:0;transform:scale(.6)}
+.eggpick.picked .eggb.on{transform:scale(1.18)}.eggpick.picked .eggb.on .eggi{animation:eggshake .25s ease-in-out infinite}
+.eggpick .egg-crack{display:none}
+@media (prefers-reduced-motion:reduce){.eggi{animation:none!important}}

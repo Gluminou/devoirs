@@ -1497,6 +1497,21 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.tuegg.wobble{animation:none}}
 /* PAR-36: the first adventure, Espace parents */
 .pfirst{margin-bottom:10px}.pfirst .pdig small{display:block;margin-top:4px}
+/* PAR-27: three eggs, the child picks one */
+.eggpick{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;background:radial-gradient(circle at 50% 45%,#3B2A6E,#1B1338);animation:eggin .3s ease-out}
+@keyframes eggin{from{opacity:0}}
+@keyframes eggshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+.eggpick.out{opacity:0;transition:opacity .3s}
+.eggpick .epg{width:min(720px,100%)}.eggpick .gbub{flex:1}
+.eggs{display:flex;gap:clamp(12px,4vw,40px);justify-content:center;align-items:flex-end;width:min(760px,100%)}
+.eggb{background:none;border:0;padding:0;flex:1 1 0;max-width:200px;cursor:pointer;filter:drop-shadow(0 8px 0 rgba(0,0,0,.25));transition:opacity .35s,transform .35s}
+.eggi{display:block;transform-origin:50% 100%;animation:eggwob2 1.6s ease-in-out calc(var(--k) * .35s) infinite}
+.eggi svg{width:100%;height:auto;overflow:visible}
+@keyframes eggwob2{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-8deg)}80%{transform:rotate(7deg)}90%{transform:rotate(-4deg)}}
+.eggpick.picked .eggb:not(.on){opacity:0;transform:scale(.6)}
+.eggpick.picked .eggb.on{transform:scale(1.18)}.eggpick.picked .eggb.on .eggi{animation:eggshake .25s ease-in-out infinite}
+.eggpick .egg-crack{display:none}
+@media (prefers-reduced-motion:reduce){.eggi{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1728,14 +1743,12 @@ const TRACK={
  reveil:['c','l','n'],               // backlog JEU-14: a sleeping monster woken by her exercises
  exercice_fin:['c','l','ok','q','sec'],
  premiere_fin:['r'],                 // PAR-35: end of the first adventure, r encore|bientot
-<<<<<<< HEAD
  tuto:['e','r'],                     // PAR-25: tutorial fight, e debut|tap|pad|ear|end|fini, r 1|0
-=======
  combat_doux:['n'],                  // PAR-31: one of the first 3 Tests of a new profile, shorter (n = 1, 2 or 3)
  minijeu_tot:['c','n'],              // JEU-57: first mini-game given early to a new profile (subject, victories over all subjects)
  defi_fini:['c','l','n'], coffre_mission:['n'],
  classe_choisie:['g'],               // CON-74: a parent changed the child's class in the Espace parents
->>>>>>> main
+ oeuf_choisi:['c'],                  // PAR-27: the egg of the first familiar
  reponse:['c','k','r','sec','m'],    // one answer: question key (no text), r 1|0, seconds, m test|ex
  deblocage_vu:['c','v','type'],      // unlock reveal: victory number, kind
  theme_choisi:['c','i'],familier_choisi:['c','i'],familier_forme:['c','i','f'],familier_touche:['c','i'],
@@ -6851,7 +6864,6 @@ function pickTiles(){const adv=pickAdvised(),rest=shown().filter(k=>!adv.include
  return `<p class="sect pickadv">${tt('Pour bien commencer en {g}',{g:esc((GRADES.find(x=>x[0]===g)||[g,g])[1])})}</p><div class="tiles acts">${adv.map(tile).join('')}</div>
   ${rest.length?`<div class="row pickmore"><button class="btn big" id="pickall">${tt('Toutes les matières')}</button></div><div class="tiles acts pickrest" hidden>${rest.map(tile).join('')}</div>`:''}`}
 function pickWire(v){const b=v.querySelector('#pickall');if(!b)return;b.onclick=()=>{const r=v.querySelector('.pickrest');if(r){r.hidden=false;sfx('pop');b.closest('.pickmore').remove();if(typeof fitHome==='function')fitHome();r.scrollIntoView({behavior:'smooth',block:'nearest'})}}}
-<<<<<<< HEAD
 /* ---------- PAR-25: the tutorial fight (first launch, new customers only) ---------- */
 /* Glums (backlog PAR-25, FTUE redesign of 22/12): before the subjects, a first fight she cannot lose, against a monster
    kept for the tutorial, with an egg beside it. Four questions, each teaching one gesture: touch an answer, type a
@@ -6902,7 +6914,6 @@ function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
  draw()}
 // PAR-26: what comes out of the egg (waits for Glums' choice on its card); until then, straight to the subjects
 function tutoEgg(){if(typeof petGift==='function')return petGift(()=>go(''));go('')}
-=======
 /* ---------- PAR-36: the first adventure, for the parents ---------- */
 /* Glums (backlog PAR-36, FTUE redesign of 22/12, for new customers): in the Espace parents, a simple account of the
    child's first adventure, without any success rate: when, how long, how many fights and victories, and the level each
@@ -6993,7 +7004,22 @@ function missionChest(){if($('reveal')||(location.hash&&location.hash!=='#'))ret
  $('rok').onclick=()=>{el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300)}}
 // Espace parents › Réglages
 function missionSetting(){return `<label class="pspeed pchrono"><span>⭐ ${tt('Défis du jour')}<small>${tt("Chaque jour, trois défis : deux matières un peu laissées de côté et une matière préférée. Un défi, c'est un exercice normal. Les trois finis donnent un tampon, et 10 tampons une médaille.")}</small></span><input type="checkbox" class="pswitch" id="defisw"${misOn()?' checked':''}></label>`}
->>>>>>> main
+/* ---------- PAR-27: choose the first familiar among three eggs ---------- */
+/* Glums (backlog PAR-27, FTUE redesign of 22/12, for new customers): the first familiar (PAR-26) comes out of an egg the
+   child chooses among three. Advised « à adapter, avec des familiers déjà dessinés »: the three eggs are the first
+   familiars of three subjects she has (the egg colour of each subject, as in the hatching scene); nothing is drawn.
+   eggChoice(done) shows the three eggs; a tap picks one, the other two leave, and done({cat, i}) is called: the
+   caller (PAR-26) saves the familiar and plays the usual hatching. Not plugged in until PAR-26 exists.
+   Function declarations only: the home page draws before this file runs. */
+function eggChoiceCats(){const pref=['maths','dictee','geo','science','lecture','histoire','orthographe','grammaire'],S=shown().filter(c=>PETS[c]&&PETS[c].length);
+ return pref.filter(c=>S.includes(c)).slice(0,3)}
+function eggChoice(done){const cats=eggChoiceCats();if(!cats.length){done(null);return}const old=$('eggpick');if(old)old.remove();
+ const el=document.createElement('div');el.id='eggpick';el.className='eggpick';el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Choisis ton œuf !'));
+ el.innerHTML=`<div class="epg">${guideHTML(tt('Choisis ton œuf ! Un petit compagnon est caché dedans.'),'point')}</div>
+  <div class="eggs">${cats.map((c,k)=>`<button class="eggb" data-c="${c}" style="--k:${k}" aria-label="${esc(tt('Œuf {n}',{n:k+1}))}"><span class="eggi">${eggSVG(c)}</span></button>`).join('')}</div>`;
+ document.body.appendChild(el);guideWire(el);document.body.classList.add('nocorner');setTimeout(()=>{if(el.isConnected)gSpeak(tt('Choisis ton œuf ! Un petit compagnon est caché dedans.'))},G_IN);
+ let picked=false;el.querySelectorAll('.eggb').forEach(b=>b.onclick=()=>{if(picked)return;picked=true;hush();sfx('pop');track('oeuf_choisi',{c:b.dataset.c});
+  el.classList.add('picked');b.classList.add('on');setTimeout(()=>{el.classList.add('out');document.body.classList.remove('nocorner');setTimeout(()=>{el.remove();done({cat:b.dataset.c,i:0})},300)},900)})}
 /* ---------- PAR-02: several children in one family, one profile each ---------- */
 /* The storage of each child is in 01-socle.js (FAM_K, PID, famRaw, PLS). Here: « Qui joue ? » when the app opens and
    there is more than one child, « Changer de joueur » on the home page, and Espace parents › Les enfants (add, play,

@@ -2296,6 +2296,10 @@ window.I18N={
  // CON-74 fin du CP
   "Les questions s'arrêtent à la fin de cette classe : les monstres suivants font réviser, avec leurs cadeaux. Choisissez la classe suivante quand elle y passe.":"Questions stop at the end of this class: the next monsters bring revision, presents included. Choose the next class when the child moves up.",
   "Révision du {classe} : ce monstre pose les questions que tu as déjà apprises, et il débloque toujours une récompense.":"{classe} revision: this monster asks questions you have already learned, and it still unlocks a reward.",
+ // PAR-27 choix de l'œuf
+  "Choisis ton œuf !":"Choose your egg!",
+  "Choisis ton œuf ! Un petit compagnon est caché dedans.":"Choose your egg! A little friend is hiding inside.",
+  "Œuf {n}":"Egg {n}",
  },
  zh:{
  "Je suis plus grand que {n}.":"我比{n}大。",
@@ -4562,6 +4566,10 @@ window.I18N={
  // CON-74 fin du CP
   "Les questions s'arrêtent à la fin de cette classe : les monstres suivants font réviser, avec leurs cadeaux. Choisissez la classe suivante quand elle y passe.":"题目到这个年级结束为止：之后的怪兽用来复习，照样有礼物。孩子升级时再选择下一个年级。",
   "Révision du {classe} : ce monstre pose les questions que tu as déjà apprises, et il débloque toujours une récompense.":"{classe}复习：这个怪兽问的是你已经学过的题目，打败它照样能得到奖励。",
+ // PAR-27 choix de l'œuf
+  "Choisis ton œuf !":"选一个蛋吧！",
+  "Choisis ton œuf ! Un petit compagnon est caché dedans.":"选一个蛋吧！里面藏着一个小伙伴。",
+  "Œuf {n}":"第{n}个蛋",
  }
 };
 // Place names by geo.js id (4.82): [name, with its article, « of » form, plural verb (1), capital]. French comes from
