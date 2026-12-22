@@ -98,7 +98,7 @@ npm install --no-save playwright-core   # or playwright
 NODE_USE_ENV_PROXY=1 CHROME=/usr/bin/google-chrome node tools/voix.mjs ../devoirs-data/content.json
 ```
 
-The Google key (Cloud Text-to-Speech API only) is a network secret of Claude's environment for `texttospeech.googleapis.com`; elsewhere set `GOOGLE_TTS_KEY`. `--dry` only counts. `node tools/check-sans-voix.mjs` (every release, and its code part in CI) plays the app itself in French and English and fails on a sentence without a clip, or on a new call to `speak()` it does not know. After a merge, `node tools/voix-index.mjs` rebuilds `voix/index.json` from the files present. The free quota allows about 220 clips a minute, the script waits when Google asks.
+The Google key (Cloud Text-to-Speech API only) is a network secret of Claude's environment for `texttospeech.googleapis.com`; elsewhere set `GOOGLE_TTS_KEY`. `--dry` only counts. `node tools/check-sans-voix.mjs` (every release, and its code part in CI) plays the app itself in French and English and fails on a sentence without a clip, or on a new call to `speak()` it does not know. `tools/voix-debut.mjs` cuts the faint breath before the first word (SON-18; every new clip goes through it). After a merge, `node tools/voix-index.mjs` rebuilds `voix/index.json` from the files present. The free quota allows about 220 clips a minute, the script waits when Google asks.
 
 ## Sending homework from the app
 

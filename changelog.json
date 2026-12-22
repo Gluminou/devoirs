@@ -1,5 +1,19 @@
 [
   {
+    "version": "4.130.2",
+    "date": "2026-12-22",
+    "notes": [
+      "Les voix démarrent tout de suite, sans petit silence avant le premier mot"
+    ]
+  },
+  {
+    "version": "4.130.1",
+    "date": "2026-12-22",
+    "notes": [
+      "Nouvelles scènes des familiers d'Orthographe et de Grammaire, icônes Dictée et Grammaire plus nettes, visite de l'accueil plus lisible"
+    ]
+  },
+  {
     "version": "4.130.0",
     "date": "2026-12-22",
     "notes": [

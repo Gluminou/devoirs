@@ -172,7 +172,10 @@ function homeTour(){const steps=G_TOUR.filter(([k])=>tourSpot(k));if(!steps.leng
   el.classList.toggle('gttop',r.top+r.height/2>innerHeight/2)}
  function next(){if(++k>=steps.length)return end();sfx('pop');const [key,say]=steps[k];if(lit)lit.classList.remove('gtlit');
   lit=tourSpot(key,true);lit.classList.add('gtlit');
-  const r=lit.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight*.55)scrollTo({top:scrollY+r.top-(innerHeight*.5-r.height)/2,behavior:'instant'});
+  // PAR-21 (Glums 22/12): the page scrolls only when Gribouille's box would cover the lit place (on an iPad it does not,
+  // and scrolling cut the title in half under the status bar)
+  const r=lit.getBoundingClientRect(),H=el.querySelector('.gtbox').getBoundingClientRect().height+16,low=r.top+r.height/2>innerHeight/2;
+  if(r.top<8||r.bottom>innerHeight-8||(low?r.top<H:r.bottom>innerHeight-H))scrollTo({top:scrollY+r.top-(innerHeight*.5-r.height)/2,behavior:'instant'});
   el.querySelector('.gtsay').innerHTML=guideHTML(say,k===steps.length-1?'cheer':'point');$('gtnext').textContent=k===steps.length-1?tt('À toi de jouer !'):tt('Suivant');
   requestAnimationFrame(place);[120,320,650].forEach(d=>setTimeout(place,d));hush();setTimeout(()=>{if(el.isConnected&&steps[k][1]===say)gSpeak(say)},G_IN)}
  $('gtnext').onclick=e=>{e.stopPropagation();next()};$('gtskip').onclick=e=>{e.stopPropagation();end()};

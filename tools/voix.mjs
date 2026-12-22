@@ -20,6 +20,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, unlink
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { coupeDebut } from './voix-debut.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2), dry = args.includes('--dry'), resyl = args.includes('--syllabes');
@@ -28,7 +29,7 @@ const contentPath = args.find(a => !a.startsWith('--'));
 if (!contentPath) { console.error('usage: node tools/voix.mjs <content.json> [--dry]'); process.exit(1); }
 const content = readFileSync(contentPath, 'utf8');
 
-const VOICE = 'Leda', RATE = 0.75, ID = 'chirp3-leda-4'; // -4: lone syllables re-recorded with IPA (SON-10, 4.126); -2: leading silences cut (4.59); -3: the cut clips get their header back (4.121.3)
+const VOICE = 'Leda', RATE = 0.75, ID = 'chirp3-leda-5'; // -5: the breath before the first word is cut (SON-18); -4: lone syllables re-recorded with IPA (SON-10, 4.126); -2: leading silences cut (4.59); -3: the cut clips get their header back (4.121.3)
 const NMAX = 1000; // numbers recorded for the dictation, in each language (more would mean thousands of files)
 const TTS = { 'fr-FR': 'fr-FR', 'en-GB': 'en-GB', 'zh-CN': 'cmn-CN', 'zh-HK': 'yue-HK' };
 const DIR = { 'fr-FR': 'fr', 'en-GB': 'en', 'zh-CN': 'zh', 'zh-HK': 'yue' };
@@ -223,7 +224,7 @@ async function synth(x) {
     if (r.ok) {
       // a clip recorded again (--syllabes) replaces the old one only when the new one is not silent: never lose a clip
       const j = await r.json(), out = x.again ? x.f + '.new.mp3' : x.f; mkdirSync(dirname(x.f), { recursive: true });
-      writeFileSync(out, Buffer.from(j.audioContent, 'base64')); trimStart(out);
+      writeFileSync(out, Buffer.from(j.audioContent, 'base64')); trimStart(out); if (hasFfmpeg) await coupeDebut(out); // SON-18: the faint breath too
       if (silent(out)) { unlinkSync(out); mute.push(`${x.lang} "${x.src}"`); } else if (x.again) renameSync(out, x.f);
       return; }
     if (r.status === 429 || r.status >= 500) { await new Promise(s => setTimeout(s, Math.min(60000, 5000 * (a + 1)))); continue; }
