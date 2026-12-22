@@ -65,7 +65,8 @@ for (const x of await page.evaluate(({ NMAX, first }) => {
   // science: question, answer + reason, each choice
   // 4.112: every subject of questions with choices (science, histoire, orthographe); a spelling question is said with
   // its word (q.voice) and its choices are never said (q.noHear: they sound the same)
-  for (const cat of (typeof QCM_CATS !== 'undefined' ? QCM_CATS : ['science'])) for (const Q of sQs(cat)) { const q = makeSci({ id: Q.id, s: 1 }, cat); if (!q) continue;
+  // CON-71: Histoire and Grammaire are shown in the French app only (shownBase): no English or Mandarin clip for them
+  for (const cat of (typeof QCM_CATS !== 'undefined' ? QCM_CATS : ['science'])) for (const Q of ((cat === 'histoire' || cat === 'grammaire') && typeof UIL !== 'undefined' && UIL !== 'fr' ? [] : sQs(cat))) { const q = makeSci({ id: Q.id, s: 1 }, cat); if (!q) continue;
     add(V, q.voice || q.say); add(V, q.fix); if (!q.noHear) q.choices.forEach(c => add(V, cap(q.labels[c]))); }
   // geography: every place in every form, and every name that can be a choice
   const ids = new Set(['eu', 'as', 'af', 'am', 'oc']);
