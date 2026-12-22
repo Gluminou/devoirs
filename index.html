@@ -3659,7 +3659,7 @@ function runIntro(cat,lang,L,run,resume,extra){const n=monsterName(L,cat,lang),l
   <h2>${tt('Niveau {L} : {name}',{L,name:esc(n)})}</h2><p>${tt("Ton combat n'est pas fini ! {name} a encore {hp} points de vie sur {max}.",{name:esc(n),hp:run.hp,max:run.max})} ${(v=>pl(run.i,0,1)?(left>0?tt('Tu as répondu à {i} questions sur {n}, il en reste {left}.',v):tt('Tu as répondu à {i} questions sur {n}.',v)):(left>0?tt('Tu as répondu à {i} question sur {n}, il en reste {left}.',v):tt('Tu as répondu à {i} question sur {n}.',v)))({i:run.i,n:run.qs.length,left})}</p>
   <div class="hp runhp"><i style="width:${Math.round(100*run.hp/run.max)}%"></i><span>${run.hp} / ${run.max}</span></div>${extra||''}
   <div class="row"><button class="btn main big" id="fight">⚔️ ${tt('Reprendre le combat')}</button></div></div>`;
- setTimeout(()=>{if($('fight'))speak(tt("Ton combat contre {name} n'est pas fini. On le reprend !",{name:n}),UI_VOICE,.9)},300);
+ setTimeout(()=>{if($('fight'))speak(tt("Ton combat n'est pas fini. On le reprend !"),UI_VOICE,.9)},300);
  $('fight').onclick=()=>{const r=runGet(cat,lang);if(!r)return route();r.p=(r.p||0)+1;runSave(r);arenaStart(cat,L,lang);track('test_reprise',{c:cat,l:lang,n:L,p:r.p});resume(r)}}
 function arenaHTML(cat,L,lang){const hits=hitsToWin(L),dmg=5+5*L;battle={cat,L,lang,hits,dmg,max:hits*dmg,hp:hits*dmg,dead:false};
  // the monster's name and life bar across the top, centred; below, her and the monster face to face

@@ -990,6 +990,8 @@ const sndKey=w=>String(w).toLowerCase().replace(/qu/g,'k').replace(/c(?=[eéèê
  .replace(/g(?=[eéèêiy])/g,'j').replace(/gu(?=[eéèêi])/g,'g').replace(/ph/g,'f').replace(/eau|au/g,'o').replace(/(ain|ein|aim|im|in)$/,'1')
  .replace(/(en|em|an|am)$/,'2').replace(/(er|ez)$/,'é').replace(/ai|ei|ê/g,'è').replace(/y/g,'i').replace(/ss/g,'s').replace(/h/g,'');
 const sylOf=w=>String(w).replace(/\[[^\]]*\]/g,'').split('·').filter(Boolean);
+// SON-10: the syllables as written, silent letters kept (« zè - bre », not « zè - br »)
+const sylSee=w=>String(w).replace(/[\[\]]/g,'').split('·').filter(Boolean);
 const frWordsPic=()=>FR_WORDS.filter(x=>LW.has(lwKey(x.e)));
 // the sounds asked « where do you hear… »: vowel sounds only, by the graphemes of each syllable
 const SND={a:['a','à','â'],i:['i','î','y'],ou:['ou'],on:['on','om'],u:['u'],'é':['é','er','ez'],o:['o','ô','au','eau']};
@@ -1000,11 +1002,11 @@ GQ.sons={first:()=>true,make(pk){const out=[],W=frWordsPic();
  // how many syllables (1 to 4)
  W.forEach(x=>{const S=sylOf(x.w),n=S.length;if(n<1||n>4)return;const {opts,r}=gOpts(String(n),['1','2','3','4'].filter(v=>v!==String(n)).slice(0,3));
   out.push({key:'syl:'+x.p,Q:'Combien de syllabes entends-tu ?',say:`Combien de syllabes entends-tu dans : ${x.p} ?`,stem:`<div class="lbig lsm">${pe(x.e)}</div>`,
-   opts:opts.map(v=>({h:`<b class="gnum">${v}</b>`,t:v})),r,fix:{h:`${pe(x.e)} ${S.map(esc).join(' - ')} : ${n}`,say:S.join(' - ')}})});
+   opts:opts.map(v=>({h:`<b class="gnum">${v}</b>`,t:v})),r,fix:{h:`${pe(x.e)} ${sylSee(x.w).map(esc).join(' - ')} : ${n}`,say:plainW(x.w)}})});
  // in which syllable is the sound (2 to 4 syllables, the sound in one syllable only)
  W.forEach(x=>{const S=sylOf(x.w);if(S.length<2||S.length>4)return;Object.keys(SND).forEach(s=>{const c=S.map(y=>sndIn(y,s));if(c.reduce((a,b)=>a+b,0)!==1)return;const j=c.findIndex(v=>v);
   out.push({key:'pos:'+x.p+'|'+s,Q:`Où entends-tu le son « ${s} » ? Touche la bonne case.`,say:`Où entends-tu le son ${s} dans : ${x.p} ?`,stem:`<div class="lbig lsm">${pe(x.e)}</div>`,
-   opts:S.map((_,m)=>({h:boxes(S.length,m),t:String(m+1)})),r:j,fix:{h:`${pe(x.e)} ${S.map((y,m)=>m===j?`<b>${esc(y)}</b>`:esc(y)).join(' - ')}`,say:S.join(' - ')}})})});
+   opts:S.map((_,m)=>({h:boxes(S.length,m),t:String(m+1)})),r:j,fix:{h:`${pe(x.e)} ${sylSee(x.w).map((y,m)=>m===j?`<b>${esc(y)}</b>`:esc(y)).join(' - ')}`,say:plainW(x.w)}})})});
  // how many words in a sentence she hears (no apostrophe: « c'est » would be one word or two)
  pk.sentences().filter(x=>!/['’]/.test(x.p)).forEach(x=>{const n=x.p.replace(/[.!?,]/g,'').trim().split(/\s+/).length;if(n<3||n>8)return;
   const {opts,r}=gOpts(String(n),[n-1,n+1,n+2].map(String));

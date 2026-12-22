@@ -100,6 +100,10 @@ for (const x of await page.evaluate(({ NMAX, first }) => {
     for (const lang of cat === 'dictee' ? DL : [undefined]) for (let L = 0; L < LADDER.length + 2; L++) { const name = monsterName(L, cat, lang);
       add(V, tt('{name} fait la sieste. Pour le réveiller, réussis ces exercices.', { name })); add(V, tt('{name} fait la sieste. Pour le réveiller, réussis cet exercice.', { name })); } }
   add(V, tt('Le monstre est réveillé ! Tu peux le combattre.'));
+  // a fight resumed (SON-09): said without the monster's name, which is written on the screen
+  add(V, tt("Ton combat n'est pas fini. On le reprend !"));
+  // the end-of-class boss (10-combats.js), one sentence per class
+  if (typeof CLASS_NAME === 'function') for (const k of ['CP', 'CE1', 'CE2', 'Reception', 'Year 1', 'Year 2']) add(V, tt('Attention, voici le grand boss du {classe} ! Bats-le pour gagner ton diplôme.', { classe: CLASS_NAME(k) }));
   // Lecture sans micro (lecture.js): instructions, and in each language every word and sentence a correction reads
   if (first && window.LECT && LECT.sayAll) LECT.sayAll().forEach(([l, t]) => add(l, t));
   // Gribouille, the guide of the first launch: his fixed sentences
