@@ -593,6 +593,7 @@ table.errs td.bad{color:var(--bad);font-weight:700}table.errs td.good{color:var(
 .ftue.out{opacity:0;transition:opacity .3s}@keyframes fin{from{opacity:0}}
 .fcard{width:min(100%,640px);display:flex;flex-direction:column;gap:12px;align-items:stretch;margin:auto 0}
 .fcard h2{text-align:center;margin:0}
+.fcard.classend>p{text-align:center;margin:0} /* JEU-60 */
 /* 4.101 first screen: the language (PAR-06) */
 .flang h2{line-height:1.25}.flang h2 span{display:inline-block;margin-top:4px}.flpy{display:block;font-size:.55em;font-weight:600;opacity:.7}
 .flangs{display:flex;flex-direction:column;gap:12px}.flangs .fl{margin:0;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}.flflag{font-size:1.6em;line-height:1}.flprep{opacity:.7;font-weight:600;white-space:nowrap}.fparent{background:var(--bg);border-radius:24px;padding:20px;box-shadow:0 6px 24px rgba(0,0,0,.08)}

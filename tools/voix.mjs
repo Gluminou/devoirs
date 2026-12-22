@@ -115,6 +115,7 @@ for (const x of await page.evaluate(({ NMAX, first }) => {
   for (const cat of Object.keys(CATS)) for (let v = 1; v <= ladderOf(cat).length; v++) { const r = rewardOf(cat, v); if (r) add(V, r.say); }
   if (typeof miniSayAll === 'function') miniSayAll().forEach(t => add(V, t));
   add(V, tt('Le monstre est réveillé ! Tu peux le combattre.'));
+  if (typeof classEndSay === 'function') add(V, classEndSay()); // JEU-60
   // a fight resumed (SON-09): said without the monster's name, which is written on the screen
   add(V, tt("Ton combat n'est pas fini. On le reprend !"));
   // the end-of-class boss (10-combats.js), one sentence per class

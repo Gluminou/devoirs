@@ -249,7 +249,8 @@ function trialIntro(cat,lang){arenaStop();battle=null;header(CATS[cat].name,'#')
 function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();const {cat,lang}=T;
  // the last level answered right before two misses in a row
  let best=-1,miss=0;for(let k=0;k<T.levels.length&&k<T.log.length;k++){if(T.log[k]){best=T.levels[k];miss=0}else if(++miss>=2)break}
- ftueFirstFightDone();const L=Math.max(0,best);store.set(lvlKey(cat,lang),L);store.set(placeKey(cat,lang),{L,d:today()});track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});
+ ftueFirstFightDone();const L=Math.min(Math.max(0,best),stopTop(cat,lang)); // JEU-60: never past the last monster of her class
+ store.set(lvlKey(cat,lang),L);store.set(placeKey(cat,lang),{L,d:today()});track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});
  const v=wins(cat);earlyMini(cat,v);const r=rewardOf(cat,v);store.set('devoirs.seen.'+cat,v);sfx('victory');
  // One thing after the other (Glums 4.45.3): the victory and Gribouille's sentence, with her as she was (the prize is
  // not on her yet); she opens her present herself; the reveal plays alone; then she wears it and Gribouille goes on.
