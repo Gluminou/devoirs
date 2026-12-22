@@ -1294,3 +1294,5 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .bars svg{width:100%;height:auto;display:block}.bars .g{stroke:var(--line);stroke-width:1.5}.bars text{font:700 13px var(--display);fill:var(--muted)}.bars text.e{font-size:24px}.bars rect{fill:#60A5FA;stroke:#2F7FE0;stroke-width:2}
 /* CON-29: one big arrow for the quarter turns */
 .arrows.big span{font-size:64px;width:96px;height:96px}
+/* CON-30: scales (thermometer, measuring jug) */
+.grad{max-width:240px}.grad text{font:700 15px var(--display);fill:currentColor;stroke:none}.grad .u{font-size:17px}
