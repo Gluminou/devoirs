@@ -1467,6 +1467,9 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fpickw .pickadv{margin:0 0 8px}
 .fpickw .pickmore{justify-content:center;margin-top:14px}
 .fpickw .pickrest{margin-top:14px}
+
+/* PAR-36: the first adventure, Espace parents */
+.pfirst{margin-bottom:10px}.pfirst .pdig small{display:block;margin-top:4px}
 </style>
 </head>
 <body>
@@ -5737,7 +5740,7 @@ function parentsPanel(){const d0=new Date();d0.setDate(d0.getDate()-6);const fro
    return `<div class="prow pw">${subj(x.cat,x.lang)}<span class="pwd"><span>${esc(monsterName(x.c.L,x.cat,x.lang))}</span><small>${v.n>1?tt('{ok} / {n} exercices :',v):tt('{ok} / {n} exercice :',v)} ${x.c.ex.map(e=>esc(cdLabel(x.cat,e.id)[1])+(e.ok?' ✓':'')).join(', ')}</small></span><button class="btn" data-wake="${esc(cdKey(x.cat,x.lang))}">⏰ ${tt('Réveiller')}</button></div>`}).join('')}</div>`:''})(),
   (()=>{const l=runAll();return l.length?`<div class="cdpar"><p class="psub">⚔️ ${tt('Tests quittés avant la fin (ils reprennent là où elle les a laissés)')}</p>${l.map(x=>{const r=x.r,left=(r.p||0)+1,v={i:r.i,n:r.qs.length,ok:r.ok};
    return `<button class="prow pw" data-go="#suivi/${x.cat}${x.lang?'/'+x.lang:''}">${subj(x.cat,x.lang)}<span class="pwd"><span>${tt('niveau {L}',{L:r.L})} · ${pl(r.i,tt('{i} question sur {n}',v),tt('{i} questions sur {n}',v))}, ${r.ok>1?tt('{ok} justes',v):tt('{ok} juste',v)}</span><small>${tt('commencé {when}',{when:esc(whenText(r.d))})} · ${left>1?tt('quitté {k} fois',{k:left}):tt('quitté 1 fois')}</small></span><span></span></button>`}).join('')}</div>`:''})()].join('');
- return `<p class="psec">${tt('Ces 7 derniers jours')}</p>${week}${weekDigest(cats,from,T)}
+ return `${typeof firstRecap==='function'?firstRecap():''}<p class="psec">${tt('Ces 7 derniers jours')}</p>${week}${weekDigest(cats,from,T)}
   <div class="psech"><p class="psec">${tt('Niveau par matière')}</p>${(()=>{const by=store.get('devoirs-local.psort','lvl');return `<div class="psort">${['lvl','cat'].map(k=>`<button class="chip" data-psort="${k}" aria-pressed="${(by==='lvl')===(k==='lvl')}">${k==='lvl'?tt('Niveau le plus haut'):tt('Par matière')}</button>`).join('')}</div>`})()}</div>
   ${(()=>{const by=store.get('devoirs-local.psort','lvl'),rows=Object.keys(CATS).filter(isShown).flatMap(c=>catLangs(c).map(l=>({c,l,L:level(c,l)})));
    // Glums (20 Dec 2026): highest level first by default; « Par matière » gives back the order of the tiles
@@ -6770,6 +6773,25 @@ function pickTiles(){const adv=pickAdvised(),rest=shown().filter(k=>!adv.include
  return `<p class="sect pickadv">${tt('Pour bien commencer en {g}',{g:esc((GRADES.find(x=>x[0]===g)||[g,g])[1])})}</p><div class="tiles acts">${adv.map(tile).join('')}</div>
   ${rest.length?`<div class="row pickmore"><button class="btn big" id="pickall">${tt('Toutes les matières')}</button></div><div class="tiles acts pickrest" hidden>${rest.map(tile).join('')}</div>`:''}`}
 function pickWire(v){const b=v.querySelector('#pickall');if(!b)return;b.onclick=()=>{const r=v.querySelector('.pickrest');if(r){r.hidden=false;sfx('pop');b.closest('.pickmore').remove();if(typeof fitHome==='function')fitHome();r.scrollIntoView({behavior:'smooth',block:'nearest'})}}}
+/* ---------- PAR-36: the first adventure, for the parents ---------- */
+/* Glums (backlog PAR-36, FTUE redesign of 22/12, for new customers): in the Espace parents, a simple account of the
+   child's first adventure, without any success rate: when, how long, how many fights and victories, and the level each
+   subject starts at after its first fight (the placement), with one sentence saying this level adjusts by itself.
+   Only on a profile made by the first launch (devoirs.ftue.place, never Chloé's), during the 7 days after its first day
+   of play. Everything comes from what is already kept (devoirs.sessions, devoirs.tests, devoirs.place.*).
+   Function declarations only: the home page draws before this file runs. */
+function firstDay(){const f=store.get('devoirs.ftue',null);if(!f||!f.place||typeof f.done!=='string')return null;
+ const S=store.get(SLOG,[]).filter(x=>x.d>=f.done),T=store.get(TKEY,[]).filter(x=>x.d>=f.done);
+ const d=[...S,...T].map(x=>x.d).sort()[0];return d||null}
+function firstRecap(){const d=firstDay();if(!d)return '';const end=new Date(d+'T12:00');end.setDate(end.getDate()+7);if(today()>dstr(end))return '';
+ const S=store.get(SLOG,[]).filter(x=>x.d===d),T=store.get(TKEY,[]).filter(x=>x.d===d);
+ const min=Math.max(1,Math.floor(S.reduce((a,x)=>a+(x.sec||0),0)/60)),won=T.filter(x=>x.win).length;
+ const rows=Object.keys(CATS).filter(isShown).flatMap(c=>catLangs(c).map(l=>({c,l,p:store.get(placeKey(c,l),null)}))).filter(x=>x.p&&typeof x.p.L==='number');
+ const unit=(c,l)=>`${CATS[c].icon} ${esc(CATS[c].name)}${l?' '+LANGS[l].flag:''}`;
+ return `<div class="pfirst"><p class="psec">🌱 ${tt('Sa première aventure ({when})',{when:esc(whenText(d))})}</p>
+  <div class="pweek"><span><b>${min}</b> ${tt('min')}</span><span><b>${T.length}</b> ${pl(T.length,tt('combat'),tt('combats'))}</span><span><b>${won}</b> ${pl(won,tt('victoire'),tt('victoires'))}</span></div>
+  ${rows.length?`<div class="pdig"><div><p class="psub">🧭 ${tt('Où chaque matière commence')}</p><ul>${rows.map(x=>`<li>${unit(x.c,x.l)} : ${tt('niveau {L}',{L:x.p.L})}</li>`).join('')}</ul>
+  <small>${tt('Ce niveau vient de son premier combat dans la matière. Il monte à chaque monstre battu, à son rythme.')}</small></div></div>`:''}</div>`}
 /* ---------- PAR-02: several children in one family, one profile each ---------- */
 /* The storage of each child is in 01-socle.js (FAM_K, PID, famRaw, PLS). Here: « Qui joue ? » when the app opens and
    there is more than one child, « Changer de joueur » on the home page, and Espace parents › Les enfants (add, play,

@@ -2268,6 +2268,12 @@ window.I18N={
  // PAR-29 choix de la matière
   "Pour bien commencer en {g}":"To get started in {g}",
   "Toutes les matières":"All subjects",
+ // PAR-36 bilan de la première aventure
+  "Sa première aventure ({when})":"Their first adventure ({when})",
+  "combat":"fight",
+  "combats":"fights",
+  "Où chaque matière commence":"Where each subject starts",
+  "Ce niveau vient de son premier combat dans la matière. Il monte à chaque monstre battu, à son rythme.":"This level comes from the first fight in the subject. It goes up with every monster beaten, at the child's own pace.",
  },
  zh:{
  "Je suis plus grand que {n}.":"我比{n}大。",
@@ -4506,6 +4512,12 @@ window.I18N={
  // PAR-29 choix de la matière
   "Pour bien commencer en {g}":"{g}的好开始",
   "Toutes les matières":"所有科目",
+ // PAR-36 bilan de la première aventure
+  "Sa première aventure ({when})":"第一次冒险（{when}）",
+  "combat":"场战斗",
+  "combats":"场战斗",
+  "Où chaque matière commence":"每个科目的起点",
+  "Ce niveau vient de son premier combat dans la matière. Il monte à chaque monstre battu, à son rythme.":"这个等级来自该科目的第一场战斗。每打败一个怪兽就会升一级，按孩子自己的节奏进行。",
  }
 };
 // Place names by geo.js id (4.82): [name, with its article, « of » form, plural verb (1), capital]. French comes from
