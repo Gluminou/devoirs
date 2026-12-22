@@ -1,8 +1,8 @@
 {
-  "v": "202612220519",
-  "version": "4.122.1",
+  "v": "202612220529",
+  "version": "4.123.0",
   "date": "2026-12-22",
   "notes": [
-    "Correctif : les voix raccourcies (syllabes, nombres de la Dictée) retrouvent leur en-tête et se rechargent sur l'iPad"
+    "Fin d'exercice avec Gribouille, emoji remplacés par les dessins de l'app, « Les familles de mots » retirées de la Lecture"
   ]
 }
