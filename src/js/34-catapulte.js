@@ -69,7 +69,7 @@ function cataPlay(cat){
 
  // the battle: monsters jump up, a tap throws a ball there
  function battle(){mode='wait';swings=[];card.hidden=true;q('.catad').innerHTML='';shout(tt('Bataille de peinture !'),1600);sfx('open');
-  later(()=>{shout(tt('Touche les monstres !'),1200);mode='battle';left=BATTLE;spawn=0;q('.catat').hidden=false;q('.catan').hidden=false},1500)}
+  later(()=>{shout(tt('Touche les monstres !'),1200);mode='battle';left=BATTLE;spawn=0;q('.catat').hidden=false;q('.catan').hidden=false;q('.cataq').hidden=true},1500)}
  function leap(){const x=u(S*.7,W-S*.7),g=H*1.15;jumpers.push({im:pick(MON),x,y:H+S*.6,vx:(W/2-x)*u(.05,.4),vy:-Math.sqrt(2*g*H*u(.5,.72)),g,rot:u(-.3,.3),vr:u(-1.4,1.4)})}
  function land(b){let n=0;jumpers.forEach(j=>{if(!j.paint&&Math.hypot(j.x-b.tx,j.y-b.ty)<S*.72){j.paint=b.col;j.vy=-H*.55;j.vr*=6;n++}});splat(wx,b.tx,b.ty,S*u(.38,.58),b.col);sfx(n?'hit':'slap');if(n){hits+=n;q('.catan').textContent=hits;burst(b.tx,b.ty,b.col,16)}}
  function finish(){mode='wait';q('.catat').hidden=true;q('.catan').hidden=true;shout(tt('Quelle belle peinture !'),2200);
