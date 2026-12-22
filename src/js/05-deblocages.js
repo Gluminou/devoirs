@@ -9,7 +9,14 @@ const keepOf=cat=>Math.min(6,Math.max(0,Math.floor(+store.get('devoirs.keep.'+ca
 // Since 4.2 her ladder is LADDER exactly (got and keep emptied, Glums' choice). The mechanism stays for a future change:
 // devoirs.got.<cat> = what she had won when the ladder last changed, in order;
 // her ladder is that, then the rest of LADDER, less the accessories she already had before 4.0.
-function ladderOf(cat,base){base=base||ladderBase(cat);const k=keepOf(cat),got=(store.get('devoirs.got.'+cat,null)||[]).filter(e=>typeof e==='string'),bon=fxBonus(cat);
+// PAR-32 (Glums 22/12, FTUE redesign for new customers): the first accessory of a subject is one that shows on the
+// character (a hat, a cape, a coat) rather than a small thing at the neck. Only for a profile made by the first launch
+// (devoirs.ftue.place, never Chloé's): accessory 0 and that one swap places in the ladder, nothing is drawn anew.
+// Applied to the base only, so that pinned entries (devoirs.got) are never swapped twice.
+const FIRST_ITEM={maths:1,geo:2,science:3,lecture:2,histoire:3,orthographe:3,grammaire:2};
+function firstSwap(cat,base){const f=FIRST_ITEM[cat],x=store.get('devoirs.ftue',null);if(!f||!x||!x.place)return base;
+ const a='A0',b='A'+f;return base.map(e=>e===a?b:e===b?a:e)}
+function ladderOf(cat,base){base=firstSwap(cat,base||ladderBase(cat));const k=keepOf(cat),got=(store.get('devoirs.got.'+cat,null)||[]).filter(e=>typeof e==='string'),bon=fxBonus(cat);
  return [...got,...base.filter(e=>!got.includes(e)&&!bon.includes(e)&&!(e[0]==='A'&&+e.slice(1)<k)),...(TAILS[cat]||[]).filter(e=>!got.includes(e))]}
 // 4.80: Lecture in three languages can reach 53 victories (35 + 10 + 8 levels): 5 more stickers after the 48 (Glums' card)
 // CON-32 (22/12): 20 English levels (Year 2 added), so 63 victories: 10 more stickers
@@ -30,7 +37,9 @@ const MINI={
  // 4.121 (backlog JEU-27, JEU-31): Dictée (Glums' card: Mots mêlés, the numbers in letters), Science, Geography
  dictee:{id:'motsmeles',icon:'🔠',name:()=>tt('Mots mêlés'),play:c=>miniMotsMeles(c)},
  science:{id:'vivant',icon:'🌱',name:()=>tt('Vivant ou pas ?'),play:c=>miniVivant(c)},
- geo:{id:'drapeaux',icon:'🚩',name:()=>tt('Drapeaux éclair'),play:c=>miniDrapeaux(c)}};
+ geo:{id:'drapeaux',icon:'🚩',name:()=>tt('Drapeaux éclair'),play:c=>miniDrapeaux(c)},
+ // JEU-59 (Glums' choice, 22/12): Orthographe, « La catapulte à peinture » (34-catapulte.js)
+ orthographe:{id:'catapulte',icon:'🎯',name:()=>tt('La catapulte à peinture'),play:c=>miniCatapulte(c)}};
 const MINI_CATS=Object.keys(MINI);
 // 4.122 (Glums' card, backlog JEU-32): a game has levels 0 to 10, opened by tranches of the ladder. M0 (12th victory)
 // opens levels 0 to 3, M1 (24th) up to 5, M2 (33rd) up to 7, M3 (40th) up to 9, M4 (45th) the 10th; they take the
@@ -42,7 +51,11 @@ const LADDER_M=LADDER_M10.map(e=>MINI_SWAP[e]||e),MINI_CAPS=[3,5,7,9,10];
 // objects she has already won stay hers (migration 13 pins them), and the effects of the levels she has already passed
 // are given at once (devoirs.fxbonus.<cat>), so they are taken out of the rest of her ladder.
 const FX_SWAP_M={O1:'E0',O3:'E1',O5:'E2'},LADDER_E=LADDER.map(e=>e[0]==='O'?'E'+e.slice(1):e),LADDER_ME=LADDER_M.map(e=>FX_SWAP_M[e]||e);
-const ladderBase=cat=>MINI_CATS.includes(cat)?LADDER_ME:LADDER_E,ladderBaseOr=cat=>MINI_CATS.includes(cat)?LADDER_M:LADDER;
+// JEU-59 (Excel « Déblocages », 22/12): the subjects whose game came after the battle effects (Histoire, Orthographe,
+// Grammaire) get it at the 12th, 24th, 33rd, 40th and 45th victories in place of S2, E0, E2, E4 and E6; E1, E3 and E5 stay
+// at the 28th, 36th and 42nd, without being renumbered (migration 14 pins what was already won).
+const MINI_LATE=['histoire','orthographe','grammaire'],LATE_SWAP={S2:'M0',E0:'M1',E2:'M2',E4:'M3',E6:'M4'},LADDER_LE=LADDER_E.map(e=>LATE_SWAP[e]||e);
+const ladderBase=cat=>MINI_CATS.includes(cat)?(MINI_LATE.includes(cat)?LADDER_LE:LADDER_ME):LADDER_E,ladderBaseOr=cat=>MINI_CATS.includes(cat)&&!MINI_LATE.includes(cat)?LADDER_M:LADDER; // Or = the ladder before migration 13
 // the ladder of 4.0.0 to 4.0.3, for the migrations
 const LADDER29=['A0','A1','C0','A2','F0','R0','A3','C1','A4','T0','R1','G0','A5','C2','F1','O0','R2','O1','C3','T1','O2','G1','O3','F2','R3','O4','G2','O5','T2'];
 const RARITY={A:1,C:1,R:1,O:1,S:1,D:2,E:2,G:2,F:3,T:3,M:3};
@@ -146,6 +159,14 @@ const PETS={
  orthographe:[{name:tt('Virgule, la petite chenille'),short:'Virgule',grown:tt('Virgule est devenue un grand papillon')},{name:tt('Picot, le bébé hérisson'),short:'Picot',grown:tt('Picot est devenu un grand hérisson')},{name:tt('Encrette, le bébé poulpe'),short:'Encrette',grown:tt('Encrette est devenue une grande pieuvre')}],
  // Grammaire (backlog CON-44): one familiar per theme (bureau du détective, bibliothèque secrète, ville sous la lune)
  grammaire:[{name:tt('Flair, le chiot détective'),short:'Flair',grown:tt('Flair est devenu un grand chien détective')},{name:tt('Indice, le chaton curieux'),short:'Indice',grown:tt('Indice est devenu un grand chat malin')},{name:tt('Loupiot, le petit raton laveur'),short:'Loupiot',grown:tt('Loupiot est devenu un grand raton laveur')}]};
+/* PAR-26 (Glums 22/12, « Des bébés dessinés exprès »): the familiar of the first egg, after the tutorial fight of a new
+   profile. Three babies drawn for it, outside every subject (category 'bonus', art/pet/bonus-<i>-<stage>.webp); she
+   chooses one of three eggs (PAR-27), devoirs.petbonus {i, g}: g 1 once it has grown, at her BONUS_GROW-th victory. */
+const PET_BONUS=[{name:tt('Corail, le bébé axolotl'),short:'Corail',grown:tt('Corail est devenu un grand axolotl couronné'),egg:'#F9A8D4'},
+ {name:tt('Noisette, la petite loutre'),short:'Noisette',grown:tt('Noisette est devenue une grande loutre des rivières'),egg:'#93C5FD'},
+ {name:tt('Croc, le bébé dinosaure'),short:'Croc',grown:tt('Croc est devenu un grand dinosaure rigolo'),egg:'#86EFAC'}];
+const BONUS_GROW=10;
+function petBonus(){const b=store.get('devoirs.petbonus',null);return b&&PET_BONUS[b.i]?b:null}
 const PS='stroke="#2A2340" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"';
 const PEYE=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r||1.6}" fill="#2A2340"/><circle cx="${x+.5}" cy="${y-.6}" r=".55" fill="#fff"/>`;
 const PETNEW={
@@ -395,6 +416,14 @@ const PET_FX={
    F.querySelectorAll('.bb').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.2,transform:`scale(${a})`,opacity:1},{offset:.7,transform:`translate(${(j-2)*3*a}px,${-14*a}px) scale(${a})`,opacity:1},{transform:`translate(${(j-2)*3*a}px,${-18*a}px) scale(${1.6*a})`,opacity:0}],{duration:1200,delay:150+j*120}));
    F.querySelectorAll('.st').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.35,transform:`scale(${a})`,opacity:1},{transform:`scale(${a}) rotate(140deg)`,opacity:0}],{duration:800,delay:1900+j*110}));
    S('pet-pop',300);S('pet-pop',600);S('pet-pop',900);S('pet-wobble',1350);S('pet-twinkle',1900)}}};
+// PAR-26: the three familiars of the first egg each get a small reaction: a happy hop, and bubbles (Corail the axolotl),
+// hearts (Noisette the otter) or stars (Croc the dinosaur) rising around it
+{const hop=(pic,c)=>({d:1700,fx:a=>[0,1,2].map(j=>`<g class="bh">${pic((j-1)*11,-30-j%2*6,c)}</g>`).join(''),
+  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},{offset:.2,transform:'translateY(1px) scale(1.08,.9)'},{offset:.45,transform:'translateY(-9px) scale(.95,1.06)'},{offset:.7,transform:'translateY(0) scale(1.06,.94)'},{transform:'none'}],{duration:1100,origin:'0px 0px'});
+   F.querySelectorAll('.bh').forEach((e,j)=>W(e,[{transform:'scale(.3)',opacity:0},{offset:.25,opacity:1},{transform:`translate(${(j-1)*4*a}px,${-16*a}px) scale(1.2)`,opacity:0}],{duration:1100,delay:300+j*160}));S('pop',300);S('bell',500)}});
+ const bub=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="3.2" fill="${c}" opacity=".85" ${PS2}/><circle cx="${x-1}" cy="${y-1}" r=".9" fill="#fff"/>`;
+ const heart=(x,y,c)=>`<path d="M${x} ${y+3} C${x-6} ${y-1} ${x-3} ${y-6} ${x} ${y-3} C${x+3} ${y-6} ${x+6} ${y-1} ${x} ${y+3}Z" fill="${c}" ${PS2}/>`;
+ Object.assign(PET_FX,{'bonus:0':hop(bub,'#BAE6FD'),'bonus:1':hop(heart,'#F472B6'),'bonus:2':hop((x,y,c)=>pStar(x,y,c,4),'#FDE047')})}
 function petReact(g){if(g.classList.contains('preacting'))return;const [cat,i,st]=(g.dataset.p||'').split(':'),R=PET_FX[cat+':'+i],P=g.querySelector('.preact');if(!R||!P||!P.animate)return;track('familier_touche',{c:cat,i:+i});
  const a=+st>1?1.5:1,fx=document.createElementNS('http://www.w3.org/2000/svg','g');fx.setAttribute('class','pfx');fx.innerHTML=R.fx(a);{const sh=newLook()&&NL.fxShift&&NL.fxShift[cat+':'+i];if(sh)fx.setAttribute('transform',`translate(${sh[0]*a} ${sh[1]*a})`)}g.appendChild(fx);g.classList.add('preacting');
  const anims=[],timers=[],still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -410,7 +439,8 @@ document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest
 // (devoirs.petform: {'<cat>:<i>': 1} = small); the choice holds everywhere it is drawn. grew: it has grown, whatever its form.
 const petSmall=(cat,i)=>!!(store.get('devoirs.petform',null)||{})[cat+':'+i];
 function setPetSmall(cat,i,small){const f=Object.assign({},store.get('devoirs.petform',null)||{});if(small)f[cat+':'+i]=1;else delete f[cat+':'+i];store.set('devoirs.petform',f)}
-function myPets(){const l=[];Object.keys(PETS).forEach(cat=>{if(!CATS[cat])return;const st=gearState(cat);st.pets.forEach(i=>{const grew=st.grown.includes(i);l.push({cat,i,grew,stage:grew&&!petSmall(cat,i)?2:1})})});return l}
+function myPets(){const l=[];const b=petBonus();if(b)l.push({cat:'bonus',i:b.i,grew:!!b.g,stage:b.g&&!petSmall('bonus',b.i)?2:1});
+ Object.keys(PETS).forEach(cat=>{if(!CATS[cat])return;const st=gearState(cat);st.pets.forEach(i=>{const grew=st.grown.includes(i);l.push({cat,i,grew,stage:grew&&!petSmall(cat,i)?2:1})})});return l}
 function myPet(){const ch=store.get('devoirs.pet',null);if(!ch)return null;return myPets().find(p=>p.cat===ch.cat&&p.i===ch.i)||null}
 
 // What the v-th victory of a category brings, to show and to say.

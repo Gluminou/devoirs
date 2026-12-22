@@ -74,6 +74,11 @@ jobs:
       - name: Une récompense et un monstre pour chaque victoire
         run: node tools/check-ladder.mjs
 
+      # Chaque mini-jeu s'ouvre, aussi quand l'app démarre sur sa page (JEU-59, 22 décembre 2026 : une app rouverte sur
+      # « Mes mini-jeux » s'arrêtait), et les mots de la catapulte ont tous leur dessin.
+      - name: Les mini-jeux s'ouvrent
+        run: node tools/check-minijeux.mjs
+
       # Un thème joue sur l'arrière-plan (Glums, 19 décembre 2026, pour tous les thèmes, actuels et futurs) :
       # sur téléphone, iPad et ordinateur, le bandeau et le sol restent petits, derrière la page, jamais étirés.
       - name: Les thèmes restent en arrière-plan
@@ -83,6 +88,10 @@ jobs:
       # hauteur de l'écran par format (paysage, portrait, téléphone), quels que soient le thème et le nombre de matières.
       - name: Le personnage garde sa taille sur l'accueil
         run: node tools/check-accueil.mjs
+
+      # Fin de Test : « Terminer » et les exercices qui réveillent le monstre s'ouvrent (perdus en 4.135.0).
+      - name: La fin d'un Test répond aux boutons
+        run: node tools/check-fin-de-test.mjs
 
       # Deux monstres de deux matières n'ont jamais le même nom (JEU-46, 22 décembre 2026 : deux « Chuchoti »),
       # en français, en anglais et en mandarin.

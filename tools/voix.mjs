@@ -24,6 +24,8 @@ import { coupeDebut } from './voix-debut.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2), dry = args.includes('--dry'), resyl = args.includes('--syllabes');
+// --texte=<regular expression>: only the texts that match, so a run records what Glums has accepted and nothing else
+const texte = (args.find(a => a.startsWith('--texte=')) || '').slice(8), reTexte = texte ? new RegExp(texte, 'i') : null;
 const only = ((args.find(a => a.startsWith('--only=')) || '').slice(7)).split(',').filter(Boolean);
 const contentPath = args.find(a => !a.startsWith('--'));
 if (!contentPath) { console.error('usage: node tools/voix.mjs <content.json> [--dry]'); process.exit(1); }
@@ -96,6 +98,8 @@ for (const x of await page.evaluate(({ NMAX, first }) => {
   // the example of the voices' speed in Espace parents (SON-07)
   add(V, tt('Bonjour ! Voici la vitesse de la voix.'));
   // what is said when something is unlocked (rewardOf, same texts and names) and around sleeping monsters
+  // PAR-26: the familiars of the first egg, outside every subject
+  (typeof PET_BONUS === 'object' ? PET_BONUS : []).forEach(p => { add(V, tt('Un nouveau familier : {n} !', { n: p.name })); add(V, tt('{n} !', { n: p.grown })); });
   for (const cat of Object.keys(CATS)) {
     (EQUIP[cat] || []).forEach((x, j) => { const n = itemName(cat, j); add(V, tt('Nouvel accessoire : {n} !', { n })); add(V, tt('{n} devient en or !', { n })); });
     (SHOES[cat] || []).forEach((x, j) => add(V, tt('Nouvelles chaussures : {n} !', { n: shoeName(cat, j) })));
@@ -178,7 +182,7 @@ for (const lang of Object.keys(want)) for (const [key, x] of want[lang]) {
   const f = join(root, 'voix', DIR[lang], key + '.mp3');
   // --syllabes (SON-10): records again the French one-syllable texts that already have a clip, now with their IPA
   const again = resyl && lang === 'fr-FR' && frIPA(x.src) && existsSync(f);
-  if ((!existsSync(f) || again) && (!only.length || only.includes(lang))) missing.push({ lang, key, ...x, f, again });
+  if ((!existsSync(f) || again) && (!only.length || only.includes(lang)) && (!reTexte || reTexte.test(x.src))) missing.push({ lang, key, ...x, f, again });
 }
 const total = Object.values(want).reduce((a, m) => a + m.size, 0);
 console.log(`${total} clips (${Object.entries(want).map(([l, m]) => l + ' ' + m.size).join(', ')}), ${chars} characters; ${missing.length} to record (${missing.reduce((a, x) => a + [...x.src].length, 0)} characters).`);

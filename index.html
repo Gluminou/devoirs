@@ -1485,10 +1485,53 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fpickw .pickmore{justify-content:center;margin-top:14px}
 .fpickw .pickrest{margin-top:14px}
 
+/* PAR-25: the tutorial fight: the egg waits beside the monster, Gribouille explains each gesture above the question */
+.tutoarena .foe{position:relative}
+.tuegg{position:absolute;right:-8%;bottom:2%;width:clamp(38px,9vw,62px);filter:drop-shadow(0 3px 2px rgba(0,0,0,.2))}
+.tuegg svg{width:100%;height:auto;display:block}
+.tuegg.wobble{animation:tuwob .5s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes tuwob{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+.tutip{display:flex;justify-content:center;margin:2px auto 6px;max-width:640px}
+.tutip .guide .gimg{width:clamp(56px,12vw,84px)}
+.tutoend{margin:8px auto}
+@media (prefers-reduced-motion:reduce){.tuegg.wobble{animation:none}}
 /* PAR-36: the first adventure, Espace parents */
 .pfirst{margin-bottom:10px}.pfirst .pdig small{display:block;margin-top:4px}
 /* CON-30: scales (thermometer, measuring jug) */
 .grad{max-width:240px}.grad text{font:700 15px var(--display);fill:currentColor;stroke:none}.grad .u{font-size:17px}
+/* PAR-27: three eggs, the child picks one */
+.eggpick{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;background:radial-gradient(circle at 50% 45%,#3B2A6E,#1B1338);animation:eggin .3s ease-out}
+@keyframes eggin{from{opacity:0}}
+@keyframes eggshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+.eggpick.out{opacity:0;transition:opacity .3s}
+.eggpick .epg{width:min(720px,100%)}.eggpick .gbub{flex:1}
+.eggs{display:flex;gap:clamp(12px,4vw,40px);justify-content:center;align-items:flex-end;width:min(760px,100%)}
+.eggb{background:none;border:0;padding:0;flex:1 1 0;max-width:200px;cursor:pointer;filter:drop-shadow(0 8px 0 rgba(0,0,0,.25));transition:opacity .35s,transform .35s}
+.eggi{display:block;transform-origin:50% 100%;animation:eggwob2 1.6s ease-in-out calc(var(--k) * .35s) infinite}
+.eggi svg{width:100%;height:auto;overflow:visible}
+@keyframes eggwob2{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-8deg)}80%{transform:rotate(7deg)}90%{transform:rotate(-4deg)}}
+.eggpick.picked .eggb:not(.on){opacity:0;transform:scale(.6)}
+.eggpick.picked .eggb.on{transform:scale(1.18)}.eggpick.picked .eggb.on .eggi{animation:eggshake .25s ease-in-out infinite}
+.eggpick .egg-crack{display:none}
+@media (prefers-reduced-motion:reduce){.eggi{animation:none!important}}
+/* JEU-59 « La catapulte à peinture » (Orthographe): the page of the game, then the game over the whole screen */
+.catapic{display:flex;justify-content:center;align-items:flex-end;gap:clamp(8px,4vw,28px);margin:18px 0}.catapic img{width:min(27%,150px);height:auto}.catap #cgo{align-self:center;min-width:220px}
+.cataart{position:relative;display:inline-grid;place-items:center}.cataart>*{grid-area:1/1;width:100%;height:100%}.cataart img{width:72%!important;height:72%!important;object-fit:contain}
+html.cataon{overflow:hidden}
+.cata{position:fixed;inset:0;z-index:68;background:#c98f5c;color:#2A2340;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden}
+.cata canvas{display:block;width:100%;height:100%;touch-action:none}
+.cata button{font:700 22px/1 var(--display);color:#2A2340;border:3px solid #2A2340;border-radius:50%;width:52px;height:52px;padding:0;display:grid;place-items:center;cursor:pointer;flex:none}
+.cata .cataq[hidden]{display:none}
+.cata .cataq{position:absolute;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 12px);background:#fff8ea}
+.catah{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:8px;right:8px;display:grid;justify-items:center;gap:8px;pointer-events:none}
+.catac{display:flex;align-items:center;gap:clamp(8px,2vw,18px);max-width:100%;background:#fff8ea;border:3px solid #2A2340;border-radius:22px;padding:6px 14px;box-shadow:0 5px 0 rgba(42,35,64,.45)}.catac[hidden],.catat[hidden],.catan[hidden]{display:none}
+.catac img{width:clamp(50px,11vh,88px);height:clamp(50px,11vh,88px);object-fit:contain}.cataw{font:700 clamp(32px,min(9vw,8vh),60px)/1.2 var(--read);white-space:nowrap}
+.catag{font-style:normal;display:inline-block;min-width:1.05em;padding:0 .1em;margin:0 .06em;text-align:center;border:3px dashed #d81b60;border-radius:12px;color:#d81b60;background:#fff}.catag.ok{border-style:solid;border-color:#2c9b57;color:#1e7d43}
+.cata .catas{pointer-events:auto;background:#ffd34d}.catas .ico{width:30px;height:30px}
+.catad{display:flex;gap:7px}.catad i{width:16px;height:16px;border-radius:50%;border:2.5px solid #2A2340;background:#fff}
+.catat{width:min(420px,72vw);height:20px;border:3px solid #2A2340;background:#fff}.catan,.catax{font-family:var(--display);font-weight:700;color:#fff;-webkit-text-stroke:9px #2A2340;paint-order:stroke fill;line-height:1}.catan{font-size:52px}
+.catax{position:absolute;left:12px;right:12px;top:42%;text-align:center;font-size:clamp(36px,9vw,76px);color:#ffd34d;opacity:0;pointer-events:none}
+.cataf{position:absolute;font:700 46px/1.2 var(--read);background:#fff;border:3px solid #2A2340;border-radius:12px;padding:0 14px;color:#1e7d43;pointer-events:none}
 </style>
 </head>
 <body>
@@ -1720,10 +1763,12 @@ const TRACK={
  reveil:['c','l','n'],               // backlog JEU-14: a sleeping monster woken by her exercises
  exercice_fin:['c','l','ok','q','sec'],
  premiere_fin:['r'],                 // PAR-35: end of the first adventure, r encore|bientot
+ tuto:['e','r'],                     // PAR-25: tutorial fight, e debut|tap|pad|ear|end|fini, r 1|0
  combat_doux:['n'],                  // PAR-31: one of the first 3 Tests of a new profile, shorter (n = 1, 2 or 3)
  minijeu_tot:['c','n'],              // JEU-57: first mini-game given early to a new profile (subject, victories over all subjects)
  defi_fini:['c','l','n'], coffre_mission:['n'],
  classe_choisie:['g'],               // CON-74: a parent changed the child's class in the Espace parents
+ oeuf_choisi:['c'],                  // PAR-27: the egg of the first familiar
  reponse:['c','k','r','sec','m'],    // one answer: question key (no text), r 1|0, seconds, m test|ex
  deblocage_vu:['c','v','type'],      // unlock reveal: victory number, kind
  theme_choisi:['c','i'],familier_choisi:['c','i'],familier_forme:['c','i','f'],familier_touche:['c','i'],
@@ -2457,7 +2502,14 @@ const keepOf=cat=>Math.min(6,Math.max(0,Math.floor(+store.get('devoirs.keep.'+ca
 // Since 4.2 her ladder is LADDER exactly (got and keep emptied, Glums' choice). The mechanism stays for a future change:
 // devoirs.got.<cat> = what she had won when the ladder last changed, in order;
 // her ladder is that, then the rest of LADDER, less the accessories she already had before 4.0.
-function ladderOf(cat,base){base=base||ladderBase(cat);const k=keepOf(cat),got=(store.get('devoirs.got.'+cat,null)||[]).filter(e=>typeof e==='string'),bon=fxBonus(cat);
+// PAR-32 (Glums 22/12, FTUE redesign for new customers): the first accessory of a subject is one that shows on the
+// character (a hat, a cape, a coat) rather than a small thing at the neck. Only for a profile made by the first launch
+// (devoirs.ftue.place, never Chloé's): accessory 0 and that one swap places in the ladder, nothing is drawn anew.
+// Applied to the base only, so that pinned entries (devoirs.got) are never swapped twice.
+const FIRST_ITEM={maths:1,geo:2,science:3,lecture:2,histoire:3,orthographe:3,grammaire:2};
+function firstSwap(cat,base){const f=FIRST_ITEM[cat],x=store.get('devoirs.ftue',null);if(!f||!x||!x.place)return base;
+ const a='A0',b='A'+f;return base.map(e=>e===a?b:e===b?a:e)}
+function ladderOf(cat,base){base=firstSwap(cat,base||ladderBase(cat));const k=keepOf(cat),got=(store.get('devoirs.got.'+cat,null)||[]).filter(e=>typeof e==='string'),bon=fxBonus(cat);
  return [...got,...base.filter(e=>!got.includes(e)&&!bon.includes(e)&&!(e[0]==='A'&&+e.slice(1)<k)),...(TAILS[cat]||[]).filter(e=>!got.includes(e))]}
 // 4.80: Lecture in three languages can reach 53 victories (35 + 10 + 8 levels): 5 more stickers after the 48 (Glums' card)
 // CON-32 (22/12): 20 English levels (Year 2 added), so 63 victories: 10 more stickers
@@ -2478,7 +2530,9 @@ const MINI={
  // 4.121 (backlog JEU-27, JEU-31): Dictée (Glums' card: Mots mêlés, the numbers in letters), Science, Geography
  dictee:{id:'motsmeles',icon:'🔠',name:()=>tt('Mots mêlés'),play:c=>miniMotsMeles(c)},
  science:{id:'vivant',icon:'🌱',name:()=>tt('Vivant ou pas ?'),play:c=>miniVivant(c)},
- geo:{id:'drapeaux',icon:'🚩',name:()=>tt('Drapeaux éclair'),play:c=>miniDrapeaux(c)}};
+ geo:{id:'drapeaux',icon:'🚩',name:()=>tt('Drapeaux éclair'),play:c=>miniDrapeaux(c)},
+ // JEU-59 (Glums' choice, 22/12): Orthographe, « La catapulte à peinture » (34-catapulte.js)
+ orthographe:{id:'catapulte',icon:'🎯',name:()=>tt('La catapulte à peinture'),play:c=>miniCatapulte(c)}};
 const MINI_CATS=Object.keys(MINI);
 // 4.122 (Glums' card, backlog JEU-32): a game has levels 0 to 10, opened by tranches of the ladder. M0 (12th victory)
 // opens levels 0 to 3, M1 (24th) up to 5, M2 (33rd) up to 7, M3 (40th) up to 9, M4 (45th) the 10th; they take the
@@ -2490,7 +2544,11 @@ const LADDER_M=LADDER_M10.map(e=>MINI_SWAP[e]||e),MINI_CAPS=[3,5,7,9,10];
 // objects she has already won stay hers (migration 13 pins them), and the effects of the levels she has already passed
 // are given at once (devoirs.fxbonus.<cat>), so they are taken out of the rest of her ladder.
 const FX_SWAP_M={O1:'E0',O3:'E1',O5:'E2'},LADDER_E=LADDER.map(e=>e[0]==='O'?'E'+e.slice(1):e),LADDER_ME=LADDER_M.map(e=>FX_SWAP_M[e]||e);
-const ladderBase=cat=>MINI_CATS.includes(cat)?LADDER_ME:LADDER_E,ladderBaseOr=cat=>MINI_CATS.includes(cat)?LADDER_M:LADDER;
+// JEU-59 (Excel « Déblocages », 22/12): the subjects whose game came after the battle effects (Histoire, Orthographe,
+// Grammaire) get it at the 12th, 24th, 33rd, 40th and 45th victories in place of S2, E0, E2, E4 and E6; E1, E3 and E5 stay
+// at the 28th, 36th and 42nd, without being renumbered (migration 14 pins what was already won).
+const MINI_LATE=['histoire','orthographe','grammaire'],LATE_SWAP={S2:'M0',E0:'M1',E2:'M2',E4:'M3',E6:'M4'},LADDER_LE=LADDER_E.map(e=>LATE_SWAP[e]||e);
+const ladderBase=cat=>MINI_CATS.includes(cat)?(MINI_LATE.includes(cat)?LADDER_LE:LADDER_ME):LADDER_E,ladderBaseOr=cat=>MINI_CATS.includes(cat)&&!MINI_LATE.includes(cat)?LADDER_M:LADDER; // Or = the ladder before migration 13
 // the ladder of 4.0.0 to 4.0.3, for the migrations
 const LADDER29=['A0','A1','C0','A2','F0','R0','A3','C1','A4','T0','R1','G0','A5','C2','F1','O0','R2','O1','C3','T1','O2','G1','O3','F2','R3','O4','G2','O5','T2'];
 const RARITY={A:1,C:1,R:1,O:1,S:1,D:2,E:2,G:2,F:3,T:3,M:3};
@@ -2594,6 +2652,14 @@ const PETS={
  orthographe:[{name:tt('Virgule, la petite chenille'),short:'Virgule',grown:tt('Virgule est devenue un grand papillon')},{name:tt('Picot, le bébé hérisson'),short:'Picot',grown:tt('Picot est devenu un grand hérisson')},{name:tt('Encrette, le bébé poulpe'),short:'Encrette',grown:tt('Encrette est devenue une grande pieuvre')}],
  // Grammaire (backlog CON-44): one familiar per theme (bureau du détective, bibliothèque secrète, ville sous la lune)
  grammaire:[{name:tt('Flair, le chiot détective'),short:'Flair',grown:tt('Flair est devenu un grand chien détective')},{name:tt('Indice, le chaton curieux'),short:'Indice',grown:tt('Indice est devenu un grand chat malin')},{name:tt('Loupiot, le petit raton laveur'),short:'Loupiot',grown:tt('Loupiot est devenu un grand raton laveur')}]};
+/* PAR-26 (Glums 22/12, « Des bébés dessinés exprès »): the familiar of the first egg, after the tutorial fight of a new
+   profile. Three babies drawn for it, outside every subject (category 'bonus', art/pet/bonus-<i>-<stage>.webp); she
+   chooses one of three eggs (PAR-27), devoirs.petbonus {i, g}: g 1 once it has grown, at her BONUS_GROW-th victory. */
+const PET_BONUS=[{name:tt('Corail, le bébé axolotl'),short:'Corail',grown:tt('Corail est devenu un grand axolotl couronné'),egg:'#F9A8D4'},
+ {name:tt('Noisette, la petite loutre'),short:'Noisette',grown:tt('Noisette est devenue une grande loutre des rivières'),egg:'#93C5FD'},
+ {name:tt('Croc, le bébé dinosaure'),short:'Croc',grown:tt('Croc est devenu un grand dinosaure rigolo'),egg:'#86EFAC'}];
+const BONUS_GROW=10;
+function petBonus(){const b=store.get('devoirs.petbonus',null);return b&&PET_BONUS[b.i]?b:null}
 const PS='stroke="#2A2340" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"';
 const PEYE=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r||1.6}" fill="#2A2340"/><circle cx="${x+.5}" cy="${y-.6}" r=".55" fill="#fff"/>`;
 const PETNEW={
@@ -2843,6 +2909,14 @@ const PET_FX={
    F.querySelectorAll('.bb').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.2,transform:`scale(${a})`,opacity:1},{offset:.7,transform:`translate(${(j-2)*3*a}px,${-14*a}px) scale(${a})`,opacity:1},{transform:`translate(${(j-2)*3*a}px,${-18*a}px) scale(${1.6*a})`,opacity:0}],{duration:1200,delay:150+j*120}));
    F.querySelectorAll('.st').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.35,transform:`scale(${a})`,opacity:1},{transform:`scale(${a}) rotate(140deg)`,opacity:0}],{duration:800,delay:1900+j*110}));
    S('pet-pop',300);S('pet-pop',600);S('pet-pop',900);S('pet-wobble',1350);S('pet-twinkle',1900)}}};
+// PAR-26: the three familiars of the first egg each get a small reaction: a happy hop, and bubbles (Corail the axolotl),
+// hearts (Noisette the otter) or stars (Croc the dinosaur) rising around it
+{const hop=(pic,c)=>({d:1700,fx:a=>[0,1,2].map(j=>`<g class="bh">${pic((j-1)*11,-30-j%2*6,c)}</g>`).join(''),
+  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},{offset:.2,transform:'translateY(1px) scale(1.08,.9)'},{offset:.45,transform:'translateY(-9px) scale(.95,1.06)'},{offset:.7,transform:'translateY(0) scale(1.06,.94)'},{transform:'none'}],{duration:1100,origin:'0px 0px'});
+   F.querySelectorAll('.bh').forEach((e,j)=>W(e,[{transform:'scale(.3)',opacity:0},{offset:.25,opacity:1},{transform:`translate(${(j-1)*4*a}px,${-16*a}px) scale(1.2)`,opacity:0}],{duration:1100,delay:300+j*160}));S('pop',300);S('bell',500)}});
+ const bub=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="3.2" fill="${c}" opacity=".85" ${PS2}/><circle cx="${x-1}" cy="${y-1}" r=".9" fill="#fff"/>`;
+ const heart=(x,y,c)=>`<path d="M${x} ${y+3} C${x-6} ${y-1} ${x-3} ${y-6} ${x} ${y-3} C${x+3} ${y-6} ${x+6} ${y-1} ${x} ${y+3}Z" fill="${c}" ${PS2}/>`;
+ Object.assign(PET_FX,{'bonus:0':hop(bub,'#BAE6FD'),'bonus:1':hop(heart,'#F472B6'),'bonus:2':hop((x,y,c)=>pStar(x,y,c,4),'#FDE047')})}
 function petReact(g){if(g.classList.contains('preacting'))return;const [cat,i,st]=(g.dataset.p||'').split(':'),R=PET_FX[cat+':'+i],P=g.querySelector('.preact');if(!R||!P||!P.animate)return;track('familier_touche',{c:cat,i:+i});
  const a=+st>1?1.5:1,fx=document.createElementNS('http://www.w3.org/2000/svg','g');fx.setAttribute('class','pfx');fx.innerHTML=R.fx(a);{const sh=newLook()&&NL.fxShift&&NL.fxShift[cat+':'+i];if(sh)fx.setAttribute('transform',`translate(${sh[0]*a} ${sh[1]*a})`)}g.appendChild(fx);g.classList.add('preacting');
  const anims=[],timers=[],still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2858,7 +2932,8 @@ document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest
 // (devoirs.petform: {'<cat>:<i>': 1} = small); the choice holds everywhere it is drawn. grew: it has grown, whatever its form.
 const petSmall=(cat,i)=>!!(store.get('devoirs.petform',null)||{})[cat+':'+i];
 function setPetSmall(cat,i,small){const f=Object.assign({},store.get('devoirs.petform',null)||{});if(small)f[cat+':'+i]=1;else delete f[cat+':'+i];store.set('devoirs.petform',f)}
-function myPets(){const l=[];Object.keys(PETS).forEach(cat=>{if(!CATS[cat])return;const st=gearState(cat);st.pets.forEach(i=>{const grew=st.grown.includes(i);l.push({cat,i,grew,stage:grew&&!petSmall(cat,i)?2:1})})});return l}
+function myPets(){const l=[];const b=petBonus();if(b)l.push({cat:'bonus',i:b.i,grew:!!b.g,stage:b.g&&!petSmall('bonus',b.i)?2:1});
+ Object.keys(PETS).forEach(cat=>{if(!CATS[cat])return;const st=gearState(cat);st.pets.forEach(i=>{const grew=st.grown.includes(i);l.push({cat,i,grew,stage:grew&&!petSmall(cat,i)?2:1})})});return l}
 function myPet(){const ch=store.get('devoirs.pet',null);if(!ch)return null;return myPets().find(p=>p.cat===ch.cat&&p.i===ch.i)||null}
 
 // What the v-th victory of a category brings, to show and to say.
@@ -4042,7 +4117,7 @@ function shoeboxSVG(c){if(newLook())return `<svg viewBox="0 0 120 100" aria-hidd
 function cabinSVG(){if(newLook())return `<img class="cabimg" src="${NL.ui('cabin')}" alt="">`;
  return `<svg viewBox="0 0 160 200" preserveAspectRatio="none" aria-hidden="true"><rect x="4" y="4" width="152" height="192" rx="10" fill="none" stroke="#F5C542" stroke-width="6"/>
  <path d="M4 14 H156" stroke="#8B5A2B" stroke-width="8"/></svg>`}
-function eggSVG(cat){const c={maths:'#C4B5FD',dictee:'#FDBA74',geo:'#86EFAC',science:'#99F6E4',histoire:'#FCD9B0',orthographe:'#DDD6FE',grammaire:'#A7F3D0'}[cat]||'#FDE68A';
+function eggSVG(cat,col){const c=col||{maths:'#C4B5FD',dictee:'#FDBA74',geo:'#86EFAC',science:'#99F6E4',histoire:'#FCD9B0',orthographe:'#DDD6FE',grammaire:'#A7F3D0'}[cat]||'#FDE68A';
  return `<svg viewBox="0 0 100 120" aria-hidden="true"><g class="egg-bottom"><path d="M12 66 Q12 116 50 116 Q88 116 88 66 L76 74 L64 62 L52 76 L40 62 L28 74 Z" fill="${c}" ${SW}/><circle cx="30" cy="96" r="5" fill="#fff" opacity=".6"/><circle cx="68" cy="100" r="4" fill="#fff" opacity=".6"/></g>
  <g class="egg-top"><path d="M12 66 Q10 6 50 6 Q90 6 88 66 L76 74 L64 62 L52 76 L40 62 L28 74 Z" fill="${c}" ${SW}/><circle cx="38" cy="30" r="6" fill="#fff" opacity=".6"/><circle cx="66" cy="44" r="5" fill="#fff" opacity=".6"/><circle cx="50" cy="20" r="3" fill="#fff" opacity=".6"/></g>
  <path class="egg-crack" d="M30 40 L38 48 L34 56 L44 60" fill="none" stroke="#2A2340" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
@@ -4051,8 +4126,9 @@ function pendingReveals(){if(battle||$('reveal'))return;
  const q=store.get('devoirs.show',null)||[];if(q.length){const [c,v]=q[0];store.set('devoirs.show',q.slice(1));if(CATS[c]&&rewardOf(c,v)){window._afterReveal=pendingReveals;gearReveal(c,v);return}return pendingReveals()}
  for(const c of Object.keys(CATS).filter(isShown)){const w=wins(c),s=+store.get('devoirs.seen.'+c,w);
   if(w>s){store.set('devoirs.seen.'+c,s+1);if(rewardOf(c,s+1)){window._afterReveal=pendingReveals;gearReveal(c,s+1);return}}}
- missionChest()} // JEU-54: the chest of the day's mission comes after the rewards of her victories
-function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;track('deblocage_vu',{c:cat,v,type:r.kind});
+ if(bonusGrowMaybe())return;missionChest()} // JEU-54: the chest of the day's mission comes after the rewards of her victories
+// R0: a reward that is not in the ladder (PAR-26: the familiar of the first egg, its growth), drawn the same way
+function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;track('deblocage_vu',{c:cat,v,type:r.kind});
  // her first familiar follows her straight away; the next ones, if she says so
  let auto=false;if(r.kind==='pet'&&store.get('devoirs.pet',null)==null&&!myPet()){store.set('devoirs.pet',{cat,i:r.j});auto=true;companionCat=undefined;companion(cat)}const old=$('reveal');if(old)old.remove();document.documentElement.classList.remove('rvlive');const rare=r.rare===3,T=rare?3.2:r.kind==='grow'||r.kind==='mini'||r.kind==='fx'?2.6:1.9;
  const el=document.createElement('div');el.className='reveal k-'+r.kind+(rare?' rare':'');el.id='reveal';el.style.setProperty('--t',T+'s');if(r.kind==='mini'){const [a0,b0]=miniRevealSpan(r.j);el.style.setProperty('--n',b0-a0+1)}el.setAttribute('role','dialog');el.setAttribute('aria-label',r.title);
@@ -4063,7 +4139,7 @@ function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;track('deblocage
  else if(r.kind==='robe')stage=`<div class="cabin${newLook()?' nl':''}">${cabinSVG()}<div class="spin mascot m-idle">${avatarSVG(cat,v,null,{noPet:true})}</div><div class="curtain l"></div><div class="curtain r"></div></div>`;
  else if(r.kind==='gold')stage=`<div class="coins">${Array.from({length:14},(_,i)=>`<i style="--x:${(Math.random()*90+5).toFixed(0)}%;--d:${(.2+i*.07).toFixed(2)}s"></i>`).join('')}</div><div class="prize plain">${itemPicture(cat,r.j)}</div><div class="prize golden">${itemPicture(cat,r.j,1)}</div><div class="shine"></div>`;
  else if(r.kind==='fx')stage=`<div class="fxstage"><div class="fxtarget">${fxTargetSVG()}</div></div>`;
- else if(r.kind==='pet')stage=`<div class="egg">${eggSVG(cat)}</div><div class="prize hatch">${petPicture(cat,r.j,1)}</div>`;
+ else if(r.kind==='pet')stage=`<div class="egg">${eggSVG(cat,r.egg)}</div><div class="prize hatch">${petPicture(cat,r.j,1)}</div>`;
  else if(r.kind==='grow')stage=`<div class="aura"></div><div class="prize baby">${petPicture(cat,r.j,1)}</div><div class="prize grown">${petPicture(cat,r.j,2)}</div>`;
  else if(r.kind==='sticker')stage=newLook()
   // 4.122 (backlog JEU-09): the sticker comes out of an envelope that opens (drawn pieces: closed, open, front pocket)
@@ -4164,7 +4240,8 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
   ${win?`<p class="next">${tt('Prochain monstre : niveau {L}, {name}',{L:L+1,name:esc(monsterName(L+1,cat,lang))})}</p>`:''}
   <div class="row">${wearIt?`<button class="btn main big" id="twear">👗 ${tt('Ma garde-robe')}</button>`:cd?'':`<button class="btn main big" id="again">${win?tt('Combattre le suivant'):tt('Réessayer')}</button>`}<button class="btn big" id="done">${tt('Terminer')}</button></div></div>${extra||''}`;
  fitBoxes(view());if($('again'))$('again').onclick=again;if($('twear'))$('twear').onclick=()=>{window._wrdNew=(rw.kind==='item'?slotOf(cat,rw.j):rw.kind)+'|'+cat+':'+rw.j;go('#garderobe')};
- if(first&&!win&&!cd)setTimeout(()=>{guideTip(G_SAY.retry,'#again','cheer');firstTipRoom('#again')},1200); // PAR-34: with a nap there is no « Réessayer » button, Gribouille's box above already explains$('done').onclick=()=>go(backTo);view().querySelectorAll('.cdlist [data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
+ if(first&&!win&&!cd)setTimeout(()=>{guideTip(G_SAY.retry,'#again','cheer');firstTipRoom('#again')},1200); // PAR-34: with a nap there is no « Réessayer » button, Gribouille's box above already explains
+ $('done').onclick=()=>go(backTo);view().querySelectorAll('.cdlist [data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
  if(allWon)allWonWire(cat);
  view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,store.get('devoirs.dictee.lang','fr-FR'),.7))}
 
@@ -4366,10 +4443,12 @@ const MSTEPS={count:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100]],next:[[0,10],[2
 // CON-39 (一年级 上册): 位置 (上下, 前后, 左右) is its 2nd unit and 认识图形 (长方体, 正方体, 圆柱, 球) its 4th, so the
 // positions open at level 1 and the solids at level 3 (France: CE1, level 12); grids and robot paths stay out of grade 1.
 // French (Chloé) is unchanged. Some England Year 2 steps land early in the Year 3 levels: the 3-per-level rule wins.
-const MSTEPS_PAYS={fr:{mystere:[[16,30],[20,59],[23,100]]},en:{pair:[[16,100]],lettres:[[20,100]],graduations:[[19,1],[22,2]],saut35:[[14,1],[20,2]],fracq:[[14,1],[22,2]],unites:[[23,1]],duree:[[23,1]],horloge:[[10,1],[19,3]],bourses:[[18,20]],quadrillage:null,alignes:null,addpose:[[29,99]],formes:[[2,0],[11,1]],solides:[[12,1],[15,2]],reperage:[[12,1],[14,2],[23,3]],donnees:[[7,1],[12,2],[15,3],[22,5]],heure:[[4,1],[6,2],[16,3],[21,4]],fraction:[[9,4],[16,5],[30,10],[38,12]],mult:[[13,1],[18,2],[21,3],[32,4],[34,5],[35,6],[41,7],[43,8],[45,9],[46,10],[48,11]],division:[[21,3],[40,6],[46,9]],longueur:[[13,0],[25,1],[39,2],[43,3]],masse:[[14,0],[27,1],[40,2],[46,3]],multpose:[[33,50],[39,99],[42,200],[44,500],[47,999]],perimetre:[[36,10],[44,20],[47,40]]},zh:{reperage:[[1,1]],solides:[[3,1]],donnees:[[11,1],[14,3]],monnaie:[[12,10],[15,20],[18,50],[21,100]],yuanjiao:[[13,1],[16,2],[19,3]],bourses:[[17,20],[21,50]],heure:[[9,1],[23,2],[25,3],[30,4]],mult:[[24,1],[25,2],[27,3],[29,4],[30,5],[32,6],[33,7],[34,8]],division:[[39,5],[40,8]],longueur:[[25,1],[36,2],[43,3]],masse:[[40,1],[42,2],[43,3]],fraction:[[42,4],[44,10],[47,12]],next:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],prev:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],compare:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],centaines:[[24,200],[27,400],[31,700],[34,999],[35,2000],[38,4000],[39,7000],[41,9999]]}};
+const MSTEPS_PAYS={fr:{mystere:[[16,30],[20,59],[23,100]]},en:{pair:[[16,100]],lettres:[[20,100]],graduations:[[19,1],[22,2]],saut35:[[14,1],[20,2]],fracq:[[14,1],[22,2]],unites:[[23,1]],duree:[[23,1]],horloge:[[10,1],[19,3]],bourses:[[18,20]],quadrillage:null,alignes:null,addpose:[[29,99]],formes:[[2,0],[11,1]],solides:[[12,1],[15,2]],reperage:[[12,1],[14,2],[23,3]],donnees:[[7,1],[12,2],[15,3],[22,5]],heure:[[4,1],[6,2],[16,3],[21,4]],fraction:[[9,4],[16,5],[30,10],[38,12]],mult:[[13,1],[18,2],[21,3],[32,4],[34,5],[35,6],[41,7],[43,8],[45,9],[46,10],[48,11]],division:[[21,3],[40,6],[46,9]],longueur:[[13,0],[25,1],[39,2],[43,3]],masse:[[14,0],[27,1],[40,2],[46,3]],multpose:[[33,50],[39,99],[42,200],[44,500],[47,999]],perimetre:[[36,10],[44,20],[47,40]]},zh:{moitie:null,partage:null,paquets:null,metre:null,quadrillage:null,alignes:null,addpose:[[29,99]],reperage:[[1,1]],solides:[[3,1]],donnees:[[11,1],[14,3]],monnaie:[[12,10],[15,20],[18,50],[21,100]],yuanjiao:[[13,1],[16,2],[19,3]],bourses:[[17,20],[21,50]],heure:[[9,1],[23,2],[25,3],[30,4]],mult:[[24,1],[25,2],[27,3],[29,4],[30,5],[32,6],[33,7],[34,8]],division:[[39,5],[40,8]],longueur:[[25,1],[36,2],[43,3]],masse:[[40,1],[42,2],[43,3]],fraction:[[42,4],[44,10],[47,12]],next:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],prev:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],compare:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],centaines:[[24,200],[27,400],[31,700],[34,999],[35,2000],[38,4000],[39,7000],[41,9999]]}};
 // CON-31 (22/12): the English Year 2 (levels 0-23) gets its tables of 2, 5 and 10 with their divisions, counting in fives
 // and threes, 1/3, 2/4 and 3/4 of a shape and of a quantity, choosing a unit, and lengths of time. To make room, copying on
 // a grid and aligned points (not in the English programme) are left out, and column addition waits for Year 3.
+// LOC-09 (22/12): halves, sharing, groups, the metre, copying on a grid and aligned points are not in the Chinese grade 1
+// (division starts in grade 2), so they are left out there, and column addition waits for grade 2.
 Object.assign(MSTEPS,MSTEPS_PAYS[UIL]||{});for(const t in MSTEPS)if(!MSTEPS[t])delete MSTEPS[t];
 // SON-03: above range 20 the word problems (probleme, probleme2) come from a fixed bank, the same on every device (seeded
 // by the range), so tools/voix.mjs can record each of them: they are read by the recorded voice, not the device's.
@@ -5582,6 +5661,9 @@ function petPicks(pform){const mine=myPets(),cur=myPet(),l=[];
   l.push({own:m?1:0,n,h:m?(m.grew&&pform?'<div class="pcell">':'')+`<button class="pick" data-pet="${c}:${i}" aria-pressed="${!!cur&&cur.cat===c&&cur.i===i}"><span class="pimg">${petPicture(c,i,m.stage)}</span><b>${esc(p.short)}</b><small>${CATS[c].icon} ${m.grew?tt('a grandi !'):esc(CATS[c].name)}</small></button>`+(m.grew&&pform?`<div class="pform" role="group" aria-label="${esc(p.short)}"><button data-pf="${c}:${i}:1" aria-pressed="${m.stage<2}">${tt('Petit')}</button><button data-pf="${c}:${i}:0" aria-pressed="${m.stage>1}">${tt('Grand')}</button></div></div>`:'')
    :nx?`<button class="pick locked next" data-go="#${c}/test" aria-label="${tt('Combattre pour le gagner')}"><span class="pimg">${petPicture(c,i,1)}${lockBadge(1)}</span><b>???</b><small>${CATS[c].icon} ${tt('monstre {n}',{n})}</small></button>`
    :`<div class="pick locked"><span class="pimg">${petPicture(c,i,1)}${lockBadge(0)}</span><b>???</b><small>${CATS[c].icon} ${tt('monstre {n}',{n})}</small></div>`})}));
+ // PAR-26: the familiar of her first egg comes first, with its own little egg instead of a subject
+ const bm=mine.find(x=>x.cat==='bonus');if(bm){const p=PET_BONUS[bm.i];
+  l.unshift({own:1,n:0,h:(bm.grew&&pform?'<div class="pcell">':'')+`<button class="pick" data-pet="bonus:${bm.i}" aria-pressed="${!!cur&&cur.cat==='bonus'&&cur.i===bm.i}"><span class="pimg">${petPicture('bonus',bm.i,bm.stage)}</span><b>${esc(p.short)}</b><small>🥚 ${bm.grew?tt('a grandi !'):tt('Mon premier œuf')}</small></button>`+(bm.grew&&pform?`<div class="pform" role="group" aria-label="${esc(p.short)}"><button data-pf="bonus:${bm.i}:1" aria-pressed="${bm.stage<2}">${tt('Petit')}</button><button data-pf="bonus:${bm.i}:0" aria-pressed="${bm.stage>1}">${tt('Grand')}</button></div></div>`:'')})}
  return `<button class="pick" data-pet="" aria-pressed="${!cur}"><span class="pimg"><span class="none">—</span></span><b>${tt('Aucun')}</b><small>&nbsp;</small></button>`+orderPicks(l)}
 function themePicks(){const cur=themeRef(),l=[];
  pickCats().filter(c=>THEMES[c]).forEach(c=>THEMES[c].forEach((t,i)=>{const own=gearState(c).themes.includes(i),n=atWin('T'+i,c),nx=!own&&n===wins(c)+1;
@@ -5620,7 +5702,7 @@ function persoScreen(){header(heroName()||tt('Mon personnage'),'#');let a=avatar
 /* ---------- Mes familiers, Mes thèmes, Mon bestiaire (home tiles since 4.40, Glums): what she has, and what is still
    to win under a padlock (open for what her next victory brings: a tap goes to that fight) ---------- */
 function petsScreen(){header(tt('Mes familiers'),'#');
- const draw=()=>{const n=myPets().length,all=pickCats().reduce((t,c)=>t+(PETS[c]||[]).length,0);
+ const draw=()=>{const n=myPets().length,all=pickCats().reduce((t,c)=>t+(PETS[c]||[]).length,0)+(petBonus()?1:0);
   view().innerHTML=`<div class="pagehero"><div class="mascot m-idle" id="bigme">${avatarSVG('')}</div></div>
    <p class="pageline">${n?(n>1?tt("{n} familiers sur {all} · touche-en un pour qu'il t'accompagne",{n,all}):tt("{n} familier sur {all} · touche-en un pour qu'il t'accompagne",{n,all})):tt('Bats des monstres pour gagner ton premier familier !')}</p>
    <div class="picks full">${petPicks(true)}</div>`;
@@ -5701,8 +5783,14 @@ function wardrobeScreen(){header(tt('Ma garde-robe'),'#');
   };
  draw();
  // 4.104 (PAR-01): coming from the present of the first launch, the thing she has just won glows, in view
- if(window._wrdNew){const b=view().querySelector(`[data-w="${CSS.escape(window._wrdNew)}"]`);window._wrdNew=null;if(b){b.classList.add('fresh');setTimeout(()=>b.scrollIntoView({behavior:'smooth',block:'center'}),300)}}}
+ if(window._wrdNew){const b=view().querySelector(`[data-w="${CSS.escape(window._wrdNew)}"]`);window._wrdNew=null;if(b){b.classList.add('fresh');setTimeout(()=>b.scrollIntoView({behavior:'smooth',block:'center'}),300);wearTipMaybe(b)}}}
 
+
+// PAR-32 (Glums 22/12): after « Je le mets ! », Gribouille shows the new thing in the wardrobe, on a first-launch profile
+function wearTipMaybe(b){const x=store.get('devoirs.ftue',null);if(!x||!x.place||typeof guideTip!=='function')return;
+ const seen=store.get('devoirs.guide',null)||[];if(seen.includes('wear'))return;store.set('devoirs.guide',[...seen,'wear']);
+ setTimeout(()=>{if(b.isConnected&&location.hash==='#garderobe')guideTip(wearSay(),'.wpick.fresh','point')},700)}
+function wearSay(){return tt('Le voici ! Touche-le pour le mettre.')}
 /* ---------- Mon album: the sticker book ---------- */
 // Stickers: the 10 of each category won in the ladder (S, drawings in stickers.js) and, as a bonus, every monster she beat.
 // Keys: 's:<cat>:<j>', 'm:<cat>:<L>', 'm:dictee:<lang>:<L>'. The book: devoirs.album, see albumGet below;
@@ -5910,6 +5998,7 @@ function homeSwipe(tr){const rl=tr.querySelector('.hrail');let d=null,eat=false,
 function homeMarks(i){const v=view(),n=homePages().length;v.querySelectorAll('.htabs button').forEach((b,k)=>b.setAttribute('aria-pressed',String((k===0)===(i===0))));
  v.querySelectorAll('.hdots span').forEach((d,k)=>d.classList.toggle('on',k===i));const r=v.querySelector('.hgo.r'),l=v.querySelector('.hgo.l');if(r)r.classList.toggle('off',i>=n-1);if(l)l.classList.toggle('off',i===0)}
 function home(){header(tt('Monstres Malins|nom de l\'app'),'');
+ if(tutoPending())return tutoRun(); // first launch, PAR-25: the tutorial fight before the subjects
  if(ftuePicking())return homePick(); // first launch, backlog PAR-08: until her first fight, only the activities
  const made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||childName(),coll=collTiles();
  const html=`<div class="hwrap"><div class="hgreet">${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small></p>`:''}${famChip()}</div>
@@ -6264,7 +6353,7 @@ const langsTitle=subs=>subs.includes('dictee')&&subs.includes('lecture')?tt('Les
 const LANG_IN={'fr-FR':tt('en français'),'en-GB':tt('en anglais'),'zh-CN':tt('en mandarin'),'zh-HK':tt('en cantonais')};
 const trialSay=(cat,lang)=>cat==='lecture'?tt("Voici ton premier combat de lecture {lang} ! Lis comme tu peux, je suis avec toi.",{lang:LANG_IN[lang]||LANGS[lang].name}):cat==='dictee'?tt("Voici ton premier combat de dictée {lang} ! Réponds comme tu peux, je suis avec toi.",{lang:LANG_IN[lang]||LANGS[lang].name}):(n=>UIL==='fr'&&/^[aeiouhéè]/i.test(n)?tt("Voici ton premier combat d'{cat} ! Réponds comme tu peux, je suis avec toi.",{cat:n}):tt("Voici ton premier combat de {cat} ! Réponds comme tu peux, je suis avec toi.",{cat:n}))(UIL==='zh'?CATS[cat].name:CATS[cat].name.toLowerCase());
 // every sentence Gribouille can say (tools/voix.mjs records them)
-function guideSayAll(){return [...Object.values(G_SAY),...G_TOUR.map(x=>x[1]),...Object.values(GUIDE_NEWS),...SUBJECTS.flatMap(c=>langCat(c)?['fr-FR','en-GB','zh-CN'].filter(l=>LANGS[l]).map(l=>trialSay(c,l)):[trialSay(c,'')]),...firstEndSay()]}
+function guideSayAll(){return [...Object.values(G_SAY),...G_TOUR.map(x=>x[1]),...Object.values(GUIDE_NEWS),tipSleep(),wearSay(),...SUBJECTS.flatMap(c=>langCat(c)?['fr-FR','en-GB','zh-CN'].filter(l=>LANGS[l]).map(l=>trialSay(c,l)):[trialSay(c,'')]),...firstEndSay(),...(typeof tutoSays==='function'?tutoSays():[])]}
 function ftueParent(el){
  if(store.get('devoirs.ftuestep','')==='form'){form();return} // the hello was said before the page reloaded (SON-16)
  ftueGrown(el);return;
@@ -6313,7 +6402,7 @@ function ftueChild(el,met){const n=childName();if(met)return make(); // PAR-22: 
     LS.removeItem('devoirs.ftuename');LS.removeItem('devoirs.ftuestep');ftueDone();track('ftue_etape',{etape:'fini'});sfx('fanfare');companionCat=undefined;tour()}};
   draw();setTimeout(()=>gSpeak(say),G_IN)}
  // backlog PAR-08: home now shows only the activities until her first fight (homePick); Bravo with her name, once
- function tour(){const who=heroName()||n;store.set('devoirs.ftuepick',1);window._pickSay=who?tt('Bravo {name} ! Maintenant, choisis une matière pour ton premier combat.',{name:who}):G_SAY.tour;ftueClose();go('')}}
+ function tour(){const who=heroName()||n;store.set('devoirs.ftuepick',1);store.set('devoirs.tuto',1);window._pickSay=who?tt('Bravo {name} ! Maintenant, choisis une matière pour ton premier combat.',{name:who}):G_SAY.tour;ftueClose();go('')}}
 
 /* ---------- first launch, after the child made her character ---------- */
 // Backlog PAR-08 (Glums 2026-12-21): the screen where she chooses her first fight showed the whole home page (her
@@ -6347,7 +6436,9 @@ const G_TOUR=[['swipe',tt('Glisse ton doigt vers la gauche, ou touche la flèche
  ['#diplomes',tt('Tes diplômes : quand tu finis une classe dans une matière, tu gagnes ton diplôme !')],
  ['#minijeux',tt('Tes mini-jeux : de petits jeux que tu débloques en gagnant des combats.')],
  ['acts',tt("Dans chaque matière : Exercices pour t'entraîner, Test pour combattre un monstre. Chaque victoire t'apporte un cadeau !")]];
-function homeTourMaybe(){if(!store.get('devoirs.ftuehome',false)||ftuePicking()||ftueNeeded()||battle||document.querySelector('.reveal,#gtour'))return;if(firstEndMaybe())return;homeTour()} // PAR-35: the end of the first adventure comes first
+// PAR-33 (Glums 22/12): no guided visit any more (homeTour stays for now, unused); Gribouille explains each thing the first
+// time it is used (homeTips, tipsRoute in 36-explications.js). PAR-35: the end of the first adventure comes first.
+function homeTourMaybe(){if(ftuePicking()||ftueNeeded()||battle||document.querySelector('.reveal,#gtour'))return;if(store.get('devoirs.ftuehome',false)&&firstEndMaybe())return;homeTips()}
 // the place a step lights: the activities, the yellow arrow, or a collection tile on the page where it is shown
 // (on a phone the treasures take two pages); the pages slide there first
 function tourSpot(k,slide){const pg=e=>{if(slide&&e&&typeof homeTo==='function'){const P=homePages(),i=P.indexOf(e.closest('.hpage'));if(i>=0)homeTo(i,true)}return e};
@@ -6439,7 +6530,7 @@ function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();c
   <p>${pl(ok,tt('{ok} bonne réponse sur {n}.',{ok,n}),tt('{ok} bonnes réponses sur {n}.',{ok,n}))}</p>
   <div id="tsay">${guideHTML(t,'cheer')}${r?`<div class="row"><button class="btn main big" id="topen">🎁 ${tt('Ouvrir mon cadeau')}</button></div>`:''}</div>
   <div id="tafter"${r?' hidden':''}>${r?guideHTML(wearIt?G_SAY.wear:G_SAY.fight,'point'):''}
-  <div class="row">${wearIt?`<button class="btn main big" id="twear">👗 ${tt('Ma garde-robe')}</button>`:`<button class="btn main big" id="tfight">⚔️ ${tt('Combattre {name}',{name:esc(mon)})}</button>`}</div></div></div>`;
+  <div class="row">${wearIt?`<button class="btn main big" id="twear">👗 ${tt('Je le mets !')}</button><button class="btn big" id="tfight">${tt('Plus tard')}</button>`:`<button class="btn main big" id="tfight">⚔️ ${tt('Combattre {name}',{name:esc(mon)})}</button>`}</div></div></div>`;
  document.body.classList.add('nocorner');scrollTo(0,0);guideWire(view());mascot('party');const say=setTimeout(()=>gSpeak(t),900);
  const after=()=>{const a=$('tafter'),me=$('tme');if(!a)return;if(me){me.innerHTML=avatarSVG(cat,v);mascot('party')}a.hidden=false;const g=a.querySelector('.guide');if(g)setTimeout(()=>gSpeak(g.dataset.say),G_IN)};
  if($('topen'))$('topen').onclick=()=>{clearTimeout(say);hush();const s=$('tsay');if(s)s.remove();window._afterReveal=after;gearReveal(cat,v)};
@@ -6536,7 +6627,9 @@ function backupsScreen(){header(tt('Restauration des sauvegardes'),'#');
 // lecture.js missing (a download that failed, e.g. during a publication: Glums lost the Lecture tile at 4.97.0):
 // fetch it once more, then draw the page again
 if(!window.LECT){const s=document.createElement('script');s.src='lecture.js?v='+Date.now();s.onload=()=>{if(C&&window.LECT)route()};document.head.appendChild(s)}
-if(C){route()} // without the content (no key yet), sync.js shows the key screen
+// An app reopened on « Mes mini-jeux » (a reload after an update keeps the page) drew it before 24-mini-jeux.js had run:
+// the error stopped the rest of this script, and no game opened until the app was closed. That page waits for the end.
+if(C){if(/^#minijeux/.test(location.hash))setTimeout(route);else route()} // without the content (no key yet), sync.js shows the key screen
 /* ---------- diplomas (4.105, backlog JEU-04, Glums' cards of 21/12) ----------
    The last monster of a class (CP, CE1, CE2; Reception and Year 1 in English reading) is the class's « grand boss »:
    same questions and same length as any Test, only a bigger look and a special entrance (Glums: no wall). Beating it
@@ -6625,7 +6718,8 @@ function diplomasScreen(open){header(tt('Mes diplômes'),'#');const D=dipAll(),L
 const MINI_SEC=60;
 // JEU-32: what wins a game at a level (and so opens the next one)
 const MINI_GOAL={attrape:{n:l=>8+l,txt:l=>tt('attrape {n} bons nombres.',{n:8+l})},memory:{n:()=>1,txt:()=>tt('trouve toutes les paires.')},
- motsmeles:{n:()=>1,txt:()=>tt('trouve tous les nombres cachés.')},vivant:{n:l=>10+l,txt:l=>tt('range bien {n} dessins.',{n:10+l})},drapeaux:{n:l=>8+l,txt:l=>tt('trouve {n} bons drapeaux.',{n:8+l})}};
+ motsmeles:{n:()=>1,txt:()=>tt('trouve tous les nombres cachés.')},vivant:{n:l=>10+l,txt:l=>tt('range bien {n} dessins.',{n:10+l})},drapeaux:{n:l=>8+l,txt:l=>tt('trouve {n} bons drapeaux.',{n:8+l})},
+ catapulte:{n:l=>cataGoal(l),txt:l=>tt('écris {n} mots du premier coup.',{n:cataGoal(l)})}};
 // its name and its picture, for the reveal of the unlock and the end of the fight (MINI_CATS in 05 lists the subjects)
 function miniName(cat){const m=MINI[cat];return m?m.name():tt('un mini-jeu')}
 function miniPic(cat){return `<span class="minipic">${miniArt(cat)}</span>`}
@@ -6641,6 +6735,8 @@ function miniArt(cat){const m=MINI[cat];if(!m)return '🎮';
  if(m.id==='motsmeles')return `<span class="mart mmart"><b>A B C</b><b>D 3 F</b><b>G H I</b></span>`;
  if(m.id==='vivant')return `<span class="mart">${MINI_IMG('1f333')}</span>`;
  if(m.id==='drapeaux')return `<span class="mart">${MINI_IMG('1f5fa')}</span>`;
+ // JEU-59: a blot of paint with one of the monsters of the game
+ if(m.id==='catapulte')return `<span class="mart cataart"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0-40C14-50 20-30 32-32 46-32 34-14 42-4 50 8 32 12 32 24 32 40 14 30 4 38-8 48-14 32-26 32-42 30-32 14-40 4-48-8-32-14-32-24-32-40-12-30 0-40Z" fill="#ff4f8b"/><circle cx="40" cy="-38" r="6" fill="#ffb400"/><circle cx="-43" cy="36" r="5" fill="#23b5d3"/></svg><img src="art/mon/orthographe-1.webp" alt="" draggable="false"></span>`;
  return m.icon}
 // a word's picture: its drawing when the Lecture has one (art/lw/<code points>.webp), else the emoji itself
 const miniLw=e=>{const k=[...String(e)].filter(c=>c!=='\ufe0f').map(c=>c.codePointAt(0).toString(16)).join('-');
@@ -6704,7 +6800,7 @@ function miniSayNum(tpl,n,alive){const P=miniSayParts(tpl,n);let k=0;const step=
 // tools/check-sans-voix.mjs
 function miniSayAll(){const T=[/*i18n*/'Attrape tous les {n} !',/*i18n*/'Attrape les nombres plus grands que {n} !',/*i18n*/'Attrape les nombres plus petits que {n} !'];
  return[...T.flatMap(t=>miniSayParts(t,0).filter(x=>x!=='0')),tt('Attrape les nombres pairs !'),...[5,10].map(n=>tt('Attrape les nombres de la table de {n} !',{n})),
-  tt('Trouve les paires : un mot et son image !'),tt('Trouve les nombres cachés : glisse ton doigt sur chaque mot !'),tt('Vivant ou pas vivant ? Range chaque dessin !'),tt('Touche le bon drapeau, le plus vite possible !')]}
+  tt('Trouve les paires : un mot et son image !'),tt('Trouve les nombres cachés : glisse ton doigt sur chaque mot !'),tt('Vivant ou pas vivant ? Range chaque dessin !'),tt('Touche le bon drapeau, le plus vite possible !'),cataRule(),...(UIL==='zh'?[]:cataWords()[cataLang()].flatMap((_,i)=>cataList(i).map(w=>w.say)))]}
 
 /* Attrape les nombres: a rule at her maths level (the numbers she knows), bubbles rise from the bottom, she pops those
    that follow it. A right one: +1 and a pop; a wrong one wobbles and fades, nothing taken away. */
@@ -6851,6 +6947,139 @@ function miniDrapeaux(cat){if(!window.GEO){view().innerHTML=`<p class="note">${t
  next();
  const off=miniClock(MINI_SEC,()=>{live=false;miniEnd(MINI.geo.id,score,()=>miniDrapeaux(cat),pl(score,tt('{n} bon drapeau',{n:score}),tt('{n} bons drapeaux',{n:score})),score>=MINI_GOAL.drapeaux.n(miniLv('drapeaux')))});miniLevelsWire('drapeaux',()=>{live=false;off();miniDrapeaux(cat)});
  window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
+/* ---------- JEU-59: « La catapulte à peinture », the mini-game of the Orthographe ---------- */
+/* Glums (22/12/2026): « pour le mini jeu de l'orthographe, un jeu fun »; he chose this one after playing a test page.
+   A word is said and shown with its picture and a hole; three monsters on swings each hold a way to write the missing
+   sound; she pulls the slingshot and throws a ball of paint at the right one. The child never sees a whole word badly
+   written. A right one falls, painted, and its letters fly into the word; a wrong one leaves with its swing and the paint
+   splashes the screen. After 8 words, a paint battle of 12 seconds: every tap throws a ball. Nothing to lose.
+   The words are those of the Lecture packs (their voice and their drawing are already in the app): nothing to record
+   but the rule. Function declarations only: miniName() and the unlocks read MINI before this file runs. */
+// before|right letters|after|drawing (art/lw)|two other ways to write the same sound, by step of difficulty
+function cataWords(){return {fr:[
+ 'cha|t||1f431|d,s m|o|to|1f3cd|au,eau v|é|lo|1f6b2|è,ê r|o|be|1f457|au,eau lou|p||1f43a|t,d |é|cole|1f3eb|è,ê li|t||1f6cf|p,d r|o|se|1f339|au,eau b|é|bé|1f476|è,ê sa|c||1f392|k,q t|o|mate|1f345|au,eau p|o|mme|1f34e|au,eau rob|o|t|1f916|au,eau |k|oala|1f428|c,qu',
+ 'm|ai|son|1f3e0|è,ei bat|eau||26f5|au,o ois|eau||1f426|au,o cad|eau||1f381|au,o |c|itron|1f34b|s,ss |g|irafe|1f992|j,ge lap|in||1f430|ain,un tr|ain||1f686|in,un ball|on||1f388|om,ont mout|on||1f411|om,ont b|on|bon|1f36c|om,ont sav|on||1f9fc|om,ont r|oi||1f934|oua,wa va|ch|e|1f404|sh,j ét|oi|le|2b50|oua,wa sap|in||1f332|ain,un',
+ 'p|ain||1f35e|in,un m|ain||270b|in,un chap|eau||1f452|au,o gât|eau||1f382|au,o mant|eau||1f9e5|au,o d|au|phin|1f42c|o,eau ch|au|ssure|1f45f|o,eau poi|ss|on|1f41f|s,ç ta|ss|e|2615|s,c gla|ç|on|1f9ca|c,ss serp|en|t|1f40d|an,em d|en|t|1f9b7|an,em |gu|itare|1f3b8|g,j fr|ai|se|1f353|è,ei n|ei|ge|2744|è,ai',
+ 'éléph|an|t|1f418|en,am ch|am|pignon|1f344|an,en sol|eil||2600|eille,ei ab|eille||1f41d|eil,ei or|eille||1f442|eil,ei gren|ouille||1f438|ouil,ouye citr|ouille||1f383|ouil,ouye pap|ill|on|1f98b|y,il f|euille||1f343|euil,eille cra|y|on|270f|ill,i cana|rd||1f986|r,re'],
+ en:[
+ '|c|at|1f431|k,ck du|ck||1f986|k,c so|ck||1f9e6|k,c clo|ck||23f0|k,c |k|ing|1f934|c,ck be|ll||1f514|l,le fi|sh||1f41f|ch,s |sh|ip|1f6a2|ch,s |sh|ell|1f41a|ch,s |ch|ick|1f424|sh,tch bu|s||1f68c|ss,z bo|x||1f4e6|ks,cks',
+ 'r|ai|n|1f327|ay,a tr|ai|n|1f686|ay,a sn|ai|l|1f40c|ay,a sh|ee|p|1f411|ea,e tr|ee||1f333|ea,y b|ee||1f41d|ea,y s|ee|d|1f331|ea,e m|oo|n|1f319|ue,ew sp|oo|n|1f944|ue,ew b|oa|t|26f5|ow,oe g|oa|t|1f410|ow,oe c|oa|t|1f9e5|ow,oe s|oa|p|1f9fc|ow,oe st|ar||2b50|a,or c|or|n|1f33d|aw,ore sh|ar|k|1f988|a,or',
+ 'c|ow||1f42e|ou,au |ow|l|1f989|ou,au h|ou|se|1f3e0|ow,au m|ou|se|1f42d|ow,au cl|ou|d|2601|ow,au c|oi|n|1fa99|oy,oe b|oy||1f466|oi,oe t|oy||1f9f8|oi,oe b|ir|d|1f426|er,ur g|ir|l|1f467|er,ur sh|ir|t|1f455|er,ur c|a|ke|1f382|ai,ay sn|a|ke|1f40d|ai,ay b|i|ke|1f6b2|ie,igh k|i|te|1fa81|ie,igh b|o|ne|1f9b4|oa,ow r|o|se|1f339|oa,ow',
+ '|ph|one|1f4f1|f,ff dol|ph|in|1f42c|f,ff |wh|ale|1f433|w,wr l|igh|t|1f4a1|ie,i l|ea|f|1f343|ee,e t|ea||1f375|ey,ie ch|air||1fa91|are,ear t|oo|th|1f9b7|ue,ew b|oo|k|1f4d6|u,ou ra|bb|it|1f430|b,dd']}}
+function cataLang(){return UIL==='en'?'en':'fr'} // Orthographe has no word in Mandarin yet: the French ones there
+function cataList(l){const T=cataWords()[cataLang()];return T[l].split(' ').map(x=>{const [a,g,z,im,w]=x.split('|');return {a,g,z,im,w:w.split(','),say:a+g+z}})}
+// the words of a game: 5 of the step of this level, 3 of the steps before (step 0 has only its own)
+function cataPick(lv,n=8){const s=lv>=9?3:Math.floor(lv/3),now=shuffle(cataList(s)),old=shuffle(Array.from({length:s},(_,i)=>cataList(i)).flat());
+ return shuffle([...now.slice(0,n-Math.min(3,old.length)),...old.slice(0,3)]).slice(0,n)}
+function cataRule(){return tt('Écoute le mot, tire sur la balle et vise le monstre qui porte les bonnes lettres !')}
+function cataGoal(l){return l<6?5:6}
+
+// the page of the game: the rule, the levels, « Jouer ! »; the game itself fills the screen
+function miniCatapulte(cat){const say=cataRule();
+ view().innerHTML=`<div class="minigame catap">${miniGuide(say)}${miniLevels('catapulte')}<div class="catapic"><img src="art/mon/orthographe-1.webp" alt="" draggable="false"><img src="art/mon/orthographe-3.webp" alt="" draggable="false"><img src="art/mon/orthographe-4.webp" alt="" draggable="false"></div>
+  <button class="btn main big" id="cgo">${tt('Jouer !')}</button></div>`;
+ speak(say,UI_VOICE,.9);miniLevelsWire('catapulte',()=>miniCatapulte(cat));$('cgo').onclick=()=>{hush();cataPlay(cat)}}
+
+function cataPlay(cat){
+ const lv=miniLv('catapulte'),list=cataPick(lv),lang=cataLang()==='en'?'en-GB':'fr-FR',BATTLE=12,INK='#2A2340',PAINT=['#ff4f8b','#ffb400','#23b5d3','#7ac143','#9b5de5','#ff6b35','#2f7bff'];
+ const sway=.09+lv*.018,speed=.85+lv*.075,DOTS=Math.max(8,26-lv*2),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const u=(a,b)=>a+Math.random()*(b-a),img=s=>{const i=new Image();i.src=s;return i};
+ // the monsters she has met in Orthographe (the first ten at least)
+ const MON=shuffle(Array.from({length:Math.max(10,Math.min(48,level('orthographe')+1))},(_,i)=>i)).slice(0,10).map(i=>img(`art/mon/orthographe-${i}.webp`)),ROOM=img('art/decor/orthographe-2.webp');list.forEach(w=>img(`art/lw/${w.im}.webp`));
+ const old=$('cata');if(old)old.remove();
+ const el=document.createElement('div');el.id='cata';el.className='cata';el.innerHTML=`<canvas></canvas><button class="cataq" type="button" aria-label="${esc(tt('Quitter le jeu'))}">✕</button>
+  <div class="catah"><div class="catac" hidden><img alt="" draggable="false"><span class="cataw" lang="${lang}"></span><button class="catas" type="button" aria-label="${esc(tt('Réécouter le mot'))}">${ico('speaker')}</button></div><div class="catad"></div><div class="mclockw catat" hidden><i></i></div><b class="catan" hidden>0</b></div><div class="catax" aria-live="polite"></div>`;
+ document.body.appendChild(el);document.documentElement.classList.add('cataon');
+ const q=s=>el.querySelector(s),cv=q('canvas'),cx=cv.getContext('2d'),card=q('.catac');
+ let live=true,mode='wait',W=0,H=0,R=1,S=100,wall=document.createElement('canvas'),wx=wall.getContext('2d'),swings=[],balls=[],bits=[],glass=[],jumpers=[],pull=null,colour=pick(PAINT),wi=0,first=true,clean=0,hits=0,busy=false,tries=0,left=0,spawn=0,shake=0,T=0,amp=0,last=0;
+ const later=(f,ms)=>setTimeout(()=>{if(live)f()},ms),sayWord=()=>{if(live&&list[wi])speak(list[wi].say,lang,.8)};
+ const stop=()=>{live=false;removeEventListener('resize',size);removeEventListener('hashchange',stop);document.documentElement.classList.remove('cataon');hush();el.remove()};
+ const sling=()=>({x:W/2,y:H-Math.max(104,H*.21)}),reach=()=>Math.min(H-sling().y-S*.24,130),G=()=>H*2.1;
+
+ function size(){const before=wall,was=W;W=innerWidth;H=innerHeight;R=Math.min(2,devicePixelRatio||1);cv.width=W*R;cv.height=H*R;
+  wall=document.createElement('canvas');wall.width=W*R;wall.height=H*R;wx=wall.getContext('2d');if(was)wx.drawImage(before,0,0,wall.width,wall.height);wx.scale(R,R);S=Math.max(76,Math.min(W/4.5,H*.19,150));place()}
+ // three swings, side by side at different heights; the swing never takes a sign out of a narrow screen
+ function place(){const gap=Math.min(W/3.35,S*2.1);amp=Math.min(sway,Math.max(.04,(W/2-gap-S*.2)/(H*.52)));swings.forEach((s,i)=>{s.px=W/2+(i-1)*gap;s.len=H*(.40+[.03,.12,0][(i+s.k)%3])+(H<620?20:0)})}
+ function newWord(){const w=list[wi];busy=false;first=true;mode='play';card.hidden=false;q('.catac img').src=`art/lw/${w.im}.webp`;q('.cataw').innerHTML=`${esc(w.a)}<i class="catag">?</i>${esc(w.z)}`;
+  q('.catad').innerHTML=list.map((_,i)=>`<i${i<wi?` style="background:${PAINT[i%7]}"`:''}></i>`).join('');
+  const m=shuffle(MON),ph=u(0,6);swings=shuffle([w.g,...w.w]).map((t,i)=>({t,good:t===w.g,im:m[i],k:wi,ph:ph+i*.4,drop:-1,state:'in',sq:0}));place();later(sayWord,350)}
+ const pos=s=>{const a=Math.sin(T*speed*1.5+s.ph)*amp,l=s.len*(1+s.drop);return{a,x:s.px+Math.sin(a)*l,y:Math.cos(a)*l}};
+ // the monster (a circle) or its sign (a box)
+ const touches=(s,x,y)=>{const p=pos(s),r=S*.17;return Math.hypot(x-p.x,y-(p.y-S*.42))<S*.46+r||(Math.abs(x-p.x)<S*.46+r&&y>p.y-r&&y<p.y+S*.7+r)};
+ function hit(s,b){const p=pos(s);b.dead=true;s.sq=1;
+  if(!s.good){first=false;s.state='out';sfx('flee');sfx('slap');glass.push({x:Math.max(S,Math.min(W-S,p.x+u(-60,60))),y:H*u(.42,.6),r:S*1.1,col:b.col,t:0});later(()=>{if(!busy)sayWord()},900);return}
+  busy=true;if(first)clean++;Object.assign(s,{state:'fall',fx:p.x,fy:p.y,vx:b.vx*.35,vy:-H*.75,rot:0,paint:b.col});splat(wx,p.x,p.y-S*.3,S*u(.62,.8),b.col);burst(p.x,p.y-S*.3,b.col,30);shake=calm?0:1;sfx('slap');sfx('ok');
+  swings.forEach(o=>{if(o!==s)o.state='out'});fly(s.t,p.x,p.y+S*.2);later(sayWord,700);later(()=>{wi++;if(wi<list.length)newWord();else battle()},2100)}
+ // the letters of the sign go into the hole of the word
+ function fly(t,x,y){const g=q('.catag'),r=g.getBoundingClientRect(),e=document.createElement('div');e.className='cataf';e.textContent=t;el.appendChild(e);e.style.left=x-e.offsetWidth/2+'px';e.style.top=y-e.offsetHeight/2+'px';
+  const end=()=>{e.remove();g.textContent=t;g.classList.add('ok');if(live)sfx('coin')};
+  e.animate([{transform:'scale(1)'},{transform:'scale(1.6) rotate(-8deg)',offset:.3},{transform:`translate(${r.x+r.width/2-x}px,${r.y+r.height/2-y}px) scale(.9)`}],{duration:650,easing:'ease-in-out'}).onfinish=end}
+ function shout(t,ms){const e=q('.catax');e.textContent=t;e.animate([{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1.1)',offset:.2},{opacity:1,transform:'scale(1)',offset:.85},{opacity:0,transform:'scale(1.2)'}],{duration:ms})}
+
+ // the battle: monsters jump up, a tap throws a ball there
+ function battle(){mode='wait';swings=[];card.hidden=true;q('.catad').innerHTML='';shout(tt('Bataille de peinture !'),1600);sfx('open');
+  later(()=>{shout(tt('Touche les monstres !'),1200);mode='battle';left=BATTLE;spawn=0;q('.catat').hidden=false;q('.catan').hidden=false;q('.cataq').hidden=true},1500)}
+ function leap(){const x=u(S*.7,W-S*.7),g=H*1.15;jumpers.push({im:pick(MON),x,y:H+S*.6,vx:(W/2-x)*u(.05,.4),vy:-Math.sqrt(2*g*H*u(.5,.72)),g,rot:u(-.3,.3),vr:u(-1.4,1.4)})}
+ function land(b){let n=0;jumpers.forEach(j=>{if(!j.paint&&Math.hypot(j.x-b.tx,j.y-b.ty)<S*.72){j.paint=b.col;j.vy=-H*.55;j.vr*=6;n++}});splat(wx,b.tx,b.ty,S*u(.38,.58),b.col);sfx(n?'hit':'slap');if(n){hits+=n;q('.catan').textContent=hits;burst(b.tx,b.ty,b.col,16)}}
+ function finish(){mode='wait';q('.catat').hidden=true;q('.catan').hidden=true;shout(tt('Quelle belle peinture !'),2200);
+  later(()=>{stop();miniEnd('catapulte',clean*5+hits,()=>cataPlay(cat),pl(clean,tt('{n} mot du premier coup',{n:clean}),tt('{n} mots du premier coup',{n:clean}))+' · '+pl(hits,tt('{n} monstre touché',{n:hits}),tt('{n} monstres touchés',{n:hits}))+' · '+tt('{n} points',{n:clean*5+hits}),clean>=cataGoal(lv))},2200)}
+
+ // aiming: the ball leaves on the other side of the pull, harder when pulled further
+ const held=p=>{const s=sling(),d=Math.hypot(p.x-s.x,p.y-s.y),k=d>reach()?reach()/d:1;return{x:s.x+(p.x-s.x)*k,y:s.y+(p.y-s.y)*k}};
+ const speedOf=p=>{const s=sling(),dx=s.x-p.x,dy=s.y-p.y,d=Math.hypot(dx,dy)||1,v=Math.sqrt(2*G()*H*.92)*(.35+.65*Math.min(1,d/reach()));return{vx:dx/d*v,vy:dy/d*v,d}};
+ cv.addEventListener('pointerdown',e=>{const s=sling();if(mode==='battle'){balls.push({x:s.x,y:s.y,sx:s.x,sy:s.y,tx:e.clientX,ty:e.clientY,t:0,col:colour,tap:true});colour=pick(PAINT);sfx('swish');return}
+  if(mode!=='play'||busy||Math.hypot(e.clientX-s.x,e.clientY-s.y)>Math.max(110,S))return;pull={x:e.clientX,y:e.clientY,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(x){}});
+ cv.addEventListener('pointermove',e=>{if(pull&&e.pointerId===pull.id){pull.x=e.clientX;pull.y=e.clientY}});
+ cv.addEventListener('pointerup',e=>{if(!pull||e.pointerId!==pull.id)return;const p=held(pull),v=speedOf(p),s=sling();pull=null;if(busy||mode!=='play'||v.d<18)return;tries++;balls.push({x:s.x,y:s.y,vx:v.vx,vy:v.vy,t:0,col:colour});sfx('swish');colour=pick(PAINT.filter(c=>c!==colour))});
+ cv.addEventListener('pointercancel',()=>{pull=null});
+ q('.catas').onclick=()=>{if(mode==='play')sayWord()};q('.cataq').onclick=()=>{stop();miniCatapulte(cat)};
+
+ // paint: a round blot with drops around it and drips under it
+ function splat(c,x,y,r,col){c.save();c.translate(x,y);c.fillStyle=col;const n=13,o=u(0,6),P=[];for(let i=0;i<n*2;i++){const a=o+i*Math.PI/n,k=r*(i%2?u(.66,.76):u(.86,1.18));P.push([Math.cos(a)*k,Math.sin(a)*k])}
+  const mid=i=>{const p=P[i%P.length],z=P[(i+1)%P.length];return[(p[0]+z[0])/2,(p[1]+z[1])/2]};c.beginPath();c.moveTo(...mid(0));for(let i=1;i<=P.length;i++)c.quadraticCurveTo(...P[i%P.length],...mid(i));c.closePath();c.fill();
+  const dot=(a,d,k)=>{c.beginPath();c.arc(Math.cos(a)*d,Math.sin(a)*d,r*k,0,7);c.fill()};for(let i=0;i<9;i++)dot(u(0,7),r*u(1.25,1.9),u(.05,.17));
+  for(let i=0;i<3;i++){const w=r*u(.07,.12),x0=u(-.5,.5)*r,l=r*u(.9,1.7);c.fillRect(x0-w,0,w*2,l);c.beginPath();c.arc(x0,l,w,0,7);c.fill()}
+  c.fillStyle='rgba(255,255,255,.38)';c.beginPath();c.ellipse(-r*.32,-r*.36,r*.2,r*.11,-.6,0,7);c.fill();c.restore()}
+ function burst(x,y,col,n){for(let i=0;i<n;i++){const a=u(0,7),v=u(.2,.85)*H;bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-H*.3,r:u(3,9),col:i%4?col:pick(PAINT),t:0})}}
+ function box(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()} // roundRect is missing before iPadOS 16
+ function mon(im,x,y,h,rot,sq,paint){if(!im.naturalWidth)return;const w=h*im.naturalWidth/im.naturalHeight;cx.save();cx.translate(x,y);cx.rotate(rot);cx.scale(1+sq*.22,1-sq*.22);cx.drawImage(im,-w/2,-h/2,w,h);
+  if(paint){cx.fillStyle=paint;[[-.08,-.12,.2],[.13,.05,.15],[-.17,.12,.12],[.05,.24,.1],[.2,-.17,.07],[-.25,-.06,.06]].forEach(([a,b,r])=>{cx.beginPath();cx.arc(a*h,b*h,r*h,0,7);cx.fill()})}cx.restore()}
+ function ball(x,y,r,col){cx.fillStyle=col;cx.strokeStyle=INK;cx.lineWidth=3;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.stroke();cx.fillStyle='rgba(255,255,255,.65)';cx.beginPath();cx.ellipse(x-r*.35,y-r*.4,r*.25,r*.15,-.6,0,7);cx.fill()}
+ // a line with the ink outline of the app's drawings
+ function cord(path,w,col,edge){[[INK,w+edge],[col,w]].forEach(([c,l])=>{cx.strokeStyle=c;cx.lineWidth=l;cx.beginPath();path();cx.stroke()})}
+ function drawSwing(s){const p=pos(s),rope=S*.42,here=s.state!=='fall',f=s.t.length>3?.3:.42;cx.save();cx.lineCap='round';cx.translate(p.x,p.y);cx.rotate(-p.a);
+  cord(()=>{[-rope,rope].forEach(x=>{cx.moveTo(x,0);cx.lineTo(x,-H)})},3.5,'#d9a566',3.5);if(here)mon(s.im,0,-S*.44,S*.98,0,Math.sin(s.sq*9)*s.sq);
+  cx.fillStyle='#b8743c';cx.strokeStyle=INK;cx.lineWidth=3;box(-S*.52,-S*.05,S*1.04,S*.12,5);cx.fill();cx.stroke();
+  if(here){cx.beginPath();[-S*.25,S*.25].forEach(x=>{cx.moveTo(x,S*.07);cx.lineTo(x,S*.16)});cx.stroke();cx.fillStyle='#fff8ea';box(-S*.46,S*.15,S*.92,S*.56,12);cx.fill();cx.stroke();cx.fillStyle=INK;cx.font=`700 ${S*f}px Andika,sans-serif`;cx.textAlign='center';cx.fillText(s.t,0,S*(.43+f*.29))}
+  cx.restore();if(!here)mon(s.im,s.fx,s.fy-S*.44,S*.98,s.rot,0,s.paint)}
+ function drawSling(){const s=sling(),ready=mode==='play'&&!busy,p=pull?held(pull):{x:s.x,y:s.y+(ready?Math.sin(T*3)*2:0)},w=S*.34,top=s.y-S*.1,band=x=>cord(()=>{cx.moveTo(x,top);cx.lineTo(p.x,p.y)},6,'#e0574f',5);cx.lineCap=cx.lineJoin='round';
+  if(ready)band(s.x+w);
+  cord(()=>{cx.moveTo(s.x-w,top);cx.quadraticCurveTo(s.x-w,s.y+S*.36,s.x,s.y+S*.42);cx.quadraticCurveTo(s.x+w,s.y+S*.36,s.x+w,top);cx.moveTo(s.x,s.y+S*.42);cx.lineTo(s.x,H+20)},S*.23-7,'#a5642f',7);
+  if(mode==='battle')ball(s.x,s.y,S*.2,colour);if(!ready)return;
+  if(pull){const v=speedOf(p);if(v.d>18)for(let i=1;i<=DOTS;i++){const t=i*.045,x=s.x+v.vx*t,y=s.y+v.vy*t+G()*t*t/2;if(y>H||swings.some(o=>o.state==='in'&&touches(o,x,y)))break;cx.fillStyle='#fff';cx.strokeStyle=INK;cx.lineWidth=2;cx.beginPath();cx.arc(x,y,Math.max(2.5,7-i*.17),0,7);cx.fill();cx.stroke()}}
+  band(s.x-w);ball(p.x,p.y,S*.2,colour);
+  // before her first throw, a finger shows the pull
+  if(!pull&&!tries){const k=(T%1.9)/1.9,e=1-Math.pow(1-Math.min(1,k/.65),2),h=S*.5;cx.save();cx.globalAlpha=k>.8?(1-k)*5:1;cx.translate(s.x+S*.34*e,s.y+reach()*.8*e+S*.08);cx.rotate(-.35);cx.lineWidth=6;cx.strokeStyle=INK;cx.fillStyle='#ffe0c2';
+   const F=[[-h*.12,0,h*.24,h*.6,h*.12],[-h*.3,h*.42,h*.68,h*.5,h*.2]];F.forEach(a=>{box(...a);cx.stroke()});F.forEach(a=>{box(...a);cx.fill()});cx.restore()}}
+
+ function step(dt){T+=dt;shake=Math.max(0,shake-dt*3.5);
+  swings.forEach(s=>{s.sq=Math.max(0,s.sq-dt*1.8);if(s.state==='in')s.drop+=(0-s.drop)*Math.min(1,dt*5);else if(s.state==='out'){if(s.drop>-1.6&&s.sq<=.55)s.drop-=dt*2.2}else{s.vy+=G()*dt;s.fx+=s.vx*dt;s.fy+=s.vy*dt;s.rot+=dt*9}});
+  balls.forEach(b=>{b.t+=dt;if(b.tap){const k=Math.min(1,b.t/.2);b.x=b.sx+(b.tx-b.sx)*k;b.y=b.sy+(b.ty-b.sy)*k-Math.sin(k*3.1)*30;if(k>=1){b.dead=true;land(b)}return}
+   b.vy+=G()*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(!busy){const s=swings.find(s=>s.state==='in'&&touches(s,b.x,b.y));if(s)hit(s,b)}
+   // a ball that touches nobody paints the wall
+   if(!b.dead&&((b.vy>0&&(b.t>1.05||b.y>H*.7))||b.x<0||b.x>W)){b.dead=true;if(b.y<H){splat(wx,Math.max(10,Math.min(W-10,b.x)),b.y,S*u(.3,.42),b.col);sfx('slap')}}});
+  balls=balls.filter(b=>!b.dead);bits.forEach(b=>{b.t+=dt;b.vy+=G()*dt;b.x+=b.vx*dt;b.y+=b.vy*dt});bits=bits.filter(b=>b.y<H+20&&b.t<2);glass.forEach(g=>{g.t+=dt});glass=glass.filter(g=>g.t<1.7);
+  jumpers.forEach(j=>{j.vy+=j.g*dt;j.x+=j.vx*dt;j.y+=j.vy*dt;j.rot+=j.vr*dt});jumpers=jumpers.filter(j=>j.y<H+S||j.vy<0);
+  if(mode==='battle'){left-=dt;spawn-=dt;q('.catat i').style.width=Math.max(0,left/BATTLE*100)+'%';if(spawn<=0&&left>.8){leap();if(Math.random()<.4)leap();spawn=u(.38,.7)}if(left<=0&&!balls.length)finish()}}
+ function draw(){cx.setTransform(R,0,0,R,0,0);if(shake)cx.translate(Math.sin(T*70)*9*shake,Math.cos(T*61)*7*shake);
+  if(ROOM.naturalWidth){const k=Math.max((W+30)/ROOM.naturalWidth,(H+30)/ROOM.naturalHeight),w=ROOM.naturalWidth*k,h=ROOM.naturalHeight*k;cx.drawImage(ROOM,(W-w)/2,(H-h)*.6,w,h)}
+  cx.drawImage(wall,0,0,W,H);swings.forEach(drawSwing);jumpers.forEach(j=>mon(j.im,j.x,j.y,S*1.1,j.rot,0,j.paint));drawSling();
+  bits.forEach(b=>{cx.fillStyle=b.col;cx.beginPath();cx.arc(b.x,b.y,b.r,0,7);cx.fill()});balls.forEach(b=>ball(b.x,b.y,S*(b.tap?.2:Math.max(.15,.2-b.t*.05)),b.col));
+  // the paint on the screen: it slides down and goes
+  glass.forEach(g=>{if(!g.c){g.c=document.createElement('canvas');g.c.width=g.c.height=g.r*5;splat(g.c.getContext('2d'),g.r*2.5,g.r*2.2,g.r,g.col)}const z=g.r*5*Math.min(1,g.t*9);cx.globalAlpha=g.t>1.1?Math.max(0,1-(g.t-1.1)/.6):.94;cx.drawImage(g.c,g.x-z/2,g.y-z/2+Math.max(0,g.t-.3)*H*.13,z,z);cx.globalAlpha=1})}
+ function loop(t){if(!live)return;if(!el.isConnected)return stop();const dt=Math.min(.033,(t-last)/1000||0);last=t;step(dt);if(live){draw();requestAnimationFrame(loop)}}
+ addEventListener('resize',size);addEventListener('hashchange',stop);size();newWord();requestAnimationFrame(loop);
+ window._cata={state:()=>({mode,wi,busy,clean,hits,n:list.length,S,balls:balls.length,swings:swings.map(s=>({t:s.t,good:s.good,state:s.state,...pos(s)}))}),sling,reach,speedOf,touches:(i,x,y)=>touches(swings[i],x,y),G}} // for the checks
 /* ---------- PAR-17: time spent in the app today ---------- */
 /* Glums (backlog PAR-17, 21/12): a switch in Espace parents › Réglages shows a counter of the time spent in the app,
    on every screen. Assumed (to confirm with Glums): the time of TODAY on this device, counted only while the app is
@@ -6873,6 +7102,31 @@ chronoLoad();
 setInterval(()=>{if(document.visibilityState!=='visible')return;if(today()!==chronoDay)chronoLoad();
  if(Date.now()-chronoSeen<CHRONO_IDLE){chronoSec++;if(chronoSec-chronoSaved>=10){chronoSaved=chronoSec;store.set(CHRONO_T,{d:chronoDay,s:chronoSec})}}
  chronoDraw()},1000);
+/* ---------- PAR-33: explanations at the right moment, no guided visit ---------- */
+/* Glums (backlog PAR-33, FTUE redesign of 22/12, for new customers; replaces the visit of home of PAR-11): Gribouille
+   says one sentence the first time each thing is used, instead of showing everything at once after the first fight.
+   - home, after the first adventure (PAR-35): how the activities work, lighting them; on a later visit, once she has a
+     treasure, the yellow arrow to her treasures;
+   - the first visit of each collection (her character, wardrobe, familiars, bestiary, themes, album, diplomas,
+     mini-games): the sentence of that place, the same as in the old visit (already recorded);
+   - the first time a monster of hers is asleep, on its subject's page: how to wake it.
+   Once each (devoirs.guide, with the novelties of guideNovelty), only on a profile made by the first launch.
+   Function declarations only: the home page draws before this file runs. */
+function tipOn(){const f=store.get(FTUE_KEY,null);return !!(f&&f.place)}
+function tipShow(k,text,target,pose){if(!tipOn()||battle||$('ftip')||document.querySelector('.reveal,#fsend,#eggpick'))return false;
+ const seen=store.get('devoirs.guide',null)||[];if(seen.includes(k))return false;store.set('devoirs.guide',[...seen,k]);guideTip(text,target,pose||'point');return true}
+function tipSay(k){const t=G_TOUR.find(x=>x[0]===k);return t?t[1]:''}
+function tipSleep(){return tt("Ce monstre s'est endormi ! Fais les exercices de la liste pour le réveiller, puis combats-le encore.")}
+// home: called by homeTourMaybe once nothing else is on screen
+function homeTips(){if(!tipOn())return;store.set('devoirs.ftuehome',null);
+ if(tipShow('home:acts',tipSay('acts'),'.hpage .tiles.acts','cheer'))return;
+ const has=(typeof myPets==='function'&&myPets().length)||Object.keys(CATS).some(c=>wins(c)>0);
+ if(has&&document.querySelector('.hgo.r')&&document.querySelector('.hgo.r').offsetParent)tipShow('home:swipe',tipSay('swipe'),'.hgo.r','point')}
+// the other screens: their first visit
+function tipsRoute(){if(!tipOn())return;const h=location.hash.split('/')[0],k=h==='#perso'||h==='#garderobe'||h==='#familiers'||h==='#bestiaire'||h==='#themes'||h==='#album'||h==='#diplomes'||h==='#minijeux'?h:'';
+ if(k&&location.hash===k){setTimeout(()=>{if(location.hash===k)tipShow('v:'+k,tipSay(k))},700);return}
+ const c=h.slice(1);if(c&&CATS[c]&&location.hash===h)setTimeout(()=>{if(location.hash!==h)return;let z=false;try{z=catLangs(c).some(l=>!!cdOf(c,l))}catch(e){}if(z)tipShow('sieste',tipSleep(),'.cdlist','think')},700)}
+window.addEventListener('hashchange',tipsRoute);
 /* ---------- PAR-35: the end of the first session ---------- */
 /* Glums (backlog PAR-35, FTUE redesign of 22/12, for new customers only): once the first adventure is over (her first
    fight and its present), a screen that shows everything she won, with two buttons: « Encore une aventure ! » (the
@@ -6917,6 +7171,68 @@ function pickTiles(){const adv=pickAdvised(),rest=shown().filter(k=>!adv.include
  return `<p class="sect pickadv">${tt('Pour bien commencer en {g}',{g:esc((GRADES.find(x=>x[0]===g)||[g,g])[1])})}</p><div class="tiles acts">${adv.map(tile).join('')}</div>
   ${rest.length?`<div class="row pickmore"><button class="btn big" id="pickall">${tt('Toutes les matières')}</button></div><div class="tiles acts pickrest" hidden>${rest.map(tile).join('')}</div>`:''}`}
 function pickWire(v){const b=v.querySelector('#pickall');if(!b)return;b.onclick=()=>{const r=v.querySelector('.pickrest');if(r){r.hidden=false;sfx('pop');b.closest('.pickmore').remove();if(typeof fitHome==='function')fitHome();r.scrollIntoView({behavior:'smooth',block:'nearest'})}}}
+/* ---------- PAR-25: the tutorial fight (first launch, new customers only) ---------- */
+/* Glums (backlog PAR-25, FTUE redesign of 22/12): before the subjects, a first fight she cannot lose, against a monster
+   kept for the tutorial, with an egg beside it. Four questions, each teaching one gesture: touch an answer, type a
+   number then the green tick, listen with 🔊, and a last blow. Gribouille explains each one above the question. A wrong
+   answer is shown and still hits the monster: the fight always ends with the monster beaten.
+   Nothing is recorded: no level, no result, no mistake, no session (its own small runner, not runMaths).
+   devoirs.tuto: 1 = to play (set when she has made her character), 2 = played. Never set for Chloé (her profile has no
+   first launch). The egg hatches after it (PAR-26). Function declarations only: home draws before this file runs. */
+function tutoPending(){return store.get('devoirs.tuto',0)===1&&!ftueNeeded()}
+function tutoQs(){return [
+ {g:'tap',tip:tt('Pour répondre, touche la bonne réponse. Combien vois-tu de pommes ?'),q:'🍎 🍎',choices:['1','2','3'],a:'2'},
+ {g:'pad',tip:tt('Ici, tape le nombre avec les touches, puis touche la coche verte.'),q:'2 + 1 = ?',a:'3'},
+ {g:'ear',tip:tt('Touche Écouter pour entendre le nombre, puis touche-le.'),say:tt('cinq|nombre dit'),choices:['4','5','6'],a:'5'},
+ {g:'end',tip:tt('Dernier coup ! Touche le plus grand nombre.'),choices:['3','8','1'],a:'8'}]}
+// every sentence the tutorial says (recorded by tools/voix.mjs through guideSayAll)
+function tutoSays(){return [...tutoQs().flatMap(q=>[q.tip,q.say]).filter(Boolean),tt("Bravo, tu as battu ton premier monstre ! Regarde : l'œuf bouge…")]}
+function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
+ header(tt('Ton premier monstre'),'');document.body.classList.add('nocorner');
+ arenaStart('maths',0,'');Object.assign(battle,{tuto:true,hits:qs.length,dmg:1,max:qs.length,hp:qs.length});
+ document.body.classList.add('inside');
+ const a=$('arena');if(a){a.classList.add('tutoarena');const fn=a.querySelector('.fname');if(fn)fn.textContent=tt('Pépin');const im=a.querySelector('#mon image');if(im)im.setAttribute('href','art/mon/tuto.webp?v=4.136');const f=a.querySelector('.foe');if(f)f.insertAdjacentHTML('beforeend',`<div class="tuegg" aria-hidden="true">${eggSVG('')}</div>`)}
+ const t=$('hptxt');if(t)t.textContent=battle.hp+' / '+battle.max;
+ track('tuto',{e:'debut'});
+ const draw=()=>{if(unwire)unwire();unwire=null;typed='';locked=false;const q=qs[i];
+  const kp=q.choices?null:keypad(d=>{if(locked||typed.length>=3)return;typed+=d;$('ans').textContent=typed},()=>{if(locked)return;typed=typed.slice(0,-1);$('ans').textContent=typed||' '},()=>answer(typed));
+  view().innerHTML=`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':j<i?' ok':''}"></span>`).join('')}</div>
+   <div class="tutip">${guideHTML(q.tip,'point')}</div>
+   ${q.q?`<div class="q" id="qq">${esc(q.q)}</div>`:''}${q.say?`<div class="row"><button class="btn big tuear" id="qsay">🔊 ${tt('Écouter')}</button></div>`:''}
+   ${q.choices?`<div class="choices">${q.choices.map(c=>`<button data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:'<div class="answer" id="ans">&nbsp;</div>'}
+   <div class="fb" id="fb"></div>${kp?kp.html:''}`;
+  guideWire(view());
+  if(kp)unwire=kp.wire(view());else view().querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>answer(b.dataset.c));
+  if(q.say){$('qsay').onclick=()=>{$('qsay').classList.remove('fpulse1');speak(q.say,UI_VOICE,.8)};$('qsay').classList.add('fpulse1')}
+  else if(q.g==='pad'){const k=view().querySelector('.pad');if(k)k.classList.add('fpulse1')}
+  setTimeout(()=>gSpeak(q.tip),G_IN)};
+ const answer=v=>{if(locked)return;if(v===''||v==null)return;locked=true;hush();const q=qs[i],right=String(v)===String(q.a);
+  beep(right);track('tuto',{e:q.g,r:right});
+  if(q.choices)view().querySelectorAll('[data-c]').forEach(b=>{if(b.dataset.c===String(v))b.classList.add(right?'ok':'no');if(!right&&b.dataset.c===String(q.a))b.classList.add('ok')});
+  else if($('ans'))$('ans').classList.add(right?'ok':'no');
+  battleHit(); // the tutorial monster takes the blow either way: she cannot lose it
+  const say=right?tt('Bravo !'):tt('Presque ! La bonne réponse est {a}.',{a:q.a});
+  $('fb').innerHTML=`<div class="say ${right?'ok':'no'}">${esc(say)}</div>`;
+  setTimeout(()=>{i++;if(i<qs.length)draw();else end()},right?1300:2600)};
+ const end=()=>{if(unwire)unwire();store.set('devoirs.tuto',2);track('tuto',{e:'fini'});
+  const t2=tt("Bravo, tu as battu ton premier monstre ! Regarde : l'œuf bouge…");
+  view().innerHTML=`<div class="fcard tutoend">${guideHTML(t2,'cheer')}<div class="frow"><button class="btn main big" id="tnext">🥚 ${tt("Ouvrir l'œuf")}</button></div></div>`;
+  const egg=document.querySelector('.tuegg');if(egg)egg.classList.add('wobble');
+  guideWire(view());sfx('fanfare');setTimeout(()=>gSpeak(t2),G_IN+600);
+  $('tnext').onclick=()=>{hush();sfx('pop');arenaStop();battle=null;document.body.classList.remove('nocorner');tutoEgg()}};
+ draw()}
+// PAR-26 + PAR-27: the egg beside the monster becomes three eggs; she picks one, it hatches (the usual reveal of a new
+// familiar, which follows her at once), then the subjects
+function tutoEgg(){petGift(()=>go(''))}
+function petGift(done){if(petBonus())return done();
+ eggChoice(it=>{if(!it)return done();const p=PET_BONUS[it.i];store.set('devoirs.petbonus',{i:it.i,g:0});
+  window._afterReveal=done;gearReveal('bonus',0,{k:'F',j:it.i,rare:2,kind:'pet',egg:p.egg,title:tt('Un nouveau familier !'),name:p.name,say:tt('Un nouveau familier : {n} !',{n:p.name})})},
+  PET_BONUS.map((p,i)=>({cat:'bonus',i,col:p.egg})))}
+// it grows at her BONUS_GROW-th victory, all subjects together (the same reveal as a familiar of the ladder that grows)
+function bonusGrowMaybe(){const b=petBonus();if(!b||b.g||$('reveal'))return false;
+ const w=Object.keys(CATS).filter(isShown).reduce((t,c)=>t+wins(c),0);if(w<BONUS_GROW)return false;
+ store.set('devoirs.petbonus',{...b,g:1});const p=PET_BONUS[b.i];window._afterReveal=pendingReveals;
+ gearReveal('bonus',0,{k:'G',j:b.i,rare:2,kind:'grow',title:tt('Ton familier a grandi !'),name:p.grown,say:tt('{n} !',{n:p.grown})});return true}
 /* ---------- PAR-36: the first adventure, for the parents ---------- */
 /* Glums (backlog PAR-36, FTUE redesign of 22/12, for new customers): in the Espace parents, a simple account of the
    child's first adventure, without any success rate: when, how long, how many fights and victories, and the level each
@@ -7007,6 +7323,24 @@ function missionChest(){if($('reveal')||(location.hash&&location.hash!=='#'))ret
  $('rok').onclick=()=>{el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300)}}
 // Espace parents › Réglages
 function missionSetting(){return `<label class="pspeed pchrono"><span>⭐ ${tt('Défis du jour')}<small>${tt("Chaque jour, trois défis : deux matières un peu laissées de côté et une matière préférée. Un défi, c'est un exercice normal. Les trois finis donnent un tampon, et 10 tampons une médaille.")}</small></span><input type="checkbox" class="pswitch" id="defisw"${misOn()?' checked':''}></label>`}
+/* ---------- PAR-27: choose the first familiar among three eggs ---------- */
+/* Glums (backlog PAR-27, FTUE redesign of 22/12, for new customers): the first familiar (PAR-26) comes out of an egg the
+   child chooses among three. Advised « à adapter, avec des familiers déjà dessinés »: the three eggs are the first
+   familiars of three subjects she has (the egg colour of each subject, as in the hatching scene); nothing is drawn.
+   eggChoice(done) shows the three eggs; a tap picks one, the other two leave, and done({cat, i}) is called: the
+   caller (PAR-26) saves the familiar and plays the usual hatching. Not plugged in until PAR-26 exists.
+   Function declarations only: the home page draws before this file runs. */
+function eggChoiceCats(){const pref=['maths','dictee','geo','science','lecture','histoire','orthographe','grammaire'],S=shown().filter(c=>PETS[c]&&PETS[c].length);
+ return pref.filter(c=>S.includes(c)).slice(0,3)}
+// items (PAR-26, Glums chose babies drawn for it): [{cat, i, col}] = what each egg hides and its colour; without them,
+// the first familiar of three of her subjects
+function eggChoice(done,items){items=items||eggChoiceCats().map(c=>({cat:c,i:0}));if(!items.length){done(null);return}const old=$('eggpick');if(old)old.remove();
+ const el=document.createElement('div');el.id='eggpick';el.className='eggpick';el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Choisis ton œuf !'));
+ el.innerHTML=`<div class="epg">${guideHTML(tt('Choisis ton œuf ! Un petit compagnon est caché dedans.'),'point')}</div>
+  <div class="eggs">${items.map((x,k)=>`<button class="eggb" data-k="${k}" style="--k:${k}" aria-label="${esc(tt('Œuf {n}',{n:k+1}))}"><span class="eggi">${eggSVG(x.cat,x.col)}</span></button>`).join('')}</div>`;
+ document.body.appendChild(el);guideWire(el);document.body.classList.add('nocorner');setTimeout(()=>{if(el.isConnected)gSpeak(tt('Choisis ton œuf ! Un petit compagnon est caché dedans.'))},G_IN);
+ let picked=false;el.querySelectorAll('.eggb').forEach(b=>b.onclick=()=>{if(picked)return;picked=true;hush();sfx('pop');const it=items[+b.dataset.k];track('oeuf_choisi',{c:it.cat==='bonus'?'bonus-'+it.i:it.cat});
+  el.classList.add('picked');b.classList.add('on');setTimeout(()=>{el.classList.add('out');document.body.classList.remove('nocorner');setTimeout(()=>{el.remove();done(it)},300)},900)})}
 /* ---------- PAR-02: several children in one family, one profile each ---------- */
 /* The storage of each child is in 01-socle.js (FAM_K, PID, famRaw, PLS). Here: « Qui joue ? » when the app opens and
    there is more than one child, « Changer de joueur » on the home page, and Espace parents › Les enfants (add, play,
@@ -7128,9 +7462,9 @@ setInterval(()=>{if(document.visibilityState!=='visible'||!seanceMin())return;if
 </script>
 
 <script>
-const APP_RELEASE="4.135.0";
+const APP_RELEASE="4.136.0";
 const APP_DATE="2026-12-23";
-const APP_VERSION="202612221645";
+const APP_VERSION="202612221715";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
@@ -7213,7 +7547,8 @@ window.addEventListener('storage',e=>{
 // sticker. Where she already has 12 victories or more there, what she won is pinned (the sticker stays hers) and the
 // game comes at her next victory in that subject.
 (function(){try{if(store.get('devoirs.ladder',0)>=9)return;
- MINI_CATS.forEach(c=>{const w=wins(c);if(w<=0)return;const had=ladderOf(c,LADDER).slice(0,w);
+ // MINI_CATS of 4.107, written out: the list grows, and an old migration must not see the new games (JEU-59)
+ ['maths','lecture'].forEach(c=>{const w=wins(c);if(w<=0)return;const had=ladderOf(c,LADDER).slice(0,w);
   if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
  store.set('devoirs.ladder',9);companionCat=undefined;route()}catch(e){}})();
 // 4.121 (backlog JEU-27, JEU-31): Dictée, Science and Geography get their mini-game at the 12th victory, in place of a
@@ -7226,7 +7561,8 @@ window.addEventListener('storage',e=>{
 // 4.122 (Glums' card, backlog JEU-32): the levels of the games take the place of gold objects O0, O2, O4, O6 (victories
 // 24, 33, 40, 45). Where she already has 24 victories or more in a subject with a game, what she won is pinned.
 (function(){try{if(store.get('devoirs.ladder',0)>=11)return;
- MINI_CATS.forEach(c=>{const w=wins(c);if(w<24)return;const had=ladderOf(c,LADDER_M10).slice(0,w);
+ // MINI_CATS of 4.122, written out (JEU-59)
+ ['maths','lecture','dictee','science','geo'].forEach(c=>{const w=wins(c);if(w<24)return;const had=ladderOf(c,LADDER_M10).slice(0,w);
   if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
  store.set('devoirs.ladder',11);companionCat=undefined;route()}catch(e){}})();
 // 4.130 (backlog CON-71, Glums 22/12 07:38: « on fait un reset complet de Histoire pour Chloé »): the CP questions of
@@ -7253,6 +7589,13 @@ window.addEventListener('storage',e=>{
  Object.keys(CATS).forEach(c=>{const w=wins(c);if(w<=0)return;const had=ladderOf(c,ladderBaseOr(c)).slice(0,w),now=ladderOf(c).slice(0,w);
   if(had.join()===now.join())return;store.set('devoirs.got.'+c,had);const bon=now.filter(e=>e[0]==='E'&&!had.includes(e));if(bon.length)store.set('devoirs.fxbonus.'+c,bon)});
  store.set('devoirs.ladder',13);companionCat=undefined;route()}catch(e){}})();
+// Migration 14 (backlog JEU-59, Glums 22/12): Orthographe has its game, « La catapulte à peinture », at the 12th, 24th, 33rd,
+// 40th and 45th victories, in place of S2, E0, E2, E4 and E6. Nothing she has won is taken back: where she has passed one
+// of those victories, what she won is pinned (devoirs.got.<cat>), and the game comes at her next victory.
+(function(){try{if(store.get('devoirs.ladder',0)>=14)return;
+ ['orthographe'].forEach(c=>{const w=wins(c);if(w<=0)return;const had=ladderOf(c,LADDER_E).slice(0,w);
+  if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
+ store.set('devoirs.ladder',14);companionCat=undefined;route()}catch(e){}})();
 // 4.38 (Glums, 2026-12-20): the first launch (FTUE) is for new profiles only. A profile that already has progress is
 // marked as having done it, once, so it never plays for Chloé.
 (function(){try{if(store.get(FTUE_KEY,null)||!hasProgress())return;store.set(FTUE_KEY,{done:new Date().toISOString().slice(0,10),was:'profil existant'})}catch(e){}})();

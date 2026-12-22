@@ -1470,7 +1470,50 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fpickw .pickmore{justify-content:center;margin-top:14px}
 .fpickw .pickrest{margin-top:14px}
 
+/* PAR-25: the tutorial fight: the egg waits beside the monster, Gribouille explains each gesture above the question */
+.tutoarena .foe{position:relative}
+.tuegg{position:absolute;right:-8%;bottom:2%;width:clamp(38px,9vw,62px);filter:drop-shadow(0 3px 2px rgba(0,0,0,.2))}
+.tuegg svg{width:100%;height:auto;display:block}
+.tuegg.wobble{animation:tuwob .5s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes tuwob{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+.tutip{display:flex;justify-content:center;margin:2px auto 6px;max-width:640px}
+.tutip .guide .gimg{width:clamp(56px,12vw,84px)}
+.tutoend{margin:8px auto}
+@media (prefers-reduced-motion:reduce){.tuegg.wobble{animation:none}}
 /* PAR-36: the first adventure, Espace parents */
 .pfirst{margin-bottom:10px}.pfirst .pdig small{display:block;margin-top:4px}
 /* CON-30: scales (thermometer, measuring jug) */
 .grad{max-width:240px}.grad text{font:700 15px var(--display);fill:currentColor;stroke:none}.grad .u{font-size:17px}
+/* PAR-27: three eggs, the child picks one */
+.eggpick{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;background:radial-gradient(circle at 50% 45%,#3B2A6E,#1B1338);animation:eggin .3s ease-out}
+@keyframes eggin{from{opacity:0}}
+@keyframes eggshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+.eggpick.out{opacity:0;transition:opacity .3s}
+.eggpick .epg{width:min(720px,100%)}.eggpick .gbub{flex:1}
+.eggs{display:flex;gap:clamp(12px,4vw,40px);justify-content:center;align-items:flex-end;width:min(760px,100%)}
+.eggb{background:none;border:0;padding:0;flex:1 1 0;max-width:200px;cursor:pointer;filter:drop-shadow(0 8px 0 rgba(0,0,0,.25));transition:opacity .35s,transform .35s}
+.eggi{display:block;transform-origin:50% 100%;animation:eggwob2 1.6s ease-in-out calc(var(--k) * .35s) infinite}
+.eggi svg{width:100%;height:auto;overflow:visible}
+@keyframes eggwob2{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-8deg)}80%{transform:rotate(7deg)}90%{transform:rotate(-4deg)}}
+.eggpick.picked .eggb:not(.on){opacity:0;transform:scale(.6)}
+.eggpick.picked .eggb.on{transform:scale(1.18)}.eggpick.picked .eggb.on .eggi{animation:eggshake .25s ease-in-out infinite}
+.eggpick .egg-crack{display:none}
+@media (prefers-reduced-motion:reduce){.eggi{animation:none!important}}
+/* JEU-59 « La catapulte à peinture » (Orthographe): the page of the game, then the game over the whole screen */
+.catapic{display:flex;justify-content:center;align-items:flex-end;gap:clamp(8px,4vw,28px);margin:18px 0}.catapic img{width:min(27%,150px);height:auto}.catap #cgo{align-self:center;min-width:220px}
+.cataart{position:relative;display:inline-grid;place-items:center}.cataart>*{grid-area:1/1;width:100%;height:100%}.cataart img{width:72%!important;height:72%!important;object-fit:contain}
+html.cataon{overflow:hidden}
+.cata{position:fixed;inset:0;z-index:68;background:#c98f5c;color:#2A2340;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden}
+.cata canvas{display:block;width:100%;height:100%;touch-action:none}
+.cata button{font:700 22px/1 var(--display);color:#2A2340;border:3px solid #2A2340;border-radius:50%;width:52px;height:52px;padding:0;display:grid;place-items:center;cursor:pointer;flex:none}
+.cata .cataq[hidden]{display:none}
+.cata .cataq{position:absolute;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 12px);background:#fff8ea}
+.catah{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:8px;right:8px;display:grid;justify-items:center;gap:8px;pointer-events:none}
+.catac{display:flex;align-items:center;gap:clamp(8px,2vw,18px);max-width:100%;background:#fff8ea;border:3px solid #2A2340;border-radius:22px;padding:6px 14px;box-shadow:0 5px 0 rgba(42,35,64,.45)}.catac[hidden],.catat[hidden],.catan[hidden]{display:none}
+.catac img{width:clamp(50px,11vh,88px);height:clamp(50px,11vh,88px);object-fit:contain}.cataw{font:700 clamp(32px,min(9vw,8vh),60px)/1.2 var(--read);white-space:nowrap}
+.catag{font-style:normal;display:inline-block;min-width:1.05em;padding:0 .1em;margin:0 .06em;text-align:center;border:3px dashed #d81b60;border-radius:12px;color:#d81b60;background:#fff}.catag.ok{border-style:solid;border-color:#2c9b57;color:#1e7d43}
+.cata .catas{pointer-events:auto;background:#ffd34d}.catas .ico{width:30px;height:30px}
+.catad{display:flex;gap:7px}.catad i{width:16px;height:16px;border-radius:50%;border:2.5px solid #2A2340;background:#fff}
+.catat{width:min(420px,72vw);height:20px;border:3px solid #2A2340;background:#fff}.catan,.catax{font-family:var(--display);font-weight:700;color:#fff;-webkit-text-stroke:9px #2A2340;paint-order:stroke fill;line-height:1}.catan{font-size:52px}
+.catax{position:absolute;left:12px;right:12px;top:42%;text-align:center;font-size:clamp(36px,9vw,76px);color:#ffd34d;opacity:0;pointer-events:none}
+.cataf{position:absolute;font:700 46px/1.2 var(--read);background:#fff;border:3px solid #2A2340;border-radius:12px;padding:0 14px;color:#1e7d43;pointer-events:none}

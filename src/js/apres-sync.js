@@ -46,7 +46,8 @@
 // sticker. Where she already has 12 victories or more there, what she won is pinned (the sticker stays hers) and the
 // game comes at her next victory in that subject.
 (function(){try{if(store.get('devoirs.ladder',0)>=9)return;
- MINI_CATS.forEach(c=>{const w=wins(c);if(w<=0)return;const had=ladderOf(c,LADDER).slice(0,w);
+ // MINI_CATS of 4.107, written out: the list grows, and an old migration must not see the new games (JEU-59)
+ ['maths','lecture'].forEach(c=>{const w=wins(c);if(w<=0)return;const had=ladderOf(c,LADDER).slice(0,w);
   if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
  store.set('devoirs.ladder',9);companionCat=undefined;route()}catch(e){}})();
 // 4.121 (backlog JEU-27, JEU-31): Dictée, Science and Geography get their mini-game at the 12th victory, in place of a
@@ -59,7 +60,8 @@
 // 4.122 (Glums' card, backlog JEU-32): the levels of the games take the place of gold objects O0, O2, O4, O6 (victories
 // 24, 33, 40, 45). Where she already has 24 victories or more in a subject with a game, what she won is pinned.
 (function(){try{if(store.get('devoirs.ladder',0)>=11)return;
- MINI_CATS.forEach(c=>{const w=wins(c);if(w<24)return;const had=ladderOf(c,LADDER_M10).slice(0,w);
+ // MINI_CATS of 4.122, written out (JEU-59)
+ ['maths','lecture','dictee','science','geo'].forEach(c=>{const w=wins(c);if(w<24)return;const had=ladderOf(c,LADDER_M10).slice(0,w);
   if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
  store.set('devoirs.ladder',11);companionCat=undefined;route()}catch(e){}})();
 // 4.130 (backlog CON-71, Glums 22/12 07:38: « on fait un reset complet de Histoire pour Chloé »): the CP questions of
@@ -86,6 +88,13 @@
  Object.keys(CATS).forEach(c=>{const w=wins(c);if(w<=0)return;const had=ladderOf(c,ladderBaseOr(c)).slice(0,w),now=ladderOf(c).slice(0,w);
   if(had.join()===now.join())return;store.set('devoirs.got.'+c,had);const bon=now.filter(e=>e[0]==='E'&&!had.includes(e));if(bon.length)store.set('devoirs.fxbonus.'+c,bon)});
  store.set('devoirs.ladder',13);companionCat=undefined;route()}catch(e){}})();
+// Migration 14 (backlog JEU-59, Glums 22/12): Orthographe has its game, « La catapulte à peinture », at the 12th, 24th, 33rd,
+// 40th and 45th victories, in place of S2, E0, E2, E4 and E6. Nothing she has won is taken back: where she has passed one
+// of those victories, what she won is pinned (devoirs.got.<cat>), and the game comes at her next victory.
+(function(){try{if(store.get('devoirs.ladder',0)>=14)return;
+ ['orthographe'].forEach(c=>{const w=wins(c);if(w<=0)return;const had=ladderOf(c,LADDER_E).slice(0,w);
+  if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
+ store.set('devoirs.ladder',14);companionCat=undefined;route()}catch(e){}})();
 // 4.38 (Glums, 2026-12-20): the first launch (FTUE) is for new profiles only. A profile that already has progress is
 // marked as having done it, once, so it never plays for Chloé.
 (function(){try{if(store.get(FTUE_KEY,null)||!hasProgress())return;store.set(FTUE_KEY,{done:new Date().toISOString().slice(0,10),was:'profil existant'})}catch(e){}})();

@@ -268,7 +268,7 @@ function monster(L,cat,lang){if(!MONCATS.includes(cat)||!(L>=0&&L<48+(MONX[cat]|
 // Plume, the maths familiar (grown too, the app makes it bigger)
 // 4.33 (Glums: « refaire les familiers »): the 12 familiars, baby (stage 1) and grown (stage 2), redrawn by Nano Banana 3,
 // the grown one from the new baby (art/pet/<cat>-<i>-<stage>.webp, white outline baked); feet at (0,0) like the code ones
-const PET_CATS=['maths','dictee','geo','science','lecture','histoire','orthographe'];
+const PET_CATS=['maths','dictee','geo','science','lecture','histoire','orthographe','bonus'];
 // a familiar redrawn later gets its own version here, so only its pictures are fetched again (ART-09: Pixel the chameleon)
 const PET_V={'science-0':'4.109'};
 const pet=(cat,i,stage)=>PET_CATS.includes(cat)&&i>=0&&i<3?`<image href="${ART}pet/${cat}-${i}-${stage>1?2:1}.webp?v=${PET_V[cat+'-'+i]||PERSO_V}" x="-25" y="-47" width="50" height="48" preserveAspectRatio="xMidYMax meet"/>`:null;
