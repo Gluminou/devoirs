@@ -1021,6 +1021,7 @@ window.PINYIN={
 "多口袋马甲":"duō kǒu dài mǎ jiǎ",
 "多姆山":"duō mǔ shān",
 "夜里睡觉":"yè lǐ shuì jiào",
+"大":"dà",
 "大于还是等于":"dà yú hái shì děng yú",
 "大写怪":"dà xiě guài",
 "大写精":"dà xiě jīng",

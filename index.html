@@ -779,6 +779,10 @@ img.zz{height:1.7em;width:auto;vertical-align:-.55em;margin-right:.15em}
 .picks.full .pick{min-width:0;padding:8px 4px}
 .picks.full .pick b,.picks.full .pick small{display:block;max-width:100%;white-space:nowrap;overflow:hidden}
 .picks.full .pick b{font-size:var(--pb,15px)}.picks.full .pick small{font-size:var(--ps,12px)}
+/* JEU-38: « Petit » / « Grand » under a grown familiar; the familiar's box and its two buttons share one cell */
+.pcell{display:flex;flex-direction:column;gap:4px;min-width:0}.pcell .pick{flex:1}.pform{display:flex;gap:4px}
+.pform button{flex:1;min-height:40px;border:2px solid transparent;border-radius:12px;background:var(--paper);font:inherit;font-weight:700;font-size:13px;color:var(--muted)}
+.pform button[aria-pressed="true"]{border-color:var(--accent);color:inherit}
 .pagehero{display:flex;justify-content:center;margin:0 0 6px}.pagehero .mascot{width:min(52vw,230px)}
 .pageline{text-align:center;color:var(--muted);font-weight:700;margin:2px 0 12px}
 /* Mon bestiaire: one category at a time, every monster of the ladder in a grid */
@@ -2646,7 +2650,11 @@ function petReact(g){if(g.classList.contains('preacting'))return;const [cat,i,st
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('g.pet[data-p]');if(!g)return;
  if(document.body.classList.contains('battle')||g.closest('.arena,.reveal,.duel'))return;e.stopPropagation();e.preventDefault();petReact(g)},true);
 // Every familiar she has, and the one that follows her (devoirs.pet: {cat,i}; false = none).
-function myPets(){const l=[];Object.keys(PETS).forEach(cat=>{if(!CATS[cat])return;const st=gearState(cat);st.pets.forEach(i=>l.push({cat,i,stage:st.grown.includes(i)?2:1}))});return l}
+// 4.122 (Glums, backlog JEU-38): once a familiar has grown, she chooses its small or its big form in Mes familiers
+// (devoirs.petform: {'<cat>:<i>': 1} = small); the choice holds everywhere it is drawn. grew: it has grown, whatever its form.
+const petSmall=(cat,i)=>!!(store.get('devoirs.petform',null)||{})[cat+':'+i];
+function setPetSmall(cat,i,small){const f=Object.assign({},store.get('devoirs.petform',null)||{});if(small)f[cat+':'+i]=1;else delete f[cat+':'+i];store.set('devoirs.petform',f)}
+function myPets(){const l=[];Object.keys(PETS).forEach(cat=>{if(!CATS[cat])return;const st=gearState(cat);st.pets.forEach(i=>{const grew=st.grown.includes(i);l.push({cat,i,grew,stage:grew&&!petSmall(cat,i)?2:1})})});return l}
 function myPet(){const ch=store.get('devoirs.pet',null);if(!ch)return null;return myPets().find(p=>p.cat===ch.cat&&p.i===ch.i)||null}
 
 // What the v-th victory of a category brings, to show and to say.
@@ -4946,9 +4954,10 @@ const nextAt=(c,k)=>{const v=wins(c);const i=ladderOf(c).findIndex((e,j)=>e[0]==
 // Familiars and themes, as boxes: what she has first, then what is still hidden (padlock), in the order she will win them.
 const orderPicks=l=>l.sort((x,y)=>(y.own-x.own)||(x.n-y.n)).map(x=>x.h).join('');
 const pickCats=()=>Object.keys(CATS).filter(isShown);
-function petPicks(){const mine=myPets(),cur=myPet(),l=[];
+// pform: under each grown familiar, « Petit » and « Grand » to choose its form (JEU-38, Mes familiers only)
+function petPicks(pform){const mine=myPets(),cur=myPet(),l=[];
  pickCats().filter(c=>PETS[c]).forEach(c=>PETS[c].forEach((p,i)=>{const m=mine.find(x=>x.cat===c&&x.i===i),n=atWin('F'+i,c),nx=!m&&n===wins(c)+1;
-  l.push({own:m?1:0,n,h:m?`<button class="pick" data-pet="${c}:${i}" aria-pressed="${!!cur&&cur.cat===c&&cur.i===i}"><span class="pimg">${petPicture(c,i,m.stage)}</span><b>${esc(p.short)}</b><small>${CATS[c].icon} ${m.stage>1?tt('a grandi !'):esc(CATS[c].name)}</small></button>`
+  l.push({own:m?1:0,n,h:m?(m.grew&&pform?'<div class="pcell">':'')+`<button class="pick" data-pet="${c}:${i}" aria-pressed="${!!cur&&cur.cat===c&&cur.i===i}"><span class="pimg">${petPicture(c,i,m.stage)}</span><b>${esc(p.short)}</b><small>${CATS[c].icon} ${m.grew?tt('a grandi !'):esc(CATS[c].name)}</small></button>`+(m.grew&&pform?`<div class="pform" role="group" aria-label="${esc(p.short)}"><button data-pf="${c}:${i}:1" aria-pressed="${m.stage<2}">${tt('Petit')}</button><button data-pf="${c}:${i}:0" aria-pressed="${m.stage>1}">${tt('Grand')}</button></div></div>`:'')
    :nx?`<button class="pick locked next" data-go="#${c}/test" aria-label="${tt('Combattre pour le gagner')}"><span class="pimg">${petPicture(c,i,1)}${lockBadge(1)}</span><b>???</b><small>${CATS[c].icon} ${tt('monstre {n}',{n})}</small></button>`
    :`<div class="pick locked"><span class="pimg">${petPicture(c,i,1)}${lockBadge(0)}</span><b>???</b><small>${CATS[c].icon} ${tt('monstre {n}',{n})}</small></div>`})}));
  return `<button class="pick" data-pet="" aria-pressed="${!cur}"><span class="pimg"><span class="none">—</span></span><b>${tt('Aucun')}</b><small>&nbsp;</small></button>`+orderPicks(l)}
@@ -4992,8 +5001,9 @@ function petsScreen(){header(tt('Mes familiers'),'#');
  const draw=()=>{const n=myPets().length,all=pickCats().reduce((t,c)=>t+(PETS[c]||[]).length,0);
   view().innerHTML=`<div class="pagehero"><div class="mascot m-idle" id="bigme">${avatarSVG('')}</div></div>
    <p class="pageline">${n?(n>1?tt("{n} familiers sur {all} · touche-en un pour qu'il t'accompagne",{n,all}):tt("{n} familier sur {all} · touche-en un pour qu'il t'accompagne",{n,all})):tt('Bats des monstres pour gagner ton premier familier !')}</p>
-   <div class="picks full">${petPicks()}</div>`;
+   <div class="picks full">${petPicks(true)}</div>`;
   view().querySelectorAll('[data-pet]').forEach(b=>b.onclick=()=>{pickPet(b.dataset.pet);sfx('pop');draw();mascot('party')});
+  view().querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{const [c,i,sm]=b.dataset.pf.split(':');setPetSmall(c,+i,sm==='1');track('familier_forme',{c,i:+i,f:sm==='1'?'petit':'grand'});companionCat=undefined;companion('');sfx('pop');draw();mascot('happy')});
   view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   fitPerso();document.fonts&&document.fonts.ready.then(()=>setTimeout(fitPerso,0))};
  draw()}

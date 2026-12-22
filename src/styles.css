@@ -764,6 +764,10 @@ img.zz{height:1.7em;width:auto;vertical-align:-.55em;margin-right:.15em}
 .picks.full .pick{min-width:0;padding:8px 4px}
 .picks.full .pick b,.picks.full .pick small{display:block;max-width:100%;white-space:nowrap;overflow:hidden}
 .picks.full .pick b{font-size:var(--pb,15px)}.picks.full .pick small{font-size:var(--ps,12px)}
+/* JEU-38: « Petit » / « Grand » under a grown familiar; the familiar's box and its two buttons share one cell */
+.pcell{display:flex;flex-direction:column;gap:4px;min-width:0}.pcell .pick{flex:1}.pform{display:flex;gap:4px}
+.pform button{flex:1;min-height:40px;border:2px solid transparent;border-radius:12px;background:var(--paper);font:inherit;font-weight:700;font-size:13px;color:var(--muted)}
+.pform button[aria-pressed="true"]{border-color:var(--accent);color:inherit}
 .pagehero{display:flex;justify-content:center;margin:0 0 6px}.pagehero .mascot{width:min(52vw,230px)}
 .pageline{text-align:center;color:var(--muted);font-weight:700;margin:2px 0 12px}
 /* Mon bestiaire: one category at a time, every monster of the ladder in a grid */
