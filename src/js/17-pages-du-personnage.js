@@ -132,5 +132,11 @@ function wardrobeScreen(){header(tt('Ma garde-robe'),'#');
   };
  draw();
  // 4.104 (PAR-01): coming from the present of the first launch, the thing she has just won glows, in view
- if(window._wrdNew){const b=view().querySelector(`[data-w="${CSS.escape(window._wrdNew)}"]`);window._wrdNew=null;if(b){b.classList.add('fresh');setTimeout(()=>b.scrollIntoView({behavior:'smooth',block:'center'}),300)}}}
+ if(window._wrdNew){const b=view().querySelector(`[data-w="${CSS.escape(window._wrdNew)}"]`);window._wrdNew=null;if(b){b.classList.add('fresh');setTimeout(()=>b.scrollIntoView({behavior:'smooth',block:'center'}),300);wearTipMaybe(b)}}}
 
+
+// PAR-32 (Glums 22/12): after « Je le mets ! », Gribouille shows the new thing in the wardrobe, on a first-launch profile
+function wearTipMaybe(b){const x=store.get('devoirs.ftue',null);if(!x||!x.place||typeof guideTip!=='function')return;
+ const seen=store.get('devoirs.guide',null)||[];if(seen.includes('wear'))return;store.set('devoirs.guide',[...seen,'wear']);
+ setTimeout(()=>{if(b.isConnected&&location.hash==='#garderobe')guideTip(wearSay(),'.wpick.fresh','point')},700)}
+function wearSay(){return tt('Le voici ! Touche-le pour le mettre.')}

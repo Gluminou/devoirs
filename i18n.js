@@ -2268,6 +2268,9 @@ window.I18N={
  // PAR-29 choix de la matière
   "Pour bien commencer en {g}":"To get started in {g}",
   "Toutes les matières":"All subjects",
+ // PAR-32 premier objet
+  "Je le mets !":"I'll wear it!",
+  "Le voici ! Touche-le pour le mettre.":"Here it is! Tap it to put it on.",
  },
  zh:{
  "Je suis plus grand que {n}.":"我比{n}大。",
@@ -4506,6 +4509,9 @@ window.I18N={
  // PAR-29 choix de la matière
   "Pour bien commencer en {g}":"{g}的好开始",
   "Toutes les matières":"所有科目",
+ // PAR-32 premier objet
+  "Je le mets !":"我要戴上！",
+  "Le voici ! Touche-le pour le mettre.":"在这里！点一下就能穿戴上。",
  }
 };
 // Place names by geo.js id (4.82): [name, with its article, « of » form, plural verb (1), capital]. French comes from
