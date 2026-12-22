@@ -842,6 +842,14 @@ body:has(.alb){padding-bottom:0}
 .reveal .sheet::before{content:'';position:absolute;left:22%;right:22%;bottom:6%;height:12%;border-radius:50%;background:radial-gradient(rgba(0,0,0,.35),transparent 70%)}
 .reveal .sheet .peel{position:absolute;left:12%;top:4%;width:76%;height:86%;transform-origin:85% 85%;animation:peelwig .25s ease-in-out .3s 2,peeloff .35s ease-in calc(var(--c) - .3s) forwards}
 @keyframes peelwig{50%{transform:rotate(-6deg) skewX(-4deg)}}
+/* JEU-09: the envelope (new look): it shakes, opens at .65 s, the sticker rises out of its pocket, then sticks */
+.reveal .envl{position:absolute;left:50%;bottom:2%;width:60%;aspect-ratio:377/384;transform:translateX(-50%);animation:chest-pop .4s cubic-bezier(.3,1.6,.5,1) both,box-away .45s ease-in calc(var(--c) + .2s) forwards}
+.reveal .envl::before{content:'';position:absolute;left:18%;right:18%;bottom:-3%;height:9%;border-radius:50%;background:radial-gradient(rgba(0,0,0,.3),transparent 70%)}
+.reveal .envl img{position:absolute;left:0;bottom:0;width:100%;height:auto}.reveal .envl .env-c{animation:peelwig .25s ease-in-out .3s 2,envgone 0s linear .65s forwards}
+.reveal .envl .env-o,.reveal .envl .env-p{opacity:0;animation:envshow 0s linear .65s forwards}
+.reveal .envl .env-s{position:absolute;left:23%;width:54%;top:34%;aspect-ratio:1;opacity:0;transform:translateY(35%);animation:envshow 0s linear .65s forwards,envrise .4s cubic-bezier(.3,1.4,.5,1) .7s forwards,envgone .15s linear calc(var(--c) - .05s) forwards}
+.reveal .envl .env-s svg,.reveal .envl .env-s img{width:100%;height:100%}
+@keyframes envshow{to{opacity:1}}@keyframes envgone{to{opacity:0}}@keyframes envrise{to{transform:translateY(-62%)}}
 @keyframes peeloff{to{transform:translateY(-60%) rotate(-25deg) scale(.6);opacity:0}}
 .reveal .prize.stkprize{width:62%;height:76%;filter:none;animation:stickin .55s cubic-bezier(.2,1.6,.4,1) var(--c) forwards,float 2.4s ease-in-out calc(var(--c) + .6s) infinite}
 @keyframes stickin{0%{opacity:1;transform:translate(-50%,-90%) scale(.4) rotate(-30deg)}60%{opacity:1;transform:translate(-50%,-50%) scale(1.15,.9) rotate(4deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}}
