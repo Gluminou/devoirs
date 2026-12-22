@@ -131,7 +131,8 @@ const played = [];
 if (!only || only === 'lecture') for (const lang of ['fr-FR', 'en-GB', 'zh-CN']) {
   const ids = await p.evaluate(lang => LECT.exIds(lang), lang);
   if (!ids.length) bad.push(`Lecture ${lang} : la liste des exercices est vide`);
-  await set({ ['devoirs.lvl.lecture.' + lang]: 20 });
+  // JEU-60: the questions stop at the end of the child's class; a CE2 child plays these levels
+  await set({ ['devoirs.lvl.lecture.' + lang]: 20, 'devoirs.grade': 'CE2' });
   for (const id of ids) {
     await set({ [`devoirs.lect.${lang}.${id}`]: 12 });
     await open('#lecture/exercice/' + encodeURIComponent(lang + '|' + id), `Lecture ${lang} « ${id} »`); await play(`Lecture ${lang} « ${id} »`); played.push(`lecture ${lang} ${id}`);
@@ -141,9 +142,9 @@ if (!only || only === 'lecture') for (const lang of ['fr-FR', 'en-GB', 'zh-CN'])
 // Maths: every theme the page knows, then Tests at a few levels
 if (!only || only === 'maths') {
   const ex = await p.evaluate(() => exList().map(e => e.id));
-  await set({ 'devoirs.lvl.maths': 30 });
+  await set({ 'devoirs.lvl.maths': 30, 'devoirs.grade': 'CE2' });
   for (const id of ex) { await open('#maths/exercice/' + id, `Maths « ${id} »`); await play(`Maths « ${id} »`); played.push('maths ' + id); }
-  for (const L of [0, 11, 23, 40]) { await set({ 'devoirs.lvl.maths': L }); await fight('#maths/test', `Test de maths niveau ${L}`); played.push('test maths ' + L); }
+  for (const L of [0, 11, 23, 40]) { await set({ 'devoirs.lvl.maths': L, 'devoirs.grade': 'CE2' }); await fight('#maths/test', `Test de maths niveau ${L}`); played.push('test maths ' + L); }
 }
 // a Test in each other subject of the content
 if (!only || only === 'tests') {
