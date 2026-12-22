@@ -2088,7 +2088,7 @@ window.I18N={
   "Les monstres des nombres":"The number monsters",
   "Les langues de l'orthographe et de la lecture":"Spelling and reading languages",
   "Les langues de l'orthographe":"Spelling languages",
-  "Voici ton premier combat d'orthographe {lang} ! Réponds comme tu peux, je suis avec toi.":"Here is your first spelling fight {lang}! Answer as best you can, I am with you.",
+  "Voici ton premier combat d'orthographe {lang} ! Réponds comme tu peux, je suis avec toi.":"Here is your first {lang} spelling fight! Answer as best you can, I'm right here with you.",
   "Orthographe":"Spelling",
   "Orthographe : test":"Spelling: test",
   "l'atelier de calligraphie":"the calligraphy workshop",
