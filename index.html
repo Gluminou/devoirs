@@ -3182,7 +3182,10 @@ function exResult(cat,id,ok,n,step,last,label){const good=ok/n>=.8,cd=cdAfter(ca
 const CD_MIN=.7,CD_MAX=3;
 const cdKey=(cat,lang)=>'devoirs.cd.'+cat+(lang?'.'+lang:'');
 const cdSub=(cat,id)=>cat==='dictee'?id:cat==='lecture'?String(id).split('|')[0]:'';
-function cdOf(cat,lang){const c=store.get(cdKey(cat,lang),null);return c&&c.L===level(cat,lang)&&Array.isArray(c.ex)&&c.ex.some(e=>!e.ok)?c:null}
+// an exercise that no longer opens (CON-63: « familles de mots » left the Lecture) counts as done: the monster never
+// stays asleep on an exercise she cannot do
+const cdGone=(cat,e)=>!e.ok&&(cat!=='lecture'||!!window.LECT)&&!cdRoute(cat,e.id);
+function cdOf(cat,lang){const c=store.get(cdKey(cat,lang),null);return c&&c.L===level(cat,lang)&&Array.isArray(c.ex)&&c.ex.some(e=>!e.ok&&!cdGone(cat,e))?c:null}
 function cdPending(cat,id){const c=cdOf(cat,cdSub(cat,id));return !!c&&c.ex.some(e=>e.id===id&&!e.ok)}
 function cdStart(b){const cnt={},seen=[];(b.wrong||[]).forEach(id=>{if(!(id in cnt))seen.push(id);cnt[id]=(cnt[id]||0)+1});
  const ids=seen.filter(id=>cdRoute(b.cat,id)).sort((x,y)=>cnt[y]-cnt[x]).slice(0,CD_MAX);if(!ids.length)return null;
@@ -3197,7 +3200,7 @@ function cdLabel(cat,id){if(cat==='maths'){const e=exList().find(x=>x.type===id)
  if(cat==='lecture'){const [l,e]=String(id).split('|');return window.LECT?LECT.exLabel(l,e):['📖',e]}
  return[LANGS[id].flag,langTitle(id)]}
 function cdList(cat,c){return `<div class="list cdlist">${c.ex.map(e=>{const [ic,t]=cdLabel(cat,e.id);
-  return `<button class="item ex${e.ok?' cdok':''}" data-go="${cdRoute(cat,e.id)}"><span class="ic">${e.ok?'✅':ic}</span><span class="tx"><b>${esc(t)}</b><small>${e.ok?tt('Réussi !'):tt('À faire : 7 bonnes réponses sur 10')}</small></span></button>`}).join('')}</div>`}
+  const ok=e.ok||cdGone(cat,e);return `<button class="item ex${ok?' cdok':''}" data-go="${cdRoute(cat,e.id)}"><span class="ic">${ok?'✅':ic}</span><span class="tx"><b>${esc(t)}</b><small>${ok?tt('Réussi !'):tt('À faire : 7 bonnes réponses sur 10')}</small></span></button>`}).join('')}</div>`}
 // after an exercise: one more done for the sleeping monster, or not yet
 function cdAfter(cat,id,ok,n){if(!cdPending(cat,id))return '';const sub=cdSub(cat,id),c=cdOf(cat,sub);
  if(ok/n<CD_MIN)return `<p class="lvlmove down">😴 ${tt('Le monstre dort encore : il faut au moins 7 bonnes réponses sur 10. Tu y es presque !')}</p>`;
