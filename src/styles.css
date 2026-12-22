@@ -1433,3 +1433,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 
 /* TEC-24: the test space (?essai) always says so, top centre, never in the way of a tap */
 .essai-tag{position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:2147483647;pointer-events:none;background:#F2B705;color:#1F2A44;font:700 13px/1 var(--body);padding:5px 10px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+/* PAR-29: the three advised subjects of the first fight, then « Toutes les matières » */
+.fpickw .pickadv{margin:0 0 8px}
+.fpickw .pickmore{justify-content:center;margin-top:14px}
+.fpickw .pickrest{margin-top:14px}

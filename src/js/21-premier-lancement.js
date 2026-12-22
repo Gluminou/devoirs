@@ -129,9 +129,9 @@ function ftueChild(el){const n=childName();
 const ftuePicking=()=>!!store.get('devoirs.ftuepick',false)&&!ftueNeeded();
 // PAR-15 (Glums 2026-12-21): Gribouille at the TOP of this screen, big and first, then the tiles (more room under the title)
 function homePick(){document.body.classList.add('nocorner');const t=window._pickSay||G_SAY.pick;window._pickSay=null;
- view().innerHTML=`<div class="fpickg">${guideHTML(t,'cheer',t===G_SAY.pick?G_SAY.pick:G_SAY.tour)}</div><div class="fpickw">${actTiles()}</div>`;
+ view().innerHTML=`<div class="fpickg">${guideHTML(t,'cheer',t===G_SAY.pick?G_SAY.pick:G_SAY.tour)}</div><div class="fpickw">${pickTiles()}</div>`;
  fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);guideWire(view());
- view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));const acts=document.querySelector('.tiles.acts');if(acts)acts.classList.add('fpulse');
+ view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));pickWire(view());const acts=document.querySelector('.tiles.acts');if(acts)acts.classList.add('fpulse');
  setTimeout(()=>{if(ftuePicking()&&(!location.hash||location.hash==='#'))gSpeak(t===G_SAY.pick?G_SAY.pick:G_SAY.tour)},G_IN)}
 // the end of her very first fight (the trial fight, or a Lecture Test which has none): the guided visit of home is next
 function ftueFirstFightDone(){if(!store.get('devoirs.ftuepick',false))return;store.set('devoirs.ftuepick',null);store.set('devoirs.ftuehome',1)}

@@ -2254,6 +2254,9 @@ window.I18N={
   "la tornade":"tornado",
   "la pluie de cœurs":"heart shower",
   "les points d'exclamation":"exclamation marks",
+ // PAR-29 choix de la matière
+  "Pour bien commencer en {g}":"To get started in {g}",
+  "Toutes les matières":"All subjects",
  },
  zh:{
  "Je suis plus grand que {n}.":"我比{n}大。",
@@ -4478,6 +4481,9 @@ window.I18N={
   "la tornade":"龙卷风",
   "la pluie de cœurs":"爱心雨",
   "les points d'exclamation":"感叹号",
+ // PAR-29 choix de la matière
+  "Pour bien commencer en {g}":"{g}的好开始",
+  "Toutes les matières":"所有科目",
  }
 };
 // Place names by geo.js id (4.82): [name, with its article, « of » form, plural verb (1), capital]. French comes from
