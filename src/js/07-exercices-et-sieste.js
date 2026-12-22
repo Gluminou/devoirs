@@ -26,9 +26,14 @@ const cdSub=(cat,id)=>cat==='dictee'?id:cat==='lecture'?String(id).split('|')[0]
 // stays asleep on an exercise she cannot do
 const cdGone=(cat,e)=>!e.ok&&(cat!=='lecture'||!!window.LECT)&&!cdRoute(cat,e.id);
 function cdOf(cat,lang){const c=store.get(cdKey(cat,lang),null);return c&&c.L===level(cat,lang)&&Array.isArray(c.ex)&&c.ex.some(e=>!e.ok&&!cdGone(cat,e))?c:null}
+// PAR-34 (Glums 22/12, FTUE redesign for new customers): the first defeat in a subject, on a profile made by the first
+// launch, is followed by ONE short exercise (the notion she missed most), not up to CD_MAX: a small training, then the
+// rematch. Each subject once (its first lost Test, counted in devoirs.tests, where this defeat is already written).
+function cdMax(b){const f=store.get('devoirs.ftue',null);if(!f||!f.place)return CD_MAX;
+ const lost=store.get(TKEY,[]).filter(t=>t.a===b.cat&&!t.win&&(t.lang||'')===(b.lang||'')).length;return lost<=1?1:CD_MAX}
 function cdPending(cat,id){const c=cdOf(cat,cdSub(cat,id));return !!c&&c.ex.some(e=>e.id===id&&!e.ok)}
 function cdStart(b){const cnt={},seen=[];(b.wrong||[]).forEach(id=>{if(!(id in cnt))seen.push(id);cnt[id]=(cnt[id]||0)+1});
- const ids=seen.filter(id=>cdRoute(b.cat,id)).sort((x,y)=>cnt[y]-cnt[x]).slice(0,CD_MAX);if(!ids.length)return null;
+ const ids=seen.filter(id=>cdRoute(b.cat,id)).sort((x,y)=>cnt[y]-cnt[x]).slice(0,cdMax(b));if(!ids.length)return null;
  const c={L:b.L,d:today(),ex:ids.map(id=>({id,ok:false}))};store.set(cdKey(b.cat,b.lang),c);return c}
 // where an exercise of the cooldown list opens, and how it is called
 function cdRoute(cat,id){if(cat==='maths'){const e=exList().find(x=>x.type===id);return e?'#maths/exercice/'+encodeURIComponent(e.id):''}
