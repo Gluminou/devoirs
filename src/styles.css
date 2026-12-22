@@ -1452,3 +1452,6 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fpickw .pickadv{margin:0 0 8px}
 .fpickw .pickmore{justify-content:center;margin-top:14px}
 .fpickw .pickrest{margin-top:14px}
+
+/* PAR-36: the first adventure, Espace parents */
+.pfirst{margin-bottom:10px}.pfirst .pdig small{display:block;margin-top:4px}
