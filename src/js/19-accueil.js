@@ -9,9 +9,12 @@ function lastUnlocks(cats,kinds){const T=store.get(TKEY,[]),out=[];
 // Every home box keeps its title on one line and its text on one line, all boxes with the same sizes (Glums):
 // start big and go down a pixel at a time until nothing is cut.
 function fitHome(){const v=view(),T=[...v.querySelectorAll('.tiles.acts .tile b,.tiles.coll .tile b')],S=[...v.querySelectorAll('.tiles.acts .tile small,.tiles.coll .tile small')];if(!T.length)return;
- const fit=(els,k,max,min)=>{let z=max;v.style.setProperty(k,z+'px');while(z>min&&els.some(e=>e.scrollWidth>e.clientWidth+.5))v.style.setProperty(k,(--z)+'px')};
+ const fit=(els,k,max,min)=>{let z=max;v.style.setProperty(k,z+'px');
+  // the first measure gives nearly the right size at once (each try lays the page out again: slow on an iPad)
+  const r=Math.min(1,...els.filter(e=>e.scrollWidth>e.clientWidth+.5).map(e=>e.clientWidth/e.scrollWidth));if(r<1)v.style.setProperty(k,(z=Math.max(min,Math.min(max-1,Math.floor(max*r)+1)))+'px');
+  while(z>min&&els.some(e=>e.scrollWidth>e.clientWidth+.5))v.style.setProperty(k,(--z)+'px')};
  fit(T,'--tb',26,12);fit(S,'--ts',17,10)}
-window.addEventListener('resize',()=>{clearTimeout(fitHome._t);fitHome._t=setTimeout(fitHome,120)});
+window.addEventListener('resize',()=>{clearTimeout(fitHome._t);fitHome._t=setTimeout(()=>{fitHome();if(homePages().length)homeTo(homePg,true)},120)});
 // Under her character, six tiles (Glums 4.45): Moi, Ma garde-robe, Mes familiers, Mon bestiaire, Mes thèmes,
 // Mes stickers, each with a few pictures of what she has; 3 columns on a large screen, 2 on a phone.
 function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),allP=cats.reduce((t,c)=>t+(PETS[c]||[]).length,0),nm=heroName(),made=!!store.get('devoirs.avatar',null);
@@ -81,32 +84,47 @@ function actTiles(noTitle){const T=shown().map(k=>[k,...SECTIONS[k]]);return `${
 /* Backlog JEU-16 (Glums' choice E, 2026-12-21): the greeting, then her character big and still in the middle (touching
    her opens Mon personnage), then two tabs « Mes activités » / « Mes trésors » over pages that slide sideways: the
    activities (3 columns on the iPad, 2 on a phone), then the eight collection tiles, all the same size (ART-11: 4
-   columns on the iPad; on a phone two pages of 4). Under the pages a big round yellow arrow that nudges, and dots.
+   columns on the iPad; on a phone two pages of 4). Under the pages a small round yellow arrow that nudges, and dots.
    In landscape, her character on the left and the pages on the right. The page she was on is kept while the app is
    open (back from the wardrobe, she is still on her treasures). Espace parents unchanged, at the bottom. */
 const HARROW='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18 H26 V8 L44 24 L26 40 V30 H8 Z" fill="#fff" stroke="#2A2340" stroke-width="4" stroke-linejoin="round"/></svg>';
 let homePg=0;
 // the pages actually shown (2 on a large screen, 3 on a phone) and a way to slide to one of them, for the guided tour
 const homePages=()=>[...view().querySelectorAll('.hpage')].filter(x=>x.offsetParent);
-function homeTo(i,instant){const tr=view().querySelector('.htrack');if(!tr)return;const P=homePages();i=Math.max(0,Math.min(P.length-1,i));homePg=i;
- tr.scrollTo({left:P[i]?P[i].offsetLeft-tr.offsetLeft:0,behavior:instant?'instant':'smooth'});homeMarks(i)}
+// JEU-22 (Glums 2026-12-22: « il y a du délai dans le passage des pages »): the pages are one strip moved by a CSS
+// transform, no longer a native scroll, whose snap was slow and lit the tab only once everything had stopped. The tab
+// and the dots change at once, the strip follows the finger and settles in 0.2 s (.hrail in styles.css).
+function homeTo(i,instant){const rl=view().querySelector('.hrail');if(!rl)return;const P=homePages();i=Math.max(0,Math.min(P.length-1,i));homePg=i;
+ rl.classList.toggle('now',!!instant);rl.style.setProperty('--pg',i);rl.style.setProperty('--dx','0px');P.forEach((p,k)=>{p.inert=k!==i});homeMarks(i)}
+// a sideways drag on the pages; an up and down one still scrolls the screen (touch-action:pan-y)
+function homeSwipe(tr){const rl=tr.querySelector('.hrail');let d=null,eat=false,wheelT=0;
+ tr.addEventListener('pointerdown',e=>{eat=false;if(e.isPrimary&&!e.button)d={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,on:false,dx:0}});
+ tr.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
+  if(!d.on){if(Math.abs(dx)<8||Math.abs(dx)<=Math.abs(dy))return;d.on=true;d.x+=Math.sign(dx)*8;tr.setPointerCapture(d.id);rl.classList.add('now')}
+  d.dx=e.clientX-d.x;const end=d.dx>0?homePg===0:homePg===homePages().length-1;rl.style.setProperty('--dx',(end?d.dx/4:d.dx)+'px')});
+ const up=e=>{if(!d||e.pointerId!==d.id)return;const {on,dx,t}=d;d=null;if(!on)return;eat=true;setTimeout(()=>{eat=false},50);
+  const far=Math.abs(dx)>tr.clientWidth*.25||(Math.abs(dx)>24&&Math.abs(dx)/Math.max(1,e.timeStamp-t)>.3);
+  homeTo(homePg+(e.type==='pointerup'&&far?(dx<0?1:-1):0))};
+ tr.addEventListener('pointerup',up);tr.addEventListener('pointercancel',up);
+ tr.addEventListener('click',e=>{if(eat){eat=false;e.preventDefault();e.stopPropagation()}},true); // the end of a drag is not a tap on a tile
+ tr.addEventListener('dragstart',e=>e.preventDefault());
+ tr.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();if(e.timeStamp-wheelT>400&&Math.abs(e.deltaX)>12)homeTo(homePg+Math.sign(e.deltaX));wheelT=e.timeStamp},{passive:false})}
 function homeMarks(i){const v=view(),n=homePages().length;v.querySelectorAll('.htabs button').forEach((b,k)=>b.setAttribute('aria-pressed',String((k===0)===(i===0))));
  v.querySelectorAll('.hdots span').forEach((d,k)=>d.classList.toggle('on',k===i));const r=v.querySelector('.hgo.r'),l=v.querySelector('.hgo.l');if(r)r.classList.toggle('off',i>=n-1);if(l)l.classList.toggle('off',i===0)}
 function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  if(ftuePicking())return homePick(); // first launch, backlog PAR-08: until her first fight, only the activities
  const made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||childName(),coll=collTiles();
- view().innerHTML=`<div class="hwrap"><div class="hhero">${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small></p>`:''}${famChip()}
- <button class="moihero" data-go="#perso" aria-label="${esc(nm||tt('Mon personnage'))}"><span class="mhav mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="0 10 160 150"')}</span></button></div>
+ view().innerHTML=`<div class="hwrap"><div class="hgreet">${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small></p>`:''}${famChip()}</div>
+ <div class="hhero"><button class="moihero" data-go="#perso" aria-label="${esc(nm||tt('Mon personnage'))}"><span class="mhav mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="0 10 160 150"')}</span></button></div>
  <div class="hpanel"><div class="htabs"><button data-pg="0"><span class="ti">⚔️</span>${tt('Mes activités')}</button><button data-pg="1"><span class="ti">🎒</span>${tt('Mes trésors')}</button></div>
-  <div class="htrack"><section class="hpage">${actTiles(true)}</section><section class="hpage hp2">${coll}</section><section class="hpage hp3">${coll}</section></div>
+  <div class="htrack"><div class="hrail"><section class="hpage">${actTiles(true)}</section><section class="hpage hp2">${coll}</section><section class="hpage hp3">${coll}</section></div></div>
   <div class="hnav"><button class="hgo l" aria-label="${tt('Page précédente')}">${HARROW}</button><div class="hdots"><span></span><span></span><span class="d3"></span></div><button class="hgo r" aria-label="${tt('Page suivante')}">${HARROW}</button></div></div></div>
  <details class="results adult" id="suivihome"${store.get(SUIVI_K(),false)&&pgateOk()?' open':''}><summary><h2>👨‍👩‍👧 ${tt('Espace parents')}</h2><span class="fold">▾</span></summary>
   ${parentsPanel()}</div></details>`;
  fitBoxes(view());fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
- {const v=view(),tr=v.querySelector('.htrack'),cur=()=>{const P=homePages(),x=tr.scrollLeft;let best=0;P.forEach((p,k)=>{if(Math.abs(p.offsetLeft-tr.offsetLeft-x)<Math.abs(P[best].offsetLeft-tr.offsetLeft-x))best=k});return best};
-  tr.addEventListener('scroll',()=>{clearTimeout(tr._t);tr._t=setTimeout(()=>{homePg=cur();homeMarks(homePg)},60)},{passive:true});
+ {const v=view();homeSwipe(v.querySelector('.htrack'));
   v.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{sfx('pop');homeTo(+b.dataset.pg)});
-  v.querySelector('.hgo.r').onclick=()=>{sfx('pop');homeTo(cur()+1)};v.querySelector('.hgo.l').onclick=()=>{sfx('pop');homeTo(cur()-1)};
+  v.querySelector('.hgo.r').onclick=()=>{sfx('pop');homeTo(homePg+1)};v.querySelector('.hgo.l').onclick=()=>{sfx('pop');homeTo(homePg-1)};
   homeTo(Math.min(homePg,homePages().length-1),true)}
  view().querySelectorAll('[data-wake]').forEach(b=>b.onclick=()=>{store.set(b.dataset.wake,null);home()});
  view().querySelectorAll('[data-psort]').forEach(b=>b.onclick=()=>{store.set('devoirs-local.psort',b.dataset.psort);home()});
