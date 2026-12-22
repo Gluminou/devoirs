@@ -38,7 +38,7 @@ function ftueClose(){const el=$('ftue');if(el){el.classList.add('out');setTimeou
 const guideHTML=(text,pose='wave',say)=>`<div class="guide g-${pose}" data-say="${esc(say||text)}"><img class="gimg" src="${GUIDE.img(pose)}" onerror="this.onerror=null;this.src=GUIDE.img('wave')" alt=""${esc(GUIDE.name)}" draggable="false"><div class="gbub">${esc(text).replace(/\n/g,'<br>')}</div></div>`;
 function guideWire(el){el.querySelectorAll('.guide').forEach(g=>{const i=g.querySelector('.gimg');if(i)i.onclick=()=>{sfx('pop');i.classList.remove('gtalk');void i.offsetWidth;i.classList.add('gtalk');gSpeak(g.dataset.say)}})}
 const gSpeak=t=>speak(t,UI_VOICE,.9);
-const G_SAY={hi:tt("Bonjour ! Je suis {g}, un monstre malin. Un grand peut-il m'aider à préparer le jeu ?",{g:GUIDE.name}),
+const G_SAY={hi:tt("Bonjour ! Je suis {g}, un monstre malin. Est-ce qu'un grand peut m'aider à préparer le jeu ?",{g:GUIDE.name}),
  hand:tt("Merci ! Maintenant, passe l'iPad à ton enfant."),
  child:tt('Salut ! Je suis {g}, un monstre malin. Les autres monstres adorent les questions difficiles. Ensemble, on va tous les battre !',{g:GUIDE.name}),
  make:tt("Crée ton personnage : c'est toi qui vas combattre les monstres !"),

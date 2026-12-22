@@ -386,7 +386,7 @@ const FR_SOUS=frStep('sous');
 // « il » or « elle » is, what a word means) and include a documentary text, a recipe and the rules of a game.
 const FR_TEXTS_SRC=`## Le hé·ri·sson
 Le hé·ri·sson est un pe·ti[t] a·ni·mal. Il a des pi·quan[ts] sur le do[s]. La nui[t], il cher·ch[e] des vers et des in·sec·t[es]. L'hi·ver, il dor[t] sous les feuill[es].
-? Que mange le hérisson ? | des vers et des in·sec·t[es] | du pain | de l'her·b[e] | des fleur[s]
+? Qu'est-ce que mange le hérisson ? | des vers et des in·sec·t[es] | du pain | de l'her·b[e] | des fleur[s]
 ? Où dort le hérisson l'hiver ? | sous les feuill[es] | dans un li[t] | sur un mur | dans l'eau
 ? Dans le texte, « il », c'est qui ? | le hé·ri·sson | le ver | la nui[t] | l'in·sec·t[e]
 ## La sa·la·d[e] de frui[ts]
@@ -396,13 +396,13 @@ Pour fai·r[e] u·ne sa·la·d[e] de frui[ts], il fau[t] u·ne pomm[e], u·ne ba
 ? Ce texte, c'est… | u·ne re·cett[e] | u·ne chan·son | u·ne let·tr[e] | un con·t[e]
 ## Le jeu du lou[p]
 Un en·fan[t] est le lou[p]. Il comp·t[e] jus·qu'à dix. Les au·tr[es] en·fan[ts] cour[ent] se ca·ch[er]. Le lou[p] les cher·ch[e]. S'il tou·ch[e] un en·fan[t], c'est lui le lou[p] !
-? Que fait le loup en premier ? | il comp·t[e] jus·qu'à dix | il se ca·ch[e] | il dor[t] | il man·g[e]
-? Que font les autres enfants ? | ils se ca·ch[ent] | ils comp·t[ent] | ils dor·m[ent] | ils chan·t[ent]
+? Qu'est-ce que le loup fait en premier ? | il comp·t[e] jus·qu'à dix | il se ca·ch[e] | il dor[t] | il man·g[e]
+? Qu'est-ce que font les autres enfants ? | ils se ca·ch[ent] | ils comp·t[ent] | ils dor·m[ent] | ils chan·t[ent]
 ? Ce texte, c'est… | la rè·gl[e] d'un jeu | u·ne re·cett[e] | u·ne chan·son | u·ne let·tr[e]
 ## Le pa·ra·pluie
 Il pleu[t]. Lo·la prend son pa·ra·pluie et ses bo·tt[es]. Dans la ru[e], el·le sau·t[e] dans les fla·qu[es]. Ma·mi[e] ri[t] : « Tu es tou·t[e] mouill·é[e] ! »
 ? Quel temps fait-il ? | il pleu[t] | il fai[t] chau[d] | il y a du so·leil | il nei·g[e]
-? Pourquoi Lola est-elle mouillée ? | el·le a sau·té dans les fla·qu[es] | el·le a pris un bain | el·le a bu de l'eau | el·le a dor·mi
+? Pourquoi est-ce que Lola est mouillée ? | el·le a sau·té dans les fla·qu[es] | el·le a pris un bain | el·le a bu de l'eau | el·le a dor·mi
 ? Dans le texte, « elle », c'est qui ? | Lo·la | Ma·mi[e] | la ru[e] | la fla·qu[e]
 ## Le gâ·teau d'A·mi·n[e]
 Pa·pa a fai[t] un gâ·teau pour l'an·ni·ver·sai·r[e] d'A·mi·n[e]. Il y a six bou·gi[es] sur le gâ·teau. A·mi·n[e] souf·fl[e] tou·t[es] les bou·gi[es] d'un cou[p]. Tou[t] le mon·d[e] ap·plau·di[t].
@@ -414,19 +414,19 @@ Lé·o a un cha·peau mi·nus·cul[e]. Il est si pe·ti[t] qu'il ne va que sur l
 ? Qui porte le chapeau ? | cha[t] | lou[p] | che·val | vach[e]
 ## La pou·l[e]
 La pou·l[e] vi[t] à la fer·m[e]. El·le pon[d] des œu[fs]. Le ma·tin, le fer·mier lui don·n[e] du grain. Les pou·ssin[s] sui·v[ent] leur ma·man : el·le les pro·tè·g[e].
-? Que pond la poule ? | des œu[fs] | du lai[t] | du pain | du miel
+? Qu'est-ce que pond la poule ? | des œu[fs] | du lai[t] | du pain | du miel
 ? Qui donne du grain le matin ? | le fer·mier | la pou·l[e] | le pou·ssin | la vach[e]
 ? « Elle les protège » : « elle », c'est qui ? | la pou·l[e] | la fer·m[e] | le fer·mier | le pou·ssin
 ## Le cha[t] et le ra[t]
 Lo·la a un cha[t]. Le cha[t] est sur le li[t]. Il a vu un ra[t]. Le ra[t] a fui sur l'î·l[e]. Le cha[t] va sur le vé·lo.
 ? Qui a un chat ? | Lo·la | A·mi·n[e] | Ma·mi[e] | Ju·li[e]
-? Qu'a vu le chat ? | ra[t] | lou[p] | che·val | vach[e]
+? Qu'est-ce que le chat a vu ? | ra[t] | lou[p] | che·val | vach[e]
 ? Où va le rat ? | îl[e] | li[t] | vé·lo | mur
 ## Le pi·rat[e]
 Le pi·rat[e] a u·ne é·pé[e]. Il va sur l'î·l[e]. Sur l'î·l[e], il y a u·ne tor·tu[e]. La tor·tu[e] a u·ne fleur. Le pi·rat[e] ri[t].
 ? Qui a une épée ? | pi·rat[e] | fé[e] | pa·pa | tor·tu[e]
 ? Où va le pirate ? | îl[e] | li[t] | vé·lo | mur
-? Qu'a la tortue ? | fleur | tu·lip[e] | frit[e] | o·liv[e]
+? Qu'est-ce que la tortue a ? | fleur | tu·lip[e] | frit[e] | o·liv[e]
 ## Le bé·bé
 Pa·pa la·v[e] le bé·bé. Le bé·bé a un bol. Dans le bol, il y a du ri[z]. Le bé·bé jou[e] a·vec u·ne bull[e]. La bull[e] vol[e] sur l'ar·br[e]. Le bé·bé ri[t].
 ? Qui lave le bébé ? | pa·pa | ma·mi[e] | pi·rat[e] | fé[e]
@@ -434,9 +434,9 @@ Pa·pa la·v[e] le bé·bé. Le bé·bé a un bol. Dans le bol, il y a du ri[z].
 ? Où vole la bulle ? | ar·br[e] | li[t] | îl[e] | vé·lo
 ## La lu·n[e]
 C'est la nui[t]. Lo·la est dans le li[t] a·vec le nou·nour[s]. Ma·mi[e] li[t] un li·vr[e] à Lo·la. Lo·la a vu la lu·n[e]. Pui[s] Lo·la dor[t].
-? Avec qui Lola est-elle dans le lit ? | nou·nour[s] | cha[t] | poul[e] | ro·bo[t]
-? Que lit Mamie ? | un li·vr[e] | u·ne ro·b[e] | un bol | u·ne tar·t[e]
-? Qu'a vu Lola ? | lun[e] | fleur | ar·br[e] | é·pé[e]
+? Avec qui est-ce que Lola est dans le lit ? | nou·nour[s] | cha[t] | poul[e] | ro·bo[t]
+? Qu'est-ce que Mamie lit ? | un li·vr[e] | u·ne ro·b[e] | un bol | u·ne tar·t[e]
+? Qu'est-ce que Lola a vu ? | lun[e] | fleur | ar·br[e] | é·pé[e]
 ## Les fruits
 Ma·mi[e] a u·ne pomm[e], u·ne ba·nan[e] et u·ne to·mat[e]. A·mi·n[e] a·dor[e] la ba·nan[e]. Lo·la a·dor[e] la pomm[e]. La to·mat[e] est pour pa·pa.
 ? Qu'adore Amine ? | ba·nan[e] | pomm[e] | to·mat[e] | o·liv[e]
@@ -444,48 +444,48 @@ Ma·mi[e] a u·ne pomm[e], u·ne ba·nan[e] et u·ne to·mat[e]. A·mi·n[e] a·
 ? Qu'adore Lola ? | pomm[e] | ba·nan[e] | to·mat[e] | tart[e]
 ## L'ours et la sou·ri[s]
 L'ours a u·ne tass[e] de soup[e]. Il a·dor[e] la soup[e]. U·ne sou·ri[s] a vu la tass[e]. La sou·ri[s] va dans la soup[e] ! L'ours ri[t] : « Sors de là, pe·ti·t[e] sou·ri[s] ! »
-? Qu'a l'ours ? | tass[e] | bol | os | a·na·nas
+? Qu'est-ce que l'ours a ? | tass[e] | bol | os | a·na·nas
 ? Où va la souris ? | soup[e] | bus | sty·lo | a·na·nas
-? Que dit l'ours ? | Sors de là | Va dor·mir | Lis un li·vr[e] | Va dans le bus
+? Qu'est-ce que l'ours dit ? | Sors de là | Va dor·mir | Lis un li·vr[e] | Va dans le bus
 ## Le bus
 Le bus est là. Pa·pa est le pi·lo·t[e] du bus. Dans le bus, il y a Lo·la, A·mi·n[e] et Ju·li[e]. Ju·li[e] a un sty·lo. A·mi·n[e] a sa pomm[e]. Le bus rou·l[e] vi·t[e].
 ? Qui est le pilote du bus ? | pa·pa | Lo·la | Ju·li[e] | A·mi·n[e]
-? Qu'a Julie ? | sty·lo | pomm[e] | loup[e] | pil[e]
-? Qu'a Amine ? | pomm[e] | sty·lo | ba·nan[e] | tart[e]
+? Qu'est-ce que Julie a ? | sty·lo | pomm[e] | loup[e] | pil[e]
+? Qu'est-ce qu'Amine a ? | pomm[e] | sty·lo | ba·nan[e] | tart[e]
 ## Le ca·nar[d] et le cro·co·dil[e]
 Le ca·nar[d] est sur le lac. Un cro·co·dil[e] ar·ri·v[e] sur le lac. Le ca·nar[d] a peur. Il va vi·t[e] sur la ri·v[e]. Le cro·co·dil[e] a ra·té le ca·nar[d] !
 ? Où est le canard au début ? | sur le lac | sur le li[t] | dans le bus | sur le mur
 ? Qui arrive sur le lac ? | un cro·co·dil[e] | un cha[t] | un koa·la | un lou[p]
-? Que ressent le canard ? | Il a peur. | Il ri[t]. | Il dor[t]. | Il li[t].
+? Qu'est-ce que le canard ressent ? | Il a peur. | Il ri[t]. | Il dor[t]. | Il li[t].
 ## Ta·ti[e] et le ti·gr[e]
 Ta·ti[e] a u·ne gui·tar[e]. Elle jou[e] dans la cour. Un ti·gr[e] ar·ri·v[e]. Il a·dor[e] la mu·si·qu[e]. Le ti·gr[e] dor[t] à cô·té de Ta·ti[e].
-? Qu'a Tatie ? | gui·tar[e] | vi·o·lon | trom·pett[e] | tam·bour
+? Qu'est-ce que Tatie a ? | gui·tar[e] | vi·o·lon | trom·pett[e] | tam·bour
 ? Qui arrive ? | ti·gr[e] | li·on | che·val | lou[p]
-? Que fait le tigre à la fin ? | Il dor[t]. | Il ri[t]. | Il li[t]. | Il a fui.
+? Qu'est-ce que le tigre fait à la fin ? | Il dor[t]. | Il ri[t]. | Il li[t]. | Il a fui.
 ## La ten·t[e]
 Pa·pa a u·ne ten·t[e]. Il la plan·t[e] dans le pré. La nui[t], Lo·la en·ten[d] un brui[t]. C'est un pan·da ! Il a un ru·ban dans la patt[e]. Le pan·da dan·s[e] a·vec Lo·la.
-? Qu'a papa ? | ten·t[e] | tam·bour | di·a·man[t] | kan·gou·rou
+? Qu'est-ce que papa a ? | ten·t[e] | tam·bour | di·a·man[t] | kan·gou·rou
 ? Qui est là dans la nuit ? | pan·da | kan·gou·rou | li·on | ti·gr[e]
 ? Où est le ruban ? | dans la patt[e] du pan·da | sur la ten·t[e] | dans le li[t] | sur le mur
 ## Le dra·gon à la cam·pa·gn[e]
 À la cam·pa·gn[e], il y a un mou·ton, un co·chon et un dra·gon ! Le dra·gon a un bal·lon rond. Le co·chon mon·t[e] sur le bal·lon. Boum ! Le bal·lon é·cla·t[e].
-? Qu'a le dragon ? | bal·lon | bon·bon | me·lon | sa·von
+? Qu'est-ce que le dragon a ? | bal·lon | bon·bon | me·lon | sa·von
 ? Qui monte sur le ballon ? | co·chon | mou·ton | dra·gon | li·on
-? Que fait le ballon à la fin ? | Il é·cla·t[e]. | Il vol[e]. | Il roul[e]. | Il dor[t].
+? Qu'est-ce que le ballon fait à la fin ? | Il é·cla·t[e]. | Il vol[e]. | Il roul[e]. | Il dor[t].
 ## Le la·pin a faim
 Le la·pin a faim. Il trou·v[e] du pain sous le sa·pin. Un pou·ssin ar·ri·v[e]. Le pou·ssin a faim. Le la·pin don·n[e] un bout de pain à son a·mi le pou·ssin.
 ? Qui trouve du pain ? | la·pin | pin·gouin | li·on | ti·gr[e]
 ? Où est le pain ? | sa·pin | train | li[t] | pon[t]
-? À qui le lapin donne-t-il du pain ? | pou·ssin | pin·gouin | ca·nar[d] | poul[e]
+? À qui est-ce que le lapin donne du pain ? | pou·ssin | pin·gouin | ca·nar[d] | poul[e]
 ## Le roi et son poi·sson
 Le roi a un poi·sson dans un bo·cal. Le soir, le roi re·gar·d[e] les é·toil[es]. Le poi·sson, lui, re·gar·d[e] le roi.
-? Qu'a le roi dans un bocal ? | poi·sson | é·toil[e] | poir[e] | mi·roir
-? Que regarde le roi le soir ? | é·toil[e] | poir[e] | lun[e] | mi·roir
+? Qu'est-ce que le roi a dans un bocal ? | poi·sson | é·toil[e] | poir[e] | mi·roir
+? Qu'est-ce que le roi regarde le soir ? | é·toil[e] | poir[e] | lun[e] | mi·roir
 ? Qui a un poisson ? | roi | bé·bé | la·pin | pi·rat[e]
 ## Le ca·deau d'A·mi·n[e]
 C'est le jour d'A·mi·n[e]. Pa·pa a un ca·deau pour lui. Dans le ca·deau, il y a un di·no·sau·r[e] ! Ma·mi[e] a un gâ·teau au cho·co·lat. A·mi·n[e] sau·t[e] de joi[e].
 ? Qu'y a-t-il dans le cadeau ? | di·no·sau·r[e] | as·tro·nau·t[e] | oi·seau | au·to
-? Qu'a Mamie ? | gâ·teau | ca·deau | man·teau | dra·peau
+? Qu'est-ce que Mamie a ? | gâ·teau | ca·deau | man·teau | dra·peau
 ? Pour qui est le cadeau ? | A·mi·n[e] | Lo·la | pa·pa | Ma·mi[e]
 ## La fê·t[e] de la rei·n[e]
 La rei·n[e] fai[t] u·ne fê·t[e] dans sa mai·son. Les a·mi[s] ar·ri·v[ent]. Il y a des crê·p[es] et des frai·s[es]. Un zè·br[e] dan·s[e] a·vec la rei·n[e]. Mais u·ne a·rai·gné[e] est sur la chai·s[e] ! Tout le mon·d[e] cri[e].
@@ -494,34 +494,34 @@ La rei·n[e] fai[t] u·ne fê·t[e] dans sa mai·son. Les a·mi[s] ar·ri·v[ent
 ? Où est l'araignée ? | chai·s[e] | mai·son | ba·lai | li[t]
 ## Le lai[t] du cha[t]
 Lé·o a du lai[t]. Il rem·pli[t] un bol pour son cha[t]. Le cha[t] boi[t] tout le lai[t]. Pui[s] il dor[t] sur la chai·s[e].
-? Qu'a Léo ? | lai[t] | ju[s] | soup[e] | frai·s[e]
+? Qu'est-ce que Léo a ? | lai[t] | ju[s] | soup[e] | frai·s[e]
 ? Pour qui est le bol ? | cha[t] | chien | la·pin | poi·sson
 ? Où dort le chat ? | chai·s[e] | li[t] | ba·lai | fau·teuil
 ## À la mer
 Lé·o est à la mer a·vec Ma·mi[e]. Ma·mi[e] a ses lu·nett[es] et un li·vr[e]. Lé·o fai[t] un châ·teau de sa·bl[e]. Un cra·b[e] mon·t[e] sur le châ·teau. Lé·o ri[t] et jou[e] de la trom·pett[e].
 ? Où est Léo ? | à la mer | à l'é·col[e] | dans le bus | dans la mai·son
-? Qu'a Mamie ? | lu·nett[es] | chau·ssett[e] | é·chell[e] | trom·pett[e]
+? Qu'est-ce que Mamie a ? | lu·nett[es] | chau·ssett[e] | é·chell[e] | trom·pett[e]
 ? Qui monte sur le château ? | cra·b[e] | ser·pen[t] | tor·tu[e] | ca·nar[d]
 ## Le lé·zar[d] qui chan·t[e]
 Ni·na veu[t] ra·mer sur le lac. Pa·pa et Ni·na mon·t[ent] dans la bar·qu[e]. Sur un ro·cher, il y a un lé·zar[d]. Le lé·zar[d] a·dor[e] chan·ter. Pa·pa et Ni·na chan·t[ent] a·vec lui.
 ? Que veut faire Nina ? | ra·mer | dan·ser | dor·mir | li·r[e]
 ? Qui est sur le rocher ? | lé·zar[d] | ca·nar[d] | tor·tu[e] | cra·b[e]
-? Que fait le lézard ? | Il chan·t[e]. | Il ram[e]. | Il dan·s[e]. | Il dor[t].
+? Qu'est-ce que fait le lézard ? | Il chan·t[e]. | Il ram[e]. | Il dan·s[e]. | Il dor[t].
 ## Le dau·phin et l'é·lé·phan[t]
 Un é·lé·phan[t] est au bor[d] de la mer. Un dau·phin sau·t[e] dans l'eau. « Bon·jour ! » di[t] le dau·phin. L'é·lé·phan[t] a·rro·s[e] son a·mi a·vec sa trom·p[e]. Un hé·ron les re·gar·d[e]. Les a·mi[s] ri[ent].
 ? Qui saute dans l'eau ? | dau·phin | é·lé·phan[t] | ba·lei·n[e] | poi·sson
-? Avec quoi l'éléphant arrose-t-il son ami ? | sa trom·p[e] | sa patt[e] | un seau | un bol
+? Avec quoi est-ce que l'éléphant arrose son ami ? | sa trom·p[e] | sa patt[e] | un seau | un bol
 ? Qui les regarde ? | un hé·ron | un ca·nar[d] | un lé·zar[d] | un ra[t]
 ## Au cir·qu[e]
 Ce soir, Lo·la va au cir·qu[e] a·vec Ta·ti[e]. Un gar·çon jon·gl[e] a·vec trois ci·tron[s]. U·ne dan·seu·s[e] fai[t] le tour de la pist[e]. Pen·dan[t] le spec·ta·cl[e], Lo·la a u·ne gla·c[e] à la ce·ri·s[e].
 ? Où va Lola ? | au cir·qu[e] | à la mer | à l'é·col[e] | dans la fo·rê[t]
-? Avec quoi le garçon jongle-t-il ? | ci·tron | ce·ri·s[e] | gla·çon | o·ran·g[e]
+? Avec quoi est-ce que le garçon jongle ? | ci·tron | ce·ri·s[e] | gla·çon | o·ran·g[e]
 ? Quelle glace a Lola ? | à la ce·ri·s[e] | au ci·tron | à la frai·s[e] | au cho·co·lat
 ## La gi·raf[e] a froi[d]
 Il nei·g[e]. La gi·raf[e] a froi[d]. Elle a un lon[g] cou. Elle met u·ne é·char·p[e]. Sur son nez, il y a un flo·con de nei·g[e]. Pui[s] elle man·g[e] du fro·ma·g[e] et u·ne o·ran·g[e].
 ? Quel temps fait-il ? | Il nei·g[e]. | Il pleu[t]. | Il fai[t] chau[d]. | Il y a du ven[t].
-? Que met la girafe ? | u·ne é·char·p[e] | un man·teau | des lu·nett[es] | u·ne ro·b[e]
-? Que mange la girafe avec le fromage ? | o·ran·g[e] | ci·tron | pomm[e] | ce·ri·s[e]
+? Qu'est-ce que la girafe met ? | u·ne é·char·p[e] | un man·teau | des lu·nett[es] | u·ne ro·b[e]
+? Qu'est-ce que la girafe mange avec le fromage ? | o·ran·g[e] | ci·tron | pomm[e] | ce·ri·s[e]
 ## Le chien du ma·gi·cien
 Le ma·gi·cien a un chien. Un jour, il di[t] un mot ma·gi·qu[e]. Le chien vol[e] dans le ciel ! Il pa·ss[e] à cô·té d'un a·vion. Le pi·lot[e] n'en re·vien[t] pas. À la fin, le chien a·tte·rri[t] dans un pa·nier.
 ? Qui a un chien ? | ma·gi·cien | pom·pier | pi·rat[e] | roi
@@ -529,29 +529,29 @@ Le ma·gi·cien a un chien. Un jour, il di[t] un mot ma·gi·qu[e]. Le chien vol
 ? Où atterrit le chien ? | pa·nier | ca·mion | a·vion | li[t]
 ## Le ta·xi de Pa·pi
 Pa·pi est chau·ffeur de ta·xi. Un jour, un ti·gr[e] mon·t[e] dans le ta·xi a·vec un sa·xo·phon[e]. « Au cir·qu[e], s'il vous plaî[t] ! » Pen·dan[t] le tra·je[t], le ti·gr[e] jou[e] du sa·xo·phon[e]. Pa·pi a·dor[e] !
-? Que conduit Papi ? | ta·xi | bus | ca·mion | train
+? Qu'est-ce que Papi conduit ? | ta·xi | bus | ca·mion | train
 ? Qui monte dans le taxi ? | ti·gr[e] | li·on | zè·br[e] | é·lé·phan[t]
 ? De quoi joue le tigre ? | sa·xo·phon[e] | trom·pett[e] | gui·tar[e] | vi·o·lon
 ## La po·tion de la sor·ciè·r[e]
 La sor·ciè·r[e] pré·pa·r[e] u·ne po·tion. Elle met u·ne patt[e] de cra·pau[d], u·ne plu·m[e] de hi·bou et u·ne ca·rott[e]. At·ten·tion ! La po·tion fai[t] des bull[es]. La sor·ciè·r[e] boi[t] la po·tion. Et voi·là la sor·ciè·r[e] chan·gé[e] en la·pin !
-? Que prépare la sorcière ? | po·tion | soup[e] | gâ·teau | crê·p[e]
+? Qu'est-ce que la sorcière prépare ? | po·tion | soup[e] | gâ·teau | crê·p[e]
 ? Quel légume met-elle ? | ca·rott[e] | to·mat[e] | chou | bro·co·li
-? En quoi la sorcière est-elle changée ? | la·pin | cha[t] | gre·nouill[e] | sou·ri[s]
+? En quoi est-ce que la sorcière est changée ? | la·pin | cha[t] | gre·nouill[e] | sou·ri[s]
 ## Le ré·veil
 Le ré·veil son·n[e]. Le so·leil est dé·jà là. Lo·la ou·vr[e] un œil, pui[s] deux. Pa·pa est dans le fau·teuil. Lo·la pren[d] un cra·yon et de·ssi·n[e] un é·cu·reuil.
 ? Qu'est-ce qui sonne ? | ré·veil | so·leil | cloch[e] | trom·pett[e]
 ? Où est papa ? | fau·teuil | chai·s[e] | li[t] | mai·son
-? Que dessine Lola ? | é·cu·reuil | la·pin | oi·seau | cha[t]
+? Qu'est-ce que Lola dessine ? | é·cu·reuil | la·pin | oi·seau | cha[t]
 ## La che·nill[e]
 Dans le jar·din de Ma·mi[e], il y a u·ne gro·ss[e] ci·trouill[e]. Sur u·ne feuill[e], u·ne che·nill[e] man·g[e] sans a·rrê[t]. Un jour, elle dor[t] dans un co·con. Pui[s] elle sor[t] : c'est un pa·pi·llon !
 ? Qu'y a-t-il dans le jardin de Mamie ? | ci·trouill[e] | to·mat[e] | ca·rott[e] | chou
 ? Qui mange sur une feuille ? | che·nill[e] | a·beill[e] | four·mi | gre·nouill[e]
-? Que devient la chenille ? | pa·pi·llon | a·beill[e] | mouch[e] | oi·seau
+? Qu'est-ce que devient la chenille ? | pa·pi·llon | a·beill[e] | mouch[e] | oi·seau
 ## La mé·daill[e] de Ni·na
 Au·jour·d'hui, c'est la cour·s[e] de l'é·col[e]. Ni·na a sa bou·teill[e] d'eau. Ni·na cour[t] vi·t[e], com·m[e] u·ne a·beill[e]. Elle a·rri·v[e] la pre·miè·r[e] ! Elle ga·gn[e] u·ne mé·daill[e]. Pa·pa est si con·ten[t] qu'il a les o·reill[es] tou·t[es] rou·g[es].
-? Que gagne Nina ? | mé·daill[e] | bou·teill[e] | ca·deau | di·a·man[t]
-? Qu'a Nina avant la course ? | bou·teill[e] | mé·daill[e] | bal·lon | sac
-? Comment Nina arrive-t-elle ? | la pre·miè·r[e] | la der·niè·r[e] | en re·tar[d] | a·vec Pa·pa
+? Qu'est-ce que Nina gagne ? | mé·daill[e] | bou·teill[e] | ca·deau | di·a·man[t]
+? Qu'est-ce que Nina a avant la course ? | bou·teill[e] | mé·daill[e] | bal·lon | sac
+? Comment est-ce que Nina arrive ? | la pre·miè·r[e] | la der·niè·r[e] | en re·tar[d] | a·vec Pa·pa
 ## Le train de Lé·o
 Lé·o a un pe·ti[t] train a·vec trois wa·gon[s]. Dans le pre·mier wa·gon, il y a un ki·wi. Dans le deu·xiè·m[e], il y a un ours en pe·luch[e]. Dans le der·nier, il y a un pin·gouin. Le train fai[t] le tour du sa·lon. Tchou tchou !
 ? Combien de wagons a le train ? | trois | deux | qua·tr[e] | un
@@ -564,9 +564,9 @@ Di·man·ch[e], Lo·la, Pa·pa et Ma·man von[t] pi·que-ni·quer dans la fo·r�
 ? Qui prend une fraise ? | é·cu·reuil | oi·seau | la·pin | sou·ri[s]
 ## Le dra·gon en·rhu·mé
 Il é·tai[t] u·ne foi[s] un dra·gon qui a·vai[t] le r[h]u·m[e]. Quand il é·ter·nu·ai[t], il cra·chai[t] du feu. Les a·ni·mau[x] a·vai[ent] peur. U·ne pe·ti·t[e] fill[e] lui a ap·por·té du lai[t] chau[d] a·vec du miel. Le dra·gon l'a bu d'un cou[p]. Le len·de·main, il é·tai[t] gué·ri. Il a re·mer·cié la fill[e] a·vec un gran[d] sou·ri·r[e].
-? Qu'a le dragon ? | le r[h]u·m[e] | soif | mal au ven·tr[e] | som·meil
+? Qu'est-ce que le dragon a ? | le r[h]u·m[e] | soif | mal au ven·tr[e] | som·meil
 ? Qui aide le dragon ? | fill[e] | roi | ma·gi·cien | pom·pier
-? Que boit le dragon ? | du lai[t] chau[d] | de la soup[e] | du ju[s] | de l'eau`;
+? Qu'est-ce que le dragon boit ? | du lai[t] chau[d] | de la soup[e] | du ju[s] | de l'eau`;
 const FRW=new Map(FR_WORDS.map(w=>[w.p.toLowerCase(),w]));
 const wordOf=a=>FRW.get(plainW(a).toLowerCase());
 // a sentence ends after . ! ? (or after a closing » that follows them), when the next one starts with a capital or «
