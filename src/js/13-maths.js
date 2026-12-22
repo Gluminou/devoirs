@@ -334,7 +334,8 @@ Object.assign(GEN,{
 // purses, whole hours on the clock and the moments of the day, copying a figure on a grid, aligned points. Drawn in code.
 // They fit in the CP levels that had room (3 new things per level at most): no new level, no new monster or sticker.
 const MOTIF=['🔴','🔵','🟡','🟢','🟣','🟠','⭐','🔺','❤️','🟦'];
-const fives=(e,n)=>Array.from({length:Math.ceil(n/5)},(_,j)=>e.repeat(Math.min(5,n-5*j))).join(' ');
+const fives=(e,n)=>Array.from({length:Math.ceil(n/5)},(_,j)=>e.repeat(Math.min(5,n-5*j))).join(' '),
+ fivesPic=(e,n)=>`<span class="coll" aria-label="${n}">${Array.from({length:Math.ceil(n/5)},(_,j)=>`<span>${e.repeat(Math.min(5,n-5*j))}</span>`).join('')}</span>`;
 const MOMENTS=()=>[[7,tt('Léa prend son petit-déjeuner avant l’école.'),tt('7 heures du matin')],[12,tt('Léa mange à la cantine.'),tt('midi')],
  [16,tt('Léa goûte en sortant de l’école.'),tt('4 heures de l’après-midi')],[20,tt('Léa se couche.'),tt('8 heures du soir')],[3,tt('Tout le monde dort, il fait nuit noire.'),tt('3 heures du matin')]];
 const METRE_OBJ=()=>[['✏️',tt('un crayon'),0],['🥄',tt('une cuillère'),0],['📕',tt('un livre'),0],['🧸',tt('un ourson en peluche'),0],['🖍️',tt('une craie'),0],
@@ -347,11 +348,11 @@ const segSet=P=>P.slice(1).map((p,i)=>[String(P[i]),String(p)].sort().join('>'))
 const col3=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])===0;
 Object.assign(GEN,{
  collection:(m)=>{const e=pick(EMO),n=rnd(3,Math.max(4,m)),opts=[n,...shuffle([n-2,n-1,n+1,n+2].filter(x=>x>=1)).slice(0,3)],txt=tt('Quelle boîte a exactement {n} objets ?',{n});
-  return{html:pbq(txt)+`<div class="bignum">${n}</div>`,say:txt,choices:shuffle(opts.map(x=>fives(e,x))),a:fives(e,n),k:'c'+e+n,l:tt('Fais une collection'),calc:['',n,''],
+  return{html:pbq(txt)+`<div class="bignum">${n}</div>`,say:txt,choices:shuffle(opts.map(x=>fives(e,x))),pics:Object.fromEntries(opts.map(x=>[fives(e,x),fivesPic(e,x)])),a:fives(e,n),k:'c'+e+n,l:tt('Fais une collection'),calc:['',n,''],
    why:tt('Compte un par un, en touchant chaque objet : la bonne boîte en a {n}. Les paquets de 5 aident à compter vite.',{n})}},
  motifs:(m,lo=0)=>{const hard=m>=2&&(lo>=1||Math.random()<.5),sy=shuffle(MOTIF).slice(0,3),unit=pick(hard?[[0,1,2],[0,0,1,1],[0,1,1,2]]:[[0,1],[0,0,1],[0,1,1]]).map(j=>sy[j]);
   const len=unit.length*3,seq=Array.from({length:len},(_,j)=>unit[j%unit.length]),pos=hard?rnd(unit.length,len-2):len-1,ans=seq[pos],txt=tt('Quel dessin va à la place du point d’interrogation ?');
-  return{html:pbq(txt)+`<div class="motif" aria-hidden="true">${seq.map((x,j)=>`<span${j===pos?' class="hole"':''}>${j===pos?'?':x}</span>`).join('')}</div>`,say:txt,
+  return{html:pbq(txt)+`<div class="motif" style="--n:${len}" aria-hidden="true">${seq.map((x,j)=>`<span${j===pos?' class="hole"':''}>${j===pos?'?':x}</span>`).join('')}</div>`,say:txt,
    choices:fourOf(ans,[...new Set([...unit,...MOTIF])]),a:ans,k:'m'+seq.join('')+pos,l:tt('Suites et motifs'),calc:['',ans,''],why:tt('Cherche le morceau qui se répète, {u}, puis continue-le jusqu’au point d’interrogation.',{u:unit.join('')})}},
  encadrer:(m,lo=0)=>{const kind=pick(['entre','encadre','range']),top=Math.max(20,m);
   if(kind==='entre'){const a=rnd(Math.max(0,Math.min(lo,top-3)),top-2),b=a+2,txt=tt('Quel nombre est entre {a} et {b} ?',{a,b});
@@ -379,7 +380,7 @@ Object.assign(GEN,{
   return{html:pbq(txt),say:txt,choices:shuffle(R),a:ans,k:'r'+cm,l:tt('Mètres et centimètres'),calc:['',ans,''],why:cm?tt('Un centimètre, c’est tout petit : à peu près la largeur d’un ongle.'):tt('Un mètre, c’est à peu près un grand pas d’adulte, ou la hauteur d’une table et demie.')}},
  bourses:(m)=>{const D=(m>20?[20,10,5,2,1]:[10,5,2,1]),make=()=>{const k=rnd(2,5),c=Array.from({length:k},()=>pick(D));return c.sort((a,b)=>b-a)};
   let A,B,sa,sb;do{A=make();B=make();sa=A.reduce((x,y)=>x+y,0);sb=B.reduce((x,y)=>x+y,0)}while(sa===sb||sa>m||sb>m||(Math.random()<.5&&(A.length>B.length)===(sa>sb)));
-  const ch=[tt('le porte-monnaie rouge'),tt('le porte-monnaie bleu')],ans=ch[sa>sb?0:1],txt=tt('Quel porte-monnaie contient le plus d’argent ?'),pm=(c,cl)=>`<div class="pm ${cl}">${c.map(v=>`<span class="${v>=5?'bill b'+v:'coin c'+v}">${money(v)}</span>`).join('')}</div>`;
+  const ch=[tt('le rouge|porte-monnaie'),tt('le bleu|porte-monnaie')],ans=ch[sa>sb?0:1],txt=tt('Quel porte-monnaie contient le plus d’argent ?'),pm=(c,cl)=>`<div class="pm ${cl}">${c.map(v=>`<span class="${v>=5?'bill b'+v:'coin c'+v}">${money(v)}</span>`).join('')}</div>`;
   return{html:pbq(txt)+`<div class="purses">${pm(A,'red')}${pm(B,'blue')}</div>`,say:txt,choices:ch,a:ans,k:'b'+A.join('.')+'/'+B.join('.'),l:tt('Comparer deux porte-monnaie'),calc:['',ans,''],
    why:tt('Le rouge : {a} = {sa}. Le bleu : {b} = {sb}. Compte la valeur, pas le nombre de pièces.',{a:A.map(money).join(' + '),sa:money(sa),b:B.map(money).join(' + '),sb:money(sb)})}},
  horloge:(m,lo=0)=>{const f=m>=2&&(lo>=1||Math.random()<.5)?2:1;
@@ -390,19 +391,23 @@ Object.assign(GEN,{
   const M=MOMENTS(),x=pick(M),txt=x[1]+' '+tt('Quelle heure est-il ?');
   return{html:pbq(txt),say:txt,choices:fourOf(x[2],M.map(y=>y[2])),a:x[2],k:'j'+x[0],l:tt('Les moments de la journée'),calc:['',x[2],''],
    why:tt('Le matin, on se lève et on va à l’école ; à midi, on déjeune ; l’après-midi, on goûte ; le soir, on se couche ; la nuit, on dort.')}},
- quadrillage:()=>{let pts;do{pts=[[rnd(0,2),rnd(0,2)]];for(let j=0;j<rnd(3,4);j++){const [x,y]=pts[pts.length-1],d=pick([[1,0],[0,1],[-1,0],[0,-1],[1,1],[2,0],[0,2]]);pts.push([x+d[0],y+d[1]])}}
-    while(pts.some(([x,y])=>x<0||y<0||x>4||y>4)||new Set(pts.map(String)).size<pts.length||segSet(pts)===segSet(pts.map(([x,y])=>[4-x,y])));
-  const j=rnd(1,pts.length-1),bad=pts.map((p,i)=>i===j?[p[0]+(p[0]<4?1:-1),p[1]]:p),mir=pts.map(([x,y])=>[4-x,y]),ids=['1','2','3'],figs=shuffle([pts,bad,mir]),pics={};
+ quadrillage:()=>{let pts,bad=null;const mirror=P=>P.map(([x,y])=>[4-x,y]);
+  while(!bad){do{pts=[[rnd(0,2),rnd(0,2)]];for(let j=0;j<rnd(3,4);j++){const [x,y]=pts[pts.length-1],d=pick([[1,0],[0,1],[-1,0],[0,-1],[1,1],[2,0],[0,2]]);pts.push([x+d[0],y+d[1]])}}
+   while(pts.some(([x,y])=>x<0||y<0||x>4||y>4)||new Set(pts.map(String)).size<pts.length||segSet(pts)===segSet(mirror(pts)));
+   // the wrong copy: one point moved by one square, still on the grid, and it must look different from the model and its mirror
+   for(let t=0;t<20&&!bad;t++){const j=rnd(1,pts.length-1),dx=pick([1,-1]),b=pts.map((p,i)=>i===j?[p[0]+dx,p[1]]:p);
+    if(!b.some(([x])=>x<0||x>4)&&new Set(b.map(String)).size===b.length&&segSet(b)!==segSet(pts)&&segSet(b)!==segSet(mirror(pts)))bad=b}}
+  const mir=mirror(pts),ids=['1','2','3'],figs=shuffle([pts,bad,mir]),pics={};
   ids.forEach((id,i)=>pics[id]=`<span class="cpy"><b>${id}</b>${gridFig(figs[i],5,'sm')}</span>`);const ans=ids[figs.indexOf(pts)],txt=tt('Quelle copie est exactement comme le modèle ?');
   return{html:pbq(txt)+gridFig(pts),say:txt,choices:ids,pics,a:ans,k:'q'+pts.join('|'),l:tt('Reproduire sur quadrillage'),calc:['',ans,''],
    why:tt('Compte les points, un trait après l’autre : à droite ou à gauche, en haut ou en bas, combien de carreaux. Une seule copie fait exactement le même chemin.')}},
  alignes:()=>{let P,trip;const L='ABCDE';
-  do{const a=[rnd(0,3),rnd(0,3)],v=pick([[1,0],[0,1],[1,1],[1,-1],[2,1],[1,2]]),line=[a,[a[0]+v[0],a[1]+v[1]],[a[0]+2*v[0],a[1]+2*v[1]]];P=[...line,[rnd(0,6),rnd(0,6)],[rnd(0,6),rnd(0,6)]];
+  do{const a=[rnd(0,4),rnd(0,8)],v=pick([[2,0],[0,2],[2,2],[2,-2],[2,1],[1,2],[2,-1]]),line=[a,[a[0]+v[0],a[1]+v[1]],[a[0]+2*v[0],a[1]+2*v[1]]];P=[...line,[rnd(0,8),rnd(0,8)],[rnd(0,8),rnd(0,8)]];
    const all=[];for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)for(let k=j+1;k<5;k++)if(col3(P[i],P[j],P[k]))all.push([i,j,k]);trip=all.length===1?all[0]:null}
-  while(!trip||P.some(([x,y])=>x<0||y<0||x>6||y>6)||new Set(P.map(String)).size<5);
+  while(!trip||P.some(([x,y])=>x<0||y<0||x>8||y>8)||P.some((p,i)=>P.some((q,j)=>j>i&&(p[0]-q[0])**2+(p[1]-q[1])**2<4)));
   const ord=shuffle([0,1,2,3,4]),lab=i=>L[ord.indexOf(i)],name=t=>t.map(lab).sort().join(', '),ans=name(trip),others=[];
   for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)for(let k=j+1;k<5;k++){const n=name([i,j,k]);if(n!==ans)others.push(n)}
-  const s=40,o=24,txt=tt('Quels trois points sont alignés ?'),svg=`<svg class="shape wide" viewBox="0 0 ${o*2+6*s} ${o*2+6*s}" role="img" aria-label="${tt('cinq points')}">${P.map(([x,y],i)=>`<circle cx="${o+x*s}" cy="${o+y*s}" r="7" fill="#2B5CC8"/><text x="${o+x*s+11}" y="${o+y*s-9}" font-size="24" font-weight="700" fill="currentColor" font-family="sans-serif">${lab(i)}</text>`).join('')}</svg>`;
+  const s=34,o=30,txt=tt('Quels trois points sont alignés ?'),svg=`<svg class="alg" viewBox="0 0 ${o*2+8*s} ${o*2+8*s}" role="img" aria-label="${tt('cinq points')}">${P.map(([x,y],i)=>`<circle cx="${o+x*s}" cy="${o+y*s}" r="7" fill="#2B5CC8"/><text x="${o+x*s+11}" y="${o+y*s-9}" font-size="24" font-weight="700" fill="currentColor" font-family="sans-serif">${lab(i)}</text>`).join('')}</svg>`;
   return{html:pbq(txt)+svg,say:txt,choices:fourOf(ans,others),a:ans,k:'a'+P.join('|'),l:tt('Points alignés'),calc:['',ans,''],why:tt('Pose ta règle sur deux points : si le troisième touche aussi la règle, les trois points sont alignés. Ici : {p}.',{p:ans})}}});
 // A band cut in n equal parts, k coloured (fractions).
 function fracSVG(n,k){const w=300/n;return `<svg class="shape wide" viewBox="0 0 320 90" role="img" aria-label="${tt('une bande en {n} parts',{n})}">${Array.from({length:n},(_,j)=>`<rect x="${10+j*w}" y="15" width="${w}" height="60" fill="${j<k?'#F2A900':'#fff'}" stroke="currentColor" stroke-width="3"/>`).join('')}</svg>`}
@@ -494,7 +499,7 @@ function runMaths(E,qs,test,run){if(test&&!run)battleFit(qs.length);
   if(q.money)return drawMoney(q);
   const kp=(q.cmp||q.choices)?null:keypad(d=>{if(locked||typed.length>=5)return;typed+=d;$('ans').textContent=typed},()=>{if(locked)return;typed=typed.slice(0,-1);$('ans').textContent=typed||' '},()=>answer(typed));
   view().innerHTML=`${head(q)}${q.l?`<div class="ql">${esc(q.l)}</div>`:''}${q.html||`<div class="q" id="qq">${esc(q.q)}</div>`}${q.say?`<div class="row"><button class="btn" id="qsay">🔊 ${tt('Écouter')}</button></div>`:''}
-   ${q.choices?`<div class="choices${q.pics?' pics':''}">${q.choices.map(c=>`<button data-c="${esc(c)}"${q.pics?' class="pic"':/^\p{Extended_Pictographic}/u.test(c)?' class="emo"':''}>${q.pics&&q.pics[c]!=null?q.pics[c]:esc(c)}</button>`).join('')}</div>`:q.cmp?`<div class="cmp">${['<','=','>'].map(s=>`<button data-c="${s}">${s}</button>`).join('')}</div>`:'<div class="answer" id="ans">&nbsp;</div>'}
+   ${q.choices?`<div class="choices${q.pics?' pics':''}"${q.pics?` style="--pc:${q.choices.length===3?3:2}"`:''}>${q.choices.map(c=>`<button data-c="${esc(c)}"${q.pics?' class="pic"':/^\p{Extended_Pictographic}/u.test(c)?' class="emo"':''}>${q.pics&&q.pics[c]!=null?q.pics[c]:esc(c)}</button>`).join('')}</div>`:q.cmp?`<div class="cmp">${['<','=','>'].map(s=>`<button data-c="${s}">${s}</button>`).join('')}</div>`:'<div class="answer" id="ans">&nbsp;</div>'}
    <div class="fb" id="fb"></div>${kp?kp.html:''}`;
   if(kp)unwire=kp.wire(view());else view().querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>answer(b.dataset.c));
   if(q.say){voxPre([q.say]);$('qsay').onclick=()=>speak(q.say,UI_VOICE,.8);setTimeout(()=>speak(q.say,UI_VOICE,.8),300)}};
