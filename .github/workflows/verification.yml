@@ -72,6 +72,11 @@ jobs:
       - name: Les thèmes restent en arrière-plan
         run: node tools/check-themes.mjs
 
+      # La taille du personnage sur l'accueil est verrouillée (Glums, 22 décembre 2026, JEU-26) : une part fixe de la
+      # hauteur de l'écran par format (paysage, portrait, téléphone), quels que soient le thème et le nombre de matières.
+      - name: Le personnage garde sa taille sur l'accueil
+        run: node tools/check-accueil.mjs
+
       # « Rejouer le premier lancement » (Glums, 20 décembre 2026) : le profil d'essai ne touche jamais
       # à la progression de Chloé, et le premier lancement ne se joue que pour un profil neuf.
       - name: Le profil d'essai ne touche pas à sa progression

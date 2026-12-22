@@ -1,0 +1,73 @@
+// Backlog JEU-26 (Glums, 22 December 2026): on the home page her character's size is LOCKED per format, after it went
+// from too small to much too big in two versions. This table is what Glums chose; the CSS (--perso, src/styles.css)
+// must give exactly these sizes, whatever the theme, the page (activities or treasures) and the number of subjects.
+//   perso: height of her frame, share of the screen's height, with a least and a most in px.
+// Also fails when she touches the tiles or leaves the screen, when the page is wider than the screen, or when an iPad
+// or a computer has to scroll to see the whole home. To change a size on purpose: ask Glums, then change both.
+//   node tools/check-accueil.mjs
+import { chromium } from 'playwright';
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+
+const root = resolve(new URL('..', import.meta.url).pathname);
+const url = pathToFileURL(resolve(root, 'index.html')).href;
+const FORMATS = {
+  paysage: { perso: 0.50, min: 300, max: 560, fits: true },
+  portrait: { perso: 0.41, min: 380, max: 560, fits: true },
+  'téléphone': { perso: 0.26, min: 180, max: 240 },
+};
+const SCREENS = [
+  ['iPad mini', 1133, 744, 'paysage'], ['iPad 9,7 pouces', 1024, 768, 'paysage'], ['iPad 11 pouces', 1180, 820, 'paysage'],
+  ['iPad 13 pouces', 1366, 1024, 'paysage'], ['ordinateur portable', 1440, 780, 'paysage'], ['ordinateur', 1920, 1080, 'paysage'],
+  ['iPad mini', 744, 1133, 'portrait'], ['iPad 9,7 pouces', 768, 1024, 'portrait'], ['iPad 11 pouces', 820, 1180, 'portrait'],
+  ['iPad 13 pouces', 1024, 1366, 'portrait'],
+  ['petit téléphone', 375, 667, 'téléphone'], ['téléphone', 390, 844, 'téléphone'], ['grand téléphone', 430, 932, 'téléphone'],
+];
+// the real content is private (devoirs-data): the names of the subjects are enough to draw the home page
+const SEED = {
+  'devoirs-content': JSON.stringify({ sections: ['dictee', 'lecture', 'maths', 'geo', 'science'], dictee: { langs: ['fr-FR'] }, science: { questions: [] }, geo: {} }),
+  'devoirs.name': '"Chloé"', 'devoirs.avatar': '{"hair":"queue"}', 'devoirs.tests': '[]',
+  'devoirs.ftue': JSON.stringify({ done: '2026-12-20', was: 'profil existant' }),
+};
+const bad = [], b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+
+async function check([name, w, h, format]) {
+  const F = FORMATS[format], ctx = await b.newContext({ viewport: { width: w, height: h } });
+  await ctx.addInitScript(s => { for (const k in s) localStorage.setItem(k, s[k]); }, SEED);
+  const p = await ctx.newPage();
+  p.on('pageerror', e => bad.push(`${name}: ${e}`));
+  await p.goto(url);
+  await p.waitForTimeout(300);
+  const seen = await p.evaluate(async () => {
+    const out = [], R = s => document.querySelector(s).getBoundingClientRect();
+    document.querySelectorAll('.as-lock').forEach(e => e.remove());
+    for (const theme of [false, { cat: 'maths', i: 0 }]) for (const subjects of [5, 8]) for (const page of [0, 1]) {
+      store.set('devoirs.theme', theme); applyTheme(); homePg = page; home();
+      const g = document.querySelector('.tiles.acts');
+      while (g.querySelectorAll('.tile').length > subjects) g.querySelector('.tile:last-child').remove();
+      while (g.querySelectorAll('.tile').length < subjects) g.appendChild(g.querySelector('.tile').cloneNode(true));
+      fitHome();
+      const c = R('.moihero .mhav svg'), t = R('.htabs'), n = R('.hnav'), ground = document.querySelector('#tframe .ground');
+      out.push({ what: `${theme ? 'theme' : 'no theme'}, ${subjects} subjects, page ${page + 1}`, height: c.height,
+        over: Math.min(c.bottom - t.top, c.right - t.left), out: c.left < -1 || c.top < 0,
+        wide: document.documentElement.scrollWidth - innerWidth,
+        low: n.bottom - innerHeight + (ground ? ground.getBoundingClientRect().height : 0) });
+    }
+    return out;
+  });
+  const want = Math.min(F.max, Math.max(F.min, F.perso * h));
+  for (const s of seen) {
+    const at = `${name} ${w}x${h} (${format}), ${s.what}`;
+    if (Math.abs(s.height - want) > 3) bad.push(`${at}: her frame is ${Math.round(s.height)} px high, the locked size is ${Math.round(want)} px`);
+    if (s.over > 2) bad.push(`${at}: she covers the tiles by ${Math.round(s.over)} px`);
+    if (s.out) bad.push(`${at}: she leaves the screen`);
+    if (s.wide > 0) bad.push(`${at}: the page is ${s.wide} px wider than the screen`);
+    if (F.fits && s.low > 0) bad.push(`${at}: the arrow and the dots are ${Math.round(s.low)} px below the screen`);
+  }
+  await ctx.close();
+  return seen.length;
+}
+const n = (await Promise.all(SCREENS.map(check))).reduce((a, x) => a + x, 0);
+await b.close();
+if (bad.length) { console.error('Home page, her locked size (Glums):\n  - ' + bad.join('\n  - ')); process.exit(1); }
+console.log(`Home page: her character keeps her locked size on ${SCREENS.length} screens (${n} cases: themes, pages, 5 and 8 subjects).`);

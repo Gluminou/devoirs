@@ -1138,7 +1138,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
    pages that slide sideways, a small round yellow arrow that nudges and page dots under them. */
 .hhero{text-align:center}
 .hgreet .hello{text-align:left}
-.hhero .moihero{display:block;margin:0 auto;width:min(100%,520px)}
+.hhero .moihero{display:block;margin:0 auto;width:min(100%,calc(var(--perso) * 1.0667))}
 .hhero .moihero .mhav.mascot{width:100%}
 .hpanel{min-width:0}
 .htabs{display:flex;gap:8px;margin:4px 0 12px}
@@ -1168,6 +1168,12 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 /* JEU-23 (Glums 2026-12-22): the home fills the screen down to the sync line. --hav: the height of this block, that is
    the screen less the theme's frame, the title's line and the sync line; her character and the tiles share it. */
 .wrap:has(.hwrap){padding-bottom:0}
+/* JEU-26 (Glums 2026-12-22): HER CHARACTER'S SIZE IS LOCKED HERE, and nowhere else: --perso is the height of her frame,
+   one share of the screen's height per format, with a least and a most. The tiles take what is left, never the reverse.
+   tools/check-accueil.mjs (in the CI) fails when her real size leaves this table: change both together, on purpose. */
+:root{--perso:clamp(180px,26svh,240px)} /* phone */
+@media (min-width:601px){:root{--perso:clamp(380px,41svh,560px)}} /* iPad and computer, upright */
+@media (orientation:landscape) and (min-width:900px){:root{--perso:clamp(300px,50svh,560px)}} /* iPad and computer, on their side */
 .hwrap{--hav:calc(100svh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--band-h) - var(--ground-h) - 128px);
  display:flex;flex-direction:column;min-height:var(--hav)}
 .hpanel{flex:1;display:flex;flex-direction:column}.htrack{flex:1;display:grid}
@@ -1176,29 +1182,28 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .parbtn .ico{width:26px;height:26px}body:has(#chrono:not([hidden])) .parbtn{margin-right:76px}
 @media (min-width:601px){.hpage:not(.hp3){display:grid}.hpage .tiles.acts{grid-auto-rows:minmax(80px,1fr)}
  .hpage .tiles.acts .tile{min-height:80px;padding:6px 16px;gap:4px;justify-content:center}.hpage .tiles.acts .tile .ic{font-size:clamp(38px,calc(var(--row) * .46),104px)}
- .hpage .tiles.coll .tile{padding:6px 12px;gap:4px;justify-content:center}.hpage .tiles.coll .tstk{min-height:var(--cs)}
+ .hpage .tiles.coll .tile{padding:4px 12px;gap:3px;justify-content:center}.hpage .tiles.coll .tstk{min-height:var(--cs)}
  .hpage .tiles.coll .tstk .stk{width:min(var(--cs),calc(33cqw - 3px));height:min(var(--cs),calc(33cqw - 3px))}
  .hpage .tiles.coll .tstk .stk.tw{width:min(calc(var(--cs) * 1.35),calc(50cqw - 4px));height:min(var(--cs),calc(37cqw - 3px))}
+ .hpage .tiles.acts .tile b{font-size:min(var(--tb,22px),max(18px,calc(var(--row) * .27)))}.hpage .tiles.coll .tile b{font-size:min(var(--tb,22px),max(18px,calc(var(--cs) * .5)))}
  .hpage .tiles.acts:not(:has(>.tile:nth-child(3))){max-height:300px}}
-/* upright iPad: she takes what the tiles leave, between 440 and 640 px high */
+/* upright iPad: the tiles take what her locked frame leaves */
 @media (min-width:601px) and (orientation:portrait){.wrap:has(.hwrap){max-width:1100px}
- .hwrap{--hero:clamp(440px,calc(var(--hav) - 480px),640px);--row:calc((var(--hav) - var(--hero) - 180px) / 2);--cs:clamp(40px,calc(var(--row) - 60px),92px)}
- .hwrap:has(.acts>.tile:nth-child(7)){--hero:clamp(390px,calc(var(--hav) - 540px),640px);--row:calc((var(--hav) - var(--hero) - 194px) / 3)}
- .hhero .moihero{width:min(100%,calc(var(--hero) * 1.0667))}}
+ .hwrap{--row:calc((var(--hav) - var(--perso) - 180px) / 2);--cs:clamp(40px,calc(var(--row) - 60px),92px)}
+ .hpage .tiles.acts:has(>.tile:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))}.hpage .tiles.acts:has(>.tile:nth-child(7)) .tile{padding:6px 12px}}
 /* JEU-20 (Glums 2026-12-22): on its side, the iPad's home takes the whole width: the greeting on the title's line, her
-   character as big as the height allows, on up to 57 % of the width, the tiles as tall as her */
+   character on the left in her locked frame, the tiles on all the rest */
 @media (orientation:landscape) and (min-width:900px){
  .wrap:has(.hwrap){max-width:1400px}
- .hwrap{--row:calc((var(--hav) - 144px) / 3);--cs:clamp(40px,calc((var(--hav) - 158px) / 4 - 58px),92px);
-  display:grid;grid-template-columns:minmax(0,min(57%,calc(var(--hav) * 1.0667))) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:20px;align-items:stretch}
+ .hwrap{--row:calc((var(--hav) - 144px) / 3);--cs:clamp(36px,calc((var(--hav) - 158px) / 4 - 58px),92px);
+  display:grid;grid-template-columns:minmax(0,calc(var(--perso) * 1.0667 + 24px)) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:20px;align-items:stretch}
  .hwrap:has(.acts>.tile:nth-child(7)){--row:calc((var(--hav) - 158px) / 4)}
  .hgreet{grid-column:2;margin-top:-66px;min-height:66px;padding:0 130px 12px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
  .hgreet .hello,.hgreet .famchg{margin:0}body:has(#chrono:not([hidden])) .hgreet{padding-right:206px}
  .hhero{grid-column:1;display:grid;align-items:center}
- .hhero .moihero{width:100%}
  .hpanel{grid-column:2}
  .hpage .tiles.acts,.hpage .tiles.coll{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:600px){.hhero .moihero{width:min(100%,235px)}.hp3{display:block}.hdots span.d3{display:block}
+@media (max-width:600px){.hp3{display:block}.hdots span.d3{display:block}
  .hp2 .tiles.coll .tile:nth-child(n+5),.hp3 .tiles.coll .tile:nth-child(-n+4){display:none}
  .hpage .tiles.acts,.hpage .tiles.coll{grid-template-columns:repeat(2,minmax(0,1fr))}.hpage .tiles.acts .tile{min-height:80px;padding:9px 14px}
  .htabs button{font-size:15px}}
