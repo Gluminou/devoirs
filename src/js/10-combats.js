@@ -51,7 +51,7 @@ function runIntro(cat,lang,L,run,resume,extra){const n=monsterName(L,cat,lang),l
   <h2>${tt('Niveau {L} : {name}',{L,name:esc(n)})}</h2><p>${tt("Ton combat n'est pas fini ! {name} a encore {hp} points de vie sur {max}.",{name:esc(n),hp:run.hp,max:run.max})} ${(v=>pl(run.i,0,1)?(left>0?tt('Tu as répondu à {i} questions sur {n}, il en reste {left}.',v):tt('Tu as répondu à {i} questions sur {n}.',v)):(left>0?tt('Tu as répondu à {i} question sur {n}, il en reste {left}.',v):tt('Tu as répondu à {i} question sur {n}.',v)))({i:run.i,n:run.qs.length,left})}</p>
   <div class="hp runhp"><i style="width:${Math.round(100*run.hp/run.max)}%"></i><span>${run.hp} / ${run.max}</span></div>${extra||''}
   <div class="row"><button class="btn main big" id="fight">⚔️ ${tt('Reprendre le combat')}</button></div></div>`;
- setTimeout(()=>{if($('fight'))speak(tt("Ton combat contre {name} n'est pas fini. On le reprend !",{name:n}),UI_VOICE,.9)},300);
+ setTimeout(()=>{if($('fight'))speak(tt("Ton combat n'est pas fini. On le reprend !"),UI_VOICE,.9)},300);
  $('fight').onclick=()=>{const r=runGet(cat,lang);if(!r)return route();r.p=(r.p||0)+1;runSave(r);arenaStart(cat,L,lang);track('test_reprise',{c:cat,l:lang,n:L,p:r.p});resume(r)}}
 function arenaHTML(cat,L,lang){const hits=hitsToWin(L),dmg=5+5*L;battle={cat,L,lang,hits,dmg,max:hits*dmg,hp:hits*dmg,dead:false};
  // the monster's name and life bar across the top, centred; below, her and the monster face to face
@@ -117,10 +117,17 @@ function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;track('deblocage
   ${wear?`<div class="rwear mascot m-party">${wear}</div>`:''}
   <div class="confetti">${Array.from({length:rare?60:24},(_,i)=>`<i style="--x:${(Math.random()*2-1).toFixed(2)};--y:${(Math.random()*-1-.3).toFixed(2)};--r:${Math.round(Math.random()*720)}deg;--d:${(1.7+i%5*.06).toFixed(2)}s;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316'][i%5]}"></i>`).join('')}</div>
   <div class="rbtns">${r.kind==='sticker'||r.kind==='decor'?`<button class="btn main big" id="rtry">Voir mon album</button><button class="btn big" id="rok">Super !</button>`:r.kind==='mini'?`<button class="btn main big" id="rtry">${tt("Jouer !")}</button><button class="btn big" id="rok">${tt("Plus tard")}</button>`:r.kind==='theme'?`<button class="btn main big" id="rtry">Je le garde !</button><button class="btn big" id="rok">Plus tard</button>`:r.kind==='pet'&&!auto?`<button class="btn main big" id="rtry">Il me suit !</button><button class="btn big" id="rok">Plus tard</button>`:`<button class="btn main big" id="rok">Super !</button>`}</div>`;
+ // 4.126 (Glums, backlog JEU-47): she opens it herself. Everything waits on its first frame (the closed chest, box,
+ // envelope, egg…), which wiggles until she touches the screen; one touch, no time limit. The reward is already saved.
+ // The first PRE seconds play (the closed thing comes in), then everything pauses until her touch.
+ // Measured on the animations themselves (a busy iPad starts them late), not with a timer.
+ const PRE=.3;let opened=false,waitT=0;const pauseAt=()=>{if(opened)return;const a=el.getAnimations({subtree:true}).filter(x=>x.effect&&x.effect.target&&x.effect.target.closest&&x.effect.target.closest('.stage'));
+  if(!a.length||Math.max(...a.map(x=>+x.currentTime||0))>=PRE*1000)el.classList.add('wait');else waitT=requestAnimationFrame(pauseAt)};waitT=requestAnimationFrame(pauseAt);el.insertAdjacentHTML('beforeend',`<div class="rtap">${tt('Touche pour ouvrir !')}</div>`);
  document.body.appendChild(el);
  // fit a piece in its box (it is drawn where she wears it)
  requestAnimationFrame(()=>el.querySelectorAll('.itm:not(.pfit)').forEach(sv=>{try{const bb=sv.getBBox(),p=6;sv.setAttribute('viewBox',`${bb.x-p} ${bb.y-p} ${bb.width+2*p} ${bb.height+2*p}`)}catch(e){}}));
- const at=(t,f)=>setTimeout(f,t*1000);
+ const at=(t,f)=>setTimeout(f,Math.max(0,t-PRE)*1000);
+ const open=()=>{if(opened)return;opened=true;cancelAnimationFrame(waitT);el.classList.remove('wait');
  if(r.kind==='item'){[.3,.62,.94].forEach(t=>at(t,()=>sfx('tick')));at(1.25,()=>sfx('open'));at(1.4,()=>sfx('fanfare'))}
  else if(r.kind==='shoes'){[.3,.6].forEach(t=>at(t,()=>sfx('tick')));at(.9,()=>sfx('pop'));[1.2,1.45,1.7,1.95].forEach(t=>at(t,()=>sfx('step')));at(1.5,()=>sfx('fanfare'))}
  else if(r.kind==='robe'){at(.9,()=>sfx('swish'));at(1.3,()=>sfx('fanfare'))}
@@ -136,6 +143,8 @@ function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;track('deblocage
  // a new theme: the whole screen turns into it, live, with its visitor and a big burst; then she keeps it or not
  if(r.kind==='theme')at(T+.2,()=>{if(!el.isConnected)return;window.themePreview={cat,i:r.j};applyTheme();el.classList.add('live');document.documentElement.classList.add('rvlive');
   setTimeout(()=>{themeVisitor(true);themeBurst(innerWidth/2,innerHeight*.35,22)},500);setTimeout(()=>themeBurst(innerWidth*.25,innerHeight*.6,14),1100);setTimeout(()=>themeBurst(innerWidth*.75,innerHeight*.6,14),1500)});
+ };
+ el.addEventListener('pointerup',open);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')open()});el.tabIndex=-1;setTimeout(()=>{try{el.focus({preventScroll:true})}catch(e){}},50);
  const close=()=>{document.documentElement.classList.remove('rvlive');setTimeout(()=>guideNovelty(r.kind),700);if(window.themePreview){window.themePreview=null;applyTheme()}el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);if(window._afterReveal){const f=window._afterReveal;window._afterReveal=null;setTimeout(f,450)}};
  if($('rtry'))$('rtry').onclick=()=>{if(r.kind==='sticker'||r.kind==='decor'){window._afterReveal=null;close();go('#album');return}if(r.kind==='mini'){window._afterReveal=null;close();go('#minijeux/'+MINI[cat].id);return}if(r.kind==='theme'){store.set('devoirs.theme',{cat,i:r.j});track('theme_choisi',{c:cat,i:r.j});applyTheme()}else{store.set('devoirs.pet',{cat,i:r.j});companionCat=undefined;companion(cat)}close()};
  $('rok').onclick=close}

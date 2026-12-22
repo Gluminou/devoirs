@@ -638,7 +638,7 @@ const vocQ=(c,f)=>f==='in'?`Lequel est ${VOC_CAT[c]} ?`:`Lequel n'est pas ${VOC_
 function vocMake(c,f,t,opts){return{c,f,t,opts,Q:vocQ(c,f),fx:vocSay(t,c)}}
 // CON-60 « sens des mots » held back (22/12 03:47): Glums asks whether vocabulary belongs in Lecture (CON-63, to sort).
 // Remove 'mots' from this list to show it again.
-const FR={code:'fr-FR',steps:FR_STEPS,words:FR_WORDS,sp:' ',no:['mots','vocab'],
+const FR={code:'fr-FR',steps:FR_STEPS,words:FR_WORDS,sp:' ',no:['mots','vocab','pinyin'],
  word:x=>sylHTML(x.w),tok:t=>sylHTML(t.t),plain:t=>plainW(t),
  rels:k=>k>=FR_SOUS?['on','under']:['on'],
  sent:(a,rel,b)=>(frDet(a,1)+a.w+' est '+(rel==='on'?'sur':'sous')+' '+frDet(b)+b.w+'.').split(' ').map(t=>({t})),
@@ -832,7 +832,7 @@ const EN_SENT=`0|Sam is sad.|I tap the tin.|Dad and Pam sit.|I sit in a pit.|Tim
 8|The boy has a toy.|I can see a bird in the tree.|The girl has a pie.|My shirt is red.|A mouse is in my house.|The girl has a pink shirt.
 9|The snake is in the cake.|The boy has a toy kite.|I like to ride my bike.|Can you see the whale?`
  .split('\n').flatMap(l=>{const[k,...s]=l.split('|');return s.map(x=>({w:x.split(' ').map(t=>({t})),k:+k,p:x}))});
-const EN={code:'en-GB',steps:EN_STEPS,words:EN_WORDS,sp:' ',no:['texte','vocab','dictee','sons','ecoute','mots','flash'],spell:x=>/^[a-z]+$/.test(x.w)&&x.w.length<=8,
+const EN={code:'en-GB',steps:EN_STEPS,words:EN_WORDS,sp:' ',no:['texte','vocab','dictee','sons','ecoute','mots','flash','pinyin'],spell:x=>/^[a-z]+$/.test(x.w)&&x.w.length<=8,
  word:x=>esc(x.w),tok:t=>esc(t.t),plain:t=>t,
  rels:k=>k>=6?['on','under']:['on'], // under needs er
  sent:(a,rel,b)=>`The ${a.w} is ${rel} the ${b.w}.`.split(' ').map(t=>({t})),
@@ -975,7 +975,8 @@ const EX=[
  {id:'sons',icon:'👂',title:()=>tt('Les sons et les syllabes'),say:()=>tt('Écoute le mot ou la phrase, puis réponds.')},
  {id:'ecoute',icon:'🎧',title:()=>tt('Écoute et comprends'),say:()=>tt('Écoute bien l’histoire ou la phrase, puis réponds.')},
  {id:'mots',icon:'🔎',title:()=>tt('Le sens des mots'),say:()=>tt('Lis la question, puis touche la bonne réponse.')},
- {id:'flash',icon:'⚡',title:()=>tt('Lecture éclair'),say:()=>tt('Le mot va disparaître très vite : lis-le, puis touche son image.')}];
+ {id:'flash',icon:'⚡',title:()=>tt('Lecture éclair'),say:()=>tt('Le mot va disparaître très vite : lis-le, puis touche son image.')},
+ {id:'pinyin',icon:'🎵',title:()=>tt('Le pinyin et les tons'),say:()=>tt('Écoute bien, puis touche le bon pinyin.')}];
 /* ---------- 4.120 (backlog CON-56, CON-57, CON-59, CON-60, CON-61, « pour atteindre 100 % du CP ») ----------
    Five more exercises, French only, all questions with choices: one generic kind of question (q.g) so each new
    exercise is only a maker. A question: Q (shown), say (spoken, the whole question), stem (HTML above the choices),
@@ -990,6 +991,8 @@ const sndKey=w=>String(w).toLowerCase().replace(/qu/g,'k').replace(/c(?=[eéèê
  .replace(/g(?=[eéèêiy])/g,'j').replace(/gu(?=[eéèêi])/g,'g').replace(/ph/g,'f').replace(/eau|au/g,'o').replace(/(ain|ein|aim|im|in)$/,'1')
  .replace(/(en|em|an|am)$/,'2').replace(/(er|ez)$/,'é').replace(/ai|ei|ê/g,'è').replace(/y/g,'i').replace(/ss/g,'s').replace(/h/g,'');
 const sylOf=w=>String(w).replace(/\[[^\]]*\]/g,'').split('·').filter(Boolean);
+// SON-10: the syllables as written, silent letters kept (« zè - bre », not « zè - br »)
+const sylSee=w=>String(w).replace(/[\[\]]/g,'').split('·').filter(Boolean);
 const frWordsPic=()=>FR_WORDS.filter(x=>LW.has(lwKey(x.e)));
 // the sounds asked « where do you hear… »: vowel sounds only, by the graphemes of each syllable
 const SND={a:['a','à','â'],i:['i','î','y'],ou:['ou'],on:['on','om'],u:['u'],'é':['é','er','ez'],o:['o','ô','au','eau']};
@@ -1000,11 +1003,11 @@ GQ.sons={first:()=>true,make(pk){const out=[],W=frWordsPic();
  // how many syllables (1 to 4)
  W.forEach(x=>{const S=sylOf(x.w),n=S.length;if(n<1||n>4)return;const {opts,r}=gOpts(String(n),['1','2','3','4'].filter(v=>v!==String(n)).slice(0,3));
   out.push({key:'syl:'+x.p,Q:'Combien de syllabes entends-tu ?',say:`Combien de syllabes entends-tu dans : ${x.p} ?`,stem:`<div class="lbig lsm">${pe(x.e)}</div>`,
-   opts:opts.map(v=>({h:`<b class="gnum">${v}</b>`,t:v})),r,fix:{h:`${pe(x.e)} ${S.map(esc).join(' - ')} : ${n}`,say:S.join(' - ')}})});
+   opts:opts.map(v=>({h:`<b class="gnum">${v}</b>`,t:v})),r,fix:{h:`${pe(x.e)} ${sylSee(x.w).map(esc).join(' - ')} : ${n}`,say:plainW(x.w)}})});
  // in which syllable is the sound (2 to 4 syllables, the sound in one syllable only)
  W.forEach(x=>{const S=sylOf(x.w);if(S.length<2||S.length>4)return;Object.keys(SND).forEach(s=>{const c=S.map(y=>sndIn(y,s));if(c.reduce((a,b)=>a+b,0)!==1)return;const j=c.findIndex(v=>v);
   out.push({key:'pos:'+x.p+'|'+s,Q:`Où entends-tu le son « ${s} » ? Touche la bonne case.`,say:`Où entends-tu le son ${s} dans : ${x.p} ?`,stem:`<div class="lbig lsm">${pe(x.e)}</div>`,
-   opts:S.map((_,m)=>({h:boxes(S.length,m),t:String(m+1)})),r:j,fix:{h:`${pe(x.e)} ${S.map((y,m)=>m===j?`<b>${esc(y)}</b>`:esc(y)).join(' - ')}`,say:S.join(' - ')}})})});
+   opts:S.map((_,m)=>({h:boxes(S.length,m),t:String(m+1)})),r:j,fix:{h:`${pe(x.e)} ${sylSee(x.w).map((y,m)=>m===j?`<b>${esc(y)}</b>`:esc(y)).join(' - ')}`,say:plainW(x.w)}})})});
  // how many words in a sentence she hears (no apostrophe: « c'est » would be one word or two)
  pk.sentences().filter(x=>!/['’]/.test(x.p)).forEach(x=>{const n=x.p.replace(/[.!?,]/g,'').trim().split(/\s+/).length;if(n<3||n>8)return;
   const {opts,r}=gOpts(String(n),[n-1,n+1,n+2].map(String));
@@ -1388,6 +1391,46 @@ const MON=['Pagelot','Gribouillon','Marque-Pou','Encrinou','Plumichon','Croque-P
  'Trollivre',"Pain d'Épicier",'Grenouillot','Chat Bottard','Pantin Menteur','Grand Méchant Lourd','Licornette',"Génie de l'Encrier",'Tapis Volard','Plumassier','Capitaine Chapitre','Géant Grimoire',
  'Fée Rature','Bouquinosaure','Sphinx Devinette','Kraken des Pages','Roi Grimoire','Dame Dictionnaire','Chimère Conteuse','Phénix Plume',"Golem d'Encre",'Hydre Bavarde','Dragon Bibliothécaire','Empereur des Histoires'];
 // pic (ART-15): the app draws its other emoji with these word drawings when one exists
+/* ---------- CON-41 (一年级 yī niánjí, 汉语拼音 Hànyǔ pīnyīn): Mandarin only ----------
+   She hears a character read by the recorded voice (a character, never pinyin letters, so the voice says the right
+   syllable with its tone) and finds its tone, its first sound (声母 shēngmǔ), its last sound (韵母 yùnmǔ); she also
+   puts a first sound and a last sound together (拼读 pīndú), read only. One character per syllable of first grade. */
+const PY_SYL=`妈 mā|麻 má|马 mǎ|骂 mà|八 bā|拔 bá|把 bǎ|爸 bà|衣 yī|姨 yí|椅 yǐ|亿 yì|屋 wū|无 wú|五 wǔ|雾 wù|大 dà|打 dǎ|他 tā|塔 tǎ|
+拉 lā|辣 là|哥 gē|个 gè|喝 hē|河 hé|渴 kě|课 kè|发 fā|法 fǎ|你 nǐ|泥 ní|爬 pá|怕 pà|书 shū|熟 shú|鼠 shǔ|树 shù|鱼 yú|雨 yǔ|
+吃 chī|池 chí|尺 chǐ|字 zì|三 sān|伞 sǎn|山 shān|田 tián|日 rì|木 mù|口 kǒu|耳 ěr|米 mǐ|绿 lǜ|女 nǚ|七 qī|骑 qí|起 qǐ|气 qì|西 xī|
+洗 xǐ|细 xì|鸡 jī|记 jì|猪 zhū|竹 zhú|住 zhù|草 cǎo|四 sì|牛 niú|月 yuè|飞 fēi|白 bái|黑 hēi|水 shuǐ|猫 māo|狗 gǒu|刀 dāo|
+走 zǒu|笔 bǐ|门 mén|云 yún|人 rén|心 xīn|羊 yáng|风 fēng|星 xīng|虫 chóng|跑 pǎo|好 hǎo|红 hóng|看 kàn|学 xué|雪 xuě`.split('|').map(x=>{const [c,p]=x.trim().split(' ');return{c,p}});
+const PY_TONE={'ā':['a',1],'á':['a',2],'ǎ':['a',3],'à':['a',4],'ē':['e',1],'é':['e',2],'ě':['e',3],'è':['e',4],'ī':['i',1],'í':['i',2],'ǐ':['i',3],'ì':['i',4],
+ 'ō':['o',1],'ó':['o',2],'ǒ':['o',3],'ò':['o',4],'ū':['u',1],'ú':['u',2],'ǔ':['u',3],'ù':['u',4],'ǖ':['ü',1],'ǘ':['ü',2],'ǚ':['ü',3],'ǜ':['ü',4]};
+const PY_MARK={a:'āáǎà',e:'ēéěè',i:'īíǐì',o:'ōóǒò',u:'ūúǔù','ü':'ǖǘǚǜ'};
+// the 23 first sounds and the 24 last sounds taught in first grade (y and w count as first sounds)
+const PY_INI=['zh','ch','sh','b','p','m','f','d','t','n','l','g','k','h','j','q','x','r','z','c','s','y','w'];
+const PY_FIN=['a','o','e','i','u','ü','ai','ei','ui','ao','ou','iu','ie','üe','er','an','en','in','un','ün','ang','eng','ing','ong'];
+const pyBare=p=>[...p].map(ch=>PY_TONE[ch]?PY_TONE[ch][0]:ch).join('');
+const pyTone=p=>{for(const ch of p)if(PY_TONE[ch])return PY_TONE[ch][1];return 0};
+// the tone mark goes on a, else on o or e, else on the last of i, u, ü (iu: on u, ui: on i)
+const pyMark=(bare,t)=>{if(!t)return bare;const at=bare.includes('a')?bare.indexOf('a'):bare.includes('o')?bare.indexOf('o'):bare.includes('e')?bare.indexOf('e'):Math.max(bare.lastIndexOf('i'),bare.lastIndexOf('u'),bare.lastIndexOf('ü'));
+ return bare.slice(0,at)+PY_MARK[bare[at]][t-1]+bare.slice(at+1)};
+// first and last sound; after j, q, x, y the written u is ü
+const pySplit=p=>{const b=pyBare(p),ini=PY_INI.find(x=>b.startsWith(x))||'';let fin=b.slice(ini.length);if(/^[jqxy]$/.test(ini))fin=fin.replace(/^u/,'ü');
+ if(ini==='y'&&fin==='i'||ini==='w'&&fin==='u')fin=ini==='y'?'i':'u';return{ini,fin,t:pyTone(p)}};
+const pyQ=(key,Q,x,opts0,right,fresh)=>{const {opts,r}=gOpts(right,opts0);
+ return{key,Q,say:x.c,stem:'<div class="lbig lsm" aria-hidden="true">👂</div>',opts:opts.map(o=>({h:`<b class="gsyl">${esc(o)}</b>`,t:o})),r,
+  fix:{h:`<b class="gsyl">${esc(x.c)}</b> <b class="gsyl">${esc(x.p)}</b>`,say:x.c},fresh}};
+GQ.pinyin={first:pk=>pk===ZH,make(pk,k){const out=[];if(pk!==ZH)return out;
+ PY_SYL.forEach(x=>{const b=pyBare(x.p),t=pyTone(x.p),sp=pySplit(x.p);if(!t)return;
+  // the tone: the same syllable with the four marks
+  out.push(pyQ('pt:'+x.p,tt('Écoute. Quel ton entends-tu ?'),x,[1,2,3,4].filter(v=>v!==t).map(v=>pyMark(b,v)),x.p,k===0));
+  // the first sound (from the second group of lessons)
+  if(k>=1&&sp.ini){const o=shuffle(PY_INI.filter(v=>v!==sp.ini)).slice(0,3);out.push(pyQ('pi:'+x.p,tt('Écoute. Par quel son commence ce mot ?'),x,o,sp.ini,k===1))}
+  // the last sound (third group)
+  if(k>=2&&PY_FIN.includes(sp.fin)){const o=shuffle(PY_FIN.filter(v=>v!==sp.fin&&v[0]!==sp.fin[0])).slice(0,3);out.push(pyQ('pf:'+x.p,tt('Écoute. Quel son entends-tu à la fin ?'),x,o,sp.fin,k===2))}
+  // reading: first sound + last sound with its tone = the syllable (no voice needed to answer)
+  if(k>=1&&sp.ini&&PY_FIN.includes(sp.fin)&&!/^[yw]$/.test(sp.ini)){const fm=pyMark(sp.fin.replace('ü',/^[jqx]$/.test(sp.ini)?'u':'ü'),t),
+    near=PY_SYL.filter(y=>{const z=pySplit(y.p);return y.p!==x.p&&(z.ini===sp.ini||z.fin===sp.fin)}).map(y=>y.p),o=[...new Set([pyMark(b,t%4+1),pyMark(b,(t+1)%4+1),...shuffle(near)])].filter(v=>v!==x.p).slice(0,4);
+   const v=shuffle(o).slice(0,3);if(v.length===3)out.push({key:'pr:'+x.p,Q:tt('Assemble les deux sons : quel pinyin ?'),say:'',stem:`<div class="lbig lsm"><b class="gsyl">${esc(sp.ini)} + ${esc(fm)}</b></div>`,
+    ...(({opts,r})=>({opts:opts.map(o=>({h:`<b class="gsyl">${esc(o)}</b>`,t:o})),r}))(gOpts(x.p,v)),fix:{h:`<b class="gsyl">${esc(sp.ini)} + ${esc(fm)} = ${esc(x.p)}</b> ${esc(x.c)}`,say:x.c},fresh:k===1})}});
+ return shuffle(out)},sayAll:()=>PY_SYL.map(x=>x.c)};
 window.LECT={sndKey,pic:e=>LW.has(lwKey(e))?pe(e):null,route,sayAll,phraseBank,PACKS,graphemes,frSentences,build,firstStep,langs,levels,trialQs,playTrial,testQs,makeQ,MON,
  lastOf:l=>PACKS[l]?lastOf(PACKS[l]):0,exLabel:(l,id)=>{const e=EX.find(x=>x.id===id);return e?[e.icon,e.title()+(langs().length>1&&LANGS[l]?' '+LANGS[l].flag:'')]:['📖',id]},
  has:(l,id)=>!!PACKS[l]&&exOf(PACKS[l]).some(e=>e.id===id),exIds:l=>PACKS[l]?exOf(PACKS[l]).map(e=>e.id):[]};

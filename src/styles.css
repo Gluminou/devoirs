@@ -1384,3 +1384,13 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fixf.written.no,.fixf.answer.no{text-decoration:none;color:var(--ink);border-color:var(--line)}
 .fixf i{font-style:normal;color:var(--bad);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:6px}
 @media(max-width:600px){.fixc .ld,.fixc .wh{font-size:18px}}
+
+/* JEU-47: the reveal waits on its first frame until she touches it; the closed thing wiggles, a line invites her */
+.reveal.wait *{animation-play-state:paused!important}
+.reveal.wait .stage{animation:rtapwig 1.3s ease-in-out infinite!important;animation-play-state:running!important;cursor:pointer}
+.reveal.wait .rbtns,.reveal.wait .rwear{visibility:hidden;pointer-events:none}
+.reveal .rtap{position:absolute;left:0;right:0;bottom:calc(14vh + env(safe-area-inset-bottom,0px));text-align:center;color:#fff;font-family:var(--display);font-weight:600;font-size:24px;opacity:0;pointer-events:none}
+.reveal.wait .rtap{opacity:1;animation:rtappulse 1.3s ease-in-out infinite!important;animation-play-state:running!important}
+@keyframes rtapwig{0%,55%,100%{transform:rotate(0) scale(1)}62%{transform:rotate(-5deg) scale(1.04)}70%{transform:rotate(5deg) scale(1.04)}78%{transform:rotate(-3deg)}86%{transform:rotate(2deg)}}
+@keyframes rtappulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.reveal.wait .stage,.reveal.wait .rtap{animation:none!important}}
