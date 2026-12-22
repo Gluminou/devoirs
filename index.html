@@ -1082,9 +1082,9 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 /* PAR-15: the first fight's choice: Gribouille big at the top, more room between « Mes activités » and the tiles */
 .fpickg{max-width:760px;margin:4px auto 10px}.fpickg .guide .gimg{width:clamp(120px,30vw,210px)}.fpickg .gbub{flex:1}
 .fpickw .homesect.acts{border-top:0;padding-top:0;margin-bottom:16px}
-/* backlog PAR-11: Gribouille's guided visit of home, one lit place at a time */
+/* backlog PAR-11: Gribouille's guided visit of home, one lit place at a time (PAR-21, Glums 22/12: the rest much darker) */
 .gtour{position:fixed;inset:0;z-index:72;cursor:pointer}
-.gthole{position:fixed;border-radius:22px;box-shadow:0 0 0 200vmax rgba(28,16,48,.62);transition:all .35s ease;pointer-events:none}
+.gthole{position:fixed;border-radius:22px;box-shadow:0 0 0 200vmax rgba(16,8,30,.86);transition:all .35s ease;pointer-events:none}
 .gtlit{position:relative;z-index:73;pointer-events:none}
 .gtbox{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(calc(100vw - 20px),600px);background:var(--paper);border-radius:24px;padding:12px;box-shadow:0 8px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px;cursor:default}
 .gtour.gttop .gtbox{bottom:auto;top:calc(env(safe-area-inset-top) + 12px)}
@@ -3436,6 +3436,8 @@ function avatarSVG(cat,v,av,opt){opt=opt||{};const a=av||avatar(),on=cat&&EQUIP[
   worn=worn.filter((x,i)=>!worn.slice(i+1).some(y=>y.s===x.s)); // 4.42: one item per place, the latest won (11 accessories for 7 places)
   if(st.robes.length)robe=ROBES[cat][st.robes[st.robes.length-1]][1];if(st.shoes.length)shoe=SHOES[cat][st.shoes[st.shoes.length-1]][1]}
  else if(!opt.bare)Object.values(opt.outfit||myOutfit()).forEach(x=>{if(x.s==='robe')robe=ROBES[x.c][x.j][1];else if(x.s==='shoes')shoe=SHOES[x.c][x.j][1];else worn.push(x)});
+ // PAR-21 (Glums 22/12): the head alone (« Moi » tile) shows nothing held, or a wand's tip pokes out beside the face
+ if(opt.head)worn=worn.filter(x=>x.s!=='lhand'&&x.s!=='rhand');
  const L=l=>worn.map(x=>x.s===l?(x.g?`<g filter="url(#goldf)">${eqd(x.c,x.j,2)}</g>`:eqd(x.c,x.j,2)):'').join('');
  const front=worn.map(x=>{const f=eqd(x.c,x.j,3);return f?(x.g?`<g filter="url(#goldf)">${f}</g>`:f):''}).join('');
  const coat=worn.some(x=>EQUIP[x.c][x.j][0]==='la blouse blanche'),sleeve=coat?'#fff':robe&&!robe.suit?robe.c:robe&&robe.suit?robe.c:a.outfit;
@@ -5450,7 +5452,7 @@ function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),made=!!stor
  const m=myStickers(),rec=lastUnlocks(Object.keys(CATS),'S').map(u=>'s:'+u.c+':'+u.e.slice(1)).filter(k=>m.includes(k)),stk=[...m.filter(k=>k[0]==='m'),...rec].slice(-3);
  const all=wardrobe(),id=x=>x.c+':'+x.s+':'+x.j+':'+x.g,wrec=lastUnlocks(Object.keys(EQUIP),'AORC').map(u=>{const k=u.e[0],j=+u.e.slice(1);return{s:k==='R'?'robe':k==='C'?'shoes':slotOf(u.c,j),c:u.c,j,g:k==='O'?1:0}}).filter(x=>all.some(y=>id(y)===id(x))),wshow=[...all.filter(x=>!wrec.some(y=>id(y)===id(x))),...wrec].slice(-3);
  // no more « X sur Y » under the names (backlog JEU-24, Glums 2026-12-22): a picture and a name, like the activities
- const face=`<span class="stk face mascot">${avatarSVG('',0,null,{noPet:true})}</span>`;
+ const face=`<span class="stk face mascot">${avatarSVG('',0,null,{noPet:true,head:true})}</span>`;
  const tile=(go,col,pics,title,cls)=>`<button class="tile${cls?' '+cls:''}" data-go="${go}" style="background:var(${col})"><span class="tstk">${pics||'<span class="stk empty"></span>'}</span><span><b>${title}</b></span></button>`;
  return `<div class="tiles coll">
   ${tile('#perso','--t-perso',face,made?tt('Moi'):tt('Crée ton personnage !'))}
@@ -5959,7 +5961,10 @@ function homeTour(){const steps=G_TOUR.filter(([k])=>tourSpot(k));if(!steps.leng
   el.classList.toggle('gttop',r.top+r.height/2>innerHeight/2)}
  function next(){if(++k>=steps.length)return end();sfx('pop');const [key,say]=steps[k];if(lit)lit.classList.remove('gtlit');
   lit=tourSpot(key,true);lit.classList.add('gtlit');
-  const r=lit.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight*.55)scrollTo({top:scrollY+r.top-(innerHeight*.5-r.height)/2,behavior:'instant'});
+  // PAR-21 (Glums 22/12): the page scrolls only when Gribouille's box would cover the lit place (on an iPad it does not,
+  // and scrolling cut the title in half under the status bar)
+  const r=lit.getBoundingClientRect(),H=el.querySelector('.gtbox').getBoundingClientRect().height+16,low=r.top+r.height/2>innerHeight/2;
+  if(r.top<8||r.bottom>innerHeight-8||(low?r.top<H:r.bottom>innerHeight-H))scrollTo({top:scrollY+r.top-(innerHeight*.5-r.height)/2,behavior:'instant'});
   el.querySelector('.gtsay').innerHTML=guideHTML(say,k===steps.length-1?'cheer':'point');$('gtnext').textContent=k===steps.length-1?tt('À toi de jouer !'):tt('Suivant');
   requestAnimationFrame(place);[120,320,650].forEach(d=>setTimeout(place,d));hush();setTimeout(()=>{if(el.isConnected&&steps[k][1]===say)gSpeak(say)},G_IN)}
  $('gtnext').onclick=e=>{e.stopPropagation();next()};$('gtskip').onclick=e=>{e.stopPropagation();end()};
