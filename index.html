@@ -6045,7 +6045,7 @@ function guideSay(el,text,opt={}){const b=el.querySelector('.gbub');if(b)b.inner
 function ftueOpen(){const old=$('ftue');if(old)old.remove();const again=!!old;
  const el=document.createElement('div');el.id='ftue';el.className='ftue';el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Premier lancement'));
  document.body.appendChild(el);document.body.classList.add('in-ftue');
- const step=store.get('devoirs.ftuestep',''),stage=step==='child'?ftueChild:step==='parent'||step==='form'?ftueParent:ftueLang;if(!again)track('ftue_etape',{etape:stage===ftueChild?'reprise_enfant':stage===ftueParent?'reprise_parent':'debut'});stage(el)}
+ const step=store.get('devoirs.ftuestep',''),stage=step==='child'?ftueChild:step==='kid'?ftueKid:step==='parent'||step==='form'?ftueParent:ftueLang;if(!again)track('ftue_etape',{etape:stage===ftueChild?'reprise_enfant':stage===ftueParent?'reprise_parent':'debut'});stage(el)}
 // 4.101 (backlog PAR-06): the very first screen chooses the language of the app, before Gribouille speaks, so that he
 // speaks it. Written in the three languages at once (nothing is chosen yet); the device's language is shown first.
 // A language not yet validated by Glums says « en préparation », as in Espace parents › Choix de la langue, and can still be
@@ -6056,22 +6056,33 @@ function ftueLang(el){const dev=String((navigator.languages&&navigator.languages
  // Backlog PAR-07 (Glums 2026-12-21): no title, the language boxes speak for themselves.
  el.innerHTML=`<div class="fcard flang"><div class="flangs" role="group" aria-label="Choisis ta langue · Choose your language · 选择语言">${ls.map(l=>`<button class="btn big fl" data-ui="${l}"><span class="flflag">${UI_LANGS[l].flag}</span><b>${esc(UI_LANGS[l].name)}</b>${UI_LANGS[l].sub?` <small>${esc(UI_LANGS[l].sub)}</small>`:''}${uiDone(l)?'':` <small class="flprep">(${tt('en préparation')})</small>`}</button>`).join('')}</div></div>`;
  el.querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{const l=b.dataset.ui;sfx('pop');store.set('devoirs.lang',l);store.set('devoirs.ftuestep','parent');track('ftue_etape',{etape:'langue',l});
-  if(l!==UIL)ftueHello(el,l);else ftueParent(el)})}
-// Backlog SON-16 (Glums 22/12: « cet écran n'est pas lu »): another language reloads the page, and the iPad plays no sound
-// in a page nobody has touched yet, so Gribouille stayed silent. His hello is now shown and said BEFORE the reload, in
-// the language just chosen; « Je suis un parent » reloads, and the first launch goes on with the parents' form.
-function ftueHello(el,l){const was=I18N.lang;let hi,btn;I18N.lang=l;try{hi=tt("Bonjour ! Je suis {g}, un monstre malin. Un grand peut-il m'aider à préparer le jeu ?",{g:tt('Gribouille|nom de la mascotte')});btn=tt('Je suis un parent')}finally{I18N.lang=was}
- const say=()=>speak(hi,UI_LANGS[l].voice,.9);
- el.innerHTML=`<div class="fcard" lang="${l}">${guideHTML(hi)}<div class="frow"><button class="btn main big" id="fpar">${esc(btn)}</button></div></div>`;
+  store.set('devoirs.ftuestep','kid');ftueKid(el,l)})}
+// Backlog PAR-22 + PAR-23 (Glums 22/12, ChatGPT's review of the first launch): Gribouille greets the CHILD first, with
+// one button « C'est parti ! », and only then asks for a grown-up, whose form is short (first name, class, time of
+// the year; the language was the first screen; the subjects are all on, changed in the Espace parents).
+// SON-16 still holds: another language reloads the page, and the iPad plays no sound in a page nobody has touched yet.
+// So both sentences are shown and said BEFORE the reload, in the language just chosen (inLang); « Je suis un parent »
+// reloads, and the first launch goes on with the parents' form (devoirs.ftuestep 'form').
+const inLang=(l,f)=>{const was=I18N.lang;I18N.lang=l||was;try{return f()}finally{I18N.lang=was}};
+function ftueKid(el,l){l=l||UIL;const voice=(UI_LANGS[l]||{}).voice||UI_VOICE;
+ const [t,go]=inLang(l,()=>[tt('Salut ! Je suis {g}, un monstre malin. Les autres monstres adorent les questions difficiles. Ensemble, on va tous les battre !',{g:tt('Gribouille|nom de la mascotte')}),tt("C'est parti !")]);
+ const say=()=>speak(t,voice,.9);
+ el.innerHTML=`<div class="fcard" lang="${l}">${guideHTML(t,'wave')}<div class="frow"><button class="btn main big" id="fgo">${esc(go)}</button></div></div>`;
  el.querySelector('.gimg').onclick=()=>{sfx('pop');say()};setTimeout(say,G_IN);
- $('fpar').onclick=()=>{hush();sfx('pop');store.set('devoirs.ftuestep','form');setTimeout(()=>location.reload(),150)}}
+ $('fgo').onclick=()=>{hush();sfx('pop');store.set('devoirs.ftuestep','parent');track('ftue_etape',{etape:'bonjour_enfant'});ftueGrown(el,l)}}
+function ftueGrown(el,l){l=l||UIL;const voice=(UI_LANGS[l]||{}).voice||UI_VOICE;
+ const [t,btn]=inLang(l,()=>[tt("Pour préparer le jeu, j'ai besoin d'un grand. Va vite chercher un parent !"),tt('Je suis un parent')]);
+ const say=()=>speak(t,voice,.9);
+ el.innerHTML=`<div class="fcard" lang="${l}">${guideHTML(t,'point')}<div class="frow"><button class="btn main big" id="fpar">${esc(btn)}</button></div></div>`;
+ el.querySelector('.gimg').onclick=()=>{sfx('pop');say()};setTimeout(say,G_IN);
+ $('fpar').onclick=()=>{hush();sfx('pop');store.set('devoirs.ftuestep','form');if(l!==UIL)setTimeout(()=>location.reload(),150);else ftueParent(el)}}
 function ftueClose(){const el=$('ftue');if(el){el.classList.add('out');setTimeout(()=>el.remove(),300)}document.body.classList.remove('in-ftue')}
 // what Gribouille SAYS is always a fixed sentence (no name, no number), so it is recorded in the app's voice
 // (tools/voix.mjs reads guideSayAll()); the bubble may show the child's name.
 const guideHTML=(text,pose='wave',say)=>`<div class="guide g-${pose}" data-say="${esc(say||text)}"><img class="gimg" src="${GUIDE.img(pose)}" onerror="this.onerror=null;this.src=GUIDE.img('wave')" alt=""${esc(GUIDE.name)}" draggable="false"><div class="gbub">${esc(text).replace(/\n/g,'<br>')}</div></div>`;
 function guideWire(el){el.querySelectorAll('.guide').forEach(g=>{const i=g.querySelector('.gimg');if(i)i.onclick=()=>{sfx('pop');i.classList.remove('gtalk');void i.offsetWidth;i.classList.add('gtalk');gSpeak(g.dataset.say)}})}
 const gSpeak=t=>speak(t,UI_VOICE,.9);
-const G_SAY={hi:tt("Bonjour ! Je suis {g}, un monstre malin. Est-ce qu'un grand peut m'aider à préparer le jeu ?",{g:GUIDE.name}),
+const G_SAY={hi:tt("Pour préparer le jeu, j'ai besoin d'un grand. Va vite chercher un parent !"), // PAR-22: said after he greeted the child
  hand:tt("Merci ! Maintenant, passe l'iPad à ton enfant."),
  child:tt('Salut ! Je suis {g}, un monstre malin. Les autres monstres adorent les questions difficiles. Ensemble, on va tous les battre !',{g:GUIDE.name}),
  make:tt("Crée ton personnage : c'est toi qui vas combattre les monstres !"),
@@ -6100,32 +6111,33 @@ const trialSay=(cat,lang)=>cat==='lecture'?tt("Voici ton premier combat de lectu
 function guideSayAll(){return [...Object.values(G_SAY),...G_TOUR.map(x=>x[1]),...Object.values(GUIDE_NEWS),...SUBJECTS.flatMap(c=>langCat(c)?['fr-FR','en-GB','zh-CN'].filter(l=>LANGS[l]).map(l=>trialSay(c,l)):[trialSay(c,'')])]}
 function ftueParent(el){
  if(store.get('devoirs.ftuestep','')==='form'){form();return} // the hello was said before the page reloaded (SON-16)
- const hi=G_SAY.hi;
- el.innerHTML=`<div class="fcard">${guideHTML(hi)}<div class="frow"><button class="btn main big" id="fpar">${tt('Je suis un parent')}</button></div></div>`;
- guideWire(el);setTimeout(()=>gSpeak(hi),G_IN);
- $('fpar').onclick=()=>{sfx('pop');form()};
- function form(){let grade=store.get('devoirs.grade','')||'CP',langs=store.get('devoirs.langs',null)||['fr-FR'],subs=store.get('devoirs.subjects',null)||subjectsAvail();
-  const LL=['fr-FR','en-GB','zh-CN'].filter(l=>KEYS[l]);
+ ftueGrown(el);return;
+ // PAR-23: four things only: the language (first screen), her first name (optional), her class and the time of the
+ // school year (devoirs.period: debut | milieu | fin, it moves the start of the trial fights within the class). The
+ // subjects are all on (no devoirs.subjects), dictation and reading in the language of the app; both change in the
+ // Espace parents (« Choix des matières »).
+ function form(){let grade=store.get('devoirs.grade','')||'CP',period=store.get('devoirs.period','')||'debut';
+  const PER=[['debut',tt("Début d'année")],['milieu',tt("Milieu d'année")],['fin',tt("Fin d'année")]];
   const draw=()=>{el.innerHTML=`<div class="fcard fparent adult"><h2>${tt('Pour les parents')}</h2>
-   <label class="sect" for="fchild">${tt("Le prénom de l'enfant")}</label>
+   <label class="sect" for="fchild">${tt("Le prénom de l'enfant")} <small>${tt('(facultatif)')}</small></label>
    <input id="fchild" class="finput" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" value="${esc(store.get('devoirs.child','')||'')}" placeholder="${tt('Prénom')}">
    <p class="sect">${tt('Sa classe')}</p><div class="chips">${GRADES.map(([v,l])=>`<button class="chip" data-g="${v}" aria-pressed="${grade===v}">${l}</button>`).join('')}</div>
-   <p class="fnote">${tt("Elle sert de point de départ au petit combat d'essai de chaque matière, qui trouve son vrai niveau.")}</p>
-   <p class="sect">${tt('Les matières')}</p><div class="chips">${subjectsAvail().map(k=>`<button class="chip" data-s="${k}" aria-pressed="${subs.includes(k)}">${SECTIONS[k][0]} ${esc(SECTIONS[k][1])}</button>`).join('')}</div>
-   ${subs.includes('dictee')||subs.includes('lecture')?`<p class="sect">${langsTitle(subs)}</p><div class="chips">${LL.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${langs.includes(l)}">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?` <small>${esc(LANGS[l].sub.split(' · ')[0])}</small>`:''}</button>`).join('')}</div>`:''}
-   <p class="fnote">${tt("Tout se change plus tard dans l'Espace parents.")}</p>
+   <p class="sect">${tt("Le moment de l'année")}</p><div class="chips">${PER.map(([v,l])=>`<button class="chip" data-p="${v}" aria-pressed="${period===v}">${l}</button>`).join('')}</div>
+   <p class="fnote">${tt("Le jeu commence chaque matière par un petit combat qui trouve son vrai niveau, à partir de sa classe.")}</p>
+   <p class="fnote">${tt("Toutes les matières sont ouvertes. Tout se change plus tard dans l'Espace parents.")}</p>
    <div class="frow"><button class="btn ok big" id="fgo">${tt("C'est prêt")}</button></div></div>`;
    el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{grade=b.dataset.g;keep();draw()});
-   el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;subs=subs.includes(k)?subs.filter(x=>x!==k):[...subs,k];if(!subs.length)subs=[k];keep();draw()});
-   el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const l=b.dataset.l;langs=langs.includes(l)?langs.filter(x=>x!==l):[...langs,l];if(!langs.length)langs=[l];keep();draw()});
+   el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{period=b.dataset.p;keep();draw()});
    $('fchild').addEventListener('keydown',e=>{if(e.key==='Enter')$('fchild').blur()});
-   $('fgo').onclick=()=>{keep();store.set('devoirs.ftuestep','child');track('ftue_etape',{etape:'parent_ok'});sfx('pop');handOver()}};
-  const keep=()=>{const i=$('fchild');if(i)store.set('devoirs.child',i.value.trim().slice(0,24));store.set('devoirs.grade',grade);store.set('devoirs.langs',LL.filter(l=>langs.includes(l)));store.set('devoirs.subjects',SUBJECTS.filter(k=>subs.includes(k)))};
+   $('fgo').onclick=()=>{keep();store.set('devoirs.ftuestep','child');track('ftue_etape',{etape:'parent_ok',g:grade,p:period});sfx('pop');handOver()}};
+  const keep=()=>{const i=$('fchild');if(i)store.set('devoirs.child',i.value.trim().slice(0,24));store.set('devoirs.grade',grade);store.set('devoirs.period',period);
+   if(!store.get('devoirs.langs',null))store.set('devoirs.langs',[UI_VOICE].filter(l=>LANGS[l]).concat(LANGS[UI_VOICE]?[]:['fr-FR']))};
   draw()}
  function handOver(){const n=childName();const t=n?tt("Merci ! Maintenant, passe l'iPad à {name}.",{name:n}):G_SAY.hand;
   el.innerHTML=`<div class="fcard">${guideHTML(t,'point',G_SAY.hand)}<div class="frow"><button class="btn main big" id="fme">${n?tt("C'est moi, {name} !",{name:esc(n)}):tt("C'est moi !")}</button></div></div>`;
-  guideWire(el);setTimeout(()=>gSpeak(G_SAY.hand),G_IN);$('fme').onclick=()=>{sfx('pop');track('ftue_etape',{etape:'enfant'});ftueChild(el)}}}
-function ftueChild(el){const n=childName();
+  guideWire(el);setTimeout(()=>gSpeak(G_SAY.hand),G_IN);$('fme').onclick=()=>{sfx('pop');track('ftue_etape',{etape:'enfant'});ftueChild(el,true)}}}
+function ftueChild(el,met){const n=childName();if(met)return make(); // PAR-22: she met Gribouille before the parents' form
+
  const t=tt('Salut {name} ! Je suis {g}, un monstre malin.\nLes autres monstres adorent les questions difficiles. Ensemble, on va tous les battre !',{name:n||tt('toi'),g:GUIDE.name});
  el.innerHTML=`<div class="fcard">${guideHTML(t,'wave',G_SAY.child)}<div class="frow"><button class="btn main big" id="fgo">${tt('On y va !')}</button></div></div>`;
  guideWire(el);setTimeout(()=>gSpeak(G_SAY.child),G_IN);
@@ -6227,8 +6239,9 @@ function guideNovelty(kind){const f=store.get(FTUE_KEY,null);if(!f||!f.place||!G
 const placeNeeded=(cat,lang)=>{const f=store.get(FTUE_KEY,null);return !!(cat!=='lecture'&&f&&f.place)&&!store.get(placeKey(cat,lang),null)&&level(cat,lang)===0};
 const GRADE_START={maths:{CP:0,CE1:24,CE2:40},dictee:{CP:0,CE1:5,CE2:12},geo:{CP:0,CE1:10,CE2:20},science:{CP:0,CE1:14,CE2:24},histoire:{CP:0,CE1:0,CE2:10},orthographe:{CP:0,CE1:14,CE2:24},grammaire:{CP:0,CE1:0,CE2:10},lecture:{CP:0}};
 function levelsOf(cat,lang){return cat==='maths'?monTotal('maths'):cat==='dictee'?nLad(lang).length:cat==='lecture'?(window.LECT?LECT.levels(lang):1):cat==='geo'?geoLevels().length:Math.max(0,...sQs(QCM_CATS.includes(cat)?cat:'science').map(q=>+q.lvl||0))+1}
-function trialProbes(cat,lang){const M=levelsOf(cat,lang),g=store.get('devoirs.grade','CP')||'CP',G=GRADE_START[cat]||{CP:0},s=G[g]||0,
-  nx=g==='CP'?G.CE1:g==='CE1'?G.CE2:M-1,top=TRIAL_TOP&&G[TRIAL_TOP]!=null?G[TRIAL_TOP]-1:M-1,lo=Math.max(0,s-3),hi=Math.max(lo,Math.min(M-1,top,(nx==null?M-1:nx)+2)),N=Math.min(cat==='dictee'?7:10,hi-lo+1),out=[];
+// PAR-23: the time of the school year moves the first probe within the class: start, 40 % in (middle), 75 % in (end)
+function trialProbes(cat,lang){const M=levelsOf(cat,lang),g=store.get('devoirs.grade','CP')||'CP',G=GRADE_START[cat]||{CP:0},s0=G[g]||0,
+  nx=g==='CP'?G.CE1:g==='CE1'?G.CE2:M-1,s=nx==null?s0:Math.round(s0+(nx-s0)*({milieu:.4,fin:.75}[store.get('devoirs.period','')]||0)),top=TRIAL_TOP&&G[TRIAL_TOP]!=null?G[TRIAL_TOP]-1:M-1,lo=Math.max(0,s-3),hi=Math.max(lo,Math.min(M-1,top,(nx==null?M-1:nx)+2)),N=Math.min(cat==='dictee'?7:10,hi-lo+1),out=[];
  for(let k=0;k<N;k++){const L=N<2?lo:Math.round(lo+(hi-lo)*k/(N-1));if(!out.includes(L))out.push(L)}return out}
 // one question per probe level, the newest thing of that level
 function trialQs(cat,lang,levels){if(cat==='lecture')return LECT.trialQs(lang,levels);const seen=new Set(),out=[],lv=[];const add=(q,L)=>{if(!q||seen.has(qKey(q)))return false;seen.add(qKey(q));out.push(q);lv.push(L);return true};
