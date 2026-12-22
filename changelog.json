@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.135.1",
+    "date": "2026-12-23",
+    "notes": [
+      "Correctif : l'app rouverte sur Mes mini-jeux ne bloque plus les jeux"
+    ]
+  },
+  {
     "version": "4.135.0",
     "date": "2026-12-23",
     "notes": [
