@@ -44,6 +44,9 @@ function diplomaCard(id,date){const {cat,lang,k,grand}=dipParse(id),who=heroName
   <div class="dipwhat">${esc(what)}</div>
   <div class="dipfoot"><span class="dipdate">${esc(dipDate(date||today()))}</span><span class="dipsign"><img src="${GUIDE.img('cheer')}" alt=""><span>${tt('Signé : {name}',{name:esc(GUIDE.name)})}</span></span></div>
   <div class="dipseal" aria-hidden="true">${dipArt('1fa99')}</div></div></div>`}
+// what the ceremony says, recorded by tools/voix.mjs (SON-17)
+const dipSay=(grand,k)=>grand?tt('Bravo ! Tu as terminé le {classe} dans toutes tes matières. Voici ton grand diplôme !',{classe:CLASS_NAME(k)}):tt('Bravo ! Tu as battu le grand boss. Voici ton diplôme !');
+function diplomaSayAll(){return[dipSay(false),...['CP','CE1','CE2','Reception','Year 1','Year 2'].map(k=>dipSay(true,k))]}
 // the ceremony after the victory: one diploma at a time
 function diplomaReveal(ids,after){if(!ids||!ids.length){if(after)after();return}const id=ids[0],{grand,k}=dipParse(id);
  const old=$('dipshow');if(old)old.remove();const el=document.createElement('div');el.className='reveal dipshow';el.id='dipshow';el.setAttribute('role','dialog');
@@ -51,7 +54,7 @@ function diplomaReveal(ids,after){if(!ids||!ids.length){if(after)after();return}
   <div class="rbtns"><button class="btn main big" id="dipsee">📜 ${tt('Voir mes diplômes')}</button><button class="btn big" id="dipok">${tt('Super !')}</button></div>
   <div class="confetti">${Array.from({length:60},(_,i)=>`<i style="--x:${(Math.random()*2-1).toFixed(2)};--y:${(Math.random()*-1-.3).toFixed(2)};--r:${Math.round(Math.random()*720)}deg;--d:${(1.7+i%5*.06).toFixed(2)}s;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316'][i%5]}"></i>`).join('')}</div>`;
  document.body.appendChild(el);sfx('bigfanfare');
- setTimeout(()=>speak(grand?tt('Bravo ! Tu as terminé le {classe} dans toutes tes matières. Voici ton grand diplôme !',{classe:CLASS_NAME(k)}):tt('Bravo ! Tu as battu le grand boss. Voici ton diplôme !'),UI_VOICE,.9),900);
+ setTimeout(()=>speak(dipSay(grand,k),UI_VOICE,.9),900);
  const close=next=>{hush();el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);next()};
  $('dipok').onclick=()=>close(()=>setTimeout(()=>diplomaReveal(ids.slice(1),after),350));
  $('dipsee').onclick=()=>close(()=>go('#diplomes'))}
