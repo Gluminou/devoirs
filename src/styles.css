@@ -1214,3 +1214,5 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .famrow .tag{font-size:13px;font-weight:700;color:var(--muted)}
 .famdel{color:#b3261e}.famask{flex:1 1 100%}.famask p{margin:4px 0 8px}.famask .row{justify-content:flex-end}.famask .btn.main.famdel{background:#b3261e;color:#fff}
 .famerr{color:#b3261e;text-align:left}
+/* CON-03: everything won in this subject */
+.allwon{display:flex;flex-direction:column;gap:10px;align-items:center;margin:8px auto;max-width:640px}.allwon .row{justify-content:center;flex-wrap:wrap}

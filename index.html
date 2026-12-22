@@ -1229,6 +1229,8 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .famrow .tag{font-size:13px;font-weight:700;color:var(--muted)}
 .famdel{color:#b3261e}.famask{flex:1 1 100%}.famask p{margin:4px 0 8px}.famask .row{justify-content:flex-end}.famask .btn.main.famdel{background:#b3261e;color:#fff}
 .famerr{color:#b3261e;text-align:left}
+/* CON-03: everything won in this subject */
+.allwon{display:flex;flex-direction:column;gap:10px;align-items:center;margin:8px auto;max-width:640px}.allwon .row{justify-content:center;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -3581,6 +3583,7 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
  const first=ftuePicking();if(win||!first)ftueFirstFightDone();
  if(b)runClear(cat,lang); // the Test is over: the next one is a new one
  const before=wins(cat);if(win)store.set(lvlKey(cat,lang),L+1);const cd=!win&&b?cdStart(b):null;const after=wins(cat);let rw=after>before?rewardOf(cat,after):null;
+ const allWon=win&&after>before&&!rw&&!first; // CON-03: a victory after the last unlock of the subject
  if(after>before)store.set('devoirs.seen.'+cat,after); // the last victory whose unlock she has seen
  const dips=win&&b?diplomaWin(cat,lang,L):[]; // 4.105 (JEU-04): the grand boss of a class gives its diploma, after the unlock
  testDone(cat,ok,n,lang,L,win,pauses);track('test_fin',{c:cat,l:lang,n:L,r:win?'gagne':'fui',ok,q:n,p:pauses,z:!!cd});sfx(win?'victory':'flee');mascot(win?'party':'wave');const wearIt=first&&rw&&(rw.kind==='item'||rw.kind==='shoes'||rw.kind==='robe');if(rw)setTimeout(()=>{window._afterReveal=()=>{const g=$('endgear');if(g){g.style.visibility='';g.classList.add('go');endParty()}if(wearIt)setTimeout(()=>{guideTip(G_SAY.wear,'#twear','point');firstTipRoom('#twear')},900);if(dips.length)setTimeout(()=>diplomaReveal(dips),400)};gearReveal(cat,after)},900);else if(dips.length)setTimeout(()=>diplomaReveal(dips),900);else if(win)setTimeout(endParty,600); // the unlock card under the victory waits for the reveal, so it is not seen twice
@@ -3592,13 +3595,25 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
    :`<div class="fleebox"><div class="flee-mon">${monsterSVG(L,cat,lang)}</div><span class="dust" aria-hidden="true">💨</span></div><h2>${tt("Il s'est enfui !")}</h2>
    <p class="goodjob">${ok?`<span class="stars" aria-hidden="true">${'⭐'.repeat(Math.min(ok,15))}</span>${pl(ok,tt('{ok} bonne réponse : bien joué !',{ok}),tt('{ok} bonnes réponses : bien joué !',{ok}))}`:tt('Tu as essayé, et ça compte !')}${dmg?`<br>${tt('Tu lui as enlevé {d} points de vie sur {max} !',{d:dmg,max:b.max})}`:''}</p><p>${cd?` ${cd.ex.length>1?tt('Il va faire la sieste. Pour le réveiller, réussis ces exercices, puis tu pourras le combattre :'):tt('Il va faire la sieste. Pour le réveiller, réussis cet exercice, puis tu pourras le combattre :')}</p>${cdList(cat,cd)}`:` ${tt("Il reviendra au prochain test : tu vas l'avoir !")}</p>`}`}
   <div class="score">${ofN(ok,n)}</div>
+  ${allWon?allWonHTML(cat):''}
   ${rw?`<div class="gearbig" id="endgear" style="visibility:hidden"><div class="gbme mascot m-party">${avatarSVG(cat,after)}</div><div class="gbprize"><div class="gbhalo"><div class="gbpic">${prizePic(cat,rw)}</div></div><b>${esc(rw.title)}</b><span>${esc(cap(rw.name))}</span></div></div>`:''}
   ${win?`<p class="next">${tt('Prochain monstre : niveau {L}, {name}',{L:L+1,name:esc(monsterName(L+1,cat,lang))})}</p>`:''}
   <div class="row">${wearIt?`<button class="btn main big" id="twear">👗 ${tt('Ma garde-robe')}</button>`:cd?'':`<button class="btn main big" id="again">${win?tt('Combattre le suivant'):tt('Réessayer')}</button>`}<button class="btn big" id="done">${tt('Terminer')}</button></div></div>${extra||''}`;
  fitBoxes(view());if($('again'))$('again').onclick=again;if($('twear'))$('twear').onclick=()=>{window._wrdNew=(rw.kind==='item'?slotOf(cat,rw.j):rw.kind)+'|'+cat+':'+rw.j;go('#garderobe')};
  if(first&&!win)setTimeout(()=>{guideTip(G_SAY.retry,'#again','cheer');firstTipRoom('#again')},1200);$('done').onclick=()=>go(backTo);view().querySelectorAll('.cdlist [data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
+ if(allWon)allWonWire(cat);
  view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,store.get('devoirs.dictee.lang','fr-FR'),.7))}
 
+/* CON-03 (Glums' choice, 2026-12-22, « Rien, on l'envoie ailleurs »): once every unlock of a subject is won (wins past
+   its ladder), a victory brings nothing more. Under the victory, Gribouille says so and offers up to 3 other subjects
+   that still have something to win; when none is left, he congratulates her. He says it aloud once per subject
+   (devoirs.toutgagne, synced), the card shows at every such victory. Function declarations: battleEnd calls them. */
+function allWonLeft(cat){return shown().filter(c=>c!==cat&&SUBJECTS.includes(c)&&wins(c)<ladderOf(c).length).slice(0,3)}
+function allWonSay(cat){return allWonLeft(cat).length?G_SAY.allWon:shortsOn()?G_SAY.allDoneB:G_SAY.allDone}
+function allWonHTML(cat){const o=allWonLeft(cat);
+ return `<div class="allwon">${guideHTML(allWonSay(cat),'cheer')}${o.length?`<div class="row">${o.map(c=>`<button class="btn" data-go="#${c}">${SECTIONS[c][0]} ${esc(SECTIONS[c][1])}</button>`).join('')}</div>`:''}</div>`}
+function allWonWire(cat){const el=view().querySelector('.allwon');if(!el)return;guideWire(el);el.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
+ const said=store.get('devoirs.toutgagne',[])||[];if(said.includes(cat))return;store.set('devoirs.toutgagne',[...said,cat]);setTimeout(()=>{if(el.isConnected)gSpeak(allWonSay(cat))},1600)}
 /* ---------- 2. number dictation ---------- */
 function keypad(onDigit,onBack,onOk){return{html:`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="b" class="del" aria-label="Effacer">⌫</button><button data-k="0">0</button><button data-k="ok" class="go" aria-label="Valider">✓</button></div>`,
  wire(root){root.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;k==='b'?onBack():k==='ok'?onOk():onDigit(k)});
@@ -5238,7 +5253,11 @@ const G_SAY={hi:tt("Bonjour ! Je suis {g}, un monstre malin. Un grand peut-il m'
  lecture:tt('Touche Test pour ton premier combat de lecture !'),
  retry:tt("Pas grave, ce monstre est coriace ! Touche Réessayer : tu vas y arriver."),
  // PAR-14: with (almost) every answer wrong, Gribouille does not say she beat it; the present stays hers
- trialTry:tt("Bravo, tu as fini ton premier combat ! Et pour ce combat, tu as gagné quelque chose !")};
+ trialTry:tt("Bravo, tu as fini ton premier combat ! Et pour ce combat, tu as gagné quelque chose !"),
+ // CON-03 (Glums' choice, 2026-12-22): after the last unlock of a subject, nothing more to win there: she is sent elsewhere
+ allWon:tt("Bravo ! Tu as gagné tous les trésors de cette matière. Pour en gagner d'autres, va combattre les monstres d'une autre matière !"),
+ allDone:tt("Bravo ! Tu as gagné tous les trésors de toutes tes matières. Tu es une vraie championne des monstres !|fille"),
+ allDoneB:tt("Bravo ! Tu as gagné tous les trésors de toutes tes matières. Tu es un vrai champion des monstres !|garçon")};
 // (French keeps « en english » as recorded; other languages name the language in their own words)
 // the languages chosen serve the dictation of numbers and the reading (4.80)
 const langsTitle=subs=>subs.includes('dictee')&&subs.includes('lecture')?tt('Les langues de la dictée des nombres et de la lecture'):subs.includes('lecture')?tt('Les langues de la lecture'):tt('Les langues de la dictée des nombres');
