@@ -186,7 +186,7 @@ function mapLift(svg){const fx=svg.querySelector('.mfx');let cur=null;const drop
  ['pointerup','pointercancel','pointerleave'].forEach(ev=>svg.addEventListener(ev,drop))}
 // A question is kept as a small recipe {k: kind, f: form, id, s: seed} and rebuilt the same way.
 function makeGeo(sp){if(!window.GEO||!GKIND[sp.k])return null;const real=Math.random;Math.random=seeded('g'+sp.s);
- try{const {k,f,id}=sp,N=gname(id),lv=geoAll(),mine=lv.find(l=>l.kind===k&&l.items.includes(id)),upTo=Math.max(level('geo'),mine?mine.at:-1,sp.upTo||0);
+ try{const {k,f,id}=sp,N=gname(id),lv=geoAll(),mine=lv.find(l=>l.kind===k&&l.items.includes(id)),upTo=Math.max(cL('geo',level('geo')),mine?mine.at:-1,sp.upTo||0);
   if(GBANK(k))return bankGeo(sp);
   // wrong answers come from places she has already met (same kind, levels up to hers)
   const same=[...new Set(lv.filter(l=>l.at<=upTo&&l.kind===k).flatMap(l=>l.items))].filter(x=>x!==id);
@@ -239,12 +239,12 @@ function buildGeoTest(L){const lv=geoLevels();if(!lv.length)return[];const cur=M
  return shuffle(uniqFill(shuffle(sp).map(mk),TEST_N,more))}
 // Geography exercise level of a kind: how many of that kind's levels it uses (at least those the Tests have reached).
 const kindLevels=k=>geoAll().filter(l=>l.kind===k).map(l=>l.at);
-function gStep(k){const kl=kindLevels(k),L=level('geo');return exStep('geo',k,Math.max(0,kl.filter(i=>i<=L).length-1),Math.max(0,kl.length-1))}
+function gStep(k){const kl=kindLevels(k),L=cL('geo',level('geo'));return exStep('geo',k,Math.max(0,kl.filter(i=>i<=L).length-1),Math.max(0,kl.length-1))}
 const gStepPool=(k,j)=>[...new Set(geoAll().filter(l=>l.kind===k).slice(0,j+1).flatMap(l=>l.items))];
 // Places of one kind she can practise: the levels already reached, or at least the first level of that kind.
 function geoPool(k,L){const lv=geoAll().filter(l=>l.kind===k);if(!lv.length)return[];return [...new Set(lv.filter(l=>l.at<=Math.max(L,lv[0].at)).flatMap(l=>l.items))]}
 function geo(b,c){if(!window.GEO){header(tt('Géographie'),'#');return view().innerHTML=`<p class="note">${tt("La carte n'est pas encore chargée. Recharge la page.")}</p>`}
- if(b==='test'){const L=level('geo');header(tt('Géographie : test'),'#geo');return testIntro('geo','',L,()=>runChoice({id:'test',title:'Test'},buildGeoTest(L),true,{cat:'geo'}),'',
+ if(b==='test'){const L=level('geo');header(tt('Géographie : test'),'#geo');return testIntro('geo','',L,()=>runChoice({id:'test',title:'Test'},buildGeoTest(cL('geo',L)),true,{cat:'geo'}),'',
   r=>{const qs=runQs(r,makeGeo);if(!qs){runClear('geo');return geo('test')}runChoice({id:'test',title:'Test'},qs,true,{cat:'geo'},r)})}
  if(b!=='exercice')return catHome('geo');if(!c||!GKIND[c])return geoThemes();
  header(GKIND[c][0],'#geo/exercice');const step=gStep(c),pool=gStepPool(c,step);const qs=pool.length?uniqFill([],10,()=>makeGeo(gspec(c,pick(pool),kindLevels(c)[step]))):[];

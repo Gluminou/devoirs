@@ -22,6 +22,7 @@ export const CHAMPS = {
   combat_doux: ['n'],
   minijeu_tot: ['c', 'n'],
   defi_fini: ['c', 'l', 'n'], coffre_mission: ['n'],
+  classe_choisie: ['g'],
   reponse: ['c', 'k', 'r', 'sec', 'm'], deblocage_vu: ['c', 'v', 'type'], theme_choisi: ['c', 'i'], familier_choisi: ['c', 'i'], familier_forme: ['c', 'i', 'f'],
   familier_touche: ['c', 'i'], effet_choisi: ['c', 'i'], diplome: ['id'], erreur_js: ['m', 'f', 'ln'], echec_synchro: ['code'],
 };

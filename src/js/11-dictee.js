@@ -39,11 +39,11 @@ const nLevel=lang=>level('dictee',lang);
 const rangeText=r=>tt('de {a} à {b}',{a:r[0],b:r[1]});
 // Two parts: Exercice (free practice, any numbers, not in the results) and Test (her level, counted in the results).
 // Dictation exercise level in one language (at least the Test level).
-const dStep=lang=>exStep('dictee',lang,Math.min(nLevel(lang),nLad(lang).length-1),nLad(lang).length-1);
+const dStep=lang=>exStep('dictee',lang,Math.min(cL('dictee',nLevel(lang),lang),nLad(lang).length-1),nLad(lang).length-1);
 
 function shuffle(a){for(let k=a.length-1;k>0;k--){const j=rnd(0,k);[a[k],a[j]]=[a[j],a[k]]}return a}
 // The numbers of a session: up to 4 to see again, then about half from the newest part of the level, half from all of it.
-function dicteeNumbers(lang,range,N){const auto=!range,lvl=nLevel(lang),[lo,hi]=range||nRange(lvl,lang);
+function dicteeNumbers(lang,range,N){const auto=!range,lvl=cL('dictee',nLevel(lang),lang),[lo,hi]=range||nRange(lvl,lang);
  const qs=auto?missDue(NMISS,x=>x.lang===lang&&x.n>=lo&&x.n<=hi,4).map(x=>x.n):[];
  const fresh=auto&&lvl>0&&lvl<nLad(lang).length?nLad(lang)[lvl-1][1]+1:hi+1,newPart=[],older=[];for(let n=lo;n<=hi;n++)(n>=fresh?newPart:older).push(n);
  shuffle(newPart);const want=qs.length+Math.ceil((N-qs.length)/2);

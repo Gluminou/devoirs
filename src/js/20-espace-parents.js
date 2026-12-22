@@ -23,6 +23,16 @@ const CLASS_RANGES={maths:[['CP',0,23],['CE1',24,39],['CE2',40,51]],science:[['C
  // (13-21), expert = periods 4-5 (22-34). English: Letters and Sounds, phases 2 to 4 are Reception (levels 0-4 phase 2,
  // 5-7 phase 3, 8 phase 4), phase 5 is Year 1 (level 9). Chinese: the first characters of 一年级 (grade 1, the CP's age).
  lecture:{'fr-FR':[['CP',0,34,[13,22]]],'en-GB':[['Reception',0,8,[5,8]],['Year 1',9,9,[99,99]]],'zh-CN':[['CP',0,7]]}};
+// CON-74 (Glums 22/12): the questions stop at the end of the child's class. Past the last level of that class in a
+// subject, the monsters (and their presents) go on, but their questions are those of the class's last level and of the
+// levels before it: revision, until a parent chooses the next class (devoirs.grade, Espace parents « Sa classe »).
+// No class saved (Chloé's profile, made before the first launch existed) = CP. A subject or language without a range
+// for that class (Lecture in English, Histoire) is not capped here. Levels, victories and rewards never change.
+function gradeNow(){return String(store.get('devoirs.grade','')||'CP')}
+function classTop(cat,lang){let R=CLASS_RANGES[cat];if(R&&!Array.isArray(R))R=R[lang]||R[Object.keys(R)[0]];if(!R)return Infinity;
+ const e=R.find(r=>r[0]===gradeNow());return e?e[2]:Infinity}
+function cL(cat,L,lang){return Math.min(L,classTop(cat,lang))}
+function capped(cat,lang){return level(cat,lang)>classTop(cat,lang)}
 // Pinyin in the exercises (Glums 2026-12-22: « gardons-le dans les exercices en fonction du niveau de l'enfant »), on the
 // Chinese national textbooks (统编版 语文): every character carries its pinyin in grade 1 (一年级, the CP) and in the first
 // half of grade 2 (二年级上册); from the second half of grade 2 only new characters do, then none. The app cannot tell new
@@ -214,3 +224,9 @@ function weekDigest(cats,from,T){
   <div><p class="psub">🎓 ${tt('Appris cette semaine')}</p>${learned.length?`<ul>${learned.join('')}</ul>`:`<p>${tt('Pas de monstre battu cette semaine.')}</p>`}</div>
   <div><p class="psub">💪 ${tt('Le plus travaillé')}</p>${most.length?`<ul>${most.map(t=>`<li>${line(t)}</li>`).join('')}</ul>`:`<p>${tt('Rien cette semaine.')}</p>`}</div>
   <div class="pdw${low?' low':''}"><p class="psub">🎯 ${tt('Point à travailler')}</p>${work}</div></div>`}
+
+// CON-74: « Sa classe », the parents open the next class here (the questions then go on into it)
+function classSetting(){const g=gradeNow(),G=[['CP',tt('CP')],['CE1',tt('CE1')],['CE2',tt('CE2')]];
+ return `<label class="pspeed pclass"><span>🎒 ${tt('Sa classe')}<small>${tt("Les questions s'arrêtent à la fin de cette classe : les monstres suivants font réviser, avec leurs cadeaux. Choisissez la classe suivante quand elle y passe.")}</small></span>
+ <select id="classsel">${G.map(([v,l])=>`<option value="${v}"${v===g?' selected':''}>${l}</option>`).join('')}</select></label>`}
+function classWire(){const s=$('classsel');if(s)s.onchange=()=>{store.set('devoirs.grade',s.value);track('classe_choisie',{g:s.value});home()}}
