@@ -109,6 +109,7 @@ function homeSwipe(tr){const rl=tr.querySelector('.hrail');let d=null,eat=false,
 function homeMarks(i){const v=view(),n=homePages().length;v.querySelectorAll('.htabs button').forEach((b,k)=>b.setAttribute('aria-pressed',String((k===0)===(i===0))));
  v.querySelectorAll('.hdots span').forEach((d,k)=>d.classList.toggle('on',k===i));const r=v.querySelector('.hgo.r'),l=v.querySelector('.hgo.l');if(r)r.classList.toggle('off',i>=n-1);if(l)l.classList.toggle('off',i===0)}
 function home(){header(tt('Monstres Malins|nom de l\'app'),'');
+ if(tutoPending())return tutoRun(); // first launch, PAR-25: the tutorial fight before the subjects
  if(ftuePicking())return homePick(); // first launch, backlog PAR-08: until her first fight, only the activities
  const made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||childName(),coll=collTiles();
  const html=`<div class="hwrap"><div class="hgreet">${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small></p>`:''}${famChip()}</div>

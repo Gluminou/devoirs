@@ -1452,3 +1452,14 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fpickw .pickadv{margin:0 0 8px}
 .fpickw .pickmore{justify-content:center;margin-top:14px}
 .fpickw .pickrest{margin-top:14px}
+
+/* PAR-25: the tutorial fight: the egg waits beside the monster, Gribouille explains each gesture above the question */
+.tutoarena .foe{position:relative}
+.tuegg{position:absolute;right:-8%;bottom:2%;width:clamp(38px,9vw,62px);filter:drop-shadow(0 3px 2px rgba(0,0,0,.2))}
+.tuegg svg{width:100%;height:auto;display:block}
+.tuegg.wobble{animation:tuwob .5s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes tuwob{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+.tutip{display:flex;justify-content:center;margin:2px auto 6px;max-width:640px}
+.tutip .guide .gimg{width:clamp(56px,12vw,84px)}
+.tutoend{margin:8px auto}
+@media (prefers-reduced-motion:reduce){.tuegg.wobble{animation:none}}

@@ -132,7 +132,7 @@ function ftueChild(el,met){const n=childName();if(met)return make(); // PAR-22: 
     LS.removeItem('devoirs.ftuename');LS.removeItem('devoirs.ftuestep');ftueDone();track('ftue_etape',{etape:'fini'});sfx('fanfare');companionCat=undefined;tour()}};
   draw();setTimeout(()=>gSpeak(say),G_IN)}
  // backlog PAR-08: home now shows only the activities until her first fight (homePick); Bravo with her name, once
- function tour(){const who=heroName()||n;store.set('devoirs.ftuepick',1);window._pickSay=who?tt('Bravo {name} ! Maintenant, choisis une matière pour ton premier combat.',{name:who}):G_SAY.tour;ftueClose();go('')}}
+ function tour(){const who=heroName()||n;store.set('devoirs.ftuepick',1);store.set('devoirs.tuto',1);window._pickSay=who?tt('Bravo {name} ! Maintenant, choisis une matière pour ton premier combat.',{name:who}):G_SAY.tour;ftueClose();go('')}}
 
 /* ---------- first launch, after the child made her character ---------- */
 // Backlog PAR-08 (Glums 2026-12-21): the screen where she chooses her first fight showed the whole home page (her
