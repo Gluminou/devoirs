@@ -1448,6 +1448,24 @@ window.I18N={
   "Ajouter une page":"Add a page",
   "Nouvelle page":"New page",
   "Plus grand":"Bigger",
+  // PAR-25/26 monstre du tutoriel, familiers du premier œuf
+  "Pépin":"Pip",
+  "Corail, le bébé axolotl":"Coral, the baby axolotl",
+  "Corail est devenu un grand axolotl couronné":"Coral became a big crowned axolotl",
+  "Noisette, la petite loutre":"Hazel, the little otter",
+  "Noisette est devenue une grande loutre des rivières":"Hazel became a big river otter",
+  "Croc, le bébé dinosaure":"Chomp, the baby dinosaur",
+  "Croc est devenu un grand dinosaure rigolo":"Chomp became a big funny dinosaur",
+  "Mon premier œuf":"My first egg",
+  "Pour répondre, touche la bonne réponse. Combien vois-tu de pommes ?":"To answer, tap the right answer. How many apples can you see?",
+  "Ici, tape le nombre avec les touches, puis touche la coche verte.":"Here, type the number with the keys, then tap the green tick.",
+  "Touche Écouter pour entendre le nombre, puis touche-le.":"Tap Listen to hear the number, then tap it.",
+  "cinq|nombre dit":"five",
+  "Dernier coup ! Touche le plus grand nombre.":"Last blow! Tap the biggest number.",
+  "Ton premier monstre":"Your first monster",
+  "Presque ! La bonne réponse est {a}.":"Almost! The right answer is {a}.",
+  "Bravo, tu as battu ton premier monstre ! Regarde : l'œuf bouge…":"Well done, you beat your first monster! Look: the egg is moving…",
+  "Ouvrir l'œuf":"Open the egg",
   "Pour préparer le jeu, j'ai besoin d'un grand. Va vite chercher un parent !":"To set up the game, I need a grown-up. Go and get a parent!",
   "Début d'année":"Start of the year",
   "Milieu d'année":"Middle of the year",
@@ -2299,6 +2317,15 @@ window.I18N={
  // CON-74 fin du CP
   "Les questions s'arrêtent à la fin de cette classe : les monstres suivants font réviser, avec leurs cadeaux. Choisissez la classe suivante quand elle y passe.":"Questions stop at the end of this class: the next monsters bring revision, presents included. Choose the next class when the child moves up.",
   "Révision du {classe} : ce monstre pose les questions que tu as déjà apprises, et il débloque toujours une récompense.":"{classe} revision: this monster asks questions you have already learned, and it still unlocks a reward.",
+ // PAR-27 choix de l'œuf
+  "Choisis ton œuf !":"Choose your egg!",
+  "Choisis ton œuf ! Un petit compagnon est caché dedans.":"Choose your egg! A little friend is hiding inside.",
+  "Œuf {n}":"Egg {n}",
+ // PAR-33 explications au bon moment
+  "Ce monstre s'est endormi ! Fais les exercices de la liste pour le réveiller, puis combats-le encore.":"This monster has fallen asleep! Do the exercises on the list to wake it up, then fight it again.",
+ // PAR-32 premier objet
+  "Je le mets !":"I'll wear it!",
+  "Le voici ! Touche-le pour le mettre.":"Here it is! Tap it to put it on.",
  },
  zh:{
  "Je suis plus grand que {n}.":"我比{n}大。",
@@ -3478,6 +3505,24 @@ window.I18N={
   "Ajouter une page":"加一页",
   "Nouvelle page":"新的一页",
   "Plus grand":"放大",
+  // PAR-25/26 monstre du tutoriel, familiers du premier œuf
+  "Pépin":"小芽",
+  "Corail, le bébé axolotl":"珊瑚，小美西螈",
+  "Corail est devenu un grand axolotl couronné":"珊瑚长成了戴王冠的大美西螈",
+  "Noisette, la petite loutre":"榛子，小水獭",
+  "Noisette est devenue une grande loutre des rivières":"榛子长成了一只大河獭",
+  "Croc, le bébé dinosaure":"咔咔，小恐龙",
+  "Croc est devenu un grand dinosaure rigolo":"咔咔长成了一只好玩的大恐龙",
+  "Mon premier œuf":"我的第一个蛋",
+  "Pour répondre, touche la bonne réponse. Combien vois-tu de pommes ?":"要回答，就点正确的答案。你看到几个苹果？",
+  "Ici, tape le nombre avec les touches, puis touche la coche verte.":"在这里，用按键输入数字，然后点绿色的勾。",
+  "Touche Écouter pour entendre le nombre, puis touche-le.":"点“听”，听这个数字，然后点它。",
+  "cinq|nombre dit":"五",
+  "Dernier coup ! Touche le plus grand nombre.":"最后一击！点最大的数字。",
+  "Ton premier monstre":"你的第一只怪兽",
+  "Presque ! La bonne réponse est {a}.":"差一点！正确答案是{a}。",
+  "Bravo, tu as battu ton premier monstre ! Regarde : l'œuf bouge…":"真棒，你打败了你的第一只怪兽！看：蛋在动……",
+  "Ouvrir l'œuf":"打开蛋",
   "Pour préparer le jeu, j'ai besoin d'un grand. Va vite chercher un parent !":"要准备游戏，我需要一位大人。快去叫爸爸或妈妈来吧！",
   "Début d'année":"学年初",
   "Milieu d'année":"学年中",
@@ -4568,6 +4613,15 @@ window.I18N={
  // CON-74 fin du CP
   "Les questions s'arrêtent à la fin de cette classe : les monstres suivants font réviser, avec leurs cadeaux. Choisissez la classe suivante quand elle y passe.":"题目到这个年级结束为止：之后的怪兽用来复习，照样有礼物。孩子升级时再选择下一个年级。",
   "Révision du {classe} : ce monstre pose les questions que tu as déjà apprises, et il débloque toujours une récompense.":"{classe}复习：这个怪兽问的是你已经学过的题目，打败它照样能得到奖励。",
+ // PAR-27 choix de l'œuf
+  "Choisis ton œuf !":"选一个蛋吧！",
+  "Choisis ton œuf ! Un petit compagnon est caché dedans.":"选一个蛋吧！里面藏着一个小伙伴。",
+  "Œuf {n}":"第{n}个蛋",
+ // PAR-33 explications au bon moment
+  "Ce monstre s'est endormi ! Fais les exercices de la liste pour le réveiller, puis combats-le encore.":"这个怪兽睡着了！做完列表里的练习把它叫醒，然后再和它战斗。",
+ // PAR-32 premier objet
+  "Je le mets !":"我要戴上！",
+  "Le voici ! Touche-le pour le mettre.":"在这里！点一下就能穿戴上。",
  }
 };
 // Place names by geo.js id (4.82): [name, with its article, « of » form, plural verb (1), capital]. French comes from

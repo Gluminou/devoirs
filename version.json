@@ -1,8 +1,8 @@
 {
-  "v": "202612221701",
-  "version": "4.135.1",
+  "v": "202612221715",
+  "version": "4.136.0",
   "date": "2026-12-23",
   "notes": [
-    "Correctif : l'app rouverte sur Mes mini-jeux ne bloque plus les jeux"
+    "Tutoriel et premier œuf pour les nouveaux profils, explications au bon moment, premier objet visible, catapulte à peinture en Orthographe"
   ]
 }

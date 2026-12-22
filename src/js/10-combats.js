@@ -91,7 +91,7 @@ function shoeboxSVG(c){if(newLook())return `<svg viewBox="0 0 120 100" aria-hidd
 function cabinSVG(){if(newLook())return `<img class="cabimg" src="${NL.ui('cabin')}" alt="">`;
  return `<svg viewBox="0 0 160 200" preserveAspectRatio="none" aria-hidden="true"><rect x="4" y="4" width="152" height="192" rx="10" fill="none" stroke="#F5C542" stroke-width="6"/>
  <path d="M4 14 H156" stroke="#8B5A2B" stroke-width="8"/></svg>`}
-function eggSVG(cat){const c={maths:'#C4B5FD',dictee:'#FDBA74',geo:'#86EFAC',science:'#99F6E4',histoire:'#FCD9B0',orthographe:'#DDD6FE',grammaire:'#A7F3D0'}[cat]||'#FDE68A';
+function eggSVG(cat,col){const c=col||{maths:'#C4B5FD',dictee:'#FDBA74',geo:'#86EFAC',science:'#99F6E4',histoire:'#FCD9B0',orthographe:'#DDD6FE',grammaire:'#A7F3D0'}[cat]||'#FDE68A';
  return `<svg viewBox="0 0 100 120" aria-hidden="true"><g class="egg-bottom"><path d="M12 66 Q12 116 50 116 Q88 116 88 66 L76 74 L64 62 L52 76 L40 62 L28 74 Z" fill="${c}" ${SW}/><circle cx="30" cy="96" r="5" fill="#fff" opacity=".6"/><circle cx="68" cy="100" r="4" fill="#fff" opacity=".6"/></g>
  <g class="egg-top"><path d="M12 66 Q10 6 50 6 Q90 6 88 66 L76 74 L64 62 L52 76 L40 62 L28 74 Z" fill="${c}" ${SW}/><circle cx="38" cy="30" r="6" fill="#fff" opacity=".6"/><circle cx="66" cy="44" r="5" fill="#fff" opacity=".6"/><circle cx="50" cy="20" r="3" fill="#fff" opacity=".6"/></g>
  <path class="egg-crack" d="M30 40 L38 48 L34 56 L44 60" fill="none" stroke="#2A2340" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
@@ -100,8 +100,9 @@ function pendingReveals(){if(battle||$('reveal'))return;
  const q=store.get('devoirs.show',null)||[];if(q.length){const [c,v]=q[0];store.set('devoirs.show',q.slice(1));if(CATS[c]&&rewardOf(c,v)){window._afterReveal=pendingReveals;gearReveal(c,v);return}return pendingReveals()}
  for(const c of Object.keys(CATS).filter(hasGear)){const w=wins(c),s=+store.get('devoirs.seen.'+c,w);
   if(w>s){store.set('devoirs.seen.'+c,s+1);if(rewardOf(c,s+1)){window._afterReveal=pendingReveals;gearReveal(c,s+1);return}}}
- missionChest()} // JEU-54: the chest of the day's mission comes after the rewards of her victories
-function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;track('deblocage_vu',{c:cat,v,type:r.kind});
+ if(bonusGrowMaybe())return;missionChest()} // JEU-54: the chest of the day's mission comes after the rewards of her victories
+// R0: a reward that is not in the ladder (PAR-26: the familiar of the first egg, its growth), drawn the same way
+function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;track('deblocage_vu',{c:cat,v,type:r.kind});
  // her first familiar follows her straight away; the next ones, if she says so
  let auto=false;if(r.kind==='pet'&&store.get('devoirs.pet',null)==null&&!myPet()){store.set('devoirs.pet',{cat,i:r.j});auto=true;companionCat=undefined;companion(cat)}const old=$('reveal');if(old)old.remove();document.documentElement.classList.remove('rvlive');const rare=r.rare===3,T=rare?3.2:r.kind==='grow'||r.kind==='mini'||r.kind==='fx'?2.6:1.9;
  const el=document.createElement('div');el.className='reveal k-'+r.kind+(rare?' rare':'');el.id='reveal';el.style.setProperty('--t',T+'s');if(r.kind==='mini'){const [a0,b0]=miniRevealSpan(r.j);el.style.setProperty('--n',b0-a0+1)}el.setAttribute('role','dialog');el.setAttribute('aria-label',r.title);
@@ -112,7 +113,7 @@ function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;track('deblocage
  else if(r.kind==='robe')stage=`<div class="cabin${newLook()?' nl':''}">${cabinSVG()}<div class="spin mascot m-idle">${avatarSVG(cat,v,null,{noPet:true})}</div><div class="curtain l"></div><div class="curtain r"></div></div>`;
  else if(r.kind==='gold')stage=`<div class="coins">${Array.from({length:14},(_,i)=>`<i style="--x:${(Math.random()*90+5).toFixed(0)}%;--d:${(.2+i*.07).toFixed(2)}s"></i>`).join('')}</div><div class="prize plain">${itemPicture(cat,r.j)}</div><div class="prize golden">${itemPicture(cat,r.j,1)}</div><div class="shine"></div>`;
  else if(r.kind==='fx')stage=`<div class="fxstage"><div class="fxtarget">${fxTargetSVG()}</div></div>`;
- else if(r.kind==='pet')stage=`<div class="egg">${eggSVG(cat)}</div><div class="prize hatch">${petPicture(cat,r.j,1)}</div>`;
+ else if(r.kind==='pet')stage=`<div class="egg">${eggSVG(cat,r.egg)}</div><div class="prize hatch">${petPicture(cat,r.j,1)}</div>`;
  else if(r.kind==='grow')stage=`<div class="aura"></div><div class="prize baby">${petPicture(cat,r.j,1)}</div><div class="prize grown">${petPicture(cat,r.j,2)}</div>`;
  else if(r.kind==='sticker')stage=newLook()
   // 4.122 (backlog JEU-09): the sticker comes out of an envelope that opens (drawn pieces: closed, open, front pocket)

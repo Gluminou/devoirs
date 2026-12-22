@@ -1,0 +1,62 @@
+/* ---------- PAR-25: the tutorial fight (first launch, new customers only) ---------- */
+/* Glums (backlog PAR-25, FTUE redesign of 22/12): before the subjects, a first fight she cannot lose, against a monster
+   kept for the tutorial, with an egg beside it. Four questions, each teaching one gesture: touch an answer, type a
+   number then the green tick, listen with 🔊, and a last blow. Gribouille explains each one above the question. A wrong
+   answer is shown and still hits the monster: the fight always ends with the monster beaten.
+   Nothing is recorded: no level, no result, no mistake, no session (its own small runner, not runMaths).
+   devoirs.tuto: 1 = to play (set when she has made her character), 2 = played. Never set for Chloé (her profile has no
+   first launch). The egg hatches after it (PAR-26). Function declarations only: home draws before this file runs. */
+function tutoPending(){return store.get('devoirs.tuto',0)===1&&!ftueNeeded()}
+function tutoQs(){return [
+ {g:'tap',tip:tt('Pour répondre, touche la bonne réponse. Combien vois-tu de pommes ?'),q:'🍎 🍎',choices:['1','2','3'],a:'2'},
+ {g:'pad',tip:tt('Ici, tape le nombre avec les touches, puis touche la coche verte.'),q:'2 + 1 = ?',a:'3'},
+ {g:'ear',tip:tt('Touche Écouter pour entendre le nombre, puis touche-le.'),say:tt('cinq|nombre dit'),choices:['4','5','6'],a:'5'},
+ {g:'end',tip:tt('Dernier coup ! Touche le plus grand nombre.'),choices:['3','8','1'],a:'8'}]}
+// every sentence the tutorial says (recorded by tools/voix.mjs through guideSayAll)
+function tutoSays(){return [...tutoQs().flatMap(q=>[q.tip,q.say]).filter(Boolean),tt("Bravo, tu as battu ton premier monstre ! Regarde : l'œuf bouge…")]}
+function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
+ header(tt('Ton premier monstre'),'');document.body.classList.add('nocorner');
+ arenaStart('maths',0,'');Object.assign(battle,{tuto:true,hits:qs.length,dmg:1,max:qs.length,hp:qs.length});
+ document.body.classList.add('inside');
+ const a=$('arena');if(a){a.classList.add('tutoarena');const fn=a.querySelector('.fname');if(fn)fn.textContent=tt('Pépin');const im=a.querySelector('#mon image');if(im)im.setAttribute('href','art/mon/tuto.webp?v=4.136');const f=a.querySelector('.foe');if(f)f.insertAdjacentHTML('beforeend',`<div class="tuegg" aria-hidden="true">${eggSVG('')}</div>`)}
+ const t=$('hptxt');if(t)t.textContent=battle.hp+' / '+battle.max;
+ track('tuto',{e:'debut'});
+ const draw=()=>{if(unwire)unwire();unwire=null;typed='';locked=false;const q=qs[i];
+  const kp=q.choices?null:keypad(d=>{if(locked||typed.length>=3)return;typed+=d;$('ans').textContent=typed},()=>{if(locked)return;typed=typed.slice(0,-1);$('ans').textContent=typed||' '},()=>answer(typed));
+  view().innerHTML=`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':j<i?' ok':''}"></span>`).join('')}</div>
+   <div class="tutip">${guideHTML(q.tip,'point')}</div>
+   ${q.q?`<div class="q" id="qq">${esc(q.q)}</div>`:''}${q.say?`<div class="row"><button class="btn big tuear" id="qsay">🔊 ${tt('Écouter')}</button></div>`:''}
+   ${q.choices?`<div class="choices">${q.choices.map(c=>`<button data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:'<div class="answer" id="ans">&nbsp;</div>'}
+   <div class="fb" id="fb"></div>${kp?kp.html:''}`;
+  guideWire(view());
+  if(kp)unwire=kp.wire(view());else view().querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>answer(b.dataset.c));
+  if(q.say){$('qsay').onclick=()=>{$('qsay').classList.remove('fpulse1');speak(q.say,UI_VOICE,.8)};$('qsay').classList.add('fpulse1')}
+  else if(q.g==='pad'){const k=view().querySelector('.pad');if(k)k.classList.add('fpulse1')}
+  setTimeout(()=>gSpeak(q.tip),G_IN)};
+ const answer=v=>{if(locked)return;if(v===''||v==null)return;locked=true;hush();const q=qs[i],right=String(v)===String(q.a);
+  beep(right);track('tuto',{e:q.g,r:right});
+  if(q.choices)view().querySelectorAll('[data-c]').forEach(b=>{if(b.dataset.c===String(v))b.classList.add(right?'ok':'no');if(!right&&b.dataset.c===String(q.a))b.classList.add('ok')});
+  else if($('ans'))$('ans').classList.add(right?'ok':'no');
+  battleHit(); // the tutorial monster takes the blow either way: she cannot lose it
+  const say=right?tt('Bravo !'):tt('Presque ! La bonne réponse est {a}.',{a:q.a});
+  $('fb').innerHTML=`<div class="say ${right?'ok':'no'}">${esc(say)}</div>`;
+  setTimeout(()=>{i++;if(i<qs.length)draw();else end()},right?1300:2600)};
+ const end=()=>{if(unwire)unwire();store.set('devoirs.tuto',2);track('tuto',{e:'fini'});
+  const t2=tt("Bravo, tu as battu ton premier monstre ! Regarde : l'œuf bouge…");
+  view().innerHTML=`<div class="fcard tutoend">${guideHTML(t2,'cheer')}<div class="frow"><button class="btn main big" id="tnext">🥚 ${tt("Ouvrir l'œuf")}</button></div></div>`;
+  const egg=document.querySelector('.tuegg');if(egg)egg.classList.add('wobble');
+  guideWire(view());sfx('fanfare');setTimeout(()=>gSpeak(t2),G_IN+600);
+  $('tnext').onclick=()=>{hush();sfx('pop');arenaStop();battle=null;document.body.classList.remove('nocorner');tutoEgg()}};
+ draw()}
+// PAR-26 + PAR-27: the egg beside the monster becomes three eggs; she picks one, it hatches (the usual reveal of a new
+// familiar, which follows her at once), then the subjects
+function tutoEgg(){petGift(()=>go(''))}
+function petGift(done){if(petBonus())return done();
+ eggChoice(it=>{if(!it)return done();const p=PET_BONUS[it.i];store.set('devoirs.petbonus',{i:it.i,g:0});
+  window._afterReveal=done;gearReveal('bonus',0,{k:'F',j:it.i,rare:2,kind:'pet',egg:p.egg,title:tt('Un nouveau familier !'),name:p.name,say:tt('Un nouveau familier : {n} !',{n:p.name})})},
+  PET_BONUS.map((p,i)=>({cat:'bonus',i,col:p.egg})))}
+// it grows at her BONUS_GROW-th victory, all subjects together (the same reveal as a familiar of the ladder that grows)
+function bonusGrowMaybe(){const b=petBonus();if(!b||b.g||$('reveal'))return false;
+ const w=Object.keys(CATS).filter(isShown).reduce((t,c)=>t+wins(c),0);if(w<BONUS_GROW)return false;
+ store.set('devoirs.petbonus',{...b,g:1});const p=PET_BONUS[b.i];window._afterReveal=pendingReveals;
+ gearReveal('bonus',0,{k:'G',j:b.i,rare:2,kind:'grow',title:tt('Ton familier a grandi !'),name:p.grown,say:tt('{n} !',{n:p.grown})});return true}
