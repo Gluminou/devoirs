@@ -44,14 +44,22 @@ function miniScreen(which){const cats=Object.keys(MINI).filter(c=>isShown(c));
 // the end of a game: the score, the record, again or back
 function miniEnd(id,score,again,line,won){const best=miniBest(id),rec=score>best;if(rec)store.set('devoirs.mini.'+id+'.best',score);sfx(rec?'fanfare':'victory');
  const lv=miniLv(id),cat=miniCat(id),was=miniTop(id);if(won&&lv>=miniOpen(id)&&lv<10)store.set('devoirs.mini.'+id+'.open',lv+1);
- const now=miniTop(id),at=miniNextAt(cat),lvMsg=now>was?`<p class="next mlvup">${tt('Niveau {n} débloqué !',{n:now})}</p>`:
-  won&&lv===now&&now<10&&miniOpen(id)>now&&at?`<p class="next">${tt('Les niveaux suivants arrivent à ta {v}e victoire en {c}.',{v:at,c:CATS[cat].name})}</p>`:
+ // JEU-49 (Glums 22/12): a level won invites to the next one; when the next one waits for a tranche of the ladder, to
+ // the fights of the game's subject, with a button that goes there; the last level, a bravo and the record to beat
+ const now=miniTop(id),at=miniNextAt(cat),nextOk=won&&lv<10&&lv+1<=now,nextWait=won&&lv<10&&!nextOk,
+  lvMsg=nextOk?`<p class="next mlvup">${now>was?tt('Niveau {n} débloqué !',{n:lv+1}):tt('Tu peux passer au niveau {n} !',{n:lv+1})}</p>`:
+  nextWait?`<p class="next">${at?tt('Le niveau {n} arrive à ta {v}e victoire en {c}. Gagne des combats pour le débloquer !',{n:lv+1,v:at,c:CATS[cat].name}):tt('Gagne des combats en {c} pour débloquer le niveau {n} !',{n:lv+1,c:CATS[cat].name})}</p>`:
+  won&&lv>=10?`<p class="next mlvup">${tt('Tu as réussi le dernier niveau ! Rejoue pour battre ton record.')}</p>`:
   !won?`<p class="next">${tt('Pour ouvrir le niveau suivant : {g}',{g:MINI_GOAL[id].txt(lv)})}</p>`:'';
  if(now>was)miniPick[id]=now;
+ const main=nextOk?`<button class="btn main big" id="mnext">${tt('Niveau {n}',{n:lv+1})} ➜</button><button class="btn big" id="mgo">${tt('Rejouer')}</button>`:
+  nextWait?`<button class="btn main big" id="mfight">${tt('Aller combattre')}</button><button class="btn big" id="mgo">${tt('Rejouer')}</button>`:
+  `<button class="btn main big" id="mgo">${tt('Rejouer')}</button>`;
  view().innerHTML=`<div class="party end win"><div class="bigstar">${rec?'🏆':'🎉'}</div><h2 class="endtitle">${rec?tt('Nouveau record !'):tt('Bravo !')}</h2>
   <div class="score">${esc(line)}</div>${lvMsg}${!rec&&best?`<p class="next">${tt('Ton record : {n}',{n:best})}</p>`:''}
-  <div class="row"><button class="btn main big" id="mgo">${tt('Rejouer')}</button><button class="btn big" id="mback">${tt('Mes mini-jeux')}</button></div></div>`;
- if(rec)setTimeout(endParty,300);$('mgo').onclick=again;$('mback').onclick=()=>go('#minijeux')}
+  <div class="row">${main}<button class="btn big" id="mback">${tt('Mes mini-jeux')}</button></div></div>`;
+ if(rec)setTimeout(endParty,300);$('mgo').onclick=()=>{miniPick[id]=lv;again()};$('mback').onclick=()=>go('#minijeux');
+ if($('mnext'))$('mnext').onclick=()=>{miniPick[id]=lv+1;again()};if($('mfight'))$('mfight').onclick=()=>go('#'+cat)}
 // a clock bar for the game, and the time up
 function miniClock(sec,done){const bar=$('mclock');const t0=Date.now();let stop=false;
  const tick=()=>{if(stop||!bar||!bar.isConnected)return;const left=Math.max(0,sec-(Date.now()-t0)/1000);bar.style.width=(100*left/sec)+'%';if(left<=0){stop=true;return done()}requestAnimationFrame(tick)};
