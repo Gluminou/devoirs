@@ -1073,9 +1073,9 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 /* PAR-15: the first fight's choice: Gribouille big at the top, more room between « Mes activités » and the tiles */
 .fpickg{max-width:760px;margin:4px auto 10px}.fpickg .guide .gimg{width:clamp(120px,30vw,210px)}.fpickg .gbub{flex:1}
 .fpickw .homesect.acts{border-top:0;padding-top:0;margin-bottom:16px}
-/* backlog PAR-11: Gribouille's guided visit of home, one lit place at a time */
+/* backlog PAR-11: Gribouille's guided visit of home, one lit place at a time (PAR-21, Glums 22/12: the rest much darker) */
 .gtour{position:fixed;inset:0;z-index:72;cursor:pointer}
-.gthole{position:fixed;border-radius:22px;box-shadow:0 0 0 200vmax rgba(28,16,48,.62);transition:all .35s ease;pointer-events:none}
+.gthole{position:fixed;border-radius:22px;box-shadow:0 0 0 200vmax rgba(16,8,30,.86);transition:all .35s ease;pointer-events:none}
 .gtlit{position:relative;z-index:73;pointer-events:none}
 .gtbox{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(calc(100vw - 20px),600px);background:var(--paper);border-radius:24px;padding:12px;box-shadow:0 8px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px;cursor:default}
 .gtour.gttop .gtbox{bottom:auto;top:calc(env(safe-area-inset-top) + 12px)}
