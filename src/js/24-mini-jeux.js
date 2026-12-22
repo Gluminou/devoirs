@@ -95,16 +95,24 @@ function miniMemory(cat){const W=[...miniWords()].sort(()=>Math.random()-.5),see
 /* ---------- JEU-27 and JEU-31 (Glums 2026-12-22): a mini-game for Dictée, Science and Geography ----------
    Each reuses its subject and the drawings already in the app; nothing to pay. Histoire and Orthographe come later. */
 
+/* Difficulty by level, 0 to 10 (prepared for JEU-32, not sorted by Glums yet: every game plays level 0 for now).
+   Mots mêlés: grid 7 to 10, 4 to 8 words, words written backwards from level 6. Vivant ou pas: from level 3 a drawing
+   leaves by itself (6 s down to 2 s), from level 6 a mistake takes a point back. Drapeaux: 3 to 6 flags to choose from. */
+function miniLv(id){return 0}
+const MINI_LV={motsmeles:l=>({S:7+Math.floor(l/3),n:Math.min(8,4+Math.floor(l/2)),back:l>=6}),
+ vivant:l=>({auto:l>=3?Math.max(2000,6000-(l-3)*600):0,minus:l>=6}),
+ drapeaux:l=>({k:Math.min(6,3+Math.floor(l/3))})};
+
 /* Mots mêlés (Dictée, Glums' card: the numbers in letters): the words of 5 numbers hidden in a grid, across or down
    only (CP); the clue is the number in digits; she slides her finger over a word. Numbers in the language of her
    dictation, written in one word (no hyphen), up to what she has met. */
 function miniWordList(){const lang=(catLangs('dictee')[0])||'fr-FR',top=Math.max(16,Math.min(100,nRange(nLevel(lang),lang)[1])),out=[];
  for(let n=0;n<=top;n++){let w;try{w=NumWords.say(n,lang)}catch(e){w=''}w=String(w||'').toUpperCase();if(/^[\p{L}]{2,8}$/u.test(w)&&!out.some(x=>x.w===w))out.push({n,w})}
  return {lang,words:out}}
-function miniMotsMeles(cat){const {lang,words}=miniWordList(),S=lang==='zh-CN'?5:8;let pick5=shuffle(words.filter(x=>[...x.w].length<=S)).slice(0,5);
+function miniMotsMeles(cat){const {lang,words}=miniWordList(),P=MINI_LV.motsmeles(miniLv('motsmeles')),S=lang==='zh-CN'?Math.min(P.S,6)-1:P.S;let pick5=shuffle(words.filter(x=>[...x.w].length<=S)).slice(0,P.n);
  // place the words across or down, never crossing a different letter; random letters fill the rest
  let G,placed;for(let t=0;t<60;t++){G=Array.from({length:S},()=>Array(S).fill(''));placed=[];
-  for(const x of pick5){const L=[...x.w];let ok=false;for(let u=0;u<80&&!ok;u++){const down=Math.random()<.5,r=rnd(0,down?S-L.length:S-1),c=rnd(0,down?S-1:S-L.length);
+  for(const x of pick5){const L=P.back&&Math.random()<.4?[...x.w].reverse():[...x.w];let ok=false;for(let u=0;u<80&&!ok;u++){const down=Math.random()<.5,r=rnd(0,down?S-L.length:S-1),c=rnd(0,down?S-1:S-L.length);
     if(L.every((ch,j)=>{const v=G[down?r+j:r][down?c:c+j];return !v||v===ch})){L.forEach((ch,j)=>G[down?r+j:r][down?c:c+j]=ch);placed.push({...x,r,c,down,len:L.length});ok=true}}}
   if(placed.length===pick5.length)break}
  const AB=lang==='zh-CN'?[...new Set(words.flatMap(x=>[...x.w]))]:[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
@@ -133,14 +141,15 @@ function miniMotsMeles(cat){const {lang,words}=miniWordList(),S=lang==='zh-CN'?5
 /* Vivant ou pas ? (Science): a drawing comes, she sorts it: living or not living. The drawings of the Lecture words. */
 const MINI_VIV=[['🐶','🐱','🐟','🐦','🐝','🐸','🌳','🌷','🍄','🐌','🦋','🐄','🌵','🐢','🐴','🐑','🦉','🐭','🐰','🐻','🦊','🌱'],
  ['🪨','🚗','⚽','🧸','✏️','⏰','🏠','🛏️','🎈','🥄','🚲','💡','🧱','✉️','📱','⛵','🚢','🖊️','🧦','👟','🎸']];
-function miniVivant(cat){const say=tt('Vivant ou pas vivant ? Range chaque dessin !');let score=0,n=0,live=true,cur=null;
+function miniVivant(cat){const say=tt('Vivant ou pas vivant ? Range chaque dessin !'),P=MINI_LV.vivant(miniLv('vivant'));let score=0,n=0,live=true,cur=null,away=0;
  const deck=shuffle([...MINI_VIV[0].map(e=>[e,1]),...MINI_VIV[1].map(e=>[e,0])]);
  view().innerHTML=`<div class="minigame vivant">${miniGuide(say)}<div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div>
   <div class="vivcard" id="vcard"></div><div class="vivbtns"><button class="btn big viv1" data-v="1">🌱 ${tt('Vivant')}</button><button class="btn big viv0" data-v="0">🪨 ${tt('Pas vivant')}</button></div></div>`;
  speak(say,UI_VOICE,.9);
- const next=()=>{if(!live)return;cur=deck[n++%deck.length];const c=$('vcard');c.className='vivcard';c.innerHTML=miniLw(cur[0])};
+ const next=()=>{if(!live)return;cur=deck[n++%deck.length];const c=$('vcard');c.className='vivcard';c.innerHTML=miniLw(cur[0]);
+  clearTimeout(away);if(P.auto){const me=cur;away=setTimeout(()=>{if(live&&cur===me){cur=null;sfx('tick');next()}},P.auto)}};
  view().querySelectorAll('.vivbtns button').forEach(b=>b.onclick=()=>{if(!live||!cur)return;const ok=+b.dataset.v===cur[1],c=$('vcard');
-  if(ok){score++;$('mpts').textContent=score;sfx('pop')}else sfx('tick');c.classList.add(ok?'ok':'no');cur=null;setTimeout(next,ok?350:900)});
+  clearTimeout(away);if(ok){score++;sfx('pop')}else{if(P.minus)score=Math.max(0,score-1);sfx('tick')}$('mpts').textContent=score;c.classList.add(ok?'ok':'no');cur=null;setTimeout(next,ok?350:900)});
  next();
  const off=miniClock(MINI_SEC,()=>{live=false;miniEnd(MINI.science.id,score,()=>miniVivant(cat),pl(score,tt('{n} dessin bien rangé',{n:score}),tt('{n} dessins bien rangés',{n:score})))});
  window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
@@ -151,12 +160,12 @@ const MINI_FLAGS='ar at au be br ca ch cl cn co de dk dz eg es fi fr gb gr hk id
 function miniFlagPool(){let met=[];try{const L=level('geo');met=[...new Set(geoAll().filter(l=>l.kind==='countries'&&l.at<=L).flatMap(l=>l.items))].filter(x=>MINI_FLAGS.includes(x))}catch(e){}
  return met.length>=6?met:MINI_FLAGS}
 function miniDrapeaux(cat){if(!window.GEO){view().innerHTML=`<p class="note">${tt('Chargement de la carte…')}</p>`;return setTimeout(()=>{if(location.hash==='#minijeux/'+MINI.geo.id)miniDrapeaux(cat)},800)}
- const pool=miniFlagPool(),say=tt('Touche le bon drapeau, le plus vite possible !');let score=0,live=true,cur=null,last=null;
+ const pool=miniFlagPool(),P=MINI_LV.drapeaux(miniLv('drapeaux')),say=tt('Touche le bon drapeau, le plus vite possible !');let score=0,live=true,cur=null,last=null;
  view().innerHTML=`<div class="minigame drap">${miniGuide(say)}<div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div>
   <p class="drapname" id="dname"></p><div class="flags drapf" id="dflags"></div></div>`;
  speak(say,UI_VOICE,.9);
  const next=()=>{if(!live)return;let id;do{id=pick(pool)}while(id===last&&pool.length>1);last=id;const N=gname(id);cur=id;
-  $('dname').textContent=cap(N.n);const three=shuffle([id,...shuffle(pool.filter(x=>x!==id)).slice(0,2)]);
+  $('dname').textContent=cap(N.n);const three=shuffle([id,...shuffle((pool.length>=P.k?pool:MINI_FLAGS).filter(x=>x!==id)).slice(0,P.k-1)]);
   $('dflags').innerHTML=three.map(x=>`<button class="gf" data-f="${x}"><img src="flags/${x}.svg" alt=""></button>`).join('');
   setTimeout(()=>{if(live&&cur===id)speak(cap(N.n),UI_VOICE,.9)},score?0:2200);
   $('dflags').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{if(!live||cur!==id)return;const ok=b.dataset.f===id;b.classList.add(ok?'ok':'no');
