@@ -636,7 +636,9 @@ function vocOthers(c){const not=VOC_ALL.filter(x=>!vocHas(c,x));
 const vocQ=(c,f)=>f==='in'?`Lequel est ${VOC_CAT[c]} ?`:`Lequel n'est pas ${VOC_CAT[c]} ?`;
 // one question: f 'out' (three of the family and one intruder to find) or 'in' (one of the family among three others)
 function vocMake(c,f,t,opts){return{c,f,t,opts,Q:vocQ(c,f),fx:vocSay(t,c)}}
-const FR={code:'fr-FR',steps:FR_STEPS,words:FR_WORDS,sp:' ',
+// CON-60 « sens des mots » held back (22/12 03:47): Glums asks whether vocabulary belongs in Lecture (CON-63, to sort).
+// Remove 'mots' from this list to show it again.
+const FR={code:'fr-FR',steps:FR_STEPS,words:FR_WORDS,sp:' ',no:['mots'],
  word:x=>sylHTML(x.w),tok:t=>sylHTML(t.t),plain:t=>plainW(t),
  rels:k=>k>=FR_SOUS?['on','under']:['on'],
  sent:(a,rel,b)=>(frDet(a,1)+a.w+' est '+(rel==='on'?'sur':'sous')+' '+frDet(b)+b.w+'.').split(' ').map(t=>({t})),
