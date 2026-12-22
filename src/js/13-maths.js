@@ -394,7 +394,7 @@ Object.assign(GEN,{
     while(pts.some(([x,y])=>x<0||y<0||x>4||y>4)||new Set(pts.map(String)).size<pts.length||segSet(pts)===segSet(pts.map(([x,y])=>[4-x,y])));
   const j=rnd(1,pts.length-1),bad=pts.map((p,i)=>i===j?[p[0]+(p[0]<4?1:-1),p[1]]:p),mir=pts.map(([x,y])=>[4-x,y]),ids=['1','2','3'],figs=shuffle([pts,bad,mir]),pics={};
   ids.forEach((id,i)=>pics[id]=`<span class="cpy"><b>${id}</b>${gridFig(figs[i],5,'sm')}</span>`);const ans=ids[figs.indexOf(pts)],txt=tt('Quelle copie est exactement comme le modèle ?');
-  return{html:pbq(txt)+gridFig(pts),say:txt,choices:ids,pics,a:ans,k:'q'+pts.join('|'),l:tt('Reproduire sur quadrillage'),calc:[tt('La copie')+' ',ans,''],
+  return{html:pbq(txt)+gridFig(pts),say:txt,choices:ids,pics,a:ans,k:'q'+pts.join('|'),l:tt('Reproduire sur quadrillage'),calc:['',ans,''],
    why:tt('Compte les points, un trait après l’autre : à droite ou à gauche, en haut ou en bas, combien de carreaux. Une seule copie fait exactement le même chemin.')}},
  alignes:()=>{let P,trip;const L='ABCDE';
   do{const a=[rnd(0,3),rnd(0,3)],v=pick([[1,0],[0,1],[1,1],[1,-1],[2,1],[1,2]]),line=[a,[a[0]+v[0],a[1]+v[1]],[a[0]+2*v[0],a[1]+2*v[1]]];P=[...line,[rnd(0,6),rnd(0,6)],[rnd(0,6),rnd(0,6)]];
