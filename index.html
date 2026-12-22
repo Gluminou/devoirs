@@ -1015,24 +1015,27 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .dipl{--dg:#C9A227;background:#FFF8E6;color:#3B2A14;border:4px solid var(--dg);border-radius:18px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);width:min(560px,100%);margin:0 auto;position:relative;text-align:center;font-family:var(--read)}
 .dipl.grand{--dg:#E0A800;background:radial-gradient(circle at 50% 30%,#FFFBEA,#FFF1C2)}
 .dipin{border:2px dashed var(--dg);border-radius:12px;padding:16px 14px 14px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.dipico{font-size:34px;line-height:1}
+.dipico{font-size:34px;line-height:1}.dipart{display:grid;place-items:center;width:58px;height:58px}.dipart img,.dipart svg{width:100%;height:100%;object-fit:contain;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 2px 3px rgba(0,0,0,.3))}
 .diptitle{font-family:var(--display);font-weight:600;font-size:clamp(30px,7vw,46px);color:#8A5A00;letter-spacing:.02em}
 .dipto{font-size:16px;opacity:.8}.dipname{font-family:var(--display);font-weight:600;font-size:clamp(26px,6vw,38px);color:#6B21A8;overflow-wrap:anywhere}
 .dipme{width:min(150px,36vw);height:min(170px,40vw);margin:4px 0}.dipme svg{width:100%;height:100%}
 .dipwhat{font-size:clamp(17px,4vw,22px);font-weight:700;max-width:30ch}
 .dipfoot{display:flex;justify-content:space-between;align-items:flex-end;width:100%;margin-top:10px;gap:8px;font-size:15px}
 .dipsign{display:flex;align-items:center;gap:6px;font-style:italic}.dipsign img{width:44px;height:auto}
-.dipseal{position:absolute;right:-10px;top:-10px;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#FDE68A,#D97706);color:#fff;font-size:28px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.3);border:3px solid #fff}
+.dipseal{position:absolute;right:-14px;top:-14px;width:64px;height:64px;display:grid;place-items:center}.dipseal img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 2px 3px rgba(0,0,0,.3));transform:rotate(12deg)}
 .dipshow{padding:16px}.dipstage{position:relative;z-index:1;width:min(540px,96vw);padding:14px;max-height:72vh;overflow:auto;animation:dip-in .8s cubic-bezier(.3,1.4,.5,1) .3s both}
 .dipshow .rbtns{position:relative;z-index:1}
 @keyframes dip-in{from{transform:translateY(40px) scale(.5) rotate(-8deg);opacity:0}}
 .diplist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:10px 0}
 .dipmini{border:0;background:none;padding:0;cursor:pointer;text-align:inherit}.dipmini .dipl{transform:none;font-size:12px;padding:5px}
 .dipmini .dipin{padding:10px 8px 8px}.dipmini .diptitle{font-size:24px}.dipmini .dipname{font-size:20px}.dipmini .dipwhat{font-size:14px}.dipmini .dipme{width:80px;height:90px}
-.dipmini .dipico{font-size:24px}.dipmini .dipseal{width:38px;height:38px;font-size:20px;right:-6px;top:-6px}.dipmini .dipfoot{font-size:12px}.dipmini .dipsign img{width:30px}
+.dipmini .dipico{font-size:24px}.dipmini .dipart{width:38px;height:38px}.dipmini .dipseal{width:42px;height:42px;right:-8px;top:-8px}.dipmini .dipfoot{font-size:12px}.dipmini .dipsign img{width:30px}
 .dipbig{margin:6px 0 12px}
 .dipnext{display:grid;gap:8px}.dipn{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:16px;padding:10px 14px;background:var(--paper)}
-.dipni{font-size:28px}.dipn>span:nth-child(2){flex:1;min-width:0}.dipnl{font-family:var(--display);font-weight:600;color:var(--accent);white-space:nowrap}
+.dipni{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:14px;background:var(--dc,var(--accent));font-size:28px}.dipni svg{width:40px;height:40px;overflow:visible;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 2px 3px rgba(0,0,0,.3))}.dipn>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.dipn small{color:var(--muted);font-weight:700}
+.dipbar{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}.dipbar i{display:block;height:100%;border-radius:99px;background:var(--dc,var(--accent))}
+.dipnone{display:flex;align-items:center;gap:12px;justify-content:center;margin:8px 0 14px}.dipnone img{width:clamp(70px,16vw,100px);height:auto;flex:none}.dipnone p{margin:0;font-family:var(--display);font-weight:600;font-size:clamp(18px,4vw,22px);max-width:26ch}
+.dipth{display:grid;place-items:center;width:100%;height:100%;border-radius:10px;background:#FFF8E6;border:3px solid #C9A227;box-shadow:0 2px 3px rgba(0,0,0,.3)}.dipth svg{width:72%;height:72%;overflow:visible}.dipth.grand{background:none;border:0;box-shadow:none}.dipth.grand img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 2px 3px rgba(0,0,0,.3))}.dipnl{font-family:var(--display);font-weight:600;color:var(--accent);white-space:nowrap}
 #dprint{display:none}
 @media print{body.printing>*:not(#dprint){display:none!important}body.printing #dprint{display:block}body.printing{background:#fff!important;padding:0!important}#dprint .dipl{box-shadow:none;width:100%;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}#dprint .dipme{width:220px;height:250px}#dprint .dipseal{right:10px;top:10px}}
 
@@ -5000,7 +5003,7 @@ function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),made=!!stor
   ${tile('#themes','--t-themes',thShow.map(t=>`<span class="stk tw">${themeSwatch(t.c,t.i)}</span>`).join(''),tt('Mes thèmes'))}
   ${tile('#album','--t-album',stk.map(k=>`<span class="stk">${stickerArt(k)}</span>`).join(''),tt('Mes stickers'))}
   ${(()=>{const D=dipAll(),L=dipList();/* 4.105 (JEU-04): diplomas, a wide tile under the six */
-   return tile('#diplomes','--t-dipl',L.filter(x=>D[x.id]).slice(-3).map(x=>`<span class="stk dipk">${x.grand?'🏆':'📜'}</span>`).join(''),tt('Mes diplômes'))})()}
+   return tile('#diplomes','--t-dipl',L.filter(x=>D[x.id]).slice(-3).map(x=>`<span class="stk dipk">${dipThumb(x)}</span>`).join(''),tt('Mes diplômes'))})()}
   ${(()=>{const M=Object.keys(MINI).filter(isShown),h=M.filter(miniHave);/* JEU-10: the mini-games, next to the diplomas */
    return tile('#minijeux','--t-mini',h.map(c=>`<span class="stk dipk mini">${miniArt(c)}</span>`).join(''),tt('Mes mini-jeux'))})()}</div>`}
 /* ---------- Espace parents, on the home page ---------- */
@@ -5664,17 +5667,23 @@ function dipParse(id){const [cat,lang,k]=id.split('|');return{cat,lang,k,grand:c
 function dipSubject(cat,lang){return SECTIONS[cat]?SECTIONS[cat][1]+(lang&&LANGS[lang]?' · '+langTitle(lang):''):''}
 function dipDate(d){try{return new Date(d+'T12:00:00').toLocaleDateString(UI_LOC,{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}}
 // the diploma itself: parchment, her name and character, the class and subject, the date, Gribouille's signature
+/* JEU-15 (Glums 2026-12-22: the diplomas page and its icons out of the art direction): drawings already in the app, no
+   new art. The subject's drawn icon (ico) instead of its emoji, the medal of the word pictures for a grand diploma, the
+   gold star coin as the seal; on the home tile a small diploma (cream, gold edge) carries the subject's icon. */
+function dipArt(f){return `<img src="art/lw/${f}.webp" alt="" draggable="false">`}
+function dipIcon(cat,grand){return grand?`<span class="dipart">${dipArt('1f3c5')}</span>`:`<span class="dipart">${ico(cat)||(SECTIONS[cat]||['📜'])[0]}</span>`}
+function dipThumb(x){return x.grand?`<span class="dipth grand">${dipArt('1f3c5')}</span>`:`<span class="dipth">${ico(x.cat)}</span>`}
 function diplomaCard(id,date){const {cat,lang,k,grand}=dipParse(id),who=heroName()||childName()||'';
  const what=grand?tt('pour avoir terminé le {classe} dans toutes ses matières !',{classe:CLASS_NAME(k)})
   :tt('pour avoir terminé le {classe} en {matiere}',{classe:CLASS_NAME(k),matiere:dipSubject(cat,lang)});
  return `<div class="dipl${grand?' grand':''}"><div class="dipin">
-  <div class="dipico">${grand?'🏆':(SECTIONS[cat]||['📜'])[0]}</div>
+  <div class="dipico">${dipIcon(cat,grand)}</div>
   <div class="diptitle">${grand?tt('Grand diplôme'):tt('Diplôme')}</div>
   ${who?`<div class="dipto">${tt('décerné à')}</div><div class="dipname">${esc(who)}</div>`:''}
   <div class="dipme mascot">${avatarSVG('',0,null,{noPet:true})}</div>
   <div class="dipwhat">${esc(what)}</div>
   <div class="dipfoot"><span class="dipdate">${esc(dipDate(date||today()))}</span><span class="dipsign"><img src="${GUIDE.img('cheer')}" alt=""><span>${tt('Signé : {name}',{name:esc(GUIDE.name)})}</span></span></div>
-  <div class="dipseal" aria-hidden="true">★</div></div></div>`}
+  <div class="dipseal" aria-hidden="true">${dipArt('1fa99')}</div></div></div>`}
 // the ceremony after the victory: one diploma at a time
 function diplomaReveal(ids,after){if(!ids||!ids.length){if(after)after();return}const id=ids[0],{grand,k}=dipParse(id);
  const old=$('dipshow');if(old)old.remove();const el=document.createElement('div');el.className='reveal dipshow';el.id='dipshow';el.setAttribute('role','dialog');
@@ -5699,8 +5708,8 @@ function diplomasScreen(open){header(tt('Mes diplômes'),'#');const D=dipAll(),L
  // next diploma per subject (and language): the first class not won yet
  const next=[];shown().filter(c=>CLASS_RANGES[c]).forEach(cat=>catLangs(cat).forEach(lang=>{const x=L.find(y=>!y.grand&&y.cat===cat&&y.lang===lang&&!D[y.id]);if(x)next.push(x)}));
  view().innerHTML=`${have.length?`<div class="diplist">${have.map(x=>`<button class="dipmini" data-d="${esc(x.id)}" aria-label="${esc(x.grand?tt('Grand diplôme'):tt('Diplôme'))}">${diplomaCard(x.id,D[x.id])}</button>`).join('')}</div>`
-  :`<p class="hello"><small>${tt("Pas encore de diplôme. Bats le grand boss d'une classe pour gagner ton premier !")}</small></p>`}
-  ${next.length?`<p class="sect">${tt('Les prochains diplômes')}</p><div class="dipnext">${next.map(x=>`<div class="dipn"><span class="dipni">${SECTIONS[x.cat][0]}</span><span><b>${esc(dipSubject(x.cat,x.lang))}</b><br><small>${tt('Diplôme du {classe} : bats le grand boss du niveau {L}',{classe:CLASS_NAME(x.k),L:x.L})}</small></span><span class="dipnl">${level(x.cat,x.lang||undefined)} / ${x.L}</span></div>`).join('')}</div>`:''}`;
+  :`<div class="dipnone"><img src="${GUIDE.img('point')}" alt="" draggable="false"><p>${tt("Pas encore de diplôme. Bats le grand boss d'une classe pour gagner ton premier !")}</p></div>`}
+  ${next.length?`<p class="sect">${tt('Les prochains diplômes')}</p><div class="dipnext">${next.map(x=>{const n=level(x.cat,x.lang||undefined),p=Math.max(0,Math.min(100,Math.round(100*n/x.L)));return `<div class="dipn" style="--dc:var(--t-${x.cat})"><span class="dipni">${ico(x.cat)||SECTIONS[x.cat][0]}</span><span><b>${esc(dipSubject(x.cat,x.lang))}</b><small>${tt('Diplôme du {classe} : bats le grand boss du niveau {L}',{classe:CLASS_NAME(x.k),L:x.L})}</small><span class="dipbar" aria-hidden="true"><i style="width:${p}%"></i></span></span><span class="dipnl">${n} / ${x.L}</span></div>`}).join('')}</div>`:''}`;
  view().querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>go('#diplomes/'+encodeURIComponent(b.dataset.d)))}
 /* ---------- mini-games (backlog JEU-10, Glums 2026-12-21) ---------- */
 /* A new kind of unlock: a short game, educational and fun, rare in the ladder like the themes. Each game belongs to a
@@ -5727,7 +5736,7 @@ const miniLw=e=>{const k=[...String(e)].filter(c=>c!=='\ufe0f').map(c=>c.codePoi
  return `<img class="lwi" src="art/lw/${k}.webp" alt="" draggable="false" onerror="this.replaceWith(document.createTextNode(${esc(JSON.stringify(String(e)))}))">`};
 const MINI_STAR=`<img class="mstar" src="art/lw/2b50.webp" alt="" draggable="false">`;
 // the guide over the rule, as in the first launch
-const miniGuide=say=>`<div class="minihead"><img class="mguide" src="art/guide/point.webp" alt="" draggable="false"><p class="minirule">${esc(say)}</p></div>`;
+const miniGuide=say=>`<div class="minihead"><img class="mguide" src="${GUIDE.img('point')}" alt="" draggable="false"><p class="minirule">${esc(say)}</p></div>`;
 const miniBest=id=>+store.get('devoirs.mini.'+id+'.best',0)||0;
 // which games she has: the ladder step 'M0' won in that subject (12th victory, Glums' card)
 function miniHave(cat){return !!MINI[cat]&&isShown(cat)&&ladderOf(cat).slice(0,wins(cat)).some(e=>e[0]==='M')}

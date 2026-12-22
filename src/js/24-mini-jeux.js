@@ -23,7 +23,7 @@ const miniLw=e=>{const k=[...String(e)].filter(c=>c!=='\ufe0f').map(c=>c.codePoi
  return `<img class="lwi" src="art/lw/${k}.webp" alt="" draggable="false" onerror="this.replaceWith(document.createTextNode(${esc(JSON.stringify(String(e)))}))">`};
 const MINI_STAR=`<img class="mstar" src="art/lw/2b50.webp" alt="" draggable="false">`;
 // the guide over the rule, as in the first launch
-const miniGuide=say=>`<div class="minihead"><img class="mguide" src="art/guide/point.webp" alt="" draggable="false"><p class="minirule">${esc(say)}</p></div>`;
+const miniGuide=say=>`<div class="minihead"><img class="mguide" src="${GUIDE.img('point')}" alt="" draggable="false"><p class="minirule">${esc(say)}</p></div>`;
 const miniBest=id=>+store.get('devoirs.mini.'+id+'.best',0)||0;
 // which games she has: the ladder step 'M0' won in that subject (12th victory, Glums' card)
 function miniHave(cat){return !!MINI[cat]&&isShown(cat)&&ladderOf(cat).slice(0,wins(cat)).some(e=>e[0]==='M')}
