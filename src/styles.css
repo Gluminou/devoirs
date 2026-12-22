@@ -1393,7 +1393,9 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fixc .bg img{max-height:90px}
 .fixc .wh{font-size:20px;font-weight:600;line-height:1.35;max-width:44ch}
 .fixc .btn{margin-top:8px}
-.fixf.written.no,.fixf.answer.no{text-decoration:none;color:var(--ink);border-color:var(--line)}
+.fixf.written.no{text-decoration:none;color:var(--ink);border-color:var(--line)}
+/* JEU-58: in maths her wrong number stays red, as in mock-up A (dictée keeps only its wrong letters red) */
+.fixf.answer.no{border-color:var(--line)}
 .fixf i{font-style:normal;color:var(--bad);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:6px}
 @media(max-width:600px){.fixc .ld,.fixc .wh{font-size:18px}}
 
