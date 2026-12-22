@@ -105,7 +105,7 @@ function voiceSettings(){header(tt('Voix'),'#');
    ${list.length?`<div class="row"><select class="vsel" data-l="${l}">${list.map(v=>`<option value="${esc(v.voiceURI)}" ${cur===v?'selected':''}>${esc(v.name)}${v.localService?'':' '+tt('(en ligne)')}${voiceScore(v,l)>=80?' ★':''}</option>`).join('')}</select><button class="btn" data-test="${l}">▶ ${tt('Écouter')}</button></div>`
     :`<p class="warn">${tt('Aucune voix pour cette langue sur cet appareil.')}</p>`}</section>`}).join('')}`;
  $('voxsw').onclick=()=>{localStorage.setItem('devoirs-local.vox',voxOn()?'off':'on');voiceSettings()};
- if($('voxtest'))$('voxtest').onclick=()=>speak('Que mange la vache ?','fr-FR',.8);
+ if($('voxtest'))$('voxtest').onclick=()=>speak("Qu'est-ce que mange la vache ?",'fr-FR',.8);
  view().querySelectorAll('.vsel').forEach(sel=>sel.onchange=()=>{localStorage.setItem(pickedKey(sel.dataset.l),sel.value);speak(SAMPLE[sel.dataset.l],sel.dataset.l,.85)});
  view().querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>speak(SAMPLE[b.dataset.test],b.dataset.test,.85))}
 if(hasTTS)speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>{if(location.hash==='#voix')voiceSettings()});
