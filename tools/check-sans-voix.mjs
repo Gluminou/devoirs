@@ -37,7 +37,7 @@ const CONNUS = new Set(`02-sons-et-voix.js:text,lang,rate
 24-mini-jeux.js:P[k++] 24-mini-jeux.js:rule.say 24-mini-jeux.js:say 24-mini-jeux.js:c.x.w 24-mini-jeux.js:String(x.n) 24-mini-jeux.js:cap(N.n)
 27-minuteur.js:t
 32-fin-premiere-seance.js:hi 32-fin-premiere-seance.js:bye
-34-choix-oeuf.js:tt('Choisis
+34-choix-oeuf.js:tt('Choisis 35-tutoriel.js:q.say 35-tutoriel.js:q.tip 35-tutoriel.js:t2
 lecture.js:t lecture.js:say lecture.js:q.say lecture.js:b.dataset.lsay lecture.js:id==='vocab'?q.Q:q.Q.q lecture.js:pk.plain(q.t.w) lecture.js:fixSay`.split(/\s+/));
 const files = readdirSync(join(root, 'src/js')).filter(f => f.endsWith('.js')).map(f => ['src/js/' + f, f]).concat([['lecture.js', 'lecture.js']]);
 for (const [path, f] of files) {
