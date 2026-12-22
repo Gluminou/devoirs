@@ -608,7 +608,7 @@ function maths(b,c){
  runMaths(E,qs,false)}
 
 // test: the answers count (results, levels, mistakes to see again); otherwise it is practice.
-function runMaths(E,qs,test,run){if(test&&!run)battleFit(qs.length);
+function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.length)}
  let i=0,typed='',ok=0,locked=false,unwire=null,secs=0;const res=[],day=today();leave=()=>{if(unwire)unwire()};tickStart();
  const R=test?runOpen(run,'maths','',qs.map(runSpec)):null;if(R&&run){i=run.i;ok=run.ok;secs=run.secs||0;[...run.res].forEach((c,j)=>res[j]=c==='1')}
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;

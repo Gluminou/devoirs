@@ -1516,7 +1516,8 @@ function runMend(pk,run,qs,k){if(!run||!qs)return qs;const bad=q=>(pk.no||[]).in
 function testPage(lang){const pk=PACKS[lang];if(!pk)return go('#lecture/test');P1(lang);css();
  header(tt('Lecture : test'),'#lecture/test');const L=level('lecture',lang),last=lastOf(pk),k=Math.min(L,last);
  const start=run=>{const qs=run?runMend(pk,run,runQs(run,sp=>makeQ(pk,sp)),k):null;if(run&&!qs){runClear('lecture',lang);return testPage(lang)}
-  play(pk,qs||testQs(pk,k,N_TEST),k,{test:1,run:qs?run:null})};
+  let fresh=qs?null:testQs(pk,k,N_TEST);if(fresh&&typeof softCut==='function'){fresh=softCut(fresh);if(battle&&battle.soft)battleFit(fresh.length)} // PAR-31: first 3 Tests shorter
+  play(pk,qs||fresh,k,{test:1,run:qs?run:null})};
  testIntro('lecture',lang,L,()=>start(null),`<p class="heard">${langName(lang)} · ${esc(L>last?tt('révision de tous les sons'):stepName(pk,k))}</p>`,r=>start(r))}
 function testList(){const L=langs();if(L.length<2)return testPage(L[0]);header(tt('Lecture : test'),'#lecture');
  view().innerHTML=`<p class="sect">${tt('Choisis ta langue de combat')}</p><div class="list">${L.map(l=>{const n=level('lecture',l);

@@ -53,7 +53,7 @@ function qcmSubject(cat,b,c){
 
 /* ---------- questions with choices (geography and science) ---------- */
 // Each answer has its own big 🔊 beside it (a separate button, so listening never answers).
-function runChoice(E,qs,test,cfg,run){if(test&&!run)battleFit(qs.length);const cat=cfg.cat,qcm=QCM_CATS.includes(cat),SAY=qcm?.72:.85; // science questions are longer sentences: read a little slower
+function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs.length)}const cat=cfg.cat,qcm=QCM_CATS.includes(cat),SAY=qcm?.72:.85; // science questions are longer sentences: read a little slower
  let i=0,ok=0,locked=false,secs=0;const res=[];leave=null;tickStart();
  const R=test?runOpen(run,cat,'',qs.map(runSpec)):null;if(R&&run){i=run.i;ok=run.ok;secs=run.secs||0;[...run.res].forEach((c,j)=>res[j]=c==='1')}
  const label=(q,id)=>q.labels?q.labels[id]:cap(gname(id).n);

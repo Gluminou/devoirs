@@ -1698,6 +1698,7 @@ const TRACK={
  reveil:['c','l','n'],               // backlog JEU-14: a sleeping monster woken by her exercises
  exercice_fin:['c','l','ok','q','sec'],
  premiere_fin:['r'],                 // PAR-35: end of the first adventure, r encore|bientot
+ combat_doux:['n'],                  // PAR-31: one of the first 3 Tests of a new profile, shorter (n = 1, 2 or 3)
  reponse:['c','k','r','sec','m'],    // one answer: question key (no text), r 1|0, seconds, m test|ex
  deblocage_vu:['c','v','type'],      // unlock reveal: victory number, kind
  theme_choisi:['c','i'],familier_choisi:['c','i'],familier_forme:['c','i','f'],familier_touche:['c','i'],
@@ -3926,7 +3927,14 @@ const hitsToWin=L=>L<2?10:12;
 const qKey=q=>q?(q.type||q.kind||'')+':'+q.k:'';
 function uniqFill(first,N,more,tries=400){const out=[],seen=new Set();const add=q=>{if(!q||out.length>=N)return;const k=qKey(q);if(seen.has(k))return;seen.add(k);out.push(q)};
  first.forEach(add);let g=0;while(out.length<N&&g++<tries)add(more());return out}
-function battleFit(n){if(!battle||n>=TEST_N)return;const h=Math.max(1,Math.min(battle.hits,Math.ceil(n*battle.hits/TEST_N)));battle.hits=h;battle.max=battle.hp=h*battle.dmg;const t=$('hptxt');if(t)t.textContent=battle.hp+' / '+battle.max}
+// PAR-31 (Glums 22/12, FTUE redesign for new customers): the first 3 Tests of a profile made by the first launch are
+// shorter and kinder: 8 questions, 5 right answers beat the monster (3 mistakes allowed instead of 3 to 5 out of 15).
+// Never for Chloé (no devoirs.ftue.place), never in the placement fight (it has its own length). battle.soft marks it.
+const SOFT_N=8,SOFT_HITS=5;
+function softN(){if(!battle||battle.trial)return 0;const f=store.get('devoirs.ftue',null);if(!f||!f.place)return 0;return store.get(TKEY,[]).length<3?SOFT_N:0}
+function softCut(qs){const s=softN();if(!s||qs.length<=s)return qs;battle.soft=1;track('combat_doux',{n:store.get(TKEY,[]).length+1});return qs.slice(0,s)}
+function battleFit(n){if(battle&&battle.soft){const h=Math.max(1,Math.min(battle.hits,SOFT_HITS,n));battle.hits=h;battle.max=battle.hp=h*battle.dmg;const t=$('hptxt');if(t)t.textContent=battle.hp+' / '+battle.max;return}
+ if(!battle||n>=TEST_N)return;const h=Math.max(1,Math.min(battle.hits,Math.ceil(n*battle.hits/TEST_N)));battle.hits=h;battle.max=battle.hp=h*battle.dmg;const t=$('hptxt');if(t)t.textContent=battle.hp+' / '+battle.max}
 let battle=null;
 // The arena sits above the questions for the whole test (outside #view, which each question redraws).
 function arenaStart(cat,L,lang){$('arenahost').innerHTML=arenaHTML(cat,L,lang);document.body.classList.add('battle')}
@@ -4192,7 +4200,7 @@ function dicteeNumbers(lang,range,N){const auto=!range,lvl=nLevel(lang),[lo,hi]=
  return shuffle(qs)}
 
 function dicteeRound(lang,range,N,pen,exJ,run){
- const auto=!range,qs=run?run.qs.slice():battle&&battle.trial&&auto?battle.trial.qs.slice():dicteeNumbers(lang,range,N);if(auto&&!run)battleFit(qs.length);N=qs.length; // a small range gives a shorter list
+ const auto=!range,qs0=run?run.qs.slice():battle&&battle.trial&&auto?battle.trial.qs.slice():dicteeNumbers(lang,range,N),qs=auto&&!run?softCut(qs0):qs0;if(auto&&!run)battleFit(qs.length);N=qs.length; // a small range gives a shorter list
  let i=0,typed='',ok=0,locked=false,unwire=null,secs=0;tickStart();const id=`ecrire-${lang}`+(auto?'':'-ex'),han=isHan(lang),log=[];
  const R=auto?runOpen(run,'dictee',lang,qs):null;if(R&&run){i=run.i;ok=run.ok;secs=run.secs||0;(run.log||[]).forEach(x=>log.push(x))}
  leave=()=>{if(unwire)unwire()};
@@ -4902,7 +4910,7 @@ function maths(b,c){
  runMaths(E,qs,false)}
 
 // test: the answers count (results, levels, mistakes to see again); otherwise it is practice.
-function runMaths(E,qs,test,run){if(test&&!run)battleFit(qs.length);
+function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.length)}
  let i=0,typed='',ok=0,locked=false,unwire=null,secs=0;const res=[],day=today();leave=()=>{if(unwire)unwire()};tickStart();
  const R=test?runOpen(run,'maths','',qs.map(runSpec)):null;if(R&&run){i=run.i;ok=run.ok;secs=run.secs||0;[...run.res].forEach((c,j)=>res[j]=c==='1')}
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
@@ -5399,7 +5407,7 @@ function qcmSubject(cat,b,c){
 
 /* ---------- questions with choices (geography and science) ---------- */
 // Each answer has its own big 🔊 beside it (a separate button, so listening never answers).
-function runChoice(E,qs,test,cfg,run){if(test&&!run)battleFit(qs.length);const cat=cfg.cat,qcm=QCM_CATS.includes(cat),SAY=qcm?.72:.85; // science questions are longer sentences: read a little slower
+function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs.length)}const cat=cfg.cat,qcm=QCM_CATS.includes(cat),SAY=qcm?.72:.85; // science questions are longer sentences: read a little slower
  let i=0,ok=0,locked=false,secs=0;const res=[];leave=null;tickStart();
  const R=test?runOpen(run,cat,'',qs.map(runSpec)):null;if(R&&run){i=run.i;ok=run.ok;secs=run.secs||0;[...run.res].forEach((c,j)=>res[j]=c==='1')}
  const label=(q,id)=>q.labels?q.labels[id]:cap(gname(id).n);

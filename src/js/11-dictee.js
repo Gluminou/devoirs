@@ -53,7 +53,7 @@ function dicteeNumbers(lang,range,N){const auto=!range,lvl=nLevel(lang),[lo,hi]=
  return shuffle(qs)}
 
 function dicteeRound(lang,range,N,pen,exJ,run){
- const auto=!range,qs=run?run.qs.slice():battle&&battle.trial&&auto?battle.trial.qs.slice():dicteeNumbers(lang,range,N);if(auto&&!run)battleFit(qs.length);N=qs.length; // a small range gives a shorter list
+ const auto=!range,qs0=run?run.qs.slice():battle&&battle.trial&&auto?battle.trial.qs.slice():dicteeNumbers(lang,range,N),qs=auto&&!run?softCut(qs0):qs0;if(auto&&!run)battleFit(qs.length);N=qs.length; // a small range gives a shorter list
  let i=0,typed='',ok=0,locked=false,unwire=null,secs=0;tickStart();const id=`ecrire-${lang}`+(auto?'':'-ex'),han=isHan(lang),log=[];
  const R=auto?runOpen(run,'dictee',lang,qs):null;if(R&&run){i=run.i;ok=run.ok;secs=run.secs||0;(run.log||[]).forEach(x=>log.push(x))}
  leave=()=>{if(unwire)unwire()};
