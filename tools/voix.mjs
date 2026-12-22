@@ -8,7 +8,8 @@
 // The texts come from the app itself: the page is opened in Chromium with the private content,
 // and its own builders (geography, science, maths problems, rewards, monsters, word lists,
 // reading, numbers in words) are run to list what speak() would say; the key is the page's own
-// voxKey(). Only missing clips are recorded; clips no text needs any more are deleted.
+// voxKey(). Only missing clips are recorded. Clips no text seems to need any more are KEPT and counted (SON-17: the
+// list above is drawn at random for some subjects, and each run deleted hundreds of good clips); --nettoyer deletes them.
 // --dry lists and counts without recording (--liste prints the texts still without a clip, --strict fails on them). --syllabes records again the French one-syllable texts (SON-10). --only=fr-FR,zh-CN records (and prunes) those languages only, when
 // another language is being recorded elsewhere; voix/index.json lists only clips that exist.
 //
@@ -51,7 +52,8 @@ if (errors.length) { console.error('page errors:\n' + errors.join('\n')); }
 
 for (const x of await page.evaluate(({ NMAX, first }) => {
   const out = [], V = UI_VOICE; // the voice of the app's own sentences in this language
-  const add = (lang, text, src) => { const t = sayable(String(text == null ? '' : text)); if (t) out.push([lang, t, src == null ? t : String(src), voxKey(t)]); };
+  // SON-17: hanSay first, as speak() does (a Chinese dictation monster named in French or English), else the key differs
+  const add = (lang, text, src) => { const t = sayable(hanSay(String(text == null ? '' : text), lang)); if (t) out.push([lang, t, src == null ? t : String(src), voxKey(t)]); };
   const DL = (C.dictee && C.dictee.langs) || ['fr-FR', 'en-GB', 'zh-CN'];
   if (first) {
   // dictation of numbers: the page says the digits, the clip says the words
@@ -80,7 +82,8 @@ for (const x of await page.evaluate(({ NMAX, first }) => {
   // 4.111 (CON-12 à CON-17): the spoken CP questions (ranks, position, solids, groups, tables, ruler, balance); SON-03: the
   // two-step problems (probleme2) and the problems above 20 come from a fixed bank, so they are recorded too
   // CON-68: the clock (whole hours, moments of the day, placing the small hand), until then said by the device
-  for (const t of ['rendu', 'partage', 'probleme', 'probleme2', 'ordinal', 'reperage', 'solides', 'paquets', 'donnees', 'longueur', 'masse', 'horloge']) { if (!GEN[t] || !MSTEPS[t]) continue;
+  // SON-17: every theme of the app, no longer a list written here (seven new CP themes were missing from it)
+  for (const t of Object.keys(GEN)) { if (!MSTEPS[t]) continue; { const q = GEN[t](MSTEPS[t][0][1], 0); if (!q) continue; }
     for (const [, m] of MSTEPS[t]) {
       const seen = new Set(); let calm = 0;
       for (let s = 0; s < 60000 && calm < 4000; s++) { const real = Math.random; Math.random = seeded('q' + s); let q = null;
@@ -110,6 +113,11 @@ for (const x of await page.evaluate(({ NMAX, first }) => {
   add(V, tt("Ton combat n'est pas fini. On le reprend !"));
   // the end-of-class boss (10-combats.js), one sentence per class
   if (typeof CLASS_NAME === 'function') for (const k of ['CP', 'CE1', 'CE2', 'Reception', 'Year 1', 'Year 2']) add(V, tt('Attention, voici le grand boss du {classe} ! Bats-le pour gagner ton diplôme.', { classe: CLASS_NAME(k) }));
+  // the diplomas (23-diplomes.js) and the countries of the flags mini-game (SON-17)
+  if (typeof diplomaSayAll === 'function') diplomaSayAll().forEach(t => add(V, t));
+  if (typeof MINI_FLAGS !== 'undefined') MINI_FLAGS.forEach(id => add(V, cap(gname(id).n)));
+  // the instructions of the Lecture are said in the language of the app (SON-17: they were listed in French only)
+  if (window.LECT && LECT.consignes) LECT.consignes().forEach(t => add(V, t));
   // Lecture sans micro (lecture.js): instructions, and in each language every word and sentence a correction reads
   if (first && window.LECT && LECT.sayAll) LECT.sayAll().forEach(([l, t]) => add(l, t));
   // Gribouille, the guide of the first launch: his fixed sentences
@@ -245,9 +253,10 @@ if (odd.length) console.log(`check by ear (${odd.length}):\n` + odd.join('\n'));
 const index = { id: ID, voice: `Chirp 3 HD ${VOICE}` };
 for (const lang of Object.keys(DIR)) { const d = DIR[lang]; if (want[lang]) index[d] = [...want[lang].keys()].sort().join(' ');
   const dir = join(root, 'voix', d); if (!existsSync(dir)) continue;
-  if (want[lang]) index[d] = [...want[lang].keys()].filter(k => existsSync(join(dir, k + '.mp3'))).sort().join(' ');
-  if (only.length && !only.includes(lang)) continue;
-  let gone = 0; for (const f of readdirSync(dir)) if (f.endsWith('.mp3') && !(want[lang] && want[lang].has(f.slice(0, -4)))) { unlinkSync(join(dir, f)); gone++; }
-  if (gone) console.log(`${d}: ${gone} clips no longer needed, deleted`); }
+  const prune = args.includes('--nettoyer');
+  if (!only.length || only.includes(lang)) { let gone = 0;
+    for (const f of readdirSync(dir)) if (f.endsWith('.mp3') && !(want[lang] && want[lang].has(f.slice(0, -4)))) { if (prune) unlinkSync(join(dir, f)); gone++; }
+    if (gone) console.log(`${d}: ${gone} clips no longer needed, ${prune ? 'deleted' : 'kept (--nettoyer deletes them)'}`); }
+  index[d] = readdirSync(dir).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4)).sort().join(' '); }
 writeFileSync(join(root, 'voix', 'index.json'), JSON.stringify(index) + '\n');
 console.log(`recorded ${done}; voix/index.json written.`);
