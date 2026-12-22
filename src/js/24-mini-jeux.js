@@ -34,11 +34,12 @@ const miniGuide=say=>`<div class="minihead"><img class="mguide" src="${GUIDE.img
 const miniBest=id=>+store.get('devoirs.mini.'+id+'.best',0)||0;
 // which games she has: the ladder step 'M0' won in that subject (12th victory, Glums' card)
 function miniHave(cat){return !!MINI[cat]&&isShown(cat)&&ladderOf(cat).slice(0,wins(cat)).some(e=>e[0]==='M')}
+// JEU-48 (Glums 22/12, his photo): a game's box on three lines, the name, the subject with its icon, the level and the record
 function miniScreen(which){const cats=Object.keys(MINI).filter(c=>isShown(c));
  if(which){const c=cats.find(k=>MINI[k].id===which);if(c&&(miniHave(c)||window._miniTry)){header(MINI[c].name(),'#minijeux');return MINI[c].play(c)}}
  header(tt('Mes mini-jeux'),'#');
  view().innerHTML=`<div class="minilist">${cats.map(c=>{const m=MINI[c],ok=miniHave(c)||window._miniTry;
-  return `<button class="minicard${ok?'':' locked'}" style="--mc:var(--t-${c})" ${ok?`data-go="#minijeux/${m.id}"`:'disabled'}><span class="miniic">${ok?miniArt(c):'<img class="mlock" src="art/ui/lock-closed.webp" alt="" draggable="false">'}</span><b>${esc(m.name())}</b><small><span class="mcat">${ico(c)}${esc(CATS[c].name)}</span>${ok?`<span class="mrec mlvl">${tt('Niveau {n} sur {t}',{n:miniTop(m.id),t:10})}</span>`:''}${ok&&miniBest(m.id)?`<span class="mrec">${MINI_STAR}${tt('Record : {n}',{n:miniBest(m.id)})}</span>`:ok?'':`<span class="mrec">${tt('Gagne des combats pour le débloquer')}</span>`}</small></button>`}).join('')}</div>`;
+  return `<button class="minicard${ok?'':' locked'}" style="--mc:var(--t-${c})" ${ok?`data-go="#minijeux/${m.id}"`:'disabled'}><span class="miniic">${ok?miniArt(c):'<img class="mlock" src="art/ui/lock-closed.webp" alt="" draggable="false">'}</span><b>${esc(m.name())}</b><small><span class="mcat">${ico(c)}${esc(CATS[c].name)}</span><span class="mline">${ok?`<span class="mrec mlvl">${tt('Niveau {n} sur {t}',{n:miniTop(m.id),t:10})}</span>`:''}${ok&&miniBest(m.id)?`<span class="mrec">${MINI_STAR}${tt('Record : {n}',{n:miniBest(m.id)})}</span>`:ok?'':`<span class="mrec">${tt('Gagne des combats pour le débloquer')}</span>`}</span></small></button>`}).join('')}</div>`;
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 // the end of a game: the score, the record, again or back
 function miniEnd(id,score,again,line,won){const best=miniBest(id),rec=score>best;if(rec)store.set('devoirs.mini.'+id+'.best',score);sfx(rec?'fanfare':'victory');
