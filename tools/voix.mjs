@@ -139,9 +139,10 @@ function trimStart(f) {
   if (!hasFfmpeg) return;
   const r = spawnSync('ffmpeg', ['-hide_banner', '-i', f, '-af', 'silencedetect=n=-45dB:d=0.03', '-f', 'null', '-'], { encoding: 'utf8' });
   const m = /silence_start: (\S+)[\s\S]*?silence_end: (\S+)/.exec(r.stderr || '');
-  if (!m || +m[1] > 0.01 || +m[2] <= 0.12) return;
+  // Chirp's own file has no ID3 tag either (22/12, 1,038 clips of the Orthographe): every clip is rewritten, cut or not.
+  const cut = m && +m[1] <= 0.01 && +m[2] > 0.12 ? ['-ss', String(+m[2] - 0.05)] : [];
   const tmp = f + '.tmp.mp3';
-  const c = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-ss', String(+m[2] - 0.05), '-i', f, '-c', 'copy', '-map_metadata', '-1', '-write_xing', '1', '-id3v2_version', '4', tmp]);
+  const c = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...cut, '-i', f, '-c', 'copy', '-map_metadata', '-1', '-write_xing', '1', '-id3v2_version', '4', tmp]);
   if (c.status === 0) writeFileSync(f, readFileSync(tmp));
   try { unlinkSync(tmp); } catch {}
 }
