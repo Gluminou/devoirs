@@ -2268,6 +2268,8 @@ window.I18N={
  // PAR-29 choix de la matière
   "Pour bien commencer en {g}":"To get started in {g}",
   "Toutes les matières":"All subjects",
+ // PAR-33 explications au bon moment
+  "Ce monstre s'est endormi ! Fais les exercices de la liste pour le réveiller, puis combats-le encore.":"This monster has fallen asleep! Do the exercises on the list to wake it up, then fight it again.",
  },
  zh:{
  "Je suis plus grand que {n}.":"我比{n}大。",
@@ -4506,6 +4508,8 @@ window.I18N={
  // PAR-29 choix de la matière
   "Pour bien commencer en {g}":"{g}的好开始",
   "Toutes les matières":"所有科目",
+ // PAR-33 explications au bon moment
+  "Ce monstre s'est endormi ! Fais les exercices de la liste pour le réveiller, puis combats-le encore.":"这个怪兽睡着了！做完列表里的练习把它叫醒，然后再和它战斗。",
  }
 };
 // Place names by geo.js id (4.82): [name, with its article, « of » form, plural verb (1), capital]. French comes from
