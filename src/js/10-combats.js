@@ -44,6 +44,7 @@ function runAll(){const l=[];Object.keys(CATS).filter(isShown).forEach(cat=>catL
 function runQs(r,make){const qs=r.qs.map(sp=>{const q=make(sp);if(q&&sp.r)q.recycled=sp.r;return q});return qs.every(Boolean)?qs:null}
 const runSpec=q=>Object.assign({},q.spec,q.recycled?{r:q.recycled}:{});
 function testIntro(cat,lang,L,start,extra,resume){arenaStop();battle=null;if(placeNeeded(cat,lang))return trialIntro(cat,lang);
+ if(classDone(cat,lang))return classEnd(cat,lang); // JEU-60: no monster after the last one of her class
  const run=resume?runGet(cat,lang):null;if(run)return runIntro(cat,lang,L,run,resume,extra);
  const cd=cdOf(cat,lang);if(cd)return cdScreen(cat,lang,L,cd);
  const boss=bossClass(cat,lang,L); // 4.105 (JEU-04): the last monster of a class is its grand boss, same Test, bigger entrance
@@ -52,6 +53,15 @@ function testIntro(cat,lang,L,start,extra,resume){arenaStop();battle=null;if(pla
   ${fxPickHTML()}<div class="row"><button class="btn main big" id="fight">⚔️ ${tt('Combattre !')}</button></div></div>`;fxPickWire();
  if(boss){sfx('bigfanfare');setTimeout(()=>{if($('fight'))speak(tt('Attention, voici le grand boss du {classe} ! Bats-le pour gagner ton diplôme.',{classe:CLASS_NAME(boss)}),UI_VOICE,.9)},700)}
  $('fight').onclick=()=>{arenaStart(cat,L,lang);track('test_debut',{c:cat,l:lang,n:L});start()}}
+// JEU-60: the Test page once every monster of her class is beaten in that subject (or language): Gribouille congratulates
+// her and sends her to the exercises and the game; no fight, no present. One sentence, the same everywhere, for its voice.
+function classEndSay(){return tt('Bravo ! Tu as battu tous les monstres de ta classe ici. Les prochains arriveront plus tard. En attendant, entraîne-toi avec les exercices et ton mini-jeu !')}
+function classEnd(cat,lang){const t=classEndSay(),m=MINI[cat]&&miniHave(cat)?MINI[cat]:null,n=level(cat,lang);
+ view().innerHTML=`<div class="fcard classend"><h2>🎓 ${tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())})}${lang&&LANGS[lang]?' '+LANGS[lang].flag:''}</h2>
+  <p>${pl(n,tt('{n} monstre battu',{n}),tt('{n} monstres battus',{n}))}</p>${guideHTML(t,'cheer')}
+  <div class="row"><button class="btn main big" id="cex">🏋️ ${tt('Exercice')}</button>${m?`<button class="btn big" id="cmini">${m.icon} ${esc(m.name())}</button>`:''}</div></div>`;
+ guideWire(view());setTimeout(()=>{if($('cex'))gSpeak(t)},G_IN);track('fin_classe',{c:cat,l:lang||'',n});
+ $('cex').onclick=()=>go('#'+cat+'/exercice');if($('cmini'))$('cmini').onclick=()=>go('#minijeux/'+m.id)}
 // The Test page while a fight is unfinished: only "resume", with the monster's life where she left it.
 function runIntro(cat,lang,L,run,resume,extra){const n=monsterName(L,cat,lang),left=run.qs.length-run.i;
  view().innerHTML=`<div class="intro"><div class="duel"><div class="mascot m-wave">${avatarSVG(cat)}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
@@ -200,6 +210,7 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
 // and footprints, and it STAYS gone; its life bar drains to what is left (what she took, in the fight's own colours);
 // Gribouille cheers in his bubble (not read aloud: the sentence has no recorded clip). No emoji, no stars row.
  const dmg=b&&b.max?Math.max(0,b.max-b.hp):0;
+ const fin=win&&L+1>stopTop(cat,lang); // JEU-60: that was the last monster of her class here
  // JEU-52 (Glums 22/12): with a present to open, the « Victoire ! » screen only comes AFTER it (it showed for about a
  // second in between, too short to read): it stays hidden (held) until the reveal is closed.
  view().innerHTML=`<div class="party end${win?' win':' lose'}${rw?' held':''}">${win?`<div class="ko-mon">${monsterSVG(L,cat,lang)}</div><h2 class="endtitle">${tt('Victoire !')}</h2><p>${tt('Tu as battu {name}, le monstre du niveau {L}.',{name:esc(monsterName(L,cat,lang)),L})}</p>`
@@ -214,8 +225,8 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
   ${allWon?allWonHTML(cat):''}
   ${rw?`<div class="gearbig" id="endgear" style="visibility:hidden"><div class="gbme mascot m-party">${avatarSVG(rwCat,rwV)}</div><div class="gbprize"><div class="gbhalo"><div class="gbpic">${prizePic(rwCat,rw)}</div></div><b>${only?'🏅 '+tt('Cadeau bonus !')+' ':''}${esc(rw.title)}</b><span>${esc(cap(rw.name))}</span></div></div>`:''}
   ${win&&cat==='orthographe'?lgBonusLine():''}
-  ${win?`<p class="next">${tt('Prochain monstre : niveau {L}, {name}',{L:L+1,name:esc(monsterName(L+1,cat,lang))})}</p>`:''}
-  <div class="row">${wearIt?`<button class="btn main big" id="twear">👗 ${tt('Ma garde-robe')}</button>`:cd?'':`<button class="btn main big" id="again">${win?tt('Combattre le suivant'):tt('Réessayer')}</button>`}<button class="btn big" id="done">${tt('Terminer')}</button></div></div>${extra||''}`;
+  ${win?(fin?`<p class="next">🎓 ${tt('Tu as battu le dernier monstre de ta classe ici !')}</p>`:`<p class="next">${tt('Prochain monstre : niveau {L}, {name}',{L:L+1,name:esc(monsterName(L+1,cat,lang))})}</p>`):''}
+  <div class="row">${wearIt?`<button class="btn main big" id="twear">👗 ${tt('Ma garde-robe')}</button>`:cd||(win&&fin)?'':`<button class="btn main big" id="again">${win?tt('Combattre le suivant'):tt('Réessayer')}</button>`}<button class="btn big" id="done">${tt('Terminer')}</button></div></div>${extra||''}`;
  fitBoxes(view());if($('again'))$('again').onclick=again;if($('twear'))$('twear').onclick=()=>{window._wrdNew=(rw.kind==='item'?slotOf(rwCat,rw.j):rw.kind)+'|'+rwCat+':'+rw.j;go('#garderobe')};
  if(first&&!win&&!cd)setTimeout(()=>{guideTip(G_SAY.retry,'#again','cheer');firstTipRoom('#again')},1200); // PAR-34: with a nap there is no « Réessayer » button, Gribouille's box above already explains
  $('done').onclick=()=>go(backTo);view().querySelectorAll('.cdlist [data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));

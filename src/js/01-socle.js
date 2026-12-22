@@ -110,6 +110,7 @@ const TRACK={
  premiere_fin:['r'],                 // PAR-35: end of the first adventure, r encore|bientot
  tuto:['e','r'],                     // PAR-25: tutorial fight, e debut|tap|pad|ear|end|fini, r 1|0
  combat_doux:['n'],                  // PAR-31: one of the first 3 Tests of a new profile, shorter (n = 1, 2 or 3)
+ fin_classe:['c','l','n'],            // JEU-60: Test page of a subject whose class is finished (subject, language, monsters beaten)
  minijeu_tot:['c','n'],              // JEU-57: first mini-game given early to a new profile (subject, victories over all subjects)
  defi_fini:['c','l','n'], coffre_mission:['n'],
  classe_choisie:['g'],               // CON-74: a parent changed the child's class in the Espace parents

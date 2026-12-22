@@ -35,6 +35,12 @@ function classTop(cat,lang){let R=CLASS_RANGES[cat];if(R&&!Array.isArray(R))R=R[
  const e=R.find(r=>r[0]===gradeNow());return e?e[2]:Infinity}
 function cL(cat,L,lang){return Math.min(L,classTop(cat,lang))}
 function capped(cat,lang){return level(cat,lang)>classTop(cat,lang)}
+// JEU-60 (Glums 22/12, « on bloque l'avancée à la fin du CP et donc les unlocks, je souhaite stabiliser le jeu au CP avant
+// d'aller plus loin »): past the last monster of the child's class in a subject, or past its last level with questions,
+// no monster comes any more, so no present either, until a parent chooses the next class (« Sa classe »). Exercises and
+// mini-games stay. What she has won never changes. Lecture is not counted as finished while its file is not loaded.
+function stopTop(cat,lang){const t=classTop(cat,lang),n=cat==='lecture'&&!window.LECT?0:levelsOf(cat,lang);return Math.min(t,n>0?n-1:Infinity)}
+function classDone(cat,lang){return level(cat,lang)>stopTop(cat,lang)}
 // Pinyin in the exercises (Glums 2026-12-22: « gardons-le dans les exercices en fonction du niveau de l'enfant »), on the
 // Chinese national textbooks (统编版 语文): every character carries its pinyin in grade 1 (一年级, the CP) and in the first
 // half of grade 2 (二年级上册); from the second half of grade 2 only new characters do, then none. The app cannot tell new
