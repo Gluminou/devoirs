@@ -1448,3 +1448,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fspic .gbdecor{display:block;width:100%;height:80%;border-radius:10px}
 .fsbtns{justify-content:center;flex-wrap:wrap}
 .fsg.bye{padding:10px 0}
+/* PAR-29: the three advised subjects of the first fight, then « Toutes les matières » */
+.fpickw .pickadv{margin:0 0 8px}
+.fpickw .pickmore{justify-content:center;margin-top:14px}
+.fpickw .pickrest{margin-top:14px}

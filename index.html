@@ -1463,6 +1463,10 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fspic .gbdecor{display:block;width:100%;height:80%;border-radius:10px}
 .fsbtns{justify-content:center;flex-wrap:wrap}
 .fsg.bye{padding:10px 0}
+/* PAR-29: the three advised subjects of the first fight, then « Toutes les matières » */
+.fpickw .pickadv{margin:0 0 8px}
+.fpickw .pickmore{justify-content:center;margin-top:14px}
+.fpickw .pickrest{margin-top:14px}
 </style>
 </head>
 <body>
@@ -6182,9 +6186,9 @@ function ftueChild(el,met){const n=childName();if(met)return make(); // PAR-22: 
 const ftuePicking=()=>!!store.get('devoirs.ftuepick',false)&&!ftueNeeded();
 // PAR-15 (Glums 2026-12-21): Gribouille at the TOP of this screen, big and first, then the tiles (more room under the title)
 function homePick(){document.body.classList.add('nocorner');const t=window._pickSay||G_SAY.pick;window._pickSay=null;
- view().innerHTML=`<div class="fpickg">${guideHTML(t,'cheer',t===G_SAY.pick?G_SAY.pick:G_SAY.tour)}</div><div class="fpickw">${actTiles()}</div>`;
+ view().innerHTML=`<div class="fpickg">${guideHTML(t,'cheer',t===G_SAY.pick?G_SAY.pick:G_SAY.tour)}</div><div class="fpickw">${pickTiles()}</div>`;
  fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);guideWire(view());
- view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));const acts=document.querySelector('.tiles.acts');if(acts)acts.classList.add('fpulse');
+ view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));pickWire(view());const acts=document.querySelector('.tiles.acts');if(acts)acts.classList.add('fpulse');
  setTimeout(()=>{if(ftuePicking()&&(!location.hash||location.hash==='#'))gSpeak(t===G_SAY.pick?G_SAY.pick:G_SAY.tour)},G_IN)}
 // the end of her very first fight (the trial fight, or a Lecture Test which has none): the guided visit of home is next
 function ftueFirstFightDone(){if(!store.get('devoirs.ftuepick',false))return;store.set('devoirs.ftuepick',null);store.set('devoirs.ftuehome',1)}
@@ -6751,6 +6755,21 @@ function firstEnd(){const [hi,bye]=firstEndSay(),won=firstEndWon(),el=document.c
  $('fsbye').onclick=()=>{track('premiere_fin',{r:'bientot'});hush();
   el.querySelector('.fsbox').innerHTML=`<div class="fsg bye">${guideHTML(bye,'wave')}</div><div class="row fsbtns"><button class="btn big" id="fsback">${tt('Je continue à jouer')}</button></div>`;
   guideWire(el);sfx('pop');setTimeout(()=>{if(el.isConnected)gSpeak(bye)},G_IN);$('fsback').onclick=close}}
+/* ---------- PAR-29: the subject of the first fight ---------- */
+/* Glums (backlog PAR-29, FTUE redesign of 22/12, for new customers): after the first launch, the screen where the child
+   picks the subject of the first fight shows three activities advised for the class, then « Toutes les matières »
+   opens the others. Advised = what the official programme puts first in that class: in CP read, count and write
+   numbers; in CE1 and CE2 reading or spelling and maths, then discovering the world. Only among the subjects the
+   parents chose (shown()); when fewer than three of the advised ones are there, the next shown ones fill in.
+   Function declarations only: the home page draws before this file runs. */
+function pickAdvised(){const g=String(store.get('devoirs.grade','CP')||'CP'),S=shown(),
+  A={CP:['lecture','maths','dictee'],CE1:['lecture','maths','orthographe'],CE2:['maths','orthographe','science']}[g]||['lecture','maths','dictee'];
+ const out=A.filter(k=>S.includes(k));S.forEach(k=>{if(out.length<3&&!out.includes(k))out.push(k)});return out.slice(0,3)}
+function pickTiles(){const adv=pickAdvised(),rest=shown().filter(k=>!adv.includes(k)),g=String(store.get('devoirs.grade','CP')||'CP');
+ const tile=k=>{const t=SECTIONS[k];return `<button class="tile" data-go="#${k}" style="background:var(${t[3]})"><span class="ic">${t[0]}</span><span><b>${t[1]}</b></span></button>`};
+ return `<p class="sect pickadv">${tt('Pour bien commencer en {g}',{g:esc((GRADES.find(x=>x[0]===g)||[g,g])[1])})}</p><div class="tiles acts">${adv.map(tile).join('')}</div>
+  ${rest.length?`<div class="row pickmore"><button class="btn big" id="pickall">${tt('Toutes les matières')}</button></div><div class="tiles acts pickrest" hidden>${rest.map(tile).join('')}</div>`:''}`}
+function pickWire(v){const b=v.querySelector('#pickall');if(!b)return;b.onclick=()=>{const r=v.querySelector('.pickrest');if(r){r.hidden=false;sfx('pop');b.closest('.pickmore').remove();if(typeof fitHome==='function')fitHome();r.scrollIntoView({behavior:'smooth',block:'nearest'})}}}
 /* ---------- PAR-02: several children in one family, one profile each ---------- */
 /* The storage of each child is in 01-socle.js (FAM_K, PID, famRaw, PLS). Here: « Qui joue ? » when the app opens and
    there is more than one child, « Changer de joueur » on the home page, and Espace parents › Les enfants (add, play,
