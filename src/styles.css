@@ -1287,3 +1287,8 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .famerr{color:#b3261e;text-align:left}
 /* CON-03: everything won in this subject */
 .allwon{display:flex;flex-direction:column;gap:10px;align-items:center;margin:8px auto;max-width:640px}.allwon .row{justify-content:center;flex-wrap:wrap}
+/* CON-28 (Year 2 statistics): tally chart, pictogram, block diagram */
+.tbl.tally td{text-align:left}.tly{display:block;height:34px;width:auto}.tly line{stroke:var(--ink,#2A2340);stroke-width:3.2;stroke-linecap:round}
+.tbl.picto td{text-align:left;font-size:clamp(10px,calc((min(100vw,560px) - 200px) / (var(--n,6) * 1.4)),26px);letter-spacing:.08em;white-space:nowrap;padding:8px 10px}.tbl.picto th{white-space:nowrap}.pkey{text-align:center;font-weight:700;color:var(--muted);margin:2px 0 6px}
+.bars{margin:8px auto;max-width:380px;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:6px 8px}.bars figcaption{font-weight:700;font-size:16px;color:var(--muted);text-align:center}
+.bars svg{width:100%;height:auto;display:block}.bars .g{stroke:var(--line);stroke-width:1.5}.bars text{font:700 13px var(--display);fill:var(--muted)}.bars text.e{font-size:24px}.bars rect{fill:#60A5FA;stroke:#2F7FE0;stroke-width:2}
