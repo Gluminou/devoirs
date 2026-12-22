@@ -1161,7 +1161,7 @@ function spellQ(pk,t,order){const L=[...pk.plain(t.w).toLowerCase()],w=L.map(c=>
 function textQ(t,qi,order){const Q=t.qs[qi];return{tx:t,qi,Q,opts:order?order.map(i=>Q.a[i]):shuffle([...Q.a]),right:Q.a[0]}}
 const CSS=`.gbox{display:inline-flex;gap:6px}.gbox i{width:34px;height:34px;border:3px solid currentColor;border-radius:8px;opacity:.5}.gbox i.on{background:var(--accent);border-color:var(--accent);opacity:1}
 .gnum{font-family:var(--display);font-size:34px}.gsyl{font-family:var(--display);font-size:30px;letter-spacing:1px}.gpy{font-family:var(--read)}.gw{display:inline-block;border:2px solid var(--line);border-radius:8px;padding:0 6px;margin:2px}
-.lwords.gq .gc span{font-size:20px;line-height:1.25}.lflash{transition:opacity .15s}.lflash.gone{opacity:0}
+.lwords.gq .gc span{font-size:20px;line-height:1.25}.lflash{transition:opacity .15s}#lagain .lleft{font-size:15px;min-width:1.2em;display:inline-block}#lagain:disabled{opacity:.4}.lflash.gone{opacity:0}
 .lword{font-family:var(--display);font-weight:700;font-size:clamp(46px,12vw,84px);text-align:center;margin:6px 0 16px;line-height:1.15}
 .lsent{font-family:var(--display);font-weight:600;font-size:clamp(26px,6.4vw,44px);text-align:center;margin:6px auto 16px;line-height:1.35;max-width:900px}
 .lpics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:min(820px,100%);margin:0 auto}@media (max-width:620px){.lpics{grid-template-columns:repeat(2,1fr);width:min(420px,100%)}}
@@ -1230,7 +1230,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
  const top=q=>`${dots()}<div class="lconsigne"><span>${esc(exOfQ(q).say())}</span><button class="btn" id="lsay" aria-label="${esc(tt('Réécouter la consigne'))}">🔊</button></div>`;
  const draw=()=>{locked=false;const q=qs[i],id=q.id;let h='';
-  if(q.g)h=`${q.stem||''}<div class="lq"><span>${esc(q.Q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button>${q.flash?`<button class="btn" id="lagain" aria-label="${esc(tt('Revoir le mot'))}">👁️</button>`:''}</div>`+(q.opts.every(o=>o.pic)
+  if(q.g)h=`${q.stem||''}<div class="lq"><span>${esc(q.Q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button>${q.flash?`<button class="btn" id="lagain" aria-label="${esc(tt('Revoir le mot'))}">👁️${test?` <b class="lleft">2</b>`:''}</button>`:''}</div>`+(q.opts.every(o=>o.pic)
    ?`<div class="lpics${q.sc?' sc':''}">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${o.h}</button>`).join('')}</div>`
    :`<div class="lwords gq">${q.opts.map((o,j)=>`<button class="gc" data-j="${j}"><span>${o.h}</span></button>`).join('')}</div>`);
   else if(id==='mot-image')h=`<div class="lword">${pk.word(q.t,k)}</div><div class="lpics">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${pe(o.e)}</button>`).join('')}</div>`;
@@ -1259,7 +1259,9 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   // SON-11: q.say may be a list, said one after the other with a short pause (the sound to find, alone, then the word)
   if(q.g){const sq=()=>!q.say?sayUI(say):Array.isArray(q.say)?q.say.reduce((P,t,n)=>P.then(()=>alive&&qs[i]===q?(n?new Promise(r=>setTimeout(r,t.length<4||q.say[n-1].length<4?600:350)):Promise.resolve()).then(()=>alive&&qs[i]===q&&speak(t,pk.code,.8)):null),Promise.resolve()):speak(q.say,pk.code,.8);
    view().querySelectorAll('[data-lsay]').forEach(b=>b.onclick=()=>speak(b.dataset.lsay,pk.code,.8));$('lqsay').onclick=sq;setTimeout(()=>{if(alive&&qs[i]===q)sq()},250);
-   if(q.flash){const fl=()=>{const w=view().querySelector('.lflash');if(!w)return;w.classList.remove('gone');setTimeout(()=>{if(alive&&qs[i]===q)w.classList.add('gone')},q.flash)};fl();$('lagain').onclick=fl}}
+   if(q.flash){const fl=()=>{const w=view().querySelector('.lflash');if(!w)return;w.classList.remove('gone');setTimeout(()=>{if(alive&&qs[i]===q)w.classList.add('gone')},q.flash)};fl();
+    // JEU-51 (Glums 22/12): in a Test the word comes back 2 times at most; the button shows how many are left
+    let left=2;$('lagain').onclick=()=>{if(test){if(left<=0)return;left--;const b=$('lagain');b.querySelector('.lleft').textContent=left;if(!left)b.disabled=true}fl()}}}
   else if(id==='texte'||id==='vocab'){const sq=()=>speak(id==='vocab'?q.Q:q.Q.q,pk.code,.8);$('lqsay').onclick=sq;setTimeout(()=>{if(alive&&qs[i]===q)sq()},250)}
   // the word to write is said each time (that is the question); the instruction only from its 🔊 button
   else if(id==='ecrire'){const sw=()=>speak(pk.plain(q.t.w),pk.code,.8);$('lhear').onclick=sw;setTimeout(()=>{if(alive&&qs[i]===q)sw()},250)}
