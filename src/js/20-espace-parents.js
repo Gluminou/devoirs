@@ -8,14 +8,14 @@ const MCOMP=[
  {t:tt('Grandeurs et mesures : monnaie, heure'),types:['monnaie','rendu','heure'],ref:tt('Monnaie en euros dès le CP ; lecture de l\'heure au CE1.')},
  {t:tt('Espace et géométrie : les formes'),types:['formes'],ref:tt('CP : reconnaître carré, rectangle, triangle, cercle.')},
  {t:tt('Multiplication (CE1, CE2)'),types:['mult'],ref:tt('CE1 : tables de 2, 5 et 10 ; CE2 : les autres tables.')}];
-const BAND=(c,L)=>c==='maths'?(L<=23?'CP':L<=39?'CE1':'CE2'):c==='geo'?(L<=9?'CP':'CE1-CE2'):c==='science'?(L<=5?'CP':L<=9?'CE1':'CE2'):c==='histoire'||c==='orthographe'?(L<=13?'CP':L<=23?'CE1':'CE2'):c==='grammaire'?(L<=9?'CE1':'CE2'):'';
+const BAND=(c,L)=>c==='maths'?(L<=23?'CP':L<=39?'CE1':'CE2'):c==='geo'?(L<=9?'CP':'CE1-CE2'):c==='science'?(L<=5?'CP':L<=9?'CE1':'CE2'):c==='orthographe'?(L<=13?'CP':L<=23?'CE1':'CE2'):c==='grammaire'||c==='histoire'?(L<=9?'CE1':'CE2'):'';
 const dBand=r=>r[1]<=50?'CP':r[1]<=1000?'CE1':'CE2'; // 2025 programme: numbers in words to 50 at the end of CP
 /* Class level for the parents (Glums chose on a card, 20 Dec 2026): each class covers a range of combat levels,
    cut into three equal parts, débutant / avancé / expert. Maths CP 0-23, CE1 24-39, CE2 40-51 (MSTEPS, 4.111); dictation by
    the numbers written (CP up to 50, CE1 up to 1 000, then CE2, dBand); science CP 0-13 (the simple one-notion questions),
    CE1 14-23 and CE2 24-33 (demanding questions to come; Glums chose on cards, her level and objects kept); geography
    CP 0-9, then CE1 10-15 and CE2 16-21 (assumed: the content marks CE1-CE2 together). Above the last range: CE2 expert. */
-const CLASS_RANGES={maths:[['CP',0,23],['CE1',24,39],['CE2',40,51]],science:[['CP',0,13],['CE1',14,23],['CE2',24,33]],histoire:[['CP',0,13],['CE1',14,23],['CE2',24,33]],orthographe:[['CP',0,13],['CE1',14,23],['CE2',24,33]],grammaire:[['CE1',0,9],['CE2',10,19]],geo:[['CP',0,9],['CE1',10,19],['CE2',20,29]],
+const CLASS_RANGES={maths:[['CP',0,23],['CE1',24,39],['CE2',40,51]],science:[['CP',0,13],['CE1',14,23],['CE2',24,33]],histoire:[['CE1',0,9],['CE2',10,19]],orthographe:[['CP',0,13],['CE1',14,23],['CE2',24,33]],grammaire:[['CE1',0,9],['CE2',10,19]],geo:[['CP',0,9],['CE1',10,19],['CE2',20,29]],
  dictee:['CP','CE1','CE2'].map(k=>{const ls=NLADDER.map((r,i)=>dBand(r)===k?i:-1).filter(i=>i>=0);return [k,ls[0],ls[ls.length-1]]}),
  // 4.100 (backlog CON-10): Lecture, per language, on each country's official programme. A 4th entry [a,b] gives the
  // first levels of « avancé » and « expert » when the thirds would not follow the programme.
@@ -105,7 +105,7 @@ function voiceSettings(){header(tt('Voix'),'#');
    ${list.length?`<div class="row"><select class="vsel" data-l="${l}">${list.map(v=>`<option value="${esc(v.voiceURI)}" ${cur===v?'selected':''}>${esc(v.name)}${v.localService?'':' '+tt('(en ligne)')}${voiceScore(v,l)>=80?' ★':''}</option>`).join('')}</select><button class="btn" data-test="${l}">▶ ${tt('Écouter')}</button></div>`
     :`<p class="warn">${tt('Aucune voix pour cette langue sur cet appareil.')}</p>`}</section>`}).join('')}`;
  $('voxsw').onclick=()=>{localStorage.setItem('devoirs-local.vox',voxOn()?'off':'on');voiceSettings()};
- if($('voxtest'))$('voxtest').onclick=()=>speak('Que mange la vache ?','fr-FR',.8);
+ if($('voxtest'))$('voxtest').onclick=()=>speak("Qu'est-ce que mange la vache ?",'fr-FR',.8);
  view().querySelectorAll('.vsel').forEach(sel=>sel.onchange=()=>{localStorage.setItem(pickedKey(sel.dataset.l),sel.value);speak(SAMPLE[sel.dataset.l],sel.dataset.l,.85)});
  view().querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>speak(SAMPLE[b.dataset.test],b.dataset.test,.85))}
 if(hasTTS)speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>{if(location.hash==='#voix')voiceSettings()});

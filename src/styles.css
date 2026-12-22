@@ -193,6 +193,8 @@ main:empty{display:none}
 .choices button{border:1.5px solid var(--line);background:var(--paper);border-radius:18px;font-family:var(--display);font-size:24px;font-weight:600;min-height:64px}
 .choices button.emo{font-size:44px;line-height:1}
 /* CON-48 to CON-52: pictures as choices (clocks, grid copies), the patterns, the two purses, the big number */
+/* JEU-52: the victory screen waits behind the present */
+.party.end.held{visibility:hidden}
 /* CON-68: placing the small hand, and the mixed-up pictures to count into a table */
 /* CON-70 the mystery number: clues, then the table of numbers in rows of ten; a crossed number fades with a red stroke */
 .mclues{margin:6px auto 4px;padding-left:1.6em;max-width:34em;text-align:left;font-size:1.15em;line-height:1.5}.mclues li.new{font-weight:700}
