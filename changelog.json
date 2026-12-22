@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.127.2",
+    "date": "2026-12-22",
+    "notes": [
+      "La phrase de reprise d'un combat est dite par la voix habituelle, même juste après l'ouverture de l'app"
+    ]
+  },
+  {
     "version": "4.127.1",
     "date": "2026-12-22",
     "notes": [
