@@ -23,6 +23,12 @@ const CLASS_RANGES={maths:[['CP',0,23],['CE1',24,39],['CE2',40,51]],science:[['C
  // (13-21), expert = periods 4-5 (22-34). English: Letters and Sounds, phases 2 to 4 are Reception (levels 0-4 phase 2,
  // 5-7 phase 3, 8 phase 4), phase 5 is Year 1 (level 9). Chinese: the first characters of 一年级 (grade 1, the CP's age).
  lecture:{'fr-FR':[['CP',0,34,[13,22]]],'en-GB':[['Reception',0,8,[5,8]],['Year 1',9,9,[99,99]]],'zh-CN':[['CP',0,7]]}};
+// Pinyin in the exercises (Glums 2026-12-22: « gardons-le dans les exercices en fonction du niveau de l'enfant »), on the
+// Chinese national textbooks (统编版 语文): every character carries its pinyin in grade 1 (一年级, the CP) and in the first
+// half of grade 2 (二年级上册); from the second half of grade 2 only new characters do, then none. The app cannot tell new
+// characters apart, so the pinyin shows up to the middle of the subject's CE1 range, then goes.
+function pyShown(c,lang){let R=CLASS_RANGES[c];if(R&&!Array.isArray(R))R=R[lang]||R[Object.keys(R)[0]];if(!R)return true;
+ const e=R.find(r=>r[0]==='CE1');if(!e)return R.some(r=>r[0]==='CP');return level(c,lang)<e[1]+Math.ceil((e[2]-e[1]+1)/2)}
 // 4.58: past the last level of a subject (or of a dictation language), the subject is finished: « terminé »
 // (classes and parts shown in the app's language: CP = Year 2 in England, 一年级 in China, by age)
 const CLASS_NAME=k=>k==='CP'?tt('CP'):k==='CE1'?tt('CE1'):k==='CE2'?tt('CE2'):k==='Reception'?tt('Reception|année d’école en Angleterre'):k==='Year 1'?tt('Year 1|année d’école en Angleterre'):k;

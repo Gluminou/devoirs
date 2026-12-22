@@ -2548,6 +2548,7 @@ window.PINYIN={
 "还没有奖状":"hái méi yǒu jiǎng zhuàng",
 "还没有错题记录":"hái méi yǒu cuò tí jì lù",
 "还能看到小鸭子":"hái néng kàn dào xiǎo yā zi",
+"这一级的新内容":"zhè yì jí de xīn nèi róng",
 "这一行":"zhè yì xíng",
 "这一页满了":"zhè yí yè mǎn le",
 "这一页贴满了":"zhè yí yè tiē mǎn le",

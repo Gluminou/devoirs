@@ -1981,7 +1981,9 @@ window.I18N={
   "Toucher encore : tout sera effacé":"Tap again: everything will be erased",
   "Toucher encore pour se déconnecter":"Tap again to sign out",
   "Trop de demandes : réessayez dans une minute.":"Too many requests: try again in a minute.",
-  "Vérification…":"Checking…"
+  "Vérification…":"Checking…",
+ // 4.118 maths Test page
+  "Nouveau dans ce niveau : {l}":"New at this level: {l}",
  },
  zh:{
   "La langue de l'app":"应用语言",
@@ -3933,7 +3935,9 @@ window.I18N={
   "Toucher encore : tout sera effacé":"再点一次：所有内容都会被清除",
   "Toucher encore pour se déconnecter":"再点一次即可退出登录",
   "Trop de demandes : réessayez dans une minute.":"请求太多，请一分钟后再试。",
-  "Vérification…":"正在验证……"
+  "Vérification…":"正在验证……",
+ // 4.118 maths Test page
+  "Nouveau dans ce niveau : {l}":"这一级的新内容：{l}",
  }
 };
 // Place names by geo.js id (4.82): [name, with its article, « of » form, plural verb (1), capital]. French comes from
