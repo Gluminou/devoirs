@@ -273,6 +273,7 @@ body.battle #mascot,body.nocorner #mascot{display:none}
 .av.nl.still .arm{animation:none!important;transform:none!important}
 /* ART-03: in the space suit the arms turn at the shoulder seam of the suit (pivots of its own arm masks) */
 .av.nl.suit .arm.l{transform-origin:41px 95px!important}.av.nl.suit .arm.r{transform-origin:76px 95px!important}
+.av.nl.suit.sb .arm.l{transform-origin:45.5px 90.7px!important}.av.nl.suit.sb .arm.r{transform-origin:71.2px 90.7px!important}
 .mascot .h,.mascot .s{display:none}
 .mascot.m-happy .h,.mascot.m-party .h{display:inline}.mascot.m-happy .n,.mascot.m-party .n{display:none}
 .mascot.m-sad .s{display:inline}.mascot.m-sad .n{display:none}
@@ -1200,3 +1201,19 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .pseance select{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--paper);color:var(--ink)}
 .fcard.seance{margin:40px auto auto;align-items:center;text-align:center}.seance #seplus{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:8px}
 .seance #seplus small{font-weight:400;font-size:13px;opacity:.75}
+/* PAR-02: several children */
+.fampick{width:min(100%,640px);margin:40px auto auto;text-align:center}.fampick h2{margin:0 0 20px}
+.famlist{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.famkid{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:130px;padding:18px 14px;border:2px solid var(--line);border-radius:22px;background:var(--paper);color:var(--ink);font:inherit;cursor:pointer}
+.famkid b{font-size:20px}.famkid:active{transform:scale(.97)}
+.fambub{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;color:#fff;font-weight:800;font-size:30px;flex:none}
+.famrows .fambub{width:44px;height:44px;font-size:21px}
+.famchg{margin-top:6px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:99px;padding:5px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.famrows{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.famrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:16px;background:var(--paper)}
+.famwho{flex:1 1 140px;display:flex;flex-direction:column}.famwho small{color:var(--muted)}
+.famrow .tag{font-size:13px;font-weight:700;color:var(--muted)}
+.famdel{color:#b3261e}.famask{flex:1 1 100%}.famask p{margin:4px 0 8px}.famask .row{justify-content:flex-end}.famask .btn.main.famdel{background:#b3261e;color:#fff}
+.famerr{color:#b3261e;text-align:left}
+/* CON-03: everything won in this subject */
+.allwon{display:flex;flex-direction:column;gap:10px;align-items:center;margin:8px auto;max-width:640px}.allwon .row{justify-content:center;flex-wrap:wrap}

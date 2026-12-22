@@ -77,10 +77,20 @@ jobs:
       - name: Le profil d'essai ne touche pas à sa progression
         run: node tools/check-sandbox.mjs
 
+      # Plusieurs enfants (PAR-02, 21 décembre 2026) : chaque enfant a ses propres clés, la progression de Chloé ne bouge
+      # jamais, et « Qui joue ? » ne s'affiche que pour une famille de plusieurs enfants.
+      - name: Un autre enfant ne touche pas à sa progression
+        run: node tools/check-enfants.mjs
+
       # Journal d'usage, étape 1 (Glums, 21 décembre 2026) : les événements restent sur l'appareil, anonymes, limités à
       # la liste TRACK ; rien n'est envoyé, rien n'est écrit dans les clés synchronisées.
       - name: Le journal d'usage reste anonyme et local
         run: node tools/check-track.mjs
+
+      # Statistiques de la bêta, étape 2 (BIZ-05) : le serveur serveur-stats/ suit la liste TRACK de l'app, ne garde rien
+      # d'autre, et la page n'envoie rien sans adresse (version de la famille), jamais deux fois, jamais le profil d'essai.
+      - name: Le serveur des statistiques de la bêta suit les règles
+        run: node tools/test-serveur-stats.mjs
 
       # Syntaxe de tous les .js et .json, concordance entre la version
       # embarquée et version.json, puis chargement réel de index.html dans

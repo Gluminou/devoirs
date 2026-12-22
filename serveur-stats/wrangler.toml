@@ -1,0 +1,22 @@
+# Cloudflare Worker des statistiques de la bêta (BIZ-05). Voir LISEZMOI.md.
+name = "monstres-malins-stats"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Pas de journal des requêtes : Cloudflare n'y garde pas les adresses IP des familles.
+[observability]
+enabled = false
+
+[vars]
+# Les adresses autorisées à envoyer depuis un navigateur, séparées par des virgules : l'app de la bêta, la page de présentation (BIZ-07).
+ORIGINE = "https://A-REMPLACER.example"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "monstres-malins-stats"
+database_id = "A-REMPLACER-par-wrangler-d1-create"
+# Données gardées dans l'Union européenne : wrangler d1 create monstres-malins-stats --jurisdiction=eu
+
+[triggers]
+crons = ["17 3 * * *"]

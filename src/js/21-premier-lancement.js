@@ -52,7 +52,11 @@ const G_SAY={hi:tt("Bonjour ! Je suis {g}, un monstre malin. Un grand peut-il m'
  lecture:tt('Touche Test pour ton premier combat de lecture !'),
  retry:tt("Pas grave, ce monstre est coriace ! Touche Réessayer : tu vas y arriver."),
  // PAR-14: with (almost) every answer wrong, Gribouille does not say she beat it; the present stays hers
- trialTry:tt("Bravo, tu as fini ton premier combat ! Et pour ce combat, tu as gagné quelque chose !")};
+ trialTry:tt("Bravo, tu as fini ton premier combat ! Et pour ce combat, tu as gagné quelque chose !"),
+ // CON-03 (Glums' choice, 2026-12-22): after the last unlock of a subject, nothing more to win there: she is sent elsewhere
+ allWon:tt("Bravo ! Tu as gagné tous les trésors de cette matière. Pour en gagner d'autres, va combattre les monstres d'une autre matière !"),
+ allDone:tt("Bravo ! Tu as gagné tous les trésors de toutes tes matières. Tu es une vraie championne des monstres !|fille"),
+ allDoneB:tt("Bravo ! Tu as gagné tous les trésors de toutes tes matières. Tu es un vrai champion des monstres !|garçon")};
 // (French keeps « en english » as recorded; other languages name the language in their own words)
 // the languages chosen serve the dictation of numbers and the reading (4.80)
 const langsTitle=subs=>subs.includes('dictee')&&subs.includes('lecture')?tt('Les langues de la dictée des nombres et de la lecture'):subs.includes('lecture')?tt('Les langues de la lecture'):tt('Les langues de la dictée des nombres');

@@ -9,6 +9,27 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
    everything else (the content, the sync key, this device's settings) is the real one. The real profile in localStorage
    is never read or written while it runs (tools/check-sandbox.mjs). It ends with « Quitter l'essai », when the app is
    closed, or after 30 minutes without a touch, so Chloé never finds an empty profile. */
+/* Several children (PAR-02, 2026-12-21): one profile each. The first child (Chloé) keeps her keys as they always were
+   (devoirs.*): nothing of hers moves. Every other child has the same keys under devoirs.@<id>. (synced like hers) and
+   devoirs-local.@<id>. (this device), so the sync, the backups and the private repo stay as they are. devoirs.famille
+   (synced) lists the other children [{id,at}]; the names are their own devoirs.child. The child who plays is chosen
+   once per opening of the app (sessionStorage mm.profil, '-' = the first child). PLS is the storage the page sees: the
+   keys of that child only, under their usual names. With no other child it is localStorage itself, as before. */
+const FAM_K='devoirs.famille',FAM_SES='mm.profil',FAM_SHARED=['devoirs.famille','devoirs.reset','devoirs-local.bk'];
+const famList=()=>{try{const l=JSON.parse(localStorage.getItem(FAM_K));return Array.isArray(l)?l.filter(x=>x&&/^[a-z0-9]{4,12}$/.test(String(x.id))):[]}catch(e){return []}};
+const PID=(()=>{try{const s=sessionStorage.getItem(FAM_SES)||'';return s&&famList().some(x=>x.id===s)?s:''}catch(e){return ''}})();
+const FAM_RE=/^(devoirs|devoirs-local)\.@([a-z0-9]+)\.(.*)$/s;
+// a key of the page -> the key in localStorage for child pid ('' = the first child)
+const famRaw=(pid,k)=>{k=String(k);if(!pid||FAM_SHARED.includes(k))return k;if(k.indexOf('devoirs.')===0)return 'devoirs.@'+pid+'.'+k.slice(8);
+ if(k.indexOf('devoirs-local.')===0)return 'devoirs-local.@'+pid+'.'+k.slice(14);return k};
+const PLS=!PID&&!famList().length?localStorage:(()=>{
+ // localStorage key -> the page's name for it, or null when it belongs to another child
+ const seen=r=>{const m=FAM_RE.exec(r);if(m)return m[2]===PID?m[1]+'.'+m[3]:null;
+  if(PID&&(r.indexOf('devoirs.')===0||r.indexOf('devoirs-local.')===0)&&!FAM_SHARED.includes(r))return null;return r};
+ let cache=null,at=-1;const keys=()=>{if(cache&&at===localStorage.length)return cache;const o=[];
+  for(let i=0;i<localStorage.length;i++){const r=localStorage.key(i),k=r==null?null:seen(r);if(k!=null)o.push(k)}at=localStorage.length;return cache=o};
+ return{getItem:k=>localStorage.getItem(famRaw(PID,k)),setItem:(k,v)=>{cache=null;localStorage.setItem(famRaw(PID,k),v)},
+  removeItem:k=>{cache=null;localStorage.removeItem(famRaw(PID,k))},key:i=>keys()[i]??null,get length(){return keys().length}}})();
 // Espace parents folded or not: in the test profile its own state (starts folded, like for a new family), the device's one stays as it is
 const SUIVI_K=()=>SBX?'devoirs.ui.suivi':'devoirs-local.suivi';
 const SBX_KEY='mm.sandbox',SBX_IDLE=30*60e3;
@@ -16,9 +37,9 @@ const SBX=(()=>{try{const s=JSON.parse(sessionStorage.getItem(SBX_KEY));if(!s||t
  if(Date.now()-(+s.at||0)>SBX_IDLE){sessionStorage.removeItem(SBX_KEY);return null}s.d=s.d&&typeof s.d==='object'?s.d:{};return s}catch(e){return null}})();
 const sbxSave=()=>{if(!SBX)return;SBX.at=Date.now();try{sessionStorage.setItem(SBX_KEY,JSON.stringify(SBX))}catch(e){}};
 const LS=SBX?(()=>{const m=SBX.d,own=k=>String(k).indexOf('devoirs.')===0,has=k=>Object.prototype.hasOwnProperty.call(m,k);
- const keys=()=>{const o=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&!own(k))o.push(k)}return o.concat(Object.keys(m))};
- return{getItem:k=>own(k)?(has(k)?m[k]:null):localStorage.getItem(k),setItem:(k,v)=>{if(own(k)){m[k]=String(v);sbxSave()}else localStorage.setItem(k,v)},
-  removeItem:k=>{if(own(k)){delete m[k];sbxSave()}else localStorage.removeItem(k)},key:i=>keys()[i]??null,get length(){return keys().length}}})():localStorage;
+ const keys=()=>{const o=[];for(let i=0;i<PLS.length;i++){const k=PLS.key(i);if(k&&!own(k))o.push(k)}return o.concat(Object.keys(m))};
+ return{getItem:k=>own(k)?(has(k)?m[k]:null):PLS.getItem(k),setItem:(k,v)=>{if(own(k)){m[k]=String(v);sbxSave()}else PLS.setItem(k,v)},
+  removeItem:k=>{if(own(k)){delete m[k];sbxSave()}else PLS.removeItem(k)},key:i=>keys()[i]??null,get length(){return keys().length}}})():PLS;
 function sbxStart(){try{sessionStorage.setItem(SBX_KEY,JSON.stringify({at:Date.now(),d:{}}))}catch(e){return}location.replace(location.pathname)}
 function sbxQuit(){try{sessionStorage.removeItem(SBX_KEY)}catch(e){}location.replace(location.pathname)}
 const store={get(k,d){try{const v=LS.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{LS.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -126,7 +147,7 @@ const ftueDone=()=>store.set(FTUE_KEY,{done:new Date().toISOString().slice(0,10)
 // A profile made by the first launch chooses its dictation languages (devoirs.langs) and gives the child's first name
 // (devoirs.child); without them (Chloé), the content's choices stay.
 const profLangs=()=>{const l=store.get('devoirs.langs',null);return Array.isArray(l)&&l.length?l:(((C||{}).dictee||{}).langs||['fr-FR'])};
-const childName=()=>String(store.get('devoirs.child','')||'').trim()||(SBX?'':(C||{}).child||'');
+const childName=()=>String(store.get('devoirs.child','')||'').trim()||(SBX||PID?'':(C||{}).child||'');
 // The AI art (newlook.js) is the app's look for everyone since 4.47 (Glums adopted it; the parents' switch is gone).
 // The code drawings stay as the fallback if newlook.js fails to load.
 const newLook=()=>!!window.NL;

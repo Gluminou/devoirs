@@ -288,6 +288,7 @@ body.battle #mascot,body.nocorner #mascot{display:none}
 .av.nl.still .arm{animation:none!important;transform:none!important}
 /* ART-03: in the space suit the arms turn at the shoulder seam of the suit (pivots of its own arm masks) */
 .av.nl.suit .arm.l{transform-origin:41px 95px!important}.av.nl.suit .arm.r{transform-origin:76px 95px!important}
+.av.nl.suit.sb .arm.l{transform-origin:45.5px 90.7px!important}.av.nl.suit.sb .arm.r{transform-origin:71.2px 90.7px!important}
 .mascot .h,.mascot .s{display:none}
 .mascot.m-happy .h,.mascot.m-party .h{display:inline}.mascot.m-happy .n,.mascot.m-party .n{display:none}
 .mascot.m-sad .s{display:inline}.mascot.m-sad .n{display:none}
@@ -1215,6 +1216,22 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .pseance select{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--paper);color:var(--ink)}
 .fcard.seance{margin:40px auto auto;align-items:center;text-align:center}.seance #seplus{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:8px}
 .seance #seplus small{font-weight:400;font-size:13px;opacity:.75}
+/* PAR-02: several children */
+.fampick{width:min(100%,640px);margin:40px auto auto;text-align:center}.fampick h2{margin:0 0 20px}
+.famlist{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.famkid{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:130px;padding:18px 14px;border:2px solid var(--line);border-radius:22px;background:var(--paper);color:var(--ink);font:inherit;cursor:pointer}
+.famkid b{font-size:20px}.famkid:active{transform:scale(.97)}
+.fambub{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;color:#fff;font-weight:800;font-size:30px;flex:none}
+.famrows .fambub{width:44px;height:44px;font-size:21px}
+.famchg{margin-top:6px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:99px;padding:5px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.famrows{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.famrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:16px;background:var(--paper)}
+.famwho{flex:1 1 140px;display:flex;flex-direction:column}.famwho small{color:var(--muted)}
+.famrow .tag{font-size:13px;font-weight:700;color:var(--muted)}
+.famdel{color:#b3261e}.famask{flex:1 1 100%}.famask p{margin:4px 0 8px}.famask .row{justify-content:flex-end}.famask .btn.main.famdel{background:#b3261e;color:#fff}
+.famerr{color:#b3261e;text-align:left}
+/* CON-03: everything won in this subject */
+.allwon{display:flex;flex-direction:column;gap:10px;align-items:center;margin:8px auto;max-width:640px}.allwon .row{justify-content:center;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -1346,6 +1363,27 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
    everything else (the content, the sync key, this device's settings) is the real one. The real profile in localStorage
    is never read or written while it runs (tools/check-sandbox.mjs). It ends with « Quitter l'essai », when the app is
    closed, or after 30 minutes without a touch, so Chloé never finds an empty profile. */
+/* Several children (PAR-02, 2026-12-21): one profile each. The first child (Chloé) keeps her keys as they always were
+   (devoirs.*): nothing of hers moves. Every other child has the same keys under devoirs.@<id>. (synced like hers) and
+   devoirs-local.@<id>. (this device), so the sync, the backups and the private repo stay as they are. devoirs.famille
+   (synced) lists the other children [{id,at}]; the names are their own devoirs.child. The child who plays is chosen
+   once per opening of the app (sessionStorage mm.profil, '-' = the first child). PLS is the storage the page sees: the
+   keys of that child only, under their usual names. With no other child it is localStorage itself, as before. */
+const FAM_K='devoirs.famille',FAM_SES='mm.profil',FAM_SHARED=['devoirs.famille','devoirs.reset','devoirs-local.bk'];
+const famList=()=>{try{const l=JSON.parse(localStorage.getItem(FAM_K));return Array.isArray(l)?l.filter(x=>x&&/^[a-z0-9]{4,12}$/.test(String(x.id))):[]}catch(e){return []}};
+const PID=(()=>{try{const s=sessionStorage.getItem(FAM_SES)||'';return s&&famList().some(x=>x.id===s)?s:''}catch(e){return ''}})();
+const FAM_RE=/^(devoirs|devoirs-local)\.@([a-z0-9]+)\.(.*)$/s;
+// a key of the page -> the key in localStorage for child pid ('' = the first child)
+const famRaw=(pid,k)=>{k=String(k);if(!pid||FAM_SHARED.includes(k))return k;if(k.indexOf('devoirs.')===0)return 'devoirs.@'+pid+'.'+k.slice(8);
+ if(k.indexOf('devoirs-local.')===0)return 'devoirs-local.@'+pid+'.'+k.slice(14);return k};
+const PLS=!PID&&!famList().length?localStorage:(()=>{
+ // localStorage key -> the page's name for it, or null when it belongs to another child
+ const seen=r=>{const m=FAM_RE.exec(r);if(m)return m[2]===PID?m[1]+'.'+m[3]:null;
+  if(PID&&(r.indexOf('devoirs.')===0||r.indexOf('devoirs-local.')===0)&&!FAM_SHARED.includes(r))return null;return r};
+ let cache=null,at=-1;const keys=()=>{if(cache&&at===localStorage.length)return cache;const o=[];
+  for(let i=0;i<localStorage.length;i++){const r=localStorage.key(i),k=r==null?null:seen(r);if(k!=null)o.push(k)}at=localStorage.length;return cache=o};
+ return{getItem:k=>localStorage.getItem(famRaw(PID,k)),setItem:(k,v)=>{cache=null;localStorage.setItem(famRaw(PID,k),v)},
+  removeItem:k=>{cache=null;localStorage.removeItem(famRaw(PID,k))},key:i=>keys()[i]??null,get length(){return keys().length}}})();
 // Espace parents folded or not: in the test profile its own state (starts folded, like for a new family), the device's one stays as it is
 const SUIVI_K=()=>SBX?'devoirs.ui.suivi':'devoirs-local.suivi';
 const SBX_KEY='mm.sandbox',SBX_IDLE=30*60e3;
@@ -1353,9 +1391,9 @@ const SBX=(()=>{try{const s=JSON.parse(sessionStorage.getItem(SBX_KEY));if(!s||t
  if(Date.now()-(+s.at||0)>SBX_IDLE){sessionStorage.removeItem(SBX_KEY);return null}s.d=s.d&&typeof s.d==='object'?s.d:{};return s}catch(e){return null}})();
 const sbxSave=()=>{if(!SBX)return;SBX.at=Date.now();try{sessionStorage.setItem(SBX_KEY,JSON.stringify(SBX))}catch(e){}};
 const LS=SBX?(()=>{const m=SBX.d,own=k=>String(k).indexOf('devoirs.')===0,has=k=>Object.prototype.hasOwnProperty.call(m,k);
- const keys=()=>{const o=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&!own(k))o.push(k)}return o.concat(Object.keys(m))};
- return{getItem:k=>own(k)?(has(k)?m[k]:null):localStorage.getItem(k),setItem:(k,v)=>{if(own(k)){m[k]=String(v);sbxSave()}else localStorage.setItem(k,v)},
-  removeItem:k=>{if(own(k)){delete m[k];sbxSave()}else localStorage.removeItem(k)},key:i=>keys()[i]??null,get length(){return keys().length}}})():localStorage;
+ const keys=()=>{const o=[];for(let i=0;i<PLS.length;i++){const k=PLS.key(i);if(k&&!own(k))o.push(k)}return o.concat(Object.keys(m))};
+ return{getItem:k=>own(k)?(has(k)?m[k]:null):PLS.getItem(k),setItem:(k,v)=>{if(own(k)){m[k]=String(v);sbxSave()}else PLS.setItem(k,v)},
+  removeItem:k=>{if(own(k)){delete m[k];sbxSave()}else PLS.removeItem(k)},key:i=>keys()[i]??null,get length(){return keys().length}}})():PLS;
 function sbxStart(){try{sessionStorage.setItem(SBX_KEY,JSON.stringify({at:Date.now(),d:{}}))}catch(e){return}location.replace(location.pathname)}
 function sbxQuit(){try{sessionStorage.removeItem(SBX_KEY)}catch(e){}location.replace(location.pathname)}
 const store={get(k,d){try{const v=LS.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{LS.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -1463,7 +1501,7 @@ const ftueDone=()=>store.set(FTUE_KEY,{done:new Date().toISOString().slice(0,10)
 // A profile made by the first launch chooses its dictation languages (devoirs.langs) and gives the child's first name
 // (devoirs.child); without them (Chloé), the content's choices stay.
 const profLangs=()=>{const l=store.get('devoirs.langs',null);return Array.isArray(l)&&l.length?l:(((C||{}).dictee||{}).langs||['fr-FR'])};
-const childName=()=>String(store.get('devoirs.child','')||'').trim()||(SBX?'':(C||{}).child||'');
+const childName=()=>String(store.get('devoirs.child','')||'').trim()||(SBX||PID?'':(C||{}).child||'');
 // The AI art (newlook.js) is the app's look for everyone since 4.47 (Glums adopted it; the parents' switch is gone).
 // The code drawings stay as the fallback if newlook.js fails to load.
 const newLook=()=>!!window.NL;
@@ -1765,11 +1803,13 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  // the sync and version footer only on the home page
  document.body.classList.toggle('inside',!!a&&a!=='');
  // the parents' pages: no pinyin above Chinese (Glums 2026-12-21)
- document.body.classList.toggle('padult',['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal'].includes(a));
+ document.body.classList.toggle('padult',['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants'].includes(a));
  // no little corner character where she is already large (the home page, Mon personnage, the category pages, and every
  // Test screen: before the fight, « Reprendre le combat », victory and defeat, backlog JEU-12) nor on the parents' pages
- document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||a==='diplomes'||a==='minijeux'||(!!CATS[a]&&(!b||b==='test'))||['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal'].includes(a));
+ document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||a==='diplomes'||a==='minijeux'||(!!CATS[a]&&(!b||b==='test'))||['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants'].includes(a));
  applyTheme();
+ // several children (PAR-02): « Qui joue ? » first, once per opening of the app
+ if(famPickNeeded()){companion('');famPick();return}
  if(SECTIONS[a]&&!isShown(a))return home();
  // parents' pages behind the parental gate (PAR-04); « Annuler » goes back home
  if(PARENT_PAGES.includes(a)&&!pgateOk()){pgateAsk(route,()=>go('#'));return}
@@ -1801,6 +1841,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  else if(a==='sauvegardes')backupsScreen();
  else if(a==='matieres')subjectsScreen();
  else if(a==='langue')languageScreen();
+ else if(a==='enfants')famScreen(); // PAR-02
  else if(a==='journal')journalScreen();
  else if(a==='admin'&&typeof adminScreen==='function')adminScreen(); // PAR-18: absent from the version for sale
  else{document.body.classList.remove('inside');home()}}
@@ -3543,6 +3584,7 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
  const first=ftuePicking();if(win||!first)ftueFirstFightDone();
  if(b)runClear(cat,lang); // the Test is over: the next one is a new one
  const before=wins(cat);if(win)store.set(lvlKey(cat,lang),L+1);const cd=!win&&b?cdStart(b):null;const after=wins(cat);let rw=after>before?rewardOf(cat,after):null;
+ const allWon=win&&after>before&&!rw&&!first; // CON-03: a victory after the last unlock of the subject
  if(after>before)store.set('devoirs.seen.'+cat,after); // the last victory whose unlock she has seen
  const dips=win&&b?diplomaWin(cat,lang,L):[]; // 4.105 (JEU-04): the grand boss of a class gives its diploma, after the unlock
  testDone(cat,ok,n,lang,L,win,pauses);track('test_fin',{c:cat,l:lang,n:L,r:win?'gagne':'fui',ok,q:n,p:pauses,z:!!cd});sfx(win?'victory':'flee');mascot(win?'party':'wave');const wearIt=first&&rw&&(rw.kind==='item'||rw.kind==='shoes'||rw.kind==='robe');if(rw)setTimeout(()=>{window._afterReveal=()=>{const g=$('endgear');if(g){g.style.visibility='';g.classList.add('go');endParty()}if(wearIt)setTimeout(()=>{guideTip(G_SAY.wear,'#twear','point');firstTipRoom('#twear')},900);if(dips.length)setTimeout(()=>diplomaReveal(dips),400)};gearReveal(cat,after)},900);else if(dips.length)setTimeout(()=>diplomaReveal(dips),900);else if(win)setTimeout(endParty,600); // the unlock card under the victory waits for the reveal, so it is not seen twice
@@ -3554,13 +3596,25 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
    :`<div class="fleebox"><div class="flee-mon">${monsterSVG(L,cat,lang)}</div><span class="dust" aria-hidden="true">💨</span></div><h2>${tt("Il s'est enfui !")}</h2>
    <p class="goodjob">${ok?`<span class="stars" aria-hidden="true">${'⭐'.repeat(Math.min(ok,15))}</span>${pl(ok,tt('{ok} bonne réponse : bien joué !',{ok}),tt('{ok} bonnes réponses : bien joué !',{ok}))}`:tt('Tu as essayé, et ça compte !')}${dmg?`<br>${tt('Tu lui as enlevé {d} points de vie sur {max} !',{d:dmg,max:b.max})}`:''}</p><p>${cd?` ${cd.ex.length>1?tt('Il va faire la sieste. Pour le réveiller, réussis ces exercices, puis tu pourras le combattre :'):tt('Il va faire la sieste. Pour le réveiller, réussis cet exercice, puis tu pourras le combattre :')}</p>${cdList(cat,cd)}`:` ${tt("Il reviendra au prochain test : tu vas l'avoir !")}</p>`}`}
   <div class="score">${ofN(ok,n)}</div>
+  ${allWon?allWonHTML(cat):''}
   ${rw?`<div class="gearbig" id="endgear" style="visibility:hidden"><div class="gbme mascot m-party">${avatarSVG(cat,after)}</div><div class="gbprize"><div class="gbhalo"><div class="gbpic">${prizePic(cat,rw)}</div></div><b>${esc(rw.title)}</b><span>${esc(cap(rw.name))}</span></div></div>`:''}
   ${win?`<p class="next">${tt('Prochain monstre : niveau {L}, {name}',{L:L+1,name:esc(monsterName(L+1,cat,lang))})}</p>`:''}
   <div class="row">${wearIt?`<button class="btn main big" id="twear">👗 ${tt('Ma garde-robe')}</button>`:cd?'':`<button class="btn main big" id="again">${win?tt('Combattre le suivant'):tt('Réessayer')}</button>`}<button class="btn big" id="done">${tt('Terminer')}</button></div></div>${extra||''}`;
  fitBoxes(view());if($('again'))$('again').onclick=again;if($('twear'))$('twear').onclick=()=>{window._wrdNew=(rw.kind==='item'?slotOf(cat,rw.j):rw.kind)+'|'+cat+':'+rw.j;go('#garderobe')};
  if(first&&!win)setTimeout(()=>{guideTip(G_SAY.retry,'#again','cheer');firstTipRoom('#again')},1200);$('done').onclick=()=>go(backTo);view().querySelectorAll('.cdlist [data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
+ if(allWon)allWonWire(cat);
  view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,store.get('devoirs.dictee.lang','fr-FR'),.7))}
 
+/* CON-03 (Glums' choice, 2026-12-22, « Rien, on l'envoie ailleurs »): once every unlock of a subject is won (wins past
+   its ladder), a victory brings nothing more. Under the victory, Gribouille says so and offers up to 3 other subjects
+   that still have something to win; when none is left, he congratulates her. He says it aloud once per subject
+   (devoirs.toutgagne, synced), the card shows at every such victory. Function declarations: battleEnd calls them. */
+function allWonLeft(cat){return shown().filter(c=>c!==cat&&SUBJECTS.includes(c)&&wins(c)<ladderOf(c).length).slice(0,3)}
+function allWonSay(cat){return allWonLeft(cat).length?G_SAY.allWon:shortsOn()?G_SAY.allDoneB:G_SAY.allDone}
+function allWonHTML(cat){const o=allWonLeft(cat);
+ return `<div class="allwon">${guideHTML(allWonSay(cat),'cheer')}${o.length?`<div class="row">${o.map(c=>`<button class="btn" data-go="#${c}">${SECTIONS[c][0]} ${esc(SECTIONS[c][1])}</button>`).join('')}</div>`:''}</div>`}
+function allWonWire(cat){const el=view().querySelector('.allwon');if(!el)return;guideWire(el);el.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
+ const said=store.get('devoirs.toutgagne',[])||[];if(said.includes(cat))return;store.set('devoirs.toutgagne',[...said,cat]);setTimeout(()=>{if(el.isConnected)gSpeak(allWonSay(cat))},1600)}
 /* ---------- 2. number dictation ---------- */
 function keypad(onDigit,onBack,onOk){return{html:`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="b" class="del" aria-label="Effacer">⌫</button><button data-k="0">0</button><button data-k="ok" class="go" aria-label="Valider">✓</button></div>`,
  wire(root){root.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;k==='b'?onBack():k==='ok'?onOk():onDigit(k)});
@@ -4882,7 +4936,7 @@ function parentsPanel(){const d0=new Date();d0.setDate(d0.getDate()-6);const fro
   ${watch?`<p class="psec">${tt('À surveiller')}</p>${watch}`:''}
   <div class="pbtns one"><button class="btn main" data-go="#suivi">📊 ${tt('Suivi détaillé')}</button></div>
   <p class="psec">${tt('Réglages')}</p>
-  <div class="pbtns">${SBX?'':`<button class="btn" data-go="#matieres">📚 ${tt('Choix des matières')}</button><button class="btn" data-go="#langue">🌍 ${tt('Choix de la langue')}</button><button class="btn" data-go="#sauvegardes">💾 ${tt('Restauration des sauvegardes')}</button>`}</div>
+  <div class="pbtns">${SBX?'':`<button class="btn" data-go="#matieres">📚 ${tt('Choix des matières')}</button><button class="btn" data-go="#langue">🌍 ${tt('Choix de la langue')}</button><button class="btn" data-go="#sauvegardes">💾 ${tt('Restauration des sauvegardes')}</button><button class="btn" data-go="#enfants">👨‍👩‍👧 ${tt('Les enfants')}</button>`}</div>
   <div class="pspeed"><label for="vspd">🔊 ${tt('Vitesse des voix')}</label><div class="pspr"><small>${tt('Plus lente')}</small><input type="range" id="vspd" min="0.7" max="1.3" step="0.1" value="${VSPD()}"><small>${tt('Plus rapide')}</small></div><button class="btn" id="vspdt">${tt('Écouter')}</button></div>
   <label class="pspeed pchrono"><span>⏱ ${tt("Afficher le temps passé aujourd'hui")}<small>${tt("Un petit compteur sur tous les écrans, remis à zéro chaque jour. Il s'arrête quand personne ne touche l'écran.")}</small></span><input type="checkbox" class="pswitch" id="chronosw"${chronoOn()?' checked':''}></label>
   ${seanceSetting()}`}
@@ -4911,7 +4965,7 @@ function homeMarks(i){const v=view(),n=homePages().length;v.querySelectorAll('.h
 function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  if(ftuePicking())return homePick(); // first launch, backlog PAR-08: until her first fight, only the activities
  const made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||childName(),coll=collTiles();
- view().innerHTML=`<div class="hwrap"><div class="hhero">${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small></p>`:''}
+ view().innerHTML=`<div class="hwrap"><div class="hhero">${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small></p>`:''}${famChip()}
  <button class="moihero" data-go="#perso" aria-label="${esc(nm||tt('Mon personnage'))}"><span class="mhav mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="0 10 160 150"')}</span></button></div>
  <div class="hpanel"><div class="htabs"><button data-pg="0"><span class="ti">⚔️</span>${tt('Mes activités')}</button><button data-pg="1"><span class="ti">🎒</span>${tt('Mes trésors')}</button></div>
   <div class="htrack"><section class="hpage">${actTiles(true)}</section><section class="hpage hp2">${coll}</section><section class="hpage hp3">${coll}</section></div>
@@ -4928,6 +4982,7 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  view().querySelectorAll('[data-psort]').forEach(b=>b.onclick=()=>{store.set('devoirs-local.psort',b.dataset.psort);home()});
  {const c=$('chronosw');if(c)c.onchange=()=>{store.set(CHRONO_K,c.checked);chronoDraw()}} // PAR-17
  seanceWire(); // PAR-05
+ famWire(); // PAR-02
  {const r=$('vspd'),say=()=>speak(tt('Bonjour ! Voici la vitesse de la voix.'),UI_VOICE,.9);if(r){r.onchange=()=>{store.set(VSPD_K,Math.round(+r.value*10)/10);say()};$('vspdt').onclick=say}} // SON-07
  const d=$('suivihome');if(d)d.addEventListener('toggle',()=>store.set(SUIVI_K(),d.open));
  pgateDetails(d); // PAR-04: an adult opens it (it reopens by itself only within the 15 minutes of an answered gate)
@@ -5084,7 +5139,7 @@ function sendHomework(){header(tt('Envoyer des devoirs'),'#');
    this tab (sessionStorage, never synced), so a parent going through several pages answers once. Wrong answer: another
    question. The question is never read aloud. */
 const PGATE_K='mm.pgate',PGATE_T=15*60e3;
-const PARENT_PAGES=['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','admin'];
+const PARENT_PAGES=['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','admin','enfants'];
 function pgateOk(){try{return Date.now()-(+sessionStorage.getItem(PGATE_K)||0)<PGATE_T}catch(e){return false}}
 function pgateAsk(then,cancel){
  if(pgateOk())return then();
@@ -5199,7 +5254,11 @@ const G_SAY={hi:tt("Bonjour ! Je suis {g}, un monstre malin. Un grand peut-il m'
  lecture:tt('Touche Test pour ton premier combat de lecture !'),
  retry:tt("Pas grave, ce monstre est coriace ! Touche Réessayer : tu vas y arriver."),
  // PAR-14: with (almost) every answer wrong, Gribouille does not say she beat it; the present stays hers
- trialTry:tt("Bravo, tu as fini ton premier combat ! Et pour ce combat, tu as gagné quelque chose !")};
+ trialTry:tt("Bravo, tu as fini ton premier combat ! Et pour ce combat, tu as gagné quelque chose !"),
+ // CON-03 (Glums' choice, 2026-12-22): after the last unlock of a subject, nothing more to win there: she is sent elsewhere
+ allWon:tt("Bravo ! Tu as gagné tous les trésors de cette matière. Pour en gagner d'autres, va combattre les monstres d'une autre matière !"),
+ allDone:tt("Bravo ! Tu as gagné tous les trésors de toutes tes matières. Tu es une vraie championne des monstres !|fille"),
+ allDoneB:tt("Bravo ! Tu as gagné tous les trésors de toutes tes matières. Tu es un vrai champion des monstres !|garçon")};
 // (French keeps « en english » as recorded; other languages name the language in their own words)
 // the languages chosen serve the dictation of numbers and the reading (4.80)
 const langsTitle=subs=>subs.includes('dictee')&&subs.includes('lecture')?tt('Les langues de la dictée des nombres et de la lecture'):subs.includes('lecture')?tt('Les langues de la lecture'):tt('Les langues de la dictée des nombres');
@@ -5403,7 +5462,7 @@ function languageScreen(){header(tt('Choix de la langue'),'#');
    restore. « Restaurer » puts a backup back in one gesture (and a confirmation): the keys are written as this device's
    own changes, so the sync sends them, and the removals, to the other devices. devoirs.reset stays as it is. */
 const BK_DIR='backups',BK_GAP=6*3600e3;
-const BK_WHY={auto:tt('Automatique (nouvelle version)'),manuel:tt('Faite à la main'),'avant-restauration':tt('Juste avant une restauration')};
+const BK_WHY={auto:tt('Automatique (nouvelle version)'),manuel:tt('Faite à la main'),'avant-restauration':tt('Juste avant une restauration'),'avant-retrait-enfant':tt('Juste avant de retirer un enfant')};
 const bkRepo=()=>window.appSync?appSync.repo:'Gluminou/devoirs-data';
 const bkSnap=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('devoirs.')===0)o[k]=localStorage.getItem(k)}return o};
 function bkTime(name){const m=String(name).match(/^(\d{4})-(\d\d)-(\d\d)-(\d\d)(\d\d)(\d\d)?/);return m?Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)):0}
@@ -5439,7 +5498,7 @@ function journalScreen(){header(tt("Journal d'usage"),'#');
  const ses=new Set(l.map(x=>x.s)).size,first=l[0]?new Date(l[0].t*1000).toLocaleDateString(UI_LOC,{day:'numeric',month:'long'}):'';
  const when=t=>new Date(t*1000).toLocaleString(UI_LOC,{weekday:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
  const fields=x=>Object.keys(x).filter(k=>!['t','s','e','x'].includes(k)).map(k=>k+'='+x[k]).join(' ');
- view().innerHTML=`<p class="note" style="text-align:left;margin:0">${tt("Des statistiques anonymes d'usage (écrans ouverts, combats, réponses justes ou fausses, déblocages, erreurs de l'app) sont notées sur cet appareil seulement. Rien n'est envoyé. Aucun prénom, nom de personnage, texte tapé ni voix n'y figure. Plus tard, avec des familles testeuses, ces mêmes données anonymes iront vers notre propre petit serveur.")}</p>
+ view().innerHTML=`<p class="note" style="text-align:left;margin:0">${typeof TRK_URL==='string'&&TRK_URL?tt("Des statistiques anonymes d'usage (écrans ouverts, combats, réponses justes ou fausses, déblocages, erreurs de l'app) sont notées sur cet appareil et envoyées à notre propre petit serveur, pour améliorer l'app pendant la bêta. Aucun prénom, nom de personnage, texte tapé ni voix n'y figure. Le bouton ci-dessous arrête l'envoi.")+(()=>{const n=trkPending().ev.length;return n?' '+tt('{n} en attente d\'envoi.',{n}):''})():tt("Des statistiques anonymes d'usage (écrans ouverts, combats, réponses justes ou fausses, déblocages, erreurs de l'app) sont notées sur cet appareil seulement. Rien n'est envoyé. Aucun prénom, nom de personnage, texte tapé ni voix n'y figure. Plus tard, avec des familles testeuses, ces mêmes données anonymes iront vers notre propre petit serveur.")}</p>
   <div class="row"><button class="chip" id="trksw" aria-pressed="${on}">${on?tt('Statistiques anonymes : activées sur cet appareil'):tt('Statistiques anonymes : désactivées sur cet appareil')}</button></div>
   <p class="sect">${tt('{n} événements, {s} sessions',{n:l.length,s:ses})}${first?' · '+tt('depuis le {d}',{d:esc(first)}):''}</p>
   <div class="cdpar">${Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).map(e=>`<div class="cdrow"><span>${esc(e)}</span><b>${cnt[e]}</b></div>`).join('')||`<p class="heard">${tt('Rien ces 7 derniers jours.')}</p>`}</div>
@@ -5631,6 +5690,79 @@ chronoLoad();
 setInterval(()=>{if(document.visibilityState!=='visible')return;if(today()!==chronoDay)chronoLoad();
  if(Date.now()-chronoSeen<CHRONO_IDLE){chronoSec++;if(chronoSec-chronoSaved>=10){chronoSaved=chronoSec;store.set(CHRONO_T,{d:chronoDay,s:chronoSec})}}
  chronoDraw()},1000);
+/* ---------- PAR-02: several children in one family, one profile each ---------- */
+/* The storage of each child is in 01-socle.js (FAM_K, PID, famRaw, PLS). Here: « Qui joue ? » when the app opens and
+   there is more than one child, « Changer de joueur » on the home page, and Espace parents › Les enfants (add, play,
+   remove). Assumed (to confirm with Glums): a new child starts with the first launch (language, parents' screen,
+   character, trial fights), as a new family would; the first child can't be removed; removing another child makes a
+   backup of the whole family first (backups/, as for a restore) and does nothing if the backup fails.
+   Function declarations only: the home page draws before this file runs. */
+function famRead(pid,k,d){try{const v=localStorage.getItem(famRaw(pid,k));return v==null?d:JSON.parse(v)}catch(e){return d}}
+function famPeople(){const name=pid=>String(famRead(pid,'devoirs.child','')||'').trim()||(pid?'':String((C||{}).child||'').trim())||String(famRead(pid,'devoirs.name','')||'').trim();
+ return [{id:''},...famList()].map((x,i)=>({id:x.id,i,name:name(x.id)||(x.id?tt('Nouvel enfant'):tt('Enfant {n}',{n:1})),grade:famRead(x.id,'devoirs.grade','')}))}
+// the app opens on « Qui joue ? » once per opening when there is another child (never in the test profile)
+function famPickNeeded(){if(SBX||!famList().length)return false;let s='';try{s=sessionStorage.getItem(FAM_SES)||''}catch(e){return false}return !s||(s!=='-'&&!PID)}
+function famGo(pid){try{sessionStorage.setItem(FAM_SES,pid||'-')}catch(e){}location.replace(location.pathname)}
+function famBubble(p){const c=[...String(p.name||'?')][0]||'?',col=['#e0773a','#3a7be0','#2fa36b','#b44fb0','#d9a514','#c94545'];return `<span class="fambub" style="background:${col[p.i%col.length]}">${esc(c.toUpperCase())}</span>`}
+function famPick(){header(tt('Monstres Malins|nom de l\'app'),'');companion('');
+ view().innerHTML=`<div class="fampick"><h2>${tt('Qui joue ?')}</h2><div class="famlist">${famPeople().map(p=>`<button class="famkid" data-pid="${p.id}">${famBubble(p)}<b>${esc(p.name)}</b></button>`).join('')}</div></div>`;
+ view().querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>{sfx('pop');famGo(b.dataset.pid)})}
+// home page, under « Bonjour » (only when there is another child)
+function famChip(){return !SBX&&famList().length?`<button class="famchg" id="famchg">🔄 ${tt('Changer de joueur')}</button>`:''}
+function famWire(){const b=$('famchg');if(b)b.onclick=()=>{try{sessionStorage.removeItem(FAM_SES)}catch(e){}location.replace(location.pathname)}}
+// Espace parents › Les enfants
+function famScreen(){header(tt('Les enfants'),'#');if(SBX)return home();let ask=null;
+ const draw=(msg)=>{const P=famPeople();
+  view().innerHTML=`<p class="note" style="text-align:left;margin:0">${tt("Chaque enfant a sa propre progression, ses récompenses et ses réglages. Quand il y a plusieurs enfants, l'app demande qui joue à chaque ouverture.")}</p>
+  <div class="famrows">${P.map(p=>`<div class="famrow">${famBubble(p)}<span class="famwho"><b>${esc(p.name)}</b>${p.grade?`<small>${esc(gradeName(p.grade))}</small>`:''}</span>
+   ${p.id===PID?`<span class="tag">${tt('Joue en ce moment')}</span>`:`<button class="btn" data-play="${p.id}">${tt('Jouer')}</button>`}
+   ${p.id&&p.id!==PID?`<button class="btn famdel" data-del="${p.id}">${tt('Retirer')}</button>`:''}
+   ${ask===p.id?`<div class="famask"><p>${tt('Retirer {name} et toute sa progression ? Une sauvegarde de toute la famille est faite juste avant.',{name:esc(p.name)})}</p>
+    <div class="row"><button class="btn" data-no="1">${tt('Annuler')}</button><button class="btn main famdel" data-yes="${p.id}">${tt('Oui, retirer')}</button></div></div>`:''}</div>`).join('')}</div>
+  ${msg?`<p class="note famerr">${esc(msg)}</p>`:''}
+  <button class="btn main" id="famadd">➕ ${tt('Ajouter un enfant')}</button>`;
+  view().querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>famGo(b.dataset.play));
+  view().querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ask=b.dataset.del;draw()});
+  view().querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>{ask=null;draw()});
+  view().querySelectorAll('[data-yes]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent=tt('Retrait en cours…');
+   try{await famRemove(b.dataset.yes);ask=null;draw()}catch(e){ask=null;draw(tt("Sauvegarde impossible, rien n'a été retiré : {m}",{m:e&&e.message||'?'}))}});
+  $('famadd').onclick=()=>famAdd()};
+ draw()}
+function gradeName(g){return typeof GRADES!=='undefined'&&Array.isArray(GRADES)?((GRADES.find(x=>x[0]===g)||[])[1]||g):g}
+function famAdd(){const l=famList();let id;do{id=Math.random().toString(36).slice(2,8).replace(/[^a-z0-9]/g,'')}while(id.length<4||l.some(x=>x.id===id));
+ l.push({id,at:new Date().toISOString().slice(0,10)});localStorage.setItem(FAM_K,JSON.stringify(l));famGo(id)}
+// every key of that child goes, after a backup of the whole family; the backup failing stops everything
+async function famRemove(id){if(!id||id===PID)return;await bkSave(bkSnap(),'avant-retrait-enfant');
+ const gone=[];for(let i=0;i<localStorage.length;i++){const r=localStorage.key(i),m=r&&FAM_RE.exec(r);if(m&&m[2]===id)gone.push(r)}
+ gone.forEach(r=>localStorage.removeItem(r));localStorage.setItem(FAM_K,JSON.stringify(famList().filter(x=>x.id!==id)))}
+/* ---------- BIZ-05: usage journal, step 2 (the beta): sending to our own small server ---------- */
+/* Step 2 of the Claude Doc « Monstres Malins : statistiques d'usage après la sortie ». The journal itself does not change
+   (01-socle.js, track()). TRK_URL empty = nothing is ever sent: that is the family app, and it stays so until Glums opens
+   the beta (privacy policy BIZ-04 first, then the server of serveur-stats/, then its address here or in the beta build).
+   With an address: when the app is hidden, and a few seconds after it opens, the events not sent yet leave in one POST
+   (plain text JSON, no cookie, no extra header, so the browser sends no preflight), 300 at most, the oldest first.
+   Never the test profile's events (x:1), never while the parents' switch is off. devoirs-local.track.envoi {t,k} marks
+   the last event sent (its time in seconds, and how many events of that same second), so nothing leaves twice; when the
+   send fails, the mark goes back. What leaves: {app, v (version), id (the journal's random install id, renewed every 13
+   months), ev (the events as the journal keeps them: t, s, e and the fields of TRACK)}. No name, text, voice or key.
+   tools/check-track.mjs checks that the page sends nothing while TRK_URL is empty; tools/test-serveur-stats.mjs checks
+   the server against TRACK. Function declarations and var only: the journal page may draw before this file runs. */
+var TRK_URL='';
+var TRK_SENT='devoirs-local.track.envoi',TRK_BATCH=300,trkSending=false;
+// the events not sent yet (and the mark after them)
+function trkPending(){const l=trkGet(TRK_K,[]),m=trkGet(TRK_SENT,null)||{t:0,k:0},out=[];let same=0;
+ for(const x of l){if(!x||x.x)continue;if(x.t<m.t)continue;if(x.t===m.t){same++;if(same<=m.k)continue}out.push(x)}
+ const ev=out.slice(0,TRK_BATCH);if(!ev.length)return {ev,mark:m};
+ const last=ev[ev.length-1].t,k=(last===m.t?m.k:0)+ev.filter(x=>x.t===last).length;return {ev,mark:{t:last,k}}}
+function trkSend(){if(!TRK_URL||trkSending||!trackOn()||SBX)return;let p;try{p=trkPending()}catch(e){return}if(!p.ev.length)return;
+ const id=(trkGet(TRK_ID,null)||{}).id;if(!id)return;let v='';try{v=APP_RELEASE}catch(e){}
+ const before=trkGet(TRK_SENT,null);trkSet(TRK_SENT,p.mark);trkSending=true;
+ const body=JSON.stringify({app:'devoirs',v,id,ev:p.ev.map(x=>{const o=Object.assign({},x);delete o.x;return o})});
+ const back=()=>{trkSending=false;if(JSON.stringify(trkGet(TRK_SENT,null))===JSON.stringify(p.mark))before?trkSet(TRK_SENT,before):localStorage.removeItem(TRK_SENT)};
+ try{fetch(TRK_URL,{method:'POST',body,keepalive:true,credentials:'omit',cache:'no-store',headers:{'Content-Type':'text/plain'}})
+  .then(r=>{if(!r.ok)back();else trkSending=false},back)}catch(e){back()}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')trkSend()});
+window.addEventListener('load',()=>setTimeout(trkSend,5000));
 /* ---------- Admin (backlog PAR-18, Glums 2026-12-21) ---------- */
 /* Tools for whoever builds the app, out of the Espace parents: a page of its own (#admin), opened from the footer
    (behind the gear, link given to updates.js through window.APP_FOOTER_LINKS, a slot of app-common that is empty
@@ -5679,9 +5811,9 @@ setInterval(()=>{if(document.visibilityState!=='visible'||!seanceMin())return;if
 </script>
 
 <script>
-const APP_RELEASE="4.113.0";
+const APP_RELEASE="4.115.0";
 const APP_DATE="2026-12-22";
-const APP_VERSION="202612211824";
+const APP_VERSION="202612220135";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

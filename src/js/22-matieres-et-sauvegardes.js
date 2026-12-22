@@ -21,7 +21,7 @@ function languageScreen(){header(tt('Choix de la langue'),'#');
    restore. « Restaurer » puts a backup back in one gesture (and a confirmation): the keys are written as this device's
    own changes, so the sync sends them, and the removals, to the other devices. devoirs.reset stays as it is. */
 const BK_DIR='backups',BK_GAP=6*3600e3;
-const BK_WHY={auto:tt('Automatique (nouvelle version)'),manuel:tt('Faite à la main'),'avant-restauration':tt('Juste avant une restauration')};
+const BK_WHY={auto:tt('Automatique (nouvelle version)'),manuel:tt('Faite à la main'),'avant-restauration':tt('Juste avant une restauration'),'avant-retrait-enfant':tt('Juste avant de retirer un enfant')};
 const bkRepo=()=>window.appSync?appSync.repo:'Gluminou/devoirs-data';
 const bkSnap=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('devoirs.')===0)o[k]=localStorage.getItem(k)}return o};
 function bkTime(name){const m=String(name).match(/^(\d{4})-(\d\d)-(\d\d)-(\d\d)(\d\d)(\d\d)?/);return m?Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)):0}
@@ -57,7 +57,7 @@ function journalScreen(){header(tt("Journal d'usage"),'#');
  const ses=new Set(l.map(x=>x.s)).size,first=l[0]?new Date(l[0].t*1000).toLocaleDateString(UI_LOC,{day:'numeric',month:'long'}):'';
  const when=t=>new Date(t*1000).toLocaleString(UI_LOC,{weekday:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
  const fields=x=>Object.keys(x).filter(k=>!['t','s','e','x'].includes(k)).map(k=>k+'='+x[k]).join(' ');
- view().innerHTML=`<p class="note" style="text-align:left;margin:0">${tt("Des statistiques anonymes d'usage (écrans ouverts, combats, réponses justes ou fausses, déblocages, erreurs de l'app) sont notées sur cet appareil seulement. Rien n'est envoyé. Aucun prénom, nom de personnage, texte tapé ni voix n'y figure. Plus tard, avec des familles testeuses, ces mêmes données anonymes iront vers notre propre petit serveur.")}</p>
+ view().innerHTML=`<p class="note" style="text-align:left;margin:0">${typeof TRK_URL==='string'&&TRK_URL?tt("Des statistiques anonymes d'usage (écrans ouverts, combats, réponses justes ou fausses, déblocages, erreurs de l'app) sont notées sur cet appareil et envoyées à notre propre petit serveur, pour améliorer l'app pendant la bêta. Aucun prénom, nom de personnage, texte tapé ni voix n'y figure. Le bouton ci-dessous arrête l'envoi.")+(()=>{const n=trkPending().ev.length;return n?' '+tt('{n} en attente d\'envoi.',{n}):''})():tt("Des statistiques anonymes d'usage (écrans ouverts, combats, réponses justes ou fausses, déblocages, erreurs de l'app) sont notées sur cet appareil seulement. Rien n'est envoyé. Aucun prénom, nom de personnage, texte tapé ni voix n'y figure. Plus tard, avec des familles testeuses, ces mêmes données anonymes iront vers notre propre petit serveur.")}</p>
   <div class="row"><button class="chip" id="trksw" aria-pressed="${on}">${on?tt('Statistiques anonymes : activées sur cet appareil'):tt('Statistiques anonymes : désactivées sur cet appareil')}</button></div>
   <p class="sect">${tt('{n} événements, {s} sessions',{n:l.length,s:ses})}${first?' · '+tt('depuis le {d}',{d:esc(first)}):''}</p>
   <div class="cdpar">${Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).map(e=>`<div class="cdrow"><span>${esc(e)}</span><b>${cnt[e]}</b></div>`).join('')||`<p class="heard">${tt('Rien ces 7 derniers jours.')}</p>`}</div>
