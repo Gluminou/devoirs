@@ -384,11 +384,50 @@ const FR_SOUS=frStep('sous');
    right answer and three others. An answer that is a word of FR_WORDS shows as its picture when all four are. */
 // 4.120 (CON-58, compréhension fine): the first 7 texts ask what the text does not say outright (why, how old, who
 // « il » or « elle » is, what a word means) and include a documentary text, a recipe and the rules of a game.
-const FR_TEXTS_SRC=`## Le hé·ri·sson
+// CON-64 (Glums 22/12, compréhension plus poussée): six longer texts (8 to 10 sentences: stories, documentaries,
+// instructions, a letter), questions to infer, and « ?? » questions: touch the sentence that gives the answer.
+const FR_TEXTS_SRC=`## La ca·ba·n[e] de Tom et Li·li
+Sa·me·di, Tom et sa sœur Li·li cons·trui·s[ent] u·ne ca·ba·n[e] dans le jar·din. Pa·pi leur don·n[e] des plan·ch[es] et des clou[s]. Tom tien[t] l'é·chell[e], Li·li ta·p[e] a·vec le mar·teau. À mi·di, la ca·ba·n[e] n'a pa[s] en·cor[e] de toi[t]. Le soir, il co·mmen·c[e] à pleu·voir. Les deux en·fan[ts] cour[ent] vi·t[e] sous la ca·ba·n[e], mai[s] il[s] son[t] tou[t] mouill·é[s] ! Il[s] ri[ent] et ren·tr[ent] à la mai·son. Di·man·ch[e], Pa·pi les ai·d[e] à po·ser un toi[t] en boi[s]. Main·te·nan[t], Tom et Li·li peu·v[ent] jou·er dans leur ca·ba·n[e], mê·m[e] quan[d] il pleu[t].
+? Qui donne les planches ? | Pa·pi | Tom | Li·li | Ma·man
+? Pourquoi les enfants sont-ils mouillés ? | la ca·ba·n[e] n'a pa[s] de toi[t] | il[s] jou[ent] dans l'eau | il[s] se la·v[ent] | il nei·g[e]
+?? Quelle phrase dit quand la pluie commence ? | 5
+? Quel jour posent-ils le toit ? | di·man·ch[e] | sa·me·di | lun·di | mar·di
+## Les a·beill[es]
+Les a·beill[es] vi·v[ent] dans u·ne ru·ch[e]. Dans u·ne ru·ch[e], il y a u·ne rei·n[e] et des mi·llier[s] d'ou·vri·è·r[es]. La rei·n[e] pon[d] des œu[fs]. Les ou·vri·è·r[es] vol[ent] de fleur en fleur. El·l[es] boi·v[ent] le nec·tar des fleur[s]. A·vec le nec·tar, el·l[es] fon[t] le miel dans la ru·ch[e]. L'hi·ver, les a·beill[es] res·t[ent] au chau[d] et man·g[ent] leur miel. Les a·beill[es] son[t] trè[s] u·ti·l[es] : el·l[es] ai·d[ent] les fleur[s] à don·ner des frui[ts].
+? Où vivent les abeilles ? | dans u·ne ru·ch[e] | dans un ni[d] | sous la te·rr[e] | dans l'eau
+? Qui pond les œufs ? | la rei·n[e] | les ou·vri·è·r[es] | les fleur[s] | le miel
+?? Quelle phrase dit comment les abeilles font le miel ? | 6
+? Ce texte, c'est… | un do·cu·men·tai·r[e] | un con·t[e] | u·ne re·cett[e] | u·ne chan·son
+## Le ba·teau en pa·pier
+Pren[ds] u·ne feuill[e] de pa·pier. D'a·bor[d], pli[e] la feuill[e] en deux. En·sui·t[e], pli[e] les deux coin[s] du [h]au[t] ver[s] le mi·lieu : tu ob·tien[s] un tri·an·gl[e]. Pui[s], re·pli[e] le ba[s] de la feuill[e] ver[s] le [h]au[t], de cha·qu[e] cô·té. Ou·vr[e] le cha·peau par le ba[s] et a·pla·ti[s]-le. En·fin, ti·r[e] dou·ce·men[t] sur les deux poin·t[es]. Voi·là ton ba·teau ! Po·s[e]-le sur l'eau d'u·ne ba·ssi·n[e] et sou·ffl[e] de·ssu[s].
+? Que faut-il pour faire le bateau ? | u·ne feuill[e] de pa·pier | des ci·seau[x] | de la co·ll[e] | du boi[s]
+? Que fait-on en premier ? | on pli[e] la feuill[e] en deux | on ti·r[e] sur les poin·t[es] | on sou·ffl[e] | on ou·vr[e] le cha·peau
+?? Quelle phrase dit ce qu'on fait à la fin, avant de jouer ? | 6
+? Ce texte, c'est… | u·ne con·si·gn[e] | un con·t[e] | u·ne poé·si[e] | u·ne let·tr[e]
+## Pi·rou·e·tt[e] a di·spa·ru
+Ce ma·tin, Zo·é ne trou·v[e] plu[s] son cha[t] Pi·rou·e·tt[e]. El·l[e] cher·ch[e] sous le li[t], dans le pla·car[d] et de·rriè·r[e] le ca·na·pé. Pa[s] de Pi·rou·e·tt[e] ! Zo·é est trè[s] tri·st[e]. El·l[e] de·man·d[e] à son voi·sin Paul. Il n'a pa[s] vu le cha[t]. Sou·dain, Zo·é en·ten[d] un pe·ti[t] mi·a·ou. Le brui[t] vien[t] du pa·nier à lin·g[e]. El·l[e] sou·lè·v[e] les drap[s] : Pi·rou·e·tt[e] dor[t] au chau[d] a·vec troi[s] pe·ti[ts] cha·ton[s] ! Zo·é com·pren[d] pour·quoi son cha[t] se ca·chai[t].
+? Qui est Pirouette ? | le cha[t] de Zo·é | la sœur de Zo·é | le voi·sin | u·ne pou·pé[e]
+? Pourquoi Pirouette se cachait-elle ? | el·l[e] a·vai[t] des cha·ton[s] | el·l[e] a·vai[t] peur | el·l[e] a·vai[t] froi[d] | el·l[e] jou·ai[t]
+?? Quelle phrase dit d'où vient le bruit ? | 8
+? Dans « Il n'a pas vu le chat », « il », c'est qui ? | Paul | Zo·é | Pi·rou·e·tt[e] | un cha·ton
+## Du tê·tar[d] à la gre·nouill[e]
+La gre·nouill[e] vi[t] prè[s] des ma·r[es]. Au prin·tem[ps], el·l[e] pon[d] des œu[fs] dans l'eau. Des œu[fs] sor·t[ent] des tê·tar[ds]. Un tê·tar[d] a u·ne gro·ss[e] tê·t[e] et u·ne lon·gu[e] queu[e]. Il res·pi·r[e] dans l'eau, com·m[e] un poi·sson. Peu à peu, il lui pou·ss[e] des pa·tt[es]. Sa queu[e] de·vien[t] de plu[s] en plu[s] pe·ti·t[e]. A·prè[s] troi[s] moi[s], le tê·tar[d] est de·ve·nu u·ne pe·ti·t[e] gre·nouill[e]. El·l[e] peu[t] sor·tir de l'eau et sau·ter dans l'her·b[e].
+? Où la grenouille pond-elle ses œufs ? | dans l'eau | dans un ni[d] | sous la te·rr[e] | dans un ar·br[e]
+? Comment s'appelle le bébé de la grenouille ? | tê·tar[d] | pou·ssin | cha·ton | ca·ne·ton
+?? Quelle phrase dit comment le têtard respire ? | 5
+? Que perd le têtard en grandissant ? | sa queu[e] | ses pa·tt[es] | sa tê·t[e] | ses yeu[x]
+## La let·tr[e] de Ju·l[es]
+Cher Pa·pi, je sui[s] en cla·ss[e] de mer a·vec mon é·col[e]. I·ci, il fai[t] beau et le ven[t] sou·ffl[e] for[t]. Hi·er, nou[s] a·von[s] pê·ché des cra·b[es] dans les ro·cher[s]. J'en ai a·ttra·pé qua·tr[e] ! Nou[s] les a·von[s] re·mi[s] dans l'eau. Ce ma·tin, nou[s] a·von[s] fai[t] du char à voi·l[e] sur la pla·g[e]. J'ai eu un peu peur, mai[s] c'é·tai[t] su·per. Je ren·tr[e] sa·me·di. Gro[s] bi·sou[s], Ju·l[es].
+? À qui Jules écrit-il ? | à Pa·pi | à Ma·man | à son a·mi | à la maî·tre·ss[e]
+? Où est Jules ? | au bor[d] de la mer | à la mon·ta·gn[e] | à la mai·son | au zoo
+?? Quelle phrase dit ce que les enfants font des crabes ? | 5
+? Ce texte, c'est… | u·ne let·tr[e] | u·ne re·cett[e] | un do·cu·men·tai·r[e] | u·ne chan·son
+## Le hé·ri·sson
 Le hé·ri·sson est un pe·ti[t] a·ni·mal. Il a des pi·quan[ts] sur le do[s]. La nui[t], il cher·ch[e] des vers et des in·sec·t[es]. L'hi·ver, il dor[t] sous les feuill[es].
 ? Que mange le hérisson ? | des vers et des in·sec·t[es] | du pain | de l'her·b[e] | des fleur[s]
 ? Où dort le hérisson l'hiver ? | sous les feuill[es] | dans un li[t] | sur un mur | dans l'eau
 ? Dans le texte, « il », c'est qui ? | le hé·ri·sson | le ver | la nui[t] | l'in·sec·t[e]
+?? Quelle phrase dit où sont les piquants ? | 2
 ## La sa·la·d[e] de frui[ts]
 Pour fai·r[e] u·ne sa·la·d[e] de frui[ts], il fau[t] u·ne pomm[e], u·ne ba·nan[e] et u·ne o·ran·g[e]. D'a·bor[d], on la·v[e] la pomm[e]. En·sui·t[e], on cou·p[e] les frui[ts]. À la fin, on mé·lan·g[e] tou[t] dans un bol.
 ? Que fait-on en premier ? | on la·v[e] la pomm[e] | on cou·p[e] les frui[ts] | on mé·lan·g[e] tou[t] | on man·g[e]
@@ -562,11 +601,13 @@ Di·man·ch[e], Lo·la, Pa·pa et Ma·man von[t] pi·que-ni·quer dans la fo·r�
 ? Où va la famille ? | dans la fo·rê[t] | à la mer | au cir·qu[e] | à l'é·col[e]
 ? Qui porte le panier ? | Pa·pa | Lo·la | Ma·man | Ma·mi[e]
 ? Qui prend une fraise ? | é·cu·reuil | oi·seau | la·pin | sou·ri[s]
+?? Quelle phrase dit ce qu'il y a dans le panier ? | 3
 ## Le dra·gon en·rhu·mé
 Il é·tai[t] u·ne foi[s] un dra·gon qui a·vai[t] le r[h]u·m[e]. Quand il é·ter·nu·ai[t], il cra·chai[t] du feu. Les a·ni·mau[x] a·vai[ent] peur. U·ne pe·ti·t[e] fill[e] lui a ap·por·té du lai[t] chau[d] a·vec du miel. Le dra·gon l'a bu d'un cou[p]. Le len·de·main, il é·tai[t] gué·ri. Il a re·mer·cié la fill[e] a·vec un gran[d] sou·ri·r[e].
 ? Qu'a le dragon ? | le r[h]u·m[e] | soif | mal au ven·tr[e] | som·meil
 ? Qui aide le dragon ? | fill[e] | roi | ma·gi·cien | pom·pier
-? Que boit le dragon ? | du lai[t] chau[d] | de la soup[e] | du ju[s] | de l'eau`;
+? Que boit le dragon ? | du lai[t] chau[d] | de la soup[e] | du ju[s] | de l'eau
+?? Quelle phrase dit pourquoi les animaux ont peur ? | 2`;
 const FRW=new Map(FR_WORDS.map(w=>[w.p.toLowerCase(),w]));
 const wordOf=a=>FRW.get(plainW(a).toLowerCase());
 // a sentence ends after . ! ? (or after a closing » that follows them), when the next one starts with a capital or «
@@ -580,11 +621,17 @@ const hits=(ws,sw)=>ws.filter(w=>sw.some(x=>x.startsWith(w)&&x.length-w.length<=
 const FR_TEXTS=FR_TEXTS_SRC.split(/^## /m).filter(Boolean).map(b=>{const L=b.trim().split('\n'),title=L[0];
  const body=L.slice(1).filter(l=>!l.startsWith('?')).join(' ');
  const s=splitSent(body).map(x=>({w:x.split(' ').map(t=>({t})),p:plainW(x)}));
- const qs=L.filter(l=>l.startsWith('? ')).map(l=>{const [q,...a]=l.slice(2).split(' | ').map(x=>x.trim());const pic=a.every(wordOf);
+ // CON-64 (Glums 22/12, « retrouver la phrase du texte qui donne la réponse »): « ?? question | n » = she touches the
+ // sentence n of the text (from 1) that answers; nothing to read in the choices, the text is the choice
+ const qs=L.filter(l=>l.startsWith('? ')||l.startsWith('?? ')).map(l=>{if(l.startsWith('?? ')){const [q,n]=l.slice(3).split(' | ').map(x=>x.trim());
+   return{q,a:[],pic:false,fix:+n-1,find:true}}
+  const [q,...a]=l.slice(2).split(' | ').map(x=>x.trim());const pic=a.every(wordOf);
   // the sentence that holds the right answer: the one with the most of its words (-1 if none, then the answer is said)
   // (the words of the question count less: they say where to look, the answer says what to find)
   const want=pic?[plainW(a[0]).toLowerCase()]:cw(a[0]),asked=cw(q);let fix=-1,best=0;
   s.forEach((x,n)=>{const sw=cw(x.p),c=hits(want,sw)+.4*hits(asked,sw);if(c>best){best=c;fix=n}});
+  // « Ce texte, c'est… » (a recipe, a letter) is about the whole text: no sentence lights up
+  if(/^Ce texte/.test(q))fix=-1;
   return{q,a,pic,fix}});
  const k=Math.max(frSentStep(title),...s.map(x=>frSentStep(x.w.map(t=>t.t).join(' '))),
   ...qs.flatMap(Q=>Q.pic?[]:Q.a.map(frSentStep)));
@@ -1153,7 +1200,8 @@ function spellQ(pk,t,order){const L=[...pk.plain(t.w).toLowerCase()],w=L.map(c=>
  const near=[...new Set(L.flatMap(c=>[...(LOOK[c]||'')]))].filter(c=>!L.includes(c)),extra=shuffle(near).slice(0,L.length<=4?2:3);
  return{t,w,o:shuffle([...L,...extra]).map(c=>({x:{t:c},i:-1}))}}
 // One question on a text: its answers in a shuffled order (or the order of a Test being resumed)
-function textQ(t,qi,order){const Q=t.qs[qi];return{tx:t,qi,Q,opts:order?order.map(i=>Q.a[i]):shuffle([...Q.a]),right:Q.a[0]}}
+function textQ(t,qi,order){const Q=t.qs[qi];if(Q.find)return{tx:t,qi,Q,opts:t.s.map((_,n)=>String(n)),right:String(Q.fix)};
+ return{tx:t,qi,Q,opts:order?order.map(i=>Q.a[i]):shuffle([...Q.a]),right:Q.a[0]}}
 const CSS=`.gbox{display:inline-flex;gap:6px}.gbox i{width:34px;height:34px;border:3px solid currentColor;border-radius:8px;opacity:.5}.gbox i.on{background:var(--accent);border-color:var(--accent);opacity:1}
 .gnum{font-family:var(--display);font-size:34px}.gsyl{font-family:var(--display);font-size:30px;letter-spacing:1px}.gw{display:inline-block;border:2px solid var(--line);border-radius:8px;padding:0 6px;margin:2px}
 .lwords.gq .gc span{font-size:20px;line-height:1.25}.lflash{transition:opacity .15s}.lflash.gone{opacity:0}
@@ -1182,6 +1230,8 @@ const CSS=`.gbox{display:inline-flex;gap:6px}.gbox i{width:34px;height:34px;bord
 .llangs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 4px}
 .ltext{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:12px 18px 14px;width:min(900px,100%);margin:4px auto 10px;font-family:var(--display);font-weight:600;font-size:clamp(21px,4.6vw,30px);line-height:1.6;text-align:left}
 .ltext .lttl{text-align:center;font-weight:700;margin:0 0 4px;font-size:1.08em}.ltext .lts{border-radius:8px;transition:background .3s}
+.ltext.lfind button.lts{display:inline;font:inherit;color:inherit;text-align:left;line-height:inherit;border:0;border-radius:8px;padding:1px 3px;margin:1px 0;cursor:pointer;background:color-mix(in srgb,var(--accent) 9%,transparent);box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--accent) 45%,transparent);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ltext.lfind button.lts.ok{background:color-mix(in srgb,var(--ok) 30%,transparent)}.ltext.lfind button.lts.no{background:color-mix(in srgb,var(--bad) 28%,transparent)}.lhint{text-align:center;color:var(--muted);margin:6px 0 0}
 .ltext .lts.lhl{background:color-mix(in srgb,var(--ok) 24%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 24%,transparent)}
 .lq{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:clamp(20px,4.4vw,28px);text-align:center;margin:4px auto 12px;max-width:900px}
 .lbig.lsm{font-size:clamp(70px,18vw,110px);margin:0 0 6px}.lspell .ltile{min-width:56px;font-size:clamp(28px,7vw,40px);text-transform:none}.lline.lspell{gap:6px}
@@ -1237,8 +1287,8 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
    <div class="lline lspell" id="lline"></div><div class="lbank lspell">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}">${esc(o.x.t)}</button>`).join('')}</div>
    <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${tt('Retirer la dernière lettre')}</button><button class="btn main big" id="lok" disabled>${tt('Valider ✓')}</button></div>`;
   else if(id==='texte'){const T=q.tx;
-   h=`<div class="ltext" id="ltext"><p class="lttl">${pk.tok({t:T.title},k)}</p>${T.s.map((x,n)=>`<span class="lts" data-s="${n}">${sent(x.w)}</span>`).join(' ')}</div>
-   <div class="lq"><span>${esc(q.Q.q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button></div>`+(q.Q.pic
+   h=`<div class="ltext${q.Q.find?' lfind':''}" id="ltext"><p class="lttl">${pk.tok({t:T.title},k)}</p>${T.s.map((x,n)=>q.Q.find?`<button class="lts" data-s="${n}" data-j="${n}">${sent(x.w)}</button>`:`<span class="lts" data-s="${n}">${sent(x.w)}</span>`).join(' ')}</div>
+   <div class="lq"><span>${esc(q.Q.q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button></div>`+(q.Q.find?`<p class="lhint">${esc(tt('Touche la phrase du texte qui donne la réponse.'))}</p>`:q.Q.pic
     ?`<div class="lpics tx">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${pe(wordOf(o).e)}</button>`).join('')}</div>`
     :`<div class="lwords tx">${q.opts.map((o,j)=>`<button class="gc" data-j="${j}"><span>${pk.tok({t:o},k)}</span></button>`).join('')}</div>`)}
   else h=`<div class="lline" id="lline"></div><div class="lbank">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}">${tk(q.w)(o.x)}</button>`).join('')}</div>
@@ -1281,12 +1331,12 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   // 4.121.1 (P0, Glums 2026-12-22): a generic question (q.g) has no word q.t: reading q.t.w here stopped the answer,
   // the screen stayed on the right answer with no way on (Test and exercise alike)
   const toks=q.g?[]:id==='vocab'?q.fx:id==='ordre'?q.w:id==='phrase-image'?q.s:id==='texte'?(fs?fs.w:[{t:q.right}]):[{t:q.t.w,py:q.t.py,k:k}];
-  const fixHTML=q.g?q.fix.h:id==='texte'?(q.Q.pic?pe(wordOf(q.right).e)+' ':'')+pk.tok({t:q.right},k):(id==='vocab'?pe(q.t.e)+' ':'')+toks.map(t=>pk.tok(Object.assign({},t,{k}),k)).join(pk.sp),fixSay=q.g?q.fix.say:plainOf(toks);
+  const fixHTML=q.g?q.fix.h:id==='texte'&&q.Q.find?fs.w.map(t=>pk.tok(Object.assign({},t,{k}),k)).join(pk.sp):id==='texte'?(q.Q.pic?pe(wordOf(q.right).e)+' ':'')+pk.tok({t:q.right},k):(id==='vocab'?pe(q.t.e)+' ':'')+toks.map(t=>pk.tok(Object.assign({},t,{k}),k)).join(pk.sp),fixSay=q.g?q.fix.say:plainOf(toks);
   if(fs&&!right){const el=view().querySelector(`#ltext [data-s="${q.Q.fix}"]`);if(el)el.classList.add('lhl')}
   if(test){if(right)battleHit();else battleMiss(lang+'|'+id);if(R)runTick(R,i+1,ok,res.map(x=>x?'1':'0').join(''),ms/1000)}
   if(!right&&typeof logError==='function'&&q.g)logError('lecture',exOfQ(q).title(),q.say||q.Q,q.opts[j].t,q.opts[q.r].t,test);
-  else if(!right&&typeof logError==='function'){const you=byTiles?orderTxt:id==='phrase-image'?'':id==='vocab'?pk.plain(q.opts[j].w):id==='texte'?pk.plain(q.opts[j]):id==='image-mot'?pk.plain(q.opts[j].w):q.opts[j].e;
-   logError('lecture',exOfQ(q).title()+(pk!==FR?' · '+pk.code:''),id==='texte'?q.tx.p+' : '+q.Q.q:id==='vocab'?q.Q+' ('+q.opts.map(o=>pk.plain(o.w)).join(', ')+')':id==='image-mot'||id==='ecrire'?q.t.e:id==='mot-image'?pk.plain(q.t.w):fixSay,you,id==='texte'?pk.plain(q.right):fixSay,test)}
+  else if(!right&&typeof logError==='function'){const you=byTiles?orderTxt:id==='phrase-image'?'':id==='vocab'?pk.plain(q.opts[j].w):id==='texte'?(q.Q.find?(q.tx.s[j]||{}).p:pk.plain(q.opts[j])):id==='image-mot'?pk.plain(q.opts[j].w):q.opts[j].e;
+   logError('lecture',exOfQ(q).title()+(pk!==FR?' · '+pk.code:''),id==='texte'?q.tx.p+' : '+q.Q.q:id==='vocab'?q.Q+' ('+q.opts.map(o=>pk.plain(o.w)).join(', ')+')':id==='image-mot'||id==='ecrire'?q.t.e:id==='mot-image'?pk.plain(q.t.w):fixSay,you,id==='texte'?(q.Q.find?fs.p:pk.plain(q.right)):fixSay,test)}
   if(right){$('fb').innerHTML=`<div class="say ok">${tt('Bravo !')}</div>`;const at=i;
    setTimeout(()=>{if(alive&&i===at){if(test&&typeof battle!=='undefined'&&battle&&battle.dead)finish();else next()}},byTiles?1500:1100);return}
   $('fb').innerHTML=`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div><div class="lfix ${pk.han?'lhan':''}">${fixHTML}</div></div><button class="btn main big" id="nx">${i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;

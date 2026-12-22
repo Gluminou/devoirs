@@ -2103,6 +2103,7 @@ window.PINYIN={
 "点一个":"diǎn yí gè",
 "点一点":"diǎn yi diǎn",
 "点一点它":"diǎn yi diǎn tā",
+"点一点课文中给出答案的句子":"diǎn yi diǎn kè wén zhōng gěi chū dá àn de jù zi",
 "点下面的贴纸就能贴到这里":"diǎn xià miàn de tiē zhǐ jiù néng tiē dào zhè lǐ",
 "点和它配对的词语":"diǎn hé tā pèi duì de cí yǔ",
 "点整的时候":"diǎn zhěng de shí hou",
