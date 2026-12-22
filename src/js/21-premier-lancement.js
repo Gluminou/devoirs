@@ -167,7 +167,7 @@ const G_TOUR=[['swipe',tt('Glisse ton doigt vers la gauche, ou touche la flèche
  ['#minijeux',tt('Tes mini-jeux : de petits jeux que tu débloques en gagnant des combats.')],
  ['acts',tt("Dans chaque matière : Exercices pour t'entraîner, Test pour combattre un monstre. Chaque victoire t'apporte un cadeau !")]];
 // PAR-33 (Glums 22/12): no guided visit any more (homeTour stays for now, unused); Gribouille explains each thing the first
-// time it is used (homeTips, tipsRoute in 35-explications.js). PAR-35: the end of the first adventure comes first.
+// time it is used (homeTips, tipsRoute in 36-explications.js). PAR-35: the end of the first adventure comes first.
 function homeTourMaybe(){if(ftuePicking()||ftueNeeded()||battle||document.querySelector('.reveal,#gtour'))return;if(store.get('devoirs.ftuehome',false)&&firstEndMaybe())return;homeTips()}
 // the place a step lights: the activities, the yellow arrow, or a collection tile on the page where it is shown
 // (on a phone the treasures take two pages); the pages slide there first
