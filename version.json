@@ -1,8 +1,8 @@
 {
-  "v": "202612220616",
-  "version": "4.125.0",
+  "v": "202612220656",
+  "version": "4.126.0",
   "date": "2026-12-22",
   "notes": [
-    "Une seule carte de correction dans toute l'app, toujours visible au-dessus du thème ; en Dictée le nombre est redit ; monnaie chinoise en mandarin ; noms de monstres en double renommés"
+    "Nouvelle matière Orthographe (705 questions CP à CE2, voix, monstres et récompenses) ; c'est l'enfant qui ouvre ses cadeaux d'un toucher ; reprise d'un combat sans le nom du monstre ; syllabes seules réenregistrées ; exercice pinyin en mandarin ; 10 questions de science en mandarin"
   ]
 }
