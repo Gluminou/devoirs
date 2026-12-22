@@ -4236,7 +4236,8 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
   ${win?`<p class="next">${tt('Prochain monstre : niveau {L}, {name}',{L:L+1,name:esc(monsterName(L+1,cat,lang))})}</p>`:''}
   <div class="row">${wearIt?`<button class="btn main big" id="twear">👗 ${tt('Ma garde-robe')}</button>`:cd?'':`<button class="btn main big" id="again">${win?tt('Combattre le suivant'):tt('Réessayer')}</button>`}<button class="btn big" id="done">${tt('Terminer')}</button></div></div>${extra||''}`;
  fitBoxes(view());if($('again'))$('again').onclick=again;if($('twear'))$('twear').onclick=()=>{window._wrdNew=(rw.kind==='item'?slotOf(cat,rw.j):rw.kind)+'|'+cat+':'+rw.j;go('#garderobe')};
- if(first&&!win&&!cd)setTimeout(()=>{guideTip(G_SAY.retry,'#again','cheer');firstTipRoom('#again')},1200); // PAR-34: with a nap there is no « Réessayer » button, Gribouille's box above already explains$('done').onclick=()=>go(backTo);view().querySelectorAll('.cdlist [data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
+ if(first&&!win&&!cd)setTimeout(()=>{guideTip(G_SAY.retry,'#again','cheer');firstTipRoom('#again')},1200); // PAR-34: with a nap there is no « Réessayer » button, Gribouille's box above already explains
+ $('done').onclick=()=>go(backTo);view().querySelectorAll('.cdlist [data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
  if(allWon)allWonWire(cat);
  view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,store.get('devoirs.dictee.lang','fr-FR'),.7))}
 
@@ -7378,9 +7379,9 @@ setInterval(()=>{if(document.visibilityState!=='visible'||!seanceMin())return;if
 </script>
 
 <script>
-const APP_RELEASE="4.135.1";
+const APP_RELEASE="4.135.2";
 const APP_DATE="2026-12-23";
-const APP_VERSION="202612221701";
+const APP_VERSION="202612221712";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

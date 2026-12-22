@@ -89,6 +89,10 @@ jobs:
       - name: Le personnage garde sa taille sur l'accueil
         run: node tools/check-accueil.mjs
 
+      # Fin de Test : « Terminer » et les exercices qui réveillent le monstre s'ouvrent (perdus en 4.135.0).
+      - name: La fin d'un Test répond aux boutons
+        run: node tools/check-fin-de-test.mjs
+
       # Deux monstres de deux matières n'ont jamais le même nom (JEU-46, 22 décembre 2026 : deux « Chuchoti »),
       # en français, en anglais et en mandarin.
       - name: Chaque monstre a son propre nom
