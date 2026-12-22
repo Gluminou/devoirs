@@ -16,7 +16,7 @@ function go(h){if(location.hash===h||(h===''&&!location.hash))route();else locat
 let leave=null;
 // Which sections show on the home page: content.json "sections" (all of them when it is missing).
 const SECTIONS={flash:['✏️',tt('Mots'),tt('Écouter et écrire'),'--t-flash'],dictee:['🔢',tt('Dictée des nombres'),tt('Exercice et test'),'--t-dictee'],
- lecture:['📖',tt('Lecture'),tt('Exercice et test'),'--t-lecture'],maths:['🪄',tt('Mathématiques'),tt('Exercice et test'),'--t-maths'],geo:['🌍',tt('Géographie'),tt('Exercice et test'),'--t-geo'],science:['🔬',tt('Science'),tt('Exercice et test'),'--t-science'],
+ lecture:['📖',tt('Lecture'),tt('Exercice et test'),'--t-lecture'],maths:['🪄',tt('Mathématiques'),tt('Exercice et test'),'--t-maths'],geo:['🌍',tt('Géographie'),tt('Exercice et test'),'--t-geo'],science:['🔬',tt('Science et vie'),tt('Exercice et test'),'--t-science'],
  histoire:['🏰',tt('Histoire'),tt('Exercice et test'),'--t-histoire'],
  orthographe:['✍️',tt('Orthographe'),tt('Exercice et test'),'--t-orthographe'],
  grammaire:['🔍',tt('Grammaire'),tt('Exercice et test'),'--t-grammaire']};
@@ -30,7 +30,10 @@ const shownBase=()=>{let base=Array.isArray(C.sections)?C.sections.filter(k=>SEC
  if(!window.LECT)base=base.filter(k=>k!=='lecture');else if(!base.includes('lecture')){const i=base.indexOf('dictee');base=[...base];base.splice(i<0?0:i+1,0,'lecture')}
  // Histoire (backlog CON-09): shown only once content.json has its questions (C.histoire), after the science; French app
  // only for now (the questions follow the French programme; England and China have their own, open question)
- if(UIL!=='fr'||!(C.histoire&&(C.histoire.questions||[]).length))base=base.filter(k=>k!=='histoire');else if(!base.includes('histoire'))base=[...base,'histoire'];
+ // CON-71 (Glums 22/12): the CP part of the programme (time: day and night, seasons, calendar, generations) is now a theme
+ // of « Science et vie »; Histoire starts in CE1, so it is shown in CE1 and CE2, or once Science reaches the CE1
+ const hOpen=String(store.get('devoirs.grade','')||'CP')!=='CP'||level('science')>=14;
+ if(UIL!=='fr'||!hOpen||!(C.histoire&&(C.histoire.questions||[]).length))base=base.filter(k=>k!=='histoire');else if(!base.includes('histoire'))base=[...base,'histoire'];
  // Orthographe (backlog CON-07, CON-21): shown once content.json has questions for the app language (French words and
  // grammar, English tricky words); none in Mandarin for now
  if(!sQs('orthographe').length)base=base.filter(k=>k!=='orthographe');else if(!base.includes('orthographe'))base=[...base,'orthographe'];

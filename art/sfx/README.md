@@ -68,3 +68,41 @@ In `pet/<category>-<n>/`, volume in `PET_SFX` (`index.html`). Bip uses Pixel's w
 | Comète | `pet/science-2/pet-rocket.mp3` | [S33-09 Small rocket launch.wav](https://freesound.org/people/craigsmith/sounds/675749/) by craigsmith |
 | Comète | `pet/science-2/pet-chime.mp3` | [Shine Chime](https://freesound.org/people/Qvantor/sounds/879797/) by Qvantor |
 | Comète | `pet/science-2/pet-thud.mp3` | [Wooden Thud (Mono)](https://freesound.org/people/Breviceps/sounds/449955/) by Breviceps |
+| Pixel | `pet/science-0/pet-tongue.mp3` | [Cartoon Slurp](https://freesound.org/people/Breviceps/sounds/573583/) by Breviceps |
+| Pixel | `pet/science-0/pet-gulp.mp3` | [Cartoon - Gulp!](https://freesound.org/people/Breviceps/sounds/450624/) by Breviceps |
+| Pixel | `pet/science-0/pet-colors.mp3` | [Cartoon Wink Sparkle](https://freesound.org/people/Qvantor/sounds/880770/) by Qvantor |
+| Pixel | `pet/science-0/pet-twinkle.mp3` | same file as Lumi's `pet/maths-2/pet-twinkle.mp3` |
+| Pixel | `pet/science-0/pet-hop.mp3` | [Jump EU FX](https://freesound.org/people/FunnyVoices/sounds/709045/) by FunnyVoices |
+| Pixel | `pet/science-0/pet-chime.mp3` | [Celesta Chime Descending](https://freesound.org/people/Qvantor/sounds/879801/) by Qvantor |
+| Pompon | `pet/lecture-0/pet-pop.mp3` | [Pop in sfx](https://freesound.org/people/Sadiquecat/sounds/824189/) by Sadiquecat |
+| Pompon | `pet/lecture-0/pet-chime.mp3` | [Celesta Chime Descending](https://freesound.org/people/Qvantor/sounds/879801/) by Qvantor |
+| Nounours | `pet/lecture-1/pet-inhale.mp3` | [fangsie yawn.wav](https://freesound.org/people/jinxycat49/sounds/490164/) by jinxycat49 |
+| Nounours | `pet/lecture-1/pet-puff.mp3` | [Sleep](https://freesound.org/people/LilMati/sounds/528254/) by LilMati |
+| Nounours | `pet/lecture-1/pet-pop.mp3` | [Pop in sfx](https://freesound.org/people/Sadiquecat/sounds/824189/) by Sadiquecat |
+| Nounours | `pet/lecture-1/pet-hop.mp3` | [Jump EU FX](https://freesound.org/people/FunnyVoices/sounds/709045/) by FunnyVoices |
+| Nounours | `pet/lecture-1/pet-chime.mp3` | [Celesta Chime Descending](https://freesound.org/people/Qvantor/sounds/879801/) by Qvantor |
+| Lulu | `pet/lecture-2/pet-step.mp3` | [Cartoon - Bat / Mouse Squeak](https://freesound.org/people/Breviceps/sounds/445958/) by Breviceps |
+| Lulu | `pet/lecture-2/pet-hide.mp3` | [book_page.wav](https://freesound.org/people/fellur/sounds/429724/) by fellur |
+| Lulu | `pet/lecture-2/pet-wobble.mp3` | [Cartoon Shake](https://freesound.org/people/nomiqbomi/sounds/578405/) by nomiqbomi |
+| Lulu | `pet/lecture-2/pet-spring.mp3` | [cartoon-sound-single-boing](https://freesound.org/people/sdroliasnick/sounds/731262/) by sdroliasnick |
+| Lulu | `pet/lecture-2/pet-twinkle.mp3` | same file as Lumi's `pet/maths-2/pet-twinkle.mp3` |
+| Frisou | `pet/histoire-0/pet-hoot.mp3` | [Elephant Trumpets Growls.flac](https://freesound.org/people/D.jones/sounds/527845/) by D.jones |
+| Frisou | `pet/histoire-0/pet-puff.mp3` | [Splash](https://freesound.org/people/swordofkings128/sounds/398032/) by swordofkings128 |
+| Frisou | `pet/histoire-0/pet-thud.mp3` | [Foot stomp 5](https://freesound.org/people/locky_Y/sounds/733167/) by locky_Y |
+| Frisou | `pet/histoire-0/pet-twinkle.mp3` | same file as Lumi's `pet/maths-2/pet-twinkle.mp3` |
+| Romu | `pet/histoire-1/pet-cry.mp3` | [Dog single howl](https://freesound.org/people/Jace/sounds/155322/) by Jace |
+| Romu | `pet/histoire-1/pet-hop.mp3` | [Jump EU FX](https://freesound.org/people/FunnyVoices/sounds/709045/) by FunnyVoices |
+| Galop | `pet/histoire-2/pet-step.mp3` | [ANIMAL_HORSE_TROT_HORSESHOE_PAVINGSLAB_FOLEY_COCONUT_01](https://freesound.org/people/oscarius3/sounds/810320/) by oscarius3 |
+| Galop | `pet/histoire-2/pet-spring.mp3` | [Renill de cavall / Horse Neigh](https://freesound.org/people/Salsero_classic/sounds/826753/) by Salsero_classic |
+| Galop | `pet/histoire-2/pet-chime.mp3` | [Celesta Chime Descending](https://freesound.org/people/Qvantor/sounds/879801/) by Qvantor |
+| Galop | `pet/histoire-2/pet-twinkle.mp3` | same file as Lumi's `pet/maths-2/pet-twinkle.mp3` |
+| Virgule | `pet/orthographe-0/pet-hoot.mp3` | [Cute Anime Jumps](https://freesound.org/people/plasterbrain/sounds/396196/) by plasterbrain |
+| Virgule | `pet/orthographe-0/pet-puff.mp3` | [Splash](https://freesound.org/people/swordofkings128/sounds/398032/) by swordofkings128 |
+| Virgule | `pet/orthographe-0/pet-thud.mp3` | [Foot stomp 5](https://freesound.org/people/locky_Y/sounds/733167/) by locky_Y |
+| Virgule | `pet/orthographe-0/pet-twinkle.mp3` | same file as Lumi's `pet/maths-2/pet-twinkle.mp3` |
+| Picot | `pet/orthographe-1/pet-cry.mp3` | [Cute Computer Squeak](https://freesound.org/people/qubodup/sounds/857748/) by qubodup |
+| Picot | `pet/orthographe-1/pet-hop.mp3` | [Jump EU FX](https://freesound.org/people/FunnyVoices/sounds/709045/) by FunnyVoices |
+| Encrette | `pet/orthographe-2/pet-step.mp3` | [Splat/Squish 3](https://freesound.org/people/mrickey13/sounds/515620/) by mrickey13 |
+| Encrette | `pet/orthographe-2/pet-spring.mp3` | [Jump EU FX](https://freesound.org/people/FunnyVoices/sounds/709045/) by FunnyVoices |
+| Encrette | `pet/orthographe-2/pet-chime.mp3` | [Celesta Chime Descending](https://freesound.org/people/Qvantor/sounds/879801/) by Qvantor |
+| Encrette | `pet/orthographe-2/pet-twinkle.mp3` | same file as Lumi's `pet/maths-2/pet-twinkle.mp3` |
