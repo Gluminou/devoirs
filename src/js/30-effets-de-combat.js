@@ -49,7 +49,7 @@ const fxName=f=>tc(f.n);
 function myFx(){const l=[];Object.keys(FX).forEach(c=>{if(!CATS[c])return;gearState(c).fx.forEach(j=>{const f=fxOf(c,j);if(f)l.push(f)})});return l}
 function fxCur(){const v=String(store.get('devoirs.fx','')||'');if(!v)return null;const [c,j]=v.split(':');const f=fxOf(c,+j);
  return f&&CATS[c]&&gearState(c).fx.includes(+j)?f:null}
-// the effects given at once for levels she had already passed (migration 12): shown « Nouveau ! » until she sees the row
+// the effects given at once for levels she had already passed (migration 13): shown « Nouveau ! » until she sees the row
 function fxBonus(cat){return (store.get('devoirs.fxbonus.'+cat,null)||[]).filter(e=>typeof e==='string'&&e[0]==='E');}
 const fxKey=f=>f.cat+':'+f.j;
 

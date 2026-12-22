@@ -38,7 +38,7 @@ const LADDER_M10=LADDER.map(e=>e==='S2'?'M0':e),MINI_SWAP={O0:'M1',O2:'M2',O4:'M
 const LADDER_M=LADDER_M10.map(e=>MINI_SWAP[e]||e),MINI_CAPS=[3,5,7,9,10];
 // 4.13x (Glums' choice 22/12, backlog JEU-53): the gold objects still in the ladder become battle effects (E, drawn in
 // 30-effets-de-combat.js): in a subject with a game O1, O3, O5 give E0, E1, E2; elsewhere O0..O6 give E0..E6. Gold
-// objects she has already won stay hers (migration 12 pins them), and the effects of the levels she has already passed
+// objects she has already won stay hers (migration 13 pins them), and the effects of the levels she has already passed
 // are given at once (devoirs.fxbonus.<cat>), so they are taken out of the rest of her ladder.
 const FX_SWAP_M={O1:'E0',O3:'E1',O5:'E2'},LADDER_E=LADDER.map(e=>e[0]==='O'?'E'+e.slice(1):e),LADDER_ME=LADDER_M.map(e=>FX_SWAP_M[e]||e);
 const ladderBase=cat=>MINI_CATS.includes(cat)?LADDER_ME:LADDER_E,ladderBaseOr=cat=>MINI_CATS.includes(cat)?LADDER_M:LADDER;

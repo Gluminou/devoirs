@@ -62,14 +62,14 @@
  MINI_CATS.forEach(c=>{const w=wins(c);if(w<24)return;const had=ladderOf(c,LADDER_M10).slice(0,w);
   if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
  store.set('devoirs.ladder',11);companionCat=undefined;route()}catch(e){}})();
-// 4.13x (Glums' choice 22/12, backlog JEU-53): the gold objects still in the ladder become battle effects. Nothing she
+// Migration 13, 4.13x (Glums' choice 22/12, backlog JEU-53): the gold objects still in the ladder become battle effects. Nothing she
 // won is taken back: where she has passed a gold object, what she won is pinned (the gold object stays hers), and the
 // effects of the levels she has already passed are given to her at once (devoirs.fxbonus.<cat>), « Nouveau ! » on the
 // « Combattre ! » screen.
-(function(){try{if(store.get('devoirs.ladder',0)>=12)return;
+(function(){try{if(store.get('devoirs.ladder',0)>=13)return;
  Object.keys(CATS).forEach(c=>{const w=wins(c);if(w<=0)return;const had=ladderOf(c,ladderBaseOr(c)).slice(0,w),now=ladderOf(c).slice(0,w);
   if(had.join()===now.join())return;store.set('devoirs.got.'+c,had);const bon=now.filter(e=>e[0]==='E'&&!had.includes(e));if(bon.length)store.set('devoirs.fxbonus.'+c,bon)});
- store.set('devoirs.ladder',12);companionCat=undefined;route()}catch(e){}})();
+ store.set('devoirs.ladder',13);companionCat=undefined;route()}catch(e){}})();
 // 4.38 (Glums, 2026-12-20): the first launch (FTUE) is for new profiles only. A profile that already has progress is
 // marked as having done it, once, so it never plays for Chloé.
 (function(){try{if(store.get(FTUE_KEY,null)||!hasProgress())return;store.set(FTUE_KEY,{done:new Date().toISOString().slice(0,10),was:'profil existant'})}catch(e){}})();
