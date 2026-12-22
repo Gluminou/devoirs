@@ -144,28 +144,21 @@ function sendHomework(){header(tt('Envoyer des devoirs'),'#');
 
 
 /* ---------- porte parentale (backlog PAR-04, 2026-12-21) ---------- */
-/* Before the Espace parents opens, and before any parents' page (address typed or link followed), an adult answers a
-   multiplication written in words: 12 to 19 times 6 to 9 (72 to 171), out of reach of a 6 to 8 year old, typed with the
-   keypad. It is the « adult-level task » Apple asks for in its Kids category. Answered once, it stays open 15 minutes in
-   this tab (sessionStorage, never synced), so a parent going through several pages answers once. Wrong answer: another
-   question. The question is never read aloud. */
-const PGATE_K='mm.pgate',PGATE_T=15*60e3;
+/* Before the Espace parents opens, and before any parents' page (address typed or link followed), an adult types their
+   year of birth. It replaces the multiplication in words (13 times 8), too hard for Glums (backlog PAR-20, 2026-12-22):
+   nothing to work out or remember for an adult, and a child typing their own year is turned away without being told
+   why. After 3 refusals in a row it waits a minute, so that trying years one after the other leads nowhere. The year is
+   never kept. Answered once, it stays open 15 minutes in this tab (sessionStorage, never synced). Never read aloud. */
+const PGATE_K='mm.pgate',PGATE_T=15*60e3;let pgateBad=0,pgateWait=0;
 const PARENT_PAGES=['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','admin','enfants','compte'];
 function pgateOk(){try{return Date.now()-(+sessionStorage.getItem(PGATE_K)||0)<PGATE_T}catch(e){return false}}
 function pgateAsk(then,cancel){
  if(pgateOk())return then();
  const old=$('pgate');if(old)old.remove();
- const lang={fr:'fr-FR',en:'en-GB',zh:'zh-CN'}[UIL]||'fr-FR';
- const word=n=>{try{return NumWords.say(n,lang)}catch(e){return String(n)}};
- let a,b;
  const box=document.createElement('div');box.id='pgate';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','pgateh');
- const ask=()=>{a=12+Math.floor(Math.random()*8);b=6+Math.floor(Math.random()*4);
-  box.querySelector('.pgq').textContent=tt('Combien font {a} fois {b} ?',{a:word(a),b:word(b)});
-  const i=box.querySelector('input');i.value='';i.focus()};
  box.innerHTML=`<form class="pgcard" novalidate><h2 id="pgateh">🔒 ${tt('Réservé aux parents')}</h2>
-  <p class="pgsub">${tt('Pour continuer, un adulte répond à cette question :')}</p>
-  <p class="pgq"></p>
-  <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" aria-label="${tt('Réponse en chiffres')}">
+  <p class="pgsub">${tt("L'adulte qui ouvre cette page tape son année de naissance.")}</p>
+  <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" aria-label="${tt('Année de naissance')}">
   <p class="pgmsg" aria-live="polite"></p>
   <div class="pgbtns"><button type="button" class="btn" data-pg="no">${tt('Annuler')}</button><button type="submit" class="btn main">${tt('Valider')}</button></div></form>`;
  document.body.appendChild(box);
@@ -173,14 +166,15 @@ function pgateAsk(then,cancel){
   onKey=e=>{if(e.key==='Escape'){close();cancel&&cancel()}};
  document.addEventListener('keydown',onKey);
  box.querySelector('[data-pg=no]').onclick=()=>{close();cancel&&cancel()};
- box.querySelector('form').onsubmit=e=>{e.preventDefault();const v=+box.querySelector('input').value.replace(/\D/g,'');
-  if(v===a*b){try{sessionStorage.setItem(PGATE_K,String(Date.now()))}catch(e){}close();then();return}
-  const f=box.querySelector('.pgcard');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');
-  box.querySelector('.pgmsg').textContent=tt('Ce n\'est pas ça. Voici une autre question.');ask()};
- ask()}
-// the Espace parents on the home page: opening it goes through the gate (closing never does)
-function pgateDetails(d){if(!d)return;const s=d.querySelector('summary');if(!s)return;
- s.addEventListener('click',e=>{if(d.open||pgateOk())return;e.preventDefault();pgateAsk(()=>{d.open=true})})}
+ box.querySelector('form').onsubmit=e=>{e.preventDefault();const i=box.querySelector('input'),v=+i.value.replace(/\D/g,''),y=new Date().getFullYear();if(i.value.trim().length<4)return i.focus();
+  if(Date.now()>=pgateWait&&v<=y-18&&v>=y-100){pgateBad=0;try{sessionStorage.setItem(PGATE_K,String(Date.now()))}catch(e){}close();then();return}
+  if(Date.now()>=pgateWait&&++pgateBad>=3){pgateBad=0;pgateWait=Date.now()+60e3}
+  const f=box.querySelector('.pgcard');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');i.value='';i.focus();
+  box.querySelector('.pgmsg').textContent=Date.now()<pgateWait?tt('Trop d\'essais. Réessaie dans une minute.'):tt('Cette page est réservée aux adultes.')};
+ box.querySelector('input').focus()}
+// the Espace parents on the home page: its button, on the title's line (backlog JEU-23), opens it under the game after
+// the gate and goes down to it; closed, it takes no room at all. The state is wired by home().
+function parentsOpen(){pgateAsk(()=>{const d=$('suivihome');if(!d)return;d.hidden=false;d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})})}
 /* ---------- résumé de la semaine (backlog PAR-03, 2026-12-21) ---------- */
 /* Under the 3 numbers of « Ces 7 derniers jours »: what was learned (monsters beaten, level before and after, the
    themes those levels opened), the most practised themes, and the one point to work on: the theme with the lowest

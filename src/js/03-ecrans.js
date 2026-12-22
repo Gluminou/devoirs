@@ -1,6 +1,6 @@
 /* ---------- screens ---------- */
 const view=()=>$('view');
-function header(title,backTo){$('title').textContent=title;$('back').hidden=!backTo;$('back').onclick=()=>{stopListening();hush();go(backTo)};backFloat()}
+function header(title,backTo){$('title').textContent=title;$('back').hidden=!backTo;$('parbtn').hidden=true;$('back').onclick=()=>{stopListening();hush();go(backTo)};backFloat()}
 // 4.63 (Glums: « lock le bouton de retour »): once the page scrolls past the header, a copy of the back button stays
 // at the top left of the screen, under the theme's band, in front of the page and its sticky panels; a tap on it is a
 // tap on the real one. It follows the real one's place, so it seems to stop there.

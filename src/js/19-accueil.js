@@ -17,32 +17,28 @@ function fitHome(){const v=view(),T=[...v.querySelectorAll('.tiles.acts .tile b,
 window.addEventListener('resize',()=>{clearTimeout(fitHome._t);fitHome._t=setTimeout(()=>{fitHome();if(homePages().length)homeTo(homePg,true)},120)});
 // Under her character, six tiles (Glums 4.45): Moi, Ma garde-robe, Mes familiers, Mon bestiaire, Mes thèmes,
 // Mes stickers, each with a few pictures of what she has; 3 columns on a large screen, 2 on a phone.
-function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),allP=cats.reduce((t,c)=>t+(PETS[c]||[]).length,0),nm=heroName(),made=!!store.get('devoirs.avatar',null);
+function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),made=!!store.get('devoirs.avatar',null);
  const petShow=(cur?[cur,...pets.filter(p=>!(p.cat===cur.cat&&p.i===cur.i))]:pets).slice(0,3);
  // the last monsters she beat, from her tests (each won test names the level of its monster)
- const won=store.get(TKEY,[]).filter(x=>x.win&&cats.includes(x.a)&&x.lvl!=null).slice(-3).reverse(),beaten=cats.reduce((t,c)=>t+wins(c),0);
- const ths=[];cats.filter(c=>THEMES[c]).forEach(c=>gearState(c).themes.forEach(i=>ths.push({c,i})));const tcur=themeRef(),allT=cats.reduce((t,c)=>t+(THEMES[c]||[]).length,0);
+ const won=store.get(TKEY,[]).filter(x=>x.win&&cats.includes(x.a)&&x.lvl!=null).slice(-3).reverse();
+ const ths=[];cats.filter(c=>THEMES[c]).forEach(c=>gearState(c).themes.forEach(i=>ths.push({c,i})));const tcur=themeRef();
  const thShow=(tcur?[tcur,...ths.filter(t=>!(t.c===tcur.cat&&t.i===tcur.i))].map(t=>t.cat!==undefined?{c:t.cat,i:t.i}:t):ths).slice(0,2);
  const m=myStickers(),rec=lastUnlocks(Object.keys(CATS),'S').map(u=>'s:'+u.c+':'+u.e.slice(1)).filter(k=>m.includes(k)),stk=[...m.filter(k=>k[0]==='m'),...rec].slice(-3);
- const w=wardrobe().filter(x=>!x.g),all=wardrobe(),id=x=>x.c+':'+x.s+':'+x.j+':'+x.g,wrec=lastUnlocks(Object.keys(EQUIP),'AORC').map(u=>{const k=u.e[0],j=+u.e.slice(1);return{s:k==='R'?'robe':k==='C'?'shoes':slotOf(u.c,j),c:u.c,j,g:k==='O'?1:0}}).filter(x=>all.some(y=>id(y)===id(x))),wshow=[...all.filter(x=>!wrec.some(y=>id(y)===id(x))),...wrec].slice(-3);
- // every tile says « X sur Y » (Glums 4.47.3): what she has out of what there is to win. Stickers: the themed ones
- // (beaten monsters are counted in the bestiary); bestiary: every monster of the ladder, each dictation language apart.
- const allW=cats.filter(c=>EQUIP[c]).reduce((t,c)=>t+EQUIP[c].length+(ROBES[c]||[]).length+(SHOES[c]||[]).length,0);
- const allM=cats.reduce((t,c)=>t+(langCat(c)?catLangs(c).length:1)*Math.max(monTotal(c),langCat(c)?0:wins(c)),0);
- const nS=m.filter(k=>k[0]==='s').length,allS=cats.filter(c=>STKS()[c]).reduce((t,c)=>t+ladderOf(c).filter(e=>e[0]==='S').length,0);
+ const all=wardrobe(),id=x=>x.c+':'+x.s+':'+x.j+':'+x.g,wrec=lastUnlocks(Object.keys(EQUIP),'AORC').map(u=>{const k=u.e[0],j=+u.e.slice(1);return{s:k==='R'?'robe':k==='C'?'shoes':slotOf(u.c,j),c:u.c,j,g:k==='O'?1:0}}).filter(x=>all.some(y=>id(y)===id(x))),wshow=[...all.filter(x=>!wrec.some(y=>id(y)===id(x))),...wrec].slice(-3);
+ // no more « X sur Y » under the names (backlog JEU-24, Glums 2026-12-22): a picture and a name, like the activities
  const face=`<span class="stk face mascot">${avatarSVG('',0,null,{noPet:true})}</span>`;
- const tile=(go,col,pics,title,line,cls)=>`<button class="tile${cls?' '+cls:''}" data-go="${go}" style="background:var(${col})"><span class="tstk">${pics||'<span class="stk empty"></span>'}</span><span><b>${title}</b><br><small>${line}</small></span></button>`;
+ const tile=(go,col,pics,title,cls)=>`<button class="tile${cls?' '+cls:''}" data-go="${go}" style="background:var(${col})"><span class="tstk">${pics||'<span class="stk empty"></span>'}</span><span><b>${title}</b></span></button>`;
  return `<div class="tiles coll">
-  ${tile('#perso','--t-perso',face,tt('Moi'),made?esc(nm||tt('Mon personnage')):tt('Crée ton personnage !'))}
-  ${tile('#garderobe','--t-wardrobe',wshow.map(x=>`<span class="stk wit">${wearPicture(x)}</span>`).join(''),tt('Ma garde-robe'),ofN(w.length,allW),'wardrobe')}
-  ${tile('#familiers','--t-pets',petShow.map(p=>`<span class="stk">${petPicture(p.cat,p.i,p.stage)}</span>`).join(''),tt('Mes familiers'),ofN(pets.length,allP))}
-  ${tile('#bestiaire','--t-best',won.map(x=>`<span class="stk">${monsterSVG(x.lvl,x.a,x.lang)}</span>`).join(''),tt('Mon bestiaire'),ofN(beaten,allM))}
-  ${tile('#themes','--t-themes',thShow.map(t=>`<span class="stk tw">${themeSwatch(t.c,t.i)}</span>`).join(''),tt('Mes thèmes'),ofN(ths.length,allT))}
-  ${tile('#album','--t-album',stk.map(k=>`<span class="stk">${stickerArt(k)}</span>`).join(''),tt('Mes stickers'),ofN(nS,allS))}
-  ${(()=>{const D=dipAll(),L=dipList(),n=L.filter(x=>D[x.id]).length;/* 4.105 (JEU-04): diplomas, a wide tile under the six */
-   return tile('#diplomes','--t-dipl',L.filter(x=>D[x.id]).slice(-3).map(x=>`<span class="stk dipk">${x.grand?'🏆':'📜'}</span>`).join(''),tt('Mes diplômes'),ofN(n,L.length))})()}
+  ${tile('#perso','--t-perso',face,made?tt('Moi'):tt('Crée ton personnage !'))}
+  ${tile('#garderobe','--t-wardrobe',wshow.map(x=>`<span class="stk wit">${wearPicture(x)}</span>`).join(''),tt('Ma garde-robe'),'wardrobe')}
+  ${tile('#familiers','--t-pets',petShow.map(p=>`<span class="stk">${petPicture(p.cat,p.i,p.stage)}</span>`).join(''),tt('Mes familiers'))}
+  ${tile('#bestiaire','--t-best',won.map(x=>`<span class="stk">${monsterSVG(x.lvl,x.a,x.lang)}</span>`).join(''),tt('Mon bestiaire'))}
+  ${tile('#themes','--t-themes',thShow.map(t=>`<span class="stk tw">${themeSwatch(t.c,t.i)}</span>`).join(''),tt('Mes thèmes'))}
+  ${tile('#album','--t-album',stk.map(k=>`<span class="stk">${stickerArt(k)}</span>`).join(''),tt('Mes stickers'))}
+  ${(()=>{const D=dipAll(),L=dipList();/* 4.105 (JEU-04): diplomas, a wide tile under the six */
+   return tile('#diplomes','--t-dipl',L.filter(x=>D[x.id]).slice(-3).map(x=>`<span class="stk dipk">${x.grand?'🏆':'📜'}</span>`).join(''),tt('Mes diplômes'))})()}
   ${(()=>{const M=Object.keys(MINI).filter(isShown),h=M.filter(miniHave);/* JEU-10: the mini-games, next to the diplomas */
-   return tile('#minijeux','--t-mini',h.map(c=>`<span class="stk dipk">${MINI[c].icon}</span>`).join(''),tt('Mes mini-jeux'),ofN(h.length,M.length))})()}</div>`}
+   return tile('#minijeux','--t-mini',h.map(c=>`<span class="stk dipk">${MINI[c].icon}</span>`).join(''),tt('Mes mini-jeux'))})()}</div>`}
 /* ---------- Espace parents, on the home page ---------- */
 // Backlog PAR-12 (Glums 2026-12-21): « Réglages de la dictée », « Envoyer des devoirs », « Voix » and « Journal d'usage »
 // leave the Espace parents (their pages stay at their address); « Choix des matières », « Choix de la langue »,
@@ -86,7 +82,8 @@ function actTiles(noTitle){const T=shown().map(k=>[k,...SECTIONS[k]]);return `${
    activities (3 columns on the iPad, 2 on a phone), then the eight collection tiles, all the same size (ART-11: 4
    columns on the iPad; on a phone two pages of 4). Under the pages a small round yellow arrow that nudges, and dots.
    In landscape, her character on the left and the pages on the right. The page she was on is kept while the app is
-   open (back from the wardrobe, she is still on her treasures). Espace parents unchanged, at the bottom. */
+   open (back from the wardrobe, she is still on her treasures). JEU-23 (Glums 2026-12-22): the game takes the whole
+   height of the screen, down to the sync line; Espace parents is a button on the title's line (parentsOpen). */
 const HARROW='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18 H26 V8 L44 24 L26 40 V30 H8 Z" fill="#fff" stroke="#2A2340" stroke-width="4" stroke-linejoin="round"/></svg>';
 let homePg=0;
 // the pages actually shown (2 on a large screen, 3 on a phone) and a way to slide to one of them, for the guided tour
@@ -116,10 +113,10 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  const made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||childName(),coll=collTiles();
  view().innerHTML=`<div class="hwrap"><div class="hgreet">${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small></p>`:''}${famChip()}</div>
  <div class="hhero"><button class="moihero" data-go="#perso" aria-label="${esc(nm||tt('Mon personnage'))}"><span class="mhav mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="0 10 160 150"')}</span></button></div>
- <div class="hpanel"><div class="htabs"><button data-pg="0"><span class="ti">⚔️</span>${tt('Mes activités')}</button><button data-pg="1"><span class="ti">🎒</span>${tt('Mes trésors')}</button></div>
+ <div class="hpanel"><div class="htabs"><button data-pg="0"><span class="ti">${ico('satchel')}</span>${tt('Mes activités')}</button><button data-pg="1"><span class="ti">${ico('chest')}</span>${tt('Mes trésors')}</button></div>
   <div class="htrack"><div class="hrail"><section class="hpage">${actTiles(true)}</section><section class="hpage hp2">${coll}</section><section class="hpage hp3">${coll}</section></div></div>
   <div class="hnav"><button class="hgo l" aria-label="${tt('Page précédente')}">${HARROW}</button><div class="hdots"><span></span><span></span><span class="d3"></span></div><button class="hgo r" aria-label="${tt('Page suivante')}">${HARROW}</button></div></div></div>
- <details class="results adult" id="suivihome"${store.get(SUIVI_K(),false)&&pgateOk()?' open':''}><summary><h2>👨‍👩‍👧 ${tt('Espace parents')}</h2><span class="fold">▾</span></summary>
+ <details class="results adult" id="suivihome"${store.get(SUIVI_K(),false)&&pgateOk()?' open':' hidden'}><summary><h2>👨‍👩‍👧 ${tt('Espace parents')}</h2><span class="fold">▾</span></summary>
   ${parentsPanel()}</div></details>`;
  fitBoxes(view());fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  {const v=view();homeSwipe(v.querySelector('.htrack'));
@@ -132,7 +129,8 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  seanceWire(); // PAR-05
  famWire(); // PAR-02
  {const r=$('vspd'),say=()=>speak(tt('Bonjour ! Voici la vitesse de la voix.'),UI_VOICE,.9);if(r){r.onchange=()=>{store.set(VSPD_K,Math.round(+r.value*10)/10);say()};$('vspdt').onclick=say}} // SON-07
- const d=$('suivihome');if(d)d.addEventListener('toggle',()=>store.set(SUIVI_K(),d.open));
- pgateDetails(d); // PAR-04: an adult opens it (it reopens by itself only within the 15 minutes of an answered gate)
+ const d=$('suivihome'),pb=$('parbtn');pb.hidden=false;pb.innerHTML=`${ico('parents')}<span>${tt('Parents')}</span>`;pb.setAttribute('aria-label',tt('Espace parents'));pb.onclick=parentsOpen;
+ // PAR-04: an adult opens it (it reopens by itself only within the 15 minutes of an answered gate)
+ if(d)d.addEventListener('toggle',()=>{store.set(SUIVI_K(),d.open);if(!d.open){d.hidden=true;scrollTo({top:0,behavior:'smooth'})}});
  if(ftueNeeded()){ftueOpen();return}
  setTimeout(()=>{if(location.hash!==''&&location.hash!=='#')return;pendingReveals();homeTourMaybe()},700)}

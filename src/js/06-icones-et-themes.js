@@ -186,13 +186,18 @@ const TI=(()=>{const O=IO,st=(x,y,r,c)=>tinyStar(x,y,r,c),
   test:`<path d="M15 26 L6 46 H42 L33 26Z" fill="#FDE047" opacity=".45"/>${st(24,40,3.4,'#FFFFFF')}<ellipse cx="24" cy="15" rx="9" ry="8" fill="#93C5FD" ${O}/><circle cx="24" cy="13" r="3" fill="#86EFAC" stroke="#2A2340" stroke-width="1.6"/><circle cx="23" cy="12.5" r=".9" fill="#16091F"/><circle cx="25" cy="12.5" r=".9" fill="#16091F"/><ellipse cx="24" cy="22" rx="21" ry="7" fill="#9CA3AF" ${O}/><ellipse cx="24" cy="20.5" rx="13" ry="2.6" fill="#D1D5DB"/><circle cx="11" cy="23" r="1.8" fill="#FDE047"/><circle cx="18" cy="25" r="1.8" fill="#E5484D"/><circle cx="30" cy="25" r="1.8" fill="#4ADE80"/><circle cx="37" cy="23" r="1.8" fill="#FDE047"/>`}};
  return R})();
 const TI_N=['maths','dictee','geo','science','lecture','histoire','orthographe','grammaire','exo','test'];
-function icoSrc(n){if(TI_N.includes(n)){const t=themeRef(),r=t&&TI[t.cat+':'+t.i];if(t&&newLook()){const g=NL.icon(t.cat+':'+t.i,n);if(g)return g}if(r&&r[n])return r[n]}return ICO[n]}
-const ico=(n,cls)=>ICO[n]?`<svg viewBox="0 0 48 48" class="ico${cls?' '+cls:''}" aria-hidden="true" overflow="visible">${icoSrc(n)}</svg>`:'';
+// Backlog ART-14 (Glums 2026-12-22: some subject icons do not follow the art direction, reuse what exists): without a
+// theme, or for a subject the theme has no icon for, the drawings of the stickers, items and themes already in the app.
+const ICOART={dictee:'theme/science-0-dictee',lecture:'theme/maths-2-lecture',maths:'stk/maths-11',geo:'stk/geo-0',science:'stk/science-2',histoire:'stk/lecture-1',orthographe:'stk/dictee-12',grammaire:'stk/lecture-7',
+ exo:'item/dictee-e3',test:'theme/lecture-0-test',satchel:'lw/1f392',chest:'stk/lecture-16'};
+const icoArt=n=>newLook()&&ICOART[n]?`<image href="art/${ICOART[n]}.webp" x="-1" y="-1" width="50" height="50" preserveAspectRatio="xMidYMid meet"/>`:'';
+function icoSrc(n){if(TI_N.includes(n)){const t=themeRef(),r=t&&TI[t.cat+':'+t.i];if(t&&newLook()){const g=NL.icon(t.cat+':'+t.i,n);if(g)return g}if(r&&r[n]&&!icoArt(n))return r[n]}return icoArt(n)||ICO[n]||''}
+const ico=(n,cls)=>ICO[n]||ICOART[n]?`<svg viewBox="0 0 48 48" class="ico${cls?' '+cls:''}" aria-hidden="true" overflow="visible">${icoSrc(n)}</svg>`:'';
 const I=(x,cls)=>{if(x==null)return '';const n=EMOI[x]||(ICO[x]?x:null);return n?ico(n,cls):x};
 // Every screen is written with emoji; once on the page, the ones used as icons become drawings.
 const EMOK=Object.keys(EMOI).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
 const EMOT=new RegExp(EMOK,'u'),EMOG=new RegExp(EMOK,'gu');
-const ICOSEL='.albtab,.ic,.qcat,.again,.btn,h2,.sect,.mcat,.mlang,.prow,.psub,td,th,summary,.pick small,.look small,.lvlmove,.note,.catline';
+const ICOSEL='.pdig li,.pdig p,.psum,.sub small,.albtab,.ic,.qcat,.again,.btn,h2,.sect,.mcat,.mlang,.prow,.psub,td,th,summary,.pick small,.look small,.lvlmove,.note,.catline';
 function icoify(root){if(!root)return;if(root.nodeType===3)root=root.parentNode;if(!root||!root.querySelectorAll)return;
  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),l=[];let n;
  while((n=w.nextNode())){if(!EMOT.test(n.nodeValue))continue;const p=n.parentElement;if(!p||!p.closest(ICOSEL)||p.closest('svg,.frame,textarea'))continue;l.push(n)}
