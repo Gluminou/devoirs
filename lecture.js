@@ -1068,12 +1068,54 @@ GQ.flash={first:(pk,k)=>wordsAt(pk,k).length>=4,make(pk,k){const pool=wordsAt(pk
   return{key:'w:'+x.p,Q:'Regarde bien le mot, il va disparaître !',say:'',stem:`<div class="lword lflash">${pk.word(x,k)}</div>`,flash:ms,fresh:x.k===k,
    opts:opts.map(o=>({h:pe(o.e),t:o.e,pic:1})),r,fix:fixW(x)}})}};
 // listening: she hears a sentence (an animal on or under a thing) or a whole little text, then answers
-GQ.ecoute={first:()=>true,make(pk){const out=[],L=lastOf(pk);
+/* ---------- CON-67 (Glums 22/12, oral without a microphone, in « Écoute et comprends ») ----------
+   After a story she heard: the right summary, or its steps put back in order (labels); an instruction in several
+   steps (touch the pictures in the right order); the right words for who she speaks to (a friend, the teacher). */
+const EC_STORY={
+ 'La cabane de Tom et Lili':['Deux enfants construisent une cabane, la pluie les mouille, puis Papi les aide à faire un toit.','Deux enfants construisent un bateau en bois et partent tout seuls sur la mer.','Papi construit une maison pour les oiseaux, puis il la peint en rouge.','Tom et Lili jouent sous la pluie toute la journée et rentrent malades.',
+  'Papi donne des planches.','Les enfants construisent la cabane.','La pluie mouille les enfants.','Papi aide à poser un toit.'],
+ 'Pirouette a disparu':['Zoé cherche son chat partout et le trouve dans le panier à linge, avec ses chatons.','Zoé perd son chien dans le jardin et le retrouve chez le voisin Paul.','Le chat de Zoé part dans la forêt et ne revient jamais à la maison.','Zoé va au magasin avec Paul et achète trois petits chatons.',
+  'Zoé ne trouve plus son chat.','Elle demande au voisin.','Elle entend un miaou.','Elle trouve le chat et ses chatons.'],
+ 'Le dragon enrhumé':['Un dragon enrhumé crache du feu, et une petite fille le soigne avec du lait chaud et du miel.','Un dragon affamé mange tous les animaux de la forêt, puis il s\'endort.','Une petite fille a peur du dragon et elle se cache chez le roi.','Un dragon boit du lait avec du miel et devient tout petit.',
+  'Le dragon a le rhume.','Il crache du feu quand il éternue.','Une fille lui apporte du lait chaud.','Le dragon est guéri et il remercie la fille.'],
+ 'Le pique-nique':['La famille pique-nique dans la forêt, et un écureuil vient prendre une fraise.','La famille va à la mer et fait un grand château de sable.','Lola perd le panier dans la forêt et pleure sous un chêne.','Un écureuil invite Lola à manger des fraises dans son arbre.',
+  'La famille va dans la forêt.','Lola étale la nappe.','Un écureuil descend de l\'arbre.','Il prend une fraise et remonte.'],
+ 'Le taxi de Papi':['Un tigre monte dans le taxi de Papi et joue du saxophone pendant le trajet.','Papi conduit un bus plein d\'enfants qui chantent jusqu\'au cirque.','Un tigre vole le taxi de Papi et part au cirque tout seul.','Papi joue du saxophone au cirque devant un tigre qui danse.',
+  'Un tigre monte dans le taxi.','Il demande d\'aller au cirque.','Il joue du saxophone.','Papi adore la musique.'],
+ 'La potion de la sorcière':['Une sorcière prépare une potion, la boit, et elle se change en lapin.','Une sorcière fait une soupe de carottes pour ses amis les crapauds.','Un lapin prépare une potion magique et se change en sorcière.','La sorcière change un crapaud en prince avec une plume.',
+  'La sorcière met une patte de crapaud.','Elle ajoute une plume et une carotte.','La potion fait des bulles.','La sorcière devient un lapin.'],
+ 'La chenille':['Une chenille mange une feuille, dort dans un cocon, puis devient un papillon.','Une chenille mange toute la citrouille de Mamie dans le jardin.','Un papillon s\'endort dans un cocon et devient une chenille.','Mamie plante une citrouille, puis elle attrape un papillon.',
+  'La chenille mange une feuille.','Elle dort dans un cocon.','Elle sort du cocon.','C\'est un papillon !'],
+ 'La médaille de Nina':['Nina court très vite à la course de l\'école et gagne une médaille.','Nina perd sa bouteille d\'eau pendant la course et elle pleure.','Papa fait la course avec une abeille et il gagne une médaille.','Nina arrive la dernière à la course, et elle est très triste.',
+  'C\'est le jour de la course.','Nina court vite.','Elle arrive la première.','Elle gagne une médaille.']};
+const EC_TALK=[
+ ['Tu veux sortir de la classe. Que dis-tu à la maîtresse ?','Madame, est-ce que je peux sortir, s\'il vous plaît ?','Hé, je sors !','Salut, je peux sortir ?'],
+ ['Tu dis bonjour au directeur de l\'école. Que dis-tu ?','Bonjour, monsieur le directeur.','Salut, ça va ?','Coucou !'],
+ ['Ton copain te prête son vélo. Que lui dis-tu ?','Merci, c\'est sympa !','Je vous remercie infiniment, monsieur.','Donne !'],
+ ['Tu demandes de l\'eau à la dame de la cantine. Que dis-tu ?','S\'il vous plaît, madame, je peux avoir de l\'eau ?','De l\'eau !','Hé, donne-moi de l\'eau !'],
+ ['Tu bouscules un monsieur dans la rue. Que dis-tu ?','Pardon, monsieur.','Pousse-toi !','Coucou !'],
+ ['Tu veux jouer avec ta copine. Que lui dis-tu ?','Tu viens jouer avec moi ?','Madame, voulez-vous jouer avec moi ?','Viens ici tout de suite !'],
+ ['Tu as cassé le crayon de ton voisin. Que lui dis-tu ?','Pardon, je l\'ai cassé sans faire exprès.','C\'est pas moi !','Bof, c\'est rien.'],
+ ['Le soir, tu quittes la maîtresse. Que dis-tu ?','Au revoir, madame, à demain !','Salut, à plus !','Bye bye !']];
+// the instructions in several steps: always the same ones (a recorded clip each), made from the first picture words
+const ecOrders=pk=>{const A=frWordsPic().filter(x=>x.g&&x.k<=12).slice().sort((a,b)=>a.p.localeCompare(b.p)),W=A.filter((_,j)=>j%Math.max(1,Math.floor(A.length/12))===0).slice(0,12),n=W.length,out=[];if(n<6)return out;
+ for(let j=0;j<16;j++){const a=W[j%n],b=W[(j*5+3)%n],c=W[(j*7+1)%n],three=j>=8&&c!==a&&c!==b;if(a===b)continue;const L=three?[a,b,c]:[a,b];
+  const say=three?`Touche ${frDet(a)}${a.p}, puis ${frDet(b)}${b.p}, et enfin ${frDet(c)}${c.p}.`:`Touche d'abord ${frDet(a)}${a.p}, puis ${frDet(b)}${b.p}.`;
+  const others=W.filter(x=>!L.includes(x)).slice(j%4,j%4+(three?2:3));out.push({L,say,o:[...L,...others]})}return out};
+const ecTile=t=>({x:{t,h:`<span class="lstp">${esc(t)}</span>`}});
+GQ.ecoute={first:()=>true,make(pk,k){const out=[],L=lastOf(pk),K=k==null?L:k;
  build(pk,'phrase-image',L).forEach(q=>{const s=sayOf(pk,q.s),r=q.opts.findIndex(o=>o.ok);
   out.push({key:'p:'+q.src.join('|'),Q:'Écoute bien, puis touche le bon dessin.',say:s,stem:'<div class="lbig lsm" aria-hidden="true">👂</div>',opts:q.opts.map(o=>({h:o.h,t:'',pic:1})),r,fix:{h:esc(s),say:s},sc:1})});
  (pk.texts||[]).forEach(t=>{const story=[plainW(t.title)+'.',...t.s.map(x=>x.p)].join(' ');t.qs.forEach((Q,qi)=>{const {opts,r}=gOpts(Q.a[0],Q.a.slice(1));
   out.push({key:'x:'+t.p+'|'+qi,Q:Q.q,say:story+' '+Q.q,stem:`<div class="lbig lsm" aria-hidden="true">🎧</div><p class="note">${esc(plainW(t.title))}</p>`,
    opts:opts.map(a=>Q.pic?{h:pe(wordOf(a).e),t:plainW(a),pic:1}:{h:esc(plainW(a)),t:plainW(a)}),r,fix:{h:esc(plainW(Q.a[0])),say:Q.fix>=0?t.s[Q.fix].p:plainW(Q.a[0])}})})});
+ // CON-67: the summary and the order of a story (from step 20: the choices are read), instructions in steps, the right words
+ (pk.texts||[]).forEach(t=>{const E=EC_STORY[t.p];if(!E||K<20)return;const story=[plainW(t.title)+'.',...t.s.map(x=>x.p)].join(' '),stem=`<div class="lbig lsm" aria-hidden="true">🎧</div><p class="note">${esc(plainW(t.title))}</p>`;
+  const {opts,r}=gOpts(E[0],E.slice(1,4));out.push({key:'rs:'+t.p,Q:'Quel est le bon résumé de l’histoire ?',say:story,stem,opts:opts.map(a=>({h:esc(a),t:a})),r,fix:{h:esc(E[0]),say:E[0]}});
+  const st=E.slice(4);out.push({key:'ro:'+t.p,Q:'Remets l’histoire dans l’ordre.',say:story,stem,tiles:1,again:0,w:st.map(x=>({t:x})),o:shuffle(st.map(ecTile)),opts:[],r:-1,fix:{h:st.map(esc).join('<br>'),say:st.join(' ')}})});
+ ecOrders(pk).forEach((x,j)=>out.push({key:'co:'+j,Q:'Écoute la consigne : touche les dessins dans le bon ordre.',say:x.say,stem:'<div class="lbig lsm" aria-hidden="true">👂</div>',tiles:1,again:0,
+  w:x.L.map(y=>({t:y.p})),o:shuffle(x.o.map(y=>({x:{t:y.p,h:pe(y.e)}}))),opts:[],r:-1,fix:{h:x.L.map(y=>pe(y.e)+' '+esc(y.p)).join(' → '),say:x.say}}));
+ if(K>=20)EC_TALK.forEach(([q,...a],j)=>{const {opts,r}=gOpts(a[0],a.slice(1));out.push({key:'ta:'+j,Q:q,say:q,stem:'<div class="lbig lsm" aria-hidden="true">💬</div>',opts:opts.map(x=>({h:esc(x),t:x})),r,fix:{h:esc(a[0]),say:a[0]}})});
  return shuffle(out)},sayAll:pk=>['Écoute bien, puis touche le bon dessin.',...(pk.texts||[]).map(t=>[plainW(t.title)+'.',...t.s.map(x=>x.p)].join(' '))]};
 // dictation: a syllable, a word with a silent letter (picture + voice), a short sentence; she picks the right spelling
 const SILENT={t:['d','s','x'],d:['t','s'],s:['t','x'],x:['s','t'],p:['t','s'],z:['s','t'],c:['t','s'],g:['d','t']};
@@ -1105,7 +1147,8 @@ const phPlural=w=>/(s|x|z|au|eu|al|ou)$/.test(w)?null:w+'s';
 const phLike=w=>{const out=new Set(),sub=(a,b)=>{const i=w.lastIndexOf(a);if(i>0)out.add(w.slice(0,i)+b+w.slice(i+a.length))};
  sub('in','ain');sub('in','ein');sub('ain','in');sub('an','en');sub('en','an');sub('eau','o');sub('au','o');sub('o','au');sub('ss','s');sub('s','ss');
  sub('qu','k');sub('c','k');sub('ph','f');sub('f','ph');sub('é','er');sub('er','é');sub('ille','iye');
- if(/[td]$/.test(w))out.add(w.slice(0,-1));else if(/[aiou]$/.test(w))out.add(w+'t');out.add(w+'e');out.delete(w);return[...out]};
+ if(/[td]$/.test(w))out.add(w.slice(0,-1));else if(/[aiou]$/.test(w))out.add(w+'t');out.add(w+'e');out.delete(w);
+ return[...out].filter(y=>!/[aeiouéè]{3}/.test(y)&&!/[ae]ein|[ae]ain/.test(y))};
 const PH_ANI=[['chat','m'],['chien','m'],['lapin','m'],['loup','m'],['rat','m'],['mouton','m'],['canard','m'],['cochon','m'],['poisson','m'],['lion','m'],
  ['vache','f'],['poule','f'],['chèvre','f'],['tortue','f'],['girafe','f'],['grenouille','f']];
 const PH_VERB=['mange','joue','saute','nage','danse','chante','grimpe','galope'].map(v=>[v,v+'nt']);
@@ -1284,6 +1327,7 @@ const CSS=`.gbox{display:inline-flex;gap:6px}.gbox i{width:34px;height:34px;bord
 .llangs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 4px}
 .ltext{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:12px 18px 14px;width:min(900px,100%);margin:4px auto 10px;font-family:var(--display);font-weight:600;font-size:clamp(21px,4.6vw,30px);line-height:1.6;text-align:left}
 .ltext .lttl{text-align:center;font-weight:700;margin:0 0 4px;font-size:1.08em}.ltext .lts{border-radius:8px;transition:background .3s}
+.ltile .lstp{display:block;font-size:17px;line-height:1.25;white-space:normal;text-align:left;max-width:320px}.lbank .ltile .lwi,.lline .ltile .lwi{width:56px;height:56px;vertical-align:middle}
 .ltext.lfind button.lts{display:inline;font:inherit;color:inherit;text-align:left;line-height:inherit;border:0;border-radius:8px;padding:1px 3px;margin:1px 0;cursor:pointer;background:color-mix(in srgb,var(--accent) 9%,transparent);box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--accent) 45%,transparent);-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .ltext.lfind button.lts.ok{background:color-mix(in srgb,var(--ok) 30%,transparent)}.ltext.lfind button.lts.no{background:color-mix(in srgb,var(--bad) 28%,transparent)}.lhint{text-align:center;color:var(--muted);margin:6px 0 0}
 .ltext .lts.lhl{background:color-mix(in srgb,var(--ok) 24%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 24%,transparent)}
@@ -1330,7 +1374,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
  const top=q=>`${dots()}<div class="lconsigne"><span>${esc(exOfQ(q).say())}</span><button class="btn" id="lsay" aria-label="${esc(tt('Réécouter la consigne'))}">🔊</button></div>`;
  const draw=()=>{locked=false;const q=qs[i],id=q.id;let h='';
   if(q.g&&q.tiles)h=`${q.stem||''}<div class="lq"><span>${esc(q.Q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button></div>
-   <div class="lline" id="lline"></div><div class="lbank">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}">${esc(o.x.t)}</button>`).join('')}</div>
+   <div class="lline" id="lline"></div><div class="lbank">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}">${o.x.h||esc(o.x.t)}</button>`).join('')}</div>
    <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${tt('Retirer le dernier mot')}</button><button class="btn main big" id="lok" disabled>${tt('Valider ✓')}</button></div>`;
   else if(q.g)h=`${q.stem||''}<div class="lq"><span>${esc(q.Q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button>${q.flash?`<button class="btn" id="lagain" aria-label="${esc(tt('Revoir le mot'))}">👁️</button>`:''}</div>`+(q.opts.every(o=>o.pic)
    ?`<div class="lpics${q.sc?' sc':''}">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${o.h}</button>`).join('')}</div>`
@@ -1366,7 +1410,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   else if(!said.has(id)){said.add(id);setTimeout(()=>{if(alive)sayUI(say)},250)}
   t0=Date.now();
   if(id==='ordre'||id==='ecrire'||q.tiles)wireOrder(q,id==='ecrire');else view().querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>answer(+b.dataset.j,b))};
- function wireOrder(q,letters){const placed=[],line=$('lline'),need=letters?1:q.tiles?q.w.length:q.o.length,tile=o=>letters?esc(o.x.t):tk(q.w)(o.x);
+ function wireOrder(q,letters){const placed=[],line=$('lline'),need=letters?1:q.tiles?q.w.length:q.o.length,tile=o=>letters?esc(o.x.t):o.x.h||tk(q.w)(o.x);
   const paint=()=>{const v=$('lok');if(v)v.disabled=placed.length<need;line.innerHTML=placed.map((j,n)=>`<button class="ltile" data-p="${n}">${tile(q.o[j])}</button>`).join('');
    view().querySelectorAll('.lbank .ltile').forEach(b=>b.classList.toggle('gone',placed.includes(+b.dataset.j)));
    line.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(locked)return;placed.splice(+b.dataset.p,1);paint()})};
