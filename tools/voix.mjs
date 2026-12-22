@@ -40,6 +40,7 @@ const browser = await pw.chromium.launch(process.env.CHROME ? { executablePath: 
 // language of the app (numbers, word lists, reading) is listed on the first pass only.
 const UI = ['fr', 'en'];
 const list = [];
+const PRON = {}; // CON-42: text -> [character, numbered pinyin] for Chinese characters with several readings
 for (const ui of UI) {
 const page = await browser.newPage();
 await page.addInitScript(([c, ui]) => { localStorage.setItem('devoirs-content', c); localStorage.setItem('devoirs.lang', JSON.stringify(ui)); }, [content, ui]);
@@ -112,6 +113,7 @@ for (const x of await page.evaluate(({ NMAX, first }) => {
   if (typeof seanceSays === 'function') Object.values(seanceSays()).forEach(t => add(V, t));
   return out;
 }, { NMAX, first: ui === UI[0] })) list.push(x); // one by one: a spread of a very long list overflows the stack
+Object.assign(PRON, await page.evaluate(() => (window.LECT && LECT.zhPron ? LECT.zhPron() : {})));
 await page.close();
 }
 await browser.close();
@@ -195,7 +197,13 @@ function silent(f) {
 }
 async function synth(x) {
   const ipa = x.lang === 'fr-FR' ? frIPA(x.src) : null;
-  const body = { input: ipa ? { text: x.src, customPronunciations: { pronunciations: [{ phrase: x.src, phoneticEncoding: 'PHONETIC_ENCODING_IPA', pronunciation: ipa }] } } : { text: x.src }, voice: { languageCode: TTS[x.lang], name: `${TTS[x.lang]}-Chirp3-HD-${VOICE}` },
+  // CON-42: a Chinese character with several readings gets its reading in numbered pinyin (LECT.zhPron)
+  const zp = x.lang === 'zh-CN' && PRON[x.src];
+  if (zp) return synthBody(x, { text: x.src, customPronunciations: { pronunciations: [{ phrase: zp[0], phoneticEncoding: 'PHONETIC_ENCODING_PINYIN', pronunciation: zp[1] }] } });
+  return synthBody(x, ipa ? { text: x.src, customPronunciations: { pronunciations: [{ phrase: x.src, phoneticEncoding: 'PHONETIC_ENCODING_IPA', pronunciation: ipa }] } } : { text: x.src });
+}
+async function synthBody(x, input) {
+  const body = { input, voice: { languageCode: TTS[x.lang], name: `${TTS[x.lang]}-Chirp3-HD-${VOICE}` },
     audioConfig: { audioEncoding: 'MP3', sampleRateHertz: 24000, speakingRate: RATE } };
   for (let a = 0; a < 30; a++) { // the free quota allows a few hundred requests a minute: wait when Google says so
     const r = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize', { method: 'POST',
@@ -207,7 +215,8 @@ async function synth(x) {
       if (silent(out)) { unlinkSync(out); mute.push(`${x.lang} "${x.src}"`); } else if (x.again) renameSync(out, x.f);
       return; }
     if (r.status === 429 || r.status >= 500) { await new Promise(s => setTimeout(s, Math.min(60000, 5000 * (a + 1)))); continue; }
-    if (r.status === 400 && ipa) { mute.push(`${x.lang} "${x.src}" (API ${ipa} refusée)`); return; } // left without a clip, like a silent one
+    const pr = input.customPronunciations && input.customPronunciations.pronunciations[0].pronunciation;
+    if (r.status === 400 && pr) { mute.push(`${x.lang} "${x.src}" (prononciation ${pr} refusée)`); return; } // left without a clip, like a silent one
     throw new Error(`${r.status} for "${x.src}": ${(await r.text()).slice(0, 200)}`);
   }
   throw new Error(`gave up on "${x.src}"`);
