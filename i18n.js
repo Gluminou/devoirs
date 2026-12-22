@@ -2254,6 +2254,13 @@ window.I18N={
   "la tornade":"tornado",
   "la pluie de cœurs":"heart shower",
   "les points d'exclamation":"exclamation marks",
+ // PAR-35 fin de la première séance
+  "Bravo ! Regarde tout ce que tu as gagné aujourd'hui !":"Well done! Look at everything you won today!",
+  "À bientôt ! Tes monstres t'attendent pour de nouvelles aventures.":"See you soon! Your monsters are waiting for new adventures.",
+  "Ta première aventure":"Your first adventure",
+  "Encore une aventure !":"One more adventure!",
+  "À bientôt !":"See you soon!",
+  "Je continue à jouer":"I'll keep playing",
  },
  zh:{
  "Je suis plus grand que {n}.":"我比{n}大。",
@@ -4478,6 +4485,13 @@ window.I18N={
   "la tornade":"龙卷风",
   "la pluie de cœurs":"爱心雨",
   "les points d'exclamation":"感叹号",
+ // PAR-35 fin de la première séance
+  "Bravo ! Regarde tout ce que tu as gagné aujourd'hui !":"太棒了！看看你今天赢得的所有东西！",
+  "À bientôt ! Tes monstres t'attendent pour de nouvelles aventures.":"再见！你的怪兽在等你一起去新的冒险。",
+  "Ta première aventure":"你的第一次冒险",
+  "Encore une aventure !":"再来一次冒险！",
+  "À bientôt !":"再见！",
+  "Je continue à jouer":"我继续玩",
  }
 };
 // Place names by geo.js id (4.82): [name, with its article, « of » form, plural verb (1), capital]. French comes from
