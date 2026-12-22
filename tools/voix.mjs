@@ -27,7 +27,7 @@ const contentPath = args.find(a => !a.startsWith('--'));
 if (!contentPath) { console.error('usage: node tools/voix.mjs <content.json> [--dry]'); process.exit(1); }
 const content = readFileSync(contentPath, 'utf8');
 
-const VOICE = 'Leda', RATE = 0.75, ID = 'chirp3-leda-3'; // -2: leading silences cut (4.59); -3: the cut clips get their header back (4.121.3)
+const VOICE = 'Leda', RATE = 0.75, ID = 'chirp3-leda-4'; // -4: lone syllables re-recorded with IPA (SON-10, 4.126); -2: leading silences cut (4.59); -3: the cut clips get their header back (4.121.3)
 const NMAX = 1000; // numbers recorded for the dictation, in each language (more would mean thousands of files)
 const TTS = { 'fr-FR': 'fr-FR', 'en-GB': 'en-GB', 'zh-CN': 'cmn-CN', 'zh-HK': 'yue-HK' };
 const DIR = { 'fr-FR': 'fr', 'en-GB': 'en', 'zh-CN': 'zh', 'zh-HK': 'yue' };

@@ -1399,6 +1399,16 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fixf.written.no,.fixf.answer.no{text-decoration:none;color:var(--ink);border-color:var(--line)}
 .fixf i{font-style:normal;color:var(--bad);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:6px}
 @media(max-width:600px){.fixc .ld,.fixc .wh{font-size:18px}}
+
+/* JEU-47: the reveal waits on its first frame until she touches it; the closed thing wiggles, a line invites her */
+.reveal.wait *{animation-play-state:paused!important}
+.reveal.wait .stage{animation:rtapwig 1.3s ease-in-out infinite!important;animation-play-state:running!important;cursor:pointer}
+.reveal.wait .rbtns,.reveal.wait .rwear{visibility:hidden;pointer-events:none}
+.reveal .rtap{position:absolute;left:0;right:0;bottom:calc(14vh + env(safe-area-inset-bottom,0px));text-align:center;color:#fff;font-family:var(--display);font-weight:600;font-size:24px;opacity:0;pointer-events:none}
+.reveal.wait .rtap{opacity:1;animation:rtappulse 1.3s ease-in-out infinite!important;animation-play-state:running!important}
+@keyframes rtapwig{0%,55%,100%{transform:rotate(0) scale(1)}62%{transform:rotate(-5deg) scale(1.04)}70%{transform:rotate(5deg) scale(1.04)}78%{transform:rotate(-3deg)}86%{transform:rotate(2deg)}}
+@keyframes rtappulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.reveal.wait .stage,.reveal.wait .rtap{animation:none!important}}
 </style>
 </head>
 <body>
@@ -2303,14 +2313,14 @@ const EQUIP={
  orthographe:[
   [/*i18n*/'le foulard à pois d\'encre','neck','<g><path d="M46 88 Q60 98 74 88 L72 94 Q60 103 48 94 Z" fill="#7B4FD8" stroke="#2A2340" stroke-width="1.6" stroke-linejoin="round"/><path d="M60 96 L54 110 L62 108 Z" fill="#7B4FD8" stroke="#2A2340" stroke-width="1.4" stroke-linejoin="round"/><circle cx="54" cy="93" r="1.4" fill="#1E1B4B"/><circle cx="64" cy="95" r="1.4" fill="#1E1B4B"/><circle cx="69" cy="91" r="1.2" fill="#1E1B4B"/></g>'],
   [/*i18n*/'les lunettes rondes de lecture','face','<g><circle cx="51" cy="60" r="7" fill="#E0E7FF" fill-opacity=".4" stroke="#4C1D95" stroke-width="2.2"/><circle cx="69" cy="60" r="7" fill="#E0E7FF" fill-opacity=".4" stroke="#4C1D95" stroke-width="2.2"/><path d="M58 59 h4 M44 59 L37 57 M76 59 L83 57" stroke="#4C1D95" stroke-width="2.2"/></g>'],
-  [/*i18n*/'le tablier taché d\'encre','body','<g><path d="M44 92 H76 L79 124 H41 Z" fill="#F5F5F4" stroke="#2A2340" stroke-width="1.6" stroke-linejoin="round"/><circle cx="52" cy="104" r="3" fill="#1E3A8A"/><circle cx="68" cy="113" r="2.4" fill="#7B4FD8"/><circle cx="62" cy="99" r="1.6" fill="#1E3A8A"/><rect x="53" y="110" width="12" height="8" rx="1" fill="#E7E5E4" stroke="#2A2340" stroke-width="1"/></g>'],
+  [/*i18n*/'la cuirasse en origami','body','<g><path d="M44 92 H76 L79 124 H41 Z" fill="#F5F5F4" stroke="#2A2340" stroke-width="1.6" stroke-linejoin="round"/><circle cx="52" cy="104" r="3" fill="#1E3A8A"/><circle cx="68" cy="113" r="2.4" fill="#7B4FD8"/><circle cx="62" cy="99" r="1.6" fill="#1E3A8A"/><rect x="53" y="110" width="12" height="8" rx="1" fill="#E7E5E4" stroke="#2A2340" stroke-width="1"/></g>'],
   [/*i18n*/'les ailes de plume','back','<g><path d="M44 92 Q20 80 14 104 Q26 102 30 110 Q38 104 46 106 Z" fill="#FFFFFF" stroke="#2A2340" stroke-width="1.8" stroke-linejoin="round"/><path d="M76 92 Q100 80 106 104 Q94 102 90 110 Q82 104 74 106 Z" fill="#FFFFFF" stroke="#2A2340" stroke-width="1.8" stroke-linejoin="round"/><path d="M22 98 Q32 96 42 100 M98 98 Q88 96 78 100" stroke="#C4B5FD" stroke-width="1.6" fill="none"/></g>'],
-  [/*i18n*/'le gilet d\'écrivain','body','<g><path d="M42 91 L38 121 L55 121 L57 93 Z M78 91 L82 121 L65 121 L63 93 Z" fill="#4C1D95" stroke="#2A2340" stroke-width="1.2" stroke-linejoin="round"/><circle cx="52" cy="104" r="1.6" fill="#FDE047"/><circle cx="52" cy="112" r="1.6" fill="#FDE047"/><path d="M70 100 l3 -8" stroke="#FDE047" stroke-width="1.6"/></g>'],
-  [/*i18n*/'la plume d\'oie','rhand','<g transform="rotate(24 90 116)"><path d="M90 120 L90 96" stroke="#2A2340" stroke-width="1.6"/><path d="M90 98 Q80 84 88 66 Q98 80 90 98 Z" fill="#FFFFFF" stroke="#2A2340" stroke-width="1.4" stroke-linejoin="round"/><path d="M89 92 Q86 82 88 72" stroke="#C4B5FD" stroke-width="1.2" fill="none"/><path d="M89 120 l1 5 1 -5" fill="#1E1B4B"/></g>'],
+  [/*i18n*/'l\'armure de plumes','body','<g><path d="M42 91 L38 121 L55 121 L57 93 Z M78 91 L82 121 L65 121 L63 93 Z" fill="#4C1D95" stroke="#2A2340" stroke-width="1.2" stroke-linejoin="round"/><circle cx="52" cy="104" r="1.6" fill="#FDE047"/><circle cx="52" cy="112" r="1.6" fill="#FDE047"/><path d="M70 100 l3 -8" stroke="#FDE047" stroke-width="1.6"/></g>'],
+  [/*i18n*/'la plume-baguette','rhand','<g transform="rotate(24 90 116)"><path d="M90 120 L90 96" stroke="#2A2340" stroke-width="1.6"/><path d="M90 98 Q80 84 88 66 Q98 80 90 98 Z" fill="#FFFFFF" stroke="#2A2340" stroke-width="1.4" stroke-linejoin="round"/><path d="M89 92 Q86 82 88 72" stroke="#C4B5FD" stroke-width="1.2" fill="none"/><path d="M89 120 l1 5 1 -5" fill="#1E1B4B"/></g>'],
   [/*i18n*/'le béret d\'artiste','head','<g><ellipse cx="60" cy="30" rx="24" ry="9" fill="#7B4FD8" stroke="#2A2340" stroke-width="2"/><path d="M38 32 Q60 40 82 32" stroke="#2A2340" stroke-width="1.6" fill="none"/><path d="M60 21 v-5" stroke="#2A2340" stroke-width="2.4" stroke-linecap="round"/></g>'],
-  [/*i18n*/'le cartable magique','back','<g><rect x="36" y="80" width="48" height="40" rx="6" fill="#7B4FD8" stroke="#2A2340" stroke-width="2"/><path d="M36 92 H84" stroke="#2A2340" stroke-width="1.6"/><rect x="56" y="89" width="8" height="7" rx="1.5" fill="#FDE047" stroke="#2A2340" stroke-width="1"/></g>','<g fill="none" stroke-linecap="round"><path d="M46 87 Q43 102 45 121 M74 87 Q77 102 75 121" stroke="#2A2340" stroke-width="6"/><path d="M46 87 Q43 102 45 121 M74 87 Q77 102 75 121" stroke="#4C1D95" stroke-width="3.6"/></g>'],
-  [/*i18n*/'l\'encrier','lhand','<g><path d="M19 102 H37 V118 Q37 122 33 122 H23 Q19 122 19 118 Z" fill="#1E3A8A" stroke="#2A2340" stroke-width="1.8" stroke-linejoin="round"/><rect x="23" y="96" width="10" height="6" rx="1" fill="#475569" stroke="#2A2340" stroke-width="1.4"/><path d="M23 106 Q28 104 33 106" stroke="#93C5FD" stroke-width="1.4" fill="none"/></g>'],
-  [/*i18n*/'la moustache à l\'encre','face','<g><path d="M60 72 Q54 66 47 70 Q51 76 60 73 Q69 76 73 70 Q66 66 60 72 Z" fill="#1E1B4B" opacity=".9"/></g>'],
+  [/*i18n*/'le dragon de papier','back','<g><rect x="36" y="80" width="48" height="40" rx="6" fill="#7B4FD8" stroke="#2A2340" stroke-width="2"/><path d="M36 92 H84" stroke="#2A2340" stroke-width="1.6"/><rect x="56" y="89" width="8" height="7" rx="1.5" fill="#FDE047" stroke="#2A2340" stroke-width="1"/></g>','<g fill="none" stroke-linecap="round"><path d="M46 87 Q43 102 45 121 M74 87 Q77 102 75 121" stroke="#2A2340" stroke-width="6"/><path d="M46 87 Q43 102 45 121 M74 87 Q77 102 75 121" stroke="#4C1D95" stroke-width="3.6"/></g>'],
+  [/*i18n*/'le grimoire','lhand','<g><path d="M19 102 H37 V118 Q37 122 33 122 H23 Q19 122 19 118 Z" fill="#1E3A8A" stroke="#2A2340" stroke-width="1.8" stroke-linejoin="round"/><rect x="23" y="96" width="10" height="6" rx="1" fill="#475569" stroke="#2A2340" stroke-width="1.4"/><path d="M23 106 Q28 104 33 106" stroke="#93C5FD" stroke-width="1.4" fill="none"/></g>'],
+  [/*i18n*/'le masque à plumes','face','<g><path d="M60 72 Q54 66 47 70 Q51 76 60 73 Q69 76 73 70 Q66 66 60 72 Z" fill="#1E1B4B" opacity=".9"/></g>'],
   [/*i18n*/'la couronne de plumes','head','<g><path d="M42 40 Q60 44 78 40" stroke="#4C1D95" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M46 39 Q40 24 47 14 Q52 26 50 39Z M58 38 Q54 20 60 8 Q66 20 62 38Z M70 39 Q68 24 73 14 Q80 24 74 39Z" fill="#FFFFFF" stroke="#2A2340" stroke-width="1.4" stroke-linejoin="round"/><path d="M60 12 V36 M47 18 L49 36 M73 18 L71 36" stroke="#C4B5FD" stroke-width="1"/></g>']],
  // Grammaire (backlog CON-44, same places as Histoire): AI drawings to come (newlook.js); these code drawings are the fallback.
  grammaire:[
@@ -3801,10 +3811,17 @@ function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;track('deblocage
   ${wear?`<div class="rwear mascot m-party">${wear}</div>`:''}
   <div class="confetti">${Array.from({length:rare?60:24},(_,i)=>`<i style="--x:${(Math.random()*2-1).toFixed(2)};--y:${(Math.random()*-1-.3).toFixed(2)};--r:${Math.round(Math.random()*720)}deg;--d:${(1.7+i%5*.06).toFixed(2)}s;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316'][i%5]}"></i>`).join('')}</div>
   <div class="rbtns">${r.kind==='sticker'||r.kind==='decor'?`<button class="btn main big" id="rtry">Voir mon album</button><button class="btn big" id="rok">Super !</button>`:r.kind==='mini'?`<button class="btn main big" id="rtry">${tt("Jouer !")}</button><button class="btn big" id="rok">${tt("Plus tard")}</button>`:r.kind==='theme'?`<button class="btn main big" id="rtry">Je le garde !</button><button class="btn big" id="rok">Plus tard</button>`:r.kind==='pet'&&!auto?`<button class="btn main big" id="rtry">Il me suit !</button><button class="btn big" id="rok">Plus tard</button>`:`<button class="btn main big" id="rok">Super !</button>`}</div>`;
+ // 4.126 (Glums, backlog JEU-47): she opens it herself. Everything waits on its first frame (the closed chest, box,
+ // envelope, egg…), which wiggles until she touches the screen; one touch, no time limit. The reward is already saved.
+ // The first PRE seconds play (the closed thing comes in), then everything pauses until her touch.
+ // Measured on the animations themselves (a busy iPad starts them late), not with a timer.
+ const PRE=.3;let opened=false,waitT=0;const pauseAt=()=>{if(opened)return;const a=el.getAnimations({subtree:true}).filter(x=>x.effect&&x.effect.target&&x.effect.target.closest&&x.effect.target.closest('.stage'));
+  if(!a.length||Math.max(...a.map(x=>+x.currentTime||0))>=PRE*1000)el.classList.add('wait');else waitT=requestAnimationFrame(pauseAt)};waitT=requestAnimationFrame(pauseAt);el.insertAdjacentHTML('beforeend',`<div class="rtap">${tt('Touche pour ouvrir !')}</div>`);
  document.body.appendChild(el);
  // fit a piece in its box (it is drawn where she wears it)
  requestAnimationFrame(()=>el.querySelectorAll('.itm:not(.pfit)').forEach(sv=>{try{const bb=sv.getBBox(),p=6;sv.setAttribute('viewBox',`${bb.x-p} ${bb.y-p} ${bb.width+2*p} ${bb.height+2*p}`)}catch(e){}}));
- const at=(t,f)=>setTimeout(f,t*1000);
+ const at=(t,f)=>setTimeout(f,Math.max(0,t-PRE)*1000);
+ const open=()=>{if(opened)return;opened=true;cancelAnimationFrame(waitT);el.classList.remove('wait');
  if(r.kind==='item'){[.3,.62,.94].forEach(t=>at(t,()=>sfx('tick')));at(1.25,()=>sfx('open'));at(1.4,()=>sfx('fanfare'))}
  else if(r.kind==='shoes'){[.3,.6].forEach(t=>at(t,()=>sfx('tick')));at(.9,()=>sfx('pop'));[1.2,1.45,1.7,1.95].forEach(t=>at(t,()=>sfx('step')));at(1.5,()=>sfx('fanfare'))}
  else if(r.kind==='robe'){at(.9,()=>sfx('swish'));at(1.3,()=>sfx('fanfare'))}
@@ -3820,6 +3837,8 @@ function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;track('deblocage
  // a new theme: the whole screen turns into it, live, with its visitor and a big burst; then she keeps it or not
  if(r.kind==='theme')at(T+.2,()=>{if(!el.isConnected)return;window.themePreview={cat,i:r.j};applyTheme();el.classList.add('live');document.documentElement.classList.add('rvlive');
   setTimeout(()=>{themeVisitor(true);themeBurst(innerWidth/2,innerHeight*.35,22)},500);setTimeout(()=>themeBurst(innerWidth*.25,innerHeight*.6,14),1100);setTimeout(()=>themeBurst(innerWidth*.75,innerHeight*.6,14),1500)});
+ };
+ el.addEventListener('pointerup',open);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')open()});el.tabIndex=-1;setTimeout(()=>{try{el.focus({preventScroll:true})}catch(e){}},50);
  const close=()=>{document.documentElement.classList.remove('rvlive');setTimeout(()=>guideNovelty(r.kind),700);if(window.themePreview){window.themePreview=null;applyTheme()}el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);if(window._afterReveal){const f=window._afterReveal;window._afterReveal=null;setTimeout(f,450)}};
  if($('rtry'))$('rtry').onclick=()=>{if(r.kind==='sticker'||r.kind==='decor'){window._afterReveal=null;close();go('#album');return}if(r.kind==='mini'){window._afterReveal=null;close();go('#minijeux/'+MINI[cat].id);return}if(r.kind==='theme'){store.set('devoirs.theme',{cat,i:r.j});track('theme_choisi',{c:cat,i:r.j});applyTheme()}else{store.set('devoirs.pet',{cat,i:r.j});companionCat=undefined;companion(cat)}close()};
  $('rok').onclick=close}
@@ -6437,9 +6456,9 @@ setInterval(()=>{if(document.visibilityState!=='visible'||!seanceMin())return;if
 </script>
 
 <script>
-const APP_RELEASE="4.125.0";
+const APP_RELEASE="4.126.0";
 const APP_DATE="2026-12-22";
-const APP_VERSION="202612220616";
+const APP_VERSION="202612220656";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
