@@ -4886,7 +4886,9 @@ function themePicks(){const cur=themeRef(),l=[];
  return `<button class="pick" data-th="" aria-pressed="${!cur}"><span class="tsw plain"></span><b>${tt('Classique')}</b><small>&nbsp;</small></button>`+orderPicks(l)}
 const pickPet=v=>{track('familier_choisi',v?{c:v.split(':')[0],i:+v.split(':')[1]}:{});store.set('devoirs.pet',v?{cat:v.split(':')[0],i:+v.split(':')[1]}:false);companionCat=undefined;companion('')};
 const pickTheme=v=>{track('theme_choisi',v?{c:v.split(':')[0],i:+v.split(':')[1]}:{});store.set('devoirs.theme',v?{cat:v.split(':')[0],i:+v.split(':')[1]}:false);applyTheme()};
+let persoLater=0;
 function persoScreen(){header(heroName()||tt('Mon personnage'),'#');let a=avatar();
+ leave=()=>{clearTimeout(persoLater);if(newLook()&&NL.cool)NL.cool()}; // JEU-36: the drawings painted ahead stop when she leaves
  const save=()=>{store.set('devoirs.avatar',a);companionCat=undefined;companion('')};
  const cats=pickCats;
  const row=(k,title,swatch)=>`<p class="sect">${title}</p><div class="chips">${AV_OPT[k].map(([v,l])=>`<button class="chip${swatch?' sw':''}" data-k="${k}" data-v="${v}" aria-pressed="${a[k]===v}" ${swatch?`style="--c:${v}" aria-label="${l||tt('couleur')}"`:''}>${swatch?'':esc(l)}</button>`).join('')}</div>`;
@@ -4897,7 +4899,14 @@ function persoScreen(){header(heroName()||tt('Mon personnage'),'#');let a=avatar
    <p class="sect">${shortsOn()?'👕':'👗'} ${tt('Mes tenues')}</p><div class="looks">${cats().map(c=>`<button class="look" data-go="#${c}"><div class="mascot m-idle">${avatarSVG(c,null,a)}</div><b>${esc(cap(heroOf(c)))}</b><small>${CATS[c].icon} ${esc(CATS[c].name)}</small></button>`).join('')}</div>`;
   const inp=$('pname');inp.addEventListener('input',()=>{const n=inp.value.trim();store.set('devoirs.name',n);$('title').textContent=n||tt('Mon personnage')});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur()});
-  view().querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{avPick(a,b.dataset.k,b.dataset.v);save();sfx('pop');draw();mascot('happy')});
+  view().querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;avPick(a,k,b.dataset.v);save();sfx('pop');
+   // JEU-36: only her big drawing and the chips change at once; the small ones of « Mes tenues » follow a moment later
+   // (the whole page is drawn again only for boy or girl, or the very first time)
+   if(k==='genre'||view().querySelector('.catline')){draw();mascot('happy');return}
+   view().querySelectorAll(`[data-k="${k}"]`).forEach(c=>c.setAttribute('aria-pressed',String(a[k]===c.dataset.v)));
+   $('bigme').innerHTML=avatarSVG('',0,a);mascot('happy');clearTimeout(persoLater);
+   persoLater=setTimeout(()=>{if(!$('bigme'))return;view().querySelectorAll('.look[data-go]').forEach(l=>{const c=l.dataset.go.slice(1),m=l.querySelector('.mascot');if(m&&CATS[c])m.innerHTML=avatarSVG(c,null,a)});
+    if(newLook())avatarSVG('',0,a,{warm:1})},450)});
   view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   // the other hairstyles are painted ahead, in the background, so the first tap on one is quick (new look)
   if(newLook())avatarSVG('',0,a,{warm:1});
