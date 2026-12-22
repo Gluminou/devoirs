@@ -5264,6 +5264,9 @@ function pgateAsk(then,cancel){
 // the Espace parents on the home page: its button, on the title's line (backlog JEU-23), opens it under the game after
 // the gate and goes down to it; closed, it takes no room at all. The state is wired by home().
 function parentsOpen(){pgateAsk(()=>{const d=$('suivihome');if(!d)return;d.hidden=false;d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})})}
+// PAR-19: the gear of the shared footer (sync: Disconnect, change the key) goes through the same gate, by the optional
+// slot window.APP_ADULT_GATE of app-common (updates.js, sync.js), empty in the other apps. Sync now needs no gate.
+window.APP_ADULT_GATE=go=>pgateAsk(go,()=>{});
 /* ---------- résumé de la semaine (backlog PAR-03, 2026-12-21) ---------- */
 /* Under the 3 numbers of « Ces 7 derniers jours »: what was learned (monsters beaten, level before and after, the
    themes those levels opened), the most practised themes, and the one point to work on: the theme with the lowest
