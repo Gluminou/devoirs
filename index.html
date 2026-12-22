@@ -1698,6 +1698,7 @@ const TRACK={
  reveil:['c','l','n'],               // backlog JEU-14: a sleeping monster woken by her exercises
  exercice_fin:['c','l','ok','q','sec'],
  premiere_fin:['r'],                 // PAR-35: end of the first adventure, r encore|bientot
+ classe_choisie:['g'],               // CON-74: a parent changed the child's class in the Espace parents
  reponse:['c','k','r','sec','m'],    // one answer: question key (no text), r 1|0, seconds, m test|ex
  deblocage_vu:['c','v','type'],      // unlock reveal: victory number, kind
  theme_choisi:['c','i'],familier_choisi:['c','i'],familier_forme:['c','i','f'],familier_touche:['c','i'],
@@ -2048,13 +2049,13 @@ const shownBase=()=>{let base=Array.isArray(C.sections)?C.sections.filter(k=>SEC
  // only for now (the questions follow the French programme; England and China have their own, open question)
  // CON-71 (Glums 22/12): the CP part of the programme (time: day and night, seasons, calendar, generations) is now a theme
  // of « Science et vie »; Histoire starts in CE1, so it is shown in CE1 and CE2, or once Science reaches the CE1
- const hOpen=String(store.get('devoirs.grade','')||'CP')!=='CP'||level('science')>=14;
+ const hOpen=String(store.get('devoirs.grade','')||'CP')!=='CP'; // CON-74: no more « or Science past the CP »
  if(UIL!=='fr'||!hOpen||!(C.histoire&&(C.histoire.questions||[]).length))base=base.filter(k=>k!=='histoire');else if(!base.includes('histoire'))base=[...base,'histoire'];
  // Orthographe (backlog CON-07, CON-21): shown once content.json has questions for the app language (French words and
  // grammar, English tricky words); none in Mandarin for now
  if(!sQs('orthographe').length)base=base.filter(k=>k!=='orthographe');else if(!base.includes('orthographe'))base=[...base,'orthographe'];
  // Grammaire (backlog CON-44, Glums: a subject from CE1): French only, shown in CE1 and CE2, or once Orthographe reaches the CE1
- const gOpen=UIL==='fr'&&sQs('grammaire').length&&(String(store.get('devoirs.grade','')||'CP')!=='CP'||level('orthographe')>=14);
+ const gOpen=UIL==='fr'&&sQs('grammaire').length&&String(store.get('devoirs.grade','')||'CP')!=='CP'; // CON-74: no more « or Orthographe past the CP »
  if(!gOpen)base=base.filter(k=>k!=='grammaire');else if(!base.includes('grammaire'))base=[...base,'grammaire'];
  return base};
 const subjectsAvail=()=>{const b=shownBase();return SUBJECTS.filter(k=>b.includes(k))};
@@ -3959,7 +3960,7 @@ function testIntro(cat,lang,L,start,extra,resume){arenaStop();battle=null;if(pla
  const cd=cdOf(cat,lang);if(cd)return cdScreen(cat,lang,L,cd);
  const boss=bossClass(cat,lang,L); // 4.105 (JEU-04): the last monster of a class is its grand boss, same Test, bigger entrance
  view().innerHTML=`<div class="intro${boss?' bossin':''}">${boss?`<p class="bossban">👑 ${tt('Le grand boss du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="duel"><div class="mascot m-wave">${avatarSVG(cat)}</div><span class="vs">VS</span><div class="monster idle${boss?' boss':''}" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
-  <h2>${tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat,lang))})}</h2>${boss?`<p class="heard">📜 ${tt('Bats-le pour gagner ton diplôme du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<p>${tt('Chaque bonne réponse lui enlève des points de vie. Il faut {h} bonnes réponses sur {n} pour le battre.',{h:hitsToWin(L),n:TEST_N})}</p>${L>=levelsOf(cat,lang)?`<p class="heard">🏆 ${tt('Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.')}</p>`:''}${extra||''}
+  <h2>${tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat,lang))})}</h2>${boss?`<p class="heard">📜 ${tt('Bats-le pour gagner ton diplôme du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<p>${tt('Chaque bonne réponse lui enlève des points de vie. Il faut {h} bonnes réponses sur {n} pour le battre.',{h:hitsToWin(L),n:TEST_N})}</p>${L>=levelsOf(cat,lang)?`<p class="heard">🏆 ${tt('Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.')}</p>`:capped(cat,lang)?`<p class="heard">🔁 ${tt('Révision du {classe} : ce monstre pose les questions que tu as déjà apprises, et il débloque toujours une récompense.',{classe:CLASS_NAME(gradeNow())})}</p>`:''}${extra||''}
   ${fxPickHTML()}<div class="row"><button class="btn main big" id="fight">⚔️ ${tt('Combattre !')}</button></div></div>`;fxPickWire();
  if(boss){sfx('bigfanfare');setTimeout(()=>{if($('fight'))speak(tt('Attention, voici le grand boss du {classe} ! Bats-le pour gagner ton diplôme.',{classe:CLASS_NAME(boss)}),UI_VOICE,.9)},700)}
  $('fight').onclick=()=>{arenaStart(cat,L,lang);track('test_debut',{c:cat,l:lang,n:L});start()}}
@@ -4178,11 +4179,11 @@ const nLevel=lang=>level('dictee',lang);
 const rangeText=r=>tt('de {a} à {b}',{a:r[0],b:r[1]});
 // Two parts: Exercice (free practice, any numbers, not in the results) and Test (her level, counted in the results).
 // Dictation exercise level in one language (at least the Test level).
-const dStep=lang=>exStep('dictee',lang,Math.min(nLevel(lang),nLad(lang).length-1),nLad(lang).length-1);
+const dStep=lang=>exStep('dictee',lang,Math.min(cL('dictee',nLevel(lang),lang),nLad(lang).length-1),nLad(lang).length-1);
 
 function shuffle(a){for(let k=a.length-1;k>0;k--){const j=rnd(0,k);[a[k],a[j]]=[a[j],a[k]]}return a}
 // The numbers of a session: up to 4 to see again, then about half from the newest part of the level, half from all of it.
-function dicteeNumbers(lang,range,N){const auto=!range,lvl=nLevel(lang),[lo,hi]=range||nRange(lvl,lang);
+function dicteeNumbers(lang,range,N){const auto=!range,lvl=cL('dictee',nLevel(lang),lang),[lo,hi]=range||nRange(lvl,lang);
  const qs=auto?missDue(NMISS,x=>x.lang===lang&&x.n>=lo&&x.n<=hi,4).map(x=>x.n):[];
  const fresh=auto&&lvl>0&&lvl<nLad(lang).length?nLad(lang)[lvl-1][1]+1:hi+1,newPart=[],older=[];for(let n=lo;n<=hi;n++)(n>=fresh?newPart:older).push(n);
  shuffle(newPart);const want=qs.length+Math.ceil((N-qs.length)/2);
@@ -4842,7 +4843,7 @@ const MICON={mystere:'🕵️',collection:'🧺',motifs:'🔁',encadrer:'↔️'
 
 const mKey=t=>'devoirs.m.'+t, MMISS='devoirs.mmiss';
 function exList(){return((C.maths||{}).exercises||[]).filter(e=>GEN[e.type]).map(e=>UIL==='fr'?e:{...e,title:tc(e.title)})}
-const mMax=e=>maxAt(e.type,level('maths'));
+const mMax=e=>maxAt(e.type,cL('maths',level('maths')));
 // A question is kept as a small recipe {t: theme, m: biggest number, s: seed} and rebuilt the same way from it,
 // so the list of the day and the mistakes to see again stay light in the synced data.
 function seeded(seed){let h=2166136261;for(const c of String(seed)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}
@@ -4856,7 +4857,7 @@ function recallDue(ex,L){const due=[];
   const rest=Math.round((new Date(today()+'T12:00')-new Date(h[h.length-1].id+'T12:00'))/864e5),gap=h.length<4?3:h.length<8?7:14;
   if(rest>=gap)due.push({e,over:rest-gap})});
  due.sort((a,b)=>b.over-a.over);return due.length?due[0].e:null}
-const spec=e=>{const L=level('maths');return{t:e.type,m:mMax(e),lo:stepFloor(e.type,stepAt(e.type,L),L),s:Math.floor(Math.random()*1e9)}};
+const spec=e=>{const L=cL('maths',level('maths'));return{t:e.type,m:mMax(e),lo:stepFloor(e.type,stepAt(e.type,L),L),s:Math.floor(Math.random()*1e9)}};
 
 function make(sp){if(!GEN[sp.t])return null;const real=Math.random;Math.random=seeded('q'+sp.s);let q;
  try{q=GEN[sp.t](sp.m,Math.min(sp.lo||0,sp.m-1))}finally{Math.random=real}
@@ -4879,17 +4880,17 @@ function buildTest(L){const ex=exList().filter(e=>firstLevel(e.type)<=L);if(!ex.
 const dailyKey=d=>'devoirs.daily.'+d;
 
 // Maths exercise level of a theme: a step of MSTEPS (at least the step the Tests have reached).
-function mStep(t){const st=MSTEPS[t]||[[0,10]],L=level('maths');let fromTests=0;st.forEach(([l],j)=>{if(l<=L)fromTests=j});return exStep('maths',t,fromTests,st.length-1)}
+function mStep(t){const st=MSTEPS[t]||[[0,10]],L=cL('maths',level('maths'));let fromTests=0;st.forEach(([l],j)=>{if(l<=L)fromTests=j});return exStep('maths',t,fromTests,st.length-1)}
 const mStepMax=(t,j)=>(MSTEPS[t]||[[0,10]])[j][1];
 // 4.42 (Glums): only the themes her Tests have opened; the ones opened by the last victory say « Nouveau ! ».
-function mathsThemes(){const L=level('maths');return exercisePage('maths',exList().filter(e=>firstLevel(e.type)<=L).map(e=>{const j=mStep(e.type),n=(MSTEPS[e.type]||[1]).length;return{id:e.id,icon:MICON[e.type]||'➕',title:e.title,j,n,m:exMastered('maths',e.type,n-1),nw:L>0&&firstLevel(e.type)===L}}),'#maths/exercice/')}
+function mathsThemes(){const L=cL('maths',level('maths'));return exercisePage('maths',exList().filter(e=>firstLevel(e.type)<=L).map(e=>{const j=mStep(e.type),n=(MSTEPS[e.type]||[1]).length;return{id:e.id,icon:MICON[e.type]||'➕',title:e.title,j,n,m:exMastered('maths',e.type,n-1),nw:L>0&&firstLevel(e.type)===L}}),'#maths/exercice/')}
 function mathsThemesOld(){header('Maths : exercice','#maths');const ex=exList();
  view().innerHTML=`<p class="sect">Choisis un thème</p><div class="list">${ex.map(e=>{const j=mStep(e.type),n=(MSTEPS[e.type]||[1]).length,lt=lvlText(e.type,mStepMax(e.type,j));
    return `<button class="item ex" data-id="${esc(e.id)}" title="${esc(lt||'')}"><span class="ic">${MICON[e.type]||'➕'}</span><span class="tx"><b>${esc(e.title)}</b><small>${n>1?`Niveau ${j+1} sur ${n}`:'Niveau unique'}</small></span></button>`}).join('')}</div>
   <p class="note">Avec 8 bonnes réponses sur 10, l'exercice passe au niveau suivant. Les exercices ne comptent pas dans le suivi.</p>`;
  view().querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>go('#maths/exercice/'+encodeURIComponent(b.dataset.id)))}
-function mathsTestIntro(){header(tt('Maths : test'),'#maths');const L=level('maths'),open=exList().filter(e=>firstLevel(e.type)===L);
- testIntro('maths','',L,()=>runMaths({id:'test',title:'Test'},buildTest(L),true),open.length&&L>0?`<p class="heard">${tt('Nouveau dans ce niveau : {l}',{l:open.map(e=>esc(e.title)).join(UIL==='zh'?'、':', ')})}</p>`:'',
+function mathsTestIntro(){header(tt('Maths : test'),'#maths');const L=level('maths'),C=cL('maths',L),open=C<L?[]:exList().filter(e=>firstLevel(e.type)===L);
+ testIntro('maths','',L,()=>runMaths({id:'test',title:'Test'},buildTest(C),true),open.length&&L>0?`<p class="heard">${tt('Nouveau dans ce niveau : {l}',{l:open.map(e=>esc(e.title)).join(UIL==='zh'?'、':', ')})}</p>`:'',
   r=>{const qs=runQs(r,make);if(!qs){runClear('maths');return mathsTestIntro()}runMaths({id:'test',title:'Test'},qs,true,r)})}
 function maths(b,c){
  if(b==='test'||b==='jour')return mathsTestIntro();
@@ -4898,7 +4899,7 @@ function maths(b,c){
  let E=exList().find(x=>x.id===c);if(!E)return go('#maths/exercice');header(E.title,'#maths/exercice');
  const N=(C.maths||{}).count||10,qs=[],seen=new Set();let guard=0;
  const step=mStep(E.type),m=mStepMax(E.type,step);E=Object.assign({},E,{step});
- while(qs.length<N&&guard++<500){const q=make({t:E.type,m,lo:stepFloor(E.type,step,level('maths')),s:Math.floor(Math.random()*1e9)});if(seen.has(q.k))continue;seen.add(q.k);qs.push(q)}
+ while(qs.length<N&&guard++<500){const q=make({t:E.type,m,lo:stepFloor(E.type,step,cL('maths',level('maths'))),s:Math.floor(Math.random()*1e9)});if(seen.has(q.k))continue;seen.add(q.k);qs.push(q)}
  runMaths(E,qs,false)}
 
 // test: the answers count (results, levels, mistakes to see again); otherwise it is practice.
@@ -5174,7 +5175,7 @@ function mapLift(svg){const fx=svg.querySelector('.mfx');let cur=null;const drop
  ['pointerup','pointercancel','pointerleave'].forEach(ev=>svg.addEventListener(ev,drop))}
 // A question is kept as a small recipe {k: kind, f: form, id, s: seed} and rebuilt the same way.
 function makeGeo(sp){if(!window.GEO||!GKIND[sp.k])return null;const real=Math.random;Math.random=seeded('g'+sp.s);
- try{const {k,f,id}=sp,N=gname(id),lv=geoAll(),mine=lv.find(l=>l.kind===k&&l.items.includes(id)),upTo=Math.max(level('geo'),mine?mine.at:-1,sp.upTo||0);
+ try{const {k,f,id}=sp,N=gname(id),lv=geoAll(),mine=lv.find(l=>l.kind===k&&l.items.includes(id)),upTo=Math.max(cL('geo',level('geo')),mine?mine.at:-1,sp.upTo||0);
   if(GBANK(k))return bankGeo(sp);
   // wrong answers come from places she has already met (same kind, levels up to hers)
   const same=[...new Set(lv.filter(l=>l.at<=upTo&&l.kind===k).flatMap(l=>l.items))].filter(x=>x!==id);
@@ -5227,12 +5228,12 @@ function buildGeoTest(L){const lv=geoLevels();if(!lv.length)return[];const cur=M
  return shuffle(uniqFill(shuffle(sp).map(mk),TEST_N,more))}
 // Geography exercise level of a kind: how many of that kind's levels it uses (at least those the Tests have reached).
 const kindLevels=k=>geoAll().filter(l=>l.kind===k).map(l=>l.at);
-function gStep(k){const kl=kindLevels(k),L=level('geo');return exStep('geo',k,Math.max(0,kl.filter(i=>i<=L).length-1),Math.max(0,kl.length-1))}
+function gStep(k){const kl=kindLevels(k),L=cL('geo',level('geo'));return exStep('geo',k,Math.max(0,kl.filter(i=>i<=L).length-1),Math.max(0,kl.length-1))}
 const gStepPool=(k,j)=>[...new Set(geoAll().filter(l=>l.kind===k).slice(0,j+1).flatMap(l=>l.items))];
 // Places of one kind she can practise: the levels already reached, or at least the first level of that kind.
 function geoPool(k,L){const lv=geoAll().filter(l=>l.kind===k);if(!lv.length)return[];return [...new Set(lv.filter(l=>l.at<=Math.max(L,lv[0].at)).flatMap(l=>l.items))]}
 function geo(b,c){if(!window.GEO){header(tt('Géographie'),'#');return view().innerHTML=`<p class="note">${tt("La carte n'est pas encore chargée. Recharge la page.")}</p>`}
- if(b==='test'){const L=level('geo');header(tt('Géographie : test'),'#geo');return testIntro('geo','',L,()=>runChoice({id:'test',title:'Test'},buildGeoTest(L),true,{cat:'geo'}),'',
+ if(b==='test'){const L=level('geo');header(tt('Géographie : test'),'#geo');return testIntro('geo','',L,()=>runChoice({id:'test',title:'Test'},buildGeoTest(cL('geo',L)),true,{cat:'geo'}),'',
   r=>{const qs=runQs(r,makeGeo);if(!qs){runClear('geo');return geo('test')}runChoice({id:'test',title:'Test'},qs,true,{cat:'geo'},r)})}
  if(b!=='exercice')return catHome('geo');if(!c||!GKIND[c])return geoThemes();
  header(GKIND[c][0],'#geo/exercice');const step=gStep(c),pool=gStepPool(c,step);const qs=pool.length?uniqFill([],10,()=>makeGeo(gspec(c,pick(pool),kindLevels(c)[step]))):[];
@@ -5324,7 +5325,7 @@ function dictee(b,c){const N=(C.dictee||{}).count||15;
  if(b==='exercice'){if(c&&dLangs().includes(c)){header(tt('Dictée : {lang}',{lang:LANGS[c].name}),'#dictee/exercice');const j=dStep(c);return dicteeRound(c,nRange(j,c),N,dPen(),j)}
   return exercisePage('dictee',dLangs().map(l=>({id:l,icon:LANGS[l].flag,title:langTitle(l),j:dStep(l),n:nLad(l).length,m:exMastered('dictee',l,nLad(l).length-1)})),'#dictee/exercice/')}
  if(b==='test'){if(c&&dLangs().includes(c)){header(tt('Dictée : test'),'#dictee/test');const L=nLevel(c);
-   return testIntro('dictee',c,L,()=>dicteeRound(c,null,N,dPen()),`<p class="heard">${LANGS[c].flag} ${esc(langTitle(c))} · ${tt('nombres {r}',{r:rangeText(nRange(L,c))})}</p>${voiceWarning(c)}`,r=>dicteeRound(c,null,N,dPen(),undefined,r))}
+   return testIntro('dictee',c,L,()=>dicteeRound(c,null,N,dPen()),`<p class="heard">${LANGS[c].flag} ${esc(langTitle(c))} · ${tt('nombres {r}',{r:rangeText(nRange(cL('dictee',L,c),c))})}</p>${voiceWarning(c)}`,r=>dicteeRound(c,null,N,dPen(),undefined,r))}
   header(tt('Dictée : test'),'#dictee');
   view().innerHTML=`<p class="sect">Choisis ta langue de combat</p><div class="list">${dLangs().map(l=>{const L=nLevel(l);
    return `<button class="item ex fight" data-go="#dictee/test/${l}"><span class="mini">${monsterSVG(L,'dictee',l)}</span><span class="tx"><b>${LANGS[l].flag} ${esc(langTitle(l))}</b><small>Niveau ${L} · ${esc(monsterName(L,'dictee',l))}${runGet('dictee',l)?' · ⚔️ combat à finir':cdOf('dictee',l)?' · 😴 fait la sieste':''}</small></span></button>`}).join('')}</div>`;
@@ -5363,7 +5364,7 @@ const sThemes=(cat='science')=>{const q=new Set(sQs(cat).map(x=>x.th));return(((
 // stands for the country. French questions have no "pays" and are asked in every language.
 const sQs=(cat='science')=>(((C[cat]||{}).questions)||[]).filter(q=>!q.pays||q.pays.includes(UIL));
 const sLevels=(t,cat='science')=>[...new Set(sQs(cat).filter(q=>!t||q.th===t).map(q=>q.lvl))].sort((a,b)=>a-b);
-function sStep(t,cat='science'){const lv=sLevels(t,cat),L=level(cat);return exStep(cat,t,Math.max(0,lv.filter(x=>x<=L).length-1),Math.max(0,lv.length-1))}
+function sStep(t,cat='science'){const lv=sLevels(t,cat),L=cL(cat,level(cat));return exStep(cat,t,Math.max(0,lv.filter(x=>x<=L).length-1),Math.max(0,lv.length-1))}
 function makeSci(sp,cat='science'){const Q=sQs(cat).find(x=>x.id===sp.id);if(!Q)return null;const real=Math.random;Math.random=seeded('s'+sp.s);
  // 4.20 (Glums): answer choices are text only, no picture; the question keeps its picture.
  // 4.63 (Glums: « la réponse est visible via l'icône »): the question's picture never shows the answer (pictures checked
@@ -5388,7 +5389,7 @@ function histoire(b,c){return qcmSubject('histoire',b,c)}
 function orthographe(b,c){return qcmSubject('orthographe',b,c)}
 function grammaire(b,c){return qcmSubject('grammaire',b,c)}
 function qcmSubject(cat,b,c){
- if(b==='test'){const L=level(cat);header(QCM[cat].title(),'#'+cat);return testIntro(cat,'',L,()=>runChoice({id:'test',title:'Test'},buildSciTest(L,cat),true,{cat}),'',
+ if(b==='test'){const L=level(cat);header(QCM[cat].title(),'#'+cat);return testIntro(cat,'',L,()=>runChoice({id:'test',title:'Test'},buildSciTest(cL(cat,L),cat),true,{cat}),'',
   r=>{const qs=runQs(r,sp=>makeSci(sp,cat));if(!qs){runClear(cat);return qcmSubject(cat,'test')}runChoice({id:'test',title:'Test'},qs,true,{cat},r)})}
  if(b==='exercice'){const T=sThemes(cat).find(t=>t.id===c);
   if(!T)return exercisePage(cat,sThemes(cat).map(t=>({id:t.id,icon:t.icon,title:t.title,j:sStep(t.id,cat),n:sLevels(t.id,cat).length,m:exMastered(cat,t.id,sLevels(t.id,cat).length-1)})),'#'+cat+'/exercice/');
@@ -5750,7 +5751,7 @@ function parentsPanel(){const d0=new Date();d0.setDate(d0.getDate()-6);const fro
   <div class="pbtns">${SBX?'':`<button class="btn" data-go="#matieres">📚 ${tt('Choix des matières')}</button><button class="btn" data-go="#langue">🌍 ${tt('Choix de la langue')}</button><button class="btn" data-go="#sauvegardes">💾 ${tt('Restauration des sauvegardes')}</button><button class="btn" data-go="#enfants">👨‍👩‍👧 ${tt('Les enfants')}</button>${window.mmCompte?`<button class="btn" data-go="#compte">👤 ${tt('Compte')}</button>`:''}`}</div>
   <div class="pspeed"><label for="vspd">🔊 ${tt('Vitesse des voix')}</label><div class="pspr"><small>${tt('Plus lente')}</small><input type="range" id="vspd" min="0.7" max="1.3" step="0.1" value="${VSPD()}"><small>${tt('Plus rapide')}</small></div><button class="btn" id="vspdt">${tt('Écouter')}</button></div>
   <label class="pspeed pchrono"><span>⏱ ${tt("Afficher le temps passé aujourd'hui")}<small>${tt("Un petit compteur sur tous les écrans, remis à zéro chaque jour. Il s'arrête quand personne ne touche l'écran.")}</small></span><input type="checkbox" class="pswitch" id="chronosw"${chronoOn()?' checked':''}></label>
-  ${seanceSetting()}`}
+  ${classSetting()}${seanceSetting()}`}
 // « 3 sur 12 » on the home tiles
 const ofN=(n,m)=>tt('{n} sur {m}',{n,m});
 // singular or plural: French says « 0 test », English « 0 tests » (pl(n, singular, plural), both written with tt)
@@ -5814,7 +5815,7 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  view().querySelectorAll('[data-wake]').forEach(b=>b.onclick=()=>{store.set(b.dataset.wake,null);home()});
  view().querySelectorAll('[data-psort]').forEach(b=>b.onclick=()=>{store.set('devoirs-local.psort',b.dataset.psort);home()});
  {const c=$('chronosw');if(c)c.onchange=()=>{store.set(CHRONO_K,c.checked);chronoDraw()}} // PAR-17
- seanceWire(); // PAR-05
+ seanceWire();classWire(); // PAR-05
  famWire(); // PAR-02
  {const r=$('vspd'),say=()=>speak(tt('Bonjour ! Voici la vitesse de la voix.'),UI_VOICE,.9);if(r){r.onchange=()=>{store.set(VSPD_K,Math.round(+r.value*10)/10);say()};$('vspdt').onclick=say}} // SON-07
  const d=$('suivihome');
@@ -5852,6 +5853,16 @@ const CLASS_RANGES={maths:[['CP',0,23],['CE1',24,39],['CE2',40,51]],science:[['C
  // (13-21), expert = periods 4-5 (22-34). English: Letters and Sounds, phases 2 to 4 are Reception (levels 0-4 phase 2,
  // 5-7 phase 3, 8 phase 4), phase 5 is Year 1 (level 9). Chinese: the first characters of 一年级 (grade 1, the CP's age).
  lecture:{'fr-FR':[['CP',0,34,[13,22]]],'en-GB':[['Reception',0,8,[5,8]],['Year 1',9,9,[99,99]]],'zh-CN':[['CP',0,7]]}};
+// CON-74 (Glums 22/12): the questions stop at the end of the child's class. Past the last level of that class in a
+// subject, the monsters (and their presents) go on, but their questions are those of the class's last level and of the
+// levels before it: revision, until a parent chooses the next class (devoirs.grade, Espace parents « Sa classe »).
+// No class saved (Chloé's profile, made before the first launch existed) = CP. A subject or language without a range
+// for that class (Lecture in English, Histoire) is not capped here. Levels, victories and rewards never change.
+function gradeNow(){return String(store.get('devoirs.grade','')||'CP')}
+function classTop(cat,lang){let R=CLASS_RANGES[cat];if(R&&!Array.isArray(R))R=R[lang]||R[Object.keys(R)[0]];if(!R)return Infinity;
+ const e=R.find(r=>r[0]===gradeNow());return e?e[2]:Infinity}
+function cL(cat,L,lang){return Math.min(L,classTop(cat,lang))}
+function capped(cat,lang){return level(cat,lang)>classTop(cat,lang)}
 // Pinyin in the exercises (Glums 2026-12-22: « gardons-le dans les exercices en fonction du niveau de l'enfant »), on the
 // Chinese national textbooks (统编版 语文): every character carries its pinyin in grade 1 (一年级, the CP) and in the first
 // half of grade 2 (二年级上册); from the second half of grade 2 only new characters do, then none. The app cannot tell new
@@ -6043,6 +6054,12 @@ function weekDigest(cats,from,T){
   <div><p class="psub">🎓 ${tt('Appris cette semaine')}</p>${learned.length?`<ul>${learned.join('')}</ul>`:`<p>${tt('Pas de monstre battu cette semaine.')}</p>`}</div>
   <div><p class="psub">💪 ${tt('Le plus travaillé')}</p>${most.length?`<ul>${most.map(t=>`<li>${line(t)}</li>`).join('')}</ul>`:`<p>${tt('Rien cette semaine.')}</p>`}</div>
   <div class="pdw${low?' low':''}"><p class="psub">🎯 ${tt('Point à travailler')}</p>${work}</div></div>`}
+
+// CON-74: « Sa classe », the parents open the next class here (the questions then go on into it)
+function classSetting(){const g=gradeNow(),G=[['CP',tt('CP')],['CE1',tt('CE1')],['CE2',tt('CE2')]];
+ return `<label class="pspeed pclass"><span>🎒 ${tt('Sa classe')}<small>${tt("Les questions s'arrêtent à la fin de cette classe : les monstres suivants font réviser, avec leurs cadeaux. Choisissez la classe suivante quand elle y passe.")}</small></span>
+ <select id="classsel">${G.map(([v,l])=>`<option value="${v}"${v===g?' selected':''}>${l}</option>`).join('')}</select></label>`}
+function classWire(){const s=$('classsel');if(s)s.onchange=()=>{store.set('devoirs.grade',s.value);track('classe_choisie',{g:s.value});home()}}
 /* ---------- first launch (FTUE), Glums 2026-12-20 ---------- */
 /* Only for a brand-new profile (ftueNeeded()): never for Chloé. Parent first (the child's first name, class and
    dictation languages), then the guide mascot introduces itself to the child, who makes a character in a few taps;
