@@ -1082,9 +1082,9 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 /* PAR-15: the first fight's choice: Gribouille big at the top, more room between « Mes activités » and the tiles */
 .fpickg{max-width:760px;margin:4px auto 10px}.fpickg .guide .gimg{width:clamp(120px,30vw,210px)}.fpickg .gbub{flex:1}
 .fpickw .homesect.acts{border-top:0;padding-top:0;margin-bottom:16px}
-/* backlog PAR-11: Gribouille's guided visit of home, one lit place at a time */
+/* backlog PAR-11: Gribouille's guided visit of home, one lit place at a time (PAR-21, Glums 22/12: the rest much darker) */
 .gtour{position:fixed;inset:0;z-index:72;cursor:pointer}
-.gthole{position:fixed;border-radius:22px;box-shadow:0 0 0 200vmax rgba(28,16,48,.62);transition:all .35s ease;pointer-events:none}
+.gthole{position:fixed;border-radius:22px;box-shadow:0 0 0 200vmax rgba(16,8,30,.86);transition:all .35s ease;pointer-events:none}
 .gtlit{position:relative;z-index:73;pointer-events:none}
 .gtbox{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(calc(100vw - 20px),600px);background:var(--paper);border-radius:24px;padding:12px;box-shadow:0 8px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px;cursor:default}
 .gtour.gttop .gtbox{bottom:auto;top:calc(env(safe-area-inset-top) + 12px)}
@@ -2720,48 +2720,49 @@ const PET_FX={
    F.querySelectorAll('.fer').forEach(e=>W(e,[{transform:'scale(0)',opacity:0},{offset:.2,transform:`scale(${1.2*a})`,opacity:1},{offset:.35,transform:`scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:1100,delay:1100,origin:'50% 100%'}));
    F.querySelectorAll('.st').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.4,transform:`scale(${a})`,opacity:1},{transform:`scale(${a}) rotate(140deg)`,opacity:0}],{duration:800,delay:1700+j*90}));
    S('pet-step',0);S('pet-step',200);S('pet-step',400);S('pet-step',600);S('pet-spring',1050);S('pet-chime',1300);S('pet-twinkle',1750)}},
- // Orthographe (backlog CON-07): the same three little shows as Histoire, new words (Virgule, Picot), ink drops for Encrette.
- // Frisou the baby mammoth: lifts its trunk, « hop là ! », a spray of water drops, a stomp that shakes the stars
- 'orthographe:0':{d:2600,fx:a=>`${pBubble(10,-40,'hop là !','#B45309','hb')}${[0,1,2,3].map(j=>`<path class="dr" d="M12 -30 q-2 3 0 5 q2 -2 0 -5Z" fill="#1E3A8A" ${PS2}/>`).join('')}${[0,1,2].map(j=>pStar((j-1)*14,-2,'#FDE047',3)).join('')}`,
-  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},{offset:.12,transform:'rotate(-8deg) translateY(-2px)'},{offset:.4,transform:'rotate(-10deg) translateY(-3px)'},{offset:.55,transform:'none'},{offset:.62,transform:`translateY(${-6*a}px)`},{offset:.7,transform:'scale(1.08,.9)'},{offset:.78,transform:'none'},{offset:.84,transform:'translateX(-1px)'},{offset:.88,transform:'translateX(1px)'},{offset:.92,transform:'none'}],{duration:2600});
-   W(F.querySelector('.hb'),[{transform:'scale(0)',opacity:0},{offset:.15,transform:`scale(${1.15*a})`,opacity:1},{offset:.25,transform:`scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:1100,delay:350});
-   F.querySelectorAll('.dr').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.2,transform:`scale(${a})`,opacity:1},{transform:`translate(${(j-1.5)*8*a}px,${-16*a}px) scale(${a})`,opacity:0}],{duration:700,delay:900+j*90}));
-   F.querySelectorAll('.st').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.3,transform:`scale(${a})`,opacity:1},{transform:`translateY(-8px) scale(${a}) rotate(120deg)`,opacity:0}],{duration:700,delay:1850+j*90}));
-   S('pet-inhale',0);S('pet-hoot',350);S('pet-puff',900);S('pet-thud',1800);S('pet-twinkle',1950)}},
- // Romu the wolf cub: sits up, howls « pik pik ! » at a little moon that rises, then wags and hops
- 'orthographe:1':{d:2700,fx:a=>`<path class="mn" d="M-14 -44 a7 7 0 1 0 6 11 a5.5 5.5 0 1 1 -6 -11Z" fill="#FDE68A" ${PS2}/>${pBubble(10,-36,'pik pik !','#64748B','hb')}${pNote(-20,-24,'#94A3B8')}`,
-  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},{offset:.1,transform:'scale(.95,1.08)'},{offset:.2,transform:'rotate(-12deg) scale(.95,1.1)'},{offset:.55,transform:'rotate(-14deg) scale(.95,1.1)'},{offset:.62,transform:'none'},{offset:.7,transform:`translateY(${-7*a}px)`},{offset:.76,transform:'none'},{offset:.82,transform:`translateY(${-5*a}px)`},{offset:.88,transform:'none'}],{duration:2700});
-   W(F.querySelector('.mn'),[{transform:'translateY(8px) scale(0)',opacity:0},{offset:.25,transform:`scale(${a})`,opacity:1},{offset:.8,opacity:1},{opacity:0}],{duration:1700,delay:200});
-   W(F.querySelector('.hb'),[{transform:'scale(0)',opacity:0},{offset:.15,transform:`scale(${1.15*a})`,opacity:1},{offset:.25,transform:`scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:1200,delay:550});
-   F.querySelectorAll('.nt').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.25,transform:`scale(${a})`,opacity:1},{transform:`translate(-6px,-14px) scale(${a})`,opacity:0}],{duration:900,delay:800}));
-   S('pet-inhale',100);S('pet-cry',550);S('pet-hop',1850);S('pet-hop',2200)}},
- // Galop the little pony: gallops on the spot, rears up, a golden horseshoe pops above, sparkles
- 'orthographe:2':{d:2600,fx:a=>`<path class="fer" d="M-6 -40 Q-7 -50 0 -50 Q7 -50 6 -40" fill="none" stroke="#2A2340" stroke-width="4.6" stroke-linecap="round"/><path class="fer" d="M-6 -40 Q-7 -50 0 -50 Q7 -50 6 -40" fill="none" stroke="#7B4FD8" stroke-width="2.6" stroke-linecap="round"/>${[0,1,2,3].map(j=>pStar(Math.cos(j*1.6)*14,-30+Math.sin(j*1.6)*8,['#FDE047','#F472B6','#1E3A8A','#FDE047'][j],3)).join('')}`,
-  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},...[.08,.16,.24,.32].map((o,k)=>({offset:o,transform:k%2?'none':`translateY(${-4*a}px)`})),{offset:.42,transform:'rotate(-22deg) translateY(-2px)'},{offset:.6,transform:'rotate(-24deg) translateY(-3px)'},{offset:.7,transform:'none'},{offset:.78,transform:'scale(1.06,.94)'},{offset:.86,transform:'none'}],{duration:2600});
-   F.querySelectorAll('.fer').forEach(e=>W(e,[{transform:'scale(0)',opacity:0},{offset:.2,transform:`scale(${1.2*a})`,opacity:1},{offset:.35,transform:`scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:1100,delay:1100,origin:'50% 100%'}));
-   F.querySelectorAll('.st').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.4,transform:`scale(${a})`,opacity:1},{transform:`scale(${a}) rotate(140deg)`,opacity:0}],{duration:800,delay:1700+j*90}));
-   S('pet-step',0);S('pet-step',200);S('pet-step',400);S('pet-step',600);S('pet-spring',1050);S('pet-chime',1300);S('pet-twinkle',1750)}},
- // Grammaire (backlog CON-44): the same three little shows, new words (Flair, Indice).
- // Frisou the baby mammoth: lifts its trunk, « wouf ! », a spray of water drops, a stomp that shakes the stars
- 'grammaire:0':{d:2600,fx:a=>`${pBubble(10,-40,'wouf !','#B45309','hb')}${[0,1,2,3].map(j=>`<path class="dr" d="M12 -30 q-2 3 0 5 q2 -2 0 -5Z" fill="#1E3A8A" ${PS2}/>`).join('')}${[0,1,2].map(j=>pStar((j-1)*14,-2,'#FDE047',3)).join('')}`,
-  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},{offset:.12,transform:'rotate(-8deg) translateY(-2px)'},{offset:.4,transform:'rotate(-10deg) translateY(-3px)'},{offset:.55,transform:'none'},{offset:.62,transform:`translateY(${-6*a}px)`},{offset:.7,transform:'scale(1.08,.9)'},{offset:.78,transform:'none'},{offset:.84,transform:'translateX(-1px)'},{offset:.88,transform:'translateX(1px)'},{offset:.92,transform:'none'}],{duration:2600});
-   W(F.querySelector('.hb'),[{transform:'scale(0)',opacity:0},{offset:.15,transform:`scale(${1.15*a})`,opacity:1},{offset:.25,transform:`scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:1100,delay:350});
-   F.querySelectorAll('.dr').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.2,transform:`scale(${a})`,opacity:1},{transform:`translate(${(j-1.5)*8*a}px,${-16*a}px) scale(${a})`,opacity:0}],{duration:700,delay:900+j*90}));
-   F.querySelectorAll('.st').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.3,transform:`scale(${a})`,opacity:1},{transform:`translateY(-8px) scale(${a}) rotate(120deg)`,opacity:0}],{duration:700,delay:1850+j*90}));
-   S('pet-inhale',0);S('pet-hoot',350);S('pet-puff',900);S('pet-thud',1800);S('pet-twinkle',1950)}},
- // Romu the wolf cub: sits up, howls « miaou ? » at a little moon that rises, then wags and hops
- 'grammaire:1':{d:2700,fx:a=>`<path class="mn" d="M-14 -44 a7 7 0 1 0 6 11 a5.5 5.5 0 1 1 -6 -11Z" fill="#FDE68A" ${PS2}/>${pBubble(10,-36,'miaou ?','#64748B','hb')}${pNote(-20,-24,'#94A3B8')}`,
-  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},{offset:.1,transform:'scale(.95,1.08)'},{offset:.2,transform:'rotate(-12deg) scale(.95,1.1)'},{offset:.55,transform:'rotate(-14deg) scale(.95,1.1)'},{offset:.62,transform:'none'},{offset:.7,transform:`translateY(${-7*a}px)`},{offset:.76,transform:'none'},{offset:.82,transform:`translateY(${-5*a}px)`},{offset:.88,transform:'none'}],{duration:2700});
-   W(F.querySelector('.mn'),[{transform:'translateY(8px) scale(0)',opacity:0},{offset:.25,transform:`scale(${a})`,opacity:1},{offset:.8,opacity:1},{opacity:0}],{duration:1700,delay:200});
-   W(F.querySelector('.hb'),[{transform:'scale(0)',opacity:0},{offset:.15,transform:`scale(${1.15*a})`,opacity:1},{offset:.25,transform:`scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:1200,delay:550});
-   F.querySelectorAll('.nt').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.25,transform:`scale(${a})`,opacity:1},{transform:`translate(-6px,-14px) scale(${a})`,opacity:0}],{duration:900,delay:800}));
-   S('pet-inhale',100);S('pet-cry',550);S('pet-hop',1850);S('pet-hop',2200)}},
- // Galop the little pony: gallops on the spot, rears up, a golden horseshoe pops above, sparkles
- 'grammaire:2':{d:2600,fx:a=>`<path class="fer" d="M-6 -40 Q-7 -50 0 -50 Q7 -50 6 -40" fill="none" stroke="#2A2340" stroke-width="4.6" stroke-linecap="round"/><path class="fer" d="M-6 -40 Q-7 -50 0 -50 Q7 -50 6 -40" fill="none" stroke="#14B8A6" stroke-width="2.6" stroke-linecap="round"/>${[0,1,2,3].map(j=>pStar(Math.cos(j*1.6)*14,-30+Math.sin(j*1.6)*8,['#FDE047','#F472B6','#1E3A8A','#FDE047'][j],3)).join('')}`,
-  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},...[.08,.16,.24,.32].map((o,k)=>({offset:o,transform:k%2?'none':`translateY(${-4*a}px)`})),{offset:.42,transform:'rotate(-22deg) translateY(-2px)'},{offset:.6,transform:'rotate(-24deg) translateY(-3px)'},{offset:.7,transform:'none'},{offset:.78,transform:'scale(1.06,.94)'},{offset:.86,transform:'none'}],{duration:2600});
-   F.querySelectorAll('.fer').forEach(e=>W(e,[{transform:'scale(0)',opacity:0},{offset:.2,transform:`scale(${1.2*a})`,opacity:1},{offset:.35,transform:`scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:1100,delay:1100,origin:'50% 100%'}));
-   F.querySelectorAll('.st').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.4,transform:`scale(${a})`,opacity:1},{transform:`scale(${a}) rotate(140deg)`,opacity:0}],{duration:800,delay:1700+j*90}));
-   S('pet-step',0);S('pet-step',200);S('pet-step',400);S('pet-step',600);S('pet-spring',1050);S('pet-chime',1300);S('pet-twinkle',1750)}}};
+ // Orthographe (backlog JEU-55, 22/12): each animal its own little show, drawn in code (until then they replayed Histoire's).
+ // Virgule the caterpillar: « hop là ! », curls up into a ball, rolls there and back, then stretches out long; a leaf pops up
+ 'orthographe:0':{d:2600,fx:a=>`${pBubble(10,-40,'hop là !','#B45309','hb')}<g class="lf"><path d="M0 -36 Q9 -45 16 -36 Q9 -28 0 -36Z" fill="#4ADE80" ${PS2}/><path d="M2 -36 H13" stroke="#15803D" stroke-width="1"/></g>${[0,1,2].map(j=>pStar((j-1)*14,-4,'#FDE047',3)).join('')}`,
+  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},{offset:.12,transform:'scale(.82,.78) rotate(-20deg)'},{offset:.24,transform:`translateX(${12*a}px) scale(.8) rotate(330deg)`},{offset:.36,transform:`translateX(${-8*a}px) scale(.8) rotate(-60deg)`},{offset:.44,transform:'scale(.82,.78) rotate(0deg)'},{offset:.56,transform:'scale(1.28,.82)'},{offset:.64,transform:'scale(.92,1.1)'},{offset:.72,transform:'none'},{offset:.8,transform:`translateY(${-4*a}px)`},{offset:.88,transform:'none'}],{duration:2600,origin:'50% 70%'});
+   W(F.querySelector('.hb'),[{transform:'scale(0)',opacity:0},{offset:.15,transform:`scale(${1.15*a})`,opacity:1},{offset:.25,transform:`scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:900,delay:0});
+   W(F.querySelector('.lf'),[{transform:'scale(0) rotate(-40deg)',opacity:0},{offset:.3,transform:`scale(${1.2*a}) rotate(10deg)`,opacity:1},{offset:.5,transform:`scale(${a}) rotate(0deg)`},{offset:.85,opacity:1},{opacity:0}],{duration:1000,delay:1500});
+   F.querySelectorAll('.st').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.3,transform:`scale(${a})`,opacity:1},{transform:`translateY(-8px) scale(${a}) rotate(120deg)`,opacity:0}],{duration:700,delay:1350+j*90}));
+   S('pet-hoot',0);S('pet-thud',560);S('pet-thud',880);S('pet-puff',1350);S('pet-twinkle',1700)}},
+ // Picot the hedgehog: curls into a prickly ball, rolls far to one side and back, pops up « pik pik ! » with a little apple
+ 'orthographe:1':{d:2700,fx:a=>`<g class="spk">${Array.from({length:12},(_,j)=>{const t=j/12*Math.PI*2,x=Math.cos(t),y=Math.sin(t);return `<path d="M${(x*13).toFixed(1)} ${(-14+y*13).toFixed(1)} L${(x*19).toFixed(1)} ${(-14+y*19).toFixed(1)}" stroke="#78350F" stroke-width="2.6" stroke-linecap="round"/>`}).join('')}</g>${pBubble(10,-40,'pik pik !','#64748B','hb')}<g class="ap"><circle cx="-18" cy="-34" r="5" fill="#EF4444" ${PS2}/><path d="M-18 -39 q1 -3 3 -4" stroke="#15803D" stroke-width="1.4" fill="none"/></g>`,
+  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},{offset:.1,transform:'scale(.78,.74)'},{offset:.26,transform:`translateX(${14*a}px) scale(.76) rotate(360deg)`},{offset:.44,transform:`translateX(${-10*a}px) scale(.76) rotate(-20deg)`},{offset:.52,transform:'scale(.78,.74) rotate(0deg)'},{offset:.6,transform:`translateY(${-9*a}px) scale(1.05,1.1)`},{offset:.68,transform:'scale(1.08,.92)'},{offset:.76,transform:'none'}],{duration:2700,origin:'50% 70%'});
+   W(F.querySelector('.spk'),[{transform:'scale(.6)',opacity:0},{offset:.08,transform:`scale(${a})`,opacity:1},{offset:.26,transform:`translateX(${14*a}px) scale(${a}) rotate(360deg)`},{offset:.44,transform:`translateX(${-10*a}px) scale(${a}) rotate(-20deg)`},{offset:.5,transform:`scale(${a})`,opacity:1},{offset:.56,transform:'scale(1.3)',opacity:0},{opacity:0}],{duration:2700});
+   W(F.querySelector('.hb'),[{transform:'scale(0)',opacity:0},{offset:.15,transform:`scale(${1.15*a})`,opacity:1},{offset:.25,transform:`scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:1100,delay:1550});
+   W(F.querySelector('.ap'),[{transform:'translateY(-10px) scale(0)',opacity:0},{offset:.3,transform:`scale(${a})`,opacity:1},{offset:.5,transform:`translateY(3px) scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:1000,delay:1700});
+   S('pet-hop',0);S('pet-hop',700);S('pet-hop',1200);S('pet-cry',1550)}},
+ // Encrette the little octopus: wiggles its arms, takes a breath, and puffs a cloud of ink shaped like a heart, with drops
+ 'orthographe:2':{d:2600,fx:a=>`<path class="ht" d="M0 -26 C-10 -34 -16 -46 -8 -50 C-4 -52 -1 -50 0 -47 C1 -50 4 -52 8 -50 C16 -46 10 -34 0 -26Z" fill="#4C1D95" fill-opacity=".85" ${PS2}/>${[0,1,2,3].map(j=>`<circle class="dk" cx="${(j-1.5)*5}" cy="-30" r="${1.8+j%2*.8}" fill="#4C1D95"/>`).join('')}${[0,1,2].map(j=>pStar((j-1)*16,-54+(j%2)*6,['#F472B6','#FDE047','#C4B5FD'][j],3)).join('')}`,
+  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},...[.06,.12,.18,.24,.3].map((o,k)=>({offset:o,transform:`rotate(${k%2?-7:7}deg) scale(1.03,.97)`})),{offset:.36,transform:'none'},{offset:.44,transform:'scale(1.12,1.1)'},{offset:.5,transform:'scale(.92,.96) translateY(2px)'},{offset:.6,transform:'none'},{offset:.78,transform:`translateY(${-3*a}px)`},{offset:.86,transform:'none'}],{duration:2600,origin:'50% 80%'});
+   W(F.querySelector('.ht'),[{transform:'translateY(14px) scale(0)',opacity:0},{offset:.25,transform:`scale(${.9*a})`,opacity:1},{offset:.45,transform:`translateY(-4px) scale(${1.1*a})`},{offset:.8,opacity:.9},{transform:`translateY(-10px) scale(${1.25*a})`,opacity:0}],{duration:1300,delay:1250});
+   F.querySelectorAll('.dk').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.2,transform:`scale(${a})`,opacity:1},{transform:`translate(${(j-1.5)*9*a}px,${10*a}px) scale(${a})`,opacity:0}],{duration:700,delay:1300+j*70}));
+   F.querySelectorAll('.st').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.35,transform:`scale(${a})`,opacity:1},{transform:`scale(${a}) rotate(140deg)`,opacity:0}],{duration:800,delay:1700+j*110}));
+   S('pet-step',0);S('pet-step',260);S('pet-step',520);S('pet-spring',1250);S('pet-chime',1500);S('pet-twinkle',1800)}},
+ // Grammaire (backlog JEU-55, in pause with its subject): its own shows too.
+ // Flair the detective puppy: sniffs the ground left and right with a magnifying glass, finds a paw print, « wouf ! »
+ 'grammaire:0':{d:2600,fx:a=>`<g class="lp"><circle cx="-16" cy="-8" r="6" fill="#E0F2FE" fill-opacity=".7" stroke="#2A2340" stroke-width="2"/><path d="M-12 -4 L-7 1" stroke="#78350F" stroke-width="3" stroke-linecap="round"/></g><g class="pp"><circle cx="16" cy="-4" r="3" fill="#78350F"/>${[[-3.4,-3.6],[0,-5],[3.4,-3.6]].map(([x,y])=>`<circle cx="${16+x}" cy="${-4+y}" r="1.4" fill="#78350F"/>`).join('')}</g>${pBubble(10,-40,'wouf !','#B45309','hb')}`,
+  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},{offset:.1,transform:'rotate(12deg) translateY(2px)'},{offset:.22,transform:'rotate(-6deg) translateY(2px)'},{offset:.34,transform:'rotate(12deg) translateY(2px)'},{offset:.46,transform:'rotate(-6deg) translateY(2px)'},{offset:.56,transform:'none'},{offset:.64,transform:`translateY(${-7*a}px)`},{offset:.72,transform:'scale(1.06,.94)'},{offset:.8,transform:'none'}],{duration:2600,origin:'50% 90%'});
+   W(F.querySelector('.lp'),[{transform:'scale(0)',opacity:0},{offset:.1,transform:`scale(${a})`,opacity:1},{offset:.3,transform:`translateX(${8*a}px) scale(${a})`},{offset:.5,transform:`translateX(${-2*a}px) scale(${a})`},{offset:.7,transform:`translateX(${22*a}px) scale(${1.2*a})`,opacity:1},{opacity:0}],{duration:1500});
+   W(F.querySelector('.pp'),[{transform:'scale(0)',opacity:0},{offset:.3,transform:`scale(${1.3*a})`,opacity:1},{offset:.5,transform:`scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:1100,delay:1100});
+   W(F.querySelector('.hb'),[{transform:'scale(0)',opacity:0},{offset:.15,transform:`scale(${1.15*a})`,opacity:1},{offset:.25,transform:`scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:1000,delay:1550});
+   S('pet-step',100);S('pet-step',450);S('pet-step',800);S('pet-pop',1100);S('pet-hoot',1550)}},
+ // Indice the curious kitten: a ball of wool rolls in, it pounces, a big « ? » then « miaou ! »
+ 'grammaire:1':{d:2700,fx:a=>`<g class="yb"><circle cx="0" cy="-6" r="6" fill="#F472B6" ${PS2}/><path d="M-4 -9 Q0 -4 4 -9 M-5 -5 Q0 0 5 -5" stroke="#BE185D" stroke-width="1" fill="none"/></g><text class="qm" x="-14" y="-36" font-size="16" font-weight="800" fill="#0F766E" font-family="system-ui,sans-serif">?</text>${pBubble(10,-40,'miaou !','#64748B','hb')}`,
+  play:(P,F,a,W,S)=>{W(F.querySelector('.yb'),[{transform:`translateX(${40*a}px) rotate(0deg)`,opacity:0},{offset:.1,opacity:1},{offset:.45,transform:'translateX(0) rotate(-360deg)'},{offset:.6,transform:`translateX(${4*a}px) scale(1.1,.85)`},{offset:.85,transform:`translateX(${4*a}px)`,opacity:1},{transform:`translateX(${4*a}px)`,opacity:0}],{duration:1700});
+   W(F.querySelector('.qm'),[{transform:'scale(0)',opacity:0},{offset:.25,transform:`scale(${1.3*a})`,opacity:1},{offset:.4,transform:`scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:900,delay:250});
+   W(P,[{transform:'none'},{offset:.12,transform:'rotate(-8deg)'},{offset:.28,transform:'scale(1.05,.86) translateY(2px)'},{offset:.4,transform:`translate(${5*a}px,${-12*a}px) rotate(10deg)`},{offset:.5,transform:'scale(1.08,.9)'},{offset:.6,transform:'none'},{offset:.72,transform:'rotate(-6deg)'},{offset:.82,transform:'none'}],{duration:2700,origin:'50% 90%'});
+   W(F.querySelector('.hb'),[{transform:'scale(0)',opacity:0},{offset:.15,transform:`scale(${1.15*a})`,opacity:1},{offset:.25,transform:`scale(${a})`},{offset:.85,opacity:1},{opacity:0}],{duration:1100,delay:1500});
+   S('pet-pop',250);S('pet-spring',800);S('pet-thud',1300);S('pet-cry',1500)}},
+ // Loupiot the little raccoon: washes its paws in a puff of soap bubbles, shakes them dry, a sparkle
+ 'grammaire:2':{d:2600,fx:a=>`${[0,1,2,3,4].map(j=>`<g class="bb"><circle cx="${(j-2)*5}" cy="-12" r="${3+j%3}" fill="#A5F3FC" fill-opacity=".45" stroke="#0E7490" stroke-width="1"/><path d="M${(j-2)*5-1.6} -13.6 a2 2 0 0 1 2 -1.4" stroke="#fff" stroke-width="1" fill="none"/></g>`).join('')}${[0,1,2].map(j=>pStar((j-1)*14,-40+(j%2)*6,['#FDE047','#A5F3FC','#F472B6'][j],3)).join('')}`,
+  play:(P,F,a,W,S)=>{W(P,[{transform:'none'},...[.08,.14,.2,.26,.32,.38].map((o,k)=>({offset:o,transform:`translateX(${k%2?-2:2}px) scale(1.02,.98)`})),{offset:.46,transform:'none'},...[.52,.56,.6,.64].map((o,k)=>({offset:o,transform:`rotate(${k%2?-10:10}deg)`})),{offset:.7,transform:'none'},{offset:.8,transform:`translateY(${-4*a}px)`},{offset:.88,transform:'none'}],{duration:2600,origin:'50% 90%'});
+   F.querySelectorAll('.bb').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.2,transform:`scale(${a})`,opacity:1},{offset:.7,transform:`translate(${(j-2)*3*a}px,${-14*a}px) scale(${a})`,opacity:1},{transform:`translate(${(j-2)*3*a}px,${-18*a}px) scale(${1.6*a})`,opacity:0}],{duration:1200,delay:150+j*120}));
+   F.querySelectorAll('.st').forEach((e,j)=>W(e,[{transform:'scale(0)',opacity:0},{offset:.35,transform:`scale(${a})`,opacity:1},{transform:`scale(${a}) rotate(140deg)`,opacity:0}],{duration:800,delay:1900+j*110}));
+   S('pet-pop',300);S('pet-pop',600);S('pet-pop',900);S('pet-wobble',1350);S('pet-twinkle',1900)}}};
 function petReact(g){if(g.classList.contains('preacting'))return;const [cat,i,st]=(g.dataset.p||'').split(':'),R=PET_FX[cat+':'+i],P=g.querySelector('.preact');if(!R||!P||!P.animate)return;track('familier_touche',{c:cat,i:+i});
  const a=+st>1?1.5:1,fx=document.createElementNS('http://www.w3.org/2000/svg','g');fx.setAttribute('class','pfx');fx.innerHTML=R.fx(a);{const sh=newLook()&&NL.fxShift&&NL.fxShift[cat+':'+i];if(sh)fx.setAttribute('transform',`translate(${sh[0]*a} ${sh[1]*a})`)}g.appendChild(fx);g.classList.add('preacting');
  const anims=[],timers=[],still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3266,7 +3267,9 @@ const TI=(()=>{const O=IO,st=(x,y,r,c)=>tinyStar(x,y,r,c),
 const TI_N=['maths','dictee','geo','science','lecture','histoire','orthographe','grammaire','exo','test'];
 // Backlog ART-14 (Glums 2026-12-22: some subject icons do not follow the art direction, reuse what exists): without a
 // theme, or for a subject the theme has no icon for, the drawings of the stickers, items and themes already in the app.
-const ICOART={dictee:'stk/dictee-2',lecture:'theme/maths-2-lecture',maths:'stk/maths-11',geo:'stk/geo-0',science:'stk/science-2',histoire:'stk/lecture-1',orthographe:'stk/dictee-12',grammaire:'stk/lecture-7',
+// ART-16 (Glums 22/12): the Dictée headphones and the Grammaire ink pot are copies of their stickers without the small
+// loose bits (little notes, sparkles, drops) that made a ragged white outline at icon size; the stickers stay as they are.
+const ICOART={dictee:'ui/ico-dictee',lecture:'theme/maths-2-lecture',maths:'stk/maths-11',geo:'stk/geo-0',science:'stk/science-2',histoire:'stk/lecture-1',orthographe:'stk/dictee-12',grammaire:'ui/ico-grammaire',
  exo:'item/dictee-e3',test:'theme/lecture-0-test',satchel:'lw/1f392',chest:'stk/lecture-16'};
 const icoArt=n=>newLook()&&ICOART[n]?`<image href="art/${ICOART[n]}.webp" x="-1" y="-1" width="50" height="50" preserveAspectRatio="xMidYMid meet"/>`:'';
 function icoSrc(n){if(TI_N.includes(n)){const t=themeRef(),r=t&&TI[t.cat+':'+t.i];if(t&&newLook()){const g=NL.icon(t.cat+':'+t.i,n);if(g)return g}if(r&&r[n]&&!icoArt(n))return r[n]}return icoArt(n)||ICO[n]||''}
@@ -3282,7 +3285,7 @@ const ICOSEL2='.chip,.tx small,.bigpic,.hear';
 const EMOANY=/\p{Extended_Pictographic}\uFE0F?(\u200D\p{Extended_Pictographic}\uFE0F?)*/gu;
 // and a few emoji whose drawing exists elsewhere in the app (a familiar, a sticker)
 // ART-15 (Glums OK 22/12 05:33 and 05:38): the 13 emoji with no drawing anywhere, drawn in the app's style (art/ui/e-<code point>)
-const EMOART={'🦣':'pet/histoire-0-1','🎧':'stk/dictee-2','🧩':'ui/e-1f9e9','🏺':'ui/e-1f3fa','⚡':'ui/e-26a1','↔':'ui/e-2194','🔊':'ui/e-1f50a','🔧':'ui/e-1f527','🖼':'ui/e-1f5bc','🔤':'ui/e-1f524','🔀':'ui/e-1f500','🗂':'ui/e-1f5c2','📝':'ui/e-1f4dd','📅':'ui/e-1f4c5','🌡':'ui/e-1f321'};
+const EMOART={'🦣':'pet/histoire-0-1','🎧':'ui/ico-dictee','🧩':'ui/e-1f9e9','🏺':'ui/e-1f3fa','⚡':'ui/e-26a1','↔':'ui/e-2194','🔊':'ui/e-1f50a','🔧':'ui/e-1f527','🖼':'ui/e-1f5bc','🔤':'ui/e-1f524','🔀':'ui/e-1f500','🗂':'ui/e-1f5c2','📝':'ui/e-1f4dd','📅':'ui/e-1f4c5','🌡':'ui/e-1f321'};
 const artPic=m=>{const k=EMOART[m]||EMOART[m.replace(/\uFE0F/g,'')];return newLook()&&k?`<img class="lwi ico" src="art/${k}.webp" alt="" draggable="false">`:null};
 const lwPic=m=>{if(!newLook()||!window.LECT||!LECT.pic)return null;const h=LECT.pic(m);return h&&h!==m?h.replace('class="lwi"','class="lwi ico"'):null};
 function icoify(root){if(!root)return;if(root.nodeType===3)root=root.parentNode;if(!root||!root.querySelectorAll)return;
@@ -3436,6 +3439,8 @@ function avatarSVG(cat,v,av,opt){opt=opt||{};const a=av||avatar(),on=cat&&EQUIP[
   worn=worn.filter((x,i)=>!worn.slice(i+1).some(y=>y.s===x.s)); // 4.42: one item per place, the latest won (11 accessories for 7 places)
   if(st.robes.length)robe=ROBES[cat][st.robes[st.robes.length-1]][1];if(st.shoes.length)shoe=SHOES[cat][st.shoes[st.shoes.length-1]][1]}
  else if(!opt.bare)Object.values(opt.outfit||myOutfit()).forEach(x=>{if(x.s==='robe')robe=ROBES[x.c][x.j][1];else if(x.s==='shoes')shoe=SHOES[x.c][x.j][1];else worn.push(x)});
+ // PAR-21 (Glums 22/12): the head alone (« Moi » tile) shows nothing held, or a wand's tip pokes out beside the face
+ if(opt.head)worn=worn.filter(x=>x.s!=='lhand'&&x.s!=='rhand');
  const L=l=>worn.map(x=>x.s===l?(x.g?`<g filter="url(#goldf)">${eqd(x.c,x.j,2)}</g>`:eqd(x.c,x.j,2)):'').join('');
  const front=worn.map(x=>{const f=eqd(x.c,x.j,3);return f?(x.g?`<g filter="url(#goldf)">${f}</g>`:f):''}).join('');
  const coat=worn.some(x=>EQUIP[x.c][x.j][0]==='la blouse blanche'),sleeve=coat?'#fff':robe&&!robe.suit?robe.c:robe&&robe.suit?robe.c:a.outfit;
@@ -5450,7 +5455,7 @@ function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),made=!!stor
  const m=myStickers(),rec=lastUnlocks(Object.keys(CATS),'S').map(u=>'s:'+u.c+':'+u.e.slice(1)).filter(k=>m.includes(k)),stk=[...m.filter(k=>k[0]==='m'),...rec].slice(-3);
  const all=wardrobe(),id=x=>x.c+':'+x.s+':'+x.j+':'+x.g,wrec=lastUnlocks(Object.keys(EQUIP),'AORC').map(u=>{const k=u.e[0],j=+u.e.slice(1);return{s:k==='R'?'robe':k==='C'?'shoes':slotOf(u.c,j),c:u.c,j,g:k==='O'?1:0}}).filter(x=>all.some(y=>id(y)===id(x))),wshow=[...all.filter(x=>!wrec.some(y=>id(y)===id(x))),...wrec].slice(-3);
  // no more « X sur Y » under the names (backlog JEU-24, Glums 2026-12-22): a picture and a name, like the activities
- const face=`<span class="stk face mascot">${avatarSVG('',0,null,{noPet:true})}</span>`;
+ const face=`<span class="stk face mascot">${avatarSVG('',0,null,{noPet:true,head:true})}</span>`;
  const tile=(go,col,pics,title,cls)=>`<button class="tile${cls?' '+cls:''}" data-go="${go}" style="background:var(${col})"><span class="tstk">${pics||'<span class="stk empty"></span>'}</span><span><b>${title}</b></span></button>`;
  return `<div class="tiles coll">
   ${tile('#perso','--t-perso',face,made?tt('Moi'):tt('Crée ton personnage !'))}
@@ -5959,7 +5964,10 @@ function homeTour(){const steps=G_TOUR.filter(([k])=>tourSpot(k));if(!steps.leng
   el.classList.toggle('gttop',r.top+r.height/2>innerHeight/2)}
  function next(){if(++k>=steps.length)return end();sfx('pop');const [key,say]=steps[k];if(lit)lit.classList.remove('gtlit');
   lit=tourSpot(key,true);lit.classList.add('gtlit');
-  const r=lit.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight*.55)scrollTo({top:scrollY+r.top-(innerHeight*.5-r.height)/2,behavior:'instant'});
+  // PAR-21 (Glums 22/12): the page scrolls only when Gribouille's box would cover the lit place (on an iPad it does not,
+  // and scrolling cut the title in half under the status bar)
+  const r=lit.getBoundingClientRect(),H=el.querySelector('.gtbox').getBoundingClientRect().height+16,low=r.top+r.height/2>innerHeight/2;
+  if(r.top<8||r.bottom>innerHeight-8||(low?r.top<H:r.bottom>innerHeight-H))scrollTo({top:scrollY+r.top-(innerHeight*.5-r.height)/2,behavior:'instant'});
   el.querySelector('.gtsay').innerHTML=guideHTML(say,k===steps.length-1?'cheer':'point');$('gtnext').textContent=k===steps.length-1?tt('À toi de jouer !'):tt('Suivant');
   requestAnimationFrame(place);[120,320,650].forEach(d=>setTimeout(place,d));hush();setTimeout(()=>{if(el.isConnected&&steps[k][1]===say)gSpeak(say)},G_IN)}
  $('gtnext').onclick=e=>{e.stopPropagation();next()};$('gtskip').onclick=e=>{e.stopPropagation();end()};
@@ -6570,9 +6578,9 @@ setInterval(()=>{if(document.visibilityState!=='visible'||!seanceMin())return;if
 </script>
 
 <script>
-const APP_RELEASE="4.130.0";
+const APP_RELEASE="4.130.1";
 const APP_DATE="2026-12-22";
-const APP_VERSION="202612220916";
+const APP_VERSION="202612220947";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
