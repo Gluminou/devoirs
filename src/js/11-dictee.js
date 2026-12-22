@@ -81,7 +81,9 @@ function dicteeRound(lang,range,N,pen,exJ,run){
   $('fb').innerHTML=right?`<div class="say ok">${tt('Bravo !')}</div>${han?`<div class="heard">${NumWords.pinyin(n)}</div>`:''}`
    :`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div><div class="yours">${tt('Tu as écrit :')} <s class="${han?'han':''}">${esc(typed)}</s></div>
     <div class="calc">${tt('{n} s\'écrit',{n:`<span class="num">${n}</span>`})}</div><div class="model">${w}</div></div><button class="btn main big" id="nx">${i===N-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
-  if(right)autoNext();else{$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
+  // SON-08 (Glums' rule: she hears the whole correction, except in maths): the number is said again while the right
+  // word is on screen, with its recorded voice, and Suivant waits for the end of it
+  if(right)autoNext();else{fixWait($('nx'),()=>speak(String(n),lang,.7));$('nx').onclick=next;fixCard('dictee')}}
  function autoNext(){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(auto&&battle&&battle.dead)finish();else next()}},1300)}
  function next(){i++;if(i<N)draw();else finish()}
  function finish(){if(unwire)unwire();sessionDone('dictee',auto,log.length,ok,secs,lang);

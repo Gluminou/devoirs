@@ -1382,6 +1382,23 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .mlvb.on{background:var(--accent,#4F46E5);border-color:var(--accent,#4F46E5);color:#fff}.mlvb:disabled{opacity:.55}.mlvb .mlock{width:16px;height:16px}
 .minicard .mlvl{font-weight:800}.mlvup{font-weight:800;color:#16A34A}
 
+
+/* JEU-44: the correction card of a wrong answer, the same in every subject (fixCard in 03-ecrans.js) */
+.fixc{width:min(640px,100%);margin:0 auto;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;color:var(--ink);background:var(--paper);border-radius:22px;padding:16px 18px 18px}
+.fixc .ld{font-size:20px;font-weight:700;line-height:1.35}
+.fixc .ld .num{font-family:var(--display)}
+.fixc .bg{font-family:var(--read);font-weight:700;font-size:clamp(30px,8vw,48px);line-height:1.25;color:var(--ok);overflow-wrap:anywhere}
+.fixc .bg.dsp{font-family:var(--display);font-weight:600}
+.fixc .bg.long{font-size:clamp(24px,5vw,32px)}
+.fixc .bg.han,.fixc .bg .han{font-family:var(--han)}
+.fixc .bg *{color:inherit!important;font-family:inherit;background:none!important}
+.fixc .bg ruby rt{font-family:var(--body);font-size:.4em;color:var(--ink)!important}
+.fixc .bg img{max-height:90px}
+.fixc .wh{font-size:20px;font-weight:600;line-height:1.35;max-width:44ch}
+.fixc .btn{margin-top:8px}
+.fixf.written.no,.fixf.answer.no{text-decoration:none;color:var(--ink);border-color:var(--line)}
+.fixf i{font-style:normal;color:var(--bad);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:6px}
+@media(max-width:600px){.fixc .ld,.fixc .wh{font-size:18px}}
 </style>
 </head>
 <body>
@@ -2009,6 +2026,35 @@ function lastTest(area,lang){const l=store.get(TKEY,[]).filter(x=>x.a===area&&(!
 // short form for narrow rows (Espace parents on a phone)
 const whenShort=d=>d===today()?tt('auj.'):d===dstr(new Date(Date.now()-864e5))?tt('hier|court'):new Date(d+'T12:00').toLocaleDateString(UI_LOC,{day:'numeric',month:'numeric'});
 const whenText=d=>d===today()?tt("aujourd'hui"):d===dstr(new Date(Date.now()-864e5))?tt('hier'):new Date(d+'T12:00').toLocaleDateString(UI_LOC,{weekday:'long',day:'numeric',month:'long'});
+/* A wrong answer, in every subject (backlog JEU-44, Glums' choice A of the mock-ups in backlog-essais/correction/, and
+   JEU-45): one card right under her answer, in place of the keyboard: « La bonne réponse : » (or « 0 s'écrit : »), the
+   right answer big and green, the reason under it, Suivant inside the card. Her answer stays where she wrote it, only
+   the wrong letters in red. The card always ends above the theme's ground strip (JEU-45: Suivant was hidden behind it).
+   Each subject still writes its .corr as before; this reshapes it, and leaves it as it is if it does not recognise it.
+   Suivant keeps its own waiting (fixWait: she hears the whole correction first). */
+const lcsKeep=(a,b)=>{const A=[...a],B=[...b],n=A.length,m=B.length,T=Array.from({length:n+1},()=>Array(m+1).fill(0));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)T[i][j]=A[i]===B[j]?T[i+1][j+1]+1:Math.max(T[i+1][j],T[i][j+1]);
+ const ka=Array(n).fill(false);let i=0,j=0;while(i<n&&j<m){if(A[i]===B[j]){ka[i++]=true;j++}else if(T[i+1][j]>=T[i][j+1])i++;else j++}return{A,ka}};
+function fixCard(cat){const fb=$('fb'),c=fb&&fb.querySelector('.corr'),nx=$('nx'),v=view();
+ const scroll=el=>{const g=document.createElement('div');g.style.cssText='position:absolute;height:var(--ground-h)';document.body.appendChild(g);const gh=g.offsetHeight;g.remove();
+  const w=document.querySelector('.wrap');if(w)w.style.paddingBottom=(gh+40)+'px';const lim=innerHeight-gh-12,r=el.getBoundingClientRect();if(r.bottom>lim)scrollBy(0,r.bottom-lim);else if(r.top<0)el.scrollIntoView({block:'nearest'})};
+ if(!c||!nx){if(fb)fb.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+ const h=s=>{const e=c.querySelector(s);return e?e.innerHTML:''};let ld=tt('La bonne réponse :'),bg='',wh=h('.why').replace('💡','').trim();
+ if(cat==='dictee'){const k=c.querySelector('.calc');ld=k?k.innerHTML+' :':ld;bg=h('.model').replace(/<span class="pyn">.*?<\/span>/,'');const p=c.querySelector('.pyn');if(p)wh=esc(p.textContent)}
+ else if(cat==='maths')bg=h('.calc');
+ else if(cat==='lecture')bg=h('.lfix');
+ else{const g=c.querySelector('.good'),b=g&&g.querySelector('b');if(b)bg=b.innerHTML;const f=c.querySelector('.bigflag');if(f)bg=f.innerHTML}
+ if(!bg.trim()){scroll(fb);return}
+ const txt=bg.replace(/<[^>]+>/g,'').trim(),long=txt.length>18,han=/[\u4e00-\u9fff]/.test(txt);
+ // her own answer, written in the field: the letters that are not in the right answer, in red
+ const typed=$('typed'),field=v.querySelector('.written,.answer');
+ if(typed&&cat==='dictee'){const D=lcsKeep(typed.textContent,txt),far=D.ka.filter(Boolean).length<D.A.length/2;typed.innerHTML=D.A.map((x,i)=>D.ka[i]&&!far?esc(x):`<i>${esc(x)}</i>`).join('')}
+ if(field)field.classList.add('fixf');
+ // what she typed with is put away: keyboards, number pads, Valider
+ v.querySelectorAll('.kbd,.pad').forEach(x=>x.remove());if($('lok')){const lb=v.querySelector('.lbank');if(lb)lb.remove()}['mok','lok'].forEach(id=>{const b=$(id);if(b){const r=b.closest('.row');(r||b).remove()}});
+ const d=document.createElement('div');d.className='fixc';
+ d.innerHTML=`<div class="ld">${ld}</div><div class="bg${cat==='dictee'||han?'':' dsp'}${long?' long':''}${han?' han':''}">${bg}</div>${wh?`<div class="wh">${wh}</div>`:''}`;
+ d.appendChild(nx);fb.innerHTML='';fb.appendChild(d);requestAnimationFrame(()=>scroll(d))}
 // End of an Exercice: the score, and again or done. (Tests end with battleEnd.)
 function endCard(ok,n,area,id,again,backTo,extra){
  const good=ok/n>=.8;beep(good);mascot(good?'party':'wave');
@@ -3409,7 +3455,7 @@ const MNAMES={
  // Histoire (backlog CON-09): from the dust of the caves to the castle; their drawings are AI art (newlook.js), maths shapes as fallback
  histoire:['Poussiérou','Fossilou','Grottin','Bifaçor','Sablichrone','Aqueducor','Druidou','Heaumor','Trébuchor','Titan des Âges'],
  // Orthographe (backlog CON-07): the monsters of spelling mistakes, ink blots and erasers; AI art later, maths shapes as fallback
- orthographe:['Tachou','Ratourou','Gommitou','Bavurix','Fautor','Accentrix','Majuscor','Ponctuor','Dictionor','Roi Grimoire'],
+ orthographe:['Tachou','Ratourou','Gommitou','Bavurix','Fautor','Accentrix','Majusculon','Ponctuix','Dictionor','Roi Orthographus'],
  // Grammaire (backlog CON-44): the monsters that mix up sentences; AI art later, maths shapes as fallback
  grammaire:['Phrasou','Pointigrou','Sujetou','Verbinou','Pronomix','Adjectou','Accordix','Négator','Tempstor','Roi Syntaxe']};
 // Dictation: a family per language, the same noise makers dressed differently, with names in their own language.
@@ -3689,7 +3735,7 @@ function runIntro(cat,lang,L,run,resume,extra){const n=monsterName(L,cat,lang),l
   <h2>${tt('Niveau {L} : {name}',{L,name:esc(n)})}</h2><p>${tt("Ton combat n'est pas fini ! {name} a encore {hp} points de vie sur {max}.",{name:esc(n),hp:run.hp,max:run.max})} ${(v=>pl(run.i,0,1)?(left>0?tt('Tu as répondu à {i} questions sur {n}, il en reste {left}.',v):tt('Tu as répondu à {i} questions sur {n}.',v)):(left>0?tt('Tu as répondu à {i} question sur {n}, il en reste {left}.',v):tt('Tu as répondu à {i} question sur {n}.',v)))({i:run.i,n:run.qs.length,left})}</p>
   <div class="hp runhp"><i style="width:${Math.round(100*run.hp/run.max)}%"></i><span>${run.hp} / ${run.max}</span></div>${extra||''}
   <div class="row"><button class="btn main big" id="fight">⚔️ ${tt('Reprendre le combat')}</button></div></div>`;
- setTimeout(()=>{if($('fight'))speak(tt("Ton combat contre {name} n'est pas fini. On le reprend !",{name:n}),UI_VOICE,.9)},300);
+ setTimeout(()=>{if($('fight'))speak(tt("Ton combat n'est pas fini. On le reprend !"),UI_VOICE,.9)},300);
  $('fight').onclick=()=>{const r=runGet(cat,lang);if(!r)return route();r.p=(r.p||0)+1;runSave(r);arenaStart(cat,L,lang);track('test_reprise',{c:cat,l:lang,n:L,p:r.p});resume(r)}}
 function arenaHTML(cat,L,lang){const hits=hitsToWin(L),dmg=5+5*L;battle={cat,L,lang,hits,dmg,max:hits*dmg,hp:hits*dmg,dead:false};
  // the monster's name and life bar across the top, centred; below, her and the monster face to face
@@ -3923,7 +3969,9 @@ function dicteeRound(lang,range,N,pen,exJ,run){
   $('fb').innerHTML=right?`<div class="say ok">${tt('Bravo !')}</div>${han?`<div class="heard">${NumWords.pinyin(n)}</div>`:''}`
    :`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div><div class="yours">${tt('Tu as écrit :')} <s class="${han?'han':''}">${esc(typed)}</s></div>
     <div class="calc">${tt('{n} s\'écrit',{n:`<span class="num">${n}</span>`})}</div><div class="model">${w}</div></div><button class="btn main big" id="nx">${i===N-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
-  if(right)autoNext();else{$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
+  // SON-08 (Glums' rule: she hears the whole correction, except in maths): the number is said again while the right
+  // word is on screen, with its recorded voice, and Suivant waits for the end of it
+  if(right)autoNext();else{fixWait($('nx'),()=>speak(String(n),lang,.7));$('nx').onclick=next;fixCard('dictee')}}
  function autoNext(){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(auto&&battle&&battle.dead)finish();else next()}},1300)}
  function next(){i++;if(i<N)draw();else finish()}
  function finish(){if(unwire)unwire();sessionDone('dictee',auto,log.length,ok,secs,lang);
@@ -4026,7 +4074,7 @@ const MSTEPS={count:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100]],next:[[0,10],[2
 // CON-39 (一年级 上册): 位置 (上下, 前后, 左右) is its 2nd unit and 认识图形 (长方体, 正方体, 圆柱, 球) its 4th, so the
 // positions open at level 1 and the solids at level 3 (France: CE1, level 12); grids and robot paths stay out of grade 1.
 // French (Chloé) is unchanged. Some England Year 2 steps land early in the Year 3 levels: the 3-per-level rule wins.
-const MSTEPS_PAYS={en:{formes:[[2,0],[11,1]],solides:[[12,1],[15,2]],reperage:[[12,1],[14,2],[23,3]],donnees:[[13,1],[14,2],[16,3],[20,4],[22,5]],heure:[[4,1],[6,2],[25,3],[29,4]],fraction:[[9,4],[30,10],[38,12]],mult:[[23,1],[24,2],[25,3],[32,4],[34,5],[35,6],[41,7],[43,8],[45,9],[46,10],[48,11]],division:[[30,3],[40,6],[46,9]],longueur:[[13,0],[25,1],[39,2],[43,3]],masse:[[14,0],[27,1],[40,2],[46,3]],multpose:[[33,50],[39,99],[42,200],[44,500],[47,999]],perimetre:[[36,10],[44,20],[47,40]]},zh:{reperage:[[1,1]],solides:[[3,1]],heure:[[9,1],[23,2],[25,3],[30,4]],mult:[[24,1],[25,2],[27,3],[29,4],[30,5],[32,6],[33,7],[34,8]],division:[[39,5],[40,8]],longueur:[[25,1],[36,2],[43,3]],masse:[[40,1],[42,2],[43,3]],fraction:[[42,4],[44,10],[47,12]],next:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],prev:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],compare:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],centaines:[[24,200],[27,400],[31,700],[34,999],[35,2000],[38,4000],[39,7000],[41,9999]]}};
+const MSTEPS_PAYS={en:{formes:[[2,0],[11,1]],solides:[[12,1],[15,2]],reperage:[[12,1],[14,2],[23,3]],donnees:[[13,1],[14,2],[16,3],[20,4],[22,5]],heure:[[4,1],[6,2],[25,3],[29,4]],fraction:[[9,4],[30,10],[38,12]],mult:[[23,1],[24,2],[25,3],[32,4],[34,5],[35,6],[41,7],[43,8],[45,9],[46,10],[48,11]],division:[[30,3],[40,6],[46,9]],longueur:[[13,0],[25,1],[39,2],[43,3]],masse:[[14,0],[27,1],[40,2],[46,3]],multpose:[[33,50],[39,99],[42,200],[44,500],[47,999]],perimetre:[[36,10],[44,20],[47,40]]},zh:{reperage:[[1,1]],solides:[[3,1]],donnees:[[11,1],[14,3]],monnaie:[[12,10],[15,20],[18,50],[21,100]],yuanjiao:[[13,1],[16,2],[19,3]],bourses:[[17,20],[21,50]],heure:[[9,1],[23,2],[25,3],[30,4]],mult:[[24,1],[25,2],[27,3],[29,4],[30,5],[32,6],[33,7],[34,8]],division:[[39,5],[40,8]],longueur:[[25,1],[36,2],[43,3]],masse:[[40,1],[42,2],[43,3]],fraction:[[42,4],[44,10],[47,12]],next:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],prev:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],compare:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],centaines:[[24,200],[27,400],[31,700],[34,999],[35,2000],[38,4000],[39,7000],[41,9999]]}};
 Object.assign(MSTEPS,MSTEPS_PAYS[UIL]||{});
 // SON-03: above range 20 the word problems (probleme, probleme2) come from a fixed bank, the same on every device (seeded
 // by the range), so tools/voix.mjs can record each of them: they are read by the recorded voice, not the device's.
@@ -4126,7 +4174,7 @@ const GEN={
  dizaines:(m,lo=0)=>{const n=rnd(Math.max(11,lo+1),Math.max(11,m)),t=Math.floor(n/10),u=n%10,calc=[tt('{tens} = {x}, puis {x} + {u} = ',{tens:tens(t),x:t*10,u}),n,''];
   if(Math.random()<.35)return{q:tt('{tens} et {units} = ?',{tens:tens(t),units:units(u)}),a:n,k:'t'+n,l:tt('Quel nombre ?'),calc,why:tt('{tens} = {x}, et {units} : {x} + {u} = {n}.',{tens:tens(t),x:t*10,units:units(u),u,n})};
   return{html:`<div class="blocks" aria-label="${tt('{t} dizaines et {u} unités',{t,u})}">${'<span class="rod"></span>'.repeat(t)}<span class="units">${'<span class="cube"></span>'.repeat(u)}</span></div>`,a:n,k:n,l:tt("Combien de dizaines et d'unités ? Écris le nombre."),calc,why:tt('Il y a {bars} de 10, donc {x}, et {cubes} de 1 : {x} + {u} = {n}.',{bars:pl(t,tt('{n} barre',{n:t}),tt('{n} barres',{n:t})),x:t*10,cubes:pl(u,tt('{n} cube',{n:u}),tt('{n} cubes',{n:u})),u,n})}},
- monnaie:(m,lo=0)=>{const purse=(m>50?[50,20,20,10,5,2,2,1,1]:m>15?[20,10,10,5,2,2,1,1]:[5,2,2,2,1,1,1,1]).filter(v=>v<=m||v===1),max=purse.reduce((a,b)=>a+b,0),top=Math.min(m,max),t=rnd(Math.min(top,Math.max(2,lo+1)),top);
+ monnaie:(m,lo=0)=>{const purse=(UIL==='zh'?(m>50?[50,20,20,10,5,1,1,1,1]:m>15?[20,10,10,5,1,1,1,1]:[10,5,1,1,1,1]):m>50?[50,20,20,10,5,2,2,1,1]:m>15?[20,10,10,5,2,2,1,1]:[5,2,2,2,1,1,1,1]).filter(v=>v<=m||v===1),max=purse.reduce((a,b)=>a+b,0),top=Math.min(m,max),t=rnd(Math.min(top,Math.max(2,lo+1)),top);
   let need=t;const parts=[];purse.forEach(v=>{if(v<=need){need-=v;parts.push(v)}});const [b4,af]=curParts();
   return{money:{target:t,purse},a:t,k:'€'+t,unit:'€',l:tt('Fais {m} avec les pièces et le billet',{m:money(t)}),calc:[(parts.length>1?parts.join(' + ')+' = ':'')+b4,t,af],why:parts.length>1?tt("Prends d'abord la plus grosse pièce ou le plus gros billet qui ne dépasse pas, puis complète : {sum} = {m}.",{sum:parts.map(money).join(' + '),m:money(t)}):tt('Une seule pièce suffit : {m}.',{m:money(t)})}},
  probleme:(m,lo=0)=>{// 4.69 (Glums heard « un fille »): with 1 the noun is singular and the article agrees (une fille, un garçon)
@@ -4418,7 +4466,7 @@ Object.assign(GEN,{
    return{html:pbq(txt),say:txt,a:back?1:100,k:'c'+back,l:tt('Mètres et centimètres'),calc:back?['100 cm = ',1,' m']:['1 m = ',100,' cm'],why:tt('Dans 1 mètre, il y a 100 centimètres : 1 m = 100 cm.')}}
   const cm=Math.random()<.5,R=[tt('la largeur d’un ongle'),tt('un grand pas'),tt('un crayon'),tt('une maison')],ans=R[cm?0:1],txt=cm?tt('Qu’est-ce qui mesure à peu près 1 centimètre ?'):tt('Qu’est-ce qui mesure à peu près 1 mètre ?');
   return{html:pbq(txt),say:txt,choices:shuffle(R),a:ans,k:'r'+cm,l:tt('Mètres et centimètres'),calc:['',ans,''],why:cm?tt('Un centimètre, c’est tout petit : à peu près la largeur d’un ongle.'):tt('Un mètre, c’est à peu près un grand pas d’adulte, ou la hauteur d’une table et demie.')}},
- bourses:(m)=>{const D=(m>20?[20,10,5,2,1]:[10,5,2,1]),make=()=>{const k=rnd(2,5),c=Array.from({length:k},()=>pick(D));return c.sort((a,b)=>b-a)};
+ bourses:(m)=>{const D=UIL==='zh'?(m>20?[20,10,5,1]:[10,5,1]):(m>20?[20,10,5,2,1]:[10,5,2,1]),make=()=>{const k=rnd(2,5),c=Array.from({length:k},()=>pick(D));return c.sort((a,b)=>b-a)};
   let A,B,sa,sb;do{A=make();B=make();sa=A.reduce((x,y)=>x+y,0);sb=B.reduce((x,y)=>x+y,0)}while(sa===sb||sa>m||sb>m||(Math.random()<.5&&(A.length>B.length)===(sa>sb)));
   const ch=[tt('le rouge|porte-monnaie'),tt('le bleu|porte-monnaie')],ans=ch[sa>sb?0:1],txt=tt('Quel porte-monnaie contient le plus d’argent ?'),pm=(c,cl)=>`<div class="pm ${cl}">${c.map(v=>`<span class="${v>=5?'bill b'+v:'coin c'+v}">${money(v)}</span>`).join('')}</div>`;
   return{html:pbq(txt)+`<div class="purses">${pm(A,'red')}${pm(B,'blue')}</div>`,say:txt,choices:ch,a:ans,k:'b'+A.join('.')+'/'+B.join('.'),l:tt('Comparer deux porte-monnaie'),calc:['',ans,''],
@@ -4466,7 +4514,17 @@ function shapeSVG(kd){const r=rnd(-35,35),c='currentColor';let el;
  else if(kd==='pentagone'||kd==='hexagone'){const n=kd==='pentagone'?5:6,R=rnd(60,80),o=Math.random()*Math.PI;el=`<polygon points="${Array.from({length:n},(_,j)=>[100+R*Math.cos(o+j*2*Math.PI/n),100+R*Math.sin(o+j*2*Math.PI/n)].map(Math.round).join(',')).join(' ')}"/>`}
  else{const T=pick([[[40,160],[160,160],[100,45]],[[40,160],[160,160],[40,50]],[[30,150],[170,160],[120,40]],[[90,30],[120,170],[70,160]]]);el=`<polygon points="${T.map(q=>q.join(',')).join(' ')}" transform="rotate(${r} 100 100)"/>`}
  return `<svg class="shape" viewBox="0 0 200 200" role="img" aria-label="${tt('une forme')}"><g fill="none" stroke="${c}" stroke-width="5" stroke-linejoin="round">${el}</g></svg>`}
-const MICON={collection:'🧺',motifs:'🔁',encadrer:'↔️',mental:'🧠',metre:'🧵',bourses:'👛',horloge:'🕐',quadrillage:'🔲',alignes:'📍',ordinal:'🥇',reperage:'🧭',solides:'🧊',paquets:'📦',donnees:'📊',probleme2:'🧮',addpose:'✏️',cents:'🪙',fraction:'🍕',longueur:'📏',masse:'⚖️',partage:'🍬',multpose:'✖️',division:'➗',perimetre:'📐',dizsup:'🔟',saut10:'🐸',mult:'✖️',heure:'⏳',moitie:'🍰',centaines:'💯',soustrou:'❓',droite:'📏',saut:'🦘',rendu:'🧾',formes:'🔷',add:'➕',sub:'➖',comp:'🔟',count:'🍎',compare:'⚖️',next:'⏩',prev:'⏪',double:'✌️',trou:'❓',dizaines:'🧱',monnaie:'💶',probleme:'🚌'};
+// CON-40: 元角分 (yuán jiǎo fēn), the Chinese money of 一年级下册 (yī niánjí xià cè): 1 yuan = 10 jiao, 1 jiao = 10 fen.
+// Mandarin only (MSTEPS_PAYS.zh.yuanjiao): without GEN.yuanjiao the theme is left out of the French and English lists.
+// m 1 yuans <-> jiaos, m 2 yuans and jiaos into jiaos, jiaos into fens, m 3 adding two prices in jiaos (up to 1 yuan).
+if(UIL==='zh')GEN.yuanjiao=(m=1)=>{const r=Math.random(),k=m>=3&&r<.4?'s':m>=2&&r<.55?'yj':m>=2&&r<.75?'f':r<.5?'y':'j';
+ if(k==='s'){const a=rnd(1,8),b=rnd(1,9-a+1),c=a+b,t=tt('Un crayon coûte {a} jiǎos et une gomme {b} jiǎos. Combien de jiǎos en tout ?',{a,b});
+  return{html:pbq(t),q:t,a:c,k:'s'+a+'+'+b,l:tt('Ajoute les deux prix'),calc:[`${a} + ${b} = `,c,tt(' jiǎos|calcul')],why:c===10?tt('{a} + {b} = 10 jiǎos, et 10 jiǎos font 1 yuan.',{a,b}):tt('{a} jiǎos et {b} jiǎos font {c} jiǎos.',{a,b,c})}}
+ if(k==='yj'){const y=rnd(1,9),j=rnd(1,9),a=10*y+j;return{q:tt('{y} yuans {j} jiǎos = ? jiǎos',{y,j}),a,k:'yj'+a,l:tt('1 yuan = 10 jiǎos'),calc:[tt('{y} yuans {j} jiǎos = |calcul',{y,j}),a,tt(' jiǎos|calcul')],why:tt('{y} yuans font {x} jiǎos, plus {j} jiǎos : {a} jiǎos.',{y,x:10*y,j,a})}}
+ if(k==='f'){const j=rnd(1,9);return{q:tt('{j} jiǎos = ? fēns',{j}),a:10*j,k:'f'+j,l:tt('1 jiǎo = 10 fēns'),calc:[tt('{j} jiǎos = |calcul',{j}),10*j,tt(' fēns|calcul')],why:tt('1 jiǎo, c’est 10 fēns, donc {j} jiǎos font {a} fēns.',{j,a:10*j})}}
+ const y=rnd(1,9);return k==='y'?{q:tt('{y} yuans = ? jiǎos',{y}),a:10*y,k:'y'+y,l:tt('1 yuan = 10 jiǎos'),calc:[tt('{y} yuans = |calcul',{y}),10*y,tt(' jiǎos|calcul')],why:tt('1 yuan, c’est 10 jiǎos, donc {y} yuans font {a} jiǎos.',{y,a:10*y})}
+  :{q:tt('{j} jiǎos = ? yuans',{j:10*y}),a:y,k:'j'+y,l:tt('10 jiǎos = 1 yuan'),calc:[tt('{j} jiǎos = |calcul',{j:10*y}),y,tt(' yuans|calcul')],why:tt('10 jiǎos font 1 yuan, donc {j} jiǎos font {y} yuans.',{j:10*y,y})}};
+const MICON={collection:'🧺',motifs:'🔁',encadrer:'↔️',mental:'🧠',metre:'🧵',bourses:'👛',horloge:'🕐',quadrillage:'🔲',alignes:'📍',ordinal:'🥇',reperage:'🧭',solides:'🧊',paquets:'📦',donnees:'📊',probleme2:'🧮',addpose:'✏️',cents:'🪙',fraction:'🍕',longueur:'📏',masse:'⚖️',partage:'🍬',multpose:'✖️',division:'➗',perimetre:'📐',dizsup:'🔟',saut10:'🐸',mult:'✖️',heure:'⏳',moitie:'🍰',centaines:'💯',soustrou:'❓',droite:'📏',saut:'🦘',rendu:'🧾',formes:'🔷',add:'➕',sub:'➖',comp:'🔟',count:'🍎',compare:'⚖️',next:'⏩',prev:'⏪',double:'✌️',trou:'❓',dizaines:'🧱',monnaie:'💶',yuanjiao:'💴',probleme:'🚌'};
 
 const mKey=t=>'devoirs.m.'+t, MMISS='devoirs.mmiss';
 function exList(){return((C.maths||{}).exercises||[]).filter(e=>GEN[e.type]).map(e=>UIL==='fr'?e:{...e,title:tc(e.title)})}
@@ -4566,7 +4624,7 @@ function runMaths(E,qs,test,run){if(test&&!run)battleFit(qs.length);
    :`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div><div class="yours">${tt('Ta réponse :')} <s>${esc(withUnit(v,q))}</s></div>
      <div class="calc">${esc(c[0])}<b>${esc(c[1])}</b>${esc(c[2])}</div>${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}</div>
      <button class="btn main big" id="nx">${i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
-  if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},1300)}else{$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
+  if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},1300)}else{$('nx').onclick=next;fixCard('maths')}}
  function next(){i++;if(i<qs.length)draw();else finish()}
  function finish(){if(unwire)unwire();const n=res.filter(x=>x!=null).length;sessionDone('maths',test,n,ok,secs);
   if(test){const prev=store.get(dailyKey(day),null);if(!prev||ok>prev.ok)store.set(dailyKey(day),{ok,n});
@@ -5030,7 +5088,7 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run)battleFit(qs.length);const c
   if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},svg?2300:1300)}
   // 4.61 (Glums: « je veux que l'utilisateur entende l'explication de la correction dans son intégralité »): Suivant
   // waits until the voice has read the whole correction (fixWait), then wakes up
-  else{fixWait($('nx'),()=>speak(q.fix,UI_VOICE,SAY));$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
+  else{fixWait($('nx'),()=>speak(q.fix,UI_VOICE,SAY));$('nx').onclick=next;fixCard(cat)}}
  function next(){hush();i++;if(i<qs.length)draw();else finish()}
  function finish(){const n=res.filter(x=>x!=null).length;sessionDone(cat,test,n,ok,secs);
   const recap=`<table class="recap wide"><thead><tr><th>${tt('Question')}</th><th>${tt('Réponse')}</th></tr></thead><tbody>${qs.slice(0,n).map((q,j)=>`<tr class="${res[j]?'ok':'no'}"><td>${q.icon} ${esc(q.say)}</td><td>${res[j]?'✓':'✗'} ${esc(cap(q.labels?label(q,q.a):gname(q.form==='cont'||q.form==='capof'||q.form==='q'?q.a:q.id).n))}</td></tr>`).join('')}</tbody></table>`;
@@ -6379,9 +6437,9 @@ setInterval(()=>{if(document.visibilityState!=='visible'||!seanceMin())return;if
 </script>
 
 <script>
-const APP_RELEASE="4.124.0";
+const APP_RELEASE="4.125.0";
 const APP_DATE="2026-12-22";
-const APP_VERSION="202612220555";
+const APP_VERSION="202612220616";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

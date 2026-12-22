@@ -1367,3 +1367,20 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .mlvb.on{background:var(--accent,#4F46E5);border-color:var(--accent,#4F46E5);color:#fff}.mlvb:disabled{opacity:.55}.mlvb .mlock{width:16px;height:16px}
 .minicard .mlvl{font-weight:800}.mlvup{font-weight:800;color:#16A34A}
 
+
+/* JEU-44: the correction card of a wrong answer, the same in every subject (fixCard in 03-ecrans.js) */
+.fixc{width:min(640px,100%);margin:0 auto;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;color:var(--ink);background:var(--paper);border-radius:22px;padding:16px 18px 18px}
+.fixc .ld{font-size:20px;font-weight:700;line-height:1.35}
+.fixc .ld .num{font-family:var(--display)}
+.fixc .bg{font-family:var(--read);font-weight:700;font-size:clamp(30px,8vw,48px);line-height:1.25;color:var(--ok);overflow-wrap:anywhere}
+.fixc .bg.dsp{font-family:var(--display);font-weight:600}
+.fixc .bg.long{font-size:clamp(24px,5vw,32px)}
+.fixc .bg.han,.fixc .bg .han{font-family:var(--han)}
+.fixc .bg *{color:inherit!important;font-family:inherit;background:none!important}
+.fixc .bg ruby rt{font-family:var(--body);font-size:.4em;color:var(--ink)!important}
+.fixc .bg img{max-height:90px}
+.fixc .wh{font-size:20px;font-weight:600;line-height:1.35;max-width:44ch}
+.fixc .btn{margin-top:8px}
+.fixf.written.no,.fixf.answer.no{text-decoration:none;color:var(--ink);border-color:var(--line)}
+.fixf i{font-style:normal;color:var(--bad);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:6px}
+@media(max-width:600px){.fixc .ld,.fixc .wh{font-size:18px}}

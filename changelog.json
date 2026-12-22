@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.125.0",
+    "date": "2026-12-22",
+    "notes": [
+      "Une seule carte de correction dans toute l'app, toujours visible au-dessus du thème ; en Dictée le nombre est redit ; monnaie chinoise en mandarin ; noms de monstres en double renommés"
+    ]
+  },
+  {
     "version": "4.124.0",
     "date": "2026-12-22",
     "notes": [

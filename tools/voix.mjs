@@ -9,19 +9,19 @@
 // and its own builders (geography, science, maths problems, rewards, monsters, word lists,
 // reading, numbers in words) are run to list what speak() would say; the key is the page's own
 // voxKey(). Only missing clips are recorded; clips no text needs any more are deleted.
-// --dry lists and counts without recording. --only=fr-FR,zh-CN records (and prunes) those languages only, when
+// --dry lists and counts without recording. --syllabes records again the French one-syllable texts (SON-10). --only=fr-FR,zh-CN records (and prunes) those languages only, when
 // another language is being recorded elsewhere; voix/index.json lists only clips that exist.
 //
 // Google key: in Claude's environment the proxy adds it (network secret for
 // texttospeech.googleapis.com). Elsewhere, set GOOGLE_TTS_KEY.
 // Chromium: the `playwright` or `playwright-core` package; CHROME=<path> to use an installed Chrome.
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, unlinkSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, unlinkSync, statSync, renameSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const args = process.argv.slice(2), dry = args.includes('--dry');
+const args = process.argv.slice(2), dry = args.includes('--dry'), resyl = args.includes('--syllabes');
 const only = ((args.find(a => a.startsWith('--only=')) || '').slice(7)).split(',').filter(Boolean);
 const contentPath = args.find(a => !a.startsWith('--'));
 if (!contentPath) { console.error('usage: node tools/voix.mjs <content.json> [--dry]'); process.exit(1); }
@@ -100,6 +100,10 @@ for (const x of await page.evaluate(({ NMAX, first }) => {
     for (const lang of cat === 'dictee' ? DL : [undefined]) for (let L = 0; L < LADDER.length + 2; L++) { const name = monsterName(L, cat, lang);
       add(V, tt('{name} fait la sieste. Pour le réveiller, réussis ces exercices.', { name })); add(V, tt('{name} fait la sieste. Pour le réveiller, réussis cet exercice.', { name })); } }
   add(V, tt('Le monstre est réveillé ! Tu peux le combattre.'));
+  // a fight resumed (SON-09): said without the monster's name, which is written on the screen
+  add(V, tt("Ton combat n'est pas fini. On le reprend !"));
+  // the end-of-class boss (10-combats.js), one sentence per class
+  if (typeof CLASS_NAME === 'function') for (const k of ['CP', 'CE1', 'CE2', 'Reception', 'Year 1', 'Year 2']) add(V, tt('Attention, voici le grand boss du {classe} ! Bats-le pour gagner ton diplôme.', { classe: CLASS_NAME(k) }));
   // Lecture sans micro (lecture.js): instructions, and in each language every word and sentence a correction reads
   if (first && window.LECT && LECT.sayAll) LECT.sayAll().forEach(([l, t]) => add(l, t));
   // Gribouille, the guide of the first launch: his fixed sentences
@@ -112,6 +116,36 @@ await page.close();
 }
 await browser.close();
 
+// SON-10 (22/12, Glums' test page « Essai de voix : syllabes »): alone, a French syllable is read at random by Chirp
+// (« ca » came out « aiguillette », « gé » silent or spelled). Its pronunciation is now given in IPA
+// (input.customPronunciations), built from its letters; null when the text is not one simple written syllable.
+const FR_C = [['ch', 'ʃ'], ['gn', 'ɲ'], ['ph', 'f'], ['qu', 'k'], ['b', 'b'], ['p', 'p'], ['t', 't'], ['d', 'd'], ['k', 'k'], ['f', 'f'], ['v', 'v'],
+  ['s', 's'], ['z', 'z'], ['j', 'ʒ'], ['l', 'l'], ['r', 'ʁ'], ['m', 'm'], ['n', 'n'], ['x', 'ks'], ['w', 'w']];
+const FR_V = [['eau', 'o'], ['ain', 'ɛ̃'], ['ein', 'ɛ̃'], ['oin', 'wɛ̃'], ['ou', 'u'], ['oi', 'wa'], ['au', 'o'], ['ai', 'ɛ'], ['ei', 'ɛ'], ['eu', 'ø'],
+  ['on', 'ɔ̃'], ['om', 'ɔ̃'], ['an', 'ɑ̃'], ['am', 'ɑ̃'], ['en', 'ɑ̃'], ['em', 'ɑ̃'], ['in', 'ɛ̃'], ['im', 'ɛ̃'], ['un', 'ɛ̃'],
+  ['a', 'a'], ['à', 'a'], ['â', 'a'], ['é', 'e'], ['è', 'ɛ'], ['ê', 'ɛ'], ['e', 'ə'], ['i', 'i'], ['î', 'i'], ['y', 'i'], ['o', 'o'], ['ô', 'o'], ['u', 'y'], ['û', 'y']];
+function frIPA(t) {
+  let w = String(t).toLowerCase(), out = '', vowels = 0, last = '';
+  if (!/^[a-zàâéèêîôûç]{1,4}$/.test(w)) return null;
+  while (w) {
+    const d = FR_C.slice(0, 4).find(([g]) => w.startsWith(g)); // ch, gn, ph, qu first
+    if (d) { out += d[1]; last = 'c'; w = w.slice(2); continue; }
+    // c and g are soft before e, i, y
+    if (/^c[eéèêiy]/.test(w) || w[0] === 'ç') { out += 's'; last = 'c'; w = w.slice(1); continue; }
+    if (w[0] === 'c') { out += 'k'; last = 'c'; w = w.slice(1); continue; }
+    if (/^ge/.test(w) && w.length > 2 && /^ge[aou]/.test(w)) { out += 'ʒ'; last = 'c'; w = w.slice(2); continue; }
+    if (/^g[eéèêiy]/.test(w)) { out += 'ʒ'; last = 'c'; w = w.slice(1); continue; }
+    if (/^gu[eéèêi]/.test(w)) { out += 'g'; last = 'c'; w = w.slice(2); continue; }
+    if (w[0] === 'g') { out += 'g'; last = 'c'; w = w.slice(1); continue; }
+    if (w[0] === 'h') { w = w.slice(1); continue; }
+    const v = FR_V.find(([g]) => w.startsWith(g) && !(g.length === 2 && /[nm]$/.test(g) && /^[aeiouyéèê]/.test(w.slice(2))));
+    if (v) { out += v[1]; vowels++; last = 'v'; w = w.slice(v[0].length); continue; }
+    const c = FR_C.find(([g]) => w.startsWith(g)); if (!c) return null;
+    out += c[1]; last = 'c'; w = w.slice(c[0].length);
+  }
+  // one vowel sound, and it ends the syllable (« mot », « mer » keep their plain text: their last letter is not said alike)
+  return vowels === 1 && last === 'v' ? out : null;
+}
 // one clip per language and text; two texts with one key would play the wrong clip
 const want = {}; let chars = 0;
 for (const [lang, t, src, key] of list) {
@@ -123,7 +157,9 @@ for (const [lang, t, src, key] of list) {
 let missing = [];
 for (const lang of Object.keys(want)) for (const [key, x] of want[lang]) {
   const f = join(root, 'voix', DIR[lang], key + '.mp3');
-  if (!existsSync(f) && (!only.length || only.includes(lang))) missing.push({ lang, key, ...x, f });
+  // --syllabes (SON-10): records again the French one-syllable texts that already have a clip, now with their IPA
+  const again = resyl && lang === 'fr-FR' && frIPA(x.src) && existsSync(f);
+  if ((!existsSync(f) || again) && (!only.length || only.includes(lang))) missing.push({ lang, key, ...x, f, again });
 }
 const total = Object.values(want).reduce((a, m) => a + m.size, 0);
 console.log(`${total} clips (${Object.entries(want).map(([l, m]) => l + ' ' + m.size).join(', ')}), ${chars} characters; ${missing.length} to record (${missing.reduce((a, x) => a + [...x.src].length, 0)} characters).`);
@@ -139,7 +175,8 @@ function trimStart(f) {
   if (!hasFfmpeg) return;
   const r = spawnSync('ffmpeg', ['-hide_banner', '-i', f, '-af', 'silencedetect=n=-45dB:d=0.03', '-f', 'null', '-'], { encoding: 'utf8' });
   const m = /silence_start: (\S+)[\s\S]*?silence_end: (\S+)/.exec(r.stderr || '');
-  if (!m || +m[1] > 0.01 || +m[2] <= 0.12) return;
+  // a clip with no silence to cut still gets its header (ID3 + Info): without one, the iPad may play nothing (TEC-19)
+  if (!m || +m[1] > 0.01 || +m[2] <= 0.12) { const t = f + '.tmp.mp3', h = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', f, '-c', 'copy', '-map_metadata', '-1', '-write_xing', '1', '-id3v2_version', '4', t]); if (h.status === 0) writeFileSync(f, readFileSync(t)); try { unlinkSync(t); } catch {} return; }
   const tmp = f + '.tmp.mp3';
   const c = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-ss', String(+m[2] - 0.05), '-i', f, '-c', 'copy', '-map_metadata', '-1', '-write_xing', '1', '-id3v2_version', '4', tmp]);
   if (c.status === 0) writeFileSync(f, readFileSync(tmp));
@@ -157,13 +194,20 @@ function silent(f) {
   return !!m && +m[1] < -20;
 }
 async function synth(x) {
-  const body = { input: { text: x.src }, voice: { languageCode: TTS[x.lang], name: `${TTS[x.lang]}-Chirp3-HD-${VOICE}` },
+  const ipa = x.lang === 'fr-FR' ? frIPA(x.src) : null;
+  const body = { input: ipa ? { text: x.src, customPronunciations: { pronunciations: [{ phrase: x.src, phoneticEncoding: 'PHONETIC_ENCODING_IPA', pronunciation: ipa }] } } : { text: x.src }, voice: { languageCode: TTS[x.lang], name: `${TTS[x.lang]}-Chirp3-HD-${VOICE}` },
     audioConfig: { audioEncoding: 'MP3', sampleRateHertz: 24000, speakingRate: RATE } };
   for (let a = 0; a < 30; a++) { // the free quota allows a few hundred requests a minute: wait when Google says so
     const r = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize', { method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GOOGLE_TTS_KEY || 'dummy' }, body: JSON.stringify(body) });
-    if (r.ok) { const j = await r.json(); mkdirSync(dirname(x.f), { recursive: true }); writeFileSync(x.f, Buffer.from(j.audioContent, 'base64')); trimStart(x.f); if (silent(x.f)) { unlinkSync(x.f); mute.push(`${x.lang} "${x.src}"`); } return; }
+    if (r.ok) {
+      // a clip recorded again (--syllabes) replaces the old one only when the new one is not silent: never lose a clip
+      const j = await r.json(), out = x.again ? x.f + '.new.mp3' : x.f; mkdirSync(dirname(x.f), { recursive: true });
+      writeFileSync(out, Buffer.from(j.audioContent, 'base64')); trimStart(out);
+      if (silent(out)) { unlinkSync(out); mute.push(`${x.lang} "${x.src}"`); } else if (x.again) renameSync(out, x.f);
+      return; }
     if (r.status === 429 || r.status >= 500) { await new Promise(s => setTimeout(s, Math.min(60000, 5000 * (a + 1)))); continue; }
+    if (r.status === 400 && ipa) { mute.push(`${x.lang} "${x.src}" (API ${ipa} refusée)`); return; } // left without a clip, like a silent one
     throw new Error(`${r.status} for "${x.src}": ${(await r.text()).slice(0, 200)}`);
   }
   throw new Error(`gave up on "${x.src}"`);
