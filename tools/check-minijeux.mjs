@@ -1,0 +1,38 @@
+// Every mini-game opens and starts, also when the app is opened directly on its page (22/12/2026: a reload on « Mes
+// mini-jeux » stopped the whole script). A made-up content is enough: no private data.
+//   node tools/check-minijeux.mjs            CHROME=<path> to use an installed Chrome
+import { createServer } from 'node:http';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { join, normalize, resolve } from 'node:path';
+
+const root = resolve(new URL('..', import.meta.url).pathname), bad = [];
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
+const srv = createServer((q, r) => { const f = join(root, normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)));
+  if (!f.startsWith(root) || !existsSync(f) || statSync(f).isDirectory()) { r.writeHead(404).end(); return; }
+  r.writeHead(200, { 'Content-Type': types[(/\.\w+$/.exec(f) || [''])[0]] || 'application/octet-stream' }).end(readFileSync(f)); });
+await new Promise(r => srv.listen(0, '127.0.0.1', r));
+let pw; try { pw = await import('playwright'); } catch { pw = await import('playwright-core'); }
+const b = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+const Q = n => Array.from({ length: n }, (_, i) => ({ id: 'x' + i, th: 't', lvl: i, q: 'Question ' + i, ch: [['a', ''], ['b', '']], a: 0, why: 'Parce que.' }));
+const sub = { themes: [{ id: 't', title: 'Thème', icon: '🔤' }], questions: Q(34) };
+const content = JSON.stringify({ maths: { exercises: [{ type: 'addition', title: 'Additions' }] }, science: sub, orthographe: sub, geo: { levels: [] }, flashcards: [], reading: [] });
+const open = async hash => { const ctx = await b.newContext({ serviceWorkers: 'block', viewport: { width: 1180, height: 820 } }), p = await ctx.newPage(), err = [];
+  p.on('pageerror', e => err.push(e.message)); p.on('response', r => { if (r.status() > 399 && /art\/(lw|mon|decor)/.test(r.url())) err.push('introuvable : ' + r.url().replace(/^.*?\d\//, '')); });
+  await p.route(u => u.hostname !== '127.0.0.1', r => r.abort());
+  await p.addInitScript(c => { window._miniTry = 1; localStorage.setItem('devoirs-content', c); localStorage.setItem('devoirs.ftue', '{"done":"2026-01-01"}'); }, content);
+  await p.goto(`http://127.0.0.1:${srv.address().port}/index.html${hash}`); await p.waitForTimeout(900);
+  await p.evaluate(() => { document.querySelectorAll('.as-lock').forEach(x => x.remove()); document.documentElement.classList.remove('as-locked'); }); return { ctx, p, err }; };
+const { ctx, p, err } = await open('#minijeux'), ids = await p.evaluate(() => Object.values(MINI).map(m => m.id));
+if (err.length) bad.push('#minijeux : ' + err.join(' ; ')); await ctx.close();
+await Promise.all(ids.map(async id => { const { ctx, p, err } = await open('#minijeux/' + id);
+  if (!await p.$('.minigame')) bad.push(id + " : le jeu ne s'ouvre pas");
+  // the catapult: a game starts on « Jouer ! », fills the screen, and leaves nothing behind
+  if (id === 'catapulte') { const n = await p.evaluate(() => { const l = []; for (let v = 0; v <= 10; v++) { const w = cataPick(v); if (w.length !== 8 || new Set(w.map(x => x.say)).size !== 8) l.push(v); } return l; });
+    if (n.length) bad.push('catapulte : moins de 8 mots différents aux niveaux ' + n);
+    for (const x of await p.evaluate(() => Object.values(cataWords()).flat().join(' ').split(' '))) { const [, g, , im, w] = x.split('|'); if (!existsSync(join(root, 'art/lw', im + '.webp'))) bad.push('catapulte : dessin absent, ' + x); if (new Set([g, ...w.split(',')]).size !== 3) bad.push('catapulte : trois lettres différentes attendues, ' + x); }
+    await p.click('#cgo'); await p.waitForTimeout(700); if ((await p.evaluate(() => _cata.state().swings.length)) !== 3) bad.push('catapulte : la partie ne commence pas');
+    await p.click('.cataq'); await p.waitForTimeout(200); if (await p.$('#cata')) bad.push('catapulte : la croix ne ferme pas le jeu'); }
+  if (err.length) bad.push(id + ' : ' + err.join(' ; ')); await ctx.close(); }));
+await b.close(); srv.close();
+if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
+console.log(`Mini-jeux : ${ids.join(', ')} s'ouvrent sans erreur.`);

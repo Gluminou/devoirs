@@ -87,4 +87,6 @@ function backupsScreen(){header(tt('Restauration des sauvegardes'),'#');
 // lecture.js missing (a download that failed, e.g. during a publication: Glums lost the Lecture tile at 4.97.0):
 // fetch it once more, then draw the page again
 if(!window.LECT){const s=document.createElement('script');s.src='lecture.js?v='+Date.now();s.onload=()=>{if(C&&window.LECT)route()};document.head.appendChild(s)}
-if(C){route()} // without the content (no key yet), sync.js shows the key screen
+// An app reopened on « Mes mini-jeux » (a reload after an update keeps the page) drew it before 24-mini-jeux.js had run:
+// the error stopped the rest of this script, and no game opened until the app was closed. That page waits for the end.
+if(C){if(/^#minijeux/.test(location.hash))setTimeout(route);else route()} // without the content (no key yet), sync.js shows the key screen
