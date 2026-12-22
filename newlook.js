@@ -110,21 +110,30 @@ const GAPFILL=new Set(['maths-e8','science-e10']);
 const GAPQ='queue';
 // the same lines traced along the bob were left on the clothes too (vests, apron, collar, a dress): erased the same way
 const GAPSLOTS=new Set(['back','body','neck','robe']);
+// ART-02: the hats were cut on the bob too, so the spikes of the short haircuts rose behind the wizard hat's cone (and a
+// little by the explorer and propeller hats): item/<k>-cut-<haircut>.webp erases them (made by tools/cut-courte.py)
+const CUTH={"maths-e1":["brosse","meche"],"geo-e2":["brosse","meche"],"science-e5":["brosse","meche"]};
+const cutsOf=(worn,h)=>worn.flatMap(it=>[...(it.cut?[`art/perso/${it.s?'s/':''}item/${it.k}-cut.webp?v=${PERSO_V}`]:[]),...((CUTH[it.k]||[]).includes(h)?[`art/perso/item/${it.k}-cut-${h}.webp?v=${PERSO_V}`]:[])]);
+const SUIT='science-r2';
 async function paintIt(g,it,tag,a,h){const L=itemLayers(it,tag,a),q=h===GAPQ;if(!(GAPSLOTS.has(it.slot)&&(GAP.includes(h)||q)))return paint(g,L);
  if(tag==='under'&&GAPFILL.has(it.k))return paint(g,L.map(([src,col])=>[src.replace('-under-fixed.webp',`-under-fixed-${q?'q':'g'}.webp`),col]));
  const c=canvas(),cg=c.getContext('2d');await paint(cg,L);cg.globalCompositeOperation='destination-out';cg.drawImage(await pic(`art/perso/${q?'gap-queue':'headgap'}.webp?v=${PERSO_V}`),0,0,CW,CH);g.drawImage(c,0,0)}
 async function compose(a,h,worn,faces,flat){a={...a,robeOn:robeOn(worn)};
  const B=k=>`art/perso/${BD(a)}${h}-${k}.webp?v=${PERSO_V}`,PT=k=>`art/perso/${BD(a)}patch-${k}.webp?v=${PERSO_V}`;
- const [mL,mR]=await Promise.all(['l','r'].map(s=>pic(`art/perso/${BD(a)}arm-${s}.webp?v=${PERSO_V}`)));
+ // ART-03: in the space suit the whole long sleeve turns with the arm (its own arm masks, from the shoulder seam), and
+ // the suit's shoulders are closed underneath (patch cut from a Nano Banana 3 edit of the suit without arms)
+ const suit=worn.some(it=>it.k===SUIT&&!it.s),SA=k=>`art/perso/item/${SUIT}-${k}.webp?v=${PERSO_V}`;
+ const [mL,mR]=await Promise.all(['l','r'].map(s=>pic(suit?SA('arm-'+s):`art/perso/${BD(a)}arm-${s}.webp?v=${PERSO_V}`)));
  // her whole figure, with holes where an item hides part of her (a hand closing on a wand)
  const full=canvas(),fg=full.getContext('2d');
  await paint(fg,[[B('skin'),a.skin],[B('hair'),a.hairColor],[B('dress'),a.outfit],[B('fixed')],[B('light')]]);
- fg.globalCompositeOperation='destination-out';for(const it of worn)if(it.cut)fg.drawImage(await pic(`art/perso/${it.s?'s/':''}item/${it.k}-cut.webp?v=${PERSO_V}`),0,0,CW,CH);fg.globalCompositeOperation='source-over';
+ fg.globalCompositeOperation='destination-out';for(const u of cutsOf(worn,h))fg.drawImage(await pic(u),0,0,CW,CH);fg.globalCompositeOperation='source-over';
  if(flat){const c=canvas(),g=c.getContext('2d');for(const it of worn)await paintIt(g,it,'under',a,h);g.drawImage(full,0,0);
   for(const sl of ORDER)for(const it of worn.filter(it=>it.slot===sl))await paintIt(g,it,'over',a,h);return [await blob(ring(c,c))]}
  // the body without its arms, sleeves closed
  const body=canvas(),bg=body.getContext('2d');bg.drawImage(full,0,0);bg.globalCompositeOperation='destination-out';bg.drawImage(mL,0,0,CW,CH);bg.drawImage(mR,0,0,CW,CH);bg.globalCompositeOperation='source-over';
- await paint(bg,[...(h==='long'?[[PT('hair'),a.hairColor]]:[]),[PT('fixed')],[PT('light')]]);
+ if(suit)await paint(bg,[...(h==='long'?[[SA('patch-hair'),a.hairColor]]:[]),[SA('patch-fixed')]]);
+ else await paint(bg,[...(h==='long'?[[PT('hair'),a.hairColor]]:[]),[PT('fixed')],[PT('light')]]);
  // items: under the body, over it (per face), in each hand
  const under=canvas(),ug=under.getContext('2d');for(const it of worn)await paintIt(ug,it,'under',a,h);
  const over=async face=>{const c=canvas(),g=c.getContext('2d');
@@ -158,7 +167,7 @@ const lookImgs=(urls,faces)=>{const {x,y,w,h:hh}=PERSO,im=u=>`<image href="${u}"
 const itemOf=(a,n)=>(BD(a)&&ITEMS2S[n])||ITEMS2[n];
 function avatarImg(a,p){const id='nl'+(++uid),h=HAIRS.includes(a.hair)?a.hair:'long',I=k=>`art/perso/${BD(a)}${h}-${k}.webp?v=${PERSO_V}`,{x,y,w,h:hh}=PERSO;
  const worn=(p.names||[]).map(n=>itemOf(a,n)).filter(Boolean),faces=['happy','sad'].map(e=>ITEMS2['@'+e]).filter(Boolean);
- const L=look(a,h,worn,faces),cls=worn.some(it=>it.k==='science-r2')?'av nl still':'av nl'; // ART-03: the space suit's long sleeves would tear when the arms turn, so they stay down
+ const L=look(a,h,worn,faces),cls=worn.some(it=>it.k===SUIT)?(BD(a)?'av nl still':'av nl suit'):'av nl'; // ART-03: the suit's sleeves turn at the shoulder seam (.suit pivots); the boy's suit is not cut that way yet, his arms stay down
  const spk=`<g class="spk h"><path d="M10 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#F2A900"/></g>
  <g class="spk h"><path d="M106 26l2.4 5.6 5.6 2.4-5.6 2.4-2.4 5.6-2.4-5.6-5.6-2.4 5.6-2.4z" fill="#FF7FA3"/></g>
  <g class="spk h"><path d="M110 78l2 4.6 4.6 2-4.6 2-2 4.6-2-4.6-4.6-2 4.6-2z" fill="#4CC488"/></g>`;
@@ -166,9 +175,9 @@ function avatarImg(a,p){const id='nl'+(++uid),h=HAIRS.includes(a.hair)?a.hair:'l
  // not painted yet: the layers, without the outline filter, swapped for the picture as soon as it is ready
  const im=(k,f)=>`<image href="${I(k)}" x="${x}" y="${y}" width="${w}" height="${hh}"${f?` filter="url(#${id}${f})"`:''}/>`;
  const T={skin:'s',hair:'c',dress:'o'},J=(it,tag)=>layerKeys(it,tag,robeOn(worn)).map(k=>`<image href="art/perso/${it.s?'s/':''}item/${it.k}-${tag}-${k}.webp?v=${PERSO_V}" x="${x}" y="${y}" width="${w}" height="${hh}"${T[k]?` filter="url(#${id}${T[k]})"`:''}/>`).join('');
- const cuts=worn.filter(it=>it.cut);
+ const cuts=cutsOf(worn,h);
  const over=ORDER.map(sl=>sl==='expr'?faces.map(f=>`<g class="${f.k==='face-happy'?'h':'s'}">${J(f,'over')}</g>`).join(''):worn.filter(it=>it.slot===sl).map(it=>J(it,'over')).join('')).join('');
- return `<svg viewBox="0 0 120 160" class="${cls}" aria-hidden="true"><defs>${tint(id+'s',a.skin)}${tint(id+'c',a.hairColor)}${tint(id+'o',a.outfit)}${cuts.length?`<mask id="${id}m" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="200"><rect x="-20" y="-20" width="160" height="200" fill="#fff"/>${cuts.map(it=>`<image href="art/perso/${it.s?'s/':''}item/${it.k}-cut.webp?v=${PERSO_V}" x="${x}" y="${y}" width="${w}" height="${hh}"/>`).join('')}</mask>`:''}</defs>
+ return `<svg viewBox="0 0 120 160" class="${cls}" aria-hidden="true"><defs>${tint(id+'s',a.skin)}${tint(id+'c',a.hairColor)}${tint(id+'o',a.outfit)}${cuts.length?`<mask id="${id}m" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="200"><rect x="-20" y="-20" width="160" height="200" fill="#fff"/>${cuts.map(u=>`<image href="${u}" x="${x}" y="${y}" width="${w}" height="${hh}"/>`).join('')}</mask>`:''}</defs>
  <ellipse class="shd" cx="60" cy="154" rx="27" ry="4" fill="rgba(0,0,0,.14)"/>${spk}
  <g class="bd"><g data-nlk="${L.key}">${worn.map(it=>J(it,'under')).join('')}<g${cuts.length?` mask="url(#${id}m)"`:''}>${im('skin','s')}${im('hair','c')}${im('dress','o')}${im('fixed')}${im('light')}</g>${over}</g></g>${p.pet||''}</svg>`}
 // 4.32 wardrobe pictures: each item worn by her own character (her colours), cropped to the item (TBOX, in the
@@ -242,9 +251,11 @@ const sticker=(c,j)=>STKA.has(c+'-'+j)?`<image href="${ART}stk/${c}-${j}.webp?v=
 const MONCATS=['maths','dictee','geo','science','lecture'];
 const DHAT={"0":[79.6,3.2,1],"1":[75.9,-6.7,1],"2":[79.8,23.3,1],"3":[86.6,-8.7,1],"4":[84.9,-5.0,1],"5":[98.0,-5.9,1],"6":[92.3,5.2,1],"7":[84.1,-0.1,1],"8":[80.8,-0.1,1],"9":[80.4,-0.1,1],"10":[85.7,-11.2,1],"11":[76.3,4.8,1],"12":[79.6,1.9,1],"13":[82.3,-2.6,1],"14":[79.6,-6.7,1],"15":[70.8,4.4,1],"16":[78.2,-9.9,1],"17":[81.4,-11.2,1],"18":[85.1,-2.2,1],"19":[65.9,12.6,1],"20":[82.0,17.9,1],"21":[75.1,-11.2,1],"22":[83.7,-11.2,1],"23":[87.8,9.7,1],"24":[80.0,17.5,1],"25":[74.7,0.3,1],"26":[75.1,15.1,1],"27":[77.1,-4.6,1],"28":[67.3,10.5,1],"29":[76.5,-11.2,1],"30":[79.6,2.8,1],"31":[73.4,3.2,1],"32":[88.2,-11.2,1],"33":[90.0,-11.2,1],"34":[79.6,14.2,1],"35":[79.6,3.2,1],"36":[88.4,-11.2,1],"37":[78.4,0.7,1],"38":[79.6,16.7,1],"39":[103.4,15.1,1],"40":[79.6,33.5,1],"41":[79.6,25.7,1],"42":[84.1,-9.1,1],"43":[79.6,33.9,1],"44":[79.6,47.0,1],"45":[80.0,-11.2,1],"46":[79.6,8.9,1],"47":[79.6,-4.2,1]};
 // 4.111: the maths have 4 more monsters (files 48-51), shown before the emperor (file 47), who stays the last one
+// own cache version for one redrawn monster (bump here, not PERSO_V): 4.112 Bavardou's empty speech bubble filled (ART-07)
+const MON_V={'lecture-6':'4.112'};
 const MONX={maths:4},monFile=(L,cat)=>{const x=MONX[cat]||0;return !x||L<47?L:L===47+x?47:L+1};
 function monster(L,cat,lang){if(!MONCATS.includes(cat)||!(L>=0&&L<48+(MONX[cat]||0)))return null;
- let im=`<image href="${ART}mon/${cat}-${monFile(L,cat)}.webp?v=${PERSO_V}" x="-2" y="-12" width="164" height="164" preserveAspectRatio="xMidYMax meet"/>`,defs='';
+ let im=`<image href="${ART}mon/${cat}-${monFile(L,cat)}.webp?v=${MON_V[cat+'-'+monFile(L,cat)]||PERSO_V}" x="-2" y="-12" width="164" height="164" preserveAspectRatio="xMidYMax meet"/>`,defs='';
  if(cat==='dictee'&&lang&&typeof dlc==='function'){const l=dlc(lang),id='nlm'+(++uid),h=DHAT[L]||[80,8,1];
   defs=`<defs><filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="${DHUE[l]}"/></filter></defs>`;
   im=`<g filter="url(#${id})">${im}</g>`}  // the hat laid on top looked wrong (Glums 03:54): language shown by colour only

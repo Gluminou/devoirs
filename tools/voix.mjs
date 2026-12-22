@@ -29,7 +29,6 @@ const content = readFileSync(contentPath, 'utf8');
 
 const VOICE = 'Leda', RATE = 0.75, ID = 'chirp3-leda-2'; // -2: leading silences cut (4.59)
 const NMAX = 1000; // numbers recorded for the dictation, in each language (more would mean thousands of files)
-const PMAX = 20;   // maths word problems are recorded up to this range; above, too many variants
 const TTS = { 'fr-FR': 'fr-FR', 'en-GB': 'en-GB', 'zh-CN': 'cmn-CN', 'zh-HK': 'yue-HK' };
 const DIR = { 'fr-FR': 'fr', 'en-GB': 'en', 'zh-CN': 'zh', 'zh-HK': 'yue' };
 
@@ -50,7 +49,7 @@ await page.goto(pathToFileURL(join(root, 'index.html')).href);
 await page.waitForTimeout(1500);
 if (errors.length) { console.error('page errors:\n' + errors.join('\n')); }
 
-list.push(...await page.evaluate(({ NMAX, PMAX, first }) => {
+list.push(...await page.evaluate(({ NMAX, first }) => {
   const out = [], V = UI_VOICE; // the voice of the app's own sentences in this language
   const add = (lang, text, src) => { const t = sayable(String(text == null ? '' : text)); if (t) out.push([lang, t, src == null ? t : String(src), voxKey(t)]); };
   const DL = (C.dictee && C.dictee.langs) || ['fr-FR', 'en-GB', 'zh-CN'];
@@ -64,8 +63,10 @@ list.push(...await page.evaluate(({ NMAX, PMAX, first }) => {
       for (const w of String(it).split(/\s+/)) add(lang, plain(w).replace(/[^\p{L}'’-]/gu, '')); } }
   }
   // science: question, answer + reason, each choice
-  for (const Q of sQs()) { const q = makeSci({ id: Q.id, s: 1 }); if (!q) continue;
-    add(V, q.say); add(V, q.fix); q.choices.forEach(c => add(V, cap(q.labels[c]))); }
+  // 4.112: every subject of questions with choices (science, histoire, orthographe); a spelling question is said with
+  // its word (q.voice) and its choices are never said (q.noHear: they sound the same)
+  for (const cat of (typeof QCM_CATS !== 'undefined' ? QCM_CATS : ['science'])) for (const Q of sQs(cat)) { const q = makeSci({ id: Q.id, s: 1 }, cat); if (!q) continue;
+    add(V, q.voice || q.say); add(V, q.fix); if (!q.noHear) q.choices.forEach(c => add(V, cap(q.labels[c]))); }
   // geography: every place in every form, and every name that can be a choice
   const ids = new Set(['eu', 'as', 'af', 'am', 'oc']);
   for (const l of (typeof geoAll === 'function' ? geoAll() : geoLevels())) for (const id of l.items) { if (!GBANK(l.kind)) ids.add(id);
@@ -75,10 +76,10 @@ list.push(...await page.evaluate(({ NMAX, PMAX, first }) => {
   const CAP = (window.GEO && GEO.capitals) || {};
   ids.forEach(id => { add(V, cap(gname(id).n)); if (CAP[id]) add(V, CAP[id]); });
   // maths: the spoken questions (word problems, change, sharing), every variant drawn until no new one comes
-  // 4.111 (CON-12 à CON-17): the spoken CP questions (ranks, position, solids, groups, tables, ruler, balance); the two-step
-  // problems (probleme2) have too many variants: device voice, like the problems above PMAX
-  for (const t of ['rendu', 'partage', 'probleme', 'ordinal', 'reperage', 'solides', 'paquets', 'donnees', 'longueur', 'masse']) { if (!GEN[t] || !MSTEPS[t]) continue;
-    for (const [, m] of MSTEPS[t]) { if (t === 'probleme' && m > PMAX) continue;
+  // 4.111 (CON-12 à CON-17): the spoken CP questions (ranks, position, solids, groups, tables, ruler, balance); SON-03: the
+  // two-step problems (probleme2) and the problems above 20 come from a fixed bank, so they are recorded too
+  for (const t of ['rendu', 'partage', 'probleme', 'probleme2', 'ordinal', 'reperage', 'solides', 'paquets', 'donnees', 'longueur', 'masse']) { if (!GEN[t] || !MSTEPS[t]) continue;
+    for (const [, m] of MSTEPS[t]) {
       const seen = new Set(); let calm = 0;
       for (let s = 0; s < 60000 && calm < 4000; s++) { const real = Math.random; Math.random = seeded('q' + s); let q = null;
         try { q = GEN[t](m, 0); } catch (e) {} finally { Math.random = real; }
@@ -103,8 +104,10 @@ list.push(...await page.evaluate(({ NMAX, PMAX, first }) => {
   if (first && window.LECT && LECT.sayAll) LECT.sayAll().forEach(([l, t]) => add(l, t));
   // Gribouille, the guide of the first launch: his fixed sentences
   if (typeof guideSayAll === 'function') guideSayAll().forEach(t => add(V, t));
+  // the session timer (PAR-05): Gribouille's two sentences
+  if (typeof seanceSays === 'function') Object.values(seanceSays()).forEach(t => add(V, t));
   return out;
-}, { NMAX, PMAX, first: ui === UI[0] }));
+}, { NMAX, first: ui === UI[0] }));
 await page.close();
 }
 await browser.close();

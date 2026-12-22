@@ -82,7 +82,7 @@ for (const e of (C.maths || {}).exercises || []) {
 }
 // One exercise per type: results and levels are kept per type.
 { const seen = new Set(); for (const e of (C.maths || {}).exercises || []) { if (seen.has(e.type)) bad.push(`maths: two exercises of type "${e.type}" (keep one, its level grows by itself)`); seen.add(e.type); } }
-const SECTIONS = ['flash', 'dictee', 'lecture', 'maths', 'geo', 'science'];
+const SECTIONS = ['flash', 'dictee', 'lecture', 'maths', 'geo', 'science', 'histoire', 'orthographe', 'grammaire'];
 if (C.sections !== undefined) {
   if (!Array.isArray(C.sections) || !C.sections.length) bad.push('sections: must be a non-empty list');
   else for (const k of C.sections) if (!SECTIONS.includes(k)) bad.push(`sections: unknown section "${k}"`);
@@ -126,13 +126,13 @@ if (C.geo) {
     }
   });
 }
-// Science: themes, and questions with 2 to 4 choices, the right one among them, a level from 0.
-if (C.science) {
-  const S = C.science, th = (S.themes || []).map(t => t.id);
-  if (!th.length) bad.push('science: no themes');
-  ids(S.questions, 'science');
+// Science and Histoire (backlog CON-09, same kind of questions): themes, and questions with 4 choices, the right one among them, a level from 0.
+for (const cat of ['science', 'histoire', 'orthographe', 'grammaire']) if (C[cat]) {
+  const S = C[cat], th = (S.themes || []).map(t => t.id);
+  if (!th.length) bad.push(`${cat}: no themes`);
+  ids(S.questions, cat);
   for (const q of S.questions || []) {
-    const w3 = `science "${q.id}"`;
+    const w3 = `${cat} "${q.id}"`;
     if (!th.includes(q.th)) bad.push(`${w3}: unknown theme "${q.th}"`);
     if (!(Number.isInteger(q.lvl) && q.lvl >= 0)) bad.push(`${w3}: bad level`);
     if (!q.q) bad.push(`${w3}: no question`);
@@ -140,7 +140,7 @@ if (C.science) {
     else if (!(Number.isInteger(q.a) && q.a >= 0 && q.a < q.ch.length)) bad.push(`${w3}: the right answer is not among the choices`);
     if (new Set((q.ch || []).map(c => c[0])).size !== (q.ch || []).length) bad.push(`${w3}: two choices are the same`);
   }
-  for (const t of th) if (!(S.questions || []).some(q => q.th === t && q.lvl === 0)) bad.push(`science: theme "${t}" has no level 0 question`);
+  if (cat === 'science') for (const t of th) if (!(S.questions || []).some(q => q.th === t && q.lvl === 0)) bad.push(`science: theme "${t}" has no level 0 question`);
 }
 // Every victory must unlock something: no more geography or science levels than the unlock ladder (LADDER in index.html).
 // tools/check-ladder.mjs checks maths, dictation, the monsters and the rewards themselves.
@@ -151,6 +151,10 @@ if (C.science) {
   if (!N) bad.push('index.html: LADDER not found');
   if (geoN > N) bad.push(`geo: ${geoN} levels, the unlock ladder has ${N}: add unlocks (and monsters) first`);
   if (sciN > N) bad.push(`science: ${sciN} levels, the unlock ladder has ${N}: add unlocks (and monsters) first`);
+  const hisN = new Set(((C.histoire || {}).questions || []).map(q => q.lvl)).size;
+  if (hisN > N) bad.push(`histoire: ${hisN} levels, the unlock ladder has ${N}: add unlocks (and monsters) first`);
+  const orN = new Set(((C.orthographe || {}).questions || []).map(q => q.lvl)).size;
+  if (orN > N) bad.push(`orthographe: ${orN} levels, the unlock ladder has ${N}: add unlocks (and monsters) first`);
 }
 if (C.reset !== undefined && !(typeof C.reset === 'string' && C.reset)) bad.push('reset: must be a non-empty string');
 if (C.week) bad.push('week: the week card is no longer shown, remove "week"');
@@ -160,4 +164,4 @@ if (C.science) { const en = (C.i18n || {}).en || {}, miss = new Set();
   for (const q of C.science.questions || []) for (const t of [q.q, q.why, ...(q.ch || []).map(c => c[0])]) if (t && !en[t]) miss.add(t);
   if (miss.size) console.log(`English: ${miss.size} science texts not translated yet (content.json › i18n.en).`); }
 if (bad.length) { console.error('Content check failed:'); bad.forEach(b => console.error('  - ' + b)); process.exit(1); }
-console.log(`Content OK: ${(C.flashcards || []).length} decks (${cards} cards), ${(C.reading || []).length} reading lessons, ${((C.maths || {}).exercises || []).length} maths exercises, ${((C.geo || {}).levels || []).length} geography levels, ${((C.science || {}).questions || []).length} science questions.`);
+console.log(`Content OK: ${(C.flashcards || []).length} decks (${cards} cards), ${(C.reading || []).length} reading lessons, ${((C.maths || {}).exercises || []).length} maths exercises, ${((C.geo || {}).levels || []).length} geography levels, ${((C.science || {}).questions || []).length} science questions, ${((C.histoire || {}).questions || []).length} history questions, ${((C.orthographe || {}).questions || []).length} spelling questions, ${((C.grammaire || {}).questions || []).length} grammar questions.`);

@@ -16,14 +16,30 @@ function go(h){if(location.hash===h||(h===''&&!location.hash))route();else locat
 let leave=null;
 // Which sections show on the home page: content.json "sections" (all of them when it is missing).
 const SECTIONS={flash:['✏️',tt('Mots'),tt('Écouter et écrire'),'--t-flash'],dictee:['🔢',tt('Dictée des nombres'),tt('Exercice et test'),'--t-dictee'],
- lecture:['📖',tt('Lecture'),tt('Exercice et test'),'--t-lecture'],maths:['🪄',tt('Mathématiques'),tt('Exercice et test'),'--t-maths'],geo:['🌍',tt('Géographie'),tt('Exercice et test'),'--t-geo'],science:['🔬',tt('Science'),tt('Exercice et test'),'--t-science']};
+ lecture:['📖',tt('Lecture'),tt('Exercice et test'),'--t-lecture'],maths:['🪄',tt('Mathématiques'),tt('Exercice et test'),'--t-maths'],geo:['🌍',tt('Géographie'),tt('Exercice et test'),'--t-geo'],science:['🔬',tt('Science'),tt('Exercice et test'),'--t-science'],
+ histoire:['🏰',tt('Histoire'),tt('Exercice et test'),'--t-histoire'],
+ orthographe:['✍️',tt('Orthographe'),tt('Exercice et test'),'--t-orthographe'],
+ grammaire:['🔍',tt('Grammaire'),tt('Exercice et test'),'--t-grammaire']};
 // Parents choose the subjects (Glums 2026-12-20, first launch and Espace parents): devoirs.subjects, when set, keeps
 // only those; Chloé has no such key and keeps them all. Hiding a subject erases nothing.
-const SUBJECTS=['dictee','lecture','maths','geo','science'];
+const SUBJECTS=['dictee','lecture','maths','geo','science','histoire','orthographe','grammaire'];
 // 4.80: Lecture (lecture.js) is a subject like the others, after the dictation, even when content.json does not list it yet.
 const shown=()=>shown0();
-const shown0=()=>{let base=Array.isArray(C.sections)?C.sections.filter(k=>SECTIONS[k]):Object.keys(SECTIONS),p=store.get('devoirs.subjects',null);
+// the sections the content and the app language offer, before the parents' choice (subjectsAvail: the chips of the parents)
+const shownBase=()=>{let base=Array.isArray(C.sections)?C.sections.filter(k=>SECTIONS[k]):Object.keys(SECTIONS);
  if(!window.LECT)base=base.filter(k=>k!=='lecture');else if(!base.includes('lecture')){const i=base.indexOf('dictee');base=[...base];base.splice(i<0?0:i+1,0,'lecture')}
+ // Histoire (backlog CON-09): shown only once content.json has its questions (C.histoire), after the science; French app
+ // only for now (the questions follow the French programme; England and China have their own, open question)
+ if(UIL!=='fr'||!(C.histoire&&(C.histoire.questions||[]).length))base=base.filter(k=>k!=='histoire');else if(!base.includes('histoire'))base=[...base,'histoire'];
+ // Orthographe (backlog CON-07, CON-21): shown once content.json has questions for the app language (French words and
+ // grammar, English tricky words); none in Mandarin for now
+ if(!sQs('orthographe').length)base=base.filter(k=>k!=='orthographe');else if(!base.includes('orthographe'))base=[...base,'orthographe'];
+ // Grammaire (backlog CON-44, Glums: a subject from CE1): French only, shown in CE1 and CE2, or once Orthographe reaches the CE1
+ const gOpen=UIL==='fr'&&sQs('grammaire').length&&(String(store.get('devoirs.grade','')||'CP')!=='CP'||level('orthographe')>=14);
+ if(!gOpen)base=base.filter(k=>k!=='grammaire');else if(!base.includes('grammaire'))base=[...base,'grammaire'];
+ return base};
+const subjectsAvail=()=>{const b=shownBase();return SUBJECTS.filter(k=>b.includes(k))};
+const shown0=()=>{const base=shownBase(),p=store.get('devoirs.subjects',null);
  if(!Array.isArray(p))return base;const l=base.filter(k=>!SUBJECTS.includes(k)||p.includes(k));return l.some(k=>SUBJECTS.includes(k))?l:base};
 const isShown=k=>shown().includes(k);
 function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;if(battle&&!battle.dead)track(battle.trial?'essai_quitte':'test_quitte',{c:battle.cat,l:battle.lang,n:battle.L});battle=null;arenaStop();
@@ -39,6 +55,10 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||a==='diplomes'||a==='minijeux'||(!!CATS[a]&&(!b||b==='test'))||['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal'].includes(a));
  applyTheme();
  if(SECTIONS[a]&&!isShown(a))return home();
+ // parents' pages behind the parental gate (PAR-04); « Annuler » goes back home
+ if(PARENT_PAGES.includes(a)&&!pgateOk()){pgateAsk(route,()=>go('#'));return}
+ // the session timer (PAR-05): time is up, the next screen she opens is the pause screen (not the parents' pages)
+ if(!PARENT_PAGES.includes(a)&&seanceUp()){companion('');seanceScreen();return}
  // her character in the corner wears the equipment of the category on screen
  companion(CATS[a]?a:'');
  if(a==='flash')b?flashDeck(b):flashMenu();
@@ -47,6 +67,9 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  else if(a==='maths')b?maths(b,c):catHome('maths');
  else if(a==='geo')b?geo(b,c):catHome('geo');
  else if(a==='science')science(b,c);
+ else if(a==='histoire')histoire(b,c);
+ else if(a==='orthographe')orthographe(b,c);
+ else if(a==='grammaire')grammaire(b,c);
  else if(a==='parents')parentsDictee();
  else if(a==='perso')persoScreen();
  else if(a==='album')albumScreen(b);
@@ -63,6 +86,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  else if(a==='matieres')subjectsScreen();
  else if(a==='langue')languageScreen();
  else if(a==='journal')journalScreen();
+ else if(a==='admin'&&typeof adminScreen==='function')adminScreen(); // PAR-18: absent from the version for sale
  else{document.body.classList.remove('inside');home()}}
 window.addEventListener('hashchange',route);
 

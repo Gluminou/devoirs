@@ -8,14 +8,14 @@ const MCOMP=[
  {t:tt('Grandeurs et mesures : monnaie, heure'),types:['monnaie','rendu','heure'],ref:tt('Monnaie en euros dès le CP ; lecture de l\'heure au CE1.')},
  {t:tt('Espace et géométrie : les formes'),types:['formes'],ref:tt('CP : reconnaître carré, rectangle, triangle, cercle.')},
  {t:tt('Multiplication (CE1, CE2)'),types:['mult'],ref:tt('CE1 : tables de 2, 5 et 10 ; CE2 : les autres tables.')}];
-const BAND=(c,L)=>c==='maths'?(L<=23?'CP':L<=39?'CE1':'CE2'):c==='geo'?(L<=9?'CP':'CE1-CE2'):c==='science'?(L<=5?'CP':L<=9?'CE1':'CE2'):'';
+const BAND=(c,L)=>c==='maths'?(L<=23?'CP':L<=39?'CE1':'CE2'):c==='geo'?(L<=9?'CP':'CE1-CE2'):c==='science'?(L<=5?'CP':L<=9?'CE1':'CE2'):c==='histoire'||c==='orthographe'?(L<=13?'CP':L<=23?'CE1':'CE2'):c==='grammaire'?(L<=9?'CE1':'CE2'):'';
 const dBand=r=>r[1]<=50?'CP':r[1]<=1000?'CE1':'CE2'; // 2025 programme: numbers in words to 50 at the end of CP
 /* Class level for the parents (Glums chose on a card, 20 Dec 2026): each class covers a range of combat levels,
    cut into three equal parts, débutant / avancé / expert. Maths CP 0-23, CE1 24-39, CE2 40-51 (MSTEPS, 4.111); dictation by
    the numbers written (CP up to 50, CE1 up to 1 000, then CE2, dBand); science CP 0-13 (the simple one-notion questions),
    CE1 14-23 and CE2 24-33 (demanding questions to come; Glums chose on cards, her level and objects kept); geography
    CP 0-9, then CE1 10-15 and CE2 16-21 (assumed: the content marks CE1-CE2 together). Above the last range: CE2 expert. */
-const CLASS_RANGES={maths:[['CP',0,23],['CE1',24,39],['CE2',40,51]],science:[['CP',0,13],['CE1',14,23],['CE2',24,33]],geo:[['CP',0,9],['CE1',10,19],['CE2',20,29]],
+const CLASS_RANGES={maths:[['CP',0,23],['CE1',24,39],['CE2',40,51]],science:[['CP',0,13],['CE1',14,23],['CE2',24,33]],histoire:[['CP',0,13],['CE1',14,23],['CE2',24,33]],orthographe:[['CP',0,13],['CE1',14,23],['CE2',24,33]],grammaire:[['CE1',0,9],['CE2',10,19]],geo:[['CP',0,9],['CE1',10,19],['CE2',20,29]],
  dictee:['CP','CE1','CE2'].map(k=>{const ls=NLADDER.map((r,i)=>dBand(r)===k?i:-1).filter(i=>i>=0);return [k,ls[0],ls[ls.length-1]]}),
  // 4.100 (backlog CON-10): Lecture, per language, on each country's official programme. A 4th entry [a,b] gives the
  // first levels of « avancé » and « expert » when the thirds would not follow the programme.
@@ -73,8 +73,8 @@ function progress(only,onlyLang){only=CATS[only]?only:null;onlyLang=langCat(only
   if(c==='dictee')html+=compTable(compRow(tt('Écrire les nombres en lettres'),statOf(nKey(l)),tt("Les tests vont jusqu'à {n}",{n:nRange(L,l)[1].toLocaleString(UI_LOC)})));
   if(c==='geo'){html+=compTable([...new Set(geoAll().map(x=>x.kind))].map(k=>{const kl=kindLevels(k),open=kl.filter(i=>i<=L).length;
    return compRow(GKIND[k][0]+(isBonusKind(k)?' '+tt('(bonus, hors programme)'):''),statOf(gKey(k)),open?(open>1?tt('{n} niveaux sur {all} abordés',{n:open,all:kl.length}):tt('{n} niveau sur {all} abordé',{n:open,all:kl.length})):tt('Pas encore abordé dans les tests'))}).join(''))}
-  if(c==='science'){html+=compTable(sThemes().map(t=>{const lv=sLevels(t.id),open=lv.filter(x=>x<=L).length;
-   return compRow(t.title,statOf(sKey(t.id)),pl(open,tt('{n} niveau sur {all} abordé',{n:open,all:lv.length}),tt('{n} niveaux sur {all} abordés',{n:open,all:lv.length})))}).join(''))}
+  if(QCM_CATS.includes(c)){html+=compTable(sThemes(c).map(t=>{const lv=sLevels(t.id,c),open=lv.filter(x=>x<=L).length;
+   return compRow(t.title,statOf(sKey(t.id,c)),pl(open,tt('{n} niveau sur {all} abordé',{n:open,all:lv.length}),tt('{n} niveaux sur {all} abordés',{n:open,all:lv.length})))}).join(''))}
   html+=`<p class="sub2">${tt('Erreurs récentes')}</p>${errorsSection(c,only?20:8,l?langTitle(l):'')}`;
   if(only)html+=`<div class="row"><button class="btn" data-go="#suivi">${tt('Tout le suivi')}</button></div>`;
   html+='</div></details>'}
@@ -141,3 +141,72 @@ function sendHomework(){header(tt('Envoyer des devoirs'),'#');
    beep(true);$('memo').value='';draw();$('fb').innerHTML=`<div class="say ok">${tt('Envoyé !')}</div><div class="heard">${pl(sent,tt('{n} photo dans la boîte des devoirs. Dis à Claude « traite les devoirs ».',{n:sent}),tt('{n} photos dans la boîte des devoirs. Dis à Claude « traite les devoirs ».',{n:sent}))}</div>`}
   catch(e){draw();$('fb').innerHTML=`<div class="say no">${sent?(sent>1?tt('{n} sur {all} envoyées',{n:sent,all:total}):tt('{n} sur {all} envoyée',{n:sent,all:total})):tt('Pas envoyé')}</div><div class="heard">${esc(e.message==='image'?tt("Une photo n'a pas pu être lue."):e.message||tt('Vérifie la connexion.'))} ${tt('Les photos restantes sont gardées : appuie de nouveau sur Envoyer.')}</div>`}}}
 
+
+/* ---------- porte parentale (backlog PAR-04, 2026-12-21) ---------- */
+/* Before the Espace parents opens, and before any parents' page (address typed or link followed), an adult answers a
+   multiplication written in words: 12 to 19 times 6 to 9 (72 to 171), out of reach of a 6 to 8 year old, typed with the
+   keypad. It is the « adult-level task » Apple asks for in its Kids category. Answered once, it stays open 15 minutes in
+   this tab (sessionStorage, never synced), so a parent going through several pages answers once. Wrong answer: another
+   question. The question is never read aloud. */
+const PGATE_K='mm.pgate',PGATE_T=15*60e3;
+const PARENT_PAGES=['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','admin'];
+function pgateOk(){try{return Date.now()-(+sessionStorage.getItem(PGATE_K)||0)<PGATE_T}catch(e){return false}}
+function pgateAsk(then,cancel){
+ if(pgateOk())return then();
+ const old=$('pgate');if(old)old.remove();
+ const lang={fr:'fr-FR',en:'en-GB',zh:'zh-CN'}[UIL]||'fr-FR';
+ const word=n=>{try{return NumWords.say(n,lang)}catch(e){return String(n)}};
+ let a,b;
+ const box=document.createElement('div');box.id='pgate';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','pgateh');
+ const ask=()=>{a=12+Math.floor(Math.random()*8);b=6+Math.floor(Math.random()*4);
+  box.querySelector('.pgq').textContent=tt('Combien font {a} fois {b} ?',{a:word(a),b:word(b)});
+  const i=box.querySelector('input');i.value='';i.focus()};
+ box.innerHTML=`<form class="pgcard" novalidate><h2 id="pgateh">🔒 ${tt('Réservé aux parents')}</h2>
+  <p class="pgsub">${tt('Pour continuer, un adulte répond à cette question :')}</p>
+  <p class="pgq"></p>
+  <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" aria-label="${tt('Réponse en chiffres')}">
+  <p class="pgmsg" aria-live="polite"></p>
+  <div class="pgbtns"><button type="button" class="btn" data-pg="no">${tt('Annuler')}</button><button type="submit" class="btn main">${tt('Valider')}</button></div></form>`;
+ document.body.appendChild(box);
+ const close=()=>{box.remove();document.removeEventListener('keydown',onKey)},
+  onKey=e=>{if(e.key==='Escape'){close();cancel&&cancel()}};
+ document.addEventListener('keydown',onKey);
+ box.querySelector('[data-pg=no]').onclick=()=>{close();cancel&&cancel()};
+ box.querySelector('form').onsubmit=e=>{e.preventDefault();const v=+box.querySelector('input').value.replace(/\D/g,'');
+  if(v===a*b){try{sessionStorage.setItem(PGATE_K,String(Date.now()))}catch(e){}close();then();return}
+  const f=box.querySelector('.pgcard');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');
+  box.querySelector('.pgmsg').textContent=tt('Ce n\'est pas ça. Voici une autre question.');ask()};
+ ask()}
+// the Espace parents on the home page: opening it goes through the gate (closing never does)
+function pgateDetails(d){if(!d)return;const s=d.querySelector('summary');if(!s)return;
+ s.addEventListener('click',e=>{if(d.open||pgateOk())return;e.preventDefault();pgateAsk(()=>{d.open=true})})}
+/* ---------- résumé de la semaine (backlog PAR-03, 2026-12-21) ---------- */
+/* Under the 3 numbers of « Ces 7 derniers jours »: what was learned (monsters beaten, level before and after, the
+   themes those levels opened), the most practised themes, and the one point to work on: the theme with the lowest
+   success rate this week among those with at least 8 answers this week, if it is under 70 %. Everything comes from the
+   per-day counts already kept for each theme (statOf(key).hist), Tests and exercises together. Lecture has no theme
+   counts: it only shows in « Appris cette semaine ». Function declarations only: the home page draws before this file runs. */
+function digThemes(cats){const out=[];
+ if(cats.includes('maths')){const seen=new Set();exList().forEach(e=>{if(seen.has(e.type))return;seen.add(e.type);out.push({c:'maths',title:e.title,key:mKey(e.type),first:firstLevel(e.type)})})}
+ if(cats.includes('geo'))[...new Set(geoAll().map(x=>x.kind))].forEach(k=>out.push({c:'geo',title:GKIND[k]?GKIND[k][0]:k,key:gKey(k),first:Math.min(...kindLevels(k))}));
+ if(cats.includes('science'))sThemes().forEach(t=>out.push({c:'science',title:t.title,key:sKey(t.id),first:(sLevels(t.id)[0]??0)}));
+ if(cats.includes('dictee'))catLangs('dictee').forEach(l=>out.push({c:'dictee',lang:l,title:tt('Nombres en lettres')+(l?' '+LANGS[l].flag:''),key:nKey(l)}));
+ return out}
+function weekDigest(cats,from,T){
+ const unit=(c,l)=>`${CATS[c].icon} ${esc(CATS[c].name)}${l?' '+LANGS[l].flag:''}`;
+ // learned: per subject (per language for the dictation and Lecture), monsters beaten this week and what they opened
+ const th=digThemes(cats),learned=[];
+ cats.forEach(c=>catLangs(c).forEach(l=>{const w=T.filter(x=>x.a===c&&x.win&&(!l||x.lang===l)).length;if(!w)return;
+  const L=level(c,l),L0=Math.max(0,L-w),nw=th.filter(t=>t.c===c&&t.first!=null&&t.first>L0&&t.first<=L).map(t=>esc(t.title));
+  learned.push(`<li>${unit(c,l)} : ${pl(w,tt('{n} monstre battu',{n:w}),tt('{n} monstres battus',{n:w}))}, ${tt('niveau {a} → {b}',{a:L0,b:L})}${nw.length?`<br><small>${tt('Nouveau : {list}',{list:nw.slice(0,4).join(', ')+(nw.length>4?', '+tt('et {n} autres',{n:nw.length-4}):'')})}</small>`:''}</li>`)}));
+ // practised: answers and success per theme this week
+ const wk=th.map(t=>{const h=statOf(t.key).hist.filter(x=>x.id>=from);return {...t,n:h.reduce((a,x)=>a+x.t,0),ok:h.reduce((a,x)=>a+x.ok,0)}}).filter(t=>t.n>0);
+ const line=t=>`${CATS[t.c].icon} ${esc(t.title)} : ${pl(t.n,tt('{n} réponse',{n:t.n}),tt('{n} réponses',{n:t.n}))}, ${pct(t.ok/t.n).replace(' ','\u00a0')}`;
+ const most=[...wk].sort((a,b)=>b.n-a.n).slice(0,3);
+ const enough=wk.filter(t=>t.n>=8),low=enough.filter(t=>t.ok/t.n<.7).sort((a,b)=>a.ok/a.n-b.ok/b.n||b.n-a.n)[0];
+ const work=low?`<p>${line(low)}</p><button class="btn" data-go="#suivi/${low.c}${low.lang?'/'+low.lang:''}">📊 ${tt('Voir le suivi')}</button>`
+  :`<p>${enough.length?tt('Rien à signaler : tout ce qui a été travaillé cette semaine dépasse 70 % de réussite.'):tt('Pas encore assez de réponses cette semaine pour le dire.')}</p>`;
+ return `<div class="pdig">
+  <div><p class="psub">🎓 ${tt('Appris cette semaine')}</p>${learned.length?`<ul>${learned.join('')}</ul>`:`<p>${tt('Pas de monstre battu cette semaine.')}</p>`}</div>
+  <div><p class="psub">💪 ${tt('Le plus travaillé')}</p>${most.length?`<ul>${most.map(t=>`<li>${line(t)}</li>`).join('')}</ul>`:`<p>${tt('Rien cette semaine.')}</p>`}</div>
+  <div class="pdw${low?' low':''}"><p class="psub">🎯 ${tt('Point à travailler')}</p>${work}</div></div>`}

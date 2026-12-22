@@ -4,7 +4,13 @@ const MNAMES={
  maths:['Pluchon','Cubitou','Triangluche','Moinsor','Abakor','Calcubot','Divizor','Géomaure','Équatox','Roi Infinitus'],
  dictee:['Chuchoti','Bruitou','Perroquor','Bavardeau','Tambourin','Mégaphor','Écholoss','Cacophon','Vacarmus','Roi Brouhaha'],
  geo:['Champinou','Champignator','Cactoufou','Cactor','Rocaille','Cristalor','Pieuvrocéan','Kraknor','Volcanor','Titan Tellurique'],
- science:['Microbou','Bactérix','Moustikor','Scarabor','Plantivore','Gobemouche','Tornadou','Orageor','Planétor','Roi Cosmos']};
+ science:['Microbou','Bactérix','Moustikor','Scarabor','Plantivore','Gobemouche','Tornadou','Orageor','Planétor','Roi Cosmos'],
+ // Histoire (backlog CON-09): from the dust of the caves to the castle; their drawings are AI art (newlook.js), maths shapes as fallback
+ histoire:['Poussiérou','Fossilou','Grottin','Bifaçor','Sablichrone','Aqueducor','Druidou','Heaumor','Trébuchor','Titan des Âges'],
+ // Orthographe (backlog CON-07): the monsters of spelling mistakes, ink blots and erasers; AI art later, maths shapes as fallback
+ orthographe:['Tachou','Ratourou','Gommitou','Bavurix','Fautor','Accentrix','Majuscor','Ponctuor','Dictionor','Roi Grimoire'],
+ // Grammaire (backlog CON-44): the monsters that mix up sentences; AI art later, maths shapes as fallback
+ grammaire:['Phrasou','Pointigrou','Sujetou','Verbinou','Pronomix','Adjectou','Accordix','Négator','Tempstor','Roi Syntaxe']};
 // Dictation: a family per language, the same noise makers dressed differently, with names in their own language.
 const DNAMES={fr:MNAMES.dictee,
  en:['Whispy','Rumbles','Parrotron','Chatterbox','Drummle','Megaphonz','Echozilla','Cacophonix','Clamorus','King Hullabaloo'],

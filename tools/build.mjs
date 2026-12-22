@@ -11,6 +11,10 @@
 //
 //   node tools/build.mjs           réécrit index.html
 //   node tools/build.mjs --check   échoue si index.html ne correspond pas à ses sources (vérification automatique)
+//   node tools/build.mjs --vente   version commercialisée (backlog PAR-18) : les lignes « @@include-admin <chemin> »
+//                                  sont sautées, la page Admin (et son lien du pied de page) n'existe donc pas.
+//                                  Sans --vente, elles sont incluses comme un @@include. La vérification automatique
+//                                  compare avec la version de la famille : une version vente publiée ici la fait échouer.
 //
 // On ne modifie jamais index.html à la main : on modifie src/, puis on lance node tools/build.mjs.
 // En cas de conflit git sur index.html, on garde n'importe quelle version et on relance la fabrication.
@@ -21,13 +25,16 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(root, 'src');
 const fail = m => { console.error('build: ' + m); process.exit(1); };
+const VENTE = process.argv.includes('--vente');
 
 const lines = readFileSync(join(src, 'index.html'), 'utf8').split('\n');
 const used = new Set();
 let out = '';
 lines.forEach((line, i) => {
-  const m = /^@@include (\S+)$/.exec(line);
+  const m = /^@@include(-admin)? (\S+)$/.exec(line);
   if (!m) { out += line + (i < lines.length - 1 ? '\n' : ''); return; }
+  if (m[1] && VENTE) { if (!existsSync(join(src, m[2]))) fail(`src/index.html ligne ${i + 1} : src/${m[2]} n'existe pas.`); used.add(m[2]); return; }
+  m[1] = m[2];
   const f = join(src, m[1]);
   if (!existsSync(f)) fail(`src/index.html ligne ${i + 1} : src/${m[1]} n'existe pas.`);
   if (used.has(m[1])) fail(`src/${m[1]} est inclus deux fois.`);
