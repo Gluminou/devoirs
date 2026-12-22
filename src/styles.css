@@ -1472,3 +1472,14 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 
 /* PAR-36: the first adventure, Espace parents */
 .pfirst{margin-bottom:10px}.pfirst .pdig small{display:block;margin-top:4px}
+/* JEU-59: Frise express (Histoire mini-game) */
+.frise .frcards{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px 0}
+.frcard{width:clamp(110px,26vw,150px);min-height:120px;border:0;border-radius:18px;background:var(--paper);box-shadow:0 3px 0 rgba(43,30,63,.15);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;font:inherit;color:var(--ink)}
+.frcard .fremo{font-size:46px;line-height:1}.frcard .fremo img{width:56px;height:56px}.frcard .frtx{font-size:14px;font-weight:700;text-align:center}
+.frcard.frok{opacity:.35}.frcard.frhint{box-shadow:0 0 0 4px rgba(255,200,60,.9)}
+.frcard.frno{animation:frshake .4s}@keyframes frshake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.frline{display:flex;align-items:center;gap:8px;margin-top:6px}.frline>span{font-size:12px;font-weight:700;color:var(--muted);max-width:70px;text-align:center}
+.frslots{flex:1;display:flex;justify-content:space-around;align-items:center;height:64px;border-bottom:4px solid var(--ink);position:relative}
+.frslot{width:52px;height:52px;border-radius:50%;border:3px dashed var(--muted);display:flex;align-items:center;justify-content:center;font-size:30px;background:var(--bg)}
+.frslot.on{border-style:solid;border-color:var(--ink);animation:fpop .3s}.frslot img{width:36px;height:36px}
+@keyframes fpop{0%{transform:scale(.4)}100%{transform:scale(1)}}
