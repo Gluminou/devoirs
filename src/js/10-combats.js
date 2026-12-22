@@ -177,7 +177,7 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
  // and Gribouille cheers her on; won, he sends her to wear her present, as after a trial fight.
  const first=ftuePicking();if(win||!first)ftueFirstFightDone();
  if(b)runClear(cat,lang); // the Test is over: the next one is a new one
- const before=wins(cat);if(win)store.set(lvlKey(cat,lang),L+1);const cd=!win&&b?cdStart(b):null;const after=wins(cat);let rw=after>before?rewardOf(cat,after):null;
+ const before=wins(cat);if(win)store.set(lvlKey(cat,lang),L+1);const cd=!win&&b?cdStart(b):null;const after=wins(cat);if(after>before)earlyMini(cat,after);let rw=after>before?rewardOf(cat,after):null;
  const allWon=win&&after>before&&!rw&&!first; // CON-03: a victory after the last unlock of the subject
  if(after>before)store.set('devoirs.seen.'+cat,after); // the last victory whose unlock she has seen
  const dips=win&&b?diplomaWin(cat,lang,L):[]; // 4.105 (JEU-04): the grand boss of a class gives its diploma, after the unlock

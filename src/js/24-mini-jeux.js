@@ -33,6 +33,17 @@ const MINI_STAR=`<img class="mstar" src="art/lw/2b50.webp" alt="" draggable="fal
 const miniGuide=say=>`<div class="minihead"><img class="mguide" src="${GUIDE.img('point')}" alt="" draggable="false"><p class="minirule">${esc(say)}</p></div>`;
 const miniBest=id=>+store.get('devoirs.mini.'+id+'.best',0)||0;
 // which games she has: the ladder step 'M0' won in that subject (12th victory, Glums' card)
+// JEU-57 (Glums 22/12, FTUE redesign for new customers): the first mini-game comes early, at the 4th victory counted
+// over all subjects, instead of the 12th victory of one subject. Only on a profile made by the first launch (never
+// Chloé's), only once, and only in a subject that has a game (otherwise it waits for the next victory in one that has).
+// The game of that subject moves to this victory: its ladder is pinned (devoirs.got.<cat>) to what she already won,
+// then M0; what came after moves one victory later, up to the 12th, where the game was. Nothing is lost or given twice.
+const EARLY_MINI=4;
+function earlyMini(cat,v){const f=store.get('devoirs.ftue',null);if(!f||!f.place||store.get('devoirs.minifirst',null)||!MINI[cat]||!isShown(cat))return false;
+ if(MINI_CATS.some(c=>miniHave(c)))return false;
+ const tot=Object.keys(CATS).reduce((a,c)=>a+wins(c),0);if(tot<EARLY_MINI)return false;
+ const l=ladderOf(cat),m=l.indexOf('M0');if(m<0||m<=v-1)return false;
+ store.set('devoirs.got.'+cat,[...l.slice(0,v-1),'M0']);store.set('devoirs.minifirst',cat);track('minijeu_tot',{c:cat,n:tot});return true}
 function miniHave(cat){return !!MINI[cat]&&isShown(cat)&&ladderOf(cat).slice(0,wins(cat)).some(e=>e[0]==='M')}
 // JEU-48 (Glums 22/12, his photo): a game's box on three lines, the name, the subject with its icon, the level and the record
 function miniScreen(which){const cats=Object.keys(MINI).filter(c=>isShown(c));
