@@ -137,6 +137,8 @@ if (!only || only === 'lecture') for (const lang of ['fr-FR', 'en-GB', 'zh-CN'])
     await set({ [`devoirs.lect.${lang}.${id}`]: 12 });
     await open('#lecture/exercice/' + encodeURIComponent(lang + '|' + id), `Lecture ${lang} « ${id} »`); await play(`Lecture ${lang} « ${id} »`); played.push(`lecture ${lang} ${id}`);
   }
+  // the English and Chinese Lecture end before level 20 (JEU-60: no Test past the end of the last class)
+  if (lang !== 'fr-FR') await set({ ['devoirs.lvl.lecture.' + lang]: 3, 'devoirs.grade': 'CE2' });
   await fight('#lecture/test/' + lang, `Test de Lecture ${lang}`); played.push(`test lecture ${lang}`);
 }
 // Maths: every theme the page knows, then Tests at a few levels
