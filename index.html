@@ -1149,39 +1149,60 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .minipic{font-size:clamp(90px,26vw,150px);line-height:1}
 .gbpic .minipic{font-size:clamp(56px,14vw,84px)}
 /* Backlog JEU-16 (Glums' choice E, 2026-12-21): the home page. Her character big and still in the middle, two tabs,
-   pages that slide sideways (scroll snap), a big round yellow arrow that nudges and page dots under them. */
+   pages that slide sideways, a small round yellow arrow that nudges and page dots under them. */
 .hhero{text-align:center}
-.hhero .hello{text-align:left}
+.hgreet .hello{text-align:left}
 .hhero .moihero{display:block;margin:0 auto;width:min(100%,520px)}
 .hhero .moihero .mhav.mascot{width:100%}
 .hpanel{min-width:0}
 .htabs{display:flex;gap:8px;margin:4px 0 12px}
-.htabs button{flex:1;border:0;border-radius:18px;padding:10px 6px;min-height:48px;font-family:var(--display);font-weight:600;font-size:18px;background:#eef0f6;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
-.htabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.htabs button{flex:1;border:0;border-radius:18px;padding:10px 6px;min-height:48px;font-family:var(--display);font-weight:600;font-size:18px;background:var(--paper);color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.htabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)} /* JEU-17: readable on the dark themes too */
 .htabs .ti{font-size:22px}
-.htrack{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
-.htrack::-webkit-scrollbar{display:none}
-.hpage{flex:0 0 100%;scroll-snap-align:start;min-width:0;padding:2px 0 6px}
+.htrack{overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.hrail{--pg:0;--dx:0px;display:flex;gap:14px;height:100%;transform:translate3d(calc(var(--pg) * (-100% - 14px) + var(--dx)),0,0);transition:transform .2s cubic-bezier(.2,.8,.3,1);will-change:transform}
+.hrail.now{transition:none}
+.hpage{flex:0 0 100%;min-width:0;padding:2px 0 6px}
 .hp3,.hdots span.d3{display:none}
 .hpage .tiles.acts{grid-template-columns:repeat(3,minmax(0,1fr))}
 .hpage .tiles.acts .tile{min-height:112px;padding:16px 14px;gap:6px;justify-content:flex-start}
 .hpage .tiles.coll{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;margin-top:0} /* ART-11: every tile the same size */
-.hnav{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:12px}
-.hgo{width:72px;height:72px;border-radius:50%;border:4px solid #2A2340;background:#FDE047;box-shadow:0 5px 0 #2A2340;display:grid;place-items:center;padding:0;cursor:pointer}
-.hgo svg{width:44px;height:44px}.hgo.l svg{transform:scaleX(-1)}
-.hgo.r{animation:hnudge 1.4s ease-in-out infinite}
+/* JEU-21 (Glums 2026-12-22): the arrows stay well below the tiles in size; 48 px to touch, 38 px to see */
+.hnav{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:4px}
+.hgo{width:48px;height:48px;border:0;background:none;display:grid;place-items:center;padding:0;cursor:pointer}
+.hgo svg{box-sizing:border-box;width:38px;height:38px;padding:6px;border-radius:50%;border:2.5px solid #2A2340;background:#FDE047;box-shadow:0 2px 0 #2A2340}
+.hgo.l svg{transform:scaleX(-1)}
+.hgo.r{animation:hnudge 1.8s ease-in-out infinite}
 .hgo.off{visibility:hidden;animation:none}
-.hgo:active{transform:translateY(3px);box-shadow:0 2px 0 #2A2340}
-@keyframes hnudge{0%,60%,100%{transform:translateX(0)}30%{transform:translateX(8px)}}
-@media (prefers-reduced-motion:reduce){.hgo.r{animation:none}}
-.hdots{display:flex;justify-content:center;gap:8px}
-.hdots span{width:14px;height:14px;border-radius:50%;background:#cfd3e0;transition:width .2s}.hdots span.on{background:var(--ink);width:34px;border-radius:8px}
-@media (orientation:landscape) and (min-width:900px){.hwrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:20px;align-items:center}
- .hpage .tiles.coll{grid-template-columns:repeat(3,minmax(0,1fr))}.hpage .tiles.acts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hgo:active svg{box-shadow:none;translate:0 2px}
+@keyframes hnudge{0%,60%,100%{transform:translateX(0)}30%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.hgo.r{animation:none}.hrail{transition:none}}
+.hdots{display:flex;justify-content:center;gap:6px}
+.hdots span{width:9px;height:9px;border-radius:9px;background:var(--muted);opacity:.4;transition:width .2s}.hdots span.on{background:var(--ink);opacity:1;width:22px}
+@media (min-width:601px){.hpage:not(.hp3){display:grid}.hpage .tiles.acts{grid-auto-rows:minmax(112px,1fr)}}
+/* upright iPad: with a theme she gives up a little height (never under 470 px wide) so that the arrow clears the ground */
+@media (min-width:601px) and (orientation:portrait){.hhero .moihero{width:min(100%,520px,max(470px,calc((100svh - env(safe-area-inset-top,0px) - var(--band-h) - var(--ground-h) - 560px) * 1.0667)))}
+ .hpage .tiles.acts:has(>.tile:nth-child(7)){grid-auto-rows:minmax(90px,1fr)}.hpage .tiles.acts:has(>.tile:nth-child(7)) .tile{min-height:90px;padding:8px 14px;gap:2px;justify-content:center}.hpage .tiles.acts:has(>.tile:nth-child(7)) .tile .ic{font-size:44px}}
+/* JEU-20 (Glums 2026-12-22): on its side, the iPad's home takes the whole width: the greeting on the title's line, her
+   character as big as upright (as wide as half the page, never taller than the screen), the tiles as tall as her */
+@media (orientation:landscape) and (min-width:900px){
+ .wrap:has(.hwrap){max-width:1400px}
+ /* --hav: the height left for this block, so that the arrow stays above the theme's ground; --row: one activity tile */
+ .hwrap{--hav:calc(100svh - env(safe-area-inset-top,0px) - var(--band-h) - var(--ground-h) - 98px);--row:clamp(88px,calc((var(--hav) - 150px) / 3),170px);
+  display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);column-gap:20px;align-items:stretch}
+ .hwrap:has(.acts>.tile:nth-child(7)){--row:clamp(88px,calc((var(--hav) - 164px) / 4),170px)}
+ .hgreet{grid-column:2;margin-top:-66px;min-height:66px;padding-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+ .hgreet .hello,.hgreet .famchg{margin:0}body:has(#chrono:not([hidden])) .hgreet{padding-right:72px}
+ .hhero{grid-column:1;display:grid;align-items:center}
+ .hhero .moihero{width:min(100%,calc(var(--hav) * 1.0667))}
+ .hpanel{grid-column:2;display:flex;flex-direction:column}.htrack{flex:1;display:grid}
+ .hpage .tiles.acts{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(88px,var(--row))}
+ .hpage .tiles.coll{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .hpage .tiles.acts .tile{justify-content:center;min-height:88px}.hpage .tiles.acts:not(:has(>.tile:nth-child(7))) .tile .ic{font-size:64px}}
 @media (max-width:600px){.hhero .moihero{width:min(100%,235px)}.hp3{display:block}.hdots span.d3{display:block}
  .hp2 .tiles.coll .tile:nth-child(n+5),.hp3 .tiles.coll .tile:nth-child(-n+4){display:none}
  .hpage .tiles.acts,.hpage .tiles.coll{grid-template-columns:repeat(2,minmax(0,1fr))}.hpage .tiles.acts .tile{min-height:80px}
- .htabs button{font-size:15px}.hgo{width:60px;height:60px}.hgo svg{width:36px;height:36px}}
+ .htabs button{font-size:15px}}
 /* 4.112: seven or eight subjects on a phone: the activity tiles get flatter (icon beside the name) so the page still fits */
 @media (max-width:600px){.hpage .tiles.acts:has(>.tile:nth-child(7)){gap:10px}
  .hpage .tiles.acts:has(>.tile:nth-child(7)) .tile{min-height:62px;flex-direction:row;align-items:center;justify-content:flex-start;padding:10px 12px;gap:8px}
@@ -4879,9 +4900,12 @@ function lastUnlocks(cats,kinds){const T=store.get(TKEY,[]),out=[];
 // Every home box keeps its title on one line and its text on one line, all boxes with the same sizes (Glums):
 // start big and go down a pixel at a time until nothing is cut.
 function fitHome(){const v=view(),T=[...v.querySelectorAll('.tiles.acts .tile b,.tiles.coll .tile b')],S=[...v.querySelectorAll('.tiles.acts .tile small,.tiles.coll .tile small')];if(!T.length)return;
- const fit=(els,k,max,min)=>{let z=max;v.style.setProperty(k,z+'px');while(z>min&&els.some(e=>e.scrollWidth>e.clientWidth+.5))v.style.setProperty(k,(--z)+'px')};
+ const fit=(els,k,max,min)=>{let z=max;v.style.setProperty(k,z+'px');
+  // the first measure gives nearly the right size at once (each try lays the page out again: slow on an iPad)
+  const r=Math.min(1,...els.filter(e=>e.scrollWidth>e.clientWidth+.5).map(e=>e.clientWidth/e.scrollWidth));if(r<1)v.style.setProperty(k,(z=Math.max(min,Math.min(max-1,Math.floor(max*r)+1)))+'px');
+  while(z>min&&els.some(e=>e.scrollWidth>e.clientWidth+.5))v.style.setProperty(k,(--z)+'px')};
  fit(T,'--tb',26,12);fit(S,'--ts',17,10)}
-window.addEventListener('resize',()=>{clearTimeout(fitHome._t);fitHome._t=setTimeout(fitHome,120)});
+window.addEventListener('resize',()=>{clearTimeout(fitHome._t);fitHome._t=setTimeout(()=>{fitHome();if(homePages().length)homeTo(homePg,true)},120)});
 // Under her character, six tiles (Glums 4.45): Moi, Ma garde-robe, Mes familiers, Mon bestiaire, Mes thèmes,
 // Mes stickers, each with a few pictures of what she has; 3 columns on a large screen, 2 on a phone.
 function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),allP=cats.reduce((t,c)=>t+(PETS[c]||[]).length,0),nm=heroName(),made=!!store.get('devoirs.avatar',null);
@@ -4951,32 +4975,47 @@ function actTiles(noTitle){const T=shown().map(k=>[k,...SECTIONS[k]]);return `${
 /* Backlog JEU-16 (Glums' choice E, 2026-12-21): the greeting, then her character big and still in the middle (touching
    her opens Mon personnage), then two tabs « Mes activités » / « Mes trésors » over pages that slide sideways: the
    activities (3 columns on the iPad, 2 on a phone), then the eight collection tiles, all the same size (ART-11: 4
-   columns on the iPad; on a phone two pages of 4). Under the pages a big round yellow arrow that nudges, and dots.
+   columns on the iPad; on a phone two pages of 4). Under the pages a small round yellow arrow that nudges, and dots.
    In landscape, her character on the left and the pages on the right. The page she was on is kept while the app is
    open (back from the wardrobe, she is still on her treasures). Espace parents unchanged, at the bottom. */
 const HARROW='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18 H26 V8 L44 24 L26 40 V30 H8 Z" fill="#fff" stroke="#2A2340" stroke-width="4" stroke-linejoin="round"/></svg>';
 let homePg=0;
 // the pages actually shown (2 on a large screen, 3 on a phone) and a way to slide to one of them, for the guided tour
 const homePages=()=>[...view().querySelectorAll('.hpage')].filter(x=>x.offsetParent);
-function homeTo(i,instant){const tr=view().querySelector('.htrack');if(!tr)return;const P=homePages();i=Math.max(0,Math.min(P.length-1,i));homePg=i;
- tr.scrollTo({left:P[i]?P[i].offsetLeft-tr.offsetLeft:0,behavior:instant?'instant':'smooth'});homeMarks(i)}
+// JEU-22 (Glums 2026-12-22: « il y a du délai dans le passage des pages »): the pages are one strip moved by a CSS
+// transform, no longer a native scroll, whose snap was slow and lit the tab only once everything had stopped. The tab
+// and the dots change at once, the strip follows the finger and settles in 0.2 s (.hrail in styles.css).
+function homeTo(i,instant){const rl=view().querySelector('.hrail');if(!rl)return;const P=homePages();i=Math.max(0,Math.min(P.length-1,i));homePg=i;
+ rl.classList.toggle('now',!!instant);rl.style.setProperty('--pg',i);rl.style.setProperty('--dx','0px');P.forEach((p,k)=>{p.inert=k!==i});homeMarks(i)}
+// a sideways drag on the pages; an up and down one still scrolls the screen (touch-action:pan-y)
+function homeSwipe(tr){const rl=tr.querySelector('.hrail');let d=null,eat=false,wheelT=0;
+ tr.addEventListener('pointerdown',e=>{eat=false;if(e.isPrimary&&!e.button)d={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,on:false,dx:0}});
+ tr.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
+  if(!d.on){if(Math.abs(dx)<8||Math.abs(dx)<=Math.abs(dy))return;d.on=true;d.x+=Math.sign(dx)*8;tr.setPointerCapture(d.id);rl.classList.add('now')}
+  d.dx=e.clientX-d.x;const end=d.dx>0?homePg===0:homePg===homePages().length-1;rl.style.setProperty('--dx',(end?d.dx/4:d.dx)+'px')});
+ const up=e=>{if(!d||e.pointerId!==d.id)return;const {on,dx,t}=d;d=null;if(!on)return;eat=true;setTimeout(()=>{eat=false},50);
+  const far=Math.abs(dx)>tr.clientWidth*.25||(Math.abs(dx)>24&&Math.abs(dx)/Math.max(1,e.timeStamp-t)>.3);
+  homeTo(homePg+(e.type==='pointerup'&&far?(dx<0?1:-1):0))};
+ tr.addEventListener('pointerup',up);tr.addEventListener('pointercancel',up);
+ tr.addEventListener('click',e=>{if(eat){eat=false;e.preventDefault();e.stopPropagation()}},true); // the end of a drag is not a tap on a tile
+ tr.addEventListener('dragstart',e=>e.preventDefault());
+ tr.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();if(e.timeStamp-wheelT>400&&Math.abs(e.deltaX)>12)homeTo(homePg+Math.sign(e.deltaX));wheelT=e.timeStamp},{passive:false})}
 function homeMarks(i){const v=view(),n=homePages().length;v.querySelectorAll('.htabs button').forEach((b,k)=>b.setAttribute('aria-pressed',String((k===0)===(i===0))));
  v.querySelectorAll('.hdots span').forEach((d,k)=>d.classList.toggle('on',k===i));const r=v.querySelector('.hgo.r'),l=v.querySelector('.hgo.l');if(r)r.classList.toggle('off',i>=n-1);if(l)l.classList.toggle('off',i===0)}
 function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  if(ftuePicking())return homePick(); // first launch, backlog PAR-08: until her first fight, only the activities
  const made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||childName(),coll=collTiles();
- view().innerHTML=`<div class="hwrap"><div class="hhero">${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small></p>`:''}${famChip()}
- <button class="moihero" data-go="#perso" aria-label="${esc(nm||tt('Mon personnage'))}"><span class="mhav mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="0 10 160 150"')}</span></button></div>
+ view().innerHTML=`<div class="hwrap"><div class="hgreet">${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small></p>`:''}${famChip()}</div>
+ <div class="hhero"><button class="moihero" data-go="#perso" aria-label="${esc(nm||tt('Mon personnage'))}"><span class="mhav mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="0 10 160 150"')}</span></button></div>
  <div class="hpanel"><div class="htabs"><button data-pg="0"><span class="ti">⚔️</span>${tt('Mes activités')}</button><button data-pg="1"><span class="ti">🎒</span>${tt('Mes trésors')}</button></div>
-  <div class="htrack"><section class="hpage">${actTiles(true)}</section><section class="hpage hp2">${coll}</section><section class="hpage hp3">${coll}</section></div>
+  <div class="htrack"><div class="hrail"><section class="hpage">${actTiles(true)}</section><section class="hpage hp2">${coll}</section><section class="hpage hp3">${coll}</section></div></div>
   <div class="hnav"><button class="hgo l" aria-label="${tt('Page précédente')}">${HARROW}</button><div class="hdots"><span></span><span></span><span class="d3"></span></div><button class="hgo r" aria-label="${tt('Page suivante')}">${HARROW}</button></div></div></div>
  <details class="results adult" id="suivihome"${store.get(SUIVI_K(),false)&&pgateOk()?' open':''}><summary><h2>👨‍👩‍👧 ${tt('Espace parents')}</h2><span class="fold">▾</span></summary>
   ${parentsPanel()}</div></details>`;
  fitBoxes(view());fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
- {const v=view(),tr=v.querySelector('.htrack'),cur=()=>{const P=homePages(),x=tr.scrollLeft;let best=0;P.forEach((p,k)=>{if(Math.abs(p.offsetLeft-tr.offsetLeft-x)<Math.abs(P[best].offsetLeft-tr.offsetLeft-x))best=k});return best};
-  tr.addEventListener('scroll',()=>{clearTimeout(tr._t);tr._t=setTimeout(()=>{homePg=cur();homeMarks(homePg)},60)},{passive:true});
+ {const v=view();homeSwipe(v.querySelector('.htrack'));
   v.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{sfx('pop');homeTo(+b.dataset.pg)});
-  v.querySelector('.hgo.r').onclick=()=>{sfx('pop');homeTo(cur()+1)};v.querySelector('.hgo.l').onclick=()=>{sfx('pop');homeTo(cur()-1)};
+  v.querySelector('.hgo.r').onclick=()=>{sfx('pop');homeTo(homePg+1)};v.querySelector('.hgo.l').onclick=()=>{sfx('pop');homeTo(homePg-1)};
   homeTo(Math.min(homePg,homePages().length-1),true)}
  view().querySelectorAll('[data-wake]').forEach(b=>b.onclick=()=>{store.set(b.dataset.wake,null);home()});
  view().querySelectorAll('[data-psort]').forEach(b=>b.onclick=()=>{store.set('devoirs-local.psort',b.dataset.psort);home()});
