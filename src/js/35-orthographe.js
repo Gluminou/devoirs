@@ -6,8 +6,7 @@
      English and Mandarin keep those of the dictation (their family, with its hat and its colour).
    - Presents: the first monster of a level beaten, in any language, gives the present of Orthographe (wins = the highest
      level). With 2 languages or more, once that level is beaten in ALL of them, a bonus: a present of the old
-     dictation (LADDER_BON), one per victory at most, never taken back. devoirs.bonus = the bonuses won, devoirs.bonusat =
-     the level already paid.
+     dictation (LADDER_BON), one per victory at most, never taken back. devoirs.bonus = the bonuses won.
    - CATS.dictee stays for these presents only (« Bonus des langues »): it is not a subject any more (SUBJECTS, SECTIONS).
    The keys devoirs.lvl.dictee.<lang> stay as they were: the numbers monsters she had beaten in French are still hers
    (album, bestiary). Function declarations only: the home page draws before this file runs. */
@@ -26,15 +25,16 @@ function orthLang(th){const m=/^nombres-(fr|en|zh)$/.exec(String(th||''));if(m)r
 // ---- presents: the bonus of all the languages ----
 function lgBonusOn(){return isShown('orthographe')&&catLangs('orthographe').length>1}
 function lgBonusN(){return Math.max(0,Math.floor(+store.get('devoirs.bonus',0)||0))}
-// a language is done when its class is finished: it no longer holds the bonus back
-function orthDone(l){const L=level('orthographe',l);return L>classTop('orthographe',l)||L>=orthLevels(l)}
-// the level beaten in every chosen language
-function lgBonusLevel(){const ls=catLangs('orthographe');if(ls.length<2)return 0;const top=Math.max(...ls.map(l=>winsAt('orthographe',l)));
- return Math.min(...ls.map(l=>orthDone(l)?top:winsAt('orthographe',l)))}
-function lgBonusAt(){return Math.max(0,Math.floor(+store.get('devoirs.bonusat',0)||0))}
-// after a victory: the bonus it brings, as the number of the bonus (0: none)
-function lgBonusWin(cat){if(cat!=='orthographe'||!lgBonusOn()||lgBonusLevel()<=lgBonusAt()||lgBonusN()>=ladderOf('dictee').length)return 0;
- const n=lgBonusN()+1;store.set('devoirs.bonusat',lgBonusAt()+1);store.set('devoirs.bonus',n);track('bonus_langues',{n});return n}
+// how many monsters she can beat in a language, up to the end of her class there (those before her placement do not count)
+function lgCap(l){const o='orthographe';return Math.min(classTop(o,l)+1,orthLevels(l))-(level(o,l)-winsAt(o,l))}
+// the n-th monster beaten in every chosen language; a language without an n-th monster in her class does not hold it back
+function lgAll(n){return catLangs('orthographe').every(l=>winsAt('orthographe',l)>=n||lgCap(l)<n)}
+function lgTop(){return Math.max(0,...catLangs('orthographe').map(lgCap))}
+// how many of them she has: a victory that makes one more gives the bonus
+function lgBonusLevel(){if(!lgBonusOn())return 0;let t=0;for(let n=1,top=lgTop();n<=top;n++)if(lgAll(n))t++;return t}
+// after a victory (`was` = lgBonusLevel before it): the bonus it brings, as the number of the bonus (0: none)
+function lgBonusWin(cat,was){if(cat!=='orthographe'||!lgBonusOn()||lgBonusLevel()<=was||lgBonusN()>=ladderOf('dictee').length)return 0;
+ const n=lgBonusN()+1;store.set('devoirs.bonus',n);track('bonus_langues',{n});return n}
 // the subjects whose presents she can have: the subjects shown, and the bonus
 function hasGear(c){return c==='dictee'?isShown('orthographe')&&(lgBonusN()>0||lgBonusOn()):isShown(c)}
 // what is still to win there is shown under a padlock (not the bonus when only one language is left)
@@ -43,8 +43,8 @@ function gearWhen(c,n){return c==='dictee'?tt('bonus {n}',{n}):tt('monstre {n}',
 // where the next present of a subject is won (the bonus: in Orthographe)
 function gearGo(c){return c==='dictee'?'#orthographe/test':'#'+c+'/test'}
 // « Prochain bonus », with what is left: the languages done (✓) and the ones still to fight at that level
-function lgBonusLine(){if(!lgBonusOn()||lgBonusN()>=ladderOf('dictee').length)return '';const at=lgBonusAt()+1,ls=catLangs('orthographe');if(ls.every(orthDone))return '';
- return `<p class="bonusline"><span class="bic">🏅</span> <span>${pl(at,tt('Cadeau bonus : bats {n} monstre dans chaque langue !',{n:at}),tt('Cadeau bonus : bats {n} monstres dans chaque langue !',{n:at}))}</span> ${ls.map(l=>{const w=winsAt('orthographe',l),ok=w>=at||orthDone(l);
+function lgBonusLine(){if(!lgBonusOn()||lgBonusN()>=ladderOf('dictee').length)return '';const top=lgTop();let at=1;while(at<=top&&lgAll(at))at++;if(at>top)return '';
+ return `<p class="bonusline"><span class="bic">🏅</span> <span>${pl(at,tt('Cadeau bonus : bats {n} monstre dans chaque langue !',{n:at}),tt('Cadeau bonus : bats {n} monstres dans chaque langue !',{n:at}))}</span> ${catLangs('orthographe').map(l=>{const w=winsAt('orthographe',l),ok=w>=at||lgCap(l)<at;
   return `<span class="bfl${ok?' ok':''}">${LANGS[l].flag} ${ok?'✓':w+' / '+at}</span>`}).join(' ')}</p>`}
 // how many monsters she has beaten in a subject, every language together (not the count of its presents)
 function beaten(cat){if(!langCat(cat))return wins(cat);
@@ -104,7 +104,6 @@ function orthMigrate(){if(orthFused())return false;
  // the presents
  store.set('devoirs.bonus',sum);store.set('devoirs.fusion',1);
  const now=ladderOf('dictee').slice(0,sum);if(had.join()!==now.join())store.set('devoirs.got.dictee',had);
- store.set('devoirs.bonusat',lgBonusLevel());
  // the parents' choice of subjects, and the challenge of the day
  const s=store.get('devoirs.subjects',null);if(Array.isArray(s)&&s.includes('dictee'))store.set('devoirs.subjects',SUBJECTS.filter(k=>s.includes(k)||k===o));
  const m=store.get('devoirs.mission',null);if(m&&Array.isArray(m.list)&&m.list.some(x=>x&&x.c==='dictee')){m.list=m.list.map(x=>x&&x.c==='dictee'?{...x,c:o}:x);store.set('devoirs.mission',m)}

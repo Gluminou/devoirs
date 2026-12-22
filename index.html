@@ -4236,9 +4236,9 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
  // and Gribouille cheers her on; won, he sends her to wear her present, as after a trial fight.
  const first=ftuePicking();if(win||!first)ftueFirstFightDone();
  if(b)runClear(cat,lang); // the Test is over: the next one is a new one
- const before=wins(cat);if(win)store.set(lvlKey(cat,lang),L+1);const cd=!win&&b?cdStart(b):null;const after=wins(cat);if(after>before)earlyMini(cat,after);let rw=after>before?rewardOf(cat,after):null;
+ const before=wins(cat),bonWas=lgBonusLevel();if(win)store.set(lvlKey(cat,lang),L+1);const cd=!win&&b?cdStart(b):null;const after=wins(cat);if(after>before)earlyMini(cat,after);let rw=after>before?rewardOf(cat,after):null;
  // CON-73: the bonus of all the languages; alone it is the present of this victory, else it opens right after the first one
- const bon=win?lgBonusWin(cat):0,only=bon&&!rw&&after<=before;let rwCat=cat,rwV=after;if(only){rwCat='dictee';rwV=bon;rw=rewardOf(rwCat,rwV)}if(bon)store.set('devoirs.seen.dictee',bon);
+ const bon=win?lgBonusWin(cat,bonWas):0,only=bon&&!rw&&after<=before;let rwCat=cat,rwV=after;if(only){rwCat='dictee';rwV=bon;rw=rewardOf(rwCat,rwV)}if(bon)store.set('devoirs.seen.dictee',bon);
  const allWon=win&&after>before&&!rw&&!first; // CON-03: a victory after the last unlock of the subject
  if(after>before)store.set('devoirs.seen.'+cat,after); // the last victory whose unlock she has seen
  const dips=win&&b?diplomaWin(cat,lang,L):[]; // 4.105 (JEU-04): the grand boss of a class gives its diploma, after the unlock
@@ -5603,8 +5603,7 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
      English and Mandarin keep those of the dictation (their family, with its hat and its colour).
    - Presents: the first monster of a level beaten, in any language, gives the present of Orthographe (wins = the highest
      level). With 2 languages or more, once that level is beaten in ALL of them, a bonus: a present of the old
-     dictation (LADDER_BON), one per victory at most, never taken back. devoirs.bonus = the bonuses won, devoirs.bonusat =
-     the level already paid.
+     dictation (LADDER_BON), one per victory at most, never taken back. devoirs.bonus = the bonuses won.
    - CATS.dictee stays for these presents only (« Bonus des langues »): it is not a subject any more (SUBJECTS, SECTIONS).
    The keys devoirs.lvl.dictee.<lang> stay as they were: the numbers monsters she had beaten in French are still hers
    (album, bestiary). Function declarations only: the home page draws before this file runs. */
@@ -5623,15 +5622,16 @@ function orthLang(th){const m=/^nombres-(fr|en|zh)$/.exec(String(th||''));if(m)r
 // ---- presents: the bonus of all the languages ----
 function lgBonusOn(){return isShown('orthographe')&&catLangs('orthographe').length>1}
 function lgBonusN(){return Math.max(0,Math.floor(+store.get('devoirs.bonus',0)||0))}
-// a language is done when its class is finished: it no longer holds the bonus back
-function orthDone(l){const L=level('orthographe',l);return L>classTop('orthographe',l)||L>=orthLevels(l)}
-// the level beaten in every chosen language
-function lgBonusLevel(){const ls=catLangs('orthographe');if(ls.length<2)return 0;const top=Math.max(...ls.map(l=>winsAt('orthographe',l)));
- return Math.min(...ls.map(l=>orthDone(l)?top:winsAt('orthographe',l)))}
-function lgBonusAt(){return Math.max(0,Math.floor(+store.get('devoirs.bonusat',0)||0))}
-// after a victory: the bonus it brings, as the number of the bonus (0: none)
-function lgBonusWin(cat){if(cat!=='orthographe'||!lgBonusOn()||lgBonusLevel()<=lgBonusAt()||lgBonusN()>=ladderOf('dictee').length)return 0;
- const n=lgBonusN()+1;store.set('devoirs.bonusat',lgBonusAt()+1);store.set('devoirs.bonus',n);track('bonus_langues',{n});return n}
+// how many monsters she can beat in a language, up to the end of her class there (those before her placement do not count)
+function lgCap(l){const o='orthographe';return Math.min(classTop(o,l)+1,orthLevels(l))-(level(o,l)-winsAt(o,l))}
+// the n-th monster beaten in every chosen language; a language without an n-th monster in her class does not hold it back
+function lgAll(n){return catLangs('orthographe').every(l=>winsAt('orthographe',l)>=n||lgCap(l)<n)}
+function lgTop(){return Math.max(0,...catLangs('orthographe').map(lgCap))}
+// how many of them she has: a victory that makes one more gives the bonus
+function lgBonusLevel(){if(!lgBonusOn())return 0;let t=0;for(let n=1,top=lgTop();n<=top;n++)if(lgAll(n))t++;return t}
+// after a victory (`was` = lgBonusLevel before it): the bonus it brings, as the number of the bonus (0: none)
+function lgBonusWin(cat,was){if(cat!=='orthographe'||!lgBonusOn()||lgBonusLevel()<=was||lgBonusN()>=ladderOf('dictee').length)return 0;
+ const n=lgBonusN()+1;store.set('devoirs.bonus',n);track('bonus_langues',{n});return n}
 // the subjects whose presents she can have: the subjects shown, and the bonus
 function hasGear(c){return c==='dictee'?isShown('orthographe')&&(lgBonusN()>0||lgBonusOn()):isShown(c)}
 // what is still to win there is shown under a padlock (not the bonus when only one language is left)
@@ -5640,8 +5640,8 @@ function gearWhen(c,n){return c==='dictee'?tt('bonus {n}',{n}):tt('monstre {n}',
 // where the next present of a subject is won (the bonus: in Orthographe)
 function gearGo(c){return c==='dictee'?'#orthographe/test':'#'+c+'/test'}
 // « Prochain bonus », with what is left: the languages done (✓) and the ones still to fight at that level
-function lgBonusLine(){if(!lgBonusOn()||lgBonusN()>=ladderOf('dictee').length)return '';const at=lgBonusAt()+1,ls=catLangs('orthographe');if(ls.every(orthDone))return '';
- return `<p class="bonusline"><span class="bic">🏅</span> <span>${pl(at,tt('Cadeau bonus : bats {n} monstre dans chaque langue !',{n:at}),tt('Cadeau bonus : bats {n} monstres dans chaque langue !',{n:at}))}</span> ${ls.map(l=>{const w=winsAt('orthographe',l),ok=w>=at||orthDone(l);
+function lgBonusLine(){if(!lgBonusOn()||lgBonusN()>=ladderOf('dictee').length)return '';const top=lgTop();let at=1;while(at<=top&&lgAll(at))at++;if(at>top)return '';
+ return `<p class="bonusline"><span class="bic">🏅</span> <span>${pl(at,tt('Cadeau bonus : bats {n} monstre dans chaque langue !',{n:at}),tt('Cadeau bonus : bats {n} monstres dans chaque langue !',{n:at}))}</span> ${catLangs('orthographe').map(l=>{const w=winsAt('orthographe',l),ok=w>=at||lgCap(l)<at;
   return `<span class="bfl${ok?' ok':''}">${LANGS[l].flag} ${ok?'✓':w+' / '+at}</span>`}).join(' ')}</p>`}
 // how many monsters she has beaten in a subject, every language together (not the count of its presents)
 function beaten(cat){if(!langCat(cat))return wins(cat);
@@ -5701,7 +5701,6 @@ function orthMigrate(){if(orthFused())return false;
  // the presents
  store.set('devoirs.bonus',sum);store.set('devoirs.fusion',1);
  const now=ladderOf('dictee').slice(0,sum);if(had.join()!==now.join())store.set('devoirs.got.dictee',had);
- store.set('devoirs.bonusat',lgBonusLevel());
  // the parents' choice of subjects, and the challenge of the day
  const s=store.get('devoirs.subjects',null);if(Array.isArray(s)&&s.includes('dictee'))store.set('devoirs.subjects',SUBJECTS.filter(k=>s.includes(k)||k===o));
  const m=store.get('devoirs.mission',null);if(m&&Array.isArray(m.list)&&m.list.some(x=>x&&x.c==='dictee')){m.list=m.list.map(x=>x&&x.c==='dictee'?{...x,c:o}:x);store.set('devoirs.mission',m)}
@@ -6592,12 +6591,12 @@ function trialIntro(cat,lang){arenaStop();battle=null;header(CATS[cat].name,'#')
 function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();const {cat,lang}=T;
  // the last level answered right before two misses in a row
  let best=-1,miss=0;for(let k=0;k<T.levels.length&&k<T.log.length;k++){if(T.log[k]){best=T.levels[k];miss=0}else if(++miss>=2)break}
- ftueFirstFightDone();const L=Math.min(Math.max(0,best),stopTop(cat,lang)),w0=wins(cat); // JEU-60: never past the last monster of her class
+ ftueFirstFightDone();const L=Math.min(Math.max(0,best),stopTop(cat,lang)),w0=wins(cat),b0=lgBonusLevel(); // JEU-60: never past the last monster of her class
  store.set(lvlKey(cat,lang),L);store.set(placeKey(cat,lang),{L,d:today()});track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});
  const v=wins(cat);earlyMini(cat,v);
  // CON-73: the first fight in a second language of Orthographe gives no second first present, but the bonus once every
  // language has had its first fight
- const bon=lgBonusWin(cat),own=v>w0,rCat=own||!bon?cat:'dictee',rV=rCat===cat?v:bon,r=own||bon?rewardOf(rCat,rV):null;store.set('devoirs.seen.'+cat,v);if(bon&&!own)store.set('devoirs.seen.dictee',bon);sfx('victory');
+ const bon=lgBonusWin(cat,b0),own=v>w0,rCat=own||!bon?cat:'dictee',rV=rCat===cat?v:bon,r=own||bon?rewardOf(rCat,rV):null;store.set('devoirs.seen.'+cat,v);if(bon&&!own)store.set('devoirs.seen.dictee',bon);sfx('victory');
  // One thing after the other (Glums 4.45.3): the victory and Gribouille's sentence, with her as she was (the prize is
  // not on her yet); she opens her present herself; the reveal plays alone; then she wears it and Gribouille goes on.
  const mon=monsterName(L,cat,lang),t=!r?G_SAY.fight:ok*2>=n?G_SAY.trialEnd:G_SAY.trialTry,wearIt=r&&(r.kind==='item'||r.kind==='shoes'||r.kind==='robe');
