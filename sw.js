@@ -3,6 +3,9 @@
    - la page, les scripts, version.json… : le réseau d'abord, toujours (une nouvelle version arrive comme avant, sans
      attendre) ; sa copie n'est servie que si le réseau ne répond pas ;
    - les dessins et les voix (art/, voix/ avec ?v=…) : la copie d'abord si c'est la même version, sinon le réseau ;
+   - les dessins sans ?v= (icônes de l'accueil, dessins des mots, cadenas… ; backlog JEU-35 et JEU-37, 4.122) : la copie
+     tout de suite, puis une seule mise à jour en arrière-plan par ouverture de l'app. Avant, chaque affichage attendait
+     le réseau : sur l'iPad, les icônes arrivaient après le reste de la page ;
    - les données (api.github.com) ne passent pas par ici : la progression reste celle de sync.js ; les polices sont
      dans l'app (fonts/, 4.103) et gardées comme le reste.
    Chaque fichier est gardé une seule fois, sous son chemin sans ?…, avec l'adresse complète notée à côté.
@@ -29,9 +32,14 @@ async function ranged(resp, range) {
   return new Response(blob.slice(s, e + 1), { status: 206, headers: { 'Content-Range': `bytes ${s}-${e}/${n}`,
     'Content-Length': String(e - s + 1), 'Content-Type': resp.headers.get('Content-Type') || '', 'Accept-Ranges': 'bytes' } });
 }
-async function handle(e, fixed) {
+const fresh = new Set(); // the art without ?v= already checked on the network since this worker started
+async function handle(e, fixed, quick) {
   const req = e.request, cache = await caches.open(CACHE), key = keyOf(req), range = req.headers.get('range');
   if (fixed) { const hit = await cache.match(key); if (hit && hit.headers.get('x-sw-url') === req.url) return ranged(hit, range); }
+  if (quick) { const hit = await cache.match(key);
+    if (hit && hit.headers.get('x-sw-url') === req.url) {
+      if (!fresh.has(key)) { fresh.add(key); e.waitUntil(fetch(req).then(r => r.status === 200 && r.type !== 'opaque' ? keep(cache, req, r) : null).catch(() => {})); }
+      return ranged(hit, range); } }
   try {
     let r = await fetch(req);
     // GitHub Pages sends /devoirs to /devoirs/: a page must not be answered with a redirected response
@@ -58,6 +66,6 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys()
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const u = new URL(req.url); if (u.origin !== location.origin || !u.pathname.startsWith(SCOPE().pathname)) return;
-  const fixed = /\/(art|voix)\//.test(u.pathname) && u.searchParams.has('v');
-  e.respondWith(handle(e, fixed));
+  const art = /\/(art|voix)\//.test(u.pathname), fixed = art && u.searchParams.has('v');
+  e.respondWith(handle(e, fixed, art && !fixed));
 });

@@ -20,15 +20,18 @@ function frames(n,e){const f=[];for(let s=0;s<n;s+=10){const c=Math.min(10,n-s);
    Each question has a floor: 2 out of 3 are drawn above the theme's previous step (the new part), 1 out of 3 in the
    whole range, as review. The Test at level L mixes the open themes, with more questions where she makes mistakes;
    a theme mastered and left behind for 5 levels gives at most one question. */
-const MSTEPS={count:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100]],next:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[40,2000],[42,4000],[45,7000],[47,10000]],add:[[0,5],[1,10],[3,20],[6,30],[9,50],[17,100],[26,200],[31,400],[35,700],[38,1000],[41,2000],[45,4000],[48,7000],[49,10000]],prev:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[40,2000],[42,4000],[45,7000],[47,10000]],compare:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[40,2000],[42,4000],[45,7000],[47,10000]],formes:[[2,0]],sub:[[2,5],[4,10],[7,20],[11,30],[19,50],[24,100],[33,200],[37,400],[38,700],[39,1000],[44,2000],[48,4000],[50,7000],[51,10000]],comp:[[3,10],[17,20],[21,30],[22,50],[30,100]],double:[[3,5],[5,10],[16,50],[26,100],[35,500],[41,600]],dizaines:[[4,30],[6,59],[8,79],[9,99]],trou:[[5,10],[8,20],[16,30],[20,50],[28,100]],monnaie:[[5,5],[10,10],[18,15],[21,30],[22,50],[23,100]],droite:[[11,20]],soustrou:[[7,10],[18,20],[21,30],[29,50],[36,100]],probleme:[[7,10],[19,20],[20,30],[23,50],[28,100]],moitie:[[8,20],[18,100],[32,300],[36,1000],[43,1200]],heure:[[9,1],[25,2],[30,3],[42,4]],dizsup:[[10,30],[17,59],[20,100]],saut:[[10,20],[19,40],[22,60],[29,100]],saut10:[[11,100]],rendu:[[16,10],[26,15],[33,19]],centaines:[[24,200],[27,400],[31,700],[34,999],[40,2000],[42,4000],[45,7000],[47,9999]],mult:[[25,1],[27,2],[32,3],[35,4],[38,5],[40,6],[43,7],[46,8],[48,9]],longueur:[[13,0],[25,1],[34,2],[43,3]],cents:[[27,200],[31,400],[34,700],[37,1000],[42,2000]],partage:[[15,10],[28,20],[32,30],[37,50]],fraction:[[29,4],[33,10],[44,12]],masse:[[14,0],[30,1],[36,2],[46,3]],multpose:[[40,50],[44,99],[47,200],[49,500],[50,999]],division:[[41,3],[46,6],[49,9]],perimetre:[[45,10],[47,20],[50,40]],ordinal:[[12,10],[14,20]],reperage:[[12,1],[14,2]],solides:[[12,1]],paquets:[[13,1],[15,2]],donnees:[[13,1]],probleme2:[[15,30]],addpose:[[23,99]]};
+const MSTEPS={count:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100]],next:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[40,2000],[42,4000],[45,7000],[47,10000]],add:[[0,5],[1,10],[3,20],[6,30],[9,50],[17,100],[26,200],[31,400],[35,700],[38,1000],[41,2000],[45,4000],[48,7000],[49,10000]],prev:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[40,2000],[42,4000],[45,7000],[47,10000]],compare:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[40,2000],[42,4000],[45,7000],[47,10000]],formes:[[2,0]],sub:[[2,5],[4,10],[7,20],[11,30],[19,50],[24,100],[33,200],[37,400],[38,700],[39,1000],[44,2000],[48,4000],[50,7000],[51,10000]],comp:[[3,10],[17,20],[21,30],[22,50],[30,100]],double:[[3,5],[5,10],[16,50],[26,100],[35,500],[41,600]],dizaines:[[4,30],[6,59],[8,79],[9,99]],trou:[[5,10],[8,20],[16,30],[20,50],[28,100]],monnaie:[[5,5],[10,10],[18,15],[21,30],[22,50],[23,100]],droite:[[11,20]],soustrou:[[7,10],[18,20],[21,30],[29,50],[36,100]],probleme:[[7,10],[19,20],[20,30],[23,50],[28,100]],moitie:[[8,20],[18,100],[32,300],[36,1000],[43,1200]],heure:[[9,1],[25,2],[30,3],[42,4]],dizsup:[[10,30],[17,59],[20,100]],saut:[[10,20],[19,40],[22,60],[29,100]],saut10:[[11,100]],rendu:[[16,10],[26,15],[33,19]],centaines:[[24,200],[27,400],[31,700],[34,999],[40,2000],[42,4000],[45,7000],[47,9999]],mult:[[25,1],[27,2],[32,3],[35,4],[38,5],[40,6],[43,7],[46,8],[48,9]],longueur:[[13,0],[25,1],[34,2],[43,3]],cents:[[27,200],[31,400],[34,700],[37,1000],[42,2000]],partage:[[15,10],[28,20],[32,30],[37,50]],fraction:[[29,4],[33,10],[44,12]],masse:[[14,0],[30,1],[36,2],[46,3]],multpose:[[40,50],[44,99],[47,200],[49,500],[50,999]],division:[[41,3],[46,6],[49,9]],perimetre:[[45,10],[47,20],[50,40]],ordinal:[[12,10],[14,20]],reperage:[[12,1],[14,2]],solides:[[12,1]],paquets:[[13,1],[15,2]],donnees:[[13,1]],probleme2:[[15,30]],addpose:[[23,99]],
+ collection:[[1,10]],motifs:[[3,1],[17,2]],encadrer:[[6,59],[17,100]],horloge:[[10,1],[19,2]],mental:[[17,1],[18,2],[19,3]],bourses:[[18,20],[21,50]],metre:[[20,1]],quadrillage:[[21,1]],alignes:[[22,1]]};
 // 4.101 (backlog CON-11, Glums 21/12 : chaque langue suit le programme officiel de son pays). Same levels and the same
 // class ranges (CP 0-23 = Year 2 = 一年级, CE1 = Year 3 = 二年级, CE2 = Year 4 = 三年级); only the order of the themes
 // changes, still at most 3 new things per level and no range more than doubling. England (National Curriculum 2014):
 // time and fractions from Year 2, tables 2, 5, 10 then 3, 4, 8 (Year 3) then 6, 7, 9, 11, 12 (Year 4), written
 // multiplication and perimeter in Year 3, no decimetres. China (人教版): 整时 in grade 1, all the 口诀 tables (5, 2, 3, 4, 6,
 // 7, 8, 9) and 几时几分 in grade 2, numbers to 10 000 and 表内除法 at the end of grade 2, fractions and 吨 in grade 3.
+// CON-39 (一年级 上册): 位置 (上下, 前后, 左右) is its 2nd unit and 认识图形 (长方体, 正方体, 圆柱, 球) its 4th, so the
+// positions open at level 1 and the solids at level 3 (France: CE1, level 12); grids and robot paths stay out of grade 1.
 // French (Chloé) is unchanged. Some England Year 2 steps land early in the Year 3 levels: the 3-per-level rule wins.
-const MSTEPS_PAYS={en:{heure:[[4,1],[6,2],[25,3],[29,4]],fraction:[[9,4],[30,10],[38,12]],mult:[[23,1],[24,2],[25,3],[32,4],[34,5],[35,6],[41,7],[43,8],[45,9],[46,10],[48,11]],division:[[30,3],[40,6],[46,9]],longueur:[[13,0],[25,1],[39,2],[43,3]],masse:[[14,0],[27,1],[40,2],[46,3]],multpose:[[33,50],[39,99],[42,200],[44,500],[47,999]],perimetre:[[36,10],[44,20],[47,40]]},zh:{heure:[[9,1],[23,2],[25,3],[30,4]],mult:[[24,1],[25,2],[27,3],[29,4],[30,5],[32,6],[33,7],[34,8]],division:[[39,5],[40,8]],longueur:[[25,1],[36,2],[43,3]],masse:[[40,1],[42,2],[43,3]],fraction:[[42,4],[44,10],[47,12]],next:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],prev:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],compare:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],centaines:[[24,200],[27,400],[31,700],[34,999],[35,2000],[38,4000],[39,7000],[41,9999]]}};
+const MSTEPS_PAYS={en:{formes:[[2,0],[11,1]],solides:[[12,1],[15,2]],reperage:[[12,1],[14,2],[23,3]],donnees:[[13,1],[14,2],[16,3],[20,4],[22,5]],heure:[[4,1],[6,2],[25,3],[29,4]],fraction:[[9,4],[30,10],[38,12]],mult:[[23,1],[24,2],[25,3],[32,4],[34,5],[35,6],[41,7],[43,8],[45,9],[46,10],[48,11]],division:[[30,3],[40,6],[46,9]],longueur:[[13,0],[25,1],[39,2],[43,3]],masse:[[14,0],[27,1],[40,2],[46,3]],multpose:[[33,50],[39,99],[42,200],[44,500],[47,999]],perimetre:[[36,10],[44,20],[47,40]]},zh:{reperage:[[1,1]],solides:[[3,1]],heure:[[9,1],[23,2],[25,3],[30,4]],mult:[[24,1],[25,2],[27,3],[29,4],[30,5],[32,6],[33,7],[34,8]],division:[[39,5],[40,8]],longueur:[[25,1],[36,2],[43,3]],masse:[[40,1],[42,2],[43,3]],fraction:[[42,4],[44,10],[47,12]],next:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],prev:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],compare:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],centaines:[[24,200],[27,400],[31,700],[34,999],[35,2000],[38,4000],[39,7000],[41,9999]]}};
 Object.assign(MSTEPS,MSTEPS_PAYS[UIL]||{});
 // SON-03: above range 20 the word problems (probleme, probleme2) come from a fixed bank, the same on every device (seeded
 // by the range), so tools/voix.mjs can record each of them: they are read by the recorded voice, not the device's.
@@ -55,7 +58,7 @@ const HLIST=m=>m<=20?rng(2,m,2):m===100?rng(2,20,2).concat([40,60,80,100]):m===3
 // The new part of a list (what the step adds), or the whole list.
 const newPart=(L,m,lo)=>{const all=L(m),old=lo>0?new Set(L(lo)):new Set(),n=all.filter(x=>!old.has(x));return n.length?n:all};
 const TABLES={en:[2,5,10,3,4,8,6,7,9,11,12],zh:[5,2,3,4,6,7,8,9]}[UIL]||[2,5,10,3,4,6,7,8,9],HOURS=[tt('les heures pile'),tt('et demie'),tt('et quart'),tt('toutes les 5 minutes')];
-function lvlText(type,m){return type==='formes'?'':type==='mult'?tt('tables de {l}',{l:TABLES.slice(0,m).join(', ')}):type==='heure'?HOURS.slice(0,m).join(', '):type==='moitie'?(m===1000||m===1200?tt("moitiés jusqu'à {n} (et des centaines)",{n:Math.max(...HLIST(m))}):tt("moitiés jusqu'à {n}",{n:Math.max(...HLIST(m))})):type==='double'&&m>20?({50:tt('doubles de 1 à 10 et des dizaines'),100:tt('doubles de 1 à 15 et de 5 en 5'),500:tt("doubles jusqu'à 15, de 5 en 5 et des centaines")}[m]||tt('doubles du CE2')):type==='comp'?tt('faire {n}',{n:m}):type==='rendu'?tt("prix jusqu'à {n} €",{n:m}):type==='monnaie'?tt("jusqu'à {n} €",{n:m}):type==='cents'?(m>1000?tt('écriture à virgule'):tt("jusqu'à {n} centimes",{n:m})):type==='fraction'?(m<=4?tt('demis et quarts'):m<=10?tt('une part : 1/2 à 1/10'):tt("plusieurs parts, jusqu'à 1/12")):type==='longueur'?[tt('comparer, mesurer en cm'),tt('cm, m ou km'),tt('m et cm'),tt('mm, cm, dm, m, km')][Math.min(3,m)]:type==='masse'?[tt('comparer avec la balance'),tt('g ou kg'),tt('kg et g'),tt('g, kg, t')][Math.min(3,m)]:type==='ordinal'?(m<=10?tt('du 1er au 10e'):tt('du 1er au 20e')):type==='reperage'?(m<2?tt('gauche, droite, sur, sous, devant, derrière'):tt('le quadrillage')):type==='paquets'?(m<2?tt('paquets dessinés'):tt('paquets et problèmes')):type==='solides'||type==='donnees'?'':type==='division'?tt('tables de {l}',{l:TABLES.slice(0,m).join(', ')}):type==='multpose'?tt("jusqu'à {n} × 9",{n:m}):type==='perimetre'?tt("côtés jusqu'à {n} cm",{n:m}):tt("jusqu'à {n}",{n:m})}
+function lvlText(type,m){return type==='formes'?(m>=1?tt('côtés et sommets'):''):type==='mult'?tt('tables de {l}',{l:TABLES.slice(0,m).join(', ')}):type==='heure'?HOURS.slice(0,m).join(', '):type==='moitie'?(m===1000||m===1200?tt("moitiés jusqu'à {n} (et des centaines)",{n:Math.max(...HLIST(m))}):tt("moitiés jusqu'à {n}",{n:Math.max(...HLIST(m))})):type==='double'&&m>20?({50:tt('doubles de 1 à 10 et des dizaines'),100:tt('doubles de 1 à 15 et de 5 en 5'),500:tt("doubles jusqu'à 15, de 5 en 5 et des centaines")}[m]||tt('doubles du CE2')):type==='comp'?tt('faire {n}',{n:m}):type==='rendu'?tt("prix jusqu'à {n} €",{n:m}):type==='monnaie'?tt("jusqu'à {n} €",{n:m}):type==='cents'?(m>1000?tt('écriture à virgule'):tt("jusqu'à {n} centimes",{n:m})):type==='fraction'?(m<=4?tt('demis et quarts'):m<=10?tt('une part : 1/2 à 1/10'):tt("plusieurs parts, jusqu'à 1/12")):type==='longueur'?[tt('comparer, mesurer en cm'),tt('cm, m ou km'),tt('m et cm'),tt('mm, cm, dm, m, km')][Math.min(3,m)]:type==='masse'?[tt('comparer avec la balance'),tt('g ou kg'),tt('kg et g'),tt('g, kg, t')][Math.min(3,m)]:type==='ordinal'?(m<=10?tt('du 1er au 10e'):tt('du 1er au 20e')):type==='reperage'?(m<2?tt('gauche, droite, sur, sous, devant, derrière'):m<3?tt('le quadrillage'):tt('quarts de tour')):type==='paquets'?(m<2?tt('paquets dessinés'):tt('paquets et problèmes')):type==='donnees'?(m<=1?'':[tt('le tableau'),tt('les bâtons de comptage'),tt('les pictogrammes'),tt('pictogrammes et diagrammes en barres'),tt('comparer et additionner')][Math.min(5,m)-1]):type==='solides'?(m>=2?tt('faces, sommets, arêtes'):''):type==='quadrillage'||type==='alignes'||type==='collection'?'':type==='motifs'?(m<2?tt('motifs simples'):tt('motifs plus longs')):type==='mental'?[tt('ajouter 9'),tt('ajouter ou retirer des dizaines'),tt('reculer depuis une dizaine')].slice(0,m).join(', '):type==='metre'?tt('m et cm'):type==='bourses'?tt("jusqu'à {n} €",{n:m}):type==='horloge'?(m<2?tt('les heures pile'):tt('les moments de la journée')):type==='division'?tt('tables de {l}',{l:TABLES.slice(0,m).join(', ')}):type==='multpose'?tt("jusqu'à {n} × 9",{n:m}):type==='perimetre'?tt("côtés jusqu'à {n} cm",{n:m}):tt("jusqu'à {n}",{n:m})}
 // After a wrong answer the voice reads the correction and the Suivant button (b) stays asleep until it ends (Glums 4.61:
 // she hears the whole explanation). say() returns speak()'s promise; with no voice it ends at once. 30 s at most.
 let fixBtn=null;
@@ -110,7 +113,7 @@ function subWhy(a,b){const c=a-b;
 function doubleWhy(a){if(a<10||a>=100)return tt("Le double de {a}, c'est {a} + {a} = {d}.",{a,d:2*a});
  const t=a-a%10,u=a%10;if(!u)return tt("Le double de {a}, c'est {x} + {x} = {y}, donc {d}.",{a,x:tens(a/10),y:tens(a/5),d:2*a});
  return tt("Le double de {t}, c'est {t2}. Le double de {u}, c'est {u2}. Ensemble : {t2} + {u2} = {d}.",{t,t2:2*t,u,u2:2*u,d:2*a})}
-const SHAPES={carré:tt('carré'),rectangle:tt('rectangle'),triangle:tt('triangle'),cercle:tt('cercle')};
+const SHAPES={carré:tt('carré'),rectangle:tt('rectangle'),triangle:tt('triangle'),cercle:tt('cercle'),pentagone:tt('pentagone'),hexagone:tt('hexagone')};
 const GEN={
  add:(m,lo=0)=>{let a,b;if(lo>0){const c=rnd(lo+1,m);a=rnd(1,c-1);b=c-a}else{a=rnd(0,m);b=rnd(0,m-a)}return{q:`${a} + ${b} = ?`,a:a+b,k:`${a}+${b}`,calc:[`${a} + ${b} = `,a+b,''],why:addWhy(a,b)}},
  sub:(m,lo=0)=>{const a=rnd(Math.max(1,lo+1),m),b=lo>0?rnd(1,a-1):rnd(0,a);return{q:`${a} − ${b} = ?`,a:a-b,k:`${a}-${b}`,calc:[`${a} − ${b} = `,a-b,''],why:subWhy(a,b)}},
@@ -187,7 +190,15 @@ const GEN={
  heure:(m,lo=0)=>{const H=[[0],[0,30],[0,15,30,45],Array.from({length:12},(_,j)=>j*5)],k=Math.min(4,Math.max(1,m))-1,fresh=lo>0&&lo<=k?H[k].filter(x=>!H[lo-1].includes(x)):[],h=rnd(1,12),opts=fresh.length?fresh:H[k],mm=pick(opts),f=hm;
   const ans=f(h,mm),alt=shuffle([f(h%12+1,mm),f(h,(mm+30)%60),f(h===1?12:h-1,mm),f(h,(mm+15)%60)]);const ch=[...new Set([ans,...alt])].slice(0,4);
   return{html:clockSVG(h,mm),choices:shuffle(ch),a:ans,k:'t'+h+':'+mm,l:tt('Quelle heure est-il ?'),calc:[tt('Il est|heure')+' ',ans,''],why:clockWhy(h,mm)}},
- formes:()=>{const kinds=['carré','rectangle','triangle','cercle'],kd=pick(kinds),W={carré:tt('4 côtés tous pareils.'),rectangle:tt('4 côtés : 2 longs et 2 courts.'),triangle:tt('3 côtés et 3 pointes.'),cercle:tt('Tout rond, sans aucun coin.')};
+ // m 1 (English Year 2, backlog CON-29): count the sides and the corners (vertices), pentagon and hexagon too
+ formes:(m=0)=>{if(m>=1&&Math.random()<.75){const P={triangle:3,carré:4,rectangle:4,pentagone:5,hexagone:6,cercle:0},kd=pick(Object.keys(P)),n=P[kd],side=Math.random()<.5;
+   if(Math.random()<.3&&kd!=='cercle'){const txt=side?tt('Quelle forme a {n} côtés ?',{n}):tt('Quelle forme a {n} sommets ?',{n}),opts=['triangle','carré','pentagone','hexagone'].filter(x=>P[x]!==n||x===kd);
+    const ch=shuffle([kd,...shuffle(opts.filter(x=>x!==kd&&P[x]!==n)).slice(0,3)]).map(x=>SHAPES[x]);
+    return{html:pbq(txt),say:txt,choices:ch,a:SHAPES[kd],k:'f'+kd+side,l:tt('Les côtés et les sommets'),calc:['',SHAPES[kd],''],why:tt('Un {f} a {n} côtés et {n} sommets.',{f:SHAPES[kd],n})}}
+   const txt=side?tt('Combien de côtés a cette forme ?'):tt('Combien de sommets a cette forme ?');
+   return{html:pbq(txt)+shapeSVG(kd),say:txt,a:n,k:(side?'c':'v')+kd+'-'+rnd(0,999),l:tt('Les côtés et les sommets'),calc:['',n,''],
+    why:kd==='cercle'?tt('Le cercle est tout rond : aucun côté droit, aucun sommet.'):side?tt('Compte les traits droits : un {f} a {n} côtés.',{f:SHAPES[kd],n}):tt('Compte les coins : un {f} a {n} sommets.',{f:SHAPES[kd],n})}}
+  const kinds=['carré','rectangle','triangle','cercle'],kd=pick(kinds),W={carré:tt('4 côtés tous pareils.'),rectangle:tt('4 côtés : 2 longs et 2 courts.'),triangle:tt('3 côtés et 3 pointes.'),cercle:tt('Tout rond, sans aucun coin.')};
   return{html:shapeSVG(kd),choices:kinds.map(x=>SHAPES[x]),a:SHAPES[kd],k:kd+'-'+rnd(0,9999),l:tt('Quelle est cette forme ?'),calc:[tt("C'est un|forme")+' ',SHAPES[kd],''],why:W[kd]}}};
 // 4.111 (backlog CON-12 to CON-17, « pour finir le CP », programme of 2025): ordinals, position words and the grid, solids,
 // groups (the meaning of multiplication), reading a table, two-step problems, written addition, and lengths with a ruler
@@ -273,7 +284,13 @@ Object.assign(GEN,{
   const cand=once.filter(j=>j+1>=pFrom),p=1+(cand.length?pick(cand):pick(once)),an=A[row[p-1]],txt=tt('À quelle place est {a} dans la file ?',{a:an[1]}),ch=[p-1,p+1,p-2,p+2,p+3].filter(x=>x>=1&&x<=n).map(ordAbbr);
   return{html:pbq(txt)+queueHTML(row.map(x=>A[x][0])),say:txt,choices:fourOf(ordAbbr(p),ch),a:ordAbbr(p),k:'p'+row.join('.')+'/'+p,l:tt('Les rangs'),calc:['',ordAbbr(p),''],
    why:tt('Compte depuis le drapeau : {a} est le {o}.',{a:capF(an[1]),o:W[p-1]})}},
- reperage:(m,lo=0)=>{const A=shuffle(ANIMS());
+ // m 3 (English Year 2, backlog CON-29): quarter, half and three-quarter turns, clockwise or anticlockwise
+ reperage:(m,lo=0)=>{if(m>=3&&(lo>=2||Math.random()<.5)){const AR=['↑','→','↓','←'],s0=rnd(0,3),q=pick([1,1,2,3]),cw=Math.random()<.6,e=(s0+(cw?q:4-q))%4;
+   const turn=[tt('un quart de tour'),tt('un demi-tour'),tt('trois quarts de tour')][q-1],dir=q===2?'':' '+(cw?tt('dans le sens des aiguilles d’une montre'):tt('dans le sens inverse des aiguilles d’une montre'));
+   const txt=tt('La flèche fait {t}{d}. Où montre-t-elle ?',{t:turn,d:dir});
+   return{html:pbq(txt)+`<div class="arrows big" aria-hidden="true"><span>${AR[s0]}</span></div>`,say:txt,choices:AR,a:AR[e],k:'t'+s0+q+cw,l:tt('Les quarts de tour'),calc:['',AR[e],''],
+    why:tt('Fais tourner la flèche {t}{d} : {a} devient {b}.',{t:turn,d:dir,a:AR[s0],b:AR[e]})}}
+  const A=shuffle(ANIMS());
   if(m>=2&&(lo>=1||Math.random()<.5)){if(Math.random()<.5){const cells=shuffle(Array.from({length:16},(_,j)=>[j%4,Math.floor(j/4)])).slice(0,3),[c,r]=cells[0],an=A[0],txt=tt('Dans quelle case est {a} ?',{a:an[1]}),ans=cellName(c,r);
     return{html:pbq(txt)+gridSVG(cells.map(([x,y],j)=>[x,y,A[j][0]])),say:txt,choices:fourOf(ans,[cellName(r<4?Math.min(3,r):0,c),cellName(cells[1][0],cells[1][1]),cellName((c+1)%4,r),cellName(c,(r+1)%4),cellName(c,(r+3)%4)]),a:ans,k:'g'+cells.flat().join('')+an[0],l:tt('Le quadrillage'),calc:['',ans,''],
      why:tt('Descends sous {a} pour lire la lettre de la colonne, {l}, puis va à gauche pour lire le nombre de la ligne, {n} : {c}.',{a:an[1],l:'ABCD'[c],n:r+1,c:ans})}}
@@ -293,7 +310,14 @@ Object.assign(GEN,{
   const front=Math.random()<.5,ch=[tt('devant la boîte'),tt('derrière la boîte')],box='<rect x="90" y="70" width="120" height="100" rx="6" fill="#D6A461" stroke="currentColor" stroke-width="3"/><path d="M90 92 H210" stroke="currentColor" stroke-width="2"/>',a=`<text x="${front?150:150}" y="${front?178:84}" font-size="${front?62:56}" text-anchor="middle">${an[0]}</text>`;
   return{html:pbq(txt)+`<svg class="shape wide" viewBox="0 0 300 190" role="img" aria-label="${tt('une boîte')}">${front?box+a:a+box}</svg>`,say:txt,choices:ch,a:ch[front?0:1],k:'d'+an[0]+front,l:tt('Sur, sous, devant, derrière'),calc:['',ch[front?0:1],''],
    why:front?tt("L'animal se voit en entier et cache le bas de la boîte : devant la boîte."):tt("La boîte cache une partie de l'animal : derrière la boîte.")}},
- solides:()=>{const k=pick(SOLIDS);
+ // m 2 (English Year 2, backlog CON-29): faces, vertices and edges of the cube, the cuboid and the square-based pyramid;
+ // a cylinder, a cone and a sphere have curved surfaces, so only their flat faces and vertices are asked
+ solides:(m=1)=>{if(m>=2&&Math.random()<.6){const F={cube:[6,8,12],pave:[6,8,12],pyramide:[5,5,8],cylindre:[2,0,null],cone:[1,1,null],boule:[0,0,null]},k=pick(Object.keys(F)),
+   ask=pick(F[k][2]==null?[0,1]:[0,1,2]),n=F[k][ask],txt=[tt('Combien de faces plates a ce solide ?'),tt('Combien de sommets a ce solide ?'),tt('Combien d’arêtes a ce solide ?')][ask];
+   const col=pick([['#F2A900','#F8CF6B','#B57F00'],['#60A5FA','#A0C9FC','#2F7FE0'],['#F472B6','#F9A9D3','#D9468F'],['#4ADE80','#8FEBB0','#22A95A']]);
+   return{html:pbq(txt)+solidSVG(k,col),say:txt,a:n,k:'p'+k+ask,l:tt('Faces, sommets, arêtes'),calc:['',n,''],
+    why:tt('{s} : {f} faces plates, {v} sommets{e}.',{s:capF(solName(k)),f:F[k][0],v:F[k][1],e:F[k][2]==null?'':tt(', {n} arêtes',{n:F[k][2]})})}}
+  const k=pick(SOLIDS);
   if(SOL_OBJ[k]&&Math.random()<.4){const e=pick(SOL_OBJ[k]),txt=tt('Lequel a la forme {d} ?',{d:solOf(k)}),others=Object.keys(SOL_OBJ).filter(x=>x!==k).map(x=>pick(SOL_OBJ[x]));
    return{html:pbq(txt),say:txt,choices:fourOf(e,others),a:e,k:'o'+k+e,l:tt('Les solides'),calc:['',e,''],why:solWhy(k)}}
   const nm=solName(k),txt=tt('Quel est ce solide ?');
@@ -302,12 +326,33 @@ Object.assign(GEN,{
   const why=tt('{n} paquets de {k}, c’est {sum} = {p}. On dit aussi {n} fois {k}.',{n,k,sum,p});
   if(words){const txt=tx(n,k);return{html:pbq(txt),say:txt,a:p,k:'w'+pj+'/'+n+'x'+k,l:tt('Fais un dessin dans ta tête, puis écris la réponse.'),calc:[sum+' = ',p,''],why}}
   return{html:pbq(tt('Combien y en a-t-il en tout ?'))+`<div class="packs" aria-hidden="true">${Array.from({length:n},()=>`<span class="pk">${Array(k).fill(e).join('')}</span>`).join('')}</div>`,say:tt('Combien y en a-t-il en tout ?'),a:p,k:'d'+n+'x'+k,l:tt('Les paquets'),calc:[sum+' = ',p,''],why}},
- donnees:()=>{const D=pick(DATA());let v;do{v=D.r.map(()=>rnd(2,12))}while(new Set(v).size<v.length);const rows=D.r.map((r,j)=>[...r,v[j]]),kind=pick(['n','n','max','min']);
-  const tbl=`<table class="tbl"><caption>${esc(D.t)}</caption><tbody>${rows.map(r=>`<tr><th>${r[0]} ${esc(capF(r[1]))}</th><td>${r[2]}</td></tr>`).join('')}</tbody></table>`;
-  if(kind==='n'){const r=pick(rows),txt=tt("Combien d'enfants ont choisi {x} ?",{x:r[1]});return{html:pbq(txt)+tbl,say:txt,a:r[2],k:'n'+v.join('.')+r[0],l:tt('Lis le tableau'),calc:['',r[2],''],why:tt('Trouve la ligne « {x} » : on y lit {n}.',{x:capF(r[1]),n:r[2]})}}
+ // donnees: m 1 a table (CP); the English Year 2 (backlog CON-28) goes on: m 2 tally chart, m 3 pictogram (one picture
+ // each), m 4 pictogram where a picture counts 2 or block diagram, m 5 any of them with « how many more » and « altogether »
+ donnees:(m=1)=>{const D=pick(DATA()),rep=m<=1?'t':m===2?'y':m===3?'p':m===4?pick(['p2','b']):pick(['t','y','p','p2','b']),even=rep==='p2';
+  let v;do{v=D.r.map(()=>even?2*rnd(1,6):rnd(2,12))}while(new Set(v).size<v.length);const rows=D.r.map((r,j)=>[...r,v[j]]);
+  const kind=m>=5?pick(['n','more','more','total','max']):pick(['n','n','max','min']),cap=`<caption>${esc(D.t)}</caption>`;
+  const tally=n=>`<svg class="tly" viewBox="0 0 ${Math.ceil(n/5)*44} 40" width="${Math.ceil(n/5)*44}" height="40" aria-hidden="true">${Array.from({length:n},(_,j)=>{const g=Math.floor(j/5),i=j%5,x=g*44+6+i*8;
+   return i<4?`<line x1="${x}" y1="6" x2="${x}" y2="34"/>`:`<line x1="${g*44+2}" y1="30" x2="${g*44+34}" y2="10"/>`}).join('')}</svg>`;
+  const name=r=>`${r[0]} ${esc(capF(r[1]))}`;let chart;
+  if(rep==='t')chart=`<table class="tbl">${cap}<tbody>${rows.map(r=>`<tr><th>${name(r)}</th><td>${r[2]}</td></tr>`).join('')}</tbody></table>`;
+  else if(rep==='y')chart=`<table class="tbl tally">${cap}<tbody>${rows.map(r=>`<tr><th>${name(r)}</th><td>${tally(r[2])}</td></tr>`).join('')}</tbody></table>`;
+  else if(rep==='p'||rep==='p2'){const u=rep==='p2'?2:1;chart=`<table class="tbl picto" style="--n:${Math.max(...v)/u}">${cap}<tbody>${rows.map(r=>`<tr><th>${esc(capF(r[1]))}</th><td>${Array(r[2]/u).fill(r[0]).join('')}</td></tr>`).join('')}</tbody></table>`+
+   (u>1?`<p class="pkey">${tt('Chaque dessin compte pour {n} enfants',{n:u})}</p>`:'')}
+  else{const W=56,H=150,top=12;chart=`<figure class="bars"><figcaption>${esc(D.t)}</figcaption><svg viewBox="0 0 ${40+rows.length*W} ${H+50}" aria-hidden="true">
+   ${[0,2,4,6,8,10,12].map(t=>{const y=top+H-t*H/12;return `<line class="g" x1="34" y1="${y}" x2="${40+rows.length*W}" y2="${y}"/><text x="28" y="${y+5}" text-anchor="end">${t}</text>`}).join('')}
+   ${rows.map((r,j)=>{const h=r[2]*H/12;return `<rect x="${44+j*W}" y="${top+H-h}" width="${W-14}" height="${h}" rx="3"/><text class="e" x="${44+j*W+(W-14)/2}" y="${top+H+30}" text-anchor="middle">${r[0]}</text>`}).join('')}</svg></figure>`}
+  const L=tt('Lis le tableau'),tag=rep+v.join('.');
+  if(kind==='n'){const r=pick(rows),txt=tt("Combien d'enfants ont choisi {x} ?",{x:r[1]});return{html:pbq(txt)+chart,say:txt,a:r[2],k:'n'+tag+r[0],l:L,calc:['',r[2],''],
+   why:rep==='p2'?tt('Sur la ligne « {x} » il y a {d} dessins, et chacun compte pour 2 : {n}.',{x:capF(r[1]),d:r[2]/2,n:r[2]}):rep==='y'?tt('Compte les bâtons de la ligne « {x} » : {n}.',{x:capF(r[1]),n:r[2]}):
+    rep==='p'?tt('Compte les dessins de la ligne « {x} » : {n}.',{x:capF(r[1]),n:r[2]}):rep==='b'?tt('La barre de « {x} » monte jusqu’à {n}.',{x:capF(r[1]),n:r[2]}):tt('Trouve la ligne « {x} » : on y lit {n}.',{x:capF(r[1]),n:r[2]})}}
+  if(kind==='more'){const [r1,r2]=shuffle([...rows]).slice(0,2).sort((a,b)=>b[2]-a[2]),d=r1[2]-r2[2],txt=tt('Combien d’enfants de plus ont choisi {x} plutôt que {y} ?',{x:r1[1],y:r2[1]});
+   return{html:pbq(txt)+chart,say:txt,a:d,k:'m'+tag+r1[0]+r2[0],l:L,calc:[r1[2]+' − '+r2[2]+' = ',d,''],why:tt('{x} : {a}, {y} : {b}. {a} − {b} = {d}.',{x:capF(r1[1]),y:r2[1],a:r1[2],b:r2[2],d})}}
+  if(kind==='total'){const t=v.reduce((a,b)=>a+b,0),txt=tt('Combien d’enfants ont répondu en tout ?');return{html:pbq(txt)+chart,say:txt,a:t,k:'t'+tag,l:L,calc:[v.join(' + ')+' = ',t,''],
+   why:tt('On ajoute toutes les lignes : {s} = {t}.',{s:v.join(' + '),t})}}
   const b=kind==='max'?Math.max(...v):Math.min(...v),r=rows.find(x=>x[2]===b),txt=kind==='max'?tt('Lequel a été le plus choisi ?'):tt('Lequel a été le moins choisi ?');
-  return{html:pbq(txt)+tbl,say:txt,choices:shuffle(rows.map(x=>x[1])),a:r[1],k:kind+v.join('.'),l:tt('Lis le tableau'),calc:['',r[1],''],
-   why:kind==='max'?tt('Le plus grand nombre du tableau est {n} : c’est {x}.',{n:b,x:r[1]}):tt('Le plus petit nombre du tableau est {n} : c’est {x}.',{n:b,x:r[1]})}},
+  return{html:pbq(txt)+chart,say:txt,choices:shuffle(rows.map(x=>x[1])),a:r[1],k:kind+tag,l:L,calc:['',r[1],''],
+   why:rep!=='t'?(kind==='max'?tt('La ligne ou la barre la plus longue est celle de {x} : {n}.',{n:b,x:r[1]}):tt('La ligne ou la barre la plus courte est celle de {x} : {n}.',{n:b,x:r[1]})):
+    kind==='max'?tt('Le plus grand nombre du tableau est {n} : c’est {x}.',{n:b,x:r[1]}):tt('Le plus petit nombre du tableau est {n} : c’est {x}.',{n:b,x:r[1]})}},
  probleme2:(m)=>{let a,b,c,ans,op;
   const draw=()=>{const j=rnd(0,3);
    if(j<2){a=rnd(5,m-6);b=rnd(2,Math.min(9,m-a));c=rnd(2,Math.min(9,a+b-1))}
@@ -328,6 +373,87 @@ Object.assign(GEN,{
    a:s,k:`${a}+${b}p`,l:tt('Calcule en colonnes : les unités d’abord'),calc:[`${a} + ${b} = `,s,''],
    why:carry?tt('Les unités : {u1} + {u2} = {u}, on écrit {w} et on retient 1 dizaine. Les dizaines : 1 + {t1} + {t2} = {t}. Résultat : {s}.',{u1:a%10,u2:b%10,u,w:u-10,t1:Math.floor(a/10),t2:Math.floor(b/10),t:1+Math.floor(a/10)+Math.floor(b/10),s})
     :tt('Les unités : {u1} + {u2} = {u}. Les dizaines : {t1} + {t2} = {t}. Résultat : {s}.',{u1:a%10,u2:b%10,u,t1:Math.floor(a/10),t2:Math.floor(b/10),t:Math.floor(a/10)+Math.floor(b/10),s})}}});
+// 4.120 (backlog CON-48 to CON-52, « pour atteindre 100 % du CP », programme of 2025): building a collection, patterns,
+// ordering and framing numbers, mental tricks (+9, whole tens, back from a ten), metres and centimetres, comparing two
+// purses, whole hours on the clock and the moments of the day, copying a figure on a grid, aligned points. Drawn in code.
+// They fit in the CP levels that had room (3 new things per level at most): no new level, no new monster or sticker.
+const MOTIF=['🔴','🔵','🟡','🟢','🟣','🟠','⭐','🔺','❤️','🟦'];
+const fives=(e,n)=>Array.from({length:Math.ceil(n/5)},(_,j)=>e.repeat(Math.min(5,n-5*j))).join(' '),
+ fivesPic=(e,n)=>`<span class="mcoll" aria-label="${n}">${Array.from({length:Math.ceil(n/5)},(_,j)=>`<span>${e.repeat(Math.min(5,n-5*j))}</span>`).join('')}</span>`;
+const MOMENTS=()=>[[7,tt('Léa prend son petit-déjeuner avant l’école.'),tt('7 heures du matin')],[12,tt('Léa mange à la cantine.'),tt('midi')],
+ [16,tt('Léa goûte en sortant de l’école.'),tt('4 heures de l’après-midi')],[20,tt('Léa se couche.'),tt('8 heures du soir')],[3,tt('Tout le monde dort, il fait nuit noire.'),tt('3 heures du matin')]];
+const METRE_OBJ=()=>[['✏️',tt('un crayon'),0],['🥄',tt('une cuillère'),0],['📕',tt('un livre'),0],['🧸',tt('un ourson en peluche'),0],['🖍️',tt('une craie'),0],
+ ['🚪',tt('une porte'),1],['🚌',tt('un bus'),1],['🌳',tt('un grand arbre'),1],['🏊',tt('une piscine'),1],['🛝',tt('un toboggan'),1]];
+// a small grid of dots (n x n) with a polyline over it; pts in grid units
+function gridFig(pts,n=5,cls=''){const s=34,o=14,W=o*2+s*(n-1),P=pts.map(([x,y])=>`${o+x*s},${o+y*s}`).join(' ');
+ return `<svg class="gfig${cls?' '+cls:''}" viewBox="0 0 ${W} ${W}" role="img" aria-label="${tt('une figure sur un quadrillage')}">${Array.from({length:n*n},(_,j)=>`<circle cx="${o+(j%n)*s}" cy="${o+Math.floor(j/n)*s}" r="3" fill="currentColor" opacity=".45"/>`).join('')}<polyline points="${P}" fill="none" stroke="#E5484D" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
+// the drawing of a polyline as a set of segments, to know when two figures look the same
+// (moved to the corner first: a mirror that only looks shifted would be the same drawing for a child)
+const segSet=P=>{const mx=Math.min(...P.map(p=>p[0])),my=Math.min(...P.map(p=>p[1])),Q=P.map(([x,y])=>[x-mx,y-my]);return Q.slice(1).map((p,i)=>[String(Q[i]),String(p)].sort().join('>')).sort().join('|')};
+const col3=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])===0;
+Object.assign(GEN,{
+ collection:(m)=>{const e=pick(EMO),n=rnd(3,Math.max(4,m)),opts=[n,...shuffle([n-2,n-1,n+1,n+2].filter(x=>x>=1)).slice(0,3)],txt=tt('Quelle boîte a exactement {n} objets ?',{n});
+  return{html:pbq(txt)+`<div class="bignum">${n}</div>`,say:txt,choices:shuffle(opts.map(x=>fives(e,x))),pics:Object.fromEntries(opts.map(x=>[fives(e,x),fivesPic(e,x)])),a:fives(e,n),k:'c'+e+n,l:tt('Fais une collection'),calc:['',n,''],
+   why:tt('Compte un par un, en touchant chaque objet : la bonne boîte en a {n}. Les paquets de 5 aident à compter vite.',{n})}},
+ motifs:(m,lo=0)=>{const hard=m>=2&&(lo>=1||Math.random()<.5),sy=shuffle(MOTIF).slice(0,3),unit=pick(hard?[[0,1,2],[0,0,1,1],[0,1,1,2]]:[[0,1],[0,0,1],[0,1,1]]).map(j=>sy[j]);
+  const len=unit.length*3,seq=Array.from({length:len},(_,j)=>unit[j%unit.length]),pos=hard?rnd(unit.length,len-2):len-1,ans=seq[pos],txt=tt('Quel dessin va à la place du point d’interrogation ?');
+  return{html:pbq(txt)+`<div class="motif" style="--n:${len}" aria-hidden="true">${seq.map((x,j)=>`<span${j===pos?' class="hole"':''}>${j===pos?'?':x}</span>`).join('')}</div>`,say:txt,
+   choices:fourOf(ans,[...new Set([...unit,...MOTIF])]),a:ans,k:'m'+seq.join('')+pos,l:tt('Suites et motifs'),calc:['',ans,''],why:tt('Cherche le morceau qui se répète, {u}, puis continue-le jusqu’au point d’interrogation.',{u:unit.join('')})}},
+ encadrer:(m,lo=0)=>{const kind=pick(['entre','encadre','range']),top=Math.max(20,m);
+  if(kind==='entre'){const a=rnd(Math.max(0,Math.min(lo,top-3)),top-2),b=a+2,txt=tt('Quel nombre est entre {a} et {b} ?',{a,b});
+   return{html:pbq(txt),say:txt,choices:fourOf(String(a+1),[a,b,a-1,b+1,a+10].filter(x=>x>=0).map(String)),a:String(a+1),k:'e'+a,l:tt('Intercaler'),calc:[`${a} < `,a+1,` < ${b}`],why:tt('Après {a}, on dit {c}, puis {b} : {c} est entre les deux.',{a,b,c:a+1})}}
+  if(kind==='encadre'){let n;do{n=rnd(Math.max(11,lo+1),top-1)}while(n%10===0);const t=n-n%10,f=x=>tt('entre {a} et {b}',{a:x,b:x+10}),txt=tt('Entre quelles dizaines est {n} ?',{n});
+   return{html:pbq(txt),say:txt,choices:fourOf(f(t),[f(t-10),f(t+10),t>=20?f(t-20):f(t+20)].filter((x,j)=>j>0||t>=10)),a:f(t),k:'d'+n,l:tt('Encadrer entre deux dizaines'),calc:[`${t} < ${n} < `,t+10,''],
+    why:tt('{n}, c’est {d} dizaines et {u} unités : il est après {t} et avant {t2}.',{n,d:t/10,u:n%10,t,t2:t+10})}}
+  let v;do{v=Array.from({length:4},()=>rnd(Math.max(0,lo),top))}while(new Set(v).size<4);const ok=[...v].sort((a,b)=>a-b),show=x=>x.join(' · '),sw=(i,j)=>{const c=[...ok];[c[i],c[j]]=[c[j],c[i]];return c};
+  const txt=tt('Quelle liste est rangée du plus petit au plus grand ?');
+  return{html:pbq(txt),say:txt,choices:fourOf(show(ok),[show(sw(0,1)),show(sw(2,3)),show([...ok].reverse()),show(sw(1,2))]),a:show(ok),k:'r'+ok.join('.'),l:tt('Ranger des nombres'),calc:['',show(ok),''],
+   why:tt('Le plus petit est {a}, le plus grand est {d} : {l}.',{a:ok[0],d:ok[3],l:show(ok)})}},
+ mental:(m,lo=0)=>{const f=rnd(Math.min(m,Math.max(1,lo+1)),m);
+  if(f===1){const n=rnd(11,80);return{q:`${n} + 9 = ?`,a:n+9,k:'n'+n,l:tt('Calcul malin'),calc:[`${n} + 9 = `,n+9,''],why:tt('Ajouter 9, c’est ajouter 10 puis enlever 1 : {n} + 10 = {x}, puis {x} − 1 = {r}.',{n,x:n+10,r:n+9})}}
+  if(f===2){const plus=Math.random()<.5,d=10*rnd(2,plus?7:8);let n;do{n=rnd(plus?10:d+1,plus?99-d:99)}while(n%10===0&&Math.random()<.7);const r=plus?n+d:n-d,u=n%10;
+   return{q:`${n} ${plus?'+':'−'} ${d} = ?`,a:r,k:(plus?'p':'m')+n+'/'+d,l:tt('Calcul malin'),calc:[`${n} ${plus?'+':'−'} ${d} = `,r,''],
+    why:plus?tt('Seules les dizaines changent : {a} dizaines + {b} dizaines = {c} dizaines. Les {u} unités restent : {r}.',{a:Math.floor(n/10),b:d/10,c:Math.floor(r/10),u,r}):tt('Seules les dizaines changent : {a} dizaines − {b} dizaines = {c} dizaines. Les {u} unités restent : {r}.',{a:Math.floor(n/10),b:d/10,c:Math.floor(r/10),u,r})}}
+  const T=10*rnd(2,9),u=rnd(1,9);return{q:`${T} − ${u} = ?`,a:T-u,k:'t'+T+'/'+u,l:tt('Calcul malin'),calc:[`${T} − ${u} = `,T-u,''],why:tt('Recule de {u} depuis {T} : tu arrives à {r}. Vérifie : {r} + {u} = {T}.',{u,T,r:T-u})}},
+ metre:()=>{const kind=pick(['unite','unite','conv','ref']),U=[tt('en centimètres'),tt('en mètres')];
+  if(kind==='unite'){const o=pick(METRE_OBJ()),txt=tt('Pour mesurer {o}, on compte plutôt…',{o:o[1]});
+   return{html:pbq(txt)+`<div class="bignum emo">${o[0]}</div>`,say:txt,choices:U,a:U[o[2]],k:'u'+o[0],l:tt('Mètres et centimètres'),calc:['',U[o[2]],''],
+    why:o[2]?tt('C’est grand : on mesure en mètres. Un mètre, c’est à peu près un grand pas.'):tt('C’est petit : on mesure en centimètres. Un centimètre, c’est à peu près la largeur d’un ongle.')}}
+  if(kind==='conv'){const back=Math.random()<.5,txt=back?tt('100 centimètres, c’est combien de mètres ?'):tt('1 mètre, c’est combien de centimètres ?');
+   return{html:pbq(txt),say:txt,a:back?1:100,k:'c'+back,l:tt('Mètres et centimètres'),calc:back?['100 cm = ',1,' m']:['1 m = ',100,' cm'],why:tt('Dans 1 mètre, il y a 100 centimètres : 1 m = 100 cm.')}}
+  const cm=Math.random()<.5,R=[tt('la largeur d’un ongle'),tt('un grand pas'),tt('un crayon'),tt('une maison')],ans=R[cm?0:1],txt=cm?tt('Qu’est-ce qui mesure à peu près 1 centimètre ?'):tt('Qu’est-ce qui mesure à peu près 1 mètre ?');
+  return{html:pbq(txt),say:txt,choices:shuffle(R),a:ans,k:'r'+cm,l:tt('Mètres et centimètres'),calc:['',ans,''],why:cm?tt('Un centimètre, c’est tout petit : à peu près la largeur d’un ongle.'):tt('Un mètre, c’est à peu près un grand pas d’adulte, ou la hauteur d’une table et demie.')}},
+ bourses:(m)=>{const D=(m>20?[20,10,5,2,1]:[10,5,2,1]),make=()=>{const k=rnd(2,5),c=Array.from({length:k},()=>pick(D));return c.sort((a,b)=>b-a)};
+  let A,B,sa,sb;do{A=make();B=make();sa=A.reduce((x,y)=>x+y,0);sb=B.reduce((x,y)=>x+y,0)}while(sa===sb||sa>m||sb>m||(Math.random()<.5&&(A.length>B.length)===(sa>sb)));
+  const ch=[tt('le rouge|porte-monnaie'),tt('le bleu|porte-monnaie')],ans=ch[sa>sb?0:1],txt=tt('Quel porte-monnaie contient le plus d’argent ?'),pm=(c,cl)=>`<div class="pm ${cl}">${c.map(v=>`<span class="${v>=5?'bill b'+v:'coin c'+v}">${money(v)}</span>`).join('')}</div>`;
+  return{html:pbq(txt)+`<div class="purses">${pm(A,'red')}${pm(B,'blue')}</div>`,say:txt,choices:ch,a:ans,k:'b'+A.join('.')+'/'+B.join('.'),l:tt('Comparer deux porte-monnaie'),calc:['',ans,''],
+   why:tt('Le rouge : {a} = {sa}. Le bleu : {b} = {sb}. Compte la valeur, pas le nombre de pièces.',{a:A.map(money).join(' + '),sa:money(sa),b:B.map(money).join(' + '),sb:money(sb)})}},
+ horloge:(m,lo=0)=>{const f=m>=2&&(lo>=1||Math.random()<.5)?2:1;
+  if(f===1){const h=rnd(1,12),ids=[hm(h,0),hm(h%12+1,0),hm(h===1?12:h-1,0),hm(12,(h*5)%60)],pics={},sp=[[h,0],[h%12+1,0],[h===1?12:h-1,0],[12,(h*5)%60]];
+   ids.forEach((x,j)=>pics[x]=clockSVG(...sp[j]));const txt=tt('Quelle horloge montre {h} heures ?',{h});
+   return{html:pbq(txt),say:txt,choices:shuffle([...new Set(ids)]),pics,a:ids[0],k:'h'+h,l:tt('Les heures pile'),calc:['',ids[0],''],
+    why:tt('À {h} heures pile, la grande aiguille est sur le 12 et la petite aiguille montre le {h}.',{h})}}
+  const M=MOMENTS(),x=pick(M),txt=x[1]+' '+tt('Quelle heure est-il ?');
+  return{html:pbq(txt),say:txt,choices:fourOf(x[2],M.map(y=>y[2])),a:x[2],k:'j'+x[0],l:tt('Les moments de la journée'),calc:['',x[2],''],
+   why:tt('Le matin, on se lève et on va à l’école ; à midi, on déjeune ; l’après-midi, on goûte ; le soir, on se couche ; la nuit, on dort.')}},
+ quadrillage:()=>{let pts,bad=null;const mirror=P=>P.map(([x,y])=>[4-x,y]);
+  while(!bad){do{pts=[[rnd(0,2),rnd(0,2)]];for(let j=0;j<rnd(3,4);j++){const [x,y]=pts[pts.length-1],d=pick([[1,0],[0,1],[-1,0],[0,-1],[1,1],[2,0],[0,2]]);pts.push([x+d[0],y+d[1]])}}
+   while(pts.some(([x,y])=>x<0||y<0||x>4||y>4)||new Set(pts.map(String)).size<pts.length||segSet(pts)===segSet(mirror(pts)));
+   // the wrong copy: one point moved by one square, still on the grid, and it must look different from the model and its mirror
+   for(let t=0;t<20&&!bad;t++){const j=rnd(1,pts.length-1),dx=pick([1,-1]),b=pts.map((p,i)=>i===j?[p[0]+dx,p[1]]:p);
+    if(!b.some(([x])=>x<0||x>4)&&new Set(b.map(String)).size===b.length&&segSet(b)!==segSet(pts)&&segSet(b)!==segSet(mirror(pts)))bad=b}}
+  const mir=mirror(pts),ids=['1','2','3'],figs=shuffle([pts,bad,mir]),pics={};
+  ids.forEach((id,i)=>pics[id]=`<span class="cpy"><b>${id}</b>${gridFig(figs[i],5,'sm')}</span>`);const ans=ids[figs.indexOf(pts)],txt=tt('Quelle copie est exactement comme le modèle ?');
+  return{html:pbq(txt)+gridFig(pts),say:txt,choices:ids,pics,a:ans,k:'q'+pts.join('|'),l:tt('Reproduire sur quadrillage'),calc:['',ans,''],
+   why:tt('Compte les points, un trait après l’autre : à droite ou à gauche, en haut ou en bas, combien de carreaux. Une seule copie fait exactement le même chemin.')}},
+ alignes:()=>{let P,trip;const L='ABCDE';
+  do{const a=[rnd(0,4),rnd(0,8)],v=pick([[2,0],[0,2],[2,2],[2,-2],[2,1],[1,2],[2,-1]]),line=[a,[a[0]+v[0],a[1]+v[1]],[a[0]+2*v[0],a[1]+2*v[1]]];P=[...line,[rnd(0,8),rnd(0,8)],[rnd(0,8),rnd(0,8)]];
+   const all=[];for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)for(let k=j+1;k<5;k++)if(col3(P[i],P[j],P[k]))all.push([i,j,k]);trip=all.length===1?all[0]:null}
+  while(!trip||P.some(([x,y])=>x<0||y<0||x>8||y>8)||P.some((p,i)=>P.some((q,j)=>j>i&&(p[0]-q[0])**2+(p[1]-q[1])**2<4)));
+  const ord=shuffle([0,1,2,3,4]),lab=i=>L[ord.indexOf(i)],name=t=>t.map(lab).sort().join(', '),ans=name(trip),others=[];
+  for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)for(let k=j+1;k<5;k++){const n=name([i,j,k]);if(n!==ans)others.push(n)}
+  const s=34,o=30,txt=tt('Quels trois points sont alignés ?'),svg=`<svg class="alg" viewBox="0 0 ${o*2+8*s} ${o*2+8*s}" role="img" aria-label="${tt('cinq points')}">${P.map(([x,y],i)=>`<circle cx="${o+x*s}" cy="${o+y*s}" r="7" fill="#2B5CC8"/><text x="${o+x*s+11}" y="${o+y*s-9}" font-size="24" font-weight="700" fill="currentColor" font-family="sans-serif">${lab(i)}</text>`).join('')}</svg>`;
+  return{html:pbq(txt)+svg,say:txt,choices:fourOf(ans,others),a:ans,k:'a'+P.join('|'),l:tt('Points alignés'),calc:['',ans,''],why:tt('Pose ta règle sur deux points : si le troisième touche aussi la règle, les trois points sont alignés. Ici : {p}.',{p:ans})}}});
 // A band cut in n equal parts, k coloured (fractions).
 function fracSVG(n,k){const w=300/n;return `<svg class="shape wide" viewBox="0 0 320 90" role="img" aria-label="${tt('une bande en {n} parts',{n})}">${Array.from({length:n},(_,j)=>`<rect x="${10+j*w}" y="15" width="${w}" height="60" fill="${j<k?'#F2A900':'#fff'}" stroke="currentColor" stroke-width="3"/>`).join('')}</svg>`}
 // A rectangle with its sides written in cm (perimeter).
@@ -342,9 +468,10 @@ function shapeSVG(kd){const r=rnd(-35,35),c='currentColor';let el;
  if(kd==='cercle'){const R=rnd(45,80);el=`<circle cx="100" cy="100" r="${R}"/>`}
  else if(kd==='carré'){const a=rnd(80,130),rot=Math.random()<.3?45:r;el=`<rect x="${100-a/2}" y="${100-a/2}" width="${a}" height="${a}" transform="rotate(${rot} 100 100)"/>`}
  else if(kd==='rectangle'){const w=rnd(130,170),h=Math.round(w/(1.6+Math.random()));el=`<rect x="${100-w/2}" y="${100-h/2}" width="${w}" height="${h}" transform="rotate(${r} 100 100)"/>`}
+ else if(kd==='pentagone'||kd==='hexagone'){const n=kd==='pentagone'?5:6,R=rnd(60,80),o=Math.random()*Math.PI;el=`<polygon points="${Array.from({length:n},(_,j)=>[100+R*Math.cos(o+j*2*Math.PI/n),100+R*Math.sin(o+j*2*Math.PI/n)].map(Math.round).join(',')).join(' ')}"/>`}
  else{const T=pick([[[40,160],[160,160],[100,45]],[[40,160],[160,160],[40,50]],[[30,150],[170,160],[120,40]],[[90,30],[120,170],[70,160]]]);el=`<polygon points="${T.map(q=>q.join(',')).join(' ')}" transform="rotate(${r} 100 100)"/>`}
  return `<svg class="shape" viewBox="0 0 200 200" role="img" aria-label="${tt('une forme')}"><g fill="none" stroke="${c}" stroke-width="5" stroke-linejoin="round">${el}</g></svg>`}
-const MICON={ordinal:'🥇',reperage:'🧭',solides:'🧊',paquets:'📦',donnees:'📊',probleme2:'🧮',addpose:'✏️',cents:'🪙',fraction:'🍕',longueur:'📏',masse:'⚖️',partage:'🍬',multpose:'✖️',division:'➗',perimetre:'📐',dizsup:'🔟',saut10:'🐸',mult:'✖️',heure:'⏳',moitie:'🍰',centaines:'💯',soustrou:'❓',droite:'📏',saut:'🦘',rendu:'🧾',formes:'🔷',add:'➕',sub:'➖',comp:'🔟',count:'🍎',compare:'⚖️',next:'⏩',prev:'⏪',double:'✌️',trou:'❓',dizaines:'🧱',monnaie:'💶',probleme:'🚌'};
+const MICON={collection:'🧺',motifs:'🔁',encadrer:'↔️',mental:'🧠',metre:'🧵',bourses:'👛',horloge:'🕐',quadrillage:'🔲',alignes:'📍',ordinal:'🥇',reperage:'🧭',solides:'🧊',paquets:'📦',donnees:'📊',probleme2:'🧮',addpose:'✏️',cents:'🪙',fraction:'🍕',longueur:'📏',masse:'⚖️',partage:'🍬',multpose:'✖️',division:'➗',perimetre:'📐',dizsup:'🔟',saut10:'🐸',mult:'✖️',heure:'⏳',moitie:'🍰',centaines:'💯',soustrou:'❓',droite:'📏',saut:'🦘',rendu:'🧾',formes:'🔷',add:'➕',sub:'➖',comp:'🔟',count:'🍎',compare:'⚖️',next:'⏩',prev:'⏪',double:'✌️',trou:'❓',dizaines:'🧱',monnaie:'💶',probleme:'🚌'};
 
 const mKey=t=>'devoirs.m.'+t, MMISS='devoirs.mmiss';
 function exList(){return((C.maths||{}).exercises||[]).filter(e=>GEN[e.type]).map(e=>UIL==='fr'?e:{...e,title:tc(e.title)})}
@@ -418,7 +545,7 @@ function runMaths(E,qs,test,run){if(test&&!run)battleFit(qs.length);
   if(q.money)return drawMoney(q);
   const kp=(q.cmp||q.choices)?null:keypad(d=>{if(locked||typed.length>=5)return;typed+=d;$('ans').textContent=typed},()=>{if(locked)return;typed=typed.slice(0,-1);$('ans').textContent=typed||' '},()=>answer(typed));
   view().innerHTML=`${head(q)}${q.l?`<div class="ql">${esc(q.l)}</div>`:''}${q.html||`<div class="q" id="qq">${esc(q.q)}</div>`}${q.say?`<div class="row"><button class="btn" id="qsay">🔊 ${tt('Écouter')}</button></div>`:''}
-   ${q.choices?`<div class="choices">${q.choices.map(c=>`<button data-c="${esc(c)}"${/^\p{Extended_Pictographic}/u.test(c)?' class="emo"':''}>${esc(c)}</button>`).join('')}</div>`:q.cmp?`<div class="cmp">${['<','=','>'].map(s=>`<button data-c="${s}">${s}</button>`).join('')}</div>`:'<div class="answer" id="ans">&nbsp;</div>'}
+   ${q.choices?`<div class="choices${q.pics?' pics':''}"${q.pics?` style="--pc:${q.choices.length===3?3:2}"`:''}>${q.choices.map(c=>`<button data-c="${esc(c)}"${q.pics?' class="pic"':/^\p{Extended_Pictographic}/u.test(c)?' class="emo"':''}>${q.pics&&q.pics[c]!=null?q.pics[c]:esc(c)}</button>`).join('')}</div>`:q.cmp?`<div class="cmp">${['<','=','>'].map(s=>`<button data-c="${s}">${s}</button>`).join('')}</div>`:'<div class="answer" id="ans">&nbsp;</div>'}
    <div class="fb" id="fb"></div>${kp?kp.html:''}`;
   if(kp)unwire=kp.wire(view());else view().querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>answer(b.dataset.c));
   if(q.say){voxPre([q.say]);$('qsay').onclick=()=>speak(q.say,UI_VOICE,.8);setTimeout(()=>speak(q.say,UI_VOICE,.8),300)}};

@@ -198,8 +198,18 @@ const I=(x,cls)=>{if(x==null)return '';const n=EMOI[x]||(ICO[x]?x:null);return n
 const EMOK=Object.keys(EMOI).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
 const EMOT=new RegExp(EMOK,'u'),EMOG=new RegExp(EMOK,'gu');
 const ICOSEL='.pdig li,.pdig p,.psum,.sub small,.albtab,.ic,.qcat,.again,.btn,h2,.sect,.mcat,.mlang,.prow,.psub,td,th,summary,.pick small,.look small,.lvlmove,.note,.catline';
+// ART-15 (Glums: every icon that does not follow the art direction): the filter chips and the small lines of the lists
+// too, and an emoji with no drawn icon becomes the Lecture word drawing of the same emoji when there is one (art/lw)
+const ICOSEL2='.chip,.tx small,.bigpic,.hear';
+const EMOANY=/\p{Extended_Pictographic}\uFE0F?(\u200D\p{Extended_Pictographic}\uFE0F?)*/gu;
+// and a few emoji whose drawing exists elsewhere in the app (a familiar, a sticker)
+// ART-15 (Glums OK 22/12 05:33 and 05:38): the 13 emoji with no drawing anywhere, drawn in the app's style (art/ui/e-<code point>)
+const EMOART={'🦣':'pet/histoire-0-1','🎧':'stk/dictee-2','🧩':'ui/e-1f9e9','🏺':'ui/e-1f3fa','⚡':'ui/e-26a1','↔':'ui/e-2194','🔊':'ui/e-1f50a','🔧':'ui/e-1f527','🖼':'ui/e-1f5bc','🔤':'ui/e-1f524','🔀':'ui/e-1f500','🗂':'ui/e-1f5c2','📝':'ui/e-1f4dd','📅':'ui/e-1f4c5','🌡':'ui/e-1f321'};
+const artPic=m=>{const k=EMOART[m]||EMOART[m.replace(/\uFE0F/g,'')];return newLook()&&k?`<img class="lwi ico" src="art/${k}.webp" alt="" draggable="false">`:null};
+const lwPic=m=>{if(!newLook()||!window.LECT||!LECT.pic)return null;const h=LECT.pic(m);return h&&h!==m?h.replace('class="lwi"','class="lwi ico"'):null};
 function icoify(root){if(!root)return;if(root.nodeType===3)root=root.parentNode;if(!root||!root.querySelectorAll)return;
  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),l=[];let n;
- while((n=w.nextNode())){if(!EMOT.test(n.nodeValue))continue;const p=n.parentElement;if(!p||!p.closest(ICOSEL)||p.closest('svg,.frame,textarea'))continue;l.push(n)}
- l.forEach(n=>{const t=document.createElement('template');t.innerHTML=esc(n.nodeValue).replace(EMOG,m=>ico(EMOI[m]));n.replaceWith(t.content)})}
+ while((n=w.nextNode())){const v=n.nodeValue;EMOANY.lastIndex=0;if(!EMOANY.test(v))continue;const p=n.parentElement;if(!p||!p.closest(ICOSEL+','+ICOSEL2)||p.closest('svg,.frame,textarea,input'))continue;l.push(n)}
+ l.forEach(n=>{let ch=false;const h=esc(n.nodeValue).replace(EMOANY,m=>{const k=EMOI[m]||EMOI[m.replace(/\uFE0F/g,'')];if(k){ch=true;return ico(k)}const g=artPic(m)||lwPic(m);if(g){ch=true;return g}return m});
+  if(!ch)return;const t=document.createElement('template');t.innerHTML=h;n.replaceWith(t.content)})}
 new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(icoify))).observe(document.getElementById('app'),{childList:true,subtree:true});

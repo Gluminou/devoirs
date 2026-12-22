@@ -45,6 +45,9 @@ jobs:
       - name: Nombres en toutes lettres
         run: node tools/test-numbers.mjs
 
+      # Les voix enregistrées (correctif 4.121.3) : chaque fichier garde son en-tête, sinon l'iPad le joue en silence.
+      - name: Les voix enregistrées se jouent sur iPad
+        run: node tools/check-voix.mjs
       # Un test ne repose jamais deux fois la même question (règle de Glums) : maths et dictée, à tous les niveaux.
       - name: Pas de question répétée dans un test
         run: node tools/test-unique.mjs

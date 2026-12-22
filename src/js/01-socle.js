@@ -3,6 +3,8 @@
    and sync.js brings it to devices connected with a key. Without one, only the key screen shows. */
 const C=(()=>{try{return JSON.parse(localStorage.getItem('devoirs-content'))}catch(e){return null}})();
 const $=id=>document.getElementById(id);
+// JEU-40 (Glums 2026-12-22): no pinch zoom on the iPad (Safari's own gesture events; touch-action in the CSS does the rest)
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* « Rejouer le premier lancement » (Espace parents, Glums 2026-12-20): a test profile, empty, kept in this tab's
    sessionStorage only (mm.sandbox) and never synced. Every devoirs.* key the page reads or writes goes there through LS;
@@ -107,7 +109,7 @@ const TRACK={
  exercice_fin:['c','l','ok','q','sec'],
  reponse:['c','k','r','sec','m'],    // one answer: question key (no text), r 1|0, seconds, m test|ex
  deblocage_vu:['c','v','type'],      // unlock reveal: victory number, kind
- theme_choisi:['c','i'],familier_choisi:['c','i'],familier_touche:['c','i'],
+ theme_choisi:['c','i'],familier_choisi:['c','i'],familier_forme:['c','i','f'],familier_touche:['c','i'],
  diplome:['id'],                     // 4.105: a diploma won, subject|language|class (e.g. maths||CP)
  erreur_js:['m','f','ln'],           // a JavaScript error: message (80 characters), file, line
  echec_synchro:['code']};

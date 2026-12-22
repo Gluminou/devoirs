@@ -108,4 +108,19 @@ function companion(cat){const el=$('mascot');if(!el)return;if(companionCat===cat
 // mood('happy'|'sad'|'party'|'wave'|'idle') on every picture of her on screen, back to 'idle' after a moment.
 function mascot(m){document.querySelectorAll('.mascot').forEach(el=>{clearTimeout(el._t);el.classList.remove('m-idle','m-happy','m-sad','m-party','m-wave');void el.offsetWidth;el.classList.add('m-'+m);
  if(m!=='idle')el._t=setTimeout(()=>{el.classList.remove('m-'+m);el.classList.add('m-idle')},{party:3000,sad:2600,wave:1800}[m]||1300)})}
+// 4.122 (backlog JEU-43): on a page taller than the screen, her corner character hid keys or answers on a phone
+// (« Rendre la monnaie »: the 4, the 7 and Effacer). When a button, a field or a choice lies under her, she slides out to
+// the left, and comes back as soon as nothing is under her (scrolled to the end of the page, next screen). Her place is
+// measured without the slide (offsetLeft/Top ignore transforms), checked on scroll, resize and each change of the screen.
+const CORNER_HIT='button,input,select,textarea,a[href],[role="button"],[data-k],[data-v],[data-a],[tabindex]';
+function cornerCheck(){const el=$('mascot');if(!el)return;
+ if(document.body.classList.contains('nocorner')||document.body.classList.contains('battle')||!el.offsetWidth){el.classList.remove('peek');return}
+ const w=el.offsetWidth,h=el.offsetHeight,x0=el.offsetLeft+w*.14,x1=el.offsetLeft+w*.86,y0=el.offsetTop+h*.1,y1=el.offsetTop+h;
+ let hit=false;const v=view();
+ if(v)for(const b of v.querySelectorAll(CORNER_HIT)){const r=b.getBoundingClientRect();if(!r.width||!r.height)continue;
+  if(r.right>x0&&r.left<x1&&r.bottom>y0&&r.top<y1){hit=true;break}}
+ el.classList.toggle('peek',hit)}
+let cornerRaf=0;const cornerSoon=()=>{if(cornerRaf)return;cornerRaf=requestAnimationFrame(()=>{cornerRaf=0;cornerCheck()})};
+addEventListener('scroll',cornerSoon,{passive:true});addEventListener('resize',cornerSoon);
+{const watch=()=>{const v=view();if(v)new MutationObserver(cornerSoon).observe(v,{childList:true,subtree:true})};if(document.readyState==='loading')addEventListener('DOMContentLoaded',watch);else watch()}
 

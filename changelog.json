@@ -1,5 +1,68 @@
 [
   {
+    "version": "4.124.0",
+    "date": "2026-12-22",
+    "notes": [
+      "Nouvel écran de défaite, icônes redessinées dans le style de l'app, maths en anglais (Year 2) et en mandarin (positions et solides)"
+    ]
+  },
+  {
+    "version": "4.123.1",
+    "date": "2026-12-22",
+    "notes": [
+      "Correctif : une syllabe muette en Lecture ne bloque plus le Test (clips silencieux retirés, syllabes qui se prononcent pareil écartées des choix)"
+    ]
+  },
+  {
+    "version": "4.123.0",
+    "date": "2026-12-22",
+    "notes": [
+      "Fin d'exercice avec Gribouille, emoji remplacés par les dessins de l'app, « Les familles de mots » retirées de la Lecture"
+    ]
+  },
+  {
+    "version": "4.122.1",
+    "date": "2026-12-22",
+    "notes": [
+      "Correctif : les voix raccourcies (syllabes, nombres de la Dictée) retrouvent leur en-tête et se rechargent sur l'iPad"
+    ]
+  },
+  {
+    "version": "4.122.0",
+    "date": "2026-12-22",
+    "notes": [
+      "Enveloppe des stickers, niveaux des mini-jeux, icônes de l'accueil sans délai, zoom bloqué, couleurs de Mon personnage sans délai, forme des familiers, personnage du coin qui ne cache plus les touches"
+    ]
+  },
+  {
+    "version": "4.121.2",
+    "date": "2026-12-22",
+    "notes": [
+      "Correctif : en Lecture, les syllabes, mots et phrases des nouveaux exercices ont leur voix enregistrée"
+    ]
+  },
+  {
+    "version": "4.121.1",
+    "date": "2026-12-22",
+    "notes": [
+      "Correctif : en Lecture, répondre aux 5 nouveaux exercices ne bloque plus l'écran"
+    ]
+  },
+  {
+    "version": "4.121.0",
+    "date": "2026-12-22",
+    "notes": [
+      "Lecture du CP : petite dictée, sons et syllabes, écoute et comprends, lecture éclair, 7 nouveaux textes ; sciences : les champignons ; nouveaux mini-jeux en Dictée, Science et Géographie"
+    ]
+  },
+  {
+    "version": "4.120.0",
+    "date": "2026-12-22",
+    "notes": [
+      "Maths du CP au complet : collections, motifs, encadrer, calcul mental, mètre, porte-monnaie, horloge, quadrillage, points alignés ; prochain diplôme qui ouvre le test ; Mémory des mots qui tient dans l'écran ; page d'une matière réorganisée"
+    ]
+  },
+  {
     "version": "4.119.1",
     "date": "2026-12-22",
     "notes": [
