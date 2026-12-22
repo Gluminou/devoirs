@@ -3057,7 +3057,7 @@ const TI=(()=>{const O=IO,st=(x,y,r,c)=>tinyStar(x,y,r,c),
 const TI_N=['maths','dictee','geo','science','lecture','histoire','orthographe','grammaire','exo','test'];
 // Backlog ART-14 (Glums 2026-12-22: some subject icons do not follow the art direction, reuse what exists): without a
 // theme, or for a subject the theme has no icon for, the drawings of the stickers, items and themes already in the app.
-const ICOART={dictee:'theme/science-0-dictee',lecture:'theme/maths-2-lecture',maths:'stk/maths-11',geo:'stk/geo-0',science:'stk/science-2',histoire:'stk/lecture-1',orthographe:'stk/dictee-12',grammaire:'stk/lecture-7',
+const ICOART={dictee:'stk/dictee-2',lecture:'theme/maths-2-lecture',maths:'stk/maths-11',geo:'stk/geo-0',science:'stk/science-2',histoire:'stk/lecture-1',orthographe:'stk/dictee-12',grammaire:'stk/lecture-7',
  exo:'item/dictee-e3',test:'theme/lecture-0-test',satchel:'lw/1f392',chest:'stk/lecture-16'};
 const icoArt=n=>newLook()&&ICOART[n]?`<image href="art/${ICOART[n]}.webp" x="-1" y="-1" width="50" height="50" preserveAspectRatio="xMidYMid meet"/>`:'';
 function icoSrc(n){if(TI_N.includes(n)){const t=themeRef(),r=t&&TI[t.cat+':'+t.i];if(t&&newLook()){const g=NL.icon(t.cat+':'+t.i,n);if(g)return g}if(r&&r[n]&&!icoArt(n))return r[n]}return icoArt(n)||ICO[n]||''}
@@ -5692,7 +5692,6 @@ function diplomaCard(id,date){const {cat,lang,k,grand}=dipParse(id),who=heroName
   <div class="dipico">${dipIcon(cat,grand)}</div>
   <div class="diptitle">${grand?tt('Grand diplôme'):tt('Diplôme')}</div>
   ${who?`<div class="dipto">${tt('décerné à')}</div><div class="dipname">${esc(who)}</div>`:''}
-  <div class="dipme mascot">${avatarSVG('',0,null,{noPet:true})}</div>
   <div class="dipwhat">${esc(what)}</div>
   <div class="dipfoot"><span class="dipdate">${esc(dipDate(date||today()))}</span><span class="dipsign"><img src="${GUIDE.img('cheer')}" alt=""><span>${tt('Signé : {name}',{name:esc(GUIDE.name)})}</span></span></div>
   <div class="dipseal" aria-hidden="true">${dipArt('1fa99')}</div></div></div>`}
@@ -5755,7 +5754,7 @@ function miniHave(cat){return !!MINI[cat]&&isShown(cat)&&ladderOf(cat).slice(0,w
 function miniScreen(which){const cats=Object.keys(MINI).filter(c=>isShown(c));
  if(which){const c=cats.find(k=>MINI[k].id===which);if(c&&(miniHave(c)||window._miniTry)){header(MINI[c].name(),'#minijeux');return MINI[c].play(c)}}
  header(tt('Mes mini-jeux'),'#');
- view().innerHTML=`<div class="pagehero"><div class="mascot m-idle" id="bigme">${avatarSVG('')}</div></div><div class="minilist">${cats.map(c=>{const m=MINI[c],ok=miniHave(c)||window._miniTry;
+ view().innerHTML=`<div class="minilist">${cats.map(c=>{const m=MINI[c],ok=miniHave(c)||window._miniTry;
   return `<button class="minicard${ok?'':' locked'}" style="--mc:var(--t-${c})" ${ok?`data-go="#minijeux/${m.id}"`:'disabled'}><span class="miniic">${ok?miniArt(c):'<img class="mlock" src="art/ui/lock-closed.webp" alt="" draggable="false">'}</span><b>${esc(m.name())}</b><small><span class="mcat">${ico(c)}${esc(CATS[c].name)}</span>${ok&&miniBest(m.id)?`<span class="mrec">${MINI_STAR}${tt('Record : {n}',{n:miniBest(m.id)})}</span>`:ok?'':`<span class="mrec">${tt('Gagne des combats pour le débloquer')}</span>`}</small></button>`}).join('')}</div>`;
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 // the end of a game: the score, the record, again or back

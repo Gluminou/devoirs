@@ -41,7 +41,6 @@ function diplomaCard(id,date){const {cat,lang,k,grand}=dipParse(id),who=heroName
   <div class="dipico">${dipIcon(cat,grand)}</div>
   <div class="diptitle">${grand?tt('Grand diplôme'):tt('Diplôme')}</div>
   ${who?`<div class="dipto">${tt('décerné à')}</div><div class="dipname">${esc(who)}</div>`:''}
-  <div class="dipme mascot">${avatarSVG('',0,null,{noPet:true})}</div>
   <div class="dipwhat">${esc(what)}</div>
   <div class="dipfoot"><span class="dipdate">${esc(dipDate(date||today()))}</span><span class="dipsign"><img src="${GUIDE.img('cheer')}" alt=""><span>${tt('Signé : {name}',{name:esc(GUIDE.name)})}</span></span></div>
   <div class="dipseal" aria-hidden="true">${dipArt('1fa99')}</div></div></div>`}
