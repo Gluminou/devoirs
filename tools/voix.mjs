@@ -8,8 +8,9 @@
 // The texts come from the app itself: the page is opened in Chromium with the private content,
 // and its own builders (geography, science, maths problems, rewards, monsters, word lists,
 // reading, numbers in words) are run to list what speak() would say; the key is the page's own
-// voxKey(). Only missing clips are recorded; clips no text needs any more are deleted.
-// --dry lists and counts without recording. --syllabes records again the French one-syllable texts (SON-10). --only=fr-FR,zh-CN records (and prunes) those languages only, when
+// voxKey(). Only missing clips are recorded. Clips no text seems to need any more are KEPT and counted (SON-17: the
+// list above is drawn at random for some subjects, and each run deleted hundreds of good clips); --nettoyer deletes them.
+// --dry lists and counts without recording (--liste prints the texts still without a clip, --strict fails on them). --syllabes records again the French one-syllable texts (SON-10). --only=fr-FR,zh-CN records (and prunes) those languages only, when
 // another language is being recorded elsewhere; voix/index.json lists only clips that exist.
 //
 // Google key: in Claude's environment the proxy adds it (network secret for
@@ -19,6 +20,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, unlink
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { coupeDebut } from './voix-debut.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2), dry = args.includes('--dry'), resyl = args.includes('--syllabes');
@@ -27,7 +29,7 @@ const contentPath = args.find(a => !a.startsWith('--'));
 if (!contentPath) { console.error('usage: node tools/voix.mjs <content.json> [--dry]'); process.exit(1); }
 const content = readFileSync(contentPath, 'utf8');
 
-const VOICE = 'Leda', RATE = 0.75, ID = 'chirp3-leda-4'; // -4: lone syllables re-recorded with IPA (SON-10, 4.126); -2: leading silences cut (4.59); -3: the cut clips get their header back (4.121.3)
+const VOICE = 'Leda', RATE = 0.75, ID = 'chirp3-leda-5'; // -5: the breath before the first word is cut (SON-18); -4: lone syllables re-recorded with IPA (SON-10, 4.126); -2: leading silences cut (4.59); -3: the cut clips get their header back (4.121.3)
 const NMAX = 1000; // numbers recorded for the dictation, in each language (more would mean thousands of files)
 const TTS = { 'fr-FR': 'fr-FR', 'en-GB': 'en-GB', 'zh-CN': 'cmn-CN', 'zh-HK': 'yue-HK' };
 const DIR = { 'fr-FR': 'fr', 'en-GB': 'en', 'zh-CN': 'zh', 'zh-HK': 'yue' };
@@ -52,7 +54,8 @@ if (errors.length) { console.error('page errors:\n' + errors.join('\n')); }
 
 for (const x of await page.evaluate(({ NMAX, first }) => {
   const out = [], V = UI_VOICE; // the voice of the app's own sentences in this language
-  const add = (lang, text, src) => { const t = sayable(String(text == null ? '' : text)); if (t) out.push([lang, t, src == null ? t : String(src), voxKey(t)]); };
+  // SON-17: hanSay first, as speak() does (a Chinese dictation monster named in French or English), else the key differs
+  const add = (lang, text, src) => { const t = sayable(hanSay(String(text == null ? '' : text), lang)); if (t) out.push([lang, t, src == null ? t : String(src), voxKey(t)]); };
   const DL = (C.dictee && C.dictee.langs) || ['fr-FR', 'en-GB', 'zh-CN'];
   if (first) {
   // dictation of numbers: the page says the digits, the clip says the words
@@ -66,7 +69,8 @@ for (const x of await page.evaluate(({ NMAX, first }) => {
   // science: question, answer + reason, each choice
   // 4.112: every subject of questions with choices (science, histoire, orthographe); a spelling question is said with
   // its word (q.voice) and its choices are never said (q.noHear: they sound the same)
-  for (const cat of (typeof QCM_CATS !== 'undefined' ? QCM_CATS : ['science'])) for (const Q of sQs(cat)) { const q = makeSci({ id: Q.id, s: 1 }, cat); if (!q) continue;
+  // CON-71: Histoire and Grammaire are shown in the French app only (shownBase): no English or Mandarin clip for them
+  for (const cat of (typeof QCM_CATS !== 'undefined' ? QCM_CATS : ['science'])) for (const Q of ((cat === 'histoire' || cat === 'grammaire') && typeof UIL !== 'undefined' && UIL !== 'fr' ? [] : sQs(cat))) { const q = makeSci({ id: Q.id, s: 1 }, cat); if (!q) continue;
     add(V, q.voice || q.say); add(V, q.fix); if (!q.noHear) q.choices.forEach(c => add(V, cap(q.labels[c]))); }
   // geography: every place in every form, and every name that can be a choice
   const ids = new Set(['eu', 'as', 'af', 'am', 'oc']);
@@ -79,12 +83,16 @@ for (const x of await page.evaluate(({ NMAX, first }) => {
   // maths: the spoken questions (word problems, change, sharing), every variant drawn until no new one comes
   // 4.111 (CON-12 à CON-17): the spoken CP questions (ranks, position, solids, groups, tables, ruler, balance); SON-03: the
   // two-step problems (probleme2) and the problems above 20 come from a fixed bank, so they are recorded too
-  for (const t of ['rendu', 'partage', 'probleme', 'probleme2', 'ordinal', 'reperage', 'solides', 'paquets', 'donnees', 'longueur', 'masse']) { if (!GEN[t] || !MSTEPS[t]) continue;
+  // CON-68: the clock (whole hours, moments of the day, placing the small hand), until then said by the device
+  // SON-17: every theme of the app, no longer a list written here (seven new CP themes were missing from it)
+  for (const t of Object.keys(GEN)) { if (!MSTEPS[t]) continue; { const q = GEN[t](MSTEPS[t][0][1], 0); if (!q) continue; }
     for (const [, m] of MSTEPS[t]) {
       const seen = new Set(); let calm = 0;
       for (let s = 0; s < 60000 && calm < 4000; s++) { const real = Math.random; Math.random = seeded('q' + s); let q = null;
         try { q = GEN[t](m, 0); } catch (e) {} finally { Math.random = real; }
         if (q && q.say && !seen.has(q.say)) { seen.add(q.say); calm = 0; add(V, q.say); } else calm++; } } }
+  // CON-70: the mystery number (French only), the instruction and every clue it can give
+  if (GEN.mystere && GEN.mystere.texts) GEN.mystere.texts().forEach(t => add(V, t));
   // the example of the voices' speed in Espace parents (SON-07)
   add(V, tt('Bonjour ! Voici la vitesse de la voix.'));
   // what is said when something is unlocked (rewardOf, same texts and names) and around sleeping monsters
@@ -100,11 +108,20 @@ for (const x of await page.evaluate(({ NMAX, first }) => {
     if (cat === 'lecture') add(V, tt('Trouve les paires : un mot et son image !'));
     for (const lang of cat === 'dictee' ? DL : [undefined]) for (let L = 0; L < LADDER.length + 2; L++) { const name = monsterName(L, cat, lang);
       add(V, tt('{name} fait la sieste. Pour le réveiller, réussis ces exercices.', { name })); add(V, tt('{name} fait la sieste. Pour le réveiller, réussis cet exercice.', { name })); } }
+  // SON-13 (Glums 22/12): what each victory brings, as rewardOf says it (new levels of a mini-game included), and the
+  // mini-games' own sentences (a rule's number is said with the Dictée's number clips)
+  for (const cat of Object.keys(CATS)) for (let v = 1; v <= ladderOf(cat).length; v++) { const r = rewardOf(cat, v); if (r) add(V, r.say); }
+  if (typeof miniSayAll === 'function') miniSayAll().forEach(t => add(V, t));
   add(V, tt('Le monstre est réveillé ! Tu peux le combattre.'));
   // a fight resumed (SON-09): said without the monster's name, which is written on the screen
   add(V, tt("Ton combat n'est pas fini. On le reprend !"));
   // the end-of-class boss (10-combats.js), one sentence per class
   if (typeof CLASS_NAME === 'function') for (const k of ['CP', 'CE1', 'CE2', 'Reception', 'Year 1', 'Year 2']) add(V, tt('Attention, voici le grand boss du {classe} ! Bats-le pour gagner ton diplôme.', { classe: CLASS_NAME(k) }));
+  // the diplomas (23-diplomes.js) and the countries of the flags mini-game (SON-17)
+  if (typeof diplomaSayAll === 'function') diplomaSayAll().forEach(t => add(V, t));
+  if (typeof MINI_FLAGS !== 'undefined') MINI_FLAGS.forEach(id => add(V, cap(gname(id).n)));
+  // the instructions of the Lecture are said in the language of the app (SON-17: they were listed in French only)
+  if (window.LECT && LECT.consignes) LECT.consignes().forEach(t => add(V, t));
   // Lecture sans micro (lecture.js): instructions, and in each language every word and sentence a correction reads
   if (first && window.LECT && LECT.sayAll) LECT.sayAll().forEach(([l, t]) => add(l, t));
   // Gribouille, the guide of the first launch: his fixed sentences
@@ -165,7 +182,13 @@ for (const lang of Object.keys(want)) for (const [key, x] of want[lang]) {
 }
 const total = Object.values(want).reduce((a, m) => a + m.size, 0);
 console.log(`${total} clips (${Object.entries(want).map(([l, m]) => l + ' ' + m.size).join(', ')}), ${chars} characters; ${missing.length} to record (${missing.reduce((a, x) => a + [...x.src].length, 0)} characters).`);
-if (dry) process.exit(0);
+// SON-13: the texts the app would say with the device's voice, listed (tools/check-sans-voix.mjs fails on them)
+if (dry && missing.length && args.includes('--liste')) missing.forEach(x => console.log(`  ${x.lang} « ${x.src} »`));
+// lone letters and syllables (3 characters at most) are left out: Chirp often fails on them, and the app never asks a
+// question on one that has no clip
+const gaps = missing.filter(x => [...x.src].length > 3);
+if (dry && args.includes('--strict')) console.log(gaps.length ? `${gaps.length} sentences would be said by the device's voice.` : 'Every sentence has its recorded voice.');
+if (dry) process.exit(gaps.length && args.includes('--strict') ? 1 : 0);
 
 // Chirp sometimes starts a clip with up to a second of silence, heard as a wait after a tap on 🔊 (Glums, 4.59):
 // with ffmpeg installed, the silence before the voice is cut down to 0.05 s (frames copied, not re-encoded).
@@ -211,7 +234,7 @@ async function synthBody(x, input) {
     if (r.ok) {
       // a clip recorded again (--syllabes) replaces the old one only when the new one is not silent: never lose a clip
       const j = await r.json(), out = x.again ? x.f + '.new.mp3' : x.f; mkdirSync(dirname(x.f), { recursive: true });
-      writeFileSync(out, Buffer.from(j.audioContent, 'base64')); trimStart(out);
+      writeFileSync(out, Buffer.from(j.audioContent, 'base64')); trimStart(out); if (hasFfmpeg) await coupeDebut(out); // SON-18: the faint breath too
       if (silent(out)) { unlinkSync(out); mute.push(`${x.lang} "${x.src}"`); } else if (x.again) renameSync(out, x.f);
       return; }
     if (r.status === 429 || r.status >= 500) { await new Promise(s => setTimeout(s, Math.min(60000, 5000 * (a + 1)))); continue; }
@@ -242,9 +265,10 @@ if (odd.length) console.log(`check by ear (${odd.length}):\n` + odd.join('\n'));
 const index = { id: ID, voice: `Chirp 3 HD ${VOICE}` };
 for (const lang of Object.keys(DIR)) { const d = DIR[lang]; if (want[lang]) index[d] = [...want[lang].keys()].sort().join(' ');
   const dir = join(root, 'voix', d); if (!existsSync(dir)) continue;
-  if (want[lang]) index[d] = [...want[lang].keys()].filter(k => existsSync(join(dir, k + '.mp3'))).sort().join(' ');
-  if (only.length && !only.includes(lang)) continue;
-  let gone = 0; for (const f of readdirSync(dir)) if (f.endsWith('.mp3') && !(want[lang] && want[lang].has(f.slice(0, -4)))) { unlinkSync(join(dir, f)); gone++; }
-  if (gone) console.log(`${d}: ${gone} clips no longer needed, deleted`); }
+  const prune = args.includes('--nettoyer');
+  if (!only.length || only.includes(lang)) { let gone = 0;
+    for (const f of readdirSync(dir)) if (f.endsWith('.mp3') && !(want[lang] && want[lang].has(f.slice(0, -4)))) { if (prune) unlinkSync(join(dir, f)); gone++; }
+    if (gone) console.log(`${d}: ${gone} clips no longer needed, ${prune ? 'deleted' : 'kept (--nettoyer deletes them)'}`); }
+  index[d] = readdirSync(dir).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4)).sort().join(' '); }
 writeFileSync(join(root, 'voix', 'index.json'), JSON.stringify(index) + '\n');
 console.log(`recorded ${done}; voix/index.json written.`);

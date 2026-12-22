@@ -3,6 +3,7 @@
    - la page, les scripts, version.json… : le réseau d'abord, toujours (une nouvelle version arrive comme avant, sans
      attendre) ; sa copie n'est servie que si le réseau ne répond pas ;
    - les dessins et les voix (art/, voix/ avec ?v=…) : la copie d'abord si c'est la même version, sinon le réseau ;
+   - la liste des voix (voix/index.json) : le réseau d'abord, comme la page (SON-14, 4.127.1) ;
    - les dessins sans ?v= (icônes de l'accueil, dessins des mots, cadenas… ; backlog JEU-35 et JEU-37, 4.122) : la copie
      tout de suite, puis une seule mise à jour en arrière-plan par ouverture de l'app. Avant, chaque affichage attendait
      le réseau : sur l'iPad, les icônes arrivaient après le reste de la page ;
@@ -66,6 +67,9 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys()
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const u = new URL(req.url); if (u.origin !== location.origin || !u.pathname.startsWith(SCOPE().pathname)) return;
-  const art = /\/(art|voix)\//.test(u.pathname), fixed = art && u.searchParams.has('v');
+  // SON-14 (Glums 22/12, 4.126: Orthographe and the resumed fight said by the iPad's voice): voix/index.json was taken
+  // for a drawing without ?v= and served from the copy, so the new clips stayed unknown for one opening or more. The
+  // list of the clips now goes to the network first, like the page.
+  const art = /\/(art|voix)\//.test(u.pathname) && !u.pathname.endsWith('/voix/index.json'), fixed = art && u.searchParams.has('v');
   e.respondWith(handle(e, fixed, art && !fixed));
 });

@@ -1,5 +1,82 @@
 [
   {
+    "version": "4.132.1",
+    "date": "2026-12-22",
+    "notes": [
+      "Correctif : avec un thème choisi, une bonne réponse ne bloque plus l'exercice"
+    ]
+  },
+  {
+    "version": "4.132.0",
+    "date": "2026-12-22",
+    "notes": [
+      "Effets de combat : à chaque bonne réponse, l'effet choisi part sur le monstre ; ils remplacent les objets en or qui restaient à gagner (ceux déjà gagnés restent à toi)"
+    ]
+  },
+  {
+    "version": "4.131.0",
+    "date": "2026-12-22",
+    "notes": [
+      "Maths : nouvel exercice « Le nombre mystère », trouver un nombre avec des indices qui arrivent l'un après l'autre"
+    ]
+  },
+  {
+    "version": "4.130.2",
+    "date": "2026-12-22",
+    "notes": [
+      "Les voix démarrent tout de suite, sans petit silence avant le premier mot"
+    ]
+  },
+  {
+    "version": "4.130.1",
+    "date": "2026-12-22",
+    "notes": [
+      "Nouvelles scènes des familiers d'Orthographe et de Grammaire, icônes Dictée et Grammaire plus nettes, visite de l'accueil plus lisible"
+    ]
+  },
+  {
+    "version": "4.130.0",
+    "date": "2026-12-22",
+    "notes": [
+      "Le temps du CP passe dans « Science et vie », l'Histoire commence au CE1 ; Lecture : plus de compréhension, d'écriture et d'oral ; le cadeau s'ouvre avant l'écran de victoire ; questions plus naturelles ; nouveaux sons des familiers"
+    ]
+  },
+  {
+    "version": "4.129.0",
+    "date": "2026-12-22",
+    "notes": [
+      "Maths du CP : placer la petite aiguille, traits de même longueur, solides qui roulent, compter pour remplir un tableau ; Lecture : le son étudié est dit seul avant la question"
+    ]
+  },
+  {
+    "version": "4.128.0",
+    "date": "2026-12-22",
+    "notes": [
+      "28 nouvelles questions d'Orthographe : familles de mots (début et fin des mots) et sens de la phrase"
+    ]
+  },
+  {
+    "version": "4.127.2",
+    "date": "2026-12-22",
+    "notes": [
+      "La phrase de reprise d'un combat est dite par la voix habituelle, même juste après l'ouverture de l'app"
+    ]
+  },
+  {
+    "version": "4.127.1",
+    "date": "2026-12-22",
+    "notes": [
+      "Les nouvelles voix (Orthographe, reprise d'un combat) sont bien utilisées sur l'iPad"
+    ]
+  },
+  {
+    "version": "4.127.0",
+    "date": "2026-12-22",
+    "notes": [
+      "Les mini-jeux parlent avec la voix enregistrée ; boîtes des mini-jeux sur 3 lignes ; après un niveau réussi, bouton vers le niveau suivant ou vers les combats ; Mémory des mots : une paire de plus à chaque niveau ; pinyin bien affiché dans l'exercice de mandarin"
+    ]
+  },
+  {
     "version": "4.126.0",
     "date": "2026-12-22",
     "notes": [

@@ -22,7 +22,7 @@ const G = await p.evaluate(() => ({
     most: Math.max(...Object.keys(LECT.PACKS).map(l => LECT.levels(l))), monsters: LECT.MON.length,
     ladder: ladderOf('lecture').length, tail: LECT_TAIL },
   have: Object.fromEntries(['maths', 'dictee', 'geo', 'science', 'lecture', 'histoire', 'orthographe', 'grammaire'].map(c => [c, {
-    A: EQUIP[c].length, O: EQUIP[c].length, C: (SHOES[c] || []).length, R: (ROBES[c] || []).length,
+    A: EQUIP[c].length, O: EQUIP[c].length, E: (FX[c] || []).length, C: (SHOES[c] || []).length, R: (ROBES[c] || []).length,
     F: (PETS[c] || []).length, G: (PETS[c] || []).length, T: (THEMES[c] || []).length,
     S: ((window.STK || {})[c] || []).length, D: ((window.DECOR || {})[c] || []).length, M: MINI[c] ? (typeof MINI_CAPS !== 'undefined' ? MINI_CAPS.length : 1) : 0 }])),
   // 4.107 (JEU-10): a subject with a mini-game has its own ladder (the game at the 12th victory)

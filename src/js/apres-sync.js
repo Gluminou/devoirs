@@ -62,6 +62,30 @@
  MINI_CATS.forEach(c=>{const w=wins(c);if(w<24)return;const had=ladderOf(c,LADDER_M10).slice(0,w);
   if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
  store.set('devoirs.ladder',11);companionCat=undefined;route()}catch(e){}})();
+// 4.130 (backlog CON-71, Glums 22/12 07:38: « on fait un reset complet de Histoire pour Chloé »): the CP questions of
+// Histoire (time) are now in « Science et vie » and Histoire starts in CE1 with its own levels 0-19 (old 14-33). Its
+// progress starts again from zero: levels, monsters beaten and what they unlocked. Nothing else moves (Science and every
+// other subject stay as they are). The automatic backup of this new version keeps her progress as it was just before.
+// What she wore or chose from Histoire goes back to nothing; the album keeps no Histoire sticker or decor.
+(function(){try{if(store.get('devoirs.ladder',0)>=12)return;const H='histoire',isH=v=>typeof v==='string'&&v.split(':')[0]===H;
+ // her Histoire keys (levels, unlocks seen, Test in progress, naps, exercises, placement, questions, mistakes) are removed
+ const mine=k=>/^devoirs\.(lvl|seen|run|got|keep|cd|ex|place)\.histoire(\.|$)/.test(k)||k.indexOf('devoirs.h.')===0||k==='devoirs.hmiss';
+ const ks=[];for(let i=0;i<LS.length;i++){const k=LS.key(i);if(k&&mine(k))ks.push(k)}ks.forEach(k=>LS.removeItem(k));
+ const show=store.get('devoirs.show',null);if(Array.isArray(show))store.set('devoirs.show',show.filter(x=>!(Array.isArray(x)&&x[0]===H)));
+ const o=store.get('devoirs.outfit',null);if(o&&typeof o==='object'){const n={};Object.keys(o).forEach(k=>{if(!isH(o[k]))n[k]=o[k]});store.set('devoirs.outfit',n)}
+ const pt=store.get('devoirs.pet',null);if(pt&&pt.cat===H)store.set('devoirs.pet',null);
+ const th=store.get('devoirs.theme',null);if(th&&th.cat===H)store.set('devoirs.theme',false);
+ const A=store.get('devoirs.album',null);if(A&&Array.isArray(A.pages)){A.pages.forEach(pg=>{if(isH(pg.bg))pg.bg=null;if(Array.isArray(pg.s))pg.s=pg.s.filter(x=>!(x&&typeof x.k==='string'&&x.k.split(':')[1]===H))});store.set('devoirs.album',A)}
+ const tg=store.get('devoirs.toutgagne',null);if(Array.isArray(tg))store.set('devoirs.toutgagne',tg.filter(c=>c!==H));
+ store.set('devoirs.ladder',12);companionCat=undefined;route()}catch(e){}})();
+// Migration 13, 4.13x (Glums' choice 22/12, backlog JEU-53): the gold objects still in the ladder become battle effects. Nothing she
+// won is taken back: where she has passed a gold object, what she won is pinned (the gold object stays hers), and the
+// effects of the levels she has already passed are given to her at once (devoirs.fxbonus.<cat>), « Nouveau ! » on the
+// « Combattre ! » screen.
+(function(){try{if(store.get('devoirs.ladder',0)>=13)return;
+ Object.keys(CATS).forEach(c=>{const w=wins(c);if(w<=0)return;const had=ladderOf(c,ladderBaseOr(c)).slice(0,w),now=ladderOf(c).slice(0,w);
+  if(had.join()===now.join())return;store.set('devoirs.got.'+c,had);const bon=now.filter(e=>e[0]==='E'&&!had.includes(e));if(bon.length)store.set('devoirs.fxbonus.'+c,bon)});
+ store.set('devoirs.ladder',13);companionCat=undefined;route()}catch(e){}})();
 // 4.38 (Glums, 2026-12-20): the first launch (FTUE) is for new profiles only. A profile that already has progress is
 // marked as having done it, once, so it never plays for Chloé.
 (function(){try{if(store.get(FTUE_KEY,null)||!hasProgress())return;store.set(FTUE_KEY,{done:new Date().toISOString().slice(0,10),was:'profil existant'})}catch(e){}})();

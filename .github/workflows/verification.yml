@@ -48,6 +48,10 @@ jobs:
       # Les voix enregistrées (correctif 4.121.3) : chaque fichier garde son en-tête, sinon l'iPad le joue en silence.
       - name: Les voix enregistrées se jouent sur iPad
         run: node tools/check-voix.mjs
+      # SON-17 : la liste des voix correspond aux fichiers, et aucun nouvel appel à la voix n'échappe au contrôle des
+      # phrases sans enregistrement (les phrases elles-mêmes, tirées du contenu privé, sont contrôlées à chaque sortie).
+      - name: Aucune phrase ne retombe sur la voix de l'appareil
+        run: node tools/voix-index.mjs --check && node tools/check-sans-voix.mjs
       # Un test ne repose jamais deux fois la même question (règle de Glums) : maths et dictée, à tous les niveaux.
       - name: Pas de question répétée dans un test
         run: node tools/test-unique.mjs
@@ -85,6 +89,11 @@ jobs:
       - name: Chaque monstre a son propre nom
         run: node tools/check-noms.mjs
 
+      # Deux fonctions du même nom dans src/js : la dernière remplace l'autre sans erreur (TEC-25, 22 décembre 2026 :
+      # une bonne réponse figeait l'exercice dès qu'un thème était choisi).
+      - name: Aucune fonction déclarée deux fois
+        run: node tools/check-doublons.mjs
+
       # « Rejouer le premier lancement » (Glums, 20 décembre 2026) : le profil d'essai ne touche jamais
       # à la progression de Chloé, et le premier lancement ne se joue que pour un profil neuf.
       - name: Le profil d'essai ne touche pas à sa progression
@@ -121,3 +130,22 @@ jobs:
       # originaux dans Gluminou/app-common, et installation sur l'écran d'accueil complète.
       - name: Système commun des apps
         run: node .github/check-common.mjs .
+
+  # TEC-15 (Glums, 22 décembre 2026) : la 4.121 est sortie avec cinq exercices de Lecture figés après la première
+  # réponse, sans qu'aucune vérification ne clique une réponse. Ce travail joue chaque exercice et un Test de chaque
+  # matière comme un enfant (bonnes et mauvaises réponses) avec un contenu inventé, et échoue sur une erreur de script,
+  # un écran qui ne bouge plus ou une partie qui ne finit pas. Il tourne à côté du reste (une vingtaine de minutes).
+  jouer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Installer Chromium
+        run: |
+          npm install --no-save 'playwright@^1'
+          npx playwright install --with-deps chromium
+      - name: Chaque réponse fait avancer le jeu
+        run: node tools/check-reponses.mjs
