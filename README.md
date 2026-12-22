@@ -16,6 +16,8 @@ Les fichiers de `src/js/` s'exécutent comme un seul script, dans l'ordre : une 
 
 **Version vendue (backlog PAR-18).** La page Admin (`src/js/26-admin.js` : « Rejouer le premier lancement », ouverte par le lien « 🛠 Admin » du pied de page, derrière la roue) est incluse par une ligne `@@include-admin` au lieu de `@@include`. `node tools/build.mjs --vente` saute ces lignes : la version commercialisée n'a ni la page ni le lien. Tout futur outil de fabrication va dans ce fichier (ou un autre fichier inclus par `@@include-admin`). Le lien passe par `window.APP_FOOTER_LINKS`, un emplacement du pied de page commun (app-common `updates.js`) vide par défaut dans les autres apps.
 
+**Comptes des familles (backlog BIZ-03).** La version vendue remplace la synchronisation GitHub par un compte parent sur Supabase (`comptes.js`, serveur décrit dans `serveur-comptes/LISEZMOI.md`). Les lignes `@@famille` de `src/index.html` ne restent que dans la version de la famille, les lignes `@@vente` que dans la version vendue. Fabrication : `node tools/build.mjs --vente --comptes https://<projet>.supabase.co --cle <clé publique> --confidentialite https://… --sortie <fichier hors du dépôt>`. La clé secrète du projet ne va jamais dans l'app ni dans un dépôt. Vérification : `tools/test-comptes.mjs` (règles du schéma sur Postgres, puis deux appareils contre un faux serveur).
+
 ## Hors ligne et polices (4.103)
 
 - `sw.js` (service worker) garde une copie de la page, des scripts, des polices, et des dessins et voix déjà vus :

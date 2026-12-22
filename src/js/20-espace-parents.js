@@ -107,7 +107,8 @@ if(hasTTS)speechSynthesis.addEventListener&&speechSynthesis.addEventListener('vo
 /* ---------- parents: send photos of homework ---------- */
 /* Photos go into inbox/ of the private repo Gluminou/devoirs-data, with the device's sync key.
    Claude reads them from there, turns them into cards, lessons or exercises, then moves them to inbox/done/. */
-function syncKey(){try{if(localStorage.getItem('gsync.off.devoirs'))return '';return localStorage.getItem('gsync.key.devoirs')||localStorage.getItem('gsync.key')||''}catch(e){return ''}}
+// BIZ-03: in the version for sale there is no GitHub key; the family account (comptes.js) keeps the backups
+function syncKey(){if(window.mmCompte)return mmCompte.connecte()?'compte':'';try{if(localStorage.getItem('gsync.off.devoirs'))return '';return localStorage.getItem('gsync.key.devoirs')||localStorage.getItem('gsync.key')||''}catch(e){return ''}}
 function shrink(file,max=2000){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),img=new Image();
  img.onload=()=>{const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
   c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
@@ -149,7 +150,7 @@ function sendHomework(){header(tt('Envoyer des devoirs'),'#');
    this tab (sessionStorage, never synced), so a parent going through several pages answers once. Wrong answer: another
    question. The question is never read aloud. */
 const PGATE_K='mm.pgate',PGATE_T=15*60e3;
-const PARENT_PAGES=['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','admin','enfants'];
+const PARENT_PAGES=['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','admin','enfants','compte'];
 function pgateOk(){try{return Date.now()-(+sessionStorage.getItem(PGATE_K)||0)<PGATE_T}catch(e){return false}}
 function pgateAsk(then,cancel){
  if(pgateOk())return then();

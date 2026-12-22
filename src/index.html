@@ -73,7 +73,10 @@
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
 // stars earned, results and levels per theme, mistakes to see again, and the last dictation choices.
-const APP_SYNC={app:"devoirs",prefixes:["devoirs."],content:"devoirs-content"};
+@@famille const APP_SYNC={app:"devoirs",prefixes:["devoirs."],content:"devoirs-content"};
+@@vente // Version vendue (BIZ-03) : pas de dépôt GitHub. sync.js ne sert qu'à sa fusion (appSyncMerge), comptes.js fait le reste.
+@@vente const APP_SYNC={app:"devoirs",prefixes:["devoirs."],content:"devoirs-content",testOnly:true};
+@@vente const MM_COMPTES={url:'',cle:''};
 trackBoot(); // the usage journal can now write (APP_RELEASE exists)
 // Stars won on another device: update the count, and the list on screen.
 window.addEventListener('storage',e=>{
@@ -86,6 +89,7 @@ window.addEventListener('storage',e=>{
 </script>
 <div id="app-updates"></div>
 <script src="sync.js"></script>
+@@vente <script src="comptes.js"></script>
 <script>
 /* Starting again from zero. When content.json carries a new "reset" value, the first device to see it erases the
    whole progression (levels, results, rewards, mistakes, settings, her character) and notes the value in

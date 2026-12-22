@@ -30,13 +30,16 @@ async function bkCall(path,opt={}){const r=await fetch(`https://api.github.com/r
  headers:{Authorization:'Bearer '+syncKey(),Accept:'application/vnd.github+json','Content-Type':'application/json'}});
  if(r.status===404&&!opt.method)return null;
  if(!r.ok)throw new Error(r.status===403||r.status===404?tt("Cette clé ne peut pas écrire dans le dépôt des devoirs."):r.status===401?tt('Clé refusée ou expirée.'):tt('Erreur GitHub {n}',{n:r.status}));return r.json()}
-async function bkList(){const l=await bkCall(BK_DIR);return (Array.isArray(l)?l:[]).filter(f=>/\.json$/.test(f.name)).map(f=>({name:f.name,path:f.path,t:bkTime(f.name)})).sort((a,b)=>b.t-a.t||(a.name<b.name?1:-1))}
+async function bkList(){if(window.mmCompte)return mmCompte.bkList(); // BIZ-03: the family account's backups (comptes.js)
+ const l=await bkCall(BK_DIR);return (Array.isArray(l)?l:[]).filter(f=>/\.json$/.test(f.name)).map(f=>({name:f.name,path:f.path,t:bkTime(f.name)})).sort((a,b)=>b.t-a.t||(a.name<b.name?1:-1))}
 async function bkSave(data,why){if(!syncKey())throw new Error(tt('Aucune clé sur cet appareil.'));
  const d=new Date(),z=n=>String(n).padStart(2,'0'),stamp=`${d.getUTCFullYear()}-${z(d.getUTCMonth()+1)}-${z(d.getUTCDate())}-${z(d.getUTCHours())}${z(d.getUTCMinutes())}${z(d.getUTCSeconds())}`;
  const file={v:1,app:'devoirs',at:d.toISOString(),why,release:typeof APP_RELEASE!=='undefined'?APP_RELEASE:'',by:localStorage.getItem('gsync.device')||'',data};
  const name=`${stamp}-${why}.json`;
+ if(window.mmCompte){await mmCompte.bkSave(name,JSON.stringify(file));return name}
  await bkCall(`${BK_DIR}/${name}`,{method:'PUT',body:JSON.stringify({message:`Sauvegarde de la progression (${BK_WHY[why]||why})`,content:btoa(unescape(encodeURIComponent(JSON.stringify(file,null,1))))})});return name}
-async function bkRead(path){const j=await bkCall(path);if(!j||!j.content)throw new Error('Sauvegarde introuvable.');
+async function bkRead(path){if(window.mmCompte)return mmCompte.bkRead(path);
+ const j=await bkCall(path);if(!j||!j.content)throw new Error('Sauvegarde introuvable.');
  const f=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));if(!f||!f.data||typeof f.data!=='object')throw new Error('Sauvegarde illisible.');return f}
 function bkSummary(data){const g=k=>{try{return JSON.parse(data[k])}catch(e){return null}},nm=g('devoirs.name'),t=g('devoirs.tests');
  const lv=Object.keys(data).filter(k=>k.startsWith('devoirs.lvl.')).sort().map(k=>{const [c,l]=k.slice(12).split('.');return `${CATS[c]?CATS[c].name:c}${l&&LANGS[l]?' '+LANGS[l].flag:''} ${g(k)}`});
