@@ -278,6 +278,9 @@ body{padding-bottom:110px}
 g.pet{cursor:pointer;pointer-events:auto}g.pet .phit{pointer-events:all}body.battle g.pet,.arena g.pet,.reveal g.pet,.duel g.pet{pointer-events:none}.pet .pfx{pointer-events:none}.pet .pfx *,.pet .preact .jet{transform-box:fill-box;transform-origin:center}
 .pet .preact{transform-box:fill-box;transform-origin:50% 100%}.pet{--a:1}.pet.pbig{--a:1.5}
 body.battle #mascot,body.nocorner #mascot{display:none}
+/* JEU-43: she slides out to the left while a key or an answer is under her (cornerCheck in 08-avatar.js) */
+#mascot{transition:transform .3s ease,opacity .3s ease}#mascot.peek{transform:translateX(calc(-100% - 16px));opacity:0}
+@media (prefers-reduced-motion:reduce){#mascot{transition:none}}
 .mascot svg{display:block;width:100%;height:auto;overflow:visible}
 .mascot .bd,.mascot .shd,.mascot .lf,.mascot .arm,.mascot .eyes,.mascot .tear,.mascot .spk{transform-box:fill-box}
 .mascot .bd{transform-origin:50% 100%}.mascot .shd{transform-origin:50% 50%}.mascot .lf{transform-origin:50% 100%}
