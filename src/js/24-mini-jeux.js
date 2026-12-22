@@ -17,6 +17,10 @@ function MINI_IMG(f){return `<img src="art/lw/${f}.webp" alt="" draggable="false
 function miniArt(cat){const m=MINI[cat];if(!m)return '🎮';
  if(m.id==='attrape')return `<span class="mart">${MINI_IMG('1fae7')}</span>`;
  if(m.id==='memory')return `<span class="mart mcards"><i class="mcb"></i><i class="mcf">${MINI_IMG('1f34e')}</i></span>`;
+ // JEU-27: a grid of letters with a number, a seedling, a map
+ if(m.id==='motsmeles')return `<span class="mart mmart"><b>A B C</b><b>D 3 F</b><b>G H I</b></span>`;
+ if(m.id==='vivant')return `<span class="mart">${MINI_IMG('1f333')}</span>`;
+ if(m.id==='drapeaux')return `<span class="mart">${MINI_IMG('1f5fa')}</span>`;
  return m.icon}
 // a word's picture: its drawing when the Lecture has one (art/lw/<code points>.webp), else the emoji itself
 const miniLw=e=>{const k=[...String(e)].filter(c=>c!=='\ufe0f').map(c=>c.codePointAt(0).toString(16)).join('-');
@@ -87,3 +91,85 @@ function miniMemory(cat){const W=[...miniWords()].sort(()=>Math.random()-.5),see
   if(a.i===z.i){found++;$('mpts').textContent=found;open.forEach(o=>o.classList.add('got'));open=[];sfx('pop');if(found===six.length)finish()}
   else setTimeout(()=>{open.forEach(o=>o.classList.remove('up'));open=[]},900)});
  const off=miniClock(MINI_SEC*1.5,finish);window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
+
+/* ---------- JEU-27 and JEU-31 (Glums 2026-12-22): a mini-game for Dictée, Science and Geography ----------
+   Each reuses its subject and the drawings already in the app; nothing to pay. Histoire and Orthographe come later. */
+
+/* Difficulty by level, 0 to 10 (prepared for JEU-32, not sorted by Glums yet: every game plays level 0 for now).
+   Mots mêlés: grid 7 to 10, 4 to 8 words, words written backwards from level 6. Vivant ou pas: from level 3 a drawing
+   leaves by itself (6 s down to 2 s), from level 6 a mistake takes a point back. Drapeaux: 3 to 6 flags to choose from. */
+function miniLv(id){return 0}
+const MINI_LV={motsmeles:l=>({S:7+Math.floor(l/3),n:Math.min(8,4+Math.floor(l/2)),back:l>=6}),
+ vivant:l=>({auto:l>=3?Math.max(2000,6000-(l-3)*600):0,minus:l>=6}),
+ drapeaux:l=>({k:Math.min(6,3+Math.floor(l/3))})};
+
+/* Mots mêlés (Dictée, Glums' card: the numbers in letters): the words of 5 numbers hidden in a grid, across or down
+   only (CP); the clue is the number in digits; she slides her finger over a word. Numbers in the language of her
+   dictation, written in one word (no hyphen), up to what she has met. */
+function miniWordList(){const lang=(catLangs('dictee')[0])||'fr-FR',top=Math.max(16,Math.min(100,nRange(nLevel(lang),lang)[1])),out=[];
+ for(let n=0;n<=top;n++){let w;try{w=NumWords.say(n,lang)}catch(e){w=''}w=String(w||'').toUpperCase();if(/^[\p{L}]{2,8}$/u.test(w)&&!out.some(x=>x.w===w))out.push({n,w})}
+ return {lang,words:out}}
+function miniMotsMeles(cat){const {lang,words}=miniWordList(),P=MINI_LV.motsmeles(miniLv('motsmeles')),S=lang==='zh-CN'?Math.min(P.S,6)-1:P.S;let pick5=shuffle(words.filter(x=>[...x.w].length<=S)).slice(0,P.n);
+ // place the words across or down, never crossing a different letter; random letters fill the rest
+ let G,placed;for(let t=0;t<60;t++){G=Array.from({length:S},()=>Array(S).fill(''));placed=[];
+  for(const x of pick5){const L=P.back&&Math.random()<.4?[...x.w].reverse():[...x.w];let ok=false;for(let u=0;u<80&&!ok;u++){const down=Math.random()<.5,r=rnd(0,down?S-L.length:S-1),c=rnd(0,down?S-1:S-L.length);
+    if(L.every((ch,j)=>{const v=G[down?r+j:r][down?c:c+j];return !v||v===ch})){L.forEach((ch,j)=>G[down?r+j:r][down?c:c+j]=ch);placed.push({...x,r,c,down,len:L.length});ok=true}}}
+  if(placed.length===pick5.length)break}
+ const AB=lang==='zh-CN'?[...new Set(words.flatMap(x=>[...x.w]))]:[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+ G=G.map(row=>row.map(v=>v||pick(AB)));
+ const say=tt('Trouve les nombres cachés : glisse ton doigt sur chaque mot !');let found=new Set(),live=true;
+ view().innerHTML=`<div class="minigame motsm">${miniGuide(say)}<div class="mclockw"><i id="mclock"></i></div>
+  <div class="mmclues">${placed.map((x,i)=>`<span class="mmclue" data-i="${i}">${x.n}</span>`).join('')}</div>
+  <div class="mmgrid" id="mmg" style="--s:${S}">${G.map((row,r)=>row.map((v,c)=>`<span class="mmc" data-r="${r}" data-c="${c}">${esc(v)}</span>`).join('')).join('')}</div></div>`;
+ speak(say,UI_VOICE,.9);const grid=$('mmg');let a=null,cur=[];
+ const cellAt=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.classList.contains('mmc')?[+el.dataset.r,+el.dataset.c]:null};
+ const line=(p,q)=>{if(p[0]===q[0]){const s=Math.sign(q[1]-p[1]);return Array.from({length:Math.abs(q[1]-p[1])+1},(_,j)=>[p[0],p[1]+s*j])}
+  if(p[1]===q[1]){const s=Math.sign(q[0]-p[0]);return Array.from({length:Math.abs(q[0]-p[0])+1},(_,j)=>[p[0]+s*j,p[1]])}return [p]};
+ const paint=()=>grid.querySelectorAll('.mmc.sel').forEach(x=>x.classList.remove('sel'))||cur.forEach(([r,c])=>grid.querySelector(`[data-r="${r}"][data-c="${c}"]`).classList.add('sel'));
+ grid.addEventListener('pointerdown',e=>{const p=cellAt(e);if(!p||!live)return;e.preventDefault();a=p;cur=[p];paint();grid.setPointerCapture&&grid.setPointerCapture(e.pointerId)});
+ grid.addEventListener('pointermove',e=>{if(!a)return;const p=cellAt(e);if(p){cur=line(a,p);paint()}});
+ const up=()=>{if(!a)return;const sel=cur,k=sel.map(String).join('|');a=null;
+  const hit=placed.findIndex((x,i)=>!found.has(i)&&[...Array(x.len)].map((_,j)=>String(x.down?[x.r+j,x.c]:[x.r,x.c+j])).join('|')===k||(!found.has(i)&&[...Array(x.len)].map((_,j)=>String(x.down?[x.r+j,x.c]:[x.r,x.c+j])).reverse().join('|')===k));
+  cur=[];paint();if(hit<0){if(sel.length>1)sfx('tick');return}
+  found.add(hit);sfx('pop');const x=placed[hit];for(let j=0;j<x.len;j++)grid.querySelector(`[data-r="${x.down?x.r+j:x.r}"][data-c="${x.down?x.c:x.c+j}"]`).classList.add('got');
+  grid.parentNode.querySelector(`.mmclue[data-i="${hit}"]`).classList.add('got');speak(NumWords.say(x.n,lang),lang,.8);if(found.size===placed.length)finish()};
+ ['pointerup','pointercancel'].forEach(ev=>grid.addEventListener(ev,up));
+ const finish=()=>{if(!live)return;live=false;off();const pts=found.size*10+(found.size===placed.length?20:0);
+  setTimeout(()=>miniEnd(MINI.dictee.id,pts,()=>miniMotsMeles(cat),pl(found.size,tt('{n} nombre trouvé',{n:found.size}),tt('{n} nombres trouvés',{n:found.size}))+` · ${tt('{n} points',{n:pts})}`),found.size===placed.length?700:0)};
+ const off=miniClock(MINI_SEC*1.5,finish);window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
+
+/* Vivant ou pas ? (Science): a drawing comes, she sorts it: living or not living. The drawings of the Lecture words. */
+const MINI_VIV=[['🐶','🐱','🐟','🐦','🐝','🐸','🌳','🌷','🍄','🐌','🦋','🐄','🌵','🐢','🐴','🐑','🦉','🐭','🐰','🐻','🦊','🌱'],
+ ['🪨','🚗','⚽','🧸','✏️','⏰','🏠','🛏️','🎈','🥄','🚲','💡','🧱','✉️','📱','⛵','🚢','🖊️','🧦','👟','🎸']];
+function miniVivant(cat){const say=tt('Vivant ou pas vivant ? Range chaque dessin !'),P=MINI_LV.vivant(miniLv('vivant'));let score=0,n=0,live=true,cur=null,away=0;
+ const deck=shuffle([...MINI_VIV[0].map(e=>[e,1]),...MINI_VIV[1].map(e=>[e,0])]);
+ view().innerHTML=`<div class="minigame vivant">${miniGuide(say)}<div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div>
+  <div class="vivcard" id="vcard"></div><div class="vivbtns"><button class="btn big viv1" data-v="1">🌱 ${tt('Vivant')}</button><button class="btn big viv0" data-v="0">🪨 ${tt('Pas vivant')}</button></div></div>`;
+ speak(say,UI_VOICE,.9);
+ const next=()=>{if(!live)return;cur=deck[n++%deck.length];const c=$('vcard');c.className='vivcard';c.innerHTML=miniLw(cur[0]);
+  clearTimeout(away);if(P.auto){const me=cur;away=setTimeout(()=>{if(live&&cur===me){cur=null;sfx('tick');next()}},P.auto)}};
+ view().querySelectorAll('.vivbtns button').forEach(b=>b.onclick=()=>{if(!live||!cur)return;const ok=+b.dataset.v===cur[1],c=$('vcard');
+  clearTimeout(away);if(ok){score++;sfx('pop')}else{if(P.minus)score=Math.max(0,score-1);sfx('tick')}$('mpts').textContent=score;c.classList.add(ok?'ok':'no');cur=null;setTimeout(next,ok?350:900)});
+ next();
+ const off=miniClock(MINI_SEC,()=>{live=false;miniEnd(MINI.science.id,score,()=>miniVivant(cat),pl(score,tt('{n} dessin bien rangé',{n:score}),tt('{n} dessins bien rangés',{n:score})))});
+ window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
+
+/* Drapeaux éclair (Geography): a country is named, she taps its flag among three. The countries she has met in her
+   geography levels (all the flagged countries until she meets some). */
+const MINI_FLAGS='ar at au be br ca ch cl cn co de dk dz eg es fi fr gb gr hk id ie in ir it jp ke kr kz ma mn mx my ng nl no nz pe ph pk pl pt ru sa se sg th tr us vn za'.split(' ').filter(x=>x!=='hk');
+function miniFlagPool(){let met=[];try{const L=level('geo');met=[...new Set(geoAll().filter(l=>l.kind==='countries'&&l.at<=L).flatMap(l=>l.items))].filter(x=>MINI_FLAGS.includes(x))}catch(e){}
+ return met.length>=6?met:MINI_FLAGS}
+function miniDrapeaux(cat){if(!window.GEO){view().innerHTML=`<p class="note">${tt('Chargement de la carte…')}</p>`;return setTimeout(()=>{if(location.hash==='#minijeux/'+MINI.geo.id)miniDrapeaux(cat)},800)}
+ const pool=miniFlagPool(),P=MINI_LV.drapeaux(miniLv('drapeaux')),say=tt('Touche le bon drapeau, le plus vite possible !');let score=0,live=true,cur=null,last=null;
+ view().innerHTML=`<div class="minigame drap">${miniGuide(say)}<div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div>
+  <p class="drapname" id="dname"></p><div class="flags drapf" id="dflags"></div></div>`;
+ speak(say,UI_VOICE,.9);
+ const next=()=>{if(!live)return;let id;do{id=pick(pool)}while(id===last&&pool.length>1);last=id;const N=gname(id);cur=id;
+  $('dname').textContent=cap(N.n);const three=shuffle([id,...shuffle((pool.length>=P.k?pool:MINI_FLAGS).filter(x=>x!==id)).slice(0,P.k-1)]);
+  $('dflags').innerHTML=three.map(x=>`<button class="gf" data-f="${x}"><img src="flags/${x}.svg" alt=""></button>`).join('');
+  setTimeout(()=>{if(live&&cur===id)speak(cap(N.n),UI_VOICE,.9)},score?0:2200);
+  $('dflags').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{if(!live||cur!==id)return;const ok=b.dataset.f===id;b.classList.add(ok?'ok':'no');
+   if(ok){score++;$('mpts').textContent=score;sfx('pop')}else{sfx('tick');const g=$('dflags').querySelector(`[data-f="${id}"]`);if(g)g.classList.add('ok')}cur=null;setTimeout(next,ok?450:1100)})};
+ next();
+ const off=miniClock(MINI_SEC,()=>{live=false;miniEnd(MINI.geo.id,score,()=>miniDrapeaux(cat),pl(score,tt('{n} bon drapeau',{n:score}),tt('{n} bons drapeaux',{n:score})))});
+ window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
