@@ -2242,7 +2242,7 @@ window.I18N={
   "Grotte préhistorique":"Prehistoric cave",
   "Rome antique":"Ancient Rome",
   "Château fort":"Castle",
-  "Remonte le temps, des cavernes aux châteaux forts":"Travel back in time, from caves to castles",
+  "Remonte le temps, des cavernes aux châteaux forts":"Travel back in time, from candles to rockets",
   "Affronte les monstres du passé":"Face the monsters of the past",
   "Histoire : test":"History: test",
   "le torque gaulois":"the Gaulish torc",
