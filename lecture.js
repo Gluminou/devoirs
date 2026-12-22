@@ -1383,7 +1383,7 @@ function sayAll(){const out=EX.map(e=>['fr-FR',e.say()]);
   (pk.texts||[]).forEach(t=>t.qs.forEach(Q=>{out.push([pk.code,Q.q]);out.push([pk.code,Q.fix>=0?sayOf(pk,t.s[Q.fix].w):pk.plain(Q.a[0])])}))}
  return out}
 // The names of the 48 monsters of Lecture (world of tales, drawn 2026-12-21), the same in every language.
-const MON=['Pagelot','Gribouillon','Marque-Pou','Encrinou','Plumichon','Croque-Page','Bavardou','Syllabulle','Chuchoti','Tourne-Page','Rimailleur','Contapoil',
+const MON=['Pagelot','Gribouillon','Marque-Pou','Encrinou','Plumichon','Croque-Page','Bavardou','Syllabulle','Feuillou','Tourne-Page','Versifou','Contapoil',
  'Lunettor','Fabulo','Pantouflard','Ogrelet','Loupiot','Citrouillard','Lanterno','Reine Bavarde','Dragonnet des Contes','Miroiro','Haricouille','Sorcinette',
  'Trollivre',"Pain d'Épicier",'Grenouillot','Chat Bottard','Pantin Menteur','Grand Méchant Lourd','Licornette',"Génie de l'Encrier",'Tapis Volard','Plumassier','Capitaine Chapitre','Géant Grimoire',
  'Fée Rature','Bouquinosaure','Sphinx Devinette','Kraken des Pages','Roi Grimoire','Dame Dictionnaire','Chimère Conteuse','Phénix Plume',"Golem d'Encre",'Hydre Bavarde','Dragon Bibliothécaire','Empereur des Histoires'];
