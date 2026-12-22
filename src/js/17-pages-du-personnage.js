@@ -7,9 +7,10 @@ const nextAt=(c,k)=>{const v=wins(c);const i=ladderOf(c).findIndex((e,j)=>e[0]==
 // Familiars and themes, as boxes: what she has first, then what is still hidden (padlock), in the order she will win them.
 const orderPicks=l=>l.sort((x,y)=>(y.own-x.own)||(x.n-y.n)).map(x=>x.h).join('');
 const pickCats=()=>Object.keys(CATS).filter(isShown);
-function petPicks(){const mine=myPets(),cur=myPet(),l=[];
+// pform: under each grown familiar, « Petit » and « Grand » to choose its form (JEU-38, Mes familiers only)
+function petPicks(pform){const mine=myPets(),cur=myPet(),l=[];
  pickCats().filter(c=>PETS[c]).forEach(c=>PETS[c].forEach((p,i)=>{const m=mine.find(x=>x.cat===c&&x.i===i),n=atWin('F'+i,c),nx=!m&&n===wins(c)+1;
-  l.push({own:m?1:0,n,h:m?`<button class="pick" data-pet="${c}:${i}" aria-pressed="${!!cur&&cur.cat===c&&cur.i===i}"><span class="pimg">${petPicture(c,i,m.stage)}</span><b>${esc(p.short)}</b><small>${CATS[c].icon} ${m.stage>1?tt('a grandi !'):esc(CATS[c].name)}</small></button>`
+  l.push({own:m?1:0,n,h:m?(m.grew&&pform?'<div class="pcell">':'')+`<button class="pick" data-pet="${c}:${i}" aria-pressed="${!!cur&&cur.cat===c&&cur.i===i}"><span class="pimg">${petPicture(c,i,m.stage)}</span><b>${esc(p.short)}</b><small>${CATS[c].icon} ${m.grew?tt('a grandi !'):esc(CATS[c].name)}</small></button>`+(m.grew&&pform?`<div class="pform" role="group" aria-label="${esc(p.short)}"><button data-pf="${c}:${i}:1" aria-pressed="${m.stage<2}">${tt('Petit')}</button><button data-pf="${c}:${i}:0" aria-pressed="${m.stage>1}">${tt('Grand')}</button></div></div>`:'')
    :nx?`<button class="pick locked next" data-go="#${c}/test" aria-label="${tt('Combattre pour le gagner')}"><span class="pimg">${petPicture(c,i,1)}${lockBadge(1)}</span><b>???</b><small>${CATS[c].icon} ${tt('monstre {n}',{n})}</small></button>`
    :`<div class="pick locked"><span class="pimg">${petPicture(c,i,1)}${lockBadge(0)}</span><b>???</b><small>${CATS[c].icon} ${tt('monstre {n}',{n})}</small></div>`})}));
  return `<button class="pick" data-pet="" aria-pressed="${!cur}"><span class="pimg"><span class="none">—</span></span><b>${tt('Aucun')}</b><small>&nbsp;</small></button>`+orderPicks(l)}
@@ -21,7 +22,9 @@ function themePicks(){const cur=themeRef(),l=[];
  return `<button class="pick" data-th="" aria-pressed="${!cur}"><span class="tsw plain"></span><b>${tt('Classique')}</b><small>&nbsp;</small></button>`+orderPicks(l)}
 const pickPet=v=>{track('familier_choisi',v?{c:v.split(':')[0],i:+v.split(':')[1]}:{});store.set('devoirs.pet',v?{cat:v.split(':')[0],i:+v.split(':')[1]}:false);companionCat=undefined;companion('')};
 const pickTheme=v=>{track('theme_choisi',v?{c:v.split(':')[0],i:+v.split(':')[1]}:{});store.set('devoirs.theme',v?{cat:v.split(':')[0],i:+v.split(':')[1]}:false);applyTheme()};
+let persoLater=0;
 function persoScreen(){header(heroName()||tt('Mon personnage'),'#');let a=avatar();
+ leave=()=>{clearTimeout(persoLater);if(newLook()&&NL.cool)NL.cool()}; // JEU-36: the drawings painted ahead stop when she leaves
  const save=()=>{store.set('devoirs.avatar',a);companionCat=undefined;companion('')};
  const cats=pickCats;
  const row=(k,title,swatch)=>`<p class="sect">${title}</p><div class="chips">${AV_OPT[k].map(([v,l])=>`<button class="chip${swatch?' sw':''}" data-k="${k}" data-v="${v}" aria-pressed="${a[k]===v}" ${swatch?`style="--c:${v}" aria-label="${l||tt('couleur')}"`:''}>${swatch?'':esc(l)}</button>`).join('')}</div>`;
@@ -32,7 +35,14 @@ function persoScreen(){header(heroName()||tt('Mon personnage'),'#');let a=avatar
    <p class="sect">${shortsOn()?'👕':'👗'} ${tt('Mes tenues')}</p><div class="looks">${cats().map(c=>`<button class="look" data-go="#${c}"><div class="mascot m-idle">${avatarSVG(c,null,a)}</div><b>${esc(cap(heroOf(c)))}</b><small>${CATS[c].icon} ${esc(CATS[c].name)}</small></button>`).join('')}</div>`;
   const inp=$('pname');inp.addEventListener('input',()=>{const n=inp.value.trim();store.set('devoirs.name',n);$('title').textContent=n||tt('Mon personnage')});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur()});
-  view().querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{avPick(a,b.dataset.k,b.dataset.v);save();sfx('pop');draw();mascot('happy')});
+  view().querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;avPick(a,k,b.dataset.v);save();sfx('pop');
+   // JEU-36: only her big drawing and the chips change at once; the small ones of « Mes tenues » follow a moment later
+   // (the whole page is drawn again only for boy or girl, or the very first time)
+   if(k==='genre'||view().querySelector('.catline')){draw();mascot('happy');return}
+   view().querySelectorAll(`[data-k="${k}"]`).forEach(c=>c.setAttribute('aria-pressed',String(a[k]===c.dataset.v)));
+   $('bigme').innerHTML=avatarSVG('',0,a);mascot('happy');clearTimeout(persoLater);
+   persoLater=setTimeout(()=>{if(!$('bigme'))return;view().querySelectorAll('.look[data-go]').forEach(l=>{const c=l.dataset.go.slice(1),m=l.querySelector('.mascot');if(m&&CATS[c])m.innerHTML=avatarSVG(c,null,a)});
+    if(newLook())avatarSVG('',0,a,{warm:1})},450)});
   view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   // the other hairstyles are painted ahead, in the background, so the first tap on one is quick (new look)
   if(newLook())avatarSVG('',0,a,{warm:1});
@@ -44,8 +54,9 @@ function petsScreen(){header(tt('Mes familiers'),'#');
  const draw=()=>{const n=myPets().length,all=pickCats().reduce((t,c)=>t+(PETS[c]||[]).length,0);
   view().innerHTML=`<div class="pagehero"><div class="mascot m-idle" id="bigme">${avatarSVG('')}</div></div>
    <p class="pageline">${n?(n>1?tt("{n} familiers sur {all} · touche-en un pour qu'il t'accompagne",{n,all}):tt("{n} familier sur {all} · touche-en un pour qu'il t'accompagne",{n,all})):tt('Bats des monstres pour gagner ton premier familier !')}</p>
-   <div class="picks full">${petPicks()}</div>`;
+   <div class="picks full">${petPicks(true)}</div>`;
   view().querySelectorAll('[data-pet]').forEach(b=>b.onclick=()=>{pickPet(b.dataset.pet);sfx('pop');draw();mascot('party')});
+  view().querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{const [c,i,sm]=b.dataset.pf.split(':');setPetSmall(c,+i,sm==='1');track('familier_forme',{c,i:+i,f:sm==='1'?'petit':'grand'});companionCat=undefined;companion('');sfx('pop');draw();mascot('happy')});
   view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   fitPerso();document.fonts&&document.fonts.ready.then(()=>setTimeout(fitPerso,0))};
  draw()}

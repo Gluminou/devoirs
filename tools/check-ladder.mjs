@@ -24,7 +24,7 @@ const G = await p.evaluate(() => ({
   have: Object.fromEntries(['maths', 'dictee', 'geo', 'science', 'lecture', 'histoire', 'orthographe', 'grammaire'].map(c => [c, {
     A: EQUIP[c].length, O: EQUIP[c].length, C: (SHOES[c] || []).length, R: (ROBES[c] || []).length,
     F: (PETS[c] || []).length, G: (PETS[c] || []).length, T: (THEMES[c] || []).length,
-    S: ((window.STK || {})[c] || []).length, D: ((window.DECOR || {})[c] || []).length, M: MINI[c] ? 1 : 0 }])),
+    S: ((window.STK || {})[c] || []).length, D: ((window.DECOR || {})[c] || []).length, M: MINI[c] ? (typeof MINI_CAPS !== 'undefined' ? MINI_CAPS.length : 1) : 0 }])),
   // 4.107 (JEU-10): a subject with a mini-game has its own ladder (the game at the 12th victory)
   // 4.111 (CON-18): the maths have 4 levels more than the ladder: 4 stickers after the 48 (MATHS_TAIL) and 4 monsters more
   tails: TAILS, monx: MON_EXTRA, mathsAll: ladderOf('maths').length,

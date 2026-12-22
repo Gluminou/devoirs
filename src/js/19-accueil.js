@@ -111,13 +111,19 @@ function homeMarks(i){const v=view(),n=homePages().length;v.querySelectorAll('.h
 function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  if(ftuePicking())return homePick(); // first launch, backlog PAR-08: until her first fight, only the activities
  const made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||childName(),coll=collTiles();
- view().innerHTML=`<div class="hwrap"><div class="hgreet">${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small></p>`:''}${famChip()}</div>
+ const html=`<div class="hwrap"><div class="hgreet">${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small></p>`:''}${famChip()}</div>
  <div class="hhero"><button class="moihero" data-go="#perso" aria-label="${esc(nm||tt('Mon personnage'))}"><span class="mhav mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="0 10 160 150"')}</span></button></div>
  <div class="hpanel"><div class="htabs"><button data-pg="0"><span class="ti">${ico('satchel')}</span>${tt('Mes activités')}</button><button data-pg="1"><span class="ti">${ico('chest')}</span>${tt('Mes trésors')}</button></div>
   <div class="htrack"><div class="hrail"><section class="hpage">${actTiles(true)}</section><section class="hpage hp2">${coll}</section><section class="hpage hp3">${coll}</section></div></div>
   <div class="hnav"><button class="hgo l" aria-label="${tt('Page précédente')}">${HARROW}</button><div class="hdots"><span></span><span></span><span class="d3"></span></div><button class="hgo r" aria-label="${tt('Page suivante')}">${HARROW}</button></div></div></div>
  <details class="results adult" id="suivihome"${store.get(SUIVI_K(),false)&&pgateOk()?' open':' hidden'}><summary><h2>👨‍👩‍👧 ${tt('Espace parents')}</h2><span class="fold">▾</span></summary>
   ${parentsPanel()}</div></details>`;
+ // JEU-35 (Glums 2026-12-22, « les icônes s'affichent avec un délai »): coming back to the same home, the page built
+ // last time is put back as it was, with its pictures already drawn and its buttons already wired. Rebuilding it made
+ // new picture elements that the iPad draws a moment later, and cost a few hundred milliseconds of script.
+ const sig=html.replace(/\bnl\d+/g,'nl')+'|'+UIL+'|'+innerWidth+'x'+innerHeight;
+ if(HOMEKEEP.sig===sig&&HOMEKEEP.nodes){view().replaceChildren(...HOMEKEEP.nodes);homeTo(Math.min(homePg,homePages().length-1),true);homeTail();return}
+ view().innerHTML=html;HOMEKEEP={sig,nodes:[...view().childNodes]};
  fitBoxes(view());fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  {const v=view();homeSwipe(v.querySelector('.htrack'));
   v.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{sfx('pop');homeTo(+b.dataset.pg)});
@@ -129,8 +135,13 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  seanceWire(); // PAR-05
  famWire(); // PAR-02
  {const r=$('vspd'),say=()=>speak(tt('Bonjour ! Voici la vitesse de la voix.'),UI_VOICE,.9);if(r){r.onchange=()=>{store.set(VSPD_K,Math.round(+r.value*10)/10);say()};$('vspdt').onclick=say}} // SON-07
- const d=$('suivihome'),pb=$('parbtn');pb.hidden=false;pb.innerHTML=`${ico('parents')}<span>${tt('Parents')}</span>`;pb.setAttribute('aria-label',tt('Espace parents'));pb.onclick=parentsOpen;
+ const d=$('suivihome');
  // PAR-04: an adult opens it (it reopens by itself only within the 15 minutes of an answered gate)
  if(d)d.addEventListener('toggle',()=>{store.set(SUIVI_K(),d.open);if(!d.open){d.hidden=true;scrollTo({top:0,behavior:'smooth'})}});
+ homeTail()}
+let HOMEKEEP={};
+// what home() does each time, the page being new or kept: the Parents button of the title line, the first launch,
+// then what she won and has not seen yet, and the guided tour
+function homeTail(){const pb=$('parbtn');pb.hidden=false;pb.innerHTML=`${ico('parents')}<span>${tt('Parents')}</span>`;pb.setAttribute('aria-label',tt('Espace parents'));pb.onclick=parentsOpen;
  if(ftueNeeded()){ftueOpen();return}
  setTimeout(()=>{if(location.hash!==''&&location.hash!=='#')return;pendingReveals();homeTourMaybe()},700)}

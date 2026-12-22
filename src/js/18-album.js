@@ -4,7 +4,11 @@
 // pages: one per category with its decor, then blank pages. x, y: centre in % of the page; s: width in % of the page; r: degrees.
 const STKS=()=>window.STK||{};
 function myStickers(){const l=[];Object.keys(CATS).filter(isShown).forEach(c=>{if(STKS()[c])gearState(c).stickers.forEach(j=>l.push('s:'+c+':'+j))});
- Object.keys(CATS).filter(isShown).forEach(c=>{if(langCat(c))catLangs(c).forEach(g=>{for(let L=0;L<level(c,g);L++)l.push(`m:${c}:${g}:${L}`)});else for(let L=0;L<level(c);L++)l.push(`m:${c}:${L}`)});return l}
+ // 4.122 (Glums, backlog JEU-39): a monster only once in the list. The Lecture monsters are the same in every language
+ // (same drawing, same name): one beaten in two languages is listed once, under the first language it was beaten in.
+ // The dictation ones stay one per language: each language has its own family, with its own names and colour.
+ // A sticker already stuck in the book keeps its key and its drawing, whatever this list says.
+ Object.keys(CATS).filter(isShown).forEach(c=>{if(langCat(c)){const seen=new Set();catLangs(c).forEach(g=>{for(let L=0;L<level(c,g);L++){const id=c==='dictee'?g+':'+L:L;if(seen.has(id))continue;seen.add(id);l.push(`m:${c}:${g}:${L}`)}})}else for(let L=0;L<level(c);L++)l.push(`m:${c}:${L}`)});return l}
 function stickerArt(k){const p=String(k).split(':');
  if(p[0]==='s'){const e=(STKS()[p[1]]||[])[+p[2]],nl=newLook()&&NL.sticker&&NL.sticker(p[1],+p[2]);return nl?`<svg viewBox="0 0 64 64" aria-hidden="true">${nl}</svg>`:e?`<svg viewBox="0 0 64 64" aria-hidden="true">${e[1]}</svg>`:''}
  if(p[0]==='m')return langCat(p[1])?monsterSVG(+p[3],p[1],p[2]):monsterSVG(+p[2],p[1]);return ''}

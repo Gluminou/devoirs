@@ -25,9 +25,17 @@ const LADDER=['A0','A1','T0','C0','F0','S0','A2','S1','D0','R0','A3','S2','C1','
 // their sticker until their game exists: add the game to MINI (its code in 24-mini-jeux.js).
 const MINI={
  maths:{id:'attrape',icon:'🫧',name:()=>tt('Attrape les nombres'),play:c=>miniCatch(c)},
- lecture:{id:'memory',icon:'🃏',name:()=>tt('Mémory des mots'),play:c=>miniMemory(c)}};
+ lecture:{id:'memory',icon:'🃏',name:()=>tt('Mémory des mots'),play:c=>miniMemory(c)},
+ // 4.121 (backlog JEU-27, JEU-31): Dictée (Glums' card: Mots mêlés, the numbers in letters), Science, Geography
+ dictee:{id:'motsmeles',icon:'🔠',name:()=>tt('Mots mêlés'),play:c=>miniMotsMeles(c)},
+ science:{id:'vivant',icon:'🌱',name:()=>tt('Vivant ou pas ?'),play:c=>miniVivant(c)},
+ geo:{id:'drapeaux',icon:'🚩',name:()=>tt('Drapeaux éclair'),play:c=>miniDrapeaux(c)}};
 const MINI_CATS=Object.keys(MINI);
-const LADDER_M=LADDER.map(e=>e==='S2'?'M0':e);
+// 4.122 (Glums' card, backlog JEU-32): a game has levels 0 to 10, opened by tranches of the ladder. M0 (12th victory)
+// opens levels 0 to 3, M1 (24th) up to 5, M2 (33rd) up to 7, M3 (40th) up to 9, M4 (45th) the 10th; they take the
+// place of 4 of the 7 gold objects (O0, O2, O4, O6) in the subjects that have a game.
+const LADDER_M10=LADDER.map(e=>e==='S2'?'M0':e),MINI_SWAP={O0:'M1',O2:'M2',O4:'M3',O6:'M4'};
+const LADDER_M=LADDER_M10.map(e=>MINI_SWAP[e]||e),MINI_CAPS=[3,5,7,9,10];
 const ladderBase=cat=>MINI_CATS.includes(cat)?LADDER_M:LADDER;
 // the ladder of 4.0.0 to 4.0.3, for the migrations
 const LADDER29=['A0','A1','C0','A2','F0','R0','A3','C1','A4','T0','R1','G0','A5','C2','F1','O0','R2','O1','C3','T1','O2','G1','O3','F2','R3','O4','G2','O5','T2'];
@@ -391,7 +399,11 @@ function petReact(g){if(g.classList.contains('preacting'))return;const [cat,i,st
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('g.pet[data-p]');if(!g)return;
  if(document.body.classList.contains('battle')||g.closest('.arena,.reveal,.duel'))return;e.stopPropagation();e.preventDefault();petReact(g)},true);
 // Every familiar she has, and the one that follows her (devoirs.pet: {cat,i}; false = none).
-function myPets(){const l=[];Object.keys(PETS).forEach(cat=>{if(!CATS[cat])return;const st=gearState(cat);st.pets.forEach(i=>l.push({cat,i,stage:st.grown.includes(i)?2:1}))});return l}
+// 4.122 (Glums, backlog JEU-38): once a familiar has grown, she chooses its small or its big form in Mes familiers
+// (devoirs.petform: {'<cat>:<i>': 1} = small); the choice holds everywhere it is drawn. grew: it has grown, whatever its form.
+const petSmall=(cat,i)=>!!(store.get('devoirs.petform',null)||{})[cat+':'+i];
+function setPetSmall(cat,i,small){const f=Object.assign({},store.get('devoirs.petform',null)||{});if(small)f[cat+':'+i]=1;else delete f[cat+':'+i];store.set('devoirs.petform',f)}
+function myPets(){const l=[];Object.keys(PETS).forEach(cat=>{if(!CATS[cat])return;const st=gearState(cat);st.pets.forEach(i=>{const grew=st.grown.includes(i);l.push({cat,i,grew,stage:grew&&!petSmall(cat,i)?2:1})})});return l}
 function myPet(){const ch=store.get('devoirs.pet',null);if(!ch)return null;return myPets().find(p=>p.cat===ch.cat&&p.i===ch.i)||null}
 
 // What the v-th victory of a category brings, to show and to say.
@@ -404,7 +416,10 @@ function rewardOf(cat,v){const e=ladderOf(cat)[v-1];if(!e)return null;const k=e[
  if(k==='G')return{...R,kind:'grow',title:tt('Ton familier a grandi !'),name:PETS[cat][j].grown,say:tt('{n} !',{n:PETS[cat][j].grown})};
  if(k==='D'){const d=((window.DECOR||{})[cat]||[])[j];const nm=d?tc(d[0]):tt('un décor');return{...R,kind:'decor',title:tt('Nouveau décor !'),name:nm,say:tt('Nouveau décor pour ton album : {n} !',{n:nm})}}
  if(k==='S'){const n=((window.STK||{})[cat]||[])[j];const nm=n?tc(n[0]):tt('un sticker');return{...R,kind:'sticker',title:tt('Nouveau sticker !'),name:nm,say:tt('Nouveau sticker : {n} !',{n:nm})}}
- if(k==='M'){const nm=miniName(cat);return{...R,kind:'mini',title:tt('Un nouveau mini-jeu !'),name:nm,say:tt('Un nouveau mini-jeu : {n} !',{n:nm})}}
+ if(k==='M'){const nm=miniName(cat);if(!j)return{...R,kind:'mini',title:tt('Un nouveau mini-jeu !'),name:nm,say:tt('Un nouveau mini-jeu : {n} !',{n:nm})};
+  // a later tranche of the game's levels (JEU-32): the same reveal, with the levels it opens
+  const lv=MINI_CAPS[j-1]+1===MINI_CAPS[j]?tt('niveau {a}',{a:MINI_CAPS[j]}):tt('niveaux {a} et {b}',{a:MINI_CAPS[j-1]+1,b:MINI_CAPS[j]});
+  return{...R,kind:'mini',title:tt('De nouveaux niveaux !'),name:nm+' : '+lv,say:tt('De nouveaux niveaux dans {n} : {l} !',{n:nm,l:lv})}}
  return{...R,kind:'theme',title:tt('Un nouveau thème !'),name:tt('Le thème {n}',{n:THEMES[cat][j].name}),say:tt('Un nouveau thème : {n} !',{n:THEMES[cat][j].name})}}
 function itemPicture(cat,j,gold){const nw=newLook()&&NL.wear&&NL.wear(cat,'x',j,gold);if(nw)return `<svg viewBox="0 0 120 160" class="itm" aria-hidden="true"><defs>${GOLD_DEF}</defs><g transform="translate(10 34)">${nw}</g></svg>`;return `<svg viewBox="0 0 120 160" class="itm" aria-hidden="true"><defs>${GOLD_DEF}</defs>${gold?`<g filter="url(#goldf)">${eqd(cat,j,2)}</g>`:eqd(cat,j,2)}</svg>`}
 const petPicture=(cat,j,stage)=>`<svg viewBox="-30 -46 60 50" class="itm pfit" aria-hidden="true">${petGlyph(cat,j,stage)}</svg>`;

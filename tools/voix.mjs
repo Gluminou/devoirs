@@ -27,7 +27,7 @@ const contentPath = args.find(a => !a.startsWith('--'));
 if (!contentPath) { console.error('usage: node tools/voix.mjs <content.json> [--dry]'); process.exit(1); }
 const content = readFileSync(contentPath, 'utf8');
 
-const VOICE = 'Leda', RATE = 0.75, ID = 'chirp3-leda-2'; // -2: leading silences cut (4.59)
+const VOICE = 'Leda', RATE = 0.75, ID = 'chirp3-leda-3'; // -2: leading silences cut (4.59); -3: the cut clips get their header back (4.121.3)
 const NMAX = 1000; // numbers recorded for the dictation, in each language (more would mean thousands of files)
 const TTS = { 'fr-FR': 'fr-FR', 'en-GB': 'en-GB', 'zh-CN': 'cmn-CN', 'zh-HK': 'yue-HK' };
 const DIR = { 'fr-FR': 'fr', 'en-GB': 'en', 'zh-CN': 'zh', 'zh-HK': 'yue' };
@@ -131,6 +131,8 @@ if (dry) process.exit(0);
 
 // Chirp sometimes starts a clip with up to a second of silence, heard as a wait after a tap on 🔊 (Glums, 4.59):
 // with ffmpeg installed, the silence before the voice is cut down to 0.05 s (frames copied, not re-encoded).
+// The cut clip must keep an ID3 tag and an Info header: 4.59 to 4.121.2 wrote bare MPEG frames, and the iPad played
+// those clips as silence (Glums 22/12: syllables of the Lecture and numbers of the Dictée mute, full clips heard).
 const hasFfmpeg = spawnSync('ffmpeg', ['-version']).status === 0;
 if (!hasFfmpeg) console.log('ffmpeg not found: new clips keep their leading silence.');
 function trimStart(f) {
@@ -139,7 +141,7 @@ function trimStart(f) {
   const m = /silence_start: (\S+)[\s\S]*?silence_end: (\S+)/.exec(r.stderr || '');
   if (!m || +m[1] > 0.01 || +m[2] <= 0.12) return;
   const tmp = f + '.tmp.mp3';
-  const c = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-ss', String(+m[2] - 0.05), '-i', f, '-c', 'copy', '-map_metadata', '-1', tmp]);
+  const c = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-ss', String(+m[2] - 0.05), '-i', f, '-c', 'copy', '-map_metadata', '-1', '-write_xing', '1', '-id3v2_version', '4', tmp]);
   if (c.status === 0) writeFileSync(f, readFileSync(tmp));
   try { unlinkSync(tmp); } catch {}
 }
