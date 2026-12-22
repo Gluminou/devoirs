@@ -1300,7 +1300,7 @@ function spellQ(pk,t,order){const L=[...pk.plain(t.w).toLowerCase()],w=L.map(c=>
 function textQ(t,qi,order){const Q=t.qs[qi];if(Q.find)return{tx:t,qi,Q,opts:t.s.map((_,n)=>String(n)),right:String(Q.fix)};
  return{tx:t,qi,Q,opts:order?order.map(i=>Q.a[i]):shuffle([...Q.a]),right:Q.a[0]}}
 const CSS=`.gbox{display:inline-flex;gap:6px}.gbox i{width:34px;height:34px;border:3px solid currentColor;border-radius:8px;opacity:.5}.gbox i.on{background:var(--accent);border-color:var(--accent);opacity:1}
-.gnum{font-family:var(--display);font-size:34px}.gsyl{font-family:var(--display);font-size:30px;letter-spacing:1px}.gw{display:inline-block;border:2px solid var(--line);border-radius:8px;padding:0 6px;margin:2px}
+.gnum{font-family:var(--display);font-size:34px}.gsyl{font-family:var(--display);font-size:30px;letter-spacing:1px}.gpy{font-family:var(--read)}.gw{display:inline-block;border:2px solid var(--line);border-radius:8px;padding:0 6px;margin:2px}
 .lwords.gq .gc span{font-size:20px;line-height:1.25}.lflash{transition:opacity .15s}.lflash.gone{opacity:0}
 .lword{font-family:var(--display);font-weight:700;font-size:clamp(46px,12vw,84px);text-align:center;margin:6px 0 16px;line-height:1.15}
 .lsent{font-family:var(--display);font-weight:600;font-size:clamp(26px,6.4vw,44px);text-align:center;margin:6px auto 16px;line-height:1.35;max-width:900px}
@@ -1572,8 +1572,8 @@ const pyMark=(bare,t)=>{if(!t)return bare;const at=bare.includes('a')?bare.index
 const pySplit=p=>{const b=pyBare(p),ini=PY_INI.find(x=>b.startsWith(x))||'';let fin=b.slice(ini.length);if(/^[jqxy]$/.test(ini))fin=fin.replace(/^u/,'ü');
  if(ini==='y'&&fin==='i'||ini==='w'&&fin==='u')fin=ini==='y'?'i':'u';return{ini,fin,t:pyTone(p)}};
 const pyQ=(key,Q,x,opts0,right,fresh)=>{const {opts,r}=gOpts(right,opts0);
- return{key,Q,say:x.c,stem:'<div class="lbig lsm" aria-hidden="true">👂</div>',opts:opts.map(o=>({h:`<b class="gsyl">${esc(o)}</b>`,t:o})),r,
-  fix:{h:`<b class="gsyl">${esc(x.c)}</b> <b class="gsyl">${esc(x.p)}</b>`,say:x.c},fresh}};
+ return{key,Q,say:x.c,stem:'<div class="lbig lsm" aria-hidden="true">👂</div>',opts:opts.map(o=>({h:`<b class="gsyl gpy">${esc(o)}</b>`,t:o})),r,
+  fix:{h:`<b class="gsyl gpy">${esc(x.c)}</b> <b class="gsyl gpy">${esc(x.p)}</b>`,say:x.c},fresh}};
 GQ.pinyin={first:pk=>pk===ZH,make(pk,k){const out=[];if(pk!==ZH)return out;
  PY_SYL.forEach(x=>{const b=pyBare(x.p),t=pyTone(x.p),sp=pySplit(x.p);if(!t)return;
   // the tone: the same syllable with the four marks
@@ -1585,10 +1585,10 @@ GQ.pinyin={first:pk=>pk===ZH,make(pk,k){const out=[];if(pk!==ZH)return out;
   // reading: first sound + last sound with its tone = the syllable (no voice needed to answer)
   if(k>=1&&sp.ini&&PY_FIN.includes(sp.fin)&&!/^[yw]$/.test(sp.ini)){const fm=pyMark(sp.fin.replace('ü',/^[jqx]$/.test(sp.ini)?'u':'ü'),t),
     near=PY_SYL.filter(y=>{const z=pySplit(y.p);return y.p!==x.p&&(z.ini===sp.ini||z.fin===sp.fin)}).map(y=>y.p),o=[...new Set([pyMark(b,t%4+1),pyMark(b,(t+1)%4+1),...shuffle(near)])].filter(v=>v!==x.p).slice(0,4);
-   const v=shuffle(o).slice(0,3);if(v.length===3)out.push({key:'pr:'+x.p,Q:tt('Assemble les deux sons : quel pinyin ?'),say:'',stem:`<div class="lbig lsm"><b class="gsyl">${esc(sp.ini)} + ${esc(fm)}</b></div>`,
-    ...(({opts,r})=>({opts:opts.map(o=>({h:`<b class="gsyl">${esc(o)}</b>`,t:o})),r}))(gOpts(x.p,v)),fix:{h:`<b class="gsyl">${esc(sp.ini)} + ${esc(fm)} = ${esc(x.p)}</b> ${esc(x.c)}`,say:x.c},fresh:k===1})}});
+   const v=shuffle(o).slice(0,3);if(v.length===3)out.push({key:'pr:'+x.p,Q:tt('Assemble les deux sons : quel pinyin ?'),say:'',stem:`<div class="lbig lsm"><b class="gsyl gpy">${esc(sp.ini)} + ${esc(fm)}</b></div>`,
+    ...(({opts,r})=>({opts:opts.map(o=>({h:`<b class="gsyl gpy">${esc(o)}</b>`,t:o})),r}))(gOpts(x.p,v)),fix:{h:`<b class="gsyl gpy">${esc(sp.ini)} + ${esc(fm)} = ${esc(x.p)}</b> ${esc(x.c)}`,say:x.c},fresh:k===1})}});
  return shuffle(out)},sayAll:()=>PY_SYL.map(x=>x.c)};
 window.LECT={sndKey,pic:e=>LW.has(lwKey(e))?pe(e):null,route,sayAll,phraseBank,PACKS,graphemes,frSentences,build,firstStep,langs,levels,trialQs,playTrial,testQs,makeQ,MON,
  lastOf:l=>PACKS[l]?lastOf(PACKS[l]):0,exLabel:(l,id)=>{const e=EX.find(x=>x.id===id);return e?[e.icon,e.title()+(langs().length>1&&LANGS[l]?' '+LANGS[l].flag:'')]:['📖',id]},
- has:(l,id)=>!!PACKS[l]&&exOf(PACKS[l]).some(e=>e.id===id)};
+ has:(l,id)=>!!PACKS[l]&&exOf(PACKS[l]).some(e=>e.id===id),exIds:l=>PACKS[l]?exOf(PACKS[l]).map(e=>e.id):[]};
 })();

@@ -9,7 +9,7 @@
 // and its own builders (geography, science, maths problems, rewards, monsters, word lists,
 // reading, numbers in words) are run to list what speak() would say; the key is the page's own
 // voxKey(). Only missing clips are recorded; clips no text needs any more are deleted.
-// --dry lists and counts without recording. --syllabes records again the French one-syllable texts (SON-10). --only=fr-FR,zh-CN records (and prunes) those languages only, when
+// --dry lists and counts without recording (--liste prints the texts still without a clip, --strict fails on them). --syllabes records again the French one-syllable texts (SON-10). --only=fr-FR,zh-CN records (and prunes) those languages only, when
 // another language is being recorded elsewhere; voix/index.json lists only clips that exist.
 //
 // Google key: in Claude's environment the proxy adds it (network secret for
@@ -99,6 +99,10 @@ for (const x of await page.evaluate(({ NMAX, first }) => {
     if (cat === 'lecture') add(V, tt('Trouve les paires : un mot et son image !'));
     for (const lang of cat === 'dictee' ? DL : [undefined]) for (let L = 0; L < LADDER.length + 2; L++) { const name = monsterName(L, cat, lang);
       add(V, tt('{name} fait la sieste. Pour le réveiller, réussis ces exercices.', { name })); add(V, tt('{name} fait la sieste. Pour le réveiller, réussis cet exercice.', { name })); } }
+  // SON-13 (Glums 22/12): what each victory brings, as rewardOf says it (new levels of a mini-game included), and the
+  // mini-games' own sentences (a rule's number is said with the Dictée's number clips)
+  for (const cat of Object.keys(CATS)) for (let v = 1; v <= ladderOf(cat).length; v++) { const r = rewardOf(cat, v); if (r) add(V, r.say); }
+  if (typeof miniSayAll === 'function') miniSayAll().forEach(t => add(V, t));
   add(V, tt('Le monstre est réveillé ! Tu peux le combattre.'));
   // a fight resumed (SON-09): said without the monster's name, which is written on the screen
   add(V, tt("Ton combat n'est pas fini. On le reprend !"));
@@ -163,7 +167,13 @@ for (const lang of Object.keys(want)) for (const [key, x] of want[lang]) {
 }
 const total = Object.values(want).reduce((a, m) => a + m.size, 0);
 console.log(`${total} clips (${Object.entries(want).map(([l, m]) => l + ' ' + m.size).join(', ')}), ${chars} characters; ${missing.length} to record (${missing.reduce((a, x) => a + [...x.src].length, 0)} characters).`);
-if (dry) process.exit(0);
+// SON-13: the texts the app would say with the device's voice, listed (tools/check-sans-voix.mjs fails on them)
+if (dry && missing.length && args.includes('--liste')) missing.forEach(x => console.log(`  ${x.lang} « ${x.src} »`));
+// lone letters and syllables (3 characters at most) are left out: Chirp often fails on them, and the app never asks a
+// question on one that has no clip
+const gaps = missing.filter(x => [...x.src].length > 3);
+if (dry && args.includes('--strict')) console.log(gaps.length ? `${gaps.length} sentences would be said by the device's voice.` : 'Every sentence has its recorded voice.');
+if (dry) process.exit(gaps.length && args.includes('--strict') ? 1 : 0);
 
 // Chirp sometimes starts a clip with up to a second of silence, heard as a wait after a tap on 🔊 (Glums, 4.59):
 // with ffmpeg installed, the silence before the voice is cut down to 0.05 s (frames copied, not re-encoded).
