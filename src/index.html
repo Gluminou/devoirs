@@ -75,7 +75,13 @@
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
 // stars earned, results and levels per theme, mistakes to see again, and the last dictation choices.
-@@famille const APP_SYNC={app:"devoirs",prefixes:["devoirs."],content:"devoirs-content"};
+@@famille // Espace de test (backlog TEC-24) : ?essai dans l'adresse, sur un navigateur qui n'a encore aucune clé, branche
+@@famille // l'app sur le dépôt Gluminou/devoirs-essai (exercices + enfant fictif, rien de Chloé), pour un testeur comme
+@@famille // ChatGPT. Un appareil qui a déjà une clé (l'iPad de Chloé, ceux de Glums) ignore ?essai : ses données ne
+@@famille // peuvent pas partir là-bas. Une fois entré, le navigateur y reste (mm.essai, jamais synchronisé).
+@@famille const MM_ESSAI=(()=>{try{const L=localStorage;if(L.getItem('mm.essai')==='1')return true;if(!/[?&]essai(=|&|$)/.test(location.search)||L.getItem('gsync.key.devoirs')||L.getItem('gsync.key'))return false;L.setItem('mm.essai','1');return true}catch(e){return false}})();
+@@famille const APP_SYNC=MM_ESSAI?{app:"devoirs",repo:"Gluminou/devoirs-essai",prefixes:["devoirs."],content:"devoirs-content"}:{app:"devoirs",prefixes:["devoirs."],content:"devoirs-content"};
+@@famille if(MM_ESSAI){const b=document.createElement('div');b.className='essai-tag';b.textContent='Espace de test';document.body.appendChild(b)}
 @@vente // Version vendue (BIZ-03) : pas de dépôt GitHub. sync.js ne sert qu'à sa fusion (appSyncMerge), comptes.js fait le reste.
 @@vente const APP_SYNC={app:"devoirs",prefixes:["devoirs."],content:"devoirs-content",testOnly:true};
 @@vente const MM_COMPTES={url:'',cle:''};

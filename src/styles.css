@@ -1430,3 +1430,6 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fxnew{position:absolute;top:-9px;right:-6px;font:700 11px var(--display,inherit);font-style:normal;background:#E5484D;color:#fff;border-radius:8px;padding:1px 6px}
 .reveal .fxstage{position:absolute;inset:0}.reveal .fxtarget{position:absolute;right:8%;bottom:0;width:44%;animation:chest-pop .4s cubic-bezier(.3,1.6,.5,1) both}
 .fxtarget.hit svg{animation:mo-hit .5s ease-out}
+
+/* TEC-24: the test space (?essai) always says so, top centre, never in the way of a tap */
+.essai-tag{position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:2147483647;pointer-events:none;background:#F2B705;color:#1F2A44;font:700 13px/1 var(--body);padding:5px 10px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.2)}

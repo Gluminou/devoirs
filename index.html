@@ -1445,6 +1445,9 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fxnew{position:absolute;top:-9px;right:-6px;font:700 11px var(--display,inherit);font-style:normal;background:#E5484D;color:#fff;border-radius:8px;padding:1px 6px}
 .reveal .fxstage{position:absolute;inset:0}.reveal .fxtarget{position:absolute;right:8%;bottom:0;width:44%;animation:chest-pop .4s cubic-bezier(.3,1.6,.5,1) both}
 .fxtarget.hit svg{animation:mo-hit .5s ease-out}
+
+/* TEC-24: the test space (?essai) always says so, top centre, never in the way of a tap */
+.essai-tag{position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:2147483647;pointer-events:none;background:#F2B705;color:#1F2A44;font:700 13px/1 var(--body);padding:5px 10px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 </style>
 </head>
 <body>
@@ -6816,7 +6819,13 @@ const APP_VERSION="202612221530";
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
 // stars earned, results and levels per theme, mistakes to see again, and the last dictation choices.
-const APP_SYNC={app:"devoirs",prefixes:["devoirs."],content:"devoirs-content"};
+// Espace de test (backlog TEC-24) : ?essai dans l'adresse, sur un navigateur qui n'a encore aucune clé, branche
+// l'app sur le dépôt Gluminou/devoirs-essai (exercices + enfant fictif, rien de Chloé), pour un testeur comme
+// ChatGPT. Un appareil qui a déjà une clé (l'iPad de Chloé, ceux de Glums) ignore ?essai : ses données ne
+// peuvent pas partir là-bas. Une fois entré, le navigateur y reste (mm.essai, jamais synchronisé).
+const MM_ESSAI=(()=>{try{const L=localStorage;if(L.getItem('mm.essai')==='1')return true;if(!/[?&]essai(=|&|$)/.test(location.search)||L.getItem('gsync.key.devoirs')||L.getItem('gsync.key'))return false;L.setItem('mm.essai','1');return true}catch(e){return false}})();
+const APP_SYNC=MM_ESSAI?{app:"devoirs",repo:"Gluminou/devoirs-essai",prefixes:["devoirs."],content:"devoirs-content"}:{app:"devoirs",prefixes:["devoirs."],content:"devoirs-content"};
+if(MM_ESSAI){const b=document.createElement('div');b.className='essai-tag';b.textContent='Espace de test';document.body.appendChild(b)}
 trackBoot(); // the usage journal can now write (APP_RELEASE exists)
 // Stars won on another device: update the count, and the list on screen.
 window.addEventListener('storage',e=>{
