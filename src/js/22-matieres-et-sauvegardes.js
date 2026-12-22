@@ -4,14 +4,14 @@ function subjectsScreen(){header(tt('Choix des matières'),'#');const LL=['fr-FR
  const draw=()=>{const subs=shown().filter(k=>SUBJECTS.includes(k)),langs=dLangs();
   view().innerHTML=`<p class="note" style="text-align:left;margin:0">${tt("Les matières cochées apparaissent sur l'accueil. Retirer une matière n'efface rien : sa progression revient telle quelle si tu la remets.")}</p>
    <p class="sect">${tt('Les matières')}</p><div class="chips">${subjectsAvail().map(k=>`<button class="chip" data-s="${k}" aria-pressed="${subs.includes(k)}">${SECTIONS[k][0]} ${esc(SECTIONS[k][1])}</button>`).join('')}</div>
-   ${subs.includes('dictee')||subs.includes('lecture')?`<p class="sect">${langsTitle(subs)}</p><div class="chips">${LL.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${langs.includes(l)}">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?` <small>${esc(LANGS[l].sub.split(' · ')[0])}</small>`:''}</button>`).join('')}</div>`:''}
+   ${subs.includes('orthographe')||subs.includes('lecture')?`<p class="sect">${langsTitle(subs)}</p><div class="chips">${LL.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${langs.includes(l)}">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?` <small>${esc(LANGS[l].sub.split(' · ')[0])}</small>`:''}</button>`).join('')}</div>`:''}
    `;
   view().querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;let n=subs.includes(k)?subs.filter(x=>x!==k):[...subs,k];if(!n.length)return;store.set('devoirs.subjects',SUBJECTS.filter(x=>n.includes(x)));sfx('pop');draw()});
   view().querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const l=b.dataset.l;let n=langs.includes(l)?langs.filter(x=>x!==l):[...langs,l];if(!n.length)return;store.set('devoirs.langs',LL.filter(x=>n.includes(x)));sfx('pop');draw()})};
  draw()}
 function languageScreen(){header(tt('Choix de la langue'),'#');
  view().innerHTML=`<p class="sect">${tt("La langue de l'app")}</p><div class="chips">${Object.keys(UI_LANGS).map(l=>`<button class="chip" data-ui="${l}" aria-pressed="${l===UIL}">${UI_LANGS[l].flag} ${esc(UI_LANGS[l].name)}${UI_LANGS[l].sub?` <small>${esc(UI_LANGS[l].sub)}</small>`:''}${uiDone(l)?'':` <small>(${tt('en préparation')})</small>`}</button>`).join('')}</div>
-  <p class="note" style="text-align:left;margin:0">${tt("Les textes pas encore traduits restent en français. Les langues de la dictée ne changent pas.")}</p>`;
+  <p class="note" style="text-align:left;margin:0">${tt("Les textes pas encore traduits restent en français. Les langues de l'orthographe et de la lecture ne changent pas.")}</p>`;
  view().querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{const l=b.dataset.ui;if(l===UIL)return;store.set('devoirs.lang',l);sfx('pop');setTimeout(()=>location.reload(),150)})}
 
 /* ---------- parents: backups of her progression ---------- */

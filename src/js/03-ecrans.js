@@ -15,34 +15,34 @@ function backFloat(){let f=$('backfloat');
 function go(h){if(location.hash===h||(h===''&&!location.hash))route();else location.hash=h}
 let leave=null;
 // Which sections show on the home page: content.json "sections" (all of them when it is missing).
-const SECTIONS={flash:['✏️',tt('Mots'),tt('Écouter et écrire'),'--t-flash'],dictee:['🔢',tt('Dictée des nombres'),tt('Exercice et test'),'--t-dictee'],
+const SECTIONS={flash:['✏️',tt('Mots'),tt('Écouter et écrire'),'--t-flash'],
  lecture:['📖',tt('Lecture'),tt('Exercice et test'),'--t-lecture'],maths:['🪄',tt('Mathématiques'),tt('Exercice et test'),'--t-maths'],geo:['🌍',tt('Géographie'),tt('Exercice et test'),'--t-geo'],science:['🔬',tt('Science et vie'),tt('Exercice et test'),'--t-science'],
  histoire:['🏰',tt('Histoire'),tt('Exercice et test'),'--t-histoire'],
  orthographe:['✍️',tt('Orthographe'),tt('Exercice et test'),'--t-orthographe'],
  grammaire:['🔍',tt('Grammaire'),tt('Exercice et test'),'--t-grammaire']};
 // Parents choose the subjects (Glums 2026-12-20, first launch and Espace parents): devoirs.subjects, when set, keeps
 // only those; Chloé has no such key and keeps them all. Hiding a subject erases nothing.
-const SUBJECTS=['dictee','lecture','maths','geo','science','histoire','orthographe','grammaire'];
+// CON-73 (Glums 22/12): the number dictation is a theme of Orthographe, which takes its place on the home page
+const SUBJECTS=['orthographe','lecture','maths','geo','science','histoire','grammaire'];
 // 4.80: Lecture (lecture.js) is a subject like the others, after the dictation, even when content.json does not list it yet.
 const shown=()=>shown0();
 // the sections the content and the app language offer, before the parents' choice (subjectsAvail: the chips of the parents)
-const shownBase=()=>{let base=Array.isArray(C.sections)?C.sections.filter(k=>SECTIONS[k]):Object.keys(SECTIONS);
- if(!window.LECT)base=base.filter(k=>k!=='lecture');else if(!base.includes('lecture')){const i=base.indexOf('dictee');base=[...base];base.splice(i<0?0:i+1,0,'lecture')}
+const shownBase=()=>{let base=Array.isArray(C.sections)?[...new Set(C.sections.map(k=>k==='dictee'?'orthographe':k))].filter(k=>SECTIONS[k]):Object.keys(SECTIONS);
+ if(!window.LECT)base=base.filter(k=>k!=='lecture');else if(!base.includes('lecture')){const i=base.indexOf('orthographe');base=[...base];base.splice(i<0?0:i+1,0,'lecture')}
  // Histoire (backlog CON-09): shown only once content.json has its questions (C.histoire), after the science; French app
  // only for now (the questions follow the French programme; England and China have their own, open question)
  // CON-71 (Glums 22/12): the CP part of the programme (time: day and night, seasons, calendar, generations) is now a theme
  // of « Science et vie »; Histoire starts in CE1, so it is shown in CE1 and CE2, or once Science reaches the CE1
  const hOpen=String(store.get('devoirs.grade','')||'CP')!=='CP'; // CON-74: no more « or Science past the CP »
  if(UIL!=='fr'||!hOpen||!(C.histoire&&(C.histoire.questions||[]).length))base=base.filter(k=>k!=='histoire');else if(!base.includes('histoire'))base=[...base,'histoire'];
- // Orthographe (backlog CON-07, CON-21): shown once content.json has questions for the app language (French words and
- // grammar, English tricky words); none in Mandarin for now
- if(!sQs('orthographe').length)base=base.filter(k=>k!=='orthographe');else if(!base.includes('orthographe'))base=[...base,'orthographe'];
+ // Orthographe (CON-73): in the languages the parents chose; the numbers in letters need no content, so it always shows
+ if(!base.includes('orthographe'))base=['orthographe',...base];
  // Grammaire (backlog CON-44, Glums: a subject from CE1): French only, shown in CE1 and CE2, or once Orthographe reaches the CE1
  const gOpen=UIL==='fr'&&sQs('grammaire').length&&String(store.get('devoirs.grade','')||'CP')!=='CP'; // CON-74: no more « or Orthographe past the CP »
  if(!gOpen)base=base.filter(k=>k!=='grammaire');else if(!base.includes('grammaire'))base=[...base,'grammaire'];
  return base};
 const subjectsAvail=()=>{const b=shownBase();return SUBJECTS.filter(k=>b.includes(k))};
-const shown0=()=>{const base=shownBase(),p=store.get('devoirs.subjects',null);
+const shown0=()=>{const base=shownBase(),p0=store.get('devoirs.subjects',null),p=Array.isArray(p0)?p0.map(k=>k==='dictee'?'orthographe':k):p0;
  if(!Array.isArray(p))return base;const l=base.filter(k=>!SUBJECTS.includes(k)||p.includes(k));return l.some(k=>SUBJECTS.includes(k))?l:base};
 const isShown=k=>shown().includes(k);
 function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;if(battle&&!battle.dead)track(battle.trial?'essai_quitte':'test_quitte',{c:battle.cat,l:battle.lang,n:battle.L});battle=null;arenaStop();
@@ -58,6 +58,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  // no little corner character where she is already large (the home page, Mon personnage, the category pages, and every
  // Test screen: before the fight, « Reprendre le combat », victory and defeat, backlog JEU-12) nor on the parents' pages
  document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||a==='diplomes'||a==='minijeux'||(!!CATS[a]&&(!b||b==='test'))||['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte'].includes(a));
+ if(a==='dictee'){location.replace('#orthographe'+(b==='test'||b==='exercice'?'/'+b:''));return} // CON-73: the old address
  applyTheme();
  // several children (PAR-02): « Qui joue ? » first, once per opening of the app
  if(famPickNeeded()){companion('');famPick();return}
@@ -69,7 +70,6 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  // her character in the corner wears the equipment of the category on screen
  companion(CATS[a]?a:'');
  if(a==='flash')b?flashDeck(b):flashMenu();
- else if(a==='dictee')dictee(b,c);
  else if(a==='lecture')b?LECT.route(b,c):catHome('lecture');
  else if(a==='maths')b?maths(b,c):catHome('maths');
  else if(a==='geo')b?geo(b,c):catHome('geo');
@@ -100,7 +100,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
 window.addEventListener('hashchange',route);
 
 const cls=r=>r==null?'':r>=.8?'g':r>=.5?'m':'b';
-function lastTest(area,lang){const l=store.get(TKEY,[]).filter(x=>x.a===area&&(!lang||x.lang===lang));return l[l.length-1]||null}
+function lastTest(area,lang){const l=store.get(TKEY,[]).filter(x=>isAct(x,area,lang));return l[l.length-1]||null}
 // short form for narrow rows (Espace parents on a phone)
 const whenShort=d=>d===today()?tt('auj.'):d===dstr(new Date(Date.now()-864e5))?tt('hier|court'):new Date(d+'T12:00').toLocaleDateString(UI_LOC,{day:'numeric',month:'numeric'});
 const whenText=d=>d===today()?tt("aujourd'hui"):d===dstr(new Date(Date.now()-864e5))?tt('hier'):new Date(d+'T12:00').toLocaleDateString(UI_LOC,{weekday:'long',day:'numeric',month:'long'});
@@ -143,7 +143,7 @@ function endCard(ok,n,area,id,again,backTo,extra){
   <div class="score">${ofN(ok,n)}</div>${missionLine()}
   <div class="row"><button class="btn main big" id="again">${tt('Recommencer')}</button><button class="btn big" id="done">${tt('Terminer')}</button></div></div>${extra||''}`;
  $('again').onclick=again;$('done').onclick=()=>go(backTo);view().querySelectorAll('.party [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
- view().querySelectorAll('.recap [data-n]').forEach(b=>b.onclick=()=>speak(b.dataset.n,store.get('devoirs.dictee.lang','fr-FR'),.7))}
+ view().querySelectorAll('.recap [data-n]').forEach(b=>b.onclick=()=>speak(b.dataset.n,b.dataset.l||'fr-FR',.7))}
 
 /* ---------- 1. pronunciation flashcards ---------- */
 const canWrite=l=>!!KEYS[l]&&!isHan(l);
@@ -245,10 +245,10 @@ const pct=x=>x==null?'–':Math.round(x*100)+' %';
 // missed questions, asked again from the next day until right
 // Every Test, as a line: when, which part, the score (and the language for the dictation).
 const TKEY='devoirs.tests';
-function testDone(a,ok,n,lang,lvl,win,p){const l=store.get(TKEY,[]);l.push(Object.assign({id:'t'+Date.now().toString(36),d:today(),a,ok,n,lvl,win:!!win},lang?{lang}:{},p?{p}:{}));store.set(TKEY,l.slice(-150))}
+function testDone(a,ok,n,lang,lvl,win,p,bonus){const l=store.get(TKEY,[]);l.push(Object.assign({id:'t'+Date.now().toString(36),d:today(),a,ok,n,lvl,win:!!win},lang?{lang}:{},p?{p}:{},bonus?{bo:1}:{}));store.set(TKEY,l.slice(-150))}
 // Parents' view: every mistake (question, her answer, the right one) and the time spent, tests and exercises.
 const ELOG='devoirs.errlog', SLOG='devoirs.sessions';
-function logError(a,th,q,you,good,test){const l=store.get(ELOG,[]);l.push({id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:today(),a,th:String(th||''),q:String(q||'').slice(0,140),you:String(you==null?'':you).slice(0,80),good:String(good==null?'':good).slice(0,120),m:test?'test':'ex'});store.set(ELOG,l.slice(-200))}
+function logError(a,th,q,you,good,test,lang){const l=store.get(ELOG,[]);l.push({id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:today(),a,th:String(th||''),q:String(q||'').slice(0,140),you:String(you==null?'':you).slice(0,80),good:String(good==null?'':good).slice(0,120),m:test?'test':'ex',...(lang?{l:lang}:{})});store.set(ELOG,l.slice(-200))}
 // time: each answer counts the time since the previous one (or the start), at most 90 seconds
 let tickAt=0;const tickStart=()=>{tickAt=Date.now()};
 let tickLast=0;function tick(){const now=Date.now(),sec=tickAt?Math.min(90,Math.round((now-tickAt)/1000)):0;tickAt=now;tickLast=sec;return sec}

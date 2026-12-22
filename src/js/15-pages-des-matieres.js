@@ -32,20 +32,20 @@ function monstersStrip(cat,opt){opt=opt||{};const lang=opt.lang;
 // a monster still to beat: its shadow with a padlock, open for the next one (a tap goes to the fight when go is set)
 const monsterBox=(L,v,cat,lang,go)=>L===v&&go?`<button class="ms next" data-go="#${cat}/test${lang?'/'+lang:''}" aria-label="${tt('Combattre ce monstre')}"><span class="shadow">${monsterSVG(L,cat,lang)}${lockBadge(1)}</span><small>???</small></button>`
   :`<div class="ms${L===v?' next':''}"><span class="shadow">${monsterSVG(L,cat,lang)}${lockBadge(L===v)}</span><small>???</small></div>`;
-const FUN={dictee:[tt("Écoute bien et écris le nombre en lettres !"),tt("Combats les monstres des nombres")],maths:[tt("Entraîne-toi sur tes tours de magie"),tt("Lance tes sorts contre les monstres")],
+const FUN={maths:[tt("Entraîne-toi sur tes tours de magie"),tt("Lance tes sorts contre les monstres")],
  geo:[tt("Explore les continents, les pays et les drapeaux"),tt("Pars à l'aventure contre les monstres")],
  lecture:[tt("Lis des mots et des phrases, comme dans les contes"),tt("Affronte les monstres des contes")],science:[tt("Découvre le monde comme une vraie savante"),tt("Fais tes expériences contre les monstres")],
  histoire:[tt("Remonte le temps, des cavernes aux châteaux forts"),tt("Affronte les monstres du passé")],
  orthographe:[tt("Écris les mots sans faute, comme une vraie écrivaine"),tt("Affronte les monstres des fautes")],
  grammaire:[tt("Mène l'enquête sur les mots, comme une vraie détective"),tt("Affronte les monstres de la grammaire")]};
 // JEU-30 (Glums 22/12): Exercice and Test right under the character, the monsters below them
-function catHome(cat){header(CATS[cat].name,'#');if(!langCat(cat)&&placeNeeded(cat))return trialIntro(cat,'');const v=wins(cat);
+function catHome(cat){header(CATS[cat].name,'#');if(!langCat(cat)&&placeNeeded(cat))return trialIntro(cat,'');const v=beaten(cat);
  const L=langCat(cat)?null:level(cat),nextM=L==null?'':tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat))});
  view().innerHTML=`<div class="cathero"><div class="mascot m-wave">${avatarSVG(cat)}</div>
    <p class="catline">${v?(v>1?tt('Bravo ! Tu as battu {v} monstres.',{v}):tt('Bravo ! Tu as battu 1 monstre.')):fm(tt('Tu es {hero}. Prête pour ton premier monstre ?',{hero:esc(heroOf(cat))}),tt('Tu es {hero}. Prêt pour ton premier monstre ?',{hero:esc(heroOf(cat))}))}</p></div>
   <div class="subs"><button class="sub" data-go="#${cat}/exercice"><span class="ic">🏋️</span><span class="tx"><b>${tt('Exercice')}</b><small>${FUN[cat][0]}</small></span></button>
    <button class="sub test" data-go="#${cat}/test"><span class="ic">⚔️</span><span class="tx"><b>${tt('Test')}</b><small>${!langCat(cat)&&runGet(cat)?'⚔️ '+tt("Ton combat t'attend !"):FUN[cat][1]+(nextM?` · ${nextM}`:'')}</small></span></button></div>
-  ${monstersStrip(cat,{go:1})}`;
+  ${cat==='orthographe'?lgBonusLine():''}${monstersStrip(cat,{go:1})}`;
  companion(cat);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  if(langCat(cat)&&catLangs(cat).some(l=>placeNeeded(cat,l)))guideTip(G_SAY[cat],'.sub.test');
  else if(cat==='lecture'&&ftuePicking())guideTip(G_SAY.lecture,'.sub.test')} // PAR-14: no trial in Lecture, Gribouille still guides
@@ -75,22 +75,12 @@ const lvHtml=(j,n,m)=>(n>1?`<span class="lvn">${tt('Niveau {n}',{n:j+1})}</span>
 
 /* ---------- dictation: one line per language, a monster per language ---------- */
 const dLangs=()=>profLangs().filter(l=>KEYS[l]);
-// 4.80: the dictation and the reading have one row of monsters per language; the others one row
-const langCat=c=>c==='dictee'||c==='lecture';
-const catLangs=c=>c==='dictee'?dLangs():c==='lecture'?(window.LECT?LECT.langs():[]):[''];
+// 4.80, CON-73: Orthographe and the reading have one row of monsters per language; the others one row
+const langCat=c=>c==='orthographe'||c==='lecture';
+const catLangs=c=>c==='orthographe'?dLangs():c==='lecture'?(window.LECT?LECT.langs():[]):[''];
 const langRow=(c,l)=>`${LANGS[l].flag} ${esc(langTitle(l))}`;
 const langTitle=l=>LANGS[l].name+(l==='zh-CN'?' (zhōngwén)':'');
 const dPen=()=>!!store.get('devoirs.dictee.pen',false);
-function dictee(b,c){const N=(C.dictee||{}).count||15;
- if(b==='exercice'){if(c&&dLangs().includes(c)){header(tt('Dictée : {lang}',{lang:LANGS[c].name}),'#dictee/exercice');const j=dStep(c);return dicteeRound(c,nRange(j,c),N,dPen(),j)}
-  return exercisePage('dictee',dLangs().map(l=>({id:l,icon:LANGS[l].flag,title:langTitle(l),j:dStep(l),n:nLad(l).length,m:exMastered('dictee',l,nLad(l).length-1)})),'#dictee/exercice/')}
- if(b==='test'){if(c&&dLangs().includes(c)){header(tt('Dictée : test'),'#dictee/test');const L=nLevel(c);
-   return testIntro('dictee',c,L,()=>dicteeRound(c,null,N,dPen()),`<p class="heard">${LANGS[c].flag} ${esc(langTitle(c))} · ${tt('nombres {r}',{r:rangeText(nRange(cL('dictee',L,c),c))})}</p>${voiceWarning(c)}`,r=>dicteeRound(c,null,N,dPen(),undefined,r))}
-  header(tt('Dictée : test'),'#dictee');
-  view().innerHTML=`<p class="sect">Choisis ta langue de combat</p><div class="list">${dLangs().map(l=>{const L=nLevel(l);
-   return `<button class="item ex fight" data-go="#dictee/test/${l}"><span class="mini">${monsterSVG(L,'dictee',l)}</span><span class="tx"><b>${LANGS[l].flag} ${esc(langTitle(l))}</b><small>Niveau ${L} · ${esc(monsterName(L,'dictee',l))}${runGet('dictee',l)?' · ⚔️ combat à finir':cdOf('dictee',l)?' · 😴 fait la sieste':''}</small></span></button>`}).join('')}</div>`;
-  return view().querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go))}
- catHome('dictee')}
 // Parents: how she writes (keyboard or Apple Pencil) and a free dictation on any range (not recorded).
 function parentsDictee(){header(tt('Réglages de la dictée'),'#');let pen=dPen();const langs=dLangs();let lang=langs[0],r=store.get('devoirs.dictee.custom',[0,100]);
  const draw=()=>{view().innerHTML=`<p class="note" style="margin:0;text-align:center">${tt('Pour les parents.')}</p>
@@ -102,6 +92,6 @@ function parentsDictee(){header(tt('Réglages de la dictée'),'#');let pen=dPen(
   view().querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lang=b.dataset.l;draw()});
   $('free').onclick=()=>{const lo=Math.round(+$('rlo').value),hi=Math.round(+$('rhi').value);
    if(!Number.isFinite(lo)||!Number.isFinite(hi)||lo<0||hi>10000||lo>=hi){$('rmsg').textContent=tt('Deux nombres de 0 à 10 000, le premier plus petit.');return}
-   r=[lo,hi];store.set('devoirs.dictee.custom',r);header(tt('Dictée libre'),'#parents');dicteeRound(lang,r,(C.dictee||{}).count||15,pen)}};
+   r=[lo,hi];store.set('devoirs.dictee.custom',r);header(tt('Dictée libre'),'#parents');dicteeRound(lang,r,(C.dictee||{}).count||15)}};
  draw()}
 

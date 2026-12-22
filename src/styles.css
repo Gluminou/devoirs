@@ -1490,3 +1490,7 @@ html.cataon{overflow:hidden}
 .catat{width:min(420px,72vw);height:20px;border:3px solid #2A2340;background:#fff}.catan,.catax{font-family:var(--display);font-weight:700;color:#fff;-webkit-text-stroke:9px #2A2340;paint-order:stroke fill;line-height:1}.catan{font-size:52px}
 .catax{position:absolute;left:12px;right:12px;top:42%;text-align:center;font-size:clamp(36px,9vw,76px);color:#ffd34d;opacity:0;pointer-events:none}
 .cataf{position:absolute;font:700 46px/1.2 var(--read);background:#fff;border:3px solid #2A2340;border-radius:12px;padding:0 14px;color:#1e7d43;pointer-events:none}
+/* CON-73: Orthographe in several languages: the language chips of the exercises, and the line of the next bonus */
+.orthlangs{justify-content:center;margin:6px 0 4px}
+.bonusline{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:center;margin:8px auto;padding:8px 16px;max-width:760px;border-radius:16px;background:var(--paper);border:2px solid var(--line);font-weight:700;font-size:clamp(15px,3.4vw,19px);text-align:center}
+.bonusline .bfl{padding:2px 10px;border-radius:999px;background:rgba(120,120,140,.14);white-space:nowrap}.bonusline .bfl.ok{background:#CFF3DC;color:#14532D}

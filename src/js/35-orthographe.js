@@ -1,0 +1,111 @@
+/* ---------- CON-73: Orthographe, in the languages the parents chose (the number dictation is now one of its themes) ---------- */
+/* Glums (backlog CON-73, 22/12). « Dictée des nombres » is no longer a subject: writing a number in letters is a theme of
+   Orthographe, about 3 of the 15 questions of a Test.
+   - One row of monsters per language, like the Lecture. French and English have 48 levels (CP 0-23, CE1 24-35, CE2 36-47);
+     Mandarin has only the numbers for now, on the 18 levels of the dictation. French keeps the monsters of Orthographe,
+     English and Mandarin keep those of the dictation (their family, with its hat and its colour).
+   - Presents: the first monster of a level beaten, in any language, gives the present of Orthographe (wins = the highest
+     level). With 2 languages or more, once that level is beaten in ALL of them, a bonus: a present of the old
+     dictation (LADDER_BON), one per victory at most, never taken back. devoirs.bonus = the bonuses won, devoirs.bonusat =
+     the level already paid.
+   - CATS.dictee stays for these presents only (« Bonus des langues »): it is not a subject any more (SUBJECTS, SECTIONS).
+   The keys devoirs.lvl.dictee.<lang> stay as they were: the numbers monsters she had beaten in French are still hers
+   (album, bestiary). Function declarations only: the home page draws before this file runs. */
+function orthFused(){return store.get('devoirs.fusion',0)>=1}
+function orthShort(l){return l==='fr-FR'?'fr':l==='en-GB'?'en':'zh'}
+// ---- the numbers in letters: which range at which level ----
+// CP: up to 50 (2025 programme), CE1 up to 1 000, CE2 up to 9 999; the ranges are those of the dictation (NLADDER)
+function numLevels(lang){return isHan(lang)?NZH.map((_,i)=>i):[0,4,9,14,19,24,26,28,30,31,33,35,36,40,44]}
+function numStep(L,lang){const v=numLevels(lang);let j=0;v.forEach((x,i)=>{if(x<=L)j=i});return j}
+function numRange(L,lang){return nRange(numStep(L,lang),lang)}
+function numTheme(lang){return 'nombres-'+orthShort(lang)}
+function orthLevels(lang){return isHan(lang)?NZH.length:48}
+// the language of a theme (their ids are never shared between two languages)
+function orthLang(th){const m=/^nombres-(fr|en|zh)$/.exec(String(th||''));if(m)return{fr:'fr-FR',en:'en-GB',zh:'zh-CN'}[m[1]];
+ const q=(((C.orthographe||{}).questions)||[]).find(x=>x.th===th);return q&&q.pays&&q.pays[0]==='en'?'en-GB':'fr-FR'}
+// ---- presents: the bonus of all the languages ----
+function lgBonusOn(){return isShown('orthographe')&&catLangs('orthographe').length>1}
+function lgBonusN(){return Math.max(0,Math.floor(+store.get('devoirs.bonus',0)||0))}
+// a language is done when its class is finished: it no longer holds the bonus back
+function orthDone(l){const L=level('orthographe',l);return L>classTop('orthographe',l)||L>=orthLevels(l)}
+// the level beaten in every chosen language
+function lgBonusLevel(){const ls=catLangs('orthographe');if(ls.length<2)return 0;const top=Math.max(...ls.map(l=>winsAt('orthographe',l)));
+ return Math.min(...ls.map(l=>orthDone(l)?top:winsAt('orthographe',l)))}
+function lgBonusAt(){return Math.max(0,Math.floor(+store.get('devoirs.bonusat',0)||0))}
+// after a victory: the bonus it brings, as the number of the bonus (0: none)
+function lgBonusWin(cat){if(cat!=='orthographe'||!lgBonusOn()||lgBonusLevel()<=lgBonusAt()||lgBonusN()>=ladderOf('dictee').length)return 0;
+ const n=lgBonusN()+1;store.set('devoirs.bonusat',lgBonusAt()+1);store.set('devoirs.bonus',n);track('bonus_langues',{n});return n}
+// the subjects whose presents she can have: the subjects shown, and the bonus
+function hasGear(c){return c==='dictee'?isShown('orthographe')&&(lgBonusN()>0||lgBonusOn()):isShown(c)}
+// what is still to win there is shown under a padlock (not the bonus when only one language is left)
+function gearNext(c){return c!=='dictee'||lgBonusOn()}
+function gearWhen(c,n){return c==='dictee'?tt('bonus {n}',{n}):tt('monstre {n}',{n})}
+// where the next present of a subject is won (the bonus: in Orthographe)
+function gearGo(c){return c==='dictee'?'#orthographe/test':'#'+c+'/test'}
+// « Prochain bonus », with what is left: the languages done (✓) and the ones still to fight at that level
+function lgBonusLine(){if(!lgBonusOn()||lgBonusN()>=ladderOf('dictee').length)return '';const at=lgBonusAt()+1,ls=catLangs('orthographe');
+ return `<p class="bonusline"><span class="bic">🏅</span> <span>${pl(at,tt('Cadeau bonus : bats {n} monstre dans chaque langue !',{n:at}),tt('Cadeau bonus : bats {n} monstres dans chaque langue !',{n:at}))}</span> ${ls.map(l=>{const w=winsAt('orthographe',l),ok=w>=at||orthDone(l);
+  return `<span class="bfl${ok?' ok':''}">${LANGS[l].flag} ${ok?'✓':w+' / '+at}</span>`}).join(' ')}</p>`}
+// how many monsters she has beaten in a subject, every language together (not the count of its presents)
+function beaten(cat){if(!langCat(cat))return wins(cat);
+ return [...new Set([...Object.keys(LANGS),...profLangs()])].reduce((t,l)=>t+level(cat,l),0)}
+// a line of the logs (tests, sessions, mistakes) belongs to a subject, in a language: the dictation counts as Orthographe
+function isAct(x,c,l){const a=x.a==='dictee'?'orthographe':x.a;if(a!==c)return false;if(!l)return true;
+ const g=x.lang||x.l||(x.a==='orthographe'?'fr-FR':'');if(g)return g===l;return x.a==='dictee'&&!!x.th&&x.th===langTitle(l)}
+// ---- the questions ----
+function numSpec(n,l){return{n,l,s:0}}
+function makeNum(sp){const n=sp.n,l=sp.l;if(!KEYS[l]||!Number.isFinite(n))return null;
+ const th=numTheme(l),w=NumWords.say(n,l);return{type:th,kind:th,form:'num',id:'n'+n,n,lg:l,spec:{n,l},k:'n:'+l+':'+n,say:tt('Écrire {n} en lettres',{n}),a:w,cat:tt('Les nombres en lettres'),icon:'🔢',statKey:nKey(l),missKey:NMISS,missId:l+':'+n,missItem:{lang:l,n},catId:'orthographe'}}
+// a Test at level L: about 3 numbers in 15, the rest on the themes (Mandarin: numbers only for now)
+function buildOrthTest(L,lang){const words=sQs('orthographe',lang).some(q=>q.lvl<=L),qs=words?buildSciTest(L,'orthographe',lang,TEST_N-3):[];
+ dicteeNumbers(lang,numStep(L,lang),TEST_N-qs.length).forEach(n=>qs.push(makeNum(numSpec(n,lang))));return shuffle(qs)}
+// one question of the placement fight, at level L
+function orthProbe(L,lang,k){const p=k%3===2?[]:sQs('orthographe',lang).filter(x=>+x.lvl===L);if(p.length)return makeSci(sspec(pick(p).id),'orthographe');
+ const j=numStep(L,lang),[a,b]=nRange(j,lang);return makeNum(numSpec(rnd(j?nLad(lang)[j-1][1]+1:a,b),lang))}
+// ---- the pages ----
+function orthographe(b,c){const cat='orthographe',ls=catLangs(cat);
+ if(b==='test'){if(c&&ls.includes(c))return orthTest(c);if(ls.length<2)return orthTest(ls[0]);
+  header(QCM[cat].title(),'#'+cat);
+  view().innerHTML=`<p class="sect">${tt('Choisis ta langue de combat')}</p><div class="list">${ls.map(l=>{const n=level(cat,l);
+   return `<button class="item ex fight" data-go="#${cat}/test/${l}"><span class="mini">${monsterSVG(n,cat,l)}</span><span class="tx"><b>${langRow(cat,l)}</b><small>${tt('Niveau {L} : {name}',{L:n,name:esc(monsterName(n,cat,l))})}${runGet(cat,l)?' · ⚔️ '+tt('combat à finir'):cdOf(cat,l)?' · 😴 '+tt('fait la sieste'):''}</small></span></button>`}).join('')}</div>${lgBonusLine()}`;
+  return view().querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go))}
+ if(b==='exercice'){if(c&&sThemes(cat).some(t=>t.id===c))return orthExercise(c);return orthMenu(c&&ls.includes(c)?c:'')}
+ catHome(cat)}
+function orthTest(lang){const cat='orthographe',ls=catLangs(cat),L=level(cat,lang);header(QCM[cat].title(),ls.length<2?'#'+cat:'#'+cat+'/test');
+ return testIntro(cat,lang,L,()=>runChoice({id:'test',title:'Test'},buildOrthTest(cL(cat,L,lang),lang),true,{cat,lang}),`<p class="heard">${langRow(cat,lang)}</p>${isHan(lang)?voiceWarning(lang):''}${lgBonusLine()}`,
+  r=>{const qs=runQs(r,sp=>makeSci(sp,cat));if(!qs){runClear(cat,lang);return orthTest(lang)}runChoice({id:'test',title:'Test'},qs,true,{cat,lang},r)})}
+// the exercises of one language, a chip per language on top (like the Lecture)
+function orthMenu(want){const cat='orthographe',ls=catLangs(cat),K='devoirs-local.orthlang';let lang=want||store.get(K,ls[0]);if(!ls.includes(lang))lang=ls[0];store.set(K,lang);
+ exercisePage(cat,sThemes(cat,lang).map(t=>({id:t.id,icon:t.icon,title:t.title,j:sStep(t.id,cat),n:sLevels(t.id,cat).length,m:exMastered(cat,t.id,sLevels(t.id,cat).length-1)})),'#'+cat+'/exercice/');
+ if(ls.length<2)return;const d=document.createElement('div');d.className='chips orthlangs';
+ d.innerHTML=ls.map(l=>`<button class="chip" data-lang="${l}" aria-pressed="${l===lang}">${langRow(cat,l)}${cdOf(cat,l)?' 😴':''}</button>`).join('');
+ const v=view(),r=v.querySelector('.exrule');v.insertBefore(d,r?r.nextSibling:v.firstChild);icoify(d);
+ d.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{store.set(K,b.dataset.lang);sfx('pop');orthMenu(b.dataset.lang)})}
+function orthExercise(id){const cat='orthographe',lang=orthLang(id),T=sThemes(cat).find(t=>t.id===id);header(T.title,'#'+cat+'/exercice');store.set('devoirs-local.orthlang',lang);
+ const step=sStep(id,cat);let qs;if(T.num)qs=dicteeNumbers(lang,step,10,true).map(n=>makeNum(numSpec(n,lang)));else qs=exerciseQs(id,cat,step);
+ return runChoice({id,title:T.title,step},qs,false,{cat,lang})}
+// ---- the first opening of this version: her dictation becomes part of Orthographe (devoirs.fusion = 1) ----
+/* Nothing she won is taken back. The presents of the dictation she has are her first bonuses; the monsters beaten in English
+   and Mandarin move over with their levels; in French the row goes on where Orthographe was. The bonuses already won do
+   not count again: the next one comes with the next level beaten in every language. A nap or a Test left unfinished
+   in the dictation is over (the monster is awake again). The automatic backup of a new version keeps the progress
+   as it was before (BOOT_SNAP). */
+function orthMigrate(){if(orthFused())return false;
+ const sum=wins('dictee'),had=ladderOf('dictee').slice(0,sum),ui=UIL==='en'?'en-GB':'fr-FR',o='orthographe',P=(c,l)=>store.get(placeKey(c,l),null);
+ const oL=level(o),oP=P(o),all=['fr-FR','en-GB','zh-CN'];
+ all.forEach(l=>{const dL=l==='fr-FR'?0:level('dictee',l),own=l===ui&&(oL>0||oP),fromO=own&&oL>=dL,L=Math.max(level(o,l),fromO?oL:dL),p=fromO?oP:l==='fr-FR'?null:P('dictee',l);
+  if(L>0)store.set(lvlKey(o,l),L);if(p&&!P(o,l))store.set(placeKey(o,l),p);
+  // how far each number exercise had gone (the same ranges, in the same order)
+  const e=store.get(exKey('dictee',l),null);if(e!=null&&store.get(exKey(o,numTheme(l)),null)==null)store.set(exKey(o,numTheme(l)),e);
+  runClear('dictee',l);if(store.get(cdKey('dictee',l),null))store.set(cdKey('dictee',l),null)});
+ // a nap or a Test of Orthographe itself moves to its language
+ const cd=store.get(cdKey(o),null);if(cd){store.set(cdKey(o,ui),cd);store.set(cdKey(o),null)}
+ const run=store.get(runKey(o),null);if(run){try{const r=typeof run==='string'?JSON.parse(run):run;if(r&&Array.isArray(r.qs)){r.lang=ui;store.set(runKey(o,ui),JSON.stringify(r))}}catch(e){}runClear(o)}
+ // the presents
+ store.set('devoirs.bonus',sum);store.set('devoirs.fusion',1);
+ const now=ladderOf('dictee').slice(0,sum);if(had.join()!==now.join())store.set('devoirs.got.dictee',had);
+ store.set('devoirs.bonusat',lgBonusLevel());
+ // the parents' choice of subjects, and the challenge of the day
+ const s=store.get('devoirs.subjects',null);if(Array.isArray(s)&&s.includes('dictee'))store.set('devoirs.subjects',SUBJECTS.filter(k=>s.includes(k)||k===o));
+ const m=store.get('devoirs.mission',null);if(m&&Array.isArray(m.list)&&m.list.some(x=>x&&x.c==='dictee')){m.list=m.list.map(x=>x&&x.c==='dictee'?{...x,c:o}:x);store.set('devoirs.mission',m)}
+ return true}

@@ -4,7 +4,10 @@
 const placeKey=(cat,lang)=>'devoirs.place.'+cat+(lang?'.'+lang:'');
 const winsAt=(cat,lang)=>{const L=level(cat,lang),p=store.get(placeKey(cat,lang),null);return p&&p.L!=null?Math.max(0,L-p.L+1):L};
 // Every language she has played counts, even one the parents have unticked since: nothing won is ever taken back (4.63.1).
-function wins(cat){if(langCat(cat)){const langs=[...new Set([...Object.keys(LANGS),...profLangs()])];return langs.reduce((t,l)=>t+winsAt(cat,l),0)}return winsAt(cat)}
+// CON-73: Orthographe gives one present per level, whatever the language (the highest level); the bonus counts apart
+function wins(cat){const all=()=>[...new Set([...Object.keys(LANGS),...profLangs()])];if(cat==='orthographe')return Math.max(winsAt(cat),...all().map(l=>winsAt(cat,l)));
+ if(cat==='dictee')return orthFused()?lgBonusN():all().reduce((t,l)=>t+winsAt(cat,l),0);
+ if(langCat(cat)){const langs=[...new Set([...Object.keys(LANGS),...profLangs()])];return langs.reduce((t,l)=>t+winsAt(cat,l),0)}return winsAt(cat)}
 // The familiar, drawn around (0,0) = the middle of its feet; stage 1 baby, 2 grown up.
 function petBase(cat,stage){const S='stroke="#2A2340" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"';let d='';
  if(cat==='maths')d=`${stage>1?`<path d="M-8 -16 Q-30 -34 -26 -10 Q-18 -14 -8 -8 Z M8 -16 Q30 -34 26 -10 Q18 -14 8 -8 Z" fill="#A78BFA" ${S}/>`:`<path d="M-7 -13 Q-20 -24 -18 -8 Q-12 -10 -7 -7 Z M7 -13 Q20 -24 18 -8 Q12 -10 7 -7 Z" fill="#A78BFA" ${S}/>`}
@@ -57,7 +60,7 @@ function hairFront(a){const c=a.hairColor;return a.hair==='boucles'
 const OUTFIT_SLOTS=[['head',tt('Sur la tête')],['face',tt('Sur les yeux')],['neck',tt('Autour du cou')],['body',tt('Par-dessus')],['back',tt('Dans le dos')],['lhand',tt('Dans la main gauche')],['rhand',tt('Dans la main droite')],['robe',tt('Ma robe')],['shoes',tt('Mes chaussures')]];
 const slotOf=(c,j)=>EQUIP[c][j][1];
 const outfitId=x=>x.c+':'+x.j+(x.g?':g':'');
-function wardrobe(){const l=[];Object.keys(EQUIP).filter(isShown).forEach(c=>{const st=gearState(c);
+function wardrobe(){const l=[];Object.keys(EQUIP).filter(hasGear).forEach(c=>{const st=gearState(c);
  st.acc.slice().sort((a,b)=>a-b).forEach(j=>{l.push({s:slotOf(c,j),c,j,g:0});if(st.gold.includes(j))l.push({s:slotOf(c,j),c,j,g:1})});
  st.robes.forEach(j=>l.push({s:'robe',c,j,g:0}));st.shoes.forEach(j=>l.push({s:'shoes',c,j,g:0}))});return l}
 // what she chose, keeping only what is still hers
