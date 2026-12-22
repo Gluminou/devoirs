@@ -73,6 +73,10 @@ const STEP = n => p.evaluate(n => {
   if (lok) { const t = all('.lbank .ltile:not(.gone)'); if (t.length) { t[0].click(); return 'tile'; } if (vis(lok)) { lok.click(); return 'check'; } }
   const good = window.__mathAnswer != null ? String(window.__mathAnswer) : null, right = n % 2 === 0;
   const mok = document.getElementById('mok');
+  // the mystery number (CON-70): cross out every number but one (the right one on even turns), then ✓
+  const mc = all('.mysgrid .mc');
+  if (mok && mc.length) { const keep = right && good != null ? good : (mc.find(x => x.dataset.n !== good) || mc[0]).dataset.n;
+    for (const b of mc) { const want = b.dataset.n !== keep; if ((b.getAttribute('aria-pressed') === 'true') !== want) b.click(); } mok.click(); return 'mystery'; }
   if (mok) { const coins = all('.purse button'); if (coins[0] && coins[0].getAttribute('aria-pressed') !== 'true') coins[0].click(); mok.click(); return 'money'; }
   const ch = all('.choices [data-c]');
   if (ch.length) { const c = (good != null && (right ? ch.find(x => x.dataset.c === good) : ch.find(x => x.dataset.c !== good))) || ch[n % ch.length]; c.click(); return 'choice'; }
@@ -102,7 +106,7 @@ async function play(name, max = 160) {
   for (let n = 0; n < max; n++) {
     if (await finished()) { if (!answered) bad.push(`${name} : aucune question (${await shot()})`); return; }
     const what = await STEP(n);
-    if (what === 'choice' || what === 'pad' || what === 'keys' || what === 'money' || what === 'check' || what === 'map') answered++;
+    if (what === 'choice' || what === 'pad' || what === 'keys' || what === 'money' || what === 'check' || what === 'map' || what === 'mystery') answered++;
     await p.waitForTimeout(what === 'tile' ? 80 : 500);
     const s = await sig();
     if (s === last && what !== 'tile') { if (++still >= 16) { bad.push(`${name} : plus rien ne bouge après « ${what || 'rien à toucher'} » (${await shot()})`); return; } }

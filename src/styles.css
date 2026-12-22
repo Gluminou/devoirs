@@ -194,6 +194,12 @@ main:empty{display:none}
 .choices button.emo{font-size:44px;line-height:1}
 /* CON-48 to CON-52: pictures as choices (clocks, grid copies), the patterns, the two purses, the big number */
 /* CON-68: placing the small hand, and the mixed-up pictures to count into a table */
+/* CON-70 the mystery number: clues, then the table of numbers in rows of ten; a crossed number fades with a red stroke */
+.mclues{margin:6px auto 4px;padding-left:1.6em;max-width:34em;text-align:left;font-size:1.15em;line-height:1.5}.mclues li.new{font-weight:700}
+.mysgrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;width:min(100%,620px);margin:8px auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.mysgrid .mc{min-height:44px;padding:0;border-radius:10px;font:700 clamp(15px,3.6vw,21px) var(--display,inherit);background:var(--card,#fff);border:2px solid currentColor;color:inherit;position:relative}
+.mysgrid .mc[aria-pressed=true]{opacity:.35}.mysgrid .mc[aria-pressed=true]::after{content:'';position:absolute;left:12%;right:12%;top:50%;border-top:3px solid #E5484D;transform:rotate(-35deg)}
+.mysgrid .mc.ok{background:#2F9E5B;color:#fff;opacity:1}.mysgrid .mc.no{background:#E5484D;color:#fff;opacity:1}.mysgrid .mc.ok::after,.mysgrid .mc.no::after{display:none}
 .setclk{display:grid;place-items:center;touch-action:none;cursor:pointer}.setclk svg{width:min(260px,70vw);height:auto}
 .mixb{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;max-width:420px;margin:8px auto;padding:10px;border:3px dashed var(--muted);border-radius:16px;font-size:30px;line-height:1.1}
 .tbl .gap{display:inline-block;min-width:1.6em;border:3px solid var(--accent,#F2A900);border-radius:8px;text-align:center}
