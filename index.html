@@ -527,6 +527,7 @@ details.results:not([open]){padding-bottom:16px}
 .map .ft.city .dot{fill:#D6455D;stroke:#fff}.map .ft.city.fhi .dot{fill:#F07A2B}
 .map .ft.river .ln{stroke:#2F7FD0}.map .ft.river.fhi .ln{stroke:#F07A2B}
 .map .ft.mount .ln{stroke:#A0784A;stroke-opacity:.55}.map .ft.mount .pk{fill:#8B5A2B;stroke:#fff}.map .ft.mount.fhi .ln{stroke:#F07A2B;stroke-opacity:.7}.map .ft.mount.fhi .pk{fill:#F07A2B}
+.map .ft.sea{stroke:#2F6FB0;stroke-width:1.2px;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}.map .ft.sea.fhi{fill:#F07A2B;fill-opacity:.75}
 .map .ft.desert{fill:#F2C46D;fill-opacity:.85;stroke:#B7894A}.map .ft.desert.fhi{fill:#F07A2B}
 .map .ft.zone{stroke:none}.map .ft.z-chaude{fill:#F07A2B;fill-opacity:.3}.map .ft.z-temperee{fill:#4CB87A;fill-opacity:.25}.map .ft.z-froide{fill:#5BC0EB;fill-opacity:.45}.map .ft.zone.fhi{fill:#F07A2B;fill-opacity:.55}
 .map.tap .ft{cursor:pointer}.map.solved .ft.good .dot,.map.solved .ft.good .pk{fill:#24965F}.map.solved .ft.good .ln{stroke:#24965F;stroke-opacity:1}.map.solved path.ft.good{fill:#24965F;fill-opacity:.6}
@@ -4284,8 +4285,32 @@ const GFACT={
  gobi:tt("Le désert de Gobi est en Asie, en Chine et en Mongolie. L'hiver, il y fait très froid."),antarc:tt("L'Antarctique est un désert froid : il y tombe très peu de neige, et tout est gelé."),
  chaude:tt("La zone chaude est au milieu de la Terre, autour de l'équateur : il y fait chaud toute l'année."),
  temperee:tt("La zone tempérée est entre la zone chaude et la zone froide : il y a quatre saisons. La France est dedans."),
- froide:tt("Les zones froides sont près des pôles, tout en haut et tout en bas de la Terre.")};
-const GKIND={ecole:[tt('Autour de l\'école'),'🏫'],monde:[tt('La Terre'),'🌍'],villes:[tt('Les grandes villes du monde'),'🏙️'],climats:[tt('Les zones de climat'),'🌡️'],deserts:[tt('Les déserts'),'🏜️'],fleuves:[tt('Les grands fleuves'),'🏞️'],montagnes:[tt('Les grandes montagnes'),'🏔️'],agglos:[tt('Les grandes villes de France'),'🏙️'],fleuvesfr:[tt('Les fleuves de France'),'🌊'],massifs:[tt('Les montagnes de France'),'⛰️'],paysages:[tt('Les paysages'),'🖼️'],france:[tt('La France'),'🇫🇷'],continents:[tt('Les continents'),'🗺️'],oceans:[tt('Les océans'),'🌊'],flags:[tt('Les drapeaux'),'🚩'],countries:[tt('Les pays sur la carte'),'📍'],capitals:[tt('Les capitales'),'🏛️'],continent:[tt('Sur quel continent ?'),'🧭']};
+ froide:tt("Les zones froides sont près des pôles, tout en haut et tout en bas de la Terre."),
+ // LOC-07: the United Kingdom (CE2 in English) and China (CE2 in Mandarin)
+ eng:tt("L'Angleterre est le plus grand des quatre pays du Royaume-Uni. Sa capitale est Londres."),sct:tt("L'Écosse est au nord de la Grande-Bretagne, avec beaucoup de montagnes. Sa capitale est Édimbourg."),
+ wls:tt("Le pays de Galles est à l'ouest de l'Angleterre. Sa capitale est Cardiff."),nir:tt("L'Irlande du Nord est sur l'île d'Irlande, de l'autre côté de la mer d'Irlande. Sa capitale est Belfast."),
+ london:tt("Londres est la capitale de l'Angleterre et du Royaume-Uni. La Tamise la traverse."),edinburgh:tt("Édimbourg est la capitale de l'Écosse, avec un grand château sur un rocher."),
+ cardiff:tt("Cardiff est la capitale du pays de Galles, au bord de la mer."),belfast:tt("Belfast est la capitale de l'Irlande du Nord, au bord de la mer."),
+ manchester:tt("Manchester est une grande ville du nord de l'Angleterre."),birmingham:tt("Birmingham est une très grande ville au milieu de l'Angleterre."),
+ glasgow:tt("Glasgow est la plus grande ville d'Écosse."),thames:tt("La Tamise traverse Londres et se jette dans la mer du Nord."),
+ severn:tt("La Severn est le plus long fleuve du Royaume-Uni. Elle part des montagnes du pays de Galles."),trent:tt("La Trent coule au milieu de l'Angleterre, vers la mer du Nord."),
+ highlands:tt("Les Highlands sont les montagnes de l'Écosse. Le Ben Nevis, le plus haut sommet du Royaume-Uni, y est."),
+ pennines:tt("Les Pennines sont des collines et des montagnes du nord de l'Angleterre, du nord au sud comme une colonne vertébrale."),
+ galles:tt("Le pays de Galles a beaucoup de montagnes. La plus haute est le Snowdon."),mernord:tt("La mer du Nord est à l'est de la Grande-Bretagne."),
+ merirl:tt("La mer d'Irlande est entre la Grande-Bretagne et l'Irlande."),manche:tt("La Manche sépare l'Angleterre et la France. Un tunnel passe dessous."),
+ atluk:tt("L'océan Atlantique est à l'ouest du Royaume-Uni. Ses vents apportent beaucoup de pluie."),
+ pekin:tt("Pékin est la capitale de la Chine."),shanghai:tt("Shanghai est la plus grande ville de Chine, au bord de la mer, là où arrive le Yangtsé."),
+ chongqing:tt("Chongqing est une immense ville au milieu de la Chine, au bord du Yangtsé."),xian:tt("Xi'an est une très ancienne capitale de la Chine. On y a trouvé une armée de soldats en terre cuite."),
+ huanghe:tt("Le fleuve Jaune est le deuxième plus long fleuve de Chine. On l'appelle le « fleuve mère » des Chinois."),
+ zhujiang:tt("La rivière des Perles coule dans le sud de la Chine et arrive à la mer près de Canton et de Hong Kong."),
+ tianshan:tt("Le Tian Shan, les « montagnes célestes », est au nord-ouest de la Chine."),kunlun:tt("Le Kunlun est une longue chaîne de montagnes à l'ouest de la Chine, au bord d'un très haut plateau."),
+ qinling:tt("Les monts Qinling séparent le nord et le sud de la Chine : au nord il fait plus froid et plus sec."),
+ bohai:tt("La mer de Bohai est une petite mer tout près de Pékin."),merjaune:tt("La mer Jaune est entre la Chine et la Corée. Les fleuves y apportent de la terre jaune."),
+ merest:tt("La mer de Chine orientale est à l'est de la Chine, devant Shanghai."),mersud:tt("La mer de Chine méridionale est au sud de la Chine, devant Hong Kong.")};
+const GKIND={ecole:[tt('Autour de l\'école'),'🏫'],monde:[tt('La Terre'),'🌍'],villes:[tt('Les grandes villes du monde'),'🏙️'],climats:[tt('Les zones de climat'),'🌡️'],deserts:[tt('Les déserts'),'🏜️'],fleuves:[tt('Les grands fleuves'),'🏞️'],montagnes:[tt('Les grandes montagnes'),'🏔️'],agglos:[tt('Les grandes villes de France'),'🏙️'],fleuvesfr:[tt('Les fleuves de France'),'🌊'],massifs:[tt('Les montagnes de France'),'⛰️'],paysages:[tt('Les paysages'),'🖼️'],france:[tt('La France'),'🇫🇷'],
+ nations:[tt('Les pays du Royaume-Uni'),'🇬🇧'],villesuk:[tt('Les villes du Royaume-Uni'),'🏙️'],mersuk:[tt('Les mers autour du Royaume-Uni'),'🌊'],fleuvesuk:[tt('Les fleuves du Royaume-Uni'),'🏞️'],
+ montsuk:[tt('Les montagnes du Royaume-Uni'),'⛰️'],uk:[tt('Le Royaume-Uni'),'🇬🇧'],villescn:[tt('Les villes de Chine'),'🏙️'],fleuvescn:[tt('Les fleuves de Chine'),'🏞️'],
+ montscn:[tt('Les montagnes de Chine'),'⛰️'],merscn:[tt('Les mers de Chine'),'🌊'],chine:[tt('La Chine'),'🇨🇳'],continents:[tt('Les continents'),'🗺️'],oceans:[tt('Les océans'),'🌊'],flags:[tt('Les drapeaux'),'🚩'],countries:[tt('Les pays sur la carte'),'📍'],capitals:[tt('Les capitales'),'🏛️'],continent:[tt('Sur quel continent ?'),'🧭']};
 const CONT_COL={af:'#F0A43A',am:'#E8665A',an:'#E6EAEF',as:'#E2C34A',eu:'#5B8DEF',oc:'#4CB87A'};
 const EUROPE_V=['fr','gb','es','it','de','pt','be','ch','gr','se','ie','nl','no'],ASIA_V=['jp','kr','th','vn'];
 // 4.82 (languages): place names come from geo.js in French; I18N.geo.<lang>[id] = [name, with its article, « of » form,
@@ -4295,13 +4320,21 @@ const gname=id=>{const x=geoLoc(id);if(x)return{n:x[0],a:x[1],d:x[2],p:!!x[3]};c
 const geoCaps=()=>{const C=Object.assign({},(window.GEO&&GEO.capitals)||{});for(const k in C){const x=geoLoc(k);if(x&&x[4])C[k]=x[4]}return C};
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const gKey=k=>'devoirs.g.'+k, GMISS='devoirs.gmiss';
-const geoLevels=()=>((C.geo||{}).levels||[]).filter(l=>GKIND[l.kind]&&Array.isArray(l.items)&&l.items.length);
+/* LOC-07: in English and in Mandarin, the CE2 levels on France become the child's own country (content.json geo.pays.<lang>:
+   the United Kingdom, China), one for one in order, so the levels keep their number and their place in the ladder. */
+const GEO_FR=['agglos','fleuvesfr','massifs','france'];
+const geoLevels=()=>{const P=((C.geo||{}).pays||{})[UIL];let n=0;
+ return ((C.geo||{}).levels||[]).map(l=>Array.isArray(P)&&GEO_FR.includes(l.kind)&&P[n]?P[n++]:l).filter(l=>GKIND[l.kind]&&Array.isArray(l.items)&&l.items.length)};
 /* 4.53 (Glums, programme of 2026): geo.levels is the programme (CP 0-9, then CE1 10-19, CE2 20-29); flags, countries
    and capitals are not in it, Glums kept them as a bonus (geo.bonus): about 1 question in 5 in a Test, not counted in
    her class level. Bonus level b opens at geography level bonusAt(b), spread over the 30 levels of the 3 classes. */
-const GEO_PLAN=30, GBANK=k=>k==='ecole'||k==='monde'||k==='paysages'||k==='france';
+const GEO_PLAN=30, GBANK=k=>k==='ecole'||k==='monde'||k==='paysages'||k==='france'||k==='uk'||k==='chine';
 // 4.57: places drawn on top of the map (geo.js GEO.feat): cities, rivers, mountains, deserts, climate zones; the France ones on the France map
-const FKIND={villes:'world',climats:'world',deserts:'world',fleuves:'world',montagnes:'world',agglos:'france',fleuvesfr:'france',massifs:'france'};
+const FKIND={villes:'world',climats:'world',deserts:'world',fleuves:'world',montagnes:'world',agglos:'france',fleuvesfr:'france',massifs:'france',
+ villesuk:'uk',fleuvesuk:'uk',montsuk:'uk',mersuk:'uk',villescn:'chine',fleuvescn:'chine',montscn:'chine',merscn:'chine'};
+// zoomed maps drawn from their own, finer shapes (geo.js): France, the United Kingdom with its four nations, China without borders
+const LANDS={france:'fr50',uk:'uk50',chine:'cn50'},UK_NAT=['eng','sct','wls','nir'];
+const landsOf=view=>(window.GEO&&GEO[LANDS[view]])||GEO.regions;
 const geoBonus=()=>((C.geo||{}).bonus||[]).filter(l=>GKIND[l.kind]&&Array.isArray(l.items)&&l.items.length);
 const bonusAt=b=>Math.round(b*GEO_PLAN/Math.max(1,geoBonus().length));
 // every level, programme and bonus, with the geography level where it opens
@@ -4316,7 +4349,7 @@ const isAre=(N,one,many)=>N.p?many:one;
    after a right answer a pin with her character's head drops on it, and the animal or monument of the place pops up
    (only after the answer: before, it would give the answer away). */
 function mapSVG(o){const v=GEO.views[o.view||'world'],hi=o.hi,k=v[2]/960;
- const fill=r=>o.mode==='cont'?CONT_COL[r.c]:(hi&&(r.id===hi||(o.hiCont&&r.c===hi))?'#F07A2B':o.view==='france'&&r.id!=='fr'?'#D9D2C2':'#EEDDB4');
+ const fill=r=>o.mode==='cont'?CONT_COL[r.c]:(hi&&(r.id===hi||(o.hiCont&&r.c===hi))?'#F07A2B':o.view==='france'&&r.id!=='fr'||o.view==='uk'&&!UK_NAT.includes(r.id)?'#D9D2C2':'#EEDDB4');
  // Antarctica gets a grey outline so it stands out from the light blue sea
  const stroke=r=>r.c==='an'?'#9AA6B2':o.mode==='cont'?CONT_COL[r.c]:'#FFF8E6';
  return `<svg class="map${o.tap?' tap':''}${o.oceans?' oceans':''}" data-mode="${o.mode||''}" viewBox="${v.join(' ')}" role="img" aria-label="${tt('carte')}">
@@ -4324,19 +4357,23 @@ function mapSVG(o){const v=GEO.views[o.view||'world'],hi=o.hi,k=v[2]/960;
    <filter id="mrel" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="${.8*k}" dy="${1.4*k}" stdDeviation="${.6*k}" flood-color="#6B4A1E" flood-opacity=".45"/></filter></defs>
   <rect x="${v[0]-50}" y="${v[1]-50}" width="${v[2]+100}" height="${v[3]+100}" fill="#A9DAF3"/><rect x="${v[0]-50}" y="${v[1]-50}" width="${v[2]+100}" height="${v[3]+100}" fill="url(#mwav)"/>
   ${GEO.oceans.map(x=>`<path class="oc${hi===x.id?' hi':''}" data-o="${x.id}" d="${x.d}"/>`).join('')}
-  <g class="lands" filter="url(#mrel)">${(o.view==='france'&&GEO.fr50?GEO.fr50:GEO.regions).map(r=>`<path class="rg" data-id="${r.id}" data-c="${r.c}" d="${r.d}" fill="${fill(r)}" stroke="${stroke(r)}"/>`).join('')}</g>
+  ${o.feats?featSVG(o,k,true):''}<g class="lands" filter="url(#mrel)">${landsOf(o.view).map(r=>`<path class="rg" data-id="${r.id}" data-c="${r.c}" d="${r.d}" fill="${fill(r)}" stroke="${stroke(r)}"/>`).join('')}</g>
   ${o.feats?featSVG(o,k):''}<g class="mdeco" aria-hidden="true">${mapDeco(o.view||'world',v,o.rose)}</g><g class="mfx"></g></svg>`}
 // The places of GEO.feat on a map: o.feats = the ones to draw, o.fhi = the one asked about (the others are left out then).
 // A line (river, mountains) gets a wide invisible copy so a finger finds it; mountains get little peaks along the line.
-function featSVG(o,k){const F=GEO.feat||{},ids=(o.fhi?[o.fhi]:o.feats).filter(id=>F[id]),pts=d=>(d.match(/-?\d+(\.\d+)?/g)||[]).map(Number).reduce((a,n,j)=>(j%2?a[a.length-1].push(n):a.push([n]),a),[]);
+// seas (t 'sea', the United Kingdom and China) are drawn under the land: featSVG(o,k,true) draws them, featSVG(o,k) the rest
+const SEA_COL=['#8EC5EE','#B3DAF5','#A2CFF1'];
+function featSVG(o,k,seas){const F=GEO.feat||{},ids=(o.fhi?[o.fhi]:o.feats).filter(id=>F[id]&&(F[id].t==='sea')===!!seas),ord=Object.keys(F),pts=d=>(d.match(/-?\d+(\.\d+)?/g)||[]).map(Number).reduce((a,n,j)=>(j%2?a[a.length-1].push(n):a.push([n]),a),[]);
  const peaks=d=>{const p=pts(d),st=14*k;let out='',carry=0;for(let j=1;j<p.length;j++){const [x0,y0]=p[j-1],[x1,y1]=p[j],L=Math.hypot(x1-x0,y1-y0);let t=carry;
    while(t<L){const x=x0+(x1-x0)*t/L,y=y0+(y1-y0)*t/L;out+=`M${(x-6*k).toFixed(2)} ${(y+3.5*k).toFixed(2)}L${x.toFixed(2)} ${(y-7*k).toFixed(2)}L${(x+6*k).toFixed(2)} ${(y+3.5*k).toFixed(2)}Z`;t+=st}carry=t-L}return out};
  const one=id=>{const f=F[id],hi=o.fhi===id?' fhi':'';
   if(f.t==='city')return `<g class="ft city${hi}" data-f="${id}"><circle cx="${f.x}" cy="${f.y}" r="${(18*k).toFixed(2)}" fill="transparent"/><circle class="dot" cx="${f.x}" cy="${f.y}" r="${(7*k).toFixed(2)}" stroke-width="${(2.5*k).toFixed(2)}"/></g>`;
   if(f.t==='river')return `<g class="ft river${hi}" data-f="${id}"><path d="${f.d}" fill="none" stroke="transparent" stroke-width="${(14*k).toFixed(2)}" stroke-linecap="round"/><path class="ln" d="${f.d}" fill="none" stroke-width="${(3.4*k).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   if(f.t==='mount')return `<g class="ft mount${hi}" data-f="${id}"><path d="${f.d}" fill="none" stroke="transparent" stroke-width="${(16*k).toFixed(2)}" stroke-linecap="round"/><path class="ln" d="${f.d}" fill="none" stroke-width="${(6*k).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/><path class="pk" d="${peaks(f.d)}" stroke-width="${(.8*k).toFixed(2)}"/></g>`;
+  if(f.t==='sea')return `<path class="ft sea${hi}" data-f="${id}" d="${f.d}" fill="${SEA_COL[ord.indexOf(id)%3]}"/>`;
   return `<path class="ft ${f.t}${hi} z-${id}" data-f="${id}" d="${f.d}" stroke-width="${(1*k).toFixed(2)}"/>`};
- return `<g class="feats">${ids.map(one).join('')}</g>`}
+ if(seas)ids.sort((a,b)=>ord.indexOf(a)-ord.indexOf(b));
+ return `<g class="feats${seas?' seas':''}">${ids.map(one).join('')}</g>`}
 const MS='stroke="#2A2340" stroke-linejoin="round" stroke-linecap="round"';
 // the compass rose, in a corner of every map; boats, a whale and waves at sea on the world map
 function mapDeco(view,v,big){const k=v[2]/960,at=(x,y,z,c,body)=>`<g transform="translate(${x} ${y}) scale(${z})"><g class="${c}">${body}</g></g>`;
@@ -4377,7 +4414,7 @@ function mapReward(svg,q){const fx=svg.querySelector('.mfx');if(!fx||!window.GEO
  let d=null,art=null;const oc=q.kind==='oceans'?q.a:q.pinO,ff=q.pinF&&GEO.feat&&GEO.feat[q.pinF];
  if(ff){if(ff.t==='city')d=`M${ff.x} ${ff.y}`;else if(ff.t==='zone'||ff.t==='desert')d=ff.d;else{const p=(ff.d.match(/-?\d+(\.\d+)?/g)||[]).map(Number),j=2*Math.floor(p.length/4);d=`M${p[j]} ${p[j+1]}`}}
  else if(oc){art=oc}
- else{const id=q.pin||(q.kind==='continents'?CONT_PIN[q.a]:q.id),r=GEO.regions.find(x=>x.id===id);d=r&&r.d;art=q.art||(q.kind==='continents'?q.a:contOf(q.id))}
+ else{const id=q.pin||(q.kind==='continents'?CONT_PIN[q.a]:q.id),r=landsOf(q.map&&q.map.view).find(x=>x.id===id)||GEO.regions.find(x=>x.id===id);d=r&&r.d;art=q.art||(q.kind==='continents'?q.a:contOf(q.id))}
  const m=oc&&!ff?(OCEAN_PIN[oc]&&{x:OCEAN_PIN[oc][0],y:OCEAN_PIN[oc][1]}):d&&pieceMiddle(d);if(!m)return;
  const R=v[2]*(v[2]<300?.04:.024);
  const x=Math.min(v[0]+v[2]-R*2,Math.max(v[0]+R*2,m.x)),y=Math.min(v[1]+v[3],Math.max(v[1]+R*3.4,m.y));
@@ -4406,15 +4443,15 @@ function makeGeo(sp){if(!window.GEO||!GKIND[sp.k])return null;const real=Math.ra
   const same=[...new Set(lv.filter(l=>l.at<=upTo&&l.kind===k).flatMap(l=>l.items))].filter(x=>x!==id);
   const others=n=>shuffle(same.slice()).slice(0,n);
   const q={type:k,kind:k,form:f,id,spec:{k,f,id,s:sp.s},cat:GKIND[k][0],icon:GKIND[k][1],k:k+':'+f+':'+id,statKey:gKey(k),missKey:GMISS,catId:'geo'};
-  const view=FKIND[k]||(k==='countries'?(EUROPE_V.includes(id)?'europe':ASIA_V.includes(id)?'asie':'world'):'world');
+  const view=FKIND[k]||(k==='nations'?'uk':k==='countries'?(EUROPE_V.includes(id)?'europe':ASIA_V.includes(id)?'asie':'world'):'world');
   if(FKIND[k]){const all=[id,...same];
    if(f==='tap'){q.say=tt('Touche {a}.',{a:N.a});q.map={view,mode:'plain',tap:true,feats:all};q.a=id;q.show=cap(N.n);q.fix=tt("C'est ici : {a}.",{a:N.a})}
-   else{q.say=k==='climats'?tt("Comment s'appelle cette zone de climat ?"):k==='villes'||k==='agglos'?tt("Comment s'appelle cette grande ville ?"):k==='deserts'?tt("Comment s'appelle ce désert ?"):k==='montagnes'||k==='massifs'?tt("Comment s'appellent ces montagnes ?"):tt("Comment s'appelle ce fleuve ?");
+   else{q.say=k==='climats'?tt("Comment s'appelle cette zone de climat ?"):/^(villes|agglos)/.test(k)?tt("Comment s'appelle cette grande ville ?"):k==='deserts'?tt("Comment s'appelle ce désert ?"):/^(montagnes|massifs|monts)/.test(k)?tt("Comment s'appellent ces montagnes ?"):k==='mersuk'?tt("Comment s'appelle cette mer, ou cet océan ?"):k==='merscn'?tt("Comment s'appelle cette mer ?"):tt("Comment s'appelle ce fleuve ?");
     q.map={view,mode:'plain',feats:all,fhi:id};q.choices=shuffle([id,...others(2)]);q.a=id;q.fix=tt("C'est {a}.",{a:N.a})}
    q.good=`[data-f="${id}"]`;q.pinF=id;return geoWhy(q,GFACT[id])}
   if(f==='tap'){q.say=tt('Touche {a}.',{a:N.a});q.map={view,mode:k==='continents'?'cont':'plain',tap:true,oceans:k==='oceans'};q.a=id;q.show=cap(N.n);
    q.fix=tt("C'est ici : {a}.",{a:N.a})}
-  else if(f==='which'){q.say=k==='continents'?tt("Comment s'appelle ce continent ?"):k==='oceans'?tt("Comment s'appelle cet océan ?"):tt("Comment s'appelle ce pays ?");
+  else if(f==='which'){q.say=k==='continents'?tt("Comment s'appelle ce continent ?"):k==='nations'?tt("Comment s'appelle ce pays du Royaume-Uni ?"):k==='oceans'?tt("Comment s'appelle cet océan ?"):tt("Comment s'appelle ce pays ?");
    q.map={view,mode:'plain',hi:id,hiCont:k==='continents',oceans:k==='oceans'};q.choices=shuffle([id,...others(2)]);q.a=id;q.fix=tt("C'est {a}.",{a:N.a})}
   else if(f==='flag'){q.say=tt('Quel est le drapeau {d} ?',{d:N.d});q.flags=shuffle([id,...others(3)]);q.a=id;q.fix=tt('Voici le drapeau {d}.',{d:N.d})}
   else if(f==='flagname'){q.say=tt("C'est quel drapeau ?");q.flag=id;q.choices=shuffle([id,...others(2)]);q.a=id;q.fix=tt("C'est le drapeau {d}.",{d:N.d})}
