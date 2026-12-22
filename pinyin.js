@@ -1533,6 +1533,7 @@ window.PINYIN={
 "打印":"dǎ yìn",
 "打印窗口也可以把奖状保存为":"dǎ yìn chuāng kǒu yě kě yǐ bǎ jiǎng zhuàng bǎo cún wèi",
 "打开下一级":"dǎ kāi xià yì jí",
+"打开它":"dǎ kāi tā",
 "打开我的礼物":"dǎ kāi wǒ de lǐ wù",
 "打开的书":"dǎ kāi de shū",
 "打开的页面":"dǎ kāi de yè miàn",
