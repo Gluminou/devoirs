@@ -18,9 +18,12 @@ const REAL = file ? JSON.parse(readFileSync(file, 'utf8')) : null;
 const SQ = (sub, th) => Array.from({ length: 48 }, (_, i) => ({ id: `${sub}-${i}`, th: th[i % th.length], lvl: i % 12, q: `Question ${i} ?`, pic: '🐄',
   ch: [['réponse un', ''], ['réponse deux', ''], ['réponse trois', ''], ['réponse quatre', '']], a: i % 4, why: 'Parce que.' }));
 const fake = types => ({
-  sections: ['dictee', 'lecture', 'maths', 'science', 'histoire'], dictee: { langs: ['fr-FR', 'en-GB', 'zh-CN'], start: [0, 14], count: 15 },
+  sections: ['orthographe', 'lecture', 'maths', 'science', 'histoire'], dictee: { langs: ['fr-FR', 'en-GB', 'zh-CN'], start: [0, 14], count: 15 },
   maths: { count: 10, exercises: types.map(t => ({ id: t, type: t, max: 20, title: t })) },
   science: { themes: [{ id: 'vivant', title: 'Le vivant', icon: '🐛' }, { id: 'corps', title: 'Le corps', icon: '🫀' }], questions: SQ('sci', ['vivant', 'corps']) },
+  // CON-73: Orthographe, questions in French and in English, and numbers to write in every language
+  orthographe: { themes: [{ id: 'lettres', title: 'Les lettres', icon: '✏️' }, { id: 'tricky', title: 'Tricky words', icon: '✏️' }],
+    questions: [...SQ('ortf', ['lettres']), ...SQ('orte', ['tricky']).map(q => ({ ...q, pays: ['en'] }))] },
   histoire: { themes: [{ id: 'calendrier', title: 'Le temps', icon: '📅' }], questions: SQ('hist', ['calendrier']) },
 });
 const BASE = { 'devoirs.name': '"Essai"', 'devoirs.avatar': '{"hair":"queue"}', 'devoirs.tests': '[]',
@@ -144,9 +147,11 @@ if (!only || only === 'maths') {
 }
 // a Test in each other subject of the content
 if (!only || only === 'tests') {
-  const cats = await p.evaluate(() => (C.sections || []).filter(c => c !== 'maths' && c !== 'lecture'));
+  const cats = await p.evaluate(() => [...new Set((C.sections || []).map(c => c === 'dictee' ? 'orthographe' : c))].filter(c => c !== 'maths' && c !== 'lecture'));
   for (const c of cats) {
-    if (c === 'dictee') { for (const l of await p.evaluate(() => (C.dictee || {}).langs || [])) { await fight('#dictee/test/' + l, `Test de dictée ${l}`); played.push('test dictee ' + l); } continue; }
+    if (c === 'orthographe') { for (const l of await p.evaluate(() => catLangs('orthographe'))) { await fight('#orthographe/test/' + l, `Test d'orthographe ${l}`); played.push('test orthographe ' + l); }
+      for (const id of await p.evaluate(() => sThemes('orthographe').map(t => t.id))) { await open('#orthographe/exercice/' + id, `Orthographe « ${id} »`); await play(`Orthographe « ${id} »`); played.push('orthographe ' + id); }
+      continue; }
     // CON-71: Histoire starts in CE1 (hidden for a CP profile), so its Test is played by a CE1 child
     await set({ ['devoirs.lvl.' + c]: 3, ...(c === 'histoire' ? { 'devoirs.grade': 'CE1' } : {}) }); await fight(`#${c}/test`, `Test de ${c}`); played.push('test ' + c);
   }

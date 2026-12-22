@@ -82,7 +82,7 @@ else {
       ['CP', 'CE1', 'CE2', 'Reception', 'Year 1', 'Year 2'].forEach(k => add('grand boss', V, tt('Attention, voici le grand boss du {classe} ! Bats-le pour gagner ton diplôme.', { classe: CLASS_NAME(k) })));
       [tt("Ton combat n'est pas fini. On le reprend !"), tt('Le monstre est réveillé ! Tu peux le combattre.'), tt('Bonjour ! Voici la vitesse de la voix.'), classEndSay()].forEach(t => add('écrans', V, t));
       for (const k of Object.keys(CATS)) { for (let v = 1; v <= ladderOf(k).length; v++) { const r = rewardOf(k, v); if (r) add('cadeaux', V, r.say); }
-        for (const l of k === 'dictee' ? DL : [undefined]) for (let L = 0; L < LADDER.length + 2; L++) { const name = monsterName(L, k, l);
+        for (const l of k === 'orthographe' ? DL : k === 'dictee' ? [] : [undefined]) for (let L = 0; L < LADDER.length + 2; L++) { const name = monsterName(L, k, l);
           add('sieste', V, tt('{name} fait la sieste. Pour le réveiller, réussis ces exercices.', { name })); add('sieste', V, tt('{name} fait la sieste. Pour le réveiller, réussis cet exercice.', { name })); } }
       // mini-games
       miniSayAll().forEach(t => add('mini-jeux', V, t)); MINI_FLAGS.forEach(id => add('drapeaux', V, cap(gname(id).n)));
@@ -90,7 +90,7 @@ else {
       for (const l of DL) for (let n = 0; n <= 1000; n++) add('dictée', l, String(n));
       // questions with choices, geography
       // CON-71: Histoire and Grammaire are in the French app only
-      for (const k of QCM_CATS) for (const Q of ((k === 'histoire' || k === 'grammaire') && UIL !== 'fr' ? [] : sQs(k))) { const q = makeSci({ id: Q.id, s: 1 }, k); if (!q) continue; add(k, V, q.voice || q.say); add(k, V, q.fix); if (!q.noHear) q.choices.forEach(x => add(k, V, cap(q.labels[x]))); }
+      for (const k of QCM_CATS) for (const Q of ((k === 'histoire' || k === 'grammaire') && UIL !== 'fr' ? [] : sQs(k))) { const q = makeSci({ id: Q.id, s: 1 }, k); if (!q) continue; const l = q.lg || V; add(k, l, q.voice || q.say); add(k, l, q.fix); if (!q.noHear) q.choices.forEach(x => add(k, l, cap(q.labels[x]))); }
       for (const l of geoAll()) for (const id of l.items) for (const f of formsOf(l.kind)) for (let s = 1; s <= (GBANK(l.kind) ? 60 : 3); s++) { const q = makeGeo({ k: l.kind, f, id, s: s * 7919 + 13, upTo: 99 }); if (!q) continue;
         add('géographie', V, q.say); add('géographie', V, q.fix); (q.choices || []).forEach(x => add('géographie', V, cap(q.labels ? q.labels[x] : gname(x).n))); }
       // maths: every theme at every step, with the seeds of real questions, then whole trial fights and Tests
