@@ -188,7 +188,9 @@ const TI=(()=>{const O=IO,st=(x,y,r,c)=>tinyStar(x,y,r,c),
 const TI_N=['maths','dictee','geo','science','lecture','histoire','orthographe','grammaire','exo','test'];
 // Backlog ART-14 (Glums 2026-12-22: some subject icons do not follow the art direction, reuse what exists): without a
 // theme, or for a subject the theme has no icon for, the drawings of the stickers, items and themes already in the app.
-const ICOART={dictee:'stk/dictee-2',lecture:'theme/maths-2-lecture',maths:'stk/maths-11',geo:'stk/geo-0',science:'stk/science-2',histoire:'stk/lecture-1',orthographe:'stk/dictee-12',grammaire:'stk/lecture-7',
+// ART-16 (Glums 22/12): the Dictée headphones and the Grammaire ink pot are copies of their stickers without the small
+// loose bits (little notes, sparkles, drops) that made a ragged white outline at icon size; the stickers stay as they are.
+const ICOART={dictee:'ui/ico-dictee',lecture:'theme/maths-2-lecture',maths:'stk/maths-11',geo:'stk/geo-0',science:'stk/science-2',histoire:'stk/lecture-1',orthographe:'stk/dictee-12',grammaire:'ui/ico-grammaire',
  exo:'item/dictee-e3',test:'theme/lecture-0-test',satchel:'lw/1f392',chest:'stk/lecture-16'};
 const icoArt=n=>newLook()&&ICOART[n]?`<image href="art/${ICOART[n]}.webp" x="-1" y="-1" width="50" height="50" preserveAspectRatio="xMidYMid meet"/>`:'';
 function icoSrc(n){if(TI_N.includes(n)){const t=themeRef(),r=t&&TI[t.cat+':'+t.i];if(t&&newLook()){const g=NL.icon(t.cat+':'+t.i,n);if(g)return g}if(r&&r[n]&&!icoArt(n))return r[n]}return icoArt(n)||ICO[n]||''}
@@ -204,7 +206,7 @@ const ICOSEL2='.chip,.tx small,.bigpic,.hear';
 const EMOANY=/\p{Extended_Pictographic}\uFE0F?(\u200D\p{Extended_Pictographic}\uFE0F?)*/gu;
 // and a few emoji whose drawing exists elsewhere in the app (a familiar, a sticker)
 // ART-15 (Glums OK 22/12 05:33 and 05:38): the 13 emoji with no drawing anywhere, drawn in the app's style (art/ui/e-<code point>)
-const EMOART={'🦣':'pet/histoire-0-1','🎧':'stk/dictee-2','🧩':'ui/e-1f9e9','🏺':'ui/e-1f3fa','⚡':'ui/e-26a1','↔':'ui/e-2194','🔊':'ui/e-1f50a','🔧':'ui/e-1f527','🖼':'ui/e-1f5bc','🔤':'ui/e-1f524','🔀':'ui/e-1f500','🗂':'ui/e-1f5c2','📝':'ui/e-1f4dd','📅':'ui/e-1f4c5','🌡':'ui/e-1f321'};
+const EMOART={'🦣':'pet/histoire-0-1','🎧':'ui/ico-dictee','🧩':'ui/e-1f9e9','🏺':'ui/e-1f3fa','⚡':'ui/e-26a1','↔':'ui/e-2194','🔊':'ui/e-1f50a','🔧':'ui/e-1f527','🖼':'ui/e-1f5bc','🔤':'ui/e-1f524','🔀':'ui/e-1f500','🗂':'ui/e-1f5c2','📝':'ui/e-1f4dd','📅':'ui/e-1f4c5','🌡':'ui/e-1f321'};
 const artPic=m=>{const k=EMOART[m]||EMOART[m.replace(/\uFE0F/g,'')];return newLook()&&k?`<img class="lwi ico" src="art/${k}.webp" alt="" draggable="false">`:null};
 const lwPic=m=>{if(!newLook()||!window.LECT||!LECT.pic)return null;const h=LECT.pic(m);return h&&h!==m?h.replace('class="lwi"','class="lwi ico"'):null};
 function icoify(root){if(!root)return;if(root.nodeType===3)root=root.parentNode;if(!root||!root.querySelectorAll)return;
