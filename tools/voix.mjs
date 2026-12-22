@@ -49,7 +49,7 @@ await page.goto(pathToFileURL(join(root, 'index.html')).href);
 await page.waitForTimeout(1500);
 if (errors.length) { console.error('page errors:\n' + errors.join('\n')); }
 
-list.push(...await page.evaluate(({ NMAX, first }) => {
+for (const x of await page.evaluate(({ NMAX, first }) => {
   const out = [], V = UI_VOICE; // the voice of the app's own sentences in this language
   const add = (lang, text, src) => { const t = sayable(String(text == null ? '' : text)); if (t) out.push([lang, t, src == null ? t : String(src), voxKey(t)]); };
   const DL = (C.dictee && C.dictee.langs) || ['fr-FR', 'en-GB', 'zh-CN'];
@@ -107,7 +107,7 @@ list.push(...await page.evaluate(({ NMAX, first }) => {
   // the session timer (PAR-05): Gribouille's two sentences
   if (typeof seanceSays === 'function') Object.values(seanceSays()).forEach(t => add(V, t));
   return out;
-}, { NMAX, first: ui === UI[0] }));
+}, { NMAX, first: ui === UI[0] })) list.push(x); // one by one: a spread of a very long list overflows the stack
 await page.close();
 }
 await browser.close();
