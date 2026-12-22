@@ -1295,3 +1295,9 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .vivcard{display:grid;place-items:center;width:min(220px,50vw);aspect-ratio:1;margin:6px auto;border-radius:28px;background:var(--paper);border:3px solid var(--line);font-size:96px;transition:transform .2s}.vivcard .lwi{width:80%;height:80%;object-fit:contain}.vivcard.ok{border-color:#34D399;transform:scale(1.05)}.vivcard.no{border-color:#E5484D;animation:bubno .4s}
 .vivbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:520px;margin:0 auto;width:100%}.vivbtns .btn{font-size:clamp(18px,4.6vw,24px)}
 .drapname{text-align:center;font-family:var(--display);font-weight:700;font-size:clamp(26px,7vw,40px);margin:6px 0}.drapf{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:560px;margin:0 auto}.drapf .gf.ok{outline:4px solid #34D399}.drapf .gf.no{outline:4px solid #E5484D}
+/* JEU-32: the levels of a mini-game */
+.mlv{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin:2px auto 6px;max-width:560px}
+.mlvb{min-width:28px;height:30px;border-radius:9px;border:2px solid var(--line);background:var(--paper);font:700 14px var(--display);color:inherit;padding:0 4px;display:grid;place-items:center}
+.mlvb.on{background:var(--accent,#4F46E5);border-color:var(--accent,#4F46E5);color:#fff}.mlvb:disabled{opacity:.55}.mlvb .mlock{width:16px;height:16px}
+.minicard .mlvl{font-weight:800}.mlvup{font-weight:800;color:#16A34A}
+
