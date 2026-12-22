@@ -323,5 +323,68 @@ window.GEOQ = (() => {
   const ecole = { droite: () => sideQ(true), gauche: () => sideQ(false), main: handQ, plan: planQ, dessus: aboveQ, trajet: walkQ, face: acrossQ,
     'lieu-ecole': () => lieuQ(L_ECOLE, tt('Dans quel lieu de l\'école sommes-nous ?')), 'role-ecole': () => roleQ(L_ECOLE),
     'lieu-quartier': () => lieuQ(L_QUARTIER, tt('Quel est ce lieu du quartier ?')), 'role-quartier': () => roleQ(L_QUARTIER) };
-  return { monde, ecole, france, paysages };
+  /* ---------- CE2 in English: the United Kingdom (backlog LOC-07, England's National Curriculum, Year 2 geography:
+     the four countries and capital cities of the UK and its surrounding seas, seasonal and daily weather patterns in the UK) ---------- */
+  const UK = (feats, fhi) => ({ view: 'uk', mode: 'plain', feats, fhi });
+  const NATL = { eng: /*i18n*/"En Angleterre", sct: /*i18n*/"En Écosse", wls: /*i18n*/'Au pays de Galles', nir: /*i18n*/"En Irlande du Nord" };
+  const uk = {
+    'uk-eu': () => ({ say: tt('Le Royaume-Uni est en orange. Sur quel continent est-il ?'), map: { view: 'world', mode: 'plain', hi: 'gb' }, choices: shuf(['eu', 'am', 'as']), a: 'eu',
+      fix: tt("Le Royaume-Uni est en Europe, au nord-ouest, sur des îles de l'océan Atlantique.") }),
+    'uk-zone': T(/*i18n*/'Dans quelle zone de climat se trouve le Royaume-Uni ?', ['temperee', 'chaude', 'froide'], 'temperee',
+      /*i18n*/"Le Royaume-Uni est dans la zone tempérée : ni très chaud, ni très froid, avec quatre saisons."),
+    'uk-hiver': T(/*i18n*/'Au Royaume-Uni, quelle est la saison la plus froide ?', ['hiver', 'ete', 'printemps'], 'hiver',
+      /*i18n*/"C'est l'hiver : les jours sont courts, il fait froid, et il neige parfois.", { hiver: /*i18n*/"L'hiver", ete: /*i18n*/"L'été", printemps: /*i18n*/'Le printemps' }),
+    'uk-pluie': () => ({ say: tt('Au Royaume-Uni, de quel côté tombe-t-il le plus de pluie ?'), map: UK(['highlands', 'galles']), choices: shuf(['ouest', 'est']), a: 'ouest',
+      labels: { ouest: tt("À l'ouest, du côté de l'océan"), est: tt("À l'est, du côté de la mer du Nord") },
+      fix: tt("À l'ouest : les nuages arrivent de l'océan Atlantique et pleuvent sur les montagnes.") }),
+    'uk-froid': () => ({ say: tt('En hiver, où fait-il le plus froid au Royaume-Uni ?'), map: UK(['highlands', 'london', 'cardiff']), choices: shuf(['ecosse', 'london', 'cardiff']), a: 'ecosse',
+      labels: { ecosse: tt("Dans les montagnes d'Écosse"), london: tt('À Londres'), cardiff: tt('À Cardiff') }, fix: tt("Dans les montagnes d'Écosse, au nord : il y neige souvent.") }),
+    'thames-london': () => ({ say: tt('Quel fleuve traverse Londres ?'), map: UK(['thames', 'severn', 'trent', 'london']), choices: shuf(['thames', 'severn', 'trent']), a: 'thames',
+      fix: tt("La Tamise traverse Londres, puis se jette dans la mer du Nord.") }),
+    'uk-capitale': () => ({ say: tt('Quelle est la capitale du Royaume-Uni ?'), map: UK(['london', 'edinburgh', 'cardiff']), choices: shuf(['london', 'edinburgh', 'cardiff']), a: 'london',
+      fix: tt("C'est Londres, la capitale de l'Angleterre et de tout le Royaume-Uni.") }),
+    'cap-sct': T(/*i18n*/"Édimbourg est la capitale de quel pays du Royaume-Uni ?", ['sct', 'eng', 'wls'], 'sct', /*i18n*/"Édimbourg est la capitale de l'Écosse.", null, { view: 'uk', mode: 'plain', hi: 'sct' }),
+    'cap-wls': T(/*i18n*/'Cardiff est la capitale de quel pays du Royaume-Uni ?', ['wls', 'nir', 'eng'], 'wls', /*i18n*/'Cardiff est la capitale du pays de Galles.', null, { view: 'uk', mode: 'plain', hi: 'wls' }),
+    'cap-nir': T(/*i18n*/'Belfast est la capitale de quel pays du Royaume-Uni ?', ['nir', 'sct', 'wls'], 'nir', /*i18n*/"Belfast est la capitale de l'Irlande du Nord.", null, { view: 'uk', mode: 'plain', hi: 'nir' }),
+    'ben-nevis': T(/*i18n*/'Le Ben Nevis, le plus haut sommet du Royaume-Uni, est dans…', ['highlands', 'pennines', 'galles'], 'highlands',
+      /*i18n*/"Le Ben Nevis est dans les Highlands, les montagnes de l'Écosse.", null, UK(['highlands', 'pennines', 'galles'])),
+    'manche-fr': T(/*i18n*/"Quelle mer sépare l'Angleterre et la France ?", ['manche', 'mernord', 'merirl'], 'manche',
+      /*i18n*/"C'est la Manche. Des trains passent dessous, dans un long tunnel.", null, UK(['manche', 'mernord', 'merirl'])),
+    'mer-irl': T(/*i18n*/"Quelle mer sépare la Grande-Bretagne et l'Irlande ?", ['merirl', 'manche', 'mernord'], 'merirl',
+      /*i18n*/"C'est la mer d'Irlande, entre la Grande-Bretagne et l'île d'Irlande.", null, UK(['merirl', 'manche', 'mernord'])),
+    'nat-snow': T(/*i18n*/'Le Snowdon, une haute montagne, est dans quel pays du Royaume-Uni ?', Object.keys(NATL).slice(0, 3), 'wls',
+      /*i18n*/'Le Snowdon est au pays de Galles, au nord-ouest.', NATL)
+  };
+
+  /* ---------- CE2 in Mandarin: China (backlog LOC-07). The map is drawn without borders (Glums' choice, 22/12):
+     only cities, rivers, mountains and seas. ---------- */
+  const CN = (feats, fhi) => ({ view: 'chine', mode: 'plain', feats, fhi });
+  const chine = {
+    'cn-capitale': () => ({ say: tt('Quelle est la capitale de la Chine ?'), map: CN(['pekin', 'shanghai', 'hongkong']), choices: shuf(['pekin', 'shanghai', 'hongkong']), a: 'pekin',
+      fix: tt('Pékin est la capitale de la Chine, au nord-est du pays.') }),
+    'cn-long': T(/*i18n*/'Quel est le plus long fleuve de Chine ?', ['yangtse', 'huanghe', 'zhujiang'], 'yangtse',
+      /*i18n*/"Le Yangtsé est le plus long fleuve de Chine et de toute l'Asie.", null, CN(['yangtse', 'huanghe', 'zhujiang'])),
+    'cn-densite': T(/*i18n*/'En Chine, où vivent le plus de personnes ?', ['est', 'ouest', 'desert'], 'est',
+      /*i18n*/"À l'est, près de la mer et des grands fleuves : le climat est doux et il y a beaucoup de grandes villes.",
+      { est: /*i18n*/"À l'est, près de la mer", ouest: /*i18n*/"Dans les hautes montagnes de l'ouest", desert: /*i18n*/'Dans les déserts du nord' }),
+    'cn-froid': T(/*i18n*/'En hiver, où fait-il le plus froid en Chine ?', ['nord', 'sud'], 'nord',
+      /*i18n*/"Au nord : l'hiver y est très froid et neigeux. Au sud, comme à Hong Kong, l'hiver est doux.", { nord: /*i18n*/'Au nord', sud: /*i18n*/'Au sud' }),
+    'cn-everest': T(/*i18n*/'Dans quelles montagnes se trouve le plus haut sommet du monde ?', ['himalaya', 'tianshan', 'qinling'], 'himalaya',
+      /*i18n*/"Dans l'Himalaya, au sud-ouest de la Chine : c'est le mont Everest.", null, CN(['himalaya', 'tianshan', 'qinling'])),
+    'yangtse-sh': T(/*i18n*/'Quel fleuve arrive à la mer près de Shanghai ?', ['yangtse', 'huanghe', 'zhujiang'], 'yangtse',
+      /*i18n*/"C'est le Yangtsé : il traverse toute la Chine d'ouest en est.", null, CN(['yangtse', 'huanghe', 'zhujiang', 'shanghai'])),
+    'huanghe-mere': T(/*i18n*/'Quel fleuve appelle-t-on le « fleuve mère » des Chinois ?', ['huanghe', 'yangtse', 'zhujiang'], 'huanghe',
+      /*i18n*/"Le fleuve Jaune : les premières villes chinoises sont nées sur ses bords, il y a très longtemps."),
+    'zhujiang-hk': T(/*i18n*/'Quel fleuve arrive à la mer près de Hong Kong ?', ['zhujiang', 'yangtse', 'huanghe'], 'zhujiang',
+      /*i18n*/'La rivière des Perles arrive à la mer entre Canton et Hong Kong.', null, CN(['zhujiang', 'yangtse', 'huanghe', 'hongkong'])),
+    'cn-gobi': T(/*i18n*/'Quel grand désert est au nord de la Chine ?', ['gobi', 'sahara', 'arabie'], 'gobi', /*i18n*/"C'est le désert de Gobi : l'été y est chaud et l'hiver glacé."),
+    'cn-bohai': T(/*i18n*/'Quelle petite mer est tout près de Pékin ?', ['bohai', 'mersud', 'merest'], 'bohai',
+      /*i18n*/"C'est la mer de Bohai, au nord-est.", null, CN(['bohai', 'mersud', 'merest', 'pekin'])),
+    'cn-sud': T(/*i18n*/'Quelle mer est la plus au sud ?', ['mersud', 'merjaune', 'bohai'], 'mersud',
+      /*i18n*/'La mer de Chine méridionale, devant Hong Kong, où il fait chaud toute l\'année.', null, CN(['mersud', 'merjaune', 'bohai'])),
+    'qinling-ns': T(/*i18n*/'Quelles montagnes séparent le nord et le sud de la Chine ?', ['qinling', 'tianshan', 'kunlun'], 'qinling',
+      /*i18n*/"Les monts Qinling : au nord, il fait plus froid et plus sec ; au sud, plus chaud et plus humide.", null, CN(['qinling', 'tianshan', 'kunlun'])),
+    'cn-asie': T(/*i18n*/'La Chine est sur quel continent ?', ['as', 'eu', 'af'], 'as', /*i18n*/"La Chine est en Asie, à l'est.")
+  };
+  return { monde, ecole, france, paysages, uk, chine };
 })();
