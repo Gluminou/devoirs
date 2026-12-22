@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.132.1",
+    "date": "2026-12-22",
+    "notes": [
+      "Correctif : avec un thème choisi, une bonne réponse ne bloque plus l'exercice"
+    ]
+  },
+  {
     "version": "4.132.0",
     "date": "2026-12-22",
     "notes": [

@@ -1,8 +1,8 @@
 {
-  "v": "202612221515",
-  "version": "4.132.0",
+  "v": "202612221530",
+  "version": "4.132.1",
   "date": "2026-12-22",
   "notes": [
-    "Effets de combat : à chaque bonne réponse, l'effet choisi part sur le monstre ; ils remplacent les objets en or qui restaient à gagner (ceux déjà gagnés restent à toi)"
+    "Correctif : avec un thème choisi, une bonne réponse ne bloque plus l'exercice"
   ]
 }
