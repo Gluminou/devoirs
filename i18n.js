@@ -1797,7 +1797,10 @@ window.I18N={
   "Minuteur de séance":"Session timer",
   "Après ce temps passé dans l'app, Gribouille propose une pause. Il ne coupe jamais un combat en cours.":"After this much time in the app, Scribble suggests a break. He never stops a fight in the middle.",
   "{n} min":"{n} min",
-  "Désactivé":"Off"
+  "Désactivé":"Off",
+  "Bravo ! Tu as gagné tous les trésors de cette matière. Pour en gagner d'autres, va combattre les monstres d'une autre matière !":"Well done! You've won all the treasures of this subject. To win more, go and fight the monsters of another subject!",
+  "Bravo ! Tu as gagné tous les trésors de toutes tes matières. Tu es une vraie championne des monstres !|fille":"Well done! You've won all the treasures of all your subjects. You're a real monster champion!",
+  "Bravo ! Tu as gagné tous les trésors de toutes tes matières. Tu es un vrai champion des monstres !|garçon":"Well done! You've won all the treasures of all your subjects. You're a real monster champion!"
  },
  zh:{
   "La langue de l'app":"应用语言",
@@ -3565,7 +3568,10 @@ window.I18N={
   "Minuteur de séance":"学习计时器",
   "Après ce temps passé dans l'app, Gribouille propose une pause. Il ne coupe jamais un combat en cours.":"在应用里玩了这么久以后，涂涂会提醒休息。正在进行的战斗不会被打断。",
   "{n} min":"{n} 分钟",
-  "Désactivé":"关闭"
+  "Désactivé":"关闭",
+  "Bravo ! Tu as gagné tous les trésors de cette matière. Pour en gagner d'autres, va combattre les monstres d'une autre matière !":"真棒！这个科目的宝物你全都赢到了。想赢更多，就去打另一个科目的怪兽吧！",
+  "Bravo ! Tu as gagné tous les trésors de toutes tes matières. Tu es une vraie championne des monstres !|fille":"真棒！你所有科目的宝物都赢到了。你是真正的打怪冠军！",
+  "Bravo ! Tu as gagné tous les trésors de toutes tes matières. Tu es un vrai champion des monstres !|garçon":"真棒！你所有科目的宝物都赢到了。你是真正的打怪冠军！"
  }
 };
 // Place names by geo.js id (4.82): [name, with its article, « of » form, plural verb (1), capital]. French comes from

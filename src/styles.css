@@ -1200,3 +1200,5 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .pseance select{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--paper);color:var(--ink)}
 .fcard.seance{margin:40px auto auto;align-items:center;text-align:center}.seance #seplus{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:8px}
 .seance #seplus small{font-weight:400;font-size:13px;opacity:.75}
+/* CON-03: everything won in this subject */
+.allwon{display:flex;flex-direction:column;gap:10px;align-items:center;margin:8px auto;max-width:640px}.allwon .row{justify-content:center;flex-wrap:wrap}
