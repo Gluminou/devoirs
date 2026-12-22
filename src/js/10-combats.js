@@ -8,7 +8,14 @@ const hitsToWin=L=>L<2?10:12;
 const qKey=q=>q?(q.type||q.kind||'')+':'+q.k:'';
 function uniqFill(first,N,more,tries=400){const out=[],seen=new Set();const add=q=>{if(!q||out.length>=N)return;const k=qKey(q);if(seen.has(k))return;seen.add(k);out.push(q)};
  first.forEach(add);let g=0;while(out.length<N&&g++<tries)add(more());return out}
-function battleFit(n){if(!battle||n>=TEST_N)return;const h=Math.max(1,Math.min(battle.hits,Math.ceil(n*battle.hits/TEST_N)));battle.hits=h;battle.max=battle.hp=h*battle.dmg;const t=$('hptxt');if(t)t.textContent=battle.hp+' / '+battle.max}
+// PAR-31 (Glums 22/12, FTUE redesign for new customers): the first 3 Tests of a profile made by the first launch are
+// shorter and kinder: 8 questions, 5 right answers beat the monster (3 mistakes allowed instead of 3 to 5 out of 15).
+// Never for Chloé (no devoirs.ftue.place), never in the placement fight (it has its own length). battle.soft marks it.
+const SOFT_N=8,SOFT_HITS=5;
+function softN(){if(!battle||battle.trial)return 0;const f=store.get('devoirs.ftue',null);if(!f||!f.place)return 0;return store.get(TKEY,[]).length<3?SOFT_N:0}
+function softCut(qs){const s=softN();if(!s||qs.length<=s)return qs;battle.soft=1;track('combat_doux',{n:store.get(TKEY,[]).length+1});return qs.slice(0,s)}
+function battleFit(n){if(battle&&battle.soft){const h=Math.max(1,Math.min(battle.hits,SOFT_HITS,n));battle.hits=h;battle.max=battle.hp=h*battle.dmg;const t=$('hptxt');if(t)t.textContent=battle.hp+' / '+battle.max;return}
+ if(!battle||n>=TEST_N)return;const h=Math.max(1,Math.min(battle.hits,Math.ceil(n*battle.hits/TEST_N)));battle.hits=h;battle.max=battle.hp=h*battle.dmg;const t=$('hptxt');if(t)t.textContent=battle.hp+' / '+battle.max}
 let battle=null;
 // The arena sits above the questions for the whole test (outside #view, which each question redraws).
 function arenaStart(cat,L,lang){$('arenahost').innerHTML=arenaHTML(cat,L,lang);document.body.classList.add('battle')}
@@ -41,7 +48,7 @@ function testIntro(cat,lang,L,start,extra,resume){arenaStop();battle=null;if(pla
  const cd=cdOf(cat,lang);if(cd)return cdScreen(cat,lang,L,cd);
  const boss=bossClass(cat,lang,L); // 4.105 (JEU-04): the last monster of a class is its grand boss, same Test, bigger entrance
  view().innerHTML=`<div class="intro${boss?' bossin':''}">${boss?`<p class="bossban">👑 ${tt('Le grand boss du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="duel"><div class="mascot m-wave">${avatarSVG(cat)}</div><span class="vs">VS</span><div class="monster idle${boss?' boss':''}" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
-  <h2>${tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat,lang))})}</h2>${boss?`<p class="heard">📜 ${tt('Bats-le pour gagner ton diplôme du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<p>${tt('Chaque bonne réponse lui enlève des points de vie. Il faut {h} bonnes réponses sur {n} pour le battre.',{h:hitsToWin(L),n:TEST_N})}</p>${L>=levelsOf(cat,lang)?`<p class="heard">🏆 ${tt('Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.')}</p>`:''}${extra||''}
+  <h2>${tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat,lang))})}</h2>${boss?`<p class="heard">📜 ${tt('Bats-le pour gagner ton diplôme du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<p>${tt('Chaque bonne réponse lui enlève des points de vie. Il faut {h} bonnes réponses sur {n} pour le battre.',{h:hitsToWin(L),n:TEST_N})}</p>${L>=levelsOf(cat,lang)?`<p class="heard">🏆 ${tt('Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.')}</p>`:capped(cat,lang)?`<p class="heard">🔁 ${tt('Révision du {classe} : ce monstre pose les questions que tu as déjà apprises, et il débloque toujours une récompense.',{classe:CLASS_NAME(gradeNow())})}</p>`:''}${extra||''}
   ${fxPickHTML()}<div class="row"><button class="btn main big" id="fight">⚔️ ${tt('Combattre !')}</button></div></div>`;fxPickWire();
  if(boss){sfx('bigfanfare');setTimeout(()=>{if($('fight'))speak(tt('Attention, voici le grand boss du {classe} ! Bats-le pour gagner ton diplôme.',{classe:CLASS_NAME(boss)}),UI_VOICE,.9)},700)}
  $('fight').onclick=()=>{arenaStart(cat,L,lang);track('test_debut',{c:cat,l:lang,n:L});start()}}
@@ -92,7 +99,8 @@ function eggSVG(cat){const c={maths:'#C4B5FD',dictee:'#FDBA74',geo:'#86EFAC',sci
 function pendingReveals(){if(battle||$('reveal'))return;
  const q=store.get('devoirs.show',null)||[];if(q.length){const [c,v]=q[0];store.set('devoirs.show',q.slice(1));if(CATS[c]&&rewardOf(c,v)){window._afterReveal=pendingReveals;gearReveal(c,v);return}return pendingReveals()}
  for(const c of Object.keys(CATS).filter(isShown)){const w=wins(c),s=+store.get('devoirs.seen.'+c,w);
-  if(w>s){store.set('devoirs.seen.'+c,s+1);if(rewardOf(c,s+1)){window._afterReveal=pendingReveals;gearReveal(c,s+1);return}}}}
+  if(w>s){store.set('devoirs.seen.'+c,s+1);if(rewardOf(c,s+1)){window._afterReveal=pendingReveals;gearReveal(c,s+1);return}}}
+ missionChest()} // JEU-54: the chest of the day's mission comes after the rewards of her victories
 function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;track('deblocage_vu',{c:cat,v,type:r.kind});
  // her first familiar follows her straight away; the next ones, if she says so
  let auto=false;if(r.kind==='pet'&&store.get('devoirs.pet',null)==null&&!myPet()){store.set('devoirs.pet',{cat,i:r.j});auto=true;companionCat=undefined;companion(cat)}const old=$('reveal');if(old)old.remove();document.documentElement.classList.remove('rvlive');const rare=r.rare===3,T=rare?3.2:r.kind==='grow'||r.kind==='mini'||r.kind==='fx'?2.6:1.9;
@@ -177,7 +185,7 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
  // and Gribouille cheers her on; won, he sends her to wear her present, as after a trial fight.
  const first=ftuePicking();if(win||!first)ftueFirstFightDone();
  if(b)runClear(cat,lang); // the Test is over: the next one is a new one
- const before=wins(cat);if(win)store.set(lvlKey(cat,lang),L+1);const cd=!win&&b?cdStart(b):null;const after=wins(cat);let rw=after>before?rewardOf(cat,after):null;
+ const before=wins(cat);if(win)store.set(lvlKey(cat,lang),L+1);const cd=!win&&b?cdStart(b):null;const after=wins(cat);if(after>before)earlyMini(cat,after);let rw=after>before?rewardOf(cat,after):null;
  const allWon=win&&after>before&&!rw&&!first; // CON-03: a victory after the last unlock of the subject
  if(after>before)store.set('devoirs.seen.'+cat,after); // the last victory whose unlock she has seen
  const dips=win&&b?diplomaWin(cat,lang,L):[]; // 4.105 (JEU-04): the grand boss of a class gives its diploma, after the unlock
@@ -205,7 +213,7 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
   ${win?`<p class="next">${tt('Prochain monstre : niveau {L}, {name}',{L:L+1,name:esc(monsterName(L+1,cat,lang))})}</p>`:''}
   <div class="row">${wearIt?`<button class="btn main big" id="twear">👗 ${tt('Ma garde-robe')}</button>`:cd?'':`<button class="btn main big" id="again">${win?tt('Combattre le suivant'):tt('Réessayer')}</button>`}<button class="btn big" id="done">${tt('Terminer')}</button></div></div>${extra||''}`;
  fitBoxes(view());if($('again'))$('again').onclick=again;if($('twear'))$('twear').onclick=()=>{window._wrdNew=(rw.kind==='item'?slotOf(cat,rw.j):rw.kind)+'|'+cat+':'+rw.j;go('#garderobe')};
- if(first&&!win)setTimeout(()=>{guideTip(G_SAY.retry,'#again','cheer');firstTipRoom('#again')},1200);$('done').onclick=()=>go(backTo);view().querySelectorAll('.cdlist [data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
+ if(first&&!win&&!cd)setTimeout(()=>{guideTip(G_SAY.retry,'#again','cheer');firstTipRoom('#again')},1200); // PAR-34: with a nap there is no « Réessayer » button, Gribouille's box above already explains$('done').onclick=()=>go(backTo);view().querySelectorAll('.cdlist [data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
  if(allWon)allWonWire(cat);
  view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,store.get('devoirs.dictee.lang','fr-FR'),.7))}
 

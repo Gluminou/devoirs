@@ -17,7 +17,7 @@ const sThemes=(cat='science')=>{const q=new Set(sQs(cat).map(x=>x.th));return(((
 // stands for the country. French questions have no "pays" and are asked in every language.
 const sQs=(cat='science')=>(((C[cat]||{}).questions)||[]).filter(q=>!q.pays||q.pays.includes(UIL));
 const sLevels=(t,cat='science')=>[...new Set(sQs(cat).filter(q=>!t||q.th===t).map(q=>q.lvl))].sort((a,b)=>a-b);
-function sStep(t,cat='science'){const lv=sLevels(t,cat),L=level(cat);return exStep(cat,t,Math.max(0,lv.filter(x=>x<=L).length-1),Math.max(0,lv.length-1))}
+function sStep(t,cat='science'){const lv=sLevels(t,cat),L=cL(cat,level(cat));return exStep(cat,t,Math.max(0,lv.filter(x=>x<=L).length-1),Math.max(0,lv.length-1))}
 function makeSci(sp,cat='science'){const Q=sQs(cat).find(x=>x.id===sp.id);if(!Q)return null;const real=Math.random;Math.random=seeded('s'+sp.s);
  // 4.20 (Glums): answer choices are text only, no picture; the question keeps its picture.
  // 4.63 (Glums: « la réponse est visible via l'icône »): the question's picture never shows the answer (pictures checked
@@ -42,7 +42,7 @@ function histoire(b,c){return qcmSubject('histoire',b,c)}
 function orthographe(b,c){return qcmSubject('orthographe',b,c)}
 function grammaire(b,c){return qcmSubject('grammaire',b,c)}
 function qcmSubject(cat,b,c){
- if(b==='test'){const L=level(cat);header(QCM[cat].title(),'#'+cat);return testIntro(cat,'',L,()=>runChoice({id:'test',title:'Test'},buildSciTest(L,cat),true,{cat}),'',
+ if(b==='test'){const L=level(cat);header(QCM[cat].title(),'#'+cat);return testIntro(cat,'',L,()=>runChoice({id:'test',title:'Test'},buildSciTest(cL(cat,L),cat),true,{cat}),'',
   r=>{const qs=runQs(r,sp=>makeSci(sp,cat));if(!qs){runClear(cat);return qcmSubject(cat,'test')}runChoice({id:'test',title:'Test'},qs,true,{cat},r)})}
  if(b==='exercice'){const T=sThemes(cat).find(t=>t.id===c);
   if(!T)return exercisePage(cat,sThemes(cat).map(t=>({id:t.id,icon:t.icon,title:t.title,j:sStep(t.id,cat),n:sLevels(t.id,cat).length,m:exMastered(cat,t.id,sLevels(t.id,cat).length-1)})),'#'+cat+'/exercice/');
@@ -53,7 +53,7 @@ function qcmSubject(cat,b,c){
 
 /* ---------- questions with choices (geography and science) ---------- */
 // Each answer has its own big 🔊 beside it (a separate button, so listening never answers).
-function runChoice(E,qs,test,cfg,run){if(test&&!run)battleFit(qs.length);const cat=cfg.cat,qcm=QCM_CATS.includes(cat),SAY=qcm?.72:.85; // science questions are longer sentences: read a little slower
+function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs.length)}const cat=cfg.cat,qcm=QCM_CATS.includes(cat),SAY=qcm?.72:.85; // science questions are longer sentences: read a little slower
  let i=0,ok=0,locked=false,secs=0;const res=[];leave=null;tickStart();
  const R=test?runOpen(run,cat,'',qs.map(runSpec)):null;if(R&&run){i=run.i;ok=run.ok;secs=run.secs||0;[...run.res].forEach((c,j)=>res[j]=c==='1')}
  const label=(q,id)=>q.labels?q.labels[id]:cap(gname(id).n);

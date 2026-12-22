@@ -2277,6 +2277,25 @@ window.I18N={
  // PAR-29 choix de la matière
   "Pour bien commencer en {g}":"To get started in {g}",
   "Toutes les matières":"All subjects",
+ // PAR-36 bilan de la première aventure
+  "Sa première aventure ({when})":"Their first adventure ({when})",
+  "combat":"fight",
+  "combats":"fights",
+  "Où chaque matière commence":"Where each subject starts",
+  "Ce niveau vient de son premier combat dans la matière. Il monte à chaque monstre battu, à son rythme.":"This level comes from the first fight in the subject. It goes up with every monster beaten, at the child's own pace.",
+ // JEU-54 Mission du jour
+  "Défi du jour":"Daily challenge",
+  "Défi réussi":"Challenge done",
+  "Défi du jour réussi !":"Daily challenge done!",
+  "Mission du jour réussie !":"Today's mission done!",
+  "Défis du jour":"Daily challenges",
+  "Chaque jour, trois défis : deux matières un peu laissées de côté et une matière préférée. Un défi, c'est un exercice normal. Les trois finis donnent un tampon, et 10 tampons une médaille.":"Every day, three challenges: two subjects left aside a little and one favourite subject. A challenge is a normal exercise. Finishing all three gives a stamp, and 10 stamps a medal.",
+  "Ton tampon t'attend sur l'accueil !":"Your stamp is waiting for you on the home screen!",
+  "Ta carte est pleine : une nouvelle médaille pour ta vitrine !":"Your card is full: a new medal for your showcase!",
+  "Un tampon de plus sur ta carte de mission.":"One more stamp on your mission card.",
+ // CON-74 fin du CP
+  "Les questions s'arrêtent à la fin de cette classe : les monstres suivants font réviser, avec leurs cadeaux. Choisissez la classe suivante quand elle y passe.":"Questions stop at the end of this class: the next monsters bring revision, presents included. Choose the next class when the child moves up.",
+  "Révision du {classe} : ce monstre pose les questions que tu as déjà apprises, et il débloque toujours une récompense.":"{classe} revision: this monster asks questions you have already learned, and it still unlocks a reward.",
  },
  zh:{
  "Je suis plus grand que {n}.":"我比{n}大。",
@@ -4524,6 +4543,25 @@ window.I18N={
  // PAR-29 choix de la matière
   "Pour bien commencer en {g}":"{g}的好开始",
   "Toutes les matières":"所有科目",
+ // PAR-36 bilan de la première aventure
+  "Sa première aventure ({when})":"第一次冒险（{when}）",
+  "combat":"场战斗",
+  "combats":"场战斗",
+  "Où chaque matière commence":"每个科目的起点",
+  "Ce niveau vient de son premier combat dans la matière. Il monte à chaque monstre battu, à son rythme.":"这个等级来自该科目的第一场战斗。每打败一个怪兽就会升一级，按孩子自己的节奏进行。",
+ // JEU-54 Mission du jour
+  "Défi du jour":"今日挑战",
+  "Défi réussi":"挑战完成",
+  "Défi du jour réussi !":"今日挑战完成了！",
+  "Mission du jour réussie !":"今日任务完成了！",
+  "Défis du jour":"今日挑战",
+  "Chaque jour, trois défis : deux matières un peu laissées de côté et une matière préférée. Un défi, c'est un exercice normal. Les trois finis donnent un tampon, et 10 tampons une médaille.":"每天三个挑战：两个最近较少练习的科目，和一个最喜欢的科目。一个挑战就是一次普通练习。三个都完成可获得一个印章，集满10个印章得到一枚奖牌。",
+  "Ton tampon t'attend sur l'accueil !":"你的印章在首页等你！",
+  "Ta carte est pleine : une nouvelle médaille pour ta vitrine !":"你的卡集满了：橱窗里多了一枚新奖牌！",
+  "Un tampon de plus sur ta carte de mission.":"你的任务卡又多了一个印章。",
+ // CON-74 fin du CP
+  "Les questions s'arrêtent à la fin de cette classe : les monstres suivants font réviser, avec leurs cadeaux. Choisissez la classe suivante quand elle y passe.":"题目到这个年级结束为止：之后的怪兽用来复习，照样有礼物。孩子升级时再选择下一个年级。",
+  "Révision du {classe} : ce monstre pose les questions que tu as déjà apprises, et il débloque toujours une récompense.":"{classe}复习：这个怪兽问的是你已经学过的题目，打败它照样能得到奖励。",
  }
 };
 // Place names by geo.js id (4.82): [name, with its article, « of » form, plural verb (1), capital]. French comes from
