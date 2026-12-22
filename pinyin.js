@@ -456,6 +456,7 @@ window.PINYIN={
 "再听一遍":"zài tīng yí biàn",
 "再听一遍要求":"zài tīng yí biàn yāo qiú",
 "再听一遍这个词":"zài tīng yí biàn zhè ge cí",
+"再听一遍这个音":"zài tīng yí biàn zhè ge yīn",
 "再听一遍问题":"zài tīng yí biàn wèn tí",
 "再大声一点说":"zài dà shēng yì diǎn shuō",
 "再流过波尔多":"zài liú guò bō ěr duō",
