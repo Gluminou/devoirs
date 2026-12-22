@@ -1034,7 +1034,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .dipmini .dipin{padding:10px 8px 8px}.dipmini .diptitle{font-size:24px}.dipmini .dipname{font-size:20px}.dipmini .dipwhat{font-size:14px}.dipmini .dipme{width:80px;height:90px}
 .dipmini .dipico{font-size:24px}.dipmini .dipart{width:38px;height:38px}.dipmini .dipseal{width:42px;height:42px;right:-8px;top:-8px}.dipmini .dipfoot{font-size:12px}.dipmini .dipsign img{width:30px}
 .dipbig{margin:6px 0 12px}
-.dipnext{display:grid;gap:8px}.dipn{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:16px;padding:10px 14px;background:var(--paper)}
+.dipnext{display:grid;gap:8px}.dipn{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:16px;padding:10px 14px;background:var(--paper);width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}.dipn:active{transform:scale(.98)}.dipgo{flex:none;font-size:30px;line-height:1;color:var(--dc,var(--muted));font-weight:700}
 .dipni{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:14px;background:var(--dc,var(--accent));font-size:28px}.dipni svg{width:40px;height:40px;overflow:visible;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 2px 3px rgba(0,0,0,.3))}.dipn>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.dipn small{color:var(--muted);font-weight:700}
 .dipbar{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}.dipbar i{display:block;height:100%;border-radius:99px;background:var(--dc,var(--accent))}
 .dipnone{display:flex;align-items:center;gap:12px;justify-content:center;margin:8px 0 14px}.dipnone img{width:clamp(70px,16vw,100px);height:auto;flex:none}.dipnone p{margin:0;font-family:var(--display);font-weight:600;font-size:clamp(18px,4vw,22px);max-width:26ch}
@@ -1143,12 +1143,15 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .bub.popd{animation:bubpop .35s ease-out forwards}.bub.nope{animation:bubno .4s ease-in-out forwards}
 @keyframes bubup{to{transform:translateY(calc(-1 * min(62vh,560px) - 100px))}}
 @keyframes bubpop{to{transform:scale(1.6);opacity:0}}@keyframes bubno{30%{transform:translateX(-8px)}60%{transform:translateX(8px)}100%{opacity:0}}
-.memgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:640px;width:100%;margin:0 auto}
-@media (max-width:600px){.memgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Glums 22/12 (layout of the memory): the 12 cards always fit on the screen, without scrolling: 4 x 3 standing up,
+   6 x 2 on a wide screen lying down; the grid narrows when the screen is short (cards are 3/4, the head takes ~270px). */
+.memgrid{--c:4;--r:3;--mw:640px;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:10px;width:100%;margin:0 auto;
+ max-width:min(var(--mw),calc((100dvh - 270px) / var(--r) * .75 * var(--c) + (var(--c) - 1) * 10px))}
+@media (orientation:landscape) and (min-width:700px){.memgrid{--c:6;--r:2;--mw:900px}}
 .memc{position:relative;aspect-ratio:3/4;border:0;padding:0;background:none;perspective:600px;cursor:pointer}
 .memc>span{position:absolute;inset:0;display:grid;place-items:center;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .35s ease;box-shadow:0 3px 8px rgba(0,0,0,.15)}
 .memc .mback{background:repeating-linear-gradient(45deg,var(--t-lecture),var(--t-lecture) 10px,color-mix(in srgb,var(--t-lecture) 80%,#fff) 10px 20px);border:3px solid #fff}.memc .mbi{display:grid;place-items:center;width:62%;aspect-ratio:1;border-radius:50%;background:#FFFDF6;box-shadow:0 2px 4px rgba(0,0,0,.2)}.memc .mbi img{width:78%;height:78%;object-fit:contain}
-.memc .mface{background:#FFFDF6;border:3px solid #fff;transform:rotateY(180deg);font-size:clamp(40px,10vw,60px)}.memc .mface.mw{font-family:var(--display);font-weight:700;font-size:clamp(20px,5vw,28px);padding:4px;text-align:center;word-break:break-word}
+.memc .mface{background:#FFFDF6;border:3px solid #fff;transform:rotateY(180deg);font-size:clamp(40px,10vw,60px)}.memc .mface.mw{font-family:var(--display);font-weight:700;font-size:clamp(16px,4.2vw,28px);hyphens:auto;padding:4px;text-align:center;word-break:break-word}
 .memc.up .mback{transform:rotateY(180deg)}.memc.up .mface{transform:none}
 .memc .mface .lwi{width:82%;height:82%;object-fit:contain}
 .memc.got .mface{background:color-mix(in srgb,#34D399 25%,var(--paper));animation:pop .4s ease-out}
@@ -5723,8 +5726,10 @@ function diplomasScreen(open){header(tt('Mes diplômes'),'#');const D=dipAll(),L
  const next=[];shown().filter(c=>CLASS_RANGES[c]).forEach(cat=>catLangs(cat).forEach(lang=>{const x=L.find(y=>!y.grand&&y.cat===cat&&y.lang===lang&&!D[y.id]);if(x)next.push(x)}));
  view().innerHTML=`${have.length?`<div class="diplist">${have.map(x=>`<button class="dipmini" data-d="${esc(x.id)}" aria-label="${esc(x.grand?tt('Grand diplôme'):tt('Diplôme'))}">${diplomaCard(x.id,D[x.id])}</button>`).join('')}</div>`
   :`<div class="dipnone"><img src="${GUIDE.img('point')}" alt="" draggable="false"><p>${tt("Pas encore de diplôme. Bats le grand boss d'une classe pour gagner ton premier !")}</p></div>`}
-  ${next.length?`<p class="sect">${tt('Les prochains diplômes')}</p><div class="dipnext">${next.map(x=>{const n=level(x.cat,x.lang||undefined),p=Math.max(0,Math.min(100,Math.round(100*n/x.L)));return `<div class="dipn" style="--dc:var(--t-${x.cat})"><span class="dipni">${ico(x.cat)||SECTIONS[x.cat][0]}</span><span><b>${esc(dipSubject(x.cat,x.lang))}</b><small>${tt('Diplôme du {classe} : bats le grand boss du niveau {L}',{classe:CLASS_NAME(x.k),L:x.L})}</small><span class="dipbar" aria-hidden="true"><i style="width:${p}%"></i></span></span><span class="dipnl">${n} / ${x.L}</span></div>`}).join('')}</div>`:''}`;
- view().querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>go('#diplomes/'+encodeURIComponent(b.dataset.d)))}
+  ${next.length?`<p class="sect">${tt('Les prochains diplômes')}</p><div class="dipnext">${next.map(x=>{const n=level(x.cat,x.lang||undefined),p=Math.max(0,Math.min(100,Math.round(100*n/x.L)));return `<button class="dipn" data-go="#${x.cat}/test${x.lang?'/'+x.lang:''}" style="--dc:var(--t-${x.cat})" aria-label="${esc(tt('Aller au test : {s}',{s:dipSubject(x.cat,x.lang)}))}"><span class="dipni">${ico(x.cat)||SECTIONS[x.cat][0]}</span><span><b>${esc(dipSubject(x.cat,x.lang))}</b><small>${tt('Diplôme du {classe} : bats le grand boss du niveau {L}',{classe:CLASS_NAME(x.k),L:x.L})}</small><span class="dipbar" aria-hidden="true"><i style="width:${p}%"></i></span></span><span class="dipnl">${n} / ${x.L}</span><span class="dipgo" aria-hidden="true">›</span></button>`}).join('')}</div>`:''}`;
+ view().querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>go('#diplomes/'+encodeURIComponent(b.dataset.d)));
+ // Glums 22/12: a « next diploma » box goes to that subject's Test (its language for Dictée and Lecture)
+ view().querySelectorAll('.dipn[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 /* ---------- mini-games (backlog JEU-10, Glums 2026-12-21) ---------- */
 /* A new kind of unlock: a short game, educational and fun, rare in the ladder like the themes. Each game belongs to a
    subject and reuses its content. The first two: « Attrape les nombres » (maths: bubbles rise, she pops those that
