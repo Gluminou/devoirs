@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.130.2",
+    "date": "2026-12-22",
+    "notes": [
+      "Les voix démarrent tout de suite, sans petit silence avant le premier mot"
+    ]
+  },
+  {
     "version": "4.130.1",
     "date": "2026-12-22",
     "notes": [
