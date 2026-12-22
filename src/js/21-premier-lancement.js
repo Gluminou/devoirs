@@ -83,7 +83,7 @@ const langsTitle=subs=>subs.includes('dictee')&&subs.includes('lecture')?tt('Les
 const LANG_IN={'fr-FR':tt('en français'),'en-GB':tt('en anglais'),'zh-CN':tt('en mandarin'),'zh-HK':tt('en cantonais')};
 const trialSay=(cat,lang)=>cat==='lecture'?tt("Voici ton premier combat de lecture {lang} ! Lis comme tu peux, je suis avec toi.",{lang:LANG_IN[lang]||LANGS[lang].name}):cat==='dictee'?tt("Voici ton premier combat de dictée {lang} ! Réponds comme tu peux, je suis avec toi.",{lang:LANG_IN[lang]||LANGS[lang].name}):(n=>UIL==='fr'&&/^[aeiouhéè]/i.test(n)?tt("Voici ton premier combat d'{cat} ! Réponds comme tu peux, je suis avec toi.",{cat:n}):tt("Voici ton premier combat de {cat} ! Réponds comme tu peux, je suis avec toi.",{cat:n}))(UIL==='zh'?CATS[cat].name:CATS[cat].name.toLowerCase());
 // every sentence Gribouille can say (tools/voix.mjs records them)
-function guideSayAll(){return [...Object.values(G_SAY),...G_TOUR.map(x=>x[1]),...Object.values(GUIDE_NEWS),...SUBJECTS.flatMap(c=>langCat(c)?['fr-FR','en-GB','zh-CN'].filter(l=>LANGS[l]).map(l=>trialSay(c,l)):[trialSay(c,'')])]}
+function guideSayAll(){return [...Object.values(G_SAY),...G_TOUR.map(x=>x[1]),...Object.values(GUIDE_NEWS),...SUBJECTS.flatMap(c=>langCat(c)?['fr-FR','en-GB','zh-CN'].filter(l=>LANGS[l]).map(l=>trialSay(c,l)):[trialSay(c,'')]),...firstEndSay()]}
 function ftueParent(el){
  if(store.get('devoirs.ftuestep','')==='form'){form();return} // the hello was said before the page reloaded (SON-16)
  ftueGrown(el);return;
@@ -166,7 +166,7 @@ const G_TOUR=[['swipe',tt('Glisse ton doigt vers la gauche, ou touche la flèche
  ['#diplomes',tt('Tes diplômes : quand tu finis une classe dans une matière, tu gagnes ton diplôme !')],
  ['#minijeux',tt('Tes mini-jeux : de petits jeux que tu débloques en gagnant des combats.')],
  ['acts',tt("Dans chaque matière : Exercices pour t'entraîner, Test pour combattre un monstre. Chaque victoire t'apporte un cadeau !")]];
-function homeTourMaybe(){if(!store.get('devoirs.ftuehome',false)||ftuePicking()||ftueNeeded()||battle||document.querySelector('.reveal,#gtour'))return;homeTour()}
+function homeTourMaybe(){if(!store.get('devoirs.ftuehome',false)||ftuePicking()||ftueNeeded()||battle||document.querySelector('.reveal,#gtour'))return;if(firstEndMaybe())return;homeTour()} // PAR-35: the end of the first adventure comes first
 // the place a step lights: the activities, the yellow arrow, or a collection tile on the page where it is shown
 // (on a phone the treasures take two pages); the pages slide there first
 function tourSpot(k,slide){const pg=e=>{if(slide&&e&&typeof homeTo==='function'){const P=homePages(),i=P.indexOf(e.closest('.hpage'));if(i>=0)homeTo(i,true)}return e};

@@ -1448,6 +1448,21 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 
 /* TEC-24: the test space (?essai) always says so, top centre, never in the way of a tap */
 .essai-tag{position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:2147483647;pointer-events:none;background:#F2B705;color:#1F2A44;font:700 13px/1 var(--body);padding:5px 10px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+/* PAR-35: the end of the first adventure (Gribouille, her character, what she won, two buttons) */
+.fsend{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(30,20,60,.55);animation:fsin .3s ease-out}
+.fsend.out{opacity:0;transition:opacity .3s}
+@keyframes fsin{from{opacity:0}}
+.fsbox{background:#FFFBF0;border-radius:28px;border:4px solid #2A2340;box-shadow:0 8px 0 rgba(42,35,64,.35);padding:18px 20px 20px;width:min(720px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px;animation:fspop .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes fspop{from{transform:scale(.8)}}
+.fsrow{display:flex;align-items:center;gap:16px;justify-content:center;flex-wrap:wrap}
+.fsme{width:min(180px,34vw);flex:none}.fsme svg{width:100%;height:auto}
+.fswon{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;flex:1 1 260px;min-width:0}
+.fsit{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border-radius:18px;border:3px solid #F5C542;padding:8px 6px;text-align:center}
+.fsit span{font-weight:800;font-size:14px;line-height:1.15;color:#2A2340}
+.fspic{width:72px;height:72px;display:grid;place-items:center}.fspic>svg,.fspic .monster,.fspic .monster svg,.fspic .stk,.fspic .stk svg,.fspic .tsw,.fspic .minipic{width:100%;height:100%}
+.fspic .gbdecor{display:block;width:100%;height:80%;border-radius:10px}
+.fsbtns{justify-content:center;flex-wrap:wrap}
+.fsg.bye{padding:10px 0}
 </style>
 </head>
 <body>
@@ -1678,6 +1693,7 @@ const TRACK={
  test_fin:['c','l','n','r','ok','q','p','z'],   // r gagne|fui, z 1 when the monster falls asleep
  reveil:['c','l','n'],               // backlog JEU-14: a sleeping monster woken by her exercises
  exercice_fin:['c','l','ok','q','sec'],
+ premiere_fin:['r'],                 // PAR-35: end of the first adventure, r encore|bientot
  reponse:['c','k','r','sec','m'],    // one answer: question key (no text), r 1|0, seconds, m test|ex
  deblocage_vu:['c','v','type'],      // unlock reveal: victory number, kind
  theme_choisi:['c','i'],familier_choisi:['c','i'],familier_forme:['c','i','f'],familier_touche:['c','i'],
@@ -6108,7 +6124,7 @@ const langsTitle=subs=>subs.includes('dictee')&&subs.includes('lecture')?tt('Les
 const LANG_IN={'fr-FR':tt('en français'),'en-GB':tt('en anglais'),'zh-CN':tt('en mandarin'),'zh-HK':tt('en cantonais')};
 const trialSay=(cat,lang)=>cat==='lecture'?tt("Voici ton premier combat de lecture {lang} ! Lis comme tu peux, je suis avec toi.",{lang:LANG_IN[lang]||LANGS[lang].name}):cat==='dictee'?tt("Voici ton premier combat de dictée {lang} ! Réponds comme tu peux, je suis avec toi.",{lang:LANG_IN[lang]||LANGS[lang].name}):(n=>UIL==='fr'&&/^[aeiouhéè]/i.test(n)?tt("Voici ton premier combat d'{cat} ! Réponds comme tu peux, je suis avec toi.",{cat:n}):tt("Voici ton premier combat de {cat} ! Réponds comme tu peux, je suis avec toi.",{cat:n}))(UIL==='zh'?CATS[cat].name:CATS[cat].name.toLowerCase());
 // every sentence Gribouille can say (tools/voix.mjs records them)
-function guideSayAll(){return [...Object.values(G_SAY),...G_TOUR.map(x=>x[1]),...Object.values(GUIDE_NEWS),...SUBJECTS.flatMap(c=>langCat(c)?['fr-FR','en-GB','zh-CN'].filter(l=>LANGS[l]).map(l=>trialSay(c,l)):[trialSay(c,'')])]}
+function guideSayAll(){return [...Object.values(G_SAY),...G_TOUR.map(x=>x[1]),...Object.values(GUIDE_NEWS),...SUBJECTS.flatMap(c=>langCat(c)?['fr-FR','en-GB','zh-CN'].filter(l=>LANGS[l]).map(l=>trialSay(c,l)):[trialSay(c,'')]),...firstEndSay()]}
 function ftueParent(el){
  if(store.get('devoirs.ftuestep','')==='form'){form();return} // the hello was said before the page reloaded (SON-16)
  ftueGrown(el);return;
@@ -6191,7 +6207,7 @@ const G_TOUR=[['swipe',tt('Glisse ton doigt vers la gauche, ou touche la flèche
  ['#diplomes',tt('Tes diplômes : quand tu finis une classe dans une matière, tu gagnes ton diplôme !')],
  ['#minijeux',tt('Tes mini-jeux : de petits jeux que tu débloques en gagnant des combats.')],
  ['acts',tt("Dans chaque matière : Exercices pour t'entraîner, Test pour combattre un monstre. Chaque victoire t'apporte un cadeau !")]];
-function homeTourMaybe(){if(!store.get('devoirs.ftuehome',false)||ftuePicking()||ftueNeeded()||battle||document.querySelector('.reveal,#gtour'))return;homeTour()}
+function homeTourMaybe(){if(!store.get('devoirs.ftuehome',false)||ftuePicking()||ftueNeeded()||battle||document.querySelector('.reveal,#gtour'))return;if(firstEndMaybe())return;homeTour()} // PAR-35: the end of the first adventure comes first
 // the place a step lights: the activities, the yellow arrow, or a collection tile on the page where it is shown
 // (on a phone the treasures take two pages); the pages slide there first
 function tourSpot(k,slide){const pg=e=>{if(slide&&e&&typeof homeTo==='function'){const P=homePages(),i=P.indexOf(e.closest('.hpage'));if(i>=0)homeTo(i,true)}return e};
@@ -6706,6 +6722,35 @@ chronoLoad();
 setInterval(()=>{if(document.visibilityState!=='visible')return;if(today()!==chronoDay)chronoLoad();
  if(Date.now()-chronoSeen<CHRONO_IDLE){chronoSec++;if(chronoSec-chronoSaved>=10){chronoSaved=chronoSec;store.set(CHRONO_T,{d:chronoDay,s:chronoSec})}}
  chronoDraw()},1000);
+/* ---------- PAR-35: the end of the first session ---------- */
+/* Glums (backlog PAR-35, FTUE redesign of 22/12, for new customers only): once the first adventure is over (her first
+   fight and its present), a screen that shows everything she won, with two buttons: « Encore une aventure ! » (the
+   visit of home goes on) and « À bientôt ! » (Gribouille says goodbye: a good place to stop on a first day).
+   Shown once, before the guided visit of home (homeTourMaybe), only on a profile made by the first launch itself
+   (devoirs.ftue.place): never on Chloé's. devoirs.ftueend = 1 once shown. PAR-25/26 (tutorial fight, first familiar)
+   will come before it: it lists whatever was won, so it needs no change then.
+   Function declarations only: the home page draws before this file runs. */
+function firstEndSay(){return [tt("Bravo ! Regarde tout ce que tu as gagné aujourd'hui !"),tt('À bientôt ! Tes monstres t\'attendent pour de nouvelles aventures.')]}
+// what she won so far: every victory's reward, then the monsters she beat
+function firstEndWon(){const out=[];Object.keys(CATS).filter(isShown).forEach(c=>{for(let v=1;v<=wins(c);v++){const r=rewardOf(c,v);if(r)out.push({pic:prizePic(c,r),name:cap(r.name)})}});
+ (store.get(TKEY,[])||[]).filter(x=>x&&x.win&&CATS[x.a]&&x.lvl!=null).forEach(x=>{try{out.push({pic:`<div class="monster">${monsterSVG(x.lvl,x.a,x.lang)}</div>`,name:monsterName(x.lvl,x.a,x.lang)})}catch(e){}});
+ return out.slice(0,8)}
+function firstEndMaybe(){const f=store.get(FTUE_KEY,null);if(!f||!f.place||store.get('devoirs.ftueend',false)||$('fsend'))return false;
+ store.set('devoirs.ftueend',1);firstEnd();return true}
+function firstEnd(){const [hi,bye]=firstEndSay(),won=firstEndWon(),el=document.createElement('div');el.id='fsend';el.className='fsend';el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Ta première aventure'));
+ document.body.classList.add('nocorner');
+ el.innerHTML=`<div class="fsbox"><div class="fsg">${guideHTML(hi,'cheer')}</div>
+  <div class="fsrow"><div class="fsme mascot m-party">${avatarSVG('',0,null,{noPet:false})}</div>
+  ${won.length?`<div class="fswon">${won.map(w=>`<div class="fsit"><div class="fspic">${w.pic}</div><span>${esc(w.name)}</span></div>`).join('')}</div>`:''}</div>
+  <div class="row fsbtns"><button class="btn main big" id="fsmore">${tt('Encore une aventure !')}</button><button class="btn big" id="fsbye">${tt('À bientôt !')}</button></div></div>`;
+ document.body.appendChild(el);guideWire(el);endParty();sfx('fanfare');
+ requestAnimationFrame(()=>el.querySelectorAll('.itm.pfit,.fspic .itm').forEach(sv=>{try{const bb=sv.getBBox(),p=6;if(bb.width)sv.setAttribute('viewBox',`${bb.x-p} ${bb.y-p} ${bb.width+2*p} ${bb.height+2*p}`)}catch(e){}}));
+ setTimeout(()=>{if(el.isConnected)gSpeak(hi)},G_IN);
+ const close=()=>{hush();document.body.classList.remove('nocorner');el.classList.add('out');setTimeout(()=>el.remove(),300);setTimeout(()=>{if(!location.hash||location.hash==='#')homeTourMaybe()},450)};
+ $('fsmore').onclick=()=>{track('premiere_fin',{r:'encore'});close()};
+ $('fsbye').onclick=()=>{track('premiere_fin',{r:'bientot'});hush();
+  el.querySelector('.fsbox').innerHTML=`<div class="fsg bye">${guideHTML(bye,'wave')}</div><div class="row fsbtns"><button class="btn big" id="fsback">${tt('Je continue à jouer')}</button></div>`;
+  guideWire(el);sfx('pop');setTimeout(()=>{if(el.isConnected)gSpeak(bye)},G_IN);$('fsback').onclick=close}}
 /* ---------- PAR-02: several children in one family, one profile each ---------- */
 /* The storage of each child is in 01-socle.js (FAM_K, PID, famRaw, PLS). Here: « Qui joue ? » when the app opens and
    there is more than one child, « Changer de joueur » on the home page, and Espace parents › Les enfants (add, play,
