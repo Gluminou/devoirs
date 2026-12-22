@@ -253,7 +253,7 @@ window.I18N={
   "Lecture":"Reading",
   "Mathématiques":"Maths",
   "Géographie":"Geography",
-  "Science":"Science",
+  
   "auj.":"today",
   "hier":"yesterday",
   "hier|court":"yest.",
@@ -2421,7 +2421,7 @@ window.I18N={
   "Lecture":"阅读",
   "Mathématiques":"数学",
   "Géographie":"地理",
-  "Science":"科学",
+  
   "Une fille":"女孩",
   "Un garçon":"男孩",
   "Longs":"长发",
