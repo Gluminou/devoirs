@@ -1,8 +1,8 @@
 {
-  "v": "202612220459",
-  "version": "4.121.2",
+  "v": "202612220513",
+  "version": "4.122.0",
   "date": "2026-12-22",
   "notes": [
-    "Correctif : en Lecture, les syllabes, mots et phrases des nouveaux exercices ont leur voix enregistrée"
+    "Enveloppe des stickers, niveaux des mini-jeux, icônes de l'accueil sans délai, zoom bloqué, couleurs de Mon personnage sans délai, forme des familiers, personnage du coin qui ne cache plus les touches"
   ]
 }
