@@ -14,7 +14,7 @@ function dipRanges(cat,lang){let R=CLASS_RANGES[cat];if(R&&!Array.isArray(R))R=R
 function bossClass(cat,lang,L){const r=dipRanges(cat,lang).find(x=>x[2]===L);return r?r[0]:null}
 // every diploma there is to win for the subjects shown: [{id,cat,lang,k,L}], the grand ones last
 function dipList(){const out=[],ks=[];
- shown().filter(c=>CLASS_RANGES[c]).forEach(cat=>catLangs(cat).forEach(lang=>dipRanges(cat,lang).forEach(([k,,b])=>{out.push({id:dipId(cat,lang,k),cat,lang,k,L:b});if(!ks.includes(k))ks.push(k)})));
+ shown().filter(c=>CLASS_RANGES[c]&&!catSoon(c)).forEach(cat=>catLangs(cat).forEach(lang=>dipRanges(cat,lang).forEach(([k,,b])=>{out.push({id:dipId(cat,lang,k),cat,lang,k,L:b});if(!ks.includes(k))ks.push(k)})));
  // grand diplomas for the French classes only (English Reception / Year 1 exist in one subject: no « all subjects » there)
  ks.filter(k=>['CP','CE1','CE2'].includes(k)).forEach(k=>out.push({id:'*||'+k,cat:'*',lang:'',k,grand:1}));return out}
 // a grand diploma is won when every subject (and language) that has this class has its diploma
@@ -69,7 +69,7 @@ function diplomasScreen(open){header(tt('Mes diplômes'),'#');const D=dipAll(),L
   <p class="heard">${tt("Sur l'iPad, la fenêtre d'impression permet aussi d'enregistrer le diplôme en PDF.")}</p>`;
   $('dprintb').onclick=()=>diplomaPrint(open);$('dback').onclick=()=>go('#diplomes');header(tt('Mes diplômes'),'#diplomes');return}
  // next diploma per subject (and language): the first class not won yet
- const next=[];shown().filter(c=>CLASS_RANGES[c]).forEach(cat=>catLangs(cat).forEach(lang=>{const x=L.find(y=>!y.grand&&y.cat===cat&&y.lang===lang&&!D[y.id]);if(x)next.push(x)}));
+ const next=[];shown().filter(c=>CLASS_RANGES[c]&&!catSoon(c)).forEach(cat=>catLangs(cat).forEach(lang=>{const x=L.find(y=>!y.grand&&y.cat===cat&&y.lang===lang&&!D[y.id]);if(x)next.push(x)}));
  view().innerHTML=`${have.length?`<div class="diplist">${have.map(x=>`<button class="dipmini" data-d="${esc(x.id)}" aria-label="${esc(x.grand?tt('Grand diplôme'):tt('Diplôme'))}">${diplomaCard(x.id,D[x.id])}</button>`).join('')}</div>`
   :`<div class="dipnone"><img src="${GUIDE.img('point')}" alt="" draggable="false"><p>${tt("Pas encore de diplôme. Bats le grand boss d'une classe pour gagner ton premier !")}</p></div>`}
   ${next.length?`<p class="sect">${tt('Les prochains diplômes')}</p><div class="dipnext">${next.map(x=>{const n=level(x.cat,x.lang||undefined),p=Math.max(0,Math.min(100,Math.round(100*n/x.L)));return `<button class="dipn" data-go="#${x.cat}/test${x.lang?'/'+x.lang:''}" style="--dc:var(--t-${x.cat})" aria-label="${esc(tt('Aller au test : {s}',{s:dipSubject(x.cat,x.lang)}))}"><span class="dipni">${ico(x.cat)||SECTIONS[x.cat][0]}</span><span><b>${esc(dipSubject(x.cat,x.lang))}</b><small>${tt('Diplôme du {classe} : bats le grand boss du niveau {L}',{classe:CLASS_NAME(x.k),L:x.L})}</small><span class="dipbar" aria-hidden="true"><i style="width:${p}%"></i></span></span><span class="dipnl">${n} / ${x.L}</span><span class="dipgo" aria-hidden="true">›</span></button>`}).join('')}</div>`:''}`;

@@ -474,7 +474,7 @@ body{padding-bottom:150px}
 @media (prefers-reduced-motion: reduce){.reveal *{animation-duration:.01s!important;animation-delay:0s!important}}
 
 .map.oceans .oc{stroke:#2F6FB0;stroke-width:1.2px;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
-.map.oceans .oc[data-o="pac"]{fill:#8EC5EE}.map.oceans .oc[data-o="atl"]{fill:#B3DAF5}.map.oceans .oc[data-o="ind"]{fill:#A2CFF1}
+.map.oceans .oc[data-o="pac"]{fill:#8EC5EE}.map.oceans .oc[data-o="atl"]{fill:#B3DAF5}.map.oceans .oc[data-o="ind"]{fill:#A2CFF1}.map.oceans .oc[data-o="arc"]{fill:#D3E9F8}.map.oceans .oc[data-o="aus"]{fill:#7FB4E0}
 .map.oceans .oc.hi{fill:#2F7FD0;opacity:.85}
 .map.solved .rg{fill:#CDD2D9!important;stroke:#fff!important}
 .map.solved .rg.good{fill:#24965F!important;stroke:#1B7A4C!important}

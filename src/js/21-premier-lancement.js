@@ -212,7 +212,7 @@ function guideNovelty(kind){const f=store.get(FTUE_KEY,null);if(!f||!f.place||!G
    the first victory, winsAt()), and the mascot then shows the wardrobe. Never for Chloé (no devoirs.ftue.place). */
 // 4.80: Lecture starts at the first monster for every child (Glums' card), no placement trial
 const placeNeeded=(cat,lang)=>{const f=store.get(FTUE_KEY,null);return !!(cat!=='lecture'&&f&&f.place)&&!store.get(placeKey(cat,lang),null)&&level(cat,lang)===0};
-const GRADE_START={maths:{CP:0,CE1:24,CE2:40},dictee:{CP:0,CE1:5,CE2:12},geo:{CP:0,CE1:10,CE2:20},science:{CP:0,CE1:14,CE2:24},histoire:{CP:0,CE1:0,CE2:10},orthographe:{CP:0,CE1:14,CE2:24},grammaire:{CP:0,CE1:0,CE2:10},lecture:{CP:0}};
+const GRADE_START={maths:{CP:0,CE1:24,CE2:40},dictee:{CP:0,CE1:5,CE2:12},geo:{CP:0,CE1:10,CE2:20},science:{CP:0,CE1:14,CE2:24},histoire:{CP:0,CE1:0,CE2:UIL==='en'?0:10},orthographe:{CP:0,CE1:14,CE2:24},grammaire:{CP:0,CE1:0,CE2:10},lecture:{CP:0}};
 function levelsOf(cat,lang){return cat==='maths'?monTotal('maths'):cat==='dictee'?nLad(lang).length:cat==='lecture'?(window.LECT?LECT.levels(lang):1):cat==='geo'?geoLevels().length:Math.max(0,...sQs(QCM_CATS.includes(cat)?cat:'science').map(q=>+q.lvl||0))+1}
 // PAR-23: the time of the school year moves the first probe within the class: start, 40 % in (middle), 75 % in (end)
 function trialProbes(cat,lang){const M=levelsOf(cat,lang),g=store.get('devoirs.grade','CP')||'CP',G=GRADE_START[cat]||{CP:0},s0=G[g]||0,

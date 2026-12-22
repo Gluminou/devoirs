@@ -489,7 +489,7 @@ body{padding-bottom:150px}
 @media (prefers-reduced-motion: reduce){.reveal *{animation-duration:.01s!important;animation-delay:0s!important}}
 
 .map.oceans .oc{stroke:#2F6FB0;stroke-width:1.2px;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
-.map.oceans .oc[data-o="pac"]{fill:#8EC5EE}.map.oceans .oc[data-o="atl"]{fill:#B3DAF5}.map.oceans .oc[data-o="ind"]{fill:#A2CFF1}
+.map.oceans .oc[data-o="pac"]{fill:#8EC5EE}.map.oceans .oc[data-o="atl"]{fill:#B3DAF5}.map.oceans .oc[data-o="ind"]{fill:#A2CFF1}.map.oceans .oc[data-o="arc"]{fill:#D3E9F8}.map.oceans .oc[data-o="aus"]{fill:#7FB4E0}
 .map.oceans .oc.hi{fill:#2F7FD0;opacity:.85}
 .map.solved .rg{fill:#CDD2D9!important;stroke:#fff!important}
 .map.solved .rg.good{fill:#24965F!important;stroke:#1B7A4C!important}
@@ -2075,7 +2075,8 @@ const shownBase=()=>{let base=Array.isArray(C.sections)?C.sections.filter(k=>SEC
  // CON-71 (Glums 22/12): the CP part of the programme (time: day and night, seasons, calendar, generations) is now a theme
  // of « Science et vie »; Histoire starts in CE1, so it is shown in CE1 and CE2, or once Science reaches the CE1
  const hOpen=String(store.get('devoirs.grade','')||'CP')!=='CP'; // CON-74: no more « or Science past the CP »
- if(UIL!=='fr'||!hOpen||!(C.histoire&&(C.histoire.questions||[]).length))base=base.filter(k=>k!=='histoire');else if(!base.includes('histoire'))base=[...base,'histoire'];
+ // CON-38: in English, history is a subject of key stage 1 (Years 1-2, the CP's age) with its own questions: always shown
+ if(!sQs('histoire').length||(UIL==='fr'&&!hOpen))base=base.filter(k=>k!=='histoire');else if(!base.includes('histoire'))base=[...base,'histoire'];
  // Orthographe (backlog CON-07, CON-21): shown once content.json has questions for the app language (French words and
  // grammar, English tricky words); none in Mandarin for now
  if(!sQs('orthographe').length)base=base.filter(k=>k!=='orthographe');else if(!base.includes('orthographe'))base=[...base,'orthographe'];
@@ -5140,11 +5141,17 @@ const GFACT={
  qinling:tt("Les monts Qinling séparent le nord et le sud de la Chine : au nord il fait plus froid et plus sec."),
  bohai:tt("La mer de Bohai est une petite mer tout près de Pékin."),merjaune:tt("La mer Jaune est entre la Chine et la Corée. Les fleuves y apportent de la terre jaune."),
  merest:tt("La mer de Chine orientale est à l'est de la Chine, devant Shanghai."),mersud:tt("La mer de Chine méridionale est au sud de la Chine, devant Hong Kong.")};
-const GKIND={ecole:[tt('Autour de l\'école'),'🏫'],monde:[tt('La Terre'),'🌍'],villes:[tt('Les grandes villes du monde'),'🏙️'],climats:[tt('Les zones de climat'),'🌡️'],deserts:[tt('Les déserts'),'🏜️'],fleuves:[tt('Les grands fleuves'),'🏞️'],montagnes:[tt('Les grandes montagnes'),'🏔️'],agglos:[tt('Les grandes villes de France'),'🏙️'],fleuvesfr:[tt('Les fleuves de France'),'🌊'],massifs:[tt('Les montagnes de France'),'⛰️'],paysages:[tt('Les paysages'),'🖼️'],france:[tt('La France'),'🇫🇷'],
+// CON-36 (England, key stage 1): seven continents, North and South America apart, and five oceans with the two polar ones.
+// French and Mandarin keep the six continents and the three oceans of their own programme.
+Object.assign(GFACT,{amn:tt("L'Amérique du Nord va du Canada, tout au nord, jusqu'à l'Amérique centrale."),ams:tt("L'Amérique du Sud est au sud. L'Amazone y coule dans une immense forêt."),
+ arc:tt("L'océan Arctique est tout en haut de la Terre, autour du pôle Nord. Il est souvent couvert de glace."),aus:tt("L'océan Austral est tout en bas de la Terre, autour de l'Antarctique.")});
+const GEO7=UIL==='en',AM_SUD=['ar','bo','br','cl','co','ec','fk','gf','gy','pe','py','sr','uy','ve'],contReg=r=>GEO7&&r.c==='am'?AM_SUD.includes(r.id)?'ams':'amn':r.c;
+const oceansOf=()=>[...((window.GEO||{}).oceans||[]),...(GEO7&&GEO.oceans5||[])];
+const GKIND={year2:[tt('Paysages, climat et lieux'),'🏞️'],ecole:[tt('Autour de l\'école'),'🏫'],monde:[tt('La Terre'),'🌍'],villes:[tt('Les grandes villes du monde'),'🏙️'],climats:[tt('Les zones de climat'),'🌡️'],deserts:[tt('Les déserts'),'🏜️'],fleuves:[tt('Les grands fleuves'),'🏞️'],montagnes:[tt('Les grandes montagnes'),'🏔️'],agglos:[tt('Les grandes villes de France'),'🏙️'],fleuvesfr:[tt('Les fleuves de France'),'🌊'],massifs:[tt('Les montagnes de France'),'⛰️'],paysages:[tt('Les paysages'),'🖼️'],france:[tt('La France'),'🇫🇷'],
  nations:[tt('Les pays du Royaume-Uni'),'🇬🇧'],villesuk:[tt('Les villes du Royaume-Uni'),'🏙️'],mersuk:[tt('Les mers autour du Royaume-Uni'),'🌊'],fleuvesuk:[tt('Les fleuves du Royaume-Uni'),'🏞️'],
  montsuk:[tt('Les montagnes du Royaume-Uni'),'⛰️'],uk:[tt('Le Royaume-Uni'),'🇬🇧'],villescn:[tt('Les villes de Chine'),'🏙️'],fleuvescn:[tt('Les fleuves de Chine'),'🏞️'],
  montscn:[tt('Les montagnes de Chine'),'⛰️'],merscn:[tt('Les mers de Chine'),'🌊'],chine:[tt('La Chine'),'🇨🇳'],continents:[tt('Les continents'),'🗺️'],oceans:[tt('Les océans'),'🌊'],flags:[tt('Les drapeaux'),'🚩'],countries:[tt('Les pays sur la carte'),'📍'],capitals:[tt('Les capitales'),'🏛️'],continent:[tt('Sur quel continent ?'),'🧭']};
-const CONT_COL={af:'#F0A43A',am:'#E8665A',an:'#E6EAEF',as:'#E2C34A',eu:'#5B8DEF',oc:'#4CB87A'};
+const CONT_COL={af:'#F0A43A',am:'#E8665A',amn:'#E8665A',ams:'#A06CD5',an:'#E6EAEF',as:'#E2C34A',eu:'#5B8DEF',oc:'#4CB87A'};
 const EUROPE_V=['fr','gb','es','it','de','pt','be','ch','gr','se','ie','nl','no'],ASIA_V=['jp','kr','th','vn'];
 // 4.82 (languages): place names come from geo.js in French; I18N.geo.<lang>[id] = [name, with its article, « of » form,
 // plural (1), capital] replaces them in another language. p: the name takes a plural verb (« les Alpes sont »).
@@ -5155,26 +5162,38 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const gKey=k=>'devoirs.g.'+k, GMISS='devoirs.gmiss';
 /* LOC-07: in English and in Mandarin, the CE2 levels on France become the child's own country (content.json geo.pays.<lang>:
    the United Kingdom, China), one for one in order, so the levels keep their number and their place in the ladder. */
+// CON-36, LOC-09 (Glums 22/12: each language follows its own country's programme): geo.debut.<lang> replaces the first
+// levels, those of the CP. England: ten levels of key stage 1. China has no geography at that age: an empty list, and the
+// subject says that its content is not available yet (geoSoon) until a parent opens a higher class.
+const geoDebut=()=>UIL==='fr'?null:((C.geo||{}).debut||{})[UIL]||null;
+const geoSoon=()=>{const d=geoDebut();return !!d&&!d.length&&gradeNow()==='CP'};
+// LOC-09 (Glums: « indique simplement contenu non encore disponible »): the page of a subject with nothing to play yet in
+// this language and this class; what she has won in it stays (monsters, rewards).
+function catSoon(cat){return cat==='geo'&&geoSoon()}
+function soonPage(cat){header(CATS[cat].name,'#');view().innerHTML=`<div class="cathero"><div class="mascot m-wave">${avatarSVG(cat)}</div>
+  <p class="catline">${tt("Ce contenu n'est pas encore disponible dans cette langue.")}</p></div>
+  <div class="row"><button class="btn big" id="soonback">${tt('Choisir une autre matière')}</button></div>`;$('soonback').onclick=()=>go('#')}
 const GEO_FR=['agglos','fleuvesfr','massifs','france'];
 const geoLevels=()=>{const P=((C.geo||{}).pays||{})[UIL];let n=0;
- return ((C.geo||{}).levels||[]).map(l=>Array.isArray(P)&&GEO_FR.includes(l.kind)&&P[n]?P[n++]:l).filter(l=>GKIND[l.kind]&&Array.isArray(l.items)&&l.items.length)};
+ const D=geoDebut()||[];return ((C.geo||{}).levels||[]).map((l,i)=>D[i]||l).map(l=>Array.isArray(P)&&GEO_FR.includes(l.kind)&&P[n]?P[n++]:l).filter(l=>GKIND[l.kind]&&Array.isArray(l.items)&&l.items.length)};
 /* 4.53 (Glums, programme of 2026): geo.levels is the programme (CP 0-9, then CE1 10-19, CE2 20-29); flags, countries
    and capitals are not in it, Glums kept them as a bonus (geo.bonus): about 1 question in 5 in a Test, not counted in
    her class level. Bonus level b opens at geography level bonusAt(b), spread over the 30 levels of the 3 classes. */
-const GEO_PLAN=30, GBANK=k=>k==='ecole'||k==='monde'||k==='paysages'||k==='france'||k==='uk'||k==='chine';
+const GEO_PLAN=30, GBANK=k=>k==='ecole'||k==='monde'||k==='paysages'||k==='france'||k==='uk'||k==='chine'||k==='year2';
 // 4.57: places drawn on top of the map (geo.js GEO.feat): cities, rivers, mountains, deserts, climate zones; the France ones on the France map
 const FKIND={villes:'world',climats:'world',deserts:'world',fleuves:'world',montagnes:'world',agglos:'france',fleuvesfr:'france',massifs:'france',
  villesuk:'uk',fleuvesuk:'uk',montsuk:'uk',mersuk:'uk',villescn:'chine',fleuvescn:'chine',montscn:'chine',merscn:'chine'};
 // zoomed maps drawn from their own, finer shapes (geo.js): France, the United Kingdom with its four nations, China without borders
 const LANDS={france:'fr50',uk:'uk50',chine:'cn50'},UK_NAT=['eng','sct','wls','nir'];
 const landsOf=view=>(window.GEO&&GEO[LANDS[view]])||GEO.regions;
-const geoBonus=()=>((C.geo||{}).bonus||[]).filter(l=>GKIND[l.kind]&&Array.isArray(l.items)&&l.items.length);
+// flags, countries and capitals of the world are not in the English or Chinese programme (LOC-09): French app only
+const geoBonus=()=>geoDebut()?[]:((C.geo||{}).bonus||[]).filter(l=>GKIND[l.kind]&&Array.isArray(l.items)&&l.items.length);
 const bonusAt=b=>Math.round(b*GEO_PLAN/Math.max(1,geoBonus().length));
 // every level, programme and bonus, with the geography level where it opens
 const geoAll=()=>[...geoLevels().map((l,i)=>Object.assign({at:i},l)),...geoBonus().map((l,b)=>Object.assign({at:bonusAt(b),bonus:true},l))];
 const isBonusKind=k=>!geoLevels().some(l=>l.kind===k)&&geoBonus().some(l=>l.kind===k);
-const contOf=id=>{const r=window.GEO&&GEO.regions.find(x=>x.id===id);return r?r.c:null};
-const contIn=c=>({af:tt('en Afrique'),am:tt('en Amérique'),an:tt('en Antarctique'),as:tt('en Asie'),eu:tt('en Europe'),oc:tt('en Océanie')})[c]||'';
+const contOf=id=>{const r=window.GEO&&GEO.regions.find(x=>x.id===id);return r?contReg(r):null};
+const contIn=c=>({af:tt('en Afrique'),am:tt('en Amérique'),amn:tt('en Amérique du Nord'),ams:tt('en Amérique du Sud'),an:tt('en Antarctique'),as:tt('en Asie'),eu:tt('en Europe'),oc:tt('en Océanie')})[c]||'';
 const isAre=(N,one,many)=>N.p?many:one;
 /* The map is an explorer's treasure map (4.7, Glums' choice): a parchment frame, drawn waves on the sea, a compass
    rose, boats and a whale at sea (never on land, so they neither hide a place nor give an answer away), land with a
@@ -5182,15 +5201,15 @@ const isAre=(N,one,many)=>N.p?many:one;
    after a right answer a pin with her character's head drops on it, and the animal or monument of the place pops up
    (only after the answer: before, it would give the answer away). */
 function mapSVG(o){const v=GEO.views[o.view||'world'],hi=o.hi,k=v[2]/960;
- const fill=r=>o.mode==='cont'?CONT_COL[r.c]:(hi&&(r.id===hi||(o.hiCont&&r.c===hi))?'#F07A2B':o.view==='france'&&r.id!=='fr'||o.view==='uk'&&!UK_NAT.includes(r.id)?'#D9D2C2':'#EEDDB4');
+ const fill=r=>o.mode==='cont'?CONT_COL[contReg(r)]:(hi&&(r.id===hi||(o.hiCont&&contReg(r)===hi))?'#F07A2B':o.view==='france'&&r.id!=='fr'||o.view==='uk'&&!UK_NAT.includes(r.id)?'#D9D2C2':'#EEDDB4');
  // Antarctica gets a grey outline so it stands out from the light blue sea
- const stroke=r=>r.c==='an'?'#9AA6B2':o.mode==='cont'?CONT_COL[r.c]:'#FFF8E6';
+ const stroke=r=>r.c==='an'?'#9AA6B2':o.mode==='cont'?CONT_COL[contReg(r)]:'#FFF8E6';
  return `<svg class="map${o.tap?' tap':''}${o.oceans?' oceans':''}" data-mode="${o.mode||''}" viewBox="${v.join(' ')}" role="img" aria-label="${tt('carte')}">
   <defs><pattern id="mwav" width="${36*k}" height="${18*k}" patternUnits="userSpaceOnUse"><path d="M${4*k} ${7*k} q${3*k} ${-3*k} ${6*k} 0 t${6*k} 0" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="${1.1*k}" stroke-linecap="round"/><path d="M${22*k} ${15*k} q${3*k} ${-3*k} ${6*k} 0" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="${1*k}" stroke-linecap="round"/></pattern>
    <filter id="mrel" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="${.8*k}" dy="${1.4*k}" stdDeviation="${.6*k}" flood-color="#6B4A1E" flood-opacity=".45"/></filter></defs>
   <rect x="${v[0]-50}" y="${v[1]-50}" width="${v[2]+100}" height="${v[3]+100}" fill="#A9DAF3"/><rect x="${v[0]-50}" y="${v[1]-50}" width="${v[2]+100}" height="${v[3]+100}" fill="url(#mwav)"/>
-  ${GEO.oceans.map(x=>`<path class="oc${hi===x.id?' hi':''}" data-o="${x.id}" d="${x.d}"/>`).join('')}
-  ${o.feats?featSVG(o,k,true):''}<g class="lands" filter="url(#mrel)">${landsOf(o.view).map(r=>`<path class="rg" data-id="${r.id}" data-c="${r.c}" d="${r.d}" fill="${fill(r)}" stroke="${stroke(r)}"/>`).join('')}</g>
+  ${oceansOf().map(x=>`<path class="oc${hi===x.id?' hi':''}" data-o="${x.id}" d="${x.d}"/>`).join('')}
+  ${o.feats?featSVG(o,k,true):''}<g class="lands" filter="url(#mrel)">${landsOf(o.view).map(r=>`<path class="rg" data-id="${r.id}" data-c="${contReg(r)}" d="${r.d}" fill="${fill(r)}" stroke="${stroke(r)}"/>`).join('')}</g>
   ${o.feats?featSVG(o,k):''}<g class="mdeco" aria-hidden="true">${mapDeco(o.view||'world',v,o.rose)}</g><g class="mfx"></g></svg>`}
 // The places of GEO.feat on a map: o.feats = the ones to draw, o.fhi = the one asked about (the others are left out then).
 // A line (river, mountains) gets a wide invisible copy so a finger finds it; mountains get little peaks along the line.
@@ -5225,9 +5244,9 @@ function mapDeco(view,v,big){const k=v[2]/960,at=(x,y,z,c,body)=>`<g transform="
  [[62,236],[420,305],[862,345],[560,428],[252,410],[470,110],[205,250],[760,430]].forEach(([x,y],j)=>d+=at(x,y,1,'wave w'+(j%3),wave));
  return d}
 // Where to put the pin: the middle of the biggest piece of a place (so Alaska or an island does not pull it away).
-const CONT_PIN={eu:'de',af:'cf',as:'cn',am:'us',oc:'au',an:'aq'};
+const CONT_PIN={eu:'de',af:'cf',as:'cn',am:'us',amn:'us',ams:'br',oc:'au',an:'aq'};
 // the oceans wrap around the map, so their pin has a fixed place in open sea (world map)
-const OCEAN_PIN={pac:[118,250],atl:[395,300],ind:[668,300]};
+const OCEAN_PIN={pac:[118,250],atl:[395,300],ind:[668,300],arc:[480,30],aus:[250,440]};
 function pieceMiddle(d){let best=null;d.split('M').filter(Boolean).forEach(part=>{const n=part.match(/-?\d+(\.\d+)?/g)||[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  for(let j=0;j+1<n.length;j+=2){const x=+n[j],y=+n[j+1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
  const a=(x1-x0)*(y1-y0);if(isFinite(a)&&(!best||a>best.a))best={a,x:(x0+x1)/2,y:(y0+y1)/2}});return best}
@@ -5242,6 +5261,7 @@ const PLACE_ART={
  pac:`<path d="M-20 -6 Q-16 -2 -12 -4 M12 -4 Q16 -2 20 -6 M-12 -14 L-18 -18 M12 -14 L18 -18" ${MS} stroke-width="3"/><ellipse cx="24" cy="-12" rx="6" ry="4.5" fill="#7BC67B" ${MS} stroke-width="1.4"/><circle cx="26" cy="-13" r="1" fill="#2A2340"/><path d="M-16 -6 Q-16 -26 0 -26 Q16 -26 16 -6 Z" fill="#3F8F4A" ${MS} stroke-width="1.6"/><path d="M-8 -6 L-4 -18 L4 -18 L8 -6 M-4 -18 L0 -26 M4 -18 L0 -26" fill="none" stroke="#2A5A30" stroke-width="1.2"/>`,
  atl:`<path d="M-22 -4 Q-10 -36 18 -30 L24 -36 L24 -26 Q26 -22 20 -22 Q2 -26 -12 0 Z" fill="#8FA8C8" ${MS} stroke-width="1.6"/><path d="M-22 -4 L-28 -2 L-24 4 Z" fill="#8FA8C8" ${MS} stroke-width="1.4"/><path d="M0 -26 L4 -36 L8 -28" fill="#8FA8C8" ${MS} stroke-width="1.4"/><circle cx="16" cy="-27" r="1.3" fill="#2A2340"/><path d="M-10 -10 Q4 -24 18 -24" fill="none" stroke="#DCE7F5" stroke-width="2"/>`,
  ind:`<path d="M-18 -16 Q-4 -30 12 -18 Q18 -16 22 -12 Q18 -8 12 -6 Q-4 6 -18 -8 L-26 -2 L-24 -12 L-26 -22 Z" fill="#F97316" ${MS} stroke-width="1.6"/><path d="M-10 -25 Q-6 -16 -10 -5 M2 -25 Q6 -16 2 -6" fill="none" stroke="#fff" stroke-width="4"/><path d="M-10 -25 Q-6 -16 -10 -5 M2 -25 Q6 -16 2 -6" fill="none" stroke="#2A2340" stroke-width=".8"/><circle cx="13" cy="-15" r="2" fill="#fff" ${MS} stroke-width=".8"/><circle cx="13.5" cy="-15" r="1" fill="#2A2340"/>`};
+PLACE_ART.ams=PLACE_ART.am;PLACE_ART.aus=PLACE_ART.an;
 // After a right answer on a map: the pin with her head drops on the place, sparkles, then the place's animal pops up.
 function mapReward(svg,q){const fx=svg.querySelector('.mfx');if(!fx||!window.GEO)return;const vb=svg.viewBox.baseVal,v=[vb.x,vb.y,vb.width,vb.height];
  let d=null,art=null;const oc=q.kind==='oceans'?q.a:q.pinO,ff=q.pinF&&GEO.feat&&GEO.feat[q.pinF];
@@ -5291,7 +5311,7 @@ function makeGeo(sp){if(!window.GEO||!GKIND[sp.k])return null;const real=Math.ra
   else if(f==='cap'){const C2=geoCaps();q.say=tt('Quelle est la capitale {d} ?',{d:N.d});q.choices=shuffle([id,...others(2)]);q.labels={};q.choices.forEach(x=>q.labels[x]=C2[x]||x);q.a=id;q.fix=tt('La capitale {d} est {c}.',{d:N.d,c:C2[id]})}
   else if(f==='capof'){const C2=geoCaps();q.say=tt('{c} est la capitale de quel pays ?',{c:C2[id]});q.choices=shuffle([id,...others(2)]);q.a=id;q.fix=tt('{c} est la capitale {d}.',{c:C2[id],d:N.d})}
   else{const c=contOf(id),A=cap(N.a);q.say=isAre(N,tt('{A} est sur quel continent ?',{A}),tt('{A} sont sur quel continent ?',{A}));q.map={view:'world',mode:'plain',hi:id};
-   q.choices=shuffle([c,...shuffle(['eu','as','af','am','oc'].filter(x=>x!==c)).slice(0,2)]);q.a=c;q.fix=isAre(N,tt('{A} est {c}.',{A,c:contIn(c)}),tt('{A} sont {c}.',{A,c:contIn(c)}))}
+   q.choices=shuffle([c,...shuffle((GEO7?['eu','as','af','amn','ams','oc']:['eu','as','af','am','oc']).filter(x=>x!==c)).slice(0,2)]);q.a=c;q.fix=isAre(N,tt('{A} est {c}.',{A,c:contIn(c)}),tt('{A} sont {c}.',{A,c:contIn(c)}))}
   if(f==='tap'||f==='which'){const A=cap(N.a),c=contIn(contOf(id));return geoWhy(q,GFACT[id]||(k==='countries'&&c?isAre(N,tt('{A} est {c}.',{A,c}),tt('{A} sont {c}.',{A,c})):''))}
   return q}finally{Math.random=real}}
 // the fact goes under the right answer, and the voice reads both (q.fix); q.fixShow is the right answer alone
@@ -5327,7 +5347,7 @@ function gStep(k){const kl=kindLevels(k),L=cL('geo',level('geo'));return exStep(
 const gStepPool=(k,j)=>[...new Set(geoAll().filter(l=>l.kind===k).slice(0,j+1).flatMap(l=>l.items))];
 // Places of one kind she can practise: the levels already reached, or at least the first level of that kind.
 function geoPool(k,L){const lv=geoAll().filter(l=>l.kind===k);if(!lv.length)return[];return [...new Set(lv.filter(l=>l.at<=Math.max(L,lv[0].at)).flatMap(l=>l.items))]}
-function geo(b,c){if(!window.GEO){header(tt('Géographie'),'#');return view().innerHTML=`<p class="note">${tt("La carte n'est pas encore chargée. Recharge la page.")}</p>`}
+function geo(b,c){if(catSoon('geo'))return soonPage('geo');if(!window.GEO){header(tt('Géographie'),'#');return view().innerHTML=`<p class="note">${tt("La carte n'est pas encore chargée. Recharge la page.")}</p>`}
  if(b==='test'){const L=level('geo');header(tt('Géographie : test'),'#geo');return testIntro('geo','',L,()=>runChoice({id:'test',title:'Test'},buildGeoTest(cL('geo',L)),true,{cat:'geo'}),'',
   r=>{const qs=runQs(r,makeGeo);if(!qs){runClear('geo');return geo('test')}runChoice({id:'test',title:'Test'},qs,true,{cat:'geo'},r)})}
  if(b!=='exercice')return catHome('geo');if(!c||!GKIND[c])return geoThemes();
@@ -5374,7 +5394,7 @@ const FUN={dictee:[tt("Écoute bien et écris le nombre en lettres !"),tt("Comba
  orthographe:[tt("Écris les mots sans faute, comme une vraie écrivaine"),tt("Affronte les monstres des fautes")],
  grammaire:[tt("Mène l'enquête sur les mots, comme une vraie détective"),tt("Affronte les monstres de la grammaire")]};
 // JEU-30 (Glums 22/12): Exercice and Test right under the character, the monsters below them
-function catHome(cat){header(CATS[cat].name,'#');if(!langCat(cat)&&placeNeeded(cat))return trialIntro(cat,'');const v=wins(cat);
+function catHome(cat){if(catSoon(cat))return soonPage(cat);header(CATS[cat].name,'#');if(!langCat(cat)&&placeNeeded(cat))return trialIntro(cat,'');const v=wins(cat);
  const L=langCat(cat)?null:level(cat),nextM=L==null?'':tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat))});
  view().innerHTML=`<div class="cathero"><div class="mascot m-wave">${avatarSVG(cat)}</div>
    <p class="catline">${v?(v>1?tt('Bravo ! Tu as battu {v} monstres.',{v}):tt('Bravo ! Tu as battu 1 monstre.')):fm(tt('Tu es {hero}. Prête pour ton premier monstre ?',{hero:esc(heroOf(cat))}),tt('Tu es {hero}. Prêt pour ton premier monstre ?',{hero:esc(heroOf(cat))}))}</p></div>
@@ -5457,7 +5477,9 @@ const sThemes=(cat='science')=>{const q=new Set(sQs(cat).map(x=>x.th));return(((
 // 4.102 (backlog CON-11): a question can belong to one country's programme only, "pays":["en"] (England: rocks and
 // fossils, light, sound, circuits in Year 3-4) or ["zh"] (China: weather, air, movement, silkworms); the UI language
 // stands for the country. French questions have no "pays" and are asked in every language.
-const sQs=(cat='science')=>(((C[cat]||{}).questions)||[]).filter(q=>!q.pays||q.pays.includes(UIL));
+// LOC-09 (Glums 22/12): in English and in Mandarin, a shared question that is not in the country's programme is not asked
+// ("hors":["en"]); the French app keeps them all.
+const sQs=(cat='science')=>(((C[cat]||{}).questions)||[]).filter(q=>(!q.pays||q.pays.includes(UIL))&&!(q.hors||[]).includes(UIL));
 const sLevels=(t,cat='science')=>[...new Set(sQs(cat).filter(q=>!t||q.th===t).map(q=>q.lvl))].sort((a,b)=>a-b);
 function sStep(t,cat='science'){const lv=sLevels(t,cat),L=cL(cat,level(cat));return exStep(cat,t,Math.max(0,lv.filter(x=>x<=L).length-1),Math.max(0,lv.length-1))}
 function makeSci(sp,cat='science'){const Q=sQs(cat).find(x=>x.id===sp.id);if(!Q)return null;const real=Math.random;Math.random=seeded('s'+sp.s);
@@ -5935,14 +5957,14 @@ const MCOMP=[
  {t:tt('Grandeurs et mesures : monnaie, heure'),types:['monnaie','rendu','heure'],ref:tt('Monnaie en euros dès le CP ; lecture de l\'heure au CE1.')},
  {t:tt('Espace et géométrie : les formes'),types:['formes'],ref:tt('CP : reconnaître carré, rectangle, triangle, cercle.')},
  {t:tt('Multiplication (CE1, CE2)'),types:['mult'],ref:tt('CE1 : tables de 2, 5 et 10 ; CE2 : les autres tables.')}];
-const BAND=(c,L)=>c==='maths'?(L<=23?'CP':L<=39?'CE1':'CE2'):c==='geo'?(L<=9?'CP':'CE1-CE2'):c==='science'?(L<=5?'CP':L<=9?'CE1':'CE2'):c==='orthographe'?(L<=13?'CP':L<=23?'CE1':'CE2'):c==='grammaire'||c==='histoire'?(L<=9?'CE1':'CE2'):'';
+const BAND=(c,L)=>c==='maths'?(L<=23?'CP':L<=39?'CE1':'CE2'):c==='geo'?(L<=9?'CP':'CE1-CE2'):c==='science'?(L<=5?'CP':L<=9?'CE1':'CE2'):c==='orthographe'?(L<=13?'CP':L<=23?'CE1':'CE2'):c==='histoire'&&UIL==='en'?(L<=9?'CP':L<=14?'CE1':'CE2'):c==='grammaire'||c==='histoire'?(L<=9?'CE1':'CE2'):'';
 const dBand=r=>r[1]<=50?'CP':r[1]<=1000?'CE1':'CE2'; // 2025 programme: numbers in words to 50 at the end of CP
 /* Class level for the parents (Glums chose on a card, 20 Dec 2026): each class covers a range of combat levels,
    cut into three equal parts, débutant / avancé / expert. Maths CP 0-23, CE1 24-39, CE2 40-51 (MSTEPS, 4.111); dictation by
    the numbers written (CP up to 50, CE1 up to 1 000, then CE2, dBand); science CP 0-13 (the simple one-notion questions),
    CE1 14-23 and CE2 24-33 (demanding questions to come; Glums chose on cards, her level and objects kept); geography
    CP 0-9, then CE1 10-15 and CE2 16-21 (assumed: the content marks CE1-CE2 together). Above the last range: CE2 expert. */
-const CLASS_RANGES={maths:[['CP',0,23],['CE1',24,39],['CE2',40,51]],science:[['CP',0,13],['CE1',14,23],['CE2',24,33]],histoire:[['CE1',0,9],['CE2',10,19]],orthographe:[['CP',0,13],['CE1',14,23],['CE2',24,33]],grammaire:[['CE1',0,9],['CE2',10,19]],geo:[['CP',0,9],['CE1',10,19],['CE2',20,29]],
+const CLASS_RANGES={maths:[['CP',0,23],['CE1',24,39],['CE2',40,51]],science:[['CP',0,13],['CE1',14,23],['CE2',24,33]],histoire:UIL==='en'?[['CP',0,9],['CE1',10,14],['CE2',15,19]]:[['CE1',0,9],['CE2',10,19]],orthographe:[['CP',0,13],['CE1',14,23],['CE2',24,33]],grammaire:[['CE1',0,9],['CE2',10,19]],geo:[['CP',0,9],['CE1',10,19],['CE2',20,29]],
  dictee:['CP','CE1','CE2'].map(k=>{const ls=NLADDER.map((r,i)=>dBand(r)===k?i:-1).filter(i=>i>=0);return [k,ls[0],ls[ls.length-1]]}),
  // 4.100 (backlog CON-10): Lecture, per language, on each country's official programme. A 4th entry [a,b] gives the
  // first levels of « avancé » and « expert » when the thirds would not follow the programme.
@@ -6371,7 +6393,7 @@ function guideNovelty(kind){const f=store.get(FTUE_KEY,null);if(!f||!f.place||!G
    the first victory, winsAt()), and the mascot then shows the wardrobe. Never for Chloé (no devoirs.ftue.place). */
 // 4.80: Lecture starts at the first monster for every child (Glums' card), no placement trial
 const placeNeeded=(cat,lang)=>{const f=store.get(FTUE_KEY,null);return !!(cat!=='lecture'&&f&&f.place)&&!store.get(placeKey(cat,lang),null)&&level(cat,lang)===0};
-const GRADE_START={maths:{CP:0,CE1:24,CE2:40},dictee:{CP:0,CE1:5,CE2:12},geo:{CP:0,CE1:10,CE2:20},science:{CP:0,CE1:14,CE2:24},histoire:{CP:0,CE1:0,CE2:10},orthographe:{CP:0,CE1:14,CE2:24},grammaire:{CP:0,CE1:0,CE2:10},lecture:{CP:0}};
+const GRADE_START={maths:{CP:0,CE1:24,CE2:40},dictee:{CP:0,CE1:5,CE2:12},geo:{CP:0,CE1:10,CE2:20},science:{CP:0,CE1:14,CE2:24},histoire:{CP:0,CE1:0,CE2:UIL==='en'?0:10},orthographe:{CP:0,CE1:14,CE2:24},grammaire:{CP:0,CE1:0,CE2:10},lecture:{CP:0}};
 function levelsOf(cat,lang){return cat==='maths'?monTotal('maths'):cat==='dictee'?nLad(lang).length:cat==='lecture'?(window.LECT?LECT.levels(lang):1):cat==='geo'?geoLevels().length:Math.max(0,...sQs(QCM_CATS.includes(cat)?cat:'science').map(q=>+q.lvl||0))+1}
 // PAR-23: the time of the school year moves the first probe within the class: start, 40 % in (middle), 75 % in (end)
 function trialProbes(cat,lang){const M=levelsOf(cat,lang),g=store.get('devoirs.grade','CP')||'CP',G=GRADE_START[cat]||{CP:0},s0=G[g]||0,
@@ -6531,7 +6553,7 @@ function dipRanges(cat,lang){let R=CLASS_RANGES[cat];if(R&&!Array.isArray(R))R=R
 function bossClass(cat,lang,L){const r=dipRanges(cat,lang).find(x=>x[2]===L);return r?r[0]:null}
 // every diploma there is to win for the subjects shown: [{id,cat,lang,k,L}], the grand ones last
 function dipList(){const out=[],ks=[];
- shown().filter(c=>CLASS_RANGES[c]).forEach(cat=>catLangs(cat).forEach(lang=>dipRanges(cat,lang).forEach(([k,,b])=>{out.push({id:dipId(cat,lang,k),cat,lang,k,L:b});if(!ks.includes(k))ks.push(k)})));
+ shown().filter(c=>CLASS_RANGES[c]&&!catSoon(c)).forEach(cat=>catLangs(cat).forEach(lang=>dipRanges(cat,lang).forEach(([k,,b])=>{out.push({id:dipId(cat,lang,k),cat,lang,k,L:b});if(!ks.includes(k))ks.push(k)})));
  // grand diplomas for the French classes only (English Reception / Year 1 exist in one subject: no « all subjects » there)
  ks.filter(k=>['CP','CE1','CE2'].includes(k)).forEach(k=>out.push({id:'*||'+k,cat:'*',lang:'',k,grand:1}));return out}
 // a grand diploma is won when every subject (and language) that has this class has its diploma
@@ -6586,7 +6608,7 @@ function diplomasScreen(open){header(tt('Mes diplômes'),'#');const D=dipAll(),L
   <p class="heard">${tt("Sur l'iPad, la fenêtre d'impression permet aussi d'enregistrer le diplôme en PDF.")}</p>`;
   $('dprintb').onclick=()=>diplomaPrint(open);$('dback').onclick=()=>go('#diplomes');header(tt('Mes diplômes'),'#diplomes');return}
  // next diploma per subject (and language): the first class not won yet
- const next=[];shown().filter(c=>CLASS_RANGES[c]).forEach(cat=>catLangs(cat).forEach(lang=>{const x=L.find(y=>!y.grand&&y.cat===cat&&y.lang===lang&&!D[y.id]);if(x)next.push(x)}));
+ const next=[];shown().filter(c=>CLASS_RANGES[c]&&!catSoon(c)).forEach(cat=>catLangs(cat).forEach(lang=>{const x=L.find(y=>!y.grand&&y.cat===cat&&y.lang===lang&&!D[y.id]);if(x)next.push(x)}));
  view().innerHTML=`${have.length?`<div class="diplist">${have.map(x=>`<button class="dipmini" data-d="${esc(x.id)}" aria-label="${esc(x.grand?tt('Grand diplôme'):tt('Diplôme'))}">${diplomaCard(x.id,D[x.id])}</button>`).join('')}</div>`
   :`<div class="dipnone"><img src="${GUIDE.img('point')}" alt="" draggable="false"><p>${tt("Pas encore de diplôme. Bats le grand boss d'une classe pour gagner ton premier !")}</p></div>`}
   ${next.length?`<p class="sect">${tt('Les prochains diplômes')}</p><div class="dipnext">${next.map(x=>{const n=level(x.cat,x.lang||undefined),p=Math.max(0,Math.min(100,Math.round(100*n/x.L)));return `<button class="dipn" data-go="#${x.cat}/test${x.lang?'/'+x.lang:''}" style="--dc:var(--t-${x.cat})" aria-label="${esc(tt('Aller au test : {s}',{s:dipSubject(x.cat,x.lang)}))}"><span class="dipni">${ico(x.cat)||SECTIONS[x.cat][0]}</span><span><b>${esc(dipSubject(x.cat,x.lang))}</b><small>${tt('Diplôme du {classe} : bats le grand boss du niveau {L}',{classe:CLASS_NAME(x.k),L:x.L})}</small><span class="dipbar" aria-hidden="true"><i style="width:${p}%"></i></span></span><span class="dipnl">${n} / ${x.L}</span><span class="dipgo" aria-hidden="true">›</span></button>`}).join('')}</div>`:''}`;
@@ -6887,7 +6909,7 @@ function firstEnd(){const [hi,bye]=firstEndSay(),won=firstEndWon(),el=document.c
    numbers; in CE1 and CE2 reading or spelling and maths, then discovering the world. Only among the subjects the
    parents chose (shown()); when fewer than three of the advised ones are there, the next shown ones fill in.
    Function declarations only: the home page draws before this file runs. */
-function pickAdvised(){const g=String(store.get('devoirs.grade','CP')||'CP'),S=shown(),
+function pickAdvised(){const g=String(store.get('devoirs.grade','CP')||'CP'),S=shown().filter(k=>!catSoon(k)),
   A={CP:['lecture','maths','dictee'],CE1:['lecture','maths','orthographe'],CE2:['maths','orthographe','science']}[g]||['lecture','maths','dictee'];
  const out=A.filter(k=>S.includes(k));S.forEach(k=>{if(out.length<3&&!out.includes(k))out.push(k)});return out.slice(0,3)}
 function pickTiles(){const adv=pickAdvised(),rest=shown().filter(k=>!adv.includes(k)),g=String(store.get('devoirs.grade','CP')||'CP');
@@ -6934,7 +6956,7 @@ function misOn(){return store.get('devoirs.missionoff',false)!==true}
 function misCard(){return 10}
 function misCount(){return Math.max(0,Math.floor(+store.get('devoirs.missionstk',0)||0))}
 // the subjects she could be challenged on, the dictation once per language
-function misCands(){const l=[];shown().forEach(c=>{if(c==='dictee')dLangs().forEach(g=>l.push({c,l:g}));else l.push({c})});return l}
+function misCands(){const l=[];shown().filter(c=>!catSoon(c)).forEach(c=>{if(c==='dictee')dLangs().forEach(g=>l.push({c,l:g}));else l.push({c})});return l}
 function misPick(){const L=store.get(SLOG,[])||[],t0=Date.parse(today()),wk=dstr(new Date(Date.now()-6*864e5));
  const S=misCands().map(x=>{let last='',sec=0;L.forEach(e=>{if(!e||e.a!==x.c||(x.l&&e.lang!==x.l))return;if(e.d>last)last=e.d;if(e.d>=wk)sec+=+e.sec||0});
   const days=last?Math.round((t0-Date.parse(last))/864e5):30;return Object.assign({},x,{sec,days,score:Math.min(days,14)*600-sec})});

@@ -15,7 +15,9 @@ const sThemes=(cat='science')=>{const q=new Set(sQs(cat).map(x=>x.th));return(((
 // 4.102 (backlog CON-11): a question can belong to one country's programme only, "pays":["en"] (England: rocks and
 // fossils, light, sound, circuits in Year 3-4) or ["zh"] (China: weather, air, movement, silkworms); the UI language
 // stands for the country. French questions have no "pays" and are asked in every language.
-const sQs=(cat='science')=>(((C[cat]||{}).questions)||[]).filter(q=>!q.pays||q.pays.includes(UIL));
+// LOC-09 (Glums 22/12): in English and in Mandarin, a shared question that is not in the country's programme is not asked
+// ("hors":["en"]); the French app keeps them all.
+const sQs=(cat='science')=>(((C[cat]||{}).questions)||[]).filter(q=>(!q.pays||q.pays.includes(UIL))&&!(q.hors||[]).includes(UIL));
 const sLevels=(t,cat='science')=>[...new Set(sQs(cat).filter(q=>!t||q.th===t).map(q=>q.lvl))].sort((a,b)=>a-b);
 function sStep(t,cat='science'){const lv=sLevels(t,cat),L=cL(cat,level(cat));return exStep(cat,t,Math.max(0,lv.filter(x=>x<=L).length-1),Math.max(0,lv.length-1))}
 function makeSci(sp,cat='science'){const Q=sQs(cat).find(x=>x.id===sp.id);if(!Q)return null;const real=Math.random;Math.random=seeded('s'+sp.s);

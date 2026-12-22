@@ -33,7 +33,8 @@ const shownBase=()=>{let base=Array.isArray(C.sections)?C.sections.filter(k=>SEC
  // CON-71 (Glums 22/12): the CP part of the programme (time: day and night, seasons, calendar, generations) is now a theme
  // of « Science et vie »; Histoire starts in CE1, so it is shown in CE1 and CE2, or once Science reaches the CE1
  const hOpen=String(store.get('devoirs.grade','')||'CP')!=='CP'; // CON-74: no more « or Science past the CP »
- if(UIL!=='fr'||!hOpen||!(C.histoire&&(C.histoire.questions||[]).length))base=base.filter(k=>k!=='histoire');else if(!base.includes('histoire'))base=[...base,'histoire'];
+ // CON-38: in English, history is a subject of key stage 1 (Years 1-2, the CP's age) with its own questions: always shown
+ if(!sQs('histoire').length||(UIL==='fr'&&!hOpen))base=base.filter(k=>k!=='histoire');else if(!base.includes('histoire'))base=[...base,'histoire'];
  // Orthographe (backlog CON-07, CON-21): shown once content.json has questions for the app language (French words and
  // grammar, English tricky words); none in Mandarin for now
  if(!sQs('orthographe').length)base=base.filter(k=>k!=='orthographe');else if(!base.includes('orthographe'))base=[...base,'orthographe'];

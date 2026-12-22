@@ -5,7 +5,7 @@
    numbers; in CE1 and CE2 reading or spelling and maths, then discovering the world. Only among the subjects the
    parents chose (shown()); when fewer than three of the advised ones are there, the next shown ones fill in.
    Function declarations only: the home page draws before this file runs. */
-function pickAdvised(){const g=String(store.get('devoirs.grade','CP')||'CP'),S=shown(),
+function pickAdvised(){const g=String(store.get('devoirs.grade','CP')||'CP'),S=shown().filter(k=>!catSoon(k)),
   A={CP:['lecture','maths','dictee'],CE1:['lecture','maths','orthographe'],CE2:['maths','orthographe','science']}[g]||['lecture','maths','dictee'];
  const out=A.filter(k=>S.includes(k));S.forEach(k=>{if(out.length<3&&!out.includes(k))out.push(k)});return out.slice(0,3)}
 function pickTiles(){const adv=pickAdvised(),rest=shown().filter(k=>!adv.includes(k)),g=String(store.get('devoirs.grade','CP')||'CP');

@@ -386,5 +386,66 @@ window.GEOQ = (() => {
       /*i18n*/"Les monts Qinling : au nord, il fait plus froid et plus sec ; au sud, plus chaud et plus humide.", null, CN(['qinling', 'tianshan', 'kunlun'])),
     'cn-asie': T(/*i18n*/'La Chine est sur quel continent ?', ['as', 'eu', 'af'], 'as', /*i18n*/"La Chine est en Asie, à l'est.")
   };
-  return { monde, ecole, france, paysages, uk, chine };
+  /* ---------- Year 2 in English (backlog CON-36, National Curriculum, key stage 1): words for landscapes and places,
+     weather and seasons in the UK, hot and cold areas from the Equator and the Poles, a village in Kenya compared with
+     the UK. English app only (content.json geo.debut.en), so it is written in English, with no tt(). ---------- */
+  // [question, right answer, two or three wrong ones, picture, reason]
+  const Y2 = {
+    cote: [
+      ['The place where the land meets the sea is…', 'the coast', ['the forest', 'the valley'], '🌊', 'The coast is the edge of the land, next to the sea.'],
+      ['Sand or pebbles beside the sea: this is…', 'a beach', ['a cliff', 'a field'], '🐚', 'A beach is at the edge of the sea. You can build sandcastles there.'],
+      ['A very steep wall of rock beside the sea is…', 'a cliff', ['a beach', 'a river'], '⛵', 'The White Cliffs of Dover are famous cliffs in the south of England.'],
+      ['Land with water all around it is…', 'an island', ['a hill', 'a town'], '🚤', 'An island has water on every side. Great Britain is an island.']],
+    relief: [
+      ['Very high, steep land, with snow at the top: this is…', 'a mountain', ['a beach', 'a field'], '❄️', 'A mountain is much higher than a hill. Ben Nevis is the highest mountain in the UK.'],
+      ['High ground, but smaller than a mountain: this is…', 'a hill', ['a lake', 'an ocean'], '🚲', 'You can walk up a hill. A mountain is higher and steeper.'],
+      ['The low land between two hills is…', 'a valley', ['a cliff', 'an island'], '🐑', 'A valley is low land between hills. A river often runs through it.']],
+    eaux: [
+      ['Water that runs across the land all the way to the sea is…', 'a river', ['a hill', 'a road'], '🦆', 'A river starts in the hills and runs down to the sea. The Thames is a river.'],
+      ['Which one is the biggest?', 'an ocean', ['a pond', 'a river'], '🐋', 'An ocean is huge. There are five oceans on Earth.'],
+      ['Water with land all around it is…', 'a lake', ['an island', 'a beach'], '🦢', 'A lake is the opposite of an island. Loch Ness is a lake in Scotland.']],
+    foret: [
+      ['A place covered with lots of trees is…', 'a forest', ['a desert', 'a beach'], '🐿️', 'A forest is full of trees. Sherwood Forest is in England.'],
+      ['What do we call the trees and plants that grow in a place?', 'vegetation', ['weather', 'soil'], '🌿', 'Vegetation means all the plants of a place. A desert has very little.'],
+      ['The earth that plants grow in is called…', 'soil', ['sand', 'snow'], '🌱', 'Roots go down into the soil to find water.']],
+    humain: [
+      ['Which one was built by people?', 'a bridge', ['a mountain', 'a river', 'a beach'], '🚗', 'A bridge is a human feature: people built it. Mountains, rivers and beaches are physical features: nature made them.'],
+      ['Which one was made by nature?', 'a hill', ['a farm', 'a shop', 'a road'], '🌍', 'A hill is a physical feature. Farms, shops and roads are human features.'],
+      ['A place with cows, fields and tractors is…', 'a farm', ['an office', 'a harbour'], '🚜', 'On a farm, people grow food and look after animals.'],
+      ['A place where boats and ships are safe from the waves is…', 'a harbour', ['a factory', 'a farm'], '⛵', 'Boats stay in the harbour. A big harbour for ships is called a port.'],
+      ['A big building where people make things with machines is…', 'a factory', ['a house', 'a castle'], '⚙️', 'Cars, toys and biscuits are made in factories.'],
+      ['Which one is the biggest?', 'a city', ['a village', 'a town'], '🏠', 'A village is small, a town is bigger, and a city is the biggest. London is a city.']],
+    meteo: [
+      ['In the UK, which season is the coldest?', 'winter', ['summer', 'spring', 'autumn'], '🧤', 'Winter is the coldest season in the UK: December, January and February.'],
+      ['In the UK, in which season are the days the longest?', 'summer', ['winter', 'autumn', 'spring'], '☀️', 'In summer the Sun rises early and sets late.'],
+      ['In the UK, in which season do most leaves fall?', 'autumn', ['spring', 'summer', 'winter'], '🌳', 'In autumn the leaves turn brown and red, and they fall.'],
+      ['You see dark grey clouds. What may come soon?', 'rain', ['a rainbow at night', 'the summer', 'a full moon'], '☁️', 'Dark clouds carry a lot of water. Take your raincoat!'],
+      ['Which part of the UK gets the most rain?', 'the west', ['the east', 'the middle of the city'], '☂️', 'Wet winds come from the Atlantic Ocean, in the west, so it rains more there.'],
+      ['Every day, a class writes « sunny », « cloudy » or « rainy ». What are they studying?', 'the weather', ['the seasons of the Moon', 'the soil'], '📝', 'The weather changes from day to day. We can write it down every day and compare.']],
+    pole: [
+      ['The North Pole and the South Pole are…', 'very cold', ['very hot', 'full of trees'], '🧊', 'The Poles are at the top and the bottom of the Earth. There is ice all year.'],
+      ['Which animal lives near the South Pole?', 'a penguin', ['a polar bear', 'a camel'], '❄️', 'Penguins live in the south, in Antarctica. Polar bears live in the north, in the Arctic.'],
+      ['Which animal lives near the North Pole?', 'a polar bear', ['a penguin', 'a lion'], '❄️', 'Polar bears live in the Arctic. They never meet penguins!'],
+      ['You are going to Antarctica. What do you pack?', 'a very warm coat', ['a swimsuit', 'sandals'], '🧳', 'Antarctica is the coldest place on Earth.']],
+    equateur: [
+      ['The line around the middle of the Earth is called…', 'the Equator', ['the North Pole', 'the coast'], '🌍', 'The Equator is an imaginary line. It is the same distance from the two Poles.'],
+      ['Near the Equator, the weather is…', 'hot all year', ['cold all year', 'snowy all year'], '🌴', 'The Sun is high in the sky near the Equator, so it is always hot.'],
+      ['Going from the Equator to the North Pole, it gets…', 'colder', ['hotter', 'wetter and wetter'], '🐻‍❄️', 'It is hot at the Equator and very cold at the Poles.']],
+    kenya: [
+      ['Kenya is a country crossed by the Equator. Which continent is it in?', 'Africa', ['Europe', 'Asia'], '🦁', 'Kenya is in the east of Africa. Its capital city is Nairobi.'],
+      ['In a village in Kenya, the weather is hot in December. In a village in the UK, it is…', 'cold', ['hot too', 'hotter'], '🗓️', 'Kenya is on the Equator, so it is hot all year. The UK is much further north.'],
+      ['Which wild animals can you see near a village in Kenya?', 'elephants and giraffes', ['polar bears and seals', 'red deer and badgers'], '🌾', 'They live in the savanna, a big area of dry grass. In the UK, you could see red deer and badgers.'],
+      ['A village in Kenya and a village in the UK both have…', 'homes and a school', ['snow in winter', 'lions in the fields'], '🏡', 'Everywhere, people need homes, food, water and schools. The weather and the animals are different.'],
+      ['In Kenya, there are not four seasons. There are…', 'rainy seasons and dry seasons', ['two winters', 'only snowy days'], '🌧️', 'Near the Equator it is always hot: only the rain changes.']],
+    carte: [
+      ['Which one is round, like the Earth?', 'a globe', ['a map', 'an atlas'], '🌍', 'A globe is a ball with the map of the Earth on it. An atlas is a book of maps.'],
+      ['What do we call a book full of maps?', 'an atlas', ['a globe', 'a compass'], '📖', 'In an atlas you can find every country and every ocean.'],
+      ['What does the key of a map tell you?', 'what the little pictures mean', ['how to open a door', 'who drew the map'], '🗺️', 'A small tent on a map means a campsite: the key tells you so.'],
+      ['The Sun rises in the…', 'east', ['west', 'north'], '🌅', 'The Sun rises in the east and sets in the west.'],
+      ['Which tool always points to the north?', 'a compass', ['a ruler', 'a clock'], '🥾', 'The needle of a compass points north, so you do not get lost.']]
+  };
+  const year2 = Object.fromEntries(Object.entries(Y2).map(([id, l]) => [id, () => { const n = rnd(l.length), [say, good, wrong, pic, fix] = l[n], ids = ['r', 'w1', 'w2', 'w3'].slice(0, wrong.length + 1);
+    return { say, choices: shuf(ids.slice()), labels: Object.fromEntries(ids.map((x, i) => [x, cap1(i ? wrong[i - 1] : good)])), a: 'r', fix: cap1(good) + '. ' + fix, pic, v: n }; }]));
+
+  return { monde, ecole, france, paysages, uk, chine, year2 };
 })();

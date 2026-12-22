@@ -14,6 +14,7 @@ import { resolve, join, normalize, extname } from 'node:path';
 
 const root = resolve(new URL('..', import.meta.url).pathname);
 const args = process.argv.slice(2), only = (args.find(a => a.startsWith('--only=')) || '').slice(7);
+const part = ((args.find(a => a.startsWith('--part=')) || '').slice(7) || '1/1').split('/').map(Number); // --part=2/4: the second quarter of the maths themes
 const langue = (args.find(a => a.startsWith('--langue=')) || '').slice(9);
 const file = args.find(a => !a.startsWith('--'));
 const REAL = file ? JSON.parse(readFileSync(file, 'utf8')) : null;
@@ -92,10 +93,12 @@ const STEP = n => p.evaluate(n => {
     for (const d of want) { const k = pad.find(x => x.dataset.k === d); if (k) k.click(); }
     const ok = pad.find(x => x.dataset.k === 'ok' || x.classList.contains('ok')); if (ok) ok.click(); return 'pad';
   }
-  const kb = all('[data-c]');
+  // a place to tap on a map (geography): the right one on even turns
+  const map = all('.map.tap [data-f], .map.tap [data-o], .map.tap [data-id]');
+  if (map.length) { const is = x => [x.dataset.f, x.dataset.o, x.dataset.c, x.dataset.id].includes(good);
+    const c = (right ? map.find(is) : map.find(x => !is(x))) || map[n % map.length]; c.dispatchEvent(new MouseEvent('click', { bubbles: true })); return 'map'; }
+  const kb = all('[data-c]').filter(x => !x.closest('svg'));
   if (kb.length) { const c = kb.find(x => x.dataset.c.length === 1 && x.dataset.c.trim()); if (c) c.click(); const ok = kb.find(x => x.dataset.c === 'ok'); if (ok) ok.click(); return 'keys'; }
-  const map = all('svg .rg, svg [data-o], svg [data-id]');
-  if (map.length) { map[n % map.length].dispatchEvent(new MouseEvent('click', { bubbles: true })); return 'map'; }
   return '';
 }, n);
 const finished = () => p.evaluate(() => !!document.getElementById('again') || !!document.getElementById('done') || (!view().querySelector('.dots') && !document.getElementById('fight')));
@@ -139,18 +142,21 @@ if (!only || only === 'lecture') for (const lang of ['fr-FR', 'en-GB', 'zh-CN'])
 }
 // Maths: every theme the page knows, then Tests at a few levels
 if (!only || only === 'maths') {
-  const ex = await p.evaluate(() => exList().map(e => e.id));
+  const ex = (await p.evaluate(() => exList().map(e => e.id))).filter((_, i) => i % part[1] === part[0] - 1);
   await set({ 'devoirs.lvl.maths': 30 });
   for (const id of ex) { await open('#maths/exercice/' + id, `Maths « ${id} »`); await play(`Maths « ${id} »`); played.push('maths ' + id); }
-  for (const L of [0, 11, 23, 40]) { await set({ 'devoirs.lvl.maths': L }); await fight('#maths/test', `Test de maths niveau ${L}`); played.push('test maths ' + L); }
+  if (part[0] === 1) for (const L of [0, 11, 23, 40]) { await set({ 'devoirs.lvl.maths': L }); await fight('#maths/test', `Test de maths niveau ${L}`); played.push('test maths ' + L); }
 }
 // a Test in each other subject of the content
 if (!only || only === 'tests') {
-  const cats = await p.evaluate(() => (C.sections || []).filter(c => c !== 'maths' && c !== 'lecture'));
+  const seul = (args.find(a => a.startsWith('--matiere=')) || '').slice(10); // --matiere=geo: only that subject's Test
+  const cats = (await p.evaluate(() => [...new Set([...(C.sections || []), ...(sQs('histoire').length ? ['histoire'] : [])])].filter(c => c !== 'maths' && c !== 'lecture'))).filter(c => !seul || c === seul);
   for (const c of cats) {
+    // LOC-09: a subject with nothing to play yet in this language says so
+    if (await p.evaluate(c => typeof catSoon === 'function' && catSoon(c), c)) { played.push(c + ' (pas encore disponible)'); continue; }
     if (c === 'dictee') { for (const l of await p.evaluate(() => (C.dictee || {}).langs || [])) { await fight('#dictee/test/' + l, `Test de dictée ${l}`); played.push('test dictee ' + l); } continue; }
     // CON-71: Histoire starts in CE1 (hidden for a CP profile), so its Test is played by a CE1 child
-    await set({ ['devoirs.lvl.' + c]: 3, ...(c === 'histoire' ? { 'devoirs.grade': 'CE1' } : {}) }); await fight(`#${c}/test`, `Test de ${c}`); played.push('test ' + c);
+    await set({ ['devoirs.lvl.' + c]: 3, ...(c === 'histoire' && langue !== 'en' ? { 'devoirs.grade': 'CE1' } : {}) }); await fight(`#${c}/test`, `Test de ${c}`); played.push('test ' + c);
   }
 }
 

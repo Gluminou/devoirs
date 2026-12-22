@@ -98,7 +98,7 @@ if (C.geo) {
   const qsrc = readFileSync(new URL('../geoq.js', import.meta.url), 'utf8'), wq = { Math }; new Function('window', qsrc)(wq); const Q = wq.GEOQ;
   const FK = ['villes', 'climats', 'deserts', 'fleuves', 'montagnes', 'agglos', 'fleuvesfr', 'massifs',
     'villesuk', 'fleuvesuk', 'montsuk', 'mersuk', 'villescn', 'fleuvescn', 'montscn', 'merscn'];
-  const KINDS = ['continents', 'oceans', 'flags', 'countries', 'continent', 'capitals', 'ecole', 'monde', 'paysages', 'france', 'uk', 'chine', 'nations', ...FK], CONTS = ['af', 'am', 'an', 'as', 'eu', 'oc'];
+  const KINDS = ['continents', 'oceans', 'flags', 'countries', 'continent', 'capitals', 'ecole', 'monde', 'paysages', 'france', 'uk', 'chine', 'nations', 'year2', ...FK], CONTS = ['af', 'am', 'amn', 'ams', 'an', 'as', 'eu', 'oc'];
   // LOC-07: geo.pays.<lang> replaces, one for one and in order, the CE2 levels on France (agglos, fleuvesfr, massifs, france)
   const GEO_FR = ['agglos', 'fleuvesfr', 'massifs', 'france'], pays = C.geo.pays || {};
   for (const [lang, P] of Object.entries(pays)) {
@@ -106,12 +106,16 @@ if (C.geo) {
     const nFr = (C.geo.levels || []).filter(l => GEO_FR.includes(l.kind)).length;
     if (P.length !== nFr) bad.push(`geo pays ${lang}: ${P.length} levels for ${nFr} levels on France`);
   }
+  // CON-36: geo.debut.<lang> replaces the first levels (those of the CP) in that language; an empty list = no geography at that age
+  const debut = C.geo.debut || {};
+  for (const [lang, P] of Object.entries(debut)) if (!['en', 'zh'].includes(lang) || !Array.isArray(P) || (P.length && P.length !== 10)) bad.push(`geo debut: "${lang}" must be en or zh, with ten levels or none`);
   const lv = C.geo.levels, bonus = C.geo.bonus || [];
   if (!Array.isArray(lv) || !lv.length) bad.push('geo: levels must be a non-empty list');
   if (!Array.isArray(bonus)) bad.push('geo: bonus must be a list');
   for (const l of bonus) if (['ecole', 'monde', 'continents', 'oceans', 'paysages', 'france', ...FK].includes(l.kind)) bad.push(`geo bonus: "${l.kind}" is in the programme, put it in levels`);
   if (Array.isArray(lv)) [...lv.map((l, i) => [l, `geo level ${i}`]), ...(Array.isArray(bonus) ? bonus : []).map((l, i) => [l, `geo bonus ${i}`]),
-    ...Object.entries(pays).flatMap(([lang, P]) => (Array.isArray(P) ? P : []).map((l, i) => [l, `geo pays ${lang} ${i}`]))].forEach(([l, w2]) => {
+    ...Object.entries(pays).flatMap(([lang, P]) => (Array.isArray(P) ? P : []).map((l, i) => [l, `geo pays ${lang} ${i}`])),
+    ...Object.entries(debut).flatMap(([lang, P]) => (Array.isArray(P) ? P : []).map((l, i) => [l, `geo debut ${lang} ${i}`]))].forEach(([l, w2]) => {
     if (!KINDS.includes(l.kind)) bad.push(`${w2}: unknown kind "${l.kind}"`);
     if (Q[l.kind]) { if (!Array.isArray(l.items) || !l.items.length) bad.push(`${w2}: no question`);
       for (const id of l.items || []) { if (!Q[l.kind][id]) { bad.push(`${w2}: no question "${id}" in geoq.js`); continue; }
@@ -127,7 +131,7 @@ if (C.geo) {
     for (const id of l.items || []) {
       if (!G.names[id]) bad.push(`${w2}: no French name for "${id}" (add it to tools/build-geo.mjs)`);
       if (l.kind === 'continents' && !CONTS.includes(id)) bad.push(`${w2}: "${id}" is not a continent`);
-      if (l.kind === 'oceans' && !G.oceans.some(o => o.id === id)) bad.push(`${w2}: "${id}" is not an ocean`);
+      if (l.kind === 'oceans' && ![...G.oceans, ...(G.oceans5 || [])].some(o => o.id === id)) bad.push(`${w2}: "${id}" is not an ocean`);
       if (l.kind === 'nations' && !(G.uk50 || []).some(r => r.id === id)) bad.push(`${w2}: "${id}" is not on the United Kingdom map`);
       if (l.kind === 'flags' && !G.flags.includes(id)) bad.push(`${w2}: no flag for "${id}"`);
       if ((l.kind === 'countries' || l.kind === 'continent') && !G.regions.some(r => r.id === id)) bad.push(`${w2}: "${id}" is not on the map`);
