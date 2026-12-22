@@ -218,6 +218,7 @@ main:empty{display:none}
 /* end of a round */
 .party{background:var(--paper);border-radius:26px;padding:28px 20px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
 .party .bigstar{font-size:80px;color:var(--star);line-height:1;animation:pop .5s ease-out}
+.party .bigguide{display:block;width:clamp(120px,30vw,170px);height:auto;margin:0 auto}
 @keyframes pop{0%{transform:scale(.2) rotate(-40deg)}80%{transform:scale(1.15)}100%{transform:scale(1)}}
 .party .score{font-family:var(--display);font-size:30px;font-weight:600}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

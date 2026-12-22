@@ -104,7 +104,10 @@ const whenText=d=>d===today()?tt("aujourd'hui"):d===dstr(new Date(Date.now()-864
 // End of an Exercice: the score, and again or done. (Tests end with battleEnd.)
 function endCard(ok,n,area,id,again,backTo,extra){
  const good=ok/n>=.8;beep(good);mascot(good?'party':'wave');
- view().innerHTML=`<div class="party">${good?`<div class="bigstar">🎉</div><h2>${tt('Bravo !')}</h2>`:`<div class="bigstar">💪</div><h2>${tt('Bien travaillé !')}</h2>`}
+ // ART-15 (Glums: the success icon of « Bravo » did not follow the art direction): Gribouille, the mascot already drawn
+ // for the first launch, cheers (Bravo) or waves (Bien travaillé); the emoji stay for the old look
+ const gp=newLook()&&typeof GUIDE!=='undefined'?p=>`<img class="bigguide" src="${GUIDE.img(p)}" alt="">`:null;
+ view().innerHTML=`<div class="party">${good?`<div class="bigstar">${gp?gp('cheer'):'🎉'}</div><h2>${tt('Bravo !')}</h2>`:`<div class="bigstar">${gp?gp('wave'):'💪'}</div><h2>${tt('Bien travaillé !')}</h2>`}
   <div class="score">${ofN(ok,n)}</div>
   <div class="row"><button class="btn main big" id="again">${tt('Recommencer')}</button><button class="btn big" id="done">${tt('Terminer')}</button></div></div>${extra||''}`;
  $('again').onclick=again;$('done').onclick=()=>go(backTo);view().querySelectorAll('.party [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
