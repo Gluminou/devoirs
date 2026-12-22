@@ -1,8 +1,8 @@
 {
-  "v": "202612220616",
-  "version": "4.125.0",
+  "v": "202612220740",
+  "version": "4.128.0",
   "date": "2026-12-22",
   "notes": [
-    "Une seule carte de correction dans toute l'app, toujours visible au-dessus du thème ; en Dictée le nombre est redit ; monnaie chinoise en mandarin ; noms de monstres en double renommés"
+    "28 nouvelles questions d'Orthographe : familles de mots (début et fin des mots) et sens de la phrase"
   ]
 }

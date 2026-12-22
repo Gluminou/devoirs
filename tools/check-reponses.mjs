@@ -1,0 +1,152 @@
+// Backlog TEC-15 (22 December 2026): the 4.121 shipped five Lecture exercises that froze on the first answer, and no
+// check saw it, because none of them ever answered a question. This one plays the app like a child: every Lecture
+// exercise in each language, every maths theme, then one Test in each subject, each played to its end card. Answers are
+// right and wrong in turn (the right one when the page tells it, else another choice each time). It fails on a script
+// error, and on a screen where nothing moves any more (answered but no way on, or nothing to touch).
+//   node tools/check-reponses.mjs                       made-up content (the real one is private), as in the CI
+//   node tools/check-reponses.mjs ../devoirs-data/content.json      the real content, before a version
+//   --only=lecture|maths|tests        CHROME=<path> to use an installed Chrome
+import { chromium } from 'playwright';
+import { createServer } from 'node:http';
+import { readFileSync, existsSync, statSync } from 'node:fs';
+import { resolve, join, normalize, extname } from 'node:path';
+
+const root = resolve(new URL('..', import.meta.url).pathname);
+const args = process.argv.slice(2), only = (args.find(a => a.startsWith('--only=')) || '').slice(7);
+const file = args.find(a => !a.startsWith('--'));
+const REAL = file ? JSON.parse(readFileSync(file, 'utf8')) : null;
+const SQ = (sub, th) => Array.from({ length: 48 }, (_, i) => ({ id: `${sub}-${i}`, th: th[i % th.length], lvl: i % 12, q: `Question ${i} ?`, pic: '🐄',
+  ch: [['réponse un', ''], ['réponse deux', ''], ['réponse trois', ''], ['réponse quatre', '']], a: i % 4, why: 'Parce que.' }));
+const fake = types => ({
+  sections: ['dictee', 'lecture', 'maths', 'science', 'histoire'], dictee: { langs: ['fr-FR', 'en-GB', 'zh-CN'], start: [0, 14], count: 15 },
+  maths: { count: 10, exercises: types.map(t => ({ id: t, type: t, max: 20, title: t })) },
+  science: { themes: [{ id: 'vivant', title: 'Le vivant', icon: '🐛' }, { id: 'corps', title: 'Le corps', icon: '🫀' }], questions: SQ('sci', ['vivant', 'corps']) },
+  histoire: { themes: [{ id: 'calendrier', title: 'Le temps', icon: '📅' }], questions: SQ('hist', ['calendrier']) },
+});
+const BASE = { 'devoirs.name': '"Essai"', 'devoirs.avatar': '{"hair":"queue"}', 'devoirs.tests': '[]',
+  'devoirs.ftue': JSON.stringify({ done: '2026-12-20', was: 'profil existant' }) };
+
+// the page from a small local server (the service worker, fetch() and the clips need http)
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' };
+const srv = createServer((q, r) => {
+  const f = join(root, normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)).replace(/^\/+/, '') || 'index.html');
+  if (!f.startsWith(root) || !existsSync(f) || statSync(f).isDirectory()) return r.writeHead(404).end();
+  r.writeHead(200, { 'Content-Type': TYPES[extname(f)] || 'application/octet-stream' }).end(readFileSync(f));
+});
+await new Promise(r => srv.listen(0, '127.0.0.1', r));
+const url = `http://127.0.0.1:${srv.address().port}/index.html`;
+
+const bad = [], b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+const ctx = await b.newContext({ viewport: { width: 1024, height: 768 }, serviceWorkers: 'block' });
+await ctx.addInitScript(s => {
+  if (sessionStorage.getItem('chk')) return; sessionStorage.setItem('chk', 1); sessionStorage.setItem('mm.pgate', String(Date.now()));
+  localStorage.clear(); for (const k in s) localStorage.setItem(k, s[k]);
+  // no sound in this check: the device voice of a headless browser never ends
+  window.speechSynthesis && (speechSynthesis.speak = () => {});
+}, BASE);
+const p = await ctx.newPage();
+let where = 'ouverture';
+p.on('pageerror', e => bad.push(`${where} : ${e.message}`));
+p.on('dialog', d => d.dismiss().catch(() => {}));
+await p.goto(url);
+await p.waitForTimeout(800);
+const types = await p.evaluate(() => Object.keys(GEN));
+await p.evaluate(c => localStorage.setItem('devoirs-content', JSON.stringify(c)), REAL || fake(types));
+await p.reload();
+await p.waitForTimeout(1000);
+const unlock = () => p.evaluate(() => {
+  document.querySelectorAll('.as-lock').forEach(x => x.remove()); document.documentElement.classList.remove('as-locked');
+  const f = document.getElementById('ftue'); if (f) f.remove(); document.body.classList.remove('in-ftue');
+  // a reveal left open by the end of the previous Test
+  document.querySelectorAll('#reveal').forEach(x => { const bt = [...x.querySelectorAll('button')]; if (bt.length) bt[bt.length - 1].click(); else x.remove(); });
+});
+await unlock();
+const set = kv => p.evaluate(kv => { for (const [k, v] of Object.entries(kv)) store.set(k, v); }, kv);
+
+// one gesture of a child: go on when there is a button for it, else answer (right on even turns when the page knows it)
+const STEP = n => p.evaluate(n => {
+  const v = view(), vis = e => !!e && e.offsetParent !== null && !e.disabled, all = s => [...v.querySelectorAll(s)].filter(vis);
+  // the last button of a reveal is « later » when there are two (a won mini-game: « Play! » would leave the Test)
+  for (const o of document.querySelectorAll('.reveal, #reveal, .ovl, .modal')) { const bt = [...o.querySelectorAll('button')].filter(vis); if (bt.length) { bt[bt.length - 1].click(); return 'overlay'; } }
+  const nx = ['nx', 'next', 'rok'].map(x => document.getElementById(x)).find(vis); if (nx) { nx.click(); return 'next'; }
+  const lok = document.getElementById('lok');
+  if (lok) { const t = all('.lbank .ltile:not(.gone)'); if (t.length) { t[0].click(); return 'tile'; } if (vis(lok)) { lok.click(); return 'check'; } }
+  const good = window.__mathAnswer != null ? String(window.__mathAnswer) : null, right = n % 2 === 0;
+  const mok = document.getElementById('mok');
+  if (mok) { const coins = all('.purse button'); if (coins[0] && coins[0].getAttribute('aria-pressed') !== 'true') coins[0].click(); mok.click(); return 'money'; }
+  const ch = all('.choices [data-c]');
+  if (ch.length) { const c = (good != null && (right ? ch.find(x => x.dataset.c === good) : ch.find(x => x.dataset.c !== good))) || ch[n % ch.length]; c.click(); return 'choice'; }
+  const gc = all('[data-ch]');
+  if (gc.length) { const c = (good != null && (right ? gc.find(x => x.dataset.ch === good) : gc.find(x => x.dataset.ch !== good))) || gc[n % gc.length]; c.click(); return 'choice'; }
+  const js = all('[data-j]:not(.ltile)');
+  if (js.length) { js[n % js.length].click(); return 'choice'; }
+  const pad = all('.pad [data-k]');
+  if (pad.length) {
+    const want = good != null && right ? good : String(1 + n % 9);
+    for (const d of want) { const k = pad.find(x => x.dataset.k === d); if (k) k.click(); }
+    const ok = pad.find(x => x.dataset.k === 'ok' || x.classList.contains('ok')); if (ok) ok.click(); return 'pad';
+  }
+  const kb = all('[data-c]');
+  if (kb.length) { const c = kb.find(x => x.dataset.c.length === 1 && x.dataset.c.trim()); if (c) c.click(); const ok = kb.find(x => x.dataset.c === 'ok'); if (ok) ok.click(); return 'keys'; }
+  const map = all('svg .rg, svg [data-o], svg [data-id]');
+  if (map.length) { map[n % map.length].dispatchEvent(new MouseEvent('click', { bubbles: true })); return 'map'; }
+  return '';
+}, n);
+const finished = () => p.evaluate(() => !!document.getElementById('again') || !!document.getElementById('done') || (!view().querySelector('.dots') && !document.getElementById('fight')));
+const shot = () => p.evaluate(() => view().innerText.replace(/\s+/g, ' ').slice(0, 140));
+const sig = () => p.evaluate(() => [...view().querySelectorAll('.dot')].map(d => d.className).join() + '|' + (document.getElementById('fb') || {}).innerHTML + '|' + view().innerHTML.length);
+
+// plays to the end card; a screen that stays the same for ~8 s while the child taps is a frozen screen
+async function play(name, max = 160) {
+  where = name; let last = '', still = 0, answered = 0;
+  for (let n = 0; n < max; n++) {
+    if (await finished()) { if (!answered) bad.push(`${name} : aucune question (${await shot()})`); return; }
+    const what = await STEP(n);
+    if (what === 'choice' || what === 'pad' || what === 'keys' || what === 'money' || what === 'check' || what === 'map') answered++;
+    await p.waitForTimeout(what === 'tile' ? 80 : 500);
+    const s = await sig();
+    if (s === last && what !== 'tile') { if (++still >= 16) { bad.push(`${name} : plus rien ne bouge après « ${what || 'rien à toucher'} » (${await shot()})`); return; } }
+    else still = 0;
+    last = s;
+  }
+  bad.push(`${name} : pas fini après ${max} gestes (${await shot()})`);
+}
+// through the home first: the same address twice in a row would not open the page again
+const open = async (hash, name) => { where = name; await p.evaluate(() => { location.hash = '#'; }); await p.waitForTimeout(300); await p.evaluate(h => { location.hash = h; }, hash); await p.waitForTimeout(700); await unlock(); };
+const fight = async (hash, name) => {
+  await open(hash, name);
+  if (!(await p.evaluate(() => { const f = document.getElementById('fight'); if (f) f.click(); return !!f; }))) { bad.push(`${name} : pas de bouton « Combattre » (${await shot()})`); return; }
+  await p.waitForTimeout(900); await play(name, 240);
+};
+const played = [];
+
+// Lecture: every exercise in each language, at a level where they are all open, then a Test
+if (!only || only === 'lecture') for (const lang of ['fr-FR', 'en-GB', 'zh-CN']) {
+  const ids = await p.evaluate(lang => LECT.exIds(lang), lang);
+  if (!ids.length) bad.push(`Lecture ${lang} : la liste des exercices est vide`);
+  await set({ ['devoirs.lvl.lecture.' + lang]: 20 });
+  for (const id of ids) {
+    await set({ [`devoirs.lect.${lang}.${id}`]: 12 });
+    await open('#lecture/exercice/' + encodeURIComponent(lang + '|' + id), `Lecture ${lang} « ${id} »`); await play(`Lecture ${lang} « ${id} »`); played.push(`lecture ${lang} ${id}`);
+  }
+  await fight('#lecture/test/' + lang, `Test de Lecture ${lang}`); played.push(`test lecture ${lang}`);
+}
+// Maths: every theme the page knows, then Tests at a few levels
+if (!only || only === 'maths') {
+  const ex = await p.evaluate(() => exList().map(e => e.id));
+  await set({ 'devoirs.lvl.maths': 30 });
+  for (const id of ex) { await open('#maths/exercice/' + id, `Maths « ${id} »`); await play(`Maths « ${id} »`); played.push('maths ' + id); }
+  for (const L of [0, 11, 23, 40]) { await set({ 'devoirs.lvl.maths': L }); await fight('#maths/test', `Test de maths niveau ${L}`); played.push('test maths ' + L); }
+}
+// a Test in each other subject of the content
+if (!only || only === 'tests') {
+  const cats = await p.evaluate(() => (C.sections || []).filter(c => c !== 'maths' && c !== 'lecture'));
+  for (const c of cats) {
+    if (c === 'dictee') { for (const l of await p.evaluate(() => (C.dictee || {}).langs || [])) { await fight('#dictee/test/' + l, `Test de dictée ${l}`); played.push('test dictee ' + l); } continue; }
+    await set({ ['devoirs.lvl.' + c]: 3 }); await fight(`#${c}/test`, `Test de ${c}`); played.push('test ' + c);
+  }
+}
+
+await b.close(); srv.close();
+if (bad.length) { console.error(`${bad.length} problème(s) en jouant :\n` + [...new Set(bad)].slice(0, 40).map(x => '  - ' + x).join('\n')); process.exit(1); }
+console.log(`Answers: ${played.length} exercises and Tests played to the end (${REAL ? 'real' : 'made-up'} content), every answer goes on, no script error.`);

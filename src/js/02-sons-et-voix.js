@@ -47,7 +47,12 @@ function voxKey(t){let a=0xdeadbeef,b=0x41c6ce57;for(const c of String(t)){const
  return(4294967296*(2097151&b)+(a>>>0)).toString(36)}
 let VOX=null;
 const voxOn=()=>localStorage.getItem('devoirs-local.vox')!=='off';
-try{fetch('voix/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const o={id:j.id||''};Object.keys(VOX_DIR).forEach(l=>{const d=VOX_DIR[l];if(j[d])o[d]=new Set(j[d].split(' '))});VOX=o}).catch(()=>{})}catch(e){}
+// SON-14 (4.127.1): ?t= makes even the service worker of an older version fetch the list from the network (it kept its copy)
+// SON-15 (Glums 22/12, 4.127.1: the resumed fight still said by the iPad's voice): when the app opens straight on a
+// screen that speaks (a reload after an update keeps the page she was on), the sentence came before the list of the
+// clips had arrived, and the device's voice read it. speak() now waits for the list, 4 s at most.
+let VOX_WAIT=null;
+try{VOX_WAIT=fetch('voix/index.json?t='+Date.now(),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const o={id:j.id||''};Object.keys(VOX_DIR).forEach(l=>{const d=VOX_DIR[l];if(j[d])o[d]=new Set(j[d].split(' '))});VOX=o}).catch(()=>{}).then(()=>{VOX_WAIT=null})}catch(e){}
 const voxHas=(t,lang)=>{const d=VOX_DIR[lang];return!!(VOX&&voxOn()&&d&&VOX[d]&&VOX[d].has(voxKey(t)))};
 const voxLang=lang=>{const d=VOX_DIR[lang];return!!(VOX&&voxOn()&&d&&VOX[d]&&VOX[d].size)};
 // One audio element for every clip. iOS lets a page start sound by itself (a question read as it appears, after a
@@ -62,7 +67,8 @@ function unlockSound(){if(soundUnlocked)return;soundUnlocked=true;['touchend','c
   const back=()=>{VA.muted=false};try{const p=VA.play();if(p&&p.then)p.then(()=>{if(/^data:/.test(VA.src))VA.pause();back()},back);else back()}catch(e){back()}}}
 ['touchend','click','keydown'].forEach(e=>document.addEventListener(e,unlockSound,true));
 let voxEnd=null;
-function hush(){try{if(hasTTS)speechSynthesis.cancel()}catch(e){}if(VA){try{VA.pause()}catch(e){}}if(voxEnd){const f=voxEnd;voxEnd=null;f(false)}}
+let speakN=0; // a sentence waiting for the list of the clips is dropped when anything else speaks or stops the voice
+function hush(){speakN++;try{if(hasTTS)speechSynthesis.cancel()}catch(e){}if(VA){try{VA.pause()}catch(e){}}if(voxEnd){const f=voxEnd;voxEnd=null;f(false)}}
 // 4.59 (Glums: a wait between the tap on 🔊 and the voice): the clips a screen may say (question, each answer,
 // correction) are fetched ahead into memory as blob URLs, so a tap plays at once instead of waiting for the network.
 const VOXMEM=new Map();
@@ -83,7 +89,10 @@ function voxPlay(t,lang,rate){return new Promise(res=>{let done=false;const fin=
 // 4.104 (backlog LOC-06): a French or English voice cannot read Chinese characters: the name of a Chinese dictation
 // monster, « 咕噜噜 (gūlūlū) », is said from its pinyin without the tone marks (« gululu »); other characters are left out.
 const hanSay=(t,lang)=>typeof t!=='string'||/^zh/i.test(lang||'')||!/[\u3400-\u9fff]/.test(t)?t:t.replace(/[\u3400-\u9fff]+\s*[(（]([^)）]+)[)）]/g,(m,py)=>py.normalize('NFD').replace(/[\u0300-\u036f]/g,'')).replace(/[\u3400-\u9fff]+/g,'').replace(/ {2,}/g,' ');
-function speak(text,lang,rate=.8,voice){hush();text=hanSay(text,lang);const t=sayable(text);window.__lastSpoken=plain(text);
+function speak(text,lang,rate=.8,voice){
+ if(VOX_WAIT&&!voice&&voxOn()){hush();const n=speakN;return Promise.race([VOX_WAIT,new Promise(r=>setTimeout(r,4000))]).then(()=>n===speakN?speak0(text,lang,rate,voice):false)}
+ return speak0(text,lang,rate,voice)}
+function speak0(text,lang,rate=.8,voice){hush();text=hanSay(text,lang);const t=sayable(text);window.__lastSpoken=plain(text);
  if(!voice&&VA&&t&&voxHas(t,lang))return voxPlay(t,lang,rate).then(ok=>ok===null?devSpeak(text,lang,rate):ok);
  return devSpeak(text,lang,rate,voice)}
 function devSpeak(text,lang,rate=.8,voice){return new Promise(res=>{

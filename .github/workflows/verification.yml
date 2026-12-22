@@ -121,3 +121,22 @@ jobs:
       # originaux dans Gluminou/app-common, et installation sur l'écran d'accueil complète.
       - name: Système commun des apps
         run: node .github/check-common.mjs .
+
+  # TEC-15 (Glums, 22 décembre 2026) : la 4.121 est sortie avec cinq exercices de Lecture figés après la première
+  # réponse, sans qu'aucune vérification ne clique une réponse. Ce travail joue chaque exercice et un Test de chaque
+  # matière comme un enfant (bonnes et mauvaises réponses) avec un contenu inventé, et échoue sur une erreur de script,
+  # un écran qui ne bouge plus ou une partie qui ne finit pas. Il tourne à côté du reste (une vingtaine de minutes).
+  jouer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Installer Chromium
+        run: |
+          npm install --no-save 'playwright@^1'
+          npx playwright install --with-deps chromium
+      - name: Chaque réponse fait avancer le jeu
+        run: node tools/check-reponses.mjs

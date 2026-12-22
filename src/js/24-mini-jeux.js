@@ -34,41 +34,64 @@ const miniGuide=say=>`<div class="minihead"><img class="mguide" src="${GUIDE.img
 const miniBest=id=>+store.get('devoirs.mini.'+id+'.best',0)||0;
 // which games she has: the ladder step 'M0' won in that subject (12th victory, Glums' card)
 function miniHave(cat){return !!MINI[cat]&&isShown(cat)&&ladderOf(cat).slice(0,wins(cat)).some(e=>e[0]==='M')}
+// JEU-48 (Glums 22/12, his photo): a game's box on three lines, the name, the subject with its icon, the level and the record
 function miniScreen(which){const cats=Object.keys(MINI).filter(c=>isShown(c));
  if(which){const c=cats.find(k=>MINI[k].id===which);if(c&&(miniHave(c)||window._miniTry)){header(MINI[c].name(),'#minijeux');return MINI[c].play(c)}}
  header(tt('Mes mini-jeux'),'#');
  view().innerHTML=`<div class="minilist">${cats.map(c=>{const m=MINI[c],ok=miniHave(c)||window._miniTry;
-  return `<button class="minicard${ok?'':' locked'}" style="--mc:var(--t-${c})" ${ok?`data-go="#minijeux/${m.id}"`:'disabled'}><span class="miniic">${ok?miniArt(c):'<img class="mlock" src="art/ui/lock-closed.webp" alt="" draggable="false">'}</span><b>${esc(m.name())}</b><small><span class="mcat">${ico(c)}${esc(CATS[c].name)}</span>${ok?`<span class="mrec mlvl">${tt('Niveau {n} sur {t}',{n:miniTop(m.id),t:10})}</span>`:''}${ok&&miniBest(m.id)?`<span class="mrec">${MINI_STAR}${tt('Record : {n}',{n:miniBest(m.id)})}</span>`:ok?'':`<span class="mrec">${tt('Gagne des combats pour le débloquer')}</span>`}</small></button>`}).join('')}</div>`;
+  return `<button class="minicard${ok?'':' locked'}" style="--mc:var(--t-${c})" ${ok?`data-go="#minijeux/${m.id}"`:'disabled'}><span class="miniic">${ok?miniArt(c):'<img class="mlock" src="art/ui/lock-closed.webp" alt="" draggable="false">'}</span><b>${esc(m.name())}</b><small><span class="mcat">${ico(c)}${esc(CATS[c].name)}</span><span class="mline">${ok?`<span class="mrec mlvl">${tt('Niveau {n} sur {t}',{n:miniTop(m.id),t:10})}</span>`:''}${ok&&miniBest(m.id)?`<span class="mrec">${MINI_STAR}${tt('Record : {n}',{n:miniBest(m.id)})}</span>`:ok?'':`<span class="mrec">${tt('Gagne des combats pour le débloquer')}</span>`}</span></small></button>`}).join('')}</div>`;
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 // the end of a game: the score, the record, again or back
 function miniEnd(id,score,again,line,won){const best=miniBest(id),rec=score>best;if(rec)store.set('devoirs.mini.'+id+'.best',score);sfx(rec?'fanfare':'victory');
  const lv=miniLv(id),cat=miniCat(id),was=miniTop(id);if(won&&lv>=miniOpen(id)&&lv<10)store.set('devoirs.mini.'+id+'.open',lv+1);
- const now=miniTop(id),at=miniNextAt(cat),lvMsg=now>was?`<p class="next mlvup">${tt('Niveau {n} débloqué !',{n:now})}</p>`:
-  won&&lv===now&&now<10&&miniOpen(id)>now&&at?`<p class="next">${tt('Les niveaux suivants arrivent à ta {v}e victoire en {c}.',{v:at,c:CATS[cat].name})}</p>`:
+ // JEU-49 (Glums 22/12): a level won invites to the next one; when the next one waits for a tranche of the ladder, to
+ // the fights of the game's subject, with a button that goes there; the last level, a bravo and the record to beat
+ const now=miniTop(id),at=miniNextAt(cat),nextOk=won&&lv<10&&lv+1<=now,nextWait=won&&lv<10&&!nextOk,
+  lvMsg=nextOk?`<p class="next mlvup">${now>was?tt('Niveau {n} débloqué !',{n:lv+1}):tt('Tu peux passer au niveau {n} !',{n:lv+1})}</p>`:
+  nextWait?`<p class="next">${at?tt('Le niveau {n} arrive à ta {v}e victoire en {c}. Gagne des combats pour le débloquer !',{n:lv+1,v:at,c:CATS[cat].name}):tt('Gagne des combats en {c} pour débloquer le niveau {n} !',{n:lv+1,c:CATS[cat].name})}</p>`:
+  won&&lv>=10?`<p class="next mlvup">${tt('Tu as réussi le dernier niveau ! Rejoue pour battre ton record.')}</p>`:
   !won?`<p class="next">${tt('Pour ouvrir le niveau suivant : {g}',{g:MINI_GOAL[id].txt(lv)})}</p>`:'';
  if(now>was)miniPick[id]=now;
+ const main=nextOk?`<button class="btn main big" id="mnext">${tt('Niveau {n}',{n:lv+1})} ➜</button><button class="btn big" id="mgo">${tt('Rejouer')}</button>`:
+  nextWait?`<button class="btn main big" id="mfight">${tt('Aller combattre')}</button><button class="btn big" id="mgo">${tt('Rejouer')}</button>`:
+  `<button class="btn main big" id="mgo">${tt('Rejouer')}</button>`;
  view().innerHTML=`<div class="party end win"><div class="bigstar">${rec?'🏆':'🎉'}</div><h2 class="endtitle">${rec?tt('Nouveau record !'):tt('Bravo !')}</h2>
   <div class="score">${esc(line)}</div>${lvMsg}${!rec&&best?`<p class="next">${tt('Ton record : {n}',{n:best})}</p>`:''}
-  <div class="row"><button class="btn main big" id="mgo">${tt('Rejouer')}</button><button class="btn big" id="mback">${tt('Mes mini-jeux')}</button></div></div>`;
- if(rec)setTimeout(endParty,300);$('mgo').onclick=again;$('mback').onclick=()=>go('#minijeux')}
+  <div class="row">${main}<button class="btn big" id="mback">${tt('Mes mini-jeux')}</button></div></div>`;
+ if(rec)setTimeout(endParty,300);$('mgo').onclick=()=>{miniPick[id]=lv;again()};$('mback').onclick=()=>go('#minijeux');
+ if($('mnext'))$('mnext').onclick=()=>{miniPick[id]=lv+1;again()};if($('mfight'))$('mfight').onclick=()=>go('#'+cat)}
 // a clock bar for the game, and the time up
 function miniClock(sec,done){const bar=$('mclock');const t0=Date.now();let stop=false;
  const tick=()=>{if(stop||!bar||!bar.isConnected)return;const left=Math.max(0,sec-(Date.now()-t0)/1000);bar.style.width=(100*left/sec)+'%';if(left<=0){stop=true;return done()}requestAnimationFrame(tick)};
  requestAnimationFrame(tick);return()=>{stop=true}}
 
+/* SON-13 (Glums 22/12: « Attrape les nombres » spoke with the iPad's voice): a rule holds a number that changes (up to
+   1000), and a sentence per number was never recorded. The sentence is said in pieces that are recorded: the words
+   before the number, the number (the clips of the Dictée), the words after it. */
+const miniTpl=(tpl,n)=>String(tc(tpl)).replace('{n}',n);
+function miniSayParts(tpl,n){const M='\u0001',t=miniTpl(tpl,M),i=t.indexOf(M);if(n==null||i<0)return[t];
+ const wordy=x=>x.replace(/[^\p{L}]/gu,'').length>1;return[t.slice(0,i).trim(),String(n),t.slice(i+1).trim()].filter((x,k)=>k===1||wordy(x))}
+function miniSayNum(tpl,n,alive){const P=miniSayParts(tpl,n);let k=0;const step=()=>{if(k>=P.length||!alive())return;speak(P[k++],UI_VOICE,.9).then(ok=>{if(ok!==false)step()})};step()}
+// every sentence the mini-games say that does not depend on what she plays: recorded by tools/voix.mjs, checked by
+// tools/check-sans-voix.mjs
+function miniSayAll(){const T=[/*i18n*/'Attrape tous les {n} !',/*i18n*/'Attrape les nombres plus grands que {n} !',/*i18n*/'Attrape les nombres plus petits que {n} !'];
+ return[...T.flatMap(t=>miniSayParts(t,0).filter(x=>x!=='0')),tt('Attrape les nombres pairs !'),...[5,10].map(n=>tt('Attrape les nombres de la table de {n} !',{n})),
+  tt('Trouve les paires : un mot et son image !'),tt('Trouve les nombres cachés : glisse ton doigt sur chaque mot !'),tt('Vivant ou pas vivant ? Range chaque dessin !'),tt('Touche le bon drapeau, le plus vite possible !')]}
+
 /* Attrape les nombres: a rule at her maths level (the numbers she knows), bubbles rise from the bottom, she pops those
    that follow it. A right one: +1 and a pop; a wrong one wobbles and fades, nothing taken away. */
 function miniRule(){const L=level('maths'),top=L<4?10:L<8?20:L<14?50:L<20?100:1000,R=[];
  const n=rnd(2,Math.min(top,20)-1);
- R.push({say:tt('Attrape tous les {n} !',{n}),ok:x=>x===n,make:()=>Math.random()<.4?n:rnd(0,Math.min(top,20))});
+ R.push({tpl:/*i18n*/'Attrape tous les {n} !',n,ok:x=>x===n,make:()=>Math.random()<.4?n:rnd(0,Math.min(top,20))});
  const m=rnd(Math.round(top/4),Math.round(top*3/4));
- R.push({say:tt('Attrape les nombres plus grands que {n} !',{n:m}),ok:x=>x>m,make:()=>rnd(0,top)});
- R.push({say:tt('Attrape les nombres plus petits que {n} !',{n:m}),ok:x=>x<m,make:()=>rnd(0,top)});
- if(L>=6){const d=pick([2,5,10]);R.push({say:d===2?tt('Attrape les nombres pairs !'):tt('Attrape les nombres de la table de {n} !',{n:d}),ok:x=>x%d===0,make:()=>Math.random()<.45?d*rnd(0,Math.floor(Math.min(top,d*10)/d)):rnd(0,Math.min(top,d*10))})}
+ R.push({tpl:/*i18n*/'Attrape les nombres plus grands que {n} !',n:m,ok:x=>x>m,make:()=>rnd(0,top)});
+ R.push({tpl:/*i18n*/'Attrape les nombres plus petits que {n} !',n:m,ok:x=>x<m,make:()=>rnd(0,top)});
+ if(L>=6){const d=pick([2,5,10]);R.push({tpl:d===2?/*i18n*/'Attrape les nombres pairs !':/*i18n*/'Attrape les nombres de la table de {n} !',n:d===2?null:d,whole:true,ok:x=>x%d===0,make:()=>Math.random()<.45?d*rnd(0,Math.floor(Math.min(top,d*10)/d)):rnd(0,Math.min(top,d*10))})}
+ R.forEach(r=>r.say=miniTpl(r.tpl,r.n));
  return pick(R)}
 function miniCatch(cat){const rule=miniRule(),lv=miniLv('attrape'),sp=1-lv*.045;let score=0,miss=0,live=true;
  view().innerHTML=`<div class="minigame catch">${miniGuide(rule.say)}${miniLevels('attrape')}<div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div><div class="catchbox" id="cbox"></div></div>`;
- speak(rule.say,UI_VOICE,.9);const box=$('cbox');
+ const box=$('cbox');if(rule.whole)speak(rule.say,UI_VOICE,.9);else miniSayNum(rule.tpl,rule.n,()=>live&&box.isConnected);
  const spawn=()=>{if(!live||!box.isConnected)return;const v=rule.make(),b=document.createElement('button');b.className='bub';b.textContent=v;b.style.left=rnd(4,80)+'%';
   b.style.setProperty('--d',((5.5+Math.random()*2.5)*sp).toFixed(2)+'s');b.style.setProperty('--h',['#60A5FA','#F472B6','#34D399','#F5C542','#A78BFA','#F97316'][rnd(0,5)]);
   b.onclick=()=>{if(b.dataset.done)return;b.dataset.done=1;if(rule.ok(v)){score++;sfx('pop');b.classList.add('popd');$('mpts').textContent=score}else{miss++;if(lv>=6&&score>0){score--;$('mpts').textContent=score}sfx('tick');b.classList.add('nope')}setTimeout(()=>b.remove(),400)};
@@ -80,16 +103,21 @@ function miniCatch(cat){const rule=miniRule(),lv=miniLv('attrape'),sp=1-lv*.045;
 /* Mémory des mots: 6 pairs, each a word she can read and its picture, face down; she turns two cards, a pair stays.
    The words: those of her Lecture language up to her level of « mot-image » (or the first ones). Score = pairs found
    in time, plus a bonus for few turns. */
-function miniWords(){const P=window.LECT&&LECT.PACKS;if(!P)return [];const langs=catLangs('lecture').filter(l=>P[l]);const lang=langs[0]||'fr-FR',pk=P[lang];if(!pk)return [];
+function miniWords(need=6){const P=window.LECT&&LECT.PACKS;if(!P)return [];const langs=catLangs('lecture').filter(l=>P[l]);const lang=langs[0]||'fr-FR',pk=P[lang];if(!pk)return [];
  const k=Math.max(+store.get('devoirs.lect.'+lang+'.mot-image',0)||0,2),w=pk.words.filter(x=>x.e&&x.k<=k);
- return (w.length>=6?w:pk.words.filter(x=>x.e).slice(0,12)).map(x=>({w:String(x.w).replace(/[·\[\]]/g,''),e:x.e,lang}))}
-function miniMemory(cat){const lv=miniLv('memory'),NP=lv<2?4:lv<4?5:6,W=[...miniWords()].sort(()=>Math.random()-.5),seen=new Set(),six=[];
+ return (w.length>=need?w:pk.words.filter(x=>x.e).slice(0,Math.max(12,need*2))).map(x=>({w:String(x.w).replace(/[·\[\]]/g,''),e:x.e,lang}))}
+/* JEU-50 (Glums 22/12): one pair more at each level, 4 pairs at levels 0 and 1 up to 13 at level 10; the clock does not
+   get shorter with the levels, it grows with the pairs (12 s a pair, never under 90 s); the grid takes as many columns
+   as the cards need, in portrait and in landscape, so the 26 cards of level 10 fit the screen without scrolling. */
+function miniMemGrid(n){const cp=n<=16?4:n<=20?5:n<=24?6:6,cl=n<=12?6:n<=18?6:n<=24?8:9;
+ return `--cp:${cp};--rp:${Math.ceil(n/cp)};--cl:${cl};--rl:${Math.ceil(n/cl)};--mwl:${n>18?1100:900}px`}
+function miniMemory(cat){const lv=miniLv('memory'),NP=Math.max(4,lv+3),W=[...miniWords(NP)].sort(()=>Math.random()-.5),seen=new Set(),six=[];
  for(const x of W){if(seen.has(x.e)||seen.has(x.w))continue;seen.add(x.e);seen.add(x.w);six.push(x);if(six.length===NP)break}
  if(six.length<3){view().innerHTML=`<p class="note">${tt('Pas encore assez de mots : continue la Lecture !')}</p>`;return}
  const cards=six.flatMap((x,i)=>[{i,t:'w',x},{i,t:'p',x}]).sort(()=>Math.random()-.5);let open=[],found=0,turns=0,live=true;
  const say=tt('Trouve les paires : un mot et son image !');
  view().innerHTML=`<div class="minigame memory">${miniGuide(say)}${miniLevels('memory')}<div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div>
-  <div class="memgrid">${cards.map((c,k)=>`<button class="memc" data-k="${k}" aria-label="${tt('Carte {n}',{n:k+1})}"><span class="mback"><i class="mbi">${MINI_IMG('1f4d6')}</i></span><span class="mface${c.t==='w'?' mw':''}"${c.t==='w'?` lang="${c.x.lang.slice(0,2)}"`:''}>${c.t==='w'?esc(c.x.w):miniLw(c.x.e)}</span></button>`).join('')}</div></div>`;
+  <div class="memgrid" style="${miniMemGrid(NP*2)}">${cards.map((c,k)=>`<button class="memc" data-k="${k}" aria-label="${tt('Carte {n}',{n:k+1})}"><span class="mback"><i class="mbi">${MINI_IMG('1f4d6')}</i></span><span class="mface${c.t==='w'?' mw':''}"${c.t==='w'?` lang="${c.x.lang.slice(0,2)}" style="--n:${Math.max(4,[...c.x.w].length)}"`:''}>${c.t==='w'?esc(c.x.w):miniLw(c.x.e)}</span></button>`).join('')}</div></div>`;
  speak(say,UI_VOICE,.9);
  const finish=()=>{live=false;off();const pts=found*10+Math.max(0,(found===six.length?30:0)-Math.max(0,turns-six.length)*2);
   setTimeout(()=>miniEnd(MINI.lecture.id,pts,()=>miniMemory(cat),pl(found,tt('{n} paire trouvée',{n:found}),tt('{n} paires trouvées',{n:found}))+` · ${tt('{n} points',{n:pts})}`,found===six.length),found===six.length?700:0)};
@@ -98,7 +126,7 @@ function miniMemory(cat){const lv=miniLv('memory'),NP=lv<2?4:lv<4?5:6,W=[...mini
   const [a,z]=open.map(o=>cards[+o.dataset.k]);
   if(a.i===z.i){found++;$('mpts').textContent=found;open.forEach(o=>o.classList.add('got'));open=[];sfx('pop');if(found===six.length)finish()}
   else setTimeout(()=>{open.forEach(o=>o.classList.remove('up'));open=[]},900)});
- const off=miniClock(MINI_SEC*(lv<6?1.5:1.5-(lv-5)*.1),finish);miniLevelsWire('memory',()=>{live=false;off();miniMemory(cat)});window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
+ const off=miniClock(Math.max(MINI_SEC*1.5,NP*12),finish);miniLevelsWire('memory',()=>{live=false;off();miniMemory(cat)});window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
 
 /* ---------- JEU-27 and JEU-31 (Glums 2026-12-22): a mini-game for Dictée, Science and Geography ----------
    Each reuses its subject and the drawings already in the app; nothing to pay. Histoire and Orthographe come later. */
@@ -154,7 +182,7 @@ function miniMotsMeles(cat){const {lang,words}=miniWordList(),P=MINI_LV.motsmele
   const hit=placed.findIndex((x,i)=>!found.has(i)&&[...Array(x.len)].map((_,j)=>String(x.down?[x.r+j,x.c]:[x.r,x.c+j])).join('|')===k||(!found.has(i)&&[...Array(x.len)].map((_,j)=>String(x.down?[x.r+j,x.c]:[x.r,x.c+j])).reverse().join('|')===k));
   cur=[];paint();if(hit<0){if(sel.length>1)sfx('tick');return}
   found.add(hit);sfx('pop');const x=placed[hit];for(let j=0;j<x.len;j++)grid.querySelector(`[data-r="${x.down?x.r+j:x.r}"][data-c="${x.down?x.c:x.c+j}"]`).classList.add('got');
-  grid.parentNode.querySelector(`.mmclue[data-i="${hit}"]`).classList.add('got');speak(NumWords.say(x.n,lang),lang,.8);if(found.size===placed.length)finish()};
+  grid.parentNode.querySelector(`.mmclue[data-i="${hit}"]`).classList.add('got');speak(String(x.n),lang,.8);if(found.size===placed.length)finish()};
  ['pointerup','pointercancel'].forEach(ev=>grid.addEventListener(ev,up));
  const finish=()=>{if(!live)return;live=false;off();const pts=found.size*10+(found.size===placed.length?20:0);
   setTimeout(()=>miniEnd(MINI.dictee.id,pts,()=>miniMotsMeles(cat),pl(found.size,tt('{n} nombre trouvé',{n:found.size}),tt('{n} nombres trouvés',{n:found.size}))+` · ${tt('{n} points',{n:pts})}`,found.size===placed.length),found.size===placed.length?700:0)};
