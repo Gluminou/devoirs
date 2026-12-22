@@ -140,7 +140,7 @@ function endCard(ok,n,area,id,again,backTo,extra){
  // for the first launch, cheers (Bravo) or waves (Bien travaillé); the emoji stay for the old look
  const gp=newLook()&&typeof GUIDE!=='undefined'?p=>`<img class="bigguide" src="${GUIDE.img(p)}" alt="">`:null;
  view().innerHTML=`<div class="party">${good?`<div class="bigstar">${gp?gp('cheer'):'🎉'}</div><h2>${tt('Bravo !')}</h2>`:`<div class="bigstar">${gp?gp('wave'):'💪'}</div><h2>${tt('Bien travaillé !')}</h2>`}
-  <div class="score">${ofN(ok,n)}</div>
+  <div class="score">${ofN(ok,n)}</div>${missionLine()}
   <div class="row"><button class="btn main big" id="again">${tt('Recommencer')}</button><button class="btn big" id="done">${tt('Terminer')}</button></div></div>${extra||''}`;
  $('again').onclick=again;$('done').onclick=()=>go(backTo);view().querySelectorAll('.party [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  view().querySelectorAll('.recap [data-n]').forEach(b=>b.onclick=()=>speak(b.dataset.n,store.get('devoirs.dictee.lang','fr-FR'),.7))}
@@ -252,7 +252,7 @@ function logError(a,th,q,you,good,test){const l=store.get(ELOG,[]);l.push({id:'e
 // time: each answer counts the time since the previous one (or the start), at most 90 seconds
 let tickAt=0;const tickStart=()=>{tickAt=Date.now()};
 let tickLast=0;function tick(){const now=Date.now(),sec=tickAt?Math.min(90,Math.round((now-tickAt)/1000)):0;tickAt=now;tickLast=sec;return sec}
-function sessionDone(a,test,n,ok,sec,lang){if(!n)return;if(!test)track('exercice_fin',{c:a,l:lang,ok,q:n,sec});const l=store.get(SLOG,[]);l.push(Object.assign({id:'s'+Date.now().toString(36),d:today(),a,m:test?'test':'ex',n,ok,sec},lang?{lang}:{}));store.set(SLOG,l.slice(-500))}
+function sessionDone(a,test,n,ok,sec,lang){if(!n)return;missionMark(a,lang);if(!test)track('exercice_fin',{c:a,l:lang,ok,q:n,sec});const l=store.get(SLOG,[]);l.push(Object.assign({id:'s'+Date.now().toString(36),d:today(),a,m:test?'test':'ex',n,ok,sec},lang?{lang}:{}));store.set(SLOG,l.slice(-500))}
 function missAdd(key,id,item){const l=store.get(key,[]);const e=l.find(x=>x.id===id);
  if(e){e.fixed=false;e.due=tomorrow();e.n=(e.n||1)+1}else l.push(Object.assign({id,due:tomorrow(),n:1,fixed:false},item));
  const open=l.filter(x=>!x.fixed),done=l.filter(x=>x.fixed);store.set(key,open.slice(-60).concat(done.slice(-30)))}
