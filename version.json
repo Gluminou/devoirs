@@ -1,8 +1,8 @@
 {
-  "v": "202612221645",
-  "version": "4.135.0",
+  "v": "202612221701",
+  "version": "4.135.1",
   "date": "2026-12-23",
   "notes": [
-    "Défi du jour avec carte à tampons ; arrêt à la fin de la classe choisie ; premiers combats plus doux, première défaite accompagnée, premier mini-jeu plus tôt, bilan de la première aventure pour les parents"
+    "Correctif : l'app rouverte sur Mes mini-jeux ne bloque plus les jeux"
   ]
 }
