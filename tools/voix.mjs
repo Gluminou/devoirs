@@ -15,7 +15,7 @@
 // Google key: in Claude's environment the proxy adds it (network secret for
 // texttospeech.googleapis.com). Elsewhere, set GOOGLE_TTS_KEY.
 // Chromium: the `playwright` or `playwright-core` package; CHROME=<path> to use an installed Chrome.
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, unlinkSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, unlinkSync, statSync, renameSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -122,7 +122,7 @@ await browser.close();
 const FR_C = [['ch', 'ʃ'], ['gn', 'ɲ'], ['ph', 'f'], ['qu', 'k'], ['b', 'b'], ['p', 'p'], ['t', 't'], ['d', 'd'], ['k', 'k'], ['f', 'f'], ['v', 'v'],
   ['s', 's'], ['z', 'z'], ['j', 'ʒ'], ['l', 'l'], ['r', 'ʁ'], ['m', 'm'], ['n', 'n'], ['x', 'ks'], ['w', 'w']];
 const FR_V = [['eau', 'o'], ['ain', 'ɛ̃'], ['ein', 'ɛ̃'], ['oin', 'wɛ̃'], ['ou', 'u'], ['oi', 'wa'], ['au', 'o'], ['ai', 'ɛ'], ['ei', 'ɛ'], ['eu', 'ø'],
-  ['on', 'ɔ̃'], ['om', 'ɔ̃'], ['an', 'ɑ̃'], ['am', 'ɑ̃'], ['en', 'ɑ̃'], ['em', 'ɑ̃'], ['in', 'ɛ̃'], ['im', 'ɛ̃'], ['un', 'œ̃'],
+  ['on', 'ɔ̃'], ['om', 'ɔ̃'], ['an', 'ɑ̃'], ['am', 'ɑ̃'], ['en', 'ɑ̃'], ['em', 'ɑ̃'], ['in', 'ɛ̃'], ['im', 'ɛ̃'], ['un', 'ɛ̃'],
   ['a', 'a'], ['à', 'a'], ['â', 'a'], ['é', 'e'], ['è', 'ɛ'], ['ê', 'ɛ'], ['e', 'ə'], ['i', 'i'], ['î', 'i'], ['y', 'i'], ['o', 'o'], ['ô', 'o'], ['u', 'y'], ['û', 'y']];
 function frIPA(t) {
   let w = String(t).toLowerCase(), out = '', vowels = 0, last = '';
@@ -159,7 +159,7 @@ for (const lang of Object.keys(want)) for (const [key, x] of want[lang]) {
   const f = join(root, 'voix', DIR[lang], key + '.mp3');
   // --syllabes (SON-10): records again the French one-syllable texts that already have a clip, now with their IPA
   const again = resyl && lang === 'fr-FR' && frIPA(x.src) && existsSync(f);
-  if ((!existsSync(f) || again) && (!only.length || only.includes(lang))) missing.push({ lang, key, ...x, f });
+  if ((!existsSync(f) || again) && (!only.length || only.includes(lang))) missing.push({ lang, key, ...x, f, again });
 }
 const total = Object.values(want).reduce((a, m) => a + m.size, 0);
 console.log(`${total} clips (${Object.entries(want).map(([l, m]) => l + ' ' + m.size).join(', ')}), ${chars} characters; ${missing.length} to record (${missing.reduce((a, x) => a + [...x.src].length, 0)} characters).`);
@@ -175,7 +175,8 @@ function trimStart(f) {
   if (!hasFfmpeg) return;
   const r = spawnSync('ffmpeg', ['-hide_banner', '-i', f, '-af', 'silencedetect=n=-45dB:d=0.03', '-f', 'null', '-'], { encoding: 'utf8' });
   const m = /silence_start: (\S+)[\s\S]*?silence_end: (\S+)/.exec(r.stderr || '');
-  if (!m || +m[1] > 0.01 || +m[2] <= 0.12) return;
+  // a clip with no silence to cut still gets its header (ID3 + Info): without one, the iPad may play nothing (TEC-19)
+  if (!m || +m[1] > 0.01 || +m[2] <= 0.12) { const t = f + '.tmp.mp3', h = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', f, '-c', 'copy', '-map_metadata', '-1', '-write_xing', '1', '-id3v2_version', '4', t]); if (h.status === 0) writeFileSync(f, readFileSync(t)); try { unlinkSync(t); } catch {} return; }
   const tmp = f + '.tmp.mp3';
   const c = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-ss', String(+m[2] - 0.05), '-i', f, '-c', 'copy', '-map_metadata', '-1', '-write_xing', '1', '-id3v2_version', '4', tmp]);
   if (c.status === 0) writeFileSync(f, readFileSync(tmp));
@@ -199,8 +200,14 @@ async function synth(x) {
   for (let a = 0; a < 30; a++) { // the free quota allows a few hundred requests a minute: wait when Google says so
     const r = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize', { method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GOOGLE_TTS_KEY || 'dummy' }, body: JSON.stringify(body) });
-    if (r.ok) { const j = await r.json(); mkdirSync(dirname(x.f), { recursive: true }); writeFileSync(x.f, Buffer.from(j.audioContent, 'base64')); trimStart(x.f); if (silent(x.f)) { unlinkSync(x.f); mute.push(`${x.lang} "${x.src}"`); } return; }
+    if (r.ok) {
+      // a clip recorded again (--syllabes) replaces the old one only when the new one is not silent: never lose a clip
+      const j = await r.json(), out = x.again ? x.f + '.new.mp3' : x.f; mkdirSync(dirname(x.f), { recursive: true });
+      writeFileSync(out, Buffer.from(j.audioContent, 'base64')); trimStart(out);
+      if (silent(out)) { unlinkSync(out); mute.push(`${x.lang} "${x.src}"`); } else if (x.again) renameSync(out, x.f);
+      return; }
     if (r.status === 429 || r.status >= 500) { await new Promise(s => setTimeout(s, Math.min(60000, 5000 * (a + 1)))); continue; }
+    if (r.status === 400 && ipa) { mute.push(`${x.lang} "${x.src}" (API ${ipa} refusée)`); return; } // left without a clip, like a silent one
     throw new Error(`${r.status} for "${x.src}": ${(await r.text()).slice(0, 200)}`);
   }
   throw new Error(`gave up on "${x.src}"`);
