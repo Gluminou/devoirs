@@ -11,6 +11,10 @@ rien : seule la version bêta, fabriquée avec `node tools/build.mjs --vente --s
   dans la liste `CHAMPS` (copie de `TRACK` dans `src/js/01-socle.js`, vérifiée par `tools/test-serveur-stats.mjs`),
   n'écrit ni adresse IP, ni appareil, ni heure de réception (le jour seulement), et efface chaque nuit ce qui a plus de
   25 mois. `GET /rapport` donne le résumé des 7 derniers jours pour le compte rendu de la semaine (clé secrète).
+  Il donne aussi `premier_lancement` (BIZ-14) : parmi les appareils qui ont commencé le premier lancement dans les 30
+  derniers jours, combien ont atteint chaque étape (langue, bonjour, parent, enfant, personnage, fin, tutoriel, combat
+  d'essai, fin de la première aventure, premier Test, retour un autre jour) et la part en %. C'est là que l'on voit
+  où les enfants décrochent ; à lire avec ce qu'on a vu en regardant 3 à 5 enfants jouer.
 - `POST /attente` : la liste d'attente de la page de présentation (BIZ-07, brouillon dans les fichiers du projet,
   presentation/index.html, constante `ATTENTE_URL`). Une adresse e-mail de parent, le nombre d'enfants, la classe et la
   langue ; `GET /attente` la donne pour les invitations, `DELETE /attente?email=…` en retire une (clé RAPPORT).

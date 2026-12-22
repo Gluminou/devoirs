@@ -97,19 +97,38 @@ async function attente(req, env, url) {
   return reponse(env, 200, r.results || []);
 }
 
+// BIZ-14 (Glums 22/12) : où les enfants décrochent au premier lancement. Cohorte = les appareils qui ont commencé le
+// premier lancement (écran de la langue) dans les 30 derniers jours ; pour chaque étape, combien l'ont atteinte, et la
+// part de la cohorte. Une étape absente des événements d'une version (tutoriel avant PAR-25) compte 0.
+const ETAPES = ['ftue:langue', 'ftue:bonjour_enfant', 'ftue:parent_ok', 'ftue:enfant', 'ftue:perso', 'ftue:fini',
+  'tuto:fini', 'essai_fin', 'premiere_fin', 'test_fin', 'revenu'];
+const SQL_ETAPES = `WITH c AS (SELECT DISTINCT install FROM evenements WHERE e = 'ftue_etape' AND json_extract(champs, '$.etape') = 'langue' AND t >= ?1)
+ SELECT etape, COUNT(DISTINCT install) AS n FROM (SELECT install, CASE
+  WHEN e = 'ftue_etape' THEN 'ftue:' || json_extract(champs, '$.etape')
+  WHEN e = 'tuto' THEN 'tuto:' || json_extract(champs, '$.e')
+  WHEN e = 'session_debut' AND json_extract(champs, '$.j') >= 1 THEN 'revenu'
+  ELSE e END AS etape FROM evenements WHERE install IN (SELECT install FROM c)) GROUP BY etape`;
+function entonnoir(lignes) {
+  const par = Object.fromEntries(lignes.map(x => [x.etape, x.n])), cohorte = par['ftue:langue'] || 0;
+  return { cohorte, etapes: ETAPES.map(etape => ({ etape, n: par[etape] || 0, pct: cohorte ? Math.round(100 * (par[etape] || 0) / cohorte) : 0 })) };
+}
+
 async function rapport(req, env) {
   if (!cleOk(req, env)) return reponse(env, 401, { erreur: 'clé refusée' });
   const depuis = Math.floor(Date.now() / 1000) - 7 * 86400, q = (sql, ...a) => env.DB.prepare(sql).bind(...a);
-  const [familles, sessions, parEvenement, combats, reponses] = await env.DB.batch([
+  const depuis30 = Math.floor(Date.now() / 1000) - 30 * 86400;
+  const [familles, sessions, parEvenement, combats, reponses, etapes] = await env.DB.batch([
     q('SELECT COUNT(DISTINCT install) AS n FROM evenements WHERE t >= ?1', depuis),
     q('SELECT COUNT(DISTINCT install || session) AS n FROM evenements WHERE t >= ?1', depuis),
     q('SELECT e, COUNT(*) AS n FROM evenements WHERE t >= ?1 GROUP BY e ORDER BY n DESC', depuis),
     q("SELECT json_extract(champs, '$.c') AS matiere, json_extract(champs, '$.r') AS resultat, COUNT(*) AS n FROM evenements WHERE t >= ?1 AND e = 'test_fin' GROUP BY matiere, resultat", depuis),
     q("SELECT json_extract(champs, '$.c') AS matiere, ROUND(AVG(json_extract(champs, '$.r')) * 100) AS justes_pct, COUNT(*) AS n FROM evenements WHERE t >= ?1 AND e = 'reponse' GROUP BY matiere", depuis),
+    q(SQL_ETAPES, depuis30),
   ]);
   return reponse(env, 200, {
     du: new Date(depuis * 1000).toISOString().slice(0, 10), familles: familles.results[0]?.n || 0, sessions: sessions.results[0]?.n || 0,
     evenements: parEvenement.results, combats: combats.results, reponses: reponses.results,
+    premier_lancement: entonnoir(etapes.results || []),
   });
 }
 
