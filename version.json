@@ -1,8 +1,8 @@
 {
-  "v": "202612220244",
-  "version": "4.118.0",
+  "v": "202612220308",
+  "version": "4.119.0",
   "date": "2026-12-22",
   "notes": [
-    "Accueil : personnage à la bonne taille, icônes des matières dans le style de l'app, trésors sans quantités ; porte parentale par année de naissance ; en mandarin, le pinyin seulement dans les exercices des premiers niveaux"
+    "Nouvelle matière Histoire (CP au CE2) avec ses monstres, familiers, thèmes et garde-robe ; mini-jeux et diplômes dans le style de l'app ; casque pour l'icône de la Dictée ; la roue du pied de page passe par la porte parentale"
   ]
 }
