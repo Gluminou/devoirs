@@ -1753,7 +1753,8 @@ function voxKey(t){let a=0xdeadbeef,b=0x41c6ce57;for(const c of String(t)){const
  return(4294967296*(2097151&b)+(a>>>0)).toString(36)}
 let VOX=null;
 const voxOn=()=>localStorage.getItem('devoirs-local.vox')!=='off';
-try{fetch('voix/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const o={id:j.id||''};Object.keys(VOX_DIR).forEach(l=>{const d=VOX_DIR[l];if(j[d])o[d]=new Set(j[d].split(' '))});VOX=o}).catch(()=>{})}catch(e){}
+// SON-14 (4.127.1): ?t= makes even the service worker of an older version fetch the list from the network (it kept its copy)
+try{fetch('voix/index.json?t='+Date.now(),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const o={id:j.id||''};Object.keys(VOX_DIR).forEach(l=>{const d=VOX_DIR[l];if(j[d])o[d]=new Set(j[d].split(' '))});VOX=o}).catch(()=>{})}catch(e){}
 const voxHas=(t,lang)=>{const d=VOX_DIR[lang];return!!(VOX&&voxOn()&&d&&VOX[d]&&VOX[d].has(voxKey(t)))};
 const voxLang=lang=>{const d=VOX_DIR[lang];return!!(VOX&&voxOn()&&d&&VOX[d]&&VOX[d].size)};
 // One audio element for every clip. iOS lets a page start sound by itself (a question read as it appears, after a
