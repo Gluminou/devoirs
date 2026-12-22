@@ -18,11 +18,22 @@
 //   node tools/build.mjs --vente --stats https://…   en plus, l'adresse du serveur des statistiques de la bêta (BIZ-05,
 //                                  serveur-stats/LISEZMOI.md) : sans elle, et toujours dans la version de la famille,
 //                                  l'app n'envoie rien (TRK_URL vide dans src/js/29-stats-beta.js).
+//   node tools/build.mjs --vente --comptes https://<projet>.supabase.co --cle <clé publique anon>
+//                                  les comptes des familles (BIZ-03, serveur-comptes/LISEZMOI.md) : la version vendue
+//                                  n'a pas la synchronisation GitHub ni la clé du dépôt privé ; un parent se connecte avec
+//                                  son e-mail (comptes.js) et le contenu vient du serveur. Sans --comptes, l'écran de
+//                                  connexion dit que cette version n'est pas reliée à son serveur.
+//   --confidentialite https://…     avec --comptes : le lien vers la politique de confidentialité (écran de connexion).
+//   --sortie <fichier>              écrit la page ailleurs qu'index.html (une version vendue ne remplace jamais celle de la
+//                                  famille dans ce dépôt, que GitHub Pages publie).
+//
+// Lignes du gabarit propres à une version : « @@famille <ligne> » n'est gardée que dans la version de la famille,
+// « @@vente <ligne> » que dans la version vendue (le reste de la ligne est recopié tel quel).
 //
 // On ne modifie jamais index.html à la main : on modifie src/, puis on lance node tools/build.mjs.
 // En cas de conflit git sur index.html, on garde n'importe quelle version et on relance la fabrication.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -31,13 +42,23 @@ const fail = m => { console.error('build: ' + m); process.exit(1); };
 const VENTE = process.argv.includes('--vente');
 const STATS = process.argv.includes('--stats') ? process.argv[process.argv.indexOf('--stats') + 1] || '' : '';
 if (STATS && (!VENTE || !/^https:\/\/[\w.-]+(\/[\w./-]*)?$/.test(STATS))) fail('--stats attend une adresse https://… et ne va qu\'avec --vente.');
+const arg = n => process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] || '' : '';
+const COMPTES = arg('--comptes'), CLE = arg('--cle'), SORTIE = arg('--sortie'), CONF = arg('--confidentialite');
+// http://127.0.0.1:<port> seulement pour les tests (tools/test-comptes.mjs, faux serveur sur la machine)
+if (COMPTES && (!VENTE || !/^(https:\/\/[\w.-]+|http:\/\/127\.0\.0\.1:\d+)$/.test(COMPTES))) fail('--comptes attend l\'adresse https://<projet>.supabase.co et ne va qu\'avec --vente.');
+if (COMPTES && !/^[\w.-]{20,}$/.test(CLE)) fail('--comptes demande aussi --cle <clé publique anon du projet Supabase>.');
+if (CONF && (!COMPTES || !/^https:\/\/[\w.-]+(\/[\w./%#-]*)?$/.test(CONF))) fail('--confidentialite attend l\'adresse https://… de la politique de confidentialité, avec --comptes.');
+if (SORTIE && process.argv.includes('--check')) fail('--sortie ne va pas avec --check.');
 
 const lines = readFileSync(join(src, 'index.html'), 'utf8').split('\n');
 const used = new Set();
 let out = '';
 lines.forEach((line, i) => {
+  const nl = i < lines.length - 1 ? '\n' : '';
+  const only = /^@@(famille|vente) (.*)$/.exec(line);
+  if (only) { if ((only[1] === 'vente') === VENTE) out += only[2] + nl; return; }
   const m = /^@@include(-admin)? (\S+)$/.exec(line);
-  if (!m) { out += line + (i < lines.length - 1 ? '\n' : ''); return; }
+  if (!m) { out += line + nl; return; }
   if (m[1] && VENTE) { if (!existsSync(join(src, m[2]))) fail(`src/index.html ligne ${i + 1} : src/${m[2]} n'existe pas.`); used.add(m[2]); return; }
   m[1] = m[2];
   const f = join(src, m[1]);
@@ -54,12 +75,17 @@ if (STATS) {
   if (!out.includes("var TRK_URL='';")) fail("--stats : la ligne « var TRK_URL=''; » est introuvable (src/js/29-stats-beta.js).");
   out = out.replace("var TRK_URL='';", `var TRK_URL=${JSON.stringify(STATS)};`);
 }
-const target = join(root, 'index.html');
+if (VENTE) {
+  const blank = "const MM_COMPTES={url:'',cle:''};";
+  if (!out.includes(blank)) fail(`--vente : la ligne « ${blank} » est introuvable (src/index.html).`);
+  if (COMPTES) out = out.replace(blank, `const MM_COMPTES={url:${JSON.stringify(COMPTES)},cle:${JSON.stringify(CLE)}${CONF ? ',confidentialite:' + JSON.stringify(CONF) : ''}};`);
+}
+const target = SORTIE ? resolve(SORTIE) : join(root, 'index.html');
 if (process.argv.includes('--check')) {
   const now = existsSync(target) ? readFileSync(target, 'utf8') : '';
   if (now !== out) fail("index.html ne correspond pas à src/. On modifie src/, jamais index.html, puis on lance « node tools/build.mjs ».");
   console.log(`index.html correspond à ses sources (${used.size} fichiers dans src/).`);
 } else {
   writeFileSync(target, out);
-  console.log(`index.html fabriqué à partir de ${used.size} fichiers de src/.`);
+  console.log(`${SORTIE || 'index.html'} fabriqué à partir de ${used.size} fichiers de src/${VENTE ? ' (version vendue)' : ''}.`);
 }

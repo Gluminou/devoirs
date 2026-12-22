@@ -1,8 +1,8 @@
 {
-  "v": "202612220201",
-  "version": "4.116.0",
+  "v": "202612220244",
+  "version": "4.118.0",
   "date": "2026-12-22",
   "notes": [
-    "Nouvel accueil sur iPad : pleine largeur en paysage, personnage plus grand, petites flèches, pages qui changent tout de suite, onglets lisibles sur les thèmes sombres"
+    "Accueil : personnage à la bonne taille, icônes des matières dans le style de l'app, trésors sans quantités ; porte parentale par année de naissance ; en mandarin, le pinyin seulement dans les exercices des premiers niveaux"
   ]
 }

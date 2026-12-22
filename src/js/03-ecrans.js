@@ -1,6 +1,6 @@
 /* ---------- screens ---------- */
 const view=()=>$('view');
-function header(title,backTo){$('title').textContent=title;$('back').hidden=!backTo;$('back').onclick=()=>{stopListening();hush();go(backTo)};backFloat()}
+function header(title,backTo){$('title').textContent=title;$('back').hidden=!backTo;$('parbtn').hidden=true;$('back').onclick=()=>{stopListening();hush();go(backTo)};backFloat()}
 // 4.63 (Glums: « lock le bouton de retour »): once the page scrolls past the header, a copy of the back button stays
 // at the top left of the screen, under the theme's band, in front of the page and its sticky panels; a tap on it is a
 // tap on the real one. It follows the real one's place, so it seems to stop there.
@@ -48,11 +48,13 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  window.scrollTo(0,0);
  // the sync and version footer only on the home page
  document.body.classList.toggle('inside',!!a&&a!=='');
- // the parents' pages: no pinyin above Chinese (Glums 2026-12-21)
- document.body.classList.toggle('padult',['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants'].includes(a));
+ // pinyin above Chinese only in the exercises and Tests of a child who still needs it (Glums 2026-12-22, pyShown);
+ // Lecture keeps its own pinyin, which is what it teaches (lecture.js)
+ document.body.classList.toggle('pyon',UIL==='zh'&&!!CATS[a]&&a!=='lecture'&&(b==='exercice'||b==='test')&&pyShown(a,/^[a-z]{2}-[A-Z]{2}$/.test(c||'')?c:undefined));
+ document.body.classList.toggle('padult',['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte'].includes(a));
  // no little corner character where she is already large (the home page, Mon personnage, the category pages, and every
  // Test screen: before the fight, « Reprendre le combat », victory and defeat, backlog JEU-12) nor on the parents' pages
- document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||a==='diplomes'||a==='minijeux'||(!!CATS[a]&&(!b||b==='test'))||['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants'].includes(a));
+ document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||a==='diplomes'||a==='minijeux'||(!!CATS[a]&&(!b||b==='test'))||['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte'].includes(a));
  applyTheme();
  // several children (PAR-02): « Qui joue ? » first, once per opening of the app
  if(famPickNeeded()){companion('');famPick();return}
@@ -88,6 +90,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  else if(a==='matieres')subjectsScreen();
  else if(a==='langue')languageScreen();
  else if(a==='enfants')famScreen(); // PAR-02
+ else if(a==='compte'&&window.mmCompte){header(tt('Compte'),'#');mmCompte.ecran(view())} // BIZ-03: version for sale only (comptes.js)
  else if(a==='journal')journalScreen();
  else if(a==='admin'&&typeof adminScreen==='function')adminScreen(); // PAR-18: absent from the version for sale
  else{document.body.classList.remove('inside');home()}}

@@ -72,6 +72,11 @@ jobs:
       - name: Les thèmes restent en arrière-plan
         run: node tools/check-themes.mjs
 
+      # La taille du personnage sur l'accueil est verrouillée (Glums, 22 décembre 2026, JEU-26) : une part fixe de la
+      # hauteur de l'écran par format (paysage, portrait, téléphone), quels que soient le thème et le nombre de matières.
+      - name: Le personnage garde sa taille sur l'accueil
+        run: node tools/check-accueil.mjs
+
       # « Rejouer le premier lancement » (Glums, 20 décembre 2026) : le profil d'essai ne touche jamais
       # à la progression de Chloé, et le premier lancement ne se joue que pour un profil neuf.
       - name: Le profil d'essai ne touche pas à sa progression
@@ -91,6 +96,12 @@ jobs:
       # d'autre, et la page n'envoie rien sans adresse (version de la famille), jamais deux fois, jamais le profil d'essai.
       - name: Le serveur des statistiques de la bêta suit les règles
         run: node tools/test-serveur-stats.mjs
+
+      # Comptes des familles de la version vendue (BIZ-03, Supabase) : serveur-comptes/schema.sql rejoué sur le Postgres
+      # du runner (chaque famille ne voit que ses lignes, suppression du compte, ménage à 12 mois), puis comptes.js dans
+      # Chromium contre un faux Supabase (connexion par code, synchronisation entre deux appareils, déconnexion).
+      - name: Les comptes des familles suivent les règles
+        run: node tools/test-comptes.mjs
 
       # Syntaxe de tous les .js et .json, concordance entre la version
       # embarquée et version.json, puis chargement réel de index.html dans

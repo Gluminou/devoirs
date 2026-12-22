@@ -23,6 +23,12 @@ const CLASS_RANGES={maths:[['CP',0,23],['CE1',24,39],['CE2',40,51]],science:[['C
  // (13-21), expert = periods 4-5 (22-34). English: Letters and Sounds, phases 2 to 4 are Reception (levels 0-4 phase 2,
  // 5-7 phase 3, 8 phase 4), phase 5 is Year 1 (level 9). Chinese: the first characters of 一年级 (grade 1, the CP's age).
  lecture:{'fr-FR':[['CP',0,34,[13,22]]],'en-GB':[['Reception',0,8,[5,8]],['Year 1',9,9,[99,99]]],'zh-CN':[['CP',0,7]]}};
+// Pinyin in the exercises (Glums 2026-12-22: « gardons-le dans les exercices en fonction du niveau de l'enfant »), on the
+// Chinese national textbooks (统编版 语文): every character carries its pinyin in grade 1 (一年级, the CP) and in the first
+// half of grade 2 (二年级上册); from the second half of grade 2 only new characters do, then none. The app cannot tell new
+// characters apart, so the pinyin shows up to the middle of the subject's CE1 range, then goes.
+function pyShown(c,lang){let R=CLASS_RANGES[c];if(R&&!Array.isArray(R))R=R[lang]||R[Object.keys(R)[0]];if(!R)return true;
+ const e=R.find(r=>r[0]==='CE1');if(!e)return R.some(r=>r[0]==='CP');return level(c,lang)<e[1]+Math.ceil((e[2]-e[1]+1)/2)}
 // 4.58: past the last level of a subject (or of a dictation language), the subject is finished: « terminé »
 // (classes and parts shown in the app's language: CP = Year 2 in England, 一年级 in China, by age)
 const CLASS_NAME=k=>k==='CP'?tt('CP'):k==='CE1'?tt('CE1'):k==='CE2'?tt('CE2'):k==='Reception'?tt('Reception|année d’école en Angleterre'):k==='Year 1'?tt('Year 1|année d’école en Angleterre'):k;
@@ -107,7 +113,8 @@ if(hasTTS)speechSynthesis.addEventListener&&speechSynthesis.addEventListener('vo
 /* ---------- parents: send photos of homework ---------- */
 /* Photos go into inbox/ of the private repo Gluminou/devoirs-data, with the device's sync key.
    Claude reads them from there, turns them into cards, lessons or exercises, then moves them to inbox/done/. */
-function syncKey(){try{if(localStorage.getItem('gsync.off.devoirs'))return '';return localStorage.getItem('gsync.key.devoirs')||localStorage.getItem('gsync.key')||''}catch(e){return ''}}
+// BIZ-03: in the version for sale there is no GitHub key; the family account (comptes.js) keeps the backups
+function syncKey(){if(window.mmCompte)return mmCompte.connecte()?'compte':'';try{if(localStorage.getItem('gsync.off.devoirs'))return '';return localStorage.getItem('gsync.key.devoirs')||localStorage.getItem('gsync.key')||''}catch(e){return ''}}
 function shrink(file,max=2000){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),img=new Image();
  img.onload=()=>{const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
   c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
@@ -143,28 +150,21 @@ function sendHomework(){header(tt('Envoyer des devoirs'),'#');
 
 
 /* ---------- porte parentale (backlog PAR-04, 2026-12-21) ---------- */
-/* Before the Espace parents opens, and before any parents' page (address typed or link followed), an adult answers a
-   multiplication written in words: 12 to 19 times 6 to 9 (72 to 171), out of reach of a 6 to 8 year old, typed with the
-   keypad. It is the « adult-level task » Apple asks for in its Kids category. Answered once, it stays open 15 minutes in
-   this tab (sessionStorage, never synced), so a parent going through several pages answers once. Wrong answer: another
-   question. The question is never read aloud. */
-const PGATE_K='mm.pgate',PGATE_T=15*60e3;
-const PARENT_PAGES=['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','admin','enfants'];
+/* Before the Espace parents opens, and before any parents' page (address typed or link followed), an adult types their
+   year of birth. It replaces the multiplication in words (13 times 8), too hard for Glums (backlog PAR-20, 2026-12-22):
+   nothing to work out or remember for an adult, and a child typing their own year is turned away without being told
+   why. After 3 refusals in a row it waits a minute, so that trying years one after the other leads nowhere. The year is
+   never kept. Answered once, it stays open 15 minutes in this tab (sessionStorage, never synced). Never read aloud. */
+const PGATE_K='mm.pgate',PGATE_T=15*60e3;let pgateBad=0,pgateWait=0;
+const PARENT_PAGES=['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','admin','enfants','compte'];
 function pgateOk(){try{return Date.now()-(+sessionStorage.getItem(PGATE_K)||0)<PGATE_T}catch(e){return false}}
 function pgateAsk(then,cancel){
  if(pgateOk())return then();
  const old=$('pgate');if(old)old.remove();
- const lang={fr:'fr-FR',en:'en-GB',zh:'zh-CN'}[UIL]||'fr-FR';
- const word=n=>{try{return NumWords.say(n,lang)}catch(e){return String(n)}};
- let a,b;
  const box=document.createElement('div');box.id='pgate';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','pgateh');
- const ask=()=>{a=12+Math.floor(Math.random()*8);b=6+Math.floor(Math.random()*4);
-  box.querySelector('.pgq').textContent=tt('Combien font {a} fois {b} ?',{a:word(a),b:word(b)});
-  const i=box.querySelector('input');i.value='';i.focus()};
  box.innerHTML=`<form class="pgcard" novalidate><h2 id="pgateh">🔒 ${tt('Réservé aux parents')}</h2>
-  <p class="pgsub">${tt('Pour continuer, un adulte répond à cette question :')}</p>
-  <p class="pgq"></p>
-  <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" aria-label="${tt('Réponse en chiffres')}">
+  <p class="pgsub">${tt("L'adulte qui ouvre cette page tape son année de naissance.")}</p>
+  <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" aria-label="${tt('Année de naissance')}">
   <p class="pgmsg" aria-live="polite"></p>
   <div class="pgbtns"><button type="button" class="btn" data-pg="no">${tt('Annuler')}</button><button type="submit" class="btn main">${tt('Valider')}</button></div></form>`;
  document.body.appendChild(box);
@@ -172,14 +172,15 @@ function pgateAsk(then,cancel){
   onKey=e=>{if(e.key==='Escape'){close();cancel&&cancel()}};
  document.addEventListener('keydown',onKey);
  box.querySelector('[data-pg=no]').onclick=()=>{close();cancel&&cancel()};
- box.querySelector('form').onsubmit=e=>{e.preventDefault();const v=+box.querySelector('input').value.replace(/\D/g,'');
-  if(v===a*b){try{sessionStorage.setItem(PGATE_K,String(Date.now()))}catch(e){}close();then();return}
-  const f=box.querySelector('.pgcard');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');
-  box.querySelector('.pgmsg').textContent=tt('Ce n\'est pas ça. Voici une autre question.');ask()};
- ask()}
-// the Espace parents on the home page: opening it goes through the gate (closing never does)
-function pgateDetails(d){if(!d)return;const s=d.querySelector('summary');if(!s)return;
- s.addEventListener('click',e=>{if(d.open||pgateOk())return;e.preventDefault();pgateAsk(()=>{d.open=true})})}
+ box.querySelector('form').onsubmit=e=>{e.preventDefault();const i=box.querySelector('input'),v=+i.value.replace(/\D/g,''),y=new Date().getFullYear();if(i.value.trim().length<4)return i.focus();
+  if(Date.now()>=pgateWait&&v<=y-18&&v>=y-100){pgateBad=0;try{sessionStorage.setItem(PGATE_K,String(Date.now()))}catch(e){}close();then();return}
+  if(Date.now()>=pgateWait&&++pgateBad>=3){pgateBad=0;pgateWait=Date.now()+60e3}
+  const f=box.querySelector('.pgcard');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');i.value='';i.focus();
+  box.querySelector('.pgmsg').textContent=Date.now()<pgateWait?tt('Trop d\'essais. Réessaie dans une minute.'):tt('Cette page est réservée aux adultes.')};
+ box.querySelector('input').focus()}
+// the Espace parents on the home page: its button, on the title's line (backlog JEU-23), opens it under the game after
+// the gate and goes down to it; closed, it takes no room at all. The state is wired by home().
+function parentsOpen(){pgateAsk(()=>{const d=$('suivihome');if(!d)return;d.hidden=false;d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})})}
 /* ---------- résumé de la semaine (backlog PAR-03, 2026-12-21) ---------- */
 /* Under the 3 numbers of « Ces 7 derniers jours »: what was learned (monsters beaten, level before and after, the
    themes those levels opened), the most practised themes, and the one point to work on: the theme with the lowest
