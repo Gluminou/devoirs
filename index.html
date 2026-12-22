@@ -6758,8 +6758,8 @@ function missionMark(a,lang){const m=missionToday();if(!m)return;const i=m.list.
 function missionLine(){const x=window._misMsg;window._misMsg=null;return x&&Date.now()-x.t<10000?x.h:''}
 // drawn in the app's style (Glums 16:10: « suivre la direction artistique »): the card (art/mis/card.webp, 900 x 458, its
 // ten slots measured on the picture), the stamps and the medals, which go round (misStamps / misMedals)
-function misStamps(){return ['stamp-star','stamp-heart']}
-function misMedals(){return ['medal']}
+function misStamps(){return ['stamp-star','stamp-heart','stamp-moon','stamp-flower','stamp-sun','stamp-clover','stamp-rocket','stamp-rainbow']}
+function misMedals(){return ['medal','medal-heart','medal-moon','medal-crown']}
 function misImg(f){return 'art/mis/'+f+'.webp?v=1'}
 // her current card: n stamps on it (the last one, when given, slams in)
 function misCardSVG(n,fresh){const N=misCard(),card=Math.floor(Math.max(0,n-1)/N),S=misStamps();
