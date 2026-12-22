@@ -36,7 +36,9 @@ const MINI={
  // 4.121 (backlog JEU-27, JEU-31): Dictée (Glums' card: Mots mêlés, the numbers in letters), Science, Geography
  dictee:{id:'motsmeles',icon:'🔠',name:()=>tt('Mots mêlés'),play:c=>miniMotsMeles(c)},
  science:{id:'vivant',icon:'🌱',name:()=>tt('Vivant ou pas ?'),play:c=>miniVivant(c)},
- geo:{id:'drapeaux',icon:'🚩',name:()=>tt('Drapeaux éclair'),play:c=>miniDrapeaux(c)}};
+ geo:{id:'drapeaux',icon:'🚩',name:()=>tt('Drapeaux éclair'),play:c=>miniDrapeaux(c)},
+ // JEU-59 (Glums' choice, 22/12): Orthographe, « La catapulte à peinture » (34-catapulte.js)
+ orthographe:{id:'catapulte',icon:'🎯',name:()=>tt('La catapulte à peinture'),play:c=>miniCatapulte(c)}};
 const MINI_CATS=Object.keys(MINI);
 // 4.122 (Glums' card, backlog JEU-32): a game has levels 0 to 10, opened by tranches of the ladder. M0 (12th victory)
 // opens levels 0 to 3, M1 (24th) up to 5, M2 (33rd) up to 7, M3 (40th) up to 9, M4 (45th) the 10th; they take the
@@ -48,7 +50,11 @@ const LADDER_M=LADDER_M10.map(e=>MINI_SWAP[e]||e),MINI_CAPS=[3,5,7,9,10];
 // objects she has already won stay hers (migration 13 pins them), and the effects of the levels she has already passed
 // are given at once (devoirs.fxbonus.<cat>), so they are taken out of the rest of her ladder.
 const FX_SWAP_M={O1:'E0',O3:'E1',O5:'E2'},LADDER_E=LADDER.map(e=>e[0]==='O'?'E'+e.slice(1):e),LADDER_ME=LADDER_M.map(e=>FX_SWAP_M[e]||e);
-const ladderBase=cat=>MINI_CATS.includes(cat)?LADDER_ME:LADDER_E,ladderBaseOr=cat=>MINI_CATS.includes(cat)?LADDER_M:LADDER;
+// JEU-59 (Excel « Déblocages », 22/12): the subjects whose game came after the battle effects (Histoire, Orthographe,
+// Grammaire) get it at the 12th, 24th, 33rd, 40th and 45th victories in place of S2, E0, E2, E4 and E6; E1, E3 and E5 stay
+// at the 28th, 36th and 42nd, without being renumbered (migration 14 pins what was already won).
+const MINI_LATE=['histoire','orthographe','grammaire'],LATE_SWAP={S2:'M0',E0:'M1',E2:'M2',E4:'M3',E6:'M4'},LADDER_LE=LADDER_E.map(e=>LATE_SWAP[e]||e);
+const ladderBase=cat=>MINI_CATS.includes(cat)?(MINI_LATE.includes(cat)?LADDER_LE:LADDER_ME):LADDER_E,ladderBaseOr=cat=>MINI_CATS.includes(cat)&&!MINI_LATE.includes(cat)?LADDER_M:LADDER; // Or = the ladder before migration 13
 // the ladder of 4.0.0 to 4.0.3, for the migrations
 const LADDER29=['A0','A1','C0','A2','F0','R0','A3','C1','A4','T0','R1','G0','A5','C2','F1','O0','R2','O1','C3','T1','O2','G1','O3','F2','R3','O4','G2','O5','T2'];
 const RARITY={A:1,C:1,R:1,O:1,S:1,D:2,E:2,G:2,F:3,T:3,M:3};

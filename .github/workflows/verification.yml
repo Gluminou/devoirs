@@ -74,6 +74,11 @@ jobs:
       - name: Une récompense et un monstre pour chaque victoire
         run: node tools/check-ladder.mjs
 
+      # Chaque mini-jeu s'ouvre, aussi quand l'app démarre sur sa page (JEU-59, 22 décembre 2026 : une app rouverte sur
+      # « Mes mini-jeux » s'arrêtait), et les mots de la catapulte ont tous leur dessin.
+      - name: Les mini-jeux s'ouvrent
+        run: node tools/check-minijeux.mjs
+
       # Un thème joue sur l'arrière-plan (Glums, 19 décembre 2026, pour tous les thèmes, actuels et futurs) :
       # sur téléphone, iPad et ordinateur, le bandeau et le sol restent petits, derrière la page, jamais étirés.
       - name: Les thèmes restent en arrière-plan
