@@ -20,7 +20,7 @@ function guideSay(el,text,opt={}){const b=el.querySelector('.gbub');if(b)b.inner
 function ftueOpen(){const old=$('ftue');if(old)old.remove();const again=!!old;
  const el=document.createElement('div');el.id='ftue';el.className='ftue';el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Premier lancement'));
  document.body.appendChild(el);document.body.classList.add('in-ftue');
- const step=store.get('devoirs.ftuestep',''),stage=step==='child'?ftueChild:step==='parent'?ftueParent:ftueLang;if(!again)track('ftue_etape',{etape:stage===ftueChild?'reprise_enfant':stage===ftueParent?'reprise_parent':'debut'});stage(el)}
+ const step=store.get('devoirs.ftuestep',''),stage=step==='child'?ftueChild:step==='parent'||step==='form'?ftueParent:ftueLang;if(!again)track('ftue_etape',{etape:stage===ftueChild?'reprise_enfant':stage===ftueParent?'reprise_parent':'debut'});stage(el)}
 // 4.101 (backlog PAR-06): the very first screen chooses the language of the app, before Gribouille speaks, so that he
 // speaks it. Written in the three languages at once (nothing is chosen yet); the device's language is shown first.
 // A language not yet validated by Glums says « en préparation », as in Espace parents › Choix de la langue, and can still be
@@ -31,14 +31,22 @@ function ftueLang(el){const dev=String((navigator.languages&&navigator.languages
  // Backlog PAR-07 (Glums 2026-12-21): no title, the language boxes speak for themselves.
  el.innerHTML=`<div class="fcard flang"><div class="flangs" role="group" aria-label="Choisis ta langue · Choose your language · 选择语言">${ls.map(l=>`<button class="btn big fl" data-ui="${l}"><span class="flflag">${UI_LANGS[l].flag}</span><b>${esc(UI_LANGS[l].name)}</b>${UI_LANGS[l].sub?` <small>${esc(UI_LANGS[l].sub)}</small>`:''}${uiDone(l)?'':` <small class="flprep">(${tt('en préparation')})</small>`}</button>`).join('')}</div></div>`;
  el.querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{const l=b.dataset.ui;sfx('pop');store.set('devoirs.lang',l);store.set('devoirs.ftuestep','parent');track('ftue_etape',{etape:'langue',l});
-  if(l!==UIL)setTimeout(()=>location.reload(),150);else ftueParent(el)})}
+  if(l!==UIL)ftueHello(el,l);else ftueParent(el)})}
+// Backlog SON-16 (Glums 22/12: « cet écran n'est pas lu »): another language reloads the page, and the iPad plays no sound
+// in a page nobody has touched yet, so Gribouille stayed silent. His hello is now shown and said BEFORE the reload, in
+// the language just chosen; « Je suis un parent » reloads, and the first launch goes on with the parents' form.
+function ftueHello(el,l){const was=I18N.lang;let hi,btn;I18N.lang=l;try{hi=tt("Bonjour ! Je suis {g}, un monstre malin. Un grand peut-il m'aider à préparer le jeu ?",{g:tt('Gribouille|nom de la mascotte')});btn=tt('Je suis un parent')}finally{I18N.lang=was}
+ const say=()=>speak(hi,UI_LANGS[l].voice,.9);
+ el.innerHTML=`<div class="fcard" lang="${l}">${guideHTML(hi)}<div class="frow"><button class="btn main big" id="fpar">${esc(btn)}</button></div></div>`;
+ el.querySelector('.gimg').onclick=()=>{sfx('pop');say()};setTimeout(say,G_IN);
+ $('fpar').onclick=()=>{hush();sfx('pop');store.set('devoirs.ftuestep','form');setTimeout(()=>location.reload(),150)}}
 function ftueClose(){const el=$('ftue');if(el){el.classList.add('out');setTimeout(()=>el.remove(),300)}document.body.classList.remove('in-ftue')}
 // what Gribouille SAYS is always a fixed sentence (no name, no number), so it is recorded in the app's voice
 // (tools/voix.mjs reads guideSayAll()); the bubble may show the child's name.
 const guideHTML=(text,pose='wave',say)=>`<div class="guide g-${pose}" data-say="${esc(say||text)}"><img class="gimg" src="${GUIDE.img(pose)}" onerror="this.onerror=null;this.src=GUIDE.img('wave')" alt=""${esc(GUIDE.name)}" draggable="false"><div class="gbub">${esc(text).replace(/\n/g,'<br>')}</div></div>`;
 function guideWire(el){el.querySelectorAll('.guide').forEach(g=>{const i=g.querySelector('.gimg');if(i)i.onclick=()=>{sfx('pop');i.classList.remove('gtalk');void i.offsetWidth;i.classList.add('gtalk');gSpeak(g.dataset.say)}})}
 const gSpeak=t=>speak(t,UI_VOICE,.9);
-const G_SAY={hi:tt("Bonjour ! Je suis {g}, un monstre malin. Un grand peut-il m'aider à préparer le jeu ?",{g:GUIDE.name}),
+const G_SAY={hi:tt("Bonjour ! Je suis {g}, un monstre malin. Est-ce qu'un grand peut m'aider à préparer le jeu ?",{g:GUIDE.name}),
  hand:tt("Merci ! Maintenant, passe l'iPad à ton enfant."),
  child:tt('Salut ! Je suis {g}, un monstre malin. Les autres monstres adorent les questions difficiles. Ensemble, on va tous les battre !',{g:GUIDE.name}),
  make:tt("Crée ton personnage : c'est toi qui vas combattre les monstres !"),
@@ -57,14 +65,16 @@ const G_SAY={hi:tt("Bonjour ! Je suis {g}, un monstre malin. Un grand peut-il m'
  allWon:tt("Bravo ! Tu as gagné tous les trésors de cette matière. Pour en gagner d'autres, va combattre les monstres d'une autre matière !"),
  allDone:tt("Bravo ! Tu as gagné tous les trésors de toutes tes matières. Tu es une vraie championne des monstres !|fille"),
  allDoneB:tt("Bravo ! Tu as gagné tous les trésors de toutes tes matières. Tu es un vrai champion des monstres !|garçon")};
-// (French keeps « en english » as recorded; other languages name the language in their own words)
+// the language of a dictation or a reading, named in the language of the app (SON-17: French said « en english », and
+// « en 中文 », of which the voice only said « en »)
 // the languages chosen serve the dictation of numbers and the reading (4.80)
 const langsTitle=subs=>subs.includes('dictee')&&subs.includes('lecture')?tt('Les langues de la dictée des nombres et de la lecture'):subs.includes('lecture')?tt('Les langues de la lecture'):tt('Les langues de la dictée des nombres');
 const LANG_IN={'fr-FR':tt('en français'),'en-GB':tt('en anglais'),'zh-CN':tt('en mandarin'),'zh-HK':tt('en cantonais')};
-const trialSay=(cat,lang)=>cat==='lecture'?tt("Voici ton combat d'essai de lecture {lang} ! Lis comme tu peux : il sert à savoir où tu commences. Tu ne peux pas perdre !",{lang:UIL==='fr'?'en '+LANGS[lang].name.toLowerCase():LANG_IN[lang]||LANGS[lang].name}):cat==='dictee'?tt("Voici ton combat d'essai de dictée {lang} ! Réponds comme tu peux : il sert à savoir où tu commences. Tu ne peux pas perdre !",{lang:UIL==='fr'?'en '+LANGS[lang].name.toLowerCase():LANG_IN[lang]||LANGS[lang].name}):tt("Voici ton combat d'essai de {cat} ! Réponds comme tu peux : il sert à savoir où tu commences. Tu ne peux pas perdre !",{cat:UIL==='zh'?CATS[cat].name:CATS[cat].name.toLowerCase()});
+const trialSay=(cat,lang)=>cat==='lecture'?tt("Voici ton combat d'essai de lecture {lang} ! Lis comme tu peux : il sert à savoir où tu commences. Tu ne peux pas perdre !",{lang:LANG_IN[lang]||LANGS[lang].name}):cat==='dictee'?tt("Voici ton combat d'essai de dictée {lang} ! Réponds comme tu peux : il sert à savoir où tu commences. Tu ne peux pas perdre !",{lang:LANG_IN[lang]||LANGS[lang].name}):tt("Voici ton combat d'essai de {cat} ! Réponds comme tu peux : il sert à savoir où tu commences. Tu ne peux pas perdre !",{cat:UIL==='zh'?CATS[cat].name:CATS[cat].name.toLowerCase()});
 // every sentence Gribouille can say (tools/voix.mjs records them)
 function guideSayAll(){return [...Object.values(G_SAY),...G_TOUR.map(x=>x[1]),...Object.values(GUIDE_NEWS),...SUBJECTS.flatMap(c=>langCat(c)?['fr-FR','en-GB','zh-CN'].filter(l=>LANGS[l]).map(l=>trialSay(c,l)):[trialSay(c,'')])]}
 function ftueParent(el){
+ if(store.get('devoirs.ftuestep','')==='form'){form();return} // the hello was said before the page reloaded (SON-16)
  const hi=G_SAY.hi;
  el.innerHTML=`<div class="fcard">${guideHTML(hi)}<div class="frow"><button class="btn main big" id="fpar">${tt('Je suis un parent')}</button></div></div>`;
  guideWire(el);setTimeout(()=>gSpeak(hi),G_IN);
@@ -186,7 +196,7 @@ function guideNovelty(kind){const f=store.get(FTUE_KEY,null);if(!f||!f.place||!G
    the first victory, winsAt()), and the mascot then shows the wardrobe. Never for Chloé (no devoirs.ftue.place). */
 // 4.80: Lecture starts at the first monster for every child (Glums' card), no placement trial
 const placeNeeded=(cat,lang)=>{const f=store.get(FTUE_KEY,null);return !!(cat!=='lecture'&&f&&f.place)&&!store.get(placeKey(cat,lang),null)&&level(cat,lang)===0};
-const GRADE_START={maths:{CP:0,CE1:24,CE2:40},dictee:{CP:0,CE1:5,CE2:12},geo:{CP:0,CE1:10,CE2:20},science:{CP:0,CE1:14,CE2:24},histoire:{CP:0,CE1:14,CE2:24},orthographe:{CP:0,CE1:14,CE2:24},grammaire:{CP:0,CE1:0,CE2:10},lecture:{CP:0}};
+const GRADE_START={maths:{CP:0,CE1:24,CE2:40},dictee:{CP:0,CE1:5,CE2:12},geo:{CP:0,CE1:10,CE2:20},science:{CP:0,CE1:14,CE2:24},histoire:{CP:0,CE1:0,CE2:10},orthographe:{CP:0,CE1:14,CE2:24},grammaire:{CP:0,CE1:0,CE2:10},lecture:{CP:0}};
 function levelsOf(cat,lang){return cat==='maths'?monTotal('maths'):cat==='dictee'?nLad(lang).length:cat==='lecture'?(window.LECT?LECT.levels(lang):1):cat==='geo'?geoLevels().length:Math.max(0,...sQs(QCM_CATS.includes(cat)?cat:'science').map(q=>+q.lvl||0))+1}
 function trialProbes(cat,lang){const M=levelsOf(cat,lang),g=store.get('devoirs.grade','CP')||'CP',G=GRADE_START[cat]||{CP:0},s=G[g]||0,
   nx=g==='CP'?G.CE1:g==='CE1'?G.CE2:M-1,top=TRIAL_TOP&&G[TRIAL_TOP]!=null?G[TRIAL_TOP]-1:M-1,lo=Math.max(0,s-3),hi=Math.max(lo,Math.min(M-1,top,(nx==null?M-1:nx)+2)),N=Math.min(cat==='dictee'?7:10,hi-lo+1),out=[];

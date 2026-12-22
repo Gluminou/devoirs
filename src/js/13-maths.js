@@ -147,12 +147,13 @@ const GEN={
   return{html:`<p class="pb">${esc(txt)}</p>`,say:txt,a:ans,k:j+'-'+a+'-'+b,l:tt('Fais un dessin dans ta tête, puis écris la réponse.'),calc:[`${a} ${op==='-'?'−':'+'} ${b} = `,ans,''],why:`${why} ${a} ${op==='-'?'−':'+'} ${b} = ${ans}.`}},
  soustrou:(m,lo=0)=>{const a=rnd(Math.max(2,lo+1),m),c=rnd(0,a-1);return{q:`${a} − ? = ${c}`,a:a-c,k:`${a}-?=${c}`,l:tt('Complète la soustraction'),calc:[`${a} − `,a-c,` = ${c}`],why:tt("Le nombre caché, c'est ce qu'on enlève : {a} − {c} = {d}. Vérifie : {a} − {d} = {c}.",{a,c,d:a-c})}},
  droite:(m,lo=0)=>{const a=rnd(Math.max(2,lo+1),m),b=rnd(1,a),hops=[];for(let x=a-1;x>=a-b;x--)hops.push(x);
-  return{q:`${a} − ${b} = ?`,html:`<div class="q" id="qq">${a} − ${b} = ?</div>${numberLine(m,a)}`,a:a-b,k:`${a}-${b}`,l:tt('Pars de {a} et recule de {b} sur la droite',{a,b}),
+  // CON-69 (Glums 22/12): no number line under the calculation any more, she goes back in her head
+  return{q:`${a} − ${b} = ?`,a:a-b,k:`${a}-${b}`,l:tt('Pars de {a} et recule de {b} dans ta tête',{a,b}),
    calc:[`${a} − ${b} = `,a-b,''],why:b<=8?tt('Pars de {a} et recule de {B} : {list}.',{a,B:pl(b,tt('{n} bond',{n:b}),tt('{n} bonds',{n:b})),list:hops.join(', ')}):tt('Pars de {a} et recule de {b} petits bonds : tu arrives à {c}.',{a,b,c:a-b})}},
  saut:(m,lo=0)=>{const hi=Math.max(0,Math.floor((m-6)/2)),st=2*rnd(Math.min(hi,Math.max(0,Math.ceil((lo-5)/2))),hi),seq=[st,st+2,st+4,st+6],h=rnd(1,3),show=seq.map((x,j)=>j===h?'?':x).join(', ');
   return{q:show,a:seq[h],k:show,l:tt('Compte de 2 en 2'),calc:[seq.slice(0,h).join(', ')+', ',seq[h],h<3?', '+seq.slice(h+1).join(', '):''],why:tt("De 2 en 2 : chaque nombre, c'est celui d'avant + 2. {x} + 2 = {y}.",{x:seq[h-1],y:seq[h]})}},
  rendu:(m,lo=0)=>{const top=Math.min(m,19),p=rnd(Math.min(top,Math.max(2,lo+1)),top),pay=p<10?[10]:p<15?[10,5]:[20],tot=pay.reduce((a,b)=>a+b,0);if(tot===p)return GEN.rendu(m,lo);const toy=pick(['🧸','🪣','🎈','🚗','🪀','🧩','⚽']);
-  const txt=tt('Le jouet coûte {p}. Tu paies avec {pay}. Combien le vendeur te rend-il ?',{p:moneySay(p),pay:pay.map(b=>tt('un billet de {m}',{m:moneySay(b)})).join(' '+tt('et|liste')+' ')}),[b4,af]=curParts();
+  const txt=tt('Le jouet coûte {p}. Tu paies avec {pay}. Combien est-ce que le vendeur te rend ?',{p:moneySay(p),pay:pay.map(b=>tt('un billet de {m}',{m:moneySay(b)})).join(' '+tt('et|liste')+' ')}),[b4,af]=curParts();
   return{html:`<div class="shop"><span class="toy">${toy}</span><span class="tag">${money(p)}</span><span class="paid">${pay.map(b=>`<span class="bill b${b}">${money(b)}</span>`).join('')}</span></div><p class="pb">${esc(txt.replace(/ euros/g,' €'))}</p>`,
    say:txt,a:tot-p,k:p+'/'+tot,unit:'€',l:tt('Rendre la monnaie'),calc:[`${tot} − ${p} = `+b4,tot-p,af],why:tt('Tu as donné {gave}, le jouet coûte {cost} : de {p} à {tot}, il manque {d}.',{gave:money(tot),cost:money(p),p,tot,d:tot-p})}},
  cents:(m,lo=0)=>{let c;do{c=rnd(Math.max(101,lo+1),m)}while(c%100===0||c%5!==0&&m<=200);const e=Math.floor(c/100),r=c%100,cs=String(r).padStart(2,'0'),cc=centParts();

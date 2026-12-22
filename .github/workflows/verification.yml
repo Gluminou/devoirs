@@ -48,6 +48,10 @@ jobs:
       # Les voix enregistrées (correctif 4.121.3) : chaque fichier garde son en-tête, sinon l'iPad le joue en silence.
       - name: Les voix enregistrées se jouent sur iPad
         run: node tools/check-voix.mjs
+      # SON-17 : la liste des voix correspond aux fichiers, et aucun nouvel appel à la voix n'échappe au contrôle des
+      # phrases sans enregistrement (les phrases elles-mêmes, tirées du contenu privé, sont contrôlées à chaque sortie).
+      - name: Aucune phrase ne retombe sur la voix de l'appareil
+        run: node tools/voix-index.mjs --check && node tools/check-sans-voix.mjs
       # Un test ne repose jamais deux fois la même question (règle de Glums) : maths et dictée, à tous les niveaux.
       - name: Pas de question répétée dans un test
         run: node tools/test-unique.mjs
