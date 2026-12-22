@@ -384,11 +384,50 @@ const FR_SOUS=frStep('sous');
    right answer and three others. An answer that is a word of FR_WORDS shows as its picture when all four are. */
 // 4.120 (CON-58, compréhension fine): the first 7 texts ask what the text does not say outright (why, how old, who
 // « il » or « elle » is, what a word means) and include a documentary text, a recipe and the rules of a game.
-const FR_TEXTS_SRC=`## Le hé·ri·sson
+// CON-64 (Glums 22/12, compréhension plus poussée): six longer texts (8 to 10 sentences: stories, documentaries,
+// instructions, a letter), questions to infer, and « ?? » questions: touch the sentence that gives the answer.
+const FR_TEXTS_SRC=`## La ca·ba·n[e] de Tom et Li·li
+Sa·me·di, Tom et sa sœur Li·li cons·trui·s[ent] u·ne ca·ba·n[e] dans le jar·din. Pa·pi leur don·n[e] des plan·ch[es] et des clou[s]. Tom tien[t] l'é·chell[e], Li·li ta·p[e] a·vec le mar·teau. À mi·di, la ca·ba·n[e] n'a pa[s] en·cor[e] de toi[t]. Le soir, il co·mmen·c[e] à pleu·voir. Les deux en·fan[ts] cour[ent] vi·t[e] sous la ca·ba·n[e], mai[s] il[s] son[t] tou[t] mouill·é[s] ! Il[s] ri[ent] et ren·tr[ent] à la mai·son. Di·man·ch[e], Pa·pi les ai·d[e] à po·ser un toi[t] en boi[s]. Main·te·nan[t], Tom et Li·li peu·v[ent] jou·er dans leur ca·ba·n[e], mê·m[e] quan[d] il pleu[t].
+? Qui donne les planches ? | Pa·pi | Tom | Li·li | Ma·man
+? Pourquoi les enfants sont-ils mouillés ? | la ca·ba·n[e] n'a pa[s] de toi[t] | il[s] jou[ent] dans l'eau | il[s] se la·v[ent] | il nei·g[e]
+?? Quelle phrase dit quand la pluie commence ? | 5
+? Quel jour posent-ils le toit ? | di·man·ch[e] | sa·me·di | lun·di | mar·di
+## Les a·beill[es]
+Les a·beill[es] vi·v[ent] dans u·ne ru·ch[e]. Dans u·ne ru·ch[e], il y a u·ne rei·n[e] et des mi·llier[s] d'ou·vri·è·r[es]. La rei·n[e] pon[d] des œu[fs]. Les ou·vri·è·r[es] vol[ent] de fleur en fleur. El·l[es] boi·v[ent] le nec·tar des fleur[s]. A·vec le nec·tar, el·l[es] fon[t] le miel dans la ru·ch[e]. L'hi·ver, les a·beill[es] res·t[ent] au chau[d] et man·g[ent] leur miel. Les a·beill[es] son[t] trè[s] u·ti·l[es] : el·l[es] ai·d[ent] les fleur[s] à don·ner des frui[ts].
+? Où vivent les abeilles ? | dans u·ne ru·ch[e] | dans un ni[d] | sous la te·rr[e] | dans l'eau
+? Qui pond les œufs ? | la rei·n[e] | les ou·vri·è·r[es] | les fleur[s] | le miel
+?? Quelle phrase dit comment les abeilles font le miel ? | 6
+? Ce texte, c'est… | un do·cu·men·tai·r[e] | un con·t[e] | u·ne re·cett[e] | u·ne chan·son
+## Le ba·teau en pa·pier
+Pren[ds] u·ne feuill[e] de pa·pier. D'a·bor[d], pli[e] la feuill[e] en deux. En·sui·t[e], pli[e] les deux coin[s] du [h]au[t] ver[s] le mi·lieu : tu ob·tien[s] un tri·an·gl[e]. Pui[s], re·pli[e] le ba[s] de la feuill[e] ver[s] le [h]au[t], de cha·qu[e] cô·té. Ou·vr[e] le cha·peau par le ba[s] et a·pla·ti[s]-le. En·fin, ti·r[e] dou·ce·men[t] sur les deux poin·t[es]. Voi·là ton ba·teau ! Po·s[e]-le sur l'eau d'u·ne ba·ssi·n[e] et sou·ffl[e] de·ssu[s].
+? Que faut-il pour faire le bateau ? | u·ne feuill[e] de pa·pier | des ci·seau[x] | de la co·ll[e] | du boi[s]
+? Que fait-on en premier ? | on pli[e] la feuill[e] en deux | on ti·r[e] sur les poin·t[es] | on sou·ffl[e] | on ou·vr[e] le cha·peau
+?? Quelle phrase dit ce qu'on fait à la fin, avant de jouer ? | 6
+? Ce texte, c'est… | u·ne con·si·gn[e] | un con·t[e] | u·ne poé·si[e] | u·ne let·tr[e]
+## Pi·rou·e·tt[e] a di·spa·ru
+Ce ma·tin, Zo·é ne trou·v[e] plu[s] son cha[t] Pi·rou·e·tt[e]. El·l[e] cher·ch[e] sous le li[t], dans le pla·car[d] et de·rriè·r[e] le ca·na·pé. Pa[s] de Pi·rou·e·tt[e] ! Zo·é est trè[s] tri·st[e]. El·l[e] de·man·d[e] à son voi·sin Paul. Il n'a pa[s] vu le cha[t]. Sou·dain, Zo·é en·ten[d] un pe·ti[t] mi·a·ou. Le brui[t] vien[t] du pa·nier à lin·g[e]. El·l[e] sou·lè·v[e] les drap[s] : Pi·rou·e·tt[e] dor[t] au chau[d] a·vec troi[s] pe·ti[ts] cha·ton[s] ! Zo·é com·pren[d] pour·quoi son cha[t] se ca·chai[t].
+? Qui est Pirouette ? | le cha[t] de Zo·é | la sœur de Zo·é | le voi·sin | u·ne pou·pé[e]
+? Pourquoi Pirouette se cachait-elle ? | el·l[e] a·vai[t] des cha·ton[s] | el·l[e] a·vai[t] peur | el·l[e] a·vai[t] froi[d] | el·l[e] jou·ai[t]
+?? Quelle phrase dit d'où vient le bruit ? | 8
+? Dans « Il n'a pas vu le chat », « il », c'est qui ? | Paul | Zo·é | Pi·rou·e·tt[e] | un cha·ton
+## Du tê·tar[d] à la gre·nouill[e]
+La gre·nouill[e] vi[t] prè[s] des ma·r[es]. Au prin·tem[ps], el·l[e] pon[d] des œu[fs] dans l'eau. Des œu[fs] sor·t[ent] des tê·tar[ds]. Un tê·tar[d] a u·ne gro·ss[e] tê·t[e] et u·ne lon·gu[e] queu[e]. Il res·pi·r[e] dans l'eau, com·m[e] un poi·sson. Peu à peu, il lui pou·ss[e] des pa·tt[es]. Sa queu[e] de·vien[t] de plu[s] en plu[s] pe·ti·t[e]. A·prè[s] troi[s] moi[s], le tê·tar[d] est de·ve·nu u·ne pe·ti·t[e] gre·nouill[e]. El·l[e] peu[t] sor·tir de l'eau et sau·ter dans l'her·b[e].
+? Où la grenouille pond-elle ses œufs ? | dans l'eau | dans un ni[d] | sous la te·rr[e] | dans un ar·br[e]
+? Comment s'appelle le bébé de la grenouille ? | tê·tar[d] | pou·ssin | cha·ton | ca·ne·ton
+?? Quelle phrase dit comment le têtard respire ? | 5
+? Que perd le têtard en grandissant ? | sa queu[e] | ses pa·tt[es] | sa tê·t[e] | ses yeu[x]
+## La let·tr[e] de Ju·l[es]
+Cher Pa·pi, je sui[s] en cla·ss[e] de mer a·vec mon é·col[e]. I·ci, il fai[t] beau et le ven[t] sou·ffl[e] for[t]. Hi·er, nou[s] a·von[s] pê·ché des cra·b[es] dans les ro·cher[s]. J'en ai a·ttra·pé qua·tr[e] ! Nou[s] les a·von[s] re·mi[s] dans l'eau. Ce ma·tin, nou[s] a·von[s] fai[t] du char à voi·l[e] sur la pla·g[e]. J'ai eu un peu peur, mai[s] c'é·tai[t] su·per. Je ren·tr[e] sa·me·di. Gro[s] bi·sou[s], Ju·l[es].
+? À qui Jules écrit-il ? | à Pa·pi | à Ma·man | à son a·mi | à la maî·tre·ss[e]
+? Où est Jules ? | au bor[d] de la mer | à la mon·ta·gn[e] | à la mai·son | au zoo
+?? Quelle phrase dit ce que les enfants font des crabes ? | 5
+? Ce texte, c'est… | u·ne let·tr[e] | u·ne re·cett[e] | un do·cu·men·tai·r[e] | u·ne chan·son
+## Le hé·ri·sson
 Le hé·ri·sson est un pe·ti[t] a·ni·mal. Il a des pi·quan[ts] sur le do[s]. La nui[t], il cher·ch[e] des vers et des in·sec·t[es]. L'hi·ver, il dor[t] sous les feuill[es].
 ? Que mange le hérisson ? | des vers et des in·sec·t[es] | du pain | de l'her·b[e] | des fleur[s]
 ? Où dort le hérisson l'hiver ? | sous les feuill[es] | dans un li[t] | sur un mur | dans l'eau
 ? Dans le texte, « il », c'est qui ? | le hé·ri·sson | le ver | la nui[t] | l'in·sec·t[e]
+?? Quelle phrase dit où sont les piquants ? | 2
 ## La sa·la·d[e] de frui[ts]
 Pour fai·r[e] u·ne sa·la·d[e] de frui[ts], il fau[t] u·ne pomm[e], u·ne ba·nan[e] et u·ne o·ran·g[e]. D'a·bor[d], on la·v[e] la pomm[e]. En·sui·t[e], on cou·p[e] les frui[ts]. À la fin, on mé·lan·g[e] tou[t] dans un bol.
 ? Que fait-on en premier ? | on la·v[e] la pomm[e] | on cou·p[e] les frui[ts] | on mé·lan·g[e] tou[t] | on man·g[e]
@@ -562,11 +601,13 @@ Di·man·ch[e], Lo·la, Pa·pa et Ma·man von[t] pi·que-ni·quer dans la fo·r�
 ? Où va la famille ? | dans la fo·rê[t] | à la mer | au cir·qu[e] | à l'é·col[e]
 ? Qui porte le panier ? | Pa·pa | Lo·la | Ma·man | Ma·mi[e]
 ? Qui prend une fraise ? | é·cu·reuil | oi·seau | la·pin | sou·ri[s]
+?? Quelle phrase dit ce qu'il y a dans le panier ? | 3
 ## Le dra·gon en·rhu·mé
 Il é·tai[t] u·ne foi[s] un dra·gon qui a·vai[t] le r[h]u·m[e]. Quand il é·ter·nu·ai[t], il cra·chai[t] du feu. Les a·ni·mau[x] a·vai[ent] peur. U·ne pe·ti·t[e] fill[e] lui a ap·por·té du lai[t] chau[d] a·vec du miel. Le dra·gon l'a bu d'un cou[p]. Le len·de·main, il é·tai[t] gué·ri. Il a re·mer·cié la fill[e] a·vec un gran[d] sou·ri·r[e].
 ? Qu'a le dragon ? | le r[h]u·m[e] | soif | mal au ven·tr[e] | som·meil
 ? Qui aide le dragon ? | fill[e] | roi | ma·gi·cien | pom·pier
-? Que boit le dragon ? | du lai[t] chau[d] | de la soup[e] | du ju[s] | de l'eau`;
+? Que boit le dragon ? | du lai[t] chau[d] | de la soup[e] | du ju[s] | de l'eau
+?? Quelle phrase dit pourquoi les animaux ont peur ? | 2`;
 const FRW=new Map(FR_WORDS.map(w=>[w.p.toLowerCase(),w]));
 const wordOf=a=>FRW.get(plainW(a).toLowerCase());
 // a sentence ends after . ! ? (or after a closing » that follows them), when the next one starts with a capital or «
@@ -580,11 +621,17 @@ const hits=(ws,sw)=>ws.filter(w=>sw.some(x=>x.startsWith(w)&&x.length-w.length<=
 const FR_TEXTS=FR_TEXTS_SRC.split(/^## /m).filter(Boolean).map(b=>{const L=b.trim().split('\n'),title=L[0];
  const body=L.slice(1).filter(l=>!l.startsWith('?')).join(' ');
  const s=splitSent(body).map(x=>({w:x.split(' ').map(t=>({t})),p:plainW(x)}));
- const qs=L.filter(l=>l.startsWith('? ')).map(l=>{const [q,...a]=l.slice(2).split(' | ').map(x=>x.trim());const pic=a.every(wordOf);
+ // CON-64 (Glums 22/12, « retrouver la phrase du texte qui donne la réponse »): « ?? question | n » = she touches the
+ // sentence n of the text (from 1) that answers; nothing to read in the choices, the text is the choice
+ const qs=L.filter(l=>l.startsWith('? ')||l.startsWith('?? ')).map(l=>{if(l.startsWith('?? ')){const [q,n]=l.slice(3).split(' | ').map(x=>x.trim());
+   return{q,a:[],pic:false,fix:+n-1,find:true}}
+  const [q,...a]=l.slice(2).split(' | ').map(x=>x.trim());const pic=a.every(wordOf);
   // the sentence that holds the right answer: the one with the most of its words (-1 if none, then the answer is said)
   // (the words of the question count less: they say where to look, the answer says what to find)
   const want=pic?[plainW(a[0]).toLowerCase()]:cw(a[0]),asked=cw(q);let fix=-1,best=0;
   s.forEach((x,n)=>{const sw=cw(x.p),c=hits(want,sw)+.4*hits(asked,sw);if(c>best){best=c;fix=n}});
+  // « Ce texte, c'est… » (a recipe, a letter) is about the whole text: no sentence lights up
+  if(/^Ce texte/.test(q))fix=-1;
   return{q,a,pic,fix}});
  const k=Math.max(frSentStep(title),...s.map(x=>frSentStep(x.w.map(t=>t.t).join(' '))),
   ...qs.flatMap(Q=>Q.pic?[]:Q.a.map(frSentStep)));
@@ -832,7 +879,7 @@ const EN_SENT=`0|Sam is sad.|I tap the tin.|Dad and Pam sit.|I sit in a pit.|Tim
 8|The boy has a toy.|I can see a bird in the tree.|The girl has a pie.|My shirt is red.|A mouse is in my house.|The girl has a pink shirt.
 9|The snake is in the cake.|The boy has a toy kite.|I like to ride my bike.|Can you see the whale?`
  .split('\n').flatMap(l=>{const[k,...s]=l.split('|');return s.map(x=>({w:x.split(' ').map(t=>({t})),k:+k,p:x}))});
-const EN={code:'en-GB',steps:EN_STEPS,words:EN_WORDS,sp:' ',no:['texte','vocab','dictee','sons','ecoute','mots','flash','pinyin'],spell:x=>/^[a-z]+$/.test(x.w)&&x.w.length<=8,
+const EN={code:'en-GB',steps:EN_STEPS,words:EN_WORDS,sp:' ',no:['texte','vocab','dictee','sons','ecoute','mots','flash','pinyin','phrases'],spell:x=>/^[a-z]+$/.test(x.w)&&x.w.length<=8,
  word:x=>esc(x.w),tok:t=>esc(t.t),plain:t=>t,
  rels:k=>k>=6?['on','under']:['on'], // under needs er
  sent:(a,rel,b)=>`The ${a.w} is ${rel} the ${b.w}.`.split(' ').map(t=>({t})),
@@ -934,7 +981,7 @@ const ZH_SENT=`1|我 有 手|人 在 山 上|我 是 人|日 在 山 上|水 在
 // pinyin above a word while it is new: at its own step and the next one (Glums: « au début, puis masqué »)
 const ruby=(t,py,kw,k)=>py&&k-kw<=1?`<ruby>${esc(t)}<rt>${esc(py)}</rt></ruby>`:esc(t);
 // Glums 2026-12-21: putting a Chinese sentence back in order is too hard at her level, so not offered yet.
-const ZH={code:'zh-CN',steps:ZH_STEPS,words:ZH_WORDS,sp:'',han:1,no:['ordre','texte','ecrire','vocab','dictee','sons','ecoute','mots','flash'],
+const ZH={code:'zh-CN',steps:ZH_STEPS,words:ZH_WORDS,sp:'',han:1,no:['ordre','texte','ecrire','vocab','dictee','sons','ecoute','mots','flash','phrases'],
  word:(x,k)=>ruby(x.w,x.py,x.k,k),tok:(t,k)=>ruby(t.t,t.py,t.k,k),plain:t=>t,
  like:(a,b)=>(a.v&&a.v===b.v?3:0)+([...a.w].some(c=>b.w.includes(c))?2:0)+(a.w.length===b.w.length?1:0),
  rels:k=>k>=1?['on','under']:['on'],
@@ -976,6 +1023,7 @@ const EX=[
  {id:'ecoute',icon:'🎧',title:()=>tt('Écoute et comprends'),say:()=>tt('Écoute bien l’histoire ou la phrase, puis réponds.')},
  {id:'mots',icon:'🔎',title:()=>tt('Le sens des mots'),say:()=>tt('Lis la question, puis touche la bonne réponse.')},
  {id:'flash',icon:'⚡',title:()=>tt('Lecture éclair'),say:()=>tt('Le mot va disparaître très vite : lis-le, puis touche son image.')},
+ {id:'phrases',icon:'✍️',title:()=>tt('Écrire des phrases'),say:()=>tt('Écoute ou lis, puis écris ou touche la bonne réponse.')},
  {id:'pinyin',icon:'🎵',title:()=>tt('Le pinyin et les tons'),say:()=>tt('Écoute bien, puis touche le bon pinyin.')}];
 /* ---------- 4.120 (backlog CON-56, CON-57, CON-59, CON-60, CON-61, « pour atteindre 100 % du CP ») ----------
    Five more exercises, French only, all questions with choices: one generic kind of question (q.g) so each new
@@ -1025,12 +1073,54 @@ GQ.flash={first:(pk,k)=>wordsAt(pk,k).length>=4,make(pk,k){const pool=wordsAt(pk
   return{key:'w:'+x.p,Q:'Regarde bien le mot, il va disparaître !',say:'',stem:`<div class="lword lflash">${pk.word(x,k)}</div>`,flash:ms,fresh:x.k===k,
    opts:opts.map(o=>({h:pe(o.e),t:o.e,pic:1})),r,fix:fixW(x)}})}};
 // listening: she hears a sentence (an animal on or under a thing) or a whole little text, then answers
-GQ.ecoute={first:()=>true,make(pk){const out=[],L=lastOf(pk);
+/* ---------- CON-67 (Glums 22/12, oral without a microphone, in « Écoute et comprends ») ----------
+   After a story she heard: the right summary, or its steps put back in order (labels); an instruction in several
+   steps (touch the pictures in the right order); the right words for who she speaks to (a friend, the teacher). */
+const EC_STORY={
+ 'La cabane de Tom et Lili':['Deux enfants construisent une cabane, la pluie les mouille, puis Papi les aide à faire un toit.','Deux enfants construisent un bateau en bois et partent tout seuls sur la mer.','Papi construit une maison pour les oiseaux, puis il la peint en rouge.','Tom et Lili jouent sous la pluie toute la journée et rentrent malades.',
+  'Papi donne des planches.','Les enfants construisent la cabane.','La pluie mouille les enfants.','Papi aide à poser un toit.'],
+ 'Pirouette a disparu':['Zoé cherche son chat partout et le trouve dans le panier à linge, avec ses chatons.','Zoé perd son chien dans le jardin et le retrouve chez le voisin Paul.','Le chat de Zoé part dans la forêt et ne revient jamais à la maison.','Zoé va au magasin avec Paul et achète trois petits chatons.',
+  'Zoé ne trouve plus son chat.','Elle demande au voisin.','Elle entend un miaou.','Elle trouve le chat et ses chatons.'],
+ 'Le dragon enrhumé':['Un dragon enrhumé crache du feu, et une petite fille le soigne avec du lait chaud et du miel.','Un dragon affamé mange tous les animaux de la forêt, puis il s\'endort.','Une petite fille a peur du dragon et elle se cache chez le roi.','Un dragon boit du lait avec du miel et devient tout petit.',
+  'Le dragon a le rhume.','Il crache du feu quand il éternue.','Une fille lui apporte du lait chaud.','Le dragon est guéri et il remercie la fille.'],
+ 'Le pique-nique':['La famille pique-nique dans la forêt, et un écureuil vient prendre une fraise.','La famille va à la mer et fait un grand château de sable.','Lola perd le panier dans la forêt et pleure sous un chêne.','Un écureuil invite Lola à manger des fraises dans son arbre.',
+  'La famille va dans la forêt.','Lola étale la nappe.','Un écureuil descend de l\'arbre.','Il prend une fraise et remonte.'],
+ 'Le taxi de Papi':['Un tigre monte dans le taxi de Papi et joue du saxophone pendant le trajet.','Papi conduit un bus plein d\'enfants qui chantent jusqu\'au cirque.','Un tigre vole le taxi de Papi et part au cirque tout seul.','Papi joue du saxophone au cirque devant un tigre qui danse.',
+  'Un tigre monte dans le taxi.','Il demande d\'aller au cirque.','Il joue du saxophone.','Papi adore la musique.'],
+ 'La potion de la sorcière':['Une sorcière prépare une potion, la boit, et elle se change en lapin.','Une sorcière fait une soupe de carottes pour ses amis les crapauds.','Un lapin prépare une potion magique et se change en sorcière.','La sorcière change un crapaud en prince avec une plume.',
+  'La sorcière met une patte de crapaud.','Elle ajoute une plume et une carotte.','La potion fait des bulles.','La sorcière devient un lapin.'],
+ 'La chenille':['Une chenille mange une feuille, dort dans un cocon, puis devient un papillon.','Une chenille mange toute la citrouille de Mamie dans le jardin.','Un papillon s\'endort dans un cocon et devient une chenille.','Mamie plante une citrouille, puis elle attrape un papillon.',
+  'La chenille mange une feuille.','Elle dort dans un cocon.','Elle sort du cocon.','C\'est un papillon !'],
+ 'La médaille de Nina':['Nina court très vite à la course de l\'école et gagne une médaille.','Nina perd sa bouteille d\'eau pendant la course et elle pleure.','Papa fait la course avec une abeille et il gagne une médaille.','Nina arrive la dernière à la course, et elle est très triste.',
+  'C\'est le jour de la course.','Nina court vite.','Elle arrive la première.','Elle gagne une médaille.']};
+const EC_TALK=[
+ ['Tu veux sortir de la classe. Que dis-tu à la maîtresse ?','Madame, est-ce que je peux sortir, s\'il vous plaît ?','Hé, je sors !','Salut, je peux sortir ?'],
+ ['Tu dis bonjour au directeur de l\'école. Que dis-tu ?','Bonjour, monsieur le directeur.','Salut, ça va ?','Coucou !'],
+ ['Ton copain te prête son vélo. Que lui dis-tu ?','Merci, c\'est sympa !','Je vous remercie infiniment, monsieur.','Donne !'],
+ ['Tu demandes de l\'eau à la dame de la cantine. Que dis-tu ?','S\'il vous plaît, madame, je peux avoir de l\'eau ?','De l\'eau !','Hé, donne-moi de l\'eau !'],
+ ['Tu bouscules un monsieur dans la rue. Que dis-tu ?','Pardon, monsieur.','Pousse-toi !','Coucou !'],
+ ['Tu veux jouer avec ta copine. Que lui dis-tu ?','Tu viens jouer avec moi ?','Madame, voulez-vous jouer avec moi ?','Viens ici tout de suite !'],
+ ['Tu as cassé le crayon de ton voisin. Que lui dis-tu ?','Pardon, je l\'ai cassé sans faire exprès.','C\'est pas moi !','Bof, c\'est rien.'],
+ ['Le soir, tu quittes la maîtresse. Que dis-tu ?','Au revoir, madame, à demain !','Salut, à plus !','Bye bye !']];
+// the instructions in several steps: always the same ones (a recorded clip each), made from the first picture words
+const ecOrders=pk=>{const A=frWordsPic().filter(x=>x.g&&x.k<=12).slice().sort((a,b)=>a.p.localeCompare(b.p)),W=A.filter((_,j)=>j%Math.max(1,Math.floor(A.length/12))===0).slice(0,12),n=W.length,out=[];if(n<6)return out;
+ for(let j=0;j<16;j++){const a=W[j%n],b=W[(j*5+3)%n],c=W[(j*7+1)%n],three=j>=8&&c!==a&&c!==b;if(a===b)continue;const L=three?[a,b,c]:[a,b];
+  const say=three?`Touche ${frDet(a)}${a.p}, puis ${frDet(b)}${b.p}, et enfin ${frDet(c)}${c.p}.`:`Touche d'abord ${frDet(a)}${a.p}, puis ${frDet(b)}${b.p}.`;
+  const others=W.filter(x=>!L.includes(x)).slice(j%4,j%4+(three?2:3));out.push({L,say,o:[...L,...others]})}return out};
+const ecTile=t=>({x:{t,h:`<span class="lstp">${esc(t)}</span>`}});
+GQ.ecoute={first:()=>true,make(pk,k){const out=[],L=lastOf(pk),K=k==null?L:k;
  build(pk,'phrase-image',L).forEach(q=>{const s=sayOf(pk,q.s),r=q.opts.findIndex(o=>o.ok);
   out.push({key:'p:'+q.src.join('|'),Q:'Écoute bien, puis touche le bon dessin.',say:s,stem:'<div class="lbig lsm" aria-hidden="true">👂</div>',opts:q.opts.map(o=>({h:o.h,t:'',pic:1})),r,fix:{h:esc(s),say:s},sc:1})});
  (pk.texts||[]).forEach(t=>{const story=[plainW(t.title)+'.',...t.s.map(x=>x.p)].join(' ');t.qs.forEach((Q,qi)=>{const {opts,r}=gOpts(Q.a[0],Q.a.slice(1));
   out.push({key:'x:'+t.p+'|'+qi,Q:Q.q,say:story+' '+Q.q,stem:`<div class="lbig lsm" aria-hidden="true">🎧</div><p class="note">${esc(plainW(t.title))}</p>`,
    opts:opts.map(a=>Q.pic?{h:pe(wordOf(a).e),t:plainW(a),pic:1}:{h:esc(plainW(a)),t:plainW(a)}),r,fix:{h:esc(plainW(Q.a[0])),say:Q.fix>=0?t.s[Q.fix].p:plainW(Q.a[0])}})})});
+ // CON-67: the summary and the order of a story (from step 20: the choices are read), instructions in steps, the right words
+ (pk.texts||[]).forEach(t=>{const E=EC_STORY[t.p];if(!E||K<20)return;const story=[plainW(t.title)+'.',...t.s.map(x=>x.p)].join(' '),stem=`<div class="lbig lsm" aria-hidden="true">🎧</div><p class="note">${esc(plainW(t.title))}</p>`;
+  const {opts,r}=gOpts(E[0],E.slice(1,4));out.push({key:'rs:'+t.p,Q:'Quel est le bon résumé de l’histoire ?',say:story,stem,opts:opts.map(a=>({h:esc(a),t:a})),r,fix:{h:esc(E[0]),say:E[0]}});
+  const st=E.slice(4);out.push({key:'ro:'+t.p,Q:'Remets l’histoire dans l’ordre.',say:story,stem,tiles:1,again:0,w:st.map(x=>({t:x})),o:shuffle(st.map(ecTile)),opts:[],r:-1,fix:{h:st.map(esc).join('<br>'),say:st.join(' ')}})});
+ ecOrders(pk).forEach((x,j)=>out.push({key:'co:'+j,Q:'Écoute la consigne : touche les dessins dans le bon ordre.',say:x.say,stem:'<div class="lbig lsm" aria-hidden="true">👂</div>',tiles:1,again:0,
+  w:x.L.map(y=>({t:y.p})),o:shuffle(x.o.map(y=>({x:{t:y.p,h:pe(y.e)}}))),opts:[],r:-1,fix:{h:x.L.map(y=>pe(y.e)+' '+esc(y.p)).join(' → '),say:x.say}}));
+ if(K>=20)EC_TALK.forEach(([q,...a],j)=>{const {opts,r}=gOpts(a[0],a.slice(1));out.push({key:'ta:'+j,Q:q,say:q,stem:'<div class="lbig lsm" aria-hidden="true">💬</div>',opts:opts.map(x=>({h:esc(x),t:x})),r,fix:{h:esc(a[0]),say:a[0]}})});
  return shuffle(out)},sayAll:pk=>['Écoute bien, puis touche le bon dessin.',...(pk.texts||[]).map(t=>[plainW(t.title)+'.',...t.s.map(x=>x.p)].join(' '))]};
 // dictation: a syllable, a word with a silent letter (picture + voice), a short sentence; she picks the right spelling
 const SILENT={t:['d','s','x'],d:['t','s'],s:['t','x'],x:['s','t'],p:['t','s'],z:['s','t'],c:['t','s'],g:['d','t']};
@@ -1050,6 +1140,60 @@ GQ.dictee={first:(pk,k)=>wordsAt(pk,k).length>=6,make(pk,k){const out=[],W=words
   if(!bad||bad===x.p)return;const {opts,r}=gOpts(x.p,[miss,bad]);
   out.push({key:'dp:'+x.p,Q:'Écoute la phrase. Laquelle est bien écrite ?',say:x.p,stem:'<div class="lbig lsm" aria-hidden="true">👂</div>',opts:opts.map(o=>({h:esc(o),t:o})),r,fix:{h:esc(x.p),say:x.p},fresh:x.k===k})});
  return shuffle(out)},sayAll:()=>['Écoute la syllabe. Comment s’écrit-elle ?','Comment s’écrit ce mot ? Attention à la lettre muette !','Écoute la phrase. Laquelle est bien écrite ?']};
+/* ---------- CON-65 (Glums 22/12, « écrire » for 100 % of the CP): Écrire des phrases, French only ----------
+   She writes rather than picks: a heard sentence built with word labels (with two traps: a sound-alike word, a word
+   without its silent letter), and if she gets it wrong she may correct it herself once; where the spaces go; a new
+   word written like one she knows (lapin, sapin); a list continued on a model (un lit, des lits); a sentence turned
+   to the plural (Le chat mange. Les chats mangent.). */
+const PH_SAME={et:'est',est:'et',a:'à','à':'a',son:'sont',sont:'son',on:'ont',ont:'on',ou:'où','où':'ou',ces:'ses',ses:'ces',la:'là',ce:'se',se:'ce'};
+const phWords=x=>x.w.map(t=>plainW(t.t).replace(/[.!?,;:«»]/g,'')).filter(Boolean);
+const phPlural=w=>/(s|x|z|au|eu|al|ou)$/.test(w)?null:w+'s';
+// a word spelled another way that sounds the same (ain for in, eau for o, ss for s…): the traps of « like a word you know »
+const phLike=w=>{const out=new Set(),sub=(a,b)=>{const i=w.lastIndexOf(a);if(i>0)out.add(w.slice(0,i)+b+w.slice(i+a.length))};
+ sub('in','ain');sub('in','ein');sub('ain','in');sub('an','en');sub('en','an');sub('eau','o');sub('au','o');sub('o','au');sub('ss','s');sub('s','ss');
+ sub('qu','k');sub('c','k');sub('ph','f');sub('f','ph');sub('é','er');sub('er','é');sub('ille','iye');
+ if(/[td]$/.test(w))out.add(w.slice(0,-1));else if(/[aiou]$/.test(w))out.add(w+'t');out.add(w+'e');out.delete(w);
+ return[...out].filter(y=>!/[aeiouéè]{3}/.test(y)&&!/[ae]ein|[ae]ain/.test(y))};
+const PH_ANI=[['chat','m'],['chien','m'],['lapin','m'],['loup','m'],['rat','m'],['mouton','m'],['canard','m'],['cochon','m'],['poisson','m'],['lion','m'],
+ ['vache','f'],['poule','f'],['chèvre','f'],['tortue','f'],['girafe','f'],['grenouille','f']];
+const PH_VERB=['mange','joue','saute','nage','danse','chante','grimpe','galope'].map(v=>[v,v+'nt']);
+GQ.phrases={first:(pk,k)=>pk===FR&&k>=4,make(pk,k){const out=[];if(pk!==FR)return out;
+ const S=frSentences().filter(x=>x.k<=k&&phWords(x).length>=3&&phWords(x).length<=7),known=FR_KNOWN[Math.min(k,FR_KNOWN.length-1)];
+ S.forEach(x=>{const ws=phWords(x),say=sayOf(pk,x.w),fresh=x.k===k;
+  // 1. the dictation with word labels: the words of the sentence and two traps
+  const traps=[];ws.forEach(w=>{const s=PH_SAME[w.toLowerCase()];if(s&&!ws.includes(s))traps.push(s)});
+  x.w.forEach(t=>{const m=String(t.t).replace(/[.!?,;:]/g,'').match(/\[([a-z]+)\]$/);if(m&&m[1]!=='e'){const p=plainW(t.t).replace(/[.!?,;:]/g,'');traps.push(p.slice(0,-m[1].length))}});
+  const tr=[...new Set(shuffle(traps))].filter(t=>t&&!ws.includes(t)).slice(0,2);
+  if(tr.length)out.push({key:'dt:'+x.p,Q:'Écoute la phrase, puis écris-la avec les étiquettes.',say,stem:'<div class="lbig lsm" aria-hidden="true">👂</div>',
+   tiles:1,again:0,w:ws.map(t=>({t})),o:shuffle([...ws,...tr].map(t=>({x:{t}}))),opts:[],r:-1,fix:{h:esc(ws.join(' ')+'.'),say},fresh});
+  // 2. where the spaces go (read, and heard)
+  if(ws.length>=3){const glued=ws.join(''),v=new Set(),j=1+Math.floor(Math.random()*(ws.length-1));
+   v.add([...ws.slice(0,j-1),ws[j-1]+ws[j],...ws.slice(j+1)].join(' '));
+   const long=ws.findIndex(w=>w.length>=4);if(long>=0){const w=ws[long],c=2;v.add([...ws.slice(0,long),w.slice(0,c),w.slice(c),...ws.slice(long+1)].join(' '))}
+   const j2=Math.max(1,ws.length-1);v.add([...ws.slice(0,j2-1),ws[j2-1]+ws[j2],...ws.slice(j2+1)].join(' '));
+   if(ws.length>=4)v.add([ws[0]+ws[1],...ws.slice(2,-2),ws[ws.length-2]+ws[ws.length-1]].join(' '));
+   const right=ws.join(' '),o=[...v].filter(y=>y!==right&&y.replace(/ /g,'')===glued).slice(0,3);
+   if(o.length===3){const {opts,r}=gOpts(right,o);out.push({key:'sp:'+x.p,Q:'Où vont les espaces ? Touche la phrase bien écrite.',say,
+    stem:`<div class="lsent" style="word-break:break-all"><b>${esc(glued[0].toUpperCase()+glued.slice(1))}.</b></div>`,opts:opts.map(t=>({h:esc(t[0].toUpperCase()+t.slice(1))+'.',t})),r,fix:{h:esc(right)+'.',say},fresh})}}});
+ // 3. a new word written like a word she knows: same end, another start (lapin, sapin)
+ const W=wordsAt(pk,k).map(x=>({p:plainW(x.w),k:x.k})).filter(x=>/^[a-zéèêç]+$/.test(x.p)&&x.p.length>=3);
+ W.forEach(a=>W.forEach(b=>{if(a===b||a.p.length!==b.p.length)return;let n=0;while(n<a.p.length&&a.p[a.p.length-1-n]===b.p[b.p.length-1-n])n++;
+  if(n<a.p.length-2||n>=a.p.length||!VOW.includes(a.p[a.p.length-n]))return;
+  const o=shuffle(phLike(b.p)).filter(y=>y!==a.p&&!W.some(z=>z.p===y)).slice(0,3);if(o.length<3)return;const {opts,r}=gOpts(b.p,o);
+  out.push({key:'an:'+a.p+'|'+b.p,Q:`Tu sais écrire « ${a.p} ». Écoute le mot qui rime, et touche-le bien écrit.`,say:b.p,
+   stem:`<div class="lbig lsm"><b class="gw">${esc(a.p)}</b> 👂</div>`,opts:opts.map(t=>({h:`<b>${esc(t)}</b>`,t})),r,fix:{h:`${esc(a.p)} → <b>${esc(b.p)}</b>`,say:b.p},fresh:b.k===k})}));
+ // 4. a list on a model (from step 10: the s of the plural is read from there on)
+ if(k>=10){const N=wordsAt(pk,k).filter(x=>x.g&&/^[a-zéèêç]+$/.test(x.p)).map(x=>({p:plainW(x.w),g:x.g,k:x.k})).filter(x=>phPlural(x.p)&&x.p.length>=3);
+  N.forEach((x,n)=>{const m=N[(n+7)%N.length];if(!m||m===x)return;const un=y=>y.g==='f'?'une':'un',pl=phPlural(x.p);
+   const {opts,r}=gOpts(pl,[x.p,x.p+'x',x.p+'nt']);
+   out.push({key:'pl:'+x.p,Q:'Continue la liste comme le modèle.',say:'',stem:`<div class="lsent">${un(m)} ${esc(m.p)} → des ${esc(phPlural(m.p))}<br>${un(x)} ${esc(x.p)} → des …</div>`,
+    opts:opts.map(t=>({h:`<b>des ${esc(t)}</b>`,t})),r,fix:{h:`${un(x)} ${esc(x.p)} → des <b>${esc(pl)}</b>`,say:`${un(x)} ${x.p}, des ${pl}`},fresh:x.k===k})})}
+ // 5. a sentence turned to the plural (from step 14: ent read silent)
+ if(k>=14)PH_ANI.forEach(([a,g],n)=>{const [v,vs]=PH_VERB[n%PH_VERB.length],le=g==='f'?'La':'Le',from=`${le} ${a} ${v}.`,right=`Les ${a}s ${vs}.`;
+  const {opts,r}=gOpts(right,[`Les ${a}s ${v}.`,`Les ${a} ${vs}.`,`${le} ${a}s ${vs}.`]);
+  out.push({key:'tr:'+a,Q:`Écris la phrase au pluriel : il y a plusieurs ${a}s.`,say:'',stem:`<div class="lsent">${esc(from)}</div>`,
+   opts:opts.map(t=>({h:esc(t),t})),r,fix:{h:`${esc(from)} → <b>${esc(right)}</b>`,say:right},fresh:k===14})});
+ return shuffle(out)},sayAll:()=>['Écoute la phrase, puis écris-la avec les étiquettes.','Où vont les espaces ? Touche la phrase bien écrite.','Continue la liste comme le modèle.','Bravo, tu as corrigé ton erreur !']};
 // vocabulary (CON-60): opposites, words that mean nearly the same, everyday words, alphabetical order, a word with
 // two meanings (pictures), sayings
 const VOC2={contraire:`grand petit|chaud froid|jour nuit|ouvert fermé|plein vide|gentil méchant|rapide lent|haut bas|propre sale|lourd léger|mouillé sec|long court|dur mou|fort faible|triste joyeux|vieux jeune|monter descendre|entrer sortir|rire pleurer|allumer éteindre|gagner perdre|devant derrière|dedans dehors|avant après|toujours jamais|beaucoup peu|premier dernier|clair sombre`,
@@ -1158,7 +1302,8 @@ function spellQ(pk,t,order){const L=[...pk.plain(t.w).toLowerCase()],w=L.map(c=>
  const near=[...new Set(L.flatMap(c=>[...(LOOK[c]||'')]))].filter(c=>!L.includes(c)),extra=shuffle(near).slice(0,L.length<=4?2:3);
  return{t,w,o:shuffle([...L,...extra]).map(c=>({x:{t:c},i:-1}))}}
 // One question on a text: its answers in a shuffled order (or the order of a Test being resumed)
-function textQ(t,qi,order){const Q=t.qs[qi];return{tx:t,qi,Q,opts:order?order.map(i=>Q.a[i]):shuffle([...Q.a]),right:Q.a[0]}}
+function textQ(t,qi,order){const Q=t.qs[qi];if(Q.find)return{tx:t,qi,Q,opts:t.s.map((_,n)=>String(n)),right:String(Q.fix)};
+ return{tx:t,qi,Q,opts:order?order.map(i=>Q.a[i]):shuffle([...Q.a]),right:Q.a[0]}}
 const CSS=`.gbox{display:inline-flex;gap:6px}.gbox i{width:34px;height:34px;border:3px solid currentColor;border-radius:8px;opacity:.5}.gbox i.on{background:var(--accent);border-color:var(--accent);opacity:1}
 .gnum{font-family:var(--display);font-size:34px}.gsyl{font-family:var(--display);font-size:30px;letter-spacing:1px}.gpy{font-family:var(--read)}.gw{display:inline-block;border:2px solid var(--line);border-radius:8px;padding:0 6px;margin:2px}
 .lwords.gq .gc span{font-size:20px;line-height:1.25}.lflash{transition:opacity .15s}#lagain .lleft{font-size:15px;min-width:1.2em;display:inline-block}#lagain:disabled{opacity:.4}.lflash.gone{opacity:0}
@@ -1187,6 +1332,9 @@ const CSS=`.gbox{display:inline-flex;gap:6px}.gbox i{width:34px;height:34px;bord
 .llangs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 4px}
 .ltext{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:12px 18px 14px;width:min(900px,100%);margin:4px auto 10px;font-family:var(--display);font-weight:600;font-size:clamp(21px,4.6vw,30px);line-height:1.6;text-align:left}
 .ltext .lttl{text-align:center;font-weight:700;margin:0 0 4px;font-size:1.08em}.ltext .lts{border-radius:8px;transition:background .3s}
+.ltile .lstp{display:block;font-size:17px;line-height:1.25;white-space:normal;text-align:left;max-width:320px}.lbank .ltile .lwi,.lline .ltile .lwi{width:56px;height:56px;vertical-align:middle}
+.ltext.lfind button.lts{display:inline;font:inherit;color:inherit;text-align:left;line-height:inherit;border:0;border-radius:8px;padding:1px 3px;margin:1px 0;cursor:pointer;background:color-mix(in srgb,var(--accent) 9%,transparent);box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--accent) 45%,transparent);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ltext.lfind button.lts.ok{background:color-mix(in srgb,var(--ok) 30%,transparent)}.ltext.lfind button.lts.no{background:color-mix(in srgb,var(--bad) 28%,transparent)}.lhint{text-align:center;color:var(--muted);margin:6px 0 0}
 .ltext .lts.lhl{background:color-mix(in srgb,var(--ok) 24%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 24%,transparent)}
 .lq{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:clamp(20px,4.4vw,28px);text-align:center;margin:4px auto 12px;max-width:900px}
 .lbig.lsm{font-size:clamp(70px,18vw,110px);margin:0 0 6px}.lspell .ltile{min-width:56px;font-size:clamp(28px,7vw,40px);text-transform:none}.lline.lspell{gap:6px}
@@ -1230,7 +1378,10 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
  const top=q=>`${dots()}<div class="lconsigne"><span>${esc(exOfQ(q).say())}</span><button class="btn" id="lsay" aria-label="${esc(tt('Réécouter la consigne'))}">🔊</button></div>`;
  const draw=()=>{locked=false;const q=qs[i],id=q.id;let h='';
-  if(q.g)h=`${q.stem||''}<div class="lq"><span>${esc(q.Q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button>${q.flash?`<button class="btn" id="lagain" aria-label="${esc(tt('Revoir le mot'))}">👁️${test?` <b class="lleft">2</b>`:''}</button>`:''}</div>`+(q.opts.every(o=>o.pic)
+  if(q.g&&q.tiles)h=`${q.stem||''}<div class="lq"><span>${esc(q.Q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button></div>
+   <div class="lline" id="lline"></div><div class="lbank">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}">${o.x.h||esc(o.x.t)}</button>`).join('')}</div>
+   <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${tt('Retirer le dernier mot')}</button><button class="btn main big" id="lok" disabled>${tt('Valider ✓')}</button></div>`;
+  else if(q.g)h=`${q.stem||''}<div class="lq"><span>${esc(q.Q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button>${q.flash?`<button class="btn" id="lagain" aria-label="${esc(tt('Revoir le mot'))}">👁️${test?` <b class="lleft">2</b>`:''}</button>`:''}</div>`+(q.opts.every(o=>o.pic)
    ?`<div class="lpics${q.sc?' sc':''}">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${o.h}</button>`).join('')}</div>`
    :`<div class="lwords gq">${q.opts.map((o,j)=>`<button class="gc" data-j="${j}"><span>${o.h}</span></button>`).join('')}</div>`);
   else if(id==='mot-image')h=`<div class="lword">${pk.word(q.t,k)}</div><div class="lpics">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${pe(o.e)}</button>`).join('')}</div>`;
@@ -1242,8 +1393,8 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
    <div class="lline lspell" id="lline"></div><div class="lbank lspell">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}">${esc(o.x.t)}</button>`).join('')}</div>
    <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${tt('Retirer la dernière lettre')}</button><button class="btn main big" id="lok" disabled>${tt('Valider ✓')}</button></div>`;
   else if(id==='texte'){const T=q.tx;
-   h=`<div class="ltext" id="ltext"><p class="lttl">${pk.tok({t:T.title},k)}</p>${T.s.map((x,n)=>`<span class="lts" data-s="${n}">${sent(x.w)}</span>`).join(' ')}</div>
-   <div class="lq"><span>${esc(q.Q.q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button></div>`+(q.Q.pic
+   h=`<div class="ltext${q.Q.find?' lfind':''}" id="ltext"><p class="lttl">${pk.tok({t:T.title},k)}</p>${T.s.map((x,n)=>q.Q.find?`<button class="lts" data-s="${n}" data-j="${n}">${sent(x.w)}</button>`:`<span class="lts" data-s="${n}">${sent(x.w)}</span>`).join(' ')}</div>
+   <div class="lq"><span>${esc(q.Q.q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button></div>`+(q.Q.find?`<p class="lhint">${esc(tt('Touche la phrase du texte qui donne la réponse.'))}</p>`:q.Q.pic
     ?`<div class="lpics tx">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${pe(wordOf(o).e)}</button>`).join('')}</div>`
     :`<div class="lwords tx">${q.opts.map((o,j)=>`<button class="gc" data-j="${j}"><span>${pk.tok({t:o},k)}</span></button>`).join('')}</div>`)}
   else h=`<div class="lline" id="lline"></div><div class="lbank">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}">${tk(q.w)(o.x)}</button>`).join('')}</div>
@@ -1267,8 +1418,8 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   else if(id==='ecrire'){const sw=()=>speak(pk.plain(q.t.w),pk.code,.8);$('lhear').onclick=sw;setTimeout(()=>{if(alive&&qs[i]===q)sw()},250)}
   else if(!said.has(id)){said.add(id);setTimeout(()=>{if(alive)sayUI(say)},250)}
   t0=Date.now();
-  if(id==='ordre'||id==='ecrire')wireOrder(q,id==='ecrire');else view().querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>answer(+b.dataset.j,b))};
- function wireOrder(q,letters){const placed=[],line=$('lline'),need=letters?1:q.o.length,tile=o=>letters?esc(o.x.t):tk(q.w)(o.x);
+  if(id==='ordre'||id==='ecrire'||q.tiles)wireOrder(q,id==='ecrire');else view().querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>answer(+b.dataset.j,b))};
+ function wireOrder(q,letters){const placed=[],line=$('lline'),need=letters?1:q.tiles?q.w.length:q.o.length,tile=o=>letters?esc(o.x.t):o.x.h||tk(q.w)(o.x);
   const paint=()=>{const v=$('lok');if(v)v.disabled=placed.length<need;line.innerHTML=placed.map((j,n)=>`<button class="ltile" data-p="${n}">${tile(q.o[j])}</button>`).join('');
    view().querySelectorAll('.lbank .ltile').forEach(b=>b.classList.toggle('gone',placed.includes(+b.dataset.j)));
    line.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(locked)return;placed.splice(+b.dataset.p,1);paint()})};
@@ -1280,7 +1431,10 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   $('lundo').onclick=()=>{if(locked||!placed.length)return;placed.pop();paint()}}
  function answer(j,el,orderOk,orderTxt){if(locked)return;locked=true;const q=qs[i],id=q.id;ms+=Math.min(60000,Date.now()-t0);
   const isOk=n=>q.g?n===q.r:id==='phrase-image'?q.opts[n].ok:id==='texte'?q.opts[n]===q.right:q.opts[n]===q.t;
-  const byTiles=id==='ordre'||id==='ecrire',right=byTiles?!!orderOk:isOk(j);res[i]=right;if(right)ok++;beep(right);
+  const byTiles=id==='ordre'||id==='ecrire'||!!q.tiles,right=byTiles?!!orderOk:isOk(j);beep(right);
+  // CON-65: her own correction after a wrong answer (q.again 1) changes nothing to the score; she just sees she fixed it
+  if(q.again===1){if(right){$('fb').innerHTML=`<div class="say ok">${tt('Bravo, tu as corrigé ton erreur !')}</div>`;const at=i;setTimeout(()=>{if(alive&&i===at)next()},1600);return}q.again=2}
+  else{res[i]=right;if(right)ok++}
   if(!byTiles)view().querySelectorAll('[data-j]').forEach(b=>{const n=+b.dataset.j,good=isOk(n);
    if(n===j)b.classList.add(right?'ok':'no');if(!right&&good)b.classList.add('ok')});
   const d=view().querySelectorAll('.dot')[i];if(d)d.classList.add(right?'ok':'no');
@@ -1290,17 +1444,20 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   // 4.121.1 (P0, Glums 2026-12-22): a generic question (q.g) has no word q.t: reading q.t.w here stopped the answer,
   // the screen stayed on the right answer with no way on (Test and exercise alike)
   const toks=q.g?[]:id==='vocab'?q.fx:id==='ordre'?q.w:id==='phrase-image'?q.s:id==='texte'?(fs?fs.w:[{t:q.right}]):[{t:q.t.w,py:q.t.py,k:k}];
-  const fixHTML=q.g?q.fix.h:id==='texte'?(q.Q.pic?pe(wordOf(q.right).e)+' ':'')+pk.tok({t:q.right},k):(id==='vocab'?pe(q.t.e)+' ':'')+toks.map(t=>pk.tok(Object.assign({},t,{k}),k)).join(pk.sp),fixSay=q.g?q.fix.say:plainOf(toks);
+  const fixHTML=q.g?q.fix.h:id==='texte'&&q.Q.find?fs.w.map(t=>pk.tok(Object.assign({},t,{k}),k)).join(pk.sp):id==='texte'?(q.Q.pic?pe(wordOf(q.right).e)+' ':'')+pk.tok({t:q.right},k):(id==='vocab'?pe(q.t.e)+' ':'')+toks.map(t=>pk.tok(Object.assign({},t,{k}),k)).join(pk.sp),fixSay=q.g?q.fix.say:plainOf(toks);
   if(fs&&!right){const el=view().querySelector(`#ltext [data-s="${q.Q.fix}"]`);if(el)el.classList.add('lhl')}
   if(test){if(right)battleHit();else battleMiss(lang+'|'+id);if(R)runTick(R,i+1,ok,res.map(x=>x?'1':'0').join(''),ms/1000)}
-  if(!right&&typeof logError==='function'&&q.g)logError('lecture',exOfQ(q).title(),[].concat(q.say||q.Q).join(' '),q.opts[j].t,q.opts[q.r].t,test);
-  else if(!right&&typeof logError==='function'){const you=byTiles?orderTxt:id==='phrase-image'?'':id==='vocab'?pk.plain(q.opts[j].w):id==='texte'?pk.plain(q.opts[j]):id==='image-mot'?pk.plain(q.opts[j].w):q.opts[j].e;
-   logError('lecture',exOfQ(q).title()+(pk!==FR?' · '+pk.code:''),id==='texte'?q.tx.p+' : '+q.Q.q:id==='vocab'?q.Q+' ('+q.opts.map(o=>pk.plain(o.w)).join(', ')+')':id==='image-mot'||id==='ecrire'?q.t.e:id==='mot-image'?pk.plain(q.t.w):fixSay,you,id==='texte'?pk.plain(q.right):fixSay,test)}
+  if(!right&&typeof logError==='function'&&q.g&&q.again!==2)logError('lecture',exOfQ(q).title(),[].concat(q.say||q.Q).join(' '),q.tiles?orderTxt:q.opts[j].t,q.tiles?q.w.map(t=>t.t).join(' '):q.opts[q.r].t,test);
+  else if(!right&&typeof logError==='function'){const you=byTiles?orderTxt:id==='phrase-image'?'':id==='vocab'?pk.plain(q.opts[j].w):id==='texte'?(q.Q.find?(q.tx.s[j]||{}).p:pk.plain(q.opts[j])):id==='image-mot'?pk.plain(q.opts[j].w):q.opts[j].e;
+   logError('lecture',exOfQ(q).title()+(pk!==FR?' · '+pk.code:''),id==='texte'?q.tx.p+' : '+q.Q.q:id==='vocab'?q.Q+' ('+q.opts.map(o=>pk.plain(o.w)).join(', ')+')':id==='image-mot'||id==='ecrire'?q.t.e:id==='mot-image'?pk.plain(q.t.w):fixSay,you,id==='texte'?(q.Q.find?fs.p:pk.plain(q.right)):fixSay,test)}
   if(right){$('fb').innerHTML=`<div class="say ok">${tt('Bravo !')}</div>`;const at=i;
    setTimeout(()=>{if(alive&&i===at){if(test&&typeof battle!=='undefined'&&battle&&battle.dead)finish();else next()}},byTiles?1500:1100);return}
   $('fb').innerHTML=`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div><div class="lfix ${pk.han?'lhan':''}">${fixHTML}</div></div><button class="btn main big" id="nx">${i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
   const sayFix=()=>alive?speak(fixSay,pk.code,.8):null;
-  if(typeof fixWait==='function')fixWait($('nx'),sayFix);else setTimeout(sayFix,450);$('nx').onclick=next;if(typeof fixCard==='function')fixCard('lecture');else $('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}
+  if(typeof fixWait==='function')fixWait($('nx'),sayFix);else setTimeout(sayFix,450);$('nx').onclick=next;if(typeof fixCard==='function')fixCard('lecture');else $('fb').scrollIntoView({block:'nearest',behavior:'smooth'})
+  // CON-65: after a wrong dictation with labels, she may write the sentence again herself (not scored)
+  if(q.tiles&&!test&&!q.again&&$('nx')){$('nx').insertAdjacentHTML('beforebegin',`<button class="btn big" id="lretry">✏️ ${esc(tt('Je corrige'))}</button>`);
+   $('lretry').onclick=()=>{if(typeof hush==='function')hush();q.again=1;draw()}}}
  function next(){if(typeof hush==='function')hush();i++;if(i<qs.length)draw();else finish()}
  function finish(){const n=res.filter(x=>x!=null).length,secs=Math.round(ms/1000);
   if(typeof sessionDone==='function')sessionDone('lecture',test,n,ok,secs,lang);
