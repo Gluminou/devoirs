@@ -2309,6 +2309,8 @@ window.I18N={
   "Choisis ton œuf !":"Choose your egg!",
   "Choisis ton œuf ! Un petit compagnon est caché dedans.":"Choose your egg! A little friend is hiding inside.",
   "Œuf {n}":"Egg {n}",
+ // PAR-33 explications au bon moment
+  "Ce monstre s'est endormi ! Fais les exercices de la liste pour le réveiller, puis combats-le encore.":"This monster has fallen asleep! Do the exercises on the list to wake it up, then fight it again.",
  },
  zh:{
  "Je suis plus grand que {n}.":"我比{n}大。",
@@ -4588,6 +4590,8 @@ window.I18N={
   "Choisis ton œuf !":"选一个蛋吧！",
   "Choisis ton œuf ! Un petit compagnon est caché dedans.":"选一个蛋吧！里面藏着一个小伙伴。",
   "Œuf {n}":"第{n}个蛋",
+ // PAR-33 explications au bon moment
+  "Ce monstre s'est endormi ! Fais les exercices de la liste pour le réveiller, puis combats-le encore.":"这个怪兽睡着了！做完列表里的练习把它叫醒，然后再和它战斗。",
  }
 };
 // Place names by geo.js id (4.82): [name, with its article, « of » form, plural verb (1), capital]. French comes from
