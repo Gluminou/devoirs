@@ -1,8 +1,8 @@
 {
-  "v": "202612220513",
-  "version": "4.122.0",
+  "v": "202612220519",
+  "version": "4.122.1",
   "date": "2026-12-22",
   "notes": [
-    "Enveloppe des stickers, niveaux des mini-jeux, icônes de l'accueil sans délai, zoom bloqué, couleurs de Mon personnage sans délai, forme des familiers, personnage du coin qui ne cache plus les touches"
+    "Correctif : les voix raccourcies (syllabes, nombres de la Dictée) retrouvent leur en-tête et se rechargent sur l'iPad"
   ]
 }
