@@ -168,12 +168,20 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
  const dips=win&&b?diplomaWin(cat,lang,L):[]; // 4.105 (JEU-04): the grand boss of a class gives its diploma, after the unlock
  testDone(cat,ok,n,lang,L,win,pauses);track('test_fin',{c:cat,l:lang,n:L,r:win?'gagne':'fui',ok,q:n,p:pauses,z:!!cd});sfx(win?'victory':'flee');mascot(win?'party':'wave');const wearIt=first&&rw&&(rw.kind==='item'||rw.kind==='shoes'||rw.kind==='robe');if(rw)setTimeout(()=>{window._afterReveal=()=>{const g=$('endgear');if(g){g.style.visibility='';g.classList.add('go');endParty()}if(wearIt)setTimeout(()=>{guideTip(G_SAY.wear,'#twear','point');firstTipRoom('#twear')},900);if(dips.length)setTimeout(()=>diplomaReveal(dips),400)};gearReveal(cat,after)},900);else if(dips.length)setTimeout(()=>diplomaReveal(dips),900);else if(win)setTimeout(endParty,600); // the unlock card under the victory waits for the reveal, so it is not seen twice
  // Backlog JEU-13 (Glums 2026-12-21): a victory puts what she won forward, BIG: her character wearing it next to the
-// prize in a halo, and a party on screen (endParty); a defeat stays fun and kind: the monster wiggles, runs off with a
-// puff of dust and peeks back, she sees what she did well (the life points she took, her right answers), never a reproach.
+// prize in a halo, and a party on screen (endParty); a defeat stays fun and kind, never a reproach.
+// Backlog JEU-41/42 (Glums 22/12: « pas fun du tout et pas dans la DA », « une fois l'animation terminée il revient »):
+// a little stage like the fight's, her character waving, the monster big, teasing, then dashing off in a cloud of dust
+// and footprints, and it STAYS gone; its life bar drains to what is left (what she took, in the fight's own colours);
+// Gribouille cheers in his bubble (not read aloud: the sentence has no recorded clip). No emoji, no stars row.
  const dmg=b&&b.max?Math.max(0,b.max-b.hp):0;
  view().innerHTML=`<div class="party end${win?' win':' lose'}">${win?`<div class="ko-mon">${monsterSVG(L,cat,lang)}</div><h2 class="endtitle">${tt('Victoire !')}</h2><p>${tt('Tu as battu {name}, le monstre du niveau {L}.',{name:esc(monsterName(L,cat,lang)),L})}</p>`
-   :`<div class="fleebox"><div class="flee-mon">${monsterSVG(L,cat,lang)}</div><span class="dust" aria-hidden="true">💨</span></div><h2>${tt("Il s'est enfui !")}</h2>
-   <p class="goodjob">${ok?`<span class="stars" aria-hidden="true">${'⭐'.repeat(Math.min(ok,15))}</span>${pl(ok,tt('{ok} bonne réponse : bien joué !',{ok}),tt('{ok} bonnes réponses : bien joué !',{ok}))}`:tt('Tu as essayé, et ça compte !')}${dmg?`<br>${tt('Tu lui as enlevé {d} points de vie sur {max} !',{d:dmg,max:b.max})}`:''}</p><p>${cd?` ${cd.ex.length>1?tt('Il va faire la sieste. Pour le réveiller, réussis ces exercices, puis tu pourras le combattre :'):tt('Il va faire la sieste. Pour le réveiller, réussis cet exercice, puis tu pourras le combattre :')}</p>${cdList(cat,cd)}`:` ${tt("Il reviendra au prochain test : tu vas l'avoir !")}</p>`}`}
+   :`<div class="lostage" aria-hidden="true"><div class="lome mascot m-wave">${avatarSVG(cat)}</div><div class="lomon"><div class="lomon-in">${monsterSVG(L,cat,lang)}</div></div>
+    <svg class="lodust" viewBox="0 0 140 80"><circle cx="34" cy="52" r="22"/><circle cx="62" cy="40" r="28"/><circle cx="96" cy="50" r="24"/><circle cx="118" cy="60" r="16"/><circle cx="16" cy="64" r="12"/></svg>
+    <i class="losp s1"></i><i class="losp s2"></i><i class="losp s3"></i><i class="lostep t1"></i><i class="lostep t2"></i><i class="lostep t3"></i></div>
+   <h2 class="lotitle">${tt("Il s'est enfui !")}</h2>
+   ${dmg?`<div class="lohp"><div class="hp"><i style="--to:${Math.round(100*b.hp/b.max)}%"></i><span>${b.hp} / ${b.max}</span></div><p>${tt('Tu lui as enlevé {d} points de vie sur {max} !',{d:dmg,max:b.max})}</p></div>`:''}
+   <p class="goodjob">${ok?pl(ok,tt('{ok} bonne réponse : bien joué !',{ok}),tt('{ok} bonnes réponses : bien joué !',{ok})):tt('Tu as essayé, et ça compte !')}</p>
+   <div class="loguide">${guideHTML(cd?(cd.ex.length>1?tt('Il va faire la sieste. Pour le réveiller, réussis ces exercices, puis tu pourras le combattre :'):tt('Il va faire la sieste. Pour le réveiller, réussis cet exercice, puis tu pourras le combattre :')):tt("Il reviendra au prochain test : tu vas l'avoir !"),'cheer')}</div>${cd?cdList(cat,cd):''}`}
   <div class="score">${ofN(ok,n)}</div>
   ${allWon?allWonHTML(cat):''}
   ${rw?`<div class="gearbig" id="endgear" style="visibility:hidden"><div class="gbme mascot m-party">${avatarSVG(cat,after)}</div><div class="gbprize"><div class="gbhalo"><div class="gbpic">${prizePic(cat,rw)}</div></div><b>${esc(rw.title)}</b><span>${esc(cap(rw.name))}</span></div></div>`:''}
