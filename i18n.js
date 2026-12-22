@@ -1812,7 +1812,9 @@ window.I18N={
  "Oui, retirer":"Yes, remove",
  "Ajouter un enfant":"Add a child",
  "Retrait en cours…":"Removing…",
- "Sauvegarde impossible, rien n'a été retiré : {m}":"Backup failed, nothing was removed: {m}"
+ "Sauvegarde impossible, rien n'a été retiré : {m}":"Backup failed, nothing was removed: {m}",
+  "Des statistiques anonymes d'usage (écrans ouverts, combats, réponses justes ou fausses, déblocages, erreurs de l'app) sont notées sur cet appareil et envoyées à notre propre petit serveur, pour améliorer l'app pendant la bêta. Aucun prénom, nom de personnage, texte tapé ni voix n'y figure. Le bouton ci-dessous arrête l'envoi.":"Anonymous usage statistics (screens opened, fights, right or wrong answers, unlocks, app errors) are noted on this device and sent to our own small server, to improve the app during the beta. No first name, character name, typed text or voice is included. The button below stops sending.",
+  "{n} en attente d'envoi.":"{n} waiting to be sent."
  },
  zh:{
   "La langue de l'app":"应用语言",
@@ -3595,7 +3597,9 @@ window.I18N={
   "Oui, retirer":"是的，移除",
   "Ajouter un enfant":"添加孩子",
   "Retrait en cours…":"正在移除…",
-  "Sauvegarde impossible, rien n'a été retiré : {m}":"无法备份，什么都没有移除：{m}"
+  "Sauvegarde impossible, rien n'a été retiré : {m}":"无法备份，什么都没有移除：{m}",
+  "Des statistiques anonymes d'usage (écrans ouverts, combats, réponses justes ou fausses, déblocages, erreurs de l'app) sont notées sur cet appareil et envoyées à notre propre petit serveur, pour améliorer l'app pendant la bêta. Aucun prénom, nom de personnage, texte tapé ni voix n'y figure. Le bouton ci-dessous arrête l'envoi.":"本设备会记录匿名使用统计（打开的页面、战斗、答对答错、解锁、应用错误），并发送到我们自己的小服务器，用于在测试期间改进应用。其中没有名字、角色名、输入的文字或声音。下面的按钮可以停止发送。",
+  "{n} en attente d'envoi.":"{n}条等待发送。"
  }
 };
 // Place names by geo.js id (4.82): [name, with its article, « of » form, plural verb (1), capital]. French comes from

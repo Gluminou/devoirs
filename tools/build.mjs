@@ -15,6 +15,9 @@
 //                                  sont sautées, la page Admin (et son lien du pied de page) n'existe donc pas.
 //                                  Sans --vente, elles sont incluses comme un @@include. La vérification automatique
 //                                  compare avec la version de la famille : une version vente publiée ici la fait échouer.
+//   node tools/build.mjs --vente --stats https://…   en plus, l'adresse du serveur des statistiques de la bêta (BIZ-05,
+//                                  serveur-stats/LISEZMOI.md) : sans elle, et toujours dans la version de la famille,
+//                                  l'app n'envoie rien (TRK_URL vide dans src/js/29-stats-beta.js).
 //
 // On ne modifie jamais index.html à la main : on modifie src/, puis on lance node tools/build.mjs.
 // En cas de conflit git sur index.html, on garde n'importe quelle version et on relance la fabrication.
@@ -26,6 +29,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(root, 'src');
 const fail = m => { console.error('build: ' + m); process.exit(1); };
 const VENTE = process.argv.includes('--vente');
+const STATS = process.argv.includes('--stats') ? process.argv[process.argv.indexOf('--stats') + 1] || '' : '';
+if (STATS && (!VENTE || !/^https:\/\/[\w.-]+(\/[\w./-]*)?$/.test(STATS))) fail('--stats attend une adresse https://… et ne va qu\'avec --vente.');
 
 const lines = readFileSync(join(src, 'index.html'), 'utf8').split('\n');
 const used = new Set();
@@ -45,6 +50,10 @@ lines.forEach((line, i) => {
   out += body.slice(0, -1) + (i < lines.length - 1 ? '\n' : '');
 });
 
+if (STATS) {
+  if (!out.includes("var TRK_URL='';")) fail("--stats : la ligne « var TRK_URL=''; » est introuvable (src/js/29-stats-beta.js).");
+  out = out.replace("var TRK_URL='';", `var TRK_URL=${JSON.stringify(STATS)};`);
+}
 const target = join(root, 'index.html');
 if (process.argv.includes('--check')) {
   const now = existsSync(target) ? readFileSync(target, 'utf8') : '';
