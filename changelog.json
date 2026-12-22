@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.127.1",
+    "date": "2026-12-22",
+    "notes": [
+      "Les nouvelles voix (Orthographe, reprise d'un combat) sont bien utilisées sur l'iPad"
+    ]
+  },
+  {
     "version": "4.127.0",
     "date": "2026-12-22",
     "notes": [
