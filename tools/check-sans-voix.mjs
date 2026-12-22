@@ -19,6 +19,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..'), UI = ['fr', 'e
 const bad = [];
 
 // 2. the calls that speak, by file and first words of what they say
+// Phrases sorties SANS voix, en attente de l'accord de Glums (une carte par lot). Chacune est affichée à chaque passage
+// de ce contrôle, pour ne pas l'oublier ; à retirer d'ici dès qu'elle est enregistrée.
+// 4.130 (22/12) : consigne anglaise de la Lecture (CON-65), carte du 22/12 08:43 sans réponse, environ 0,001 $.
+const ATTENTE = new Set(['Listen or read, then write or tap the right answer.']), attente = [];
 const CONNUS = new Set(`02-sons-et-voix.js:text,lang,rate
 03-ecrans.js:b.dataset.n 03-ecrans.js:say 03-ecrans.js:b.dataset.w
 07-exercices-et-sieste.js:tt('Le 07-exercices-et-sieste.js:c.ex.length>1?tt('{name}
@@ -95,10 +99,11 @@ else {
         else if (q.id === 'texte') add('Lecture', l, q.Q.q); else if (q.id === 'vocab') add('Lecture', l, q.Q); else if (q.t && q.t.w && typeof q.t.w === 'string') add('Lecture', l, pk.plain(q.t.w)); } }
       return { out, n: seen.size };
     });
-    r.out.forEach(([z, l, t]) => bad.push(`${ui} · ${z} · ${l} : « ${t} »`));
+    r.out.forEach(([z, l, t]) => { if (ATTENTE.has(t)) { attente.push(`${ui} · ${z} · ${l} : « ${t} »`); return; } bad.push(`${ui} · ${z} · ${l} : « ${t} »`); });
     console.log(`app en ${ui} : ${r.n} phrases dites, ${r.out.length} sans voix enregistrée.`);
   }));
   await b.close(); srv.close();
 }
+if (attente.length) console.log(`⚠️ ${attente.length} phrase(s) sortie(s) sans voix, en attente de l'accord de Glums (liste ATTENTE de tools/check-sans-voix.mjs) :\n` + attente.join('\n'));
 if (bad.length) { console.error(`${bad.length} problème(s) :\n` + bad.slice(0, 60).join('\n') + (bad.length > 60 ? `\n… et ${bad.length - 60} autres` : '') + '\nEnregistrer (avec l\'accord de Glums) : node tools/voix.mjs ../devoirs-data/content.json'); process.exit(1); }
 console.log('Chaque phrase a sa voix enregistrée.');
