@@ -143,7 +143,8 @@ if (!only || only === 'tests') {
   const cats = await p.evaluate(() => (C.sections || []).filter(c => c !== 'maths' && c !== 'lecture'));
   for (const c of cats) {
     if (c === 'dictee') { for (const l of await p.evaluate(() => (C.dictee || {}).langs || [])) { await fight('#dictee/test/' + l, `Test de dictée ${l}`); played.push('test dictee ' + l); } continue; }
-    await set({ ['devoirs.lvl.' + c]: 3 }); await fight(`#${c}/test`, `Test de ${c}`); played.push('test ' + c);
+    // CON-71: Histoire starts in CE1 (hidden for a CP profile), so its Test is played by a CE1 child
+    await set({ ['devoirs.lvl.' + c]: 3, ...(c === 'histoire' ? { 'devoirs.grade': 'CE1' } : {}) }); await fight(`#${c}/test`, `Test de ${c}`); played.push('test ' + c);
   }
 }
 
