@@ -13,6 +13,9 @@ function petPicks(pform){const mine=myPets(),cur=myPet(),l=[];
   l.push({own:m?1:0,n,h:m?(m.grew&&pform?'<div class="pcell">':'')+`<button class="pick" data-pet="${c}:${i}" aria-pressed="${!!cur&&cur.cat===c&&cur.i===i}"><span class="pimg">${petPicture(c,i,m.stage)}</span><b>${esc(p.short)}</b><small>${CATS[c].icon} ${m.grew?tt('a grandi !'):esc(CATS[c].name)}</small></button>`+(m.grew&&pform?`<div class="pform" role="group" aria-label="${esc(p.short)}"><button data-pf="${c}:${i}:1" aria-pressed="${m.stage<2}">${tt('Petit')}</button><button data-pf="${c}:${i}:0" aria-pressed="${m.stage>1}">${tt('Grand')}</button></div></div>`:'')
    :nx?`<button class="pick locked next" data-go="#${c}/test" aria-label="${tt('Combattre pour le gagner')}"><span class="pimg">${petPicture(c,i,1)}${lockBadge(1)}</span><b>???</b><small>${CATS[c].icon} ${tt('monstre {n}',{n})}</small></button>`
    :`<div class="pick locked"><span class="pimg">${petPicture(c,i,1)}${lockBadge(0)}</span><b>???</b><small>${CATS[c].icon} ${tt('monstre {n}',{n})}</small></div>`})}));
+ // PAR-26: the familiar of her first egg comes first, with its own little egg instead of a subject
+ const bm=mine.find(x=>x.cat==='bonus');if(bm){const p=PET_BONUS[bm.i];
+  l.unshift({own:1,n:0,h:(bm.grew&&pform?'<div class="pcell">':'')+`<button class="pick" data-pet="bonus:${bm.i}" aria-pressed="${!!cur&&cur.cat==='bonus'&&cur.i===bm.i}"><span class="pimg">${petPicture('bonus',bm.i,bm.stage)}</span><b>${esc(p.short)}</b><small>🥚 ${bm.grew?tt('a grandi !'):tt('Mon premier œuf')}</small></button>`+(bm.grew&&pform?`<div class="pform" role="group" aria-label="${esc(p.short)}"><button data-pf="bonus:${bm.i}:1" aria-pressed="${bm.stage<2}">${tt('Petit')}</button><button data-pf="bonus:${bm.i}:0" aria-pressed="${bm.stage>1}">${tt('Grand')}</button></div></div>`:'')})}
  return `<button class="pick" data-pet="" aria-pressed="${!cur}"><span class="pimg"><span class="none">—</span></span><b>${tt('Aucun')}</b><small>&nbsp;</small></button>`+orderPicks(l)}
 function themePicks(){const cur=themeRef(),l=[];
  pickCats().filter(c=>THEMES[c]).forEach(c=>THEMES[c].forEach((t,i)=>{const own=gearState(c).themes.includes(i),n=atWin('T'+i,c),nx=!own&&n===wins(c)+1;
@@ -51,7 +54,7 @@ function persoScreen(){header(heroName()||tt('Mon personnage'),'#');let a=avatar
 /* ---------- Mes familiers, Mes thèmes, Mon bestiaire (home tiles since 4.40, Glums): what she has, and what is still
    to win under a padlock (open for what her next victory brings: a tap goes to that fight) ---------- */
 function petsScreen(){header(tt('Mes familiers'),'#');
- const draw=()=>{const n=myPets().length,all=pickCats().reduce((t,c)=>t+(PETS[c]||[]).length,0);
+ const draw=()=>{const n=myPets().length,all=pickCats().reduce((t,c)=>t+(PETS[c]||[]).length,0)+(petBonus()?1:0);
   view().innerHTML=`<div class="pagehero"><div class="mascot m-idle" id="bigme">${avatarSVG('')}</div></div>
    <p class="pageline">${n?(n>1?tt("{n} familiers sur {all} · touche-en un pour qu'il t'accompagne",{n,all}):tt("{n} familier sur {all} · touche-en un pour qu'il t'accompagne",{n,all})):tt('Bats des monstres pour gagner ton premier familier !')}</p>
    <div class="picks full">${petPicks(true)}</div>`;
@@ -132,5 +135,11 @@ function wardrobeScreen(){header(tt('Ma garde-robe'),'#');
   };
  draw();
  // 4.104 (PAR-01): coming from the present of the first launch, the thing she has just won glows, in view
- if(window._wrdNew){const b=view().querySelector(`[data-w="${CSS.escape(window._wrdNew)}"]`);window._wrdNew=null;if(b){b.classList.add('fresh');setTimeout(()=>b.scrollIntoView({behavior:'smooth',block:'center'}),300)}}}
+ if(window._wrdNew){const b=view().querySelector(`[data-w="${CSS.escape(window._wrdNew)}"]`);window._wrdNew=null;if(b){b.classList.add('fresh');setTimeout(()=>b.scrollIntoView({behavior:'smooth',block:'center'}),300);wearTipMaybe(b)}}}
 
+
+// PAR-32 (Glums 22/12): after « Je le mets ! », Gribouille shows the new thing in the wardrobe, on a first-launch profile
+function wearTipMaybe(b){const x=store.get('devoirs.ftue',null);if(!x||!x.place||typeof guideTip!=='function')return;
+ const seen=store.get('devoirs.guide',null)||[];if(seen.includes('wear'))return;store.set('devoirs.guide',[...seen,'wear']);
+ setTimeout(()=>{if(b.isConnected&&location.hash==='#garderobe')guideTip(wearSay(),'.wpick.fresh','point')},700)}
+function wearSay(){return tt('Le voici ! Touche-le pour le mettre.')}

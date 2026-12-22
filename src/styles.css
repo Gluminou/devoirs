@@ -1471,8 +1471,33 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fpickw .pickmore{justify-content:center;margin-top:14px}
 .fpickw .pickrest{margin-top:14px}
 
+/* PAR-25: the tutorial fight: the egg waits beside the monster, Gribouille explains each gesture above the question */
+.tutoarena .foe{position:relative}
+.tuegg{position:absolute;right:-8%;bottom:2%;width:clamp(38px,9vw,62px);filter:drop-shadow(0 3px 2px rgba(0,0,0,.2))}
+.tuegg svg{width:100%;height:auto;display:block}
+.tuegg.wobble{animation:tuwob .5s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes tuwob{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+.tutip{display:flex;justify-content:center;margin:2px auto 6px;max-width:640px}
+.tutip .guide .gimg{width:clamp(56px,12vw,84px)}
+.tutoend{margin:8px auto}
+@media (prefers-reduced-motion:reduce){.tuegg.wobble{animation:none}}
 /* PAR-36: the first adventure, Espace parents */
 .pfirst{margin-bottom:10px}.pfirst .pdig small{display:block;margin-top:4px}
+/* PAR-27: three eggs, the child picks one */
+.eggpick{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;background:radial-gradient(circle at 50% 45%,#3B2A6E,#1B1338);animation:eggin .3s ease-out}
+@keyframes eggin{from{opacity:0}}
+@keyframes eggshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+.eggpick.out{opacity:0;transition:opacity .3s}
+.eggpick .epg{width:min(720px,100%)}.eggpick .gbub{flex:1}
+.eggs{display:flex;gap:clamp(12px,4vw,40px);justify-content:center;align-items:flex-end;width:min(760px,100%)}
+.eggb{background:none;border:0;padding:0;flex:1 1 0;max-width:200px;cursor:pointer;filter:drop-shadow(0 8px 0 rgba(0,0,0,.25));transition:opacity .35s,transform .35s}
+.eggi{display:block;transform-origin:50% 100%;animation:eggwob2 1.6s ease-in-out calc(var(--k) * .35s) infinite}
+.eggi svg{width:100%;height:auto;overflow:visible}
+@keyframes eggwob2{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-8deg)}80%{transform:rotate(7deg)}90%{transform:rotate(-4deg)}}
+.eggpick.picked .eggb:not(.on){opacity:0;transform:scale(.6)}
+.eggpick.picked .eggb.on{transform:scale(1.18)}.eggpick.picked .eggb.on .eggi{animation:eggshake .25s ease-in-out infinite}
+.eggpick .egg-crack{display:none}
+@media (prefers-reduced-motion:reduce){.eggi{animation:none!important}}
 /* JEU-59 « La catapulte à peinture » (Orthographe): the page of the game, then the game over the whole screen */
 .catapic{display:flex;justify-content:center;align-items:flex-end;gap:clamp(8px,4vw,28px);margin:18px 0}.catapic img{width:min(27%,150px);height:auto}.catap #cgo{align-self:center;min-width:220px}
 .cataart{position:relative;display:inline-grid;place-items:center}.cataart>*{grid-area:1/1;width:100%;height:100%}.cataart img{width:72%!important;height:72%!important;object-fit:contain}

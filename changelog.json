@@ -1,5 +1,19 @@
 [
   {
+    "version": "4.136.0",
+    "date": "2026-12-23",
+    "notes": [
+      "Tutoriel et premier œuf pour les nouveaux profils, explications au bon moment, premier objet visible, catapulte à peinture en Orthographe"
+    ]
+  },
+  {
+    "version": "4.135.2",
+    "date": "2026-12-23",
+    "notes": [
+      "Correctif : Terminer et les exercices de la sieste répondent de nouveau en fin de Test"
+    ]
+  },
+  {
     "version": "4.135.1",
     "date": "2026-12-23",
     "notes": [
