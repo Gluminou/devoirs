@@ -31,7 +31,7 @@ const MSTEPS={count:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100]],next:[[0,10],[2
 // CON-39 (一年级 上册): 位置 (上下, 前后, 左右) is its 2nd unit and 认识图形 (长方体, 正方体, 圆柱, 球) its 4th, so the
 // positions open at level 1 and the solids at level 3 (France: CE1, level 12); grids and robot paths stay out of grade 1.
 // French (Chloé) is unchanged. Some England Year 2 steps land early in the Year 3 levels: the 3-per-level rule wins.
-const MSTEPS_PAYS={en:{formes:[[2,0],[11,1]],solides:[[12,1],[15,2]],reperage:[[12,1],[14,2],[23,3]],donnees:[[13,1],[14,2],[16,3],[20,4],[22,5]],heure:[[4,1],[6,2],[25,3],[29,4]],fraction:[[9,4],[30,10],[38,12]],mult:[[23,1],[24,2],[25,3],[32,4],[34,5],[35,6],[41,7],[43,8],[45,9],[46,10],[48,11]],division:[[30,3],[40,6],[46,9]],longueur:[[13,0],[25,1],[39,2],[43,3]],masse:[[14,0],[27,1],[40,2],[46,3]],multpose:[[33,50],[39,99],[42,200],[44,500],[47,999]],perimetre:[[36,10],[44,20],[47,40]]},zh:{reperage:[[1,1]],solides:[[3,1]],donnees:[[11,1],[14,3]],monnaie:[[12,10],[15,20],[18,50],[21,100]],yuanjiao:[[13,1],[16,2],[19,3]],bourses:[[17,20],[21,50]],heure:[[9,1],[23,2],[25,3],[30,4]],mult:[[24,1],[25,2],[27,3],[29,4],[30,5],[32,6],[33,7],[34,8]],division:[[39,5],[40,8]],longueur:[[25,1],[36,2],[43,3]],masse:[[40,1],[42,2],[43,3]],fraction:[[42,4],[44,10],[47,12]],next:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],prev:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],compare:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],centaines:[[24,200],[27,400],[31,700],[34,999],[35,2000],[38,4000],[39,7000],[41,9999]]}};
+const MSTEPS_PAYS={fr:{mystere:[[16,30],[20,59],[23,100]]},en:{formes:[[2,0],[11,1]],solides:[[12,1],[15,2]],reperage:[[12,1],[14,2],[23,3]],donnees:[[13,1],[14,2],[16,3],[20,4],[22,5]],heure:[[4,1],[6,2],[25,3],[29,4]],fraction:[[9,4],[30,10],[38,12]],mult:[[23,1],[24,2],[25,3],[32,4],[34,5],[35,6],[41,7],[43,8],[45,9],[46,10],[48,11]],division:[[30,3],[40,6],[46,9]],longueur:[[13,0],[25,1],[39,2],[43,3]],masse:[[14,0],[27,1],[40,2],[46,3]],multpose:[[33,50],[39,99],[42,200],[44,500],[47,999]],perimetre:[[36,10],[44,20],[47,40]]},zh:{reperage:[[1,1]],solides:[[3,1]],donnees:[[11,1],[14,3]],monnaie:[[12,10],[15,20],[18,50],[21,100]],yuanjiao:[[13,1],[16,2],[19,3]],bourses:[[17,20],[21,50]],heure:[[9,1],[23,2],[25,3],[30,4]],mult:[[24,1],[25,2],[27,3],[29,4],[30,5],[32,6],[33,7],[34,8]],division:[[39,5],[40,8]],longueur:[[25,1],[36,2],[43,3]],masse:[[40,1],[42,2],[43,3]],fraction:[[42,4],[44,10],[47,12]],next:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],prev:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],compare:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],centaines:[[24,200],[27,400],[31,700],[34,999],[35,2000],[38,4000],[39,7000],[41,9999]]}};
 Object.assign(MSTEPS,MSTEPS_PAYS[UIL]||{});
 // SON-03: above range 20 the word problems (probleme, probleme2) come from a fixed bank, the same on every device (seeded
 // by the range), so tools/voix.mjs can record each of them: they are read by the recorded voice, not the device's.
@@ -503,7 +503,48 @@ if(UIL==='zh')GEN.yuanjiao=(m=1)=>{const r=Math.random(),k=m>=3&&r<.4?'s':m>=2&&
  if(k==='f'){const j=rnd(1,9);return{q:tt('{j} jiǎos = ? fēns',{j}),a:10*j,k:'f'+j,l:tt('1 jiǎo = 10 fēns'),calc:[tt('{j} jiǎos = |calcul',{j}),10*j,tt(' fēns|calcul')],why:tt('1 jiǎo, c’est 10 fēns, donc {j} jiǎos font {a} fēns.',{j,a:10*j})}}
  const y=rnd(1,9);return k==='y'?{q:tt('{y} yuans = ? jiǎos',{y}),a:10*y,k:'y'+y,l:tt('1 yuan = 10 jiǎos'),calc:[tt('{y} yuans = |calcul',{y}),10*y,tt(' jiǎos|calcul')],why:tt('1 yuan, c’est 10 jiǎos, donc {y} yuans font {a} jiǎos.',{y,a:10*y})}
   :{q:tt('{j} jiǎos = ? yuans',{j:10*y}),a:y,k:'j'+y,l:tt('10 jiǎos = 1 yuan'),calc:[tt('{j} jiǎos = |calcul',{j:10*y}),y,tt(' yuans|calcul')],why:tt('10 jiǎos font 1 yuan, donc {j} jiǎos font {y} yuans.',{j:10*y,y})}};
-const MICON={collection:'🧺',motifs:'🔁',encadrer:'↔️',mental:'🧠',metre:'🧵',bourses:'👛',horloge:'🕐',quadrillage:'🔲',alignes:'📍',ordinal:'🥇',reperage:'🧭',solides:'🧊',paquets:'📦',donnees:'📊',probleme2:'🧮',addpose:'✏️',cents:'🪙',fraction:'🍕',longueur:'📏',masse:'⚖️',partage:'🍬',multpose:'✖️',division:'➗',perimetre:'📐',dizsup:'🔟',saut10:'🐸',mult:'✖️',heure:'⏳',moitie:'🍰',centaines:'💯',soustrou:'❓',droite:'📏',saut:'🦘',rendu:'🧾',formes:'🔷',add:'➕',sub:'➖',comp:'🔟',count:'🍎',compare:'⚖️',next:'⏩',prev:'⏪',double:'✌️',trou:'❓',dizaines:'🧱',monnaie:'💶',yuanjiao:'💴',probleme:'🚌'};
+// CON-70 (Glums 22/12): « Le nombre mystère ». A grid of numbers in rows of ten (the CP's table of numbers) and clues
+// that come one after the other; she crosses out the numbers a clue rules out (a tap, or a finger slid along a row),
+// and the last clue leaves only one. Clues of the CP programme only: bigger / smaller than, between, the units digit
+// and the tens digit, and from 59 the two digits compared. French only for now (MSTEPS_PAYS.fr): the clues are read
+// by the recorded voice, every possible clue is listed by GEN.mystere.texts() for tools/voix.mjs.
+const MYS={
+ gt:[(x,n)=>x>n,n=>tt('Je suis plus grand que {n}.',{n}),(t,n)=>tt('{t} est plus grand que {n}',{t,n})],
+ lt:[(x,n)=>x<n,n=>tt('Je suis plus petit que {n}.',{n}),(t,n)=>tt('{t} est plus petit que {n}',{t,n})],
+ bt:[(x,a,b)=>x>a&&x<b,(a,b)=>tt('Je suis entre {a} et {b}.',{a,b}),(t,a,b)=>tt('{t} est entre {a} et {b}',{t,a,b})],
+ u:[(x,u)=>x%10===u,u=>tt('Mon chiffre des unités est {u}.',{u}),(t,u)=>tt('son chiffre des unités est {u}',{u})],
+ d:[(x,d)=>x>=10&&Math.floor(x/10)===d,d=>tt('Mon chiffre des dizaines est {d}.',{d}),(t,d)=>tt('son chiffre des dizaines est {d}',{d})],
+ same:[x=>x>=10&&x%11===0,()=>tt('Mes deux chiffres sont pareils.'),()=>tt('ses deux chiffres sont pareils')],
+ dgu:[x=>x>=10&&Math.floor(x/10)>x%10,()=>tt('Mon chiffre des dizaines est plus grand que mon chiffre des unités.'),t=>tt('{d} est plus grand que {u}',{d:Math.floor(t/10),u:t%10})],
+ dlu:[x=>x>=10&&Math.floor(x/10)<x%10,()=>tt('Mon chiffre des dizaines est plus petit que mon chiffre des unités.'),t=>tt('{d} est plus petit que {u}',{d:Math.floor(t/10),u:t%10})]};
+const mysOk=(c,x)=>MYS[c[0]][0](x,...c.slice(1)),mysTxt=c=>MYS[c[0]][1](...c.slice(1));
+// m = biggest number (30, 59, 100): a window of 3 or 4 rows of ten; 2 to 4 clues, each one rules out some numbers
+if(UIL==='fr')GEN.mystere=(m=30,lo=0)=>{const rows=m>=100?4:3,top=m>=100?99:m===30?29:m;
+ for(let tries=0;tries<400;tries++){
+  const t=rnd(Math.max(1,lo>0?lo+1:1),top),r0=Math.max(0,Math.min(Math.floor(t/10)-rnd(0,rows-1),Math.floor(top/10)-rows+1)),W=Array.from({length:rows*10},(_,j)=>r0*10+j).filter(x=>x<=top);
+  const d=Math.floor(t/10),u=t%10,P=[],f5=x=>5*Math.floor(x/5),c5=x=>5*Math.ceil(x/5);
+  // bigger / smaller than a round number (a multiple of 5), between two tens or two multiples of 5
+  if(t-1>=W[0]+5){const n=f5(rnd(W[0]+5,t-1));if(n>W[0])P.push(['gt',n])}
+  if(t+1<=W[W.length-1]-4){const n=c5(rnd(t+1,W[W.length-1]-4));if(n<=W[W.length-1])P.push(['lt',n])}
+  if(u)P.push(['bt',10*d,10*d+10]);else if(t>=5)P.push(['bt',t-5,t+5]);
+  if(t%5){const a=Math.max(0,f5(t)-5*rnd(0,1));P.push(['bt',a,a+10])}
+  P.push(['u',u]);if(t>=10)P.push(['d',d]);
+  if(m>=59&&t>=10){if(d===u)P.push(['same']);else P.push([d>u?'dgu':'dlu'])}
+  // range clues first, then the digits, in a shuffled order inside each group
+  const order=[...shuffle(P.filter(c=>/gt|lt|bt/.test(c[0]))).slice(0,2),...shuffle(P.filter(c=>!/gt|lt|bt/.test(c[0])))];
+  let cand=W.slice();const C=[];
+  for(const c of order){const nx=cand.filter(x=>mysOk(c,x));if(nx.length<cand.length&&nx.length>=1){C.push(c);cand=nx;if(cand.length===1)break}}
+  if(cand.length!==1||C.length<2||C.length>4)continue;
+  if(W.filter(x=>mysOk(C[0],x)).length===1)continue;
+  const why=tt('Seul {t} va avec tous les indices : {list}.',{t,list:C.map(c=>MYS[c[0]][2](t,...c.slice(1))).join(', ')});
+  return{mystery:{grid:W,clues:C.map(mysTxt)},say:tt('Trouve le nombre mystère. Barre les nombres qui ne vont pas.'),a:t,k:'y'+t+':'+C.map(c=>c.join('.')).join('/'),
+   l:tt('Le nombre mystère'),calc:['',t,''],why}}
+ return GEN.mystere(30,0)};
+// every sentence the voice may say in this theme (tools/voix.mjs)
+if(GEN.mystere)GEN.mystere.texts=()=>{const o=[tt('Trouve le nombre mystère. Barre les nombres qui ne vont pas.'),tt('Indice suivant'),mysTxt(['same']),mysTxt(['dgu']),mysTxt(['dlu'])];
+ for(let n=5;n<=95;n+=5)o.push(mysTxt(['gt',n]),mysTxt(['lt',n]));for(let k=0;k<=9;k++)o.push(mysTxt(['u',k]),mysTxt(['d',k]));
+ for(let a=0;a<=95;a+=5)o.push(mysTxt(['bt',a,a+10]));return [...new Set(o)]};
+const MICON={mystere:'🕵️',collection:'🧺',motifs:'🔁',encadrer:'↔️',mental:'🧠',metre:'🧵',bourses:'👛',horloge:'🕐',quadrillage:'🔲',alignes:'📍',ordinal:'🥇',reperage:'🧭',solides:'🧊',paquets:'📦',donnees:'📊',probleme2:'🧮',addpose:'✏️',cents:'🪙',fraction:'🍕',longueur:'📏',masse:'⚖️',partage:'🍬',multpose:'✖️',division:'➗',perimetre:'📐',dizsup:'🔟',saut10:'🐸',mult:'✖️',heure:'⏳',moitie:'🍰',centaines:'💯',soustrou:'❓',droite:'📏',saut:'🦘',rendu:'🧾',formes:'🔷',add:'➕',sub:'➖',comp:'🔟',count:'🍎',compare:'⚖️',next:'⏩',prev:'⏪',double:'✌️',trou:'❓',dizaines:'🧱',monnaie:'💶',yuanjiao:'💴',probleme:'🚌'};
 
 const mKey=t=>'devoirs.m.'+t, MMISS='devoirs.mmiss';
 function exList(){return((C.maths||{}).exercises||[]).filter(e=>GEN[e.type]).map(e=>UIL==='fr'?e:{...e,title:tc(e.title)})}
@@ -576,6 +617,7 @@ function runMaths(E,qs,test,run){if(test&&!run)battleFit(qs.length);
   window.__mathQ=q;window.__mathAnswer=q.a;
   if(q.money)return drawMoney(q);
   if(q.setclock)return drawClock(q);
+  if(q.mystery)return drawMystery(q);
   const kp=(q.cmp||q.choices)?null:keypad(d=>{if(locked||typed.length>=5)return;typed+=d;$('ans').textContent=typed},()=>{if(locked)return;typed=typed.slice(0,-1);$('ans').textContent=typed||' '},()=>answer(typed));
   view().innerHTML=`${head(q)}${q.l?`<div class="ql">${esc(q.l)}</div>`:''}${q.html||`<div class="q" id="qq">${esc(q.q)}</div>`}${q.say?`<div class="row"><button class="btn" id="qsay">🔊 ${tt('Écouter')}</button></div>`:''}
    ${q.choices?`<div class="choices${q.pics?' pics':''}"${q.pics?` style="--pc:${q.choices.length===3?3:2}"`:''}>${q.choices.map(c=>`<button data-c="${esc(c)}"${q.pics?' class="pic"':/^\p{Extended_Pictographic}/u.test(c)?' class="emo"':''}>${q.pics&&q.pics[c]!=null?q.pics[c]:esc(c)}</button>`).join('')}</div>`:q.cmp?`<div class="cmp">${['<','=','>'].map(s=>`<button data-c="${s}">${s}</button>`).join('')}</div>`:'<div class="answer" id="ans">&nbsp;</div>'}
@@ -601,6 +643,29 @@ function runMaths(E,qs,test,run){if(test&&!run)battleFit(qs.length);
   clk.onpointerdown=e=>{down=true;try{clk.setPointerCapture(e.pointerId)}catch(x){}turn(e)};clk.onpointermove=e=>{if(down)turn(e)};clk.onpointerup=clk.onpointercancel=()=>{down=false};
   $('mok').onclick=()=>{if(locked){next();return}answer(cur);if(String(cur)!==String(q.a))clk.innerHTML=clockSVG(q.a,0)};
   voxPre([q.say]);$('qsay').onclick=()=>speak(q.say,UI_VOICE,.8);setTimeout(()=>speak(q.say,UI_VOICE,.8),300)};
+ // CON-70, the mystery number: the clues come one by one (« Indice suivant »), each read by the voice; a tap crosses a
+ // number out or back, a finger slid along the grid crosses (or brings back) every number it passes. ✓ answers when
+ // one number is left; after a wrong answer the grid shows the right one.
+ const drawMystery=q=>{const Y=q.mystery,x=new Set();let shown=1;
+  const clues=()=>Y.clues.slice(0,shown).map((c,j)=>`<li${j===shown-1?' class="new"':''}>${esc(c)}</li>`).join('');
+  view().innerHTML=`${head(q)}<div class="ql">${esc(q.l)}</div><p class="pb">${esc(q.say)}</p><ol class="mclues" id="mcl">${clues()}</ol>
+   <div class="row"><button class="btn" id="qsay">🔊 ${tt('Écouter')}</button>${Y.clues.length>1?`<button class="btn" id="mnext">${tt('Indice suivant')} ▶</button>`:''}</div>
+   <div class="mysgrid" id="mg">${Y.grid.map(n=>`<button class="mc" data-n="${n}" aria-pressed="false">${n}</button>`).join('')}</div>
+   <div class="fb" id="fb"></div><div class="row"><button class="btn big ok" id="mok">✓ ${tt('Valider')}</button></div>`;
+  const g=$('mg'),cell=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);return t&&t.closest?t.closest('.mc'):null};
+  const set=(b,on)=>{if(!b||locked)return;const n=+b.dataset.n;on?x.add(n):x.delete(n);b.setAttribute('aria-pressed',on)};
+  let mode=null;
+  g.onpointerdown=e=>{const b=cell(e);if(!b||locked)return;mode=b.getAttribute('aria-pressed')!=='true';set(b,mode);try{g.setPointerCapture(e.pointerId)}catch(z){}};
+  g.onpointermove=e=>{if(mode!==null)set(cell(e),mode)};g.onpointerup=g.onpointercancel=()=>{mode=null};
+  g.onclick=e=>{if(e.detail===0){const b=e.target.closest('.mc');if(b)set(b,b.getAttribute('aria-pressed')!=='true')}}; // keyboard
+  let sn=0;const say=L=>{const me=++sn;return L.reduce((p,t)=>p.then(()=>me===sn&&speak(t,UI_VOICE,.8)),Promise.resolve())},sayNow=()=>say([q.say,...Y.clues.slice(0,shown)]);
+  if($('mnext'))$('mnext').onclick=()=>{if(shown>=Y.clues.length)return;shown++;$('mcl').innerHTML=clues();say([Y.clues[shown-1]]);
+   if(shown>=Y.clues.length)$('mnext').disabled=true};
+  $('mok').onclick=()=>{if(locked){next();return}const left=Y.grid.filter(n=>!x.has(n));
+   if(left.length!==1){$('fb').innerHTML=`<div class="say">${esc(left.length?tt('Il reste plusieurs nombres : barre ceux qui ne vont pas avec les indices.'):tt('Tu as tout barré : touche un nombre pour le remettre.'))}</div>`;return}
+   shown=Y.clues.length;$('mcl').innerHTML=clues();if($('mnext'))$('mnext').disabled=true; // the correction lists every clue
+   answer(left[0]);const ok=g.querySelector(`[data-n="${q.a}"]`);if(ok)ok.classList.add('ok');if(String(left[0])!==String(q.a)){const no=g.querySelector(`[data-n="${left[0]}"]`);if(no)no.classList.add('no')}};
+  voxPre([q.say,...Y.clues]);$('qsay').onclick=sayNow;setTimeout(()=>say([q.say,Y.clues[0]]),300)};
  function answer(v){if(locked){next();return}if(v===''||v==null)return;locked=true;const q=qs[i],right=String(v)===String(q.a);
   res[i]=right;if(right)ok++;beep(right);secs+=tick();track('reponse',{c:'maths',k:qKey(q),r:right,sec:tickLast,m:test?'test':'ex'});
   if(!right)logError('maths',q.cat||E.title,q.q||q.say||q.l||'',withUnit(v,q),(q.calc||['',q.a,'']).join(''),test);

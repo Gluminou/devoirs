@@ -90,6 +90,8 @@ for (const x of await page.evaluate(({ NMAX, first }) => {
       for (let s = 0; s < 60000 && calm < 4000; s++) { const real = Math.random; Math.random = seeded('q' + s); let q = null;
         try { q = GEN[t](m, 0); } catch (e) {} finally { Math.random = real; }
         if (q && q.say && !seen.has(q.say)) { seen.add(q.say); calm = 0; add(V, q.say); } else calm++; } } }
+  // CON-70: the mystery number (French only), the instruction and every clue it can give
+  if (GEN.mystere && GEN.mystere.texts) GEN.mystere.texts().forEach(t => add(V, t));
   // the example of the voices' speed in Espace parents (SON-07)
   add(V, tt('Bonjour ! Voici la vitesse de la voix.'));
   // what is said when something is unlocked (rewardOf, same texts and names) and around sleeping monsters
