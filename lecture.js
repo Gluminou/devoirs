@@ -1390,5 +1390,5 @@ const MON=['Pagelot','Gribouillon','Marque-Pou','Encrinou','Plumichon','Croque-P
 // pic (ART-15): the app draws its other emoji with these word drawings when one exists
 window.LECT={sndKey,pic:e=>LW.has(lwKey(e))?pe(e):null,route,sayAll,phraseBank,PACKS,graphemes,frSentences,build,firstStep,langs,levels,trialQs,playTrial,testQs,makeQ,MON,
  lastOf:l=>PACKS[l]?lastOf(PACKS[l]):0,exLabel:(l,id)=>{const e=EX.find(x=>x.id===id);return e?[e.icon,e.title()+(langs().length>1&&LANGS[l]?' '+LANGS[l].flag:'')]:['📖',id]},
- has:(l,id)=>!!PACKS[l]&&exOf(PACKS[l]).some(e=>e.id===id)};
+ has:(l,id)=>!!PACKS[l]&&exOf(PACKS[l]).some(e=>e.id===id),exIds:l=>PACKS[l]?exOf(PACKS[l]).map(e=>e.id):[]};
 })();
