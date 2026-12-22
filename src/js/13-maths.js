@@ -344,7 +344,8 @@ const METRE_OBJ=()=>[['✏️',tt('un crayon'),0],['🥄',tt('une cuillère'),0]
 function gridFig(pts,n=5,cls=''){const s=34,o=14,W=o*2+s*(n-1),P=pts.map(([x,y])=>`${o+x*s},${o+y*s}`).join(' ');
  return `<svg class="gfig${cls?' '+cls:''}" viewBox="0 0 ${W} ${W}" role="img" aria-label="${tt('une figure sur un quadrillage')}">${Array.from({length:n*n},(_,j)=>`<circle cx="${o+(j%n)*s}" cy="${o+Math.floor(j/n)*s}" r="3" fill="currentColor" opacity=".45"/>`).join('')}<polyline points="${P}" fill="none" stroke="#E5484D" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
 // the drawing of a polyline as a set of segments, to know when two figures look the same
-const segSet=P=>P.slice(1).map((p,i)=>[String(P[i]),String(p)].sort().join('>')).sort().join('|');
+// (moved to the corner first: a mirror that only looks shifted would be the same drawing for a child)
+const segSet=P=>{const mx=Math.min(...P.map(p=>p[0])),my=Math.min(...P.map(p=>p[1])),Q=P.map(([x,y])=>[x-mx,y-my]);return Q.slice(1).map((p,i)=>[String(Q[i]),String(p)].sort().join('>')).sort().join('|')};
 const col3=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])===0;
 Object.assign(GEN,{
  collection:(m)=>{const e=pick(EMO),n=rnd(3,Math.max(4,m)),opts=[n,...shuffle([n-2,n-1,n+1,n+2].filter(x=>x>=1)).slice(0,3)],txt=tt('Quelle boîte a exactement {n} objets ?',{n});
