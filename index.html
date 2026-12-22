@@ -6174,19 +6174,33 @@ function miniClock(sec,done){const bar=$('mclock');const t0=Date.now();let stop=
  const tick=()=>{if(stop||!bar||!bar.isConnected)return;const left=Math.max(0,sec-(Date.now()-t0)/1000);bar.style.width=(100*left/sec)+'%';if(left<=0){stop=true;return done()}requestAnimationFrame(tick)};
  requestAnimationFrame(tick);return()=>{stop=true}}
 
+/* SON-13 (Glums 22/12: « Attrape les nombres » spoke with the iPad's voice): a rule holds a number that changes (up to
+   1000), and a sentence per number was never recorded. The sentence is said in pieces that are recorded: the words
+   before the number, the number (the clips of the Dictée), the words after it. */
+const miniTpl=(tpl,n)=>String(tc(tpl)).replace('{n}',n);
+function miniSayParts(tpl,n){const M='\u0001',t=miniTpl(tpl,M),i=t.indexOf(M);if(n==null||i<0)return[t];
+ const wordy=x=>x.replace(/[^\p{L}]/gu,'').length>1;return[t.slice(0,i).trim(),String(n),t.slice(i+1).trim()].filter((x,k)=>k===1||wordy(x))}
+function miniSayNum(tpl,n,alive){const P=miniSayParts(tpl,n);let k=0;const step=()=>{if(k>=P.length||!alive())return;speak(P[k++],UI_VOICE,.9).then(ok=>{if(ok!==false)step()})};step()}
+// every sentence the mini-games say that does not depend on what she plays: recorded by tools/voix.mjs, checked by
+// tools/check-sans-voix.mjs
+function miniSayAll(){const T=[/*i18n*/'Attrape tous les {n} !',/*i18n*/'Attrape les nombres plus grands que {n} !',/*i18n*/'Attrape les nombres plus petits que {n} !'];
+ return[...T.flatMap(t=>miniSayParts(t,0).filter(x=>x!=='0')),tt('Attrape les nombres pairs !'),...[5,10].map(n=>tt('Attrape les nombres de la table de {n} !',{n})),
+  tt('Trouve les paires : un mot et son image !'),tt('Trouve les nombres cachés : glisse ton doigt sur chaque mot !'),tt('Vivant ou pas vivant ? Range chaque dessin !'),tt('Touche le bon drapeau, le plus vite possible !')]}
+
 /* Attrape les nombres: a rule at her maths level (the numbers she knows), bubbles rise from the bottom, she pops those
    that follow it. A right one: +1 and a pop; a wrong one wobbles and fades, nothing taken away. */
 function miniRule(){const L=level('maths'),top=L<4?10:L<8?20:L<14?50:L<20?100:1000,R=[];
  const n=rnd(2,Math.min(top,20)-1);
- R.push({say:tt('Attrape tous les {n} !',{n}),ok:x=>x===n,make:()=>Math.random()<.4?n:rnd(0,Math.min(top,20))});
+ R.push({tpl:/*i18n*/'Attrape tous les {n} !',n,ok:x=>x===n,make:()=>Math.random()<.4?n:rnd(0,Math.min(top,20))});
  const m=rnd(Math.round(top/4),Math.round(top*3/4));
- R.push({say:tt('Attrape les nombres plus grands que {n} !',{n:m}),ok:x=>x>m,make:()=>rnd(0,top)});
- R.push({say:tt('Attrape les nombres plus petits que {n} !',{n:m}),ok:x=>x<m,make:()=>rnd(0,top)});
- if(L>=6){const d=pick([2,5,10]);R.push({say:d===2?tt('Attrape les nombres pairs !'):tt('Attrape les nombres de la table de {n} !',{n:d}),ok:x=>x%d===0,make:()=>Math.random()<.45?d*rnd(0,Math.floor(Math.min(top,d*10)/d)):rnd(0,Math.min(top,d*10))})}
+ R.push({tpl:/*i18n*/'Attrape les nombres plus grands que {n} !',n:m,ok:x=>x>m,make:()=>rnd(0,top)});
+ R.push({tpl:/*i18n*/'Attrape les nombres plus petits que {n} !',n:m,ok:x=>x<m,make:()=>rnd(0,top)});
+ if(L>=6){const d=pick([2,5,10]);R.push({tpl:d===2?/*i18n*/'Attrape les nombres pairs !':/*i18n*/'Attrape les nombres de la table de {n} !',n:d===2?null:d,whole:true,ok:x=>x%d===0,make:()=>Math.random()<.45?d*rnd(0,Math.floor(Math.min(top,d*10)/d)):rnd(0,Math.min(top,d*10))})}
+ R.forEach(r=>r.say=miniTpl(r.tpl,r.n));
  return pick(R)}
 function miniCatch(cat){const rule=miniRule(),lv=miniLv('attrape'),sp=1-lv*.045;let score=0,miss=0,live=true;
  view().innerHTML=`<div class="minigame catch">${miniGuide(rule.say)}${miniLevels('attrape')}<div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div><div class="catchbox" id="cbox"></div></div>`;
- speak(rule.say,UI_VOICE,.9);const box=$('cbox');
+ const box=$('cbox');if(rule.whole)speak(rule.say,UI_VOICE,.9);else miniSayNum(rule.tpl,rule.n,()=>live&&box.isConnected);
  const spawn=()=>{if(!live||!box.isConnected)return;const v=rule.make(),b=document.createElement('button');b.className='bub';b.textContent=v;b.style.left=rnd(4,80)+'%';
   b.style.setProperty('--d',((5.5+Math.random()*2.5)*sp).toFixed(2)+'s');b.style.setProperty('--h',['#60A5FA','#F472B6','#34D399','#F5C542','#A78BFA','#F97316'][rnd(0,5)]);
   b.onclick=()=>{if(b.dataset.done)return;b.dataset.done=1;if(rule.ok(v)){score++;sfx('pop');b.classList.add('popd');$('mpts').textContent=score}else{miss++;if(lv>=6&&score>0){score--;$('mpts').textContent=score}sfx('tick');b.classList.add('nope')}setTimeout(()=>b.remove(),400)};
@@ -6272,7 +6286,7 @@ function miniMotsMeles(cat){const {lang,words}=miniWordList(),P=MINI_LV.motsmele
   const hit=placed.findIndex((x,i)=>!found.has(i)&&[...Array(x.len)].map((_,j)=>String(x.down?[x.r+j,x.c]:[x.r,x.c+j])).join('|')===k||(!found.has(i)&&[...Array(x.len)].map((_,j)=>String(x.down?[x.r+j,x.c]:[x.r,x.c+j])).reverse().join('|')===k));
   cur=[];paint();if(hit<0){if(sel.length>1)sfx('tick');return}
   found.add(hit);sfx('pop');const x=placed[hit];for(let j=0;j<x.len;j++)grid.querySelector(`[data-r="${x.down?x.r+j:x.r}"][data-c="${x.down?x.c:x.c+j}"]`).classList.add('got');
-  grid.parentNode.querySelector(`.mmclue[data-i="${hit}"]`).classList.add('got');speak(NumWords.say(x.n,lang),lang,.8);if(found.size===placed.length)finish()};
+  grid.parentNode.querySelector(`.mmclue[data-i="${hit}"]`).classList.add('got');speak(String(x.n),lang,.8);if(found.size===placed.length)finish()};
  ['pointerup','pointercancel'].forEach(ev=>grid.addEventListener(ev,up));
  const finish=()=>{if(!live)return;live=false;off();const pts=found.size*10+(found.size===placed.length?20:0);
   setTimeout(()=>miniEnd(MINI.dictee.id,pts,()=>miniMotsMeles(cat),pl(found.size,tt('{n} nombre trouvé',{n:found.size}),tt('{n} nombres trouvés',{n:found.size}))+` · ${tt('{n} points',{n:pts})}`,found.size===placed.length),found.size===placed.length?700:0)};
