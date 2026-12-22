@@ -1154,7 +1154,6 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 
 /* JEU-10: the reveal of a mini-game (12th victory): bubbles rise and pop (maths), or cards come and turn (Lecture),
    then the game's picture */
-.reveal.k-mini{--c:1.5s}
 .reveal .mrv{position:absolute;inset:0}
 .reveal .mrb{position:absolute;left:var(--x);bottom:0;width:20%;aspect-ratio:1;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 30% 30%,#fff8,transparent 40%),var(--h);opacity:0;animation:mrbup .9s ease-out calc(var(--i) * .1s) forwards}
 @keyframes mrbup{0%{opacity:0;transform:translateY(20%) scale(.4)}20%{opacity:1}80%{opacity:1;transform:translateY(-150%) scale(1)}100%{opacity:0;transform:translateY(-170%) scale(1.6)}}
@@ -1162,6 +1161,28 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 @keyframes mrcin{from{opacity:0;transform:translateY(30px) scale(.5)}to{opacity:1;transform:none}}
 @keyframes mrcflip{from{opacity:1}to{opacity:0;transform:rotateY(90deg) translateY(-30px)}}
 .reveal .prize.minip{display:grid;place-items:center}
+/* JEU-33 (Glums 2026-12-22): a bigger party for a mini-game and its new levels. Coloured rays, three rings that open like
+   a portal, the game's picture jumps out of them and wiggles, sparkles fly out, then the row of levels lights up */
+.reveal.k-mini{--c:1.5s}
+.reveal .rays.minirays{background:repeating-conic-gradient(rgba(96,165,250,.2) 0 10deg,transparent 10deg 20deg,rgba(244,114,182,.2) 20deg 30deg,transparent 30deg 40deg,rgba(52,211,153,.2) 40deg 50deg,transparent 50deg 60deg)}
+.reveal .mport{position:absolute;left:50%;top:50%;width:0;height:0}
+.reveal .mport i{position:absolute;left:0;top:0;width:min(62vw,300px);aspect-ratio:1;border-radius:50%;border:10px dotted var(--h,#F5C542);transform:translate(-50%,-50%) scale(0);opacity:0;animation:mportin .7s cubic-bezier(.3,1.5,.5,1) calc(var(--c) - .45s + var(--i) * .12s) forwards,mportspin 6s linear calc(var(--c) + .3s) infinite}
+.reveal .mport i:nth-child(1){--i:0;--h:#F472B6}.reveal .mport i:nth-child(2){--i:1;--h:#60A5FA;width:min(48vw,230px);animation-direction:normal,reverse}.reveal .mport i:nth-child(3){--i:2;--h:#F5C542;width:min(34vw,160px)}
+@keyframes mportin{to{opacity:.9;transform:translate(-50%,-50%) scale(1)}}
+@keyframes mportspin{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.reveal .prize.minip .minipic{animation:miniwig 1.6s ease-in-out calc(var(--c) + 1.2s) infinite}
+@keyframes miniwig{0%,60%,100%{transform:none}70%{transform:rotate(-7deg) scale(1.05)}80%{transform:rotate(6deg) scale(1.05)}90%{transform:rotate(-3deg)}}
+.reveal .mspk{position:absolute;left:50%;top:50%;width:0;height:0}
+.reveal .mspk i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;background:var(--h);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0;animation:mspk 1s ease-out calc(var(--c) + .15s) forwards}
+@keyframes mspk{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(.4)}70%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(min(-38vw,-170px)) scale(1.3)}}
+.reveal .mrlv{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:10px auto 0;max-width:460px}
+.reveal .mrlv span{min-width:30px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 16px var(--display);border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.25);color:#fff}
+.reveal .mrlv .mrh{background:#34D399;border-color:#fff}
+.reveal .mrlv .mrn{transform:scale(.6);animation:mrlvon .45s cubic-bezier(.3,1.7,.5,1) calc(var(--c) + .9s + var(--k) * .22s) forwards}
+@keyframes mrlvon{to{transform:scale(1.12);background:#F5C542;border-color:#fff;color:#3B2A00;box-shadow:0 0 14px rgba(245,197,66,.9)}}
+.reveal .mrlv .mrk{opacity:.6}.reveal .mrlv .mlock{width:16px;height:16px}
+.reveal.k-mini .rbtns{animation-delay:calc(var(--c) + 1.3s + var(--n,4) * .22s)}
+@media (prefers-reduced-motion:reduce){.reveal .mport i,.reveal .prize.minip .minipic,.reveal .mspk i{animation:none}.reveal .mrlv .mrn{animation-duration:.01s}}
 .minipic{font-size:clamp(90px,26vw,150px);line-height:1}.minipic .mart{width:clamp(110px,30vw,170px);height:clamp(110px,30vw,170px)}
 .gbpic .minipic{font-size:clamp(56px,14vw,84px)}.gbpic .minipic .mart{width:clamp(64px,16vw,96px);height:clamp(64px,16vw,96px)}
 /* Backlog JEU-16 (Glums' choice E, 2026-12-21): the home page. Her character big and still in the middle, two tabs,
