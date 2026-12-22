@@ -984,6 +984,11 @@ const EX=[
 const GQ={};
 const nrm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const gOpts=(right,others)=>{const o=shuffle([right,...others]);return{opts:o,r:o.indexOf(right)}};
+// P0 22/12 (Glums' photo: « ca » and « ka » offered together): how a short written syllable SOUNDS, so a wrong choice
+// never sounds like the right one (ca/ka, sa/ça, gé/jé, fa/pha, o/au/eau, é/er/ez, è/ai/ei, in/ain/ein, an/en, s/ss)
+const sndKey=w=>String(w).toLowerCase().replace(/qu/g,'k').replace(/c(?=[eéèêiy])/g,'s').replace(/ç/g,'s').replace(/c/g,'k')
+ .replace(/g(?=[eéèêiy])/g,'j').replace(/gu(?=[eéèêi])/g,'g').replace(/ph/g,'f').replace(/eau|au/g,'o').replace(/(ain|ein|aim|im|in)$/,'1')
+ .replace(/(en|em|an|am)$/,'2').replace(/(er|ez)$/,'é').replace(/ai|ei|ê/g,'è').replace(/y/g,'i').replace(/ss/g,'s').replace(/h/g,'');
 const sylOf=w=>String(w).replace(/\[[^\]]*\]/g,'').split('·').filter(Boolean);
 const frWordsPic=()=>FR_WORDS.filter(x=>LW.has(lwKey(x.e)));
 // the sounds asked « where do you hear… »: vowel sounds only, by the graphemes of each syllable
@@ -1025,7 +1030,7 @@ GQ.dictee={first:(pk,k)=>wordsAt(pk,k).length>=6,make(pk,k){const out=[],W=words
  // syllables of the words she can read: consonant(s) + vowel, heard alone
  const syls=[...new Set(W.flatMap(x=>sylOf(x.w)).filter(s=>{if(!/^[a-zéèê]{2,3}$/.test(s))return false;const g=graphemes(s);return g.length===2&&g.join('')===s&&!VOW.includes(g[0][0])&&['a','i','o','u','é','è','ou','on','an','oi'].includes(g[1])&&g.every(x=>K.has(x))}))];
  syls.forEach(s=>{const L=[...s],v=[...new Set([L.slice().reverse().join(''),L.map((c,j)=>j===0?[...(LOOK[c]||'')].find(d=>!VOW.includes(d))||c:c).join(''),
-   L.map((c,j)=>j===L.length-1?({a:'o',o:'a',i:'u',u:'i',é:'è',è:'é',e:'a'}[c]||c):c).join('')])].filter(x=>x!==s&&!/(.)\1/.test(x)).slice(0,3);if(v.length<3)return;
+   L.map((c,j)=>j===L.length-1?({a:'o',o:'a',i:'u',u:'i',é:'è',è:'é',e:'a'}[c]||c):c).join('')])].filter(x=>x!==s&&!/(.)\1/.test(x)&&sndKey(x)!==sndKey(s)).slice(0,3);if(v.length<3)return;
   const {opts,r}=gOpts(s,v);out.push({key:'ds:'+s,Q:'Écoute la syllabe. Comment s’écrit-elle ?',say:s,stem:'<div class="lbig lsm" aria-hidden="true">👂</div>',opts:opts.map(o=>({h:`<b class="gsyl">${esc(o)}</b>`,t:o})),r,fix:{h:`<b class="gsyl">${esc(s)}</b>`,say:s},fresh:1})});
  // a word with a silent letter at the end (not a mute e): the picture tells which word it is
  W.filter(x=>/\[([a-z]+)\]$/.test(x.w)&&!/\[e\]$/.test(x.w)&&LW.has(lwKey(x.e))).forEach(x=>{const m=x.w.match(/\[([a-z]+)\]$/)[1],base=plainW(x.w).slice(0,-m.length),last=m[m.length-1];
@@ -1130,7 +1135,7 @@ function build(pk,id,k){const qs=[],used=new Set(),N=10;
  else if(GQ[id]){let l=GQ[id].make(pk,k);
   // 4.121.2 (Glums 2026-12-22, « rien ne joue »): a question she must hear (a syllable, a sentence) is asked only when its
   // recorded voice is there; the device's voice may stay silent on the iPad, and then she could only guess
-  if(typeof voxHas==='function'&&typeof VOX!=='undefined'&&VOX&&typeof voxOn==='function'&&voxOn()&&typeof sayable==='function'){const h=l.filter(q=>!q.say||voxHas(sayable(q.say),pk.code));if(h.length)l=h}
+  if(clipsKnown()){const h=l.filter(q=>gqHeard(pk,q));if(h.length)l=h}
   const fresh=l.filter(x=>x.fresh);
   for(let j=0;j<N;j++){const x=take(l,fresh,x=>x.key);if(!x)break;qs.push(Object.assign({g:1},x))}}
  else{const pool=pk.sentences().filter(x=>x.k<=k),fresh=pool.filter(x=>x.k===k);
@@ -1326,9 +1331,21 @@ function testQs(pk,k,n){const lists=exOf(pk).filter(e=>firstStep(pk,e.id)<=k).ma
  return out}
 const levels=lang=>PACKS[lang]?PACKS[lang].steps.length:0;
 // The Test page of one language: the monster, then the fight (or the one left unfinished, or the sleeping monster)
+// the recorded voices are known (index loaded, voice on): only then can a question be judged « without a clip »
+const clipsKnown=()=>typeof voxHas==='function'&&typeof VOX!=='undefined'&&!!VOX&&typeof voxOn==='function'&&voxOn()&&typeof sayable==='function';
+// a generic question she must hear has its recorded clip (the iPad's own voice may stay silent on a syllable), and a
+// syllable to spell has no choice that sounds like the right one
+const gqHeard=(pk,q)=>(!q.say||voxHas(sayable(q.say),pk.code))&&!(String(q.key||'').startsWith('ds:')&&Array.isArray(q.opts)&&q.opts.some((o,j)=>j!==q.r&&o&&sndKey(o.t)===sndKey(q.opts[q.r].t)));
+// P0 22/12: a Test begun before a fix keeps its questions. At the resume, a question not asked yet that can no longer be
+// asked (its exercise left the Lecture, CON-63; a syllable without its voice; two choices that sound the same) is
+// swapped for a new question of the same Test level; the answers given, the monster and her progress do not change.
+function runMend(pk,run,qs,k){if(!run||!qs)return qs;const bad=q=>(pk.no||[]).includes(q.id)||(q.g&&clipsKnown()&&!gqHeard(pk,q));
+ const todo=qs.map((q,j)=>j>=run.i&&bad(q)?j:-1).filter(j=>j>=0);if(!todo.length)return qs;
+ const have=new Set(qs.map(q=>q.k)),pool=testQs(pk,k,N_TEST*2).filter(q=>!have.has(q.k)&&!bad(q));
+ todo.forEach(j=>{const n=pool.shift();if(!n)return;qs[j]=n;run.qs[j]=n.spec});runSave(run);return qs}
 function testPage(lang){const pk=PACKS[lang];if(!pk)return go('#lecture/test');P1(lang);css();
  header(tt('Lecture : test'),'#lecture/test');const L=level('lecture',lang),last=lastOf(pk),k=Math.min(L,last);
- const start=run=>{const qs=run?runQs(run,sp=>makeQ(pk,sp)):null;if(run&&!qs){runClear('lecture',lang);return testPage(lang)}
+ const start=run=>{const qs=run?runMend(pk,run,runQs(run,sp=>makeQ(pk,sp)),k):null;if(run&&!qs){runClear('lecture',lang);return testPage(lang)}
   play(pk,qs||testQs(pk,k,N_TEST),k,{test:1,run:qs?run:null})};
  testIntro('lecture',lang,L,()=>start(null),`<p class="heard">${langName(lang)} · ${esc(L>last?tt('révision de tous les sons'):stepName(pk,k))}</p>`,r=>start(r))}
 function testList(){const L=langs();if(L.length<2)return testPage(L[0]);header(tt('Lecture : test'),'#lecture');
@@ -1371,7 +1388,7 @@ const MON=['Pagelot','Gribouillon','Marque-Pou','Encrinou','Plumichon','Croque-P
  'Trollivre',"Pain d'Épicier",'Grenouillot','Chat Bottard','Pantin Menteur','Grand Méchant Lourd','Licornette',"Génie de l'Encrier",'Tapis Volard','Plumassier','Capitaine Chapitre','Géant Grimoire',
  'Fée Rature','Bouquinosaure','Sphinx Devinette','Kraken des Pages','Roi Grimoire','Dame Dictionnaire','Chimère Conteuse','Phénix Plume',"Golem d'Encre",'Hydre Bavarde','Dragon Bibliothécaire','Empereur des Histoires'];
 // pic (ART-15): the app draws its other emoji with these word drawings when one exists
-window.LECT={pic:e=>LW.has(lwKey(e))?pe(e):null,route,sayAll,phraseBank,PACKS,graphemes,frSentences,build,firstStep,langs,levels,trialQs,playTrial,testQs,makeQ,MON,
+window.LECT={sndKey,pic:e=>LW.has(lwKey(e))?pe(e):null,route,sayAll,phraseBank,PACKS,graphemes,frSentences,build,firstStep,langs,levels,trialQs,playTrial,testQs,makeQ,MON,
  lastOf:l=>PACKS[l]?lastOf(PACKS[l]):0,exLabel:(l,id)=>{const e=EX.find(x=>x.id===id);return e?[e.icon,e.title()+(langs().length>1&&LANGS[l]?' '+LANGS[l].flag:'')]:['📖',id]},
  has:(l,id)=>!!PACKS[l]&&exOf(PACKS[l]).some(e=>e.id===id)};
 })();

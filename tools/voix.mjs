@@ -146,13 +146,23 @@ function trimStart(f) {
   try { unlinkSync(tmp); } catch {}
 }
 
+// P0 22/12: Chirp sometimes returns SILENCE for a lone syllable or letter (« ca », « bé », « tu »: loudest point
+// below -20 dB, where speech peaks near -1 dB). The iPad then played nothing. Such a clip is not kept: the text stays
+// without a clip, so the Lecture does not ask a question on it, and the next run tries again.
+const mute = [];
+function silent(f) {
+  if (!hasFfmpeg) return false;
+  const r = spawnSync('ffmpeg', ['-nostdin', '-hide_banner', '-i', f, '-af', 'volumedetect', '-f', 'null', '-'], { encoding: 'utf8' });
+  const m = /max_volume: (-?[\d.]+) dB/.exec(r.stderr || '');
+  return !!m && +m[1] < -20;
+}
 async function synth(x) {
   const body = { input: { text: x.src }, voice: { languageCode: TTS[x.lang], name: `${TTS[x.lang]}-Chirp3-HD-${VOICE}` },
     audioConfig: { audioEncoding: 'MP3', sampleRateHertz: 24000, speakingRate: RATE } };
   for (let a = 0; a < 30; a++) { // the free quota allows a few hundred requests a minute: wait when Google says so
     const r = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize', { method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GOOGLE_TTS_KEY || 'dummy' }, body: JSON.stringify(body) });
-    if (r.ok) { const j = await r.json(); mkdirSync(dirname(x.f), { recursive: true }); writeFileSync(x.f, Buffer.from(j.audioContent, 'base64')); trimStart(x.f); return; }
+    if (r.ok) { const j = await r.json(); mkdirSync(dirname(x.f), { recursive: true }); writeFileSync(x.f, Buffer.from(j.audioContent, 'base64')); trimStart(x.f); if (silent(x.f)) { unlinkSync(x.f); mute.push(`${x.lang} "${x.src}"`); } return; }
     if (r.status === 429 || r.status >= 500) { await new Promise(s => setTimeout(s, Math.min(60000, 5000 * (a + 1)))); continue; }
     throw new Error(`${r.status} for "${x.src}": ${(await r.text()).slice(0, 200)}`);
   }
@@ -172,6 +182,7 @@ for (const lang of Object.keys(want)) for (const [key, x] of want[lang]) {
   const lo = /^zh/.test(lang) ? n * 0.12 : n * 0.03, hi = (/^zh/.test(lang) ? n * 0.6 : n * 0.2) + 3;
   if (sec < Math.min(lo, 0.3) || sec > hi) odd.push(`${lang} ${key} ${sec.toFixed(1)} s "${x.src}"`);
 }
+if (mute.length) console.log(`silent clips not kept (${mute.length}), no question is asked on them:\n` + mute.join('\n'));
 if (odd.length) console.log(`check by ear (${odd.length}):\n` + odd.join('\n'));
 
 // the list the app reads, and the clips nothing needs any more
