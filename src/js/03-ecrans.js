@@ -101,6 +101,35 @@ function lastTest(area,lang){const l=store.get(TKEY,[]).filter(x=>x.a===area&&(!
 // short form for narrow rows (Espace parents on a phone)
 const whenShort=d=>d===today()?tt('auj.'):d===dstr(new Date(Date.now()-864e5))?tt('hier|court'):new Date(d+'T12:00').toLocaleDateString(UI_LOC,{day:'numeric',month:'numeric'});
 const whenText=d=>d===today()?tt("aujourd'hui"):d===dstr(new Date(Date.now()-864e5))?tt('hier'):new Date(d+'T12:00').toLocaleDateString(UI_LOC,{weekday:'long',day:'numeric',month:'long'});
+/* A wrong answer, in every subject (backlog JEU-44, Glums' choice A of the mock-ups in backlog-essais/correction/, and
+   JEU-45): one card right under her answer, in place of the keyboard: « La bonne réponse : » (or « 0 s'écrit : »), the
+   right answer big and green, the reason under it, Suivant inside the card. Her answer stays where she wrote it, only
+   the wrong letters in red. The card always ends above the theme's ground strip (JEU-45: Suivant was hidden behind it).
+   Each subject still writes its .corr as before; this reshapes it, and leaves it as it is if it does not recognise it.
+   Suivant keeps its own waiting (fixWait: she hears the whole correction first). */
+const lcsKeep=(a,b)=>{const A=[...a],B=[...b],n=A.length,m=B.length,T=Array.from({length:n+1},()=>Array(m+1).fill(0));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)T[i][j]=A[i]===B[j]?T[i+1][j+1]+1:Math.max(T[i+1][j],T[i][j+1]);
+ const ka=Array(n).fill(false);let i=0,j=0;while(i<n&&j<m){if(A[i]===B[j]){ka[i++]=true;j++}else if(T[i+1][j]>=T[i][j+1])i++;else j++}return{A,ka}};
+function fixCard(cat){const fb=$('fb'),c=fb&&fb.querySelector('.corr'),nx=$('nx'),v=view();
+ const scroll=el=>{const g=document.createElement('div');g.style.cssText='position:absolute;height:var(--ground-h)';document.body.appendChild(g);const gh=g.offsetHeight;g.remove();
+  const w=document.querySelector('.wrap');if(w)w.style.paddingBottom=(gh+40)+'px';const lim=innerHeight-gh-12,r=el.getBoundingClientRect();if(r.bottom>lim)scrollBy(0,r.bottom-lim);else if(r.top<0)el.scrollIntoView({block:'nearest'})};
+ if(!c||!nx){if(fb)fb.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+ const h=s=>{const e=c.querySelector(s);return e?e.innerHTML:''};let ld=tt('La bonne réponse :'),bg='',wh=h('.why').replace('💡','').trim();
+ if(cat==='dictee'){const k=c.querySelector('.calc');ld=k?k.innerHTML+' :':ld;bg=h('.model').replace(/<span class="pyn">.*?<\/span>/,'');const p=c.querySelector('.pyn');if(p)wh=esc(p.textContent)}
+ else if(cat==='maths')bg=h('.calc');
+ else if(cat==='lecture')bg=h('.lfix');
+ else{const g=c.querySelector('.good'),b=g&&g.querySelector('b');if(b)bg=b.innerHTML;const f=c.querySelector('.bigflag');if(f)bg=f.innerHTML}
+ if(!bg.trim()){scroll(fb);return}
+ const txt=bg.replace(/<[^>]+>/g,'').trim(),long=txt.length>18,han=/[\u4e00-\u9fff]/.test(txt);
+ // her own answer, written in the field: the letters that are not in the right answer, in red
+ const typed=$('typed'),field=v.querySelector('.written,.answer');
+ if(typed&&cat==='dictee'){const D=lcsKeep(typed.textContent,txt),far=D.ka.filter(Boolean).length<D.A.length/2;typed.innerHTML=D.A.map((x,i)=>D.ka[i]&&!far?esc(x):`<i>${esc(x)}</i>`).join('')}
+ if(field)field.classList.add('fixf');
+ // what she typed with is put away: keyboards, number pads, Valider
+ v.querySelectorAll('.kbd,.pad').forEach(x=>x.remove());if($('lok')){const lb=v.querySelector('.lbank');if(lb)lb.remove()}['mok','lok'].forEach(id=>{const b=$(id);if(b){const r=b.closest('.row');(r||b).remove()}});
+ const d=document.createElement('div');d.className='fixc';
+ d.innerHTML=`<div class="ld">${ld}</div><div class="bg${cat==='dictee'||han?'':' dsp'}${long?' long':''}${han?' han':''}">${bg}</div>${wh?`<div class="wh">${wh}</div>`:''}`;
+ d.appendChild(nx);fb.innerHTML='';fb.appendChild(d);requestAnimationFrame(()=>scroll(d))}
 // End of an Exercice: the score, and again or done. (Tests end with battleEnd.)
 function endCard(ok,n,area,id,again,backTo,extra){
  const good=ok/n>=.8;beep(good);mascot(good?'party':'wave');
