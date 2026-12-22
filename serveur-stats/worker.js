@@ -20,6 +20,7 @@ export const CHAMPS = {
   test_fin: ['c', 'l', 'n', 'r', 'ok', 'q', 'p', 'z'], reveil: ['c', 'l', 'n'], exercice_fin: ['c', 'l', 'ok', 'q', 'sec'],
   premiere_fin: ['r'],
   combat_doux: ['n'],
+  minijeu_tot: ['c', 'n'],
   reponse: ['c', 'k', 'r', 'sec', 'm'], deblocage_vu: ['c', 'v', 'type'], theme_choisi: ['c', 'i'], familier_choisi: ['c', 'i'], familier_forme: ['c', 'i', 'f'],
   familier_touche: ['c', 'i'], effet_choisi: ['c', 'i'], diplome: ['id'], erreur_js: ['m', 'f', 'ln'], echec_synchro: ['code'],
 };

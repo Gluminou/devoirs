@@ -1702,6 +1702,7 @@ const TRACK={
  exercice_fin:['c','l','ok','q','sec'],
  premiere_fin:['r'],                 // PAR-35: end of the first adventure, r encore|bientot
  combat_doux:['n'],                  // PAR-31: one of the first 3 Tests of a new profile, shorter (n = 1, 2 or 3)
+ minijeu_tot:['c','n'],              // JEU-57: first mini-game given early to a new profile (subject, victories over all subjects)
  reponse:['c','k','r','sec','m'],    // one answer: question key (no text), r 1|0, seconds, m test|ex
  deblocage_vu:['c','v','type'],      // unlock reveal: victory number, kind
  theme_choisi:['c','i'],familier_choisi:['c','i'],familier_forme:['c','i','f'],familier_touche:['c','i'],
@@ -4111,7 +4112,7 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
  // and Gribouille cheers her on; won, he sends her to wear her present, as after a trial fight.
  const first=ftuePicking();if(win||!first)ftueFirstFightDone();
  if(b)runClear(cat,lang); // the Test is over: the next one is a new one
- const before=wins(cat);if(win)store.set(lvlKey(cat,lang),L+1);const cd=!win&&b?cdStart(b):null;const after=wins(cat);let rw=after>before?rewardOf(cat,after):null;
+ const before=wins(cat);if(win)store.set(lvlKey(cat,lang),L+1);const cd=!win&&b?cdStart(b):null;const after=wins(cat);if(after>before)earlyMini(cat,after);let rw=after>before?rewardOf(cat,after):null;
  const allWon=win&&after>before&&!rw&&!first; // CON-03: a victory after the last unlock of the subject
  if(after>before)store.set('devoirs.seen.'+cat,after); // the last victory whose unlock she has seen
  const dips=win&&b?diplomaWin(cat,lang,L):[]; // 4.105 (JEU-04): the grand boss of a class gives its diploma, after the unlock
@@ -6311,7 +6312,7 @@ function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();c
  // the last level answered right before two misses in a row
  let best=-1,miss=0;for(let k=0;k<T.levels.length&&k<T.log.length;k++){if(T.log[k]){best=T.levels[k];miss=0}else if(++miss>=2)break}
  ftueFirstFightDone();const L=Math.max(0,best);store.set(lvlKey(cat,lang),L);store.set(placeKey(cat,lang),{L,d:today()});track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});
- const v=wins(cat),r=rewardOf(cat,v);store.set('devoirs.seen.'+cat,v);sfx('victory');
+ const v=wins(cat);earlyMini(cat,v);const r=rewardOf(cat,v);store.set('devoirs.seen.'+cat,v);sfx('victory');
  // One thing after the other (Glums 4.45.3): the victory and Gribouille's sentence, with her as she was (the prize is
  // not on her yet); she opens her present herself; the reveal plays alone; then she wears it and Gribouille goes on.
  const mon=monsterName(L,cat,lang),t=ok*2>=n?G_SAY.trialEnd:G_SAY.trialTry,wearIt=r&&(r.kind==='item'||r.kind==='shoes'||r.kind==='robe');
@@ -6530,6 +6531,17 @@ const MINI_STAR=`<img class="mstar" src="art/lw/2b50.webp" alt="" draggable="fal
 const miniGuide=say=>`<div class="minihead"><img class="mguide" src="${GUIDE.img('point')}" alt="" draggable="false"><p class="minirule">${esc(say)}</p></div>`;
 const miniBest=id=>+store.get('devoirs.mini.'+id+'.best',0)||0;
 // which games she has: the ladder step 'M0' won in that subject (12th victory, Glums' card)
+// JEU-57 (Glums 22/12, FTUE redesign for new customers): the first mini-game comes early, at the 4th victory counted
+// over all subjects, instead of the 12th victory of one subject. Only on a profile made by the first launch (never
+// Chloé's), only once, and only in a subject that has a game (otherwise it waits for the next victory in one that has).
+// The game of that subject moves to this victory: its ladder is pinned (devoirs.got.<cat>) to what she already won,
+// then M0; what came after moves one victory later, up to the 12th, where the game was. Nothing is lost or given twice.
+const EARLY_MINI=4;
+function earlyMini(cat,v){const f=store.get('devoirs.ftue',null);if(!f||!f.place||store.get('devoirs.minifirst',null)||!MINI[cat]||!isShown(cat))return false;
+ if(MINI_CATS.some(c=>miniHave(c)))return false;
+ const tot=Object.keys(CATS).reduce((a,c)=>a+wins(c),0);if(tot<EARLY_MINI)return false;
+ const l=ladderOf(cat),m=l.indexOf('M0');if(m<0||m<=v-1)return false;
+ store.set('devoirs.got.'+cat,[...l.slice(0,v-1),'M0']);store.set('devoirs.minifirst',cat);track('minijeu_tot',{c:cat,n:tot});return true}
 function miniHave(cat){return !!MINI[cat]&&isShown(cat)&&ladderOf(cat).slice(0,wins(cat)).some(e=>e[0]==='M')}
 // JEU-48 (Glums 22/12, his photo): a game's box on three lines, the name, the subject with its icon, the level and the record
 function miniScreen(which){const cats=Object.keys(MINI).filter(c=>isShown(c));
