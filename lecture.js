@@ -376,18 +376,246 @@ Le ta·xi est dans la ru[e].|Le wa·gon est der·riè·r[e] le train.|Pa·pa jou
  .split(/[|\n]/).map(x=>({w:x.split(' ').map(t=>({t})),k:frSentStep(x),p:plainW(x)})).filter(x=>isFinite(x.k));
 // « sur » is a word of the chenille des mots outils (read from the start); « sous » needs s and ou.
 const FR_SOUS=frStep('sous');
+
+/* Little texts to understand (CON-19, Glums 21 Dec: the CP programme asks for short decodable texts with questions).
+   Written for the app, 3 to 7 sentences each, every word readable at the step of the text (frSentStep: the step is the
+   highest of its title, its sentences and its written answers; pictures need no reading). After « ? » a question
+   (heard and shown, read aloud for her: it checks what she understood, not her reading of the question), then the
+   right answer and three others. An answer that is a word of FR_WORDS shows as its picture when all four are. */
+const FR_TEXTS_SRC=`## Le cha[t] et le ra[t]
+Lo·la a un cha[t]. Le cha[t] est sur le li[t]. Il a vu un ra[t]. Le ra[t] a fui sur l'î·l[e]. Le cha[t] va sur le vé·lo.
+? Qui a un chat ? | Lo·la | A·mi·n[e] | Ma·mi[e] | Ju·li[e]
+? Qu'a vu le chat ? | ra[t] | lou[p] | che·val | vach[e]
+? Où va le rat ? | îl[e] | li[t] | vé·lo | mur
+## Le pi·rat[e]
+Le pi·rat[e] a u·ne é·pé[e]. Il va sur l'î·l[e]. Sur l'î·l[e], il y a u·ne tor·tu[e]. La tor·tu[e] a u·ne fleur. Le pi·rat[e] ri[t].
+? Qui a une épée ? | pi·rat[e] | fé[e] | pa·pa | tor·tu[e]
+? Où va le pirate ? | îl[e] | li[t] | vé·lo | mur
+? Qu'a la tortue ? | fleur | tu·lip[e] | frit[e] | o·liv[e]
+## Le bé·bé
+Pa·pa la·v[e] le bé·bé. Le bé·bé a un bol. Dans le bol, il y a du ri[z]. Le bé·bé jou[e] a·vec u·ne bull[e]. La bull[e] vol[e] sur l'ar·br[e]. Le bé·bé ri[t].
+? Qui lave le bébé ? | pa·pa | ma·mi[e] | pi·rat[e] | fé[e]
+? Qu'y a-t-il dans le bol ? | ri[z] | ju[s] | frit[e] | o·liv[e]
+? Où vole la bulle ? | ar·br[e] | li[t] | îl[e] | vé·lo
+## La lu·n[e]
+C'est la nui[t]. Lo·la est dans le li[t] a·vec le nou·nour[s]. Ma·mi[e] li[t] un li·vr[e] à Lo·la. Lo·la a vu la lu·n[e]. Pui[s] Lo·la dor[t].
+? Avec qui Lola est-elle dans le lit ? | nou·nour[s] | cha[t] | poul[e] | ro·bo[t]
+? Que lit Mamie ? | un li·vr[e] | u·ne ro·b[e] | un bol | u·ne tar·t[e]
+? Qu'a vu Lola ? | lun[e] | fleur | ar·br[e] | é·pé[e]
+## Les fruits
+Ma·mi[e] a u·ne pomm[e], u·ne ba·nan[e] et u·ne to·mat[e]. A·mi·n[e] a·dor[e] la ba·nan[e]. Lo·la a·dor[e] la pomm[e]. La to·mat[e] est pour pa·pa.
+? Qu'adore Amine ? | ba·nan[e] | pomm[e] | to·mat[e] | o·liv[e]
+? Pour qui est la tomate ? | pa·pa | Lo·la | A·mi·n[e] | Ma·mi[e]
+? Qu'adore Lola ? | pomm[e] | ba·nan[e] | to·mat[e] | tart[e]
+## L'ours et la sou·ri[s]
+L'ours a u·ne tass[e] de soup[e]. Il a·dor[e] la soup[e]. U·ne sou·ri[s] a vu la tass[e]. La sou·ri[s] va dans la soup[e] ! L'ours ri[t] : « Sors de là, pe·ti·t[e] sou·ri[s] ! »
+? Qu'a l'ours ? | tass[e] | bol | os | a·na·nas
+? Où va la souris ? | soup[e] | bus | sty·lo | a·na·nas
+? Que dit l'ours ? | Sors de là | Va dor·mir | Lis un li·vr[e] | Va dans le bus
+## Le bus
+Le bus est là. Pa·pa est le pi·lo·t[e] du bus. Dans le bus, il y a Lo·la, A·mi·n[e] et Ju·li[e]. Ju·li[e] a un sty·lo. A·mi·n[e] a sa pomm[e]. Le bus rou·l[e] vi·t[e].
+? Qui est le pilote du bus ? | pa·pa | Lo·la | Ju·li[e] | A·mi·n[e]
+? Qu'a Julie ? | sty·lo | pomm[e] | loup[e] | pil[e]
+? Qu'a Amine ? | pomm[e] | sty·lo | ba·nan[e] | tart[e]
+## Le ca·nar[d] et le cro·co·dil[e]
+Le ca·nar[d] est sur le lac. Un cro·co·dil[e] ar·ri·v[e] sur le lac. Le ca·nar[d] a peur. Il va vi·t[e] sur la ri·v[e]. Le cro·co·dil[e] a ra·té le ca·nar[d] !
+? Où est le canard au début ? | sur le lac | sur le li[t] | dans le bus | sur le mur
+? Qui arrive sur le lac ? | un cro·co·dil[e] | un cha[t] | un koa·la | un lou[p]
+? Que ressent le canard ? | Il a peur. | Il ri[t]. | Il dor[t]. | Il li[t].
+## Ta·ti[e] et le ti·gr[e]
+Ta·ti[e] a u·ne gui·tar[e]. Elle jou[e] dans la cour. Un ti·gr[e] ar·ri·v[e]. Il a·dor[e] la mu·si·qu[e]. Le ti·gr[e] dor[t] à cô·té de Ta·ti[e].
+? Qu'a Tatie ? | gui·tar[e] | vi·o·lon | trom·pett[e] | tam·bour
+? Qui arrive ? | ti·gr[e] | li·on | che·val | lou[p]
+? Que fait le tigre à la fin ? | Il dor[t]. | Il ri[t]. | Il li[t]. | Il a fui.
+## La ten·t[e]
+Pa·pa a u·ne ten·t[e]. Il la plan·t[e] dans le pré. La nui[t], Lo·la en·ten[d] un brui[t]. C'est un pan·da ! Il a un ru·ban dans la patt[e]. Le pan·da dan·s[e] a·vec Lo·la.
+? Qu'a papa ? | ten·t[e] | tam·bour | di·a·man[t] | kan·gou·rou
+? Qui est là dans la nuit ? | pan·da | kan·gou·rou | li·on | ti·gr[e]
+? Où est le ruban ? | dans la patt[e] du pan·da | sur la ten·t[e] | dans le li[t] | sur le mur
+## Le dra·gon à la cam·pa·gn[e]
+À la cam·pa·gn[e], il y a un mou·ton, un co·chon et un dra·gon ! Le dra·gon a un bal·lon rond. Le co·chon mon·t[e] sur le bal·lon. Boum ! Le bal·lon é·cla·t[e].
+? Qu'a le dragon ? | bal·lon | bon·bon | me·lon | sa·von
+? Qui monte sur le ballon ? | co·chon | mou·ton | dra·gon | li·on
+? Que fait le ballon à la fin ? | Il é·cla·t[e]. | Il vol[e]. | Il roul[e]. | Il dor[t].
+## Le la·pin a faim
+Le la·pin a faim. Il trou·v[e] du pain sous le sa·pin. Un pou·ssin ar·ri·v[e]. Le pou·ssin a faim. Le la·pin don·n[e] un bout de pain à son a·mi le pou·ssin.
+? Qui trouve du pain ? | la·pin | pin·gouin | li·on | ti·gr[e]
+? Où est le pain ? | sa·pin | train | li[t] | pon[t]
+? À qui le lapin donne-t-il du pain ? | pou·ssin | pin·gouin | ca·nar[d] | poul[e]
+## Le roi et son poi·sson
+Le roi a un poi·sson dans un bo·cal. Le soir, le roi re·gar·d[e] les é·toil[es]. Le poi·sson, lui, re·gar·d[e] le roi.
+? Qu'a le roi dans un bocal ? | poi·sson | é·toil[e] | poir[e] | mi·roir
+? Que regarde le roi le soir ? | é·toil[e] | poir[e] | lun[e] | mi·roir
+? Qui a un poisson ? | roi | bé·bé | la·pin | pi·rat[e]
+## Le ca·deau d'A·mi·n[e]
+C'est le jour d'A·mi·n[e]. Pa·pa a un ca·deau pour lui. Dans le ca·deau, il y a un di·no·sau·r[e] ! Ma·mi[e] a un gâ·teau au cho·co·lat. A·mi·n[e] sau·t[e] de joi[e].
+? Qu'y a-t-il dans le cadeau ? | di·no·sau·r[e] | as·tro·nau·t[e] | oi·seau | au·to
+? Qu'a Mamie ? | gâ·teau | ca·deau | man·teau | dra·peau
+? Pour qui est le cadeau ? | A·mi·n[e] | Lo·la | pa·pa | Ma·mi[e]
+## La fê·t[e] de la rei·n[e]
+La rei·n[e] fai[t] u·ne fê·t[e] dans sa mai·son. Les a·mi[s] ar·ri·v[ent]. Il y a des crê·p[es] et des frai·s[es]. Un zè·br[e] dan·s[e] a·vec la rei·n[e]. Mais u·ne a·rai·gné[e] est sur la chai·s[e] ! Tout le mon·d[e] cri[e].
+? Qui fait une fête ? | rei·n[e] | fé[e] | roi | ba·lei·n[e]
+? Qui danse avec la reine ? | zè·br[e] | che·val | li·on | pan·da
+? Où est l'araignée ? | chai·s[e] | mai·son | ba·lai | li[t]
+## Le lai[t] du cha[t]
+Lé·o a du lai[t]. Il rem·pli[t] un bol pour son cha[t]. Le cha[t] boi[t] tout le lai[t]. Pui[s] il dor[t] sur la chai·s[e].
+? Qu'a Léo ? | lai[t] | ju[s] | soup[e] | frai·s[e]
+? Pour qui est le bol ? | cha[t] | chien | la·pin | poi·sson
+? Où dort le chat ? | chai·s[e] | li[t] | ba·lai | fau·teuil
+## À la mer
+Lé·o est à la mer a·vec Ma·mi[e]. Ma·mi[e] a ses lu·nett[es] et un li·vr[e]. Lé·o fai[t] un châ·teau de sa·bl[e]. Un cra·b[e] mon·t[e] sur le châ·teau. Lé·o ri[t] et jou[e] de la trom·pett[e].
+? Où est Léo ? | à la mer | à l'é·col[e] | dans le bus | dans la mai·son
+? Qu'a Mamie ? | lu·nett[es] | chau·ssett[e] | é·chell[e] | trom·pett[e]
+? Qui monte sur le château ? | cra·b[e] | ser·pen[t] | tor·tu[e] | ca·nar[d]
+## Le lé·zar[d] qui chan·t[e]
+Ni·na veu[t] ra·mer sur le lac. Pa·pa et Ni·na mon·t[ent] dans la bar·qu[e]. Sur un ro·cher, il y a un lé·zar[d]. Le lé·zar[d] a·dor[e] chan·ter. Pa·pa et Ni·na chan·t[ent] a·vec lui.
+? Que veut faire Nina ? | ra·mer | dan·ser | dor·mir | li·r[e]
+? Qui est sur le rocher ? | lé·zar[d] | ca·nar[d] | tor·tu[e] | cra·b[e]
+? Que fait le lézard ? | Il chan·t[e]. | Il ram[e]. | Il dan·s[e]. | Il dor[t].
+## Le dau·phin et l'é·lé·phan[t]
+Un é·lé·phan[t] est au bor[d] de la mer. Un dau·phin sau·t[e] dans l'eau. « Bon·jour ! » di[t] le dau·phin. L'é·lé·phan[t] a·rro·s[e] son a·mi a·vec sa trom·p[e]. Un hé·ron les re·gar·d[e]. Les a·mi[s] ri[ent].
+? Qui saute dans l'eau ? | dau·phin | é·lé·phan[t] | ba·lei·n[e] | poi·sson
+? Avec quoi l'éléphant arrose-t-il son ami ? | sa trom·p[e] | sa patt[e] | un seau | un bol
+? Qui les regarde ? | un hé·ron | un ca·nar[d] | un lé·zar[d] | un ra[t]
+## Au cir·qu[e]
+Ce soir, Lo·la va au cir·qu[e] a·vec Ta·ti[e]. Un gar·çon jon·gl[e] a·vec trois ci·tron[s]. U·ne dan·seu·s[e] fai[t] le tour de la pist[e]. Pen·dan[t] le spec·ta·cl[e], Lo·la a u·ne gla·c[e] à la ce·ri·s[e].
+? Où va Lola ? | au cir·qu[e] | à la mer | à l'é·col[e] | dans la fo·rê[t]
+? Avec quoi le garçon jongle-t-il ? | ci·tron | ce·ri·s[e] | gla·çon | o·ran·g[e]
+? Quelle glace a Lola ? | à la ce·ri·s[e] | au ci·tron | à la frai·s[e] | au cho·co·lat
+## La gi·raf[e] a froi[d]
+Il nei·g[e]. La gi·raf[e] a froi[d]. Elle a un lon[g] cou. Elle met u·ne é·char·p[e]. Sur son nez, il y a un flo·con de nei·g[e]. Pui[s] elle man·g[e] du fro·ma·g[e] et u·ne o·ran·g[e].
+? Quel temps fait-il ? | Il nei·g[e]. | Il pleu[t]. | Il fai[t] chau[d]. | Il y a du ven[t].
+? Que met la girafe ? | u·ne é·char·p[e] | un man·teau | des lu·nett[es] | u·ne ro·b[e]
+? Que mange la girafe avec le fromage ? | o·ran·g[e] | ci·tron | pomm[e] | ce·ri·s[e]
+## Le chien du ma·gi·cien
+Le ma·gi·cien a un chien. Un jour, il di[t] un mot ma·gi·qu[e]. Le chien vol[e] dans le ciel ! Il pa·ss[e] à cô·té d'un a·vion. Le pi·lot[e] n'en re·vien[t] pas. À la fin, le chien a·tte·rri[t] dans un pa·nier.
+? Qui a un chien ? | ma·gi·cien | pom·pier | pi·rat[e] | roi
+? Où vole le chien ? | dans le ciel | dans la mer | sous le li[t] | dans le ca·mion
+? Où atterrit le chien ? | pa·nier | ca·mion | a·vion | li[t]
+## Le ta·xi de Pa·pi
+Pa·pi est chau·ffeur de ta·xi. Un jour, un ti·gr[e] mon·t[e] dans le ta·xi a·vec un sa·xo·phon[e]. « Au cir·qu[e], s'il vous plaî[t] ! » Pen·dan[t] le tra·je[t], le ti·gr[e] jou[e] du sa·xo·phon[e]. Pa·pi a·dor[e] !
+? Que conduit Papi ? | ta·xi | bus | ca·mion | train
+? Qui monte dans le taxi ? | ti·gr[e] | li·on | zè·br[e] | é·lé·phan[t]
+? De quoi joue le tigre ? | sa·xo·phon[e] | trom·pett[e] | gui·tar[e] | vi·o·lon
+## La po·tion de la sor·ciè·r[e]
+La sor·ciè·r[e] pré·pa·r[e] u·ne po·tion. Elle met u·ne patt[e] de cra·pau[d], u·ne plu·m[e] de hi·bou et u·ne ca·rott[e]. At·ten·tion ! La po·tion fai[t] des bull[es]. La sor·ciè·r[e] boi[t] la po·tion. Et voi·là la sor·ciè·r[e] chan·gé[e] en la·pin !
+? Que prépare la sorcière ? | po·tion | soup[e] | gâ·teau | crê·p[e]
+? Quel légume met-elle ? | ca·rott[e] | to·mat[e] | chou | bro·co·li
+? En quoi la sorcière est-elle changée ? | la·pin | cha[t] | gre·nouill[e] | sou·ri[s]
+## Le ré·veil
+Le ré·veil son·n[e]. Le so·leil est dé·jà là. Lo·la ou·vr[e] un œil, pui[s] deux. Pa·pa est dans le fau·teuil. Lo·la pren[d] un cra·yon et de·ssi·n[e] un é·cu·reuil.
+? Qu'est-ce qui sonne ? | ré·veil | so·leil | cloch[e] | trom·pett[e]
+? Où est papa ? | fau·teuil | chai·s[e] | li[t] | mai·son
+? Que dessine Lola ? | é·cu·reuil | la·pin | oi·seau | cha[t]
+## La che·nill[e]
+Dans le jar·din de Ma·mi[e], il y a u·ne gro·ss[e] ci·trouill[e]. Sur u·ne feuill[e], u·ne che·nill[e] man·g[e] sans a·rrê[t]. Un jour, elle dor[t] dans un co·con. Pui[s] elle sor[t] : c'est un pa·pi·llon !
+? Qu'y a-t-il dans le jardin de Mamie ? | ci·trouill[e] | to·mat[e] | ca·rott[e] | chou
+? Qui mange sur une feuille ? | che·nill[e] | a·beill[e] | four·mi | gre·nouill[e]
+? Que devient la chenille ? | pa·pi·llon | a·beill[e] | mouch[e] | oi·seau
+## La mé·daill[e] de Ni·na
+Au·jour·d'hui, c'est la cour·s[e] de l'é·col[e]. Ni·na a sa bou·teill[e] d'eau. Ni·na cour[t] vi·t[e], com·m[e] u·ne a·beill[e]. Elle a·rri·v[e] la pre·miè·r[e] ! Elle ga·gn[e] u·ne mé·daill[e]. Pa·pa est si con·ten[t] qu'il a les o·reill[es] tou·t[es] rou·g[es].
+? Que gagne Nina ? | mé·daill[e] | bou·teill[e] | ca·deau | di·a·man[t]
+? Qu'a Nina avant la course ? | bou·teill[e] | mé·daill[e] | bal·lon | sac
+? Comment Nina arrive-t-elle ? | la pre·miè·r[e] | la der·niè·r[e] | en re·tar[d] | a·vec Pa·pa
+## Le train de Lé·o
+Lé·o a un pe·ti[t] train a·vec trois wa·gon[s]. Dans le pre·mier wa·gon, il y a un ki·wi. Dans le deu·xiè·m[e], il y a un ours en pe·luch[e]. Dans le der·nier, il y a un pin·gouin. Le train fai[t] le tour du sa·lon. Tchou tchou !
+? Combien de wagons a le train ? | trois | deux | qua·tr[e] | un
+? Qu'y a-t-il dans le premier wagon ? | ki·wi | pin·gouin | ours | ba·nan[e]
+? Qui est dans le dernier wagon ? | pin·gouin | ours | ki·wi | cha[t]
+## Le pi·que-ni·qu[e]
+Di·man·ch[e], Lo·la, Pa·pa et Ma·man von[t] pi·que-ni·quer dans la fo·rê[t]. Pa·pa por·t[e] le pa·nier. Dans le pa·nier, il y a du pain, du fro·ma·g[e] et des frai·s[es]. Lo·la é·tal[e] la napp[e] sous un gran[d] chê·n[e]. Sou·dain, un é·cu·reuil de·scen[d] de l'ar·br[e]. Il pren[d] u·ne frai·s[e] et re·mon·t[e] vi·t[e]. Lo·la é·cla·t[e] de ri·r[e].
+? Où va la famille ? | dans la fo·rê[t] | à la mer | au cir·qu[e] | à l'é·col[e]
+? Qui porte le panier ? | Pa·pa | Lo·la | Ma·man | Ma·mi[e]
+? Qui prend une fraise ? | é·cu·reuil | oi·seau | la·pin | sou·ri[s]
+## Le dra·gon en·rhu·mé
+Il é·tai[t] u·ne foi[s] un dra·gon qui a·vai[t] le r[h]u·m[e]. Quand il é·ter·nu·ai[t], il cra·chai[t] du feu. Les a·ni·mau[x] a·vai[ent] peur. U·ne pe·ti·t[e] fill[e] lui a ap·por·té du lai[t] chau[d] a·vec du miel. Le dra·gon l'a bu d'un cou[p]. Le len·de·main, il é·tai[t] gué·ri. Il a re·mer·cié la fill[e] a·vec un gran[d] sou·ri·r[e].
+? Qu'a le dragon ? | le r[h]u·m[e] | soif | mal au ven·tr[e] | som·meil
+? Qui aide le dragon ? | fill[e] | roi | ma·gi·cien | pom·pier
+? Que boit le dragon ? | du lai[t] chau[d] | de la soup[e] | du ju[s] | de l'eau`;
+const FRW=new Map(FR_WORDS.map(w=>[w.p.toLowerCase(),w]));
+const wordOf=a=>FRW.get(plainW(a).toLowerCase());
+// a sentence ends after . ! ? (or after a closing » that follows them), when the next one starts with a capital or «
+const splitSent=b=>b.split(/(?<=[.!?]|[.!?]\s»)\s+(?=[A-ZÀ-ÖØ-Þ«])/);
+// the content words of an answer (no little words), to find the sentence of the text that holds it
+const LITTLE=new Set(['il','elle','le','la','les','un','une','de','du','des','à','au','a','est','dans','sur','sous','avec','en','sa','son','ses','l','d','y',
+ 'qui','que','qu','où','quoi','quel','quelle','t','ce','est-ce','fait','faire']);
+const cw=x=>plainW(x).toLowerCase().replace(/[«».!?,:;]/g,' ').split(/[\s'’-]+/).filter(w=>w&&!LITTLE.has(w));
+// a word of the answer or the question is in a sentence when one of its words starts with it (chante, chanter; étoile, étoiles)
+const hits=(ws,sw)=>ws.filter(w=>sw.some(x=>x.startsWith(w)&&x.length-w.length<=2)).length;
+const FR_TEXTS=FR_TEXTS_SRC.split(/^## /m).filter(Boolean).map(b=>{const L=b.trim().split('\n'),title=L[0];
+ const body=L.slice(1).filter(l=>!l.startsWith('?')).join(' ');
+ const s=splitSent(body).map(x=>({w:x.split(' ').map(t=>({t})),p:plainW(x)}));
+ const qs=L.filter(l=>l.startsWith('? ')).map(l=>{const [q,...a]=l.slice(2).split(' | ').map(x=>x.trim());const pic=a.every(wordOf);
+  // the sentence that holds the right answer: the one with the most of its words (-1 if none, then the answer is said)
+  // (the words of the question count less: they say where to look, the answer says what to find)
+  const want=pic?[plainW(a[0]).toLowerCase()]:cw(a[0]),asked=cw(q);let fix=-1,best=0;
+  s.forEach((x,n)=>{const sw=cw(x.p),c=hits(want,sw)+.4*hits(asked,sw);if(c>best){best=c;fix=n}});
+  return{q,a,pic,fix}});
+ const k=Math.max(frSentStep(title),...s.map(x=>frSentStep(x.w.map(t=>t.t).join(' '))),
+  ...qs.flatMap(Q=>Q.pic?[]:Q.a.map(frSentStep)));
+ return{title,s,qs,k,p:plainW(title)}}).filter(x=>isFinite(x.k));
 const frDet=(x,cap)=>{const v=/^[aeiouyéâîô]/i.test(x.w.replace(/^\[h\]/,''))?"l'":x.g==='f'?'la ':'le ';return cap?v[0].toUpperCase()+v.slice(1):v};
+/* Vocabulary (CON-22, programme of CP: words sorted by themes and categories, the generic word and its specific
+   words). Pictures only, so it needs no reading: the question is heard and shown. A word belongs to one big family
+   (animal, fruit…) and maybe to smaller ones (ferme, oiseau…). Three tiers, by the step of the exercise: big families
+   far apart, then close ones (fruit or légume, oiseau or insecte), then the animals by where they live. */
+const VOC_CAT={animal:'un animal',ferme:'un animal de la ferme',sauvage:'un animal sauvage',mer:'un animal de la mer',
+ oiseau:'un oiseau',insecte:'un insecte',fruit:'un fruit',legume:'un légume',vetement:'un vêtement',
+ instrument:'un instrument de musique',transport:'un moyen de transport',corps:'une partie du corps',meuble:'un meuble',
+ personne:'une personne',plante:'une plante',jouet:'un jouet'};
+const VOC_SRC=`animal: rat lama loup fourmi chat cheval vache mouche souris ours âne poule tortue mouton lion koala canard cochon lézard panda crabe tigre kangourou lapin poussin pingouin zèbre baleine éléphant dauphin girafe araignée cygne serpent chien papillon grenouille gorille écureuil abeille
+ferme: vache poule mouton cochon âne poussin cheval
+sauvage: loup lion tigre panda kangourou zèbre éléphant girafe gorille koala ours
+mer: baleine dauphin crabe
+oiseau: poule canard pingouin cygne poussin
+insecte: fourmi mouche abeille papillon
+fruit: pomme ananas banane melon coco fraise cerise orange citron poire kiwi
+legume: chou carotte brocoli citrouille ail
+vetement: foulard robe manteau kimono chaussette
+instrument: violon tambour flûte guitare trompette saxophone
+transport: vélo moto bus avion camion auto train navire taxi
+corps: bouche dent main nez œil oreille pouce
+meuble: lit chaise fauteuil
+personne: mamie papa bébé pompier astronaute pirate reine roi magicien fille
+plante: tulipe rose fleur sapin arbre cactus
+jouet: ballon nounours robot`;
+const VOC_BIG=['animal','fruit','legume','vetement','instrument','transport','corps','meuble','personne','plante','jouet'],VOC_SMALL=['ferme','sauvage','mer','oiseau','insecte'];
+const VOC_IN={};VOC_SRC.split('\n').forEach(l=>{const [c,ws]=l.split(': ');VOC_IN[c]=ws.split(' ').map(w=>FRW.get(w)).filter(Boolean)});
+const vocHas=(c,x)=>VOC_IN[c].includes(x);
+const vocBig=x=>VOC_BIG.find(c=>vocHas(c,x));
+// the tier of a step: 1 big families, 2 close families, 3 where animals live
+const vocTier=k=>k<9?1:k<20?2:3;
+const VOC_TIER={1:['animal','fruit','vetement','instrument','transport','corps','personne','plante','jouet'],2:['legume','meuble','oiseau','insecte'],3:['ferme','sauvage','mer']};
+// what a word is, said at the level of the question (« Le lion est un animal sauvage. » when the question was about the farm)
+function vocSay(x,c){const subs=c==='oiseau'||c==='insecte'?['oiseau','insecte']:['ferme','sauvage','mer'];
+ const cat=(VOC_SMALL.includes(c)&&subs.find(t=>vocHas(t,x)))||vocBig(x);
+ return (frDet(x,1)+x.w+' est '+VOC_CAT[cat]+'.').split(' ').map(t=>({t}))}
+const VOC_ALL=[...new Set(Object.values(VOC_IN).flat())];
+// the words that can stand against a family (never one of it): near = the most tempting ones (fruit against légume,
+// another animal against oiseau, an animal living elsewhere against ferme)
+function vocOthers(c){const not=VOC_ALL.filter(x=>!vocHas(c,x));
+ if(c==='legume'||c==='fruit')return{near:VOC_IN[c==='fruit'?'legume':'fruit'],all:not};
+ if(c==='oiseau'||c==='insecte')return{near:VOC_IN.animal.filter(x=>!vocHas(c,x)),all:not};
+ if(VOC_SMALL.includes(c)){const a=VOC_IN.animal.filter(x=>!vocHas(c,x));return{near:a.filter(x=>['ferme','sauvage','mer'].some(t=>vocHas(t,x))),all:a}}
+ const far=not.filter(x=>vocBig(x)!==c);return{near:far,all:far}}
+const vocQ=(c,f)=>f==='in'?`Lequel est ${VOC_CAT[c]} ?`:`Lequel n'est pas ${VOC_CAT[c]} ?`;
+// one question: f 'out' (three of the family and one intruder to find) or 'in' (one of the family among three others)
+function vocMake(c,f,t,opts){return{c,f,t,opts,Q:vocQ(c,f),fx:vocSay(t,c)}}
 const FR={code:'fr-FR',steps:FR_STEPS,words:FR_WORDS,sp:' ',
  word:x=>sylHTML(x.w),tok:t=>sylHTML(t.t),plain:t=>plainW(t),
  rels:k=>k>=FR_SOUS?['on','under']:['on'],
  sent:(a,rel,b)=>(frDet(a,1)+a.w+' est '+(rel==='on'?'sur':'sous')+' '+frDet(b)+b.w+'.').split(' ').map(t=>({t})),
- sentences:frSentences};
+ sentences:frSentences,texts:FR_TEXTS,voc:1,
+ // spelling (CON-20): words she can write from what she hears: no silent letter but a final e, no double consonant
+ spell:x=>{const w=x.w.replace(/·/g,''),br=w.match(/\[[^\]]*\]/g)||[],pl=w.replace(/[\[\]]/g,'');
+  return /^[a-zàâçéèêëîïôûùœ]+$/.test(pl)&&br.every(b=>b==='[e]')&&(!br.length||w.endsWith('[e]'))&&!/([bcdfgklmnprstvz])\1/.test(pl)&&pl.length<=8}};
 
-/* ---------- English: Letters and Sounds (Glums' choice) ---------- */
+/* ---------- English: Little Wandle Letters and Sounds Revised (a DfE-validated phonics programme, Glums 21 Dec:
+   follow each country's official programme) ---------- */
+// Reception autumn 1 and 2 (phase 2), spring (phase 3), summer (phase 4), then Year 1 (phase 5).
 const EN_STEPS=[
- {n:'s a t p i n m d'},{n:'g o c k ck'},{n:'e u r'},{n:'h b f ff l ll ss'},{n:'j v w x y z zz qu'},
- {n:'ch sh th ng'},{n:'ai ee igh oa oo'},{n:'ar or ur ow oi ear air er'},{n:'phase 4 : st, fr, nd…'},{n:'phase 5 : ay ou ie ea oy ir, a-e i-e o-e'}];
-// '# step' then one word a line: word | emoji | a (on or under something) or s (a thing to be on or under)
+ {n:'s a t p i n m d'},{n:'g o c k ck e u r'},{n:'h b f l'},{n:'ff ll ss j v w x'},{n:'y z zz qu ch sh th ng nk'},
+ {n:'ai ee igh oa oo'},{n:'ar or ur ow oi ear air er'},{n:'phase 4 : st, fr, nd…'},{n:'Year 1 : ay ou oy ea ir ie'},{n:'Year 1 : a-e i-e o-e u-e ew aw wh ph'}];
 const EN_WORDS=(()=>{let k=-1;return `# 0
 map|🗺️
 pan|🍳
@@ -403,7 +631,6 @@ pig|🐷|a
 cap|🧢
 sock|🧦
 tick|✔️
-# 2
 sun|☀️
 nut|🥜
 cup|🥤
@@ -417,7 +644,7 @@ rock|🪨|s
 net|🥅
 mug|☕
 rocket|🚀|s
-# 3
+# 2
 hat|👒
 bat|🦇|a
 bed|🛏️|s
@@ -425,26 +652,26 @@ bus|🚌|s
 bag|👜
 leg|🦵
 log|🪵|s
-bell|🔔
-doll|🪆
 hen|🐔|a
 hut|🛖|s
 bin|🗑️|s
-kiss|💋
 hippo|🦛|a
 lemon|🍋
 rabbit|🐰|a
-# 4
+# 3
+bell|🔔
+doll|🪆
+kiss|💋
 jug|🫗
 van|🚐|s
 web|🕸️
 box|📦|s
 fox|🦊|a
-yak|🐃|a
 jet|✈️|s
-yo-yo|🪀
 taxi|🚕|s
-# 5
+# 4
+yak|🐃|a
+yo-yo|🪀
 chips|🍟
 chick|🐤|a
 ship|🚢|s
@@ -457,7 +684,7 @@ king|🤴|a
 wing|🪽
 cash|💵
 chess|♟️
-# 6
+# 5
 rain|🌧️
 nail|💅
 bee|🐝|a
@@ -475,7 +702,7 @@ book|📖
 cook|🧑‍🍳|a
 hook|🪝
 tooth|🦷
-# 7
+# 6
 car|🚗|s
 jar|🫙
 fork|🍴
@@ -496,7 +723,7 @@ popcorn|🍿
 shark|🦈|a
 church|⛪|s
 torch|🔦
-# 8
+# 7
 frog|🐸|a
 crab|🦀|a
 drum|🥁|s
@@ -521,7 +748,7 @@ swim|🏊
 sled|🛷|s
 tractor|🚜|s
 scarf|🧣
-# 9
+# 8
 house|🏠|s
 mouse|🐭|a
 cloud|☁️|s
@@ -534,6 +761,9 @@ boy|👦|a
 bird|🐦|a
 shirt|👕
 girl|👧|a
+crayon|🖍️
+mouth|👄
+# 9
 whale|🐳|a
 phone|📱
 screw|🔩
@@ -550,91 +780,101 @@ skate|⛸️
 grapes|🍇
 saw|🪚
 paw|🐾
-dolphin|🐬|a
-crayon|🖍️
-mouth|👄`.split('\n').flatMap(l=>{if(l[0]==='#'){k=+l.slice(1);return[]}const[w,e,r]=l.split('|');return[{w,e,a:r==='a',s:r==='s',k,p:w}]})})();
-// Sentences to put back in order, decodable at their step (tricky words: the, to, I, no, go, into from the start;
-// he she we me be was you they all are my her from phase 3; said have like so do some come were there little one
-// when out what from phase 4).
+dolphin|🐬|a`.split('\n').flatMap(l=>{if(l[0]==='#'){k=+l.slice(1);return[]}const[w,e,r]=l.split('|');return[{w,e,a:r==='a',s:r==='s',k,p:w}]})})();
+// Sentences to put back in order, decodable at their step (tricky words as in Little Wandle: is, I, the from the
+// start; as, and, has, his, her, go, no, to, into, she, he, of, we, me, be in autumn 2; was, you, they, my, by, all,
+// are in spring; said, so, have, like, some, come, do, were, here, little, there, when, what, one, out in summer).
 const EN_SENT=`0|Sam is sad.|I tap the tin.|Dad and Pam sit.|I sit in a pit.|Tim and Sid nap.|Pip is mad at Dad.
-1|The cat is on a mat.|Dad got a big dog.|I can pat the pig.|Go and pat the cat.|The dog sat on a sock.|Tom can kick it.
-2|The duck can run.|Mum got a red cup.|The rat is in the mud.|I got ten eggs.|Pop the pen in a cup.|The rocket is red.
-3|The hen is in the hut.|Dad has a big red bus.|Kim fell off the bed.|A bat can fit in a bag.|Ben had a doll and a bell.|Get the lemon in the bag.
-4|The fox is in the box.|A yak can get wet.|Jim has a red van.|Zak can zip up the bag.|The jet is quick.|Get the jug and the cup.
-5|The chick is on the ship.|I can sing a song.|The king has a ring.|I had chips with fish.|This shell is thin.|The fish is in the bath.
-6|The goat is in the rain.|She can see the moon.|We are all in the boat.|My feet are wet.|He has a book and a coat.|You can see the sheep.
-7|The cow is on the farm.|The owl sat on the chair.|Her hair is long.|My car is in the park.|I can hear a horn.|They are in the garden.
-8|The frog is in the pond.|I like the little star.|Come and swim in the pond.|What is in the tent?|There is a crab on the sand.|We have some sweets.
-9|The snake is in the cake.|A mouse is in my house.|The boy has a toy kite.|I like to ride my bike.|Can you see the whale?|The girl has a pink shirt.`
+1|The cat is on a mat.|Dad got a big dog.|I can pat the pig.|Go and pat the cat.|The dog sat on a sock.|Tom can kick it.|The duck can run.|Mum got a red cup.|The rat is in the mud.|I got ten eggs.|Pop the pen in a cup.|The rocket is red.
+2|The hen is in the hut.|Dad has a big red bus.|A bat can fit in a bag.|Get the lemon in the bag.
+3|Kim fell off the bed.|Ben had a doll and a bell.|The fox is in the box.|Jim has a red van.|Get the jug and the cup.
+4|A yak can get wet.|Zak can zip up the bag.|The jet is quick.|The chick is on the ship.|I can sing a song.|The king has a ring.|I had chips with fish.|This shell is thin.|The fish is in the bath.
+5|The goat is in the rain.|She can see the moon.|We are all in the boat.|My feet are wet.|He has a book and a coat.|You can see the sheep.
+6|The cow is on the farm.|The owl sat on the chair.|Her hair is long.|My car is in the park.|I can hear a horn.|They are in the garden.
+7|The frog is in the pond.|I like the little star.|Come and swim in the pond.|What is in the tent?|There is a crab on the sand.|We have some sweets.
+8|The boy has a toy.|I can see a bird in the tree.|The girl has a pie.|My shirt is red.|A mouse is in my house.|The girl has a pink shirt.
+9|The snake is in the cake.|The boy has a toy kite.|I like to ride my bike.|Can you see the whale?`
  .split('\n').flatMap(l=>{const[k,...s]=l.split('|');return s.map(x=>({w:x.split(' ').map(t=>({t})),k:+k,p:x}))});
-const EN={code:'en-GB',steps:EN_STEPS,words:EN_WORDS,sp:' ',
+const EN={code:'en-GB',steps:EN_STEPS,words:EN_WORDS,sp:' ',no:['texte','vocab'],spell:x=>/^[a-z]+$/.test(x.w)&&x.w.length<=8,
  word:x=>esc(x.w),tok:t=>esc(t.t),plain:t=>t,
- rels:k=>k>=7?['on','under']:['on'], // under needs er
+ rels:k=>k>=6?['on','under']:['on'], // under needs er
  sent:(a,rel,b)=>`The ${a.w} is ${rel} the ${b.w}.`.split(' ').map(t=>({t})),
  sentences:()=>EN_SENT};
 
-/* ---------- Mandarin: pictographs first, then her first words (Glums' choice) ---------- */
-const ZH_STEPS=[{n:'premiers pictogrammes'},{n:'la nature'},{n:'les animaux'},{n:'le corps et la maison'},{n:'mes premiers mots'},
- {n:'fleurs, étoiles et livres'},{n:'encore des animaux'},{n:'la maison et les voyages'}];
+/* ---------- Mandarin: the order of the national first-grade textbook (统编版 一年级上册, 2024 edition: 识字 lessons
+   1 to 7 first, then the reading units), Glums 21 Dec: follow each country's official programme. Pictographs come
+   first in the textbook too. Steps 4 to 7 gather the picturable first-grade words of the reading units. ---------- */
+const ZH_STEPS=[{n:'leçons 1 à 3 : les gens et le corps'},{n:'leçon 4 : la nature'},{n:'leçons 5 et 6 : le temps, les plantes'},
+ {n:'leçon 7 : le cartable'},{n:'les saisons : les animaux'},{n:"l'école et la famille"},{n:'animaux et voyages'},{n:'la maison'}];
 // '# step' then: characters | pinyin | emoji | a or s (as in English) | look (words with the same look make the traps)
 const ZH_WORDS=(()=>{let k=-1;return `# 0
 人|rén|🧍|a|person
 口|kǒu|👄||box
-山|shān|⛰️|s|tri
-水|shuǐ|💧||water
-火|huǒ|🔥||water
-日|rì|☀️||box
-# 1
-月|yuè|🌙|s|box
-木|mù|🌳|s|tree
+耳|ěr|👂||box
 目|mù|👁️||box
 手|shǒu|✋||horn
-田|tián|🌾||box
-雨|yǔ|🌧️||water
-石|shí|🪨|s|tri
+足|zú|🦶||box
+# 1
+日|rì|☀️||box
+月|yuè|🌙|s|box
+山|shān|⛰️|s|tri
+川|chuān|🏞️|s|tri
+水|shuǐ|💧||water
+火|huǒ|🔥||water
+田|tián|🟩||box
+禾|hé|🌾||tree
 # 2
+云|yún|☁️|s|tri
+雨|yǔ|🌧️||water
+风|fēng|🌬️||person
+花|huā|🌸||grass
+鸟|niǎo|🐦|a|bird
+虫|chóng|🐛|a|box
+木|mù|🌳|s|tree
+林|lín|🌲|s|tree
+心|xīn|❤️||water
+# 3
+刀|dāo|🔪||person
+尺|chǐ|📏||person
+笔|bǐ|✏️||grass
+书|shū|📖|s|book
+书包|shūbāo|🎒|s|book
+米|mǐ|🍚||tree
+门|mén|🚪|s|door
+# 4
 鱼|yú|🐟|a|bird
+鸡|jī|🐔|a|bird
+鸭|yā|🦆|a|bird
+狗|gǒu|🐶|a|dog
+猫|māo|🐱|a|dog
 马|mǎ|🐴|a|bird
 牛|niú|🐮|a|horn
 羊|yáng|🐑|a|horn
-鸟|niǎo|🐦|a|bird
-虫|chóng|🐛|a|box
-# 3
-耳|ěr|👂||box
-心|xīn|❤️||water
-门|mén|🚪|s|door
-车|chē|🚗|s|door
-刀|dāo|🔪||person
-米|mǐ|🍚||tree
-# 4
-猫|māo|🐱|a|dog
-狗|gǒu|🐶|a|dog
-苹果|píngguǒ|🍎||fruit
-妈妈|māma|👩|a|ma
-爸爸|bàba|👨|a|ma
+草|cǎo|🌿||grass
+雪|xuě|❄️||water
+星|xīng|⭐||box
+石|shí|🪨|s|tri
+# 5
 老师|lǎoshī|🧑‍🏫|a|old
 学校|xuéxiào|🏫|s|school
+医院|yīyuàn|🏥|s|school
 朋友|péngyǒu|🧑‍🤝‍🧑||ma
+妈妈|māma|👩|a|ma
+爸爸|bàba|👨|a|ma
 你好|nǐ hǎo|👋||hi
 谢谢|xièxie|🙏||hi
 红色|hóngsè|🟥||hi
-# 5
-花|huā|🌸||grass
-草|cǎo|🌿||grass
-云|yún|☁️|s|tri
-星|xīng|⭐||box
-书|shū|📖|s|book
+苹果|píngguǒ|🍎||fruit
 球|qiú|⚽|s|book
 # 6
-鸡|jī|🐔|a|bird
-鸭|yā|🦆|a|bird
 兔|tù|🐰|a|bird
 熊猫|xióngmāo|🐼|a|dog
 老虎|lǎohǔ|🐯|a|old
 猴子|hóuzi|🐒|a|dog
-# 7
-飞机|fēijī|✈️|s|fly
+车|chē|🚗|s|door
 船|chuán|🚢|s|fly
+飞机|fēijī|✈️|s|fly
+# 7
 房子|fángzi|🏠|s|house
 床|chuáng|🛏️|s|house
 椅子|yǐzi|🪑|s|tree
@@ -642,23 +882,25 @@ const ZH_WORDS=(()=>{let k=-1;return `# 0
 蛋|dàn|🥚||egg
 面包|miànbāo|🍞||egg`.split('\n').flatMap(l=>{if(l[0]==='#'){k=+l.slice(1);return[]}const[w,py,e,r,v]=l.split('|');return[{w,py,e,a:r==='a',s:r==='s',v,k,p:w}]})})();
 // Little words of the sentences, with the step where they first come (their pinyin shows while they are new).
-const ZH_FUNC={'我':['wǒ',2],'是':['shì',2],'有':['yǒu',2],'在':['zài',2],'上':['shàng',2],'很':['hěn',2],'大':['dà',2],
- '下':['xià',3],'小':['xiǎo',3],'吃':['chī',3],'的':['de',3],'爱':['ài',4],'好':['hǎo',4],'红':['hóng',4],'看':['kàn',5],'天':['tiān',5]};
+const ZH_FUNC={'我':['wǒ',0],'上':['shàng',0],'下':['xià',0],'天':['tiān',0],'是':['shì',1],'有':['yǒu',1],'在':['zài',1],
+ '很':['hěn',2],'大':['dà',2],'小':['xiǎo',2],'红':['hóng',2],'吃':['chī',3],'的':['de',3],'爱':['ài',4],'好':['hǎo',4],'看':['kàn',4]};
 const zhTok=t=>{const x=ZH_WORDS.find(w=>w.w===t);if(x)return{t,py:x.py,k:x.k};const f=ZH_FUNC[t];return f?{t,py:f[0],k:f[1]}:{t,k:0}};
-const ZH_SENT=`2|我 有 鱼|牛 在 山 上|鸟 在 木 上|我 是 人|羊 很 大|马 在 山 上
+const ZH_SENT=`1|我 有 手|人 在 山 上|我 是 人|日 在 山 上|水 在 田 上
+2|鸟 在 木 上|虫 在 花 上|云 在 山 上|林 很 大
+4|我 有 鱼|牛 在 山 上|羊 很 大|马 在 山 上
 3|我 有 车|我 吃 米|虫 在 门 下|我 的 手 很 小|马 在 车 下|牛 在 车 上
 4|我 爱 妈妈|爸爸 有 狗|猫 在 学校|我 有 朋友|我 吃 苹果|我 的 老师 很 好
 5|我 看 书|猫 在 草 上|天 上 有 云|我 有 球|花 很 红|天 上 有 星
 6|熊猫 吃 草|兔 在 花 下|猴子 在 木 上|老虎 很 大|鸡 吃 米|鸭 在 水 上
 7|我 的 床 很 小|船 在 水 上|飞机 在 天 上|我 吃 蛋|爸爸 吃 面包|猫 在 椅子 下`
- .split('\n').flatMap(l=>{const[k,...s]=l.split('|');return s.map(x=>({w:x.split(' ').map(zhTok),k:+k,p:x.replace(/ /g,'')}))});
+ .split('\n').flatMap(l=>{const[,...s]=l.split('|');return s.map(x=>{const w=x.split(' ').map(zhTok);return{w,k:Math.max(...w.map(t=>t.k)),p:x.replace(/ /g,'')}})});
 // pinyin above a word while it is new: at its own step and the next one (Glums: « au début, puis masqué »)
 const ruby=(t,py,kw,k)=>py&&k-kw<=1?`<ruby>${esc(t)}<rt>${esc(py)}</rt></ruby>`:esc(t);
 // Glums 2026-12-21: putting a Chinese sentence back in order is too hard at her level, so not offered yet.
-const ZH={code:'zh-CN',steps:ZH_STEPS,words:ZH_WORDS,sp:'',han:1,no:['ordre'],
+const ZH={code:'zh-CN',steps:ZH_STEPS,words:ZH_WORDS,sp:'',han:1,no:['ordre','texte','ecrire','vocab'],
  word:(x,k)=>ruby(x.w,x.py,x.k,k),tok:(t,k)=>ruby(t.t,t.py,t.k,k),plain:t=>t,
  like:(a,b)=>(a.v&&a.v===b.v?3:0)+([...a.w].some(c=>b.w.includes(c))?2:0)+(a.w.length===b.w.length?1:0),
- rels:k=>k>=3?['on','under']:['on'],
+ rels:k=>k>=1?['on','under']:['on'],
  sent:(a,rel,b)=>[{t:a.w,py:a.py,k:a.k},zhTok('在'),{t:b.w,py:b.py,k:b.k},zhTok(rel==='on'?'上':'下')],
  sentences:()=>ZH_SENT};
 
@@ -675,15 +917,23 @@ function like(a,b){let p=0,q=0;while(p<a.length&&a[p]===b[p])p++;while(q<a.lengt
 function traps(pk,t,pool,n){const c=pool.filter(x=>x!==t&&x.e!==t.e).map(x=>({x,v:(pk.like?pk.like(t,x):like(t.p,x.p))+Math.random()*1.2})).sort((u,v)=>v.v-u.v);
  return shuffle(c.slice(0,n+2)).slice(0,n).map(o=>o.x)}
 
+// Word pictures drawn in the game's style (art/lw/<code points>.webp, Glums 21 Dec): LW lists the drawn ones, written by
+// the image script; an emoji with no drawing shows as itself.
+const LW=new Set(["1f309", "1f30a", "1f319", "1f327", "1f32c", "1f331", "1f332", "1f333", "1f335", "1f337", "1f338", "1f339", "1f33d", "1f33e", "1f33f", "1f343", "1f344", "1f345", "1f347", "1f348", "1f34a", "1f34b", "1f34c", "1f34d", "1f34e", "1f350", "1f352", "1f353", "1f35a", "1f35e", "1f35f", "1f366", "1f36c", "1f372", "1f373", "1f374", "1f375", "1f37c", "1f37e", "1f37f", "1f380", "1f381", "1f382", "1f383", "1f384", "1f388", "1f389", "1f392", "1f3a4", "1f3aa", "1f3b2", "1f3b7", "1f3b8", "1f3ba", "1f3bb", "1f3be", "1f3bf", "1f3c3", "1f3c5", "1f3ca", "1f3cd", "1f3d4", "1f3dd", "1f3de", "1f3e0", "1f3e5", "1f3ea", "1f3eb", "1f3f4-200d-2620", "1f400", "1f403", "1f404", "1f409", "1f40b", "1f40c", "1f40d", "1f410", "1f411", "1f412", "1f414", "1f418", "1f41a", "1f41b", "1f41c", "1f41d", "1f41f", "1f422", "1f424", "1f425", "1f426", "1f427", "1f428", "1f42c", "1f42d", "1f42e", "1f42f", "1f430", "1f431", "1f433", "1f434", "1f436", "1f437", "1f438", "1f43a", "1f43b", "1f43c", "1f43e", "1f43f", "1f441", "1f442", "1f443", "1f444", "1f44a", "1f44b", "1f44d", "1f451", "1f452", "1f453", "1f454", "1f455", "1f457", "1f458", "1f45c", "1f45f", "1f462", "1f466", "1f467", "1f468", "1f469", "1f475", "1f476", "1f478", "1f47c", "1f483", "1f485", "1f48b", "1f48d", "1f48e", "1f4a1", "1f4a7", "1f4b5", "1f4ba", "1f4cc", "1f4cf", "1f4d6", "1f4e6", "1f4f1", "1f50b", "1f50c", "1f50d", "1f514", "1f525", "1f526", "1f528", "1f529", "1f52a", "1f534", "1f550", "1f577", "1f578", "1f58a", "1f58d", "1f5d1", "1f5e1", "1f5fa", "1f5fc", "1f622", "1f634", "1f64f", "1f680", "1f683", "1f686", "1f68c", "1f690", "1f695", "1f697", "1f69a", "1f69c", "1f6a2", "1f6a3", "1f6a9", "1f6aa", "1f6b2", "1f6bf", "1f6c1", "1f6cf", "1f6d6", "1f6de", "1f6f7", "1f7e5", "1f7e9", "1f916", "1f934", "1f941", "1f944", "1f945", "1f94a", "1f955", "1f95a", "1f95b", "1f95c", "1f95d", "1f95e", "1f963", "1f964", "1f965", "1f966", "1f967", "1f96c", "1f980", "1f981", "1f986", "1f987", "1f988", "1f989", "1f98a", "1f98b", "1f98d", "1f98e", "1f990", "1f992", "1f993", "1f995", "1f998", "1f999", "1f99b", "1f9a2", "1f9a8", "1f9b4", "1f9b5", "1f9b6", "1f9b7", "1f9c0", "1f9c2", "1f9c3", "1f9c4", "1f9c8", "1f9ca", "1f9cd", "1f9d1-200d-1f33e", "1f9d1-200d-1f373", "1f9d1-200d-1f3eb", "1f9d1-200d-1f680", "1f9d1-200d-1f692", "1f9d1-200d-1f91d-200d-1f9d1", "1f9d4", "1f9d9", "1f9da", "1f9e2", "1f9e3", "1f9e5", "1f9e6", "1f9ea", "1f9f1", "1f9f5", "1f9f8", "1f9f9", "1f9fa", "1f9fc", "1fa80", "1fa81", "1fa86", "1fa88", "1fa91", "1fa93", "1fa99", "1fa9a", "1fa9c", "1fa9d", "1fa9e", "1faa8", "1faae", "1fab0", "1fab4", "1fab5", "1faba", "1fabd", "1facf", "1fad2", "1fad7", "1fad9", "1fae7", "231a", "23f0", "2600", "2601", "2615", "265f", "26bd", "26ea", "26f0", "26f5", "26f8", "26fa", "2702", "2708", "2709", "270b", "270f", "2714", "2744", "2764", "2b50"]),LW_V='1';
+const lwKey=e=>[...String(e)].filter(c=>c!=='\ufe0f').map(c=>c.codePointAt(0).toString(16)).join('-');
+const pe=e=>LW.has(lwKey(e))?`<img class="lwi" src="art/lw/${lwKey(e)}.webp?v=${LW_V}" alt="" draggable="false">`:e;
 // The picture of « A on B »: A small over B; « A under B »: B over A small.
 const scene=(top,bot)=>`<span class="lscene"><span class="t">${top}</span><span class="u">${bot}</span></span>`;
-const pic=(a,rel,b)=>rel==='on'?scene(`<i class="sm">${a.e}</i>`,b.e):scene(b.e,`<i class="sm">${a.e}</i>`);
+const pic=(a,rel,b)=>rel==='on'?scene(`<i class="sm">${pe(a.e)}</i>`,pe(b.e)):scene(pe(b.e),`<i class="sm">${pe(a.e)}</i>`);
 
 const EX=[
  {id:'mot-image',icon:'🖼️',title:()=>tt('Lis le mot, trouve l\'image'),say:()=>tt('Lis le mot dans ta tête, puis touche la bonne image.')},
  {id:'image-mot',icon:'🔤',title:()=>tt('Regarde l\'image, trouve le mot'),say:()=>tt('Regarde l\'image et touche le mot qui va avec.')},
  {id:'phrase-image',icon:'🧩',title:()=>tt('Lis la phrase, trouve l\'image'),say:()=>tt('Lis toute la phrase, puis touche le bon dessin.')},
- {id:'ordre',icon:'🔀',title:()=>tt('Remets la phrase dans l\'ordre'),say:()=>tt('Touche les mots dans l\'ordre pour faire la phrase.')}];
+ {id:'ordre',icon:'🔀',title:()=>tt('Remets la phrase dans l\'ordre'),say:()=>tt('Touche les mots dans l\'ordre pour faire la phrase.')},
+ {id:'ecrire',icon:'✏️',title:()=>tt('Écris le mot que tu entends'),say:()=>tt('Écoute le mot, puis écris-le avec les lettres.')},
+ {id:'vocab',icon:'🗂️',title:()=>tt('Les familles de mots'),say:()=>tt('Écoute la question, puis touche le bon dessin.')},
+ {id:'texte',icon:'📖',title:()=>tt('Lis un petit texte'),say:()=>tt('Lis le texte dans ta tête, puis réponds à la question.')}];
 // The exercises a language offers (a pack can leave some out for now).
 const exOf=pk=>EX.filter(e=>!(pk.no||[]).includes(e.id));
 const wordsAt=(pk,k)=>pk.words.filter(x=>x.k<=k);
@@ -691,7 +941,10 @@ function firstStep(pk,id){const L=lastOf(pk);
  for(let k=0;k<=L;k++){const w=wordsAt(pk,k);
   if((id==='mot-image'||id==='image-mot')&&w.length>=4)return k;
   if(id==='phrase-image'&&w.filter(x=>x.a).length>=2&&w.filter(x=>x.s).length>=2)return k;
-  if(id==='ordre'&&pk.sentences().filter(x=>x.k<=k).length>=4)return k}
+  if(id==='ordre'&&pk.sentences().filter(x=>x.k<=k).length>=4)return k
+  if(id==='texte'&&(pk.texts||[]).filter(x=>x.k<=k).length>=2)return k
+  if(id==='ecrire'&&pk.spell&&w.filter(pk.spell).length>=4)return k
+  if(id==='vocab'&&pk.voc)return k}
  return L}
 // Levels of the exercises (4.80, Lecture is a subject): synced with the rest of her progress, devoirs.lect.<lang>.<exercise>.
 // The trial kept them on the device (devoirs-local.lect.[<lang>.]<exercise>): copied once, nothing lost.
@@ -731,16 +984,36 @@ function build(pk,id,k){const qs=[],used=new Set(),N=10;
    const alt=[[a,rel==='on'?'under':'on',b],...more.slice(0,2)];
    const opts=shuffle([[a,rel,b],...alt]);if(opts.length<4)continue;
    qs.push({s:pk.sent(a,rel,b),src:[a.p,rel,b.p],srcs:opts.map(o=>[o[0].p,o[1],o[2].p]),fresh:x.k===k,opts:opts.map(o=>({h:pic(...o),ok:o[0]===a&&o[1]===rel&&o[2]===b}))})}}
+ else if(id==='vocab'){const T=vocTier(k),cats=[1,2,3].filter(t=>t<=T).flatMap(t=>VOC_TIER[t]),fresh=VOC_TIER[T];
+  // half the questions on the families of her tier; « in » (find the one of the family) is the easier form
+  for(let tries=0;qs.length<N&&tries<200;tries++){const c=Math.random()<.5?pick(fresh):pick(cats),f=Math.random()<(T===1?.5:.3)?'in':'out';
+   const O=vocOthers(c),src=O.near.length>=3&&(Math.random()<.6||['ferme','sauvage','mer'].includes(c))?O.near:O.all;let t,opts;
+   if(f==='out'){t=pick(src);opts=[t,...shuffle(VOC_IN[c]).slice(0,3)]}else{t=pick(VOC_IN[c]);opts=[t,...shuffle(src).slice(0,3)]}
+   const key='v:'+c+'|'+f+'|'+t.p;if(used.has(key)||new Set(opts.map(o=>o.e)).size<4)continue;used.add(key);qs.push(vocMake(c,f,t,shuffle(opts)))}}
+ else if(id==='ecrire'){const pool=wordsAt(pk,k).filter(pk.spell||(()=>false)),fresh=pool.filter(x=>x.k===k);
+  for(let j=0;j<N;j++){const t=take(pool,fresh,x=>x.p);if(!t)break;qs.push(spellQ(pk,t))}}
+ else if(id==='texte'){const pool=(pk.texts||[]).filter(x=>x.k<=k),fresh=pool.filter(x=>x.k===k);
+  // three texts, each with its questions in order (the text stays on screen for all of them)
+  for(let j=0;j<3;j++){const t=take(pool,fresh,x=>x.p);if(!t)break;t.qs.forEach((Q,qi)=>qs.push(textQ(t,qi)))}}
  else{const pool=pk.sentences().filter(x=>x.k<=k),fresh=pool.filter(x=>x.k===k);
   for(let j=0;j<N;j++){const t=take(pool,fresh,x=>x.p);if(!t)break;const w=t.w;let o;
    for(let z=0;z<20;z++){o=shuffle(w.map((x,i)=>({x,i})));if(o.some((y,i)=>y.x.t!==w[i].t))break}qs.push({t,w,o})}}
  return qs}
 
+// A word to spell: its letters, plus 2 or 3 letters that look or sound like them (b d p q, m n, f v, s z…), shuffled.
+const LOOK={b:'dp',d:'bt',p:'bq',q:'pg',m:'n',n:'mu',f:'v',v:'f',s:'zc',z:'s',t:'d',c:'ks',k:'c',g:'j',j:'g',u:'no',o:'au',a:'oe',e:'éa',é:'èe',è:'ée',ê:'èe',i:'ly',l:'ir',r:'l',h:'n',w:'v',x:'s',y:'i'};
+function spellQ(pk,t,order){const L=[...pk.plain(t.w).toLowerCase()],w=L.map(c=>({t:c}));
+ if(order)return{t,w,o:order.map(c=>({x:{t:c},i:-1}))};
+ const near=[...new Set(L.flatMap(c=>[...(LOOK[c]||'')]))].filter(c=>!L.includes(c)),extra=shuffle(near).slice(0,L.length<=4?2:3);
+ return{t,w,o:shuffle([...L,...extra]).map(c=>({x:{t:c},i:-1}))}}
+// One question on a text: its answers in a shuffled order (or the order of a Test being resumed)
+function textQ(t,qi,order){const Q=t.qs[qi];return{tx:t,qi,Q,opts:order?order.map(i=>Q.a[i]):shuffle([...Q.a]),right:Q.a[0]}}
 const CSS=`.lword{font-family:var(--display);font-weight:700;font-size:clamp(46px,12vw,84px);text-align:center;margin:6px 0 16px;line-height:1.15}
 .lsent{font-family:var(--display);font-weight:600;font-size:clamp(26px,6.4vw,44px);text-align:center;margin:6px auto 16px;line-height:1.35;max-width:900px}
 .lpics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:min(820px,100%);margin:0 auto}@media (max-width:620px){.lpics{grid-template-columns:repeat(2,1fr);width:min(420px,100%)}}
 .lpic{border:3px solid var(--line);background:var(--paper);border-radius:22px;font-size:clamp(50px,14vw,86px);line-height:1;padding:14px 0;min-height:118px;display:flex;align-items:center;justify-content:center}
 .lpic.ok{border-color:var(--ok);box-shadow:0 0 0 5px color-mix(in srgb,var(--ok) 35%,transparent)}.lpic.no{border-color:var(--bad);opacity:.55}
+.lwi{width:1.15em;height:1.15em;object-fit:contain;vertical-align:middle;-webkit-user-drag:none;user-select:none}
 .lscene{display:inline-flex;flex-direction:column;align-items:center;line-height:.95}.lscene .sm{font-style:normal;font-size:.62em}.lscene .t,.lscene .u{display:block}
 .lpics.sc .lpic{font-size:clamp(44px,11vw,72px)}
 .lwords{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(720px,100%);margin:0 auto}
@@ -757,9 +1030,15 @@ const CSS=`.lword{font-family:var(--display);font-weight:700;font-size:clamp(46p
 .lhan .lword{font-size:clamp(70px,18vw,120px)}.lhan .lwords .gc{font-size:clamp(36px,9vw,56px)}.lhan .ltile{font-size:clamp(30px,7vw,44px)}.lhan .lsent{font-size:clamp(34px,8vw,56px)}
 .lfix.lhan{font-size:clamp(38px,9vw,58px)}
 .lhan ruby rt{font-family:var(--body,inherit);font-weight:600;font-size:.36em;color:var(--muted);letter-spacing:0}
-.llangs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 4px}`;
-function css(){const old=document.getElementById('lectcss');if(old&&old.dataset.v==='2')return;if(old)old.remove();
- const s=document.createElement('style');s.id='lectcss';s.dataset.v='2';s.textContent=CSS;document.head.appendChild(s)}
+.llangs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 4px}
+.ltext{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:12px 18px 14px;width:min(900px,100%);margin:4px auto 10px;font-family:var(--display);font-weight:600;font-size:clamp(21px,4.6vw,30px);line-height:1.6;text-align:left}
+.ltext .lttl{text-align:center;font-weight:700;margin:0 0 4px;font-size:1.08em}.ltext .lts{border-radius:8px;transition:background .3s}
+.ltext .lts.lhl{background:color-mix(in srgb,var(--ok) 24%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 24%,transparent)}
+.lq{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:clamp(20px,4.4vw,28px);text-align:center;margin:4px auto 12px;max-width:900px}
+.lbig.lsm{font-size:clamp(70px,18vw,110px);margin:0 0 6px}.lspell .ltile{min-width:56px;font-size:clamp(28px,7vw,40px);text-transform:none}.lline.lspell{gap:6px}
+.lpics.tx .lpic{font-size:clamp(42px,10vw,66px);min-height:92px;padding:10px 0}.lwords.tx .gc{font-size:clamp(20px,4.6vw,30px);min-height:64px}`;
+function css(){const old=document.getElementById('lectcss');if(old&&old.dataset.v==='4')return;if(old)old.remove();
+ const s=document.createElement('style');s.id='lectcss';s.dataset.v='4';s.textContent=CSS;document.head.appendChild(s)}
 
 const uiVoice=()=>typeof UI_VOICE!=='undefined'?UI_VOICE:'fr-FR';
 const sayUI=t=>speak(t,uiVoice(),.8);
@@ -797,40 +1076,60 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
  const top=q=>`${dots()}<div class="lconsigne"><span>${esc(exOfQ(q).say())}</span><button class="btn" id="lsay" aria-label="${esc(tt('Réécouter la consigne'))}">🔊</button></div>`;
  const draw=()=>{locked=false;const q=qs[i],id=q.id;let h='';
-  if(id==='mot-image')h=`<div class="lword">${pk.word(q.t,k)}</div><div class="lpics">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${o.e}</button>`).join('')}</div>`;
-  else if(id==='image-mot')h=`<div class="lbig" aria-hidden="true">${q.t.e}</div><div class="lwords">${q.opts.map((o,j)=>`<button class="gc" data-j="${j}"><span>${pk.word(o,k)}</span></button>`).join('')}</div>`;
+  if(id==='mot-image')h=`<div class="lword">${pk.word(q.t,k)}</div><div class="lpics">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${pe(o.e)}</button>`).join('')}</div>`;
+  else if(id==='image-mot')h=`<div class="lbig" aria-hidden="true">${pe(q.t.e)}</div><div class="lwords">${q.opts.map((o,j)=>`<button class="gc" data-j="${j}"><span>${pk.word(o,k)}</span></button>`).join('')}</div>`;
   else if(id==='phrase-image')h=`<div class="lsent">${sent(q.s)}</div><div class="lpics sc">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${o.h}</button>`).join('')}</div>`;
+  else if(id==='vocab')h=`<div class="lq"><span>${esc(q.Q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button></div>
+   <div class="lpics">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${pe(o.e)}</button>`).join('')}</div>`;
+  else if(id==='ecrire')h=`<div class="lbig lsm" aria-hidden="true">${pe(q.t.e)}</div><div class="row" style="justify-content:center"><button class="btn big" id="lhear">🔊 ${tt('Réécouter le mot')}</button></div>
+   <div class="lline lspell" id="lline"></div><div class="lbank lspell">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}">${esc(o.x.t)}</button>`).join('')}</div>
+   <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${tt('Retirer la dernière lettre')}</button><button class="btn main big" id="lok" disabled>${tt('Valider ✓')}</button></div>`;
+  else if(id==='texte'){const T=q.tx;
+   h=`<div class="ltext" id="ltext"><p class="lttl">${pk.tok({t:T.title},k)}</p>${T.s.map((x,n)=>`<span class="lts" data-s="${n}">${sent(x.w)}</span>`).join(' ')}</div>
+   <div class="lq"><span>${esc(q.Q.q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button></div>`+(q.Q.pic
+    ?`<div class="lpics tx">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${pe(wordOf(o).e)}</button>`).join('')}</div>`
+    :`<div class="lwords tx">${q.opts.map((o,j)=>`<button class="gc" data-j="${j}"><span>${pk.tok({t:o},k)}</span></button>`).join('')}</div>`)}
   else h=`<div class="lline" id="lline"></div><div class="lbank">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}">${tk(q.w)(o.x)}</button>`).join('')}</div>
    <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${tt('Retirer le dernier mot')}</button><button class="btn main big" id="lok" disabled>${tt('Valider ✓')}</button></div>`;
   view().innerHTML=`<div class="${pk.han?'lhan':''}">${top(q)+h}</div><div class="fb" id="fb"></div>`;
   const say=exOfQ(q).say();$('lsay').onclick=()=>sayUI(say);
   // Glums (21 Dec): each instruction is read aloud once per Test or exercise, the first time its kind of question
   // comes; after that only the 🔊 button reads it again
-  if(!said.has(id)){said.add(id);setTimeout(()=>{if(alive)sayUI(say)},250)}
+  // a question on a text is read aloud each time (it checks what she understood, not how she reads the question);
+  // its instruction then only plays from its 🔊 button
+  if(id==='texte'||id==='vocab'){const sq=()=>speak(id==='vocab'?q.Q:q.Q.q,pk.code,.8);$('lqsay').onclick=sq;setTimeout(()=>{if(alive&&qs[i]===q)sq()},250)}
+  // the word to write is said each time (that is the question); the instruction only from its 🔊 button
+  else if(id==='ecrire'){const sw=()=>speak(pk.plain(q.t.w),pk.code,.8);$('lhear').onclick=sw;setTimeout(()=>{if(alive&&qs[i]===q)sw()},250)}
+  else if(!said.has(id)){said.add(id);setTimeout(()=>{if(alive)sayUI(say)},250)}
   t0=Date.now();
-  if(id==='ordre')wireOrder(q);else view().querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>answer(+b.dataset.j,b))};
- function wireOrder(q){const placed=[],line=$('lline');
-  const paint=()=>{const v=$('lok');if(v)v.disabled=placed.length<q.o.length;line.innerHTML=placed.map((j,n)=>`<button class="ltile" data-p="${n}">${tk(q.w)(q.o[j].x)}</button>`).join('');
+  if(id==='ordre'||id==='ecrire')wireOrder(q,id==='ecrire');else view().querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>answer(+b.dataset.j,b))};
+ function wireOrder(q,letters){const placed=[],line=$('lline'),need=letters?1:q.o.length,tile=o=>letters?esc(o.x.t):tk(q.w)(o.x);
+  const paint=()=>{const v=$('lok');if(v)v.disabled=placed.length<need;line.innerHTML=placed.map((j,n)=>`<button class="ltile" data-p="${n}">${tile(q.o[j])}</button>`).join('');
    view().querySelectorAll('.lbank .ltile').forEach(b=>b.classList.toggle('gone',placed.includes(+b.dataset.j)));
    line.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(locked)return;placed.splice(+b.dataset.p,1);paint()})};
   view().querySelectorAll('.lbank .ltile').forEach(b=>b.onclick=()=>{if(locked)return;const j=+b.dataset.j;if(placed.includes(j))return;placed.push(j);sfx('pop');paint()});
   // Glums (4.70): she checks herself with « Valider », once every word is placed; nothing is judged before
-  $('lok').onclick=()=>{if(locked||placed.length<q.o.length)return;const good=placed.every((j,n)=>q.o[j].x.t===q.w[n].t);line.classList.add(good?'ok':'no');
-   answer(good?1:0,null,good,placed.map(j=>pk.plain(q.o[j].x.t)).join(pk.sp))};
+  // (letters: she may leave some tiles, the word is right when its letters are all there, in order, and nothing more)
+  $('lok').onclick=()=>{if(locked||placed.length<need)return;const good=placed.length===q.w.length&&placed.every((j,n)=>q.o[j].x.t===q.w[n].t);line.classList.add(good?'ok':'no');
+   answer(good?1:0,null,good,placed.map(j=>pk.plain(q.o[j].x.t)).join(letters?'':pk.sp))};
   $('lundo').onclick=()=>{if(locked||!placed.length)return;placed.pop();paint()}}
  function answer(j,el,orderOk,orderTxt){if(locked)return;locked=true;const q=qs[i],id=q.id;ms+=Math.min(60000,Date.now()-t0);
-  const right=id==='ordre'?!!orderOk:id==='phrase-image'?q.opts[j].ok:q.opts[j]===q.t;res[i]=right;if(right)ok++;beep(right);
-  if(id!=='ordre')view().querySelectorAll('[data-j]').forEach(b=>{const n=+b.dataset.j,good=id==='phrase-image'?q.opts[n].ok:q.opts[n]===q.t;
+  const isOk=n=>id==='phrase-image'?q.opts[n].ok:id==='texte'?q.opts[n]===q.right:q.opts[n]===q.t;
+  const byTiles=id==='ordre'||id==='ecrire',right=byTiles?!!orderOk:isOk(j);res[i]=right;if(right)ok++;beep(right);
+  if(!byTiles)view().querySelectorAll('[data-j]').forEach(b=>{const n=+b.dataset.j,good=isOk(n);
    if(n===j)b.classList.add(right?'ok':'no');if(!right&&good)b.classList.add('ok')});
   const d=view().querySelectorAll('.dot')[i];if(d)d.classList.add(right?'ok':'no');
   // the correction always shows the pinyin (she needs to hear and see the right answer)
-  const toks=id==='ordre'?q.w:id==='phrase-image'?q.s:[{t:q.t.w,py:q.t.py,k:k}];
-  const fixHTML=toks.map(t=>pk.tok(Object.assign({},t,{k}),k)).join(pk.sp),fixSay=plainOf(toks);
+  // a text: the sentence that holds the answer lights up in the text, and it is what the voice says
+  const fs=id==='texte'&&q.Q.fix>=0?q.tx.s[q.Q.fix]:null;
+  const toks=id==='vocab'?q.fx:id==='ordre'?q.w:id==='phrase-image'?q.s:id==='texte'?(fs?fs.w:[{t:q.right}]):[{t:q.t.w,py:q.t.py,k:k}];
+  const fixHTML=id==='texte'?(q.Q.pic?pe(wordOf(q.right).e)+' ':'')+pk.tok({t:q.right},k):(id==='vocab'?pe(q.t.e)+' ':'')+toks.map(t=>pk.tok(Object.assign({},t,{k}),k)).join(pk.sp),fixSay=plainOf(toks);
+  if(fs&&!right){const el=view().querySelector(`#ltext [data-s="${q.Q.fix}"]`);if(el)el.classList.add('lhl')}
   if(test){if(right)battleHit();else battleMiss(lang+'|'+id);if(R)runTick(R,i+1,ok,res.map(x=>x?'1':'0').join(''),ms/1000)}
-  if(!right&&typeof logError==='function'){const you=id==='ordre'?orderTxt:id==='phrase-image'?'':id==='image-mot'?pk.plain(q.opts[j].w):q.opts[j].e;
-   logError('lecture',exOfQ(q).title()+(pk!==FR?' · '+pk.code:''),id==='image-mot'?q.t.e:id==='mot-image'?pk.plain(q.t.w):fixSay,you,fixSay,test)}
+  if(!right&&typeof logError==='function'){const you=byTiles?orderTxt:id==='phrase-image'?'':id==='vocab'?pk.plain(q.opts[j].w):id==='texte'?pk.plain(q.opts[j]):id==='image-mot'?pk.plain(q.opts[j].w):q.opts[j].e;
+   logError('lecture',exOfQ(q).title()+(pk!==FR?' · '+pk.code:''),id==='texte'?q.tx.p+' : '+q.Q.q:id==='vocab'?q.Q+' ('+q.opts.map(o=>pk.plain(o.w)).join(', ')+')':id==='image-mot'||id==='ecrire'?q.t.e:id==='mot-image'?pk.plain(q.t.w):fixSay,you,id==='texte'?pk.plain(q.right):fixSay,test)}
   if(right){$('fb').innerHTML=`<div class="say ok">${tt('Bravo !')}</div>`;const at=i;
-   setTimeout(()=>{if(alive&&i===at){if(test&&typeof battle!=='undefined'&&battle&&battle.dead)finish();else next()}},id==='ordre'?1500:1100);return}
+   setTimeout(()=>{if(alive&&i===at){if(test&&typeof battle!=='undefined'&&battle&&battle.dead)finish();else next()}},byTiles?1500:1100);return}
   $('fb').innerHTML=`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div><div class="lfix ${pk.han?'lhan':''}">${fixHTML}</div></div><button class="btn main big" id="nx">${i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
   const sayFix=()=>alive?speak(fixSay,pk.code,.8):null;
   if(typeof fixWait==='function')fixWait($('nx'),sayFix);else setTimeout(sayFix,450);$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}
@@ -858,10 +1157,13 @@ function run(id){const pk=P(),E=exOf(pk).find(e=>e.id===id);if(!E)return menu();
 // 15 questions mixing the exercises the language offers at the monster's step (each kind in turn, half on what the
 // step brings); past the last step every step is revised. A word, a picture sentence or a sentence to put in order
 // comes once only (a Test never repeats a question, Glums): the key is the word, whatever the kind.
-const qKeyOf=q=>q.id==='mot-image'||q.id==='image-mot'?'w:'+q.t.p:q.id==='phrase-image'?'p:'+q.src.join('|'):'s:'+q.t.p;
-function specOf(q){if(q.id==='phrase-image')return{x:q.id,s:q.src,o:q.srcs};if(q.id==='ordre')return{x:q.id,t:q.t.p,o:q.o.map(y=>y.i)};return{x:q.id,t:q.t.p,o:q.opts.map(o=>o.p)}}
+const qKeyOf=q=>q.id==='mot-image'||q.id==='image-mot'||q.id==='ecrire'?'w:'+q.t.p:q.id==='phrase-image'?'p:'+q.src.join('|'):q.id==='texte'?'x:'+q.tx.p+'|'+q.qi:q.id==='vocab'?'v:'+q.c+'|'+q.f+'|'+q.t.p:'s:'+q.t.p;
+function specOf(q){if(q.id==='vocab')return{x:q.id,c:q.c,f:q.f,t:q.t.p,o:q.opts.map(o=>o.p)};if(q.id==='ecrire')return{x:q.id,t:q.t.p,o:q.o.map(y=>y.x.t)};if(q.id==='texte')return{x:q.id,t:q.tx.p,q:q.qi,o:q.opts.map(a=>q.Q.a.indexOf(a))};if(q.id==='phrase-image')return{x:q.id,s:q.src,o:q.srcs};if(q.id==='ordre')return{x:q.id,t:q.t.p,o:q.o.map(y=>y.i)};return{x:q.id,t:q.t.p,o:q.opts.map(o=>o.p)}}
 function finishQ(q){q.k=qKeyOf(q);q.type='lect';q.spec=specOf(q);return q}
 function makeQ(pk,sp){const W=p=>pk.words.find(x=>x.p===p);
+ if(sp.x==='vocab'){const t=W(sp.t),opts=(sp.o||[]).map(W);if(!t||!VOC_CAT[sp.c]||opts.length!==4||opts.some(o=>!o))return null;return finishQ(Object.assign(vocMake(sp.c,sp.f,t,opts),{id:'vocab'}))}
+ if(sp.x==='ecrire'){const t=W(sp.t);if(!t||!Array.isArray(sp.o))return null;return finishQ(Object.assign(spellQ(pk,t,sp.o),{id:'ecrire'}))}
+ if(sp.x==='texte'){const t=(pk.texts||[]).find(x=>x.p===sp.t);if(!t||!t.qs[sp.q]||sp.o.length!==t.qs[sp.q].a.length||sp.o.some(i=>i<0))return null;return finishQ(Object.assign(textQ(t,sp.q,sp.o),{id:'texte'}))}
  if(sp.x==='mot-image'||sp.x==='image-mot'){const t=W(sp.t),opts=sp.o.map(W);if(!t||opts.some(o=>!o))return null;return finishQ({id:sp.x,t,opts})}
  if(sp.x==='phrase-image'){const [a,rel,b]=[W(sp.s[0]),sp.s[1],W(sp.s[2])];if(!a||!b)return null;const opts=sp.o.map(([x,r,y])=>[W(x),r,W(y)]);if(opts.some(o=>!o[0]||!o[2]))return null;
   return finishQ({id:sp.x,s:pk.sent(a,rel,b),src:sp.s,srcs:sp.o,opts:opts.map(o=>({h:pic(...o),ok:o[0]===a&&o[1]===rel&&o[2]===b}))})}
@@ -883,7 +1185,7 @@ function testList(){const L=langs();if(L.length<2)return testPage(L[0]);header(t
  view().querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go))}
 // The placement trial: one question a probe level, on what that level brings when it can (never « ordre »: too long)
 function trialQs(lang,lv){const pk=PACKS[lang],seen=new Set(),qs=[],out=[];
- lv.forEach(L=>{const k=Math.min(L,lastOf(pk)),ids=exOf(pk).filter(e=>firstStep(pk,e.id)<=k&&e.id!=='ordre').map(e=>e.id);
+ lv.forEach(L=>{const k=Math.min(L,lastOf(pk)),ids=exOf(pk).filter(e=>firstStep(pk,e.id)<=k&&e.id!=='ordre'&&e.id!=='texte'&&e.id!=='ecrire'&&e.id!=='vocab').map(e=>e.id);
   for(let g=0;g<20&&ids.length;g++){const id=pick(ids),l=build(pk,id,k).map(q=>finishQ(Object.assign(q,{id}))).filter(q=>!seen.has(q.k));
    const q=l.find(x=>x.t?x.t.k===k:x.fresh)||(g>10?l[0]:null);if(!q)continue;seen.add(q.k);qs.push(q);out.push(L);break}});
  return {qs,levels:out}}
@@ -900,7 +1202,10 @@ function route(b,c){migrate();
 function sayAll(){const out=EX.map(e=>['fr-FR',e.say()]);
  for(const pk of Object.values(PACKS)){pk.words.forEach(x=>out.push([pk.code,pk.plain(x.w)]));
   phraseBank(pk).forEach(x=>out.push([pk.code,sayOf(pk,pk.sent(x.a,x.rel,x.b))]));
-  pk.sentences().forEach(x=>out.push([pk.code,sayOf(pk,x.w)]))}
+  pk.sentences().forEach(x=>out.push([pk.code,sayOf(pk,x.w)]));
+  // the questions on the texts and what their corrections say (the sentence that holds the answer, or the answer)
+  if(pk.voc)Object.keys(VOC_CAT).forEach(c=>{out.push([pk.code,vocQ(c,'in')],[pk.code,vocQ(c,'out')]);VOC_ALL.forEach(x=>out.push([pk.code,sayOf(pk,vocSay(x,c))]))});
+  (pk.texts||[]).forEach(t=>t.qs.forEach(Q=>{out.push([pk.code,Q.q]);out.push([pk.code,Q.fix>=0?sayOf(pk,t.s[Q.fix].w):pk.plain(Q.a[0])])}))}
  return out}
 // The names of the 48 monsters of Lecture (world of tales, drawn 2026-12-21), the same in every language.
 const MON=['Pagelot','Gribouillon','Marque-Pou','Encrinou','Plumichon','Croque-Page','Bavardou','Syllabulle','Chuchoti','Tourne-Page','Rimailleur','Contapoil',
