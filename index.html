@@ -3083,14 +3083,15 @@ function applyTheme(){const t=themeRef(),key=t?t.cat+':'+t.i+':'+heroName()+(new
 let lastTap=null;
 // themes drawn by AI (new look) carry no digit or letter (Glums: no text on the art): those particles are left out
 function fxPlain(n){return !/<text[^>]*>[^<]*[0-9A-Za-zÀ-ÿ]/.test(FXS[n]||'')}
-function fxOf(T,k){const t=themeRef(),l=T[k]||[];if(!(t&&newLook()&&NL.theme(t.cat+':'+t.i)))return l;const f=l.filter(fxPlain);return f.length?f:['star','starw']}
+// TEC-25 (4.132.1): named themeFx, it was fxOf like the battle effects of JEU-53 (30-effets-de-combat.js), which replaced it: a right answer froze the exercise as soon as a theme was chosen
+function themeFx(T,k){const t=themeRef(),l=T[k]||[];if(!(t&&newLook()&&NL.theme(t.cat+':'+t.i)))return l;const f=l.filter(fxPlain);return f.length?f:['star','starw']}
 document.addEventListener('pointerdown',e=>{lastTap={x:e.clientX,y:e.clientY,t:Date.now()};const T=themeOf();if(!T||!T.tap||stillMotion())return;
- const s=document.createElement('i');s.className='tapspark';{const L=fxOf(T,'tap');s.innerHTML=FXS[L[Math.floor(Math.random()*L.length)]]||''}s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';
+ const s=document.createElement('i');s.className='tapspark';{const L=themeFx(T,'tap');s.innerHTML=FXS[L[Math.floor(Math.random()*L.length)]]||''}s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';
  document.body.appendChild(s);setTimeout(()=>s.remove(),750)},{passive:true});
 // a right answer: a burst of the theme's things, where she answered (under a second)
 function themeBurst(x,y,n){const T=themeOf();if(!T||!T.burst||stillMotion())return;
  if(x==null){const ok=lastTap&&Date.now()-lastTap.t<2500;x=ok?lastTap.x:innerWidth/2;y=ok?lastTap.y:innerHeight*.45}
- for(let j=0;j<(n||12);j++){const s=document.createElement('i'),a=Math.PI*2*j/(n||12)+Math.random()*.5,d=70+Math.random()*90;s.className='tburst';{const L=fxOf(T,'burst');s.innerHTML=FXS[L[j%L.length]]||''}
+ for(let j=0;j<(n||12);j++){const s=document.createElement('i'),a=Math.PI*2*j/(n||12)+Math.random()*.5,d=70+Math.random()*90;s.className='tburst';{const L=themeFx(T,'burst');s.innerHTML=FXS[L[j%L.length]]||''}
   s.style.left=x+'px';s.style.top=y+'px';s.style.setProperty('--dx',(Math.cos(a)*d).toFixed(0)+'px');s.style.setProperty('--dy',(Math.sin(a)*d-30).toFixed(0)+'px');s.style.setProperty('--r',(Math.random()*360-180).toFixed(0)+'deg');
   document.body.appendChild(s);setTimeout(()=>s.remove(),950)}}
 // the visitor: crosses the screen about every 40 s, never while a question is on screen

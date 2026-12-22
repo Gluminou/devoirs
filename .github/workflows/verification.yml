@@ -89,6 +89,11 @@ jobs:
       - name: Chaque monstre a son propre nom
         run: node tools/check-noms.mjs
 
+      # Deux fonctions du même nom dans src/js : la dernière remplace l'autre sans erreur (TEC-25, 22 décembre 2026 :
+      # une bonne réponse figeait l'exercice dès qu'un thème était choisi).
+      - name: Aucune fonction déclarée deux fois
+        run: node tools/check-doublons.mjs
+
       # « Rejouer le premier lancement » (Glums, 20 décembre 2026) : le profil d'essai ne touche jamais
       # à la progression de Chloé, et le premier lancement ne se joue que pour un profil neuf.
       - name: Le profil d'essai ne touche pas à sa progression
