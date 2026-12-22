@@ -26,7 +26,7 @@ const CONNUS = new Set(`02-sons-et-voix.js:text,lang,rate
 11-dictee.js:String(n)
 12-lecture-ancienne.js:item(+b.dataset.s,+b.dataset.i) 12-lecture-ancienne.js:w.dataset.w 12-lecture-ancienne.js:item(si,j) 12-lecture-ancienne.js:x.t
 13-maths.js:q.say 16-science.js:cap(label(q,x.dataset.say)) 16-science.js:said 16-science.js:q.fix
-19-accueil.js:tt('Bonjour 20-espace-parents.js:'Que 20-espace-parents.js:SAMPLE[sel.dataset.l] 20-espace-parents.js:SAMPLE[b.dataset.test]
+19-accueil.js:tt('Bonjour 20-espace-parents.js:"Qu'est-ce 20-espace-parents.js:SAMPLE[sel.dataset.l] 20-espace-parents.js:SAMPLE[b.dataset.test]
 21-premier-lancement.js:text 21-premier-lancement.js:t 21-premier-lancement.js:hi 21-premier-lancement.js:g.dataset.say 21-premier-lancement.js:G_SAY.hand
 21-premier-lancement.js:G_SAY.child 21-premier-lancement.js:say 21-premier-lancement.js:t===G_SAY.pick?G_SAY.pick:G_SAY.tour 21-premier-lancement.js:say||text 21-premier-lancement.js:x.dataset.n
 23-diplomes.js:dipSay(grand,k)
@@ -80,7 +80,8 @@ else {
       // dictation
       for (const l of DL) for (let n = 0; n <= 1000; n++) add('dictée', l, String(n));
       // questions with choices, geography
-      for (const k of QCM_CATS) for (const Q of sQs(k)) { const q = makeSci({ id: Q.id, s: 1 }, k); if (!q) continue; add(k, V, q.voice || q.say); add(k, V, q.fix); if (!q.noHear) q.choices.forEach(x => add(k, V, cap(q.labels[x]))); }
+      // CON-71: Histoire and Grammaire are in the French app only
+      for (const k of QCM_CATS) for (const Q of ((k === 'histoire' || k === 'grammaire') && UIL !== 'fr' ? [] : sQs(k))) { const q = makeSci({ id: Q.id, s: 1 }, k); if (!q) continue; add(k, V, q.voice || q.say); add(k, V, q.fix); if (!q.noHear) q.choices.forEach(x => add(k, V, cap(q.labels[x]))); }
       for (const l of geoAll()) for (const id of l.items) for (const f of formsOf(l.kind)) for (let s = 1; s <= (GBANK(l.kind) ? 60 : 3); s++) { const q = makeGeo({ k: l.kind, f, id, s: s * 7919 + 13, upTo: 99 }); if (!q) continue;
         add('géographie', V, q.say); add('géographie', V, q.fix); (q.choices || []).forEach(x => add('géographie', V, cap(q.labels ? q.labels[x] : gname(x).n))); }
       // maths: every theme at every step, with the seeds of real questions, then whole trial fights and Tests
