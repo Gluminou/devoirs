@@ -56,7 +56,7 @@ const DRESS='M46.5 86.5 Q60 92 73.5 86.5 L78.5 89.5 L89.5 123.5 Q60 132 30.5 123
    blush and shoes, -light the highlights. Wardrobe items, expressions and arm movements are not drawn yet (next steps). */
 const PERSO={x:-2.42,y:11.945,w:124.7,h:143.84};
 // bump when the images of art/perso change: the iPad keeps old images with the same name in its cache otherwise
-const PERSO_V='4.109.0';
+const PERSO_V='4.113.1'; // 4.113.1: space suit, boy's sleeves and shoulders without the brown hair crescents (ART-03)
 const hex=c=>{c=String(c||'#888').replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(c.slice(i,i+2),16)/255)};
 const tint=(id,c)=>{const [r,g,b]=hex(c);return `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${r.toFixed(3)} 0 0 0 0 0 ${g.toFixed(3)} 0 0 0 0 0 ${b.toFixed(3)} 0 0 0 0 0 1 0"/></filter>`};
 const HAIRS=['long','couettes','queue','court','boucles','brosse','meche'];
@@ -122,7 +122,7 @@ async function compose(a,h,worn,faces,flat){a={...a,robeOn:robeOn(worn)};
  const B=k=>`art/perso/${BD(a)}${h}-${k}.webp?v=${PERSO_V}`,PT=k=>`art/perso/${BD(a)}patch-${k}.webp?v=${PERSO_V}`;
  // ART-03: in the space suit the whole long sleeve turns with the arm (its own arm masks, from the shoulder seam), and
  // the suit's shoulders are closed underneath (patch cut from a Nano Banana 3 edit of the suit without arms)
- const suit=worn.some(it=>it.k===SUIT&&!it.s),SA=k=>`art/perso/item/${SUIT}-${k}.webp?v=${PERSO_V}`;
+ const suit=worn.some(it=>it.k===SUIT),SA=k=>`art/perso/${BD(a)?'s/':''}item/${SUIT}-${k}.webp?v=${PERSO_V}`; // the boy's own suit layers in s/item (ART-03, 22/12)
  const [mL,mR]=await Promise.all(['l','r'].map(s=>pic(suit?SA('arm-'+s):`art/perso/${BD(a)}arm-${s}.webp?v=${PERSO_V}`)));
  // her whole figure, with holes where an item hides part of her (a hand closing on a wand)
  const full=canvas(),fg=full.getContext('2d');
@@ -167,7 +167,7 @@ const lookImgs=(urls,faces)=>{const {x,y,w,h:hh}=PERSO,im=u=>`<image href="${u}"
 const itemOf=(a,n)=>(BD(a)&&ITEMS2S[n])||ITEMS2[n];
 function avatarImg(a,p){const id='nl'+(++uid),h=HAIRS.includes(a.hair)?a.hair:'long',I=k=>`art/perso/${BD(a)}${h}-${k}.webp?v=${PERSO_V}`,{x,y,w,h:hh}=PERSO;
  const worn=(p.names||[]).map(n=>itemOf(a,n)).filter(Boolean),faces=['happy','sad'].map(e=>ITEMS2['@'+e]).filter(Boolean);
- const L=look(a,h,worn,faces),cls=worn.some(it=>it.k===SUIT)?(BD(a)?'av nl still':'av nl suit'):'av nl'; // ART-03: the suit's sleeves turn at the shoulder seam (.suit pivots); the boy's suit is not cut that way yet, his arms stay down
+ const L=look(a,h,worn,faces),cls=worn.some(it=>it.k===SUIT)?(BD(a)?'av nl suit sb':'av nl suit'):'av nl'; // ART-03: the suit's sleeves turn at the shoulder seam (.suit pivots, the boy's own .sb ones)
  const spk=`<g class="spk h"><path d="M10 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#F2A900"/></g>
  <g class="spk h"><path d="M106 26l2.4 5.6 5.6 2.4-5.6 2.4-2.4 5.6-2.4-5.6-5.6-2.4 5.6-2.4z" fill="#FF7FA3"/></g>
  <g class="spk h"><path d="M110 78l2 4.6 4.6 2-4.6 2-2 4.6-2-4.6-4.6-2 4.6-2z" fill="#4CC488"/></g>`;
