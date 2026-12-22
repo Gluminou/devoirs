@@ -1472,3 +1472,5 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 
 /* PAR-36: the first adventure, Espace parents */
 .pfirst{margin-bottom:10px}.pfirst .pdig small{display:block;margin-top:4px}
+/* CON-30: scales (thermometer, measuring jug) */
+.grad{max-width:240px}.grad text{font:700 15px var(--display);fill:currentColor;stroke:none}.grad .u{font-size:17px}

@@ -20,6 +20,7 @@ ${cut('const MICON=', 'const dailyKey')}
 ${cut('const NLADDER=', 'const nKey=')}
 ${cut('const nRange=', 'const nLevel=')}
 ${cut('// The numbers of a session', 'function dicteeRound')}
+${readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'js', 'nombres-en-lettres.js'), 'utf8')}
 const C={maths:{exercises:Object.keys(GEN).map(t=>({id:t,type:t,title:t}))}};
 this.run=()=>{const bad=[];let tests=0;
  const top=Math.max(...Object.values(MSTEPS).map(st=>st[st.length-1][0]))+2;
