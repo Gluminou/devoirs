@@ -5,6 +5,7 @@
 // error, and on a screen where nothing moves any more (answered but no way on, or nothing to touch).
 //   node tools/check-reponses.mjs                       made-up content (the real one is private), as in the CI
 //   node tools/check-reponses.mjs ../devoirs-data/content.json      the real content, before a version
+//   --langue=en|zh       the app in that language (its own maths themes, e.g. the English Year 2 of CON-30 and CON-31)
 //   --only=lecture|maths|tests        CHROME=<path> to use an installed Chrome
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
@@ -13,6 +14,7 @@ import { resolve, join, normalize, extname } from 'node:path';
 
 const root = resolve(new URL('..', import.meta.url).pathname);
 const args = process.argv.slice(2), only = (args.find(a => a.startsWith('--only=')) || '').slice(7);
+const langue = (args.find(a => a.startsWith('--langue=')) || '').slice(9);
 const file = args.find(a => !a.startsWith('--'));
 const REAL = file ? JSON.parse(readFileSync(file, 'utf8')) : null;
 const SQ = (sub, th) => Array.from({ length: 48 }, (_, i) => ({ id: `${sub}-${i}`, th: th[i % th.length], lvl: i % 12, q: `Question ${i} ?`, pic: '🐄',
@@ -24,7 +26,7 @@ const fake = types => ({
   histoire: { themes: [{ id: 'calendrier', title: 'Le temps', icon: '📅' }], questions: SQ('hist', ['calendrier']) },
 });
 const BASE = { 'devoirs.name': '"Essai"', 'devoirs.avatar': '{"hair":"queue"}', 'devoirs.tests': '[]',
-  'devoirs.ftue': JSON.stringify({ done: '2026-12-20', was: 'profil existant' }) };
+  'devoirs.ftue': JSON.stringify({ done: '2026-12-20', was: 'profil existant' }), ...(langue ? { 'devoirs.lang': JSON.stringify(langue) } : {}) };
 
 // the page from a small local server (the service worker, fetch() and the clips need http)
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' };
