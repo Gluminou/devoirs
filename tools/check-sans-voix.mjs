@@ -21,8 +21,8 @@ const bad = [];
 // 2. the calls that speak, by file and first words of what they say
 // Phrases sorties SANS voix, en attente de l'accord de Glums (une carte par lot). Chacune est affichée à chaque passage
 // de ce contrôle, pour ne pas l'oublier ; à retirer d'ici dès qu'elle est enregistrée.
-// 4.130 (22/12) : consigne anglaise de la Lecture (CON-65), carte du 22/12 08:43 sans réponse, environ 0,001 $.
-const ATTENTE = new Set(['Listen or read, then write or tap the right answer.']), attente = [];
+// (vide : la consigne anglaise de CON-65, sortie sans voix en 4.130, a été enregistrée avec les voix de JEU-53, 4.132)
+const ATTENTE = new Set([]), attente = [];
 const CONNUS = new Set(`02-sons-et-voix.js:text,lang,rate
 03-ecrans.js:b.dataset.n 03-ecrans.js:say 03-ecrans.js:b.dataset.w
 07-exercices-et-sieste.js:tt('Le 07-exercices-et-sieste.js:c.ex.length>1?tt('{name}
