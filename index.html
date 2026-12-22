@@ -1454,8 +1454,9 @@ document.title=tt('Monstres Malins|nom de l\'app');
 // content.json › i18n.<lang> (keyed by the French text, like i18n.js), then in i18n.js, else keeps the French.
 const tc=x=>{if(UIL==='fr'||x==null||x==='')return x;const c=((C||{}).i18n||{})[UIL]||{},d=(window.I18N||{})[UIL]||{},k=String(x);return typeof c[k]==='string'&&c[k]?c[k]:typeof d[k]==='string'&&d[k]?d[k]:x};
 const uiDone=l=>l==='fr'||!!((window.I18N||{}).ready||{})[l];
-/* Pinyin (Glums 2026-12-21: simplified Chinese, the pinyin ABOVE the characters on the child's side, none on the parents'
-   side). The texts hold characters only; pinyin.js (written by tools/pinyin.py) gives the syllables of each run of
+/* Pinyin (Glums 2026-12-21: simplified Chinese, the pinyin ABOVE the characters; 2026-12-22: « ça rend les écrans
+   beaucoup trop compliqués à lire », so NOT on the screens of the app any more, only in the exercises and Tests, by the
+   child's level, as Chinese school books do: body.pyon, set by route() from pyShown()). The texts hold characters only; pinyin.js (written by tools/pinyin.py) gives the syllables of each run of
    characters (the private content's own texts: content.json › i18n.zhpy, written by the same tool). Whatever the page
    shows is then rewritten here, one <ruby> per character: tt() and tc() keep returning
    plain characters, so speech, aria labels and stored texts never carry pinyin. Skipped: the parents' pages
@@ -1476,7 +1477,7 @@ function pyText(t){const v=t.nodeValue;HAN_RE.lastIndex=0;if(!HAN_RE.test(v))ret
  const d=t.parentElement?getComputedStyle(t.parentElement).display:'';
  if(/flex|grid/.test(d)){const w=document.createElement('span');w.className='pyw';w.append(f);t.replaceWith(w)}else t.replaceWith(f)}
 const PY_SKIP='.adult,[data-nopy],svg,ruby,script,style,textarea,input,select,option,title';
-function pyWalk(n){if(UIL!=='zh'||document.body.classList.contains('padult'))return;
+function pyWalk(n){if(UIL!=='zh'||!document.body.classList.contains('pyon'))return;
  if(n.nodeType===3){const p=n.parentElement;if(p&&!p.closest(PY_SKIP))pyText(n);return}
  if(n.nodeType!==1||n.closest(PY_SKIP))return;
  const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT,{acceptNode:x=>x.parentElement.closest(PY_SKIP)?NodeFilter.FILTER_REJECT:HAN_RE.test(x.nodeValue)?(HAN_RE.lastIndex=0,NodeFilter.FILTER_ACCEPT):NodeFilter.FILTER_SKIP}),l=[];
@@ -1843,7 +1844,9 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  window.scrollTo(0,0);
  // the sync and version footer only on the home page
  document.body.classList.toggle('inside',!!a&&a!=='');
- // the parents' pages: no pinyin above Chinese (Glums 2026-12-21)
+ // pinyin above Chinese only in the exercises and Tests of a child who still needs it (Glums 2026-12-22, pyShown);
+ // Lecture keeps its own pinyin, which is what it teaches (lecture.js)
+ document.body.classList.toggle('pyon',UIL==='zh'&&!!CATS[a]&&a!=='lecture'&&(b==='exercice'||b==='test')&&pyShown(a,/^[a-z]{2}-[A-Z]{2}$/.test(c||'')?c:undefined));
  document.body.classList.toggle('padult',['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte'].includes(a));
  // no little corner character where she is already large (the home page, Mon personnage, the category pages, and every
  // Test screen: before the fight, « Reprendre le combat », victory and defeat, backlog JEU-12) nor on the parents' pages
@@ -4212,7 +4215,7 @@ function mathsThemesOld(){header('Maths : exercice','#maths');const ex=exList();
   <p class="note">Avec 8 bonnes réponses sur 10, l'exercice passe au niveau suivant. Les exercices ne comptent pas dans le suivi.</p>`;
  view().querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>go('#maths/exercice/'+encodeURIComponent(b.dataset.id)))}
 function mathsTestIntro(){header(tt('Maths : test'),'#maths');const L=level('maths'),open=exList().filter(e=>firstLevel(e.type)===L);
- testIntro('maths','',L,()=>runMaths({id:'test',title:'Test'},buildTest(L),true),open.length&&L>0?`<p class="heard">Nouveau dans ce niveau : ${open.map(e=>esc(e.title)).join(', ')}</p>`:'',
+ testIntro('maths','',L,()=>runMaths({id:'test',title:'Test'},buildTest(L),true),open.length&&L>0?`<p class="heard">${tt('Nouveau dans ce niveau : {l}',{l:open.map(e=>esc(e.title)).join(UIL==='zh'?'、':', ')})}</p>`:'',
   r=>{const qs=runQs(r,make);if(!qs){runClear('maths');return mathsTestIntro()}runMaths({id:'test',title:'Test'},qs,true,r)})}
 function maths(b,c){
  if(b==='test'||b==='jour')return mathsTestIntro();
@@ -5112,6 +5115,12 @@ const CLASS_RANGES={maths:[['CP',0,23],['CE1',24,39],['CE2',40,51]],science:[['C
  // (13-21), expert = periods 4-5 (22-34). English: Letters and Sounds, phases 2 to 4 are Reception (levels 0-4 phase 2,
  // 5-7 phase 3, 8 phase 4), phase 5 is Year 1 (level 9). Chinese: the first characters of 一年级 (grade 1, the CP's age).
  lecture:{'fr-FR':[['CP',0,34,[13,22]]],'en-GB':[['Reception',0,8,[5,8]],['Year 1',9,9,[99,99]]],'zh-CN':[['CP',0,7]]}};
+// Pinyin in the exercises (Glums 2026-12-22: « gardons-le dans les exercices en fonction du niveau de l'enfant »), on the
+// Chinese national textbooks (统编版 语文): every character carries its pinyin in grade 1 (一年级, the CP) and in the first
+// half of grade 2 (二年级上册); from the second half of grade 2 only new characters do, then none. The app cannot tell new
+// characters apart, so the pinyin shows up to the middle of the subject's CE1 range, then goes.
+function pyShown(c,lang){let R=CLASS_RANGES[c];if(R&&!Array.isArray(R))R=R[lang]||R[Object.keys(R)[0]];if(!R)return true;
+ const e=R.find(r=>r[0]==='CE1');if(!e)return R.some(r=>r[0]==='CP');return level(c,lang)<e[1]+Math.ceil((e[2]-e[1]+1)/2)}
 // 4.58: past the last level of a subject (or of a dictation language), the subject is finished: « terminé »
 // (classes and parts shown in the app's language: CP = Year 2 in England, 一年级 in China, by age)
 const CLASS_NAME=k=>k==='CP'?tt('CP'):k==='CE1'?tt('CE1'):k==='CE2'?tt('CE2'):k==='Reception'?tt('Reception|année d’école en Angleterre'):k==='Year 1'?tt('Year 1|année d’école en Angleterre'):k;

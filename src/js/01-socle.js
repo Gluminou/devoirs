@@ -59,8 +59,9 @@ document.title=tt('Monstres Malins|nom de l\'app');
 // content.json › i18n.<lang> (keyed by the French text, like i18n.js), then in i18n.js, else keeps the French.
 const tc=x=>{if(UIL==='fr'||x==null||x==='')return x;const c=((C||{}).i18n||{})[UIL]||{},d=(window.I18N||{})[UIL]||{},k=String(x);return typeof c[k]==='string'&&c[k]?c[k]:typeof d[k]==='string'&&d[k]?d[k]:x};
 const uiDone=l=>l==='fr'||!!((window.I18N||{}).ready||{})[l];
-/* Pinyin (Glums 2026-12-21: simplified Chinese, the pinyin ABOVE the characters on the child's side, none on the parents'
-   side). The texts hold characters only; pinyin.js (written by tools/pinyin.py) gives the syllables of each run of
+/* Pinyin (Glums 2026-12-21: simplified Chinese, the pinyin ABOVE the characters; 2026-12-22: « ça rend les écrans
+   beaucoup trop compliqués à lire », so NOT on the screens of the app any more, only in the exercises and Tests, by the
+   child's level, as Chinese school books do: body.pyon, set by route() from pyShown()). The texts hold characters only; pinyin.js (written by tools/pinyin.py) gives the syllables of each run of
    characters (the private content's own texts: content.json › i18n.zhpy, written by the same tool). Whatever the page
    shows is then rewritten here, one <ruby> per character: tt() and tc() keep returning
    plain characters, so speech, aria labels and stored texts never carry pinyin. Skipped: the parents' pages
@@ -81,7 +82,7 @@ function pyText(t){const v=t.nodeValue;HAN_RE.lastIndex=0;if(!HAN_RE.test(v))ret
  const d=t.parentElement?getComputedStyle(t.parentElement).display:'';
  if(/flex|grid/.test(d)){const w=document.createElement('span');w.className='pyw';w.append(f);t.replaceWith(w)}else t.replaceWith(f)}
 const PY_SKIP='.adult,[data-nopy],svg,ruby,script,style,textarea,input,select,option,title';
-function pyWalk(n){if(UIL!=='zh'||document.body.classList.contains('padult'))return;
+function pyWalk(n){if(UIL!=='zh'||!document.body.classList.contains('pyon'))return;
  if(n.nodeType===3){const p=n.parentElement;if(p&&!p.closest(PY_SKIP))pyText(n);return}
  if(n.nodeType!==1||n.closest(PY_SKIP))return;
  const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT,{acceptNode:x=>x.parentElement.closest(PY_SKIP)?NodeFilter.FILTER_REJECT:HAN_RE.test(x.nodeValue)?(HAN_RE.lastIndex=0,NodeFilter.FILTER_ACCEPT):NodeFilter.FILTER_SKIP}),l=[];
