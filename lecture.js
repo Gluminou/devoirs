@@ -638,7 +638,7 @@ const vocQ=(c,f)=>f==='in'?`Lequel est ${VOC_CAT[c]} ?`:`Lequel n'est pas ${VOC_
 function vocMake(c,f,t,opts){return{c,f,t,opts,Q:vocQ(c,f),fx:vocSay(t,c)}}
 // CON-60 « sens des mots » held back (22/12 03:47): Glums asks whether vocabulary belongs in Lecture (CON-63, to sort).
 // Remove 'mots' from this list to show it again.
-const FR={code:'fr-FR',steps:FR_STEPS,words:FR_WORDS,sp:' ',no:['mots','vocab','pinyin'],
+const FR={code:'fr-FR',steps:FR_STEPS,words:FR_WORDS,sp:' ',no:['mots','vocab','pinyin','hanzi'],
  word:x=>sylHTML(x.w),tok:t=>sylHTML(t.t),plain:t=>plainW(t),
  rels:k=>k>=FR_SOUS?['on','under']:['on'],
  sent:(a,rel,b)=>(frDet(a,1)+a.w+' est '+(rel==='on'?'sur':'sous')+' '+frDet(b)+b.w+'.').split(' ').map(t=>({t})),
@@ -832,7 +832,7 @@ const EN_SENT=`0|Sam is sad.|I tap the tin.|Dad and Pam sit.|I sit in a pit.|Tim
 8|The boy has a toy.|I can see a bird in the tree.|The girl has a pie.|My shirt is red.|A mouse is in my house.|The girl has a pink shirt.
 9|The snake is in the cake.|The boy has a toy kite.|I like to ride my bike.|Can you see the whale?`
  .split('\n').flatMap(l=>{const[k,...s]=l.split('|');return s.map(x=>({w:x.split(' ').map(t=>({t})),k:+k,p:x}))});
-const EN={code:'en-GB',steps:EN_STEPS,words:EN_WORDS,sp:' ',no:['texte','vocab','dictee','sons','ecoute','mots','flash','pinyin'],spell:x=>/^[a-z]+$/.test(x.w)&&x.w.length<=8,
+const EN={code:'en-GB',steps:EN_STEPS,words:EN_WORDS,sp:' ',no:['texte','vocab','dictee','sons','ecoute','mots','flash','pinyin','hanzi'],spell:x=>/^[a-z]+$/.test(x.w)&&x.w.length<=8,
  word:x=>esc(x.w),tok:t=>esc(t.t),plain:t=>t,
  rels:k=>k>=6?['on','under']:['on'], // under needs er
  sent:(a,rel,b)=>`The ${a.w} is ${rel} the ${b.w}.`.split(' ').map(t=>({t})),
@@ -976,7 +976,8 @@ const EX=[
  {id:'ecoute',icon:'🎧',title:()=>tt('Écoute et comprends'),say:()=>tt('Écoute bien l’histoire ou la phrase, puis réponds.')},
  {id:'mots',icon:'🔎',title:()=>tt('Le sens des mots'),say:()=>tt('Lis la question, puis touche la bonne réponse.')},
  {id:'flash',icon:'⚡',title:()=>tt('Lecture éclair'),say:()=>tt('Le mot va disparaître très vite : lis-le, puis touche son image.')},
- {id:'pinyin',icon:'🎵',title:()=>tt('Le pinyin et les tons'),say:()=>tt('Écoute bien, puis touche le bon pinyin.')}];
+ {id:'pinyin',icon:'🎵',title:()=>tt('Le pinyin et les tons'),say:()=>tt('Écoute bien, puis touche le bon pinyin.')},
+ {id:'hanzi',icon:'🏮',title:()=>tt('Les caractères'),say:()=>tt('Écoute ou lis, puis touche la bonne réponse.')}];
 /* ---------- 4.120 (backlog CON-56, CON-57, CON-59, CON-60, CON-61, « pour atteindre 100 % du CP ») ----------
    Five more exercises, French only, all questions with choices: one generic kind of question (q.g) so each new
    exercise is only a maker. A question: Q (shown), say (spoken, the whole question), stem (HTML above the choices),
@@ -1155,7 +1156,7 @@ function spellQ(pk,t,order){const L=[...pk.plain(t.w).toLowerCase()],w=L.map(c=>
 // One question on a text: its answers in a shuffled order (or the order of a Test being resumed)
 function textQ(t,qi,order){const Q=t.qs[qi];return{tx:t,qi,Q,opts:order?order.map(i=>Q.a[i]):shuffle([...Q.a]),right:Q.a[0]}}
 const CSS=`.gbox{display:inline-flex;gap:6px}.gbox i{width:34px;height:34px;border:3px solid currentColor;border-radius:8px;opacity:.5}.gbox i.on{background:var(--accent);border-color:var(--accent);opacity:1}
-.gnum{font-family:var(--display);font-size:34px}.gsyl{font-family:var(--display);font-size:30px;letter-spacing:1px}.gw{display:inline-block;border:2px solid var(--line);border-radius:8px;padding:0 6px;margin:2px}
+.gnum{font-family:var(--display);font-size:34px}.gsyl{font-family:var(--display);font-size:30px;letter-spacing:1px}.gpy{font-family:var(--read)}.ghzgap{display:inline-block;width:.9em;height:.9em;border:3px dashed #94A3B8;border-radius:10px;vertical-align:-.1em;margin:0 .05em}.ghz{font-size:64px;line-height:1.15;font-weight:700}.ghzo{font-size:40px;font-weight:700}.gw{display:inline-block;border:2px solid var(--line);border-radius:8px;padding:0 6px;margin:2px}
 .lwords.gq .gc span{font-size:20px;line-height:1.25}.lflash{transition:opacity .15s}.lflash.gone{opacity:0}
 .lword{font-family:var(--display);font-weight:700;font-size:clamp(46px,12vw,84px);text-align:center;margin:6px 0 16px;line-height:1.15}
 .lsent{font-family:var(--display);font-weight:600;font-size:clamp(26px,6.4vw,44px);text-align:center;margin:6px auto 16px;line-height:1.35;max-width:900px}
@@ -1415,8 +1416,8 @@ const pyMark=(bare,t)=>{if(!t)return bare;const at=bare.includes('a')?bare.index
 const pySplit=p=>{const b=pyBare(p),ini=PY_INI.find(x=>b.startsWith(x))||'';let fin=b.slice(ini.length);if(/^[jqxy]$/.test(ini))fin=fin.replace(/^u/,'ü');
  if(ini==='y'&&fin==='i'||ini==='w'&&fin==='u')fin=ini==='y'?'i':'u';return{ini,fin,t:pyTone(p)}};
 const pyQ=(key,Q,x,opts0,right,fresh)=>{const {opts,r}=gOpts(right,opts0);
- return{key,Q,say:x.c,stem:'<div class="lbig lsm" aria-hidden="true">👂</div>',opts:opts.map(o=>({h:`<b class="gsyl">${esc(o)}</b>`,t:o})),r,
-  fix:{h:`<b class="gsyl">${esc(x.c)}</b> <b class="gsyl">${esc(x.p)}</b>`,say:x.c},fresh}};
+ return{key,Q,say:x.c,stem:'<div class="lbig lsm" aria-hidden="true">👂</div>',opts:opts.map(o=>({h:`<b class="gsyl gpy">${esc(o)}</b>`,t:o})),r,
+  fix:{h:`<b class="gsyl gpy">${esc(x.c)}</b> <b class="gsyl gpy">${esc(x.p)}</b>`,say:x.c},fresh}};
 GQ.pinyin={first:pk=>pk===ZH,make(pk,k){const out=[];if(pk!==ZH)return out;
  PY_SYL.forEach(x=>{const b=pyBare(x.p),t=pyTone(x.p),sp=pySplit(x.p);if(!t)return;
   // the tone: the same syllable with the four marks
@@ -1428,9 +1429,53 @@ GQ.pinyin={first:pk=>pk===ZH,make(pk,k){const out=[];if(pk!==ZH)return out;
   // reading: first sound + last sound with its tone = the syllable (no voice needed to answer)
   if(k>=1&&sp.ini&&PY_FIN.includes(sp.fin)&&!/^[yw]$/.test(sp.ini)){const fm=pyMark(sp.fin.replace('ü',/^[jqx]$/.test(sp.ini)?'u':'ü'),t),
     near=PY_SYL.filter(y=>{const z=pySplit(y.p);return y.p!==x.p&&(z.ini===sp.ini||z.fin===sp.fin)}).map(y=>y.p),o=[...new Set([pyMark(b,t%4+1),pyMark(b,(t+1)%4+1),...shuffle(near)])].filter(v=>v!==x.p).slice(0,4);
-   const v=shuffle(o).slice(0,3);if(v.length===3)out.push({key:'pr:'+x.p,Q:tt('Assemble les deux sons : quel pinyin ?'),say:'',stem:`<div class="lbig lsm"><b class="gsyl">${esc(sp.ini)} + ${esc(fm)}</b></div>`,
-    ...(({opts,r})=>({opts:opts.map(o=>({h:`<b class="gsyl">${esc(o)}</b>`,t:o})),r}))(gOpts(x.p,v)),fix:{h:`<b class="gsyl">${esc(sp.ini)} + ${esc(fm)} = ${esc(x.p)}</b> ${esc(x.c)}`,say:x.c},fresh:k===1})}});
+   const v=shuffle(o).slice(0,3);if(v.length===3)out.push({key:'pr:'+x.p,Q:tt('Assemble les deux sons : quel pinyin ?'),say:'',stem:`<div class="lbig lsm"><b class="gsyl gpy">${esc(sp.ini)} + ${esc(fm)}</b></div>`,
+    ...(({opts,r})=>({opts:opts.map(o=>({h:`<b class="gsyl gpy">${esc(o)}</b>`,t:o})),r}))(gOpts(x.p,v)),fix:{h:`<b class="gsyl gpy">${esc(sp.ini)} + ${esc(fm)} = ${esc(x.p)}</b> ${esc(x.c)}`,say:x.c},fresh:k===1})}});
  return shuffle(out)},sayAll:()=>PY_SYL.map(x=>x.c)};
+/* ---------- CON-42 (一年级 yī niánjí, 识字 shízì): more characters of first grade, Mandarin only ----------
+   Glums' card of 22/12: no new drawings. A character without a picture is learnt by ear and by its pinyin: she
+   hears « 太阳的太 » (the way a Chinese teacher names a character) and finds it; she sees it and finds its pinyin;
+   she reads the pinyin of a word and finds its missing character. Characters open with the lesson groups (k).
+   One line per group: « character pinyin word [other readings] »; other readings are never offered as wrong answers. */
+const HZ_SRC=`# 0
+一 yī 第一 yí yì|二 èr 二月|三 sān 三个|四 sì 四个|五 wǔ 五个|六 liù 六个 lù|七 qī 七个 qí|八 bā 八个 bá|九 jiǔ 九个 jiū|十 shí 十个|头 tóu 头发 tou|牙 yá 牙齿 yà|舌 shé 舌头 guā|身 shēn 身体 juān|脚 jiǎo 小脚 jué|他 tā 他们 tuó|她 tā 她们 jiě chí|们 men 我们 mén|这 zhè 这里 zhèi|那 nà 那里 nā nuó nuò nèi nǎ něi né nǎi nè|不 bù 不好 fǒu fōu fū bú|也 yě 也是 yí|个 gè 一个 gě gàn|只 zhī 一只 zhǐ|两 liǎng 两个|几 jǐ 几个 jī|多 duō 多少|少 shǎo 多少 shào|中 zhōng 中间 zhòng|左 zuǒ 左边|右 yòu 右边|白 bái 白色 bó|黑 hēi 黑色|吗 ma 好吗 má mǎ|呢 ne 你呢 ní nǐ nī|什 shén 什么 shí|么 me 什么 yāo mó ma|男 nán 男孩|女 nǚ 女孩 nǜ rǔ|儿 ér 儿子 er rén|家 jiā 家人 jia jià jie gū|脸 liǎn 小脸|眉 méi 眉毛|鼻 bí 鼻子|嘴 zuǐ 嘴巴|齿 chǐ 牙齿|指 zhǐ 手指 zhī zhí|腿 tuǐ 大腿|爬 pá 爬山|站 zhàn 站立 zhān|坐 zuò 坐下|立 lì 站立 wèi|来 lái 过来|去 qù 出去 qū|正 zhèng 正好 zhēng|半 bàn 一半 pàn|百 bǎi 一百 bó mò|千 qiān 一千
+# 1
+金 jīn 金子 jìn|土 tǔ 土地 dù chǎ tú|地 dì 大地 de|光 guāng 阳光 guàng|太 tài 太阳 tā|阳 yáng 太阳|空 kōng 天空 kòng kǒng|气 qì 空气 qǐ|电 diàn 电灯|雷 léi 打雷 lèi|冰 bīng 冰块 níng|冷 lěng 很冷 líng lǐng|热 rè 很热|东 dōng 东方|西 xī 西方|南 nán 南方 nā|北 běi 北方 bèi|河 hé 小河|江 jiāng 长江|海 hǎi 大海|湖 hú 湖水|树 shù 大树|叶 yè 树叶 xié|沙 shā 沙子 shà suō|竹 zhú 竹子|方 fāng 方向 fáng fǎng páng wǎng fēng|前 qián 前面 jiǎn|后 hòu 后面|里 lǐ 里面 li|外 wài 外面|远 yuǎn 很远|近 jìn 很近|高 gāo 很高 gào|低 dī 很低|长 zhǎng 很长 cháng|短 duǎn 很短|早 zǎo 早上|晚 wǎn 晚上|春 chūn 春天 chǔn|夏 xià 夏天 jiǎ|秋 qiū 秋天|冬 dōng 冬天|季 jì 四季|波 bō 水波 bēi bì|浪 làng 海浪 láng|泉 quán 泉水|岸 àn 河岸|洞 dòng 山洞 tóng|桥 qiáo 小桥|路 lù 马路 luò|边 biān 旁边 bian|晴 qíng 晴天|阴 yīn 阴天|虹 hóng 彩虹 jiàng hòng gòng|彩 cǎi 彩色|霜 shuāng 白霜|露 lù 露水 lòu|雾 wù 大雾
+# 2
+年 nián 新年 nìng|今 jīn 今天|明 míng 明天 mèng|时 shí 时间|分 fēn 分开 fèn fén|点 diǎn 一点|午 wǔ 中午|夜 yè 夜里|昨 zuó 昨天|黄 huáng 黄色|蓝 lán 蓝色 la|绿 lǜ 绿色 lù|青 qīng 青草 jīng|紫 zǐ 紫色|颜 yán 颜色|种 zhǒng 种子 chóng zhòng|芽 yá 发芽|苗 miáo 禾苗|根 gēn 树根|开 kāi 开花|朵 duǒ 花朵|枝 zhī 树枝 qí|瓜 guā 西瓜|豆 dòu 豆子|桃 táo 桃子 tiāo zhào|梨 lí 梨子|杏 xìng 杏子|枣 zǎo 红枣|菜 cài 青菜|麦 mài 小麦|粮 liáng 粮食|香 xiāng 很香|甜 tián 很甜|酸 suān 很酸|苦 kǔ 很苦 gǔ hù|美 měi 美丽|丽 lì 美丽 lí|圆 yuán 圆形|尖 jiān 尖尖|弯 wān 弯弯|细 xì 细细|粗 cū 很粗|轻 qīng 很轻|重 zhòng 很重 chóng tóng|新 xīn 新的|旧 jiù 旧的|秒 miǎo 一秒|周 zhōu 一周|期 qī 星期 jī|节 jié 节日 jiē|落 luò 落叶 là lào luō|乐 lè 快乐 yuè|快 kuài 快乐
+# 3
+本 běn 本子 bēn|文 wén 语文|字 zì 写字|课 kè 上课|写 xiě 写字 xiè|读 dú 读书 dòu|画 huà 画画|唱 chàng 唱歌|歌 gē 儿歌|说 shuō 说话 shuì yuè|话 huà 说话|听 tīng 听见 yǐn yí|问 wèn 问题|答 dá 回答 dā|班 bān 班级|同 tóng 同学 tòng|生 shēng 学生|先 xiān 先生|名 míng 名字 mìng|号 hào 号码 háo xiāo|认 rèn 认识|识 shí 认识 shì zhì|用 yòng 用力|拿 ná 拿着|放 fàng 放下 fǎng fāng|桌 zhuō 桌子|纸 zhǐ 白纸|张 zhāng 一张|页 yè 一页|第 dì 第一|题 tí 问题|数 shù 数学 shǔ shuò|算 suàn 算数|加 jiā 加法|减 jiǎn 减法|等 děng 等于|次 cì 一次 zī cí|声 shēng 声音 qìng|音 yīn 声音|教 jiào 教室 jiāo|室 shì 教室|板 bǎn 黑板|铅 qiān 铅笔 yán|橡 xiàng 橡皮|皮 pí 橡皮|考 kǎo 考试|试 shì 考试|对 duì 对的|错 cuò 错了|确 què 正确|会 huì 会写 kuài|能 néng 能够 tái nái nài xióng|想 xiǎng 想要|要 yào 要是 yāo yǎo|知 zhī 知道 zhì|道 dào 知道 dǎo
+# 4
+动 dòng 动物|物 wù 动物|蝴 hú 蝴蝶|蝶 dié 蝴蝶 tiē|蜻 qīng 蜻蜓 jīng|蜓 tíng 蜻蜓 diàn|蚂 mǎ 蚂蚁 mà mā|蚁 yǐ 蚂蚁|蛙 wā 青蛙 jué|猪 zhū 小猪|象 xiàng 大象|狮 shī 狮子|鹅 é 白鹅|羽 yǔ 羽毛 hù|毛 máo 羽毛 mào|尾 wěi 尾巴 yǐ|巴 ba 尾巴 bā|跑 pǎo 跑步 páo bó|跳 tiào 跳高 diào táo|游 yóu 游泳 liú|叫 jiào 叫声|捉 zhuō 捉虫|群 qún 一群|窝 wō 鸟窝|鹿 lù 小鹿 lǘ|狼 láng 大狼 lǎng làng hǎng|狐 hú 狐狸|狸 lí 狐狸|松 sōng 松鼠|鼠 shǔ 老鼠|龟 guī 乌龟 jūn qiū|乌 wū 乌鸦 wù|鸦 yā 乌鸦|燕 yàn 燕子 yān|雁 yàn 大雁|蜂 fēng 蜜蜂|蜜 mì 蜂蜜|蚕 cán 蚕宝宝 tiǎn|角 jiǎo 牛角 jué lù gǔ|爪 zhuǎ 爪子 zhǎo|壳 ké 贝壳 qiào|贝 bèi 贝壳|虾 xiā 小虾 há|蟹 xiè 螃蟹|鲸 jīng 鲸鱼|蛇 shé 小蛇 yí tuó chí|喝 hē 喝水 hè yè kài|睡 shuì 睡觉|醒 xǐng 醒来 chéng jīng|藏 cáng 躲藏 zàng zāng|躲 duǒ 躲开|追 zhuī 追赶 duī tuī
+# 5
+叔 shū 叔叔|阿 ā 阿姨 ē ě ǎ à a|姨 yí 阿姨|爷 yé 爷爷|奶 nǎi 奶奶|哥 gē 哥哥|姐 jiě 姐姐 jù xù zū|弟 dì 弟弟 tì tuí|妹 mèi 妹妹|请 qǐng 请问|起 qǐ 起来|再 zài 再见|见 jiàn 看见 xiàn|欢 huān 欢迎|迎 yíng 欢迎 yìng|喜 xǐ 喜欢 xī chì|笑 xiào 微笑|哭 kū 哭声|帮 bāng 帮助|助 zhù 帮助 chú|送 sòng 送给|给 gěi 给你 jǐ|礼 lǐ 礼物|让 ràng 让开|和 hé 和好 hè hú huó huò huo|玩 wán 玩耍|戏 xì 游戏 hū|拍 pāi 拍手 bó|舞 wǔ 跳舞|园 yuán 公园 wán|公 gōng 公园|情 qíng 心情|兴 xìng 高兴 xīng|怕 pà 害怕 bó|真 zhēn 真好|棒 bàng 真棒|谁 shuí 是谁 shéi|哪 nǎ 哪里 na né nuó nǎi nà niè něi|怎 zěn 怎么|样 yàng 样子 yáng|每 měi 每天|都 dōu 都是 dū|还 hái 还有 huán fú|就 jiù 就是|又 yòu 又是|最 zuì 最好 cuō|已 yǐ 已经 sì|经 jīng 已经 jìng
+# 6
+走 zǒu 走路|回 huí 回家|到 dào 到达|进 jìn 进去|出 chū 出去|城 chéng 城市|市 shì 城市 fú|村 cūn 村子|国 guó 中国|京 jīng 北京|街 jiē 街道|汽 qì 汽车 gài yǐ|交 jiāo 交通|通 tōng 交通 tòng|灯 dēng 红灯 dīng|停 tíng 停车|慢 màn 很慢 mán|旅 lǚ 旅行|行 xíng 行走 háng héng xìng hàng|图 tú 地图|票 piào 车票 piāo|坡 pō 山坡|野 yě 野外 shù|场 chǎng 操场 cháng|店 diàn 商店|商 shāng 商店|买 mǎi 买菜|卖 mài 卖菜|钱 qián 钱包|元 yuán 一元|帆 fān 帆船 fán fàn|往 wǎng 往前 wàng|向 xiàng 方向|拐 guǎi 拐弯|跟 gēn 跟着|带 dài 带着|找 zhǎo 找到 huá|望 wàng 望见
+# 7
+屋 wū 房屋|窗 chuāng 窗户 cōng|户 hù 窗户|碗 wǎn 饭碗|盘 pán 盘子|饭 fàn 吃饭|汤 tāng 喝汤 shāng|茶 chá 喝茶|觉 jiào 睡觉 jué|洗 xǐ 洗手 xiǎn|澡 zǎo 洗澡 cāo|衣 yī 衣服 yì|服 fú 衣服 fù bì bó|帽 mào 帽子|鞋 xié 鞋子 wā|穿 chuān 穿衣 chuàn yuān|脱 tuō 脱下 tuì|袜 wà 袜子 mò|裙 qún 裙子|被 bèi 被子 bì pī pì|枕 zhěn 枕头 chén|镜 jìng 镜子|梳 shū 梳子|巾 jīn 毛巾|刷 shuā 刷牙 shuà|扫 sǎo 扫地 sào|拖 tuō 拖地 chǐ|擦 cā 擦桌|收 shōu 收拾|拾 shí 收拾 shè jiè|整 zhěng 整齐|齐 qí 整齐 jì|干 gān 干净 gàn àn|净 jìng 干净 chēng|厨 chú 厨房|客 kè 客厅 qià|厅 tīng 客厅|楼 lóu 楼上|梯 tī 楼梯 tí|墙 qiáng 墙上|钟 zhōng 时钟|表 biǎo 手表|视 shì 电视|箱 xiāng 冰箱|锅 guō 锅子|勺 sháo 勺子 shuò zhuó dì|筷 kuài 筷子|瓶 píng 瓶子|盒 hé 盒子 ān|具 jù 玩具`;
+const HZ=(()=>{let k=-1;const out=[];HZ_SRC.split('\n').forEach(l=>{if(l.startsWith('#')){k=+l.slice(1);return}
+ l.split('|').forEach(e=>{const [c,p,w,...alt]=e.trim().split(' ');if(c)out.push({c,p,w,alt,k})})});return out})();
+const hzSay=x=>x.w+'的'+x.c;
+const hzQ=(key,Q,say,stem,right,others,fix,fresh,h)=>{const {opts,r}=gOpts(right,others);
+ return{key,Q,say,stem,opts:opts.map(o=>({h:h(o),t:o})),r,fix,fresh}};
+GQ.hanzi={first:pk=>pk===ZH,make(pk,k){const out=[];if(pk!==ZH)return out;
+ const pool=HZ.filter(x=>x.k<=k),bare=x=>pyBare(x.p);
+ const ch=o=>`<b class="ghzo">${esc(o)}</b>`,py=o=>`<b class="gsyl gpy">${esc(o)}</b>`;
+ pool.forEach(x=>{const fresh=x.k===k,fix={h:`<b class="ghzo">${esc(x.c)}</b> <b class="gsyl gpy">${esc(x.p)}</b> · ${ruby(x.w,'',0,0)}`,say:hzSay(x)};
+  // hear it, find it: never a character that sounds the same (他 她 tā)
+  const near=shuffle(pool.filter(y=>y.c!==x.c&&bare(y)!==bare(x)&&!y.alt.includes(x.p))).slice(0,3).map(y=>y.c);
+  if(near.length===3)out.push(hzQ('hl:'+x.c,tt('Écoute. Quel caractère entends-tu ?'),hzSay(x),'<div class="lbig lsm" aria-hidden="true">👂</div>',x.c,near,fix,fresh,ch));
+  // see it, find its pinyin: the other tones of the same syllable, never another reading of the character
+  const t=pyTone(x.p);if(t){const b=bare(x),o=[1,2,3,4].filter(v=>v!==t).map(v=>pyMark(b,v)).filter(v=>!x.alt.includes(v));
+   if(o.length<3)o.push(...shuffle(pool.filter(y=>bare(y)!==b).map(y=>y.p)).slice(0,3-o.length));
+   out.push(hzQ('hp:'+x.c,tt('Comment se lit ce caractère ?'),'',`<div class="lbig lsm"><b class="ghz">${esc(x.c)}</b></div>`,x.p,o.slice(0,3),fix,fresh,py))}
+  // read the pinyin of a word, find the missing character (from the second group)
+  if(k>=1&&near.length===3&&[...x.w].filter(c=>c===x.c).length===1){const i=[...x.w].indexOf(x.c),ps=pinyinOf(x);if(ps){const gap=[...x.w].map((c,j)=>j===i?'<span class="ghzgap"></span>':esc(c)).join('');
+   out.push(hzQ('hw:'+x.c,tt('Lis le pinyin. Quel caractère manque ?'),'',`<div class="lbig lsm"><ruby><b class="ghz">${gap}</b><rt>${esc(ps)}</rt></ruby></div>`,x.c,near,fix,fresh,ch))}}});
+ return shuffle(out)},sayAll:()=>HZ.map(hzSay)};
+// the pinyin of a whole word: the known pinyin of each of its characters (HZ, the word lists, the syllables)
+const pinyinOf=x=>{const of=c=>c===x.c?x.p:(HZ.find(y=>y.c===c)||{}).p||(ZH_WORDS.find(y=>y.w===c)||{}).py||(PY_SYL.find(y=>y.c===c)||{}).p;
+ const ps=[...x.w].map(of);return ps.every(Boolean)?ps.join(' '):''};
 window.LECT={sndKey,pic:e=>LW.has(lwKey(e))?pe(e):null,route,sayAll,phraseBank,PACKS,graphemes,frSentences,build,firstStep,langs,levels,trialQs,playTrial,testQs,makeQ,MON,
  lastOf:l=>PACKS[l]?lastOf(PACKS[l]):0,exLabel:(l,id)=>{const e=EX.find(x=>x.id===id);return e?[e.icon,e.title()+(langs().length>1&&LANGS[l]?' '+LANGS[l].flag:'')]:['📖',id]},
  has:(l,id)=>!!PACKS[l]&&exOf(PACKS[l]).some(e=>e.id===id)};
