@@ -1405,3 +1405,18 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .minicard .mmart b{font-size:18px;line-height:1.2;white-space:nowrap;font-weight:600}
 /* JEU-50: with up to 26 cards a word never breaks in the middle; its size follows the card (container query) */
 .memc{container-type:inline-size}.memc .mface.mw{font-size:clamp(11px,calc(140cqi / var(--n,6)),28px);word-break:normal;overflow-wrap:normal;hyphens:none}
+
+/* JEU-53: battle effects (30-effets-de-combat.js) */
+.fxlayer{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:visible}
+.fxp{position:absolute;width:0;height:0;display:block}.fxp svg{position:absolute;transform:translate(-50%,-50%);filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
+.fxbolt{position:absolute;display:block;filter:drop-shadow(0 0 6px #fff)}
+.fxflash{position:absolute;inset:-20px;background:#fff;display:block;border-radius:20px}
+.intro .duel{position:relative}
+.fxpick{margin:10px auto 2px;max-width:760px}.fxpick .sect{margin:6px 0}
+.fxpick .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.chip.fxc{display:inline-flex;align-items:center;gap:8px;position:relative;padding-right:14px}
+.fxico{position:relative;display:inline-block;width:34px;height:22px;flex:none}.fxico i{position:absolute;left:50%;top:50%;margin:-10px 0 0 -10px;line-height:0}
+.fxico.big{width:120px;height:90px}.fxico.big i{margin:-22px 0 0 -22px}
+.fxnew{position:absolute;top:-9px;right:-6px;font:700 11px var(--display,inherit);font-style:normal;background:#E5484D;color:#fff;border-radius:8px;padding:1px 6px}
+.reveal .fxstage{position:absolute;inset:0}.reveal .fxtarget{position:absolute;right:8%;bottom:0;width:44%;animation:chest-pop .4s cubic-bezier(.3,1.6,.5,1) both}
+.fxtarget.hit svg{animation:mo-hit .5s ease-out}

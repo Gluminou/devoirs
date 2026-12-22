@@ -9,8 +9,8 @@ const keepOf=cat=>Math.min(6,Math.max(0,Math.floor(+store.get('devoirs.keep.'+ca
 // Since 4.2 her ladder is LADDER exactly (got and keep emptied, Glums' choice). The mechanism stays for a future change:
 // devoirs.got.<cat> = what she had won when the ladder last changed, in order;
 // her ladder is that, then the rest of LADDER, less the accessories she already had before 4.0.
-function ladderOf(cat,base){base=base||ladderBase(cat);const k=keepOf(cat),got=(store.get('devoirs.got.'+cat,null)||[]).filter(e=>typeof e==='string');
- return [...got,...base.filter(e=>!got.includes(e)&&!(e[0]==='A'&&+e.slice(1)<k)),...(TAILS[cat]||[]).filter(e=>!got.includes(e))]}
+function ladderOf(cat,base){base=base||ladderBase(cat);const k=keepOf(cat),got=(store.get('devoirs.got.'+cat,null)||[]).filter(e=>typeof e==='string'),bon=fxBonus(cat);
+ return [...got,...base.filter(e=>!got.includes(e)&&!bon.includes(e)&&!(e[0]==='A'&&+e.slice(1)<k)),...(TAILS[cat]||[]).filter(e=>!got.includes(e))]}
 // 4.80: Lecture in three languages can reach 53 victories (35 + 10 + 8 levels): 5 more stickers after the 48 (Glums' card)
 const LECT_TAIL=['S13','S14','S15','S16','S17'];
 // 4.111 (backlog CON-18, Glums 21/12): the maths have 52 levels (4 CP levels added), so 4 stickers more after the 48
@@ -36,14 +36,19 @@ const MINI_CATS=Object.keys(MINI);
 // place of 4 of the 7 gold objects (O0, O2, O4, O6) in the subjects that have a game.
 const LADDER_M10=LADDER.map(e=>e==='S2'?'M0':e),MINI_SWAP={O0:'M1',O2:'M2',O4:'M3',O6:'M4'};
 const LADDER_M=LADDER_M10.map(e=>MINI_SWAP[e]||e),MINI_CAPS=[3,5,7,9,10];
-const ladderBase=cat=>MINI_CATS.includes(cat)?LADDER_M:LADDER;
+// 4.13x (Glums' choice 22/12, backlog JEU-53): the gold objects still in the ladder become battle effects (E, drawn in
+// 30-effets-de-combat.js): in a subject with a game O1, O3, O5 give E0, E1, E2; elsewhere O0..O6 give E0..E6. Gold
+// objects she has already won stay hers (migration 12 pins them), and the effects of the levels she has already passed
+// are given at once (devoirs.fxbonus.<cat>), so they are taken out of the rest of her ladder.
+const FX_SWAP_M={O1:'E0',O3:'E1',O5:'E2'},LADDER_E=LADDER.map(e=>e[0]==='O'?'E'+e.slice(1):e),LADDER_ME=LADDER_M.map(e=>FX_SWAP_M[e]||e);
+const ladderBase=cat=>MINI_CATS.includes(cat)?LADDER_ME:LADDER_E,ladderBaseOr=cat=>MINI_CATS.includes(cat)?LADDER_M:LADDER;
 // the ladder of 4.0.0 to 4.0.3, for the migrations
 const LADDER29=['A0','A1','C0','A2','F0','R0','A3','C1','A4','T0','R1','G0','A5','C2','F1','O0','R2','O1','C3','T1','O2','G1','O3','F2','R3','O4','G2','O5','T2'];
-const RARITY={A:1,C:1,R:1,O:1,S:1,D:2,G:2,F:3,T:3,M:3};
+const RARITY={A:1,C:1,R:1,O:1,S:1,D:2,E:2,G:2,F:3,T:3,M:3};
 // What the first v victories of a category brought. Accessories won before this ladder (devoirs.keep.<cat>) stay hers.
 function gearState(cat,v){v=v==null?wins(cat):v;const L=ladderOf(cat).slice(0,Math.max(0,v)),has=k=>L.filter(x=>x[0]===k).map(x=>+x.slice(1));
  const acc=has('A'),keep=Math.min(6,Math.max(0,Math.floor(+store.get('devoirs.keep.'+cat,0)||0)));for(let i=0;i<keep;i++)if(!acc.includes(i))acc.push(i);
- return{v,acc,gold:has('O'),shoes:has('C'),robes:has('R'),pets:has('F'),grown:has('G'),themes:has('T'),stickers:has('S'),decors:has('D'),minis:has('M')}}
+ return{v,acc,gold:has('O'),shoes:has('C'),robes:has('R'),pets:has('F'),grown:has('G'),themes:has('T'),stickers:has('S'),decors:has('D'),minis:has('M'),fx:[...new Set([...has('E'),...fxBonus(cat).map(e=>+e.slice(1))])]}}
 const gearCount=cat=>gearState(cat).acc.length;
 
 /* Shoes: drawn over her feet (feet at x 52 and 68, soles at y 152). */
@@ -412,6 +417,7 @@ function rewardOf(cat,v){const e=ladderOf(cat)[v-1];if(!e)return null;const k=e[
  if(k==='C')return{...R,kind:'shoes',title:tt('Nouvelles chaussures !'),name:shoeName(cat,j),say:tt('Nouvelles chaussures : {n} !',{n:shoeName(cat,j)})};
  if(k==='R')return{...R,kind:'robe',title:shortsOn()?tt('Nouvel ensemble !'):tt('Nouvelle robe !'),name:robeName(cat,j),say:shortsOn()?tt('Nouvel ensemble : {n} !',{n:robeName(cat,j)}):tt('Nouvelle robe : {n} !',{n:robeName(cat,j)})};
  if(k==='O')return{...R,kind:'gold',title:tt('Objet en or !'),name:tt('{n} en or',{n:itemName(cat,j)}),say:tt('{n} devient en or !',{n:itemName(cat,j)})};
+ if(k==='E'){const f=fxOf(cat,j),nm=f?fxName(f):tt('un effet');return{...R,kind:'fx',title:tt('Nouvel effet de combat !'),name:nm,say:tt('Nouvel effet de combat : {n} !',{n:nm})}}
  if(k==='F')return{...R,kind:'pet',title:tt('Un nouveau familier !'),name:PETS[cat][j].name,say:tt('Un nouveau familier : {n} !',{n:PETS[cat][j].name})};
  if(k==='G')return{...R,kind:'grow',title:tt('Ton familier a grandi !'),name:PETS[cat][j].grown,say:tt('{n} !',{n:PETS[cat][j].grown})};
  if(k==='D'){const d=((window.DECOR||{})[cat]||[])[j];const nm=d?tc(d[0]):tt('un décor');return{...R,kind:'decor',title:tt('Nouveau décor !'),name:nm,say:tt('Nouveau décor pour ton album : {n} !',{n:nm})}}

@@ -175,7 +175,8 @@ function homeTour(){const steps=G_TOUR.filter(([k])=>tourSpot(k));if(!steps.leng
 const GUIDE_NEWS={pet:tt("Ton premier familier ! Il te suit partout. Touche-le pour voir ce qu'il sait faire !"),
  theme:tt('Ton premier thème ! Il change les couleurs de tout le jeu. Tu peux en changer dans Mon personnage.'),
  sticker:tt('Ton premier sticker ! Va le coller où tu veux dans Mon album.'),
- decor:tt('Un décor pour ton album ! Choisis-le pour une page de Mon album.')};
+ decor:tt('Un décor pour ton album ! Choisis-le pour une page de Mon album.'),
+ fx:tt('Ton premier effet de combat ! Il part sur le monstre à chaque bonne réponse. Tu le choisis avant chaque combat.')};
 function guideNovelty(kind){const f=store.get(FTUE_KEY,null);if(!f||!f.place||!GUIDE_NEWS[kind]||battle)return;const seen=store.get('devoirs.guide',null)||[];if(seen.includes(kind))return;
  store.set('devoirs.guide',[...seen,kind]);guideTip(GUIDE_NEWS[kind],null,'cheer')}
 
