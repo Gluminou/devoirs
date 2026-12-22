@@ -28,17 +28,23 @@ function dipParse(id){const [cat,lang,k]=id.split('|');return{cat,lang,k,grand:c
 function dipSubject(cat,lang){return SECTIONS[cat]?SECTIONS[cat][1]+(lang&&LANGS[lang]?' · '+langTitle(lang):''):''}
 function dipDate(d){try{return new Date(d+'T12:00:00').toLocaleDateString(UI_LOC,{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}}
 // the diploma itself: parchment, her name and character, the class and subject, the date, Gribouille's signature
+/* JEU-15 (Glums 2026-12-22: the diplomas page and its icons out of the art direction): drawings already in the app, no
+   new art. The subject's drawn icon (ico) instead of its emoji, the medal of the word pictures for a grand diploma, the
+   gold star coin as the seal; on the home tile a small diploma (cream, gold edge) carries the subject's icon. */
+function dipArt(f){return `<img src="art/lw/${f}.webp" alt="" draggable="false">`}
+function dipIcon(cat,grand){return grand?`<span class="dipart">${dipArt('1f3c5')}</span>`:`<span class="dipart">${ico(cat)||(SECTIONS[cat]||['📜'])[0]}</span>`}
+function dipThumb(x){return x.grand?`<span class="dipth grand">${dipArt('1f3c5')}</span>`:`<span class="dipth">${ico(x.cat)}</span>`}
 function diplomaCard(id,date){const {cat,lang,k,grand}=dipParse(id),who=heroName()||childName()||'';
  const what=grand?tt('pour avoir terminé le {classe} dans toutes ses matières !',{classe:CLASS_NAME(k)})
   :tt('pour avoir terminé le {classe} en {matiere}',{classe:CLASS_NAME(k),matiere:dipSubject(cat,lang)});
  return `<div class="dipl${grand?' grand':''}"><div class="dipin">
-  <div class="dipico">${grand?'🏆':(SECTIONS[cat]||['📜'])[0]}</div>
+  <div class="dipico">${dipIcon(cat,grand)}</div>
   <div class="diptitle">${grand?tt('Grand diplôme'):tt('Diplôme')}</div>
   ${who?`<div class="dipto">${tt('décerné à')}</div><div class="dipname">${esc(who)}</div>`:''}
   <div class="dipme mascot">${avatarSVG('',0,null,{noPet:true})}</div>
   <div class="dipwhat">${esc(what)}</div>
   <div class="dipfoot"><span class="dipdate">${esc(dipDate(date||today()))}</span><span class="dipsign"><img src="${GUIDE.img('cheer')}" alt=""><span>${tt('Signé : {name}',{name:esc(GUIDE.name)})}</span></span></div>
-  <div class="dipseal" aria-hidden="true">★</div></div></div>`}
+  <div class="dipseal" aria-hidden="true">${dipArt('1fa99')}</div></div></div>`}
 // the ceremony after the victory: one diploma at a time
 function diplomaReveal(ids,after){if(!ids||!ids.length){if(after)after();return}const id=ids[0],{grand,k}=dipParse(id);
  const old=$('dipshow');if(old)old.remove();const el=document.createElement('div');el.className='reveal dipshow';el.id='dipshow';el.setAttribute('role','dialog');
@@ -63,6 +69,6 @@ function diplomasScreen(open){header(tt('Mes diplômes'),'#');const D=dipAll(),L
  // next diploma per subject (and language): the first class not won yet
  const next=[];shown().filter(c=>CLASS_RANGES[c]).forEach(cat=>catLangs(cat).forEach(lang=>{const x=L.find(y=>!y.grand&&y.cat===cat&&y.lang===lang&&!D[y.id]);if(x)next.push(x)}));
  view().innerHTML=`${have.length?`<div class="diplist">${have.map(x=>`<button class="dipmini" data-d="${esc(x.id)}" aria-label="${esc(x.grand?tt('Grand diplôme'):tt('Diplôme'))}">${diplomaCard(x.id,D[x.id])}</button>`).join('')}</div>`
-  :`<p class="hello"><small>${tt("Pas encore de diplôme. Bats le grand boss d'une classe pour gagner ton premier !")}</small></p>`}
-  ${next.length?`<p class="sect">${tt('Les prochains diplômes')}</p><div class="dipnext">${next.map(x=>`<div class="dipn"><span class="dipni">${SECTIONS[x.cat][0]}</span><span><b>${esc(dipSubject(x.cat,x.lang))}</b><br><small>${tt('Diplôme du {classe} : bats le grand boss du niveau {L}',{classe:CLASS_NAME(x.k),L:x.L})}</small></span><span class="dipnl">${level(x.cat,x.lang||undefined)} / ${x.L}</span></div>`).join('')}</div>`:''}`;
+  :`<div class="dipnone"><img src="${GUIDE.img('point')}" alt="" draggable="false"><p>${tt("Pas encore de diplôme. Bats le grand boss d'une classe pour gagner ton premier !")}</p></div>`}
+  ${next.length?`<p class="sect">${tt('Les prochains diplômes')}</p><div class="dipnext">${next.map(x=>{const n=level(x.cat,x.lang||undefined),p=Math.max(0,Math.min(100,Math.round(100*n/x.L)));return `<div class="dipn" style="--dc:var(--t-${x.cat})"><span class="dipni">${ico(x.cat)||SECTIONS[x.cat][0]}</span><span><b>${esc(dipSubject(x.cat,x.lang))}</b><small>${tt('Diplôme du {classe} : bats le grand boss du niveau {L}',{classe:CLASS_NAME(x.k),L:x.L})}</small><span class="dipbar" aria-hidden="true"><i style="width:${p}%"></i></span></span><span class="dipnl">${n} / ${x.L}</span></div>`}).join('')}</div>`:''}`;
  view().querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>go('#diplomes/'+encodeURIComponent(b.dataset.d)))}
