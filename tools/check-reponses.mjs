@@ -14,7 +14,7 @@ import { resolve, join, normalize, extname } from 'node:path';
 
 const root = resolve(new URL('..', import.meta.url).pathname);
 const args = process.argv.slice(2), only = (args.find(a => a.startsWith('--only=')) || '').slice(7);
-const part = ((args.find(a => a.startsWith('--part=')) || '').slice(7) || '1/1').split('/').map(Number); // --part=2/4: the second quarter of the maths themes
+const part = ((args.find(a => a.startsWith('--part=')) || '').slice(7) || '1/1').split('/').map(Number); // --part=2/4: the second quarter of the maths themes, or of the Lecture exercises (all languages together)
 const langue = (args.find(a => a.startsWith('--langue=')) || '').slice(9);
 const file = args.find(a => !a.startsWith('--'));
 const REAL = file ? JSON.parse(readFileSync(file, 'utf8')) : null;
@@ -130,15 +130,17 @@ const fight = async (hash, name) => {
 const played = [];
 
 // Lecture: every exercise in each language, at a level where they are all open, then a Test
+let job = 0; const mine = () => job++ % part[1] === part[0] - 1;
 if (!only || only === 'lecture') for (const lang of ['fr-FR', 'en-GB', 'zh-CN']) {
   const ids = await p.evaluate(lang => LECT.exIds(lang), lang);
   if (!ids.length) bad.push(`Lecture ${lang} : la liste des exercices est vide`);
   await set({ ['devoirs.lvl.lecture.' + lang]: 20 });
   for (const id of ids) {
+    if (!mine()) continue;
     await set({ [`devoirs.lect.${lang}.${id}`]: 12 });
     await open('#lecture/exercice/' + encodeURIComponent(lang + '|' + id), `Lecture ${lang} « ${id} »`); await play(`Lecture ${lang} « ${id} »`); played.push(`lecture ${lang} ${id}`);
   }
-  await fight('#lecture/test/' + lang, `Test de Lecture ${lang}`); played.push(`test lecture ${lang}`);
+  if (mine()) { await fight('#lecture/test/' + lang, `Test de Lecture ${lang}`); played.push(`test lecture ${lang}`); }
 }
 // Maths: every theme the page knows, then Tests at a few levels
 if (!only || only === 'maths') {
