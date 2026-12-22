@@ -2481,7 +2481,14 @@ const keepOf=cat=>Math.min(6,Math.max(0,Math.floor(+store.get('devoirs.keep.'+ca
 // Since 4.2 her ladder is LADDER exactly (got and keep emptied, Glums' choice). The mechanism stays for a future change:
 // devoirs.got.<cat> = what she had won when the ladder last changed, in order;
 // her ladder is that, then the rest of LADDER, less the accessories she already had before 4.0.
-function ladderOf(cat,base){base=base||ladderBase(cat);const k=keepOf(cat),got=(store.get('devoirs.got.'+cat,null)||[]).filter(e=>typeof e==='string'),bon=fxBonus(cat);
+// PAR-32 (Glums 22/12, FTUE redesign for new customers): the first accessory of a subject is one that shows on the
+// character (a hat, a cape, a coat) rather than a small thing at the neck. Only for a profile made by the first launch
+// (devoirs.ftue.place, never Chloé's): accessory 0 and that one swap places in the ladder, nothing is drawn anew.
+// Applied to the base only, so that pinned entries (devoirs.got) are never swapped twice.
+const FIRST_ITEM={maths:1,geo:2,science:3,lecture:2,histoire:3,orthographe:3,grammaire:2};
+function firstSwap(cat,base){const f=FIRST_ITEM[cat],x=store.get('devoirs.ftue',null);if(!f||!x||!x.place)return base;
+ const a='A0',b='A'+f;return base.map(e=>e===a?b:e===b?a:e)}
+function ladderOf(cat,base){base=firstSwap(cat,base||ladderBase(cat));const k=keepOf(cat),got=(store.get('devoirs.got.'+cat,null)||[]).filter(e=>typeof e==='string'),bon=fxBonus(cat);
  return [...got,...base.filter(e=>!got.includes(e)&&!bon.includes(e)&&!(e[0]==='A'&&+e.slice(1)<k)),...(TAILS[cat]||[]).filter(e=>!got.includes(e))]}
 // 4.80: Lecture in three languages can reach 53 victories (35 + 10 + 8 levels): 5 more stickers after the 48 (Glums' card)
 const LECT_TAIL=['S13','S14','S15','S16','S17'];
@@ -5668,8 +5675,14 @@ function wardrobeScreen(){header(tt('Ma garde-robe'),'#');
   };
  draw();
  // 4.104 (PAR-01): coming from the present of the first launch, the thing she has just won glows, in view
- if(window._wrdNew){const b=view().querySelector(`[data-w="${CSS.escape(window._wrdNew)}"]`);window._wrdNew=null;if(b){b.classList.add('fresh');setTimeout(()=>b.scrollIntoView({behavior:'smooth',block:'center'}),300)}}}
+ if(window._wrdNew){const b=view().querySelector(`[data-w="${CSS.escape(window._wrdNew)}"]`);window._wrdNew=null;if(b){b.classList.add('fresh');setTimeout(()=>b.scrollIntoView({behavior:'smooth',block:'center'}),300);wearTipMaybe(b)}}}
 
+
+// PAR-32 (Glums 22/12): after « Je le mets ! », Gribouille shows the new thing in the wardrobe, on a first-launch profile
+function wearTipMaybe(b){const x=store.get('devoirs.ftue',null);if(!x||!x.place||typeof guideTip!=='function')return;
+ const seen=store.get('devoirs.guide',null)||[];if(seen.includes('wear'))return;store.set('devoirs.guide',[...seen,'wear']);
+ setTimeout(()=>{if(b.isConnected&&location.hash==='#garderobe')guideTip(wearSay(),'.wpick.fresh','point')},700)}
+function wearSay(){return tt('Le voici ! Touche-le pour le mettre.')}
 /* ---------- Mon album: the sticker book ---------- */
 // Stickers: the 10 of each category won in the ladder (S, drawings in stickers.js) and, as a bonus, every monster she beat.
 // Keys: 's:<cat>:<j>', 'm:<cat>:<L>', 'm:dictee:<lang>:<L>'. The book: devoirs.album, see albumGet below;
@@ -6232,7 +6245,7 @@ const langsTitle=subs=>subs.includes('dictee')&&subs.includes('lecture')?tt('Les
 const LANG_IN={'fr-FR':tt('en français'),'en-GB':tt('en anglais'),'zh-CN':tt('en mandarin'),'zh-HK':tt('en cantonais')};
 const trialSay=(cat,lang)=>cat==='lecture'?tt("Voici ton premier combat de lecture {lang} ! Lis comme tu peux, je suis avec toi.",{lang:LANG_IN[lang]||LANGS[lang].name}):cat==='dictee'?tt("Voici ton premier combat de dictée {lang} ! Réponds comme tu peux, je suis avec toi.",{lang:LANG_IN[lang]||LANGS[lang].name}):(n=>UIL==='fr'&&/^[aeiouhéè]/i.test(n)?tt("Voici ton premier combat d'{cat} ! Réponds comme tu peux, je suis avec toi.",{cat:n}):tt("Voici ton premier combat de {cat} ! Réponds comme tu peux, je suis avec toi.",{cat:n}))(UIL==='zh'?CATS[cat].name:CATS[cat].name.toLowerCase());
 // every sentence Gribouille can say (tools/voix.mjs records them)
-function guideSayAll(){return [...Object.values(G_SAY),...G_TOUR.map(x=>x[1]),...Object.values(GUIDE_NEWS),tipSleep(),...SUBJECTS.flatMap(c=>langCat(c)?['fr-FR','en-GB','zh-CN'].filter(l=>LANGS[l]).map(l=>trialSay(c,l)):[trialSay(c,'')]),...firstEndSay(),...(typeof tutoSays==='function'?tutoSays():[])]}
+function guideSayAll(){return [...Object.values(G_SAY),...G_TOUR.map(x=>x[1]),...Object.values(GUIDE_NEWS),tipSleep(),wearSay(),...SUBJECTS.flatMap(c=>langCat(c)?['fr-FR','en-GB','zh-CN'].filter(l=>LANGS[l]).map(l=>trialSay(c,l)):[trialSay(c,'')]),...firstEndSay(),...(typeof tutoSays==='function'?tutoSays():[])]}
 function ftueParent(el){
  if(store.get('devoirs.ftuestep','')==='form'){form();return} // the hello was said before the page reloaded (SON-16)
  ftueGrown(el);return;
@@ -6409,7 +6422,7 @@ function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();c
   <p>${pl(ok,tt('{ok} bonne réponse sur {n}.',{ok,n}),tt('{ok} bonnes réponses sur {n}.',{ok,n}))}</p>
   <div id="tsay">${guideHTML(t,'cheer')}${r?`<div class="row"><button class="btn main big" id="topen">🎁 ${tt('Ouvrir mon cadeau')}</button></div>`:''}</div>
   <div id="tafter"${r?' hidden':''}>${r?guideHTML(wearIt?G_SAY.wear:G_SAY.fight,'point'):''}
-  <div class="row">${wearIt?`<button class="btn main big" id="twear">👗 ${tt('Ma garde-robe')}</button>`:`<button class="btn main big" id="tfight">⚔️ ${tt('Combattre {name}',{name:esc(mon)})}</button>`}</div></div></div>`;
+  <div class="row">${wearIt?`<button class="btn main big" id="twear">👗 ${tt('Je le mets !')}</button><button class="btn big" id="tfight">${tt('Plus tard')}</button>`:`<button class="btn main big" id="tfight">⚔️ ${tt('Combattre {name}',{name:esc(mon)})}</button>`}</div></div></div>`;
  document.body.classList.add('nocorner');scrollTo(0,0);guideWire(view());mascot('party');const say=setTimeout(()=>gSpeak(t),900);
  const after=()=>{const a=$('tafter'),me=$('tme');if(!a)return;if(me){me.innerHTML=avatarSVG(cat,v);mascot('party')}a.hidden=false;const g=a.querySelector('.guide');if(g)setTimeout(()=>gSpeak(g.dataset.say),G_IN)};
  if($('topen'))$('topen').onclick=()=>{clearTimeout(say);hush();const s=$('tsay');if(s)s.remove();window._afterReveal=after;gearReveal(cat,v)};

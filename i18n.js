@@ -2311,6 +2311,9 @@ window.I18N={
   "Œuf {n}":"Egg {n}",
  // PAR-33 explications au bon moment
   "Ce monstre s'est endormi ! Fais les exercices de la liste pour le réveiller, puis combats-le encore.":"This monster has fallen asleep! Do the exercises on the list to wake it up, then fight it again.",
+ // PAR-32 premier objet
+  "Je le mets !":"I'll wear it!",
+  "Le voici ! Touche-le pour le mettre.":"Here it is! Tap it to put it on.",
  },
  zh:{
  "Je suis plus grand que {n}.":"我比{n}大。",
@@ -4592,6 +4595,9 @@ window.I18N={
   "Œuf {n}":"第{n}个蛋",
  // PAR-33 explications au bon moment
   "Ce monstre s'est endormi ! Fais les exercices de la liste pour le réveiller, puis combats-le encore.":"这个怪兽睡着了！做完列表里的练习把它叫醒，然后再和它战斗。",
+ // PAR-32 premier objet
+  "Je le mets !":"我要戴上！",
+  "Le voici ! Touche-le pour le mettre.":"在这里！点一下就能穿戴上。",
  }
 };
 // Place names by geo.js id (4.82): [name, with its article, « of » form, plural verb (1), capital]. French comes from
