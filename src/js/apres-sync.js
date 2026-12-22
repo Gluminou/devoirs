@@ -95,9 +95,8 @@
  ['orthographe'].forEach(c=>{const w=wins(c);if(w<=0)return;const had=ladderOf(c,LADDER_E).slice(0,w);
   if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
  store.set('devoirs.ladder',14);companionCat=undefined;route()}catch(e){}})();
-// Migration 15 (backlog JEU-60, Glums 22/12): the game comes at the 8th victory (sticker S1 goes to the 12th) and, in
-// Géographie and Science, its levels 4 and 5 come with the last CP monster. Nothing she has won is taken back: where her
-// victories already passed one of the moved places, what she won is pinned (devoirs.got.<cat>), and the game comes at
+// Migration 15 (backlog JEU-60, Glums 22/12): the game comes at the 8th victory (sticker S1 goes to the 12th). Nothing
+// she has won is taken back: where her victories already passed the 8th, what she won is pinned (devoirs.got.<cat>), and the game comes at
 // her next victory. The list of subjects is written out, so that a subject added later does not change this migration.
 (function(){try{if(store.get('devoirs.ladder',0)>=15)return;
  ['maths','lecture','dictee','science','geo','histoire','orthographe','grammaire'].forEach(c=>{if(!CATS[c])return;const w=wins(c);if(w<=0)return;

@@ -50,16 +50,9 @@ const MINI_LATE=['histoire','orthographe','grammaire'],LATE_SWAP={S2:'M0',E0:'M1
 const ladderBase60Or=cat=>MINI_CATS.includes(cat)?(MINI_LATE.includes(cat)?LADDER_LE:LADDER_ME):LADDER_E, // the ladder before JEU-60 (migration 15)
  ladderBase=cat=>miniEarly(cat,ladderBase60Or(cat)),ladderBaseOr=cat=>MINI_CATS.includes(cat)&&!MINI_LATE.includes(cat)?LADDER_M:LADDER; // Or = the ladder before migration 13
 // JEU-60 (Glums 22/12 16:56, « prévoir l'unlock des premiers niveaux du mini jeu plus tôt »): a subject's game (levels 0
-// to 3) comes at the 8th victory, in place of sticker S1, which goes to the 12th. A subject whose CP has fewer than 24
-// monsters (Géographie 10, Science 14) gets the levels 4 and 5 (M1) with its last CP monster, since its progression stops
-// there (stopTop in 20-espace-parents.js); the entry that was there takes the place M1 had. This rests on the CP range of
-// the subject, never on the child's class, so that a ladder does not change when a parent opens the next class. A
-// subject with one row per language (Lecture, Dictée: their victories add up) keeps M1 where it was.
-function cpMonsters(cat){const R=typeof CLASS_RANGES!=='undefined'&&CLASS_RANGES[cat];if(!Array.isArray(R)||cat==='dictee')return 0;const e=R.find(r=>r[0]==='CP');return e?e[2]+1:0}
-function miniEarly(cat,b){if(!MINI_CATS.includes(cat))return b;b=b.slice();const sw=(i,j)=>{if(i>=0&&j>=0&&i!==j){const x=b[i];b[i]=b[j];b[j]=x}};
- const i=b.indexOf('M0');if(i>7)sw(7,i);
- const n=cpMonsters(cat),j=b.indexOf('M1');if(n>8&&n<24&&j>n-1)sw(n-1,j);
- return b}
+// to 3) comes at the 8th victory, in place of sticker S1, which goes to the 12th, so that every subject reaches it within
+// its CP (Géographie has 10 CP monsters). The other levels keep their victories: one ladder for all subjects.
+function miniEarly(cat,b){if(!MINI_CATS.includes(cat))return b;b=b.slice();const i=b.indexOf('M0');if(i>7){const x=b[7];b[7]=b[i];b[i]=x}return b}
 // the ladder of 4.0.0 to 4.0.3, for the migrations
 const LADDER29=['A0','A1','C0','A2','F0','R0','A3','C1','A4','T0','R1','G0','A5','C2','F1','O0','R2','O1','C3','T1','O2','G1','O3','F2','R3','O4','G2','O5','T2'];
 const RARITY={A:1,C:1,R:1,O:1,S:1,D:2,E:2,G:2,F:3,T:3,M:3};
