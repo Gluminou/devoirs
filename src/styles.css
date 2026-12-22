@@ -989,7 +989,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 /* 4.105 (backlog JEU-04): grand boss of a class, diplomas, « Mes diplômes » */
 :root{--t-dipl:#A16207;--t-mini:#0E7490}
 .tiles.coll .tile.wide{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;gap:16px;text-align:left}.tiles.coll .tile.wide>span:last-child{flex:1}
-.tiles.coll .tstk .stk.dipk{font-size:min(44px,22cqw);display:grid;place-items:center;line-height:1}
+.tiles.coll .tstk .stk.dipk{font-size:min(44px,22cqw);display:grid;place-items:center;line-height:1}.tiles.coll .tstk .stk.mini .mart{width:100%;height:100%}
 .intro.bossin .duel .monster.boss{animation:boss-in .9s cubic-bezier(.3,1.5,.5,1) both,boss-glow 1.6s ease-in-out .9s infinite}
 .monster.boss{--s2:1.22;filter:drop-shadow(0 0 14px rgba(255,190,60,.95)) drop-shadow(0 0 4px rgba(220,40,40,.6))}
 .monster.boss svg{transform:scale(var(--s2));transform-origin:50% 100%}
@@ -1099,16 +1099,26 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .end.lose .goodjob{font-weight:700;font-size:17px}.end.lose .stars{display:block;font-size:18px;letter-spacing:1px;margin-bottom:2px;animation:pop .5s ease-out .4s both}
 @media (prefers-reduced-motion:reduce){.end.lose .flee-mon,.end.lose .dust,.gbhalo::before,.gearbig.go *,.endconf{animation:none!important}.endconf{display:none}}
 /* backlog JEU-10: mini-games */
-.minilist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
-.minicard{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;border-radius:22px;padding:18px 12px;background:var(--paper);font:inherit;color:inherit;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.08)}
-.minicard .miniic{font-size:54px;line-height:1.1}.minicard b{font-family:var(--display);font-size:20px}.minicard small{color:var(--muted);font-weight:700}
-.minicard.locked{opacity:.55;cursor:default}
+/* JEU-25: the mini-games in the app's art direction, with drawings already in the app: a game is a coloured tile like
+   the home's (its subject's colour), its picture a drawing with the sticker outline, a drawn padlock while locked; in a
+   game, Gribouille shows the rule, the score star and the cards are drawings too. */
+.minilist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:6px auto 0;max-width:760px}
+.minicard{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;border:0;border-radius:24px;padding:16px 16px 14px;background:var(--mc,var(--t-mini));color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.12);min-height:190px;overflow:hidden}
+.minicard .miniic{display:grid;place-items:center;width:100%;height:110px}.minicard b{font-family:var(--display);font-size:clamp(20px,4.4vw,24px);font-weight:600;line-height:1.15}
+.minicard small{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-weight:700;font-size:14px;opacity:.95}
+.minicard .mcat,.minicard .mrec{display:inline-flex;align-items:center;gap:4px}.minicard .mcat .ico{width:22px;height:22px}.minicard .mrec .mstar{width:20px;height:20px}
+.minicard.locked{background:color-mix(in srgb,var(--mc,var(--t-mini)) 35%,#9CA3AF);cursor:default}.minicard.locked .mlock{height:96px;width:auto;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+.mart{position:relative;display:grid;place-items:center;width:110px;height:110px}.mart img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+.mcards i{position:absolute;width:58%;height:78%;border-radius:12px;border:3px solid #fff;box-shadow:0 3px 6px rgba(0,0,0,.25);display:grid;place-items:center}
+.mcards .mcb{left:6%;top:12%;transform:rotate(-10deg);background:repeating-linear-gradient(45deg,var(--t-lecture),var(--t-lecture) 6px,color-mix(in srgb,var(--t-lecture) 75%,#fff) 6px 12px)}
+.mcards .mcf{right:6%;top:6%;transform:rotate(8deg);background:#FFFDF6}.mcards .mcf img{width:80%;height:80%;filter:none}
 .minigame{display:flex;flex-direction:column;gap:10px;align-items:stretch}
-.minirule{margin:0;text-align:center;font-family:var(--display);font-size:clamp(20px,5vw,28px);font-weight:700}
+.minihead{display:flex;align-items:center;justify-content:center;gap:10px}.mguide{width:clamp(56px,12vw,84px);height:auto;flex:none;animation:pop .5s ease-out}
+.minirule{margin:0;text-align:left;font-family:var(--display);font-size:clamp(20px,5vw,28px);font-weight:700}
 .mclockw{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.mclockw i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#34D399,#F5C542);border-radius:99px}
-.mscore{text-align:center;font-family:var(--display);font-size:24px}
-.catchbox{position:relative;height:min(62vh,560px);border-radius:24px;background:linear-gradient(#DBEAFE,#EFF6FF);overflow:hidden;touch-action:manipulation}
-.bub{position:absolute;bottom:-90px;width:clamp(64px,16vw,86px);aspect-ratio:1;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 30% 30%,#fff8,transparent 40%),var(--h);color:#fff;font-family:var(--display);font-weight:700;font-size:clamp(24px,6vw,32px);text-shadow:0 2px 0 rgba(0,0,0,.25);box-shadow:0 4px 10px rgba(0,0,0,.15);animation:bubup var(--d) linear forwards;cursor:pointer;padding:0}
+.mscore{display:flex;align-items:center;justify-content:center;gap:6px;font-family:var(--display);font-size:26px}.mstar{width:30px;height:30px;object-fit:contain}
+.catchbox{position:relative;height:min(62vh,560px);border-radius:24px;background:radial-gradient(60px 26px at 18% 22%,#fff 98%,transparent),radial-gradient(44px 22px at 26% 18%,#fff 98%,transparent),radial-gradient(70px 28px at 78% 40%,#fff 98%,transparent),radial-gradient(48px 22px at 70% 36%,#fff 98%,transparent),radial-gradient(56px 24px at 40% 70%,#fffc 98%,transparent),linear-gradient(#BFDBFE,#EFF6FF);overflow:hidden;touch-action:manipulation}
+.bub{position:absolute;bottom:-90px;width:clamp(64px,16vw,86px);aspect-ratio:1;border-radius:50%;border:3px solid #2A2340;outline:3px solid #fff;background:radial-gradient(circle at 30% 30%,#fff8,transparent 40%),var(--h);color:#fff;font-family:var(--display);font-weight:700;font-size:clamp(24px,6vw,32px);-webkit-text-stroke:1.5px #2A2340;paint-order:stroke fill;text-shadow:0 2px 0 rgba(0,0,0,.25);box-shadow:0 4px 10px rgba(0,0,0,.15);animation:bubup var(--d) linear forwards;cursor:pointer;padding:0}
 .bub.popd{animation:bubpop .35s ease-out forwards}.bub.nope{animation:bubno .4s ease-in-out forwards}
 @keyframes bubup{to{transform:translateY(calc(-1 * min(62vh,560px) - 100px))}}
 @keyframes bubpop{to{transform:scale(1.6);opacity:0}}@keyframes bubno{30%{transform:translateX(-8px)}60%{transform:translateX(8px)}100%{opacity:0}}
@@ -1116,9 +1126,10 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 @media (max-width:600px){.memgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .memc{position:relative;aspect-ratio:3/4;border:0;padding:0;background:none;perspective:600px;cursor:pointer}
 .memc>span{position:absolute;inset:0;display:grid;place-items:center;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .35s ease;box-shadow:0 3px 8px rgba(0,0,0,.15)}
-.memc .mback{background:repeating-linear-gradient(45deg,var(--accent),var(--accent) 10px,color-mix(in srgb,var(--accent) 80%,#fff) 10px 20px);color:#fff;font-family:var(--display);font-size:34px;font-weight:700}
-.memc .mface{background:var(--paper);transform:rotateY(180deg);font-size:clamp(40px,10vw,60px)}.memc .mface.mw{font-family:var(--display);font-weight:700;font-size:clamp(20px,5vw,28px);padding:4px;text-align:center;word-break:break-word}
+.memc .mback{background:repeating-linear-gradient(45deg,var(--t-lecture),var(--t-lecture) 10px,color-mix(in srgb,var(--t-lecture) 80%,#fff) 10px 20px);border:3px solid #fff}.memc .mbi{display:grid;place-items:center;width:62%;aspect-ratio:1;border-radius:50%;background:#FFFDF6;box-shadow:0 2px 4px rgba(0,0,0,.2)}.memc .mbi img{width:78%;height:78%;object-fit:contain}
+.memc .mface{background:#FFFDF6;border:3px solid #fff;transform:rotateY(180deg);font-size:clamp(40px,10vw,60px)}.memc .mface.mw{font-family:var(--display);font-weight:700;font-size:clamp(20px,5vw,28px);padding:4px;text-align:center;word-break:break-word}
 .memc.up .mback{transform:rotateY(180deg)}.memc.up .mface{transform:none}
+.memc .mface .lwi{width:82%;height:82%;object-fit:contain}
 .memc.got .mface{background:color-mix(in srgb,#34D399 25%,var(--paper));animation:pop .4s ease-out}
 @media (prefers-reduced-motion:reduce){.bub{animation-duration:calc(var(--d) * 1.6)}}
 
@@ -1132,8 +1143,8 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 @keyframes mrcin{from{opacity:0;transform:translateY(30px) scale(.5)}to{opacity:1;transform:none}}
 @keyframes mrcflip{from{opacity:1}to{opacity:0;transform:rotateY(90deg) translateY(-30px)}}
 .reveal .prize.minip{display:grid;place-items:center}
-.minipic{font-size:clamp(90px,26vw,150px);line-height:1}
-.gbpic .minipic{font-size:clamp(56px,14vw,84px)}
+.minipic{font-size:clamp(90px,26vw,150px);line-height:1}.minipic .mart{width:clamp(110px,30vw,170px);height:clamp(110px,30vw,170px)}
+.gbpic .minipic{font-size:clamp(56px,14vw,84px)}.gbpic .minipic .mart{width:clamp(64px,16vw,96px);height:clamp(64px,16vw,96px)}
 /* Backlog JEU-16 (Glums' choice E, 2026-12-21): the home page. Her character big and still in the middle, two tabs,
    pages that slide sideways, a small round yellow arrow that nudges and page dots under them. */
 .hhero{text-align:center}
