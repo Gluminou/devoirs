@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.137.0",
+    "date": "2026-12-23",
+    "notes": [
+      "Fin du CP : plus de combat au-delà de la classe ; la Dictée des nombres rejoint l'Orthographe, en français et en anglais"
+    ]
+  },
+  {
     "version": "4.136.0",
     "date": "2026-12-23",
     "notes": [
