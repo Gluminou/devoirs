@@ -118,7 +118,12 @@ window.addEventListener('storage',e=>{
  companionCat=undefined;route()}catch(e){}})();
 </script>
 <script>
+/* The migrations wait for the content: on a new device (a new browser, before its first sync) there is none yet, and a
+   migration run on that empty profile would send its marker (devoirs.ladder, devoirs.fusion) to her other devices,
+   which then skip it on her real progress. Sync reloads the page once the content has come (22/12, release thread). */
+if(C){
 @@include js/apres-sync.js
+}
 </script>
 <script src="updates.js"></script>
 </body>

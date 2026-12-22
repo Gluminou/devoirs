@@ -90,7 +90,9 @@ function orthExercise(id){const cat='orthographe',lang=orthLang(id),T=sThemes(ca
    not count again: the next one comes with the next level beaten in every language. A nap or a Test left unfinished
    in the dictation is over (the monster is awake again). The automatic backup of a new version keeps the progress
    as it was before (BOOT_SNAP). */
-function orthMigrate(){if(orthFused())return false;
+// A device without any progress (a new browser before its first sync) waits: marking it fused there would send
+// devoirs.fusion and an empty bonus to the other devices before her real progress is moved (seen 22/12, release thread).
+function orthMigrate(){if(orthFused()||!hasProgress())return false;
  const sum=wins('dictee'),had=ladderOf('dictee').slice(0,sum),ui=UIL==='en'?'en-GB':'fr-FR',o='orthographe',P=(c,l)=>store.get(placeKey(c,l),null);
  const oL=level(o),oP=P(o),all=['fr-FR','en-GB','zh-CN'];
  all.forEach(l=>{const dL=l==='fr-FR'?0:level('dictee',l),own=l===ui&&(oL>0||oP),fromO=own&&oL>=dL,L=Math.max(level(o,l),fromO?oL:dL),p=fromO?oP:l==='fr-FR'?null:P('dictee',l);
@@ -102,7 +104,7 @@ function orthMigrate(){if(orthFused())return false;
  const cd=store.get(cdKey(o),null);if(cd){store.set(cdKey(o,ui),cd);store.set(cdKey(o),null)}
  const run=store.get(runKey(o),null);if(run){try{const r=typeof run==='string'?JSON.parse(run):run;if(r&&Array.isArray(r.qs)){r.lang=ui;store.set(runKey(o,ui),JSON.stringify(r))}}catch(e){}runClear(o)}
  // the presents
- store.set('devoirs.bonus',sum);store.set('devoirs.fusion',1);
+ store.set('devoirs.bonus',Math.max(sum,+store.get('devoirs.bonus',0)||0));store.set('devoirs.fusion',1);
  const now=ladderOf('dictee').slice(0,sum);if(had.join()!==now.join())store.set('devoirs.got.dictee',had);
  // the parents' choice of subjects, and the challenge of the day
  const s=store.get('devoirs.subjects',null);if(Array.isArray(s)&&s.includes('dictee'))store.set('devoirs.subjects',SUBJECTS.filter(k=>s.includes(k)||k===o));
