@@ -49,10 +49,10 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  // the sync and version footer only on the home page
  document.body.classList.toggle('inside',!!a&&a!=='');
  // the parents' pages: no pinyin above Chinese (Glums 2026-12-21)
- document.body.classList.toggle('padult',['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants'].includes(a));
+ document.body.classList.toggle('padult',['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte'].includes(a));
  // no little corner character where she is already large (the home page, Mon personnage, the category pages, and every
  // Test screen: before the fight, « Reprendre le combat », victory and defeat, backlog JEU-12) nor on the parents' pages
- document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||a==='diplomes'||a==='minijeux'||(!!CATS[a]&&(!b||b==='test'))||['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants'].includes(a));
+ document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||a==='diplomes'||a==='minijeux'||(!!CATS[a]&&(!b||b==='test'))||['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte'].includes(a));
  applyTheme();
  // several children (PAR-02): « Qui joue ? » first, once per opening of the app
  if(famPickNeeded()){companion('');famPick();return}
@@ -88,6 +88,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  else if(a==='matieres')subjectsScreen();
  else if(a==='langue')languageScreen();
  else if(a==='enfants')famScreen(); // PAR-02
+ else if(a==='compte'&&window.mmCompte){header(tt('Compte'),'#');mmCompte.ecran(view())} // BIZ-03: version for sale only (comptes.js)
  else if(a==='journal')journalScreen();
  else if(a==='admin'&&typeof adminScreen==='function')adminScreen(); // PAR-18: absent from the version for sale
  else{document.body.classList.remove('inside');home()}}

@@ -92,6 +92,12 @@ jobs:
       - name: Le serveur des statistiques de la bêta suit les règles
         run: node tools/test-serveur-stats.mjs
 
+      # Comptes des familles de la version vendue (BIZ-03, Supabase) : serveur-comptes/schema.sql rejoué sur le Postgres
+      # du runner (chaque famille ne voit que ses lignes, suppression du compte, ménage à 12 mois), puis comptes.js dans
+      # Chromium contre un faux Supabase (connexion par code, synchronisation entre deux appareils, déconnexion).
+      - name: Les comptes des familles suivent les règles
+        run: node tools/test-comptes.mjs
+
       # Syntaxe de tous les .js et .json, concordance entre la version
       # embarquée et version.json, puis chargement réel de index.html dans
       # Chromium : toute exception JavaScript ou tout fichier du dépôt
