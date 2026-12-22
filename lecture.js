@@ -1127,7 +1127,11 @@ function build(pk,id,k){const qs=[],used=new Set(),N=10;
  else if(id==='texte'){const pool=(pk.texts||[]).filter(x=>x.k<=k),fresh=pool.filter(x=>x.k===k);
   // three texts, each with its questions in order (the text stays on screen for all of them)
   for(let j=0;j<3;j++){const t=take(pool,fresh,x=>x.p);if(!t)break;t.qs.forEach((Q,qi)=>qs.push(textQ(t,qi)))}}
- else if(GQ[id]){const l=GQ[id].make(pk,k),fresh=l.filter(x=>x.fresh);
+ else if(GQ[id]){let l=GQ[id].make(pk,k);
+  // 4.121.2 (Glums 2026-12-22, « rien ne joue »): a question she must hear (a syllable, a sentence) is asked only when its
+  // recorded voice is there; the device's voice may stay silent on the iPad, and then she could only guess
+  if(typeof voxHas==='function'&&typeof VOX!=='undefined'&&VOX&&typeof voxOn==='function'&&voxOn()&&typeof sayable==='function'){const h=l.filter(q=>!q.say||voxHas(sayable(q.say),pk.code));if(h.length)l=h}
+  const fresh=l.filter(x=>x.fresh);
   for(let j=0;j<N;j++){const x=take(l,fresh,x=>x.key);if(!x)break;qs.push(Object.assign({g:1},x))}}
  else{const pool=pk.sentences().filter(x=>x.k<=k),fresh=pool.filter(x=>x.k===k);
   for(let j=0;j<N;j++){const t=take(pool,fresh,x=>x.p);if(!t)break;const w=t.w;let o;
@@ -1354,6 +1358,11 @@ function sayAll(){const out=EX.map(e=>['fr-FR',e.say()]);
   // the questions on the texts and what their corrections say (the sentence that holds the answer, or the answer)
   if(pk.voc)Object.keys(VOC_CAT).forEach(c=>{out.push([pk.code,vocQ(c,'in')],[pk.code,vocQ(c,'out')]);VOC_ALL.forEach(x=>out.push([pk.code,sayOf(pk,vocSay(x,c))]))});
   exOf(pk).forEach(e=>{if(GQ[e.id]&&GQ[e.id].sayAll)GQ[e.id].sayAll(pk).forEach(x=>out.push([pk.code,x]))});
+  // 4.121.2 (Glums 2026-12-22: « la voix française n'est pas du tout la bonne » in the Test): what the generic questions
+  // say (a syllable, a word, a sentence, the question about it) and their corrections, at every step, so each has its
+  // recorded clip; before, only their three instructions were listed and the rest was read by the device's voice
+  exOf(pk).forEach(e=>{const G=GQ[e.id];if(!G||!G.make)return;for(let k=0;k<=lastOf(pk);k++){if(G.first&&!G.first(pk,k))continue;
+   for(let n=0;n<2;n++)try{G.make(pk,k).forEach(q=>{if(q.say)out.push([pk.code,q.say]);if(q.fix&&q.fix.say)out.push([pk.code,q.fix.say])})}catch(err){}}});
   (pk.texts||[]).forEach(t=>t.qs.forEach(Q=>{out.push([pk.code,Q.q]);out.push([pk.code,Q.fix>=0?sayOf(pk,t.s[Q.fix].w):pk.plain(Q.a[0])])}))}
  return out}
 // The names of the 48 monsters of Lecture (world of tales, drawn 2026-12-21), the same in every language.

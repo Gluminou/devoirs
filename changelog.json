@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.121.2",
+    "date": "2026-12-22",
+    "notes": [
+      "Correctif : en Lecture, les syllabes, mots et phrases des nouveaux exercices ont leur voix enregistrée"
+    ]
+  },
+  {
     "version": "4.121.1",
     "date": "2026-12-22",
     "notes": [

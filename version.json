@@ -1,8 +1,8 @@
 {
-  "v": "202612220435",
-  "version": "4.121.1",
+  "v": "202612220459",
+  "version": "4.121.2",
   "date": "2026-12-22",
   "notes": [
-    "Correctif : en Lecture, répondre aux 5 nouveaux exercices ne bloque plus l'écran"
+    "Correctif : en Lecture, les syllabes, mots et phrases des nouveaux exercices ont leur voix enregistrée"
   ]
 }
