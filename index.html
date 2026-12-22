@@ -1443,6 +1443,18 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fxnew{position:absolute;top:-9px;right:-6px;font:700 11px var(--display,inherit);font-style:normal;background:#E5484D;color:#fff;border-radius:8px;padding:1px 6px}
 .reveal .fxstage{position:absolute;inset:0}.reveal .fxtarget{position:absolute;right:8%;bottom:0;width:44%;animation:chest-pop .4s cubic-bezier(.3,1.6,.5,1) both}
 .fxtarget.hit svg{animation:mo-hit .5s ease-out}
+/* JEU-54 Mission du jour: the badge on a subject's tile, the line on the end screen, the sticker out of the chest */
+.tiles.acts .tile{position:relative}
+.tile .defi{position:absolute;top:8px;right:8px;display:flex;align-items:center;gap:4px;padding:3px 9px 3px 5px;border-radius:999px;background:#F5C542;color:#2A2340;font-size:13px;font-weight:800;line-height:1.2;white-space:nowrap;border:2px solid #2A2340;box-shadow:0 2px 0 #2A2340;animation:defiwig 2.6s ease-in-out infinite;pointer-events:none}
+.tile .defi svg{width:17px;height:17px;flex:none}
+.tile .defi.ok{background:#6EE7B7;animation:none}
+@keyframes defiwig{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-6deg) scale(1.06)}90%{transform:rotate(5deg) scale(1.06)}95%{transform:rotate(-3deg)}}
+@media (prefers-reduced-motion:reduce){.tile .defi{animation:none}}
+.party .defimsg{margin-top:4px}
+.reveal .prize.misprize{width:52%;height:60%;display:flex;align-items:center;justify-content:center}
+.reveal .prize.misprize .stk{display:block;width:100%;height:100%}
+.reveal .prize.misprize .stk svg{width:100%;height:100%;overflow:visible}
+.reveal .prize.misprize .bigguide{max-width:100%;max-height:100%}
 </style>
 </head>
 <body>
@@ -1673,6 +1685,7 @@ const TRACK={
  test_fin:['c','l','n','r','ok','q','p','z'],   // r gagne|fui, z 1 when the monster falls asleep
  reveil:['c','l','n'],               // backlog JEU-14: a sleeping monster woken by her exercises
  exercice_fin:['c','l','ok','q','sec'],
+ defi_fini:['c','l','n'], coffre_mission:['n'],
  reponse:['c','k','r','sec','m'],    // one answer: question key (no text), r 1|0, seconds, m test|ex
  deblocage_vu:['c','v','type'],      // unlock reveal: victory number, kind
  theme_choisi:['c','i'],familier_choisi:['c','i'],familier_forme:['c','i','f'],familier_touche:['c','i'],
@@ -2131,7 +2144,7 @@ function endCard(ok,n,area,id,again,backTo,extra){
  // for the first launch, cheers (Bravo) or waves (Bien travaillé); the emoji stay for the old look
  const gp=newLook()&&typeof GUIDE!=='undefined'?p=>`<img class="bigguide" src="${GUIDE.img(p)}" alt="">`:null;
  view().innerHTML=`<div class="party">${good?`<div class="bigstar">${gp?gp('cheer'):'🎉'}</div><h2>${tt('Bravo !')}</h2>`:`<div class="bigstar">${gp?gp('wave'):'💪'}</div><h2>${tt('Bien travaillé !')}</h2>`}
-  <div class="score">${ofN(ok,n)}</div>
+  <div class="score">${ofN(ok,n)}</div>${missionLine()}
   <div class="row"><button class="btn main big" id="again">${tt('Recommencer')}</button><button class="btn big" id="done">${tt('Terminer')}</button></div></div>${extra||''}`;
  $('again').onclick=again;$('done').onclick=()=>go(backTo);view().querySelectorAll('.party [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  view().querySelectorAll('.recap [data-n]').forEach(b=>b.onclick=()=>speak(b.dataset.n,store.get('devoirs.dictee.lang','fr-FR'),.7))}
@@ -2243,7 +2256,7 @@ function logError(a,th,q,you,good,test){const l=store.get(ELOG,[]);l.push({id:'e
 // time: each answer counts the time since the previous one (or the start), at most 90 seconds
 let tickAt=0;const tickStart=()=>{tickAt=Date.now()};
 let tickLast=0;function tick(){const now=Date.now(),sec=tickAt?Math.min(90,Math.round((now-tickAt)/1000)):0;tickAt=now;tickLast=sec;return sec}
-function sessionDone(a,test,n,ok,sec,lang){if(!n)return;if(!test)track('exercice_fin',{c:a,l:lang,ok,q:n,sec});const l=store.get(SLOG,[]);l.push(Object.assign({id:'s'+Date.now().toString(36),d:today(),a,m:test?'test':'ex',n,ok,sec},lang?{lang}:{}));store.set(SLOG,l.slice(-500))}
+function sessionDone(a,test,n,ok,sec,lang){if(!n)return;missionMark(a,lang);if(!test)track('exercice_fin',{c:a,l:lang,ok,q:n,sec});const l=store.get(SLOG,[]);l.push(Object.assign({id:'s'+Date.now().toString(36),d:today(),a,m:test?'test':'ex',n,ok,sec},lang?{lang}:{}));store.set(SLOG,l.slice(-500))}
 function missAdd(key,id,item){const l=store.get(key,[]);const e=l.find(x=>x.id===id);
  if(e){e.fixed=false;e.due=tomorrow();e.n=(e.n||1)+1}else l.push(Object.assign({id,due:tomorrow(),n:1,fixed:false},item));
  const open=l.filter(x=>!x.fixed),done=l.filter(x=>x.fixed);store.set(key,open.slice(-60).concat(done.slice(-30)))}
@@ -3985,7 +3998,8 @@ function eggSVG(cat){const c={maths:'#C4B5FD',dictee:'#FDBA74',geo:'#86EFAC',sci
 function pendingReveals(){if(battle||$('reveal'))return;
  const q=store.get('devoirs.show',null)||[];if(q.length){const [c,v]=q[0];store.set('devoirs.show',q.slice(1));if(CATS[c]&&rewardOf(c,v)){window._afterReveal=pendingReveals;gearReveal(c,v);return}return pendingReveals()}
  for(const c of Object.keys(CATS).filter(isShown)){const w=wins(c),s=+store.get('devoirs.seen.'+c,w);
-  if(w>s){store.set('devoirs.seen.'+c,s+1);if(rewardOf(c,s+1)){window._afterReveal=pendingReveals;gearReveal(c,s+1);return}}}}
+  if(w>s){store.set('devoirs.seen.'+c,s+1);if(rewardOf(c,s+1)){window._afterReveal=pendingReveals;gearReveal(c,s+1);return}}}
+ missionChest()} // JEU-54: the chest of the day's mission comes after the rewards of her victories
 function gearReveal(cat,v){const r=rewardOf(cat,v);if(!r)return;track('deblocage_vu',{c:cat,v,type:r.kind});
  // her first familiar follows her straight away; the next ones, if she says so
  let auto=false;if(r.kind==='pet'&&store.get('devoirs.pet',null)==null&&!myPet()){store.set('devoirs.pet',{cat,i:r.j});auto=true;companionCat=undefined;companion(cat)}const old=$('reveal');if(old)old.remove();document.documentElement.classList.remove('rvlive');const rare=r.rare===3,T=rare?3.2:r.kind==='grow'||r.kind==='mini'||r.kind==='fx'?2.6:1.9;
@@ -5570,11 +5584,12 @@ function myStickers(){const l=[];Object.keys(CATS).filter(isShown).forEach(c=>{i
  // (same drawing, same name): one beaten in two languages is listed once, under the first language it was beaten in.
  // The dictation ones stay one per language: each language has its own family, with its own names and colour.
  // A sticker already stuck in the book keeps its key and its drawing, whatever this list says.
- Object.keys(CATS).filter(isShown).forEach(c=>{if(langCat(c)){const seen=new Set();catLangs(c).forEach(g=>{for(let L=0;L<level(c,g);L++){const id=c==='dictee'?g+':'+L:L;if(seen.has(id))continue;seen.add(id);l.push(`m:${c}:${g}:${L}`)}})}else for(let L=0;L<level(c);L++)l.push(`m:${c}:${L}`)});return l}
+ Object.keys(CATS).filter(isShown).forEach(c=>{if(langCat(c)){const seen=new Set();catLangs(c).forEach(g=>{for(let L=0;L<level(c,g);L++){const id=c==='dictee'?g+':'+L:L;if(seen.has(id))continue;seen.add(id);l.push(`m:${c}:${g}:${L}`)}})}else for(let L=0;L<level(c);L++)l.push(`m:${c}:${L}`)});return l.concat(misStickers())}
 function stickerArt(k){const p=String(k).split(':');
  if(p[0]==='s'){const e=(STKS()[p[1]]||[])[+p[2]],nl=newLook()&&NL.sticker&&NL.sticker(p[1],+p[2]);return nl?`<svg viewBox="0 0 64 64" aria-hidden="true">${nl}</svg>`:e?`<svg viewBox="0 0 64 64" aria-hidden="true">${e[1]}</svg>`:''}
+ if(p[0]==='x')return misArt(p[1]);
  if(p[0]==='m')return langCat(p[1])?monsterSVG(+p[3],p[1],p[2]):monsterSVG(+p[2],p[1]);return ''}
-const stickerName=k=>{const p=String(k).split(':');if(p[0]==='s'){const e=(STKS()[p[1]]||[])[+p[2]];return e?tc(e[0]):''}return langCat(p[1])?monsterName(+p[3],p[1],p[2]):monsterName(+p[2],p[1])};
+const stickerName=k=>{const p=String(k).split(':');if(p[0]==='x')return misName(p[1]);if(p[0]==='s'){const e=(STKS()[p[1]]||[])[+p[2]];return e?tc(e[0]):''}return langCat(p[1])?monsterName(+p[3],p[1],p[2]):monsterName(+p[2],p[1])};
 const stickerPicture=(cat,j)=>`<span class="stk">${stickerArt('s:'+cat+':'+j)}</span>`;
 // Décors (D in the ladder, 3 per category, drawn in decors.js): she starts with the white page only.
 const DECS=()=>window.DECOR||{};
@@ -5601,7 +5616,7 @@ function albumGet(){const a=store.get('devoirs.album',null)||{};
  const old=a.p&&typeof a.p==='object'?a.p:{},pages=Object.keys(old).filter(k=>Array.isArray(old[k])&&old[k].length).map(k=>({bg:'',s:old[k]}));
  return{v:2,pages:pages.length?pages.slice(0,ALBUM_MAX):[{bg:'',s:[]}]}}
 function albumScreen(pageId){header(tt('Mon album'),'#');let A=albumGet(),pi=Math.max(0,Math.min(A.pages.length-1,(+pageId||1)-1)),sel=-1;
- const mine=myStickers(),themed=mine.filter(k=>k[0]==='s'),mons=mine.filter(k=>k[0]==='m'),left=Object.keys(CATS).filter(isShown).reduce((t,c)=>t+(STKS()[c]||[]).length,0)-themed.length;
+ const mine=myStickers(),themed=mine.filter(k=>k[0]==='s'),mons=mine.filter(k=>k[0]==='m'),miss=mine.filter(k=>k[0]==='x'),left=Object.keys(CATS).filter(isShown).reduce((t,c)=>t+(STKS()[c]||[]).length,0)-themed.length;
  const decs=myDecors(),decLeft=Object.keys(CATS).filter(isShown).reduce((t,c)=>t+(DECS()[c]||[]).length,0)-decs.length;
  const page=()=>A.pages[pi];
  const items=()=>page().s;
@@ -5614,6 +5629,7 @@ function albumScreen(pageId){header(tt('Mon album'),'#');let A=albumGet(),pi=Mat
   <p class="note albfull" id="albfull" hidden>${tt('Ta page est pleine : {n} stickers !',{n:ALBUM_STK})} ${A.pages.length<ALBUM_MAX?tt("Ajoute une nouvelle page pour en coller d'autres."):tt('Enlève un sticker pour en coller un autre.')}</p>
   <p class="sect">${tt('Mes stickers')}${themed.length?` · ${themed.length}`:''}</p>${themed.length?`<div class="tray">${themed.map(k=>`<button class="tst" data-k="${k}" aria-label="${esc(stickerName(k))}"><span class="stk">${stickerArt(k)}</span></button>`).join('')}</div>`:`<p class="note">${tt('Bats des monstres pour gagner tes premiers stickers !')}</p>`}
   ${left>0?`<p class="note">${pl(left,tt('Encore {n} sticker à gagner en battant des monstres.',{n:left}),tt('Encore {n} stickers à gagner en battant des monstres.',{n:left}))}</p>`:''}
+  ${miss.length?`<p class="sect">${tt('Mes stickers de mission')} · ${miss.length}</p><div class="tray">${miss.map(k=>`<button class="tst" data-k="${k}" aria-label="${esc(stickerName(k))}"><span class="stk">${stickerArt(k)}</span></button>`).join('')}</div>`:''}
   ${mons.length?`<p class="sect">${tt('Mes monstres battus')} · ${mons.length}</p><div class="tray">${mons.map(k=>`<button class="tst" data-k="${k}" aria-label="${esc(stickerName(k))}"><span class="stk">${stickerArt(k)}</span></button>`).join('')}</div>`:''}</div></div>`;
  const P=$('albpage');
  let bgOn=null;
@@ -5725,6 +5741,7 @@ function parentsPanel(){const d0=new Date();d0.setDate(d0.getDate()-6);const fro
   <div class="pbtns">${SBX?'':`<button class="btn" data-go="#matieres">📚 ${tt('Choix des matières')}</button><button class="btn" data-go="#langue">🌍 ${tt('Choix de la langue')}</button><button class="btn" data-go="#sauvegardes">💾 ${tt('Restauration des sauvegardes')}</button><button class="btn" data-go="#enfants">👨‍👩‍👧 ${tt('Les enfants')}</button>${window.mmCompte?`<button class="btn" data-go="#compte">👤 ${tt('Compte')}</button>`:''}`}</div>
   <div class="pspeed"><label for="vspd">🔊 ${tt('Vitesse des voix')}</label><div class="pspr"><small>${tt('Plus lente')}</small><input type="range" id="vspd" min="0.7" max="1.3" step="0.1" value="${VSPD()}"><small>${tt('Plus rapide')}</small></div><button class="btn" id="vspdt">${tt('Écouter')}</button></div>
   <label class="pspeed pchrono"><span>⏱ ${tt("Afficher le temps passé aujourd'hui")}<small>${tt("Un petit compteur sur tous les écrans, remis à zéro chaque jour. Il s'arrête quand personne ne touche l'écran.")}</small></span><input type="checkbox" class="pswitch" id="chronosw"${chronoOn()?' checked':''}></label>
+  ${missionSetting()}
   ${seanceSetting()}`}
 // « 3 sur 12 » on the home tiles
 const ofN=(n,m)=>tt('{n} sur {m}',{n,m});
@@ -5733,7 +5750,7 @@ const pl=(n,one,many)=>(UIL==='fr'?n>1:n!==1)?many:one;
 // « Mes activités »: one tile per subject. Backlog ART-12 (Glums 2026-12-21): the icon and the subject's name only,
 // no « Exercice et test » under it. The new home (JEU-16) shows them under its tab, without the title.
 function actTiles(noTitle){const T=shown().map(k=>[k,...SECTIONS[k]]);return `${noTitle?'':`<h2 class="homesect acts">${tt('Mes activités')}</h2>`}<div class="tiles acts">
-  ${T.map(t=>`<button class="tile" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b></span></button>`).join('')}</div>`}
+  ${T.map(t=>`<button class="tile" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b></span>${missionBadge(t[0])}</button>`).join('')}</div>`}
 /* Backlog JEU-16 (Glums' choice E, 2026-12-21): the greeting, then her character big and still in the middle (touching
    her opens Mon personnage), then two tabs « Mes activités » / « Mes trésors » over pages that slide sideways: the
    activities (3 columns on the iPad, 2 on a phone), then the eight collection tiles, all the same size (ART-11: 4
@@ -5789,6 +5806,7 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  view().querySelectorAll('[data-wake]').forEach(b=>b.onclick=()=>{store.set(b.dataset.wake,null);home()});
  view().querySelectorAll('[data-psort]').forEach(b=>b.onclick=()=>{store.set('devoirs-local.psort',b.dataset.psort);home()});
  {const c=$('chronosw');if(c)c.onchange=()=>{store.set(CHRONO_K,c.checked);chronoDraw()}} // PAR-17
+ {const c=$('defisw');if(c)c.onchange=()=>store.set('devoirs.missionoff',!c.checked)} // JEU-54
  seanceWire(); // PAR-05
  famWire(); // PAR-02
  {const r=$('vspd'),say=()=>speak(tt('Bonjour ! Voici la vitesse de la voix.'),UI_VOICE,.9);if(r){r.onchange=()=>{store.set(VSPD_K,Math.round(+r.value*10)/10);say()};$('vspdt').onclick=say}} // SON-07
@@ -6686,6 +6704,80 @@ chronoLoad();
 setInterval(()=>{if(document.visibilityState!=='visible')return;if(today()!==chronoDay)chronoLoad();
  if(Date.now()-chronoSeen<CHRONO_IDLE){chronoSec++;if(chronoSec-chronoSaved>=10){chronoSaved=chronoSec;store.set(CHRONO_T,{d:chronoDay,s:chronoSec})}}
  chronoDraw()},1000);
+/* ---------- JEU-54: Mission du jour ---------- */
+/* Glums (backlog JEU-54, 22/12): each day, three « Défi du jour » on the subjects: two she has left aside and one she
+   likes. Rules he set (14:48-14:50): the missions never take the lead over the general progression, so no banner on
+   the home page and no page of their own, only a badge on the subject's tile; a challenge is any normal exercise (or
+   Test) of that subject, which counts as usual for her levels and for waking a sleeping monster; it is done when she
+   finishes it, whatever her score; the reward is smaller than a victory (no clothing, no accessory): the three done
+   open a chest with a mission sticker (series of 20, then a medal drawn in code); no streak, no penalty for a day
+   missed. « Left aside » = days since she last played the subject, then the time spent on it over the last 7 days,
+   the dictation counted per language, never the level (memory matieres-delaissees.md). A switch in Espace parents
+   turns it off (devoirs.missionoff, synced).
+   devoirs.mission = {d:'YYYY-MM-DD', list:[{c, l?}], done:[index…]}, chosen once a day (synced, so the same on every
+   device); devoirs.missionstk = mission stickers won (album keys 'x:<i>', and 'x:m' for the medal);
+   devoirs.missionshow = the sticker whose chest is still to open (-1 when none).
+   Function declarations only: the home page draws before this file runs. */
+function misOn(){return store.get('devoirs.missionoff',false)!==true}
+function misSerie(){return 20}
+// drawn so far (art/mis/<i>.webp); the next ones show Gribouille cheering until they are drawn
+function misDrawn(){return 3}
+function misNames(){return [tt('Gribouille explorateur'),tt('Gribouille astronaute'),tt('Gribouille pirate'),tt('Gribouille plongeur'),tt('Gribouille chevalier'),
+ tt('Gribouille pompier'),tt('Gribouille cuisinier'),tt('Gribouille magicien'),tt('Gribouille peintre'),tt('Gribouille détective'),tt('Gribouille jardinier'),
+ tt('Gribouille musicien'),tt('Gribouille cow-boy'),tt('Gribouille super-héros'),tt('Gribouille footballeur'),tt('Gribouille skieur'),tt('Gribouille docteur'),
+ tt('Gribouille viking'),tt('Gribouille surfeur'),tt('Gribouille boulanger')]}
+function misCount(){return Math.max(0,Math.floor(+store.get('devoirs.missionstk',0)||0))}
+// the subjects she could be challenged on, the dictation once per language
+function misCands(){const l=[];shown().forEach(c=>{if(c==='dictee')dLangs().forEach(g=>l.push({c,l:g}));else l.push({c})});return l}
+function misPick(){const L=store.get(SLOG,[])||[],t0=Date.parse(today()),wk=dstr(new Date(Date.now()-6*864e5));
+ const S=misCands().map(x=>{let last='',sec=0;L.forEach(e=>{if(!e||e.a!==x.c||(x.l&&e.lang!==x.l))return;if(e.d>last)last=e.d;if(e.d>=wk)sec+=+e.sec||0});
+  const days=last?Math.round((t0-Date.parse(last))/864e5):30;return Object.assign({},x,{sec,days,score:Math.min(days,14)*600-sec})});
+ // the two left aside the most (one per subject), then the one she spent the most time on this week
+ const out=[],took=new Set(),take=x=>{out.push(x.l?{c:x.c,l:x.l}:{c:x.c});took.add(x.c)};
+ S.slice().sort((a,b)=>b.score-a.score).forEach(x=>{if(out.length<2&&!took.has(x.c))take(x)});
+ const fav=S.filter(x=>!took.has(x.c)).sort((a,b)=>b.sec-a.sec||a.days-b.days)[0];if(fav)take(fav);return out}
+function missionToday(){if(!misOn()||typeof C==='undefined'||!C)return null;const d=today();let m=store.get('devoirs.mission',null);
+ if(!m||m.d!==d||!Array.isArray(m.list)){m={d,list:misPick(),done:[]};if(!m.list.length)return null;store.set('devoirs.mission',m)}
+ if(!Array.isArray(m.done))m.done=[];return m}
+// the badge on a subject's tile on the home page
+function missionBadge(c){const m=missionToday();if(!m)return '';const i=m.list.findIndex(x=>x.c===c);if(i<0)return '';
+ const x=m.list[i],ok=m.done.includes(i),fl=x.l&&LANGS[x.l]?' '+LANGS[x.l].flag:'';
+ return `<span class="defi${ok?' ok':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ok?'<path d="M5 12.5 L10 17 L19 7" fill="none" stroke="#2A2340" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>':'<path d="M12 2.5 L14.9 8.6 L21.5 9.4 L16.6 13.9 L17.9 20.5 L12 17.2 L6.1 20.5 L7.4 13.9 L2.5 9.4 L9.1 8.6 Z" fill="#fff" stroke="#2A2340" stroke-width="2" stroke-linejoin="round"/>'}</svg>${ok?tt('Défi réussi'):tt('Défi du jour')}${fl}</span>`}
+// an exercise or a Test ended (sessionDone): a challenge of that subject is done, whatever the score
+function missionMark(a,lang){const m=missionToday();if(!m)return;const i=m.list.findIndex((x,k)=>x.c===a&&(!x.l||x.l===lang)&&!m.done.includes(k));if(i<0)return;
+ m.done.push(i);const all=m.done.length>=m.list.length;track('defi_fini',{c:a,l:lang,n:m.done.length});
+ // the reward is saved at once; the chest opens on the home page
+ if(all){const n=misCount();store.set('devoirs.missionstk',n+1);store.set('devoirs.missionshow',n)}
+ store.set('devoirs.mission',m);
+ window._misMsg={t:Date.now(),h:`<p class="lvlmove up defimsg">${tt('Défi du jour réussi !')} ${ofN(m.done.length,m.list.length)}${all?' · '+tt('Le coffre de la mission t\'attend sur l\'accueil !'):''}</p>`}}
+// the line shown on the end screen of the exercise that just finished
+function missionLine(){const x=window._misMsg;window._misMsg=null;return x&&Date.now()-x.t<10000?x.h:''}
+// album: her mission stickers, then the medal once the series is complete
+function misStickers(){const n=Math.min(misCount(),misSerie()),l=[];for(let i=0;i<n;i++)l.push('x:'+i);if(n>=misSerie())l.push('x:m');return l}
+function misMedal(){return `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 4 L32 26 L44 4 L54 4 L38 32 L26 32 L10 4 Z" fill="#60A5FA" stroke="#2A2340" stroke-width="2.6" stroke-linejoin="round"/><path d="M28 4 L32 12 L36 4" fill="#F472B6" stroke="#2A2340" stroke-width="2.6" stroke-linejoin="round"/>
+ <circle cx="32" cy="42" r="18" fill="#F5C542" stroke="#2A2340" stroke-width="3"/><circle cx="32" cy="42" r="12.5" fill="#FCD34D" stroke="#B45309" stroke-width="1.6"/>
+ <path d="M32 33.5 L34.6 39 L40.5 39.6 L36 43.6 L37.3 49.5 L32 46.5 L26.7 49.5 L28 43.6 L23.5 39.6 L29.4 39 Z" fill="#fff" stroke="#B45309" stroke-width="1.4" stroke-linejoin="round"/><path d="M22 35 Q25 30 30 29" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/></svg>`}
+function misArt(i){if(i==='m')return misMedal();i=+i;const src=i<misDrawn()?`art/mis/${i}.webp?v=1`:GUIDE.img('cheer');
+ return `<svg viewBox="0 0 64 64" aria-hidden="true"><image href="${src}" x="0" y="0" width="64" height="64" preserveAspectRatio="xMidYMid meet"/></svg>`}
+function misName(i){return i==='m'?tt('La médaille des missions'):misNames()[+i]||GUIDE.name}
+// the chest of the day's mission, on the home page, after the rewards of her victories (pendingReveals)
+function missionChest(){if($('reveal')||(location.hash&&location.hash!=='#'))return;const n=store.get('devoirs.missionshow',-1);if(typeof n!=='number'||n<0)return;
+ store.set('devoirs.missionshow',-1);const serie=misSerie(),k=n<serie?String(n):n===serie?'m':'',full=n===serie-1;
+ const el=document.createElement('div');el.className='reveal k-item k-mission';el.id='reveal';el.style.setProperty('--t','1.9s');el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Mission du jour réussie !'));
+ const prize=k?`<span class="stk">${misArt(k)}</span>`:`<img class="bigguide" src="${GUIDE.img('cheer')}" alt="">`;
+ el.innerHTML=`<div class="flash"></div><div class="stage"><div class="chest">${chestSVG()}</div><div class="prize misprize">${prize}</div></div>
+  <div class="rtext"><div class="rtitle">${tt('Mission du jour réussie !')}</div><div class="rname">${esc(k?cap(misName(k)):tt('Bravo !'))}</div>${full?`<div class="rname">${tt('La série est complète : la médaille des missions est dans ton album !')}</div>`:''}</div>
+  <div class="confetti">${Array.from({length:24},(_,i)=>`<i style="--x:${(Math.random()*2-1).toFixed(2)};--y:${(Math.random()*-1-.3).toFixed(2)};--r:${Math.round(Math.random()*720)}deg;--d:${(1.7+i%5*.06).toFixed(2)}s;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316'][i%5]}"></i>`).join('')}</div>
+  <div class="rbtns">${k?`<button class="btn main big" id="rtry">${tt('Voir mon album')}</button>`:''}<button class="btn big" id="rok">${tt('Super !')}</button></div><div class="rtap">${tt('Touche pour ouvrir !')}</div>`;
+ document.body.appendChild(el);track('coffre_mission',{n});
+ // she opens it herself, as the chests of her victories (JEU-47)
+ let opened=false;const pause=setTimeout(()=>{if(!opened)el.classList.add('wait')},300);
+ const open=()=>{if(opened)return;opened=true;clearTimeout(pause);el.classList.remove('wait');[0,.32,.64].forEach(t=>setTimeout(()=>sfx('tick'),t*1000));setTimeout(()=>sfx('open'),950);setTimeout(()=>sfx('fanfare'),1100)};
+ el.addEventListener('pointerup',open);el.tabIndex=-1;setTimeout(()=>{try{el.focus({preventScroll:true})}catch(e){}},50);
+ const close=()=>{el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300)};
+ if($('rtry'))$('rtry').onclick=()=>{close();go('#album')};$('rok').onclick=close}
+// Espace parents › Réglages
+function missionSetting(){return `<label class="pspeed pchrono"><span>⭐ ${tt('Défis du jour')}<small>${tt("Chaque jour, trois défis : deux matières un peu laissées de côté et une matière préférée. Un défi, c'est un exercice normal. Les trois finis donnent un sticker de mission.")}</small></span><input type="checkbox" class="pswitch" id="defisw"${misOn()?' checked':''}></label>`}
 /* ---------- PAR-02: several children in one family, one profile each ---------- */
 /* The storage of each child is in 01-socle.js (FAM_K, PID, famRaw, PLS). Here: « Qui joue ? » when the app opens and
    there is more than one child, « Changer de joueur » on the home page, and Espace parents › Les enfants (add, play,
