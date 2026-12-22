@@ -1047,6 +1047,11 @@ const SND={a:['a','à','â'],i:['i','î','y'],ou:['ou'],on:['on','om'],u:['u'],'
 const sndIn=(syl,s)=>graphemes(syl).filter(g=>SND[s].includes(g)).length;
 const boxes=(n,j)=>`<span class="gbox">${Array.from({length:n},(_,m)=>`<i${m===j?' class="on"':''}></i>`).join('')}</span>`;
 const fixW=(x,extra)=>({h:`${pe(x.e)} ${esc(plainW(x.w))}${extra?' · '+extra:''}`,say:plainW(x.w)});
+// SON-11 (Glums 22/12: the sound was hard to pick out of the spoken sentence): the sound alone, twice, then a word
+// that has it (never the word asked), then the question on the word
+const SND_ANCHOR={a:'chat',i:'lit',ou:'loup',on:'pont',u:'lune','é':'bébé',o:'vélo'};
+const sndSay=(s,w)=>{const a=SND_ANCHOR[s]!==w?SND_ANCHOR[s]:{a:'rat',i:'nid',ou:'chou',on:'mouton',u:'tutu','é':'café',o:'moto'}[s];
+ return['Écoute bien le son :',s,`comme dans ${a}.`,`Où l'entends-tu dans : ${w} ?`]};
 GQ.sons={first:()=>true,make(pk){const out=[],W=frWordsPic();
  // how many syllables (1 to 4)
  W.forEach(x=>{const S=sylOf(x.w),n=S.length;if(n<1||n>4)return;const {opts,r}=gOpts(String(n),['1','2','3','4'].filter(v=>v!==String(n)).slice(0,3));
@@ -1054,7 +1059,7 @@ GQ.sons={first:()=>true,make(pk){const out=[],W=frWordsPic();
    opts:opts.map(v=>({h:`<b class="gnum">${v}</b>`,t:v})),r,fix:{h:`${pe(x.e)} ${sylSee(x.w).map(esc).join(' - ')} : ${n}`,say:plainW(x.w)}})});
  // in which syllable is the sound (2 to 4 syllables, the sound in one syllable only)
  W.forEach(x=>{const S=sylOf(x.w);if(S.length<2||S.length>4)return;Object.keys(SND).forEach(s=>{const c=S.map(y=>sndIn(y,s));if(c.reduce((a,b)=>a+b,0)!==1)return;const j=c.findIndex(v=>v);
-  out.push({key:'pos:'+x.p+'|'+s,Q:`Où entends-tu le son « ${s} » ? Touche la bonne case.`,say:`Où entends-tu le son ${s} dans : ${x.p} ?`,stem:`<div class="lbig lsm">${pe(x.e)}</div>`,
+  out.push({key:'pos:'+x.p+'|'+s,Q:`Où entends-tu le son « ${s} » ? Touche la bonne case.`,say:sndSay(s,x.p),stem:`<div class="lbig lsm">${pe(x.e)}</div><button class="btn lsnd" data-lsay="${s}" aria-label="${esc(tt('Réécouter le son'))}">🔈 ${esc(s)}</button>`,
    opts:S.map((_,m)=>({h:boxes(S.length,m),t:String(m+1)})),r:j,fix:{h:`${pe(x.e)} ${sylSee(x.w).map((y,m)=>m===j?`<b>${esc(y)}</b>`:esc(y)).join(' - ')}`,say:plainW(x.w)}})})});
  // how many words in a sentence she hears (no apostrophe: « c'est » would be one word or two)
  pk.sentences().filter(x=>!/['’]/.test(x.p)).forEach(x=>{const n=x.p.replace(/[.!?,]/g,'').trim().split(/\s+/).length;if(n<3||n>8)return;
@@ -1402,7 +1407,9 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   // its instruction then only plays from its 🔊 button
   // the generic questions: the whole question is said each time (an oral exercise is nothing without it); a flash
   // word hides after its time, the 👁️ button shows it again for the same time
-  if(q.g){const sq=()=>q.say?speak(q.say,pk.code,.8):sayUI(say);$('lqsay').onclick=sq;setTimeout(()=>{if(alive&&qs[i]===q)sq()},250);
+  // SON-11: q.say may be a list, said one after the other with a short pause (the sound to find, alone, then the word)
+  if(q.g){const sq=()=>!q.say?sayUI(say):Array.isArray(q.say)?q.say.reduce((P,t,n)=>P.then(()=>alive&&qs[i]===q?(n?new Promise(r=>setTimeout(r,t.length<4||q.say[n-1].length<4?600:350)):Promise.resolve()).then(()=>alive&&qs[i]===q&&speak(t,pk.code,.8)):null),Promise.resolve()):speak(q.say,pk.code,.8);
+   view().querySelectorAll('[data-lsay]').forEach(b=>b.onclick=()=>speak(b.dataset.lsay,pk.code,.8));$('lqsay').onclick=sq;setTimeout(()=>{if(alive&&qs[i]===q)sq()},250);
    if(q.flash){const fl=()=>{const w=view().querySelector('.lflash');if(!w)return;w.classList.remove('gone');setTimeout(()=>{if(alive&&qs[i]===q)w.classList.add('gone')},q.flash)};fl();$('lagain').onclick=fl}}
   else if(id==='texte'||id==='vocab'){const sq=()=>speak(id==='vocab'?q.Q:q.Q.q,pk.code,.8);$('lqsay').onclick=sq;setTimeout(()=>{if(alive&&qs[i]===q)sq()},250)}
   // the word to write is said each time (that is the question); the instruction only from its 🔊 button
@@ -1438,7 +1445,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   const fixHTML=q.g?q.fix.h:id==='texte'&&q.Q.find?fs.w.map(t=>pk.tok(Object.assign({},t,{k}),k)).join(pk.sp):id==='texte'?(q.Q.pic?pe(wordOf(q.right).e)+' ':'')+pk.tok({t:q.right},k):(id==='vocab'?pe(q.t.e)+' ':'')+toks.map(t=>pk.tok(Object.assign({},t,{k}),k)).join(pk.sp),fixSay=q.g?q.fix.say:plainOf(toks);
   if(fs&&!right){const el=view().querySelector(`#ltext [data-s="${q.Q.fix}"]`);if(el)el.classList.add('lhl')}
   if(test){if(right)battleHit();else battleMiss(lang+'|'+id);if(R)runTick(R,i+1,ok,res.map(x=>x?'1':'0').join(''),ms/1000)}
-  if(!right&&typeof logError==='function'&&q.g&&q.again!==2)logError('lecture',exOfQ(q).title(),q.say||q.Q,q.tiles?orderTxt:q.opts[j].t,q.tiles?q.w.map(t=>t.t).join(' '):q.opts[q.r].t,test);
+  if(!right&&typeof logError==='function'&&q.g&&q.again!==2)logError('lecture',exOfQ(q).title(),[].concat(q.say||q.Q).join(' '),q.tiles?orderTxt:q.opts[j].t,q.tiles?q.w.map(t=>t.t).join(' '):q.opts[q.r].t,test);
   else if(!right&&typeof logError==='function'){const you=byTiles?orderTxt:id==='phrase-image'?'':id==='vocab'?pk.plain(q.opts[j].w):id==='texte'?(q.Q.find?(q.tx.s[j]||{}).p:pk.plain(q.opts[j])):id==='image-mot'?pk.plain(q.opts[j].w):q.opts[j].e;
    logError('lecture',exOfQ(q).title()+(pk!==FR?' · '+pk.code:''),id==='texte'?q.tx.p+' : '+q.Q.q:id==='vocab'?q.Q+' ('+q.opts.map(o=>pk.plain(o.w)).join(', ')+')':id==='image-mot'||id==='ecrire'?q.t.e:id==='mot-image'?pk.plain(q.t.w):fixSay,you,id==='texte'?(q.Q.find?fs.p:pk.plain(q.right)):fixSay,test)}
   if(right){$('fb').innerHTML=`<div class="say ok">${tt('Bravo !')}</div>`;const at=i;
@@ -1495,7 +1502,7 @@ const levels=lang=>PACKS[lang]?PACKS[lang].steps.length:0;
 const clipsKnown=()=>typeof voxHas==='function'&&typeof VOX!=='undefined'&&!!VOX&&typeof voxOn==='function'&&voxOn()&&typeof sayable==='function';
 // a generic question she must hear has its recorded clip (the iPad's own voice may stay silent on a syllable), and a
 // syllable to spell has no choice that sounds like the right one
-const gqHeard=(pk,q)=>(!q.say||voxHas(sayable(q.say),pk.code))&&!(String(q.key||'').startsWith('ds:')&&Array.isArray(q.opts)&&q.opts.some((o,j)=>j!==q.r&&o&&sndKey(o.t)===sndKey(q.opts[q.r].t)));
+const gqHeard=(pk,q)=>(!q.say||[].concat(q.say).every(t=>voxHas(sayable(t),pk.code)))&&!(String(q.key||'').startsWith('ds:')&&Array.isArray(q.opts)&&q.opts.some((o,j)=>j!==q.r&&o&&sndKey(o.t)===sndKey(q.opts[q.r].t)));
 // P0 22/12: a Test begun before a fix keeps its questions. At the resume, a question not asked yet that can no longer be
 // asked (its exercise left the Lecture, CON-63; a syllable without its voice; two choices that sound the same) is
 // swapped for a new question of the same Test level; the answers given, the monster and her progress do not change.
@@ -1539,7 +1546,7 @@ function sayAll(){const out=EX.map(e=>['fr-FR',e.say()]);
   // say (a syllable, a word, a sentence, the question about it) and their corrections, at every step, so each has its
   // recorded clip; before, only their three instructions were listed and the rest was read by the device's voice
   exOf(pk).forEach(e=>{const G=GQ[e.id];if(!G||!G.make)return;for(let k=0;k<=lastOf(pk);k++){if(G.first&&!G.first(pk,k))continue;
-   for(let n=0;n<2;n++)try{G.make(pk,k).forEach(q=>{if(q.say)out.push([pk.code,q.say]);if(q.fix&&q.fix.say)out.push([pk.code,q.fix.say])})}catch(err){}}});
+   for(let n=0;n<2;n++)try{G.make(pk,k).forEach(q=>{if(q.say)[].concat(q.say).forEach(t=>out.push([pk.code,t]));if(q.fix&&q.fix.say)out.push([pk.code,q.fix.say])})}catch(err){}}});
   (pk.texts||[]).forEach(t=>t.qs.forEach(Q=>{out.push([pk.code,Q.q]);out.push([pk.code,Q.fix>=0?sayOf(pk,t.s[Q.fix].w):pk.plain(Q.a[0])])}))}
  return out}
 // The names of the 48 monsters of Lecture (world of tales, drawn 2026-12-21), the same in every language.

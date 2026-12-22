@@ -78,7 +78,8 @@ for (const x of await page.evaluate(({ NMAX, first }) => {
   // maths: the spoken questions (word problems, change, sharing), every variant drawn until no new one comes
   // 4.111 (CON-12 à CON-17): the spoken CP questions (ranks, position, solids, groups, tables, ruler, balance); SON-03: the
   // two-step problems (probleme2) and the problems above 20 come from a fixed bank, so they are recorded too
-  for (const t of ['rendu', 'partage', 'probleme', 'probleme2', 'ordinal', 'reperage', 'solides', 'paquets', 'donnees', 'longueur', 'masse']) { if (!GEN[t] || !MSTEPS[t]) continue;
+  // CON-68: the clock (whole hours, moments of the day, placing the small hand), until then said by the device
+  for (const t of ['rendu', 'partage', 'probleme', 'probleme2', 'ordinal', 'reperage', 'solides', 'paquets', 'donnees', 'longueur', 'masse', 'horloge']) { if (!GEN[t] || !MSTEPS[t]) continue;
     for (const [, m] of MSTEPS[t]) {
       const seen = new Set(); let calm = 0;
       for (let s = 0; s < 60000 && calm < 4000; s++) { const real = Math.random; Math.random = seeded('q' + s); let q = null;
