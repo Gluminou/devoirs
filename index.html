@@ -257,7 +257,7 @@ main:empty{display:none}
 body.inside #app-sync,body.inside #app-updates{display:none}
 
 /* Exercice / Test, home summary */
-.subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.subs+.mstrip,.subs+.mlang{margin-top:16px}
 .sub{border:2px solid var(--line);background:var(--paper);border-radius:24px;padding:20px;display:flex;gap:14px;align-items:flex-start;text-align:left}
 .sub.test{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--bg))}
 .sub .ic{font-size:44px;line-height:1}.sub b{display:block;font-family:var(--display);font-size:26px;font-weight:600}
@@ -4587,13 +4587,14 @@ const FUN={dictee:[tt("Écoute bien et écris le nombre en lettres !"),tt("Comba
  histoire:[tt("Remonte le temps, des cavernes aux châteaux forts"),tt("Affronte les monstres du passé")],
  orthographe:[tt("Écris les mots sans faute, comme une vraie écrivaine"),tt("Affronte les monstres des fautes")],
  grammaire:[tt("Mène l'enquête sur les mots, comme une vraie détective"),tt("Affronte les monstres de la grammaire")]};
+// JEU-30 (Glums 22/12): Exercice and Test right under the character, the monsters below them
 function catHome(cat){header(CATS[cat].name,'#');if(!langCat(cat)&&placeNeeded(cat))return trialIntro(cat,'');const v=wins(cat);
  const L=langCat(cat)?null:level(cat),nextM=L==null?'':tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat))});
  view().innerHTML=`<div class="cathero"><div class="mascot m-wave">${avatarSVG(cat)}</div>
    <p class="catline">${v?(v>1?tt('Bravo ! Tu as battu {v} monstres.',{v}):tt('Bravo ! Tu as battu 1 monstre.')):fm(tt('Tu es {hero}. Prête pour ton premier monstre ?',{hero:esc(heroOf(cat))}),tt('Tu es {hero}. Prêt pour ton premier monstre ?',{hero:esc(heroOf(cat))}))}</p></div>
-  ${monstersStrip(cat,{go:1})}
   <div class="subs"><button class="sub" data-go="#${cat}/exercice"><span class="ic">🏋️</span><span class="tx"><b>${tt('Exercice')}</b><small>${FUN[cat][0]}</small></span></button>
-   <button class="sub test" data-go="#${cat}/test"><span class="ic">⚔️</span><span class="tx"><b>${tt('Test')}</b><small>${!langCat(cat)&&runGet(cat)?'⚔️ '+tt("Ton combat t'attend !"):FUN[cat][1]+(nextM?` · ${nextM}`:'')}</small></span></button></div>`;
+   <button class="sub test" data-go="#${cat}/test"><span class="ic">⚔️</span><span class="tx"><b>${tt('Test')}</b><small>${!langCat(cat)&&runGet(cat)?'⚔️ '+tt("Ton combat t'attend !"):FUN[cat][1]+(nextM?` · ${nextM}`:'')}</small></span></button></div>
+  ${monstersStrip(cat,{go:1})}`;
  companion(cat);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  if(langCat(cat)&&catLangs(cat).some(l=>placeNeeded(cat,l)))guideTip(G_SAY[cat],'.sub.test');
  else if(cat==='lecture'&&ftuePicking())guideTip(G_SAY.lecture,'.sub.test')} // PAR-14: no trial in Lecture, Gribouille still guides

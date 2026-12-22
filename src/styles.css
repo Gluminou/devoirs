@@ -242,7 +242,7 @@ main:empty{display:none}
 body.inside #app-sync,body.inside #app-updates{display:none}
 
 /* Exercice / Test, home summary */
-.subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.subs+.mstrip,.subs+.mlang{margin-top:16px}
 .sub{border:2px solid var(--line);background:var(--paper);border-radius:24px;padding:20px;display:flex;gap:14px;align-items:flex-start;text-align:left}
 .sub.test{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--bg))}
 .sub .ic{font-size:44px;line-height:1}.sub b{display:block;font-family:var(--display);font-size:26px;font-weight:600}
