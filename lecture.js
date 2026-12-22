@@ -699,7 +699,13 @@ const FR={code:'fr-FR',steps:FR_STEPS,words:FR_WORDS,sp:' ',no:['mots','vocab','
 // Reception autumn 1 and 2 (phase 2), spring (phase 3), summer (phase 4), then Year 1 (phase 5).
 const EN_STEPS=[
  {n:'s a t p i n m d'},{n:'g o c k ck e u r'},{n:'h b f l'},{n:'ff ll ss j v w x'},{n:'y z zz qu ch sh th ng nk'},
- {n:'ai ee igh oa oo'},{n:'ar or ur ow oi ear air er'},{n:'phase 4 : st, fr, nd…'},{n:'Year 1 : ay ou oy ea ir ie'},{n:'Year 1 : a-e i-e o-e u-e ew aw wh ph'}];
+ {n:'ai ee igh oa oo'},{n:'ar or ur ow oi ear air er'},{n:'phase 4 : st, fr, nd…'},{n:'Year 1 : ay ou oy ea ir ie'},{n:'Year 1 : a-e i-e o-e u-e ew aw wh ph'},
+ // CON-32 (Glums 22/12, « continuer le programme Year 2 »): the end of Year 1, then the Year 2 of the National Curriculum
+ // (English, Appendix 1): silent letters and soft c and g, -le -el -al -il, y, endings, o and a sounds, long words.
+ {n:'Year 1 : y (baby), ea (bread), i (lion), ow (snow)'},{n:'Year 1 : ear (bear), are, oo, a, o'},
+ {n:'Year 2 : kn wr mb, c (ice), g dge (bridge)'},{n:'Year 2 : le (apple), el, al, il'},{n:'Year 2 : y (fly), ies (cherries)'},
+ {n:'Year 2 : ing, ed, er, est'},{n:'Year 2 : al, wa, wor, ey, o (monkey)'},{n:'Year 2 : compound words, contractions'},
+ {n:'Year 2 : ful, less, ly, ness, ment, tion'},{n:'Year 2 : long words, longer texts'}];
 const EN_WORDS=(()=>{let k=-1;return `# 0
 map|🗺️
 pan|🍳
@@ -864,7 +870,102 @@ skate|⛸️
 grapes|🍇
 saw|🪚
 paw|🐾
-dolphin|🐬|a`.split('\n').flatMap(l=>{if(l[0]==='#'){k=+l.slice(1);return[]}const[w,e,r]=l.split('|');return[{w,e,a:r==='a',s:r==='s',k,p:w}]})})();
+dolphin|🐬|a
+# 10
+baby|👶|a
+bread|🍞
+fairy|🧚|a
+lion|🦁|a
+tiger|🐯|a
+wheel|🛞
+snowflake|❄️
+pony|🐴|a
+lorry|🚚|s
+# 11
+bear|🐻|a
+pear|🍐
+square|🟩
+wave|🌊
+school|🏫|s
+tomato|🍅
+koala|🐨|a
+panda|🐼|a
+kangaroo|🦘|a
+balloon|🎈
+broom|🧹
+# 12
+knife|🔪
+comb|🪮
+thumb|👍
+bridge|🌉|s
+giraffe|🦒|a
+orange|🍊
+juice|🧃
+princess|👸|a
+prince|🤴|a
+circus|🎪|s
+ice|🧊
+# 13
+apple|🍎
+turtle|🐢|a
+bottle|🍾
+bubbles|🫧
+squirrel|🐿️|a
+medal|🏅
+pencil|✏️
+hospital|🏥|s
+pineapple|🍍
+# 14
+fly|🪰|a
+butterfly|🦋|a
+strawberry|🍓
+battery|🔋
+cherries|🍒
+cry|😢
+# 15
+swimming|🏊
+running|🏃
+sleeping|😴
+crying|😢
+waving|👋
+dancing|💃
+rowing|🚣
+skating|⛸️
+teacher|🧑‍🏫|a
+# 16
+football|⚽
+monkey|🐒|a
+donkey|🫏|a
+money|💵
+swan|🦢|a
+watch|⌚
+worm|🐛|a
+glove|🥊
+# 17
+motorbike|🏍️|s
+pancakes|🥞
+grandma|👵|a
+seashell|🐚
+handbag|👜
+sailboat|⛵|s
+# 18
+mushroom|🍄
+banana|🍌
+guitar|🎸
+violin|🎻
+trumpet|🎺
+elephant|🐘|a
+spider|🕷️|a
+penguin|🐧|a
+# 19
+dinosaur|🦕|a
+astronaut|🧑‍🚀|a
+firefighter|🧑‍🚒|a
+saxophone|🎷
+coconut|🥥
+broccoli|🥦
+mountain|⛰️|s
+scissors|✂️`.split('\n').flatMap(l=>{if(l[0]==='#'){k=+l.slice(1);return[]}const[w,e,r]=l.split('|');return[{w,e,a:r==='a',s:r==='s',k,p:w}]})})();
 // Sentences to put back in order, decodable at their step (tricky words as in Little Wandle: is, I, the from the
 // start; as, and, has, his, her, go, no, to, into, she, he, of, we, me, be in autumn 2; was, you, they, my, by, all,
 // are in spring; said, so, have, like, some, come, do, were, here, little, there, when, what, one, out in summer).
@@ -877,9 +978,145 @@ const EN_SENT=`0|Sam is sad.|I tap the tin.|Dad and Pam sit.|I sit in a pit.|Tim
 6|The cow is on the farm.|The owl sat on the chair.|Her hair is long.|My car is in the park.|I can hear a horn.|They are in the garden.
 7|The frog is in the pond.|I like the little star.|Come and swim in the pond.|What is in the tent?|There is a crab on the sand.|We have some sweets.
 8|The boy has a toy.|I can see a bird in the tree.|The girl has a pie.|My shirt is red.|A mouse is in my house.|The girl has a pink shirt.
-9|The snake is in the cake.|The boy has a toy kite.|I like to ride my bike.|Can you see the whale?`
+9|The snake is in the cake.|The boy has a toy kite.|I like to ride my bike.|Can you see the whale?
+10|The baby is very happy.|A lion is asleep in the shade.|We had bread and jelly for tea.|The fairy flies over the snow.|The pony eats the yellow corn.
+11|There are two bears in the wood.|The kangaroo jumps over the rock.|Where did you put my balloon?|I share my pear with you.|We wore our coats at school.
+12|I know how to write my name.|The giraffe has a long neck.|The princess lives in a huge palace.|Can you cross the bridge?|A mouse ran behind the fridge.
+13|The squirrel hides under the table.|I drew a little turtle in pencil.|The apple fell in a puddle.|She won a medal at the hospital.
+14|A butterfly lands on the daisies.|The babies cry all night.|Why is the sky so blue?|I carried the strawberries home.
+15|The children are running to the beach.|He stopped and patted the dog.|My sister is taller than me.|She was hoping to go swimming.|This is the biggest cake ever!
+16|The monkey stole the money.|Mother swan watches her babies.|I want to walk to the football match.|A worm lives in warm soil.|My brother lost a glove on Monday.
+17|I can't find my football.|We didn't see grandma's handbag.|It's time to make some pancakes.|They're sailing around the island.
+18|The kind teacher smiled happily.|Be careful with the sharp knife.|The spider moved slowly and quietly.|The station was full of excitement.
+19|The astronaut looked down at the Earth.|Dinosaurs lived millions of years ago.|The firefighter climbed the tall ladder.|We stayed inside because it was raining.|When the bell rings, we line up.`
  .split('\n').flatMap(l=>{const[k,...s]=l.split('|');return s.map(x=>({w:x.split(' ').map(t=>({t})),k:+k,p:x}))});
-const EN={code:'en-GB',steps:EN_STEPS,words:EN_WORDS,sp:' ',no:['texte','vocab','dictee','sons','ecoute','mots','flash','pinyin','phrases','hanzi'],spell:x=>/^[a-z]+$/.test(x.w)&&x.w.length<=8,
+/* CON-34: little texts in English, for the comprehension of Years 1 and 2 (stories, instructions, facts, a letter, a
+   poem): who, where, when, why, the order of events, what a word means, what may happen next. « ## step | title », the
+   text, then « ? question | right answer | three wrong ones » or « ?? question | n » (she touches sentence n). A last
+   « | #n » gives the sentence that proves the answer, lit up in the correction (without it, the answer is said). */
+const EN_TEXTS=`## 9 | Mike and the kite
+Mike has a big red kite. He takes it to the hill with his mum. The wind is strong and the kite goes up, up, up! Then it gets stuck in a tree. Mum shakes the tree and the kite falls down. Mike has a big smile.
+? What colour is the kite? | red | blue | green | yellow | #1
+? Where does the kite get stuck? | in a tree | on a house | in a lake | on a bus | #4
+?? Which sentence tells you who helps Mike? | 5
+## 9 | The snail race
+Two snails have a race to the rose. Jade is quick for a snail. Pete stops to eat a leaf. Jade gets to the rose, but she is alone. She waits for Pete and they smell the rose side by side.
+? Who gets to the rose first? | Jade | Pete | a bee | no one | #4
+? Why is Pete late? | He stops to eat. | He is asleep. | He gets lost. | He is sad. | #3
+? What does Jade do at the end? | She waits for Pete. | She goes home. | She eats the rose. | She hides. | #5
+## 10 | Snow on Sunday
+On Sunday, Ellie opened the curtains. The garden was all white! She put on her yellow boots and ran outside. She made a snowman with a carrot for a nose. Then the sun came out. By the evening, only the carrot was left on the grass.
+? Why was the garden white? | It had snowed. | Someone painted it. | There were white flowers. | It was foggy. | #2
+? What did the snowman have for a nose? | a carrot | a stone | a stick | a pear | #4
+? What happened to the snowman? | It melted in the sun. | A dog ate it. | It walked away. | Ellie broke it. | #6
+## 10 | The lazy lion
+Leo the lion was very lazy. All day he slept under a shady tree. A fly landed on his nose. Leo did not move. A pony ran past. Leo did not move. Then Leo could smell his dinner. He jumped up and ran faster than the wind!
+?? Which sentence tells you where Leo slept? | 2
+? What made Leo get up? | the smell of dinner | the fly | the pony | the rain | #7
+? What does lazy mean? | not wanting to do much | very hungry | very fast | full of joy | #2
+## 11 | Bear's square cake
+Bear wanted to bake a cake for his friend Panda. He looked everywhere, but he had no round tin. So he used a square one. Bear was scared that Panda would laugh. But Panda said, “A square cake has four corners, so there is a corner for you, me, Koala and Kangaroo!”
+? Why was the cake square? | Bear had no round tin. | Panda likes squares. | Bear dropped it. | Koala asked for it. | #2
+? How did Bear feel before Panda saw the cake? | worried | sleepy | angry | proud | #4
+? How many friends will eat the cake? | four | two | three | ten | #5
+## 11 | How to make a pom-pom bird
+You will need yellow wool, card, glue and scissors. First, wind the wool around your fingers thirty times. Next, tie it in the middle and cut the loops. Then cut two eyes and a beak out of card. Finally, glue them on your bird.
+? What is this text for? | It tells you how to make something. | It tells a story. | It tells you about real birds. | It is a letter.
+? What do you do first? | wind the wool | cut the loops | glue the eyes | cut the beak | #2
+? What are the eyes made of? | card | wool | glue | buttons | #4
+## 12 | The knight who could not sleep
+Sir Giles was a brave knight, but at night he was afraid of the dark. He could hear a strange noise. Scratch, scratch, scratch! He took his sword and knocked on the cupboard door. Out came three little mice with a piece of cheese. “Sorry,” they said, “we were hungry.” Sir Giles laughed and went back to bed.
+? What was Sir Giles afraid of? | the dark | the mice | dragons | his sword | #1
+? What made the noise? | three mice | the wind | a ghost | a cat | #5
+? How did Sir Giles feel at the end? | He was not afraid any more. | He was still scared. | He was very angry. | He was hungry. | #7
+## 12 | Giraffes
+Giraffes are the tallest animals in the world. They live in hot, dry parts of Africa. Their long necks help them reach leaves at the top of the trees. A giraffe has a dark tongue that is as long as your arm. A baby giraffe can stand up an hour after it is born.
+? Where do giraffes live? | in Africa | in the sea | in cold places | in England | #2
+? How does a long neck help a giraffe? | It can reach high leaves. | It can swim fast. | It can sleep better. | It can dig holes. | #3
+?? Which sentence is about baby giraffes? | 5
+? Is this text a story or facts? | facts about an animal | a fairy tale | a poem | a joke
+## 13 | The little turtle
+A little turtle wanted to travel. “You are too slow,” said the squirrel. “It is a long way,” said the camel. The turtle just smiled and set off. She walked for a year. She saw jungles, castles and tunnels. When she came home, all the animals sat in a circle to listen to her tales.
+? What did the squirrel say? | The turtle was too slow. | The turtle was too small. | It was too cold. | It was too late. | #2
+? How long did the turtle walk for? | a year | a day | a week | an hour | #5
+? What do you think the turtle is like? | She does not give up. | She is afraid of everything. | She is unkind. | She is always angry. | #4
+? What are tales? | stories | long tails | animals | maps | #7
+## 13 | Simple apple crumble
+Ask a grown-up to help you. Peel four apples and cut them into little pieces. Put them in a dish with a little sugar. Rub the butter and flour in a bowl until it looks like crumbs. Sprinkle the crumbs on top. The grown-up puts the dish in a hot oven for half an hour.
+? Who should put the dish in the oven? | a grown-up | a child | the cat | nobody | #6
+? What goes on top of the apples? | the crumbs | the sugar | the peel | more apples | #5
+? Why should a grown-up help? | The oven is hot. | Apples are heavy. | It is a secret. | It is late. | #6
+## 14 | The spy and the cherry pies
+Molly spied on the kitchen. Dad had made two cherry pies. One of the pies was gone! Molly looked for clues. There were crumbs on the floor, then muddy paw prints, then a very full dog asleep in his basket. “Oh, Toby!” cried Molly.
+? How many pies did Dad make? | two | one | three | ten | #2
+? Who ate the pie? | the dog | Dad | Molly | a fox | #5
+?? Which sentence gives the clues? | 5
+? What does muddy mean? | covered in wet earth | very small | made of cherries | very clean | #5
+## 14 | From caterpillar to butterfly
+First, a butterfly lays tiny eggs on a leaf. A caterpillar hatches out of each egg. It eats and eats, and it grows very quickly. Then it makes a hard case around its body. Inside, it slowly changes. After about two weeks, a butterfly comes out, dries its wings and flies away.
+? What comes out of the egg? | a caterpillar | a butterfly | a bird | a leaf | #2
+? What does the caterpillar do before it makes its case? | It eats a lot. | It flies away. | It lays eggs. | It dries its wings. | #3
+? Why does the butterfly wait before it flies? | Its wings must dry. | It is lost. | It is raining. | It is looking for its mother. | #6
+## 15 | The swimming lesson
+Yusuf was standing at the edge of the pool. His legs were shaking. The other children were splashing and shouting. “I am the smallest and the slowest,” he said. His teacher held his hand. “Just try one step,” she said. He stepped in. The water was warmer than he had hoped! At the end, he was the last one to get out.
+? Why were Yusuf's legs shaking? | He was scared. | He was cold and wet. | He was dancing. | He had been running. | #2
+? What did the teacher do? | She held his hand. | She pushed him in. | She went home. | She laughed at him. | #5
+? Why was Yusuf the last to get out? | He was enjoying himself. | He was stuck. | He was asleep. | He could not hear. | #9
+## 15 | The biggest and the fastest
+The blue whale is the biggest animal that has ever lived. It is longer than two buses! The cheetah is the fastest animal on land. It can run faster than a car in town. The snail is one of the slowest. It would need more than a day to cross a big park.
+? Which animal is the biggest? | the blue whale | the cheetah | the snail | the elephant | #1
+? What is longer than two buses? | a blue whale | a cheetah | a big park | a car | #2
+?? Which sentence tells you how fast a cheetah is? | 4
+## 16 | Monkey's money
+Monkey found some money under a walnut tree. He wanted to buy a football. On the way he met Donkey, who was crying. “I lost all my money,” said Donkey, “and I wanted to buy my mother some honey.” Monkey looked at the coins in his hand. He was quiet for a moment. Then he gave them all to Donkey.
+? What did Monkey want to buy? | a football | some honey | a walnut | a watch | #2
+? Whose money was it? | Donkey's | Monkey's | his mother's | the shop's | #4
+? What sort of person is Monkey? | honest and kind | lazy | greedy | rude | #7
+? What will Donkey probably do next? | buy some honey | buy a football | go to sleep | cry even more | #4
+## 16 | Dear Grandad
+Dear Grandad, Thank you for the watch. I wear it to school every day. On Monday I was late, but now I always know the time! Mum says we can visit you in autumn. I want to walk by the canal and see the swans again. Love from Oscar. PS Please make your worm joke again.
+? Who wrote this letter? | Oscar | Grandad | Mum | a swan | #6
+? What present did Oscar get? | a watch | a swan | a ball | a book | #1
+? When will Oscar visit Grandad? | in autumn | on Monday | tomorrow | in summer | #4
+## 17 | The lighthouse keeper's cat
+Grandpa Joe lives in a lighthouse with his cat, Raincoat. One night there was a thunderstorm and the big light wouldn't turn on. “The boats won't see the rocks!” said Grandpa Joe. Raincoat ran upstairs and pawed at a cable. It wasn't plugged in! Grandpa Joe pushed the plug in, and light swept across the sea. “You're a clever cat,” he said.
+? Why was Grandpa Joe worried? | The boats could hit the rocks. | The cat was lost. | He was hungry. | He was cold. | #3
+? What was wrong with the light? | It wasn't plugged in. | It was broken. | It was too bright. | Someone stole it. | #5
+? What does wouldn't mean? | would not | will not | was not | want to | #2
+## 17 | Rainy day poem
+Drip, drop, the raindrops fall, On my wellies, on the wall. Splish, splash, I jump about, Mum says, “Don't!” but I can't help but shout! Now the sunshine's peeping through, Look, a rainbow, just for you!
+? Which word rhymes with wall? | fall | shout | through | about | #1
+? What comes out at the end? | a rainbow | the moon | a frog | the snow | #3
+? What are wellies? | boots for the rain | big hats | raindrops | windows | #1
+## 18 | The kindness jar
+Our teacher put an empty jar on her desk. Each time we did something kind, she dropped in a marble. Amir helped a boy who had fallen. Grace quietly shared her lunch. I was thoughtful and picked up the coats. Slowly, the jar filled up. When it was full, there was great excitement: we had a party in the playground!
+? What did the teacher put in the jar? | marbles | coins | sweets | pencils | #2
+? What did Grace do? | She shared her lunch. | She fell over. | She broke the jar. | She picked up coats. | #4
+? Why did the class have a party? | The jar was full. | It was a birthday. | It was Christmas. | The teacher was leaving. | #7
+? What does thoughtful mean? | thinking of other people | very noisy | without any thoughts | full of food | #5
+## 18 | The careless wizard
+Wizard Wilf was careless. He never read his spell book carefully. One day he wanted to make the kitchen spotless. He waved his wand and shouted, “Spotful!” Suddenly the walls, the floor and even his beard were covered in purple spots. “Oh, this is hopeless!” he said sadly. He opened his book and, for once, read every word.
+? What did Wilf want to do? | clean the kitchen | paint the walls | cut his beard | find his book | #3
+? Why did the spell go wrong? | He said the wrong word. | He lost his wand. | The book was wrong. | It was too dark. | #4
+? What did Wilf learn? | to read carefully | to paint better | to shout louder | to hate spots | #7
+## 19 | The first people on the Moon
+In July 1969, a rocket took three astronauts to the Moon. It took them about four days to get there. Neil Armstrong was the first person to step onto the Moon. Buzz Aldrin followed him, while Michael Collins stayed in the spacecraft. They collected rocks and put up a flag. Millions of people watched them on television.
+? How long did it take to get to the Moon? | about four days | one hour | a year | ten minutes | #2
+? Who was the first person on the Moon? | Neil Armstrong | Buzz Aldrin | Michael Collins | the King | #3
+? What did Michael Collins do? | He stayed in the spacecraft. | He put up a flag. | He collected rocks. | He watched television. | #4
+? What is an astronaut? | a person who travels in space | a kind of rocket | a person who sells rocks | a big star | #1
+## 19 | The lost dinosaur
+At the museum, Priya heard someone crying behind the biggest skeleton. It was a very small, very green dinosaur. “I can't find my mum,” it said. Priya knew exactly what to do. She took it to the information desk. “Would the mother of a small green dinosaur please come to the entrance?” said the loudspeaker. The floor began to shake. Boom. Boom. Boom.
+? Where does the story happen? | in a museum | at school | in a zoo | at the beach | #1
+? Why was the dinosaur crying? | It had lost its mum. | It was hungry. | It had hurt its foot. | It was tired. | #3
+? Why did the floor begin to shake? | The mother dinosaur was coming. | A train went past. | Priya was jumping. | It was a storm. | #7
+? What do you think will happen next? | The dinosaur will find its mum. | Priya will go to sleep. | The museum will move away. | The skeleton will talk. | #7`.split(/^## /m).filter(Boolean).map(b=>{const L=b.trim().split('\n'),[k,title]=L[0].split(' | ');
+ const s=L.slice(1).filter(l=>!l.startsWith('?')).join(' ').split(/(?<=[.!?]”?)\s+(?=[A-Z“])/).map(x=>({w:x.split(' ').map(t=>({t})),p:x}));
+ const qs=L.filter(l=>l.startsWith('?')).map(l=>{const [q,...a]=l.replace(/^\?+ /,'').split(' | ').map(x=>x.trim());
+  if(l.startsWith('??'))return{q,a:[],pic:false,fix:+a[0]-1,find:true};
+  const f=/^#\d+$/.test(a[a.length-1])?+a.pop().slice(1)-1:-1;return{q,a,pic:false,fix:f}});
+ return{title,s,qs,k:+k,p:title}});
+const EN={code:'en-GB',steps:EN_STEPS,words:EN_WORDS,sp:' ',no:['vocab','dictee','sons','ecoute','mots','pinyin','phrases','hanzi'],texts:EN_TEXTS,spell:x=>/^[a-z]+$/.test(x.w)&&x.w.length<=8,
  word:x=>esc(x.w),tok:t=>esc(t.t),plain:t=>t,
  rels:k=>k>=6?['on','under']:['on'], // under needs er
  sent:(a,rel,b)=>`The ${a.w} is ${rel} the ${b.w}.`.split(' ').map(t=>({t})),
@@ -1071,8 +1308,8 @@ GQ.sons={first:()=>true,make(pk){const out=[],W=frWordsPic();
 // lecture flash: the word shows a short time, then hides; she finds its picture (shorter as the steps go)
 GQ.flash={first:(pk,k)=>wordsAt(pk,k).length>=4,make(pk,k){const pool=wordsAt(pk,k),ms=Math.max(700,1500-k*25);
  return shuffle(pool.filter(x=>LW.has(lwKey(x.e)))).map(x=>{const {opts,r}=gOpts(x,traps(pk,x,pool,3));
-  return{key:'w:'+x.p,Q:'Regarde bien le mot, il va disparaître !',say:'',stem:`<div class="lword lflash">${pk.word(x,k)}</div>`,flash:ms,fresh:x.k===k,
-   opts:opts.map(o=>({h:pe(o.e),t:o.e,pic:1})),r,fix:fixW(x)}})}};
+  return{key:'w:'+x.p,Q:tt('Regarde bien le mot, il va disparaître !'),say:'',stem:`<div class="lword lflash">${pk.word(x,k)}</div>`,flash:ms,fresh:x.k===k,
+   opts:opts.map(o=>({h:pe(o.e),t:o.e,pic:1})),r,fix:pk===FR?fixW(x):{h:`${pe(x.e)} ${esc(x.w)}`,say:x.w}}})}};
 // listening: she hears a sentence (an animal on or under a thing) or a whole little text, then answers
 /* ---------- CON-67 (Glums 22/12, oral without a microphone, in « Écoute et comprends ») ----------
    After a story she heard: the right summary, or its steps put back in order (labels); an instruction in several

@@ -12,7 +12,8 @@ const keepOf=cat=>Math.min(6,Math.max(0,Math.floor(+store.get('devoirs.keep.'+ca
 function ladderOf(cat,base){base=base||ladderBase(cat);const k=keepOf(cat),got=(store.get('devoirs.got.'+cat,null)||[]).filter(e=>typeof e==='string'),bon=fxBonus(cat);
  return [...got,...base.filter(e=>!got.includes(e)&&!bon.includes(e)&&!(e[0]==='A'&&+e.slice(1)<k)),...(TAILS[cat]||[]).filter(e=>!got.includes(e))]}
 // 4.80: Lecture in three languages can reach 53 victories (35 + 10 + 8 levels): 5 more stickers after the 48 (Glums' card)
-const LECT_TAIL=['S13','S14','S15','S16','S17'];
+// CON-32 (22/12): 20 English levels (Year 2 added), so 63 victories: 10 more stickers
+const LECT_TAIL=Array.from({length:15},(_,j)=>'S'+(13+j));
 // 4.111 (backlog CON-18, Glums 21/12): the maths have 52 levels (4 CP levels added), so 4 stickers more after the 48
 const MATHS_TAIL=['S13','S14','S15','S16'],TAILS={lecture:LECT_TAIL,maths:MATHS_TAIL};
 function ladder29Of(cat){const k=keepOf(cat);if(!k)return LADDER29;const had=LADDER29.slice(0,k);return LADDER29.filter(e=>!(e[0]==='A'&&+e.slice(1)<k&&!had.includes(e)))}

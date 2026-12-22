@@ -95,7 +95,18 @@ window.STK={
   [/*i18n*/'la pomme brillante',`<circle cx="32" cy="32" r="27" fill="#FECACA" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🍎</text>`],
   [/*i18n*/'la tour aux fleurs',`<circle cx="32" cy="32" r="27" fill="#FBCFE8" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🌸</text>`],
   [/*i18n*/'le coffre aux histoires',`<circle cx="32" cy="32" r="27" fill="#FDE68A" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🧰</text>`],
-  [/*i18n*/'le bateau en papier',`<circle cx="32" cy="32" r="27" fill="#BFDBFE" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">⛵</text>`]],
+  [/*i18n*/'le bateau en papier',`<circle cx="32" cy="32" r="27" fill="#BFDBFE" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">⛵</text>`],
+  // S18-S27: Lecture only, victories 54 to 63 (CON-32: 10 more English levels); the word drawings, no new art
+  [/*i18n*/'la fée des histoires',`<circle cx="32" cy="32" r="27" fill="#FBCFE8" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🧚</text>`],
+  [/*i18n*/'le magicien des mots',`<circle cx="32" cy="32" r="27" fill="#DDD6FE" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🧙</text>`],
+  [/*i18n*/'la couronne de la reine',`<circle cx="32" cy="32" r="27" fill="#FDE68A" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">👑</text>`],
+  [/*i18n*/'le loup des contes',`<circle cx="32" cy="32" r="27" fill="#E0E7FF" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🐺</text>`],
+  [/*i18n*/'le drapeau des pirates',`<circle cx="32" cy="32" r="27" fill="#BFDBFE" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🏴‍☠️</text>`],
+  [/*i18n*/'la fusée des aventures',`<circle cx="32" cy="32" r="27" fill="#BFDBFE" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🚀</text>`],
+  [/*i18n*/'le chapiteau du cirque',`<circle cx="32" cy="32" r="27" fill="#FECACA" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🎪</text>`],
+  [/*i18n*/'le renard rusé',`<circle cx="32" cy="32" r="27" fill="#FED7AA" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🦊</text>`],
+  [/*i18n*/'le cygne blanc',`<circle cx="32" cy="32" r="27" fill="#BFDBFE" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🦢</text>`],
+  [/*i18n*/'le diamant magique',`<circle cx="32" cy="32" r="27" fill="#DDD6FE" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">💎</text>`]],
  // Histoire (backlog CON-09): drawn by AI (newlook.js STKA) once the art is made; these are the fallback
  histoire:[
   [/*i18n*/'le cheval de Lascaux',`<circle cx="32" cy="32" r="27" fill="#FDE7C8" ${O}/><text x="32" y="44" font-size="34" text-anchor="middle">🐎</text>`],
