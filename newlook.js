@@ -158,8 +158,13 @@ function look(a,h,worn,faces,low){const key=[h,BD(a),a.skin,a.hairColor,a.outfit
  else if(!low)LOOKS.get(key).run(); // asked on screen while still waiting its turn: paint it now
  return LOOKS.get(key)}
 // paint her look with every other hairstyle (same colours, same clothes) in the background
+// JEU-36 (Glums 2026-12-22, « délai quand on change un attribut du personnage »): then her look with each other colour
+// of hair, skin and clothes, so the first tap on a colour is quick too. cool() stops the queue when she leaves the page.
 function warm(a,p){const worn=(p.names||[]).map(n=>itemOf(a,n)).filter(Boolean),faces=['happy','sad'].map(e=>ITEMS2['@'+e]).filter(Boolean);
- const g=++WGEN;HAIRS.forEach(h=>look(a,h,worn,faces,g));return ''}
+ const g=++WGEN,h0=HAIRS.includes(a.hair)?a.hair:'long',O=typeof AV_OPT!=='undefined'?AV_OPT:null;
+ if(O)['hairColor','outfit','skin'].forEach(k=>(O[k]||[]).forEach(([v])=>{if(v!==a[k])look({...a,[k]:v},h0,worn,faces,g)}));
+ HAIRS.forEach(h=>look(a,h,worn,faces,g));return ''}
+const cool=()=>{WGEN++};
 // urls: bodies (neutral, then one per face), then left arm, its outline, right arm, its outline
 const lookImgs=(urls,faces)=>{const {x,y,w,h:hh}=PERSO,im=u=>`<image href="${u}" x="${x}" y="${y}" width="${w}" height="${hh}"/>`,n=faces.length+1,[al,alo,ar,aro]=urls.slice(n);
  return `<g class="arm l">${im(alo)}</g><g class="arm r">${im(aro)}</g><g class="n">${im(urls[0])}</g>`+faces.map((f,i)=>`<g class="${f.k==='face-happy'?'h':'s'}">${im(urls[i+1])}</g>`).join('')
@@ -313,5 +318,5 @@ const ui=n=>`${ART}ui/${n}.webp?v=${PERSO_V}`;
 const st=document.createElement('style');st.textContent='svg.nlimg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))!important}.mascot svg.nl .arm.l{transform-origin:34.9px 104.3px}.mascot svg.nl .arm.r{transform-origin:81.8px 104px}.mascot.m-sad svg.nl .arm.l{transform:rotate(-12deg)}.mascot.m-sad svg.nl .arm.r{transform:rotate(12deg)}';
 (document.head||document.documentElement).appendChild(st);
 
-window.NL={avatar:avatarImg,warm,thumb,wear,sticker,fxShift:{'maths:0':[-3,-7]},avatarCode:avatar,item,monster,pet,theme,visitor,icon,decor,ui};
+window.NL={avatar:avatarImg,warm,cool,thumb,wear,sticker,fxShift:{'maths:0':[-3,-7]},avatarCode:avatar,item,monster,pet,theme,visitor,icon,decor,ui};
 })();
