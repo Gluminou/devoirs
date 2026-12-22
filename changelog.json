@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.127.0",
+    "date": "2026-12-22",
+    "notes": [
+      "Les mini-jeux parlent avec la voix enregistrée ; boîtes des mini-jeux sur 3 lignes ; après un niveau réussi, bouton vers le niveau suivant ou vers les combats ; Mémory des mots : une paire de plus à chaque niveau ; pinyin bien affiché dans l'exercice de mandarin"
+    ]
+  },
+  {
     "version": "4.126.0",
     "date": "2026-12-22",
     "notes": [
