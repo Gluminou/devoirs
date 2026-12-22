@@ -1266,7 +1266,9 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   // the correction always shows the pinyin (she needs to hear and see the right answer)
   // a text: the sentence that holds the answer lights up in the text, and it is what the voice says
   const fs=id==='texte'&&q.Q.fix>=0?q.tx.s[q.Q.fix]:null;
-  const toks=id==='vocab'?q.fx:id==='ordre'?q.w:id==='phrase-image'?q.s:id==='texte'?(fs?fs.w:[{t:q.right}]):[{t:q.t.w,py:q.t.py,k:k}];
+  // 4.121.1 (P0, Glums 2026-12-22): a generic question (q.g) has no word q.t: reading q.t.w here stopped the answer,
+  // the screen stayed on the right answer with no way on (Test and exercise alike)
+  const toks=q.g?[]:id==='vocab'?q.fx:id==='ordre'?q.w:id==='phrase-image'?q.s:id==='texte'?(fs?fs.w:[{t:q.right}]):[{t:q.t.w,py:q.t.py,k:k}];
   const fixHTML=q.g?q.fix.h:id==='texte'?(q.Q.pic?pe(wordOf(q.right).e)+' ':'')+pk.tok({t:q.right},k):(id==='vocab'?pe(q.t.e)+' ':'')+toks.map(t=>pk.tok(Object.assign({},t,{k}),k)).join(pk.sp),fixSay=q.g?q.fix.say:plainOf(toks);
   if(fs&&!right){const el=view().querySelector(`#ltext [data-s="${q.Q.fix}"]`);if(el)el.classList.add('lhl')}
   if(test){if(right)battleHit();else battleMiss(lang+'|'+id);if(R)runTick(R,i+1,ok,res.map(x=>x?'1':'0').join(''),ms/1000)}
