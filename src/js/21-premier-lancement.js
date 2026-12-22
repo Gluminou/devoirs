@@ -66,7 +66,7 @@ const G_SAY={hi:tt("Pour préparer le jeu, j'ai besoin d'un grand. Va vite cherc
  // backlog PAR-10 (Glums' words, 2026-12-21): « Ton premier monstre : … » was not clear
  trialEnd:tt('Bravo ! Tu as battu ton premier monstre. Et pour ce combat, tu as gagné quelque chose !'),
  wear:tt('Va le mettre dans ta garde-robe !'),fight:tt('On attaque ton premier vrai combat ?'),
- dictee:tt("Touche Test et choisis une langue pour ton premier combat !"),
+ orthographe:tt("Touche Test et choisis une langue pour ton premier combat !"),
  // PAR-14: Lecture has no trial fight (4.80): its first Test is her first fight, Gribouille shows the way there too
  lecture:tt('Touche Test pour ton premier combat de lecture !'),
  retry:tt("Pas grave, ce monstre est coriace ! Touche Réessayer : tu vas y arriver."),
@@ -79,9 +79,9 @@ const G_SAY={hi:tt("Pour préparer le jeu, j'ai besoin d'un grand. Va vite cherc
 // the language of a dictation or a reading, named in the language of the app (SON-17: French said « en english », and
 // « en 中文 », of which the voice only said « en »)
 // the languages chosen serve the dictation of numbers and the reading (4.80)
-const langsTitle=subs=>subs.includes('dictee')&&subs.includes('lecture')?tt('Les langues de la dictée des nombres et de la lecture'):subs.includes('lecture')?tt('Les langues de la lecture'):tt('Les langues de la dictée des nombres');
+const langsTitle=subs=>subs.includes('orthographe')&&subs.includes('lecture')?tt("Les langues de l'orthographe et de la lecture"):subs.includes('lecture')?tt('Les langues de la lecture'):tt("Les langues de l'orthographe");
 const LANG_IN={'fr-FR':tt('en français'),'en-GB':tt('en anglais'),'zh-CN':tt('en mandarin'),'zh-HK':tt('en cantonais')};
-const trialSay=(cat,lang)=>cat==='lecture'?tt("Voici ton premier combat de lecture {lang} ! Lis comme tu peux, je suis avec toi.",{lang:LANG_IN[lang]||LANGS[lang].name}):cat==='dictee'?tt("Voici ton premier combat de dictée {lang} ! Réponds comme tu peux, je suis avec toi.",{lang:LANG_IN[lang]||LANGS[lang].name}):(n=>UIL==='fr'&&/^[aeiouhéè]/i.test(n)?tt("Voici ton premier combat d'{cat} ! Réponds comme tu peux, je suis avec toi.",{cat:n}):tt("Voici ton premier combat de {cat} ! Réponds comme tu peux, je suis avec toi.",{cat:n}))(UIL==='zh'?CATS[cat].name:CATS[cat].name.toLowerCase());
+const trialSay=(cat,lang)=>cat==='lecture'?tt("Voici ton premier combat de lecture {lang} ! Lis comme tu peux, je suis avec toi.",{lang:LANG_IN[lang]||LANGS[lang].name}):cat==='orthographe'?tt("Voici ton premier combat d'orthographe {lang} ! Réponds comme tu peux, je suis avec toi.",{lang:LANG_IN[lang]||LANGS[lang].name}):(n=>UIL==='fr'&&/^[aeiouhéè]/i.test(n)?tt("Voici ton premier combat d'{cat} ! Réponds comme tu peux, je suis avec toi.",{cat:n}):tt("Voici ton premier combat de {cat} ! Réponds comme tu peux, je suis avec toi.",{cat:n}))(UIL==='zh'?CATS[cat].name:CATS[cat].name.toLowerCase());
 // every sentence Gribouille can say (tools/voix.mjs records them)
 function guideSayAll(){return [...Object.values(G_SAY),...G_TOUR.map(x=>x[1]),...Object.values(GUIDE_NEWS),tipSleep(),wearSay(),...SUBJECTS.flatMap(c=>langCat(c)?['fr-FR','en-GB','zh-CN'].filter(l=>LANGS[l]).map(l=>trialSay(c,l)):[trialSay(c,'')]),...firstEndSay(),...(typeof tutoSays==='function'?tutoSays():[])]}
 function ftueParent(el){
@@ -214,22 +214,22 @@ function guideNovelty(kind){const f=store.get(FTUE_KEY,null);if(!f||!f.place||!G
    the first victory, winsAt()), and the mascot then shows the wardrobe. Never for Chloé (no devoirs.ftue.place). */
 // 4.80: Lecture starts at the first monster for every child (Glums' card), no placement trial
 const placeNeeded=(cat,lang)=>{const f=store.get(FTUE_KEY,null);return !!(cat!=='lecture'&&f&&f.place)&&!store.get(placeKey(cat,lang),null)&&level(cat,lang)===0};
-const GRADE_START={maths:{CP:0,CE1:24,CE2:40},dictee:{CP:0,CE1:5,CE2:12},geo:{CP:0,CE1:10,CE2:20},science:{CP:0,CE1:14,CE2:24},histoire:{CP:0,CE1:0,CE2:UIL==='en'?0:10},orthographe:{CP:0,CE1:14,CE2:24},grammaire:{CP:0,CE1:0,CE2:10},lecture:{CP:0}};
-function levelsOf(cat,lang){return cat==='maths'?monTotal('maths'):cat==='dictee'?nLad(lang).length:cat==='lecture'?(window.LECT?LECT.levels(lang):1):cat==='geo'?geoLevels().length:Math.max(0,...sQs(QCM_CATS.includes(cat)?cat:'science').map(q=>+q.lvl||0))+1}
+const GRADE_START={maths:{CP:0,CE1:24,CE2:40},geo:{CP:0,CE1:10,CE2:20},science:{CP:0,CE1:14,CE2:24},histoire:{CP:0,CE1:0,CE2:UIL==='en'?0:10},orthographe:{CP:0,CE1:24,CE2:36},grammaire:{CP:0,CE1:0,CE2:10},lecture:{CP:0}};
+function levelsOf(cat,lang){return cat==='maths'?monTotal('maths'):cat==='orthographe'?orthLevels(lang):cat==='lecture'?(window.LECT?LECT.levels(lang):1):cat==='geo'?geoLevels().length:Math.max(0,...sQs(QCM_CATS.includes(cat)?cat:'science').map(q=>+q.lvl||0))+1}
 // PAR-23: the time of the school year moves the first probe within the class: start, 40 % in (middle), 75 % in (end)
-function trialProbes(cat,lang){const M=levelsOf(cat,lang),g=store.get('devoirs.grade','CP')||'CP',G=GRADE_START[cat]||{CP:0},s0=G[g]||0,
-  nx=g==='CP'?G.CE1:g==='CE1'?G.CE2:M-1,s=nx==null?s0:Math.round(s0+(nx-s0)*({milieu:.4,fin:.75}[store.get('devoirs.period','')]||0)),top=TRIAL_TOP&&G[TRIAL_TOP]!=null?G[TRIAL_TOP]-1:M-1,lo=Math.max(0,s-3),hi=Math.max(lo,Math.min(M-1,top,(nx==null?M-1:nx)+2)),N=Math.min(cat==='dictee'?7:10,hi-lo+1),out=[];
+function trialProbes(cat,lang){const M=levelsOf(cat,lang),g=store.get('devoirs.grade','CP')||'CP',G=cat==='orthographe'&&isHan(lang)?{CP:0,CE1:5,CE2:12}:GRADE_START[cat]||{CP:0},s0=G[g]||0,
+  nx=g==='CP'?G.CE1:g==='CE1'?G.CE2:M-1,s=nx==null?s0:Math.round(s0+(nx-s0)*({milieu:.4,fin:.75}[store.get('devoirs.period','')]||0)),top=TRIAL_TOP&&G[TRIAL_TOP]!=null?G[TRIAL_TOP]-1:M-1,lo=Math.max(0,s-3),hi=Math.max(lo,Math.min(M-1,top,(nx==null?M-1:nx)+2)),N=Math.min(cat==='orthographe'&&isHan(lang)?7:10,hi-lo+1),out=[];
  for(let k=0;k<N;k++){const L=N<2?lo:Math.round(lo+(hi-lo)*k/(N-1));if(!out.includes(L))out.push(L)}return out}
 // one question per probe level, the newest thing of that level
 function trialQs(cat,lang,levels){if(cat==='lecture')return LECT.trialQs(lang,levels);const seen=new Set(),out=[],lv=[];const add=(q,L)=>{if(!q||seen.has(qKey(q)))return false;seen.add(qKey(q));out.push(q);lv.push(L);return true};
- levels.forEach(L=>{for(let g=0;g<30;g++){let q=null;
+ levels.forEach((L,k)=>{for(let g=0;g<30;g++){let q=null;
   if(cat==='maths'){const ex=exList().filter(e=>firstLevel(e.type)<=L);if(!ex.length)break;const top=Math.max(...ex.map(e=>firstLevel(e.type))),E=pick(g<15?ex.filter(e=>firstLevel(e.type)===top):ex);
    q=make({t:E.type,m:maxAt(E.type,L),lo:stepFloor(E.type,stepAt(E.type,L),L),s:Math.floor(Math.random()*1e9)})}
   else if(cat==='geo'){const l=geoLevels()[L];if(!l)break;q=makeGeo(gspec(l.kind,pick(l.items),L))}
+  else if(cat==='orthographe')q=orthProbe(L,lang,k);
   else if(QCM_CATS.includes(cat)){const p=sQs(cat).filter(x=>+x.lvl===L);if(!p.length)break;q=makeSci(sspec(pick(p).id),cat)}
-  else{const [a,b]=nRange(L,lang),f=L>0?nLad(lang)[L-1][1]+1:a;q={k:rnd(f,b),type:'n'};q=Object.assign(q,{spec:q.k})}
   if(add(q,L))break}});
- return {qs:cat==='dictee'?out.map(q=>q.k):out,levels:lv}}
+ return {qs:out,levels:lv}}
 function guideTip(text,target,pose='point',say){const old=$('ftip');if(old)old.remove();const tip=document.createElement('div');tip.className='ftip';tip.id='ftip';
  tip.innerHTML=guideHTML(text,pose,say)+`<button class="ftipx" aria-label="${tt('Fermer')}">✕</button>`;document.body.appendChild(tip);
  const t=target&&document.querySelector(target);if(t)t.classList.add('fpulse1');
@@ -245,26 +245,30 @@ function trialIntro(cat,lang){arenaStop();battle=null;header(CATS[cat].name,'#')
   arenaStart(cat,T.levels[0],lang);track('essai_debut',{c:cat,l:lang,n:T.levels[0]});Object.assign(battle,{trial:{cat,lang,levels:T.levels,qs:T.qs,log:[]},hits:999,max:999,hp:999});
   const a=$('arena');if(a){a.classList.add('trialarena')}
   const E={id:'test',title:'Test'};
-  if(cat==='maths')runMaths(E,T.qs,true);else if(cat==='dictee')dicteeRound(lang,null,T.qs.length,dPen());else if(cat==='lecture')LECT.playTrial(lang,T.qs);else runChoice(E,T.qs,true,{cat})}}
+  if(cat==='maths')runMaths(E,T.qs,true);else if(cat==='lecture')LECT.playTrial(lang,T.qs);else runChoice(E,T.qs,true,{cat,lang})}}
 // 4.104 (backlog PAR-01, defects seen on the first-launch board): no level number (« niveau 23 ») and no table of the
 // mistakes at the end of the trial fight, it only places her; after the present, ONE button (wear it, or fight).
 function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();const {cat,lang}=T;
  // the last level answered right before two misses in a row
  let best=-1,miss=0;for(let k=0;k<T.levels.length&&k<T.log.length;k++){if(T.log[k]){best=T.levels[k];miss=0}else if(++miss>=2)break}
- ftueFirstFightDone();const L=Math.max(0,best);store.set(lvlKey(cat,lang),L);store.set(placeKey(cat,lang),{L,d:today()});track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});
- const v=wins(cat);earlyMini(cat,v);const r=rewardOf(cat,v);store.set('devoirs.seen.'+cat,v);sfx('victory');
+ ftueFirstFightDone();const L=Math.min(Math.max(0,best),stopTop(cat,lang)),w0=wins(cat),b0=lgBonusLevel(); // JEU-60: never past the last monster of her class
+ store.set(lvlKey(cat,lang),L);store.set(placeKey(cat,lang),{L,d:today()});track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});
+ const v=wins(cat);earlyMini(cat,v);
+ // CON-73: the first fight in a second language of Orthographe gives no second first present, but the bonus once every
+ // language has had its first fight
+ const bon=lgBonusWin(cat,b0),own=v>w0,rCat=own||!bon?cat:'dictee',rV=rCat===cat?v:bon,r=own||bon?rewardOf(rCat,rV):null;store.set('devoirs.seen.'+cat,v);if(bon&&!own)store.set('devoirs.seen.dictee',bon);sfx('victory');
  // One thing after the other (Glums 4.45.3): the victory and Gribouille's sentence, with her as she was (the prize is
  // not on her yet); she opens her present herself; the reveal plays alone; then she wears it and Gribouille goes on.
- const mon=monsterName(L,cat,lang),t=ok*2>=n?G_SAY.trialEnd:G_SAY.trialTry,wearIt=r&&(r.kind==='item'||r.kind==='shoes'||r.kind==='robe');
- view().innerHTML=`<div class="party end trial"><div class="duel"><div class="mascot m-party" id="tme">${avatarSVG(cat,r?v-1:v)}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
+ const mon=monsterName(L,cat,lang),t=!r?G_SAY.fight:ok*2>=n?G_SAY.trialEnd:G_SAY.trialTry,wearIt=r&&(r.kind==='item'||r.kind==='shoes'||r.kind==='robe');
+ view().innerHTML=`<div class="party end trial"><div class="duel"><div class="mascot m-party" id="tme">${avatarSVG(rCat,r?rV-1:rV)}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
   <p>${pl(ok,tt('{ok} bonne réponse sur {n}.',{ok,n}),tt('{ok} bonnes réponses sur {n}.',{ok,n}))}</p>
   <div id="tsay">${guideHTML(t,'cheer')}${r?`<div class="row"><button class="btn main big" id="topen">🎁 ${tt('Ouvrir mon cadeau')}</button></div>`:''}</div>
   <div id="tafter"${r?' hidden':''}>${r?guideHTML(wearIt?G_SAY.wear:G_SAY.fight,'point'):''}
   <div class="row">${wearIt?`<button class="btn main big" id="twear">👗 ${tt('Je le mets !')}</button><button class="btn big" id="tfight">${tt('Plus tard')}</button>`:`<button class="btn main big" id="tfight">⚔️ ${tt('Combattre {name}',{name:esc(mon)})}</button>`}</div></div></div>`;
  document.body.classList.add('nocorner');scrollTo(0,0);guideWire(view());mascot('party');const say=setTimeout(()=>gSpeak(t),900);
- const after=()=>{const a=$('tafter'),me=$('tme');if(!a)return;if(me){me.innerHTML=avatarSVG(cat,v);mascot('party')}a.hidden=false;const g=a.querySelector('.guide');if(g)setTimeout(()=>gSpeak(g.dataset.say),G_IN)};
- if($('topen'))$('topen').onclick=()=>{clearTimeout(say);hush();const s=$('tsay');if(s)s.remove();window._afterReveal=after;gearReveal(cat,v)};
- if($('twear'))$('twear').onclick=()=>{window._wrdNew=(r.kind==='item'?slotOf(cat,r.j):r.kind)+'|'+cat+':'+r.j;go('#garderobe')};
+ const after=()=>{const a=$('tafter'),me=$('tme');if(!a)return;if(me){me.innerHTML=avatarSVG(rCat,rV);mascot('party')}a.hidden=false;const g=a.querySelector('.guide');if(g)setTimeout(()=>gSpeak(g.dataset.say),G_IN)};
+ if($('topen'))$('topen').onclick=()=>{clearTimeout(say);hush();const s=$('tsay');if(s)s.remove();window._afterReveal=after;gearReveal(rCat,rV)};
+ if($('twear'))$('twear').onclick=()=>{window._wrdNew=(r.kind==='item'?slotOf(rCat,r.j):r.kind)+'|'+rCat+':'+r.j;go('#garderobe')};
  if($('tfight'))$('tfight').onclick=()=>go(langCat(cat)?'#'+cat+'/test/'+lang:'#'+cat+'/test');
- view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,lang||'fr-FR',.7))}
+ view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,x.dataset.l||lang||'fr-FR',.7))}
 

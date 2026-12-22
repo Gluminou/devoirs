@@ -55,7 +55,14 @@ const FX_SWAP_M={O1:'E0',O3:'E1',O5:'E2'},LADDER_E=LADDER.map(e=>e[0]==='O'?'E'+
 // Grammaire) get it at the 12th, 24th, 33rd, 40th and 45th victories in place of S2, E0, E2, E4 and E6; E1, E3 and E5 stay
 // at the 28th, 36th and 42nd, without being renumbered (migration 14 pins what was already won).
 const MINI_LATE=['histoire','orthographe','grammaire'],LATE_SWAP={S2:'M0',E0:'M1',E2:'M2',E4:'M3',E6:'M4'},LADDER_LE=LADDER_E.map(e=>LATE_SWAP[e]||e);
-const ladderBase=cat=>MINI_CATS.includes(cat)?(MINI_LATE.includes(cat)?LADDER_LE:LADDER_ME):LADDER_E,ladderBaseOr=cat=>MINI_CATS.includes(cat)&&!MINI_LATE.includes(cat)?LADDER_M:LADDER; // Or = the ladder before migration 13
+// CON-73: the bonus of the languages gives the presents of the old dictation, without its game (Orthographe has its own)
+const LADDER_BON=LADDER_ME.filter(e=>e[0]!=='M');
+const ladderBase60Or=cat=>cat==='dictee'&&orthFused()?LADDER_BON:MINI_CATS.includes(cat)?(MINI_LATE.includes(cat)?LADDER_LE:LADDER_ME):LADDER_E, // the ladder before JEU-60 (migration 15)
+ ladderBase=cat=>miniEarly(cat,ladderBase60Or(cat)),ladderBaseOr=cat=>MINI_CATS.includes(cat)&&!MINI_LATE.includes(cat)?LADDER_M:LADDER; // Or = the ladder before migration 13
+// JEU-60 (Glums 22/12 16:56, « prévoir l'unlock des premiers niveaux du mini jeu plus tôt »): a subject's game (levels 0
+// to 3) comes at the 8th victory, in place of sticker S1, which goes to the 12th, so that every subject reaches it within
+// its CP (Géographie has 10 CP monsters). The other levels keep their victories: one ladder for all subjects.
+function miniEarly(cat,b){if(!MINI_CATS.includes(cat))return b;b=b.slice();const i=b.indexOf('M0');if(i>7){const x=b[7];b[7]=b[i];b[i]=x}return b}
 // the ladder of 4.0.0 to 4.0.3, for the migrations
 const LADDER29=['A0','A1','C0','A2','F0','R0','A3','C1','A4','T0','R1','G0','A5','C2','F1','O0','R2','O1','C3','T1','O2','G1','O3','F2','R3','O4','G2','O5','T2'];
 const RARITY={A:1,C:1,R:1,O:1,S:1,D:2,E:2,G:2,F:3,T:3,M:3};

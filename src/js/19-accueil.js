@@ -3,7 +3,7 @@
 // victory v brought ladderOf(cat)[v-1]; its time is that of the matching won Test in devoirs.tests (id = 't' + time in base 36).
 // Victories older than the log count as oldest. The home boxes show the last three (Glums: "les derniers unlock").
 function lastUnlocks(cats,kinds){const T=store.get(TKEY,[]),out=[];
- cats.filter(isShown).forEach(c=>{const w=wins(c),ts=T.filter(x=>x.a===c&&x.win).map(x=>parseInt(String(x.id).slice(1),36)||0);
+ cats.filter(hasGear).forEach(c=>{const w=wins(c),ts=T.filter(x=>(x.a===c||c==='dictee'&&x.bo)&&x.win).map(x=>parseInt(String(x.id).slice(1),36)||0);
   ladderOf(c).slice(0,w).forEach((e,i)=>{if(!kinds.includes(e[0]))return;const k=ts.length-(w-(i+1));out.push({c,e,t:k>=1?ts[k-1]:0,v:i+1})})});
  return out.sort((a,b)=>a.t-b.t||a.v-b.v)}
 // Every home box keeps its title on one line and its text on one line, all boxes with the same sizes (Glums):
@@ -37,7 +37,7 @@ function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),made=!!stor
   ${tile('#album','--t-album',stk.map(k=>`<span class="stk">${stickerArt(k)}</span>`).join(''),tt('Mes stickers'))}
   ${(()=>{const D=dipAll(),L=dipList();/* 4.105 (JEU-04): diplomas, a wide tile under the six */
    return tile('#diplomes','--t-dipl',L.filter(x=>D[x.id]).slice(-3).map(x=>`<span class="stk dipk">${dipThumb(x)}</span>`).join(''),tt('Mes diplômes'))})()}
-  ${(()=>{const M=Object.keys(MINI).filter(isShown),h=M.filter(miniHave);/* JEU-10: the mini-games, next to the diplomas */
+  ${(()=>{const M=Object.keys(MINI),h=M.filter(miniHave);/* JEU-10: the mini-games, next to the diplomas */
    return tile('#minijeux','--t-mini',h.map(c=>`<span class="stk dipk mini">${miniArt(c)}</span>`).join(''),tt('Mes mini-jeux'))})()}</div>`}
 /* ---------- Espace parents, on the home page ---------- */
 // Backlog PAR-12 (Glums 2026-12-21): « Réglages de la dictée », « Envoyer des devoirs », « Voix » and « Journal d'usage »
@@ -46,11 +46,11 @@ function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),made=!!stor
 // Backlog PAR-13: in the order a parent looks: this week at a glance, the level of each subject (a subject not started
 // yet is greyed), what waits for them (sleeping monsters, Tests left unfinished), the detailed follow-up, the settings.
 function parentsPanel(){const d0=new Date();d0.setDate(d0.getDate()-6);const from=dstr(d0),cats=Object.keys(CATS).filter(isShown);
- const T=store.get(TKEY,[]).filter(x=>x.d>=from&&cats.includes(x.a)),min=cats.reduce((a,c)=>a+minutesWeek(c),0),won=T.filter(x=>x.win).length;
+ const T=store.get(TKEY,[]).filter(x=>x.d>=from&&cats.some(c=>isAct(x,c))),min=cats.reduce((a,c)=>a+minutesWeek(c),0),won=T.filter(x=>x.win).length;
  const week=`<div class="pweek"><span><b>${min}</b> ${tt('min')}</span><span><b>${T.length}</b> ${pl(T.length,tt('test'),tt('tests'))}</span><span><b>${won}</b> ${pl(won,tt('victoire'),tt('victoires'))}</span></div>`;
  // PAR-16 (Glums 2026-12-21): « À surveiller » is laid out like the table above (same subject column, same icons),
  // one row per sleeping monster or unfinished Test, the details under it in small
- const subj=(c,l)=>`<b>${CATS[c].icon} ${l?`<span class="wl">${c==='lecture'?tt('Lecture'):tt('Dictée')} </span>${LANGS[l].flag} ${esc(LANGS[l].name)}<span class="wl">${l==='zh-CN'?' (zhōngwén)':''}</span>`:esc(CATS[c].name)}</b>`;
+ const subj=(c,l)=>`<b>${CATS[c].icon} ${l?`<span class="wl">${esc(CATS[c].name)} </span>${LANGS[l].flag} ${esc(LANGS[l].name)}<span class="wl">${l==='zh-CN'?' (zhōngwén)':''}</span>`:esc(CATS[c].name)}</b>`;
  const watch=[(()=>{const l=cdAll();return l.length?`<div class="cdpar"><p class="psub">😴 ${tt('Monstres en sieste (un test raté : les exercices les réveillent)')}</p>${l.map(x=>{const v={ok:x.c.ex.filter(e=>e.ok).length,n:x.c.ex.length};
    return `<div class="prow pw">${subj(x.cat,x.lang)}<span class="pwd"><span>${esc(monsterName(x.c.L,x.cat,x.lang))}</span><small>${v.n>1?tt('{ok} / {n} exercices :',v):tt('{ok} / {n} exercice :',v)} ${x.c.ex.map(e=>esc(cdLabel(x.cat,e.id)[1])+(e.ok?' ✓':'')).join(', ')}</small></span><button class="btn" data-wake="${esc(cdKey(x.cat,x.lang))}">⏰ ${tt('Réveiller')}</button></div>`}).join('')}</div>`:''})(),
   (()=>{const l=runAll();return l.length?`<div class="cdpar"><p class="psub">⚔️ ${tt('Tests quittés avant la fin (ils reprennent là où elle les a laissés)')}</p>${l.map(x=>{const r=x.r,left=(r.p||0)+1,v={i:r.i,n:r.qs.length,ok:r.ok};

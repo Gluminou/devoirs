@@ -22,6 +22,8 @@ export const CHAMPS = {
   tuto: ['e', 'r'],
   combat_doux: ['n'],
   minijeu_tot: ['c', 'n'],
+  fin_classe: ['c', 'l', 'n'],
+  bonus_langues: ['n'],
   defi_fini: ['c', 'l', 'n'], coffre_mission: ['n'],
   classe_choisie: ['g'],
   oeuf_choisi: ['c'],

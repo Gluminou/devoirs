@@ -3,16 +3,20 @@
 // Keys: 's:<cat>:<j>', 'm:<cat>:<L>', 'm:dictee:<lang>:<L>'. The book: devoirs.album, see albumGet below;
 // pages: one per category with its decor, then blank pages. x, y: centre in % of the page; s: width in % of the page; r: degrees.
 const STKS=()=>window.STK||{};
-function myStickers(){const l=[];Object.keys(CATS).filter(isShown).forEach(c=>{if(STKS()[c])gearState(c).stickers.forEach(j=>l.push('s:'+c+':'+j))});
+function myStickers(){const l=[];Object.keys(CATS).filter(hasGear).forEach(c=>{if(STKS()[c])gearState(c).stickers.forEach(j=>l.push('s:'+c+':'+j))});
  // 4.122 (Glums, backlog JEU-39): a monster only once in the list. The Lecture monsters are the same in every language
  // (same drawing, same name): one beaten in two languages is listed once, under the first language it was beaten in.
  // The dictation ones stay one per language: each language has its own family, with its own names and colour.
  // A sticker already stuck in the book keeps its key and its drawing, whatever this list says.
- Object.keys(CATS).filter(isShown).forEach(c=>{if(langCat(c)){const seen=new Set();catLangs(c).forEach(g=>{for(let L=0;L<level(c,g);L++){const id=c==='dictee'?g+':'+L:L;if(seen.has(id))continue;seen.add(id);l.push(`m:${c}:${g}:${L}`)}})}else for(let L=0;L<level(c);L++)l.push(`m:${c}:${L}`)});return l}
+ Object.keys(CATS).filter(isShown).forEach(c=>{if(langCat(c)){const seen=new Set();
+  // CON-73: Orthographe keeps the keys it had: its own monsters in French, those of the dictation in the other languages
+  // (and the ones she had beaten in the French dictation)
+  if(c==='orthographe'){for(let L=0;L<level('dictee','fr-FR');L++)l.push(`m:dictee:fr-FR:${L}`);for(let L=0;L<Math.max(level(c),level(c,'fr-FR'));L++)l.push(`m:${c}:${L}`);['en-GB','zh-CN'].forEach(g=>{for(let L=0;L<level(c,g);L++)l.push(`m:dictee:${g}:${L}`)});return}
+  catLangs(c).forEach(g=>{for(let L=0;L<level(c,g);L++){const id=L;if(seen.has(id))continue;seen.add(id);l.push(`m:${c}:${g}:${L}`)}})}else for(let L=0;L<level(c);L++)l.push(`m:${c}:${L}`)});return l}
 function stickerArt(k){const p=String(k).split(':');
  if(p[0]==='s'){const e=(STKS()[p[1]]||[])[+p[2]],nl=newLook()&&NL.sticker&&NL.sticker(p[1],+p[2]);return nl?`<svg viewBox="0 0 64 64" aria-hidden="true">${nl}</svg>`:e?`<svg viewBox="0 0 64 64" aria-hidden="true">${e[1]}</svg>`:''}
- if(p[0]==='m')return langCat(p[1])?monsterSVG(+p[3],p[1],p[2]):monsterSVG(+p[2],p[1]);return ''}
-const stickerName=k=>{const p=String(k).split(':');if(p[0]==='s'){const e=(STKS()[p[1]]||[])[+p[2]];return e?tc(e[0]):''}return langCat(p[1])?monsterName(+p[3],p[1],p[2]):monsterName(+p[2],p[1])};
+ if(p[0]==='m')return p.length>3?monsterSVG(+p[3],p[1],p[2]):monsterSVG(+p[2],p[1]);return ''}
+const stickerName=k=>{const p=String(k).split(':');if(p[0]==='s'){const e=(STKS()[p[1]]||[])[+p[2]];return e?tc(e[0]):''}return p.length>3?monsterName(+p[3],p[1],p[2]):monsterName(+p[2],p[1])};
 const stickerPicture=(cat,j)=>`<span class="stk">${stickerArt('s:'+cat+':'+j)}</span>`;
 // Décors (D in the ladder, 3 per category, drawn in decors.js): she starts with the white page only.
 const DECS=()=>window.DECOR||{};
@@ -21,7 +25,7 @@ const decorSVG=id=>{if(!id)return window.DECOR_BLANK||'';const [c,j]=id.split(':
 const decorStillSVG=id=>window.decorStill?window.decorStill(decorSVG(id)):decorSVG(id);
 const decorBg=(id,still)=>(newLook()&&NL.decor(id,still))||svgUrl(still?decorStillSVG(id):decorSVG(id));
 const decorName=id=>{if(!id)return tt('la page blanche');const [c,j]=id.split(':');const d=(DECS()[c]||[])[+j];return d?tc(d[0]):tt('un décor')};
-const myDecors=()=>Object.keys(CATS).filter(isShown).flatMap(c=>gearState(c).decors.map(j=>c+':'+j));
+const myDecors=()=>Object.keys(CATS).filter(hasGear).flatMap(c=>gearState(c).decors.map(j=>c+':'+j));
 // devoirs.album (synced) since 4.5: {v:2,pages:[{bg:'' or 'cat:j', s:[{k,x,y,s,r}]}]}, 1 to 8 free pages.
 // The 4.1 book (one page per category + blank pages) is kept: every page that held stickers becomes a white page.
 const ALBUM_MAX=8;
@@ -39,8 +43,8 @@ function albumGet(){const a=store.get('devoirs.album',null)||{};
  const old=a.p&&typeof a.p==='object'?a.p:{},pages=Object.keys(old).filter(k=>Array.isArray(old[k])&&old[k].length).map(k=>({bg:'',s:old[k]}));
  return{v:2,pages:pages.length?pages.slice(0,ALBUM_MAX):[{bg:'',s:[]}]}}
 function albumScreen(pageId){header(tt('Mon album'),'#');let A=albumGet(),pi=Math.max(0,Math.min(A.pages.length-1,(+pageId||1)-1)),sel=-1;
- const mine=myStickers(),themed=mine.filter(k=>k[0]==='s'),mons=mine.filter(k=>k[0]==='m'),left=Object.keys(CATS).filter(isShown).reduce((t,c)=>t+(STKS()[c]||[]).length,0)-themed.length;
- const decs=myDecors(),decLeft=Object.keys(CATS).filter(isShown).reduce((t,c)=>t+(DECS()[c]||[]).length,0)-decs.length;
+ const mine=myStickers(),themed=mine.filter(k=>k[0]==='s'),mons=mine.filter(k=>k[0]==='m'),canWin=c=>hasGear(c)&&gearNext(c),toWin=k=>Object.keys(CATS).filter(canWin).reduce((t,c)=>{const g=gearState(c)[k==='S'?'stickers':'decors'];return t+ladderOf(c).filter(e=>e[0]===k&&!g.includes(+e.slice(1))).length},0),left=toWin('S');
+ const decs=myDecors(),decLeft=toWin('D');
  const page=()=>A.pages[pi];
  const items=()=>page().s;
  const save=()=>store.set('devoirs.album',A);

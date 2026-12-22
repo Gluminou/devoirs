@@ -8,7 +8,7 @@
    Function declarations only: the home page draws before this file runs. */
 function firstEndSay(){return [tt("Bravo ! Regarde tout ce que tu as gagné aujourd'hui !"),tt('À bientôt ! Tes monstres t\'attendent pour de nouvelles aventures.')]}
 // what she won so far: every victory's reward, then the monsters she beat
-function firstEndWon(){const out=[];Object.keys(CATS).filter(isShown).forEach(c=>{for(let v=1;v<=wins(c);v++){const r=rewardOf(c,v);if(r)out.push({pic:prizePic(c,r),name:cap(r.name)})}});
+function firstEndWon(){const out=[];Object.keys(CATS).filter(hasGear).forEach(c=>{for(let v=1;v<=wins(c);v++){const r=rewardOf(c,v);if(r)out.push({pic:prizePic(c,r),name:cap(r.name)})}});
  (store.get(TKEY,[])||[]).filter(x=>x&&x.win&&CATS[x.a]&&x.lvl!=null).forEach(x=>{try{out.push({pic:`<div class="monster">${monsterSVG(x.lvl,x.a,x.lang)}</div>`,name:monsterName(x.lvl,x.a,x.lang)})}catch(e){}});
  return out.slice(0,8)}
 function firstEndMaybe(){const f=store.get(FTUE_KEY,null);if(!f||!f.place||store.get('devoirs.ftueend',false)||$('fsend'))return false;

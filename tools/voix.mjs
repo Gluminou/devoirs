@@ -73,7 +73,8 @@ for (const x of await page.evaluate(({ NMAX, first }) => {
   // its word (q.voice) and its choices are never said (q.noHear: they sound the same)
   // CON-71: Grammaire is shown in the French app only (shownBase): no English or Mandarin clip for it (Histoire: CON-38, sQs)
   for (const cat of (typeof QCM_CATS !== 'undefined' ? QCM_CATS : ['science'])) for (const Q of (cat === 'grammaire' && typeof UIL !== 'undefined' && UIL !== 'fr' ? [] : sQs(cat))) { const q = makeSci({ id: Q.id, s: 1 }, cat); if (!q) continue;
-    add(V, q.voice || q.say); add(V, q.fix); if (!q.noHear) q.choices.forEach(c => add(V, cap(q.labels[c]))); }
+    const l = q.lg || V; // CON-73: a question of Orthographe is said in its own language
+    add(l, q.voice || q.say); add(l, q.fix); if (!q.noHear) q.choices.forEach(c => add(l, cap(q.labels[c]))); }
   // geography: every place in every form, and every name that can be a choice
   const ids = new Set(['eu', 'as', 'af', 'am', 'oc']);
   for (const l of (typeof geoAll === 'function' ? geoAll() : geoLevels())) for (const id of l.items) { if (!GBANK(l.kind)) ids.add(id);
@@ -110,13 +111,14 @@ for (const x of await page.evaluate(({ NMAX, first }) => {
     (THEMES[cat] || []).forEach(t => add(V, tt('Un nouveau thème : {n} !', { n: t.name })));
     if (typeof MINI === 'object' && MINI[cat]) add(V, tt('Un nouveau mini-jeu : {n} !', { n: MINI[cat].name() }));
     if (cat === 'lecture') add(V, tt('Trouve les paires : un mot et son image !'));
-    for (const lang of cat === 'dictee' ? DL : [undefined]) for (let L = 0; L < LADDER.length + 2; L++) { const name = monsterName(L, cat, lang);
+    for (const lang of cat === 'orthographe' ? DL : cat === 'dictee' ? [] : [undefined]) for (let L = 0; L < LADDER.length + 2; L++) { const name = monsterName(L, cat, lang);
       add(V, tt('{name} fait la sieste. Pour le réveiller, réussis ces exercices.', { name })); add(V, tt('{name} fait la sieste. Pour le réveiller, réussis cet exercice.', { name })); } }
   // SON-13 (Glums 22/12): what each victory brings, as rewardOf says it (new levels of a mini-game included), and the
   // mini-games' own sentences (a rule's number is said with the Dictée's number clips)
   for (const cat of Object.keys(CATS)) for (let v = 1; v <= ladderOf(cat).length; v++) { const r = rewardOf(cat, v); if (r) add(V, r.say); }
   if (typeof miniSayAll === 'function') miniSayAll().forEach(t => add(V, t));
   add(V, tt('Le monstre est réveillé ! Tu peux le combattre.'));
+  if (typeof classEndSay === 'function') add(V, classEndSay()); // JEU-60
   // a fight resumed (SON-09): said without the monster's name, which is written on the screen
   add(V, tt("Ton combat n'est pas fini. On le reprend !"));
   // the end-of-class boss (10-combats.js), one sentence per class

@@ -5,7 +5,7 @@
    eggChoice(done) shows the three eggs; a tap picks one, the other two leave, and done({cat, i}) is called: the
    caller (PAR-26) saves the familiar and plays the usual hatching. Not plugged in until PAR-26 exists.
    Function declarations only: the home page draws before this file runs. */
-function eggChoiceCats(){const pref=['maths','dictee','geo','science','lecture','histoire','orthographe','grammaire'],S=shown().filter(c=>PETS[c]&&PETS[c].length);
+function eggChoiceCats(){const pref=['maths','geo','science','lecture','histoire','orthographe','grammaire'],S=shown().filter(c=>PETS[c]&&PETS[c].length);
  return pref.filter(c=>S.includes(c)).slice(0,3)}
 // items (PAR-26, Glums chose babies drawn for it): [{cat, i, col}] = what each egg hides and its colour; without them,
 // the first familiar of three of her subjects

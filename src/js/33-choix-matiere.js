@@ -6,7 +6,7 @@
    parents chose (shown()); when fewer than three of the advised ones are there, the next shown ones fill in.
    Function declarations only: the home page draws before this file runs. */
 function pickAdvised(){const g=String(store.get('devoirs.grade','CP')||'CP'),S=shown().filter(k=>!catSoon(k)),
-  A={CP:['lecture','maths','dictee'],CE1:['lecture','maths','orthographe'],CE2:['maths','orthographe','science']}[g]||['lecture','maths','dictee'];
+  A={CP:['lecture','maths','orthographe'],CE1:['lecture','maths','orthographe'],CE2:['maths','orthographe','science']}[g]||['lecture','maths','orthographe'];
  const out=A.filter(k=>S.includes(k));S.forEach(k=>{if(out.length<3&&!out.includes(k))out.push(k)});return out.slice(0,3)}
 function pickTiles(){const adv=pickAdvised(),rest=shown().filter(k=>!adv.includes(k)),g=String(store.get('devoirs.grade','CP')||'CP');
  const tile=k=>{const t=SECTIONS[k];return `<button class="tile" data-go="#${k}" style="background:var(${t[3]})"><span class="ic">${t[0]}</span><span><b>${t[1]}</b></span></button>`};

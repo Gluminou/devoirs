@@ -40,7 +40,9 @@ function monSrc(L){const M=window.MON2;if(!M)return{h:Math.min(L,9),more:Math.ma
 // in the language of the app (i18n.js › I18N.monsters, looked up by the French name); the dictation monsters keep the
 // family of their dictation language
 const monTr=x=>{const d=((window.I18N||{}).monsters||{})[UIL];return d&&d[x]||x};
-const monsterName=(L,cat,lang)=>{if(cat==='lecture'&&window.LECT){const m=LECT.MON,x=L-(m.length-1);return monTr(m[Math.min(L,m.length-1)])+(x>0?' '+ROMAN[Math.min(x-1,9)]:'')}
+// CON-73: in Orthographe, English and Mandarin keep the monsters of the number dictation
+const monCat=(cat,lang)=>cat==='orthographe'&&lang&&lang!=='fr-FR'?'dictee':cat;
+const monsterName=(L,cat,lang)=>{cat=monCat(cat,lang);if(cat==='lecture'&&window.LECT){const m=LECT.MON,x=L-(m.length-1);return monTr(m[Math.min(L,m.length-1)])+(x>0?' '+ROMAN[Math.min(x-1,9)]:'')}
  const X=MON_EXTRA[cat],E=LADDER.length-1;if(X&&L>=E){if(L<E+X)return monTr(MON_XNAMES[cat][L-E]);L-=X}
  const r=monSrc(L),M=window.MON2,more=r.more?' '+ROMAN[Math.min(r.more-1,9)]:'';
  if(r.g!=null){const n=M.names[cat==='dictee'&&lang?dlc(lang):cat]||M.names[cat]||M.names.maths;return monTr(n[r.g])+more}
@@ -218,7 +220,7 @@ const BODY_COL={maths:['#A78BFA','#8B5CF6','#C084FC','#7C3AED','#94A3B8','#64748
  dictee:['#2DD4BF','#14B8A6','#5EEAD4','#0D9488','#F59E0B','#EA580C','#0F766E','#115E59','#0D9488','#134E4A'],
  geo:['#EF4444','#9333EA','#22C55E','#15803D','#A8A29E','#78716C','#8B5CF6','#0D9488','#78716C','#57534E'],
  science:['#A3E635','#65A30D','#38BDF8','#0369A1','#22C55E','#15803D','#CBD5E1','#64748B','#F97316','#C2410C']};
-function monsterSVG(L,cat,lang){if(newLook()){const nl=NL.monster(L,cat,lang);if(nl)return nl}cat=BEAST[cat]?cat:'maths';const M=window.MON2,id='mg'+(++monUid),src=monSrc(L),more=src.more;
+function monsterSVG(L,cat,lang){cat=monCat(cat,lang);if(newLook()){const nl=NL.monster(L,cat,lang);if(nl)return nl}cat=BEAST[cat]?cat:'maths';const M=window.MON2,id='mg'+(++monUid),src=monSrc(L),more=src.more;
  if(src.g!=null){const r=M.draw(cat,10+src.g,id);
   if(r){let body=r.body,defs=rg(id,r.col);
    if(cat==='dictee'&&lang){const l=dlc(lang),[x,y,z]=r.hat;

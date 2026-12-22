@@ -14,8 +14,10 @@ const p = await b.newPage();
 await p.goto(pathToFileURL(resolve(root, 'index.html')).href);
 const G = await p.evaluate(() => ({
   ladder: LADDER, mathsLevels: 1 + Math.max(...Object.values(MSTEPS).flat().map(s => s[0])),
-  dicteeLevels: Math.max(...Object.keys(DNAMES).map(l => nLad(l).length)),
-  dicteeAll: Object.keys(DNAMES).reduce((n, l) => n + nLad(l).length, 0),
+  // CON-73: Orthographe has its levels per language and one present per level (the highest); the presents of the old
+  // dictation are the bonus of the languages, one per level beaten in all of them, without a mini-game (LADDER_BON)
+  orth: Math.max(...Object.keys(LANGS).map(l => orthLevels(l))), bonus: LADDER_BON,
+  classes: Object.fromEntries(Object.entries(CLASS_RANGES.orthographe).map(([l, R]) => [l, [orthLevels(l), R]])),
   monsters: MON_HAND.length + (window.MON2 ? window.MON2.count : 0),
   // Lecture (4.80): one row of monsters per language like the dictation, its own 48 names, 5 stickers more after the 48
   lecture: { all: LECT.langs ? Object.keys(LECT.PACKS).reduce((n, l) => n + LECT.levels(l), 0) : 0,
@@ -28,26 +30,26 @@ const G = await p.evaluate(() => ({
   // 4.107 (JEU-10): a subject with a mini-game has its own ladder (the game at the 12th victory)
   // 4.111 (CON-18): the maths have 4 levels more than the ladder: 4 stickers after the 48 (MATHS_TAIL) and 4 monsters more
   tails: TAILS, monx: MON_EXTRA, mathsAll: ladderOf('maths').length,
-  ladders: Object.fromEntries(['maths', 'dictee', 'geo', 'science', 'lecture', 'histoire', 'orthographe', 'grammaire'].map(c => [c, ladderBase(c)]))
+  ladders: Object.fromEntries(['maths', 'dictee', 'geo', 'science', 'lecture', 'histoire', 'orthographe', 'grammaire'].map(c => [c, c === 'dictee' ? LADDER_BON : ladderBase(c)]))
 }));
 await b.close();
 
 const N = G.ladder.length, bad = [];
-const most = { maths: G.mathsLevels, dictee: G.dicteeAll };
+const most = { maths: G.mathsLevels, orthographe: G.orth };
 const file = process.argv[2];
 if (file) {
   const C = JSON.parse(readFileSync(file, 'utf8'));
   most.geo = ((C.geo || {}).levels || []).length;
   most.science = new Set(((C.science || {}).questions || []).map(q => q.lvl)).size;
   most.histoire = new Set(((C.histoire || {}).questions || []).map(q => q.lvl)).size;
-  most.orthographe = new Set(((C.orthographe || {}).questions || []).map(q => q.lvl)).size;
+  const last = Math.max(-1, ...((C.orthographe || {}).questions || []).map(q => q.lvl));
+  if (last >= G.orth) bad.push(`orthographe: a question at level ${last}, the subject has ${G.orth} levels`);
   most.grammaire = new Set(((C.grammaire || {}).questions || []).map(q => q.lvl)).size;
 }
 for (const [c, n] of Object.entries(most)) {
   const cap = N + (c === 'lecture' ? 0 : (G.tails[c] || []).length), mons = G.monsters + (G.monx[c] || 0);
   if (n > cap) bad.push(`${c}: ${n} victories possible, the ladder has ${cap} unlocks`);
-  const lv = c === 'dictee' ? G.dicteeLevels : n;
-  if (lv > mons) bad.push(`${c}: ${lv} levels, only ${mons} monsters`);
+  if (n > mons) bad.push(`${c}: ${n} levels, only ${mons} monsters`);
 }
 if (G.monsters < N) bad.push(`${G.monsters} monsters for a ladder of ${N}`);
 { const L = G.lecture;
@@ -61,10 +63,13 @@ for (const [c, h] of Object.entries(G.have)) G.ladders[c].forEach((e, i) => {
   if (!(k in h)) bad.push(`ladder ${i + 1}: unknown kind ${e}`);
   else if (j >= h[k]) bad.push(`${c}, victory ${i + 1}: ${e} is not drawn (${h[k]} of kind ${k})`);
 });
+for (const [l, [n, R]] of Object.entries(G.classes)) { // the classes follow one another and cover every level
+  let at = 0; for (const [k, a, z] of R) { if (a !== at || z < a) bad.push(`orthographe ${l}: ${k} goes from ${a} to ${z}, ${at} expected`); at = z + 1; }
+  if (at !== n) bad.push(`orthographe ${l}: its classes stop at ${at}, it has ${n} levels`); }
 for (const [c, L] of Object.entries(G.ladders)) {
-  if (L.length !== N) bad.push(`${c}: its ladder has ${L.length} unlocks, not ${N}`);
+  if (c !== 'dictee' && L.length !== N) bad.push(`${c}: its ladder has ${L.length} unlocks, not ${N}`);
   const dup = L.filter((e, i) => L.indexOf(e) !== i);
   if (dup.length) bad.push(`${c} ladder: twice ` + dup.join(', '));
 }
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
-console.log(`Ladder: ${N} unlocks, ${G.monsters} monsters; most victories: ${Object.entries(most).map(([c, n]) => c + ' ' + n).join(', ')}, lecture ${G.lecture.all} (ladder ${G.lecture.ladder}).`);
+console.log(`Ladder: ${N} unlocks, ${G.monsters} monsters; most victories: ${Object.entries(most).map(([c, n]) => c + ' ' + n).join(', ')}, lecture ${G.lecture.all} (ladder ${G.lecture.ladder}), bonus of the languages ${G.bonus.length}.`);

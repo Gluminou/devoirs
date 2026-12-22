@@ -31,7 +31,7 @@ const MASC={'le chapeau de magicienne':tt('le chapeau de magicien'),"le chapeau 
 const masc=n=>boy()&&MASC[n]||n;
 // names to SHOW (EQUIP and ROBES names stay the keys of the drawings)
 const itemName=(c,j)=>tc(masc(EQUIP[c][j][0])),robeName=(c,j)=>shortsOn()?ENSEMBLES[c][j]:tc(masc(ROBES[c][j][0])),heroOf=c=>masc(CATS[c].hero),shoeName=(c,j)=>tc(SHOES[c][j][0]);
-const CATS={dictee:{name:tt('Dictée des nombres'),hero:tt('reporter'),icon:'🔢',hue:182},maths:{name:tt('Mathématiques'),hero:tt('magicienne des nombres'),icon:'🪄',hue:268},geo:{name:tt('Géographie'),hero:tt('exploratrice'),icon:'🌍',hue:132},science:{name:tt('Science et vie'),hero:tt('scientifique'),icon:'🔬',hue:95},
+const CATS={/* CON-73: not a subject any more, the presents of the old dictation (35-orthographe.js) */dictee:{name:tt('Bonus des langues'),hero:tt('reporter'),icon:'🏅',hue:182},maths:{name:tt('Mathématiques'),hero:tt('magicienne des nombres'),icon:'🪄',hue:268},geo:{name:tt('Géographie'),hero:tt('exploratrice'),icon:'🌍',hue:132},science:{name:tt('Science et vie'),hero:tt('scientifique'),icon:'🔬',hue:95},
  lecture:{name:tt('Lecture'),hero:tt('conteuse'),icon:'📖',hue:172},
  histoire:{name:tt('Histoire'),hero:tt('archéologue'),icon:'🏰',hue:25},
  orthographe:{name:tt('Orthographe'),hero:tt('écrivaine'),icon:'✍️',hue:265},

@@ -16,7 +16,7 @@ const url = pathToFileURL(resolve(root, 'index.html')).href;
 const REAL = {
   'devoirs.name': JSON.stringify('Chloé'),
   'devoirs.lvl.maths': '7',
-  'devoirs.lvl.dictee.fr-FR': '5',
+  'devoirs.lvl.orthographe.fr-FR': '5',
   'devoirs.tests': JSON.stringify([{ a: 'maths', d: '2026-12-19', ok: 12, n: 15 }]),
   'devoirs.avatar': JSON.stringify({ hair: 'queue' }),
 };
@@ -29,6 +29,8 @@ async function open(sandbox) {
     if (!sessionStorage.getItem('test.seeded')) {
       sessionStorage.setItem('test.seeded', '1');
       for (const [k, v] of Object.entries(real)) localStorage.setItem(k, v);
+      // a device that has synced once has the content; without it the migrations wait (src/index.html, 22/12)
+      localStorage.setItem('devoirs-content', '{}');
       if (sandbox) sessionStorage.setItem('mm.sandbox', JSON.stringify({ at: Date.now(), d: {} }));
     }
   }, [REAL, sandbox]);
@@ -47,7 +49,7 @@ const realKeys = p => p.evaluate(() => {
   const r = await realKeys(p);
   if (!r['devoirs.ftue']) bad.push('real profile with progress: devoirs.ftue was not set, the first launch could play for her');
   if (await p.evaluate(() => ftueNeeded())) bad.push('real profile with progress: ftueNeeded() is true');
-  if (await p.evaluate(() => ['maths', 'geo', 'science'].some(c => placeNeeded(c, '')) || placeNeeded('dictee', 'fr-FR'))) bad.push('real profile: a trial fight (placement) could start for her');
+  if (await p.evaluate(() => ['maths', 'geo', 'science'].some(c => placeNeeded(c, '')) || placeNeeded('orthographe', 'fr-FR'))) bad.push('real profile: a trial fight (placement) could start for her');
   if (await p.evaluate(() => wins('maths')) !== 7) bad.push('real profile: her victories changed (wins)');
   for (const [k, v] of Object.entries(REAL)) if (r[k] !== v) bad.push(`real profile: ${k} changed on load`);
   if (await p.evaluate(() => !!document.getElementById('sbxbar'))) bad.push('real profile: the test-profile band is showing');

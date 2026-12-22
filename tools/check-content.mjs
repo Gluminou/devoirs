@@ -167,7 +167,7 @@ for (const cat of ['science', 'histoire', 'orthographe', 'grammaire']) if (C[cat
   if (sciN > N) bad.push(`science: ${sciN} levels, the unlock ladder has ${N}: add unlocks (and monsters) first`);
   const hisN = new Set(((C.histoire || {}).questions || []).map(q => q.lvl)).size;
   if (hisN > N) bad.push(`histoire: ${hisN} levels, the unlock ladder has ${N}: add unlocks (and monsters) first`);
-  const orN = new Set(((C.orthographe || {}).questions || []).map(q => q.lvl)).size;
+  const orN = 1 + Math.max(-1, ...((C.orthographe || {}).questions || []).map(q => q.lvl));
   if (orN > N) bad.push(`orthographe: ${orN} levels, the unlock ladder has ${N}: add unlocks (and monsters) first`);
 }
 if (C.reset !== undefined && !(typeof C.reset === 'string' && C.reset)) bad.push('reset: must be a non-empty string');

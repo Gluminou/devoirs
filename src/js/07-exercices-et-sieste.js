@@ -21,7 +21,7 @@ function exResult(cat,id,ok,n,step,last,label){const good=ok/n>=.8,cd=cdAfter(ca
    devoirs.cd.<cat>[.<lang>] = {L, d, ex:[{id, ok}]}; it only counts while the monster is still level L. */
 const CD_MIN=.7,CD_MAX=3;
 const cdKey=(cat,lang)=>'devoirs.cd.'+cat+(lang?'.'+lang:'');
-const cdSub=(cat,id)=>cat==='dictee'?id:cat==='lecture'?String(id).split('|')[0]:'';
+const cdSub=(cat,id)=>cat==='orthographe'?orthLang(id):cat==='lecture'?String(id).split('|')[0]:'';
 // an exercise that no longer opens (CON-63: « familles de mots » left the Lecture) counts as done: the monster never
 // stays asleep on an exercise she cannot do
 const cdGone=(cat,e)=>!e.ok&&(cat!=='lecture'||!!window.LECT)&&!cdRoute(cat,e.id);
@@ -30,7 +30,7 @@ function cdOf(cat,lang){const c=store.get(cdKey(cat,lang),null);return c&&c.L===
 // launch, is followed by ONE short exercise (the notion she missed most), not up to CD_MAX: a small training, then the
 // rematch. Each subject once (its first lost Test, counted in devoirs.tests, where this defeat is already written).
 function cdMax(b){const f=store.get('devoirs.ftue',null);if(!f||!f.place)return CD_MAX;
- const lost=store.get(TKEY,[]).filter(t=>t.a===b.cat&&!t.win&&(t.lang||'')===(b.lang||'')).length;return lost<=1?1:CD_MAX}
+ const lost=store.get(TKEY,[]).filter(t=>isAct(t,b.cat,b.lang)&&!t.win).length;return lost<=1?1:CD_MAX}
 function cdPending(cat,id){const c=cdOf(cat,cdSub(cat,id));return !!c&&c.ex.some(e=>e.id===id&&!e.ok)}
 function cdStart(b){const cnt={},seen=[];(b.wrong||[]).forEach(id=>{if(!(id in cnt))seen.push(id);cnt[id]=(cnt[id]||0)+1});
  const ids=seen.filter(id=>cdRoute(b.cat,id)).sort((x,y)=>cnt[y]-cnt[x]).slice(0,cdMax(b));if(!ids.length)return null;
@@ -38,7 +38,6 @@ function cdStart(b){const cnt={},seen=[];(b.wrong||[]).forEach(id=>{if(!(id in c
 // where an exercise of the cooldown list opens, and how it is called
 function cdRoute(cat,id){if(cat==='maths'){const e=exList().find(x=>x.type===id);return e?'#maths/exercice/'+encodeURIComponent(e.id):''}
  if(cat==='geo')return GKIND[id]?'#geo/exercice/'+id:'';if(QCM_CATS.includes(cat))return sThemes(cat).some(t=>t.id===id)?'#'+cat+'/exercice/'+encodeURIComponent(id):'';
- if(cat==='dictee')return dLangs().includes(id)?'#dictee/exercice/'+id:'';
  if(cat==='lecture'){const [l,e]=String(id).split('|');return window.LECT&&LECT.has(l,e)?'#lecture/exercice/'+encodeURIComponent(id):''}return ''}
 function cdLabel(cat,id){if(cat==='maths'){const e=exList().find(x=>x.type===id);return[MICON[id]||'➕',e?e.title:id]}
  if(cat==='geo')return[GKIND[id][1],GKIND[id][0]];if(QCM_CATS.includes(cat)){const t=sThemes(cat).find(x=>x.id===id)||{};return[t.icon||CATS[cat].icon,t.title||id]}

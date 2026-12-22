@@ -25,7 +25,7 @@ for (const lang of ['fr', 'en', 'zh']) {
   await p.waitForTimeout(500);
   const r = await p.evaluate(() => {
     const seen = {};
-    for (const cat of Object.keys(CATS)) {
+    for (const cat of SUBJECTS) { // CON-73: « dictee » is no longer a subject (its presents only)
       const langs = catLangs(cat).filter(Boolean);
       for (const lg of langs.length ? langs : [undefined]) for (let L = 0; L < LADDER.length + 2; L++) {
         const n = monsterName(L, cat, lg); (seen[n] = seen[n] || new Set()).add(cat);
