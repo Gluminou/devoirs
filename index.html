@@ -4528,12 +4528,12 @@ Object.assign(GEN,{
   return{html:pbq(txt)+`<div class="purses">${pm(A,'red')}${pm(B,'blue')}</div>`,say:txt,choices:ch,a:ans,k:'b'+A.join('.')+'/'+B.join('.'),l:tt('Comparer deux porte-monnaie'),calc:['',ans,''],
    why:tt('Le rouge : {a} = {sa}. Le bleu : {b} = {sb}. Compte la valeur, pas le nombre de pièces.',{a:A.map(money).join(' + '),sa:money(sa),b:B.map(money).join(' + '),sb:money(sb)})}},
  // m 3 (backlog CON-68): she places the small hand herself on a whole hour, the big hand stays on 12 (drawClock)
- horloge:(m,lo=0)=>{if(m>=3&&Math.random()<(lo>=2?.6:.4)){const h=rnd(1,12),txt=tt('Place la petite aiguille pour qu’il soit {h} heures.',{h});
+ horloge:(m,lo=0)=>{if(m>=3&&Math.random()<(lo>=2?.6:.4)){const h=rnd(1,12),txt=(h===1?tt('Place la petite aiguille pour qu’il soit 1 heure.'):tt('Place la petite aiguille pour qu’il soit {h} heures.',{h}));
    return{setclock:{from:pick([1,2,3,4,5,6,7,8,9,10,11].filter(x=>x!==h&&Math.abs(x-h)!==1))},html:pbq(txt),say:txt,a:h,k:'s'+h,l:tt('Place la petite aiguille'),calc:[tt('La petite aiguille montre le|horloge')+' ',h,''],
     why:tt('À {h} heures pile, la grande aiguille est sur le 12 et la petite aiguille montre le {h}.',{h})}}
   const f=m>=2&&(lo>=1||Math.random()<.5)?2:1;
   if(f===1){const h=rnd(1,12),ids=[hm(h,0),hm(h%12+1,0),hm(h===1?12:h-1,0),hm(12,(h*5)%60)],pics={},sp=[[h,0],[h%12+1,0],[h===1?12:h-1,0],[12,(h*5)%60]];
-   ids.forEach((x,j)=>pics[x]=clockSVG(...sp[j]));const txt=tt('Quelle horloge montre {h} heures ?',{h});
+   ids.forEach((x,j)=>pics[x]=clockSVG(...sp[j]));const txt=(h===1?tt('Quelle horloge montre 1 heure ?'):tt('Quelle horloge montre {h} heures ?',{h}));
    return{html:pbq(txt),say:txt,choices:shuffle([...new Set(ids)]),pics,a:ids[0],k:'h'+h,l:tt('Les heures pile'),calc:['',ids[0],''],
     why:tt('À {h} heures pile, la grande aiguille est sur le 12 et la petite aiguille montre le {h}.',{h})}}
   const M=MOMENTS(),x=pick(M),txt=x[1]+' '+tt('Quelle heure est-il ?');
