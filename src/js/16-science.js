@@ -92,7 +92,7 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run)battleFit(qs.length);const c
   if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},svg?2300:1300)}
   // 4.61 (Glums: « je veux que l'utilisateur entende l'explication de la correction dans son intégralité »): Suivant
   // waits until the voice has read the whole correction (fixWait), then wakes up
-  else{fixWait($('nx'),()=>speak(q.fix,UI_VOICE,SAY));$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
+  else{fixWait($('nx'),()=>speak(q.fix,UI_VOICE,SAY));$('nx').onclick=next;fixCard(cat)}}
  function next(){hush();i++;if(i<qs.length)draw();else finish()}
  function finish(){const n=res.filter(x=>x!=null).length;sessionDone(cat,test,n,ok,secs);
   const recap=`<table class="recap wide"><thead><tr><th>${tt('Question')}</th><th>${tt('Réponse')}</th></tr></thead><tbody>${qs.slice(0,n).map((q,j)=>`<tr class="${res[j]?'ok':'no'}"><td>${q.icon} ${esc(q.say)}</td><td>${res[j]?'✓':'✗'} ${esc(cap(q.labels?label(q,q.a):gname(q.form==='cont'||q.form==='capof'||q.form==='q'?q.a:q.id).n))}</td></tr>`).join('')}</tbody></table>`;

@@ -80,6 +80,11 @@ jobs:
       - name: Le personnage garde sa taille sur l'accueil
         run: node tools/check-accueil.mjs
 
+      # Deux monstres de deux matières n'ont jamais le même nom (JEU-46, 22 décembre 2026 : deux « Chuchoti »),
+      # en français, en anglais et en mandarin.
+      - name: Chaque monstre a son propre nom
+        run: node tools/check-noms.mjs
+
       # « Rejouer le premier lancement » (Glums, 20 décembre 2026) : le profil d'essai ne touche jamais
       # à la progression de Chloé, et le premier lancement ne se joue que pour un profil neuf.
       - name: Le profil d'essai ne touche pas à sa progression

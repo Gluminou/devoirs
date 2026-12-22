@@ -1140,14 +1140,33 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .endconf{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
 .endconf i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:endfall var(--d) linear var(--w) forwards;opacity:0}
 @keyframes endfall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:1;transform:translateY(105vh) rotate(var(--r))}}
-.end.lose .fleebox{position:relative;width:100%;height:130px;overflow:hidden}
-.end.lose .flee-mon{position:absolute;left:calc(50% - 60px);top:5px;width:120px;margin:0;animation:fleewig .22s ease-in-out .3s 4 alternate,fleerun 1.6s ease-in 1.2s forwards}
-.end.lose .dust{position:absolute;left:calc(50% - 80px);bottom:6px;font-size:34px;opacity:0;animation:dust .9s ease-out 1.3s}
-@keyframes fleewig{from{transform:rotate(-8deg)}to{transform:rotate(8deg) translateY(-6px)}}
-@keyframes fleerun{0%{transform:none}55%{transform:translateX(calc(50vw + 80px))}56%{transform:translateX(calc(50vw + 80px)) scaleX(-1)}100%{transform:translateX(min(42vw,300px)) rotate(-18deg) scaleX(-1)}}
-@keyframes dust{0%{opacity:0;transform:scale(.4)}30%{opacity:1}100%{opacity:0;transform:translateX(-40px) scale(1.4)}}
-.end.lose .goodjob{font-weight:700;font-size:17px}.end.lose .stars{display:block;font-size:18px;letter-spacing:1px;margin-bottom:2px;animation:pop .5s ease-out .4s both}
-@media (prefers-reduced-motion:reduce){.end.lose .flee-mon,.end.lose .dust,.gbhalo::before,.gearbig.go *,.endconf{animation:none!important}.endconf{display:none}}
+.party.end.lose{padding:14px 16px 16px;gap:6px}.party.end.lose .score{font-size:26px}
+/* JEU-41/42: the defeat, a little stage like the fight's; the monster teases, dashes off and stays gone */
+.end.lose .lostage{position:relative;width:min(100%,600px);height:clamp(140px,25vh,210px);margin:0 auto 2px;overflow:hidden;border-radius:22px;background:linear-gradient(to bottom,color-mix(in srgb,var(--accent) 12%,var(--bg)) 0 74%,color-mix(in srgb,var(--accent) 22%,var(--bg)) 74% 100%)}
+.end.lose .lome{position:absolute;left:8%;bottom:8%;width:clamp(96px,22%,140px)}
+.end.lose .lomon{position:absolute;right:10%;bottom:7%;width:clamp(96px,24%,150px);animation:lodash 1.1s cubic-bezier(.55,0,.8,.3) 2.1s forwards}
+.end.lose .lomon-in{transform-origin:50% 100%;animation:lotease .26s ease-in-out .35s 6 alternate}
+.end.lose .lomon-in svg{display:block;width:100%;height:auto}
+@keyframes lotease{from{transform:rotate(-9deg) translateY(0)}to{transform:rotate(9deg) translateY(-10px) scaleY(1.04)}}
+@keyframes lodash{0%{transform:none}12%{transform:translateX(-14px) scaleX(.94)}100%{transform:translateX(calc(60vw + 260px)) skewX(-12deg);opacity:0;visibility:hidden}}
+.end.lose .lodust{position:absolute;right:8%;bottom:4%;width:clamp(110px,28%,170px);fill:#fff;stroke:color-mix(in srgb,var(--accent) 30%,#c9c2b8);stroke-width:3;opacity:0;transform-origin:30% 80%;animation:lopuff 1.3s ease-out 2.2s forwards}
+@keyframes lopuff{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:translateX(-30px) scale(1.35)}}
+.end.lose .losp{position:absolute;right:12%;height:7px;border-radius:4px;background:color-mix(in srgb,var(--accent) 45%,var(--bg));opacity:0;animation:losp .7s ease-out 2.25s forwards}
+.end.lose .losp.s1{bottom:44%;width:60px}.end.lose .losp.s2{bottom:32%;width:90px;animation-delay:2.32s}.end.lose .losp.s3{bottom:20%;width:50px;animation-delay:2.4s}
+@keyframes losp{0%{opacity:0;transform:translateX(0)}30%{opacity:.9}100%{opacity:0;transform:translateX(120px)}}
+.end.lose .lostep{position:absolute;bottom:7%;width:16px;height:10px;border-radius:50%;background:color-mix(in srgb,var(--accent) 35%,#8a7f72);opacity:0;animation:lostep .3s ease-out forwards}
+.end.lose .lostep.t1{right:22%;animation-delay:2.5s}.end.lose .lostep.t2{right:14%;bottom:9%;animation-delay:2.62s}.end.lose .lostep.t3{right:6%;animation-delay:2.74s}
+@keyframes lostep{to{opacity:.55}}
+.end.lose .lotitle{font-size:clamp(28px,6.5vw,42px);color:var(--accent);margin:4px 0 0;line-height:1.1;animation:lopop .5s cubic-bezier(.3,1.6,.5,1) 2.4s both}
+@keyframes lopop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.end.lose .lohp{display:flex;flex-direction:column;align-items:center;gap:2px;margin:2px auto}
+.end.lose .lohp .hp{width:min(340px,86%);height:24px;border-radius:12px}
+.end.lose .lohp .hp i{width:100%;animation:lohp 1.4s ease-in-out .5s forwards}.end.lose .lohp .hp span{line-height:24px;font-size:14px}
+@keyframes lohp{to{width:var(--to)}}
+.end.lose .lohp p{margin:0;font-weight:800;font-size:clamp(15px,3.6vw,18px)}
+.end.lose .goodjob{font-weight:700;font-size:clamp(15px,3.6vw,17px);margin:2px 0}
+.end.lose .loguide{max-width:600px;margin:2px auto}.end.lose .loguide .guide{justify-content:center}.end.lose .loguide .gimg{width:clamp(70px,14vw,104px)}.end.lose .loguide .gbub{flex:0 1 auto;text-align:left;font-size:clamp(15px,3.8vw,18px)}
+@media (prefers-reduced-motion:reduce){.end.lose .lomon{display:none}.end.lose .lohp .hp i{width:var(--to)}.end.lose .lomon-in,.end.lose .lodust,.end.lose .losp,.end.lose .lostep,.end.lose .lotitle,.end.lose .lohp .hp i,.gbhalo::before,.gearbig.go *,.endconf{animation:none!important}.endconf{display:none}}
 /* backlog JEU-10: mini-games */
 /* JEU-25: the mini-games in the app's art direction, with drawings already in the app: a game is a coloured tile like
    the home's (its subject's colour), its picture a drawing with the sticker outline, a drawn padlock while locked; in a
@@ -1342,6 +1361,13 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .famerr{color:#b3261e;text-align:left}
 /* CON-03: everything won in this subject */
 .allwon{display:flex;flex-direction:column;gap:10px;align-items:center;margin:8px auto;max-width:640px}.allwon .row{justify-content:center;flex-wrap:wrap}
+/* CON-28 (Year 2 statistics): tally chart, pictogram, block diagram */
+.tbl.tally td{text-align:left}.tly{display:block;height:34px;width:auto}.tly line{stroke:var(--ink,#2A2340);stroke-width:3.2;stroke-linecap:round}
+.tbl.picto td{text-align:left;font-size:clamp(10px,calc((min(100vw,560px) - 200px) / (var(--n,6) * 1.4)),26px);letter-spacing:.08em;white-space:nowrap;padding:8px 10px}.tbl.picto th{white-space:nowrap}.pkey{text-align:center;font-weight:700;color:var(--muted);margin:2px 0 6px}
+.bars{margin:8px auto;max-width:380px;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:6px 8px}.bars figcaption{font-weight:700;font-size:16px;color:var(--muted);text-align:center}
+.bars svg{width:100%;height:auto;display:block}.bars .g{stroke:var(--line);stroke-width:1.5}.bars text{font:700 13px var(--display);fill:var(--muted)}.bars text.e{font-size:24px}.bars rect{fill:#60A5FA;stroke:#2F7FE0;stroke-width:2}
+/* CON-29: one big arrow for the quarter turns */
+.arrows.big span{font-size:64px;width:96px;height:96px}
 /* JEU-27, JEU-31: Mots mêlés, Vivant ou pas, Drapeaux éclair */
 .mmart{display:flex;flex-direction:column;gap:2px;background:#FFFDF6;border-radius:14px;border:3px solid #fff;box-shadow:0 3px 6px rgba(0,0,0,.25);padding:8px;font-family:var(--display);color:#2A2340;font-size:18px;letter-spacing:4px;width:96px;height:96px;justify-content:center;align-items:center}
 .mmclues{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.mmclue{font-family:var(--display);font-weight:700;font-size:24px;min-width:48px;text-align:center;padding:4px 10px;border-radius:12px;background:var(--paper);border:2px solid var(--line)}.mmclue.got{background:#34D399;color:#fff;border-color:#34D399;text-decoration:line-through}
@@ -1356,6 +1382,23 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .mlvb.on{background:var(--accent,#4F46E5);border-color:var(--accent,#4F46E5);color:#fff}.mlvb:disabled{opacity:.55}.mlvb .mlock{width:16px;height:16px}
 .minicard .mlvl{font-weight:800}.mlvup{font-weight:800;color:#16A34A}
 
+
+/* JEU-44: the correction card of a wrong answer, the same in every subject (fixCard in 03-ecrans.js) */
+.fixc{width:min(640px,100%);margin:0 auto;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;color:var(--ink);background:var(--paper);border-radius:22px;padding:16px 18px 18px}
+.fixc .ld{font-size:20px;font-weight:700;line-height:1.35}
+.fixc .ld .num{font-family:var(--display)}
+.fixc .bg{font-family:var(--read);font-weight:700;font-size:clamp(30px,8vw,48px);line-height:1.25;color:var(--ok);overflow-wrap:anywhere}
+.fixc .bg.dsp{font-family:var(--display);font-weight:600}
+.fixc .bg.long{font-size:clamp(24px,5vw,32px)}
+.fixc .bg.han,.fixc .bg .han{font-family:var(--han)}
+.fixc .bg *{color:inherit!important;font-family:inherit;background:none!important}
+.fixc .bg ruby rt{font-family:var(--body);font-size:.4em;color:var(--ink)!important}
+.fixc .bg img{max-height:90px}
+.fixc .wh{font-size:20px;font-weight:600;line-height:1.35;max-width:44ch}
+.fixc .btn{margin-top:8px}
+.fixf.written.no,.fixf.answer.no{text-decoration:none;color:var(--ink);border-color:var(--line)}
+.fixf i{font-style:normal;color:var(--bad);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:6px}
+@media(max-width:600px){.fixc .ld,.fixc .wh{font-size:18px}}
 </style>
 </head>
 <body>
@@ -1983,6 +2026,35 @@ function lastTest(area,lang){const l=store.get(TKEY,[]).filter(x=>x.a===area&&(!
 // short form for narrow rows (Espace parents on a phone)
 const whenShort=d=>d===today()?tt('auj.'):d===dstr(new Date(Date.now()-864e5))?tt('hier|court'):new Date(d+'T12:00').toLocaleDateString(UI_LOC,{day:'numeric',month:'numeric'});
 const whenText=d=>d===today()?tt("aujourd'hui"):d===dstr(new Date(Date.now()-864e5))?tt('hier'):new Date(d+'T12:00').toLocaleDateString(UI_LOC,{weekday:'long',day:'numeric',month:'long'});
+/* A wrong answer, in every subject (backlog JEU-44, Glums' choice A of the mock-ups in backlog-essais/correction/, and
+   JEU-45): one card right under her answer, in place of the keyboard: « La bonne réponse : » (or « 0 s'écrit : »), the
+   right answer big and green, the reason under it, Suivant inside the card. Her answer stays where she wrote it, only
+   the wrong letters in red. The card always ends above the theme's ground strip (JEU-45: Suivant was hidden behind it).
+   Each subject still writes its .corr as before; this reshapes it, and leaves it as it is if it does not recognise it.
+   Suivant keeps its own waiting (fixWait: she hears the whole correction first). */
+const lcsKeep=(a,b)=>{const A=[...a],B=[...b],n=A.length,m=B.length,T=Array.from({length:n+1},()=>Array(m+1).fill(0));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)T[i][j]=A[i]===B[j]?T[i+1][j+1]+1:Math.max(T[i+1][j],T[i][j+1]);
+ const ka=Array(n).fill(false);let i=0,j=0;while(i<n&&j<m){if(A[i]===B[j]){ka[i++]=true;j++}else if(T[i+1][j]>=T[i][j+1])i++;else j++}return{A,ka}};
+function fixCard(cat){const fb=$('fb'),c=fb&&fb.querySelector('.corr'),nx=$('nx'),v=view();
+ const scroll=el=>{const g=document.createElement('div');g.style.cssText='position:absolute;height:var(--ground-h)';document.body.appendChild(g);const gh=g.offsetHeight;g.remove();
+  const w=document.querySelector('.wrap');if(w)w.style.paddingBottom=(gh+40)+'px';const lim=innerHeight-gh-12,r=el.getBoundingClientRect();if(r.bottom>lim)scrollBy(0,r.bottom-lim);else if(r.top<0)el.scrollIntoView({block:'nearest'})};
+ if(!c||!nx){if(fb)fb.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+ const h=s=>{const e=c.querySelector(s);return e?e.innerHTML:''};let ld=tt('La bonne réponse :'),bg='',wh=h('.why').replace('💡','').trim();
+ if(cat==='dictee'){const k=c.querySelector('.calc');ld=k?k.innerHTML+' :':ld;bg=h('.model').replace(/<span class="pyn">.*?<\/span>/,'');const p=c.querySelector('.pyn');if(p)wh=esc(p.textContent)}
+ else if(cat==='maths')bg=h('.calc');
+ else if(cat==='lecture')bg=h('.lfix');
+ else{const g=c.querySelector('.good'),b=g&&g.querySelector('b');if(b)bg=b.innerHTML;const f=c.querySelector('.bigflag');if(f)bg=f.innerHTML}
+ if(!bg.trim()){scroll(fb);return}
+ const txt=bg.replace(/<[^>]+>/g,'').trim(),long=txt.length>18,han=/[\u4e00-\u9fff]/.test(txt);
+ // her own answer, written in the field: the letters that are not in the right answer, in red
+ const typed=$('typed'),field=v.querySelector('.written,.answer');
+ if(typed&&cat==='dictee'){const D=lcsKeep(typed.textContent,txt),far=D.ka.filter(Boolean).length<D.A.length/2;typed.innerHTML=D.A.map((x,i)=>D.ka[i]&&!far?esc(x):`<i>${esc(x)}</i>`).join('')}
+ if(field)field.classList.add('fixf');
+ // what she typed with is put away: keyboards, number pads, Valider
+ v.querySelectorAll('.kbd,.pad').forEach(x=>x.remove());if($('lok')){const lb=v.querySelector('.lbank');if(lb)lb.remove()}['mok','lok'].forEach(id=>{const b=$(id);if(b){const r=b.closest('.row');(r||b).remove()}});
+ const d=document.createElement('div');d.className='fixc';
+ d.innerHTML=`<div class="ld">${ld}</div><div class="bg${cat==='dictee'||han?'':' dsp'}${long?' long':''}${han?' han':''}">${bg}</div>${wh?`<div class="wh">${wh}</div>`:''}`;
+ d.appendChild(nx);fb.innerHTML='';fb.appendChild(d);requestAnimationFrame(()=>scroll(d))}
 // End of an Exercice: the score, and again or done. (Tests end with battleEnd.)
 function endCard(ok,n,area,id,again,backTo,extra){
  const good=ok/n>=.8;beep(good);mascot(good?'party':'wave');
@@ -3159,13 +3231,17 @@ const EMOT=new RegExp(EMOK,'u'),EMOG=new RegExp(EMOK,'gu');
 const ICOSEL='.pdig li,.pdig p,.psum,.sub small,.albtab,.ic,.qcat,.again,.btn,h2,.sect,.mcat,.mlang,.prow,.psub,td,th,summary,.pick small,.look small,.lvlmove,.note,.catline';
 // ART-15 (Glums: every icon that does not follow the art direction): the filter chips and the small lines of the lists
 // too, and an emoji with no drawn icon becomes the Lecture word drawing of the same emoji when there is one (art/lw)
-const ICOSEL2='.chip,.tx small,.bigpic';
+const ICOSEL2='.chip,.tx small,.bigpic,.hear';
 const EMOANY=/\p{Extended_Pictographic}\uFE0F?(\u200D\p{Extended_Pictographic}\uFE0F?)*/gu;
+// and a few emoji whose drawing exists elsewhere in the app (a familiar, a sticker)
+// ART-15 (Glums OK 22/12 05:33 and 05:38): the 13 emoji with no drawing anywhere, drawn in the app's style (art/ui/e-<code point>)
+const EMOART={'🦣':'pet/histoire-0-1','🎧':'stk/dictee-2','🧩':'ui/e-1f9e9','🏺':'ui/e-1f3fa','⚡':'ui/e-26a1','↔':'ui/e-2194','🔊':'ui/e-1f50a','🔧':'ui/e-1f527','🖼':'ui/e-1f5bc','🔤':'ui/e-1f524','🔀':'ui/e-1f500','🗂':'ui/e-1f5c2','📝':'ui/e-1f4dd','📅':'ui/e-1f4c5','🌡':'ui/e-1f321'};
+const artPic=m=>{const k=EMOART[m]||EMOART[m.replace(/\uFE0F/g,'')];return newLook()&&k?`<img class="lwi ico" src="art/${k}.webp" alt="" draggable="false">`:null};
 const lwPic=m=>{if(!newLook()||!window.LECT||!LECT.pic)return null;const h=LECT.pic(m);return h&&h!==m?h.replace('class="lwi"','class="lwi ico"'):null};
 function icoify(root){if(!root)return;if(root.nodeType===3)root=root.parentNode;if(!root||!root.querySelectorAll)return;
  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),l=[];let n;
  while((n=w.nextNode())){const v=n.nodeValue;EMOANY.lastIndex=0;if(!EMOANY.test(v))continue;const p=n.parentElement;if(!p||!p.closest(ICOSEL+','+ICOSEL2)||p.closest('svg,.frame,textarea,input'))continue;l.push(n)}
- l.forEach(n=>{let ch=false;const h=esc(n.nodeValue).replace(EMOANY,m=>{const k=EMOI[m]||EMOI[m.replace(/\uFE0F/g,'')];if(k){ch=true;return ico(k)}const g=lwPic(m);if(g){ch=true;return g}return m});
+ l.forEach(n=>{let ch=false;const h=esc(n.nodeValue).replace(EMOANY,m=>{const k=EMOI[m]||EMOI[m.replace(/\uFE0F/g,'')];if(k){ch=true;return ico(k)}const g=artPic(m)||lwPic(m);if(g){ch=true;return g}return m});
   if(!ch)return;const t=document.createElement('template');t.innerHTML=h;n.replaceWith(t.content)})}
 new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(icoify))).observe(document.getElementById('app'),{childList:true,subtree:true});
 
@@ -3379,7 +3455,7 @@ const MNAMES={
  // Histoire (backlog CON-09): from the dust of the caves to the castle; their drawings are AI art (newlook.js), maths shapes as fallback
  histoire:['Poussiérou','Fossilou','Grottin','Bifaçor','Sablichrone','Aqueducor','Druidou','Heaumor','Trébuchor','Titan des Âges'],
  // Orthographe (backlog CON-07): the monsters of spelling mistakes, ink blots and erasers; AI art later, maths shapes as fallback
- orthographe:['Tachou','Ratourou','Gommitou','Bavurix','Fautor','Accentrix','Majuscor','Ponctuor','Dictionor','Roi Grimoire'],
+ orthographe:['Tachou','Ratourou','Gommitou','Bavurix','Fautor','Accentrix','Majusculon','Ponctuix','Dictionor','Roi Orthographus'],
  // Grammaire (backlog CON-44): the monsters that mix up sentences; AI art later, maths shapes as fallback
  grammaire:['Phrasou','Pointigrou','Sujetou','Verbinou','Pronomix','Adjectou','Accordix','Négator','Tempstor','Roi Syntaxe']};
 // Dictation: a family per language, the same noise makers dressed differently, with names in their own language.
@@ -3776,12 +3852,20 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
  const dips=win&&b?diplomaWin(cat,lang,L):[]; // 4.105 (JEU-04): the grand boss of a class gives its diploma, after the unlock
  testDone(cat,ok,n,lang,L,win,pauses);track('test_fin',{c:cat,l:lang,n:L,r:win?'gagne':'fui',ok,q:n,p:pauses,z:!!cd});sfx(win?'victory':'flee');mascot(win?'party':'wave');const wearIt=first&&rw&&(rw.kind==='item'||rw.kind==='shoes'||rw.kind==='robe');if(rw)setTimeout(()=>{window._afterReveal=()=>{const g=$('endgear');if(g){g.style.visibility='';g.classList.add('go');endParty()}if(wearIt)setTimeout(()=>{guideTip(G_SAY.wear,'#twear','point');firstTipRoom('#twear')},900);if(dips.length)setTimeout(()=>diplomaReveal(dips),400)};gearReveal(cat,after)},900);else if(dips.length)setTimeout(()=>diplomaReveal(dips),900);else if(win)setTimeout(endParty,600); // the unlock card under the victory waits for the reveal, so it is not seen twice
  // Backlog JEU-13 (Glums 2026-12-21): a victory puts what she won forward, BIG: her character wearing it next to the
-// prize in a halo, and a party on screen (endParty); a defeat stays fun and kind: the monster wiggles, runs off with a
-// puff of dust and peeks back, she sees what she did well (the life points she took, her right answers), never a reproach.
+// prize in a halo, and a party on screen (endParty); a defeat stays fun and kind, never a reproach.
+// Backlog JEU-41/42 (Glums 22/12: « pas fun du tout et pas dans la DA », « une fois l'animation terminée il revient »):
+// a little stage like the fight's, her character waving, the monster big, teasing, then dashing off in a cloud of dust
+// and footprints, and it STAYS gone; its life bar drains to what is left (what she took, in the fight's own colours);
+// Gribouille cheers in his bubble (not read aloud: the sentence has no recorded clip). No emoji, no stars row.
  const dmg=b&&b.max?Math.max(0,b.max-b.hp):0;
  view().innerHTML=`<div class="party end${win?' win':' lose'}">${win?`<div class="ko-mon">${monsterSVG(L,cat,lang)}</div><h2 class="endtitle">${tt('Victoire !')}</h2><p>${tt('Tu as battu {name}, le monstre du niveau {L}.',{name:esc(monsterName(L,cat,lang)),L})}</p>`
-   :`<div class="fleebox"><div class="flee-mon">${monsterSVG(L,cat,lang)}</div><span class="dust" aria-hidden="true">💨</span></div><h2>${tt("Il s'est enfui !")}</h2>
-   <p class="goodjob">${ok?`<span class="stars" aria-hidden="true">${'⭐'.repeat(Math.min(ok,15))}</span>${pl(ok,tt('{ok} bonne réponse : bien joué !',{ok}),tt('{ok} bonnes réponses : bien joué !',{ok}))}`:tt('Tu as essayé, et ça compte !')}${dmg?`<br>${tt('Tu lui as enlevé {d} points de vie sur {max} !',{d:dmg,max:b.max})}`:''}</p><p>${cd?` ${cd.ex.length>1?tt('Il va faire la sieste. Pour le réveiller, réussis ces exercices, puis tu pourras le combattre :'):tt('Il va faire la sieste. Pour le réveiller, réussis cet exercice, puis tu pourras le combattre :')}</p>${cdList(cat,cd)}`:` ${tt("Il reviendra au prochain test : tu vas l'avoir !")}</p>`}`}
+   :`<div class="lostage" aria-hidden="true"><div class="lome mascot m-wave">${avatarSVG(cat)}</div><div class="lomon"><div class="lomon-in">${monsterSVG(L,cat,lang)}</div></div>
+    <svg class="lodust" viewBox="0 0 140 80"><circle cx="34" cy="52" r="22"/><circle cx="62" cy="40" r="28"/><circle cx="96" cy="50" r="24"/><circle cx="118" cy="60" r="16"/><circle cx="16" cy="64" r="12"/></svg>
+    <i class="losp s1"></i><i class="losp s2"></i><i class="losp s3"></i><i class="lostep t1"></i><i class="lostep t2"></i><i class="lostep t3"></i></div>
+   <h2 class="lotitle">${tt("Il s'est enfui !")}</h2>
+   ${dmg?`<div class="lohp"><div class="hp"><i style="--to:${Math.round(100*b.hp/b.max)}%"></i><span>${b.hp} / ${b.max}</span></div><p>${tt('Tu lui as enlevé {d} points de vie sur {max} !',{d:dmg,max:b.max})}</p></div>`:''}
+   <p class="goodjob">${ok?pl(ok,tt('{ok} bonne réponse : bien joué !',{ok}),tt('{ok} bonnes réponses : bien joué !',{ok})):tt('Tu as essayé, et ça compte !')}</p>
+   <div class="loguide">${guideHTML(cd?(cd.ex.length>1?tt('Il va faire la sieste. Pour le réveiller, réussis ces exercices, puis tu pourras le combattre :'):tt('Il va faire la sieste. Pour le réveiller, réussis cet exercice, puis tu pourras le combattre :')):tt("Il reviendra au prochain test : tu vas l'avoir !"),'cheer')}</div>${cd?cdList(cat,cd):''}`}
   <div class="score">${ofN(ok,n)}</div>
   ${allWon?allWonHTML(cat):''}
   ${rw?`<div class="gearbig" id="endgear" style="visibility:hidden"><div class="gbme mascot m-party">${avatarSVG(cat,after)}</div><div class="gbprize"><div class="gbhalo"><div class="gbpic">${prizePic(cat,rw)}</div></div><b>${esc(rw.title)}</b><span>${esc(cap(rw.name))}</span></div></div>`:''}
@@ -3885,7 +3969,9 @@ function dicteeRound(lang,range,N,pen,exJ,run){
   $('fb').innerHTML=right?`<div class="say ok">${tt('Bravo !')}</div>${han?`<div class="heard">${NumWords.pinyin(n)}</div>`:''}`
    :`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div><div class="yours">${tt('Tu as écrit :')} <s class="${han?'han':''}">${esc(typed)}</s></div>
     <div class="calc">${tt('{n} s\'écrit',{n:`<span class="num">${n}</span>`})}</div><div class="model">${w}</div></div><button class="btn main big" id="nx">${i===N-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
-  if(right)autoNext();else{$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
+  // SON-08 (Glums' rule: she hears the whole correction, except in maths): the number is said again while the right
+  // word is on screen, with its recorded voice, and Suivant waits for the end of it
+  if(right)autoNext();else{fixWait($('nx'),()=>speak(String(n),lang,.7));$('nx').onclick=next;fixCard('dictee')}}
  function autoNext(){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(auto&&battle&&battle.dead)finish();else next()}},1300)}
  function next(){i++;if(i<N)draw();else finish()}
  function finish(){if(unwire)unwire();sessionDone('dictee',auto,log.length,ok,secs,lang);
@@ -3985,8 +4071,10 @@ const MSTEPS={count:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100]],next:[[0,10],[2
 // time and fractions from Year 2, tables 2, 5, 10 then 3, 4, 8 (Year 3) then 6, 7, 9, 11, 12 (Year 4), written
 // multiplication and perimeter in Year 3, no decimetres. China (人教版): 整时 in grade 1, all the 口诀 tables (5, 2, 3, 4, 6,
 // 7, 8, 9) and 几时几分 in grade 2, numbers to 10 000 and 表内除法 at the end of grade 2, fractions and 吨 in grade 3.
+// CON-39 (一年级 上册): 位置 (上下, 前后, 左右) is its 2nd unit and 认识图形 (长方体, 正方体, 圆柱, 球) its 4th, so the
+// positions open at level 1 and the solids at level 3 (France: CE1, level 12); grids and robot paths stay out of grade 1.
 // French (Chloé) is unchanged. Some England Year 2 steps land early in the Year 3 levels: the 3-per-level rule wins.
-const MSTEPS_PAYS={en:{heure:[[4,1],[6,2],[25,3],[29,4]],fraction:[[9,4],[30,10],[38,12]],mult:[[23,1],[24,2],[25,3],[32,4],[34,5],[35,6],[41,7],[43,8],[45,9],[46,10],[48,11]],division:[[30,3],[40,6],[46,9]],longueur:[[13,0],[25,1],[39,2],[43,3]],masse:[[14,0],[27,1],[40,2],[46,3]],multpose:[[33,50],[39,99],[42,200],[44,500],[47,999]],perimetre:[[36,10],[44,20],[47,40]]},zh:{heure:[[9,1],[23,2],[25,3],[30,4]],mult:[[24,1],[25,2],[27,3],[29,4],[30,5],[32,6],[33,7],[34,8]],division:[[39,5],[40,8]],longueur:[[25,1],[36,2],[43,3]],masse:[[40,1],[42,2],[43,3]],fraction:[[42,4],[44,10],[47,12]],next:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],prev:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],compare:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],centaines:[[24,200],[27,400],[31,700],[34,999],[35,2000],[38,4000],[39,7000],[41,9999]]}};
+const MSTEPS_PAYS={en:{formes:[[2,0],[11,1]],solides:[[12,1],[15,2]],reperage:[[12,1],[14,2],[23,3]],donnees:[[13,1],[14,2],[16,3],[20,4],[22,5]],heure:[[4,1],[6,2],[25,3],[29,4]],fraction:[[9,4],[30,10],[38,12]],mult:[[23,1],[24,2],[25,3],[32,4],[34,5],[35,6],[41,7],[43,8],[45,9],[46,10],[48,11]],division:[[30,3],[40,6],[46,9]],longueur:[[13,0],[25,1],[39,2],[43,3]],masse:[[14,0],[27,1],[40,2],[46,3]],multpose:[[33,50],[39,99],[42,200],[44,500],[47,999]],perimetre:[[36,10],[44,20],[47,40]]},zh:{reperage:[[1,1]],solides:[[3,1]],donnees:[[11,1],[14,3]],monnaie:[[12,10],[15,20],[18,50],[21,100]],yuanjiao:[[13,1],[16,2],[19,3]],bourses:[[17,20],[21,50]],heure:[[9,1],[23,2],[25,3],[30,4]],mult:[[24,1],[25,2],[27,3],[29,4],[30,5],[32,6],[33,7],[34,8]],division:[[39,5],[40,8]],longueur:[[25,1],[36,2],[43,3]],masse:[[40,1],[42,2],[43,3]],fraction:[[42,4],[44,10],[47,12]],next:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],prev:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],compare:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],centaines:[[24,200],[27,400],[31,700],[34,999],[35,2000],[38,4000],[39,7000],[41,9999]]}};
 Object.assign(MSTEPS,MSTEPS_PAYS[UIL]||{});
 // SON-03: above range 20 the word problems (probleme, probleme2) come from a fixed bank, the same on every device (seeded
 // by the range), so tools/voix.mjs can record each of them: they are read by the recorded voice, not the device's.
@@ -4013,7 +4101,7 @@ const HLIST=m=>m<=20?rng(2,m,2):m===100?rng(2,20,2).concat([40,60,80,100]):m===3
 // The new part of a list (what the step adds), or the whole list.
 const newPart=(L,m,lo)=>{const all=L(m),old=lo>0?new Set(L(lo)):new Set(),n=all.filter(x=>!old.has(x));return n.length?n:all};
 const TABLES={en:[2,5,10,3,4,8,6,7,9,11,12],zh:[5,2,3,4,6,7,8,9]}[UIL]||[2,5,10,3,4,6,7,8,9],HOURS=[tt('les heures pile'),tt('et demie'),tt('et quart'),tt('toutes les 5 minutes')];
-function lvlText(type,m){return type==='formes'?'':type==='mult'?tt('tables de {l}',{l:TABLES.slice(0,m).join(', ')}):type==='heure'?HOURS.slice(0,m).join(', '):type==='moitie'?(m===1000||m===1200?tt("moitiés jusqu'à {n} (et des centaines)",{n:Math.max(...HLIST(m))}):tt("moitiés jusqu'à {n}",{n:Math.max(...HLIST(m))})):type==='double'&&m>20?({50:tt('doubles de 1 à 10 et des dizaines'),100:tt('doubles de 1 à 15 et de 5 en 5'),500:tt("doubles jusqu'à 15, de 5 en 5 et des centaines")}[m]||tt('doubles du CE2')):type==='comp'?tt('faire {n}',{n:m}):type==='rendu'?tt("prix jusqu'à {n} €",{n:m}):type==='monnaie'?tt("jusqu'à {n} €",{n:m}):type==='cents'?(m>1000?tt('écriture à virgule'):tt("jusqu'à {n} centimes",{n:m})):type==='fraction'?(m<=4?tt('demis et quarts'):m<=10?tt('une part : 1/2 à 1/10'):tt("plusieurs parts, jusqu'à 1/12")):type==='longueur'?[tt('comparer, mesurer en cm'),tt('cm, m ou km'),tt('m et cm'),tt('mm, cm, dm, m, km')][Math.min(3,m)]:type==='masse'?[tt('comparer avec la balance'),tt('g ou kg'),tt('kg et g'),tt('g, kg, t')][Math.min(3,m)]:type==='ordinal'?(m<=10?tt('du 1er au 10e'):tt('du 1er au 20e')):type==='reperage'?(m<2?tt('gauche, droite, sur, sous, devant, derrière'):tt('le quadrillage')):type==='paquets'?(m<2?tt('paquets dessinés'):tt('paquets et problèmes')):type==='solides'||type==='donnees'||type==='quadrillage'||type==='alignes'||type==='collection'?'':type==='motifs'?(m<2?tt('motifs simples'):tt('motifs plus longs')):type==='mental'?[tt('ajouter 9'),tt('ajouter ou retirer des dizaines'),tt('reculer depuis une dizaine')].slice(0,m).join(', '):type==='metre'?tt('m et cm'):type==='bourses'?tt("jusqu'à {n} €",{n:m}):type==='horloge'?(m<2?tt('les heures pile'):tt('les moments de la journée')):type==='division'?tt('tables de {l}',{l:TABLES.slice(0,m).join(', ')}):type==='multpose'?tt("jusqu'à {n} × 9",{n:m}):type==='perimetre'?tt("côtés jusqu'à {n} cm",{n:m}):tt("jusqu'à {n}",{n:m})}
+function lvlText(type,m){return type==='formes'?(m>=1?tt('côtés et sommets'):''):type==='mult'?tt('tables de {l}',{l:TABLES.slice(0,m).join(', ')}):type==='heure'?HOURS.slice(0,m).join(', '):type==='moitie'?(m===1000||m===1200?tt("moitiés jusqu'à {n} (et des centaines)",{n:Math.max(...HLIST(m))}):tt("moitiés jusqu'à {n}",{n:Math.max(...HLIST(m))})):type==='double'&&m>20?({50:tt('doubles de 1 à 10 et des dizaines'),100:tt('doubles de 1 à 15 et de 5 en 5'),500:tt("doubles jusqu'à 15, de 5 en 5 et des centaines")}[m]||tt('doubles du CE2')):type==='comp'?tt('faire {n}',{n:m}):type==='rendu'?tt("prix jusqu'à {n} €",{n:m}):type==='monnaie'?tt("jusqu'à {n} €",{n:m}):type==='cents'?(m>1000?tt('écriture à virgule'):tt("jusqu'à {n} centimes",{n:m})):type==='fraction'?(m<=4?tt('demis et quarts'):m<=10?tt('une part : 1/2 à 1/10'):tt("plusieurs parts, jusqu'à 1/12")):type==='longueur'?[tt('comparer, mesurer en cm'),tt('cm, m ou km'),tt('m et cm'),tt('mm, cm, dm, m, km')][Math.min(3,m)]:type==='masse'?[tt('comparer avec la balance'),tt('g ou kg'),tt('kg et g'),tt('g, kg, t')][Math.min(3,m)]:type==='ordinal'?(m<=10?tt('du 1er au 10e'):tt('du 1er au 20e')):type==='reperage'?(m<2?tt('gauche, droite, sur, sous, devant, derrière'):m<3?tt('le quadrillage'):tt('quarts de tour')):type==='paquets'?(m<2?tt('paquets dessinés'):tt('paquets et problèmes')):type==='donnees'?(m<=1?'':[tt('le tableau'),tt('les bâtons de comptage'),tt('les pictogrammes'),tt('pictogrammes et diagrammes en barres'),tt('comparer et additionner')][Math.min(5,m)-1]):type==='solides'?(m>=2?tt('faces, sommets, arêtes'):''):type==='quadrillage'||type==='alignes'||type==='collection'?'':type==='motifs'?(m<2?tt('motifs simples'):tt('motifs plus longs')):type==='mental'?[tt('ajouter 9'),tt('ajouter ou retirer des dizaines'),tt('reculer depuis une dizaine')].slice(0,m).join(', '):type==='metre'?tt('m et cm'):type==='bourses'?tt("jusqu'à {n} €",{n:m}):type==='horloge'?(m<2?tt('les heures pile'):tt('les moments de la journée')):type==='division'?tt('tables de {l}',{l:TABLES.slice(0,m).join(', ')}):type==='multpose'?tt("jusqu'à {n} × 9",{n:m}):type==='perimetre'?tt("côtés jusqu'à {n} cm",{n:m}):tt("jusqu'à {n}",{n:m})}
 // After a wrong answer the voice reads the correction and the Suivant button (b) stays asleep until it ends (Glums 4.61:
 // she hears the whole explanation). say() returns speak()'s promise; with no voice it ends at once. 30 s at most.
 let fixBtn=null;
@@ -4068,7 +4156,7 @@ function subWhy(a,b){const c=a-b;
 function doubleWhy(a){if(a<10||a>=100)return tt("Le double de {a}, c'est {a} + {a} = {d}.",{a,d:2*a});
  const t=a-a%10,u=a%10;if(!u)return tt("Le double de {a}, c'est {x} + {x} = {y}, donc {d}.",{a,x:tens(a/10),y:tens(a/5),d:2*a});
  return tt("Le double de {t}, c'est {t2}. Le double de {u}, c'est {u2}. Ensemble : {t2} + {u2} = {d}.",{t,t2:2*t,u,u2:2*u,d:2*a})}
-const SHAPES={carré:tt('carré'),rectangle:tt('rectangle'),triangle:tt('triangle'),cercle:tt('cercle')};
+const SHAPES={carré:tt('carré'),rectangle:tt('rectangle'),triangle:tt('triangle'),cercle:tt('cercle'),pentagone:tt('pentagone'),hexagone:tt('hexagone')};
 const GEN={
  add:(m,lo=0)=>{let a,b;if(lo>0){const c=rnd(lo+1,m);a=rnd(1,c-1);b=c-a}else{a=rnd(0,m);b=rnd(0,m-a)}return{q:`${a} + ${b} = ?`,a:a+b,k:`${a}+${b}`,calc:[`${a} + ${b} = `,a+b,''],why:addWhy(a,b)}},
  sub:(m,lo=0)=>{const a=rnd(Math.max(1,lo+1),m),b=lo>0?rnd(1,a-1):rnd(0,a);return{q:`${a} − ${b} = ?`,a:a-b,k:`${a}-${b}`,calc:[`${a} − ${b} = `,a-b,''],why:subWhy(a,b)}},
@@ -4086,7 +4174,7 @@ const GEN={
  dizaines:(m,lo=0)=>{const n=rnd(Math.max(11,lo+1),Math.max(11,m)),t=Math.floor(n/10),u=n%10,calc=[tt('{tens} = {x}, puis {x} + {u} = ',{tens:tens(t),x:t*10,u}),n,''];
   if(Math.random()<.35)return{q:tt('{tens} et {units} = ?',{tens:tens(t),units:units(u)}),a:n,k:'t'+n,l:tt('Quel nombre ?'),calc,why:tt('{tens} = {x}, et {units} : {x} + {u} = {n}.',{tens:tens(t),x:t*10,units:units(u),u,n})};
   return{html:`<div class="blocks" aria-label="${tt('{t} dizaines et {u} unités',{t,u})}">${'<span class="rod"></span>'.repeat(t)}<span class="units">${'<span class="cube"></span>'.repeat(u)}</span></div>`,a:n,k:n,l:tt("Combien de dizaines et d'unités ? Écris le nombre."),calc,why:tt('Il y a {bars} de 10, donc {x}, et {cubes} de 1 : {x} + {u} = {n}.',{bars:pl(t,tt('{n} barre',{n:t}),tt('{n} barres',{n:t})),x:t*10,cubes:pl(u,tt('{n} cube',{n:u}),tt('{n} cubes',{n:u})),u,n})}},
- monnaie:(m,lo=0)=>{const purse=(m>50?[50,20,20,10,5,2,2,1,1]:m>15?[20,10,10,5,2,2,1,1]:[5,2,2,2,1,1,1,1]).filter(v=>v<=m||v===1),max=purse.reduce((a,b)=>a+b,0),top=Math.min(m,max),t=rnd(Math.min(top,Math.max(2,lo+1)),top);
+ monnaie:(m,lo=0)=>{const purse=(UIL==='zh'?(m>50?[50,20,20,10,5,1,1,1,1]:m>15?[20,10,10,5,1,1,1,1]:[10,5,1,1,1,1]):m>50?[50,20,20,10,5,2,2,1,1]:m>15?[20,10,10,5,2,2,1,1]:[5,2,2,2,1,1,1,1]).filter(v=>v<=m||v===1),max=purse.reduce((a,b)=>a+b,0),top=Math.min(m,max),t=rnd(Math.min(top,Math.max(2,lo+1)),top);
   let need=t;const parts=[];purse.forEach(v=>{if(v<=need){need-=v;parts.push(v)}});const [b4,af]=curParts();
   return{money:{target:t,purse},a:t,k:'€'+t,unit:'€',l:tt('Fais {m} avec les pièces et le billet',{m:money(t)}),calc:[(parts.length>1?parts.join(' + ')+' = ':'')+b4,t,af],why:parts.length>1?tt("Prends d'abord la plus grosse pièce ou le plus gros billet qui ne dépasse pas, puis complète : {sum} = {m}.",{sum:parts.map(money).join(' + '),m:money(t)}):tt('Une seule pièce suffit : {m}.',{m:money(t)})}},
  probleme:(m,lo=0)=>{// 4.69 (Glums heard « un fille »): with 1 the noun is singular and the article agrees (une fille, un garçon)
@@ -4145,7 +4233,15 @@ const GEN={
  heure:(m,lo=0)=>{const H=[[0],[0,30],[0,15,30,45],Array.from({length:12},(_,j)=>j*5)],k=Math.min(4,Math.max(1,m))-1,fresh=lo>0&&lo<=k?H[k].filter(x=>!H[lo-1].includes(x)):[],h=rnd(1,12),opts=fresh.length?fresh:H[k],mm=pick(opts),f=hm;
   const ans=f(h,mm),alt=shuffle([f(h%12+1,mm),f(h,(mm+30)%60),f(h===1?12:h-1,mm),f(h,(mm+15)%60)]);const ch=[...new Set([ans,...alt])].slice(0,4);
   return{html:clockSVG(h,mm),choices:shuffle(ch),a:ans,k:'t'+h+':'+mm,l:tt('Quelle heure est-il ?'),calc:[tt('Il est|heure')+' ',ans,''],why:clockWhy(h,mm)}},
- formes:()=>{const kinds=['carré','rectangle','triangle','cercle'],kd=pick(kinds),W={carré:tt('4 côtés tous pareils.'),rectangle:tt('4 côtés : 2 longs et 2 courts.'),triangle:tt('3 côtés et 3 pointes.'),cercle:tt('Tout rond, sans aucun coin.')};
+ // m 1 (English Year 2, backlog CON-29): count the sides and the corners (vertices), pentagon and hexagon too
+ formes:(m=0)=>{if(m>=1&&Math.random()<.75){const P={triangle:3,carré:4,rectangle:4,pentagone:5,hexagone:6,cercle:0},kd=pick(Object.keys(P)),n=P[kd],side=Math.random()<.5;
+   if(Math.random()<.3&&kd!=='cercle'){const txt=side?tt('Quelle forme a {n} côtés ?',{n}):tt('Quelle forme a {n} sommets ?',{n}),opts=['triangle','carré','pentagone','hexagone'].filter(x=>P[x]!==n||x===kd);
+    const ch=shuffle([kd,...shuffle(opts.filter(x=>x!==kd&&P[x]!==n)).slice(0,3)]).map(x=>SHAPES[x]);
+    return{html:pbq(txt),say:txt,choices:ch,a:SHAPES[kd],k:'f'+kd+side,l:tt('Les côtés et les sommets'),calc:['',SHAPES[kd],''],why:tt('Un {f} a {n} côtés et {n} sommets.',{f:SHAPES[kd],n})}}
+   const txt=side?tt('Combien de côtés a cette forme ?'):tt('Combien de sommets a cette forme ?');
+   return{html:pbq(txt)+shapeSVG(kd),say:txt,a:n,k:(side?'c':'v')+kd+'-'+rnd(0,999),l:tt('Les côtés et les sommets'),calc:['',n,''],
+    why:kd==='cercle'?tt('Le cercle est tout rond : aucun côté droit, aucun sommet.'):side?tt('Compte les traits droits : un {f} a {n} côtés.',{f:SHAPES[kd],n}):tt('Compte les coins : un {f} a {n} sommets.',{f:SHAPES[kd],n})}}
+  const kinds=['carré','rectangle','triangle','cercle'],kd=pick(kinds),W={carré:tt('4 côtés tous pareils.'),rectangle:tt('4 côtés : 2 longs et 2 courts.'),triangle:tt('3 côtés et 3 pointes.'),cercle:tt('Tout rond, sans aucun coin.')};
   return{html:shapeSVG(kd),choices:kinds.map(x=>SHAPES[x]),a:SHAPES[kd],k:kd+'-'+rnd(0,9999),l:tt('Quelle est cette forme ?'),calc:[tt("C'est un|forme")+' ',SHAPES[kd],''],why:W[kd]}}};
 // 4.111 (backlog CON-12 to CON-17, « pour finir le CP », programme of 2025): ordinals, position words and the grid, solids,
 // groups (the meaning of multiplication), reading a table, two-step problems, written addition, and lengths with a ruler
@@ -4231,7 +4327,13 @@ Object.assign(GEN,{
   const cand=once.filter(j=>j+1>=pFrom),p=1+(cand.length?pick(cand):pick(once)),an=A[row[p-1]],txt=tt('À quelle place est {a} dans la file ?',{a:an[1]}),ch=[p-1,p+1,p-2,p+2,p+3].filter(x=>x>=1&&x<=n).map(ordAbbr);
   return{html:pbq(txt)+queueHTML(row.map(x=>A[x][0])),say:txt,choices:fourOf(ordAbbr(p),ch),a:ordAbbr(p),k:'p'+row.join('.')+'/'+p,l:tt('Les rangs'),calc:['',ordAbbr(p),''],
    why:tt('Compte depuis le drapeau : {a} est le {o}.',{a:capF(an[1]),o:W[p-1]})}},
- reperage:(m,lo=0)=>{const A=shuffle(ANIMS());
+ // m 3 (English Year 2, backlog CON-29): quarter, half and three-quarter turns, clockwise or anticlockwise
+ reperage:(m,lo=0)=>{if(m>=3&&(lo>=2||Math.random()<.5)){const AR=['↑','→','↓','←'],s0=rnd(0,3),q=pick([1,1,2,3]),cw=Math.random()<.6,e=(s0+(cw?q:4-q))%4;
+   const turn=[tt('un quart de tour'),tt('un demi-tour'),tt('trois quarts de tour')][q-1],dir=q===2?'':' '+(cw?tt('dans le sens des aiguilles d’une montre'):tt('dans le sens inverse des aiguilles d’une montre'));
+   const txt=tt('La flèche fait {t}{d}. Où montre-t-elle ?',{t:turn,d:dir});
+   return{html:pbq(txt)+`<div class="arrows big" aria-hidden="true"><span>${AR[s0]}</span></div>`,say:txt,choices:AR,a:AR[e],k:'t'+s0+q+cw,l:tt('Les quarts de tour'),calc:['',AR[e],''],
+    why:tt('Fais tourner la flèche {t}{d} : {a} devient {b}.',{t:turn,d:dir,a:AR[s0],b:AR[e]})}}
+  const A=shuffle(ANIMS());
   if(m>=2&&(lo>=1||Math.random()<.5)){if(Math.random()<.5){const cells=shuffle(Array.from({length:16},(_,j)=>[j%4,Math.floor(j/4)])).slice(0,3),[c,r]=cells[0],an=A[0],txt=tt('Dans quelle case est {a} ?',{a:an[1]}),ans=cellName(c,r);
     return{html:pbq(txt)+gridSVG(cells.map(([x,y],j)=>[x,y,A[j][0]])),say:txt,choices:fourOf(ans,[cellName(r<4?Math.min(3,r):0,c),cellName(cells[1][0],cells[1][1]),cellName((c+1)%4,r),cellName(c,(r+1)%4),cellName(c,(r+3)%4)]),a:ans,k:'g'+cells.flat().join('')+an[0],l:tt('Le quadrillage'),calc:['',ans,''],
      why:tt('Descends sous {a} pour lire la lettre de la colonne, {l}, puis va à gauche pour lire le nombre de la ligne, {n} : {c}.',{a:an[1],l:'ABCD'[c],n:r+1,c:ans})}}
@@ -4251,7 +4353,14 @@ Object.assign(GEN,{
   const front=Math.random()<.5,ch=[tt('devant la boîte'),tt('derrière la boîte')],box='<rect x="90" y="70" width="120" height="100" rx="6" fill="#D6A461" stroke="currentColor" stroke-width="3"/><path d="M90 92 H210" stroke="currentColor" stroke-width="2"/>',a=`<text x="${front?150:150}" y="${front?178:84}" font-size="${front?62:56}" text-anchor="middle">${an[0]}</text>`;
   return{html:pbq(txt)+`<svg class="shape wide" viewBox="0 0 300 190" role="img" aria-label="${tt('une boîte')}">${front?box+a:a+box}</svg>`,say:txt,choices:ch,a:ch[front?0:1],k:'d'+an[0]+front,l:tt('Sur, sous, devant, derrière'),calc:['',ch[front?0:1],''],
    why:front?tt("L'animal se voit en entier et cache le bas de la boîte : devant la boîte."):tt("La boîte cache une partie de l'animal : derrière la boîte.")}},
- solides:()=>{const k=pick(SOLIDS);
+ // m 2 (English Year 2, backlog CON-29): faces, vertices and edges of the cube, the cuboid and the square-based pyramid;
+ // a cylinder, a cone and a sphere have curved surfaces, so only their flat faces and vertices are asked
+ solides:(m=1)=>{if(m>=2&&Math.random()<.6){const F={cube:[6,8,12],pave:[6,8,12],pyramide:[5,5,8],cylindre:[2,0,null],cone:[1,1,null],boule:[0,0,null]},k=pick(Object.keys(F)),
+   ask=pick(F[k][2]==null?[0,1]:[0,1,2]),n=F[k][ask],txt=[tt('Combien de faces plates a ce solide ?'),tt('Combien de sommets a ce solide ?'),tt('Combien d’arêtes a ce solide ?')][ask];
+   const col=pick([['#F2A900','#F8CF6B','#B57F00'],['#60A5FA','#A0C9FC','#2F7FE0'],['#F472B6','#F9A9D3','#D9468F'],['#4ADE80','#8FEBB0','#22A95A']]);
+   return{html:pbq(txt)+solidSVG(k,col),say:txt,a:n,k:'p'+k+ask,l:tt('Faces, sommets, arêtes'),calc:['',n,''],
+    why:tt('{s} : {f} faces plates, {v} sommets{e}.',{s:capF(solName(k)),f:F[k][0],v:F[k][1],e:F[k][2]==null?'':tt(', {n} arêtes',{n:F[k][2]})})}}
+  const k=pick(SOLIDS);
   if(SOL_OBJ[k]&&Math.random()<.4){const e=pick(SOL_OBJ[k]),txt=tt('Lequel a la forme {d} ?',{d:solOf(k)}),others=Object.keys(SOL_OBJ).filter(x=>x!==k).map(x=>pick(SOL_OBJ[x]));
    return{html:pbq(txt),say:txt,choices:fourOf(e,others),a:e,k:'o'+k+e,l:tt('Les solides'),calc:['',e,''],why:solWhy(k)}}
   const nm=solName(k),txt=tt('Quel est ce solide ?');
@@ -4260,12 +4369,33 @@ Object.assign(GEN,{
   const why=tt('{n} paquets de {k}, c’est {sum} = {p}. On dit aussi {n} fois {k}.',{n,k,sum,p});
   if(words){const txt=tx(n,k);return{html:pbq(txt),say:txt,a:p,k:'w'+pj+'/'+n+'x'+k,l:tt('Fais un dessin dans ta tête, puis écris la réponse.'),calc:[sum+' = ',p,''],why}}
   return{html:pbq(tt('Combien y en a-t-il en tout ?'))+`<div class="packs" aria-hidden="true">${Array.from({length:n},()=>`<span class="pk">${Array(k).fill(e).join('')}</span>`).join('')}</div>`,say:tt('Combien y en a-t-il en tout ?'),a:p,k:'d'+n+'x'+k,l:tt('Les paquets'),calc:[sum+' = ',p,''],why}},
- donnees:()=>{const D=pick(DATA());let v;do{v=D.r.map(()=>rnd(2,12))}while(new Set(v).size<v.length);const rows=D.r.map((r,j)=>[...r,v[j]]),kind=pick(['n','n','max','min']);
-  const tbl=`<table class="tbl"><caption>${esc(D.t)}</caption><tbody>${rows.map(r=>`<tr><th>${r[0]} ${esc(capF(r[1]))}</th><td>${r[2]}</td></tr>`).join('')}</tbody></table>`;
-  if(kind==='n'){const r=pick(rows),txt=tt("Combien d'enfants ont choisi {x} ?",{x:r[1]});return{html:pbq(txt)+tbl,say:txt,a:r[2],k:'n'+v.join('.')+r[0],l:tt('Lis le tableau'),calc:['',r[2],''],why:tt('Trouve la ligne « {x} » : on y lit {n}.',{x:capF(r[1]),n:r[2]})}}
+ // donnees: m 1 a table (CP); the English Year 2 (backlog CON-28) goes on: m 2 tally chart, m 3 pictogram (one picture
+ // each), m 4 pictogram where a picture counts 2 or block diagram, m 5 any of them with « how many more » and « altogether »
+ donnees:(m=1)=>{const D=pick(DATA()),rep=m<=1?'t':m===2?'y':m===3?'p':m===4?pick(['p2','b']):pick(['t','y','p','p2','b']),even=rep==='p2';
+  let v;do{v=D.r.map(()=>even?2*rnd(1,6):rnd(2,12))}while(new Set(v).size<v.length);const rows=D.r.map((r,j)=>[...r,v[j]]);
+  const kind=m>=5?pick(['n','more','more','total','max']):pick(['n','n','max','min']),cap=`<caption>${esc(D.t)}</caption>`;
+  const tally=n=>`<svg class="tly" viewBox="0 0 ${Math.ceil(n/5)*44} 40" width="${Math.ceil(n/5)*44}" height="40" aria-hidden="true">${Array.from({length:n},(_,j)=>{const g=Math.floor(j/5),i=j%5,x=g*44+6+i*8;
+   return i<4?`<line x1="${x}" y1="6" x2="${x}" y2="34"/>`:`<line x1="${g*44+2}" y1="30" x2="${g*44+34}" y2="10"/>`}).join('')}</svg>`;
+  const name=r=>`${r[0]} ${esc(capF(r[1]))}`;let chart;
+  if(rep==='t')chart=`<table class="tbl">${cap}<tbody>${rows.map(r=>`<tr><th>${name(r)}</th><td>${r[2]}</td></tr>`).join('')}</tbody></table>`;
+  else if(rep==='y')chart=`<table class="tbl tally">${cap}<tbody>${rows.map(r=>`<tr><th>${name(r)}</th><td>${tally(r[2])}</td></tr>`).join('')}</tbody></table>`;
+  else if(rep==='p'||rep==='p2'){const u=rep==='p2'?2:1;chart=`<table class="tbl picto" style="--n:${Math.max(...v)/u}">${cap}<tbody>${rows.map(r=>`<tr><th>${esc(capF(r[1]))}</th><td>${Array(r[2]/u).fill(r[0]).join('')}</td></tr>`).join('')}</tbody></table>`+
+   (u>1?`<p class="pkey">${tt('Chaque dessin compte pour {n} enfants',{n:u})}</p>`:'')}
+  else{const W=56,H=150,top=12;chart=`<figure class="bars"><figcaption>${esc(D.t)}</figcaption><svg viewBox="0 0 ${40+rows.length*W} ${H+50}" aria-hidden="true">
+   ${[0,2,4,6,8,10,12].map(t=>{const y=top+H-t*H/12;return `<line class="g" x1="34" y1="${y}" x2="${40+rows.length*W}" y2="${y}"/><text x="28" y="${y+5}" text-anchor="end">${t}</text>`}).join('')}
+   ${rows.map((r,j)=>{const h=r[2]*H/12;return `<rect x="${44+j*W}" y="${top+H-h}" width="${W-14}" height="${h}" rx="3"/><text class="e" x="${44+j*W+(W-14)/2}" y="${top+H+30}" text-anchor="middle">${r[0]}</text>`}).join('')}</svg></figure>`}
+  const L=tt('Lis le tableau'),tag=rep+v.join('.');
+  if(kind==='n'){const r=pick(rows),txt=tt("Combien d'enfants ont choisi {x} ?",{x:r[1]});return{html:pbq(txt)+chart,say:txt,a:r[2],k:'n'+tag+r[0],l:L,calc:['',r[2],''],
+   why:rep==='p2'?tt('Sur la ligne « {x} » il y a {d} dessins, et chacun compte pour 2 : {n}.',{x:capF(r[1]),d:r[2]/2,n:r[2]}):rep==='y'?tt('Compte les bâtons de la ligne « {x} » : {n}.',{x:capF(r[1]),n:r[2]}):
+    rep==='p'?tt('Compte les dessins de la ligne « {x} » : {n}.',{x:capF(r[1]),n:r[2]}):rep==='b'?tt('La barre de « {x} » monte jusqu’à {n}.',{x:capF(r[1]),n:r[2]}):tt('Trouve la ligne « {x} » : on y lit {n}.',{x:capF(r[1]),n:r[2]})}}
+  if(kind==='more'){const [r1,r2]=shuffle([...rows]).slice(0,2).sort((a,b)=>b[2]-a[2]),d=r1[2]-r2[2],txt=tt('Combien d’enfants de plus ont choisi {x} plutôt que {y} ?',{x:r1[1],y:r2[1]});
+   return{html:pbq(txt)+chart,say:txt,a:d,k:'m'+tag+r1[0]+r2[0],l:L,calc:[r1[2]+' − '+r2[2]+' = ',d,''],why:tt('{x} : {a}, {y} : {b}. {a} − {b} = {d}.',{x:capF(r1[1]),y:r2[1],a:r1[2],b:r2[2],d})}}
+  if(kind==='total'){const t=v.reduce((a,b)=>a+b,0),txt=tt('Combien d’enfants ont répondu en tout ?');return{html:pbq(txt)+chart,say:txt,a:t,k:'t'+tag,l:L,calc:[v.join(' + ')+' = ',t,''],
+   why:tt('On ajoute toutes les lignes : {s} = {t}.',{s:v.join(' + '),t})}}
   const b=kind==='max'?Math.max(...v):Math.min(...v),r=rows.find(x=>x[2]===b),txt=kind==='max'?tt('Lequel a été le plus choisi ?'):tt('Lequel a été le moins choisi ?');
-  return{html:pbq(txt)+tbl,say:txt,choices:shuffle(rows.map(x=>x[1])),a:r[1],k:kind+v.join('.'),l:tt('Lis le tableau'),calc:['',r[1],''],
-   why:kind==='max'?tt('Le plus grand nombre du tableau est {n} : c’est {x}.',{n:b,x:r[1]}):tt('Le plus petit nombre du tableau est {n} : c’est {x}.',{n:b,x:r[1]})}},
+  return{html:pbq(txt)+chart,say:txt,choices:shuffle(rows.map(x=>x[1])),a:r[1],k:kind+tag,l:L,calc:['',r[1],''],
+   why:rep!=='t'?(kind==='max'?tt('La ligne ou la barre la plus longue est celle de {x} : {n}.',{n:b,x:r[1]}):tt('La ligne ou la barre la plus courte est celle de {x} : {n}.',{n:b,x:r[1]})):
+    kind==='max'?tt('Le plus grand nombre du tableau est {n} : c’est {x}.',{n:b,x:r[1]}):tt('Le plus petit nombre du tableau est {n} : c’est {x}.',{n:b,x:r[1]})}},
  probleme2:(m)=>{let a,b,c,ans,op;
   const draw=()=>{const j=rnd(0,3);
    if(j<2){a=rnd(5,m-6);b=rnd(2,Math.min(9,m-a));c=rnd(2,Math.min(9,a+b-1))}
@@ -4336,7 +4466,7 @@ Object.assign(GEN,{
    return{html:pbq(txt),say:txt,a:back?1:100,k:'c'+back,l:tt('Mètres et centimètres'),calc:back?['100 cm = ',1,' m']:['1 m = ',100,' cm'],why:tt('Dans 1 mètre, il y a 100 centimètres : 1 m = 100 cm.')}}
   const cm=Math.random()<.5,R=[tt('la largeur d’un ongle'),tt('un grand pas'),tt('un crayon'),tt('une maison')],ans=R[cm?0:1],txt=cm?tt('Qu’est-ce qui mesure à peu près 1 centimètre ?'):tt('Qu’est-ce qui mesure à peu près 1 mètre ?');
   return{html:pbq(txt),say:txt,choices:shuffle(R),a:ans,k:'r'+cm,l:tt('Mètres et centimètres'),calc:['',ans,''],why:cm?tt('Un centimètre, c’est tout petit : à peu près la largeur d’un ongle.'):tt('Un mètre, c’est à peu près un grand pas d’adulte, ou la hauteur d’une table et demie.')}},
- bourses:(m)=>{const D=(m>20?[20,10,5,2,1]:[10,5,2,1]),make=()=>{const k=rnd(2,5),c=Array.from({length:k},()=>pick(D));return c.sort((a,b)=>b-a)};
+ bourses:(m)=>{const D=UIL==='zh'?(m>20?[20,10,5,1]:[10,5,1]):(m>20?[20,10,5,2,1]:[10,5,2,1]),make=()=>{const k=rnd(2,5),c=Array.from({length:k},()=>pick(D));return c.sort((a,b)=>b-a)};
   let A,B,sa,sb;do{A=make();B=make();sa=A.reduce((x,y)=>x+y,0);sb=B.reduce((x,y)=>x+y,0)}while(sa===sb||sa>m||sb>m||(Math.random()<.5&&(A.length>B.length)===(sa>sb)));
   const ch=[tt('le rouge|porte-monnaie'),tt('le bleu|porte-monnaie')],ans=ch[sa>sb?0:1],txt=tt('Quel porte-monnaie contient le plus d’argent ?'),pm=(c,cl)=>`<div class="pm ${cl}">${c.map(v=>`<span class="${v>=5?'bill b'+v:'coin c'+v}">${money(v)}</span>`).join('')}</div>`;
   return{html:pbq(txt)+`<div class="purses">${pm(A,'red')}${pm(B,'blue')}</div>`,say:txt,choices:ch,a:ans,k:'b'+A.join('.')+'/'+B.join('.'),l:tt('Comparer deux porte-monnaie'),calc:['',ans,''],
@@ -4381,9 +4511,20 @@ function shapeSVG(kd){const r=rnd(-35,35),c='currentColor';let el;
  if(kd==='cercle'){const R=rnd(45,80);el=`<circle cx="100" cy="100" r="${R}"/>`}
  else if(kd==='carré'){const a=rnd(80,130),rot=Math.random()<.3?45:r;el=`<rect x="${100-a/2}" y="${100-a/2}" width="${a}" height="${a}" transform="rotate(${rot} 100 100)"/>`}
  else if(kd==='rectangle'){const w=rnd(130,170),h=Math.round(w/(1.6+Math.random()));el=`<rect x="${100-w/2}" y="${100-h/2}" width="${w}" height="${h}" transform="rotate(${r} 100 100)"/>`}
+ else if(kd==='pentagone'||kd==='hexagone'){const n=kd==='pentagone'?5:6,R=rnd(60,80),o=Math.random()*Math.PI;el=`<polygon points="${Array.from({length:n},(_,j)=>[100+R*Math.cos(o+j*2*Math.PI/n),100+R*Math.sin(o+j*2*Math.PI/n)].map(Math.round).join(',')).join(' ')}"/>`}
  else{const T=pick([[[40,160],[160,160],[100,45]],[[40,160],[160,160],[40,50]],[[30,150],[170,160],[120,40]],[[90,30],[120,170],[70,160]]]);el=`<polygon points="${T.map(q=>q.join(',')).join(' ')}" transform="rotate(${r} 100 100)"/>`}
  return `<svg class="shape" viewBox="0 0 200 200" role="img" aria-label="${tt('une forme')}"><g fill="none" stroke="${c}" stroke-width="5" stroke-linejoin="round">${el}</g></svg>`}
-const MICON={collection:'🧺',motifs:'🔁',encadrer:'↔️',mental:'🧠',metre:'🧵',bourses:'👛',horloge:'🕐',quadrillage:'🔲',alignes:'📍',ordinal:'🥇',reperage:'🧭',solides:'🧊',paquets:'📦',donnees:'📊',probleme2:'🧮',addpose:'✏️',cents:'🪙',fraction:'🍕',longueur:'📏',masse:'⚖️',partage:'🍬',multpose:'✖️',division:'➗',perimetre:'📐',dizsup:'🔟',saut10:'🐸',mult:'✖️',heure:'⏳',moitie:'🍰',centaines:'💯',soustrou:'❓',droite:'📏',saut:'🦘',rendu:'🧾',formes:'🔷',add:'➕',sub:'➖',comp:'🔟',count:'🍎',compare:'⚖️',next:'⏩',prev:'⏪',double:'✌️',trou:'❓',dizaines:'🧱',monnaie:'💶',probleme:'🚌'};
+// CON-40: 元角分 (yuán jiǎo fēn), the Chinese money of 一年级下册 (yī niánjí xià cè): 1 yuan = 10 jiao, 1 jiao = 10 fen.
+// Mandarin only (MSTEPS_PAYS.zh.yuanjiao): without GEN.yuanjiao the theme is left out of the French and English lists.
+// m 1 yuans <-> jiaos, m 2 yuans and jiaos into jiaos, jiaos into fens, m 3 adding two prices in jiaos (up to 1 yuan).
+if(UIL==='zh')GEN.yuanjiao=(m=1)=>{const r=Math.random(),k=m>=3&&r<.4?'s':m>=2&&r<.55?'yj':m>=2&&r<.75?'f':r<.5?'y':'j';
+ if(k==='s'){const a=rnd(1,8),b=rnd(1,9-a+1),c=a+b,t=tt('Un crayon coûte {a} jiǎos et une gomme {b} jiǎos. Combien de jiǎos en tout ?',{a,b});
+  return{html:pbq(t),q:t,a:c,k:'s'+a+'+'+b,l:tt('Ajoute les deux prix'),calc:[`${a} + ${b} = `,c,tt(' jiǎos|calcul')],why:c===10?tt('{a} + {b} = 10 jiǎos, et 10 jiǎos font 1 yuan.',{a,b}):tt('{a} jiǎos et {b} jiǎos font {c} jiǎos.',{a,b,c})}}
+ if(k==='yj'){const y=rnd(1,9),j=rnd(1,9),a=10*y+j;return{q:tt('{y} yuans {j} jiǎos = ? jiǎos',{y,j}),a,k:'yj'+a,l:tt('1 yuan = 10 jiǎos'),calc:[tt('{y} yuans {j} jiǎos = |calcul',{y,j}),a,tt(' jiǎos|calcul')],why:tt('{y} yuans font {x} jiǎos, plus {j} jiǎos : {a} jiǎos.',{y,x:10*y,j,a})}}
+ if(k==='f'){const j=rnd(1,9);return{q:tt('{j} jiǎos = ? fēns',{j}),a:10*j,k:'f'+j,l:tt('1 jiǎo = 10 fēns'),calc:[tt('{j} jiǎos = |calcul',{j}),10*j,tt(' fēns|calcul')],why:tt('1 jiǎo, c’est 10 fēns, donc {j} jiǎos font {a} fēns.',{j,a:10*j})}}
+ const y=rnd(1,9);return k==='y'?{q:tt('{y} yuans = ? jiǎos',{y}),a:10*y,k:'y'+y,l:tt('1 yuan = 10 jiǎos'),calc:[tt('{y} yuans = |calcul',{y}),10*y,tt(' jiǎos|calcul')],why:tt('1 yuan, c’est 10 jiǎos, donc {y} yuans font {a} jiǎos.',{y,a:10*y})}
+  :{q:tt('{j} jiǎos = ? yuans',{j:10*y}),a:y,k:'j'+y,l:tt('10 jiǎos = 1 yuan'),calc:[tt('{j} jiǎos = |calcul',{j:10*y}),y,tt(' yuans|calcul')],why:tt('10 jiǎos font 1 yuan, donc {j} jiǎos font {y} yuans.',{j:10*y,y})}};
+const MICON={collection:'🧺',motifs:'🔁',encadrer:'↔️',mental:'🧠',metre:'🧵',bourses:'👛',horloge:'🕐',quadrillage:'🔲',alignes:'📍',ordinal:'🥇',reperage:'🧭',solides:'🧊',paquets:'📦',donnees:'📊',probleme2:'🧮',addpose:'✏️',cents:'🪙',fraction:'🍕',longueur:'📏',masse:'⚖️',partage:'🍬',multpose:'✖️',division:'➗',perimetre:'📐',dizsup:'🔟',saut10:'🐸',mult:'✖️',heure:'⏳',moitie:'🍰',centaines:'💯',soustrou:'❓',droite:'📏',saut:'🦘',rendu:'🧾',formes:'🔷',add:'➕',sub:'➖',comp:'🔟',count:'🍎',compare:'⚖️',next:'⏩',prev:'⏪',double:'✌️',trou:'❓',dizaines:'🧱',monnaie:'💶',yuanjiao:'💴',probleme:'🚌'};
 
 const mKey=t=>'devoirs.m.'+t, MMISS='devoirs.mmiss';
 function exList(){return((C.maths||{}).exercises||[]).filter(e=>GEN[e.type]).map(e=>UIL==='fr'?e:{...e,title:tc(e.title)})}
@@ -4483,7 +4624,7 @@ function runMaths(E,qs,test,run){if(test&&!run)battleFit(qs.length);
    :`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div><div class="yours">${tt('Ta réponse :')} <s>${esc(withUnit(v,q))}</s></div>
      <div class="calc">${esc(c[0])}<b>${esc(c[1])}</b>${esc(c[2])}</div>${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}</div>
      <button class="btn main big" id="nx">${i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
-  if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},1300)}else{$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
+  if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},1300)}else{$('nx').onclick=next;fixCard('maths')}}
  function next(){i++;if(i<qs.length)draw();else finish()}
  function finish(){if(unwire)unwire();const n=res.filter(x=>x!=null).length;sessionDone('maths',test,n,ok,secs);
   if(test){const prev=store.get(dailyKey(day),null);if(!prev||ok>prev.ok)store.set(dailyKey(day),{ok,n});
@@ -4947,7 +5088,7 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run)battleFit(qs.length);const c
   if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},svg?2300:1300)}
   // 4.61 (Glums: « je veux que l'utilisateur entende l'explication de la correction dans son intégralité »): Suivant
   // waits until the voice has read the whole correction (fixWait), then wakes up
-  else{fixWait($('nx'),()=>speak(q.fix,UI_VOICE,SAY));$('nx').onclick=next;$('fb').scrollIntoView({block:'nearest',behavior:'smooth'})}}
+  else{fixWait($('nx'),()=>speak(q.fix,UI_VOICE,SAY));$('nx').onclick=next;fixCard(cat)}}
  function next(){hush();i++;if(i<qs.length)draw();else finish()}
  function finish(){const n=res.filter(x=>x!=null).length;sessionDone(cat,test,n,ok,secs);
   const recap=`<table class="recap wide"><thead><tr><th>${tt('Question')}</th><th>${tt('Réponse')}</th></tr></thead><tbody>${qs.slice(0,n).map((q,j)=>`<tr class="${res[j]?'ok':'no'}"><td>${q.icon} ${esc(q.say)}</td><td>${res[j]?'✓':'✗'} ${esc(cap(q.labels?label(q,q.a):gname(q.form==='cont'||q.form==='capof'||q.form==='q'?q.a:q.id).n))}</td></tr>`).join('')}</tbody></table>`;
@@ -6296,9 +6437,9 @@ setInterval(()=>{if(document.visibilityState!=='visible'||!seanceMin())return;if
 </script>
 
 <script>
-const APP_RELEASE="4.123.1";
+const APP_RELEASE="4.125.0";
 const APP_DATE="2026-12-22";
-const APP_VERSION="202612220548";
+const APP_VERSION="202612220616";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

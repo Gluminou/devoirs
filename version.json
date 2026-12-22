@@ -1,8 +1,8 @@
 {
-  "v": "202612220548",
-  "version": "4.123.1",
+  "v": "202612220616",
+  "version": "4.125.0",
   "date": "2026-12-22",
   "notes": [
-    "Correctif : une syllabe muette en Lecture ne bloque plus le Test (clips silencieux retirés, syllabes qui se prononcent pareil écartées des choix)"
+    "Une seule carte de correction dans toute l'app, toujours visible au-dessus du thème ; en Dictée le nombre est redit ; monnaie chinoise en mandarin ; noms de monstres en double renommés"
   ]
 }
