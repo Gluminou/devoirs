@@ -29,6 +29,8 @@ async function open(sandbox) {
     if (!sessionStorage.getItem('test.seeded')) {
       sessionStorage.setItem('test.seeded', '1');
       for (const [k, v] of Object.entries(real)) localStorage.setItem(k, v);
+      // a device that has synced once has the content; without it the migrations wait (src/index.html, 22/12)
+      localStorage.setItem('devoirs-content', '{}');
       if (sandbox) sessionStorage.setItem('mm.sandbox', JSON.stringify({ at: Date.now(), d: {} }));
     }
   }, [REAL, sandbox]);
