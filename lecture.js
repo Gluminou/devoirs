@@ -382,7 +382,42 @@ const FR_SOUS=frStep('sous');
    highest of its title, its sentences and its written answers; pictures need no reading). After « ? » a question
    (heard and shown, read aloud for her: it checks what she understood, not her reading of the question), then the
    right answer and three others. An answer that is a word of FR_WORDS shows as its picture when all four are. */
-const FR_TEXTS_SRC=`## Le cha[t] et le ra[t]
+// 4.120 (CON-58, compréhension fine): the first 7 texts ask what the text does not say outright (why, how old, who
+// « il » or « elle » is, what a word means) and include a documentary text, a recipe and the rules of a game.
+const FR_TEXTS_SRC=`## Le hé·ri·sson
+Le hé·ri·sson est un pe·ti[t] a·ni·mal. Il a des pi·quan[ts] sur le do[s]. La nui[t], il cher·ch[e] des vers et des in·sec·t[es]. L'hi·ver, il dor[t] sous les feuill[es].
+? Que mange le hérisson ? | des vers et des in·sec·t[es] | du pain | de l'her·b[e] | des fleur[s]
+? Où dort le hérisson l'hiver ? | sous les feuill[es] | dans un li[t] | sur un mur | dans l'eau
+? Dans le texte, « il », c'est qui ? | le hé·ri·sson | le ver | la nui[t] | l'in·sec·t[e]
+## La sa·la·d[e] de frui[ts]
+Pour fai·r[e] u·ne sa·la·d[e] de frui[ts], il fau[t] u·ne pomm[e], u·ne ba·nan[e] et u·ne o·ran·g[e]. D'a·bor[d], on la·v[e] la pomm[e]. En·sui·t[e], on cou·p[e] les frui[ts]. À la fin, on mé·lan·g[e] tou[t] dans un bol.
+? Que fait-on en premier ? | on la·v[e] la pomm[e] | on cou·p[e] les frui[ts] | on mé·lan·g[e] tou[t] | on man·g[e]
+? Dans quoi mélange-t-on les fruits ? | bol | li[t] | vé·lo | mur
+? Ce texte, c'est… | u·ne re·cett[e] | u·ne chan·son | u·ne let·tr[e] | un con·t[e]
+## Le jeu du lou[p]
+Un en·fan[t] est le lou[p]. Il comp·t[e] jus·qu'à dix. Les au·tr[es] en·fan[ts] cour[ent] se ca·ch[er]. Le lou[p] les cher·ch[e]. S'il tou·ch[e] un en·fan[t], c'est lui le lou[p] !
+? Que fait le loup en premier ? | il comp·t[e] jus·qu'à dix | il se ca·ch[e] | il dor[t] | il man·g[e]
+? Que font les autres enfants ? | ils se ca·ch[ent] | ils comp·t[ent] | ils dor·m[ent] | ils chan·t[ent]
+? Ce texte, c'est… | la rè·gl[e] d'un jeu | u·ne re·cett[e] | u·ne chan·son | u·ne let·tr[e]
+## Le pa·ra·pluie
+Il pleu[t]. Lo·la prend son pa·ra·pluie et ses bo·tt[es]. Dans la ru[e], el·le sau·t[e] dans les fla·qu[es]. Ma·mi[e] ri[t] : « Tu es tou·t[e] mouill·é[e] ! »
+? Quel temps fait-il ? | il pleu[t] | il fai[t] chau[d] | il y a du so·leil | il nei·g[e]
+? Pourquoi Lola est-elle mouillée ? | el·le a sau·té dans les fla·qu[es] | el·le a pris un bain | el·le a bu de l'eau | el·le a dor·mi
+? Dans le texte, « elle », c'est qui ? | Lo·la | Ma·mi[e] | la ru[e] | la fla·qu[e]
+## Le gâ·teau d'A·mi·n[e]
+Pa·pa a fai[t] un gâ·teau pour l'an·ni·ver·sai·r[e] d'A·mi·n[e]. Il y a six bou·gi[es] sur le gâ·teau. A·mi·n[e] souf·fl[e] tou·t[es] les bou·gi[es] d'un cou[p]. Tou[t] le mon·d[e] ap·plau·di[t].
+? Quel âge a Amine ? | six an[s] | dix an[s] | deux an[s] | un an
+? Pourquoi tout le monde applaudit ? | A·mi·n[e] a souf·flé les bou·gi[es] | le gâ·teau est tom·bé | pa·pa chan·t[e] | il pleu[t]
+## Le pe·ti[t] cha·peau
+Lé·o a un cha·peau mi·nus·cul[e]. Il est si pe·ti[t] qu'il ne va que sur la tê·t[e] du cha[t]. Le cha[t] a l'air très fier.
+? « Minuscule », ça veut dire… | très pe·ti[t] | très grand | très beau | très vieux
+? Qui porte le chapeau ? | cha[t] | lou[p] | che·val | vach[e]
+## La pou·l[e]
+La pou·l[e] vi[t] à la fer·m[e]. El·le pon[d] des œu[fs]. Le ma·tin, le fer·mier lui don·n[e] du grain. Les pou·ssin[s] sui·v[ent] leur ma·man : el·le les pro·tè·g[e].
+? Que pond la poule ? | des œu[fs] | du lai[t] | du pain | du miel
+? Qui donne du grain le matin ? | le fer·mier | la pou·l[e] | le pou·ssin | la vach[e]
+? « Elle les protège » : « elle », c'est qui ? | la pou·l[e] | la fer·m[e] | le fer·mier | le pou·ssin
+## Le cha[t] et le ra[t]
 Lo·la a un cha[t]. Le cha[t] est sur le li[t]. Il a vu un ra[t]. Le ra[t] a fui sur l'î·l[e]. Le cha[t] va sur le vé·lo.
 ? Qui a un chat ? | Lo·la | A·mi·n[e] | Ma·mi[e] | Ju·li[e]
 ? Qu'a vu le chat ? | ra[t] | lou[p] | che·val | vach[e]
