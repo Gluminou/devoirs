@@ -6,7 +6,7 @@
    finishes it, whatever her score; the reward is smaller than a victory (no clothing, no accessory); no streak, no
    penalty for a day missed. The three done put a stamp on her mission card (Glums' choice 16:01, instead of a series
    of AI stickers: « énormément de stickers dans l'app »): 10 stamps = a medal in her showcase, then a new card. All
-   drawn in code, endless, nothing to draw or pay. « Left aside » = days since she last played the subject, then the time spent on it over the last 7 days,
+   endless. 16:10 Glums: it follows the art direction: card, stamps and medal drawn like the stickers (art/mis/). « Left aside » = days since she last played the subject, then the time spent on it over the last 7 days,
    the dictation counted per language, never the level (memory matieres-delaissees.md). A switch in Espace parents
    turns it off (devoirs.missionoff, synced).
    devoirs.mission = {d:'YYYY-MM-DD', list:[{c, l?}], done:[index…]}, chosen once a day (synced, so the same on every
@@ -42,21 +42,17 @@ function missionMark(a,lang){const m=missionToday();if(!m)return;const i=m.list.
  window._misMsg={t:Date.now(),h:`<p class="lvlmove up defimsg">${tt('Défi du jour réussi !')} ${ofN(m.done.length,m.list.length)}${all?' · '+tt('Ton tampon t\'attend sur l\'accueil !'):''}</p>`}}
 // the line shown on the end screen of the exercise that just finished
 function missionLine(){const x=window._misMsg;window._misMsg=null;return x&&Date.now()-x.t<10000?x.h:''}
-// the stamps and medals, drawn in code: colours and shapes go round, so every card and medal looks a little different
-function misColor(i){return ['#F472B6','#60A5FA','#34D399','#F5C542','#A78BFA','#F97316','#22D3EE','#FB7185'][i%8]}
-function misShape(i,cx,cy,r,fill){const k=i%4;
- if(k===0){let d='';for(let j=0;j<10;j++){const a=-Math.PI/2+j*Math.PI/5,q=j%2?r*.45:r;d+=(j?'L':'M')+(cx+q*Math.cos(a)).toFixed(1)+' '+(cy+q*Math.sin(a)).toFixed(1)}return `<path d="${d}Z" fill="${fill}" stroke="#2A2340" stroke-width="2" stroke-linejoin="round"/>`}
- if(k===1)return `<path d="M${cx} ${cy+r*.85} C${cx-r*1.3} ${cy-r*.1} ${cx-r*.7} ${cy-r*1.1} ${cx} ${cy-r*.45} C${cx+r*.7} ${cy-r*1.1} ${cx+r*1.3} ${cy-r*.1} ${cx} ${cy+r*.85}Z" fill="${fill}" stroke="#2A2340" stroke-width="2" stroke-linejoin="round"/>`;
- if(k===2)return `<path d="M${cx+r*.3} ${cy-r} A${r} ${r} 0 1 0 ${cx+r*.3} ${cy+r} A${r*.78} ${r*.78} 0 1 1 ${cx+r*.3} ${cy-r}Z" fill="${fill}" stroke="#2A2340" stroke-width="2" stroke-linejoin="round"/>`;
- return Array.from({length:5},(_,j)=>{const a=-Math.PI/2+j*Math.PI*2/5;return `<circle cx="${(cx+r*.55*Math.cos(a)).toFixed(1)}" cy="${(cy+r*.55*Math.sin(a)).toFixed(1)}" r="${(r*.45).toFixed(1)}" fill="${fill}" stroke="#2A2340" stroke-width="2"/>`}).join('')+`<circle cx="${cx}" cy="${cy}" r="${(r*.32).toFixed(1)}" fill="#FDE68A" stroke="#2A2340" stroke-width="2"/>`}
+// drawn in the app's style (Glums 16:10: « suivre la direction artistique »): the card (art/mis/card.webp, 900 x 458, its
+// ten slots measured on the picture), the stamps and the medals, which go round (misStamps / misMedals)
+function misStamps(){return ['stamp-star','stamp-heart']}
+function misMedals(){return ['medal']}
+function misImg(f){return 'art/mis/'+f+'.webp?v=1'}
 // her current card: n stamps on it (the last one, when given, slams in)
-function misCardSVG(n,fresh){const N=misCard(),card=Math.floor(Math.max(0,n-1)/N),col=misColor(card+3);
- const slots=Array.from({length:N},(_,j)=>{const x=34+(j%5)*58,y=44+Math.floor(j/5)*62,on=j<n-card*N,last=fresh&&j===n-card*N-1;
-  return `<g class="mslot${last?' mnew':''}"><circle cx="${x}" cy="${y}" r="23" fill="#fff" stroke="#C9BFE6" stroke-width="2.4" stroke-dasharray="5 4"/>${on?`<g class="mstamp" style="transform-origin:${x}px ${y}px"><circle cx="${x}" cy="${y}" r="22" fill="${misColor(j+card)}" opacity=".25"/>${misShape(j+card,x,y,15,misColor(j+card))}</g>`:''}</g>`}).join('');
- return `<svg class="mcard" viewBox="0 0 300 140" aria-hidden="true"><rect x="3" y="3" width="294" height="134" rx="18" fill="#FFF7E6" stroke="#2A2340" stroke-width="4"/><rect x="3" y="3" width="294" height="12" rx="6" fill="${col}"/>${slots}</svg>`}
-function misMedal(i){const c=misColor(i),r=['#60A5FA','#F472B6','#34D399','#A78BFA'][i%4];
- return `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 4 L32 26 L44 4 L54 4 L38 32 L26 32 L10 4 Z" fill="${r}" stroke="#2A2340" stroke-width="2.6" stroke-linejoin="round"/>
- <circle cx="32" cy="42" r="18" fill="#F5C542" stroke="#2A2340" stroke-width="3"/><circle cx="32" cy="42" r="12.5" fill="#FCD34D" stroke="#B45309" stroke-width="1.6"/>${misShape(i,32,42,8.5,c)}</svg>`}
+function misCardSVG(n,fresh){const N=misCard(),card=Math.floor(Math.max(0,n-1)/N),S=misStamps();
+ const slots=Array.from({length:N},(_,j)=>{const x=132.5+(j%5)*158.5,y=j<5?184.3:338.2,on=j<n-card*N,last=fresh&&j===n-card*N-1;
+  return on?`<g class="mslot${last?' mnew':''}"><image class="mstamp" style="transform-origin:${x}px ${y}px" href="${misImg(S[(j+card)%S.length])}" x="${x-62}" y="${y-62}" width="124" height="124"/></g>`:''}).join('');
+ return `<svg class="mcard" viewBox="0 0 900 458" aria-hidden="true"><image href="${misImg('card')}" x="0" y="0" width="900" height="458"/>${slots}</svg>`}
+function misMedal(i){const M=misMedals();return `<img src="${misImg(M[i%M.length])}" alt="" draggable="false">`}
 function misShowcase(n){const m=Math.floor(n/misCard());if(!m)return '';return `<div class="mshow">${Array.from({length:m},(_,i)=>`<span class="mmedal${i===m-1&&n%misCard()===0?' mnew':''}">${misMedal(i)}</span>`).join('')}</div>`}
 // the stamp of the day's mission, on the home page, after the rewards of her victories (pendingReveals)
 function missionChest(){if($('reveal')||(location.hash&&location.hash!=='#'))return;const s=store.get('devoirs.missionshow',-1);if(typeof s!=='number'||s<0)return;
