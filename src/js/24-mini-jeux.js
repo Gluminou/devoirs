@@ -8,7 +8,8 @@
 const MINI_SEC=60;
 // JEU-32: what wins a game at a level (and so opens the next one)
 const MINI_GOAL={attrape:{n:l=>8+l,txt:l=>tt('attrape {n} bons nombres.',{n:8+l})},memory:{n:()=>1,txt:()=>tt('trouve toutes les paires.')},
- motsmeles:{n:()=>1,txt:()=>tt('trouve tous les nombres cachés.')},vivant:{n:l=>10+l,txt:l=>tt('range bien {n} dessins.',{n:10+l})},drapeaux:{n:l=>8+l,txt:l=>tt('trouve {n} bons drapeaux.',{n:8+l})}};
+ motsmeles:{n:()=>1,txt:()=>tt('trouve tous les nombres cachés.')},vivant:{n:l=>10+l,txt:l=>tt('range bien {n} dessins.',{n:10+l})},drapeaux:{n:l=>8+l,txt:l=>tt('trouve {n} bons drapeaux.',{n:8+l})},
+ fautes:{n:l=>8+l,txt:l=>tt('trouve {n} mots bien écrits.',{n:8+l})}};
 // its name and its picture, for the reveal of the unlock and the end of the fight (MINI_CATS in 05 lists the subjects)
 function miniName(cat){const m=MINI[cat];return m?m.name():tt('un mini-jeu')}
 function miniPic(cat){return `<span class="minipic">${miniArt(cat)}</span>`}
@@ -24,6 +25,8 @@ function miniArt(cat){const m=MINI[cat];if(!m)return '🎮';
  if(m.id==='motsmeles')return `<span class="mart mmart"><b>A B C</b><b>D 3 F</b><b>G H I</b></span>`;
  if(m.id==='vivant')return `<span class="mart">${MINI_IMG('1f333')}</span>`;
  if(m.id==='drapeaux')return `<span class="mart">${MINI_IMG('1f5fa')}</span>`;
+ // JEU-59: a magnifying glass, to hunt the mistakes
+ if(m.id==='fautes')return `<span class="mart">${MINI_IMG('1f50d')}</span>`;
  return m.icon}
 // a word's picture: its drawing when the Lecture has one (art/lw/<code points>.webp), else the emoji itself
 const miniLw=e=>{const k=[...String(e)].filter(c=>c!=='\ufe0f').map(c=>c.codePointAt(0).toString(16)).join('-');
@@ -76,7 +79,7 @@ function miniSayNum(tpl,n,alive){const P=miniSayParts(tpl,n);let k=0;const step=
 // tools/check-sans-voix.mjs
 function miniSayAll(){const T=[/*i18n*/'Attrape tous les {n} !',/*i18n*/'Attrape les nombres plus grands que {n} !',/*i18n*/'Attrape les nombres plus petits que {n} !'];
  return[...T.flatMap(t=>miniSayParts(t,0).filter(x=>x!=='0')),tt('Attrape les nombres pairs !'),...[5,10].map(n=>tt('Attrape les nombres de la table de {n} !',{n})),
-  tt('Trouve les paires : un mot et son image !'),tt('Trouve les nombres cachés : glisse ton doigt sur chaque mot !'),tt('Vivant ou pas vivant ? Range chaque dessin !'),tt('Touche le bon drapeau, le plus vite possible !')]}
+  tt('Trouve les paires : un mot et son image !'),tt('Trouve les nombres cachés : glisse ton doigt sur chaque mot !'),tt('Vivant ou pas vivant ? Range chaque dessin !'),tt('Touche le bon drapeau, le plus vite possible !'),tt('Écoute, puis touche le mot bien écrit !')]}
 
 /* Attrape les nombres: a rule at her maths level (the numbers she knows), bubbles rise from the bottom, she pops those
    that follow it. A right one: +1 and a pop; a wrong one wobbles and fades, nothing taken away. */
@@ -151,7 +154,8 @@ function miniLevels(id){const t=miniTop(id),cur=miniLv(id);
 function miniLevelsWire(id,again){view().querySelectorAll('.mlvb[data-lv]').forEach(b=>b.onclick=()=>{if(b.disabled)return;miniPick[id]=+b.dataset.lv;sfx('tick');again()})}
 const MINI_LV={motsmeles:l=>({S:7+Math.floor(l/3),n:Math.min(8,4+Math.floor(l/2)),back:l>=6}),
  vivant:l=>({auto:l>=3?Math.max(2000,6000-(l-3)*600):0,minus:l>=6}),
- drapeaux:l=>({k:Math.min(6,3+Math.floor(l/3))})};
+ drapeaux:l=>({k:Math.min(6,3+Math.floor(l/3))}),
+ fautes:l=>({k:Math.min(4,2+Math.floor(l/3))})};
 
 /* Mots mêlés (Dictée, Glums' card: the numbers in letters): the words of 5 numbers hidden in a grid, across or down
    only (CP); the clue is the number in digits; she slides her finger over a word. Numbers in the language of her
@@ -222,4 +226,26 @@ function miniDrapeaux(cat){if(!window.GEO){view().innerHTML=`<p class="note">${t
    if(ok){score++;$('mpts').textContent=score;sfx('pop')}else{sfx('tick');const g=$('dflags').querySelector(`[data-f="${id}"]`);if(g)g.classList.add('ok')}cur=null;setTimeout(next,ok?450:1100)})};
  next();
  const off=miniClock(MINI_SEC,()=>{live=false;miniEnd(MINI.geo.id,score,()=>miniDrapeaux(cat),pl(score,tt('{n} bon drapeau',{n:score}),tt('{n} bons drapeaux',{n:score})),score>=MINI_GOAL.drapeaux.n(miniLv('drapeaux')))});miniLevelsWire('drapeaux',()=>{live=false;off();miniDrapeaux(cat)});
+ window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
+
+/* Chasse aux fautes (Orthographe, backlog JEU-59, Glums 22/12): a word is said, she touches the one written right among
+   2 to 4 (the same words as the Orthographe questions « Écoute et choisis le mot bien écrit », and the English tricky
+   words in their sentence), at her Orthographe level. Each word is said by its question's own recorded sentence (q.v). */
+function miniFautesPool(){const L=level('orthographe'),all=sQs('orthographe').filter(q=>q.v&&Array.isArray(q.ch)&&q.ch.length>=3&&(q.q==='Écoute et choisis le mot bien écrit.'||q.th==='tricky'));
+ const near=all.filter(q=>(+q.lvl||0)<=L+2);return near.length>=8?near:all.slice().sort((a,b)=>(+a.lvl||0)-(+b.lvl||0)).slice(0,20)}
+function miniFautes(cat){const pool=miniFautesPool(),P=MINI_LV.fautes(miniLv('fautes')),say=tt('Écoute, puis touche le mot bien écrit !');let score=0,live=true,cur=null,last=null;
+ if(!pool.length){view().innerHTML=`<p class="note">${tt('Pas encore de mots pour ce jeu.')}</p>`;return}
+ view().innerHTML=`<div class="minigame fautes">${miniGuide(say)}${miniLevels('fautes')}<div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div>
+  <div class="fautq"><button class="btn fauts" id="fsay" aria-label="${esc(tt('Écouter encore'))}">🔊</button><p class="fautp" id="fq"></p></div><div class="fautw" id="fwords"></div></div>`;
+ speak(say,UI_VOICE,.9);
+ const next=()=>{if(!live)return;let q;do{q=pick(pool)}while(q===last&&pool.length>1);last=q;cur=q;const right=q.ch[q.a][0];
+  $('fq').textContent=q.th==='tricky'?q.q.replace(/^[^:]*:\s*/,''):'';
+  const wrong=shuffle(q.ch.map(c=>c[0]).filter(w=>w!==right)).slice(0,P.k-1),words=shuffle([right,...wrong]);
+  $('fwords').innerHTML=words.map(w=>`<button class="fword" data-w="${esc(w)}">${esc(w)}</button>`).join('');
+  setTimeout(()=>{if(live&&cur===q)speak(q.v,UI_VOICE,.9)},score||last!==q?0:2400);
+  $('fwords').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{if(!live||cur!==q)return;const ok=b.dataset.w===right;b.classList.add(ok?'ok':'no');
+   if(ok){score++;$('mpts').textContent=score;sfx('pop')}else{sfx('tick');const g=[...$('fwords').querySelectorAll('[data-w]')].find(x=>x.dataset.w===right);if(g)g.classList.add('ok')}cur=null;setTimeout(next,ok?450:1300)})};
+ $('fsay').onclick=()=>{if(live&&cur)speak(cur.v,UI_VOICE,.9)};
+ next();
+ const off=miniClock(MINI_SEC,()=>{live=false;miniEnd(MINI.orthographe.id,score,()=>miniFautes(cat),pl(score,tt('{n} mot bien écrit',{n:score}),tt('{n} mots bien écrits',{n:score})),score>=MINI_GOAL.fautes.n(miniLv('fautes')))});miniLevelsWire('fautes',()=>{live=false;off();miniFautes(cat)});
  window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}

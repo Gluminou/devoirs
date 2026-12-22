@@ -2254,6 +2254,14 @@ window.I18N={
   "la tornade":"tornado",
   "la pluie de cœurs":"heart shower",
   "les points d'exclamation":"exclamation marks",
+ // JEU-59 Chasse aux fautes
+  "Chasse aux fautes":"Spot the Mistake",
+  "trouve {n} mots bien écrits.":"find {n} words spelt right.",
+  "Écoute, puis touche le mot bien écrit !":"Listen, then tap the word spelt right!",
+  "Pas encore de mots pour ce jeu.":"No words for this game yet.",
+  "Écouter encore":"Listen again",
+  "{n} mot bien écrit":"{n} word spelt right",
+  "{n} mots bien écrits":"{n} words spelt right",
  },
  zh:{
  "Je suis plus grand que {n}.":"我比{n}大。",
@@ -4478,6 +4486,14 @@ window.I18N={
   "la tornade":"龙卷风",
   "la pluie de cœurs":"爱心雨",
   "les points d'exclamation":"感叹号",
+ // JEU-59 Chasse aux fautes
+  "Chasse aux fautes":"找错字",
+  "trouve {n} mots bien écrits.":"找出{n}个写对的词。",
+  "Écoute, puis touche le mot bien écrit !":"听一听，然后点写对的词！",
+  "Pas encore de mots pour ce jeu.":"这个游戏还没有词。",
+  "Écouter encore":"再听一遍",
+  "{n} mot bien écrit":"{n}个词写对了",
+  "{n} mots bien écrits":"{n}个词写对了",
  }
 };
 // Place names by geo.js id (4.82): [name, with its article, « of » form, plural verb (1), capital]. French comes from
