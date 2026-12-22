@@ -1127,7 +1127,11 @@ function build(pk,id,k){const qs=[],used=new Set(),N=10;
  else if(id==='texte'){const pool=(pk.texts||[]).filter(x=>x.k<=k),fresh=pool.filter(x=>x.k===k);
   // three texts, each with its questions in order (the text stays on screen for all of them)
   for(let j=0;j<3;j++){const t=take(pool,fresh,x=>x.p);if(!t)break;t.qs.forEach((Q,qi)=>qs.push(textQ(t,qi)))}}
- else if(GQ[id]){const l=GQ[id].make(pk,k),fresh=l.filter(x=>x.fresh);
+ else if(GQ[id]){let l=GQ[id].make(pk,k);
+  // 4.121.2 (Glums 2026-12-22, « rien ne joue »): a question she must hear (a syllable, a sentence) is asked only when its
+  // recorded voice is there; the device's voice may stay silent on the iPad, and then she could only guess
+  if(typeof voxHas==='function'&&typeof VOX!=='undefined'&&VOX&&typeof voxOn==='function'&&voxOn()&&typeof sayable==='function'){const h=l.filter(q=>!q.say||voxHas(sayable(q.say),pk.code));if(h.length)l=h}
+  const fresh=l.filter(x=>x.fresh);
   for(let j=0;j<N;j++){const x=take(l,fresh,x=>x.key);if(!x)break;qs.push(Object.assign({g:1},x))}}
  else{const pool=pk.sentences().filter(x=>x.k<=k),fresh=pool.filter(x=>x.k===k);
   for(let j=0;j<N;j++){const t=take(pool,fresh,x=>x.p);if(!t)break;const w=t.w;let o;
