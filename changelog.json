@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.131.0",
+    "date": "2026-12-22",
+    "notes": [
+      "Maths : nouvel exercice « Le nombre mystère », trouver un nombre avec des indices qui arrivent l'un après l'autre"
+    ]
+  },
+  {
     "version": "4.130.2",
     "date": "2026-12-22",
     "notes": [

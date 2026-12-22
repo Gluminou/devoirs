@@ -1,8 +1,8 @@
 {
-  "v": "202612221444",
-  "version": "4.130.2",
+  "v": "202612221458",
+  "version": "4.131.0",
   "date": "2026-12-22",
   "notes": [
-    "Les voix démarrent tout de suite, sans petit silence avant le premier mot"
+    "Maths : nouvel exercice « Le nombre mystère », trouver un nombre avec des indices qui arrivent l'un après l'autre"
   ]
 }
