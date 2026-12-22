@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.116.0",
+    "date": "2026-12-22",
+    "notes": [
+      "Nouvel accueil sur iPad : pleine largeur en paysage, personnage plus grand, petites flèches, pages qui changent tout de suite, onglets lisibles sur les thèmes sombres"
+    ]
+  },
+  {
     "version": "4.115.0",
     "date": "2026-12-22",
     "notes": [
