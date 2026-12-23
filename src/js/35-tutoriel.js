@@ -19,7 +19,7 @@ function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
  arenaStart('maths',0,'');Object.assign(battle,{tuto:true,hits:qs.length,dmg:1,max:qs.length,hp:qs.length});
  document.body.classList.add('inside');
  const a=$('arena');if(a){a.classList.add('tutoarena');const fn=a.querySelector('.fname');if(fn)fn.textContent=tt('Pépin');const im=a.querySelector('#mon image');if(im)im.setAttribute('href','art/mon/tuto.webp?v=4.136');const f=a.querySelector('.foe');if(f)f.insertAdjacentHTML('beforeend',`<div class="tuegg" aria-hidden="true">${eggSVG('')}</div>`)}
- const t=$('hptxt');if(t)t.textContent=battle.hp+' / '+battle.max;
+ hpPaint(); // JEU-81
  track('tuto',{e:'debut'});
  const draw=()=>{if(unwire)unwire();unwire=null;typed='';locked=false;const q=qs[i];
   const kp=q.choices?null:keypad(d=>{if(locked||typed.length>=3)return;typed+=d;$('ans').textContent=typed},()=>{if(locked)return;typed=typed.slice(0,-1);$('ans').textContent=typed||' '},()=>answer(typed));

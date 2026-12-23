@@ -1586,3 +1586,9 @@ html.cataon{overflow:hidden}
 .hello .hresume{display:inline-flex;align-items:center;gap:6px;margin-top:4px;border:0;border-radius:99px;padding:3px 14px 3px 4px;background:#F5C542;color:#2A2340;font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #C79A1E}
 .hello .hresume .hrmon{width:30px;height:30px;display:grid;place-items:center}.hello .hresume .hrmon svg{width:100%;height:100%}
 .hello .hresume:active{transform:translateY(2px);box-shadow:0 1px 0 #C79A1E}
+/* JEU-81: the monster's life = one box per right answer still needed, lit one by one (no « 25 / 25 » any more) */
+.hp:has(.hpbx){background:none;height:auto;overflow:visible;margin-left:auto;margin-right:auto}.hp:has(.hpbx)>i{display:none}
+.hp .hpbx{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;line-height:0}
+.hp .hpbx i,.hpbx i{position:static;inset:auto;flex:none;width:clamp(14px,3.2vw,20px);aspect-ratio:1;border-radius:5px;border:2px solid #2A2340;background:#fff;transition:background .3s,transform .3s}
+.hp .hpbx i.on,.hpbx i.on{background:#F5C542;transform:scale(1.12);box-shadow:0 0 8px rgba(245,197,66,.9)}
+.introhp{margin:2px auto 8px}
