@@ -3875,6 +3875,14 @@ const level=(cat,lang)=>Math.max(0,Math.floor(+store.get(lvlKey(cat,lang),0)||0)
 // the unlocks start from the first (Glums' choice). Chloé has no place key: wins = level, as before.
 const placeKey=(cat,lang)=>'devoirs.place.'+cat+(lang?'.'+lang:'');
 const winsAt=(cat,lang)=>{const L=level(cat,lang),p=store.get(placeKey(cat,lang),null);return p&&p.L!=null?Math.max(0,L-p.L+1):L};
+// JEU-75: the monsters really beaten in a subject (a language) go from gotFrom to level - 1. A child placed by the trial
+// skipped the ones before: the trial counts as the monster just under her start, the skipped ones stay in shadow.
+// wins() and level() do not change (rewards and parents' numbers read them).
+function gotFrom(cat,lang){const p=store.get(placeKey(cat,lang),null);return p&&p.L>0?p.L-1:0}
+function gotN(cat,lang){return Math.max(0,level(cat,lang)-gotFrom(cat,lang))}
+// one monster of a strip or of the bestiary: beaten, skipped by the placement (shadow, no padlock), or still to beat
+function monCell(L,cat,lang,go){const a=gotFrom(cat,lang),v=level(cat,lang);return L<a?`<div class="ms skip"><span class="shadow">${monsterSVG(L,cat,lang)}</span><small>???</small></div>`
+ :L<v?`<div class="ms got"><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`:monsterBox(L,v,cat,lang,go)}
 // Every language she has played counts, even one the parents have unticked since: nothing won is ever taken back (4.63.1).
 // CON-73: Orthographe gives one present per level, whatever the language (the highest level); the bonus counts apart
 function wins(cat){const all=()=>[...new Set([...Object.keys(LANGS),...profLangs()])];if(cat==='orthographe')return Math.max(winsAt(cat),...all().map(l=>winsAt(cat,l)));
@@ -5698,12 +5706,10 @@ const lockBadge=open=>`<span class="lk${open?' open':''}">${lockSVG(open)}</span
 function stripsToNext(){document.querySelectorAll('.mstrip').forEach(s=>{if(s._done)return;s._done=1;const n=s.querySelector('.ms.next');if(n)s.scrollLeft=Math.max(0,n.offsetLeft-s.clientWidth/2+n.offsetWidth/2)})}
 function monstersStrip(cat,opt){opt=opt||{};const lang=opt.lang;
  // dictation: one row per language, each with its own monsters
- if(langCat(cat)&&!lang)return catLangs(cat).map(l=>{const n=level(cat,l);return `<p class="mlang">${langRow(cat,l)} · ${n>1?tt('{n} battus',{n}):tt('{n} battu',{n})}</p>${monstersStrip(cat,{...opt,lang:l})}`}).join('');
+ if(langCat(cat)&&!lang)return catLangs(cat).map(l=>{const n=gotN(cat,l);return `<p class="mlang">${langRow(cat,l)} · ${n>1?tt('{n} battus',{n}):tt('{n} battu',{n})}</p>${monstersStrip(cat,{...opt,lang:l})}`}).join('');
  // JEU-60: the strip ends with the last monster of her class (no shadow of a monster that will not come yet)
- const v=lang?level(cat,lang):wins(cat),top=stopTop(cat,lang),n=Math.max(isFinite(top)?Math.min(monTotal(cat),top+1):monTotal(cat),v);setTimeout(stripsToNext,0);
- return `<div class="mstrip${opt.small?' small':''}">${Array.from({length:n},(_,L)=>L<v
-  ?`<div class="ms got"><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`
-  :monsterBox(L,v,cat,lang,opt.go)).join('')}</div>`}
+ const v=level(cat,lang),top=stopTop(cat,lang),n=Math.max(isFinite(top)?Math.min(monTotal(cat),top+1):monTotal(cat),v);setTimeout(stripsToNext,0);
+ return `<div class="mstrip${opt.small?' small':''}">${Array.from({length:n},(_,L)=>monCell(L,cat,lang,opt.go)).join('')}</div>`}
 // a monster still to beat: its shadow with a padlock, open for the next one (a tap goes to the fight when go is set)
 const monsterBox=(L,v,cat,lang,go)=>L===v&&go?`<button class="ms next" data-go="#${cat}/test${lang?'/'+lang:''}" aria-label="${tt('Combattre ce monstre')}"><span class="shadow">${monsterSVG(L,cat,lang)}${lockBadge(1)}</span><small>???</small></button>`
   :`<div class="ms${L===v?' next':''}"><span class="shadow">${monsterSVG(L,cat,lang)}${lockBadge(L===v)}</span><small>???</small></div>`;
@@ -5948,8 +5954,9 @@ function lgBonusLine(){if(!lgBonusOn()||lgBonusN()>=ladderOf('dictee').length)re
  return `<p class="bonusline"><span class="bic">🏅</span> <span>${pl(at,tt('Cadeau bonus : {n} monstre par langue',{n:at}),tt('Cadeau bonus : {n} monstres par langue',{n:at}))}</span> ${catLangs('orthographe').map(l=>{const w=winsAt('orthographe',l),ok=w>=at||lgCap(l)<at;
   return `<span class="bfl${ok?' ok':''}">${LANGS[l].flag} ${ok?'✓':w+' / '+at}</span>`}).join(' ')}</p>`}
 // how many monsters she has beaten in a subject, every language together (not the count of its presents)
-function beaten(cat){if(!langCat(cat))return wins(cat);
- return [...new Set([...Object.keys(LANGS),...profLangs()])].reduce((t,l)=>t+level(cat,l),0)}
+// JEU-75: the monsters really met and beaten (a child placed further does not count the skipped ones)
+function beaten(cat){if(!langCat(cat))return gotN(cat);
+ return [...new Set([...Object.keys(LANGS),...profLangs()])].reduce((t,l)=>t+gotN(cat,l),0)}
 // a line of the logs (tests, sessions, mistakes) belongs to a subject, in a language: the dictation counts as Orthographe
 function isAct(x,c,l){const a=x.a==='dictee'?'orthographe':x.a;if(a!==c)return false;if(!l)return true;
  const g=x.lang||x.l||(x.a==='orthographe'?'fr-FR':'');if(g)return g===l;return x.a==='dictee'&&!!x.th&&x.th===langTitle(l)}
@@ -6087,12 +6094,12 @@ function themesScreen(){header(tt('Mes thèmes'),'#');
 // one category at a time (tabs), every monster of its ladder: beaten ones in colour with their name
 function bestiaryScreen(cat){header(tt('Mon bestiaire'),'#');const cats=Object.keys(CATS).filter(isShown);
  if(!cats.includes(cat))cat=store.get('devoirs-local.best',cats[0]);if(!cats.includes(cat))cat=cats[0];store.set('devoirs-local.best',cat);
- const grid=(lang)=>{const v=lang?level(cat,lang):wins(cat),n=Math.max(monTotal(cat),v);
-  return `<div class="mgrid">${Array.from({length:n},(_,L)=>L<v?`<div class="ms got"><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`:monsterBox(L,v,cat,lang,1)).join('')}</div>`};
+ const grid=(lang)=>{const n=Math.max(monTotal(cat),level(cat,lang));
+  return `<div class="mgrid">${Array.from({length:n},(_,L)=>monCell(L,cat,lang,1)).join('')}</div>`};
  const v=beaten(cat),old=cat==='orthographe'?level('dictee','fr-FR'):0;
  view().innerHTML=`<div class="besttabs">${cats.map(c=>`<button class="chip" data-go="#bestiaire/${c}" aria-pressed="${c===cat}">${CATS[c].icon} ${esc(CATS[c].name)}</button>`).join('')}</div>
   <p class="pageline">${pl(v,tt('{n} monstre battu',{n:v}),tt('{n} monstres battus',{n:v}))}</p>
-  ${langCat(cat)?catLangs(cat).map(l=>{const n=level(cat,l);return `<p class="mlang">${langRow(cat,l)} · ${n>1?tt('{n} battus',{n}):tt('{n} battu',{n})}</p>${grid(l)}`}).join(''):grid()}${old?`<p class="mlang">${LANGS['fr-FR'].flag} ${tt('Les monstres des nombres')} · ${old>1?tt('{n} battus',{n:old}):tt('{n} battu',{n:old})}</p><div class="mgrid">${Array.from({length:old},(_,L)=>`<div class="ms got"><span>${monsterSVG(L,'dictee','fr-FR')}</span><small>${esc(monsterName(L,'dictee','fr-FR'))}</small></div>`).join('')}</div>`:''}`;
+  ${langCat(cat)?catLangs(cat).map(l=>{const n=gotN(cat,l);return `<p class="mlang">${langRow(cat,l)} · ${n>1?tt('{n} battus',{n}):tt('{n} battu',{n})}</p>${grid(l)}`}).join(''):grid()}${old?`<p class="mlang">${LANGS['fr-FR'].flag} ${tt('Les monstres des nombres')} · ${old>1?tt('{n} battus',{n:old}):tt('{n} battu',{n:old})}</p><div class="mgrid">${Array.from({length:old},(_,L)=>`<div class="ms got"><span>${monsterSVG(L,'dictee','fr-FR')}</span><small>${esc(monsterName(L,'dictee','fr-FR'))}</small></div>`).join('')}</div>`:''}`;
  icoify(view());
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 // One line per text in each box (Glums): same letter size for every box of a row, as big as fits.

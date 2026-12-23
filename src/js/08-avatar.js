@@ -3,6 +3,14 @@
 // the unlocks start from the first (Glums' choice). Chloé has no place key: wins = level, as before.
 const placeKey=(cat,lang)=>'devoirs.place.'+cat+(lang?'.'+lang:'');
 const winsAt=(cat,lang)=>{const L=level(cat,lang),p=store.get(placeKey(cat,lang),null);return p&&p.L!=null?Math.max(0,L-p.L+1):L};
+// JEU-75: the monsters really beaten in a subject (a language) go from gotFrom to level - 1. A child placed by the trial
+// skipped the ones before: the trial counts as the monster just under her start, the skipped ones stay in shadow.
+// wins() and level() do not change (rewards and parents' numbers read them).
+function gotFrom(cat,lang){const p=store.get(placeKey(cat,lang),null);return p&&p.L>0?p.L-1:0}
+function gotN(cat,lang){return Math.max(0,level(cat,lang)-gotFrom(cat,lang))}
+// one monster of a strip or of the bestiary: beaten, skipped by the placement (shadow, no padlock), or still to beat
+function monCell(L,cat,lang,go){const a=gotFrom(cat,lang),v=level(cat,lang);return L<a?`<div class="ms skip"><span class="shadow">${monsterSVG(L,cat,lang)}</span><small>???</small></div>`
+ :L<v?`<div class="ms got"><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`:monsterBox(L,v,cat,lang,go)}
 // Every language she has played counts, even one the parents have unticked since: nothing won is ever taken back (4.63.1).
 // CON-73: Orthographe gives one present per level, whatever the language (the highest level); the bonus counts apart
 function wins(cat){const all=()=>[...new Set([...Object.keys(LANGS),...profLangs()])];if(cat==='orthographe')return Math.max(winsAt(cat),...all().map(l=>winsAt(cat,l)));
