@@ -7,6 +7,9 @@
    devoirs.tuto: 1 = to play (set when she has made her character), 2 = played. Never set for Chloé (her profile has no
    first launch). The egg hatches after it (PAR-26). Function declarations only: home draws before this file runs. */
 function tutoPending(){return store.get('devoirs.tuto',0)===1&&!ftueNeeded()}
+// PAR-43: Pépin beaten (devoirs.tuto 2) but no egg chosen, because the app was closed before the choice: the next
+// opening goes back to the three eggs. Also gives it back to the children who lost it before this fix.
+function tutoEggPending(){return store.get('devoirs.tuto',0)===2&&!petBonus()&&!ftueNeeded()}
 function tutoQs(){return [
  {g:'tap',tip:tt('Pour répondre, touche la bonne réponse. Combien vois-tu de pommes ?'),q:'🍎 🍎',choices:['1','2','3'],a:'2'},
  {g:'pad',tip:tt('Ici, tape le nombre avec les touches, puis touche la coche verte.'),q:'2 + 1 = ?',a:'3'},
