@@ -271,6 +271,9 @@ body.inside #app-sync,body.inside #app-updates{display:none}
 .subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.subs+.mstrip,.subs+.mlang{margin-top:16px}
 .sub{border:2px solid var(--line);background:var(--paper);border-radius:24px;padding:20px;display:flex;gap:14px;align-items:flex-start;text-align:left}
 .sub.test{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--bg))}
+/* JEU-68: the Défi du jour button between Exercice and Test; three narrower boxes side by side on a tablet */
+.subs:has(.defi){grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.sub.defi{border-color:#E0B43A;background:#FFF6D6}.sub.defi.done{border-style:dashed;background:var(--paper)}
 .sub .ic{font-size:44px;line-height:1}.sub b{display:block;font-family:var(--display);font-size:26px;font-weight:600}
 .sub small{display:block;font-weight:700;font-size:16px}.sub em{display:block;color:var(--muted);font-style:normal;font-size:14px;margin-top:6px}
 .intro{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}.intro .bigic{font-size:64px}.intro p{margin:0;max-width:520px}
