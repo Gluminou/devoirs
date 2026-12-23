@@ -385,7 +385,7 @@ Object.assign(GEN,{
  // choosing the unit: m, cm, kg, g, l, ml, °C
  unites:()=>{const O=[[tt('la longueur d’un crayon'),'cm'],[tt('la hauteur d’une porte'),'m'],[tt('la longueur d’un autobus'),'m'],[tt('la longueur de ton pouce'),'cm'],[tt('le poids d’un vélo'),'kg'],[tt('le poids d’une fraise'),'g'],[tt('le poids d’une lettre'),'g'],[tt('le poids d’un gros chien'),'kg'],[tt('l’eau d’une baignoire'),'l'],[tt('le sirop dans une petite cuillère'),'ml'],[tt('l’eau d’un seau'),'l'],[tt('la chaleur du bain'),'°C'],[tt('le froid qu’il fait dehors'),'°C']],
    N={cm:tt('en centimètres'),m:tt('en mètres'),kg:tt('en kilogrammes'),g:tt('en grammes'),l:tt('en litres'),ml:tt('en millilitres'),'°C':tt('en degrés')},
-   NEAR={cm:['m','kg','l'],m:['cm','g','°C'],kg:['g','m','l'],g:['kg','cm','ml'],l:['ml','kg','m'],ml:['l','g','cm'],'°C':['kg','cm','l']},[o,u]=pick(O),txt=tt('Comment mesure-t-on {o} ?',{o});
+   NEAR={cm:['m','kg','l'],m:['l','g','°C'],kg:['g','m','l'],g:['kg','cm','ml'],l:['ml','kg','m'],ml:['l','g','cm'],'°C':['kg','cm','l']},[o,u]=pick(O),txt=tt('Comment mesure-t-on {o} ?',{o});
   return{html:pbq(txt),say:txt,choices:shuffle([u,...NEAR[u]]).map(x=>N[x]),a:N[u],k:'u'+o,l:tt('Choisis l’unité'),calc:['',N[u],''],
    why:tt('Longueur : centimètres (petit) ou mètres (grand). Poids : grammes ou kilogrammes. Liquide : millilitres ou litres. Température : degrés.')}},
  // lengths of time: how many minutes in an hour, when something ends, which lasts longer
@@ -458,8 +458,10 @@ const fives=(e,n)=>Array.from({length:Math.ceil(n/5)},(_,j)=>e.repeat(Math.min(5
  fivesPic=(e,n)=>`<span class="mcoll" aria-label="${n}">${Array.from({length:Math.ceil(n/5)},(_,j)=>`<span>${e.repeat(Math.min(5,n-5*j))}</span>`).join('')}</span>`;
 const MOMENTS=()=>[[7,tt('Léa prend son petit-déjeuner avant l’école.'),tt('7 heures du matin')],[12,tt('Léa mange à la cantine.'),tt('midi')],
  [16,tt('Léa goûte en sortant de l’école.'),tt('4 heures de l’après-midi')],[20,tt('Léa se couche.'),tt('8 heures du soir')],[3,tt('Tout le monde dort, il fait nuit noire.'),tt('3 heures du matin')]];
-const METRE_OBJ=()=>[['✏️',tt('un crayon'),0],['🥄',tt('une cuillère'),0],['📕',tt('un livre'),0],['🧸',tt('un ourson en peluche'),0],['🖍️',tt('une craie'),0],
- ['🚪',tt('une porte'),1],['🚌',tt('un bus'),1],['🌳',tt('un grand arbre'),1],['🏊',tt('une piscine'),1],['🛝',tt('un toboggan'),1]];
+// CON-82: a door can be measured in metres AND in centimetres, so the number is given (« Une porte mesure à peu près 2… »):
+// only one unit fits it
+const METRE_OBJ=()=>[['✏️',tt('un crayon'),0,15],['🥄',tt('une cuillère'),0,20],['📕',tt('un livre'),0,25],['🧸',tt('un ourson en peluche'),0,30],['🖍️',tt('une craie'),0,8],
+ ['🚪',tt('une porte'),1,2],['🚌',tt('un bus'),1,12],['🌳',tt('un grand arbre'),1,10],['🏊',tt('une piscine'),1,25],['🛝',tt('un toboggan'),1,3]];
 // a small grid of dots (n x n) with a polyline over it; pts in grid units
 function gridFig(pts,n=5,cls=''){const s=34,o=14,W=o*2+s*(n-1),P=pts.map(([x,y])=>`${o+x*s},${o+y*s}`).join(' ');
  return `<svg class="gfig${cls?' '+cls:''}" viewBox="0 0 ${W} ${W}" role="img" aria-label="${tt('une figure sur un quadrillage')}">${Array.from({length:n*n},(_,j)=>`<circle cx="${o+(j%n)*s}" cy="${o+Math.floor(j/n)*s}" r="3" fill="currentColor" opacity=".45"/>`).join('')}<polyline points="${P}" fill="none" stroke="#E5484D" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
@@ -491,8 +493,8 @@ Object.assign(GEN,{
    return{q:`${n} ${plus?'+':'−'} ${d} = ?`,a:r,k:(plus?'p':'m')+n+'/'+d,l:tt('Calcul malin'),calc:[`${n} ${plus?'+':'−'} ${d} = `,r,''],
     why:plus?tt('Seules les dizaines changent : {a} dizaines + {b} dizaines = {c} dizaines. Les {u} unités restent : {r}.',{a:Math.floor(n/10),b:d/10,c:Math.floor(r/10),u,r}):tt('Seules les dizaines changent : {a} dizaines − {b} dizaines = {c} dizaines. Les {u} unités restent : {r}.',{a:Math.floor(n/10),b:d/10,c:Math.floor(r/10),u,r})}}
   const T=10*rnd(2,9),u=rnd(1,9);return{q:`${T} − ${u} = ?`,a:T-u,k:'t'+T+'/'+u,l:tt('Calcul malin'),calc:[`${T} − ${u} = `,T-u,''],why:tt('Recule de {u} depuis {T} : tu arrives à {r}. Vérifie : {r} + {u} = {T}.',{u,T,r:T-u})}},
- metre:()=>{const kind=pick(['unite','unite','conv','ref']),U=[tt('en centimètres'),tt('en mètres')];
-  if(kind==='unite'){const o=pick(METRE_OBJ()),txt=tt('Pour mesurer {o}, on compte plutôt…',{o:o[1]});
+ metre:()=>{const kind=pick(['unite','unite','conv','ref']),U=[tt('centimètres'),tt('mètres')];
+  if(kind==='unite'){const o=pick(METRE_OBJ()),txt=tt('{O} mesure à peu près {n}…',{O:capF(o[1]),n:o[3]});
    return{html:pbq(txt)+`<div class="bignum emo">${o[0]}</div>`,say:txt,choices:U,a:U[o[2]],k:'u'+o[0],l:tt('Mètres et centimètres'),calc:['',U[o[2]],''],
     why:o[2]?tt('C’est grand : on mesure en mètres. Un mètre, c’est à peu près un grand pas.'):tt('C’est petit : on mesure en centimètres. Un centimètre, c’est à peu près la largeur d’un ongle.')}}
   if(kind==='conv'){const back=Math.random()<.5,txt=back?tt('100 centimètres, c’est combien de mètres ?'):tt('1 mètre, c’est combien de centimètres ?');

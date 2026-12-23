@@ -530,7 +530,7 @@ C'est le jour d'A·mi·n[e]. Pa·pa a un ca·deau pour lui. Dans le ca·deau, il
 La rei·n[e] fai[t] u·ne fê·t[e] dans sa mai·son. Les a·mi[s] ar·ri·v[ent]. Il y a des crê·p[es] et des frai·s[es]. Un zè·br[e] dan·s[e] a·vec la rei·n[e]. Mais u·ne a·rai·gné[e] est sur la chai·s[e] ! Tout le mon·d[e] cri[e].
 ? Qui fait une fête ? | rei·n[e] | fé[e] | roi | ba·lei·n[e]
 ? Qui danse avec la reine ? | zè·br[e] | che·val | li·on | pan·da
-? Où est l'araignée ? | chai·s[e] | mai·son | ba·lai | li[t]
+? Où est l'araignée ? | chai·s[e] | vé·lo | ba·lai | li[t]
 ## Le lai[t] du cha[t]
 Lé·o a du lai[t]. Il rem·pli[t] un bol pour son cha[t]. Le cha[t] boi[t] tout le lai[t]. Pui[s] il dor[t] sur la chai·s[e].
 ? Qu'est-ce que Léo a ? | lai[t] | ju[s] | soup[e] | frai·s[e]
@@ -579,7 +579,7 @@ La sor·ciè·r[e] pré·pa·r[e] u·ne po·tion. Elle met u·ne patt[e] de cra�
 ## Le ré·veil
 Le ré·veil son·n[e]. Le so·leil est dé·jà là. Lo·la ou·vr[e] un œil, pui[s] deux. Pa·pa est dans le fau·teuil. Lo·la pren[d] un cra·yon et de·ssi·n[e] un é·cu·reuil.
 ? Qu'est-ce qui sonne ? | ré·veil | so·leil | cloch[e] | trom·pett[e]
-? Où est papa ? | fau·teuil | chai·s[e] | li[t] | mai·son
+? Où est papa ? | fau·teuil | chai·s[e] | li[t] | vé·lo
 ? Qu'est-ce que Lola dessine ? | é·cu·reuil | la·pin | oi·seau | cha[t]
 ## La che·nill[e]
 Dans le jar·din de Ma·mi[e], il y a u·ne gro·ss[e] ci·trouill[e]. Sur u·ne feuill[e], u·ne che·nill[e] man·g[e] sans a·rrê[t]. Un jour, elle dor[t] dans un co·con. Pui[s] elle sor[t] : c'est un pa·pi·llon !
@@ -636,7 +636,8 @@ const FR_TEXTS=FR_TEXTS_SRC.split(/^## /m).filter(Boolean).map(b=>{const L=b.tri
  const k=Math.max(frSentStep(title),...s.map(x=>frSentStep(x.w.map(t=>t.t).join(' '))),
   ...qs.flatMap(Q=>Q.pic?[]:Q.a.map(frSentStep)));
  return{title,s,qs,k,p:plainW(title)}}).filter(x=>isFinite(x.k));
-const frDet=(x,cap)=>{const v=/^[aeiouyéâîô]/i.test(x.w.replace(/^\[h\]/,''))?"l'":x.g==='f'?'la ':'le ';return cap?v[0].toUpperCase()+v.slice(1):v};
+// CON-82: « la hache », never « l'hache » (the h of hache is aspirated; no other word of the list starts with an h)
+const frDet=(x,cap)=>{const v=/^[aeiouyéâîô]/i.test(x.w)?"l'":x.g==='f'?'la ':'le ';return cap?v[0].toUpperCase()+v.slice(1):v};
 /* Vocabulary (CON-22, programme of CP: words sorted by themes and categories, the generic word and its specific
    words). Pictures only, so it needs no reading: the question is heard and shown. A word belongs to one big family
    (animal, fruit…) and maybe to smaller ones (ferme, oiseau…). Three tiers, by the step of the exercise: big families
@@ -1018,7 +1019,7 @@ Leo the lion was very lazy. All day he slept under a shady tree. A fly landed on
 Bear wanted to bake a cake for his friend Panda. He looked everywhere, but he had no round tin. So he used a square one. Bear was scared that Panda would laugh. But Panda said, “A square cake has four corners, so there is a corner for you, me, Koala and Kangaroo!”
 ? Why was the cake square? | Bear had no round tin. | Panda likes squares. | Bear dropped it. | Koala asked for it. | #2
 ? How did Bear feel before Panda saw the cake? | worried | sleepy | angry | proud | #4
-? How many friends will eat the cake? | four | two | three | ten | #5
+? How many animals will eat the cake? | four | two | three | ten | #5
 ## 11 | How to make a pom-pom bird
 You will need yellow wool, card, glue and scissors. First, wind the wool around your fingers thirty times. Next, tie it in the middle and cut the loops. Then cut two eyes and a beak out of card. Finally, glue them on your bird.
 ? What is this text for? | It tells you how to make something. | It tells a story. | It tells you about real birds. | It is a letter.
@@ -1065,7 +1066,7 @@ Yusuf was standing at the edge of the pool. His legs were shaking. The other chi
 ## 15 | The biggest and the fastest
 The blue whale is the biggest animal that has ever lived. It is longer than two buses! The cheetah is the fastest animal on land. It can run faster than a car in town. The snail is one of the slowest. It would need more than a day to cross a big park.
 ? Which animal is the biggest? | the blue whale | the cheetah | the snail | the elephant | #1
-? What is longer than two buses? | a blue whale | a cheetah | a big park | a car | #2
+? What is longer than two buses? | a blue whale | a cheetah | a snail | a car | #2
 ?? Which sentence tells you how fast a cheetah is? | 4
 ## 16 | Monkey's money
 Monkey found some money under a walnut tree. He wanted to buy a football. On the way he met Donkey, who was crying. “I lost all my money,” said Donkey, “and I wanted to buy my mother some honey.” Monkey looked at the coins in his hand. He was quiet for a moment. Then he gave them all to Donkey.
@@ -1235,7 +1236,14 @@ const lastOf=p=>p.steps.length-1;
 // How much two words look alike (same beginning, same end, shared letters, close length): the best traps.
 function like(a,b){let p=0,q=0;while(p<a.length&&a[p]===b[p])p++;while(q<a.length&&q<b.length&&a[a.length-1-q]===b[b.length-1-q])q++;
  const sh=[...new Set(a)].filter(c=>b.includes(c)).length;return p*2+q*1.5+sh*.6-Math.abs(a.length-b.length)*.8}
-function traps(pk,t,pool,n){const c=pool.filter(x=>x!==t&&x.e!==t.e).map(x=>({x,v:(pk.like?pk.like(t,x):like(t.p,x.p))+Math.random()*1.2})).sort((u,v)=>v.v-u.v);
+// CON-82: pictures that both fit the word (a rose is a flower, a pine is a tree, a cap is a hat): never offered together
+const TWINS=['fleur rose tulipe','arbre sapin','rat souris','auto taxi','ours nounours','main pouce poing patte','oiseau canard poule poussin pingouin cygne',
+ 'colis cadeau','bol riz soupe','bottes chaussure','crayon stylo','train wagon','robe kimono','fille bébé','papa pompier magicien','ail oignon',
+ 'cap hat','cup mug tea','pen pencil crayon','hut house school','boy baby girl princess','dad king prince man','queen princess','bird chick duck hen owl swan penguin','boat ship sailboat','car taxi van','van lorry',
+ 'rat mouse','tree plant','plant rose leaf seed','doll toy','box gift','money coin cash','cry crying sad','nap sleeping','run running','swim swimming','skate skating','hand glove thumb','bike motorbike','nut coconut','shell seashell','bag handbag','foot feet leg','teacher farmer cook',
+ '木 林','鸟 鸡 鸭','房子 学校 医院','川 水','草 禾','人 老师 朋友 妈妈 爸爸','云 雨'].map(l=>new Set(l.split(' ')));
+const twin=(a,b)=>TWINS.some(t=>t.has(a.p)&&t.has(b.p));
+function traps(pk,t,pool,n){const c=pool.filter(x=>x!==t&&x.e!==t.e&&!twin(x,t)).map(x=>({x,v:(pk.like?pk.like(t,x):like(t.p,x.p))+Math.random()*1.2})).sort((u,v)=>v.v-u.v);
  return shuffle(c.slice(0,n+2)).slice(0,n).map(o=>o.x)}
 
 // Word pictures drawn in the game's style (art/lw/<code points>.webp, Glums 21 Dec): LW lists the drawn ones, written by
@@ -1280,11 +1288,18 @@ const sndKey=w=>String(w).toLowerCase().replace(/qu/g,'k').replace(/c(?=[eéèê
  .replace(/g(?=[eéèêiy])/g,'j').replace(/gu(?=[eéèêi])/g,'g').replace(/ph/g,'f').replace(/eau|au/g,'o').replace(/(ain|ein|aim|im|in)$/,'1')
  .replace(/(en|em|an|am)$/,'2').replace(/(er|ez)$/,'é').replace(/ai|ei|ê/g,'è').replace(/y/g,'i').replace(/ss/g,'s').replace(/h/g,'');
 const sylOf=w=>String(w).replace(/\[[^\]]*\]/g,'').split('·').filter(Boolean);
+// CON-82: the syllables she HEARS. The end of « ro·s[e] » has no vowel to say, so it goes with the syllable before: rose has
+// one syllable, like robe; orange two, montagne two (before, rose was counted 2 and robe 1).
+const sylHeard=w=>{const out=[];String(w).split('·').filter(Boolean).forEach(y=>{const v=/[aeiouyàâéèêëîïôûùœ]/i.test(y.replace(/\[[^\]]*\]/g,'').replace(/[qg]u$/,''));if(v||!out.length)out.push([y]);else out[out.length-1].push(y)});return out};
+const heardTxt=p=>p.join('').replace(/[\[\]]/g,'');
+// tigre, arbre, zèbre: one or two syllables, both can be defended, so their syllables are never counted
+const sylUnsure=w=>/[bcdfgkptv][rl]\[e\]$/.test(w);
 // SON-10: the syllables as written, silent letters kept (« zè - bre », not « zè - br »)
 const sylSee=w=>String(w).replace(/[\[\]]/g,'').split('·').filter(Boolean);
 const frWordsPic=()=>FR_WORDS.filter(x=>LW.has(lwKey(x.e)));
 // the sounds asked « where do you hear… »: vowel sounds only, by the graphemes of each syllable
 const SND={a:['a','à','â'],i:['i','î','y'],ou:['ou'],on:['on','om'],u:['u'],'é':['é','er','ez'],o:['o','ô','au','eau']};
+// (saxophone has no « on »: its n is said with the silent e)
 const sndIn=(syl,s)=>graphemes(syl).filter(g=>SND[s].includes(g)).length;
 const boxes=(n,j)=>`<span class="gbox">${Array.from({length:n},(_,m)=>`<i${m===j?' class="on"':''}></i>`).join('')}</span>`;
 const fixW=(x,extra)=>({h:`${pe(x.e)} ${esc(plainW(x.w))}${extra?' · '+extra:''}`,say:plainW(x.w)});
@@ -1295,13 +1310,13 @@ const sndSay=(s,w)=>{const a=SND_ANCHOR[s]!==w?SND_ANCHOR[s]:{a:'rat',i:'nid',ou
  return['Écoute bien le son :',s,`comme dans ${a}.`,`Où l'entends-tu dans : ${w} ?`]};
 GQ.sons={first:()=>true,make(pk){const out=[],W=frWordsPic();
  // how many syllables (1 to 4)
- W.forEach(x=>{const S=sylOf(x.w),n=S.length;if(n<1||n>4)return;const {opts,r}=gOpts(String(n),['1','2','3','4'].filter(v=>v!==String(n)).slice(0,3));
+ W.filter(x=>!sylUnsure(x.w)).forEach(x=>{const S=sylHeard(x.w),n=S.length;if(n<1||n>4)return;const {opts,r}=gOpts(String(n),['1','2','3','4'].filter(v=>v!==String(n)).slice(0,3));
   out.push({key:'syl:'+x.p,Q:'Combien de syllabes entends-tu ?',say:`Combien de syllabes entends-tu dans : ${x.p} ?`,stem:`<div class="lbig lsm">${pe(x.e)}</div>`,
-   opts:opts.map(v=>({h:`<b class="gnum">${v}</b>`,t:v})),r,fix:{h:`${pe(x.e)} ${sylSee(x.w).map(esc).join(' - ')} : ${n}`,say:plainW(x.w)}})});
+   opts:opts.map(v=>({h:`<b class="gnum">${v}</b>`,t:v})),r,fix:{h:`${pe(x.e)} ${S.map(y=>esc(heardTxt(y))).join(' - ')} : ${n}`,say:plainW(x.w)}})});
  // in which syllable is the sound (2 to 4 syllables, the sound in one syllable only)
- W.forEach(x=>{const S=sylOf(x.w);if(S.length<2||S.length>4)return;Object.keys(SND).forEach(s=>{const c=S.map(y=>sndIn(y,s));if(c.reduce((a,b)=>a+b,0)!==1)return;const j=c.findIndex(v=>v);
+ W.filter(x=>!sylUnsure(x.w)).forEach(x=>{const S=sylHeard(x.w);if(S.length<2||S.length>4)return;Object.keys(SND).forEach(s=>{const c=S.map(y=>y.reduce((a,z)=>a+(s==='on'&&/o[nm]\[e\]$/.test(z)?0:sndIn(z.replace(/\[[^\]]*\]/g,''),s)),0));if(c.reduce((a,b)=>a+b,0)!==1)return;const j=c.findIndex(v=>v);
   out.push({key:'pos:'+x.p+'|'+s,Q:`Où entends-tu le son « ${s} » ? Touche la bonne case.`,say:sndSay(s,x.p),stem:`<div class="lbig lsm">${pe(x.e)}</div><button class="btn lsnd" data-lsay="${s}" aria-label="${esc(tt('Réécouter le son'))}">🔈 ${esc(s)}</button>`,
-   opts:S.map((_,m)=>({h:boxes(S.length,m),t:String(m+1)})),r:j,fix:{h:`${pe(x.e)} ${sylSee(x.w).map((y,m)=>m===j?`<b>${esc(y)}</b>`:esc(y)).join(' - ')}`,say:plainW(x.w)}})})});
+   opts:S.map((_,m)=>({h:boxes(S.length,m),t:String(m+1)})),r:j,fix:{h:`${pe(x.e)} ${S.map((y,m)=>m===j?`<b>${esc(heardTxt(y))}</b>`:esc(heardTxt(y))).join(' - ')}`,say:plainW(x.w)}})})});
  // how many words in a sentence she hears (no apostrophe: « c'est » would be one word or two)
  pk.sentences().filter(x=>!/['’]/.test(x.p)).forEach(x=>{const n=x.p.replace(/[.!?,]/g,'').trim().split(/\s+/).length;if(n<3||n>8)return;
   const {opts,r}=gOpts(String(n),[n-1,n+1,n+2].map(String));
@@ -1426,6 +1441,8 @@ GQ.dictee={first:(pk,k)=>wordsAt(pk,k).length>=6,make(pk,k){const out=[],W=words
    without its silent letter), and if she gets it wrong she may correct it herself once; where the spaces go; a new
    word written like one she knows (lapin, sapin); a list continued on a model (un lit, des lits); a sentence turned
    to the plural (Le chat mange. Les chats mangent.). */
+// words of the list that are actions: « un ramer, des ramers » is not French (CON-82)
+const PL_NOT=new Set(['danser','chanter','ramer','nager']);
 const PH_SAME={et:'est',est:'et',a:'à','à':'a',son:'sont',sont:'son',on:'ont',ont:'on',ou:'où','où':'ou',ces:'ses',ses:'ces',la:'là',ce:'se',se:'ce'};
 const phWords=x=>x.w.map(t=>plainW(t.t).replace(/[.!?,;:«»]/g,'')).filter(Boolean);
 const phPlural=w=>/(s|x|z|au|eu|al|ou)$/.test(w)?null:w+'s';
@@ -1464,7 +1481,7 @@ GQ.phrases={first:(pk,k)=>pk===FR&&k>=4,make(pk,k){const out=[];if(pk!==FR)retur
   out.push({key:'an:'+a.p+'|'+b.p,Q:`Tu sais écrire « ${a.p} ». Écoute le mot qui rime, et touche-le bien écrit.`,say:b.p,
    stem:`<div class="lbig lsm"><b class="gw">${esc(a.p)}</b> ${pe('👂')}</div>`,opts:opts.map(t=>({h:`<b>${esc(t)}</b>`,t})),r,fix:{h:`${esc(a.p)} → <b>${esc(b.p)}</b>`,say:b.p},fresh:b.k===k})}));
  // 4. a list on a model (from step 10: the s of the plural is read from there on)
- if(k>=10){const N=wordsAt(pk,k).filter(x=>x.g&&/^[a-zéèêç]+$/.test(x.p)).map(x=>({p:plainW(x.w),g:x.g,k:x.k})).filter(x=>phPlural(x.p)&&x.p.length>=3);
+ if(k>=10){const N=wordsAt(pk,k).filter(x=>x.g&&!PL_NOT.has(x.p)&&/^[a-zéèêç]+$/.test(x.p)).map(x=>({p:plainW(x.w),g:x.g,k:x.k})).filter(x=>phPlural(x.p)&&x.p.length>=3);
   N.forEach((x,n)=>{const m=N[(n+7)%N.length];if(!m||m===x)return;const un=y=>y.g==='f'?'une':'un',pl=phPlural(x.p);
    const {opts,r}=gOpts(pl,[x.p,x.p+'x',x.p+'nt']);
    out.push({key:'pl:'+x.p,Q:'Continue la liste comme le modèle.',say:'',stem:`<div class="lsent">${un(m)} ${esc(m.p)} → des ${esc(phPlural(m.p))}<br>${un(x)} ${esc(x.p)} → des …</div>`,
