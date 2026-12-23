@@ -114,7 +114,7 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  if(tutoPending())return tutoRun(); // first launch, PAR-25: the tutorial fight before the subjects
  if(ftuePicking())return homePick(); // first launch, backlog PAR-08: until her first fight, only the activities
  const made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||childName(),coll=collTiles();
- const html=`<div class="hwrap"><div class="hgreet">${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}${homeResume()||`<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small>`}</p>`:''}${famChip()}</div>
+ const html=`<div class="hwrap"><div class="hgreet">${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}${homeResume()||dayEndBtn()||`<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small>`}</p>`:''}${famChip()}</div>
  <div class="hhero"><button class="moihero" data-go="#perso" aria-label="${esc(nm||tt('Mon personnage'))}"><span class="mhav mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="0 10 160 150"').replace(/<\/svg>\s*$/,misWear()+'</svg>')}</span></button></div>
  <div class="hpanel"><div class="htabs"><button data-pg="0"><span class="ti">${ico('satchel')}</span>${tt('Mes activités')}</button><button data-pg="1"><span class="ti">${ico('chest')}</span>${tt('Mes trésors')}</button></div>
   <div class="htrack"><div class="hrail"><section class="hpage">${actTiles(true)}</section><section class="hpage hp2">${coll}</section><section class="hpage hp3">${coll}</section></div></div>
@@ -141,6 +141,7 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  {const r=$('vspd'),say=()=>speak(tt('Bonjour ! Voici la vitesse de la voix.'),UI_VOICE,.9);if(r){r.onchange=()=>{store.set(VSPD_K,Math.round(+r.value*10)/10);say()};$('vspdt').onclick=say}} // SON-07
  {const b=$('handback');if(b)b.onclick=handBack} // PAR-48
  bilanWire(); // PAR-45
+ {const b=$('hfini');if(b)b.onclick=()=>{sfx('pop');firstEnd(true)}} // PAR-44
  const d=$('suivihome');
  // PAR-04: an adult opens it (it reopens by itself only within the 15 minutes of an answered gate)
  if(d)d.addEventListener('toggle',()=>{store.set(SUIVI_K(),d.open);if(!d.open){d.hidden=true;scrollTo({top:0,behavior:'smooth'})}});

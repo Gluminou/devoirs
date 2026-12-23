@@ -1703,6 +1703,7 @@ window.PINYIN={
 "我来改":"wǒ lái gǎi",
 "我比":"wǒ bǐ",
 "我没听清楚":"wǒ méi tīng qīng chǔ",
+"我玩好了":"wǒ wán hǎo le",
 "我的两个数字一样":"wǒ de liǎng gè shù zì yí yàng",
 "我的个位是":"wǒ de gè wèi shì",
 "我的主题":"wǒ de zhǔ tí",

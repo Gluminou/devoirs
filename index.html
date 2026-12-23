@@ -1610,6 +1610,7 @@ html.cataon{overflow:hidden}
  .reveal.k-mission .mcard{width:auto;max-width:88vw;height:min(40vh,150px)}
  .reveal.k-mission .mshow{margin-top:4px;padding:4px 10px}.reveal.k-mission .mfete{margin-top:4px}.reveal.k-mission .mfete svg{width:64px}}
 .hello .hresume{display:inline-flex;align-items:center;gap:6px;margin-top:4px;border:0;border-radius:99px;padding:3px 14px 3px 4px;background:#F5C542;color:#2A2340;font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #C79A1E}
+.hello .hfini{padding:5px 14px 5px 8px;background:#BFE8D2;box-shadow:0 3px 0 #7FC3A0}.hello .hfini:active{box-shadow:0 1px 0 #7FC3A0}.hello .hfini .ico{width:24px;height:24px}
 .hello .hresume .hrmon{width:30px;height:30px;display:grid;place-items:center}.hello .hresume .hrmon svg{width:100%;height:100%}
 .hello .hresume:active{transform:translateY(2px);box-shadow:0 1px 0 #C79A1E}
 /* JEU-81: the monster's life = one box per right answer still needed, lit one by one (no « 25 / 25 » any more) */
@@ -6447,7 +6448,7 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  if(tutoPending())return tutoRun(); // first launch, PAR-25: the tutorial fight before the subjects
  if(ftuePicking())return homePick(); // first launch, backlog PAR-08: until her first fight, only the activities
  const made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||childName(),coll=collTiles();
- const html=`<div class="hwrap"><div class="hgreet">${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}${homeResume()||`<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small>`}</p>`:''}${famChip()}</div>
+ const html=`<div class="hwrap"><div class="hgreet">${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}${homeResume()||dayEndBtn()||`<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small>`}</p>`:''}${famChip()}</div>
  <div class="hhero"><button class="moihero" data-go="#perso" aria-label="${esc(nm||tt('Mon personnage'))}"><span class="mhav mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="0 10 160 150"').replace(/<\/svg>\s*$/,misWear()+'</svg>')}</span></button></div>
  <div class="hpanel"><div class="htabs"><button data-pg="0"><span class="ti">${ico('satchel')}</span>${tt('Mes activités')}</button><button data-pg="1"><span class="ti">${ico('chest')}</span>${tt('Mes trésors')}</button></div>
   <div class="htrack"><div class="hrail"><section class="hpage">${actTiles(true)}</section><section class="hpage hp2">${coll}</section><section class="hpage hp3">${coll}</section></div></div>
@@ -6474,6 +6475,7 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  {const r=$('vspd'),say=()=>speak(tt('Bonjour ! Voici la vitesse de la voix.'),UI_VOICE,.9);if(r){r.onchange=()=>{store.set(VSPD_K,Math.round(+r.value*10)/10);say()};$('vspdt').onclick=say}} // SON-07
  {const b=$('handback');if(b)b.onclick=handBack} // PAR-48
  bilanWire(); // PAR-45
+ {const b=$('hfini');if(b)b.onclick=()=>{sfx('pop');firstEnd(true)}} // PAR-44
  const d=$('suivihome');
  // PAR-04: an adult opens it (it reopens by itself only within the 15 minutes of an answered gate)
  if(d)d.addEventListener('toggle',()=>{store.set(SUIVI_K(),d.open);if(!d.open){d.hidden=true;scrollTo({top:0,behavior:'smooth'})}});
@@ -7701,9 +7703,17 @@ function firstEndSay(){return [tt("Bravo ! Regarde tout ce que tu as gagné aujo
 function firstEndWon(){const out=[];Object.keys(CATS).filter(hasGear).forEach(c=>{for(let v=1;v<=wins(c);v++){const r=rewardOf(c,v);if(r)out.push({pic:prizePic(c,r),name:cap(r.name)})}});
  (store.get(TKEY,[])||[]).filter(x=>x&&x.win&&CATS[x.a]&&x.lvl!=null).forEach(x=>{try{out.push({pic:`<div class="monster">${monsterSVG(x.lvl,x.a,x.lang)}</div>`,name:monsterName(x.lvl,x.a,x.lang)})}catch(e){}});
  return out.slice(0,8)}
+// PAR-44 (Glums 23/12): the same screen on the other days, when the child says « J'ai fini » (a button under the greeting
+// of home, once a monster is beaten or the three missions are done that day). It shows only what was won that day.
+function dayWon(){const d=today(),out=[],T=(store.get(TKEY,[])||[]).filter(x=>x&&x.d===d&&x.win&&CATS[x.a]&&x.lvl!=null);
+ Object.keys(CATS).filter(c=>hasGear(c)&&isShown(c)).forEach(c=>{const n=T.filter(x=>isAct(x,c)).length+starts(c).filter(x=>x.p.d===d&&!x.p.b).length,w=wins(c);
+  for(let v=Math.max(1,w-n+1);v<=w;v++){const r=rewardOf(c,v);if(r)out.push({pic:prizePic(c,r),name:cap(r.name)})}});
+ T.forEach(x=>{try{out.push({pic:`<div class="monster">${monsterSVG(x.lvl,x.a,x.lang)}</div>`,name:monsterName(x.lvl,x.a,x.lang)})}catch(e){}});return out.slice(0,8)}
+function dayDone(){const m=missionToday();return (store.get(TKEY,[])||[]).some(x=>x&&x.d===today()&&x.win)||!!(m&&m.list.length&&m.done.length>=m.list.length)}
+function dayEndBtn(){return dayDone()?`<button class="hresume hfini" id="hfini">👋 ${tt("J'ai fini !")}</button>`:''}
 function firstEndMaybe(){const f=store.get(FTUE_KEY,null);if(!f||!f.place||store.get('devoirs.ftueend',false)||$('fsend'))return false;
  store.set('devoirs.ftueend',1);firstEnd();return true}
-function firstEnd(){const [hi,bye]=firstEndSay(),won=firstEndWon(),el=document.createElement('div');el.id='fsend';el.className='fsend';el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Ta première aventure'));
+function firstEnd(day){const [hi,bye]=firstEndSay(),won=day?dayWon():firstEndWon(),el=document.createElement('div');el.id='fsend';el.className='fsend';el.setAttribute('role','dialog');el.setAttribute('aria-label',day?tt("J'ai fini !"):tt('Ta première aventure'));
  document.body.classList.add('nocorner');
  el.innerHTML=`<div class="fsbox"><div class="fsg">${guideHTML(hi,'cheer')}</div>
   <div class="fsrow"><div class="fsme mascot m-party">${avatarSVG('',0,null,{noPet:false})}</div>
@@ -7713,10 +7723,11 @@ function firstEnd(){const [hi,bye]=firstEndSay(),won=firstEndWon(),el=document.c
  requestAnimationFrame(()=>el.querySelectorAll('.itm.pfit,.fspic .itm').forEach(sv=>{try{const bb=sv.getBBox(),p=6;if(bb.width)sv.setAttribute('viewBox',`${bb.x-p} ${bb.y-p} ${bb.width+2*p} ${bb.height+2*p}`)}catch(e){}}));
  setTimeout(()=>{if(el.isConnected)gSpeak(hi)},G_IN);
  const close=()=>{hush();document.body.classList.remove('nocorner');el.classList.add('out');setTimeout(()=>el.remove(),300);setTimeout(()=>{if(!location.hash||location.hash==='#')homeTourMaybe()},450)};
- $('fsmore').onclick=()=>{track('premiere_fin',{r:'encore'});close()};
- $('fsbye').onclick=()=>{track('premiere_fin',{r:'bientot'});hush();
+ $('fsmore').onclick=()=>{if(!day)track('premiere_fin',{r:'encore'});close()};
+ const goBye=$('fsbye').onclick=()=>{if(!day)track('premiere_fin',{r:'bientot'});hush();
   el.querySelector('.fsbox').innerHTML=`<div class="fsg bye">${guideHTML(bye,'wave')}</div><div class="row fsbtns"><button class="btn big" id="fsback">${tt('Je continue à jouer')}</button></div>`;
-  guideWire(el);sfx('pop');setTimeout(()=>{if(el.isConnected)gSpeak(bye)},G_IN);$('fsback').onclick=close}}
+  guideWire(el);sfx('pop');setTimeout(()=>{if(el.isConnected)gSpeak(bye)},G_IN);$('fsback').onclick=close}
+ if(day&&!won.length)goBye()} // the three missions without a victory: nothing to show, only the goodbye
 /* ---------- PAR-29: the subject of the first fight ---------- */
 /* Glums (backlog PAR-29, FTUE redesign of 22/12, for new customers): after the first launch, the screen where the child
    picks the subject of the first fight shows three activities advised for the class, then « Toutes les matières »
