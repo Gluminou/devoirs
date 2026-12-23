@@ -1335,14 +1335,14 @@ const EC_STORY={
  'La médaille de Nina':['Nina court très vite à la course de l\'école et gagne une médaille.','Nina perd sa bouteille d\'eau pendant la course et elle pleure.','Papa fait la course avec une abeille et il gagne une médaille.','Nina arrive la dernière à la course, et elle est très triste.',
   'C\'est le jour de la course.','Nina court vite.','Elle arrive la première.','Elle gagne une médaille.']};
 const EC_TALK=[
- ['Tu veux sortir de la classe. Que dis-tu à la maîtresse ?','Madame, est-ce que je peux sortir, s\'il vous plaît ?','Hé, je sors !','Salut, je peux sortir ?'],
- ['Tu dis bonjour au directeur de l\'école. Que dis-tu ?','Bonjour, monsieur le directeur.','Salut, ça va ?','Coucou !'],
- ['Ton copain te prête son vélo. Que lui dis-tu ?','Merci, c\'est sympa !','Je vous remercie infiniment, monsieur.','Donne !'],
- ['Tu demandes de l\'eau à la dame de la cantine. Que dis-tu ?','S\'il vous plaît, madame, je peux avoir de l\'eau ?','De l\'eau !','Hé, donne-moi de l\'eau !'],
- ['Tu bouscules un monsieur dans la rue. Que dis-tu ?','Pardon, monsieur.','Pousse-toi !','Coucou !'],
- ['Tu veux jouer avec ta copine. Que lui dis-tu ?','Tu viens jouer avec moi ?','Madame, voulez-vous jouer avec moi ?','Viens ici tout de suite !'],
- ['Tu as cassé le crayon de ton voisin. Que lui dis-tu ?','Pardon, je l\'ai cassé sans faire exprès.','C\'est pas moi !','Bof, c\'est rien.'],
- ['Le soir, tu quittes la maîtresse. Que dis-tu ?','Au revoir, madame, à demain !','Salut, à plus !','Bye bye !']];
+ ['Tu veux sortir de la classe. Que dis-tu à la maîtresse ?','Madame, est-ce que je peux sortir, s\'il vous plaît ?','Hé, je sors !','Salut, je peux sortir ?','Au revoir, je m\'en vais !'],
+ ['Tu dis bonjour au directeur de l\'école. Que dis-tu ?','Bonjour, monsieur le directeur.','Salut, ça va ?','Coucou !','Bonne nuit, monsieur !'],
+ ['Ton copain te prête son vélo. Que lui dis-tu ?','Merci, c\'est sympa !','Je vous remercie infiniment, monsieur.','Donne !','De rien !'],
+ ['Tu demandes de l\'eau à la dame de la cantine. Que dis-tu ?','S\'il vous plaît, madame, je peux avoir de l\'eau ?','De l\'eau !','Hé, donne-moi de l\'eau !','Merci, au revoir !'],
+ ['Tu bouscules un monsieur dans la rue. Que dis-tu ?','Pardon, monsieur.','Pousse-toi !','Coucou !','Merci, monsieur !'],
+ ['Tu veux jouer avec ta copine. Que lui dis-tu ?','Tu viens jouer avec moi ?','Madame, voulez-vous jouer avec moi ?','Viens ici tout de suite !','Pardon, c\'est ma faute.'],
+ ['Tu as cassé le crayon de ton voisin. Que lui dis-tu ?','Pardon, je l\'ai cassé sans faire exprès.','C\'est pas moi !','Bof, c\'est rien.','Merci, c\'est gentil !'],
+ ['Le soir, tu quittes la maîtresse. Que dis-tu ?','Au revoir, madame, à demain !','Salut, à plus !','Bye bye !','Bonjour, madame !']];
 // the instructions in several steps: always the same ones (a recorded clip each), made from the first picture words
 const ecOrders=pk=>{const A=frWordsPic().filter(x=>x.g&&x.k<=12).slice().sort((a,b)=>a.p.localeCompare(b.p)),W=A.filter((_,j)=>j%Math.max(1,Math.floor(A.length/12))===0).slice(0,12),n=W.length,out=[];if(n<6)return out;
  for(let j=0;j<16;j++){const a=W[j%n],b=W[(j*5+3)%n],c=W[(j*7+1)%n],three=j>=8&&c!==a&&c!==b;if(a===b)continue;const L=three?[a,b,c]:[a,b];
@@ -1365,6 +1365,47 @@ GQ.ecoute={first:()=>true,make(pk,k){const out=[],L=lastOf(pk),K=k==null?L:k;
  return shuffle(out)},sayAll:pk=>['Écoute bien, puis touche le bon dessin.',...(pk.texts||[]).map(t=>[plainW(t.title)+'.',...t.s.map(x=>x.p)].join(' '))]};
 // dictation: a syllable, a word with a silent letter (picture + voice), a short sentence; she picks the right spelling
 const SILENT={t:['d','s','x'],d:['t','s'],s:['t','x'],x:['s','t'],p:['t','s'],z:['s','t'],c:['t','s'],g:['d','t']};
+// « Laquelle est bien écrite ? » : plausible misspellings of the words of the sentences, one table for the whole CP. Each one
+// is wrong in every sentence of the list (a real word is there only when it cannot fit). Names of people have none.
+const DP_MISS=Object.fromEntries(("est:et es|la:là|là:la lat|a:à as|sur:surt sure|dans:dan dent|un:in ein|une:unne hune|lit:li litt|il:ils|avec:avek avaic|sous:sou sout|vélo:vélau vélot|"
+ +"elle:ele elles|de:deux|chat:cha chats|y:i|rue:ru rues|l'arbre:larbre l'arbe|les:lé lait|joue:jou jout|mur:murt mure|loup:lou lout|va:vat vas|son:sont|"
+ +"amie:amit ammie|ami:amie amit|à:a|fée:fé fait|vu:vut vue|chez:ché cher|pas:pat|tapis:tapi tapit|rat:ra ratt|pont:pon pond|lac:lak laq|"
+ +"gâteau:gâto gâtau|fleur:flor fleure|l'eau:l'au leau|l'allée:l'allé lallée|c'est:s'est cé|roux:rou rout|souris:souri sourit|en:an ent|"
+ +"cheminée:cheminé chemminé|roule:roul roulent|répare:répar réparre|mots:mos mo|tortue:tortu tortut|tomate:tomat tomatte|robot:robo robeau|"
+ +"chaton:chatton chatom|joli:joly jolit|rit:ri rie|l'île:lîle l'ille|cheval:cheuval chevale|poule:poul poulle|bébé:béber bébét|pompier:pompié ponpier|"
+ +"monte:mont montte|cour:cours courre|l'auto:l'oto lauto|dé:der dès|rose:roze rosse|dort:dor dorre|lapin:lapain lapein|train:trin trein|du:dut due|"
+ +"pingouin:pinguouin pingoin|chaise:chèse chaize|citron:sitron cintron|table:tabl tabble|mange:manje menge|l'échelle:léchelle l'échèle|ciel:siel cièle|"
+ +"fila:filat phila|lilas:lila lilat|foulard:foular foulare|des:dé dès|loups:lous louts|hurlent:hurle hurlen|fort:for forre|chasse:chase chass|"
+ +"mousse:mouse mouce|allumé:allumer alumé|journal:journale jourrnal|vis:viss visse|partie:parti partit|n'a:na n'as|ajouté:ajouter ajoutet|"
+ +"vite:vitte vitt|taché:tacher tachet|pull:pul pulle|préféré:préférer préfèré|apporté:aporté apporter|venu:venut venue|l'amie:lamie l'amit|"
+ +"tomates:tomate tomattes|poussent:pousse pouse|pot:peau pau|n'est:nez n'et|pyjama:pijama pyjamat|séché:sécher sèché|fil:file fill|lama:lamat lamma|"
+ +"fourmi:fourmie fourmit|roue:rou rout|lave:lav lavve|sourit:souri sourie|l'ours:lours l'ourse|lune:lunne lun|luit:lui luie|nounours:nounour nounourse|"
+ +"l'âne:lâne l'ane|pomme:pome ponme|soupe:soup souppe|nappe:nape napp|tarte:tart tartte|pirate:pirat piratte|moto:motot moteau|balle:bale bal|"
+ +"bus:buss busse|jolie:joli jolit|robe:rob robbe|mouton:mouthon moutton|ballon:balon ballont|bonbon:bombon bonbont|canard:canar canare|"
+ +"cochon:cauchon cochont|camion:kamion camiont|koala:coala koalat|chaussure:chossure chaussur|lézard:lézar lésard|cadeau:cado cadau|"
+ +"dinosaure:dinosore dinosaur|douche:douch dousche|panda:pandat penda|ruban:rubant ruben|maman:mamen mamant|tente:tent tentte|mal:male mall|"
+ +"dent:dant den|tambour:tanbour tambourt|crabe:crab krabe|sable:sabl sabble|frite:frit fritte|cloche:cloch klauche|drapeau:drapo drapau|bol:bole boll|"
+ +"dragon:dragont dragom|kangourou:kangouroux cangourou|guitare:gitare guitar|bague:bage bag|tigre:tigr tygre|sapin:sapain sapein|poussin:poussain pousin|"
+ +"ma:mat m'a|main:min mein|pain:pein paint|danser:dansé danssé|rocher:roché rochet|adore:ador adorre|chanter:chanté chantet|ramer:ramé rammer|"
+ +"reine:rène raine|maison:maizon mèson|fraise:fraize frèse|fait:fai fé|crêpe:crèpe craipe|zèbre:zaibre zébre|forêt:forè foraît|"
+ +"l'éléphant:l'éléfant léléphant|dauphin:dofin daufin|saute:sote saut|pondu:pondut pondue|œuf:euf œufe|feu:feut feux|roi:roit rois|oiseaux:oiseau oisaux|"
+ +"chantent:chante chanttent|poisson:poison poissont|enfants:enfant anfants|jouent:joue joues|loin:loint louin|coin:coint couin|poing:poin poingt|"
+ +"fermé:fermer fairmé|cerise:serise ceriz|glace:glasse glase|au:o eau|girafe:jirafe giraphe|orange:oranje aurange|l'ange:lange l'anje|pigeon:pijon pigon|"
+ +"toit:toi toie|nage:naje nagge|l'araignée:l'araigné laraignée|cygne:cigne cygn|champignon:chanpignon champinion|baleine:balène balaine|mer:mère maire|"
+ +"serpent:serpan cerpent|chaussette:chossette chaussète|contre:contr kontre|chien:chein chient|niche:nich niches|magicien:majicien magicient|"
+ +"potion:possion potiont|l'avion:lavion l'aviont|papillon:papiyon papilon|grenouille:grenouye grenouile|fille:fiye filie|crayon:créyon craion|"
+ +"gorille:goriye gorile|soleil:soleille solèy|brille:briye brile|l'écureuil:l'écureil lécureuil|réveil:réveille révèy|fauteuil:foteuil fauteil|"
+ +"l'abeille:l'abeil labeille|feuille:feuil feuye|tombe:tonbe tomb|médaille:médail médaye|grandes:grande grendes|oreilles:oreille aureilles|"
+ +"lundi:lundit l'undi|l'école:lécole l'écolle|taxi:taxie taksi|wagon:vagon wagont|derrière:derière dérrière|saxophone:saxofone saxophonne|"
+ +"kiwi:kiwie quiwi|papa:papat pappa|tonton:tontom")
+ .split('|').map(e=>{const [w,m]=e.split(':');return[w,m.split(' ')]}));
+// the sentence with one word misspelled, up to 3 of them, on different words as far as possible
+const dpWrong=p=>{const T=p.split(' '),L=[],low=t=>t.toLowerCase().replace(/[.!?,;:]+$/,'');
+ T.forEach((t,j)=>{const w=low(t),tail=t.slice(w.length),nx=low(T[j+1]||'');
+  let m=DP_MISS[w]||[];if(!j&&/^(la|a|là)$/.test(w))m=[];
+  if(w==='est'&&/^(une?|les?|la|son)$/.test(nx))m=m.filter(y=>y!=='et'); // « Lola et une amie » is well written
+  shuffle(m).forEach((y,n)=>L.push({n,s:T.map((x,i)=>i===j?(j||x[0]===w[0]?y:y[0].toUpperCase()+y.slice(1))+tail:x).join(' ')}))});
+ return[...new Set(shuffle(L).sort((a,b)=>a.n-b.n).map(x=>x.s))].filter(x=>x!==p).slice(0,3)};
 GQ.dictee={first:(pk,k)=>wordsAt(pk,k).length>=6,make(pk,k){const out=[],W=wordsAt(pk,k),K=FR_KNOWN[Math.min(k,FR_KNOWN.length-1)];
  // syllables of the words she can read: consonant(s) + vowel, heard alone
  const syls=[...new Set(W.flatMap(x=>sylOf(x.w)).filter(s=>{if(!/^[a-zéèê]{2,3}$/.test(s))return false;const g=graphemes(s);return g.length===2&&g.join('')===s&&!VOW.includes(g[0][0])&&['a','i','o','u','é','è','ou','on','an','oi'].includes(g[1])&&g.every(x=>K.has(x))}))];
@@ -1375,10 +1416,9 @@ GQ.dictee={first:(pk,k)=>wordsAt(pk,k).length>=6,make(pk,k){const out=[],W=words
  W.filter(x=>/\[([a-z]+)\]$/.test(x.w)&&!/\[e\]$/.test(x.w)&&LW.has(lwKey(x.e))).forEach(x=>{const m=x.w.match(/\[([a-z]+)\]$/)[1],base=plainW(x.w).slice(0,-m.length),last=m[m.length-1];
   const v=[...new Set([base+m.slice(0,-1),...(SILENT[last]||['t','s']).map(c=>base+m.slice(0,-1)+c)])].filter(y=>y!==x.p).slice(0,3);if(v.length<3)return;
   const {opts,r}=gOpts(x.p,v);out.push({key:'dw:'+x.p,Q:'Comment s’écrit ce mot ? Attention à la lettre muette !',say:x.p,stem:`<div class="lbig lsm">${pe(x.e)}</div>`,opts:opts.map(o=>({h:`<b class="gsyl">${esc(o)}</b>`,t:o})),r,fix:fixW(x,'la lettre '+m+' ne s’entend pas'),fresh:x.k===k})});
- // a short sentence: the right one, one with a word left out, one with a mistake on a word
- pk.sentences().filter(x=>x.k<=k&&x.w.length>=3&&x.w.length<=7).forEach(x=>{const T=x.p.replace(/[.!?]$/,'').split(' '),end=x.p.slice(-1);if(T.length<3)return;
-  const cut=1+Math.floor(Math.random()*(T.length-1)),miss=T.filter((_,j)=>j!==cut).join(' ')+end,j=T.findIndex((w,n)=>n>0&&w.length>=3),bad=j<0?null:T.map((w,n)=>n===j?w.slice(0,-1):w).join(' ')+end;
-  if(!bad||bad===x.p)return;const {opts,r}=gOpts(x.p,[miss,bad]);
+ // a short sentence among four: every wrong one sounds the same and has ONE word misspelled (DP_MISS), on different words first
+ pk.sentences().filter(x=>x.k<=k&&x.w.length>=3&&x.w.length<=7).forEach(x=>{const v=dpWrong(x.p);if(v.length<3)return;
+  const {opts,r}=gOpts(x.p,v);
   out.push({key:'dp:'+x.p,Q:'Écoute la phrase. Laquelle est bien écrite ?',say:x.p,stem:EAR,opts:opts.map(o=>({h:esc(o),t:o})),r,fix:{h:esc(x.p),say:x.p},fresh:x.k===k})});
  return shuffle(out)},sayAll:()=>['Écoute la syllabe. Comment s’écrit-elle ?','Comment s’écrit ce mot ? Attention à la lettre muette !','Écoute la phrase. Laquelle est bien écrite ?']};
 /* ---------- CON-65 (Glums 22/12, « écrire » for 100 % of the CP): Écrire des phrases, French only ----------

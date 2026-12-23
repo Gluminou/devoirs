@@ -552,6 +552,11 @@ details.results:not([open]){padding-bottom:16px}
 .gc .cpic svg.gphoto{width:92px;height:69px;border-radius:10px}
 .bigpic svg.gscene image{pointer-events:none}
 .gc .cpic{font-size:28px;margin-right:8px}
+/* CON-75: four answers and the picture on one screen */
+@media (orientation:landscape) and (min-width:760px){.bigpic svg.gscene{width:min(54vh,100%)}}
+@media (max-width:600px){.bigpic svg.gscene{width:min(37vh,100%)}.gchoices:not(.grid2){gap:8px}.gchoices:not(.grid2) .gc{padding:6px 12px;font-size:20px;min-height:52px}.gchoices:not(.grid2) .hear{width:54px;min-height:52px}
+ .gc .cpic svg.gpic{width:36px;height:36px}.choices.pics.c4 .gfig.sm{max-width:104px}}
+@media (min-width:700px){.choices.pics.c4{--pc:4!important;max-width:760px}}
 .item.fight .mini{width:56px;flex:none}.item.fight .mini svg{width:100%;height:auto}
 .pnote{margin:0 auto;max-width:640px;text-align:center;color:var(--muted);font-size:15px}
 .pcat{background:var(--paper);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}

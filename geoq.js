@@ -48,22 +48,22 @@ window.GEOQ = (() => {
      <circle cy="-79" r="16" fill="${k.hair}" ${S} stroke-width="2"/>${k.girl ? `<path d="M-4 -68 Q0 -50 4 -68" fill="${k.hair}" ${S} stroke-width="1.6"/><circle cy="-67" r="3.5" fill="#F07AA8"/>` : `<path d="M-8 -90 Q0 -96 8 -90" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="3"/>`}`;
   }
   // a walk toward the house or the school, one thing on each side of her
-  function sideScene(k, L, R, F) {
+  function sideScene(k, L, R, F, U) { // U: on the roof, so neither on her left nor on her right
     const body = `<rect width="300" height="200" fill="#EAF6FF"/><rect y="104" width="300" height="96" fill="#CFE8B0"/>
-     <path d="M130 104 L170 104 L215 200 L85 200 Z" fill="#EBD9B4"/>${at(150, 106, 1, FRONT[F][1])}
+     <path d="M130 104 L170 104 L215 200 L85 200 Z" fill="#EBD9B4"/>${at(150, 106, 1, FRONT[F][1])}${at(150, 40, .7, OBJ[U][1])}
      ${at(56, 182, 1.25, OBJ[L][1])}${at(244, 182, 1.25, OBJ[R][1])}${at(150, 190, 1.1, kid(k))}`;
     return svg('0 0 300 200', body);
   }
   function sideQ(right) {
-    const k = KIDS[rnd(KIDS.length)], [L, R] = shuf(Object.keys(OBJ)).slice(0, 2), F = rnd(2) ? 'maison' : 'ecole', a = right ? R : L;
-    const labels = { [L]: tn(OBJ[L][0]), [R]: tn(OBJ[R][0]), [F]: tn(FRONT[F][0]) }, pics = { [L]: pic(OBJ[L]), [R]: pic(OBJ[R]), [F]: pic(FRONT[F], '-54 -74 108 78') };
+    const k = KIDS[rnd(KIDS.length)], U = ['chat', 'ballon'][rnd(2)], [L, R] = shuf(Object.keys(OBJ).filter(x => x !== U)).slice(0, 2), F = rnd(2) ? 'maison' : 'ecole', a = right ? R : L;
+    const labels = { [L]: tn(OBJ[L][0]), [R]: tn(OBJ[R][0]), [U]: tn(OBJ[U][0]), [F]: tn(FRONT[F][0]) }, pics = { [L]: pic(OBJ[L]), [R]: pic(OBJ[R]), [U]: pic(OBJ[U]), [F]: pic(FRONT[F], '-54 -74 108 78') };
     const n = k.n, x = labels[a], f = cap1(labels[F]);
     return { say: right ? (k.girl ? tt('{n} nous tourne le dos. Qu\'est-ce qui est à sa droite ?|elle', { n }) : tt('{n} nous tourne le dos. Qu\'est-ce qui est à sa droite ?|il', { n }))
-      : (k.girl ? tt('{n} nous tourne le dos. Qu\'est-ce qui est à sa gauche ?|elle', { n }) : tt('{n} nous tourne le dos. Qu\'est-ce qui est à sa gauche ?|il', { n })), pic: sideScene(k, L, R, F),
-      choices: shuf([L, R, F]), labels, pics, a,
+      : (k.girl ? tt('{n} nous tourne le dos. Qu\'est-ce qui est à sa gauche ?|elle', { n }) : tt('{n} nous tourne le dos. Qu\'est-ce qui est à sa gauche ?|il', { n })), pic: sideScene(k, L, R, F, U),
+      choices: shuf([L, R, F, U]), labels, pics, a,
       fix: right ? (k.girl ? tt('À sa droite, du côté de sa main droite, il y a {x}. {f} est devant elle.', { x, f }) : tt('À sa droite, du côté de sa main droite, il y a {x}. {f} est devant lui.', { x, f }))
         : (k.girl ? tt('À sa gauche, du côté de sa main gauche, il y a {x}. {f} est devant elle.', { x, f }) : tt('À sa gauche, du côté de sa main gauche, il y a {x}. {f} est devant lui.', { x, f })),
-      v: k.n + L + R + F };
+      v: k.n + L + R + F + U };
   }
   function handQ() {
     const k = KIDS[rnd(KIDS.length)], side = rnd(2) ? 1 : -1, col = ['#E8505B', '#5B8DEF', '#F5C542', '#4CB87A'][rnd(4)];
@@ -98,16 +98,16 @@ window.GEOQ = (() => {
   const topPic = id => svg('-30 -26 60 52', TOP[id][1], 'gpic');
   function planQ() {
     const m = rnd(2), t = rnd(4), base = { pic: classPlan(m), v: t + '' + m };
-    const three = (a, others, say, fix) => Object.assign(base, { say, a, choices: shuf([a, ...others]), labels: Object.fromEntries([a, ...others].map(x => [x, tn(TOP[x][0])])), pics: Object.fromEntries([a, ...others].map(x => [x, topPic(x)])), fix });
-    if (t === 0) return three('bureau', ['lavabo', 'lecture'], tt('Sur le plan de la classe, qu\'y a-t-il juste devant le tableau ?'), tt('Juste devant le tableau, il y a le bureau de la maîtresse.'));
-    if (t === 1) return three('poubelle', ['bureau', 'lecture'], tt('Sur le plan de la classe, qu\'est-ce qui est tout près de la porte ?'), tt('Tout près de la porte, il y a la poubelle.'));
+    const four = (a, others, say, fix) => Object.assign(base, { say, a, choices: shuf([a, ...others]), labels: Object.fromEntries([a, ...others].map(x => [x, tn(TOP[x][0])])), pics: Object.fromEntries([a, ...others].map(x => [x, topPic(x)])), fix });
+    if (t === 0) return four('bureau', ['lavabo', 'lecture', 'poubelle'], tt('Sur le plan de la classe, qu\'y a-t-il juste devant le tableau ?'), tt('Juste devant le tableau, il y a le bureau de la maîtresse.'));
+    if (t === 1) return four('poubelle', ['bureau', 'lecture', 'lavabo'], tt('Sur le plan de la classe, qu\'est-ce qui est tout près de la porte ?'), tt('Tout près de la porte, il y a la poubelle.'));
     const win = t === 2, right = !m; // windows and reading corner are on the right of the plan, on the left when mirrored
-    return Object.assign(base, { say: win ? tt('Sur le plan de la classe, de quel côté sont les fenêtres ?') : tt('Sur le plan de la classe, où est le coin lecture : en bas à gauche ou en bas à droite ?'),
-      choices: ['g', 'd'], labels: win ? { g: tt('À gauche'), d: tt('À droite') } : { g: tt('En bas à gauche'), d: tt('En bas à droite') }, a: right ? 'd' : 'g',
+    return Object.assign(base, { say: win ? tt('Sur le plan de la classe, de quel côté sont les fenêtres ?') : tt('Sur le plan de la classe, où est le coin lecture ?'),
+      choices: ['hg', 'hd', 'g', 'd'], labels: win ? { hg: tt('En haut'), hd: tt('En bas'), g: tt('À gauche'), d: tt('À droite') } : { hg: tt('En haut à gauche'), hd: tt('En haut à droite'), g: tt('En bas à gauche'), d: tt('En bas à droite') }, a: right ? 'd' : 'g',
       fix: win ? (right ? tt('Les fenêtres sont à droite du plan.') : tt('Les fenêtres sont à gauche du plan.')) : (right ? tt('Le coin lecture est en bas à droite du plan.') : tt('Le coin lecture est en bas à gauche du plan.')) });
   }
   const aboveQ = () => ({ say: tt('Voici le plan de la classe. Sur un plan, on voit la classe comment ?'), pic: classPlan(0),
-    choices: ['dessus', 'face', 'rue'], labels: { dessus: tt('D\'en haut, comme un oiseau'), face: tt('De face, comme sur une photo'), rue: tt('De loin, depuis la rue') }, a: 'dessus',
+    choices: ['dessus', 'face', 'rue', 'cote'], labels: { dessus: tt('D\'en haut, comme un oiseau'), face: tt('De face, comme sur une photo'), rue: tt('De loin, depuis la rue'), cote: tt('De côté, depuis la porte') }, a: 'dessus',
     fix: tt('Un plan montre les choses vues d\'en haut, comme si on volait au-dessus de la classe.') });
 
   /* ---------- the plan of the neighbourhood: six places on both sides of a street ---------- */
@@ -131,7 +131,7 @@ window.GEOQ = (() => {
     return svg('0 0 300 210', body);
   }
   const placePic = id => svg('-50 -74 100 78', PLACE[id][1], 'gpic');
-  const placeQ = (ids, a, say, fix, pathTo, avoid) => { const others = shuf(ids.filter(x => x !== a && !avoid.includes(x))).slice(0, 2), ch = [a, ...others];
+  const placeQ = (ids, a, say, fix, pathTo, avoid) => { const others = shuf(ids.filter(x => x !== a && !avoid.includes(x))).slice(0, 3), ch = [a, ...others];
     return { say, pic: town(ids, pathTo), a, choices: shuf(ch.slice()), labels: Object.fromEntries(ch.map(x => [x, tn(PLACE[x][0])])), pics: Object.fromEntries(ch.map(x => [x, placePic(x)])), fix, v: ids.join('') + (pathTo || '') }; };
   function walkQ() {
     const ids = shuf(Object.keys(PLACE)), h = ids.indexOf('maison');
@@ -152,26 +152,27 @@ window.GEOQ = (() => {
   const WORLD = { view: 'world', mode: 'cont' };
   const OCEANS = ['atl', 'pac', 'ind'];
   const OCN = { atl: /*i18n*/'l\'océan Atlantique', pac: /*i18n*/'l\'océan Pacifique', ind: /*i18n*/'l\'océan Indien' };
-  const between = (a, say) => () => ({ say: tn(say), map: Object.assign({ oceans: true }, WORLD), choices: shuf(OCEANS.slice()), a, fix: tt('C\'est {o}.', { o: tn(OCN[a]) }) });
+  // never the Arctic here: it does lie between America and Asia, and between America and Europe
+  const between = (a, say) => () => ({ say: tn(say), map: Object.assign({ oceans: true }, WORLD), choices: shuf([...OCEANS, 'med']), labels: { med: tt('La mer Méditerranée') }, a, fix: tt('C\'est {o}.', { o: tn(OCN[a]) }) });
   const monde = {
-    globe: () => ({ say: tt('Comment s\'appelle cet objet qui montre la Terre en boule ?'), pic: GLOBE, choices: shuf(['globe', 'planis', 'plan']),
-      labels: { globe: tt('Un globe'), planis: tt('Un planisphère'), plan: tt('Un plan') }, a: 'globe', fix: tt('C\'est un globe : la Terre en boule, ronde comme elle est vraiment.') }),
-    planis: () => ({ say: tt('Comment s\'appelle cette carte qui montre toute la Terre à plat ?'), map: WORLD, choices: shuf(['globe', 'planis', 'plan']),
-      labels: { globe: tt('Un globe'), planis: tt('Un planisphère'), plan: tt('Un plan') }, a: 'planis', fix: tt('C\'est un planisphère : toute la Terre dessinée à plat, pour la voir d\'un seul coup.') }),
-    ronde: () => ({ say: tt('Quelle est la vraie forme de la Terre ?'), choices: shuf(['boule', 'assiette', 'cube']),
-      labels: { boule: tt('Une boule'), assiette: tt('Une assiette plate'), cube: tt('Un cube') }, a: 'boule', fix: tt('La Terre est ronde comme une boule. Le planisphère la montre à plat pour qu\'on voie tout.') }),
+    globe: () => ({ say: tt('Comment s\'appelle cet objet qui montre la Terre en boule ?'), pic: GLOBE, choices: shuf(['globe', 'planis', 'plan', 'bouss']),
+      labels: { globe: tt('Un globe'), planis: tt('Un planisphère'), plan: tt('Un plan'), bouss: tt('Une boussole') }, a: 'globe', fix: tt('C\'est un globe : la Terre en boule, ronde comme elle est vraiment.') }),
+    planis: () => ({ say: tt('Comment s\'appelle cette carte qui montre toute la Terre à plat ?'), map: WORLD, choices: shuf(['globe', 'planis', 'plan', 'bouss']),
+      labels: { globe: tt('Un globe'), planis: tt('Un planisphère'), plan: tt('Un plan'), bouss: tt('Une boussole') }, a: 'planis', fix: tt('C\'est un planisphère : toute la Terre dessinée à plat, pour la voir d\'un seul coup.') }),
+    ronde: () => ({ say: tt('Quelle est la vraie forme de la Terre ?'), choices: shuf(['boule', 'assiette', 'cube', 'pyra']),
+      labels: { boule: tt('Une boule'), assiette: tt('Une assiette plate'), cube: tt('Un cube'), pyra: tt('Une pyramide') }, a: 'boule', fix: tt('La Terre est ronde comme une boule. Le planisphère la montre à plat pour qu\'on voie tout.') }),
     eau: () => ({ say: tt('Sur la Terre, qu\'y a-t-il le plus : de l\'eau ou de la terre ?'), map: WORLD, choices: ['eau', 'terre'],
       labels: { eau: tt('De l\'eau, les océans'), terre: tt('De la terre, les continents') }, a: 'eau', fix: tt('Il y a beaucoup plus d\'eau : les océans couvrent presque toute la Terre.') }),
     'tap-fr': () => ({ say: tt('Touche la France.'), map: { view: 'europe', mode: 'plain', tap: true }, a: 'fr', fix: tt('C\'est ici : la France.') }),
-    'france-eu': () => ({ say: tt('La France est en orange. Sur quel continent est-elle ?'), map: { view: 'world', mode: 'plain', hi: 'fr' }, choices: shuf(['eu', 'am', 'af']), a: 'eu', fix: tt('La France est en Europe.') }),
-    'france-oc': () => ({ say: tt('Quel océan touche les côtes de la France ?'), map: { view: 'europe', mode: 'plain', hi: 'fr', oceans: true }, choices: shuf(OCEANS.slice()), a: 'atl', fix: tt('C\'est l\'océan Atlantique, à l\'ouest de la France.') }),
-    peuple: () => ({ say: tt('Sur quel continent vivent le plus de personnes ?'), map: WORLD, choices: shuf(['as', 'eu', 'oc']), a: 'as', fix: tt('C\'est en Asie : plus de la moitié des habitants de la Terre y vivent.') }),
-    vide: () => ({ say: tt('Sur quel continent presque personne ne vit, parce qu\'il y fait trop froid ?'), map: WORLD, choices: shuf(['an', 'eu', 'af']), a: 'an', fix: tt('En Antarctique : il y fait si froid que seuls quelques savants y vivent un moment.') }),
+    'france-eu': () => ({ say: tt('La France est en orange. Sur quel continent est-elle ?'), map: { view: 'world', mode: 'plain', hi: 'fr' }, choices: shuf(['eu', 'am', 'af', 'as']), a: 'eu', fix: tt('La France est en Europe.') }),
+    'france-oc': () => ({ say: tt('Quel océan touche les côtes de la France ?'), map: { view: 'europe', mode: 'plain', hi: 'fr', oceans: true }, choices: shuf([...OCEANS, 'arc']), a: 'atl', fix: tt('C\'est l\'océan Atlantique, à l\'ouest de la France.') }),
+    peuple: () => ({ say: tt('Sur quel continent vivent le plus de personnes ?'), map: WORLD, choices: shuf(['as', 'eu', 'oc', 'af']), a: 'as', fix: tt('C\'est en Asie : plus de la moitié des habitants de la Terre y vivent.') }),
+    vide: () => ({ say: tt('Sur quel continent presque personne ne vit, parce qu\'il y fait trop froid ?'), map: WORLD, choices: shuf(['an', 'eu', 'af', 'am']), a: 'an', fix: tt('En Antarctique : il y fait si froid que seuls quelques savants y vivent un moment.') }),
     'eu-oc': () => ({ say: tt('Où vivent le plus de personnes : en Europe ou en Océanie ?'), map: WORLD, choices: shuf(['eu', 'oc']), a: 'eu', fix: tt('En Europe. L\'Océanie est grande, mais peu de personnes y vivent.') }),
     'entre-atl': between('atl', /*i18n*/'Quel océan est entre l\'Amérique et l\'Europe ?'),
     'entre-pac': between('pac', /*i18n*/'Quel océan est entre l\'Amérique et l\'Asie ?'),
     'entre-ind': between('ind', /*i18n*/'Quel océan est entre l\'Afrique et l\'Océanie ?'),
-    grand: () => ({ say: tt('Quel est le plus grand océan de la Terre ?'), map: Object.assign({ oceans: true }, WORLD), choices: shuf(OCEANS.slice()), a: 'pac', fix: tt('C\'est l\'océan Pacifique, le plus grand de tous.') })
+    grand: () => ({ say: tt('Quel est le plus grand océan de la Terre ?'), map: Object.assign({ oceans: true }, WORLD), choices: shuf([...OCEANS, 'arc']), a: 'pac', fix: tt('C\'est l\'océan Pacifique, le plus grand de tous.') })
   };
   /* ---------- CE1: the world (4.57) ---------- */
   const T = (say, choices, a, fix, labels, map) => () => ({ say: tn(say), choices: shuf(choices.slice()), a, fix: tn(fix),
@@ -206,20 +207,20 @@ window.GEOQ = (() => {
   const DIRL = { haut: /*i18n*/'En haut', bas: /*i18n*/'En bas', gauche: /*i18n*/'À gauche', droite: /*i18n*/'À droite' };
   const DIRS = ['haut', 'bas', 'gauche', 'droite'];
   const WROSE = Object.assign({ rose: 1 }, WORLD);
-  const NS = { nord: /*i18n*/'Au nord', sud: /*i18n*/'Au sud' };
+  const NS = { nord: /*i18n*/'Au nord', sud: /*i18n*/'Au sud', est: /*i18n*/'À l\'est', ouest: /*i18n*/'À l\'ouest' };
   Object.assign(monde, {
     'ou-nord': T(/*i18n*/'La rose des vents, dans le coin de la carte, montre le Nord. Où est le Nord sur la carte ?', DIRS, 'haut',
       /*i18n*/"Le Nord est en haut de la carte. Le Sud est en bas, l'Est à droite et l'Ouest à gauche.", DIRL, WROSE),
     'ou-sud': T(/*i18n*/'Où est le Sud sur la carte ?', DIRS, 'bas', /*i18n*/'Le Sud est en bas de la carte, à l\'opposé du Nord.', DIRL, WROSE),
     'ou-est': T(/*i18n*/"Où est l'Est sur la carte ?", DIRS, 'droite', /*i18n*/"L'Est est à droite de la carte, du côté où le Soleil se lève.", DIRL, WROSE),
     'ou-ouest': T(/*i18n*/"Où est l'Ouest sur la carte ?", DIRS, 'gauche', /*i18n*/"L'Ouest est à gauche de la carte, du côté où le Soleil se couche.", DIRL, WROSE),
-    'eu-nord-af': T(/*i18n*/"L'Europe est-elle au nord ou au sud de l'Afrique ?", ['nord', 'sud'], 'nord',
+    'eu-nord-af': T(/*i18n*/"Sur la carte, où est l'Europe par rapport à l'Afrique ?", ['nord', 'sud', 'est', 'ouest'], 'nord',
       /*i18n*/"L'Europe est au nord de l'Afrique : au-dessus, sur la carte.", NS, WROSE),
-    'an-sud': T(/*i18n*/'Quel continent est tout au sud de la Terre ?', ['an', 'eu', 'as'], 'an',
+    'an-sud': T(/*i18n*/'Quel continent est tout au sud de la Terre ?', ['an', 'eu', 'as', 'oc'], 'an',
       /*i18n*/"C'est l'Antarctique, tout en bas de la carte, autour du pôle Sud.", null, WROSE),
-    'as-est': T(/*i18n*/"Quel continent est à l'est de l'Europe ?", ['as', 'am', 'af'], 'as',
+    'as-est': T(/*i18n*/"Quel continent est à l'est de l'Europe ?", ['as', 'am', 'af', 'an'], 'as',
       /*i18n*/"C'est l'Asie, à droite de l'Europe sur la carte.", null, WROSE),
-    'am-ouest': T(/*i18n*/"Quel continent est à l'ouest de l'Europe, de l'autre côté de l'océan Atlantique ?", ['am', 'as', 'oc'], 'am',
+    'am-ouest': T(/*i18n*/"Quel continent est à l'ouest de l'Europe, de l'autre côté de l'océan Atlantique ?", ['am', 'as', 'oc', 'af'], 'am',
       /*i18n*/"C'est l'Amérique, à gauche de l'Europe sur la carte.", null, WROSE)
   });
 
@@ -289,7 +290,7 @@ window.GEOQ = (() => {
     commerce: /*i18n*/'Une zone commerciale : de grands magasins entourés de parkings.', affaires: /*i18n*/'Un quartier d\'affaires : de grandes tours de bureaux.',
     station: /*i18n*/'Une station de ski : des pistes, des remontées et des chalets.' };
   const HOME = ['village', 'centre', 'grandens', 'pavillon'], WORK = ['industrie', 'agricole', 'commerce', 'affaires', 'station'];
-  const paysages = Object.fromEntries(Object.keys(SCENE).map(id => [id, () => { const grp = HOME.includes(id) ? HOME : WORK, ch = [id, ...shuf(grp.filter(x => x !== id)).slice(0, 2)];
+  const paysages = Object.fromEntries(Object.keys(SCENE).map(id => [id, () => { const grp = HOME.includes(id) ? HOME : WORK, ch = [id, ...shuf(grp.filter(x => x !== id)).slice(0, 3)];
     return { say: HOME.includes(id) ? tt('Ici, des gens habitent. Comment s\'appelle ce paysage ?') : tt('Ici, des gens travaillent. Comment s\'appelle ce paysage ?'), pic: svg('0 0 300 200', SCENE[id]()),
       choices: shuf(ch), labels: Object.fromEntries(ch.map(x => [x, tn(PL[x])])), a: id, fix: tn(PFIX[id]) }; }]));
 
@@ -310,7 +311,7 @@ window.GEOQ = (() => {
   const L_ECOLE = ['classe', 'cour', 'preau', 'refectoire', 'bibliotheque'], L_QUARTIER = ['boulangerie', 'pharmacie', 'mairie', 'parc', 'carrefour'];
   const lieuImg = (id, cls, w, h) => svg(`0 0 ${w} ${h}`, `<image href="art/lieux/${id}.webp?v=1" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`, cls);
   const lieuPics = ids => Object.fromEntries(ids.map(x => [x, lieuImg(x, 'gpic gphoto', 400, 300)]));
-  const lieuCh = (grp, a) => [a, ...shuf(grp.filter(x => x !== a)).slice(0, 2)];
+  const lieuCh = (grp, a) => [a, ...shuf(grp.filter(x => x !== a)).slice(0, 3)];
   const lieuLabels = ids => Object.fromEntries(ids.map(x => [x, tn(LIEU[x][0])]));
   function lieuQ(grp, say) { // a picture: which place is it?
     const a = grp[rnd(grp.length)], ch = lieuCh(grp, a);
@@ -392,57 +393,57 @@ window.GEOQ = (() => {
   // [question, right answer, two or three wrong ones, picture, reason]
   const Y2 = {
     cote: [
-      ['The place where the land meets the sea is…', 'the coast', ['the forest', 'the valley'], '🌊', 'The coast is the edge of the land, next to the sea.'],
-      ['Sand or pebbles beside the sea: this is…', 'a beach', ['a cliff', 'a field'], '🐚', 'A beach is at the edge of the sea. You can build sandcastles there.'],
-      ['A very steep wall of rock beside the sea is…', 'a cliff', ['a beach', 'a river'], '⛵', 'The White Cliffs of Dover are famous cliffs in the south of England.'],
-      ['Land with water all around it is…', 'an island', ['a hill', 'a town'], '🚤', 'An island has water on every side. Great Britain is an island.']],
+      ['The place where the land meets the sea is…', 'the coast', ['the forest', 'the valley', 'the desert'], '🌊', 'The coast is the edge of the land, next to the sea.'],
+      ['Sand or pebbles beside the sea: this is…', 'a beach', ['a cliff', 'a field', 'a forest'], '🐚', 'A beach is at the edge of the sea. You can build sandcastles there.'],
+      ['A very steep wall of rock beside the sea is…', 'a cliff', ['a beach', 'a river', 'a valley'], '⛵', 'The White Cliffs of Dover are famous cliffs in the south of England.'],
+      ['Land with water all around it is…', 'an island', ['a hill', 'a town', 'a lake'], '🚤', 'An island has water on every side. Great Britain is an island.']],
     relief: [
-      ['Very high, steep land, with snow at the top: this is…', 'a mountain', ['a beach', 'a field'], '❄️', 'A mountain is much higher than a hill. Ben Nevis is the highest mountain in the UK.'],
-      ['High ground, but smaller than a mountain: this is…', 'a hill', ['a lake', 'an ocean'], '🚲', 'You can walk up a hill. A mountain is higher and steeper.'],
-      ['The low land between two hills is…', 'a valley', ['a cliff', 'an island'], '🐑', 'A valley is low land between hills. A river often runs through it.']],
+      ['Very high, steep land, with snow at the top: this is…', 'a mountain', ['a beach', 'a field', 'a hill'], '❄️', 'A mountain is much higher than a hill. Ben Nevis is the highest mountain in the UK.'],
+      ['High ground, but smaller than a mountain: this is…', 'a hill', ['a lake', 'an ocean', 'a valley'], '🚲', 'You can walk up a hill. A mountain is higher and steeper.'],
+      ['The low land between two hills is…', 'a valley', ['a cliff', 'an island', 'a mountain'], '🐑', 'A valley is low land between hills. A river often runs through it.']],
     eaux: [
-      ['Water that runs across the land all the way to the sea is…', 'a river', ['a hill', 'a road'], '🦆', 'A river starts in the hills and runs down to the sea. The Thames is a river.'],
-      ['Which one is the biggest?', 'an ocean', ['a pond', 'a river'], '🐋', 'An ocean is huge. There are five oceans on Earth.'],
-      ['Water with land all around it is…', 'a lake', ['an island', 'a beach'], '🦢', 'A lake is the opposite of an island. Loch Ness is a lake in Scotland.']],
+      ['Water that runs across the land all the way to the sea is…', 'a river', ['a hill', 'a road', 'a beach'], '🦆', 'A river starts in the hills and runs down to the sea. The Thames is a river.'],
+      ['Which one is the biggest?', 'an ocean', ['a pond', 'a river', 'a lake'], '🐋', 'An ocean is huge. There are five oceans on Earth.'],
+      ['Water with land all around it is…', 'a lake', ['an island', 'a beach', 'a river'], '🦢', 'A lake is the opposite of an island. Loch Ness is a lake in Scotland.']],
     foret: [
-      ['A place covered with lots of trees is…', 'a forest', ['a desert', 'a beach'], '🐿️', 'A forest is full of trees. Sherwood Forest is in England.'],
-      ['What do we call the trees and plants that grow in a place?', 'vegetation', ['weather', 'soil'], '🌿', 'Vegetation means all the plants of a place. A desert has very little.'],
-      ['The earth that plants grow in is called…', 'soil', ['sand', 'snow'], '🌱', 'Roots go down into the soil to find water.']],
+      ['A place covered with lots of trees is…', 'a forest', ['a desert', 'a beach', 'a lake'], '🐿️', 'A forest is full of trees. Sherwood Forest is in England.'],
+      ['What do we call the trees and plants that grow in a place?', 'vegetation', ['weather', 'soil', 'sand'], '🌿', 'Vegetation means all the plants of a place. A desert has very little.'],
+      ['The earth that plants grow in is called…', 'soil', ['sand', 'snow', 'grass'], '🌱', 'Roots go down into the soil to find water.']],
     humain: [
       ['Which one was built by people?', 'a bridge', ['a mountain', 'a river', 'a beach'], '🚗', 'A bridge is a human feature: people built it. Mountains, rivers and beaches are physical features: nature made them.'],
       ['Which one was made by nature?', 'a hill', ['a farm', 'a shop', 'a road'], '🌍', 'A hill is a physical feature. Farms, shops and roads are human features.'],
-      ['A place with cows, fields and tractors is…', 'a farm', ['an office', 'a harbour'], '🚜', 'On a farm, people grow food and look after animals.'],
-      ['A place where boats and ships are safe from the waves is…', 'a harbour', ['a factory', 'a farm'], '⛵', 'Boats stay in the harbour. A big harbour for ships is called a port.'],
-      ['A big building where people make things with machines is…', 'a factory', ['a house', 'a castle'], '⚙️', 'Cars, toys and biscuits are made in factories.'],
-      ['Which one is the biggest?', 'a city', ['a village', 'a town'], '🏠', 'A village is small, a town is bigger, and a city is the biggest. London is a city.']],
+      ['A place with cows, fields and tractors is…', 'a farm', ['an office', 'a harbour', 'a factory'], '🚜', 'On a farm, people grow food and look after animals.'],
+      ['A place where boats and ships are safe from the waves is…', 'a harbour', ['a factory', 'a farm', 'a castle'], '⛵', 'Boats stay in the harbour. A big harbour for ships is called a port.'],
+      ['A big building where people make things with machines is…', 'a factory', ['a house', 'a castle', 'a harbour'], '⚙️', 'Cars, toys and biscuits are made in factories.'],
+      ['Which one is the biggest?', 'a city', ['a village', 'a town', 'a farm'], '🏠', 'A village is small, a town is bigger, and a city is the biggest. London is a city.']],
     meteo: [
       ['In the UK, which season is the coldest?', 'winter', ['summer', 'spring', 'autumn'], '🧤', 'Winter is the coldest season in the UK: December, January and February.'],
       ['In the UK, in which season are the days the longest?', 'summer', ['winter', 'autumn', 'spring'], '☀️', 'In summer the Sun rises early and sets late.'],
       ['In the UK, in which season do most leaves fall?', 'autumn', ['spring', 'summer', 'winter'], '🌳', 'In autumn the leaves turn brown and red, and they fall.'],
       ['You see dark grey clouds. What may come soon?', 'rain', ['a rainbow at night', 'the summer', 'a full moon'], '☁️', 'Dark clouds carry a lot of water. Take your raincoat!'],
-      ['Which part of the UK gets the most rain?', 'the west', ['the east', 'the middle of the city'], '☂️', 'Wet winds come from the Atlantic Ocean, in the west, so it rains more there.'],
-      ['Every day, a class writes « sunny », « cloudy » or « rainy ». What are they studying?', 'the weather', ['the seasons of the Moon', 'the soil'], '📝', 'The weather changes from day to day. We can write it down every day and compare.']],
+      ['Which part of the UK gets the most rain?', 'the west', ['the east', 'the middle of the city', 'the south'], '☂️', 'Wet winds come from the Atlantic Ocean, in the west, so it rains more there.'],
+      ['Every day, a class writes « sunny », « cloudy » or « rainy ». What are they studying?', 'the weather', ['the seasons of the Moon', 'the soil', 'the animals'], '📝', 'The weather changes from day to day. We can write it down every day and compare.']],
     pole: [
-      ['The North Pole and the South Pole are…', 'very cold', ['very hot', 'full of trees'], '🧊', 'The Poles are at the top and the bottom of the Earth. There is ice all year.'],
-      ['Which animal lives near the South Pole?', 'a penguin', ['a polar bear', 'a camel'], '❄️', 'Penguins live in the south, in Antarctica. Polar bears live in the north, in the Arctic.'],
-      ['Which animal lives near the North Pole?', 'a polar bear', ['a penguin', 'a lion'], '❄️', 'Polar bears live in the Arctic. They never meet penguins!'],
-      ['You are going to Antarctica. What do you pack?', 'a very warm coat', ['a swimsuit', 'sandals'], '🧳', 'Antarctica is the coldest place on Earth.']],
+      ['The North Pole and the South Pole are…', 'very cold', ['very hot', 'full of trees', 'full of cities'], '🧊', 'The Poles are at the top and the bottom of the Earth. There is ice all year.'],
+      ['Which animal lives near the South Pole?', 'a penguin', ['a polar bear', 'a camel', 'a lion'], '❄️', 'Penguins live in the south, in Antarctica. Polar bears live in the north, in the Arctic.'],
+      ['Which animal lives near the North Pole?', 'a polar bear', ['a penguin', 'a lion', 'a camel'], '❄️', 'Polar bears live in the Arctic. They never meet penguins!'],
+      ['You are going to Antarctica. What do you pack?', 'a very warm coat', ['a swimsuit', 'sandals', 'a beach towel'], '🧳', 'Antarctica is the coldest place on Earth.']],
     equateur: [
-      ['The line around the middle of the Earth is called…', 'the Equator', ['the North Pole', 'the coast'], '🌍', 'The Equator is an imaginary line. It is the same distance from the two Poles.'],
-      ['Near the Equator, the weather is…', 'hot all year', ['cold all year', 'snowy all year'], '🌴', 'The Sun is high in the sky near the Equator, so it is always hot.'],
-      ['Going from the Equator to the North Pole, it gets…', 'colder', ['hotter', 'wetter and wetter'], '🐻‍❄️', 'It is hot at the Equator and very cold at the Poles.']],
+      ['The line around the middle of the Earth is called…', 'the Equator', ['the North Pole', 'the coast', 'the South Pole'], '🌍', 'The Equator is an imaginary line. It is the same distance from the two Poles.'],
+      ['Near the Equator, the weather is…', 'hot all year', ['cold all year', 'snowy all year', 'cold in summer'], '🌴', 'The Sun is high in the sky near the Equator, so it is always hot.'],
+      ['Going from the Equator to the North Pole, it gets…', 'colder', ['hotter', 'wetter and wetter', 'just as hot'], '🐻‍❄️', 'It is hot at the Equator and very cold at the Poles.']],
     kenya: [
-      ['Kenya is a country crossed by the Equator. Which continent is it in?', 'Africa', ['Europe', 'Asia'], '🦁', 'Kenya is in the east of Africa. Its capital city is Nairobi.'],
-      ['In a village in Kenya, the weather is hot in December. In a village in the UK, it is…', 'cold', ['hot too', 'hotter'], '🗓️', 'Kenya is on the Equator, so it is hot all year. The UK is much further north.'],
-      ['Which wild animals can you see near a village in Kenya?', 'elephants and giraffes', ['polar bears and seals', 'red deer and badgers'], '🌾', 'They live in the savanna, a big area of dry grass. In the UK, you could see red deer and badgers.'],
-      ['A village in Kenya and a village in the UK both have…', 'homes and a school', ['snow in winter', 'lions in the fields'], '🏡', 'Everywhere, people need homes, food, water and schools. The weather and the animals are different.'],
-      ['In Kenya, there are not four seasons. There are…', 'rainy seasons and dry seasons', ['two winters', 'only snowy days'], '🌧️', 'Near the Equator it is always hot: only the rain changes.']],
+      ['Kenya is a country crossed by the Equator. Which continent is it in?', 'Africa', ['Europe', 'Asia', 'South America'], '🦁', 'Kenya is in the east of Africa. Its capital city is Nairobi.'],
+      ['In a village in Kenya, the weather is hot in December. In a village in the UK, it is…', 'cold', ['hot too', 'hotter', 'as hot as in summer'], '🗓️', 'Kenya is on the Equator, so it is hot all year. The UK is much further north.'],
+      ['Which wild animals can you see near a village in Kenya?', 'elephants and giraffes', ['polar bears and seals', 'red deer and badgers', 'penguins and whales'], '🌾', 'They live in the savanna, a big area of dry grass. In the UK, you could see red deer and badgers.'],
+      ['A village in Kenya and a village in the UK both have…', 'homes and a school', ['snow in winter', 'lions in the fields', 'elephants in the fields'], '🏡', 'Everywhere, people need homes, food, water and schools. The weather and the animals are different.'],
+      ['In Kenya, there are not four seasons. There are…', 'rainy seasons and dry seasons', ['two winters', 'only snowy days', 'two autumns'], '🌧️', 'Near the Equator it is always hot: only the rain changes.']],
     carte: [
-      ['Which one is round, like the Earth?', 'a globe', ['a map', 'an atlas'], '🌍', 'A globe is a ball with the map of the Earth on it. An atlas is a book of maps.'],
-      ['What do we call a book full of maps?', 'an atlas', ['a globe', 'a compass'], '📖', 'In an atlas you can find every country and every ocean.'],
-      ['What does the key of a map tell you?', 'what the little pictures mean', ['how to open a door', 'who drew the map'], '🗺️', 'A small tent on a map means a campsite: the key tells you so.'],
-      ['The Sun rises in the…', 'east', ['west', 'north'], '🌅', 'The Sun rises in the east and sets in the west.'],
-      ['Which tool always points to the north?', 'a compass', ['a ruler', 'a clock'], '🥾', 'The needle of a compass points north, so you do not get lost.']]
+      ['Which one is round, like the Earth?', 'a globe', ['a map', 'an atlas', 'a ruler'], '🌍', 'A globe is a ball with the map of the Earth on it. An atlas is a book of maps.'],
+      ['What do we call a book full of maps?', 'an atlas', ['a globe', 'a compass', 'a dictionary'], '📖', 'In an atlas you can find every country and every ocean.'],
+      ['What does the key of a map tell you?', 'what the little pictures mean', ['how to open a door', 'who drew the map', 'how old the map is'], '🗺️', 'A small tent on a map means a campsite: the key tells you so.'],
+      ['The Sun rises in the…', 'east', ['west', 'north', 'south'], '🌅', 'The Sun rises in the east and sets in the west.'],
+      ['Which tool always points to the north?', 'a compass', ['a ruler', 'a clock', 'a globe'], '🥾', 'The needle of a compass points north, so you do not get lost.']]
   };
   const year2 = Object.fromEntries(Object.entries(Y2).map(([id, l]) => [id, () => { const n = rnd(l.length), [say, good, wrong, pic, fix] = l[n], ids = ['r', 'w1', 'w2', 'w3'].slice(0, wrong.length + 1);
     return { say, choices: shuf(ids.slice()), labels: Object.fromEntries(ids.map((x, i) => [x, cap1(i ? wrong[i - 1] : good)])), a: 'r', fix: cap1(good) + '. ' + fix, pic, v: n }; }]));
