@@ -13,7 +13,9 @@ function tutoQs(){return [
  {g:'ear',tip:tt('Touche Écouter pour entendre le nombre, puis touche-le.'),say:tt('cinq|nombre dit'),choices:['4','5','6'],a:'5'},
  {g:'end',tip:tt('Dernier coup ! Touche le plus grand nombre.'),choices:['3','8','1'],a:'8'}]}
 // every sentence the tutorial says (recorded by tools/voix.mjs through guideSayAll)
-function tutoSays(){return [...tutoQs().flatMap(q=>[q.tip,q.say]).filter(Boolean),tt("Bravo, tu as battu ton premier monstre ! Regarde : l'œuf bouge…")]}
+// PAR-41: here every answer hits; the child is told that it stops with Pépin
+function tutoEndSay(){return tt("Bravo, tu as battu Pépin ! Attention : les prochains monstres, seules les bonnes réponses les touchent. Et regarde, l'œuf bouge…")}
+function tutoSays(){return [...tutoQs().flatMap(q=>[q.tip,q.say]).filter(Boolean),tutoEndSay()]}
 function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
  header(tt('Ton premier monstre'),'');document.body.classList.add('nocorner');
  arenaStart('maths',0,'');Object.assign(battle,{tuto:true,hits:qs.length,dmg:1,max:qs.length,hp:qs.length});
@@ -42,7 +44,7 @@ function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
   $('fb').innerHTML=`<div class="say ${right?'ok':'no'}">${esc(say)}</div>`;
   setTimeout(()=>{i++;if(i<qs.length)draw();else end()},right?1300:2600)};
  const end=()=>{if(unwire)unwire();store.set('devoirs.tuto',2);track('tuto',{e:'fini'});
-  const t2=tt("Bravo, tu as battu ton premier monstre ! Regarde : l'œuf bouge…");
+  const t2=tutoEndSay();
   view().innerHTML=`<div class="fcard tutoend">${guideHTML(t2,'cheer')}<div class="frow"><button class="btn main big" id="tnext">🥚 ${tt("Ouvrir l'œuf")}</button></div></div>`;
   const egg=document.querySelector('.tuegg');if(egg)egg.classList.add('wobble');
   guideWire(view());sfx('fanfare');setTimeout(()=>gSpeak(t2),G_IN+600);

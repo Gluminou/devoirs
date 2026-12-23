@@ -563,7 +563,8 @@ details.results:not([open]){padding-bottom:16px}
 .map .ft.mount .ln{stroke:#A0784A;stroke-opacity:.55}.map .ft.mount .pk{fill:#8B5A2B;stroke:#fff}.map .ft.mount.fhi .ln{stroke:#F07A2B;stroke-opacity:.7}.map .ft.mount.fhi .pk{fill:#F07A2B}
 .map .ft.sea{stroke:#2F6FB0;stroke-width:1.2px;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}.map .ft.sea.fhi{fill:#F07A2B;fill-opacity:.75}
 .map .ft.desert{fill:#F2C46D;fill-opacity:.85;stroke:#B7894A}.map .ft.desert.fhi{fill:#F07A2B}
-.map .ft.zone{stroke:none}.map .ft.z-chaude{fill:#F07A2B;fill-opacity:.3}.map .ft.z-temperee{fill:#4CB87A;fill-opacity:.25}.map .ft.z-froide{fill:#5BC0EB;fill-opacity:.45}.map .ft.zone.fhi{fill:#F07A2B;fill-opacity:.55}
+.map .ft.zone{stroke:none}.map .ft.z-chaude{fill:#F07A2B;fill-opacity:.3}.map .ft.z-temperee{fill:#4CB87A;fill-opacity:.25}.map .ft.z-froide{fill:#5BC0EB;fill-opacity:.45}/* CON-80: the zone asked in violet, a colour of none of the three (orange looked like the hot zone) */
+.map .ft.zone.fhi{fill:#7B5BC4;fill-opacity:.6}
 .map.tap .ft{cursor:pointer}.map.solved .ft.good .dot,.map.solved .ft.good .pk{fill:#24965F}.map.solved .ft.good .ln{stroke:#24965F;stroke-opacity:1}.map.solved path.ft.good{fill:#24965F;fill-opacity:.6}
 .bigpic svg.gscene{display:block;margin:0 auto;width:min(560px,100%);height:auto;max-height:46vh;border-radius:18px;border:3px solid var(--line)}
 .gc .cpic svg.gpic{width:44px;height:44px;display:block}
@@ -6727,14 +6728,15 @@ const G_SAY={hi:tt("Pour préparer le jeu, j'ai besoin d'un grand. Va vite cherc
  tour:tt('Bravo ! Maintenant, choisis une matière pour ton premier combat.'),
  pick:tt('Choisis une matière pour ton premier combat !'),
  // backlog PAR-10 (Glums' words, 2026-12-21): « Ton premier monstre : … » was not clear
- trialEnd:tt('Bravo ! Tu as battu ton premier monstre. Et pour ce combat, tu as gagné quelque chose !'),
- wear:tt('Va le mettre dans ta garde-robe !'),fight:tt('On attaque ton premier vrai combat ?'),
+ // PAR-41 (Glums 23/12): said once per subject, so never « ton premier monstre » (that one is Pépin, 35-tutoriel.js)
+ trialEnd:tt('Bravo ! Tu as battu ce monstre. Et tu as gagné quelque chose !'),
+ wear:tt('Va le mettre dans ta garde-robe !'),fight:tt('On attaque le monstre suivant ?'),
  orthographe:tt("Touche Test et choisis une langue pour ton premier combat !"),
  // PAR-14: Lecture has no trial fight (4.80): its first Test is her first fight, Gribouille shows the way there too
  lecture:tt('Touche Test pour ton premier combat de lecture !'),
  retry:tt("Pas grave, ce monstre est coriace ! Touche Réessayer : tu vas y arriver."),
  // PAR-14: with (almost) every answer wrong, Gribouille does not say she beat it; the present stays hers
- trialTry:tt("Bravo, tu as fini ton premier combat ! Et pour ce combat, tu as gagné quelque chose !"),
+ trialTry:tt("Bravo, tu as fini ce combat ! Et tu as gagné quelque chose !"),
  // PAR-40: a first fight done again
  redo:tt('On recommence ce combat ! Réponds comme tu peux, je suis avec toi.'),
  redoEnd:tt("Bravo, c'est fini ! Un nouveau monstre t'attend."),
@@ -7608,7 +7610,9 @@ function tutoQs(){return [
  {g:'ear',tip:tt('Touche Écouter pour entendre le nombre, puis touche-le.'),say:tt('cinq|nombre dit'),choices:['4','5','6'],a:'5'},
  {g:'end',tip:tt('Dernier coup ! Touche le plus grand nombre.'),choices:['3','8','1'],a:'8'}]}
 // every sentence the tutorial says (recorded by tools/voix.mjs through guideSayAll)
-function tutoSays(){return [...tutoQs().flatMap(q=>[q.tip,q.say]).filter(Boolean),tt("Bravo, tu as battu ton premier monstre ! Regarde : l'œuf bouge…")]}
+// PAR-41: here every answer hits; the child is told that it stops with Pépin
+function tutoEndSay(){return tt("Bravo, tu as battu Pépin ! Attention : les prochains monstres, seules les bonnes réponses les touchent. Et regarde, l'œuf bouge…")}
+function tutoSays(){return [...tutoQs().flatMap(q=>[q.tip,q.say]).filter(Boolean),tutoEndSay()]}
 function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
  header(tt('Ton premier monstre'),'');document.body.classList.add('nocorner');
  arenaStart('maths',0,'');Object.assign(battle,{tuto:true,hits:qs.length,dmg:1,max:qs.length,hp:qs.length});
@@ -7637,7 +7641,7 @@ function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
   $('fb').innerHTML=`<div class="say ${right?'ok':'no'}">${esc(say)}</div>`;
   setTimeout(()=>{i++;if(i<qs.length)draw();else end()},right?1300:2600)};
  const end=()=>{if(unwire)unwire();store.set('devoirs.tuto',2);track('tuto',{e:'fini'});
-  const t2=tt("Bravo, tu as battu ton premier monstre ! Regarde : l'œuf bouge…");
+  const t2=tutoEndSay();
   view().innerHTML=`<div class="fcard tutoend">${guideHTML(t2,'cheer')}<div class="frow"><button class="btn main big" id="tnext">🥚 ${tt("Ouvrir l'œuf")}</button></div></div>`;
   const egg=document.querySelector('.tuegg');if(egg)egg.classList.add('wobble');
   guideWire(view());sfx('fanfare');setTimeout(()=>gSpeak(t2),G_IN+600);
