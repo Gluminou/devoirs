@@ -3,7 +3,8 @@
 // must give exactly these sizes, whatever the theme, the page (activities or treasures) and the number of subjects.
 //   perso: height of her frame, share of the screen's height, with a least and a most in px.
 // Also fails when she touches the tiles or leaves the screen, when the page is wider than the screen, or when an iPad
-// or a computer has to scroll to see the whole home. To change a size on purpose: ask Glums, then change both.
+// or a computer has to scroll to see the whole home, or (JEU-64) when the timer and the « Parents » button of the title's
+// line are not twins: same height, same line, same writing, side by side, touching neither each other nor the texts. To change a size on purpose: ask Glums, then change both.
 //   node tools/check-accueil.mjs
 import { chromium } from 'playwright';
 import { pathToFileURL } from 'node:url';
@@ -53,10 +54,30 @@ async function check([name, w, h, format]) {
         wide: document.documentElement.scrollWidth - innerWidth,
         low: n.bottom - innerHeight + (ground ? ground.getBoundingClientRect().height : 0) });
     }
+    // JEU-64: with the timer on, short and long times
+    store.set('devoirs.chrono', true);
+    for (const theme of [false, { cat: 'maths', i: 0 }]) for (const sec of [125, 37500]) {
+      store.set('devoirs.theme', theme); applyTheme(); home(); chronoSec = sec; chronoDraw();
+      const pb = document.getElementById('parbtn'), ch = document.getElementById('chrono'), a = pb.getBoundingClientRect(), c = ch.getBoundingClientRect(), bad = [];
+      const text = e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
+      if (Math.abs(a.top - c.top) > 1 || Math.abs(a.height - c.height) > 1) bad.push(`Parents ${Math.round(a.top)}+${Math.round(a.height)}, timer ${Math.round(c.top)}+${Math.round(c.height)}`);
+      for (const k of ['fontSize', 'fontFamily', 'fontWeight']) if (getComputedStyle(pb)[k] !== getComputedStyle(ch)[k]) bad.push('not the same ' + k);
+      if (c.left - a.right < 4) bad.push('the timer touches « Parents »');
+      if (c.right > innerWidth - 4) bad.push('the timer leaves the screen');
+      for (const e of [document.getElementById('title'), ...document.querySelectorAll('.hgreet .hello')]) { const t = text(e);
+        if (t.right > a.left - 2 && t.bottom > a.top && t.top < a.bottom) bad.push(`« Parents » touches the text « ${e.textContent.trim()} »`); }
+      if (document.getElementById('title').scrollWidth > document.getElementById('title').clientWidth + 1) bad.push('the title is cut');
+      if (document.documentElement.scrollWidth > innerWidth) bad.push('the page is wider than the screen');
+      if (bad.length) out.push({ chrono: `${theme ? 'theme' : 'no theme'}, ${ch.textContent.trim()}: ${bad.join(', ')}` });
+    }
+    location.hash = '#maths'; await new Promise(r => setTimeout(r, 200));
+    const ch = document.getElementById('chrono');
+    if (ch.parentNode !== document.body || getComputedStyle(ch).position !== 'fixed') out.push({ chrono: 'the timer does not go back to its corner on the other screens' });
     return out;
   });
   const want = Math.min(F.max, Math.max(F.min, F.perso * h));
   for (const s of seen) {
+    if (s.chrono) { bad.push(`${name} ${w}x${h} (${format}), timer: ${s.chrono}`); continue; }
     const at = `${name} ${w}x${h} (${format}), ${s.what}`;
     if (Math.abs(s.height - want) > 3) bad.push(`${at}: her frame is ${Math.round(s.height)} px high, the locked size is ${Math.round(want)} px`);
     if (s.over > 2) bad.push(`${at}: she covers the tiles by ${Math.round(s.over)} px`);
@@ -69,5 +90,5 @@ async function check([name, w, h, format]) {
 }
 const n = (await Promise.all(SCREENS.map(check))).reduce((a, x) => a + x, 0);
 await b.close();
-if (bad.length) { console.error('Home page, her locked size (Glums):\n  - ' + bad.join('\n  - ')); process.exit(1); }
+if (bad.length) { console.error('Home page, her locked size and the title line (Glums):\n  - ' + bad.join('\n  - ')); process.exit(1); }
 console.log(`Home page: her character keeps her locked size on ${SCREENS.length} screens (${n} cases: themes, pages, 5 and 8 subjects).`);

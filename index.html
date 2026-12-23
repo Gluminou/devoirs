@@ -1295,8 +1295,11 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
  display:flex;flex-direction:column;min-height:var(--hav)}
 .hpanel{flex:1;display:flex;flex-direction:column}.htrack{flex:1;display:grid}
 .htabs .ico{width:30px;height:30px;vertical-align:middle}
-.parbtn{position:relative;z-index:2;display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:99px;min-height:44px;padding:4px 14px 4px 10px;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
-.parbtn .ico{width:26px;height:26px}body:has(#chrono:not([hidden])) .parbtn{margin-right:76px}
+/* JEU-64: the time spent today is the twin of « Parents » on the home page: same line, same height, same writing */
+.parbtn,#chrono.inl{position:relative;z-index:2;display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:99px;min-height:44px;padding:4px 14px 4px 10px;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+.parbtn .ico{width:26px;height:26px}
+#chrono.inl{inset:auto;cursor:default;white-space:nowrap;box-shadow:none;opacity:1}#chrono.inl .ico{width:26px;height:26px}
+@media(max-width:600px){.top:has(#chrono.inl){gap:6px}.top:has(#chrono.inl) .parbtn,#chrono.inl{font-size:13px;padding:4px 9px 4px 7px;gap:4px}.top:has(#chrono.inl) .ico{width:22px;height:22px}}
 @media (min-width:601px){.hpage:not(.hp3){display:grid}.hpage .tiles.acts{grid-auto-rows:minmax(80px,1fr)}
  .hpage .tiles.acts .tile{min-height:80px;padding:6px 16px;gap:4px;justify-content:center}.hpage .tiles.acts .tile .ic{font-size:clamp(38px,calc(var(--row) * .46),104px)}
  .hpage .tiles.coll .tile{padding:4px 12px;gap:3px;justify-content:center}.hpage .tiles.coll .tstk{min-height:var(--cs)}
@@ -1316,7 +1319,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
   display:grid;grid-template-columns:minmax(0,calc(var(--perso) * 1.0667 + 24px)) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:20px;align-items:stretch}
  .hwrap:has(.acts>.tile:nth-child(7)){--row:calc((var(--hav) - 158px) / 4)}
  .hgreet{grid-column:2;margin-top:-66px;min-height:66px;padding:0 130px 12px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
- .hgreet .hello,.hgreet .famchg{margin:0}body:has(#chrono:not([hidden])) .hgreet{padding-right:206px}
+ .hgreet .hello,.hgreet .famchg{margin:0}body:has(#chrono.inl) .hgreet{padding-right:262px}
  .hhero{grid-column:1;display:grid;align-items:center}
  .hpanel{grid-column:2}
  .hpage .tiles.acts,.hpage .tiles.coll{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1333,7 +1336,8 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 
 /* PAR-17: the time spent today, on every screen (switch in Espace parents) */
 #chrono{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px);z-index:40;pointer-events:none;
- font:700 15px/1 var(--display);color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:99px;padding:6px 10px;box-shadow:0 2px 8px rgba(0,0,0,.12);opacity:.92}
+ display:flex;align-items:center;gap:5px;font:800 15px/1 var(--body);color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:99px;padding:4px 10px 4px 7px;box-shadow:0 2px 8px rgba(0,0,0,.12);opacity:.92}
+#chrono .ico{width:20px;height:20px}
 .pchrono{cursor:pointer;justify-content:space-between}.pchrono>span{flex:1 1 220px;font-weight:800}.pchrono small{display:block;font-weight:400;color:var(--muted);margin-top:2px}
 .pswitch{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:99px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .2s}
 .pswitch::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
@@ -2094,7 +2098,7 @@ function sfx(name){try{actx=actx||new(window.AudioContext||window.webkitAudioCon
 
 /* ---------- screens ---------- */
 const view=()=>$('view');
-function header(title,backTo){$('title').textContent=title;$('back').hidden=!backTo;$('parbtn').hidden=true;$('back').onclick=()=>{stopListening();hush();go(backTo)};backFloat()}
+function header(title,backTo){$('title').textContent=title;$('back').hidden=!backTo;$('parbtn').hidden=true;chronoPlace();$('back').onclick=()=>{stopListening();hush();go(backTo)};backFloat()}
 // 4.63 (Glums: « lock le bouton de retour »): once the page scrolls past the header, a copy of the back button stays
 // at the top left of the screen, under the theme's band, in front of the page and its sticky panels; a tap on it is a
 // tap on the real one. It follows the real one's place, so it seems to stop there.
@@ -3568,7 +3572,7 @@ const TI_N=['maths','dictee','geo','science','lecture','histoire','orthographe',
 // theme, or for a subject the theme has no icon for, the drawings of the stickers, items and themes already in the app.
 // ART-16 (Glums 22/12): the Dictée headphones and the Grammaire ink pot are copies of their stickers without the small
 // loose bits (little notes, sparkles, drops) that made a ragged white outline at icon size; the stickers stay as they are.
-const ICOART={dictee:'ui/ico-dictee',lecture:'theme/maths-2-lecture',maths:'stk/maths-11',geo:'stk/geo-0',science:'stk/science-2',histoire:'stk/lecture-1',orthographe:'stk/dictee-12',grammaire:'ui/ico-grammaire',
+const ICOART={clock:'lw/23f0',dictee:'ui/ico-dictee',lecture:'theme/maths-2-lecture',maths:'stk/maths-11',geo:'stk/geo-0',science:'stk/science-2',histoire:'stk/lecture-1',orthographe:'stk/dictee-12',grammaire:'ui/ico-grammaire',
  exo:'item/dictee-e3',test:'theme/lecture-0-test',satchel:'lw/1f392',chest:'stk/lecture-16'};
 const icoArt=n=>newLook()&&ICOART[n]?`<image href="art/${ICOART[n]}.webp" x="-1" y="-1" width="50" height="50" preserveAspectRatio="xMidYMid meet"/>`:'';
 function icoSrc(n){if(TI_N.includes(n)){const t=themeRef(),r=t&&TI[t.cat+':'+t.i];if(t&&newLook()){const g=NL.icon(t.cat+':'+t.i,n);if(g)return g}if(r&&r[n]&&!icoArt(n))return r[n]}return icoArt(n)||ICO[n]||''}
@@ -6181,7 +6185,7 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
 let HOMEKEEP={};
 // what home() does each time, the page being new or kept: the Parents button of the title line, the first launch,
 // then what she won and has not seen yet, and the guided tour
-function homeTail(){const pb=$('parbtn');pb.hidden=false;pb.innerHTML=`${ico('parents')}<span>${tt('Parents')}</span>`;pb.setAttribute('aria-label',tt('Espace parents'));pb.onclick=parentsOpen;
+function homeTail(){const pb=$('parbtn');pb.hidden=false;pb.innerHTML=`${ico('parents')}<span>${tt('Parents')}</span>`;pb.setAttribute('aria-label',tt('Espace parents'));pb.onclick=parentsOpen;chronoPlace();
  if(ftueNeeded()){ftueOpen();return}
  setTimeout(()=>{if(location.hash!==''&&location.hash!=='#')return;pendingReveals();homeTourMaybe()},700)}
 /* ---------- parents: detailed, school-like results ---------- */
@@ -7251,13 +7255,18 @@ function chronoOn(){return store.get('devoirs.chrono',false)===true} // a declar
 let chronoSec=0,chronoDay='',chronoSeen=Date.now(),chronoSaved=0;
 function chronoLoad(){const t=store.get(CHRONO_T,null)||{};chronoDay=today();chronoSec=t.d===chronoDay?Math.max(0,Math.floor(+t.s||0)):0}
 const chronoText=s=>{const m=Math.floor(s/60);return m<60?tt('{m} min',{m}):tt('{h} h {mm}',{h:Math.floor(m/60),mm:String(m%60).padStart(2,'0')})};
+// JEU-64 (Glums 2026-12-23): on the home page it sits in the title's line, right after « Parents », as a twin of that
+// button; on the other screens it stays alone in the corner. A declaration: header() and home() run before this file.
+function chronoPlace(){const el=document.getElementById('chrono'),pb=$('parbtn');if(!el)return;
+ const home=!!pb&&!pb.hidden;el.classList.toggle('inl',home);
+ if(home){if(pb.nextElementSibling!==el)pb.after(el)}else if(el.parentNode!==document.body)document.body.appendChild(el)}
 function chronoDraw(){let el=document.getElementById('chrono');
  if(!chronoOn()){if(el)el.remove();return}
- if(!el){el=document.createElement('div');el.id='chrono';el.setAttribute('role','timer');document.body.appendChild(el)}
- const t=chronoText(chronoSec);if(el.dataset.t!==t){el.dataset.t=t;el.innerHTML=`<span aria-hidden="true">⏱</span> ${esc(t)}`;el.setAttribute('aria-label',tt("Temps passé dans l'app aujourd'hui : {t}",{t}))}}
+ if(!el){el=document.createElement('div');el.id='chrono';el.setAttribute('role','timer');document.body.appendChild(el);chronoPlace()}
+ const t=chronoText(chronoSec);if(el.dataset.t!==t){el.dataset.t=t;el.innerHTML=`${newLook()?ico('clock'):'<span aria-hidden="true">⏱</span>'}<span>${esc(t)}</span>`;el.setAttribute('aria-label',tt("Temps passé dans l'app aujourd'hui : {t}",{t}))}}
 ['pointerdown','keydown','touchstart','wheel'].forEach(e=>document.addEventListener(e,()=>{chronoSeen=Date.now()},{passive:true,capture:true}));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){chronoSeen=Date.now();chronoLoad();chronoDraw()}});
-chronoLoad();
+chronoLoad();chronoDraw();
 setInterval(()=>{if(document.visibilityState!=='visible')return;if(today()!==chronoDay)chronoLoad();
  if(Date.now()-chronoSeen<CHRONO_IDLE){chronoSec++;if(chronoSec-chronoSaved>=10){chronoSaved=chronoSec;store.set(CHRONO_T,{d:chronoDay,s:chronoSec})}}
  chronoDraw()},1000);
