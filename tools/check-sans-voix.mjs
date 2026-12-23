@@ -22,9 +22,7 @@ const bad = [];
 // Phrases sorties SANS voix, en attente de l'accord de Glums (une carte par lot). Chacune est affichée à chaque passage
 // de ce contrôle, pour ne pas l'oublier ; à retirer d'ici dès qu'elle est enregistrée.
 // (vide : la consigne anglaise de CON-65, sortie sans voix en 4.130, a été enregistrée avec les voix de JEU-53, 4.132)
-const ATTENTE = new Set([ // JEU-60 : écran « CP terminé », carte voix du 22/12
-  "Bravo ! Tu as battu tous les monstres de ta classe ici. Les prochains arriveront plus tard. En attendant, entraîne-toi avec les exercices et ton mini-jeu !",
-  "Well done! You have beaten all the monsters of your class here. The next ones will come later. Until then, practise with the exercises and your mini-game!"]), attente = [];
+const ATTENTE = new Set([]), attente = [];
 const CONNUS = new Set(`02-sons-et-voix.js:text,lang,rate
 03-ecrans.js:b.dataset.n 03-ecrans.js:say 03-ecrans.js:b.dataset.w
 07-exercices-et-sieste.js:tt('Le 07-exercices-et-sieste.js:c.ex.length>1?tt('{name}
