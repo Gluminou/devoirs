@@ -44,10 +44,10 @@ function catHome(cat){if(catSoon(cat))return soonPage(cat);header(CATS[cat].name
  const L=langCat(cat)?null:level(cat),nextM=L==null?'':classDone(cat)?'🎓 '+tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat))}); // JEU-60
  view().innerHTML=`<div class="cathero"><div class="mascot m-wave">${avatarSVG(cat)}</div>
    <p class="catline">${v?(v>1?tt('Bravo ! Tu as battu {v} monstres.',{v}):tt('Bravo ! Tu as battu 1 monstre.')):fm(tt('Tu es {hero}. Prête pour ton premier monstre ?',{hero:esc(heroOf(cat))}),tt('Tu es {hero}. Prêt pour ton premier monstre ?',{hero:esc(heroOf(cat))}))}</p></div>
-  <div class="subs"><button class="sub" data-go="#${cat}/exercice"><span class="ic">🏋️</span><span class="tx"><b>${tt('Exercice')}</b><small>${FUN[cat][0]}</small></span></button>
+  <div class="subs"><button class="sub" data-go="#${cat}/exercice"><span class="ic">🏋️</span><span class="tx"><b>${tt('Exercice')}</b><small>${FUN[cat][0]}</small></span></button>${defiButton(cat)}
    <button class="sub test" data-go="#${cat}/test"><span class="ic">⚔️</span><span class="tx"><b>${tt('Test')}</b><small>${!langCat(cat)&&runGet(cat)?'⚔️ '+tt("Ton combat t'attend !"):FUN[cat][1]+(nextM?` · ${nextM}`:'')}</small></span></button></div>
   ${cat==='orthographe'?lgBonusLine():''}${monstersStrip(cat,{go:1})}`;
- companion(cat);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+ companion(cat);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));defiWire(cat); // JEU-68
  if(langCat(cat)&&catLangs(cat).some(l=>placeNeeded(cat,l)))guideTip(G_SAY[cat],'.sub.test');
  else if(cat==='lecture'&&ftuePicking())guideTip(G_SAY.lecture,'.sub.test')} // PAR-14: no trial in Lecture, Gribouille still guides
 // The list of exercises of a category, the same everywhere: one line with the name, one with the level (4.42, Glums:
@@ -58,6 +58,7 @@ function exercisePage(cat,items,goPrefix){header(tt('{cat} : exercice',{cat:CATS
  const naps=catLangs(cat).map(l=>{const c=cdOf(cat,l);return c?{l,c,routes:new Set(c.ex.filter(e=>!e.ok).map(e=>cdRoute(cat,e.id)))}:null}).filter(Boolean);
  const wake=new Set(naps.flatMap(n=>[...n.routes]));
  const route=x=>goPrefix+encodeURIComponent(x.id),z=x=>wake.has(route(x));
+ const pick=defiPick(items,z);if(pick){location.replace('#'+route(pick).replace(/^#/,''));return} // JEU-68: the Défi du jour button
  const zz=()=>newLook()?`<img class="zz" src="${NL.ui('sleep')}" alt="">`:'😴';
  const btn=x=>`<button class="item ex${z(x)?' wake':''}" data-go="${route(x)}"><span class="ic">${x.icon}</span><span class="tx"><b>${esc(x.title)}</b><small>${x.nw?`<span class="exnew">${tt('Nouveau !')}</span> `:''}${z(x)?`<span class="wakepill">${zz()} ${tt('Réveille le monstre')}</span> `:''}${lvHtml(x.j,x.n,x.m)}</small></span></button>`;
  const napBox=n=>{const L=level(cat,n.l||undefined),mine=items.filter(x=>n.routes.has(route(x)));if(!mine.length)return '';

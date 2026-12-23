@@ -286,6 +286,9 @@ body.inside #app-sync,body.inside #app-updates{display:none}
 .subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.subs+.mstrip,.subs+.mlang{margin-top:16px}
 .sub{border:2px solid var(--line);background:var(--paper);border-radius:24px;padding:20px;display:flex;gap:14px;align-items:flex-start;text-align:left}
 .sub.test{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--bg))}
+/* JEU-68: the Défi du jour button between Exercice and Test; three narrower boxes side by side on a tablet */
+.subs:has(.defi){grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.sub.defi{border-color:#E0B43A;background:#FFF6D6}.sub.defi.done{border-style:dashed;background:var(--paper)}
 .sub .ic{font-size:44px;line-height:1}.sub b{display:block;font-family:var(--display);font-size:26px;font-weight:600}
 .sub small{display:block;font-weight:700;font-size:16px}.sub em{display:block;color:var(--muted);font-style:normal;font-size:14px;margin-top:6px}
 .intro{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}.intro .bigic{font-size:64px}.intro p{margin:0;max-width:520px}
@@ -1777,7 +1780,7 @@ const TRACK={
  fin_classe:['c','l','n'],            // JEU-60: Test page of a subject whose class is finished (subject, language, monsters beaten)
  bonus_langues:['n'],                 // CON-73: the bonus of all the languages of Orthographe (how many so far)
  minijeu_tot:['c','n'],              // JEU-57: first mini-game given early to a new profile (subject, victories over all subjects)
- defi_fini:['c','l','n'], coffre_mission:['n'],
+ defi_fini:['c','l','n'], defi_bouton:['c','l'], coffre_mission:['n'],
  classe_choisie:['g'],               // CON-74: a parent changed the child's class in the Espace parents
  oeuf_choisi:['c'],                  // PAR-27: the egg of the first familiar
  reponse:['c','k','r','sec','m'],    // one answer: question key (no text), r 1|0, seconds, m test|ex
@@ -5509,10 +5512,10 @@ function catHome(cat){if(catSoon(cat))return soonPage(cat);header(CATS[cat].name
  const L=langCat(cat)?null:level(cat),nextM=L==null?'':classDone(cat)?'🎓 '+tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat))}); // JEU-60
  view().innerHTML=`<div class="cathero"><div class="mascot m-wave">${avatarSVG(cat)}</div>
    <p class="catline">${v?(v>1?tt('Bravo ! Tu as battu {v} monstres.',{v}):tt('Bravo ! Tu as battu 1 monstre.')):fm(tt('Tu es {hero}. Prête pour ton premier monstre ?',{hero:esc(heroOf(cat))}),tt('Tu es {hero}. Prêt pour ton premier monstre ?',{hero:esc(heroOf(cat))}))}</p></div>
-  <div class="subs"><button class="sub" data-go="#${cat}/exercice"><span class="ic">🏋️</span><span class="tx"><b>${tt('Exercice')}</b><small>${FUN[cat][0]}</small></span></button>
+  <div class="subs"><button class="sub" data-go="#${cat}/exercice"><span class="ic">🏋️</span><span class="tx"><b>${tt('Exercice')}</b><small>${FUN[cat][0]}</small></span></button>${defiButton(cat)}
    <button class="sub test" data-go="#${cat}/test"><span class="ic">⚔️</span><span class="tx"><b>${tt('Test')}</b><small>${!langCat(cat)&&runGet(cat)?'⚔️ '+tt("Ton combat t'attend !"):FUN[cat][1]+(nextM?` · ${nextM}`:'')}</small></span></button></div>
   ${cat==='orthographe'?lgBonusLine():''}${monstersStrip(cat,{go:1})}`;
- companion(cat);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+ companion(cat);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));defiWire(cat); // JEU-68
  if(langCat(cat)&&catLangs(cat).some(l=>placeNeeded(cat,l)))guideTip(G_SAY[cat],'.sub.test');
  else if(cat==='lecture'&&ftuePicking())guideTip(G_SAY.lecture,'.sub.test')} // PAR-14: no trial in Lecture, Gribouille still guides
 // The list of exercises of a category, the same everywhere: one line with the name, one with the level (4.42, Glums:
@@ -5523,6 +5526,7 @@ function exercisePage(cat,items,goPrefix){header(tt('{cat} : exercice',{cat:CATS
  const naps=catLangs(cat).map(l=>{const c=cdOf(cat,l);return c?{l,c,routes:new Set(c.ex.filter(e=>!e.ok).map(e=>cdRoute(cat,e.id)))}:null}).filter(Boolean);
  const wake=new Set(naps.flatMap(n=>[...n.routes]));
  const route=x=>goPrefix+encodeURIComponent(x.id),z=x=>wake.has(route(x));
+ const pick=defiPick(items,z);if(pick){location.replace('#'+route(pick).replace(/^#/,''));return} // JEU-68: the Défi du jour button
  const zz=()=>newLook()?`<img class="zz" src="${NL.ui('sleep')}" alt="">`:'😴';
  const btn=x=>`<button class="item ex${z(x)?' wake':''}" data-go="${route(x)}"><span class="ic">${x.icon}</span><span class="tx"><b>${esc(x.title)}</b><small>${x.nw?`<span class="exnew">${tt('Nouveau !')}</span> `:''}${z(x)?`<span class="wakepill">${zz()} ${tt('Réveille le monstre')}</span> `:''}${lvHtml(x.j,x.n,x.m)}</small></span></button>`;
  const napBox=n=>{const L=level(cat,n.l||undefined),mine=items.filter(x=>n.routes.has(route(x)));if(!mine.length)return '';
@@ -7463,6 +7467,19 @@ function missionMark(a,lang){const m=missionToday();if(!m)return;const i=m.list.
  if(all){const n=misCount();store.set('devoirs.missionstk',n+1);store.set('devoirs.missionshow',n)}
  store.set('devoirs.mission',m);
  window._misMsg={t:Date.now(),h:`<p class="lvlmove up defimsg">${tt('Défi du jour réussi !')} ${ofN(m.done.length,m.list.length)}${all?' · '+tt('Ton tampon t\'attend sur l\'accueil !'):''}</p>`}}
+// JEU-68 (Glums 23/12, « si une matière a un défi du jour je veux voir un bouton Défi du jour entre exercice et test »):
+// the subject's challenge of the day, the first one not done yet (Orthographe: one per language), or null
+function defiFor(cat){const m=missionToday();if(!m)return null;let k=m.list.findIndex((x,i)=>x.c===cat&&!m.done.includes(i));const ok=k<0;if(ok)k=m.list.findIndex(x=>x.c===cat);
+ return k<0?null:{l:m.list[k].l||'',ok}}
+// the button on the subject's page, between Exercice and Test: it opens the advised exercise (exercisePage picks it)
+function defiButton(cat){const d=defiFor(cat);if(!d)return '';const fl=d.l&&LANGS[d.l]?' '+LANGS[d.l].flag:'';
+ if(d.ok)return `<div class="sub defi done"><span class="ic">✅</span><span class="tx"><b>${tt('Défi réussi')}${fl}</b><small>${tt('Bravo ! Un nouveau défi demain.')}</small></span></div>`;
+ return `<button class="sub defi" id="defigo" data-l="${d.l}"><span class="ic">⭐</span><span class="tx"><b>${tt('Défi du jour')}${fl}</b><small>${tt('Un exercice choisi pour toi, pour ta carte de tampons')}</small></span></button>`}
+function defiWire(cat){const b=$('defigo');if(!b)return;b.onclick=()=>{window._defiPick=Date.now();track('defi_bouton',{c:cat,l:b.dataset.l||''});go('#'+cat+'/exercice'+(b.dataset.l?'/'+b.dataset.l:''))}}
+// exercisePage: just after a tap on the button, go straight to the advised exercise: one that wakes a sleeping
+// monster, else a new one, else the one she has gone least far in, else the first mastered one
+function defiPick(items,z){const t=window._defiPick;window._defiPick=0;if(!t||Date.now()-t>5000||!items.length)return null;
+ const todo=items.filter(x=>!x.m);return items.find(z)||todo.find(x=>x.nw)||todo.slice().sort((a,b)=>(a.j+1)/(a.n||1)-(b.j+1)/(b.n||1))[0]||items[0]}
 // the line shown on the end screen of the exercise that just finished
 function missionLine(){const x=window._misMsg;window._misMsg=null;return x&&Date.now()-x.t<10000?x.h:''}
 // drawn in the app's style (Glums 16:10: « suivre la direction artistique »): the card (art/mis/card.webp, 900 x 458, its
@@ -7480,9 +7497,9 @@ function misShowcase(n){const m=Math.floor(n/misCard());if(!m)return '';return `
 // the stamp of the day's mission, on the home page, after the rewards of her victories (pendingReveals)
 function missionChest(){if($('reveal')||(location.hash&&location.hash!=='#'))return;const s=store.get('devoirs.missionshow',-1);if(typeof s!=='number'||s<0)return;
  store.set('devoirs.missionshow',-1);const n=s+1,full=n%misCard()===0;
- const el=document.createElement('div');el.className='reveal k-mission';el.id='reveal';el.style.setProperty('--t','1.6s');el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Mission du jour réussie !'));
+ const el=document.createElement('div');el.className='reveal k-mission';el.id='reveal';el.style.setProperty('--t','1.6s');el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Défi du jour réussi !'));
  el.innerHTML=`<div class="flash"></div><div class="stage mstage">${misCardSVG(n,true)}</div>
-  <div class="rtext"><div class="rtitle">${tt('Mission du jour réussie !')}</div><div class="rname">${full?tt('Ta carte est pleine : une nouvelle médaille pour ta vitrine !'):tt('Un tampon de plus sur ta carte de mission.')}</div></div>
+  <div class="rtext"><div class="rtitle">${tt('Défi du jour réussi !')}</div><div class="rname">${full?tt('Ta carte est pleine : une nouvelle médaille pour ta vitrine !'):tt('Un tampon de plus sur ta carte de mission.')}</div></div>
   ${misShowcase(n)}
   <div class="confetti">${Array.from({length:full?48:20},(_,i)=>`<i style="--x:${(Math.random()*2-1).toFixed(2)};--y:${(Math.random()*-1-.3).toFixed(2)};--r:${Math.round(Math.random()*720)}deg;--d:${(1.7+i%5*.06).toFixed(2)}s;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316'][i%5]}"></i>`).join('')}</div>
   <div class="rbtns"><button class="btn main big" id="rok">${tt('Super !')}</button></div>`;
