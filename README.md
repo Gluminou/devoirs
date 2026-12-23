@@ -137,6 +137,8 @@ Glums wants usage statistics once the app is sold (Claude Doc « Monstres Malins
 
 Every game sound is a real sound file (`art/sfx/`, listed with their CC0 sources in `art/sfx/README.md`): `SFX_FILES` for the game moments and Pixel and Plume, `PET_SFX` in `art/sfx/pet/` for every other familiar, played by `sfx()`, `beep()` and `sfxPet()`. They load at the first touch; until then, or if one fails, the synthesised sound in `sfx()` plays.
 
+Battle effects (backlog SON-20) have their own sounds, `FX_SND` in `src/js/30-effets-de-combat.js`, files in `art/sfx/fx/`: `fxPlay` reports when the effect starts, when each glyph arrives, when it bursts and when it hits, and `fxSound` plays the chosen short sounds at those moments (each glyph slightly higher or lower). In a fight the bip of the right answer comes first, then the effect (`FX_AFTER_BIP`, 400 ms), and the effect's own impact replaces the common hit; the classic star keeps the hit.
+
 ## Checks
 
 La taille du personnage sur l'accueil est verrouillée (JEU-26, choix de Glums) : `--perso` dans `src/styles.css`, une part de la hauteur de l'écran par format, avec un minimum et un maximum (paysage 50 %, portrait 41 %, téléphone 26 %). Les cases prennent la place qui reste, jamais l'inverse. `node tools/check-accueil.mjs` (dans la CI) refuse une version où elle en sort, sur 13 écrans, avec et sans thème, avec 5 et 8 matières : pour changer une taille, demander à Glums puis modifier les deux.

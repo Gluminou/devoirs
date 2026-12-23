@@ -742,7 +742,7 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
    :`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div><div class="yours">${tt('Ta réponse :')} <s>${esc(withUnit(v,q))}</s></div>
      <div class="calc">${esc(c[0])}<b>${esc(c[1])}</b>${esc(c[2])}</div>${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}</div>
      <button class="btn main big" id="nx">${i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
-  if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},1300)}else{$('nx').onclick=next;fixCard('maths')}}
+  if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},1300+hitWait())}else{$('nx').onclick=next;fixCard('maths')}}
  function next(){i++;if(i<qs.length)draw();else finish()}
  function finish(){if(unwire)unwire();const n=res.filter(x=>x!=null).length;sessionDone('maths',test,n,ok,secs);
   if(test){const prev=store.get(dailyKey(day),null);if(!prev||ok>prev.ok)store.set(dailyKey(day),{ok,n});

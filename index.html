@@ -2055,9 +2055,11 @@ const PET_SFX={'maths-1':{'pet-poof':0.63,'pet-pop':0.44,'pet-swirl':0.68},
 const PET_ECHO={'pet-meow2':['pet-meow',.5],'pet-meow3':['pet-meow',.25],'pet-squawk2':['pet-squawk',.8]};
 let actx;
 function sfxLoad(){if(sfxLoad.done)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}sfxLoad.done=1;
- [...Object.keys(SFX_FILES),...Object.entries(PET_SFX).flatMap(([k,o])=>Object.keys(o).map(n=>k+'/'+n))].forEach(n=>fetch(`art/sfx/${n.includes('/')?'pet/':''}${n}.mp3?v=${SFX_V}`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((ok,ko)=>actx.decodeAudioData(a,ok,ko))).then(b=>{sfxBuf[n]=b}).catch(()=>{}))}
+ [...Object.keys(SFX_FILES),...Object.entries(PET_SFX).flatMap(([k,o])=>Object.keys(o).map(n=>k+'/'+n)),...(typeof FX_EL!=='undefined'?FX_EL.map(n=>'fx/'+n):[])].forEach(n=>fetch(`art/sfx/${n.includes('/')&&!n.startsWith('fx/')?'pet/':''}${n}.mp3?v=${SFX_V}`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((ok,ko)=>actx.decodeAudioData(a,ok,ko))).then(b=>{sfxBuf[n]=b}).catch(()=>{}))}
 addEventListener('pointerdown',sfxLoad,{once:true,capture:true});
 function sfxFile(n,vol){const b=sfxBuf[n];if(!b||!actx)return false;const s=actx.createBufferSource(),g=actx.createGain();g.gain.value=vol??SFX_FILES[n];s.buffer=b;s.connect(g);g.connect(actx.destination);s.start();return true}
+// a loaded file, later (ms) and at another speed (rate): the battle effects' sounds follow their animation (SON-20)
+function sfxAt(n,vol,ms,rate){const b=sfxBuf[n];if(!b||!actx)return false;try{if(actx.state!=='running')actx.resume();const s=actx.createBufferSource(),g=actx.createGain();g.gain.value=vol;s.buffer=b;s.playbackRate.value=rate||1;s.connect(g);g.connect(actx.destination);s.start(actx.currentTime+Math.max(0,ms||0)/1000)}catch(e){return false}return true}
 function beep(ok){mascot(ok?'happy':'sad');if(ok)themeBurst();try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();sfxLoad();
  if(sfxFile(ok?'ok':'ko'))return;
  const t=actx.currentTime,notes=ok?[660,880]:[300,220];notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;
@@ -3389,8 +3391,10 @@ function fxIcon(f,big){const G=fxGlyphs(f),s=big?44:20,pos=big?[[-26,10,-14],[0,
  return `<span class="fxico${big?' big':''}" aria-hidden="true">${pos.map(([x,y,r],i)=>`<i style="transform:translate(${x}px,${y}px) rotate(${r}deg)">${fxGlyph(G[i%G.length],f.c[i%f.c.length],s)}</i>`).join('')}</span>`}
 
 // Plays an effect in host (a positioned box), from point A to point B (page coordinates of host's rectangle).
-// Returns the time (ms) when it reaches the monster.
-function fxPlay(f,host,A,B,o){o=o||{};if(!host||!host.animate)return 0;const H=host.getBoundingClientRect(),a={x:A.x-H.left,y:A.y-H.top},b={x:B.x-H.left,y:B.y-H.top};
+// Returns the time (ms) when it reaches the monster: the rain, the bubbles and the spiral hit it when they really reach it
+// (SON-20). Its sounds follow the animation: o.ev(kind,ms,i) is told when it starts ('go'), when each glyph arrives
+// ('land'), when it bursts ('burst') and when it hits ('hit'); by default fxSound plays the effect's own sounds.
+function fxPlay(f,host,A,B,o){o=o||{};const ev=o.ev||fxSound(f);if(!host||!host.animate)return 0;const H=host.getBoundingClientRect(),a={x:A.x-H.left,y:A.y-H.top},b={x:B.x-H.left,y:B.y-H.top};
  const reduce=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,G=fxGlyphs(f),sz=o.size||Math.round(Math.min(44,Math.max(30,Math.hypot(b.x-a.x,b.y-a.y)/7))),R=(x,y)=>x+Math.random()*(y-x);
  const layer=document.createElement('div');layer.className='fxlayer';layer.setAttribute('aria-hidden','true');host.appendChild(layer);
  let n=0;const add=(x,y)=>{const e=document.createElement('i');e.className='fxp';e.innerHTML=fxGlyph(G[n%G.length],f.c[n%f.c.length],sz);n++;e.style.left=x+'px';e.style.top=y+'px';layer.appendChild(e);return e};
@@ -3398,28 +3402,69 @@ function fxPlay(f,host,A,B,o){o=o||{};if(!host||!host.animate)return 0;const H=h
  let end=0,hitAt=380;
  if(f.m==='volee'){for(let i=0;i<6;i++){const e=add(a.x,a.y),lift=R(50,120),dx=b.x-a.x+R(-18,18),dy=b.y-a.y+R(-18,18),K=[];
    for(let t=0;t<=1.001;t+=.2){const x=dx*t,y=dy*t-lift*4*t*(1-t);K.push({transform:`translate(${x}px,${y}px) rotate(${t*R(180,400)}deg) scale(${.6+.6*t})`,opacity:t<.9?1:0})}
-   go(e,K,430,i*55,'linear');end=Math.max(end,430+i*55)}hitAt=430}
- else if(f.m==='pluie'){for(let i=0;i<10;i++){const x=b.x+R(-70,70),e=add(x,b.y),fall=Math.max(90,b.y-sz/2);
-   go(e,[{transform:`translateY(${-fall}px) rotate(0deg)`,opacity:0},{opacity:1,offset:.2},{transform:`translateY(${R(-10,20)}px) rotate(${R(-90,90)}deg)`,opacity:1,offset:.85},{transform:`translateY(${R(10,30)}px) scale(.6)`,opacity:0}],520,R(0,230));end=Math.max(end,760)}hitAt=420}
+   go(e,K,430,i*55,'linear');ev('land',i*55+390,i);end=Math.max(end,430+i*55)}ev('go',0);hitAt=430}
+ else if(f.m==='pluie'){for(let i=0;i<10;i++){const dl=R(0,230),x=b.x+R(-70,70),e=add(x,b.y),fall=Math.max(90,b.y-sz/2);
+   go(e,[{transform:`translateY(${-fall}px) rotate(0deg)`,opacity:0},{opacity:1,offset:.2},{transform:`translateY(${R(-10,20)}px) rotate(${R(-90,90)}deg)`,opacity:1,offset:.85},{transform:`translateY(${R(10,30)}px) scale(.6)`,opacity:0}],520,dl);ev('land',dl+440,i);end=Math.max(end,760)}hitAt=520}
  else if(f.m==='bulles'){for(let i=0;i<7;i++){const e=add(a.x,a.y),dx=b.x-a.x+R(-30,30),dy=b.y-a.y+R(-30,30),w=R(14,26),K=[];
    for(let t=0;t<=1.001;t+=.25)K.push({transform:`translate(${dx*t}px,${dy*t+Math.sin(t*9)*w}px) scale(${.5+.7*t})`,opacity:1});K.push({transform:`translate(${dx}px,${dy}px) scale(1.9)`,opacity:0});
-   go(e,K,560,i*40,'ease-out');end=Math.max(end,560+i*40)}hitAt=460}
+   go(e,K,560,i*40,'ease-out');ev('land',i*40+500,i);end=Math.max(end,560+i*40)}ev('go',0);hitAt=540}
  else if(f.m==='eclair'){const h=Math.max(120,b.y+10),bolt=document.createElement('i');bolt.className='fxbolt';
    const pts=[[0,0],[-14,h*.3],[8,h*.32],[-10,h*.66],[10,h*.68],[0,h]].map(p=>p.join(',')).join(' ');
    bolt.innerHTML=`<svg width="60" height="${h}" viewBox="-30 0 60 ${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${f.c[0]}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".5"/><polyline points="${pts}" fill="none" stroke="#fff" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
    bolt.style.left=(b.x-30)+'px';bolt.style.top=(b.y-h)+'px';layer.appendChild(bolt);
    go(bolt,[{opacity:0},{opacity:1,offset:.15},{opacity:.2,offset:.35},{opacity:1,offset:.5},{opacity:0}],520,300,'linear');
    for(let i=0;i<8;i++){const e=add(b.x,b.y),an=i/8*Math.PI*2,r=R(40,75);go(e,[{transform:'scale(.3)',opacity:0},{transform:'scale(1)',opacity:1,offset:.2},{transform:`translate(${Math.cos(an)*r}px,${Math.sin(an)*r}px) scale(.7)`,opacity:0}],480,400,'ease-out')}
-   end=900;hitAt=360}
+   ev('go',300);ev('burst',400);end=900;hitAt=360}
  else if(f.m==='confettis'||f.m==='etoiles'){const p=add(a.x,a.y),dx=b.x-a.x,dy=b.y-a.y;
    go(p,[{transform:'translate(0,0) scale(.8)'},{transform:`translate(${dx/2}px,${dy/2-60}px) scale(1.1) rotate(200deg)`},{transform:`translate(${dx}px,${dy}px) scale(1.3) rotate(400deg)`,opacity:1},{transform:`translate(${dx}px,${dy}px) scale(2)`,opacity:0}],400,0,'ease-in');
    const N=f.m==='confettis'?16:10;for(let i=0;i<N;i++){const e=add(b.x,b.y),an=f.m==='etoiles'?i/N*Math.PI*2:R(0,Math.PI*2),r=f.m==='etoiles'?72:R(40,110),down=f.m==='confettis'?R(20,60):0;
     go(e,[{transform:'scale(.2) rotate(0deg)',opacity:0},{transform:`translate(${Math.cos(an)*r*.7}px,${Math.sin(an)*r*.7}px) scale(1) rotate(${R(90,360)}deg)`,opacity:1,offset:.45},{transform:`translate(${Math.cos(an)*r}px,${Math.sin(an)*r+down}px) scale(.8) rotate(${R(360,720)}deg)`,opacity:0}],560,360,'ease-out')}
-   end=940;hitAt=380}
+   ev('go',0);ev('burst',360);end=940;hitAt=380}
  else{for(let i=0;i<8;i++){const e=add(b.x,b.y),a0=i/8*Math.PI*2,K=[];for(let t=0;t<=1.001;t+=.125){const r=95*(1-t),an=a0+t*Math.PI*2.2;K.push({transform:`translate(${Math.cos(an)*r}px,${Math.sin(an)*r*.8}px) rotate(${t*360}deg) scale(${.7+.5*t})`,opacity:t<.92?1:0})}
-   go(e,K,520,0,'ease-in');end=560}hitAt=420}
+   go(e,K,520,0,'ease-in');end=560}ev('go',0);ev('land',480);hitAt=480}
  if(f.x.flash){const fl=document.createElement('i');fl.className='fxflash';layer.appendChild(fl);go(fl,[{opacity:0},{opacity:.85,offset:.2},{opacity:0}],320,hitAt-80,'linear')}
- setTimeout(()=>layer.remove(),end+400);return reduce?0:hitAt}
+ ev('hit',hitAt);setTimeout(()=>layer.remove(),end+400);return reduce?0:hitAt}
+// ---------- Their sounds (backlog SON-20, Glums' choices of 23/12, Freesound CC0, list in art/sfx/README.md) ----------
+// Each effect is a little sequence that follows its animation: go = when it starts, land = each glyph that arrives (each
+// one a little higher or lower: up = a rising scale, pent = random notes of a pentatonic scale, jit = slightly varied,
+// low = lower), burst = when it bursts, hit = its own impact on the monster, in place of the common hit (Glums 23/12:
+// the bip of the right answer first, then the effect with its impact). [file in art/sfx/fx, level in dB, mode or speed].
+// The files are stored at -18 dB (loudest 100 ms), so the level is what the game plays.
+const FX_SND={
+ 'maths:0':{go:["sent",-28],land:["xylo",-28,"up"],hit:["bonk",-23]}, // les chiffres volants
+ 'science:0':{land:["bpop",-29,"jit"],hit:["bpop",-21,0.7]}, // les bulles
+ 'lecture:0':{go:["swoosh",-27],land:["key",-27,"jit"],hit:["bonk",-23]}, // les lettres volantes
+ 'lecture:1':{go:["wings",-25],hit:["wink",-25]}, // les papillons
+ 'orthographe:1':{land:["drip2",-27,"jit"],hit:["dropsplash",-22]}, // les gouttes d'encre
+ 'maths:1':{land:["dink",-29,"pent"],hit:["burst",-24]}, // la pluie d'étoiles
+ 'maths:2':{go:["laser",-25],hit:["burst",-24]}, // l'éclair magique
+ 'geo:0':{go:["spin",-25],land:["leaves",-28],hit:["boink",-23]}, // la tornade de feuilles
+ 'geo:1':{land:["snowhit",-28,"jit"],hit:["snowhit",-21]}, // les boules de neige
+ 'geo:2':{land:["droplet",-29,"low"],hit:["splash",-23]}, // la pluie tropicale
+ 'science:1':{go:["zap7",-25],hit:["crack",-22]}, // l'éclair
+ 'science:2':{go:["teleport",-26],land:["blip2",-27],hit:["burst",-24]}, // les atomes
+ 'lecture:2':{land:["diamond",-30,"pent"],hit:["wink",-25]}, // la poussière de fée
+ 'orthographe:3':{land:["bubble",-29,"low"],hit:["plopw",-21,0.75]}, // les bulles d'encre
+ 'orthographe:5':{go:["zap7",-26],burst:["plop",-27]}, // l'éclair d'encre
+ 'histoire:1':{land:["coin3",-29,"jit"],hit:["coinshower",-23]}, // la pluie de pièces d'or
+ 'histoire:3':{go:["swoosh",-27],burst:["popper",-25]}, // les feux d'artifice
+ 'histoire:5':{go:["zap9",-25],burst:["thunder",-25]}, // l'éclair des dieux
+ 'grammaire:1':{go:["woosh",-27],land:["glass",-31,"up"],hit:["burst",-24]}, // les étoiles filantes
+ 'grammaire:3':{go:["stun",-25],hit:["crack",-22]}, // l'éclair bleu
+ 'grammaire:5':{land:["pluck",-28,"pent"],hit:["boink",-23,1.15]}, // la pluie de cœurs
+ 'dictee:0':{land:["key",-27,"jit"],hit:["bonk",-23]}, // la pluie de lettres
+ 'dictee:1':{go:["swoosh",-28],burst:["shutter",-24]}, // les flashs photo
+ 'dictee:2':{land:["cpop",-28,"jit"],hit:["bpop",-21,0.8]}, // les bulles de BD
+};
+// an effect without its own sounds (one won before the new ladder) takes those of an effect that moves the same way
+const FX_SND_MOVE={volee:'maths:0',pluie:'orthographe:1',bulles:'science:0',eclair:'science:1',confettis:'histoire:3',etoiles:'histoire:3',spirale:'geo:0'};
+const FX_EL=[...new Set(Object.values(FX_SND).flatMap(r=>['go','land','burst','hit'].map(k=>r[k]&&r[k][0]).filter(Boolean)))];
+const FX_PENT=[1,1.122,1.26,1.498,1.682,2];
+function fxSound(f){const r=FX_SND[f.cat+':'+f.j]||FX_SND[FX_SND_MOVE[f.m]]||{};let n=0;
+ const rate=(m,i)=>m==='up'?FX_PENT[i%6]:m==='pent'?FX_PENT[Math.floor(Math.random()*6)]:m==='jit'?.9+Math.random()*.22:m==='low'?.78+Math.random()*.16:typeof m==='number'?m:1;
+ return (k,ms,i)=>{const s=r[k];if(!s||(k==='hit'&&r.burst))return;sfxAt('fx/'+s[0],Math.min(1.6,Math.pow(10,(s[1]+18)/20)),k==='hit'?ms-20:ms,rate(s[2],i==null?n++:i))}}
+// Glums 23/12: the bip of the right answer first, then the effect (ms)
+const FX_AFTER_BIP=400;
 // the middle of an element, in page coordinates
 const fxMid=(el,fy)=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height*(fy==null?.5:fy)}};
 
@@ -4184,16 +4229,20 @@ function arenaHTML(cat,L,lang){const hits=hitsToWin(L),dmg=5+5*L;battle={cat,L,l
  return `<div class="arena" id="arena"><div class="atop"><div class="fname">${tt('Niveau {L} · {name}',{L,name:esc(monsterName(L,cat,lang))})}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${battle.hp} / ${battle.max}</span></div></div>
   <div class="afield"><div class="me mascot m-idle">${avatarSVG(cat)}</div><div class="foe"><div class="monster idle${bossClass(cat,lang,L)?' boss':''}" id="mon" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div></div><div class="shot" id="shot"></div></div>`}
 function battleHit(){if(battle&&battle.trial)battle.trial.log.push(1);if(!battle||battle.dead)return;battle.hp=Math.max(0,battle.hp-battle.dmg);const m=$('mon'),s=$('shot');if(!m)return;
- const fx=fxCur(),meEl=document.querySelector('.arena .me');let fxT=0; // JEU-53: her battle effect, else the classic star
- if(fx&&meEl)fxT=fxPlay(fx,$('arena'),fxMid(meEl,.45),fxMid(m,.5));
- if(s&&!fxT){const A=$('arena').getBoundingClientRect(),me=meEl.getBoundingClientRect(),mr=m.getBoundingClientRect(),y0=me.top+me.height*.5;
+ const fx=fxCur(),meEl=document.querySelector('.arena .me'); // JEU-53: her battle effect, else the classic star
+ // SON-20 (Glums 23/12): the bip of the right answer first, then her effect, which brings its own impact sound
+ if(fx&&meEl)return setTimeout(()=>{if($('mon')!==m||!document.body.contains(meEl))return;const T=fxPlay(fx,$('arena'),fxMid(meEl,.45),fxMid(m,.5))||380;setTimeout(()=>hitShow(m),T)},FX_AFTER_BIP);
+ if(s&&meEl){const A=$('arena').getBoundingClientRect(),me=meEl.getBoundingClientRect(),mr=m.getBoundingClientRect(),y0=me.top+me.height*.5;
   s.style.left=(me.right-A.left-14)+'px';s.style.top=(y0-A.top-12)+'px';s.style.setProperty('--dx',(mr.left+mr.width/2-me.right)+'px');s.style.setProperty('--dy',(mr.top+mr.height*.5-y0)+'px');
   s.classList.remove('go');void s.offsetWidth;s.classList.add('go')}
- const T=fxT||380;setTimeout(()=>sfx('hit'),T-20);
- setTimeout(()=>{if(!$('mon'))return;m.classList.remove('hit','dodge','idle');void m.offsetWidth;m.classList.add('hit');
-  const pop=document.createElement('span');pop.className='pop';pop.textContent='−'+battle.dmg;m.appendChild(pop);setTimeout(()=>pop.remove(),900);
-  $('hpbar').style.width=(100*battle.hp/battle.max)+'%';$('hptxt').textContent=`${battle.hp} / ${battle.max}`;
-  if(battle.hp<=0){battle.dead=true;setTimeout(()=>{if($('mon')){$('mon').classList.add('ko')}},350)}},T)}
+ setTimeout(()=>sfx('hit'),360);setTimeout(()=>hitShow(m),380)}
+// the monster takes the blow: it shakes, loses its points, and falls if it has none left
+function hitShow(m){if(!battle||$('mon')!==m)return;m.classList.remove('hit','dodge','idle');void m.offsetWidth;m.classList.add('hit');
+ const pop=document.createElement('span');pop.className='pop';pop.textContent='−'+battle.dmg;m.appendChild(pop);setTimeout(()=>pop.remove(),900);
+ $('hpbar').style.width=(100*battle.hp/battle.max)+'%';$('hptxt').textContent=`${battle.hp} / ${battle.max}`;
+ if(battle.hp<=0){battle.dead=true;setTimeout(()=>{if($('mon')){$('mon').classList.add('ko')}},350)}}
+// how much longer to wait after a right answer in a fight, so her effect (which starts after the bip) is seen to the end
+const hitWait=()=>battle&&fxCur()?FX_AFTER_BIP+150:0;
 function battleMiss(id){if(battle&&battle.trial)battle.trial.log.push(0);if(!battle||battle.dead)return;if(id!=null)(battle.wrong||(battle.wrong=[])).push(id);const m=$('mon');if(!m)return;m.classList.remove('hit','dodge','idle');void m.offsetWidth;m.classList.add('dodge');
  const pop=document.createElement('span');pop.className='pop miss';pop.textContent=tt('Raté !');m.appendChild(pop);setTimeout(()=>pop.remove(),900)}
 // A reward: each of the 7 kinds has its own scene. Common ones last about 3 seconds; a familiar and a theme, the
@@ -4272,8 +4321,8 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;track('de
  else if(r.kind==='pet'){[.3,.8,1.3,1.6].forEach(t=>at(t,()=>sfx('tick')));at(2.2,()=>sfx('crack'));at(2.5,()=>sfx('pop'));at(2.6,()=>sfx('bigfanfare'))}
  else if(r.kind==='grow'){at(.2,()=>sfx('grow'));at(1.7,()=>sfx('pop'));at(1.9,()=>sfx('fanfare'))}
  else if(r.kind==='fx'){const f=fxOf(cat,r.j),st=el.querySelector('.fxstage'),tg=el.querySelector('.fxtarget');
-  [.3,1.1,1.9].forEach((t,i)=>at(t,()=>{if(!f||!st.isConnected)return;const sr=st.getBoundingClientRect(),hit=fxPlay(f,st,{x:sr.left-sr.width*.25,y:sr.top+sr.height*.75},fxMid(tg,fxAim()),{size:40});sfx('swish');
-   setTimeout(()=>{sfx('hit');tg.classList.remove('hit');void tg.offsetWidth;tg.classList.add('hit')},hit)}));at(2.5,()=>sfx('fanfare'))}
+  [.3,1.1,1.9].forEach((t,i)=>at(t,()=>{if(!f||!st.isConnected)return;const sr=st.getBoundingClientRect(),hit=fxPlay(f,st,{x:sr.left-sr.width*.25,y:sr.top+sr.height*.75},fxMid(tg,fxAim()),{size:40});
+   setTimeout(()=>{tg.classList.remove('hit');void tg.offsetWidth;tg.classList.add('hit')},hit)}));at(2.5,()=>sfx('fanfare'))}
  else if(r.kind==='decor'){at(.3,()=>sfx('swish'));at(.9,()=>sfx('pop'));at(1.2,()=>sfx('fanfare'))}
  else if(r.kind==='sticker'){[.3,.55].forEach(t=>at(t,()=>sfx('tick')));at(.75,()=>sfx(newLook()?'open':'peel'));at(1.1,()=>sfx('slap'));at(1.25,()=>sfx('fanfare'))}
  else if(r.kind==='mini'){[.75,.9,1.05,1.2,1.35].forEach(t=>at(t,()=>sfx('pop')));at(1.4,()=>sfx('swish'));at(1.55,()=>sfx('bigfanfare'));
@@ -5251,7 +5300,7 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
    :`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div><div class="yours">${tt('Ta réponse :')} <s>${esc(withUnit(v,q))}</s></div>
      <div class="calc">${esc(c[0])}<b>${esc(c[1])}</b>${esc(c[2])}</div>${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}</div>
      <button class="btn main big" id="nx">${i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
-  if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},1300)}else{$('nx').onclick=next;fixCard('maths')}}
+  if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},1300+hitWait())}else{$('nx').onclick=next;fixCard('maths')}}
  function next(){i++;if(i<qs.length)draw();else finish()}
  function finish(){if(unwire)unwire();const n=res.filter(x=>x!=null).length;sessionDone('maths',test,n,ok,secs);
   if(test){const prev=store.get(dailyKey(day),null);if(!prev||ok>prev.ok)store.set(dailyKey(day),{ok,n});
@@ -5732,7 +5781,7 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
    :`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div>${yourTxt(q,v)?`<div class="yours">${tt('Ta réponse :')} <s>${esc(yourTxt(q,v))}</s></div>`:''}${q.form==='flag'?`<div class="bigflag small"><img src="flags/${q.a}.svg" alt=""></div>`:''}
      <div class="good">${q.ans!=null?`${tt('La bonne réponse :')} <b>${esc(q.ans)}</b>`:`<b>${esc(q.fixShow||q.fix)}</b>`}</div>${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}</div>
      <button class="btn main big" id="nx">${i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
-  if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},svg?2300:1300)}
+  if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},(svg?2300:1300)+hitWait())}
   // 4.61 (Glums: « je veux que l'utilisateur entende l'explication de la correction dans son intégralité »): Suivant
   // waits until the voice has read the whole correction (fixWait), then wakes up
   else{fixWait($('nx'),()=>speak(q.fix,q.lg||UI_VOICE,SAY));$('nx').onclick=next;fixCard(cat)}}
@@ -5742,7 +5791,7 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
    if(test){record(q.statKey,right);if(right)missFix(q.missKey,q.missId);else missAdd(q.missKey,q.missId,q.missItem);right?battleHit():battleMiss(q.kind);runTick(R,at+1,ok,res.map(x=>x?'1':'0').join(''),secs)}
    if(!right)logError(cat,q.cat,q.say,typed,q.a,test,q.lg);
    const d=view().querySelectorAll('.dot')[at];if(d)d.classList.add(right?'ok':'no');
-   if(right){const fb=$('fb');setTimeout(()=>{if(i===at&&fb&&document.body.contains(fb)){if(test&&battle&&battle.dead)finish();else next()}},1300)}}})}
+   if(right){const fb=$('fb');setTimeout(()=>{if(i===at&&fb&&document.body.contains(fb)){if(test&&battle&&battle.dead)finish();else next()}},1300+hitWait())}}})}
  function next(){hush();i++;if(i<qs.length)draw();else finish()}
  function finish(){numStop();const n=res.filter(x=>x!=null).length;sessionDone(cat,test,n,ok,secs,lang||undefined);
   const recap=`<table class="recap wide"><thead><tr><th>${tt('Question')}</th><th>${tt('Réponse')}</th></tr></thead><tbody>${qs.slice(0,n).map((q,j)=>`<tr class="${res[j]?'ok':'no'}"><td>${q.icon} ${q.form==='num'?`${q.n} <button class="btn" data-n="${q.n}" data-l="${q.lg}" aria-label="${tt('Réécouter {n}',{n:q.n})}">🔊</button>`:esc(q.say)}</td><td>${res[j]?'✓':'✗'} ${q.form==='num'?(res[j]?'':`<s>${esc(wrote[j]||'')}</s> `)+numWordHTML(q.n,q.lg):esc(cap(q.labels?label(q,q.a):gname(q.form==='cont'||q.form==='capof'||q.form==='q'?q.a:q.id).n))}</td></tr>`).join('')}</tbody></table>`;
