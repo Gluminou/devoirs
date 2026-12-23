@@ -72,6 +72,9 @@ const G_SAY={hi:tt("Pour préparer le jeu, j'ai besoin d'un grand. Va vite cherc
  retry:tt("Pas grave, ce monstre est coriace ! Touche Réessayer : tu vas y arriver."),
  // PAR-14: with (almost) every answer wrong, Gribouille does not say she beat it; the present stays hers
  trialTry:tt("Bravo, tu as fini ton premier combat ! Et pour ce combat, tu as gagné quelque chose !"),
+ // PAR-40: a first fight done again
+ redo:tt('On recommence ce combat ! Réponds comme tu peux, je suis avec toi.'),
+ redoEnd:tt("Bravo, c'est fini ! Un nouveau monstre t'attend."),
  // CON-03 (Glums' choice, 2026-12-22): after the last unlock of a subject, nothing more to win there: she is sent elsewhere
  allWon:tt("Bravo ! Tu as gagné tous les trésors de cette matière. Pour en gagner d'autres, va combattre les monstres d'une autre matière !"),
  allDone:tt("Bravo ! Tu as gagné tous les trésors de toutes tes matières. Tu es une vraie championne des monstres !|fille"),
@@ -243,18 +246,28 @@ function guideTip(text,target,pose='point',say){const old=$('ftip');if(old)old.r
  tip.querySelector('.ftipx').onclick=off;guideWire(tip);window.addEventListener('hashchange',off);setTimeout(()=>{if(tip.isConnected)gSpeak(say||text)},G_IN)}
 // PAR-30 (Glums 22/12): the child never reads or hears « essai »: the first fight of a subject is shown as an ordinary
 // fight (its monster's name, the subject as title); only the parents' screens still call it a trial fight.
-function trialIntro(cat,lang){arenaStop();battle=null;header(CATS[cat].name,'#');companion(cat);
- const t=trialSay(cat,lang);
+// PAR-40 (Glums 23/12): redo = the same fight done again, opened by a parent from « Suivi ». Left before the end, nothing
+// changes. Finished: a new starting level, the victories (so the presents) kept in place.w, the monsters already beaten in
+// place.b, as [first, after the last] ranges.
+function trialIntro(cat,lang,redo){arenaStop();battle=null;header(CATS[cat].name,'#');companion(cat);
+ const t=redo?G_SAY.redo:trialSay(cat,lang);
  view().innerHTML=`<div class="fcard trial">${guideHTML(t,'think')}<div class="mascot m-wave fme">${avatarSVG(cat)}</div><div class="row"><button class="btn main big" id="tgo">⚔️ ${tt("C'est parti !")}</button></div></div>`;
  document.body.classList.add('nocorner');guideWire(view());setTimeout(()=>gSpeak(t),G_IN);
- $('tgo').onclick=()=>{const P=trialProbes(cat,lang),T=trialQs(cat,lang,P);if(!T.qs.length){store.set(placeKey(cat,lang),{L:0,d:today()});return route()}
-  arenaStart(cat,T.levels[0],lang);track('essai_debut',{c:cat,l:lang,n:T.levels[0]});Object.assign(battle,{trial:{cat,lang,levels:T.levels,qs:T.qs,log:[]},hits:999,max:999,hp:999});
+ $('tgo').onclick=()=>{const P=trialProbes(cat,lang),T=trialQs(cat,lang,P);if(!T.qs.length){if(!redo)store.set(placeKey(cat,lang),{L:0,d:today()});return route()}
+  arenaStart(cat,T.levels[0],lang);track('essai_debut',{c:cat,l:lang,n:T.levels[0]});Object.assign(battle,{trial:{cat,lang,redo:!!redo,levels:T.levels,qs:T.qs,log:[]},hits:999,max:999,hp:999});
   const a=$('arena');if(a){a.classList.add('trialarena')}
   const E={id:'test',title:'Test'};
   if(cat==='maths')runMaths(E,T.qs,true);else if(cat==='lecture')LECT.playTrial(lang,T.qs);else runChoice(E,T.qs,true,{cat,lang})}}
+function trialRedoEnd(T,ok,n){const {cat,lang}=T,k=placeKey(cat,lang),p=store.get(k,null)||{L:0},w=winsAt(cat,lang),L0=level(cat,lang),L=Math.min(trialPlace(T.levels,T.log),stopTop(cat,lang));
+ store.set(k,{L,d:today(),w:w-1,b:[...(p.b||[]),[Math.max(0,p.L-1),L0]]});store.set(lvlKey(cat,lang),L);runClear(cat,lang);store.set(cdKey(cat,lang),null);track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});sfx('victory');
+ view().innerHTML=`<div class="party end trial"><div class="duel"><div class="mascot m-party">${avatarSVG(cat)}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
+  <p>${pl(ok,tt('{ok} bonne réponse sur {n}.',{ok,n}),tt('{ok} bonnes réponses sur {n}.',{ok,n}))}</p>${guideHTML(G_SAY.redoEnd,'cheer')}
+  <div class="row"><button class="btn main big" id="tfight">⚔️ ${tt('Combattre {name}',{name:esc(monsterName(L,cat,lang))})}</button></div></div>`;
+ document.body.classList.add('nocorner');scrollTo(0,0);guideWire(view());mascot('party');setTimeout(()=>gSpeak(G_SAY.redoEnd),900);
+ $('tfight').onclick=()=>go(langCat(cat)?'#'+cat+'/test/'+lang:'#'+cat+'/test')}
 // 4.104 (backlog PAR-01, defects seen on the first-launch board): no level number (« niveau 23 ») and no table of the
 // mistakes at the end of the trial fight, it only places her; after the present, ONE button (wear it, or fight).
-function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();const {cat,lang}=T;
+function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();const {cat,lang}=T;if(T.redo)return trialRedoEnd(T,ok,n);
  ftueFirstFightDone();const L=Math.min(trialPlace(T.levels,T.log),stopTop(cat,lang)),w0=wins(cat),b0=lgBonusLevel(); // JEU-60: never past the last monster of her class
  store.set(lvlKey(cat,lang),L);store.set(placeKey(cat,lang),{L,d:today()});track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});
  const v=wins(cat);earlyMini(cat,v);

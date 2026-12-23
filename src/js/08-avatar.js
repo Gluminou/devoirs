@@ -2,7 +2,7 @@
 // A child placed by a trial fight (devoirs.place.<cat>[.<lang>] = {L}) starts at level L but with one victory, the trial:
 // the unlocks start from the first (Glums' choice). Chloé has no place key: wins = level, as before.
 const placeKey=(cat,lang)=>'devoirs.place.'+cat+(lang?'.'+lang:'');
-const winsAt=(cat,lang)=>{const L=level(cat,lang),p=store.get(placeKey(cat,lang),null);return p&&p.L!=null?Math.max(0,L-p.L+1):L};
+const winsAt=(cat,lang)=>{const L=level(cat,lang),p=store.get(placeKey(cat,lang),null);return p&&p.L!=null?Math.max(0,L-p.L+1+(p.w||0)):L}; // p.w: the victories before a first fight done again (PAR-40)
 // Every language she has played counts, even one the parents have unticked since: nothing won is ever taken back (4.63.1).
 // CON-73: Orthographe gives one present per level, whatever the language (the highest level); the bonus counts apart
 function wins(cat){const all=()=>[...new Set([...Object.keys(LANGS),...profLangs()])];if(cat==='orthographe')return Math.max(winsAt(cat),...all().map(l=>winsAt(cat,l)));

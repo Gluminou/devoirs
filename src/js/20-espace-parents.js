@@ -97,6 +97,8 @@ function progress(only,onlyLang){only=CATS[only]?only:null;onlyLang=langCat(only
   const op=only===c||(store.get('devoirs-local.suivi.open',[])||[]).includes(key);
   html+=`<details class="pcat" data-cat="${key}"${op?' open':''}><summary><h2>${CATS[c].icon} ${l?`${esc(CATS[c].name)} ${LANGS[l].flag} ${esc(langTitle(l))}`:esc(CATS[c].name)}</h2><span class="pcl">${levelText(c,L,l)}</span><span class="fold">▾</span></summary><div class="pcb">`;
   html+=`<div class="psum"><span>${tt('Niveau de combat')} <b>${L}</b> · <b>${levelText(c,L,l)}</b></span><span>${st&&st.d?tt('premier combat {when}',{when:whenText(st.d)})+' · ':''}${pl(T.length,tt('{n} test',{n:T.length}),tt('{n} tests',{n:T.length}))}${last?`, ${tt('dernier {when}',{when:whenText(last.d)})} : ${last.ok}/${last.n} (${last.win?tt('réussi'):tt('non réussi')}${last.p?`, ${tt('quitté {k} fois en cours',{k:last.p})}`:''})`:''}</span></div>`;
+  // PAR-40: a level too high or too low: the first fight again, no present taken back or given twice
+  if(st&&typeof st.L==='number')html+=`<div class="psum predo"><button class="btn" data-redo="${key}">🧭 ${tt('Refaire son premier combat')}</button><small>${tt("Si ce niveau est trop dur ou trop facile. Environ 2 minutes, avec l'enfant : le niveau change, tous ses cadeaux restent.")}</small></div>`;
   {const r0=runGet(c,l),r=r0&&r0.i>0?r0:null,cut=T.filter(x=>x.p);
    if(r||cut.length)html+=`<div class="psum runsum">${r?`<span>⚔️ ${tt('Test en cours :')} ${runLine(c,l,r)}</span>`:''}${cut.length?`<span>${(v=>(v.n>1?tt('{n} tests sur {all} quittés puis repris',v):tt('{n} test sur {all} quitté puis repris',v))+', '+(v.k>1?tt('{k} sorties en tout (depuis le 20 décembre 2026)',v):tt('{k} sortie en tout (depuis le 20 décembre 2026)',v)))({n:cut.length,all:T.length,k:cut.reduce((a,x)=>a+x.p,0)})}</span>`:''}</div>`}
   if(c==='maths'){html+=compTable(MCOMP.map(k=>{const ty=k.types.filter(t=>exList().some(e=>e.type===t));if(!ty.length)return '';
@@ -112,6 +114,7 @@ function progress(only,onlyLang){only=CATS[only]?only:null;onlyLang=langCat(only
   html+='</div></details>'}
  html+=`<p class="note" style="text-align:center">${tt('Réussite : part de bonnes réponses sur les 30 dernières réponses en test, à partir de 5 réponses. Tendance : les plus récentes comparées aux précédentes.')}</p>`;
  view().innerHTML=html;view().querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
+ view().querySelectorAll('[data-redo]').forEach(b=>b.onclick=()=>{const [c,l]=b.dataset.redo.split(':');scrollTo(0,0);trialIntro(c,l||'',true)});
  view().querySelectorAll('details.pcat').forEach(d=>d.addEventListener('toggle',()=>{const o=new Set(store.get('devoirs-local.suivi.open',[])||[]);d.open?o.add(d.dataset.cat):o.delete(d.dataset.cat);store.set('devoirs-local.suivi.open',[...o])}));
  view().querySelectorAll('[data-errl]').forEach(b=>b.onclick=()=>{store.set('devoirs-local.errlang',b.dataset.errl);view().querySelectorAll('[data-errl]').forEach(x=>x.setAttribute('aria-pressed',x===b));view().querySelectorAll('[data-errw]').forEach(w=>w.hidden=w.dataset.errw!==b.dataset.errl)})}
 
