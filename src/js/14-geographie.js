@@ -92,7 +92,7 @@ const GEO_FR=['agglos','fleuvesfr','massifs','france'];
 const geoLevels=()=>{const P=((C.geo||{}).pays||{})[UIL];let n=0;
  const D=geoDebut()||[];return ((C.geo||{}).levels||[]).map((l,i)=>D[i]||l).map(l=>Array.isArray(P)&&GEO_FR.includes(l.kind)&&P[n]?P[n++]:l).filter(l=>GKIND[l.kind]&&Array.isArray(l.items)&&l.items.length)};
 /* 4.53 (Glums, programme of 2026): geo.levels is the programme (CP 0-9, then CE1 10-19, CE2 20-29); flags, countries
-   and capitals are not in it, Glums kept them as a bonus (geo.bonus): about 1 question in 5 in a Test, not counted in
+   and capitals are not in it, Glums kept them as a bonus (geo.bonus): about 1 question in 5 in a Test (from the CE1 levels, CON-86), not counted in
    her class level. Bonus level b opens at geography level bonusAt(b), spread over the 30 levels of the 3 classes. */
 const GEO_PLAN=30, GBANK=k=>k==='ecole'||k==='monde'||k==='paysages'||k==='france'||k==='uk'||k==='chine'||k==='year2';
 // 4.57: places drawn on top of the map (geo.js GEO.feat): cities, rivers, mountains, deserts, climate zones; the France ones on the France map
@@ -242,16 +242,19 @@ function bankGeo(sp){const {k,id}=sp,B=window.GEOQ&&GEOQ[k]&&GEOQ[k][id];if(!B)r
  if(!q.labels)q.show=cap(gname(a).n);return q}
 const formsOf=k=>GBANK(k)?['q']:k==='flags'?['flag','flagname']:k==='continent'?['cont']:k==='capitals'?['cap','capof']:['tap','which'];
 const gspec=(k,id,upTo)=>({k,f:pick(formsOf(k)),id,s:Math.floor(Math.random()*1e9),upTo});
+// CON-86 (Glums 23/12): flags, countries and capitals are not in the CP programme: no longer asked in the fights of the CP
+// levels, not even to revise a mistake; they stay in the exercises and the mini-game, and come back in the fights from the CE1.
+const bonusInTest=L=>L>CLASS_RANGES.geo[0][2];
 // The geography Test at level L mixes every theme opened so far (level 0 has only the continents):
 // about a third of the questions on what the current level brings, the rest shared out evenly between the themes.
-function buildGeoTest(L){const lv=geoLevels();if(!lv.length)return[];const cur=Math.min(L,lv.length-1),open=lv.slice(0,cur+1),bon=geoAll().filter(l=>l.bonus&&l.at<=L);
+function buildGeoTest(L){const lv=geoLevels();if(!lv.length)return[];const cur=Math.min(L,lv.length-1),open=lv.slice(0,cur+1),bon=bonusInTest(L)?geoAll().filter(l=>l.bonus&&l.at<=L):[];
  const kinds=[...new Set(open.map(l=>l.kind))],bkinds=[...new Set(bon.map(l=>l.kind))],pool=k=>[...new Set(open.concat(bon).filter(l=>l.kind===k).flatMap(l=>l.items))];
  const known=new Set(open.concat(bon).flatMap(l=>l.items.map(i=>l.kind+':'+i)));
  const sp=missDue(GMISS,x=>known.has(x.spec.k+':'+x.spec.id),4).map(x=>Object.assign({},x.spec,{r:x.id}));
  const fresh=cur>0&&L<lv.length?lv[cur]:null,nFresh=fresh?Math.round((TEST_N-sp.length)/3):0;let last='';
  const one=(k,items)=>{let id,g=0;do{id=pick(items)}while(id===last&&items.length>1&&g++<10);last=id;return gspec(k,id,cur)};
  for(let j=0;j<nFresh;j++)sp.push(one(fresh.kind,fresh.items));
- // the bonus (flags, countries, capitals): 1 question in 5, shared out between its themes
+ // the bonus (flags, countries, capitals; from the CE1): 1 question in 5, shared out between its themes
  let bs=shuffle(bkinds.slice());for(let j=0;bs.length&&j<Math.round(TEST_N/5);j++){const k=bs[j%bs.length];sp.push(one(k,pool(k)))}
  let ks=shuffle(kinds.slice()),i=0;while(sp.length<TEST_N){if(i>=ks.length){ks=shuffle(kinds.slice());i=0}const k=ks[i++];sp.push(one(k,pool(k)))}
  const mk=x=>{const q=makeGeo(x);if(q&&x.r)q.recycled=x.r;return q},more=()=>{const k=pick(kinds);return mk(gspec(k,pick(pool(k)),cur))};
