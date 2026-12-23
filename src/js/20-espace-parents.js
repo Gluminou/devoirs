@@ -89,6 +89,7 @@ function runLine(cat,lang,r){const left=(r.p||0)+1,v={i:r.i,n:r.qs.length,ok:r.o
 function progress(only,onlyLang){only=CATS[only]?only:null;onlyLang=langCat(only)&&LANGS[onlyLang]?onlyLang:'';const sh=c=>isShown(c)&&(!only||only===c);
  header(only?tt('Suivi : {cat}',{cat:CATS[only].name})+(onlyLang?' '+LANGS[onlyLang].flag:''):tt('Suivi des résultats'),'#');
  let html=`<p class="pnote">${tt('Espace parents. Les taux de réussite et les niveaux viennent des tests (les combats) ; le temps et les erreurs comptent aussi les exercices.')}</p>`;
+ if(!only)html+=bilan3();
  html+=timeSection(only,onlyLang);
  // Glums (20 Dec 2026): one box per dictation language, like the rows of the Espace parents
  const units=Object.keys(CATS).filter(sh).flatMap(c=>catLangs(c).filter(l=>!l||!onlyLang||l===onlyLang).map(l=>({c,l})));
@@ -114,7 +115,7 @@ function progress(only,onlyLang){only=CATS[only]?only:null;onlyLang=langCat(only
   html+='</div></details>'}
  html+=`<p class="note" style="text-align:center">${tt('Réussite : part de bonnes réponses sur les 30 dernières réponses en test, à partir de 5 réponses. Tendance : les plus récentes comparées aux précédentes.')}</p>`;
  view().innerHTML=html;view().querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
- view().querySelectorAll('[data-redo]').forEach(b=>b.onclick=()=>{const [c,l]=b.dataset.redo.split(':');scrollTo(0,0);trialIntro(c,l||'',true)});
+ view().querySelectorAll('[data-redo]').forEach(b=>b.onclick=()=>{const [c,l]=b.dataset.redo.split(':');scrollTo(0,0);trialIntro(c,l||'',true)});bilanWire();
  view().querySelectorAll('details.pcat').forEach(d=>d.addEventListener('toggle',()=>{const o=new Set(store.get('devoirs-local.suivi.open',[])||[]);d.open?o.add(d.dataset.cat):o.delete(d.dataset.cat);store.set('devoirs-local.suivi.open',[...o])}));
  view().querySelectorAll('[data-errl]').forEach(b=>b.onclick=()=>{store.set('devoirs-local.errlang',b.dataset.errl);view().querySelectorAll('[data-errl]').forEach(x=>x.setAttribute('aria-pressed',x===b));view().querySelectorAll('[data-errw]').forEach(w=>w.hidden=w.dataset.errw!==b.dataset.errl)})}
 
@@ -227,10 +228,10 @@ window.APP_ADULT_GATE=go=>pgateAsk(go,()=>{});
    per-day counts already kept for each theme (statOf(key).hist), Tests and exercises together. Lecture has no theme
    counts: it only shows in « Appris cette semaine ». Function declarations only: the home page draws before this file runs. */
 function digThemes(cats){const out=[];
- if(cats.includes('maths')){const seen=new Set();exList().forEach(e=>{if(seen.has(e.type))return;seen.add(e.type);out.push({c:'maths',title:e.title,key:mKey(e.type),first:firstLevel(e.type)})})}
- if(cats.includes('geo'))[...new Set(geoAll().map(x=>x.kind))].forEach(k=>out.push({c:'geo',title:GKIND[k]?GKIND[k][0]:k,key:gKey(k),first:Math.min(...kindLevels(k))}));
- if(cats.includes('science'))sThemes().forEach(t=>out.push({c:'science',title:t.title,key:sKey(t.id),first:(sLevels(t.id)[0]??0)}));
- if(cats.includes('orthographe'))catLangs('orthographe').forEach(l=>sThemes('orthographe',l).forEach(t=>out.push({c:'orthographe',lang:l,title:t.num?tt('Nombres en lettres')+' '+LANGS[l].flag:t.title,key:t.num?nKey(l):sKey(t.id,'orthographe'),first:t.num?null:(sLevels(t.id,'orthographe')[0]??0)})));
+ if(cats.includes('maths')){const seen=new Set();exList().forEach(e=>{if(seen.has(e.type))return;seen.add(e.type);out.push({c:'maths',id:e.type,title:e.title,key:mKey(e.type),first:firstLevel(e.type)})})}
+ if(cats.includes('geo'))[...new Set(geoAll().map(x=>x.kind))].forEach(k=>out.push({c:'geo',id:k,title:GKIND[k]?GKIND[k][0]:k,key:gKey(k),first:Math.min(...kindLevels(k))}));
+ if(cats.includes('science'))sThemes().forEach(t=>out.push({c:'science',id:t.id,title:t.title,key:sKey(t.id),first:(sLevels(t.id)[0]??0)}));
+ if(cats.includes('orthographe'))catLangs('orthographe').forEach(l=>sThemes('orthographe',l).forEach(t=>out.push({c:'orthographe',id:t.id,lang:l,title:t.num?tt('Nombres en lettres')+' '+LANGS[l].flag:t.title,key:t.num?nKey(l):sKey(t.id,'orthographe'),first:t.num?null:(sLevels(t.id,'orthographe')[0]??0)})));
  return out}
 function weekDigest(cats,from,T){
  const unit=(c,l)=>`${CATS[c].icon} ${esc(CATS[c].name)}${l?' '+LANGS[l].flag:''}`;
@@ -251,6 +252,41 @@ function weekDigest(cats,from,T){
   <div><p class="psub">🏋️ ${tt('Le plus travaillé')}</p>${most.length?`<ul>${most.map(t=>`<li>${line(t)}</li>`).join('')}</ul>`:`<p>${tt('Rien cette semaine.')}</p>`}</div>
   <div class="pdw${low?' low':''}"><p class="psub">🚩 ${tt('Point à travailler')}</p>${work}</div></div>`}
 
+/* ---------- PAR-45: the account in three sentences ---------- */
+/* Glums (23/12, from the ChatGPT report): what a parent comes for, before any table: what the child did (the last day
+   played), what is mastered, and one thing to do together this evening, away from the screen, with a button that opens
+   the exercise (the gate closes: the device goes to the child, PAR-48). Everything comes from what is already kept.
+   Mastered: at least 5 answers in 7 days, 80 % right. To do: the theme under 70 % (4 answers or more) with the lowest rate,
+   else the last mistake. */
+const HELP={count:tt("compter ensemble les marches de l'escalier ou les couverts de la table."),next:tt("dire un nombre : l'enfant dit celui d'après, puis celui d'avant."),
+ compare:tt('donner deux nombres, par exemple 47 et 52 : lequel est le plus grand ?'),add:tt("réunir deux petits tas de pâtes, compter, puis écrire l'addition."),
+ sub:tt('poser 10 jetons, en cacher quelques-uns : combien sont cachés ?'),comp:tt('montrer 6 doigts : combien en manque-t-il pour faire 10 ?'),
+ double:tt('lancer un dé et dire le double du nombre.'),moitie:tt('partager des pâtes ou des bonbons en deux parts égales.'),
+ probleme:tt("inventer un petit problème avec des objets : il y en avait 8, j'en prends 3, combien en reste-t-il ?"),monnaie:tt('« acheter » un objet de la maison avec de vraies pièces.'),
+ heure:tt("lire l'heure ensemble sur une horloge à aiguilles."),formes:tt('chercher des carrés, des ronds et des triangles dans la maison.'),
+ dizaines:tt('faire des paquets de 10 avec des pâtes, puis compter les paquets et le reste.'),saut:tt('compter de 2 en 2, puis de 10 en 10, chacun son tour.'),longueur:tt('mesurer un livre, puis une table, avec une règle.')};
+const HELP_AS={prev:'next',encadrer:'compare',soustrou:'sub',droite:'sub',trou:'comp',dizsup:'comp',addpose:'dizaines',paquets:'dizaines',centaines:'dizaines',collection:'dizaines',saut10:'saut',saut35:'saut',rendu:'monnaie',bourses:'monnaie',cents:'monnaie',horloge:'heure',duree:'heure',solides:'formes',metre:'longueur',unites:'longueur',probleme2:'probleme',partage:'moitie',mental:'add'};
+function bilan3(){const d0=new Date();d0.setDate(d0.getDate()-6);const from=dstr(d0),cats=Object.keys(CATS).filter(isShown),mine=x=>x.d>=from&&cats.some(c=>isAct(x,c));
+ const S=store.get(SLOG,[]).filter(mine),day=S.reduce((m,x)=>x.d>m?x.d:m,'');if(!day)return '';
+ const D=S.filter(x=>x.d===day),T=store.get(TKEY,[]).filter(x=>x.d===day&&mine(x)),ns=starts().filter(x=>x.p.d===day).length,won=T.filter(x=>x.win).length,ex=D.filter(x=>x.m!=='test').length,min=Math.max(1,Math.round(D.reduce((a,x)=>a+x.sec,0)/60));
+ const parts=[ns?startsText(ns):'',T.length?pl(T.length,tt('{n} test',{n:T.length}),tt('{n} tests',{n:T.length})):'',ex?pl(ex,tt('{n} exercice',{n:ex}),tt('{n} exercices',{n:ex})):'',won?pl(won,tt('{n} monstre battu',{n:won}),tt('{n} monstres battus',{n:won})):''].filter(Boolean).join(', ');
+ const did=tt('{when}, {min} min : {parts}.',{when:esc(whenText(day)),min,parts});
+ // mastered and to work on: the themes, and Lecture as a whole (it keeps no count per theme)
+ const W=digThemes(cats).map(t=>{const h=statOf(t.key).hist.filter(x=>x.id>=from);return {...t,n:h.reduce((a,x)=>a+x.t,0),ok:h.reduce((a,x)=>a+x.ok,0)}});
+ if(cats.includes('lecture'))catLangs('lecture').forEach(l=>{const s=S.filter(x=>isAct(x,'lecture',l));W.push({c:'lecture',lang:l,title:CATS.lecture.name+(catLangs('lecture').length>1?' '+LANGS[l].flag:''),n:s.reduce((a,x)=>a+(x.n||0),0),ok:s.reduce((a,x)=>a+(x.ok||0),0)})});
+ const good=W.filter(t=>t.n>=RATE_MIN&&t.ok/t.n>=.8).sort((a,b)=>b.ok/b.n-a.ok/a.n||b.n-a.n).slice(0,3),low=W.filter(t=>t.n>=4&&t.ok/t.n<.7).sort((a,b)=>a.ok/a.n-b.ok/b.n||b.n-a.n)[0];
+ const knows=good.length?good.map(t=>tt('{title} ({ok} sur {n})',{title:esc(t.title),ok:t.ok,n:t.n})).join(', ')+'.':tt('encore trop peu de réponses pour le dire.');
+ // the last mistake of that theme's subject (or of all), for the subjects without a ready-made idea
+ const E=store.get(ELOG,[]).filter(x=>mine(x)&&x.good&&(!low||isAct(x,low.c,low.lang))),last=E.filter(x=>low&&low.c!=='lecture'&&x.th===low.title).pop()||E[E.length-1],c=low?low.c:last?Object.keys(CATS).find(k=>isAct(last,k)):'';
+ const g=last?String(last.good).trim():'',word=g&&g.length<=24&&!/\d/.test(g);
+ let tip='',href='';
+ if(low&&low.c==='maths'){tip=HELP[low.id]||HELP[HELP_AS[low.id]]||''}
+ if(!tip&&last)tip=c==='lecture'&&g.length<=60?tt('lire ensemble « {mot} ».',{mot:esc(g)}):c==='orthographe'&&word?tt('écrire ensemble le mot « {mot} ».',{mot:esc(g)}):c==='maths'?tt('reprendre ensemble : {q} La réponse était {a}.',{q:esc(last.q),a:esc(g)}):tt('reparler de cette question : « {q} » La bonne réponse : {a}.',{q:esc(last.q),a:esc(g)});
+ if(!tip)tip=good.length?tt("lui demander d'expliquer « {title} » à quelqu'un de la famille.",{title:esc(good[0].title)}):tt('lui demander de raconter son combat préféré.');
+ if(low)href=low.c==='lecture'?'#lecture/exercice':low.id?cdRoute(low.c,low.id):'';
+ const line=(ic,h,t)=>`<li><span class="bic">${ic}</span><span><b>${h}</b> ${t}</span></li>`;
+ return `<section class="pbilan"><ul>${line('📅',tt("Ce qui a été fait :"),did)}${line('🏆',tt('Ce qui est compris :'),knows)}${line('🌙',tt('Ce soir, ensemble :'),tip)}</ul>${href?`<button class="btn" data-bilan="${href}">▶ ${tt("Faire l'exercice « {title} »",{title:esc(low.title)})}</button>`:''}</section>`.replace(/« /g,'«\u00a0').replace(/ (»|\?|:|min\b)/g,'\u00a0$1')}
+function bilanWire(){view().querySelectorAll('[data-bilan]').forEach(b=>b.onclick=()=>{const h=b.dataset.bilan;pgateClose();hush();go(h)})}
 // CON-74: « Sa classe », the parents open the next class here (the questions then go on into it)
 function classSetting(){const g=gradeNow(),G=[['CP',tt('CP')],['CE1',tt('CE1')],['CE2',tt('CE2')]];
  return `<label class="pspeed pclass"><span>🎒 ${tt('Sa classe')}<small>${tt("Les questions s'arrêtent à la fin de cette classe : les monstres suivants font réviser, avec leurs cadeaux. Choisissez la classe suivante quand elle y passe.")}</small></span>
