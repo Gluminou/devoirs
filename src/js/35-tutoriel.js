@@ -23,7 +23,7 @@ function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
  const a=$('arena');if(a){a.classList.add('tutoarena');const fn=a.querySelector('.fname');if(fn)fn.textContent=tt('Pépin');const im=a.querySelector('#mon image');if(im)im.setAttribute('href','art/mon/tuto.webp?v=4.136');const f=a.querySelector('.foe');if(f)f.insertAdjacentHTML('beforeend',`<div class="tuegg" aria-hidden="true">${eggSVG('')}</div>`)}
  hpPaint(); // JEU-81
  track('tuto',{e:'debut'});
- const draw=()=>{if(unwire)unwire();unwire=null;typed='';locked=false;const q=qs[i];
+ const draw=()=>{if(unwire)unwire();unwire=null;typed='';locked=false;const q=qs[i];battle.tutoq=q; // PAR-46: what the hand shows
   const kp=q.choices?null:keypad(d=>{if(locked||typed.length>=3)return;typed+=d;$('ans').textContent=typed},()=>{if(locked)return;typed=typed.slice(0,-1);$('ans').textContent=typed||' '},()=>answer(typed));
   view().innerHTML=`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':j<i?' ok':''}"></span>`).join('')}</div>
    <div class="tutip">${guideHTML(q.tip,'point')}</div>

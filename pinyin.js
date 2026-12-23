@@ -1925,6 +1925,7 @@ window.PINYIN={
 "故事宝箱":"gù shì bǎo xiāng",
 "故事灯笼":"gù shì dēng lóng",
 "教室":"jiào shì",
+"教教我":"jiào jiào wǒ",
 "数":"shù",
 "数一数":"shǔ yi shǔ",
 "数一数图画":"shǔ yi shǔ tú huà",

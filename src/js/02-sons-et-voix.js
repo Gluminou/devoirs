@@ -92,7 +92,14 @@ const hanSay=(t,lang)=>typeof t!=='string'||/^zh/i.test(lang||'')||!/[\u3400-\u9
 function speak(text,lang,rate=.8,voice){
  if(VOX_WAIT&&!voice&&voxOn()){hush();const n=speakN;return Promise.race([VOX_WAIT,new Promise(r=>setTimeout(r,4000))]).then(()=>n===speakN?speak0(text,lang,rate,voice):false)}
  return speak0(text,lang,rate,voice)}
-function speak0(text,lang,rate=.8,voice){hush();text=hanSay(text,lang);const t=sayable(text);window.__lastSpoken=plain(text);
+// PAR-46: the loudspeaker being read moves while the voice speaks: the one just touched, else the question's own
+let spkEl=null,spkTap=[0,null];
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button');if(b)spkTap=[Date.now(),b]},true);
+function spkOn(p){if(spkEl)spkEl.classList.remove('speaking');const b=Date.now()-spkTap[0]<250&&spkTap[1],main=['qsay','lqsay','lhear','hear','lsay'].map(i=>$(i)).find(x=>x&&x.offsetParent);
+ const el=spkEl=b&&b.isConnected&&b.matches('#qsay,#lqsay,#lhear,#hear,#lsay,.gh,.pickhear,[data-say],[data-hear]')?b:main||null;if(!el)return p;el.classList.add('speaking');
+ const off=()=>{el.classList.remove('speaking');if(spkEl===el)spkEl=null};p.then(off,off);return p}
+function speak0(text,lang,rate=.8,voice){return spkOn(speak1(text,lang,rate,voice))}
+function speak1(text,lang,rate=.8,voice){hush();text=hanSay(text,lang);const t=sayable(text);window.__lastSpoken=plain(text);
  if(!voice&&VA&&t&&voxHas(t,lang))return voxPlay(t,lang,rate).then(ok=>ok===null?devSpeak(text,lang,rate):ok);
  return devSpeak(text,lang,rate,voice)}
 function devSpeak(text,lang,rate=.8,voice){return new Promise(res=>{

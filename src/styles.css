@@ -1517,6 +1517,13 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fsbtns{justify-content:center;flex-wrap:wrap}
 .fsg.bye{padding:10px 0}
 /* PAR-29: the three advised subjects of the first fight, then « Toutes les matières » */
+/* PAR-46: the hand that shows the gesture, « Montre-moi » beside the dots, the loudspeaker that moves while it speaks */
+#geste{position:fixed;left:0;top:0;width:58px;height:68px;z-index:80;pointer-events:none;transition:transform .5s ease-in-out,opacity .3s;filter:drop-shadow(0 4px 5px rgba(0,0,0,.3))}#geste svg{width:100%;height:100%;transform-origin:45% 10%}#geste.tap svg{animation:gtap .45s ease-in-out}#geste.out{opacity:0}
+#geste.tap:before{content:'';position:absolute;left:0;top:-14px;width:46px;height:46px;border-radius:50%;border:4px solid #F5C542;animation:gring .45s ease-out both}
+@keyframes gtap{50%{transform:scale(.82)}}@keyframes gring{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
+.dots{position:relative}.showme{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:6px;min-height:44px;border:2px solid var(--line);border-radius:99px;background:var(--paper);color:var(--ink);font:inherit;font-size:15px;font-weight:800;padding:3px 14px 3px 8px;cursor:pointer}.showme svg{width:24px;height:28px}
+@media(max-width:600px){.showme{padding:3px 8px}.showme span{display:none}}
+.speaking .ico,.speaking>img{animation:spk .6s ease-in-out infinite}@keyframes spk{50%{transform:scale(1.18)}}
 /* PAR-47: each tile with its loudspeaker, in its top right corner */
 .pickcell{position:relative;display:grid;grid-template-columns:minmax(0,1fr);min-width:0}.pickhear{position:absolute;top:10px;right:10px;width:56px;height:56px;border:0;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:26px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.18)}.pickhear .ico{width:32px;height:32px}.pickhear:active{transform:translateY(2px);box-shadow:none}.pickhear.on{box-shadow:0 0 0 4px #F5C542}
 @media(max-width:600px){.pickhear{width:46px;height:46px;top:7px;right:7px}.pickhear .ico{width:27px;height:27px}}
