@@ -256,7 +256,7 @@ function guideTip(text,target,pose='point',say){const old=$('ftip');if(old)old.r
 // PAR-40 (Glums 23/12): redo = the same fight done again, opened by a parent from « Suivi ». Left before the end, nothing
 // changes. Finished: a new starting level, the victories (so the presents) kept in place.w, the monsters already beaten in
 // place.b, as [first, after the last] ranges.
-function trialIntro(cat,lang,redo){arenaStop();battle=null;header(CATS[cat].name,'#');companion(cat);
+function trialIntro(cat,lang,redo){arenaStop();battle=null;header(CATS[cat].name,'#');companion(cat);if(redo){pgateClose();$('parbtn').hidden=true} // the device goes to the child (PAR-48)
  const t=redo?G_SAY.redo:trialSay(cat,lang);
  view().innerHTML=`<div class="fcard trial">${guideHTML(t,'think')}<div class="mascot m-wave fme">${avatarSVG(cat)}</div><div class="row"><button class="btn main big" id="tgo">⚔️ ${tt("C'est parti !")}</button></div></div>`;
  document.body.classList.add('nocorner');guideWire(view());setTimeout(()=>gSpeak(t),G_IN);

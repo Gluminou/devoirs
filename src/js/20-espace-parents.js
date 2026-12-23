@@ -207,6 +207,13 @@ function pgateAsk(then,cancel){
   const f=box.querySelector('.pgcard');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');i.value='';i.focus();
   box.querySelector('.pgmsg').textContent=Date.now()<pgateWait?tt('Trop d\'essais. Réessaie dans une minute.'):tt('Cette page est réservée aux adultes.')};
  box.querySelector('input').focus()}
+// PAR-48 (Glums 23/12): « Rendre l'appareil à l'enfant » closes the gate at once, without waiting for the 15 minutes, and
+// goes back to the home page. A button first in the Espace parents, and in the title line of the parents' pages.
+function pgateClose(){try{sessionStorage.removeItem(PGATE_K)}catch(e){}pgateBad=0;store.set(SUIVI_K(),false)}
+function handBack(){pgateClose();hush();sfx('pop');const d=$('suivihome');if(d){d.open=false;d.hidden=true}HOMEKEEP={};
+ if(location.hash&&location.hash!=='#')go('#');else home();scrollTo(0,0)}
+function handBtn(){const a=location.hash.slice(1).split('/')[0],pb=$('parbtn');if(!pb||!PARENT_PAGES.includes(a)||!pgateOk())return;
+ pb.hidden=false;pb.classList.add('hand');pb.innerHTML=`👋<span>${tt("Rendre à l'enfant")}</span>`;icoify(pb);pb.setAttribute('aria-label',tt("Rendre l'appareil à l'enfant"));pb.onclick=handBack}
 // the Espace parents on the home page: its button, on the title's line (backlog JEU-23), opens it under the game after
 // the gate and goes down to it; closed, it takes no room at all. The state is wired by home().
 function parentsOpen(){pgateAsk(()=>{const d=$('suivihome');if(!d)return;d.hidden=false;d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})})}

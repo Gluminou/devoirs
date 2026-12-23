@@ -56,7 +56,7 @@ function parentsPanel(){const d0=new Date();d0.setDate(d0.getDate()-6);const fro
    return `<div class="prow pw">${subj(x.cat,x.lang)}<span class="pwd"><span>${esc(monsterName(x.c.L,x.cat,x.lang))}</span><small>${v.n>1?tt('{ok} / {n} exercices :',v):tt('{ok} / {n} exercice :',v)} ${x.c.ex.map(e=>esc(cdLabel(x.cat,e.id)[1])+(e.ok?' ✓':'')).join(', ')}</small></span><button class="btn" data-wake="${esc(cdKey(x.cat,x.lang))}">⏰ ${tt('Réveiller')}</button></div>`}).join('')}</div>`:''})(),
   (()=>{const l=runAll();return l.length?`<div class="cdpar"><p class="psub">⚔️ ${tt('Tests quittés avant la fin (ils reprennent là où elle les a laissés)')}</p>${l.map(x=>{const r=x.r,left=(r.p||0)+1,v={i:r.i,n:r.qs.length,ok:r.ok};
    return `<button class="prow pw" data-go="#suivi/${x.cat}${x.lang?'/'+x.lang:''}">${subj(x.cat,x.lang)}<span class="pwd"><span>${tt('niveau {L}',{L:r.L})} · ${pl(r.i,tt('{i} question sur {n}',v),tt('{i} questions sur {n}',v))}, ${r.ok>1?tt('{ok} justes',v):tt('{ok} juste',v)}</span><small>${tt('commencé {when}',{when:esc(whenText(r.d))})} · ${left>1?tt('quitté {k} fois',{k:left}):tt('quitté 1 fois')}</small></span><span></span></button>`}).join('')}</div>`:''})()].join('');
- return `${typeof firstRecap==='function'?firstRecap():''}<p class="psec">${tt('Ces 7 derniers jours')}</p>${week}${weekDigest(cats,from,T)}
+ return `<div class="pbtns one phand"><button class="btn" id="handback">👋 ${tt("Rendre l'appareil à l'enfant")}</button></div>${typeof firstRecap==='function'?firstRecap():''}<p class="psec">${tt('Ces 7 derniers jours')}</p>${week}${weekDigest(cats,from,T)}
   <div class="psech"><p class="psec">${tt('Niveau par matière')}</p>${(()=>{const by=store.get('devoirs-local.psort','lvl');return `<div class="psort">${['lvl','cat'].map(k=>`<button class="chip" data-psort="${k}" aria-pressed="${(by==='lvl')===(k==='lvl')}">${k==='lvl'?tt('Niveau le plus haut'):tt('Par matière')}</button>`).join('')}</div>`})()}</div>
   ${(()=>{const by=store.get('devoirs-local.psort','lvl'),rows=Object.keys(CATS).filter(isShown).flatMap(c=>catLangs(c).map(l=>({c,l,L:level(c,l)})));
    // Glums (20 Dec 2026): highest level first by default; « Par matière » gives back the order of the tiles
@@ -139,6 +139,7 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  seanceWire();classWire(); // PAR-05, CON-74
  famWire(); // PAR-02
  {const r=$('vspd'),say=()=>speak(tt('Bonjour ! Voici la vitesse de la voix.'),UI_VOICE,.9);if(r){r.onchange=()=>{store.set(VSPD_K,Math.round(+r.value*10)/10);say()};$('vspdt').onclick=say}} // SON-07
+ {const b=$('handback');if(b)b.onclick=handBack} // PAR-48
  const d=$('suivihome');
  // PAR-04: an adult opens it (it reopens by itself only within the 15 minutes of an answered gate)
  if(d)d.addEventListener('toggle',()=>{store.set(SUIVI_K(),d.open);if(!d.open){d.hidden=true;scrollTo({top:0,behavior:'smooth'})}});
@@ -146,7 +147,7 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
 let HOMEKEEP={};
 // what home() does each time, the page being new or kept: the Parents button of the title line, the first launch,
 // then what she won and has not seen yet, and the guided tour
-function homeTail(){const pb=$('parbtn');pb.hidden=false;pb.innerHTML=`${ico('parents')}<span>${tt('Parents')}</span>`;pb.setAttribute('aria-label',tt('Espace parents'));pb.onclick=parentsOpen;chronoPlace();
+function homeTail(){const pb=$('parbtn');pb.hidden=false;pb.classList.remove('hand');pb.innerHTML=`${ico('parents')}<span>${tt('Parents')}</span>`;pb.setAttribute('aria-label',tt('Espace parents'));pb.onclick=parentsOpen;chronoPlace();
  if(ftueNeeded()){ftueOpen();return}
  setTimeout(()=>{if(location.hash!==''&&location.hash!=='#')return;pendingReveals();homeTourMaybe()},700)}
 // TEC-29 (app-common updates.js): the floating « Mettre à jour » bar shows only on the home page, never over a question

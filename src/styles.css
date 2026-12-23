@@ -1320,6 +1320,8 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 /* JEU-64: the time spent today is the twin of « Parents » on the home page: same line, same height, same writing */
 .parbtn,#chrono.inl{position:relative;z-index:2;display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:99px;min-height:44px;padding:4px 14px 4px 10px;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
 .parbtn .ico{width:26px;height:26px}
+/* PAR-48: on a phone, the parents' pages keep the title and this button; the child's timer waits */
+@media(max-width:600px){.top:has(.parbtn.hand:not([hidden])) #chrono.inl{display:none}.top:has(.parbtn.hand:not([hidden])) .parbtn{font-size:13px;padding:4px 10px 4px 7px}}
 #chrono.inl{inset:auto;cursor:default;white-space:nowrap;box-shadow:none;opacity:1}#chrono.inl .ico{width:26px;height:26px}
 @media(max-width:600px){.top:has(#chrono.inl){gap:6px}.top:has(#chrono.inl) .parbtn,#chrono.inl{font-size:13px;padding:4px 9px 4px 7px;gap:4px}.top:has(#chrono.inl) .ico{width:22px;height:22px}}
 @media (min-width:601px){.hpage:not(.hp3){display:grid}.hpage .tiles.acts{grid-auto-rows:minmax(80px,1fr)}
