@@ -6422,6 +6422,9 @@ let HOMEKEEP={};
 function homeTail(){const pb=$('parbtn');pb.hidden=false;pb.innerHTML=`${ico('parents')}<span>${tt('Parents')}</span>`;pb.setAttribute('aria-label',tt('Espace parents'));pb.onclick=parentsOpen;chronoPlace();
  if(ftueNeeded()){ftueOpen();return}
  setTimeout(()=>{if(location.hash!==''&&location.hash!=='#')return;pendingReveals();homeTourMaybe()},700)}
+// TEC-29 (app-common updates.js): the floating « Mettre à jour » bar shows only on the home page, never over a question
+// or a game; the footer keeps its button. Re-checked by updates.js at every change of screen.
+window.APP_UPDATE_BAR_OK=function(){const h=location.hash;return h===''||h==='#'};
 /* ---------- parents: detailed, school-like results ---------- */
 // Skills of the French programme (cycle 2, 2025) and what the questions of each theme practise.
 const MCOMP=[
