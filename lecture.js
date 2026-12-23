@@ -409,13 +409,13 @@ Ce ma·tin, Zo·é ne trou·v[e] plu[s] son cha[t] Pi·rou·e·tt[e]. El·l[e] c
 ? Qui est Pirouette ? | le cha[t] de Zo·é | la sœur de Zo·é | le voi·sin | u·ne pou·pé[e]
 ? Pourquoi Pirouette se cachait-elle ? | el·l[e] a·vai[t] des cha·ton[s] | el·l[e] a·vai[t] peur | el·l[e] a·vai[t] froi[d] | el·l[e] jou·ai[t]
 ?? Quelle phrase dit d'où vient le bruit ? | 8
-? Dans « Il n'a pas vu le chat », « il », c'est qui ? | Paul | Zo·é | Pi·rou·e·tt[e] | un cha·ton
+? Dans « Il n'a pas vu le chat », « il », c'est qui ? | Paul | Zo·é | Pi·rou·e·tt[e] | un cha·ton | #5
 ## Du tê·tar[d] à la gre·nouill[e]
 La gre·nouill[e] vi[t] prè[s] des ma·r[es]. Au prin·tem[ps], el·l[e] pon[d] des œu[fs] dans l'eau. Des œu[fs] sor·t[ent] des tê·tar[ds]. Un tê·tar[d] a u·ne gro·ss[e] tê·t[e] et u·ne lon·gu[e] queu[e]. Il res·pi·r[e] dans l'eau, com·m[e] un poi·sson. Peu à peu, il lui pou·ss[e] des pa·tt[es]. Sa queu[e] de·vien[t] de plu[s] en plu[s] pe·ti·t[e]. A·prè[s] troi[s] moi[s], le tê·tar[d] est de·ve·nu u·ne pe·ti·t[e] gre·nouill[e]. El·l[e] peu[t] sor·tir de l'eau et sau·ter dans l'her·b[e].
 ? Où la grenouille pond-elle ses œufs ? | dans l'eau | dans un ni[d] | sous la te·rr[e] | dans un ar·br[e]
-? Comment s'appelle le bébé de la grenouille ? | tê·tar[d] | pou·ssin | cha·ton | ca·ne·ton
+? Comment s'appelle le bébé de la grenouille ? | tê·tar[d] | pou·ssin | cha·ton | ca·ne·ton | #3
 ?? Quelle phrase dit comment le têtard respire ? | 5
-? Que perd le têtard en grandissant ? | sa queu[e] | ses pa·tt[es] | sa tê·t[e] | ses yeu[x]
+? Que perd le têtard en grandissant ? | sa queu[e] | ses pa·tt[es] | sa tê·t[e] | ses yeu[x] | #7
 ## La let·tr[e] de Ju·l[es]
 Cher Pa·pi, je sui[s] en cla·ss[e] de mer a·vec mon é·col[e]. I·ci, il fai[t] beau et le ven[t] sou·ffl[e] for[t]. Hi·er, nou[s] a·von[s] pê·ché des cra·b[es] dans les ro·cher[s]. J'en ai a·ttra·pé qua·tr[e] ! Nou[s] les a·von[s] re·mi[s] dans l'eau. Ce ma·tin, nou[s] a·von[s] fai[t] du char à voi·l[e] sur la pla·g[e]. J'ai eu un peu peur, mai[s] c'é·tai[t] su·per. Je ren·tr[e] sa·me·di. Gro[s] bi·sou[s], Ju·l[es].
 ? À qui Jules écrit-il ? | à Pa·pi | à Ma·man | à son a·mi | à la maî·tre·ss[e]
@@ -513,7 +513,7 @@ Pa·pa a u·ne ten·t[e]. Il la plan·t[e] dans le pré. La nui[t], Lo·la en·t
 ? Qu'est-ce que le ballon fait à la fin ? | Il é·cla·t[e]. | Il vol[e]. | Il roul[e]. | Il dor[t].
 ## Le la·pin a faim
 Le la·pin a faim. Il trou·v[e] du pain sous le sa·pin. Un pou·ssin ar·ri·v[e]. Le pou·ssin a faim. Le la·pin don·n[e] un bout de pain à son a·mi le pou·ssin.
-? Qui trouve du pain ? | la·pin | pin·gouin | li·on | ti·gr[e]
+? Qui trouve du pain ? | la·pin | pin·gouin | li·on | ti·gr[e] | #1
 ? Où est le pain ? | sa·pin | train | li[t] | pon[t]
 ? À qui est-ce que le lapin donne du pain ? | pou·ssin | pin·gouin | ca·nar[d] | poul[e]
 ## Le roi et son poi·sson
@@ -625,13 +625,14 @@ const FR_TEXTS=FR_TEXTS_SRC.split(/^## /m).filter(Boolean).map(b=>{const L=b.tri
  // sentence n of the text (from 1) that answers; nothing to read in the choices, the text is the choice
  const qs=L.filter(l=>l.startsWith('? ')||l.startsWith('?? ')).map(l=>{if(l.startsWith('?? ')){const [q,n]=l.slice(3).split(' | ').map(x=>x.trim());
    return{q,a:[],pic:false,fix:+n-1,find:true}}
-  const [q,...a]=l.slice(2).split(' | ').map(x=>x.trim());const pic=a.every(wordOf);
+  // CON-84: a last « | #n » names the sentence that proves the answer (as in English) when the words alone point to another one
+  let [q,...a]=l.slice(2).split(' | ').map(x=>x.trim());const at=/^#\d+$/.test(a[a.length-1])?+a.pop().slice(1)-1:-1,pic=a.every(wordOf);
   // the sentence that holds the right answer: the one with the most of its words (-1 if none, then the answer is said)
   // (the words of the question count less: they say where to look, the answer says what to find)
   const want=pic?[plainW(a[0]).toLowerCase()]:cw(a[0]),asked=cw(q);let fix=-1,best=0;
   s.forEach((x,n)=>{const sw=cw(x.p),c=hits(want,sw)+.4*hits(asked,sw);if(c>best){best=c;fix=n}});
   // « Ce texte, c'est… » (a recipe, a letter) is about the whole text: no sentence lights up
-  if(/^Ce texte/.test(q))fix=-1;
+  if(/^Ce texte/.test(q))fix=-1;if(at>=0)fix=at;
   return{q,a,pic,fix}});
  const k=Math.max(frSentStep(title),...s.map(x=>frSentStep(x.w.map(t=>t.t).join(' '))),
   ...qs.flatMap(Q=>Q.pic?[]:Q.a.map(frSentStep)));
@@ -1463,7 +1464,7 @@ GQ.phrases={first:(pk,k)=>pk===FR&&k>=4,make(pk,k){const out=[];if(pk!==FR)retur
   x.w.forEach(t=>{const m=String(t.t).replace(/[.!?,;:]/g,'').match(/\[([a-z]+)\]$/);if(m&&m[1]!=='e'){const p=plainW(t.t).replace(/[.!?,;:]/g,'');traps.push(p.slice(0,-m[1].length))}});
   const tr=[...new Set(shuffle(traps))].filter(t=>t&&!ws.includes(t)).slice(0,2);
   if(tr.length)out.push({key:'dt:'+x.p,Q:'Écoute la phrase, puis écris-la avec les étiquettes.',say,stem:EAR,
-   tiles:1,again:0,w:ws.map(t=>({t})),o:shuffle([...ws,...tr].map(t=>({x:{t}}))),opts:[],r:-1,fix:{h:esc(ws.join(' ')+'.'),say},fresh});
+   tiles:1,again:0,dot:1,w:ws.map(t=>({t})),o:shuffle([...ws,...tr,'.'].map(t=>({x:{t}}))),opts:[],r:-1,fix:{h:esc(ws.join(' ')+'.'),say},fresh});
   // 2. where the spaces go (read, and heard)
   if(ws.length>=3){const glued=ws.join(''),v=new Set(),j=1+Math.floor(Math.random()*(ws.length-1));
    v.add([...ws.slice(0,j-1),ws[j-1]+ws[j],...ws.slice(j+1)].join(' '));
@@ -1491,7 +1492,7 @@ GQ.phrases={first:(pk,k)=>pk===FR&&k>=4,make(pk,k){const out=[];if(pk!==FR)retur
   const {opts,r}=gOpts(right,[`Les ${a}s ${v}.`,`Les ${a} ${vs}.`,`${le} ${a}s ${vs}.`]);
   out.push({key:'tr:'+a,Q:`Écris la phrase au pluriel : il y a plusieurs ${a}s.`,say:'',stem:`<div class="lsent">${esc(from)}</div>`,
    opts:opts.map(t=>({h:esc(t),t})),r,fix:{h:`${esc(from)} → <b>${esc(right)}</b>`,say:right},fresh:k===14})});
- return shuffle(out)},sayAll:()=>['Écoute la phrase, puis écris-la avec les étiquettes.','Où vont les espaces ? Touche la phrase bien écrite.','Continue la liste comme le modèle.','Bravo, tu as corrigé ton erreur !']};
+ return shuffle(out)},sayAll:()=>['Écoute la phrase, puis écris-la avec les étiquettes.','Où vont les espaces ? Touche la phrase bien écrite.','Continue la liste comme le modèle.','Bravo, tu as corrigé ton erreur !','Tes mots sont justes ! Mets le point à la fin.']};
 // vocabulary (CON-60): opposites, words that mean nearly the same, everyday words, alphabetical order, a word with
 // two meanings (pictures), sayings
 const VOC2={contraire:`grand petit|chaud froid|jour nuit|ouvert fermé|plein vide|gentil méchant|rapide lent|haut bas|propre sale|lourd léger|mouillé sec|long court|dur mou|fort faible|triste joyeux|vieux jeune|monter descendre|entrer sortir|rire pleurer|allumer éteindre|gagner perdre|devant derrière|dedans dehors|avant après|toujours jamais|beaucoup peu|premier dernier|clair sombre`,
@@ -1607,6 +1608,18 @@ function spellQ(pk,t,order){const L=[...pk.plain(t.w).toLowerCase()],w=L.map(c=>
  if(order)return{t,w,o:order.map(c=>({x:{t:c},i:-1}))};
  const near=[...new Set(L.flatMap(c=>[...(LOOK[c]||'')]))].filter(c=>!L.includes(c)),extra=shuffle(near).slice(0,L.length<=4?2:3);
  return{t,w,o:shuffle([...L,...extra]).map(c=>({x:{t:c},i:-1}))}}
+// CON-84: the words of the sentence that give the answer (their places in it), lit up after her answer. The content words
+// of the right answer, and the little words of the answer right next to them (« dans une ruche », not « ruche »). None
+// when the text says it in other words (fewer than half of them found): the whole sentence lights up, as before.
+const LITTLE_EN=new Set(['the','an','in','on','at','to','of','it','is','he','she','they','his','her','and','with','for','are','was','by','its','their']);
+function clue(T,Q){const S=Q.fix>=0&&!Q.find?T.s[Q.fix]:null;if(!S)return[];const right=Q.a[0],ws=t=>plainW(t).toLowerCase().replace(/[«».!?,:;]/g,' ').split(/[\s'’-]+/).filter(Boolean);
+ const all=ws(right),want=cw(right).filter(w=>!LITTLE_EN.has(w)),toks=S.w.map(t=>ws(t.t)),
+  // the same word in another form: chat, chats; soufflé, souffle; cachent, cacher
+  flat=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,''),near=(x,y)=>{const a=flat(x),b=flat(y);let n=0;while(n<a.length&&a[n]===b[n])n++;const u=a.length-n,v=b.length-n;return n>=(u&&v?4:u||v?3:1)&&u<=(v?3:2)&&v<=(u?3:2)};
+ if(!want.length)return[];const on=toks.map(t=>t.some(x=>want.some(w=>near(x,w))));
+ if(want.filter(w=>toks.some(t=>t.some(x=>near(x,w)))).length*2<want.length)return[];
+ const add=(n,d)=>{for(let j=n+d;j>=0&&j<toks.length&&!on[j]&&toks[j].length&&toks[j].every(x=>all.includes(x));j+=d)on[j]=true};
+ on.map((x,n)=>x?n:-1).filter(n=>n>=0).forEach(n=>{add(n,-1);add(n,1)});return on.map((x,n)=>x?n:-1).filter(n=>n>=0)}
 // One question on a text: its answers in a shuffled order (or the order of a Test being resumed)
 function textQ(t,qi,order){const Q=t.qs[qi];if(Q.find)return{tx:t,qi,Q,opts:t.s.map((_,n)=>String(n)),right:String(Q.fix)};
  return{tx:t,qi,Q,opts:order?order.map(i=>Q.a[i]):shuffle([...Q.a]),right:Q.a[0]}}
@@ -1641,6 +1654,8 @@ const CSS=`.gbox{display:inline-flex;gap:6px}.gbox i{width:34px;height:34px;bord
 .ltile .lstp{display:block;font-size:17px;line-height:1.25;white-space:normal;text-align:left;max-width:320px}.lbank .ltile .lwi,.lline .ltile .lwi{width:56px;height:56px;vertical-align:middle}
 .ltext.lfind button.lts{display:inline;font:inherit;color:inherit;text-align:left;line-height:inherit;border:0;border-radius:8px;padding:1px 3px;margin:1px 0;cursor:pointer;background:color-mix(in srgb,var(--accent) 9%,transparent);box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--accent) 45%,transparent);-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .ltext.lfind button.lts.ok{background:color-mix(in srgb,var(--ok) 30%,transparent)}.ltext.lfind button.lts.no{background:color-mix(in srgb,var(--bad) 28%,transparent)}.lhint{text-align:center;color:var(--muted);margin:6px 0 0}
+.say.ldot{display:block;font-size:20px;font-weight:700;text-align:center;border-radius:12px;padding:6px 10px;margin:8px 0;background:color-mix(in srgb,var(--ok) 18%,transparent)}.ltile.lcall{animation:lcall 1s ease-in-out 3;box-shadow:0 0 0 4px #FFE08A}@keyframes lcall{50%{transform:scale(1.18)}}
+.ltext .ltk{border-radius:7px;transition:background .3s}.ltext .ltk.lclue{background:#FFE08A;color:#3A2E05;box-shadow:0 0 0 3px #FFE08A}
 .ltext .lts.lhl{background:color-mix(in srgb,var(--ok) 24%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 24%,transparent)}
 .lq{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:clamp(20px,4.4vw,28px);text-align:center;margin:4px auto 12px;max-width:900px}
 .lbig.lsm{font-size:clamp(70px,18vw,110px);margin:0 0 6px}.lspell .ltile{min-width:56px;font-size:clamp(28px,7vw,40px);text-transform:none}.lline.lspell{gap:6px}
@@ -1682,12 +1697,14 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
  const plainOf=toks=>sayOf(pk,toks);
  const exOfQ=q=>EX.find(e=>e.id===q.id),said=new Set();
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
- const top=q=>`${dots()}<div class="lconsigne"><span>${esc(exOfQ(q).say())}</span><button class="btn" id="lsay" aria-label="${esc(tt('Réécouter la consigne'))}">🔊</button></div>`;
+ // CON-84: in an exercise, the first word of Lecture éclair stays as long as she wants; the next ones hide
+ const calm=q=>!!q.flash&&!test&&i===0,sayQ=q=>calm(q)?tt('Lis le mot dans ta tête, puis touche la bonne image.'):exOfQ(q).say();
+ const top=q=>`${dots()}<div class="lconsigne"><span>${esc(sayQ(q))}</span><button class="btn" id="lsay" aria-label="${esc(tt('Réécouter la consigne'))}">🔊</button></div>`;
  const draw=()=>{locked=false;const q=qs[i],id=q.id;let h='';
   if(q.g&&q.tiles)h=`${q.stem||''}<div class="lq"><span>${esc(q.Q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button></div>
    <div class="lline" id="lline"></div><div class="lbank">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}">${o.x.h||esc(o.x.t)}</button>`).join('')}</div>
    <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${tt('Retirer le dernier mot')}</button><button class="btn main big" id="lok" disabled>${tt('Valider ✓')}</button></div>`;
-  else if(q.g)h=`${q.stem||''}<div class="lq"><span>${esc(q.Q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button>${q.flash?`<button class="btn" id="lagain" aria-label="${esc(tt('Revoir le mot'))}">👁️${test?` <b class="lleft">2</b>`:''}</button>`:''}</div>`+(q.opts.every(o=>o.pic)
+  else if(q.g)h=`${q.stem||''}<div class="lq"><span>${esc(calm(q)?tt('Prends ton temps pour ce mot. Les suivants vont disparaître !'):q.Q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button>${q.flash&&!calm(q)?`<button class="btn" id="lagain" aria-label="${esc(tt('Revoir le mot'))}">👁️${test?` <b class="lleft">2</b>`:''}</button>`:''}</div>`+(q.opts.every(o=>o.pic)
    ?`<div class="lpics${q.sc?' sc':''}">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${o.h}</button>`).join('')}</div>`
    :`<div class="lwords gq">${q.opts.map((o,j)=>`<button class="gc" data-j="${j}"><span>${o.h}</span></button>`).join('')}</div>`);
   else if(id==='mot-image')h=`<div class="lword">${pk.word(q.t,k)}</div><div class="lpics">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${pe(o.e)}</button>`).join('')}</div>`;
@@ -1699,14 +1716,14 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
    <div class="lline lspell" id="lline"></div><div class="lbank lspell">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}">${esc(o.x.t)}</button>`).join('')}</div>
    <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${tt('Retirer la dernière lettre')}</button><button class="btn main big" id="lok" disabled>${tt('Valider ✓')}</button></div>`;
   else if(id==='texte'){const T=q.tx;
-   h=`<div class="ltext${q.Q.find?' lfind':''}" id="ltext"><p class="lttl">${pk.tok({t:T.title},k)}</p>${T.s.map((x,n)=>q.Q.find?`<button class="lts" data-s="${n}" data-j="${n}">${sent(x.w)}</button>`:`<span class="lts" data-s="${n}">${sent(x.w)}</span>`).join(' ')}</div>
+   h=`<div class="ltext${q.Q.find?' lfind':''}" id="ltext"><p class="lttl">${pk.tok({t:T.title},k)}</p>${T.s.map((x,n)=>q.Q.find?`<button class="lts" data-s="${n}" data-j="${n}">${sent(x.w)}</button>`:`<span class="lts" data-s="${n}">${x.w.map(tk(x.w)).map((h,j)=>`<span class="ltk" data-w="${j}">${h}</span>`).join(pk.sp)}</span>`).join(' ')}</div>
    <div class="lq"><span>${esc(q.Q.q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button></div>`+(q.Q.find?`<p class="lhint">${esc(tt('Touche la phrase du texte qui donne la réponse.'))}</p>`:q.Q.pic
     ?`<div class="lpics tx">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${pe(wordOf(o).e)}</button>`).join('')}</div>`
     :`<div class="lwords tx">${q.opts.map((o,j)=>`<button class="gc" data-j="${j}"><span>${pk.tok({t:o},k)}</span></button>`).join('')}</div>`)}
   else h=`<div class="lline" id="lline"></div><div class="lbank">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}">${tk(q.w)(o.x)}</button>`).join('')}</div>
    <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${tt('Retirer le dernier mot')}</button><button class="btn main big" id="lok" disabled>${tt('Valider ✓')}</button></div>`;
   view().innerHTML=`<div class="${pk.han?'lhan':''}">${top(q)+h}</div><div class="fb" id="fb"></div>`;
-  const say=exOfQ(q).say();$('lsay').onclick=()=>sayUI(say);
+  const say=sayQ(q);$('lsay').onclick=()=>sayUI(say);
   // Glums (21 Dec): each instruction is read aloud once per Test or exercise, the first time its kind of question
   // comes; after that only the 🔊 button reads it again
   // a question on a text is read aloud each time (it checks what she understood, not how she reads the question);
@@ -1716,7 +1733,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   // SON-11: q.say may be a list, said one after the other with a short pause (the sound to find, alone, then the word)
   if(q.g){const sq=()=>!q.say?sayUI(say):Array.isArray(q.say)?q.say.reduce((P,t,n)=>P.then(()=>alive&&qs[i]===q?(n?new Promise(r=>setTimeout(r,t.length<4||q.say[n-1].length<4?600:350)):Promise.resolve()).then(()=>alive&&qs[i]===q&&speak(t,pk.code,.8)):null),Promise.resolve()):speak(q.say,pk.code,.8);
    view().querySelectorAll('[data-lsay]').forEach(b=>b.onclick=()=>speak(b.dataset.lsay,pk.code,.8));$('lqsay').onclick=sq;setTimeout(()=>{if(alive&&qs[i]===q)sq()},250);
-   if(q.flash){const fl=()=>{const w=view().querySelector('.lflash');if(!w)return;w.classList.remove('gone');setTimeout(()=>{if(alive&&qs[i]===q)w.classList.add('gone')},q.flash)};fl();
+   if(q.flash&&!calm(q)){const fl=()=>{const w=view().querySelector('.lflash');if(!w)return;w.classList.remove('gone');setTimeout(()=>{if(alive&&qs[i]===q)w.classList.add('gone')},q.flash)};fl();
     // JEU-51 (Glums 22/12): in a Test the word comes back 2 times at most; the button shows how many are left
     let left=2;$('lagain').onclick=()=>{if(test){if(left<=0)return;left--;const b=$('lagain');b.querySelector('.lleft').textContent=left;if(!left)b.disabled=true}fl()}}}
   else if(id==='texte'||id==='vocab'){const sq=()=>speak(id==='vocab'?q.Q:q.Q.q,pk.code,.8);$('lqsay').onclick=sq;setTimeout(()=>{if(alive&&qs[i]===q)sq()},250)}
@@ -1732,8 +1749,14 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   view().querySelectorAll('.lbank .ltile').forEach(b=>b.onclick=()=>{if(locked)return;const j=+b.dataset.j;if(placed.includes(j))return;placed.push(j);sfx('pop');paint()});
   // Glums (4.70): she checks herself with « Valider », once every word is placed; nothing is judged before
   // (letters: she may leave some tiles, the word is right when its letters are all there, in order, and nothing more)
-  $('lok').onclick=()=>{if(locked||placed.length<need)return;const good=placed.length===q.w.length&&placed.every((j,n)=>q.o[j].x.t===q.w[n].t);line.classList.add(good?'ok':'no');
-   answer(good?1:0,null,good,placed.map(j=>pk.plain(q.o[j].x.t)).join(letters?'':pk.sp))};
+  $('lok').onclick=()=>{if(locked||placed.length<need)return;// CON-84: the full stop is a label too (q.dot). Every word right but no full stop at the end: she is told so, her words
+   // stay in place and she adds it; it is not a mistake
+   const isDot=j=>!!q.dot&&q.o[j].x.t==='.',ws=placed.filter(j=>!isDot(j)),words=ws.length===q.w.length&&ws.every((j,n)=>q.o[j].x.t===q.w[n].t),end=!q.dot||isDot(placed[placed.length-1]);
+   if(words&&!end){const m=tt('Tes mots sont justes ! Mets le point à la fin.');if(!$('ldot'))line.insertAdjacentHTML('afterend',`<div class="say ldot" id="ldot">${esc(m)}</div>`);sayUI(m);
+    if(ws.length<placed.length){placed.splice(0,placed.length,...ws);paint()}
+    view().querySelectorAll('.lbank .ltile').forEach(b=>b.classList.toggle('lcall',isDot(+b.dataset.j)));return}
+   const good=words&&end;if($('ldot'))$('ldot').remove();line.classList.add(good?'ok':'no');
+   answer(good?1:0,null,good,placed.map(j=>pk.plain(q.o[j].x.t)).join(letters?'':pk.sp).replace(/ \./g,'.'))};
   $('lundo').onclick=()=>{if(locked||!placed.length)return;placed.pop();paint()}}
  function answer(j,el,orderOk,orderTxt){if(locked)return;locked=true;const q=qs[i],id=q.id;ms+=Math.min(60000,Date.now()-t0);
   const isOk=n=>q.g?n===q.r:id==='phrase-image'?q.opts[n].ok:id==='texte'?q.opts[n]===q.right:q.opts[n]===q.t;
@@ -1751,13 +1774,15 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   // the screen stayed on the right answer with no way on (Test and exercise alike)
   const toks=q.g?[]:id==='vocab'?q.fx:id==='ordre'?q.w:id==='phrase-image'?q.s:id==='texte'?(fs?fs.w:[{t:q.right}]):[{t:q.t.w,py:q.t.py,k:k}];
   const fixHTML=q.g?q.fix.h:id==='texte'&&q.Q.find?fs.w.map(t=>pk.tok(Object.assign({},t,{k}),k)).join(pk.sp):id==='texte'?(q.Q.pic?pe(wordOf(q.right).e)+' ':'')+pk.tok({t:q.right},k):(id==='vocab'?pe(q.t.e)+' ':'')+toks.map(t=>pk.tok(Object.assign({},t,{k}),k)).join(pk.sp),fixSay=q.g?q.fix.say:plainOf(toks);
-  if(fs&&!right){const el=view().querySelector(`#ltext [data-s="${q.Q.fix}"]`);if(el)el.classList.add('lhl')}
+  // CON-84: right or wrong, the words that gave the answer light up in the text (the whole sentence when it says it in other words)
+  if(fs){const el=view().querySelector(`#ltext [data-s="${q.Q.fix}"]`),on=clue(q.tx,q.Q);if(el){if(!right||!on.length&&!q.Q.find)el.classList.add('lhl');
+   on.forEach(n=>{const w=el.querySelector(`[data-w="${n}"]`);if(w)w.classList.add('lclue')})}}
   if(test){if(right)battleHit();else battleMiss(lang+'|'+id);if(R)runTick(R,i+1,ok,res.map(x=>x?'1':'0').join(''),ms/1000)}
-  if(!right&&typeof logError==='function'&&q.g&&q.again!==2)logError('lecture',exOfQ(q).title(),[].concat(q.say||q.Q).join(' '),q.tiles?orderTxt:q.opts[j].t,q.tiles?q.w.map(t=>t.t).join(' '):q.opts[q.r].t,test);
+  if(!right&&typeof logError==='function'&&q.g&&q.again!==2)logError('lecture',exOfQ(q).title(),[].concat(q.say||q.Q).join(' '),q.tiles?orderTxt:q.opts[j].t,q.tiles?q.w.map(t=>t.t).join(' ')+(q.dot?'.':''):q.opts[q.r].t,test);
   else if(!right&&typeof logError==='function'){const you=byTiles?orderTxt:id==='phrase-image'?'':id==='vocab'?pk.plain(q.opts[j].w):id==='texte'?(q.Q.find?(q.tx.s[j]||{}).p:pk.plain(q.opts[j])):id==='image-mot'?pk.plain(q.opts[j].w):q.opts[j].e;
    logError('lecture',exOfQ(q).title()+(pk!==FR?' · '+pk.code:''),id==='texte'?q.tx.p+' : '+q.Q.q:id==='vocab'?q.Q+' ('+q.opts.map(o=>pk.plain(o.w)).join(', ')+')':id==='image-mot'||id==='ecrire'?q.t.e:id==='mot-image'?pk.plain(q.t.w):fixSay,you,id==='texte'?(q.Q.find?fs.p:pk.plain(q.right)):fixSay,test)}
   if(right){$('fb').innerHTML=`<div class="say ok">${tt('Bravo !')}</div>`;const at=i;
-   setTimeout(()=>{if(alive&&i===at){if(test&&typeof battle!=='undefined'&&battle&&battle.dead)finish();else next()}},byTiles?1500:1100);return}
+   setTimeout(()=>{if(alive&&i===at){if(test&&typeof battle!=='undefined'&&battle&&battle.dead)finish();else next()}},byTiles?1500:fs&&!q.Q.find?2200:1100);return}
   $('fb').innerHTML=`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div><div class="lfix ${pk.han?'lhan':''}">${fixHTML}</div></div><button class="btn main big" id="nx">${i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
   const sayFix=()=>alive?speak(fixSay,pk.code,.8):null;
   if(typeof fixWait==='function')fixWait($('nx'),sayFix);else setTimeout(sayFix,450);$('nx').onclick=next;if(typeof fixCard==='function')fixCard('lecture');else $('fb').scrollIntoView({block:'nearest',behavior:'smooth'})

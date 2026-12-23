@@ -511,6 +511,8 @@ window.I18N={
   "Toucher encore pour vider":"Tap again to clear",
   // reading (lecture.js)
   "Lis le mot, trouve l'image":"Read the word, find the picture",
+  "Prends ton temps pour ce mot. Les suivants vont disparaître !":"Take your time with this word. The next ones will disappear!",
+  "Tes mots sont justes ! Mets le point à la fin.":"Your words are right! Put the full stop at the end.",
   "Lis le mot dans ta tête, puis touche la bonne image.":"Read the word in your head, then tap the right picture.",
   "Regarde l'image, trouve le mot":"Look at the picture, find the word",
   "Regarde l'image et touche le mot qui va avec.":"Look at the picture and tap the word that goes with it.",
@@ -3991,6 +3993,8 @@ window.I18N={
   "la vallée des dinosaures":"恐龙谷",
   "le laboratoire":"实验室",
   "Lis le mot, trouve l'image":"读词语，找图片",
+  "Prends ton temps pour ce mot. Les suivants vont disparaître !":"这个词慢慢看，下一个词会很快消失！",
+  "Tes mots sont justes ! Mets le point à la fin.":"词都对了！在句子最后加上句号。",
   "Lis le mot dans ta tête, puis touche la bonne image.":"在心里读这个词，然后点正确的图片。",
   "Regarde l'image, trouve le mot":"看图片，找词语",
   "Regarde l'image et touche le mot qui va avec.":"看图片，点和它配对的词语。",
