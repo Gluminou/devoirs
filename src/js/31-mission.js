@@ -32,21 +32,21 @@ function missionToday(){if(!misOn()||typeof C==='undefined'||!C)return null;cons
 // the badge on a subject's tile on the home page
 function missionBadge(c){const m=missionToday();if(!m)return '';const i=m.list.findIndex(x=>x.c===c);if(i<0)return '';
  const x=m.list[i],ok=m.done.includes(i),fl=x.l&&LANGS[x.l]?' '+LANGS[x.l].flag:'';
- return `<span class="defi${ok?' ok':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ok?'<path d="M5 12.5 L10 17 L19 7" fill="none" stroke="#2A2340" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>':'<path d="M12 2.5 L14.9 8.6 L21.5 9.4 L16.6 13.9 L17.9 20.5 L12 17.2 L6.1 20.5 L7.4 13.9 L2.5 9.4 L9.1 8.6 Z" fill="#fff" stroke="#2A2340" stroke-width="2" stroke-linejoin="round"/>'}</svg>${ok?tt('Défi réussi'):tt('Défi du jour')}${fl}</span>`}
+ return `<span class="defi${ok?' ok':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ok?'<path d="M5 12.5 L10 17 L19 7" fill="none" stroke="#2A2340" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>':'<path d="M12 2.5 L14.9 8.6 L21.5 9.4 L16.6 13.9 L17.9 20.5 L12 17.2 L6.1 20.5 L7.4 13.9 L2.5 9.4 L9.1 8.6 Z" fill="#fff" stroke="#2A2340" stroke-width="2" stroke-linejoin="round"/>'}</svg>${ok?tt('Défi terminé'):tt('Défi du jour')}${fl}</span>`}
 // an exercise or a Test ended (sessionDone): a challenge of that subject is done, whatever the score
 function missionMark(a,lang){const m=missionToday();if(!m)return;const i=m.list.findIndex((x,k)=>x.c===a&&(!x.l||x.l===lang)&&!m.done.includes(k));if(i<0)return;
  m.done.push(i);const all=m.done.length>=m.list.length;track('defi_fini',{c:a,l:lang,n:m.done.length});
  // the reward is saved at once; the chest opens on the home page
  if(all){const n=misCount();store.set('devoirs.missionstk',n+1);store.set('devoirs.missionshow',n);if((n+1)%misCard()===0)petFeteGive()}
  store.set('devoirs.mission',m);
- window._misMsg={t:Date.now(),h:`<p class="lvlmove up defimsg">${tt('Défi du jour réussi !')} ${ofN(m.done.length,m.list.length)}${all?' · '+tt('Ton tampon t\'attend sur l\'accueil !'):''}</p>`}}
+ window._misMsg={t:Date.now(),h:`<p class="lvlmove up defimsg">${tt('Défi du jour terminé !')} ${ofN(m.done.length,m.list.length)}${all?' · '+tt('Ton tampon t\'attend sur l\'accueil !'):''}</p>`}}
 // JEU-68 (Glums 23/12, « si une matière a un défi du jour je veux voir un bouton Défi du jour entre exercice et test »):
 // the subject's challenge of the day, the first one not done yet (Orthographe: one per language), or null
 function defiFor(cat){const m=missionToday();if(!m)return null;let k=m.list.findIndex((x,i)=>x.c===cat&&!m.done.includes(i));const ok=k<0;if(ok)k=m.list.findIndex(x=>x.c===cat);
  return k<0?null:{l:m.list[k].l||'',ok}}
 // the button on the subject's page, between Exercice and Test: it opens the advised exercise (exercisePage picks it)
 function defiButton(cat){const d=defiFor(cat);if(!d)return '';const fl=d.l&&LANGS[d.l]?'\u00a0<span class="fl">'+LANGS[d.l].flag+'</span>':'';
- if(d.ok)return `<div class="sub defi done"><span class="ic">✅</span><span class="tx"><b>${tt('Défi réussi')}${fl}</b><small>${tt('Bravo ! Un nouveau défi demain.')}</small></span></div>`;
+ if(d.ok)return `<div class="sub defi done"><span class="ic">✅</span><span class="tx"><b>${tt('Défi terminé')}${fl}</b><small>${tt('Bravo ! Un nouveau défi demain.')}</small></span></div>`;
  return `<button class="sub defi" id="defigo" data-l="${d.l}"><span class="ic">⭐</span><span class="tx"><b>${tt('Défi du jour')}${fl}</b><small>${tt('Un exercice choisi pour toi')}</small></span></button>`}
 function defiWire(cat){const b=$('defigo');if(!b)return;b.onclick=()=>{window._defiPick=Date.now();track('defi_bouton',{c:cat,l:b.dataset.l||''});go('#'+cat+'/exercice'+(b.dataset.l?'/'+b.dataset.l:''))}}
 // exercisePage: just after a tap on the button, go straight to the advised exercise: one that wakes a sleeping
@@ -83,9 +83,9 @@ function misVitrine(){const n=misCount(),m=misMedalsWon(),left=misCard()-n%misCa
 // the stamp of the day's mission, on the home page, after the rewards of her victories (pendingReveals)
 function missionChest(){if($('reveal')||(location.hash&&location.hash!=='#'))return;const s=store.get('devoirs.missionshow',-1);if(typeof s!=='number'||s<0)return;
  store.set('devoirs.missionshow',-1);const n=s+1,full=n%misCard()===0;
- const el=document.createElement('div');el.className='reveal k-mission';el.id='reveal';el.style.setProperty('--t','1.6s');el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Défi du jour réussi !'));
+ const el=document.createElement('div');el.className='reveal k-mission';el.id='reveal';el.style.setProperty('--t','1.6s');el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Défi du jour terminé !'));
  el.innerHTML=`<div class="flash"></div><div class="stage mstage">${misCardSVG(n,true)}</div>
-  <div class="rtext"><div class="rtitle">${tt('Défi du jour réussi !')}</div><div class="rname">${full?tt('Dix tampons : une nouvelle médaille !'):tt('Un tampon de plus !')}</div></div>
+  <div class="rtext"><div class="rtitle">${tt('Défi du jour terminé !')}</div><div class="rname">${full?tt('Dix tampons : une nouvelle médaille !'):tt('Un tampon de plus !')}</div></div>
   ${misShowcase(n)}${full?petFeteReveal():''}
   <div class="confetti">${Array.from({length:full?48:20},(_,i)=>`<i style="--x:${(Math.random()*2-1).toFixed(2)};--y:${(Math.random()*-1-.3).toFixed(2)};--r:${Math.round(Math.random()*720)}deg;--d:${(1.7+i%5*.06).toFixed(2)}s;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316'][i%5]}"></i>`).join('')}</div>
   <div class="rbtns"><button class="btn main big" id="rok">${tt('Super !')}</button></div>`;

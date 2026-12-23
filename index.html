@@ -1278,6 +1278,14 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .reveal .mrlv .mrk{opacity:.6}.reveal .mrlv .mlock{width:16px;height:16px}
 .reveal.k-mini .rbtns{animation-delay:calc(var(--c) + 1.3s + var(--n,4) * .22s)}
 @media (prefers-reduced-motion:reduce){.reveal .mport i,.reveal .prize.minip .minipic,.reveal .mspk i{animation:none}.reveal .mrlv .mrn{animation-duration:.01s}}
+/* JEU-74: more air between the parts of every reward reveal (prize, title, name, level row, character, buttons),
+   following the screen height; short screens stay tight */
+.reveal{gap:clamp(20px,4.5vh,48px)}
+.reveal .rtext{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.6vh,16px)}
+.reveal .mrlv{margin-top:clamp(18px,3vh,30px)}
+.reveal .rbtns{margin-top:clamp(6px,2vh,20px)}
+@media (max-height:620px){.reveal{gap:12px}.reveal .rtext{gap:6px}.reveal .mrlv{margin-top:10px}.reveal .rbtns{margin-top:4px}}
+@media (max-height:480px){.reveal{gap:4px}.reveal .rtext{gap:2px}.reveal .mrlv{margin-top:6px}.reveal .rbtns{margin-top:0}}
 .minipic{font-size:clamp(90px,26vw,150px);line-height:1}.minipic .mart{width:clamp(110px,30vw,170px);height:clamp(110px,30vw,170px)}
 .gbpic .minipic{font-size:clamp(56px,14vw,84px)}.gbpic .minipic .mart{width:clamp(64px,16vw,96px);height:clamp(64px,16vw,96px)}
 /* Backlog JEU-16 (Glums' choice E, 2026-12-21): the home page. Her character big and still in the middle, two tabs,
@@ -1587,6 +1595,26 @@ html.cataon{overflow:hidden}
  .hpage .tiles.coll:has(>.tile:nth-child(9)) .tile{padding:4px 8px}}
 @media (orientation:landscape) and (min-width:900px){.hpage .tiles.coll:has(>.tile:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:600px){.hp3 .tiles.coll:has(>.tile:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}.hp3 .tiles.coll:has(>.tile:nth-child(9)) .tile{padding:8px 8px}}
+/* JEU-78: a mini-game waits for « Jouer ! »: the game is dimmed and cannot be touched, the clock bar is full */
+.minigame .mgo{display:block;margin:10px auto}
+.minigame.mwait>:not(.minihead):not(.mlv):not(.mgo){pointer-events:none;opacity:.45}
+/* JEU-79: a phone on its side (under 480 px high): the mini-game's rings and the stamp card were taller than the screen */
+@media (max-height:480px){
+ .reveal .mport i{width:min(36vh,150px)}.reveal .mport i:nth-child(2){width:min(28vh,116px)}.reveal .mport i:nth-child(3){width:min(20vh,84px);border-width:7px}
+ .reveal .prize.minip .minipic{font-size:min(26vh,96px)}.reveal .prize.minip .minipic .mart{width:min(26vh,100px);height:min(26vh,100px)}
+ .reveal.k-mission .mcard{width:auto;max-width:88vw;height:min(40vh,150px)}
+ .reveal.k-mission .mshow{margin-top:4px;padding:4px 10px}.reveal.k-mission .mfete{margin-top:4px}.reveal.k-mission .mfete svg{width:64px}}
+.hello .hresume{display:inline-flex;align-items:center;gap:6px;margin-top:4px;border:0;border-radius:99px;padding:3px 14px 3px 4px;background:#F5C542;color:#2A2340;font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #C79A1E}
+.hello .hresume .hrmon{width:30px;height:30px;display:grid;place-items:center}.hello .hresume .hrmon svg{width:100%;height:100%}
+.hello .hresume:active{transform:translateY(2px);box-shadow:0 1px 0 #C79A1E}
+/* JEU-81: the monster's life = one box per right answer still needed, lit one by one (no « 25 / 25 » any more) */
+.hp:has(.hpbx){background:none;height:auto;overflow:visible;margin-left:auto;margin-right:auto}.hp:has(.hpbx)>i{display:none}
+.hp .hpbx{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;line-height:0}
+.hp .hpbx i,.hpbx i{position:static;inset:auto;flex:none;width:clamp(14px,3.2vw,20px);aspect-ratio:1;border-radius:5px;border:2px solid #2A2340;background:#fff;transition:background .3s,transform .3s}
+.hp .hpbx i.on,.hpbx i.on{background:#F5C542;transform:scale(1.12);box-shadow:0 0 8px rgba(245,197,66,.9)}
+.introhp{margin:2px auto 8px}
+.nextgift{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 8px;font-weight:800;color:#6D3FD1}
+.nextgift img,.nextgift .ico{width:30px;height:30px}
 </style>
 </head>
 <body>
@@ -3873,6 +3901,19 @@ const level=(cat,lang)=>Math.max(0,Math.floor(+store.get(lvlKey(cat,lang),0)||0)
 // the unlocks start from the first (Glums' choice). Chloé has no place key: wins = level, as before.
 const placeKey=(cat,lang)=>'devoirs.place.'+cat+(lang?'.'+lang:'');
 const winsAt=(cat,lang)=>{const L=level(cat,lang),p=store.get(placeKey(cat,lang),null);return p&&p.L!=null?Math.max(0,L-p.L+1+(p.w||0)):L}; // p.w: the victories before a first fight done again (PAR-40)
+// JEU-75: the monsters really beaten in a subject (a language) go from gotFrom to level - 1. A child placed by the trial
+// skipped the ones before: the trial counts as the monster just under her start, the skipped ones stay in shadow.
+// wins() and level() do not change (rewards and parents' numbers read them).
+function gotFrom(cat,lang){const p=store.get(placeKey(cat,lang),null);return p&&p.L>0?p.L-1:0}
+// PAR-40 (other thread): a redone first fight may lower the level; place.b keeps the monsters beaten before, as
+// intervals [first, after the last]. A monster counts as beaten in [gotFrom, level) or in one of those intervals.
+function gotMon(cat,lang,L){if(L>=gotFrom(cat,lang)&&L<level(cat,lang))return true;const p=store.get(placeKey(cat,lang),null);
+ return !!(p&&Array.isArray(p.b)&&p.b.some(r=>Array.isArray(r)&&L>=r[0]&&L<r[1]))}
+function gotTop(cat,lang){const p=store.get(placeKey(cat,lang),null),b=p&&Array.isArray(p.b)?p.b:[];return Math.max(level(cat,lang),...b.map(r=>Array.isArray(r)?+r[1]||0:0))}
+function gotN(cat,lang){let n=0;for(let L=0,t=gotTop(cat,lang);L<t;L++)if(gotMon(cat,lang,L))n++;return n}
+// one monster of a strip or of the bestiary: beaten, skipped by the placement (shadow, no padlock), or still to beat
+function monCell(L,cat,lang,go){const v=level(cat,lang);return gotMon(cat,lang,L)?`<div class="ms got"><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`
+ :L<v?`<div class="ms skip"><span class="shadow">${monsterSVG(L,cat,lang)}</span><small>???</small></div>`:monsterBox(L,v,cat,lang,go)}
 // Every language she has played counts, even one the parents have unticked since: nothing won is ever taken back (4.63.1).
 // CON-73: Orthographe gives one present per level, whatever the language (the highest level); the bonus counts apart
 function wins(cat){const all=()=>[...new Set([...Object.keys(LANGS),...profLangs()])];if(cat==='orthographe')return Math.max(winsAt(cat),...all().map(l=>winsAt(cat,l)));
@@ -4250,10 +4291,25 @@ function uniqFill(first,N,more,tries=400){const out=[],seen=new Set();const add=
 // shorter and kinder: 8 questions, 5 right answers beat the monster (3 mistakes allowed instead of 3 to 5 out of 15).
 // Never for Chloé (no devoirs.ftue.place), never in the placement fight (it has its own length). battle.soft marks it.
 const SOFT_N=8,SOFT_HITS=5;
-function softN(){if(!battle||battle.trial)return 0;const f=store.get('devoirs.ftue',null);if(!f||!f.place)return 0;return store.get(TKEY,[]).length<3?SOFT_N:0}
-function softCut(qs){const s=softN();if(!s||qs.length<=s)return qs;battle.soft=1;track('combat_doux',{n:store.get(TKEY,[]).length+1});return qs.slice(0,s)}
-function battleFit(n){if(battle&&battle.soft){const h=Math.max(1,Math.min(battle.hits,SOFT_HITS,n));battle.hits=h;battle.max=battle.hp=h*battle.dmg;const t=$('hptxt');if(t)t.textContent=battle.hp+' / '+battle.max;return}
- if(!battle||n>=TEST_N)return;const h=Math.max(1,Math.min(battle.hits,Math.ceil(n*battle.hits/TEST_N)));battle.hits=h;battle.max=battle.hp=h*battle.dmg;const t=$('hptxt');if(t)t.textContent=battle.hp+' / '+battle.max}
+function softN(){if(!battle||battle.trial)return 0;return softAhead()}
+// JEU-76: the same rule before the fight, so the Test page announces the soft count (8 questions, 5 right answers)
+function softAhead(){const f=store.get('devoirs.ftue',null);if(!f||!f.place)return 0;return store.get(TKEY,[]).length<3?SOFT_N:0}
+function softCut(qs){const s=softN();if(!s||qs.length<=s)return qs;battle.soft=1;track('combat_doux',{n:store.get(TKEY,[]).length+1});return softPick(qs,s)}
+// JEU-80: in those first fights the same kind of question comes 2 or 3 times in a row, so a new rule is not met at every
+// question: the kinds with the most questions first, 3 at most each, then whatever is left, still kind by kind.
+function softPick(qs,s){const ty=q=>String(q&&(q.type==='lect'?q.id:q.th||q.type||q.kind||q.id)||'') /* Lecture: type is 'lect' for all, id = the exercise */,G=new Map();
+ qs.forEach(q=>{const k=ty(q);if(!G.has(k))G.set(k,[]);G.get(k).push(q)});
+ const gs=[...G.values()].sort((a,b)=>Math.min(b.length,3)-Math.min(a.length,3)),out=[];
+ for(const g of gs){if(out.length>=s)break;if(g.length>1)out.push(...g.slice(0,Math.min(3,s-out.length)))}
+ for(const g of gs)for(const q of g)if(out.length<s&&!out.includes(q))out.push(q);return out}
+function battleFit(n){if(battle&&battle.soft){const h=Math.max(1,Math.min(battle.hits,SOFT_HITS,n));battle.hits=h;battle.max=battle.hp=h*battle.dmg;hpPaint();return}
+ if(!battle||n>=TEST_N)return;const h=Math.max(1,Math.min(battle.hits,Math.ceil(n*battle.hits/TEST_N)));battle.hits=h;battle.max=battle.hp=h*battle.dmg;hpPaint()}
+// JEU-81 (from the ChatGPT test): a CP child cannot read « 25 / 25 » life points; the monster's life is a row of boxes,
+// one per right answer still needed, lit one by one. The same row before (Test page), during, on resume and after a loss.
+function hpBoxes(hits,done){if(!(hits>0&&hits<=30))return '';done=Math.max(0,Math.min(hits,done|0));
+ return `<span class="hpbx" role="img" aria-label="${esc(tt('{d} bonnes réponses sur {h}',{d:done,h:hits}))}">${Array.from({length:hits},(_,k)=>`<i${k<done?' class="on"':''}></i>`).join('')}</span>`}
+const hpDone=b=>b&&b.dmg?Math.round((b.max-b.hp)/b.dmg):0;
+function hpPaint(){const t=$('hptxt');if(t&&battle)t.innerHTML=hpBoxes(battle.hits,hpDone(battle))}
 let battle=null;
 // The arena sits above the questions for the whole test (outside #view, which each question redraws).
 function arenaStart(cat,L,lang){$('arenahost').innerHTML=arenaHTML(cat,L,lang);document.body.classList.add('battle')}
@@ -4272,7 +4328,7 @@ function runClear(cat,lang){try{LS.removeItem(runKey(cat,lang))}catch(e){}}
 // A new run, or the saved one resumed: the arena gets back the monster's life and the themes missed (for the cooldown).
 function runOpen(run,cat,lang,qs){if(!battle||battle.trial)return null;
  if(run){Object.assign(battle,{hits:run.hits,max:run.max,hp:run.hp,wrong:(run.wrong||[]).slice(),dead:run.hp<=0});battle.run=run;
-  const t=$('hptxt'),b=$('hpbar');if(t)t.textContent=battle.hp+' / '+battle.max;if(b)b.style.width=(100*battle.hp/battle.max)+'%';if(battle.dead&&$('mon'))$('mon').classList.add('ko');return run}
+  const b=$('hpbar');hpPaint();if(b)b.style.width=(100*battle.hp/battle.max)+'%';if(battle.dead&&$('mon'))$('mon').classList.add('ko');return run}
  const r={v:1,cat,lang:lang||'',L:battle.L,d:today(),t:Date.now(),qs,i:0,res:'',ok:0,secs:0,p:0};battle.run=r;runTick(r,0,0,'');return r}
 // after each answer: i questions done, ok right, res '1'/'0' per answer, and the monster as it is now
 function runTick(r,i,ok,res,secs,extra){if(!r||!battle)return;Object.assign(r,{i,ok,res,secs:Math.round(secs||0),hp:battle.hp,hits:battle.hits,max:battle.max,wrong:battle.wrong||[]},extra||{});runSave(r)}
@@ -4287,10 +4343,16 @@ function testIntro(cat,lang,L,start,extra,resume){arenaStop();battle=null;if(pla
  const cd=cdOf(cat,lang);if(cd)return cdScreen(cat,lang,L,cd);
  const boss=bossClass(cat,lang,L); // 4.105 (JEU-04): the last monster of a class is its grand boss, same Test, bigger entrance
  view().innerHTML=`<div class="intro${boss?' bossin':''}">${boss?`<p class="bossban">👑 ${tt('Le grand boss du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="duel"><div class="mascot m-wave">${avatarSVG(cat)}</div><span class="vs">VS</span><div class="monster idle${boss?' boss':''}" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
-  <h2>${tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat,lang))})}</h2>${boss?`<p class="heard">📜 ${tt('Bats-le pour gagner ton diplôme du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<p>${tt('Chaque bonne réponse lui enlève des points de vie. Il faut {h} bonnes réponses sur {n} pour le battre.',{h:hitsToWin(L),n:TEST_N})}</p>${L>=levelsOf(cat,lang)?`<p class="heard">🏆 ${tt('Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.')}</p>`:capped(cat,lang)?`<p class="heard">🔁 ${tt('Révision du {classe} : ce monstre pose les questions que tu as déjà apprises, et il débloque toujours une récompense.',{classe:CLASS_NAME(gradeNow())})}</p>`:''}${extra||''}
+  <h2>${tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat,lang))})}</h2>${boss?`<p class="heard">📜 ${tt('Bats-le pour gagner ton diplôme du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<p>${tt('Chaque bonne réponse allume une case. Il faut {h} bonnes réponses sur {n} pour le battre.',{h:softAhead()?Math.min(hitsToWin(L),SOFT_HITS):hitsToWin(L),n:softAhead()||TEST_N})}</p><div class="hp introhp"><span>${hpBoxes(softAhead()?Math.min(hitsToWin(L),SOFT_HITS):hitsToWin(L),0)}</span></div>${nextGift(cat,lang)}${L>=levelsOf(cat,lang)?`<p class="heard">🏆 ${tt('Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.')}</p>`:capped(cat,lang)?`<p class="heard">🔁 ${tt('Révision du {classe} : ce monstre pose les questions que tu as déjà apprises, et il débloque toujours une récompense.',{classe:CLASS_NAME(gradeNow())})}</p>`:''}${extra||''}
   ${fxPickHTML()}<div class="row"><button class="btn main big" id="fight">⚔️ ${tt('Combattre !')}</button></div></div>`;fxPickWire();
  if(boss){sfx('bigfanfare');setTimeout(()=>{if($('fight'))speak(tt('Attention, voici le grand boss du {classe} ! Bats-le pour gagner ton diplôme.',{classe:CLASS_NAME(boss)}),UI_VOICE,.9)},700)}
  $('fight').onclick=()=>{arenaStart(cat,L,lang);track('test_debut',{c:cat,l:lang,n:L});start()}}
+// JEU-84 (from the ChatGPT test): the Test page says what kind of present a victory brings, never which one (the surprise
+// stays). The same count as the end of the fight: Orthographe gives one per new level whatever the language.
+function nextGift(cat,lang){const b=wins(cat),a=cat==='orthographe'?Math.max(b,winsAt(cat,lang)+1):b+1;if(a<=b)return '';const r=rewardOf(cat,a);if(!r)return '';
+ const K={item:tt('un accessoire'),shoes:tt('des chaussures'),robe:shortsOn()?tt('un ensemble'):tt('une robe'),pet:tt('un familier'),grow:tt('ton familier grandit'),
+  theme:tt('un thème'),mini:r.j?tt('de nouveaux niveaux de mini-jeu'):tt('un mini-jeu'),decor:tt('un décor'),sticker:tt('un sticker'),fx:tt('un effet de combat')}[r.kind];
+ return K?`<p class="nextgift">${ico('chest')}<span>${tt('À gagner : {what}',{what:K})}</span></p>`:''}
 // JEU-60: the Test page once every monster of her class is beaten in that subject (or language): Gribouille congratulates
 // her and sends her to the exercises and the game; no fight, no present. One sentence, the same everywhere, for its voice.
 function classEndSay(){return tt('Bravo ! Tu as battu tous les monstres de ta classe ici. Les prochains arriveront plus tard. En attendant, entraîne-toi avec les exercices et ton mini-jeu !')}
@@ -4303,14 +4365,14 @@ function classEnd(cat,lang){const t=classEndSay(),m=MINI[cat]&&miniHave(cat)?MIN
 // The Test page while a fight is unfinished: only "resume", with the monster's life where she left it.
 function runIntro(cat,lang,L,run,resume,extra){const n=monsterName(L,cat,lang),left=run.qs.length-run.i;
  view().innerHTML=`<div class="intro"><div class="duel"><div class="mascot m-wave">${avatarSVG(cat)}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
-  <h2>${tt('Niveau {L} : {name}',{L,name:esc(n)})}</h2><p>${tt("Ton combat n'est pas fini ! {name} a encore {hp} points de vie sur {max}.",{name:esc(n),hp:run.hp,max:run.max})} ${(v=>pl(run.i,0,1)?(left>0?tt('Tu as répondu à {i} questions sur {n}, il en reste {left}.',v):tt('Tu as répondu à {i} questions sur {n}.',v)):(left>0?tt('Tu as répondu à {i} question sur {n}, il en reste {left}.',v):tt('Tu as répondu à {i} question sur {n}.',v)))({i:run.i,n:run.qs.length,left})}</p>
-  <div class="hp runhp"><i style="width:${Math.round(100*run.hp/run.max)}%"></i><span>${run.hp} / ${run.max}</span></div>${extra||''}
+  <h2>${tt('Niveau {L} : {name}',{L,name:esc(n)})}</h2><p>${(k=>k>1?tt("Ton combat n'est pas fini ! Encore {k} bonnes réponses pour battre {name}.",{k,name:esc(n)}):tt("Ton combat n'est pas fini ! Encore 1 bonne réponse pour battre {name}.",{name:esc(n)}))(Math.max(0,(run.hits||0)-hpDone(run)))} ${(v=>pl(run.i,0,1)?(left>0?tt('Tu as répondu à {i} questions sur {n}, il en reste {left}.',v):tt('Tu as répondu à {i} questions sur {n}.',v)):(left>0?tt('Tu as répondu à {i} question sur {n}, il en reste {left}.',v):tt('Tu as répondu à {i} question sur {n}.',v)))({i:run.i,n:run.qs.length,left})}</p>
+  <div class="hp runhp"><i style="width:${Math.round(100*run.hp/run.max)}%"></i><span>${hpBoxes(run.hits,hpDone(run))}</span></div>${extra||''}
   ${fxPickHTML()}<div class="row"><button class="btn main big" id="fight">⚔️ ${tt('Reprendre le combat')}</button></div></div>`;fxPickWire();
  setTimeout(()=>{if($('fight'))speak(tt("Ton combat n'est pas fini. On le reprend !"),UI_VOICE,.9)},300);
  $('fight').onclick=()=>{const r=runGet(cat,lang);if(!r)return route();if(r.i>0)r.p=(r.p||0)+1;runSave(r);arenaStart(cat,L,lang);track('test_reprise',{c:cat,l:lang,n:L,p:r.p});resume(r)}}
 function arenaHTML(cat,L,lang){const hits=hitsToWin(L),dmg=5+5*L;battle={cat,L,lang,hits,dmg,max:hits*dmg,hp:hits*dmg,dead:false};
  // the monster's name and life bar across the top, centred; below, her and the monster face to face
- return `<div class="arena" id="arena"><div class="atop"><div class="fname">${tt('Niveau {L} · {name}',{L,name:esc(monsterName(L,cat,lang))})}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${battle.hp} / ${battle.max}</span></div></div>
+ return `<div class="arena" id="arena"><div class="atop"><div class="fname">${tt('Niveau {L} · {name}',{L,name:esc(monsterName(L,cat,lang))})}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${hpBoxes(hits,0)}</span></div></div>
   <div class="afield"><div class="me mascot m-idle">${avatarSVG(cat)}</div><div class="foe"><div class="monster idle${bossClass(cat,lang,L)?' boss':''}" id="mon" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div></div><div class="shot" id="shot"></div></div>`}
 function battleHit(){if(battle&&battle.trial)battle.trial.log.push(1);if(!battle||battle.dead)return;battle.hp=Math.max(0,battle.hp-battle.dmg);const m=$('mon'),s=$('shot');if(!m)return;
  const fx=fxCur(),meEl=document.querySelector('.arena .me'); // JEU-53: her battle effect, else the classic star
@@ -4322,8 +4384,8 @@ function battleHit(){if(battle&&battle.trial)battle.trial.log.push(1);if(!battle
  setTimeout(()=>sfx('hit'),360);setTimeout(()=>hitShow(m),380)}
 // the monster takes the blow: it shakes, loses its points, and falls if it has none left
 function hitShow(m){if(!battle||$('mon')!==m)return;m.classList.remove('hit','dodge','idle');void m.offsetWidth;m.classList.add('hit');
- const pop=document.createElement('span');pop.className='pop';pop.textContent='−'+battle.dmg;m.appendChild(pop);setTimeout(()=>pop.remove(),900);
- $('hpbar').style.width=(100*battle.hp/battle.max)+'%';$('hptxt').textContent=`${battle.hp} / ${battle.max}`;
+ const pop=document.createElement('span');pop.className='pop';pop.textContent='+1';m.appendChild(pop);setTimeout(()=>pop.remove(),900);
+ $('hpbar').style.width=(100*battle.hp/battle.max)+'%';hpPaint();
  if(battle.hp<=0){battle.dead=true;setTimeout(()=>{if($('mon')){$('mon').classList.add('ko')}},350)}}
 // how much longer to wait after a right answer in a fight, so her effect (which starts after the bip) is seen to the end
 const hitWait=()=>battle&&fxCur()?FX_AFTER_BIP+150:0;
@@ -4466,7 +4528,7 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
     <svg class="lodust" viewBox="0 0 140 80"><circle cx="34" cy="52" r="22"/><circle cx="62" cy="40" r="28"/><circle cx="96" cy="50" r="24"/><circle cx="118" cy="60" r="16"/><circle cx="16" cy="64" r="12"/></svg>
     <i class="losp s1"></i><i class="losp s2"></i><i class="losp s3"></i><i class="lostep t1"></i><i class="lostep t2"></i><i class="lostep t3"></i></div>
    <h2 class="lotitle">${tt("Il s'est enfui !")}</h2>
-   ${dmg?`<div class="lohp"><div class="hp"><i style="--to:${Math.round(100*b.hp/b.max)}%"></i><span>${b.hp} / ${b.max}</span></div><p>${tt('Tu lui as enlevé {d} points de vie sur {max} !',{d:dmg,max:b.max})}</p></div>`:''}
+   ${dmg?`<div class="lohp"><div class="hp"><i style="--to:${Math.round(100*b.hp/b.max)}%"></i><span>${hpBoxes(b.hits,hpDone(b))}</span></div><p>${tt('Tu as allumé {d} cases sur {h} !',{d:hpDone(b),h:b.hits})}</p></div>`:''}
    <p class="goodjob">${ok?pl(ok,tt('{ok} bonne réponse : bien joué !',{ok}),tt('{ok} bonnes réponses : bien joué !',{ok})):tt('Tu as essayé, et ça compte !')}</p>
    <div class="loguide">${guideHTML(cd?(cd.ex.length>1?tt('Il va faire la sieste. Pour le réveiller, réussis ces exercices, puis tu pourras le combattre :'):tt('Il va faire la sieste. Pour le réveiller, réussis cet exercice, puis tu pourras le combattre :')):tt("Il reviendra au prochain test : tu vas l'avoir !"),'cheer')}</div>${cd?cdList(cat,cd):''}`}
   <div class="score">${ofN(ok,n)}</div>
@@ -4507,8 +4569,9 @@ const ZH_PY={零:'líng',一:'yī',二:'èr',三:'sān',四:'sì',五:'wǔ',六:
 function letterBoard(lang,onKey,onBack,onOk){const K=KEYS[lang],han=isHan(lang);
  const key=c=>c===' '?'':`<button data-c="${c}" class="${han?'han':''}">${c}${han?`<small>${ZH_PY[c]}</small>`:''}</button>`;
  return{html:`<div class="kbd${han?' zh':''}">${K.rows.map(r=>`<div class="kr">${[...r].map(key).join('')}</div>`).join('')}
-  <div class="kr">${han?'':'<button data-c=" " class="space">espace</button>'}<button data-c="b" class="wide del" aria-label="Effacer">⌫</button><button data-c="ok" class="wide go" aria-label="Valider">✓</button></div></div>`,
- wire(root){root.querySelectorAll('.kbd [data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c;c==='b'?onBack():c==='ok'?onOk():onKey(c)});
+  <div class="kr">${han?'':'<button data-c=" " class="space">espace</button>'}<button data-act="back" class="wide del" aria-label="Effacer">⌫</button><button data-act="ok" class="wide go" aria-label="Valider">✓</button></div></div>`,
+ wire(root){root.querySelectorAll('.kbd [data-c]').forEach(b=>b.onclick=()=>onKey(b.dataset.c)); // TEC-28: the letter b is a letter
+  root.querySelectorAll('.kbd [data-act]').forEach(b=>b.onclick=()=>b.dataset.act==='ok'?onOk():onBack());
   const kd=e=>{if(e.metaKey||e.ctrlKey)return;const k=e.key.length===1?e.key.toLowerCase():e.key;
    if(k==='Enter'){e.preventDefault();onOk()}else if(k==='Backspace'){e.preventDefault();onBack()}else if(K.allow.test(k)){e.preventDefault();onKey(k)}};
   document.addEventListener('keydown',kd);return()=>document.removeEventListener('keydown',kd)}}}
@@ -5700,12 +5763,10 @@ const lockBadge=open=>`<span class="lk${open?' open':''}">${lockSVG(open)}</span
 function stripsToNext(){document.querySelectorAll('.mstrip').forEach(s=>{if(s._done)return;s._done=1;const n=s.querySelector('.ms.next');if(n)s.scrollLeft=Math.max(0,n.offsetLeft-s.clientWidth/2+n.offsetWidth/2)})}
 function monstersStrip(cat,opt){opt=opt||{};const lang=opt.lang;
  // dictation: one row per language, each with its own monsters
- if(langCat(cat)&&!lang)return catLangs(cat).map(l=>{const n=level(cat,l);return `<p class="mlang">${langRow(cat,l)} · ${n>1?tt('{n} battus',{n}):tt('{n} battu',{n})}</p>${monstersStrip(cat,{...opt,lang:l})}`}).join('');
+ if(langCat(cat)&&!lang)return catLangs(cat).map(l=>{const n=gotN(cat,l);return `<p class="mlang">${langRow(cat,l)} · ${n>1?tt('{n} battus',{n}):tt('{n} battu',{n})}</p>${monstersStrip(cat,{...opt,lang:l})}`}).join('');
  // JEU-60: the strip ends with the last monster of her class (no shadow of a monster that will not come yet)
- const v=lang?level(cat,lang):wins(cat),top=stopTop(cat,lang),n=Math.max(isFinite(top)?Math.min(monTotal(cat),top+1):monTotal(cat),v);setTimeout(stripsToNext,0);
- return `<div class="mstrip${opt.small?' small':''}">${Array.from({length:n},(_,L)=>L<v
-  ?`<div class="ms got"><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`
-  :monsterBox(L,v,cat,lang,opt.go)).join('')}</div>`}
+ const v=level(cat,lang),top=stopTop(cat,lang),n=Math.max(isFinite(top)?Math.min(monTotal(cat),top+1):monTotal(cat),v,gotTop(cat,lang));setTimeout(stripsToNext,0);
+ return `<div class="mstrip${opt.small?' small':''}">${Array.from({length:n},(_,L)=>monCell(L,cat,lang,opt.go)).join('')}</div>`}
 // a monster still to beat: its shadow with a padlock, open for the next one (a tap goes to the fight when go is set)
 const monsterBox=(L,v,cat,lang,go)=>L===v&&go?`<button class="ms next" data-go="#${cat}/test${lang?'/'+lang:''}" aria-label="${tt('Combattre ce monstre')}"><span class="shadow">${monsterSVG(L,cat,lang)}${lockBadge(1)}</span><small>???</small></button>`
   :`<div class="ms${L===v?' next':''}"><span class="shadow">${monsterSVG(L,cat,lang)}${lockBadge(L===v)}</span><small>???</small></div>`;
@@ -5950,11 +6011,12 @@ function lgBonusLine(){if(!lgBonusOn()||lgBonusN()>=ladderOf('dictee').length)re
  return `<p class="bonusline"><span class="bic">🏅</span> <span>${pl(at,tt('Cadeau bonus : {n} monstre par langue',{n:at}),tt('Cadeau bonus : {n} monstres par langue',{n:at}))}</span> ${catLangs('orthographe').map(l=>{const w=winsAt('orthographe',l),ok=w>=at||lgCap(l)<at;
   return `<span class="bfl${ok?' ok':''}">${LANGS[l].flag} ${ok?'✓':w+' / '+at}</span>`}).join(' ')}</p>`}
 // how many monsters she has beaten in a subject, every language together (not the count of its presents)
-function beaten(cat){if(!langCat(cat))return wins(cat);
- return [...new Set([...Object.keys(LANGS),...profLangs()])].reduce((t,l)=>t+level(cat,l),0)}
 // PAR-38: until 4.143 a mistake of Lecture was kept without its language, only named at the end of its title when it was
 // not French (« … · en-GB »)
 function lectLang(x){return (/ · ([a-z]{2}-[A-Z]{2})$/.exec(x.th||'')||[])[1]||'fr-FR'}
+// JEU-75: the monsters really met and beaten (a child placed further does not count the skipped ones)
+function beaten(cat){if(!langCat(cat))return gotN(cat);
+ return [...new Set([...Object.keys(LANGS),...profLangs()])].reduce((t,l)=>t+gotN(cat,l),0)}
 // a line of the logs (tests, sessions, mistakes) belongs to a subject, in a language: the dictation counts as Orthographe
 function isAct(x,c,l){const a=x.a==='dictee'?'orthographe':x.a;if(a!==c)return false;if(!l)return true;
  const g=x.lang||x.l||(x.a==='orthographe'?'fr-FR':x.a==='lecture'?lectLang(x):'');if(g)return g===l;return x.a==='dictee'&&!!x.th&&x.th===langTitle(l)}
@@ -6092,12 +6154,12 @@ function themesScreen(){header(tt('Mes thèmes'),'#');
 // one category at a time (tabs), every monster of its ladder: beaten ones in colour with their name
 function bestiaryScreen(cat){header(tt('Mon bestiaire'),'#');const cats=Object.keys(CATS).filter(isShown);
  if(!cats.includes(cat))cat=store.get('devoirs-local.best',cats[0]);if(!cats.includes(cat))cat=cats[0];store.set('devoirs-local.best',cat);
- const grid=(lang)=>{const v=lang?level(cat,lang):wins(cat),n=Math.max(monTotal(cat),v);
-  return `<div class="mgrid">${Array.from({length:n},(_,L)=>L<v?`<div class="ms got"><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`:monsterBox(L,v,cat,lang,1)).join('')}</div>`};
+ const grid=(lang)=>{const n=Math.max(monTotal(cat),gotTop(cat,lang));
+  return `<div class="mgrid">${Array.from({length:n},(_,L)=>monCell(L,cat,lang,1)).join('')}</div>`};
  const v=beaten(cat),old=cat==='orthographe'?level('dictee','fr-FR'):0;
  view().innerHTML=`<div class="besttabs">${cats.map(c=>`<button class="chip" data-go="#bestiaire/${c}" aria-pressed="${c===cat}">${CATS[c].icon} ${esc(CATS[c].name)}</button>`).join('')}</div>
   <p class="pageline">${pl(v,tt('{n} monstre battu',{n:v}),tt('{n} monstres battus',{n:v}))}</p>
-  ${langCat(cat)?catLangs(cat).map(l=>{const n=level(cat,l);return `<p class="mlang">${langRow(cat,l)} · ${n>1?tt('{n} battus',{n}):tt('{n} battu',{n})}</p>${grid(l)}`}).join(''):grid()}${old?`<p class="mlang">${LANGS['fr-FR'].flag} ${tt('Les monstres des nombres')} · ${old>1?tt('{n} battus',{n:old}):tt('{n} battu',{n:old})}</p><div class="mgrid">${Array.from({length:old},(_,L)=>`<div class="ms got"><span>${monsterSVG(L,'dictee','fr-FR')}</span><small>${esc(monsterName(L,'dictee','fr-FR'))}</small></div>`).join('')}</div>`:''}`;
+  ${langCat(cat)?catLangs(cat).map(l=>{const n=gotN(cat,l);return `<p class="mlang">${langRow(cat,l)} · ${n>1?tt('{n} battus',{n}):tt('{n} battu',{n})}</p>${grid(l)}`}).join(''):grid()}${old?`<p class="mlang">${LANGS['fr-FR'].flag} ${tt('Les monstres des nombres')} · ${old>1?tt('{n} battus',{n:old}):tt('{n} battu',{n:old})}</p><div class="mgrid">${Array.from({length:old},(_,L)=>`<div class="ms got"><span>${monsterSVG(L,'dictee','fr-FR')}</span><small>${esc(monsterName(L,'dictee','fr-FR'))}</small></div>`).join('')}</div>`:''}`;
  icoify(view());
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 // One line per text in each box (Glums): same letter size for every box of a row, as big as fits.
@@ -6151,12 +6213,15 @@ function wardrobeScreen(){header(tt('Ma garde-robe'),'#');
    const me=$('bigme');if(me)me.innerHTML=avatarSVG('');mascot('happy')});
   // 4.63 (Glums): no « Tout enlever » button; a tap on a worn thing still takes it off.
   };
+ // JEU-77: « Je le mets ! » puts it on at once; the wardrobe opens to show it worn (a tap still takes it off)
+ const nw=window._wrdNew;if(nw){const [sl,id]=nw.split('|');if(sl&&id){o[sl]=id;save()}}
  draw();
  // 4.104 (PAR-01): coming from the present of the first launch, the thing she has just won glows, in view
- if(window._wrdNew){const b=view().querySelector(`[data-w="${CSS.escape(window._wrdNew)}"]`);window._wrdNew=null;if(b){b.classList.add('fresh');setTimeout(()=>b.scrollIntoView({behavior:'smooth',block:'center'}),300);wearTipMaybe(b)}}}
+ if(nw){const b=view().querySelector(`[data-w="${CSS.escape(nw)}"]`);window._wrdNew=null;if(b){b.classList.add('fresh');setTimeout(()=>b.scrollIntoView({behavior:'smooth',block:'center'}),300);mascot('happy');sfx('pop')}}}
 
 
-// PAR-32 (Glums 22/12): after « Je le mets ! », Gribouille shows the new thing in the wardrobe, on a first-launch profile
+// PAR-32 (Glums 22/12): after « Je le mets ! », Gribouille showed the new thing in the wardrobe, on a first-launch profile.
+// JEU-77: no longer called, the thing is already on her (kept for a later tip)
 function wearTipMaybe(b){const x=store.get('devoirs.ftue',null);if(!x||!x.place||typeof guideTip!=='function')return;
  const seen=store.get('devoirs.guide',null)||[];if(seen.includes('wear'))return;store.set('devoirs.guide',[...seen,'wear']);
  setTimeout(()=>{if(b.isConnected&&location.hash==='#garderobe')guideTip(wearSay(),'.wpick.fresh','point')},700)}
@@ -6166,8 +6231,7 @@ function wearSay(){return tt('Le voici ! Touche-le pour le mettre.')}
 // Keys: 's:<cat>:<j>', 'm:<cat>:<L>', 'm:dictee:<lang>:<L>'. The book: devoirs.album, see albumGet below;
 // pages: one per category with its decor, then blank pages. x, y: centre in % of the page; s: width in % of the page; r: degrees.
 const STKS=()=>window.STK||{};
-// PAR-40: a first fight done again can lower the level: the monster stickers she had stay hers (place.b, the ranges won before)
-function stkTop(c,g){const p=store.get(placeKey(c,g),null);return Math.max(level(c,g),...((p&&p.b)||[]).map(x=>+x[1]||0))}
+// (gotTop, not level: a first fight done again, PAR-40, can lower the level, and nothing won is taken back)
 function myStickers(){const l=[];Object.keys(CATS).filter(hasGear).forEach(c=>{if(STKS()[c])gearState(c).stickers.forEach(j=>l.push('s:'+c+':'+j))});
  // 4.122 (Glums, backlog JEU-39): a monster only once in the list. The Lecture monsters are the same in every language
  // (same drawing, same name): one beaten in two languages is listed once, under the first language it was beaten in.
@@ -6176,8 +6240,8 @@ function myStickers(){const l=[];Object.keys(CATS).filter(hasGear).forEach(c=>{i
  Object.keys(CATS).filter(isShown).forEach(c=>{if(langCat(c)){const seen=new Set();
   // CON-73: Orthographe keeps the keys it had: its own monsters in French, those of the dictation in the other languages
   // (and the ones she had beaten in the French dictation)
-  if(c==='orthographe'){for(let L=0;L<stkTop('dictee','fr-FR');L++)l.push(`m:dictee:fr-FR:${L}`);for(let L=0;L<Math.max(stkTop(c),stkTop(c,'fr-FR'));L++)l.push(`m:${c}:${L}`);['en-GB','zh-CN'].forEach(g=>{for(let L=0;L<stkTop(c,g);L++)l.push(`m:dictee:${g}:${L}`)});return}
-  catLangs(c).forEach(g=>{for(let L=0;L<stkTop(c,g);L++){const id=L;if(seen.has(id))continue;seen.add(id);l.push(`m:${c}:${g}:${L}`)}})}else for(let L=0;L<stkTop(c);L++)l.push(`m:${c}:${L}`)});return l}
+  if(c==='orthographe'){for(let L=0;L<gotTop('dictee','fr-FR');L++)l.push(`m:dictee:fr-FR:${L}`);for(let L=0;L<Math.max(gotTop(c),gotTop(c,'fr-FR'));L++)l.push(`m:${c}:${L}`);['en-GB','zh-CN'].forEach(g=>{for(let L=0;L<gotTop(c,g);L++)l.push(`m:dictee:${g}:${L}`)});return}
+  catLangs(c).forEach(g=>{for(let L=0;L<gotTop(c,g);L++){const id=L;if(seen.has(id))continue;seen.add(id);l.push(`m:${c}:${g}:${L}`)}})}else for(let L=0;L<gotTop(c);L++)l.push(`m:${c}:${L}`)});return l}
 function stickerArt(k){const p=String(k).split(':');
  if(p[0]==='s'){const e=(STKS()[p[1]]||[])[+p[2]],nl=newLook()&&NL.sticker&&NL.sticker(p[1],+p[2]);return nl?`<svg viewBox="0 0 64 64" aria-hidden="true">${nl}</svg>`:e?`<svg viewBox="0 0 64 64" aria-hidden="true">${e[1]}</svg>`:''}
  if(p[0]==='m')return p.length>3?monsterSVG(+p[3],p[1],p[2]):monsterSVG(+p[2],p[1]);return ''}
@@ -6378,7 +6442,7 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  if(tutoPending())return tutoRun(); // first launch, PAR-25: the tutorial fight before the subjects
  if(ftuePicking())return homePick(); // first launch, backlog PAR-08: until her first fight, only the activities
  const made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||childName(),coll=collTiles();
- const html=`<div class="hwrap"><div class="hgreet">${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small></p>`:''}${famChip()}</div>
+ const html=`<div class="hwrap"><div class="hgreet">${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}${homeResume()||`<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small>`}</p>`:''}${famChip()}</div>
  <div class="hhero"><button class="moihero" data-go="#perso" aria-label="${esc(nm||tt('Mon personnage'))}"><span class="mhav mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="0 10 160 150"').replace(/<\/svg>\s*$/,misWear()+'</svg>')}</span></button></div>
  <div class="hpanel"><div class="htabs"><button data-pg="0"><span class="ti">${ico('satchel')}</span>${tt('Mes activités')}</button><button data-pg="1"><span class="ti">${ico('chest')}</span>${tt('Mes trésors')}</button></div>
   <div class="htrack"><div class="hrail"><section class="hpage">${actTiles(true)}</section><section class="hpage hp2">${coll}</section><section class="hpage hp3">${coll}</section></div></div>
@@ -6413,6 +6477,16 @@ let HOMEKEEP={};
 function homeTail(){const pb=$('parbtn');pb.hidden=false;pb.innerHTML=`${ico('parents')}<span>${tt('Parents')}</span>`;pb.setAttribute('aria-label',tt('Espace parents'));pb.onclick=parentsOpen;chronoPlace();
  if(ftueNeeded()){ftueOpen();return}
  setTimeout(()=>{if(location.hash!==''&&location.hash!=='#')return;pendingReveals();homeTourMaybe()},700)}
+// TEC-29 (app-common updates.js): the floating « Mettre à jour » bar shows only on the home page, never over a question
+// or a game; the footer keeps its button. Re-checked by updates.js at every change of screen.
+window.APP_UPDATE_BAR_OK=function(){const h=location.hash;return h===''||h==='#'};
+// JEU-83 (Glums 23/12, from the ChatGPT test): a fight left halfway, or a monster asleep, shows on home in place of the
+// question under the greeting: one button with that monster, straight to its page. The five subjects stay as they are.
+function homeResume(){for(const cat of Object.keys(CATS).filter(isShown))for(const l of langCat(cat)?catLangs(cat):['']){const lang=l||undefined;
+  const go=`#${cat}/test${l?'/'+l:''}`,L=level(cat,lang),mon=`<span class="hrmon">${monsterSVG(L,cat,lang)}</span>`;
+  if(runGet(cat,lang))return `<button class="hresume" data-go="${go}">${mon}${tt('On reprend ?')}</button>`;
+  if(cdOf(cat,lang))return `<button class="hresume" data-go="${go}">${mon}${tt('Réveille {name}',{name:esc(monsterName(L,cat,lang))})}</button>`}
+ return ''}
 /* ---------- parents: detailed, school-like results ---------- */
 // Skills of the French programme (cycle 2, 2025) and what the questions of each theme practise.
 const MCOMP=[
@@ -7212,6 +7286,11 @@ function miniEnd(id,score,again,line,won){const best=miniBest(id),rec=score>best
  if(rec)setTimeout(endParty,300);$('mgo').onclick=()=>{miniPick[id]=lv;again()};$('mback').onclick=()=>go('#minijeux');
  if($('mnext'))$('mnext').onclick=()=>{miniPick[id]=lv+1;again()};if($('mfight'))$('mfight').onclick=()=>go('#'+cat)}
 // a clock bar for the game, and the time up
+// JEU-78: the game waits for « Jouer ! » (as the catapult does): Gribouille reads the rule, nothing moves, the clock has
+// not started; the button sits above the game, which stays dimmed and untouchable until then.
+function miniGo(start){const g=view().querySelector('.minigame');if(!g)return start();g.classList.add('mwait');
+ const b=document.createElement('button');b.className='btn main big mgo';b.textContent=tt('Jouer !');
+ b.onclick=()=>{b.remove();g.classList.remove('mwait');sfx('tick');start()};const at=g.querySelector('.mclockw');g.insertBefore(b,at||null)}
 function miniClock(sec,done){const bar=$('mclock');const t0=Date.now();let stop=false;
  const tick=()=>{if(stop||!bar||!bar.isConnected)return;const left=Math.max(0,sec-(Date.now()-t0)/1000);bar.style.width=(100*left/sec)+'%';if(left<=0){stop=true;return done()}requestAnimationFrame(tick)};
  requestAnimationFrame(tick);return()=>{stop=true}}
@@ -7247,8 +7326,8 @@ function miniCatch(cat){const rule=miniRule(),lv=miniLv('attrape'),sp=1-lv*.045;
   b.style.setProperty('--d',((5.5+Math.random()*2.5)*sp).toFixed(2)+'s');b.style.setProperty('--h',['#60A5FA','#F472B6','#34D399','#F5C542','#A78BFA','#F97316'][rnd(0,5)]);
   b.onclick=()=>{if(b.dataset.done)return;b.dataset.done=1;if(rule.ok(v)){score++;sfx('pop');b.classList.add('popd');$('mpts').textContent=score}else{miss++;if(lv>=6&&score>0){score--;$('mpts').textContent=score}sfx('tick');b.classList.add('nope')}setTimeout(()=>b.remove(),400)};
   b.addEventListener('animationend',()=>b.remove());box.appendChild(b);setTimeout(spawn,(650+Math.random()*450)*sp)};
- setTimeout(spawn,1200);miniLevelsWire('attrape',()=>{live=false;off();miniCatch(cat)});
- const off=miniClock(MINI_SEC,()=>{live=false;miniEnd(MINI.maths.id,score,()=>miniCatch(cat),pl(score,tt('{n} bon nombre attrapé',{n:score}),tt('{n} bons nombres attrapés',{n:score})),score>=MINI_GOAL.attrape.n(lv))});
+ let off=()=>{};miniLevelsWire('attrape',()=>{live=false;off();miniCatch(cat)});
+ miniGo(()=>{setTimeout(spawn,300);off=miniClock(MINI_SEC,()=>{live=false;miniEnd(MINI.maths.id,score,()=>miniCatch(cat),pl(score,tt('{n} bon nombre attrapé',{n:score}),tt('{n} bons nombres attrapés',{n:score})),score>=MINI_GOAL.attrape.n(lv))})});
  window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
 
 /* Mémory des mots: 6 pairs, each a word she can read and its picture, face down; she turns two cards, a pair stays.
@@ -7277,7 +7356,7 @@ function miniMemory(cat){const lv=miniLv('memory'),NP=Math.max(4,lv+3),W=[...min
   const [a,z]=open.map(o=>cards[+o.dataset.k]);
   if(a.i===z.i){found++;$('mpts').textContent=found;open.forEach(o=>o.classList.add('got'));open=[];sfx('pop');if(found===six.length)finish()}
   else setTimeout(()=>{open.forEach(o=>o.classList.remove('up'));open=[]},900)});
- const off=miniClock(Math.max(MINI_SEC*1.5,NP*12),finish);miniLevelsWire('memory',()=>{live=false;off();miniMemory(cat)});window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
+ let off=()=>{};miniGo(()=>{off=miniClock(Math.max(MINI_SEC*1.5,NP*12),finish)});miniLevelsWire('memory',()=>{live=false;off();miniMemory(cat)});window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
 
 /* ---------- JEU-27 and JEU-31 (Glums 2026-12-22): a mini-game for Dictée, Science and Geography ----------
    Each reuses its subject and the drawings already in the app; nothing to pay. Histoire and Orthographe come later. */
@@ -7337,7 +7416,7 @@ function miniMotsMeles(cat){const {lang,words}=miniWordList(),P=MINI_LV.motsmele
  ['pointerup','pointercancel'].forEach(ev=>grid.addEventListener(ev,up));
  const finish=()=>{if(!live)return;live=false;off();const pts=found.size*10+(found.size===placed.length?20:0);
   setTimeout(()=>miniEnd(MINI.dictee.id,pts,()=>miniMotsMeles(cat),pl(found.size,tt('{n} nombre trouvé',{n:found.size}),tt('{n} nombres trouvés',{n:found.size}))+` · ${tt('{n} points',{n:pts})}`,found.size===placed.length),found.size===placed.length?700:0)};
- const off=miniClock(MINI_SEC*1.5,finish);miniLevelsWire('motsmeles',()=>{live=false;off();miniMotsMeles(cat)});window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
+ let off=()=>{};miniGo(()=>{off=miniClock(MINI_SEC*1.5,finish)});miniLevelsWire('motsmeles',()=>{live=false;off();miniMotsMeles(cat)});window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
 
 /* Vivant ou pas ? (Science): a drawing comes, she sorts it: living or not living. The drawings of the Lecture words. */
 const MINI_VIV=[['🐶','🐱','🐟','🐦','🐝','🐸','🌳','🌷','🍄','🐌','🦋','🐄','🌵','🐢','🐴','🐑','🦉','🐭','🐰','🐻','🦊','🌱'],
@@ -7351,8 +7430,8 @@ function miniVivant(cat){const say=tt('Vivant ou pas vivant ? Range chaque dessi
   clearTimeout(away);if(P.auto){const me=cur;away=setTimeout(()=>{if(live&&cur===me){cur=null;sfx('tick');next()}},P.auto)}};
  view().querySelectorAll('.vivbtns button').forEach(b=>b.onclick=()=>{if(!live||!cur)return;const ok=+b.dataset.v===cur[1],c=$('vcard');
   clearTimeout(away);if(ok){score++;sfx('pop')}else{if(P.minus)score=Math.max(0,score-1);sfx('tick')}$('mpts').textContent=score;c.classList.add(ok?'ok':'no');cur=null;setTimeout(next,ok?350:900)});
- next();
- const off=miniClock(MINI_SEC,()=>{live=false;miniEnd(MINI.science.id,score,()=>miniVivant(cat),pl(score,tt('{n} dessin bien rangé',{n:score}),tt('{n} dessins bien rangés',{n:score})),score>=MINI_GOAL.vivant.n(miniLv('vivant')))});miniLevelsWire('vivant',()=>{live=false;off();miniVivant(cat)});
+ let off=()=>{};
+ miniGo(()=>{next();off=miniClock(MINI_SEC,()=>{live=false;miniEnd(MINI.science.id,score,()=>miniVivant(cat),pl(score,tt('{n} dessin bien rangé',{n:score}),tt('{n} dessins bien rangés',{n:score})),score>=MINI_GOAL.vivant.n(miniLv('vivant')))})});miniLevelsWire('vivant',()=>{live=false;off();miniVivant(cat)});
  window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
 
 /* Drapeaux éclair (Geography): a country is named, she taps its flag among three. The countries she has met in her
@@ -7368,11 +7447,11 @@ function miniDrapeaux(cat){if(!window.GEO){view().innerHTML=`<p class="note">${t
  const next=()=>{if(!live)return;let id;do{id=pick(pool)}while(id===last&&pool.length>1);last=id;const N=gname(id);cur=id;
   $('dname').textContent=cap(N.n);const three=shuffle([id,...shuffle((pool.length>=P.k?pool:MINI_FLAGS).filter(x=>x!==id)).slice(0,P.k-1)]);
   $('dflags').innerHTML=three.map(x=>`<button class="gf" data-f="${x}"><img src="flags/${x}.svg" alt=""></button>`).join('');
-  setTimeout(()=>{if(live&&cur===id)speak(cap(N.n),UI_VOICE,.9)},score?0:2200);
+  setTimeout(()=>{if(live&&cur===id)speak(cap(N.n),UI_VOICE,.9)},0);
   $('dflags').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{if(!live||cur!==id)return;const ok=b.dataset.f===id;b.classList.add(ok?'ok':'no');
    if(ok){score++;$('mpts').textContent=score;sfx('pop')}else{sfx('tick');const g=$('dflags').querySelector(`[data-f="${id}"]`);if(g)g.classList.add('ok')}cur=null;setTimeout(next,ok?450:1100)})};
- next();
- const off=miniClock(MINI_SEC,()=>{live=false;miniEnd(MINI.geo.id,score,()=>miniDrapeaux(cat),pl(score,tt('{n} bon drapeau',{n:score}),tt('{n} bons drapeaux',{n:score})),score>=MINI_GOAL.drapeaux.n(miniLv('drapeaux')))});miniLevelsWire('drapeaux',()=>{live=false;off();miniDrapeaux(cat)});
+ let off=()=>{};
+ miniGo(()=>{next();off=miniClock(MINI_SEC,()=>{live=false;miniEnd(MINI.geo.id,score,()=>miniDrapeaux(cat),pl(score,tt('{n} bon drapeau',{n:score}),tt('{n} bons drapeaux',{n:score})),score>=MINI_GOAL.drapeaux.n(miniLv('drapeaux')))})});miniLevelsWire('drapeaux',()=>{live=false;off();miniDrapeaux(cat)});
  window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
 /* ---------- JEU-59: « La catapulte à peinture », the mini-game of the Orthographe ---------- */
 /* Glums (22/12/2026): « pour le mini jeu de l'orthographe, un jeu fun »; he chose this one after playing a test page.
@@ -7626,7 +7705,7 @@ function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
  arenaStart('maths',0,'');Object.assign(battle,{tuto:true,hits:qs.length,dmg:1,max:qs.length,hp:qs.length});
  document.body.classList.add('inside');
  const a=$('arena');if(a){a.classList.add('tutoarena');const fn=a.querySelector('.fname');if(fn)fn.textContent=tt('Pépin');const im=a.querySelector('#mon image');if(im)im.setAttribute('href','art/mon/tuto.webp?v=4.136');const f=a.querySelector('.foe');if(f)f.insertAdjacentHTML('beforeend',`<div class="tuegg" aria-hidden="true">${eggSVG('')}</div>`)}
- const t=$('hptxt');if(t)t.textContent=battle.hp+' / '+battle.max;
+ hpPaint(); // JEU-81
  track('tuto',{e:'debut'});
  const draw=()=>{if(unwire)unwire();unwire=null;typed='';locked=false;const q=qs[i];
   const kp=q.choices?null:keypad(d=>{if(locked||typed.length>=3)return;typed+=d;$('ans').textContent=typed},()=>{if(locked)return;typed=typed.slice(0,-1);$('ans').textContent=typed||' '},()=>answer(typed));
@@ -7720,21 +7799,21 @@ function missionToday(){if(!misOn()||typeof C==='undefined'||!C)return null;cons
 // the badge on a subject's tile on the home page
 function missionBadge(c){const m=missionToday();if(!m)return '';const i=m.list.findIndex(x=>x.c===c);if(i<0)return '';
  const x=m.list[i],ok=m.done.includes(i),fl=x.l&&LANGS[x.l]?' '+LANGS[x.l].flag:'';
- return `<span class="defi${ok?' ok':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ok?'<path d="M5 12.5 L10 17 L19 7" fill="none" stroke="#2A2340" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>':'<path d="M12 2.5 L14.9 8.6 L21.5 9.4 L16.6 13.9 L17.9 20.5 L12 17.2 L6.1 20.5 L7.4 13.9 L2.5 9.4 L9.1 8.6 Z" fill="#fff" stroke="#2A2340" stroke-width="2" stroke-linejoin="round"/>'}</svg>${ok?tt('Défi réussi'):tt('Défi du jour')}${fl}</span>`}
+ return `<span class="defi${ok?' ok':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ok?'<path d="M5 12.5 L10 17 L19 7" fill="none" stroke="#2A2340" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>':'<path d="M12 2.5 L14.9 8.6 L21.5 9.4 L16.6 13.9 L17.9 20.5 L12 17.2 L6.1 20.5 L7.4 13.9 L2.5 9.4 L9.1 8.6 Z" fill="#fff" stroke="#2A2340" stroke-width="2" stroke-linejoin="round"/>'}</svg>${ok?tt('Défi terminé'):tt('Défi du jour')}${fl}</span>`}
 // an exercise or a Test ended (sessionDone): a challenge of that subject is done, whatever the score
 function missionMark(a,lang){const m=missionToday();if(!m)return;const i=m.list.findIndex((x,k)=>x.c===a&&(!x.l||x.l===lang)&&!m.done.includes(k));if(i<0)return;
  m.done.push(i);const all=m.done.length>=m.list.length;track('defi_fini',{c:a,l:lang,n:m.done.length});
  // the reward is saved at once; the chest opens on the home page
  if(all){const n=misCount();store.set('devoirs.missionstk',n+1);store.set('devoirs.missionshow',n);if((n+1)%misCard()===0)petFeteGive()}
  store.set('devoirs.mission',m);
- window._misMsg={t:Date.now(),h:`<p class="lvlmove up defimsg">${tt('Défi du jour réussi !')} ${ofN(m.done.length,m.list.length)}${all?' · '+tt('Ton tampon t\'attend sur l\'accueil !'):''}</p>`}}
+ window._misMsg={t:Date.now(),h:`<p class="lvlmove up defimsg">${tt('Défi du jour terminé !')} ${ofN(m.done.length,m.list.length)}${all?' · '+tt('Ton tampon t\'attend sur l\'accueil !'):''}</p>`}}
 // JEU-68 (Glums 23/12, « si une matière a un défi du jour je veux voir un bouton Défi du jour entre exercice et test »):
 // the subject's challenge of the day, the first one not done yet (Orthographe: one per language), or null
 function defiFor(cat){const m=missionToday();if(!m)return null;let k=m.list.findIndex((x,i)=>x.c===cat&&!m.done.includes(i));const ok=k<0;if(ok)k=m.list.findIndex(x=>x.c===cat);
  return k<0?null:{l:m.list[k].l||'',ok}}
 // the button on the subject's page, between Exercice and Test: it opens the advised exercise (exercisePage picks it)
 function defiButton(cat){const d=defiFor(cat);if(!d)return '';const fl=d.l&&LANGS[d.l]?'\u00a0<span class="fl">'+LANGS[d.l].flag+'</span>':'';
- if(d.ok)return `<div class="sub defi done"><span class="ic">✅</span><span class="tx"><b>${tt('Défi réussi')}${fl}</b><small>${tt('Bravo ! Un nouveau défi demain.')}</small></span></div>`;
+ if(d.ok)return `<div class="sub defi done"><span class="ic">✅</span><span class="tx"><b>${tt('Défi terminé')}${fl}</b><small>${tt('Bravo ! Un nouveau défi demain.')}</small></span></div>`;
  return `<button class="sub defi" id="defigo" data-l="${d.l}"><span class="ic">⭐</span><span class="tx"><b>${tt('Défi du jour')}${fl}</b><small>${tt('Un exercice choisi pour toi')}</small></span></button>`}
 function defiWire(cat){const b=$('defigo');if(!b)return;b.onclick=()=>{window._defiPick=Date.now();track('defi_bouton',{c:cat,l:b.dataset.l||''});go('#'+cat+'/exercice'+(b.dataset.l?'/'+b.dataset.l:''))}}
 // exercisePage: just after a tap on the button, go straight to the advised exercise: one that wakes a sleeping
@@ -7771,9 +7850,9 @@ function misVitrine(){const n=misCount(),m=misMedalsWon(),left=misCard()-n%misCa
 // the stamp of the day's mission, on the home page, after the rewards of her victories (pendingReveals)
 function missionChest(){if($('reveal')||(location.hash&&location.hash!=='#'))return;const s=store.get('devoirs.missionshow',-1);if(typeof s!=='number'||s<0)return;
  store.set('devoirs.missionshow',-1);const n=s+1,full=n%misCard()===0;
- const el=document.createElement('div');el.className='reveal k-mission';el.id='reveal';el.style.setProperty('--t','1.6s');el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Défi du jour réussi !'));
+ const el=document.createElement('div');el.className='reveal k-mission';el.id='reveal';el.style.setProperty('--t','1.6s');el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Défi du jour terminé !'));
  el.innerHTML=`<div class="flash"></div><div class="stage mstage">${misCardSVG(n,true)}</div>
-  <div class="rtext"><div class="rtitle">${tt('Défi du jour réussi !')}</div><div class="rname">${full?tt('Dix tampons : une nouvelle médaille !'):tt('Un tampon de plus !')}</div></div>
+  <div class="rtext"><div class="rtitle">${tt('Défi du jour terminé !')}</div><div class="rname">${full?tt('Dix tampons : une nouvelle médaille !'):tt('Un tampon de plus !')}</div></div>
   ${misShowcase(n)}${full?petFeteReveal():''}
   <div class="confetti">${Array.from({length:full?48:20},(_,i)=>`<i style="--x:${(Math.random()*2-1).toFixed(2)};--y:${(Math.random()*-1-.3).toFixed(2)};--r:${Math.round(Math.random()*720)}deg;--d:${(1.7+i%5*.06).toFixed(2)}s;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316'][i%5]}"></i>`).join('')}</div>
   <div class="rbtns"><button class="btn main big" id="rok">${tt('Super !')}</button></div>`;
@@ -7977,9 +8056,9 @@ setInterval(()=>{if(document.visibilityState!=='visible'||!seanceMin())return;if
 </script>
 
 <script>
-const APP_RELEASE="4.143.0";
+const APP_RELEASE="4.144.0";
 const APP_DATE="2026-12-23";
-const APP_VERSION="202612230702";
+const APP_VERSION="202612230800";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

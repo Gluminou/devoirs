@@ -114,7 +114,7 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  if(tutoPending())return tutoRun(); // first launch, PAR-25: the tutorial fight before the subjects
  if(ftuePicking())return homePick(); // first launch, backlog PAR-08: until her first fight, only the activities
  const made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||childName(),coll=collTiles();
- const html=`<div class="hwrap"><div class="hgreet">${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small></p>`:''}${famChip()}</div>
+ const html=`<div class="hwrap"><div class="hgreet">${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}${homeResume()||`<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small>`}</p>`:''}${famChip()}</div>
  <div class="hhero"><button class="moihero" data-go="#perso" aria-label="${esc(nm||tt('Mon personnage'))}"><span class="mhav mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="0 10 160 150"').replace(/<\/svg>\s*$/,misWear()+'</svg>')}</span></button></div>
  <div class="hpanel"><div class="htabs"><button data-pg="0"><span class="ti">${ico('satchel')}</span>${tt('Mes activités')}</button><button data-pg="1"><span class="ti">${ico('chest')}</span>${tt('Mes trésors')}</button></div>
   <div class="htrack"><div class="hrail"><section class="hpage">${actTiles(true)}</section><section class="hpage hp2">${coll}</section><section class="hpage hp3">${coll}</section></div></div>
@@ -149,3 +149,13 @@ let HOMEKEEP={};
 function homeTail(){const pb=$('parbtn');pb.hidden=false;pb.innerHTML=`${ico('parents')}<span>${tt('Parents')}</span>`;pb.setAttribute('aria-label',tt('Espace parents'));pb.onclick=parentsOpen;chronoPlace();
  if(ftueNeeded()){ftueOpen();return}
  setTimeout(()=>{if(location.hash!==''&&location.hash!=='#')return;pendingReveals();homeTourMaybe()},700)}
+// TEC-29 (app-common updates.js): the floating « Mettre à jour » bar shows only on the home page, never over a question
+// or a game; the footer keeps its button. Re-checked by updates.js at every change of screen.
+window.APP_UPDATE_BAR_OK=function(){const h=location.hash;return h===''||h==='#'};
+// JEU-83 (Glums 23/12, from the ChatGPT test): a fight left halfway, or a monster asleep, shows on home in place of the
+// question under the greeting: one button with that monster, straight to its page. The five subjects stay as they are.
+function homeResume(){for(const cat of Object.keys(CATS).filter(isShown))for(const l of langCat(cat)?catLangs(cat):['']){const lang=l||undefined;
+  const go=`#${cat}/test${l?'/'+l:''}`,L=level(cat,lang),mon=`<span class="hrmon">${monsterSVG(L,cat,lang)}</span>`;
+  if(runGet(cat,lang))return `<button class="hresume" data-go="${go}">${mon}${tt('On reprend ?')}</button>`;
+  if(cdOf(cat,lang))return `<button class="hresume" data-go="${go}">${mon}${tt('Réveille {name}',{name:esc(monsterName(L,cat,lang))})}</button>`}
+ return ''}

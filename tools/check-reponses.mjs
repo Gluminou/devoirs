@@ -102,7 +102,7 @@ const STEP = n => p.evaluate(n => {
   if (map.length) { const is = x => [x.dataset.f, x.dataset.o, x.dataset.c, x.dataset.id].includes(good);
     const c = (right ? map.find(is) : map.find(x => !is(x))) || map[n % map.length]; c.dispatchEvent(new MouseEvent('click', { bubbles: true })); return 'map'; }
   const kb = all('[data-c]').filter(x => !x.closest('svg'));
-  if (kb.length) { const c = kb.find(x => x.dataset.c.length === 1 && x.dataset.c.trim()); if (c) c.click(); const ok = kb.find(x => x.dataset.c === 'ok'); if (ok) ok.click(); return 'keys'; }
+  if (kb.length) { const c = kb.find(x => x.dataset.c.length === 1 && x.dataset.c.trim()); if (c) c.click(); const ok = kb.find(x => x.dataset.c === 'ok') || document.querySelector('.kbd [data-act="ok"]'); if (ok) ok.click(); return 'keys'; } // TEC-28: Valider is data-act
   return '';
 }, n);
 const finished = () => p.evaluate(() => !!document.getElementById('again') || !!document.getElementById('done') || (!view().querySelector('.dots') && !document.getElementById('fight')));

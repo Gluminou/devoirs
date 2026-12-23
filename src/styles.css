@@ -1263,6 +1263,14 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .reveal .mrlv .mrk{opacity:.6}.reveal .mrlv .mlock{width:16px;height:16px}
 .reveal.k-mini .rbtns{animation-delay:calc(var(--c) + 1.3s + var(--n,4) * .22s)}
 @media (prefers-reduced-motion:reduce){.reveal .mport i,.reveal .prize.minip .minipic,.reveal .mspk i{animation:none}.reveal .mrlv .mrn{animation-duration:.01s}}
+/* JEU-74: more air between the parts of every reward reveal (prize, title, name, level row, character, buttons),
+   following the screen height; short screens stay tight */
+.reveal{gap:clamp(20px,4.5vh,48px)}
+.reveal .rtext{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.6vh,16px)}
+.reveal .mrlv{margin-top:clamp(18px,3vh,30px)}
+.reveal .rbtns{margin-top:clamp(6px,2vh,20px)}
+@media (max-height:620px){.reveal{gap:12px}.reveal .rtext{gap:6px}.reveal .mrlv{margin-top:10px}.reveal .rbtns{margin-top:4px}}
+@media (max-height:480px){.reveal{gap:4px}.reveal .rtext{gap:2px}.reveal .mrlv{margin-top:6px}.reveal .rbtns{margin-top:0}}
 .minipic{font-size:clamp(90px,26vw,150px);line-height:1}.minipic .mart{width:clamp(110px,30vw,170px);height:clamp(110px,30vw,170px)}
 .gbpic .minipic{font-size:clamp(56px,14vw,84px)}.gbpic .minipic .mart{width:clamp(64px,16vw,96px);height:clamp(64px,16vw,96px)}
 /* Backlog JEU-16 (Glums' choice E, 2026-12-21): the home page. Her character big and still in the middle, two tabs,
@@ -1572,3 +1580,23 @@ html.cataon{overflow:hidden}
  .hpage .tiles.coll:has(>.tile:nth-child(9)) .tile{padding:4px 8px}}
 @media (orientation:landscape) and (min-width:900px){.hpage .tiles.coll:has(>.tile:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:600px){.hp3 .tiles.coll:has(>.tile:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}.hp3 .tiles.coll:has(>.tile:nth-child(9)) .tile{padding:8px 8px}}
+/* JEU-78: a mini-game waits for « Jouer ! »: the game is dimmed and cannot be touched, the clock bar is full */
+.minigame .mgo{display:block;margin:10px auto}
+.minigame.mwait>:not(.minihead):not(.mlv):not(.mgo){pointer-events:none;opacity:.45}
+/* JEU-79: a phone on its side (under 480 px high): the mini-game's rings and the stamp card were taller than the screen */
+@media (max-height:480px){
+ .reveal .mport i{width:min(36vh,150px)}.reveal .mport i:nth-child(2){width:min(28vh,116px)}.reveal .mport i:nth-child(3){width:min(20vh,84px);border-width:7px}
+ .reveal .prize.minip .minipic{font-size:min(26vh,96px)}.reveal .prize.minip .minipic .mart{width:min(26vh,100px);height:min(26vh,100px)}
+ .reveal.k-mission .mcard{width:auto;max-width:88vw;height:min(40vh,150px)}
+ .reveal.k-mission .mshow{margin-top:4px;padding:4px 10px}.reveal.k-mission .mfete{margin-top:4px}.reveal.k-mission .mfete svg{width:64px}}
+.hello .hresume{display:inline-flex;align-items:center;gap:6px;margin-top:4px;border:0;border-radius:99px;padding:3px 14px 3px 4px;background:#F5C542;color:#2A2340;font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #C79A1E}
+.hello .hresume .hrmon{width:30px;height:30px;display:grid;place-items:center}.hello .hresume .hrmon svg{width:100%;height:100%}
+.hello .hresume:active{transform:translateY(2px);box-shadow:0 1px 0 #C79A1E}
+/* JEU-81: the monster's life = one box per right answer still needed, lit one by one (no « 25 / 25 » any more) */
+.hp:has(.hpbx){background:none;height:auto;overflow:visible;margin-left:auto;margin-right:auto}.hp:has(.hpbx)>i{display:none}
+.hp .hpbx{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;line-height:0}
+.hp .hpbx i,.hpbx i{position:static;inset:auto;flex:none;width:clamp(14px,3.2vw,20px);aspect-ratio:1;border-radius:5px;border:2px solid #2A2340;background:#fff;transition:background .3s,transform .3s}
+.hp .hpbx i.on,.hpbx i.on{background:#F5C542;transform:scale(1.12);box-shadow:0 0 8px rgba(245,197,66,.9)}
+.introhp{margin:2px auto 8px}
+.nextgift{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 8px;font-weight:800;color:#6D3FD1}
+.nextgift img,.nextgift .ico{width:30px;height:30px}

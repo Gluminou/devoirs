@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.144.0",
+    "date": "2026-12-23",
+    "notes": [
+      "Plus d'espace entre les éléments des écrans de cadeau"
+    ]
+  },
+  {
     "version": "4.143.0",
     "date": "2026-12-23",
     "notes": [
