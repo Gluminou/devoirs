@@ -15,7 +15,14 @@ const SOFT_N=8,SOFT_HITS=5;
 function softN(){if(!battle||battle.trial)return 0;return softAhead()}
 // JEU-76: the same rule before the fight, so the Test page announces the soft count (8 questions, 5 right answers)
 function softAhead(){const f=store.get('devoirs.ftue',null);if(!f||!f.place)return 0;return store.get(TKEY,[]).length<3?SOFT_N:0}
-function softCut(qs){const s=softN();if(!s||qs.length<=s)return qs;battle.soft=1;track('combat_doux',{n:store.get(TKEY,[]).length+1});return qs.slice(0,s)}
+function softCut(qs){const s=softN();if(!s||qs.length<=s)return qs;battle.soft=1;track('combat_doux',{n:store.get(TKEY,[]).length+1});return softPick(qs,s)}
+// JEU-80: in those first fights the same kind of question comes 2 or 3 times in a row, so a new rule is not met at every
+// question: the kinds with the most questions first, 3 at most each, then whatever is left, still kind by kind.
+function softPick(qs,s){const ty=q=>String(q&&(q.type==='lect'?q.id:q.th||q.type||q.kind||q.id)||'') /* Lecture: type is 'lect' for all, id = the exercise */,G=new Map();
+ qs.forEach(q=>{const k=ty(q);if(!G.has(k))G.set(k,[]);G.get(k).push(q)});
+ const gs=[...G.values()].sort((a,b)=>Math.min(b.length,3)-Math.min(a.length,3)),out=[];
+ for(const g of gs){if(out.length>=s)break;if(g.length>1)out.push(...g.slice(0,Math.min(3,s-out.length)))}
+ for(const g of gs)for(const q of g)if(out.length<s&&!out.includes(q))out.push(q);return out}
 function battleFit(n){if(battle&&battle.soft){const h=Math.max(1,Math.min(battle.hits,SOFT_HITS,n));battle.hits=h;battle.max=battle.hp=h*battle.dmg;const t=$('hptxt');if(t)t.textContent=battle.hp+' / '+battle.max;return}
  if(!battle||n>=TEST_N)return;const h=Math.max(1,Math.min(battle.hits,Math.ceil(n*battle.hits/TEST_N)));battle.hits=h;battle.max=battle.hp=h*battle.dmg;const t=$('hptxt');if(t)t.textContent=battle.hp+' / '+battle.max}
 let battle=null;
