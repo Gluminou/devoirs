@@ -50,9 +50,12 @@ function lgBonusLine(){if(!lgBonusOn()||lgBonusN()>=ladderOf('dictee').length)re
 // JEU-75: the monsters really met and beaten (a child placed further does not count the skipped ones)
 function beaten(cat){if(!langCat(cat))return gotN(cat);
  return [...new Set([...Object.keys(LANGS),...profLangs()])].reduce((t,l)=>t+gotN(cat,l),0)}
+// PAR-38: until 4.143 a mistake of Lecture was kept without its language, only named at the end of its title when it was
+// not French (« … · en-GB »)
+function lectLang(x){return (/ · ([a-z]{2}-[A-Z]{2})$/.exec(x.th||'')||[])[1]||'fr-FR'}
 // a line of the logs (tests, sessions, mistakes) belongs to a subject, in a language: the dictation counts as Orthographe
 function isAct(x,c,l){const a=x.a==='dictee'?'orthographe':x.a;if(a!==c)return false;if(!l)return true;
- const g=x.lang||x.l||(x.a==='orthographe'?'fr-FR':'');if(g)return g===l;return x.a==='dictee'&&!!x.th&&x.th===langTitle(l)}
+ const g=x.lang||x.l||(x.a==='orthographe'?'fr-FR':x.a==='lecture'?lectLang(x):'');if(g)return g===l;return x.a==='dictee'&&!!x.th&&x.th===langTitle(l)}
 // ---- the questions ----
 function numSpec(n,l){return{n,l,s:0}}
 function makeNum(sp){const n=sp.n,l=sp.l;if(!KEYS[l]||!Number.isFinite(n))return null;

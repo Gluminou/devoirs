@@ -181,6 +181,9 @@ main:empty{display:none}
 .tbl th,.tbl td{border:2px solid var(--line);padding:8px 16px;text-align:left}.tbl td{font:700 24px var(--display);text-align:center;min-width:2.6em}
 .pose{display:grid;grid-template-columns:repeat(3,1.2em);justify-content:center;font:700 44px/1.25 var(--display);margin:10px auto 0;font-variant-numeric:tabular-nums}
 .pose span{text-align:center}.pose span:nth-child(n+4){border-bottom:4px solid currentColor}
+/* CON-79: the result, one digit under each column */
+.posr{margin-top:8px}.posr span{min-height:1.25em}.posr span:nth-child(n+2){margin:0 4px;border-bottom:4px solid var(--line)}
+.posr.ok{color:var(--ok)}.posr.no{color:var(--bad)}
 .target{font-family:var(--display);font-size:54px;font-weight:600;text-align:center}
 .purse{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .purse button{font-family:var(--display);font-weight:600;font-size:22px;border:3px solid transparent;color:#3B3205}
@@ -1108,6 +1111,8 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .psec{margin:14px 0 0;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 .psech{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;flex-wrap:wrap}.psech .psort{margin-top:6px}.psech+.ptable{margin-top:6px}
 .pweek{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}.pweek span{background:var(--bg);border-radius:12px;padding:8px 10px;text-align:center;font-size:14px}.pweek b{display:block;font-size:24px;line-height:1.1}
+/* PAR-39: a 4th number, the first fights (2 by 2 on a phone) */
+.pweek.four{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:640px){.pweek.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .prow.pnone{opacity:.5}
 /* SON-07: the speed of the voices, in the parents' settings */
 .pspeed{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:8px}
