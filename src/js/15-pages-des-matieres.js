@@ -26,7 +26,7 @@ function monstersStrip(cat,opt){opt=opt||{};const lang=opt.lang;
  // dictation: one row per language, each with its own monsters
  if(langCat(cat)&&!lang)return catLangs(cat).map(l=>{const n=gotN(cat,l);return `<p class="mlang">${langRow(cat,l)} · ${n>1?tt('{n} battus',{n}):tt('{n} battu',{n})}</p>${monstersStrip(cat,{...opt,lang:l})}`}).join('');
  // JEU-60: the strip ends with the last monster of her class (no shadow of a monster that will not come yet)
- const v=level(cat,lang),top=stopTop(cat,lang),n=Math.max(isFinite(top)?Math.min(monTotal(cat),top+1):monTotal(cat),v);setTimeout(stripsToNext,0);
+ const v=level(cat,lang),top=stopTop(cat,lang),n=Math.max(isFinite(top)?Math.min(monTotal(cat),top+1):monTotal(cat),v,gotTop(cat,lang));setTimeout(stripsToNext,0);
  return `<div class="mstrip${opt.small?' small':''}">${Array.from({length:n},(_,L)=>monCell(L,cat,lang,opt.go)).join('')}</div>`}
 // a monster still to beat: its shadow with a padlock, open for the next one (a tap goes to the fight when go is set)
 const monsterBox=(L,v,cat,lang,go)=>L===v&&go?`<button class="ms next" data-go="#${cat}/test${lang?'/'+lang:''}" aria-label="${tt('Combattre ce monstre')}"><span class="shadow">${monsterSVG(L,cat,lang)}${lockBadge(1)}</span><small>???</small></button>`

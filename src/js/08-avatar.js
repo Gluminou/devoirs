@@ -7,10 +7,15 @@ const winsAt=(cat,lang)=>{const L=level(cat,lang),p=store.get(placeKey(cat,lang)
 // skipped the ones before: the trial counts as the monster just under her start, the skipped ones stay in shadow.
 // wins() and level() do not change (rewards and parents' numbers read them).
 function gotFrom(cat,lang){const p=store.get(placeKey(cat,lang),null);return p&&p.L>0?p.L-1:0}
-function gotN(cat,lang){return Math.max(0,level(cat,lang)-gotFrom(cat,lang))}
+// PAR-40 (other thread): a redone first fight may lower the level; place.b keeps the monsters beaten before, as
+// intervals [first, after the last]. A monster counts as beaten in [gotFrom, level) or in one of those intervals.
+function gotMon(cat,lang,L){if(L>=gotFrom(cat,lang)&&L<level(cat,lang))return true;const p=store.get(placeKey(cat,lang),null);
+ return !!(p&&Array.isArray(p.b)&&p.b.some(r=>Array.isArray(r)&&L>=r[0]&&L<r[1]))}
+function gotTop(cat,lang){const p=store.get(placeKey(cat,lang),null),b=p&&Array.isArray(p.b)?p.b:[];return Math.max(level(cat,lang),...b.map(r=>Array.isArray(r)?+r[1]||0:0))}
+function gotN(cat,lang){let n=0;for(let L=0,t=gotTop(cat,lang);L<t;L++)if(gotMon(cat,lang,L))n++;return n}
 // one monster of a strip or of the bestiary: beaten, skipped by the placement (shadow, no padlock), or still to beat
-function monCell(L,cat,lang,go){const a=gotFrom(cat,lang),v=level(cat,lang);return L<a?`<div class="ms skip"><span class="shadow">${monsterSVG(L,cat,lang)}</span><small>???</small></div>`
- :L<v?`<div class="ms got"><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`:monsterBox(L,v,cat,lang,go)}
+function monCell(L,cat,lang,go){const v=level(cat,lang);return gotMon(cat,lang,L)?`<div class="ms got"><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`
+ :L<v?`<div class="ms skip"><span class="shadow">${monsterSVG(L,cat,lang)}</span><small>???</small></div>`:monsterBox(L,v,cat,lang,go)}
 // Every language she has played counts, even one the parents have unticked since: nothing won is ever taken back (4.63.1).
 // CON-73: Orthographe gives one present per level, whatever the language (the highest level); the bonus counts apart
 function wins(cat){const all=()=>[...new Set([...Object.keys(LANGS),...profLangs()])];if(cat==='orthographe')return Math.max(winsAt(cat),...all().map(l=>winsAt(cat,l)));
