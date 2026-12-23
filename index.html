@@ -4878,7 +4878,7 @@ const GEN={
   let nb=draw(lo);if(m>20){const ok=pbBank('probleme'+m,()=>draw(0)).filter(([j,a,b])=>(j<2?a:a+b)>lo);if(ok.length>=3)nb=ok[Math.floor(Math.random()*ok.length)]}
   const [j,a,b]=nb,sub=j<2,[txt,op,why]=P[j](a,b),ans=sub?a-b:a+b;
   return{html:`<p class="pb">${esc(txt)}</p>`,say:txt,a:ans,k:j+'-'+a+'-'+b,l:tt('Fais un dessin dans ta tête, puis écris la réponse.'),calc:[`${a} ${op==='-'?'−':'+'} ${b} = `,ans,''],why:`${why} ${a} ${op==='-'?'−':'+'} ${b} = ${ans}.`}},
- soustrou:(m,lo=0)=>{const a=rnd(Math.max(2,lo+1),m),c=rnd(0,a-1);return{q:`${a} − ? = ${c}`,a:a-c,k:`${a}-?=${c}`,l:tt('Complète la soustraction'),calc:[`${a} − `,a-c,` = ${c}`],why:tt("Le nombre caché, c'est ce qu'on enlève : {a} − {c} = {d}. Vérifie : {a} − {d} = {c}.",{a,c,d:a-c})}},
+ soustrou:(m,lo=0)=>{const a=rnd(Math.max(2,lo+1),m),c=rnd(0,a);/* TEC-34: 7 − ? = 7 too, 0 is an answer */return{q:`${a} − ? = ${c}`,a:a-c,k:`${a}-?=${c}`,l:tt('Complète la soustraction'),calc:[`${a} − `,a-c,` = ${c}`],why:tt("Le nombre caché, c'est ce qu'on enlève : {a} − {c} = {d}. Vérifie : {a} − {d} = {c}.",{a,c,d:a-c})}},
  droite:(m,lo=0)=>{const a=rnd(Math.max(2,lo+1),m),b=rnd(1,a),hops=[];for(let x=a-1;x>=a-b;x--)hops.push(x);
   // CON-69 (Glums 22/12): no number line under the calculation any more, she goes back in her head
   return{q:`${a} − ${b} = ?`,a:a-b,k:`${a}-${b}`,l:tt('Pars de {a} et recule de {b} dans ta tête',{a,b}),

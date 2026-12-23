@@ -108,6 +108,11 @@ jobs:
       - name: Tous les écrans donnent les mêmes chiffres
         run: node tools/check-chiffres.mjs
 
+      # TEC-34 (Glums, 23 décembre 2026) : les cas pièges du CP (répondre 0, 91 et 91 à comparer, deux fois le même mot
+      # dans la phrase, une pièce reprise, un bout de continent) sont tirés et joués à chaque envoi.
+      - name: Les cas pièges de chaque exercice
+        run: node tools/check-pieges.mjs
+
       # Deux monstres de deux matières n'ont jamais le même nom (JEU-46, 22 décembre 2026 : deux « Chuchoti »),
       # en français, en anglais et en mandarin.
       - name: Chaque monstre a son propre nom
