@@ -219,7 +219,12 @@ const EMOART={'🦣':'pet/histoire-0-1','🎧':'ui/ico-dictee','🧩':'ui/e-1f9e
  '🥐':'lw/1f35e','🌨':'lw/2744','⌛':'stk/maths-12','📸':'stk/dictee-3','🎆':'lw/1f389','🤲':'lw/270b','🔑':'item/lecture-e9','🪷':'lw/1f33f','🐪':'stk/geo-6','🤔':'guide/think',
  '🌰':'lw/1fad9','🐣':'lw/1f425','🥵':'lw/1f3c3','🕶':'lw/2600','🏘':'lw/1f3e0','👬':'lw/1f9d1-200d-1f91d-200d-1f9d1','🕳':'lw/1f33f','🎇':'lw/1f525','🏗':'lw/1f528','🏚':'lw/1f3e0',
  '🗝':'item/lecture-e9','🚍':'lw/1f68c','🏡':'lw/1f3e0','🎡':'lw/1f3aa','🚤':'lw/26f5','🧳':'lw/1f392','🌴':'stk/geo-1','🥾':'item/geo-s0','💬':'ui/e-1f4dd','🏜':'lw/2600',
- '🛠':'lw/1f528','💾':'lw/1f4e6','🎯':'lw/1f6a9','🌟':'lw/2b50','🔠':'ui/e-1f524','🎮':'lw/1fae7','🖨':'stk/orthographe-4','🎙':'lw/1f3a4'};
+ '🛠':'lw/1f528','💾':'lw/1f4e6','🎯':'lw/1f6a9','🌟':'lw/2b50','🔠':'ui/e-1f524','🎮':'lw/1fae7','🖨':'stk/orthographe-4','🎙':'lw/1f3a4',
+ // ART-20 (Glums OK 23/12 05:36): the 26 drawings that were missing for the CP
+ '🥑':'ui/e-1f951','🧑‍⚖':'ui/e-1f9d1-200d-2696','🖱':'ui/e-1f5b1','🐊':'ui/e-1f40a','🪣':'ui/e-1faa3','🌅':'ui/e-1f305','🍉':'ui/e-1f349',
+ '🛝':'ui/e-1f6dd','🃏':'ui/e-1f0cf','🎣':'ui/e-1f3a3','🍑':'ui/e-1f351','🔘':'ui/e-1f518','🪟':'ui/e-1fa9f','🛣':'ui/e-1f6e3',
+ '🏙':'ui/e-1f3d9','🪥':'ui/e-1faa5','🚰':'ui/e-1f6b0','🧴':'ui/e-1f9f4','💀':'ui/e-1f480','🦅':'ui/e-1f985','🪱':'ui/e-1fab1',
+ '☎':'ui/e-260e','🧽':'ui/e-1f9fd','🧤':'ui/e-1f9e4','🛩':'ui/e-1f6e9','🌺':'ui/e-1f33a','🌄':'ui/e-1f305','🌇':'ui/e-1f305'};
 // ART-19: the plain shapes, drawn here (no image to load): arrows, coloured discs, triangle, square, grid
 const EMOSVG=(()=>{const O='stroke="#2B1E3F" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"',L='fill="none" stroke="#2B1E3F" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"',
  disc=(f,h)=>`<circle cx="50" cy="50" r="42" fill="${f}" ${O}/><path d="M26 40Q32 24 48 22" fill="none" stroke="${h}" stroke-width="8" stroke-linecap="round"/>`,
