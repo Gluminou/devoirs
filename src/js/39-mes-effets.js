@@ -13,7 +13,7 @@ function fxCats(){return shown().filter(c=>fxAllOf(c).length)}
 function fxTile(tile){const L=myFx().slice(-3);return tile('#effets','--t-fx',L.map(f=>`<span class="stk fxk">${fxIcon(f)}</span>`).join(''),tt('Mes effets'))}
 function fxScreen(){header(tt('Mes effets'),'#');const mine=new Set(myFx().map(fxKey)),cur=fxCur();
  const card=f=>mine.has(fxKey(f))?`<button class="fxcard" data-fx="${fxKey(f)}" aria-pressed="${!!cur&&fxKey(cur)===fxKey(f)}"><span class="fxbig">${fxIcon(f,1)}</span><b>${esc(cap(fxName(f)))}</b></button>`
-  :`<div class="fxcard locked"><span class="fxbig">${fxIcon(f,1)}</span>${lockBadge(0)}<b>???</b></div>`;
+  :`<div class="fxcard locked"><span class="fxbw"><span class="fxbig">${fxIcon(f,1)}</span>${lockBadge(0)}</span><b>???</b></div>`;
  const cats=fxCats(),n=myFx().length;
  view().innerHTML=`<div class="fxpage"><div class="duel fxstage"><div class="mascot m-wave">${avatarSVG(cur?cur.cat:'')}</div><span class="vs">VS</span><div class="monster fxdummy">${fxTargetSVG()}</div></div>
   <p class="note">${n?tt('Touche un effet pour le voir. Il part sur le monstre à chaque bonne réponse.'):tt('Bats des monstres pour gagner tes effets de combat.')}</p>

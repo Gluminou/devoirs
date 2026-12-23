@@ -67,7 +67,7 @@ main:empty{display:none}
 .item .tx{display:flex;flex-direction:column;min-width:0}
 .item b{font-weight:800;line-height:1.25}
 .item small{color:var(--muted);font-weight:700}
-.sect{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:800;margin:4px 0 -6px}
+.sect{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:800;margin:4px 0 6px} /* JEU-72: was -6px, titles stuck to the boxes */
 
 /* buttons */
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
@@ -1040,8 +1040,8 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fxcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px;border:2px solid var(--line);border-radius:20px;background:var(--paper);font:inherit;text-align:center}
 .fxcard[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--paper))}
 .fxcard .fxbig{display:flex;align-items:center;justify-content:center;min-height:64px}
-.fxcard.locked .fxbig{filter:grayscale(1) brightness(.75);opacity:.45}.fxcard.locked .lk{position:absolute;top:8px;right:8px;left:auto;bottom:auto;transform:none;margin:0;width:26px;height:auto}
-.fxpage .sect{margin-top:18px}
+.fxcard.locked .fxbig{filter:grayscale(1) brightness(.75);opacity:.45}.fxcard .fxbw{position:relative;display:flex;justify-content:center;align-self:stretch} /* JEU-72: the padlock in the middle of the picture, as everywhere */
+.fxpage .sect{margin-top:18px}.fxpage .fxclassic{margin-top:16px}
 .fxcard.locked b{color:var(--muted,#8A8499)}
 .tiles.coll .tile.wide{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;gap:16px;text-align:left}.tiles.coll .tile.wide>span:last-child{flex:1}
 .tiles.coll .tstk .stk.dipk{font-size:min(44px,22cqw);display:grid;place-items:center;line-height:1}.tiles.coll .tstk .stk.mini .mart{width:100%;height:100%}
