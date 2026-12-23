@@ -56,11 +56,6 @@ jobs:
       - name: Pas de question répétée dans un test
         run: node tools/test-unique.mjs
 
-      # CON-77 (Glums, 23 décembre 2026) : chaque exercice du CP a au moins 8 questions. Ici, sans le contenu privé, la
-      # Géographie et la Lecture ; toutes les matières sont comptées avant chaque version (tools/release.json).
-      - name: Au moins 8 questions par exercice
-        run: node tools/check-series.mjs
-
       # L'app en anglais et en mandarin (Glums, 21 décembre 2026) : chaque texte passe par tt('texte français'),
       # les traductions sont dans i18n.js. Échoue si tt() reçoit autre chose qu'un texte écrit ou si une traduction
       # perd un {repère} ; liste les textes encore en français dans chaque langue.
@@ -78,6 +73,11 @@ jobs:
       # (Géographie et science : tools/check-content.mjs, avec le contenu privé.)
       - name: Une récompense et un monstre pour chaque victoire
         run: node tools/check-ladder.mjs
+
+      # CON-77 (Glums, 23 décembre 2026) : chaque exercice du CP a au moins 8 questions. Ici, sans le contenu privé, la
+      # Géographie et la Lecture ; toutes les matières sont comptées avant chaque version (tools/release.json).
+      - name: Au moins 8 questions par exercice
+        run: node tools/check-series.mjs
 
       # Chaque mini-jeu s'ouvre, aussi quand l'app démarre sur sa page (JEU-59, 22 décembre 2026 : une app rouverte sur
       # « Mes mini-jeux » s'arrêtait), et les mots de la catapulte ont tous leur dessin.
