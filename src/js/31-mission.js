@@ -67,6 +67,19 @@ function misCardSVG(n,fresh){const N=misCard(),card=Math.floor(Math.max(0,n-1)/N
  return `<svg class="mcard" viewBox="0 0 900 458" aria-hidden="true"><image href="${misImg('card')}" x="0" y="0" width="900" height="458"/>${slots}</svg>`}
 function misMedal(i){const M=misMedals();return `<img src="${misImg(M[i%M.length])}" alt="" draggable="false">`}
 function misShowcase(n){const m=Math.floor(n/misCard());if(!m)return '';return `<div class="mshow">${Array.from({length:m},(_,i)=>`<span class="mmedal${i===m-1&&n%misCard()===0?' mnew':''}">${misMedal(i)}</span>`).join('')}</div>`}
+// JEU-70 (Glums 23/12): the medal becomes a real gift. Her character wears her last medal on the home page (pinned on
+// her chest, in the avatar's 120 x 160 frame), and « Mes diplômes » ends with her showcase: every medal won and the card
+// in progress. A medal won stays shown even if a parent turns the challenges off.
+function misMedalsWon(){return Math.floor(misCount()/misCard())}
+function misWear(){const m=misMedalsWon();if(!m)return '';const M=misMedals();
+ return `<g class="medw"><image href="${misImg(M[(m-1)%M.length])}" x="${misWearAt()[0]}" y="${misWearAt()[1]}" width="${misWearAt()[2]}" height="${misWearAt()[2]}"/></g>`}
+// where the medal hangs: x, y, size
+function misWearAt(){return [62,90,20]}
+function misVitrine(){const n=misCount(),m=misMedalsWon(),left=misCard()-n%misCard();if(!n&&!misOn())return '';
+ return `<p class="sect">${tt('Mes médailles')}</p><div class="medvit">
+  <div class="medcard">${misCardSVG(n%misCard()?n:0)}</div>
+  <p class="medleft">${n?pl(left,tt('Encore {n} tampon pour la prochaine médaille',{n:left}),tt('Encore {n} tampons pour la prochaine médaille',{n:left})):tt('Finis les trois défis du jour pour gagner un tampon. Dix tampons donnent une médaille.')}</p>
+  ${m?`<div class="mshow medrow">${Array.from({length:m},(_,i)=>`<span class="mmedal">${misMedal(i)}</span>`).join('')}</div>`:''}</div>`}
 // the stamp of the day's mission, on the home page, after the rewards of her victories (pendingReveals)
 function missionChest(){if($('reveal')||(location.hash&&location.hash!=='#'))return;const s=store.get('devoirs.missionshow',-1);if(typeof s!=='number'||s<0)return;
  store.set('devoirs.missionshow',-1);const n=s+1,full=n%misCard()===0;
