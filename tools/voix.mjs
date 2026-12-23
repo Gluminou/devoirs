@@ -102,7 +102,7 @@ for (const x of await page.evaluate(({ NMAX, first }) => {
   // PAR-26: the familiars of the first egg, outside every subject
   (typeof PET_BONUS === 'object' ? PET_BONUS : []).forEach(p => { add(V, tt('Un nouveau familier : {n} !', { n: p.name })); add(V, tt('{n} !', { n: p.grown })); });
   for (const cat of Object.keys(CATS)) {
-    (EQUIP[cat] || []).forEach((x, j) => { const n = itemName(cat, j); add(V, tt('Nouvel accessoire : {n} !', { n })); add(V, tt('{n} devient en or !', { n })); });
+    (EQUIP[cat] || []).forEach((x, j) => { const n = itemName(cat, j); add(V, tt('Nouvel accessoire : {n} !', { n })); });
     (SHOES[cat] || []).forEach((x, j) => add(V, tt('Nouvelles chaussures : {n} !', { n: shoeName(cat, j) })));
     (ROBES[cat] || []).forEach((x, j) => add(V, tt('Nouvelle robe : {n} !', { n: robeName(cat, j) })));
     (PETS[cat] || []).forEach(p => { add(V, tt('Un nouveau familier : {n} !', { n: p.name })); add(V, tt('{n} !', { n: p.grown })); });
