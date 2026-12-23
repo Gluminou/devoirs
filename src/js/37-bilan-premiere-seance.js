@@ -10,10 +10,10 @@ function firstDay(){const f=store.get('devoirs.ftue',null);if(!f||!f.place||type
  const d=[...S,...T].map(x=>x.d).sort()[0];return d||null}
 function firstRecap(){const d=firstDay();if(!d)return '';const end=new Date(d+'T12:00');end.setDate(end.getDate()+7);if(today()>dstr(end))return '';
  const S=store.get(SLOG,[]).filter(x=>x.d===d),T=store.get(TKEY,[]).filter(x=>x.d===d);
- const min=Math.max(1,Math.floor(S.reduce((a,x)=>a+(x.sec||0),0)/60)),won=T.filter(x=>x.win).length;
+ const min=Math.max(1,Math.round(S.reduce((a,x)=>a+(x.sec||0),0)/60)),won=T.filter(x=>x.win).length,ns=starts().filter(x=>x.p.d===d).length;
  const rows=Object.keys(CATS).filter(isShown).flatMap(c=>catLangs(c).map(l=>({c,l,p:store.get(placeKey(c,l),null)}))).filter(x=>x.p&&typeof x.p.L==='number');
  const unit=(c,l)=>`${CATS[c].icon} ${esc(CATS[c].name)}${l?' '+LANGS[l].flag:''}`;
  return `<div class="pfirst"><p class="psec">🌱 ${tt('Sa première aventure ({when})',{when:esc(whenText(d))})}</p>
-  <div class="pweek"><span><b>${min}</b> ${tt('min')}</span><span><b>${T.length}</b> ${pl(T.length,tt('combat'),tt('combats'))}</span><span><b>${won}</b> ${pl(won,tt('victoire'),tt('victoires'))}</span></div>
+  <div class="pweek${ns?' four':''}"><span><b>${min}</b> ${tt('min')}</span>${ns?`<span><b>${ns}</b> ${pl(ns,tt('premier combat'),tt('premiers combats'))}</span>`:''}<span><b>${T.length}</b> ${pl(T.length,tt('test'),tt('tests'))}</span><span><b>${won}</b> ${pl(won,tt('victoire'),tt('victoires'))}</span></div>
   ${rows.length?`<div class="pdig"><div><p class="psub">🧭 ${tt('Où chaque matière commence')}</p><ul>${rows.map(x=>`<li>${unit(x.c,x.l)} : ${tt('niveau {L}',{L:x.p.L})}</li>`).join('')}</ul>
   <small>${tt('Ce niveau vient de son premier combat dans la matière. Il monte à chaque monstre battu, à son rythme.')}</small></div></div>`:''}</div>`}
