@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.142.0",
+    "date": "2026-12-23",
+    "notes": [
+      "Quatre choix de réponse, Test de lecture repris là où tu l'as laissé, un son pour chaque effet de combat, cible dessinée et petites corrections"
+    ]
+  },
+  {
     "version": "4.141.0",
     "date": "2026-12-23",
     "notes": [

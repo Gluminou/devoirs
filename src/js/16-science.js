@@ -98,7 +98,7 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
    :`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div>${yourTxt(q,v)?`<div class="yours">${tt('Ta réponse :')} <s>${esc(yourTxt(q,v))}</s></div>`:''}${q.form==='flag'?`<div class="bigflag small"><img src="flags/${q.a}.svg" alt=""></div>`:''}
      <div class="good">${q.ans!=null?`${tt('La bonne réponse :')} <b>${esc(q.ans)}</b>`:`<b>${esc(q.fixShow||q.fix)}</b>`}</div>${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}</div>
      <button class="btn main big" id="nx">${i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
-  if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},svg?2300:1300)}
+  if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},(svg?2300:1300)+hitWait())}
   // 4.61 (Glums: « je veux que l'utilisateur entende l'explication de la correction dans son intégralité »): Suivant
   // waits until the voice has read the whole correction (fixWait), then wakes up
   else{fixWait($('nx'),()=>speak(q.fix,q.lg||UI_VOICE,SAY));$('nx').onclick=next;fixCard(cat)}}
@@ -108,7 +108,7 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
    if(test){record(q.statKey,right);if(right)missFix(q.missKey,q.missId);else missAdd(q.missKey,q.missId,q.missItem);right?battleHit():battleMiss(q.kind);runTick(R,at+1,ok,res.map(x=>x?'1':'0').join(''),secs)}
    if(!right)logError(cat,q.cat,q.say,typed,q.a,test,q.lg);
    const d=view().querySelectorAll('.dot')[at];if(d)d.classList.add(right?'ok':'no');
-   if(right){const fb=$('fb');setTimeout(()=>{if(i===at&&fb&&document.body.contains(fb)){if(test&&battle&&battle.dead)finish();else next()}},1300)}}})}
+   if(right){const fb=$('fb');setTimeout(()=>{if(i===at&&fb&&document.body.contains(fb)){if(test&&battle&&battle.dead)finish();else next()}},1300+hitWait())}}})}
  function next(){hush();i++;if(i<qs.length)draw();else finish()}
  function finish(){numStop();const n=res.filter(x=>x!=null).length;sessionDone(cat,test,n,ok,secs,lang||undefined);
   const recap=`<table class="recap wide"><thead><tr><th>${tt('Question')}</th><th>${tt('Réponse')}</th></tr></thead><tbody>${qs.slice(0,n).map((q,j)=>`<tr class="${res[j]?'ok':'no'}"><td>${q.icon} ${q.form==='num'?`${q.n} <button class="btn" data-n="${q.n}" data-l="${q.lg}" aria-label="${tt('Réécouter {n}',{n:q.n})}">🔊</button>`:esc(q.say)}</td><td>${res[j]?'✓':'✗'} ${q.form==='num'?(res[j]?'':`<s>${esc(wrote[j]||'')}</s> `)+numWordHTML(q.n,q.lg):esc(cap(q.labels?label(q,q.a):gname(q.form==='cont'||q.form==='capof'||q.form==='q'?q.a:q.id).n))}</td></tr>`).join('')}</tbody></table>`;

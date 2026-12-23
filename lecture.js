@@ -1269,6 +1269,9 @@ const EX=[
    opts [{h: HTML, t: text}], r (the right one), fix {h, say} (the correction), key (never twice in a Test), flash (ms:
    the stem shows that long, then hides). The phonology and listening ones are oral: she hears, she does not read. */
 const GQ={};
+// ART-17 (Glums' photo 23/12): above a question she hears, the drawn ear and headphones of the app, never the emoji
+const EAR=`<div class="lbig lsm" aria-hidden="true">${pe('👂')}</div>`;
+const PHONES='<div class="lbig lsm" aria-hidden="true"><img class="lwi" src="art/ui/ico-dictee.webp" alt="" draggable="false"></div>';
 const nrm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const gOpts=(right,others)=>{const o=shuffle([right,...others]);return{opts:o,r:o.indexOf(right)}};
 // P0 22/12 (Glums' photo: « ca » and « ka » offered together): how a short written syllable SOUNDS, so a wrong choice
@@ -1302,7 +1305,7 @@ GQ.sons={first:()=>true,make(pk){const out=[],W=frWordsPic();
  // how many words in a sentence she hears (no apostrophe: « c'est » would be one word or two)
  pk.sentences().filter(x=>!/['’]/.test(x.p)).forEach(x=>{const n=x.p.replace(/[.!?,]/g,'').trim().split(/\s+/).length;if(n<3||n>8)return;
   const {opts,r}=gOpts(String(n),[n-1,n+1,n+2].map(String));
-  out.push({key:'mots:'+x.p,Q:'Écoute la phrase. Combien de mots a-t-elle ?',say:`Combien de mots dans cette phrase : ${x.p}`,stem:'<div class="lbig lsm" aria-hidden="true">👂</div>',
+  out.push({key:'mots:'+x.p,Q:'Écoute la phrase. Combien de mots a-t-elle ?',say:`Combien de mots dans cette phrase : ${x.p}`,stem:EAR,
    opts:opts.map(v=>({h:`<b class="gnum">${v}</b>`,t:v})),r,fix:{h:x.p.replace(/[.!?]/g,'').trim().split(/\s+/).map(w=>`<span class="gw">${esc(w)}</span>`).join(' ')+` : ${n}`,say:x.p}})});
  return shuffle(out)},sayAll:()=>['Combien de syllabes entends-tu ?','Écoute la phrase. Combien de mots a-t-elle ?']};
 // lecture flash: the word shows a short time, then hides; she finds its picture (shorter as the steps go)
@@ -1332,14 +1335,14 @@ const EC_STORY={
  'La médaille de Nina':['Nina court très vite à la course de l\'école et gagne une médaille.','Nina perd sa bouteille d\'eau pendant la course et elle pleure.','Papa fait la course avec une abeille et il gagne une médaille.','Nina arrive la dernière à la course, et elle est très triste.',
   'C\'est le jour de la course.','Nina court vite.','Elle arrive la première.','Elle gagne une médaille.']};
 const EC_TALK=[
- ['Tu veux sortir de la classe. Que dis-tu à la maîtresse ?','Madame, est-ce que je peux sortir, s\'il vous plaît ?','Hé, je sors !','Salut, je peux sortir ?'],
- ['Tu dis bonjour au directeur de l\'école. Que dis-tu ?','Bonjour, monsieur le directeur.','Salut, ça va ?','Coucou !'],
- ['Ton copain te prête son vélo. Que lui dis-tu ?','Merci, c\'est sympa !','Je vous remercie infiniment, monsieur.','Donne !'],
- ['Tu demandes de l\'eau à la dame de la cantine. Que dis-tu ?','S\'il vous plaît, madame, je peux avoir de l\'eau ?','De l\'eau !','Hé, donne-moi de l\'eau !'],
- ['Tu bouscules un monsieur dans la rue. Que dis-tu ?','Pardon, monsieur.','Pousse-toi !','Coucou !'],
- ['Tu veux jouer avec ta copine. Que lui dis-tu ?','Tu viens jouer avec moi ?','Madame, voulez-vous jouer avec moi ?','Viens ici tout de suite !'],
- ['Tu as cassé le crayon de ton voisin. Que lui dis-tu ?','Pardon, je l\'ai cassé sans faire exprès.','C\'est pas moi !','Bof, c\'est rien.'],
- ['Le soir, tu quittes la maîtresse. Que dis-tu ?','Au revoir, madame, à demain !','Salut, à plus !','Bye bye !']];
+ ['Tu veux sortir de la classe. Que dis-tu à la maîtresse ?','Madame, est-ce que je peux sortir, s\'il vous plaît ?','Hé, je sors !','Salut, je peux sortir ?','Au revoir, je m\'en vais !'],
+ ['Tu dis bonjour au directeur de l\'école. Que dis-tu ?','Bonjour, monsieur le directeur.','Salut, ça va ?','Coucou !','Bonne nuit, monsieur !'],
+ ['Ton copain te prête son vélo. Que lui dis-tu ?','Merci, c\'est sympa !','Je vous remercie infiniment, monsieur.','Donne !','De rien !'],
+ ['Tu demandes de l\'eau à la dame de la cantine. Que dis-tu ?','S\'il vous plaît, madame, je peux avoir de l\'eau ?','De l\'eau !','Hé, donne-moi de l\'eau !','Merci, au revoir !'],
+ ['Tu bouscules un monsieur dans la rue. Que dis-tu ?','Pardon, monsieur.','Pousse-toi !','Coucou !','Merci, monsieur !'],
+ ['Tu veux jouer avec ta copine. Que lui dis-tu ?','Tu viens jouer avec moi ?','Madame, voulez-vous jouer avec moi ?','Viens ici tout de suite !','Pardon, c\'est ma faute.'],
+ ['Tu as cassé le crayon de ton voisin. Que lui dis-tu ?','Pardon, je l\'ai cassé sans faire exprès.','C\'est pas moi !','Bof, c\'est rien.','Merci, c\'est gentil !'],
+ ['Le soir, tu quittes la maîtresse. Que dis-tu ?','Au revoir, madame, à demain !','Salut, à plus !','Bye bye !','Bonjour, madame !']];
 // the instructions in several steps: always the same ones (a recorded clip each), made from the first picture words
 const ecOrders=pk=>{const A=frWordsPic().filter(x=>x.g&&x.k<=12).slice().sort((a,b)=>a.p.localeCompare(b.p)),W=A.filter((_,j)=>j%Math.max(1,Math.floor(A.length/12))===0).slice(0,12),n=W.length,out=[];if(n<6)return out;
  for(let j=0;j<16;j++){const a=W[j%n],b=W[(j*5+3)%n],c=W[(j*7+1)%n],three=j>=8&&c!==a&&c!==b;if(a===b)continue;const L=three?[a,b,c]:[a,b];
@@ -1348,35 +1351,75 @@ const ecOrders=pk=>{const A=frWordsPic().filter(x=>x.g&&x.k<=12).slice().sort((a
 const ecTile=t=>({x:{t,h:`<span class="lstp">${esc(t)}</span>`}});
 GQ.ecoute={first:()=>true,make(pk,k){const out=[],L=lastOf(pk),K=k==null?L:k;
  build(pk,'phrase-image',L).forEach(q=>{const s=sayOf(pk,q.s),r=q.opts.findIndex(o=>o.ok);
-  out.push({key:'p:'+q.src.join('|'),Q:'Écoute bien, puis touche le bon dessin.',say:s,stem:'<div class="lbig lsm" aria-hidden="true">👂</div>',opts:q.opts.map(o=>({h:o.h,t:'',pic:1})),r,fix:{h:esc(s),say:s},sc:1})});
- (pk.texts||[]).forEach(t=>{const story=[plainW(t.title)+'.',...t.s.map(x=>x.p)].join(' ');t.qs.forEach((Q,qi)=>{const {opts,r}=gOpts(Q.a[0],Q.a.slice(1));
-  out.push({key:'x:'+t.p+'|'+qi,Q:Q.q,say:story+' '+Q.q,stem:`<div class="lbig lsm" aria-hidden="true">🎧</div><p class="note">${esc(plainW(t.title))}</p>`,
+  out.push({key:'p:'+q.src.join('|'),Q:'Écoute bien, puis touche le bon dessin.',say:s,stem:EAR,opts:q.opts.map(o=>({h:o.h,t:'',pic:1})),r,fix:{h:esc(s),say:s},sc:1})});
+ (pk.texts||[]).forEach(t=>{const story=[plainW(t.title)+'.',...t.s.map(x=>x.p)].join(' ');t.qs.forEach((Q,qi)=>{if(Q.find)return;const {opts,r}=gOpts(Q.a[0],Q.a.slice(1)); // CON-76: « ?? » questions touch a sentence of a text on the screen; here there is none
+  out.push({key:'x:'+t.p+'|'+qi,Q:Q.q,say:story+' '+Q.q,stem:`${PHONES}<p class="note">${esc(plainW(t.title))}</p>`,
    opts:opts.map(a=>Q.pic?{h:pe(wordOf(a).e),t:plainW(a),pic:1}:{h:esc(plainW(a)),t:plainW(a)}),r,fix:{h:esc(plainW(Q.a[0])),say:Q.fix>=0?t.s[Q.fix].p:plainW(Q.a[0])}})})});
  // CON-67: the summary and the order of a story (from step 20: the choices are read), instructions in steps, the right words
- (pk.texts||[]).forEach(t=>{const E=EC_STORY[t.p];if(!E||K<20)return;const story=[plainW(t.title)+'.',...t.s.map(x=>x.p)].join(' '),stem=`<div class="lbig lsm" aria-hidden="true">🎧</div><p class="note">${esc(plainW(t.title))}</p>`;
+ (pk.texts||[]).forEach(t=>{const E=EC_STORY[t.p];if(!E||K<20)return;const story=[plainW(t.title)+'.',...t.s.map(x=>x.p)].join(' '),stem=`${PHONES}<p class="note">${esc(plainW(t.title))}</p>`;
   const {opts,r}=gOpts(E[0],E.slice(1,4));out.push({key:'rs:'+t.p,Q:'Quel est le bon résumé de l’histoire ?',say:story,stem,opts:opts.map(a=>({h:esc(a),t:a})),r,fix:{h:esc(E[0]),say:E[0]}});
   const st=E.slice(4);out.push({key:'ro:'+t.p,Q:'Remets l’histoire dans l’ordre.',say:story,stem,tiles:1,again:0,w:st.map(x=>({t:x})),o:shuffle(st.map(ecTile)),opts:[],r:-1,fix:{h:st.map(esc).join('<br>'),say:st.join(' ')}})});
- ecOrders(pk).forEach((x,j)=>out.push({key:'co:'+j,Q:'Écoute la consigne : touche les dessins dans le bon ordre.',say:x.say,stem:'<div class="lbig lsm" aria-hidden="true">👂</div>',tiles:1,again:0,
+ ecOrders(pk).forEach((x,j)=>out.push({key:'co:'+j,Q:'Écoute la consigne : touche les dessins dans le bon ordre.',say:x.say,stem:EAR,tiles:1,again:0,
   w:x.L.map(y=>({t:y.p})),o:shuffle(x.o.map(y=>({x:{t:y.p,h:pe(y.e)}}))),opts:[],r:-1,fix:{h:x.L.map(y=>pe(y.e)+' '+esc(y.p)).join(' → '),say:x.say}}));
- if(K>=20)EC_TALK.forEach(([q,...a],j)=>{const {opts,r}=gOpts(a[0],a.slice(1));out.push({key:'ta:'+j,Q:q,say:q,stem:'<div class="lbig lsm" aria-hidden="true">💬</div>',opts:opts.map(x=>({h:esc(x),t:x})),r,fix:{h:esc(a[0]),say:a[0]}})});
+ if(K>=20)EC_TALK.forEach(([q,...a],j)=>{const {opts,r}=gOpts(a[0],a.slice(1));out.push({key:'ta:'+j,Q:q,say:q,stem:EAR,opts:opts.map(x=>({h:esc(x),t:x})),r,fix:{h:esc(a[0]),say:a[0]}})});
  return shuffle(out)},sayAll:pk=>['Écoute bien, puis touche le bon dessin.',...(pk.texts||[]).map(t=>[plainW(t.title)+'.',...t.s.map(x=>x.p)].join(' '))]};
 // dictation: a syllable, a word with a silent letter (picture + voice), a short sentence; she picks the right spelling
 const SILENT={t:['d','s','x'],d:['t','s'],s:['t','x'],x:['s','t'],p:['t','s'],z:['s','t'],c:['t','s'],g:['d','t']};
+// « Laquelle est bien écrite ? » : plausible misspellings of the words of the sentences, one table for the whole CP. Each one
+// is wrong in every sentence of the list (a real word is there only when it cannot fit). Names of people have none.
+const DP_MISS=Object.fromEntries(("est:et es|la:là|là:la lat|a:à as|sur:surt sure|dans:dan dent|un:in ein|une:unne hune|lit:li litt|il:ils|avec:avek avaic|sous:sou sout|vélo:vélau vélot|"
+ +"elle:ele elles|de:deux|chat:cha chats|y:i|rue:ru rues|l'arbre:larbre l'arbe|les:lé lait|joue:jou jout|mur:murt mure|loup:lou lout|va:vat vas|son:sont|"
+ +"amie:amit ammie|ami:amie amit|à:a|fée:fé fait|vu:vut vue|chez:ché cher|pas:pat|tapis:tapi tapit|rat:ra ratt|pont:pon pond|lac:lak laq|"
+ +"gâteau:gâto gâtau|fleur:flor fleure|l'eau:l'au leau|l'allée:l'allé lallée|c'est:s'est cé|roux:rou rout|souris:souri sourit|en:an ent|"
+ +"cheminée:cheminé chemminé|roule:roul roulent|répare:répar réparre|mots:mos mo|tortue:tortu tortut|tomate:tomat tomatte|robot:robo robeau|"
+ +"chaton:chatton chatom|joli:joly jolit|rit:ri rie|l'île:lîle l'ille|cheval:cheuval chevale|poule:poul poulle|bébé:béber bébét|pompier:pompié ponpier|"
+ +"monte:mont montte|cour:cours courre|l'auto:l'oto lauto|dé:der dès|rose:roze rosse|dort:dor dorre|lapin:lapain lapein|train:trin trein|du:dut due|"
+ +"pingouin:pinguouin pingoin|chaise:chèse chaize|citron:sitron cintron|table:tabl tabble|mange:manje menge|l'échelle:léchelle l'échèle|ciel:siel cièle|"
+ +"fila:filat phila|lilas:lila lilat|foulard:foular foulare|des:dé dès|loups:lous louts|hurlent:hurle hurlen|fort:for forre|chasse:chase chass|"
+ +"mousse:mouse mouce|allumé:allumer alumé|journal:journale jourrnal|vis:viss visse|partie:parti partit|n'a:na n'as|ajouté:ajouter ajoutet|"
+ +"vite:vitte vitt|taché:tacher tachet|pull:pul pulle|préféré:préférer préfèré|apporté:aporté apporter|venu:venut venue|l'amie:lamie l'amit|"
+ +"tomates:tomate tomattes|poussent:pousse pouse|pot:peau pau|n'est:nez n'et|pyjama:pijama pyjamat|séché:sécher sèché|fil:file fill|lama:lamat lamma|"
+ +"fourmi:fourmie fourmit|roue:rou rout|lave:lav lavve|sourit:souri sourie|l'ours:lours l'ourse|lune:lunne lun|luit:lui luie|nounours:nounour nounourse|"
+ +"l'âne:lâne l'ane|pomme:pome ponme|soupe:soup souppe|nappe:nape napp|tarte:tart tartte|pirate:pirat piratte|moto:motot moteau|balle:bale bal|"
+ +"bus:buss busse|jolie:joli jolit|robe:rob robbe|mouton:mouthon moutton|ballon:balon ballont|bonbon:bombon bonbont|canard:canar canare|"
+ +"cochon:cauchon cochont|camion:kamion camiont|koala:coala koalat|chaussure:chossure chaussur|lézard:lézar lésard|cadeau:cado cadau|"
+ +"dinosaure:dinosore dinosaur|douche:douch dousche|panda:pandat penda|ruban:rubant ruben|maman:mamen mamant|tente:tent tentte|mal:male mall|"
+ +"dent:dant den|tambour:tanbour tambourt|crabe:crab krabe|sable:sabl sabble|frite:frit fritte|cloche:cloch klauche|drapeau:drapo drapau|bol:bole boll|"
+ +"dragon:dragont dragom|kangourou:kangouroux cangourou|guitare:gitare guitar|bague:bage bag|tigre:tigr tygre|sapin:sapain sapein|poussin:poussain pousin|"
+ +"ma:mat m'a|main:min mein|pain:pein paint|danser:dansé danssé|rocher:roché rochet|adore:ador adorre|chanter:chanté chantet|ramer:ramé rammer|"
+ +"reine:rène raine|maison:maizon mèson|fraise:fraize frèse|fait:fai fé|crêpe:crèpe craipe|zèbre:zaibre zébre|forêt:forè foraît|"
+ +"l'éléphant:l'éléfant léléphant|dauphin:dofin daufin|saute:sote saut|pondu:pondut pondue|œuf:euf œufe|feu:feut feux|roi:roit rois|oiseaux:oiseau oisaux|"
+ +"chantent:chante chanttent|poisson:poison poissont|enfants:enfant anfants|jouent:joue joues|loin:loint louin|coin:coint couin|poing:poin poingt|"
+ +"fermé:fermer fairmé|cerise:serise ceriz|glace:glasse glase|au:o eau|girafe:jirafe giraphe|orange:oranje aurange|l'ange:lange l'anje|pigeon:pijon pigon|"
+ +"toit:toi toie|nage:naje nagge|l'araignée:l'araigné laraignée|cygne:cigne cygn|champignon:chanpignon champinion|baleine:balène balaine|mer:mère maire|"
+ +"serpent:serpan cerpent|chaussette:chossette chaussète|contre:contr kontre|chien:chein chient|niche:nich niches|magicien:majicien magicient|"
+ +"potion:possion potiont|l'avion:lavion l'aviont|papillon:papiyon papilon|grenouille:grenouye grenouile|fille:fiye filie|crayon:créyon craion|"
+ +"gorille:goriye gorile|soleil:soleille solèy|brille:briye brile|l'écureuil:l'écureil lécureuil|réveil:réveille révèy|fauteuil:foteuil fauteil|"
+ +"l'abeille:l'abeil labeille|feuille:feuil feuye|tombe:tonbe tomb|médaille:médail médaye|grandes:grande grendes|oreilles:oreille aureilles|"
+ +"lundi:lundit l'undi|l'école:lécole l'écolle|taxi:taxie taksi|wagon:vagon wagont|derrière:derière dérrière|saxophone:saxofone saxophonne|"
+ +"kiwi:kiwie quiwi|papa:papat pappa|tonton:tontom")
+ .split('|').map(e=>{const [w,m]=e.split(':');return[w,m.split(' ')]}));
+// the sentence with one word misspelled, up to 3 of them, on different words as far as possible
+const dpWrong=p=>{const T=p.split(' '),L=[],low=t=>t.toLowerCase().replace(/[.!?,;:]+$/,'');
+ T.forEach((t,j)=>{const w=low(t),tail=t.slice(w.length),nx=low(T[j+1]||'');
+  let m=DP_MISS[w]||[];if(!j&&/^(la|a|là)$/.test(w))m=[];
+  if(w==='est'&&/^(une?|les?|la|son)$/.test(nx))m=m.filter(y=>y!=='et'); // « Lola et une amie » is well written
+  shuffle(m).forEach((y,n)=>L.push({n,s:T.map((x,i)=>i===j?(j||x[0]===w[0]?y:y[0].toUpperCase()+y.slice(1))+tail:x).join(' ')}))});
+ return[...new Set(shuffle(L).sort((a,b)=>a.n-b.n).map(x=>x.s))].filter(x=>x!==p).slice(0,3)};
 GQ.dictee={first:(pk,k)=>wordsAt(pk,k).length>=6,make(pk,k){const out=[],W=wordsAt(pk,k),K=FR_KNOWN[Math.min(k,FR_KNOWN.length-1)];
  // syllables of the words she can read: consonant(s) + vowel, heard alone
  const syls=[...new Set(W.flatMap(x=>sylOf(x.w)).filter(s=>{if(!/^[a-zéèê]{2,3}$/.test(s))return false;const g=graphemes(s);return g.length===2&&g.join('')===s&&!VOW.includes(g[0][0])&&['a','i','o','u','é','è','ou','on','an','oi'].includes(g[1])&&g.every(x=>K.has(x))}))];
  syls.forEach(s=>{const L=[...s],v=[...new Set([L.slice().reverse().join(''),L.map((c,j)=>j===0?[...(LOOK[c]||'')].find(d=>!VOW.includes(d))||c:c).join(''),
    L.map((c,j)=>j===L.length-1?({a:'o',o:'a',i:'u',u:'i',é:'è',è:'é',e:'a'}[c]||c):c).join('')])].filter(x=>x!==s&&!/(.)\1/.test(x)&&sndKey(x)!==sndKey(s)).slice(0,3);if(v.length<3)return;
-  const {opts,r}=gOpts(s,v);out.push({key:'ds:'+s,Q:'Écoute la syllabe. Comment s’écrit-elle ?',say:s,stem:'<div class="lbig lsm" aria-hidden="true">👂</div>',opts:opts.map(o=>({h:`<b class="gsyl">${esc(o)}</b>`,t:o})),r,fix:{h:`<b class="gsyl">${esc(s)}</b>`,say:s},fresh:1})});
+  const {opts,r}=gOpts(s,v);out.push({key:'ds:'+s,Q:'Écoute la syllabe. Comment s’écrit-elle ?',say:s,stem:EAR,opts:opts.map(o=>({h:`<b class="gsyl">${esc(o)}</b>`,t:o})),r,fix:{h:`<b class="gsyl">${esc(s)}</b>`,say:s},fresh:1})});
  // a word with a silent letter at the end (not a mute e): the picture tells which word it is
  W.filter(x=>/\[([a-z]+)\]$/.test(x.w)&&!/\[e\]$/.test(x.w)&&LW.has(lwKey(x.e))).forEach(x=>{const m=x.w.match(/\[([a-z]+)\]$/)[1],base=plainW(x.w).slice(0,-m.length),last=m[m.length-1];
   const v=[...new Set([base+m.slice(0,-1),...(SILENT[last]||['t','s']).map(c=>base+m.slice(0,-1)+c)])].filter(y=>y!==x.p).slice(0,3);if(v.length<3)return;
   const {opts,r}=gOpts(x.p,v);out.push({key:'dw:'+x.p,Q:'Comment s’écrit ce mot ? Attention à la lettre muette !',say:x.p,stem:`<div class="lbig lsm">${pe(x.e)}</div>`,opts:opts.map(o=>({h:`<b class="gsyl">${esc(o)}</b>`,t:o})),r,fix:fixW(x,'la lettre '+m+' ne s’entend pas'),fresh:x.k===k})});
- // a short sentence: the right one, one with a word left out, one with a mistake on a word
- pk.sentences().filter(x=>x.k<=k&&x.w.length>=3&&x.w.length<=7).forEach(x=>{const T=x.p.replace(/[.!?]$/,'').split(' '),end=x.p.slice(-1);if(T.length<3)return;
-  const cut=1+Math.floor(Math.random()*(T.length-1)),miss=T.filter((_,j)=>j!==cut).join(' ')+end,j=T.findIndex((w,n)=>n>0&&w.length>=3),bad=j<0?null:T.map((w,n)=>n===j?w.slice(0,-1):w).join(' ')+end;
-  if(!bad||bad===x.p)return;const {opts,r}=gOpts(x.p,[miss,bad]);
-  out.push({key:'dp:'+x.p,Q:'Écoute la phrase. Laquelle est bien écrite ?',say:x.p,stem:'<div class="lbig lsm" aria-hidden="true">👂</div>',opts:opts.map(o=>({h:esc(o),t:o})),r,fix:{h:esc(x.p),say:x.p},fresh:x.k===k})});
+ // a short sentence among four: every wrong one sounds the same and has ONE word misspelled (DP_MISS), on different words first
+ pk.sentences().filter(x=>x.k<=k&&x.w.length>=3&&x.w.length<=7).forEach(x=>{const v=dpWrong(x.p);if(v.length<3)return;
+  const {opts,r}=gOpts(x.p,v);
+  out.push({key:'dp:'+x.p,Q:'Écoute la phrase. Laquelle est bien écrite ?',say:x.p,stem:EAR,opts:opts.map(o=>({h:esc(o),t:o})),r,fix:{h:esc(x.p),say:x.p},fresh:x.k===k})});
  return shuffle(out)},sayAll:()=>['Écoute la syllabe. Comment s’écrit-elle ?','Comment s’écrit ce mot ? Attention à la lettre muette !','Écoute la phrase. Laquelle est bien écrite ?']};
 /* ---------- CON-65 (Glums 22/12, « écrire » for 100 % of the CP): Écrire des phrases, French only ----------
    She writes rather than picks: a heard sentence built with word labels (with two traps: a sound-alike word, a word
@@ -1402,7 +1445,7 @@ GQ.phrases={first:(pk,k)=>pk===FR&&k>=4,make(pk,k){const out=[];if(pk!==FR)retur
   const traps=[];ws.forEach(w=>{const s=PH_SAME[w.toLowerCase()];if(s&&!ws.includes(s))traps.push(s)});
   x.w.forEach(t=>{const m=String(t.t).replace(/[.!?,;:]/g,'').match(/\[([a-z]+)\]$/);if(m&&m[1]!=='e'){const p=plainW(t.t).replace(/[.!?,;:]/g,'');traps.push(p.slice(0,-m[1].length))}});
   const tr=[...new Set(shuffle(traps))].filter(t=>t&&!ws.includes(t)).slice(0,2);
-  if(tr.length)out.push({key:'dt:'+x.p,Q:'Écoute la phrase, puis écris-la avec les étiquettes.',say,stem:'<div class="lbig lsm" aria-hidden="true">👂</div>',
+  if(tr.length)out.push({key:'dt:'+x.p,Q:'Écoute la phrase, puis écris-la avec les étiquettes.',say,stem:EAR,
    tiles:1,again:0,w:ws.map(t=>({t})),o:shuffle([...ws,...tr].map(t=>({x:{t}}))),opts:[],r:-1,fix:{h:esc(ws.join(' ')+'.'),say},fresh});
   // 2. where the spaces go (read, and heard)
   if(ws.length>=3){const glued=ws.join(''),v=new Set(),j=1+Math.floor(Math.random()*(ws.length-1));
@@ -1419,7 +1462,7 @@ GQ.phrases={first:(pk,k)=>pk===FR&&k>=4,make(pk,k){const out=[];if(pk!==FR)retur
   if(n<a.p.length-2||n>=a.p.length||!VOW.includes(a.p[a.p.length-n]))return;
   const o=shuffle(phLike(b.p)).filter(y=>y!==a.p&&!W.some(z=>z.p===y)).slice(0,3);if(o.length<3)return;const {opts,r}=gOpts(b.p,o);
   out.push({key:'an:'+a.p+'|'+b.p,Q:`Tu sais écrire « ${a.p} ». Écoute le mot qui rime, et touche-le bien écrit.`,say:b.p,
-   stem:`<div class="lbig lsm"><b class="gw">${esc(a.p)}</b> 👂</div>`,opts:opts.map(t=>({h:`<b>${esc(t)}</b>`,t})),r,fix:{h:`${esc(a.p)} → <b>${esc(b.p)}</b>`,say:b.p},fresh:b.k===k})}));
+   stem:`<div class="lbig lsm"><b class="gw">${esc(a.p)}</b> ${pe('👂')}</div>`,opts:opts.map(t=>({h:`<b>${esc(t)}</b>`,t})),r,fix:{h:`${esc(a.p)} → <b>${esc(b.p)}</b>`,say:b.p},fresh:b.k===k})}));
  // 4. a list on a model (from step 10: the s of the plural is read from there on)
  if(k>=10){const N=wordsAt(pk,k).filter(x=>x.g&&/^[a-zéèêç]+$/.test(x.p)).map(x=>({p:plainW(x.w),g:x.g,k:x.k})).filter(x=>phPlural(x.p)&&x.p.length>=3);
   N.forEach((x,n)=>{const m=N[(n+7)%N.length];if(!m||m===x)return;const un=y=>y.g==='f'?'une':'un',pl=phPlural(x.p);
@@ -1721,13 +1764,15 @@ function run(id){const pk=P(),E=exOf(pk).find(e=>e.id===id);if(!E)return menu();
 // step brings); past the last step every step is revised. A word, a picture sentence or a sentence to put in order
 // comes once only (a Test never repeats a question, Glums): the key is the word, whatever the kind.
 const qKeyOf=q=>q.g?'g:'+q.key:q.id==='mot-image'||q.id==='image-mot'||q.id==='ecrire'?'w:'+q.t.p:q.id==='phrase-image'?'p:'+q.src.join('|'):q.id==='texte'?'x:'+q.tx.p+'|'+q.qi:q.id==='vocab'?'v:'+q.c+'|'+q.f+'|'+q.t.p:'s:'+q.t.p;
-function specOf(q){if(q.g){const g=Object.assign({},q);delete g.spec;delete g.k;delete g.type;return{x:q.id,g}}if(q.id==='vocab')return{x:q.id,c:q.c,f:q.f,t:q.t.p,o:q.opts.map(o=>o.p)};if(q.id==='ecrire')return{x:q.id,t:q.t.p,o:q.o.map(y=>y.x.t)};if(q.id==='texte')return{x:q.id,t:q.tx.p,q:q.qi,o:q.opts.map(a=>q.Q.a.indexOf(a))};if(q.id==='phrase-image')return{x:q.id,s:q.src,o:q.srcs};if(q.id==='ordre')return{x:q.id,t:q.t.p,o:q.o.map(y=>y.i)};return{x:q.id,t:q.t.p,o:q.opts.map(o=>o.p)}}
+function specOf(q){if(q.g){const g=Object.assign({},q);delete g.spec;delete g.k;delete g.type;return{x:q.id,g}}if(q.id==='vocab')return{x:q.id,c:q.c,f:q.f,t:q.t.p,o:q.opts.map(o=>o.p)};if(q.id==='ecrire')return{x:q.id,t:q.t.p,o:q.o.map(y=>y.x.t)};if(q.id==='texte')return{x:q.id,t:q.tx.p,q:q.qi,o:q.Q.find?[]:q.opts.map(a=>q.Q.a.indexOf(a))};if(q.id==='phrase-image')return{x:q.id,s:q.src,o:q.srcs};if(q.id==='ordre')return{x:q.id,t:q.t.p,o:q.o.map(y=>y.i)};return{x:q.id,t:q.t.p,o:q.opts.map(o=>o.p)}}
 function finishQ(q){q.k=qKeyOf(q);q.type='lect';q.spec=specOf(q);return q}
 function makeQ(pk,sp){const W=p=>pk.words.find(x=>x.p===p);
  if(sp.g)return GQ[sp.x]&&Array.isArray(sp.g.opts)?finishQ(Object.assign({},sp.g,{id:sp.x,g:1})):null;
  if(sp.x==='vocab'){const t=W(sp.t),opts=(sp.o||[]).map(W);if(!t||!VOC_CAT[sp.c]||opts.length!==4||opts.some(o=>!o))return null;return finishQ(Object.assign(vocMake(sp.c,sp.f,t,opts),{id:'vocab'}))}
  if(sp.x==='ecrire'){const t=W(sp.t);if(!t||!Array.isArray(sp.o))return null;return finishQ(Object.assign(spellQ(pk,t,sp.o),{id:'ecrire'}))}
- if(sp.x==='texte'){const t=(pk.texts||[]).find(x=>x.p===sp.t);if(!t||!t.qs[sp.q]||sp.o.length!==t.qs[sp.q].a.length||sp.o.some(i=>i<0))return null;return finishQ(Object.assign(textQ(t,sp.q,sp.o),{id:'texte'}))}
+ if(sp.x==='texte'){const t=(pk.texts||[]).find(x=>x.p===sp.t);if(!t||!t.qs[sp.q])return null;
+  // CON-78: « touch the sentence » has no answers to put back in order (a Test saved before the fix holds -1 for each sentence)
+  if(!t.qs[sp.q].find&&(sp.o.length!==t.qs[sp.q].a.length||sp.o.some(i=>i<0)))return null;return finishQ(Object.assign(textQ(t,sp.q,sp.o),{id:'texte'}))}
  if(sp.x==='mot-image'||sp.x==='image-mot'){const t=W(sp.t),opts=sp.o.map(W);if(!t||opts.some(o=>!o))return null;return finishQ({id:sp.x,t,opts})}
  if(sp.x==='phrase-image'){const [a,rel,b]=[W(sp.s[0]),sp.s[1],W(sp.s[2])];if(!a||!b)return null;const opts=sp.o.map(([x,r,y])=>[W(x),r,W(y)]);if(opts.some(o=>!o[0]||!o[2]))return null;
   return finishQ({id:sp.x,s:pk.sent(a,rel,b),src:sp.s,srcs:sp.o,opts:opts.map(o=>({h:pic(...o),ok:o[0]===a&&o[1]===rel&&o[2]===b}))})}
@@ -1744,15 +1789,17 @@ const clipsKnown=()=>typeof voxHas==='function'&&typeof VOX!=='undefined'&&!!VOX
 // syllable to spell has no choice that sounds like the right one
 const gqHeard=(pk,q)=>(!q.say||[].concat(q.say).every(t=>voxHas(sayable(t),pk.code)))&&!(String(q.key||'').startsWith('ds:')&&Array.isArray(q.opts)&&q.opts.some((o,j)=>j!==q.r&&o&&sndKey(o.t)===sndKey(q.opts[q.r].t)));
 // P0 22/12: a Test begun before a fix keeps its questions. At the resume, a question not asked yet that can no longer be
-// asked (its exercise left the Lecture, CON-63; a syllable without its voice; two choices that sound the same) is
+// asked (its exercise left the Lecture, CON-63; a single « undefined » choice, CON-76; a syllable without its voice; two choices that sound the same) is
 // swapped for a new question of the same Test level; the answers given, the monster and her progress do not change.
-function runMend(pk,run,qs,k){if(!run||!qs)return qs;const bad=q=>(pk.no||[]).includes(q.id)||(q.g&&clipsKnown()&&!gqHeard(pk,q));
- const todo=qs.map((q,j)=>j>=run.i&&bad(q)?j:-1).filter(j=>j>=0);if(!todo.length)return qs;
- const have=new Set(qs.map(q=>q.k)),pool=testQs(pk,k,N_TEST*2).filter(q=>!have.has(q.k)&&!bad(q));
- todo.forEach(j=>{const n=pool.shift();if(!n)return;qs[j]=n;run.qs[j]=n.spec});runSave(run);return qs}
+// CON-78: a question that cannot be rebuilt (its text or its word left the content) is swapped too, already asked or not:
+// it must never erase the whole Test.
+function runMend(pk,run,qs,k){if(!run||!qs)return qs;const bad=q=>!q||(pk.no||[]).includes(q.id)||(q.g&&!q.tiles&&q.opts.length<2)||(q.g&&clipsKnown()&&!gqHeard(pk,q));
+ const todo=qs.map((q,j)=>(!q||j>=run.i&&bad(q))?j:-1).filter(j=>j>=0);if(!todo.length)return qs;
+ const have=new Set(qs.filter(Boolean).map(q=>q.k)),pool=testQs(pk,k,N_TEST*2).filter(q=>!have.has(q.k)&&!bad(q));
+ todo.forEach(j=>{const n=pool.shift();if(!n)return;qs[j]=n;run.qs[j]=n.spec});runSave(run);return qs.every(Boolean)?qs:null}
 function testPage(lang){const pk=PACKS[lang];if(!pk)return go('#lecture/test');P1(lang);css();
  header(tt('Lecture : test'),'#lecture/test');const L=level('lecture',lang),last=lastOf(pk),k=Math.min(L,last);
- const start=run=>{const qs=run?runMend(pk,run,runQs(run,sp=>makeQ(pk,sp)),k):null;if(run&&!qs){runClear('lecture',lang);return testPage(lang)}
+ const start=run=>{const qs=run?runMend(pk,run,runQs(run,sp=>makeQ(pk,sp),true),k):null;if(run&&!qs){runClear('lecture',lang);return testPage(lang)}
   let fresh=qs?null:testQs(pk,k,N_TEST);if(fresh&&typeof softCut==='function'){fresh=softCut(fresh);if(battle&&battle.soft)battleFit(fresh.length)} // PAR-31: first 3 Tests shorter
   play(pk,qs||fresh,k,{test:1,run:qs?run:null})};
  testIntro('lecture',lang,L,()=>start(null),`<p class="heard">${langName(lang)} · ${esc(L>last?tt('révision de tous les sons'):stepName(pk,k))}</p>`,r=>start(r))}
@@ -1820,7 +1867,7 @@ const pyMark=(bare,t)=>{if(!t)return bare;const at=bare.includes('a')?bare.index
 const pySplit=p=>{const b=pyBare(p),ini=PY_INI.find(x=>b.startsWith(x))||'';let fin=b.slice(ini.length);if(/^[jqxy]$/.test(ini))fin=fin.replace(/^u/,'ü');
  if(ini==='y'&&fin==='i'||ini==='w'&&fin==='u')fin=ini==='y'?'i':'u';return{ini,fin,t:pyTone(p)}};
 const pyQ=(key,Q,x,opts0,right,fresh)=>{const {opts,r}=gOpts(right,opts0);
- return{key,Q,say:x.c,stem:'<div class="lbig lsm" aria-hidden="true">👂</div>',opts:opts.map(o=>({h:`<b class="gsyl gpy">${esc(o)}</b>`,t:o})),r,
+ return{key,Q,say:x.c,stem:EAR,opts:opts.map(o=>({h:`<b class="gsyl gpy">${esc(o)}</b>`,t:o})),r,
   fix:{h:`<b class="gsyl gpy">${esc(x.c)}</b> <b class="gsyl gpy">${esc(x.p)}</b>`,say:x.c},fresh}};
 GQ.pinyin={first:pk=>pk===ZH,make(pk,k){const out=[];if(pk!==ZH)return out;
  PY_SYL.forEach(x=>{const b=pyBare(x.p),t=pyTone(x.p),sp=pySplit(x.p);if(!t)return;
@@ -1871,7 +1918,7 @@ GQ.hanzi={first:pk=>pk===ZH,make(pk,k){const out=[];if(pk!==ZH)return out;
  pool.forEach(x=>{const fresh=x.k===k,fix={h:`<b class="ghzo">${esc(x.c)}</b> <b class="gsyl gpy">${esc(x.p)}</b> · ${ruby(x.w,'',0,0)}`,say:hzSay(x)};
   // hear it, find it: never a character that sounds the same (他 她 tā)
   const near=shuffle(pool.filter(y=>y.c!==x.c&&bare(y)!==bare(x)&&!y.alt.includes(x.p))).slice(0,3).map(y=>y.c);
-  if(near.length===3&&pyTone(x.p))out.push(hzQ('hl:'+x.c,tt('Écoute. Quel caractère entends-tu ?'),hzSay(x),'<div class="lbig lsm" aria-hidden="true">👂</div>',x.c,near,fix,fresh,ch));
+  if(near.length===3&&pyTone(x.p))out.push(hzQ('hl:'+x.c,tt('Écoute. Quel caractère entends-tu ?'),hzSay(x),EAR,x.c,near,fix,fresh,ch));
   // see it, find its pinyin: the other tones of the same syllable, never another reading of the character
   const t=pyTone(x.p);if(t){const b=bare(x),o=[1,2,3,4].filter(v=>v!==t).map(v=>pyMark(b,v)).filter(v=>!x.alt.includes(v));
    if(o.length<3)o.push(...shuffle(pool.filter(y=>bare(y)!==b).map(y=>y.p)).slice(0,3-o.length));

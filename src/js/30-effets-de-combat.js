@@ -80,8 +80,10 @@ function fxIcon(f,big){const G=fxGlyphs(f),s=big?44:20,pos=big?[[-26,10,-14],[0,
  return `<span class="fxico${big?' big':''}" aria-hidden="true">${pos.map(([x,y,r],i)=>`<i style="transform:translate(${x}px,${y}px) rotate(${r}deg)">${fxGlyph(G[i%G.length],f.c[i%f.c.length],s)}</i>`).join('')}</span>`}
 
 // Plays an effect in host (a positioned box), from point A to point B (page coordinates of host's rectangle).
-// Returns the time (ms) when it reaches the monster.
-function fxPlay(f,host,A,B,o){o=o||{};if(!host||!host.animate)return 0;const H=host.getBoundingClientRect(),a={x:A.x-H.left,y:A.y-H.top},b={x:B.x-H.left,y:B.y-H.top};
+// Returns the time (ms) when it reaches the monster: the rain, the bubbles and the spiral hit it when they really reach it
+// (SON-20). Its sounds follow the animation: o.ev(kind,ms,i) is told when it starts ('go'), when each glyph arrives
+// ('land'), when it bursts ('burst') and when it hits ('hit'); by default fxSound plays the effect's own sounds.
+function fxPlay(f,host,A,B,o){o=o||{};const ev=o.ev||fxSound(f);if(!host||!host.animate)return 0;const H=host.getBoundingClientRect(),a={x:A.x-H.left,y:A.y-H.top},b={x:B.x-H.left,y:B.y-H.top};
  const reduce=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,G=fxGlyphs(f),sz=o.size||Math.round(Math.min(44,Math.max(30,Math.hypot(b.x-a.x,b.y-a.y)/7))),R=(x,y)=>x+Math.random()*(y-x);
  const layer=document.createElement('div');layer.className='fxlayer';layer.setAttribute('aria-hidden','true');host.appendChild(layer);
  let n=0;const add=(x,y)=>{const e=document.createElement('i');e.className='fxp';e.innerHTML=fxGlyph(G[n%G.length],f.c[n%f.c.length],sz);n++;e.style.left=x+'px';e.style.top=y+'px';layer.appendChild(e);return e};
@@ -89,28 +91,69 @@ function fxPlay(f,host,A,B,o){o=o||{};if(!host||!host.animate)return 0;const H=h
  let end=0,hitAt=380;
  if(f.m==='volee'){for(let i=0;i<6;i++){const e=add(a.x,a.y),lift=R(50,120),dx=b.x-a.x+R(-18,18),dy=b.y-a.y+R(-18,18),K=[];
    for(let t=0;t<=1.001;t+=.2){const x=dx*t,y=dy*t-lift*4*t*(1-t);K.push({transform:`translate(${x}px,${y}px) rotate(${t*R(180,400)}deg) scale(${.6+.6*t})`,opacity:t<.9?1:0})}
-   go(e,K,430,i*55,'linear');end=Math.max(end,430+i*55)}hitAt=430}
- else if(f.m==='pluie'){for(let i=0;i<10;i++){const x=b.x+R(-70,70),e=add(x,b.y),fall=Math.max(90,b.y-sz/2);
-   go(e,[{transform:`translateY(${-fall}px) rotate(0deg)`,opacity:0},{opacity:1,offset:.2},{transform:`translateY(${R(-10,20)}px) rotate(${R(-90,90)}deg)`,opacity:1,offset:.85},{transform:`translateY(${R(10,30)}px) scale(.6)`,opacity:0}],520,R(0,230));end=Math.max(end,760)}hitAt=420}
+   go(e,K,430,i*55,'linear');ev('land',i*55+390,i);end=Math.max(end,430+i*55)}ev('go',0);hitAt=430}
+ else if(f.m==='pluie'){for(let i=0;i<10;i++){const dl=R(0,230),x=b.x+R(-70,70),e=add(x,b.y),fall=Math.max(90,b.y-sz/2);
+   go(e,[{transform:`translateY(${-fall}px) rotate(0deg)`,opacity:0},{opacity:1,offset:.2},{transform:`translateY(${R(-10,20)}px) rotate(${R(-90,90)}deg)`,opacity:1,offset:.85},{transform:`translateY(${R(10,30)}px) scale(.6)`,opacity:0}],520,dl);ev('land',dl+440,i);end=Math.max(end,760)}hitAt=520}
  else if(f.m==='bulles'){for(let i=0;i<7;i++){const e=add(a.x,a.y),dx=b.x-a.x+R(-30,30),dy=b.y-a.y+R(-30,30),w=R(14,26),K=[];
    for(let t=0;t<=1.001;t+=.25)K.push({transform:`translate(${dx*t}px,${dy*t+Math.sin(t*9)*w}px) scale(${.5+.7*t})`,opacity:1});K.push({transform:`translate(${dx}px,${dy}px) scale(1.9)`,opacity:0});
-   go(e,K,560,i*40,'ease-out');end=Math.max(end,560+i*40)}hitAt=460}
+   go(e,K,560,i*40,'ease-out');ev('land',i*40+500,i);end=Math.max(end,560+i*40)}ev('go',0);hitAt=540}
  else if(f.m==='eclair'){const h=Math.max(120,b.y+10),bolt=document.createElement('i');bolt.className='fxbolt';
    const pts=[[0,0],[-14,h*.3],[8,h*.32],[-10,h*.66],[10,h*.68],[0,h]].map(p=>p.join(',')).join(' ');
    bolt.innerHTML=`<svg width="60" height="${h}" viewBox="-30 0 60 ${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${f.c[0]}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".5"/><polyline points="${pts}" fill="none" stroke="#fff" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
    bolt.style.left=(b.x-30)+'px';bolt.style.top=(b.y-h)+'px';layer.appendChild(bolt);
    go(bolt,[{opacity:0},{opacity:1,offset:.15},{opacity:.2,offset:.35},{opacity:1,offset:.5},{opacity:0}],520,300,'linear');
    for(let i=0;i<8;i++){const e=add(b.x,b.y),an=i/8*Math.PI*2,r=R(40,75);go(e,[{transform:'scale(.3)',opacity:0},{transform:'scale(1)',opacity:1,offset:.2},{transform:`translate(${Math.cos(an)*r}px,${Math.sin(an)*r}px) scale(.7)`,opacity:0}],480,400,'ease-out')}
-   end=900;hitAt=360}
+   ev('go',300);ev('burst',400);end=900;hitAt=360}
  else if(f.m==='confettis'||f.m==='etoiles'){const p=add(a.x,a.y),dx=b.x-a.x,dy=b.y-a.y;
    go(p,[{transform:'translate(0,0) scale(.8)'},{transform:`translate(${dx/2}px,${dy/2-60}px) scale(1.1) rotate(200deg)`},{transform:`translate(${dx}px,${dy}px) scale(1.3) rotate(400deg)`,opacity:1},{transform:`translate(${dx}px,${dy}px) scale(2)`,opacity:0}],400,0,'ease-in');
    const N=f.m==='confettis'?16:10;for(let i=0;i<N;i++){const e=add(b.x,b.y),an=f.m==='etoiles'?i/N*Math.PI*2:R(0,Math.PI*2),r=f.m==='etoiles'?72:R(40,110),down=f.m==='confettis'?R(20,60):0;
     go(e,[{transform:'scale(.2) rotate(0deg)',opacity:0},{transform:`translate(${Math.cos(an)*r*.7}px,${Math.sin(an)*r*.7}px) scale(1) rotate(${R(90,360)}deg)`,opacity:1,offset:.45},{transform:`translate(${Math.cos(an)*r}px,${Math.sin(an)*r+down}px) scale(.8) rotate(${R(360,720)}deg)`,opacity:0}],560,360,'ease-out')}
-   end=940;hitAt=380}
+   ev('go',0);ev('burst',360);end=940;hitAt=380}
  else{for(let i=0;i<8;i++){const e=add(b.x,b.y),a0=i/8*Math.PI*2,K=[];for(let t=0;t<=1.001;t+=.125){const r=95*(1-t),an=a0+t*Math.PI*2.2;K.push({transform:`translate(${Math.cos(an)*r}px,${Math.sin(an)*r*.8}px) rotate(${t*360}deg) scale(${.7+.5*t})`,opacity:t<.92?1:0})}
-   go(e,K,520,0,'ease-in');end=560}hitAt=420}
+   go(e,K,520,0,'ease-in');end=560}ev('go',0);ev('land',480);hitAt=480}
  if(f.x.flash){const fl=document.createElement('i');fl.className='fxflash';layer.appendChild(fl);go(fl,[{opacity:0},{opacity:.85,offset:.2},{opacity:0}],320,hitAt-80,'linear')}
- setTimeout(()=>layer.remove(),end+400);return reduce?0:hitAt}
+ ev('hit',hitAt);setTimeout(()=>layer.remove(),end+400);return reduce?0:hitAt}
+// ---------- Their sounds (backlog SON-20, Glums' choices of 23/12, Freesound CC0, list in art/sfx/README.md) ----------
+// Each effect is a little sequence that follows its animation: go = when it starts, land = each glyph that arrives (each
+// one a little higher or lower: up = a rising scale, pent = random notes of a pentatonic scale, jit = slightly varied,
+// low = lower), burst = when it bursts, hit = its own impact on the monster, in place of the common hit (Glums 23/12:
+// the bip of the right answer first, then the effect with its impact). [file in art/sfx/fx, level in dB, mode or speed].
+// The files are stored at -18 dB (loudest 100 ms), so the level is what the game plays.
+const FX_SND={
+ 'maths:0':{go:["sent",-28],land:["xylo",-28,"up"],hit:["bonk",-23]}, // les chiffres volants
+ 'science:0':{land:["bpop",-29,"jit"],hit:["bpop",-21,0.7]}, // les bulles
+ 'lecture:0':{go:["swoosh",-27],land:["key",-27,"jit"],hit:["bonk",-23]}, // les lettres volantes
+ 'lecture:1':{go:["wings",-25],hit:["wink",-25]}, // les papillons
+ 'orthographe:1':{land:["drip2",-27,"jit"],hit:["dropsplash",-22]}, // les gouttes d'encre
+ 'maths:1':{land:["dink",-29,"pent"],hit:["burst",-24]}, // la pluie d'étoiles
+ 'maths:2':{go:["laser",-25],hit:["burst",-24]}, // l'éclair magique
+ 'geo:0':{go:["spin",-25],land:["leaves",-28],hit:["boink",-23]}, // la tornade de feuilles
+ 'geo:1':{land:["snowhit",-28,"jit"],hit:["snowhit",-21]}, // les boules de neige
+ 'geo:2':{land:["droplet",-29,"low"],hit:["splash",-23]}, // la pluie tropicale
+ 'science:1':{go:["zap7",-25],hit:["crack",-22]}, // l'éclair
+ 'science:2':{go:["teleport",-26],land:["blip2",-27],hit:["burst",-24]}, // les atomes
+ 'lecture:2':{land:["diamond",-30,"pent"],hit:["wink",-25]}, // la poussière de fée
+ 'orthographe:3':{land:["bubble",-29,"low"],hit:["plopw",-21,0.75]}, // les bulles d'encre
+ 'orthographe:5':{go:["zap7",-26],burst:["plop",-27]}, // l'éclair d'encre
+ 'histoire:1':{land:["coin3",-29,"jit"],hit:["coinshower",-23]}, // la pluie de pièces d'or
+ 'histoire:3':{go:["swoosh",-27],burst:["popper",-25]}, // les feux d'artifice
+ 'histoire:5':{go:["zap9",-25],burst:["thunder",-25]}, // l'éclair des dieux
+ 'grammaire:1':{go:["woosh",-27],land:["glass",-31,"up"],hit:["burst",-24]}, // les étoiles filantes
+ 'grammaire:3':{go:["stun",-25],hit:["crack",-22]}, // l'éclair bleu
+ 'grammaire:5':{land:["pluck",-28,"pent"],hit:["boink",-23,1.15]}, // la pluie de cœurs
+ 'dictee:0':{land:["key",-27,"jit"],hit:["bonk",-23]}, // la pluie de lettres
+ 'dictee:1':{go:["swoosh",-28],burst:["shutter",-24]}, // les flashs photo
+ 'dictee:2':{land:["cpop",-28,"jit"],hit:["bpop",-21,0.8]}, // les bulles de BD
+};
+// an effect without its own sounds (one won before the new ladder) takes those of an effect that moves the same way
+const FX_SND_MOVE={volee:'maths:0',pluie:'orthographe:1',bulles:'science:0',eclair:'science:1',confettis:'histoire:3',etoiles:'histoire:3',spirale:'geo:0'};
+const FX_EL=[...new Set(Object.values(FX_SND).flatMap(r=>['go','land','burst','hit'].map(k=>r[k]&&r[k][0]).filter(Boolean)))];
+const FX_PENT=[1,1.122,1.26,1.498,1.682,2];
+function fxSound(f){const r=FX_SND[f.cat+':'+f.j]||FX_SND[FX_SND_MOVE[f.m]]||{};let n=0;
+ const rate=(m,i)=>m==='up'?FX_PENT[i%6]:m==='pent'?FX_PENT[Math.floor(Math.random()*6)]:m==='jit'?.9+Math.random()*.22:m==='low'?.78+Math.random()*.16:typeof m==='number'?m:1;
+ return (k,ms,i)=>{const s=r[k];if(!s||(k==='hit'&&r.burst))return;sfxAt('fx/'+s[0],Math.min(1.6,Math.pow(10,(s[1]+18)/20)),k==='hit'?ms-20:ms,rate(s[2],i==null?n++:i))}}
+// Glums 23/12: the bip of the right answer first, then the effect (ms)
+const FX_AFTER_BIP=400;
 // the middle of an element, in page coordinates
 const fxMid=(el,fy)=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height*(fy==null?.5:fy)}};
 
@@ -123,6 +166,8 @@ function fxPickWire(){const box=view().querySelector('.fxpick');if(!box)return;s
   box.querySelectorAll('[data-fx]').forEach(x=>{x.setAttribute('aria-pressed',String(x===b));const nw=x.querySelector('.fxnew');if(nw&&x===b)nw.remove()});sfx('pop');
   const d=view().querySelector('.duel'),me=d&&d.querySelector('.mascot'),mon=d&&d.querySelector('.monster'),f=fxCur();if(!me||!mon)return;
   if(f){const t=fxPlay(f,d,fxMid(me,.45),fxMid(mon,.5));setTimeout(()=>{mon.classList.remove('hit');void mon.offsetWidth;mon.classList.add('hit')},t)}})}
-// the target of the reveal: a straw dummy with a bullseye, drawn in code
-function fxTargetSVG(){return `<svg viewBox="0 0 100 120" aria-hidden="true"><path d="M50 70 V116 M34 116 H66" stroke="#8B5A2B" stroke-width="7" stroke-linecap="round"/>
- <circle cx="50" cy="48" r="40" fill="#fff" stroke="#2A2340" stroke-width="2.4"/><circle cx="50" cy="48" r="30" fill="#E5484D"/><circle cx="50" cy="48" r="20" fill="#fff"/><circle cx="50" cy="48" r="10" fill="#E5484D"/></svg>`}
+// the target of the reveal and of « Mes effets »
+// JEU-71 (Glums 23/12, choice B): the wooden target drawn like the rest of the art (art/ui/cible.webp, 229 x 360); its bullseye
+// is at 31 % of the height (fxAim), where every effect aims
+function fxAim(){return .31}
+function fxTargetSVG(){return `<svg viewBox="0 0 100 120" aria-hidden="true"><image href="art/ui/cible.webp" x="11.85" y="0" width="76.3" height="120"/></svg>`}

@@ -82,7 +82,7 @@ main:empty{display:none}
 .item .tx{display:flex;flex-direction:column;min-width:0}
 .item b{font-weight:800;line-height:1.25}
 .item small{color:var(--muted);font-weight:700}
-.sect{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:800;margin:4px 0 -6px}
+.sect{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:800;margin:4px 0 6px} /* JEU-72: was -6px, titles stuck to the boxes */
 
 /* buttons */
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
@@ -567,6 +567,11 @@ details.results:not([open]){padding-bottom:16px}
 .gc .cpic svg.gphoto{width:92px;height:69px;border-radius:10px}
 .bigpic svg.gscene image{pointer-events:none}
 .gc .cpic{font-size:28px;margin-right:8px}
+/* CON-75: four answers and the picture on one screen */
+@media (orientation:landscape) and (min-width:760px){.bigpic svg.gscene{width:min(54vh,100%)}}
+@media (max-width:600px){.bigpic svg.gscene{width:min(37vh,100%)}.gchoices:not(.grid2){gap:8px}.gchoices:not(.grid2) .gc{padding:6px 12px;font-size:20px;min-height:52px}.gchoices:not(.grid2) .hear{width:54px;min-height:52px}
+ .gc .cpic svg.gpic{width:36px;height:36px}.choices.pics.c4 .gfig.sm{max-width:104px}}
+@media (min-width:700px){.choices.pics.c4{--pc:4!important;max-width:760px}}
 .item.fight .mini{width:56px;flex:none}.item.fight .mini svg{width:100%;height:auto}
 .pnote{margin:0 auto;max-width:640px;text-align:center;color:var(--muted);font-size:15px}
 .pcat{background:var(--paper);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
@@ -1058,8 +1063,8 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fxcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px;border:2px solid var(--line);border-radius:20px;background:var(--paper);font:inherit;text-align:center}
 .fxcard[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--paper))}
 .fxcard .fxbig{display:flex;align-items:center;justify-content:center;min-height:64px}
-.fxcard.locked .fxbig{filter:grayscale(1) brightness(.75);opacity:.45}.fxcard.locked .lk{position:absolute;top:8px;right:8px;left:auto;bottom:auto;transform:none;margin:0;width:26px;height:auto}
-.fxpage .sect{margin-top:18px}
+.fxcard.locked .fxbig{filter:grayscale(1) brightness(.75);opacity:.45}.fxcard .fxbw{position:relative;display:flex;justify-content:center;align-self:stretch} /* JEU-72: the padlock in the middle of the picture, as everywhere */
+.fxpage .sect{margin-top:18px}.fxpage .fxclassic{margin-top:16px}
 .fxcard.locked b{color:var(--muted,#8A8499)}
 .tiles.coll .tile.wide{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;gap:16px;text-align:left}.tiles.coll .tile.wide>span:last-child{flex:1}
 .tiles.coll .tstk .stk.dipk{font-size:min(44px,22cqw);display:grid;place-items:center;line-height:1}.tiles.coll .tstk .stk.mini .mart{width:100%;height:100%}
@@ -2053,9 +2058,11 @@ const PET_SFX={'maths-1':{'pet-poof':0.63,'pet-pop':0.44,'pet-swirl':0.68},
 const PET_ECHO={'pet-meow2':['pet-meow',.5],'pet-meow3':['pet-meow',.25],'pet-squawk2':['pet-squawk',.8]};
 let actx;
 function sfxLoad(){if(sfxLoad.done)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}sfxLoad.done=1;
- [...Object.keys(SFX_FILES),...Object.entries(PET_SFX).flatMap(([k,o])=>Object.keys(o).map(n=>k+'/'+n))].forEach(n=>fetch(`art/sfx/${n.includes('/')?'pet/':''}${n}.mp3?v=${SFX_V}`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((ok,ko)=>actx.decodeAudioData(a,ok,ko))).then(b=>{sfxBuf[n]=b}).catch(()=>{}))}
+ [...Object.keys(SFX_FILES),...Object.entries(PET_SFX).flatMap(([k,o])=>Object.keys(o).map(n=>k+'/'+n)),...(typeof FX_EL!=='undefined'?FX_EL.map(n=>'fx/'+n):[])].forEach(n=>fetch(`art/sfx/${n.includes('/')&&!n.startsWith('fx/')?'pet/':''}${n}.mp3?v=${SFX_V}`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((ok,ko)=>actx.decodeAudioData(a,ok,ko))).then(b=>{sfxBuf[n]=b}).catch(()=>{}))}
 addEventListener('pointerdown',sfxLoad,{once:true,capture:true});
 function sfxFile(n,vol){const b=sfxBuf[n];if(!b||!actx)return false;const s=actx.createBufferSource(),g=actx.createGain();g.gain.value=vol??SFX_FILES[n];s.buffer=b;s.connect(g);g.connect(actx.destination);s.start();return true}
+// a loaded file, later (ms) and at another speed (rate): the battle effects' sounds follow their animation (SON-20)
+function sfxAt(n,vol,ms,rate){const b=sfxBuf[n];if(!b||!actx)return false;try{if(actx.state!=='running')actx.resume();const s=actx.createBufferSource(),g=actx.createGain();g.gain.value=vol;s.buffer=b;s.playbackRate.value=rate||1;s.connect(g);g.connect(actx.destination);s.start(actx.currentTime+Math.max(0,ms||0)/1000)}catch(e){return false}return true}
 function beep(ok){mascot(ok?'happy':'sad');if(ok)themeBurst();try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();sfxLoad();
  if(sfxFile(ok?'ok':'ko'))return;
  const t=actx.currentTime,notes=ok?[660,880]:[300,220];notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;
@@ -3387,8 +3394,10 @@ function fxIcon(f,big){const G=fxGlyphs(f),s=big?44:20,pos=big?[[-26,10,-14],[0,
  return `<span class="fxico${big?' big':''}" aria-hidden="true">${pos.map(([x,y,r],i)=>`<i style="transform:translate(${x}px,${y}px) rotate(${r}deg)">${fxGlyph(G[i%G.length],f.c[i%f.c.length],s)}</i>`).join('')}</span>`}
 
 // Plays an effect in host (a positioned box), from point A to point B (page coordinates of host's rectangle).
-// Returns the time (ms) when it reaches the monster.
-function fxPlay(f,host,A,B,o){o=o||{};if(!host||!host.animate)return 0;const H=host.getBoundingClientRect(),a={x:A.x-H.left,y:A.y-H.top},b={x:B.x-H.left,y:B.y-H.top};
+// Returns the time (ms) when it reaches the monster: the rain, the bubbles and the spiral hit it when they really reach it
+// (SON-20). Its sounds follow the animation: o.ev(kind,ms,i) is told when it starts ('go'), when each glyph arrives
+// ('land'), when it bursts ('burst') and when it hits ('hit'); by default fxSound plays the effect's own sounds.
+function fxPlay(f,host,A,B,o){o=o||{};const ev=o.ev||fxSound(f);if(!host||!host.animate)return 0;const H=host.getBoundingClientRect(),a={x:A.x-H.left,y:A.y-H.top},b={x:B.x-H.left,y:B.y-H.top};
  const reduce=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,G=fxGlyphs(f),sz=o.size||Math.round(Math.min(44,Math.max(30,Math.hypot(b.x-a.x,b.y-a.y)/7))),R=(x,y)=>x+Math.random()*(y-x);
  const layer=document.createElement('div');layer.className='fxlayer';layer.setAttribute('aria-hidden','true');host.appendChild(layer);
  let n=0;const add=(x,y)=>{const e=document.createElement('i');e.className='fxp';e.innerHTML=fxGlyph(G[n%G.length],f.c[n%f.c.length],sz);n++;e.style.left=x+'px';e.style.top=y+'px';layer.appendChild(e);return e};
@@ -3396,28 +3405,69 @@ function fxPlay(f,host,A,B,o){o=o||{};if(!host||!host.animate)return 0;const H=h
  let end=0,hitAt=380;
  if(f.m==='volee'){for(let i=0;i<6;i++){const e=add(a.x,a.y),lift=R(50,120),dx=b.x-a.x+R(-18,18),dy=b.y-a.y+R(-18,18),K=[];
    for(let t=0;t<=1.001;t+=.2){const x=dx*t,y=dy*t-lift*4*t*(1-t);K.push({transform:`translate(${x}px,${y}px) rotate(${t*R(180,400)}deg) scale(${.6+.6*t})`,opacity:t<.9?1:0})}
-   go(e,K,430,i*55,'linear');end=Math.max(end,430+i*55)}hitAt=430}
- else if(f.m==='pluie'){for(let i=0;i<10;i++){const x=b.x+R(-70,70),e=add(x,b.y),fall=Math.max(90,b.y-sz/2);
-   go(e,[{transform:`translateY(${-fall}px) rotate(0deg)`,opacity:0},{opacity:1,offset:.2},{transform:`translateY(${R(-10,20)}px) rotate(${R(-90,90)}deg)`,opacity:1,offset:.85},{transform:`translateY(${R(10,30)}px) scale(.6)`,opacity:0}],520,R(0,230));end=Math.max(end,760)}hitAt=420}
+   go(e,K,430,i*55,'linear');ev('land',i*55+390,i);end=Math.max(end,430+i*55)}ev('go',0);hitAt=430}
+ else if(f.m==='pluie'){for(let i=0;i<10;i++){const dl=R(0,230),x=b.x+R(-70,70),e=add(x,b.y),fall=Math.max(90,b.y-sz/2);
+   go(e,[{transform:`translateY(${-fall}px) rotate(0deg)`,opacity:0},{opacity:1,offset:.2},{transform:`translateY(${R(-10,20)}px) rotate(${R(-90,90)}deg)`,opacity:1,offset:.85},{transform:`translateY(${R(10,30)}px) scale(.6)`,opacity:0}],520,dl);ev('land',dl+440,i);end=Math.max(end,760)}hitAt=520}
  else if(f.m==='bulles'){for(let i=0;i<7;i++){const e=add(a.x,a.y),dx=b.x-a.x+R(-30,30),dy=b.y-a.y+R(-30,30),w=R(14,26),K=[];
    for(let t=0;t<=1.001;t+=.25)K.push({transform:`translate(${dx*t}px,${dy*t+Math.sin(t*9)*w}px) scale(${.5+.7*t})`,opacity:1});K.push({transform:`translate(${dx}px,${dy}px) scale(1.9)`,opacity:0});
-   go(e,K,560,i*40,'ease-out');end=Math.max(end,560+i*40)}hitAt=460}
+   go(e,K,560,i*40,'ease-out');ev('land',i*40+500,i);end=Math.max(end,560+i*40)}ev('go',0);hitAt=540}
  else if(f.m==='eclair'){const h=Math.max(120,b.y+10),bolt=document.createElement('i');bolt.className='fxbolt';
    const pts=[[0,0],[-14,h*.3],[8,h*.32],[-10,h*.66],[10,h*.68],[0,h]].map(p=>p.join(',')).join(' ');
    bolt.innerHTML=`<svg width="60" height="${h}" viewBox="-30 0 60 ${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${f.c[0]}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".5"/><polyline points="${pts}" fill="none" stroke="#fff" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
    bolt.style.left=(b.x-30)+'px';bolt.style.top=(b.y-h)+'px';layer.appendChild(bolt);
    go(bolt,[{opacity:0},{opacity:1,offset:.15},{opacity:.2,offset:.35},{opacity:1,offset:.5},{opacity:0}],520,300,'linear');
    for(let i=0;i<8;i++){const e=add(b.x,b.y),an=i/8*Math.PI*2,r=R(40,75);go(e,[{transform:'scale(.3)',opacity:0},{transform:'scale(1)',opacity:1,offset:.2},{transform:`translate(${Math.cos(an)*r}px,${Math.sin(an)*r}px) scale(.7)`,opacity:0}],480,400,'ease-out')}
-   end=900;hitAt=360}
+   ev('go',300);ev('burst',400);end=900;hitAt=360}
  else if(f.m==='confettis'||f.m==='etoiles'){const p=add(a.x,a.y),dx=b.x-a.x,dy=b.y-a.y;
    go(p,[{transform:'translate(0,0) scale(.8)'},{transform:`translate(${dx/2}px,${dy/2-60}px) scale(1.1) rotate(200deg)`},{transform:`translate(${dx}px,${dy}px) scale(1.3) rotate(400deg)`,opacity:1},{transform:`translate(${dx}px,${dy}px) scale(2)`,opacity:0}],400,0,'ease-in');
    const N=f.m==='confettis'?16:10;for(let i=0;i<N;i++){const e=add(b.x,b.y),an=f.m==='etoiles'?i/N*Math.PI*2:R(0,Math.PI*2),r=f.m==='etoiles'?72:R(40,110),down=f.m==='confettis'?R(20,60):0;
     go(e,[{transform:'scale(.2) rotate(0deg)',opacity:0},{transform:`translate(${Math.cos(an)*r*.7}px,${Math.sin(an)*r*.7}px) scale(1) rotate(${R(90,360)}deg)`,opacity:1,offset:.45},{transform:`translate(${Math.cos(an)*r}px,${Math.sin(an)*r+down}px) scale(.8) rotate(${R(360,720)}deg)`,opacity:0}],560,360,'ease-out')}
-   end=940;hitAt=380}
+   ev('go',0);ev('burst',360);end=940;hitAt=380}
  else{for(let i=0;i<8;i++){const e=add(b.x,b.y),a0=i/8*Math.PI*2,K=[];for(let t=0;t<=1.001;t+=.125){const r=95*(1-t),an=a0+t*Math.PI*2.2;K.push({transform:`translate(${Math.cos(an)*r}px,${Math.sin(an)*r*.8}px) rotate(${t*360}deg) scale(${.7+.5*t})`,opacity:t<.92?1:0})}
-   go(e,K,520,0,'ease-in');end=560}hitAt=420}
+   go(e,K,520,0,'ease-in');end=560}ev('go',0);ev('land',480);hitAt=480}
  if(f.x.flash){const fl=document.createElement('i');fl.className='fxflash';layer.appendChild(fl);go(fl,[{opacity:0},{opacity:.85,offset:.2},{opacity:0}],320,hitAt-80,'linear')}
- setTimeout(()=>layer.remove(),end+400);return reduce?0:hitAt}
+ ev('hit',hitAt);setTimeout(()=>layer.remove(),end+400);return reduce?0:hitAt}
+// ---------- Their sounds (backlog SON-20, Glums' choices of 23/12, Freesound CC0, list in art/sfx/README.md) ----------
+// Each effect is a little sequence that follows its animation: go = when it starts, land = each glyph that arrives (each
+// one a little higher or lower: up = a rising scale, pent = random notes of a pentatonic scale, jit = slightly varied,
+// low = lower), burst = when it bursts, hit = its own impact on the monster, in place of the common hit (Glums 23/12:
+// the bip of the right answer first, then the effect with its impact). [file in art/sfx/fx, level in dB, mode or speed].
+// The files are stored at -18 dB (loudest 100 ms), so the level is what the game plays.
+const FX_SND={
+ 'maths:0':{go:["sent",-28],land:["xylo",-28,"up"],hit:["bonk",-23]}, // les chiffres volants
+ 'science:0':{land:["bpop",-29,"jit"],hit:["bpop",-21,0.7]}, // les bulles
+ 'lecture:0':{go:["swoosh",-27],land:["key",-27,"jit"],hit:["bonk",-23]}, // les lettres volantes
+ 'lecture:1':{go:["wings",-25],hit:["wink",-25]}, // les papillons
+ 'orthographe:1':{land:["drip2",-27,"jit"],hit:["dropsplash",-22]}, // les gouttes d'encre
+ 'maths:1':{land:["dink",-29,"pent"],hit:["burst",-24]}, // la pluie d'étoiles
+ 'maths:2':{go:["laser",-25],hit:["burst",-24]}, // l'éclair magique
+ 'geo:0':{go:["spin",-25],land:["leaves",-28],hit:["boink",-23]}, // la tornade de feuilles
+ 'geo:1':{land:["snowhit",-28,"jit"],hit:["snowhit",-21]}, // les boules de neige
+ 'geo:2':{land:["droplet",-29,"low"],hit:["splash",-23]}, // la pluie tropicale
+ 'science:1':{go:["zap7",-25],hit:["crack",-22]}, // l'éclair
+ 'science:2':{go:["teleport",-26],land:["blip2",-27],hit:["burst",-24]}, // les atomes
+ 'lecture:2':{land:["diamond",-30,"pent"],hit:["wink",-25]}, // la poussière de fée
+ 'orthographe:3':{land:["bubble",-29,"low"],hit:["plopw",-21,0.75]}, // les bulles d'encre
+ 'orthographe:5':{go:["zap7",-26],burst:["plop",-27]}, // l'éclair d'encre
+ 'histoire:1':{land:["coin3",-29,"jit"],hit:["coinshower",-23]}, // la pluie de pièces d'or
+ 'histoire:3':{go:["swoosh",-27],burst:["popper",-25]}, // les feux d'artifice
+ 'histoire:5':{go:["zap9",-25],burst:["thunder",-25]}, // l'éclair des dieux
+ 'grammaire:1':{go:["woosh",-27],land:["glass",-31,"up"],hit:["burst",-24]}, // les étoiles filantes
+ 'grammaire:3':{go:["stun",-25],hit:["crack",-22]}, // l'éclair bleu
+ 'grammaire:5':{land:["pluck",-28,"pent"],hit:["boink",-23,1.15]}, // la pluie de cœurs
+ 'dictee:0':{land:["key",-27,"jit"],hit:["bonk",-23]}, // la pluie de lettres
+ 'dictee:1':{go:["swoosh",-28],burst:["shutter",-24]}, // les flashs photo
+ 'dictee:2':{land:["cpop",-28,"jit"],hit:["bpop",-21,0.8]}, // les bulles de BD
+};
+// an effect without its own sounds (one won before the new ladder) takes those of an effect that moves the same way
+const FX_SND_MOVE={volee:'maths:0',pluie:'orthographe:1',bulles:'science:0',eclair:'science:1',confettis:'histoire:3',etoiles:'histoire:3',spirale:'geo:0'};
+const FX_EL=[...new Set(Object.values(FX_SND).flatMap(r=>['go','land','burst','hit'].map(k=>r[k]&&r[k][0]).filter(Boolean)))];
+const FX_PENT=[1,1.122,1.26,1.498,1.682,2];
+function fxSound(f){const r=FX_SND[f.cat+':'+f.j]||FX_SND[FX_SND_MOVE[f.m]]||{};let n=0;
+ const rate=(m,i)=>m==='up'?FX_PENT[i%6]:m==='pent'?FX_PENT[Math.floor(Math.random()*6)]:m==='jit'?.9+Math.random()*.22:m==='low'?.78+Math.random()*.16:typeof m==='number'?m:1;
+ return (k,ms,i)=>{const s=r[k];if(!s||(k==='hit'&&r.burst))return;sfxAt('fx/'+s[0],Math.min(1.6,Math.pow(10,(s[1]+18)/20)),k==='hit'?ms-20:ms,rate(s[2],i==null?n++:i))}}
+// Glums 23/12: the bip of the right answer first, then the effect (ms)
+const FX_AFTER_BIP=400;
 // the middle of an element, in page coordinates
 const fxMid=(el,fy)=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height*(fy==null?.5:fy)}};
 
@@ -3430,9 +3480,11 @@ function fxPickWire(){const box=view().querySelector('.fxpick');if(!box)return;s
   box.querySelectorAll('[data-fx]').forEach(x=>{x.setAttribute('aria-pressed',String(x===b));const nw=x.querySelector('.fxnew');if(nw&&x===b)nw.remove()});sfx('pop');
   const d=view().querySelector('.duel'),me=d&&d.querySelector('.mascot'),mon=d&&d.querySelector('.monster'),f=fxCur();if(!me||!mon)return;
   if(f){const t=fxPlay(f,d,fxMid(me,.45),fxMid(mon,.5));setTimeout(()=>{mon.classList.remove('hit');void mon.offsetWidth;mon.classList.add('hit')},t)}})}
-// the target of the reveal: a straw dummy with a bullseye, drawn in code
-function fxTargetSVG(){return `<svg viewBox="0 0 100 120" aria-hidden="true"><path d="M50 70 V116 M34 116 H66" stroke="#8B5A2B" stroke-width="7" stroke-linecap="round"/>
- <circle cx="50" cy="48" r="40" fill="#fff" stroke="#2A2340" stroke-width="2.4"/><circle cx="50" cy="48" r="30" fill="#E5484D"/><circle cx="50" cy="48" r="20" fill="#fff"/><circle cx="50" cy="48" r="10" fill="#E5484D"/></svg>`}
+// the target of the reveal and of « Mes effets »
+// JEU-71 (Glums 23/12, choice B): the wooden target drawn like the rest of the art (art/ui/cible.webp, 229 x 360); its bullseye
+// is at 31 % of the height (fxAim), where every effect aims
+function fxAim(){return .31}
+function fxTargetSVG(){return `<svg viewBox="0 0 100 120" aria-hidden="true"><image href="art/ui/cible.webp" x="11.85" y="0" width="76.3" height="120"/></svg>`}
 /* Icons drawn in the style of the characters and monsters: round shapes, a thick dark outline, flat bright colours.
    I(x) turns an emoji used as an icon into its drawing (any other text is returned as it is). */
 const IO='stroke="#2A2340" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
@@ -4201,7 +4253,7 @@ function runTick(r,i,ok,res,secs,extra){if(!r||!battle)return;Object.assign(r,{i
 // every Test left before the end, for the parents
 function runAll(){const l=[];Object.keys(CATS).filter(isShown).forEach(cat=>catLangs(cat).forEach(lang=>{const r=runGet(cat,lang);if(r)l.push({cat,lang,r})}));return l}
 // rebuild the saved questions from their recipes; null if one can no longer be made (content changed): a new Test then
-function runQs(r,make){const qs=r.qs.map(sp=>{const q=make(sp);if(q&&sp.r)q.recycled=sp.r;return q});return qs.every(Boolean)?qs:null}
+function runQs(r,make,holes){const qs=r.qs.map(sp=>{const q=make(sp);if(q&&sp.r)q.recycled=sp.r;return q});return holes||qs.every(Boolean)?qs:null} // holes: the caller fills the questions that cannot be rebuilt (Lecture)
 const runSpec=q=>Object.assign({},q.spec,q.recycled?{r:q.recycled}:{});
 function testIntro(cat,lang,L,start,extra,resume){arenaStop();battle=null;if(placeNeeded(cat,lang))return trialIntro(cat,lang);
  if(classDone(cat,lang))return classEnd(cat,lang); // JEU-60: no monster after the last one of her class
@@ -4235,16 +4287,20 @@ function arenaHTML(cat,L,lang){const hits=hitsToWin(L),dmg=5+5*L;battle={cat,L,l
  return `<div class="arena" id="arena"><div class="atop"><div class="fname">${tt('Niveau {L} · {name}',{L,name:esc(monsterName(L,cat,lang))})}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${battle.hp} / ${battle.max}</span></div></div>
   <div class="afield"><div class="me mascot m-idle">${avatarSVG(cat)}</div><div class="foe"><div class="monster idle${bossClass(cat,lang,L)?' boss':''}" id="mon" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div></div><div class="shot" id="shot"></div></div>`}
 function battleHit(){if(battle&&battle.trial)battle.trial.log.push(1);if(!battle||battle.dead)return;battle.hp=Math.max(0,battle.hp-battle.dmg);const m=$('mon'),s=$('shot');if(!m)return;
- const fx=fxCur(),meEl=document.querySelector('.arena .me');let fxT=0; // JEU-53: her battle effect, else the classic star
- if(fx&&meEl)fxT=fxPlay(fx,$('arena'),fxMid(meEl,.45),fxMid(m,.5));
- if(s&&!fxT){const A=$('arena').getBoundingClientRect(),me=meEl.getBoundingClientRect(),mr=m.getBoundingClientRect(),y0=me.top+me.height*.5;
+ const fx=fxCur(),meEl=document.querySelector('.arena .me'); // JEU-53: her battle effect, else the classic star
+ // SON-20 (Glums 23/12): the bip of the right answer first, then her effect, which brings its own impact sound
+ if(fx&&meEl)return setTimeout(()=>{if($('mon')!==m||!document.body.contains(meEl))return;const T=fxPlay(fx,$('arena'),fxMid(meEl,.45),fxMid(m,.5))||380;setTimeout(()=>hitShow(m),T)},FX_AFTER_BIP);
+ if(s&&meEl){const A=$('arena').getBoundingClientRect(),me=meEl.getBoundingClientRect(),mr=m.getBoundingClientRect(),y0=me.top+me.height*.5;
   s.style.left=(me.right-A.left-14)+'px';s.style.top=(y0-A.top-12)+'px';s.style.setProperty('--dx',(mr.left+mr.width/2-me.right)+'px');s.style.setProperty('--dy',(mr.top+mr.height*.5-y0)+'px');
   s.classList.remove('go');void s.offsetWidth;s.classList.add('go')}
- const T=fxT||380;setTimeout(()=>sfx('hit'),T-20);
- setTimeout(()=>{if(!$('mon'))return;m.classList.remove('hit','dodge','idle');void m.offsetWidth;m.classList.add('hit');
-  const pop=document.createElement('span');pop.className='pop';pop.textContent='−'+battle.dmg;m.appendChild(pop);setTimeout(()=>pop.remove(),900);
-  $('hpbar').style.width=(100*battle.hp/battle.max)+'%';$('hptxt').textContent=`${battle.hp} / ${battle.max}`;
-  if(battle.hp<=0){battle.dead=true;setTimeout(()=>{if($('mon')){$('mon').classList.add('ko')}},350)}},T)}
+ setTimeout(()=>sfx('hit'),360);setTimeout(()=>hitShow(m),380)}
+// the monster takes the blow: it shakes, loses its points, and falls if it has none left
+function hitShow(m){if(!battle||$('mon')!==m)return;m.classList.remove('hit','dodge','idle');void m.offsetWidth;m.classList.add('hit');
+ const pop=document.createElement('span');pop.className='pop';pop.textContent='−'+battle.dmg;m.appendChild(pop);setTimeout(()=>pop.remove(),900);
+ $('hpbar').style.width=(100*battle.hp/battle.max)+'%';$('hptxt').textContent=`${battle.hp} / ${battle.max}`;
+ if(battle.hp<=0){battle.dead=true;setTimeout(()=>{if($('mon')){$('mon').classList.add('ko')}},350)}}
+// how much longer to wait after a right answer in a fight, so her effect (which starts after the bip) is seen to the end
+const hitWait=()=>battle&&fxCur()?FX_AFTER_BIP+150:0;
 function battleMiss(id){if(battle&&battle.trial)battle.trial.log.push(0);if(!battle||battle.dead)return;if(id!=null)(battle.wrong||(battle.wrong=[])).push(id);const m=$('mon');if(!m)return;m.classList.remove('hit','dodge','idle');void m.offsetWidth;m.classList.add('dodge');
  const pop=document.createElement('span');pop.className='pop miss';pop.textContent=tt('Raté !');m.appendChild(pop);setTimeout(()=>pop.remove(),900)}
 // A reward: each of the 7 kinds has its own scene. Common ones last about 3 seconds; a familiar and a theme, the
@@ -4323,8 +4379,8 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;track('de
  else if(r.kind==='pet'){[.3,.8,1.3,1.6].forEach(t=>at(t,()=>sfx('tick')));at(2.2,()=>sfx('crack'));at(2.5,()=>sfx('pop'));at(2.6,()=>sfx('bigfanfare'))}
  else if(r.kind==='grow'){at(.2,()=>sfx('grow'));at(1.7,()=>sfx('pop'));at(1.9,()=>sfx('fanfare'))}
  else if(r.kind==='fx'){const f=fxOf(cat,r.j),st=el.querySelector('.fxstage'),tg=el.querySelector('.fxtarget');
-  [.3,1.1,1.9].forEach((t,i)=>at(t,()=>{if(!f||!st.isConnected)return;const sr=st.getBoundingClientRect(),hit=fxPlay(f,st,{x:sr.left-sr.width*.25,y:sr.top+sr.height*.75},fxMid(tg,.45),{size:40});sfx('swish');
-   setTimeout(()=>{sfx('hit');tg.classList.remove('hit');void tg.offsetWidth;tg.classList.add('hit')},hit)}));at(2.5,()=>sfx('fanfare'))}
+  [.3,1.1,1.9].forEach((t,i)=>at(t,()=>{if(!f||!st.isConnected)return;const sr=st.getBoundingClientRect(),hit=fxPlay(f,st,{x:sr.left-sr.width*.25,y:sr.top+sr.height*.75},fxMid(tg,fxAim()),{size:40});
+   setTimeout(()=>{tg.classList.remove('hit');void tg.offsetWidth;tg.classList.add('hit')},hit)}));at(2.5,()=>sfx('fanfare'))}
  else if(r.kind==='decor'){at(.3,()=>sfx('swish'));at(.9,()=>sfx('pop'));at(1.2,()=>sfx('fanfare'))}
  else if(r.kind==='sticker'){[.3,.55].forEach(t=>at(t,()=>sfx('tick')));at(.75,()=>sfx(newLook()?'open':'peel'));at(1.1,()=>sfx('slap'));at(1.25,()=>sfx('fanfare'))}
  else if(r.kind==='mini'){[.75,.9,1.05,1.2,1.35].forEach(t=>at(t,()=>sfx('pop')));at(1.4,()=>sfx('swish'));at(1.55,()=>sfx('bigfanfare'));
@@ -4733,6 +4789,7 @@ const GEN={
   const ns=m<=4?[2,4]:m<=10?[2,3,4,5,6,8,10]:[2,3,4,5,6,8,10,12],n=pick(ns),k=m<=10?1:rnd(1,n-1),ans=`${k}/${n}`,W={2:tt('demis'),3:tt('tiers'),4:tt('quarts')};
   // wrong answers: other fractions of the same year, never one worth the same (2/4 and 1/2)
   const cand=[];ns.forEach(nn=>{for(let kk=1;kk<nn;kk++)if(Math.abs(kk/nn-k/n)>1e-9)cand.push({f:`${kk}/${nn}`,w:(nn===n?2:0)+(kk===k?2:0)+Math.random()*2})});
+  if(cand.length<3)cand.push({f:'1/3',w:0}); // a half, among halves and quarters: 2/4 cannot be offered
   const ch=[ans,...cand.sort((x,y)=>y.w-x.w).slice(0,3).map(x=>x.f)],v={n,k,f:ans,w:W[n]};
   return{html:fracSVG(n,k),choices:shuffle(ch),a:ans,k:'f'+ans+rnd(0,99),l:tt('Quelle part est coloriée ?'),calc:['',ans,''],why:k===1&&W[n]?tt('La bande est coupée en {n} parts égales (des {w}) et {k} est coloriée : {f}.',v):pl(k,tt('La bande est coupée en {n} parts égales et {k} est coloriée : {f}.',v),tt('La bande est coupée en {n} parts égales et {k} sont coloriées : {f}.',v))}},
  longueur:m=>{if(m===0)return lenCP();if(m<=1){const O=[['un crayon','cm',tt('un crayon')],['une gomme','cm',tt('une gomme')],['un livre','cm',tt('un livre')],['ta main','cm',tt('ta main')],['la salle de classe','m',tt('la salle de classe')],['une piscine','m',tt('une piscine')],['un grand arbre','m',tt('un grand arbre')],['la cour de récréation','m',tt('la cour de récréation')],['la route entre deux villes','km',tt('la route entre deux villes')],['un voyage en voiture','km',tt('un voyage en voiture')]],[o,u,s]=pick(O);
@@ -4785,6 +4842,8 @@ const ordAbbr=n=>UIL==='en'?n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10=
 const capF=s=>{s=String(s);return s.charAt(0).toUpperCase()+s.slice(1)};
 const pbq=txt=>`<p class="pb">${esc(txt)}</p>`;
 // four different answers, the right one among them
+// four squares of the grid: the likely mistakes first, then any other square
+const fourCells=(a,near)=>{const o=fourOf(a,near);while(o.length<4){const c=cellName(rnd(0,3),rnd(0,3));if(!o.includes(c))o.push(c)}return shuffle(o)};
 const fourOf=(a,others)=>{const out=[a];shuffle(others).forEach(x=>{if(out.length<4&&!out.includes(x))out.push(x)});return shuffle(out)};
 // the animals in a queue, the flag at the front; rows of ten so that she can count them
 function queueHTML(row){const L=[];for(let s=0;s<row.length;s+=10)L.push(row.slice(s,s+10));
@@ -4824,17 +4883,18 @@ function rulerSVG(n,col){const U=21,X=22;let s=`<svg class="shape wide" viewBox=
  for(let k=0;k<=12;k++){s+=`<line x1="${X+k*U}" y1="48" x2="${X+k*U}" y2="66" stroke="currentColor" stroke-width="2"/><text x="${X+k*U}" y="86" font-size="14" font-family="Fredoka,sans-serif" text-anchor="middle" fill="currentColor">${k}</text>`;
   if(k<12)s+=`<line x1="${X+k*U+U/2}" y1="48" x2="${X+k*U+U/2}" y2="58" stroke="currentColor" stroke-width="1.2"/>`}
  return s+`<line x1="${X}" y1="14" x2="${X}" y2="48" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3"/></svg>`}
-const LCOL=()=>[['#E5484D',tt('le rouge')],['#2B5CC8',tt('le bleu')],['#16A34A',tt('le vert')]];
-function barsSVG(ls){return `<svg class="shape wide" viewBox="0 0 300 130" role="img" aria-label="${tt('trois traits')}"><line x1="20" y1="8" x2="20" y2="122" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>${ls.map(([n,c],j)=>`<line x1="20" y1="${26+j*40}" x2="${20+n*21}" y2="${26+j*40}" stroke="${c}" stroke-width="12" stroke-linecap="round"/>`).join('')}</svg>`}
+const LCOL=()=>[['#E5484D',tt('le rouge')],['#2B5CC8',tt('le bleu')],['#16A34A',tt('le vert')],['#F2B705',tt('le jaune')]];
+function barsSVG(ls){return `<svg class="shape wide" viewBox="0 0 300 170" role="img" aria-label="${tt('quatre traits')}"><line x1="20" y1="8" x2="20" y2="162" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>${ls.map(([n,c],j)=>`<line x1="20" y1="${26+j*40}" x2="${20+n*21}" y2="${26+j*40}" stroke="${c}" stroke-width="12" stroke-linecap="round"/>`).join('')}</svg>`}
 function lenCP(lo){if(Math.random()<.6){const n=rnd(2,12),c=pick(LCOL());
   return{html:pbq(tt('Combien mesure le trait ? Réponds en centimètres.'))+rulerSVG(n,c[0]),say:tt('Combien mesure le trait ? Réponds en centimètres.'),a:n,k:'r'+n,unit:' cm',l:tt('Mesure avec la règle'),
    calc:['',n,' cm'],why:tt("Le trait part du 0 et s'arrête au {n} : il mesure {n} cm.",{n})}}
- // two lines of the same length among three (backlog CON-68: « de même longueur »)
- if(Math.random()<.35){const C=LCOL(),n=rnd(4,11),o=pick([n-3,n-2,n+2,n+3].filter(x=>x>=2&&x<=12)),odd=rnd(0,2),ns=C.map((_,j)=>j===odd?o:n),pair=C.filter((_,j)=>j!==odd).map(c=>c[1]);
-  const two=(a,b)=>tt('{a} et {b}',{a,b}),P=[[0,1],[0,2],[1,2]].map(([a,b])=>two(C[a][1],C[b][1])),ans=two(...pair),txt=tt('Quels traits ont la même longueur ?');
+ // two lines of the same length among four (backlog CON-68: « de même longueur »)
+ if(Math.random()<.35){const C=LCOL(),n=rnd(4,11),o=pick([n-3,n-2,n+2,n+3].filter(x=>x>=2&&x<=12)),o2=pick([n-5,n-4,n-3,n-2,n+2,n+3,n+4].filter(x=>x>=1&&x<=12&&Math.abs(x-o)>1)),odd=shuffle([0,1,2,3]).slice(0,2),
+  ns=C.map((_,j)=>j===odd[0]?o:j===odd[1]?o2:n),pair=C.filter((_,j)=>!odd.includes(j)).map(c=>c[1]);
+  const two=(a,b)=>tt('{a} et {b}',{a,b}),all=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]].map(([a,b])=>two(C[a][1],C[b][1])),ans=two(...pair),P=fourOf(ans,all),txt=tt('Quels traits ont la même longueur ?');
   return{html:pbq(txt)+barsSVG(ns.map((x,j)=>[x,C[j][0]])),say:txt,choices:P,a:ans,k:'e'+ns.join('-'),l:tt('Compare les longueurs'),calc:['',ans,''],
    why:tt('Les traits partent tous du même endroit. {a} s’arrêtent au même endroit : ils ont la même longueur.',{a:capF(ans)})}}
- const C=LCOL(),ns=shuffle(rnd(0,1)?[5,8,11]:[4,7,12]).map(x=>x+rnd(-1,0)),long=Math.random()<.5,best=ns.indexOf(long?Math.max(...ns):Math.min(...ns)),txt=long?tt('Quel trait est le plus long ?'):tt('Quel trait est le plus court ?');
+ const C=LCOL(),ns=shuffle([3,6,9,12]).map(x=>x+rnd(-1,0)),long=Math.random()<.5,best=ns.indexOf(long?Math.max(...ns):Math.min(...ns)),txt=long?tt('Quel trait est le plus long ?'):tt('Quel trait est le plus court ?');
  return{html:pbq(txt)+barsSVG(ns.map((n,j)=>[n,C[j][0]])),say:txt,choices:shuffle(C.map(c=>c[1])),a:C[best][1],k:'b'+ns.join('-')+long,l:tt('Compare les longueurs'),calc:['',C[best][1],''],
   why:long?tt("Les traits partent tous du même endroit : le plus long est celui qui va le plus loin, {c}.",{c:C[best][1]}):tt("Les traits partent tous du même endroit : le plus court est celui qui s'arrête le plus tôt, {c}.",{c:C[best][1]})}}
 // a balance: the heavier side goes down
@@ -4857,7 +4917,7 @@ Object.assign(GEN,{
   if(who){const p=rnd(pFrom,n),e=A[row[p-1]][0],txt=tt('Qui est le {o} dans la file ?',{o:W[p-1]}),near=[row[p-2],row[p],row[p-3],row[p+1]].filter(x=>x!=null).map(x=>A[x][0]);
    return{html:pbq(txt)+queueHTML(row.map(x=>A[x][0])),say:txt,choices:fourOf(e,[...near,...row.map(x=>A[x][0])]),a:e,k:'o'+row.join('.')+'/'+p,l:tt('Les rangs'),calc:['',e,''],
     why:tt('Compte depuis le drapeau, un animal après l’autre, jusqu’au {o} : c’est {a}.',{o:W[p-1],a:A[row[p-1]][1]})}}
-  const cand=once.filter(j=>j+1>=pFrom),p=1+(cand.length?pick(cand):pick(once)),an=A[row[p-1]],txt=tt('À quelle place est {a} dans la file ?',{a:an[1]}),ch=[p-1,p+1,p-2,p+2,p+3].filter(x=>x>=1&&x<=n).map(ordAbbr);
+  const cand=once.filter(j=>j+1>=pFrom),p=1+(cand.length?pick(cand):pick(once)),an=A[row[p-1]],txt=tt('À quelle place est {a} dans la file ?',{a:an[1]}),ch=[p-1,p+1,p-2,p+2,p+3,p-3].filter(x=>x>=1&&x<=n).map(ordAbbr);
   return{html:pbq(txt)+queueHTML(row.map(x=>A[x][0])),say:txt,choices:fourOf(ordAbbr(p),ch),a:ordAbbr(p),k:'p'+row.join('.')+'/'+p,l:tt('Les rangs'),calc:['',ordAbbr(p),''],
    why:tt('Compte depuis le drapeau : {a} est le {o}.',{a:capF(an[1]),o:W[p-1]})}},
  // m 3 (English Year 2, backlog CON-29): quarter, half and three-quarter turns, clockwise or anticlockwise
@@ -4868,22 +4928,22 @@ Object.assign(GEN,{
     why:tt('Fais tourner la flèche {t}{d} : {a} devient {b}.',{t:turn,d:dir,a:AR[s0],b:AR[e]})}}
   const A=shuffle(ANIMS());
   if(m>=2&&(lo>=1||Math.random()<.5)){if(Math.random()<.5){const cells=shuffle(Array.from({length:16},(_,j)=>[j%4,Math.floor(j/4)])).slice(0,3),[c,r]=cells[0],an=A[0],txt=tt('Dans quelle case est {a} ?',{a:an[1]}),ans=cellName(c,r);
-    return{html:pbq(txt)+gridSVG(cells.map(([x,y],j)=>[x,y,A[j][0]])),say:txt,choices:fourOf(ans,[cellName(r<4?Math.min(3,r):0,c),cellName(cells[1][0],cells[1][1]),cellName((c+1)%4,r),cellName(c,(r+1)%4),cellName(c,(r+3)%4)]),a:ans,k:'g'+cells.flat().join('')+an[0],l:tt('Le quadrillage'),calc:['',ans,''],
+    return{html:pbq(txt)+gridSVG(cells.map(([x,y],j)=>[x,y,A[j][0]])),say:txt,choices:fourCells(ans,[cellName(r<4?Math.min(3,r):0,c),cellName(cells[1][0],cells[1][1]),cellName((c+1)%4,r),cellName(c,(r+1)%4),cellName(c,(r+3)%4)]),a:ans,k:'g'+cells.flat().join('')+an[0],l:tt('Le quadrillage'),calc:['',ans,''],
      why:tt('Descends sous {a} pour lire la lettre de la colonne, {l}, puis va à gauche pour lire le nombre de la ligne, {n} : {c}.',{a:an[1],l:'ABCD'[c],n:r+1,c:ans})}}
    const D={'→':[1,0],'←':[-1,0],'↑':[0,1],'↓':[0,-1]};let c,r,path,ec,er;
    do{c=rnd(0,3);r=rnd(0,3);path=Array.from({length:rnd(2,4)},()=>pick(Object.keys(D)));ec=c;er=r;path.forEach(k=>{ec+=D[k][0];er+=D[k][1]})}while(ec<0||ec>3||er<0||er>3||(ec===c&&er===r));
    const txt=tt('Le robot suit les flèches. Dans quelle case arrive-t-il ?'),ans=cellName(ec,er);
-   return{html:pbq(txt)+`<div class="arrows" aria-label="${path.join(' ')}">${path.map(k=>`<span>${k}</span>`).join('')}</div>`+gridSVG([[c,r,'🤖']]),say:txt,choices:fourOf(ans,[cellName(c,r),cellName(Math.max(0,Math.min(3,ec+1)),er),cellName(ec,Math.max(0,Math.min(3,er-1))),cellName(er,ec),cellName(Math.max(0,ec-1),er)]),a:ans,k:'m'+c+r+path.join(''),l:tt('Le quadrillage'),calc:['',ans,''],
+   return{html:pbq(txt)+`<div class="arrows" aria-label="${path.join(' ')}">${path.map(k=>`<span>${k}</span>`).join('')}</div>`+gridSVG([[c,r,'🤖']]),say:txt,choices:fourCells(ans,[cellName(c,r),cellName(Math.max(0,Math.min(3,ec+1)),er),cellName(ec,Math.max(0,Math.min(3,er-1))),cellName(er,ec),cellName(Math.max(0,ec-1),er)]),a:ans,k:'m'+c+r+path.join(''),l:tt('Le quadrillage'),calc:['',ans,''],
     why:tt('Le robot part de {s}. Fais avancer ton doigt d’une case pour chaque flèche, dans l’ordre : il arrive en {e}.',{s:cellName(c,r),e:ans})}}
   const kind=pick(['lr','lr','sur','devant']);
   if(kind==='lr'){const three=A.slice(0,3),mid=three[1],left=Math.random()<.5,txt=left?tt('Qui est juste à gauche {d} ?',{d:mid[2]}):tt('Qui est juste à droite {d} ?',{d:mid[2]}),ans=left?three[0]:three[2];
    return{html:pbq(txt)+`<div class="shelf" aria-hidden="true">${three.map(x=>`<span>${x[0]}</span>`).join('')}</div>`,say:txt,choices:fourOf(ans[0],[three[0][0],three[2][0],mid[0],A[3][0]]),a:ans[0],k:'l'+three.map(x=>x[0]).join('')+left,l:tt('Gauche et droite'),calc:['',ans[0],''],
     why:(left?tt('La gauche, c’est le côté de ta main gauche, quand tu regardes l’image : {a} est à gauche {d}.',{a:capF(ans[1]),d:mid[2]}):tt('La droite, c’est le côté de ta main droite, quand tu regardes l’image : {a} est à droite {d}.',{a:capF(ans[1]),d:mid[2]}))}}
   const an=A[0],txt=tt('Où est {a} ?',{a:an[1]});
-  if(kind==='sur'){const up=Math.random()<.5,ch=[tt('sur la table'),tt('sous la table')];
+  if(kind==='sur'){const up=Math.random()<.5,ch=[tt('sur la table'),tt('sous la table'),tt('à gauche de la table'),tt('à droite de la table')];
    return{html:pbq(txt)+`<svg class="shape wide" viewBox="0 0 300 190" role="img" aria-label="${tt('une table')}"><rect x="40" y="86" width="220" height="16" rx="5" fill="#B7791F" stroke="currentColor" stroke-width="3"/><rect x="56" y="102" width="14" height="80" fill="#975A16" stroke="currentColor" stroke-width="3"/><rect x="230" y="102" width="14" height="80" fill="#975A16" stroke="currentColor" stroke-width="3"/><text x="150" y="${up?78:170}" font-size="56" text-anchor="middle">${an[0]}</text></svg>`,
     say:txt,choices:ch,a:ch[up?0:1],k:'s'+an[0]+up,l:tt('Sur, sous, devant, derrière'),calc:['',ch[up?0:1],''],why:up?tt("L'animal est posé sur le dessus de la table : sur la table."):tt("L'animal est en dessous, entre les pieds : sous la table.")}}
-  const front=Math.random()<.5,ch=[tt('devant la boîte'),tt('derrière la boîte')],box='<rect x="90" y="70" width="120" height="100" rx="6" fill="#D6A461" stroke="currentColor" stroke-width="3"/><path d="M90 92 H210" stroke="currentColor" stroke-width="2"/>',a=`<text x="${front?150:150}" y="${front?178:84}" font-size="${front?62:56}" text-anchor="middle">${an[0]}</text>`;
+  const front=Math.random()<.5,ch=[tt('devant la boîte'),tt('derrière la boîte'),tt('à gauche de la boîte'),tt('à droite de la boîte')],box='<rect x="90" y="70" width="120" height="100" rx="6" fill="#D6A461" stroke="currentColor" stroke-width="3"/><path d="M90 92 H210" stroke="currentColor" stroke-width="2"/>',a=`<text x="${front?150:150}" y="${front?178:84}" font-size="${front?62:56}" text-anchor="middle">${an[0]}</text>`;
   return{html:pbq(txt)+`<svg class="shape wide" viewBox="0 0 300 190" role="img" aria-label="${tt('une boîte')}">${front?box+a:a+box}</svg>`,say:txt,choices:ch,a:ch[front?0:1],k:'d'+an[0]+front,l:tt('Sur, sous, devant, derrière'),calc:['',ch[front?0:1],''],
    why:front?tt("L'animal se voit en entier et cache le bas de la boîte : devant la boîte."):tt("La boîte cache une partie de l'animal : derrière la boîte.")}},
  // m 2 (English Year 2, backlog CON-29): faces, vertices and edges of the cube, the cuboid and the square-based pyramid;
@@ -5065,22 +5125,22 @@ Object.assign(GEN,{
    return{setclock:{from:pick([1,2,3,4,5,6,7,8,9,10,11].filter(x=>x!==h&&Math.abs(x-h)!==1))},html:pbq(txt),say:txt,a:h,k:'s'+h,l:tt('Place la petite aiguille'),calc:[tt('La petite aiguille montre le|horloge')+' ',h,''],
     why:tt('À {h} heures pile, la grande aiguille est sur le 12 et la petite aiguille montre le {h}.',{h})}}
   const f=m>=2&&(lo>=1||Math.random()<.5)?2:1;
-  if(f===1){const h=rnd(1,12),ids=[hm(h,0),hm(h%12+1,0),hm(h===1?12:h-1,0),hm(12,(h*5)%60)],pics={},sp=[[h,0],[h%12+1,0],[h===1?12:h-1,0],[12,(h*5)%60]];
+  if(f===1){const h=rnd(1,12),ids=[hm(h,0),hm(h%12+1,0),hm(h===1?12:h-1,0),h===12?hm(6,0):hm(12,h*5)],pics={},sp=[[h,0],[h%12+1,0],[h===1?12:h-1,0],h===12?[6,0]:[12,h*5]];
    ids.forEach((x,j)=>pics[x]=clockSVG(...sp[j]));const txt=(h===1?tt('Quelle horloge montre 1 heure ?'):tt('Quelle horloge montre {h} heures ?',{h}));
    return{html:pbq(txt),say:txt,choices:shuffle([...new Set(ids)]),pics,a:ids[0],k:'h'+h,l:tt('Les heures pile'),calc:['',ids[0],''],
     why:tt('À {h} heures pile, la grande aiguille est sur le 12 et la petite aiguille montre le {h}.',{h})}}
   const M=MOMENTS(),x=pick(M),txt=x[1]+' '+tt('Quelle heure est-il ?');
   return{html:pbq(txt),say:txt,choices:fourOf(x[2],M.map(y=>y[2])),a:x[2],k:'j'+x[0],l:tt('Les moments de la journée'),calc:['',x[2],''],
    why:tt('Le matin, on se lève et on va à l’école ; à midi, on déjeune ; l’après-midi, on goûte ; le soir, on se couche ; la nuit, on dort.')}},
- quadrillage:()=>{let pts,bad=null;const mirror=P=>P.map(([x,y])=>[4-x,y]);
-  while(!bad){do{pts=[[rnd(0,2),rnd(0,2)]];for(let j=0;j<rnd(3,4);j++){const [x,y]=pts[pts.length-1],d=pick([[1,0],[0,1],[-1,0],[0,-1],[1,1],[2,0],[0,2]]);pts.push([x+d[0],y+d[1]])}}
+ quadrillage:()=>{let pts,bad=null,bad2=null;const mirror=P=>P.map(([x,y])=>[4-x,y]);
+  while(!bad||!bad2){bad=bad2=null;do{pts=[[rnd(0,2),rnd(0,2)]];for(let j=0;j<rnd(3,4);j++){const [x,y]=pts[pts.length-1],d=pick([[1,0],[0,1],[-1,0],[0,-1],[1,1],[2,0],[0,2]]);pts.push([x+d[0],y+d[1]])}}
    while(pts.some(([x,y])=>x<0||y<0||x>4||y>4)||new Set(pts.map(String)).size<pts.length||segSet(pts)===segSet(mirror(pts)));
-   // the wrong copy: one point moved by one square, still on the grid, and it must look different from the model and its mirror
-   for(let t=0;t<20&&!bad;t++){const j=rnd(1,pts.length-1),dx=pick([1,-1]),b=pts.map((p,i)=>i===j?[p[0]+dx,p[1]]:p);
-    if(!b.some(([x])=>x<0||x>4)&&new Set(b.map(String)).size===b.length&&segSet(b)!==segSet(pts)&&segSet(b)!==segSet(mirror(pts)))bad=b}}
-  const mir=mirror(pts),ids=['1','2','3'],figs=shuffle([pts,bad,mir]),pics={};
+   // the two wrong copies: one point moved by one square, still on the grid, and they must look different from the model, its mirror and each other
+   for(let t=0;t<40&&!bad2;t++){const j=rnd(1,pts.length-1),dx=pick([1,-1]),b=pts.map((p,i)=>i===j?[p[0]+dx,p[1]]:p);
+    if(!b.some(([x])=>x<0||x>4)&&new Set(b.map(String)).size===b.length&&segSet(b)!==segSet(pts)&&segSet(b)!==segSet(mirror(pts))){if(!bad)bad=b;else if(segSet(b)!==segSet(bad))bad2=b}}}
+  const mir=mirror(pts),ids=['1','2','3','4'],figs=shuffle([pts,bad,bad2,mir]),pics={};
   ids.forEach((id,i)=>pics[id]=`<span class="cpy"><b>${id}</b>${gridFig(figs[i],5,'sm')}</span>`);const ans=ids[figs.indexOf(pts)],txt=tt('Quelle copie est exactement comme le modèle ?');
-  return{html:pbq(txt)+gridFig(pts),say:txt,choices:ids,pics,a:ans,k:'q'+pts.join('|'),l:tt('Reproduire sur quadrillage'),calc:['',ans,''],
+  return{html:pbq(txt)+gridFig(pts),say:txt,choices:ids,pics,row:1,a:ans,k:'q'+pts.join('|'),l:tt('Reproduire sur quadrillage'),calc:['',ans,''],
    why:tt('Compte les points, un trait après l’autre : à droite ou à gauche, en haut ou en bas, combien de carreaux. Une seule copie fait exactement le même chemin.')}},
  alignes:()=>{let P,trip;const L='ABCDE';
   do{const a=[rnd(0,4),rnd(0,8)],v=pick([[2,0],[0,2],[2,2],[2,-2],[2,1],[1,2],[2,-1]]),line=[a,[a[0]+v[0],a[1]+v[1]],[a[0]+2*v[0],a[1]+2*v[1]]];P=[...line,[rnd(0,8),rnd(0,8)],[rnd(0,8),rnd(0,8)]];
@@ -5238,7 +5298,7 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
   if(q.mystery)return drawMystery(q);
   const kp=(q.cmp||q.choices)?null:keypad(d=>{if(locked||typed.length>=5)return;typed+=d;$('ans').textContent=typed},()=>{if(locked)return;typed=typed.slice(0,-1);$('ans').textContent=typed||' '},()=>answer(typed));
   view().innerHTML=`${head(q)}${q.l?`<div class="ql">${esc(q.l)}</div>`:''}${q.html||`<div class="q" id="qq">${esc(q.q)}</div>`}${q.say?`<div class="row"><button class="btn" id="qsay">🔊 ${tt('Écouter')}</button></div>`:''}
-   ${q.choices?`<div class="choices${q.pics?' pics':''}"${q.pics?` style="--pc:${q.choices.length===3?3:2}"`:''}>${q.choices.map(c=>`<button data-c="${esc(c)}"${q.pics?' class="pic"':/^\p{Extended_Pictographic}/u.test(c)?' class="emo"':''}>${q.pics&&q.pics[c]!=null?q.pics[c]:esc(c)}</button>`).join('')}</div>`:q.cmp?`<div class="cmp">${['<','=','>'].map(s=>`<button data-c="${s}">${s}</button>`).join('')}</div>`:'<div class="answer" id="ans">&nbsp;</div>'}
+   ${q.choices?`<div class="choices${q.pics?' pics':''}${q.row?' c4':''}"${q.pics?` style="--pc:${q.choices.length===3?3:2}"`:''}>${q.choices.map(c=>`<button data-c="${esc(c)}"${q.pics?' class="pic"':/^\p{Extended_Pictographic}/u.test(c)?' class="emo"':''}>${q.pics&&q.pics[c]!=null?q.pics[c]:esc(c)}</button>`).join('')}</div>`:q.cmp?`<div class="cmp">${['<','=','>'].map(s=>`<button data-c="${s}">${s}</button>`).join('')}</div>`:'<div class="answer" id="ans">&nbsp;</div>'}
    <div class="fb" id="fb"></div>${kp?kp.html:''}`;
   if(kp)unwire=kp.wire(view());else view().querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>answer(b.dataset.c));
   if(q.say){voxPre([q.say]);$('qsay').onclick=()=>speak(q.say,UI_VOICE,.8);setTimeout(()=>speak(q.say,UI_VOICE,.8),300)}};
@@ -5298,7 +5358,7 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
    :`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div><div class="yours">${tt('Ta réponse :')} <s>${esc(withUnit(v,q))}</s></div>
      <div class="calc">${esc(c[0])}<b>${esc(c[1])}</b>${esc(c[2])}</div>${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}</div>
      <button class="btn main big" id="nx">${i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
-  if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},1300)}else{$('nx').onclick=next;fixCard('maths')}}
+  if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},1300+hitWait())}else{$('nx').onclick=next;fixCard('maths')}}
  function next(){i++;if(i<qs.length)draw();else finish()}
  function finish(){if(unwire)unwire();const n=res.filter(x=>x!=null).length;sessionDone('maths',test,n,ok,secs);
   if(test){const prev=store.get(dailyKey(day),null);if(!prev||ok>prev.ok)store.set(dailyKey(day),{ok,n});
@@ -5521,24 +5581,24 @@ function makeGeo(sp){if(!window.GEO||!GKIND[sp.k])return null;const real=Math.ra
   if(GBANK(k))return bankGeo(sp);
   // wrong answers come from places she has already met (same kind, levels up to hers)
   const same=[...new Set(lv.filter(l=>l.at<=upTo&&l.kind===k).flatMap(l=>l.items))].filter(x=>x!==id);
-  const others=n=>shuffle(same.slice()).slice(0,n);
+  const others=n=>shuffle(k==='oceans'&&!same.includes('arc')&&id!=='arc'?[...same,'arc']:same.slice()).slice(0,n); // four answers: the fourth ocean is only a name here
   const q={type:k,kind:k,form:f,id,spec:{k,f,id,s:sp.s},cat:GKIND[k][0],icon:GKIND[k][1],k:k+':'+f+':'+id,statKey:gKey(k),missKey:GMISS,catId:'geo'};
   const view=FKIND[k]||(k==='nations'?'uk':k==='countries'?(EUROPE_V.includes(id)?'europe':ASIA_V.includes(id)?'asie':'world'):'world');
   if(FKIND[k]){const all=[id,...same];
    if(f==='tap'){q.say=tt('Touche {a}.',{a:N.a});q.map={view,mode:'plain',tap:true,feats:all};q.a=id;q.show=cap(N.n);q.fix=tt("C'est ici : {a}.",{a:N.a})}
    else{q.say=k==='climats'?tt("Comment s'appelle cette zone de climat ?"):/^(villes|agglos)/.test(k)?tt("Comment s'appelle cette grande ville ?"):k==='deserts'?tt("Comment s'appelle ce désert ?"):/^(montagnes|massifs|monts)/.test(k)?tt("Comment s'appellent ces montagnes ?"):k==='mersuk'?tt("Comment s'appelle cette mer, ou cet océan ?"):k==='merscn'?tt("Comment s'appelle cette mer ?"):tt("Comment s'appelle ce fleuve ?");
-    q.map={view,mode:'plain',feats:all,fhi:id};q.choices=shuffle([id,...others(2)]);q.a=id;q.fix=tt("C'est {a}.",{a:N.a})}
+    q.map={view,mode:'plain',feats:all,fhi:id};q.choices=shuffle([id,...others(3)]);q.a=id;q.fix=tt("C'est {a}.",{a:N.a})}
    q.good=`[data-f="${id}"]`;q.pinF=id;return geoWhy(q,GFACT[id])}
   if(f==='tap'){q.say=tt('Touche {a}.',{a:N.a});q.map={view,mode:k==='continents'?'cont':'plain',tap:true,oceans:k==='oceans'};q.a=id;q.show=cap(N.n);
    q.fix=tt("C'est ici : {a}.",{a:N.a})}
   else if(f==='which'){q.say=k==='continents'?tt("Comment s'appelle ce continent ?"):k==='nations'?tt("Comment s'appelle ce pays du Royaume-Uni ?"):k==='oceans'?tt("Comment s'appelle cet océan ?"):tt("Comment s'appelle ce pays ?");
-   q.map={view,mode:'plain',hi:id,hiCont:k==='continents',oceans:k==='oceans'};q.choices=shuffle([id,...others(2)]);q.a=id;q.fix=tt("C'est {a}.",{a:N.a})}
+   q.map={view,mode:'plain',hi:id,hiCont:k==='continents',oceans:k==='oceans'};q.choices=shuffle([id,...others(3)]);q.a=id;q.fix=tt("C'est {a}.",{a:N.a})}
   else if(f==='flag'){q.say=tt('Quel est le drapeau {d} ?',{d:N.d});q.flags=shuffle([id,...others(3)]);q.a=id;q.fix=tt('Voici le drapeau {d}.',{d:N.d})}
-  else if(f==='flagname'){q.say=tt("C'est quel drapeau ?");q.flag=id;q.choices=shuffle([id,...others(2)]);q.a=id;q.fix=tt("C'est le drapeau {d}.",{d:N.d})}
-  else if(f==='cap'){const C2=geoCaps();q.say=tt('Quelle est la capitale {d} ?',{d:N.d});q.choices=shuffle([id,...others(2)]);q.labels={};q.choices.forEach(x=>q.labels[x]=C2[x]||x);q.a=id;q.fix=tt('La capitale {d} est {c}.',{d:N.d,c:C2[id]})}
-  else if(f==='capof'){const C2=geoCaps();q.say=tt('{c} est la capitale de quel pays ?',{c:C2[id]});q.choices=shuffle([id,...others(2)]);q.a=id;q.fix=tt('{c} est la capitale {d}.',{c:C2[id],d:N.d})}
+  else if(f==='flagname'){q.say=tt("C'est quel drapeau ?");q.flag=id;q.choices=shuffle([id,...others(3)]);q.a=id;q.fix=tt("C'est le drapeau {d}.",{d:N.d})}
+  else if(f==='cap'){const C2=geoCaps();q.say=tt('Quelle est la capitale {d} ?',{d:N.d});q.choices=shuffle([id,...others(3)]);q.labels={};q.choices.forEach(x=>q.labels[x]=C2[x]||x);q.a=id;q.fix=tt('La capitale {d} est {c}.',{d:N.d,c:C2[id]})}
+  else if(f==='capof'){const C2=geoCaps();q.say=tt('{c} est la capitale de quel pays ?',{c:C2[id]});q.choices=shuffle([id,...others(3)]);q.a=id;q.fix=tt('{c} est la capitale {d}.',{c:C2[id],d:N.d})}
   else{const c=contOf(id),A=cap(N.a);q.say=isAre(N,tt('{A} est sur quel continent ?',{A}),tt('{A} sont sur quel continent ?',{A}));q.map={view:'world',mode:'plain',hi:id};
-   q.choices=shuffle([c,...shuffle((GEO7?['eu','as','af','amn','ams','oc']:['eu','as','af','am','oc']).filter(x=>x!==c)).slice(0,2)]);q.a=c;q.fix=isAre(N,tt('{A} est {c}.',{A,c:contIn(c)}),tt('{A} sont {c}.',{A,c:contIn(c)}))}
+   q.choices=shuffle([c,...shuffle((GEO7?['eu','as','af','amn','ams','oc']:['eu','as','af','am','oc']).filter(x=>x!==c&&!(x==='eu'&&/^(tr|kz)$/.test(id))&&!(x==='as'&&id==='eg'))).slice(0,3)]);q.a=c;q.fix=isAre(N,tt('{A} est {c}.',{A,c:contIn(c)}),tt('{A} sont {c}.',{A,c:contIn(c)}))}
   if(f==='tap'||f==='which'){const A=cap(N.a),c=contIn(contOf(id));return geoWhy(q,GFACT[id]||(k==='countries'&&c?isAre(N,tt('{A} est {c}.',{A,c}),tt('{A} sont {c}.',{A,c})):''))}
   return q}finally{Math.random=real}}
 // the fact goes under the right answer, and the voice reads both (q.fix); q.fixShow is the right answer alone
@@ -5779,7 +5839,7 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
    :`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div>${yourTxt(q,v)?`<div class="yours">${tt('Ta réponse :')} <s>${esc(yourTxt(q,v))}</s></div>`:''}${q.form==='flag'?`<div class="bigflag small"><img src="flags/${q.a}.svg" alt=""></div>`:''}
      <div class="good">${q.ans!=null?`${tt('La bonne réponse :')} <b>${esc(q.ans)}</b>`:`<b>${esc(q.fixShow||q.fix)}</b>`}</div>${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}</div>
      <button class="btn main big" id="nx">${i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
-  if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},svg?2300:1300)}
+  if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},(svg?2300:1300)+hitWait())}
   // 4.61 (Glums: « je veux que l'utilisateur entende l'explication de la correction dans son intégralité »): Suivant
   // waits until the voice has read the whole correction (fixWait), then wakes up
   else{fixWait($('nx'),()=>speak(q.fix,q.lg||UI_VOICE,SAY));$('nx').onclick=next;fixCard(cat)}}
@@ -5789,7 +5849,7 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
    if(test){record(q.statKey,right);if(right)missFix(q.missKey,q.missId);else missAdd(q.missKey,q.missId,q.missItem);right?battleHit():battleMiss(q.kind);runTick(R,at+1,ok,res.map(x=>x?'1':'0').join(''),secs)}
    if(!right)logError(cat,q.cat,q.say,typed,q.a,test,q.lg);
    const d=view().querySelectorAll('.dot')[at];if(d)d.classList.add(right?'ok':'no');
-   if(right){const fb=$('fb');setTimeout(()=>{if(i===at&&fb&&document.body.contains(fb)){if(test&&battle&&battle.dead)finish();else next()}},1300)}}})}
+   if(right){const fb=$('fb');setTimeout(()=>{if(i===at&&fb&&document.body.contains(fb)){if(test&&battle&&battle.dead)finish();else next()}},1300+hitWait())}}})}
  function next(){hush();i++;if(i<qs.length)draw();else finish()}
  function finish(){numStop();const n=res.filter(x=>x!=null).length;sessionDone(cat,test,n,ok,secs,lang||undefined);
   const recap=`<table class="recap wide"><thead><tr><th>${tt('Question')}</th><th>${tt('Réponse')}</th></tr></thead><tbody>${qs.slice(0,n).map((q,j)=>`<tr class="${res[j]?'ok':'no'}"><td>${q.icon} ${q.form==='num'?`${q.n} <button class="btn" data-n="${q.n}" data-l="${q.lg}" aria-label="${tt('Réécouter {n}',{n:q.n})}">🔊</button>`:esc(q.say)}</td><td>${res[j]?'✓':'✗'} ${q.form==='num'?(res[j]?'':`<s>${esc(wrote[j]||'')}</s> `)+numWordHTML(q.n,q.lg):esc(cap(q.labels?label(q,q.a):gname(q.form==='cont'||q.form==='capof'||q.form==='q'?q.a:q.id).n))}</td></tr>`).join('')}</tbody></table>`;
@@ -7655,7 +7715,7 @@ function fxCats(){return shown().filter(c=>fxAllOf(c).length)}
 function fxTile(tile){const L=myFx().slice(-3);return tile('#effets','--t-fx',L.map(f=>`<span class="stk fxk">${fxIcon(f)}</span>`).join(''),tt('Mes effets'))}
 function fxScreen(){header(tt('Mes effets'),'#');const mine=new Set(myFx().map(fxKey)),cur=fxCur();
  const card=f=>mine.has(fxKey(f))?`<button class="fxcard" data-fx="${fxKey(f)}" aria-pressed="${!!cur&&fxKey(cur)===fxKey(f)}"><span class="fxbig">${fxIcon(f,1)}</span><b>${esc(cap(fxName(f)))}</b></button>`
-  :`<div class="fxcard locked"><span class="fxbig">${fxIcon(f,1)}</span>${lockBadge(0)}<b>???</b></div>`;
+  :`<div class="fxcard locked"><span class="fxbw"><span class="fxbig">${fxIcon(f,1)}</span>${lockBadge(0)}</span><b>???</b></div>`;
  const cats=fxCats(),n=myFx().length;
  view().innerHTML=`<div class="fxpage"><div class="duel fxstage"><div class="mascot m-wave">${avatarSVG(cur?cur.cat:'')}</div><span class="vs">VS</span><div class="monster fxdummy">${fxTargetSVG()}</div></div>
   <p class="note">${n?tt('Touche un effet pour le voir. Il part sur le monstre à chaque bonne réponse.'):tt('Bats des monstres pour gagner tes effets de combat.')}</p>
@@ -7665,7 +7725,7 @@ function fxScreen(){header(tt('Mes effets'),'#');const mine=new Set(myFx().map(f
  view().querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{const v=b.dataset.fx;store.set('devoirs.fx',v);track('effet_choisi',v?{c:v.split(':')[0],i:+v.split(':')[1]}:{});sfx('pop');
   view().querySelectorAll('[data-fx]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
   const d=view().querySelector('.fxstage'),me=d&&d.querySelector('.mascot'),mon=d&&d.querySelector('.fxdummy'),f=fxCur();if(!me||!mon||!f)return;
-  const t=fxPlay(f,d,fxMid(me,.45),fxMid(mon,.4));setTimeout(()=>{mon.classList.remove('hit');void mon.offsetWidth;mon.classList.add('hit')},t)})}
+  const t=fxPlay(f,d,fxMid(me,.45),fxMid(mon,fxAim()));setTimeout(()=>{mon.classList.remove('hit');void mon.offsetWidth;mon.classList.add('hit')},t)})}
 /* ---------- PAR-27: choose the first familiar among three eggs ---------- */
 /* Glums (backlog PAR-27, FTUE redesign of 22/12, for new customers): the first familiar (PAR-26) comes out of an egg the
    child chooses among three. Advised « à adapter, avec des familiers déjà dessinés »: the three eggs are the first
@@ -7805,9 +7865,9 @@ setInterval(()=>{if(document.visibilityState!=='visible'||!seanceMin())return;if
 </script>
 
 <script>
-const APP_RELEASE="4.141.0";
+const APP_RELEASE="4.142.0";
 const APP_DATE="2026-12-23";
-const APP_VERSION="202612230456";
+const APP_VERSION="202612230600";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
