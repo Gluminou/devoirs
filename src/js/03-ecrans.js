@@ -119,7 +119,7 @@ function fixCard(cat){const fb=$('fb'),c=fb&&fb.querySelector('.corr'),nx=$('nx'
  const scroll=el=>{const g=document.createElement('div');g.style.cssText='position:absolute;height:var(--ground-h)';document.body.appendChild(g);const gh=g.offsetHeight;g.remove();
   const w=document.querySelector('.wrap');if(w)w.style.paddingBottom=(gh+40)+'px';const lim=innerHeight-gh-12,r=el.getBoundingClientRect();if(r.bottom>lim)scrollBy(0,r.bottom-lim);else if(r.top<0)el.scrollIntoView({block:'nearest'})};
  if(!c||!nx){if(fb)fb.scrollIntoView({block:'nearest',behavior:'smooth'});return}
- const h=s=>{const e=c.querySelector(s);return e?e.innerHTML:''};let ld=tt('La bonne réponse :'),bg='',wh=h('.why').replace('💡','').trim();
+ const h=s=>{const e=c.querySelector(s);return e?e.innerHTML:''};let ld=tt('La bonne réponse :'),bg='',wh=h('.why').replace(/^\s*(<img[^>]*1f4a1[^>]*>|💡)/,'').trim();
  if(cat==='dictee'){const k=c.querySelector('.calc');ld=k?k.innerHTML+' :':ld;bg=h('.model').replace(/<span class="pyn">.*?<\/span>/,'');const p=c.querySelector('.pyn');if(p)wh=esc(p.textContent)}
  else if(cat==='maths')bg=h('.calc');
  else if(cat==='lecture')bg=h('.lfix');

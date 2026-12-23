@@ -71,7 +71,7 @@ const ICO={
  hk:`<rect x="4" y="10" width="40" height="28" rx="5" fill="#DC2626" ${IO}/>${[0,72,144,216,288].map(a=>`<ellipse cx="${24+5*Math.cos((a-90)*Math.PI/180)}" cy="${24+5*Math.sin((a-90)*Math.PI/180)}" rx="2.6" ry="5" fill="#fff" transform="rotate(${a} ${24+5*Math.cos((a-90)*Math.PI/180)} ${24+5*Math.sin((a-90)*Math.PI/180)})"/>`).join('')}`};
 const EMOI={'🪄':'maths','🔢':'dictee','➕':'plus','🌍':'geo','🔬':'science','✏️':'flash','📖':'lecture','🏰':'histoire','✍️':'orthographe','🔍':'grammaire','🏋️':'exo','⚔️':'test','👗':'outfit','👾':'monster','👨‍👩‍👧':'parents','📊':'chart','⚙️':'gear','📷':'camera','🔊':'speaker','🔁':'again','🚀':'rocket','🏆':'trophy','⭐':'star','🐾':'paw','🎨':'palette','🎤':'mic',
  '✖️':'mult','🕒':'clock','⏳':'hourglass','🍰':'half','💯':'hundred','❓':'question','📏':'ruler','🦘':'hop','🧾':'receipt','🔷':'shapes','➖':'minus','🔟':'ten','🍎':'apple','⚖️':'scale','⏩':'next','⏪':'prev','✌️':'double','🧱':'bricks','💶':'euro','🚌':'bus',
- '🗺️':'map','🌊':'ocean','🚩':'flag','📍':'pin','🏛️':'capital','🧭':'compass','🐛':'bug','🫀':'heart','🧊':'ice','🌦️':'weather','🇫🇷':'fr','🇬🇧':'gb','🇨🇳':'cn','🇭🇰':'hk'};
+ '🗺️':'map','🌊':'ocean','🚩':'flag','📍':'pin','🏛️':'capital','🧭':'compass','🐛':'bug','🫀':'heart','🧊':'ice','🌦️':'weather','🇫🇷':'fr','🇬🇧':'gb','🇨🇳':'cn','🇭🇰':'hk','❔':'question'};
 /* ---------- theme icons (Glums: the theme redraws the category, Exercice and Test icons; tiles keep their colour) ---------- */
 const TI=(()=>{const O=IO,st=(x,y,r,c)=>tinyStar(x,y,r,c),
  star5=(cx,cy,r,f)=>{let d='';for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?r*.45:r;d+=(k?'L':'M')+(cx+rr*Math.cos(a)).toFixed(1)+' '+(cy+rr*Math.sin(a)).toFixed(1)}return `<path d="${d}Z" fill="${f}" ${O}/>`},
@@ -203,15 +203,65 @@ const ICOSEL='.pdig li,.pdig p,.psum,.sub small,.albtab,.ic,.qcat,.again,.btn,h2
 // ART-15 (Glums: every icon that does not follow the art direction): the filter chips and the small lines of the lists
 // too, and an emoji with no drawn icon becomes the Lecture word drawing of the same emoji when there is one (art/lw)
 const ICOSEL2='.chip,.tx small,.bigpic,.hear';
-const EMOANY=/\p{Extended_Pictographic}\uFE0F?(\u200D\p{Extended_Pictographic}\uFE0F?)*/gu;
+const EMOANY=/\p{RI}\p{RI}|\p{Extended_Pictographic}(\uFE0F|\p{EMod})?(\u200D\p{Extended_Pictographic}\uFE0F?)*/gu;
 // and a few emoji whose drawing exists elsewhere in the app (a familiar, a sticker)
 // ART-15 (Glums OK 22/12 05:33 and 05:38): the 13 emoji with no drawing anywhere, drawn in the app's style (art/ui/e-<code point>)
-const EMOART={'🦣':'pet/histoire-0-1','🎧':'ui/ico-dictee','🧩':'ui/e-1f9e9','🏺':'ui/e-1f3fa','⚡':'ui/e-26a1','↔':'ui/e-2194','🔊':'ui/e-1f50a','🔧':'ui/e-1f527','🖼':'ui/e-1f5bc','🔤':'ui/e-1f524','🔀':'ui/e-1f500','🗂':'ui/e-1f5c2','📝':'ui/e-1f4dd','📅':'ui/e-1f4c5','🌡':'ui/e-1f321'};
-const artPic=m=>{const k=EMOART[m]||EMOART[m.replace(/\uFE0F/g,'')];return newLook()&&k?`<img class="lwi ico" src="art/${k}.webp" alt="" draggable="false">`:null};
+// ART-19 (Glums 23/12): the drawing that stands for every other emoji of the CP. A picture must never show the answer of
+// its question (🏜 is a sun: the cactus is an answer), nor say something else (👔 stays a garment with buttons).
+const EMOART={'🦣':'pet/histoire-0-1','🎧':'ui/ico-dictee','🧩':'ui/e-1f9e9','🏺':'ui/e-1f3fa','⚡':'ui/e-26a1','↔':'ui/e-2194','🔊':'ui/e-1f50a','🔧':'ui/e-1f527','🖼':'ui/e-1f5bc','🔤':'ui/e-1f524','🔀':'ui/e-1f500','🗂':'ui/e-1f5c2','📝':'ui/e-1f4dd','📅':'ui/e-1f4c5','🌡':'ui/e-1f321',
+ '👑':'stk/histoire-10','👔':'lw/1f9e5','🐞':'stk/science-4','🔈':'ui/e-1f50a','🐵':'lw/1f412','🧠':'lw/1f4a1','🍕':'lw/1f967','🥇':'lw/1f3c5','🏁':'lw/1f6a9','👛':'lw/1fa99',
+ '📜':'stk/orthographe-8','✨':'ui/e-26a1','📐':'theme/orthographe-1-maths','🎓':'stk/orthographe-8','🧮':'theme/histoire-1-maths','🕵':'lw/1f50d','💴':'lw/1f4b5','🔎':'lw/1f50d',
+ '🗓':'ui/e-1f4c5','📆':'ui/e-1f4c5','✅':'lw/2714','🔡':'stk/orthographe-2','👯':'lw/1f9d1-200d-1f91d-200d-1f9d1','🧲':'stk/science-8','🎵':'stk/dictee-4','🏮':'stk/lecture-11',
+ '📕':'lw/1f4d6','📄':'ui/e-1f4dd','📃':'ui/e-1f4c5','🍽':'lw/1f374','🔭':'theme/lecture-2-science','🐇':'lw/1f430','🐻‍❄':'theme/geo-2-test','☔':'lw/1f327','☂':'lw/1f462',
+ '🔒':'ui/lock-closed','🪶':'item/lecture-e4','🏀':'lw/1f3be','🥫':'lw/1f50b','🐈':'lw/1f431','🐕':'lw/1f436','💨':'lw/1f32c','🌤':'lw/2600','🍝':'lw/1f35a',
+ '🌻':'i1-maths-tournesol','🧒':'lw/1f466','🫘':'lw/1f331','🕰':'lw/23f0','🌼':'mis/stamp-flower','🤧':'lw/1f443','🏖':'lw/1f3dd','🌃':'lw/1f319','🧶':'lw/1f9f5','💪':'lw/1f3c3',
+ '🗣':'lw/1f444','🕊':'lw/1f426','👴':'lw/1f475','🧓':'lw/1f475','⏱':'lw/23f0','📚':'stk/orthographe-4','📺':'stk/dictee-7','🤝':'lw/1f9d1-200d-1f91d-200d-1f9d1','👣':'lw/1f9b6',
+ '🥐':'lw/1f35e','🌨':'lw/2744','⌛':'stk/maths-12','📸':'stk/dictee-3','🎆':'lw/1f389','🤲':'lw/270b','🔑':'item/lecture-e9','🪷':'lw/1f33f','🐪':'stk/geo-6','🤔':'guide/think',
+ '🌰':'lw/1fad9','🐣':'lw/1f425','🥵':'lw/1f3c3','🕶':'lw/2600','🏘':'lw/1f3e0','👬':'lw/1f9d1-200d-1f91d-200d-1f9d1','🕳':'lw/1f33f','🎇':'lw/1f525','🏗':'lw/1f528','🏚':'lw/1f3e0',
+ '🗝':'item/lecture-e9','🚍':'lw/1f68c','🏡':'lw/1f3e0','🎡':'lw/1f3aa','🚤':'lw/26f5','🧳':'lw/1f392','🌴':'stk/geo-1','🥾':'item/geo-s0','💬':'ui/e-1f4dd','🏜':'lw/2600',
+ '🛠':'lw/1f528','💾':'lw/1f4e6','🎯':'lw/1f6a9','🌟':'lw/2b50','🔠':'ui/e-1f524','🎮':'lw/1fae7','🖨':'stk/orthographe-4','🎙':'lw/1f3a4'};
+// ART-19: the plain shapes, drawn here (no image to load): arrows, coloured discs, triangle, square, grid
+const EMOSVG=(()=>{const O='stroke="#2B1E3F" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"',L='fill="none" stroke="#2B1E3F" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"',
+ disc=(f,h)=>`<circle cx="50" cy="50" r="42" fill="${f}" ${O}/><path d="M26 40Q32 24 48 22" fill="none" stroke="${h}" stroke-width="8" stroke-linecap="round"/>`,
+ clock=d=>`<circle cx="50" cy="50" r="42" fill="#fff" ${O}/><path d="M50 14V20M86 50H80M50 86V80M14 50H20" stroke="#2B1E3F" stroke-width="5" stroke-linecap="round"/><path d="${d}" ${O}/>`;
+ return {'🔵':disc('#2F7FEA','#9CC6FF'),'🟣':disc('#9B51E0','#D9B8FF'),'🟢':disc('#2FB463','#A6EBC0'),'🟡':disc('#FFC93C','#FFF0B3'),'🟠':disc('#FB8B24','#FFD0A1'),
+  '🔺':`<path d="M50 10L93 86H7Z" fill="#E8323C" ${O}/><path d="M50 30L32 62" stroke="#FFA9AC" stroke-width="8" stroke-linecap="round"/>`,
+  '🟦':`<rect x="10" y="10" width="80" height="80" rx="10" fill="#2F7FEA" ${O}/><path d="M25 45V25H45" fill="none" stroke="#9CC6FF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`,
+  '🔲':`<rect x="10" y="10" width="80" height="80" rx="8" fill="#fff" ${O}/><path d="M37 10V90M63 10V90M10 37H90M10 63H90" ${O}/>`,
+  '➗':`<circle cx="50" cy="50" r="43" fill="#FDBA74" ${O}/><path d="M28 50H72" ${O}/><circle cx="50" cy="30" r="6" fill="#2B1E3F"/><circle cx="50" cy="70" r="6" fill="#2B1E3F"/>`,
+  '🕛':clock('M50 50V24M50 50V32'),'🕚':clock('M50 50V24M50 50L39 31'),
+  '↩':`<path d="M38 18L14 42L38 66M16 42H62Q86 42 86 64Q86 84 62 84H48" ${L}/>`,'⏺':`<circle cx="50" cy="50" r="34" fill="#E8323C" ${O}/>`,'◀':`<path d="M72 16L20 50L72 84Z" fill="#2B1E3F" ${O}/>`,'▶':`<path d="M28 16L80 50L28 84Z" fill="#2B1E3F" ${O}/>`,
+  '🔄':`<path d="M84 44A35 35 0 0 0 20 34M16 56A35 35 0 0 0 80 66M20 12V34H42M80 88V66H58" ${L}/>`,
+  '↗':`<path d="M20 80L78 22M40 20H80V60" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>`,
+  '↘':`<path d="M20 20L78 78M40 80H80V40" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>`}})();
+const emoKey=m=>m.replace(/\uFE0F/g,'');
+const artPic=m=>{const k=EMOART[emoKey(m)];return newLook()&&k?`<img class="lwi ico" src="art/${k}.webp" alt="" draggable="false">`:null};
 const lwPic=m=>{if(!newLook()||!window.LECT||!LECT.pic)return null;const h=LECT.pic(m);return h&&h!==m?h.replace('class="lwi"','class="lwi ico"'):null};
+const svgPic=m=>{const k=newLook()&&EMOSVG[emoKey(m)];return k?`<svg viewBox="0 0 100 100" class="emi" aria-hidden="true">${k}</svg>`:null};
+// 🍂 is the green leaf turned brown
+const leafPic=m=>newLook()&&m==='🍂'?'<img class="emi brown" src="art/lw/1f343.webp" alt="" draggable="false">':null;
+/* ART-19 (Glums 23/12, « La DA n'est pas suivie sur cet ecran », then « Tu peux inclure l'espace parents »): EVERY emoji
+   on screen becomes a drawing, wherever it is written (the page, the reveals, the first launch, the text of the svg
+   drawings), no longer only in the places listed above. Those places keep their icons (ICO first, white outline); anywhere
+   else the picture is the word drawing (art/lw) first, plain (class emi): a screen can show dozens of them.
+   Left as they are: an emoji with no drawing yet (tools/emojis-sans-dessin.json, checked by tools/check-emojis.mjs),
+   the form fields and the lists of choices, which only hold text. */
+const EMOSKIP='script,style,textarea,input,select,option,title,[data-emoji]';
+function emoHTML(m,icon){const k=EMOI[m]||EMOI[emoKey(m)],l=svgPic(m)||leafPic(m);if(icon)return k?ico(k):l||artPic(m)||lwPic(m);
+ if(l)return l;const p=lwPic(m)||artPic(m);return p?p.replace('class="lwi ico"','class="emi"'):k?ico(k):null}
+function emoSVG(p,n){const m=n.nodeValue.trim();EMOANY.lastIndex=0;if(p.localName!=='text'||m.replace(EMOANY,'')||!newLook())return;
+ const h=emoHTML(m,false),u=h&&(/src="([^"]+)"/.exec(h)||[])[1],s=!u&&h&&EMOSVG[emoKey(m)];if(!u&&!s)return;
+ const fs=parseFloat(getComputedStyle(p).fontSize)||16,w=fs*1.15,a=p.getAttribute('text-anchor')||getComputedStyle(p).textAnchor,x=+p.getAttribute('x')||0,y=+p.getAttribute('y')||0,
+  g=document.createElementNS('http://www.w3.org/2000/svg',u?'image':'svg');
+ for(const at of p.attributes)if(!/^(x|y|dx|dy|font|text|fill)/.test(at.name))g.setAttribute(at.name,at.value);
+ if(u)g.setAttribute('href',u);else{g.setAttribute('viewBox','0 0 100 100');g.innerHTML=s}
+ g.setAttribute('width',w);g.setAttribute('height',w);g.setAttribute('x',x-(a==='middle'?w/2:a==='end'?w:0));g.setAttribute('y',y-fs*.98);p.replaceWith(g)}
 function icoify(root){if(!root)return;if(root.nodeType===3)root=root.parentNode;if(!root||!root.querySelectorAll)return;
  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),l=[];let n;
- while((n=w.nextNode())){const v=n.nodeValue;EMOANY.lastIndex=0;if(!EMOANY.test(v))continue;const p=n.parentElement;if(!p||!p.closest(ICOSEL+','+ICOSEL2)||p.closest('svg,.frame,textarea,input'))continue;l.push(n)}
- l.forEach(n=>{let ch=false;const h=esc(n.nodeValue).replace(EMOANY,m=>{const k=EMOI[m]||EMOI[m.replace(/\uFE0F/g,'')];if(k){ch=true;return ico(k)}const g=artPic(m)||lwPic(m);if(g){ch=true;return g}return m});
-  if(!ch)return;const t=document.createElement('template');t.innerHTML=h;n.replaceWith(t.content)})}
-new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(icoify))).observe(document.getElementById('app'),{childList:true,subtree:true});
+ while((n=w.nextNode())){const v=n.nodeValue;EMOANY.lastIndex=0;if(!EMOANY.test(v))continue;const p=n.parentElement;if(!p||p.closest(EMOSKIP))continue;l.push([n,p])}
+ l.forEach(([n,p])=>{if(p.closest('svg')&&!p.closest('foreignObject'))return emoSVG(p,n);
+  const icon=!!p.closest(ICOSEL+','+ICOSEL2);let ch=false;const v=n.nodeValue,h=esc(v).replace(EMOANY,m=>{const g=emoHTML(m,icon);if(g)ch=true;return g||m});
+  if(!ch)return;const t=document.createElement('template');
+  // in a flex or grid box the text was one item: it stays one, the picture does not leave its words
+  t.innerHTML=!icon&&v.replace(EMOANY,'').trim()&&/flex|grid/.test(getComputedStyle(p).display)?`<span>${h}</span>`:h;n.replaceWith(t.content)})}
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(icoify))).observe(document.body,{childList:true,subtree:true});

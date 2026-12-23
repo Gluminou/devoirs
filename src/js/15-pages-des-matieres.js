@@ -86,7 +86,7 @@ const dPen=()=>!!store.get('devoirs.dictee.pen',false);
 // Parents: how she writes (keyboard or Apple Pencil) and a free dictation on any range (not recorded).
 function parentsDictee(){header(tt('Réglages de la dictée'),'#');let pen=dPen();const langs=dLangs();let lang=langs[0],r=store.get('devoirs.dictee.custom',[0,100]);
  const draw=()=>{view().innerHTML=`<p class="note" style="margin:0;text-align:center">${tt('Pour les parents.')}</p>
-  <p class="sect">${childName()?tt('Comment {name} écrit',{name:esc(childName())}):tt("Comment l'enfant écrit")}</p><div class="chips"><button class="chip" id="mKeys" aria-pressed="${!pen}">⌨️ ${tt("Clavier à l'écran")}</button><button class="chip" id="mPen" aria-pressed="${pen}">✏️ ${tt('Stylet (Apple Pencil, Griffonner)')}</button></div>
+  <p class="sect">${childName()?tt('Comment {name} écrit',{name:esc(childName())}):tt("Comment l'enfant écrit")}</p><div class="chips"><button class="chip" id="mKeys" aria-pressed="${!pen}">🔤 ${tt("Clavier à l'écran")}</button><button class="chip" id="mPen" aria-pressed="${pen}">✏️ ${tt('Stylet (Apple Pencil, Griffonner)')}</button></div>
   <p class="sect">${tt('Dictée libre (ne compte pas dans le suivi)')}</p><div class="chips">${langs.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${l===lang}">${LANGS[l].flag} ${esc(LANGS[l].name)}</button>`).join('')}</div>
   <div class="rangebox"><label>${tt('De')} <input type="number" id="rlo" inputmode="numeric" min="0" max="9999" value="${r[0]}"></label><label>${tt('à')} <input type="number" id="rhi" inputmode="numeric" min="1" max="10000" value="${r[1]}"></label><span class="heard" id="rmsg"></span></div>
   <div class="row"><button class="btn main big" id="free">${tt('Lancer la dictée libre')}</button></div>`;

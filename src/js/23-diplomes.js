@@ -65,7 +65,7 @@ function diplomaPrint(id){const old=$('dprint');if(old)old.remove();const d=docu
  setTimeout(()=>{try{window.print()}catch(e){done()}},400)}
 // the page « Mes diplômes »: the ones she has (the grand ones first), then what is next in each subject
 function diplomasScreen(open){header(tt('Mes diplômes'),'#');const D=dipAll(),L=dipList(),have=L.filter(x=>D[x.id]).sort((a,b)=>(b.grand||0)-(a.grand||0)||String(D[b.id]).localeCompare(String(D[a.id])));
- if(open&&D[open]){view().innerHTML=`<div class="dipbig">${diplomaCard(open,D[open])}</div><div class="row"><button class="btn main big" id="dprintb">🖨️ ${tt('Imprimer')}</button><button class="btn big" id="dback">${tt('Mes diplômes')}</button></div>
+ if(open&&D[open]){view().innerHTML=`<div class="dipbig">${diplomaCard(open,D[open])}</div><div class="row"><button class="btn main big" id="dprintb">${tt('Imprimer')}</button><button class="btn big" id="dback">${tt('Mes diplômes')}</button></div>
   <p class="heard">${tt("Sur l'iPad, la fenêtre d'impression permet aussi d'enregistrer le diplôme en PDF.")}</p>`;
   $('dprintb').onclick=()=>diplomaPrint(open);$('dback').onclick=()=>go('#diplomes');header(tt('Mes diplômes'),'#diplomes');return}
  // next diploma per subject (and language): the first class not won yet
