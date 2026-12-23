@@ -1607,6 +1607,8 @@ html.cataon{overflow:hidden}
 .hp .hpbx i,.hpbx i{position:static;inset:auto;flex:none;width:clamp(14px,3.2vw,20px);aspect-ratio:1;border-radius:5px;border:2px solid #2A2340;background:#fff;transition:background .3s,transform .3s}
 .hp .hpbx i.on,.hpbx i.on{background:#F5C542;transform:scale(1.12);box-shadow:0 0 8px rgba(245,197,66,.9)}
 .introhp{margin:2px auto 8px}
+.nextgift{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 8px;font-weight:800;color:#6D3FD1}
+.nextgift img,.nextgift .ico{width:30px;height:30px}
 </style>
 </head>
 <body>
@@ -4335,10 +4337,16 @@ function testIntro(cat,lang,L,start,extra,resume){arenaStop();battle=null;if(pla
  const cd=cdOf(cat,lang);if(cd)return cdScreen(cat,lang,L,cd);
  const boss=bossClass(cat,lang,L); // 4.105 (JEU-04): the last monster of a class is its grand boss, same Test, bigger entrance
  view().innerHTML=`<div class="intro${boss?' bossin':''}">${boss?`<p class="bossban">👑 ${tt('Le grand boss du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="duel"><div class="mascot m-wave">${avatarSVG(cat)}</div><span class="vs">VS</span><div class="monster idle${boss?' boss':''}" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
-  <h2>${tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat,lang))})}</h2>${boss?`<p class="heard">📜 ${tt('Bats-le pour gagner ton diplôme du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<p>${tt('Chaque bonne réponse allume une case. Il faut {h} bonnes réponses sur {n} pour le battre.',{h:softAhead()?Math.min(hitsToWin(L),SOFT_HITS):hitsToWin(L),n:softAhead()||TEST_N})}</p><div class="hp introhp"><span>${hpBoxes(softAhead()?Math.min(hitsToWin(L),SOFT_HITS):hitsToWin(L),0)}</span></div>${L>=levelsOf(cat,lang)?`<p class="heard">🏆 ${tt('Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.')}</p>`:capped(cat,lang)?`<p class="heard">🔁 ${tt('Révision du {classe} : ce monstre pose les questions que tu as déjà apprises, et il débloque toujours une récompense.',{classe:CLASS_NAME(gradeNow())})}</p>`:''}${extra||''}
+  <h2>${tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat,lang))})}</h2>${boss?`<p class="heard">📜 ${tt('Bats-le pour gagner ton diplôme du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<p>${tt('Chaque bonne réponse allume une case. Il faut {h} bonnes réponses sur {n} pour le battre.',{h:softAhead()?Math.min(hitsToWin(L),SOFT_HITS):hitsToWin(L),n:softAhead()||TEST_N})}</p><div class="hp introhp"><span>${hpBoxes(softAhead()?Math.min(hitsToWin(L),SOFT_HITS):hitsToWin(L),0)}</span></div>${nextGift(cat,lang)}${L>=levelsOf(cat,lang)?`<p class="heard">🏆 ${tt('Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.')}</p>`:capped(cat,lang)?`<p class="heard">🔁 ${tt('Révision du {classe} : ce monstre pose les questions que tu as déjà apprises, et il débloque toujours une récompense.',{classe:CLASS_NAME(gradeNow())})}</p>`:''}${extra||''}
   ${fxPickHTML()}<div class="row"><button class="btn main big" id="fight">⚔️ ${tt('Combattre !')}</button></div></div>`;fxPickWire();
  if(boss){sfx('bigfanfare');setTimeout(()=>{if($('fight'))speak(tt('Attention, voici le grand boss du {classe} ! Bats-le pour gagner ton diplôme.',{classe:CLASS_NAME(boss)}),UI_VOICE,.9)},700)}
  $('fight').onclick=()=>{arenaStart(cat,L,lang);track('test_debut',{c:cat,l:lang,n:L});start()}}
+// JEU-84 (from the ChatGPT test): the Test page says what kind of present a victory brings, never which one (the surprise
+// stays). The same count as the end of the fight: Orthographe gives one per new level whatever the language.
+function nextGift(cat,lang){const b=wins(cat),a=cat==='orthographe'?Math.max(b,winsAt(cat,lang)+1):b+1;if(a<=b)return '';const r=rewardOf(cat,a);if(!r)return '';
+ const K={item:tt('un accessoire'),shoes:tt('des chaussures'),robe:shortsOn()?tt('un ensemble'):tt('une robe'),pet:tt('un familier'),grow:tt('ton familier grandit'),
+  theme:tt('un thème'),mini:r.j?tt('de nouveaux niveaux de mini-jeu'):tt('un mini-jeu'),decor:tt('un décor'),sticker:tt('un sticker'),fx:tt('un effet de combat')}[r.kind];
+ return K?`<p class="nextgift">${ico('chest')}<span>${tt('À gagner : {what}',{what:K})}</span></p>`:''}
 // JEU-60: the Test page once every monster of her class is beaten in that subject (or language): Gribouille congratulates
 // her and sends her to the exercises and the game; no fight, no present. One sentence, the same everywhere, for its voice.
 function classEndSay(){return tt('Bravo ! Tu as battu tous les monstres de ta classe ici. Les prochains arriveront plus tard. En attendant, entraîne-toi avec les exercices et ton mini-jeu !')}

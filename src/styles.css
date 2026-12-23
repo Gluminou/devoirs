@@ -1592,3 +1592,5 @@ html.cataon{overflow:hidden}
 .hp .hpbx i,.hpbx i{position:static;inset:auto;flex:none;width:clamp(14px,3.2vw,20px);aspect-ratio:1;border-radius:5px;border:2px solid #2A2340;background:#fff;transition:background .3s,transform .3s}
 .hp .hpbx i.on,.hpbx i.on{background:#F5C542;transform:scale(1.12);box-shadow:0 0 8px rgba(245,197,66,.9)}
 .introhp{margin:2px auto 8px}
+.nextgift{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 8px;font-weight:800;color:#6D3FD1}
+.nextgift img,.nextgift .ico{width:30px;height:30px}
