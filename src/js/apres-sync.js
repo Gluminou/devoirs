@@ -102,6 +102,23 @@
  ['maths','lecture','dictee','science','geo','histoire','orthographe','grammaire'].forEach(c=>{if(!CATS[c])return;const w=wins(c);if(w<=0)return;
   const had=ladderOf(c,ladderBase60Or(c)).slice(0,w);if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
  store.set('devoirs.ladder',15);companionCat=undefined;route()}catch(e){}})();
+// Migration 16, 4.139 (JEU-63, Glums' own table of 23/12): the new order of the presents (ladder63), the same for every subject.
+// Nothing she has won is taken back: where the old order gave something else, what she won is pinned (devoirs.got.<cat>),
+// and the new order gives the rest. Before the fusion of the dictation (below), which changes the count of Orthographe.
+// JEU-66 (Glums: no gold object at all any more): a gold object won with an old ladder becomes the battle effect that
+// replaced it. Migration 13 had already given her that effect (devoirs.fxbonus), so it only takes its place in her ladder; else
+// it is shown to her as a new present. The accessory itself stays hers, and she keeps wearing it, in its colours.
+(function(){try{if(store.get('devoirs.ladder',0)>=16)return;
+ ['maths','lecture','science','geo','histoire','orthographe','grammaire'].forEach(c=>{if(!CATS[c])return;const w=wins(c);if(w<=0)return;
+  const had=ladderOf(c,ladderBase60(c)).slice(0,w);if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
+ const show=store.get('devoirs.show',null)||[];let shown=0;
+ Object.keys(CATS).forEach(c=>{const got=store.get('devoirs.got.'+c,null);if(!Array.isArray(got)||!got.some(e=>String(e)[0]==='O'))return;
+  const bon=fxBonus(c),had=new Set(got),base=ladderBase(c),next=[...bon,...base.filter(e=>e[0]==='E'),...base];
+  store.set('devoirs.got.'+c,got.map((e,i)=>{if(String(e)[0]!=='O')return e;const x=next.find(y=>!had.has(y));if(!x)return e;had.add(x);if(!bon.includes(x)){show.push([c,i+1]);shown=1}return x}));
+  if(bon.length)store.set('devoirs.fxbonus.'+c,bon.filter(e=>!had.has(e)))});
+ if(shown)store.set('devoirs.show',show);
+ const o=store.get('devoirs.outfit',null);if(o&&typeof o==='object'&&Object.values(o).some(v=>/:g$/.test(v)))store.set('devoirs.outfit',Object.fromEntries(Object.entries(o).map(([k,v])=>[k,String(v).replace(/:g$/,'')])));
+ store.set('devoirs.ladder',16);companionCat=undefined;route()}catch(e){}})();
 // CON-73 (Glums 22/12): the number dictation becomes part of Orthographe (orthMigrate, 35-orthographe.js)
 (function(){try{if(orthMigrate()){companionCat=undefined;route()}}catch(e){track('erreur_js',{m:'fusion : '+e.message})}})();
 // 4.38 (Glums, 2026-12-20): the first launch (FTUE) is for new profiles only. A profile that already has progress is

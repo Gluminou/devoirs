@@ -41,8 +41,6 @@ function petBase(cat,stage){const S='stroke="#2A2340" stroke-width="1.8" stroke-
   <path d="M-7 -10.5 Q0 -7 7 -10.5 L6 -8 Q0 -5 -6 -8 Z" fill="#3CB97A" ${S}/>
   ${stage>1?`<path d="M20 -18 l1.5 -3 l1.5 3 l3 1.5 l-3 1.5 l-1.5 3 l-1.5 -3 l-3 -1.5 Z" fill="#FDE047"/>`:''}`;
  return d}
-// Turns a drawing to gold (for the gold pieces).
-const GOLD_DEF='<filter id="goldf" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.45 0.45 0.1 0 0.3  0.38 0.38 0.08 0 0.2  0.1 0.1 0.03 0 0.02  0 0 0 1 0"/></filter>';
 function hairBack(a){const c=a.hairColor;switch(a.hair){
  case 'long':return `<path d="M34 54 Q28 92 34 112 L86 112 Q92 92 86 54 Z" fill="${c}"/>`;
  case 'couettes':return `<ellipse cx="31" cy="74" rx="8" ry="15" fill="${c}"/><ellipse cx="89" cy="74" rx="8" ry="15" fill="${c}"/><circle cx="35" cy="60" r="3.5" fill="#F28CA0"/><circle cx="85" cy="60" r="3.5" fill="#F28CA0"/>`;
@@ -55,30 +53,30 @@ function hairFront(a){const c=a.hairColor;return a.hair==='boucles'
 // cat: '' for the base look, or a category to wear what she has won there (as after v victories, by default all of hers).
 // Her chosen familiar stands by her in every picture of her (opt.noPet to leave it out).
 /* Her own outfit (4.2): everything she unlocked, all categories mixed, one thing per place on her body.
-   devoirs.outfit = {slot:'cat:j' or 'cat:j:g' (gold)}. Worn on the home page, in the corner and in Mon personnage;
+   devoirs.outfit = {slot:'cat:j'}. Worn on the home page, in the corner and in Mon personnage;
    category pages and fights keep that category's outfit. The lab goggles go on the eyes (slot face) so a hat fits over them. */
 const OUTFIT_SLOTS=[['head',tt('Sur la tête')],['face',tt('Sur les yeux')],['neck',tt('Autour du cou')],['body',tt('Par-dessus')],['back',tt('Dans le dos')],['lhand',tt('Dans la main gauche')],['rhand',tt('Dans la main droite')],['robe',tt('Ma robe')],['shoes',tt('Mes chaussures')]];
 const slotOf=(c,j)=>EQUIP[c][j][1];
-const outfitId=x=>x.c+':'+x.j+(x.g?':g':'');
+const outfitId=x=>x.c+':'+x.j;
 function wardrobe(){const l=[];Object.keys(EQUIP).filter(hasGear).forEach(c=>{const st=gearState(c);
- st.acc.slice().sort((a,b)=>a-b).forEach(j=>{l.push({s:slotOf(c,j),c,j,g:0});if(st.gold.includes(j))l.push({s:slotOf(c,j),c,j,g:1})});
- st.robes.forEach(j=>l.push({s:'robe',c,j,g:0}));st.shoes.forEach(j=>l.push({s:'shoes',c,j,g:0}))});return l}
+ st.acc.slice().sort((a,b)=>a-b).forEach(j=>l.push({s:slotOf(c,j),c,j}));
+ st.robes.forEach(j=>l.push({s:'robe',c,j}));st.shoes.forEach(j=>l.push({s:'shoes',c,j}))});return l}
 // what she chose, keeping only what is still hers
 function myOutfit(){const o=store.get('devoirs.outfit',null)||{},have=wardrobe(),r={};
  OUTFIT_SLOTS.forEach(([s])=>{const it=o[s]&&have.find(x=>x.s===s&&outfitId(x)===o[s]);if(it)r[s]=it});return r}
 function avatarSVG(cat,v,av,opt){opt=opt||{};const a=av||avatar(),on=cat&&EQUIP[cat];let worn=[],robe=null,shoe=null;
- if(on){const st=gearState(cat,v);worn=st.acc.map(j=>({s:EQUIP[cat][j][1],c:cat,j,g:st.gold.includes(j)}));
+ if(on){const st=gearState(cat,v);worn=st.acc.map(j=>({s:EQUIP[cat][j][1],c:cat,j}));
   worn=worn.filter((x,i)=>!worn.slice(i+1).some(y=>y.s===x.s)); // 4.42: one item per place, the latest won (11 accessories for 7 places)
   if(st.robes.length)robe=ROBES[cat][st.robes[st.robes.length-1]][1];if(st.shoes.length)shoe=SHOES[cat][st.shoes[st.shoes.length-1]][1]}
  else if(!opt.bare)Object.values(opt.outfit||myOutfit()).forEach(x=>{if(x.s==='robe')robe=ROBES[x.c][x.j][1];else if(x.s==='shoes')shoe=SHOES[x.c][x.j][1];else worn.push(x)});
  // PAR-21 (Glums 22/12): the head alone (« Moi » tile) shows nothing held, or a wand's tip pokes out beside the face
  if(opt.head)worn=worn.filter(x=>x.s!=='lhand'&&x.s!=='rhand');
- const L=l=>worn.map(x=>x.s===l?(x.g?`<g filter="url(#goldf)">${eqd(x.c,x.j,2)}</g>`:eqd(x.c,x.j,2)):'').join('');
- const front=worn.map(x=>{const f=eqd(x.c,x.j,3);return f?(x.g?`<g filter="url(#goldf)">${f}</g>`:f):''}).join('');
+ const L=l=>worn.map(x=>x.s===l?eqd(x.c,x.j,2):'').join('');
+ const front=worn.map(x=>eqd(x.c,x.j,3)||'').join('');
  const coat=worn.some(x=>EQUIP[x.c][x.j][0]==='la blouse blanche'),sleeve=coat?'#fff':robe&&!robe.suit?robe.c:robe&&robe.suit?robe.c:a.outfit;
  const pet=opt.noPet?null:(opt.pet!==undefined?opt.pet:myPet());
- if(newLook())return (opt.warm&&NL.warm?NL.warm:NL.avatar)(a,{names:[...worn.map(x=>EQUIP[x.c][x.j][0]),...[[ROBES,robe],[SHOES,shoe]].map(([T,o])=>o&&(Object.values(T).flat().find(r=>r[1]===o)||[])[0]).filter(Boolean)],L,front,sleeve,robe:robe?robeSVG(robe):'',shoe:shoe?shoeSVG(shoe,a.skin):'',lhand:worn.some(x=>x.s==='lhand'),rhand:worn.some(x=>x.s==='rhand'),pet:petSVG(pet,PET_X_NL),gold:worn.some(x=>x.g)?GOLD_DEF:''});
- return `<svg viewBox="0 0 120 160" class="av" aria-hidden="true">${worn.some(x=>x.g)?`<defs>${GOLD_DEF}</defs>`:''}
+ if(newLook())return (opt.warm&&NL.warm?NL.warm:NL.avatar)(a,{names:[...worn.map(x=>EQUIP[x.c][x.j][0]),...[[ROBES,robe],[SHOES,shoe]].map(([T,o])=>o&&(Object.values(T).flat().find(r=>r[1]===o)||[])[0]).filter(Boolean)],L,front,sleeve,robe:robe?robeSVG(robe):'',shoe:shoe?shoeSVG(shoe,a.skin):'',lhand:worn.some(x=>x.s==='lhand'),rhand:worn.some(x=>x.s==='rhand'),pet:petSVG(pet,PET_X_NL)});
+ return `<svg viewBox="0 0 120 160" class="av" aria-hidden="true">
  <ellipse class="shd" cx="60" cy="154" rx="28" ry="4.5" fill="rgba(0,0,0,.14)"/>
  <g class="spk h"><path d="M10 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#F2A900"/></g>
  <g class="spk h"><path d="M106 26l2.4 5.6 5.6 2.4-5.6 2.4-2.4 5.6-2.4-5.6-5.6-2.4 5.6-2.4z" fill="#FF7FA3"/></g>

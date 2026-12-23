@@ -1,8 +1,9 @@
 /* ---------- v4: what she unlocks, monster after monster ---------- */
-/* One reward for each monster beaten in a category (in dictation the three languages add up), of 7 kinds:
-   A an accessory, C shoes (chaussures), R a dress (robe), O an accessory turns to gold (or), F a familiar,
-   G that familiar grows up, T a theme. The number is the index in the category's list.
-   Written with Glums in the doc "Déblocages niveau par niveau"; familiars and themes are the rarest. */
+/* One reward for each monster beaten in a category (in Lecture the three languages add up), of 10 kinds:
+   A an accessory, C shoes (chaussures), R a dress (robe), F a familiar, G that familiar grows up, T a theme, S a sticker,
+   D an album décor, M the mini-game or its next levels, E a battle effect. The number is the index in the category's list.
+   O, an accessory turned to gold (or), only exists in the old ladders below, for the migrations (JEU-66).
+   Written with Glums in the Excel file « Déblocages niveau par niveau »; familiars and themes are the rarest. */
 // Accessories she had before this ladder (devoirs.keep.<cat>) and that the ladder had not given her yet are taken out of
 // her ladder for that category, so that every victory still brings something new.
 const keepOf=cat=>Math.min(6,Math.max(0,Math.floor(+store.get('devoirs.keep.'+cat,0)||0)));
@@ -13,10 +14,12 @@ const keepOf=cat=>Math.min(6,Math.max(0,Math.floor(+store.get('devoirs.keep.'+ca
 // character (a hat, a cape, a coat) rather than a small thing at the neck. Only for a profile made by the first launch
 // (devoirs.ftue.place, never Chloé's): accessory 0 and that one swap places in the ladder, nothing is drawn anew.
 // Applied to the base only, so that pinned entries (devoirs.got) are never swapped twice.
+// JEU-63: every profile has it now, it is part of LADDER63; firstSwap only serves the ladders before it.
 const FIRST_ITEM={maths:1,geo:2,science:3,lecture:2,histoire:3,orthographe:3,grammaire:2};
 function firstSwap(cat,base){const f=FIRST_ITEM[cat],x=store.get('devoirs.ftue',null);if(!f||!x||!x.place)return base;
  const a='A0',b='A'+f;return base.map(e=>e===a?b:e===b?a:e)}
-function ladderOf(cat,base){base=firstSwap(cat,base||ladderBase(cat));const k=keepOf(cat),got=(store.get('devoirs.got.'+cat,null)||[]).filter(e=>typeof e==='string'),bon=fxBonus(cat);
+// base: an older ladder, for the migrations only (the swap of PAR-32 belongs to those; the ladder of JEU-63 has it built in)
+function ladderOf(cat,base){base=base?firstSwap(cat,base):ladderBase(cat);const k=keepOf(cat),got=(store.get('devoirs.got.'+cat,null)||[]).filter(e=>typeof e==='string'),bon=fxBonus(cat);
  return [...got,...base.filter(e=>!got.includes(e)&&!bon.includes(e)&&!(e[0]==='A'&&+e.slice(1)<k)),...(TAILS[cat]||[]).filter(e=>!got.includes(e))]}
 // 4.80: Lecture in three languages can reach 53 victories (35 + 10 + 8 levels): 5 more stickers after the 48 (Glums' card)
 // CON-32 (22/12): 20 English levels (Year 2 added), so 63 victories: 10 more stickers
@@ -27,6 +30,8 @@ function ladder29Of(cat){const k=keepOf(cat);if(!k)return LADDER29;const had=LAD
 // 4.42 (Glums 2026-12-20): 3rd and 4th shoes and dresses (C2, C3, R2, R3) replaced by 4 more accessories A7-A10, so that each
 // body place has about as many choices as the dresses; ROBES and SHOES keep their 4 entries (art files are named by index)
 // 4.99 (Glums, backlog JEU-03): the first theme comes at the 3rd victory (it was the 7th); the familiar stays at the 5th.
+// Since 4.139 (JEU-63) LADDER is history: it serves the migrations, the bonus of the languages (LADDER_BON) and the number
+// of monsters. The ladder of the subjects is ladder63, below.
 const LADDER=['A0','A1','T0','C0','F0','S0','A2','S1','D0','R0','A3','S2','C1','A4','S3','R1','G0','D1','S4','A5','A7','S5','F1','O0','S6','A8','A6','O1','A9','S7','T1','D2','O2','G1','S8','O3','F2','A10','S9','O4','G2','O5','T2','S10','O6','S11','S12','D3'];
 // 4.107 (Glums' card, backlog JEU-10): a subject that has a mini-game gives it at the 12th victory, in place of a sticker
 // (S2: that subject has 12 stickers to win, not 13; one she has already won stays hers). The other subjects keep
@@ -58,18 +63,32 @@ const MINI_LATE=['histoire','orthographe','grammaire'],LATE_SWAP={S2:'M0',E0:'M1
 // CON-73: the bonus of the languages gives the presents of the old dictation, without its game (Orthographe has its own)
 const LADDER_BON=LADDER_ME.filter(e=>e[0]!=='M');
 const ladderBase60Or=cat=>cat==='dictee'&&orthFused()?LADDER_BON:MINI_CATS.includes(cat)?(MINI_LATE.includes(cat)?LADDER_LE:LADDER_ME):LADDER_E, // the ladder before JEU-60 (migration 15)
- ladderBase=cat=>miniEarly(cat,ladderBase60Or(cat)),ladderBaseOr=cat=>MINI_CATS.includes(cat)&&!MINI_LATE.includes(cat)?LADDER_M:LADDER; // Or = the ladder before migration 13
+ ladderBase60=cat=>miniEarly(cat,ladderBase60Or(cat)), // from JEU-60 to JEU-63 (migration 16)
+ ladderBase=cat=>cat==='dictee'?ladderBase60(cat):ladder63(cat),ladderBaseOr=cat=>MINI_CATS.includes(cat)&&!MINI_LATE.includes(cat)?LADDER_M:LADDER; // Or = the ladder before migration 13
 // JEU-60 (Glums 22/12 16:56, « prévoir l'unlock des premiers niveaux du mini jeu plus tôt »): a subject's game (levels 0
 // to 3) comes at the 8th victory, in place of sticker S1, which goes to the 12th, so that every subject reaches it within
 // its CP (Géographie has 10 CP monsters). The other levels keep their victories: one ladder for all subjects.
 function miniEarly(cat,b){if(!MINI_CATS.includes(cat))return b;b=b.slice();const i=b.indexOf('M0');if(i>7){const x=b[7];b[7]=b[i];b[i]=x}return b}
+// JEU-63 (Glums' own table, 23/12): the same order of kinds for every subject. The first familiar of a new child comes out of
+// the egg of the first launch, so a subject gives its own at the 14th victory only (Glums: a familiar stays rare). Victories 1 to 35
+// are his table, except the 32nd: he wrote « familier qui grandit », but the subject's only familiar has grown at the 21st,
+// so it brings a second one (Claude's proposal, told to him). 36 to 48 were empty in his table: the remaining presents.
+// Each kind gives its presents in the order they always had, the first accessory being the visible one (FIRST_ITEM, PAR-32).
+// Two accessories in a row are never for the same place on the body. Excel « Déblocages », sheet « Déblocages ».
+const TYPES63='A S S D R M A C S T A E M F S D R A T C G S A M S A S T E S A F S D A S A M G S E A F M S A G D'.split(' ');
+function ladder63(cat){const f='A'+(FIRST_ITEM[cat]||0),game=MINI_CATS.includes(cat),late=MINI_LATE.includes(cat),seq=(k,l)=>l.map(j=>k+j),
+  P={A:seq('A',[0,1,2,3,4,5,7,8,6,9,10]).map(e=>e==='A0'?f:e===f?'A0':e),S:seq('S',[0,1,3,4,5,6,7,8,9,10,11,12]),C:seq('C',[0,1]),R:seq('R',[0,1]),D:seq('D',[0,1,2,3]),
+   F:seq('F',[0,1,2]),G:seq('G',[0,1,2]),T:seq('T',[0,1,2]),E:late?['E1','E3','E5']:['E0','E1','E2'],
+   // a subject whose game does not exist yet keeps, in its place, what the game replaced (LATE_SWAP): a sticker and 4 effects
+   M:game?seq('M',[0,1,2,3,4]):['S2','E0','E2','E4','E6']};
+ return TYPES63.map(k=>P[k].shift())}
 // the ladder of 4.0.0 to 4.0.3, for the migrations
 const LADDER29=['A0','A1','C0','A2','F0','R0','A3','C1','A4','T0','R1','G0','A5','C2','F1','O0','R2','O1','C3','T1','O2','G1','O3','F2','R3','O4','G2','O5','T2'];
 const RARITY={A:1,C:1,R:1,O:1,S:1,D:2,E:2,G:2,F:3,T:3,M:3};
 // What the first v victories of a category brought. Accessories won before this ladder (devoirs.keep.<cat>) stay hers.
 function gearState(cat,v){v=v==null?wins(cat):v;const L=ladderOf(cat).slice(0,Math.max(0,v)),has=k=>L.filter(x=>x[0]===k).map(x=>+x.slice(1));
  const acc=has('A'),keep=Math.min(6,Math.max(0,Math.floor(+store.get('devoirs.keep.'+cat,0)||0)));for(let i=0;i<keep;i++)if(!acc.includes(i))acc.push(i);
- return{v,acc,gold:has('O'),shoes:has('C'),robes:has('R'),pets:has('F'),grown:has('G'),themes:has('T'),stickers:has('S'),decors:has('D'),minis:has('M'),fx:[...new Set([...has('E'),...fxBonus(cat).map(e=>+e.slice(1))])]}}
+ return{v,acc,shoes:has('C'),robes:has('R'),pets:has('F'),grown:has('G'),themes:has('T'),stickers:has('S'),decors:has('D'),minis:has('M'),fx:[...new Set([...has('E'),...fxBonus(cat).map(e=>+e.slice(1))])]}}
 const gearCount=cat=>gearState(cat).acc.length;
 
 /* Shoes: drawn over her feet (feet at x 52 and 68, soles at y 152). */
@@ -455,7 +474,7 @@ function rewardOf(cat,v){const e=ladderOf(cat)[v-1];if(!e)return null;const k=e[
  if(k==='A')return{...R,kind:'item',title:tt('Nouvel accessoire !'),name:itemName(cat,j),say:tt('Nouvel accessoire : {n} !',{n:itemName(cat,j)})};
  if(k==='C')return{...R,kind:'shoes',title:tt('Nouvelles chaussures !'),name:shoeName(cat,j),say:tt('Nouvelles chaussures : {n} !',{n:shoeName(cat,j)})};
  if(k==='R')return{...R,kind:'robe',title:shortsOn()?tt('Nouvel ensemble !'):tt('Nouvelle robe !'),name:robeName(cat,j),say:shortsOn()?tt('Nouvel ensemble : {n} !',{n:robeName(cat,j)}):tt('Nouvelle robe : {n} !',{n:robeName(cat,j)})};
- if(k==='O')return{...R,kind:'gold',title:tt('Objet en or !'),name:tt('{n} en or',{n:itemName(cat,j)}),say:tt('{n} devient en or !',{n:itemName(cat,j)})};
+ if(k==='O')return null; // JEU-66: no gold object any more (migration 16)
  if(k==='E'){const f=fxOf(cat,j),nm=f?fxName(f):tt('un effet');return{...R,kind:'fx',title:tt('Nouvel effet de combat !'),name:nm,say:tt('Nouvel effet de combat : {n} !',{n:nm})}}
  if(k==='F')return{...R,kind:'pet',title:tt('Un nouveau familier !'),name:PETS[cat][j].name,say:tt('Un nouveau familier : {n} !',{n:PETS[cat][j].name})};
  if(k==='G')return{...R,kind:'grow',title:tt('Ton familier a grandi !'),name:PETS[cat][j].grown,say:tt('{n} !',{n:PETS[cat][j].grown})};
@@ -466,7 +485,7 @@ function rewardOf(cat,v){const e=ladderOf(cat)[v-1];if(!e)return null;const k=e[
   const lv=MINI_CAPS[j-1]+1===MINI_CAPS[j]?tt('niveau {a}',{a:MINI_CAPS[j]}):tt('niveaux {a} et {b}',{a:MINI_CAPS[j-1]+1,b:MINI_CAPS[j]});
   return{...R,kind:'mini',title:tt('De nouveaux niveaux !'),name:nm+' : '+lv,say:tt('De nouveaux niveaux dans {n} : {l} !',{n:nm,l:lv})}}
  return{...R,kind:'theme',title:tt('Un nouveau thème !'),name:tt('Le thème {n}',{n:THEMES[cat][j].name}),say:tt('Un nouveau thème : {n} !',{n:THEMES[cat][j].name})}}
-function itemPicture(cat,j,gold){const nw=newLook()&&NL.wear&&NL.wear(cat,'x',j,gold);if(nw)return `<svg viewBox="0 0 120 160" class="itm" aria-hidden="true"><defs>${GOLD_DEF}</defs><g transform="translate(10 34)">${nw}</g></svg>`;return `<svg viewBox="0 0 120 160" class="itm" aria-hidden="true"><defs>${GOLD_DEF}</defs>${gold?`<g filter="url(#goldf)">${eqd(cat,j,2)}</g>`:eqd(cat,j,2)}</svg>`}
+function itemPicture(cat,j){const nw=newLook()&&NL.wear&&NL.wear(cat,'x',j);if(nw)return `<svg viewBox="0 0 120 160" class="itm" aria-hidden="true"><g transform="translate(10 34)">${nw}</g></svg>`;return `<svg viewBox="0 0 120 160" class="itm" aria-hidden="true">${eqd(cat,j,2)}</svg>`}
 const petPicture=(cat,j,stage)=>`<svg viewBox="-30 -46 60 50" class="itm pfit" aria-hidden="true">${petGlyph(cat,j,stage)}</svg>`;
 const shoePicture=(cat,j)=>newLook()&&NL.wear&&NL.wear(cat,'shoes',j)?`<svg viewBox="0 0 100 100" class="itm" aria-hidden="true">${NL.wear(cat,'shoes',j)}</svg>`:`<svg viewBox="38 126 46 34" class="itm" aria-hidden="true">${shoeSVG(SHOES[cat][j][1],avatar().skin)}</svg>`;
 

@@ -537,7 +537,6 @@ details.results:not([open]){padding-bottom:16px}
 .bcard .shadow svg{filter:brightness(0);opacity:.18}.bcard.next{outline:2px dashed var(--accent)}.bcard.next .shadow svg{opacity:.35}
 .bcard.got{background:color-mix(in srgb,var(--ok) 10%,var(--paper))}
 .av{overflow:visible}
-.reveal .goldrays{background:repeating-conic-gradient(rgba(255,200,60,.35) 0 10deg,transparent 10deg 20deg)}
 
 /* v3: category pages, Mon personnage, parents */
 :root{--t-science:#B8338A;--t-perso:#C2508A;--t-histoire:#A0522D;--t-orthographe:#7B4FD8;--t-grammaire:#0F766E}
@@ -998,18 +997,8 @@ body:has(.alb){padding-bottom:0}
 .reveal .cabin.nl .curtain.l{left:6.5%}.reveal .cabin.nl .curtain.r{right:6.5%}
 .reveal .cabin.nl .curtain.l{animation-name:cur-nl}.reveal .cabin.nl .curtain.r{animation-name:cur-nl}
 @keyframes cur-nl{to{transform:scaleX(.05);opacity:0}}
-/* gold: coins rain on the piece, it turns to gold, a shine runs over it */
-.reveal .coins{position:absolute;inset:-30% 0 0 0;pointer-events:none}
-.reveal .coins i{position:absolute;left:var(--x);top:0;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF6C2,#F5C542 45%,#B7791F);border:2px solid #8A5A00;opacity:0;animation:coinfall .9s ease-in var(--d) forwards}
-@keyframes coinfall{0%{opacity:1;transform:translateY(-20px) rotateY(0)}90%{opacity:1}100%{opacity:0;transform:translateY(min(56vw,260px)) rotateY(720deg)}}
-.reveal .prize.plain{animation:prize-still .4s ease-out .1s forwards,fadeaway .5s ease-in var(--c) forwards;filter:none}
-.reveal .prize.golden{filter:drop-shadow(0 0 22px rgba(255,210,80,1))}
 @keyframes prize-still{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @keyframes fadeaway{from{opacity:1;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(-50%,-50%) scale(1.2)}}
-.reveal .golden{animation:goldin .6s ease-out var(--c) forwards,float 2.4s ease-in-out calc(var(--c) + .6s) infinite}
-@keyframes goldin{from{opacity:0;transform:translate(-50%,-50%) scale(1.2)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-.reveal .shine{position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.85) 50%,transparent 65%);background-size:250% 100%;background-position:150% 0;mix-blend-mode:overlay;opacity:0;animation:shine 1s ease-in-out calc(var(--c) + .3s) 2}
-@keyframes shine{0%{opacity:1;background-position:150% 0}100%{opacity:1;background-position:-60% 0}}
 /* familiar: an egg wobbles more and more, cracks, opens */
 .reveal .egg{position:absolute;left:50%;bottom:0;width:46%;transform:translateX(-50%);transform-origin:50% 100%;animation:chest-pop .4s cubic-bezier(.3,1.6,.5,1) both,eggwob .5s ease-in-out .4s 3,eggwob .28s ease-in-out 1.9s 2}
 .reveal .egg svg{width:100%;height:auto;overflow:visible}
@@ -2535,10 +2524,11 @@ const EQUIP={
   [/*i18n*/'le masque de détective','face','<g><path d="M40 56 Q50 50 58 57 Q60 59 62 57 Q70 50 80 56 Q80 66 70 66 Q62 64 60 61 Q58 64 50 66 Q40 66 40 56 Z" fill="#134E4A" stroke="#2A2340" stroke-width="1.4"/><ellipse cx="50" cy="59" rx="4" ry="3" fill="#F5D0B5"/><ellipse cx="70" cy="59" rx="4" ry="3" fill="#F5D0B5"/></g>'],
   [/*i18n*/'le chapeau melon doré','head','<g><path d="M42 40 Q42 18 60 18 Q78 18 78 40 Z" fill="#FACC15" stroke="#2A2340" stroke-width="2" stroke-linejoin="round"/><path d="M34 41 Q60 47 86 41" stroke="#2A2340" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M34 41 Q60 47 86 41" stroke="#D9A514" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M43 34 Q60 38 77 34" stroke="#0F766E" stroke-width="3" fill="none"/></g>']]};
 /* ---------- v4: what she unlocks, monster after monster ---------- */
-/* One reward for each monster beaten in a category (in dictation the three languages add up), of 7 kinds:
-   A an accessory, C shoes (chaussures), R a dress (robe), O an accessory turns to gold (or), F a familiar,
-   G that familiar grows up, T a theme. The number is the index in the category's list.
-   Written with Glums in the doc "Déblocages niveau par niveau"; familiars and themes are the rarest. */
+/* One reward for each monster beaten in a category (in Lecture the three languages add up), of 10 kinds:
+   A an accessory, C shoes (chaussures), R a dress (robe), F a familiar, G that familiar grows up, T a theme, S a sticker,
+   D an album décor, M the mini-game or its next levels, E a battle effect. The number is the index in the category's list.
+   O, an accessory turned to gold (or), only exists in the old ladders below, for the migrations (JEU-66).
+   Written with Glums in the Excel file « Déblocages niveau par niveau »; familiars and themes are the rarest. */
 // Accessories she had before this ladder (devoirs.keep.<cat>) and that the ladder had not given her yet are taken out of
 // her ladder for that category, so that every victory still brings something new.
 const keepOf=cat=>Math.min(6,Math.max(0,Math.floor(+store.get('devoirs.keep.'+cat,0)||0)));
@@ -2549,10 +2539,12 @@ const keepOf=cat=>Math.min(6,Math.max(0,Math.floor(+store.get('devoirs.keep.'+ca
 // character (a hat, a cape, a coat) rather than a small thing at the neck. Only for a profile made by the first launch
 // (devoirs.ftue.place, never Chloé's): accessory 0 and that one swap places in the ladder, nothing is drawn anew.
 // Applied to the base only, so that pinned entries (devoirs.got) are never swapped twice.
+// JEU-63: every profile has it now, it is part of LADDER63; firstSwap only serves the ladders before it.
 const FIRST_ITEM={maths:1,geo:2,science:3,lecture:2,histoire:3,orthographe:3,grammaire:2};
 function firstSwap(cat,base){const f=FIRST_ITEM[cat],x=store.get('devoirs.ftue',null);if(!f||!x||!x.place)return base;
  const a='A0',b='A'+f;return base.map(e=>e===a?b:e===b?a:e)}
-function ladderOf(cat,base){base=firstSwap(cat,base||ladderBase(cat));const k=keepOf(cat),got=(store.get('devoirs.got.'+cat,null)||[]).filter(e=>typeof e==='string'),bon=fxBonus(cat);
+// base: an older ladder, for the migrations only (the swap of PAR-32 belongs to those; the ladder of JEU-63 has it built in)
+function ladderOf(cat,base){base=base?firstSwap(cat,base):ladderBase(cat);const k=keepOf(cat),got=(store.get('devoirs.got.'+cat,null)||[]).filter(e=>typeof e==='string'),bon=fxBonus(cat);
  return [...got,...base.filter(e=>!got.includes(e)&&!bon.includes(e)&&!(e[0]==='A'&&+e.slice(1)<k)),...(TAILS[cat]||[]).filter(e=>!got.includes(e))]}
 // 4.80: Lecture in three languages can reach 53 victories (35 + 10 + 8 levels): 5 more stickers after the 48 (Glums' card)
 // CON-32 (22/12): 20 English levels (Year 2 added), so 63 victories: 10 more stickers
@@ -2563,6 +2555,8 @@ function ladder29Of(cat){const k=keepOf(cat);if(!k)return LADDER29;const had=LAD
 // 4.42 (Glums 2026-12-20): 3rd and 4th shoes and dresses (C2, C3, R2, R3) replaced by 4 more accessories A7-A10, so that each
 // body place has about as many choices as the dresses; ROBES and SHOES keep their 4 entries (art files are named by index)
 // 4.99 (Glums, backlog JEU-03): the first theme comes at the 3rd victory (it was the 7th); the familiar stays at the 5th.
+// Since 4.139 (JEU-63) LADDER is history: it serves the migrations, the bonus of the languages (LADDER_BON) and the number
+// of monsters. The ladder of the subjects is ladder63, below.
 const LADDER=['A0','A1','T0','C0','F0','S0','A2','S1','D0','R0','A3','S2','C1','A4','S3','R1','G0','D1','S4','A5','A7','S5','F1','O0','S6','A8','A6','O1','A9','S7','T1','D2','O2','G1','S8','O3','F2','A10','S9','O4','G2','O5','T2','S10','O6','S11','S12','D3'];
 // 4.107 (Glums' card, backlog JEU-10): a subject that has a mini-game gives it at the 12th victory, in place of a sticker
 // (S2: that subject has 12 stickers to win, not 13; one she has already won stays hers). The other subjects keep
@@ -2594,18 +2588,32 @@ const MINI_LATE=['histoire','orthographe','grammaire'],LATE_SWAP={S2:'M0',E0:'M1
 // CON-73: the bonus of the languages gives the presents of the old dictation, without its game (Orthographe has its own)
 const LADDER_BON=LADDER_ME.filter(e=>e[0]!=='M');
 const ladderBase60Or=cat=>cat==='dictee'&&orthFused()?LADDER_BON:MINI_CATS.includes(cat)?(MINI_LATE.includes(cat)?LADDER_LE:LADDER_ME):LADDER_E, // the ladder before JEU-60 (migration 15)
- ladderBase=cat=>miniEarly(cat,ladderBase60Or(cat)),ladderBaseOr=cat=>MINI_CATS.includes(cat)&&!MINI_LATE.includes(cat)?LADDER_M:LADDER; // Or = the ladder before migration 13
+ ladderBase60=cat=>miniEarly(cat,ladderBase60Or(cat)), // from JEU-60 to JEU-63 (migration 16)
+ ladderBase=cat=>cat==='dictee'?ladderBase60(cat):ladder63(cat),ladderBaseOr=cat=>MINI_CATS.includes(cat)&&!MINI_LATE.includes(cat)?LADDER_M:LADDER; // Or = the ladder before migration 13
 // JEU-60 (Glums 22/12 16:56, « prévoir l'unlock des premiers niveaux du mini jeu plus tôt »): a subject's game (levels 0
 // to 3) comes at the 8th victory, in place of sticker S1, which goes to the 12th, so that every subject reaches it within
 // its CP (Géographie has 10 CP monsters). The other levels keep their victories: one ladder for all subjects.
 function miniEarly(cat,b){if(!MINI_CATS.includes(cat))return b;b=b.slice();const i=b.indexOf('M0');if(i>7){const x=b[7];b[7]=b[i];b[i]=x}return b}
+// JEU-63 (Glums' own table, 23/12): the same order of kinds for every subject. The first familiar of a new child comes out of
+// the egg of the first launch, so a subject gives its own at the 14th victory only (Glums: a familiar stays rare). Victories 1 to 35
+// are his table, except the 32nd: he wrote « familier qui grandit », but the subject's only familiar has grown at the 21st,
+// so it brings a second one (Claude's proposal, told to him). 36 to 48 were empty in his table: the remaining presents.
+// Each kind gives its presents in the order they always had, the first accessory being the visible one (FIRST_ITEM, PAR-32).
+// Two accessories in a row are never for the same place on the body. Excel « Déblocages », sheet « Déblocages ».
+const TYPES63='A S S D R M A C S T A E M F S D R A T C G S A M S A S T E S A F S D A S A M G S E A F M S A G D'.split(' ');
+function ladder63(cat){const f='A'+(FIRST_ITEM[cat]||0),game=MINI_CATS.includes(cat),late=MINI_LATE.includes(cat),seq=(k,l)=>l.map(j=>k+j),
+  P={A:seq('A',[0,1,2,3,4,5,7,8,6,9,10]).map(e=>e==='A0'?f:e===f?'A0':e),S:seq('S',[0,1,3,4,5,6,7,8,9,10,11,12]),C:seq('C',[0,1]),R:seq('R',[0,1]),D:seq('D',[0,1,2,3]),
+   F:seq('F',[0,1,2]),G:seq('G',[0,1,2]),T:seq('T',[0,1,2]),E:late?['E1','E3','E5']:['E0','E1','E2'],
+   // a subject whose game does not exist yet keeps, in its place, what the game replaced (LATE_SWAP): a sticker and 4 effects
+   M:game?seq('M',[0,1,2,3,4]):['S2','E0','E2','E4','E6']};
+ return TYPES63.map(k=>P[k].shift())}
 // the ladder of 4.0.0 to 4.0.3, for the migrations
 const LADDER29=['A0','A1','C0','A2','F0','R0','A3','C1','A4','T0','R1','G0','A5','C2','F1','O0','R2','O1','C3','T1','O2','G1','O3','F2','R3','O4','G2','O5','T2'];
 const RARITY={A:1,C:1,R:1,O:1,S:1,D:2,E:2,G:2,F:3,T:3,M:3};
 // What the first v victories of a category brought. Accessories won before this ladder (devoirs.keep.<cat>) stay hers.
 function gearState(cat,v){v=v==null?wins(cat):v;const L=ladderOf(cat).slice(0,Math.max(0,v)),has=k=>L.filter(x=>x[0]===k).map(x=>+x.slice(1));
  const acc=has('A'),keep=Math.min(6,Math.max(0,Math.floor(+store.get('devoirs.keep.'+cat,0)||0)));for(let i=0;i<keep;i++)if(!acc.includes(i))acc.push(i);
- return{v,acc,gold:has('O'),shoes:has('C'),robes:has('R'),pets:has('F'),grown:has('G'),themes:has('T'),stickers:has('S'),decors:has('D'),minis:has('M'),fx:[...new Set([...has('E'),...fxBonus(cat).map(e=>+e.slice(1))])]}}
+ return{v,acc,shoes:has('C'),robes:has('R'),pets:has('F'),grown:has('G'),themes:has('T'),stickers:has('S'),decors:has('D'),minis:has('M'),fx:[...new Set([...has('E'),...fxBonus(cat).map(e=>+e.slice(1))])]}}
 const gearCount=cat=>gearState(cat).acc.length;
 
 /* Shoes: drawn over her feet (feet at x 52 and 68, soles at y 152). */
@@ -2991,7 +2999,7 @@ function rewardOf(cat,v){const e=ladderOf(cat)[v-1];if(!e)return null;const k=e[
  if(k==='A')return{...R,kind:'item',title:tt('Nouvel accessoire !'),name:itemName(cat,j),say:tt('Nouvel accessoire : {n} !',{n:itemName(cat,j)})};
  if(k==='C')return{...R,kind:'shoes',title:tt('Nouvelles chaussures !'),name:shoeName(cat,j),say:tt('Nouvelles chaussures : {n} !',{n:shoeName(cat,j)})};
  if(k==='R')return{...R,kind:'robe',title:shortsOn()?tt('Nouvel ensemble !'):tt('Nouvelle robe !'),name:robeName(cat,j),say:shortsOn()?tt('Nouvel ensemble : {n} !',{n:robeName(cat,j)}):tt('Nouvelle robe : {n} !',{n:robeName(cat,j)})};
- if(k==='O')return{...R,kind:'gold',title:tt('Objet en or !'),name:tt('{n} en or',{n:itemName(cat,j)}),say:tt('{n} devient en or !',{n:itemName(cat,j)})};
+ if(k==='O')return null; // JEU-66: no gold object any more (migration 16)
  if(k==='E'){const f=fxOf(cat,j),nm=f?fxName(f):tt('un effet');return{...R,kind:'fx',title:tt('Nouvel effet de combat !'),name:nm,say:tt('Nouvel effet de combat : {n} !',{n:nm})}}
  if(k==='F')return{...R,kind:'pet',title:tt('Un nouveau familier !'),name:PETS[cat][j].name,say:tt('Un nouveau familier : {n} !',{n:PETS[cat][j].name})};
  if(k==='G')return{...R,kind:'grow',title:tt('Ton familier a grandi !'),name:PETS[cat][j].grown,say:tt('{n} !',{n:PETS[cat][j].grown})};
@@ -3002,7 +3010,7 @@ function rewardOf(cat,v){const e=ladderOf(cat)[v-1];if(!e)return null;const k=e[
   const lv=MINI_CAPS[j-1]+1===MINI_CAPS[j]?tt('niveau {a}',{a:MINI_CAPS[j]}):tt('niveaux {a} et {b}',{a:MINI_CAPS[j-1]+1,b:MINI_CAPS[j]});
   return{...R,kind:'mini',title:tt('De nouveaux niveaux !'),name:nm+' : '+lv,say:tt('De nouveaux niveaux dans {n} : {l} !',{n:nm,l:lv})}}
  return{...R,kind:'theme',title:tt('Un nouveau thème !'),name:tt('Le thème {n}',{n:THEMES[cat][j].name}),say:tt('Un nouveau thème : {n} !',{n:THEMES[cat][j].name})}}
-function itemPicture(cat,j,gold){const nw=newLook()&&NL.wear&&NL.wear(cat,'x',j,gold);if(nw)return `<svg viewBox="0 0 120 160" class="itm" aria-hidden="true"><defs>${GOLD_DEF}</defs><g transform="translate(10 34)">${nw}</g></svg>`;return `<svg viewBox="0 0 120 160" class="itm" aria-hidden="true"><defs>${GOLD_DEF}</defs>${gold?`<g filter="url(#goldf)">${eqd(cat,j,2)}</g>`:eqd(cat,j,2)}</svg>`}
+function itemPicture(cat,j){const nw=newLook()&&NL.wear&&NL.wear(cat,'x',j);if(nw)return `<svg viewBox="0 0 120 160" class="itm" aria-hidden="true"><g transform="translate(10 34)">${nw}</g></svg>`;return `<svg viewBox="0 0 120 160" class="itm" aria-hidden="true">${eqd(cat,j,2)}</svg>`}
 const petPicture=(cat,j,stage)=>`<svg viewBox="-30 -46 60 50" class="itm pfit" aria-hidden="true">${petGlyph(cat,j,stage)}</svg>`;
 const shoePicture=(cat,j)=>newLook()&&NL.wear&&NL.wear(cat,'shoes',j)?`<svg viewBox="0 0 100 100" class="itm" aria-hidden="true">${NL.wear(cat,'shoes',j)}</svg>`:`<svg viewBox="38 126 46 34" class="itm" aria-hidden="true">${shoeSVG(SHOES[cat][j][1],avatar().skin)}</svg>`;
 
@@ -3751,8 +3759,6 @@ function petBase(cat,stage){const S='stroke="#2A2340" stroke-width="1.8" stroke-
   <path d="M-7 -10.5 Q0 -7 7 -10.5 L6 -8 Q0 -5 -6 -8 Z" fill="#3CB97A" ${S}/>
   ${stage>1?`<path d="M20 -18 l1.5 -3 l1.5 3 l3 1.5 l-3 1.5 l-1.5 3 l-1.5 -3 l-3 -1.5 Z" fill="#FDE047"/>`:''}`;
  return d}
-// Turns a drawing to gold (for the gold pieces).
-const GOLD_DEF='<filter id="goldf" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.45 0.45 0.1 0 0.3  0.38 0.38 0.08 0 0.2  0.1 0.1 0.03 0 0.02  0 0 0 1 0"/></filter>';
 function hairBack(a){const c=a.hairColor;switch(a.hair){
  case 'long':return `<path d="M34 54 Q28 92 34 112 L86 112 Q92 92 86 54 Z" fill="${c}"/>`;
  case 'couettes':return `<ellipse cx="31" cy="74" rx="8" ry="15" fill="${c}"/><ellipse cx="89" cy="74" rx="8" ry="15" fill="${c}"/><circle cx="35" cy="60" r="3.5" fill="#F28CA0"/><circle cx="85" cy="60" r="3.5" fill="#F28CA0"/>`;
@@ -3765,30 +3771,30 @@ function hairFront(a){const c=a.hairColor;return a.hair==='boucles'
 // cat: '' for the base look, or a category to wear what she has won there (as after v victories, by default all of hers).
 // Her chosen familiar stands by her in every picture of her (opt.noPet to leave it out).
 /* Her own outfit (4.2): everything she unlocked, all categories mixed, one thing per place on her body.
-   devoirs.outfit = {slot:'cat:j' or 'cat:j:g' (gold)}. Worn on the home page, in the corner and in Mon personnage;
+   devoirs.outfit = {slot:'cat:j'}. Worn on the home page, in the corner and in Mon personnage;
    category pages and fights keep that category's outfit. The lab goggles go on the eyes (slot face) so a hat fits over them. */
 const OUTFIT_SLOTS=[['head',tt('Sur la tête')],['face',tt('Sur les yeux')],['neck',tt('Autour du cou')],['body',tt('Par-dessus')],['back',tt('Dans le dos')],['lhand',tt('Dans la main gauche')],['rhand',tt('Dans la main droite')],['robe',tt('Ma robe')],['shoes',tt('Mes chaussures')]];
 const slotOf=(c,j)=>EQUIP[c][j][1];
-const outfitId=x=>x.c+':'+x.j+(x.g?':g':'');
+const outfitId=x=>x.c+':'+x.j;
 function wardrobe(){const l=[];Object.keys(EQUIP).filter(hasGear).forEach(c=>{const st=gearState(c);
- st.acc.slice().sort((a,b)=>a-b).forEach(j=>{l.push({s:slotOf(c,j),c,j,g:0});if(st.gold.includes(j))l.push({s:slotOf(c,j),c,j,g:1})});
- st.robes.forEach(j=>l.push({s:'robe',c,j,g:0}));st.shoes.forEach(j=>l.push({s:'shoes',c,j,g:0}))});return l}
+ st.acc.slice().sort((a,b)=>a-b).forEach(j=>l.push({s:slotOf(c,j),c,j}));
+ st.robes.forEach(j=>l.push({s:'robe',c,j}));st.shoes.forEach(j=>l.push({s:'shoes',c,j}))});return l}
 // what she chose, keeping only what is still hers
 function myOutfit(){const o=store.get('devoirs.outfit',null)||{},have=wardrobe(),r={};
  OUTFIT_SLOTS.forEach(([s])=>{const it=o[s]&&have.find(x=>x.s===s&&outfitId(x)===o[s]);if(it)r[s]=it});return r}
 function avatarSVG(cat,v,av,opt){opt=opt||{};const a=av||avatar(),on=cat&&EQUIP[cat];let worn=[],robe=null,shoe=null;
- if(on){const st=gearState(cat,v);worn=st.acc.map(j=>({s:EQUIP[cat][j][1],c:cat,j,g:st.gold.includes(j)}));
+ if(on){const st=gearState(cat,v);worn=st.acc.map(j=>({s:EQUIP[cat][j][1],c:cat,j}));
   worn=worn.filter((x,i)=>!worn.slice(i+1).some(y=>y.s===x.s)); // 4.42: one item per place, the latest won (11 accessories for 7 places)
   if(st.robes.length)robe=ROBES[cat][st.robes[st.robes.length-1]][1];if(st.shoes.length)shoe=SHOES[cat][st.shoes[st.shoes.length-1]][1]}
  else if(!opt.bare)Object.values(opt.outfit||myOutfit()).forEach(x=>{if(x.s==='robe')robe=ROBES[x.c][x.j][1];else if(x.s==='shoes')shoe=SHOES[x.c][x.j][1];else worn.push(x)});
  // PAR-21 (Glums 22/12): the head alone (« Moi » tile) shows nothing held, or a wand's tip pokes out beside the face
  if(opt.head)worn=worn.filter(x=>x.s!=='lhand'&&x.s!=='rhand');
- const L=l=>worn.map(x=>x.s===l?(x.g?`<g filter="url(#goldf)">${eqd(x.c,x.j,2)}</g>`:eqd(x.c,x.j,2)):'').join('');
- const front=worn.map(x=>{const f=eqd(x.c,x.j,3);return f?(x.g?`<g filter="url(#goldf)">${f}</g>`:f):''}).join('');
+ const L=l=>worn.map(x=>x.s===l?eqd(x.c,x.j,2):'').join('');
+ const front=worn.map(x=>eqd(x.c,x.j,3)||'').join('');
  const coat=worn.some(x=>EQUIP[x.c][x.j][0]==='la blouse blanche'),sleeve=coat?'#fff':robe&&!robe.suit?robe.c:robe&&robe.suit?robe.c:a.outfit;
  const pet=opt.noPet?null:(opt.pet!==undefined?opt.pet:myPet());
- if(newLook())return (opt.warm&&NL.warm?NL.warm:NL.avatar)(a,{names:[...worn.map(x=>EQUIP[x.c][x.j][0]),...[[ROBES,robe],[SHOES,shoe]].map(([T,o])=>o&&(Object.values(T).flat().find(r=>r[1]===o)||[])[0]).filter(Boolean)],L,front,sleeve,robe:robe?robeSVG(robe):'',shoe:shoe?shoeSVG(shoe,a.skin):'',lhand:worn.some(x=>x.s==='lhand'),rhand:worn.some(x=>x.s==='rhand'),pet:petSVG(pet,PET_X_NL),gold:worn.some(x=>x.g)?GOLD_DEF:''});
- return `<svg viewBox="0 0 120 160" class="av" aria-hidden="true">${worn.some(x=>x.g)?`<defs>${GOLD_DEF}</defs>`:''}
+ if(newLook())return (opt.warm&&NL.warm?NL.warm:NL.avatar)(a,{names:[...worn.map(x=>EQUIP[x.c][x.j][0]),...[[ROBES,robe],[SHOES,shoe]].map(([T,o])=>o&&(Object.values(T).flat().find(r=>r[1]===o)||[])[0]).filter(Boolean)],L,front,sleeve,robe:robe?robeSVG(robe):'',shoe:shoe?shoeSVG(shoe,a.skin):'',lhand:worn.some(x=>x.s==='lhand'),rhand:worn.some(x=>x.s==='rhand'),pet:petSVG(pet,PET_X_NL)});
+ return `<svg viewBox="0 0 120 160" class="av" aria-hidden="true">
  <ellipse class="shd" cx="60" cy="154" rx="28" ry="4.5" fill="rgba(0,0,0,.14)"/>
  <g class="spk h"><path d="M10 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#F2A900"/></g>
  <g class="spk h"><path d="M106 26l2.4 5.6 5.6 2.4-5.6 2.4-2.4 5.6-2.4-5.6-5.6-2.4 5.6-2.4z" fill="#FF7FA3"/></g>
@@ -4209,7 +4215,6 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;track('de
  if(r.kind==='item')stage=`<div class="chest">${chestSVG()}</div><div class="prize">${itemPicture(cat,r.j)}</div>`;
  else if(r.kind==='shoes')stage=`<div class="shoebox">${shoeboxSVG(SHOES[cat][r.j][1].c)}</div><div class="prize walk">${shoePicture(cat,r.j)}</div>`;
  else if(r.kind==='robe')stage=`<div class="cabin${newLook()?' nl':''}">${cabinSVG()}<div class="spin mascot m-idle">${avatarSVG(cat,v,null,{noPet:true})}</div><div class="curtain l"></div><div class="curtain r"></div></div>`;
- else if(r.kind==='gold')stage=`<div class="coins">${Array.from({length:14},(_,i)=>`<i style="--x:${(Math.random()*90+5).toFixed(0)}%;--d:${(.2+i*.07).toFixed(2)}s"></i>`).join('')}</div><div class="prize plain">${itemPicture(cat,r.j)}</div><div class="prize golden">${itemPicture(cat,r.j,1)}</div><div class="shine"></div>`;
  else if(r.kind==='fx')stage=`<div class="fxstage"><div class="fxtarget">${fxTargetSVG()}</div></div>`;
  else if(r.kind==='pet')stage=`<div class="egg">${eggSVG(cat,r.egg)}</div><div class="prize hatch">${petPicture(cat,r.j,1)}</div>`;
  else if(r.kind==='grow')stage=`<div class="aura"></div><div class="prize baby">${petPicture(cat,r.j,1)}</div><div class="prize grown">${petPicture(cat,r.j,2)}</div>`;
@@ -4221,7 +4226,7 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;track('de
  else if(r.kind==='mini')stage=`<div class="mrv">${cat==='lecture'?Array.from({length:4},(_,i)=>`<i class="mrc" style="--i:${i}"></i>`).join(''):Array.from({length:6},(_,i)=>`<i class="mrb" style="--x:${6+i*15}%;--i:${i};--h:${['#60A5FA','#F472B6','#34D399','#F5C542','#A78BFA','#F97316'][i]}"></i>`).join('')}</div><div class="mport"><i></i><i></i><i></i></div><div class="prize minip">${miniPic(cat)}</div><div class="mspk">${Array.from({length:10},(_,i)=>`<i style="--a:${i*36}deg;--h:${['#F5C542','#F472B6','#60A5FA','#34D399','#A78BFA'][i%5]}"></i>`).join('')}</div>`;
  else stage=`<div class="potbox"><div class="paint" style="background:${THEMES[cat][r.j].v.accent}"></div><div class="pot">${potSVG(THEMES[cat][r.j].v.accent)}</div></div><div class="tprev">${themeSwatch(cat,r.j)}</div>`;
  const wear=r.kind==='theme'||r.kind==='robe'||r.kind==='sticker'||r.kind==='decor'||r.kind==='mini'?'':r.kind==='pet'||r.kind==='grow'?avatarSVG(cat,v,null,{pet}):avatarSVG(cat,v);
- el.innerHTML=`${rare||r.kind==='gold'||r.kind==='mini'?`<div class="rays${r.kind==='gold'?' goldrays':r.kind==='mini'?' minirays':''}"></div>`:''}<div class="flash"></div>
+ el.innerHTML=`${rare||r.kind==='mini'?`<div class="rays${r.kind==='mini'?' minirays':''}"></div>`:''}<div class="flash"></div>
   <div class="stage">${stage}</div>
   <div class="rtext"><div class="rtitle">${esc(r.title)}</div><div class="rname">${esc(cap(r.name))}</div>${r.kind==='mini'?miniRevealLevels(r.j):''}</div>
   ${wear?`<div class="rwear mascot m-party">${wear}</div>`:''}
@@ -4241,7 +4246,6 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;track('de
  if(r.kind==='item'){[.3,.62,.94].forEach(t=>at(t,()=>sfx('tick')));at(1.25,()=>sfx('open'));at(1.4,()=>sfx('fanfare'))}
  else if(r.kind==='shoes'){[.3,.6].forEach(t=>at(t,()=>sfx('tick')));at(.9,()=>sfx('pop'));[1.2,1.45,1.7,1.95].forEach(t=>at(t,()=>sfx('step')));at(1.5,()=>sfx('fanfare'))}
  else if(r.kind==='robe'){at(.9,()=>sfx('swish'));at(1.3,()=>sfx('fanfare'))}
- else if(r.kind==='gold'){for(let i=0;i<7;i++)at(.3+i*.14,()=>sfx('coin'));at(1.3,()=>sfx('bell'));at(1.5,()=>sfx('fanfare'))}
  else if(r.kind==='pet'){[.3,.8,1.3,1.6].forEach(t=>at(t,()=>sfx('tick')));at(2.2,()=>sfx('crack'));at(2.5,()=>sfx('pop'));at(2.6,()=>sfx('bigfanfare'))}
  else if(r.kind==='grow'){at(.2,()=>sfx('grow'));at(1.7,()=>sfx('pop'));at(1.9,()=>sfx('fanfare'))}
  else if(r.kind==='fx'){const f=fxOf(cat,r.j),st=el.querySelector('.fxstage'),tg=el.querySelector('.fxtarget');
@@ -4271,8 +4275,8 @@ function miniRevealLevels(j){const [a,b]=miniRevealSpan(j);
 function firstTipRoom(sel){const t=$('ftip'),b=document.querySelector(sel);if(!t)return;document.body.style.paddingBottom=(t.offsetHeight+24)+'px';
  const off=()=>{document.body.style.paddingBottom='';window.removeEventListener('hashchange',off)};window.addEventListener('hashchange',off);const x=t.querySelector('.ftipx');if(x)x.addEventListener('click',off);
  if(b)b.scrollIntoView({block:'center',behavior:'smooth'})}
-function prizePic(cat,r){const j=r.j;if(r.kind==='item'||r.kind==='gold')return wearPicture({c:cat,s:slotOf(cat,j),j,g:r.kind==='gold'?1:0});
- if(r.kind==='robe'||r.kind==='shoes')return wearPicture({c:cat,s:r.kind,j,g:0});if(r.kind==='pet'||r.kind==='grow')return petPicture(cat,j,r.kind==='grow'?2:1);
+function prizePic(cat,r){const j=r.j;if(r.kind==='item')return wearPicture({c:cat,s:slotOf(cat,j),j});
+ if(r.kind==='robe'||r.kind==='shoes')return wearPicture({c:cat,s:r.kind,j});if(r.kind==='pet'||r.kind==='grow')return petPicture(cat,j,r.kind==='grow'?2:1);
  if(r.kind==='sticker')return stickerPicture(cat,j);if(r.kind==='mini')return miniPic(cat);if(r.kind==='fx'){const f=fxOf(cat,j);return f?fxIcon(f,1):''}if(r.kind==='decor')return `<span class="gbdecor" style="background:${decorBg(cat+':'+j)} center/cover"></span>`;return themeSwatch(cat,j)}
 // JEU-13: a party on screen, confetti falling for a few seconds
 function endParty(){const old=$('endconf');if(old)old.remove();const c=document.createElement('div');c.id='endconf';c.className='endconf';c.setAttribute('aria-hidden','true');
@@ -5940,21 +5944,21 @@ window.addEventListener('resize',()=>{if(!['#perso','#familiers','#themes','#gar
 // A picture of one thing, cropped to its drawing (things are drawn where they sit on her body).
 // Glums 03:44: the wardrobe shows the item on its own (the 4.32 crops of her wearing it confused Chloé), so the drawings stay
 // the items drawn alone by AI (NL.wear, art/item), else the code drawings.
-function wearPicture(x,locked){const nw=newLook()&&NL.wear&&NL.wear(x.c,x.s,x.j,x.g,avatar().body);if(nw)return `<svg viewBox="0 0 100 100" class="itm" aria-hidden="true">${x.g?`<defs>${GOLD_DEF}</defs>`:''}${nw}</svg>`;
- const a=avatar(),d=x.s==='robe'?robeSVG(ROBES[x.c][x.j][1]):x.s==='shoes'?shoeSVG(SHOES[x.c][x.j][1],a.skin):x.g?`<g filter="url(#goldf)">${eqd(x.c,x.j,2)}</g>`:eqd(x.c,x.j,2);
- return `<svg viewBox="0 0 120 160" class="itm fitbox" aria-hidden="true">${x.g?`<defs>${GOLD_DEF}</defs>`:''}<g class="fit">${d}</g></svg>`}
+function wearPicture(x,locked){const nw=newLook()&&NL.wear&&NL.wear(x.c,x.s,x.j,avatar().body);if(nw)return `<svg viewBox="0 0 100 100" class="itm" aria-hidden="true">${nw}</svg>`;
+ const a=avatar(),d=x.s==='robe'?robeSVG(ROBES[x.c][x.j][1]):x.s==='shoes'?shoeSVG(SHOES[x.c][x.j][1],a.skin):eqd(x.c,x.j,2);
+ return `<svg viewBox="0 0 120 160" class="itm fitbox" aria-hidden="true"><g class="fit">${d}</g></svg>`}
 function fitBoxes(root){root.querySelectorAll('svg.fitbox').forEach(sv=>{try{const b=sv.querySelector('g.fit').getBBox(),m=Math.max(b.width,b.height)*.12+2,w=Math.max(b.width,b.height)+2*m;
  sv.setAttribute('viewBox',`${b.x+b.width/2-w/2} ${b.y+b.height/2-w/2} ${w} ${w}`)}catch(e){}})}
-const wearName=x=>(n=>x.g?tt('{n} en or',{n}):n)(x.s==='robe'?robeName(x.c,x.j):x.s==='shoes'?shoeName(x.c,x.j):itemName(x.c,x.j));
+const wearName=x=>x.s==='robe'?robeName(x.c,x.j):x.s==='shoes'?shoeName(x.c,x.j):itemName(x.c,x.j);
 function wardrobeScreen(){header(tt('Ma garde-robe'),'#');
  const o={};Object.entries(myOutfit()).forEach(([k,x])=>o[k]=outfitId(x));
  const save=()=>{store.set('devoirs.outfit',o);companionCat=undefined;companion('')};
  const draw=()=>{const have=wardrobe(),cur=myOutfit(),n=Object.keys(cur).length;
   // what she has not won yet, as silhouettes with the monster that brings it and a padlock; the next one in each category has an open padlock and leads to the test
   const locked=[];Object.keys(EQUIP).filter(c=>hasGear(c)&&gearNext(c)).forEach(c=>{const st=gearState(c),nx=wins(c)+1,nr=nx,nc=nx; // open padlock: what her very next victory there brings
-   EQUIP[c].forEach((_,j)=>{if(!st.acc.includes(j)){const n=atWin('A'+j,c);if(n)locked.push({s:slotOf(c,j),c,j,g:0,n,next:n===nx})}});
-   (ROBES[c]||[]).forEach((_,j)=>{if(!st.robes.includes(j)){const n=atWin('R'+j,c);if(n)locked.push({s:'robe',c,j,g:0,n,next:n===nr})}});
-   (SHOES[c]||[]).forEach((_,j)=>{if(!st.shoes.includes(j)){const n=atWin('C'+j,c);if(n)locked.push({s:'shoes',c,j,g:0,n,next:n===nc})}})});
+   EQUIP[c].forEach((_,j)=>{if(!st.acc.includes(j)){const n=atWin('A'+j,c);if(n)locked.push({s:slotOf(c,j),c,j,n,next:n===nx})}});
+   (ROBES[c]||[]).forEach((_,j)=>{if(!st.robes.includes(j)){const n=atWin('R'+j,c);if(n)locked.push({s:'robe',c,j,n,next:n===nr})}});
+   (SHOES[c]||[]).forEach((_,j)=>{if(!st.shoes.includes(j)){const n=atWin('C'+j,c);if(n)locked.push({s:'shoes',c,j,n,next:n===nc})}})});
   locked.sort((a,b)=>a.n-b.n);
   view().innerHTML=`<div class="wrd"><div class="wrdme"><div class="mascot m-idle" id="bigme">${avatarSVG('')}</div></div><div class="wrdlist">
    ${OUTFIT_SLOTS.map(([sl,label])=>{if(sl==='robe'&&shortsOn())label=tt('Mon ensemble');const l=have.filter(x=>x.s===sl),lk=locked.filter(x=>x.s===sl);if(!l.length&&!lk.length)return '';
@@ -6080,7 +6084,7 @@ function albumScreen(pageId){header(tt('Mon album'),'#');let A=albumGet(),pi=Mat
  draw()}
 
 /* ---------- home ---------- */
-// What her victories unlocked, oldest first, for the kinds given ('S' stickers, 'AORC' clothes): each category's
+// What her victories unlocked, oldest first, for the kinds given ('S' stickers, 'ARC' clothes): each category's
 // victory v brought ladderOf(cat)[v-1]; its time is that of the matching won Test in devoirs.tests (id = 't' + time in base 36).
 // Victories older than the log count as oldest. The home boxes show the last three (Glums: "les derniers unlock").
 function lastUnlocks(cats,kinds){const T=store.get(TKEY,[]),out=[];
@@ -6105,7 +6109,7 @@ function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),made=!!stor
  const ths=[];cats.filter(c=>THEMES[c]).forEach(c=>gearState(c).themes.forEach(i=>ths.push({c,i})));const tcur=themeRef();
  const thShow=(tcur?[tcur,...ths.filter(t=>!(t.c===tcur.cat&&t.i===tcur.i))].map(t=>t.cat!==undefined?{c:t.cat,i:t.i}:t):ths).slice(0,2);
  const m=myStickers(),rec=lastUnlocks(Object.keys(CATS),'S').map(u=>'s:'+u.c+':'+u.e.slice(1)).filter(k=>m.includes(k)),stk=[...m.filter(k=>k[0]==='m'),...rec].slice(-3);
- const all=wardrobe(),id=x=>x.c+':'+x.s+':'+x.j+':'+x.g,wrec=lastUnlocks(Object.keys(EQUIP),'AORC').map(u=>{const k=u.e[0],j=+u.e.slice(1);return{s:k==='R'?'robe':k==='C'?'shoes':slotOf(u.c,j),c:u.c,j,g:k==='O'?1:0}}).filter(x=>all.some(y=>id(y)===id(x))),wshow=[...all.filter(x=>!wrec.some(y=>id(y)===id(x))),...wrec].slice(-3);
+ const all=wardrobe(),id=x=>x.c+':'+x.s+':'+x.j,wrec=lastUnlocks(Object.keys(EQUIP),'ARC').map(u=>{const k=u.e[0],j=+u.e.slice(1);return{s:k==='R'?'robe':k==='C'?'shoes':slotOf(u.c,j),c:u.c,j}}).filter(x=>all.some(y=>id(y)===id(x))),wshow=[...all.filter(x=>!wrec.some(y=>id(y)===id(x))),...wrec].slice(-3);
  // no more « X sur Y » under the names (backlog JEU-24, Glums 2026-12-22): a picture and a name, like the activities
  const face=`<span class="stk face mascot">${avatarSVG('',0,null,{noPet:true,head:true})}</span>`;
  const tile=(go,col,pics,title,cls)=>`<button class="tile${cls?' '+cls:''}" data-go="${go}" style="background:var(${col})"><span class="tstk">${pics||'<span class="stk empty"></span>'}</span><span><b>${title}</b></span></button>`;
@@ -7856,6 +7860,23 @@ if(C){
  ['maths','lecture','dictee','science','geo','histoire','orthographe','grammaire'].forEach(c=>{if(!CATS[c])return;const w=wins(c);if(w<=0)return;
   const had=ladderOf(c,ladderBase60Or(c)).slice(0,w);if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
  store.set('devoirs.ladder',15);companionCat=undefined;route()}catch(e){}})();
+// Migration 16, 4.139 (JEU-63, Glums' own table of 23/12): the new order of the presents (ladder63), the same for every subject.
+// Nothing she has won is taken back: where the old order gave something else, what she won is pinned (devoirs.got.<cat>),
+// and the new order gives the rest. Before the fusion of the dictation (below), which changes the count of Orthographe.
+// JEU-66 (Glums: no gold object at all any more): a gold object won with an old ladder becomes the battle effect that
+// replaced it. Migration 13 had already given her that effect (devoirs.fxbonus), so it only takes its place in her ladder; else
+// it is shown to her as a new present. The accessory itself stays hers, and she keeps wearing it, in its colours.
+(function(){try{if(store.get('devoirs.ladder',0)>=16)return;
+ ['maths','lecture','science','geo','histoire','orthographe','grammaire'].forEach(c=>{if(!CATS[c])return;const w=wins(c);if(w<=0)return;
+  const had=ladderOf(c,ladderBase60(c)).slice(0,w);if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
+ const show=store.get('devoirs.show',null)||[];let shown=0;
+ Object.keys(CATS).forEach(c=>{const got=store.get('devoirs.got.'+c,null);if(!Array.isArray(got)||!got.some(e=>String(e)[0]==='O'))return;
+  const bon=fxBonus(c),had=new Set(got),base=ladderBase(c),next=[...bon,...base.filter(e=>e[0]==='E'),...base];
+  store.set('devoirs.got.'+c,got.map((e,i)=>{if(String(e)[0]!=='O')return e;const x=next.find(y=>!had.has(y));if(!x)return e;had.add(x);if(!bon.includes(x)){show.push([c,i+1]);shown=1}return x}));
+  if(bon.length)store.set('devoirs.fxbonus.'+c,bon.filter(e=>!had.has(e)))});
+ if(shown)store.set('devoirs.show',show);
+ const o=store.get('devoirs.outfit',null);if(o&&typeof o==='object'&&Object.values(o).some(v=>/:g$/.test(v)))store.set('devoirs.outfit',Object.fromEntries(Object.entries(o).map(([k,v])=>[k,String(v).replace(/:g$/,'')])));
+ store.set('devoirs.ladder',16);companionCat=undefined;route()}catch(e){}})();
 // CON-73 (Glums 22/12): the number dictation becomes part of Orthographe (orthMigrate, 35-orthographe.js)
 (function(){try{if(orthMigrate()){companionCat=undefined;route()}}catch(e){track('erreur_js',{m:'fusion : '+e.message})}})();
 // 4.38 (Glums, 2026-12-20): the first launch (FTUE) is for new profiles only. A profile that already has progress is

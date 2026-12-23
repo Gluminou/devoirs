@@ -27,7 +27,8 @@ const G = await p.evaluate(() => ({
     A: EQUIP[c].length, O: EQUIP[c].length, E: (FX[c] || []).length, C: (SHOES[c] || []).length, R: (ROBES[c] || []).length,
     F: (PETS[c] || []).length, G: (PETS[c] || []).length, T: (THEMES[c] || []).length,
     S: ((window.STK || {})[c] || []).length, D: ((window.DECOR || {})[c] || []).length, M: MINI[c] ? (typeof MINI_CAPS !== 'undefined' ? MINI_CAPS.length : 1) : 0 }])),
-  // 4.107 (JEU-10): a subject with a mini-game has its own ladder (the game at the 12th victory)
+  // JEU-63: every subject follows the same order of kinds (TYPES63); the place of each accessory on the body (EQUIP)
+  types: TYPES63.join(' '), games: MINI_CATS, places: Object.fromEntries(Object.keys(EQUIP).map(c => [c, EQUIP[c].map(e => e[1])])),
   // 4.111 (CON-18): the maths have 4 levels more than the ladder: 4 stickers after the 48 (MATHS_TAIL) and 4 monsters more
   tails: TAILS, monx: MON_EXTRA, mathsAll: ladderOf('maths').length,
   ladders: Object.fromEntries(['maths', 'dictee', 'geo', 'science', 'lecture', 'histoire', 'orthographe', 'grammaire'].map(c => [c, c === 'dictee' ? LADDER_BON : ladderBase(c)]))
@@ -68,6 +69,11 @@ for (const [l, [n, R]] of Object.entries(G.classes)) { // the classes follow one
   if (at !== n) bad.push(`orthographe ${l}: its classes stop at ${at}, it has ${n} levels`); }
 for (const [c, L] of Object.entries(G.ladders)) {
   if (c !== 'dictee' && L.length !== N) bad.push(`${c}: its ladder has ${L.length} unlocks, not ${N}`);
+  if (L.some(e => e[0] === 'O')) bad.push(`${c} ladder: a gold object (JEU-66: none any more)`);
+  if (c !== 'dictee') { // the bonus of the languages keeps the order of the old dictation
+    if (G.games.includes(c) && L.map(e => e[0]).join(' ') !== G.types) bad.push(`${c} ladder: not the common order of kinds`);
+    const acc = L.filter(e => e[0] === 'A').map(e => G.places[c][+e.slice(1)]);
+    acc.forEach((s, i) => { if (i && s === acc[i - 1]) bad.push(`${c}: accessories ${i} and ${i + 1} both go on the same place (${s})`); }); }
   const dup = L.filter((e, i) => L.indexOf(e) !== i);
   if (dup.length) bad.push(`${c} ladder: twice ` + dup.join(', '));
 }
