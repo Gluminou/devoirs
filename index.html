@@ -1952,7 +1952,8 @@ function voiceWarning(lang){
  return ''}
 
 /* ---------- microphone: the device listens ---------- */
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+// BIZ-13: the sold version never uses the browser's recognition, which sends the child's voice to Apple or Google
+const SR=typeof MM_SANS_RECO!=='undefined'&&MM_SANS_RECO?null:window.SpeechRecognition||window.webkitSpeechRecognition;
 const webkitOnly=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Safari/.test(navigator.userAgent)&&!/Chrome|CriOS|Android|Edg/.test(navigator.userAgent));
 // Cantonese: Safari knows it as zh-HK, Chrome as yue-Hant-HK.
 const recLang=l=>l==='zh-HK'&&!webkitOnly?'yue-Hant-HK':l;

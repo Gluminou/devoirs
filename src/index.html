@@ -36,6 +36,8 @@
 <script id="numwords">
 @@include js/nombres-en-lettres.js
 </script>
+@@vente <!-- BIZ-13 : pas de reconnaissance vocale du navigateur dans la version vendue (elle envoie la voix de l'enfant chez Apple ou Google ; Glums a choisi « aucune voix sur le serveur »). L'enfant s'enregistre avec ⏺, ça reste sur l'appareil. -->
+@@vente <script>const MM_SANS_RECO=true</script>
 <script>
 @@include js/01-socle.js
 @@include js/02-sons-et-voix.js
