@@ -233,7 +233,7 @@ const PETNEW={
   <circle cx="0" cy="-20" r="10" fill="#BFE6FF" opacity=".28" stroke="#7DD3FC" stroke-width="1.4"/><path d="M-6 -25 Q-3 -28 1 -28" stroke="#fff" stroke-width="1.4" fill="none" opacity=".9"/>
   ${g>1?`<rect x="7" y="-15" width="6" height="10" rx="2" fill="#E5484D" ${PS}/><path d="M8 -5 L10 0 L12 -5Z" fill="#F97316"/>${tinyStar(-12,-30,2.6,'#FDE047')}`:''}`};
 // The four first familiars keep their earlier drawings (petBase); the others are in PETNEW.
-function petGlyph(cat,i,stage){if(newLook()){const g=NL.pet(cat,i,stage);if(g)return g}return i===0?petBase(cat,stage):(PETNEW[cat+':'+i]||(()=>''))(stage)}
+function petGlyph(cat,i,stage){if(newLook()){const g=petFeteOn(cat,i,stage)?petFeteImg(cat,i,stage):NL.pet(cat,i,stage);if(g)return g}return i===0?petBase(cat,stage):(PETNEW[cat+':'+i]||(()=>''))(stage)}
 // 4.40 (Glums: the familiar covered her hand): the new-look character is wider, so her familiar stands further right
 const PET_X_NL=134;
 // 4.46 (Glums): a familiar that can fly hovers by her head, the others stand by her feet
