@@ -2439,8 +2439,8 @@ window.I18N={
   "Ce niveau vient de son premier combat dans la matière. Il monte à chaque monstre battu, à son rythme.":"This level comes from the first fight in the subject. It goes up with every monster beaten, at the child's own pace.",
  // JEU-54 Mission du jour
   "Défi du jour":"Daily challenge",
-  "Défi réussi":"Challenge done",
-  "Défi du jour réussi !":"Daily challenge done!",
+  "Défi terminé":"Challenge done",
+  "Défi du jour terminé !":"Daily challenge done!",
   "Défis du jour":"Daily challenges",
   "Chaque jour, trois défis : deux matières un peu laissées de côté et une matière préférée. Un défi, c'est un exercice normal. Les trois finis donnent un tampon, et 10 tampons une médaille.":"Every day, three challenges: two subjects left aside a little and one favourite subject. A challenge is a normal exercise. Finishing all three gives a stamp, and 10 stamps a medal.",
   "Ton tampon t'attend sur l'accueil !":"Your stamp is waiting for you on the home screen!",
@@ -4867,8 +4867,8 @@ window.I18N={
   "Ce niveau vient de son premier combat dans la matière. Il monte à chaque monstre battu, à son rythme.":"这个等级来自该科目的第一场战斗。每打败一个怪兽就会升一级，按孩子自己的节奏进行。",
  // JEU-54 Mission du jour
   "Défi du jour":"今日挑战",
-  "Défi réussi":"挑战完成",
-  "Défi du jour réussi !":"今日挑战完成了！",
+  "Défi terminé":"挑战完成",
+  "Défi du jour terminé !":"今日挑战完成了！",
   "Défis du jour":"今日挑战",
   "Chaque jour, trois défis : deux matières un peu laissées de côté et une matière préférée. Un défi, c'est un exercice normal. Les trois finis donnent un tampon, et 10 tampons une médaille.":"每天三个挑战：两个最近较少练习的科目，和一个最喜欢的科目。一个挑战就是一次普通练习。三个都完成可获得一个印章，集满10个印章得到一枚奖牌。",
   "Ton tampon t'attend sur l'accueil !":"你的印章在首页等你！",
