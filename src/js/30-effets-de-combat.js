@@ -123,6 +123,8 @@ function fxPickWire(){const box=view().querySelector('.fxpick');if(!box)return;s
   box.querySelectorAll('[data-fx]').forEach(x=>{x.setAttribute('aria-pressed',String(x===b));const nw=x.querySelector('.fxnew');if(nw&&x===b)nw.remove()});sfx('pop');
   const d=view().querySelector('.duel'),me=d&&d.querySelector('.mascot'),mon=d&&d.querySelector('.monster'),f=fxCur();if(!me||!mon)return;
   if(f){const t=fxPlay(f,d,fxMid(me,.45),fxMid(mon,.5));setTimeout(()=>{mon.classList.remove('hit');void mon.offsetWidth;mon.classList.add('hit')},t)}})}
-// the target of the reveal: a straw dummy with a bullseye, drawn in code
-function fxTargetSVG(){return `<svg viewBox="0 0 100 120" aria-hidden="true"><path d="M50 70 V116 M34 116 H66" stroke="#8B5A2B" stroke-width="7" stroke-linecap="round"/>
- <circle cx="50" cy="48" r="40" fill="#fff" stroke="#2A2340" stroke-width="2.4"/><circle cx="50" cy="48" r="30" fill="#E5484D"/><circle cx="50" cy="48" r="20" fill="#fff"/><circle cx="50" cy="48" r="10" fill="#E5484D"/></svg>`}
+// the target of the reveal and of « Mes effets »
+// JEU-71 (Glums 23/12, choice B): the wooden target drawn like the rest of the art (art/ui/cible.webp, 229 x 360); its bullseye
+// is at 31 % of the height (fxAim), where every effect aims
+function fxAim(){return .31}
+function fxTargetSVG(){return `<svg viewBox="0 0 100 120" aria-hidden="true"><image href="art/ui/cible.webp" x="11.85" y="0" width="76.3" height="120"/></svg>`}

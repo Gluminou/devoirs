@@ -163,7 +163,7 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;track('de
  else if(r.kind==='pet'){[.3,.8,1.3,1.6].forEach(t=>at(t,()=>sfx('tick')));at(2.2,()=>sfx('crack'));at(2.5,()=>sfx('pop'));at(2.6,()=>sfx('bigfanfare'))}
  else if(r.kind==='grow'){at(.2,()=>sfx('grow'));at(1.7,()=>sfx('pop'));at(1.9,()=>sfx('fanfare'))}
  else if(r.kind==='fx'){const f=fxOf(cat,r.j),st=el.querySelector('.fxstage'),tg=el.querySelector('.fxtarget');
-  [.3,1.1,1.9].forEach((t,i)=>at(t,()=>{if(!f||!st.isConnected)return;const sr=st.getBoundingClientRect(),hit=fxPlay(f,st,{x:sr.left-sr.width*.25,y:sr.top+sr.height*.75},fxMid(tg,.45),{size:40});sfx('swish');
+  [.3,1.1,1.9].forEach((t,i)=>at(t,()=>{if(!f||!st.isConnected)return;const sr=st.getBoundingClientRect(),hit=fxPlay(f,st,{x:sr.left-sr.width*.25,y:sr.top+sr.height*.75},fxMid(tg,fxAim()),{size:40});sfx('swish');
    setTimeout(()=>{sfx('hit');tg.classList.remove('hit');void tg.offsetWidth;tg.classList.add('hit')},hit)}));at(2.5,()=>sfx('fanfare'))}
  else if(r.kind==='decor'){at(.3,()=>sfx('swish'));at(.9,()=>sfx('pop'));at(1.2,()=>sfx('fanfare'))}
  else if(r.kind==='sticker'){[.3,.55].forEach(t=>at(t,()=>sfx('tick')));at(.75,()=>sfx(newLook()?'open':'peel'));at(1.1,()=>sfx('slap'));at(1.25,()=>sfx('fanfare'))}
