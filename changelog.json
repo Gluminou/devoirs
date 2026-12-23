@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.139.0",
+    "date": "2026-12-23",
+    "notes": [
+      "Accueil : chrono à côté de Parents ; pot de peinture avant un thème ; page Mes effets ; bouton Défi du jour dans chaque matière"
+    ]
+  },
+  {
     "version": "4.138.0",
     "date": "2026-12-23",
     "notes": [
