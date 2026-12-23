@@ -10,6 +10,21 @@ function exStep(cat,id,fromTests,last){if(cdPending(cat,id))return Math.max(0,Ma
 // « On garde ce niveau », which sounded like a failure right under « Bravo ».
 function lvlAim(n,top,done){const k=Math.ceil(n*.8-1e-9);
  return `<p class="lvlmove ${done?'up':'down'}">${done?tt('Exercice déjà maîtrisé : bonne révision !'):top?tt('Pour maîtriser cet exercice, vise {k} bonnes réponses sur {n} !',{k,n}):tt('Pour passer au niveau suivant, vise {k} bonnes réponses sur {n} !',{k,n})}</p>`}
+/* CON-77 (Glums 23/12, « au moins 8 questions, fais-en une obligation »): an exercise never has fewer than EX_MIN
+   questions. When its own questions run short at the child's level, the list is completed up to EX_N with questions of
+   the other exercises of the same subject and language, among those the Tests have already opened. The exercise's own
+   questions come first. Checked before every version by tools/check-series.mjs. */
+const EX_MIN=8,EX_N=10;
+function exFill(qs,more){return qs.length&&qs.length<EX_MIN?uniqFill(qs,EX_N,more):qs}
+// the levels of the subject at which an exercise brings something new, one per step
+function exLevels(cat,id){return cat==='maths'?(MSTEPS[id]||[[0]]).map(([l])=>l):cat==='geo'?kindLevels(id):sLevels(id,cat)}
+// CON-77: the last step an exercise can reach is the last one of the child's class (CON-74: no CE1 question in CP). An
+// exercise mastered there goes on by itself where it stopped the day a parent opens the next class.
+function exLast(cat,id){const top=classTop(cat,cdSub(cat,id)||undefined);return Math.max(0,exLevels(cat,id).filter(l=>l<=top).length-1)}
+// CON-77: an exercise shows once the Tests have opened its first level (maths and geography did it already), so never
+// with questions above the child's level. One begun before this rule stays, unless it belongs to the next class.
+function exOpen(cat,id){const lang=cdSub(cat,id)||undefined,first=exLevels(cat,id)[0];
+ return first<=cL(cat,level(cat,lang),lang)||cdPending(cat,id)||first<=classTop(cat,lang)&&+store.get(exKey(cat,id),0)>0}
 // After an exercise: the message, and the next step if the score was good.
 function exResult(cat,id,ok,n,step,last,label){const good=ok/n>=.8,cd=cdAfter(cat,id,ok,n),cur=Math.floor(+store.get(exKey(cat,id),-1));
  // a cooldown exercise runs at the monster's level: it never lowers an exercise level she already has above it

@@ -3711,6 +3711,21 @@ function exStep(cat,id,fromTests,last){if(cdPending(cat,id))return Math.max(0,Ma
 // « On garde ce niveau », which sounded like a failure right under « Bravo ».
 function lvlAim(n,top,done){const k=Math.ceil(n*.8-1e-9);
  return `<p class="lvlmove ${done?'up':'down'}">${done?tt('Exercice déjà maîtrisé : bonne révision !'):top?tt('Pour maîtriser cet exercice, vise {k} bonnes réponses sur {n} !',{k,n}):tt('Pour passer au niveau suivant, vise {k} bonnes réponses sur {n} !',{k,n})}</p>`}
+/* CON-77 (Glums 23/12, « au moins 8 questions, fais-en une obligation »): an exercise never has fewer than EX_MIN
+   questions. When its own questions run short at the child's level, the list is completed up to EX_N with questions of
+   the other exercises of the same subject and language, among those the Tests have already opened. The exercise's own
+   questions come first. Checked before every version by tools/check-series.mjs. */
+const EX_MIN=8,EX_N=10;
+function exFill(qs,more){return qs.length&&qs.length<EX_MIN?uniqFill(qs,EX_N,more):qs}
+// the levels of the subject at which an exercise brings something new, one per step
+function exLevels(cat,id){return cat==='maths'?(MSTEPS[id]||[[0]]).map(([l])=>l):cat==='geo'?kindLevels(id):sLevels(id,cat)}
+// CON-77: the last step an exercise can reach is the last one of the child's class (CON-74: no CE1 question in CP). An
+// exercise mastered there goes on by itself where it stopped the day a parent opens the next class.
+function exLast(cat,id){const top=classTop(cat,cdSub(cat,id)||undefined);return Math.max(0,exLevels(cat,id).filter(l=>l<=top).length-1)}
+// CON-77: an exercise shows once the Tests have opened its first level (maths and geography did it already), so never
+// with questions above the child's level. One begun before this rule stays, unless it belongs to the next class.
+function exOpen(cat,id){const lang=cdSub(cat,id)||undefined,first=exLevels(cat,id)[0];
+ return first<=cL(cat,level(cat,lang),lang)||cdPending(cat,id)||first<=classTop(cat,lang)&&+store.get(exKey(cat,id),0)>0}
 // After an exercise: the message, and the next step if the score was good.
 function exResult(cat,id,ok,n,step,last,label){const good=ok/n>=.8,cd=cdAfter(cat,id,ok,n),cur=Math.floor(+store.get(exKey(cat,id),-1));
  // a cooldown exercise runs at the monster's level: it never lowers an exercise level she already has above it
@@ -5205,10 +5220,10 @@ function buildTest(L){const ex=exList().filter(e=>firstLevel(e.type)<=L);if(!ex.
 const dailyKey=d=>'devoirs.daily.'+d;
 
 // Maths exercise level of a theme: a step of MSTEPS (at least the step the Tests have reached).
-function mStep(t){const st=MSTEPS[t]||[[0,10]],L=cL('maths',level('maths'));let fromTests=0;st.forEach(([l],j)=>{if(l<=L)fromTests=j});return exStep('maths',t,fromTests,st.length-1)}
+function mStep(t){const st=MSTEPS[t]||[[0,10]],L=cL('maths',level('maths'));let fromTests=0;st.forEach(([l],j)=>{if(l<=L)fromTests=j});return exStep('maths',t,fromTests,exLast('maths',t))}
 const mStepMax=(t,j)=>(MSTEPS[t]||[[0,10]])[j][1];
 // 4.42 (Glums): only the themes her Tests have opened; the ones opened by the last victory say « Nouveau ! ».
-function mathsThemes(){const L=cL('maths',level('maths'));return exercisePage('maths',exList().filter(e=>firstLevel(e.type)<=L).map(e=>{const j=mStep(e.type),n=(MSTEPS[e.type]||[1]).length;return{id:e.id,icon:MICON[e.type]||'➕',title:e.title,j,n,m:exMastered('maths',e.type,n-1),nw:L>0&&firstLevel(e.type)===L}}),'#maths/exercice/')}
+function mathsThemes(){const L=cL('maths',level('maths'));return exercisePage('maths',exList().filter(e=>firstLevel(e.type)<=L).map(e=>{const j=mStep(e.type),n=exLast('maths',e.type)+1;return{id:e.id,icon:MICON[e.type]||'➕',title:e.title,j,n,m:exMastered('maths',e.type,n-1),nw:L>0&&firstLevel(e.type)===L}}),'#maths/exercice/')}
 function mathsThemesOld(){header('Maths : exercice','#maths');const ex=exList();
  view().innerHTML=`<p class="sect">Choisis un thème</p><div class="list">${ex.map(e=>{const j=mStep(e.type),n=(MSTEPS[e.type]||[1]).length,lt=lvlText(e.type,mStepMax(e.type,j));
    return `<button class="item ex" data-id="${esc(e.id)}" title="${esc(lt||'')}"><span class="ic">${MICON[e.type]||'➕'}</span><span class="tx"><b>${esc(e.title)}</b><small>${n>1?`Niveau ${j+1} sur ${n}`:'Niveau unique'}</small></span></button>`}).join('')}</div>
@@ -5225,14 +5240,16 @@ function maths(b,c){
  const N=(C.maths||{}).count||10,qs=[],seen=new Set();let guard=0;
  const step=mStep(E.type),m=mStepMax(E.type,step);E=Object.assign({},E,{step});
  while(qs.length<N&&guard++<500){const q=make({t:E.type,m,lo:stepFloor(E.type,step,cL('maths',level('maths'))),s:Math.floor(Math.random()*1e9)});if(seen.has(q.k))continue;seen.add(q.k);qs.push(q)}
- runMaths(E,qs,false)}
+ // CON-77: few different sums (the first doubles, the first coins): completed with the other themes opened by the Tests
+ const L=cL('maths',level('maths')),others=exList().filter(e=>e.type!==E.type&&firstLevel(e.type)<=L);
+ runMaths(E,exFill(qs,()=>{const e=others.length?pick(others):null,q=e?make(spec(e)):null;if(q)q.other=1;return q}),false)}
 
 // test: the answers count (results, levels, mistakes to see again); otherwise it is practice.
 function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.length)}
  let i=0,typed='',ok=0,locked=false,unwire=null,secs=0;const res=[],day=today();leave=()=>{if(unwire)unwire()};tickStart();
  const R=test?runOpen(run,'maths','',qs.map(runSpec)):null;if(R&&run){i=run.i;ok=run.ok;secs=run.secs||0;[...run.res].forEach((c,j)=>res[j]=c==='1')}
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
- const head=q=>`${dots()}${q.cat&&test?`<div class="qcat">${q.icon} ${esc(q.cat)}</div>`:''}${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}`;
+ const head=q=>`${dots()}${q.cat&&(test||q.other)?`<div class="qcat">${q.icon} ${esc(q.cat)}</div>`:''}${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}`;
  const draw=()=>{if(unwire)unwire();unwire=null;typed='';locked=false;const q=qs[i];
   window.__mathQ=q;window.__mathAnswer=q.a;
   if(q.money)return drawMoney(q);
@@ -5308,7 +5325,7 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
    const rows=types.map(t=>{const e=ex.find(x=>x.type===t),js=done.map((q,j)=>q.type===t?j:-1).filter(j=>j>=0),good=js.filter(j=>res[j]).length;
     return `<tr class="${good===js.length?'ok':'no'}"><td>${MICON[t]||''} ${esc(e?e.title:t)}</td><td>${good} / ${js.length}</td></tr>`}).join('');
    return battleEnd(ok,n,()=>mathsTestIntro(),'#maths',`<table class="recap wide"><thead><tr><th>${tt('Thème')}</th><th>${tt('Juste')}</th></tr></thead><tbody>${rows}</tbody></table>`)}
-  const last=(MSTEPS[E.type]||[1]).length-1,msg=exResult('maths',E.type,ok,qs.length,E.step||0,last,j=>lvlText(E.type,mStepMax(E.type,j))||tt('niveau {n}',{n:j+1}));
+  const last=exLast('maths',E.type),msg=exResult('maths',E.type,ok,qs.length,E.step||0,last,j=>lvlText(E.type,mStepMax(E.type,j))||tt('niveau {n}',{n:j+1}));
   endCard(ok,qs.length,'maths',E.id,()=>maths('exercice',E.id),'#maths/exercice',msg)}
  if(R&&run&&(i>=qs.length||battle.dead))finish();else draw()}
 
@@ -5572,7 +5589,7 @@ function buildGeoTest(L){const lv=geoLevels();if(!lv.length)return[];const cur=M
  return shuffle(uniqFill(shuffle(sp).map(mk),TEST_N,more))}
 // Geography exercise level of a kind: how many of that kind's levels it uses (at least those the Tests have reached).
 const kindLevels=k=>geoAll().filter(l=>l.kind===k).map(l=>l.at);
-function gStep(k){const kl=kindLevels(k),L=cL('geo',level('geo'));return exStep('geo',k,Math.max(0,kl.filter(i=>i<=L).length-1),Math.max(0,kl.length-1))}
+function gStep(k){const kl=kindLevels(k),L=cL('geo',level('geo'));return exStep('geo',k,Math.max(0,kl.filter(i=>i<=L).length-1),exLast('geo',k))}
 const gStepPool=(k,j)=>[...new Set(geoAll().filter(l=>l.kind===k).slice(0,j+1).flatMap(l=>l.items))];
 // Places of one kind she can practise: the levels already reached, or at least the first level of that kind.
 function geoPool(k,L){const lv=geoAll().filter(l=>l.kind===k);if(!lv.length)return[];return [...new Set(lv.filter(l=>l.at<=Math.max(L,lv[0].at)).flatMap(l=>l.items))]}
@@ -5581,7 +5598,9 @@ function geo(b,c){if(catSoon('geo'))return soonPage('geo');if(!window.GEO){heade
   r=>{const qs=runQs(r,makeGeo);if(!qs){runClear('geo');return geo('test')}runChoice({id:'test',title:'Test'},qs,true,{cat:'geo'},r)})}
  if(b!=='exercice')return catHome('geo');if(!c||!GKIND[c])return geoThemes();
  header(GKIND[c][0],'#geo/exercice');const step=gStep(c),pool=gStepPool(c,step);const qs=pool.length?uniqFill([],10,()=>makeGeo(gspec(c,pick(pool),kindLevels(c)[step]))):[];
- runChoice({id:c,title:GKIND[c][0],step},qs,false,{cat:'geo'})}
+ // CON-77: few places at the start (the oceans): completed with the other themes opened by the Tests, never the bonus ones
+ const L=cL('geo',level('geo')),others=geoAll().filter(l=>l.kind!==c&&!l.bonus&&l.at<=L);
+ runChoice({id:c,title:GKIND[c][0],step},exFill(qs,()=>{const l=others.length?pick(others):null;return l?makeGeo(gspec(l.kind,pick(l.items),L)):null}),false,{cat:'geo'})}
 /* ---------- progress: statistics per category ---------- */
 // Little bars, one per day she practised (the last 12): height = share of right answers.
 function spark(hist){const h=(hist||[]).filter(x=>x.t).slice(-12);if(!h.length)return '';
@@ -5706,7 +5725,7 @@ const sThemes=(cat='science',lang)=>{if(cat==='orthographe')return (lang?[lang]:
 // ("hors":["en"]); the French app keeps them all.
 const sQs=(cat='science',lang)=>(((C[cat]||{}).questions)||[]).filter(cat==='orthographe'?q=>lang?(q.pays||['fr']).includes(orthShort(lang)):dLangs().some(l=>(q.pays||['fr']).includes(orthShort(l))):q=>(!q.pays||q.pays.includes(UIL))&&!(q.hors||[]).includes(UIL));
 const sLevels=(t,cat='science')=>/^nombres-/.test(t||'')?numLevels(orthLang(t)):[...new Set(sQs(cat).filter(q=>!t||q.th===t).map(q=>q.lvl))].sort((a,b)=>a-b);
-function sStep(t,cat='science'){const lv=sLevels(t,cat),g=cat==='orthographe'?orthLang(t):undefined,L=cL(cat,level(cat,g),g);return exStep(cat,t,Math.max(0,lv.filter(x=>x<=L).length-1),Math.max(0,lv.length-1))}
+function sStep(t,cat='science'){const lv=sLevels(t,cat),g=cat==='orthographe'?orthLang(t):undefined,L=cL(cat,level(cat,g),g);return exStep(cat,t,Math.max(0,lv.filter(x=>x<=L).length-1),exLast(cat,t))}
 const tcUI=x=>tc(x);
 function makeSci(sp,cat='science'){if(sp&&sp.n!=null&&sp.l)return makeNum(sp);const Q=(cat==='orthographe'?((C[cat]||{}).questions)||[]:sQs(cat)).find(x=>x.id===sp.id);if(!Q)return null;
  // CON-73: a question of Orthographe stays in its own language, whatever the language of the app
@@ -5736,12 +5755,18 @@ function qcmSubject(cat,b,c){
  if(b==='test'){const L=level(cat);header(QCM[cat].title(),'#'+cat);return testIntro(cat,'',L,()=>runChoice({id:'test',title:'Test'},buildSciTest(cL(cat,L),cat),true,{cat}),'',
   r=>{const qs=runQs(r,sp=>makeSci(sp,cat));if(!qs){runClear(cat);return qcmSubject(cat,'test')}runChoice({id:'test',title:'Test'},qs,true,{cat},r)})}
  if(b==='exercice'){const T=sThemes(cat).find(t=>t.id===c);
-  if(!T)return exercisePage(cat,sThemes(cat).map(t=>({id:t.id,icon:t.icon,title:t.title,j:sStep(t.id,cat),n:sLevels(t.id,cat).length,m:exMastered(cat,t.id,sLevels(t.id,cat).length-1)})),'#'+cat+'/exercice/');
+  if(!T||!exOpen(cat,T.id))return exercisePage(cat,exItems(cat),'#'+cat+'/exercice/');
   header(T.title,'#'+cat+'/exercice');const step=sStep(T.id,cat);return runChoice({id:T.id,title:T.title,step},exerciseQs(T.id,cat,step),false,{cat})}
  catHome(cat)}
+// the exercises a child can open in a subject (in a language, for Orthographe)
+function exItems(cat,lang){return sThemes(cat,lang).filter(t=>exOpen(cat,t.id)).map(t=>({id:t.id,icon:t.icon,title:t.title,j:sStep(t.id,cat),n:exLast(cat,t.id)+1,m:exMastered(cat,t.id,exLast(cat,t.id))}))}
 // the 10 questions of an exercise: one theme, about half on its newest level
 function exerciseQs(th,cat,step){const top=sLevels(th,cat)[step],pool=sQs(cat).filter(q=>q.th===th&&q.lvl<=top),fresh=pool.filter(q=>q.lvl===top),qs=[],used=new Set();for(let j=0;j<10&&pool.length;j++){const src=j%2===0&&fresh.length?fresh:pool,p=src.filter(q=>!used.has(q.id)).length?src.filter(q=>!used.has(q.id)):pool.filter(q=>!used.has(q.id));if(!p.length)break;const q=pick(p);used.add(q.id);const m=makeSci(sspec(q.id),cat);if(m)qs.push(m)}
- return qs}
+ // CON-77: a theme short of questions is completed with the others the Tests have opened, first those asked the same way
+ // (« Écoute et choisis le mot bien écrit » for the verbs: nouns, adjectives, little words)
+ const lang=cat==='orthographe'?orthLang(th):undefined,L=cL(cat,level(cat,lang),lang),same=new Set(pool.map(q=>q.q));
+ const others=shuffle(sQs(cat,lang).filter(q=>q.th!==th&&q.lvl<=L)).sort((a,b)=>same.has(b.q)-same.has(a.q));
+ return exFill(qs,()=>{const q=others.shift();return q?makeSci(sspec(q.id),cat):null})}
 
 /* ---------- questions with choices (geography and science) ---------- */
 // Each answer has its own big 🔊 beside it (a separate button, so listening never answers).
@@ -5797,9 +5822,9 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
   const recap=`<table class="recap wide"><thead><tr><th>${tt('Question')}</th><th>${tt('Réponse')}</th></tr></thead><tbody>${qs.slice(0,n).map((q,j)=>`<tr class="${res[j]?'ok':'no'}"><td>${q.icon} ${q.form==='num'?`${q.n} <button class="btn" data-n="${q.n}" data-l="${q.lg}" aria-label="${tt('Réécouter {n}',{n:q.n})}">🔊</button>`:esc(q.say)}</td><td>${res[j]?'✓':'✗'} ${q.form==='num'?(res[j]?'':`<s>${esc(wrote[j]||'')}</s> `)+numWordHTML(q.n,q.lg):esc(cap(q.labels?label(q,q.a):gname(q.form==='cont'||q.form==='capof'||q.form==='q'?q.a:q.id).n))}</td></tr>`).join('')}</tbody></table>`;
   if(test)return battleEnd(ok,n,cat==='geo'?()=>geo('test'):cat==='orthographe'?()=>orthTest(lang):()=>qcmSubject(cat,'test'),'#'+cat,recap,lang);
   let msg='';
-  if(cat==='geo'){const kl=kindLevels(E.id);msg=exResult('geo',E.id,ok,qs.length,E.step||0,Math.max(0,kl.length-1),j=>tt('niveau {n}',{n:j+1}))}
-  else if(/^nombres-/.test(E.id))msg=exResult(cat,E.id,ok,qs.length,E.step||0,nLad(lang).length-1,j=>tt('nombres {r}',{r:rangeText(nRange(j,lang))}));
-  else msg=exResult(cat,E.id,ok,qs.length,E.step||0,Math.max(0,sLevels(E.id,cat).length-1),j=>tt('niveau {n}',{n:j+1}));
+  if(cat==='geo'){msg=exResult('geo',E.id,ok,qs.length,E.step||0,exLast('geo',E.id),j=>tt('niveau {n}',{n:j+1}))}
+  else if(/^nombres-/.test(E.id))msg=exResult(cat,E.id,ok,qs.length,E.step||0,exLast(cat,E.id),j=>tt('nombres {r}',{r:rangeText(nRange(j,lang))}));
+  else msg=exResult(cat,E.id,ok,qs.length,E.step||0,exLast(cat,E.id),j=>tt('niveau {n}',{n:j+1}));
   endCard(ok,qs.length,cat,E.id,cat==='geo'?()=>geo('exercice',E.id):cat==='orthographe'?()=>orthExercise(E.id):()=>qcmSubject(cat,'exercice',E.id),'#'+cat+'/exercice',msg)}
  if(R&&run&&(i>=qs.length||battle.dead))finish();else draw()}
 
@@ -5874,14 +5899,14 @@ function orthographe(b,c){const cat='orthographe',ls=catLangs(cat);
   view().innerHTML=`<p class="sect">${tt('Choisis ta langue de combat')}</p><div class="list">${ls.map(l=>{const n=level(cat,l);
    return `<button class="item ex fight" data-go="#${cat}/test/${l}"><span class="mini">${monsterSVG(n,cat,l)}</span><span class="tx"><b>${langRow(cat,l)}</b><small>${classDone(cat,l)?'🎓 '+tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):tt('Niveau {L} : {name}',{L:n,name:esc(monsterName(n,cat,l))})}${runGet(cat,l)?' · ⚔️ '+tt('combat à finir'):cdOf(cat,l)?' · 😴 '+tt('fait la sieste'):''}</small></span></button>`}).join('')}</div>${lgBonusLine()}`;
   return view().querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go))}
- if(b==='exercice'){if(c&&sThemes(cat).some(t=>t.id===c))return orthExercise(c);return orthMenu(c&&ls.includes(c)?c:'')}
+ if(b==='exercice'){if(c&&sThemes(cat).some(t=>t.id===c)){if(exOpen(cat,c))return orthExercise(c);c=orthLang(c)}return orthMenu(c&&ls.includes(c)?c:'')}
  catHome(cat)}
 function orthTest(lang){const cat='orthographe',ls=catLangs(cat),L=level(cat,lang);store.set('devoirs-local.orthlang',lang);header(QCM[cat].title(),ls.length<2?'#'+cat:'#'+cat+'/test');
  return testIntro(cat,lang,L,()=>runChoice({id:'test',title:'Test'},buildOrthTest(cL(cat,L,lang),lang),true,{cat,lang}),`<p class="heard">${langRow(cat,lang)}</p>${isHan(lang)?voiceWarning(lang):''}${lgBonusLine()}`,
   r=>{const qs=runQs(r,sp=>makeSci(sp,cat));if(!qs){runClear(cat,lang);return orthTest(lang)}runChoice({id:'test',title:'Test'},qs,true,{cat,lang},r)})}
 // the exercises of one language, a chip per language on top (like the Lecture)
 function orthMenu(want){const cat='orthographe',ls=catLangs(cat),K='devoirs-local.orthlang';let lang=want||store.get(K,ls[0]);if(!ls.includes(lang))lang=ls[0];store.set(K,lang);
- exercisePage(cat,sThemes(cat,lang).map(t=>({id:t.id,icon:t.icon,title:t.title,j:sStep(t.id,cat),n:sLevels(t.id,cat).length,m:exMastered(cat,t.id,sLevels(t.id,cat).length-1)})),'#'+cat+'/exercice/');
+ exercisePage(cat,exItems(cat,lang),'#'+cat+'/exercice/');
  if(ls.length<2)return;const d=document.createElement('div');d.className='chips orthlangs';
  d.innerHTML=ls.map(l=>`<button class="chip" data-lang="${l}" aria-pressed="${l===lang}">${langRow(cat,l)}${cdOf(cat,l)?' 😴':''}</button>`).join('');
  const v=view(),r=v.querySelector('.exrule');v.insertBefore(d,r?r.nextSibling:v.firstChild);icoify(d);
@@ -6419,7 +6444,7 @@ function progress(only,onlyLang){only=CATS[only]?only:null;onlyLang=langCat(only
  view().querySelectorAll('[data-errl]').forEach(b=>b.onclick=()=>{store.set('devoirs-local.errlang',b.dataset.errl);view().querySelectorAll('[data-errl]').forEach(x=>x.setAttribute('aria-pressed',x===b));view().querySelectorAll('[data-errw]').forEach(w=>w.hidden=w.dataset.errw!==b.dataset.errl)})}
 
 // 4.42: like maths, a kind of question shows once the Tests have opened it.
-function geoThemes(){const L=level('geo');return exercisePage('geo',[...new Set(geoAll().map(l=>l.kind))].filter(k=>kindLevels(k)[0]<=L).map(k=>({id:k,icon:GKIND[k][1],title:GKIND[k][0]+(isBonusKind(k)?' '+tt('(bonus)'):''),j:gStep(k),n:kindLevels(k).length,m:exMastered('geo',k,kindLevels(k).length-1),nw:L>0&&kindLevels(k)[0]===L})),'#geo/exercice/')}
+function geoThemes(){const L=level('geo');return exercisePage('geo',[...new Set(geoAll().map(l=>l.kind))].filter(k=>kindLevels(k)[0]<=L).map(k=>({id:k,icon:GKIND[k][1],title:GKIND[k][0]+(isBonusKind(k)?' '+tt('(bonus)'):''),j:gStep(k),n:exLast('geo',k)+1,m:exMastered('geo',k,exLast('geo',k)),nw:L>0&&kindLevels(k)[0]===L})),'#geo/exercice/')}
 
 /* ---------- parents: which voice reads each language on this device ---------- */
 const SAMPLE={'fr-FR':'Avec elle, dans la maison. Onze, douze, deux. Il va à la mer.','en-GB':'Look, they said you can come with us.','zh-CN':'你好，谢谢，再见。','zh-HK':'你好，多謝，再見。'};

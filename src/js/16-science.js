@@ -23,7 +23,7 @@ const sThemes=(cat='science',lang)=>{if(cat==='orthographe')return (lang?[lang]:
 // ("hors":["en"]); the French app keeps them all.
 const sQs=(cat='science',lang)=>(((C[cat]||{}).questions)||[]).filter(cat==='orthographe'?q=>lang?(q.pays||['fr']).includes(orthShort(lang)):dLangs().some(l=>(q.pays||['fr']).includes(orthShort(l))):q=>(!q.pays||q.pays.includes(UIL))&&!(q.hors||[]).includes(UIL));
 const sLevels=(t,cat='science')=>/^nombres-/.test(t||'')?numLevels(orthLang(t)):[...new Set(sQs(cat).filter(q=>!t||q.th===t).map(q=>q.lvl))].sort((a,b)=>a-b);
-function sStep(t,cat='science'){const lv=sLevels(t,cat),g=cat==='orthographe'?orthLang(t):undefined,L=cL(cat,level(cat,g),g);return exStep(cat,t,Math.max(0,lv.filter(x=>x<=L).length-1),Math.max(0,lv.length-1))}
+function sStep(t,cat='science'){const lv=sLevels(t,cat),g=cat==='orthographe'?orthLang(t):undefined,L=cL(cat,level(cat,g),g);return exStep(cat,t,Math.max(0,lv.filter(x=>x<=L).length-1),exLast(cat,t))}
 const tcUI=x=>tc(x);
 function makeSci(sp,cat='science'){if(sp&&sp.n!=null&&sp.l)return makeNum(sp);const Q=(cat==='orthographe'?((C[cat]||{}).questions)||[]:sQs(cat)).find(x=>x.id===sp.id);if(!Q)return null;
  // CON-73: a question of Orthographe stays in its own language, whatever the language of the app
@@ -53,12 +53,18 @@ function qcmSubject(cat,b,c){
  if(b==='test'){const L=level(cat);header(QCM[cat].title(),'#'+cat);return testIntro(cat,'',L,()=>runChoice({id:'test',title:'Test'},buildSciTest(cL(cat,L),cat),true,{cat}),'',
   r=>{const qs=runQs(r,sp=>makeSci(sp,cat));if(!qs){runClear(cat);return qcmSubject(cat,'test')}runChoice({id:'test',title:'Test'},qs,true,{cat},r)})}
  if(b==='exercice'){const T=sThemes(cat).find(t=>t.id===c);
-  if(!T)return exercisePage(cat,sThemes(cat).map(t=>({id:t.id,icon:t.icon,title:t.title,j:sStep(t.id,cat),n:sLevels(t.id,cat).length,m:exMastered(cat,t.id,sLevels(t.id,cat).length-1)})),'#'+cat+'/exercice/');
+  if(!T||!exOpen(cat,T.id))return exercisePage(cat,exItems(cat),'#'+cat+'/exercice/');
   header(T.title,'#'+cat+'/exercice');const step=sStep(T.id,cat);return runChoice({id:T.id,title:T.title,step},exerciseQs(T.id,cat,step),false,{cat})}
  catHome(cat)}
+// the exercises a child can open in a subject (in a language, for Orthographe)
+function exItems(cat,lang){return sThemes(cat,lang).filter(t=>exOpen(cat,t.id)).map(t=>({id:t.id,icon:t.icon,title:t.title,j:sStep(t.id,cat),n:exLast(cat,t.id)+1,m:exMastered(cat,t.id,exLast(cat,t.id))}))}
 // the 10 questions of an exercise: one theme, about half on its newest level
 function exerciseQs(th,cat,step){const top=sLevels(th,cat)[step],pool=sQs(cat).filter(q=>q.th===th&&q.lvl<=top),fresh=pool.filter(q=>q.lvl===top),qs=[],used=new Set();for(let j=0;j<10&&pool.length;j++){const src=j%2===0&&fresh.length?fresh:pool,p=src.filter(q=>!used.has(q.id)).length?src.filter(q=>!used.has(q.id)):pool.filter(q=>!used.has(q.id));if(!p.length)break;const q=pick(p);used.add(q.id);const m=makeSci(sspec(q.id),cat);if(m)qs.push(m)}
- return qs}
+ // CON-77: a theme short of questions is completed with the others the Tests have opened, first those asked the same way
+ // (« Écoute et choisis le mot bien écrit » for the verbs: nouns, adjectives, little words)
+ const lang=cat==='orthographe'?orthLang(th):undefined,L=cL(cat,level(cat,lang),lang),same=new Set(pool.map(q=>q.q));
+ const others=shuffle(sQs(cat,lang).filter(q=>q.th!==th&&q.lvl<=L)).sort((a,b)=>same.has(b.q)-same.has(a.q));
+ return exFill(qs,()=>{const q=others.shift();return q?makeSci(sspec(q.id),cat):null})}
 
 /* ---------- questions with choices (geography and science) ---------- */
 // Each answer has its own big 🔊 beside it (a separate button, so listening never answers).
@@ -114,9 +120,9 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
   const recap=`<table class="recap wide"><thead><tr><th>${tt('Question')}</th><th>${tt('Réponse')}</th></tr></thead><tbody>${qs.slice(0,n).map((q,j)=>`<tr class="${res[j]?'ok':'no'}"><td>${q.icon} ${q.form==='num'?`${q.n} <button class="btn" data-n="${q.n}" data-l="${q.lg}" aria-label="${tt('Réécouter {n}',{n:q.n})}">🔊</button>`:esc(q.say)}</td><td>${res[j]?'✓':'✗'} ${q.form==='num'?(res[j]?'':`<s>${esc(wrote[j]||'')}</s> `)+numWordHTML(q.n,q.lg):esc(cap(q.labels?label(q,q.a):gname(q.form==='cont'||q.form==='capof'||q.form==='q'?q.a:q.id).n))}</td></tr>`).join('')}</tbody></table>`;
   if(test)return battleEnd(ok,n,cat==='geo'?()=>geo('test'):cat==='orthographe'?()=>orthTest(lang):()=>qcmSubject(cat,'test'),'#'+cat,recap,lang);
   let msg='';
-  if(cat==='geo'){const kl=kindLevels(E.id);msg=exResult('geo',E.id,ok,qs.length,E.step||0,Math.max(0,kl.length-1),j=>tt('niveau {n}',{n:j+1}))}
-  else if(/^nombres-/.test(E.id))msg=exResult(cat,E.id,ok,qs.length,E.step||0,nLad(lang).length-1,j=>tt('nombres {r}',{r:rangeText(nRange(j,lang))}));
-  else msg=exResult(cat,E.id,ok,qs.length,E.step||0,Math.max(0,sLevels(E.id,cat).length-1),j=>tt('niveau {n}',{n:j+1}));
+  if(cat==='geo'){msg=exResult('geo',E.id,ok,qs.length,E.step||0,exLast('geo',E.id),j=>tt('niveau {n}',{n:j+1}))}
+  else if(/^nombres-/.test(E.id))msg=exResult(cat,E.id,ok,qs.length,E.step||0,exLast(cat,E.id),j=>tt('nombres {r}',{r:rangeText(nRange(j,lang))}));
+  else msg=exResult(cat,E.id,ok,qs.length,E.step||0,exLast(cat,E.id),j=>tt('niveau {n}',{n:j+1}));
   endCard(ok,qs.length,cat,E.id,cat==='geo'?()=>geo('exercice',E.id):cat==='orthographe'?()=>orthExercise(E.id):()=>qcmSubject(cat,'exercice',E.id),'#'+cat+'/exercice',msg)}
  if(R&&run&&(i>=qs.length||battle.dead))finish();else draw()}
 

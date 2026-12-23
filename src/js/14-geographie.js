@@ -258,7 +258,7 @@ function buildGeoTest(L){const lv=geoLevels();if(!lv.length)return[];const cur=M
  return shuffle(uniqFill(shuffle(sp).map(mk),TEST_N,more))}
 // Geography exercise level of a kind: how many of that kind's levels it uses (at least those the Tests have reached).
 const kindLevels=k=>geoAll().filter(l=>l.kind===k).map(l=>l.at);
-function gStep(k){const kl=kindLevels(k),L=cL('geo',level('geo'));return exStep('geo',k,Math.max(0,kl.filter(i=>i<=L).length-1),Math.max(0,kl.length-1))}
+function gStep(k){const kl=kindLevels(k),L=cL('geo',level('geo'));return exStep('geo',k,Math.max(0,kl.filter(i=>i<=L).length-1),exLast('geo',k))}
 const gStepPool=(k,j)=>[...new Set(geoAll().filter(l=>l.kind===k).slice(0,j+1).flatMap(l=>l.items))];
 // Places of one kind she can practise: the levels already reached, or at least the first level of that kind.
 function geoPool(k,L){const lv=geoAll().filter(l=>l.kind===k);if(!lv.length)return[];return [...new Set(lv.filter(l=>l.at<=Math.max(L,lv[0].at)).flatMap(l=>l.items))]}
@@ -267,4 +267,6 @@ function geo(b,c){if(catSoon('geo'))return soonPage('geo');if(!window.GEO){heade
   r=>{const qs=runQs(r,makeGeo);if(!qs){runClear('geo');return geo('test')}runChoice({id:'test',title:'Test'},qs,true,{cat:'geo'},r)})}
  if(b!=='exercice')return catHome('geo');if(!c||!GKIND[c])return geoThemes();
  header(GKIND[c][0],'#geo/exercice');const step=gStep(c),pool=gStepPool(c,step);const qs=pool.length?uniqFill([],10,()=>makeGeo(gspec(c,pick(pool),kindLevels(c)[step]))):[];
- runChoice({id:c,title:GKIND[c][0],step},qs,false,{cat:'geo'})}
+ // CON-77: few places at the start (the oceans): completed with the other themes opened by the Tests, never the bonus ones
+ const L=cL('geo',level('geo')),others=geoAll().filter(l=>l.kind!==c&&!l.bonus&&l.at<=L);
+ runChoice({id:c,title:GKIND[c][0],step},exFill(qs,()=>{const l=others.length?pick(others):null;return l?makeGeo(gspec(l.kind,pick(l.items),L)):null}),false,{cat:'geo'})}

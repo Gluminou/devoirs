@@ -74,6 +74,11 @@ jobs:
       - name: Une récompense et un monstre pour chaque victoire
         run: node tools/check-ladder.mjs
 
+      # CON-77 (Glums, 23 décembre 2026) : chaque exercice du CP a au moins 8 questions. Ici, sans le contenu privé, la
+      # Géographie et la Lecture ; toutes les matières sont comptées avant chaque version (tools/release.json).
+      - name: Au moins 8 questions par exercice
+        run: node tools/check-series.mjs
+
       # Chaque mini-jeu s'ouvre, aussi quand l'app démarre sur sa page (JEU-59, 22 décembre 2026 : une app rouverte sur
       # « Mes mini-jeux » s'arrêtait), et les mots de la catapulte ont tous leur dessin.
       - name: Les mini-jeux s'ouvrent
