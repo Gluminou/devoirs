@@ -72,8 +72,8 @@ function timeSection(only,lang){const TT=lang?store.get(TKEY,[]):[],S=store.get(
  return `<section class="ptime"><h2>⏱️ ${tt('Temps de travail')}</h2><div class="twks">${week(tt("La semaine d'avant"),w0,days.slice(0,7))}${week(tt('Ces 7 derniers jours'),w1,days.slice(7))}</div>
   <p class="note">${tt("Minutes par jour, tests et exercices ensemble. Une pause de plus de 90 secondes entre deux réponses n'est pas comptée.")}</p></section>`}
 // Glums (20 Dec 2026): one line per mistake, no « test » / « exercice »; dictation: a language to choose.
-function errorsSection(only,n,th){const E=store.get(ELOG,[]).filter(x=>(!only||isAct(x,only))&&(!th||(only==='orthographe'?isAct(x,only,th):x.th===th))).slice(-(n||15)).reverse();
- if(!E.length)return `<p class="note">${th?tt('Aucune erreur enregistrée dans cette langue.'):only?tt('Aucune erreur enregistrée dans cette catégorie.'):tt('Aucune erreur enregistrée.')}</p>`;
+function errorsSection(only,n,lang){const E=store.get(ELOG,[]).filter(x=>!only||isAct(x,only,lang)).slice(-(n||15)).reverse();
+ if(!E.length)return `<p class="note">${lang?tt('Aucune erreur enregistrée dans cette langue.'):only?tt('Aucune erreur enregistrée dans cette catégorie.'):tt('Aucune erreur enregistrée.')}</p>`;
  return `<div class="tablewrap"><table class="errs"><thead><tr><th>${tt('Date')}</th><th>${tt('Question')}</th><th>${tt('Sa réponse')}</th><th>${tt('Bonne réponse')}</th></tr></thead><tbody>${E.map(x=>`<tr><td>${esc(x.d===today()?whenText(x.d):whenShort(x.d))}</td><td title="${esc(x.q)}">${esc(x.th&&x.a!=='dictee'?x.th+' : ':'')}${esc(x.q)}</td><td class="bad">${esc(x.you)}</td><td class="good">${esc(x.good)}</td></tr>`).join('')}</tbody></table></div>`}
 // for the parents: an unfinished Test, where it stands and how many times she left it
 function runLine(cat,lang,r){const left=(r.p||0)+1,v={i:r.i,n:r.qs.length,ok:r.ok};return `${CATS[cat].icon} ${esc(CATS[cat].name)}${lang?' '+LANGS[lang].flag:''} · ${tt('niveau {L}',{L:r.L})} · ${pl(r.i,tt('{i} question sur {n}',v),tt('{i} questions sur {n}',v))}, ${r.ok>1?tt('{ok} justes',v):tt('{ok} juste',v)} · ${tt('commencé {when}',{when:esc(whenText(r.d))})} · ${left>1?tt('quitté {k} fois',{k:left}):tt('quitté 1 fois')}`}
@@ -98,7 +98,7 @@ function progress(only,onlyLang){only=CATS[only]?only:null;onlyLang=langCat(only
    return compRow(GKIND[k][0]+(isBonusKind(k)?' '+tt('(bonus, hors programme)'):''),statOf(gKey(k)),open?(open>1?tt('{n} niveaux sur {all} abordés',{n:open,all:kl.length}):tt('{n} niveau sur {all} abordé',{n:open,all:kl.length})):tt('Pas encore abordé dans les tests'))}).join(''))}
   if(QCM_CATS.includes(c)){html+=compTable(sThemes(c,l||undefined).map(t=>{if(t.num)return compRow(t.title,statOf(nKey(l)),tt("Les tests vont jusqu'à {n}",{n:numRange(cL(c,L,l),l)[1].toLocaleString(UI_LOC)}));const lv=sLevels(t.id,c),open=lv.filter(x=>x<=L).length;
    return compRow(t.title,statOf(sKey(t.id,c)),pl(open,tt('{n} niveau sur {all} abordé',{n:open,all:lv.length}),tt('{n} niveaux sur {all} abordés',{n:open,all:lv.length})))}).join(''))}
-  html+=`<p class="sub2">${tt('Erreurs récentes')}</p>${errorsSection(c,only?20:8,l?(c==='orthographe'?l:langTitle(l)):'')}`;
+  html+=`<p class="sub2">${tt('Erreurs récentes')}</p>${errorsSection(c,only?20:8,l)}`;
   if(only)html+=`<div class="row"><button class="btn" data-go="#suivi">${tt('Tout le suivi')}</button></div>`;
   html+='</div></details>'}
  html+=`<p class="note" style="text-align:center">${tt('Réussite : part de bonnes réponses sur les 30 dernières réponses en test. Tendance : les plus récentes comparées aux précédentes.')}</p>`;
