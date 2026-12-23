@@ -14,8 +14,9 @@ const ZH_PY={零:'líng',一:'yī',二:'èr',三:'sān',四:'sì',五:'wǔ',六:
 function letterBoard(lang,onKey,onBack,onOk){const K=KEYS[lang],han=isHan(lang);
  const key=c=>c===' '?'':`<button data-c="${c}" class="${han?'han':''}">${c}${han?`<small>${ZH_PY[c]}</small>`:''}</button>`;
  return{html:`<div class="kbd${han?' zh':''}">${K.rows.map(r=>`<div class="kr">${[...r].map(key).join('')}</div>`).join('')}
-  <div class="kr">${han?'':'<button data-c=" " class="space">espace</button>'}<button data-c="b" class="wide del" aria-label="Effacer">⌫</button><button data-c="ok" class="wide go" aria-label="Valider">✓</button></div></div>`,
- wire(root){root.querySelectorAll('.kbd [data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c;c==='b'?onBack():c==='ok'?onOk():onKey(c)});
+  <div class="kr">${han?'':'<button data-c=" " class="space">espace</button>'}<button data-act="back" class="wide del" aria-label="Effacer">⌫</button><button data-act="ok" class="wide go" aria-label="Valider">✓</button></div></div>`,
+ wire(root){root.querySelectorAll('.kbd [data-c]').forEach(b=>b.onclick=()=>onKey(b.dataset.c)); // TEC-28: the letter b is a letter
+  root.querySelectorAll('.kbd [data-act]').forEach(b=>b.onclick=()=>b.dataset.act==='ok'?onOk():onBack());
   const kd=e=>{if(e.metaKey||e.ctrlKey)return;const k=e.key.length===1?e.key.toLowerCase():e.key;
    if(k==='Enter'){e.preventDefault();onOk()}else if(k==='Backspace'){e.preventDefault();onBack()}else if(K.allow.test(k)){e.preventDefault();onKey(k)}};
   document.addEventListener('keydown',kd);return()=>document.removeEventListener('keydown',kd)}}}
