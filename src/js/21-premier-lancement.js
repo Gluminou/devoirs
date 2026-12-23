@@ -209,17 +209,23 @@ function guideNovelty(kind){const f=store.get(FTUE_KEY,null);if(!f||!f.place||!G
 
 /* ---------- trial fight (placement), first visit of each subject, for a profile made by the first launch ---------- */
 /* Glums' choices (2026-12-20): about 2 minutes, presented by the mascot, it cannot be lost. Its questions climb from a
-   little below the start of the child's class (devoirs.grade) to a little past its end, one per probe level; the child
-   starts at the last level answered right before two misses in a row. It always gives the first unlock (it counts as
+   little below the start of the child's class (devoirs.grade) to its last level, one per probe level; the child starts
+   where trialPlace() puts her, all the answers counted. It always gives the first unlock (it counts as
    the first victory, winsAt()), and the mascot then shows the wardrobe. Never for Chloé (no devoirs.ftue.place). */
 // 4.80: Lecture starts at the first monster for every child (Glums' card), no placement trial
 const placeNeeded=(cat,lang)=>{const f=store.get(FTUE_KEY,null);return !!(cat!=='lecture'&&f&&f.place)&&!store.get(placeKey(cat,lang),null)&&level(cat,lang)===0};
 const GRADE_START={maths:{CP:0,CE1:24,CE2:40},geo:{CP:0,CE1:10,CE2:20},science:{CP:0,CE1:14,CE2:24},histoire:{CP:0,CE1:0,CE2:UIL==='en'?0:10},orthographe:{CP:0,CE1:24,CE2:36},grammaire:{CP:0,CE1:0,CE2:10},lecture:{CP:0}};
 function levelsOf(cat,lang){return cat==='maths'?monTotal('maths'):cat==='orthographe'?orthLevels(lang):cat==='lecture'?(window.LECT?LECT.levels(lang):1):cat==='geo'?geoLevels().length:Math.max(0,...sQs(QCM_CATS.includes(cat)?cat:'science').map(q=>+q.lvl||0))+1}
+// At least 8 questions (Glums' rule of 23/12): a short range starts lower, or asks two questions on some levels.
 // PAR-23: the time of the school year moves the first probe within the class: start, 40 % in (middle), 75 % in (end)
 function trialProbes(cat,lang){const M=levelsOf(cat,lang),g=store.get('devoirs.grade','CP')||'CP',G=cat==='orthographe'&&isHan(lang)?{CP:0,CE1:5,CE2:12}:GRADE_START[cat]||{CP:0},s0=G[g]||0,
-  nx=g==='CP'?G.CE1:g==='CE1'?G.CE2:M-1,s=nx==null?s0:Math.round(s0+(nx-s0)*({milieu:.4,fin:.75}[store.get('devoirs.period','')]||0)),top=TRIAL_TOP&&G[TRIAL_TOP]!=null?G[TRIAL_TOP]-1:M-1,lo=Math.max(0,s-3),hi=Math.max(lo,Math.min(M-1,top,(nx==null?M-1:nx)+2)),N=Math.min(cat==='orthographe'&&isHan(lang)?7:10,hi-lo+1),out=[];
- for(let k=0;k<N;k++){const L=N<2?lo:Math.round(lo+(hi-lo)*k/(N-1));if(!out.includes(L))out.push(L)}return out}
+  nx=g==='CP'?G.CE1:g==='CE1'?G.CE2:M-1,s=nx==null?s0:Math.round(s0+(nx-s0)*({milieu:.4,fin:.75}[store.get('devoirs.period','')]||0)),top=TRIAL_TOP&&G[TRIAL_TOP]!=null?G[TRIAL_TOP]-1:M-1,e=classTop(cat,lang),hi=Math.max(0,Math.min(M-1,top,e<Infinity?e:nx==null?M-1:nx-1)),lo=Math.max(0,Math.min(s-3,hi-7)),N=Math.min(cat==='orthographe'&&isHan(lang)?8:10,Math.max(8,hi-lo+1)),out=[];
+ for(let k=0;k<N;k++)out.push(Math.round(lo+(hi-lo)*k/(N-1)));return out}
+// PAR-37 (Glums 23/12): every answer counts and every question is of the child's class. She starts at the level that
+// explains the whole fight best: the one with the most right answers up to it, a miss weighing a little more (4 against
+// 3), so that she starts too low rather than too high. Two early misses no longer put her at 0 when all the rest is
+// right, and one right answer in two, here and there, no longer sends her to the top.
+function trialPlace(levels,log){let s=0,m=0,L=0;levels.forEach((l,k)=>{if(k>=log.length)return;s+=log[k]?3:-4;if(s>m){m=s;L=l}});return L}
 // one question per probe level, the newest thing of that level
 function trialQs(cat,lang,levels){if(cat==='lecture')return LECT.trialQs(lang,levels);const seen=new Set(),out=[],lv=[];const add=(q,L)=>{if(!q||seen.has(qKey(q)))return false;seen.add(qKey(q));out.push(q);lv.push(L);return true};
  levels.forEach((L,k)=>{for(let g=0;g<30;g++){let q=null;
@@ -249,9 +255,7 @@ function trialIntro(cat,lang){arenaStop();battle=null;header(CATS[cat].name,'#')
 // 4.104 (backlog PAR-01, defects seen on the first-launch board): no level number (« niveau 23 ») and no table of the
 // mistakes at the end of the trial fight, it only places her; after the present, ONE button (wear it, or fight).
 function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();const {cat,lang}=T;
- // the last level answered right before two misses in a row
- let best=-1,miss=0;for(let k=0;k<T.levels.length&&k<T.log.length;k++){if(T.log[k]){best=T.levels[k];miss=0}else if(++miss>=2)break}
- ftueFirstFightDone();const L=Math.min(Math.max(0,best),stopTop(cat,lang)),w0=wins(cat),b0=lgBonusLevel(); // JEU-60: never past the last monster of her class
+ ftueFirstFightDone();const L=Math.min(trialPlace(T.levels,T.log),stopTop(cat,lang)),w0=wins(cat),b0=lgBonusLevel(); // JEU-60: never past the last monster of her class
  store.set(lvlKey(cat,lang),L);store.set(placeKey(cat,lang),{L,d:today()});track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});
  const v=wins(cat);earlyMini(cat,v);
  // CON-73: the first fight in a second language of Orthographe gives no second first present, but the bonus once every
