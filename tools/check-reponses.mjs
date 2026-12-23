@@ -137,20 +137,23 @@ let job = 0; const mine = () => job++ % part[1] === part[0] - 1;
 if (!only || only === 'lecture') for (const lang of ['fr-FR', 'en-GB', 'zh-CN']) {
   const ids = await p.evaluate(lang => LECT.exIds(lang), lang);
   if (!ids.length) bad.push(`Lecture ${lang} : la liste des exercices est vide`);
-  await set({ ['devoirs.lvl.lecture.' + lang]: 20 });
+  // JEU-60: the questions stop at the end of the child's class; a CE2 child plays these levels
+  await set({ ['devoirs.lvl.lecture.' + lang]: 20, 'devoirs.grade': 'CE2' });
   for (const id of ids) {
     if (!mine()) continue;
     await set({ [`devoirs.lect.${lang}.${id}`]: 12 });
     await open('#lecture/exercice/' + encodeURIComponent(lang + '|' + id), `Lecture ${lang} « ${id} »`); await play(`Lecture ${lang} « ${id} »`); played.push(`lecture ${lang} ${id}`);
   }
+  // the English and Chinese Lecture end before level 20 (JEU-60: no Test past the end of the last class)
+  if (lang !== 'fr-FR') await set({ ['devoirs.lvl.lecture.' + lang]: 3, 'devoirs.grade': 'CE2' });
   if (mine()) { await fight('#lecture/test/' + lang, `Test de Lecture ${lang}`); played.push(`test lecture ${lang}`); }
 }
 // Maths: every theme the page knows, then Tests at a few levels
 if (!only || only === 'maths') {
   const ex = (await p.evaluate(() => exList().map(e => e.id))).filter((_, i) => i % part[1] === part[0] - 1);
-  await set({ 'devoirs.lvl.maths': 30 });
+  await set({ 'devoirs.lvl.maths': 30, 'devoirs.grade': 'CE2' });
   for (const id of ex) { await open('#maths/exercice/' + id, `Maths « ${id} »`); await play(`Maths « ${id} »`); played.push('maths ' + id); }
-  if (part[0] === 1) for (const L of [0, 11, 23, 40]) { await set({ 'devoirs.lvl.maths': L }); await fight('#maths/test', `Test de maths niveau ${L}`); played.push('test maths ' + L); }
+  if (part[0] === 1) for (const L of [0, 11, 23, 40]) { await set({ 'devoirs.lvl.maths': L, 'devoirs.grade': 'CE2' }); await fight('#maths/test', `Test de maths niveau ${L}`); played.push('test maths ' + L); }
 }
 // a Test in each other subject of the content
 if (!only || only === 'tests') {
