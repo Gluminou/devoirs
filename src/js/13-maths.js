@@ -643,10 +643,10 @@ function buildTest(L){const ex=exList().filter(e=>firstLevel(e.type)<=L);if(!ex.
 const dailyKey=d=>'devoirs.daily.'+d;
 
 // Maths exercise level of a theme: a step of MSTEPS (at least the step the Tests have reached).
-function mStep(t){const st=MSTEPS[t]||[[0,10]],L=cL('maths',level('maths'));let fromTests=0;st.forEach(([l],j)=>{if(l<=L)fromTests=j});return exStep('maths',t,fromTests,st.length-1)}
+function mStep(t){const st=MSTEPS[t]||[[0,10]],L=cL('maths',level('maths'));let fromTests=0;st.forEach(([l],j)=>{if(l<=L)fromTests=j});return exStep('maths',t,fromTests,exLast('maths',t))}
 const mStepMax=(t,j)=>(MSTEPS[t]||[[0,10]])[j][1];
 // 4.42 (Glums): only the themes her Tests have opened; the ones opened by the last victory say « Nouveau ! ».
-function mathsThemes(){const L=cL('maths',level('maths'));return exercisePage('maths',exList().filter(e=>firstLevel(e.type)<=L).map(e=>{const j=mStep(e.type),n=(MSTEPS[e.type]||[1]).length;return{id:e.id,icon:MICON[e.type]||'➕',title:e.title,j,n,m:exMastered('maths',e.type,n-1),nw:L>0&&firstLevel(e.type)===L}}),'#maths/exercice/')}
+function mathsThemes(){const L=cL('maths',level('maths'));return exercisePage('maths',exList().filter(e=>firstLevel(e.type)<=L).map(e=>{const j=mStep(e.type),n=exLast('maths',e.type)+1;return{id:e.id,icon:MICON[e.type]||'➕',title:e.title,j,n,m:exMastered('maths',e.type,n-1),nw:L>0&&firstLevel(e.type)===L}}),'#maths/exercice/')}
 function mathsThemesOld(){header('Maths : exercice','#maths');const ex=exList();
  view().innerHTML=`<p class="sect">Choisis un thème</p><div class="list">${ex.map(e=>{const j=mStep(e.type),n=(MSTEPS[e.type]||[1]).length,lt=lvlText(e.type,mStepMax(e.type,j));
    return `<button class="item ex" data-id="${esc(e.id)}" title="${esc(lt||'')}"><span class="ic">${MICON[e.type]||'➕'}</span><span class="tx"><b>${esc(e.title)}</b><small>${n>1?`Niveau ${j+1} sur ${n}`:'Niveau unique'}</small></span></button>`}).join('')}</div>
@@ -663,14 +663,16 @@ function maths(b,c){
  const N=(C.maths||{}).count||10,qs=[],seen=new Set();let guard=0;
  const step=mStep(E.type),m=mStepMax(E.type,step);E=Object.assign({},E,{step});
  while(qs.length<N&&guard++<500){const q=make({t:E.type,m,lo:stepFloor(E.type,step,cL('maths',level('maths'))),s:Math.floor(Math.random()*1e9)});if(seen.has(q.k))continue;seen.add(q.k);qs.push(q)}
- runMaths(E,qs,false)}
+ // CON-77: few different sums (the first doubles, the first coins): completed with the other themes opened by the Tests
+ const L=cL('maths',level('maths')),others=exList().filter(e=>e.type!==E.type&&firstLevel(e.type)<=L);
+ runMaths(E,exFill(qs,()=>{const e=others.length?pick(others):null,q=e?make(spec(e)):null;if(q)q.other=1;return q}),false)}
 
 // test: the answers count (results, levels, mistakes to see again); otherwise it is practice.
 function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.length)}
  let i=0,typed='',ok=0,locked=false,unwire=null,secs=0;const res=[],day=today();leave=()=>{if(unwire)unwire()};tickStart();
  const R=test?runOpen(run,'maths','',qs.map(runSpec)):null;if(R&&run){i=run.i;ok=run.ok;secs=run.secs||0;[...run.res].forEach((c,j)=>res[j]=c==='1')}
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
- const head=q=>`${dots()}${q.cat&&test?`<div class="qcat">${q.icon} ${esc(q.cat)}</div>`:''}${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}`;
+ const head=q=>`${dots()}${q.cat&&(test||q.other)?`<div class="qcat">${q.icon} ${esc(q.cat)}</div>`:''}${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}`;
  const draw=()=>{if(unwire)unwire();unwire=null;typed='';locked=false;const q=qs[i];
   window.__mathQ=q;window.__mathAnswer=q.a;
   if(q.money)return drawMoney(q);
@@ -746,7 +748,7 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
    const rows=types.map(t=>{const e=ex.find(x=>x.type===t),js=done.map((q,j)=>q.type===t?j:-1).filter(j=>j>=0),good=js.filter(j=>res[j]).length;
     return `<tr class="${good===js.length?'ok':'no'}"><td>${MICON[t]||''} ${esc(e?e.title:t)}</td><td>${good} / ${js.length}</td></tr>`}).join('');
    return battleEnd(ok,n,()=>mathsTestIntro(),'#maths',`<table class="recap wide"><thead><tr><th>${tt('Thème')}</th><th>${tt('Juste')}</th></tr></thead><tbody>${rows}</tbody></table>`)}
-  const last=(MSTEPS[E.type]||[1]).length-1,msg=exResult('maths',E.type,ok,qs.length,E.step||0,last,j=>lvlText(E.type,mStepMax(E.type,j))||tt('niveau {n}',{n:j+1}));
+  const last=exLast('maths',E.type),msg=exResult('maths',E.type,ok,qs.length,E.step||0,last,j=>lvlText(E.type,mStepMax(E.type,j))||tt('niveau {n}',{n:j+1}));
   endCard(ok,qs.length,'maths',E.id,()=>maths('exercice',E.id),'#maths/exercice',msg)}
  if(R&&run&&(i>=qs.length||battle.dead))finish();else draw()}
 

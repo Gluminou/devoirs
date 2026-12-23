@@ -69,14 +69,14 @@ function orthographe(b,c){const cat='orthographe',ls=catLangs(cat);
   view().innerHTML=`<p class="sect">${tt('Choisis ta langue de combat')}</p><div class="list">${ls.map(l=>{const n=level(cat,l);
    return `<button class="item ex fight" data-go="#${cat}/test/${l}"><span class="mini">${monsterSVG(n,cat,l)}</span><span class="tx"><b>${langRow(cat,l)}</b><small>${classDone(cat,l)?'🎓 '+tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):tt('Niveau {L} : {name}',{L:n,name:esc(monsterName(n,cat,l))})}${runGet(cat,l)?' · ⚔️ '+tt('combat à finir'):cdOf(cat,l)?' · 😴 '+tt('fait la sieste'):''}</small></span></button>`}).join('')}</div>${lgBonusLine()}`;
   return view().querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go))}
- if(b==='exercice'){if(c&&sThemes(cat).some(t=>t.id===c))return orthExercise(c);return orthMenu(c&&ls.includes(c)?c:'')}
+ if(b==='exercice'){if(c&&sThemes(cat).some(t=>t.id===c)){if(exOpen(cat,c))return orthExercise(c);c=orthLang(c)}return orthMenu(c&&ls.includes(c)?c:'')}
  catHome(cat)}
 function orthTest(lang){const cat='orthographe',ls=catLangs(cat),L=level(cat,lang);store.set('devoirs-local.orthlang',lang);header(QCM[cat].title(),ls.length<2?'#'+cat:'#'+cat+'/test');
  return testIntro(cat,lang,L,()=>runChoice({id:'test',title:'Test'},buildOrthTest(cL(cat,L,lang),lang),true,{cat,lang}),`<p class="heard">${langRow(cat,lang)}</p>${isHan(lang)?voiceWarning(lang):''}${lgBonusLine()}`,
   r=>{const qs=runQs(r,sp=>makeSci(sp,cat));if(!qs){runClear(cat,lang);return orthTest(lang)}runChoice({id:'test',title:'Test'},qs,true,{cat,lang},r)})}
 // the exercises of one language, a chip per language on top (like the Lecture)
 function orthMenu(want){const cat='orthographe',ls=catLangs(cat),K='devoirs-local.orthlang';let lang=want||store.get(K,ls[0]);if(!ls.includes(lang))lang=ls[0];store.set(K,lang);
- exercisePage(cat,sThemes(cat,lang).map(t=>({id:t.id,icon:t.icon,title:t.title,j:sStep(t.id,cat),n:sLevels(t.id,cat).length,m:exMastered(cat,t.id,sLevels(t.id,cat).length-1)})),'#'+cat+'/exercice/');
+ exercisePage(cat,exItems(cat,lang),'#'+cat+'/exercice/');
  if(ls.length<2)return;const d=document.createElement('div');d.className='chips orthlangs';
  d.innerHTML=ls.map(l=>`<button class="chip" data-lang="${l}" aria-pressed="${l===lang}">${langRow(cat,l)}${cdOf(cat,l)?' 😴':''}</button>`).join('');
  const v=view(),r=v.querySelector('.exrule');v.insertBefore(d,r?r.nextSibling:v.firstChild);icoify(d);

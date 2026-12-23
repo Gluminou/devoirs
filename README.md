@@ -100,6 +100,8 @@ NODE_USE_ENV_PROXY=1 CHROME=/usr/bin/google-chrome node tools/voix.mjs ../devoir
 
 The Google key (Cloud Text-to-Speech API only) is a network secret of Claude's environment for `texttospeech.googleapis.com`; elsewhere set `GOOGLE_TTS_KEY`. `--dry` only counts. `node tools/check-sans-voix.mjs` (every release, and its code part in CI) plays the app itself in French and English and fails on a sentence without a clip, or on a new call to `speak()` it does not know. `tools/voix-debut.mjs` cuts the faint breath before the first word (SON-18; every new clip goes through it). After a merge, `node tools/voix-index.mjs` rebuilds `voix/index.json` from the files present. The free quota allows about 220 clips a minute, the script waits when Google asks.
 
+Every exercise of the CP has at least 8 questions (CON-77, Glums' rule): `node tools/check-series.mjs` opens each one at every level, in the three languages, and stops a release below 8. A short theme is completed by `exFill` (07-exercices-et-sieste.js) with questions already opened in the same subject.
+
 ## Sending homework from the app
 
 "📷 Envoyer des devoirs (parents)" on the home screen uploads photos or screenshots (shrunk to 2000 px JPEG), plus an optional note, into `inbox/` of **Gluminou/devoirs-data**, using the device's sync key (it needs Read and write). Then tell Claude "traite les devoirs".

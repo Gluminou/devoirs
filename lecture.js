@@ -1482,6 +1482,14 @@ function migrate(){if(moved)return;moved=true;
  for(const pk of Object.values(PACKS))for(const e of EX){const o=store.get(oldKey(pk,e.id),null);if(o!=null&&store.get(lvKey(pk,e.id),null)==null)store.set(lvKey(pk,e.id),+o)}}
 const stepFor=(pk,id)=>{migrate();const f=firstStep(pk,id),L=lastOf(pk),v=+store.get(lvKey(pk,id),f);return Math.max(f,Math.min(L,isFinite(v)?Math.floor(v):f))};
 const mastered=(pk,id)=>+store.get(lvKey(pk,id),-1)>lastOf(pk);
+// CON-77 (Glums 23/12): an exercise shows once the Tests have reached its first step (one begun before this rule stays),
+const lTest=pk=>Math.min(level('lecture',pk.code),lastOf(pk));
+const lOpen=(pk,id)=>firstStep(pk,id)<=lTest(pk)||store.get(lvKey(pk,id),null)!=null||cdPending('lecture',pk.code+'|'+id);
+// and never has fewer than EX_MIN questions: it is completed with the other exercises the Tests have opened, short ones only
+function lSeries(pk,id,k){const own=build(pk,id,k).map(q=>Object.assign(q,{id}));if(!own.length||own.length>=EX_MIN)return own;
+ const L=lTest(pk),lists=shuffle(exOf(pk).filter(e=>e.id!==id&&e.id!=='texte'&&firstStep(pk,e.id)<=L)).map(e=>build(pk,e.id,L).map(q=>Object.assign(q,{id:e.id})));
+ for(let r=0;r<EX_N&&own.length<EX_N;r++)lists.forEach(l=>{if(l[r]&&own.length<EX_N)own.push(l[r])});
+ return own}
 
 /* The sentences with a picture are a fixed bank (12 a step, drawn once with a fixed seed), so each one can have its
    recorded voice for the correction (tools/voix.mjs, LECT.sayAll): every animal on every thing would be thousands. */
@@ -1589,7 +1597,7 @@ const langName=l=>(typeof LANGS!=='undefined'&&LANGS[l])?`${LANGS[l].flag} ${esc
 // The exercises of one language, in the page every subject has (sleeping monster first, mastered ones below), with a
 // chip per language on top (😴 where a monster of that language sleeps).
 function menu(){css();migrate();const pk=P(),L=langs(),lang=pk.code;
- exercisePage('lecture',exOf(pk).map(e=>{const f=firstStep(pk,e.id),k=stepFor(pk,e.id);
+ exercisePage('lecture',exOf(pk).filter(e=>lOpen(pk,e.id)).map(e=>{const f=firstStep(pk,e.id),k=stepFor(pk,e.id);
   return{id:lang+'|'+e.id,icon:e.icon,title:e.title(),j:k-f,n:lastOf(pk)-f+1,m:mastered(pk,e.id)}}),'#lecture/exercice/');
  const v=view();
  if(L.length>1){const d=document.createElement('div');d.className='llangs';
@@ -1707,7 +1715,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
 // An exercise: 10 questions of one kind at her level of that exercise, in the language chosen on the page.
 function run(id){const pk=P(),E=exOf(pk).find(e=>e.id===id);if(!E)return menu();
  const k=stepFor(pk,id),L=lastOf(pk);header(E.title(),'#lecture/exercice');
- play(pk,build(pk,id,k).map(q=>Object.assign(q,{id})),k,{done(ok,n,ms){const good=ok/n>=.8,cur=+store.get(lvKey(pk,id),-1);let msg;
+ play(pk,lSeries(pk,id,k),k,{done(ok,n,ms){const good=ok/n>=.8,cur=+store.get(lvKey(pk,id),-1);let msg;
   if(good&&k<L){store.set(lvKey(pk,id),k+1);msg=`<p class="lvlmove up">🚀 ${tt('Niveau supérieur ! Prochain exercice : {step}',{step:esc(stepName(pk,k+1))})}</p>`}
   else if(good){if(!(cur>L))store.set(lvKey(pk,id),L+1);msg=`<p class="lvlmove up">🏆 ${tt('Exercice maîtrisé : tu as lu tout ce qui est prévu jusqu\'ici !')}</p>`}
   else msg=lvlAim(n,k>=L,cur>L);
@@ -1885,7 +1893,7 @@ const pinyinOf=x=>x.wp;
 // CON-42: a character with several readings (朝 zhāo/cháo) said alone after its word can come out in the wrong one
 // (« 朝霞的朝 » read « … de cháo »); tools/voix.mjs gives Chirp the reading in numbered pinyin (zhao1, ü written v)
 const zhPron=()=>Object.fromEntries(HZ.filter(x=>x.alt.length).map(x=>[hzSay(x),[x.c,pyBare(x.p).replace('ü','v')+(pyTone(x.p)||5)]]));
-window.LECT={zhPron,consignes:()=>EX.map(e=>e.say()),sndKey,pic:e=>LW.has(lwKey(e))?pe(e):null,route,sayAll,phraseBank,PACKS,graphemes,frSentences,build,firstStep,langs,levels,trialQs,playTrial,testQs,makeQ,MON,
+window.LECT={series:(l,id,k)=>lSeries(PACKS[l],id,k),zhPron,consignes:()=>EX.map(e=>e.say()),sndKey,pic:e=>LW.has(lwKey(e))?pe(e):null,route,sayAll,phraseBank,PACKS,graphemes,frSentences,build,firstStep,langs,levels,trialQs,playTrial,testQs,makeQ,MON,
  lastOf:l=>PACKS[l]?lastOf(PACKS[l]):0,exLabel:(l,id)=>{const e=EX.find(x=>x.id===id);return e?[e.icon,e.title()+(langs().length>1&&LANGS[l]?' '+LANGS[l].flag:'')]:['📖',id]},
  has:(l,id)=>!!PACKS[l]&&exOf(PACKS[l]).some(e=>e.id===id),exIds:l=>PACKS[l]?exOf(PACKS[l]).map(e=>e.id):[]};
 })();
