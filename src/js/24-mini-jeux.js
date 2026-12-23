@@ -69,7 +69,9 @@ function miniEnd(id,score,again,line,won){const best=miniBest(id),rec=score>best
  const main=nextOk?`<button class="btn main big" id="mnext">${tt('Niveau {n}',{n:lv+1})} ➜</button><button class="btn big" id="mgo">${tt('Rejouer')}</button>`:
   nextWait?`<button class="btn main big" id="mfight">${tt('Aller combattre')}</button><button class="btn big" id="mgo">${tt('Rejouer')}</button>`:
   `<button class="btn main big" id="mgo">${tt('Rejouer')}</button>`;
- view().innerHTML=`<div class="party end win"><div class="bigstar">${rec?'🏆':'🎉'}</div><h2 class="endtitle">${rec?tt('Nouveau record !'):tt('Bravo !')}</h2>
+ // ART-18 (Glums 23/12, « La DA n'est pas suivie sur cet ecran »): Gribouille, as at the end of an exercise; « Bravo ! » only when
+ // the goal of the level is reached, « Bien essayé ! » otherwise
+ view().innerHTML=`<div class="party end win"><div class="bigstar"><img class="bigguide" src="${GUIDE.img(rec||won?'cheer':'wave')}" alt=""></div><h2 class="endtitle">${rec?tt('Nouveau record !'):won?tt('Bravo !'):tt('Bien essayé !')}</h2>
   <div class="score">${esc(line)}</div>${lvMsg}${!rec&&best?`<p class="next">${tt('Ton record : {n}',{n:best})}</p>`:''}
   <div class="row">${main}<button class="btn big" id="mback">${tt('Mes mini-jeux')}</button></div></div>`;
  if(rec)setTimeout(endParty,300);$('mgo').onclick=()=>{miniPick[id]=lv;again()};$('mback').onclick=()=>go('#minijeux');
@@ -208,7 +210,7 @@ const MINI_VIV=[['🐶','🐱','🐟','🐦','🐝','🐸','🌳','🌷','🍄',
 function miniVivant(cat){const say=tt('Vivant ou pas vivant ? Range chaque dessin !'),P=MINI_LV.vivant(miniLv('vivant'));let score=0,n=0,live=true,cur=null,away=0;
  const deck=shuffle([...MINI_VIV[0].map(e=>[e,1]),...MINI_VIV[1].map(e=>[e,0])]);
  view().innerHTML=`<div class="minigame vivant">${miniGuide(say)}${miniLevels('vivant')}<div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div>
-  <div class="vivcard" id="vcard"></div><div class="vivbtns"><button class="btn big viv1" data-v="1">🌱 ${tt('Vivant')}</button><button class="btn big viv0" data-v="0">🪨 ${tt('Pas vivant')}</button></div></div>`;
+  <div class="vivcard" id="vcard"></div><div class="vivbtns"><button class="btn big viv1" data-v="1">🌳 ${tt('Vivant')}</button><button class="btn big viv0" data-v="0">🪨 ${tt('Pas vivant')}</button></div></div>`;
  speak(say,UI_VOICE,.9);
  const next=()=>{if(!live)return;cur=deck[n++%deck.length];const c=$('vcard');c.className='vivcard';c.innerHTML=miniLw(cur[0]);
   clearTimeout(away);if(P.auto){const me=cur;away=setTimeout(()=>{if(live&&cur===me){cur=null;sfx('tick');next()}},P.auto)}};

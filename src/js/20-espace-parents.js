@@ -229,8 +229,8 @@ function weekDigest(cats,from,T){
   :`<p>${enough.length?tt('Rien à signaler : tout ce qui a été travaillé cette semaine dépasse 70 % de réussite.'):tt('Pas encore assez de réponses cette semaine pour le dire.')}</p>`;
  return `<div class="pdig">
   <div><p class="psub">🎓 ${tt('Appris cette semaine')}</p>${learned.length?`<ul>${learned.join('')}</ul>`:`<p>${tt('Pas de monstre battu cette semaine.')}</p>`}</div>
-  <div><p class="psub">💪 ${tt('Le plus travaillé')}</p>${most.length?`<ul>${most.map(t=>`<li>${line(t)}</li>`).join('')}</ul>`:`<p>${tt('Rien cette semaine.')}</p>`}</div>
-  <div class="pdw${low?' low':''}"><p class="psub">🎯 ${tt('Point à travailler')}</p>${work}</div></div>`}
+  <div><p class="psub">🏋️ ${tt('Le plus travaillé')}</p>${most.length?`<ul>${most.map(t=>`<li>${line(t)}</li>`).join('')}</ul>`:`<p>${tt('Rien cette semaine.')}</p>`}</div>
+  <div class="pdw${low?' low':''}"><p class="psub">🚩 ${tt('Point à travailler')}</p>${work}</div></div>`}
 
 // CON-74: « Sa classe », the parents open the next class here (the questions then go on into it)
 function classSetting(){const g=gradeNow(),G=[['CP',tt('CP')],['CE1',tt('CE1')],['CE2',tt('CE2')]];

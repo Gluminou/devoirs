@@ -27,8 +27,8 @@ await ctx.addInitScript(s => { if (sessionStorage.getItem('inv.seme')) return; s
 const page = await ctx.newPage();
 await page.goto(base); await page.waitForTimeout(1200);
 await page.evaluate(() => { document.querySelectorAll('.as-lock').forEach(x => x.remove()); document.documentElement.classList.remove('as-locked'); const f = document.getElementById('ftue'); if (f) f.remove(); document.body.classList.remove('in-ftue'); });
-const CATS = ['maths', 'dictee', 'geo', 'science', 'lecture', 'histoire'];
-const steps = ['#', '#perso', '#garde-robe', '#familiers', '#themes', '#bestiaire', '#album', '#diplomes', '#minijeux'];
+const CATS = ['maths', 'geo', 'science', 'lecture', 'orthographe', 'histoire'];
+const steps = ['#', '#perso', '#garderobe', '#familiers', '#themes', '#bestiaire', '#album', '#diplomes', '#minijeux'];
 for (const c of CATS) steps.push('#' + c, '#' + c + '/exercice', { first: c }, '#' + c + '/test');
 steps.push({ js: "endCard(9,10,'maths','x',()=>{},'#maths')", nom: 'fin d’exercice réussi' }, { js: "endCard(3,10,'maths','x',()=>{},'#maths')", nom: 'fin d’exercice à retravailler' });
 const items = new Map(); let n = 0;

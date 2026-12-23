@@ -79,6 +79,11 @@ jobs:
       - name: Les mini-jeux s'ouvrent
         run: node tools/check-minijeux.mjs
 
+      # Aucun emoji à l'écran (Glums, 23 décembre 2026, ART-19) : chaque emoji écrit dans le code a son dessin, ou attend
+      # le sien dans tools/emojis-sans-dessin.json, et aucun écran (jeu et Espace parents) n'en montre d'autre.
+      - name: Aucun emoji ne reste à l'écran
+        run: node tools/check-emojis.mjs
+
       # Un thème joue sur l'arrière-plan (Glums, 19 décembre 2026, pour tous les thèmes, actuels et futurs) :
       # sur téléphone, iPad et ordinateur, le bandeau et le sol restent petits, derrière la page, jamais étirés.
       - name: Les thèmes restent en arrière-plan

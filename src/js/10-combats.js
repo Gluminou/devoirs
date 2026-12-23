@@ -59,7 +59,7 @@ function classEndSay(){return tt('Bravo ! Tu as battu tous les monstres de ta cl
 function classEnd(cat,lang){const t=classEndSay(),m=MINI[cat]&&miniHave(cat)?MINI[cat]:null,n=level(cat,lang);
  view().innerHTML=`<div class="fcard classend"><h2>🎓 ${tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())})}${lang&&LANGS[lang]?' '+LANGS[lang].flag:''}</h2>
   <p>${pl(n,tt('{n} monstre battu',{n}),tt('{n} monstres battus',{n}))}</p>${guideHTML(t,'cheer')}
-  <div class="row"><button class="btn main big" id="cex">🏋️ ${tt('Exercice')}</button>${m?`<button class="btn big" id="cmini">${m.icon} ${esc(m.name())}</button>`:''}</div></div>`;
+  <div class="row"><button class="btn main big" id="cex">🏋️ ${tt('Exercice')}</button>${m?`<button class="btn big" id="cmini">${miniArt(cat)} ${esc(m.name())}</button>`:''}</div></div>`;
  guideWire(view());setTimeout(()=>{if($('cex'))gSpeak(t)},G_IN);track('fin_classe',{c:cat,l:lang||'',n});
  $('cex').onclick=()=>go('#'+cat+'/exercice');if($('cmini'))$('cmini').onclick=()=>go('#minijeux/'+m.id)}
 // The Test page while a fight is unfinished: only "resume", with the monster's life where she left it.

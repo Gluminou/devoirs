@@ -2726,6 +2726,7 @@ window.PINYIN={
 "给家长看的":"gěi jiā zhǎng kàn de",
 "给数排序":"gěi shù pái xù",
 "给每幅图分类":"gěi měi fú tú fēn lèi",
+"继续加油":"jì xù jiā yóu",
 "继续战斗":"jì xù zhàn dòu",
 "继续读书吧":"jì xù dú shū ba",
 "维也纳":"wéi yě nà",

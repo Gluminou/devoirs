@@ -662,6 +662,9 @@ body.sbx .ftip{bottom:calc(env(safe-area-inset-bottom) + 66px)}
    drawings that already have it (theme icons art/theme, monsters art/mon) get no second one, only the soft shadow. */
 .ico:has(image[href*="theme/"]),.ico:has(image[href*="mon/"]),.stk svg:has(image[href*="theme/"]),.stk svg:has(image[href*="mon/"]){filter:drop-shadow(0 .05em .07em rgba(0,0,0,.3))}
 .ic .ico{width:1em;height:1em;vertical-align:middle}
+/* ART-19: an emoji drawn outside the icons (questions, big pictures, small lines): the size of the emoji it replaces, no filter */
+.emi{display:inline-block;width:1.15em;height:1.15em;object-fit:contain;vertical-align:-.22em;flex:none}.emi.brown{filter:hue-rotate(-75deg) saturate(1.3)}
+.tr .emi{width:.8em;height:.8em;vertical-align:-.05em}.btn .mart{display:inline-grid;width:1.7em;height:1.7em;vertical-align:middle}
 .tile .ic{font-size:50px}.sub .ic,.item .ic{display:grid;place-items:center}
 .btn .ico{width:1.3em;height:1.3em;margin-right:.15em}
 .qcat .ico,.again .ico{width:1.3em;height:1.3em}
@@ -1371,8 +1374,8 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .pdig .psub{margin:0 0 4px}.pdig p{margin:0}.pdig ul{margin:0;padding-left:18px}.pdig li{margin:2px 0}.pdig small{color:var(--muted)}
 .pdig .pdw.low{box-shadow:inset 0 0 0 2px var(--bad)}.pdig .btn{margin-top:6px;font-size:14px;padding:6px 12px}
 /* PAR-05: the session timer (Réglages) and the pause screen */
-.pseance{justify-content:space-between}.pseance>span{flex:1 1 220px;font-weight:800}.pseance small{display:block;font-weight:400;color:var(--muted);margin-top:2px}
-.pseance select{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--paper);color:var(--ink)}
+.pseance,.pclass{justify-content:space-between}.pseance>span,.pclass>span{flex:1 1 220px;font-weight:800}.pseance small,.pclass small{display:block;font-weight:400;color:var(--muted);margin-top:2px}
+.pseance select,.pclass select{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--paper);color:var(--ink)}
 .fcard.seance{margin:40px auto auto;align-items:center;text-align:center}.seance #seplus{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:8px}
 .seance #seplus small{font-weight:400;font-size:13px;opacity:.75}
 /* PAR-02: several children */
@@ -2245,7 +2248,7 @@ function fixCard(cat){const fb=$('fb'),c=fb&&fb.querySelector('.corr'),nx=$('nx'
  const scroll=el=>{const g=document.createElement('div');g.style.cssText='position:absolute;height:var(--ground-h)';document.body.appendChild(g);const gh=g.offsetHeight;g.remove();
   const w=document.querySelector('.wrap');if(w)w.style.paddingBottom=(gh+40)+'px';const lim=innerHeight-gh-12,r=el.getBoundingClientRect();if(r.bottom>lim)scrollBy(0,r.bottom-lim);else if(r.top<0)el.scrollIntoView({block:'nearest'})};
  if(!c||!nx){if(fb)fb.scrollIntoView({block:'nearest',behavior:'smooth'});return}
- const h=s=>{const e=c.querySelector(s);return e?e.innerHTML:''};let ld=tt('La bonne réponse :'),bg='',wh=h('.why').replace('💡','').trim();
+ const h=s=>{const e=c.querySelector(s);return e?e.innerHTML:''};let ld=tt('La bonne réponse :'),bg='',wh=h('.why').replace(/^\s*(<img[^>]*1f4a1[^>]*>|💡)/,'').trim();
  if(cat==='dictee'){const k=c.querySelector('.calc');ld=k?k.innerHTML+' :':ld;bg=h('.model').replace(/<span class="pyn">.*?<\/span>/,'');const p=c.querySelector('.pyn');if(p)wh=esc(p.textContent)}
  else if(cat==='maths')bg=h('.calc');
  else if(cat==='lecture')bg=h('.lfix');
@@ -3503,7 +3506,7 @@ const ICO={
  hk:`<rect x="4" y="10" width="40" height="28" rx="5" fill="#DC2626" ${IO}/>${[0,72,144,216,288].map(a=>`<ellipse cx="${24+5*Math.cos((a-90)*Math.PI/180)}" cy="${24+5*Math.sin((a-90)*Math.PI/180)}" rx="2.6" ry="5" fill="#fff" transform="rotate(${a} ${24+5*Math.cos((a-90)*Math.PI/180)} ${24+5*Math.sin((a-90)*Math.PI/180)})"/>`).join('')}`};
 const EMOI={'🪄':'maths','🔢':'dictee','➕':'plus','🌍':'geo','🔬':'science','✏️':'flash','📖':'lecture','🏰':'histoire','✍️':'orthographe','🔍':'grammaire','🏋️':'exo','⚔️':'test','👗':'outfit','👾':'monster','👨‍👩‍👧':'parents','📊':'chart','⚙️':'gear','📷':'camera','🔊':'speaker','🔁':'again','🚀':'rocket','🏆':'trophy','⭐':'star','🐾':'paw','🎨':'palette','🎤':'mic',
  '✖️':'mult','🕒':'clock','⏳':'hourglass','🍰':'half','💯':'hundred','❓':'question','📏':'ruler','🦘':'hop','🧾':'receipt','🔷':'shapes','➖':'minus','🔟':'ten','🍎':'apple','⚖️':'scale','⏩':'next','⏪':'prev','✌️':'double','🧱':'bricks','💶':'euro','🚌':'bus',
- '🗺️':'map','🌊':'ocean','🚩':'flag','📍':'pin','🏛️':'capital','🧭':'compass','🐛':'bug','🫀':'heart','🧊':'ice','🌦️':'weather','🇫🇷':'fr','🇬🇧':'gb','🇨🇳':'cn','🇭🇰':'hk'};
+ '🗺️':'map','🌊':'ocean','🚩':'flag','📍':'pin','🏛️':'capital','🧭':'compass','🐛':'bug','🫀':'heart','🧊':'ice','🌦️':'weather','🇫🇷':'fr','🇬🇧':'gb','🇨🇳':'cn','🇭🇰':'hk','❔':'question'};
 /* ---------- theme icons (Glums: the theme redraws the category, Exercice and Test icons; tiles keep their colour) ---------- */
 const TI=(()=>{const O=IO,st=(x,y,r,c)=>tinyStar(x,y,r,c),
  star5=(cx,cy,r,f)=>{let d='';for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?r*.45:r;d+=(k?'L':'M')+(cx+rr*Math.cos(a)).toFixed(1)+' '+(cy+rr*Math.sin(a)).toFixed(1)}return `<path d="${d}Z" fill="${f}" ${O}/>`},
@@ -3635,18 +3638,68 @@ const ICOSEL='.pdig li,.pdig p,.psum,.sub small,.albtab,.ic,.qcat,.again,.btn,h2
 // ART-15 (Glums: every icon that does not follow the art direction): the filter chips and the small lines of the lists
 // too, and an emoji with no drawn icon becomes the Lecture word drawing of the same emoji when there is one (art/lw)
 const ICOSEL2='.chip,.tx small,.bigpic,.hear';
-const EMOANY=/\p{Extended_Pictographic}\uFE0F?(\u200D\p{Extended_Pictographic}\uFE0F?)*/gu;
+const EMOANY=/\p{RI}\p{RI}|\p{Extended_Pictographic}(\uFE0F|\p{EMod})?(\u200D\p{Extended_Pictographic}\uFE0F?)*/gu;
 // and a few emoji whose drawing exists elsewhere in the app (a familiar, a sticker)
 // ART-15 (Glums OK 22/12 05:33 and 05:38): the 13 emoji with no drawing anywhere, drawn in the app's style (art/ui/e-<code point>)
-const EMOART={'🦣':'pet/histoire-0-1','🎧':'ui/ico-dictee','🧩':'ui/e-1f9e9','🏺':'ui/e-1f3fa','⚡':'ui/e-26a1','↔':'ui/e-2194','🔊':'ui/e-1f50a','🔧':'ui/e-1f527','🖼':'ui/e-1f5bc','🔤':'ui/e-1f524','🔀':'ui/e-1f500','🗂':'ui/e-1f5c2','📝':'ui/e-1f4dd','📅':'ui/e-1f4c5','🌡':'ui/e-1f321'};
-const artPic=m=>{const k=EMOART[m]||EMOART[m.replace(/\uFE0F/g,'')];return newLook()&&k?`<img class="lwi ico" src="art/${k}.webp" alt="" draggable="false">`:null};
+// ART-19 (Glums 23/12): the drawing that stands for every other emoji of the CP. A picture must never show the answer of
+// its question (🏜 is a sun: the cactus is an answer), nor say something else (👔 stays a garment with buttons).
+const EMOART={'🦣':'pet/histoire-0-1','🎧':'ui/ico-dictee','🧩':'ui/e-1f9e9','🏺':'ui/e-1f3fa','⚡':'ui/e-26a1','↔':'ui/e-2194','🔊':'ui/e-1f50a','🔧':'ui/e-1f527','🖼':'ui/e-1f5bc','🔤':'ui/e-1f524','🔀':'ui/e-1f500','🗂':'ui/e-1f5c2','📝':'ui/e-1f4dd','📅':'ui/e-1f4c5','🌡':'ui/e-1f321',
+ '👑':'stk/histoire-10','👔':'lw/1f9e5','🐞':'stk/science-4','🔈':'ui/e-1f50a','🐵':'lw/1f412','🧠':'lw/1f4a1','🍕':'lw/1f967','🥇':'lw/1f3c5','🏁':'lw/1f6a9','👛':'lw/1fa99',
+ '📜':'stk/orthographe-8','✨':'ui/e-26a1','📐':'theme/orthographe-1-maths','🎓':'stk/orthographe-8','🧮':'theme/histoire-1-maths','🕵':'lw/1f50d','💴':'lw/1f4b5','🔎':'lw/1f50d',
+ '🗓':'ui/e-1f4c5','📆':'ui/e-1f4c5','✅':'lw/2714','🔡':'stk/orthographe-2','👯':'lw/1f9d1-200d-1f91d-200d-1f9d1','🧲':'stk/science-8','🎵':'stk/dictee-4','🏮':'stk/lecture-11',
+ '📕':'lw/1f4d6','📄':'ui/e-1f4dd','📃':'ui/e-1f4c5','🍽':'lw/1f374','🔭':'theme/lecture-2-science','🐇':'lw/1f430','🐻‍❄':'theme/geo-2-test','☔':'lw/1f327','☂':'lw/1f462',
+ '🔒':'ui/lock-closed','🪶':'item/lecture-e4','🏀':'lw/1f3be','🥫':'lw/1f50b','🐈':'lw/1f431','🐕':'lw/1f436','💨':'lw/1f32c','🌤':'lw/2600','🍝':'lw/1f35a',
+ '🌻':'i1-maths-tournesol','🧒':'lw/1f466','🫘':'lw/1f331','🕰':'lw/23f0','🌼':'mis/stamp-flower','🤧':'lw/1f443','🏖':'lw/1f3dd','🌃':'lw/1f319','🧶':'lw/1f9f5','💪':'lw/1f3c3',
+ '🗣':'lw/1f444','🕊':'lw/1f426','👴':'lw/1f475','🧓':'lw/1f475','⏱':'lw/23f0','📚':'stk/orthographe-4','📺':'stk/dictee-7','🤝':'lw/1f9d1-200d-1f91d-200d-1f9d1','👣':'lw/1f9b6',
+ '🥐':'lw/1f35e','🌨':'lw/2744','⌛':'stk/maths-12','📸':'stk/dictee-3','🎆':'lw/1f389','🤲':'lw/270b','🔑':'item/lecture-e9','🪷':'lw/1f33f','🐪':'stk/geo-6','🤔':'guide/think',
+ '🌰':'lw/1fad9','🐣':'lw/1f425','🥵':'lw/1f3c3','🕶':'lw/2600','🏘':'lw/1f3e0','👬':'lw/1f9d1-200d-1f91d-200d-1f9d1','🕳':'lw/1f33f','🎇':'lw/1f525','🏗':'lw/1f528','🏚':'lw/1f3e0',
+ '🗝':'item/lecture-e9','🚍':'lw/1f68c','🏡':'lw/1f3e0','🎡':'lw/1f3aa','🚤':'lw/26f5','🧳':'lw/1f392','🌴':'stk/geo-1','🥾':'item/geo-s0','💬':'ui/e-1f4dd','🏜':'lw/2600',
+ '🛠':'lw/1f528','💾':'lw/1f4e6','🎯':'lw/1f6a9','🌟':'lw/2b50','🔠':'ui/e-1f524','🎮':'lw/1fae7','🖨':'stk/orthographe-4','🎙':'lw/1f3a4'};
+// ART-19: the plain shapes, drawn here (no image to load): arrows, coloured discs, triangle, square, grid
+const EMOSVG=(()=>{const O='stroke="#2B1E3F" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"',L='fill="none" stroke="#2B1E3F" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"',
+ disc=(f,h)=>`<circle cx="50" cy="50" r="42" fill="${f}" ${O}/><path d="M26 40Q32 24 48 22" fill="none" stroke="${h}" stroke-width="8" stroke-linecap="round"/>`,
+ clock=d=>`<circle cx="50" cy="50" r="42" fill="#fff" ${O}/><path d="M50 14V20M86 50H80M50 86V80M14 50H20" stroke="#2B1E3F" stroke-width="5" stroke-linecap="round"/><path d="${d}" ${O}/>`;
+ return {'🔵':disc('#2F7FEA','#9CC6FF'),'🟣':disc('#9B51E0','#D9B8FF'),'🟢':disc('#2FB463','#A6EBC0'),'🟡':disc('#FFC93C','#FFF0B3'),'🟠':disc('#FB8B24','#FFD0A1'),
+  '🔺':`<path d="M50 10L93 86H7Z" fill="#E8323C" ${O}/><path d="M50 30L32 62" stroke="#FFA9AC" stroke-width="8" stroke-linecap="round"/>`,
+  '🟦':`<rect x="10" y="10" width="80" height="80" rx="10" fill="#2F7FEA" ${O}/><path d="M25 45V25H45" fill="none" stroke="#9CC6FF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`,
+  '🔲':`<rect x="10" y="10" width="80" height="80" rx="8" fill="#fff" ${O}/><path d="M37 10V90M63 10V90M10 37H90M10 63H90" ${O}/>`,
+  '➗':`<circle cx="50" cy="50" r="43" fill="#FDBA74" ${O}/><path d="M28 50H72" ${O}/><circle cx="50" cy="30" r="6" fill="#2B1E3F"/><circle cx="50" cy="70" r="6" fill="#2B1E3F"/>`,
+  '🕛':clock('M50 50V24M50 50V32'),'🕚':clock('M50 50V24M50 50L39 31'),
+  '↩':`<path d="M38 18L14 42L38 66M16 42H62Q86 42 86 64Q86 84 62 84H48" ${L}/>`,'⏺':`<circle cx="50" cy="50" r="34" fill="#E8323C" ${O}/>`,'◀':`<path d="M72 16L20 50L72 84Z" fill="#2B1E3F" ${O}/>`,'▶':`<path d="M28 16L80 50L28 84Z" fill="#2B1E3F" ${O}/>`,
+  '🔄':`<path d="M84 44A35 35 0 0 0 20 34M16 56A35 35 0 0 0 80 66M20 12V34H42M80 88V66H58" ${L}/>`,
+  '↗':`<path d="M20 80L78 22M40 20H80V60" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>`,
+  '↘':`<path d="M20 20L78 78M40 80H80V40" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>`}})();
+const emoKey=m=>m.replace(/\uFE0F/g,'');
+const artPic=m=>{const k=EMOART[emoKey(m)];return newLook()&&k?`<img class="lwi ico" src="art/${k}.webp" alt="" draggable="false">`:null};
 const lwPic=m=>{if(!newLook()||!window.LECT||!LECT.pic)return null;const h=LECT.pic(m);return h&&h!==m?h.replace('class="lwi"','class="lwi ico"'):null};
+const svgPic=m=>{const k=newLook()&&EMOSVG[emoKey(m)];return k?`<svg viewBox="0 0 100 100" class="emi" aria-hidden="true">${k}</svg>`:null};
+// 🍂 is the green leaf turned brown
+const leafPic=m=>newLook()&&m==='🍂'?'<img class="emi brown" src="art/lw/1f343.webp" alt="" draggable="false">':null;
+/* ART-19 (Glums 23/12, « La DA n'est pas suivie sur cet ecran », then « Tu peux inclure l'espace parents »): EVERY emoji
+   on screen becomes a drawing, wherever it is written (the page, the reveals, the first launch, the text of the svg
+   drawings), no longer only in the places listed above. Those places keep their icons (ICO first, white outline); anywhere
+   else the picture is the word drawing (art/lw) first, plain (class emi): a screen can show dozens of them.
+   Left as they are: an emoji with no drawing yet (tools/emojis-sans-dessin.json, checked by tools/check-emojis.mjs),
+   the form fields and the lists of choices, which only hold text. */
+const EMOSKIP='script,style,textarea,input,select,option,title,[data-emoji]';
+function emoHTML(m,icon){const k=EMOI[m]||EMOI[emoKey(m)],l=svgPic(m)||leafPic(m);if(icon)return k?ico(k):l||artPic(m)||lwPic(m);
+ if(l)return l;const p=lwPic(m)||artPic(m);return p?p.replace('class="lwi ico"','class="emi"'):k?ico(k):null}
+function emoSVG(p,n){const m=n.nodeValue.trim();EMOANY.lastIndex=0;if(p.localName!=='text'||m.replace(EMOANY,'')||!newLook())return;
+ const h=emoHTML(m,false),u=h&&(/src="([^"]+)"/.exec(h)||[])[1],s=!u&&h&&EMOSVG[emoKey(m)];if(!u&&!s)return;
+ const fs=parseFloat(getComputedStyle(p).fontSize)||16,w=fs*1.15,a=p.getAttribute('text-anchor')||getComputedStyle(p).textAnchor,x=+p.getAttribute('x')||0,y=+p.getAttribute('y')||0,
+  g=document.createElementNS('http://www.w3.org/2000/svg',u?'image':'svg');
+ for(const at of p.attributes)if(!/^(x|y|dx|dy|font|text|fill)/.test(at.name))g.setAttribute(at.name,at.value);
+ if(u)g.setAttribute('href',u);else{g.setAttribute('viewBox','0 0 100 100');g.innerHTML=s}
+ g.setAttribute('width',w);g.setAttribute('height',w);g.setAttribute('x',x-(a==='middle'?w/2:a==='end'?w:0));g.setAttribute('y',y-fs*.98);p.replaceWith(g)}
 function icoify(root){if(!root)return;if(root.nodeType===3)root=root.parentNode;if(!root||!root.querySelectorAll)return;
  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),l=[];let n;
- while((n=w.nextNode())){const v=n.nodeValue;EMOANY.lastIndex=0;if(!EMOANY.test(v))continue;const p=n.parentElement;if(!p||!p.closest(ICOSEL+','+ICOSEL2)||p.closest('svg,.frame,textarea,input'))continue;l.push(n)}
- l.forEach(n=>{let ch=false;const h=esc(n.nodeValue).replace(EMOANY,m=>{const k=EMOI[m]||EMOI[m.replace(/\uFE0F/g,'')];if(k){ch=true;return ico(k)}const g=artPic(m)||lwPic(m);if(g){ch=true;return g}return m});
-  if(!ch)return;const t=document.createElement('template');t.innerHTML=h;n.replaceWith(t.content)})}
-new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(icoify))).observe(document.getElementById('app'),{childList:true,subtree:true});
+ while((n=w.nextNode())){const v=n.nodeValue;EMOANY.lastIndex=0;if(!EMOANY.test(v))continue;const p=n.parentElement;if(!p||p.closest(EMOSKIP))continue;l.push([n,p])}
+ l.forEach(([n,p])=>{if(p.closest('svg')&&!p.closest('foreignObject'))return emoSVG(p,n);
+  const icon=!!p.closest(ICOSEL+','+ICOSEL2);let ch=false;const v=n.nodeValue,h=esc(v).replace(EMOANY,m=>{const g=emoHTML(m,icon);if(g)ch=true;return g||m});
+  if(!ch)return;const t=document.createElement('template');
+  // in a flex or grid box the text was one item: it stays one, the picture does not leave its words
+  t.innerHTML=!icon&&v.replace(EMOANY,'').trim()&&/flex|grid/.test(getComputedStyle(p).display)?`<span>${h}</span>`:h;n.replaceWith(t.content)})}
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(icoify))).observe(document.body,{childList:true,subtree:true});
 
 const lvlKey=(cat,lang)=>'devoirs.lvl.'+cat+(lang?'.'+lang:'');
 /* Exercise levels: each exercise (a maths theme, a kind of geography question, the dictation in one language) has its
@@ -4161,7 +4214,7 @@ function classEndSay(){return tt('Bravo ! Tu as battu tous les monstres de ta cl
 function classEnd(cat,lang){const t=classEndSay(),m=MINI[cat]&&miniHave(cat)?MINI[cat]:null,n=level(cat,lang);
  view().innerHTML=`<div class="fcard classend"><h2>🎓 ${tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())})}${lang&&LANGS[lang]?' '+LANGS[lang].flag:''}</h2>
   <p>${pl(n,tt('{n} monstre battu',{n}),tt('{n} monstres battus',{n}))}</p>${guideHTML(t,'cheer')}
-  <div class="row"><button class="btn main big" id="cex">🏋️ ${tt('Exercice')}</button>${m?`<button class="btn big" id="cmini">${m.icon} ${esc(m.name())}</button>`:''}</div></div>`;
+  <div class="row"><button class="btn main big" id="cex">🏋️ ${tt('Exercice')}</button>${m?`<button class="btn big" id="cmini">${miniArt(cat)} ${esc(m.name())}</button>`:''}</div></div>`;
  guideWire(view());setTimeout(()=>{if($('cex'))gSpeak(t)},G_IN);track('fin_classe',{c:cat,l:lang||'',n});
  $('cex').onclick=()=>go('#'+cat+'/exercice');if($('cmini'))$('cmini').onclick=()=>go('#minijeux/'+m.id)}
 // The Test page while a fight is unfinished: only "resume", with the monster's life where she left it.
@@ -5610,7 +5663,7 @@ const dPen=()=>!!store.get('devoirs.dictee.pen',false);
 // Parents: how she writes (keyboard or Apple Pencil) and a free dictation on any range (not recorded).
 function parentsDictee(){header(tt('Réglages de la dictée'),'#');let pen=dPen();const langs=dLangs();let lang=langs[0],r=store.get('devoirs.dictee.custom',[0,100]);
  const draw=()=>{view().innerHTML=`<p class="note" style="margin:0;text-align:center">${tt('Pour les parents.')}</p>
-  <p class="sect">${childName()?tt('Comment {name} écrit',{name:esc(childName())}):tt("Comment l'enfant écrit")}</p><div class="chips"><button class="chip" id="mKeys" aria-pressed="${!pen}">⌨️ ${tt("Clavier à l'écran")}</button><button class="chip" id="mPen" aria-pressed="${pen}">✏️ ${tt('Stylet (Apple Pencil, Griffonner)')}</button></div>
+  <p class="sect">${childName()?tt('Comment {name} écrit',{name:esc(childName())}):tt("Comment l'enfant écrit")}</p><div class="chips"><button class="chip" id="mKeys" aria-pressed="${!pen}">🔤 ${tt("Clavier à l'écran")}</button><button class="chip" id="mPen" aria-pressed="${pen}">✏️ ${tt('Stylet (Apple Pencil, Griffonner)')}</button></div>
   <p class="sect">${tt('Dictée libre (ne compte pas dans le suivi)')}</p><div class="chips">${langs.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${l===lang}">${LANGS[l].flag} ${esc(LANGS[l].name)}</button>`).join('')}</div>
   <div class="rangebox"><label>${tt('De')} <input type="number" id="rlo" inputmode="numeric" min="0" max="9999" value="${r[0]}"></label><label>${tt('à')} <input type="number" id="rhi" inputmode="numeric" min="1" max="10000" value="${r[1]}"></label><span class="heard" id="rmsg"></span></div>
   <div class="row"><button class="btn main big" id="free">${tt('Lancer la dictée libre')}</button></div>`;
@@ -6167,7 +6220,7 @@ function parentsPanel(){const d0=new Date();d0.setDate(d0.getDate()-6);const fro
   ${watch?`<p class="psec">${tt('À surveiller')}</p>${watch}`:''}
   <div class="pbtns one"><button class="btn main" data-go="#suivi">📊 ${tt('Suivi détaillé')}</button></div>
   <p class="psec">${tt('Réglages')}</p>
-  <div class="pbtns">${SBX?'':`<button class="btn" data-go="#matieres">📚 ${tt('Choix des matières')}</button><button class="btn" data-go="#langue">🌍 ${tt('Choix de la langue')}</button><button class="btn" data-go="#sauvegardes">💾 ${tt('Restauration des sauvegardes')}</button><button class="btn" data-go="#enfants">👨‍👩‍👧 ${tt('Les enfants')}</button>${window.mmCompte?`<button class="btn" data-go="#compte">👤 ${tt('Compte')}</button>`:''}`}</div>
+  <div class="pbtns">${SBX?'':`<button class="btn" data-go="#matieres">📚 ${tt('Choix des matières')}</button><button class="btn" data-go="#langue">🌍 ${tt('Choix de la langue')}</button><button class="btn" data-go="#sauvegardes">💾 ${tt('Restauration des sauvegardes')}</button><button class="btn" data-go="#enfants">👨‍👩‍👧 ${tt('Les enfants')}</button>${window.mmCompte?`<button class="btn" data-go="#compte">🔑 ${tt('Compte')}</button>`:''}`}</div>
   <div class="pspeed"><label for="vspd">🔊 ${tt('Vitesse des voix')}</label><div class="pspr"><small>${tt('Plus lente')}</small><input type="range" id="vspd" min="0.7" max="1.3" step="0.1" value="${VSPD()}"><small>${tt('Plus rapide')}</small></div><button class="btn" id="vspdt">${tt('Écouter')}</button></div>
   <label class="pspeed pchrono"><span>⏱ ${tt("Afficher le temps passé aujourd'hui")}<small>${tt("Un petit compteur sur tous les écrans, remis à zéro chaque jour. Il s'arrête quand personne ne touche l'écran.")}</small></span><input type="checkbox" class="pswitch" id="chronosw"${chronoOn()?' checked':''}></label>
   ${missionSetting()}
@@ -6481,8 +6534,8 @@ function weekDigest(cats,from,T){
   :`<p>${enough.length?tt('Rien à signaler : tout ce qui a été travaillé cette semaine dépasse 70 % de réussite.'):tt('Pas encore assez de réponses cette semaine pour le dire.')}</p>`;
  return `<div class="pdig">
   <div><p class="psub">🎓 ${tt('Appris cette semaine')}</p>${learned.length?`<ul>${learned.join('')}</ul>`:`<p>${tt('Pas de monstre battu cette semaine.')}</p>`}</div>
-  <div><p class="psub">💪 ${tt('Le plus travaillé')}</p>${most.length?`<ul>${most.map(t=>`<li>${line(t)}</li>`).join('')}</ul>`:`<p>${tt('Rien cette semaine.')}</p>`}</div>
-  <div class="pdw${low?' low':''}"><p class="psub">🎯 ${tt('Point à travailler')}</p>${work}</div></div>`}
+  <div><p class="psub">🏋️ ${tt('Le plus travaillé')}</p>${most.length?`<ul>${most.map(t=>`<li>${line(t)}</li>`).join('')}</ul>`:`<p>${tt('Rien cette semaine.')}</p>`}</div>
+  <div class="pdw${low?' low':''}"><p class="psub">🚩 ${tt('Point à travailler')}</p>${work}</div></div>`}
 
 // CON-74: « Sa classe », the parents open the next class here (the questions then go on into it)
 function classSetting(){const g=gradeNow(),G=[['CP',tt('CP')],['CE1',tt('CE1')],['CE2',tt('CE2')]];
@@ -6922,7 +6975,7 @@ function diplomaPrint(id){const old=$('dprint');if(old)old.remove();const d=docu
  setTimeout(()=>{try{window.print()}catch(e){done()}},400)}
 // the page « Mes diplômes »: the ones she has (the grand ones first), then what is next in each subject
 function diplomasScreen(open){header(tt('Mes diplômes'),'#');const D=dipAll(),L=dipList(),have=L.filter(x=>D[x.id]).sort((a,b)=>(b.grand||0)-(a.grand||0)||String(D[b.id]).localeCompare(String(D[a.id])));
- if(open&&D[open]){view().innerHTML=`<div class="dipbig">${diplomaCard(open,D[open])}</div><div class="row"><button class="btn main big" id="dprintb">🖨️ ${tt('Imprimer')}</button><button class="btn big" id="dback">${tt('Mes diplômes')}</button></div>
+ if(open&&D[open]){view().innerHTML=`<div class="dipbig">${diplomaCard(open,D[open])}</div><div class="row"><button class="btn main big" id="dprintb">${tt('Imprimer')}</button><button class="btn big" id="dback">${tt('Mes diplômes')}</button></div>
   <p class="heard">${tt("Sur l'iPad, la fenêtre d'impression permet aussi d'enregistrer le diplôme en PDF.")}</p>`;
   $('dprintb').onclick=()=>diplomaPrint(open);$('dback').onclick=()=>go('#diplomes');header(tt('Mes diplômes'),'#diplomes');return}
  // next diploma per subject (and language): the first class not won yet
@@ -7005,7 +7058,9 @@ function miniEnd(id,score,again,line,won){const best=miniBest(id),rec=score>best
  const main=nextOk?`<button class="btn main big" id="mnext">${tt('Niveau {n}',{n:lv+1})} ➜</button><button class="btn big" id="mgo">${tt('Rejouer')}</button>`:
   nextWait?`<button class="btn main big" id="mfight">${tt('Aller combattre')}</button><button class="btn big" id="mgo">${tt('Rejouer')}</button>`:
   `<button class="btn main big" id="mgo">${tt('Rejouer')}</button>`;
- view().innerHTML=`<div class="party end win"><div class="bigstar">${rec?'🏆':'🎉'}</div><h2 class="endtitle">${rec?tt('Nouveau record !'):tt('Bravo !')}</h2>
+ // ART-18 (Glums 23/12, « La DA n'est pas suivie sur cet ecran »): Gribouille, as at the end of an exercise; « Bravo ! » only when
+ // the goal of the level is reached, « Bien essayé ! » otherwise
+ view().innerHTML=`<div class="party end win"><div class="bigstar"><img class="bigguide" src="${GUIDE.img(rec||won?'cheer':'wave')}" alt=""></div><h2 class="endtitle">${rec?tt('Nouveau record !'):won?tt('Bravo !'):tt('Bien essayé !')}</h2>
   <div class="score">${esc(line)}</div>${lvMsg}${!rec&&best?`<p class="next">${tt('Ton record : {n}',{n:best})}</p>`:''}
   <div class="row">${main}<button class="btn big" id="mback">${tt('Mes mini-jeux')}</button></div></div>`;
  if(rec)setTimeout(endParty,300);$('mgo').onclick=()=>{miniPick[id]=lv;again()};$('mback').onclick=()=>go('#minijeux');
@@ -7144,7 +7199,7 @@ const MINI_VIV=[['🐶','🐱','🐟','🐦','🐝','🐸','🌳','🌷','🍄',
 function miniVivant(cat){const say=tt('Vivant ou pas vivant ? Range chaque dessin !'),P=MINI_LV.vivant(miniLv('vivant'));let score=0,n=0,live=true,cur=null,away=0;
  const deck=shuffle([...MINI_VIV[0].map(e=>[e,1]),...MINI_VIV[1].map(e=>[e,0])]);
  view().innerHTML=`<div class="minigame vivant">${miniGuide(say)}${miniLevels('vivant')}<div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div>
-  <div class="vivcard" id="vcard"></div><div class="vivbtns"><button class="btn big viv1" data-v="1">🌱 ${tt('Vivant')}</button><button class="btn big viv0" data-v="0">🪨 ${tt('Pas vivant')}</button></div></div>`;
+  <div class="vivcard" id="vcard"></div><div class="vivbtns"><button class="btn big viv1" data-v="1">🌳 ${tt('Vivant')}</button><button class="btn big viv0" data-v="0">🪨 ${tt('Pas vivant')}</button></div></div>`;
  speak(say,UI_VOICE,.9);
  const next=()=>{if(!live)return;cur=deck[n++%deck.length];const c=$('vcard');c.className='vivcard';c.innerHTML=miniLw(cur[0]);
   clearTimeout(away);if(P.auto){const me=cur;away=setTimeout(()=>{if(live&&cur===me){cur=null;sfx('tick');next()}},P.auto)}};
