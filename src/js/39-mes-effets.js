@@ -23,4 +23,4 @@ function fxScreen(){header(tt('Mes effets'),'#');const mine=new Set(myFx().map(f
  view().querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{const v=b.dataset.fx;store.set('devoirs.fx',v);track('effet_choisi',v?{c:v.split(':')[0],i:+v.split(':')[1]}:{});sfx('pop');
   view().querySelectorAll('[data-fx]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
   const d=view().querySelector('.fxstage'),me=d&&d.querySelector('.mascot'),mon=d&&d.querySelector('.fxdummy'),f=fxCur();if(!me||!mon||!f)return;
-  const t=fxPlay(f,d,fxMid(me,.45),fxMid(mon,.4));setTimeout(()=>{mon.classList.remove('hit');void mon.offsetWidth;mon.classList.add('hit')},t)})}
+  const t=fxPlay(f,d,fxMid(me,.45),fxMid(mon,fxAim()));setTimeout(()=>{mon.classList.remove('hit');void mon.offsetWidth;mon.classList.add('hit')},t)})}
