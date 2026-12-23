@@ -58,7 +58,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  document.body.classList.toggle('padult',['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte'].includes(a));
  // no little corner character where she is already large (the home page, Mon personnage, the category pages, and every
  // Test screen: before the fight, « Reprendre le combat », victory and defeat, backlog JEU-12) nor on the parents' pages
- document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||a==='diplomes'||a==='minijeux'||(!!CATS[a]&&(!b||b==='test'))||['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte'].includes(a));
+ document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||a==='diplomes'||a==='minijeux'||a==='effets'||(!!CATS[a]&&(!b||b==='test'))||['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte'].includes(a));
  if(a==='dictee'){location.replace('#orthographe'+(b==='test'||b==='exercice'?'/'+b:''));return} // CON-73: the old address
  applyTheme();
  // several children (PAR-02): « Qui joue ? » first, once per opening of the app
@@ -87,6 +87,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  else if(a==='themes')themesScreen();
  else if(a==='diplomes')diplomasScreen(b);
  else if(a==='minijeux')miniScreen(b);
+ else if(a==='effets')fxScreen(); // JEU-67
  else if(a==='suivi'||a==='progres')progress(b,c);
  else if(a==='envoyer')sendHomework();
  else if(a==='voix')voiceSettings();
