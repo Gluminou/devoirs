@@ -1537,7 +1537,11 @@ html.cataon{overflow:hidden}
 .cataf{position:absolute;font:700 46px/1.2 var(--read);background:#fff;border:3px solid #2A2340;border-radius:12px;padding:0 14px;color:#1e7d43;pointer-events:none}
 /* CON-73: Orthographe in several languages: the language chips of the exercises, and the line of the next bonus */
 .orthlangs{justify-content:center;margin:6px 0 4px}
-.bonusline{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:center;margin:8px auto;padding:8px 16px;max-width:760px;border-radius:16px;background:var(--paper);border:2px solid var(--line);font-weight:700;font-size:clamp(15px,3.4vw,19px);text-align:center}
+.bonusline{display:flex;flex-wrap:nowrap;white-space:nowrap;gap:6px 10px;align-items:center;justify-content:center;margin:8px auto;padding:8px 16px;max-width:760px;border-radius:16px;background:var(--paper);border:2px solid var(--line);font-weight:700;font-size:clamp(14px,2.6vw,19px);text-align:center}
+@media (max-width:560px){.bonusline{flex-wrap:wrap;white-space:normal}}
+.sub.defi b .fl{font-size:.8em;white-space:nowrap}
+@media (min-width:700px){.subs:has(.defi) .sub{padding:18px 16px;gap:10px}.subs:has(.defi) .sub .ic{font-size:36px}.subs:has(.defi) .sub b{font-size:24px}}
+@media (min-width:700px) and (max-width:900px){.subs:has(.defi) .sub b{font-size:21px}}
 .bonusline .bfl{padding:2px 10px;border-radius:999px;background:rgba(120,120,140,.14);white-space:nowrap}.bonusline .bfl.ok{background:#CFF3DC;color:#14532D}
 /* JEU-67: a ninth treasure tile (Mes effets) keeps the collections on two rows: five columns on an upright screen,
    three on a landscape iPad or computer, three on the phone's last page */
