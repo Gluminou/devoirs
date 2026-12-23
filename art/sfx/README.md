@@ -106,3 +106,48 @@ In `pet/<category>-<n>/`, volume in `PET_SFX` (`index.html`). Bip uses Pixel's w
 | Encrette | `pet/orthographe-2/pet-spring.mp3` | [Jump EU FX](https://freesound.org/people/FunnyVoices/sounds/709045/) by FunnyVoices |
 | Encrette | `pet/orthographe-2/pet-chime.mp3` | [Celesta Chime Descending](https://freesound.org/people/Qvantor/sounds/879801/) by Qvantor |
 | Encrette | `pet/orthographe-2/pet-twinkle.mp3` | same file as Lumi's `pet/maths-2/pet-twinkle.mp3` |
+
+## Battle effects (backlog SON-20, Glums' choices of 23/12)
+
+Short sounds in `fx/`, combined by `FX_SND` (src/js/30-effets-de-combat.js) so each effect's sound follows its animation.
+
+| File | Source |
+| --- | --- |
+| `fx/blip2.mp3` | [Blip_C_02](https://freesound.org/people/cabled_mess/sounds/350864/) by cabled_mess |
+| `fx/boink.mp3` | [Cartoon Boink](https://freesound.org/people/Qvantor/sounds/882275/) by Qvantor |
+| `fx/bonk.mp3` | [Cartoon Bonk Head Hit](https://freesound.org/people/Qvantor/sounds/882289/) by Qvantor |
+| `fx/bpop.mp3` | [Cartoon Bubble Pop](https://freesound.org/people/Qvantor/sounds/882269/) by Qvantor |
+| `fx/bubble.mp3` | [The Best Bubble Pop Sound For Game and UI](https://freesound.org/people/el_boss/sounds/669918/) by el_boss |
+| `fx/burst.mp3` | [Sparkle Burst](https://freesound.org/people/Qvantor/sounds/880771/) by Qvantor |
+| `fx/coin3.mp3` | [Coin Dropped](https://freesound.org/people/kermite607/sounds/368203/) by kermite607 |
+| `fx/coinshower.mp3` | [Coin Shower](https://freesound.org/people/Qvantor/sounds/878613/) by Qvantor |
+| `fx/cpop.mp3` | [Cartoon Pop](https://freesound.org/people/Qvantor/sounds/882262/) by Qvantor |
+| `fx/crack.mp3` | [thunder-crack 3.wav](https://freesound.org/people/Logicogonist/sounds/545748/) by Logicogonist |
+| `fx/diamond.mp3` | [Diamond Click - Luxury UI Click](https://freesound.org/people/LilMati/sounds/703884/) by LilMati |
+| `fx/dink.mp3` | [Tiny Dink](https://freesound.org/people/ldsqui/sounds/813182/) by ldsqui |
+| `fx/drip2.mp3` | [Water_Drip_UI-02](https://freesound.org/people/SignatureSoundsOrg/sounds/873024/) by SignatureSoundsOrg |
+| `fx/droplet.mp3` | [Quick Water Droplet](https://freesound.org/people/qubodup/sounds/792931/) by qubodup |
+| `fx/dropsplash.mp3` | [Water drop (splash)](https://freesound.org/people/bolkmar/sounds/451126/) by bolkmar |
+| `fx/glass.mp3` | [UI Hover Glass Ping](https://freesound.org/people/Qvantor/sounds/878247/) by Qvantor |
+| `fx/key.mp3` | [typewriter two strokes](https://freesound.org/people/khwez/sounds/712228/) by khwez |
+| `fx/laser.mp3` | [Lightning Gun Shot](https://freesound.org/people/Qvantor/sounds/881279/) by Qvantor |
+| `fx/leaves.mp3` | [LeavesRustlingFast05](https://freesound.org/people/falcospizaetus/sounds/489939/) by falcospizaetus |
+| `fx/plop.mp3` | [Plop!](https://freesound.org/people/Breviceps/sounds/447910/) by Breviceps |
+| `fx/plopw.mp3` | [Fishing Lure Plop Water - Game SFX (2 or 2)](https://freesound.org/people/el_boss/sounds/853279/) by el_boss |
+| `fx/pluck.mp3` | [pluck_can 10 cute.wav](https://freesound.org/people/Ayavaron/sounds/126502/) by Ayavaron |
+| `fx/popper.mp3` | [partypopper.flac](https://freesound.org/people/Streety/sounds/26349/) by Streety |
+| `fx/sent.mp3` | [Message Sent Swoosh](https://freesound.org/people/Qvantor/sounds/879792/) by Qvantor |
+| `fx/shutter.mp3` | [camera shutter.wav](https://freesound.org/people/mywhats/sounds/175517/) by mywhats |
+| `fx/snowhit.mp3` | [sfx_snowball_hit-01.wav](https://freesound.org/people/bajko/sounds/378057/) by bajko |
+| `fx/spin.mp3` | [Spinning - Short 2](https://freesound.org/people/NearTheAtmoshphere/sounds/676984/) by NearTheAtmoshphere |
+| `fx/splash.mp3` | [Water splash](https://freesound.org/people/nilbul/sounds/404829/) by nilbul |
+| `fx/stun.mp3` | [Civilian Stun Gun 1/10s zap](https://freesound.org/people/AnthonyChan0/sounds/264779/) by AnthonyChan0 |
+| `fx/swoosh.mp3` | [swoosh_v2](https://freesound.org/people/migoreng1/sounds/786514/) by migoreng1 |
+| `fx/teleport.mp3` | [Teleport Out](https://freesound.org/people/Qvantor/sounds/880772/) by Qvantor |
+| `fx/thunder.mp3` | [SFX Thunder3](https://freesound.org/people/SwitchDs/sounds/815095/) by SwitchDs |
+| `fx/wings.mp3` | [Whoosh Flutter Wings](https://freesound.org/people/Qvantor/sounds/877979/) by Qvantor |
+| `fx/wink.mp3` | [Cartoon Wink Sparkle](https://freesound.org/people/Qvantor/sounds/880770/) by Qvantor |
+| `fx/woosh.mp3` | [Short Woosh 01.wav](https://freesound.org/people/ironcross32/sounds/582892/) by ironcross32 |
+| `fx/xylo.mp3` | [Note 3.wav](https://freesound.org/people/connersaw8/sounds/125279/) by connersaw8 |
+| `fx/zap7.mp3` | [Zap_C_07](https://freesound.org/people/cabled_mess/sounds/350915/) by cabled_mess |
+| `fx/zap9.mp3` | [Zap_C_09](https://freesound.org/people/cabled_mess/sounds/350916/) by cabled_mess |

@@ -75,16 +75,20 @@ function arenaHTML(cat,L,lang){const hits=hitsToWin(L),dmg=5+5*L;battle={cat,L,l
  return `<div class="arena" id="arena"><div class="atop"><div class="fname">${tt('Niveau {L} · {name}',{L,name:esc(monsterName(L,cat,lang))})}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${battle.hp} / ${battle.max}</span></div></div>
   <div class="afield"><div class="me mascot m-idle">${avatarSVG(cat)}</div><div class="foe"><div class="monster idle${bossClass(cat,lang,L)?' boss':''}" id="mon" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div></div><div class="shot" id="shot"></div></div>`}
 function battleHit(){if(battle&&battle.trial)battle.trial.log.push(1);if(!battle||battle.dead)return;battle.hp=Math.max(0,battle.hp-battle.dmg);const m=$('mon'),s=$('shot');if(!m)return;
- const fx=fxCur(),meEl=document.querySelector('.arena .me');let fxT=0; // JEU-53: her battle effect, else the classic star
- if(fx&&meEl)fxT=fxPlay(fx,$('arena'),fxMid(meEl,.45),fxMid(m,.5));
- if(s&&!fxT){const A=$('arena').getBoundingClientRect(),me=meEl.getBoundingClientRect(),mr=m.getBoundingClientRect(),y0=me.top+me.height*.5;
+ const fx=fxCur(),meEl=document.querySelector('.arena .me'); // JEU-53: her battle effect, else the classic star
+ // SON-20 (Glums 23/12): the bip of the right answer first, then her effect, which brings its own impact sound
+ if(fx&&meEl)return setTimeout(()=>{if($('mon')!==m||!document.body.contains(meEl))return;const T=fxPlay(fx,$('arena'),fxMid(meEl,.45),fxMid(m,.5))||380;setTimeout(()=>hitShow(m),T)},FX_AFTER_BIP);
+ if(s&&meEl){const A=$('arena').getBoundingClientRect(),me=meEl.getBoundingClientRect(),mr=m.getBoundingClientRect(),y0=me.top+me.height*.5;
   s.style.left=(me.right-A.left-14)+'px';s.style.top=(y0-A.top-12)+'px';s.style.setProperty('--dx',(mr.left+mr.width/2-me.right)+'px');s.style.setProperty('--dy',(mr.top+mr.height*.5-y0)+'px');
   s.classList.remove('go');void s.offsetWidth;s.classList.add('go')}
- const T=fxT||380;setTimeout(()=>sfx('hit'),T-20);
- setTimeout(()=>{if(!$('mon'))return;m.classList.remove('hit','dodge','idle');void m.offsetWidth;m.classList.add('hit');
-  const pop=document.createElement('span');pop.className='pop';pop.textContent='−'+battle.dmg;m.appendChild(pop);setTimeout(()=>pop.remove(),900);
-  $('hpbar').style.width=(100*battle.hp/battle.max)+'%';$('hptxt').textContent=`${battle.hp} / ${battle.max}`;
-  if(battle.hp<=0){battle.dead=true;setTimeout(()=>{if($('mon')){$('mon').classList.add('ko')}},350)}},T)}
+ setTimeout(()=>sfx('hit'),360);setTimeout(()=>hitShow(m),380)}
+// the monster takes the blow: it shakes, loses its points, and falls if it has none left
+function hitShow(m){if(!battle||$('mon')!==m)return;m.classList.remove('hit','dodge','idle');void m.offsetWidth;m.classList.add('hit');
+ const pop=document.createElement('span');pop.className='pop';pop.textContent='−'+battle.dmg;m.appendChild(pop);setTimeout(()=>pop.remove(),900);
+ $('hpbar').style.width=(100*battle.hp/battle.max)+'%';$('hptxt').textContent=`${battle.hp} / ${battle.max}`;
+ if(battle.hp<=0){battle.dead=true;setTimeout(()=>{if($('mon')){$('mon').classList.add('ko')}},350)}}
+// how much longer to wait after a right answer in a fight, so her effect (which starts after the bip) is seen to the end
+const hitWait=()=>battle&&fxCur()?FX_AFTER_BIP+150:0;
 function battleMiss(id){if(battle&&battle.trial)battle.trial.log.push(0);if(!battle||battle.dead)return;if(id!=null)(battle.wrong||(battle.wrong=[])).push(id);const m=$('mon');if(!m)return;m.classList.remove('hit','dodge','idle');void m.offsetWidth;m.classList.add('dodge');
  const pop=document.createElement('span');pop.className='pop miss';pop.textContent=tt('Raté !');m.appendChild(pop);setTimeout(()=>pop.remove(),900)}
 // A reward: each of the 7 kinds has its own scene. Common ones last about 3 seconds; a familiar and a theme, the
@@ -163,8 +167,8 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;track('de
  else if(r.kind==='pet'){[.3,.8,1.3,1.6].forEach(t=>at(t,()=>sfx('tick')));at(2.2,()=>sfx('crack'));at(2.5,()=>sfx('pop'));at(2.6,()=>sfx('bigfanfare'))}
  else if(r.kind==='grow'){at(.2,()=>sfx('grow'));at(1.7,()=>sfx('pop'));at(1.9,()=>sfx('fanfare'))}
  else if(r.kind==='fx'){const f=fxOf(cat,r.j),st=el.querySelector('.fxstage'),tg=el.querySelector('.fxtarget');
-  [.3,1.1,1.9].forEach((t,i)=>at(t,()=>{if(!f||!st.isConnected)return;const sr=st.getBoundingClientRect(),hit=fxPlay(f,st,{x:sr.left-sr.width*.25,y:sr.top+sr.height*.75},fxMid(tg,.45),{size:40});sfx('swish');
-   setTimeout(()=>{sfx('hit');tg.classList.remove('hit');void tg.offsetWidth;tg.classList.add('hit')},hit)}));at(2.5,()=>sfx('fanfare'))}
+  [.3,1.1,1.9].forEach((t,i)=>at(t,()=>{if(!f||!st.isConnected)return;const sr=st.getBoundingClientRect(),hit=fxPlay(f,st,{x:sr.left-sr.width*.25,y:sr.top+sr.height*.75},fxMid(tg,.45),{size:40});
+   setTimeout(()=>{tg.classList.remove('hit');void tg.offsetWidth;tg.classList.add('hit')},hit)}));at(2.5,()=>sfx('fanfare'))}
  else if(r.kind==='decor'){at(.3,()=>sfx('swish'));at(.9,()=>sfx('pop'));at(1.2,()=>sfx('fanfare'))}
  else if(r.kind==='sticker'){[.3,.55].forEach(t=>at(t,()=>sfx('tick')));at(.75,()=>sfx(newLook()?'open':'peel'));at(1.1,()=>sfx('slap'));at(1.25,()=>sfx('fanfare'))}
  else if(r.kind==='mini'){[.75,.9,1.05,1.2,1.35].forEach(t=>at(t,()=>sfx('pop')));at(1.4,()=>sfx('swish'));at(1.55,()=>sfx('bigfanfare'));
