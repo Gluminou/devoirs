@@ -1713,11 +1713,11 @@ function run(id){const pk=P(),E=exOf(pk).find(e=>e.id===id);if(!E)return menu();
  play(pk,build(pk,id,k).map(q=>Object.assign(q,{id})),k,{done(ok,n,ms){const good=ok/n>=.8,cur=+store.get(lvKey(pk,id),-1);let msg;
   if(good&&k<L){store.set(lvKey(pk,id),k+1);msg=`<p class="lvlmove up">🚀 ${tt('Niveau supérieur ! Prochain exercice : {step}',{step:esc(stepName(pk,k+1))})}</p>`}
   else if(good){if(!(cur>L))store.set(lvKey(pk,id),L+1);msg=`<p class="lvlmove up">🏆 ${tt('Exercice maîtrisé : tu as lu tout ce qui est prévu jusqu\'ici !')}</p>`}
-  else msg=`<p class="lvlmove down">${tt('On garde ce niveau ({step}). Encore un essai ?',{step:esc(stepName(pk,k))})}</p>`;
+  else msg=lvlAim(n,k>=L,cur>L);
   // one more done for a monster asleep in this language (the exercises of the kinds she missed in the fight)
   const cd=typeof cdAfter==='function'?cdAfter('lecture',pk.code+'|'+id,ok,n):'';
   const avg=Math.round(ms/n/100)/10,log=store.get('devoirs-local.lect.log',[]);log.push({d:new Date().toISOString().slice(0,10),lang:pk.code,id,k,ok,n,s:avg});store.set('devoirs-local.lect.log',log.slice(-60));
-  endCard(ok,n,'lecture',id,()=>run(id),'#lecture/exercice',cd+msg+`<p class="note">⏱ ${tt('{s} s en moyenne par question',{s:String(avg).replace('.',',')})}</p>`)}})}
+  endCard(ok,n,'lecture',id,()=>run(id),'#lecture/exercice',(cd&&ok/n<CD_MIN?cd:cd+msg)+`<p class="note">⏱ ${tt('{s} s en moyenne par question',{s:String(avg).replace('.',',')})}</p>`)}})}
 
 /* ---------- Tests (4.80): the monsters of Lecture, one row per language like the dictation ---------- */
 // 15 questions mixing the exercises the language offers at the monster's step (each kind in turn, half on what the

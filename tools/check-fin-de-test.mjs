@@ -29,6 +29,28 @@ for (const win of [true, false]) {
   await p.evaluate(() => { const r = document.getElementById('reveal'); if (r) r.remove(); document.getElementById('done').click(); }); await p.waitForTimeout(200);
   const h = await p.evaluate(() => location.hash); if (h !== '#maths') bad.push(`${name} : « Terminer » ne revient pas à la matière (${h})`);
 }
+// SON-21: the end of an exercise never plays the wrong-answer sound; from 70 % on an exercise that wakes the monster, and
+// from 80 % elsewhere, the full success sound, else the same one, softer. The message gives one goal, never two.
+const ends = await p.evaluate(() => {
+  const log = [], out = []; window.sfxFile = (n, v) => { log.push(n + (v ? ' doux' : '')); return true; };
+  const run = (cat, id, ok, n, o = {}) => {
+    if (o.nap) store.set(cdKey(cat, cdSub(cat, id)), { L: level(cat, cdSub(cat, id) || undefined), d: today(), ex: [{ id, ok: false }, { id: 'autre', ok: false }] });
+    store.set(exKey(cat, id), o.cur ?? -1); const m = exResult(cat, id, ok, n, o.step || 0, 5, j => 'niveau ' + (j + 1)); log.length = 0; endCard(ok, n, cat, id, () => {}, '#', m);
+    out.push({ who: `${cat} ${ok} sur ${n}${o.nap ? ', monstre endormi' : ''}${o.step ? ', dernier niveau' : ''}${o.cur > 5 ? ', maîtrisé' : ''}`, son: log.join('+'), msg: [...view().querySelectorAll('.lvlmove')].map(x => x.textContent.trim()).join(' / ') });
+  };
+  for (const c of ['maths', 'geo', 'science', 'histoire', 'orthographe', 'lecture']) for (const k of [0, 5, 7, 8, 10]) run(c, 'x', k, 10);
+  run('maths', 'x', 5, 7); run('maths', 'x', 5, 10, { step: 5 }); run('maths', 'x', 5, 10, { step: 5, cur: 6 });
+  run('maths', 'formes', 5, 7, { nap: true }); run('maths', 'formes', 7, 10, { nap: true }); run('maths', 'formes', 5, 10, { nap: true }); run('maths', 'x', 5, 10);
+  return out;
+});
+const soft = /^maths 5 sur 7$| [057] sur 10(, dernier niveau)?(, maîtrisé)?$|5 sur 10, monstre/;
+for (const e of ends) {
+  if (process.argv.includes('--voir')) console.log(`${e.who} : ${e.son} | ${e.msg}`);
+  const want = soft.test(e.who) ? 'ok doux' : 'ok'; if (e.son !== want) bad.push(`exercice ${e.who} : son « ${e.son} » au lieu de « ${want} »`);
+}
+const msg = w => (ends.find(e => e.who === w) || {}).msg || '';
+for (const [w, re] of [['maths 5 sur 7', /niveau suivant, vise 6 bonnes réponses sur 7/], ['maths 5 sur 10, dernier niveau', /maîtriser cet exercice, vise 8 bonnes réponses sur 10/], ['maths 5 sur 10, dernier niveau, maîtrisé', /déjà maîtrisé/],
+  ['maths 5 sur 7, monstre endormi', /Bravo.*vise 6 bonnes réponses sur 7/], ['maths 5 sur 10, monstre endormi', /^😴[^/]*$/]]) if (!re.test(msg(w))) bad.push(`exercice ${w} : message « ${msg(w)} »`);
 await b.close();
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
-console.log('Fin de Test : « Terminer » et les exercices de la sieste marchent, victoire et défaite.');
+console.log('Fin de Test : « Terminer » et les exercices de la sieste marchent, victoire et défaite. Fin d\'exercice : le bon son et un seul but.');

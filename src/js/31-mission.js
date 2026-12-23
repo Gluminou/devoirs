@@ -45,9 +45,9 @@ function missionMark(a,lang){const m=missionToday();if(!m)return;const i=m.list.
 function defiFor(cat){const m=missionToday();if(!m)return null;let k=m.list.findIndex((x,i)=>x.c===cat&&!m.done.includes(i));const ok=k<0;if(ok)k=m.list.findIndex(x=>x.c===cat);
  return k<0?null:{l:m.list[k].l||'',ok}}
 // the button on the subject's page, between Exercice and Test: it opens the advised exercise (exercisePage picks it)
-function defiButton(cat){const d=defiFor(cat);if(!d)return '';const fl=d.l&&LANGS[d.l]?' '+LANGS[d.l].flag:'';
+function defiButton(cat){const d=defiFor(cat);if(!d)return '';const fl=d.l&&LANGS[d.l]?'\u00a0<span class="fl">'+LANGS[d.l].flag+'</span>':'';
  if(d.ok)return `<div class="sub defi done"><span class="ic">✅</span><span class="tx"><b>${tt('Défi réussi')}${fl}</b><small>${tt('Bravo ! Un nouveau défi demain.')}</small></span></div>`;
- return `<button class="sub defi" id="defigo" data-l="${d.l}"><span class="ic">⭐</span><span class="tx"><b>${tt('Défi du jour')}${fl}</b><small>${tt('Un exercice choisi pour toi, pour ta carte de tampons')}</small></span></button>`}
+ return `<button class="sub defi" id="defigo" data-l="${d.l}"><span class="ic">⭐</span><span class="tx"><b>${tt('Défi du jour')}${fl}</b><small>${tt('Un exercice choisi pour toi')}</small></span></button>`}
 function defiWire(cat){const b=$('defigo');if(!b)return;b.onclick=()=>{window._defiPick=Date.now();track('defi_bouton',{c:cat,l:b.dataset.l||''});go('#'+cat+'/exercice'+(b.dataset.l?'/'+b.dataset.l:''))}}
 // exercisePage: just after a tap on the button, go straight to the advised exercise: one that wakes a sleeping
 // monster, else a new one, else the one she has gone least far in, else the first mastered one
@@ -67,12 +67,25 @@ function misCardSVG(n,fresh){const N=misCard(),card=Math.floor(Math.max(0,n-1)/N
  return `<svg class="mcard" viewBox="0 0 900 458" aria-hidden="true"><image href="${misImg('card')}" x="0" y="0" width="900" height="458"/>${slots}</svg>`}
 function misMedal(i){const M=misMedals();return `<img src="${misImg(M[i%M.length])}" alt="" draggable="false">`}
 function misShowcase(n){const m=Math.floor(n/misCard());if(!m)return '';return `<div class="mshow">${Array.from({length:m},(_,i)=>`<span class="mmedal${i===m-1&&n%misCard()===0?' mnew':''}">${misMedal(i)}</span>`).join('')}</div>`}
+// JEU-70 (Glums 23/12): the medal becomes a real gift. Her character wears her last medal on the home page (pinned on
+// her chest, in the avatar's 120 x 160 frame), and « Mes diplômes » ends with her showcase: every medal won and the card
+// in progress. A medal won stays shown even if a parent turns the challenges off.
+function misMedalsWon(){return Math.floor(misCount()/misCard())}
+function misWear(){const m=misMedalsWon();if(!m)return '';const M=misMedals();
+ return `<g class="medw"><image href="${misImg(M[(m-1)%M.length])}" x="${misWearAt()[0]}" y="${misWearAt()[1]}" width="${misWearAt()[2]}" height="${misWearAt()[2]}"/></g>`}
+// where the medal hangs: x, y, size
+function misWearAt(){return [62,90,20]}
+function misVitrine(){const n=misCount(),m=misMedalsWon(),left=misCard()-n%misCard();if(!n&&!misOn())return '';
+ return `<p class="sect">${tt('Mes médailles')}</p><div class="medvit">
+  <div class="medcard">${misCardSVG(n%misCard()?n:0)}</div>
+  <p class="medleft">${n?pl(left,tt('Encore {n} tampon pour la prochaine médaille',{n:left}),tt('Encore {n} tampons pour la prochaine médaille',{n:left})):tt('Finis les trois défis du jour pour gagner un tampon. Dix tampons donnent une médaille.')}</p>
+  ${m?`<div class="mshow medrow">${Array.from({length:m},(_,i)=>`<span class="mmedal">${misMedal(i)}</span>`).join('')}</div>`:''}</div>`}
 // the stamp of the day's mission, on the home page, after the rewards of her victories (pendingReveals)
 function missionChest(){if($('reveal')||(location.hash&&location.hash!=='#'))return;const s=store.get('devoirs.missionshow',-1);if(typeof s!=='number'||s<0)return;
  store.set('devoirs.missionshow',-1);const n=s+1,full=n%misCard()===0;
  const el=document.createElement('div');el.className='reveal k-mission';el.id='reveal';el.style.setProperty('--t','1.6s');el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Défi du jour réussi !'));
  el.innerHTML=`<div class="flash"></div><div class="stage mstage">${misCardSVG(n,true)}</div>
-  <div class="rtext"><div class="rtitle">${tt('Défi du jour réussi !')}</div><div class="rname">${full?tt('Ta carte est pleine : une nouvelle médaille pour ta vitrine !'):tt('Un tampon de plus sur ta carte de mission.')}</div></div>
+  <div class="rtext"><div class="rtitle">${tt('Défi du jour réussi !')}</div><div class="rname">${full?tt('Dix tampons : une nouvelle médaille !'):tt('Un tampon de plus !')}</div></div>
   ${misShowcase(n)}
   <div class="confetti">${Array.from({length:full?48:20},(_,i)=>`<i style="--x:${(Math.random()*2-1).toFixed(2)};--y:${(Math.random()*-1-.3).toFixed(2)};--r:${Math.round(Math.random()*720)}deg;--d:${(1.7+i%5*.06).toFixed(2)}s;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316'][i%5]}"></i>`).join('')}</div>
   <div class="rbtns"><button class="btn main big" id="rok">${tt('Super !')}</button></div>`;
