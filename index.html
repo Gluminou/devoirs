@@ -1589,6 +1589,9 @@ html.cataon{overflow:hidden}
  .hpage .tiles.coll:has(>.tile:nth-child(9)) .tile{padding:4px 8px}}
 @media (orientation:landscape) and (min-width:900px){.hpage .tiles.coll:has(>.tile:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:600px){.hp3 .tiles.coll:has(>.tile:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}.hp3 .tiles.coll:has(>.tile:nth-child(9)) .tile{padding:8px 8px}}
+/* JEU-78: a mini-game waits for « Jouer ! »: the game is dimmed and cannot be touched, the clock bar is full */
+.minigame .mgo{display:block;margin:10px auto}
+.minigame.mwait>:not(.minihead):not(.mlv):not(.mgo){pointer-events:none;opacity:.45}
 </style>
 </head>
 <body>
@@ -7181,6 +7184,11 @@ function miniEnd(id,score,again,line,won){const best=miniBest(id),rec=score>best
  if(rec)setTimeout(endParty,300);$('mgo').onclick=()=>{miniPick[id]=lv;again()};$('mback').onclick=()=>go('#minijeux');
  if($('mnext'))$('mnext').onclick=()=>{miniPick[id]=lv+1;again()};if($('mfight'))$('mfight').onclick=()=>go('#'+cat)}
 // a clock bar for the game, and the time up
+// JEU-78: the game waits for « Jouer ! » (as the catapult does): Gribouille reads the rule, nothing moves, the clock has
+// not started; the button sits above the game, which stays dimmed and untouchable until then.
+function miniGo(start){const g=view().querySelector('.minigame');if(!g)return start();g.classList.add('mwait');
+ const b=document.createElement('button');b.className='btn main big mgo';b.textContent=tt('Jouer !');
+ b.onclick=()=>{b.remove();g.classList.remove('mwait');sfx('tick');start()};const at=g.querySelector('.mclockw');g.insertBefore(b,at||null)}
 function miniClock(sec,done){const bar=$('mclock');const t0=Date.now();let stop=false;
  const tick=()=>{if(stop||!bar||!bar.isConnected)return;const left=Math.max(0,sec-(Date.now()-t0)/1000);bar.style.width=(100*left/sec)+'%';if(left<=0){stop=true;return done()}requestAnimationFrame(tick)};
  requestAnimationFrame(tick);return()=>{stop=true}}
@@ -7216,8 +7224,8 @@ function miniCatch(cat){const rule=miniRule(),lv=miniLv('attrape'),sp=1-lv*.045;
   b.style.setProperty('--d',((5.5+Math.random()*2.5)*sp).toFixed(2)+'s');b.style.setProperty('--h',['#60A5FA','#F472B6','#34D399','#F5C542','#A78BFA','#F97316'][rnd(0,5)]);
   b.onclick=()=>{if(b.dataset.done)return;b.dataset.done=1;if(rule.ok(v)){score++;sfx('pop');b.classList.add('popd');$('mpts').textContent=score}else{miss++;if(lv>=6&&score>0){score--;$('mpts').textContent=score}sfx('tick');b.classList.add('nope')}setTimeout(()=>b.remove(),400)};
   b.addEventListener('animationend',()=>b.remove());box.appendChild(b);setTimeout(spawn,(650+Math.random()*450)*sp)};
- setTimeout(spawn,1200);miniLevelsWire('attrape',()=>{live=false;off();miniCatch(cat)});
- const off=miniClock(MINI_SEC,()=>{live=false;miniEnd(MINI.maths.id,score,()=>miniCatch(cat),pl(score,tt('{n} bon nombre attrapé',{n:score}),tt('{n} bons nombres attrapés',{n:score})),score>=MINI_GOAL.attrape.n(lv))});
+ let off=()=>{};miniLevelsWire('attrape',()=>{live=false;off();miniCatch(cat)});
+ miniGo(()=>{setTimeout(spawn,300);off=miniClock(MINI_SEC,()=>{live=false;miniEnd(MINI.maths.id,score,()=>miniCatch(cat),pl(score,tt('{n} bon nombre attrapé',{n:score}),tt('{n} bons nombres attrapés',{n:score})),score>=MINI_GOAL.attrape.n(lv))})});
  window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
 
 /* Mémory des mots: 6 pairs, each a word she can read and its picture, face down; she turns two cards, a pair stays.
@@ -7246,7 +7254,7 @@ function miniMemory(cat){const lv=miniLv('memory'),NP=Math.max(4,lv+3),W=[...min
   const [a,z]=open.map(o=>cards[+o.dataset.k]);
   if(a.i===z.i){found++;$('mpts').textContent=found;open.forEach(o=>o.classList.add('got'));open=[];sfx('pop');if(found===six.length)finish()}
   else setTimeout(()=>{open.forEach(o=>o.classList.remove('up'));open=[]},900)});
- const off=miniClock(Math.max(MINI_SEC*1.5,NP*12),finish);miniLevelsWire('memory',()=>{live=false;off();miniMemory(cat)});window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
+ let off=()=>{};miniGo(()=>{off=miniClock(Math.max(MINI_SEC*1.5,NP*12),finish)});miniLevelsWire('memory',()=>{live=false;off();miniMemory(cat)});window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
 
 /* ---------- JEU-27 and JEU-31 (Glums 2026-12-22): a mini-game for Dictée, Science and Geography ----------
    Each reuses its subject and the drawings already in the app; nothing to pay. Histoire and Orthographe come later. */
@@ -7306,7 +7314,7 @@ function miniMotsMeles(cat){const {lang,words}=miniWordList(),P=MINI_LV.motsmele
  ['pointerup','pointercancel'].forEach(ev=>grid.addEventListener(ev,up));
  const finish=()=>{if(!live)return;live=false;off();const pts=found.size*10+(found.size===placed.length?20:0);
   setTimeout(()=>miniEnd(MINI.dictee.id,pts,()=>miniMotsMeles(cat),pl(found.size,tt('{n} nombre trouvé',{n:found.size}),tt('{n} nombres trouvés',{n:found.size}))+` · ${tt('{n} points',{n:pts})}`,found.size===placed.length),found.size===placed.length?700:0)};
- const off=miniClock(MINI_SEC*1.5,finish);miniLevelsWire('motsmeles',()=>{live=false;off();miniMotsMeles(cat)});window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
+ let off=()=>{};miniGo(()=>{off=miniClock(MINI_SEC*1.5,finish)});miniLevelsWire('motsmeles',()=>{live=false;off();miniMotsMeles(cat)});window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
 
 /* Vivant ou pas ? (Science): a drawing comes, she sorts it: living or not living. The drawings of the Lecture words. */
 const MINI_VIV=[['🐶','🐱','🐟','🐦','🐝','🐸','🌳','🌷','🍄','🐌','🦋','🐄','🌵','🐢','🐴','🐑','🦉','🐭','🐰','🐻','🦊','🌱'],
@@ -7320,8 +7328,8 @@ function miniVivant(cat){const say=tt('Vivant ou pas vivant ? Range chaque dessi
   clearTimeout(away);if(P.auto){const me=cur;away=setTimeout(()=>{if(live&&cur===me){cur=null;sfx('tick');next()}},P.auto)}};
  view().querySelectorAll('.vivbtns button').forEach(b=>b.onclick=()=>{if(!live||!cur)return;const ok=+b.dataset.v===cur[1],c=$('vcard');
   clearTimeout(away);if(ok){score++;sfx('pop')}else{if(P.minus)score=Math.max(0,score-1);sfx('tick')}$('mpts').textContent=score;c.classList.add(ok?'ok':'no');cur=null;setTimeout(next,ok?350:900)});
- next();
- const off=miniClock(MINI_SEC,()=>{live=false;miniEnd(MINI.science.id,score,()=>miniVivant(cat),pl(score,tt('{n} dessin bien rangé',{n:score}),tt('{n} dessins bien rangés',{n:score})),score>=MINI_GOAL.vivant.n(miniLv('vivant')))});miniLevelsWire('vivant',()=>{live=false;off();miniVivant(cat)});
+ let off=()=>{};
+ miniGo(()=>{next();off=miniClock(MINI_SEC,()=>{live=false;miniEnd(MINI.science.id,score,()=>miniVivant(cat),pl(score,tt('{n} dessin bien rangé',{n:score}),tt('{n} dessins bien rangés',{n:score})),score>=MINI_GOAL.vivant.n(miniLv('vivant')))})});miniLevelsWire('vivant',()=>{live=false;off();miniVivant(cat)});
  window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
 
 /* Drapeaux éclair (Geography): a country is named, she taps its flag among three. The countries she has met in her
@@ -7337,11 +7345,11 @@ function miniDrapeaux(cat){if(!window.GEO){view().innerHTML=`<p class="note">${t
  const next=()=>{if(!live)return;let id;do{id=pick(pool)}while(id===last&&pool.length>1);last=id;const N=gname(id);cur=id;
   $('dname').textContent=cap(N.n);const three=shuffle([id,...shuffle((pool.length>=P.k?pool:MINI_FLAGS).filter(x=>x!==id)).slice(0,P.k-1)]);
   $('dflags').innerHTML=three.map(x=>`<button class="gf" data-f="${x}"><img src="flags/${x}.svg" alt=""></button>`).join('');
-  setTimeout(()=>{if(live&&cur===id)speak(cap(N.n),UI_VOICE,.9)},score?0:2200);
+  setTimeout(()=>{if(live&&cur===id)speak(cap(N.n),UI_VOICE,.9)},0);
   $('dflags').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{if(!live||cur!==id)return;const ok=b.dataset.f===id;b.classList.add(ok?'ok':'no');
    if(ok){score++;$('mpts').textContent=score;sfx('pop')}else{sfx('tick');const g=$('dflags').querySelector(`[data-f="${id}"]`);if(g)g.classList.add('ok')}cur=null;setTimeout(next,ok?450:1100)})};
- next();
- const off=miniClock(MINI_SEC,()=>{live=false;miniEnd(MINI.geo.id,score,()=>miniDrapeaux(cat),pl(score,tt('{n} bon drapeau',{n:score}),tt('{n} bons drapeaux',{n:score})),score>=MINI_GOAL.drapeaux.n(miniLv('drapeaux')))});miniLevelsWire('drapeaux',()=>{live=false;off();miniDrapeaux(cat)});
+ let off=()=>{};
+ miniGo(()=>{next();off=miniClock(MINI_SEC,()=>{live=false;miniEnd(MINI.geo.id,score,()=>miniDrapeaux(cat),pl(score,tt('{n} bon drapeau',{n:score}),tt('{n} bons drapeaux',{n:score})),score>=MINI_GOAL.drapeaux.n(miniLv('drapeaux')))})});miniLevelsWire('drapeaux',()=>{live=false;off();miniDrapeaux(cat)});
  window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
 /* ---------- JEU-59: « La catapulte à peinture », the mini-game of the Orthographe ---------- */
 /* Glums (22/12/2026): « pour le mini jeu de l'orthographe, un jeu fun »; he chose this one after playing a test page.

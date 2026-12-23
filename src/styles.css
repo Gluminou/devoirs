@@ -1574,3 +1574,6 @@ html.cataon{overflow:hidden}
  .hpage .tiles.coll:has(>.tile:nth-child(9)) .tile{padding:4px 8px}}
 @media (orientation:landscape) and (min-width:900px){.hpage .tiles.coll:has(>.tile:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:600px){.hp3 .tiles.coll:has(>.tile:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}.hp3 .tiles.coll:has(>.tile:nth-child(9)) .tile{padding:8px 8px}}
+/* JEU-78: a mini-game waits for « Jouer ! »: the game is dimmed and cannot be touched, the clock bar is full */
+.minigame .mgo{display:block;margin:10px auto}
+.minigame.mwait>:not(.minihead):not(.mlv):not(.mgo){pointer-events:none;opacity:.45}
