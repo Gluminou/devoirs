@@ -1269,6 +1269,9 @@ const EX=[
    opts [{h: HTML, t: text}], r (the right one), fix {h, say} (the correction), key (never twice in a Test), flash (ms:
    the stem shows that long, then hides). The phonology and listening ones are oral: she hears, she does not read. */
 const GQ={};
+// ART-17 (Glums' photo 23/12): above a question she hears, the drawn ear and headphones of the app, never the emoji
+const EAR=`<div class="lbig lsm" aria-hidden="true">${pe('👂')}</div>`;
+const PHONES='<div class="lbig lsm" aria-hidden="true"><img class="lwi" src="art/ui/ico-dictee.webp" alt="" draggable="false"></div>';
 const nrm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const gOpts=(right,others)=>{const o=shuffle([right,...others]);return{opts:o,r:o.indexOf(right)}};
 // P0 22/12 (Glums' photo: « ca » and « ka » offered together): how a short written syllable SOUNDS, so a wrong choice
@@ -1302,7 +1305,7 @@ GQ.sons={first:()=>true,make(pk){const out=[],W=frWordsPic();
  // how many words in a sentence she hears (no apostrophe: « c'est » would be one word or two)
  pk.sentences().filter(x=>!/['’]/.test(x.p)).forEach(x=>{const n=x.p.replace(/[.!?,]/g,'').trim().split(/\s+/).length;if(n<3||n>8)return;
   const {opts,r}=gOpts(String(n),[n-1,n+1,n+2].map(String));
-  out.push({key:'mots:'+x.p,Q:'Écoute la phrase. Combien de mots a-t-elle ?',say:`Combien de mots dans cette phrase : ${x.p}`,stem:'<div class="lbig lsm" aria-hidden="true">👂</div>',
+  out.push({key:'mots:'+x.p,Q:'Écoute la phrase. Combien de mots a-t-elle ?',say:`Combien de mots dans cette phrase : ${x.p}`,stem:EAR,
    opts:opts.map(v=>({h:`<b class="gnum">${v}</b>`,t:v})),r,fix:{h:x.p.replace(/[.!?]/g,'').trim().split(/\s+/).map(w=>`<span class="gw">${esc(w)}</span>`).join(' ')+` : ${n}`,say:x.p}})});
  return shuffle(out)},sayAll:()=>['Combien de syllabes entends-tu ?','Écoute la phrase. Combien de mots a-t-elle ?']};
 // lecture flash: the word shows a short time, then hides; she finds its picture (shorter as the steps go)
@@ -1348,17 +1351,17 @@ const ecOrders=pk=>{const A=frWordsPic().filter(x=>x.g&&x.k<=12).slice().sort((a
 const ecTile=t=>({x:{t,h:`<span class="lstp">${esc(t)}</span>`}});
 GQ.ecoute={first:()=>true,make(pk,k){const out=[],L=lastOf(pk),K=k==null?L:k;
  build(pk,'phrase-image',L).forEach(q=>{const s=sayOf(pk,q.s),r=q.opts.findIndex(o=>o.ok);
-  out.push({key:'p:'+q.src.join('|'),Q:'Écoute bien, puis touche le bon dessin.',say:s,stem:'<div class="lbig lsm" aria-hidden="true">👂</div>',opts:q.opts.map(o=>({h:o.h,t:'',pic:1})),r,fix:{h:esc(s),say:s},sc:1})});
- (pk.texts||[]).forEach(t=>{const story=[plainW(t.title)+'.',...t.s.map(x=>x.p)].join(' ');t.qs.forEach((Q,qi)=>{const {opts,r}=gOpts(Q.a[0],Q.a.slice(1));
-  out.push({key:'x:'+t.p+'|'+qi,Q:Q.q,say:story+' '+Q.q,stem:`<div class="lbig lsm" aria-hidden="true">🎧</div><p class="note">${esc(plainW(t.title))}</p>`,
+  out.push({key:'p:'+q.src.join('|'),Q:'Écoute bien, puis touche le bon dessin.',say:s,stem:EAR,opts:q.opts.map(o=>({h:o.h,t:'',pic:1})),r,fix:{h:esc(s),say:s},sc:1})});
+ (pk.texts||[]).forEach(t=>{const story=[plainW(t.title)+'.',...t.s.map(x=>x.p)].join(' ');t.qs.forEach((Q,qi)=>{if(Q.find)return;const {opts,r}=gOpts(Q.a[0],Q.a.slice(1)); // CON-76: « ?? » questions touch a sentence of a text on the screen; here there is none
+  out.push({key:'x:'+t.p+'|'+qi,Q:Q.q,say:story+' '+Q.q,stem:`${PHONES}<p class="note">${esc(plainW(t.title))}</p>`,
    opts:opts.map(a=>Q.pic?{h:pe(wordOf(a).e),t:plainW(a),pic:1}:{h:esc(plainW(a)),t:plainW(a)}),r,fix:{h:esc(plainW(Q.a[0])),say:Q.fix>=0?t.s[Q.fix].p:plainW(Q.a[0])}})})});
  // CON-67: the summary and the order of a story (from step 20: the choices are read), instructions in steps, the right words
- (pk.texts||[]).forEach(t=>{const E=EC_STORY[t.p];if(!E||K<20)return;const story=[plainW(t.title)+'.',...t.s.map(x=>x.p)].join(' '),stem=`<div class="lbig lsm" aria-hidden="true">🎧</div><p class="note">${esc(plainW(t.title))}</p>`;
+ (pk.texts||[]).forEach(t=>{const E=EC_STORY[t.p];if(!E||K<20)return;const story=[plainW(t.title)+'.',...t.s.map(x=>x.p)].join(' '),stem=`${PHONES}<p class="note">${esc(plainW(t.title))}</p>`;
   const {opts,r}=gOpts(E[0],E.slice(1,4));out.push({key:'rs:'+t.p,Q:'Quel est le bon résumé de l’histoire ?',say:story,stem,opts:opts.map(a=>({h:esc(a),t:a})),r,fix:{h:esc(E[0]),say:E[0]}});
   const st=E.slice(4);out.push({key:'ro:'+t.p,Q:'Remets l’histoire dans l’ordre.',say:story,stem,tiles:1,again:0,w:st.map(x=>({t:x})),o:shuffle(st.map(ecTile)),opts:[],r:-1,fix:{h:st.map(esc).join('<br>'),say:st.join(' ')}})});
- ecOrders(pk).forEach((x,j)=>out.push({key:'co:'+j,Q:'Écoute la consigne : touche les dessins dans le bon ordre.',say:x.say,stem:'<div class="lbig lsm" aria-hidden="true">👂</div>',tiles:1,again:0,
+ ecOrders(pk).forEach((x,j)=>out.push({key:'co:'+j,Q:'Écoute la consigne : touche les dessins dans le bon ordre.',say:x.say,stem:EAR,tiles:1,again:0,
   w:x.L.map(y=>({t:y.p})),o:shuffle(x.o.map(y=>({x:{t:y.p,h:pe(y.e)}}))),opts:[],r:-1,fix:{h:x.L.map(y=>pe(y.e)+' '+esc(y.p)).join(' → '),say:x.say}}));
- if(K>=20)EC_TALK.forEach(([q,...a],j)=>{const {opts,r}=gOpts(a[0],a.slice(1));out.push({key:'ta:'+j,Q:q,say:q,stem:'<div class="lbig lsm" aria-hidden="true">💬</div>',opts:opts.map(x=>({h:esc(x),t:x})),r,fix:{h:esc(a[0]),say:a[0]}})});
+ if(K>=20)EC_TALK.forEach(([q,...a],j)=>{const {opts,r}=gOpts(a[0],a.slice(1));out.push({key:'ta:'+j,Q:q,say:q,stem:EAR,opts:opts.map(x=>({h:esc(x),t:x})),r,fix:{h:esc(a[0]),say:a[0]}})});
  return shuffle(out)},sayAll:pk=>['Écoute bien, puis touche le bon dessin.',...(pk.texts||[]).map(t=>[plainW(t.title)+'.',...t.s.map(x=>x.p)].join(' '))]};
 // dictation: a syllable, a word with a silent letter (picture + voice), a short sentence; she picks the right spelling
 const SILENT={t:['d','s','x'],d:['t','s'],s:['t','x'],x:['s','t'],p:['t','s'],z:['s','t'],c:['t','s'],g:['d','t']};
@@ -1367,7 +1370,7 @@ GQ.dictee={first:(pk,k)=>wordsAt(pk,k).length>=6,make(pk,k){const out=[],W=words
  const syls=[...new Set(W.flatMap(x=>sylOf(x.w)).filter(s=>{if(!/^[a-zéèê]{2,3}$/.test(s))return false;const g=graphemes(s);return g.length===2&&g.join('')===s&&!VOW.includes(g[0][0])&&['a','i','o','u','é','è','ou','on','an','oi'].includes(g[1])&&g.every(x=>K.has(x))}))];
  syls.forEach(s=>{const L=[...s],v=[...new Set([L.slice().reverse().join(''),L.map((c,j)=>j===0?[...(LOOK[c]||'')].find(d=>!VOW.includes(d))||c:c).join(''),
    L.map((c,j)=>j===L.length-1?({a:'o',o:'a',i:'u',u:'i',é:'è',è:'é',e:'a'}[c]||c):c).join('')])].filter(x=>x!==s&&!/(.)\1/.test(x)&&sndKey(x)!==sndKey(s)).slice(0,3);if(v.length<3)return;
-  const {opts,r}=gOpts(s,v);out.push({key:'ds:'+s,Q:'Écoute la syllabe. Comment s’écrit-elle ?',say:s,stem:'<div class="lbig lsm" aria-hidden="true">👂</div>',opts:opts.map(o=>({h:`<b class="gsyl">${esc(o)}</b>`,t:o})),r,fix:{h:`<b class="gsyl">${esc(s)}</b>`,say:s},fresh:1})});
+  const {opts,r}=gOpts(s,v);out.push({key:'ds:'+s,Q:'Écoute la syllabe. Comment s’écrit-elle ?',say:s,stem:EAR,opts:opts.map(o=>({h:`<b class="gsyl">${esc(o)}</b>`,t:o})),r,fix:{h:`<b class="gsyl">${esc(s)}</b>`,say:s},fresh:1})});
  // a word with a silent letter at the end (not a mute e): the picture tells which word it is
  W.filter(x=>/\[([a-z]+)\]$/.test(x.w)&&!/\[e\]$/.test(x.w)&&LW.has(lwKey(x.e))).forEach(x=>{const m=x.w.match(/\[([a-z]+)\]$/)[1],base=plainW(x.w).slice(0,-m.length),last=m[m.length-1];
   const v=[...new Set([base+m.slice(0,-1),...(SILENT[last]||['t','s']).map(c=>base+m.slice(0,-1)+c)])].filter(y=>y!==x.p).slice(0,3);if(v.length<3)return;
@@ -1376,7 +1379,7 @@ GQ.dictee={first:(pk,k)=>wordsAt(pk,k).length>=6,make(pk,k){const out=[],W=words
  pk.sentences().filter(x=>x.k<=k&&x.w.length>=3&&x.w.length<=7).forEach(x=>{const T=x.p.replace(/[.!?]$/,'').split(' '),end=x.p.slice(-1);if(T.length<3)return;
   const cut=1+Math.floor(Math.random()*(T.length-1)),miss=T.filter((_,j)=>j!==cut).join(' ')+end,j=T.findIndex((w,n)=>n>0&&w.length>=3),bad=j<0?null:T.map((w,n)=>n===j?w.slice(0,-1):w).join(' ')+end;
   if(!bad||bad===x.p)return;const {opts,r}=gOpts(x.p,[miss,bad]);
-  out.push({key:'dp:'+x.p,Q:'Écoute la phrase. Laquelle est bien écrite ?',say:x.p,stem:'<div class="lbig lsm" aria-hidden="true">👂</div>',opts:opts.map(o=>({h:esc(o),t:o})),r,fix:{h:esc(x.p),say:x.p},fresh:x.k===k})});
+  out.push({key:'dp:'+x.p,Q:'Écoute la phrase. Laquelle est bien écrite ?',say:x.p,stem:EAR,opts:opts.map(o=>({h:esc(o),t:o})),r,fix:{h:esc(x.p),say:x.p},fresh:x.k===k})});
  return shuffle(out)},sayAll:()=>['Écoute la syllabe. Comment s’écrit-elle ?','Comment s’écrit ce mot ? Attention à la lettre muette !','Écoute la phrase. Laquelle est bien écrite ?']};
 /* ---------- CON-65 (Glums 22/12, « écrire » for 100 % of the CP): Écrire des phrases, French only ----------
    She writes rather than picks: a heard sentence built with word labels (with two traps: a sound-alike word, a word
@@ -1402,7 +1405,7 @@ GQ.phrases={first:(pk,k)=>pk===FR&&k>=4,make(pk,k){const out=[];if(pk!==FR)retur
   const traps=[];ws.forEach(w=>{const s=PH_SAME[w.toLowerCase()];if(s&&!ws.includes(s))traps.push(s)});
   x.w.forEach(t=>{const m=String(t.t).replace(/[.!?,;:]/g,'').match(/\[([a-z]+)\]$/);if(m&&m[1]!=='e'){const p=plainW(t.t).replace(/[.!?,;:]/g,'');traps.push(p.slice(0,-m[1].length))}});
   const tr=[...new Set(shuffle(traps))].filter(t=>t&&!ws.includes(t)).slice(0,2);
-  if(tr.length)out.push({key:'dt:'+x.p,Q:'Écoute la phrase, puis écris-la avec les étiquettes.',say,stem:'<div class="lbig lsm" aria-hidden="true">👂</div>',
+  if(tr.length)out.push({key:'dt:'+x.p,Q:'Écoute la phrase, puis écris-la avec les étiquettes.',say,stem:EAR,
    tiles:1,again:0,w:ws.map(t=>({t})),o:shuffle([...ws,...tr].map(t=>({x:{t}}))),opts:[],r:-1,fix:{h:esc(ws.join(' ')+'.'),say},fresh});
   // 2. where the spaces go (read, and heard)
   if(ws.length>=3){const glued=ws.join(''),v=new Set(),j=1+Math.floor(Math.random()*(ws.length-1));
@@ -1419,7 +1422,7 @@ GQ.phrases={first:(pk,k)=>pk===FR&&k>=4,make(pk,k){const out=[];if(pk!==FR)retur
   if(n<a.p.length-2||n>=a.p.length||!VOW.includes(a.p[a.p.length-n]))return;
   const o=shuffle(phLike(b.p)).filter(y=>y!==a.p&&!W.some(z=>z.p===y)).slice(0,3);if(o.length<3)return;const {opts,r}=gOpts(b.p,o);
   out.push({key:'an:'+a.p+'|'+b.p,Q:`Tu sais écrire « ${a.p} ». Écoute le mot qui rime, et touche-le bien écrit.`,say:b.p,
-   stem:`<div class="lbig lsm"><b class="gw">${esc(a.p)}</b> 👂</div>`,opts:opts.map(t=>({h:`<b>${esc(t)}</b>`,t})),r,fix:{h:`${esc(a.p)} → <b>${esc(b.p)}</b>`,say:b.p},fresh:b.k===k})}));
+   stem:`<div class="lbig lsm"><b class="gw">${esc(a.p)}</b> ${pe('👂')}</div>`,opts:opts.map(t=>({h:`<b>${esc(t)}</b>`,t})),r,fix:{h:`${esc(a.p)} → <b>${esc(b.p)}</b>`,say:b.p},fresh:b.k===k})}));
  // 4. a list on a model (from step 10: the s of the plural is read from there on)
  if(k>=10){const N=wordsAt(pk,k).filter(x=>x.g&&/^[a-zéèêç]+$/.test(x.p)).map(x=>({p:plainW(x.w),g:x.g,k:x.k})).filter(x=>phPlural(x.p)&&x.p.length>=3);
   N.forEach((x,n)=>{const m=N[(n+7)%N.length];if(!m||m===x)return;const un=y=>y.g==='f'?'une':'un',pl=phPlural(x.p);
@@ -1744,9 +1747,9 @@ const clipsKnown=()=>typeof voxHas==='function'&&typeof VOX!=='undefined'&&!!VOX
 // syllable to spell has no choice that sounds like the right one
 const gqHeard=(pk,q)=>(!q.say||[].concat(q.say).every(t=>voxHas(sayable(t),pk.code)))&&!(String(q.key||'').startsWith('ds:')&&Array.isArray(q.opts)&&q.opts.some((o,j)=>j!==q.r&&o&&sndKey(o.t)===sndKey(q.opts[q.r].t)));
 // P0 22/12: a Test begun before a fix keeps its questions. At the resume, a question not asked yet that can no longer be
-// asked (its exercise left the Lecture, CON-63; a syllable without its voice; two choices that sound the same) is
+// asked (its exercise left the Lecture, CON-63; a single « undefined » choice, CON-76; a syllable without its voice; two choices that sound the same) is
 // swapped for a new question of the same Test level; the answers given, the monster and her progress do not change.
-function runMend(pk,run,qs,k){if(!run||!qs)return qs;const bad=q=>(pk.no||[]).includes(q.id)||(q.g&&clipsKnown()&&!gqHeard(pk,q));
+function runMend(pk,run,qs,k){if(!run||!qs)return qs;const bad=q=>(pk.no||[]).includes(q.id)||(q.g&&!q.tiles&&q.opts.length<2)||(q.g&&clipsKnown()&&!gqHeard(pk,q));
  const todo=qs.map((q,j)=>j>=run.i&&bad(q)?j:-1).filter(j=>j>=0);if(!todo.length)return qs;
  const have=new Set(qs.map(q=>q.k)),pool=testQs(pk,k,N_TEST*2).filter(q=>!have.has(q.k)&&!bad(q));
  todo.forEach(j=>{const n=pool.shift();if(!n)return;qs[j]=n;run.qs[j]=n.spec});runSave(run);return qs}
@@ -1820,7 +1823,7 @@ const pyMark=(bare,t)=>{if(!t)return bare;const at=bare.includes('a')?bare.index
 const pySplit=p=>{const b=pyBare(p),ini=PY_INI.find(x=>b.startsWith(x))||'';let fin=b.slice(ini.length);if(/^[jqxy]$/.test(ini))fin=fin.replace(/^u/,'ü');
  if(ini==='y'&&fin==='i'||ini==='w'&&fin==='u')fin=ini==='y'?'i':'u';return{ini,fin,t:pyTone(p)}};
 const pyQ=(key,Q,x,opts0,right,fresh)=>{const {opts,r}=gOpts(right,opts0);
- return{key,Q,say:x.c,stem:'<div class="lbig lsm" aria-hidden="true">👂</div>',opts:opts.map(o=>({h:`<b class="gsyl gpy">${esc(o)}</b>`,t:o})),r,
+ return{key,Q,say:x.c,stem:EAR,opts:opts.map(o=>({h:`<b class="gsyl gpy">${esc(o)}</b>`,t:o})),r,
   fix:{h:`<b class="gsyl gpy">${esc(x.c)}</b> <b class="gsyl gpy">${esc(x.p)}</b>`,say:x.c},fresh}};
 GQ.pinyin={first:pk=>pk===ZH,make(pk,k){const out=[];if(pk!==ZH)return out;
  PY_SYL.forEach(x=>{const b=pyBare(x.p),t=pyTone(x.p),sp=pySplit(x.p);if(!t)return;
@@ -1871,7 +1874,7 @@ GQ.hanzi={first:pk=>pk===ZH,make(pk,k){const out=[];if(pk!==ZH)return out;
  pool.forEach(x=>{const fresh=x.k===k,fix={h:`<b class="ghzo">${esc(x.c)}</b> <b class="gsyl gpy">${esc(x.p)}</b> · ${ruby(x.w,'',0,0)}`,say:hzSay(x)};
   // hear it, find it: never a character that sounds the same (他 她 tā)
   const near=shuffle(pool.filter(y=>y.c!==x.c&&bare(y)!==bare(x)&&!y.alt.includes(x.p))).slice(0,3).map(y=>y.c);
-  if(near.length===3&&pyTone(x.p))out.push(hzQ('hl:'+x.c,tt('Écoute. Quel caractère entends-tu ?'),hzSay(x),'<div class="lbig lsm" aria-hidden="true">👂</div>',x.c,near,fix,fresh,ch));
+  if(near.length===3&&pyTone(x.p))out.push(hzQ('hl:'+x.c,tt('Écoute. Quel caractère entends-tu ?'),hzSay(x),EAR,x.c,near,fix,fresh,ch));
   // see it, find its pinyin: the other tones of the same syllable, never another reading of the character
   const t=pyTone(x.p);if(t){const b=bare(x),o=[1,2,3,4].filter(v=>v!==t).map(v=>pyMark(b,v)).filter(v=>!x.alt.includes(v));
    if(o.length<3)o.push(...shuffle(pool.filter(y=>bare(y)!==b).map(y=>y.p)).slice(0,3-o.length));
