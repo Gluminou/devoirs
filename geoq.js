@@ -431,7 +431,7 @@ window.GEOQ = (() => {
     equateur: [
       ['The line around the middle of the Earth is called…', 'the Equator', ['the North Pole', 'the coast', 'the South Pole'], '🌍', 'The Equator is an imaginary line. It is the same distance from the two Poles.'],
       ['Near the Equator, the weather is…', 'hot all year', ['cold all year', 'snowy all year', 'cold in summer'], '🌴', 'The Sun is high in the sky near the Equator, so it is always hot.'],
-      ['Going from the Equator to the North Pole, it gets…', 'colder', ['hotter', 'wetter and wetter', 'sunnier and sunnier'], '🐻‍❄️', 'It is hot at the Equator and very cold at the Poles.']],
+      ['Going from the Equator to the North Pole, it gets…', 'colder', ['hotter', 'wetter and wetter', 'just as hot'], '🐻‍❄️', 'It is hot at the Equator and very cold at the Poles.']],
     kenya: [
       ['Kenya is a country crossed by the Equator. Which continent is it in?', 'Africa', ['Europe', 'Asia', 'South America'], '🦁', 'Kenya is in the east of Africa. Its capital city is Nairobi.'],
       ['In a village in Kenya, the weather is hot in December. In a village in the UK, it is…', 'cold', ['hot too', 'hotter', 'as hot as in summer'], '🗓️', 'Kenya is on the Equator, so it is hot all year. The UK is much further north.'],
