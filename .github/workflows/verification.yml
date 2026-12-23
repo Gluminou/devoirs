@@ -103,6 +103,11 @@ jobs:
       - name: La fin d'un Test répond aux boutons
         run: node tools/check-fin-de-test.mjs
 
+      # TEC-33 (Glums, 23 décembre 2026) : les premiers jours d'un nouvel enfant, rejoués, donnent les mêmes chiffres sur
+      # tous les écrans (bestiaire, matières, Espace parents, suivi).
+      - name: Tous les écrans donnent les mêmes chiffres
+        run: node tools/check-chiffres.mjs
+
       # Deux monstres de deux matières n'ont jamais le même nom (JEU-46, 22 décembre 2026 : deux « Chuchoti »),
       # en français, en anglais et en mandarin.
       - name: Chaque monstre a son propre nom
