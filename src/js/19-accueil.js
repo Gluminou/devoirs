@@ -145,6 +145,6 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
 let HOMEKEEP={};
 // what home() does each time, the page being new or kept: the Parents button of the title line, the first launch,
 // then what she won and has not seen yet, and the guided tour
-function homeTail(){const pb=$('parbtn');pb.hidden=false;pb.innerHTML=`${ico('parents')}<span>${tt('Parents')}</span>`;pb.setAttribute('aria-label',tt('Espace parents'));pb.onclick=parentsOpen;
+function homeTail(){const pb=$('parbtn');pb.hidden=false;pb.innerHTML=`${ico('parents')}<span>${tt('Parents')}</span>`;pb.setAttribute('aria-label',tt('Espace parents'));pb.onclick=parentsOpen;chronoPlace();
  if(ftueNeeded()){ftueOpen();return}
  setTimeout(()=>{if(location.hash!==''&&location.hash!=='#')return;pendingReveals();homeTourMaybe()},700)}

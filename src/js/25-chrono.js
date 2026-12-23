@@ -10,13 +10,18 @@ function chronoOn(){return store.get('devoirs.chrono',false)===true} // a declar
 let chronoSec=0,chronoDay='',chronoSeen=Date.now(),chronoSaved=0;
 function chronoLoad(){const t=store.get(CHRONO_T,null)||{};chronoDay=today();chronoSec=t.d===chronoDay?Math.max(0,Math.floor(+t.s||0)):0}
 const chronoText=s=>{const m=Math.floor(s/60);return m<60?tt('{m} min',{m}):tt('{h} h {mm}',{h:Math.floor(m/60),mm:String(m%60).padStart(2,'0')})};
+// JEU-64 (Glums 2026-12-23): on the home page it sits in the title's line, right after « Parents », as a twin of that
+// button; on the other screens it stays alone in the corner. A declaration: header() and home() run before this file.
+function chronoPlace(){const el=document.getElementById('chrono'),pb=$('parbtn');if(!el)return;
+ const home=!!pb&&!pb.hidden;el.classList.toggle('inl',home);
+ if(home){if(pb.nextElementSibling!==el)pb.after(el)}else if(el.parentNode!==document.body)document.body.appendChild(el)}
 function chronoDraw(){let el=document.getElementById('chrono');
  if(!chronoOn()){if(el)el.remove();return}
- if(!el){el=document.createElement('div');el.id='chrono';el.setAttribute('role','timer');document.body.appendChild(el)}
- const t=chronoText(chronoSec);if(el.dataset.t!==t){el.dataset.t=t;el.innerHTML=`<span aria-hidden="true">⏱</span> ${esc(t)}`;el.setAttribute('aria-label',tt("Temps passé dans l'app aujourd'hui : {t}",{t}))}}
+ if(!el){el=document.createElement('div');el.id='chrono';el.setAttribute('role','timer');document.body.appendChild(el);chronoPlace()}
+ const t=chronoText(chronoSec);if(el.dataset.t!==t){el.dataset.t=t;el.innerHTML=`${newLook()?ico('clock'):'<span aria-hidden="true">⏱</span>'}<span>${esc(t)}</span>`;el.setAttribute('aria-label',tt("Temps passé dans l'app aujourd'hui : {t}",{t}))}}
 ['pointerdown','keydown','touchstart','wheel'].forEach(e=>document.addEventListener(e,()=>{chronoSeen=Date.now()},{passive:true,capture:true}));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){chronoSeen=Date.now();chronoLoad();chronoDraw()}});
-chronoLoad();
+chronoLoad();chronoDraw();
 setInterval(()=>{if(document.visibilityState!=='visible')return;if(today()!==chronoDay)chronoLoad();
  if(Date.now()-chronoSeen<CHRONO_IDLE){chronoSec++;if(chronoSec-chronoSaved>=10){chronoSaved=chronoSec;store.set(CHRONO_T,{d:chronoDay,s:chronoSec})}}
  chronoDraw()},1000);

@@ -1280,8 +1280,11 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
  display:flex;flex-direction:column;min-height:var(--hav)}
 .hpanel{flex:1;display:flex;flex-direction:column}.htrack{flex:1;display:grid}
 .htabs .ico{width:30px;height:30px;vertical-align:middle}
-.parbtn{position:relative;z-index:2;display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:99px;min-height:44px;padding:4px 14px 4px 10px;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
-.parbtn .ico{width:26px;height:26px}body:has(#chrono:not([hidden])) .parbtn{margin-right:76px}
+/* JEU-64: the time spent today is the twin of « Parents » on the home page: same line, same height, same writing */
+.parbtn,#chrono.inl{position:relative;z-index:2;display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:99px;min-height:44px;padding:4px 14px 4px 10px;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+.parbtn .ico{width:26px;height:26px}
+#chrono.inl{inset:auto;cursor:default;white-space:nowrap;box-shadow:none;opacity:1}#chrono.inl .ico{width:26px;height:26px}
+@media(max-width:600px){.top:has(#chrono.inl){gap:6px}.top:has(#chrono.inl) .parbtn,#chrono.inl{font-size:13px;padding:4px 9px 4px 7px;gap:4px}.top:has(#chrono.inl) .ico{width:22px;height:22px}}
 @media (min-width:601px){.hpage:not(.hp3){display:grid}.hpage .tiles.acts{grid-auto-rows:minmax(80px,1fr)}
  .hpage .tiles.acts .tile{min-height:80px;padding:6px 16px;gap:4px;justify-content:center}.hpage .tiles.acts .tile .ic{font-size:clamp(38px,calc(var(--row) * .46),104px)}
  .hpage .tiles.coll .tile{padding:4px 12px;gap:3px;justify-content:center}.hpage .tiles.coll .tstk{min-height:var(--cs)}
@@ -1301,7 +1304,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
   display:grid;grid-template-columns:minmax(0,calc(var(--perso) * 1.0667 + 24px)) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:20px;align-items:stretch}
  .hwrap:has(.acts>.tile:nth-child(7)){--row:calc((var(--hav) - 158px) / 4)}
  .hgreet{grid-column:2;margin-top:-66px;min-height:66px;padding:0 130px 12px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
- .hgreet .hello,.hgreet .famchg{margin:0}body:has(#chrono:not([hidden])) .hgreet{padding-right:206px}
+ .hgreet .hello,.hgreet .famchg{margin:0}body:has(#chrono.inl) .hgreet{padding-right:262px}
  .hhero{grid-column:1;display:grid;align-items:center}
  .hpanel{grid-column:2}
  .hpage .tiles.acts,.hpage .tiles.coll{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1318,7 +1321,8 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 
 /* PAR-17: the time spent today, on every screen (switch in Espace parents) */
 #chrono{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px);z-index:40;pointer-events:none;
- font:700 15px/1 var(--display);color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:99px;padding:6px 10px;box-shadow:0 2px 8px rgba(0,0,0,.12);opacity:.92}
+ display:flex;align-items:center;gap:5px;font:800 15px/1 var(--body);color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:99px;padding:4px 10px 4px 7px;box-shadow:0 2px 8px rgba(0,0,0,.12);opacity:.92}
+#chrono .ico{width:20px;height:20px}
 .pchrono{cursor:pointer;justify-content:space-between}.pchrono>span{flex:1 1 220px;font-weight:800}.pchrono small{display:block;font-weight:400;color:var(--muted);margin-top:2px}
 .pswitch{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:99px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .2s}
 .pswitch::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
