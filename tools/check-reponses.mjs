@@ -93,7 +93,8 @@ const STEP = n => p.evaluate(n => {
   const pad = all('.pad [data-k]');
   if (pad.length) {
     const want = good != null && right ? good : String(1 + n % 9);
-    for (const d of want) { const k = pad.find(x => x.dataset.k === d); if (k) k.click(); }
+    // a sum set out in columns is typed from the units (CON-79)
+    for (const d of v.querySelector('.posr') ? [...want].reverse() : want) { const k = pad.find(x => x.dataset.k === d); if (k) k.click(); }
     const ok = pad.find(x => x.dataset.k === 'ok' || x.classList.contains('ok')); if (ok) ok.click(); return 'pad';
   }
   // a place to tap on a map (geography): the right one on even turns

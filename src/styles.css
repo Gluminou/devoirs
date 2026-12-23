@@ -181,6 +181,9 @@ main:empty{display:none}
 .tbl th,.tbl td{border:2px solid var(--line);padding:8px 16px;text-align:left}.tbl td{font:700 24px var(--display);text-align:center;min-width:2.6em}
 .pose{display:grid;grid-template-columns:repeat(3,1.2em);justify-content:center;font:700 44px/1.25 var(--display);margin:10px auto 0;font-variant-numeric:tabular-nums}
 .pose span{text-align:center}.pose span:nth-child(n+4){border-bottom:4px solid currentColor}
+/* CON-79: the result, one digit under each column */
+.posr{margin-top:8px}.posr span{min-height:1.25em}.posr span:nth-child(n+2){margin:0 4px;border-bottom:4px solid var(--line)}
+.posr.ok{color:var(--ok)}.posr.no{color:var(--bad)}
 .target{font-family:var(--display);font-size:54px;font-weight:600;text-align:center}
 .purse{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .purse button{font-family:var(--display);font-weight:600;font-size:22px;border:3px solid transparent;color:#3B3205}
