@@ -194,8 +194,8 @@ function beep(ok){mascot(ok?'happy':'sad');if(ok)themeBurst();try{actx=actx||new
 function sfxPet(k,n){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();sfxLoad();
  const [f,v]=PET_ECHO[n]||[n,1],o=PET_SFX[k];if(o&&o[f]&&sfxFile(k+'/'+f,o[f]*v))return;if(n==='pet-cry')return}catch(e){}sfx(n)}
 // Little synthesised sounds for the game: tick, open, fanfare, victory, flee. A chosen sound file (SFX_FILES) plays instead when it is loaded.
-function sfx(name){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();sfxLoad();const t0=actx.currentTime;
- if(sfxFile(name)||(name==='bigfanfare'&&sfxFile('fanfare')))return;
+function sfx(name,vol){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();sfxLoad();const t0=actx.currentTime;
+ if(sfxFile(name,vol)||(name==='bigfanfare'&&sfxFile('fanfare')))return;
  const note=(f,t,d,type,vol,f2)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type||'triangle';o.frequency.setValueAtTime(f,t0+t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+t+d);
   g.gain.setValueAtTime(0,t0+t);g.gain.linearRampToValueAtTime(vol||.16,t0+t+.015);g.gain.exponentialRampToValueAtTime(.001,t0+t+d);o.connect(g);g.connect(actx.destination);o.start(t0+t);o.stop(t0+t+d+.05)};
  const noise=(t,d,f1,f2,vol)=>{const n=actx.sampleRate*d,buf=actx.createBuffer(1,n,actx.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<n;i++)ch[i]=Math.random()*2-1;
