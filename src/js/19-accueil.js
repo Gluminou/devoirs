@@ -1,5 +1,5 @@
 /* ---------- home ---------- */
-// What her victories unlocked, oldest first, for the kinds given ('S' stickers, 'AORC' clothes): each category's
+// What her victories unlocked, oldest first, for the kinds given ('S' stickers, 'ARC' clothes): each category's
 // victory v brought ladderOf(cat)[v-1]; its time is that of the matching won Test in devoirs.tests (id = 't' + time in base 36).
 // Victories older than the log count as oldest. The home boxes show the last three (Glums: "les derniers unlock").
 function lastUnlocks(cats,kinds){const T=store.get(TKEY,[]),out=[];
@@ -24,7 +24,7 @@ function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),made=!!stor
  const ths=[];cats.filter(c=>THEMES[c]).forEach(c=>gearState(c).themes.forEach(i=>ths.push({c,i})));const tcur=themeRef();
  const thShow=(tcur?[tcur,...ths.filter(t=>!(t.c===tcur.cat&&t.i===tcur.i))].map(t=>t.cat!==undefined?{c:t.cat,i:t.i}:t):ths).slice(0,2);
  const m=myStickers(),rec=lastUnlocks(Object.keys(CATS),'S').map(u=>'s:'+u.c+':'+u.e.slice(1)).filter(k=>m.includes(k)),stk=[...m.filter(k=>k[0]==='m'),...rec].slice(-3);
- const all=wardrobe(),id=x=>x.c+':'+x.s+':'+x.j+':'+x.g,wrec=lastUnlocks(Object.keys(EQUIP),'AORC').map(u=>{const k=u.e[0],j=+u.e.slice(1);return{s:k==='R'?'robe':k==='C'?'shoes':slotOf(u.c,j),c:u.c,j,g:k==='O'?1:0}}).filter(x=>all.some(y=>id(y)===id(x))),wshow=[...all.filter(x=>!wrec.some(y=>id(y)===id(x))),...wrec].slice(-3);
+ const all=wardrobe(),id=x=>x.c+':'+x.s+':'+x.j,wrec=lastUnlocks(Object.keys(EQUIP),'ARC').map(u=>{const k=u.e[0],j=+u.e.slice(1);return{s:k==='R'?'robe':k==='C'?'shoes':slotOf(u.c,j),c:u.c,j}}).filter(x=>all.some(y=>id(y)===id(x))),wshow=[...all.filter(x=>!wrec.some(y=>id(y)===id(x))),...wrec].slice(-3);
  // no more « X sur Y » under the names (backlog JEU-24, Glums 2026-12-22): a picture and a name, like the activities
  const face=`<span class="stk face mascot">${avatarSVG('',0,null,{noPet:true,head:true})}</span>`;
  const tile=(go,col,pics,title,cls)=>`<button class="tile${cls?' '+cls:''}" data-go="${go}" style="background:var(${col})"><span class="tstk">${pics||'<span class="stk empty"></span>'}</span><span><b>${title}</b></span></button>`;

@@ -103,21 +103,21 @@ window.addEventListener('resize',()=>{if(!['#perso','#familiers','#themes','#gar
 // A picture of one thing, cropped to its drawing (things are drawn where they sit on her body).
 // Glums 03:44: the wardrobe shows the item on its own (the 4.32 crops of her wearing it confused Chloé), so the drawings stay
 // the items drawn alone by AI (NL.wear, art/item), else the code drawings.
-function wearPicture(x,locked){const nw=newLook()&&NL.wear&&NL.wear(x.c,x.s,x.j,x.g,avatar().body);if(nw)return `<svg viewBox="0 0 100 100" class="itm" aria-hidden="true">${x.g?`<defs>${GOLD_DEF}</defs>`:''}${nw}</svg>`;
- const a=avatar(),d=x.s==='robe'?robeSVG(ROBES[x.c][x.j][1]):x.s==='shoes'?shoeSVG(SHOES[x.c][x.j][1],a.skin):x.g?`<g filter="url(#goldf)">${eqd(x.c,x.j,2)}</g>`:eqd(x.c,x.j,2);
- return `<svg viewBox="0 0 120 160" class="itm fitbox" aria-hidden="true">${x.g?`<defs>${GOLD_DEF}</defs>`:''}<g class="fit">${d}</g></svg>`}
+function wearPicture(x,locked){const nw=newLook()&&NL.wear&&NL.wear(x.c,x.s,x.j,avatar().body);if(nw)return `<svg viewBox="0 0 100 100" class="itm" aria-hidden="true">${nw}</svg>`;
+ const a=avatar(),d=x.s==='robe'?robeSVG(ROBES[x.c][x.j][1]):x.s==='shoes'?shoeSVG(SHOES[x.c][x.j][1],a.skin):eqd(x.c,x.j,2);
+ return `<svg viewBox="0 0 120 160" class="itm fitbox" aria-hidden="true"><g class="fit">${d}</g></svg>`}
 function fitBoxes(root){root.querySelectorAll('svg.fitbox').forEach(sv=>{try{const b=sv.querySelector('g.fit').getBBox(),m=Math.max(b.width,b.height)*.12+2,w=Math.max(b.width,b.height)+2*m;
  sv.setAttribute('viewBox',`${b.x+b.width/2-w/2} ${b.y+b.height/2-w/2} ${w} ${w}`)}catch(e){}})}
-const wearName=x=>(n=>x.g?tt('{n} en or',{n}):n)(x.s==='robe'?robeName(x.c,x.j):x.s==='shoes'?shoeName(x.c,x.j):itemName(x.c,x.j));
+const wearName=x=>x.s==='robe'?robeName(x.c,x.j):x.s==='shoes'?shoeName(x.c,x.j):itemName(x.c,x.j);
 function wardrobeScreen(){header(tt('Ma garde-robe'),'#');
  const o={};Object.entries(myOutfit()).forEach(([k,x])=>o[k]=outfitId(x));
  const save=()=>{store.set('devoirs.outfit',o);companionCat=undefined;companion('')};
  const draw=()=>{const have=wardrobe(),cur=myOutfit(),n=Object.keys(cur).length;
   // what she has not won yet, as silhouettes with the monster that brings it and a padlock; the next one in each category has an open padlock and leads to the test
   const locked=[];Object.keys(EQUIP).filter(c=>hasGear(c)&&gearNext(c)).forEach(c=>{const st=gearState(c),nx=wins(c)+1,nr=nx,nc=nx; // open padlock: what her very next victory there brings
-   EQUIP[c].forEach((_,j)=>{if(!st.acc.includes(j)){const n=atWin('A'+j,c);if(n)locked.push({s:slotOf(c,j),c,j,g:0,n,next:n===nx})}});
-   (ROBES[c]||[]).forEach((_,j)=>{if(!st.robes.includes(j)){const n=atWin('R'+j,c);if(n)locked.push({s:'robe',c,j,g:0,n,next:n===nr})}});
-   (SHOES[c]||[]).forEach((_,j)=>{if(!st.shoes.includes(j)){const n=atWin('C'+j,c);if(n)locked.push({s:'shoes',c,j,g:0,n,next:n===nc})}})});
+   EQUIP[c].forEach((_,j)=>{if(!st.acc.includes(j)){const n=atWin('A'+j,c);if(n)locked.push({s:slotOf(c,j),c,j,n,next:n===nx})}});
+   (ROBES[c]||[]).forEach((_,j)=>{if(!st.robes.includes(j)){const n=atWin('R'+j,c);if(n)locked.push({s:'robe',c,j,n,next:n===nr})}});
+   (SHOES[c]||[]).forEach((_,j)=>{if(!st.shoes.includes(j)){const n=atWin('C'+j,c);if(n)locked.push({s:'shoes',c,j,n,next:n===nc})}})});
   locked.sort((a,b)=>a.n-b.n);
   view().innerHTML=`<div class="wrd"><div class="wrdme"><div class="mascot m-idle" id="bigme">${avatarSVG('')}</div></div><div class="wrdlist">
    ${OUTFIT_SLOTS.map(([sl,label])=>{if(sl==='robe'&&shortsOn())label=tt('Mon ensemble');const l=have.filter(x=>x.s===sl),lk=locked.filter(x=>x.s===sl);if(!l.length&&!lk.length)return '';
