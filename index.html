@@ -4150,7 +4150,7 @@ function runTick(r,i,ok,res,secs,extra){if(!r||!battle)return;Object.assign(r,{i
 // every Test left before the end, for the parents
 function runAll(){const l=[];Object.keys(CATS).filter(isShown).forEach(cat=>catLangs(cat).forEach(lang=>{const r=runGet(cat,lang);if(r)l.push({cat,lang,r})}));return l}
 // rebuild the saved questions from their recipes; null if one can no longer be made (content changed): a new Test then
-function runQs(r,make){const qs=r.qs.map(sp=>{const q=make(sp);if(q&&sp.r)q.recycled=sp.r;return q});return qs.every(Boolean)?qs:null}
+function runQs(r,make,holes){const qs=r.qs.map(sp=>{const q=make(sp);if(q&&sp.r)q.recycled=sp.r;return q});return holes||qs.every(Boolean)?qs:null} // holes: the caller fills the questions that cannot be rebuilt (Lecture)
 const runSpec=q=>Object.assign({},q.spec,q.recycled?{r:q.recycled}:{});
 function testIntro(cat,lang,L,start,extra,resume){arenaStop();battle=null;if(placeNeeded(cat,lang))return trialIntro(cat,lang);
  if(classDone(cat,lang))return classEnd(cat,lang); // JEU-60: no monster after the last one of her class
