@@ -1517,6 +1517,9 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fsbtns{justify-content:center;flex-wrap:wrap}
 .fsg.bye{padding:10px 0}
 /* PAR-29: the three advised subjects of the first fight, then « Toutes les matières » */
+/* PAR-47: each tile with its loudspeaker, in its top right corner */
+.pickcell{position:relative;display:grid;grid-template-columns:minmax(0,1fr);min-width:0}.pickhear{position:absolute;top:10px;right:10px;width:56px;height:56px;border:0;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:26px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.18)}.pickhear .ico{width:32px;height:32px}.pickhear:active{transform:translateY(2px);box-shadow:none}.pickhear.on{box-shadow:0 0 0 4px #F5C542}
+@media(max-width:600px){.pickhear{width:46px;height:46px;top:7px;right:7px}.pickhear .ico{width:27px;height:27px}}
 .fpickw .pickadv{margin:0 0 8px}
 .fpickw .pickmore{justify-content:center;margin-top:14px}
 .fpickw .pickrest{margin-top:14px}

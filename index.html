@@ -1532,6 +1532,9 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fsbtns{justify-content:center;flex-wrap:wrap}
 .fsg.bye{padding:10px 0}
 /* PAR-29: the three advised subjects of the first fight, then « Toutes les matières » */
+/* PAR-47: each tile with its loudspeaker, in its top right corner */
+.pickcell{position:relative;display:grid;grid-template-columns:minmax(0,1fr);min-width:0}.pickhear{position:absolute;top:10px;right:10px;width:56px;height:56px;border:0;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:26px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.18)}.pickhear .ico{width:32px;height:32px}.pickhear:active{transform:translateY(2px);box-shadow:none}.pickhear.on{box-shadow:0 0 0 4px #F5C542}
+@media(max-width:600px){.pickhear{width:46px;height:46px;top:7px;right:7px}.pickhear .ico{width:27px;height:27px}}
 .fpickw .pickadv{margin:0 0 8px}
 .fpickw .pickmore{justify-content:center;margin-top:14px}
 .fpickw .pickrest{margin-top:14px}
@@ -1609,7 +1612,7 @@ html.cataon{overflow:hidden}
  .reveal .prize.minip .minipic{font-size:min(26vh,96px)}.reveal .prize.minip .minipic .mart{width:min(26vh,100px);height:min(26vh,100px)}
  .reveal.k-mission .mcard{width:auto;max-width:88vw;height:min(40vh,150px)}
  .reveal.k-mission .mshow{margin-top:4px;padding:4px 10px}.reveal.k-mission .mfete{margin-top:4px}.reveal.k-mission .mfete svg{width:64px}}
-.hello .hresume{display:inline-flex;align-items:center;gap:6px;margin-top:4px;border:0;border-radius:99px;padding:3px 14px 3px 4px;background:#F5C542;color:#2A2340;font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #C79A1E}
+.hello .hresume{display:inline-flex;margin-left:8px;align-items:center;gap:6px;margin-top:4px;border:0;border-radius:99px;padding:3px 14px 3px 4px;background:#F5C542;color:#2A2340;font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #C79A1E}
 .hello .hfini{padding:5px 14px 5px 8px;background:#BFE8D2;box-shadow:0 3px 0 #7FC3A0}.hello .hfini:active{box-shadow:0 1px 0 #7FC3A0}.hello .hfini .ico{width:24px;height:24px}
 .hello .hresume .hrmon{width:30px;height:30px;display:grid;place-items:center}.hello .hresume .hrmon svg{width:100%;height:100%}
 .hello .hresume:active{transform:translateY(2px);box-shadow:0 1px 0 #C79A1E}
@@ -6879,7 +6882,7 @@ const langsTitle=subs=>subs.includes('orthographe')&&subs.includes('lecture')?tt
 const LANG_IN={'fr-FR':tt('en français'),'en-GB':tt('en anglais'),'zh-CN':tt('en mandarin'),'zh-HK':tt('en cantonais')};
 const trialSay=(cat,lang)=>cat==='lecture'?tt("Voici ton premier combat de lecture {lang} ! Lis comme tu peux, je suis avec toi.",{lang:LANG_IN[lang]||LANGS[lang].name}):cat==='orthographe'?tt("Voici ton premier combat d'orthographe {lang} ! Réponds comme tu peux, je suis avec toi.",{lang:LANG_IN[lang]||LANGS[lang].name}):(n=>UIL==='fr'&&/^[aeiouhéè]/i.test(n)?tt("Voici ton premier combat d'{cat} ! Réponds comme tu peux, je suis avec toi.",{cat:n}):tt("Voici ton premier combat de {cat} ! Réponds comme tu peux, je suis avec toi.",{cat:n}))(UIL==='zh'?CATS[cat].name:CATS[cat].name.toLowerCase());
 // every sentence Gribouille can say (tools/voix.mjs records them)
-function guideSayAll(){return [...Object.values(G_SAY),...G_TOUR.map(x=>x[1]),...Object.values(GUIDE_NEWS),tipSleep(),wearSay(),...SUBJECTS.flatMap(c=>langCat(c)?['fr-FR','en-GB','zh-CN'].filter(l=>LANGS[l]).map(l=>trialSay(c,l)):[trialSay(c,'')]),...firstEndSay(),...(typeof tutoSays==='function'?tutoSays():[])]}
+function guideSayAll(){return [...Object.values(G_SAY),...G_TOUR.map(x=>x[1]),...Object.values(GUIDE_NEWS),tipSleep(),wearSay(),...SUBJECTS.flatMap(c=>langCat(c)?['fr-FR','en-GB','zh-CN'].filter(l=>LANGS[l]).map(l=>trialSay(c,l)):[trialSay(c,'')]),...firstEndSay(),...Object.values(pickSays()),...(typeof tutoSays==='function'?tutoSays():[])]}
 function ftueParent(el){
  if(store.get('devoirs.ftuestep','')==='form'){form();return} // the hello was said before the page reloaded (SON-16)
  ftueGrown(el);return;
@@ -7738,11 +7741,17 @@ function firstEnd(day){const [hi,bye]=firstEndSay(),won=day?dayWon():firstEndWon
 function pickAdvised(){const g=String(store.get('devoirs.grade','CP')||'CP'),S=shown().filter(k=>!catSoon(k)),
   A={CP:['lecture','maths','orthographe'],CE1:['lecture','maths','orthographe'],CE2:['maths','orthographe','science']}[g]||['lecture','maths','orthographe'];
  const out=A.filter(k=>S.includes(k));S.forEach(k=>{if(out.length<3&&!out.includes(k))out.push(k)});return out.slice(0,3)}
+// PAR-47 (Glums 23/12): a child who cannot read « Orthographe » yet taps the loudspeaker of a tile (the gesture learnt
+// against Pépin) and Gribouille says what is done there, in his bubble too; the tile itself still opens the subject.
+function pickSays(){return{maths:tt('En mathématiques, on compte et on calcule !'),orthographe:tt('En orthographe, on apprend à bien écrire les mots !'),lecture:tt('En lecture, on lit des sons, des mots et de petites histoires !'),
+ geo:tt('En géographie, on découvre la Terre et sa carte !'),science:tt('En sciences, on découvre les animaux, les plantes et le corps !'),histoire:tt('En histoire, on découvre comment on vivait avant !')}}
 function pickTiles(){const adv=pickAdvised(),rest=shown().filter(k=>!adv.includes(k)),g=String(store.get('devoirs.grade','CP')||'CP');
- const tile=k=>{const t=SECTIONS[k];return `<button class="tile" data-go="#${k}" style="background:var(${t[3]})"><span class="ic">${t[0]}</span><span><b>${t[1]}</b></span></button>`};
+ const tile=k=>{const t=SECTIONS[k];return `<div class="pickcell"><button class="tile" data-go="#${k}" style="background:var(${t[3]})"><span class="ic">${t[0]}</span><span><b>${t[1]}</b></span></button>${pickSays()[k]?`<button class="pickhear" data-hear="${k}" aria-label="${tt('Écouter')}">🔊</button>`:''}</div>`};
  return `<p class="sect pickadv">${tt('Pour bien commencer en {g}',{g:esc((GRADES.find(x=>x[0]===g)||[g,g])[1])})}</p><div class="tiles acts">${adv.map(tile).join('')}</div>
   ${rest.length?`<div class="row pickmore"><button class="btn big" id="pickall">${tt('Toutes les matières')}</button></div><div class="tiles acts pickrest" hidden>${rest.map(tile).join('')}</div>`:''}`}
-function pickWire(v){const b=v.querySelector('#pickall');if(!b)return;b.onclick=()=>{const r=v.querySelector('.pickrest');if(r){r.hidden=false;sfx('pop');b.closest('.pickmore').remove();if(typeof fitHome==='function')fitHome();r.scrollIntoView({behavior:'smooth',block:'nearest'})}}}
+function pickWire(v){v.querySelectorAll('.pickhear').forEach(h=>h.onclick=()=>{const s=pickSays()[h.dataset.hear],g=v.querySelector('.fpickg .guide'),t=g&&g.querySelector('.gbub');if(t){t.textContent=s;g.dataset.say=s}
+  hush();v.querySelectorAll('.pickhear').forEach(x=>x.classList.toggle('on',x===h));gSpeak(s)});
+ const b=v.querySelector('#pickall');if(!b)return;b.onclick=()=>{const r=v.querySelector('.pickrest');if(r){r.hidden=false;sfx('pop');b.closest('.pickmore').remove();if(typeof fitHome==='function')fitHome();r.scrollIntoView({behavior:'smooth',block:'nearest'})}}}
 /* ---------- PAR-25: the tutorial fight (first launch, new customers only) ---------- */
 /* Glums (backlog PAR-25, FTUE redesign of 22/12): before the subjects, a first fight she cannot lose, against a monster
    kept for the tutorial, with an egg beside it. Four questions, each teaching one gesture: touch an answer, type a
