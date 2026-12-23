@@ -6,6 +6,10 @@ const lvlKey=(cat,lang)=>'devoirs.lvl.'+cat+(lang?'.'+lang:'');
 const exKey=(cat,id)=>'devoirs.ex.'+cat+'.'+id;
 const exMastered=(cat,id,last)=>Math.floor(+store.get(exKey(cat,id),-1))>last;
 function exStep(cat,id,fromTests,last){if(cdPending(cat,id))return Math.max(0,Math.min(last,fromTests));const v=Math.floor(+store.get(exKey(cat,id),-1));return Math.max(0,Math.min(last,Math.max(isFinite(v)?v:-1,fromTests)))}
+// SON-21 (Glums 23/12): below 80 %, the message under the score gives a goal (« vise 6 bonnes réponses sur 7 »), never
+// « On garde ce niveau », which sounded like a failure right under « Bravo ».
+function lvlAim(n,top,done){const k=Math.ceil(n*.8-1e-9);
+ return `<p class="lvlmove ${done?'up':'down'}">${done?tt('Exercice déjà maîtrisé : bonne révision !'):top?tt('Pour maîtriser cet exercice, vise {k} bonnes réponses sur {n} !',{k,n}):tt('Pour passer au niveau suivant, vise {k} bonnes réponses sur {n} !',{k,n})}</p>`}
 // After an exercise: the message, and the next step if the score was good.
 function exResult(cat,id,ok,n,step,last,label){const good=ok/n>=.8,cd=cdAfter(cat,id,ok,n),cur=Math.floor(+store.get(exKey(cat,id),-1));
  // a cooldown exercise runs at the monster's level: it never lowers an exercise level she already has above it
@@ -14,7 +18,8 @@ function exResult(cat,id,ok,n,step,last,label){const good=ok/n>=.8,cd=cdAfter(ca
  // 4.42 (Glums): a good score at the last level masters the exercise; it is stored as last+1, which exStep caps
  // back to the last level, and the list moves it down to « Déjà maîtrisés ».
  if(good){const was=cur>last;if(!was)store.set(exKey(cat,id),last+1);return cd+`<p class="lvlmove up">🏆 ${was?tt('Exercice déjà maîtrisé : bonne révision !'):tt('Exercice maîtrisé ! Il rejoint « Déjà maîtrisés », tu pourras toujours le refaire.')}</p>`}
- return cd+`<p class="lvlmove down">${tt('On garde ce niveau ({x}). Encore un essai ?',{x:esc(label(step))})}</p>`}
+ // the monster still sleeps: its own goal (7 out of 10) is the only one on screen, two goals would confuse her
+ return cd&&!window._cdOk?cd:cd+lvlAim(n,step>=last,cur>last)}
 /* Cooldown (4.6): a monster that runs away falls asleep. To wake it she does the exercises of the themes she got
    wrong in that fight (3 at most, the most missed first; in dictation, that language), at the monster's level,
    with at least 7 right answers out of 10 (4.59, Glums; 6 before). Parents can wake it from the Espace parents.
@@ -48,6 +53,7 @@ function cdList(cat,c){return `<div class="list cdlist">${c.ex.map(e=>{const [ic
 // after an exercise: one more done for the sleeping monster, or not yet
 function cdAfter(cat,id,ok,n){if(!cdPending(cat,id))return '';const sub=cdSub(cat,id),c=cdOf(cat,sub);
  if(ok/n<CD_MIN)return `<p class="lvlmove down">😴 ${tt('Le monstre dort encore : il faut au moins 7 bonnes réponses sur 10. Tu y es presque !')}</p>`;
+ window._cdOk=true; // SON-21: endCard plays the success sound, even below 80 %
  c.ex.forEach(e=>{if(e.id===id)e.ok=true});store.set(cdKey(cat,sub),c);const left=c.ex.filter(e=>!e.ok).length;
  if(!left){setTimeout(()=>wakeReveal(cat,sub,c.L),700);
   return `<p class="lvlmove up">⏰ ${tt('Le monstre est réveillé !')}</p><div class="row"><button class="btn main big" data-go="#${cat}/test${sub?'/'+sub:''}">⚔️ ${tt('Le combattre')}</button></div>`}

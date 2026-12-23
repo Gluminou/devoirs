@@ -137,7 +137,9 @@ function fixCard(cat){const fb=$('fb'),c=fb&&fb.querySelector('.corr'),nx=$('nx'
  d.appendChild(nx);fb.innerHTML='';fb.appendChild(d);requestAnimationFrame(()=>scroll(d))}
 // End of an Exercice: the score, and again or done. (Tests end with battleEnd.)
 function endCard(ok,n,area,id,again,backTo,extra){
- const good=ok/n>=.8;beep(good);mascot(good?'party':'wave');
+ // SON-21 (Glums 23/12): never the wrong-answer sound here. A level up or an exercise done for the sleeping monster
+ // (cdAfter, from 70 %) plays the success sound; any other score the same sound, softer.
+ const good=ok/n>=.8,won=good||!!window._cdOk;window._cdOk=false;if(won)beep(true);else sfx('ok',.26);mascot(good?'party':'wave');
  // ART-15 (Glums: the success icon of « Bravo » did not follow the art direction): Gribouille, the mascot already drawn
  // for the first launch, cheers (Bravo) or waves (Bien travaillé); the emoji stay for the old look
  const gp=newLook()&&typeof GUIDE!=='undefined'?p=>`<img class="bigguide" src="${GUIDE.img(p)}" alt="">`:null;

@@ -2065,8 +2065,8 @@ function beep(ok){mascot(ok?'happy':'sad');if(ok)themeBurst();try{actx=actx||new
 function sfxPet(k,n){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();sfxLoad();
  const [f,v]=PET_ECHO[n]||[n,1],o=PET_SFX[k];if(o&&o[f]&&sfxFile(k+'/'+f,o[f]*v))return;if(n==='pet-cry')return}catch(e){}sfx(n)}
 // Little synthesised sounds for the game: tick, open, fanfare, victory, flee. A chosen sound file (SFX_FILES) plays instead when it is loaded.
-function sfx(name){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();sfxLoad();const t0=actx.currentTime;
- if(sfxFile(name)||(name==='bigfanfare'&&sfxFile('fanfare')))return;
+function sfx(name,vol){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();sfxLoad();const t0=actx.currentTime;
+ if(sfxFile(name,vol)||(name==='bigfanfare'&&sfxFile('fanfare')))return;
  const note=(f,t,d,type,vol,f2)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type||'triangle';o.frequency.setValueAtTime(f,t0+t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+t+d);
   g.gain.setValueAtTime(0,t0+t);g.gain.linearRampToValueAtTime(vol||.16,t0+t+.015);g.gain.exponentialRampToValueAtTime(.001,t0+t+d);o.connect(g);g.connect(actx.destination);o.start(t0+t);o.stop(t0+t+d+.05)};
  const noise=(t,d,f1,f2,vol)=>{const n=actx.sampleRate*d,buf=actx.createBuffer(1,n,actx.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<n;i++)ch[i]=Math.random()*2-1;
@@ -2266,7 +2266,9 @@ function fixCard(cat){const fb=$('fb'),c=fb&&fb.querySelector('.corr'),nx=$('nx'
  d.appendChild(nx);fb.innerHTML='';fb.appendChild(d);requestAnimationFrame(()=>scroll(d))}
 // End of an Exercice: the score, and again or done. (Tests end with battleEnd.)
 function endCard(ok,n,area,id,again,backTo,extra){
- const good=ok/n>=.8;beep(good);mascot(good?'party':'wave');
+ // SON-21 (Glums 23/12): never the wrong-answer sound here. A level up or an exercise done for the sleeping monster
+ // (cdAfter, from 70 %) plays the success sound; any other score the same sound, softer.
+ const good=ok/n>=.8,won=good||!!window._cdOk;window._cdOk=false;if(won)beep(true);else sfx('ok',.26);mascot(good?'party':'wave');
  // ART-15 (Glums: the success icon of « Bravo » did not follow the art direction): Gribouille, the mascot already drawn
  // for the first launch, cheers (Bravo) or waves (Bien travaillé); the emoji stay for the old look
  const gp=newLook()&&typeof GUIDE!=='undefined'?p=>`<img class="bigguide" src="${GUIDE.img(p)}" alt="">`:null;
@@ -3637,6 +3639,10 @@ const lvlKey=(cat,lang)=>'devoirs.lvl.'+cat+(lang?'.'+lang:'');
 const exKey=(cat,id)=>'devoirs.ex.'+cat+'.'+id;
 const exMastered=(cat,id,last)=>Math.floor(+store.get(exKey(cat,id),-1))>last;
 function exStep(cat,id,fromTests,last){if(cdPending(cat,id))return Math.max(0,Math.min(last,fromTests));const v=Math.floor(+store.get(exKey(cat,id),-1));return Math.max(0,Math.min(last,Math.max(isFinite(v)?v:-1,fromTests)))}
+// SON-21 (Glums 23/12): below 80 %, the message under the score gives a goal (« vise 6 bonnes réponses sur 7 »), never
+// « On garde ce niveau », which sounded like a failure right under « Bravo ».
+function lvlAim(n,top,done){const k=Math.ceil(n*.8-1e-9);
+ return `<p class="lvlmove ${done?'up':'down'}">${done?tt('Exercice déjà maîtrisé : bonne révision !'):top?tt('Pour maîtriser cet exercice, vise {k} bonnes réponses sur {n} !',{k,n}):tt('Pour passer au niveau suivant, vise {k} bonnes réponses sur {n} !',{k,n})}</p>`}
 // After an exercise: the message, and the next step if the score was good.
 function exResult(cat,id,ok,n,step,last,label){const good=ok/n>=.8,cd=cdAfter(cat,id,ok,n),cur=Math.floor(+store.get(exKey(cat,id),-1));
  // a cooldown exercise runs at the monster's level: it never lowers an exercise level she already has above it
@@ -3645,7 +3651,8 @@ function exResult(cat,id,ok,n,step,last,label){const good=ok/n>=.8,cd=cdAfter(ca
  // 4.42 (Glums): a good score at the last level masters the exercise; it is stored as last+1, which exStep caps
  // back to the last level, and the list moves it down to « Déjà maîtrisés ».
  if(good){const was=cur>last;if(!was)store.set(exKey(cat,id),last+1);return cd+`<p class="lvlmove up">🏆 ${was?tt('Exercice déjà maîtrisé : bonne révision !'):tt('Exercice maîtrisé ! Il rejoint « Déjà maîtrisés », tu pourras toujours le refaire.')}</p>`}
- return cd+`<p class="lvlmove down">${tt('On garde ce niveau ({x}). Encore un essai ?',{x:esc(label(step))})}</p>`}
+ // the monster still sleeps: its own goal (7 out of 10) is the only one on screen, two goals would confuse her
+ return cd&&!window._cdOk?cd:cd+lvlAim(n,step>=last,cur>last)}
 /* Cooldown (4.6): a monster that runs away falls asleep. To wake it she does the exercises of the themes she got
    wrong in that fight (3 at most, the most missed first; in dictation, that language), at the monster's level,
    with at least 7 right answers out of 10 (4.59, Glums; 6 before). Parents can wake it from the Espace parents.
@@ -3679,6 +3686,7 @@ function cdList(cat,c){return `<div class="list cdlist">${c.ex.map(e=>{const [ic
 // after an exercise: one more done for the sleeping monster, or not yet
 function cdAfter(cat,id,ok,n){if(!cdPending(cat,id))return '';const sub=cdSub(cat,id),c=cdOf(cat,sub);
  if(ok/n<CD_MIN)return `<p class="lvlmove down">😴 ${tt('Le monstre dort encore : il faut au moins 7 bonnes réponses sur 10. Tu y es presque !')}</p>`;
+ window._cdOk=true; // SON-21: endCard plays the success sound, even below 80 %
  c.ex.forEach(e=>{if(e.id===id)e.ok=true});store.set(cdKey(cat,sub),c);const left=c.ex.filter(e=>!e.ok).length;
  if(!left){setTimeout(()=>wakeReveal(cat,sub,c.L),700);
   return `<p class="lvlmove up">⏰ ${tt('Le monstre est réveillé !')}</p><div class="row"><button class="btn main big" data-go="#${cat}/test${sub?'/'+sub:''}">⚔️ ${tt('Le combattre')}</button></div>`}
