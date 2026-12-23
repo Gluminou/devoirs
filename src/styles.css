@@ -1032,7 +1032,17 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
  .reveal .tprev .tsw{width:170px;height:110px}.reveal .btn.big{padding-top:8px;padding-bottom:8px;min-height:50px}}
 @media (prefers-reduced-motion: reduce){#decor .fx,#decor svg *,#tframe svg *{animation:none!important}.tapspark,.tburst,.visitor{display:none}}
 /* 4.105 (backlog JEU-04): grand boss of a class, diplomas, « Mes diplômes » */
-:root{--t-dipl:#A16207;--t-mini:#0E7490}
+:root{--t-dipl:#A16207;--t-mini:#0E7490;--t-fx:#9D174D}
+/* JEU-67: Mes effets */
+.stk.fxk{display:flex;align-items:center;justify-content:center}.stk.fxk .fxico{transform:scale(1.7)}
+.fxpage .fxstage{position:relative;margin:4px auto 8px}.fxpage .fxdummy{width:min(28vw,150px)}.fxpage .fxdummy svg{width:100%;height:auto}
+.fxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:10px}
+.fxcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px;border:2px solid var(--line);border-radius:20px;background:var(--paper);font:inherit;text-align:center}
+.fxcard[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--paper))}
+.fxcard .fxbig{display:flex;align-items:center;justify-content:center;min-height:64px}
+.fxcard.locked .fxbig{filter:grayscale(1) brightness(.75);opacity:.45}.fxcard.locked .lk{position:absolute;top:8px;right:8px;left:auto;bottom:auto;transform:none;margin:0;width:26px;height:auto}
+.fxpage .sect{margin-top:18px}
+.fxcard.locked b{color:var(--muted,#8A8499)}
 .tiles.coll .tile.wide{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;gap:16px;text-align:left}.tiles.coll .tile.wide>span:last-child{flex:1}
 .tiles.coll .tstk .stk.dipk{font-size:min(44px,22cqw);display:grid;place-items:center;line-height:1}.tiles.coll .tstk .stk.mini .mart{width:100%;height:100%}
 .intro.bossin .duel .monster.boss{animation:boss-in .9s cubic-bezier(.3,1.5,.5,1) both,boss-glow 1.6s ease-in-out .9s infinite}

@@ -1,0 +1,26 @@
+/* ---------- JEU-67: Mes effets ---------- */
+/* Glums (23/12, « il faut une catégorie pour les effets de combat »): a page of their own, opened from a tile among the
+   treasures of the home page, like Mes thèmes or Mes mini-jeux. Her character faces a straw target; the effects she has
+   won are listed by subject: a tap shows the effect on the target and makes it her effect for the fights (the same
+   choice as on the « Combattre ! » screen). The others are shadows with a padlock. Which effects a subject has comes from
+   her own ladder (E entries, effects given at once included), never from a fixed list, so the page follows any change of
+   the ladder. Function declarations only. */
+// the effects a subject can bring her: won, still in her ladder, or given at once (fxbonus)
+function fxAllOf(cat){if(!FX[cat]||!CATS[cat])return [];const js=new Set([...gearState(cat).fx,...ladderOf(cat).filter(e=>e[0]==='E').map(e=>+e.slice(1)),...fxBonus(cat).map(e=>+e.slice(1))]);
+ return [...js].sort((a,b)=>a-b).map(j=>fxOf(cat,j)).filter(Boolean)}
+function fxCats(){return shown().filter(c=>fxAllOf(c).length)}
+// the home tile: up to three effects she has won
+function fxTile(tile){const L=myFx().slice(-3);return tile('#effets','--t-fx',L.map(f=>`<span class="stk fxk">${fxIcon(f)}</span>`).join(''),tt('Mes effets'))}
+function fxScreen(){header(tt('Mes effets'),'#');const mine=new Set(myFx().map(fxKey)),cur=fxCur();
+ const card=f=>mine.has(fxKey(f))?`<button class="fxcard" data-fx="${fxKey(f)}" aria-pressed="${!!cur&&fxKey(cur)===fxKey(f)}"><span class="fxbig">${fxIcon(f,1)}</span><b>${esc(cap(fxName(f)))}</b></button>`
+  :`<div class="fxcard locked"><span class="fxbig">${fxIcon(f,1)}</span>${lockBadge(0)}<b>???</b></div>`;
+ const cats=fxCats(),n=myFx().length;
+ view().innerHTML=`<div class="fxpage"><div class="duel fxstage"><div class="mascot m-wave">${avatarSVG(cur?cur.cat:'')}</div><span class="vs">VS</span><div class="monster fxdummy">${fxTargetSVG()}</div></div>
+  <p class="note">${n?tt('Touche un effet pour le voir. Il part sur le monstre à chaque bonne réponse.'):tt('Bats des monstres pour gagner tes effets de combat.')}</p>
+  <div class="chips fxclassic"><button class="chip fxc" data-fx="" aria-pressed="${!cur}"><span class="fxico" aria-hidden="true"><i>${fxGlyph('sparkle','#F2A900',20)}</i></span><span>${tt('Classique')}</span></button></div>
+  ${cats.map(c=>`<p class="sect">${SECTIONS[c]?SECTIONS[c][0]+' ':''}${esc(CATS[c].name)}</p><div class="fxgrid">${fxAllOf(c).map(card).join('')}</div>`).join('')}</div>`;
+ store.set('devoirs.fxseen',[...new Set([...(store.get('devoirs.fxseen',null)||[]),...mine])]);
+ view().querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{const v=b.dataset.fx;store.set('devoirs.fx',v);track('effet_choisi',v?{c:v.split(':')[0],i:+v.split(':')[1]}:{});sfx('pop');
+  view().querySelectorAll('[data-fx]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  const d=view().querySelector('.fxstage'),me=d&&d.querySelector('.mascot'),mon=d&&d.querySelector('.fxdummy'),f=fxCur();if(!me||!mon||!f)return;
+  const t=fxPlay(f,d,fxMid(me,.45),fxMid(mon,.4));setTimeout(()=>{mon.classList.remove('hit');void mon.offsetWidth;mon.classList.add('hit')},t)})}
