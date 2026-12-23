@@ -7626,7 +7626,7 @@ function petFeteGive(){const cur=myPet(),all=[cur,...myPets()].filter(Boolean),p
 function petFeteName(c,i){const p=c==='bonus'?PET_BONUS[i]:(PETS[c]||[])[i];return p?p.short:''}
 // Mes familiers: the switch under a familiar that has won its outfit
 function petFeteSwitch(c,i){if(!petFeteHas(c,i))return '';const on=!petFeteList('petfeteoff').includes(petFeteKey(c,i));
- return `<div class="pform pfete" role="group" aria-label="${esc(petFeteName(c,i))}"><button data-pfete="${c}:${i}:0" aria-pressed="${!on}">${tt('Normal')}</button><button data-pfete="${c}:${i}:1" aria-pressed="${on}">🎉 ${tt('Fête')}</button></div>`}
+ return `<div class="pform pfete" role="group" aria-label="${esc(petFeteName(c,i))}"><button data-pfete="${c}:${i}:0" aria-pressed="${!on}">${tt('Normal')}</button><button data-pfete="${c}:${i}:1" aria-pressed="${on}">${tt('Fête')}</button></div>`}
 function petFeteWire(after){view().querySelectorAll('[data-pfete]').forEach(b=>b.onclick=()=>{const [c,i,on]=b.dataset.pfete.split(':'),k=petFeteKey(c,i),off=petFeteList('petfeteoff').filter(x=>x!==k);
  if(on!=='1')off.push(k);store.set('devoirs.petfeteoff',off);track('fete_familier_tenue',{c,i:+i,on:on==='1'?1:0});companionCat=undefined;companion('');sfx('pop');after()})}
 // the medal's reveal: the familiar in its new outfit, under the medal
