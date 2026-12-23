@@ -947,7 +947,7 @@ body:has(.alb){padding-bottom:0}
 .wrdlist{display:flex;flex-direction:column;gap:14px}
 /* the reveal: one scene per kind of unlock. --c is the moment the prize shows */
 .reveal{--c:1.25s}
-.reveal.k-shoes{--c:.95s}.reveal.k-robe{--c:1s}.reveal.k-gold{--c:1.3s}.reveal.k-pet{--c:2.35s}.reveal.k-grow{--c:1.7s}.reveal.k-theme{--c:1.35s}
+.reveal.k-shoes{--c:.95s}.reveal.k-robe{--c:1s}.reveal.k-gold{--c:1.3s}.reveal.k-pet{--c:2.35s}.reveal.k-grow{--c:1.7s}.reveal.k-theme{--c:1.5s}
 .reveal .flash{animation-delay:var(--c)}
 .reveal .rays{animation-delay:var(--c),var(--c)}
 .reveal .prize{animation-delay:calc(var(--c) + .1s),calc(var(--c) + 1.1s)}
@@ -1014,12 +1014,20 @@ body:has(.alb){padding-bottom:0}
 .reveal .prize.baby{width:38%;height:48%;animation:prize-still .3s ease-out .1s forwards,babypulse .4s ease-in-out .5s 3,fadeaway .3s ease-in var(--c) forwards}
 @keyframes babypulse{50%{transform:translate(-50%,-50%) scale(1.15)}}
 .reveal .prize.grown{width:62%;height:76%}
-/* theme: the colour of the new theme spreads, then a picture of it */
-.reveal .paint{position:absolute;left:50%;top:50%;width:30px;height:30px;border-radius:50%;transform:translate(-50%,-50%) scale(0);animation:paint 1.1s cubic-bezier(.6,0,.4,1) .25s forwards}
-@keyframes paint{to{transform:translate(-50%,-50%) scale(60)}}
+/* theme: a closed pot of paint (JEU-65) tips over, its colour spreads, then a picture of the theme */
+.reveal .potbox{position:relative;width:100%;height:0}
+.reveal .pot{position:absolute;left:50%;top:0;width:min(46vw,200px);margin-left:calc(min(46vw,200px) / -2);animation:chest-pot .3s cubic-bezier(.3,1.6,.5,1) both,fadeaway2 .25s linear calc(var(--c) - .15s) forwards}
+.reveal .pot svg{display:block;width:100%;height:auto;overflow:visible}
+.reveal .pot-lid{transform-box:fill-box;transform-origin:50% 100%;animation:potlid .5s cubic-bezier(.3,.8,.5,1) .35s forwards}
+.reveal .pot-body{transform-box:fill-box;transform-origin:100% 100%;animation:pottip .45s cubic-bezier(.5,0,.4,1.3) .5s forwards}
+@keyframes chest-pot{from{transform:scale(0)}to{transform:none}}
+@keyframes potlid{40%{transform:translate(-12%,-120%) rotate(-25deg);opacity:1}100%{transform:translate(-70%,-190%) rotate(-150deg);opacity:0}}
+@keyframes pottip{25%{transform:rotate(-8deg)}100%{transform:translate(-55%,0) rotate(82deg)}}
+.reveal .paint{position:absolute;left:50%;top:min(38vw,165px);width:30px;height:30px;margin:-15px 0 0 78px;border-radius:50%;transform:scale(0);animation:paint .75s cubic-bezier(.6,0,.5,1) .8s forwards}
+@keyframes paint{to{transform:scale(90)}}
 .reveal.k-theme .stage{position:static}
 .reveal .tprev{position:relative;opacity:0;animation:goldin2 .6s cubic-bezier(.2,1.5,.4,1) calc(var(--c) + .1s) forwards}
-.reveal .tprev .tsw{width:min(60vw,260px);height:min(44vw,190px);border-radius:22px;border:4px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.reveal .tprev .tsw{margin:0 auto;width:min(60vw,260px);height:min(44vw,190px);border-radius:22px;border:4px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .reveal .tprev .tsb{height:34%}.reveal .tprev .tsc{left:14%;right:14%;bottom:12%;height:30%;border-radius:12px}
 @keyframes goldin2{from{opacity:0;transform:scale(.3) rotate(-10deg)}to{opacity:1;transform:none}}
 .reveal.k-theme.live{background:transparent;transition:background .8s}.reveal.k-theme.live .stage,.reveal.k-theme.live .rays,.reveal.k-theme.live .flash,.reveal.k-theme.live .confetti{opacity:0;transition:opacity .6s}
@@ -1209,11 +1217,14 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 /* JEU-10: the reveal of a mini-game (12th victory): bubbles rise and pop (maths), or cards come and turn (Lecture),
    then the game's picture */
 .reveal .mrv{position:absolute;inset:0}
-.reveal .mrb{position:absolute;left:var(--x);bottom:0;width:20%;aspect-ratio:1;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 30% 30%,#fff8,transparent 40%),var(--h);opacity:0;animation:mrbup .9s ease-out calc(var(--i) * .1s) forwards}
-@keyframes mrbup{0%{opacity:0;transform:translateY(20%) scale(.4)}20%{opacity:1}80%{opacity:1;transform:translateY(-150%) scale(1)}100%{opacity:0;transform:translateY(-170%) scale(1.6)}}
-.reveal .mrc{position:absolute;bottom:20%;left:calc(9% + var(--i) * 21%);width:17%;aspect-ratio:3/4;border-radius:10px;border:3px solid #fff;background:repeating-linear-gradient(45deg,#A78BFA,#A78BFA 6px,#C4B5FD 6px 12px);opacity:0;animation:mrcin .35s cubic-bezier(.3,1.6,.5,1) calc(var(--i) * .18s) forwards,mrcflip .45s ease-in calc(.95s + var(--i) * .1s) forwards}
+/* JEU-65: all the bubbles, all the cards are in before the pause (.3s), they leave once she touches */
+.reveal .mrb{position:absolute;left:var(--x);bottom:var(--b,18%);width:20%;aspect-ratio:1;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 30% 30%,#fff8,transparent 40%),var(--h);opacity:0;animation:mrbin .15s ease-out calc(var(--i) * .03s) forwards,mrbup .6s ease-in calc(.35s + var(--i) * .08s) forwards}
+.reveal .mrb:nth-child(even){--b:42%}.reveal .mrb:nth-child(3){--b:10%}.reveal .mrb:nth-child(4){--b:50%}
+@keyframes mrbin{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(.9)}}
+@keyframes mrbup{0%{opacity:1;transform:scale(.9)}80%{opacity:1;transform:translateY(-110%) scale(1)}100%{opacity:0;transform:translateY(-130%) scale(1.6)}}
+.reveal .mrc{position:absolute;bottom:20%;left:calc(9% + var(--i) * 21%);width:17%;aspect-ratio:3/4;border-radius:10px;border:3px solid #fff;background:repeating-linear-gradient(45deg,#A78BFA,#A78BFA 6px,#C4B5FD 6px 12px);opacity:0;animation:mrcin .18s ease-out calc(var(--i) * .04s) forwards,mrcflip .45s ease-in calc(.45s + var(--i) * .12s) forwards}
 @keyframes mrcin{from{opacity:0;transform:translateY(30px) scale(.5)}to{opacity:1;transform:none}}
-@keyframes mrcflip{from{opacity:1}to{opacity:0;transform:rotateY(90deg) translateY(-30px)}}
+@keyframes mrcflip{from{opacity:1;transform:none}to{opacity:0;transform:rotateY(90deg) translateY(-30px)}}
 .reveal .prize.minip{display:grid;place-items:center}
 /* JEU-33 (Glums 2026-12-22): a bigger party for a mini-game and its new levels. Coloured rays, three rings that open like
    a portal, the game's picture jumps out of them and wiggles, sparkles fly out, then the row of levels lights up */
