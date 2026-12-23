@@ -1257,6 +1257,14 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .reveal .mrlv .mrk{opacity:.6}.reveal .mrlv .mlock{width:16px;height:16px}
 .reveal.k-mini .rbtns{animation-delay:calc(var(--c) + 1.3s + var(--n,4) * .22s)}
 @media (prefers-reduced-motion:reduce){.reveal .mport i,.reveal .prize.minip .minipic,.reveal .mspk i{animation:none}.reveal .mrlv .mrn{animation-duration:.01s}}
+/* JEU-74: more air between the parts of every reward reveal (prize, title, name, level row, character, buttons),
+   following the screen height; short screens stay tight */
+.reveal{gap:clamp(20px,4.5vh,48px)}
+.reveal .rtext{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.6vh,16px)}
+.reveal .mrlv{margin-top:clamp(18px,3vh,30px)}
+.reveal .rbtns{margin-top:clamp(6px,2vh,20px)}
+@media (max-height:620px){.reveal{gap:12px}.reveal .rtext{gap:6px}.reveal .mrlv{margin-top:10px}.reveal .rbtns{margin-top:4px}}
+@media (max-height:480px){.reveal{gap:4px}.reveal .rtext{gap:2px}.reveal .mrlv{margin-top:6px}.reveal .rbtns{margin-top:0}}
 .minipic{font-size:clamp(90px,26vw,150px);line-height:1}.minipic .mart{width:clamp(110px,30vw,170px);height:clamp(110px,30vw,170px)}
 .gbpic .minipic{font-size:clamp(56px,14vw,84px)}.gbpic .minipic .mart{width:clamp(64px,16vw,96px);height:clamp(64px,16vw,96px)}
 /* Backlog JEU-16 (Glums' choice E, 2026-12-21): the home page. Her character big and still in the middle, two tabs,
