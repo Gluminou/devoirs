@@ -4675,6 +4675,7 @@ const GEN={
   const ns=m<=4?[2,4]:m<=10?[2,3,4,5,6,8,10]:[2,3,4,5,6,8,10,12],n=pick(ns),k=m<=10?1:rnd(1,n-1),ans=`${k}/${n}`,W={2:tt('demis'),3:tt('tiers'),4:tt('quarts')};
   // wrong answers: other fractions of the same year, never one worth the same (2/4 and 1/2)
   const cand=[];ns.forEach(nn=>{for(let kk=1;kk<nn;kk++)if(Math.abs(kk/nn-k/n)>1e-9)cand.push({f:`${kk}/${nn}`,w:(nn===n?2:0)+(kk===k?2:0)+Math.random()*2})});
+  if(cand.length<3)cand.push({f:'1/3',w:0}); // a half, among halves and quarters: 2/4 cannot be offered
   const ch=[ans,...cand.sort((x,y)=>y.w-x.w).slice(0,3).map(x=>x.f)],v={n,k,f:ans,w:W[n]};
   return{html:fracSVG(n,k),choices:shuffle(ch),a:ans,k:'f'+ans+rnd(0,99),l:tt('Quelle part est coloriée ?'),calc:['',ans,''],why:k===1&&W[n]?tt('La bande est coupée en {n} parts égales (des {w}) et {k} est coloriée : {f}.',v):pl(k,tt('La bande est coupée en {n} parts égales et {k} est coloriée : {f}.',v),tt('La bande est coupée en {n} parts égales et {k} sont coloriées : {f}.',v))}},
  longueur:m=>{if(m===0)return lenCP();if(m<=1){const O=[['un crayon','cm',tt('un crayon')],['une gomme','cm',tt('une gomme')],['un livre','cm',tt('un livre')],['ta main','cm',tt('ta main')],['la salle de classe','m',tt('la salle de classe')],['une piscine','m',tt('une piscine')],['un grand arbre','m',tt('un grand arbre')],['la cour de récréation','m',tt('la cour de récréation')],['la route entre deux villes','km',tt('la route entre deux villes')],['un voyage en voiture','km',tt('un voyage en voiture')]],[o,u,s]=pick(O);
@@ -4727,6 +4728,8 @@ const ordAbbr=n=>UIL==='en'?n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10=
 const capF=s=>{s=String(s);return s.charAt(0).toUpperCase()+s.slice(1)};
 const pbq=txt=>`<p class="pb">${esc(txt)}</p>`;
 // four different answers, the right one among them
+// four squares of the grid: the likely mistakes first, then any other square
+const fourCells=(a,near)=>{const o=fourOf(a,near);while(o.length<4){const c=cellName(rnd(0,3),rnd(0,3));if(!o.includes(c))o.push(c)}return shuffle(o)};
 const fourOf=(a,others)=>{const out=[a];shuffle(others).forEach(x=>{if(out.length<4&&!out.includes(x))out.push(x)});return shuffle(out)};
 // the animals in a queue, the flag at the front; rows of ten so that she can count them
 function queueHTML(row){const L=[];for(let s=0;s<row.length;s+=10)L.push(row.slice(s,s+10));
@@ -4766,17 +4769,18 @@ function rulerSVG(n,col){const U=21,X=22;let s=`<svg class="shape wide" viewBox=
  for(let k=0;k<=12;k++){s+=`<line x1="${X+k*U}" y1="48" x2="${X+k*U}" y2="66" stroke="currentColor" stroke-width="2"/><text x="${X+k*U}" y="86" font-size="14" font-family="Fredoka,sans-serif" text-anchor="middle" fill="currentColor">${k}</text>`;
   if(k<12)s+=`<line x1="${X+k*U+U/2}" y1="48" x2="${X+k*U+U/2}" y2="58" stroke="currentColor" stroke-width="1.2"/>`}
  return s+`<line x1="${X}" y1="14" x2="${X}" y2="48" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3"/></svg>`}
-const LCOL=()=>[['#E5484D',tt('le rouge')],['#2B5CC8',tt('le bleu')],['#16A34A',tt('le vert')]];
-function barsSVG(ls){return `<svg class="shape wide" viewBox="0 0 300 130" role="img" aria-label="${tt('trois traits')}"><line x1="20" y1="8" x2="20" y2="122" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>${ls.map(([n,c],j)=>`<line x1="20" y1="${26+j*40}" x2="${20+n*21}" y2="${26+j*40}" stroke="${c}" stroke-width="12" stroke-linecap="round"/>`).join('')}</svg>`}
+const LCOL=()=>[['#E5484D',tt('le rouge')],['#2B5CC8',tt('le bleu')],['#16A34A',tt('le vert')],['#F2B705',tt('le jaune')]];
+function barsSVG(ls){return `<svg class="shape wide" viewBox="0 0 300 170" role="img" aria-label="${tt('quatre traits')}"><line x1="20" y1="8" x2="20" y2="162" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>${ls.map(([n,c],j)=>`<line x1="20" y1="${26+j*40}" x2="${20+n*21}" y2="${26+j*40}" stroke="${c}" stroke-width="12" stroke-linecap="round"/>`).join('')}</svg>`}
 function lenCP(lo){if(Math.random()<.6){const n=rnd(2,12),c=pick(LCOL());
   return{html:pbq(tt('Combien mesure le trait ? Réponds en centimètres.'))+rulerSVG(n,c[0]),say:tt('Combien mesure le trait ? Réponds en centimètres.'),a:n,k:'r'+n,unit:' cm',l:tt('Mesure avec la règle'),
    calc:['',n,' cm'],why:tt("Le trait part du 0 et s'arrête au {n} : il mesure {n} cm.",{n})}}
- // two lines of the same length among three (backlog CON-68: « de même longueur »)
- if(Math.random()<.35){const C=LCOL(),n=rnd(4,11),o=pick([n-3,n-2,n+2,n+3].filter(x=>x>=2&&x<=12)),odd=rnd(0,2),ns=C.map((_,j)=>j===odd?o:n),pair=C.filter((_,j)=>j!==odd).map(c=>c[1]);
-  const two=(a,b)=>tt('{a} et {b}',{a,b}),P=[[0,1],[0,2],[1,2]].map(([a,b])=>two(C[a][1],C[b][1])),ans=two(...pair),txt=tt('Quels traits ont la même longueur ?');
+ // two lines of the same length among four (backlog CON-68: « de même longueur »)
+ if(Math.random()<.35){const C=LCOL(),n=rnd(4,11),o=pick([n-3,n-2,n+2,n+3].filter(x=>x>=2&&x<=12)),o2=pick([n-5,n-4,n-3,n-2,n+2,n+3,n+4].filter(x=>x>=1&&x<=12&&Math.abs(x-o)>1)),odd=shuffle([0,1,2,3]).slice(0,2),
+  ns=C.map((_,j)=>j===odd[0]?o:j===odd[1]?o2:n),pair=C.filter((_,j)=>!odd.includes(j)).map(c=>c[1]);
+  const two=(a,b)=>tt('{a} et {b}',{a,b}),all=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]].map(([a,b])=>two(C[a][1],C[b][1])),ans=two(...pair),P=fourOf(ans,all),txt=tt('Quels traits ont la même longueur ?');
   return{html:pbq(txt)+barsSVG(ns.map((x,j)=>[x,C[j][0]])),say:txt,choices:P,a:ans,k:'e'+ns.join('-'),l:tt('Compare les longueurs'),calc:['',ans,''],
    why:tt('Les traits partent tous du même endroit. {a} s’arrêtent au même endroit : ils ont la même longueur.',{a:capF(ans)})}}
- const C=LCOL(),ns=shuffle(rnd(0,1)?[5,8,11]:[4,7,12]).map(x=>x+rnd(-1,0)),long=Math.random()<.5,best=ns.indexOf(long?Math.max(...ns):Math.min(...ns)),txt=long?tt('Quel trait est le plus long ?'):tt('Quel trait est le plus court ?');
+ const C=LCOL(),ns=shuffle([3,6,9,12]).map(x=>x+rnd(-1,0)),long=Math.random()<.5,best=ns.indexOf(long?Math.max(...ns):Math.min(...ns)),txt=long?tt('Quel trait est le plus long ?'):tt('Quel trait est le plus court ?');
  return{html:pbq(txt)+barsSVG(ns.map((n,j)=>[n,C[j][0]])),say:txt,choices:shuffle(C.map(c=>c[1])),a:C[best][1],k:'b'+ns.join('-')+long,l:tt('Compare les longueurs'),calc:['',C[best][1],''],
   why:long?tt("Les traits partent tous du même endroit : le plus long est celui qui va le plus loin, {c}.",{c:C[best][1]}):tt("Les traits partent tous du même endroit : le plus court est celui qui s'arrête le plus tôt, {c}.",{c:C[best][1]})}}
 // a balance: the heavier side goes down
@@ -4799,7 +4803,7 @@ Object.assign(GEN,{
   if(who){const p=rnd(pFrom,n),e=A[row[p-1]][0],txt=tt('Qui est le {o} dans la file ?',{o:W[p-1]}),near=[row[p-2],row[p],row[p-3],row[p+1]].filter(x=>x!=null).map(x=>A[x][0]);
    return{html:pbq(txt)+queueHTML(row.map(x=>A[x][0])),say:txt,choices:fourOf(e,[...near,...row.map(x=>A[x][0])]),a:e,k:'o'+row.join('.')+'/'+p,l:tt('Les rangs'),calc:['',e,''],
     why:tt('Compte depuis le drapeau, un animal après l’autre, jusqu’au {o} : c’est {a}.',{o:W[p-1],a:A[row[p-1]][1]})}}
-  const cand=once.filter(j=>j+1>=pFrom),p=1+(cand.length?pick(cand):pick(once)),an=A[row[p-1]],txt=tt('À quelle place est {a} dans la file ?',{a:an[1]}),ch=[p-1,p+1,p-2,p+2,p+3].filter(x=>x>=1&&x<=n).map(ordAbbr);
+  const cand=once.filter(j=>j+1>=pFrom),p=1+(cand.length?pick(cand):pick(once)),an=A[row[p-1]],txt=tt('À quelle place est {a} dans la file ?',{a:an[1]}),ch=[p-1,p+1,p-2,p+2,p+3,p-3].filter(x=>x>=1&&x<=n).map(ordAbbr);
   return{html:pbq(txt)+queueHTML(row.map(x=>A[x][0])),say:txt,choices:fourOf(ordAbbr(p),ch),a:ordAbbr(p),k:'p'+row.join('.')+'/'+p,l:tt('Les rangs'),calc:['',ordAbbr(p),''],
    why:tt('Compte depuis le drapeau : {a} est le {o}.',{a:capF(an[1]),o:W[p-1]})}},
  // m 3 (English Year 2, backlog CON-29): quarter, half and three-quarter turns, clockwise or anticlockwise
@@ -4810,22 +4814,22 @@ Object.assign(GEN,{
     why:tt('Fais tourner la flèche {t}{d} : {a} devient {b}.',{t:turn,d:dir,a:AR[s0],b:AR[e]})}}
   const A=shuffle(ANIMS());
   if(m>=2&&(lo>=1||Math.random()<.5)){if(Math.random()<.5){const cells=shuffle(Array.from({length:16},(_,j)=>[j%4,Math.floor(j/4)])).slice(0,3),[c,r]=cells[0],an=A[0],txt=tt('Dans quelle case est {a} ?',{a:an[1]}),ans=cellName(c,r);
-    return{html:pbq(txt)+gridSVG(cells.map(([x,y],j)=>[x,y,A[j][0]])),say:txt,choices:fourOf(ans,[cellName(r<4?Math.min(3,r):0,c),cellName(cells[1][0],cells[1][1]),cellName((c+1)%4,r),cellName(c,(r+1)%4),cellName(c,(r+3)%4)]),a:ans,k:'g'+cells.flat().join('')+an[0],l:tt('Le quadrillage'),calc:['',ans,''],
+    return{html:pbq(txt)+gridSVG(cells.map(([x,y],j)=>[x,y,A[j][0]])),say:txt,choices:fourCells(ans,[cellName(r<4?Math.min(3,r):0,c),cellName(cells[1][0],cells[1][1]),cellName((c+1)%4,r),cellName(c,(r+1)%4),cellName(c,(r+3)%4)]),a:ans,k:'g'+cells.flat().join('')+an[0],l:tt('Le quadrillage'),calc:['',ans,''],
      why:tt('Descends sous {a} pour lire la lettre de la colonne, {l}, puis va à gauche pour lire le nombre de la ligne, {n} : {c}.',{a:an[1],l:'ABCD'[c],n:r+1,c:ans})}}
    const D={'→':[1,0],'←':[-1,0],'↑':[0,1],'↓':[0,-1]};let c,r,path,ec,er;
    do{c=rnd(0,3);r=rnd(0,3);path=Array.from({length:rnd(2,4)},()=>pick(Object.keys(D)));ec=c;er=r;path.forEach(k=>{ec+=D[k][0];er+=D[k][1]})}while(ec<0||ec>3||er<0||er>3||(ec===c&&er===r));
    const txt=tt('Le robot suit les flèches. Dans quelle case arrive-t-il ?'),ans=cellName(ec,er);
-   return{html:pbq(txt)+`<div class="arrows" aria-label="${path.join(' ')}">${path.map(k=>`<span>${k}</span>`).join('')}</div>`+gridSVG([[c,r,'🤖']]),say:txt,choices:fourOf(ans,[cellName(c,r),cellName(Math.max(0,Math.min(3,ec+1)),er),cellName(ec,Math.max(0,Math.min(3,er-1))),cellName(er,ec),cellName(Math.max(0,ec-1),er)]),a:ans,k:'m'+c+r+path.join(''),l:tt('Le quadrillage'),calc:['',ans,''],
+   return{html:pbq(txt)+`<div class="arrows" aria-label="${path.join(' ')}">${path.map(k=>`<span>${k}</span>`).join('')}</div>`+gridSVG([[c,r,'🤖']]),say:txt,choices:fourCells(ans,[cellName(c,r),cellName(Math.max(0,Math.min(3,ec+1)),er),cellName(ec,Math.max(0,Math.min(3,er-1))),cellName(er,ec),cellName(Math.max(0,ec-1),er)]),a:ans,k:'m'+c+r+path.join(''),l:tt('Le quadrillage'),calc:['',ans,''],
     why:tt('Le robot part de {s}. Fais avancer ton doigt d’une case pour chaque flèche, dans l’ordre : il arrive en {e}.',{s:cellName(c,r),e:ans})}}
   const kind=pick(['lr','lr','sur','devant']);
   if(kind==='lr'){const three=A.slice(0,3),mid=three[1],left=Math.random()<.5,txt=left?tt('Qui est juste à gauche {d} ?',{d:mid[2]}):tt('Qui est juste à droite {d} ?',{d:mid[2]}),ans=left?three[0]:three[2];
    return{html:pbq(txt)+`<div class="shelf" aria-hidden="true">${three.map(x=>`<span>${x[0]}</span>`).join('')}</div>`,say:txt,choices:fourOf(ans[0],[three[0][0],three[2][0],mid[0],A[3][0]]),a:ans[0],k:'l'+three.map(x=>x[0]).join('')+left,l:tt('Gauche et droite'),calc:['',ans[0],''],
     why:(left?tt('La gauche, c’est le côté de ta main gauche, quand tu regardes l’image : {a} est à gauche {d}.',{a:capF(ans[1]),d:mid[2]}):tt('La droite, c’est le côté de ta main droite, quand tu regardes l’image : {a} est à droite {d}.',{a:capF(ans[1]),d:mid[2]}))}}
   const an=A[0],txt=tt('Où est {a} ?',{a:an[1]});
-  if(kind==='sur'){const up=Math.random()<.5,ch=[tt('sur la table'),tt('sous la table')];
+  if(kind==='sur'){const up=Math.random()<.5,ch=[tt('sur la table'),tt('sous la table'),tt('à gauche de la table'),tt('à droite de la table')];
    return{html:pbq(txt)+`<svg class="shape wide" viewBox="0 0 300 190" role="img" aria-label="${tt('une table')}"><rect x="40" y="86" width="220" height="16" rx="5" fill="#B7791F" stroke="currentColor" stroke-width="3"/><rect x="56" y="102" width="14" height="80" fill="#975A16" stroke="currentColor" stroke-width="3"/><rect x="230" y="102" width="14" height="80" fill="#975A16" stroke="currentColor" stroke-width="3"/><text x="150" y="${up?78:170}" font-size="56" text-anchor="middle">${an[0]}</text></svg>`,
     say:txt,choices:ch,a:ch[up?0:1],k:'s'+an[0]+up,l:tt('Sur, sous, devant, derrière'),calc:['',ch[up?0:1],''],why:up?tt("L'animal est posé sur le dessus de la table : sur la table."):tt("L'animal est en dessous, entre les pieds : sous la table.")}}
-  const front=Math.random()<.5,ch=[tt('devant la boîte'),tt('derrière la boîte')],box='<rect x="90" y="70" width="120" height="100" rx="6" fill="#D6A461" stroke="currentColor" stroke-width="3"/><path d="M90 92 H210" stroke="currentColor" stroke-width="2"/>',a=`<text x="${front?150:150}" y="${front?178:84}" font-size="${front?62:56}" text-anchor="middle">${an[0]}</text>`;
+  const front=Math.random()<.5,ch=[tt('devant la boîte'),tt('derrière la boîte'),tt('à gauche de la boîte'),tt('à droite de la boîte')],box='<rect x="90" y="70" width="120" height="100" rx="6" fill="#D6A461" stroke="currentColor" stroke-width="3"/><path d="M90 92 H210" stroke="currentColor" stroke-width="2"/>',a=`<text x="${front?150:150}" y="${front?178:84}" font-size="${front?62:56}" text-anchor="middle">${an[0]}</text>`;
   return{html:pbq(txt)+`<svg class="shape wide" viewBox="0 0 300 190" role="img" aria-label="${tt('une boîte')}">${front?box+a:a+box}</svg>`,say:txt,choices:ch,a:ch[front?0:1],k:'d'+an[0]+front,l:tt('Sur, sous, devant, derrière'),calc:['',ch[front?0:1],''],
    why:front?tt("L'animal se voit en entier et cache le bas de la boîte : devant la boîte."):tt("La boîte cache une partie de l'animal : derrière la boîte.")}},
  // m 2 (English Year 2, backlog CON-29): faces, vertices and edges of the cube, the cuboid and the square-based pyramid;
@@ -5007,20 +5011,20 @@ Object.assign(GEN,{
    return{setclock:{from:pick([1,2,3,4,5,6,7,8,9,10,11].filter(x=>x!==h&&Math.abs(x-h)!==1))},html:pbq(txt),say:txt,a:h,k:'s'+h,l:tt('Place la petite aiguille'),calc:[tt('La petite aiguille montre le|horloge')+' ',h,''],
     why:tt('À {h} heures pile, la grande aiguille est sur le 12 et la petite aiguille montre le {h}.',{h})}}
   const f=m>=2&&(lo>=1||Math.random()<.5)?2:1;
-  if(f===1){const h=rnd(1,12),ids=[hm(h,0),hm(h%12+1,0),hm(h===1?12:h-1,0),hm(12,(h*5)%60)],pics={},sp=[[h,0],[h%12+1,0],[h===1?12:h-1,0],[12,(h*5)%60]];
+  if(f===1){const h=rnd(1,12),ids=[hm(h,0),hm(h%12+1,0),hm(h===1?12:h-1,0),h===12?hm(6,0):hm(12,h*5)],pics={},sp=[[h,0],[h%12+1,0],[h===1?12:h-1,0],h===12?[6,0]:[12,h*5]];
    ids.forEach((x,j)=>pics[x]=clockSVG(...sp[j]));const txt=(h===1?tt('Quelle horloge montre 1 heure ?'):tt('Quelle horloge montre {h} heures ?',{h}));
    return{html:pbq(txt),say:txt,choices:shuffle([...new Set(ids)]),pics,a:ids[0],k:'h'+h,l:tt('Les heures pile'),calc:['',ids[0],''],
     why:tt('À {h} heures pile, la grande aiguille est sur le 12 et la petite aiguille montre le {h}.',{h})}}
   const M=MOMENTS(),x=pick(M),txt=x[1]+' '+tt('Quelle heure est-il ?');
   return{html:pbq(txt),say:txt,choices:fourOf(x[2],M.map(y=>y[2])),a:x[2],k:'j'+x[0],l:tt('Les moments de la journée'),calc:['',x[2],''],
    why:tt('Le matin, on se lève et on va à l’école ; à midi, on déjeune ; l’après-midi, on goûte ; le soir, on se couche ; la nuit, on dort.')}},
- quadrillage:()=>{let pts,bad=null;const mirror=P=>P.map(([x,y])=>[4-x,y]);
-  while(!bad){do{pts=[[rnd(0,2),rnd(0,2)]];for(let j=0;j<rnd(3,4);j++){const [x,y]=pts[pts.length-1],d=pick([[1,0],[0,1],[-1,0],[0,-1],[1,1],[2,0],[0,2]]);pts.push([x+d[0],y+d[1]])}}
+ quadrillage:()=>{let pts,bad=null,bad2=null;const mirror=P=>P.map(([x,y])=>[4-x,y]);
+  while(!bad||!bad2){bad=bad2=null;do{pts=[[rnd(0,2),rnd(0,2)]];for(let j=0;j<rnd(3,4);j++){const [x,y]=pts[pts.length-1],d=pick([[1,0],[0,1],[-1,0],[0,-1],[1,1],[2,0],[0,2]]);pts.push([x+d[0],y+d[1]])}}
    while(pts.some(([x,y])=>x<0||y<0||x>4||y>4)||new Set(pts.map(String)).size<pts.length||segSet(pts)===segSet(mirror(pts)));
-   // the wrong copy: one point moved by one square, still on the grid, and it must look different from the model and its mirror
-   for(let t=0;t<20&&!bad;t++){const j=rnd(1,pts.length-1),dx=pick([1,-1]),b=pts.map((p,i)=>i===j?[p[0]+dx,p[1]]:p);
-    if(!b.some(([x])=>x<0||x>4)&&new Set(b.map(String)).size===b.length&&segSet(b)!==segSet(pts)&&segSet(b)!==segSet(mirror(pts)))bad=b}}
-  const mir=mirror(pts),ids=['1','2','3'],figs=shuffle([pts,bad,mir]),pics={};
+   // the two wrong copies: one point moved by one square, still on the grid, and they must look different from the model, its mirror and each other
+   for(let t=0;t<40&&!bad2;t++){const j=rnd(1,pts.length-1),dx=pick([1,-1]),b=pts.map((p,i)=>i===j?[p[0]+dx,p[1]]:p);
+    if(!b.some(([x])=>x<0||x>4)&&new Set(b.map(String)).size===b.length&&segSet(b)!==segSet(pts)&&segSet(b)!==segSet(mirror(pts))){if(!bad)bad=b;else if(segSet(b)!==segSet(bad))bad2=b}}}
+  const mir=mirror(pts),ids=['1','2','3','4'],figs=shuffle([pts,bad,bad2,mir]),pics={};
   ids.forEach((id,i)=>pics[id]=`<span class="cpy"><b>${id}</b>${gridFig(figs[i],5,'sm')}</span>`);const ans=ids[figs.indexOf(pts)],txt=tt('Quelle copie est exactement comme le modèle ?');
   return{html:pbq(txt)+gridFig(pts),say:txt,choices:ids,pics,a:ans,k:'q'+pts.join('|'),l:tt('Reproduire sur quadrillage'),calc:['',ans,''],
    why:tt('Compte les points, un trait après l’autre : à droite ou à gauche, en haut ou en bas, combien de carreaux. Une seule copie fait exactement le même chemin.')}},
@@ -5463,24 +5467,24 @@ function makeGeo(sp){if(!window.GEO||!GKIND[sp.k])return null;const real=Math.ra
   if(GBANK(k))return bankGeo(sp);
   // wrong answers come from places she has already met (same kind, levels up to hers)
   const same=[...new Set(lv.filter(l=>l.at<=upTo&&l.kind===k).flatMap(l=>l.items))].filter(x=>x!==id);
-  const others=n=>shuffle(same.slice()).slice(0,n);
+  const others=n=>shuffle(k==='oceans'&&!same.includes('arc')&&id!=='arc'?[...same,'arc']:same.slice()).slice(0,n); // four answers: the fourth ocean is only a name here
   const q={type:k,kind:k,form:f,id,spec:{k,f,id,s:sp.s},cat:GKIND[k][0],icon:GKIND[k][1],k:k+':'+f+':'+id,statKey:gKey(k),missKey:GMISS,catId:'geo'};
   const view=FKIND[k]||(k==='nations'?'uk':k==='countries'?(EUROPE_V.includes(id)?'europe':ASIA_V.includes(id)?'asie':'world'):'world');
   if(FKIND[k]){const all=[id,...same];
    if(f==='tap'){q.say=tt('Touche {a}.',{a:N.a});q.map={view,mode:'plain',tap:true,feats:all};q.a=id;q.show=cap(N.n);q.fix=tt("C'est ici : {a}.",{a:N.a})}
    else{q.say=k==='climats'?tt("Comment s'appelle cette zone de climat ?"):/^(villes|agglos)/.test(k)?tt("Comment s'appelle cette grande ville ?"):k==='deserts'?tt("Comment s'appelle ce désert ?"):/^(montagnes|massifs|monts)/.test(k)?tt("Comment s'appellent ces montagnes ?"):k==='mersuk'?tt("Comment s'appelle cette mer, ou cet océan ?"):k==='merscn'?tt("Comment s'appelle cette mer ?"):tt("Comment s'appelle ce fleuve ?");
-    q.map={view,mode:'plain',feats:all,fhi:id};q.choices=shuffle([id,...others(2)]);q.a=id;q.fix=tt("C'est {a}.",{a:N.a})}
+    q.map={view,mode:'plain',feats:all,fhi:id};q.choices=shuffle([id,...others(3)]);q.a=id;q.fix=tt("C'est {a}.",{a:N.a})}
    q.good=`[data-f="${id}"]`;q.pinF=id;return geoWhy(q,GFACT[id])}
   if(f==='tap'){q.say=tt('Touche {a}.',{a:N.a});q.map={view,mode:k==='continents'?'cont':'plain',tap:true,oceans:k==='oceans'};q.a=id;q.show=cap(N.n);
    q.fix=tt("C'est ici : {a}.",{a:N.a})}
   else if(f==='which'){q.say=k==='continents'?tt("Comment s'appelle ce continent ?"):k==='nations'?tt("Comment s'appelle ce pays du Royaume-Uni ?"):k==='oceans'?tt("Comment s'appelle cet océan ?"):tt("Comment s'appelle ce pays ?");
-   q.map={view,mode:'plain',hi:id,hiCont:k==='continents',oceans:k==='oceans'};q.choices=shuffle([id,...others(2)]);q.a=id;q.fix=tt("C'est {a}.",{a:N.a})}
+   q.map={view,mode:'plain',hi:id,hiCont:k==='continents',oceans:k==='oceans'};q.choices=shuffle([id,...others(3)]);q.a=id;q.fix=tt("C'est {a}.",{a:N.a})}
   else if(f==='flag'){q.say=tt('Quel est le drapeau {d} ?',{d:N.d});q.flags=shuffle([id,...others(3)]);q.a=id;q.fix=tt('Voici le drapeau {d}.',{d:N.d})}
-  else if(f==='flagname'){q.say=tt("C'est quel drapeau ?");q.flag=id;q.choices=shuffle([id,...others(2)]);q.a=id;q.fix=tt("C'est le drapeau {d}.",{d:N.d})}
-  else if(f==='cap'){const C2=geoCaps();q.say=tt('Quelle est la capitale {d} ?',{d:N.d});q.choices=shuffle([id,...others(2)]);q.labels={};q.choices.forEach(x=>q.labels[x]=C2[x]||x);q.a=id;q.fix=tt('La capitale {d} est {c}.',{d:N.d,c:C2[id]})}
-  else if(f==='capof'){const C2=geoCaps();q.say=tt('{c} est la capitale de quel pays ?',{c:C2[id]});q.choices=shuffle([id,...others(2)]);q.a=id;q.fix=tt('{c} est la capitale {d}.',{c:C2[id],d:N.d})}
+  else if(f==='flagname'){q.say=tt("C'est quel drapeau ?");q.flag=id;q.choices=shuffle([id,...others(3)]);q.a=id;q.fix=tt("C'est le drapeau {d}.",{d:N.d})}
+  else if(f==='cap'){const C2=geoCaps();q.say=tt('Quelle est la capitale {d} ?',{d:N.d});q.choices=shuffle([id,...others(3)]);q.labels={};q.choices.forEach(x=>q.labels[x]=C2[x]||x);q.a=id;q.fix=tt('La capitale {d} est {c}.',{d:N.d,c:C2[id]})}
+  else if(f==='capof'){const C2=geoCaps();q.say=tt('{c} est la capitale de quel pays ?',{c:C2[id]});q.choices=shuffle([id,...others(3)]);q.a=id;q.fix=tt('{c} est la capitale {d}.',{c:C2[id],d:N.d})}
   else{const c=contOf(id),A=cap(N.a);q.say=isAre(N,tt('{A} est sur quel continent ?',{A}),tt('{A} sont sur quel continent ?',{A}));q.map={view:'world',mode:'plain',hi:id};
-   q.choices=shuffle([c,...shuffle((GEO7?['eu','as','af','amn','ams','oc']:['eu','as','af','am','oc']).filter(x=>x!==c)).slice(0,2)]);q.a=c;q.fix=isAre(N,tt('{A} est {c}.',{A,c:contIn(c)}),tt('{A} sont {c}.',{A,c:contIn(c)}))}
+   q.choices=shuffle([c,...shuffle((GEO7?['eu','as','af','amn','ams','oc']:['eu','as','af','am','oc']).filter(x=>x!==c&&!(x==='eu'&&/^(tr|kz)$/.test(id))&&!(x==='as'&&id==='eg'))).slice(0,3)]);q.a=c;q.fix=isAre(N,tt('{A} est {c}.',{A,c:contIn(c)}),tt('{A} sont {c}.',{A,c:contIn(c)}))}
   if(f==='tap'||f==='which'){const A=cap(N.a),c=contIn(contOf(id));return geoWhy(q,GFACT[id]||(k==='countries'&&c?isAre(N,tt('{A} est {c}.',{A,c}),tt('{A} sont {c}.',{A,c})):''))}
   return q}finally{Math.random=real}}
 // the fact goes under the right answer, and the voice reads both (q.fix); q.fixShow is the right answer alone
