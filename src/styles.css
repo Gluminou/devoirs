@@ -1464,6 +1464,9 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .reveal.k-mission .mshow{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:min(560px,92vw);margin:8px auto 0;padding:8px 12px;background:rgba(255,255,255,.12);border-radius:18px}
 .mshow .mmedal{width:64px;height:64px}.mshow .mmedal img{width:100%;height:100%;object-fit:contain}
 .mshow .mmedal.mnew{animation:mslam .5s cubic-bezier(.3,1.6,.5,1) 1.1s both}
+.reveal.k-mission .mfete{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:10px;margin:8px auto 0;color:#fff;font-weight:700;animation:mslam .5s cubic-bezier(.3,1.6,.5,1) 1.4s both}
+.reveal.k-mission .mfete svg{width:110px;height:auto;overflow:visible}
+.pform.pfete button{white-space:nowrap;padding:0 4px}.pform.pfete button[aria-pressed="true"]{border-color:#E0B43A}
 .medvit{display:flex;flex-direction:column;align-items:center;gap:10px;margin:14px 0 10px;padding:16px;background:var(--paper);border:2px solid var(--line);border-radius:22px}
 .medvit .mcard{width:min(460px,100%);height:auto;display:block;filter:drop-shadow(0 4px 0 rgba(0,0,0,.12))}
 .medvit .medleft{margin:0;font-weight:700;color:var(--muted);text-align:center}

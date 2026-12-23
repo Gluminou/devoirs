@@ -113,7 +113,7 @@ const TRACK={
  fin_classe:['c','l','n'],            // JEU-60: Test page of a subject whose class is finished (subject, language, monsters beaten)
  bonus_langues:['n'],                 // CON-73: the bonus of all the languages of Orthographe (how many so far)
  minijeu_tot:['c','n'],              // JEU-57: first mini-game given early to a new profile (subject, victories over all subjects)
- defi_fini:['c','l','n'], defi_bouton:['c','l'], coffre_mission:['n'],
+ defi_fini:['c','l','n'], defi_bouton:['c','l'], coffre_mission:['n'], fete_familier:['c','i'], fete_familier_tenue:['c','i','on'],
  classe_choisie:['g'],               // CON-74: a parent changed the child's class in the Espace parents
  oeuf_choisi:['c'],                  // PAR-27: the egg of the first familiar
  reponse:['c','k','r','sec','m'],    // one answer: question key (no text), r 1|0, seconds, m test|ex
