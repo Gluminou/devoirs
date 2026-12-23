@@ -959,7 +959,7 @@ body:has(.alb){padding-bottom:0}
 .wrdlist{display:flex;flex-direction:column;gap:14px}
 /* the reveal: one scene per kind of unlock. --c is the moment the prize shows */
 .reveal{--c:1.25s}
-.reveal.k-shoes{--c:.95s}.reveal.k-robe{--c:1s}.reveal.k-gold{--c:1.3s}.reveal.k-pet{--c:2.35s}.reveal.k-grow{--c:1.7s}.reveal.k-theme{--c:1.35s}
+.reveal.k-shoes{--c:.95s}.reveal.k-robe{--c:1s}.reveal.k-gold{--c:1.3s}.reveal.k-pet{--c:2.35s}.reveal.k-grow{--c:1.7s}.reveal.k-theme{--c:1.5s}
 .reveal .flash{animation-delay:var(--c)}
 .reveal .rays{animation-delay:var(--c),var(--c)}
 .reveal .prize{animation-delay:calc(var(--c) + .1s),calc(var(--c) + 1.1s)}
@@ -1026,12 +1026,20 @@ body:has(.alb){padding-bottom:0}
 .reveal .prize.baby{width:38%;height:48%;animation:prize-still .3s ease-out .1s forwards,babypulse .4s ease-in-out .5s 3,fadeaway .3s ease-in var(--c) forwards}
 @keyframes babypulse{50%{transform:translate(-50%,-50%) scale(1.15)}}
 .reveal .prize.grown{width:62%;height:76%}
-/* theme: the colour of the new theme spreads, then a picture of it */
-.reveal .paint{position:absolute;left:50%;top:50%;width:30px;height:30px;border-radius:50%;transform:translate(-50%,-50%) scale(0);animation:paint 1.1s cubic-bezier(.6,0,.4,1) .25s forwards}
-@keyframes paint{to{transform:translate(-50%,-50%) scale(60)}}
+/* theme: a closed pot of paint (JEU-65) tips over, its colour spreads, then a picture of the theme */
+.reveal .potbox{position:relative;width:100%;height:0}
+.reveal .pot{position:absolute;left:50%;top:0;width:min(46vw,200px);margin-left:calc(min(46vw,200px) / -2);animation:chest-pot .3s cubic-bezier(.3,1.6,.5,1) both,fadeaway2 .25s linear calc(var(--c) - .15s) forwards}
+.reveal .pot svg{display:block;width:100%;height:auto;overflow:visible}
+.reveal .pot-lid{transform-box:fill-box;transform-origin:50% 100%;animation:potlid .5s cubic-bezier(.3,.8,.5,1) .35s forwards}
+.reveal .pot-body{transform-box:fill-box;transform-origin:100% 100%;animation:pottip .45s cubic-bezier(.5,0,.4,1.3) .5s forwards}
+@keyframes chest-pot{from{transform:scale(0)}to{transform:none}}
+@keyframes potlid{40%{transform:translate(-12%,-120%) rotate(-25deg);opacity:1}100%{transform:translate(-70%,-190%) rotate(-150deg);opacity:0}}
+@keyframes pottip{25%{transform:rotate(-8deg)}100%{transform:translate(-55%,0) rotate(82deg)}}
+.reveal .paint{position:absolute;left:50%;top:min(38vw,165px);width:30px;height:30px;margin:-15px 0 0 78px;border-radius:50%;transform:scale(0);animation:paint .75s cubic-bezier(.6,0,.5,1) .8s forwards}
+@keyframes paint{to{transform:scale(90)}}
 .reveal.k-theme .stage{position:static}
 .reveal .tprev{position:relative;opacity:0;animation:goldin2 .6s cubic-bezier(.2,1.5,.4,1) calc(var(--c) + .1s) forwards}
-.reveal .tprev .tsw{width:min(60vw,260px);height:min(44vw,190px);border-radius:22px;border:4px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.reveal .tprev .tsw{margin:0 auto;width:min(60vw,260px);height:min(44vw,190px);border-radius:22px;border:4px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .reveal .tprev .tsb{height:34%}.reveal .tprev .tsc{left:14%;right:14%;bottom:12%;height:30%;border-radius:12px}
 @keyframes goldin2{from{opacity:0;transform:scale(.3) rotate(-10deg)}to{opacity:1;transform:none}}
 .reveal.k-theme.live{background:transparent;transition:background .8s}.reveal.k-theme.live .stage,.reveal.k-theme.live .rays,.reveal.k-theme.live .flash,.reveal.k-theme.live .confetti{opacity:0;transition:opacity .6s}
@@ -1221,11 +1229,14 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 /* JEU-10: the reveal of a mini-game (12th victory): bubbles rise and pop (maths), or cards come and turn (Lecture),
    then the game's picture */
 .reveal .mrv{position:absolute;inset:0}
-.reveal .mrb{position:absolute;left:var(--x);bottom:0;width:20%;aspect-ratio:1;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 30% 30%,#fff8,transparent 40%),var(--h);opacity:0;animation:mrbup .9s ease-out calc(var(--i) * .1s) forwards}
-@keyframes mrbup{0%{opacity:0;transform:translateY(20%) scale(.4)}20%{opacity:1}80%{opacity:1;transform:translateY(-150%) scale(1)}100%{opacity:0;transform:translateY(-170%) scale(1.6)}}
-.reveal .mrc{position:absolute;bottom:20%;left:calc(9% + var(--i) * 21%);width:17%;aspect-ratio:3/4;border-radius:10px;border:3px solid #fff;background:repeating-linear-gradient(45deg,#A78BFA,#A78BFA 6px,#C4B5FD 6px 12px);opacity:0;animation:mrcin .35s cubic-bezier(.3,1.6,.5,1) calc(var(--i) * .18s) forwards,mrcflip .45s ease-in calc(.95s + var(--i) * .1s) forwards}
+/* JEU-65: all the bubbles, all the cards are in before the pause (.3s), they leave once she touches */
+.reveal .mrb{position:absolute;left:var(--x);bottom:var(--b,18%);width:20%;aspect-ratio:1;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 30% 30%,#fff8,transparent 40%),var(--h);opacity:0;animation:mrbin .15s ease-out calc(var(--i) * .03s) forwards,mrbup .6s ease-in calc(.35s + var(--i) * .08s) forwards}
+.reveal .mrb:nth-child(even){--b:42%}.reveal .mrb:nth-child(3){--b:10%}.reveal .mrb:nth-child(4){--b:50%}
+@keyframes mrbin{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(.9)}}
+@keyframes mrbup{0%{opacity:1;transform:scale(.9)}80%{opacity:1;transform:translateY(-110%) scale(1)}100%{opacity:0;transform:translateY(-130%) scale(1.6)}}
+.reveal .mrc{position:absolute;bottom:20%;left:calc(9% + var(--i) * 21%);width:17%;aspect-ratio:3/4;border-radius:10px;border:3px solid #fff;background:repeating-linear-gradient(45deg,#A78BFA,#A78BFA 6px,#C4B5FD 6px 12px);opacity:0;animation:mrcin .18s ease-out calc(var(--i) * .04s) forwards,mrcflip .45s ease-in calc(.45s + var(--i) * .12s) forwards}
 @keyframes mrcin{from{opacity:0;transform:translateY(30px) scale(.5)}to{opacity:1;transform:none}}
-@keyframes mrcflip{from{opacity:1}to{opacity:0;transform:rotateY(90deg) translateY(-30px)}}
+@keyframes mrcflip{from{opacity:1;transform:none}to{opacity:0;transform:rotateY(90deg) translateY(-30px)}}
 .reveal .prize.minip{display:grid;place-items:center}
 /* JEU-33 (Glums 2026-12-22): a bigger party for a mini-game and its new levels. Coloured rays, three rings that open like
    a portal, the game's picture jumps out of them and wiggles, sparkles fly out, then the row of levels lights up */
@@ -4149,6 +4160,14 @@ function eggSVG(cat,col){const c=col||{maths:'#C4B5FD',dictee:'#FDBA74',geo:'#86
  return `<svg viewBox="0 0 100 120" aria-hidden="true"><g class="egg-bottom"><path d="M12 66 Q12 116 50 116 Q88 116 88 66 L76 74 L64 62 L52 76 L40 62 L28 74 Z" fill="${c}" ${SW}/><circle cx="30" cy="96" r="5" fill="#fff" opacity=".6"/><circle cx="68" cy="100" r="4" fill="#fff" opacity=".6"/></g>
  <g class="egg-top"><path d="M12 66 Q10 6 50 6 Q90 6 88 66 L76 74 L64 62 L52 76 L40 62 L28 74 Z" fill="${c}" ${SW}/><circle cx="38" cy="30" r="6" fill="#fff" opacity=".6"/><circle cx="66" cy="44" r="5" fill="#fff" opacity=".6"/><circle cx="50" cy="20" r="3" fill="#fff" opacity=".6"/></g>
  <path class="egg-crack" d="M30 40 L38 48 L34 56 L44 60" fill="none" stroke="#2A2340" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+// JEU-65 (Glums' photo, 23/12): a theme had no closed thing to touch, the screen was empty until she opened it. A closed pot
+// of paint, in the colour of the theme: the lid pops off, the pot tips over and its paint covers the screen.
+function potSVG(c){const o='stroke="#2B1E3F" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"',d=mix(c,'#2B1E3F',.28),h=mix(c,'#ffffff',.45);
+ return `<svg viewBox="0 0 120 120" aria-hidden="true"><g class="pot-body"><path d="M20 46 Q6 78 30 84" fill="none" stroke="#2B1E3F" stroke-width="7" stroke-linecap="round"/><path d="M20 46 Q6 78 30 84" fill="none" stroke="#CFC8E3" stroke-width="2.6" stroke-linecap="round"/>
+ <path d="M20 40 L26 102 Q60 116 94 102 L100 40 Z" fill="#E9E4F5" ${o}/><path d="M80 47 L77 108 Q88 106 94 102 L100 40 Z" fill="#C5BCDD"/>
+ <path d="M22.4 62 Q60 76 97.6 62 L95.2 90 Q60 104 24.8 90 Z" fill="${c}" ${o}/><path d="M79.4 67.6 L78 95.8 Q88 93.6 95.2 90 L97.6 62 Q90 65.6 79.4 67.6 Z" fill="${d}"/>${tinyStar(54,83,9,'#FFF6D6')}
+ <path d="M20 40 L26 102 Q60 116 94 102 L100 40" fill="none" ${o}/><ellipse cx="60" cy="40" rx="40" ry="11" fill="#CFC8E3" ${o}/><ellipse cx="60" cy="41" rx="33" ry="7.6" fill="${c}" ${o}/></g>
+ <g class="pot-lid"><path d="M18 32 V40 Q18 52 60 52 Q102 52 102 40 V32 Z" fill="${d}" ${o}/><path d="M28 47 V58 Q28 63 32 63 Q36 63 36 58 V50 M42 51 V54 Q42 58 45.500 58 Q49 58 49 54 V51.600" fill="${c}" ${o}/><ellipse cx="60" cy="32" rx="42" ry="11.500" fill="${c}" ${o}/><path d="M30 31 Q38 25 54 24.500" fill="none" stroke="${h}" stroke-width="4" stroke-linecap="round"/></g></svg>`}
 // Unlocks won but not yet shown (an app closed too soon, a victory on another device's old version): shown one after the other.
 function pendingReveals(){if(battle||$('reveal'))return;
  const q=store.get('devoirs.show',null)||[];if(q.length){const [c,v]=q[0];store.set('devoirs.show',q.slice(1));if(CATS[c]&&rewardOf(c,v)){window._afterReveal=pendingReveals;gearReveal(c,v);return}return pendingReveals()}
@@ -4175,7 +4194,7 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;track('de
   :`<div class="sheet"><div class="peel">${stickerPicture(cat,r.j)}</div></div><div class="prize stkprize">${stickerPicture(cat,r.j)}</div>`;
  else if(r.kind==='decor')stage=`<div class="poster"><div class="prod"></div><div class="pic" style="background:${decorBg(cat+':'+r.j)} center/cover"></div></div>`;
  else if(r.kind==='mini')stage=`<div class="mrv">${cat==='lecture'?Array.from({length:4},(_,i)=>`<i class="mrc" style="--i:${i}"></i>`).join(''):Array.from({length:6},(_,i)=>`<i class="mrb" style="--x:${6+i*15}%;--i:${i};--h:${['#60A5FA','#F472B6','#34D399','#F5C542','#A78BFA','#F97316'][i]}"></i>`).join('')}</div><div class="mport"><i></i><i></i><i></i></div><div class="prize minip">${miniPic(cat)}</div><div class="mspk">${Array.from({length:10},(_,i)=>`<i style="--a:${i*36}deg;--h:${['#F5C542','#F472B6','#60A5FA','#34D399','#A78BFA'][i%5]}"></i>`).join('')}</div>`;
- else stage=`<div class="paint" style="background:${THEMES[cat][r.j].v.accent}"></div><div class="tprev">${themeSwatch(cat,r.j)}</div>`;
+ else stage=`<div class="potbox"><div class="paint" style="background:${THEMES[cat][r.j].v.accent}"></div><div class="pot">${potSVG(THEMES[cat][r.j].v.accent)}</div></div><div class="tprev">${themeSwatch(cat,r.j)}</div>`;
  const wear=r.kind==='theme'||r.kind==='robe'||r.kind==='sticker'||r.kind==='decor'||r.kind==='mini'?'':r.kind==='pet'||r.kind==='grow'?avatarSVG(cat,v,null,{pet}):avatarSVG(cat,v);
  el.innerHTML=`${rare||r.kind==='gold'||r.kind==='mini'?`<div class="rays${r.kind==='gold'?' goldrays':r.kind==='mini'?' minirays':''}"></div>`:''}<div class="flash"></div>
   <div class="stage">${stage}</div>
@@ -4207,7 +4226,7 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;track('de
  else if(r.kind==='sticker'){[.3,.55].forEach(t=>at(t,()=>sfx('tick')));at(.75,()=>sfx(newLook()?'open':'peel'));at(1.1,()=>sfx('slap'));at(1.25,()=>sfx('fanfare'))}
  else if(r.kind==='mini'){[.75,.9,1.05,1.2,1.35].forEach(t=>at(t,()=>sfx('pop')));at(1.4,()=>sfx('swish'));at(1.55,()=>sfx('bigfanfare'));
   const [a,b]=miniRevealSpan(r.j);for(let k=a;k<=b;k++)at(1.5+.9+(k-a)*.22,()=>sfx('tick'))}
- else{at(.3,()=>sfx('swish'));at(1.4,()=>sfx('bigfanfare'))}
+ else{at(.38,()=>sfx('pop'));at(.8,()=>sfx('swish'));at(1.55,()=>sfx('bigfanfare'))}
  at(T+.7,()=>speak(r.say,UI_VOICE,.9));
  // a new theme: the whole screen turns into it, live, with its visitor and a big burst; then she keeps it or not
  if(r.kind==='theme')at(T+.2,()=>{if(!el.isConnected)return;window.themePreview={cat,i:r.j};applyTheme();el.classList.add('live');document.documentElement.classList.add('rvlive');

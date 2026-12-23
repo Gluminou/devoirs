@@ -105,6 +105,14 @@ function eggSVG(cat,col){const c=col||{maths:'#C4B5FD',dictee:'#FDBA74',geo:'#86
  return `<svg viewBox="0 0 100 120" aria-hidden="true"><g class="egg-bottom"><path d="M12 66 Q12 116 50 116 Q88 116 88 66 L76 74 L64 62 L52 76 L40 62 L28 74 Z" fill="${c}" ${SW}/><circle cx="30" cy="96" r="5" fill="#fff" opacity=".6"/><circle cx="68" cy="100" r="4" fill="#fff" opacity=".6"/></g>
  <g class="egg-top"><path d="M12 66 Q10 6 50 6 Q90 6 88 66 L76 74 L64 62 L52 76 L40 62 L28 74 Z" fill="${c}" ${SW}/><circle cx="38" cy="30" r="6" fill="#fff" opacity=".6"/><circle cx="66" cy="44" r="5" fill="#fff" opacity=".6"/><circle cx="50" cy="20" r="3" fill="#fff" opacity=".6"/></g>
  <path class="egg-crack" d="M30 40 L38 48 L34 56 L44 60" fill="none" stroke="#2A2340" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+// JEU-65 (Glums' photo, 23/12): a theme had no closed thing to touch, the screen was empty until she opened it. A closed pot
+// of paint, in the colour of the theme: the lid pops off, the pot tips over and its paint covers the screen.
+function potSVG(c){const o='stroke="#2B1E3F" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"',d=mix(c,'#2B1E3F',.28),h=mix(c,'#ffffff',.45);
+ return `<svg viewBox="0 0 120 120" aria-hidden="true"><g class="pot-body"><path d="M20 46 Q6 78 30 84" fill="none" stroke="#2B1E3F" stroke-width="7" stroke-linecap="round"/><path d="M20 46 Q6 78 30 84" fill="none" stroke="#CFC8E3" stroke-width="2.6" stroke-linecap="round"/>
+ <path d="M20 40 L26 102 Q60 116 94 102 L100 40 Z" fill="#E9E4F5" ${o}/><path d="M80 47 L77 108 Q88 106 94 102 L100 40 Z" fill="#C5BCDD"/>
+ <path d="M22.4 62 Q60 76 97.6 62 L95.2 90 Q60 104 24.8 90 Z" fill="${c}" ${o}/><path d="M79.4 67.6 L78 95.8 Q88 93.6 95.2 90 L97.6 62 Q90 65.6 79.4 67.6 Z" fill="${d}"/>${tinyStar(54,83,9,'#FFF6D6')}
+ <path d="M20 40 L26 102 Q60 116 94 102 L100 40" fill="none" ${o}/><ellipse cx="60" cy="40" rx="40" ry="11" fill="#CFC8E3" ${o}/><ellipse cx="60" cy="41" rx="33" ry="7.6" fill="${c}" ${o}/></g>
+ <g class="pot-lid"><path d="M18 32 V40 Q18 52 60 52 Q102 52 102 40 V32 Z" fill="${d}" ${o}/><path d="M28 47 V58 Q28 63 32 63 Q36 63 36 58 V50 M42 51 V54 Q42 58 45.500 58 Q49 58 49 54 V51.600" fill="${c}" ${o}/><ellipse cx="60" cy="32" rx="42" ry="11.500" fill="${c}" ${o}/><path d="M30 31 Q38 25 54 24.500" fill="none" stroke="${h}" stroke-width="4" stroke-linecap="round"/></g></svg>`}
 // Unlocks won but not yet shown (an app closed too soon, a victory on another device's old version): shown one after the other.
 function pendingReveals(){if(battle||$('reveal'))return;
  const q=store.get('devoirs.show',null)||[];if(q.length){const [c,v]=q[0];store.set('devoirs.show',q.slice(1));if(CATS[c]&&rewardOf(c,v)){window._afterReveal=pendingReveals;gearReveal(c,v);return}return pendingReveals()}
@@ -131,7 +139,7 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;track('de
   :`<div class="sheet"><div class="peel">${stickerPicture(cat,r.j)}</div></div><div class="prize stkprize">${stickerPicture(cat,r.j)}</div>`;
  else if(r.kind==='decor')stage=`<div class="poster"><div class="prod"></div><div class="pic" style="background:${decorBg(cat+':'+r.j)} center/cover"></div></div>`;
  else if(r.kind==='mini')stage=`<div class="mrv">${cat==='lecture'?Array.from({length:4},(_,i)=>`<i class="mrc" style="--i:${i}"></i>`).join(''):Array.from({length:6},(_,i)=>`<i class="mrb" style="--x:${6+i*15}%;--i:${i};--h:${['#60A5FA','#F472B6','#34D399','#F5C542','#A78BFA','#F97316'][i]}"></i>`).join('')}</div><div class="mport"><i></i><i></i><i></i></div><div class="prize minip">${miniPic(cat)}</div><div class="mspk">${Array.from({length:10},(_,i)=>`<i style="--a:${i*36}deg;--h:${['#F5C542','#F472B6','#60A5FA','#34D399','#A78BFA'][i%5]}"></i>`).join('')}</div>`;
- else stage=`<div class="paint" style="background:${THEMES[cat][r.j].v.accent}"></div><div class="tprev">${themeSwatch(cat,r.j)}</div>`;
+ else stage=`<div class="potbox"><div class="paint" style="background:${THEMES[cat][r.j].v.accent}"></div><div class="pot">${potSVG(THEMES[cat][r.j].v.accent)}</div></div><div class="tprev">${themeSwatch(cat,r.j)}</div>`;
  const wear=r.kind==='theme'||r.kind==='robe'||r.kind==='sticker'||r.kind==='decor'||r.kind==='mini'?'':r.kind==='pet'||r.kind==='grow'?avatarSVG(cat,v,null,{pet}):avatarSVG(cat,v);
  el.innerHTML=`${rare||r.kind==='gold'||r.kind==='mini'?`<div class="rays${r.kind==='gold'?' goldrays':r.kind==='mini'?' minirays':''}"></div>`:''}<div class="flash"></div>
   <div class="stage">${stage}</div>
@@ -163,7 +171,7 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;track('de
  else if(r.kind==='sticker'){[.3,.55].forEach(t=>at(t,()=>sfx('tick')));at(.75,()=>sfx(newLook()?'open':'peel'));at(1.1,()=>sfx('slap'));at(1.25,()=>sfx('fanfare'))}
  else if(r.kind==='mini'){[.75,.9,1.05,1.2,1.35].forEach(t=>at(t,()=>sfx('pop')));at(1.4,()=>sfx('swish'));at(1.55,()=>sfx('bigfanfare'));
   const [a,b]=miniRevealSpan(r.j);for(let k=a;k<=b;k++)at(1.5+.9+(k-a)*.22,()=>sfx('tick'))}
- else{at(.3,()=>sfx('swish'));at(1.4,()=>sfx('bigfanfare'))}
+ else{at(.38,()=>sfx('pop'));at(.8,()=>sfx('swish'));at(1.55,()=>sfx('bigfanfare'))}
  at(T+.7,()=>speak(r.say,UI_VOICE,.9));
  // a new theme: the whole screen turns into it, live, with its visitor and a big burst; then she keeps it or not
  if(r.kind==='theme')at(T+.2,()=>{if(!el.isConnected)return;window.themePreview={cat,i:r.j};applyTheme();el.classList.add('live');document.documentElement.classList.add('rvlive');
