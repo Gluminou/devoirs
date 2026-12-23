@@ -133,12 +133,15 @@ function wardrobeScreen(){header(tt('Ma garde-robe'),'#');
    const me=$('bigme');if(me)me.innerHTML=avatarSVG('');mascot('happy')});
   // 4.63 (Glums): no « Tout enlever » button; a tap on a worn thing still takes it off.
   };
+ // JEU-77: « Je le mets ! » puts it on at once; the wardrobe opens to show it worn (a tap still takes it off)
+ const nw=window._wrdNew;if(nw){const [sl,id]=nw.split('|');if(sl&&id){o[sl]=id;save()}}
  draw();
  // 4.104 (PAR-01): coming from the present of the first launch, the thing she has just won glows, in view
- if(window._wrdNew){const b=view().querySelector(`[data-w="${CSS.escape(window._wrdNew)}"]`);window._wrdNew=null;if(b){b.classList.add('fresh');setTimeout(()=>b.scrollIntoView({behavior:'smooth',block:'center'}),300);wearTipMaybe(b)}}}
+ if(nw){const b=view().querySelector(`[data-w="${CSS.escape(nw)}"]`);window._wrdNew=null;if(b){b.classList.add('fresh');setTimeout(()=>b.scrollIntoView({behavior:'smooth',block:'center'}),300);mascot('happy');sfx('pop')}}}
 
 
-// PAR-32 (Glums 22/12): after « Je le mets ! », Gribouille shows the new thing in the wardrobe, on a first-launch profile
+// PAR-32 (Glums 22/12): after « Je le mets ! », Gribouille showed the new thing in the wardrobe, on a first-launch profile.
+// JEU-77: no longer called, the thing is already on her (kept for a later tip)
 function wearTipMaybe(b){const x=store.get('devoirs.ftue',null);if(!x||!x.place||typeof guideTip!=='function')return;
  const seen=store.get('devoirs.guide',null)||[];if(seen.includes('wear'))return;store.set('devoirs.guide',[...seen,'wear']);
  setTimeout(()=>{if(b.isConnected&&location.hash==='#garderobe')guideTip(wearSay(),'.wpick.fresh','point')},700)}
