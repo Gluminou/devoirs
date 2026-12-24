@@ -53,9 +53,18 @@ const CLASS_NAME=k=>k==='CP'?tt('CP'):k==='CE1'?tt('CE1'):k==='CE2'?tt('CE2'):k=
 function classLevel(c,L,lang){let R=CLASS_RANGES[c];if(R&&!Array.isArray(R))R=R[lang]||R[Object.keys(R)[0]];if(!R)return '';const T=[tt('débutant'),tt('avancé'),tt('expert')];if(L>=levelsOf(c,lang))return tt('programme terminé');
  for(const [k,a,b,cut] of R)if(L<=b){const n=b-a+1;return CLASS_NAME(k)+' '+T[cut?(L>=cut[1]?2:L>=cut[0]?1:0):n<3?(L>=b?2:0):Math.min(2,Math.floor(Math.max(0,L-a)*3/n))]}
  return CLASS_NAME(R[R.length-1][0])+' '+T[2]}
+// PAR-39 (Glums 23/12): one way of counting on every screen of the parents. A Test is a finished fight (devoirs.tests);
+// the first fight of a subject, which finds its level, is counted apart (devoirs.place.*, never in devoirs.tests).
+// Until she has beaten a monster after it, that level is only a starting point: « à confirmer », no class.
+function starts(c,lang){return Object.keys(CATS).filter(k=>isShown(k)&&(!c||k===c)).flatMap(k=>catLangs(k).filter(l=>!lang||l===lang).map(l=>({c:k,l,p:store.get(placeKey(k,l),null)}))).filter(x=>x.p&&typeof x.p.L==='number'&&x.p.d)}
+function startLevel(c,L,lang){const p=store.get(placeKey(c,lang),null);return !!(p&&typeof p.L==='number'&&L<=p.L)}
+function levelText(c,L,lang){return startLevel(c,L,lang)?tt('niveau de départ, à confirmer'):classLevel(c,L,lang)}
+const startsText=n=>pl(n,tt('{n} premier combat',{n}),tt('{n} premiers combats',{n}));
+// no percentage on fewer than 5 answers: it says nothing yet
+const RATE_MIN=5;
 function mergeStats(keys){const out={t:0,ok:0,last:'',hist:[]};keys.forEach(k=>{const s=statOf(k);out.t+=s.t;out.ok+=s.ok;out.last=(out.last+s.last).slice(-30);
  s.hist.forEach(h=>{let e=out.hist.find(x=>x.id===h.id);if(!e){e={id:h.id,t:0,ok:0};out.hist.push(e)}e.t+=h.t;e.ok+=h.ok})});out.hist.sort((a,b)=>a.id<b.id?-1:1);return out}
-function compRow(title,s,extra){const r=rate(s.last);
+function compRow(title,s,extra){const r=(s.last||'').length<RATE_MIN?null:rate(s.last);
  return `<tr><td><b>${esc(title)}</b>${extra?`<br><small>${extra}</small>`:''}</td><td class="pc ${cls(r)}">${r==null?'–':pct(r)}</td><td>${trend(s)||'–'}</td><td>${s.t}</td></tr>`}
 function compTable(rows){return `<div class="tablewrap"><table class="comp"><thead><tr><th>${tt('Compétence')}</th><th>${tt('Réussite')}</th><th>${tt('Tendance')}</th><th>${tt('Réponses')}</th></tr></thead><tbody>${rows}</tbody></table></div>`}
 // minutes spent (tests and exercises), from the session log
@@ -63,17 +72,17 @@ function compTable(rows){return `<div class="tablewrap"><table class="comp"><the
 // session is matched to its Test record (written a moment later), an exercise's cannot be and is not counted.
 function sessLang(x,T){if(x.lang||x.a!=='dictee')return x.lang||(x.a==='orthographe'?'fr-FR':'');const t=parseInt(String(x.id).slice(1),36)||0,m=t&&x.m==='test'?T.find(y=>y.a==='dictee'&&y.lang&&Math.abs((parseInt(String(y.id).slice(1),36)||0)-t)<20000):null;return m?m.lang:''}
 function minutesWeek(c,lang){const d0=new Date();d0.setDate(d0.getDate()-6);const from=dstr(d0),T=lang?store.get(TKEY,[]):[];return Math.round(store.get(SLOG,[]).filter(x=>(!c||isAct(x,c))&&x.d>=from&&(!lang||sessLang(x,T)===lang)).reduce((a,x)=>a+x.sec,0)/60)}
-function timeSection(only,lang){const TT=lang?store.get(TKEY,[]):[],S=store.get(SLOG,[]).filter(x=>(!only||isAct(x,only))&&(!lang||sessLang(x,TT)===lang)),days=[];
- for(let k=13;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const id=dstr(d),l=S.filter(x=>x.d===id);days.push({id,min:l.reduce((a,x)=>a+x.sec,0)/60,t:l.filter(x=>x.m==='test').length,e:l.filter(x=>x.m!=='test').length})}
- const max=Math.max(10,...days.map(x=>x.min)),wk=a=>({min:Math.round(a.reduce((s,x)=>s+x.min,0)),t:a.reduce((s,x)=>s+x.t,0),e:a.reduce((s,x)=>s+x.e,0)}),w0=wk(days.slice(0,7)),w1=wk(days.slice(7));
+function timeSection(only,lang){const T=store.get(TKEY,[]).filter(x=>only?isAct(x,only,lang):true),P=starts(only,lang),TT=lang?store.get(TKEY,[]):[],S=store.get(SLOG,[]).filter(x=>(!only||isAct(x,only))&&(!lang||sessLang(x,TT)===lang)),days=[];
+ for(let k=13;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const id=dstr(d),l=S.filter(x=>x.d===id);days.push({id,min:l.reduce((a,x)=>a+x.sec,0)/60,t:T.filter(x=>x.d===id).length,s:P.filter(x=>x.p.d===id).length,e:l.filter(x=>x.m!=='test').length})}
+ const max=Math.max(10,...days.map(x=>x.min)),wk=a=>({min:Math.round(a.reduce((s,x)=>s+x.min,0)),t:a.reduce((s,x)=>s+x.t,0),s:a.reduce((s,x)=>s+x.s,0),e:a.reduce((s,x)=>s+x.e,0)}),w0=wk(days.slice(0,7)),w1=wk(days.slice(7));
  // Glums (20 Dec 2026): « un peu désordonné ». Two weeks side by side, each with its total, then the bars per day.
- const week=(title,w,a)=>`<div class="twk"><p class="twkh"><b>${title}</b><span><b>${w.min} min</b> · ${pl(w.t,tt('{n} test',{n:w.t}),tt('{n} tests',{n:w.t}))} · ${pl(w.e,tt('{n} exercice',{n:w.e}),tt('{n} exercices',{n:w.e}))}</span></p>
+ const week=(title,w,a)=>`<div class="twk"><p class="twkh"><b>${title}</b><span><b>${w.min} min</b> · ${w.s?startsText(w.s)+' · ':''}${pl(w.t,tt('{n} test',{n:w.t}),tt('{n} tests',{n:w.t}))} · ${pl(w.e,tt('{n} exercice',{n:w.e}),tt('{n} exercices',{n:w.e}))}</span></p>
   <div class="days">${a.map(x=>{const d=new Date(x.id+'T12:00');return `<div class="day${x.id===today()?' now':''}"><b>${x.min?Math.round(x.min):''}</b><span class="bar"><i class="g" style="height:${x.min?Math.max(6,Math.round(x.min/max*100)):0}%"></i></span><small>${d.toLocaleDateString(UI_LOC,{weekday:'narrow'})}<br>${d.getDate()}</small></div>`}).join('')}</div></div>`;
  return `<section class="ptime"><h2>⏱️ ${tt('Temps de travail')}</h2><div class="twks">${week(tt("La semaine d'avant"),w0,days.slice(0,7))}${week(tt('Ces 7 derniers jours'),w1,days.slice(7))}</div>
   <p class="note">${tt("Minutes par jour, tests et exercices ensemble. Une pause de plus de 90 secondes entre deux réponses n'est pas comptée.")}</p></section>`}
 // Glums (20 Dec 2026): one line per mistake, no « test » / « exercice »; dictation: a language to choose.
-function errorsSection(only,n,th){const E=store.get(ELOG,[]).filter(x=>(!only||isAct(x,only))&&(!th||(only==='orthographe'?isAct(x,only,th):x.th===th))).slice(-(n||15)).reverse();
- if(!E.length)return `<p class="note">${th?tt('Aucune erreur enregistrée dans cette langue.'):only?tt('Aucune erreur enregistrée dans cette catégorie.'):tt('Aucune erreur enregistrée.')}</p>`;
+function errorsSection(only,n,lang){const E=store.get(ELOG,[]).filter(x=>!only||isAct(x,only,lang)).slice(-(n||15)).reverse();
+ if(!E.length)return `<p class="note">${lang?tt('Aucune erreur enregistrée dans cette langue.'):only?tt('Aucune erreur enregistrée dans cette catégorie.'):tt('Aucune erreur enregistrée.')}</p>`;
  return `<div class="tablewrap"><table class="errs"><thead><tr><th>${tt('Date')}</th><th>${tt('Question')}</th><th>${tt('Sa réponse')}</th><th>${tt('Bonne réponse')}</th></tr></thead><tbody>${E.map(x=>`<tr><td>${esc(x.d===today()?whenText(x.d):whenShort(x.d))}</td><td title="${esc(x.q)}">${esc(x.th&&x.a!=='dictee'?x.th+' : ':'')}${esc(x.q)}</td><td class="bad">${esc(x.you)}</td><td class="good">${esc(x.good)}</td></tr>`).join('')}</tbody></table></div>`}
 // for the parents: an unfinished Test, where it stands and how many times she left it
 function runLine(cat,lang,r){const left=(r.p||0)+1,v={i:r.i,n:r.qs.length,ok:r.ok};return `${CATS[cat].icon} ${esc(CATS[cat].name)}${lang?' '+LANGS[lang].flag:''} · ${tt('niveau {L}',{L:r.L})} · ${pl(r.i,tt('{i} question sur {n}',v),tt('{i} questions sur {n}',v))}, ${r.ok>1?tt('{ok} justes',v):tt('{ok} juste',v)} · ${tt('commencé {when}',{when:esc(whenText(r.d))})} · ${left>1?tt('quitté {k} fois',{k:left}):tt('quitté 1 fois')}`}
@@ -83,12 +92,12 @@ function progress(only,onlyLang){only=CATS[only]?only:null;onlyLang=langCat(only
  html+=timeSection(only,onlyLang);
  // Glums (20 Dec 2026): one box per dictation language, like the rows of the Espace parents
  const units=Object.keys(CATS).filter(sh).flatMap(c=>catLangs(c).filter(l=>!l||!onlyLang||l===onlyLang).map(l=>({c,l})));
- for(const {c,l} of units){const T=store.get(TKEY,[]).filter(x=>isAct(x,c,l)),last=T[T.length-1],key=l?c+':'+l:c,L=level(c,l);
+ for(const {c,l} of units){const T=store.get(TKEY,[]).filter(x=>isAct(x,c,l)),last=T[T.length-1],key=l?c+':'+l:c,L=level(c,l),st=store.get(placeKey(c,l),null);
   // Glums (20 Dec 2026): each box folds and unfolds; folded by default, remembered on this device
   const op=only===c||(store.get('devoirs-local.suivi.open',[])||[]).includes(key);
-  html+=`<details class="pcat" data-cat="${key}"${op?' open':''}><summary><h2>${CATS[c].icon} ${l?`${esc(CATS[c].name)} ${LANGS[l].flag} ${esc(langTitle(l))}`:esc(CATS[c].name)}</h2><span class="pcl">${classLevel(c,L,l)}</span><span class="fold">▾</span></summary><div class="pcb">`;
-  html+=`<div class="psum"><span>${tt('Niveau de combat')} <b>${L}</b> · <b>${classLevel(c,L,l)}</b></span><span>${pl(T.length,tt('{n} test',{n:T.length}),tt('{n} tests',{n:T.length}))}${last?`, ${tt('dernier {when}',{when:whenText(last.d)})} : ${last.ok}/${last.n} (${last.win?tt('réussi'):tt('non réussi')}${last.p?`, ${tt('quitté {k} fois en cours',{k:last.p})}`:''})`:''}</span></div>`;
-  {const r=runGet(c,l),cut=T.filter(x=>x.p);
+  html+=`<details class="pcat" data-cat="${key}"${op?' open':''}><summary><h2>${CATS[c].icon} ${l?`${esc(CATS[c].name)} ${LANGS[l].flag} ${esc(langTitle(l))}`:esc(CATS[c].name)}</h2><span class="pcl">${levelText(c,L,l)}</span><span class="fold">▾</span></summary><div class="pcb">`;
+  html+=`<div class="psum"><span>${tt('Niveau de combat')} <b>${L}</b> · <b>${levelText(c,L,l)}</b></span><span>${st&&st.d?tt('premier combat {when}',{when:whenText(st.d)})+' · ':''}${pl(T.length,tt('{n} test',{n:T.length}),tt('{n} tests',{n:T.length}))}${last?`, ${tt('dernier {when}',{when:whenText(last.d)})} : ${last.ok}/${last.n} (${last.win?tt('réussi'):tt('non réussi')}${last.p?`, ${tt('quitté {k} fois en cours',{k:last.p})}`:''})`:''}</span></div>`;
+  {const r0=runGet(c,l),r=r0&&r0.i>0?r0:null,cut=T.filter(x=>x.p);
    if(r||cut.length)html+=`<div class="psum runsum">${r?`<span>⚔️ ${tt('Test en cours :')} ${runLine(c,l,r)}</span>`:''}${cut.length?`<span>${(v=>(v.n>1?tt('{n} tests sur {all} quittés puis repris',v):tt('{n} test sur {all} quitté puis repris',v))+', '+(v.k>1?tt('{k} sorties en tout (depuis le 20 décembre 2026)',v):tt('{k} sortie en tout (depuis le 20 décembre 2026)',v)))({n:cut.length,all:T.length,k:cut.reduce((a,x)=>a+x.p,0)})}</span>`:''}</div>`}
   if(c==='maths'){html+=compTable(MCOMP.map(k=>{const ty=k.types.filter(t=>exList().some(e=>e.type===t));if(!ty.length)return '';
    // Glums (card, 20 Dec 2026): each exercise named with how far the Tests take it, « Compter : jusqu'à 100 · ... »
@@ -98,10 +107,10 @@ function progress(only,onlyLang){only=CATS[only]?only:null;onlyLang=langCat(only
    return compRow(GKIND[k][0]+(isBonusKind(k)?' '+tt('(bonus, hors programme)'):''),statOf(gKey(k)),isBonusKind(k)&&!bonusInTest(cL('geo',L))?tt('Dans les exercices, pas dans les combats du CP'):open?(open>1?tt('{n} niveaux sur {all} abordés',{n:open,all:kl.length}):tt('{n} niveau sur {all} abordé',{n:open,all:kl.length})):tt('Pas encore abordé dans les tests'))}).join(''))}
   if(QCM_CATS.includes(c)){html+=compTable(sThemes(c,l||undefined).map(t=>{if(t.num)return compRow(t.title,statOf(nKey(l)),tt("Les tests vont jusqu'à {n}",{n:numRange(cL(c,L,l),l)[1].toLocaleString(UI_LOC)}));const lv=sLevels(t.id,c),open=lv.filter(x=>x<=L).length;
    return compRow(t.title,statOf(sKey(t.id,c)),pl(open,tt('{n} niveau sur {all} abordé',{n:open,all:lv.length}),tt('{n} niveaux sur {all} abordés',{n:open,all:lv.length})))}).join(''))}
-  html+=`<p class="sub2">${tt('Erreurs récentes')}</p>${errorsSection(c,only?20:8,l?(c==='orthographe'?l:langTitle(l)):'')}`;
+  html+=`<p class="sub2">${tt('Erreurs récentes')}</p>${errorsSection(c,only?20:8,l)}`;
   if(only)html+=`<div class="row"><button class="btn" data-go="#suivi">${tt('Tout le suivi')}</button></div>`;
   html+='</div></details>'}
- html+=`<p class="note" style="text-align:center">${tt('Réussite : part de bonnes réponses sur les 30 dernières réponses en test. Tendance : les plus récentes comparées aux précédentes.')}</p>`;
+ html+=`<p class="note" style="text-align:center">${tt('Réussite : part de bonnes réponses sur les 30 dernières réponses en test, à partir de 5 réponses. Tendance : les plus récentes comparées aux précédentes.')}</p>`;
  view().innerHTML=html;view().querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
  view().querySelectorAll('details.pcat').forEach(d=>d.addEventListener('toggle',()=>{const o=new Set(store.get('devoirs-local.suivi.open',[])||[]);d.open?o.add(d.dataset.cat):o.delete(d.dataset.cat);store.set('devoirs-local.suivi.open',[...o])}));
  view().querySelectorAll('[data-errl]').forEach(b=>b.onclick=()=>{store.set('devoirs-local.errlang',b.dataset.errl);view().querySelectorAll('[data-errl]').forEach(x=>x.setAttribute('aria-pressed',x===b));view().querySelectorAll('[data-errw]').forEach(w=>w.hidden=w.dataset.errw!==b.dataset.errl)})}
@@ -222,7 +231,7 @@ function weekDigest(cats,from,T){
   learned.push(`<li>${unit(c,l)} : ${pl(w,tt('{n} monstre battu',{n:w}),tt('{n} monstres battus',{n:w}))}, ${tt('niveau {a} → {b}',{a:L0,b:L})}${nw.length?`<br><small>${tt('Nouveau : {list}',{list:nw.slice(0,4).join(', ')+(nw.length>4?', '+tt('et {n} autres',{n:nw.length-4}):'')})}</small>`:''}</li>`)}));
  // practised: answers and success per theme this week
  const wk=th.map(t=>{const h=statOf(t.key).hist.filter(x=>x.id>=from);return {...t,n:h.reduce((a,x)=>a+x.t,0),ok:h.reduce((a,x)=>a+x.ok,0)}}).filter(t=>t.n>0);
- const line=t=>`${CATS[t.c].icon} ${esc(t.title)} : ${pl(t.n,tt('{n} réponse',{n:t.n}),tt('{n} réponses',{n:t.n}))}, ${pct(t.ok/t.n).replace(' ','\u00a0')}`;
+ const line=t=>`${CATS[t.c].icon} ${esc(t.title)} : ${pl(t.n,tt('{n} réponse',{n:t.n}),tt('{n} réponses',{n:t.n}))}${t.n<RATE_MIN?'':', '+pct(t.ok/t.n).replace(' ','\u00a0')}`;
  const most=[...wk].sort((a,b)=>b.n-a.n).slice(0,3);
  const enough=wk.filter(t=>t.n>=8),low=enough.filter(t=>t.ok/t.n<.7).sort((a,b)=>a.ok/a.n-b.ok/b.n||b.n-a.n)[0];
  const work=low?`<p>${line(low)}</p><button class="btn" data-go="#suivi/${low.c}${low.lang?'/'+low.lang:''}">📊 ${tt('Voir le suivi')}</button>`

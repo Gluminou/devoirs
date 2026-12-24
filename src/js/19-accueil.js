@@ -47,8 +47,8 @@ function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),made=!!stor
 // Backlog PAR-13: in the order a parent looks: this week at a glance, the level of each subject (a subject not started
 // yet is greyed), what waits for them (sleeping monsters, Tests left unfinished), the detailed follow-up, the settings.
 function parentsPanel(){const d0=new Date();d0.setDate(d0.getDate()-6);const from=dstr(d0),cats=Object.keys(CATS).filter(isShown);
- const T=store.get(TKEY,[]).filter(x=>x.d>=from&&cats.some(c=>isAct(x,c))),min=cats.reduce((a,c)=>a+minutesWeek(c),0),won=T.filter(x=>x.win).length;
- const week=`<div class="pweek"><span><b>${min}</b> ${tt('min')}</span><span><b>${T.length}</b> ${pl(T.length,tt('test'),tt('tests'))}</span><span><b>${won}</b> ${pl(won,tt('victoire'),tt('victoires'))}</span></div>`;
+ const T=store.get(TKEY,[]).filter(x=>x.d>=from&&cats.some(c=>isAct(x,c))),min=cats.reduce((a,c)=>a+minutesWeek(c),0),won=T.filter(x=>x.win).length,ns=starts().filter(x=>x.p.d>=from).length;
+ const week=`<div class="pweek${ns?' four':''}"><span><b>${min}</b> ${tt('min')}</span>${ns?`<span><b>${ns}</b> ${pl(ns,tt('premier combat'),tt('premiers combats'))}</span>`:''}<span><b>${T.length}</b> ${pl(T.length,tt('test'),tt('tests'))}</span><span><b>${won}</b> ${pl(won,tt('victoire'),tt('victoires'))}</span></div>`;
  // PAR-16 (Glums 2026-12-21): « À surveiller » is laid out like the table above (same subject column, same icons),
  // one row per sleeping monster or unfinished Test, the details under it in small
  const subj=(c,l)=>`<b>${CATS[c].icon} ${l?`<span class="wl">${esc(CATS[c].name)} </span>${LANGS[l].flag} ${esc(LANGS[l].name)}<span class="wl">${l==='zh-CN'?' (zhōngwén)':''}</span>`:esc(CATS[c].name)}</b>`;
@@ -61,8 +61,8 @@ function parentsPanel(){const d0=new Date();d0.setDate(d0.getDate()-6);const fro
   ${(()=>{const by=store.get('devoirs-local.psort','lvl'),rows=Object.keys(CATS).filter(isShown).flatMap(c=>catLangs(c).map(l=>({c,l,L:level(c,l)})));
    // Glums (20 Dec 2026): highest level first by default; « Par matière » gives back the order of the tiles
    if(by==='lvl')rows.sort((a,b)=>b.L-a.L);
-   return `<div class="ptable"><div class="prow phead" aria-hidden="true"><span>${tt('Matière')}</span><span><span class="wl">${tt('Niveau')}</span><span class="ws">${tt('Niv.')}</span></span><span><span class="wl">${tt('Dernier test')}</span><span class="ws">${tt('Test')}</span></span><span><span class="wl">${tt('7 derniers jours')}</span><span class="ws">${tt('7 jours')}</span></span></div>${rows.map(({c,l,L})=>{const t=lastTest(c,l),m=minutesWeek(c,l);
-   return `<button class="prow${t||m?'':' pnone'}" data-go="#suivi/${c}${l?'/'+l:''}">${subj(c,l)}<span>${L}<span class="wl"> · ${classLevel(c,L,l)}</span></span><span>${t?`${t.ok}/${t.n} · <span class="wl">${whenText(t.d)}</span><span class="ws">${whenShort(t.d)}</span>`:'–'}</span><span>${m} min</span></button>`}).join('')}</div>`})()}
+   return `<div class="ptable"><div class="prow phead" aria-hidden="true"><span>${tt('Matière')}</span><span><span class="wl">${tt('Niveau')}</span><span class="ws">${tt('Niv.')}</span></span><span><span class="wl">${tt('Dernier test')}</span><span class="ws">${tt('Test')}</span></span><span><span class="wl">${tt('7 derniers jours')}</span><span class="ws">${tt('7 jours')}</span></span></div>${rows.map(({c,l,L})=>{const t=lastTest(c,l),m=minutesWeek(c,l),st=store.get(placeKey(c,l),null);
+   return `<button class="prow${t||m?'':' pnone'}" data-go="#suivi/${c}${l?'/'+l:''}">${subj(c,l)}<span>${L}<span class="wl"> · ${levelText(c,L,l)}</span></span><span>${t?`${t.ok}/${t.n} · <span class="wl">${whenText(t.d)}</span><span class="ws">${whenShort(t.d)}</span>`:st?`<small>${tt('premier combat')}</small>`:'–'}</span><span>${m} min</span></button>`}).join('')}</div>`})()}
   ${watch?`<p class="psec">${tt('À surveiller')}</p>${watch}`:''}
   <div class="pbtns one"><button class="btn main" data-go="#suivi">📊 ${tt('Suivi détaillé')}</button></div>
   <p class="psec">${tt('Réglages')}</p>
@@ -112,9 +112,10 @@ function homeMarks(i){const v=view(),n=homePages().length;v.querySelectorAll('.h
  v.querySelectorAll('.hdots span').forEach((d,k)=>d.classList.toggle('on',k===i));const r=v.querySelector('.hgo.r'),l=v.querySelector('.hgo.l');if(r)r.classList.toggle('off',i>=n-1);if(l)l.classList.toggle('off',i===0)}
 function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  if(tutoPending())return tutoRun(); // first launch, PAR-25: the tutorial fight before the subjects
+ if(tutoEggPending()){view().innerHTML='';return tutoEgg()} // PAR-43: the egg not chosen yet comes back
  if(ftuePicking())return homePick(); // first launch, backlog PAR-08: until her first fight, only the activities
  const made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||childName(),coll=collTiles();
- const html=`<div class="hwrap"><div class="hgreet">${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small></p>`:''}${famChip()}</div>
+ const html=`<div class="hwrap"><div class="hgreet">${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}${homeResume()||`<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small>`}</p>`:''}${famChip()}</div>
  <div class="hhero"><button class="moihero" data-go="#perso" aria-label="${esc(nm||tt('Mon personnage'))}"><span class="mhav mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="0 10 160 150"').replace(/<\/svg>\s*$/,misWear()+'</svg>')}</span></button></div>
  <div class="hpanel"><div class="htabs"><button data-pg="0"><span class="ti">${ico('satchel')}</span>${tt('Mes activités')}</button><button data-pg="1"><span class="ti">${ico('chest')}</span>${tt('Mes trésors')}</button></div>
   <div class="htrack"><div class="hrail"><section class="hpage">${actTiles(true)}</section><section class="hpage hp2">${coll}</section><section class="hpage hp3">${coll}</section></div></div>
@@ -149,3 +150,13 @@ let HOMEKEEP={};
 function homeTail(){const pb=$('parbtn');pb.hidden=false;pb.innerHTML=`${ico('parents')}<span>${tt('Parents')}</span>`;pb.setAttribute('aria-label',tt('Espace parents'));pb.onclick=parentsOpen;chronoPlace();
  if(ftueNeeded()){ftueOpen();return}
  setTimeout(()=>{if(location.hash!==''&&location.hash!=='#')return;pendingReveals();homeTourMaybe()},700)}
+// TEC-29 (app-common updates.js): the floating « Mettre à jour » bar shows only on the home page, never over a question
+// or a game; the footer keeps its button. Re-checked by updates.js at every change of screen.
+window.APP_UPDATE_BAR_OK=function(){const h=location.hash;return h===''||h==='#'};
+// JEU-83 (Glums 23/12, from the ChatGPT test): a fight left halfway, or a monster asleep, shows on home in place of the
+// question under the greeting: one button with that monster, straight to its page. The five subjects stay as they are.
+function homeResume(){for(const cat of Object.keys(CATS).filter(isShown))for(const l of langCat(cat)?catLangs(cat):['']){const lang=l||undefined;
+  const go=`#${cat}/test${l?'/'+l:''}`,L=level(cat,lang),mon=`<span class="hrmon">${monsterSVG(L,cat,lang)}</span>`;
+  if(runGet(cat,lang))return `<button class="hresume" data-go="${go}">${mon}${tt('On reprend ?')}</button>`;
+  if(cdOf(cat,lang))return `<button class="hresume" data-go="${go}">${mon}${tt('Réveille {name}',{name:esc(monsterName(L,cat,lang))})}</button>`}
+ return ''}

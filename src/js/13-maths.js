@@ -445,7 +445,7 @@ Object.assign(GEN,{
    why:tt('Deux étapes. D’abord {a} {o1} {b} = {s}. Puis {s} {o2} {c} = {r}.',{a,b,c,s:s1,r:ans,o1:op[0],o2:op[1]})}},
  addpose:(m,lo=0)=>{const carry=Math.random()<.6;let a,b;do{a=rnd(11,m-11);b=rnd(11,m-a)}while(((a%10+b%10)>=10)!==carry||a+b>m);
   const s=a+b,u=a%10+b%10,cell=x=>`<span>${x}</span>`;
-  return{html:`<div class="pose" aria-label="${a} + ${b}">${cell('')}${cell(Math.floor(a/10))}${cell(a%10)}${cell('+')}${cell(Math.floor(b/10))}${cell(b%10)}</div>`,
+  return{col:1,html:`<div class="pose" aria-label="${a} + ${b}">${cell('')}${cell(Math.floor(a/10))}${cell(a%10)}${cell('+')}${cell(Math.floor(b/10))}${cell(b%10)}</div>`,
    a:s,k:`${a}+${b}p`,l:tt('Calcule en colonnes : les unités d’abord'),calc:[`${a} + ${b} = `,s,''],
    why:carry?tt('Les unités : {u1} + {u2} = {u}, on écrit {w} et on retient 1 dizaine. Les dizaines : 1 + {t1} + {t2} = {t}. Résultat : {s}.',{u1:a%10,u2:b%10,u,w:u-10,t1:Math.floor(a/10),t2:Math.floor(b/10),t:1+Math.floor(a/10)+Math.floor(b/10),s})
     :tt('Les unités : {u1} + {u2} = {u}. Les dizaines : {t1} + {t2} = {t}. Résultat : {s}.',{u1:a%10,u2:b%10,u,t1:Math.floor(a/10),t2:Math.floor(b/10),t:Math.floor(a/10)+Math.floor(b/10),s})}}});
@@ -684,9 +684,13 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
   if(q.money)return drawMoney(q);
   if(q.setclock)return drawClock(q);
   if(q.mystery)return drawMystery(q);
-  const kp=(q.cmp||q.choices)?null:keypad(d=>{if(locked||typed.length>=5)return;typed+=d;$('ans').textContent=typed},()=>{if(locked)return;typed=typed.slice(0,-1);$('ans').textContent=typed||' '},()=>answer(typed));
+  // CON-79: a sum set out in columns (q.col) is filled from the right, « les unités d'abord »: the first digit goes under
+  // the units, the next one under the tens; Effacer takes back the last digit written
+  const shown=()=>{if(!q.col)return $('ans').textContent=typed||'\u00a0';$('ans').querySelectorAll('span').forEach((x,k)=>x.textContent=typed[2-k]||'')},
+   value=()=>q.col?[...typed].reverse().join('').replace(/^0+(?=\d)/,''):typed;
+  const kp=(q.cmp||q.choices)?null:keypad(d=>{if(locked||typed.length>=(q.col?3:5))return;typed+=d;shown()},()=>{if(locked)return;typed=typed.slice(0,-1);shown()},()=>answer(value()));
   view().innerHTML=`${head(q)}${q.l?`<div class="ql">${esc(q.l)}</div>`:''}${q.html||`<div class="q" id="qq">${esc(q.q)}</div>`}${q.say?`<div class="row"><button class="btn" id="qsay">🔊 ${tt('Écouter')}</button></div>`:''}
-   ${q.choices?`<div class="choices${q.pics?' pics':''}${q.row?' c4':''}"${q.pics?` style="--pc:${q.choices.length===3?3:2}"`:''}>${q.choices.map(c=>`<button data-c="${esc(c)}"${q.pics?' class="pic"':/^\p{Extended_Pictographic}/u.test(c)?' class="emo"':''}>${q.pics&&q.pics[c]!=null?q.pics[c]:esc(c)}</button>`).join('')}</div>`:q.cmp?`<div class="cmp">${['<','=','>'].map(s=>`<button data-c="${s}">${s}</button>`).join('')}</div>`:'<div class="answer" id="ans">&nbsp;</div>'}
+   ${q.choices?`<div class="choices${q.pics?' pics':''}${q.row?' c4':''}"${q.pics?` style="--pc:${q.choices.length===3?3:2}"`:''}>${q.choices.map(c=>`<button data-c="${esc(c)}"${q.pics?' class="pic"':/^\p{Extended_Pictographic}/u.test(c)?' class="emo"':''}>${q.pics&&q.pics[c]!=null?q.pics[c]:esc(c)}</button>`).join('')}</div>`:q.cmp?`<div class="cmp">${['<','=','>'].map(s=>`<button data-c="${s}">${s}</button>`).join('')}</div>`:q.col?'<div class="pose posr" id="ans"><span></span><span></span><span></span></div>':'<div class="answer" id="ans">&nbsp;</div>'}
    <div class="fb" id="fb"></div>${kp?kp.html:''}`;
   if(kp)unwire=kp.wire(view());else view().querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>answer(b.dataset.c));
   if(q.say){voxPre([q.say]);$('qsay').onclick=()=>speak(q.say,UI_VOICE,.8);setTimeout(()=>speak(q.say,UI_VOICE,.8),300)}};

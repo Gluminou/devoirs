@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.145.0",
+    "date": "2026-12-23",
+    "notes": [
+      "Corrections du rapport de test : bestiaire, niveau de départ, addition posée, suivi des parents, mini-jeux, écran de test, et l'œuf du premier familier qui revient"
+    ]
+  },
+  {
     "version": "4.144.0",
     "date": "2026-12-23",
     "notes": [
