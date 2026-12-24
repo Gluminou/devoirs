@@ -1628,6 +1628,7 @@ html.cataon{overflow:hidden}
 .opack.new{animation:obnew .6s cubic-bezier(.3,1.5,.5,1)}@keyframes obnew{0%{transform:scale(2.2) translateX(-40px);opacity:.3}}
 .omsg{grid-column:1/-1;margin:2px 0 0;text-align:center;font-weight:700;font-size:18px}
 .obon .blocks{display:none}
+@media(min-width:701px){.omat{grid-template-columns:1.4fr auto 1fr}.ojs{gap:5px}.ojs .jet{width:34px;height:34px}.many .opks{gap:5px}.many .opack{grid-template-columns:repeat(5,8px);gap:1px;padding:4px}.many .opack i{width:8px;height:8px;box-shadow:none}}
 @media(max-width:700px){.omat{grid-template-columns:1fr auto;gap:8px;padding:8px}.op{grid-column:1/-1;display:flex;gap:8px;align-items:center;justify-content:center;order:3}.op small{margin:0}.opks{min-height:0}.omsg{order:4;font-size:16px}
  .obox{grid-template-columns:repeat(5,31px);gap:3px;padding:6px}.obox span{width:31px;height:31px}.obox .jet{width:27px;height:27px}.ojs{gap:5px;min-height:70px}.ojs .jet{width:29px;height:29px}.opack{grid-template-columns:repeat(5,8px);gap:1px;padding:4px}.opack i{width:8px;height:8px;box-shadow:none}.obon .answer{min-height:60px;font-size:44px}}
 @media(prefers-reduced-motion:reduce){.obox.full,.opack.new{animation:none}}
@@ -7781,7 +7782,7 @@ const objSay=()=>[tt('Mets les jetons dans la boîte. À dix, elle se ferme.'),t
 function objTens(mat,n){const t=Math.floor(n/10),u=n%10,start=Math.max(0,t-1);let packs=start,loose=n-start*10,box=0,busy=false;
  const pack=k=>`<span class="opack${k?' new':''}">${'<i></i>'.repeat(10)}</span>`;
  const msg=()=>busy?objSay()[1]:loose+box<10?(loose+box?tt('Il reste {j} : pas assez pour un paquet.',{j:pl(loose+box,tt('{n} jeton',{n:loose+box}),tt('{n} jetons',{n:loose+box}))}):tt('Tous les jetons sont dans les paquets.')):objSay()[0];
- const draw=k=>{mat.innerHTML=`<div class="omat"><div class="oz ol"><small>${tt('Jetons')}</small><div class="ojs">${`<button class="jet" aria-label="${esc(tt('Un jeton'))}"></button>`.repeat(loose)}</div></div>
+ const draw=k=>{mat.innerHTML=`<div class="omat${t>5?' many':''}"><div class="oz ol"><small>${tt('Jetons')}</small><div class="ojs">${`<button class="jet" aria-label="${esc(tt('Un jeton'))}"></button>`.repeat(loose)}</div></div>
    <div class="oz ob"><small>${tt('Boîte de dix')}</small><div class="obox${busy?' full':''}">${Array.from({length:10},(_,j)=>`<span>${j<box?'<i class="jet"></i>':''}</span>`).join('')}</div></div>
    <div class="oz op"><small>${tt('Paquets de dix')}</small><div class="opks">${Array.from({length:packs},(_,j)=>pack(k&&j===packs-1)).join('')}</div></div>
    <p class="omsg">${esc(msg())}</p></div>`;wire()};

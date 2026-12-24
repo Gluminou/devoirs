@@ -13,7 +13,7 @@ const objSay=()=>[tt('Mets les jetons dans la boîte. À dix, elle se ferme.'),t
 function objTens(mat,n){const t=Math.floor(n/10),u=n%10,start=Math.max(0,t-1);let packs=start,loose=n-start*10,box=0,busy=false;
  const pack=k=>`<span class="opack${k?' new':''}">${'<i></i>'.repeat(10)}</span>`;
  const msg=()=>busy?objSay()[1]:loose+box<10?(loose+box?tt('Il reste {j} : pas assez pour un paquet.',{j:pl(loose+box,tt('{n} jeton',{n:loose+box}),tt('{n} jetons',{n:loose+box}))}):tt('Tous les jetons sont dans les paquets.')):objSay()[0];
- const draw=k=>{mat.innerHTML=`<div class="omat"><div class="oz ol"><small>${tt('Jetons')}</small><div class="ojs">${`<button class="jet" aria-label="${esc(tt('Un jeton'))}"></button>`.repeat(loose)}</div></div>
+ const draw=k=>{mat.innerHTML=`<div class="omat${t>5?' many':''}"><div class="oz ol"><small>${tt('Jetons')}</small><div class="ojs">${`<button class="jet" aria-label="${esc(tt('Un jeton'))}"></button>`.repeat(loose)}</div></div>
    <div class="oz ob"><small>${tt('Boîte de dix')}</small><div class="obox${busy?' full':''}">${Array.from({length:10},(_,j)=>`<span>${j<box?'<i class="jet"></i>':''}</span>`).join('')}</div></div>
    <div class="oz op"><small>${tt('Paquets de dix')}</small><div class="opks">${Array.from({length:packs},(_,j)=>pack(k&&j===packs-1)).join('')}</div></div>
    <p class="omsg">${esc(msg())}</p></div>`;wire()};
