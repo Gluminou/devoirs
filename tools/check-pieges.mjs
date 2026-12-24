@@ -90,7 +90,7 @@ for (const ui of ['fr', 'en', 'zh']) {
   const pose = q => p.evaluate(q => { battle = null; runMaths({ id: 'piege', type: q.type, title: 'Piège' }, [q, q], false); }, { l: '', calc: ['', q.a, ''], why: '', k: 'piege', cat: '', ...q });
   const keys = async s => { for (const c of s) await p.click(`.pad [data-k="${c}"]`); };
   const ok = () => p.click('.pad [data-k="ok"]');
-  const state = () => p.evaluate(() => document.querySelector('#fb .say.ok') ? 'juste' : document.getElementById('nx') ? 'faux' : 'rien');
+  const state = () => p.evaluate(() => document.querySelector('#fb .say.ok') ? 'juste' : (document.getElementById('nx') || document.getElementById('gsgo')) ? 'faux' : 'rien');
 
   const zero = { type: 'soustrou', q: '7 − ? = 7', a: 0 };
   await pose(zero); await ok(); check('✓ sans rien écrire ne compte pas', await state() === 'rien');
