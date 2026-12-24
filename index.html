@@ -1614,6 +1614,24 @@ html.cataon{overflow:hidden}
 .introhp{margin:2px auto 8px}
 .nextgift{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 8px;font-weight:800;color:#6D3FD1}
 .nextgift img,.nextgift .ico{width:30px;height:30px}
+
+/* CON-83 « Avec des objets » */
+.jet{display:inline-block;width:36px;height:36px;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 35% 30%,#FFD98A 0 22%,#F5A623 60%,#D9820B);box-shadow:inset 0 0 0 3px #C46F05,0 2px 0 #A85D00;touch-action:none;position:relative}
+.obtn{justify-content:center;margin:6px 0}.obtn .jet{width:22px;height:22px;vertical-align:-5px;margin-right:4px}.obtn .btn[aria-expanded=true]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.omat{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;max-width:860px;margin:4px auto 8px;padding:12px;border-radius:20px;background:color-mix(in srgb,var(--accent) 7%,var(--card,transparent));border:2px solid var(--line)}
+.oz{text-align:center;min-width:0}.oz small{display:block;color:var(--muted);font-weight:700;margin-bottom:6px;font-size:15px}
+.ojs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:flex-start;min-height:88px}.ojs .jet{width:40px;height:40px;cursor:grab}.ojs .jet.drag{z-index:5;cursor:grabbing}
+.obox{display:grid;grid-template-columns:repeat(5,46px);gap:5px;padding:9px;border-radius:14px;background:#B9783F;box-shadow:inset 0 0 0 4px #8A5426}.obox span{width:46px;height:46px;border-radius:10px;background:#F3DDBF;display:grid;place-items:center}
+.obox.full{animation:obfull .55s ease-in-out 2}@keyframes obfull{50%{transform:scale(1.07)}}
+.opks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:88px;align-content:flex-start}
+.opack{display:grid;grid-template-columns:repeat(2,13px);gap:2px;padding:5px;border-radius:9px;background:#B9783F;box-shadow:inset 0 0 0 3px #8A5426}.opack i{width:13px;height:13px;border-radius:50%;background:#F5A623;box-shadow:inset 0 0 0 2px #C46F05}
+.opack.new{animation:obnew .6s cubic-bezier(.3,1.5,.5,1)}@keyframes obnew{0%{transform:scale(2.2) translateX(-40px);opacity:.3}}
+.omsg{grid-column:1/-1;margin:2px 0 0;text-align:center;font-weight:700;font-size:18px}
+.obon .blocks{display:none}
+@media(max-width:700px){.omat{grid-template-columns:1fr auto;gap:8px;padding:8px}.op{grid-column:1/-1;display:flex;gap:8px;align-items:center;justify-content:center;order:3}.op small{margin:0}.opks{min-height:0}.omsg{order:4;font-size:16px}
+ .obox{grid-template-columns:repeat(5,31px);gap:3px;padding:6px}.obox span{width:31px;height:31px}.obox .jet{width:27px;height:27px}.ojs{gap:5px;min-height:70px}.ojs .jet{width:29px;height:29px}.opack{grid-template-columns:repeat(5,8px);gap:1px;padding:4px}.opack i{width:8px;height:8px;box-shadow:none}.obon .answer{min-height:60px;font-size:44px}}
+@media(prefers-reduced-motion:reduce){.obox.full,.opack.new{animation:none}}
+.obq .answer{min-height:56px;font-size:42px}.obq .pad{gap:6px}.obq .pad button{min-height:50px;font-size:27px;border-radius:14px}.obon .q{font-size:clamp(28px,5vw,44px);min-height:0;padding:0}
 </style>
 </head>
 <body>
@@ -4838,8 +4856,8 @@ const GEN={
   ?{q:`${a} + ? = ${c}`,a:b,k:`${a}+?=${c}`,l:tt("Complète l'addition à trou"),calc:[`${a} + `,b,` = ${c}`],why:gapWhy(a,c)}
   :{q:`? + ${b} = ${c}`,a:a,k:`?+${b}=${c}`,l:tt("Complète l'addition à trou"),calc:['',a,` + ${b} = ${c}`],why:tt("Le nombre caché, c'est {c} − {b} = {a}. Vérifie : {a} + {b} = {c}.",{c,b,a})}},
  dizaines:(m,lo=0)=>{const n=rnd(Math.max(11,lo+1),Math.max(11,m)),t=Math.floor(n/10),u=n%10,calc=[tt('{tens} = {x}, puis {x} + {u} = ',{tens:tens(t),x:t*10,u}),n,''];
-  if(Math.random()<.35)return{q:tt('{tens} et {units} = ?',{tens:tens(t),units:units(u)}),a:n,k:'t'+n,l:tt('Quel nombre ?'),calc,why:tt('{tens} = {x}, et {units} : {x} + {u} = {n}.',{tens:tens(t),x:t*10,units:units(u),u,n})};
-  return{html:`<div class="blocks" aria-label="${tt('{t} dizaines et {u} unités',{t,u})}">${'<span class="rod"></span>'.repeat(t)}<span class="units">${'<span class="cube"></span>'.repeat(u)}</span></div>`,a:n,k:n,l:tt("Combien de dizaines et d'unités ? Écris le nombre."),calc,why:tt('Il y a {bars} de 10, donc {x}, et {cubes} de 1 : {x} + {u} = {n}.',{bars:pl(t,tt('{n} barre',{n:t}),tt('{n} barres',{n:t})),x:t*10,cubes:pl(u,tt('{n} cube',{n:u}),tt('{n} cubes',{n:u})),u,n})}},
+  if(Math.random()<.35)return{obj:n,q:tt('{tens} et {units} = ?',{tens:tens(t),units:units(u)}),a:n,k:'t'+n,l:tt('Quel nombre ?'),calc,why:tt('{tens} = {x}, et {units} : {x} + {u} = {n}.',{tens:tens(t),x:t*10,units:units(u),u,n})};
+  return{obj:n,html:`<div class="blocks" aria-label="${tt('{t} dizaines et {u} unités',{t,u})}">${'<span class="rod"></span>'.repeat(t)}<span class="units">${'<span class="cube"></span>'.repeat(u)}</span></div>`,a:n,k:n,l:tt("Combien de dizaines et d'unités ? Écris le nombre."),calc,why:tt('Il y a {bars} de 10, donc {x}, et {cubes} de 1 : {x} + {u} = {n}.',{bars:pl(t,tt('{n} barre',{n:t}),tt('{n} barres',{n:t})),x:t*10,cubes:pl(u,tt('{n} cube',{n:u}),tt('{n} cubes',{n:u})),u,n})}},
  monnaie:(m,lo=0)=>{const purse=(UIL==='zh'?(m>50?[50,20,20,10,5,1,1,1,1]:m>15?[20,10,10,5,1,1,1,1]:[10,5,1,1,1,1]):m>50?[50,20,20,10,5,2,2,1,1]:m>15?[20,10,10,5,2,2,1,1]:[5,2,2,2,1,1,1,1]).filter(v=>v<=m||v===1),max=purse.reduce((a,b)=>a+b,0),top=Math.min(m,max),t=rnd(Math.min(top,Math.max(2,lo+1)),top);
   let need=t;const parts=[];purse.forEach(v=>{if(v<=need){need-=v;parts.push(v)}});const [b4,af]=curParts();
   return{money:{target:t,purse},a:t,k:'€'+t,unit:'€',l:tt('Fais {m} avec les pièces et le billet',{m:money(t)}),calc:[(parts.length>1?parts.join(' + ')+' = ':'')+b4,t,af],why:parts.length>1?tt("Prends d'abord la plus grosse pièce ou le plus gros billet qui ne dépasse pas, puis complète : {sum} = {m}.",{sum:parts.map(money).join(' + '),m:money(t)}):tt('Une seule pièce suffit : {m}.',{m:money(t)})}},
@@ -5393,9 +5411,10 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
   const shown=()=>{if(!q.col)return $('ans').textContent=typed||'\u00a0';$('ans').querySelectorAll('span').forEach((x,k)=>x.textContent=typed[2-k]||'')},
    value=()=>q.col?[...typed].reverse().join('').replace(/^0+(?=\d)/,''):typed;
   const kp=(q.cmp||q.choices)?null:keypad(d=>{if(locked||typed.length>=(q.col?3:5))return;typed+=d;shown()},()=>{if(locked)return;typed=typed.slice(0,-1);shown()},()=>answer(value()));
-  view().innerHTML=`${head(q)}${q.l?`<div class="ql">${esc(q.l)}</div>`:''}${q.html||`<div class="q" id="qq">${esc(q.q)}</div>`}${q.say?`<div class="row"><button class="btn" id="qsay">🔊 ${tt('Écouter')}</button></div>`:''}
+  view().innerHTML=`${head(q)}${q.l?`<div class="ql">${esc(q.l)}</div>`:''}${q.html||`<div class="q" id="qq">${esc(q.q)}</div>`}${q.say?`<div class="row"><button class="btn" id="qsay">🔊 ${tt('Écouter')}</button></div>`:''}${q.obj&&!test?objBtn(q):''}
    ${q.choices?`<div class="choices${q.pics?' pics':''}${q.row?' c4':''}"${q.pics?` style="--pc:${q.choices.length===3?3:2}"`:''}>${q.choices.map(c=>`<button data-c="${esc(c)}"${q.pics?' class="pic"':/^\p{Extended_Pictographic}/u.test(c)?' class="emo"':''}>${q.pics&&q.pics[c]!=null?q.pics[c]:esc(c)}</button>`).join('')}</div>`:q.cmp?`<div class="cmp">${['<','=','>'].map(s=>`<button data-c="${s}">${s}</button>`).join('')}</div>`:q.col?'<div class="pose posr" id="ans"><span></span><span></span><span></span></div>':'<div class="answer" id="ans">&nbsp;</div>'}
    <div class="fb" id="fb"></div>${kp?kp.html:''}`;
+  view().classList.remove('obon');view().classList.toggle('obq',!!q.obj&&!test);if(q.obj&&!test)objWire(q);
   if(kp)unwire=kp.wire(view());else view().querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>answer(b.dataset.c));
   if(q.say){voxPre([q.say]);$('qsay').onclick=()=>speak(q.say,UI_VOICE,.8);setTimeout(()=>speak(q.say,UI_VOICE,.8),300)}};
  // Paying with coins: no running total on screen, she adds up in her head.
@@ -7747,6 +7766,35 @@ function firstRecap(){const d=firstDay();if(!d)return '';const end=new Date(d+'T
   <div class="pweek${ns?' four':''}"><span><b>${min}</b> ${tt('min')}</span>${ns?`<span><b>${ns}</b> ${pl(ns,tt('premier combat'),tt('premiers combats'))}</span>`:''}<span><b>${T.length}</b> ${pl(T.length,tt('test'),tt('tests'))}</span><span><b>${won}</b> ${pl(won,tt('victoire'),tt('victoires'))}</span></div>
   ${rows.length?`<div class="pdig"><div><p class="psub">🧭 ${tt('Où chaque matière commence')}</p><ul>${rows.map(x=>`<li>${unit(x.c,x.l)} : ${tt('niveau {L}',{L:x.p.L})}</li>`).join('')}</ul>
   <small>${tt('Ce niveau vient de son premier combat dans la matière. Il monte à chaque monstre battu, à son rythme.')}</small></div></div>`:''}</div>`}
+// CON-83, « Avec des objets »: a button in the exercise (never in a fight) opens a mat where the child moves things to
+// understand the question. First mat: « Dizaines et unités ». Loose counters on one side, a box of ten in the middle, the
+// packets made on the other. A counter goes in the box with a tap or a finger slid to it; the tenth closes the box, which
+// becomes a packet: one ten. At most 19 counters are loose (47 = 3 packets ready, 17 counters), so there is always one
+// packet to make, never forty counters to carry. The mat shows the packets and the counters left, not the number: she
+// writes it herself.
+const objBtn=q=>`<div class="row obtn"><button class="btn" id="obgo" aria-expanded="false"><i class="jet"></i> ${tt('Avec des objets')}</button></div><div id="obmat"></div>`;
+function objWire(q){const go=$('obgo'),mat=$('obmat');if(!go)return;
+ go.onclick=()=>{const on=go.getAttribute('aria-expanded')!=='true';go.setAttribute('aria-expanded',on);sfx('pop');view().classList.toggle('obon',on);if(typeof hush==='function')hush();
+  if(on){objTens(mat,q.obj);speak(objSay()[0],UI_VOICE,.8)}else mat.innerHTML=''}}
+// the two sentences she hears (tools/voix.mjs records them)
+const objSay=()=>[tt('Mets les jetons dans la boîte. À dix, elle se ferme.'),tt('Dix jetons, ça fait un paquet : une dizaine !')];
+function objTens(mat,n){const t=Math.floor(n/10),u=n%10,start=Math.max(0,t-1);let packs=start,loose=n-start*10,box=0,busy=false;
+ const pack=k=>`<span class="opack${k?' new':''}">${'<i></i>'.repeat(10)}</span>`;
+ const msg=()=>busy?objSay()[1]:loose+box<10?(loose+box?tt('Il reste {j} : pas assez pour un paquet.',{j:pl(loose+box,tt('{n} jeton',{n:loose+box}),tt('{n} jetons',{n:loose+box}))}):tt('Tous les jetons sont dans les paquets.')):objSay()[0];
+ const draw=k=>{mat.innerHTML=`<div class="omat"><div class="oz ol"><small>${tt('Jetons')}</small><div class="ojs">${`<button class="jet" aria-label="${esc(tt('Un jeton'))}"></button>`.repeat(loose)}</div></div>
+   <div class="oz ob"><small>${tt('Boîte de dix')}</small><div class="obox${busy?' full':''}">${Array.from({length:10},(_,j)=>`<span>${j<box?'<i class="jet"></i>':''}</span>`).join('')}</div></div>
+   <div class="oz op"><small>${tt('Paquets de dix')}</small><div class="opks">${Array.from({length:packs},(_,j)=>pack(k&&j===packs-1)).join('')}</div></div>
+   <p class="omsg">${esc(msg())}</p></div>`;wire()};
+ const put=()=>{if(busy||!loose||box>9)return;loose--;box++;sfx('pop');if(box<10)return draw();
+  busy=true;draw();speak(objSay()[1],UI_VOICE,.8);setTimeout(()=>{if(!mat.isConnected||!mat.firstChild)return;busy=false;box=0;packs++;sfx('good');draw(true)},1300)};
+ const wire=()=>mat.querySelectorAll('.ojs .jet').forEach(b=>{let x0=0,y0=0,mv=false;
+  b.onpointerdown=e=>{x0=e.clientX;y0=e.clientY;mv=false;try{b.setPointerCapture(e.pointerId)}catch(x){}b.classList.add('drag')};
+  b.onpointermove=e=>{if(!b.classList.contains('drag'))return;const dx=e.clientX-x0,dy=e.clientY-y0;if(Math.hypot(dx,dy)>8)mv=true;b.style.transform=`translate(${dx}px,${dy}px) scale(1.15)`};
+  b.onpointerup=e=>{b.classList.remove('drag');b.style.transform='';const r=mat.querySelector('.ob').getBoundingClientRect(),m=14;
+   if(!mv||e.clientX>r.left-m&&e.clientX<r.right+m&&e.clientY>r.top-m&&e.clientY<r.bottom+m)put()};
+  b.onpointercancel=()=>{b.classList.remove('drag');b.style.transform=''};
+  b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();put()}}});
+ draw()}
 /* ---------- JEU-54: Mission du jour ---------- */
 /* Glums (backlog JEU-54, 22/12): each day, three « Défi du jour » on the subjects: two she has left aside and one she
    likes. Rules he set (14:48-14:50): the missions never take the lead over the general progression, so no banner on
