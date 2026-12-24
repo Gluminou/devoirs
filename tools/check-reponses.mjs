@@ -74,7 +74,11 @@ const STEP = n => p.evaluate(n => {
   const v = view(), vis = e => !!e && e.offsetParent !== null && !e.disabled, all = s => [...v.querySelectorAll(s)].filter(vis);
   // the last button of a reveal is « later » when there are two (a won mini-game: « Play! » would leave the Test)
   for (const o of document.querySelectorAll('.reveal, #reveal, .ovl, .modal')) { const bt = [...o.querySelectorAll('button')].filter(vis); if (bt.length) { bt[bt.length - 1].click(); return 'overlay'; } }
-  const nx = ['nx', 'next', 'rok'].map(x => document.getElementById(x)).find(vis); if (nx) { nx.click(); return 'next'; }
+  const nx = ['nx', 'next', 'rok', 'gsgo'].map(x => document.getElementById(x)).find(vis); if (nx) { nx.click(); return 'next'; }
+  // CON-83: on some questions she opens the mat and fills the box of ten before she answers
+  const ob = document.getElementById('obgo');
+  if (vis(ob) && ob.getAttribute('aria-expanded') === 'false' && n % 3 === 0) { ob.click(); for (let i = 0; i < 10; i++) { const t = v.querySelector('.ojs .jet'); if (t) for (const e of ['pointerdown', 'pointerup']) t.dispatchEvent(new PointerEvent(e, { bubbles: true, pointerId: 1, clientX: 5, clientY: 5 })); }
+    if (!v.querySelector('.obox.full')) throw new Error('CON-83: ten counters did not close the box'); return 'objects'; }
   const lok = document.getElementById('lok');
   if (lok) { const t = all('.lbank .ltile:not(.gone)'); if (t.length) { t[0].click(); return 'tile'; } if (vis(lok)) { lok.click(); return 'check'; } }
   const good = window.__mathAnswer != null ? String(window.__mathAnswer) : null, right = n % 2 === 0;

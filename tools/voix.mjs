@@ -130,6 +130,8 @@ for (const x of await page.evaluate(({ NMAX, first }) => {
   if (window.LECT && LECT.consignes) LECT.consignes().forEach(t => add(V, t));
   // Lecture sans micro (lecture.js): instructions, and in each language every word and sentence a correction reads
   if (first && window.LECT && LECT.sayAll) LECT.sayAll().forEach(([l, t]) => add(l, t));
+  // the mat « Avec des objets » (CON-83)
+  if (typeof objSay === 'function') objSay().forEach(t => add(V, t));
   // Gribouille, the guide of the first launch: his fixed sentences
   if (typeof guideSayAll === 'function') guideSayAll().forEach(t => add(V, t));
   // the session timer (PAR-05): Gribouille's two sentences

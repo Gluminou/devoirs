@@ -38,8 +38,8 @@ const CONNUS = new Set(`02-sons-et-voix.js:text,lang,rate
 34-catapulte.js:say 34-catapulte.js:list[wi].say
 27-minuteur.js:t
 32-fin-premiere-seance.js:hi 32-fin-premiere-seance.js:bye
-34-choix-oeuf.js:tt('Choisis 35-tutoriel.js:q.say 35-tutoriel.js:q.tip 35-tutoriel.js:t2 38-montrer-le-geste.js:p.say 33-choix-matiere.js:s 21-premier-lancement.js:G_SAY.redoEnd
-lecture.js:t lecture.js:say lecture.js:q.say lecture.js:b.dataset.lsay lecture.js:id==='vocab'?q.Q:q.Q.q lecture.js:pk.plain(q.t.w) lecture.js:fixSay`.split(/\s+/));
+34-choix-oeuf.js:tt('Choisis 38-avec-objets.js:objSay()[0] 38-avec-objets.js:objSay()[1] 35-tutoriel.js:q.say 35-tutoriel.js:q.tip 35-tutoriel.js:t2 38-montrer-le-geste.js:p.say 33-choix-matiere.js:s 21-premier-lancement.js:G_SAY.redoEnd
+lecture.js:t lecture.js:say lecture.js:q.say lecture.js:b.dataset.lsay lecture.js:id==='vocab'?q.Q:q.Q.q lecture.js:pk.plain(q.t.w) lecture.js:fixSay lecture.js:m lecture.js:tt('Regarde, lecture.js:D.w lecture.js:D.s`.split(/\s+/));
 const files = readdirSync(join(root, 'src/js')).filter(f => f.endsWith('.js')).map(f => ['src/js/' + f, f]).concat([['lecture.js', 'lecture.js']]);
 for (const [path, f] of files) {
   const lines = readFileSync(join(root, path), 'utf8').split('\n');
@@ -96,7 +96,7 @@ else {
       for (const g of ['CP', 'CE1', 'CE2']) { store.set('devoirs.grade', g); for (let i = 0; i < 20; i++) trialQs('maths', '', trialProbes('maths', '')).qs.forEach(q => add("maths : combat d'essai", V, q.say)); }
       for (let L = 0; L < levelsOf('maths'); L++) { store.set(lvlKey('maths'), L); for (let i = 0; i < 5; i++) buildTest(L).forEach(q => add('maths : Test', V, q.say)); }
       // reading: instructions in the language of the app, questions and corrections in the language that is read
-      LECT.consignes().forEach(t => add('Lecture : consignes', V, t));
+      LECT.consignes().forEach(t => add('Lecture : consignes', V, t)); objSay().forEach(t => add('maths : avec des objets', V, t));
       for (const l of Object.keys(LECT.PACKS)) { const pk = LECT.PACKS[l]; for (let k = 0; k < LECT.levels(l); k++) for (const q of LECT.testQs(pk, k, 60)) {
         if (q.g) { [].concat(q.say || []).forEach(t => add('Lecture', l, t)); if (q.fix) add('Lecture', l, q.fix.say); }
         else if (q.id === 'texte') add('Lecture', l, q.Q.q); else if (q.id === 'vocab') add('Lecture', l, q.Q); else if (q.t && q.t.w && typeof q.t.w === 'string') add('Lecture', l, pk.plain(q.t.w)); } }

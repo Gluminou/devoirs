@@ -432,7 +432,7 @@ body.battle #mascot,body.nocorner #mascot{display:none}
 .gchoices{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .gc{display:flex;align-items:center;gap:10px;border:2px solid var(--line);background:var(--paper);border-radius:16px;padding:12px 16px;font-family:var(--display);font-weight:600;font-size:22px;min-height:60px}
 .gc .hear{font-size:18px;padding:4px 6px;border-radius:10px;background:var(--bg)}
-.gc.ok{background:var(--ok);border-color:var(--ok);color:#fff}.gc.no{background:var(--bad);border-color:var(--bad);color:#fff}
+.gc.ok{background:var(--ok);border-color:var(--ok);color:#fff}.gc.no{background:var(--bad);border-color:var(--bad);color:#fff}.gc.ok :is(.syl0,.syl1,.mute),.gc.no :is(.syl0,.syl1,.mute){color:inherit}
 :root{--t-geo:#2E9E62}
 
 /* v2.1: centred arena, bigger character, new equipment reveal */
@@ -1616,3 +1616,22 @@ html.cataon{overflow:hidden}
 .introhp{margin:2px auto 8px}
 .nextgift{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 8px;font-weight:800;color:#6D3FD1}
 .nextgift img,.nextgift .ico{width:30px;height:30px}
+
+/* CON-83 « Avec des objets » */
+.jet{display:inline-block;width:36px;height:36px;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 35% 30%,#FFD98A 0 22%,#F5A623 60%,#D9820B);box-shadow:inset 0 0 0 3px #C46F05,0 2px 0 #A85D00;touch-action:none;position:relative}
+.obtn{justify-content:center;margin:6px 0}.obtn .jet{width:22px;height:22px;vertical-align:-5px;margin-right:4px}.obtn .btn[aria-expanded=true]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.omat{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;max-width:860px;margin:4px auto 8px;padding:12px;border-radius:20px;background:color-mix(in srgb,var(--accent) 7%,var(--card,transparent));border:2px solid var(--line)}
+.oz{text-align:center;min-width:0}.oz small{display:block;color:var(--muted);font-weight:700;margin-bottom:6px;font-size:15px}
+.ojs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:flex-start;min-height:88px}.ojs .jet{width:40px;height:40px;cursor:grab}.ojs .jet.drag{z-index:5;cursor:grabbing}
+.obox{display:grid;grid-template-columns:repeat(5,46px);gap:5px;padding:9px;border-radius:14px;background:#B9783F;box-shadow:inset 0 0 0 4px #8A5426}.obox span{width:46px;height:46px;border-radius:10px;background:#F3DDBF;display:grid;place-items:center}
+.obox.full{animation:obfull .55s ease-in-out 2}@keyframes obfull{50%{transform:scale(1.07)}}
+.opks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:88px;align-content:flex-start}
+.opack{display:grid;grid-template-columns:repeat(2,13px);gap:2px;padding:5px;border-radius:9px;background:#B9783F;box-shadow:inset 0 0 0 3px #8A5426}.opack i{width:13px;height:13px;border-radius:50%;background:#F5A623;box-shadow:inset 0 0 0 2px #C46F05}
+.opack.new{animation:obnew .6s cubic-bezier(.3,1.5,.5,1)}@keyframes obnew{0%{transform:scale(2.2) translateX(-40px);opacity:.3}}
+.omsg{grid-column:1/-1;margin:2px 0 0;text-align:center;font-weight:700;font-size:18px}
+.obon .blocks{display:none}
+@media(min-width:701px){.omat{grid-template-columns:1.4fr auto 1fr}.ojs{gap:5px}.ojs .jet{width:34px;height:34px}.many .opks{gap:5px}.many .opack{grid-template-columns:repeat(5,8px);gap:1px;padding:4px}.many .opack i{width:8px;height:8px;box-shadow:none}}
+@media(max-width:700px){.omat{grid-template-columns:1fr auto;gap:8px;padding:8px}.op{grid-column:1/-1;display:flex;gap:8px;align-items:center;justify-content:center;order:3}.op small{margin:0}.opks{min-height:0}.omsg{order:4;font-size:16px}
+ .obox{grid-template-columns:repeat(5,31px);gap:3px;padding:6px}.obox span{width:31px;height:31px}.obox .jet{width:27px;height:27px}.ojs{gap:5px;min-height:70px}.ojs .jet{width:29px;height:29px}.opack{grid-template-columns:repeat(5,8px);gap:1px;padding:4px}.opack i{width:8px;height:8px;box-shadow:none}.obon .answer{min-height:60px;font-size:44px}}
+@media(prefers-reduced-motion:reduce){.obox.full,.opack.new{animation:none}}
+.obq .answer{min-height:56px;font-size:42px}.obq .pad{gap:6px}.obq .pad button{min-height:50px;font-size:27px;border-radius:14px}.obon .q{font-size:clamp(28px,5vw,44px);min-height:0;padding:0}
