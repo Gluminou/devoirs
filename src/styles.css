@@ -1658,3 +1658,7 @@ html.cataon{overflow:hidden}
 .ogo{grid-column:1/-1;justify-content:center}
 .obon .frames{display:none}
 @media(max-width:700px){.omove,.ostory,.ofill{grid-template-columns:1fr}.oit{width:32px;height:32px}.oit .jet{width:28px;height:28px}.oplate{width:90px;min-height:90px}}
+/* PAR-63: on the first « choose a subject » screen, her character and the familiar beside Gribouille */
+.fpickg.withpet{display:flex;align-items:center;gap:14px;max-width:920px}.fpickg.withpet .guide{flex:1;min-width:0}.fpickg.withpet .gimg{width:clamp(96px,19vw,190px)}
+.pickpet{flex:none;width:clamp(120px,21vw,210px)}.pickpet svg{width:100%;height:auto;overflow:visible;display:block}.pickpet g.pet{cursor:pointer}
+@media(max-width:600px){.fpickg.withpet{flex-direction:column;gap:4px}.pickpet{width:140px}}

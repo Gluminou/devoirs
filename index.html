@@ -1673,6 +1673,10 @@ html.cataon{overflow:hidden}
 .ogo{grid-column:1/-1;justify-content:center}
 .obon .frames{display:none}
 @media(max-width:700px){.omove,.ostory,.ofill{grid-template-columns:1fr}.oit{width:32px;height:32px}.oit .jet{width:28px;height:28px}.oplate{width:90px;min-height:90px}}
+/* PAR-63: on the first « choose a subject » screen, her character and the familiar beside Gribouille */
+.fpickg.withpet{display:flex;align-items:center;gap:14px;max-width:920px}.fpickg.withpet .guide{flex:1;min-width:0}.fpickg.withpet .gimg{width:clamp(96px,19vw,190px)}
+.pickpet{flex:none;width:clamp(120px,21vw,210px)}.pickpet svg{width:100%;height:auto;overflow:visible;display:block}.pickpet g.pet{cursor:pointer}
+@media(max-width:600px){.fpickg.withpet{flex-direction:column;gap:4px}.pickpet{width:140px}}
 </style>
 </head>
 <body>
@@ -4559,7 +4563,7 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind
   setTimeout(()=>{themeVisitor(true);themeBurst(innerWidth/2,innerHeight*.35,22)},500);setTimeout(()=>themeBurst(innerWidth*.25,innerHeight*.6,14),1100);setTimeout(()=>themeBurst(innerWidth*.75,innerHeight*.6,14),1500)});
  };
  el.addEventListener('pointerup',open);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')open()});el.tabIndex=-1;setTimeout(()=>{try{el.focus({preventScroll:true})}catch(e){}},50);
- const close=()=>{document.documentElement.classList.remove('rvlive');setTimeout(()=>guideNovelty(r.kind),700);if(window.themePreview){window.themePreview=null;applyTheme()}el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);if(window._afterReveal){const f=window._afterReveal;window._afterReveal=null;setTimeout(f,450)}};
+ const close=()=>{document.documentElement.classList.remove('rvlive');setTimeout(()=>guideNovelty(r.kind),700);if(window.themePreview){window.themePreview=null;applyTheme()}el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);if(window._afterReveal){const f=window._afterReveal,now=window._afterNow;window._afterReveal=null;window._afterNow=null;setTimeout(f,now?0:450)}};
  if($('rtry'))$('rtry').onclick=()=>{if(r.kind==='sticker'||r.kind==='decor'){window._afterReveal=null;close();go('#album');return}if(r.kind==='mini'){window._afterReveal=null;close();go('#minijeux/'+MINI[cat].id);return}if(r.kind==='fx'){store.set('devoirs.fx',cat+':'+r.j);track('effet_choisi',{c:cat,i:r.j});close();return}if(r.kind==='theme'){store.set('devoirs.theme',{cat,i:r.j});track('theme_choisi',{c:cat,i:r.j});applyTheme()}else{store.set('devoirs.pet',{cat,i:r.j});companionCat=undefined;companion(cat)}close()};
  $('rok').onclick=close}
 // JEU-33 (Glums 2026-12-22): the reveal of a mini-game or of its next levels shows the row of levels 0 to 10: the ones
@@ -7036,7 +7040,22 @@ function homePick(){document.body.classList.add('nocorner');const t=window._pick
  view().innerHTML=`<div class="fpickg">${guideHTML(t,'cheer',t===G_SAY.pick?G_SAY.pick:G_SAY.tour)}</div><div class="fpickw">${pickTiles()}</div>`;
  fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);guideWire(view());
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));pickWire(view());const acts=document.querySelector('.tiles.acts');if(acts)acts.classList.add('fpulse');
- setTimeout(()=>{if(ftuePicking()&&(!location.hash||location.hash==='#'))gSpeak(t===G_SAY.pick?G_SAY.pick:G_SAY.tour)},G_IN)}
+ const pet=ftuePicking()&&pickShowPet(t===G_SAY.pick?G_SAY.pick:G_SAY.tour);
+ setTimeout(()=>{if(!pet&&ftuePicking()&&(!location.hash||location.hash==='#'))gSpeak(t===G_SAY.pick?G_SAY.pick:G_SAY.tour)},G_IN)}
+/* PAR-63 (Glums 25/12: Gribouille asked to touch the familiar on the one screen that did not show it, and his bubble cut
+   the voice asking to choose a subject): her character and the familiar that just hatched stand beside Gribouille, at
+   the top. The first time, he speaks of the familiar (the sentence of guideNovelty, recorded); once she touched it, or
+   a few seconds after he finished, he invites her to choose a subject. Still one Gribouille. */
+function pickShowPet(t){const v=view(),g=v.querySelector('.fpickg');if(!g)return false;
+ g.insertAdjacentHTML('beforeend',`<div class="pickpet">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="6 10 146 150"')}</div>`);
+ const pg=g.querySelector('.pickpet g.pet[data-p]');if(!pg){g.querySelector('.pickpet').remove();return false}g.classList.add('withpet');
+ const seen=store.get('devoirs.guide',null)||[];if(seen.includes('pet'))return false;store.set('devoirs.guide',[...seen,'pet']);
+ const [c,i]=pg.dataset.p.split(':');petNewTake(c,+i); // JEU-93 would put a second bubble: this sentence already says it
+ const gd=g.querySelector('.guide'),bub=gd.querySelector('.gbub'),t1=GUIDE_NEWS.pet,acts=v.querySelector('.tiles.acts');
+ bub.textContent=t1;gd.dataset.say=t1;if(acts)acts.classList.remove('fpulse');let done=false,tm=0;
+ const next=()=>{clearTimeout(tm);document.removeEventListener('click',tap,true);if(done||!bub.isConnected)return;done=true;bub.textContent=t;gd.dataset.say=t;if(acts)acts.classList.add('fpulse');gSpeak(t)};
+ const tap=e=>{if(e.target.closest&&e.target.closest('.pickpet g.pet')){clearTimeout(tm);tm=setTimeout(next,2600)}};document.addEventListener('click',tap,true);
+ setTimeout(()=>{if(!bub.isConnected||done)return;Promise.resolve(gSpeak(t1)).then(()=>{if(!done)tm=setTimeout(next,4000)})},G_IN);return true}
 // the end of her very first fight (the trial fight, or a Lecture Test which has none): the guided visit of home is next
 function ftueFirstFightDone(){if(!store.get('devoirs.ftuepick',false))return;store.set('devoirs.ftuepick',null);store.set('devoirs.ftuehome',1)}
 
@@ -7096,7 +7115,8 @@ const GUIDE_NEWS={pet:tt("Ton premier familier ! Il te suit partout. Touche-le p
  sticker:tt('Ton premier sticker ! Va le coller où tu veux dans Mon album.'),
  decor:tt('Un décor pour ton album ! Choisis-le pour une page de Mon album.'),
  fx:tt('Ton premier effet de combat ! Il part sur le monstre à chaque bonne réponse. Tu le choisis avant chaque combat.')};
-function guideNovelty(kind){const f=store.get(FTUE_KEY,null);if(!f||!f.place||!GUIDE_NEWS[kind]||battle)return;const seen=store.get('devoirs.guide',null)||[];if(seen.includes(kind))return;
+function guideNovelty(kind){const f=store.get(FTUE_KEY,null);if(!f||!f.place||!GUIDE_NEWS[kind]||battle)return;if(kind==='pet'&&ftuePicking())return; // PAR-63: said on homePick, beside the familiar
+const seen=store.get('devoirs.guide',null)||[];if(seen.includes(kind))return;
  store.set('devoirs.guide',[...seen,kind]);guideTip(GUIDE_NEWS[kind],null,'cheer')}
 
 /* ---------- trial fight (placement), first visit of each subject, for a profile made by the first launch ---------- */
@@ -7920,10 +7940,12 @@ function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
  draw()}
 // PAR-26 + PAR-27: the egg beside the monster becomes three eggs; she picks one, it hatches (the usual reveal of a new
 // familiar, which follows her at once), then the subjects
-function tutoEgg(){petGift(()=>go(''))}
+// PAR-62 (25/12): the end page of the tutorial is emptied first, so that nothing of it shows between the eggs, the
+// hatching and the subjects; the reveal then opens straight onto the subjects (window._afterNow)
+function tutoEgg(){view().innerHTML='';petGift(()=>go(''))}
 function petGift(done){if(petBonus())return done();
  eggChoice(it=>{if(!it)return done();const p=PET_BONUS[it.i];store.set('devoirs.petbonus',{i:it.i,g:0});
-  window._afterReveal=done;gearReveal('bonus',0,{k:'F',j:it.i,rare:2,kind:'pet',egg:p.egg,title:tt('Un nouveau familier !'),name:p.name,say:tt('Un nouveau familier : {n} !',{n:p.name})})},
+  window._afterReveal=done;window._afterNow=1;gearReveal('bonus',0,{k:'F',j:it.i,rare:2,kind:'pet',egg:p.egg,title:tt('Un nouveau familier !'),name:p.name,say:tt('Un nouveau familier : {n} !',{n:p.name})})},
   PET_BONUS.map((p,i)=>({cat:'bonus',i,col:p.egg})))}
 // it grows at her BONUS_GROW-th victory, all subjects together (the same reveal as a familiar of the ladder that grows)
 function bonusGrowMaybe(){const b=petBonus();if(!b||b.g||$('reveal'))return false;
@@ -8295,7 +8317,9 @@ function eggChoice(done,items){items=items||eggChoiceCats().map(c=>({cat:c,i:0})
   <div class="eggs">${items.map((x,k)=>`<button class="eggb" data-k="${k}" style="--k:${k}" aria-label="${esc(tt('Œuf {n}',{n:k+1}))}"><span class="eggi">${eggSVG(x.cat,x.col)}</span></button>`).join('')}</div>`;
  document.body.appendChild(el);guideWire(el);document.body.classList.add('nocorner');setTimeout(()=>{if(el.isConnected)gSpeak(eggSay())},G_IN);
  let picked=false;el.querySelectorAll('.eggb').forEach(b=>b.onclick=()=>{if(picked)return;picked=true;hush();sfx('pop');const it=items[+b.dataset.k];track('oeuf_choisi',{c:it.cat==='bonus'?'bonus-'+it.i:it.cat});
-  el.classList.add('picked');b.classList.add('on');setTimeout(()=>{el.classList.add('out');document.body.classList.remove('nocorner');setTimeout(()=>{el.remove();done(it)},300)},900)})}
+  el.classList.add('picked');b.classList.add('on');
+  // PAR-62: what comes next (the hatching) opens first, over the eggs, which then go: nothing shows between the two
+  setTimeout(()=>{done(it);setTimeout(()=>{el.classList.add('out');document.body.classList.remove('nocorner');setTimeout(()=>el.remove(),300)},350)},900)})}
 /* ---------- PAR-02: several children in one family, one profile each ---------- */
 /* The storage of each child is in 01-socle.js (FAM_K, PID, famRaw, PLS). Here: « Qui joue ? » when the app opens and
    there is more than one child, « Changer de joueur » on the home page, and Espace parents › Les enfants (add, play,

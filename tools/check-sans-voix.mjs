@@ -31,7 +31,7 @@ const CONNUS = new Set(`02-sons-et-voix.js:text,lang,rate 02-sons-et-voix.js:tex
 12-lecture-ancienne.js:item(+b.dataset.s,+b.dataset.i) 12-lecture-ancienne.js:w.dataset.w 12-lecture-ancienne.js:item(si,j) 12-lecture-ancienne.js:x.t
 13-maths.js:q.say 13-maths.js:t 16-science.js:cap(label(q,x.dataset.say)) 16-science.js:said 16-science.js:q.fix
 19-accueil.js:tt('Bonjour 20-espace-parents.js:"Qu'est-ce 20-espace-parents.js:SAMPLE[sel.dataset.l] 20-espace-parents.js:SAMPLE[b.dataset.test]
-21-premier-lancement.js:text 21-premier-lancement.js:t 21-premier-lancement.js:hi 21-premier-lancement.js:g.dataset.say 21-premier-lancement.js:G_SAY.hand
+21-premier-lancement.js:text 21-premier-lancement.js:t 21-premier-lancement.js:t1 21-premier-lancement.js:hi 21-premier-lancement.js:g.dataset.say 21-premier-lancement.js:G_SAY.hand
 21-premier-lancement.js:G_SAY.child 21-premier-lancement.js:say 21-premier-lancement.js:t===G_SAY.pick?G_SAY.pick:G_SAY.tour 21-premier-lancement.js:say||text 21-premier-lancement.js:x.dataset.n
 23-diplomes.js:dipSay(grand,k)
 24-mini-jeux.js:P[k++] 24-mini-jeux.js:rule.say 24-mini-jeux.js:say 24-mini-jeux.js:c.x.w 24-mini-jeux.js:String(x.n) 24-mini-jeux.js:cap(N.n)

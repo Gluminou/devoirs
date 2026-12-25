@@ -152,7 +152,22 @@ function homePick(){document.body.classList.add('nocorner');const t=window._pick
  view().innerHTML=`<div class="fpickg">${guideHTML(t,'cheer',t===G_SAY.pick?G_SAY.pick:G_SAY.tour)}</div><div class="fpickw">${pickTiles()}</div>`;
  fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);guideWire(view());
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));pickWire(view());const acts=document.querySelector('.tiles.acts');if(acts)acts.classList.add('fpulse');
- setTimeout(()=>{if(ftuePicking()&&(!location.hash||location.hash==='#'))gSpeak(t===G_SAY.pick?G_SAY.pick:G_SAY.tour)},G_IN)}
+ const pet=ftuePicking()&&pickShowPet(t===G_SAY.pick?G_SAY.pick:G_SAY.tour);
+ setTimeout(()=>{if(!pet&&ftuePicking()&&(!location.hash||location.hash==='#'))gSpeak(t===G_SAY.pick?G_SAY.pick:G_SAY.tour)},G_IN)}
+/* PAR-63 (Glums 25/12: Gribouille asked to touch the familiar on the one screen that did not show it, and his bubble cut
+   the voice asking to choose a subject): her character and the familiar that just hatched stand beside Gribouille, at
+   the top. The first time, he speaks of the familiar (the sentence of guideNovelty, recorded); once she touched it, or
+   a few seconds after he finished, he invites her to choose a subject. Still one Gribouille. */
+function pickShowPet(t){const v=view(),g=v.querySelector('.fpickg');if(!g)return false;
+ g.insertAdjacentHTML('beforeend',`<div class="pickpet">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="6 10 146 150"')}</div>`);
+ const pg=g.querySelector('.pickpet g.pet[data-p]');if(!pg){g.querySelector('.pickpet').remove();return false}g.classList.add('withpet');
+ const seen=store.get('devoirs.guide',null)||[];if(seen.includes('pet'))return false;store.set('devoirs.guide',[...seen,'pet']);
+ const [c,i]=pg.dataset.p.split(':');petNewTake(c,+i); // JEU-93 would put a second bubble: this sentence already says it
+ const gd=g.querySelector('.guide'),bub=gd.querySelector('.gbub'),t1=GUIDE_NEWS.pet,acts=v.querySelector('.tiles.acts');
+ bub.textContent=t1;gd.dataset.say=t1;if(acts)acts.classList.remove('fpulse');let done=false,tm=0;
+ const next=()=>{clearTimeout(tm);document.removeEventListener('click',tap,true);if(done||!bub.isConnected)return;done=true;bub.textContent=t;gd.dataset.say=t;if(acts)acts.classList.add('fpulse');gSpeak(t)};
+ const tap=e=>{if(e.target.closest&&e.target.closest('.pickpet g.pet')){clearTimeout(tm);tm=setTimeout(next,2600)}};document.addEventListener('click',tap,true);
+ setTimeout(()=>{if(!bub.isConnected||done)return;Promise.resolve(gSpeak(t1)).then(()=>{if(!done)tm=setTimeout(next,4000)})},G_IN);return true}
 // the end of her very first fight (the trial fight, or a Lecture Test which has none): the guided visit of home is next
 function ftueFirstFightDone(){if(!store.get('devoirs.ftuepick',false))return;store.set('devoirs.ftuepick',null);store.set('devoirs.ftuehome',1)}
 
@@ -212,7 +227,8 @@ const GUIDE_NEWS={pet:tt("Ton premier familier ! Il te suit partout. Touche-le p
  sticker:tt('Ton premier sticker ! Va le coller où tu veux dans Mon album.'),
  decor:tt('Un décor pour ton album ! Choisis-le pour une page de Mon album.'),
  fx:tt('Ton premier effet de combat ! Il part sur le monstre à chaque bonne réponse. Tu le choisis avant chaque combat.')};
-function guideNovelty(kind){const f=store.get(FTUE_KEY,null);if(!f||!f.place||!GUIDE_NEWS[kind]||battle)return;const seen=store.get('devoirs.guide',null)||[];if(seen.includes(kind))return;
+function guideNovelty(kind){const f=store.get(FTUE_KEY,null);if(!f||!f.place||!GUIDE_NEWS[kind]||battle)return;if(kind==='pet'&&ftuePicking())return; // PAR-63: said on homePick, beside the familiar
+const seen=store.get('devoirs.guide',null)||[];if(seen.includes(kind))return;
  store.set('devoirs.guide',[...seen,kind]);guideTip(GUIDE_NEWS[kind],null,'cheer')}
 
 /* ---------- trial fight (placement), first visit of each subject, for a profile made by the first launch ---------- */
