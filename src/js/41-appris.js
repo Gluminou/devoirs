@@ -23,12 +23,12 @@ function learnedFact(cat,lang,L){try{if(!QCM_CATS.includes(cat))return '';
  return t+' '+a.charAt(0).toUpperCase()+a.slice(1)+(/[.!?。！？]$/.test(a)?'':UIL==='zh'?'。':'.')}catch(e){}return ''}
 function learnedText(cat,lang,L){const name=monsterName(L,cat,lang),what=learnedAt(cat,lang,L);if(what)return tt('Avec {name}, tu as appris : {what}.',{name,what});
  const fact=learnedFact(cat,lang,L);return fact?tt('{name} t’a appris ça : {fact}',{name,fact}):tt('Contre {name}, tu as revu tout ce que tu savais déjà. Bravo !',{name})}
-// the bubble of Gribouille, written only, near the bottom of the screen; one at a time, gone with the page
-function learnedTip(text){const old=$('ftip');if(old)old.remove();const tip=document.createElement('div');tip.className='ftip mlearn';tip.id='ftip';
+// the bubble of Gribouille, written only, near the bottom of the screen; one at a time, gone with the page (also JEU-96)
+function gribNote(text){const old=$('ftip');if(old)old.remove();const tip=document.createElement('div');tip.className='ftip gnote';tip.id='ftip';
  tip.innerHTML=guideHTML(text,'cheer')+`<button class="ftipx" aria-label="${tt('Fermer')}">✕</button>`;document.body.appendChild(tip);
  const off=()=>{tip.remove();window.removeEventListener('hashchange',off)};tip.querySelector('.ftipx').onclick=off;window.addEventListener('hashchange',off)}
 // bestiaryScreen: every beaten monster of the page answers a touch
 function learnedWire(cat){view().querySelectorAll('.mgrid .ms.got[data-l]').forEach(m=>{m.setAttribute('role','button');m.tabIndex=0;
  const open=()=>{const L=+m.dataset.l,lang=m.dataset.lang||undefined;sfx('pop');m.classList.remove('mtap');void m.offsetWidth;m.classList.add('mtap');
-  learnedTip(learnedText(cat,lang,L));track('bestiaire_appris',{c:cat,l:lang||'',n:L})};
+  gribNote(learnedText(cat,lang,L));track('bestiaire_appris',{c:cat,l:lang||'',n:L})};
  m.onclick=open;m.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}}})}

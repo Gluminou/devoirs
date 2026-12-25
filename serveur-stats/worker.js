@@ -27,7 +27,7 @@ export const CHAMPS = {
   defi_fini: ['c', 'l', 'n'], defi_bouton: ['c', 'l'], coffre_mission: ['n'], fete_familier: ['c', 'i'], fete_familier_tenue: ['c', 'i', 'on'],
   classe_choisie: ['g'],
   oeuf_choisi: ['c'],
-  reponse: ['c', 'k', 'r', 'sec', 'm'], deblocage_vu: ['c', 'v', 'type'], theme_choisi: ['c', 'i'], familier_choisi: ['c', 'i'], familier_forme: ['c', 'i', 'f'], bestiaire_appris: ['c', 'l', 'n'],
+  reponse: ['c', 'k', 'r', 'sec', 'm'], deblocage_vu: ['c', 'v', 'type'], theme_choisi: ['c', 'i'], familier_choisi: ['c', 'i'], familier_forme: ['c', 'i', 'f'], bestiaire_appris: ['c', 'l', 'n'], mini_ferme: ['g', 'v'],
   familier_touche: ['c', 'i'], effet_choisi: ['c', 'i'], diplome: ['id'], erreur_js: ['m', 'f', 'ln'], echec_synchro: ['code'],
 };
 const MAX_CORPS = 100_000, MAX_EV = 500, GARDE_JOURS = 760; // 25 mois

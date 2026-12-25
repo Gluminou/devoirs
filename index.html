@@ -1439,7 +1439,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 /* JEU-32: the levels of a mini-game */
 .mlv{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin:2px auto 6px;max-width:560px}
 .mlvb{min-width:28px;height:30px;border-radius:9px;border:2px solid var(--line);background:var(--paper);font:700 14px var(--display);color:inherit;padding:0 4px;display:grid;place-items:center}
-.mlvb.on{background:var(--accent,#4F46E5);border-color:var(--accent,#4F46E5);color:#fff}.mlvb:disabled{opacity:.55}.mlvb .mlock{width:16px;height:16px}
+.mlvb.on{background:var(--accent,#4F46E5);border-color:var(--accent,#4F46E5);color:#fff}.mlvb:disabled,.mlvb[data-shut]{opacity:.55}.mlvb .mlock{width:16px;height:16px}
 .minicard .mlvl{font-weight:800}.mlvup{font-weight:800;color:#16A34A}
 
 
@@ -1897,7 +1897,7 @@ const TRACK={
  oeuf_choisi:['c'],                  // PAR-27: the egg of the first familiar
  reponse:['c','k','r','sec','m'],    // one answer: question key (no text), r 1|0, seconds, m test|ex
  deblocage_vu:['c','v','type'],      // unlock reveal: victory number, kind
- theme_choisi:['c','i'],familier_choisi:['c','i'],familier_forme:['c','i','f'],familier_touche:['c','i'],bestiaire_appris:['c','l','n'],
+ theme_choisi:['c','i'],familier_choisi:['c','i'],familier_forme:['c','i','f'],familier_touche:['c','i'],bestiaire_appris:['c','l','n'],mini_ferme:['g','v'],
  effet_choisi:['c','i'],            // JEU-53: a battle effect chosen (none = {})
  diplome:['id'],                     // 4.105: a diploma won, subject|language|class (e.g. maths||CP)
  erreur_js:['m','f','ln'],           // a JavaScript error: message (80 characters), file, line
@@ -7412,7 +7412,7 @@ function miniEnd(id,score,again,line,won){const best=miniBest(id),rec=score>best
 // not started; the button sits above the game, which stays dimmed and untouchable until then.
 function miniGo(start){const g=view().querySelector('.minigame');if(!g)return start();g.classList.add('mwait');
  const b=document.createElement('button');b.className='btn main big mgo';b.textContent=tt('Jouer !');
- b.onclick=()=>{b.remove();g.classList.remove('mwait');sfx('tick');start()};const at=g.querySelector('.mclockw');g.insertBefore(b,at||null)}
+ b.onclick=()=>{b.remove();g.classList.remove('mwait');const nt=document.querySelector('#ftip.gnote');if(nt)nt.remove();sfx('tick');start()};const at=g.querySelector('.mclockw');g.insertBefore(b,at||null)}
 function miniClock(sec,done){const bar=$('mclock');const t0=Date.now();let stop=false;
  const tick=()=>{if(stop||!bar||!bar.isConnected)return;const left=Math.max(0,sec-(Date.now()-t0)/1000);bar.style.width=(100*left/sec)+'%';if(left<=0){stop=true;return done()}requestAnimationFrame(tick)};
  requestAnimationFrame(tick);return()=>{stop=true}}
@@ -7499,8 +7499,17 @@ function miniLv(id){const t=miniTop(id),p=miniPick[id];return p!=null&&p<=t?p:t}
 function miniNextAt(cat){const L=ladderOf(cat),w=wins(cat);for(let v=w;v<L.length;v++)if(L[v][0]==='M')return v+1;return null}
 // the row of levels on a game's screen: the ones she may play, the next ones locked
 function miniLevels(id){const t=miniTop(id),cur=miniLv(id);
- return `<div class="mlv" role="group" aria-label="${esc(tt('Niveau'))}">${Array.from({length:11},(_,l)=>`<button class="mlvb${l===cur?' on':''}" data-lv="${l}" ${l<=t?'':'disabled'} aria-pressed="${l===cur}">${l<=t?l:'<img class="mlock" src="art/ui/lock-closed.webp" alt="" draggable="false">'}</button>`).join('')}</div>`}
-function miniLevelsWire(id,again){view().querySelectorAll('.mlvb[data-lv]').forEach(b=>b.onclick=()=>{if(b.disabled)return;miniPick[id]=+b.dataset.lv;sfx('tick');again()})}
+ return `<div class="mlv" role="group" aria-label="${esc(tt('Niveau'))}">${Array.from({length:11},(_,l)=>`<button class="mlvb${l===cur?' on':''}" data-lv="${l}" ${l<=t?'':'aria-disabled="true" data-shut="1"'} aria-pressed="${l===cur}">${l<=t?l:'<img class="mlock" src="art/ui/lock-closed.webp" alt="" draggable="false">'}</button>`).join('')}</div>`}
+function miniLevelsWire(id,again){view().querySelectorAll('.mlvb[data-lv]').forEach(b=>b.onclick=()=>{if(b.dataset.shut){sfx('pop');gribNote(miniWhy(id,+b.dataset.lv));track('mini_ferme',{g:id,v:+b.dataset.lv});return}miniPick[id]=+b.dataset.lv;sfx('tick');again()})}
+// JEU-96 (25/12): a closed level says why when touched: more victories in the subject (the ladder's tranches of
+// MINI_CAPS), or a round to win at the level before (and what that round asks), one level after the other
+function miniWhy(id,l){const cat=miniCat(id),open=miniOpen(id),G=MINI_GOAL[id];
+ if(l>miniCap(cat)){const j=MINI_CAPS.findIndex(c=>c>=l),L=ladderOf(cat);let k=0,at=null;for(let v=0;v<L.length;v++)if(L[v][0]==='M'){if(k===j){at=v+1;break}k++}
+  const n=at?at-wins(cat):0,m=cat==='dictee'?'':CATS[cat].name;
+  if(n>0&&m)return pl(n,tt('Ce niveau s’ouvre quand tu auras gagné encore {n} combat en {m}.',{n,m}),tt('Ce niveau s’ouvre quand tu auras gagné encore {n} combats en {m}.',{n,m}));
+  return tt('Ce niveau s’ouvre avec d’autres victoires contre les monstres.')}
+ if(l===open+1)return tt('Pour ouvrir ce niveau, réussis le niveau {p} : {goal}',{p:open,goal:G?G.txt(open):''});
+ return tt('Réussis d’abord le niveau {p}. Les niveaux s’ouvrent un par un.',{p:open})}
 const MINI_LV={motsmeles:l=>({S:7+Math.floor(l/3),n:Math.min(8,4+Math.floor(l/2)),back:l>=6}),
  vivant:l=>({auto:l>=3?Math.max(2000,6000-(l-3)*600):0,minus:l>=6}),
  drapeaux:l=>({k:Math.min(6,3+Math.floor(l/3))})};
@@ -8157,14 +8166,14 @@ function learnedFact(cat,lang,L){try{if(!QCM_CATS.includes(cat))return '';
  return t+' '+a.charAt(0).toUpperCase()+a.slice(1)+(/[.!?。！？]$/.test(a)?'':UIL==='zh'?'。':'.')}catch(e){}return ''}
 function learnedText(cat,lang,L){const name=monsterName(L,cat,lang),what=learnedAt(cat,lang,L);if(what)return tt('Avec {name}, tu as appris : {what}.',{name,what});
  const fact=learnedFact(cat,lang,L);return fact?tt('{name} t’a appris ça : {fact}',{name,fact}):tt('Contre {name}, tu as revu tout ce que tu savais déjà. Bravo !',{name})}
-// the bubble of Gribouille, written only, near the bottom of the screen; one at a time, gone with the page
-function learnedTip(text){const old=$('ftip');if(old)old.remove();const tip=document.createElement('div');tip.className='ftip mlearn';tip.id='ftip';
+// the bubble of Gribouille, written only, near the bottom of the screen; one at a time, gone with the page (also JEU-96)
+function gribNote(text){const old=$('ftip');if(old)old.remove();const tip=document.createElement('div');tip.className='ftip gnote';tip.id='ftip';
  tip.innerHTML=guideHTML(text,'cheer')+`<button class="ftipx" aria-label="${tt('Fermer')}">✕</button>`;document.body.appendChild(tip);
  const off=()=>{tip.remove();window.removeEventListener('hashchange',off)};tip.querySelector('.ftipx').onclick=off;window.addEventListener('hashchange',off)}
 // bestiaryScreen: every beaten monster of the page answers a touch
 function learnedWire(cat){view().querySelectorAll('.mgrid .ms.got[data-l]').forEach(m=>{m.setAttribute('role','button');m.tabIndex=0;
  const open=()=>{const L=+m.dataset.l,lang=m.dataset.lang||undefined;sfx('pop');m.classList.remove('mtap');void m.offsetWidth;m.classList.add('mtap');
-  learnedTip(learnedText(cat,lang,L));track('bestiaire_appris',{c:cat,l:lang||'',n:L})};
+  gribNote(learnedText(cat,lang,L));track('bestiaire_appris',{c:cat,l:lang||'',n:L})};
  m.onclick=open;m.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}}})}
 /* ---------- PAR-27: choose the first familiar among three eggs ---------- */
 /* Glums (backlog PAR-27, FTUE redesign of 22/12, for new customers): the first familiar (PAR-26) comes out of an egg the
