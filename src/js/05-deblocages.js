@@ -456,7 +456,8 @@ function petReact(g){if(g.classList.contains('preacting'))return;const [cat,i,st
  const W=(el,kf,o)=>{if(!el)return;o=Object.assign({fill:'both',easing:'ease-in-out'},o);if(o.origin){el.style.transformOrigin=o.origin;delete o.origin}if(still)o.duration=Math.min(o.duration,300);anims.push(el.animate(kf,o))};
  const S=(n,t)=>timers.push(setTimeout(()=>sfxPet(cat+'-'+i,n),t));
  try{R.play(P,fx,a,W,S)}catch(e){}
- timers.push(setTimeout(()=>{anims.forEach(x=>x.cancel());P.querySelectorAll('.jet').forEach(x=>x.remove());fx.remove();g.classList.remove('preacting')},R.d+150))}
+ timers.push(setTimeout(()=>{anims.forEach(x=>x.cancel());P.querySelectorAll('.jet').forEach(x=>x.remove());fx.remove();g.classList.remove('preacting')},R.d+150));
+ if(petNewTake(cat,+i))setTimeout(()=>{if(!battle&&!document.querySelector('.reveal'))petNewSay(cat,+i)},Math.min(R.d,1400))} // JEU-93
 // one listener for every familiar on every screen; it runs first, so touching the familiar does not press the button it sits in
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('g.pet[data-p]');if(!g)return;
  if(document.body.classList.contains('battle')||g.closest('.arena,.reveal,.duel'))return;e.stopPropagation();e.preventDefault();petReact(g)},true);

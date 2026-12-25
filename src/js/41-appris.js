@@ -24,9 +24,17 @@ function learnedFact(cat,lang,L){try{if(!QCM_CATS.includes(cat))return '';
 function learnedText(cat,lang,L){const name=monsterName(L,cat,lang),what=learnedAt(cat,lang,L);if(what)return tt('Avec {name}, tu as appris : {what}.',{name,what});
  const fact=learnedFact(cat,lang,L);return fact?tt('{name} t’a appris ça : {fact}',{name,fact}):tt('Contre {name}, tu as revu tout ce que tu savais déjà. Bravo !',{name})}
 // the bubble of Gribouille, written only, near the bottom of the screen; one at a time, gone with the page (also JEU-96)
-function gribNote(text){const old=$('ftip');if(old)old.remove();const tip=document.createElement('div');tip.className='ftip gnote';tip.id='ftip';
- tip.innerHTML=guideHTML(text,'cheer')+`<button class="ftipx" aria-label="${tt('Fermer')}">✕</button>`;document.body.appendChild(tip);
- const off=()=>{tip.remove();window.removeEventListener('hashchange',off)};tip.querySelector('.ftipx').onclick=off;window.addEventListener('hashchange',off)}
+function gribNote(text,link){const old=$('ftip');if(old)old.remove();const tip=document.createElement('div');tip.className='ftip gnote';tip.id='ftip';
+ tip.innerHTML=guideHTML(text,'cheer')+(link?`<div class="row gnlink"><button class="btn main" data-go="${esc(link.go)}">${esc(link.label)}</button></div>`:'')+`<button class="ftipx" aria-label="${tt('Fermer')}">✕</button>`;document.body.appendChild(tip);
+ const off=()=>{tip.remove();window.removeEventListener('hashchange',off)};tip.querySelector('.ftipx').onclick=off;window.addEventListener('hashchange',off);
+ const b=tip.querySelector('.gnlink [data-go]');if(b)b.onclick=()=>{off();go(b.dataset.go)}}
+/* JEU-93 (25/12): a familiar just won, touched for the first time, gets one sentence of Gribouille on what it does, and a
+   button to its page. What it really does today: it follows her everywhere, into her fights too, and plays when
+   touched (it has no power in the fight: giving it one would be a game design choice). Written only, as above. */
+function petNewMark(cat,i){const k=cat+':'+i,l=store.get('devoirs-local.petnew',null)||[];if(!l.includes(k))store.set('devoirs-local.petnew',[...l,k].slice(-6))}
+function petNewTake(cat,i){const k=cat+':'+i,l=store.get('devoirs-local.petnew',null)||[];if(!l.includes(k))return false;store.set('devoirs-local.petnew',l.filter(x=>x!==k));return true}
+function petNewSay(cat,i){const P=cat==='bonus'?PET_BONUS[i]:(PETS[cat]||[])[i];if(!P||!$)return;const n=P.short||P.name;
+ gribNote(tt('{n} te suit partout, même dans tes combats contre les monstres. Touche-le quand tu veux pour le voir jouer !',{n}),{label:tt('Voir {n}',{n}),go:'#familiers'})}
 // bestiaryScreen: every beaten monster of the page answers a touch
 function learnedWire(cat){view().querySelectorAll('.mgrid .ms.got[data-l]').forEach(m=>{m.setAttribute('role','button');m.tabIndex=0;
  const open=()=>{const L=+m.dataset.l,lang=m.dataset.lang||undefined;sfx('pop');m.classList.remove('mtap');void m.offsetWidth;m.classList.add('mtap');
