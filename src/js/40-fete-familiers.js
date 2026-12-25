@@ -14,7 +14,7 @@ function petFeteDrawn(c,i,stage){return !!petFeteTab()[c+'-'+i+'-'+(stage>1?2:1)
 function petFeteOn(c,i,stage){return petFeteHas(c,i)&&!petFeteList('petfeteoff').includes(petFeteKey(c,i))&&petFeteDrawn(c,i,stage)}
 // the same box as NL.pet (x -25, y -47, 50 x 48, xMidYMax), the festive picture overflowing it where its accessory goes
 function petFeteImg(c,i,stage){const st=stage>1?2:1,t=petFeteTab()[c+'-'+i+'-'+st];if(!t)return null;const [w,h,dx,dy,W,H]=t,k=Math.min(50/w,48/h),x0=-25+(50-w*k)/2,y0=1-h*k;
- return `<image href="art/pet/fete/${c}-${i}-${st}.webp?v=1" x="${(x0-dx*k).toFixed(2)}" y="${(y0-dy*k).toFixed(2)}" width="${(W*k).toFixed(2)}" height="${(H*k).toFixed(2)}" preserveAspectRatio="none"/>`}
+ return `<image href="art/pet/fete/${c}-${i}-${st}.webp?v=2" x="${(x0-dx*k).toFixed(2)}" y="${(y0-dy*k).toFixed(2)}" width="${(W*k).toFixed(2)}" height="${(H*k).toFixed(2)}" preserveAspectRatio="none"/>`}
 // a medal has just been won (missionMark): which familiar gets its festive outfit
 function petFeteGive(){const cur=myPet(),all=[cur,...myPets()].filter(Boolean),p=all.find(x=>!petFeteHas(x.cat,x.i)&&petFeteDrawn(x.cat,x.i,1));if(!p)return null;
  const k=petFeteKey(p.cat,p.i);store.set('devoirs.petfete',[...petFeteList('petfete'),k]);store.set('devoirs.petfetenew',k);track('fete_familier',{c:p.cat,i:p.i});return p}
