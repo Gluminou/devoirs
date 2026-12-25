@@ -4476,10 +4476,15 @@ function potSVG(c){const o='stroke="#2B1E3F" stroke-width="3" stroke-linejoin="r
  <path d="M20 40 L26 102 Q60 116 94 102 L100 40" fill="none" ${o}/><ellipse cx="60" cy="40" rx="40" ry="11" fill="#CFC8E3" ${o}/><ellipse cx="60" cy="41" rx="33" ry="7.6" fill="${c}" ${o}/></g>
  <g class="pot-lid"><path d="M18 32 V40 Q18 52 60 52 Q102 52 102 40 V32 Z" fill="${d}" ${o}/><path d="M28 47 V58 Q28 63 32 63 Q36 63 36 58 V50 M42 51 V54 Q42 58 45.500 58 Q49 58 49 54 V51.600" fill="${c}" ${o}/><ellipse cx="60" cy="32" rx="42" ry="11.500" fill="${c}" ${o}/><path d="M30 31 Q38 25 54 24.500" fill="none" stroke="${h}" stroke-width="4" stroke-linecap="round"/></g></svg>`}
 // Unlocks won but not yet shown (an app closed too soon, a victory on another device's old version): shown one after the other.
+// Backlog TEC-37 (25/12): a present counts as seen when she opens it, not when it is won. Before, the victory wrote it
+// seen at once, so an app shut between the victory and her touch lost the opening for good (tools/check-coupure.mjs).
+// seenBefore: right after victory v, everything before v is seen (as before), v too when it has nothing to open.
+function seenBefore(c,v,none){const k='devoirs.seen.'+c,s=store.get(k,null);if(none){store.set(k,v);return}if(s==null||+s<v-1)store.set(k,v-1)}
+function seenOpened(c,v){const k='devoirs.seen.'+c,s=store.get(k,null);if(s!=null&&+s===v-1)store.set(k,v)}
 function pendingReveals(){if(battle||$('reveal'))return;
  const q=store.get('devoirs.show',null)||[];if(q.length){const [c,v]=q[0];store.set('devoirs.show',q.slice(1));if(CATS[c]&&rewardOf(c,v)){window._afterReveal=pendingReveals;gearReveal(c,v);return}return pendingReveals()}
  for(const c of Object.keys(CATS).filter(hasGear)){const w=wins(c),s=+store.get('devoirs.seen.'+c,w);
-  if(w>s){store.set('devoirs.seen.'+c,s+1);if(rewardOf(c,s+1)){window._afterReveal=pendingReveals;gearReveal(c,s+1);return}}}
+  if(w>s){if(rewardOf(c,s+1)){window._afterReveal=pendingReveals;gearReveal(c,s+1);return}store.set('devoirs.seen.'+c,s+1)}}
  if(bonusGrowMaybe())return;missionChest()} // JEU-54: the chest of the day's mission comes after the rewards of her victories
 // R0: a reward that is not in the ladder (PAR-26: the familiar of the first egg, its growth), drawn the same way
 function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;track('deblocage_vu',{c:cat,v,type:r.kind});
@@ -4518,7 +4523,7 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;track('de
  // fit a piece in its box (it is drawn where she wears it)
  requestAnimationFrame(()=>el.querySelectorAll('.itm:not(.pfit)').forEach(sv=>{try{const bb=sv.getBBox(),p=6;sv.setAttribute('viewBox',`${bb.x-p} ${bb.y-p} ${bb.width+2*p} ${bb.height+2*p}`)}catch(e){}}));
  const at=(t,f)=>setTimeout(f,Math.max(0,t-PRE)*1000);
- const open=()=>{if(opened)return;opened=true;cancelAnimationFrame(waitT);el.classList.remove('wait');
+ const open=()=>{if(opened)return;opened=true;if(!R0)seenOpened(cat,v);cancelAnimationFrame(waitT);el.classList.remove('wait');
  if(r.kind==='item'){[.3,.62,.94].forEach(t=>at(t,()=>sfx('tick')));at(1.25,()=>sfx('open'));at(1.4,()=>sfx('fanfare'))}
  else if(r.kind==='shoes'){[.3,.6].forEach(t=>at(t,()=>sfx('tick')));at(.9,()=>sfx('pop'));[1.2,1.45,1.7,1.95].forEach(t=>at(t,()=>sfx('step')));at(1.5,()=>sfx('fanfare'))}
  else if(r.kind==='robe'){at(.9,()=>sfx('swish'));at(1.3,()=>sfx('fanfare'))}
@@ -4566,9 +4571,9 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
  if(b)runClear(cat,lang); // the Test is over: the next one is a new one
  const before=wins(cat),bonWas=lgBonusLevel();if(win)store.set(lvlKey(cat,lang),L+1);const cd=!win&&b?cdStart(b):null;const after=wins(cat);if(after>before)earlyMini(cat,after);let rw=after>before?rewardOf(cat,after):null;
  // CON-73: the bonus of all the languages; alone it is the present of this victory, else it opens right after the first one
- const bon=win?lgBonusWin(cat,bonWas):0,only=bon&&!rw&&after<=before;let rwCat=cat,rwV=after;if(only){rwCat='dictee';rwV=bon;rw=rewardOf(rwCat,rwV)}if(bon)store.set('devoirs.seen.dictee',bon);
+ const bon=win?lgBonusWin(cat,bonWas):0,only=bon&&!rw&&after<=before;let rwCat=cat,rwV=after;if(only){rwCat='dictee';rwV=bon;rw=rewardOf(rwCat,rwV)}if(bon)seenBefore('dictee',bon,!rewardOf('dictee',bon));
  const allWon=win&&after>before&&!rw&&!first; // CON-03: a victory after the last unlock of the subject
- if(after>before)store.set('devoirs.seen.'+cat,after); // the last victory whose unlock she has seen
+ if(after>before)seenBefore(cat,after,!(rw&&rwCat===cat)); // the last victory whose unlock she has seen (TEC-37: once she opened it)
  const dips=win&&b?diplomaWin(cat,lang,L):[]; // 4.105 (JEU-04): the grand boss of a class gives its diploma, after the unlock
  testDone(cat,ok,n,lang,L,win,pauses,bon);track('test_fin',{c:cat,l:lang,n:L,r:win?'gagne':'fui',ok,q:n,p:pauses,z:!!cd});sfx(win?'victory':'flee');mascot(win?'party':'wave');const wearIt=first&&rw&&(rw.kind==='item'||rw.kind==='shoes'||rw.kind==='robe');if(rw)setTimeout(()=>{const last=()=>{const pe=view().querySelector('.party.end.held');if(pe)pe.classList.remove('held');const g=$('endgear');if(g){g.style.visibility='';g.classList.add('go');endParty()}if(wearIt)setTimeout(()=>{guideTip(G_SAY.wear,'#twear','point');firstTipRoom('#twear')},900);if(dips.length)setTimeout(()=>diplomaReveal(dips),400)};window._afterReveal=bon&&!only&&rewardOf('dictee',bon)?()=>{window._afterReveal=last;gearReveal('dictee',bon)}:last;gearReveal(rwCat,rwV);setTimeout(()=>{const pe=view().querySelector('.party.end.held');if(pe&&!$('reveal'))pe.classList.remove('held')},1500)},250);else if(dips.length)setTimeout(()=>diplomaReveal(dips),900);else if(win)setTimeout(endParty,600); // the unlock card under the victory waits for the reveal, so it is not seen twice
  // Backlog JEU-13 (Glums 2026-12-21): a victory puts what she won forward, BIG: her character wearing it next to the
@@ -8286,7 +8291,9 @@ const APP_VERSION="202612251111";
 // ChatGPT. Un appareil qui a déjà une clé (l'iPad de Chloé, ceux de Glums) ignore ?essai : ses données ne
 // peuvent pas partir là-bas. Une fois entré, le navigateur y reste (mm.essai, jamais synchronisé).
 const MM_ESSAI=(()=>{try{const L=localStorage;if(L.getItem('mm.essai')==='1')return true;if(!/[?&]essai(=|&|$)/.test(location.search)||L.getItem('gsync.key.devoirs')||L.getItem('gsync.key'))return false;L.setItem('mm.essai','1');return true}catch(e){return false}})();
-const APP_SYNC=MM_ESSAI?{app:"devoirs",repo:"Gluminou/devoirs-essai",prefixes:["devoirs."],content:"devoirs-content"}:{app:"devoirs",prefixes:["devoirs."],content:"devoirs-content"};
+// TEC-37: the monsters beaten and the presents opened only go up; won on two devices, the larger count stays (sync.js grow)
+const MM_GROW=/^devoirs\.(@[^.]+\.)?(lvl|seen)\./;
+const APP_SYNC=MM_ESSAI?{app:"devoirs",repo:"Gluminou/devoirs-essai",prefixes:["devoirs."],content:"devoirs-content",grow:MM_GROW}:{app:"devoirs",prefixes:["devoirs."],content:"devoirs-content",grow:MM_GROW};
 if(MM_ESSAI){const b=document.createElement('div');b.className='essai-tag';b.textContent='Espace de test';document.body.appendChild(b)}
 trackBoot(); // the usage journal can now write (APP_RELEASE exists)
 // Stars won on another device: update the count, and the list on screen.
