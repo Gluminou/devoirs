@@ -4,7 +4,7 @@
 // qui y manque (22/12 : sept thèmes de maths, les diplômes, les consignes anglaises de la Lecture). Ici on part de l'app :
 //  1. on ouvre la page dans chaque langue enregistrée, on fabrique de vraies questions (combats d'essai, Tests et
 //     exercices de tous les niveaux) et les phrases des écrans, et on cherche chacune dans voix/index.json ;
-//  2. on relève dans le code chaque appel à speak(), gSpeak(), sayUI() : un appel nouveau, absent de la liste CONNUS,
+//  2. on relève dans le code chaque appel à speak(), gSpeak(), gribSpeak(), sayUI() : un appel nouveau, absent de la liste CONNUS,
 //     fait échouer le contrôle, pour qu'une nouvelle phrase soit ajoutée ici et dans voix.mjs.
 // Restent permis : les textes de 3 caractères au plus (syllabes que Chirp rate), et les nombres de la dictée au-delà de
 // 1000 (SON-19). Le mandarin de l'app n'est pas encore enregistré (SON-02) : l'ajouter à UI ce jour-là.
@@ -23,7 +23,7 @@ const bad = [];
 // de ce contrôle, pour ne pas l'oublier ; à retirer d'ici dès qu'elle est enregistrée.
 // (vide : la consigne anglaise de CON-65, sortie sans voix en 4.130, a été enregistrée avec les voix de JEU-53, 4.132)
 const ATTENTE = new Set([]), attente = [];
-const CONNUS = new Set(`02-sons-et-voix.js:text,lang,rate
+const CONNUS = new Set(`02-sons-et-voix.js:text,lang,rate 02-sons-et-voix.js:text
 03-ecrans.js:b.dataset.n 03-ecrans.js:say 03-ecrans.js:b.dataset.w
 07-exercices-et-sieste.js:tt('Le 07-exercices-et-sieste.js:c.ex.length>1?tt('{name}
 10-combats.js:tt('Attention, 10-combats.js:tt("Ton 10-combats.js:r.say 10-combats.js:x.dataset.n 10-combats.js:allWonSay(cat) 10-combats.js:t
@@ -38,13 +38,13 @@ const CONNUS = new Set(`02-sons-et-voix.js:text,lang,rate
 34-catapulte.js:say 34-catapulte.js:list[wi].say
 27-minuteur.js:t
 32-fin-premiere-seance.js:hi 32-fin-premiere-seance.js:bye
-34-choix-oeuf.js:tt('Choisis 38-avec-objets.js:objSay()[0] 38-avec-objets.js:objSay()[1] 35-tutoriel.js:q.say 35-tutoriel.js:q.tip 35-tutoriel.js:t2 38-montrer-le-geste.js:p.say 33-choix-matiere.js:s 21-premier-lancement.js:G_SAY.redoEnd
+34-choix-oeuf.js:eggSay() 38-avec-objets.js:objSay()[0] 38-avec-objets.js:objSay()[1] 35-tutoriel.js:q.say 35-tutoriel.js:q.tip 35-tutoriel.js:t2 38-montrer-le-geste.js:p.say 33-choix-matiere.js:s 21-premier-lancement.js:G_SAY.redoEnd
 lecture.js:t lecture.js:say lecture.js:q.say lecture.js:b.dataset.lsay lecture.js:id==='vocab'?q.Q:q.Q.q lecture.js:pk.plain(q.t.w) lecture.js:fixSay lecture.js:m lecture.js:tt('Regarde, lecture.js:D.w lecture.js:D.s`.split(/\s+/));
 const files = readdirSync(join(root, 'src/js')).filter(f => f.endsWith('.js')).map(f => ['src/js/' + f, f]).concat([['lecture.js', 'lecture.js']]);
 for (const [path, f] of files) {
   const lines = readFileSync(join(root, path), 'utf8').split('\n');
   lines.forEach((l, i) => { if (/^\s*(\/\/|\*|\/\*)/.test(l)) return;
-    for (const m of l.matchAll(/(?<![\w.$]|function )(?:speak|gSpeak|sayUI)\(/g)) {
+    for (const m of l.matchAll(/(?<![\w.$]|function )(?:speak|gSpeak|gribSpeak|sayUI)\(/g)) {
       // the first argument: up to a comma outside brackets and quotes, or the closing bracket
       let k = m.index + m[0].length, deep = 0, q = '', arg = '';
       for (; k < l.length; k++) { const c = l[k]; if (q) { if (c === q && l[k - 1] !== '\\') q = ''; } else if (c === "'" || c === '"' || c === '`') q = c;
@@ -75,10 +75,12 @@ else {
       const V = UI_VOICE, seen = new Set(), out = [], DL = ['fr-FR', 'en-GB', 'zh-CN'];
       const add = (z, l, t) => { if (t == null || t === '') return; const x = sayable(hanSay(String(t), l)), k = l + '|' + x; if (!x || seen.has(k)) return; seen.add(k); if ([...x].length > 3 && !voxHas(x, l)) out.push([z, l, x]); };
       // first launch, home visit, trial fights, session timer, diplomas, boss, sleeping monsters, prizes
-      guideSayAll().forEach(t => add('Gribouille', V, t)); Object.keys(CATS).forEach(k => add('trésors', V, allWonSay(k))); Object.values(seanceSays()).forEach(t => add('minuteur', V, t));
+      // SON-22: Gribouille in his own voice (gribSayAll); the number of the tutorial is the narrator's
+      gribSayAll().concat(Object.keys(CATS).map(k => allWonSay(k))).forEach(t => { const x = sayable(hanSay(String(t), V)), k = 'grib|' + x; if (!x || seen.has(k)) return; seen.add(k); if (!gvoxHas(x, V)) out.push(['Gribouille', V, x]); });
+      tutoQs().forEach(q => { if (q.say) add('tutoriel', V, q.say); });
       diplomaSayAll().forEach(t => add('diplômes', V, t));
       ['CP', 'CE1', 'CE2', 'Reception', 'Year 1', 'Year 2'].forEach(k => add('grand boss', V, tt('Attention, voici le grand boss du {classe} ! Bats-le pour gagner ton diplôme.', { classe: CLASS_NAME(k) })));
-      [tt("Ton combat n'est pas fini. On le reprend !"), tt('Le monstre est réveillé ! Tu peux le combattre.'), tt('Bonjour ! Voici la vitesse de la voix.'), classEndSay()].forEach(t => add('écrans', V, t));
+      [tt("Ton combat n'est pas fini. On le reprend !"), tt('Le monstre est réveillé ! Tu peux le combattre.'), tt('Bonjour ! Voici la vitesse de la voix.')].forEach(t => add('écrans', V, t));
       for (const k of Object.keys(CATS)) { for (let v = 1; v <= ladderOf(k).length; v++) { const r = rewardOf(k, v); if (r) add('cadeaux', V, r.say); }
         for (const l of k === 'orthographe' ? DL : k === 'dictee' ? [] : [undefined]) for (let L = 0; L < LADDER.length + 2; L++) { const name = monsterName(L, k, l);
           add('sieste', V, tt('{name} fait la sieste. Pour le réveiller, réussis ces exercices.', { name })); add('sieste', V, tt('{name} fait la sieste. Pour le réveiller, réussis cet exercice.', { name })); } }

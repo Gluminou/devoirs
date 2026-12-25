@@ -16,7 +16,7 @@ const GRADES=[['CP',tt('CP')],['CE1',tt('CE1')],['CE2',tt('CE2')]],TRIAL_TOP='';
 const G_IN=350;
 function guideSay(el,text,opt={}){const b=el.querySelector('.gbub');if(b)b.innerHTML=esc(text).replace(/\n/g,'<br>');
  el.querySelector('.gimg').classList.remove('gtalk');void el.offsetWidth;el.querySelector('.gimg').classList.add('gtalk');
- if(!opt.silent)speak(text,'fr-FR',.9)}
+ if(!opt.silent)gribSpeak(text,'fr-FR')}
 function ftueOpen(){const old=$('ftue');if(old)old.remove();const again=!!old;
  const el=document.createElement('div');el.id='ftue';el.className='ftue';el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Premier lancement'));
  document.body.appendChild(el);document.body.classList.add('in-ftue');
@@ -41,22 +41,22 @@ function ftueLang(el){const dev=String((navigator.languages&&navigator.languages
 const inLang=(l,f)=>{const was=I18N.lang;I18N.lang=l||was;try{return f()}finally{I18N.lang=was}};
 function ftueKid(el,l){l=l||UIL;const voice=(UI_LANGS[l]||{}).voice||UI_VOICE;
  const [t,go]=inLang(l,()=>[tt('Salut ! Je suis {g}, un monstre malin. Les autres monstres adorent les questions difficiles. Ensemble, on va tous les battre !',{g:tt('Gribouille|nom de la mascotte')}),tt("C'est parti !")]);
- const say=()=>speak(t,voice,.9);
+ const say=()=>gribSpeak(t,voice);
  el.innerHTML=`<div class="fcard" lang="${l}">${guideHTML(t,'wave')}<div class="frow"><button class="btn main big" id="fgo">${esc(go)}</button></div></div>`;
  el.querySelector('.gimg').onclick=()=>{sfx('pop');say()};setTimeout(say,G_IN);
  $('fgo').onclick=()=>{hush();sfx('pop');store.set('devoirs.ftuestep','parent');track('ftue_etape',{etape:'bonjour_enfant'});ftueGrown(el,l)}}
 function ftueGrown(el,l){l=l||UIL;const voice=(UI_LANGS[l]||{}).voice||UI_VOICE;
  const [t,btn]=inLang(l,()=>[tt("Pour préparer le jeu, j'ai besoin d'un grand. Va vite chercher un parent !"),tt('Je suis un parent')]);
- const say=()=>speak(t,voice,.9);
+ const say=()=>gribSpeak(t,voice);
  el.innerHTML=`<div class="fcard" lang="${l}">${guideHTML(t,'point')}<div class="frow"><button class="btn main big" id="fpar">${esc(btn)}</button></div></div>`;
  el.querySelector('.gimg').onclick=()=>{sfx('pop');say()};setTimeout(say,G_IN);
  $('fpar').onclick=()=>{hush();sfx('pop');store.set('devoirs.ftuestep','form');if(l!==UIL)setTimeout(()=>location.reload(),150);else ftueParent(el)}}
 function ftueClose(){const el=$('ftue');if(el){el.classList.add('out');setTimeout(()=>el.remove(),300)}document.body.classList.remove('in-ftue')}
-// what Gribouille SAYS is always a fixed sentence (no name, no number), so it is recorded in the app's voice
-// (tools/voix.mjs reads guideSayAll()); the bubble may show the child's name.
+// what Gribouille SAYS is always a fixed sentence (no name, no number), so it is recorded, in his own voice (SON-22;
+// tools/voix.mjs reads gribSayAll()); the bubble may show the child's name.
 const guideHTML=(text,pose='wave',say)=>`<div class="guide g-${pose}" data-say="${esc(say||text)}"><img class="gimg" src="${GUIDE.img(pose)}" onerror="this.onerror=null;this.src=GUIDE.img('wave')" alt=""${esc(GUIDE.name)}" draggable="false"><div class="gbub">${esc(text).replace(/\n/g,'<br>')}</div></div>`;
 function guideWire(el){el.querySelectorAll('.guide').forEach(g=>{const i=g.querySelector('.gimg');if(i)i.onclick=()=>{sfx('pop');i.classList.remove('gtalk');void i.offsetWidth;i.classList.add('gtalk');gSpeak(g.dataset.say)}})}
-const gSpeak=t=>speak(t,UI_VOICE,.9);
+const gSpeak=t=>gribSpeak(t);
 const G_SAY={hi:tt("Pour préparer le jeu, j'ai besoin d'un grand. Va vite chercher un parent !"), // PAR-22: said after he greeted the child
  hand:tt("Merci ! Maintenant, passe l'iPad à ton enfant."),
  child:tt('Salut ! Je suis {g}, un monstre malin. Les autres monstres adorent les questions difficiles. Ensemble, on va tous les battre !',{g:GUIDE.name}),
@@ -88,6 +88,10 @@ const LANG_IN={'fr-FR':tt('en français'),'en-GB':tt('en anglais'),'zh-CN':tt('e
 const trialSay=(cat,lang)=>cat==='lecture'?tt("Voici ton premier combat de lecture {lang} ! Lis comme tu peux, je suis avec toi.",{lang:LANG_IN[lang]||LANGS[lang].name}):cat==='orthographe'?tt("Voici ton premier combat d'orthographe {lang} ! Réponds comme tu peux, je suis avec toi.",{lang:LANG_IN[lang]||LANGS[lang].name}):(n=>UIL==='fr'&&/^[aeiouhéè]/i.test(n)?tt("Voici ton premier combat d'{cat} ! Réponds comme tu peux, je suis avec toi.",{cat:n}):tt("Voici ton premier combat de {cat} ! Réponds comme tu peux, je suis avec toi.",{cat:n}))(UIL==='zh'?CATS[cat].name:CATS[cat].name.toLowerCase());
 // every sentence Gribouille can say (tools/voix.mjs records them)
 function guideSayAll(){return [...Object.values(G_SAY),...G_TOUR.map(x=>x[1]),...Object.values(GUIDE_NEWS),tipSleep(),wearSay(),...SUBJECTS.flatMap(c=>langCat(c)?['fr-FR','en-GB','zh-CN'].filter(l=>LANGS[l]).map(l=>trialSay(c,l)):[trialSay(c,'')]),...firstEndSay(),...Object.values(pickSays()),...(typeof tutoSays==='function'?tutoSays():[])]}
+// every sentence said by Gribouille, in his voice: the ones above, but the number of the tutorial (« cinq », the narrator's),
+// and those of the other screens where he speaks: the eggs, the end of a class, the timer, the shown exercise
+function gribSayAll(){const num=tutoQs().map(q=>q.say).filter(Boolean);
+ return [...new Set([...guideSayAll().filter(t=>!num.includes(t)),eggSay(),classEndSay(),...Object.values(seanceSays()),tt('Regarde, je te montre.')])]}
 function ftueParent(el){
  if(store.get('devoirs.ftuestep','')==='form'){form();return} // the hello was said before the page reloaded (SON-16)
  ftueGrown(el);return;

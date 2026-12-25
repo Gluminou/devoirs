@@ -1804,7 +1804,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   const old=view().querySelector('.lwords');if(old)old.remove(); // the demonstration takes the place of the boxes, she gets them back to answer again
   const card=view().querySelector('.gshow'),b=document.createElement('div');b.className='row gsrow';b.innerHTML=`<button class="btn" id="gsre">🔊 ${tt('Encore')}</button><button class="btn main big" id="gsgo">${tt('À toi !')}</button>`;card.appendChild(b);
   const E=[...card.querySelectorAll('.gsy')],wait=t=>new Promise(r=>setTimeout(r,t)),here=()=>alive&&qs[i]===q&&document.body.contains(card);
-  const demo=async()=>{E.forEach(x=>x.className='gsy');$('gswh').innerHTML='&nbsp;';await speak(tt('Regarde, je te montre.'),UI_VOICE,.8);if(!here())return;await wait(250);
+  const demo=async()=>{E.forEach(x=>x.className='gsy');$('gswh').innerHTML='&nbsp;';await gribSpeak(tt('Regarde, je te montre.'));if(!here())return;await wait(250);
    const len=D.S.map(y=>Math.max(2,y.length)),sum=len.reduce((a,c)=>a+c,0),ms=Math.max(1300,D.S.length*650);let t=120;
    E.forEach((x,m)=>{setTimeout(()=>{if(here()){E.forEach(z=>z.classList.remove('now'));x.classList.add('now')}},t);t+=ms*len[m]/sum});
    await Promise.all([speak(D.w,pk.code,rate),wait(t)]);if(!here())return;E.forEach(x=>x.classList.remove('now'));E[D.j].classList.add('hit');
@@ -2008,7 +2008,7 @@ const pinyinOf=x=>x.wp;
 // CON-42: a character with several readings (朝 zhāo/cháo) said alone after its word can come out in the wrong one
 // (« 朝霞的朝 » read « … de cháo »); tools/voix.mjs gives Chirp the reading in numbered pinyin (zhao1, ü written v)
 const zhPron=()=>Object.fromEntries(HZ.filter(x=>x.alt.length).map(x=>[hzSay(x),[x.c,pyBare(x.p).replace('ü','v')+(pyTone(x.p)||5)]]));
-window.LECT={series:(l,id,k)=>lSeries(PACKS[l],id,k),zhPron,consignes:()=>[...EX.map(e=>e.say()),tt('Tes mots sont justes ! Mets le point à la fin.'),tt('Regarde, je te montre.')],sndKey,pic:e=>LW.has(lwKey(e))?pe(e):null,route,sayAll,phraseBank,PACKS,graphemes,frSentences,build,firstStep,langs,levels,trialQs,playTrial,testQs,makeQ,MON,
+window.LECT={series:(l,id,k)=>lSeries(PACKS[l],id,k),zhPron,consignes:()=>[...EX.map(e=>e.say()),tt('Tes mots sont justes ! Mets le point à la fin.')],sndKey,pic:e=>LW.has(lwKey(e))?pe(e):null,route,sayAll,phraseBank,PACKS,graphemes,frSentences,build,firstStep,langs,levels,trialQs,playTrial,testQs,makeQ,MON,
  lastOf:l=>PACKS[l]?lastOf(PACKS[l]):0,exLabel:(l,id)=>{const e=EX.find(x=>x.id===id);return e?[e.icon,e.title()+(langs().length>1&&LANGS[l]?' '+LANGS[l].flag:'')]:['📖',id]},
  has:(l,id)=>!!PACKS[l]&&exOf(PACKS[l]).some(e=>e.id===id),exIds:l=>PACKS[l]?exOf(PACKS[l]).map(e=>e.id):[]};
 })();

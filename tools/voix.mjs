@@ -34,7 +34,13 @@ const content = readFileSync(contentPath, 'utf8');
 const VOICE = 'Leda', RATE = 0.75, ID = 'chirp3-leda-5'; // -5: the breath before the first word is cut (SON-18); -4: lone syllables re-recorded with IPA (SON-10, 4.126); -2: leading silences cut (4.59); -3: the cut clips get their header back (4.121.3)
 const NMAX = 1000; // numbers recorded for the dictation, in each language (more would mean thousands of files)
 const TTS = { 'fr-FR': 'fr-FR', 'en-GB': 'en-GB', 'zh-CN': 'cmn-CN', 'zh-HK': 'yue-HK' };
-const DIR = { 'fr-FR': 'fr', 'en-GB': 'en', 'zh-CN': 'zh', 'zh-HK': 'yue' };
+const DIR = { 'fr-FR': 'fr', 'en-GB': 'en', 'zh-CN': 'zh', 'zh-HK': 'yue', 'g:fr-FR': 'gfr', 'g:en-GB': 'gen' };
+// SON-22 (Glums 25/12): Gribouille's own voice, « une voix de monstre un peu bedonnante », in voix/gfr and voix/gen. Chirp
+// has no such voice: his sentences are acted by Gemini TTS (voice Algenib, chosen by Glums among three), told how to play
+// them. Same proxy key as the drawings (aiplatform.googleapis.com); elsewhere GOOGLE_GENAI_KEY. ffmpeg is required.
+const GRIB = { model: 'gemini-3.1-flash-tts-preview', voice: 'Algenib', project: '428730873969', style: {
+  'g:fr-FR': "Tu es Gribouille, un gros monstre tout rond et très gentil d'un jeu pour enfants de six ans. Parle avec une voix très grave et ronde qui vient du ventre, un peu bedonnante, chaleureuse, lente et souriante, jamais effrayante. La voix reste grave du début à la fin, sans jamais monter dans les aigus. Articule très bien chaque mot, surtout le premier. Dis",
+  'g:en-GB': 'You are Gribouille, a huge, round, very kind monster in a game for six-year-old children. Speak in a very low, deep bass voice that rumbles from a big round belly, like a gentle bear: warm, slow and smiling, never scary. Keep the voice low from beginning to end and never let the pitch rise, even when you are happy. Pronounce every word very clearly, especially the first one, with a British accent. Say' } };
 
 let pw;
 try { pw = await import('playwright'); } catch { pw = await import('playwright-core'); }
@@ -57,7 +63,7 @@ if (errors.length) { console.error('page errors:\n' + errors.join('\n')); }
 for (const x of await page.evaluate(({ NMAX, first }) => {
   const out = [], V = UI_VOICE; // the voice of the app's own sentences in this language
   // SON-17: hanSay first, as speak() does (a Chinese dictation monster named in French or English), else the key differs
-  const add = (lang, text, src) => { const t = sayable(hanSay(String(text == null ? '' : text), lang)); if (t) out.push([lang, t, src == null ? t : String(src), voxKey(t)]); };
+  const add = (lang, text, src) => { const t = sayable(hanSay(String(text == null ? '' : text), lang.replace(/^g:/, ''))); if (t) out.push([lang, t, src == null ? t : String(src), voxKey(t)]); };
   const DL = (C.dictee && C.dictee.langs) || ['fr-FR', 'en-GB', 'zh-CN'];
   if (first) {
   // dictation of numbers: the page says the digits, the clip says the words
@@ -118,7 +124,6 @@ for (const x of await page.evaluate(({ NMAX, first }) => {
   for (const cat of Object.keys(CATS)) for (let v = 1; v <= ladderOf(cat).length; v++) { const r = rewardOf(cat, v); if (r) add(V, r.say); }
   if (typeof miniSayAll === 'function') miniSayAll().forEach(t => add(V, t));
   add(V, tt('Le monstre est réveillé ! Tu peux le combattre.'));
-  if (typeof classEndSay === 'function') add(V, classEndSay()); // JEU-60
   // a fight resumed (SON-09): said without the monster's name, which is written on the screen
   add(V, tt("Ton combat n'est pas fini. On le reprend !"));
   // the end-of-class boss (10-combats.js), one sentence per class
@@ -132,10 +137,8 @@ for (const x of await page.evaluate(({ NMAX, first }) => {
   if (first && window.LECT && LECT.sayAll) LECT.sayAll().forEach(([l, t]) => add(l, t));
   // the mat « Avec des objets » (CON-83)
   if (typeof objSay === 'function') objSay().forEach(t => add(V, t));
-  // Gribouille, the guide of the first launch: his fixed sentences
-  if (typeof guideSayAll === 'function') guideSayAll().forEach(t => add(V, t));
-  // the session timer (PAR-05): Gribouille's two sentences
-  if (typeof seanceSays === 'function') Object.values(seanceSays()).forEach(t => add(V, t));
+  // Gribouille: every sentence he says, in his own voice (SON-22); the number of the tutorial is the narrator's
+  gribSayAll().forEach(t => add('g:' + V, t)); tutoQs().forEach(q => { if (q.say) add(V, q.say); });
   return out;
 }, { NMAX, first: ui === UI[0] })) list.push(x); // one by one: a spread of a very long list overflows the stack
 Object.assign(PRON, await page.evaluate(() => (window.LECT && LECT.zhPron ? LECT.zhPron() : {})));
@@ -227,12 +230,37 @@ function silent(f) {
   return !!m && +m[1] < -20;
 }
 async function synth(x) {
+  if (GRIB.style[x.lang]) return synthGrib(x);
   const ipa = x.lang === 'fr-FR' ? frIPA(x.src) : null;
   // CON-42: a Chinese character with several readings gets its reading in numbered pinyin (LECT.zhPron)
   const zp = x.lang === 'zh-CN' && PRON[x.src];
   if (zp) return synthBody(x, { text: x.src, customPronunciations: { pronunciations: [{ phrase: zp[0], phoneticEncoding: 'PHONETIC_ENCODING_PINYIN', pronunciation: zp[1] }] } });
   return synthBody(x, ipa ? { text: x.src, customPronunciations: { pronunciations: [{ phrase: x.src, phoneticEncoding: 'PHONETIC_ENCODING_IPA', pronunciation: ipa }] } } : { text: x.src });
 }
+// Gribouille's sentence, played by Gemini, then brought to the loudness of the other clips, without silence around it.
+async function synthGrib(x) {
+  if (!hasFfmpeg) throw new Error("Gribouille's voice needs ffmpeg");
+  const body = { contents: [{ role: 'user', parts: [{ text: `${GRIB.style[x.lang]}: ${x.src}` }] }], generation_config: { response_modalities: ['AUDIO'],
+    speech_config: { language_code: x.lang.slice(2), voice_config: { prebuilt_voice_config: { voice_name: GRIB.voice } } } } };
+  for (let a = 0; a < 12; a++) {
+    const r = await fetch(`https://aiplatform.googleapis.com/v1beta1/projects/${GRIB.project}/locations/global/publishers/google/models/${GRIB.model}:generateContent`, { method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GOOGLE_GENAI_KEY || 'dummy' }, body: JSON.stringify(body) });
+    if (r.status === 429 || r.status >= 500) { await new Promise(s => setTimeout(s, Math.min(60000, 5000 * (a + 1)))); continue; }
+    if (!r.ok) throw new Error(`${r.status} for "${x.src}": ${(await r.text()).slice(0, 200)}`);
+    const j = await r.json(), part = ((((j.candidates || [])[0] || {}).content || {}).parts || []).find(p => p.inlineData);
+    gribTokens += (j.usageMetadata || {}).candidatesTokenCount || 0;
+    if (!part) continue; // an answer without sound: asked again
+    mkdirSync(dirname(x.f), { recursive: true });
+    const cut = 'silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.08', c = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-f', 's16le', '-ar', '24000', '-ac', '1', '-i', 'pipe:0',
+      '-af', `${cut},areverse,${cut.replace('0.08', '0.15')},areverse,loudnorm=I=-15:TP=-1.5:LRA=11`, '-ar', '24000', '-ac', '1', '-c:a', 'libmp3lame', '-b:a', '48k', '-map_metadata', '-1', '-write_xing', '1', '-id3v2_version', '4', x.f],
+      { input: Buffer.from(part.inlineData.data, 'base64') });
+    if (c.status !== 0) throw new Error(`ffmpeg: ${c.stderr}`);
+    if (silent(x.f)) { unlinkSync(x.f); mute.push(`${x.lang} "${x.src}"`); }
+    return;
+  }
+  throw new Error(`gave up on "${x.src}"`);
+}
+let gribTokens = 0;
 async function synthBody(x, input) {
   const body = { input, voice: { languageCode: TTS[x.lang], name: `${TTS[x.lang]}-Chirp3-HD-${VOICE}` },
     audioConfig: { audioEncoding: 'MP3', sampleRateHertz: 24000, speakingRate: RATE } };
@@ -262,7 +290,7 @@ await Promise.all(Array.from({ length: 3 }, async () => {
 const odd = [];
 for (const lang of Object.keys(want)) for (const [key, x] of want[lang]) {
   const cf = join(root, 'voix', DIR[lang], key + '.mp3'); if (!existsSync(cf)) continue;
-  const sec = statSync(cf).size / 4000, n = [...x.src].length;
+  const sec = statSync(cf).size / (GRIB.style[lang] ? 6000 : 4000), n = [...x.src].length;
   const lo = /^zh/.test(lang) ? n * 0.12 : n * 0.03, hi = (/^zh/.test(lang) ? n * 0.6 : n * 0.2) + 3;
   if (sec < Math.min(lo, 0.3) || sec > hi) odd.push(`${lang} ${key} ${sec.toFixed(1)} s "${x.src}"`);
 }
@@ -280,3 +308,4 @@ for (const lang of Object.keys(DIR)) { const d = DIR[lang]; if (want[lang]) inde
   index[d] = readdirSync(dir).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4)).sort().join(' '); }
 writeFileSync(join(root, 'voix', 'index.json'), JSON.stringify(index) + '\n');
 console.log(`recorded ${done}; voix/index.json written.`);
+if (gribTokens) console.log(`Gribouille: ${gribTokens} audio tokens, about ${(gribTokens * 20 / 1e6).toFixed(2)} $.`);

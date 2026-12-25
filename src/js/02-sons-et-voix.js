@@ -42,6 +42,10 @@ const VSPD_K='devoirs.voixvit',VSPD=()=>{const v=+store.get(VSPD_K,1);return v>=
    The clips were recorded at the pace of rate VOX_BASE; other rates play them faster or slower, pitch kept. */
 const VOX_DIR={'fr-FR':'fr','en-GB':'en','zh-CN':'zh','zh-HK':'yue'};
 const VOX_BASE=.75;
+// SON-22 (Glums 25/12: « une voix de monstre un peu bedonnante »): Gribouille has a voice of his own, the rest of the app
+// keeps the narrator's. His clips are in their own folders, recorded slow already: they play as they are (only the speed
+// chosen in the Espace parents changes them). A sentence without such a clip is said by the narrator, as before.
+const GVOX_DIR={'fr-FR':'gfr','en-GB':'gen'};
 function voxKey(t){let a=0xdeadbeef,b=0x41c6ce57;for(const c of String(t)){const k=c.codePointAt(0);a=Math.imul(a^k,2654435761);b=Math.imul(b^k,1597334677)}
  a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);
  return(4294967296*(2097151&b)+(a>>>0)).toString(36)}
@@ -52,8 +56,9 @@ const voxOn=()=>localStorage.getItem('devoirs-local.vox')!=='off';
 // screen that speaks (a reload after an update keeps the page she was on), the sentence came before the list of the
 // clips had arrived, and the device's voice read it. speak() now waits for the list, 4 s at most.
 let VOX_WAIT=null;
-try{VOX_WAIT=fetch('voix/index.json?t='+Date.now(),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const o={id:j.id||''};Object.keys(VOX_DIR).forEach(l=>{const d=VOX_DIR[l];if(j[d])o[d]=new Set(j[d].split(' '))});VOX=o}).catch(()=>{}).then(()=>{VOX_WAIT=null})}catch(e){}
+try{VOX_WAIT=fetch('voix/index.json?t='+Date.now(),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const o={id:j.id||''};[...Object.values(VOX_DIR),...Object.values(GVOX_DIR)].forEach(d=>{if(j[d])o[d]=new Set(j[d].split(' '))});VOX=o}).catch(()=>{}).then(()=>{VOX_WAIT=null})}catch(e){}
 const voxHas=(t,lang)=>{const d=VOX_DIR[lang];return!!(VOX&&voxOn()&&d&&VOX[d]&&VOX[d].has(voxKey(t)))};
+const gvoxHas=(t,lang)=>{const d=GVOX_DIR[lang];return!!(VOX&&voxOn()&&d&&VOX[d]&&VOX[d].has(voxKey(t)))};
 const voxLang=lang=>{const d=VOX_DIR[lang];return!!(VOX&&voxOn()&&d&&VOX[d]&&VOX[d].size)};
 // One audio element for every clip. iOS lets a page start sound by itself (a question read as it appears, after a
 // timer) only once a touch has started it: the first touch (touchend or click, the events iOS counts) plays a tiny
@@ -72,7 +77,7 @@ function hush(){speakN++;try{if(hasTTS)speechSynthesis.cancel()}catch(e){}if(VA)
 // 4.59 (Glums: a wait between the tap on 🔊 and the voice): the clips a screen may say (question, each answer,
 // correction) are fetched ahead into memory as blob URLs, so a tap plays at once instead of waiting for the network.
 const VOXMEM=new Map();
-const voxUrl=(t,lang)=>`voix/${VOX_DIR[lang]}/${voxKey(t)}.mp3?v=${encodeURIComponent(VOX.id)}`;
+const voxUrl=(t,lang,grib)=>`voix/${(grib?GVOX_DIR:VOX_DIR)[lang]}/${voxKey(t)}.mp3?v=${encodeURIComponent(VOX.id)}`;
 function voxPre(texts,lang='fr-FR'){if(!VA||!VOX||typeof fetch!=='function'||!window.URL||!URL.createObjectURL)return;
  (texts||[]).forEach(x=>{const t=sayable(x==null?'':String(x));if(!t||!voxHas(t,lang))return;const u=voxUrl(t,lang);
   if(VOXMEM.has(u)){const v=VOXMEM.get(u);VOXMEM.delete(u);VOXMEM.set(u,v);return}
@@ -80,26 +85,29 @@ function voxPre(texts,lang='fr-FR'){if(!VA||!VOX||typeof fetch!=='function'||!wi
  // the 120 most recent clips stay in memory (a few kB each)
  for(const [k,v] of VOXMEM){if(VOXMEM.size<=120)break;if(v&&VA.src===v)continue;if(v)URL.revokeObjectURL(v);VOXMEM.delete(k)}}
 // Plays the clip of t; resolves true when it ends, false if stopped, null if it could not play (then the device voice reads it).
-function voxPlay(t,lang,rate){return new Promise(res=>{let done=false;const fin=ok=>{if(done)return;done=true;if(voxEnd===fin)voxEnd=null;res(ok)};
+function voxPlay(t,lang,rate,grib){return new Promise(res=>{let done=false;const fin=ok=>{if(done)return;done=true;if(voxEnd===fin)voxEnd=null;res(ok)};
  VA.onended=()=>fin(true);VA.onerror=()=>fin(null);voxEnd=fin;
- VA.muted=false;const u=voxUrl(t,lang);VA.src=VOXMEM.get(u)||u;
- const r=Math.min(1.6,Math.max(.5,rate/VOX_BASE*PACE_UP*VSPD()));VA.defaultPlaybackRate=r;VA.playbackRate=r;
+ VA.muted=false;const u=voxUrl(t,lang,grib);VA.src=VOXMEM.get(u)||u;
+ const r=Math.min(1.6,Math.max(.5,(grib?1:rate/VOX_BASE*PACE_UP)*VSPD()));VA.defaultPlaybackRate=r;VA.playbackRate=r;
  setTimeout(()=>fin(true),8000+t.length*250);
  try{const p=VA.play();if(p&&p.catch)p.catch(()=>fin(null))}catch(e){fin(null)}})}
 // 4.104 (backlog LOC-06): a French or English voice cannot read Chinese characters: the name of a Chinese dictation
 // monster, « 咕噜噜 (gūlūlū) », is said from its pinyin without the tone marks (« gululu »); other characters are left out.
 const hanSay=(t,lang)=>typeof t!=='string'||/^zh/i.test(lang||'')||!/[\u3400-\u9fff]/.test(t)?t:t.replace(/[\u3400-\u9fff]+\s*[(（]([^)）]+)[)）]/g,(m,py)=>py.normalize('NFD').replace(/[\u0300-\u036f]/g,'')).replace(/[\u3400-\u9fff]+/g,'').replace(/ {2,}/g,' ');
-function speak(text,lang,rate=.8,voice){
- if(VOX_WAIT&&!voice&&voxOn()){hush();const n=speakN;return Promise.race([VOX_WAIT,new Promise(r=>setTimeout(r,4000))]).then(()=>n===speakN?speak0(text,lang,rate,voice):false)}
- return speak0(text,lang,rate,voice)}
+function speak(text,lang,rate=.8,voice,grib){
+ if(VOX_WAIT&&!voice&&voxOn()){hush();const n=speakN;return Promise.race([VOX_WAIT,new Promise(r=>setTimeout(r,4000))]).then(()=>n===speakN?speak0(text,lang,rate,voice,grib):false)}
+ return speak0(text,lang,rate,voice,grib)}
+// what Gribouille says
+function gribSpeak(text,lang=UI_VOICE,rate=.9){return speak(text,lang,rate,undefined,true)}
 // PAR-46: the loudspeaker being read moves while the voice speaks: the one just touched, else the question's own
 let spkEl=null,spkTap=[0,null];
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button');if(b)spkTap=[Date.now(),b]},true);
 function spkOn(p){if(spkEl)spkEl.classList.remove('speaking');const b=Date.now()-spkTap[0]<250&&spkTap[1],main=['qsay','lqsay','lhear','hear','lsay'].map(i=>$(i)).find(x=>x&&x.offsetParent);
  const el=spkEl=b&&b.isConnected&&b.matches('#qsay,#lqsay,#lhear,#hear,#lsay,.gh,.pickhear,[data-say],[data-hear]')?b:main||null;if(!el)return p;el.classList.add('speaking');
  const off=()=>{el.classList.remove('speaking');if(spkEl===el)spkEl=null};p.then(off,off);return p}
-function speak0(text,lang,rate=.8,voice){return spkOn(speak1(text,lang,rate,voice))}
-function speak1(text,lang,rate=.8,voice){hush();text=hanSay(text,lang);const t=sayable(text);window.__lastSpoken=plain(text);
+function speak0(text,lang,rate=.8,voice,grib){return spkOn(speak1(text,lang,rate,voice,grib))}
+function speak1(text,lang,rate=.8,voice,grib){hush();text=hanSay(text,lang);const t=sayable(text);window.__lastSpoken=plain(text);
+ if(!voice&&VA&&t&&grib&&gvoxHas(t,lang))return voxPlay(t,lang,rate,true).then(ok=>ok===null?speak1(text,lang,rate):ok);
  if(!voice&&VA&&t&&voxHas(t,lang))return voxPlay(t,lang,rate).then(ok=>ok===null?devSpeak(text,lang,rate):ok);
  return devSpeak(text,lang,rate,voice)}
 function devSpeak(text,lang,rate=.8,voice){return new Promise(res=>{
