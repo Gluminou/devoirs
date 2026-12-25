@@ -1690,7 +1690,7 @@ function menu(){css();migrate();const pk=P(),L=langs(),lang=pk.code;
    the language, with the arena above; also the placement trial). Each question carries its kind (q.id). */
 function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">${tt('Pas encore assez de mots pour cet exercice.')}</p>`;return}
  const test=!!M.test,lang=pk.code;if(test&&!M.run&&typeof battleFit==='function')battleFit(qs.length);
- let i=0,ok=0,locked=false,t0=0,ms=0,alive=true;const res=[];
+ let i=0,ok=0,locked=false,t0=0,ms=0,alive=true,help=0;const res=[]; // PAR-54: help = right only after Gribouille showed how
  const R=test&&typeof runOpen==='function'?runOpen(M.run,'lecture',lang,qs.map(q=>q.spec)):null;
  if(R&&M.run){i=M.run.i;ok=M.run.ok;ms=(M.run.secs||0)*1000;[...M.run.res].forEach((c,j)=>res[j]=c==='1')}
  leave=()=>{alive=false;hush()};
@@ -1765,7 +1765,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   const isOk=n=>q.g?n===q.r:id==='phrase-image'?q.opts[n].ok:id==='texte'?q.opts[n]===q.right:q.opts[n]===q.t;
   const byTiles=id==='ordre'||id==='ecrire'||!!q.tiles,right=byTiles?!!orderOk:isOk(j);beep(right);
   // CON-65: her own correction after a wrong answer (q.again 1) changes nothing to the score; she just sees she fixed it
-  if(q.again===1){if(right){if(el&&!byTiles)el.classList.add('ok');$('fb').innerHTML=`<div class="say ok">${q.show?tt('Bravo, tu as trouvé !'):tt('Bravo, tu as corrigé ton erreur !')}</div>`;const at=i;setTimeout(()=>{if(alive&&i===at)next()},1600);return}q.again=2}
+  if(q.again===1){if(right){if(q.show)help++;if(el&&!byTiles)el.classList.add('ok');$('fb').innerHTML=`<div class="say ok">${q.show?tt('Bravo, tu as trouvé !'):tt('Bravo, tu as corrigé ton erreur !')}</div>`;const at=i;setTimeout(()=>{if(alive&&i===at)next()},1600);return}q.again=2}
   else{res[i]=right;if(right)ok++}
   const helped=!right&&!test&&!!q.show&&!q.again&&typeof fixWait==='function';
   if(!byTiles)view().querySelectorAll('[data-j]').forEach(b=>{const n=+b.dataset.j,good=isOk(n);
@@ -1817,7 +1817,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   requestAnimationFrame(()=>card.scrollIntoView({block:'nearest',behavior:'smooth'}))}
  function next(){if(typeof hush==='function')hush();i++;if(i<qs.length)draw();else finish()}
  function finish(){const n=res.filter(x=>x!=null).length,secs=Math.round(ms/1000);
-  if(typeof sessionDone==='function')sessionDone('lecture',test,n,ok,secs,lang);
+  if(typeof sessionDone==='function')sessionDone('lecture',test,n,ok,secs,lang,help);
   if(test)return battleEnd(ok,n,()=>testPage(lang),'#lecture','',lang);
   M.done(ok,n,ms)}
  if(i>=qs.length)return finish();
