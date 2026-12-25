@@ -146,3 +146,8 @@ function wearTipMaybe(b){const x=store.get('devoirs.ftue',null);if(!x||!x.place|
  const seen=store.get('devoirs.guide',null)||[];if(seen.includes('wear'))return;store.set('devoirs.guide',[...seen,'wear']);
  setTimeout(()=>{if(b.isConnected&&location.hash==='#garderobe')guideTip(wearSay(),'.wpick.fresh','point')},700)}
 function wearSay(){return tt('Le voici ! Touche-le pour le mettre.')}
+// JEU-94 (25/12): her very first piece of clothing goes on straight away, from the end of the fight, without a visit of
+// the wardrobe (nothing to choose there yet); the wardrobe is shown at the second one, when there is a choice (its own
+// sentence comes on that first visit, 36-explications.js)
+function wearFirst(){return wardrobe().length===1}
+function wearNow(slot,id){const o={};Object.entries(myOutfit()).forEach(([k,x])=>o[k]=outfitId(x));o[slot]=id;store.set('devoirs.outfit',o);companionCat=undefined;companion('');sfx('pop');track('habit_mis',{i:id})}
