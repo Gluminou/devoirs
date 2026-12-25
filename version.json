@@ -1,8 +1,8 @@
 {
-  "v": "202612230921",
-  "version": "4.145.0",
-  "date": "2026-12-23",
+  "v": "202612251111",
+  "version": "4.146.0",
+  "date": "2026-12-25",
   "notes": [
-    "Corrections du rapport de test : bestiaire, niveau de départ, addition posée, suivi des parents, mini-jeux, écran de test, et l'œuf du premier familier qui revient"
+    "Gribouille a sa propre voix de monstre ; Gribouille montre après une erreur en lecture ; jetons et paquets pour les dizaines ; corrections du rapport de test"
   ]
 }
