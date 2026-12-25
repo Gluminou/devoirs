@@ -1642,3 +1642,19 @@ html.cataon{overflow:hidden}
  .obox{grid-template-columns:repeat(5,31px);gap:3px;padding:6px}.obox span{width:31px;height:31px}.obox .jet{width:27px;height:27px}.ojs{gap:5px;min-height:70px}.ojs .jet{width:29px;height:29px}.opack{grid-template-columns:repeat(5,8px);gap:1px;padding:4px}.opack i{width:8px;height:8px;box-shadow:none}.obon .answer{min-height:60px;font-size:44px}}
 @media(prefers-reduced-motion:reduce){.obox.full,.opack.new{animation:none}}
 .obq .answer{min-height:56px;font-size:42px}.obq .pad{gap:6px}.obq .pad button{min-height:50px;font-size:27px;border-radius:14px}.obon .q{font-size:clamp(28px,5vw,44px);min-height:0;padding:0}
+/* CON-92 … CON-121: the other mats of « Avec des objets » (flat fills, plum outline, DA) */
+.oit{border:0;background:none;padding:0;display:inline-grid;place-items:center;width:40px;height:40px;cursor:pointer;touch-action:manipulation}
+.oit .jet{width:34px;height:34px;pointer-events:none}.oem{font-size:30px;line-height:1;pointer-events:none}.oem .emi,.oem img{width:34px;height:34px}
+.omove,.ostory{grid-template-columns:1fr 1fr}.omove .ojs{min-height:44px}.ofill{grid-template-columns:auto 1fr}.ofill .ob{grid-column:auto}
+.obask{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-content:flex-start;min-height:96px;padding:10px;border-radius:18px;background:#F3DDBF;border:3px solid #2B1E3F}
+.obask .back{outline:3px dashed var(--accent);outline-offset:2px;border-radius:50%}
+.ol .ojs+.ojs{margin-top:8px;padding-top:8px;border-top:2px dashed var(--line)}.ol .opks{min-height:0;margin-bottom:8px}button.opack{border:0;cursor:pointer}
+.ofr{display:flex;flex-direction:column;gap:8px;align-items:center}
+.oshade{width:100%;height:100%;border:3px dashed #8A5426;border-radius:50%;background:none;padding:0;cursor:pointer}
+.ooff{opacity:.35}.ofr .jet.back{outline:3px dashed var(--accent);outline-offset:2px}
+.oshare{grid-template-columns:1fr}.oplates{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.oplate{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-content:center;width:120px;min-height:120px;padding:10px;border-radius:50%;background:#FFFFFF;border:3px solid #2B1E3F}
+.oplate .jet{width:24px;height:24px}
+.ogo{grid-column:1/-1;justify-content:center}
+.obon .frames{display:none}
+@media(max-width:700px){.omove,.ostory,.ofill{grid-template-columns:1fr}.oit{width:32px;height:32px}.oit .jet{width:28px;height:28px}.oplate{width:90px;min-height:90px}}
