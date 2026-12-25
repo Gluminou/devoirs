@@ -35,12 +35,12 @@ const VOICE = 'Leda', RATE = 0.75, ID = 'chirp3-leda-5'; // -5: the breath befor
 const NMAX = 1000; // numbers recorded for the dictation, in each language (more would mean thousands of files)
 const TTS = { 'fr-FR': 'fr-FR', 'en-GB': 'en-GB', 'zh-CN': 'cmn-CN', 'zh-HK': 'yue-HK' };
 const DIR = { 'fr-FR': 'fr', 'en-GB': 'en', 'zh-CN': 'zh', 'zh-HK': 'yue', 'g:fr-FR': 'gfr', 'g:en-GB': 'gen' };
-// SON-22 (Glums 25/12): Gribouille's own voice, « une voix de monstre un peu bedonnante », in voix/gfr and voix/gen. Chirp
-// has no such voice: his sentences are acted by Gemini TTS (voice Algenib, chosen by Glums among three), told how to play
+// SON-22, SON-23 (Glums 25/12): Gribouille's own voice, « plus enfantine », in voix/gfr and voix/gen. Chirp
+// has no such voice: his sentences are acted by Gemini TTS (voice Sadachbia, chosen by Glums among four), told how to play
 // them. Same proxy key as the drawings (aiplatform.googleapis.com); elsewhere GOOGLE_GENAI_KEY. ffmpeg is required.
-const GRIB = { model: 'gemini-3.1-flash-tts-preview', voice: 'Algenib', project: '428730873969', style: {
-  'g:fr-FR': "Tu es Gribouille, un gros monstre tout rond et très gentil d'un jeu pour enfants de six ans. Parle avec une voix très grave et ronde qui vient du ventre, un peu bedonnante, chaleureuse, lente et souriante, jamais effrayante. La voix reste grave du début à la fin, sans jamais monter dans les aigus. Articule très bien chaque mot, surtout le premier. Dis",
-  'g:en-GB': 'You are Gribouille, a huge, round, very kind monster in a game for six-year-old children. Speak in a very low, deep bass voice that rumbles from a big round belly, like a gentle bear: warm, slow and smiling, never scary. Keep the voice low from beginning to end and never let the pitch rise, even when you are happy. Pronounce every word very clearly, especially the first one, with a British accent. Say' } };
+const GRIB = { model: 'gemini-3.1-flash-tts-preview', voice: 'Sadachbia', project: '428730873969', style: {
+  'g:fr-FR': "Tu es Gribouille, un petit monstre tout rond et très gentil, héros d'un jeu pour enfants de six ans. Parle avec une petite voix de monstre enfantin de dessin animé, aiguë, un tout petit peu éraillée, malicieuse et pleine d'énergie, comme un enfant qui joue au monstre. Articule bien chaque mot. Dis",
+  'g:en-GB': 'You are Scribble, a small, round, very kind monster, the hero of a game for six-year-old children. Speak with a little cartoon child-monster voice, high, very slightly raspy, mischievous and full of energy, like a child playing at being a monster, with a British accent. Pronounce every word clearly. Say' } };
 
 let pw;
 try { pw = await import('playwright'); } catch { pw = await import('playwright-core'); }

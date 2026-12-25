@@ -42,10 +42,12 @@ const VSPD_K='devoirs.voixvit',VSPD=()=>{const v=+store.get(VSPD_K,1);return v>=
    The clips were recorded at the pace of rate VOX_BASE; other rates play them faster or slower, pitch kept. */
 const VOX_DIR={'fr-FR':'fr','en-GB':'en','zh-CN':'zh','zh-HK':'yue'};
 const VOX_BASE=.75;
-// SON-22 (Glums 25/12: « une voix de monstre un peu bedonnante »): Gribouille has a voice of his own, the rest of the app
-// keeps the narrator's. His clips are in their own folders, recorded slow already: they play as they are (only the speed
+// SON-22, SON-23 (Glums 25/12: « elle doit faire plus enfantine »): Gribouille has a voice of his own, the rest of the app
+// keeps the narrator's. His clips are in their own folders, recorded at his own pace: they play as they are (only the speed
 // chosen in the Espace parents changes them). A sentence without such a clip is said by the narrator, as before.
 const GVOX_DIR={'fr-FR':'gfr','en-GB':'gen'};
+// SON-23: one more each time his clips are recorded again under the same keys, so that a device fetches them anew
+const GVOX_V='-g2';
 function voxKey(t){let a=0xdeadbeef,b=0x41c6ce57;for(const c of String(t)){const k=c.codePointAt(0);a=Math.imul(a^k,2654435761);b=Math.imul(b^k,1597334677)}
  a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);
  return(4294967296*(2097151&b)+(a>>>0)).toString(36)}
@@ -77,7 +79,7 @@ function hush(){speakN++;try{if(hasTTS)speechSynthesis.cancel()}catch(e){}if(VA)
 // 4.59 (Glums: a wait between the tap on 🔊 and the voice): the clips a screen may say (question, each answer,
 // correction) are fetched ahead into memory as blob URLs, so a tap plays at once instead of waiting for the network.
 const VOXMEM=new Map();
-const voxUrl=(t,lang,grib)=>`voix/${(grib?GVOX_DIR:VOX_DIR)[lang]}/${voxKey(t)}.mp3?v=${encodeURIComponent(VOX.id)}`;
+const voxUrl=(t,lang,grib)=>`voix/${(grib?GVOX_DIR:VOX_DIR)[lang]}/${voxKey(t)}.mp3?v=${encodeURIComponent(VOX.id+(grib?GVOX_V:''))}`;
 function voxPre(texts,lang='fr-FR'){if(!VA||!VOX||typeof fetch!=='function'||!window.URL||!URL.createObjectURL)return;
  (texts||[]).forEach(x=>{const t=sayable(x==null?'':String(x));if(!t||!voxHas(t,lang))return;const u=voxUrl(t,lang);
   if(VOXMEM.has(u)){const v=VOXMEM.get(u);VOXMEM.delete(u);VOXMEM.set(u,v);return}
