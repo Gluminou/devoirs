@@ -1635,3 +1635,13 @@ html.cataon{overflow:hidden}
  .obox{grid-template-columns:repeat(5,31px);gap:3px;padding:6px}.obox span{width:31px;height:31px}.obox .jet{width:27px;height:27px}.ojs{gap:5px;min-height:70px}.ojs .jet{width:29px;height:29px}.opack{grid-template-columns:repeat(5,8px);gap:1px;padding:4px}.opack i{width:8px;height:8px;box-shadow:none}.obon .answer{min-height:60px;font-size:44px}}
 @media(prefers-reduced-motion:reduce){.obox.full,.opack.new{animation:none}}
 .obq .answer{min-height:56px;font-size:42px}.obq .pad{gap:6px}.obq .pad button{min-height:50px;font-size:27px;border-radius:14px}.obon .q{font-size:clamp(28px,5vw,44px);min-height:0;padding:0}
+/* JEU-97 (Glums 25/12): a phone on its side is asked to stand up (41-telephone-debout.js, same condition as PHONE_FLAT).
+   Above everything but the key screen of sync.js; the update bar waits under it. */
+.turnme{display:none}
+@media (orientation:landscape) and (max-height:500px) and (min-width:560px) and (pointer:coarse){
+ .turnme{position:fixed;inset:0;z-index:2147483100;display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,28px);background:var(--bg);color:var(--ink);touch-action:none;
+  padding:12px calc(20px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(20px + env(safe-area-inset-left,0px))}
+ .turnme img{flex:none;height:min(52vh,210px);width:auto}.tphone{flex:none;height:min(46vh,180px);width:auto}
+ .turnme p{margin:0;max-width:300px;min-width:0}.turnme b{display:block;font-family:var(--display);font-weight:600;font-size:clamp(24px,4vw,34px);line-height:1.15}.turnme small{display:block;margin-top:8px;font-size:17px;font-weight:700;color:var(--muted)}}
+.tpg{transform-origin:60px 60px;animation:tpturn 2.6s ease-in-out infinite}
+@keyframes tpturn{0%,18%{transform:rotate(-90deg)}48%,86%{transform:none}100%{transform:rotate(-90deg)}}
