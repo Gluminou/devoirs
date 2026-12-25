@@ -593,6 +593,10 @@ table.comp td,table.errs td{padding:8px;border-bottom:1px solid var(--line);vert
 table.comp td small,table.errs td small{color:var(--muted)}
 table.comp .ref{color:#5B6B8C;font-style:italic}
 table.comp .spark{width:120px;height:30px}
+/* PAR-53: the word of each notion above its rate (flat fill, no emoji) */
+table.comp td.pc .etat{display:inline-block;margin-bottom:3px;padding:2px 8px;border-radius:999px;font-family:var(--body,inherit);font-size:12px;font-weight:800;line-height:1.3;white-space:nowrap;color:var(--ink);background:var(--line)}
+table.comp td.pc .pcn{display:block}
+table.comp td.pc .e-ready{background:#CDEBC4}table.comp td.pc .e-once{background:#FBE3A6}table.comp td.pc .e-ex{background:#D9E4FA}table.comp td.pc .e-work{background:#F8CFC4}table.comp td.pc .e-new{background:transparent;box-shadow:inset 0 0 0 2px var(--line)}
 table.errs td.bad{color:var(--bad);font-weight:700}table.errs td.good{color:var(--ok);font-weight:700}
 .ptable{display:flex;flex-direction:column;gap:6px;margin-top:12px}
 .psort{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:14px;font-weight:700}.psort .chip{font-size:13px;padding:4px 12px;min-height:0}.psort+.ptable{margin-top:6px}

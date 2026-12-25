@@ -64,8 +64,28 @@ const startsText=n=>pl(n,tt('{n} premier combat',{n}),tt('{n} premiers combats',
 const RATE_MIN=5;
 function mergeStats(keys){const out={t:0,ok:0,last:'',hist:[]};keys.forEach(k=>{const s=statOf(k);out.t+=s.t;out.ok+=s.ok;out.last=(out.last+s.last).slice(-30);
  s.hist.forEach(h=>{let e=out.hist.find(x=>x.id===h.id);if(!e){e={id:h.id,t:0,ok:0};out.hist.push(e)}e.t+=h.t;e.ok+=h.ok})});out.hist.sort((a,b)=>a.id<b.id?-1:1);return out}
+/* PAR-53 (Glums 25/12, from ChatGPT's suggestions): for each notion a word before the numbers, which stay under it.
+   From the answers already kept (the last 30, and the days): never answered = to discover; under 70 % on 4 answers or
+   more = to go over together; found after Gribouille showed how, at least once for four found alone (Lecture, PAR-54) = with an example; 80 % on
+   5 answers or more and good on two different days = ready for what comes next; any other right answer = once. */
+function etatOf(s){const L=s.last||'',r=rate(L),days=(s.hist||[]).filter(x=>x.t>=3&&x.ok/x.t>=.8).length;
+ if(!s.t)return['new',tt('À découvrir')];
+ if(s.h&&s.h>=s.ok/4&&(r==null||r<.8))return['ex',tt('Réussi avec un exemple')];
+ if(L.length>=4&&r<.7)return['work',tt('À retravailler ensemble')];
+ if(L.length>=RATE_MIN&&r>=.8&&days>=2)return['ready',tt('Prêt pour la suite')];
+ return s.ok>0||s.h?['once',tt('Réussi une fois')]:['work',tt('À retravailler ensemble')]}
+const etatTag=s=>{const [k,w]=etatOf(s);return `<span class="etat e-${k}">${w}</span>`};
 function compRow(title,s,extra){const r=(s.last||'').length<RATE_MIN?null:rate(s.last);
- return `<tr><td><b>${esc(title)}</b>${extra?`<br><small>${extra}</small>`:''}</td><td class="pc ${cls(r)}">${r==null?'–':pct(r)}</td><td>${trend(s)||'–'}</td><td>${s.t}</td></tr>`}
+ return `<tr><td><b>${esc(title)}</b>${extra?`<br><small>${extra}</small>`:''}</td><td class="pc ${cls(r)}">${etatTag(s)}<span class="pcn">${r==null?'–':pct(r)}</span></td><td>${trend(s)||'–'}</td><td>${s.t}</td></tr>`}
+/* PAR-55 (Glums 25/12): Lecture keeps no count per theme, but its sessions now say (field k) how the questions where
+   she listens to a story (Écoute et comprends) and those where she reads a text herself (Lis un petit texte, Lis la
+   phrase, trouve l'image) went. Exercises and Tests together, as the Lecture line of the account. Sessions before
+   4.148 carry no k and are not counted. */
+const LECT_MODES=[['ec',()=>tt('Comprendre une histoire écoutée'),()=>tt('Écoute et comprends')],['lu',()=>tt('Comprendre un texte lu seul'),()=>tt("Lis un petit texte, Lis la phrase, trouve l'image")]];
+function lectStats(lang,m){const out={t:0,ok:0,h:0,last:'',hist:[]};
+ store.get(SLOG,[]).filter(x=>x.a==='lecture'&&(x.lang||'fr-FR')===lang&&x.k&&x.k[m]).forEach(x=>{const [n,ok,h]=x.k[m];out.t+=n;out.ok+=ok;out.h+=h||0;
+  out.last=(out.last+'1'.repeat(ok)+'0'.repeat(Math.max(0,n-ok))).slice(-30);let e=out.hist.find(y=>y.id===x.d);if(!e){e={id:x.d,t:0,ok:0};out.hist.push(e)}e.t+=n;e.ok+=ok});
+ return out}
 function compTable(rows){return `<div class="tablewrap"><table class="comp"><thead><tr><th>${tt('Compétence')}</th><th>${tt('Réussite')}</th><th>${tt('Tendance')}</th><th>${tt('Réponses')}</th></tr></thead><tbody>${rows}</tbody></table></div>`}
 // minutes spent (tests and exercises), from the session log
 // lang: only the dictation sessions in that language. Sessions logged before 4.40.0 carry no language: a Test's
@@ -108,12 +128,13 @@ function progress(only,onlyLang){only=CATS[only]?only:null;onlyLang=langCat(only
    return compRow(k.t,mergeStats(ty.map(mKey)),open.length?reached.join(' · '):tt('Pas encore abordé dans les tests'))}).join(''))}
   if(c==='geo'){html+=compTable([...new Set(geoAll().map(x=>x.kind))].map(k=>{const kl=kindLevels(k),open=kl.filter(i=>i<=L).length;
    return compRow(GKIND[k][0]+(isBonusKind(k)?' '+tt('(bonus, hors programme)'):''),statOf(gKey(k)),isBonusKind(k)&&!bonusInTest(cL('geo',L))?tt('Dans les exercices, pas dans les combats du CP'):open?(open>1?tt('{n} niveaux sur {all} abordés',{n:open,all:kl.length}):tt('{n} niveau sur {all} abordé',{n:open,all:kl.length})):tt('Pas encore abordé dans les tests'))}).join(''))}
+  if(c==='lecture')html+=compTable(LECT_MODES.map(([m,t,x])=>compRow(t(),lectStats(l||'fr-FR',m),x())).join('')); // PAR-55
   if(QCM_CATS.includes(c)){html+=compTable(sThemes(c,l||undefined).map(t=>{if(t.num)return compRow(t.title,statOf(nKey(l)),tt("Les tests vont jusqu'à {n}",{n:numRange(cL(c,L,l),l)[1].toLocaleString(UI_LOC)}));const lv=sLevels(t.id,c),open=lv.filter(x=>x<=L).length;
    return compRow(t.title,statOf(sKey(t.id,c)),pl(open,tt('{n} niveau sur {all} abordé',{n:open,all:lv.length}),tt('{n} niveaux sur {all} abordés',{n:open,all:lv.length})))}).join(''))}
   html+=`<p class="sub2">${tt('Erreurs récentes')}</p>${errorsSection(c,only?20:8,l)}`;
   if(only)html+=`<div class="row"><button class="btn" data-go="#suivi">${tt('Tout le suivi')}</button></div>`;
   html+='</div></details>'}
- html+=`<p class="note" style="text-align:center">${tt('Réussite : part de bonnes réponses sur les 30 dernières réponses en test, à partir de 5 réponses. Tendance : les plus récentes comparées aux précédentes.')}</p>`;
+ html+=`<p class="note" style="text-align:center">${tt('Réussite : part de bonnes réponses sur les 30 dernières réponses en test, à partir de 5 réponses. Tendance : les plus récentes comparées aux précédentes.')} ${tt("Les mots : à découvrir (pas encore de réponse), réussi une fois, réussi avec un exemple (après une démonstration de {g}), prêt pour la suite (80 % de réussite sur deux jours différents), à retravailler ensemble (moins de 70 %).",{g:GUIDE.name})}</p>`; // PAR-53
  view().innerHTML=html;view().querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
  view().querySelectorAll('[data-redo]').forEach(b=>b.onclick=()=>{const [c,l]=b.dataset.redo.split(':');scrollTo(0,0);trialIntro(c,l||'',true)});bilanWire();
  view().querySelectorAll('details.pcat').forEach(d=>d.addEventListener('toggle',()=>{const o=new Set(store.get('devoirs-local.suivi.open',[])||[]);d.open?o.add(d.dataset.cat):o.delete(d.dataset.cat);store.set('devoirs-local.suivi.open',[...o])}));

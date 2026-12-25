@@ -1765,7 +1765,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   const isOk=n=>q.g?n===q.r:id==='phrase-image'?q.opts[n].ok:id==='texte'?q.opts[n]===q.right:q.opts[n]===q.t;
   const byTiles=id==='ordre'||id==='ecrire'||!!q.tiles,right=byTiles?!!orderOk:isOk(j);beep(right);
   // CON-65: her own correction after a wrong answer (q.again 1) changes nothing to the score; she just sees she fixed it
-  if(q.again===1){if(right){if(q.show)help++;if(el&&!byTiles)el.classList.add('ok');$('fb').innerHTML=`<div class="say ok">${q.show?tt('Bravo, tu as trouvé !'):tt('Bravo, tu as corrigé ton erreur !')}</div>`;const at=i;setTimeout(()=>{if(alive&&i===at)next()},1600);return}q.again=2}
+  if(q.again===1){if(right){if(q.show){help++;q.helped=1}if(el&&!byTiles)el.classList.add('ok');$('fb').innerHTML=`<div class="say ok">${q.show?tt('Bravo, tu as trouvé !'):tt('Bravo, tu as corrigé ton erreur !')}</div>`;const at=i;setTimeout(()=>{if(alive&&i===at)next()},1600);return}q.again=2}
   else{res[i]=right;if(right)ok++}
   if(!right&&!test){sameShow(q,pk,j);readShow(q,pk)} // CON-111, CON-91
   const helped=!right&&!test&&!!q.show&&!q.again&&typeof fixWait==='function';
@@ -1856,7 +1856,9 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   requestAnimationFrame(()=>card.scrollIntoView({block:'nearest',behavior:'smooth'}))}
  function next(){if(typeof hush==='function')hush();i++;if(i<qs.length)draw();else finish()}
  function finish(){const n=res.filter(x=>x!=null).length,secs=Math.round(ms/1000);
-  if(typeof sessionDone==='function')sessionDone('lecture',test,n,ok,secs,lang,help);
+  // PAR-55: listened to (Écoute et comprends) and read alone (a text, a sentence and its picture) told apart for the parents
+  const K={};qs.forEach((q,j)=>{const m=q.id==='ecoute'?'ec':q.id==='texte'||q.id==='phrase-image'?'lu':'';if(!m||(res[j]==null&&!q.helped))return;const e=K[m]||(K[m]=[0,0,0]);e[0]++;if(res[j])e[1]++;if(q.helped)e[2]++});
+  if(typeof sessionDone==='function')sessionDone('lecture',test,n,ok,secs,lang,help,Object.keys(K).length?K:null);
   if(test)return battleEnd(ok,n,()=>testPage(lang),'#lecture','',lang);
   M.done(ok,n,ms)}
  if(i>=qs.length)return finish();
