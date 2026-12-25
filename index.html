@@ -641,6 +641,13 @@ table.errs td.bad{color:var(--bad);font-weight:700}table.errs td.good{color:var(
 @keyframes gbob{50%{transform:translateY(-6px) rotate(-2deg)}}@keyframes gtalk{30%{transform:scale(1.06,.94)}60%{transform:scale(.96,1.05)}}
 .fme{width:min(52vw,230px);margin:0 auto}.fme svg{width:100%;height:auto}
 .fmake .guide .gimg{width:clamp(90px,22vw,130px)}
+/* PAR-24: « C'est moi ! » always in sight at the bottom of the character maker, then a short party */
+.fmake .fdonerow{position:sticky;bottom:calc(-70px - env(safe-area-inset-bottom));z-index:2;margin:0 -16px;padding:14px 16px calc(env(safe-area-inset-bottom) + 14px);background:var(--paper);box-shadow:0 -10px 16px -6px var(--paper);border-top:1px solid var(--line);justify-content:center;gap:12px}
+.fmade{position:relative;align-items:center;margin:auto}.fmade .fme{animation:fmadejump .6s ease-out 2}.fmadename{font-family:var(--display);font-size:clamp(26px,6vw,36px);font-weight:600;margin:0;text-align:center}
+.fmade .confetti{position:absolute;left:50%;top:40%;pointer-events:none}
+.fmade .confetti i{position:absolute;width:10px;height:14px;border-radius:2px;opacity:0;animation:conf var(--d) cubic-bezier(.2,.7,.4,1) .2s forwards}
+@keyframes fmadejump{40%{transform:translateY(-24px) scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.fmade *{animation:none!important}}
 .ftip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:65;width:min(calc(100vw - 20px),560px);background:var(--paper);border-radius:24px;padding:10px 40px 10px 10px;box-shadow:0 8px 30px rgba(0,0,0,.22);animation:fup .4s ease-out}
 .ftip .gimg{width:clamp(80px,20vw,110px)}.ftip .gbub{font-size:clamp(15px,3.8vw,18px)}
 .ftipx{position:absolute;top:8px;right:8px;border:0;background:transparent;font-size:20px;font-weight:800;color:var(--muted);width:32px;height:32px}
@@ -6975,12 +6982,20 @@ function ftueChild(el,met){const n=childName();if(met)return make(); // PAR-22: 
    <div class="fme mascot m-idle">${avatarSVG('',0,a,{noPet:true})}</div>
    <div class="nameline"><input id="fname" maxlength="24" value="${esc(store.get('devoirs.ftuename',null)??n)}" placeholder="${tt('Son nom')}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="${tt('Le nom de ton personnage')}"><small>${tt('Le nom de ton personnage')}</small></div>
    ${row('genre',tt('Je suis'))}${row('hair',tt('Ma coiffure'))}${row('hairColor',tt('Mes cheveux'),1)}${row('skin',tt('Ma peau'),1)}${row('outfit',tt('Ma tenue'),1)}
-   <div class="frow"><button class="btn ok big" id="fdone">${tt("C'est moi !")}</button></div></div>`;
+   <div class="frow fdonerow"><button class="btn big" id="frand">${tt('Au hasard')}</button><button class="btn ok big" id="fdone">${tt("C'est moi !")}</button></div></div>`;
    guideWire(el);
    $('fname').addEventListener('input',()=>store.set('devoirs.ftuename',$('fname').value));$('fname').addEventListener('keydown',e=>{if(e.key==='Enter')$('fname').blur()});
    el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{avPick(a,b.dataset.k,b.dataset.v);sfx('pop');const y=el.scrollTop;draw();el.scrollTop=y;mascot('happy')});
+   // PAR-24: « Au hasard » draws a whole character at once (boy or girl kept, the rest free)
+   $('frand').onclick=()=>{const r=k=>{const o=AV_OPT[k];return o[Math.floor(Math.random()*o.length)][0]};
+    ['hair','hairColor','skin','outfit'].forEach(k=>avPick(a,k,r(k)));avPick(a,'genre',a.genre);sfx('pop');const y=el.scrollTop;draw();el.scrollTop=y;mascot('happy')};
    $('fdone').onclick=()=>{const nm=($('fname').value||'').trim().slice(0,24);store.set('devoirs.avatar',a);if(nm)store.set('devoirs.name',nm);
-    LS.removeItem('devoirs.ftuename');LS.removeItem('devoirs.ftuestep');ftueDone();track('ftue_etape',{etape:'fini'});sfx('fanfare');companionCat=undefined;tour()}};
+    LS.removeItem('devoirs.ftuename');LS.removeItem('devoirs.ftuestep');ftueDone();track('ftue_etape',{etape:'fini'});sfx('fanfare');companionCat=undefined;made()}};
+  // PAR-24: a short party for the new character (confetti, a jump), then the subjects
+  const made=()=>{const who=heroName()||n;
+   el.innerHTML=`<div class="fcard fmade"><div class="fme mascot m-happy">${avatarSVG('',0,a,{noPet:true})}</div>${who?`<p class="fmadename">${esc(who)}</p>`:''}
+    <div class="confetti">${Array.from({length:40},(_,i)=>`<i style="--x:${(Math.random()*2-1).toFixed(2)};--y:${(Math.random()*-1-.3).toFixed(2)};--r:${Math.round(Math.random()*720)}deg;--d:${(1.7+i%5*.06).toFixed(2)}s;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316'][i%5]}"></i>`).join('')}</div></div>`;
+   setTimeout(tour,1900)};
   draw();setTimeout(()=>gSpeak(say),G_IN)}
  // backlog PAR-08: home now shows only the activities until her first fight (homePick); Bravo with her name, once
  function tour(){const who=heroName()||n;store.set('devoirs.ftuepick',1);store.set('devoirs.tuto',1);window._pickSay=who?tt('Bravo {name} ! Maintenant, choisis une matière pour ton premier combat.',{name:who}):G_SAY.tour;ftueClose();go('')}}

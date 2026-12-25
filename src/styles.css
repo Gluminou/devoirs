@@ -626,6 +626,13 @@ table.errs td.bad{color:var(--bad);font-weight:700}table.errs td.good{color:var(
 @keyframes gbob{50%{transform:translateY(-6px) rotate(-2deg)}}@keyframes gtalk{30%{transform:scale(1.06,.94)}60%{transform:scale(.96,1.05)}}
 .fme{width:min(52vw,230px);margin:0 auto}.fme svg{width:100%;height:auto}
 .fmake .guide .gimg{width:clamp(90px,22vw,130px)}
+/* PAR-24: « C'est moi ! » always in sight at the bottom of the character maker, then a short party */
+.fmake .fdonerow{position:sticky;bottom:calc(-70px - env(safe-area-inset-bottom));z-index:2;margin:0 -16px;padding:14px 16px calc(env(safe-area-inset-bottom) + 14px);background:var(--paper);box-shadow:0 -10px 16px -6px var(--paper);border-top:1px solid var(--line);justify-content:center;gap:12px}
+.fmade{position:relative;align-items:center;margin:auto}.fmade .fme{animation:fmadejump .6s ease-out 2}.fmadename{font-family:var(--display);font-size:clamp(26px,6vw,36px);font-weight:600;margin:0;text-align:center}
+.fmade .confetti{position:absolute;left:50%;top:40%;pointer-events:none}
+.fmade .confetti i{position:absolute;width:10px;height:14px;border-radius:2px;opacity:0;animation:conf var(--d) cubic-bezier(.2,.7,.4,1) .2s forwards}
+@keyframes fmadejump{40%{transform:translateY(-24px) scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.fmade *{animation:none!important}}
 .ftip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:65;width:min(calc(100vw - 20px),560px);background:var(--paper);border-radius:24px;padding:10px 40px 10px 10px;box-shadow:0 8px 30px rgba(0,0,0,.22);animation:fup .4s ease-out}
 .ftip .gimg{width:clamp(80px,20vw,110px)}.ftip .gbub{font-size:clamp(15px,3.8vw,18px)}
 .ftipx{position:absolute;top:8px;right:8px;border:0;background:transparent;font-size:20px;font-weight:800;color:var(--muted);width:32px;height:32px}

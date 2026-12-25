@@ -3386,6 +3386,7 @@ window.PINYIN={
 "除法就是倒过来用乘法口诀":"chú fǎ jiù shì dào guò lái yòng chéng fǎ kǒu jué",
 "陶罐怪":"táo guàn guài",
 "随手写":"suí shǒu xiě",
+"随机":"suí jī",
 "隔着爱尔兰海":"gé zhe ài ěr lán hǎi",
 "雅典":"yǎ diǎn",
 "集满":"jí mǎn",

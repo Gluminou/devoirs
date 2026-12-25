@@ -1637,7 +1637,7 @@ window.I18N={
   "Page {n}":"Page {n}",
   "Ajouter une page":"Add a page",
   "Nouvelle page":"New page",
-  "Plus grand":"Bigger",
+  "Plus grand":"Bigger","Au hasard":"Random",
   // PAR-25/26 monstre du tutoriel, familiers du premier œuf
   "Pépin":"Pip",
   "Corail, le bébé axolotl":"Coral, the baby axolotl",
@@ -3835,7 +3835,7 @@ window.I18N={
   "Page {n}":"第{n}页",
   "Ajouter une page":"加一页",
   "Nouvelle page":"新的一页",
-  "Plus grand":"放大",
+  "Plus grand":"放大","Au hasard":"随机",
   // PAR-25/26 monstre du tutoriel, familiers du premier œuf
   "Pépin":"小芽",
   "Corail, le bébé axolotl":"珊瑚，小美西螈",
