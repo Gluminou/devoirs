@@ -64,7 +64,7 @@ function makeNum(sp){const n=sp.n,l=sp.l;if(!KEYS[l]||!Number.isFinite(n))return
 function buildOrthTest(L,lang){const words=sQs('orthographe',lang).some(q=>q.lvl<=L),qs=words?buildSciTest(L,'orthographe',lang,TEST_N-3):[];
  dicteeNumbers(lang,numStep(L,lang),TEST_N-qs.length).forEach(n=>qs.push(makeNum(numSpec(n,lang))));return shuffle(qs)}
 // one question of the placement fight, at level L
-function orthProbe(L,lang,k){const p=k%3===2?[]:sQs('orthographe',lang).filter(x=>+x.lvl===L);if(p.length)return makeSci(sspec(pick(p).id),'orthographe');
+function orthProbe(L,lang,k){const p=k%3===2?[]:sQs('orthographe',lang).filter(x=>+x.lvl===L&&!x.chg);if(p.length)return makeSci(sspec(pick(p).id),'orthographe');
  const j=numStep(L,lang),[a,b]=nRange(j,lang);return makeNum(numSpec(rnd(j?nLad(lang)[j-1][1]+1:a,b),lang))}
 // ---- the pages ----
 function orthographe(b,c){const cat='orthographe',ls=catLangs(cat);

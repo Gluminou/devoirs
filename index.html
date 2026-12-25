@@ -1680,6 +1680,17 @@ html.cataon{overflow:hidden}
 /* ART-22: the egg stays whole (.egg-whole) until the reveal opens it at --c; then its two halves do the old animation */
 .egg-top,.egg-bottom{visibility:hidden}.reveal .egg-top,.reveal .egg-bottom{visibility:visible;opacity:1}
 .reveal .egg-whole{animation:ewgone .01s linear var(--c) forwards}@keyframes ewgone{to{visibility:hidden}}.tuegg .egg-crack{display:none}
+/* CON-105: what changed from « un chat » to « deux chats » */
+.chg{max-width:640px;margin:6px auto 12px;padding:12px 16px;border-radius:18px;background:var(--card,#fff);border:2px solid var(--line);text-align:center}
+.chga{font-family:var(--read);font-size:clamp(24px,5vw,34px);color:var(--muted)}
+.chgto{width:0;height:0;margin:4px auto;border-left:12px solid transparent;border-right:12px solid transparent;border-top:14px solid #2B1E3F;opacity:.6}
+.chgb{font-family:var(--read);font-size:clamp(30px,6.5vw,44px);line-height:1.3}.chgw{display:inline-flex}
+.chgp{font:inherit;color:inherit;background:none;border:0;padding:0 1px;border-radius:8px;cursor:pointer}
+.chgp.hit{background:#FFE58F;color:#1F2A44;box-shadow:0 0 0 3px #2B1E3F inset}.chgp.miss{animation:chgno .35s}
+@keyframes chgno{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.chgmsg{margin:8px 0 0;font-weight:700}.chg.found .chgmsg{color:var(--ok)}
+.gchoices.chgwait{display:none}
+@media(prefers-reduced-motion:reduce){.chgp.miss{animation:none}}
 </style>
 </head>
 <body>
@@ -5983,10 +5994,11 @@ function makeSci(sp,cat='science'){if(sp&&sp.n!=null&&sp.l)return makeNum(sp);co
   const th=(cat==='orthographe'?((C[cat]||{}).themes)||[]:sThemes(cat)).find(t=>t.id===Q.th)||{title:'',icon:'🔬'};
   const order=Q.ch.length===2&&/^(oui|non|il flotte|il coule)$/.test(Q.ch[0][0])?ids:shuffle(ids.slice());
   return{type:Q.th,kind:Q.th,form:'sci',id:Q.id,spec:{id:Q.id,s:sp.s},k:'sci:'+Q.id,say:tc(Q.q),voice:Q.v?tc(Q.v):'',noHear:!!Q.noear,pic:Q.pic,choices:order,labels,a:String(Q.a),
-   fix:RAWCASE.includes(cat)?tc(Q.why||''):`${cap(labels[Q.a])}. ${tc(Q.why||'')}`.trim(),ans:RAWCASE.includes(cat)?labels[Q.a]:cap(labels[Q.a]),raw:RAWCASE.includes(cat),why:tc(Q.why||''),cat:th.title,icon:th.icon,statKey:sKey(Q.th,cat),missKey:QCM[cat].miss,catId:cat,lg}}finally{Math.random=real}}
+   fix:RAWCASE.includes(cat)?tc(Q.why||''):`${cap(labels[Q.a])}. ${tc(Q.why||'')}`.trim(),ans:RAWCASE.includes(cat)?labels[Q.a]:cap(labels[Q.a]),raw:RAWCASE.includes(cat),why:tc(Q.why||''),cat:th.title,icon:th.icon,statKey:sKey(Q.th,cat),missKey:QCM[cat].miss,catId:cat,lg,chg:Array.isArray(Q.chg)&&Q.chg.length===2?Q.chg:null}}finally{Math.random=real}}
 const sspec=id=>({id,s:Math.floor(Math.random()*1e9)});
 // The science Test at level L: about a third on the questions of level L, the rest from all levels opened, themes shared out.
-function buildSciTest(L,cat='science',lang,N=TEST_N){const open=sQs(cat,lang).filter(q=>q.lvl<=L);if(!open.length)return[];const ths=[...new Set(open.map(q=>q.th))];
+// CON-105: a question that first asks what changed (chg) is for exercises only
+function buildSciTest(L,cat='science',lang,N=TEST_N){const open=sQs(cat,lang).filter(q=>q.lvl<=L&&!q.chg);if(!open.length)return[];const ths=[...new Set(open.map(q=>q.th))];
  const sp=missDue(QCM[cat].miss,x=>open.some(q=>q.id===x.spec.id),4).map(x=>Object.assign({},x.spec,{r:x.id}));
  const fresh=open.filter(q=>q.lvl===L),nFresh=L>0&&fresh.length?Math.round((N-sp.length)/3):0,used=new Set(sp.map(x=>x.id));
  const take=pool=>{let p=pool.filter(q=>!used.has(q.id));if(!p.length)p=open.filter(q=>!used.has(q.id));if(!p.length)return null;const q=pick(p);used.add(q.id);return sspec(q.id)};
@@ -6030,9 +6042,10 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
    <div class="gq"><span>${esc(q.say)}</span> <button class="btn" id="qsay" aria-label="${tt('Réécouter')}">🔊</button></div>
    ${q.pic?`<div class="bigpic">${q.pic}</div>`:''}${q.map?`<div class="mapbox">${mapSVG(q.map)}</div>`:''}${q.flag?`<div class="bigflag"><img src="flags/${q.flag}.svg" alt="${tt('un drapeau')}"></div>`:''}
    ${q.flags?`<div class="flags">${q.flags.map(id=>`<button class="gf" data-ch="${id}"><img src="flags/${id}.svg" alt=""></button>`).join('')}</div>`:''}
-   ${q.choices?`<div class="gchoices${qcm?' grid2':''}">${q.choices.map(id=>opt(q,id)).join('')}</div>`:''}<div class="fb" id="fb"></div>`;
+   ${q.chg&&!test&&!q.chgDone?chgHTML(q):''}${q.choices?`<div class="gchoices${qcm?' grid2':''}${q.chg&&!test&&!q.chgDone?' chgwait':''}">${q.choices.map(id=>opt(q,id)).join('')}</div>`:''}<div class="fb" id="fb"></div>`;
   view().querySelectorAll('[data-say]').forEach(x=>x.onclick=e=>{e.stopPropagation();speak(cap(label(q,x.dataset.say)),V,qcm?.72:.8)});
   view().querySelectorAll('[data-ch]').forEach(x=>x.onclick=()=>answer(x.dataset.ch,x));
+  if(q.chg&&!test&&!q.chgDone)chgWire(q);
   if(q.map&&q.map.tap)mapLift(view().querySelector('.map'));
   if(q.map&&q.map.tap)view().querySelector('.map').addEventListener('click',e=>{if(q.map.feats){const f=e.target.closest('[data-f]');if(f)answer(f.dataset.f,f);return}const t=e.target.closest('[data-id],[data-o]');if(!t)return;
    answer(q.kind==='oceans'?t.dataset.o:q.kind==='continents'?t.dataset.c:t.dataset.id,t)});
@@ -6139,7 +6152,7 @@ function makeNum(sp){const n=sp.n,l=sp.l;if(!KEYS[l]||!Number.isFinite(n))return
 function buildOrthTest(L,lang){const words=sQs('orthographe',lang).some(q=>q.lvl<=L),qs=words?buildSciTest(L,'orthographe',lang,TEST_N-3):[];
  dicteeNumbers(lang,numStep(L,lang),TEST_N-qs.length).forEach(n=>qs.push(makeNum(numSpec(n,lang))));return shuffle(qs)}
 // one question of the placement fight, at level L
-function orthProbe(L,lang,k){const p=k%3===2?[]:sQs('orthographe',lang).filter(x=>+x.lvl===L);if(p.length)return makeSci(sspec(pick(p).id),'orthographe');
+function orthProbe(L,lang,k){const p=k%3===2?[]:sQs('orthographe',lang).filter(x=>+x.lvl===L&&!x.chg);if(p.length)return makeSci(sspec(pick(p).id),'orthographe');
  const j=numStep(L,lang),[a,b]=nRange(j,lang);return makeNum(numSpec(rnd(j?nLad(lang)[j-1][1]+1:a,b),lang))}
 // ---- the pages ----
 function orthographe(b,c){const cat='orthographe',ls=catLangs(cat);
@@ -7169,7 +7182,7 @@ function trialQs(cat,lang,levels){if(cat==='lecture')return LECT.trialQs(lang,le
    q=make({t:E.type,m:maxAt(E.type,L),lo:stepFloor(E.type,stepAt(E.type,L),L),s:Math.floor(Math.random()*1e9)})}
   else if(cat==='geo'){const l=geoLevels()[L];if(!l)break;q=makeGeo(gspec(l.kind,pick(l.items),L))}
   else if(cat==='orthographe')q=orthProbe(L,lang,k);
-  else if(QCM_CATS.includes(cat)){const p=sQs(cat).filter(x=>+x.lvl===L);if(!p.length)break;q=makeSci(sspec(pick(p).id),cat)}
+  else if(QCM_CATS.includes(cat)){const p=sQs(cat).filter(x=>+x.lvl===L&&!x.chg);if(!p.length)break;q=makeSci(sspec(pick(p).id),cat)}
   if(add(q,L))break}});
  return {qs:out,levels:lv}}
 function guideTip(text,target,pose='point',say){const old=$('ftip');if(old)old.remove();const tip=document.createElement('div');tip.className='ftip';tip.id='ftip';
@@ -8317,6 +8330,24 @@ function learnedWire(cat){view().querySelectorAll('.mgrid .ms.got[data-l]').forE
  const open=()=>{const L=+m.dataset.l,lang=m.dataset.lang||undefined;sfx('pop');m.classList.remove('mtap');void m.offsetWidth;m.classList.add('mtap');
   gribNote(learnedText(cat,lang,L));track('bestiaire_appris',{c:cat,l:lang||'',n:L})};
  m.onclick=open;m.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}}})}
+/* CON-105 (25/12, « Un chat », puis « deux chats »): before choosing the sentence that is well written, in an exercise
+   (never in a fight), she touches what changed from one group of words to the other: the new word (un → deux) and the
+   letters added at the end (chat → chats, cheval → chevaux). A question of the content gets it with chg: [before,
+   after], words in the same order. The choices appear once she found everything, or after three touches beside.
+   Its sentences are written only (no recorded voice yet). */
+function chgParts(a,b){const A=a.split(' '),B=b.split(' ');
+ return B.map((w,k)=>{const o=A[k]||'';if(w===o)return[[w,0]];let n=0;while(n<w.length&&n<o.length&&w[n]===o[n])n++;
+  return n>=2?[[w.slice(0,n),0],[w.slice(n),1]]:[[w,1]]})}
+function chgHTML(q){const P=chgParts(q.chg[0],q.chg[1]);let j=0;
+ return `<div class="chg"><div class="chga">${esc(q.chg[0])}</div><div class="chgto" aria-hidden="true"></div>
+  <div class="chgb">${P.map(w=>`<span class="chgw">${w.map(([t,c])=>`<button class="chgp" data-c="${c}" data-j="${j++}">${esc(t)}</button>`).join('')}</span>`).join(' ')}</div>
+  <p class="chgmsg" id="chgmsg">${esc(tt('Touche ce qui a changé.'))}</p></div>`}
+function chgWire(q){const box=view().querySelector('.chg');if(!box)return;let miss=0;
+ const all=[...box.querySelectorAll('.chgp[data-c="1"]')],done=()=>{q.chgDone=1;const c=view().querySelector('.gchoices');if(c)c.classList.remove('chgwait');
+  box.classList.add('found');$('chgmsg').textContent=tt('Bravo ! Maintenant, choisis celui qui est bien écrit.');sfx('good')};
+ box.querySelectorAll('.chgp').forEach(b=>b.onclick=()=>{if(q.chgDone)return;
+  if(b.dataset.c==='1'){b.classList.add('hit');sfx('pop');if(all.every(x=>x.classList.contains('hit')))done()}
+  else{b.classList.remove('miss');void b.offsetWidth;b.classList.add('miss');beep(false);if(++miss>=3){all.forEach(x=>x.classList.add('hit','shown'));done()}}})}
 /* ---------- PAR-27: choose the first familiar among three eggs ---------- */
 /* Glums (backlog PAR-27, FTUE redesign of 22/12, for new customers): the first familiar (PAR-26) comes out of an egg the
    child chooses among three. Advised « à adapter, avec des familiers déjà dessinés »: the three eggs are the first

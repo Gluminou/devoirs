@@ -74,6 +74,8 @@ const STEP = n => p.evaluate(n => {
   const v = view(), vis = e => !!e && e.offsetParent !== null && !e.disabled, all = s => [...v.querySelectorAll(s)].filter(vis);
   // the last button of a reveal is « later » when there are two (a won mini-game: « Play! » would leave the Test)
   for (const o of document.querySelectorAll('.reveal, #reveal, .ovl, .modal')) { const bt = [...o.querySelectorAll('button')].filter(vis); if (bt.length) { bt[bt.length - 1].click(); return 'overlay'; } }
+  // CON-105: touch what changed before the choices appear (three touches beside show it)
+  const chg = v.querySelector('.chg:not(.found) .chgp'); if (chg && vis(chg)) { const p = v.querySelector('.chg .chgp[data-c="0"]') || chg; for (let k = 0; k < 3; k++) p.click(); if (!v.querySelector('.chg.found')) throw new Error('CON-105: the choices never appeared'); return 'change'; }
   const nx = ['nx', 'next', 'rok', 'gsgo'].map(x => document.getElementById(x)).find(vis); if (nx) { nx.click(); return 'next'; }
   // CON-83: on some questions she opens the mat and fills the box of ten before she answers
   const ob = document.getElementById('obgo');

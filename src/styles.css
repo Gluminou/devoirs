@@ -1665,3 +1665,14 @@ html.cataon{overflow:hidden}
 /* ART-22: the egg stays whole (.egg-whole) until the reveal opens it at --c; then its two halves do the old animation */
 .egg-top,.egg-bottom{visibility:hidden}.reveal .egg-top,.reveal .egg-bottom{visibility:visible;opacity:1}
 .reveal .egg-whole{animation:ewgone .01s linear var(--c) forwards}@keyframes ewgone{to{visibility:hidden}}.tuegg .egg-crack{display:none}
+/* CON-105: what changed from « un chat » to « deux chats » */
+.chg{max-width:640px;margin:6px auto 12px;padding:12px 16px;border-radius:18px;background:var(--card,#fff);border:2px solid var(--line);text-align:center}
+.chga{font-family:var(--read);font-size:clamp(24px,5vw,34px);color:var(--muted)}
+.chgto{width:0;height:0;margin:4px auto;border-left:12px solid transparent;border-right:12px solid transparent;border-top:14px solid #2B1E3F;opacity:.6}
+.chgb{font-family:var(--read);font-size:clamp(30px,6.5vw,44px);line-height:1.3}.chgw{display:inline-flex}
+.chgp{font:inherit;color:inherit;background:none;border:0;padding:0 1px;border-radius:8px;cursor:pointer}
+.chgp.hit{background:#FFE58F;color:#1F2A44;box-shadow:0 0 0 3px #2B1E3F inset}.chgp.miss{animation:chgno .35s}
+@keyframes chgno{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.chgmsg{margin:8px 0 0;font-weight:700}.chg.found .chgmsg{color:var(--ok)}
+.gchoices.chgwait{display:none}
+@media(prefers-reduced-motion:reduce){.chgp.miss{animation:none}}
