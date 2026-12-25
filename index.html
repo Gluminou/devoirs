@@ -827,7 +827,11 @@ img.zz{height:1.7em;width:auto;vertical-align:-.55em;margin-right:.15em}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:6px 0 14px}
 .mgrid .ms{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--paper);border-radius:14px;padding:6px;min-width:0}
 .mgrid .ms span{width:78px;max-width:100%}.mgrid .ms svg{width:100%;height:auto}.mgrid .ms small{font-size:12px;font-weight:800;text-align:center;line-height:1.1}
-.mgrid .ms.got{background:color-mix(in srgb,var(--ok) 12%,var(--paper))}.mgrid .ms .shadow svg{filter:brightness(0);opacity:.16}
+.mgrid .ms.got{background:color-mix(in srgb,var(--ok) 12%,var(--paper))}
+/* JEU-91: a beaten monster answers a touch (what it taught) */
+.mgrid .ms.got[data-l]{cursor:pointer}.mgrid .ms.got.mtap span{animation:mtap .45s ease}
+@keyframes mtap{0%,100%{transform:scale(1)}40%{transform:scale(1.15) rotate(-4deg)}70%{transform:scale(.96)}}
+@media (prefers-reduced-motion:reduce){.mgrid .ms.got.mtap span{animation:none}}.mgrid .ms .shadow svg{filter:brightness(0);opacity:.16}
 .mgrid button.ms:active{transform:scale(.96)}
 .ms .shadow svg.nlimg{filter:brightness(0)!important} /* the new-look monsters keep a black silhouette too */
 /* Ma garde-robe (Glums 4.41): name on one line, category on one line, like every box */
@@ -1230,6 +1234,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .minigame{display:flex;flex-direction:column;gap:10px;align-items:stretch}
 .minihead{display:flex;align-items:center;justify-content:center;gap:10px}.mguide{width:clamp(56px,12vw,84px);height:auto;flex:none;animation:pop .5s ease-out}
 .minirule{margin:0;text-align:left;font-family:var(--display);font-size:clamp(20px,5vw,28px);font-weight:700}
+.minirule.mwhy{font-family:var(--body);font-size:clamp(15px,3.6vw,19px);line-height:1.3;max-width:460px} /* JEU-96 */
 .mclockw{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.mclockw i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#34D399,#F5C542);border-radius:99px}
 .mscore{display:flex;align-items:center;justify-content:center;gap:6px;font-family:var(--display);font-size:26px}.mstar{width:30px;height:30px;object-fit:contain}
 .catchbox{position:relative;height:min(62vh,560px);border-radius:24px;background:radial-gradient(60px 26px at 18% 22%,#fff 98%,transparent),radial-gradient(44px 22px at 26% 18%,#fff 98%,transparent),radial-gradient(70px 28px at 78% 40%,#fff 98%,transparent),radial-gradient(48px 22px at 70% 36%,#fff 98%,transparent),radial-gradient(56px 24px at 40% 70%,#fffc 98%,transparent),linear-gradient(#BFDBFE,#EFF6FF);overflow:hidden;touch-action:manipulation}
@@ -1442,7 +1447,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 /* JEU-32: the levels of a mini-game */
 .mlv{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin:2px auto 6px;max-width:560px}
 .mlvb{min-width:28px;height:30px;border-radius:9px;border:2px solid var(--line);background:var(--paper);font:700 14px var(--display);color:inherit;padding:0 4px;display:grid;place-items:center}
-.mlvb.on{background:var(--accent,#4F46E5);border-color:var(--accent,#4F46E5);color:#fff}.mlvb:disabled{opacity:.55}.mlvb .mlock{width:16px;height:16px}
+.mlvb.on{background:var(--accent,#4F46E5);border-color:var(--accent,#4F46E5);color:#fff}.mlvb:disabled,.mlvb[data-shut]{opacity:.55}.mlvb .mlock{width:16px;height:16px}
 .minicard .mlvl{font-weight:800}.mlvup{font-weight:800;color:#16A34A}
 
 
@@ -1630,6 +1635,8 @@ html.cataon{overflow:hidden}
 .hello .hfini{padding:5px 14px 5px 8px;background:#BFE8D2;box-shadow:0 3px 0 #7FC3A0}.hello .hfini:active{box-shadow:0 1px 0 #7FC3A0}.hello .hfini .ico{width:24px;height:24px}
 .hello .hresume .hrmon{width:30px;height:30px;display:grid;place-items:center}.hello .hresume .hrmon svg{width:100%;height:100%}
 .hello .hresume:active{transform:translateY(2px);box-shadow:0 1px 0 #C79A1E}
+/* JEU-92: the exercise that wakes the monster, under its name */
+.hello .hresume .hrtx{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;text-align:left}.hello .hresume .hrtx small{display:block;color:inherit;font-family:inherit;font-size:12px;font-weight:600;opacity:.8;margin:0;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* JEU-81: the monster's life = one box per right answer still needed, lit one by one (no « 25 / 25 » any more) */
 .hp:has(.hpbx){background:none;height:auto;overflow:visible;margin-left:auto;margin-right:auto}.hp:has(.hpbx)>i{display:none}
 .hp .hpbx{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;line-height:0}
@@ -1672,6 +1679,22 @@ html.cataon{overflow:hidden}
 .tpg{transform-origin:73px 74px;animation:tpturn 2.8s ease-in-out infinite}
 @keyframes tpturn{0%,18%{transform:rotate(-90deg)}46%{transform:rotate(5deg)}52%,88%{transform:none}100%{transform:rotate(-90deg)}}
 @media (prefers-reduced-motion:reduce){.tpg{animation:none}}
+/* CON-92 … CON-121: the other mats of « Avec des objets » (flat fills, plum outline, DA) */
+.oit{border:0;background:none;padding:0;display:inline-grid;place-items:center;width:40px;height:40px;cursor:pointer;touch-action:manipulation}
+.oit .jet{width:34px;height:34px;pointer-events:none}.oem{font-size:30px;line-height:1;pointer-events:none}.oem .emi,.oem img{width:34px;height:34px}
+.omove,.ostory{grid-template-columns:1fr 1fr}.omove .ojs{min-height:44px}.ofill{grid-template-columns:auto 1fr}.ofill .ob{grid-column:auto}
+.obask{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-content:flex-start;min-height:96px;padding:10px;border-radius:18px;background:#F3DDBF;border:3px solid #2B1E3F}
+.obask .back{outline:3px dashed var(--accent);outline-offset:2px;border-radius:50%}
+.ol .ojs+.ojs{margin-top:8px;padding-top:8px;border-top:2px dashed var(--line)}.ol .opks{min-height:0;margin-bottom:8px}button.opack{border:0;cursor:pointer}
+.ofr{display:flex;flex-direction:column;gap:8px;align-items:center}
+.oshade{width:100%;height:100%;border:3px dashed #8A5426;border-radius:50%;background:none;padding:0;cursor:pointer}
+.ooff{opacity:.35}.ofr .jet.back{outline:3px dashed var(--accent);outline-offset:2px}
+.oshare{grid-template-columns:1fr}.oplates{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.oplate{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-content:center;width:120px;min-height:120px;padding:10px;border-radius:50%;background:#FFFFFF;border:3px solid #2B1E3F}
+.oplate .jet{width:24px;height:24px}
+.ogo{grid-column:1/-1;justify-content:center}
+.obon .frames{display:none}
+@media(max-width:700px){.omove,.ostory,.ofill{grid-template-columns:1fr}.oit{width:32px;height:32px}.oit .jet{width:28px;height:28px}.oplate{width:90px;min-height:90px}}
 </style>
 </head>
 <body>
@@ -1913,7 +1936,7 @@ const TRACK={
  oeuf_choisi:['c'],                  // PAR-27: the egg of the first familiar
  reponse:['c','k','r','sec','m'],    // one answer: question key (no text), r 1|0, seconds, m test|ex
  deblocage_vu:['c','v','type'],      // unlock reveal: victory number, kind
- theme_choisi:['c','i'],familier_choisi:['c','i'],familier_forme:['c','i','f'],familier_touche:['c','i'],
+ theme_choisi:['c','i'],familier_choisi:['c','i'],familier_forme:['c','i','f'],familier_touche:['c','i'],bestiaire_appris:['c','l','n'],mini_ferme:['g','v'],habit_mis:['i'],
  effet_choisi:['c','i'],            // JEU-53: a battle effect chosen (none = {})
  diplome:['id'],                     // 4.105: a diploma won, subject|language|class (e.g. maths||CP)
  erreur_js:['m','f','ln'],           // a JavaScript error: message (80 characters), file, line
@@ -3113,7 +3136,8 @@ function petReact(g){if(g.classList.contains('preacting'))return;const [cat,i,st
  const W=(el,kf,o)=>{if(!el)return;o=Object.assign({fill:'both',easing:'ease-in-out'},o);if(o.origin){el.style.transformOrigin=o.origin;delete o.origin}if(still)o.duration=Math.min(o.duration,300);anims.push(el.animate(kf,o))};
  const S=(n,t)=>timers.push(setTimeout(()=>sfxPet(cat+'-'+i,n),t));
  try{R.play(P,fx,a,W,S)}catch(e){}
- timers.push(setTimeout(()=>{anims.forEach(x=>x.cancel());P.querySelectorAll('.jet').forEach(x=>x.remove());fx.remove();g.classList.remove('preacting')},R.d+150))}
+ timers.push(setTimeout(()=>{anims.forEach(x=>x.cancel());P.querySelectorAll('.jet').forEach(x=>x.remove());fx.remove();g.classList.remove('preacting')},R.d+150));
+ if(petNewTake(cat,+i))setTimeout(()=>{if(!battle&&!document.querySelector('.reveal'))petNewSay(cat,+i)},Math.min(R.d,1400))} // JEU-93
 // one listener for every familiar on every screen; it runs first, so touching the familiar does not press the button it sits in
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('g.pet[data-p]');if(!g)return;
  if(document.body.classList.contains('battle')||g.closest('.arena,.reveal,.duel'))return;e.stopPropagation();e.preventDefault();petReact(g)},true);
@@ -3985,7 +4009,7 @@ function gotMon(cat,lang,L){if(L>=gotFrom(cat,lang)&&L<level(cat,lang))return tr
 function gotTop(cat,lang){const p=store.get(placeKey(cat,lang),null),b=p&&Array.isArray(p.b)?p.b:[];return Math.max(level(cat,lang),...b.map(r=>Array.isArray(r)?+r[1]||0:0))}
 function gotN(cat,lang){let n=0;for(let L=0,t=gotTop(cat,lang);L<t;L++)if(gotMon(cat,lang,L))n++;return n}
 // one monster of a strip or of the bestiary: beaten, skipped by the placement (shadow, no padlock), or still to beat
-function monCell(L,cat,lang,go){const v=level(cat,lang);return gotMon(cat,lang,L)?`<div class="ms got"><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`
+function monCell(L,cat,lang,go){const v=level(cat,lang);return gotMon(cat,lang,L)?`<div class="ms got" data-l="${L}"${lang?` data-lang="${lang}"`:''}><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`
  :L<v?`<div class="ms skip"><span class="shadow">${monsterSVG(L,cat,lang)}</span><small>???</small></div>`:monsterBox(L,v,cat,lang,go)}
 // Every language she has played counts, even one the parents have unticked since: nothing won is ever taken back (4.63.1).
 // CON-73: Orthographe gives one present per level, whatever the language (the highest level); the bonus counts apart
@@ -4502,7 +4526,7 @@ function pendingReveals(){if(battle||$('reveal'))return;
   if(w>s){if(rewardOf(c,s+1)){window._afterReveal=pendingReveals;gearReveal(c,s+1);return}store.set('devoirs.seen.'+c,s+1)}}
  if(bonusGrowMaybe())return;missionChest()} // JEU-54: the chest of the day's mission comes after the rewards of her victories
 // R0: a reward that is not in the ladder (PAR-26: the familiar of the first egg, its growth), drawn the same way
-function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;track('deblocage_vu',{c:cat,v,type:r.kind});
+function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind==='pet')petNewMark(cat,r.j);track('deblocage_vu',{c:cat,v,type:r.kind});
  // her first familiar follows her straight away; the next ones, if she says so
  let auto=false;if(r.kind==='pet'&&store.get('devoirs.pet',null)==null&&!myPet()){store.set('devoirs.pet',{cat,i:r.j});auto=true;companionCat=undefined;companion(cat)}const old=$('reveal');if(old)old.remove();document.documentElement.classList.remove('rvlive');const rare=r.rare===3,T=rare?3.2:r.kind==='grow'||r.kind==='mini'||r.kind==='fx'?2.6:1.9;
  const el=document.createElement('div');el.className='reveal k-'+r.kind+(rare?' rare':'');el.id='reveal';el.style.setProperty('--t',T+'s');if(r.kind==='mini'){const [a0,b0]=miniRevealSpan(r.j);el.style.setProperty('--n',b0-a0+1)}el.setAttribute('role','dialog');el.setAttribute('aria-label',r.title);
@@ -4590,7 +4614,7 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
  const allWon=win&&after>before&&!rw&&!first; // CON-03: a victory after the last unlock of the subject
  if(after>before)seenBefore(cat,after,!(rw&&rwCat===cat)); // the last victory whose unlock she has seen (TEC-37: once she opened it)
  const dips=win&&b?diplomaWin(cat,lang,L):[]; // 4.105 (JEU-04): the grand boss of a class gives its diploma, after the unlock
- testDone(cat,ok,n,lang,L,win,pauses,bon);track('test_fin',{c:cat,l:lang,n:L,r:win?'gagne':'fui',ok,q:n,p:pauses,z:!!cd});sfx(win?'victory':'flee');mascot(win?'party':'wave');const wearIt=first&&rw&&(rw.kind==='item'||rw.kind==='shoes'||rw.kind==='robe');if(rw)setTimeout(()=>{const last=()=>{const pe=view().querySelector('.party.end.held');if(pe)pe.classList.remove('held');const g=$('endgear');if(g){g.style.visibility='';g.classList.add('go');endParty()}if(wearIt)setTimeout(()=>{guideTip(G_SAY.wear,'#twear','point');firstTipRoom('#twear')},900);if(dips.length)setTimeout(()=>diplomaReveal(dips),400)};window._afterReveal=bon&&!only&&rewardOf('dictee',bon)?()=>{window._afterReveal=last;gearReveal('dictee',bon)}:last;gearReveal(rwCat,rwV);setTimeout(()=>{const pe=view().querySelector('.party.end.held');if(pe&&!$('reveal'))pe.classList.remove('held')},1500)},250);else if(dips.length)setTimeout(()=>diplomaReveal(dips),900);else if(win)setTimeout(endParty,600); // the unlock card under the victory waits for the reveal, so it is not seen twice
+ testDone(cat,ok,n,lang,L,win,pauses,bon);track('test_fin',{c:cat,l:lang,n:L,r:win?'gagne':'fui',ok,q:n,p:pauses,z:!!cd});sfx(win?'victory':'flee');mascot(win?'party':'wave');const wearIt=first&&rw&&(rw.kind==='item'||rw.kind==='shoes'||rw.kind==='robe');const wearOne=wearIt&&wearFirst();if(rw)setTimeout(()=>{const last=()=>{const pe=view().querySelector('.party.end.held');if(pe)pe.classList.remove('held');const g=$('endgear');if(g){g.style.visibility='';g.classList.add('go');endParty()}if(wearIt)setTimeout(()=>{guideTip(wearOne?wearSay():G_SAY.wear,'#twear','point');firstTipRoom('#twear')},900);if(dips.length)setTimeout(()=>diplomaReveal(dips),400)};window._afterReveal=bon&&!only&&rewardOf('dictee',bon)?()=>{window._afterReveal=last;gearReveal('dictee',bon)}:last;gearReveal(rwCat,rwV);setTimeout(()=>{const pe=view().querySelector('.party.end.held');if(pe&&!$('reveal'))pe.classList.remove('held')},1500)},250);else if(dips.length)setTimeout(()=>diplomaReveal(dips),900);else if(win)setTimeout(endParty,600); // the unlock card under the victory waits for the reveal, so it is not seen twice
  // Backlog JEU-13 (Glums 2026-12-21): a victory puts what she won forward, BIG: her character wearing it next to the
 // prize in a halo, and a party on screen (endParty); a defeat stays fun and kind, never a reproach.
 // Backlog JEU-41/42 (Glums 22/12: « pas fun du tout et pas dans la DA », « une fois l'animation terminée il revient »):
@@ -4614,8 +4638,11 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
   ${rw?`<div class="gearbig" id="endgear" style="visibility:hidden"><div class="gbme mascot m-party">${avatarSVG(rwCat,rwV)}</div><div class="gbprize"><div class="gbhalo"><div class="gbpic">${prizePic(rwCat,rw)}</div></div><b>${only?'🏅 '+tt('Cadeau bonus !')+' ':''}${esc(rw.title)}</b><span>${esc(cap(rw.name))}</span></div></div>`:''}
   ${win&&cat==='orthographe'?lgBonusLine():''}
   ${win?(fin?`<p class="next">🎓 ${tt('Tu as battu le dernier monstre de ta classe ici !')}</p>`:`<p class="next">${tt('Prochain monstre : niveau {L}, {name}',{L:L+1,name:esc(monsterName(L+1,cat,lang))})}</p>`):''}
-  <div class="row">${wearIt?`<button class="btn main big" id="twear">👗 ${tt('Ma garde-robe')}</button>`:cd||(win&&fin)?'':`<button class="btn main big" id="again">${win?tt('Combattre le suivant'):tt('Réessayer')}</button>`}<button class="btn big" id="done">${tt('Terminer')}</button></div></div>${extra||''}`;
- fitBoxes(view());if($('again'))$('again').onclick=again;if($('twear'))$('twear').onclick=()=>{window._wrdNew=(rw.kind==='item'?slotOf(rwCat,rw.j):rw.kind)+'|'+rwCat+':'+rw.j;go('#garderobe')};
+  <div class="row">${wearIt?`<button class="btn main big" id="twear">👗 ${wearOne?tt('Je le mets !'):tt('Ma garde-robe')}</button>`:cd||(win&&fin)?'':`<button class="btn main big" id="again">${win?tt('Combattre le suivant'):tt('Réessayer')}</button>`}<button class="btn big" id="done">${tt('Terminer')}</button></div></div>${extra||''}`;
+ fitBoxes(view());if($('again'))$('again').onclick=again;if($('twear'))$('twear').onclick=()=>{const sl=rw.kind==='item'?slotOf(rwCat,rw.j):rw.kind,id=rwCat+':'+rw.j;
+  if(wearOne){wearNow(sl,id);const t=$('ftip');if(t)t.remove();document.body.style.paddingBottom='';const me=view().querySelector('#endgear .gbme');if(me)me.innerHTML=avatarSVG();mascot('happy');
+   const b=$('twear');b.id='again';b.textContent=tt('Combattre le suivant');b.onclick=again;return}
+  window._wrdNew=sl+'|'+id;go('#garderobe')};
  if(first&&!win&&!cd)setTimeout(()=>{guideTip(G_SAY.retry,'#again','cheer');firstTipRoom('#again')},1200); // PAR-34: with a nap there is no « Réessayer » button, Gribouille's box above already explains
  $('done').onclick=()=>go(backTo);view().querySelectorAll('.cdlist [data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
  if(allWon)allWonWire(cat);
@@ -4903,10 +4930,10 @@ function doubleWhy(a){if(a<10||a>=100)return tt("Le double de {a}, c'est {a} + {
  return tt("Le double de {t}, c'est {t2}. Le double de {u}, c'est {u2}. Ensemble : {t2} + {u2} = {d}.",{t,t2:2*t,u,u2:2*u,d:2*a})}
 const SHAPES={carré:tt('carré'),rectangle:tt('rectangle'),triangle:tt('triangle'),cercle:tt('cercle'),pentagone:tt('pentagone'),hexagone:tt('hexagone')};
 const GEN={
- add:(m,lo=0)=>{let a,b;if(lo>0){const c=rnd(lo+1,m);a=rnd(1,c-1);b=c-a}else{a=rnd(0,m);b=rnd(0,m-a)}return{q:`${a} + ${b} = ?`,a:a+b,k:`${a}+${b}`,calc:[`${a} + ${b} = `,a+b,''],why:addWhy(a,b)}},
- sub:(m,lo=0)=>{const a=rnd(Math.max(1,lo+1),m),b=lo>0?rnd(1,a-1):rnd(0,a);return{q:`${a} − ${b} = ?`,a:a-b,k:`${a}-${b}`,calc:[`${a} − ${b} = `,a-b,''],why:subWhy(a,b)}},
- comp:m=>{const a=m>=100?5*rnd(1,m/5-1):rnd(1,m-1);return{q:`${a} + ? = ${m}`,a:m-a,k:a,l:tt('Combien pour faire {m} ?',{m}),calc:[`${a} + `,m-a,` = ${m}`],why:gapWhy(a,m)}},
- count:(m,lo=0)=>{const n=rnd(Math.max(1,lo+1),m),t=Math.floor(n/10),u=n%10;return{html:frames(n,pick(EMO)),a:n,k:n,l:tt('Combien y en a-t-il ?'),
+ add:(m,lo=0)=>{let a,b;if(lo>0){const c=rnd(lo+1,m);a=rnd(1,c-1);b=c-a}else{a=rnd(0,m);b=rnd(0,m-a)}return{q:`${a} + ${b} = ?`,a:a+b,k:`${a}+${b}`,obj:objAdd(a,b),calc:[`${a} + ${b} = `,a+b,''],why:addWhy(a,b)}},
+ sub:(m,lo=0)=>{const a=rnd(Math.max(1,lo+1),m),b=lo>0?rnd(1,a-1):rnd(0,a);return{q:`${a} − ${b} = ?`,a:a-b,k:`${a}-${b}`,obj:a<30?{k:'take',n:a,b}:undefined,calc:[`${a} − ${b} = `,a-b,''],why:subWhy(a,b)}},
+ comp:m=>{const a=m>=100?5*rnd(1,m/5-1):rnd(1,m-1);return{q:`${a} + ? = ${m}`,a:m-a,k:a,obj:m<=20?{k:'fill',a,c:m}:undefined,l:tt('Combien pour faire {m} ?',{m}),calc:[`${a} + `,m-a,` = ${m}`],why:gapWhy(a,m)}},
+ count:(m,lo=0)=>{const n=rnd(Math.max(1,lo+1),m),t=Math.floor(n/10),u=n%10,e=pick(EMO);return{html:frames(n,e),a:n,k:n,obj:n<=20?{k:'move',g:[n],e}:undefined,l:tt('Combien y en a-t-il ?'),
   calc:n<10?['',n,'']:[`${Array(t).fill(10).join(' + ')}${u?' + '+u:''} = `,n,''],why:countWhy(n)}},
  compare:(m,lo=0)=>{const a=rnd(lo,m),b=Math.random()<.15?a:rnd(lo,m),s=a<b?'<':a>b?'>':'=';return{q:`${a} ? ${b}`,a:s,k:`${a}?${b}`,cmp:1,l:tt('Plus petit, plus grand ou pareil ?'),
   calc:[`${a} `,s,` ${b}`],why:cmpWhy(a,b)}},
@@ -4914,8 +4941,8 @@ const GEN={
  prev:(m,lo=0)=>{const a=rnd(Math.max(1,lo+1),m);return{q:`? → ${a}`,a:a-1,k:a,l:tt('Le nombre juste avant'),calc:['',a-1,` → ${a}`],why:a%10===0?tt("Juste avant {a}, il y a {b} : on revient à la dizaine d'avant, et les unités finissent par 9.",{a,b:a-1}):tt("Juste avant {a}, il y a {b} : c'est {a} − 1.",{a,b:a-1})}},
  double:(m,lo=0)=>{const a=pick(newPart(DLIST,m,lo));return{q:`${a} + ${a} = ?`,a:2*a,k:a,l:tt('Le double'),calc:[`${a} + ${a} = `,2*a,''],why:doubleWhy(a)}},
  trou:(m,lo=0)=>{const c=rnd(Math.max(2,lo+1),m),a=lo>0?rnd(1,c-1):rnd(0,c),b=c-a;return Math.random()<.5
-  ?{q:`${a} + ? = ${c}`,a:b,k:`${a}+?=${c}`,l:tt("Complète l'addition à trou"),calc:[`${a} + `,b,` = ${c}`],why:gapWhy(a,c)}
-  :{q:`? + ${b} = ${c}`,a:a,k:`?+${b}=${c}`,l:tt("Complète l'addition à trou"),calc:['',a,` + ${b} = ${c}`],why:tt("Le nombre caché, c'est {c} − {b} = {a}. Vérifie : {a} + {b} = {c}.",{c,b,a})}},
+  ?{q:`${a} + ? = ${c}`,a:b,k:`${a}+?=${c}`,obj:c<=20?{k:'fill',a,c}:undefined,l:tt("Complète l'addition à trou"),calc:[`${a} + `,b,` = ${c}`],why:gapWhy(a,c)}
+  :{q:`? + ${b} = ${c}`,a:a,k:`?+${b}=${c}`,obj:c<=20?{k:'fill',a:b,c}:undefined,l:tt("Complète l'addition à trou"),calc:['',a,` + ${b} = ${c}`],why:tt("Le nombre caché, c'est {c} − {b} = {a}. Vérifie : {a} + {b} = {c}.",{c,b,a})}},
  dizaines:(m,lo=0)=>{const n=rnd(Math.max(11,lo+1),Math.max(11,m)),t=Math.floor(n/10),u=n%10,calc=[tt('{tens} = {x}, puis {x} + {u} = ',{tens:tens(t),x:t*10,u}),n,''];
   if(Math.random()<.35)return{obj:n,q:tt('{tens} et {units} = ?',{tens:tens(t),units:units(u)}),a:n,k:'t'+n,l:tt('Quel nombre ?'),calc,why:tt('{tens} = {x}, et {units} : {x} + {u} = {n}.',{tens:tens(t),x:t*10,units:units(u),u,n})};
   return{obj:n,html:`<div class="blocks" aria-label="${tt('{t} dizaines et {u} unités',{t,u})}">${'<span class="rod"></span>'.repeat(t)}<span class="units">${'<span class="cube"></span>'.repeat(u)}</span></div>`,a:n,k:n,l:tt("Combien de dizaines et d'unités ? Écris le nombre."),calc,why:tt('Il y a {bars} de 10, donc {x}, et {cubes} de 1 : {x} + {u} = {n}.',{bars:pl(t,tt('{n} barre',{n:t}),tt('{n} barres',{n:t})),x:t*10,cubes:pl(u,tt('{n} cube',{n:u}),tt('{n} cubes',{n:u})),u,n})}},
@@ -4932,8 +4959,8 @@ const GEN={
   const draw=lo=>{const j=rnd(0,P.length-1),a=j<2?rnd(Math.max(3,lo+1),m):rnd(1,m-1),b=j<2?rnd(1,a-1):rnd(Math.max(1,lo+1-a),m-a);return [j,a,b]};
   let nb=draw(lo);if(m>20){const ok=pbBank('probleme'+m,()=>draw(0)).filter(([j,a,b])=>(j<2?a:a+b)>lo);if(ok.length>=3)nb=ok[Math.floor(Math.random()*ok.length)]}
   const [j,a,b]=nb,sub=j<2,[txt,op,why]=P[j](a,b),ans=sub?a-b:a+b;
-  return{html:`<p class="pb">${esc(txt)}</p>`,say:txt,a:ans,k:j+'-'+a+'-'+b,l:tt('Fais un dessin dans ta tête, puis écris la réponse.'),calc:[`${a} ${op==='-'?'−':'+'} ${b} = `,ans,''],why:`${why} ${a} ${op==='-'?'−':'+'} ${b} = ${ans}.`}},
- soustrou:(m,lo=0)=>{const a=rnd(Math.max(2,lo+1),m),c=rnd(0,a);/* TEC-34: 7 − ? = 7 too, 0 is an answer */return{q:`${a} − ? = ${c}`,a:a-c,k:`${a}-?=${c}`,l:tt('Complète la soustraction'),calc:[`${a} − `,a-c,` = ${c}`],why:tt("Le nombre caché, c'est ce qu'on enlève : {a} − {c} = {d}. Vérifie : {a} − {d} = {c}.",{a,c,d:a-c})}},
+  return{html:`<p class="pb">${esc(txt)}</p>`,say:txt,a:ans,k:j+'-'+a+'-'+b,obj:j<3&&(sub?a:a+b)<=20?{k:'story',j,a,b}:undefined,l:tt('Fais un dessin dans ta tête, puis écris la réponse.'),calc:[`${a} ${op==='-'?'−':'+'} ${b} = `,ans,''],why:`${why} ${a} ${op==='-'?'−':'+'} ${b} = ${ans}.`}},
+ soustrou:(m,lo=0)=>{const a=rnd(Math.max(2,lo+1),m),c=rnd(0,a);/* TEC-34: 7 − ? = 7 too, 0 is an answer */return{q:`${a} − ? = ${c}`,a:a-c,k:`${a}-?=${c}`,obj:a<30?{k:'take',n:a,c}:undefined,l:tt('Complète la soustraction'),calc:[`${a} − `,a-c,` = ${c}`],why:tt("Le nombre caché, c'est ce qu'on enlève : {a} − {c} = {d}. Vérifie : {a} − {d} = {c}.",{a,c,d:a-c})}},
  droite:(m,lo=0)=>{const a=rnd(Math.max(2,lo+1),m),b=rnd(1,a),hops=[];for(let x=a-1;x>=a-b;x--)hops.push(x);
   // CON-69 (Glums 22/12): no number line under the calculation any more, she goes back in her head
   return{q:`${a} − ${b} = ?`,a:a-b,k:`${a}-${b}`,l:tt('Pars de {a} et recule de {b} dans ta tête',{a,b}),
@@ -4971,12 +4998,12 @@ const GEN={
    :{q:`${x*f} ${small} = ? ${big}`,a:x,k:small+x*f,l:tt('Convertis'),calc:[`${x*f} ${small} = `,x,` ${big}`],why:`${f} ${small} = 1 ${big}.`}},
  partage:(m,lo=0)=>{let n,q;do{n=rnd(2,5);q=rnd(2,Math.floor(m/n))}while(n*q<=lo&&lo<m-5);const t=n*q,it=pick([[tt('bonbons'),tt('enfants')],[tt('billes'),tt('amis')],[tt('images'),tt('copains')],[tt('gâteaux'),tt('assiettes')]]);
   const txt=tt('On partage {t} {a} entre {n} {b}, chacun autant. Combien chacun en a-t-il ?',{t,a:it[0],n,b:it[1]});
-  return{html:`<p class="pb">${esc(txt)}</p>`,say:txt,a:q,k:'p'+t+'/'+n,l:tt('Partage en parts égales'),calc:[`${n} × `,q,` = ${t}`],why:tt('Distribue un par un, chacun son tour : à la fin, chacun en a {q}. Vérifie : {n} fois {q}, ça fait {t}.',{q,n,t})}},
+  return{html:`<p class="pb">${esc(txt)}</p>`,say:txt,a:q,k:'p'+t+'/'+n,obj:t<=30?{k:'share',t,n}:undefined,l:tt('Partage en parts égales'),calc:[`${n} × `,q,` = ${t}`],why:tt('Distribue un par un, chacun son tour : à la fin, chacun en a {q}. Vérifie : {n} fois {q}, ça fait {t}.',{q,n,t})}},
  multpose:(m,lo=0)=>{const a=rnd(Math.max(11,lo+1),m),b=rnd(2,9),T=a-a%10,u=a%10;return{q:`${a} × ${b} = ?`,a:a*b,k:`${a}x${b}`,l:tt("Calcule (tu peux poser l'opération)"),calc:[`${a} × ${b} = `,a*b,''],why:u===0?tt("{a} × {b}, c'est {x} dizaines × {b} = {y} dizaines, donc {p}.",{a,b,x:a/10,y:a/10*b,p:a*b}):tt('Coupe {a} en {t} et {u} : {t} × {b} = {tb}, {u} × {b} = {ub}, puis {tb} + {ub} = {p}.',{a,t:T,u,b,tb:T*b,ub:u*b,p:a*b})}},
  division:(m,lo=0)=>{const t=pick(TABLES.slice(lo>0&&lo<m?lo:0,Math.max(1,m))),b=rnd(1,10);return{q:`${b*t} ÷ ${t} = ?`,a:b,k:`${b*t}/${t}`,l:tt("La division, c'est la table à l'envers"),calc:[`${b*t} ÷ ${t} = `,b,''],why:tt("{p} ÷ {t}, c'est chercher combien de fois {t} il y a dans {p}. Dans la table de {t} : {b} × {t} = {p}, donc {b}.",{p:b*t,t,b})}},
  perimetre:(m,lo=0)=>{const sq=Math.random()<.3,a=rnd(Math.max(2,Math.floor(lo/2)),m),b=sq?a:rnd(2,m),p=2*(a+b);
   return{html:rectSVG(a,b),a:p,k:'r'+a+'x'+b,unit:' cm',l:tt('Quel est le périmètre ? (le tour de la figure)'),calc:[`${a} + ${b} + ${a} + ${b} = `,p,' cm'],why:tt("Le périmètre, c'est la longueur du tour : on additionne les 4 côtés, {a} + {b} + {a} + {b} = {p} cm.",{a,b,p})}},
- dizsup:(m,lo=0)=>{let a;do{a=rnd(Math.max(11,lo+1),m-1)}while(a%10===0);const t=Math.ceil(a/10)*10;return{q:`${a} + ? = ${t}`,a:t-a,k:'d'+a,l:tt('Combien pour aller à la dizaine suivante ?'),calc:[`${a} + `,t-a,` = ${t}`],why:gapWhy(a,t)}},
+ dizsup:(m,lo=0)=>{let a;do{a=rnd(Math.max(11,lo+1),m-1)}while(a%10===0);const t=Math.ceil(a/10)*10;return{q:`${a} + ? = ${t}`,a:t-a,k:'d'+a,obj:{k:'fill',a,c:t},l:tt('Combien pour aller à la dizaine suivante ?'),calc:[`${a} + `,t-a,` = ${t}`],why:gapWhy(a,t)}},
  saut10:(m,lo=0)=>{const st=rnd(Math.max(0,lo-30),m-30),seq=[st,st+10,st+20,st+30],h=rnd(1,3),show=seq.map((x,j)=>j===h?'?':x).join(', ');
   return{q:show,a:seq[h],k:'x'+show,l:tt('Compte de 10 en 10'),calc:[seq.slice(0,h).join(', ')+', ',seq[h],h<3?', '+seq.slice(h+1).join(', '):''],why:tt('De 10 en 10 : on ajoute 10, le chiffre des dizaines avance de 1 et les unités ne bougent pas. {x} + 10 = {y}.',{x:seq[h-1],y:seq[h]})}},
  mult:(m,lo=0)=>{const t=pick(TABLES.slice(lo>0&&lo<m?lo:0,Math.max(1,m))),b=rnd(1,10);return{q:`${b} × ${t} = ?`,a:b*t,k:`${b}x${t}`,l:tt('La table de {t}',{t}),calc:[`${b} × ${t} = `,b*t,''],why:b<=5?tt("{b} fois {t}, c'est {sum} = {p}.",{b,t,sum:Array(b).fill(t).join(' + '),p:b*t}):tt("{b} × {t}, c'est {b1} × {t} = {x}, plus encore {t} : {p}.",{b,t,b1:b-1,x:(b-1)*t,p:b*t})}},
@@ -5229,14 +5256,15 @@ Object.assign(GEN,{
  addpose:(m,lo=0)=>{const carry=Math.random()<.6;let a,b;do{a=rnd(11,m-11);b=rnd(11,m-a)}while(((a%10+b%10)>=10)!==carry||a+b>m);
   const s=a+b,u=a%10+b%10,cell=x=>`<span>${x}</span>`;
   return{col:1,html:`<div class="pose" aria-label="${a} + ${b}">${cell('')}${cell(Math.floor(a/10))}${cell(a%10)}${cell('+')}${cell(Math.floor(b/10))}${cell(b%10)}</div>`,
-   a:s,k:`${a}+${b}p`,l:tt('Calcule en colonnes : les unités d’abord'),calc:[`${a} + ${b} = `,s,''],
+   a:s,k:`${a}+${b}p`,obj:objAdd(a,b),l:tt('Calcule en colonnes : les unités d’abord'),calc:[`${a} + ${b} = `,s,''],
    why:carry?tt('Les unités : {u1} + {u2} = {u}, on écrit {w} et on retient 1 dizaine. Les dizaines : 1 + {t1} + {t2} = {t}. Résultat : {s}.',{u1:a%10,u2:b%10,u,w:u-10,t1:Math.floor(a/10),t2:Math.floor(b/10),t:1+Math.floor(a/10)+Math.floor(b/10),s})
     :tt('Les unités : {u1} + {u2} = {u}. Les dizaines : {t1} + {t2} = {t}. Résultat : {s}.',{u1:a%10,u2:b%10,u,t1:Math.floor(a/10),t2:Math.floor(b/10),t:Math.floor(a/10)+Math.floor(b/10),s})}}});
 // 4.120 (backlog CON-48 to CON-52, « pour atteindre 100 % du CP », programme of 2025): building a collection, patterns,
 // ordering and framing numbers, mental tricks (+9, whole tens, back from a ten), metres and centimetres, comparing two
 // purses, whole hours on the clock and the moments of the day, copying a figure on a grid, aligned points. Drawn in code.
 // They fit in the CP levels that had room (3 new things per level at most): no new level, no new monster or sticker.
-const MOTIF=['🔴','🔵','🟡','🟢','🟣','🟠','⭐','🔺','❤️','🟦'];
+// CON-94 (25/12): ten different SHAPES, not six discs of colour: a child who tells colours apart badly still sees the motif
+const MOTIF=['🔴','🟦','🔺','⭐','❤️','🌙','💧','☁️','⚡','🌸'];
 const fives=(e,n)=>Array.from({length:Math.ceil(n/5)},(_,j)=>e.repeat(Math.min(5,n-5*j))).join(' '),
  fivesPic=(e,n)=>`<span class="mcoll" aria-label="${n}">${Array.from({length:Math.ceil(n/5)},(_,j)=>`<span>${e.repeat(Math.min(5,n-5*j))}</span>`).join('')}</span>`;
 const MOMENTS=()=>[[7,tt('Léa prend son petit-déjeuner avant l’école.'),tt('7 heures du matin')],[12,tt('Léa mange à la cantine.'),tt('midi')],
@@ -5254,7 +5282,7 @@ const segSet=P=>{const mx=Math.min(...P.map(p=>p[0])),my=Math.min(...P.map(p=>p[
 const col3=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])===0;
 Object.assign(GEN,{
  collection:(m)=>{const e=pick(EMO),n=rnd(3,Math.max(4,m)),opts=[n,...shuffle([n-2,n-1,n+1,n+2].filter(x=>x>=1)).slice(0,3)],txt=tt('Quelle boîte a exactement {n} objets ?',{n});
-  return{html:pbq(txt)+`<div class="bignum">${n}</div>`,say:txt,choices:shuffle(opts.map(x=>fives(e,x))),pics:Object.fromEntries(opts.map(x=>[fives(e,x),fivesPic(e,x)])),a:fives(e,n),k:'c'+e+n,l:tt('Fais une collection'),calc:['',n,''],
+  return{html:pbq(txt)+`<div class="bignum">${n}</div>`,say:txt,choices:shuffle(opts.map(x=>fives(e,x))),obj:n<=20?{k:'make',n,e}:undefined,pics:Object.fromEntries(opts.map(x=>[fives(e,x),fivesPic(e,x)])),a:fives(e,n),k:'c'+e+n,l:tt('Fais une collection'),calc:['',n,''],
    why:tt('Compte un par un, en touchant chaque objet : la bonne boîte en a {n}. Les paquets de 5 aident à compter vite.',{n})}},
  motifs:(m,lo=0)=>{const hard=m>=2&&(lo>=1||Math.random()<.5),sy=shuffle(MOTIF).slice(0,3),unit=pick(hard?[[0,1,2],[0,0,1,1],[0,1,1,2]]:[[0,1],[0,0,1],[0,1,1]]).map(j=>sy[j]);
   const len=unit.length*3,seq=Array.from({length:len},(_,j)=>unit[j%unit.length]),pos=hard?rnd(unit.length,len-2):len-1,ans=seq[pos],txt=tt('Quel dessin va à la place du point d’interrogation ?');
@@ -6244,7 +6272,7 @@ function bestiaryScreen(cat){header(tt('Mon bestiaire'),'#');const cats=Object.k
  view().innerHTML=`<div class="besttabs">${cats.map(c=>`<button class="chip" data-go="#bestiaire/${c}" aria-pressed="${c===cat}">${CATS[c].icon} ${esc(CATS[c].name)}</button>`).join('')}</div>
   <p class="pageline">${pl(v,tt('{n} monstre battu',{n:v}),tt('{n} monstres battus',{n:v}))}</p>
   ${langCat(cat)?catLangs(cat).map(l=>{const n=gotN(cat,l);return `<p class="mlang">${langRow(cat,l)} · ${n>1?tt('{n} battus',{n}):tt('{n} battu',{n})}</p>${grid(l)}`}).join(''):grid()}${old?`<p class="mlang">${LANGS['fr-FR'].flag} ${tt('Les monstres des nombres')} · ${old>1?tt('{n} battus',{n:old}):tt('{n} battu',{n:old})}</p><div class="mgrid">${Array.from({length:old},(_,L)=>`<div class="ms got"><span>${monsterSVG(L,'dictee','fr-FR')}</span><small>${esc(monsterName(L,'dictee','fr-FR'))}</small></div>`).join('')}</div>`:''}`;
- icoify(view());
+ icoify(view());learnedWire(cat); // JEU-91: a beaten monster recalls what it taught
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 // One line per text in each box (Glums): same letter size for every box of a row, as big as fits.
 function fitPerso(){view().querySelectorAll('.picks.two,.picks.full,.looks').forEach(g=>{
@@ -6310,6 +6338,11 @@ function wearTipMaybe(b){const x=store.get('devoirs.ftue',null);if(!x||!x.place|
  const seen=store.get('devoirs.guide',null)||[];if(seen.includes('wear'))return;store.set('devoirs.guide',[...seen,'wear']);
  setTimeout(()=>{if(b.isConnected&&location.hash==='#garderobe')guideTip(wearSay(),'.wpick.fresh','point')},700)}
 function wearSay(){return tt('Le voici ! Touche-le pour le mettre.')}
+// JEU-94 (25/12): her very first piece of clothing goes on straight away, from the end of the fight, without a visit of
+// the wardrobe (nothing to choose there yet); the wardrobe is shown at the second one, when there is a choice (its own
+// sentence comes on that first visit, 36-explications.js)
+function wearFirst(){return wardrobe().length===1}
+function wearNow(slot,id){const o={};Object.entries(myOutfit()).forEach(([k,x])=>o[k]=outfitId(x));o[slot]=id;store.set('devoirs.outfit',o);companionCat=undefined;companion('');sfx('pop');track('habit_mis',{i:id})}
 /* ---------- Mon album: the sticker book ---------- */
 // Stickers: the 10 of each category won in the ladder (S, drawings in stickers.js) and, as a bonus, every monster she beat.
 // Keys: 's:<cat>:<j>', 'm:<cat>:<L>', 'm:dictee:<lang>:<L>'. The book: devoirs.album, see albumGet below;
@@ -6573,7 +6606,10 @@ window.APP_UPDATE_BAR_OK=function(){const h=location.hash;return h===''||h==='#'
 function homeResume(){for(const cat of Object.keys(CATS).filter(isShown))for(const l of langCat(cat)?catLangs(cat):['']){const lang=l||undefined;
   const go=`#${cat}/test${l?'/'+l:''}`,L=level(cat,lang),mon=`<span class="hrmon">${monsterSVG(L,cat,lang)}</span>`;
   if(runGet(cat,lang))return `<button class="hresume" data-go="${go}">${mon}${tt('On reprend ?')}</button>`;
-  if(cdOf(cat,lang))return `<button class="hresume" data-go="${go}">${mon}${tt('Réveille {name}',{name:esc(monsterName(L,cat,lang))})}</button>`}
+  // JEU-92 (25/12): after a lost fight, the one exercise that helps, named and opened in one touch (not the Test page)
+  const c=cdOf(cat,lang);if(c){const e=c.ex.find(x=>!x.ok&&!cdGone(cat,x)),r=e?cdRoute(cat,e.id):'',name=tt('Réveille {name}',{name:esc(monsterName(L,cat,lang))});
+   if(r)return `<button class="hresume hrhelp" data-go="${r}">${mon}<span class="hrtx">${name}<small>${esc(cdLabel(cat,e.id)[1])}</small></span></button>`;
+   return `<button class="hresume" data-go="${go}">${mon}${name}</button>`}}
  return ''}
 /* ---------- parents: detailed, school-like results ---------- */
 // Skills of the French programme (cycle 2, 2025) and what the questions of each theme practise.
@@ -7164,19 +7200,22 @@ function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();c
  const v=wins(cat);earlyMini(cat,v);
  // CON-73: the first fight in a second language of Orthographe gives no second first present, but the bonus once every
  // language has had its first fight
- const bon=lgBonusWin(cat,b0),own=v>w0,rCat=own||!bon?cat:'dictee',rV=rCat===cat?v:bon,r=own||bon?rewardOf(rCat,rV):null;store.set('devoirs.seen.'+cat,v);if(bon&&!own)store.set('devoirs.seen.dictee',bon);sfx('victory');
+ const bon=lgBonusWin(cat,b0),own=v>w0,rCat=own||!bon?cat:'dictee',rV=rCat===cat?v:bon,r=own||bon?rewardOf(rCat,rV):null;seenBefore(cat,v,!(r&&rCat===cat));if(bon&&!own)seenBefore('dictee',bon,!r);sfx('victory'); // TEC-37: seen once she opens it
  // One thing after the other (Glums 4.45.3): the victory and Gribouille's sentence, with her as she was (the prize is
  // not on her yet); she opens her present herself; the reveal plays alone; then she wears it and Gribouille goes on.
- const mon=monsterName(L,cat,lang),t=!r?G_SAY.fight:ok*2>=n?G_SAY.trialEnd:G_SAY.trialTry,wearIt=r&&(r.kind==='item'||r.kind==='shoes'||r.kind==='robe');
+ const mon=monsterName(L,cat,lang),t=!r?G_SAY.fight:ok*2>=n?G_SAY.trialEnd:G_SAY.trialTry,wearIt=r&&(r.kind==='item'||r.kind==='shoes'||r.kind==='robe'),wearOne=wearIt&&wearFirst();
  view().innerHTML=`<div class="party end trial"><div class="duel"><div class="mascot m-party" id="tme">${avatarSVG(rCat,r?rV-1:rV)}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
   <p>${pl(ok,tt('{ok} bonne réponse sur {n}.',{ok,n}),tt('{ok} bonnes réponses sur {n}.',{ok,n}))}</p>
   <div id="tsay">${guideHTML(t,'cheer')}${r?`<div class="row"><button class="btn main big" id="topen">🎁 ${tt('Ouvrir mon cadeau')}</button></div>`:''}</div>
-  <div id="tafter"${r?' hidden':''}>${r?guideHTML(wearIt?G_SAY.wear:G_SAY.fight,'point'):''}
+  <div id="tafter"${r?' hidden':''}>${r?guideHTML(wearIt?(wearOne?wearSay():G_SAY.wear):G_SAY.fight,'point'):''}
   <div class="row">${wearIt?`<button class="btn main big" id="twear">👗 ${tt('Je le mets !')}</button><button class="btn big" id="tfight">${tt('Plus tard')}</button>`:`<button class="btn main big" id="tfight">⚔️ ${tt('Combattre {name}',{name:esc(mon)})}</button>`}</div></div></div>`;
  document.body.classList.add('nocorner');scrollTo(0,0);guideWire(view());mascot('party');const say=setTimeout(()=>gSpeak(t),900);
  const after=()=>{const a=$('tafter'),me=$('tme');if(!a)return;if(me){me.innerHTML=avatarSVG(rCat,rV);mascot('party')}a.hidden=false;const g=a.querySelector('.guide');if(g)setTimeout(()=>gSpeak(g.dataset.say),G_IN)};
  if($('topen'))$('topen').onclick=()=>{clearTimeout(say);hush();const s=$('tsay');if(s)s.remove();window._afterReveal=after;gearReveal(rCat,rV)};
- if($('twear'))$('twear').onclick=()=>{window._wrdNew=(r.kind==='item'?slotOf(rCat,r.j):r.kind)+'|'+rCat+':'+r.j;go('#garderobe')};
+ if($('twear'))$('twear').onclick=()=>{const sl=r.kind==='item'?slotOf(rCat,r.j):r.kind,id=rCat+':'+r.j;
+  if(wearOne){wearNow(sl,id);hush();const me=$('tme');if(me)me.innerHTML=avatarSVG();mascot('happy');const a=$('tafter'),g=a&&a.querySelector('.guide');
+   if(g){g.outerHTML=guideHTML(G_SAY.fight,'point');guideWire(a);setTimeout(()=>gSpeak(G_SAY.fight),G_IN)}const w=$('twear');if(w)w.remove();const f=$('tfight');if(f){f.classList.add('main');f.innerHTML='⚔️ '+tt('Combattre {name}',{name:esc(mon)})}return}
+  window._wrdNew=sl+'|'+id;go('#garderobe')};
  if($('tfight'))$('tfight').onclick=()=>go(langCat(cat)?'#'+cat+'/test/'+lang:'#'+cat+'/test');
  view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,x.dataset.l||lang||'fr-FR',.7))}
 
@@ -7434,7 +7473,7 @@ function miniEnd(id,score,again,line,won){const best=miniBest(id),rec=score>best
 // not started; the button sits above the game, which stays dimmed and untouchable until then.
 function miniGo(start){const g=view().querySelector('.minigame');if(!g)return start();g.classList.add('mwait');
  const b=document.createElement('button');b.className='btn main big mgo';b.textContent=tt('Jouer !');
- b.onclick=()=>{b.remove();g.classList.remove('mwait');sfx('tick');start()};const at=g.querySelector('.mclockw');g.insertBefore(b,at||null)}
+ b.onclick=()=>{b.remove();g.classList.remove('mwait');clearTimeout(miniWhyT);miniRuleBack();sfx('tick');start()};const at=g.querySelector('.mclockw');g.insertBefore(b,at||null)}
 function miniClock(sec,done){const bar=$('mclock');let t0=Date.now(),seen=t0,stop=false;
  const tick=()=>{if(stop||!bar||!bar.isConnected)return;const now=Date.now();if(phoneTurned())t0+=now-seen;seen=now; // JEU-97: the clock waits while the phone is on its side
   const left=Math.max(0,sec-(Date.now()-t0)/1000);bar.style.width=(100*left/sec)+'%';if(left<=0){stop=true;return done()}requestAnimationFrame(tick)};
@@ -7522,8 +7561,23 @@ function miniLv(id){const t=miniTop(id),p=miniPick[id];return p!=null&&p<=t?p:t}
 function miniNextAt(cat){const L=ladderOf(cat),w=wins(cat);for(let v=w;v<L.length;v++)if(L[v][0]==='M')return v+1;return null}
 // the row of levels on a game's screen: the ones she may play, the next ones locked
 function miniLevels(id){const t=miniTop(id),cur=miniLv(id);
- return `<div class="mlv" role="group" aria-label="${esc(tt('Niveau'))}">${Array.from({length:11},(_,l)=>`<button class="mlvb${l===cur?' on':''}" data-lv="${l}" ${l<=t?'':'disabled'} aria-pressed="${l===cur}">${l<=t?l:'<img class="mlock" src="art/ui/lock-closed.webp" alt="" draggable="false">'}</button>`).join('')}</div>`}
-function miniLevelsWire(id,again){view().querySelectorAll('.mlvb[data-lv]').forEach(b=>b.onclick=()=>{if(b.disabled)return;miniPick[id]=+b.dataset.lv;sfx('tick');again()})}
+ return `<div class="mlv" role="group" aria-label="${esc(tt('Niveau'))}">${Array.from({length:11},(_,l)=>`<button class="mlvb${l===cur?' on':''}" data-lv="${l}" ${l<=t?'':'aria-disabled="true" data-shut="1"'} aria-pressed="${l===cur}">${l<=t?l:'<img class="mlock" src="art/ui/lock-closed.webp" alt="" draggable="false">'}</button>`).join('')}</div>`}
+function miniLevelsWire(id,again){view().querySelectorAll('.mlvb[data-lv]').forEach(b=>b.onclick=()=>{if(b.dataset.shut){sfx('pop');miniSayWhy(miniWhy(id,+b.dataset.lv));track('mini_ferme',{g:id,v:+b.dataset.lv});return}miniPick[id]=+b.dataset.lv;sfx('tick');again()})}
+// JEU-96: the reason takes the place of the rule, in the bubble of the Gribouille already on the screen (one Gribouille
+// per screen, DA), for a few seconds; the rule comes back by itself, or at « Jouer ! »
+let miniWhyT=0;
+function miniSayWhy(text){const r=view().querySelector('.minirule');if(!r)return;if(r.dataset.rule==null)r.dataset.rule=r.textContent;r.textContent=text;r.classList.add('mwhy');
+ clearTimeout(miniWhyT);miniWhyT=setTimeout(miniRuleBack,6000)}
+function miniRuleBack(){const r=view().querySelector('.minirule.mwhy');if(r){r.textContent=r.dataset.rule;r.classList.remove('mwhy')}}
+// JEU-96 (25/12): a closed level says why when touched: more victories in the subject (the ladder's tranches of
+// MINI_CAPS), or a round to win at the level before (and what that round asks), one level after the other
+function miniWhy(id,l){const cat=miniCat(id),open=miniOpen(id),G=MINI_GOAL[id];
+ if(l>miniCap(cat)){const j=MINI_CAPS.findIndex(c=>c>=l),L=ladderOf(cat);let k=0,at=null;for(let v=0;v<L.length;v++)if(L[v][0]==='M'){if(k===j){at=v+1;break}k++}
+  const n=at?at-wins(cat):0,m=cat==='dictee'?'':CATS[cat].name;
+  if(n>0&&m)return pl(n,tt('Ce niveau s’ouvre quand tu auras gagné encore {n} combat en {m}.',{n,m}),tt('Ce niveau s’ouvre quand tu auras gagné encore {n} combats en {m}.',{n,m}));
+  return tt('Ce niveau s’ouvre avec d’autres victoires contre les monstres.')}
+ if(l===open+1)return tt('Pour ouvrir ce niveau, réussis le niveau {p} : {goal}',{p:open,goal:G?G.txt(open):''});
+ return tt('Réussis d’abord le niveau {p}. Les niveaux s’ouvrent un par un.',{p:open})}
 const MINI_LV={motsmeles:l=>({S:7+Math.floor(l/3),n:Math.min(8,4+Math.floor(l/2)),back:l>=6}),
  vivant:l=>({auto:l>=3?Math.max(2000,6000-(l-3)*600):0,minus:l>=6}),
  drapeaux:l=>({k:Math.min(6,3+Math.floor(l/3))})};
@@ -7983,10 +8037,12 @@ function firstRecap(){const d=firstDay();if(!d)return '';const end=new Date(d+'T
 const objBtn=q=>`<div class="row obtn"><button class="btn" id="obgo" aria-expanded="false"><i class="jet"></i> ${tt('Avec des objets')}</button></div><div id="obmat"></div>`;
 function objWire(q){const go=$('obgo'),mat=$('obmat');if(!go)return;
  go.onclick=()=>{const on=go.getAttribute('aria-expanded')!=='true';go.setAttribute('aria-expanded',on);sfx('pop');view().classList.toggle('obon',on);if(typeof hush==='function')hush();
-  if(on){objTens(mat,q.obj);speak(objSay()[0],UI_VOICE,.8)}else mat.innerHTML=''}}
+  if(on){const o=q.obj,tens=typeof o==='number'||o.k==='tens';if(typeof o==='number')objTens(mat,o);else if(o.k==='tens')objTens(mat,o.n,o.p);else if(o.k==='fill')objFill(mat,o);
+   else if(o.k==='share')objShare(mat,o);else if(o.k==='story')objStory(mat,o);else objMove(mat,o);if(tens)speak(objSay()[0],UI_VOICE,.8)}else mat.innerHTML=''}}
 // the two sentences she hears (tools/voix.mjs records them)
 const objSay=()=>[tt('Mets les jetons dans la boîte. À dix, elle se ferme.'),tt('Dix jetons, ça fait un paquet : une dizaine !')];
-function objTens(mat,n){const t=Math.floor(n/10),u=n%10,start=Math.max(0,t-1);let packs=start,loose=n-start*10,box=0,busy=false;
+// CON-102: an addition of tens (22 + 17) starts with all the packets of both numbers and the loose counters together
+function objTens(mat,n,p0){const t=Math.floor(n/10),u=n%10,start=p0!=null?p0:Math.max(0,t-1);let packs=start,loose=n-start*10,box=0,busy=false;
  const pack=k=>`<span class="opack${k?' new':''}">${'<i></i>'.repeat(10)}</span>`;
  const msg=()=>busy?objSay()[1]:loose+box<10?(loose+box?tt('Il reste {j} : pas assez pour un paquet.',{j:pl(loose+box,tt('{n} jeton',{n:loose+box}),tt('{n} jetons',{n:loose+box}))}):tt('Tous les jetons sont dans les paquets.')):objSay()[0];
  const draw=k=>{mat.innerHTML=`<div class="omat${t>5?' many':''}"><div class="oz ol"><small>${tt('Jetons')}</small><div class="ojs">${`<button class="jet" aria-label="${esc(tt('Un jeton'))}"></button>`.repeat(loose)}</div></div>
@@ -8002,6 +8058,63 @@ function objTens(mat,n){const t=Math.floor(n/10),u=n%10,start=Math.max(0,t-1);le
    if(!mv||e.clientX>r.left-m&&e.clientX<r.right+m&&e.clientY>r.top-m&&e.clientY<r.bottom+m)put()};
   b.onpointercancel=()=>{b.classList.remove('drag');b.style.transform=''};
   b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();put()}}});
+ draw()}
+
+/* CON-92, 100, 101, 102, 103, 104, 115, 116, 121 (25/12): the same button in more exercises, never in a fight. Each mat
+   only moves things; it never writes the answer, she counts and writes it herself. Its sentences are written only
+   (no recorded voice yet). The things are the counters of the first mat or a picture of the question (EMO). */
+// an addition: two groups to put in one basket up to 20, packets and counters (CON-102) when both numbers have tens
+function objAdd(a,b){return a+b>0&&a+b<=20?{k:'move',g:[a,b],e:EMO[5]}:a>=10&&b>=10&&a+b<100?{k:'tens',n:a+b,p:Math.floor(a/10)+Math.floor(b/10)}:undefined}
+const objThing=e=>e?`<span class="oem" aria-hidden="true">${e}</span>`:'<i class="jet"></i>';
+/* « move » (count CON-100, add CON-92, build a box CON-121) and « take » (subtract CON-103, CON-115): things on one side,
+   a place on the other. A touch moves one across; the last one moved can come back with a touch. « take » keeps the
+   packets of ten closed: when no loose counter is left, a touch on a packet opens it into ten counters. */
+function objMove(mat,o){const take=o.k==='take',make=o.k==='make',g=(o.g||[o.k==='make'?o.n+2:o.n]).slice(),moved=[];let packs=take?Math.floor(o.n/10):0;
+ if(take)g[0]-=packs*10;
+ const out=()=>moved.length,left=()=>g.reduce((a,c)=>a+c,0),L=take?[tt('Jetons'),tt('Retirés')]:make?[tt('Objets'),tt('Ta boîte')]:[tt('À compter'),tt('Le panier')];
+ const msg=()=>{const n=out(),r=left()+packs*10;
+  if(take){if(o.c!=null)return r===o.c?tt('Il en reste {c}. Combien en as-tu retiré ?',{c:o.c}):r<o.c?tt('Tu en as retiré trop : touche un jeton retiré pour le remettre.'):!left()&&packs?tt('Plus de jetons : ouvre un paquet de dix !'):tt('Touche un jeton pour le retirer.');
+   return n===o.b?tt('Tu en as retiré {b}. Combien en reste-t-il ?',{b:o.b}):n>o.b?tt('Tu en as retiré trop : touche un jeton retiré pour le remettre.'):!left()&&packs?tt('Plus de jetons : ouvre un paquet de dix !'):tt('Retire {b} jetons, un par un.',{b:o.b})}
+  if(make)return n===o.n?tt('Ta boîte est prête. Trouve la même !'):n>o.n?tt('Il y en a un de trop : retire-le.'):tt('Prépare une boîte de {n} objets.',{n:o.n});
+  return left()?(g.length>1?tt('Mets les deux groupes dans le panier, un par un.'):tt('Touche chaque objet : il va dans le panier. Compte en même temps.')):tt('Tout est dans le panier. Combien en as-tu compté ?')};
+ const draw=()=>{const th=objThing(o.e),one=k=>`<button class="oit" data-g="${k}" aria-label="${esc(tt('Un objet'))}">${th}</button>`;
+  mat.innerHTML=`<div class="omat omove"><div class="oz ol"><small>${L[0]}</small>${packs?`<div class="opks">${Array.from({length:packs},()=>`<button class="opack" aria-label="${esc(tt('Ouvrir un paquet de dix'))}">${'<i></i>'.repeat(10)}</button>`).join('')}</div>`:''}
+   ${g.map((c,k)=>`<div class="ojs">${Array.from({length:c},()=>one(k)).join('')}</div>`).join('')}</div>
+   <div class="oz obk"><small>${L[1]}</small><div class="obask">${moved.map((k,j)=>j===moved.length-1?`<button class="oit back" aria-label="${esc(tt('Le remettre'))}">${th}</button>`:`<span class="oit">${th}</span>`).join('')}</div></div>
+   <p class="omsg">${esc(msg())}</p></div>`;
+  mat.querySelectorAll('.ojs .oit').forEach(b=>b.onclick=()=>{const k=+b.dataset.g;if(!g[k])return;g[k]--;moved.push(k);sfx('pop');draw()});
+  const bk=mat.querySelector('.obask .back');if(bk)bk.onclick=()=>{g[moved.pop()]++;sfx('pop');draw()};
+  mat.querySelectorAll('.opack').forEach(b=>b.onclick=()=>{if(left())return;packs--;g[0]+=10;sfx('good');draw()})};
+ draw()}
+/* « fill » (Faire 10 CON-101, the ten already made CON-116, additions with a gap up to 20, up to the next ten): the
+   known number in boxes of ten, the cells still empty up to the total drawn in shadow. A touch fills the next empty
+   cell, a touch on the last one filled empties it. */
+function objFill(mat,o){const p=Math.floor(o.a/10),have=o.a-p*10,need=o.c-p*10,F=Math.max(1,Math.ceil(need/10));let add=0;
+ const draw=()=>{const cell=j=>j<have?'<span><i class="jet"></i></span>':j<have+add?`<span><button class="jet${j===have+add-1?' back':''}" aria-label="${esc(tt('Le remettre'))}"></button></span>`:j<need?`<span><button class="oshade" aria-label="${esc(tt('Remplir'))}"></button></span>`:'<span class="ooff"></span>';
+  mat.innerHTML=`<div class="omat ofill">${p?`<div class="oz op"><small>${tt('Paquets de dix')}</small><div class="opks">${Array.from({length:p},()=>`<span class="opack">${'<i></i>'.repeat(10)}</span>`).join('')}</div></div>`:''}
+   <div class="oz ob"><small>${F>1?tt('Boîtes de dix'):tt('Boîte de dix')}</small><div class="ofr">${Array.from({length:F},(_,f)=>`<div class="obox">${Array.from({length:10},(_,j)=>cell(f*10+j)).join('')}</div>`).join('')}</div></div>
+   <p class="omsg">${esc(have+add<need?tt('Remplis les cases vides, une par une.'):tt('Tout est rempli. Combien de jetons as-tu ajoutés ?'))}</p></div>`;
+  mat.querySelectorAll('.oshade').forEach(b=>b.onclick=()=>{if(have+add<need){add++;sfx('pop');draw()}});
+  const bk=mat.querySelector('.ofr .back');if(bk)bk.onclick=()=>{add--;sfx('pop');draw()}};
+ draw()}
+// « share » (CON-92): the things on top, the plates below; a touch gives the next thing to the next plate, each in turn
+function objShare(mat,o){let left=o.t,given=0;
+ const draw=()=>{mat.innerHTML=`<div class="omat oshare"><div class="ojs">${Array.from({length:left},()=>`<button class="oit" aria-label="${esc(tt('Donner'))}"><i class="jet"></i></button>`).join('')}</div>
+   <div class="oplates">${Array.from({length:o.n},(_,k)=>`<div class="oplate">${'<i class="jet"></i>'.repeat(Math.floor(given/o.n)+(k<given%o.n?1:0))}</div>`).join('')}</div>
+   <p class="omsg">${esc(left?tt('Touche un jeton : il va à la part suivante, chacun son tour.'):tt('Tout est partagé. Combien chacun en a-t-il ?'))}</p></div>`;
+  mat.querySelectorAll('.ojs .oit').forEach(b=>b.onclick=()=>{if(!left)return;left--;given++;sfx('pop');draw()})};
+ draw()}
+// « story » (CON-104): the problem played again with counters, « donner » and « recevoir » first: people get off the bus,
+// birds fly away, Amine gives marbles to Lola. She watches, then counts and writes the number.
+function objStory(mat,o){const sub=o.j<2,L=[[tt('Dans le bus'),tt('Descendus')],[tt('Sur l’arbre'),tt('Envolés')],[tt('Lola'),tt('Amine')]][o.j];let A=o.a,B=sub?0:o.b,run=false,done=false;
+ const draw=()=>{mat.innerHTML=`<div class="omat ostory"><div class="oz"><small>${L[0]}</small><div class="obask">${'<i class="jet"></i>'.repeat(A)}</div></div>
+   <div class="oz"><small>${L[1]}</small><div class="obask">${'<i class="jet"></i>'.repeat(B)}</div></div>
+   <div class="row ogo"><button class="btn" id="ogo"${run?' disabled':''}>${done?tt('Rejouer l’histoire'):tt('Voir l’histoire')}</button></div>
+   <p class="omsg">${esc(done?tt('À toi de compter : combien y en a-t-il maintenant ?'):tt('Regarde ce qui se passe dans l’histoire.'))}</p></div>`;
+  $('ogo').onclick=play};
+ const play=()=>{if(run)return;run=true;A=o.a;B=sub?0:o.b;done=false;draw();let n=0;
+  const step=()=>{if(!mat.isConnected||!mat.querySelector('.ostory'))return;if(n>=o.b){run=false;done=true;sfx('good');return draw()}
+   n++;if(sub){A--;B++}else{B--;A++}sfx('pop');draw();setTimeout(step,650)};setTimeout(step,500)};
  draw()}
 /* ---------- JEU-54: Mission du jour ---------- */
 /* Glums (backlog JEU-54, 22/12): each day, three « Défi du jour » on the subjects: two she has left aside and one she
@@ -8155,6 +8268,48 @@ function petFeteWire(after){view().querySelectorAll('[data-pfete]').forEach(b=>b
 // the medal's reveal: the familiar in its new outfit, under the medal
 function petFeteReveal(){const k=store.get('devoirs.petfetenew',null);if(!k)return '';store.set('devoirs.petfetenew',null);const [c,i]=k.split(':'),p=myPets().find(x=>x.cat===c&&x.i===+i);if(!p)return '';
  return `<div class="mfete"><svg viewBox="-30 -58 60 62" aria-hidden="true">${petFeteImg(c,+i,p.stage)||''}</svg><span>${tt('{n} a gagné sa tenue de fête !',{n:petFeteName(c,+i)})}</span></div>`}
+/* Backlog JEU-91 (25/12, rapport ChatGPT): in « Mon bestiaire », touching a beaten monster recalls one thing learned
+   against it: « Avec Pluchon, tu as appris : les dizaines. » It gives the collection a meaning. What a monster taught =
+   what its level brings new (its Test asks more of it): the maths exercises that open there, the Lecture sound of the
+   level, the geography theme (and its new places), the themes that start there, else one question of that level with
+   its answer. No voice yet: Gribouille's clips need
+   a priced test and Glums' OK first, so the bubble is only written (no device voice either). */
+function learnedAt(cat,lang,L){try{
+ const join=a=>[...new Set(a.filter(Boolean))].slice(0,2).join(UIL==='zh'?'、':UIL==='en'?' and ':' et ');
+ if(cat==='maths')return join(exList().filter(e=>firstLevel(e.type)===L).map(e=>e.title));
+ if(cat==='lecture'){const n=window.LECT&&LECT.stepName?LECT.stepName(lang,L):'';return n&&lang==='fr-FR'&&UIL==='fr'&&!/^(les|la|le|l’|l'|des|un|une)\s/i.test(n)?'les sons '+n:n}
+ if(cat==='geo'){const lv=geoLevels(),l=lv[L];if(!l||!GKIND[l.kind])return '';const before=new Set(lv.slice(0,L).filter(x=>x.kind===l.kind).flatMap(x=>x.items));
+  if(!before.size)return GKIND[l.kind][0];const fresh=l.items.filter(i=>!before.has(i)).map(i=>gname(i).n).filter(n=>n&&!/[-_]/.test(n));
+  return fresh.length?GKIND[l.kind][0]+(UIL==='zh'?'：':' : ')+join(fresh):GKIND[l.kind][0]}
+ if(QCM_CATS.includes(cat)){const qs=sQs(cat,lang),first={};qs.forEach(q=>{if(!(q.th in first)||q.lvl<first[q.th])first[q.th]=q.lvl});
+  return join(sThemes(cat,lang).filter(t=>!t.num&&first[t.id]===L).map(t=>t.title))}
+}catch(e){}return ''}
+// when the level brings no new theme (science, history...: every theme goes on at every level), one thing really asked
+// at that level, with its answer: « Le petit de la vache s'appelle le veau. » Always the same one for the same monster.
+function learnedFact(cat,lang,L){try{if(!QCM_CATS.includes(cat))return '';
+ const qs=sQs(cat,lang).filter(q=>q.lvl===L&&Array.isArray(q.ch)&&q.ch[q.a]&&String(q.ch[q.a][0]||'').trim()&&!/[<{]/.test(q.q||''));if(!qs.length)return '';
+ const q=qs[(L*7+3)%qs.length],tx=x=>UIL==='fr'?x:tc(x),a=tx(String(q.ch[q.a][0]).trim()),t=tx(String(q.q).trim());
+ if(/(…|\.\.\.)$/.test(t))return t.replace(/\s*(…|\.\.\.)$/,'')+' '+a+(UIL==='zh'?'。':'.');
+ return t+' '+a.charAt(0).toUpperCase()+a.slice(1)+(/[.!?。！？]$/.test(a)?'':UIL==='zh'?'。':'.')}catch(e){}return ''}
+function learnedText(cat,lang,L){const name=monsterName(L,cat,lang),what=learnedAt(cat,lang,L);if(what)return tt('Avec {name}, tu as appris : {what}.',{name,what});
+ const fact=learnedFact(cat,lang,L);return fact?tt('{name} t’a appris ça : {fact}',{name,fact}):tt('Contre {name}, tu as revu tout ce que tu savais déjà. Bravo !',{name})}
+// the bubble of Gribouille, written only, near the bottom of the screen; one at a time, gone with the page (also JEU-93); only on screens without a Gribouille of their own (DA: one per screen)
+function gribNote(text,link){const old=$('ftip');if(old)old.remove();const tip=document.createElement('div');tip.className='ftip gnote';tip.id='ftip';
+ tip.innerHTML=guideHTML(text,'cheer')+(link?`<div class="row gnlink"><button class="btn main" data-go="${esc(link.go)}">${esc(link.label)}</button></div>`:'')+`<button class="ftipx" aria-label="${tt('Fermer')}">✕</button>`;document.body.appendChild(tip);
+ const off=()=>{tip.remove();window.removeEventListener('hashchange',off)};tip.querySelector('.ftipx').onclick=off;window.addEventListener('hashchange',off);
+ const b=tip.querySelector('.gnlink [data-go]');if(b)b.onclick=()=>{off();go(b.dataset.go)}}
+/* JEU-93 (25/12): a familiar just won, touched for the first time, gets one sentence of Gribouille on what it does, and a
+   button to its page. What it really does today: it follows her everywhere, into her fights too, and plays when
+   touched (it has no power in the fight: giving it one would be a game design choice). Written only, as above. */
+function petNewMark(cat,i){const k=cat+':'+i,l=store.get('devoirs-local.petnew',null)||[];if(!l.includes(k))store.set('devoirs-local.petnew',[...l,k].slice(-6))}
+function petNewTake(cat,i){const k=cat+':'+i,l=store.get('devoirs-local.petnew',null)||[];if(!l.includes(k))return false;store.set('devoirs-local.petnew',l.filter(x=>x!==k));return true}
+function petNewSay(cat,i){const P=cat==='bonus'?PET_BONUS[i]:(PETS[cat]||[])[i];if(!P||!$)return;const n=P.short||P.name;
+ gribNote(tt('{n} te suit partout, même dans tes combats contre les monstres. Touche-le quand tu veux pour le voir jouer !',{n}),{label:tt('Voir {n}',{n}),go:'#familiers'})}
+// bestiaryScreen: every beaten monster of the page answers a touch
+function learnedWire(cat){view().querySelectorAll('.mgrid .ms.got[data-l]').forEach(m=>{m.setAttribute('role','button');m.tabIndex=0;
+ const open=()=>{const L=+m.dataset.l,lang=m.dataset.lang||undefined;sfx('pop');m.classList.remove('mtap');void m.offsetWidth;m.classList.add('mtap');
+  gribNote(learnedText(cat,lang,L));track('bestiaire_appris',{c:cat,l:lang||'',n:L})};
+ m.onclick=open;m.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}}})}
 /* ---------- PAR-27: choose the first familiar among three eggs ---------- */
 /* Glums (backlog PAR-27, FTUE redesign of 22/12, for new customers): the first familiar (PAR-26) comes out of an egg the
    child chooses among three. Advised « à adapter, avec des familiers déjà dessinés »: the three eggs are the first

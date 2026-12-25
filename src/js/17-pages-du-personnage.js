@@ -80,7 +80,7 @@ function bestiaryScreen(cat){header(tt('Mon bestiaire'),'#');const cats=Object.k
  view().innerHTML=`<div class="besttabs">${cats.map(c=>`<button class="chip" data-go="#bestiaire/${c}" aria-pressed="${c===cat}">${CATS[c].icon} ${esc(CATS[c].name)}</button>`).join('')}</div>
   <p class="pageline">${pl(v,tt('{n} monstre battu',{n:v}),tt('{n} monstres battus',{n:v}))}</p>
   ${langCat(cat)?catLangs(cat).map(l=>{const n=gotN(cat,l);return `<p class="mlang">${langRow(cat,l)} · ${n>1?tt('{n} battus',{n}):tt('{n} battu',{n})}</p>${grid(l)}`}).join(''):grid()}${old?`<p class="mlang">${LANGS['fr-FR'].flag} ${tt('Les monstres des nombres')} · ${old>1?tt('{n} battus',{n:old}):tt('{n} battu',{n:old})}</p><div class="mgrid">${Array.from({length:old},(_,L)=>`<div class="ms got"><span>${monsterSVG(L,'dictee','fr-FR')}</span><small>${esc(monsterName(L,'dictee','fr-FR'))}</small></div>`).join('')}</div>`:''}`;
- icoify(view());
+ icoify(view());learnedWire(cat); // JEU-91: a beaten monster recalls what it taught
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 // One line per text in each box (Glums): same letter size for every box of a row, as big as fits.
 function fitPerso(){view().querySelectorAll('.picks.two,.picks.full,.looks').forEach(g=>{
@@ -146,3 +146,8 @@ function wearTipMaybe(b){const x=store.get('devoirs.ftue',null);if(!x||!x.place|
  const seen=store.get('devoirs.guide',null)||[];if(seen.includes('wear'))return;store.set('devoirs.guide',[...seen,'wear']);
  setTimeout(()=>{if(b.isConnected&&location.hash==='#garderobe')guideTip(wearSay(),'.wpick.fresh','point')},700)}
 function wearSay(){return tt('Le voici ! Touche-le pour le mettre.')}
+// JEU-94 (25/12): her very first piece of clothing goes on straight away, from the end of the fight, without a visit of
+// the wardrobe (nothing to choose there yet); the wardrobe is shown at the second one, when there is a choice (its own
+// sentence comes on that first visit, 36-explications.js)
+function wearFirst(){return wardrobe().length===1}
+function wearNow(slot,id){const o={};Object.entries(myOutfit()).forEach(([k,x])=>o[k]=outfitId(x));o[slot]=id;store.set('devoirs.outfit',o);companionCat=undefined;companion('');sfx('pop');track('habit_mis',{i:id})}
