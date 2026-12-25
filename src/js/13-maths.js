@@ -453,7 +453,8 @@ Object.assign(GEN,{
 // ordering and framing numbers, mental tricks (+9, whole tens, back from a ten), metres and centimetres, comparing two
 // purses, whole hours on the clock and the moments of the day, copying a figure on a grid, aligned points. Drawn in code.
 // They fit in the CP levels that had room (3 new things per level at most): no new level, no new monster or sticker.
-const MOTIF=['🔴','🔵','🟡','🟢','🟣','🟠','⭐','🔺','❤️','🟦'];
+// CON-94 (25/12): ten different SHAPES, not six discs of colour: a child who tells colours apart badly still sees the motif
+const MOTIF=['🔴','🟦','🔺','⭐','❤️','🌙','💧','☁️','⚡','🌸'];
 const fives=(e,n)=>Array.from({length:Math.ceil(n/5)},(_,j)=>e.repeat(Math.min(5,n-5*j))).join(' '),
  fivesPic=(e,n)=>`<span class="mcoll" aria-label="${n}">${Array.from({length:Math.ceil(n/5)},(_,j)=>`<span>${e.repeat(Math.min(5,n-5*j))}</span>`).join('')}</span>`;
 const MOMENTS=()=>[[7,tt('Léa prend son petit-déjeuner avant l’école.'),tt('7 heures du matin')],[12,tt('Léa mange à la cantine.'),tt('midi')],
