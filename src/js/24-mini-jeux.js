@@ -82,8 +82,9 @@ function miniEnd(id,score,again,line,won){const best=miniBest(id),rec=score>best
 function miniGo(start){const g=view().querySelector('.minigame');if(!g)return start();g.classList.add('mwait');
  const b=document.createElement('button');b.className='btn main big mgo';b.textContent=tt('Jouer !');
  b.onclick=()=>{b.remove();g.classList.remove('mwait');sfx('tick');start()};const at=g.querySelector('.mclockw');g.insertBefore(b,at||null)}
-function miniClock(sec,done){const bar=$('mclock');const t0=Date.now();let stop=false;
- const tick=()=>{if(stop||!bar||!bar.isConnected)return;const left=Math.max(0,sec-(Date.now()-t0)/1000);bar.style.width=(100*left/sec)+'%';if(left<=0){stop=true;return done()}requestAnimationFrame(tick)};
+function miniClock(sec,done){const bar=$('mclock');let t0=Date.now(),seen=t0,stop=false;
+ const tick=()=>{if(stop||!bar||!bar.isConnected)return;const now=Date.now();if(phoneTurned())t0+=now-seen;seen=now; // JEU-97: the clock waits while the phone is on its side
+  const left=Math.max(0,sec-(Date.now()-t0)/1000);bar.style.width=(100*left/sec)+'%';if(left<=0){stop=true;return done()}requestAnimationFrame(tick)};
  requestAnimationFrame(tick);return()=>{stop=true}}
 
 /* SON-13 (Glums 22/12: « Attrape les nombres » spoke with the iPad's voice): a rule holds a number that changes (up to

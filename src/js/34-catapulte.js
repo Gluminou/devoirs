@@ -47,7 +47,7 @@ function cataPlay(cat){
  const stop=()=>{live=false;removeEventListener('resize',size);removeEventListener('hashchange',stop);document.documentElement.classList.remove('cataon');hush();el.remove()};
  const sling=()=>({x:W/2,y:H-Math.max(104,H*.21)}),reach=()=>Math.min(H-sling().y-S*.24,130),G=()=>H*2.1;
 
- function size(){const before=wall,was=W;W=innerWidth;H=innerHeight;R=Math.min(2,devicePixelRatio||1);cv.width=W*R;cv.height=H*R;
+ function size(){if(W&&phoneTurned())return;const before=wall,was=W;W=innerWidth;H=innerHeight;R=Math.min(2,devicePixelRatio||1);cv.width=W*R;cv.height=H*R;
   wall=document.createElement('canvas');wall.width=W*R;wall.height=H*R;wx=wall.getContext('2d');if(was)wx.drawImage(before,0,0,wall.width,wall.height);wx.scale(R,R);S=Math.max(76,Math.min(W/4.5,H*.19,150));place()}
  // three swings, side by side at different heights; the swing never takes a sign out of a narrow screen
  function place(){const gap=Math.min(W/3.35,S*2.1);amp=Math.min(sway,Math.max(.04,(W/2-gap-S*.2)/(H*.52)));swings.forEach((s,i)=>{s.px=W/2+(i-1)*gap;s.len=H*(.40+[.03,.12,0][(i+s.k)%3])+(H<620?20:0)})}
@@ -128,6 +128,6 @@ function cataPlay(cat){
   bits.forEach(b=>{cx.fillStyle=b.col;cx.beginPath();cx.arc(b.x,b.y,b.r,0,7);cx.fill()});balls.forEach(b=>ball(b.x,b.y,S*(b.tap?.2:Math.max(.15,.2-b.t*.05)),b.col));
   // the paint on the screen: it slides down and goes
   glass.forEach(g=>{if(!g.c){g.c=document.createElement('canvas');g.c.width=g.c.height=g.r*5;splat(g.c.getContext('2d'),g.r*2.5,g.r*2.2,g.r,g.col)}const z=g.r*5*Math.min(1,g.t*9);cx.globalAlpha=g.t>1.1?Math.max(0,1-(g.t-1.1)/.6):.94;cx.drawImage(g.c,g.x-z/2,g.y-z/2+Math.max(0,g.t-.3)*H*.13,z,z);cx.globalAlpha=1})}
- function loop(t){if(!live)return;if(!el.isConnected)return stop();const dt=Math.min(.033,(t-last)/1000||0);last=t;step(dt);if(live){draw();requestAnimationFrame(loop)}}
+ function loop(t){if(!live)return;if(!el.isConnected)return stop();const dt=Math.min(.033,(t-last)/1000||0);last=t;if(phoneTurned())return requestAnimationFrame(loop);step(dt);if(live){draw();requestAnimationFrame(loop)}}
  addEventListener('resize',size);addEventListener('hashchange',stop);size();newWord();requestAnimationFrame(loop);
  window._cata={state:()=>({mode,wi,busy,clean,hits,n:list.length,S,balls:balls.length,swings:swings.map(s=>({t:s.t,good:s.good,state:s.state,...pos(s)}))}),sling,reach,speedOf,touches:(i,x,y)=>touches(swings[i],x,y),G}} // for the checks
