@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.149.0",
+    "date": "2026-12-25",
+    "notes": [
+      "PAR-53 un mot par notion dans le suivi, PAR-55 Lecture écoutée ou lue seule, CON-96 « proposé » ou « réussi seul » sur les cartes d'exercice, PAR-56 « Pourquoi cet exercice ? »"
+    ]
+  },
+  {
     "version": "4.148.0",
     "date": "2026-12-25",
     "notes": [
