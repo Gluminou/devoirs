@@ -1662,3 +1662,6 @@ html.cataon{overflow:hidden}
 .fpickg.withpet{display:flex;align-items:center;gap:14px;max-width:920px}.fpickg.withpet .guide{flex:1;min-width:0}.fpickg.withpet .gimg{width:clamp(96px,19vw,190px)}
 .pickpet{flex:none;width:clamp(120px,21vw,210px)}.pickpet svg{width:100%;height:auto;overflow:visible;display:block}.pickpet g.pet{cursor:pointer}
 @media(max-width:600px){.fpickg.withpet{flex-direction:column;gap:4px}.pickpet{width:140px}}
+/* ART-22: the egg stays whole (.egg-whole) until the reveal opens it at --c; then its two halves do the old animation */
+.egg-top,.egg-bottom{visibility:hidden}.reveal .egg-top,.reveal .egg-bottom{visibility:visible;opacity:1}
+.reveal .egg-whole{animation:ewgone .01s linear var(--c) forwards}@keyframes ewgone{to{visibility:hidden}}.tuegg .egg-crack{display:none}
