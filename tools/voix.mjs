@@ -231,9 +231,12 @@ function silent(f) {
   const m = /max_volume: (-?[\d.]+) dB/.exec(r.stderr || '');
   return !!m && +m[1] < -20;
 }
+// 25/12 (CON-107): short words Chirp kept saying wrong alone, three takes each (« Écolier » heard « collier », « Lampe »
+// « lente », « Laverie » « l'abri », « Neiger » « nageur »): their pronunciation in IPA
+const IPA_MOTS = { 'Écolier': 'ekɔlje', 'Lampe': 'lɑ̃p', 'Laverie': 'lavəʁi', 'Neiger': 'neʒe' };
 async function synth(x) {
   if (GRIB.style[x.lang]) return synthGrib(x);
-  const ipa = x.lang === 'fr-FR' ? frIPA(x.src) : null;
+  const ipa = x.lang === 'fr-FR' ? (IPA_MOTS[x.src] || frIPA(x.src)) : null;
   // CON-42: a Chinese character with several readings gets its reading in numbered pinyin (LECT.zhPron)
   const zp = x.lang === 'zh-CN' && PRON[x.src];
   if (zp) return synthBody(x, { text: x.src, customPronunciations: { pronunciations: [{ phrase: zp[0], phoneticEncoding: 'PHONETIC_ENCODING_PINYIN', pronunciation: zp[1] }] } });

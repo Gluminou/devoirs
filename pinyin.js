@@ -3311,6 +3311,7 @@ window.PINYIN={
 "这些练习每个都要":"zhè xiē liàn xí měi gè dōu yào",
 "这台设备听不懂这种语言":"zhè tái shè bèi tīng bu dǒng zhè zhǒng yǔ yán",
 "这场战斗是复习":"zhè chǎng zhàn dòu shì fù xí",
+"这座城市在哪里":"zhè zuò chéng shì zài nǎ lǐ",
 "这座大城市叫什么":"zhè zuò dà chéng shì jiào shén me",
 "这张把整个地球画成平面的地图叫什么":"zhè zhāng bǎ zhěng gè dì qiú huà chéng píng miàn de dì tú jiào shén me",
 "这很重要":"zhè hěn zhòng yào",

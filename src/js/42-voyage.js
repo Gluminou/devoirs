@@ -9,7 +9,7 @@ const VOY=[['paris','fr','eu'],['newyork','us','amn'],['tokyo','jp','as'],['leca
 // the view of each continent, about as wide as the world map is (960 x 500), so the map keeps its shape
 const VOY_VIEW={eu:[405,30,200,104],as:[520,78,365,190],af:[305,132,442,230],oc:[690,248,270,140],amn:[75,30,355,185],ams:[190,222,384,200]};
 const voyOpen=()=>UIL==='fr'&&!!window.GEO&&!geoDebut()&&kindLevels('continents').some(a=>a<=level('geo'));
-const voyQ1=v=>tt('Où est {v} ? Touche son continent.',{v:gname(v).n});
+const voyQ1=v=>tt('Où est la ville {d} ? Touche son continent.',{d:gname(v).d});
 const voyQ2=c=>tt('Bravo ! Maintenant, touche {p}.',{p:gname(c).a});
 const voyEnd=()=>tt('Bravo, tu as fait le tour du monde ! Voici les drapeaux de ton voyage.');
 function voyageSayAll(){return [...VOY.flatMap(([v,c])=>[voyQ1(v),voyQ2(c)]),voyEnd()]}
