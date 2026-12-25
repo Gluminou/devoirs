@@ -22,6 +22,7 @@ const bad = [];
 // Phrases sorties SANS voix, en attente de l'accord de Glums (une carte par lot). Chacune est affichée à chaque passage
 // de ce contrôle, pour ne pas l'oublier ; à retirer d'ici dès qu'elle est enregistrée.
 // (vide : la consigne anglaise de CON-65, sortie sans voix en 4.130, a été enregistrée avec les voix de JEU-53, 4.132)
+// CON-99 (25/12): the trip around the world says its new sentences only once recorded (voySay checks voxHas), written meanwhile.
 const ATTENTE = new Set([]), attente = [];
 const CONNUS = new Set(`02-sons-et-voix.js:text,lang,rate 02-sons-et-voix.js:text
 03-ecrans.js:b.dataset.n 03-ecrans.js:say 03-ecrans.js:b.dataset.w
@@ -39,7 +40,7 @@ const CONNUS = new Set(`02-sons-et-voix.js:text,lang,rate 02-sons-et-voix.js:tex
 27-minuteur.js:t
 32-fin-premiere-seance.js:hi 32-fin-premiere-seance.js:bye
 34-choix-oeuf.js:eggSay() 38-avec-objets.js:objSay()[0] 38-avec-objets.js:objSay()[1] 35-tutoriel.js:q.say 35-tutoriel.js:q.tip 35-tutoriel.js:t2 38-montrer-le-geste.js:p.say 33-choix-matiere.js:s 21-premier-lancement.js:G_SAY.redoEnd 21-premier-lancement.js:G_SAY.fight
-lecture.js:t lecture.js:say lecture.js:q.say lecture.js:b.dataset.lsay lecture.js:id==='vocab'?q.Q:q.Q.q lecture.js:pk.plain(q.t.w) lecture.js:fixSay lecture.js:m lecture.js:tt('Regarde, lecture.js:D.w lecture.js:D.s lecture.js:pk.plain(o[m].w) lecture.js:D.v[m]`.split(/\s+/));
+lecture.js:t 42-voyage.js:t lecture.js:say lecture.js:q.say lecture.js:b.dataset.lsay lecture.js:id==='vocab'?q.Q:q.Q.q lecture.js:pk.plain(q.t.w) lecture.js:fixSay lecture.js:m lecture.js:tt('Regarde, lecture.js:D.w lecture.js:D.s lecture.js:pk.plain(o[m].w) lecture.js:D.v[m]`.split(/\s+/));
 const files = readdirSync(join(root, 'src/js')).filter(f => f.endsWith('.js')).map(f => ['src/js/' + f, f]).concat([['lecture.js', 'lecture.js']]);
 for (const [path, f] of files) {
   const lines = readFileSync(join(root, path), 'utf8').split('\n');

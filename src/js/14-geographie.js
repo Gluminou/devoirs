@@ -268,7 +268,8 @@ function geoPool(k,L){const lv=geoAll().filter(l=>l.kind===k);if(!lv.length)retu
 function geo(b,c){if(catSoon('geo'))return soonPage('geo');if(!window.GEO){header(tt('Géographie'),'#');return view().innerHTML=`<p class="note">${tt("La carte n'est pas encore chargée. Recharge la page.")}</p>`}
  if(b==='test'){const L=level('geo');header(tt('Géographie : test'),'#geo');return testIntro('geo','',L,()=>runChoice({id:'test',title:'Test'},buildGeoTest(cL('geo',L)),true,{cat:'geo'}),'',
   r=>{const qs=runQs(r,makeGeo);if(!qs){runClear('geo');return geo('test')}runChoice({id:'test',title:'Test'},qs,true,{cat:'geo'},r)})}
- if(b!=='exercice')return catHome('geo');if(!c||!GKIND[c])return geoThemes();
+ if(b!=='exercice')return catHome('geo');if(c==='voyage')return voyage(); // CON-99
+ if(!c||!GKIND[c])return geoThemes();
  header(GKIND[c][0],'#geo/exercice');const step=gStep(c),pool=gStepPool(c,step);const qs=pool.length?uniqFill([],10,()=>makeGeo(gspec(c,pick(pool),kindLevels(c)[step]))):[];
  // CON-77: few places at the start (the oceans): completed with the other themes opened by the Tests, never the bonus ones
  const L=cL('geo',level('geo')),others=geoAll().filter(l=>l.kind!==c&&!l.bonus&&l.at<=L);

@@ -1690,3 +1690,16 @@ html.cataon{overflow:hidden}
 .ogo{grid-column:1/-1;justify-content:center}
 .obon .frames{display:none}
 @media(max-width:700px){.omove,.ostory,.ofill{grid-template-columns:1fr}.oit{width:32px;height:32px}.oit .jet{width:28px;height:28px}.oplate{width:90px;min-height:90px}}
+
+/* CON-99: the trip around the world (flat fills, plum outline: the art direction) */
+.voy .voypass{display:flex;justify-content:center;gap:10px;margin:0 0 10px}
+.voy .voyst{width:46px;height:34px;border-radius:8px;box-shadow:inset 0 0 0 2px var(--line);display:grid;place-items:center;overflow:hidden;background:var(--bg)}
+.voy .voyst.now{box-shadow:inset 0 0 0 3px var(--accent)}.voy .voyst.done{box-shadow:0 0 0 2px #2B1E3F}.voy .voyst img{width:100%;height:100%;object-fit:cover}
+.voy .voyq{margin-bottom:8px}.voy .voyfact{margin:8px 4px 0;font-weight:700;text-align:center}
+.voy .voyfoot{justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px}
+.voy .voyarr{display:flex;align-items:center;gap:10px;font-weight:800}.voy .voyflag{height:44px;width:auto;border-radius:6px;box-shadow:0 0 0 2px #2B1E3F}
+.map .rg.voyhelp{fill:#F5C542!important;animation:voyhelp 1s ease-in-out infinite}
+@keyframes voyhelp{50%{fill-opacity:.45}}
+@media(prefers-reduced-motion:reduce){.map .rg.voyhelp{animation:none}}
+.voyend{text-align:center}
+.voyflags{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:12px 0}.voyflags figure{margin:0}.voyflags img{height:56px;border-radius:6px;box-shadow:0 0 0 2px #2B1E3F}.voyflags figcaption{font-weight:800;margin-top:4px}
