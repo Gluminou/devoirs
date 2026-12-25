@@ -161,5 +161,8 @@ window.APP_UPDATE_BAR_OK=function(){const h=location.hash;return h===''||h==='#'
 function homeResume(){for(const cat of Object.keys(CATS).filter(isShown))for(const l of langCat(cat)?catLangs(cat):['']){const lang=l||undefined;
   const go=`#${cat}/test${l?'/'+l:''}`,L=level(cat,lang),mon=`<span class="hrmon">${monsterSVG(L,cat,lang)}</span>`;
   if(runGet(cat,lang))return `<button class="hresume" data-go="${go}">${mon}${tt('On reprend ?')}</button>`;
-  if(cdOf(cat,lang))return `<button class="hresume" data-go="${go}">${mon}${tt('Réveille {name}',{name:esc(monsterName(L,cat,lang))})}</button>`}
+  // JEU-92 (25/12): after a lost fight, the one exercise that helps, named and opened in one touch (not the Test page)
+  const c=cdOf(cat,lang);if(c){const e=c.ex.find(x=>!x.ok&&!cdGone(cat,x)),r=e?cdRoute(cat,e.id):'',name=tt('Réveille {name}',{name:esc(monsterName(L,cat,lang))});
+   if(r)return `<button class="hresume hrhelp" data-go="${r}">${mon}<span class="hrtx">${name}<small>${esc(cdLabel(cat,e.id)[1])}</small></span></button>`;
+   return `<button class="hresume" data-go="${go}">${mon}${name}</button>`}}
  return ''}

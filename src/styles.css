@@ -1608,6 +1608,8 @@ html.cataon{overflow:hidden}
 .hello .hfini{padding:5px 14px 5px 8px;background:#BFE8D2;box-shadow:0 3px 0 #7FC3A0}.hello .hfini:active{box-shadow:0 1px 0 #7FC3A0}.hello .hfini .ico{width:24px;height:24px}
 .hello .hresume .hrmon{width:30px;height:30px;display:grid;place-items:center}.hello .hresume .hrmon svg{width:100%;height:100%}
 .hello .hresume:active{transform:translateY(2px);box-shadow:0 1px 0 #C79A1E}
+/* JEU-92: the exercise that wakes the monster, under its name */
+.hello .hresume .hrtx{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;text-align:left}.hello .hresume .hrtx small{display:block;color:inherit;font-family:inherit;font-size:12px;font-weight:600;opacity:.8;margin:0;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* JEU-81: the monster's life = one box per right answer still needed, lit one by one (no « 25 / 25 » any more) */
 .hp:has(.hpbx){background:none;height:auto;overflow:visible;margin-left:auto;margin-right:auto}.hp:has(.hpbx)>i{display:none}
 .hp .hpbx{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;line-height:0}
