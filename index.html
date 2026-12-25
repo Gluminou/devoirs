@@ -1691,6 +1691,12 @@ html.cataon{overflow:hidden}
 .chgmsg{margin:8px 0 0;font-weight:700}.chg.found .chgmsg{color:var(--ok)}
 .gchoices.chgwait{display:none}
 @media(prefers-reduced-motion:reduce){.chgp.miss{animation:none}}
+/* CON-106: put the capital and the full stop */
+.punct{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:2px;max-width:720px;margin:10px auto 14px;font-family:var(--read);font-size:clamp(32px,7vw,48px)}
+.pw{font:inherit;color:inherit;background:var(--card,#fff);border:2px solid var(--line);border-radius:12px;padding:2px 10px;cursor:pointer}.pw.up{border-color:#2B1E3F;background:#FFF1C2}
+.ps{width:30px;height:56px;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:flex-end;justify-content:center}
+.ps i{width:12px;height:12px;border-radius:50%;border:2px dashed var(--muted);margin-bottom:10px}.ps.on i{background:#2B1E3F;border:2px solid #2B1E3F}
+.ps.here i{background:var(--ok);border:2px solid var(--ok);animation:pulse 1s ease-in-out 3}.pw.here{border-color:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 35%,transparent)}
 </style>
 </head>
 <body>
@@ -5994,11 +6000,11 @@ function makeSci(sp,cat='science'){if(sp&&sp.n!=null&&sp.l)return makeNum(sp);co
   const th=(cat==='orthographe'?((C[cat]||{}).themes)||[]:sThemes(cat)).find(t=>t.id===Q.th)||{title:'',icon:'🔬'};
   const order=Q.ch.length===2&&/^(oui|non|il flotte|il coule)$/.test(Q.ch[0][0])?ids:shuffle(ids.slice());
   return{type:Q.th,kind:Q.th,form:'sci',id:Q.id,spec:{id:Q.id,s:sp.s},k:'sci:'+Q.id,say:tc(Q.q),voice:Q.v?tc(Q.v):'',noHear:!!Q.noear,pic:Q.pic,choices:order,labels,a:String(Q.a),
-   fix:RAWCASE.includes(cat)?tc(Q.why||''):`${cap(labels[Q.a])}. ${tc(Q.why||'')}`.trim(),ans:RAWCASE.includes(cat)?labels[Q.a]:cap(labels[Q.a]),raw:RAWCASE.includes(cat),why:tc(Q.why||''),cat:th.title,icon:th.icon,statKey:sKey(Q.th,cat),missKey:QCM[cat].miss,catId:cat,lg,chg:Array.isArray(Q.chg)&&Q.chg.length===2?Q.chg:null}}finally{Math.random=real}}
+   fix:RAWCASE.includes(cat)?tc(Q.why||''):`${cap(labels[Q.a])}. ${tc(Q.why||'')}`.trim(),ans:RAWCASE.includes(cat)?labels[Q.a]:cap(labels[Q.a]),raw:RAWCASE.includes(cat),why:tc(Q.why||''),cat:th.title,icon:th.icon,statKey:sKey(Q.th,cat),missKey:QCM[cat].miss,catId:cat,lg,chg:Array.isArray(Q.chg)&&Q.chg.length===2?Q.chg:null,punct:typeof Q.punct==='string'?Q.punct:null}}finally{Math.random=real}}
 const sspec=id=>({id,s:Math.floor(Math.random()*1e9)});
 // The science Test at level L: about a third on the questions of level L, the rest from all levels opened, themes shared out.
 // CON-105: a question that first asks what changed (chg) is for exercises only
-function buildSciTest(L,cat='science',lang,N=TEST_N){const open=sQs(cat,lang).filter(q=>q.lvl<=L&&!q.chg);if(!open.length)return[];const ths=[...new Set(open.map(q=>q.th))];
+function buildSciTest(L,cat='science',lang,N=TEST_N){const open=sQs(cat,lang).filter(q=>q.lvl<=L&&!sciExOnly(q));if(!open.length)return[];const ths=[...new Set(open.map(q=>q.th))];
  const sp=missDue(QCM[cat].miss,x=>open.some(q=>q.id===x.spec.id),4).map(x=>Object.assign({},x.spec,{r:x.id}));
  const fresh=open.filter(q=>q.lvl===L),nFresh=L>0&&fresh.length?Math.round((N-sp.length)/3):0,used=new Set(sp.map(x=>x.id));
  const take=pool=>{let p=pool.filter(q=>!used.has(q.id));if(!p.length)p=open.filter(q=>!used.has(q.id));if(!p.length)return null;const q=pick(p);used.add(q.id);return sspec(q.id)};
@@ -6042,10 +6048,10 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
    <div class="gq"><span>${esc(q.say)}</span> <button class="btn" id="qsay" aria-label="${tt('Réécouter')}">🔊</button></div>
    ${q.pic?`<div class="bigpic">${q.pic}</div>`:''}${q.map?`<div class="mapbox">${mapSVG(q.map)}</div>`:''}${q.flag?`<div class="bigflag"><img src="flags/${q.flag}.svg" alt="${tt('un drapeau')}"></div>`:''}
    ${q.flags?`<div class="flags">${q.flags.map(id=>`<button class="gf" data-ch="${id}"><img src="flags/${id}.svg" alt=""></button>`).join('')}</div>`:''}
-   ${q.chg&&!test&&!q.chgDone?chgHTML(q):''}${q.choices?`<div class="gchoices${qcm?' grid2':''}${q.chg&&!test&&!q.chgDone?' chgwait':''}">${q.choices.map(id=>opt(q,id)).join('')}</div>`:''}<div class="fb" id="fb"></div>`;
+   ${q.chg&&!test&&!q.chgDone?chgHTML(q):''}${q.punct&&!test?punctHTML(q):''}${q.choices&&!(q.punct&&!test)?`<div class="gchoices${qcm?' grid2':''}${q.chg&&!test&&!q.chgDone?' chgwait':''}">${q.choices.map(id=>opt(q,id)).join('')}</div>`:''}<div class="fb" id="fb"></div>`;
   view().querySelectorAll('[data-say]').forEach(x=>x.onclick=e=>{e.stopPropagation();speak(cap(label(q,x.dataset.say)),V,qcm?.72:.8)});
   view().querySelectorAll('[data-ch]').forEach(x=>x.onclick=()=>answer(x.dataset.ch,x));
-  if(q.chg&&!test&&!q.chgDone)chgWire(q);
+  if(q.chg&&!test&&!q.chgDone)chgWire(q);if(q.punct&&!test)punctWire(q,answer);
   if(q.map&&q.map.tap)mapLift(view().querySelector('.map'));
   if(q.map&&q.map.tap)view().querySelector('.map').addEventListener('click',e=>{if(q.map.feats){const f=e.target.closest('[data-f]');if(f)answer(f.dataset.f,f);return}const t=e.target.closest('[data-id],[data-o]');if(!t)return;
    answer(q.kind==='oceans'?t.dataset.o:q.kind==='continents'?t.dataset.c:t.dataset.id,t)});
@@ -6152,7 +6158,7 @@ function makeNum(sp){const n=sp.n,l=sp.l;if(!KEYS[l]||!Number.isFinite(n))return
 function buildOrthTest(L,lang){const words=sQs('orthographe',lang).some(q=>q.lvl<=L),qs=words?buildSciTest(L,'orthographe',lang,TEST_N-3):[];
  dicteeNumbers(lang,numStep(L,lang),TEST_N-qs.length).forEach(n=>qs.push(makeNum(numSpec(n,lang))));return shuffle(qs)}
 // one question of the placement fight, at level L
-function orthProbe(L,lang,k){const p=k%3===2?[]:sQs('orthographe',lang).filter(x=>+x.lvl===L&&!x.chg);if(p.length)return makeSci(sspec(pick(p).id),'orthographe');
+function orthProbe(L,lang,k){const p=k%3===2?[]:sQs('orthographe',lang).filter(x=>+x.lvl===L&&!sciExOnly(x));if(p.length)return makeSci(sspec(pick(p).id),'orthographe');
  const j=numStep(L,lang),[a,b]=nRange(j,lang);return makeNum(numSpec(rnd(j?nLad(lang)[j-1][1]+1:a,b),lang))}
 // ---- the pages ----
 function orthographe(b,c){const cat='orthographe',ls=catLangs(cat);
@@ -7182,7 +7188,7 @@ function trialQs(cat,lang,levels){if(cat==='lecture')return LECT.trialQs(lang,le
    q=make({t:E.type,m:maxAt(E.type,L),lo:stepFloor(E.type,stepAt(E.type,L),L),s:Math.floor(Math.random()*1e9)})}
   else if(cat==='geo'){const l=geoLevels()[L];if(!l)break;q=makeGeo(gspec(l.kind,pick(l.items),L))}
   else if(cat==='orthographe')q=orthProbe(L,lang,k);
-  else if(QCM_CATS.includes(cat)){const p=sQs(cat).filter(x=>+x.lvl===L&&!x.chg);if(!p.length)break;q=makeSci(sspec(pick(p).id),cat)}
+  else if(QCM_CATS.includes(cat)){const p=sQs(cat).filter(x=>+x.lvl===L&&!sciExOnly(x));if(!p.length)break;q=makeSci(sspec(pick(p).id),cat)}
   if(add(q,L))break}});
  return {qs:out,levels:lv}}
 function guideTip(text,target,pose='point',say){const old=$('ftip');if(old)old.remove();const tip=document.createElement('div');tip.className='ftip';tip.id='ftip';
@@ -8348,6 +8354,24 @@ function chgWire(q){const box=view().querySelector('.chg');if(!box)return;let mi
  box.querySelectorAll('.chgp').forEach(b=>b.onclick=()=>{if(q.chgDone)return;
   if(b.dataset.c==='1'){b.classList.add('hit');sfx('pop');if(all.every(x=>x.classList.contains('hit')))done()}
   else{b.classList.remove('miss');void b.offsetWidth;b.classList.add('miss');beep(false);if(++miss>=3){all.forEach(x=>x.classList.add('hit','shown'));done()}}})}
+// the questions that ask her to do something on the words (chg, punct) are for exercises: never in a fight or the trial
+function sciExOnly(q){return !!(q&&(q.chg||q.punct))}
+/* CON-106 (25/12, « Le chat dort »): the sentence comes without its capital and its full stop; she touches a word to give
+   it its capital, a space between two words or after the last one to put a full stop there, then « C'est fini ».
+   Right = a capital on the first word only, one full stop at the end only. When she misses, the correction says where
+   one takes a breath (the why of the question). A question of the content gets it with punct: « Le chat dort. ». */
+function punctHTML(q){const W=q.punct.replace(/[.!?]\s*$/,'').split(' ');
+ return `<div class="punct" aria-label="${esc(tt('La phrase'))}">${W.map((w,k)=>`<button class="pw" data-k="${k}">${esc(k?w:w[0].toLowerCase()+w.slice(1))}</button><button class="ps" data-k="${k}" aria-label="${esc(tt('Mettre un point ici'))}"><i></i></button>`).join('')}</div>
+  <div class="row"><button class="btn main big" id="pdone">${tt('C’est fini')}</button></div>`}
+function punctWire(q,answer){const box=view().querySelector('.punct');if(!box)return;const W=q.punct.replace(/[.!?]\s*$/,'').split(' '),cap=new Set(),dot=new Set();
+ const show=()=>{box.querySelectorAll('.pw').forEach(b=>{const k=+b.dataset.k,w=k?W[k]:W[0][0].toLowerCase()+W[0].slice(1),up=cap.has(k);b.textContent=up?w[0].toUpperCase()+w.slice(1):(k?w:w);b.classList.toggle('up',up)});
+  box.querySelectorAll('.ps').forEach(b=>b.classList.toggle('on',dot.has(+b.dataset.k)))};
+ box.querySelectorAll('.pw').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;cap.has(k)?cap.delete(k):cap.add(k);sfx('pop');show()});
+ box.querySelectorAll('.ps').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;dot.has(k)?dot.delete(k):dot.add(k);sfx('pop');show()});
+ $('pdone').onclick=()=>{const last=W.length-1,ok=cap.size===1&&cap.has(0)&&dot.size===1&&dot.has(last);
+  const her=[...box.querySelectorAll('.pw')].map((b,k)=>b.textContent+(dot.has(k)?'.':'')).join(' ');q.labels.x=her;
+  box.querySelectorAll('button').forEach(b=>b.disabled=true);$('pdone').remove();answer(ok?q.a:'x',box);
+  if(!ok){const S=box.querySelectorAll('.ps');S[S.length-1].classList.add('here');box.querySelector('.pw').classList.add('here')}}} // where to breathe, where to start
 /* ---------- PAR-27: choose the first familiar among three eggs ---------- */
 /* Glums (backlog PAR-27, FTUE redesign of 22/12, for new customers): the first familiar (PAR-26) comes out of an egg the
    child chooses among three. Advised « à adapter, avec des familiers déjà dessinés »: the three eggs are the first

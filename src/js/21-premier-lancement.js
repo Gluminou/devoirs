@@ -263,7 +263,7 @@ function trialQs(cat,lang,levels){if(cat==='lecture')return LECT.trialQs(lang,le
    q=make({t:E.type,m:maxAt(E.type,L),lo:stepFloor(E.type,stepAt(E.type,L),L),s:Math.floor(Math.random()*1e9)})}
   else if(cat==='geo'){const l=geoLevels()[L];if(!l)break;q=makeGeo(gspec(l.kind,pick(l.items),L))}
   else if(cat==='orthographe')q=orthProbe(L,lang,k);
-  else if(QCM_CATS.includes(cat)){const p=sQs(cat).filter(x=>+x.lvl===L&&!x.chg);if(!p.length)break;q=makeSci(sspec(pick(p).id),cat)}
+  else if(QCM_CATS.includes(cat)){const p=sQs(cat).filter(x=>+x.lvl===L&&!sciExOnly(x));if(!p.length)break;q=makeSci(sspec(pick(p).id),cat)}
   if(add(q,L))break}});
  return {qs:out,levels:lv}}
 function guideTip(text,target,pose='point',say){const old=$('ftip');if(old)old.remove();const tip=document.createElement('div');tip.className='ftip';tip.id='ftip';
