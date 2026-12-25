@@ -136,7 +136,7 @@ for (const ui of ['fr', 'en', 'zh']) {
       const a = k === 'oceans' ? 'o' : 'c', L = [...document.querySelectorAll('.map [data-id],.map [data-o]')], own = L.filter(x => x.dataset[a] === q.a), i = x => L.indexOf(x);
       const size = x => { const r = x.getBoundingClientRect(); return r.width * r.height; }, by = f => [...own].sort((x, y) => f(x) - f(y));
       return own.length ? { good: [...new Set([by(size)[0], by(x => x.getBoundingClientRect().left)[0], by(x => -x.getBoundingClientRect().right)[0]].map(i))], wrong: i(L.find(x => x.dataset[a] && x.dataset[a] !== q.a)) } : null; }, [kind, id]);
-    const tap = async i => { await show(); return p.evaluate(i => { const L = document.querySelectorAll('.map [data-id],.map [data-o]'); L[i].dispatchEvent(new MouseEvent('click', { bubbles: true })); const d = document.querySelector('.dot'); return d.classList.contains('ok') ? 'juste' : d.classList.contains('no') ? 'faux' : 'rien'; }, i); };
+    const tap = async i => { await show(); await p.waitForFunction(i => document.querySelectorAll('.map [data-id],.map [data-o]').length > i, i); return p.evaluate(i => { const L = document.querySelectorAll('.map [data-id],.map [data-o]'); L[i].dispatchEvent(new MouseEvent('click', { bubbles: true })); const d = document.querySelector('.dot'); return d.classList.contains('ok') ? 'juste' : d.classList.contains('no') ? 'faux' : 'rien'; }, i); };
     const m = await show(); if (!m) { check(`${kind}, ${id} : l'endroit est sur la carte`, false); continue; }
     for (const i of m.good) check(`${kind}, ${id} : le plus petit morceau et les deux bords comptent`, await tap(i) === 'juste');
     check(`${kind}, ${id} : à côté est faux`, await tap(m.wrong) === 'faux'); }
