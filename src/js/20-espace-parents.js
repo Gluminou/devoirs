@@ -141,7 +141,7 @@ function progress(only,onlyLang){only=CATS[only]?only:null;onlyLang=langCat(only
  view().querySelectorAll('[data-errl]').forEach(b=>b.onclick=()=>{store.set('devoirs-local.errlang',b.dataset.errl);view().querySelectorAll('[data-errl]').forEach(x=>x.setAttribute('aria-pressed',x===b));view().querySelectorAll('[data-errw]').forEach(w=>w.hidden=w.dataset.errw!==b.dataset.errl)})}
 
 // 4.42: like maths, a kind of question shows once the Tests have opened it.
-function geoThemes(){const L=level('geo');return exercisePage('geo',[...new Set(geoAll().map(l=>l.kind))].filter(k=>kindLevels(k)[0]<=L).map(k=>({id:k,icon:GKIND[k][1],title:GKIND[k][0]+(isBonusKind(k)?' '+tt('(bonus)'):''),j:gStep(k),n:exLast('geo',k)+1,m:exMastered('geo',k,exLast('geo',k)),v:exOwn('geo',k),nw:L>0&&kindLevels(k)[0]===L})),'#geo/exercice/')}
+function geoThemes(){const L=level('geo');return exercisePage('geo',[...new Set(geoAll().map(l=>l.kind))].filter(k=>kindLevels(k)[0]<=L).map(k=>({id:k,icon:GKIND[k][1],title:GKIND[k][0]+(isBonusKind(k)?' '+tt('(bonus)'):''),j:gStep(k),n:exLast('geo',k)+1,m:exMastered('geo',k,exLast('geo',k)),v:exOwn('geo',k),nw:L>0&&kindLevels(k)[0]===L})).concat(voyOpen()?[{id:'voyage',icon:'🌍',title:tt('Le voyage autour du monde'),sub:tt('Pour le plaisir, sans note')}]:[]),'#geo/exercice/')} // CON-99: the trip, last
 
 /* ---------- parents: which voice reads each language on this device ---------- */
 const SAMPLE={'fr-FR':'Avec elle, dans la maison. Onze, douze, deux. Il va à la mer.','en-GB':'Look, they said you can come with us.','zh-CN':'你好，谢谢，再见。','zh-HK':'你好，多謝，再見。'};
