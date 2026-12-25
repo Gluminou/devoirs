@@ -17,7 +17,7 @@ function miniPic(cat){return `<span class="minipic">${miniArt(cat)}</span>`}
    art. A game's picture: the bubble of the word pictures for « Attrape les nombres », two memory cards (one face down,
    one showing the apple) for « Mémory des mots ». An emoji stays only for a game with no drawing yet. */
 // function declarations: the home page calls miniArt() before this file runs
-function MINI_IMG(f){return `<img src="art/lw/${f}.webp" alt="" draggable="false">`}
+function MINI_IMG(f){return `<img src="art/bord/lw/${f}.webp" alt="" draggable="false">`}
 function miniArt(cat){const m=MINI[cat];if(!m)return '🎮';
  if(m.id==='attrape')return `<span class="mart">${MINI_IMG('1fae7')}</span>`;
  if(m.id==='memory')return `<span class="mart mcards"><i class="mcb"></i><i class="mcf">${MINI_IMG('1f34e')}</i></span>`;

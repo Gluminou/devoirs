@@ -192,7 +192,10 @@ const TI_N=['maths','dictee','geo','science','lecture','histoire','orthographe',
 // loose bits (little notes, sparkles, drops) that made a ragged white outline at icon size; the stickers stay as they are.
 const ICOART={clock:'lw/23f0',dictee:'ui/ico-dictee',lecture:'theme/maths-2-lecture',maths:'stk/maths-11',geo:'stk/geo-0',science:'stk/science-2',histoire:'stk/lecture-1',orthographe:'stk/dictee-12',grammaire:'ui/ico-grammaire',
  exo:'item/dictee-e3',test:'theme/lecture-0-test',satchel:'lw/1f392',chest:'stk/lecture-16'};
-const icoArt=n=>newLook()&&ICOART[n]?`<image href="art/${ICOART[n]}.webp" x="-1" y="-1" width="50" height="50" preserveAspectRatio="xMidYMid meet"/>`:'';
+// ART-21 (Glums 25/12: the same white outline everywhere): an icon shows the picture whose outline is drawn in, art/bord
+// (tools/contour.py); art/theme, art/mon and art/pet have theirs. Elsewhere (class emi) the plain picture stays.
+const bord=f=>f.replace(/^(?=(stk|item|lw|ui)\/)/,'bord/'),bordPic=h=>h&&h.replace(/(src="art\/)(?=(stk|item|lw|ui)\/)/,'$1bord/');
+const icoArt=n=>newLook()&&ICOART[n]?`<image href="art/${bord(ICOART[n])}.webp" x="-1" y="-1" width="50" height="50" preserveAspectRatio="xMidYMid meet"/>`:'';
 function icoSrc(n){if(TI_N.includes(n)){const t=themeRef(),r=t&&TI[t.cat+':'+t.i];if(t&&newLook()){const g=NL.icon(t.cat+':'+t.i,n);if(g)return g}if(r&&r[n]&&!icoArt(n))return r[n]}return icoArt(n)||ICO[n]||''}
 const ico=(n,cls)=>ICO[n]||ICOART[n]?`<svg viewBox="0 0 48 48" class="ico${cls?' '+cls:''}" aria-hidden="true" overflow="visible">${icoSrc(n)}</svg>`:'';
 const I=(x,cls)=>{if(x==null)return '';const n=EMOI[x]||(ICO[x]?x:null);return n?ico(n,cls):x};
@@ -252,7 +255,7 @@ const leafPic=m=>newLook()&&m==='🍂'?'<img class="emi brown" src="art/lw/1f343
    Left as they are: an emoji with no drawing yet (tools/emojis-sans-dessin.json, checked by tools/check-emojis.mjs),
    the form fields and the lists of choices, which only hold text. */
 const EMOSKIP='script,style,textarea,input,select,option,title,[data-emoji]';
-function emoHTML(m,icon){const k=EMOI[m]||EMOI[emoKey(m)],l=svgPic(m)||leafPic(m);if(icon)return k?ico(k):l||artPic(m)||lwPic(m);
+function emoHTML(m,icon){const k=EMOI[m]||EMOI[emoKey(m)],l=svgPic(m)||leafPic(m);if(icon)return k?ico(k):l||bordPic(artPic(m)||lwPic(m));
  if(l)return l;const p=lwPic(m)||artPic(m);return p?p.replace('class="lwi ico"','class="emi"'):k?ico(k):null}
 function emoSVG(p,n){const m=n.nodeValue.trim();EMOANY.lastIndex=0;if(p.localName!=='text'||m.replace(EMOANY,'')||!newLook())return;
  const h=emoHTML(m,false),u=h&&(/src="([^"]+)"/.exec(h)||[])[1],s=!u&&h&&EMOSVG[emoKey(m)];if(!u&&!s)return;

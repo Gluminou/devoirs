@@ -674,9 +674,12 @@ body.sbx .ftip{bottom:calc(env(safe-area-inset-bottom) + 66px)}
 .ico{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.28em;flex:none;overflow:visible}
 /* Glums: every icon wears the white sticker outline of Mon album and Ma garde-robe (in em, so it follows the icon's size) */
 .ico{filter:drop-shadow(.035em 0 0 #fff) drop-shadow(-.035em 0 0 #fff) drop-shadow(0 .035em 0 #fff) drop-shadow(0 -.035em 0 #fff) drop-shadow(0 .05em .07em rgba(0,0,0,.3))}
-/* Glums 2026-12-22: one white outline everywhere, as thin as the bestiary monsters' (about 3.5 % of the picture). The
-   drawings that already have it (theme icons art/theme, monsters art/mon) get no second one, only the soft shadow. */
-.ico:has(image[href*="theme/"]),.ico:has(image[href*="mon/"]),.stk svg:has(image[href*="theme/"]),.stk svg:has(image[href*="mon/"]){filter:drop-shadow(0 .05em .07em rgba(0,0,0,.3))}
+/* Glums 2026-12-22 then 25/12 (ART-21): one white outline everywhere, as thin as the bestiary monsters'. It is drawn in the
+   pictures (art/bord by tools/contour.py, art/theme, art/mon, art/pet), which only get the soft shadow here: the outline
+   made of four shadows left dots around the small sparkles, and doubled the one a picture already had. It stays above
+   for the icons drawn in code (svg shapes). */
+.ico:has(image[href^="art/"]),img.ico[src^="art/"]{filter:drop-shadow(0 .05em .07em rgba(0,0,0,.3))}
+.stk svg:has(image[href^="art/"]),.dipni svg:has(image[href^="art/"]){filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
 .ic .ico{width:1em;height:1em;vertical-align:middle}
 /* ART-19: an emoji drawn outside the icons (questions, big pictures, small lines): the size of the emoji it replaces, no filter */
 .emi{display:inline-block;width:1.15em;height:1.15em;object-fit:contain;vertical-align:-.22em;flex:none}.emi.brown{filter:hue-rotate(-75deg) saturate(1.3)}
@@ -803,7 +806,7 @@ html.themed .top h1{text-shadow:0 2px 0 var(--bg),0 0 12px var(--bg)}
    over its silhouette, what her next victory brings an OPEN one (tap it to go and fight). Final drawing: end of the art overhaul. */
 .pick.next{opacity:1;cursor:pointer}
 .pick .pimg,.pick .tswbox,.ms .shadow{position:relative}
-.lk{position:absolute;left:50%;top:50%;width:28px;height:32px;margin:-16px 0 0 -14px;pointer-events:none;filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 0 2px #fff)}
+.lk{position:absolute;left:50%;top:50%;width:30px;height:34px;margin:-17px 0 0 -15px;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
 .lk svg{display:block;width:100%;height:100%;overflow:visible!important;filter:none!important;opacity:1!important}
 .ms .shadow .lk{width:26px;height:30px;margin:-15px 0 0 -13px}.mstrip.small .ms .shadow .lk{width:24px;height:27px;margin:-14px 0 0 -12px}
 img.zz{height:1.7em;width:auto;vertical-align:-.55em;margin-right:.15em}
@@ -1074,7 +1077,9 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 /* 4.105 (backlog JEU-04): grand boss of a class, diplomas, « Mes diplômes » */
 :root{--t-dipl:#A16207;--t-mini:#0E7490;--t-fx:#9D174D}
 /* JEU-67: Mes effets */
-.stk.fxk{display:flex;align-items:center;justify-content:center}.stk.fxk .fxico{transform:scale(1.4)}
+.stk.fxk{display:flex;align-items:center;justify-content:center}.stk.fxk .fxico{transform:scale(1.4)} /* ART-21: drawn in code and shown 1.4 times bigger: the same thin outline; the letters have their own */
+.stk.fxk svg{filter:drop-shadow(1.1px 0 0 #fff) drop-shadow(-1.1px 0 0 #fff) drop-shadow(0 1.1px 0 #fff) drop-shadow(0 -1.1px 0 #fff) drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.stk.fxk svg:has(>text:only-child){filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
 .fxpage .fxstage{position:relative;margin:4px auto 8px}.fxpage .fxdummy{width:min(28vw,150px)}.fxpage .fxdummy svg{width:100%;height:auto}
 .fxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:10px}
 .fxcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px;border:2px solid var(--line);border-radius:20px;background:var(--paper);font:inherit;text-align:center}
@@ -1095,14 +1100,14 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .dipl{--dg:#C9A227;background:#FFF8E6;color:#3B2A14;border:4px solid var(--dg);border-radius:18px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);width:min(560px,100%);margin:0 auto;position:relative;text-align:center;font-family:var(--read)}
 .dipl.grand{--dg:#E0A800;background:radial-gradient(circle at 50% 30%,#FFFBEA,#FFF1C2)}
 .dipin{border:2px dashed var(--dg);border-radius:12px;padding:16px 14px 14px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.dipico{font-size:34px;line-height:1}.dipart{display:grid;place-items:center;width:58px;height:58px}.dipart img,.dipart svg{width:100%;height:100%;object-fit:contain;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.dipico{font-size:34px;line-height:1}.dipart{display:grid;place-items:center;width:58px;height:58px}.dipart img,.dipart svg{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
 .diptitle{font-family:var(--display);font-weight:600;font-size:clamp(30px,7vw,46px);color:#8A5A00;letter-spacing:.02em}
 .dipto{font-size:16px;opacity:.8}.dipname{font-family:var(--display);font-weight:600;font-size:clamp(26px,6vw,38px);color:#6B21A8;overflow-wrap:anywhere}
 .dipme{width:min(150px,36vw);height:min(170px,40vw);margin:4px 0}.dipme svg{width:100%;height:100%}
 .dipwhat{font-size:clamp(17px,4vw,22px);font-weight:700;max-width:30ch}
 .dipfoot{display:flex;justify-content:space-between;align-items:flex-end;width:100%;margin-top:10px;gap:8px;font-size:15px}
 .dipsign{display:flex;align-items:center;gap:6px;font-style:italic}.dipsign img{width:44px;height:auto}
-.dipseal{position:absolute;right:-14px;top:-14px;width:64px;height:64px;display:grid;place-items:center}.dipseal img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 2px 3px rgba(0,0,0,.3));transform:rotate(12deg)}
+.dipseal{position:absolute;right:-14px;top:-14px;width:64px;height:64px;display:grid;place-items:center}.dipseal img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));transform:rotate(12deg)}
 .dipshow{padding:16px}.dipstage{position:relative;z-index:1;width:min(540px,96vw);padding:14px;max-height:72vh;overflow:auto;animation:dip-in .8s cubic-bezier(.3,1.4,.5,1) .3s both}
 .dipshow .rbtns{position:relative;z-index:1}
 @keyframes dip-in{from{transform:translateY(40px) scale(.5) rotate(-8deg);opacity:0}}
@@ -1115,7 +1120,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .dipni{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:14px;background:var(--dc,var(--accent));font-size:28px}.dipni svg{width:40px;height:40px;overflow:visible;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 2px 3px rgba(0,0,0,.3))}.dipn>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.dipn small{color:var(--muted);font-weight:700}
 .dipbar{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}.dipbar i{display:block;height:100%;border-radius:99px;background:var(--dc,var(--accent))}
 .dipnone{display:flex;align-items:center;gap:12px;justify-content:center;margin:8px 0 14px}.dipnone img{width:clamp(70px,16vw,100px);height:auto;flex:none}.dipnone p{margin:0;font-family:var(--display);font-weight:600;font-size:clamp(18px,4vw,22px);max-width:26ch}
-.dipth{display:grid;place-items:center;width:100%;height:100%;border-radius:10px;background:#FFF8E6;border:3px solid #C9A227;box-shadow:0 2px 3px rgba(0,0,0,.3)}.dipth svg{width:72%;height:72%;overflow:visible}.dipth.grand{background:none;border:0;box-shadow:none}.dipth.grand img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 2px 3px rgba(0,0,0,.3))}.dipnl{font-family:var(--display);font-weight:600;color:var(--accent);white-space:nowrap}
+.dipth{display:grid;place-items:center;width:100%;height:100%;border-radius:10px;background:#FFF8E6;border:3px solid #C9A227;box-shadow:0 2px 3px rgba(0,0,0,.3)}.dipth svg{width:72%;height:72%;overflow:visible}.dipth.grand{background:none;border:0;box-shadow:none}.dipth.grand img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}.dipnl{font-family:var(--display);font-weight:600;color:var(--accent);white-space:nowrap}
 #dprint{display:none}
 @media print{body.printing>*:not(#dprint){display:none!important}body.printing #dprint{display:block}body.printing{background:#fff!important;padding:0!important}#dprint .dipl{box-shadow:none;width:100%;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}#dprint .dipme{width:220px;height:250px}#dprint .dipseal{right:10px;top:10px}}
 
@@ -1227,7 +1232,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .minicard small{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-weight:700;font-size:14px;opacity:.95}
 .minicard .mcat,.minicard .mrec{display:inline-flex;align-items:center;gap:4px}.minicard .mcat .ico{width:22px;height:22px}.minicard .mrec .mstar{width:20px;height:20px}
 .minicard.locked{background:color-mix(in srgb,var(--mc,var(--t-mini)) 35%,#9CA3AF);cursor:default}.minicard.locked .mlock{height:96px;width:auto;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
-.mart{position:relative;display:grid;place-items:center;width:110px;height:110px}.mart img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+.mart{position:relative;display:grid;place-items:center;width:110px;height:110px}.mart img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
 .mcards i{position:absolute;width:58%;height:78%;border-radius:12px;border:3px solid #fff;box-shadow:0 3px 6px rgba(0,0,0,.25);display:grid;place-items:center}
 .mcards .mcb{left:6%;top:12%;transform:rotate(-10deg);background:repeating-linear-gradient(45deg,var(--t-lecture),var(--t-lecture) 6px,color-mix(in srgb,var(--t-lecture) 75%,#fff) 6px 12px)}
 .mcards .mcf{right:6%;top:6%;transform:rotate(8deg);background:#FFFDF6}.mcards .mcf img{width:80%;height:80%;filter:none}
@@ -3815,7 +3820,10 @@ const TI_N=['maths','dictee','geo','science','lecture','histoire','orthographe',
 // loose bits (little notes, sparkles, drops) that made a ragged white outline at icon size; the stickers stay as they are.
 const ICOART={clock:'lw/23f0',dictee:'ui/ico-dictee',lecture:'theme/maths-2-lecture',maths:'stk/maths-11',geo:'stk/geo-0',science:'stk/science-2',histoire:'stk/lecture-1',orthographe:'stk/dictee-12',grammaire:'ui/ico-grammaire',
  exo:'item/dictee-e3',test:'theme/lecture-0-test',satchel:'lw/1f392',chest:'stk/lecture-16'};
-const icoArt=n=>newLook()&&ICOART[n]?`<image href="art/${ICOART[n]}.webp" x="-1" y="-1" width="50" height="50" preserveAspectRatio="xMidYMid meet"/>`:'';
+// ART-21 (Glums 25/12: the same white outline everywhere): an icon shows the picture whose outline is drawn in, art/bord
+// (tools/contour.py); art/theme, art/mon and art/pet have theirs. Elsewhere (class emi) the plain picture stays.
+const bord=f=>f.replace(/^(?=(stk|item|lw|ui)\/)/,'bord/'),bordPic=h=>h&&h.replace(/(src="art\/)(?=(stk|item|lw|ui)\/)/,'$1bord/');
+const icoArt=n=>newLook()&&ICOART[n]?`<image href="art/${bord(ICOART[n])}.webp" x="-1" y="-1" width="50" height="50" preserveAspectRatio="xMidYMid meet"/>`:'';
 function icoSrc(n){if(TI_N.includes(n)){const t=themeRef(),r=t&&TI[t.cat+':'+t.i];if(t&&newLook()){const g=NL.icon(t.cat+':'+t.i,n);if(g)return g}if(r&&r[n]&&!icoArt(n))return r[n]}return icoArt(n)||ICO[n]||''}
 const ico=(n,cls)=>ICO[n]||ICOART[n]?`<svg viewBox="0 0 48 48" class="ico${cls?' '+cls:''}" aria-hidden="true" overflow="visible">${icoSrc(n)}</svg>`:'';
 const I=(x,cls)=>{if(x==null)return '';const n=EMOI[x]||(ICO[x]?x:null);return n?ico(n,cls):x};
@@ -3875,7 +3883,7 @@ const leafPic=m=>newLook()&&m==='🍂'?'<img class="emi brown" src="art/lw/1f343
    Left as they are: an emoji with no drawing yet (tools/emojis-sans-dessin.json, checked by tools/check-emojis.mjs),
    the form fields and the lists of choices, which only hold text. */
 const EMOSKIP='script,style,textarea,input,select,option,title,[data-emoji]';
-function emoHTML(m,icon){const k=EMOI[m]||EMOI[emoKey(m)],l=svgPic(m)||leafPic(m);if(icon)return k?ico(k):l||artPic(m)||lwPic(m);
+function emoHTML(m,icon){const k=EMOI[m]||EMOI[emoKey(m)],l=svgPic(m)||leafPic(m);if(icon)return k?ico(k):l||bordPic(artPic(m)||lwPic(m));
  if(l)return l;const p=lwPic(m)||artPic(m);return p?p.replace('class="lwi ico"','class="emi"'):k?ico(k):null}
 function emoSVG(p,n){const m=n.nodeValue.trim();EMOANY.lastIndex=0;if(p.localName!=='text'||m.replace(EMOANY,'')||!newLook())return;
  const h=emoHTML(m,false),u=h&&(/src="([^"]+)"/.exec(h)||[])[1],s=!u&&h&&EMOSVG[emoKey(m)];if(!u&&!s)return;
@@ -5865,7 +5873,7 @@ function statRow(icon,title,sub,s){const r=rate(s.last);
 // each strip opens on the next monster to beat
 // 4.40 padlocks over what is still to win (Glums): closed = not yet, open = her next victory brings it. Temporary drawing in
 // the app's style (plum outline, flat fills); the final art is queued at the end of the art overhaul.
-function lockSVG(open){if(newLook())return `<svg viewBox="0 0 40 46" aria-hidden="true"><image href="${NL.ui(open?'lock-open':'lock-closed')}" x="0" y="0" width="40" height="46" preserveAspectRatio="xMidYMax meet"/></svg>`;
+function lockSVG(open){if(newLook())return `<svg viewBox="0 0 40 46" aria-hidden="true"><image href="${NL.ui(open?'lock-open':'lock-closed').replace('art/ui/','art/bord/ui/')}" x="0" y="0" width="40" height="46" preserveAspectRatio="xMidYMax meet"/></svg>`;
  const O='#2B1E3F';return `<svg viewBox="0 0 40 46" aria-hidden="true">${open
  ?`<path d="M28 23V12a8 8 0 0 0-16 0V9" transform="rotate(-24 28 23) translate(0 -3)" fill="none" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M28 23V12a8 8 0 0 0-16 0V9" transform="rotate(-24 28 23) translate(0 -3)" fill="none" stroke="#C9CFDD" stroke-width="3" stroke-linecap="round"/>`
  :`<path d="M12 23V14a8 8 0 0 1 16 0V23" fill="none" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M12 23V14a8 8 0 0 1 16 0V23" fill="none" stroke="#A9B1C6" stroke-width="3" stroke-linecap="round"/>`}
@@ -6295,7 +6303,7 @@ window.addEventListener('resize',()=>{if(!['#perso','#familiers','#themes','#gar
 // A picture of one thing, cropped to its drawing (things are drawn where they sit on her body).
 // Glums 03:44: the wardrobe shows the item on its own (the 4.32 crops of her wearing it confused Chloé), so the drawings stay
 // the items drawn alone by AI (NL.wear, art/item), else the code drawings.
-function wearPicture(x,locked){const nw=newLook()&&NL.wear&&NL.wear(x.c,x.s,x.j,avatar().body);if(nw)return `<svg viewBox="0 0 100 100" class="itm" aria-hidden="true">${nw}</svg>`;
+function wearPicture(x,locked){const nw=newLook()&&NL.wear&&NL.wear(x.c,x.s,x.j,avatar().body,locked);if(nw)return `<svg viewBox="0 0 100 100" class="itm" aria-hidden="true">${nw}</svg>`;
  const a=avatar(),d=x.s==='robe'?robeSVG(ROBES[x.c][x.j][1]):x.s==='shoes'?shoeSVG(SHOES[x.c][x.j][1],a.skin):eqd(x.c,x.j,2);
  return `<svg viewBox="0 0 120 160" class="itm fitbox" aria-hidden="true"><g class="fit">${d}</g></svg>`}
 function fitBoxes(root){root.querySelectorAll('svg.fitbox').forEach(sv=>{try{const b=sv.querySelector('g.fit').getBBox(),m=Math.max(b.width,b.height)*.12+2,w=Math.max(b.width,b.height)+2*m;
@@ -7344,7 +7352,7 @@ function dipDate(d){try{return new Date(d+'T12:00:00').toLocaleDateString(UI_LOC
 /* JEU-15 (Glums 2026-12-22: the diplomas page and its icons out of the art direction): drawings already in the app, no
    new art. The subject's drawn icon (ico) instead of its emoji, the medal of the word pictures for a grand diploma, the
    gold star coin as the seal; on the home tile a small diploma (cream, gold edge) carries the subject's icon. */
-function dipArt(f){return `<img src="art/lw/${f}.webp" alt="" draggable="false">`}
+function dipArt(f){return `<img src="art/bord/lw/${f}.webp" alt="" draggable="false">`}
 function dipIcon(cat,grand){return grand?`<span class="dipart">${dipArt('1f3c5')}</span>`:`<span class="dipart">${ico(cat)||(SECTIONS[cat]||['📜'])[0]}</span>`}
 function dipThumb(x){return x.grand?`<span class="dipth grand">${dipArt('1f3c5')}</span>`:`<span class="dipth">${ico(x.cat)}</span>`}
 function diplomaCard(id,date){const {cat,lang,k,grand}=dipParse(id),who=heroName()||childName()||'';
@@ -7409,7 +7417,7 @@ function miniPic(cat){return `<span class="minipic">${miniArt(cat)}</span>`}
    art. A game's picture: the bubble of the word pictures for « Attrape les nombres », two memory cards (one face down,
    one showing the apple) for « Mémory des mots ». An emoji stays only for a game with no drawing yet. */
 // function declarations: the home page calls miniArt() before this file runs
-function MINI_IMG(f){return `<img src="art/lw/${f}.webp" alt="" draggable="false">`}
+function MINI_IMG(f){return `<img src="art/bord/lw/${f}.webp" alt="" draggable="false">`}
 function miniArt(cat){const m=MINI[cat];if(!m)return '🎮';
  if(m.id==='attrape')return `<span class="mart">${MINI_IMG('1fae7')}</span>`;
  if(m.id==='memory')return `<span class="mart mcards"><i class="mcb"></i><i class="mcf">${MINI_IMG('1f34e')}</i></span>`;
@@ -8255,7 +8263,7 @@ function petFeteDrawn(c,i,stage){return !!petFeteTab()[c+'-'+i+'-'+(stage>1?2:1)
 function petFeteOn(c,i,stage){return petFeteHas(c,i)&&!petFeteList('petfeteoff').includes(petFeteKey(c,i))&&petFeteDrawn(c,i,stage)}
 // the same box as NL.pet (x -25, y -47, 50 x 48, xMidYMax), the festive picture overflowing it where its accessory goes
 function petFeteImg(c,i,stage){const st=stage>1?2:1,t=petFeteTab()[c+'-'+i+'-'+st];if(!t)return null;const [w,h,dx,dy,W,H]=t,k=Math.min(50/w,48/h),x0=-25+(50-w*k)/2,y0=1-h*k;
- return `<image href="art/pet/fete/${c}-${i}-${st}.webp?v=1" x="${(x0-dx*k).toFixed(2)}" y="${(y0-dy*k).toFixed(2)}" width="${(W*k).toFixed(2)}" height="${(H*k).toFixed(2)}" preserveAspectRatio="none"/>`}
+ return `<image href="art/pet/fete/${c}-${i}-${st}.webp?v=2" x="${(x0-dx*k).toFixed(2)}" y="${(y0-dy*k).toFixed(2)}" width="${(W*k).toFixed(2)}" height="${(H*k).toFixed(2)}" preserveAspectRatio="none"/>`}
 // a medal has just been won (missionMark): which familiar gets its festive outfit
 function petFeteGive(){const cur=myPet(),all=[cur,...myPets()].filter(Boolean),p=all.find(x=>!petFeteHas(x.cat,x.i)&&petFeteDrawn(x.cat,x.i,1));if(!p)return null;
  const k=petFeteKey(p.cat,p.i);store.set('devoirs.petfete',[...petFeteList('petfete'),k]);store.set('devoirs.petfetenew',k);track('fete_familier',{c:p.cat,i:p.i});return p}
