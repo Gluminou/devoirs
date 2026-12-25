@@ -81,7 +81,7 @@ function miniEnd(id,score,again,line,won){const best=miniBest(id),rec=score>best
 // not started; the button sits above the game, which stays dimmed and untouchable until then.
 function miniGo(start){const g=view().querySelector('.minigame');if(!g)return start();g.classList.add('mwait');
  const b=document.createElement('button');b.className='btn main big mgo';b.textContent=tt('Jouer !');
- b.onclick=()=>{b.remove();g.classList.remove('mwait');const nt=document.querySelector('#ftip.gnote');if(nt)nt.remove();sfx('tick');start()};const at=g.querySelector('.mclockw');g.insertBefore(b,at||null)}
+ b.onclick=()=>{b.remove();g.classList.remove('mwait');clearTimeout(miniWhyT);miniRuleBack();sfx('tick');start()};const at=g.querySelector('.mclockw');g.insertBefore(b,at||null)}
 function miniClock(sec,done){const bar=$('mclock');const t0=Date.now();let stop=false;
  const tick=()=>{if(stop||!bar||!bar.isConnected)return;const left=Math.max(0,sec-(Date.now()-t0)/1000);bar.style.width=(100*left/sec)+'%';if(left<=0){stop=true;return done()}requestAnimationFrame(tick)};
  requestAnimationFrame(tick);return()=>{stop=true}}
@@ -169,7 +169,13 @@ function miniNextAt(cat){const L=ladderOf(cat),w=wins(cat);for(let v=w;v<L.lengt
 // the row of levels on a game's screen: the ones she may play, the next ones locked
 function miniLevels(id){const t=miniTop(id),cur=miniLv(id);
  return `<div class="mlv" role="group" aria-label="${esc(tt('Niveau'))}">${Array.from({length:11},(_,l)=>`<button class="mlvb${l===cur?' on':''}" data-lv="${l}" ${l<=t?'':'aria-disabled="true" data-shut="1"'} aria-pressed="${l===cur}">${l<=t?l:'<img class="mlock" src="art/ui/lock-closed.webp" alt="" draggable="false">'}</button>`).join('')}</div>`}
-function miniLevelsWire(id,again){view().querySelectorAll('.mlvb[data-lv]').forEach(b=>b.onclick=()=>{if(b.dataset.shut){sfx('pop');gribNote(miniWhy(id,+b.dataset.lv));track('mini_ferme',{g:id,v:+b.dataset.lv});return}miniPick[id]=+b.dataset.lv;sfx('tick');again()})}
+function miniLevelsWire(id,again){view().querySelectorAll('.mlvb[data-lv]').forEach(b=>b.onclick=()=>{if(b.dataset.shut){sfx('pop');miniSayWhy(miniWhy(id,+b.dataset.lv));track('mini_ferme',{g:id,v:+b.dataset.lv});return}miniPick[id]=+b.dataset.lv;sfx('tick');again()})}
+// JEU-96: the reason takes the place of the rule, in the bubble of the Gribouille already on the screen (one Gribouille
+// per screen, DA), for a few seconds; the rule comes back by itself, or at « Jouer ! »
+let miniWhyT=0;
+function miniSayWhy(text){const r=view().querySelector('.minirule');if(!r)return;if(r.dataset.rule==null)r.dataset.rule=r.textContent;r.textContent=text;r.classList.add('mwhy');
+ clearTimeout(miniWhyT);miniWhyT=setTimeout(miniRuleBack,6000)}
+function miniRuleBack(){const r=view().querySelector('.minirule.mwhy');if(r){r.textContent=r.dataset.rule;r.classList.remove('mwhy')}}
 // JEU-96 (25/12): a closed level says why when touched: more victories in the subject (the ladder's tranches of
 // MINI_CAPS), or a round to win at the level before (and what that round asks), one level after the other
 function miniWhy(id,l){const cat=miniCat(id),open=miniOpen(id),G=MINI_GOAL[id];

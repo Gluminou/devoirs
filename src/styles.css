@@ -1212,6 +1212,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .minigame{display:flex;flex-direction:column;gap:10px;align-items:stretch}
 .minihead{display:flex;align-items:center;justify-content:center;gap:10px}.mguide{width:clamp(56px,12vw,84px);height:auto;flex:none;animation:pop .5s ease-out}
 .minirule{margin:0;text-align:left;font-family:var(--display);font-size:clamp(20px,5vw,28px);font-weight:700}
+.minirule.mwhy{font-family:var(--body);font-size:clamp(15px,3.6vw,19px);line-height:1.3;max-width:460px} /* JEU-96 */
 .mclockw{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.mclockw i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#34D399,#F5C542);border-radius:99px}
 .mscore{display:flex;align-items:center;justify-content:center;gap:6px;font-family:var(--display);font-size:26px}.mstar{width:30px;height:30px;object-fit:contain}
 .catchbox{position:relative;height:min(62vh,560px);border-radius:24px;background:radial-gradient(60px 26px at 18% 22%,#fff 98%,transparent),radial-gradient(44px 22px at 26% 18%,#fff 98%,transparent),radial-gradient(70px 28px at 78% 40%,#fff 98%,transparent),radial-gradient(48px 22px at 70% 36%,#fff 98%,transparent),radial-gradient(56px 24px at 40% 70%,#fffc 98%,transparent),linear-gradient(#BFDBFE,#EFF6FF);overflow:hidden;touch-action:manipulation}

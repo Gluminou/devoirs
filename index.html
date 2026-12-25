@@ -1227,6 +1227,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .minigame{display:flex;flex-direction:column;gap:10px;align-items:stretch}
 .minihead{display:flex;align-items:center;justify-content:center;gap:10px}.mguide{width:clamp(56px,12vw,84px);height:auto;flex:none;animation:pop .5s ease-out}
 .minirule{margin:0;text-align:left;font-family:var(--display);font-size:clamp(20px,5vw,28px);font-weight:700}
+.minirule.mwhy{font-family:var(--body);font-size:clamp(15px,3.6vw,19px);line-height:1.3;max-width:460px} /* JEU-96 */
 .mclockw{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.mclockw i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#34D399,#F5C542);border-radius:99px}
 .mscore{display:flex;align-items:center;justify-content:center;gap:6px;font-family:var(--display);font-size:26px}.mstar{width:30px;height:30px;object-fit:contain}
 .catchbox{position:relative;height:min(62vh,560px);border-radius:24px;background:radial-gradient(60px 26px at 18% 22%,#fff 98%,transparent),radial-gradient(44px 22px at 26% 18%,#fff 98%,transparent),radial-gradient(70px 28px at 78% 40%,#fff 98%,transparent),radial-gradient(48px 22px at 70% 36%,#fff 98%,transparent),radial-gradient(56px 24px at 40% 70%,#fffc 98%,transparent),linear-gradient(#BFDBFE,#EFF6FF);overflow:hidden;touch-action:manipulation}
@@ -7424,7 +7425,7 @@ function miniEnd(id,score,again,line,won){const best=miniBest(id),rec=score>best
 // not started; the button sits above the game, which stays dimmed and untouchable until then.
 function miniGo(start){const g=view().querySelector('.minigame');if(!g)return start();g.classList.add('mwait');
  const b=document.createElement('button');b.className='btn main big mgo';b.textContent=tt('Jouer !');
- b.onclick=()=>{b.remove();g.classList.remove('mwait');const nt=document.querySelector('#ftip.gnote');if(nt)nt.remove();sfx('tick');start()};const at=g.querySelector('.mclockw');g.insertBefore(b,at||null)}
+ b.onclick=()=>{b.remove();g.classList.remove('mwait');clearTimeout(miniWhyT);miniRuleBack();sfx('tick');start()};const at=g.querySelector('.mclockw');g.insertBefore(b,at||null)}
 function miniClock(sec,done){const bar=$('mclock');const t0=Date.now();let stop=false;
  const tick=()=>{if(stop||!bar||!bar.isConnected)return;const left=Math.max(0,sec-(Date.now()-t0)/1000);bar.style.width=(100*left/sec)+'%';if(left<=0){stop=true;return done()}requestAnimationFrame(tick)};
  requestAnimationFrame(tick);return()=>{stop=true}}
@@ -7512,7 +7513,13 @@ function miniNextAt(cat){const L=ladderOf(cat),w=wins(cat);for(let v=w;v<L.lengt
 // the row of levels on a game's screen: the ones she may play, the next ones locked
 function miniLevels(id){const t=miniTop(id),cur=miniLv(id);
  return `<div class="mlv" role="group" aria-label="${esc(tt('Niveau'))}">${Array.from({length:11},(_,l)=>`<button class="mlvb${l===cur?' on':''}" data-lv="${l}" ${l<=t?'':'aria-disabled="true" data-shut="1"'} aria-pressed="${l===cur}">${l<=t?l:'<img class="mlock" src="art/ui/lock-closed.webp" alt="" draggable="false">'}</button>`).join('')}</div>`}
-function miniLevelsWire(id,again){view().querySelectorAll('.mlvb[data-lv]').forEach(b=>b.onclick=()=>{if(b.dataset.shut){sfx('pop');gribNote(miniWhy(id,+b.dataset.lv));track('mini_ferme',{g:id,v:+b.dataset.lv});return}miniPick[id]=+b.dataset.lv;sfx('tick');again()})}
+function miniLevelsWire(id,again){view().querySelectorAll('.mlvb[data-lv]').forEach(b=>b.onclick=()=>{if(b.dataset.shut){sfx('pop');miniSayWhy(miniWhy(id,+b.dataset.lv));track('mini_ferme',{g:id,v:+b.dataset.lv});return}miniPick[id]=+b.dataset.lv;sfx('tick');again()})}
+// JEU-96: the reason takes the place of the rule, in the bubble of the Gribouille already on the screen (one Gribouille
+// per screen, DA), for a few seconds; the rule comes back by itself, or at « Jouer ! »
+let miniWhyT=0;
+function miniSayWhy(text){const r=view().querySelector('.minirule');if(!r)return;if(r.dataset.rule==null)r.dataset.rule=r.textContent;r.textContent=text;r.classList.add('mwhy');
+ clearTimeout(miniWhyT);miniWhyT=setTimeout(miniRuleBack,6000)}
+function miniRuleBack(){const r=view().querySelector('.minirule.mwhy');if(r){r.textContent=r.dataset.rule;r.classList.remove('mwhy')}}
 // JEU-96 (25/12): a closed level says why when touched: more victories in the subject (the ladder's tranches of
 // MINI_CAPS), or a round to win at the level before (and what that round asks), one level after the other
 function miniWhy(id,l){const cat=miniCat(id),open=miniOpen(id),G=MINI_GOAL[id];
@@ -8178,7 +8185,7 @@ function learnedFact(cat,lang,L){try{if(!QCM_CATS.includes(cat))return '';
  return t+' '+a.charAt(0).toUpperCase()+a.slice(1)+(/[.!?。！？]$/.test(a)?'':UIL==='zh'?'。':'.')}catch(e){}return ''}
 function learnedText(cat,lang,L){const name=monsterName(L,cat,lang),what=learnedAt(cat,lang,L);if(what)return tt('Avec {name}, tu as appris : {what}.',{name,what});
  const fact=learnedFact(cat,lang,L);return fact?tt('{name} t’a appris ça : {fact}',{name,fact}):tt('Contre {name}, tu as revu tout ce que tu savais déjà. Bravo !',{name})}
-// the bubble of Gribouille, written only, near the bottom of the screen; one at a time, gone with the page (also JEU-96)
+// the bubble of Gribouille, written only, near the bottom of the screen; one at a time, gone with the page (also JEU-93); only on screens without a Gribouille of their own (DA: one per screen)
 function gribNote(text,link){const old=$('ftip');if(old)old.remove();const tip=document.createElement('div');tip.className='ftip gnote';tip.id='ftip';
  tip.innerHTML=guideHTML(text,'cheer')+(link?`<div class="row gnlink"><button class="btn main" data-go="${esc(link.go)}">${esc(link.label)}</button></div>`:'')+`<button class="ftipx" aria-label="${tt('Fermer')}">✕</button>`;document.body.appendChild(tip);
  const off=()=>{tip.remove();window.removeEventListener('hashchange',off)};tip.querySelector('.ftipx').onclick=off;window.addEventListener('hashchange',off);
