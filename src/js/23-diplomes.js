@@ -31,7 +31,7 @@ function dipDate(d){try{return new Date(d+'T12:00:00').toLocaleDateString(UI_LOC
 /* JEU-15 (Glums 2026-12-22: the diplomas page and its icons out of the art direction): drawings already in the app, no
    new art. The subject's drawn icon (ico) instead of its emoji, the medal of the word pictures for a grand diploma, the
    gold star coin as the seal; on the home tile a small diploma (cream, gold edge) carries the subject's icon. */
-function dipArt(f){return `<img src="art/lw/${f}.webp" alt="" draggable="false">`}
+function dipArt(f){return `<img src="art/bord/lw/${f}.webp" alt="" draggable="false">`}
 function dipIcon(cat,grand){return grand?`<span class="dipart">${dipArt('1f3c5')}</span>`:`<span class="dipart">${ico(cat)||(SECTIONS[cat]||['📜'])[0]}</span>`}
 function dipThumb(x){return x.grand?`<span class="dipth grand">${dipArt('1f3c5')}</span>`:`<span class="dipth">${ico(x.cat)}</span>`}
 function diplomaCard(id,date){const {cat,lang,k,grand}=dipParse(id),who=heroName()||childName()||'';

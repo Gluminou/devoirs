@@ -17,7 +17,7 @@ function miniPic(cat){return `<span class="minipic">${miniArt(cat)}</span>`}
    art. A game's picture: the bubble of the word pictures for « Attrape les nombres », two memory cards (one face down,
    one showing the apple) for « Mémory des mots ». An emoji stays only for a game with no drawing yet. */
 // function declarations: the home page calls miniArt() before this file runs
-function MINI_IMG(f){return `<img src="art/lw/${f}.webp" alt="" draggable="false">`}
+function MINI_IMG(f){return `<img src="art/bord/lw/${f}.webp" alt="" draggable="false">`}
 function miniArt(cat){const m=MINI[cat];if(!m)return '🎮';
  if(m.id==='attrape')return `<span class="mart">${MINI_IMG('1fae7')}</span>`;
  if(m.id==='memory')return `<span class="mart mcards"><i class="mcb"></i><i class="mcf">${MINI_IMG('1f34e')}</i></span>`;
@@ -82,8 +82,9 @@ function miniEnd(id,score,again,line,won){const best=miniBest(id),rec=score>best
 function miniGo(start){const g=view().querySelector('.minigame');if(!g)return start();g.classList.add('mwait');
  const b=document.createElement('button');b.className='btn main big mgo';b.textContent=tt('Jouer !');
  b.onclick=()=>{b.remove();g.classList.remove('mwait');clearTimeout(miniWhyT);miniRuleBack();sfx('tick');start()};const at=g.querySelector('.mclockw');g.insertBefore(b,at||null)}
-function miniClock(sec,done){const bar=$('mclock');const t0=Date.now();let stop=false;
- const tick=()=>{if(stop||!bar||!bar.isConnected)return;const left=Math.max(0,sec-(Date.now()-t0)/1000);bar.style.width=(100*left/sec)+'%';if(left<=0){stop=true;return done()}requestAnimationFrame(tick)};
+function miniClock(sec,done){const bar=$('mclock');let t0=Date.now(),seen=t0,stop=false;
+ const tick=()=>{if(stop||!bar||!bar.isConnected)return;const now=Date.now();if(phoneTurned())t0+=now-seen;seen=now; // JEU-97: the clock waits while the phone is on its side
+  const left=Math.max(0,sec-(Date.now()-t0)/1000);bar.style.width=(100*left/sec)+'%';if(left<=0){stop=true;return done()}requestAnimationFrame(tick)};
  requestAnimationFrame(tick);return()=>{stop=true}}
 
 /* SON-13 (Glums 22/12: « Attrape les nombres » spoke with the iPad's voice): a rule holds a number that changes (up to

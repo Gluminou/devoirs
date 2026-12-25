@@ -196,7 +196,10 @@ const ICOART={clock:'lw/23f0',dictee:'ui/ico-dictee',lecture:'theme/maths-2-lect
  // ART-23 (25/12): the icons that already have a drawing in the app use it (the word drawings of Lecture, art/lw)
  flash:'lw/270f',outfit:'lw/1f457',speaker:'ui/e-1f50a',rocket:'lw/1f680',star:'lw/2b50',paw:'lw/1f43e',ruler:'lw/1f4cf',hop:'lw/1f998',
  apple:'lw/1f34e',bricks:'lw/1f9f1',bus:'lw/1f68c',map:'lw/1f5fa',ocean:'lw/1f30a',flag:'lw/1f6a9',bug:'lw/1f41b',ice:'lw/1f9ca'};
-const icoArt=n=>newLook()&&ICOART[n]?`<image href="art/${ICOART[n]}.webp" x="-1" y="-1" width="50" height="50" preserveAspectRatio="xMidYMid meet"/>`:'';
+// ART-21 (Glums 25/12: the same white outline everywhere): an icon shows the picture whose outline is drawn in, art/bord
+// (tools/contour.py); art/theme, art/mon and art/pet have theirs. Elsewhere (class emi) the plain picture stays.
+const bord=f=>f.replace(/^(?=(stk|item|lw|ui)\/)/,'bord/'),bordPic=h=>h&&h.replace(/(src="art\/)(?=(stk|item|lw|ui)\/)/,'$1bord/');
+const icoArt=n=>newLook()&&ICOART[n]?`<image href="art/${bord(ICOART[n])}.webp" x="-1" y="-1" width="50" height="50" preserveAspectRatio="xMidYMid meet"/>`:'';
 function icoSrc(n){if(TI_N.includes(n)){const t=themeRef(),r=t&&TI[t.cat+':'+t.i];if(t&&newLook()){const g=NL.icon(t.cat+':'+t.i,n);if(g)return g}if(r&&r[n]&&!icoArt(n))return r[n]}return icoArt(n)||ICO[n]||''}
 const ico=(n,cls)=>ICO[n]||ICOART[n]?`<svg viewBox="0 0 48 48" class="ico${cls?' '+cls:''}" aria-hidden="true" overflow="visible">${icoSrc(n)}</svg>`:'';
 const I=(x,cls)=>{if(x==null)return '';const n=EMOI[x]||(ICO[x]?x:null);return n?ico(n,cls):x};
@@ -256,7 +259,7 @@ const leafPic=m=>newLook()&&m==='🍂'?'<img class="emi brown" src="art/lw/1f343
    Left as they are: an emoji with no drawing yet (tools/emojis-sans-dessin.json, checked by tools/check-emojis.mjs),
    the form fields and the lists of choices, which only hold text. */
 const EMOSKIP='script,style,textarea,input,select,option,title,[data-emoji]';
-function emoHTML(m,icon){const k=EMOI[m]||EMOI[emoKey(m)],l=svgPic(m)||leafPic(m);if(icon)return k?ico(k):l||artPic(m)||lwPic(m);
+function emoHTML(m,icon){const k=EMOI[m]||EMOI[emoKey(m)],l=svgPic(m)||leafPic(m);if(icon)return k?ico(k):l||bordPic(artPic(m)||lwPic(m));
  if(l)return l;const p=lwPic(m)||artPic(m);return p?p.replace('class="lwi ico"','class="emi"'):k?ico(k):null}
 function emoSVG(p,n){const m=n.nodeValue.trim();EMOANY.lastIndex=0;if(p.localName!=='text'||m.replace(EMOANY,'')||!newLook())return;
  const h=emoHTML(m,false),u=h&&(/src="([^"]+)"/.exec(h)||[])[1],s=!u&&h&&EMOSVG[emoKey(m)];if(!u&&!s)return;

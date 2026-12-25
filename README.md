@@ -161,6 +161,10 @@ node tools/release.mjs patch "What changed, in plain words"
 
 `patch` for a fix, `minor` for something new on screen, `major` for a rework.
 
+## Le contour blanc des images
+
+Un seul contour blanc, de la même épaisseur partout : environ 2,5 % de la taille de l'image, celui des monstres (Glums, 25/12, ART-21). Il est dessiné **dans** l'image ; le style (`src/styles.css`) n'ajoute que l'ombre douce. `art/mon`, `art/pet` et `art/theme` l'ont déjà. Pour les stickers, la garde-robe, les mots dessinés et les icônes, les originaux restent sans contour (`art/stk`, `art/item`, `art/lw`, `art/ui` : ils servent aussi dans les questions) et `python3 tools/contour.py` fabrique la version avec contour dans `art/bord/`. **Après avoir ajouté ou changé une de ces images, relancer `python3 tools/contour.py`** (Pillow, numpy, scipy) et publier les deux ; si l'image existait déjà, monter aussi son `?v=`. La CI le vérifie (`tools/check-contour.mjs`).
+
 ## Sync between devices
 
 `sync.js` (the same file in every Gluminou app) copies her character, levels, results and settings between devices through `data.json` in **Gluminou/devoirs-data**. Each person connects once with a fine-grained GitHub key that has **Contents: Read and write** on that repo (**Read-only** gives view-only access).

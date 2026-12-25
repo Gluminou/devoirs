@@ -273,9 +273,10 @@ function bilan3(){const d0=new Date();d0.setDate(d0.getDate()-6);const from=dstr
  const did=tt('{when}, {min} min : {parts}.',{when:esc(whenText(day)),min,parts});
  // mastered and to work on: the themes, and Lecture as a whole (it keeps no count per theme)
  const W=digThemes(cats).map(t=>{const h=statOf(t.key).hist.filter(x=>x.id>=from);return {...t,n:h.reduce((a,x)=>a+x.t,0),ok:h.reduce((a,x)=>a+x.ok,0)}});
- if(cats.includes('lecture'))catLangs('lecture').forEach(l=>{const s=S.filter(x=>isAct(x,'lecture',l));W.push({c:'lecture',lang:l,title:CATS.lecture.name+(catLangs('lecture').length>1?' '+LANGS[l].flag:''),n:s.reduce((a,x)=>a+(x.n||0),0),ok:s.reduce((a,x)=>a+(x.ok||0),0)})});
+ if(cats.includes('lecture'))catLangs('lecture').forEach(l=>{const s=S.filter(x=>isAct(x,'lecture',l));W.push({c:'lecture',lang:l,title:CATS.lecture.name+(catLangs('lecture').length>1?' '+LANGS[l].flag:''),n:s.reduce((a,x)=>a+(x.n||0),0),ok:s.reduce((a,x)=>a+(x.ok||0),0),h:s.reduce((a,x)=>a+(x.h||0),0)})});
  const good=W.filter(t=>t.n>=RATE_MIN&&t.ok/t.n>=.8).sort((a,b)=>b.ok/b.n-a.ok/a.n||b.n-a.n).slice(0,3),low=W.filter(t=>t.n>=4&&t.ok/t.n<.7).sort((a,b)=>a.ok/a.n-b.ok/b.n||b.n-a.n)[0];
- const knows=good.length?good.map(t=>tt('{title} ({ok} sur {n})',{title:esc(t.title),ok:t.ok,n:t.n})).join(', ')+'.':tt('encore trop peu de réponses pour le dire.');
+ // PAR-54: found alone and found with help are told apart (ok counts only the answers found alone)
+ const knows=good.length?good.map(t=>t.h?tt("{title} ({ok} sur {n} sans aide, {h} avec l'aide de {g})",{title:esc(t.title),ok:t.ok,n:t.n,h:t.h,g:GUIDE.name}):tt('{title} ({ok} sur {n})',{title:esc(t.title),ok:t.ok,n:t.n})).join(', ')+'.':tt('encore trop peu de réponses pour le dire.');
  // the last mistake of that theme's subject (or of all), for the subjects without a ready-made idea
  const E=store.get(ELOG,[]).filter(x=>mine(x)&&x.good&&(!low||isAct(x,low.c,low.lang))),last=E.filter(x=>low&&low.c!=='lecture'&&x.th===low.title).pop()||E[E.length-1],c=low?low.c:last?Object.keys(CATS).find(k=>isAct(last,k)):'';
  const g=last?String(last.good).trim():'',word=g&&g.length<=24&&!/\d/.test(g);

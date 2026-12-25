@@ -641,6 +641,13 @@ table.errs td.bad{color:var(--bad);font-weight:700}table.errs td.good{color:var(
 @keyframes gbob{50%{transform:translateY(-6px) rotate(-2deg)}}@keyframes gtalk{30%{transform:scale(1.06,.94)}60%{transform:scale(.96,1.05)}}
 .fme{width:min(52vw,230px);margin:0 auto}.fme svg{width:100%;height:auto}
 .fmake .guide .gimg{width:clamp(90px,22vw,130px)}
+/* PAR-24: « C'est moi ! » always in sight at the bottom of the character maker, then a short party */
+.fmake .fdonerow{position:sticky;bottom:calc(-70px - env(safe-area-inset-bottom));z-index:2;margin:0 -16px;padding:14px 16px calc(env(safe-area-inset-bottom) + 14px);background:var(--paper);box-shadow:0 -10px 16px -6px var(--paper);border-top:1px solid var(--line);justify-content:center;gap:12px}
+.fmade{position:relative;align-items:center;margin:auto}.fmade .fme{animation:fmadejump .6s ease-out 2}.fmadename{font-family:var(--display);font-size:clamp(26px,6vw,36px);font-weight:600;margin:0;text-align:center}
+.fmade .confetti{position:absolute;left:50%;top:40%;pointer-events:none}
+.fmade .confetti i{position:absolute;width:10px;height:14px;border-radius:2px;opacity:0;animation:conf var(--d) cubic-bezier(.2,.7,.4,1) .2s forwards}
+@keyframes fmadejump{40%{transform:translateY(-24px) scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.fmade *{animation:none!important}}
 .ftip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:65;width:min(calc(100vw - 20px),560px);background:var(--paper);border-radius:24px;padding:10px 40px 10px 10px;box-shadow:0 8px 30px rgba(0,0,0,.22);animation:fup .4s ease-out}
 .ftip .gimg{width:clamp(80px,20vw,110px)}.ftip .gbub{font-size:clamp(15px,3.8vw,18px)}
 .ftipx{position:absolute;top:8px;right:8px;border:0;background:transparent;font-size:20px;font-weight:800;color:var(--muted);width:32px;height:32px}
@@ -667,9 +674,12 @@ body.sbx .ftip{bottom:calc(env(safe-area-inset-bottom) + 66px)}
 .ico{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.28em;flex:none;overflow:visible}
 /* Glums: every icon wears the white sticker outline of Mon album and Ma garde-robe (in em, so it follows the icon's size) */
 .ico{filter:drop-shadow(.035em 0 0 #fff) drop-shadow(-.035em 0 0 #fff) drop-shadow(0 .035em 0 #fff) drop-shadow(0 -.035em 0 #fff) drop-shadow(0 .05em .07em rgba(0,0,0,.3))}
-/* Glums 2026-12-22: one white outline everywhere, as thin as the bestiary monsters' (about 3.5 % of the picture). The
-   drawings that already have it (theme icons art/theme, monsters art/mon) get no second one, only the soft shadow. */
-.ico:has(image[href*="theme/"]),.ico:has(image[href*="mon/"]),.stk svg:has(image[href*="theme/"]),.stk svg:has(image[href*="mon/"]){filter:drop-shadow(0 .05em .07em rgba(0,0,0,.3))}
+/* Glums 2026-12-22 then 25/12 (ART-21): one white outline everywhere, as thin as the bestiary monsters'. It is drawn in the
+   pictures (art/bord by tools/contour.py, art/theme, art/mon, art/pet), which only get the soft shadow here: the outline
+   made of four shadows left dots around the small sparkles, and doubled the one a picture already had. It stays above
+   for the icons drawn in code (svg shapes). */
+.ico:has(image[href^="art/"]),img.ico[src^="art/"]{filter:drop-shadow(0 .05em .07em rgba(0,0,0,.3))}
+.stk svg:has(image[href^="art/"]),.dipni svg:has(image[href^="art/"]){filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
 .ic .ico{width:1em;height:1em;vertical-align:middle}
 /* ART-19: an emoji drawn outside the icons (questions, big pictures, small lines): the size of the emoji it replaces, no filter */
 .emi{display:inline-block;width:1.15em;height:1.15em;object-fit:contain;vertical-align:-.22em;flex:none}.emi.brown{filter:hue-rotate(-75deg) saturate(1.3)}
@@ -796,7 +806,7 @@ html.themed .top h1{text-shadow:0 2px 0 var(--bg),0 0 12px var(--bg)}
    over its silhouette, what her next victory brings an OPEN one (tap it to go and fight). Final drawing: end of the art overhaul. */
 .pick.next{opacity:1;cursor:pointer}
 .pick .pimg,.pick .tswbox,.ms .shadow{position:relative}
-.lk{position:absolute;left:50%;top:50%;width:28px;height:32px;margin:-16px 0 0 -14px;pointer-events:none;filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 0 2px #fff)}
+.lk{position:absolute;left:50%;top:50%;width:30px;height:34px;margin:-17px 0 0 -15px;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
 .lk svg{display:block;width:100%;height:100%;overflow:visible!important;filter:none!important;opacity:1!important}
 .ms .shadow .lk{width:26px;height:30px;margin:-15px 0 0 -13px}.mstrip.small .ms .shadow .lk{width:24px;height:27px;margin:-14px 0 0 -12px}
 img.zz{height:1.7em;width:auto;vertical-align:-.55em;margin-right:.15em}
@@ -1067,7 +1077,9 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 /* 4.105 (backlog JEU-04): grand boss of a class, diplomas, « Mes diplômes » */
 :root{--t-dipl:#A16207;--t-mini:#0E7490;--t-fx:#9D174D}
 /* JEU-67: Mes effets */
-.stk.fxk{display:flex;align-items:center;justify-content:center}.stk.fxk .fxico{transform:scale(1.4)}
+.stk.fxk{display:flex;align-items:center;justify-content:center}.stk.fxk .fxico{transform:scale(1.4)} /* ART-21: drawn in code and shown 1.4 times bigger: the same thin outline; the letters have their own */
+.stk.fxk svg{filter:drop-shadow(1.1px 0 0 #fff) drop-shadow(-1.1px 0 0 #fff) drop-shadow(0 1.1px 0 #fff) drop-shadow(0 -1.1px 0 #fff) drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.stk.fxk svg:has(>text:only-child){filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
 .fxpage .fxstage{position:relative;margin:4px auto 8px}.fxpage .fxdummy{width:min(28vw,150px)}.fxpage .fxdummy svg{width:100%;height:auto}
 .fxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:10px}
 .fxcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px;border:2px solid var(--line);border-radius:20px;background:var(--paper);font:inherit;text-align:center}
@@ -1088,14 +1100,14 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .dipl{--dg:#C9A227;background:#FFF8E6;color:#3B2A14;border:4px solid var(--dg);border-radius:18px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);width:min(560px,100%);margin:0 auto;position:relative;text-align:center;font-family:var(--read)}
 .dipl.grand{--dg:#E0A800;background:radial-gradient(circle at 50% 30%,#FFFBEA,#FFF1C2)}
 .dipin{border:2px dashed var(--dg);border-radius:12px;padding:16px 14px 14px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.dipico{font-size:34px;line-height:1}.dipart{display:grid;place-items:center;width:58px;height:58px}.dipart img,.dipart svg{width:100%;height:100%;object-fit:contain;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.dipico{font-size:34px;line-height:1}.dipart{display:grid;place-items:center;width:58px;height:58px}.dipart img,.dipart svg{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
 .diptitle{font-family:var(--display);font-weight:600;font-size:clamp(30px,7vw,46px);color:#8A5A00;letter-spacing:.02em}
 .dipto{font-size:16px;opacity:.8}.dipname{font-family:var(--display);font-weight:600;font-size:clamp(26px,6vw,38px);color:#6B21A8;overflow-wrap:anywhere}
 .dipme{width:min(150px,36vw);height:min(170px,40vw);margin:4px 0}.dipme svg{width:100%;height:100%}
 .dipwhat{font-size:clamp(17px,4vw,22px);font-weight:700;max-width:30ch}
 .dipfoot{display:flex;justify-content:space-between;align-items:flex-end;width:100%;margin-top:10px;gap:8px;font-size:15px}
 .dipsign{display:flex;align-items:center;gap:6px;font-style:italic}.dipsign img{width:44px;height:auto}
-.dipseal{position:absolute;right:-14px;top:-14px;width:64px;height:64px;display:grid;place-items:center}.dipseal img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 2px 3px rgba(0,0,0,.3));transform:rotate(12deg)}
+.dipseal{position:absolute;right:-14px;top:-14px;width:64px;height:64px;display:grid;place-items:center}.dipseal img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));transform:rotate(12deg)}
 .dipshow{padding:16px}.dipstage{position:relative;z-index:1;width:min(540px,96vw);padding:14px;max-height:72vh;overflow:auto;animation:dip-in .8s cubic-bezier(.3,1.4,.5,1) .3s both}
 .dipshow .rbtns{position:relative;z-index:1}
 @keyframes dip-in{from{transform:translateY(40px) scale(.5) rotate(-8deg);opacity:0}}
@@ -1108,7 +1120,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .dipni{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:14px;background:var(--dc,var(--accent));font-size:28px}.dipni svg{width:40px;height:40px;overflow:visible;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 2px 3px rgba(0,0,0,.3))}.dipn>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.dipn small{color:var(--muted);font-weight:700}
 .dipbar{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}.dipbar i{display:block;height:100%;border-radius:99px;background:var(--dc,var(--accent))}
 .dipnone{display:flex;align-items:center;gap:12px;justify-content:center;margin:8px 0 14px}.dipnone img{width:clamp(70px,16vw,100px);height:auto;flex:none}.dipnone p{margin:0;font-family:var(--display);font-weight:600;font-size:clamp(18px,4vw,22px);max-width:26ch}
-.dipth{display:grid;place-items:center;width:100%;height:100%;border-radius:10px;background:#FFF8E6;border:3px solid #C9A227;box-shadow:0 2px 3px rgba(0,0,0,.3)}.dipth svg{width:72%;height:72%;overflow:visible}.dipth.grand{background:none;border:0;box-shadow:none}.dipth.grand img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 2px 3px rgba(0,0,0,.3))}.dipnl{font-family:var(--display);font-weight:600;color:var(--accent);white-space:nowrap}
+.dipth{display:grid;place-items:center;width:100%;height:100%;border-radius:10px;background:#FFF8E6;border:3px solid #C9A227;box-shadow:0 2px 3px rgba(0,0,0,.3)}.dipth svg{width:72%;height:72%;overflow:visible}.dipth.grand{background:none;border:0;box-shadow:none}.dipth.grand img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}.dipnl{font-family:var(--display);font-weight:600;color:var(--accent);white-space:nowrap}
 #dprint{display:none}
 @media print{body.printing>*:not(#dprint){display:none!important}body.printing #dprint{display:block}body.printing{background:#fff!important;padding:0!important}#dprint .dipl{box-shadow:none;width:100%;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}#dprint .dipme{width:220px;height:250px}#dprint .dipseal{right:10px;top:10px}}
 
@@ -1220,7 +1232,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .minicard small{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-weight:700;font-size:14px;opacity:.95}
 .minicard .mcat,.minicard .mrec{display:inline-flex;align-items:center;gap:4px}.minicard .mcat .ico{width:22px;height:22px}.minicard .mrec .mstar{width:20px;height:20px}
 .minicard.locked{background:color-mix(in srgb,var(--mc,var(--t-mini)) 35%,#9CA3AF);cursor:default}.minicard.locked .mlock{height:96px;width:auto;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
-.mart{position:relative;display:grid;place-items:center;width:110px;height:110px}.mart img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+.mart{position:relative;display:grid;place-items:center;width:110px;height:110px}.mart img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
 .mcards i{position:absolute;width:58%;height:78%;border-radius:12px;border:3px solid #fff;box-shadow:0 3px 6px rgba(0,0,0,.25);display:grid;place-items:center}
 .mcards .mcb{left:6%;top:12%;transform:rotate(-10deg);background:repeating-linear-gradient(45deg,var(--t-lecture),var(--t-lecture) 6px,color-mix(in srgb,var(--t-lecture) 75%,#fff) 6px 12px)}
 .mcards .mcf{right:6%;top:6%;transform:rotate(8deg);background:#FFFDF6}.mcards .mcf img{width:80%;height:80%;filter:none}
@@ -1657,6 +1669,21 @@ html.cataon{overflow:hidden}
  .obox{grid-template-columns:repeat(5,31px);gap:3px;padding:6px}.obox span{width:31px;height:31px}.obox .jet{width:27px;height:27px}.ojs{gap:5px;min-height:70px}.ojs .jet{width:29px;height:29px}.opack{grid-template-columns:repeat(5,8px);gap:1px;padding:4px}.opack i{width:8px;height:8px;box-shadow:none}.obon .answer{min-height:60px;font-size:44px}}
 @media(prefers-reduced-motion:reduce){.obox.full,.opack.new{animation:none}}
 .obq .answer{min-height:56px;font-size:42px}.obq .pad{gap:6px}.obq .pad button{min-height:50px;font-size:27px;border-radius:14px}.obon .q{font-size:clamp(28px,5vw,44px);min-height:0;padding:0}
+/* JEU-97 (Glums 25/12): a phone on its side is asked to stand up (41-telephone-debout.js, same condition as PHONE_FLAT).
+   The page is hidden without being moved (opacity: her place in it is kept); her theme, band and ground, stays around
+   Gribouille. Above everything but the key screen of sync.js. */
+.turnme{display:none}
+@media (orientation:landscape) and (max-height:500px) and (min-width:560px) and (pointer:coarse){
+ body>:not(#decor):not(#tframe):not(.turnme):not(.as-lock){opacity:0!important}
+ .turnme{position:fixed;inset:0;z-index:2147483100;display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,30px);color:var(--ink);touch-action:none;
+  padding:calc(var(--band-h,0px) + 6px) calc(20px + env(safe-area-inset-right,0px)) calc(var(--ground-h,0px) + 6px) calc(20px + env(safe-area-inset-left,0px))}
+ .turnme .guide{min-width:0}.turnme .guide .gimg{width:auto;height:min(54vh,27vw,220px);cursor:default}
+ .turnme .guide .gbub{max-width:310px;background:var(--paper)}.turnme .guide .gbub:before{background:var(--paper)}
+ .turnme .gbub b{display:block;font-family:var(--display);font-weight:600;font-size:clamp(21px,3.6vw,32px);line-height:1.15}.turnme .gbub small{display:block;margin-top:6px;font-size:clamp(14px,2vw,17px);font-weight:700;color:var(--muted)}
+ .tphone{flex:none;height:min(60vh,29vw,240px);width:auto;overflow:visible;filter:drop-shadow(0 3px 4px rgba(0,0,0,.22))}}
+.tpg{transform-origin:73px 74px;animation:tpturn 2.8s ease-in-out infinite}
+@keyframes tpturn{0%,18%{transform:rotate(-90deg)}46%{transform:rotate(5deg)}52%,88%{transform:none}100%{transform:rotate(-90deg)}}
+@media (prefers-reduced-motion:reduce){.tpg{animation:none}}
 /* CON-92 … CON-121: the other mats of « Avec des objets » (flat fills, plum outline, DA) */
 .oit{border:0;background:none;padding:0;display:inline-grid;place-items:center;width:40px;height:40px;cursor:pointer;touch-action:manipulation}
 .oit .jet{width:34px;height:34px;pointer-events:none}.oem{font-size:30px;line-height:1;pointer-events:none}.oem .emi,.oem img{width:34px;height:34px}
@@ -2542,7 +2569,8 @@ function logError(a,th,q,you,good,test,lang){const l=store.get(ELOG,[]);l.push({
 // time: each answer counts the time since the previous one (or the start), at most 90 seconds
 let tickAt=0;const tickStart=()=>{tickAt=Date.now()};
 let tickLast=0;function tick(){const now=Date.now(),sec=tickAt?Math.min(90,Math.round((now-tickAt)/1000)):0;tickAt=now;tickLast=sec;return sec}
-function sessionDone(a,test,n,ok,sec,lang){if(!n)return;missionMark(a,lang);if(!test)track('exercice_fin',{c:a,l:lang,ok,q:n,sec});const l=store.get(SLOG,[]);l.push(Object.assign({id:'s'+Date.now().toString(36),d:today(),a,m:test?'test':'ex',n,ok,sec},lang?{lang}:{}));store.set(SLOG,l.slice(-500))}
+// PAR-54: h = answers found only with help (Gribouille showed how, then she found it): never counted in ok
+function sessionDone(a,test,n,ok,sec,lang,h){if(!n)return;missionMark(a,lang);if(!test)track('exercice_fin',{c:a,l:lang,ok,q:n,sec});const l=store.get(SLOG,[]);l.push(Object.assign({id:'s'+Date.now().toString(36),d:today(),a,m:test?'test':'ex',n,ok,sec},lang?{lang}:{},h?{h}:{}));store.set(SLOG,l.slice(-500))}
 function missAdd(key,id,item){const l=store.get(key,[]);const e=l.find(x=>x.id===id);
  if(e){e.fixed=false;e.due=tomorrow();e.n=(e.n||1)+1}else l.push(Object.assign({id,due:tomorrow(),n:1,fixed:false},item));
  const open=l.filter(x=>!x.fixed),done=l.filter(x=>x.fixed);store.set(key,open.slice(-60).concat(done.slice(-30)))}
@@ -3834,7 +3862,10 @@ const ICOART={clock:'lw/23f0',dictee:'ui/ico-dictee',lecture:'theme/maths-2-lect
  // ART-23 (25/12): the icons that already have a drawing in the app use it (the word drawings of Lecture, art/lw)
  flash:'lw/270f',outfit:'lw/1f457',speaker:'ui/e-1f50a',rocket:'lw/1f680',star:'lw/2b50',paw:'lw/1f43e',ruler:'lw/1f4cf',hop:'lw/1f998',
  apple:'lw/1f34e',bricks:'lw/1f9f1',bus:'lw/1f68c',map:'lw/1f5fa',ocean:'lw/1f30a',flag:'lw/1f6a9',bug:'lw/1f41b',ice:'lw/1f9ca'};
-const icoArt=n=>newLook()&&ICOART[n]?`<image href="art/${ICOART[n]}.webp" x="-1" y="-1" width="50" height="50" preserveAspectRatio="xMidYMid meet"/>`:'';
+// ART-21 (Glums 25/12: the same white outline everywhere): an icon shows the picture whose outline is drawn in, art/bord
+// (tools/contour.py); art/theme, art/mon and art/pet have theirs. Elsewhere (class emi) the plain picture stays.
+const bord=f=>f.replace(/^(?=(stk|item|lw|ui)\/)/,'bord/'),bordPic=h=>h&&h.replace(/(src="art\/)(?=(stk|item|lw|ui)\/)/,'$1bord/');
+const icoArt=n=>newLook()&&ICOART[n]?`<image href="art/${bord(ICOART[n])}.webp" x="-1" y="-1" width="50" height="50" preserveAspectRatio="xMidYMid meet"/>`:'';
 function icoSrc(n){if(TI_N.includes(n)){const t=themeRef(),r=t&&TI[t.cat+':'+t.i];if(t&&newLook()){const g=NL.icon(t.cat+':'+t.i,n);if(g)return g}if(r&&r[n]&&!icoArt(n))return r[n]}return icoArt(n)||ICO[n]||''}
 const ico=(n,cls)=>ICO[n]||ICOART[n]?`<svg viewBox="0 0 48 48" class="ico${cls?' '+cls:''}" aria-hidden="true" overflow="visible">${icoSrc(n)}</svg>`:'';
 const I=(x,cls)=>{if(x==null)return '';const n=EMOI[x]||(ICO[x]?x:null);return n?ico(n,cls):x};
@@ -3894,7 +3925,7 @@ const leafPic=m=>newLook()&&m==='🍂'?'<img class="emi brown" src="art/lw/1f343
    Left as they are: an emoji with no drawing yet (tools/emojis-sans-dessin.json, checked by tools/check-emojis.mjs),
    the form fields and the lists of choices, which only hold text. */
 const EMOSKIP='script,style,textarea,input,select,option,title,[data-emoji]';
-function emoHTML(m,icon){const k=EMOI[m]||EMOI[emoKey(m)],l=svgPic(m)||leafPic(m);if(icon)return k?ico(k):l||artPic(m)||lwPic(m);
+function emoHTML(m,icon){const k=EMOI[m]||EMOI[emoKey(m)],l=svgPic(m)||leafPic(m);if(icon)return k?ico(k):l||bordPic(artPic(m)||lwPic(m));
  if(l)return l;const p=lwPic(m)||artPic(m);return p?p.replace('class="lwi ico"','class="emi"'):k?ico(k):null}
 function emoSVG(p,n){const m=n.nodeValue.trim();EMOANY.lastIndex=0;if(p.localName!=='text'||m.replace(EMOANY,'')||!newLook())return;
  const h=emoHTML(m,false),u=h&&(/src="([^"]+)"/.exec(h)||[])[1],s=!u&&h&&EMOSVG[emoKey(m)];if(!u&&!s)return;
@@ -5895,7 +5926,7 @@ function statRow(icon,title,sub,s){const r=rate(s.last);
 // each strip opens on the next monster to beat
 // 4.40 padlocks over what is still to win (Glums): closed = not yet, open = her next victory brings it. Temporary drawing in
 // the app's style (plum outline, flat fills); the final art is queued at the end of the art overhaul.
-function lockSVG(open){if(newLook())return `<svg viewBox="0 0 40 46" aria-hidden="true"><image href="${NL.ui(open?'lock-open':'lock-closed')}" x="0" y="0" width="40" height="46" preserveAspectRatio="xMidYMax meet"/></svg>`;
+function lockSVG(open){if(newLook())return `<svg viewBox="0 0 40 46" aria-hidden="true"><image href="${NL.ui(open?'lock-open':'lock-closed').replace('art/ui/','art/bord/ui/')}" x="0" y="0" width="40" height="46" preserveAspectRatio="xMidYMax meet"/></svg>`;
  const O='#2B1E3F';return `<svg viewBox="0 0 40 46" aria-hidden="true">${open
  ?`<path d="M28 23V12a8 8 0 0 0-16 0V9" transform="rotate(-24 28 23) translate(0 -3)" fill="none" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M28 23V12a8 8 0 0 0-16 0V9" transform="rotate(-24 28 23) translate(0 -3)" fill="none" stroke="#C9CFDD" stroke-width="3" stroke-linecap="round"/>`
  :`<path d="M12 23V14a8 8 0 0 1 16 0V23" fill="none" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M12 23V14a8 8 0 0 1 16 0V23" fill="none" stroke="#A9B1C6" stroke-width="3" stroke-linecap="round"/>`}
@@ -6327,7 +6358,7 @@ window.addEventListener('resize',()=>{if(!['#perso','#familiers','#themes','#gar
 // A picture of one thing, cropped to its drawing (things are drawn where they sit on her body).
 // Glums 03:44: the wardrobe shows the item on its own (the 4.32 crops of her wearing it confused Chloé), so the drawings stay
 // the items drawn alone by AI (NL.wear, art/item), else the code drawings.
-function wearPicture(x,locked){const nw=newLook()&&NL.wear&&NL.wear(x.c,x.s,x.j,avatar().body);if(nw)return `<svg viewBox="0 0 100 100" class="itm" aria-hidden="true">${nw}</svg>`;
+function wearPicture(x,locked){const nw=newLook()&&NL.wear&&NL.wear(x.c,x.s,x.j,avatar().body,locked);if(nw)return `<svg viewBox="0 0 100 100" class="itm" aria-hidden="true">${nw}</svg>`;
  const a=avatar(),d=x.s==='robe'?robeSVG(ROBES[x.c][x.j][1]):x.s==='shoes'?shoeSVG(SHOES[x.c][x.j][1],a.skin):eqd(x.c,x.j,2);
  return `<svg viewBox="0 0 120 160" class="itm fitbox" aria-hidden="true"><g class="fit">${d}</g></svg>`}
 function fitBoxes(root){root.querySelectorAll('svg.fitbox').forEach(sv=>{try{const b=sv.querySelector('g.fit').getBBox(),m=Math.max(b.width,b.height)*.12+2,w=Math.max(b.width,b.height)+2*m;
@@ -6918,9 +6949,10 @@ function bilan3(){const d0=new Date();d0.setDate(d0.getDate()-6);const from=dstr
  const did=tt('{when}, {min} min : {parts}.',{when:esc(whenText(day)),min,parts});
  // mastered and to work on: the themes, and Lecture as a whole (it keeps no count per theme)
  const W=digThemes(cats).map(t=>{const h=statOf(t.key).hist.filter(x=>x.id>=from);return {...t,n:h.reduce((a,x)=>a+x.t,0),ok:h.reduce((a,x)=>a+x.ok,0)}});
- if(cats.includes('lecture'))catLangs('lecture').forEach(l=>{const s=S.filter(x=>isAct(x,'lecture',l));W.push({c:'lecture',lang:l,title:CATS.lecture.name+(catLangs('lecture').length>1?' '+LANGS[l].flag:''),n:s.reduce((a,x)=>a+(x.n||0),0),ok:s.reduce((a,x)=>a+(x.ok||0),0)})});
+ if(cats.includes('lecture'))catLangs('lecture').forEach(l=>{const s=S.filter(x=>isAct(x,'lecture',l));W.push({c:'lecture',lang:l,title:CATS.lecture.name+(catLangs('lecture').length>1?' '+LANGS[l].flag:''),n:s.reduce((a,x)=>a+(x.n||0),0),ok:s.reduce((a,x)=>a+(x.ok||0),0),h:s.reduce((a,x)=>a+(x.h||0),0)})});
  const good=W.filter(t=>t.n>=RATE_MIN&&t.ok/t.n>=.8).sort((a,b)=>b.ok/b.n-a.ok/a.n||b.n-a.n).slice(0,3),low=W.filter(t=>t.n>=4&&t.ok/t.n<.7).sort((a,b)=>a.ok/a.n-b.ok/b.n||b.n-a.n)[0];
- const knows=good.length?good.map(t=>tt('{title} ({ok} sur {n})',{title:esc(t.title),ok:t.ok,n:t.n})).join(', ')+'.':tt('encore trop peu de réponses pour le dire.');
+ // PAR-54: found alone and found with help are told apart (ok counts only the answers found alone)
+ const knows=good.length?good.map(t=>t.h?tt("{title} ({ok} sur {n} sans aide, {h} avec l'aide de {g})",{title:esc(t.title),ok:t.ok,n:t.n,h:t.h,g:GUIDE.name}):tt('{title} ({ok} sur {n})',{title:esc(t.title),ok:t.ok,n:t.n})).join(', ')+'.':tt('encore trop peu de réponses pour le dire.');
  // the last mistake of that theme's subject (or of all), for the subjects without a ready-made idea
  const E=store.get(ELOG,[]).filter(x=>mine(x)&&x.good&&(!low||isAct(x,low.c,low.lang))),last=E.filter(x=>low&&low.c!=='lecture'&&x.th===low.title).pop()||E[E.length-1],c=low?low.c:last?Object.keys(CATS).find(k=>isAct(last,k)):'';
  const g=last?String(last.good).trim():'',word=g&&g.length<=24&&!/\d/.test(g);
@@ -7071,12 +7103,20 @@ function ftueChild(el,met){const n=childName();if(met)return make(); // PAR-22: 
    <div class="fme mascot m-idle">${avatarSVG('',0,a,{noPet:true})}</div>
    <div class="nameline"><input id="fname" maxlength="24" value="${esc(store.get('devoirs.ftuename',null)??n)}" placeholder="${tt('Son nom')}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="${tt('Le nom de ton personnage')}"><small>${tt('Le nom de ton personnage')}</small></div>
    ${row('genre',tt('Je suis'))}${row('hair',tt('Ma coiffure'))}${row('hairColor',tt('Mes cheveux'),1)}${row('skin',tt('Ma peau'),1)}${row('outfit',tt('Ma tenue'),1)}
-   <div class="frow"><button class="btn ok big" id="fdone">${tt("C'est moi !")}</button></div></div>`;
+   <div class="frow fdonerow"><button class="btn big" id="frand">${tt('Au hasard')}</button><button class="btn ok big" id="fdone">${tt("C'est moi !")}</button></div></div>`;
    guideWire(el);
    $('fname').addEventListener('input',()=>store.set('devoirs.ftuename',$('fname').value));$('fname').addEventListener('keydown',e=>{if(e.key==='Enter')$('fname').blur()});
    el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{avPick(a,b.dataset.k,b.dataset.v);sfx('pop');const y=el.scrollTop;draw();el.scrollTop=y;mascot('happy')});
+   // PAR-24: « Au hasard » draws a whole character at once (boy or girl kept, the rest free)
+   $('frand').onclick=()=>{const r=k=>{const o=AV_OPT[k];return o[Math.floor(Math.random()*o.length)][0]};
+    ['hair','hairColor','skin','outfit'].forEach(k=>avPick(a,k,r(k)));avPick(a,'genre',a.genre);sfx('pop');const y=el.scrollTop;draw();el.scrollTop=y;mascot('happy')};
    $('fdone').onclick=()=>{const nm=($('fname').value||'').trim().slice(0,24);store.set('devoirs.avatar',a);if(nm)store.set('devoirs.name',nm);
-    LS.removeItem('devoirs.ftuename');LS.removeItem('devoirs.ftuestep');ftueDone();track('ftue_etape',{etape:'fini'});sfx('fanfare');companionCat=undefined;tour()}};
+    LS.removeItem('devoirs.ftuename');LS.removeItem('devoirs.ftuestep');ftueDone();track('ftue_etape',{etape:'fini'});sfx('fanfare');companionCat=undefined;made()}};
+  // PAR-24: a short party for the new character (confetti, a jump), then the subjects
+  const made=()=>{const who=heroName()||n;
+   el.innerHTML=`<div class="fcard fmade"><div class="fme mascot m-happy">${avatarSVG('',0,a,{noPet:true})}</div>${who?`<p class="fmadename">${esc(who)}</p>`:''}
+    <div class="confetti">${Array.from({length:40},(_,i)=>`<i style="--x:${(Math.random()*2-1).toFixed(2)};--y:${(Math.random()*-1-.3).toFixed(2)};--r:${Math.round(Math.random()*720)}deg;--d:${(1.7+i%5*.06).toFixed(2)}s;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316'][i%5]}"></i>`).join('')}</div></div>`;
+   setTimeout(tour,1900)};
   draw();setTimeout(()=>gSpeak(say),G_IN)}
  // backlog PAR-08: home now shows only the activities until her first fight (homePick); Bravo with her name, once
  function tour(){const who=heroName()||n;store.set('devoirs.ftuepick',1);store.set('devoirs.tuto',1);window._pickSay=who?tt('Bravo {name} ! Maintenant, choisis une matière pour ton premier combat.',{name:who}):G_SAY.tour;ftueClose();go('')}}
@@ -7383,7 +7423,7 @@ function dipDate(d){try{return new Date(d+'T12:00:00').toLocaleDateString(UI_LOC
 /* JEU-15 (Glums 2026-12-22: the diplomas page and its icons out of the art direction): drawings already in the app, no
    new art. The subject's drawn icon (ico) instead of its emoji, the medal of the word pictures for a grand diploma, the
    gold star coin as the seal; on the home tile a small diploma (cream, gold edge) carries the subject's icon. */
-function dipArt(f){return `<img src="art/lw/${f}.webp" alt="" draggable="false">`}
+function dipArt(f){return `<img src="art/bord/lw/${f}.webp" alt="" draggable="false">`}
 function dipIcon(cat,grand){return grand?`<span class="dipart">${dipArt('1f3c5')}</span>`:`<span class="dipart">${ico(cat)||(SECTIONS[cat]||['📜'])[0]}</span>`}
 function dipThumb(x){return x.grand?`<span class="dipth grand">${dipArt('1f3c5')}</span>`:`<span class="dipth">${ico(x.cat)}</span>`}
 function diplomaCard(id,date){const {cat,lang,k,grand}=dipParse(id),who=heroName()||childName()||'';
@@ -7448,7 +7488,7 @@ function miniPic(cat){return `<span class="minipic">${miniArt(cat)}</span>`}
    art. A game's picture: the bubble of the word pictures for « Attrape les nombres », two memory cards (one face down,
    one showing the apple) for « Mémory des mots ». An emoji stays only for a game with no drawing yet. */
 // function declarations: the home page calls miniArt() before this file runs
-function MINI_IMG(f){return `<img src="art/lw/${f}.webp" alt="" draggable="false">`}
+function MINI_IMG(f){return `<img src="art/bord/lw/${f}.webp" alt="" draggable="false">`}
 function miniArt(cat){const m=MINI[cat];if(!m)return '🎮';
  if(m.id==='attrape')return `<span class="mart">${MINI_IMG('1fae7')}</span>`;
  if(m.id==='memory')return `<span class="mart mcards"><i class="mcb"></i><i class="mcf">${MINI_IMG('1f34e')}</i></span>`;
@@ -7513,8 +7553,9 @@ function miniEnd(id,score,again,line,won){const best=miniBest(id),rec=score>best
 function miniGo(start){const g=view().querySelector('.minigame');if(!g)return start();g.classList.add('mwait');
  const b=document.createElement('button');b.className='btn main big mgo';b.textContent=tt('Jouer !');
  b.onclick=()=>{b.remove();g.classList.remove('mwait');clearTimeout(miniWhyT);miniRuleBack();sfx('tick');start()};const at=g.querySelector('.mclockw');g.insertBefore(b,at||null)}
-function miniClock(sec,done){const bar=$('mclock');const t0=Date.now();let stop=false;
- const tick=()=>{if(stop||!bar||!bar.isConnected)return;const left=Math.max(0,sec-(Date.now()-t0)/1000);bar.style.width=(100*left/sec)+'%';if(left<=0){stop=true;return done()}requestAnimationFrame(tick)};
+function miniClock(sec,done){const bar=$('mclock');let t0=Date.now(),seen=t0,stop=false;
+ const tick=()=>{if(stop||!bar||!bar.isConnected)return;const now=Date.now();if(phoneTurned())t0+=now-seen;seen=now; // JEU-97: the clock waits while the phone is on its side
+  const left=Math.max(0,sec-(Date.now()-t0)/1000);bar.style.width=(100*left/sec)+'%';if(left<=0){stop=true;return done()}requestAnimationFrame(tick)};
  requestAnimationFrame(tick);return()=>{stop=true}}
 
 /* SON-13 (Glums 22/12: « Attrape les nombres » spoke with the iPad's voice): a rule holds a number that changes (up to
@@ -7739,7 +7780,7 @@ function cataPlay(cat){
  const stop=()=>{live=false;removeEventListener('resize',size);removeEventListener('hashchange',stop);document.documentElement.classList.remove('cataon');hush();el.remove()};
  const sling=()=>({x:W/2,y:H-Math.max(104,H*.21)}),reach=()=>Math.min(H-sling().y-S*.24,130),G=()=>H*2.1;
 
- function size(){const before=wall,was=W;W=innerWidth;H=innerHeight;R=Math.min(2,devicePixelRatio||1);cv.width=W*R;cv.height=H*R;
+ function size(){if(W&&phoneTurned())return;const before=wall,was=W;W=innerWidth;H=innerHeight;R=Math.min(2,devicePixelRatio||1);cv.width=W*R;cv.height=H*R;
   wall=document.createElement('canvas');wall.width=W*R;wall.height=H*R;wx=wall.getContext('2d');if(was)wx.drawImage(before,0,0,wall.width,wall.height);wx.scale(R,R);S=Math.max(76,Math.min(W/4.5,H*.19,150));place()}
  // three swings, side by side at different heights; the swing never takes a sign out of a narrow screen
  function place(){const gap=Math.min(W/3.35,S*2.1);amp=Math.min(sway,Math.max(.04,(W/2-gap-S*.2)/(H*.52)));swings.forEach((s,i)=>{s.px=W/2+(i-1)*gap;s.len=H*(.40+[.03,.12,0][(i+s.k)%3])+(H<620?20:0)})}
@@ -7820,7 +7861,7 @@ function cataPlay(cat){
   bits.forEach(b=>{cx.fillStyle=b.col;cx.beginPath();cx.arc(b.x,b.y,b.r,0,7);cx.fill()});balls.forEach(b=>ball(b.x,b.y,S*(b.tap?.2:Math.max(.15,.2-b.t*.05)),b.col));
   // the paint on the screen: it slides down and goes
   glass.forEach(g=>{if(!g.c){g.c=document.createElement('canvas');g.c.width=g.c.height=g.r*5;splat(g.c.getContext('2d'),g.r*2.5,g.r*2.2,g.r,g.col)}const z=g.r*5*Math.min(1,g.t*9);cx.globalAlpha=g.t>1.1?Math.max(0,1-(g.t-1.1)/.6):.94;cx.drawImage(g.c,g.x-z/2,g.y-z/2+Math.max(0,g.t-.3)*H*.13,z,z);cx.globalAlpha=1})}
- function loop(t){if(!live)return;if(!el.isConnected)return stop();const dt=Math.min(.033,(t-last)/1000||0);last=t;step(dt);if(live){draw();requestAnimationFrame(loop)}}
+ function loop(t){if(!live)return;if(!el.isConnected)return stop();const dt=Math.min(.033,(t-last)/1000||0);last=t;if(phoneTurned())return requestAnimationFrame(loop);step(dt);if(live){draw();requestAnimationFrame(loop)}}
  addEventListener('resize',size);addEventListener('hashchange',stop);size();newWord();requestAnimationFrame(loop);
  window._cata={state:()=>({mode,wi,busy,clean,hits,n:list.length,S,balls:balls.length,swings:swings.map(s=>({t:s.t,good:s.good,state:s.state,...pos(s)}))}),sling,reach,speedOf,touches:(i,x,y)=>touches(swings[i],x,y),G}} // for the checks
 /* ---------- PAR-17: time spent in the app today ---------- */
@@ -8295,7 +8336,7 @@ function petFeteDrawn(c,i,stage){return !!petFeteTab()[c+'-'+i+'-'+(stage>1?2:1)
 function petFeteOn(c,i,stage){return petFeteHas(c,i)&&!petFeteList('petfeteoff').includes(petFeteKey(c,i))&&petFeteDrawn(c,i,stage)}
 // the same box as NL.pet (x -25, y -47, 50 x 48, xMidYMax), the festive picture overflowing it where its accessory goes
 function petFeteImg(c,i,stage){const st=stage>1?2:1,t=petFeteTab()[c+'-'+i+'-'+st];if(!t)return null;const [w,h,dx,dy,W,H]=t,k=Math.min(50/w,48/h),x0=-25+(50-w*k)/2,y0=1-h*k;
- return `<image href="art/pet/fete/${c}-${i}-${st}.webp?v=1" x="${(x0-dx*k).toFixed(2)}" y="${(y0-dy*k).toFixed(2)}" width="${(W*k).toFixed(2)}" height="${(H*k).toFixed(2)}" preserveAspectRatio="none"/>`}
+ return `<image href="art/pet/fete/${c}-${i}-${st}.webp?v=2" x="${(x0-dx*k).toFixed(2)}" y="${(y0-dy*k).toFixed(2)}" width="${(W*k).toFixed(2)}" height="${(H*k).toFixed(2)}" preserveAspectRatio="none"/>`}
 // a medal has just been won (missionMark): which familiar gets its festive outfit
 function petFeteGive(){const cur=myPet(),all=[cur,...myPets()].filter(Boolean),p=all.find(x=>!petFeteHas(x.cat,x.i)&&petFeteDrawn(x.cat,x.i,1));if(!p)return null;
  const k=petFeteKey(p.cat,p.i);store.set('devoirs.petfete',[...petFeteList('petfete'),k]);store.set('devoirs.petfetenew',k);track('fete_familier',{c:p.cat,i:p.i});return p}
@@ -8550,12 +8591,39 @@ setInterval(()=>{if(document.visibilityState!=='visible'||!seanceMin())return;if
  if(Date.now()-seanceNow.last>SEANCE_GAP)seanceNow={s:0,last:0,plus:0,warn:false};
  seanceNow.s++;seanceNow.last=Date.now();if(seanceNow.s%10===0)seanceSave();
  const left=seanceLeft();if(left<=120&&left>0&&!seanceNow.warn&&!battle){seanceNow.warn=true;seanceSave();guideTip(seanceSays().soon,null,'point')}},1000);
+/* ---------- JEU-97: « Tourne ton téléphone » ---------- */
+/* Glums (25/12, his choice on a card): a phone held sideways leaves about 320 px between the theme's band and ground, too
+   little for a question and its answers, so Gribouille asks to hold it upright, on every screen. iPad and computer keep
+   both ways up. The app cannot lock the screen upright by itself: iOS ignores « orientation » in the manifest.
+   The page underneath is not touched, only covered: back upright, she is exactly where she was. The clocks of the
+   mini-games wait meanwhile (miniClock, the catapult), through phoneTurned().
+   PHONE_FLAT is written twice, here and in styles.css (.turnme): change both. Its min-width keeps an Android phone held
+   upright out of it when its keyboard is open (the page is then wider than high); no iPad is under 500 px high.
+   Not spoken: no recorded voice for this sentence, the moving drawing says it to a child who does not read yet.
+   tools/check-telephone.mjs (CI) checks which screens show it. */
+const PHONE_FLAT='(orientation:landscape) and (max-height:500px) and (min-width:560px) and (pointer:coarse)';
+function phoneTurned(){return matchMedia(PHONE_FLAT).matches}
+// Glums (25/12: « doit suivre la DA »): the screen is a page of the app like any other. Her theme stays (band, ground and
+// floating drawings, only the page between them is hidden, by styles.css), Gribouille speaks in his bubble as in the first
+// launch, and the phone is drawn as the stickers are: dark outline, one shade, one highlight, white border.
+function turnPhone(){const o='#2A2340';return `<svg class="tphone" viewBox="-6 -6 152 152" aria-hidden="true">
+ <g class="tarr"><path d="M20 40 A 60 60 0 0 1 58 12" fill="none" stroke="#fff" stroke-width="19" stroke-linecap="round"/><path d="M52 -3 L80 9 L57 29 Z" fill="#fff" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M20 40 A 60 60 0 0 1 58 12" fill="none" stroke="${o}" stroke-width="12" stroke-linecap="round"/><path d="M52 -3 L80 9 L57 29 Z" fill="#FDE047" stroke="${o}" stroke-width="3.5" stroke-linejoin="round"/><path d="M20 40 A 60 60 0 0 1 58 12" fill="none" stroke="#FDE047" stroke-width="5.5" stroke-linecap="round"/></g>
+ <g class="tpg"><rect x="43" y="20" width="60" height="108" rx="15" fill="#fff" stroke="#fff" stroke-width="7"/><rect x="43" y="20" width="60" height="108" rx="14" fill="#8B5CF6" stroke="${o}" stroke-width="3.5"/>
+  <path d="M94 23 Q101 24 101 34 V114 Q101 125 94 126 Z" fill="#6D3FD1"/><rect x="49" y="29" width="48" height="90" rx="7" fill="#FCE7F3" stroke="${o}" stroke-width="3"/>
+  <path d="M50.5 40 V36 Q50.5 30.5 56 30.5 H90 Q95.5 30.5 95.5 36 V40 Q90 45 84.5 40 Q79 45 73 40 Q67 45 61.5 40 Q56 45 50.5 40 Z" fill="#F9A8D4"/>
+  <image href="art/mon/maths-0.webp" x="53" y="44" width="40" height="40"/>
+  <g stroke="${o}" stroke-width="2"><rect x="54" y="89" width="17" height="11" rx="4" fill="#2B5CC8"/><rect x="75" y="89" width="17" height="11" rx="4" fill="#C93A35"/><rect x="54" y="104" width="17" height="11" rx="4" fill="#2F9E62"/><rect x="75" y="104" width="17" height="11" rx="4" fill="#F5C542"/></g>
+  <path d="M46.5 50 V35 Q47 27 53 24.5" fill="none" stroke="#C4B5FD" stroke-width="2.5" stroke-linecap="round"/></g></svg>`}
+{const el=document.createElement('div');el.className='turnme';el.id='turnme';el.setAttribute('role','status');
+ el.innerHTML=`<div class="guide"><img class="gimg" src="${GUIDE.img('point')}" alt="" loading="lazy" draggable="false"><div class="gbub"><b>${tt('Tourne ton téléphone !').replace(' !','\u00a0!')}</b><small>${tt('Ton jeu reprend là où tu en étais.')}</small></div></div>${turnPhone()}`;
+ document.body.appendChild(el)}
 </script>
 
 <script>
-const APP_RELEASE="4.146.0";
+const APP_RELEASE="4.148.0";
 const APP_DATE="2026-12-25";
-const APP_VERSION="202612251111";
+const APP_VERSION="202612251335";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

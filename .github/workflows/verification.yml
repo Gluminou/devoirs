@@ -89,6 +89,11 @@ jobs:
       - name: Aucun emoji ne reste à l'écran
         run: node tools/check-emojis.mjs
 
+      # Le même contour blanc partout (Glums, 25 décembre 2026, ART-21) : dessiné une seule fois dans chaque image
+      # (art/bord, tools/contour.py), jamais ajouté en plus par le style.
+      - name: Les images ont un seul contour blanc
+        run: python3 tools/contour.py --check && node tools/check-contour.mjs
+
       # Un thème joue sur l'arrière-plan (Glums, 19 décembre 2026, pour tous les thèmes, actuels et futurs) :
       # sur téléphone, iPad et ordinateur, le bandeau et le sol restent petits, derrière la page, jamais étirés.
       - name: Les thèmes restent en arrière-plan
@@ -98,6 +103,10 @@ jobs:
       # hauteur de l'écran par format (paysage, portrait, téléphone), quels que soient le thème et le nombre de matières.
       - name: Le personnage garde sa taille sur l'accueil
         run: node tools/check-accueil.mjs
+      # JEU-97 (Glums, 25 décembre 2026) : un téléphone couché, et lui seul, affiche « Tourne ton téléphone ! » ; la partie
+      # et le chronomètre des mini-jeux attendent qu'il soit redressé.
+      - name: Le téléphone couché demande à être redressé
+        run: node tools/check-telephone.mjs
 
       # Fin de Test : « Terminer » et les exercices qui réveillent le monstre s'ouvrent (perdus en 4.135.0).
       - name: La fin d'un Test répond aux boutons
