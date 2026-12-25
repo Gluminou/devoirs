@@ -127,9 +127,9 @@ const GEN={
   calc:n<10?['',n,'']:[`${Array(t).fill(10).join(' + ')}${u?' + '+u:''} = `,n,''],why:countWhy(n)}},
  compare:(m,lo=0)=>{const a=rnd(lo,m),b=Math.random()<.15?a:rnd(lo,m),s=a<b?'<':a>b?'>':'=';return{q:`${a} ? ${b}`,a:s,k:`${a}?${b}`,cmp:1,l:tt('Plus petit, plus grand ou pareil ?'),
   calc:[`${a} `,s,` ${b}`],why:cmpWhy(a,b)}},
- next:(m,lo=0)=>{const a=rnd(Math.min(lo,m-1),m-1);return{q:`${a} → ?`,a:a+1,k:a,l:tt('Le nombre juste après'),calc:[`${a} → `,a+1,''],why:a%10===9?tt('Après {a}, on dit {b} : les unités repartent à zéro et on passe à la dizaine suivante.',{a,b:a+1}):tt("Après {a}, on dit {b} : c'est {a} + 1.",{a,b:a+1})}},
- prev:(m,lo=0)=>{const a=rnd(Math.max(1,lo+1),m);return{q:`? → ${a}`,a:a-1,k:a,l:tt('Le nombre juste avant'),calc:['',a-1,` → ${a}`],why:a%10===0?tt("Juste avant {a}, il y a {b} : on revient à la dizaine d'avant, et les unités finissent par 9.",{a,b:a-1}):tt("Juste avant {a}, il y a {b} : c'est {a} − 1.",{a,b:a-1})}},
- double:(m,lo=0)=>{const a=pick(newPart(DLIST,m,lo));return{q:`${a} + ${a} = ?`,a:2*a,k:a,l:tt('Le double'),calc:[`${a} + ${a} = `,2*a,''],why:doubleWhy(a)}},
+ next:(m,lo=0)=>{const a=rnd(Math.min(lo,m-1),m-1);return{q:`${a} → ?`,a:a+1,k:a,fixp:{k:'step',from:a-2,to:a+2,start:a,end:a+1},l:tt('Le nombre juste après'),calc:[`${a} → `,a+1,''],why:a%10===9?tt('Après {a}, on dit {b} : les unités repartent à zéro et on passe à la dizaine suivante.',{a,b:a+1}):tt("Après {a}, on dit {b} : c'est {a} + 1.",{a,b:a+1})}},
+ prev:(m,lo=0)=>{const a=rnd(Math.max(1,lo+1),m);return{q:`? → ${a}`,a:a-1,k:a,fixp:{k:'step',from:a-3,to:a+1,start:a,end:a-1},l:tt('Le nombre juste avant'),calc:['',a-1,` → ${a}`],why:a%10===0?tt("Juste avant {a}, il y a {b} : on revient à la dizaine d'avant, et les unités finissent par 9.",{a,b:a-1}):tt("Juste avant {a}, il y a {b} : c'est {a} − 1.",{a,b:a-1})}},
+ double:(m,lo=0)=>{const a=pick(newPart(DLIST,m,lo));return{q:`${a} + ${a} = ?`,a:2*a,k:a,fixp:a<=10?{k:'mirror',n:a}:undefined,l:tt('Le double'),calc:[`${a} + ${a} = `,2*a,''],why:doubleWhy(a)}},
  trou:(m,lo=0)=>{const c=rnd(Math.max(2,lo+1),m),a=lo>0?rnd(1,c-1):rnd(0,c),b=c-a;return Math.random()<.5
   ?{q:`${a} + ? = ${c}`,a:b,k:`${a}+?=${c}`,obj:c<=20?{k:'fill',a,c}:undefined,l:tt("Complète l'addition à trou"),calc:[`${a} + `,b,` = ${c}`],why:gapWhy(a,c)}
   :{q:`? + ${b} = ${c}`,a:a,k:`?+${b}=${c}`,obj:c<=20?{k:'fill',a:b,c}:undefined,l:tt("Complète l'addition à trou"),calc:['',a,` + ${b} = ${c}`],why:tt("Le nombre caché, c'est {c} − {b} = {a}. Vérifie : {a} + {b} = {c}.",{c,b,a})}},
@@ -211,7 +211,7 @@ const GEN={
    return{html:pbq(txt)+shapeSVG(kd),say:txt,a:n,k:(side?'c':'v')+kd+'-'+rnd(0,999),l:tt('Les côtés et les sommets'),calc:['',n,''],
     why:kd==='cercle'?tt('Le cercle est tout rond : aucun côté droit, aucun sommet.'):side?tt('Compte les traits droits : un {f} a {n} côtés.',{f:SHAPES[kd],n}):tt('Compte les coins : un {f} a {n} sommets.',{f:SHAPES[kd],n})}}
   const kinds=['carré','rectangle','triangle','cercle'],kd=pick(kinds),W={carré:tt('4 côtés tous pareils.'),rectangle:tt('4 côtés : 2 longs et 2 courts.'),triangle:tt('3 côtés et 3 pointes.'),cercle:tt('Tout rond, sans aucun coin.')};
-  return{html:shapeSVG(kd),choices:kinds.map(x=>SHAPES[x]),a:SHAPES[kd],k:kd+'-'+rnd(0,9999),l:tt('Quelle est cette forme ?'),calc:[tt("C'est un|forme")+' ',SHAPES[kd],''],why:W[kd]}}};
+  return{html:shapeSVG(kd),choices:kinds.map(x=>SHAPES[x]),a:SHAPES[kd],k:kd+'-'+rnd(0,9999),fixp:kd==='carré'?{k:'square'}:undefined,l:tt('Quelle est cette forme ?'),calc:[tt("C'est un|forme")+' ',SHAPES[kd],''],why:W[kd]}}};
 // 4.111 (backlog CON-12 to CON-17, « pour finir le CP », programme of 2025): ordinals, position words and the grid, solids,
 // groups (the meaning of multiplication), reading a table, two-step problems, written addition, and lengths with a ruler
 // and masses with a balance before the units of the CE1 (longueur and masse, step 0). Drawn in code, no images.
@@ -480,9 +480,9 @@ Object.assign(GEN,{
    choices:fourOf(ans,[...new Set([...unit,...MOTIF])]),a:ans,k:'m'+seq.join('')+pos,l:tt('Suites et motifs'),calc:['',ans,''],why:tt('Cherche le morceau qui se répète, {u}, puis continue-le jusqu’au point d’interrogation.',{u:unit.join('')})}},
  encadrer:(m,lo=0)=>{const kind=pick(['entre','encadre','range']),top=Math.max(20,m);
   if(kind==='entre'){const a=rnd(Math.max(0,Math.min(lo,top-3)),top-2),b=a+2,txt=tt('Quel nombre est entre {a} et {b} ?',{a,b});
-   return{html:pbq(txt),say:txt,choices:fourOf(String(a+1),[a,b,a-1,b+1,a+10].filter(x=>x>=0).map(String)),a:String(a+1),k:'e'+a,l:tt('Intercaler'),calc:[`${a} < `,a+1,` < ${b}`],why:tt('Après {a}, on dit {c}, puis {b} : {c} est entre les deux.',{a,b,c:a+1})}}
+   return{html:pbq(txt),say:txt,choices:fourOf(String(a+1),[a,b,a-1,b+1,a+10].filter(x=>x>=0).map(String)),a:String(a+1),k:'e'+a,fixp:{k:'line',from:a-1,to:b+1,start:a,end:a+1,lo:a,hi:b},l:tt('Intercaler'),calc:[`${a} < `,a+1,` < ${b}`],why:tt('Après {a}, on dit {c}, puis {b} : {c} est entre les deux.',{a,b,c:a+1})}}
   if(kind==='encadre'){let n;do{n=rnd(Math.max(11,lo+1),top-1)}while(n%10===0);const t=n-n%10,f=x=>tt('entre {a} et {b}',{a:x,b:x+10}),txt=tt('Entre quelles dizaines est {n} ?',{n});
-   return{html:pbq(txt),say:txt,choices:fourOf(f(t),[f(t-10),f(t+10),t>=20?f(t-20):f(t+20)].filter((x,j)=>j>0||t>=10)),a:f(t),k:'d'+n,l:tt('Encadrer entre deux dizaines'),calc:[`${t} < ${n} < `,t+10,''],
+   return{html:pbq(txt),say:txt,choices:fourOf(f(t),[f(t-10),f(t+10),t>=20?f(t-20):f(t+20)].filter((x,j)=>j>0||t>=10)),a:f(t),k:'d'+n,fixp:{k:'line',from:t,to:t+10,start:t,end:n,lo:t,hi:t+10},l:tt('Encadrer entre deux dizaines'),calc:[`${t} < ${n} < `,t+10,''],
     why:tt('{n}, c’est {d} dizaines et {u} unités : il est après {t} et avant {t2}.',{n,d:t/10,u:n%10,t,t2:t+10})}}
   let v;do{v=Array.from({length:4},()=>rnd(Math.max(0,lo),top))}while(new Set(v).size<4);const ok=[...v].sort((a,b)=>a-b),show=x=>x.join(' · '),sw=(i,j)=>{const c=[...ok];[c[i],c[j]]=[c[j],c[i]];return c};
   const txt=tt('Quelle liste est rangée du plus petit au plus grand ?');
@@ -750,9 +750,9 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
   const c=q.calc||['',q.a,''];
   $('fb').innerHTML=right?`<div class="say ok">${tt('Bravo !')}</div>`
    :`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div><div class="yours">${tt('Ta réponse :')} <s>${esc(withUnit(v,q))}</s></div>
-     <div class="calc">${esc(c[0])}<b>${esc(c[1])}</b>${esc(c[2])}</div>${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}</div>
+     <div class="calc">${esc(c[0])}<b>${esc(c[1])}</b>${esc(c[2])}</div>${test?'':fixPic(q)}${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}</div>
      <button class="btn main big" id="nx">${i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
-  if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},1300+hitWait())}else{$('nx').onclick=next;fixCard('maths')}}
+  if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},1300+hitWait())}else{$('nx').onclick=next;fixCard('maths');if(!test)fixPicPlay(q,false)}}
  function next(){i++;if(i<qs.length)draw();else finish()}
  function finish(){if(unwire)unwire();const n=res.filter(x=>x!=null).length;sessionDone('maths',test,n,ok,secs);
   if(test){const prev=store.get(dailyKey(day),null);if(!prev||ok>prev.ok)store.set(dailyKey(day),{ok,n});

@@ -55,11 +55,13 @@ function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
  draw()}
 // PAR-26 + PAR-27: the egg beside the monster becomes three eggs; she picks one, it hatches (the usual reveal of a new
 // familiar, which follows her at once), then the subjects
-function tutoEgg(){petGift(()=>go(''))}
+// PAR-62 (25/12): the end page of the tutorial is emptied first, so that nothing of it shows between the eggs, the
+// hatching and the subjects; the reveal then opens straight onto the subjects (window._afterNow)
+function tutoEgg(){view().innerHTML='';petGift(()=>go(''))}
 function petGift(done){if(petBonus())return done();
  eggChoice(it=>{if(!it)return done();const p=PET_BONUS[it.i];store.set('devoirs.petbonus',{i:it.i,g:0});
-  window._afterReveal=done;gearReveal('bonus',0,{k:'F',j:it.i,rare:2,kind:'pet',egg:p.egg,title:tt('Un nouveau familier !'),name:p.name,say:tt('Un nouveau familier : {n} !',{n:p.name})})},
-  PET_BONUS.map((p,i)=>({cat:'bonus',i,col:p.egg})))}
+  window._afterReveal=done;window._afterNow=1;gearReveal('bonus',0,{k:'F',j:it.i,rare:2,kind:'pet',egg:p.egg,motif:EGG_MOTIF[it.i%3],title:tt('Un nouveau familier !'),name:p.name,say:tt('Un nouveau familier : {n} !',{n:p.name})})},
+  PET_BONUS.map((p,i)=>({cat:'bonus',i,col:p.egg,motif:EGG_MOTIF[i%3]})))}
 // it grows at her BONUS_GROW-th victory, all subjects together (the same reveal as a familiar of the ladder that grows)
 function bonusGrowMaybe(){const b=petBonus();if(!b||b.g||$('reveal'))return false;
  const w=Object.keys(CATS).filter(isShown).reduce((t,c)=>t+wins(c),0);if(w<BONUS_GROW)return false;

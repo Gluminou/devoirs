@@ -74,13 +74,15 @@ const STEP = n => p.evaluate(n => {
   const v = view(), vis = e => !!e && e.offsetParent !== null && !e.disabled, all = s => [...v.querySelectorAll(s)].filter(vis);
   // the last button of a reveal is « later » when there are two (a won mini-game: « Play! » would leave the Test)
   for (const o of document.querySelectorAll('.reveal, #reveal, .ovl, .modal')) { const bt = [...o.querySelectorAll('button')].filter(vis); if (bt.length) { bt[bt.length - 1].click(); return 'overlay'; } }
+  // CON-105: touch what changed before the choices appear (three touches beside show it)
+  const chg = v.querySelector('.chg:not(.found) .chgp'); if (chg && vis(chg)) { const p = v.querySelector('.chg .chgp[data-c="0"]') || chg; for (let k = 0; k < 3; k++) p.click(); if (!v.querySelector('.chg.found')) throw new Error('CON-105: the choices never appeared'); return 'change'; }
   const nx = ['nx', 'next', 'rok', 'gsgo'].map(x => document.getElementById(x)).find(vis); if (nx) { nx.click(); return 'next'; }
   // CON-83: on some questions she opens the mat and fills the box of ten before she answers
   const ob = document.getElementById('obgo');
   if (vis(ob) && ob.getAttribute('aria-expanded') === 'false' && n % 3 === 0) { ob.click(); const loose = v.querySelectorAll('.omat .ojs .jet:not(.oit .jet)').length; for (let i = 0; i < 10; i++) { const t = v.querySelector('.ojs .jet'); if (t) for (const e of ['pointerdown', 'pointerup']) t.dispatchEvent(new PointerEvent(e, { bubbles: true, pointerId: 1, clientX: 5, clientY: 5 })); }
     // CON-92 … CON-121: the other mats move things with a touch; each one must answer a touch and say something
     if (!v.querySelector('.omat .ojs .jet:not(.oit .jet)') && v.querySelector('.omat')) { const m = v.querySelector('.omat'), t = m.querySelector('.ojs .oit, .oshade, #ogo, button.opack');
-      const before = m.parentNode.innerHTML; if (t) t.click(); if (!v.querySelector('.omat .omsg') || (t && t.id !== 'ogo' && v.querySelector('#obmat').innerHTML === before)) throw new Error('CON-92: a touch on the mat changed nothing'); return 'objects'; }
+      const before = m.parentNode.innerHTML; if (t) t.click(); if (!v.querySelector('.omat .omsg') || (t && t.id !== 'ogo' && v.querySelector('#obmat').innerHTML === before)) throw new Error('CON-92: a touch on the mat changed nothing ' + (t ? t.className + '#' + t.id : 'no target') + ' ' + m.className); return 'objects'; }
     if (loose >= 10 && !v.querySelector('.obox.full')) throw new Error('CON-83: ten counters did not close the box'); return 'objects'; }
   const lok = document.getElementById('lok');
   if (lok) { const t = all('.lbank .ltile:not(.gone)'); if (t.length) { t[0].click(); return 'tile'; } if (vis(lok)) { lok.click(); return 'check'; } }

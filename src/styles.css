@@ -1690,3 +1690,40 @@ html.cataon{overflow:hidden}
 .ogo{grid-column:1/-1;justify-content:center}
 .obon .frames{display:none}
 @media(max-width:700px){.omove,.ostory,.ofill{grid-template-columns:1fr}.oit{width:32px;height:32px}.oit .jet{width:28px;height:28px}.oplate{width:90px;min-height:90px}}
+/* PAR-63: on the first « choose a subject » screen, her character and the familiar beside Gribouille */
+.fpickg.withpet{display:flex;align-items:center;gap:14px;max-width:920px}.fpickg.withpet .guide{flex:1;min-width:0}.fpickg.withpet .gimg{width:clamp(96px,19vw,190px)}
+.pickpet{flex:none;width:clamp(120px,21vw,210px)}.pickpet svg{width:100%;height:auto;overflow:visible;display:block}.pickpet g.pet{cursor:pointer}
+@media(max-width:600px){.fpickg.withpet{flex-direction:column;gap:4px}.pickpet{width:140px}}
+/* ART-22: the egg stays whole (.egg-whole) until the reveal opens it at --c; then its two halves do the old animation */
+.egg-top,.egg-bottom{visibility:hidden}.reveal .egg-top,.reveal .egg-bottom{visibility:visible;opacity:1}
+.reveal .egg-whole{animation:ewgone .01s linear var(--c) forwards}@keyframes ewgone{to{visibility:hidden}}.tuegg .egg-crack{display:none}
+/* CON-105: what changed from « un chat » to « deux chats » */
+.chg{max-width:640px;margin:6px auto 12px;padding:12px 16px;border-radius:18px;background:var(--card,#fff);border:2px solid var(--line);text-align:center}
+.chga{font-family:var(--read);font-size:clamp(24px,5vw,34px);color:var(--muted)}
+.chgto{width:0;height:0;margin:4px auto;border-left:12px solid transparent;border-right:12px solid transparent;border-top:14px solid #2B1E3F;opacity:.6}
+.chgb{font-family:var(--read);font-size:clamp(30px,6.5vw,44px);line-height:1.3}.chgw{display:inline-flex}
+.chgp{font:inherit;color:inherit;background:none;border:0;padding:0 1px;border-radius:8px;cursor:pointer}
+.chgp.hit{background:#FFE58F;color:#1F2A44;box-shadow:0 0 0 3px #2B1E3F inset}.chgp.miss{animation:chgno .35s}
+@keyframes chgno{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.chgmsg{margin:8px 0 0;font-weight:700}.chg.found .chgmsg{color:var(--ok)}
+.gchoices.chgwait{display:none}
+@media(prefers-reduced-motion:reduce){.chgp.miss{animation:none}}
+/* CON-106: put the capital and the full stop */
+.punct{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:2px;max-width:720px;margin:10px auto 14px;font-family:var(--read);font-size:clamp(32px,7vw,48px)}
+.pw{font:inherit;color:inherit;background:var(--card,#fff);border:2px solid var(--line);border-radius:12px;padding:2px 10px;cursor:pointer}.pw.up{border-color:#2B1E3F;background:#FFF1C2}
+.ps{width:30px;height:56px;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:flex-end;justify-content:center}
+.ps i{width:12px;height:12px;border-radius:50%;border:2px dashed var(--muted);margin-bottom:10px}.ps.on i{background:#2B1E3F;border:2px solid #2B1E3F}
+.ps.here i{background:var(--ok);border:2px solid var(--ok);animation:pulse 1s ease-in-out 3}.pw.here{border-color:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 35%,transparent)}
+/* CON-114/118/119/120/122: the pictures of a maths correction */
+.fixp{margin:8px auto 4px}.fstrip{position:relative;display:flex;justify-content:center;gap:0;padding-top:34px;max-width:100%;overflow-x:auto}
+.fcell{min-width:44px;padding:8px 4px;border:2px solid #2B1E3F;margin-left:-2px;background:var(--card,#fff);font-weight:700;font-size:20px;text-align:center}
+.fcell:first-child{border-radius:10px 0 0 10px}.fcell:last-of-type{border-radius:0 10px 10px 0}
+.fcell.here{background:#E8E3F6}.fcell.bound{background:#FFE58F}.fcell.end{background:color-mix(in srgb,var(--ok) 25%,#fff);color:#1F2A44}
+.fstrip[data-k="line"] .fcell{min-width:36px;font-size:16px}
+.fstrip{padding-top:78px}.ftok{position:absolute;width:60px;height:78px;pointer-events:none;transform:translate(-50%,-100%);transition:left .35s cubic-bezier(.3,1.4,.5,1),top .35s;left:0;top:0}
+.fmirror{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}.frow{display:flex;gap:4px}.frow .jet{width:24px;height:24px}
+.fglass{width:6px;height:44px;border-radius:3px;background:repeating-linear-gradient(#9FC5F8 0 6px,#fff 6px 10px);box-shadow:0 0 0 2px #2B1E3F}
+.fmirror .frow:last-child{transform:scaleX(-1)}
+@media(prefers-reduced-motion:reduce){.ftok{transition:none}}.ftok svg{width:100%;height:100%;display:block}
+.fticks{animation:fpop .4s ease-out both}@keyframes fpop{from{opacity:0}to{opacity:1}}
+@media(max-width:520px){.fstrip[data-k="line"]{width:100%}.fstrip[data-k="line"] .fcell{min-width:0;flex:1 1 0;padding:7px 0;font-size:14px}}

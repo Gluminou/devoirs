@@ -1705,6 +1705,43 @@ html.cataon{overflow:hidden}
 .ogo{grid-column:1/-1;justify-content:center}
 .obon .frames{display:none}
 @media(max-width:700px){.omove,.ostory,.ofill{grid-template-columns:1fr}.oit{width:32px;height:32px}.oit .jet{width:28px;height:28px}.oplate{width:90px;min-height:90px}}
+/* PAR-63: on the first « choose a subject » screen, her character and the familiar beside Gribouille */
+.fpickg.withpet{display:flex;align-items:center;gap:14px;max-width:920px}.fpickg.withpet .guide{flex:1;min-width:0}.fpickg.withpet .gimg{width:clamp(96px,19vw,190px)}
+.pickpet{flex:none;width:clamp(120px,21vw,210px)}.pickpet svg{width:100%;height:auto;overflow:visible;display:block}.pickpet g.pet{cursor:pointer}
+@media(max-width:600px){.fpickg.withpet{flex-direction:column;gap:4px}.pickpet{width:140px}}
+/* ART-22: the egg stays whole (.egg-whole) until the reveal opens it at --c; then its two halves do the old animation */
+.egg-top,.egg-bottom{visibility:hidden}.reveal .egg-top,.reveal .egg-bottom{visibility:visible;opacity:1}
+.reveal .egg-whole{animation:ewgone .01s linear var(--c) forwards}@keyframes ewgone{to{visibility:hidden}}.tuegg .egg-crack{display:none}
+/* CON-105: what changed from « un chat » to « deux chats » */
+.chg{max-width:640px;margin:6px auto 12px;padding:12px 16px;border-radius:18px;background:var(--card,#fff);border:2px solid var(--line);text-align:center}
+.chga{font-family:var(--read);font-size:clamp(24px,5vw,34px);color:var(--muted)}
+.chgto{width:0;height:0;margin:4px auto;border-left:12px solid transparent;border-right:12px solid transparent;border-top:14px solid #2B1E3F;opacity:.6}
+.chgb{font-family:var(--read);font-size:clamp(30px,6.5vw,44px);line-height:1.3}.chgw{display:inline-flex}
+.chgp{font:inherit;color:inherit;background:none;border:0;padding:0 1px;border-radius:8px;cursor:pointer}
+.chgp.hit{background:#FFE58F;color:#1F2A44;box-shadow:0 0 0 3px #2B1E3F inset}.chgp.miss{animation:chgno .35s}
+@keyframes chgno{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.chgmsg{margin:8px 0 0;font-weight:700}.chg.found .chgmsg{color:var(--ok)}
+.gchoices.chgwait{display:none}
+@media(prefers-reduced-motion:reduce){.chgp.miss{animation:none}}
+/* CON-106: put the capital and the full stop */
+.punct{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:2px;max-width:720px;margin:10px auto 14px;font-family:var(--read);font-size:clamp(32px,7vw,48px)}
+.pw{font:inherit;color:inherit;background:var(--card,#fff);border:2px solid var(--line);border-radius:12px;padding:2px 10px;cursor:pointer}.pw.up{border-color:#2B1E3F;background:#FFF1C2}
+.ps{width:30px;height:56px;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:flex-end;justify-content:center}
+.ps i{width:12px;height:12px;border-radius:50%;border:2px dashed var(--muted);margin-bottom:10px}.ps.on i{background:#2B1E3F;border:2px solid #2B1E3F}
+.ps.here i{background:var(--ok);border:2px solid var(--ok);animation:pulse 1s ease-in-out 3}.pw.here{border-color:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 35%,transparent)}
+/* CON-114/118/119/120/122: the pictures of a maths correction */
+.fixp{margin:8px auto 4px}.fstrip{position:relative;display:flex;justify-content:center;gap:0;padding-top:34px;max-width:100%;overflow-x:auto}
+.fcell{min-width:44px;padding:8px 4px;border:2px solid #2B1E3F;margin-left:-2px;background:var(--card,#fff);font-weight:700;font-size:20px;text-align:center}
+.fcell:first-child{border-radius:10px 0 0 10px}.fcell:last-of-type{border-radius:0 10px 10px 0}
+.fcell.here{background:#E8E3F6}.fcell.bound{background:#FFE58F}.fcell.end{background:color-mix(in srgb,var(--ok) 25%,#fff);color:#1F2A44}
+.fstrip[data-k="line"] .fcell{min-width:36px;font-size:16px}
+.fstrip{padding-top:78px}.ftok{position:absolute;width:60px;height:78px;pointer-events:none;transform:translate(-50%,-100%);transition:left .35s cubic-bezier(.3,1.4,.5,1),top .35s;left:0;top:0}
+.fmirror{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}.frow{display:flex;gap:4px}.frow .jet{width:24px;height:24px}
+.fglass{width:6px;height:44px;border-radius:3px;background:repeating-linear-gradient(#9FC5F8 0 6px,#fff 6px 10px);box-shadow:0 0 0 2px #2B1E3F}
+.fmirror .frow:last-child{transform:scaleX(-1)}
+@media(prefers-reduced-motion:reduce){.ftok{transition:none}}.ftok svg{width:100%;height:100%;display:block}
+.fticks{animation:fpop .4s ease-out both}@keyframes fpop{from{opacity:0}to{opacity:1}}
+@media(max-width:520px){.fstrip[data-k="line"]{width:100%}.fstrip[data-k="line"] .fcell{min-width:0;flex:1 1 0;padding:7px 0;font-size:14px}}
 </style>
 </head>
 <body>
@@ -2414,6 +2451,7 @@ function fixCard(cat){const fb=$('fb'),c=fb&&fb.querySelector('.corr'),nx=$('nx'
  v.querySelectorAll('.kbd,.pad').forEach(x=>x.remove());if($('lok')){const lb=v.querySelector('.lbank');if(lb)lb.remove()}['mok','lok'].forEach(id=>{const b=$(id);if(b){const r=b.closest('.row');(r||b).remove()}});
  const d=document.createElement('div');d.className='fixc';
  d.innerHTML=`<div class="ld">${ld}</div><div class="bg${cat==='dictee'||han?'':' dsp'}${long?' long':''}${han?' han':''}">${bg}</div>${wh?`<div class="wh">${wh}</div>`:''}`;
+ const fp=c.querySelector('.fixp');if(fp)d.appendChild(fp); // CON-114/118/119/120/122: the picture that shows the answer
  d.appendChild(nx);fb.innerHTML='';fb.appendChild(d);requestAnimationFrame(()=>scroll(d))}
 // End of an Exercice: the score, and again or done. (Tests end with battleEnd.)
 function endCard(ok,n,area,id,again,backTo,extra){
@@ -3633,7 +3671,8 @@ function fxAim(){return .31}
 function fxTargetSVG(){return `<svg viewBox="0 0 100 120" aria-hidden="true"><image href="art/ui/cible.webp" x="11.85" y="0" width="76.3" height="120"/></svg>`}
 /* Icons drawn in the style of the characters and monsters: round shapes, a thick dark outline, flat bright colours.
    I(x) turns an emoji used as an icon into its drawing (any other text is returned as it is). */
-const IO='stroke="#2A2340" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+// ART-23 (25/12, DA): the outline is the plum of the drawings and thinner (it was 3, too thick next to the pictures)
+const IO='stroke="#2B1E3F" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"';
 const ICO={
  grow:`<rect x="15" y="15" width="18" height="18" rx="4" fill="#FDE68A" ${IO}/><path d="M5 13 V5 H13 M35 5 H43 V13 M43 35 V43 H35 M13 43 H5 V35" fill="none" ${IO}/><path d="M6 6 L13 13 M42 6 L35 13 M42 42 L35 35 M6 42 L13 35" stroke="#2A2340" stroke-width="3" stroke-linecap="round"/>`,
  shrink:`<rect x="17" y="17" width="14" height="14" rx="3.5" fill="#FDE68A" ${IO}/><path d="M6 13 H13 V6 M35 6 V13 H42 M42 35 H35 V42 M13 42 V35 H6" fill="none" ${IO}/>`,
@@ -3671,7 +3710,7 @@ const ICO={
  hourglass:`<path d="M14 8 Q14 20 24 24 Q14 28 14 40 H34 Q34 28 24 24 Q34 20 34 8Z" fill="#E0F2FE" ${IO}/><path d="M19 12 H29 Q27 18 24 20 Q21 18 19 12Z M17 38 Q24 30 31 38Z" fill="#FBBF24"/><path d="M11 6 H37 M11 42 H37" stroke="#2A2340" stroke-width="4" stroke-linecap="round"/>`,
  clock:`<circle cx="24" cy="24" r="19" fill="#fff" ${IO}/><path d="M24 12 V24 L32 28" ${IO}/><circle cx="24" cy="24" r="2" fill="#2A2340"/>${[0,90,180,270].map(a=>`<circle cx="${24+15*Math.cos(a*Math.PI/180)}" cy="${24+15*Math.sin(a*Math.PI/180)}" r="1.6" fill="#2A2340"/>`).join('')}`,
  half:`<circle cx="24" cy="24" r="18" fill="#FDE68A" ${IO}/><path d="M24 6 A18 18 0 0 1 24 42 Z" fill="#F472B6" ${IO}/><path d="M24 4 V44" stroke="#2A2340" stroke-width="3" stroke-dasharray="3 3"/>`,
- hundred:`<rect x="3" y="10" width="42" height="28" rx="8" fill="#E5484D" ${IO}/><text x="24" y="31" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="17" fill="#fff">100</text>`,
+ hundred:`<rect x="6" y="6" width="36" height="36" rx="4" fill="#E5484D"/><path d="M42 30 V38 Q42 42 38 42 H6 V36 H36 V30Z" fill="#B42A2F"/><path d="M9.600 6 V42 M13.200 6 V42 M16.800 6 V42 M20.400 6 V42 M24 6 V42 M27.600 6 V42 M31.200 6 V42 M34.800 6 V42 M38.400 6 V42 M6 9.600 H42 M6 13.200 H42 M6 16.800 H42 M6 20.400 H42 M6 24 H42 M6 27.600 H42 M6 31.200 H42 M6 34.800 H42 M6 38.400 H42" stroke="#F6A3A6" stroke-width=".9"/><path d="M10 11 H19" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/><rect x="6" y="6" width="36" height="36" rx="4" fill="none" ${IO}/>`,
  question:`<circle cx="24" cy="24" r="19" fill="#A78BFA" ${IO}/><path d="M18 18 Q18 11 24 11 Q31 11 31 17 Q31 22 24 24 V28" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="35" r="2.6" fill="#fff"/>`,
  ruler:`<rect x="4" y="16" width="40" height="16" rx="3" fill="#FDE047" ${IO}/><path d="M10 16 V24 M17 16 V21 M24 16 V24 M31 16 V21 M38 16 V24" stroke="#2A2340" stroke-width="2.4" stroke-linecap="round"/>`,
  hop:`<path d="M6 38 Q14 12 22 38 Q30 12 38 38" fill="none" stroke="#2A2340" stroke-width="3" stroke-dasharray="4 4" stroke-linecap="round"/><circle cx="6" cy="38" r="3.6" fill="#34D399" ${IO}/><circle cx="22" cy="38" r="3.6" fill="#34D399" ${IO}/><path d="M38 30 L42 38 L34 38Z" fill="#E5484D" ${IO}/>`,
@@ -3679,12 +3718,12 @@ const ICO={
  shapes:`<rect x="5" y="24" width="16" height="16" rx="2" fill="#3D8BF2" ${IO}/><circle cx="34" cy="32" r="9" fill="#F472B6" ${IO}/><path d="M24 5 L34 21 H14Z" fill="#FDE047" ${IO}/>`,
  plus:`<circle cx="24" cy="24" r="19" fill="#34D399" ${IO}/><path d="M24 14 V34 M14 24 H34" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`,
  minus:`<circle cx="24" cy="24" r="19" fill="#60A5FA" ${IO}/><path d="M14 24 H34" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`,
- ten:`<rect x="4" y="10" width="40" height="28" rx="8" fill="#3D8BF2" ${IO}/><text x="24" y="31" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="18" fill="#fff">10</text>`,
+ ten:`<rect x="3" y="17" width="42" height="14" rx="3" fill="#3D8BF2"/><rect x="3" y="26" width="42" height="5" rx="2" fill="#1D5FC4"/><path d="M7.200 17 V31 M11.400 17 V31 M15.600 17 V31 M19.800 17 V31 M24 17 V31 M28.200 17 V31 M32.400 17 V31 M36.600 17 V31 M40.800 17 V31" stroke="#2B1E3F" stroke-width="1.200"/><path d="M6 20 H14" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/><rect x="3" y="17" width="42" height="14" rx="3" fill="none" ${IO}/>`,
  apple:`<path d="M24 14 Q10 6 7 20 Q6 36 18 42 Q24 44 30 42 Q42 36 41 20 Q38 6 24 14Z" fill="#E5484D" ${IO}/><path d="M24 14 Q24 8 28 4" fill="none" ${IO}/><path d="M26 9 Q33 4 36 9 Q30 13 26 9Z" fill="#4ADE80" ${IO}/><circle cx="15" cy="22" r="2.6" fill="#fff" opacity=".7"/>`,
  scale:`<path d="M24 6 V40 M14 42 H34 M8 14 H40" ${IO}/><path d="M8 14 L3 28 H13Z M40 14 L35 28 H45Z" fill="#FDE047" ${IO}/><circle cx="24" cy="8" r="3" fill="#FDE047" ${IO}/>`,
  next:`<rect x="4" y="10" width="40" height="28" rx="14" fill="#34D399" ${IO}/><path d="M16 17 L23 24 L16 31 M26 17 L33 24 L26 31" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`,
  prev:`<rect x="4" y="10" width="40" height="28" rx="14" fill="#F97316" ${IO}/><path d="M32 17 L25 24 L32 31 M22 17 L15 24 L22 31" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`,
- double:`<rect x="4" y="10" width="40" height="28" rx="8" fill="#F472B6" ${IO}/><text x="24" y="31" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="18" fill="#fff">×2</text>`,
+ double:`<rect x="4" y="12" width="40" height="24" rx="6" fill="#FBCFE8"/><path d="M44 28 V30 Q44 36 38 36 H10 Q4 36 4 32 H38 Q44 32 44 28Z" fill="#F472B6"/><path d="M24 14 V34" stroke="#2B1E3F" stroke-width="1.600" stroke-linecap="round"/><circle cx="11" cy="19" r="2.600" fill="#2B1E3F"/><circle cx="17" cy="29" r="2.600" fill="#2B1E3F"/><circle cx="31" cy="19" r="2.600" fill="#2B1E3F"/><circle cx="37" cy="29" r="2.600" fill="#2B1E3F"/><path d="M8 15 H14" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/><rect x="4" y="12" width="40" height="24" rx="6" fill="none" ${IO}/>`,
  bricks:`<rect x="4" y="26" width="19" height="12" rx="2" fill="#E5484D" ${IO}/><rect x="25" y="26" width="19" height="12" rx="2" fill="#E5484D" ${IO}/><rect x="14" y="12" width="20" height="12" rx="2" fill="#F97316" ${IO}/>`,
  euro:`<circle cx="24" cy="24" r="19" fill="#FDE047" ${IO}/><circle cx="24" cy="24" r="14" fill="none" stroke="#B45309" stroke-width="2"/><path d="M31 16 Q27 13 23 14 Q16 16 16 24 Q16 32 23 34 Q27 35 31 32 M12 21 H26 M12 27 H26" fill="none" stroke="#2A2340" stroke-width="3" stroke-linecap="round"/>`,
  bus:`<rect x="5" y="8" width="38" height="28" rx="6" fill="#FDE047" ${IO}/><rect x="10" y="13" width="12" height="10" rx="2" fill="#BFE6FF" ${IO}/><rect x="26" y="13" width="12" height="10" rx="2" fill="#BFE6FF" ${IO}/><circle cx="14" cy="38" r="4.6" fill="#2A2340"/><circle cx="34" cy="38" r="4.6" fill="#2A2340"/>`,
@@ -3824,7 +3863,10 @@ const TI_N=['maths','dictee','geo','science','lecture','histoire','orthographe',
 // ART-16 (Glums 22/12): the Dictée headphones and the Grammaire ink pot are copies of their stickers without the small
 // loose bits (little notes, sparkles, drops) that made a ragged white outline at icon size; the stickers stay as they are.
 const ICOART={clock:'lw/23f0',dictee:'ui/ico-dictee',lecture:'theme/maths-2-lecture',maths:'stk/maths-11',geo:'stk/geo-0',science:'stk/science-2',histoire:'stk/lecture-1',orthographe:'stk/dictee-12',grammaire:'ui/ico-grammaire',
- exo:'item/dictee-e3',test:'theme/lecture-0-test',satchel:'lw/1f392',chest:'stk/lecture-16'};
+ exo:'item/dictee-e3',test:'theme/lecture-0-test',satchel:'lw/1f392',chest:'stk/lecture-16',
+ // ART-23 (25/12): the icons that already have a drawing in the app use it (the word drawings of Lecture, art/lw)
+ flash:'lw/270f',outfit:'lw/1f457',speaker:'ui/e-1f50a',rocket:'lw/1f680',star:'lw/2b50',paw:'lw/1f43e',ruler:'lw/1f4cf',hop:'lw/1f998',
+ apple:'lw/1f34e',bricks:'lw/1f9f1',bus:'lw/1f68c',map:'lw/1f5fa',ocean:'lw/1f30a',flag:'lw/1f6a9',bug:'lw/1f41b',ice:'lw/1f9ca'};
 // ART-21 (Glums 25/12: the same white outline everywhere): an icon shows the picture whose outline is drawn in, art/bord
 // (tools/contour.py); art/theme, art/mon and art/pet have theirs. Elsewhere (class emi) the plain picture stays.
 const bord=f=>f.replace(/^(?=(stk|item|lw|ui)\/)/,'bord/'),bordPic=h=>h&&h.replace(/(src="art\/)(?=(stk|item|lw|ui)\/)/,'$1bord/');
@@ -4515,10 +4557,21 @@ function shoeboxSVG(c){if(newLook())return `<svg viewBox="0 0 120 100" aria-hidd
 function cabinSVG(){if(newLook())return `<img class="cabimg" src="${NL.ui('cabin')}" alt="">`;
  return `<svg viewBox="0 0 160 200" preserveAspectRatio="none" aria-hidden="true"><rect x="4" y="4" width="152" height="192" rx="10" fill="none" stroke="#F5C542" stroke-width="6"/>
  <path d="M4 14 H156" stroke="#8B5A2B" stroke-width="8"/></svg>`}
-function eggSVG(cat,col){const c=col||{maths:'#C4B5FD',dictee:'#FDBA74',geo:'#86EFAC',science:'#99F6E4',histoire:'#FCD9B0',orthographe:'#DDD6FE',grammaire:'#A7F3D0'}[cat]||'#FDE68A';
- return `<svg viewBox="0 0 100 120" aria-hidden="true"><g class="egg-bottom"><path d="M12 66 Q12 116 50 116 Q88 116 88 66 L76 74 L64 62 L52 76 L40 62 L28 74 Z" fill="${c}" ${SW}/><circle cx="30" cy="96" r="5" fill="#fff" opacity=".6"/><circle cx="68" cy="100" r="4" fill="#fff" opacity=".6"/></g>
- <g class="egg-top"><path d="M12 66 Q10 6 50 6 Q90 6 88 66 L76 74 L64 62 L52 76 L40 62 L28 74 Z" fill="${c}" ${SW}/><circle cx="38" cy="30" r="6" fill="#fff" opacity=".6"/><circle cx="66" cy="44" r="5" fill="#fff" opacity=".6"/><circle cx="50" cy="20" r="3" fill="#fff" opacity=".6"/></g>
- <path class="egg-crack" d="M30 40 L38 48 L34 56 L44 60" fill="none" stroke="#2A2340" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+/* ART-22 (25/12, DA): the egg is drawn whole until it is touched (the old one was a capsule already cracked): plum outline,
+   one thin white border, the darker shade bottom right, one highlight top left, a pattern of its own (EGG_MOTIF: the
+   three eggs to choose differ by more than their colour). The two halves are only shown when the reveal opens it. */
+const EGG_MOTIF=['pois','vagues','taches'];let eggN=0;
+function eggSVG(cat,col,motif){const c=col||{maths:'#C4B5FD',dictee:'#FDBA74',geo:'#86EFAC',science:'#99F6E4',histoire:'#FCD9B0',orthographe:'#DDD6FE',grammaire:'#A7F3D0'}[cat]||'#FDE047';
+ const id='eg'+(++eggN),O='#2B1E3F',dk=x=>'#'+[1,3,5].map(i=>Math.round(255*Math.pow(parseInt(x.slice(i,i+2),16)/255,1.8)).toString(16).padStart(2,'0')).join(''),m=mix(c,'#ffffff',.55),d=dk(c),m2=dk(m);
+ const E='M50 7 C73 7 90 43 90 71 C90 98 73 114 50 114 C27 114 10 98 10 71 C10 43 27 7 50 7Z',Z='L79 76 L68 62 L56 77 L44 62 L32 77 L21 63';
+ const top='M50 7 C73 7 90 43 90 68 '+Z+' L10 68 C10 43 27 7 50 7Z',bot='M90 68 '+Z+' L10 68 C10 98 27 114 50 114 C73 114 90 98 90 68Z';
+ const sh='M71 14 C86 34 84 88 46 114 C80 120 96 96 92 66 C90 40 82 22 71 14Z';
+ const st=(x,y,r)=>{let p='';for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5+.15,q=k%2?r*.52:r;p+=(k?'L':'M')+(x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}return p+'Z'};
+ const M={pois:`<circle cx="45" cy="40" r="6.500"/><circle cx="62" cy="28" r="4.500"/><circle cx="63" cy="54" r="8"/><circle cx="28" cy="62" r="5"/><circle cx="42" cy="84" r="8"/><circle cx="70" cy="86" r="6"/><circle cx="20" cy="88" r="5"/><circle cx="54" cy="106" r="5"/>`,
+  vagues:`<path d="M4 50 Q15 38 26 50 T48 50 T70 50 T96 50 V63 Q85 51 74 63 T52 63 T30 63 T4 63Z"/><path d="M4 84 Q15 72 26 84 T48 84 T70 84 T96 84 V97 Q85 85 74 97 T52 97 T30 97 T4 97Z"/>`,
+  taches:`<path d="${st(46,42,10)}"/><path d="${st(66,56,9)}"/><path d="${st(34,76,9)}"/><path d="${st(62,92,11)}"/><circle cx="60" cy="27" r="3.500"/><circle cx="20" cy="58" r="3.500"/><circle cx="82" cy="78" r="3.500"/><circle cx="36" cy="101" r="3.500"/>`}[motif||'pois'];
+ const part=(cl,p)=>`<g class="${cl}"><path d="${p}" fill="#fff" stroke="#fff" stroke-width="9" stroke-linejoin="round"/><clipPath id="${id}${cl}"><path d="${p}"/></clipPath><g clip-path="url(#${id}${cl})"><path d="${E}" fill="${c}"/><g fill="${m}" stroke="${m}" stroke-width="2" stroke-linejoin="round">${M}</g><clipPath id="${id}${cl}s"><path d="${sh}"/></clipPath><g clip-path="url(#${id}${cl}s)"><path d="${E}" fill="${d}"/><g fill="${m2}" stroke="${m2}" stroke-width="2" stroke-linejoin="round">${M}</g></g><path d="M27 40 Q31 25 42 18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/><circle cx="24.500" cy="50" r="2.600" fill="#fff" opacity=".9"/></g><path d="${p}" fill="none" stroke="${O}" stroke-width="3" stroke-linejoin="round"/></g>`;
+ return `<svg viewBox="0 0 100 120" aria-hidden="true" style="overflow:visible">${part('egg-bottom',bot)}${part('egg-top',top)}<g class="egg-whole">${part('ew',E).replace('class="ew"','')}</g><path class="egg-crack" d="M30 66 L38 74 L46 63 L55 75 L62 65" fill="none" stroke="${O}" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
 // JEU-65 (Glums' photo, 23/12): a theme had no closed thing to touch, the screen was empty until she opened it. A closed pot
 // of paint, in the colour of the theme: the lid pops off, the pot tips over and its paint covers the screen.
 function potSVG(c){const o='stroke="#2B1E3F" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"',d=mix(c,'#2B1E3F',.28),h=mix(c,'#ffffff',.45);
@@ -4549,7 +4602,7 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind
  else if(r.kind==='shoes')stage=`<div class="shoebox">${shoeboxSVG(SHOES[cat][r.j][1].c)}</div><div class="prize walk">${shoePicture(cat,r.j)}</div>`;
  else if(r.kind==='robe')stage=`<div class="cabin${newLook()?' nl':''}">${cabinSVG()}<div class="spin mascot m-idle">${avatarSVG(cat,v,null,{noPet:true})}</div><div class="curtain l"></div><div class="curtain r"></div></div>`;
  else if(r.kind==='fx')stage=`<div class="fxstage"><div class="fxtarget">${fxTargetSVG()}</div></div>`;
- else if(r.kind==='pet')stage=`<div class="egg">${eggSVG(cat,r.egg)}</div><div class="prize hatch">${petPicture(cat,r.j,1)}</div>`;
+ else if(r.kind==='pet')stage=`<div class="egg">${eggSVG(cat,r.egg,r.motif)}</div><div class="prize hatch">${petPicture(cat,r.j,1)}</div>`;
  else if(r.kind==='grow')stage=`<div class="aura"></div><div class="prize baby">${petPicture(cat,r.j,1)}</div><div class="prize grown">${petPicture(cat,r.j,2)}</div>`;
  else if(r.kind==='sticker')stage=newLook()
   // 4.122 (backlog JEU-09): the sticker comes out of an envelope that opens (drawn pieces: closed, open, front pocket)
@@ -4595,7 +4648,7 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind
   setTimeout(()=>{themeVisitor(true);themeBurst(innerWidth/2,innerHeight*.35,22)},500);setTimeout(()=>themeBurst(innerWidth*.25,innerHeight*.6,14),1100);setTimeout(()=>themeBurst(innerWidth*.75,innerHeight*.6,14),1500)});
  };
  el.addEventListener('pointerup',open);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')open()});el.tabIndex=-1;setTimeout(()=>{try{el.focus({preventScroll:true})}catch(e){}},50);
- const close=()=>{document.documentElement.classList.remove('rvlive');setTimeout(()=>guideNovelty(r.kind),700);if(window.themePreview){window.themePreview=null;applyTheme()}el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);if(window._afterReveal){const f=window._afterReveal;window._afterReveal=null;setTimeout(f,450)}};
+ const close=()=>{document.documentElement.classList.remove('rvlive');setTimeout(()=>guideNovelty(r.kind),700);if(window.themePreview){window.themePreview=null;applyTheme()}el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);if(window._afterReveal){const f=window._afterReveal,now=window._afterNow;window._afterReveal=null;window._afterNow=null;setTimeout(f,now?0:450)}};
  if($('rtry'))$('rtry').onclick=()=>{if(r.kind==='sticker'||r.kind==='decor'){window._afterReveal=null;close();go('#album');return}if(r.kind==='mini'){window._afterReveal=null;close();go('#minijeux/'+MINI[cat].id);return}if(r.kind==='fx'){store.set('devoirs.fx',cat+':'+r.j);track('effet_choisi',{c:cat,i:r.j});close();return}if(r.kind==='theme'){store.set('devoirs.theme',{cat,i:r.j});track('theme_choisi',{c:cat,i:r.j});applyTheme()}else{store.set('devoirs.pet',{cat,i:r.j});companionCat=undefined;companion(cat)}close()};
  $('rok').onclick=close}
 // JEU-33 (Glums 2026-12-22): the reveal of a mini-game or of its next levels shows the row of levels 0 to 10: the ones
@@ -4950,9 +5003,9 @@ const GEN={
   calc:n<10?['',n,'']:[`${Array(t).fill(10).join(' + ')}${u?' + '+u:''} = `,n,''],why:countWhy(n)}},
  compare:(m,lo=0)=>{const a=rnd(lo,m),b=Math.random()<.15?a:rnd(lo,m),s=a<b?'<':a>b?'>':'=';return{q:`${a} ? ${b}`,a:s,k:`${a}?${b}`,cmp:1,l:tt('Plus petit, plus grand ou pareil ?'),
   calc:[`${a} `,s,` ${b}`],why:cmpWhy(a,b)}},
- next:(m,lo=0)=>{const a=rnd(Math.min(lo,m-1),m-1);return{q:`${a} → ?`,a:a+1,k:a,l:tt('Le nombre juste après'),calc:[`${a} → `,a+1,''],why:a%10===9?tt('Après {a}, on dit {b} : les unités repartent à zéro et on passe à la dizaine suivante.',{a,b:a+1}):tt("Après {a}, on dit {b} : c'est {a} + 1.",{a,b:a+1})}},
- prev:(m,lo=0)=>{const a=rnd(Math.max(1,lo+1),m);return{q:`? → ${a}`,a:a-1,k:a,l:tt('Le nombre juste avant'),calc:['',a-1,` → ${a}`],why:a%10===0?tt("Juste avant {a}, il y a {b} : on revient à la dizaine d'avant, et les unités finissent par 9.",{a,b:a-1}):tt("Juste avant {a}, il y a {b} : c'est {a} − 1.",{a,b:a-1})}},
- double:(m,lo=0)=>{const a=pick(newPart(DLIST,m,lo));return{q:`${a} + ${a} = ?`,a:2*a,k:a,l:tt('Le double'),calc:[`${a} + ${a} = `,2*a,''],why:doubleWhy(a)}},
+ next:(m,lo=0)=>{const a=rnd(Math.min(lo,m-1),m-1);return{q:`${a} → ?`,a:a+1,k:a,fixp:{k:'step',from:a-2,to:a+2,start:a,end:a+1},l:tt('Le nombre juste après'),calc:[`${a} → `,a+1,''],why:a%10===9?tt('Après {a}, on dit {b} : les unités repartent à zéro et on passe à la dizaine suivante.',{a,b:a+1}):tt("Après {a}, on dit {b} : c'est {a} + 1.",{a,b:a+1})}},
+ prev:(m,lo=0)=>{const a=rnd(Math.max(1,lo+1),m);return{q:`? → ${a}`,a:a-1,k:a,fixp:{k:'step',from:a-3,to:a+1,start:a,end:a-1},l:tt('Le nombre juste avant'),calc:['',a-1,` → ${a}`],why:a%10===0?tt("Juste avant {a}, il y a {b} : on revient à la dizaine d'avant, et les unités finissent par 9.",{a,b:a-1}):tt("Juste avant {a}, il y a {b} : c'est {a} − 1.",{a,b:a-1})}},
+ double:(m,lo=0)=>{const a=pick(newPart(DLIST,m,lo));return{q:`${a} + ${a} = ?`,a:2*a,k:a,fixp:a<=10?{k:'mirror',n:a}:undefined,l:tt('Le double'),calc:[`${a} + ${a} = `,2*a,''],why:doubleWhy(a)}},
  trou:(m,lo=0)=>{const c=rnd(Math.max(2,lo+1),m),a=lo>0?rnd(1,c-1):rnd(0,c),b=c-a;return Math.random()<.5
   ?{q:`${a} + ? = ${c}`,a:b,k:`${a}+?=${c}`,obj:c<=20?{k:'fill',a,c}:undefined,l:tt("Complète l'addition à trou"),calc:[`${a} + `,b,` = ${c}`],why:gapWhy(a,c)}
   :{q:`? + ${b} = ${c}`,a:a,k:`?+${b}=${c}`,obj:c<=20?{k:'fill',a:b,c}:undefined,l:tt("Complète l'addition à trou"),calc:['',a,` + ${b} = ${c}`],why:tt("Le nombre caché, c'est {c} − {b} = {a}. Vérifie : {a} + {b} = {c}.",{c,b,a})}},
@@ -5034,7 +5087,7 @@ const GEN={
    return{html:pbq(txt)+shapeSVG(kd),say:txt,a:n,k:(side?'c':'v')+kd+'-'+rnd(0,999),l:tt('Les côtés et les sommets'),calc:['',n,''],
     why:kd==='cercle'?tt('Le cercle est tout rond : aucun côté droit, aucun sommet.'):side?tt('Compte les traits droits : un {f} a {n} côtés.',{f:SHAPES[kd],n}):tt('Compte les coins : un {f} a {n} sommets.',{f:SHAPES[kd],n})}}
   const kinds=['carré','rectangle','triangle','cercle'],kd=pick(kinds),W={carré:tt('4 côtés tous pareils.'),rectangle:tt('4 côtés : 2 longs et 2 courts.'),triangle:tt('3 côtés et 3 pointes.'),cercle:tt('Tout rond, sans aucun coin.')};
-  return{html:shapeSVG(kd),choices:kinds.map(x=>SHAPES[x]),a:SHAPES[kd],k:kd+'-'+rnd(0,9999),l:tt('Quelle est cette forme ?'),calc:[tt("C'est un|forme")+' ',SHAPES[kd],''],why:W[kd]}}};
+  return{html:shapeSVG(kd),choices:kinds.map(x=>SHAPES[x]),a:SHAPES[kd],k:kd+'-'+rnd(0,9999),fixp:kd==='carré'?{k:'square'}:undefined,l:tt('Quelle est cette forme ?'),calc:[tt("C'est un|forme")+' ',SHAPES[kd],''],why:W[kd]}}};
 // 4.111 (backlog CON-12 to CON-17, « pour finir le CP », programme of 2025): ordinals, position words and the grid, solids,
 // groups (the meaning of multiplication), reading a table, two-step problems, written addition, and lengths with a ruler
 // and masses with a balance before the units of the CE1 (longueur and masse, step 0). Drawn in code, no images.
@@ -5303,9 +5356,9 @@ Object.assign(GEN,{
    choices:fourOf(ans,[...new Set([...unit,...MOTIF])]),a:ans,k:'m'+seq.join('')+pos,l:tt('Suites et motifs'),calc:['',ans,''],why:tt('Cherche le morceau qui se répète, {u}, puis continue-le jusqu’au point d’interrogation.',{u:unit.join('')})}},
  encadrer:(m,lo=0)=>{const kind=pick(['entre','encadre','range']),top=Math.max(20,m);
   if(kind==='entre'){const a=rnd(Math.max(0,Math.min(lo,top-3)),top-2),b=a+2,txt=tt('Quel nombre est entre {a} et {b} ?',{a,b});
-   return{html:pbq(txt),say:txt,choices:fourOf(String(a+1),[a,b,a-1,b+1,a+10].filter(x=>x>=0).map(String)),a:String(a+1),k:'e'+a,l:tt('Intercaler'),calc:[`${a} < `,a+1,` < ${b}`],why:tt('Après {a}, on dit {c}, puis {b} : {c} est entre les deux.',{a,b,c:a+1})}}
+   return{html:pbq(txt),say:txt,choices:fourOf(String(a+1),[a,b,a-1,b+1,a+10].filter(x=>x>=0).map(String)),a:String(a+1),k:'e'+a,fixp:{k:'line',from:a-1,to:b+1,start:a,end:a+1,lo:a,hi:b},l:tt('Intercaler'),calc:[`${a} < `,a+1,` < ${b}`],why:tt('Après {a}, on dit {c}, puis {b} : {c} est entre les deux.',{a,b,c:a+1})}}
   if(kind==='encadre'){let n;do{n=rnd(Math.max(11,lo+1),top-1)}while(n%10===0);const t=n-n%10,f=x=>tt('entre {a} et {b}',{a:x,b:x+10}),txt=tt('Entre quelles dizaines est {n} ?',{n});
-   return{html:pbq(txt),say:txt,choices:fourOf(f(t),[f(t-10),f(t+10),t>=20?f(t-20):f(t+20)].filter((x,j)=>j>0||t>=10)),a:f(t),k:'d'+n,l:tt('Encadrer entre deux dizaines'),calc:[`${t} < ${n} < `,t+10,''],
+   return{html:pbq(txt),say:txt,choices:fourOf(f(t),[f(t-10),f(t+10),t>=20?f(t-20):f(t+20)].filter((x,j)=>j>0||t>=10)),a:f(t),k:'d'+n,fixp:{k:'line',from:t,to:t+10,start:t,end:n,lo:t,hi:t+10},l:tt('Encadrer entre deux dizaines'),calc:[`${t} < ${n} < `,t+10,''],
     why:tt('{n}, c’est {d} dizaines et {u} unités : il est après {t} et avant {t2}.',{n,d:t/10,u:n%10,t,t2:t+10})}}
   let v;do{v=Array.from({length:4},()=>rnd(Math.max(0,lo),top))}while(new Set(v).size<4);const ok=[...v].sort((a,b)=>a-b),show=x=>x.join(' · '),sw=(i,j)=>{const c=[...ok];[c[i],c[j]]=[c[j],c[i]];return c};
   const txt=tt('Quelle liste est rangée du plus petit au plus grand ?');
@@ -5573,9 +5626,9 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
   const c=q.calc||['',q.a,''];
   $('fb').innerHTML=right?`<div class="say ok">${tt('Bravo !')}</div>`
    :`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div><div class="yours">${tt('Ta réponse :')} <s>${esc(withUnit(v,q))}</s></div>
-     <div class="calc">${esc(c[0])}<b>${esc(c[1])}</b>${esc(c[2])}</div>${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}</div>
+     <div class="calc">${esc(c[0])}<b>${esc(c[1])}</b>${esc(c[2])}</div>${test?'':fixPic(q)}${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}</div>
      <button class="btn main big" id="nx">${i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
-  if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},1300+hitWait())}else{$('nx').onclick=next;fixCard('maths')}}
+  if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},1300+hitWait())}else{$('nx').onclick=next;fixCard('maths');if(!test)fixPicPlay(q,false)}}
  function next(){i++;if(i<qs.length)draw();else finish()}
  function finish(){if(unwire)unwire();const n=res.filter(x=>x!=null).length;sessionDone('maths',test,n,ok,secs);
   if(test){const prev=store.get(dailyKey(day),null);if(!prev||ok>prev.ok)store.set(dailyKey(day),{ok,n});
@@ -6002,10 +6055,11 @@ function makeSci(sp,cat='science'){if(sp&&sp.n!=null&&sp.l)return makeNum(sp);co
   const th=(cat==='orthographe'?((C[cat]||{}).themes)||[]:sThemes(cat)).find(t=>t.id===Q.th)||{title:'',icon:'🔬'};
   const order=Q.ch.length===2&&/^(oui|non|il flotte|il coule)$/.test(Q.ch[0][0])?ids:shuffle(ids.slice());
   return{type:Q.th,kind:Q.th,form:'sci',id:Q.id,spec:{id:Q.id,s:sp.s},k:'sci:'+Q.id,say:tc(Q.q),voice:Q.v?tc(Q.v):'',noHear:!!Q.noear,pic:Q.pic,choices:order,labels,a:String(Q.a),
-   fix:RAWCASE.includes(cat)?tc(Q.why||''):`${cap(labels[Q.a])}. ${tc(Q.why||'')}`.trim(),ans:RAWCASE.includes(cat)?labels[Q.a]:cap(labels[Q.a]),raw:RAWCASE.includes(cat),why:tc(Q.why||''),cat:th.title,icon:th.icon,statKey:sKey(Q.th,cat),missKey:QCM[cat].miss,catId:cat,lg}}finally{Math.random=real}}
+   fix:RAWCASE.includes(cat)?tc(Q.why||''):`${cap(labels[Q.a])}. ${tc(Q.why||'')}`.trim(),ans:RAWCASE.includes(cat)?labels[Q.a]:cap(labels[Q.a]),raw:RAWCASE.includes(cat),why:tc(Q.why||''),cat:th.title,icon:th.icon,statKey:sKey(Q.th,cat),missKey:QCM[cat].miss,catId:cat,lg,chg:Array.isArray(Q.chg)&&Q.chg.length===2?Q.chg:null,punct:typeof Q.punct==='string'?Q.punct:null}}finally{Math.random=real}}
 const sspec=id=>({id,s:Math.floor(Math.random()*1e9)});
 // The science Test at level L: about a third on the questions of level L, the rest from all levels opened, themes shared out.
-function buildSciTest(L,cat='science',lang,N=TEST_N){const open=sQs(cat,lang).filter(q=>q.lvl<=L);if(!open.length)return[];const ths=[...new Set(open.map(q=>q.th))];
+// CON-105: a question that first asks what changed (chg) is for exercises only
+function buildSciTest(L,cat='science',lang,N=TEST_N){const open=sQs(cat,lang).filter(q=>q.lvl<=L&&!sciExOnly(q));if(!open.length)return[];const ths=[...new Set(open.map(q=>q.th))];
  const sp=missDue(QCM[cat].miss,x=>open.some(q=>q.id===x.spec.id),4).map(x=>Object.assign({},x.spec,{r:x.id}));
  const fresh=open.filter(q=>q.lvl===L),nFresh=L>0&&fresh.length?Math.round((N-sp.length)/3):0,used=new Set(sp.map(x=>x.id));
  const take=pool=>{let p=pool.filter(q=>!used.has(q.id));if(!p.length)p=open.filter(q=>!used.has(q.id));if(!p.length)return null;const q=pick(p);used.add(q.id);return sspec(q.id)};
@@ -6049,9 +6103,10 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
    <div class="gq"><span>${esc(q.say)}</span> <button class="btn" id="qsay" aria-label="${tt('Réécouter')}">🔊</button></div>
    ${q.pic?`<div class="bigpic">${q.pic}</div>`:''}${q.map?`<div class="mapbox">${mapSVG(q.map)}</div>`:''}${q.flag?`<div class="bigflag"><img src="flags/${q.flag}.svg" alt="${tt('un drapeau')}"></div>`:''}
    ${q.flags?`<div class="flags">${q.flags.map(id=>`<button class="gf" data-ch="${id}"><img src="flags/${id}.svg" alt=""></button>`).join('')}</div>`:''}
-   ${q.choices?`<div class="gchoices${qcm?' grid2':''}">${q.choices.map(id=>opt(q,id)).join('')}</div>`:''}<div class="fb" id="fb"></div>`;
+   ${q.chg&&!test&&!q.chgDone?chgHTML(q):''}${q.punct&&!test?punctHTML(q):''}${q.choices&&!(q.punct&&!test)?`<div class="gchoices${qcm?' grid2':''}${q.chg&&!test&&!q.chgDone?' chgwait':''}">${q.choices.map(id=>opt(q,id)).join('')}</div>`:''}<div class="fb" id="fb"></div>`;
   view().querySelectorAll('[data-say]').forEach(x=>x.onclick=e=>{e.stopPropagation();speak(cap(label(q,x.dataset.say)),V,qcm?.72:.8)});
   view().querySelectorAll('[data-ch]').forEach(x=>x.onclick=()=>answer(x.dataset.ch,x));
+  if(q.chg&&!test&&!q.chgDone)chgWire(q);if(q.punct&&!test)punctWire(q,answer);
   if(q.map&&q.map.tap)mapLift(view().querySelector('.map'));
   if(q.map&&q.map.tap)view().querySelector('.map').addEventListener('click',e=>{if(q.map.feats){const f=e.target.closest('[data-f]');if(f)answer(f.dataset.f,f);return}const t=e.target.closest('[data-id],[data-o]');if(!t)return;
    answer(q.kind==='oceans'?t.dataset.o:q.kind==='continents'?t.dataset.c:t.dataset.id,t)});
@@ -6158,7 +6213,7 @@ function makeNum(sp){const n=sp.n,l=sp.l;if(!KEYS[l]||!Number.isFinite(n))return
 function buildOrthTest(L,lang){const words=sQs('orthographe',lang).some(q=>q.lvl<=L),qs=words?buildSciTest(L,'orthographe',lang,TEST_N-3):[];
  dicteeNumbers(lang,numStep(L,lang),TEST_N-qs.length).forEach(n=>qs.push(makeNum(numSpec(n,lang))));return shuffle(qs)}
 // one question of the placement fight, at level L
-function orthProbe(L,lang,k){const p=k%3===2?[]:sQs('orthographe',lang).filter(x=>+x.lvl===L);if(p.length)return makeSci(sspec(pick(p).id),'orthographe');
+function orthProbe(L,lang,k){const p=k%3===2?[]:sQs('orthographe',lang).filter(x=>+x.lvl===L&&!sciExOnly(x));if(p.length)return makeSci(sspec(pick(p).id),'orthographe');
  const j=numStep(L,lang),[a,b]=nRange(j,lang);return makeNum(numSpec(rnd(j?nLad(lang)[j-1][1]+1:a,b),lang))}
 // ---- the pages ----
 function orthographe(b,c){const cat='orthographe',ls=catLangs(cat);
@@ -7114,7 +7169,22 @@ function homePick(){document.body.classList.add('nocorner');const t=window._pick
  view().innerHTML=`<div class="fpickg">${guideHTML(t,'cheer',t===G_SAY.pick?G_SAY.pick:G_SAY.tour)}</div><div class="fpickw">${pickTiles()}</div>`;
  fitHome();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHome);guideWire(view());
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));pickWire(view());const acts=document.querySelector('.tiles.acts');if(acts)acts.classList.add('fpulse');
- setTimeout(()=>{if(ftuePicking()&&(!location.hash||location.hash==='#'))gSpeak(t===G_SAY.pick?G_SAY.pick:G_SAY.tour)},G_IN)}
+ const pet=ftuePicking()&&pickShowPet(t===G_SAY.pick?G_SAY.pick:G_SAY.tour);
+ setTimeout(()=>{if(!pet&&ftuePicking()&&(!location.hash||location.hash==='#'))gSpeak(t===G_SAY.pick?G_SAY.pick:G_SAY.tour)},G_IN)}
+/* PAR-63 (Glums 25/12: Gribouille asked to touch the familiar on the one screen that did not show it, and his bubble cut
+   the voice asking to choose a subject): her character and the familiar that just hatched stand beside Gribouille, at
+   the top. The first time, he speaks of the familiar (the sentence of guideNovelty, recorded); once she touched it, or
+   a few seconds after he finished, he invites her to choose a subject. Still one Gribouille. */
+function pickShowPet(t){const v=view(),g=v.querySelector('.fpickg');if(!g)return false;
+ g.insertAdjacentHTML('beforeend',`<div class="pickpet">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="6 10 146 150"')}</div>`);
+ const pg=g.querySelector('.pickpet g.pet[data-p]');if(!pg){g.querySelector('.pickpet').remove();return false}g.classList.add('withpet');
+ const seen=store.get('devoirs.guide',null)||[];if(seen.includes('pet'))return false;store.set('devoirs.guide',[...seen,'pet']);
+ const [c,i]=pg.dataset.p.split(':');petNewTake(c,+i); // JEU-93 would put a second bubble: this sentence already says it
+ const gd=g.querySelector('.guide'),bub=gd.querySelector('.gbub'),t1=GUIDE_NEWS.pet,acts=v.querySelector('.tiles.acts');
+ bub.textContent=t1;gd.dataset.say=t1;if(acts)acts.classList.remove('fpulse');let done=false,tm=0;
+ const next=()=>{clearTimeout(tm);document.removeEventListener('click',tap,true);if(done||!bub.isConnected)return;done=true;bub.textContent=t;gd.dataset.say=t;if(acts)acts.classList.add('fpulse');gSpeak(t)};
+ const tap=e=>{if(e.target.closest&&e.target.closest('.pickpet g.pet')){clearTimeout(tm);tm=setTimeout(next,2600)}};document.addEventListener('click',tap,true);
+ setTimeout(()=>{if(!bub.isConnected||done)return;Promise.resolve(gSpeak(t1)).then(()=>{if(!done)tm=setTimeout(next,4000)})},G_IN);return true}
 // the end of her very first fight (the trial fight, or a Lecture Test which has none): the guided visit of home is next
 function ftueFirstFightDone(){if(!store.get('devoirs.ftuepick',false))return;store.set('devoirs.ftuepick',null);store.set('devoirs.ftuehome',1)}
 
@@ -7174,7 +7244,8 @@ const GUIDE_NEWS={pet:tt("Ton premier familier ! Il te suit partout. Touche-le p
  sticker:tt('Ton premier sticker ! Va le coller où tu veux dans Mon album.'),
  decor:tt('Un décor pour ton album ! Choisis-le pour une page de Mon album.'),
  fx:tt('Ton premier effet de combat ! Il part sur le monstre à chaque bonne réponse. Tu le choisis avant chaque combat.')};
-function guideNovelty(kind){const f=store.get(FTUE_KEY,null);if(!f||!f.place||!GUIDE_NEWS[kind]||battle)return;const seen=store.get('devoirs.guide',null)||[];if(seen.includes(kind))return;
+function guideNovelty(kind){const f=store.get(FTUE_KEY,null);if(!f||!f.place||!GUIDE_NEWS[kind]||battle)return;if(kind==='pet'&&ftuePicking())return; // PAR-63: said on homePick, beside the familiar
+const seen=store.get('devoirs.guide',null)||[];if(seen.includes(kind))return;
  store.set('devoirs.guide',[...seen,kind]);guideTip(GUIDE_NEWS[kind],null,'cheer')}
 
 /* ---------- trial fight (placement), first visit of each subject, for a profile made by the first launch ---------- */
@@ -7209,7 +7280,7 @@ function trialQs(cat,lang,levels){if(cat==='lecture')return LECT.trialQs(lang,le
    q=make({t:E.type,m:maxAt(E.type,L),lo:stepFloor(E.type,stepAt(E.type,L),L),s:Math.floor(Math.random()*1e9)})}
   else if(cat==='geo'){const l=geoLevels()[L];if(!l)break;q=makeGeo(gspec(l.kind,pick(l.items),L))}
   else if(cat==='orthographe')q=orthProbe(L,lang,k);
-  else if(QCM_CATS.includes(cat)){const p=sQs(cat).filter(x=>+x.lvl===L);if(!p.length)break;q=makeSci(sspec(pick(p).id),cat)}
+  else if(QCM_CATS.includes(cat)){const p=sQs(cat).filter(x=>+x.lvl===L&&!sciExOnly(x));if(!p.length)break;q=makeSci(sspec(pick(p).id),cat)}
   if(add(q,L))break}});
  return {qs:out,levels:lv}}
 function guideTip(text,target,pose='point',say){const old=$('ftip');if(old)old.remove();const tip=document.createElement('div');tip.className='ftip';tip.id='ftip';
@@ -7999,11 +8070,13 @@ function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
  draw()}
 // PAR-26 + PAR-27: the egg beside the monster becomes three eggs; she picks one, it hatches (the usual reveal of a new
 // familiar, which follows her at once), then the subjects
-function tutoEgg(){petGift(()=>go(''))}
+// PAR-62 (25/12): the end page of the tutorial is emptied first, so that nothing of it shows between the eggs, the
+// hatching and the subjects; the reveal then opens straight onto the subjects (window._afterNow)
+function tutoEgg(){view().innerHTML='';petGift(()=>go(''))}
 function petGift(done){if(petBonus())return done();
  eggChoice(it=>{if(!it)return done();const p=PET_BONUS[it.i];store.set('devoirs.petbonus',{i:it.i,g:0});
-  window._afterReveal=done;gearReveal('bonus',0,{k:'F',j:it.i,rare:2,kind:'pet',egg:p.egg,title:tt('Un nouveau familier !'),name:p.name,say:tt('Un nouveau familier : {n} !',{n:p.name})})},
-  PET_BONUS.map((p,i)=>({cat:'bonus',i,col:p.egg})))}
+  window._afterReveal=done;window._afterNow=1;gearReveal('bonus',0,{k:'F',j:it.i,rare:2,kind:'pet',egg:p.egg,motif:EGG_MOTIF[it.i%3],title:tt('Un nouveau familier !'),name:p.name,say:tt('Un nouveau familier : {n} !',{n:p.name})})},
+  PET_BONUS.map((p,i)=>({cat:'bonus',i,col:p.egg,motif:EGG_MOTIF[i%3]})))}
 // it grows at her BONUS_GROW-th victory, all subjects together (the same reveal as a familiar of the ladder that grows)
 function bonusGrowMaybe(){const b=petBonus();if(!b||b.g||$('reveal'))return false;
  const w=Object.keys(CATS).filter(isShown).reduce((t,c)=>t+wins(c),0);if(w<BONUS_GROW)return false;
@@ -8356,6 +8429,67 @@ function learnedWire(cat){view().querySelectorAll('.mgrid .ms.got[data-l]').forE
  const open=()=>{const L=+m.dataset.l,lang=m.dataset.lang||undefined;sfx('pop');m.classList.remove('mtap');void m.offsetWidth;m.classList.add('mtap');
   gribNote(learnedText(cat,lang,L));track('bestiaire_appris',{c:cat,l:lang||'',n:L})};
  m.onclick=open;m.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}}})}
+/* CON-105 (25/12, « Un chat », puis « deux chats »): before choosing the sentence that is well written, in an exercise
+   (never in a fight), she touches what changed from one group of words to the other: the new word (un → deux) and the
+   letters added at the end (chat → chats, cheval → chevaux). A question of the content gets it with chg: [before,
+   after], words in the same order. The choices appear once she found everything, or after three touches beside.
+   Its sentences are written only (no recorded voice yet). */
+function chgParts(a,b){const A=a.split(' '),B=b.split(' ');
+ return B.map((w,k)=>{const o=A[k]||'';if(w===o)return[[w,0]];let n=0;while(n<w.length&&n<o.length&&w[n]===o[n])n++;
+  return n>=2?[[w.slice(0,n),0],[w.slice(n),1]]:[[w,1]]})}
+function chgHTML(q){const P=chgParts(q.chg[0],q.chg[1]);let j=0;
+ return `<div class="chg"><div class="chga">${esc(q.chg[0])}</div><div class="chgto" aria-hidden="true"></div>
+  <div class="chgb">${P.map(w=>`<span class="chgw">${w.map(([t,c])=>`<button class="chgp" data-c="${c}" data-j="${j++}">${esc(t)}</button>`).join('')}</span>`).join(' ')}</div>
+  <p class="chgmsg" id="chgmsg">${esc(tt('Touche ce qui a changé.'))}</p></div>`}
+function chgWire(q){const box=view().querySelector('.chg');if(!box)return;let miss=0;
+ const all=[...box.querySelectorAll('.chgp[data-c="1"]')],done=()=>{q.chgDone=1;const c=view().querySelector('.gchoices');if(c)c.classList.remove('chgwait');
+  box.classList.add('found');$('chgmsg').textContent=tt('Bravo ! Maintenant, choisis celui qui est bien écrit.');sfx('good')};
+ box.querySelectorAll('.chgp').forEach(b=>b.onclick=()=>{if(q.chgDone)return;
+  if(b.dataset.c==='1'){b.classList.add('hit');sfx('pop');if(all.every(x=>x.classList.contains('hit')))done()}
+  else{b.classList.remove('miss');void b.offsetWidth;b.classList.add('miss');beep(false);if(++miss>=3){all.forEach(x=>x.classList.add('hit','shown'));done()}}})}
+// the questions that ask her to do something on the words (chg, punct) are for exercises: never in a fight or the trial
+function sciExOnly(q){return !!(q&&(q.chg||q.punct))}
+/* CON-106 (25/12, « Le chat dort »): the sentence comes without its capital and its full stop; she touches a word to give
+   it its capital, a space between two words or after the last one to put a full stop there, then « C'est fini ».
+   Right = a capital on the first word only, one full stop at the end only. When she misses, the correction says where
+   one takes a breath (the why of the question). A question of the content gets it with punct: « Le chat dort. ». */
+function punctHTML(q){const W=q.punct.replace(/[.!?]\s*$/,'').split(' ');
+ return `<div class="punct" aria-label="${esc(tt('La phrase'))}">${W.map((w,k)=>`<button class="pw" data-k="${k}">${esc(k?w:w[0].toLowerCase()+w.slice(1))}</button><button class="ps" data-k="${k}" aria-label="${esc(tt('Mettre un point ici'))}"><i></i></button>`).join('')}</div>
+  <div class="row"><button class="btn main big" id="pdone">${tt('C’est fini')}</button></div>`}
+function punctWire(q,answer){const box=view().querySelector('.punct');if(!box)return;const W=q.punct.replace(/[.!?]\s*$/,'').split(' '),cap=new Set(),dot=new Set();
+ const show=()=>{box.querySelectorAll('.pw').forEach(b=>{const k=+b.dataset.k,w=k?W[k]:W[0][0].toLowerCase()+W[0].slice(1),up=cap.has(k);b.textContent=up?w[0].toUpperCase()+w.slice(1):(k?w:w);b.classList.toggle('up',up)});
+  box.querySelectorAll('.ps').forEach(b=>b.classList.toggle('on',dot.has(+b.dataset.k)))};
+ box.querySelectorAll('.pw').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;cap.has(k)?cap.delete(k):cap.add(k);sfx('pop');show()});
+ box.querySelectorAll('.ps').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;dot.has(k)?dot.delete(k):dot.add(k);sfx('pop');show()});
+ $('pdone').onclick=()=>{const last=W.length-1,ok=cap.size===1&&cap.has(0)&&dot.size===1&&dot.has(last);
+  const her=[...box.querySelectorAll('.pw')].map((b,k)=>b.textContent+(dot.has(k)?'.':'')).join(' ');q.labels.x=her;
+  box.querySelectorAll('button').forEach(b=>b.disabled=true);$('pdone').remove();answer(ok?q.a:'x',box);
+  if(!ok){const S=box.querySelectorAll('.ps');S[S.length-1].classList.add('here');box.querySelector('.pw').classList.add('here')}}} // where to breathe, where to start
+/* After a mistake in maths, a picture that shows instead of telling (CON-69: no number line under the calculations;
+   these only come with the correction). CON-118/119: on a strip of numbers a counter takes one step forward (the
+   number just after) or back (just before). CON-122: the number takes its place on the strip between its two tens,
+   which light up as the counter passes them. CON-120: a double is a row of things and the same row in a mirror.
+   CON-114: a square drawn on its point turns back flat: it was a square all along. Written and drawn only. */
+function fixPic(q){const o=q.fixp;if(!o)return '';
+ if(o.k==='step'||o.k==='line'){const a=Math.max(0,o.from),b=o.to,n=[];for(let x=a;x<=b;x++)n.push(x);
+  return `<div class="fixp fstrip" data-k="${o.k}" data-start="${o.start}" data-end="${o.end}"${o.lo!=null?` data-lo="${o.lo}" data-hi="${o.hi}"`:''}>${n.map(x=>`<span class="fcell${x===o.start?' here':''}" data-n="${x}">${x}</span>`).join('')}<span class="ftok" aria-hidden="true">${fixWalker()}</span></div>`}
+ if(o.k==='mirror'){const row=`<span class="frow">${('<i class="jet"></i>').repeat(o.n)}</span>`;return `<div class="fixp fmirror">${row}<span class="fglass" aria-hidden="true"></span>${row}</div>`}
+ return ''}
+// The child's own character walks on the strip (her outfit, no familiar so it stays small).
+function fixWalker(){try{return avatarSVG('',null,null,{noPet:1})}catch(e){return '<i class="jet"></i>'}}
+function fixPicPlay(q,right){const box=$('fb')&&$('fb').querySelector('.fixp');
+ if(!right&&q.fixp&&q.fixp.k==='square'){const r=view().querySelector('svg.shape rect');if(r&&r.animate){const m=/rotate\((-?[\d.]+)/.exec(r.getAttribute('transform')||''),deg=m?+m[1]:0;
+  r.style.transformBox='view-box';r.style.transformOrigin='100px 100px';r.removeAttribute('transform');
+  r.animate([{transform:`rotate(${deg}deg)`},{transform:`rotate(${deg}deg)`,offset:.25},{transform:'rotate(0deg)'}],{duration:1600,easing:'ease-in-out',fill:'forwards'});
+  setTimeout(()=>{if(!r.isConnected)return;const g=r.parentNode,x=+r.getAttribute('x'),y=+r.getAttribute('y'),w=+r.getAttribute('width'),t=9;g.setAttribute('stroke','var(--ok)');
+   // one small mark across each side: the four sides are the same length
+   g.insertAdjacentHTML('beforeend',`<path class="fticks" d="M${x+w/2} ${y-t}v${2*t}M${x+w+t} ${y+w/2}h${-2*t}M${x+w/2} ${y+w-t}v${2*t}M${x-t} ${y+w/2}h${2*t}"/>`)},1650)}return}
+ if(!box||!box.classList.contains('fstrip'))return;const tok=box.querySelector('.ftok'),cells=[...box.querySelectorAll('.fcell')],at=n=>cells.find(c=>+c.dataset.n===n);
+ const place=n=>{const c=at(n);if(!c)return;tok.style.left=(c.offsetLeft+c.offsetWidth/2)+'px';tok.style.top=(c.offsetTop-4)+'px'};
+ const s=+box.dataset.start,e=+box.dataset.end,lo=box.dataset.lo,hi=box.dataset.hi,d=e>=s?1:-1;place(s);let x=s;
+ const step=()=>{if(!box.isConnected||x===e){const c=at(e),h=hi!=null&&at(+hi);if(c)c.classList.add('end');if(h)h.classList.add('bound');return}x+=d;place(x);sfx('pop');const c=at(x);if(c&&(String(x)===lo||String(x)===hi))c.classList.add('bound');setTimeout(step,box.dataset.k==='line'?260:700)};
+ if(lo!=null){const c=at(+lo);if(c)c.classList.add('bound')}
+ setTimeout(step,600)}
 /* ---------- PAR-27: choose the first familiar among three eggs ---------- */
 /* Glums (backlog PAR-27, FTUE redesign of 22/12, for new customers): the first familiar (PAR-26) comes out of an egg the
    child chooses among three. Advised « à adapter, avec des familiers déjà dessinés »: the three eggs are the first
@@ -8371,10 +8505,12 @@ function eggSay(){return tt('Choisis ton œuf ! Un petit compagnon est caché de
 function eggChoice(done,items){items=items||eggChoiceCats().map(c=>({cat:c,i:0}));if(!items.length){done(null);return}const old=$('eggpick');if(old)old.remove();
  const el=document.createElement('div');el.id='eggpick';el.className='eggpick';el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Choisis ton œuf !'));
  el.innerHTML=`<div class="epg">${guideHTML(eggSay(),'point')}</div>
-  <div class="eggs">${items.map((x,k)=>`<button class="eggb" data-k="${k}" style="--k:${k}" aria-label="${esc(tt('Œuf {n}',{n:k+1}))}"><span class="eggi">${eggSVG(x.cat,x.col)}</span></button>`).join('')}</div>`;
+  <div class="eggs">${items.map((x,k)=>`<button class="eggb" data-k="${k}" style="--k:${k}" aria-label="${esc(tt('Œuf {n}',{n:k+1}))}"><span class="eggi">${eggSVG(x.cat,x.col,x.motif)}</span></button>`).join('')}</div>`;
  document.body.appendChild(el);guideWire(el);document.body.classList.add('nocorner');setTimeout(()=>{if(el.isConnected)gSpeak(eggSay())},G_IN);
  let picked=false;el.querySelectorAll('.eggb').forEach(b=>b.onclick=()=>{if(picked)return;picked=true;hush();sfx('pop');const it=items[+b.dataset.k];track('oeuf_choisi',{c:it.cat==='bonus'?'bonus-'+it.i:it.cat});
-  el.classList.add('picked');b.classList.add('on');setTimeout(()=>{el.classList.add('out');document.body.classList.remove('nocorner');setTimeout(()=>{el.remove();done(it)},300)},900)})}
+  el.classList.add('picked');b.classList.add('on');
+  // PAR-62: what comes next (the hatching) opens first, over the eggs, which then go: nothing shows between the two
+  setTimeout(()=>{done(it);setTimeout(()=>{el.classList.add('out');document.body.classList.remove('nocorner');setTimeout(()=>el.remove(),300)},350)},900)})}
 /* ---------- PAR-02: several children in one family, one profile each ---------- */
 /* The storage of each child is in 01-socle.js (FAM_K, PID, famRaw, PLS). Here: « Qui joue ? » when the app opens and
    there is more than one child, « Changer de joueur » on the home page, and Espace parents › Les enfants (add, play,

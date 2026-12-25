@@ -1262,7 +1262,7 @@ const EX=[
  {id:'phrase-image',icon:'🧩',title:()=>tt('Lis la phrase, trouve l\'image'),say:()=>tt('Lis toute la phrase, puis touche le bon dessin.')},
  {id:'ordre',icon:'🔀',title:()=>tt('Remets la phrase dans l\'ordre'),say:()=>tt('Touche les mots dans l\'ordre pour faire la phrase.')},
  {id:'ecrire',icon:'✏️',title:()=>tt('Écris le mot que tu entends'),say:()=>tt('Écoute le mot, puis écris-le avec les lettres.')},
- {id:'vocab',icon:'🗂️',title:()=>tt('Les familles de mots'),say:()=>tt('Écoute la question, puis touche le bon dessin.')},
+ {id:'vocab',icon:'🗂️',title:()=>tt('Les catégories'),say:()=>tt('Écoute la question, puis touche le bon dessin.')},
  {id:'texte',icon:'📖',title:()=>tt('Lis un petit texte'),say:()=>tt('Lis le texte dans ta tête, puis réponds à la question.')},
  {id:'dictee',icon:'📝',title:()=>tt('Petite dictée'),say:()=>tt('Écoute bien, puis touche ce qui est bien écrit.')},
  {id:'sons',icon:'👂',title:()=>tt('Les sons et les syllabes'),say:()=>tt('Écoute le mot ou la phrase, puis réponds.')},
@@ -1557,6 +1557,9 @@ function lSeries(pk,id,k){const own=build(pk,id,k).map(q=>Object.assign(q,{id}))
 function rng(seed){let h=1779033703^seed.length;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),3432918353),h=h<<13|h>>>19;
  return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
 const banks=new Map();
+// CON-108: the four sentences of a picture, each one word away from the right one
+function revOpts(a,rel,b,a2,b2){if(!a2||!b2||a2===b||b2===a)return null;return shuffle([[a,rel,b],[a,rel==='on'?'under':'on',b],[a2,rel,b],[a,rel,b2]])}
+function revQ(pk,a,rel,b,rv,fresh){return{rev:1,s:pk.sent(a,rel,b),src:[a.p,rel,b.p],srcs:rv.map(o=>[o[0].p,o[1],o[2].p]),fresh,pic:pic(a,rel,b),opts:rv.map(o=>({t:pk.sent(...o),ok:o[0]===a&&o[1]===rel&&o[2]===b}))}}
 function phraseBank(pk){if(banks.has(pk))return banks.get(pk);const out=[],seen=new Set(),r=rng('lect-'+pk.code),pk1=a=>a[Math.floor(r()*a.length)];
  pk.steps.forEach((_,k)=>{const W=wordsAt(pk,k),A=W.filter(x=>x.a),S=W.filter(x=>x.s),rels=pk.rels(k);if(A.length<2||S.length<2)return;
   // what the step brings first: a new animal or a new thing, or « under » when it comes
@@ -1579,6 +1582,10 @@ function build(pk,id,k){const qs=[],used=new Set(),N=10;
    const more=shuffle([[a2,rel,b],[a,rel,b2]]).concat(shuffle([[a2,rel,b2],[a3,rel,b],[a,rel,b3]])).filter(o=>o[0]&&o[2]&&o[0]!==o[2]);
    const alt=[[a,rel==='on'?'under':'on',b],...more.slice(0,2)];
    const opts=shuffle([[a,rel,b],...alt]);if(opts.length<4)continue;
+   // CON-108 (25/12): one question in three the other way round: one picture, four sentences that differ by one word
+   // only (sur / sous, the animal, the thing), so she must read the whole sentence
+   const rv=qs.length%3===2?revOpts(a,rel,b,a2,b2):null;
+   if(rv){qs.push(revQ(pk,a,rel,b,rv,x.k===k));continue}
    qs.push({s:pk.sent(a,rel,b),src:[a.p,rel,b.p],srcs:opts.map(o=>[o[0].p,o[1],o[2].p]),fresh:x.k===k,opts:opts.map(o=>({h:pic(...o),ok:o[0]===a&&o[1]===rel&&o[2]===b}))})}}
  else if(id==='vocab'){const T=vocTier(k),cats=[1,2,3].filter(t=>t<=T).flatMap(t=>VOC_TIER[t]),fresh=VOC_TIER[T];
   // half the questions on the families of her tier; « in » (find the one of the family) is the easier form
@@ -1628,9 +1635,10 @@ const CSS=`.lsnd{display:block;margin:0 auto 8px}.lnear{margin-top:10px}.gshow{d
 .gsn{font-family:var(--display);font-style:normal;font-weight:700;font-size:24px;line-height:1;min-height:24px;color:var(--accent)}.gsy.hit .gsn{color:var(--ok)}.gsv{color:var(--accent);text-decoration:underline;text-underline-offset:4px}.gspic .lwi,.gspic{display:block;width:72px;height:72px;font-size:56px;line-height:72px;text-align:center}.gsy.now{background:#FFF1C2;color:#1F2A44;transform:scale(1.1)}.gsy.now i{background:var(--accent);border-color:var(--accent);opacity:1}.gsy.hit b{color:var(--ok)}.gsy.hit i{background:var(--ok);border-color:var(--ok);opacity:1}
 .gbox{display:inline-flex;gap:6px}.gbox i{width:34px;height:34px;border:3px solid currentColor;border-radius:8px;opacity:.5}.gbox i.on{background:var(--accent);border-color:var(--accent);opacity:1}
 .gnum{font-family:var(--display);font-size:34px}.gsyl{font-family:var(--display);font-size:30px;letter-spacing:1px}.gpy{font-family:var(--read)}.ghzgap{display:inline-block;width:.9em;height:.9em;border:3px dashed #94A3B8;border-radius:10px;vertical-align:-.1em;margin:0 .05em}.ghz{font-size:64px;line-height:1.15;font-weight:700}.ghzo{font-size:40px;font-weight:700}.gw{display:inline-block;border:2px solid var(--line);border-radius:8px;padding:0 6px;margin:2px}
-.lwords.gq .gc span{font-size:20px;line-height:1.25}.lflash{transition:opacity .15s}#lagain .lleft{font-size:15px;min-width:1.2em;display:inline-block}#lagain:disabled{opacity:.4}.lflash.gone{opacity:0}
+.lwords.gq .gc span{font-size:20px;line-height:1.25}.lflash{transition:opacity .15s}#lagain .lleft{font-size:15px;min-width:1.2em;display:inline-block}#lagain:disabled{opacity:.4}.lflash.gone{opacity:0}.lready{display:block;margin:-58px auto 18px;position:relative}.lplain1 :is(.syl0,.syl1){color:inherit}.lplain2 .mute{color:inherit;opacity:1}
+.lcopy{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 0 6px}.lcopyt{color:var(--muted);font-size:16px}.lmodel{font-size:clamp(34px,8vw,52px);letter-spacing:.08em;padding:2px 18px;border:3px dashed var(--line);border-radius:16px;background:var(--paper)}
 .lword{font-family:var(--display);font-weight:700;font-size:clamp(46px,12vw,84px);text-align:center;margin:6px 0 16px;line-height:1.15}
-.lsent{font-family:var(--display);font-weight:600;font-size:clamp(26px,6.4vw,44px);text-align:center;margin:6px auto 16px;line-height:1.35;max-width:900px}
+.lone{grid-template-columns:1fr!important;justify-items:center}.lone .lpic{width:min(320px,70vw)}.lsopts{display:grid;gap:10px;max-width:760px;margin:10px auto}.lsopt{font-family:var(--display);font-weight:600;font-size:clamp(22px,5vw,34px);padding:10px 16px;border-radius:16px;border:2px solid var(--line);background:var(--card,#fff);color:inherit;cursor:pointer;text-align:center;line-height:1.3}.lsopt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card,#fff))}.lsopt.no{border-color:var(--bad,#E5484D);background:color-mix(in srgb,var(--bad,#E5484D) 12%,var(--card,#fff))}.lsent{font-family:var(--display);font-weight:600;font-size:clamp(26px,6.4vw,44px);text-align:center;margin:6px auto 16px;line-height:1.35;max-width:900px}
 .lpics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:min(820px,100%);margin:0 auto}@media (max-width:620px){.lpics{grid-template-columns:repeat(2,1fr);width:min(420px,100%)}}
 .lpic{border:3px solid var(--line);background:var(--paper);border-radius:22px;font-size:clamp(50px,14vw,86px);line-height:1;padding:14px 0;min-height:118px;display:flex;align-items:center;justify-content:center}
 .lpic.ok{border-color:var(--ok);box-shadow:0 0 0 5px color-mix(in srgb,var(--ok) 35%,transparent)}.lpic.no{border-color:var(--bad);opacity:.55}
@@ -1688,8 +1696,18 @@ function menu(){css();migrate();const pk=P(),L=langs(),lang=pk.code;
 
 /* One run of questions, for an exercise (10 of one kind) or a Test (4.80: 15 mixing the kinds, against the monster of
    the language, with the arena above; also the placement trial). Each question carries its kind (q.id). */
+// CON-110 (atelier 2): the colour help goes away little by little at the end of the French guide: from « tion » the
+// syllables are no longer coloured, from the last revision the silent letters are no longer grey. A wrong answer
+// brings the colours back on that question (they are help, given when she needs it).
+const FR_PLAIN_SYL=30,FR_PLAIN_MUTE=34;
+const lPlain=(pk,k)=>pk===FR?(k>=FR_PLAIN_SYL?' lplain1':'')+(k>=FR_PLAIN_MUTE?' lplain2':''):'';
+// CON-112 (atelier 6): before her first dictations, she copies the word with its model in view; the copy does not count,
+// then she writes the same word without the model (that one counts). Three times, then never again. After two wrong
+// copies the model goes away too: the copy is never a wall.
+const COPY_N=3,copyKey=pk=>'devoirs.lcopy.'+pk.code;
 function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">${tt('Pas encore assez de mots pour cet exercice.')}</p>`;return}
  const test=!!M.test,lang=pk.code;if(test&&!M.run&&typeof battleFit==='function')battleFit(qs.length);
+ if(!test&&qs[0]&&qs[0].id==='ecrire'&&pk===FR&&(+store.get(copyKey(pk),0)||0)<COPY_N)qs[0].copy=1; // CON-112
  let i=0,ok=0,locked=false,t0=0,ms=0,alive=true,help=0;const res=[]; // PAR-54: help = right only after Gribouille showed how
  const R=test&&typeof runOpen==='function'?runOpen(M.run,'lecture',lang,qs.map(q=>q.spec)):null;
  if(R&&M.run){i=M.run.i;ok=M.run.ok;ms=(M.run.secs||0)*1000;[...M.run.res].forEach((c,j)=>res[j]=c==='1')}
@@ -1701,7 +1719,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
  const exOfQ=q=>EX.find(e=>e.id===q.id),said=new Set();
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
  // CON-84: in an exercise, the first word of Lecture éclair stays as long as she wants; the next ones hide
- const calm=q=>!!q.flash&&!test&&i===0,sayQ=q=>calm(q)?tt('Lis le mot dans ta tête, puis touche la bonne image.'):exOfQ(q).say();
+ const calm=q=>!!q.flash&&!test&&i===0,sayQ=q=>calm(q)?tt('Lis le mot dans ta tête, puis touche la bonne image.'):q.rev?tt('Regarde le dessin, puis touche la bonne phrase.'):exOfQ(q).say();
  const top=q=>`${dots()}${q.near&&!q.again?`<div class="again lnear">${tt('Essaie avec un autre mot')}</div>`:''}<div class="lconsigne"><span>${esc(sayQ(q))}</span><button class="btn" id="lsay" aria-label="${esc(tt('Réécouter la consigne'))}">🔊</button></div>`;
  const draw=()=>{locked=false;const q=qs[i],id=q.id;let h='';
   if(q.g&&q.tiles)h=`${q.stem||''}<div class="lq"><span>${esc(q.Q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button></div>
@@ -1712,10 +1730,11 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
    :`<div class="lwords gq">${q.opts.map((o,j)=>`<button class="gc" data-j="${j}"><span>${o.h}</span></button>`).join('')}</div>`);
   else if(id==='mot-image')h=`<div class="lword">${pk.word(q.t,k)}</div><div class="lpics">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${pe(o.e)}</button>`).join('')}</div>`;
   else if(id==='image-mot')h=`<div class="lbig" aria-hidden="true">${pe(q.t.e)}</div><div class="lwords">${q.opts.map((o,j)=>`<button class="gc" data-j="${j}"><span>${pk.word(o,k)}</span></button>`).join('')}</div>`;
+  else if(id==='phrase-image'&&q.rev)h=`<div class="lpics sc lone"><span class="lpic">${q.pic}</span></div><div class="lsopts">${q.opts.map((o,j)=>`<button class="lsopt" data-j="${j}">${sent(o.t)}</button>`).join('')}</div>`;
   else if(id==='phrase-image')h=`<div class="lsent">${sent(q.s)}</div><div class="lpics sc">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${o.h}</button>`).join('')}</div>`;
   else if(id==='vocab')h=`<div class="lq"><span>${esc(q.Q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button></div>
    <div class="lpics">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${pe(o.e)}</button>`).join('')}</div>`;
-  else if(id==='ecrire')h=`<div class="lbig lsm" aria-hidden="true">${pe(q.t.e)}</div><div class="row" style="justify-content:center"><button class="btn big" id="lhear">🔊 ${tt('Réécouter le mot')}</button></div>
+  else if(id==='ecrire')h=`${q.copy?`<div class="lcopy"><span class="lcopyt">${esc(tt('Recopie le mot :'))}</span><b class="lmodel">${esc(pk.plain(q.t.w))}</b></div>`:''}<div class="lbig lsm" aria-hidden="true">${pe(q.t.e)}</div><div class="row" style="justify-content:center"><button class="btn big" id="lhear">🔊 ${tt('Réécouter le mot')}</button></div>
    <div class="lline lspell" id="lline"></div><div class="lbank lspell">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}">${esc(o.x.t)}</button>`).join('')}</div>
    <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${tt('Retirer la dernière lettre')}</button><button class="btn main big" id="lok" disabled>${tt('Valider ✓')}</button></div>`;
   else if(id==='texte'){const T=q.tx;
@@ -1725,7 +1744,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
     :`<div class="lwords tx">${q.opts.map((o,j)=>`<button class="gc" data-j="${j}"><span>${pk.tok({t:o},k)}</span></button>`).join('')}</div>`)}
   else h=`<div class="lline" id="lline"></div><div class="lbank">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}">${tk(q.w)(o.x)}</button>`).join('')}</div>
    <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${tt('Retirer le dernier mot')}</button><button class="btn main big" id="lok" disabled>${tt('Valider ✓')}</button></div>`;
-  view().innerHTML=`<div class="${pk.han?'lhan':''}">${top(q)+h}</div><div class="fb" id="fb"></div>`;
+  view().innerHTML=`<div class="lwrap${pk.han?' lhan':''}${lPlain(pk,k)}">${top(q)+h}</div><div class="fb" id="fb"></div>`;
   const say=sayQ(q);$('lsay').onclick=()=>sayUI(say);
   // Glums (21 Dec): each instruction is read aloud once per Test or exercise, the first time its kind of question
   // comes; after that only the 🔊 button reads it again
@@ -1736,7 +1755,10 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   // SON-11: q.say may be a list, said one after the other with a short pause (the sound to find, alone, then the word)
   if(q.g){const sq=()=>!q.say?sayUI(say):Array.isArray(q.say)?q.say.reduce((P,t,n)=>P.then(()=>alive&&qs[i]===q?(n?new Promise(r=>setTimeout(r,t.length<4||q.say[n-1].length<4?600:350)):Promise.resolve()).then(()=>alive&&qs[i]===q&&speak(t,pk.code,.8)):null),Promise.resolve()):speak(q.say,pk.code,.8);
    view().querySelectorAll('[data-lsay]').forEach(b=>b.onclick=()=>speak(b.dataset.lsay,pk.code,.8));$('lqsay').onclick=sq;setTimeout(()=>{if(alive&&qs[i]===q)sq()},250);
-   if(q.flash&&!calm(q)){const fl=()=>{const w=view().querySelector('.lflash');if(!w)return;w.classList.remove('gone');setTimeout(()=>{if(alive&&qs[i]===q)w.classList.add('gone')},q.flash)};fl();
+   if(q.flash&&!calm(q)){const fl=()=>{const w=view().querySelector('.lflash');if(!w)return;w.classList.remove('gone');setTimeout(()=>{if(alive&&qs[i]===q)w.classList.add('gone')},q.flash)};
+    // CON-113 (atelier 10): the word waits until she is ready and touches « Montre le mot »; then it shows for its time
+    const fw=view().querySelector('.lflash'),ag=$('lagain');if(fw){fw.classList.add('gone');ag.hidden=true;fw.insertAdjacentHTML('afterend',`<button class="btn main big lready" id="lready">${esc(tt('Montre le mot'))}</button>`);
+     $('lready').onclick=()=>{$('lready').remove();ag.hidden=false;sfx('pop');t0=Date.now();fl()}}
     // JEU-51 (Glums 22/12): in a Test the word comes back 2 times at most; the button shows how many are left
     let left=2;$('lagain').onclick=()=>{if(test){if(left<=0)return;left--;const b=$('lagain');b.querySelector('.lleft').textContent=left;if(!left)b.disabled=true}fl()}}}
   else if(id==='texte'||id==='vocab'){const sq=()=>speak(id==='vocab'?q.Q:q.Q.q,pk.code,.8);$('lqsay').onclick=sq;setTimeout(()=>{if(alive&&qs[i]===q)sq()},250)}
@@ -1759,6 +1781,10 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
     if(ws.length<placed.length){placed.splice(0,placed.length,...ws);paint()}
     view().querySelectorAll('.lbank .ltile').forEach(b=>b.classList.toggle('lcall',isDot(+b.dataset.j)));return}
    const good=words&&end;if($('ldot'))$('ldot').remove();line.classList.add(good?'ok':'no');
+   // CON-112: the copy is not judged: right, the same word comes back without its model; wrong, she tries again
+   if(letters&&q.copy){locked=true;const m=good?tt('Bravo ! Maintenant, écris-le sans le modèle.'):tt('Regarde bien le modèle, lettre après lettre.');
+    $('fb').innerHTML=`<div class="say ${good?'ok':'no'}">${esc(m)}</div>`;sayUI(m);if(good){sfx('good');store.set(copyKey(pk),(+store.get(copyKey(pk),0)||0)+1)}
+    const at=i,tries=q.copyTry=(q.copyTry||0)+(good?0:1);setTimeout(()=>{if(!alive||i!==at)return;if(good||tries>=2){q.copy=0;draw()}else{locked=false;line.classList.remove('no');placed.length=0;paint();$('fb').innerHTML=''}},good?1800:1500);return}
    answer(good?1:0,null,good,placed.map(j=>pk.plain(q.o[j].x.t)).join(letters?'':pk.sp).replace(/ \./g,'.'))};
   $('lundo').onclick=()=>{if(locked||!placed.length)return;placed.pop();paint()}}
  function answer(j,el,orderOk,orderTxt){if(locked)return;locked=true;const q=qs[i],id=q.id;ms+=Math.min(60000,Date.now()-t0);
@@ -1767,6 +1793,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   // CON-65: her own correction after a wrong answer (q.again 1) changes nothing to the score; she just sees she fixed it
   if(q.again===1){if(right){if(q.show){help++;q.helped=1}if(el&&!byTiles)el.classList.add('ok');$('fb').innerHTML=`<div class="say ok">${q.show?tt('Bravo, tu as trouvé !'):tt('Bravo, tu as corrigé ton erreur !')}</div>`;const at=i;setTimeout(()=>{if(alive&&i===at)next()},1600);return}q.again=2}
   else{res[i]=right;if(right)ok++}
+  if(!right){const w=view().querySelector('.lwrap');if(w)w.classList.remove('lplain1','lplain2')} // CON-110
   if(!right&&!test){sameShow(q,pk,j);readShow(q,pk)} // CON-111, CON-91
   const helped=!right&&!test&&!!q.show&&!q.again&&typeof fixWait==='function';
   if(!byTiles)view().querySelectorAll('[data-j]').forEach(b=>{const n=+b.dataset.j,good=isOk(n);
@@ -1881,7 +1908,7 @@ function run(id){const pk=P(),E=exOf(pk).find(e=>e.id===id);if(!E)return menu();
 // step brings); past the last step every step is revised. A word, a picture sentence or a sentence to put in order
 // comes once only (a Test never repeats a question, Glums): the key is the word, whatever the kind.
 const qKeyOf=q=>q.g?'g:'+q.key:q.id==='mot-image'||q.id==='image-mot'||q.id==='ecrire'?'w:'+q.t.p:q.id==='phrase-image'?'p:'+q.src.join('|'):q.id==='texte'?'x:'+q.tx.p+'|'+q.qi:q.id==='vocab'?'v:'+q.c+'|'+q.f+'|'+q.t.p:'s:'+q.t.p;
-function specOf(q){if(q.g){const g=Object.assign({},q);delete g.spec;delete g.k;delete g.type;return{x:q.id,g}}if(q.id==='vocab')return{x:q.id,c:q.c,f:q.f,t:q.t.p,o:q.opts.map(o=>o.p)};if(q.id==='ecrire')return{x:q.id,t:q.t.p,o:q.o.map(y=>y.x.t)};if(q.id==='texte')return{x:q.id,t:q.tx.p,q:q.qi,o:q.Q.find?[]:q.opts.map(a=>q.Q.a.indexOf(a))};if(q.id==='phrase-image')return{x:q.id,s:q.src,o:q.srcs};if(q.id==='ordre')return{x:q.id,t:q.t.p,o:q.o.map(y=>y.i)};return{x:q.id,t:q.t.p,o:q.opts.map(o=>o.p)}}
+function specOf(q){if(q.g){const g=Object.assign({},q);delete g.spec;delete g.k;delete g.type;return{x:q.id,g}}if(q.id==='vocab')return{x:q.id,c:q.c,f:q.f,t:q.t.p,o:q.opts.map(o=>o.p)};if(q.id==='ecrire')return{x:q.id,t:q.t.p,o:q.o.map(y=>y.x.t)};if(q.id==='texte')return{x:q.id,t:q.tx.p,q:q.qi,o:q.Q.find?[]:q.opts.map(a=>q.Q.a.indexOf(a))};if(q.id==='phrase-image')return{x:q.id,s:q.src,o:q.srcs,r:q.rev?1:undefined};if(q.id==='ordre')return{x:q.id,t:q.t.p,o:q.o.map(y=>y.i)};return{x:q.id,t:q.t.p,o:q.opts.map(o=>o.p)}}
 // CON-111: the start of a written word (its first consonants) and the vowel letters right after: « rat » = r + a
 const SAME_V='aeiouyàâéèêëîïôûùœ';
 function sameStart(x){const w=plainW(x.w).toLowerCase(),m=w.match(new RegExp(`^([^${SAME_V}]+)([${SAME_V}]+)`));return m&&/^[a-zç]+$/.test(m[1])?{on:m[1],v:m[2]}:null}
@@ -1900,6 +1927,7 @@ function makeQ(pk,sp){const W=p=>pk.words.find(x=>x.p===p);
   if(!t.qs[sp.q].find&&(sp.o.length!==t.qs[sp.q].a.length||sp.o.some(i=>i<0)))return null;return finishQ(Object.assign(textQ(t,sp.q,sp.o),{id:'texte'}))}
  if(sp.x==='mot-image'||sp.x==='image-mot'){const t=W(sp.t),opts=sp.o.map(W);if(!t||opts.some(o=>!o))return null;return finishQ({id:sp.x,t,opts})}
  if(sp.x==='phrase-image'){const [a,rel,b]=[W(sp.s[0]),sp.s[1],W(sp.s[2])];if(!a||!b)return null;const opts=sp.o.map(([x,r,y])=>[W(x),r,W(y)]);if(opts.some(o=>!o[0]||!o[2]))return null;
+  if(sp.r)return finishQ(Object.assign(revQ(pk,a,rel,b,opts,false),{id:sp.x}));
   return finishQ({id:sp.x,s:pk.sent(a,rel,b),src:sp.s,srcs:sp.o,opts:opts.map(o=>({h:pic(...o),ok:o[0]===a&&o[1]===rel&&o[2]===b}))})}
  const t=pk.sentences().find(x=>x.p===sp.t);if(!t||sp.o.length!==t.w.length)return null;return finishQ({id:'ordre',t,w:t.w,o:sp.o.map(i=>({x:t.w[i],i}))})}
 const N_TEST=15;
@@ -2057,7 +2085,7 @@ const pinyinOf=x=>x.wp;
 // CON-42: a character with several readings (朝 zhāo/cháo) said alone after its word can come out in the wrong one
 // (« 朝霞的朝 » read « … de cháo »); tools/voix.mjs gives Chirp the reading in numbered pinyin (zhao1, ü written v)
 const zhPron=()=>Object.fromEntries(HZ.filter(x=>x.alt.length).map(x=>[hzSay(x),[x.c,pyBare(x.p).replace('ü','v')+(pyTone(x.p)||5)]]));
-window.LECT={series:(l,id,k)=>lSeries(PACKS[l],id,k),zhPron,consignes:()=>[...EX.map(e=>e.say()),tt('Tes mots sont justes ! Mets le point à la fin.')],sndKey,pic:e=>LW.has(lwKey(e))?pe(e):null,route,sayAll,phraseBank,PACKS,graphemes,frSentences,build,firstStep,langs,levels,trialQs,playTrial,testQs,makeQ,MON,
+window.LECT={series:(l,id,k)=>lSeries(PACKS[l],id,k),zhPron,consignes:()=>[...EX.map(e=>e.say()),tt('Tes mots sont justes ! Mets le point à la fin.'),tt('Regarde le dessin, puis touche la bonne phrase.')],sndKey,pic:e=>LW.has(lwKey(e))?pe(e):null,route,sayAll,phraseBank,PACKS,graphemes,frSentences,build,firstStep,langs,levels,trialQs,playTrial,testQs,makeQ,MON,
  lastOf:l=>PACKS[l]?lastOf(PACKS[l]):0,exLabel:(l,id)=>{const e=EX.find(x=>x.id===id);return e?[e.icon,e.title()+(langs().length>1&&LANGS[l]?' '+LANGS[l].flag:'')]:['📖',id]},
  has:(l,id)=>!!PACKS[l]&&exOf(PACKS[l]).some(e=>e.id===id),exIds:l=>PACKS[l]?exOf(PACKS[l]).map(e=>e.id):[],
  stepName:(l,L)=>{const pk=PACKS[l];return pk&&pk.steps&&pk.steps.length?stepName(pk,Math.max(0,Math.min(L,lastOf(pk)))):''}}; // JEU-91: what a monster of the level taught

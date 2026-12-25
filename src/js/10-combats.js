@@ -126,10 +126,21 @@ function shoeboxSVG(c){if(newLook())return `<svg viewBox="0 0 120 100" aria-hidd
 function cabinSVG(){if(newLook())return `<img class="cabimg" src="${NL.ui('cabin')}" alt="">`;
  return `<svg viewBox="0 0 160 200" preserveAspectRatio="none" aria-hidden="true"><rect x="4" y="4" width="152" height="192" rx="10" fill="none" stroke="#F5C542" stroke-width="6"/>
  <path d="M4 14 H156" stroke="#8B5A2B" stroke-width="8"/></svg>`}
-function eggSVG(cat,col){const c=col||{maths:'#C4B5FD',dictee:'#FDBA74',geo:'#86EFAC',science:'#99F6E4',histoire:'#FCD9B0',orthographe:'#DDD6FE',grammaire:'#A7F3D0'}[cat]||'#FDE68A';
- return `<svg viewBox="0 0 100 120" aria-hidden="true"><g class="egg-bottom"><path d="M12 66 Q12 116 50 116 Q88 116 88 66 L76 74 L64 62 L52 76 L40 62 L28 74 Z" fill="${c}" ${SW}/><circle cx="30" cy="96" r="5" fill="#fff" opacity=".6"/><circle cx="68" cy="100" r="4" fill="#fff" opacity=".6"/></g>
- <g class="egg-top"><path d="M12 66 Q10 6 50 6 Q90 6 88 66 L76 74 L64 62 L52 76 L40 62 L28 74 Z" fill="${c}" ${SW}/><circle cx="38" cy="30" r="6" fill="#fff" opacity=".6"/><circle cx="66" cy="44" r="5" fill="#fff" opacity=".6"/><circle cx="50" cy="20" r="3" fill="#fff" opacity=".6"/></g>
- <path class="egg-crack" d="M30 40 L38 48 L34 56 L44 60" fill="none" stroke="#2A2340" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+/* ART-22 (25/12, DA): the egg is drawn whole until it is touched (the old one was a capsule already cracked): plum outline,
+   one thin white border, the darker shade bottom right, one highlight top left, a pattern of its own (EGG_MOTIF: the
+   three eggs to choose differ by more than their colour). The two halves are only shown when the reveal opens it. */
+const EGG_MOTIF=['pois','vagues','taches'];let eggN=0;
+function eggSVG(cat,col,motif){const c=col||{maths:'#C4B5FD',dictee:'#FDBA74',geo:'#86EFAC',science:'#99F6E4',histoire:'#FCD9B0',orthographe:'#DDD6FE',grammaire:'#A7F3D0'}[cat]||'#FDE047';
+ const id='eg'+(++eggN),O='#2B1E3F',dk=x=>'#'+[1,3,5].map(i=>Math.round(255*Math.pow(parseInt(x.slice(i,i+2),16)/255,1.8)).toString(16).padStart(2,'0')).join(''),m=mix(c,'#ffffff',.55),d=dk(c),m2=dk(m);
+ const E='M50 7 C73 7 90 43 90 71 C90 98 73 114 50 114 C27 114 10 98 10 71 C10 43 27 7 50 7Z',Z='L79 76 L68 62 L56 77 L44 62 L32 77 L21 63';
+ const top='M50 7 C73 7 90 43 90 68 '+Z+' L10 68 C10 43 27 7 50 7Z',bot='M90 68 '+Z+' L10 68 C10 98 27 114 50 114 C73 114 90 98 90 68Z';
+ const sh='M71 14 C86 34 84 88 46 114 C80 120 96 96 92 66 C90 40 82 22 71 14Z';
+ const st=(x,y,r)=>{let p='';for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5+.15,q=k%2?r*.52:r;p+=(k?'L':'M')+(x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}return p+'Z'};
+ const M={pois:`<circle cx="45" cy="40" r="6.500"/><circle cx="62" cy="28" r="4.500"/><circle cx="63" cy="54" r="8"/><circle cx="28" cy="62" r="5"/><circle cx="42" cy="84" r="8"/><circle cx="70" cy="86" r="6"/><circle cx="20" cy="88" r="5"/><circle cx="54" cy="106" r="5"/>`,
+  vagues:`<path d="M4 50 Q15 38 26 50 T48 50 T70 50 T96 50 V63 Q85 51 74 63 T52 63 T30 63 T4 63Z"/><path d="M4 84 Q15 72 26 84 T48 84 T70 84 T96 84 V97 Q85 85 74 97 T52 97 T30 97 T4 97Z"/>`,
+  taches:`<path d="${st(46,42,10)}"/><path d="${st(66,56,9)}"/><path d="${st(34,76,9)}"/><path d="${st(62,92,11)}"/><circle cx="60" cy="27" r="3.500"/><circle cx="20" cy="58" r="3.500"/><circle cx="82" cy="78" r="3.500"/><circle cx="36" cy="101" r="3.500"/>`}[motif||'pois'];
+ const part=(cl,p)=>`<g class="${cl}"><path d="${p}" fill="#fff" stroke="#fff" stroke-width="9" stroke-linejoin="round"/><clipPath id="${id}${cl}"><path d="${p}"/></clipPath><g clip-path="url(#${id}${cl})"><path d="${E}" fill="${c}"/><g fill="${m}" stroke="${m}" stroke-width="2" stroke-linejoin="round">${M}</g><clipPath id="${id}${cl}s"><path d="${sh}"/></clipPath><g clip-path="url(#${id}${cl}s)"><path d="${E}" fill="${d}"/><g fill="${m2}" stroke="${m2}" stroke-width="2" stroke-linejoin="round">${M}</g></g><path d="M27 40 Q31 25 42 18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/><circle cx="24.500" cy="50" r="2.600" fill="#fff" opacity=".9"/></g><path d="${p}" fill="none" stroke="${O}" stroke-width="3" stroke-linejoin="round"/></g>`;
+ return `<svg viewBox="0 0 100 120" aria-hidden="true" style="overflow:visible">${part('egg-bottom',bot)}${part('egg-top',top)}<g class="egg-whole">${part('ew',E).replace('class="ew"','')}</g><path class="egg-crack" d="M30 66 L38 74 L46 63 L55 75 L62 65" fill="none" stroke="${O}" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
 // JEU-65 (Glums' photo, 23/12): a theme had no closed thing to touch, the screen was empty until she opened it. A closed pot
 // of paint, in the colour of the theme: the lid pops off, the pot tips over and its paint covers the screen.
 function potSVG(c){const o='stroke="#2B1E3F" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"',d=mix(c,'#2B1E3F',.28),h=mix(c,'#ffffff',.45);
@@ -160,7 +171,7 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind
  else if(r.kind==='shoes')stage=`<div class="shoebox">${shoeboxSVG(SHOES[cat][r.j][1].c)}</div><div class="prize walk">${shoePicture(cat,r.j)}</div>`;
  else if(r.kind==='robe')stage=`<div class="cabin${newLook()?' nl':''}">${cabinSVG()}<div class="spin mascot m-idle">${avatarSVG(cat,v,null,{noPet:true})}</div><div class="curtain l"></div><div class="curtain r"></div></div>`;
  else if(r.kind==='fx')stage=`<div class="fxstage"><div class="fxtarget">${fxTargetSVG()}</div></div>`;
- else if(r.kind==='pet')stage=`<div class="egg">${eggSVG(cat,r.egg)}</div><div class="prize hatch">${petPicture(cat,r.j,1)}</div>`;
+ else if(r.kind==='pet')stage=`<div class="egg">${eggSVG(cat,r.egg,r.motif)}</div><div class="prize hatch">${petPicture(cat,r.j,1)}</div>`;
  else if(r.kind==='grow')stage=`<div class="aura"></div><div class="prize baby">${petPicture(cat,r.j,1)}</div><div class="prize grown">${petPicture(cat,r.j,2)}</div>`;
  else if(r.kind==='sticker')stage=newLook()
   // 4.122 (backlog JEU-09): the sticker comes out of an envelope that opens (drawn pieces: closed, open, front pocket)
@@ -206,7 +217,7 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind
   setTimeout(()=>{themeVisitor(true);themeBurst(innerWidth/2,innerHeight*.35,22)},500);setTimeout(()=>themeBurst(innerWidth*.25,innerHeight*.6,14),1100);setTimeout(()=>themeBurst(innerWidth*.75,innerHeight*.6,14),1500)});
  };
  el.addEventListener('pointerup',open);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')open()});el.tabIndex=-1;setTimeout(()=>{try{el.focus({preventScroll:true})}catch(e){}},50);
- const close=()=>{document.documentElement.classList.remove('rvlive');setTimeout(()=>guideNovelty(r.kind),700);if(window.themePreview){window.themePreview=null;applyTheme()}el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);if(window._afterReveal){const f=window._afterReveal;window._afterReveal=null;setTimeout(f,450)}};
+ const close=()=>{document.documentElement.classList.remove('rvlive');setTimeout(()=>guideNovelty(r.kind),700);if(window.themePreview){window.themePreview=null;applyTheme()}el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);if(window._afterReveal){const f=window._afterReveal,now=window._afterNow;window._afterReveal=null;window._afterNow=null;setTimeout(f,now?0:450)}};
  if($('rtry'))$('rtry').onclick=()=>{if(r.kind==='sticker'||r.kind==='decor'){window._afterReveal=null;close();go('#album');return}if(r.kind==='mini'){window._afterReveal=null;close();go('#minijeux/'+MINI[cat].id);return}if(r.kind==='fx'){store.set('devoirs.fx',cat+':'+r.j);track('effet_choisi',{c:cat,i:r.j});close();return}if(r.kind==='theme'){store.set('devoirs.theme',{cat,i:r.j});track('theme_choisi',{c:cat,i:r.j});applyTheme()}else{store.set('devoirs.pet',{cat,i:r.j});companionCat=undefined;companion(cat)}close()};
  $('rok').onclick=close}
 // JEU-33 (Glums 2026-12-22): the reveal of a mini-game or of its next levels shows the row of levels 0 to 10: the ones
