@@ -1,6 +1,7 @@
 /* Icons drawn in the style of the characters and monsters: round shapes, a thick dark outline, flat bright colours.
    I(x) turns an emoji used as an icon into its drawing (any other text is returned as it is). */
-const IO='stroke="#2A2340" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+// ART-23 (25/12, DA): the outline is the plum of the drawings and thinner (it was 3, too thick next to the pictures)
+const IO='stroke="#2B1E3F" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"';
 const ICO={
  grow:`<rect x="15" y="15" width="18" height="18" rx="4" fill="#FDE68A" ${IO}/><path d="M5 13 V5 H13 M35 5 H43 V13 M43 35 V43 H35 M13 43 H5 V35" fill="none" ${IO}/><path d="M6 6 L13 13 M42 6 L35 13 M42 42 L35 35 M6 42 L13 35" stroke="#2A2340" stroke-width="3" stroke-linecap="round"/>`,
  shrink:`<rect x="17" y="17" width="14" height="14" rx="3.5" fill="#FDE68A" ${IO}/><path d="M6 13 H13 V6 M35 6 V13 H42 M42 35 H35 V42 M13 42 V35 H6" fill="none" ${IO}/>`,
@@ -38,7 +39,7 @@ const ICO={
  hourglass:`<path d="M14 8 Q14 20 24 24 Q14 28 14 40 H34 Q34 28 24 24 Q34 20 34 8Z" fill="#E0F2FE" ${IO}/><path d="M19 12 H29 Q27 18 24 20 Q21 18 19 12Z M17 38 Q24 30 31 38Z" fill="#FBBF24"/><path d="M11 6 H37 M11 42 H37" stroke="#2A2340" stroke-width="4" stroke-linecap="round"/>`,
  clock:`<circle cx="24" cy="24" r="19" fill="#fff" ${IO}/><path d="M24 12 V24 L32 28" ${IO}/><circle cx="24" cy="24" r="2" fill="#2A2340"/>${[0,90,180,270].map(a=>`<circle cx="${24+15*Math.cos(a*Math.PI/180)}" cy="${24+15*Math.sin(a*Math.PI/180)}" r="1.6" fill="#2A2340"/>`).join('')}`,
  half:`<circle cx="24" cy="24" r="18" fill="#FDE68A" ${IO}/><path d="M24 6 A18 18 0 0 1 24 42 Z" fill="#F472B6" ${IO}/><path d="M24 4 V44" stroke="#2A2340" stroke-width="3" stroke-dasharray="3 3"/>`,
- hundred:`<rect x="3" y="10" width="42" height="28" rx="8" fill="#E5484D" ${IO}/><text x="24" y="31" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="17" fill="#fff">100</text>`,
+ hundred:`<rect x="6" y="6" width="36" height="36" rx="4" fill="#E5484D"/><path d="M42 30 V38 Q42 42 38 42 H6 V36 H36 V30Z" fill="#B42A2F"/><path d="M9.600 6 V42 M13.200 6 V42 M16.800 6 V42 M20.400 6 V42 M24 6 V42 M27.600 6 V42 M31.200 6 V42 M34.800 6 V42 M38.400 6 V42 M6 9.600 H42 M6 13.200 H42 M6 16.800 H42 M6 20.400 H42 M6 24 H42 M6 27.600 H42 M6 31.200 H42 M6 34.800 H42 M6 38.400 H42" stroke="#F6A3A6" stroke-width=".9"/><path d="M10 11 H19" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/><rect x="6" y="6" width="36" height="36" rx="4" fill="none" ${IO}/>`,
  question:`<circle cx="24" cy="24" r="19" fill="#A78BFA" ${IO}/><path d="M18 18 Q18 11 24 11 Q31 11 31 17 Q31 22 24 24 V28" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="35" r="2.6" fill="#fff"/>`,
  ruler:`<rect x="4" y="16" width="40" height="16" rx="3" fill="#FDE047" ${IO}/><path d="M10 16 V24 M17 16 V21 M24 16 V24 M31 16 V21 M38 16 V24" stroke="#2A2340" stroke-width="2.4" stroke-linecap="round"/>`,
  hop:`<path d="M6 38 Q14 12 22 38 Q30 12 38 38" fill="none" stroke="#2A2340" stroke-width="3" stroke-dasharray="4 4" stroke-linecap="round"/><circle cx="6" cy="38" r="3.6" fill="#34D399" ${IO}/><circle cx="22" cy="38" r="3.6" fill="#34D399" ${IO}/><path d="M38 30 L42 38 L34 38Z" fill="#E5484D" ${IO}/>`,
@@ -46,12 +47,12 @@ const ICO={
  shapes:`<rect x="5" y="24" width="16" height="16" rx="2" fill="#3D8BF2" ${IO}/><circle cx="34" cy="32" r="9" fill="#F472B6" ${IO}/><path d="M24 5 L34 21 H14Z" fill="#FDE047" ${IO}/>`,
  plus:`<circle cx="24" cy="24" r="19" fill="#34D399" ${IO}/><path d="M24 14 V34 M14 24 H34" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`,
  minus:`<circle cx="24" cy="24" r="19" fill="#60A5FA" ${IO}/><path d="M14 24 H34" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`,
- ten:`<rect x="4" y="10" width="40" height="28" rx="8" fill="#3D8BF2" ${IO}/><text x="24" y="31" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="18" fill="#fff">10</text>`,
+ ten:`<rect x="3" y="17" width="42" height="14" rx="3" fill="#3D8BF2"/><rect x="3" y="26" width="42" height="5" rx="2" fill="#1D5FC4"/><path d="M7.200 17 V31 M11.400 17 V31 M15.600 17 V31 M19.800 17 V31 M24 17 V31 M28.200 17 V31 M32.400 17 V31 M36.600 17 V31 M40.800 17 V31" stroke="#2B1E3F" stroke-width="1.200"/><path d="M6 20 H14" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/><rect x="3" y="17" width="42" height="14" rx="3" fill="none" ${IO}/>`,
  apple:`<path d="M24 14 Q10 6 7 20 Q6 36 18 42 Q24 44 30 42 Q42 36 41 20 Q38 6 24 14Z" fill="#E5484D" ${IO}/><path d="M24 14 Q24 8 28 4" fill="none" ${IO}/><path d="M26 9 Q33 4 36 9 Q30 13 26 9Z" fill="#4ADE80" ${IO}/><circle cx="15" cy="22" r="2.6" fill="#fff" opacity=".7"/>`,
  scale:`<path d="M24 6 V40 M14 42 H34 M8 14 H40" ${IO}/><path d="M8 14 L3 28 H13Z M40 14 L35 28 H45Z" fill="#FDE047" ${IO}/><circle cx="24" cy="8" r="3" fill="#FDE047" ${IO}/>`,
  next:`<rect x="4" y="10" width="40" height="28" rx="14" fill="#34D399" ${IO}/><path d="M16 17 L23 24 L16 31 M26 17 L33 24 L26 31" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`,
  prev:`<rect x="4" y="10" width="40" height="28" rx="14" fill="#F97316" ${IO}/><path d="M32 17 L25 24 L32 31 M22 17 L15 24 L22 31" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`,
- double:`<rect x="4" y="10" width="40" height="28" rx="8" fill="#F472B6" ${IO}/><text x="24" y="31" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="18" fill="#fff">×2</text>`,
+ double:`<rect x="4" y="12" width="40" height="24" rx="6" fill="#FBCFE8"/><path d="M44 28 V30 Q44 36 38 36 H10 Q4 36 4 32 H38 Q44 32 44 28Z" fill="#F472B6"/><path d="M24 14 V34" stroke="#2B1E3F" stroke-width="1.600" stroke-linecap="round"/><circle cx="11" cy="19" r="2.600" fill="#2B1E3F"/><circle cx="17" cy="29" r="2.600" fill="#2B1E3F"/><circle cx="31" cy="19" r="2.600" fill="#2B1E3F"/><circle cx="37" cy="29" r="2.600" fill="#2B1E3F"/><path d="M8 15 H14" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/><rect x="4" y="12" width="40" height="24" rx="6" fill="none" ${IO}/>`,
  bricks:`<rect x="4" y="26" width="19" height="12" rx="2" fill="#E5484D" ${IO}/><rect x="25" y="26" width="19" height="12" rx="2" fill="#E5484D" ${IO}/><rect x="14" y="12" width="20" height="12" rx="2" fill="#F97316" ${IO}/>`,
  euro:`<circle cx="24" cy="24" r="19" fill="#FDE047" ${IO}/><circle cx="24" cy="24" r="14" fill="none" stroke="#B45309" stroke-width="2"/><path d="M31 16 Q27 13 23 14 Q16 16 16 24 Q16 32 23 34 Q27 35 31 32 M12 21 H26 M12 27 H26" fill="none" stroke="#2A2340" stroke-width="3" stroke-linecap="round"/>`,
  bus:`<rect x="5" y="8" width="38" height="28" rx="6" fill="#FDE047" ${IO}/><rect x="10" y="13" width="12" height="10" rx="2" fill="#BFE6FF" ${IO}/><rect x="26" y="13" width="12" height="10" rx="2" fill="#BFE6FF" ${IO}/><circle cx="14" cy="38" r="4.6" fill="#2A2340"/><circle cx="34" cy="38" r="4.6" fill="#2A2340"/>`,
@@ -191,7 +192,10 @@ const TI_N=['maths','dictee','geo','science','lecture','histoire','orthographe',
 // ART-16 (Glums 22/12): the Dictée headphones and the Grammaire ink pot are copies of their stickers without the small
 // loose bits (little notes, sparkles, drops) that made a ragged white outline at icon size; the stickers stay as they are.
 const ICOART={clock:'lw/23f0',dictee:'ui/ico-dictee',lecture:'theme/maths-2-lecture',maths:'stk/maths-11',geo:'stk/geo-0',science:'stk/science-2',histoire:'stk/lecture-1',orthographe:'stk/dictee-12',grammaire:'ui/ico-grammaire',
- exo:'item/dictee-e3',test:'theme/lecture-0-test',satchel:'lw/1f392',chest:'stk/lecture-16'};
+ exo:'item/dictee-e3',test:'theme/lecture-0-test',satchel:'lw/1f392',chest:'stk/lecture-16',
+ // ART-23 (25/12): the icons that already have a drawing in the app use it (the word drawings of Lecture, art/lw)
+ flash:'lw/270f',outfit:'lw/1f457',speaker:'ui/e-1f50a',rocket:'lw/1f680',star:'lw/2b50',paw:'lw/1f43e',ruler:'lw/1f4cf',hop:'lw/1f998',
+ apple:'lw/1f34e',bricks:'lw/1f9f1',bus:'lw/1f68c',map:'lw/1f5fa',ocean:'lw/1f30a',flag:'lw/1f6a9',bug:'lw/1f41b',ice:'lw/1f9ca'};
 const icoArt=n=>newLook()&&ICOART[n]?`<image href="art/${ICOART[n]}.webp" x="-1" y="-1" width="50" height="50" preserveAspectRatio="xMidYMid meet"/>`:'';
 function icoSrc(n){if(TI_N.includes(n)){const t=themeRef(),r=t&&TI[t.cat+':'+t.i];if(t&&newLook()){const g=NL.icon(t.cat+':'+t.i,n);if(g)return g}if(r&&r[n]&&!icoArt(n))return r[n]}return icoArt(n)||ICO[n]||''}
 const ico=(n,cls)=>ICO[n]||ICOART[n]?`<svg viewBox="0 0 48 48" class="ico${cls?' '+cls:''}" aria-hidden="true" overflow="visible">${icoSrc(n)}</svg>`:'';
