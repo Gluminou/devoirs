@@ -25,7 +25,7 @@ await Promise.all([
   (async () => { for (const [n, w, h, touch, want] of ECRANS) { const p = await open(w, h, touch);
     if (await shown(p) !== want) bad.push(`${n} (${w}x${h}) : le message ${want ? 'devrait' : 'ne devrait pas'} s'afficher`); await p.context().close(); } })(),
   (async () => { for (const lang of ['fr', 'en', 'zh']) { const p = await open(568, 320, true, lang);
-    const out = await p.evaluate(() => [...document.querySelectorAll('#turnme img,#turnme svg,#turnme p')].some(e => { const r = e.getBoundingClientRect(); return r.left < 0 || r.top < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1; }));
+    const out = await p.evaluate(() => [...document.querySelectorAll('#turnme .gimg,#turnme .tphone,#turnme .gbub')].some(e => { const r = e.getBoundingClientRect(); return r.left < 0 || r.top < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1; }));
     if (out) bad.push(`${lang} : le message dépasse d'un petit téléphone`); await p.context().close(); } })(),
   (async () => { const p = await open(393, 852, true);
     await p.evaluate(() => { const v = document.getElementById('view'); v.innerHTML = '<div id="mclock"></div><input id="garde">'; document.getElementById('garde').value = '12'; window.fini = false; miniClock(2, () => { window.fini = true; }); });

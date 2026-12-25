@@ -1636,12 +1636,17 @@ html.cataon{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.obox.full,.opack.new{animation:none}}
 .obq .answer{min-height:56px;font-size:42px}.obq .pad{gap:6px}.obq .pad button{min-height:50px;font-size:27px;border-radius:14px}.obon .q{font-size:clamp(28px,5vw,44px);min-height:0;padding:0}
 /* JEU-97 (Glums 25/12): a phone on its side is asked to stand up (41-telephone-debout.js, same condition as PHONE_FLAT).
-   Above everything but the key screen of sync.js; the update bar waits under it. */
+   The page is hidden without being moved (opacity: her place in it is kept); her theme, band and ground, stays around
+   Gribouille. Above everything but the key screen of sync.js. */
 .turnme{display:none}
 @media (orientation:landscape) and (max-height:500px) and (min-width:560px) and (pointer:coarse){
- .turnme{position:fixed;inset:0;z-index:2147483100;display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,28px);background:var(--bg);color:var(--ink);touch-action:none;
-  padding:12px calc(20px + env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(20px + env(safe-area-inset-left,0px))}
- .turnme img{flex:none;height:min(52vh,210px);width:auto}.tphone{flex:none;height:min(46vh,180px);width:auto}
- .turnme p{margin:0;max-width:300px;min-width:0}.turnme b{display:block;font-family:var(--display);font-weight:600;font-size:clamp(24px,4vw,34px);line-height:1.15}.turnme small{display:block;margin-top:8px;font-size:17px;font-weight:700;color:var(--muted)}}
-.tpg{transform-origin:60px 60px;animation:tpturn 2.6s ease-in-out infinite}
-@keyframes tpturn{0%,18%{transform:rotate(-90deg)}48%,86%{transform:none}100%{transform:rotate(-90deg)}}
+ body>:not(#decor):not(#tframe):not(.turnme):not(.as-lock){opacity:0!important}
+ .turnme{position:fixed;inset:0;z-index:2147483100;display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,30px);color:var(--ink);touch-action:none;
+  padding:calc(var(--band-h,0px) + 6px) calc(20px + env(safe-area-inset-right,0px)) calc(var(--ground-h,0px) + 6px) calc(20px + env(safe-area-inset-left,0px))}
+ .turnme .guide{min-width:0}.turnme .guide .gimg{width:auto;height:min(54vh,27vw,220px);cursor:default}
+ .turnme .guide .gbub{max-width:310px;background:var(--paper)}.turnme .guide .gbub:before{background:var(--paper)}
+ .turnme .gbub b{display:block;font-family:var(--display);font-weight:600;font-size:clamp(21px,3.6vw,32px);line-height:1.15}.turnme .gbub small{display:block;margin-top:6px;font-size:clamp(14px,2vw,17px);font-weight:700;color:var(--muted)}
+ .tphone{flex:none;height:min(60vh,29vw,240px);width:auto;overflow:visible;filter:drop-shadow(0 3px 4px rgba(0,0,0,.22))}}
+.tpg{transform-origin:73px 74px;animation:tpturn 2.8s ease-in-out infinite}
+@keyframes tpturn{0%,18%{transform:rotate(-90deg)}46%{transform:rotate(5deg)}52%,88%{transform:none}100%{transform:rotate(-90deg)}}
+@media (prefers-reduced-motion:reduce){.tpg{animation:none}}
