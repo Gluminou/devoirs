@@ -11,7 +11,7 @@ const codeFor = UIL => `
 const pl=(n,o,m)=>n>1?m:o,UIL='${UIL}',UI_VOICE='fr-FR',tt=(x,v)=>String(x).split('|')[0].replace(/\\{(\\w+)\\}/g,(m,k)=>v&&k in v?v[k]:m),tc=x=>x;
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[Math.floor(Math.random()*a.length)];
 function shuffle(a){for(let k=a.length-1;k>0;k--){const j=rnd(0,k);[a[k],a[j]]=[a[j],a[k]]}return a}
-const esc=x=>String(x),frames=()=>'',numberLine=()=>'',shapeSVG=()=>'',EMO=['x'];const $=()=>null;
+const esc=x=>String(x),frames=()=>'',numberLine=()=>'',shapeSVG=()=>'',EMO=['x'],objAdd=()=>undefined; // objAdd: the mat of 38-avec-objets.js (CON-92…), not needed to count questionsconst $=()=>null;
 const statOf=()=>({t:0,last:''}),rate=()=>0,missDue=()=>[],NMISS='';let LV=0;const level=()=>LV,cL=(c,L)=>L; // CON-74: no class cap here, every level is built
 ${cut('const hitsToWin=', 'function arenaStart')}
 ${cut('const MSTEPS=', '// A clock face')}
