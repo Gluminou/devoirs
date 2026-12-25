@@ -136,7 +136,7 @@ for (const x of await page.evaluate(({ NMAX, first }) => {
   // Lecture sans micro (lecture.js): instructions, and in each language every word and sentence a correction reads
   if (first && window.LECT && LECT.sayAll) LECT.sayAll().forEach(([l, t]) => add(l, t));
   // the mat « Avec des objets » (CON-83)
-  if (typeof objSay === 'function') objSay().forEach(t => add(V, t));
+  if (typeof objSayAll === 'function') objSayAll().forEach(t => add(V, t)); else if (typeof objSay === 'function') objSay().forEach(t => add(V, t));
   // the trip around the world (CON-99): its questions and its end; the arrival sentences are the GFACT of geography
   if (typeof voyageSayAll === 'function' && UIL === 'fr') voyageSayAll().forEach(t => add(V, t));
   // Gribouille: every sentence he says, in his own voice (SON-22); the number of the tutorial is the narrator's
