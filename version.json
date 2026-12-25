@@ -1,8 +1,8 @@
 {
-  "v": "202612251111",
-  "version": "4.146.0",
+  "v": "202612251257",
+  "version": "4.147.0",
   "date": "2026-12-25",
   "notes": [
-    "Gribouille a sa propre voix de monstre ; Gribouille montre après une erreur en lecture ; jetons et paquets pour les dizaines ; corrections du rapport de test"
+    "PAR-24 bouton « J'ai fini ! » toujours visible et « Au hasard », PAR-54 bilan avec l'aide de Gribouille, CON-93 explications des mots-outils, TEC-37 cadeau après coupure, JEU-97 à 99 téléphone en paysage"
   ]
 }
