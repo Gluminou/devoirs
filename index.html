@@ -521,7 +521,7 @@ body{padding-bottom:150px}
 .wakehead .sleepmon{width:96px;flex:none}.wakehead .monster{width:96px;height:88px}.wakehead .zzz{right:auto;left:58px;top:-14px}
 .item.ex.wake .tx small{white-space:normal}.item.ex.wake .wakepill{display:block;width:max-content;margin:3px 0 2px}
 .item.ex.wake{border:2.5px solid #7C6CF0;background:var(--bg)}.wakepill{background:#7C6CF0;color:#fff;border-radius:999px;padding:1px 9px 1px 6px;font-weight:800;font-size:.9em}.wakepill img.zz{height:1.4em;vertical-align:-.4em}
-.item.ex .lvn{color:var(--accent);font-weight:800}.item.ex .lvof{color:var(--muted);font-weight:600}.note.exrule{margin:0 auto 4px}.sect.exdone{margin-top:18px}.exnew{background:var(--star);color:#1F2A44;border-radius:999px;padding:1px 8px;font-weight:800;font-size:.85em}
+.item.ex .lvn{color:var(--accent);font-weight:800}.item.ex .lvof{color:var(--muted);font-weight:600}.item.ex .lvhow{display:inline-block;padding:0 7px;border-radius:999px;font-weight:800;font-size:.85em;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line)}.item.ex .lvhow.own{color:#1F2A44;background:#CDEBC4;box-shadow:none}.note.exrule{margin:0 auto 4px}.sect.exdone{margin-top:18px}.exnew{background:var(--star);color:#1F2A44;border-radius:999px;padding:1px 8px;font-weight:800;font-size:.85em}
 .list:has(.item.ex){grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
 details.results>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
 details.results>summary::-webkit-details-marker{display:none}
@@ -5475,7 +5475,7 @@ const dailyKey=d=>'devoirs.daily.'+d;
 function mStep(t){const st=MSTEPS[t]||[[0,10]],L=cL('maths',level('maths'));let fromTests=0;st.forEach(([l],j)=>{if(l<=L)fromTests=j});return exStep('maths',t,fromTests,exLast('maths',t))}
 const mStepMax=(t,j)=>(MSTEPS[t]||[[0,10]])[j][1];
 // 4.42 (Glums): only the themes her Tests have opened; the ones opened by the last victory say « Nouveau ! ».
-function mathsThemes(){const L=cL('maths',level('maths'));return exercisePage('maths',exList().filter(e=>firstLevel(e.type)<=L).map(e=>{const j=mStep(e.type),n=exLast('maths',e.type)+1;return{id:e.id,icon:MICON[e.type]||'➕',title:e.title,j,n,m:exMastered('maths',e.type,n-1),nw:L>0&&firstLevel(e.type)===L}}),'#maths/exercice/')}
+function mathsThemes(){const L=cL('maths',level('maths'));return exercisePage('maths',exList().filter(e=>firstLevel(e.type)<=L).map(e=>{const j=mStep(e.type),n=exLast('maths',e.type)+1;return{id:e.id,icon:MICON[e.type]||'➕',title:e.title,j,n,m:exMastered('maths',e.type,n-1),v:exOwn('maths',e.type),nw:L>0&&firstLevel(e.type)===L}}),'#maths/exercice/')}
 function mathsThemesOld(){header('Maths : exercice','#maths');const ex=exList();
  view().innerHTML=`<p class="sect">Choisis un thème</p><div class="list">${ex.map(e=>{const j=mStep(e.type),n=(MSTEPS[e.type]||[1]).length,lt=lvlText(e.type,mStepMax(e.type,j));
    return `<button class="item ex" data-id="${esc(e.id)}" title="${esc(lt||'')}"><span class="ic">${MICON[e.type]||'➕'}</span><span class="tx"><b>${esc(e.title)}</b><small>${n>1?`Niveau ${j+1} sur ${n}`:'Niveau unique'}</small></span></button>`}).join('')}</div>
@@ -5921,7 +5921,7 @@ function exercisePage(cat,items,goPrefix){header(tt('{cat} : exercice',{cat:CATS
  const route=x=>goPrefix+encodeURIComponent(x.id),z=x=>wake.has(route(x));
  const pick=defiPick(items,z);if(pick){location.replace('#'+route(pick).replace(/^#/,''));return} // JEU-68: the Défi du jour button
  const zz=()=>newLook()?`<img class="zz" src="${NL.ui('sleep')}" alt="">`:'😴';
- const btn=x=>`<button class="item ex${z(x)?' wake':''}" data-go="${route(x)}"><span class="ic">${x.icon}</span><span class="tx"><b>${esc(x.title)}</b><small>${x.nw?`<span class="exnew">${tt('Nouveau !')}</span> `:''}${z(x)?`<span class="wakepill">${zz()} ${tt('Réveille le monstre')}</span> `:''}${lvHtml(x.j,x.n,x.m)}</small></span></button>`;
+ const btn=x=>`<button class="item ex${z(x)?' wake':''}" data-go="${route(x)}"><span class="ic">${x.icon}</span><span class="tx"><b>${esc(x.title)}</b><small>${x.nw?`<span class="exnew">${tt('Nouveau !')}</span> `:''}${z(x)?`<span class="wakepill">${zz()} ${tt('Réveille le monstre')}</span> `:''}${lvHtml(x.j,x.n,x.m,x.v)}</small></span></button>`;
  const napBox=n=>{const L=level(cat,n.l||undefined),mine=items.filter(x=>n.routes.has(route(x)));if(!mine.length)return '';
   return `<section class="wakebox"><div class="wakehead"><div class="sleepmon"><div class="monster sleep" style="--s:${monScale(L)}">${monsterSVG(L,cat,n.l||undefined)}</div><span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span></div>
    <div><b>${tt('{name} fait la sieste',{name:esc(monsterName(L,cat,n.l||undefined))})}${n.l?' '+LANGS[n.l].flag:''}</b><small>${mine.length>1?tt('Pour le réveiller, réussis ces exercices avec 7 bonnes réponses sur 10.'):tt('Pour le réveiller, réussis cet exercice avec 7 bonnes réponses sur 10.')}</small></div></div>
@@ -5934,7 +5934,12 @@ function exercisePage(cat,items,goPrefix){header(tt('{cat} : exercice',{cat:CATS
   ${done.length?`<p class="sect exdone">${tt('Déjà maîtrisés')} 🏆</p><div class="list">${done.map(btn).join('')}</div>`:''}`;
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 // « Niveau 3 sur 14 »: the level in colour, the top in grey; a 🏆 once the exercise is mastered (8/10 at its last level).
-const lvHtml=(j,n,m)=>(n>1?`<span class="lvn">${tt('Niveau {n}',{n:j+1})}</span> <span class="lvof">${tt('sur {n}',{n})}</span>`:`<span class="lvn">${tt('Niveau unique')}</span>`)+(m?' 🏆':'');
+/* CON-96 (Glums 25/12): the first fight opens levels she never tried, and the card said « Niveau 6 sur 6 » as if done.
+   v = the step her own exercises reached (exKey, -1 = none; lecture gives none): a level above it was opened by the
+   fights (« proposé »), a level she reached by a good exercise score says so (« réussi seul(e) »). */
+const exOwn=(cat,id)=>{const v=Math.floor(+store.get(exKey(cat,id),-1));return isFinite(v)?v:-1};
+const lvHow=(j,v)=>v==null?'':j>0&&j>v?` <span class="lvhow">${tt('proposé')}</span>`:v>=1&&j<=v?` <span class="lvhow own">${fm(tt('réussi seule'),tt('réussi seul'))}</span>`:'';
+const lvHtml=(j,n,m,v)=>(n>1?`<span class="lvn">${tt('Niveau {n}',{n:j+1})}</span> <span class="lvof">${tt('sur {n}',{n})}</span>`:`<span class="lvn">${tt('Niveau unique')}</span>`)+(m?' 🏆':lvHow(j,v));
 
 /* ---------- dictation: one line per language, a monster per language ---------- */
 const dLangs=()=>profLangs().filter(l=>KEYS[l]);
@@ -6017,7 +6022,7 @@ function qcmSubject(cat,b,c){
   header(T.title,'#'+cat+'/exercice');const step=sStep(T.id,cat);return runChoice({id:T.id,title:T.title,step},exerciseQs(T.id,cat,step),false,{cat})}
  catHome(cat)}
 // the exercises a child can open in a subject (in a language, for Orthographe)
-function exItems(cat,lang){return sThemes(cat,lang).filter(t=>exOpen(cat,t.id)).map(t=>({id:t.id,icon:t.icon,title:t.title,j:sStep(t.id,cat),n:exLast(cat,t.id)+1,m:exMastered(cat,t.id,exLast(cat,t.id))}))}
+function exItems(cat,lang){return sThemes(cat,lang).filter(t=>exOpen(cat,t.id)).map(t=>({id:t.id,icon:t.icon,title:t.title,j:sStep(t.id,cat),n:exLast(cat,t.id)+1,m:exMastered(cat,t.id,exLast(cat,t.id)),v:exOwn(cat,t.id)}))}
 // the 10 questions of an exercise: one theme, about half on its newest level
 function exerciseQs(th,cat,step){const top=sLevels(th,cat)[step],pool=sQs(cat).filter(q=>q.th===th&&q.lvl<=top),fresh=pool.filter(q=>q.lvl===top),qs=[],used=new Set();for(let j=0;j<10&&pool.length;j++){const src=j%2===0&&fresh.length?fresh:pool,p=src.filter(q=>!used.has(q.id)).length?src.filter(q=>!used.has(q.id)):pool.filter(q=>!used.has(q.id));if(!p.length)break;const q=pick(p);used.add(q.id);const m=makeSci(sspec(q.id),cat);if(m)qs.push(m)}
  // CON-77: a theme short of questions is completed with the others the Tests have opened, first those asked the same way
@@ -6766,7 +6771,7 @@ function progress(only,onlyLang){only=CATS[only]?only:null;onlyLang=langCat(only
  view().querySelectorAll('[data-errl]').forEach(b=>b.onclick=()=>{store.set('devoirs-local.errlang',b.dataset.errl);view().querySelectorAll('[data-errl]').forEach(x=>x.setAttribute('aria-pressed',x===b));view().querySelectorAll('[data-errw]').forEach(w=>w.hidden=w.dataset.errw!==b.dataset.errl)})}
 
 // 4.42: like maths, a kind of question shows once the Tests have opened it.
-function geoThemes(){const L=level('geo');return exercisePage('geo',[...new Set(geoAll().map(l=>l.kind))].filter(k=>kindLevels(k)[0]<=L).map(k=>({id:k,icon:GKIND[k][1],title:GKIND[k][0]+(isBonusKind(k)?' '+tt('(bonus)'):''),j:gStep(k),n:exLast('geo',k)+1,m:exMastered('geo',k,exLast('geo',k)),nw:L>0&&kindLevels(k)[0]===L})),'#geo/exercice/')}
+function geoThemes(){const L=level('geo');return exercisePage('geo',[...new Set(geoAll().map(l=>l.kind))].filter(k=>kindLevels(k)[0]<=L).map(k=>({id:k,icon:GKIND[k][1],title:GKIND[k][0]+(isBonusKind(k)?' '+tt('(bonus)'):''),j:gStep(k),n:exLast('geo',k)+1,m:exMastered('geo',k,exLast('geo',k)),v:exOwn('geo',k),nw:L>0&&kindLevels(k)[0]===L})),'#geo/exercice/')}
 
 /* ---------- parents: which voice reads each language on this device ---------- */
 const SAMPLE={'fr-FR':'Avec elle, dans la maison. Onze, douze, deux. Il va à la mer.','en-GB':'Look, they said you can come with us.','zh-CN':'你好，谢谢，再见。','zh-HK':'你好，多謝，再見。'};

@@ -57,7 +57,7 @@ function qcmSubject(cat,b,c){
   header(T.title,'#'+cat+'/exercice');const step=sStep(T.id,cat);return runChoice({id:T.id,title:T.title,step},exerciseQs(T.id,cat,step),false,{cat})}
  catHome(cat)}
 // the exercises a child can open in a subject (in a language, for Orthographe)
-function exItems(cat,lang){return sThemes(cat,lang).filter(t=>exOpen(cat,t.id)).map(t=>({id:t.id,icon:t.icon,title:t.title,j:sStep(t.id,cat),n:exLast(cat,t.id)+1,m:exMastered(cat,t.id,exLast(cat,t.id))}))}
+function exItems(cat,lang){return sThemes(cat,lang).filter(t=>exOpen(cat,t.id)).map(t=>({id:t.id,icon:t.icon,title:t.title,j:sStep(t.id,cat),n:exLast(cat,t.id)+1,m:exMastered(cat,t.id,exLast(cat,t.id)),v:exOwn(cat,t.id)}))}
 // the 10 questions of an exercise: one theme, about half on its newest level
 function exerciseQs(th,cat,step){const top=sLevels(th,cat)[step],pool=sQs(cat).filter(q=>q.th===th&&q.lvl<=top),fresh=pool.filter(q=>q.lvl===top),qs=[],used=new Set();for(let j=0;j<10&&pool.length;j++){const src=j%2===0&&fresh.length?fresh:pool,p=src.filter(q=>!used.has(q.id)).length?src.filter(q=>!used.has(q.id)):pool.filter(q=>!used.has(q.id));if(!p.length)break;const q=pick(p);used.add(q.id);const m=makeSci(sspec(q.id),cat);if(m)qs.push(m)}
  // CON-77: a theme short of questions is completed with the others the Tests have opened, first those asked the same way

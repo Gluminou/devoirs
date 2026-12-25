@@ -506,7 +506,7 @@ body{padding-bottom:150px}
 .wakehead .sleepmon{width:96px;flex:none}.wakehead .monster{width:96px;height:88px}.wakehead .zzz{right:auto;left:58px;top:-14px}
 .item.ex.wake .tx small{white-space:normal}.item.ex.wake .wakepill{display:block;width:max-content;margin:3px 0 2px}
 .item.ex.wake{border:2.5px solid #7C6CF0;background:var(--bg)}.wakepill{background:#7C6CF0;color:#fff;border-radius:999px;padding:1px 9px 1px 6px;font-weight:800;font-size:.9em}.wakepill img.zz{height:1.4em;vertical-align:-.4em}
-.item.ex .lvn{color:var(--accent);font-weight:800}.item.ex .lvof{color:var(--muted);font-weight:600}.note.exrule{margin:0 auto 4px}.sect.exdone{margin-top:18px}.exnew{background:var(--star);color:#1F2A44;border-radius:999px;padding:1px 8px;font-weight:800;font-size:.85em}
+.item.ex .lvn{color:var(--accent);font-weight:800}.item.ex .lvof{color:var(--muted);font-weight:600}.item.ex .lvhow{display:inline-block;padding:0 7px;border-radius:999px;font-weight:800;font-size:.85em;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line)}.item.ex .lvhow.own{color:#1F2A44;background:#CDEBC4;box-shadow:none}.note.exrule{margin:0 auto 4px}.sect.exdone{margin-top:18px}.exnew{background:var(--star);color:#1F2A44;border-radius:999px;padding:1px 8px;font-weight:800;font-size:.85em}
 .list:has(.item.ex){grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
 details.results>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
 details.results>summary::-webkit-details-marker{display:none}
