@@ -38,10 +38,11 @@ for (const ui of ['fr', 'en', 'zh']) {
       if (min < EX_MIN) out.push(`${cat} ${lg} niveau ${L}, ${title}${step == null ? '' : `, étape ${step + 1}`} : ${min} question(s)`);
     };
     const qKeyOf = q => q.k ? qKey(q) : (q.id || '') + ':' + (q.key || (q.src ? q.src.join('|') : q.tx ? q.tx.p + '|' + q.qi : q.t ? q.t.p : JSON.stringify(q)));
+    // CON-99: an item with its own line under the title (x.sub, the trip around the world) is not a series of questions
     const subject = (cat, lg, open, run, keyId) => {
       const l = lg || undefined, top = stopTop(cat, l), all = new Map(); if (!Number.isFinite(top)) return;
       for (let L = 0; L <= top; L++) { store.set(lvlKey(cat, l), L); list = []; open(); if (!list.length) out.push(`${cat} ${lg} niveau ${L} : aucun exercice`);
-        for (const x of list.slice()) { const id = keyId(x.id), first = exLevels(cat, id)[0];
+        for (const x of list.filter(x => x.sub == null)) { const id = keyId(x.id), first = exLevels(cat, id)[0];
           if (first > L) out.push(`${cat} ${lg} niveau ${L}, ${x.title} : proposé avant son niveau (${first})`);
           if (!all.has(x.id)) all.set(x.id, [x, L]); count(cat, lg, L, x.id, x.title, null, run, top); } }
       // un enfant qui réussit ses exercices prend de l'avance sur ses Tests : chaque étape, au niveau où l'exercice s'ouvre
