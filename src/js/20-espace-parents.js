@@ -303,11 +303,18 @@ function bilan3(){const d0=new Date();d0.setDate(d0.getDate()-6);const from=dstr
  const g=last?String(last.good).trim():'',word=g&&g.length<=24&&!/\d/.test(g);
  let tip='',href='';
  if(low&&low.c==='maths'){tip=HELP[low.id]||HELP[HELP_AS[low.id]]||''}
+ const onLast=!tip&&!!last; // PAR-56: that tip shows the question itself
  if(!tip&&last)tip=c==='lecture'&&g.length<=60?tt('lire ensemble « {mot} ».',{mot:esc(g)}):c==='orthographe'&&word?tt('écrire ensemble le mot « {mot} ».',{mot:esc(g)}):c==='maths'?tt('reprendre ensemble : {q} La réponse était {a}.',{q:esc(last.q),a:esc(g)}):tt('reparler de cette question : « {q} » La bonne réponse : {a}.',{q:esc(last.q),a:esc(g)});
  if(!tip)tip=good.length?tt("lui demander d'expliquer « {title} » à quelqu'un de la famille.",{title:esc(good[0].title)}):tt('lui demander de raconter son combat préféré.');
  if(low)href=low.c==='lecture'?'#lecture/exercice':low.id?cdRoute(low.c,low.id):'';
+ /* PAR-56 (Glums 25/12): « Pourquoi cet exercice ? » under the evening idea: what chose it, the theme's answers of the
+    week and the missed question it comes from (not repeated when the idea already quotes it). Folded: one tap opens. */
+ const lw=low?E.filter(x=>low.c==='lecture'||x.th===low.title).pop():null,src=lw||(!low?last:null);
+ const why=[low?tt('« {title} » : {r} ces 7 derniers jours.',{title:esc(low.title),r:pl(low.ok,tt('{ok} bonne réponse sur {n}',{ok:low.ok,n:low.n}),tt('{ok} bonnes réponses sur {n}',{ok:low.ok,n:low.n}))}):last?tt("C'est sa dernière erreur de la semaine."):'',
+  src&&!(onLast&&src===last)?tt('Question ratée : « {q} » Sa réponse : {you}. La bonne réponse : {good}.',{q:esc(String(src.q||'').trim()),you:esc(src.you==null?'':src.you),good:esc(src.good)}):''].filter(Boolean).join(' ');
+ const whyHtml=why?`<details class="pwhy"><summary>${tt('Pourquoi cet exercice ?')}</summary><p>${why}</p></details>`:'';
  const line=(ic,h,t)=>`<li><span class="bic">${ic}</span><span><b>${h}</b> ${t}</span></li>`;
- return `<section class="pbilan"><ul>${line('📅',tt("Ce qui a été fait :"),did)}${line('🏆',tt('Ce qui est compris :'),knows)}${line('🌙',tt('Ce soir, ensemble :'),tip)}</ul>${href?`<button class="btn" data-bilan="${href}">▶ ${tt("Faire l'exercice « {title} »",{title:esc(low.title)})}</button>`:''}</section>`.replace(/« /g,'«\u00a0').replace(/ (»|\?|:|min\b)/g,'\u00a0$1')}
+ return `<section class="pbilan"><ul>${line('📅',tt("Ce qui a été fait :"),did)}${line('🏆',tt('Ce qui est compris :'),knows)}${line('🌙',tt('Ce soir, ensemble :'),tip+whyHtml)}</ul>${href?`<button class="btn" data-bilan="${href}">▶ ${tt("Faire l'exercice « {title} »",{title:esc(low.title)})}</button>`:''}</section>`.replace(/« /g,'«\u00a0').replace(/ (»|\?|:|min\b)/g,'\u00a0$1')}
 function bilanWire(){view().querySelectorAll('[data-bilan]').forEach(b=>b.onclick=()=>{const h=b.dataset.bilan;pgateClose();hush();go(h)})}
 // CON-74: « Sa classe », the parents open the next class here (the questions then go on into it)
 function classSetting(){const g=gradeNow(),G=[['CP',tt('CP')],['CE1',tt('CE1')],['CE2',tt('CE2')]];
