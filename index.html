@@ -820,7 +820,11 @@ img.zz{height:1.7em;width:auto;vertical-align:-.55em;margin-right:.15em}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:6px 0 14px}
 .mgrid .ms{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--paper);border-radius:14px;padding:6px;min-width:0}
 .mgrid .ms span{width:78px;max-width:100%}.mgrid .ms svg{width:100%;height:auto}.mgrid .ms small{font-size:12px;font-weight:800;text-align:center;line-height:1.1}
-.mgrid .ms.got{background:color-mix(in srgb,var(--ok) 12%,var(--paper))}.mgrid .ms .shadow svg{filter:brightness(0);opacity:.16}
+.mgrid .ms.got{background:color-mix(in srgb,var(--ok) 12%,var(--paper))}
+/* JEU-91: a beaten monster answers a touch (what it taught) */
+.mgrid .ms.got[data-l]{cursor:pointer}.mgrid .ms.got.mtap span{animation:mtap .45s ease}
+@keyframes mtap{0%,100%{transform:scale(1)}40%{transform:scale(1.15) rotate(-4deg)}70%{transform:scale(.96)}}
+@media (prefers-reduced-motion:reduce){.mgrid .ms.got.mtap span{animation:none}}.mgrid .ms .shadow svg{filter:brightness(0);opacity:.16}
 .mgrid button.ms:active{transform:scale(.96)}
 .ms .shadow svg.nlimg{filter:brightness(0)!important} /* the new-look monsters keep a black silhouette too */
 /* Ma garde-robe (Glums 4.41): name on one line, category on one line, like every box */
@@ -1893,7 +1897,7 @@ const TRACK={
  oeuf_choisi:['c'],                  // PAR-27: the egg of the first familiar
  reponse:['c','k','r','sec','m'],    // one answer: question key (no text), r 1|0, seconds, m test|ex
  deblocage_vu:['c','v','type'],      // unlock reveal: victory number, kind
- theme_choisi:['c','i'],familier_choisi:['c','i'],familier_forme:['c','i','f'],familier_touche:['c','i'],
+ theme_choisi:['c','i'],familier_choisi:['c','i'],familier_forme:['c','i','f'],familier_touche:['c','i'],bestiaire_appris:['c','l','n'],
  effet_choisi:['c','i'],            // JEU-53: a battle effect chosen (none = {})
  diplome:['id'],                     // 4.105: a diploma won, subject|language|class (e.g. maths||CP)
  erreur_js:['m','f','ln'],           // a JavaScript error: message (80 characters), file, line
@@ -3964,7 +3968,7 @@ function gotMon(cat,lang,L){if(L>=gotFrom(cat,lang)&&L<level(cat,lang))return tr
 function gotTop(cat,lang){const p=store.get(placeKey(cat,lang),null),b=p&&Array.isArray(p.b)?p.b:[];return Math.max(level(cat,lang),...b.map(r=>Array.isArray(r)?+r[1]||0:0))}
 function gotN(cat,lang){let n=0;for(let L=0,t=gotTop(cat,lang);L<t;L++)if(gotMon(cat,lang,L))n++;return n}
 // one monster of a strip or of the bestiary: beaten, skipped by the placement (shadow, no padlock), or still to beat
-function monCell(L,cat,lang,go){const v=level(cat,lang);return gotMon(cat,lang,L)?`<div class="ms got"><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`
+function monCell(L,cat,lang,go){const v=level(cat,lang);return gotMon(cat,lang,L)?`<div class="ms got" data-l="${L}"${lang?` data-lang="${lang}"`:''}><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`
  :L<v?`<div class="ms skip"><span class="shadow">${monsterSVG(L,cat,lang)}</span><small>???</small></div>`:monsterBox(L,v,cat,lang,go)}
 // Every language she has played counts, even one the parents have unticked since: nothing won is ever taken back (4.63.1).
 // CON-73: Orthographe gives one present per level, whatever the language (the highest level); the bonus counts apart
@@ -6224,7 +6228,7 @@ function bestiaryScreen(cat){header(tt('Mon bestiaire'),'#');const cats=Object.k
  view().innerHTML=`<div class="besttabs">${cats.map(c=>`<button class="chip" data-go="#bestiaire/${c}" aria-pressed="${c===cat}">${CATS[c].icon} ${esc(CATS[c].name)}</button>`).join('')}</div>
   <p class="pageline">${pl(v,tt('{n} monstre battu',{n:v}),tt('{n} monstres battus',{n:v}))}</p>
   ${langCat(cat)?catLangs(cat).map(l=>{const n=gotN(cat,l);return `<p class="mlang">${langRow(cat,l)} · ${n>1?tt('{n} battus',{n}):tt('{n} battu',{n})}</p>${grid(l)}`}).join(''):grid()}${old?`<p class="mlang">${LANGS['fr-FR'].flag} ${tt('Les monstres des nombres')} · ${old>1?tt('{n} battus',{n:old}):tt('{n} battu',{n:old})}</p><div class="mgrid">${Array.from({length:old},(_,L)=>`<div class="ms got"><span>${monsterSVG(L,'dictee','fr-FR')}</span><small>${esc(monsterName(L,'dictee','fr-FR'))}</small></div>`).join('')}</div>`:''}`;
- icoify(view());
+ icoify(view());learnedWire(cat); // JEU-91: a beaten monster recalls what it taught
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 // One line per text in each box (Glums): same letter size for every box of a row, as big as fits.
 function fitPerso(){view().querySelectorAll('.picks.two,.picks.full,.looks').forEach(g=>{
@@ -8128,6 +8132,40 @@ function petFeteWire(after){view().querySelectorAll('[data-pfete]').forEach(b=>b
 // the medal's reveal: the familiar in its new outfit, under the medal
 function petFeteReveal(){const k=store.get('devoirs.petfetenew',null);if(!k)return '';store.set('devoirs.petfetenew',null);const [c,i]=k.split(':'),p=myPets().find(x=>x.cat===c&&x.i===+i);if(!p)return '';
  return `<div class="mfete"><svg viewBox="-30 -58 60 62" aria-hidden="true">${petFeteImg(c,+i,p.stage)||''}</svg><span>${tt('{n} a gagné sa tenue de fête !',{n:petFeteName(c,+i)})}</span></div>`}
+/* Backlog JEU-91 (25/12, rapport ChatGPT): in « Mon bestiaire », touching a beaten monster recalls one thing learned
+   against it: « Avec Pluchon, tu as appris : les dizaines. » It gives the collection a meaning. What a monster taught =
+   what its level brings new (its Test asks more of it): the maths exercises that open there, the Lecture sound of the
+   level, the geography theme (and its new places), the themes that start there, else one question of that level with
+   its answer. No voice yet: Gribouille's clips need
+   a priced test and Glums' OK first, so the bubble is only written (no device voice either). */
+function learnedAt(cat,lang,L){try{
+ const join=a=>[...new Set(a.filter(Boolean))].slice(0,2).join(UIL==='zh'?'、':UIL==='en'?' and ':' et ');
+ if(cat==='maths')return join(exList().filter(e=>firstLevel(e.type)===L).map(e=>e.title));
+ if(cat==='lecture'){const n=window.LECT&&LECT.stepName?LECT.stepName(lang,L):'';return n&&lang==='fr-FR'&&UIL==='fr'&&!/^(les|la|le|l’|l'|des|un|une)\s/i.test(n)?'les sons '+n:n}
+ if(cat==='geo'){const lv=geoLevels(),l=lv[L];if(!l||!GKIND[l.kind])return '';const before=new Set(lv.slice(0,L).filter(x=>x.kind===l.kind).flatMap(x=>x.items));
+  if(!before.size)return GKIND[l.kind][0];const fresh=l.items.filter(i=>!before.has(i)).map(i=>gname(i).n).filter(n=>n&&!/[-_]/.test(n));
+  return fresh.length?GKIND[l.kind][0]+(UIL==='zh'?'：':' : ')+join(fresh):GKIND[l.kind][0]}
+ if(QCM_CATS.includes(cat)){const qs=sQs(cat,lang),first={};qs.forEach(q=>{if(!(q.th in first)||q.lvl<first[q.th])first[q.th]=q.lvl});
+  return join(sThemes(cat,lang).filter(t=>!t.num&&first[t.id]===L).map(t=>t.title))}
+}catch(e){}return ''}
+// when the level brings no new theme (science, history...: every theme goes on at every level), one thing really asked
+// at that level, with its answer: « Le petit de la vache s'appelle le veau. » Always the same one for the same monster.
+function learnedFact(cat,lang,L){try{if(!QCM_CATS.includes(cat))return '';
+ const qs=sQs(cat,lang).filter(q=>q.lvl===L&&Array.isArray(q.ch)&&q.ch[q.a]&&String(q.ch[q.a][0]||'').trim()&&!/[<{]/.test(q.q||''));if(!qs.length)return '';
+ const q=qs[(L*7+3)%qs.length],tx=x=>UIL==='fr'?x:tc(x),a=tx(String(q.ch[q.a][0]).trim()),t=tx(String(q.q).trim());
+ if(/(…|\.\.\.)$/.test(t))return t.replace(/\s*(…|\.\.\.)$/,'')+' '+a+(UIL==='zh'?'。':'.');
+ return t+' '+a.charAt(0).toUpperCase()+a.slice(1)+(/[.!?。！？]$/.test(a)?'':UIL==='zh'?'。':'.')}catch(e){}return ''}
+function learnedText(cat,lang,L){const name=monsterName(L,cat,lang),what=learnedAt(cat,lang,L);if(what)return tt('Avec {name}, tu as appris : {what}.',{name,what});
+ const fact=learnedFact(cat,lang,L);return fact?tt('{name} t’a appris ça : {fact}',{name,fact}):tt('Contre {name}, tu as revu tout ce que tu savais déjà. Bravo !',{name})}
+// the bubble of Gribouille, written only, near the bottom of the screen; one at a time, gone with the page
+function learnedTip(text){const old=$('ftip');if(old)old.remove();const tip=document.createElement('div');tip.className='ftip mlearn';tip.id='ftip';
+ tip.innerHTML=guideHTML(text,'cheer')+`<button class="ftipx" aria-label="${tt('Fermer')}">✕</button>`;document.body.appendChild(tip);
+ const off=()=>{tip.remove();window.removeEventListener('hashchange',off)};tip.querySelector('.ftipx').onclick=off;window.addEventListener('hashchange',off)}
+// bestiaryScreen: every beaten monster of the page answers a touch
+function learnedWire(cat){view().querySelectorAll('.mgrid .ms.got[data-l]').forEach(m=>{m.setAttribute('role','button');m.tabIndex=0;
+ const open=()=>{const L=+m.dataset.l,lang=m.dataset.lang||undefined;sfx('pop');m.classList.remove('mtap');void m.offsetWidth;m.classList.add('mtap');
+  learnedTip(learnedText(cat,lang,L));track('bestiaire_appris',{c:cat,l:lang||'',n:L})};
+ m.onclick=open;m.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}}})}
 /* ---------- PAR-27: choose the first familiar among three eggs ---------- */
 /* Glums (backlog PAR-27, FTUE redesign of 22/12, for new customers): the first familiar (PAR-26) comes out of an egg the
    child chooses among three. Advised « à adapter, avec des familiers déjà dessinés »: the three eggs are the first

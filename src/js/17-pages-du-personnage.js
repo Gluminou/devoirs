@@ -80,7 +80,7 @@ function bestiaryScreen(cat){header(tt('Mon bestiaire'),'#');const cats=Object.k
  view().innerHTML=`<div class="besttabs">${cats.map(c=>`<button class="chip" data-go="#bestiaire/${c}" aria-pressed="${c===cat}">${CATS[c].icon} ${esc(CATS[c].name)}</button>`).join('')}</div>
   <p class="pageline">${pl(v,tt('{n} monstre battu',{n:v}),tt('{n} monstres battus',{n:v}))}</p>
   ${langCat(cat)?catLangs(cat).map(l=>{const n=gotN(cat,l);return `<p class="mlang">${langRow(cat,l)} · ${n>1?tt('{n} battus',{n}):tt('{n} battu',{n})}</p>${grid(l)}`}).join(''):grid()}${old?`<p class="mlang">${LANGS['fr-FR'].flag} ${tt('Les monstres des nombres')} · ${old>1?tt('{n} battus',{n:old}):tt('{n} battu',{n:old})}</p><div class="mgrid">${Array.from({length:old},(_,L)=>`<div class="ms got"><span>${monsterSVG(L,'dictee','fr-FR')}</span><small>${esc(monsterName(L,'dictee','fr-FR'))}</small></div>`).join('')}</div>`:''}`;
- icoify(view());
+ icoify(view());learnedWire(cat); // JEU-91: a beaten monster recalls what it taught
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 // One line per text in each box (Glums): same letter size for every box of a row, as big as fits.
 function fitPerso(){view().querySelectorAll('.picks.two,.picks.full,.looks').forEach(g=>{

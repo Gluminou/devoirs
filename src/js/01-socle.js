@@ -118,7 +118,7 @@ const TRACK={
  oeuf_choisi:['c'],                  // PAR-27: the egg of the first familiar
  reponse:['c','k','r','sec','m'],    // one answer: question key (no text), r 1|0, seconds, m test|ex
  deblocage_vu:['c','v','type'],      // unlock reveal: victory number, kind
- theme_choisi:['c','i'],familier_choisi:['c','i'],familier_forme:['c','i','f'],familier_touche:['c','i'],
+ theme_choisi:['c','i'],familier_choisi:['c','i'],familier_forme:['c','i','f'],familier_touche:['c','i'],bestiaire_appris:['c','l','n'],
  effet_choisi:['c','i'],            // JEU-53: a battle effect chosen (none = {})
  diplome:['id'],                     // 4.105: a diploma won, subject|language|class (e.g. maths||CP)
  erreur_js:['m','f','ln'],           // a JavaScript error: message (80 characters), file, line

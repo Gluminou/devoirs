@@ -805,7 +805,11 @@ img.zz{height:1.7em;width:auto;vertical-align:-.55em;margin-right:.15em}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:6px 0 14px}
 .mgrid .ms{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--paper);border-radius:14px;padding:6px;min-width:0}
 .mgrid .ms span{width:78px;max-width:100%}.mgrid .ms svg{width:100%;height:auto}.mgrid .ms small{font-size:12px;font-weight:800;text-align:center;line-height:1.1}
-.mgrid .ms.got{background:color-mix(in srgb,var(--ok) 12%,var(--paper))}.mgrid .ms .shadow svg{filter:brightness(0);opacity:.16}
+.mgrid .ms.got{background:color-mix(in srgb,var(--ok) 12%,var(--paper))}
+/* JEU-91: a beaten monster answers a touch (what it taught) */
+.mgrid .ms.got[data-l]{cursor:pointer}.mgrid .ms.got.mtap span{animation:mtap .45s ease}
+@keyframes mtap{0%,100%{transform:scale(1)}40%{transform:scale(1.15) rotate(-4deg)}70%{transform:scale(.96)}}
+@media (prefers-reduced-motion:reduce){.mgrid .ms.got.mtap span{animation:none}}.mgrid .ms .shadow svg{filter:brightness(0);opacity:.16}
 .mgrid button.ms:active{transform:scale(.96)}
 .ms .shadow svg.nlimg{filter:brightness(0)!important} /* the new-look monsters keep a black silhouette too */
 /* Ma garde-robe (Glums 4.41): name on one line, category on one line, like every box */
