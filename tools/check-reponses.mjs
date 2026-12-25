@@ -79,7 +79,7 @@ const STEP = n => p.evaluate(n => {
   const ob = document.getElementById('obgo');
   if (vis(ob) && ob.getAttribute('aria-expanded') === 'false' && n % 3 === 0) { ob.click(); const loose = v.querySelectorAll('.omat .ojs .jet:not(.oit .jet)').length; for (let i = 0; i < 10; i++) { const t = v.querySelector('.ojs .jet'); if (t) for (const e of ['pointerdown', 'pointerup']) t.dispatchEvent(new PointerEvent(e, { bubbles: true, pointerId: 1, clientX: 5, clientY: 5 })); }
     // CON-92 … CON-121: the other mats move things with a touch; each one must answer a touch and say something
-    if (!v.querySelector('.omat .ojs .jet:not(.oit .jet)') && v.querySelector('.omat')) { const m = v.querySelector('.omat'), t = m.querySelector('.ojs .oit, .oshade, #ogo, button.opack');
+    if (!v.querySelector('.omat .ojs .jet:not(.oit .jet)') && v.querySelector('.omat')) { const m = v.querySelector('.omat'), t = m.querySelector('.ojs .oit') || m.querySelector('.oshade, #ogo, button.opack'); // a closed packet only opens once no loose counter is left: querySelector picks the first in the page, the packets come first
       const before = m.parentNode.innerHTML; if (t) t.click(); if (!v.querySelector('.omat .omsg') || (t && t.id !== 'ogo' && v.querySelector('#obmat').innerHTML === before)) throw new Error('CON-92: a touch on the mat changed nothing'); return 'objects'; }
     if (loose >= 10 && !v.querySelector('.obox.full')) throw new Error('CON-83: ten counters did not close the box'); return 'objects'; }
   const lok = document.getElementById('lok');

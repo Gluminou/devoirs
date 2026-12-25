@@ -1940,6 +1940,7 @@ window.PINYIN={
 "拿掉一张贴纸":"ná diào yì zhāng tiē zhǐ",
 "拿掉最后一个词":"ná diào zuì hòu yí gè cí",
 "拿走":"ná zǒu",
+"拿走一个圆片":"ná zǒu yí gè yuán piàn",
 "拿走的":"ná zǒu de",
 "挂锁":"guà suǒ",
 "指南针":"zhǐ nán zhēn",
