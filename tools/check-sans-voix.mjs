@@ -86,7 +86,7 @@ else {
       // SON-32: what each monster of the CP taught, in « Mon bestiaire »
       learnedSayAll().forEach(([l, t]) => add('bestiaire', l, t));
       // SON-25: the presents as they are really said, for a girl then for a boy; the rules as « Attrape les nombres » draws them
-      for (const genre of ['f', 'm']) { store.set('devoirs.avatar', { genre }); for (const k of Object.keys(CATS)) { if (k === 'grammaire' && UIL !== 'fr') continue; for (let v = 1; v <= ladderOf(k).length; v++) { const r = rewardOf(k, v); if (r) grib(r.say); } } }
+      for (const genre of ['f', 'm']) { store.set('devoirs.avatar', { genre }); for (const k of Object.keys(CATS)) { if (k === 'grammaire' && UIL !== 'fr') continue; for (let v = 1; v <= ladderOf(k).length; v++) { const r = rewardOf(k, v, ladderOf(k)[v - 1]); if (r) grib(r.say); } } }
       for (let L = 0; L < levelsOf('maths'); L++) { store.set(lvlKey('maths'), L); for (let i = 0; i < 60; i++) grib(miniRule().say); }
       // the words of the catapult and the countries of the flags: the narrator
       miniWordSay().forEach(t => add('mini-jeux', V, t)); MINI_FLAGS.forEach(id => add('drapeaux', V, cap(gname(id).n)));

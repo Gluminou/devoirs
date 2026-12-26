@@ -101,7 +101,7 @@ function adventureSayAll(){const K=['CP','CE1','CE2','Reception','Year 1','Year 
 // what every victory brings, as gearReveal says it, for a girl and for a boy (names in the masculine, T-shirt and shorts),
 // and the familiars of the first egg. Grammaire is in the French app only (CON-71).
 function giftSayAll(){const out=PET_BONUS.flatMap(p=>[tt('Un nouveau familier : {n} !',{n:p.name}),tt('{n} !',{n:p.grown})]);
- for(const c of Object.keys(CATS)){if(c==='grammaire'&&UIL!=='fr')continue;for(let v=1;v<=ladderOf(c).length;v++){const r=rewardOf(c,v);if(!r)continue;
+ for(const c of Object.keys(CATS)){if(c==='grammaire'&&UIL!=='fr')continue;for(let v=1;v<=ladderOf(c).length;v++){const r=rewardOf(c,v,ladderOf(c)[v-1]);if(!r)continue;
   if(r.kind==='item'){const n=EQUIP[c][r.j][0];[n,MASC[n]||n].forEach(x=>out.push(tt('Nouvel accessoire : {n} !',{n:tc(x)})))}
   else if(r.kind==='robe')out.push(tt('Nouvelle robe : {n} !',{n:tc(ROBES[c][r.j][0])}),tt('Nouvel ensemble : {n} !',{n:ENSEMBLES[c][r.j]}));
   else out.push(r.say)}}
