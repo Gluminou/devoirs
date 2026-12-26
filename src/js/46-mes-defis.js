@@ -70,7 +70,7 @@ function misEnd(){const x=window._misMsg;window._misMsg=null;const m=x&&Date.now
   btns:all?`<button class="btn main big ib" id="mstamp"><svg class="bi" viewBox="-84 -200 168 214" aria-hidden="true">${misRubber()}</svg>${tt('Mon tampon !')}</button>`
    :`<button class="btn main big ib" id="mnext"><span class="bi">${SECTIONS[m.list[nx].c][0]}</span>${tt('Défi suivant')}</button><button class="btn big ib" id="done"><img src="art/bord/lw/2714.webp" alt="">${tt('Terminer')}</button>`,
   wire(){const s=$('mstamp'),b=$('mnext'),here=s||b;if(s){s.onclick=()=>stampScene();$('back').onclick=()=>{hush();go('#')}}if(b)b.onclick=()=>defiOpen(nx);
-   setTimeout(()=>{if(here.isConnected&&!$('reveal'))misTell(all?misAllSay():misNextSay())},900)}}}
+   setTimeout(()=>{if(here.isConnected&&!$('reveal')&&!$('wakervl'))misTell(all?misAllSay():misNextSay())},900)}}}
 // a stamp won and not put yet (after a won or lost Test, « Terminer » then goes home, where the scene opens)
 function misDue(){const s=store.get('devoirs.missionshow',-1);return typeof s==='number'&&s>=0}
 // the rubber stamp, drawn in code after the art direction; its foot is at 0,0

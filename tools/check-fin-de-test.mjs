@@ -54,6 +54,26 @@ for (const e of ends) {
 const msg = w => (ends.find(e => e.who === w) || {}).msg || '';
 for (const [w, re] of [['maths 5 sur 7', /niveau suivant, vise 6 bonnes réponses sur 7/], ['maths 5 sur 10, dernier niveau', /maîtriser cet exercice, vise 8 bonnes réponses sur 10/], ['maths 5 sur 10, dernier niveau, maîtrisé', /déjà maîtrisé/],
   ['maths 5 sur 7, monstre endormi', /Bravo.*vise 6 bonnes réponses sur 7/], ['maths 5 sur 10, monstre endormi', /^😴[^/]*$/]]) if (!re.test(msg(w))) bad.push(`exercice ${w} : message « ${msg(w)} »`);
+// JEU-133: the exercise that wakes the monster leaves the end page in place; its big button opens the waking scene (never
+// by itself), then opens the fight. « Le combattre » in the scene never shows the end page again on its way.
+await p.setViewportSize({ width: 1180, height: 820 });
+for (const later of [true, false]) {
+  await p.evaluate(() => { location.hash = '#maths/exercice'; }); await p.waitForTimeout(300);
+  await p.evaluate(() => { store.set(cdKey('maths', ''), { L: level('maths'), d: today(), ex: [{ id: 'formes', ok: false }] }); store.set(exKey('maths', 'formes'), 0);
+    endCard(10, 10, 'maths', 'formes', () => {}, '#maths/exercice', exResult('maths', 'formes', 10, 10, 0, 5, j => 'niveau ' + (j + 1))); });
+  await p.waitForTimeout(1500);
+  const page = await p.evaluate(() => ({ alone: !!document.querySelector('.wakervl'), btn: !!document.getElementById('wakego'), main: view().querySelectorAll('.btn.main').length }));
+  if (page.alone) bad.push('réveil du monstre : la scène s\'ouvre toute seule');
+  if (!page.btn || page.main !== 1) { bad.push(`réveil du monstre : pas un seul grand bouton « Réveiller le monstre » (${page.main})`); continue; }
+  await p.click('#wakego'); await p.waitForTimeout(3300);
+  if (!await p.$('#wakervl')) { bad.push('réveil du monstre : le bouton n\'ouvre pas la scène'); continue; }
+  await p.evaluate(() => { window._seen = 0; (function f() { const w = document.querySelector('.wakervl'); if (view().querySelector('.party') && (!w || w.classList.contains('out'))) window._seen++; requestAnimationFrame(f); })(); });
+  await p.click(later ? '#wkno' : '#wkgo'); await p.waitForTimeout(700);
+  if (await p.$('.wakervl')) bad.push('réveil du monstre : la scène reste à l\'écran');
+  if (!later && await p.evaluate(() => window._seen)) bad.push('réveil du monstre : la page de fin repasse avant le combat');
+  if (later) { if (!await p.$('#wakego.on')) { bad.push('réveil du monstre : « Plus tard » ne laisse pas « Le combattre » sur la page de fin'); continue; } await p.click('#wakego'); await p.waitForTimeout(400); }
+  const h = await p.evaluate(() => location.hash); if (h !== '#maths/test') bad.push(`réveil du monstre : « Le combattre » n'ouvre pas le combat (${h})`);
+}
 await b.close();
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
-console.log('Fin de Test : « Terminer » et les exercices de la sieste marchent, victoire et défaite. Fin d\'exercice : le bon son et un seul but.');
+console.log('Fin de Test : « Terminer » et les exercices de la sieste marchent, victoire et défaite. Fin d\'exercice : le bon son et un seul but, et un bouton réveille le monstre.');

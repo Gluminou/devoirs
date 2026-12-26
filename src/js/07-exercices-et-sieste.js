@@ -72,12 +72,18 @@ function cdAfter(cat,id,ok,n){if(!cdPending(cat,id))return '';const sub=cdSub(ca
  if(ok/n<CD_MIN)return `<p class="lvlmove down">😴 ${tt('Le monstre dort encore : il faut au moins 7 bonnes réponses sur 10. Tu y es presque !')}</p>`;
  window._cdOk=true; // SON-21: endCard plays the success sound, even below 80 %
  c.ex.forEach(e=>{if(e.id===id)e.ok=true});store.set(cdKey(cat,sub),c);const left=c.ex.filter(e=>!e.ok).length;
- if(!left){setTimeout(()=>wakeReveal(cat,sub,c.L),700);
-  return `<p class="lvlmove up">⏰ ${tt('Le monstre est réveillé !')}</p><div class="row"><button class="btn main big" data-go="#${cat}/test${sub?'/'+sub:''}">⚔️ ${tt('Le combattre')}</button></div>`}
+ // JEU-133: nothing is written here, endCard draws the button that wakes it (the space keeps « something to say » true)
+ if(!left){window._cdWake={cat,sub,L:c.L};return ' '}
  return `<p class="lvlmove up">✅ ${pl(left,tt('Bravo ! Encore {n} exercice pour réveiller le monstre.',{n:left}),tt('Bravo ! Encore {n} exercices pour réveiller le monstre.',{n:left}))}</p>`}
 // Backlog JEU-14 (Glums 2026-12-21): her exercises woke the monster, and she must feel it. Full screen, one thing after
 // the other: it snores, an alarm clock rings and shakes, flash, the monster jumps up awake (« ! »), confetti, then
 // « Réveillé ! {name} t'attend pour le combat ! » and the voice; « Le combattre » goes to the Test, « Plus tard » stays.
+// JEU-133 (Glums 26/12): it no longer opens by itself, half a second after the end page of the exercise. That page keeps
+// the stars and has one big button, the sleeping monster and « Réveiller le monstre »: the child starts the scene. Then the
+// same button, the monster awake, says « Le combattre ». The monster is already awake in the data: leaving loses nothing.
+function wakeBtn(w,awake){return `<button class="btn main big vicnext wakego${awake?' on':''}" id="wakego"><span class="wkpic" aria-hidden="true"><span class="monster${awake?'':' sleep'}">${monsterSVG(w.L,w.cat,w.sub)}</span>${awake?'':'<span class="zzz"><i>z</i><i>z</i><i>Z</i></span>'}</span><b>${awake?tt('Le combattre'):tt('Réveiller le monstre')}</b></button>`}
+function wakeWire(w){const b=$('wakego');if(!b)return;b.onclick=()=>{if($('wakervl'))return;hush();sfx('pop');wakeReveal(w.cat,w.sub,w.L);
+ b.outerHTML=wakeBtn(w,true);$('wakego').onclick=()=>{hush();go('#'+w.cat+'/test'+(w.sub?'/'+w.sub:''))}}}
 function wakeReveal(cat,lang,L){const n=monsterName(L,cat,lang),old=$('wakervl');if(old)old.remove();track('reveil',{c:cat,l:lang,n:L});
  const el=document.createElement('div');el.id='wakervl';el.className='reveal wakervl';el.style.setProperty('--c','1.3s');el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Le monstre est réveillé !'));
  el.innerHTML=`<div class="rays"></div><div class="flash"></div>
@@ -89,8 +95,8 @@ function wakeReveal(cat,lang,L){const n=monsterName(L,cat,lang),old=$('wakervl')
  [.6,.75,.9,1.05].forEach(t=>at(t,()=>sfx('tick')));at(1.1,()=>sfx('bell'));
  at(1.3,()=>{el.classList.add('awake');const m=el.querySelector('.monster');if(m)m.classList.remove('sleep');sfx('pop')});at(1.5,()=>sfx('fanfare'));
  at(2.9,()=>gSpeak(tt('Le monstre est réveillé ! Tu peux le combattre.')));
- const close=then=>{hush();el.classList.add('out');el.removeAttribute('id');setTimeout(()=>{el.remove();if(then)then()},300)};
- $('wkgo').onclick=()=>close(()=>go('#'+cat+'/test'+(lang?'/'+lang:'')));$('wkno').onclick=()=>close()}
+ const close=()=>{hush();el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300)};
+ $('wkgo').onclick=()=>{hush();$('wkgo').disabled=true;go('#'+cat+'/test'+(lang?'/'+lang:''));setTimeout(()=>{el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300)},80)};$('wkno').onclick=()=>close()}
 // SON-25: said by Gribouille, without the monster's name (it is written above): two clips instead of one per monster
 function napSay(n){return n>1?tt('Ce monstre fait la sieste. Pour le réveiller, réussis ces exercices.'):tt('Ce monstre fait la sieste. Pour le réveiller, réussis cet exercice.')}
 // The Test page while the monster sleeps: the monster with its Zzz, and the exercises that wake it.
