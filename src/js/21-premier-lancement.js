@@ -68,9 +68,12 @@ const G_SAY={hi:tt("Pour préparer le jeu, j'ai besoin d'un grand. Va vite cherc
  // PAR-41 (Glums 23/12): said once per subject, so never « ton premier monstre » (that one is Pépin, 35-tutoriel.js)
  trialEnd:tt('Bravo ! Tu as battu ce monstre. Et tu as gagné quelque chose !'),
  wear:tt('Va le mettre dans ta garde-robe !'),fight:tt('On attaque le monstre suivant ?'),
- orthographe:tt("Touche Test et choisis une langue pour ton premier combat !"),
+ // JEU-108 (Glums 26/12): « Combat » for the child, the school word « Test » stays in the Espace parents
+ orthographe:tt("Touche Combat et choisis une langue pour affronter le monstre !"),
+ // ART-27 (Glums 26/12): with one language there is nothing to choose
+ orthographe1:tt("Touche Combat pour affronter le monstre d'orthographe !"),
  // PAR-14: Lecture has no trial fight (4.80): its first Test is her first fight, Gribouille shows the way there too
- lecture:tt('Touche Test pour ton premier combat de lecture !'),
+ lecture:tt('Touche Combat pour affronter le monstre de lecture !'),
  retry:tt("Pas grave, ce monstre est coriace ! Touche Réessayer : tu vas y arriver."),
  // PAR-14: with (almost) every answer wrong, Gribouille does not say she beat it; the present stays hers
  trialTry:tt("Bravo, tu as fini ce combat ! Et tu as gagné quelque chose !"),
@@ -180,7 +183,10 @@ function pickShowPet(t){const v=view(),g=v.querySelector('.fpickg');if(!g)return
  const tap=e=>{if(e.target.closest&&e.target.closest('.pickpet g.pet')){clearTimeout(tm);tm=setTimeout(next,2600)}};document.addEventListener('click',tap,true);
  setTimeout(()=>{if(!bub.isConnected||done)return;Promise.resolve(gSpeak(t1)).then(()=>{if(!done)tm=setTimeout(next,4000)})},G_IN);return true}
 // the end of her very first fight (the trial fight, or a Lecture Test which has none): the guided visit of home is next
-function ftueFirstFightDone(){if(!store.get('devoirs.ftuepick',false))return;store.set('devoirs.ftuepick',null);store.set('devoirs.ftuehome',1)}
+// JEU-107: lost (with a nap), the first launch ends for her pages (no more « premier monstre »), but « Regarde tout ce que
+// tu as gagné » waits for her first victory (devoirs.ftuenap), so it never comes right after a defeat with nothing won
+function ftueFirstFightDone(lost){if(store.get('devoirs.ftuepick',false)){store.set('devoirs.ftuepick',null);store.set(lost?'devoirs.ftuenap':'devoirs.ftuehome',1);return}
+ if(!lost&&store.get('devoirs.ftuenap',false)){store.set('devoirs.ftuenap',null);store.set('devoirs.ftuehome',1)}}
 
 // Backlog PAR-11 (Glums 2026-12-21): after the first present (worn in the wardrobe, or straight back home), Gribouille
 // shows her home, one place at a time (the rest of the screen darkened), in one short sentence each, then how the
@@ -201,7 +207,7 @@ const G_TOUR=[['swipe',tt('Glisse ton doigt vers la gauche, ou touche la flèche
  ['#minijeux',tt('Tes mini-jeux : de petits jeux que tu débloques en gagnant des combats.')],
  // JEU-104 (Glums 26/12): « Mes effets » had no sentence on its first visit
  ['#effets',tt('Tes effets de combat : avant un combat, choisis celui qui part sur le monstre à chaque bonne réponse.')],
- ['acts',tt("Dans chaque matière : Exercices pour t'entraîner, Test pour combattre un monstre. Chaque victoire t'apporte un cadeau !")]];
+ ['acts',tt("Dans chaque matière : Exercices pour t'entraîner, Combat pour affronter un monstre. Chaque victoire t'apporte un cadeau !")]];
 // PAR-33 (Glums 22/12): no guided visit any more (homeTour stays for now, unused); Gribouille explains each thing the first
 // time it is used (homeTips, tipsRoute in 36-explications.js). PAR-35: the end of the first adventure comes first.
 function homeTourMaybe(){if(ftuePicking()||ftueNeeded()||battle||document.querySelector('.reveal,#gtour'))return;if(store.get('devoirs.ftuehome',false)&&firstEndMaybe())return;homeTips()}
@@ -291,15 +297,23 @@ function guideTip(text,target,pose='point',say){const old=$('ftip');if(old)old.r
 // place.b, as [first, after the last] ranges.
 function trialIntro(cat,lang,redo){arenaStop();battle=null;header(CATS[cat].name,'#');companion(cat);if(redo){pgateClose();$('parbtn').hidden=true} // the device goes to the child (PAR-48)
  if(UIL==='zh'&&cat!=='lecture')document.body.classList.toggle('pyon',pyShown(cat,lang||undefined)); // the same rule as route(), for a fight opened from the subject's page
- trialScreen(redo?G_SAY.redo:trialSay(cat,lang),()=>{const P=trialProbes(cat,lang,redo),T=trialQs(cat,lang,P);if(!T.qs.length){if(!redo)store.set(placeKey(cat,lang),{L:0,d:today()});return route()}
+ const R=redo?null:trunGet(cat,lang); // JEU-110: a starting fight left on the way goes on where she was
+ trialScreen(redo?G_SAY.redo:trialSay(cat,lang),()=>{if(R&&trialResume(cat,lang,R))return;trunClear(cat,lang);const P=trialProbes(cat,lang,redo),T=trialQs(cat,lang,P);if(!T.qs.length){if(!redo)store.set(placeKey(cat,lang),{L:0,d:today()});return route()}
   arenaStart(cat,T.levels[0],lang);track('essai_debut',{c:cat,l:lang,n:T.levels[0]});Object.assign(battle,{trial:{cat,lang,redo:!!redo,levels:T.levels,qs:T.qs,log:[]},hits:999,max:999,hp:999});
   const a=$('arena');if(a){a.classList.add('trialarena')}
   const E={id:'test',title:'Test'};
-  if(cat==='maths')runMaths(E,T.qs,true);else if(cat==='lecture')LECT.playTrial(lang,T.qs);else runChoice(E,T.qs,true,{cat,lang})})}
+  if(cat==='maths')runMaths(E,T.qs,true);else if(cat==='lecture')LECT.playTrial(lang,T.qs);else runChoice(E,T.qs,true,{cat,lang})},R?tt('Reprendre le combat'):'')}
 // the one screen before a first fight: Gribouille says what is coming, her character waves, one button (PAR-72: Lecture too)
-function trialScreen(t,start){
- view().innerHTML=`<div class="fcard trial">${guideHTML(t,'think')}<div class="mascot m-wave fme">${avatarSVG('')}</div><div class="row"><button class="btn main big" id="tgo">⚔️ ${tt("C'est parti !")}</button></div></div>`;
+function trialScreen(t,start,label){
+ view().innerHTML=`<div class="fcard trial">${guideHTML(t,'think')}<div class="mascot m-wave fme">${avatarSVG('')}</div><div class="row"><button class="btn main big" id="tgo">⚔️ ${label||tt("C'est parti !")}</button></div></div>`;
  document.body.classList.add('nocorner');guideWire(view());setTimeout(()=>{if($('tgo'))gSpeak(t)},G_IN);$('tgo').onclick=start}
+// JEU-110: the saved starting fight rebuilt from its recipes; false if one question can no longer be made (content
+// changed: a new starting fight then) or for Lecture (no starting fight since 4.80)
+function trialResume(cat,lang,R){const mk=cat==='maths'?make:cat==='geo'?makeGeo:QCM_CATS.includes(cat)||cat==='orthographe'?(sp=>makeSci(sp,cat)):null;
+ const qs=mk?runQs(R,mk):null;if(!qs)return false;
+ arenaStart(cat,R.levels[0],lang);Object.assign(battle,{trial:{cat,lang,redo:false,levels:R.levels,qs,log:R.log.slice()},hits:999,max:999,hp:999});
+ const a=$('arena');if(a)a.classList.add('trialarena');const E={id:'test',title:'Test'};
+ if(cat==='maths')runMaths(E,qs,true,R);else runChoice(E,qs,true,{cat,lang},R);return true}
 function trialRedoEnd(T,ok,n){const {cat,lang}=T,k=placeKey(cat,lang),p=store.get(k,null)||{L:0},w=winsAt(cat,lang),L0=level(cat,lang),L=Math.min(trialPlace(T.levels,T.log),placeTop(cat,lang,true));
  store.set(k,{L,d:today(),w:w-1,b:[...(p.b||[]),[Math.max(0,p.L-1),L0]]});store.set(lvlKey(cat,lang),L);runClear(cat,lang);store.set(cdKey(cat,lang),null);track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});sfx('victory');
  view().innerHTML=`<div class="party end trial"><div class="duel"><div class="mascot m-party">${avatarSVG('')}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
@@ -309,7 +323,7 @@ function trialRedoEnd(T,ok,n){const {cat,lang}=T,k=placeKey(cat,lang),p=store.ge
  $('tfight').onclick=()=>go(langCat(cat)?'#'+cat+'/test/'+lang:'#'+cat+'/test')}
 // 4.104 (backlog PAR-01, defects seen on the first-launch board): no level number (« niveau 23 ») and no table of the
 // mistakes at the end of the trial fight, it only places her; after the present, ONE button (wear it, or fight).
-function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();const {cat,lang}=T;if(T.redo)return trialRedoEnd(T,ok,n);
+function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();const {cat,lang}=T;trunClear(cat,lang);if(T.redo)return trialRedoEnd(T,ok,n);
  const first=ftuePicking();ftueFirstFightDone();const L=Math.min(trialPlace(T.levels,T.log),placeTop(cat,lang)),w0=wins(cat),b0=lgBonusLevel(); // PAR-52, JEU-60: monsters left to beat in her class
  store.set(lvlKey(cat,lang),L);store.set(placeKey(cat,lang),{L,d:today()});track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});
  const v=wins(cat);earlyMini(cat,v);

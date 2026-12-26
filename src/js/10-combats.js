@@ -47,15 +47,25 @@ function arenaStop(){const h=$('arenahost');if(h)h.innerHTML='';document.body.cl
 const runKey=(cat,lang)=>'devoirs.run.'+cat+(lang?'.'+lang:'');
 function runGet(cat,lang){let r=null;try{const v=store.get(runKey(cat,lang),null);r=typeof v==='string'?JSON.parse(v):v}catch(e){}
  return r&&r.L===level(cat,lang)&&Array.isArray(r.qs)&&r.qs.length&&r.i>=0?r:null}
-function runSave(r){if(r)store.set(runKey(r.cat,r.lang),JSON.stringify(r))}
+function runSave(r){if(r)store.set((r.trial?trunKey:runKey)(r.cat,r.lang),JSON.stringify(r))}
+/* JEU-110 (Glums 26/12): the starting fight of a subject (trial, 21-premier-lancement.js) is saved the same way, under
+   its own key devoirs.trun.<cat>[.<lang>]: its questions, the answers given (trial.log, for the placement) and where
+   she was. Closing the app at the sixth question no longer starts it again at the first. A redo opened by a parent
+   (PAR-40) is not saved: left before the end, nothing changes. */
+const trunKey=(cat,lang)=>'devoirs.trun.'+cat+(lang?'.'+lang:'');
+function trunGet(cat,lang){let r=null;try{const v=store.get(trunKey(cat,lang),null);r=typeof v==='string'?JSON.parse(v):v}catch(e){}
+ return r&&r.trial&&Array.isArray(r.qs)&&r.qs.length&&r.i>0&&r.i<r.qs.length&&Array.isArray(r.log)&&Array.isArray(r.levels)?r:null}
+function trunClear(cat,lang){try{LS.removeItem(trunKey(cat,lang))}catch(e){}}
 function runClear(cat,lang){try{LS.removeItem(runKey(cat,lang))}catch(e){}}
 // A new run, or the saved one resumed: the arena gets back the monster's life and the themes missed (for the cooldown).
-function runOpen(run,cat,lang,qs){if(!battle||battle.trial)return null;
+function runOpen(run,cat,lang,qs){if(!battle||battle.trial&&battle.trial.redo)return null;
+ if(battle.trial){if(run){battle.trial.log=run.log.slice();battle.run=run;return run}
+  const r={v:1,trial:1,cat,lang:lang||'',levels:battle.trial.levels,d:today(),t:Date.now(),qs,i:0,res:'',ok:0,secs:0,log:[]};battle.run=r;runSave(r);return r}
  if(run){Object.assign(battle,{hits:run.hits,max:run.max,hp:run.hp,wrong:(run.wrong||[]).slice(),dead:run.hp<=0});battle.run=run;
   const b=$('hpbar');hpPaint();if(b)b.style.width=(100*battle.hp/battle.max)+'%';if(battle.dead&&$('mon'))$('mon').classList.add('ko');return run}
  const r={v:1,cat,lang:lang||'',L:battle.L,d:today(),t:Date.now(),qs,i:0,res:'',ok:0,secs:0,p:0};battle.run=r;runTick(r,0,0,'');return r}
 // after each answer: i questions done, ok right, res '1'/'0' per answer, and the monster as it is now
-function runTick(r,i,ok,res,secs,extra){if(!r||!battle)return;Object.assign(r,{i,ok,res,secs:Math.round(secs||0),hp:battle.hp,hits:battle.hits,max:battle.max,wrong:battle.wrong||[]},extra||{});runSave(r)}
+function runTick(r,i,ok,res,secs,extra){if(!r||!battle)return;if(r.trial){Object.assign(r,{i,ok,res,secs:Math.round(secs||0),log:battle.trial.log.slice()});return runSave(r)}Object.assign(r,{i,ok,res,secs:Math.round(secs||0),hp:battle.hp,hits:battle.hits,max:battle.max,wrong:battle.wrong||[]},extra||{});runSave(r)}
 // every Test left before the end, for the parents (PAR-39: opened then left without an answer = not left)
 function runAll(){const l=[];Object.keys(CATS).filter(isShown).forEach(cat=>catLangs(cat).forEach(lang=>{const r=runGet(cat,lang);if(r&&r.i>0)l.push({cat,lang,r})}));return l}
 // rebuild the saved questions from their recipes; null if one can no longer be made (content changed): a new Test then
@@ -271,10 +281,9 @@ function stepDown(cat,lang){const k=placeKey(cat,lang),p=store.get(k,null),L=lev
 function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return trialEnd(ok,n,extra);const b=battle;battle=null;arenaStop();if(b&&b.lang)lang=b.lang;const win=b&&b.dead,cat=b?b.cat:'maths',L=b?b.L:0,pauses=b&&b.run?b.run.p||0:0;
  // PAR-14: her very first fight of the first launch (a Lecture Test: no trial there). Lost, she stays in the first launch
  // and Gribouille cheers her on; won, he sends her to wear her present, as after a trial fight.
- const first=ftuePicking();if(win||!first)ftueFirstFightDone();
+ const first=ftuePicking();if(win||!first)ftueFirstFightDone(!win);
  if(b)runClear(cat,lang); // the Test is over: the next one is a new one
- const before=wins(cat),bonWas=lgBonusLevel();if(win)store.set(lvlKey(cat,lang),L+1);const easy=!win&&!!b&&stepDown(cat,lang),cd=!win&&b&&!easy?cdStart(b):null;const after=wins(cat);if(after>before)earlyMini(cat,after);let rw=after>before?rewardOf(cat,after):null;
- // CON-73: the bonus of all the languages; alone it is the present of this victory, else it opens right after the first one
+ const before=wins(cat),bonWas=lgBonusLevel();if(win)store.set(lvlKey(cat,lang),L+1);const easy=!win&&!!b&&stepDown(cat,lang),cd=!win&&b&&!easy?cdStart(b):null;if(cd&&first)ftueFirstFightDone(true); /* JEU-107 (Glums 26/12): lost with a nap (PAR-34) there is no « Réessayer », so the first launch ends here too: her subject page shows the sleeping monster and its exercise, not « Prête pour ton premier monstre ? » */const after=wins(cat);if(after>before)earlyMini(cat,after);let rw=after>before?rewardOf(cat,after):null;
  const bon=win?lgBonusWin(cat,bonWas):0,only=bon&&!rw&&after<=before;let rwCat=cat,rwV=after;if(only){rwCat='dictee';rwV=bon;rw=rewardOf(rwCat,rwV)}if(bon)seenBefore('dictee',bon,!rewardOf('dictee',bon));
  const allWon=win&&after>before&&!rw&&!first; // CON-03: a victory after the last unlock of the subject
  if(after>before)seenBefore(cat,after,!(rw&&rwCat===cat)); // the last victory whose unlock she has seen (TEC-37: once she opened it)
@@ -295,13 +304,14 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
     <svg class="lodust" viewBox="0 0 140 80"><circle cx="34" cy="52" r="22"/><circle cx="62" cy="40" r="28"/><circle cx="96" cy="50" r="24"/><circle cx="118" cy="60" r="16"/><circle cx="16" cy="64" r="12"/></svg>
     <i class="losp s1"></i><i class="losp s2"></i><i class="losp s3"></i><i class="lostep t1"></i><i class="lostep t2"></i><i class="lostep t3"></i></div>
    <h2 class="lotitle">${tt("Il s'est enfui !")}</h2>
-   ${dmg?`<div class="lohp"><div class="hp"><i style="--to:${Math.round(100*b.hp/b.max)}%"></i><span>${hpBoxes(b.hits,hpDone(b))}</span></div><p>${tt('Tu as allumé {d} cases sur {h} !',{d:hpDone(b),h:b.hits})}</p></div>`:''}
-   <p class="goodjob">${ok?pl(ok,tt('{ok} bonne réponse : bien joué !',{ok}),tt('{ok} bonnes réponses : bien joué !',{ok})):tt('Tu as essayé, et ça compte !')}</p>
-   <div class="loguide">${guideHTML(cd?(cd.ex.length>1?tt('Il va faire la sieste. Pour le réveiller, réussis ces exercices, puis tu pourras le combattre :'):tt('Il va faire la sieste. Pour le réveiller, réussis cet exercice, puis tu pourras le combattre :')):easy?tt("On essaie avec un monstre plus facile. Celui-ci, tu l'auras plus tard !"):tt("Il reviendra au prochain test : tu vas l'avoir !"),'cheer')}</div>${cd?cdList(cat,cd):''}
-  <div class="score">${ofN(ok,n)}</div>
+   ${dmg?`<div class="lohp"><div class="hp"><i style="--to:${Math.round(100*b.hp/b.max)}%"></i><span>${hpBoxes(b.hits,hpDone(b))}</span></div></div>`:''}
+   <div class="loguide">${guideHTML(cd?napSay(cd.ex.length):easy?tt("On essaie avec un monstre plus facile. Celui-ci, tu l'auras plus tard !"):tt("Il reviendra au prochain combat : tu vas l'avoir !"),'cheer')}</div>${cd?cdList(cat,cd):''}
   ${easy?`<p class="next">${tt('Prochain monstre : niveau {L}, {name}',{L:level(cat,lang),name:esc(monsterName(level(cat,lang),cat,lang))})}</p>`:''}
   <div class="row">${cd?'':`<button class="btn main big" id="again">${easy?tt('Combattre le suivant'):tt('Réessayer')}</button>`}<button class="btn big" id="done">${tt('Terminer')}</button></div></div>${extra||''}`;
  fitBoxes(view());if($('again'))$('again').onclick=again;
+ /* JEU-106 (Glums 26/12): a lost fight shows the scene, the boxes she lit and the exercise that wakes the monster, no more
+    lines of text and numbers, and Gribouille says the nap sentence (already recorded in his voice) */
+ if(cd)setTimeout(()=>{if(view().querySelector('.loguide'))gSpeak(napSay(cd.ex.length))},900);
  if(first&&!cd)setTimeout(()=>{guideTip(G_SAY.retry,'#again','cheer');firstTipRoom('#again')},1200); // PAR-34: with a nap there is no « Réessayer » button, Gribouille's box above already explains
  $('done').onclick=()=>go(backTo);view().querySelectorAll('.cdlist [data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
  view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,x.dataset.l||lang||'fr-FR',.7))}

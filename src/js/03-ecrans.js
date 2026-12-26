@@ -16,10 +16,10 @@ function go(h){if(location.hash===h||(h===''&&!location.hash))route();else locat
 let leave=null;
 // Which sections show on the home page: content.json "sections" (all of them when it is missing).
 const SECTIONS={flash:['✏️',tt('Mots'),tt('Écouter et écrire'),'--t-flash'],
- lecture:['📖',tt('Lecture'),tt('Exercice et test'),'--t-lecture'],maths:['🪄',tt('Mathématiques'),tt('Exercice et test'),'--t-maths'],geo:['🌍',tt('Géographie'),tt('Exercice et test'),'--t-geo'],science:['🔬',tt('Science et vie'),tt('Exercice et test'),'--t-science'],
- histoire:['🏰',tt('Histoire'),tt('Exercice et test'),'--t-histoire'],
- orthographe:['✍️',tt('Orthographe'),tt('Exercice et test'),'--t-orthographe'],
- grammaire:['🔍',tt('Grammaire'),tt('Exercice et test'),'--t-grammaire']};
+ lecture:['📖',tt('Lecture'),tt('Exercice et combat'),'--t-lecture'],maths:['🪄',tt('Mathématiques'),tt('Exercice et combat'),'--t-maths'],geo:['🌍',tt('Géographie'),tt('Exercice et combat'),'--t-geo'],science:['🔬',tt('Science et vie'),tt('Exercice et combat'),'--t-science'],
+ histoire:['🏰',tt('Histoire'),tt('Exercice et combat'),'--t-histoire'],
+ orthographe:['✍️',tt('Orthographe'),tt('Exercice et combat'),'--t-orthographe'],
+ grammaire:['🔍',tt('Grammaire'),tt('Exercice et combat'),'--t-grammaire']};
 // Parents choose the subjects (Glums 2026-12-20, first launch and Espace parents): devoirs.subjects, when set, keeps
 // only those; Chloé has no such key and keeps them all. Hiding a subject erases nothing.
 // CON-73 (Glums 22/12): the number dictation is a theme of Orthographe, which takes its place on the home page

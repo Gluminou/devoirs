@@ -1703,8 +1703,10 @@ html.cataon{overflow:hidden}
 :is(.choices button,.gc,.gf,.lpic,.lsopt,.vivcard,.answer).ok::before,:is(.choices button,.gc,.gf,.lpic,.lsopt,.vivcard,.answer).no::before{content:"";position:absolute;top:-6px;right:-6px;width:20px;height:20px;z-index:3;pointer-events:none;
  -webkit-mask:var(--mk-ok) center/contain no-repeat;mask:var(--mk-ok) center/contain no-repeat;background:var(--ok)}
 :is(.choices button,.gc,.gf,.lpic,.lsopt,.vivcard,.answer).no::before{-webkit-mask-image:var(--mk-no);mask-image:var(--mk-no);background:var(--bad)}
+/* ART-27: the mark is the last item of the line (a flex item, after the last word), never outside it: on a phone the
+   line is as wide as the screen, and a mark set beyond its right edge was cut off */
 .lline:is(.ok,.no){position:relative}
-.lline.ok::after,.lline.no::after{content:"";position:absolute;right:-30px;top:50%;margin-top:-13px;width:26px;height:26px;border-radius:50%;background:var(--ok);
+.lline.ok::after,.lline.no::after{content:"";flex:none;align-self:center;width:26px;height:26px;border-radius:50%;background:var(--ok);
  -webkit-mask:var(--mk-ok) center/contain no-repeat;mask:var(--mk-ok) center/contain no-repeat}
 .lline.no::after{background:var(--bad);-webkit-mask-image:var(--mk-no);mask-image:var(--mk-no)}
 .answer.no:not(.fixf){text-decoration:line-through;text-decoration-thickness:3px}
@@ -1836,3 +1838,5 @@ body.vicpage header,body.vicpage #backfloat{display:none}
 @media(max-width:699px){.fmtop .fme svg{height:clamp(120px,22dvh,220px)}.fmrows{justify-content:flex-start}}
 @media(min-width:700px){.fmrows .chip:not(.sw){font-size:19px;padding:12px 20px}.fmrows .chip.sw{width:58px;height:58px}.fmrows .sect{font-size:17px}}
 @media(min-width:700px) and (orientation:landscape){.fcard.fmake{grid-template:minmax(0,1fr) auto / 40% 1fr}.fmtop{grid-row:1/3;grid-template:auto 1fr auto / 1fr;justify-items:center;box-shadow:4px 0 0 var(--line)}.fmtop .guide{justify-self:start}.fmtop .fme{grid-column:1}.fmtop .fme svg{height:54dvh}}
+/* JEU-107: on the subject page, the Exercice button when a monster sleeps (same look as the exercise that wakes it) */
+.sub.wake{border:2.5px solid #7C6CF0}.sub.wake .wakepill{display:inline-block;margin-top:2px}
