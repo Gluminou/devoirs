@@ -30,7 +30,7 @@ function persoScreen(){header(heroName()||tt('Mon personnage'),'#');let a=avatar
  leave=()=>{clearTimeout(persoLater);if(newLook()&&NL.cool)NL.cool()}; // JEU-36: the drawings painted ahead stop when she leaves
  const save=()=>{store.set('devoirs.avatar',a);companionCat=undefined;companion('')};
  const cats=pickCats;
- const row=(k,title,swatch)=>`<p class="sect">${title}</p><div class="chips">${AV_OPT[k].map(([v,l])=>`<button class="chip${swatch?' sw':''}" data-k="${k}" data-v="${v}" aria-pressed="${a[k]===v}" ${swatch?`style="--c:${v}" aria-label="${l||tt('couleur')}"`:''}>${swatch?'':esc(l)}</button>`).join('')}</div>`;
+ const row=(k,title,swatch)=>avRow(a,k,title,swatch);
  const draw=()=>{const made=!!store.get('devoirs.avatar',null);
   view().innerHTML=`<div class="cathero"><div class="mascot m-idle" id="bigme">${avatarSVG('',0,a)}</div>${made?'':`<p class="catline">${tt("Crée ton personnage : c'est toi qui combats les monstres !")}</p>`}</div>
    <div class="nameline"><input id="pname" maxlength="24" value="${esc(heroName())}" placeholder="${tt('Son nom')}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="${tt('Le nom de ton personnage')}"><small>${tt('Le nom de ton personnage')}</small></div>
@@ -154,3 +154,10 @@ function avatarTry(cat,r,opt){const sl=r.kind==='item'?slotOf(cat,r.j):r.kind,id
  return avatarSVG('',0,null,Object.assign({outfit:o},opt||{}))}
 function wearJoy(el){if(!el)return;el.innerHTML=avatarSVG('');el.classList.remove('wearjoy');void el.offsetWidth;el.classList.add('wearjoy');sfx('good');mascot('happy')}
 function wearNow(slot,id){const o={};Object.entries(myOutfit()).forEach(([k,x])=>o[k]=outfitId(x));o[slot]=id;store.set('devoirs.outfit',o);companionCat=undefined;companion('');sfx('pop');track('habit_mis',{i:id})}
+
+/* ART-26 (Glums 26/12): a child who cannot read yet chooses the hairstyle by sight: each hairstyle is a small head drawn
+   with her own character (her skin, hair colour, boy or girl), its name kept small underneath (one word per button, Glums:
+   « on ne comprend plus ce qu'il faut faire » with icons alone). The faces of joy and sadness are hidden in the heads.
+   Used by Mon personnage (17) and the character made at the first launch (21). */
+function avRow(a,k,title,sw){const head=v=>avatarSVG('',0,Object.assign({},a,{hair:v}),{noPet:true,outfit:{}}).replace(/viewBox="[^"]*"/,'viewBox="16 14 88 88"');
+ return `<p class="sect">${title}</p><div class="chips${k==='hair'?' hairs':''}">${AV_OPT[k].map(([v,l])=>`<button class="chip${sw?' sw':''}${k==='hair'?' hairc':''}" data-k="${k}" data-v="${v}" aria-pressed="${a[k]===v}" ${sw?`style="--c:${v}" aria-label="${l||tt('couleur')}"`:''}>${sw?'':k==='hair'?`<span class="hhead" aria-hidden="true">${head(v)}</span><small>${esc(l)}</small>`:esc(l)}</button>`).join('')}</div>`}
