@@ -110,6 +110,7 @@ try {
   const [dl] = await Promise.all([A.p.waitForEvent('download', { timeout: 5000 }), touche(A.p, '#fmsave')]); await dl.saveAs(F('copie.txt'));
   const cp = JSON.parse(readFileSync(F('copie.txt'), 'utf8'));
   ok(cp.app === 'devoirs' && cp.data['devoirs.lvl.maths'] === '7' && !Object.keys(cp.data).some(x => !x.startsWith('devoirs.')), 'C: la copie n\'a pas la progression, ou a autre chose (code, contenu)');
+  ok(Array.isArray(cp.journal) && cp.journal.some(x => x.e === 'session_debut') && !/Lina/.test(JSON.stringify(cp.journal)), 'C: la copie n\'a pas le journal d\'usage (TEC-55), ou il contient le surnom');
   await touche(A.p, '#fmdel'); ok((await tout(A.p))['devoirs.name'], 'C: « tout effacer » efface au premier toucher');
   await Promise.all([A.p.waitForNavigation({ timeout: 8000 }).catch(() => {}), touche(A.p, '#fmdel')]); await A.p.waitForTimeout(600);
   // (l'écran du code recommence un journal d'usage vide : devoirs-local.track)
@@ -122,6 +123,7 @@ try {
   await Promise.all([A.p.waitForNavigation({ timeout: 8000 }).catch(() => {}), touche(A.p, '#fmok')]); await A.p.waitForTimeout(800);
   k = await tout(A.p);
   ok(k['devoirs.name'] === '"Lina"' && k['devoirs.lvl.maths'] === '7' && !(await verrou(A.p)), 'C: la copie n\'est pas revenue');
+  ok(!(k['devoirs-local.track'] || '').includes(cp.journal[0].s), 'C: reprendre une copie ramène son journal d\'usage');
   ok(/avant-restauration/.test(k['mm.familles.bk'] || ''), 'C: ce qui était là avant la copie n\'est pas gardé');
 
   /* ---------- D ---------- */
