@@ -135,6 +135,7 @@ async function play(name, max = 160) {
     const wait = await p.evaluate(() => typeof fixWaiting === 'function' && fixWaiting()) ? 66 : 16;
     if (s === last && what !== 'tile') { if (++still >= wait) { bad.push(`${name} : plus rien ne bouge après « ${what || 'rien à toucher'} » (${await shot()})`); return; } }
     else still = 0;
+    if (wait > 16 && !what) n--; // listening is not a gesture: a long voice no longer eats the 160 gestures of a series
     last = s;
   }
   bad.push(`${name} : pas fini après ${max} gestes (${await shot()})`);
