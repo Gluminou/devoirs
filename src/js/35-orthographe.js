@@ -83,7 +83,7 @@ function orthMenu(want){const cat='orthographe',ls=catLangs(cat),K='devoirs-loca
  exercisePage(cat,exItems(cat,lang),'#'+cat+'/exercice/');
  if(ls.length<2)return;const d=document.createElement('div');d.className='chips orthlangs';
  d.innerHTML=ls.map(l=>`<button class="chip" data-lang="${l}" aria-pressed="${l===lang}">${langRow(cat,l)}${cdOf(cat,l)?' 😴':''}</button>`).join('');
- const v=view(),r=v.querySelector('.exrule');v.insertBefore(d,r?r.nextSibling:v.firstChild);icoify(d);
+ view().prepend(d);icoify(d);
  d.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{store.set(K,b.dataset.lang);sfx('pop');orthMenu(b.dataset.lang)})}
 function orthExercise(id){const cat='orthographe',lang=orthLang(id),T=sThemes(cat).find(t=>t.id===id);header(T.title,'#'+cat+'/exercice');store.set('devoirs-local.orthlang',lang);
  const step=sStep(id,cat);let qs;if(T.num)qs=dicteeNumbers(lang,step,10,true).map(n=>makeNum(numSpec(n,lang)));else qs=exerciseQs(id,cat,step);
