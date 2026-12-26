@@ -12,7 +12,8 @@ const b = await chromium.launch(process.env.CHROME ? { executablePath: process.e
 // a child in the middle of her game; the real content is private, the names of the subjects are enough
 const tests = ['maths', 'geo', 'science'].flatMap(a => Array.from({ length: 6 }, (_, lvl) => ({ a, win: true, lvl, ok: 10, n: 10, d: '2026-12-20' })));
 const SEED = {
-  'devoirs-content': JSON.stringify({ sections: ['dictee', 'lecture', 'maths', 'geo', 'science'], dictee: { langs: ['fr-FR'] }, science: { questions: [] }, geo: {} }),
+  'devoirs-content': JSON.stringify({ sections: ['dictee', 'lecture', 'maths', 'geo', 'science'], dictee: { langs: ['fr-FR'] }, science: { questions: [] }, geo: {},
+    maths: { count: 10, exercises: [['formes', 'Les formes'], ['add', 'Additions'], ['sub', 'Soustractions'], ['compter', 'Compter les objets']].map(([type, title]) => ({ id: type, type, max: 20, title })) } }),
   'devoirs.name': '"Léa"', 'devoirs.avatar': '{"hair":"queue"}', 'devoirs.tests': JSON.stringify(tests), 'devoirs.ftue': JSON.stringify({ done: '2026-12-20', was: 'profil existant' }),
 };
 const run = async scheme => {
@@ -35,6 +36,7 @@ const run = async scheme => {
     const themes = [null, ...Object.keys(THEMES).flatMap(cat => THEMES[cat].map((T, i) => ({ cat, i, n: T.name })))];
     for (const [name, open] of Object.entries(SCREENS)) {
       location.hash = '#x'; await wait(30); open(); await wait(250);
+      if (name === 'exercices' && !document.querySelector('.exbox')) out.push(['exercices : aucune case, le contrôle ne voit rien', 'tous', 0]);
       for (const t of themes) {
         window.themePreview = t; themeOn = '?'; applyTheme();
         const w = document.createTreeWalker(document.querySelector('.wrap'), NodeFilter.SHOW_TEXT), seen = new Set(); let x;
