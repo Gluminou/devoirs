@@ -1740,3 +1740,24 @@ html.cataon{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.map .rg.voyhelp{animation:none}}
 .voyend{text-align:center}
 .voyflags{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:12px 0}.voyflags figure{margin:0}.voyflags img{height:56px;border-radius:6px;box-shadow:0 0 0 2px #2B1E3F}.voyflags figcaption{font-weight:800;margin-top:4px}
+/* TEC-35 (Glums 26/12): an answer is never told by its colour alone, for children who do not see red and green apart.
+   Right = a white disc with a check, wrong = a white disc with a cross, in the corner of what she touched; wrong
+   dots of the progress row are crosses, right ones stay round; on the map the wrong country is dashed and pale. */
+:root{--mk-ok:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+ --mk-no:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11' fill='none' stroke='%23000' stroke-width='3.6' stroke-linecap='round'/%3E%3C/svg%3E")}
+:is(.choices button,.gc,.gf,.lpic,.lsopt,.vivcard,.answer):is(.ok,.no){position:relative}
+:is(.choices button,.gc,.gf,.lpic,.lsopt,.vivcard,.answer):is(.ok,.no)::after{content:"";position:absolute;top:-9px;right:-9px;width:26px;height:26px;border-radius:50%;
+ background:#fff;box-shadow:0 0 0 2px #2B1E3F;pointer-events:none;z-index:2}
+:is(.choices button,.gc,.gf,.lpic,.lsopt,.vivcard,.answer).ok::before,:is(.choices button,.gc,.gf,.lpic,.lsopt,.vivcard,.answer).no::before{content:"";position:absolute;top:-6px;right:-6px;width:20px;height:20px;z-index:3;pointer-events:none;
+ -webkit-mask:var(--mk-ok) center/contain no-repeat;mask:var(--mk-ok) center/contain no-repeat;background:var(--ok)}
+:is(.choices button,.gc,.gf,.lpic,.lsopt,.vivcard,.answer).no::before{-webkit-mask-image:var(--mk-no);mask-image:var(--mk-no);background:var(--bad)}
+.lline:is(.ok,.no){position:relative}
+.lline.ok::after,.lline.no::after{content:"";position:absolute;right:-30px;top:50%;margin-top:-13px;width:26px;height:26px;border-radius:50%;background:var(--ok);
+ -webkit-mask:var(--mk-ok) center/contain no-repeat;mask:var(--mk-ok) center/contain no-repeat}
+.lline.no::after{background:var(--bad);-webkit-mask-image:var(--mk-no);mask-image:var(--mk-no)}
+.answer.no:not(.fixf){text-decoration:line-through;text-decoration-thickness:3px}
+.dot.no{background:transparent!important;position:relative}
+.dot.no::before,.dot.no::after{content:"";position:absolute;left:50%;top:50%;width:130%;height:3px;border-radius:2px;background:var(--bad);transform:translate(-50%,-50%) rotate(45deg)}
+.dot.no::after{transform:translate(-50%,-50%) rotate(-45deg)}
+.map .rg.bad{fill-opacity:.45!important;stroke-dasharray:5 4;stroke-width:3px}
+.map .oc.bad{opacity:.3}
