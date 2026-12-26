@@ -18,6 +18,15 @@ window.GEOQ = (() => {
   const tn = x => (typeof tc === 'function' ? tc(x) : x), cap1 = x => x.replace(/^./, c => c.toUpperCase());
   const at = (x, y, z, body) => `<g transform="translate(${x} ${y}) scale(${z})">${body}</g>`;
 
+  /* ---------- the art direction (backlog ART-29, doc « Monstres Malins : direction artistique »): dark violet outline, flat
+     colours, one darker shade of the same hue at the bottom right, one white highlight at the top left ---------- */
+  const INK = 'stroke="#2B1E3F" stroke-linejoin="round" stroke-linecap="round"';
+  const dark = c => '#' + [1, 3, 5].map(i => Math.round(255 * Math.pow(parseInt(c.slice(i, i + 2), 16) / 255, 1.8)).toString(16).padStart(2, '0')).join('');
+  // a block and a disc seen from above; k: width of the shade, w: outline
+  const block = (x, y, w, h, r, c, k = 2.6, o = 2) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${dark(c)}"/><rect x="${x}" y="${y}" width="${w - k}" height="${h - k}" rx="${r}" fill="${c}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="none" ${INK} stroke-width="${o}"/>`;
+  const disc = (x, y, r, c, o = 2) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${dark(c)}"/><circle cx="${x - r * .14}" cy="${y - r * .14}" r="${r * .84}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" ${INK} stroke-width="${o}"/>`;
+  const shine = (d, w = 1.8) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round"/>`;
+
   /* ---------- things standing on (0,0), about 50 high ---------- */
   const OBJ = {
     ballon: [/*i18n*/'le ballon', `<circle cy="-15" r="15" fill="#E8505B" ${S} stroke-width="2"/><path d="M-14 -20 Q0 -10 14 -20 M-10 -4 Q0 -16 10 -4" fill="none" stroke="#fff" stroke-width="2.5"/>`],
@@ -76,26 +85,38 @@ window.GEOQ = (() => {
         : (g ? tt('{n} tient le ballon dans sa main gauche. Comme elle nous tourne le dos, sa droite est aussi de notre côté droit.', { n }) : tt('{n} tient le ballon dans sa main gauche. Comme il nous tourne le dos, sa droite est aussi de notre côté droit.', { n })), v: k.n + side + col };
   }
 
-  /* ---------- the plan of the classroom, seen from above ---------- */
-  const TOP = { // top views, centred on (0,0)
-    tableau: [/*i18n*/'le tableau', `<rect x="-34" y="-5" width="68" height="10" rx="2" fill="#2F6B4F" ${S} stroke-width="2"/>`],
-    bureau: [/*i18n*/'le bureau de la maîtresse', `<rect x="-24" y="-11" width="48" height="22" rx="3" fill="#B7894A" ${S} stroke-width="2"/><circle cy="20" r="7" fill="#D6455D" ${S} stroke-width="1.6"/>`],
-    lavabo: [/*i18n*/'le lavabo', `<rect x="-10" y="-14" width="20" height="28" rx="4" fill="#E6EAEF" ${S} stroke-width="2"/><ellipse cx="2" cy="0" rx="5" ry="8" fill="#A9DAF3" ${S} stroke-width="1.4"/>`],
-    lecture: [/*i18n*/'le coin lecture', `<rect x="-26" y="-20" width="52" height="40" rx="8" fill="#F5C542" fill-opacity=".55" ${S} stroke-width="1.6" stroke-dasharray="4 3"/><rect x="-26" y="14" width="52" height="8" fill="#8B5A2B" ${S} stroke-width="1.6"/><path d="M-20 14 V22 M-12 14 V22 M-4 14 V22 M6 14 V22 M14 14 V22" stroke="#fff" stroke-width="2"/><rect x="-12" y="-8" width="14" height="10" fill="#F07AA8" ${S} stroke-width="1.4"/>`],
-    poubelle: [/*i18n*/'la poubelle', `<circle r="8" fill="#9AA6B2" ${S} stroke-width="2"/><circle r="4" fill="#5E6B7A"/>`],
-    porte: [/*i18n*/'la porte', `<path d="M-18 0 H18" stroke="#FFF8E6" stroke-width="8"/><path d="M-18 0 L-18 -34" ${S} stroke-width="3"/><path d="M-18 -34 A34 34 0 0 1 16 0" fill="none" stroke="#2A2340" stroke-width="1.4" stroke-dasharray="3 3"/>`],
-    fenetre: [/*i18n*/'les fenêtres', `<rect x="-5" y="-16" width="10" height="32" fill="#A9DAF3" ${S} stroke-width="2"/>`]
+  /* ---------- the plan of the classroom, seen from above ----------
+     The light never turns: the plan is mirrored by its positions, never by a flip. */
+  // a chair: the seat, and its back on the side away from the table (b: 1 below, -1 above)
+  const chair = (x, y, c, b) => block(x - 5, y - 5, 10, 10, 3, c, 2, 1.6) + block(x - 6, b > 0 ? y + 3.4 : y - 7, 12, 3.6, 1.8, c, 1, 1.6);
+  const cushion = (x, y, a, c) => { const p = 'M-7 -7 Q0 -5 7 -7 Q5 0 7 7 Q0 5 -7 7 Q-5 0 -7 -7 Z'; return `<g transform="translate(${x} ${y}) rotate(${a})"><path d="${p}" fill="${c}"/><path d="M7 -7 Q5 0 7 7 Q0 5 -7 7 Q-6.5 5.5 -6 3.6 Q0 2.5 3.2 3.4 Q2.6 -2 3.8 -6.3 Z" fill="${dark(c)}"/><path d="${p}" fill="none" ${INK} stroke-width="1.7"/><path d="M-4 -1.5 V-3.8 H-1.5" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g>`; };
+  const TOP = { // top views, centred on (0,0); [name, drawing(s)], s: 1, or -1 on the mirrored plan
+    tableau: [/*i18n*/'le tableau', () => block(-38, -6, 76, 12, 2.5, '#B9793A', 2.4) + `<rect x="-34.5" y="-3.6" width="69" height="5.6" rx="1" fill="#22A35A"/>${shine('M-31 -1.6 H-21')}<path d="M8 3.8 H13" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M17 3.8 H21" stroke="#FDE047" stroke-width="2" stroke-linecap="round"/><path d="M25 3.8 H29" stroke="#F472B6" stroke-width="2" stroke-linecap="round"/>`],
+    bureau: [/*i18n*/'le bureau de la maîtresse', () => chair(0, -13, '#E5484D', -1) + block(-26, -9, 52, 25, 4, '#D9944A', 3.2) + shine('M-21 -4.5 H-13')
+      + `<rect x="-9" y="-3" width="9" height="12" rx="1" fill="#fff" ${INK} stroke-width="1.4"/><rect x="0" y="-3" width="9" height="12" rx="1" fill="#E3E8F5" ${INK} stroke-width="1.4"/><path d="M-6.5 1 H-2.5 M-6.5 4.5 H-2.5 M2.5 1 H6.5 M2.5 4.5 H6.5" stroke="#8FA0C8" stroke-width="1.2" stroke-linecap="round"/>${disc(17, 3, 4.6, '#E5484D', 1.5)}<path d="M17 1.5 Q17.5 -3 21.5 -3.5 Q21 0.5 17 1.5 Z" fill="#22C55E" ${INK} stroke-width="1.2"/>`],
+    lavabo: [/*i18n*/'le lavabo', s => block(-11, -16, 22, 32, 5, '#EEF2FA', 2.6) + `<ellipse cx="${2 * s}" rx="6.5" ry="10.5" fill="#7DD3FC" ${INK} stroke-width="1.6"/>${shine(`M${2 * s - 3} -3.5 Q${2 * s - 2.6} -6 ${2 * s - .6} -7.2`)}<circle cx="${3 * s}" cy="2.5" r="1.5" fill="#2B1E3F"/><path d="M${-10 * s} 0 H${-3 * s}" ${INK} stroke-width="5.6"/><path d="M${-9.6 * s} 0 H${-3.2 * s}" stroke="#A9B4C6" stroke-width="2.8" stroke-linecap="round"/>`],
+    lecture: [/*i18n*/'le coin lecture', () => { const B = [['#E5484D', 5], ['#FDE047', 4], ['#3D8BF2', 6], ['#22C55E', 4.5], ['#F472B6', 5], ['#F97316', 4], ['#C4B5FD', 5.5]]; let x = -19.5;
+      return block(-23, -26, 46, 37, 9, '#F9A8D4', 3) + `<rect x="-18.5" y="-21.5" width="36" height="27" rx="6" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="3.5 3"/>`
+        + cushion(-9.5, -11.5, -8, '#FDE047') + cushion(9.5, -5, 12, '#7DD3FC')
+        + `<g transform="rotate(-14 -7 2)"><path d="M-13 -1.5 Q-10 -3 -7 -1.5 Q-4 -3 -1 -1.5 V5.5 Q-4 4 -7 5.5 Q-10 4 -13 5.5 Z" fill="#fff" ${INK} stroke-width="1.5"/><path d="M-7 -1.5 V5.5" ${INK} stroke-width="1.3"/></g>`
+        + block(-23, 13, 46, 13, 2, '#A9672F', 2.4) + B.map(([c, w]) => { const r = `<rect x="${x}" y="16" width="${w}" height="6.5" fill="${c}" ${INK} stroke-width="1.1"/>`; x += w + .9; return r; }).join(''); }],
+    poubelle: [/*i18n*/'la poubelle', () => disc(0, 0, 10, '#A9B4C6') + shine('M-7.3 -2.2 Q-6.3 -5.6 -3.4 -7', 1.4) + `<circle r="6.6" fill="#4B4468" ${INK} stroke-width="1.5"/><path d="M.6 1.6 L3.6 -.4 L6 1.4 L5 4.6 L1.8 5 Z" fill="#FDE047" ${INK} stroke-width="1.1"/><path d="M-5 -.6 L-3.2 -4.2 L.4 -4.6 L2.2 -1.6 L.6 2 L-3 2.6 Z" fill="#fff" ${INK} stroke-width="1.2"/><path d="M-2.6 -1.8 L-.6 -.8 L-1.4 1" fill="none" stroke="#8FA0C8" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>`],
+    // s = 1: the hinge is on the left of the gap
+    porte: [/*i18n*/'la porte', s => `<path d="M${-15 * s} -33 A34 34 0 0 ${s > 0 ? 1 : 0} ${17 * s} -4" fill="none" stroke="#2B1E3F" stroke-width="1.8" stroke-dasharray=".1 4.2" stroke-linecap="round"/>${block(-17 * s - 2.6, -35, 5.2, 37, 1.5, '#D9944A', 1.6, 1.8)}<circle cx="${-12.8 * s}" cy="-29" r="1.9" fill="#FDE047" ${INK} stroke-width="1.2"/>`],
+    fenetre: [/*i18n*/'les fenêtres', () => block(-5.5, -18, 11, 36, 2, '#FFFFFF', 0) + `<rect x="-2.7" y="-15" width="5.4" height="13.5" fill="#7DD3FC"/><rect x="-2.7" y="1.5" width="5.4" height="13.5" fill="#7DD3FC"/>${shine('M-1 -8.5 L1 -12.5', 1.4)}${shine('M-1 8 L1 4', 1.4)}`]
   };
-  function classPlan(m) { // m: mirrored left-right
-    const desk = (x, y) => `<rect x="${x - 14}" y="${y - 8}" width="28" height="16" rx="2" fill="#F7E2A8" ${S} stroke-width="1.6"/><circle cx="${x - 6}" cy="${y + 13}" r="4.5" fill="#5B8DEF" ${S} stroke-width="1.2"/><circle cx="${x + 6}" cy="${y + 13}" r="4.5" fill="#5B8DEF" ${S} stroke-width="1.2"/>`;
-    const room = `<rect x="22" y="16" width="256" height="168" fill="#FFF8E6" stroke="#6B4A1E" stroke-width="6"/>
-     ${at(150, 22, 1, TOP.tableau[1])}${at(150, 48, 1, TOP.bureau[1])}${at(34, 52, 1, TOP.lavabo[1])}
-     ${at(275, 52, 1, TOP.fenetre[1])}${at(275, 96, 1, TOP.fenetre[1])}${at(236, 150, 1, TOP.lecture[1])}
-     ${at(66, 184, 1, TOP.porte[1])}${at(98, 170, 1, TOP.poubelle[1])}
-     ${[95, 150, 205].map(x => desk(x, 92) + desk(x, 132)).join('')}`;
-    return svg('0 0 300 200', `<rect width="300" height="200" fill="#E9E1CF"/>${m ? `<g transform="translate(300 0) scale(-1 1)">${room}</g>` : room}`);
+  function classPlan(m) { // m: mirrored left-right (windows and reading corner on the left)
+    const s = m ? -1 : 1, X = x => m ? 300 - x : x, put = (id, x, y) => at(X(x), y, 1, TOP[id][1](s));
+    const desk = (x, y) => chair(x - 7.5, y + 14, '#3D8BF2', 1) + chair(x + 7.5, y + 14, '#3D8BF2', 1) + block(x - 16, y - 9, 32, 18, 3, '#FFD98A', 2.6) + shine(`M${x - 12.5} ${y - 5.5} H${x - 8}`, 1.6)
+      + `<rect x="${x - 9.5}" y="${y - 2.5}" width="6.5" height="7" rx=".8" fill="#fff" ${INK} stroke-width="1.2"/><rect x="${x + 4}" y="${y - 2.5}" width="6.5" height="7" rx=".8" fill="#fff" ${INK} stroke-width="1.2"/><path d="M${x - 7.6} ${y + 1} h2.7 M${x + 5.9} ${y + 1} h2.7" stroke="#8FA0C8" stroke-width="1.2" stroke-linecap="round"/>`;
+    // the walls, then the floor; the gap of the door is in the bottom wall
+    const walls = `<rect x="16" y="10" width="268" height="180" rx="4" fill="#C98F55"/><rect x="16" y="10" width="268" height="180" rx="4" fill="none" ${INK} stroke-width="2.4"/><rect x="25" y="19" width="250" height="162" fill="#FFF4DC" ${INK} stroke-width="2"/>
+     <rect x="${X(66) - 17}" y="179" width="34" height="12.3" fill="#FFF4DC"/><path d="M${X(66) - 17} 181 V190 M${X(66) + 17} 181 V190" ${INK} stroke-width="2.2"/>`;
+    return svg('0 0 300 200', `<rect width="300" height="200" fill="#EDE9FE"/>${walls}
+     ${put('tableau', 150, 22)}${put('bureau', 150, 51)}${put('lavabo', 37, 58)}${put('fenetre', 279.5, 52)}${put('fenetre', 279.5, 96)}
+     ${[96, 150, 204].map(x => desk(x, 91) + desk(x, 131)).join('')}${put('lecture', 250.5, 152.5)}${put('porte', 66, 184)}${put('poubelle', 100, 168)}`);
   }
-  const topPic = id => svg('-30 -26 60 52', TOP[id][1], 'gpic');
+  const topPic = id => { const r = { poubelle: 13, lavabo: 20 }[id] || 30; return svg(`${-r} ${-r} ${2 * r} ${2 * r}`, TOP[id][1](1), 'gpic'); };
   function planQ() {
     const m = rnd(2), t = rnd(4), base = { pic: classPlan(m), v: t + '' + m };
     const four = (a, others, say, fix) => Object.assign(base, { say, a, choices: shuf([a, ...others]), labels: Object.fromEntries([a, ...others].map(x => [x, tn(TOP[x][0])])), pics: Object.fromEntries([a, ...others].map(x => [x, topPic(x)])), fix });
