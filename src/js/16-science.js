@@ -89,26 +89,25 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
   view().querySelectorAll('[data-ch]').forEach(x=>x.onclick=()=>answer(x.dataset.ch,x));
   if(q.chg&&!test&&!q.chgDone)chgWire(q);if(q.punct&&!test)punctWire(q,answer);
   if(q.map&&q.map.tap)mapLift(view().querySelector('.map'));
-  // CON-138 (atelier 54): on a map, a first touch only aims (the place lights up and gets a thick outline), a second
+  // CON-138 (atelier 54): on a map, a first touch only aims (the place gets a thick outline, mapAim), a second
   // touch on the same place, or « C'est ici ! », answers: a finger a little too big is no longer a mistake
   if(q.map&&q.map.tap){const mp=view().querySelector('.map');let aim=null,aimEl=null;
    mp.insertAdjacentHTML('afterend',`<div class="maim" id="maim" hidden><span>${esc(tt('Touche encore au même endroit pour valider.'))}</span><button class="btn main" id="maimok">${esc(tt('C’est ici !'))}</button></div>`);
-   const clear=()=>mp.querySelectorAll('.aim').forEach(x=>x.classList.remove('aim'));
-   const go=()=>{if(aim==null)return;const v=aim,el=aimEl;aim=null;clear();const m=$('maim');if(m)m.remove();answer(v,el)};
+   const go=()=>{if(aim==null)return;const v=aim,el=aimEl;aim=null;mapAimOff(mp);const m=$('maim');if(m)m.remove();answer(v,el)};
    $('maimok').onclick=go;
    mp.addEventListener('click',e=>{if(locked)return answer(1);let v,t,parts;
     if(q.map.feats){t=e.target.closest('[data-f]');if(!t)return;v=t.dataset.f;parts=[t]}
     else{t=e.target.closest('[data-id],[data-o]');if(!t)return;v=q.kind==='oceans'?t.dataset.o:q.kind==='continents'?t.dataset.c:t.dataset.id;
      parts=q.kind==='continents'&&t.dataset.c?[...mp.querySelectorAll(`.rg[data-c="${t.dataset.c}"]`)]:[t]}
     if(!v)return;if(v===aim)return go();
-    clear();aim=v;aimEl=t;parts.forEach(x=>x.classList.add('aim'));sfx('pop');const m=$('maim');if(m)m.hidden=false})}
+    aim=v;aimEl=t;mapAim(mp,parts);sfx('pop');const m=$('maim');if(m)m.hidden=false})}
   const said=q.voice||q.say;voxPre([said,...(q.noHear?[]:(q.choices||[]).map(id=>cap(label(q,id)))),q.fix],V);
   $('qsay').onclick=()=>speak(said,V,SAY);setTimeout(()=>speak(said,V,SAY),250)};
  function answer(v,el){if(locked){if(!fixWaiting()&&tapLate(lockAt))next();return}if(!v)return;locked=true;lockAt=performance.now();const q=qs[i],right=v===q.a;res[i]=right;if(right)ok++;beep(right);secs+=tick();track('reponse',{c:cat,k:qKey(q),r:right,sec:tickLast,m:test?'test':'ex'});
   if(test){record(q.statKey,right);if(right){if(q.recycled)missFix(q.missKey,q.recycled)}else missAdd(q.missKey,q.k,{spec:q.spec});right?battleHit():battleMiss(q.kind);runTick(R,i+1,ok,res.map(x=>x?'1':'0').join(''),secs)}
   if(!right)logError(cat,q.cat,q.say,q.form==='flag'?gname(v).n:label(q,v),q.form==='flag'?gname(q.a).n:q.labels?label(q,q.a):q.fixShow||q.fix,test,q.lg);
   const svg=view().querySelector('.map');
-  // after the answer only the right place keeps a colour (green), everything else turns grey
+  // after the answer the right place turns green, everything else keeps a pale tint of its own colour (grey until 4.158, CON-151)
   if(svg&&q.kind!=='continent'){svg.classList.add('solved');svg.querySelectorAll(q.good||(q.kind==='oceans'?`[data-o="${q.a}"]`:q.kind==='continents'?`[data-c="${q.a}"]`:`[data-id="${q.a}"]`)).forEach(p=>p.classList.add('good'))}
   if(svg){const l=svg.querySelector('.lift');if(l)l.remove();if(right)mapReward(svg,q)}
   view().querySelectorAll('[data-ch]').forEach(b=>{if(b.dataset.ch===v)b.classList.add(right?'ok':'no');if(!right&&b.dataset.ch===q.a)b.classList.add('ok')});
