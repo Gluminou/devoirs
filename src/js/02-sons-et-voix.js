@@ -190,7 +190,7 @@ const canRecord=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&
 // Sound files Glums chose on 2026-12-20 and 2026-12-21 (Freesound, CC0, list in art/sfx/README.md). They are fetched and decoded
 // at her first touch; until one is ready, or if it fails, the synthesised sound below plays instead.
 // Volume of each file, set so they sit together: frequent ones (pop, swish, tick, coin, step) softer, the error soft, the fire and the big fanfare a little louder.
-const SFX_FILES={ok:.53,ko:.21,hit:.46,victory:.55,flee:.7,pop:.23,swish:.7,tick:.17,open:.38,step:.25,coin:.14,bell:.38,crack:.86,grow:.47,peel:.68,slap:.41,fanfare:.6,bigfanfare:.35,'pet-whoosh':.6,'pet-hoot':.37,'pet-flap':.54,'pet-inhale':.37,'pet-flame':.39,'pet-puff':.49},SFX_V=3,sfxBuf={};
+const SFX_FILES={ok:.84,ko:.21,hit:.46,victory:.55,flee:.7,pop:.23,swish:.7,tick:.17,open:.38,step:.25,coin:.14,bell:.38,crack:.86,grow:.47,peel:.68,slap:.41,fanfare:.6,bigfanfare:.35,'pet-whoosh':.6,'pet-hoot':.37,'pet-flap':.54,'pet-inhale':.37,'pet-flame':.39,'pet-puff':.49},SFX_V=4,sfxBuf={};
 // Each familiar's own sounds (Glums' choices, 2026-12-21), art/sfx/pet/<category>-<n>/<sound>.mp3, with their volume.
 // A familiar's sound not listed here uses the shared one above (the wing flap, first Pixel the owl's, for Bip and Pompon), or the synthesised one.
 const PET_SFX={'maths-1':{'pet-poof':0.63,'pet-pop':0.44,'pet-swirl':0.68},

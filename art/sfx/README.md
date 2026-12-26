@@ -4,7 +4,7 @@ Chosen by Glums from listening pages (2026-12-20, full review 2026-12-21). All f
 
 | File | Plays for | Source |
 |---|---|---|
-| `ok.mp3` | right answer | [Success Chime](https://freesound.org/people/Qvantor/sounds/878601/) by Qvantor |
+| `ok.mp3` | right answer | two kalimba notes (SON-34, Glums' choice of 26/12) made from [this recording](https://freesound.org/s/691790/) by hollandm |
 | `ko.mp3` | wrong answer | [Cartoon Wobble Jelly](https://freesound.org/people/Qvantor/sounds/882278/) by Qvantor |
 | `hit.mp3` | hit on the monster | [CartoonPunch.wav](https://freesound.org/people/nicholasdaryl/sounds/563356/) by nicholasdaryl |
 | `victory.mp3` | monster beaten | [Win Jingle](https://freesound.org/people/Qvantor/sounds/878610/) by Qvantor |
@@ -109,11 +109,10 @@ In `pet/<category>-<n>/`, volume in `PET_SFX` (`index.html`). Bip uses Pixel's w
 
 ## Battle effects (backlog SON-20, Glums' choices of 23/12)
 
-Short sounds in `fx/`, combined by `FX_SND` (src/js/30-effets-de-combat.js) so each effect's sound follows its animation.
+Short sounds in `fx/`, combined by `FX_SND` (src/js/30-effets-de-combat.js) so each effect's sound follows its animation. Since 26/12 they only serve the effects not redone yet as scenes (Histoire, Grammaire, the old Dictée) and the animated familiars (familiers.js).
 
 | File | Source |
 | --- | --- |
-| `fx/blip2.mp3` | [Blip_C_02](https://freesound.org/people/cabled_mess/sounds/350864/) by cabled_mess |
 | `fx/boink.mp3` | [Cartoon Boink](https://freesound.org/people/Qvantor/sounds/882275/) by Qvantor |
 | `fx/bonk.mp3` | [Cartoon Bonk Head Hit](https://freesound.org/people/Qvantor/sounds/882289/) by Qvantor |
 | `fx/bpop.mp3` | [Cartoon Bubble Pop](https://freesound.org/people/Qvantor/sounds/882269/) by Qvantor |
@@ -123,17 +122,13 @@ Short sounds in `fx/`, combined by `FX_SND` (src/js/30-effets-de-combat.js) so e
 | `fx/coinshower.mp3` | [Coin Shower](https://freesound.org/people/Qvantor/sounds/878613/) by Qvantor |
 | `fx/cpop.mp3` | [Cartoon Pop](https://freesound.org/people/Qvantor/sounds/882262/) by Qvantor |
 | `fx/crack.mp3` | [thunder-crack 3.wav](https://freesound.org/people/Logicogonist/sounds/545748/) by Logicogonist |
-| `fx/diamond.mp3` | [Diamond Click - Luxury UI Click](https://freesound.org/people/LilMati/sounds/703884/) by LilMati |
-| `fx/dink.mp3` | [Tiny Dink](https://freesound.org/people/ldsqui/sounds/813182/) by ldsqui |
 | `fx/drip2.mp3` | [Water_Drip_UI-02](https://freesound.org/people/SignatureSoundsOrg/sounds/873024/) by SignatureSoundsOrg |
 | `fx/droplet.mp3` | [Quick Water Droplet](https://freesound.org/people/qubodup/sounds/792931/) by qubodup |
 | `fx/dropsplash.mp3` | [Water drop (splash)](https://freesound.org/people/bolkmar/sounds/451126/) by bolkmar |
 | `fx/glass.mp3` | [UI Hover Glass Ping](https://freesound.org/people/Qvantor/sounds/878247/) by Qvantor |
 | `fx/key.mp3` | [typewriter two strokes](https://freesound.org/people/khwez/sounds/712228/) by khwez |
-| `fx/laser.mp3` | [Lightning Gun Shot](https://freesound.org/people/Qvantor/sounds/881279/) by Qvantor |
 | `fx/leaves.mp3` | [LeavesRustlingFast05](https://freesound.org/people/falcospizaetus/sounds/489939/) by falcospizaetus |
 | `fx/plop.mp3` | [Plop!](https://freesound.org/people/Breviceps/sounds/447910/) by Breviceps |
-| `fx/plopw.mp3` | [Fishing Lure Plop Water - Game SFX (2 or 2)](https://freesound.org/people/el_boss/sounds/853279/) by el_boss |
 | `fx/pluck.mp3` | [pluck_can 10 cute.wav](https://freesound.org/people/Ayavaron/sounds/126502/) by Ayavaron |
 | `fx/popper.mp3` | [partypopper.flac](https://freesound.org/people/Streety/sounds/26349/) by Streety |
 | `fx/sent.mp3` | [Message Sent Swoosh](https://freesound.org/people/Qvantor/sounds/879792/) by Qvantor |
@@ -143,14 +138,70 @@ Short sounds in `fx/`, combined by `FX_SND` (src/js/30-effets-de-combat.js) so e
 | `fx/splash.mp3` | [Water splash](https://freesound.org/people/nilbul/sounds/404829/) by nilbul |
 | `fx/stun.mp3` | [Civilian Stun Gun 1/10s zap](https://freesound.org/people/AnthonyChan0/sounds/264779/) by AnthonyChan0 |
 | `fx/swoosh.mp3` | [swoosh_v2](https://freesound.org/people/migoreng1/sounds/786514/) by migoreng1 |
-| `fx/teleport.mp3` | [Teleport Out](https://freesound.org/people/Qvantor/sounds/880772/) by Qvantor |
 | `fx/thunder.mp3` | [SFX Thunder3](https://freesound.org/people/SwitchDs/sounds/815095/) by SwitchDs |
 | `fx/wings.mp3` | [Whoosh Flutter Wings](https://freesound.org/people/Qvantor/sounds/877979/) by Qvantor |
-| `fx/wink.mp3` | [Cartoon Wink Sparkle](https://freesound.org/people/Qvantor/sounds/880770/) by Qvantor |
 | `fx/woosh.mp3` | [Short Woosh 01.wav](https://freesound.org/people/ironcross32/sounds/582892/) by ironcross32 |
 | `fx/xylo.mp3` | [Note 3.wav](https://freesound.org/people/connersaw8/sounds/125279/) by connersaw8 |
 | `fx/zap7.mp3` | [Zap_C_07](https://freesound.org/people/cabled_mess/sounds/350915/) by cabled_mess |
 | `fx/zap9.mp3` | [Zap_C_09](https://freesound.org/people/cabled_mess/sounds/350916/) by cabled_mess |
+
+## Battle effects as little scenes (2026-12-26, JEU-150, SON-33)
+
+In `fx2/`, all CC0. Each sound is made of what is seen on the screen; which ones an effect plays, when, how loud, how fast and on which side is in `SONS` (src/js/48-scenes-effets.js). Stored at -18 dB (loudest 100 ms). Glums chose them effect by effect.
+
+| File | Source |
+| --- | --- |
+| `fx2/averse.mp3` | [rainPatter.wav](https://freesound.org/s/329489/) |
+| `fx2/billes.mp3` | [marbles - 15cm ceramic bowl - drop - 1 ~13mm marble 06.wav](https://freesound.org/s/448234/) |
+| `fx2/bloup.mp3` | [waterbloop.mp3](https://freesound.org/s/611642/) |
+| `fx2/bois-choc.mp3` | [wood hit](https://freesound.org/s/547414/) |
+| `fx2/bois-chute.mp3` | [Wooden blocks falling.wav](https://freesound.org/s/245919/) |
+| `fx2/bois-tic.mp3` | [Woodblock-med.wav](https://freesound.org/s/692819/) |
+| `fx2/bois-toc.mp3` | [Wood block hit](https://freesound.org/s/218460/) |
+| `fx2/bonk.mp3` | [Cartoon Bonk Head Hit](https://freesound.org/people/Qvantor/sounds/882289/) by Qvantor |
+| `fx2/bouillon.mp3` | [Bubbles 004.wav](https://freesound.org/s/539819/) |
+| `fx2/carillon.mp3` | [wind chimes - single 03.wav](https://freesound.org/s/398492/) |
+| `fx2/clochette.mp3` | [bell9.wav](https://freesound.org/s/531030/) |
+| `fx2/couic.mp3` | [Squeaky Toy #1](https://freesound.org/s/468443/) |
+| `fx2/courant.mp3` | [Buzzing Electricity](https://freesound.org/s/861643/) |
+| `fx2/coussin.mp3` | [Soft Impact - Pillow Hit](https://freesound.org/s/872227/) |
+| `fx2/disparait.mp3` | [Freesound 802472](https://freesound.org/s/802472/) |
+| `fx2/drip2.mp3` | [Water_Drip_UI-02](https://freesound.org/people/SignatureSoundsOrg/sounds/873024/) by SignatureSoundsOrg |
+| `fx2/droplet.mp3` | [Quick Water Droplet](https://freesound.org/people/qubodup/sounds/792931/) by qubodup |
+| `fx2/eau1.mp3` | [Waboba Moon Ball Water Splash 4](https://freesound.org/s/867459/) |
+| `fx2/eau2.mp3` | [Waboba Moon Ball Water Splash 7](https://freesound.org/s/867462/) |
+| `fx2/eau3.mp3` | [Water Splash Free](https://freesound.org/s/842165/) |
+| `fx2/etincelle.mp3` | [Spark.wav](https://freesound.org/s/94132/) |
+| `fx2/feuilles1.mp3` | [LeavesRustlingFast02](https://freesound.org/s/489936/) |
+| `fx2/feuilles2.mp3` | [LeavesRustlingFast04](https://freesound.org/s/489938/) |
+| `fx2/glock.mp3` | [Glockenspiel_30_b3_03](https://freesound.org/s/348905/) |
+| `fx2/gloup.mp3` | [Bubble Burst Free](https://freesound.org/s/842185/) |
+| `fx2/glousse.mp3` | [cute giggle.wav](https://freesound.org/s/252218/) |
+| `fx2/gros-pop.mp3` | [pop.aiff](https://freesound.org/s/431592/) |
+| `fx2/machine2.mp3` | [Typewriter - single key - type 1.wav](https://freesound.org/s/380138/) |
+| `fx2/marqueur.mp3` | [marker-whiteboard-short04](https://freesound.org/s/335948/) |
+| `fx2/neige-gros.mp3` | [JM_IMPACT_01b - Snow on cement.wav](https://freesound.org/s/167081/) |
+| `fx2/neige-roule.mp3` | [Snow step.wav](https://freesound.org/s/380388/) |
+| `fx2/neige2.mp3` | [sfx_snowball_hit-03.wav](https://freesound.org/s/378058/) |
+| `fx2/paille.mp3` | [raw_bubblingdrink2.ogg](https://freesound.org/s/398024/) |
+| `fx2/papier.mp3` | [Flutter.wav](https://freesound.org/s/468113/) |
+| `fx2/ping.mp3` | [Ping Pong 2](https://freesound.org/s/785060/) |
+| `fx2/plop3.mp3` | [Cartoon Plop](https://freesound.org/s/882265/) |
+| `fx2/pop-sec.mp3` | [Bubble Pop](https://freesound.org/s/411462/) |
+| `fx2/pouic.mp3` | [Freesound 861824](https://freesound.org/s/861824/) |
+| `fx2/ressort.mp3` | [Cartoon Boing](https://freesound.org/s/882272/) |
+| `fx2/savon-pop.mp3` | [Bubble_Pop](https://freesound.org/s/733264/) |
+| `fx2/siffle-bas.mp3` | [Freesound 882281](https://freesound.org/s/882281/) |
+| `fx2/slime2.mp3` | [Slime 27.wav](https://freesound.org/s/433840/) |
+| `fx2/sortilege.mp3` | [Magic Spell 09, Remastered 01.wav](https://freesound.org/s/659595/) |
+| `fx2/souffle.mp3` | [Whoosh Short](https://freesound.org/s/789840/) |
+| `fx2/splat1.mp3` | [Splat 2](https://freesound.org/s/719130/) |
+| `fx2/splat2.mp3` | [Splat 3](https://freesound.org/s/719131/) |
+| `fx2/tampon.mp3` | [traditional stamp.wav](https://freesound.org/s/470710/) |
+| `fx2/tintement.mp3` | [chime-rhythm.wav](https://freesound.org/s/9243/) |
+| `fx2/tonnerre.mp3` | [thunder2.wav](https://freesound.org/s/693875/) |
+| `fx2/tourbillon.mp3` | [Whoosh Swirl Spinning](https://freesound.org/s/877983/) |
+| `fx2/tresse.mp3` | [ContinuousSpark.wav](https://freesound.org/s/94128/) |
 
 ## Animated familiars (2026-12-26, JEU-102)
 

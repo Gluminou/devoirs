@@ -83,7 +83,8 @@ function fxIcon(f,big){const G=fxGlyphs(f),s=big?44:20,pos=big?[[-26,10,-14],[0,
 // Returns the time (ms) when it reaches the monster: the rain, the bubbles and the spiral hit it when they really reach it
 // (SON-20). Its sounds follow the animation: o.ev(kind,ms,i) is told when it starts ('go'), when each glyph arrives
 // ('land'), when it bursts ('burst') and when it hits ('hit'); by default fxSound plays the effect's own sounds.
-function fxPlay(f,host,A,B,o){o=o||{};const ev=o.ev||fxSound(f);if(!host||!host.animate)return 0;const H=host.getBoundingClientRect(),a={x:A.x-H.left,y:A.y-H.top},b={x:B.x-H.left,y:B.y-H.top};
+function fxPlay(f,host,A,B,o){o=o||{};if(FX2.has(f)&&host&&host.animate)return FX2.joue(f,host,A,B,o); // JEU-150: its own scene (48-scenes-effets.js)
+ const ev=o.ev||fxSound(f);if(!host||!host.animate)return 0;const H=host.getBoundingClientRect(),a={x:A.x-H.left,y:A.y-H.top},b={x:B.x-H.left,y:B.y-H.top};
  const reduce=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,G=fxGlyphs(f),sz=o.size||Math.round(Math.min(44,Math.max(30,Math.hypot(b.x-a.x,b.y-a.y)/7))),R=(x,y)=>x+Math.random()*(y-x);
  const layer=document.createElement('div');layer.className='fxlayer';layer.setAttribute('aria-hidden','true');host.appendChild(layer);
  let n=0;const add=(x,y)=>{const e=document.createElement('i');e.className='fxp';e.innerHTML=fxGlyph(G[n%G.length],f.c[n%f.c.length],sz);n++;e.style.left=x+'px';e.style.top=y+'px';layer.appendChild(e);return e};
@@ -119,22 +120,14 @@ function fxPlay(f,host,A,B,o){o=o||{};const ev=o.ev||fxSound(f);if(!host||!host.
 // low = lower), burst = when it bursts, hit = its own impact on the monster, in place of the common hit (Glums 23/12:
 // the bip of the right answer first, then the effect with its impact). [file in art/sfx/fx, level in dB, mode or speed].
 // The files are stored at -18 dB (loudest 100 ms), so the level is what the game plays.
+// JEU-150 (26/12): the effects of the CP play their own scenes and sounds; these stay for the effects not redone yet (and,
+// below, for those that move the same way).
 const FX_SND={
  'maths:0':{go:["sent",-28],land:["xylo",-28,"up"],hit:["bonk",-23]}, // les chiffres volants
  'science:0':{land:["bpop",-29,"jit"],hit:["bpop",-21,0.7]}, // les bulles
- 'lecture:0':{go:["swoosh",-27],land:["key",-27,"jit"],hit:["bonk",-23]}, // les lettres volantes
- 'lecture:1':{go:["wings",-25],hit:["wink",-25]}, // les papillons
  'orthographe:1':{land:["drip2",-27,"jit"],hit:["dropsplash",-22]}, // les gouttes d'encre
- 'maths:1':{land:["dink",-29,"pent"],hit:["burst",-24]}, // la pluie d'étoiles
- 'maths:2':{go:["laser",-25],hit:["burst",-24]}, // l'éclair magique
  'geo:0':{go:["spin",-25],land:["leaves",-28],hit:["boink",-23]}, // la tornade de feuilles
- 'geo:1':{land:["snowhit",-28,"jit"],hit:["snowhit",-21]}, // les boules de neige
- 'geo:2':{land:["droplet",-29,"low"],hit:["splash",-23]}, // la pluie tropicale
  'science:1':{go:["zap7",-25],hit:["crack",-22]}, // l'éclair
- 'science:2':{go:["teleport",-26],land:["blip2",-27],hit:["burst",-24]}, // les atomes
- 'lecture:2':{land:["diamond",-30,"pent"],hit:["wink",-25]}, // la poussière de fée
- 'orthographe:3':{land:["bubble",-29,"low"],hit:["plopw",-21,0.75]}, // les bulles d'encre
- 'orthographe:5':{go:["zap7",-26],burst:["plop",-27]}, // l'éclair d'encre
  'histoire:1':{land:["coin3",-29,"jit"],hit:["coinshower",-23]}, // la pluie de pièces d'or
  'histoire:3':{go:["swoosh",-27],burst:["popper",-25]}, // les feux d'artifice
  'histoire:5':{go:["zap9",-25],burst:["thunder",-25]}, // l'éclair des dieux

@@ -29,7 +29,7 @@ const ATTENTE = new Set([]), attente = [];
 const CONNUS = new Set(`02-sons-et-voix.js:text,lang,rate 02-sons-et-voix.js:text
 03-ecrans.js:b.dataset.n 03-ecrans.js:say 03-ecrans.js:b.dataset.w
 07-exercices-et-sieste.js:tt('Le 07-exercices-et-sieste.js:napSay(c.ex.length)
-10-combats.js:bossSay(boss) 10-combats.js:napSay(cd.ex.length) 10-combats.js:tt("Ton 10-combats.js:r.say 10-combats.js:x.dataset.n 10-combats.js:allWonSay(cat) 10-combats.js:t
+10-combats.js:bossSay(boss) 10-combats.js:napSay(cd.ex.length) 10-combats.js:tt("Ton 10-combats.js:r.say 49-effet-gagne.js:r.say 10-combats.js:x.dataset.n 10-combats.js:allWonSay(cat) 10-combats.js:t
 11-dictee.js:String(n)
 12-lecture-ancienne.js:item(+b.dataset.s,+b.dataset.i) 12-lecture-ancienne.js:w.dataset.w 12-lecture-ancienne.js:item(si,j) 12-lecture-ancienne.js:x.t
 13-maths.js:q.say 13-maths.js:t 13-maths.js:b.dataset.say 16-science.js:cap(label(q,x.dataset.say)) 16-science.js:said 16-science.js:q.fix
