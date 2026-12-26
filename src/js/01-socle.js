@@ -110,6 +110,7 @@ const TRACK={
  test_debut:['c','l','n','run'],test_reprise:['c','l','n','p','run'],test_quitte:['c','l','n','run'],
  test_fin:['c','l','n','r','ok','q','p','z','run'],   // r gagne|fui, z 1 when the monster falls asleep; run = the fight's id (TEC-56), across days
  test_perime:['c','l','n','why','run'], // TEC-57: a saved fight thrown away, its result already written (why fini) or its monster asleep (sieste)
+ voix_appareil:['w','l','k'],         // SON-30: read by the device's voice: why (absente: no clip, liste: no list of clips, lecture: clip failed), k its key
  reveil:['c','l','n'],               // backlog JEU-14: a sleeping monster woken by her exercises
  exercice_fin:['c','l','ok','q','sec'],
  exercice_reveil:['c','l','ok','q','r'], // TEC-56: an exercise done to wake a sleeping monster, r 1 when it counted (7 out of 10)

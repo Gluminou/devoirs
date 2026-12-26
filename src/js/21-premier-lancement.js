@@ -75,7 +75,7 @@ const G_SAY={hi:tt("Pour préparer le jeu, j'ai besoin d'un grand. Va vite cherc
  shutWins:tt("Ce niveau est encore fermé. Gagne d'autres combats pour l'ouvrir !"),shutPrev:tt("Ce niveau est encore fermé. Réussis d'abord le niveau d'avant !"),
  dipNone:tt("Pas encore de diplôme. Bats le grand boss d'une classe pour gagner ton premier !"),
  turn:tt('Tourne ton téléphone !')+(UIL==='zh'?'':' ')+tt('Ton jeu reprend là où tu en étais.'),
- bravo:tt('Bravo !'),worked:tt('Bien travaillé !'),tried:tt('Bien essayé !'),record:tt('Nouveau record !'),almost:tt('Presque ! Regarde la bonne réponse.'),
+ bravo:tt('Bravo !'),worked:tt('Bien travaillé !'),tried:tt('Bien essayé !'),record:tt('Nouveau record !'),
  wear:tt('Va le mettre dans ta garde-robe !'),fight:tt('On attaque le monstre suivant ?'),
  // JEU-108 (Glums 26/12): « Combat » for the child, the school word « Test » stays in the Espace parents
  orthographe:tt("Touche Combat et choisis une langue pour affronter le monstre !"),
@@ -104,7 +104,7 @@ function guideSayAll(){return [...Object.values(G_SAY),...G_TOUR.map(x=>x[1]),..
 // every sentence said by Gribouille, in his voice: the ones above, but the number of the tutorial (« cinq », the narrator's),
 // and those of the other screens where he speaks: the eggs, the end of a class, the timer, the shown exercise
 function gribSayAll(){const num=tutoQs().map(q=>q.say).filter(Boolean);
- return [...new Set([...guideSayAll().filter(t=>!num.includes(t)),eggSay(),classEndSay(),...Object.values(seanceSays()),tt('Regarde, je te montre.'),...Object.keys(CATS).map(allWonSay),...adventureSayAll()])]}
+ return [...new Set([...guideSayAll().filter(t=>!num.includes(t)),eggSay(),classEndSay(),...Object.values(seanceSays()),...Object.keys(CATS).map(allWonSay),...adventureSayAll()])]}
 function ftueParent(el){
  if(store.get('devoirs.ftuestep','')==='form'){form();return} // the hello was said before the page reloaded (SON-16)
  ftueGrown(el);return;

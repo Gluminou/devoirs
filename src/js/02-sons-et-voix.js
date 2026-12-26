@@ -56,9 +56,15 @@ const voxOn=()=>localStorage.getItem('devoirs-local.vox')!=='off';
 // SON-14 (4.127.1): ?t= makes even the service worker of an older version fetch the list from the network (it kept its copy)
 // SON-15 (Glums 22/12, 4.127.1: the resumed fight still said by the iPad's voice): when the app opens straight on a
 // screen that speaks (a reload after an update keeps the page she was on), the sentence came before the list of the
-// clips had arrived, and the device's voice read it. speak() now waits for the list, 4 s at most.
+// clips had arrived, and the device's voice read it. speak() now waits for the list, 10 s at most.
+// SON-30 (Glums 26/12, « en français j'ai entendu une voix système »): a slow or failed list no longer means the device's
+// voice: after 2.5 s the copy kept by sw.js serves, and a failed request is tried again.
 let VOX_WAIT=null;
-try{VOX_WAIT=fetch('voix/index.json?t='+Date.now(),{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const o={id:j.id||''};[...Object.values(VOX_DIR),...Object.values(GVOX_DIR)].forEach(d=>{if(j[d])o[d]=new Set(j[d].split(' '))});VOX=o}).catch(()=>{}).then(()=>{VOX_WAIT=null})}catch(e){}
+const voxList=j=>{if(!j)return false;const o={id:j.id||''};[...Object.values(VOX_DIR),...Object.values(GVOX_DIR)].forEach(d=>{if(j[d])o[d]=new Set(j[d].split(' '))});VOX=o;return true};
+try{const later=ms=>new Promise(r=>setTimeout(r,ms)),
+  net=async()=>{for(const ms of [0,1000,3000]){if(ms)await later(ms);try{const r=await fetch('voix/index.json?t='+Date.now(),{cache:'no-cache'});if(r.ok&&voxList(await r.json()))return}catch(e){}}},
+  copy=async()=>{await later(2500);if(VOX)return;const r=window.caches&&await caches.match(new URL('voix/index.json',location.href).href),j=r&&await r.json();if(VOX||!j||!voxList(j))return new Promise(()=>{})};
+ VOX_WAIT=Promise.race([net(),copy().catch(()=>new Promise(()=>{}))]).then(()=>{VOX_WAIT=null})}catch(e){}
 const voxHas=(t,lang)=>{const d=VOX_DIR[lang];return!!(VOX&&voxOn()&&d&&VOX[d]&&VOX[d].has(voxKey(t)))};
 const gvoxHas=(t,lang)=>{const d=GVOX_DIR[lang];return!!(VOX&&voxOn()&&d&&VOX[d]&&VOX[d].has(voxKey(t)))};
 const voxLang=lang=>{const d=VOX_DIR[lang];return!!(VOX&&voxOn()&&d&&VOX[d]&&VOX[d].size)};
@@ -67,12 +73,17 @@ const voxLang=lang=>{const d=VOX_DIR[lang];return!!(VOX&&voxOn()&&d&&VOX[d]&&VOX
 // silence on the element and an empty sentence on the device voice, so both can then speak without a tap.
 const VA=typeof Audio==='function'?new Audio():null;
 if(VA){VA.preload='auto';VA.preservesPitch=true;VA.webkitPreservesPitch=true;VA.mozPreservesPitch=true}
-let soundUnlocked=false;
-function unlockSound(){if(soundUnlocked)return;soundUnlocked=true;['touchend','click','keydown'].forEach(e=>document.removeEventListener(e,unlockSound,true));
+// SON-30: when a sentence was refused before any touch (the app reopened on a question), the element already had a sound and
+// the first touch did not free it: every sentence after it was read by the device's voice. It is freed again at each
+// refusal (voxLater), and the refused sentence is said after that touch if nothing else was asked meanwhile.
+let soundUnlocked=false,voxLater=null;
+const UNLOCK_ON=['touchend','click','keydown'];
+function unlockSound(){if(soundUnlocked)return;soundUnlocked=true;UNLOCK_ON.forEach(e=>document.removeEventListener(e,unlockSound,true));const L=voxLater;voxLater=null;
+ if(L)setTimeout(()=>{if(L.n===speakN&&Date.now()-L.at<20000)speak0(L.text,L.lang,L.rate,undefined,L.grib)},400);
  try{if(hasTTS&&!speechSynthesis.speaking){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}
- if(VA&&!VA.src){VA.muted=true;VA.src='data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//OEwAAAAAAAAAAAAEluZm8AAAAPAAAABQAAAqAAbW1tbW1tbW1tbW1tbW1tbW1tbZKSkpKSkpKSkpKSkpKSkpKSkpKStra2tra2tra2tra2tra2tra2trbb29vb29vb29vb29vb29vb29vb2///////////////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQEUAAAAAAAAAKgvT9A1gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//NExAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExFMAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKYAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
+ if(VA&&(!VA.src||L)){VA.muted=true;VA.src='data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//OEwAAAAAAAAAAAAEluZm8AAAAPAAAABQAAAqAAbW1tbW1tbW1tbW1tbW1tbW1tbZKSkpKSkpKSkpKSkpKSkpKSkpKStra2tra2tra2tra2tra2tra2trbb29vb29vb29vb29vb29vb29vb2///////////////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQEUAAAAAAAAAKgvT9A1gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//NExAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExFMAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKYAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
   const back=()=>{VA.muted=false};try{const p=VA.play();if(p&&p.then)p.then(()=>{if(/^data:/.test(VA.src))VA.pause();back()},back);else back()}catch(e){back()}}}
-['touchend','click','keydown'].forEach(e=>document.addEventListener(e,unlockSound,true));
+UNLOCK_ON.forEach(e=>document.addEventListener(e,unlockSound,true));
 let voxEnd=null;
 let speakN=0; // a sentence waiting for the list of the clips is dropped when anything else speaks or stops the voice
 function hush(){speakN++;try{if(hasTTS)speechSynthesis.cancel()}catch(e){}if(VA){try{VA.pause()}catch(e){}}if(voxEnd){const f=voxEnd;voxEnd=null;f(false)}}
@@ -87,17 +98,25 @@ function voxPre(texts,lang='fr-FR'){if(!VA||!VOX||typeof fetch!=='function'||!wi
  // the 120 most recent clips stay in memory (a few kB each)
  for(const [k,v] of VOXMEM){if(VOXMEM.size<=120)break;if(v&&VA.src===v)continue;if(v)URL.revokeObjectURL(v);VOXMEM.delete(k)}}
 // Plays the clip of t; resolves true when it ends, false if stopped, null if it could not play (then the device voice reads it).
-function voxPlay(t,lang,rate,grib){return new Promise(res=>{let done=false;const fin=ok=>{if(done)return;done=true;if(voxEnd===fin)voxEnd=null;res(ok)};
- VA.onended=()=>fin(true);VA.onerror=()=>fin(null);voxEnd=fin;
- VA.muted=false;const u=voxUrl(t,lang,grib);VA.src=VOXMEM.get(u)||u;
- const r=Math.min(1.6,Math.max(.5,(grib?1:rate/VOX_BASE*PACE_UP)*VSPD()));VA.defaultPlaybackRate=r;VA.playbackRate=r;
- setTimeout(()=>fin(true),8000+t.length*250);
- try{const p=VA.play();if(p&&p.catch)p.catch(()=>fin(null))}catch(e){fin(null)}})}
+// SON-30: a clip that fails is asked again before that. The copies kept in memory die when the iPad puts the app aside
+// (WebKit drops them), so the first new try takes the file itself; then twice more past the copy of sw.js. Refused for want
+// of a touch, the sentence waits for the next touch (unlockSound), never for the device's voice.
+function voxPlay(t,lang,rate,grib){return new Promise(res=>{let done=false,n=0,cur=0;const fin=ok=>{if(done)return;done=true;if(voxEnd===fin)voxEnd=null;res(ok)};
+ voxEnd=fin;VA.muted=false;const u=voxUrl(t,lang,grib);let mem=VOXMEM.get(u);
+ const r=Math.min(1.6,Math.max(.5,(grib?1:rate/VOX_BASE*PACE_UP)*VSPD()));
+ const bad=(id,e)=>{if(done||id!==cur)return;cur=-1;
+  if(e&&e.name==='NotAllowedError'){voxLater={text:t,lang,rate,grib,n:speakN,at:Date.now()};soundUnlocked=false;UNLOCK_ON.forEach(x=>document.addEventListener(x,unlockSound,true));return fin(false)}
+  if(mem){VOXMEM.delete(u);mem=null;return play(u)}
+  if(++n>2||navigator.onLine===false)return fin(null);
+  setTimeout(()=>{if(!done)play(u+'&r='+n)},n*500)};
+ let ids=0;const play=src=>{const id=cur=++ids;VA.onended=()=>fin(true);VA.onerror=()=>bad(id);VA.src=src;VA.defaultPlaybackRate=r;VA.playbackRate=r;
+  try{const p=VA.play();if(p&&p.catch)p.catch(e=>bad(id,e))}catch(e){bad(id,e)}};
+ setTimeout(()=>fin(true),8000+t.length*250);play(mem||u)})}
 // 4.104 (backlog LOC-06): a French or English voice cannot read Chinese characters: the name of a Chinese dictation
 // monster, « 咕噜噜 (gūlūlū) », is said from its pinyin without the tone marks (« gululu »); other characters are left out.
 const hanSay=(t,lang)=>typeof t!=='string'||/^zh/i.test(lang||'')||!/[\u3400-\u9fff]/.test(t)?t:t.replace(/[\u3400-\u9fff]+\s*[(（]([^)）]+)[)）]/g,(m,py)=>py.normalize('NFD').replace(/[\u0300-\u036f]/g,'')).replace(/[\u3400-\u9fff]+/g,'').replace(/ {2,}/g,' ');
 function speak(text,lang,rate=.8,voice,grib){
- if(VOX_WAIT&&!voice&&voxOn()){hush();const n=speakN;return Promise.race([VOX_WAIT,new Promise(r=>setTimeout(r,4000))]).then(()=>n===speakN?speak0(text,lang,rate,voice,grib):false)}
+ if(VOX_WAIT&&!voice&&voxOn()){hush();const n=speakN;return Promise.race([VOX_WAIT,new Promise(r=>setTimeout(r,10000))]).then(()=>n===speakN?speak0(text,lang,rate,voice,grib):false)}
  return speak0(text,lang,rate,voice,grib)}
 // what Gribouille says
 function gribSpeak(text,lang=UI_VOICE,rate=.9){return speak(text,lang,rate,undefined,true)}
@@ -110,9 +129,10 @@ function spkOn(p){if(spkEl)spkEl.classList.remove('speaking');const b=Date.now()
 function speak0(text,lang,rate=.8,voice,grib){return spkOn(speak1(text,lang,rate,voice,grib))}
 function speak1(text,lang,rate=.8,voice,grib){hush();text=hanSay(text,lang);const t=sayable(text);window.__lastSpoken=plain(text);
  if(!voice&&VA&&t&&grib&&gvoxHas(t,lang))return voxPlay(t,lang,rate,true).then(ok=>ok===null?speak1(text,lang,rate):ok);
- if(!voice&&VA&&t&&voxHas(t,lang))return voxPlay(t,lang,rate).then(ok=>ok===null?devSpeak(text,lang,rate):ok);
- return devSpeak(text,lang,rate,voice)}
-function devSpeak(text,lang,rate=.8,voice){return new Promise(res=>{
+ if(!voice&&VA&&t&&voxHas(t,lang))return voxPlay(t,lang,rate).then(ok=>ok===null?devSpeak(text,lang,rate,undefined,'lecture'):ok);
+ return devSpeak(text,lang,rate,voice,VOX?'absente':'liste')}
+// SON-30: each French or English sentence left to the device's voice is written in the usage log, with why and the key of its clip
+function devSpeak(text,lang,rate=.8,voice,why){if(!voice&&why&&GVOX_DIR[lang]&&voxOn())track('voix_appareil',{w:why,l:lang,k:voxKey(sayable(text))});return new Promise(res=>{
  if(!hasTTS){res(false);return}
  const v=voice||voiceFor(lang);
  if(!v&&voices.length){res(false);return} // never let the browser fall back on a voice of another language

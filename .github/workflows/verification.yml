@@ -144,6 +144,12 @@ jobs:
       - name: Une victoire coupée avant son cadeau n'est jamais perdue
         run: node tools/check-coupure.mjs
 
+      # SON-30 (Glums, 26 décembre 2026 : « en français, j'ai entendu une voix système ») : un enregistrement qui ne part
+      # pas du premier coup (liste en retard, réseau, retour dans l'app, Safari avant le premier toucher) est rejoué,
+      # jamais remplacé par la voix de l'appareil.
+      - name: La voix de l'appareil ne prend jamais la place d'un enregistrement
+        run: node tools/check-voix-secours.mjs
+
       # Deux monstres de deux matières n'ont jamais le même nom (JEU-46, 22 décembre 2026 : deux « Chuchoti »),
       # en français, en anglais et en mandarin.
       - name: Chaque monstre a son propre nom
