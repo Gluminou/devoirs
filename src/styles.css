@@ -1789,7 +1789,7 @@ html.cataon{overflow:hidden}
 .hpage .tiles.coll .tstk .stk:first-child:nth-last-child(2)+.stk{grid-row:1;grid-column:2;margin:0!important;transform:rotate(6deg) translateX(-10%)!important}
 .hpage .tiles.coll .tstk .stk.tw{width:min(48cqh,46cqw)!important;height:min(36cqh,34cqw)!important}
 /* PAR-82: the pages of a victory (45-victoire.js), one thing to do on each */
-body.vicpage header{display:none}
+body.vicpage header,body.vicpage #backfloat{display:none}
 .vic{min-height:calc(100dvh - var(--vy,40px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.4dvh,26px);text-align:center;position:relative}
 .vic p{margin:0}.vic .endtitle{font-size:clamp(40px,9vw,76px);line-height:1;color:var(--accent);margin:0;-webkit-text-stroke:8px var(--paper);paint-order:stroke fill;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
 .vic .next{font-weight:700;background:var(--paper);border-radius:999px;padding:6px 18px}.vic .bonusline,.vic .allwon{background:var(--paper);border-radius:22px;padding:10px 16px}
@@ -1811,7 +1811,7 @@ body.vicpage header{display:none}
 .starrow{display:flex;gap:4px;justify-content:center;max-width:100%;background:var(--paper);border-radius:999px;padding:6px 14px}.starrow svg{flex:0 1 46px;min-width:0;width:100%;height:auto;animation:vicstar .35s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.4s + var(--i)*.1s)}
 .starrow polygon{fill:rgba(255,255,255,.75);stroke:#B9A9C9;stroke-width:3.4;stroke-linejoin:round}.starrow .on polygon{fill:#FFC93C;stroke:#2B1E3F}.starrow path{stroke:#fff;stroke-width:3.4;stroke-linecap:round}
 @keyframes vicstar{from{opacity:0;transform:scale(.2)}}
-@media(max-width:500px){.vicend .vicgo{flex-direction:column;gap:14px}.vicme{width:clamp(112px,30vw,124px)}.vicgift{width:33vw}.vicend .vicme{width:clamp(130px,25dvh,210px)}.starrow{gap:2px;padding:5px 10px}.vicnext{min-height:92px}.vicnext .shadow{width:80px;height:74px}}
+@media(max-width:500px){.vicend .vicgo{flex-direction:column;gap:14px}.vicme{width:clamp(112px,30vw,124px)}.vicgift{width:33vw}.vicend .vicme{width:clamp(130px,25dvh,210px)}.vicduo:has(.won) .vicme{width:112px}.vicgift.won{width:26vw}.vicduo .vicme:has(g.pet){margin-right:38px}.starrow{gap:2px;padding:5px 10px}.vicnext{min-height:92px}.vicnext .shadow{width:80px;height:74px}}
 @media(prefers-reduced-motion:reduce){.vic *,.vicgift:before{animation:none!important}}
 /* PAR-81 (Glums 26/12): the character maker keeps the character in sight, at the top, or on the left when the screen lies
    flat; only the choices scroll. The sentence of Gribouille is said, not written; a tap on him says it again */
