@@ -1793,7 +1793,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
    const good=words&&end;if($('ldot'))$('ldot').remove();line.classList.add(good?'ok':'no');
    // CON-112: the copy is not judged: right, the same word comes back without its model; wrong, she tries again
    if(letters&&q.copy){locked=true;const m=good?tt('Bravo ! Maintenant, écris-le sans le modèle.'):tt('Regarde bien le modèle, lettre après lettre.');
-    $('fb').innerHTML=`<div class="say ${good?'ok':'no'}">${esc(m)}</div>`;sayUI(m);if(good){sfx('good');store.set(copyKey(pk),(+store.get(copyKey(pk),0)||0)+1)}
+    $('fb').innerHTML=`<div class="say ${good?'ok':'no'}">${esc(m)}</div>`;if(UIL==='zh'||voxHas(m,UI_VOICE))sayUI(m); /* SON-30: written only until it is recorded */if(good){sfx('good');store.set(copyKey(pk),(+store.get(copyKey(pk),0)||0)+1)}
     const at=i,tries=q.copyTry=(q.copyTry||0)+(good?0:1);setTimeout(()=>{if(!alive||i!==at)return;if(good||tries>=2){q.copy=0;draw()}else{locked=false;line.classList.remove('no');placed.length=0;paint();$('fb').innerHTML=''}},good?1800:1500);return}
    answer(good?1:0,null,good,placed.map(j=>pk.plain(q.o[j].x.t)).join(letters?'':pk.sp).replace(/ \./g,'.'))};
   $('lundo').onclick=()=>{if(locked||!placed.length)return;placed.pop();paint()}}
@@ -2101,7 +2101,7 @@ const pinyinOf=x=>x.wp;
 // CON-42: a character with several readings (朝 zhāo/cháo) said alone after its word can come out in the wrong one
 // (« 朝霞的朝 » read « … de cháo »); tools/voix.mjs gives Chirp the reading in numbered pinyin (zhao1, ü written v)
 const zhPron=()=>Object.fromEntries(HZ.filter(x=>x.alt.length).map(x=>[hzSay(x),[x.c,pyBare(x.p).replace('ü','v')+(pyTone(x.p)||5)]]));
-window.LECT={series:(l,id,k)=>lSeries(PACKS[l],id,k),zhPron,consignes:()=>[...EX.map(e=>e.say()),tt('Tes mots sont justes ! Mets le point à la fin.'),tt('Regarde le dessin, puis touche la bonne phrase.')],sndKey,pic:e=>LW.has(lwKey(e))?pe(e):null,route,sayAll,phraseBank,PACKS,graphemes,frSentences,build,firstStep,langs,levels,trialQs,playTrial,testQs,makeQ,MON,
+window.LECT={series:(l,id,k)=>lSeries(PACKS[l],id,k),zhPron,consignes:()=>[...EX.map(e=>e.say()),tt('Tes mots sont justes ! Mets le point à la fin.'),tt('Regarde le dessin, puis touche la bonne phrase.'),tt('Bravo ! Maintenant, écris-le sans le modèle.'),tt('Regarde bien le modèle, lettre après lettre.')],sndKey,pic:e=>LW.has(lwKey(e))?pe(e):null,route,sayAll,phraseBank,PACKS,graphemes,frSentences,build,firstStep,langs,levels,trialQs,playTrial,testQs,makeQ,MON,
  lastOf:l=>PACKS[l]?lastOf(PACKS[l]):0,exLabel:(l,id)=>{const e=EX.find(x=>x.id===id);return e?[e.icon,e.title()+(langs().length>1&&LANGS[l]?' '+LANGS[l].flag:'')]:['📖',id]},
  has:(l,id)=>!!PACKS[l]&&exOf(PACKS[l]).some(e=>e.id===id),exIds:l=>PACKS[l]?exOf(PACKS[l]).map(e=>e.id):[],
  stepName:(l,L)=>{const pk=PACKS[l];return pk&&pk.steps&&pk.steps.length?stepName(pk,Math.max(0,Math.min(L,lastOf(pk)))):''}}; // JEU-91: what a monster of the level taught

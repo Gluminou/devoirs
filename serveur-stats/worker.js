@@ -17,7 +17,7 @@ export const CHAMPS = {
   session_debut: ['v', 'app', 'j', 'cv', 'en'], arriere_plan: [], ecran: ['p', 'd'], ftue_etape: ['etape'],
   essai_debut: ['c', 'l', 'n'], essai_fin: ['c', 'l', 'n', 'ok', 'q'], essai_quitte: ['c', 'l', 'n'],
   test_debut: ['c', 'l', 'n', 'run'], test_reprise: ['c', 'l', 'n', 'p', 'run'], test_quitte: ['c', 'l', 'n', 'run'],
-  test_fin: ['c', 'l', 'n', 'r', 'ok', 'q', 'p', 'z', 'run'], test_perime: ['c', 'l', 'n', 'why', 'run'], reveil: ['c', 'l', 'n'], exercice_fin: ['c', 'l', 'ok', 'q', 'sec'],
+  test_fin: ['c', 'l', 'n', 'r', 'ok', 'q', 'p', 'z', 'run'], test_perime: ['c', 'l', 'n', 'why', 'run'], voix_appareil: ['w', 'l', 'k'], reveil: ['c', 'l', 'n'], exercice_fin: ['c', 'l', 'ok', 'q', 'sec'],
   exercice_reveil: ['c', 'l', 'ok', 'q', 'r'], correction: ['c', 'sec', 're'],
   premiere_fin: ['r'],
   tuto: ['e', 'r'],
