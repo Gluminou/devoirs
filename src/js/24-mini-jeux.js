@@ -74,7 +74,7 @@ function miniEnd(id,score,again,line,won){const best=miniBest(id),rec=score>best
  view().innerHTML=`<div class="party end win"><div class="bigstar"><img class="bigguide" src="${GUIDE.img(rec||won?'cheer':'wave')}" alt=""></div><h2 class="endtitle">${rec?tt('Nouveau record !'):won?tt('Bravo !'):tt('Bien essayé !')}</h2>
   <div class="score">${esc(line)}</div>${lvMsg}${!rec&&best?`<p class="next">${tt('Ton record : {n}',{n:best})}</p>`:''}
   <div class="row">${main}<button class="btn big" id="mback">${tt('Mes mini-jeux')}</button></div></div>`;
- if(rec)setTimeout(endParty,300);$('mgo').onclick=()=>{miniPick[id]=lv;again()};$('mback').onclick=()=>go('#minijeux');
+ if(rec)setTimeout(endParty,300);setTimeout(()=>{if($('mgo')&&view().querySelector('.bigguide'))gSpeak(rec?G_SAY.record:won?G_SAY.bravo:G_SAY.tried)},700);$('mgo').onclick=()=>{miniPick[id]=lv;again()};$('mback').onclick=()=>go('#minijeux');
  if($('mnext'))$('mnext').onclick=()=>{miniPick[id]=lv+1;again()};if($('mfight'))$('mfight').onclick=()=>go('#'+cat)}
 // a clock bar for the game, and the time up
 // JEU-78: the game waits for « Jouer ! » (as the catapult does): Gribouille reads the rule, nothing moves, the clock has
@@ -169,7 +169,7 @@ function miniNextAt(cat){const L=ladderOf(cat),w=wins(cat);for(let v=w;v<L.lengt
 // the row of levels on a game's screen: the ones she may play, the next ones locked
 function miniLevels(id){const t=miniTop(id),cur=miniLv(id);
  return `<div class="mlv" role="group" aria-label="${esc(tt('Niveau'))}">${Array.from({length:11},(_,l)=>`<button class="mlvb${l===cur?' on':''}" data-lv="${l}" ${l<=t?'':'aria-disabled="true" data-shut="1"'} aria-pressed="${l===cur}">${l<=t?l:'<img class="mlock" src="art/ui/lock-closed.webp" alt="" draggable="false">'}</button>`).join('')}</div>`}
-function miniLevelsWire(id,again){view().querySelectorAll('.mlvb[data-lv]').forEach(b=>b.onclick=()=>{if(b.dataset.shut){sfx('pop');miniSayWhy(miniWhy(id,+b.dataset.lv));track('mini_ferme',{g:id,v:+b.dataset.lv});return}miniPick[id]=+b.dataset.lv;sfx('tick');again()})}
+function miniLevelsWire(id,again){view().querySelectorAll('.mlvb[data-lv]').forEach(b=>b.onclick=()=>{if(b.dataset.shut){sfx('pop');miniSayWhy(miniWhy(id,+b.dataset.lv));gSpeak(+b.dataset.lv>miniCap(miniCat(id))?G_SAY.shutWins:G_SAY.shutPrev);track('mini_ferme',{g:id,v:+b.dataset.lv});return}miniPick[id]=+b.dataset.lv;sfx('tick');again()})}
 // JEU-96: the reason takes the place of the rule, in the bubble of the Gribouille already on the screen (one Gribouille
 // per screen, DA), for a few seconds; the rule comes back by itself, or at « Jouer ! »
 let miniWhyT=0;

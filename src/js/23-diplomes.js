@@ -71,9 +71,11 @@ function diplomasScreen(open){header(tt('Mes diplômes'),'#');const D=dipAll(),L
  // next diploma per subject (and language): the first class not won yet
  const next=[];shown().filter(c=>CLASS_RANGES[c]&&!catSoon(c)).forEach(cat=>catLangs(cat).forEach(lang=>{const x=L.find(y=>!y.grand&&y.cat===cat&&y.lang===lang&&!D[y.id]);if(x)next.push(x)}));
  view().innerHTML=`${have.length?`<div class="diplist">${have.map(x=>`<button class="dipmini" data-d="${esc(x.id)}" aria-label="${esc(x.grand?tt('Grand diplôme'):tt('Diplôme'))}">${diplomaCard(x.id,D[x.id])}</button>`).join('')}</div>`
-  :`<div class="dipnone"><img src="${GUIDE.img('point')}" alt="" draggable="false"><p>${tt("Pas encore de diplôme. Bats le grand boss d'une classe pour gagner ton premier !")}</p></div>`}
+  :`<div class="dipnone"><img src="${GUIDE.img('point')}" alt="" draggable="false"><p>${G_SAY.dipNone}</p></div>`}
   ${next.length?`<p class="sect">${tt('Les prochains diplômes')}</p><div class="dipnext">${next.map(x=>{const n=level(x.cat,x.lang||undefined),p=Math.max(0,Math.min(100,Math.round(100*n/x.L)));return `<button class="dipn" data-go="#${x.cat}/test${x.lang?'/'+x.lang:''}" style="--dc:var(--t-${x.cat})" aria-label="${esc(tt('Aller au test : {s}',{s:dipSubject(x.cat,x.lang)}))}"><span class="dipni">${ico(x.cat)||SECTIONS[x.cat][0]}</span><span><b>${esc(dipSubject(x.cat,x.lang))}</b><small>${tt('Diplôme du {classe} : bats le grand boss du niveau {L}',{classe:CLASS_NAME(x.k),L:x.L})}</small><span class="dipbar" aria-hidden="true"><i style="width:${p}%"></i></span></span><span class="dipnl">${n} / ${x.L}</span><span class="dipgo" aria-hidden="true">›</span></button>`}).join('')}</div>`:''}
   ${misVitrine()}`;
+ // SON-28: said when she comes (not over the tip of a first visit) and when he is touched
+ const dn=view().querySelector('.dipnone img');if(dn){dn.onclick=()=>{sfx('pop');gSpeak(G_SAY.dipNone)};setTimeout(()=>{if(dn.isConnected&&!$('ftip'))gSpeak(G_SAY.dipNone)},1200)}
  view().querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>go('#diplomes/'+encodeURIComponent(b.dataset.d)));
  // Glums 22/12: a « next diploma » box goes to that subject's Test (its language for Dictée and Lecture)
  view().querySelectorAll('.dipn[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}

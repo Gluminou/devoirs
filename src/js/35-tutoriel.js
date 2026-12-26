@@ -49,7 +49,8 @@ function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
   battleHit(); // the tutorial monster takes the blow either way: she cannot lose it
   const say=right?tt('Bravo !'):tt('Presque ! La bonne réponse est {a}.',{a:q.a});
   $('fb').innerHTML=`<div class="say ${right?'ok':'no'}">${esc(say)}</div>`;
-  setTimeout(()=>{i++;if(i<qs.length)draw();else end()},right?1300:2600)};
+  setTimeout(()=>gSpeak(right?G_SAY.bravo:G_SAY.almost),250); // SON-28
+  setTimeout(()=>{i++;if(i<qs.length)draw();else end()},right?1300:3000)};
  const end=()=>{if(unwire)unwire();store.set('devoirs.tuto',2);track('tuto',{e:'fini'});
   const t2=tutoEndSay();
   view().innerHTML=`<div class="fcard tutoend">${guideHTML(t2,'cheer')}<div class="frow"><button class="btn main big" id="tnext">🥚 ${tt('Choisir mon œuf')}</button></div></div>`;

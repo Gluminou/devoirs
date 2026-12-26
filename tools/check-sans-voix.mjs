@@ -35,7 +35,8 @@ const CONNUS = new Set(`02-sons-et-voix.js:text,lang,rate 02-sons-et-voix.js:tex
 20-espace-parents.js:tt('Bonjour 20-espace-parents.js:"Qu'est-ce 20-espace-parents.js:SAMPLE[sel.dataset.l] 20-espace-parents.js:SAMPLE[b.dataset.test]
 21-premier-lancement.js:text 21-premier-lancement.js:t 21-premier-lancement.js:t1 21-premier-lancement.js:hi 21-premier-lancement.js:g.dataset.say 21-premier-lancement.js:G_SAY.hand
 21-premier-lancement.js:G_SAY.child 21-premier-lancement.js:say 21-premier-lancement.js:t===G_SAY.pick?G_SAY.pick:G_SAY.tour 21-premier-lancement.js:say||text 21-premier-lancement.js:x.dataset.n
-23-diplomes.js:dipSay(grand,k)
+23-diplomes.js:dipSay(grand,k) 23-diplomes.js:G_SAY.dipNone 10-combats.js:easy?G_SAY.lostEasy:G_SAY.lost 24-mini-jeux.js:+b.dataset.lv>miniCap(miniCat(id))?G_SAY.shutWins:G_SAY.shutPrev 24-mini-jeux.js:rec?G_SAY.record:won?G_SAY.bravo:G_SAY.tried
+03-ecrans.js:good?G_SAY.bravo:G_SAY.worked 35-tutoriel.js:right?G_SAY.bravo:G_SAY.almost 41-appris.js:say 41-telephone-debout.js:G_SAY.turn
 24-mini-jeux.js:rule.say 24-mini-jeux.js:say 24-mini-jeux.js:c.x.w 24-mini-jeux.js:String(x.n) 24-mini-jeux.js:cap(N.n)
 34-catapulte.js:say 34-catapulte.js:list[wi].say
 27-minuteur.js:t

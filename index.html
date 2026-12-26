@@ -2680,6 +2680,8 @@ function endCard(ok,n,area,id,again,backTo,extra){
  view().innerHTML=`<div class="party">${good?`<div class="bigstar">${gp?gp('cheer'):'🎉'}</div><h2>${tt('Bravo !')}</h2>`:`<div class="bigstar">${gp?gp('wave'):'💪'}</div><h2>${tt('Bien travaillé !')}</h2>`}
   ${n<=20?starRow(ok,n):''}<div class="score">${ofN(ok,n)}</div>${missionLine()}
   <div class="row"><button class="btn main big ib" id="again"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M38 17A16 16 0 1 0 40 28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M41 6V19H28Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>${tt('Recommencer')}</button><button class="btn big ib" id="done"><img src="art/bord/lw/2714.webp" alt="">${tt('Terminer')}</button></div></div>${extra||''}`; // JEU-121: a star per right answer, a drawing on each button
+ // SON-28: Gribouille says it, unless something else already speaks (a tip, the monster waking up)
+ if(gp){const g=view().querySelector('.bigguide');setTimeout(()=>{if(g&&g.isConnected&&!document.querySelector('.reveal,#reveal,#ftip'))gSpeak(good?G_SAY.bravo:G_SAY.worked)},900)}
  $('again').onclick=again;$('done').onclick=()=>go(backTo);view().querySelectorAll('.party [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  view().querySelectorAll('.recap [data-n]').forEach(b=>b.onclick=()=>speak(b.dataset.n,b.dataset.l||'fr-FR',.7))}
 
@@ -4946,20 +4948,22 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
 // Backlog JEU-41/42 (Glums 22/12: « pas fun du tout et pas dans la DA », « une fois l'animation terminée il revient »):
 // a little stage like the fight's, her character waving, the monster big, teasing, then dashing off in a cloud of dust
 // and footprints, and it STAYS gone; its life bar drains to what is left (what she took, in the fight's own colours);
-// Gribouille cheers in his bubble (not read aloud: the sentence has no recorded clip). No emoji, no stars row.
+// Gribouille cheers in his bubble (read aloud since SON-28). No emoji, no stars row.
  const dmg=b&&b.max?Math.max(0,b.max-b.hp):0;
  view().innerHTML=`<div class="party end lose"><div class="lostage" aria-hidden="true"><div class="lome mascot m-wave">${avatarSVG('')}</div><div class="lomon"><div class="lomon-in">${monsterSVG(L,cat,lang)}</div></div>
     <svg class="lodust" viewBox="0 0 140 80"><circle cx="34" cy="52" r="22"/><circle cx="62" cy="40" r="28"/><circle cx="96" cy="50" r="24"/><circle cx="118" cy="60" r="16"/><circle cx="16" cy="64" r="12"/></svg>
     <i class="losp s1"></i><i class="losp s2"></i><i class="losp s3"></i><i class="lostep t1"></i><i class="lostep t2"></i><i class="lostep t3"></i></div>
    <h2 class="lotitle">${tt("Il s'est enfui !")}</h2>
    ${dmg?`<div class="lohp"><div class="hp"><i style="--to:${Math.round(100*b.hp/b.max)}%"></i><span>${hpBoxes(b.hits,hpDone(b))}</span></div></div>`:''}
-   <div class="loguide">${guideHTML(cd?napSay(cd.ex.length):easy?tt("On essaie avec un monstre plus facile. Celui-ci, tu l'auras plus tard !"):tt("Il reviendra au prochain combat : tu vas l'avoir !"),'cheer')}</div>${cd?cdList(cat,cd):''}
+   <div class="loguide">${guideHTML(cd?napSay(cd.ex.length):easy?G_SAY.lostEasy:G_SAY.lost,'cheer')}</div>${cd?cdList(cat,cd):''}
   ${easy?`<p class="next">${tt('Prochain monstre : niveau {L}, {name}',{L:level(cat,lang),name:esc(monsterName(level(cat,lang),cat,lang))})}</p>`:''}
   <div class="row">${cd?'':`<button class="btn main big" id="again">${easy?tt('Combattre le suivant'):tt('Réessayer')}</button>`}<button class="btn big" id="done">${tt('Terminer')}</button></div></div>${extra||''}`;
  fitBoxes(view());if($('again'))$('again').onclick=again;
  /* JEU-106 (Glums 26/12): a lost fight shows the scene, the boxes she lit and the exercise that wakes the monster, no more
     lines of text and numbers, and Gribouille says the nap sentence (already recorded in his voice) */
  if(cd)setTimeout(()=>{if(view().querySelector('.loguide'))gSpeak(napSay(cd.ex.length))},900);
+ else if(!first)setTimeout(()=>{if(view().querySelector('.loguide'))gSpeak(easy?G_SAY.lostEasy:G_SAY.lost)},900); // SON-28; the first time, the tip below speaks
+ guideWire(view());
  if(first&&!cd)setTimeout(()=>{guideTip(G_SAY.retry,'#again','cheer');firstTipRoom('#again')},1200); // PAR-34: with a nap there is no « Réessayer » button, Gribouille's box above already explains
  $('done').onclick=()=>go(backTo);view().querySelectorAll('.cdlist [data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
  view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,x.dataset.l||lang||'fr-FR',.7))}
@@ -7390,6 +7394,15 @@ const G_SAY={hi:tt("Pour préparer le jeu, j'ai besoin d'un grand. Va vite cherc
  // backlog PAR-10 (Glums' words, 2026-12-21): « Ton premier monstre : … » was not clear
  // PAR-41 (Glums 23/12): said once per subject, so never « ton premier monstre » (that one is Pépin, 35-tutoriel.js)
  trialEnd:tt('Bravo ! Tu as battu ce monstre. Et tu as gagné quelque chose !'),
+ // SON-28 (Glums 26/12, « Pour les bulles muettes on le fait »): every bubble of Gribouille speaks. A sentence written with a
+ // name or a number (petNew, learned, learnedAll, shut*) is said without it: each clip is recorded whole.
+ lost:tt("Il reviendra au prochain combat : tu vas l'avoir !"),lostEasy:tt("On essaie avec un monstre plus facile. Celui-ci, tu l'auras plus tard !"),
+ petNew:tt('Ton familier te suit partout, même dans tes combats. Touche-le quand tu veux pour le voir jouer !'),
+ learned:tt("Regarde ce que tu as appris avec ce monstre !"),learnedAll:tt('Contre ce monstre, tu as revu tout ce que tu savais déjà. Bravo !'),
+ shutWins:tt("Ce niveau est encore fermé. Gagne d'autres combats pour l'ouvrir !"),shutPrev:tt("Ce niveau est encore fermé. Réussis d'abord le niveau d'avant !"),
+ dipNone:tt("Pas encore de diplôme. Bats le grand boss d'une classe pour gagner ton premier !"),
+ turn:tt('Tourne ton téléphone !')+(UIL==='zh'?'':' ')+tt('Ton jeu reprend là où tu en étais.'),
+ bravo:tt('Bravo !'),worked:tt('Bien travaillé !'),tried:tt('Bien essayé !'),record:tt('Nouveau record !'),almost:tt('Presque ! Regarde la bonne réponse.'),
  wear:tt('Va le mettre dans ta garde-robe !'),fight:tt('On attaque le monstre suivant ?'),
  // JEU-108 (Glums 26/12): « Combat » for the child, the school word « Test » stays in the Espace parents
  orthographe:tt("Touche Combat et choisis une langue pour affronter le monstre !"),
@@ -7823,9 +7836,11 @@ function diplomasScreen(open){header(tt('Mes diplômes'),'#');const D=dipAll(),L
  // next diploma per subject (and language): the first class not won yet
  const next=[];shown().filter(c=>CLASS_RANGES[c]&&!catSoon(c)).forEach(cat=>catLangs(cat).forEach(lang=>{const x=L.find(y=>!y.grand&&y.cat===cat&&y.lang===lang&&!D[y.id]);if(x)next.push(x)}));
  view().innerHTML=`${have.length?`<div class="diplist">${have.map(x=>`<button class="dipmini" data-d="${esc(x.id)}" aria-label="${esc(x.grand?tt('Grand diplôme'):tt('Diplôme'))}">${diplomaCard(x.id,D[x.id])}</button>`).join('')}</div>`
-  :`<div class="dipnone"><img src="${GUIDE.img('point')}" alt="" draggable="false"><p>${tt("Pas encore de diplôme. Bats le grand boss d'une classe pour gagner ton premier !")}</p></div>`}
+  :`<div class="dipnone"><img src="${GUIDE.img('point')}" alt="" draggable="false"><p>${G_SAY.dipNone}</p></div>`}
   ${next.length?`<p class="sect">${tt('Les prochains diplômes')}</p><div class="dipnext">${next.map(x=>{const n=level(x.cat,x.lang||undefined),p=Math.max(0,Math.min(100,Math.round(100*n/x.L)));return `<button class="dipn" data-go="#${x.cat}/test${x.lang?'/'+x.lang:''}" style="--dc:var(--t-${x.cat})" aria-label="${esc(tt('Aller au test : {s}',{s:dipSubject(x.cat,x.lang)}))}"><span class="dipni">${ico(x.cat)||SECTIONS[x.cat][0]}</span><span><b>${esc(dipSubject(x.cat,x.lang))}</b><small>${tt('Diplôme du {classe} : bats le grand boss du niveau {L}',{classe:CLASS_NAME(x.k),L:x.L})}</small><span class="dipbar" aria-hidden="true"><i style="width:${p}%"></i></span></span><span class="dipnl">${n} / ${x.L}</span><span class="dipgo" aria-hidden="true">›</span></button>`}).join('')}</div>`:''}
   ${misVitrine()}`;
+ // SON-28: said when she comes (not over the tip of a first visit) and when he is touched
+ const dn=view().querySelector('.dipnone img');if(dn){dn.onclick=()=>{sfx('pop');gSpeak(G_SAY.dipNone)};setTimeout(()=>{if(dn.isConnected&&!$('ftip'))gSpeak(G_SAY.dipNone)},1200)}
  view().querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>go('#diplomes/'+encodeURIComponent(b.dataset.d)));
  // Glums 22/12: a « next diploma » box goes to that subject's Test (its language for Dictée and Lecture)
  view().querySelectorAll('.dipn[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
@@ -7905,7 +7920,7 @@ function miniEnd(id,score,again,line,won){const best=miniBest(id),rec=score>best
  view().innerHTML=`<div class="party end win"><div class="bigstar"><img class="bigguide" src="${GUIDE.img(rec||won?'cheer':'wave')}" alt=""></div><h2 class="endtitle">${rec?tt('Nouveau record !'):won?tt('Bravo !'):tt('Bien essayé !')}</h2>
   <div class="score">${esc(line)}</div>${lvMsg}${!rec&&best?`<p class="next">${tt('Ton record : {n}',{n:best})}</p>`:''}
   <div class="row">${main}<button class="btn big" id="mback">${tt('Mes mini-jeux')}</button></div></div>`;
- if(rec)setTimeout(endParty,300);$('mgo').onclick=()=>{miniPick[id]=lv;again()};$('mback').onclick=()=>go('#minijeux');
+ if(rec)setTimeout(endParty,300);setTimeout(()=>{if($('mgo')&&view().querySelector('.bigguide'))gSpeak(rec?G_SAY.record:won?G_SAY.bravo:G_SAY.tried)},700);$('mgo').onclick=()=>{miniPick[id]=lv;again()};$('mback').onclick=()=>go('#minijeux');
  if($('mnext'))$('mnext').onclick=()=>{miniPick[id]=lv+1;again()};if($('mfight'))$('mfight').onclick=()=>go('#'+cat)}
 // a clock bar for the game, and the time up
 // JEU-78: the game waits for « Jouer ! » (as the catapult does): Gribouille reads the rule, nothing moves, the clock has
@@ -8000,7 +8015,7 @@ function miniNextAt(cat){const L=ladderOf(cat),w=wins(cat);for(let v=w;v<L.lengt
 // the row of levels on a game's screen: the ones she may play, the next ones locked
 function miniLevels(id){const t=miniTop(id),cur=miniLv(id);
  return `<div class="mlv" role="group" aria-label="${esc(tt('Niveau'))}">${Array.from({length:11},(_,l)=>`<button class="mlvb${l===cur?' on':''}" data-lv="${l}" ${l<=t?'':'aria-disabled="true" data-shut="1"'} aria-pressed="${l===cur}">${l<=t?l:'<img class="mlock" src="art/ui/lock-closed.webp" alt="" draggable="false">'}</button>`).join('')}</div>`}
-function miniLevelsWire(id,again){view().querySelectorAll('.mlvb[data-lv]').forEach(b=>b.onclick=()=>{if(b.dataset.shut){sfx('pop');miniSayWhy(miniWhy(id,+b.dataset.lv));track('mini_ferme',{g:id,v:+b.dataset.lv});return}miniPick[id]=+b.dataset.lv;sfx('tick');again()})}
+function miniLevelsWire(id,again){view().querySelectorAll('.mlvb[data-lv]').forEach(b=>b.onclick=()=>{if(b.dataset.shut){sfx('pop');miniSayWhy(miniWhy(id,+b.dataset.lv));gSpeak(+b.dataset.lv>miniCap(miniCat(id))?G_SAY.shutWins:G_SAY.shutPrev);track('mini_ferme',{g:id,v:+b.dataset.lv});return}miniPick[id]=+b.dataset.lv;sfx('tick');again()})}
 // JEU-96: the reason takes the place of the rule, in the bubble of the Gribouille already on the screen (one Gribouille
 // per screen, DA), for a few seconds; the rule comes back by itself, or at « Jouer ! »
 let miniWhyT=0;
@@ -8390,7 +8405,8 @@ function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
   battleHit(); // the tutorial monster takes the blow either way: she cannot lose it
   const say=right?tt('Bravo !'):tt('Presque ! La bonne réponse est {a}.',{a:q.a});
   $('fb').innerHTML=`<div class="say ${right?'ok':'no'}">${esc(say)}</div>`;
-  setTimeout(()=>{i++;if(i<qs.length)draw();else end()},right?1300:2600)};
+  setTimeout(()=>gSpeak(right?G_SAY.bravo:G_SAY.almost),250); // SON-28
+  setTimeout(()=>{i++;if(i<qs.length)draw();else end()},right?1300:3000)};
  const end=()=>{if(unwire)unwire();store.set('devoirs.tuto',2);track('tuto',{e:'fini'});
   const t2=tutoEndSay();
   view().innerHTML=`<div class="fcard tutoend">${guideHTML(t2,'cheer')}<div class="frow"><button class="btn main big" id="tnext">🥚 ${tt('Choisir mon œuf')}</button></div></div>`;
@@ -8762,8 +8778,7 @@ function petEclot(el,cat,i,col,motif){const cv=el.querySelector('canvas.eclot'),
    against it: « Avec Pluchon, tu as appris : les dizaines. » It gives the collection a meaning. What a monster taught =
    what its level brings new (its Test asks more of it): the maths exercises that open there, the Lecture sound of the
    level, the geography theme (and its new places), the themes that start there, else one question of that level with
-   its answer. No voice yet: Gribouille's clips need
-   a priced test and Glums' OK first, so the bubble is only written (no device voice either). */
+   its answer. Since SON-28 Gribouille says a sentence without the name nor the thing learned (they are written). */
 function learnedAt(cat,lang,L){try{
  const join=a=>[...new Set(a.filter(Boolean))].slice(0,2).join(UIL==='zh'?'、':UIL==='en'?' and ':' et ');
  if(cat==='maths')return join(exList().filter(e=>firstLevel(e.type)===L).map(e=>e.title));
@@ -8783,22 +8798,22 @@ function learnedFact(cat,lang,L){try{if(!QCM_CATS.includes(cat))return '';
  return t+' '+a.charAt(0).toUpperCase()+a.slice(1)+(/[.!?。！？]$/.test(a)?'':UIL==='zh'?'。':'.')}catch(e){}return ''}
 function learnedText(cat,lang,L){const name=monsterName(L,cat,lang),what=learnedAt(cat,lang,L);if(what)return tt('Avec {name}, tu as appris : {what}.',{name,what});
  const fact=learnedFact(cat,lang,L);return fact?tt('{name} t’a appris ça : {fact}',{name,fact}):tt('Contre {name}, tu as revu tout ce que tu savais déjà. Bravo !',{name})}
-// the bubble of Gribouille, written only, near the bottom of the screen; one at a time, gone with the page (also JEU-93); only on screens without a Gribouille of their own (DA: one per screen)
-function gribNote(text,link){const old=$('ftip');if(old)old.remove();const tip=document.createElement('div');tip.className='ftip gnote';tip.id='ftip';
- tip.innerHTML=guideHTML(text,'cheer')+(link?`<div class="row gnlink"><button class="btn main" data-go="${esc(link.go)}">${esc(link.label)}</button></div>`:'')+`<button class="ftipx" aria-label="${tt('Fermer')}">✕</button>`;document.body.appendChild(tip);
+// the bubble of Gribouille, near the bottom of the screen; one at a time, gone with the page (also JEU-93); only on screens without a Gribouille of their own (DA: one per screen)
+function gribNote(text,link,say){const old=$('ftip');if(old)old.remove();const tip=document.createElement('div');tip.className='ftip gnote';tip.id='ftip';
+ tip.innerHTML=guideHTML(text,'cheer',say)+(link?`<div class="row gnlink"><button class="btn main" data-go="${esc(link.go)}">${esc(link.label)}</button></div>`:'')+`<button class="ftipx" aria-label="${tt('Fermer')}">✕</button>`;document.body.appendChild(tip);guideWire(tip);if(say)gSpeak(say);
  const off=()=>{tip.remove();window.removeEventListener('hashchange',off)};tip.querySelector('.ftipx').onclick=off;window.addEventListener('hashchange',off);
  const b=tip.querySelector('.gnlink [data-go]');if(b)b.onclick=()=>{off();go(b.dataset.go)}}
 /* JEU-93 (25/12): a familiar just won, touched for the first time, gets one sentence of Gribouille on what it does, and a
    button to its page. What it really does today: it follows her everywhere, into her fights too, and plays when
-   touched (it has no power in the fight: giving it one would be a game design choice). Written only, as above. */
+   touched (it has no power in the fight: giving it one would be a game design choice). Said without its name (SON-28). */
 function petNewMark(cat,i){const k=cat+':'+i,l=store.get('devoirs-local.petnew',null)||[];if(!l.includes(k))store.set('devoirs-local.petnew',[...l,k].slice(-6))}
 function petNewTake(cat,i){const k=cat+':'+i,l=store.get('devoirs-local.petnew',null)||[];if(!l.includes(k))return false;store.set('devoirs-local.petnew',l.filter(x=>x!==k));return true}
 function petNewSay(cat,i){const P=cat==='bonus'?PET_BONUS[i]:(PETS[cat]||[])[i];if(!P||!$)return;const n=P.short||P.name;
- gribNote(tt('{n} te suit partout, même dans tes combats contre les monstres. Touche-le quand tu veux pour le voir jouer !',{n}),{label:tt('Voir {n}',{n}),go:'#familiers'})}
+ gribNote(tt('{n} te suit partout, même dans tes combats contre les monstres. Touche-le quand tu veux pour le voir jouer !',{n}),{label:tt('Voir {n}',{n}),go:'#familiers'},G_SAY.petNew)}
 // bestiaryScreen: every beaten monster of the page answers a touch
 function learnedWire(cat){view().querySelectorAll('.mgrid .ms.got[data-l]').forEach(m=>{m.setAttribute('role','button');m.tabIndex=0;
  const open=()=>{const L=+m.dataset.l,lang=m.dataset.lang||undefined;sfx('pop');m.classList.remove('mtap');void m.offsetWidth;m.classList.add('mtap');
-  gribNote(learnedText(cat,lang,L));track('bestiaire_appris',{c:cat,l:lang||'',n:L})};
+  gribNote(learnedText(cat,lang,L),null,learnedAt(cat,lang,L)||learnedFact(cat,lang,L)?G_SAY.learned:G_SAY.learnedAll);track('bestiaire_appris',{c:cat,l:lang||'',n:L})};
  m.onclick=open;m.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}}})}
 /* CON-105 (25/12, « Un chat », puis « deux chats »): before choosing the sentence that is well written, in an exercise
    (never in a fight), she touches what changed from one group of words to the other: the new word (un → deux) and the
@@ -9054,7 +9069,7 @@ setInterval(()=>{if(document.visibilityState!=='visible'||!seanceMin())return;if
    mini-games wait meanwhile (miniClock, the catapult), through phoneTurned().
    PHONE_FLAT is written twice, here and in styles.css (.turnme): change both. Its min-width keeps an Android phone held
    upright out of it when its keyboard is open (the page is then wider than high); no iPad is under 500 px high.
-   Not spoken: no recorded voice for this sentence, the moving drawing says it to a child who does not read yet.
+   Gribouille says it when the phone is turned (SON-28), the moving drawing shows it.
    tools/check-telephone.mjs (CI) checks which screens show it. */
 const PHONE_FLAT='(orientation:landscape) and (max-height:500px) and (min-width:560px) and (pointer:coarse)';
 function phoneTurned(){return matchMedia(PHONE_FLAT).matches}
@@ -9071,8 +9086,9 @@ function turnPhone(){const o='#2A2340';return `<svg class="tphone" viewBox="-6 -
   <g stroke="${o}" stroke-width="2"><rect x="54" y="89" width="17" height="11" rx="4" fill="#2B5CC8"/><rect x="75" y="89" width="17" height="11" rx="4" fill="#C93A35"/><rect x="54" y="104" width="17" height="11" rx="4" fill="#2F9E62"/><rect x="75" y="104" width="17" height="11" rx="4" fill="#F5C542"/></g>
   <path d="M46.5 50 V35 Q47 27 53 24.5" fill="none" stroke="#C4B5FD" stroke-width="2.5" stroke-linecap="round"/></g></svg>`}
 {const el=document.createElement('div');el.className='turnme';el.id='turnme';el.setAttribute('role','status');
- el.innerHTML=`<div class="guide"><img class="gimg" src="${GUIDE.img('point')}" alt="" loading="lazy" draggable="false"><div class="gbub"><b>${tt('Tourne ton téléphone !').replace(' !','\u00a0!')}</b><small>${tt('Ton jeu reprend là où tu en étais.')}</small></div></div>${turnPhone()}`;
- document.body.appendChild(el)}
+ el.innerHTML=`<div class="guide" data-say="${esc(G_SAY.turn)}"><img class="gimg" src="${GUIDE.img('point')}" alt="" loading="lazy" draggable="false"><div class="gbub"><b>${tt('Tourne ton téléphone !').replace(' !','\u00a0!')}</b><small>${tt('Ton jeu reprend là où tu en étais.')}</small></div></div>${turnPhone()}`;
+ document.body.appendChild(el);guideWire(el);
+ matchMedia(PHONE_FLAT).addEventListener('change',e=>{if(e.matches)gSpeak(G_SAY.turn);else hush()})}
 /* ---------- CON-99: the trip around the world (geography, optional) ----------
    Glums (25/12, from ChatGPT's suggestions): the cities and the flags become a walk. Four stops among the nine big
    cities of the world map (four different continents when it can): she touches the continent of the city (a wrong one

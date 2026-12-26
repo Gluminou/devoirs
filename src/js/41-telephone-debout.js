@@ -6,7 +6,7 @@
    mini-games wait meanwhile (miniClock, the catapult), through phoneTurned().
    PHONE_FLAT is written twice, here and in styles.css (.turnme): change both. Its min-width keeps an Android phone held
    upright out of it when its keyboard is open (the page is then wider than high); no iPad is under 500 px high.
-   Not spoken: no recorded voice for this sentence, the moving drawing says it to a child who does not read yet.
+   Gribouille says it when the phone is turned (SON-28), the moving drawing shows it.
    tools/check-telephone.mjs (CI) checks which screens show it. */
 const PHONE_FLAT='(orientation:landscape) and (max-height:500px) and (min-width:560px) and (pointer:coarse)';
 function phoneTurned(){return matchMedia(PHONE_FLAT).matches}
@@ -23,5 +23,6 @@ function turnPhone(){const o='#2A2340';return `<svg class="tphone" viewBox="-6 -
   <g stroke="${o}" stroke-width="2"><rect x="54" y="89" width="17" height="11" rx="4" fill="#2B5CC8"/><rect x="75" y="89" width="17" height="11" rx="4" fill="#C93A35"/><rect x="54" y="104" width="17" height="11" rx="4" fill="#2F9E62"/><rect x="75" y="104" width="17" height="11" rx="4" fill="#F5C542"/></g>
   <path d="M46.5 50 V35 Q47 27 53 24.5" fill="none" stroke="#C4B5FD" stroke-width="2.5" stroke-linecap="round"/></g></svg>`}
 {const el=document.createElement('div');el.className='turnme';el.id='turnme';el.setAttribute('role','status');
- el.innerHTML=`<div class="guide"><img class="gimg" src="${GUIDE.img('point')}" alt="" loading="lazy" draggable="false"><div class="gbub"><b>${tt('Tourne ton téléphone !').replace(' !','\u00a0!')}</b><small>${tt('Ton jeu reprend là où tu en étais.')}</small></div></div>${turnPhone()}`;
- document.body.appendChild(el)}
+ el.innerHTML=`<div class="guide" data-say="${esc(G_SAY.turn)}"><img class="gimg" src="${GUIDE.img('point')}" alt="" loading="lazy" draggable="false"><div class="gbub"><b>${tt('Tourne ton téléphone !').replace(' !','\u00a0!')}</b><small>${tt('Ton jeu reprend là où tu en étais.')}</small></div></div>${turnPhone()}`;
+ document.body.appendChild(el);guideWire(el);
+ matchMedia(PHONE_FLAT).addEventListener('change',e=>{if(e.matches)gSpeak(G_SAY.turn);else hush()})}
