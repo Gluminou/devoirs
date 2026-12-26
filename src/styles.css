@@ -1845,3 +1845,9 @@ html.cataon{overflow:hidden}
  body.battle .frames:has(.frame:nth-child(4)) .frame{grid-template-columns:repeat(5,28px);gap:2px;padding:4px}
  body.battle .frames:has(.frame:nth-child(4)) .frame span{height:28px;font-size:22px;border-radius:6px}
 }
+/* JEU-125 (Glums 26/12): wherever there are four answers, two rows of two, in two columns of the same width */
+.lpics:has(>.lpic:nth-child(4):last-child){grid-template-columns:repeat(2,1fr);width:min(520px,100%)}
+@media (min-width:700px){
+ .lsopts:has(>.lsopt:nth-child(4):last-child){grid-template-columns:1fr 1fr}
+}
+@media (min-width:700px) and (orientation:portrait){.choices.pics.c4:has(>button:nth-child(4):last-child){--pc:2!important;max-width:440px}} /* sideways they stay in one row, else the last two are under the screen */
