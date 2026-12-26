@@ -1459,6 +1459,11 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fixc .bg img{max-height:90px}
 .fixc .wh{font-size:20px;font-weight:600;line-height:1.35;max-width:44ch}
 .fixc .btn{margin-top:8px}
+/* SON-24: Réécouter and Suivant side by side, on a phone too */
+.fixrow{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:8px}
+.fixrow .btn{margin-top:0}
+.fixrow .btn[hidden]{display:none}
+@media(max-width:600px){.fixrow{gap:8px}.fixrow .btn{padding-left:14px;padding-right:14px;font-size:18px;white-space:nowrap}}
 .fixf.written.no{text-decoration:none;color:var(--ink);border-color:var(--line)}
 /* JEU-58: in maths her wrong number stays red, as in mock-up A (dictée keeps only its wrong letters red) */
 .fixf.answer.no{border-color:var(--line)}
