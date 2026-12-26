@@ -1950,8 +1950,11 @@ function runMend(pk,run,qs,k){if(!run||!qs)return qs;const bad=q=>!q||(pk.no||[]
  const todo=qs.map((q,j)=>(!q||j>=run.i&&bad(q))?j:-1).filter(j=>j>=0);if(!todo.length)return qs;
  const have=new Set(qs.filter(Boolean).map(q=>q.k)),pool=testQs(pk,k,N_TEST*2).filter(q=>!have.has(q.k)&&!bad(q));
  todo.forEach(j=>{const n=pool.shift();if(!n)return;qs[j]=n;run.qs[j]=n.spec});runSave(run);return qs.every(Boolean)?qs:null}
-function testPage(lang){const pk=PACKS[lang];if(!pk)return go('#lecture/test');P1(lang);css();
- header(tt('Lecture : test'),'#lecture/test');const L=level('lecture',lang),last=lastOf(pk),k=Math.min(L,last);
+// TEC-44 (P0, 26/12): with one language, #lecture/test opens this page again at once (testList), so the back arrow
+// went nowhere and the child was stuck: back to the subject's page then
+function testBack(){return langs().length<2?'#lecture':'#lecture/test'}
+function testPage(lang){const pk=PACKS[lang];if(!pk)return go(testBack());P1(lang);css();
+ header(tt('Lecture : test'),testBack());const L=level('lecture',lang),last=lastOf(pk),k=Math.min(L,last);
  const start=run=>{const qs=run?runMend(pk,run,runQs(run,sp=>makeQ(pk,sp),true),k):null;if(run&&!qs){runClear('lecture',lang);return testPage(lang)}
   let fresh=qs?null:testQs(pk,k,N_TEST);if(fresh&&typeof softCut==='function'){fresh=softCut(fresh);if(battle&&battle.soft)battleFit(fresh.length)} // PAR-31: first 3 Tests shorter
   play(pk,qs||fresh,k,{test:1,run:qs?run:null})};

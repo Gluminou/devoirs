@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.152.0",
+    "date": "2026-12-26",
+    "notes": [
+      "SON-24, SON-25, JEU-101 (retour aux trois dessins), JEU-103, JEU-104, JEU-105, PAR-64 à PAR-71, PAR-42, PAR-49, TEC-35, ART-24, CON-138, TEC-44 (P0 retour Lecture)"
+    ]
+  },
+  {
     "version": "4.151.0",
     "date": "2026-12-26",
     "notes": [
