@@ -130,7 +130,7 @@ function ftueChild(el,met){const n=childName();if(met)return make(); // PAR-22: 
  guideWire(el);setTimeout(()=>gSpeak(G_SAY.child),G_IN);
  $('fgo').onclick=()=>{sfx('pop');track('ftue_etape',{etape:'perso'});make()};
  function make(){let a=avatar();
-  const row=(k,title,sw)=>`<p class="sect">${title}</p><div class="chips">${AV_OPT[k].map(([v,l])=>`<button class="chip${sw?' sw':''}" data-k="${k}" data-v="${v}" aria-pressed="${a[k]===v}" ${sw?`style="--c:${v}" aria-label="${l||tt('couleur')}"`:''}>${sw?'':esc(l)}</button>`).join('')}</div>`;
+  const row=(k,title,sw)=>avRow(a,k,title,sw); // ART-26: hairstyles as small heads
   const say=G_SAY.make;let drawn=0;
   const draw=()=>{el.innerHTML=`<div class="fcard fmake${drawn++?' fnow':''}"><div class="fmtop">${guideHTML(say,'point')}
    <div class="fme mascot m-idle">${avatarSVG('',0,a,{noPet:true})}</div>

@@ -30,7 +30,7 @@ function persoScreen(){header(heroName()||tt('Mon personnage'),'#');let a=avatar
  leave=()=>{clearTimeout(persoLater);if(newLook()&&NL.cool)NL.cool()}; // JEU-36: the drawings painted ahead stop when she leaves
  const save=()=>{store.set('devoirs.avatar',a);companionCat=undefined;companion('')};
  const cats=pickCats;
- const row=(k,title,swatch)=>`<p class="sect">${title}</p><div class="chips">${AV_OPT[k].map(([v,l])=>`<button class="chip${swatch?' sw':''}" data-k="${k}" data-v="${v}" aria-pressed="${a[k]===v}" ${swatch?`style="--c:${v}" aria-label="${l||tt('couleur')}"`:''}>${swatch?'':esc(l)}</button>`).join('')}</div>`;
+ const row=(k,title,swatch)=>avRow(a,k,title,swatch);
  const draw=()=>{const made=!!store.get('devoirs.avatar',null);
   view().innerHTML=`<div class="cathero"><div class="mascot m-idle" id="bigme">${avatarSVG('',0,a)}</div>${made?'':`<p class="catline">${tt("Crée ton personnage : c'est toi qui combats les monstres !")}</p>`}</div>
    <div class="nameline"><input id="pname" maxlength="24" value="${esc(heroName())}" placeholder="${tt('Son nom')}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="${tt('Le nom de ton personnage')}"><small>${tt('Le nom de ton personnage')}</small></div>
@@ -44,6 +44,7 @@ function persoScreen(){header(heroName()||tt('Mon personnage'),'#');let a=avatar
    view().querySelectorAll(`[data-k="${k}"]`).forEach(c=>c.setAttribute('aria-pressed',String(a[k]===c.dataset.v)));
    $('bigme').innerHTML=avatarSVG('',0,a);mascot('happy');clearTimeout(persoLater);
    persoLater=setTimeout(()=>{if(!$('bigme'))return;
+    if(k!=='hair')view().querySelectorAll('.hairc').forEach(c=>c.querySelector('.hhead').outerHTML=avPic(a,c.dataset.k,c.dataset.v)); // the small pictures take her new colours
     if(newLook())avatarSVG('',0,a,{warm:1})},450)});
   view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   // the other hairstyles are painted ahead, in the background, so the first tap on one is quick (new look)
@@ -166,3 +167,15 @@ function avatarTry(cat,r,opt){const sl=r.kind==='item'?slotOf(cat,r.j):r.kind,id
  return avatarSVG('',0,null,Object.assign({outfit:o},opt||{}))}
 function wearJoy(el){if(!el)return;el.innerHTML=avatarSVG('');el.classList.remove('wearjoy');void el.offsetWidth;el.classList.add('wearjoy');sfx('good');mascot('happy')}
 function wearNow(slot,id){const o={};Object.entries(myOutfit()).forEach(([k,x])=>o[k]=outfitId(x));o[slot]=id;store.set('devoirs.outfit',o);companionCat=undefined;companion('');sfx('pop');track('habit_mis',{i:id})}
+
+/* ART-26 (Glums 26/12): a child who cannot read yet chooses the hairstyle by sight: each hairstyle is a small head drawn
+   with her own character (her skin, hair colour, boy or girl), its name kept small underneath (one word per button, Glums:
+   « on ne comprend plus ce qu'il faut faire » with icons alone). The faces of joy and sadness are hidden in the heads.
+   Used by Mon personnage (17) and the character made at the first launch (21). */
+// JEU-123: girl and boy as a small whole character too, each with a usual hairstyle and outfit, in her own colours
+function avPic(a,k,v){const see=(o,box)=>avatarSVG('',0,Object.assign({},a,o),{noPet:true,outfit:{}}).replace(/viewBox="[^"]*"/,`viewBox="${box}"`);
+ if(k==='hair')return `<span class="hhead" aria-hidden="true">${see({hair:v},'16 14 88 88')}</span>`;
+ if(k==='genre')return `<span class="hhead body" aria-hidden="true">${see(v==='m'?{genre:v,hair:'brosse',body:'short'}:{genre:v,hair:'long',body:'robe'},'-14 0 152 156')}</span>`;
+ return ''}
+function avRow(a,k,title,sw){const pics=k==='hair'||k==='genre';
+ return `<p class="sect">${title}</p><div class="chips${pics?' hairs':''}">${AV_OPT[k].map(([v,l])=>`<button class="chip${sw?' sw':''}${pics?' hairc':''}" data-k="${k}" data-v="${v}" aria-pressed="${a[k]===v}" ${sw?`style="--c:${v}" aria-label="${l||tt('couleur')}"`:''}>${sw?'':pics?`${avPic(a,k,v)}<small>${esc(l)}</small>`:esc(l)}</button>`).join('')}</div>`}
