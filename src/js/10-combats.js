@@ -114,20 +114,20 @@ function testIntro(cat,lang,L,start,extra,resume){arenaStop();battle=null;if(pla
  if(cat==='lecture'&&readFirst(lang))return trialScreen(trialSay(cat,lang),()=>{arenaStart(cat,L,lang);testGo(cat,lang,L);start()}); // PAR-72
  const boss=bossClass(cat,lang,L); // 4.105 (JEU-04): the last monster of a class is its grand boss, same Test, bigger entrance
  view().innerHTML=`<div class="intro${boss?' bossin':''}">${boss?`<p class="bossban">👑 ${tt('Le grand boss du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="duel${boss&&bossRoom(cat,L)?' room':''}"${boss?bossRoom(cat,L):''}><div class="mascot m-wave">${avatarSVG('')}</div><span class="vs">VS</span><div class="monster idle${boss?' boss':''}" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
-  <h2>${tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat,lang))})}</h2>${boss?`<p class="heard">📜 ${tt('Bats-le pour gagner ton diplôme du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="hp introhp"><span>${hpBoxes(softAhead()?Math.min(hitsToWin(L),SOFT_HITS):hitsToWin(L),0)}</span></div>${nextGift(cat,lang)}${L>=levelsOf(cat,lang)?`<p class="heard">🏆 ${tt('Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.')}</p>`:capped(cat,lang)?`<p class="heard">🔁 ${tt('Révision du {classe} : ce monstre pose les questions que tu as déjà apprises, et il débloque toujours une récompense.',{classe:CLASS_NAME(gradeNow())})}</p>`:''}${extra||''}
+  <h2>${tt('Niveau {L} : {name}',{L:L+1,name:esc(monsterName(L,cat,lang))})}</h2>${boss?`<p class="heard">📜 ${tt('Bats-le pour gagner ton diplôme du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="hp introhp"><span>${hpBoxes(softAhead()?Math.min(hitsToWin(L),SOFT_HITS):hitsToWin(L),0)}</span></div>${nextGift(cat,lang)}${L>=levelsOf(cat,lang)?`<p class="heard">🏆 ${tt('Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.')}</p>`:capped(cat,lang)?`<p class="heard">🔁 ${tt('Révision du {classe} : ce monstre pose les questions que tu as déjà apprises, et il débloque toujours une récompense.',{classe:CLASS_NAME(gradeNow())})}</p>`:''}${extra||''}
   <div class="row"><button class="btn main big" id="fight">⚔️ ${tt('Combattre !')}</button></div></div>`;
  if(boss){sfx('bigfanfare');setTimeout(()=>{if($('fight'))gSpeak(bossSay(boss))},700)}
  $('fight').onclick=()=>{arenaStart(cat,L,lang);testGo(cat,lang,L);start()}}
 // JEU-84 (from the ChatGPT test): the Test page says what kind of present a victory brings, never which one (the surprise
-// stays). The same count as the end of the fight: Orthographe gives one per new level whatever the language.
-function nextGift(cat,lang){const b=wins(cat),a=cat==='orthographe'?Math.max(b,winsAt(cat,lang)+1):b+1;if(a<=b)return '';const r=rewardOf(cat,a);if(!r)return '';
+// stays). The same row as the end of the fight; nothing for a monster she has already beaten (JEU-148).
+function nextGift(cat,lang){const v=rowNext(cat,lang),r=v?rewardOf(cat,v):null;if(!r)return '';
  const K={item:tt('un accessoire'),shoes:tt('des chaussures'),robe:shortsOn()?tt('un ensemble'):tt('une robe'),pet:tt('un familier'),grow:tt('ton familier grandit'),
   theme:tt('un thème'),mini:r.j?tt('de nouveaux niveaux de mini-jeu'):tt('un mini-jeu'),decor:tt('un décor'),sticker:tt('un sticker'),fx:tt('un effet de combat')}[r.kind];
  return K?`<p class="nextgift">${ico('chest')}<span>${tt('À gagner : {what}',{what:K})}</span></p>`:''}
 // JEU-60: the Test page once every monster of her class is beaten in that subject (or language): Gribouille congratulates
 // her and sends her to the exercises and the game; no fight, no present. One sentence, the same everywhere, for its voice.
 function classEndSay(){return tt('Bravo ! Tu as battu tous les monstres de ta classe ici. Les prochains arriveront plus tard. En attendant, entraîne-toi avec les exercices et ton mini-jeu !')}
-function classEnd(cat,lang){const t=classEndSay(),m=MINI[cat]&&miniHave(cat)?MINI[cat]:null,n=level(cat,lang);
+function classEnd(cat,lang){const t=classEndSay(),m=MINI[cat]&&miniHave(cat)?MINI[cat]:null,n=gotN(cat,lang);
  view().innerHTML=`<div class="fcard classend"><h2>🎓 ${tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())})}${lang&&LANGS[lang]?' '+LANGS[lang].flag:''}</h2>
   <p>${pl(n,tt('{n} monstre battu',{n}),tt('{n} monstres battus',{n}))}</p>${guideHTML(t,'cheer')}
   <div class="row"><button class="btn main big" id="cex">🏋️ ${tt('Exercice')}</button>${m?`<button class="btn big" id="cmini">${miniArt(cat)} ${esc(m.name())}</button>`:''}</div></div>`;
@@ -136,14 +136,14 @@ function classEnd(cat,lang){const t=classEndSay(),m=MINI[cat]&&miniHave(cat)?MIN
 // The Test page while a fight is unfinished: only "resume", with the monster's life where she left it.
 function runIntro(cat,lang,L,run,resume,extra){const n=monsterName(L,cat,lang),left=run.qs.length-run.i;
  const bs=bossClass(cat,lang,L),rm=bs?bossRoom(cat,L):'',gone=hpDone(run)*2>=run.hits;view().innerHTML=`<div class="intro"><div class="duel${rm?' room':''}"${rm}><div class="mascot m-wave">${avatarSVG('')}</div><span class="vs">VS</span><div class="monster idle${bs?' boss'+(gone?' bare':''):''}" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
-  <h2>${tt('Niveau {L} : {name}',{L,name:esc(n)})}</h2><p>${(k=>k>1?tt("Ton combat n'est pas fini ! Encore {k} bonnes réponses pour battre {name}.",{k,name:esc(n)}):tt("Ton combat n'est pas fini ! Encore 1 bonne réponse pour battre {name}.",{name:esc(n)}))(Math.max(0,(run.hits||0)-hpDone(run)))} ${(v=>pl(run.i,0,1)?(left>0?tt('Tu as répondu à {i} questions sur {n}, il en reste {left}.',v):tt('Tu as répondu à {i} questions sur {n}.',v)):(left>0?tt('Tu as répondu à {i} question sur {n}, il en reste {left}.',v):tt('Tu as répondu à {i} question sur {n}.',v)))({i:run.i,n:run.qs.length,left})}</p>
+  <h2>${tt('Niveau {L} : {name}',{L:L+1,name:esc(n)})}</h2><p>${(k=>k>1?tt("Ton combat n'est pas fini ! Encore {k} bonnes réponses pour battre {name}.",{k,name:esc(n)}):tt("Ton combat n'est pas fini ! Encore 1 bonne réponse pour battre {name}.",{name:esc(n)}))(Math.max(0,(run.hits||0)-hpDone(run)))} ${(v=>pl(run.i,0,1)?(left>0?tt('Tu as répondu à {i} questions sur {n}, il en reste {left}.',v):tt('Tu as répondu à {i} questions sur {n}.',v)):(left>0?tt('Tu as répondu à {i} question sur {n}, il en reste {left}.',v):tt('Tu as répondu à {i} question sur {n}.',v)))({i:run.i,n:run.qs.length,left})}</p>
   <div class="hp runhp"><i style="width:${Math.round(100*run.hp/run.max)}%"></i><span>${hpBoxes(run.hits,hpDone(run))}</span></div>${extra||''}
   <div class="row"><button class="btn main big" id="fight">⚔️ ${tt('Reprendre le combat')}</button></div></div>`;
  setTimeout(()=>{if($('fight'))gSpeak(tt("Ton combat n'est pas fini. On le reprend !"))},300);
  $('fight').onclick=()=>{const r=runGet(cat,lang);if(!r)return route();if(r.i>0)r.p=(r.p||0)+1;runSave(r);arenaStart(cat,L,lang);track('test_reprise',{c:cat,l:lang,n:L,p:r.p,run:runId(r)});resume(r)}}
 function arenaHTML(cat,L,lang){const hits=hitsToWin(L),dmg=5+5*L;battle={cat,L,lang,hits,dmg,max:hits*dmg,hp:hits*dmg,dead:false};
  // the monster's name and life bar across the top, centred; below, her and the monster face to face
- const room=bossClass(cat,lang,L)?bossRoom(cat,L):'';return `<div class="arena${room?' bossar':''}" id="arena"${room}><div class="atop"><div class="fname">${tt('Niveau {L} · {name}',{L,name:esc(monsterName(L,cat,lang))})}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${hpBoxes(hits,0)}</span></div></div>
+ const room=bossClass(cat,lang,L)?bossRoom(cat,L):'';return `<div class="arena${room?' bossar':''}" id="arena"${room}><div class="atop"><div class="fname">${tt('Niveau {L} · {name}',{L:L+1,name:esc(monsterName(L,cat,lang))})}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${hpBoxes(hits,0)}</span></div></div>
   <div class="afield"><div class="me mascot m-idle">${avatarSVG('')}</div><div class="foe"><div class="monster idle${bossClass(cat,lang,L)?' boss':''}" id="mon" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div></div><div class="shot" id="shot"></div></div>`}
 function battleHit(){if(battle&&battle.trial)battle.trial.log.push(1);if(!battle||battle.dead)return;battle.hp=Math.max(0,battle.hp-battle.dmg);const m=$('mon'),s=$('shot');if(!m)return;
  const fx=fxCur(),meEl=document.querySelector('.arena .me'); // JEU-53: her battle effect, else the classic star
@@ -210,12 +210,15 @@ function potSVG(c){const o='stroke="#2B1E3F" stroke-width="3" stroke-linejoin="r
 // Backlog TEC-37 (25/12): a present counts as seen when she opens it, not when it is won. Before, the victory wrote it
 // seen at once, so an app shut between the victory and her touch lost the opening for good (tools/check-coupure.mjs).
 // seenBefore: right after victory v, everything before v is seen (as before), v too when it has nothing to open.
-function seenBefore(c,v,none){const k='devoirs.seen.'+c,s=store.get(k,null);if(none){store.set(k,v);return}if(s==null||+s<v-1)store.set(k,v-1)}
-function seenOpened(c,v){const k='devoirs.seen.'+c,s=store.get(k,null);if(s!=null&&+s===v-1)store.set(k,v)}
+// JEU-148: v is the row of the monster. One under the highest she has seen (a first fight done again, a skipped monster)
+// waits in devoirs.show, a list of [subject, row], until she opens it.
+const showList=()=>(store.get('devoirs.show',null)||[]).filter(Array.isArray);
+function seenBefore(c,v,none){const k='devoirs.seen.'+c,s=store.get(k,null);if(s!=null&&+s>=v){if(!none)store.set('devoirs.show',[...showList(),[c,v]]);return}if(none){store.set(k,v);return}if(s==null||+s<v-1)store.set(k,v-1)}
+function seenOpened(c,v){const k='devoirs.seen.'+c,s=store.get(k,null),q=showList(),n=q.filter(x=>x[0]!==c||x[1]!==v);if(n.length<q.length){store.set('devoirs.show',n);return}if(s!=null&&+s===v-1)store.set(k,v)}
 function pendingReveals(){if(battle||$('reveal'))return;
- const q=store.get('devoirs.show',null)||[];if(q.length){const [c,v]=q[0];store.set('devoirs.show',q.slice(1));if(CATS[c]&&rewardOf(c,v)){window._afterReveal=pendingReveals;gearReveal(c,v);return}return pendingReveals()}
- for(const c of Object.keys(CATS).filter(hasGear)){const w=wins(c),s=+store.get('devoirs.seen.'+c,w);
-  if(w>s){if(rewardOf(c,s+1)){window._afterReveal=pendingReveals;gearReveal(c,s+1);return}store.set('devoirs.seen.'+c,s+1)}}
+ const q=showList();if(q.length){const [c,v]=q[0];if(CATS[c]&&rewardOf(c,v)){window._afterReveal=pendingReveals;gearReveal(c,v);return}store.set('devoirs.show',q.slice(1));return pendingReveals()}
+ for(const c of Object.keys(CATS).filter(hasGear)){const W=rowsWon(c),s=+store.get('devoirs.seen.'+c,W[W.length-1]||0);
+  for(const v of W.filter(r=>r>s)){if(rewardOf(c,v)){store.set('devoirs.seen.'+c,v-1);window._afterReveal=pendingReveals;gearReveal(c,v);return}store.set('devoirs.seen.'+c,v)}}
  if(orthDue())return orthReveal(pendingReveals); // CON-157
  if(bonusGrowMaybe())return;missionChest()} // JEU-54: the chest of the day's mission comes after the rewards of her victories
 // R0: a reward that is not in the ladder (PAR-26: the familiar of the first egg, its growth), drawn the same way
@@ -296,8 +299,8 @@ function endParty(){const old=$('endconf');if(old)old.remove();const c=document.
  document.body.appendChild(c);setTimeout(()=>c.remove(),4500);window.addEventListener('hashchange',()=>c.remove(),{once:true})}
 // CON-147 (ChatGPT's 3rd test): the first fight of a subject can start a child too high. As long as she has won nothing
 // since that start, each lost Test starts her lower, by a third of the way to the beginning of her class (3 levels at
-// least): an easier monster at once, no nap. No present is taken back (winsAt counts from place.L, lowered with the
-// level) and the monster she already had stays in her bestiary (place.b). dn = how many times it went down.
+// least): an easier monster at once, no nap. No present is taken back: the monster she already had stays in her
+// bestiary, with its row (place.b). dn = how many times it went down.
 function stepDown(cat,lang){const k=placeKey(cat,lang),p=store.get(k,null),L=level(cat,lang);if(!p||p.L!==L)return false;
  let R=CLASS_RANGES[cat];if(R&&!Array.isArray(R))R=R[lang]||R[Object.keys(R)[0]];const r=(R||[]).find(x=>x[0]===gradeNow());if(!r||L<=r[1])return false;
  const to=Math.max(r[1],L-Math.max(3,Math.ceil((L-r[1])/3)));
@@ -308,10 +311,10 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
  // and Gribouille cheers her on; won, he sends her to wear her present, as after a trial fight.
  const first=ftuePicking();if(win||!first)ftueFirstFightDone(!win);
  if(b)runClear(cat,lang); // the Test is over: the next one is a new one
- const shut=win&&orthLocked(),before=wins(cat),bonWas=lgBonusLevel();if(win)store.set(lvlKey(cat,lang),L+1);const opened=orthWon(cat,lang,shut);const easy=!win&&!!b&&stepDown(cat,lang),cd=!win&&b&&!easy?cdStart(b):null;if(cd&&first)ftueFirstFightDone(true); /* JEU-107 (Glums 26/12): lost with a nap (PAR-34) there is no « Réessayer », so the first launch ends here too: her subject page shows the sleeping monster and its exercise, not « Prête pour ton premier monstre ? » */const after=wins(cat);if(after>before)earlyMini(cat,after);let rw=after>before?rewardOf(cat,after):null;
- const bon=win?lgBonusWin(cat,bonWas):0,only=bon&&!rw&&after<=before;let rwCat=cat,rwV=after;if(only){rwCat='dictee';rwV=bon;rw=rewardOf(rwCat,rwV)}if(bon)seenBefore('dictee',bon,!rewardOf('dictee',bon));
- const allWon=win&&after>before&&!rw&&!first; // CON-03: a victory after the last unlock of the subject
- if(after>before)seenBefore(cat,after,!(rw&&rwCat===cat)); // the last victory whose unlock she has seen (TEC-37: once she opened it)
+ const shut=win&&orthLocked(),had=rowsWon(cat),bonWas=lgBonusLevel();if(win){if(rowNext(cat,lang))rowWin(cat,rowNext(cat,lang));store.set(lvlKey(cat,lang),L+1)}const opened=orthWon(cat,lang,shut);const easy=!win&&!!b&&stepDown(cat,lang),cd=!win&&b&&!easy?cdStart(b):null;if(cd&&first)ftueFirstFightDone(true); /* JEU-107 (Glums 26/12): lost with a nap (PAR-34) there is no « Réessayer », so the first launch ends here too: her subject page shows the sleeping monster and its exercise, not « Prête pour ton premier monstre ? » */const row=rowsWon(cat).find(r=>!had.includes(r))||0; /* JEU-148: the row of the monster just beaten, 0 when she had already beaten it */let rw=row?rewardOf(cat,row):null;
+ const bon=win?lgBonusWin(cat,bonWas):0,only=bon&&!rw&&!row;let rwCat=cat,rwV=row;if(only){rwCat='dictee';rwV=bon;rw=rewardOf(rwCat,rwV)}if(bon)seenBefore('dictee',bon,!rewardOf('dictee',bon));
+ const allWon=win&&row&&!rw&&!first; // CON-03: a victory after the last unlock of the subject
+ if(row)seenBefore(cat,row,!(rw&&rwCat===cat)); // the last victory whose unlock she has seen (TEC-37: once she opened it)
  const dips=win&&b?diplomaWin(cat,lang,L):[]; // 4.105 (JEU-04): the grand boss of a class gives its diploma, after the unlock
  testDone(cat,ok,n,lang,L,win,pauses,bon);track('test_fin',{c:cat,l:lang,n:L,r:win?'gagne':'fui',ok,q:n,p:pauses,z:!!cd,run:b&&b.run?runId(b.run):''});sfx(win?'victory':'flee');mascot(win?'party':'wave');
  const fin=win&&L+1>stopTop(cat,lang); // JEU-60: that was the last monster of her class here
@@ -332,7 +335,7 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
    <h2 class="lotitle">${tt("Il s'est enfui !")}</h2>
    ${dmg?`<div class="lohp"><div class="hp"><i style="--to:${Math.round(100*b.hp/b.max)}%"></i><span>${hpBoxes(b.hits,hpDone(b))}</span></div></div>`:''}
    <div class="loguide">${guideHTML(cd?napSay(cd.ex.length):easy?G_SAY.lostEasy:G_SAY.lost,'cheer')}</div>${cd?cdList(cat,cd):''}
-  ${easy?`<p class="next">${tt('Prochain monstre : niveau {L}, {name}',{L:level(cat,lang),name:esc(monsterName(level(cat,lang),cat,lang))})}</p>`:''}
+  ${easy?`<p class="next">${tt('Prochain monstre : niveau {L}, {name}',{L:level(cat,lang)+1,name:esc(monsterName(level(cat,lang),cat,lang))})}</p>`:''}
   <div class="row">${cd?'':`<button class="btn main big" id="again">${easy?tt('Combattre le suivant'):tt('Réessayer')}</button>`}<button class="btn big" id="done">${tt('Terminer')}</button></div></div>${extra||''}`;
  fitBoxes(view());if($('again'))$('again').onclick=again;
  /* JEU-106 (Glums 26/12): a lost fight shows the scene, the boxes she lit and the exercise that wakes the monster, no more

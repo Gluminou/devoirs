@@ -26,7 +26,7 @@ function orthLockPage(){const l=catLangs('lecture').slice().sort((a,b)=>level('l
   <div class="row"><button class="btn main big" id="olgo"><span class="ic">${SECTIONS.lecture[0]}</span> ${tt('Lecture')}</button></div></div>`;
  icoify(view());guideWire(view());setTimeout(()=>{if(view().querySelector('.orthlock'))gSpeak(G_SAY.orthLock)},600);$('olgo').onclick=()=>go('#lecture')}
 // the scene, after the present of the monster: the padlock opens, the subject shines. Shut before it, it comes back on home
-function orthReveal(after){if(!orthDue()||$('orthshow')){if(after)after();return}
+function orthReveal(after){if($('orthshow'))return;if(!orthDue()){if(after)after();return} // already on screen (home drawn twice): nothing more to do
  const el=document.createElement('div');el.className='reveal orthshow';el.id='orthshow';el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Nouvelle matière !'));
  el.innerHTML=`<div class="rays"></div><div class="flash"></div>
   <div class="olpic" style="background:var(${SECTIONS.orthographe[3]})"><span class="ic">${SECTIONS.orthographe[0]}</span><span class="olk shut">${lockSVG(false)}</span><span class="olk open">${lockSVG(true)}</span></div>

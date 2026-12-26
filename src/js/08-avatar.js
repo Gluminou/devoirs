@@ -1,26 +1,40 @@
 // victories of a category; in dictation each language has its own monsters and every one beaten counts for the rewards
-// A child placed by a trial fight (devoirs.place.<cat>[.<lang>] = {L}) starts at level L but with one victory, the trial:
-// the unlocks start from the first (Glums' choice). Chloé has no place key: wins = level, as before.
+// JEU-148 (Glums 26/12, « il est impératif de bien suivre ce tableau »): the monster n° N gives the row N of the Excel ladder,
+// wherever the child started. Row = level + 1 (« Niveau 1 » on screen is the first monster, row 1; row 0 is the familiar of
+// the first launch). A child placed by a first fight (devoirs.place.<cat>[.<lang>] = {L}) has beaten the monster just under
+// her start, so she has its row; placed at the very beginning, she has beaten none yet. Skipped rows stay to be won.
 const placeKey=(cat,lang)=>'devoirs.place.'+cat+(lang?'.'+lang:'');
-const winsAt=(cat,lang)=>{const L=level(cat,lang),p=store.get(placeKey(cat,lang),null);return p&&p.L!=null?Math.max(0,L-p.L+1+(p.w||0)):L}; // p.w: the victories before a first fight done again (PAR-40)
+// Before JEU-148 a victory was counted, not placed (a first fight was one victory, p.w those before a first fight done
+// again): only the migrations (apres-sync.js) still need that count.
+const winsCount=(cat,lang)=>{const L=level(cat,lang),p=store.get(placeKey(cat,lang),null);return p&&p.L!=null?Math.max(0,L-p.L+1+(p.w||0)):L};
+function winsBefore(cat){const all=[...new Set([...Object.keys(LANGS),...profLangs()])];
+ return cat==='dictee'&&orthFused()?lgBonusN():cat==='orthographe'?Math.max(winsCount(cat),...all.map(l=>winsCount(cat,l))):langCat(cat)||cat==='dictee'?all.reduce((t,l)=>t+winsCount(cat,l),0):winsCount(cat)}
 // JEU-75: the monsters really beaten in a subject (a language) go from gotFrom to level - 1. A child placed by the trial
 // skipped the ones before: the trial counts as the monster just under her start, the skipped ones stay in shadow.
-// wins() and level() do not change (rewards and parents' numbers read them).
 function gotFrom(cat,lang){const p=store.get(placeKey(cat,lang),null);return p&&p.L>0?p.dn?p.L:p.L-1:0} // CON-147: started lower (dn), the monster of her first fight is the one kept in place.b
 // PAR-40 (other thread): a redone first fight may lower the level; place.b keeps the monsters beaten before, as
 // intervals [first, after the last]. A monster counts as beaten in [gotFrom, level) or in one of those intervals.
 function gotMon(cat,lang,L){if(L>=gotFrom(cat,lang)&&L<level(cat,lang))return true;const p=store.get(placeKey(cat,lang),null);
  return !!(p&&Array.isArray(p.b)&&p.b.some(r=>Array.isArray(r)&&L>=r[0]&&L<r[1]))}
 function gotTop(cat,lang){const p=store.get(placeKey(cat,lang),null),b=p&&Array.isArray(p.b)?p.b:[];return Math.max(level(cat,lang),...b.map(r=>Array.isArray(r)?+r[1]||0:0))}
-function gotN(cat,lang){let n=0;for(let L=0,t=gotTop(cat,lang);L<t;L++)if(gotMon(cat,lang,L))n++;return n}
+// the levels of the monsters really beaten, in order: every screen counts these (JEU-139), and each one gives its row
+function gotLevels(cat,lang){const p=store.get(placeKey(cat,lang),null),S=new Set(),add=(a,z)=>{for(let L=a;L<z;L++)S.add(L)};
+ add(gotFrom(cat,lang),level(cat,lang));if(p&&Array.isArray(p.b))p.b.forEach(r=>{if(Array.isArray(r))add(+r[0]||0,+r[1]||0)});return [...S].sort((a,b)=>a-b)}
+const gotN=(cat,lang)=>gotLevels(cat,lang).length;
 // one monster of a strip or of the bestiary: beaten, skipped by the placement (shadow, no padlock), or still to beat
 function monCell(L,cat,lang,go){const v=level(cat,lang);return gotMon(cat,lang,L)?`<div class="ms got" data-l="${L}"${lang?` data-lang="${lang}"`:''}><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`
  :L<v?`<div class="ms skip"><span class="shadow">${monsterSVG(L,cat,lang)}</span><small>???</small></div>`:monsterBox(L,v,cat,lang,go)}
 // Every language she has played counts, even one the parents have unticked since: nothing won is ever taken back (4.63.1).
-// CON-73: Orthographe gives one present per level, whatever the language (the highest level); the bonus counts apart
-function wins(cat){const all=()=>[...new Set([...Object.keys(LANGS),...profLangs()])];if(cat==='orthographe')return Math.max(winsAt(cat),...all().map(l=>winsAt(cat,l)));
- if(cat==='dictee')return orthFused()?lgBonusN():all().reduce((t,l)=>t+winsAt(cat,l),0);
- if(langCat(cat)){const langs=[...new Set([...Object.keys(LANGS),...profLangs()])];return langs.reduce((t,l)=>t+winsAt(cat,l),0)}return winsAt(cat)}
+// CON-73: Orthographe gives one present per level, whatever the language; the bonus counts apart.
+// sumCat: the subjects where the monsters of every language add up, one row each (Lecture, and the bonus of the languages)
+const sumCat=cat=>cat==='lecture'||cat==='dictee';
+function rowsWon(cat){const all=[...new Set([...Object.keys(LANGS),...profLangs()])];
+ if(sumCat(cat))return Array.from({length:cat==='dictee'&&orthFused()?lgBonusN():all.reduce((t,l)=>t+gotN(cat,l),0)},(_,i)=>i+1);
+ return [...new Set((cat==='orthographe'?['',...all]:['']).flatMap(l=>gotLevels(cat,l||undefined)))].map(L=>L+1).sort((a,b)=>a-b)}
+const wins=cat=>rowsWon(cat).length;
+// the row of the present her next victory brings in a subject (in a language); 0: that monster is already beaten, no present
+function rowNext(cat,lang){if(sumCat(cat))return wins(cat)+1;const r=level(cat,lang)+1;return rowsWon(cat).includes(r)?0:r}
+const rowsNext=cat=>(cat==='orthographe'?catLangs(cat):['']).map(l=>rowNext(cat,l||undefined)).filter(Boolean);
 // The familiar, drawn around (0,0) = the middle of its feet; stage 1 baby, 2 grown up.
 function petBase(cat,stage){const S='stroke="#2A2340" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"';let d='';
  if(cat==='maths')d=`${stage>1?`<path d="M-8 -16 Q-30 -34 -26 -10 Q-18 -14 -8 -8 Z M8 -16 Q30 -34 26 -10 Q18 -14 8 -8 Z" fill="#A78BFA" ${S}/>`:`<path d="M-7 -13 Q-20 -24 -18 -8 Q-12 -10 -7 -7 Z M7 -13 Q20 -24 18 -8 Q12 -10 7 -7 Z" fill="#A78BFA" ${S}/>`}

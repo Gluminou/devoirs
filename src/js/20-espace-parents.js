@@ -130,9 +130,10 @@ function classSize(c,l){const t=stopTop(c,l||undefined);return t<Infinity?t+1:0}
 // o.pct: the share of the class done, at the end, in place of the last
 // level (PAR-86, Glums chose both: the level on the bar, the percentage at its end)
 const pctText=p=>UIL==='fr'?p+'\u00a0%':p+'%';
-const levelSaid=(n,all)=>tt('Niveau {n} sur {all}',{n,all});
-function barHTML(n,all,on,done,{pct}={}){const p=Math.round(Math.max(0,Math.min(1,done?1:all?n/(all+1):0))*100),said=done?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):on?levelSaid(n,all)+(pct?` (${pctText(p)})`:''):tt('Pas commencé');
- return `<span class="epb${on||done?'':' off'}" role="img" aria-label="${said}" title="${said}"><i style="width:${p}%"></i>${on&&!done?`<b style="left:${p}%">${n}</b>`:''}</span><span class="epn" aria-hidden="true">${done?'<span class="ic">🎓</span>':pct?pctText(p):all}</span>`}
+// L: the level of her next monster, from 0; said from 1, the row of the Excel and what the fight shows (JEU-148)
+const levelSaid=(L,all)=>tt('Niveau {n} sur {all}',{n:L+1,all});
+function barHTML(L,all,on,done,{pct}={}){const p=Math.round(Math.max(0,Math.min(1,done?1:all?L/all:0))*100),said=done?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):on?levelSaid(L,all)+(pct?` (${pctText(p)})`:''):tt('Pas commencé');
+ return `<span class="epb${on||done?'':' off'}" role="img" aria-label="${said}" title="${said}"><i style="width:${p}%"></i>${on&&!done?`<b style="left:${p}%">${L+1}</b>`:''}</span><span class="epn" aria-hidden="true">${done?'<span class="ic">🎓</span>':pct?pctText(p):all}</span>`}
 function started(c,l){return level(c,l||undefined)>0||!!store.get(placeKey(c,l),null)||!!lastTest(c,l)}
 // what waits: a sleeping monster or an unfinished fight, with its picture
 function waitCard(){const row=(L,x,said,end,at)=>`<div class="epx"${at||''}><span class="epm">${monsterSVG(L,x.cat,x.lang)}</span><span><b>${unitName(x.cat,x.lang)}</b><small>${said}</small></span>${end}</div>`,
@@ -144,7 +145,7 @@ function weekTab(){const b=bilan3(),f=firstRecap();
  return weekCard()+(b||f?`<section class="epc">${b}${f}</section>`:`<section class="epc"><p class="epnone">${tt('Pas encore joué cette semaine.')}</p></section>`)+waitCard()}
 function subjectsTab(){return `<section class="epc"><h2>🎓 ${tt('Progression dans le {classe}',{classe:CLASS_NAME(gradeNow())})}</h2><div class="epl">${parentCats().flatMap(c=>catLangs(c).map(l=>{
   const n=classSize(c,l),L=level(c,l||undefined),on=started(c,l);
-  return `<button class="eps${on?'':' epoff'}" data-go="#suivi/${c}${l?'/'+l:''}"><span class="ic">${CATS[c].icon}</span><b>${unitName(c,l)}</b>${barHTML(L,n-1,on,on&&n&&L>=n,{pct:true})}<span class="chev" aria-hidden="true">›</span></button>`})).join('')}</div></section>`}
+  return `<button class="eps${on?'':' epoff'}" data-go="#suivi/${c}${l?'/'+l:''}"><span class="ic">${CATS[c].icon}</span><b>${unitName(c,l)}</b>${barHTML(L,n,on,on&&n&&L>=n,{pct:true})}<span class="chev" aria-hidden="true">›</span></button>`})).join('')}</div></section>`}
 function settingsTab(){const nav=(ic,t,h)=>`<button class="epr" data-go="${h}"><span class="ic">${ic}</span><b>${t}</b><span class="chev" aria-hidden="true">›</span></button>`,
   sw=(ic,t,id,on)=>`<label class="epr"><span class="ic">${ic}</span><b>${t}</b><input type="checkbox" class="pswitch" id="${id}"${on?' checked':''}></label>`;
  return `${SBX?'':`<section class="epc"><h2>${tt("L'enfant")}</h2><div class="epl">${nav('👨‍👩‍👧',tt('Les enfants'),'#enfants')}${classSetting()}${nav('📚',tt('Choix des matières'),'#matieres')}${nav(UI_LANGS[UIL].flag,tt('Choix de la langue'),'#langue')}</div></section>`}
@@ -201,7 +202,7 @@ function progress(c,l){if(!CATS[c]||!isShown(c)||catSoon(c)){location.replace('#
  l=langCat(c)?(catLangs(c).includes(l)?l:catLangs(c)[0]):'';header(CATS[c].name+(l&&catLangs(c).length>1?' '+LANGS[l].flag:''),'#espace/matieres');
  const L=level(c,l||undefined),n=classSize(c,l),t=lastTest(c,l),K=skills(c,l).sort((a,b)=>(b[3]>0)-(a[3]>0)),P=priorities(c,l);
  const on=started(c,l),done=n&&L>=n;
- view().innerHTML=`<div class="ep adult"><section class="epc eph"><span class="ic">${CATS[c].icon}</span><p class="big">${done?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):on?levelSaid(L,n-1):tt('Pas commencé')}</p>${barHTML(L,n-1,on,done,{pct:true})}${startLevel(c,L,l)?epStat('🌱',tt('niveau de départ, à confirmer')):t?epStat('🗡️',tt('Dernier test : {ok}/{n}, {when}',{ok:t.ok,n:t.n,when:esc(whenText(t.d))})):''}</section>
+ view().innerHTML=`<div class="ep adult"><section class="epc eph"><span class="ic">${CATS[c].icon}</span><p class="big">${done?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):on?levelSaid(L,n):tt('Pas commencé')}</p>${barHTML(L,n,on,done,{pct:true})}${startLevel(c,L,l)?epStat('🌱',tt('niveau de départ, à confirmer')):t?epStat('🗡️',tt('Dernier test : {ok}/{n}, {when}',{ok:t.ok,n:t.n,when:esc(whenText(t.d))})):''}</section>
   ${on?prioCard(P):''}
   ${K.length?`<section class="epc"><h2>${tt('Compétences')}</h2><div class="epl">${K.map(k=>skillRow(k,P.low.some(x=>c==='maths'||k[2]==='💯'?x[0]===k[2]:x[1]===k[0]))).join('')}</div></section>`:''}
   ${started(c,l)?weekCard(c,l):''}${errorsCard(c,l)}

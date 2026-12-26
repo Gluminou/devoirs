@@ -35,19 +35,9 @@ const MINI_STAR=`<img class="mstar" src="art/lw/2b50.webp" alt="" draggable="fal
 // the guide over the rule, as in the first launch
 const miniGuide=say=>`<div class="minihead"><img class="mguide" src="${GUIDE.img('point')}" alt="" draggable="false"><p class="minirule">${esc(say)}</p></div>`;
 const miniBest=id=>+store.get('devoirs.mini.'+id+'.best',0)||0;
-// which games she has: the ladder step 'M0' won in that subject (12th victory, Glums' card)
-// JEU-57 (Glums 22/12, FTUE redesign for new customers): the first mini-game comes early, at the 4th victory counted
-// over all subjects, instead of the 12th victory of one subject. Only on a profile made by the first launch (never
-// Chloé's), only once, and only in a subject that has a game (otherwise it waits for the next victory in one that has).
-// The game of that subject moves to this victory: its ladder is pinned (devoirs.got.<cat>) to what she already won,
-// then M0; what came after moves one victory later, up to the 12th, where the game was. Nothing is lost or given twice.
-const EARLY_MINI=4;
-function earlyMini(cat,v){const f=store.get('devoirs.ftue',null);if(!f||!f.place||store.get('devoirs.minifirst',null)||!MINI[cat]||!isShown(cat))return false;
- if(MINI_CATS.some(c=>miniHave(c)))return false;
- const tot=Object.keys(CATS).reduce((a,c)=>a+wins(c),0);if(tot<EARLY_MINI)return false;
- const l=ladderOf(cat),m=l.indexOf('M0');if(m<0||m<=v-1)return false;
- store.set('devoirs.got.'+cat,[...l.slice(0,v-1),'M0']);store.set('devoirs.minifirst',cat);track('minijeu_tot',{c:cat,n:tot});return true}
-function miniHave(cat){return !!MINI[cat]&&hasGear(cat)&&ladderOf(cat).slice(0,wins(cat)).some(e=>e[0]==='M')}
+// which games she has: the ladder step 'M0' won in that subject (its 6th monster)
+// (JEU-57, a first mini-game at the 4th victory of any subject, is gone: only the Excel ladder decides, JEU-148)
+function miniHave(cat){return !!MINI[cat]&&hasGear(cat)&&gearState(cat).minis.length>0}
 // JEU-48 (Glums 22/12, his photo): a game's box on three lines, the name, the subject with its icon, the level and the record
 function miniScreen(which){const cats=Object.keys(MINI).filter(c=>isShown(c)||c==='dictee'&&(miniHave(c)||window._miniTry)); // CON-73: Mots mêlés stays to those who had won it
  if(which){const c=cats.find(k=>MINI[k].id===which);if(c&&(miniHave(c)||window._miniTry)){header(MINI[c].name(),'#minijeux');return MINI[c].play(c)}}
@@ -62,7 +52,7 @@ function miniEnd(id,score,again,line,won){const best=miniBest(id),rec=score>best
  // the fights of the game's subject, with a button that goes there; the last level, a bravo and the record to beat
  const now=miniTop(id),at=miniNextAt(cat),nextOk=won&&lv<10&&lv+1<=now,nextWait=won&&lv<10&&!nextOk,
   lvMsg=nextOk?`<p class="next mlvup">${now>was?tt('Niveau {n} débloqué !',{n:lv+1}):tt('Tu peux passer au niveau {n} !',{n:lv+1})}</p>`:
-  nextWait?`<p class="next">${at?tt('Le niveau {n} arrive à ta {v}e victoire en {c}. Gagne des combats pour le débloquer !',{n:lv+1,v:at,c:CATS[cat].name}):tt('Gagne des combats en {c} pour débloquer le niveau {n} !',{n:lv+1,c:CATS[cat].name})}</p>`:
+  nextWait?`<p class="next">${at?tt('Le niveau {n} arrive avec le monstre {v} en {c}. Gagne des combats pour le débloquer !',{n:lv+1,v:at,c:CATS[cat].name}):tt('Gagne des combats en {c} pour débloquer le niveau {n} !',{n:lv+1,c:CATS[cat].name})}</p>`:
   won&&lv>=10?`<p class="next mlvup">${tt('Tu as réussi le dernier niveau ! Rejoue pour battre ton record.')}</p>`:
   !won?`<p class="next">${tt('Pour ouvrir le niveau suivant : {g}',{g:MINI_GOAL[id].txt(lv)})}</p>`:'';
  if(now>was)miniPick[id]=now;
@@ -159,13 +149,13 @@ function miniMemory(cat){const lv=miniLv('memory'),NP=Math.max(4,lv+3),W=[...min
 // one below (devoirs.mini.<id>.open, synced; the next one is kept even above the cap, so a new tranche opens at once).
 // The level played is the highest she may play, unless she chose a lower one on the game screen (this visit only).
 const miniCat=id=>Object.keys(MINI).find(c=>MINI[c].id===id);
-function miniCap(cat){if(window._miniTry)return 10;const n=ladderOf(cat).slice(0,wins(cat)).filter(e=>e[0]==='M').length;return n?MINI_CAPS[Math.min(n,MINI_CAPS.length)-1]:0}
+function miniCap(cat){if(window._miniTry)return 10;const n=gearState(cat).minis.length;return n?MINI_CAPS[Math.min(n,MINI_CAPS.length)-1]:0}
 const miniOpen=id=>Math.min(10,Math.max(0,Math.floor(+store.get('devoirs.mini.'+id+'.open',0)||0)));
 const miniTop=id=>Math.min(miniOpen(id),miniCap(miniCat(id)));
 let miniPick={};
 function miniLv(id){const t=miniTop(id),p=miniPick[id];return p!=null&&p<=t?p:t}
-// the victory that brings the next tranche, to tell her (null when all are won)
-function miniNextAt(cat){const L=ladderOf(cat),w=wins(cat);for(let v=w;v<L.length;v++)if(L[v][0]==='M')return v+1;return null}
+// the monster that brings the next tranche, to tell her (null when all are won)
+function miniNextAt(cat){return nextAt(cat,'M')||null}
 // the row of levels on a game's screen: the ones she may play, the next ones locked
 function miniLevels(id){const t=miniTop(id),cur=miniLv(id);
  return `<div class="mlv" role="group" aria-label="${esc(tt('Niveau'))}">${Array.from({length:11},(_,l)=>`<button class="mlvb${l===cur?' on':''}" data-lv="${l}" ${l<=t?'':'aria-disabled="true" data-shut="1"'} aria-pressed="${l===cur}">${l<=t?l:'<img class="mlock" src="art/ui/lock-closed.webp" alt="" draggable="false">'}</button>`).join('')}</div>`}
@@ -179,8 +169,8 @@ function miniRuleBack(){const r=view().querySelector('.minirule.mwhy');if(r){r.t
 // JEU-96 (25/12): a closed level says why when touched: more victories in the subject (the ladder's tranches of
 // MINI_CAPS), or a round to win at the level before (and what that round asks), one level after the other
 function miniWhy(id,l){const cat=miniCat(id),open=miniOpen(id),G=MINI_GOAL[id];
- if(l>miniCap(cat)){const j=MINI_CAPS.findIndex(c=>c>=l),L=ladderOf(cat);let k=0,at=null;for(let v=0;v<L.length;v++)if(L[v][0]==='M'){if(k===j){at=v+1;break}k++}
-  const n=at?at-wins(cat):0,m=cat==='dictee'?'':CATS[cat].name;
+ if(l>miniCap(cat)){const j=MINI_CAPS.findIndex(c=>c>=l)-gearState(cat).minis.length,W=rowsWon(cat),r=Math.min(...rowsNext(cat),Infinity),at=ladderOf(cat).map((e,i)=>e[0]==='M'&&i+1>=r&&!W.includes(i+1)?i+1:0).filter(Boolean)[j]; // the tranches still to come, from her next monster on
+  const n=at?at-r+1:0,m=cat==='dictee'?'':CATS[cat].name;
   if(n>0&&m)return pl(n,tt('Ce niveau s’ouvre quand tu auras gagné encore {n} combat en {m}.',{n,m}),tt('Ce niveau s’ouvre quand tu auras gagné encore {n} combats en {m}.',{n,m}));
   return tt('Ce niveau s’ouvre avec d’autres victoires contre les monstres.')}
  if(l===open+1)return tt('Pour ouvrir ce niveau, réussis le niveau {p} : {goal}',{p:open,goal:G?G.txt(open):''});

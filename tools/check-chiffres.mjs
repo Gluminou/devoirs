@@ -62,13 +62,13 @@ const read = () => p.evaluate(async () => {
   await open('#espace/matieres'); const subjects = [...V.querySelectorAll('.eps')].map(r => [r.dataset.go, r.classList.contains('epoff') ? null : num(r.querySelector('.epb').getAttribute('aria-label')), num(r.querySelector('.epn').textContent)]);
   out.niveaux = {}; out.niveauxSuivi = {}; out.tests = {}; out.erreurs = {}; out.app = {}; out.parts = {}; out.partsJeu = {};
   for (const [h, n, part] of subjects) { const [c, l] = h.replace('#suivi/', '').split('/'), k = c + (l ? ':' + l : ''); out.niveaux[k] = n; await open(h);
-    const b = V.querySelector('.eph .epb b'); out.niveauxSuivi[k] = b ? num(b.textContent) : null; out.app[k] = n == null ? null : level(c, l || undefined);
+    const b = V.querySelector('.eph .epb b'); out.niveauxSuivi[k] = b ? num(b.textContent) : null; out.app[k] = n == null ? null : level(c, l || undefined) + 1; // JEU-148: said from 1
     out.parts[k] = part; out.partsJeu[k] = n == null ? 0 : Math.round(level(c, l || undefined) / classSize(c, l) * 100); // PAR-86
     out.tests[k] = (V.querySelector('.epw') ? said(V.querySelector('.epw')).test : 0) || 0; out.erreurs[k] = V.querySelectorAll('.epe').length; }
   out.oublies = Object.keys(MSTEPS).filter(t => !MCOMP.some(k => k.types.includes(t)));
   out.betes = {};
   for (const c of ['maths', 'geo', 'science', 'orthographe']) { bestiaryScreen(c); const got = V.querySelectorAll('.ms.got').length, said = num(V.querySelector('.pageline').textContent);
-    catHome(c); out.betes[c] = { bestiaire: got, titre: said, bande: V.querySelectorAll('.mstrip .ms.got').length, calcul: beaten(c) }; }
+    catHome(c); out.betes[c] = { bestiaire: got, titre: said, bande: V.querySelectorAll('.mstrip .ms.got').length, calcul: beaten(c), album: myStickers().filter(k => k.startsWith('m:' + c + ':')).length }; }
   out.cadeaux = Object.fromEntries(['maths', 'geo', 'science', 'orthographe'].map(c => [c, wins(c)])); return out;
 });
 const check = (when, S, F, PER) => {
@@ -82,12 +82,14 @@ const check = (when, S, F, PER) => {
   for (const [c, x] of Object.entries(S.betes)) if (new Set(Object.values(x)).size > 1) bad.push(`${when}, ${c} : ${JSON.stringify(x)} monstres battus selon l'écran`);
 };
 const A = await read(); check('premiers jours', A, FACTS, PER);
-// the defeat gives nothing, each victory one present more than the first fight's
-same('cadeaux', A.cadeaux, { maths: 1, geo: 3, science: 1, orthographe: 1 });
+// JEU-148: one present per monster really beaten, the one just under her start included; none for a start at the very beginning
+same('cadeaux', A.cadeaux, Object.fromEntries(Object.entries(A.betes).map(([c, x]) => [c, x.calcul])));
+same('cadeaux selon le départ', [A.cadeaux.geo, A.cadeaux.science], [3, 0]);
 // a first fight done again (PAR-40): the level falls, no present and no monster is taken back, nothing counts twice
 await first('geo', '', '1000000000', true);
 const B = await read(); check('premier combat refait', B, FACTS, PER);
-same('cadeaux après un premier combat refait', B.cadeaux, A.cadeaux);
+same('cadeaux après un premier combat refait', B.cadeaux, Object.fromEntries(Object.entries(B.betes).map(([c, x]) => [c, x.calcul])));
+for (const c in A.cadeaux) if (B.cadeaux[c] < A.cadeaux[c]) bad.push(`premier combat refait : un cadeau repris en ${c}`);
 if (B.betes.geo.bestiaire < A.betes.geo.bestiaire) bad.push(`premier combat refait : ${B.betes.geo.bestiaire} monstres battus au lieu de ${A.betes.geo.bestiaire} au moins`);
 if (!(B.niveaux.geo < A.niveaux.geo)) bad.push('premier combat refait : le niveau n\'a pas changé');
 // PAR-92: the share of a skill counts the monsters beaten, as the bar of its subject: 100 % everywhere once the class is
