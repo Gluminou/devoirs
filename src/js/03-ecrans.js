@@ -154,14 +154,15 @@ function endCard(ok,n,area,id,again,backTo,extra){
  // for the first launch, cheers (Bravo) or waves (Bien travaillé); the emoji stay for the old look
  const gp=newLook()&&typeof GUIDE!=='undefined'?p=>`<img class="bigguide" src="${GUIDE.img(p)}" alt="">`:null;
  const de=misEnd(); // JEU-129: this exercise finished a challenge of the day: the next one, or her stamp
+ const wake=window._cdWake;window._cdWake=null; // JEU-133: her last exercise for a sleeping monster, waking it is the first thing to do here
  view().innerHTML=`<div class="party">${good?`<div class="bigstar">${gp?gp('cheer'):'🎉'}</div><h2>${tt('Bravo !')}</h2>`:`<div class="bigstar">${gp?gp('wave'):'💪'}</div><h2>${tt('Bien travaillé !')}</h2>`}
-  ${n<=20?starRow(ok,n):''}<div class="score">${ofN(ok,n)}</div>${de?de.html:''}
-  <div class="row">${de?de.btns:`<button class="btn main big ib" id="again"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M38 17A16 16 0 1 0 40 28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M41 6V19H28Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>${tt('Recommencer')}</button><button class="btn big ib" id="done"><img src="art/bord/lw/2714.webp" alt="">${tt('Terminer')}</button>`}</div></div>${extra||''}`; // JEU-121: a star per right answer, a drawing on each button
+  ${n<=20?starRow(ok,n):''}<div class="score">${ofN(ok,n)}</div>${de?de.html:''}${wake?wakeBtn(wake):''}
+  <div class="row">${de?(wake?de.btns.replace('btn main','btn'):de.btns):`<button class="btn${wake?'':' main'} big ib" id="again"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M38 17A16 16 0 1 0 40 28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M41 6V19H28Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>${tt('Recommencer')}</button><button class="btn big ib" id="done"><img src="art/bord/lw/2714.webp" alt="">${tt('Terminer')}</button>`}</div></div>${extra||''}`; // JEU-121: a star per right answer, a drawing on each button
  // SON-28: Gribouille says it, unless something else already speaks (a tip, the monster waking up)
  if(gp&&!de){const g=view().querySelector('.bigguide');setTimeout(()=>{if(g&&g.isConnected&&!document.querySelector('.reveal,#reveal,#ftip'))gSpeak(good?G_SAY.bravo:G_SAY.worked)},900)}
  if($('again'))$('again').onclick=again;if($('done'))$('done').onclick=()=>go(de?'#':backTo);if(de)de.wire();view().querySelectorAll('.party [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  view().querySelectorAll('.recap [data-n]').forEach(b=>b.onclick=()=>speak(b.dataset.n,b.dataset.l||'fr-FR',.7));
- const wake=window._cdWake;window._cdWake=null;if(wake)wake()} // JEU-133: the monster she has just woken comes first
+ if(wake)wakeWire(wake)}
 
 /* ---------- 1. pronunciation flashcards ---------- */
 const canWrite=l=>!!KEYS[l]&&!isHan(l);

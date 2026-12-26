@@ -1123,7 +1123,9 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .pbtns.one{grid-template-columns:1fr}
 
 /* backlog JEU-14: a sleeping monster wakes up (wakeReveal) */
-.wakervl{animation:none} /* JEU-133: opaque from its first frame, the end page under it never shows */
+/* JEU-133: the button of the end page that wakes the monster, then opens its fight */
+.wakego{margin:4px 0}.wakego .wkpic{position:relative;width:104px;height:96px;flex:none}.wakego .monster,.wakego .monster svg,.wakego .monster .nlimg{width:100%;height:100%}
+.wakego .zzz{right:auto;left:2px;top:26px;color:#FDE68A}.wakego .zzz i:nth-child(1){font-size:14px}.wakego .zzz i:nth-child(2){font-size:18px}.wakego .zzz i:nth-child(3){font-size:22px}
 .wakervl .stage{display:flex;align-items:flex-end;justify-content:center}
 .wakervl .wkmon{position:relative;width:min(56vw,240px);height:min(50vw,210px)}.wakervl .wkmon .monster{width:100%;height:100%}
 .wakervl .zzz{right:4%;top:0;color:#FDE68A}.wakervl.awake .zzz{display:none}
