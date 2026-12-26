@@ -42,37 +42,6 @@ function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),made=!!stor
   ${(()=>{const M=Object.keys(MINI),h=M.filter(miniHave);/* JEU-10: the mini-games, next to the diplomas */
    return tile('#minijeux','--t-mini',h.slice(-3).map(c=>`<span class="stk dipk mini">${miniArt(c)}</span>`).join(''),tt('Mes mini-jeux'))})()}
   ${fxCats().length?fxTile(tile):'' /* JEU-67: Mes effets, once a shown subject has effects */}</div>`}
-/* ---------- Espace parents, on the home page ---------- */
-// Backlog PAR-12 (Glums 2026-12-21): « Réglages de la dictée », « Envoyer des devoirs », « Voix » and « Journal d'usage »
-// leave the Espace parents (their pages stay at their address); « Choix des matières », « Choix de la langue »,
-// « Restauration des sauvegardes ». (The « Admin » part left for its own page, opened from the footer: PAR-18, 26-admin.js.)
-// Backlog PAR-13: in the order a parent looks: this week at a glance, the level of each subject (a subject not started
-// yet is greyed), what waits for them (sleeping monsters, Tests left unfinished), the detailed follow-up, the settings.
-function parentsPanel(){const d0=new Date();d0.setDate(d0.getDate()-6);const from=dstr(d0),cats=Object.keys(CATS).filter(isShown);
- const T=store.get(TKEY,[]).filter(x=>x.d>=from&&cats.some(c=>isAct(x,c))),min=cats.reduce((a,c)=>a+minutesWeek(c),0),won=T.filter(x=>x.win).length,ns=starts().filter(x=>x.p.d>=from).length;
- const week=`<div class="pweek${ns?' four':''}"><span><b>${min}</b> ${tt('min')}</span>${ns?`<span><b>${ns}</b> ${pl(ns,tt('premier combat'),tt('premiers combats'))}</span>`:''}<span><b>${T.length}</b> ${pl(T.length,tt('test'),tt('tests'))}</span><span><b>${won}</b> ${pl(won,tt('victoire'),tt('victoires'))}</span></div>`;
- // PAR-16 (Glums 2026-12-21): « À surveiller » is laid out like the table above (same subject column, same icons),
- // one row per sleeping monster or unfinished Test, the details under it in small
- const subj=(c,l)=>`<b>${CATS[c].icon} ${l?`<span class="wl">${esc(CATS[c].name)} </span>${LANGS[l].flag} ${esc(LANGS[l].name)}<span class="wl">${l==='zh-CN'?' (zhōngwén)':''}</span>`:esc(CATS[c].name)}</b>`;
- const watch=[(()=>{const l=cdAll();return l.length?`<div class="cdpar"><p class="psub">😴 ${tt('Monstres en sieste (un test raté : les exercices les réveillent)')}</p>${l.map(x=>{const v={ok:x.c.ex.filter(e=>e.ok).length,n:x.c.ex.length};
-   return `<div class="prow pw">${subj(x.cat,x.lang)}<span class="pwd"><span>${esc(monsterName(x.c.L,x.cat,x.lang))}</span><small>${v.n>1?tt('{ok} / {n} exercices :',v):tt('{ok} / {n} exercice :',v)} ${x.c.ex.map(e=>esc(cdLabel(x.cat,e.id)[1])+(e.ok?' ✓':'')).join(', ')}</small></span><button class="btn" data-wake="${esc(cdKey(x.cat,x.lang))}">⏰ ${tt('Réveiller')}</button></div>`}).join('')}</div>`:''})(),
-  (()=>{const l=runAll();return l.length?`<div class="cdpar"><p class="psub">⚔️ ${tt('Tests quittés avant la fin (ils reprennent là où elle les a laissés)')}</p>${l.map(x=>{const r=x.r,left=(r.p||0)+1,v={i:r.i,n:r.qs.length,ok:r.ok};
-   return `<button class="prow pw" data-go="#suivi/${x.cat}${x.lang?'/'+x.lang:''}">${subj(x.cat,x.lang)}<span class="pwd"><span>${tt('niveau {L}',{L:r.L})} · ${pl(r.i,tt('{i} question sur {n}',v),tt('{i} questions sur {n}',v))}, ${r.ok>1?tt('{ok} justes',v):tt('{ok} juste',v)}</span><small>${tt('commencé {when}',{when:esc(whenText(r.d))})} · ${left>1?tt('quitté {k} fois',{k:left}):tt('quitté 1 fois')}</small></span><span></span></button>`}).join('')}</div>`:''})()].join('');
- return `<div class="pbtns one phand"><button class="btn" id="handback">👋 ${tt("Rendre l'appareil à l'enfant")}</button></div>${bilan3()}${typeof firstRecap==='function'?firstRecap():''}<p class="psec">${tt('Ces 7 derniers jours')}</p>${week}${weekDigest(cats,from,T)}
-  <div class="psech"><p class="psec">${tt('Niveau par matière')}</p>${(()=>{const by=store.get('devoirs-local.psort','lvl');return `<div class="psort">${['lvl','cat'].map(k=>`<button class="chip" data-psort="${k}" aria-pressed="${(by==='lvl')===(k==='lvl')}">${k==='lvl'?tt('Niveau le plus haut'):tt('Par matière')}</button>`).join('')}</div>`})()}</div>
-  ${(()=>{const by=store.get('devoirs-local.psort','lvl'),rows=Object.keys(CATS).filter(isShown).flatMap(c=>catLangs(c).map(l=>({c,l,L:level(c,l)})));
-   // Glums (20 Dec 2026): highest level first by default; « Par matière » gives back the order of the tiles
-   if(by==='lvl')rows.sort((a,b)=>b.L-a.L);
-   return `<div class="ptable"><div class="prow phead" aria-hidden="true"><span>${tt('Matière')}</span><span><span class="wl">${tt('Niveau')}</span><span class="ws">${tt('Niv.')}</span></span><span><span class="wl">${tt('Dernier test')}</span><span class="ws">${tt('Test')}</span></span><span><span class="wl">${tt('7 derniers jours')}</span><span class="ws">${tt('7 jours')}</span></span></div>${rows.map(({c,l,L})=>{const t=lastTest(c,l),m=minutesWeek(c,l),st=store.get(placeKey(c,l),null);
-   return `<button class="prow${t||m?'':' pnone'}" data-go="#suivi/${c}${l?'/'+l:''}">${subj(c,l)}<span>${L}<span class="wl"> · ${levelText(c,L,l)}</span></span><span>${t?`${t.ok}/${t.n} · <span class="wl">${whenText(t.d)}</span><span class="ws">${whenShort(t.d)}</span>`:st?`<small>${tt('premier combat')}</small>`:'–'}</span><span>${m} min</span></button>`}).join('')}</div>`})()}
-  ${watch?`<p class="psec">${tt('À surveiller')}</p>${watch}`:''}
-  <div class="pbtns one"><button class="btn main" data-go="#suivi">📊 ${tt('Suivi détaillé')}</button></div>
-  <p class="psec">${tt('Réglages')}</p>
-  <div class="pbtns">${SBX?'':`<button class="btn" data-go="#matieres">📚 ${tt('Choix des matières')}</button><button class="btn" data-go="#langue">🌍 ${tt('Choix de la langue')}</button><button class="btn" data-go="#sauvegardes">💾 ${tt('Restauration des sauvegardes')}</button><button class="btn" data-go="#enfants">👨‍👩‍👧 ${tt('Les enfants')}</button>${window.mmCompte?`<button class="btn" data-go="#compte">🔑 ${tt('Compte')}</button>`:''}`}</div>
-  <div class="pspeed"><label for="vspd">🔊 ${tt('Vitesse des voix')}</label><div class="pspr"><small>${tt('Plus lente')}</small><input type="range" id="vspd" min="0.7" max="1.3" step="0.1" value="${VSPD()}"><small>${tt('Plus rapide')}</small></div><button class="btn" id="vspdt">${tt('Écouter')}</button></div>
-  <label class="pspeed pchrono"><span>⏱ ${tt("Afficher le temps passé aujourd'hui")}<small>${tt("Un petit compteur sur tous les écrans, remis à zéro chaque jour. Il s'arrête quand personne ne touche l'écran.")}</small></span><input type="checkbox" class="pswitch" id="chronosw"${chronoOn()?' checked':''}></label>
-  ${missionSetting()}
-  ${classSetting()}${seanceSetting()}`}
 // « 3 sur 12 » on the home tiles
 const ofN=(n,m)=>tt('{n} sur {m}',{n,m});
 // singular or plural: French says « 0 test », English « 0 tests » (pl(n, singular, plural), both written with tt)
@@ -87,7 +56,7 @@ function actTiles(noTitle){const T=shown().map(k=>[k,...SECTIONS[k]]);return `${
    columns on the iPad; on a phone two pages of 4). Under the pages a small round yellow arrow that nudges, and dots.
    In landscape, her character on the left and the pages on the right. The page she was on is kept while the app is
    open (back from the wardrobe, she is still on her treasures). JEU-23 (Glums 2026-12-22): the game takes the whole
-   height of the screen, down to the sync line; Espace parents is a button on the title's line (parentsOpen). */
+   height of the screen, down to the sync line; Espace parents is a button on the title's line (parentsOpen); a page of its own since PAR-73. */
 const HARROW='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18 H26 V8 L44 24 L26 40 V30 H8 Z" fill="#fff" stroke="#2A2340" stroke-width="4" stroke-linejoin="round"/></svg>';
 let homePg=0;
 // the pages actually shown (2 on a large screen, 3 on a phone) and a way to slide to one of them, for the guided tour
@@ -121,9 +90,7 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  <div class="hhero"><button class="moihero" data-go="#perso" aria-label="${esc(nm||tt('Mon personnage'))}"><span class="mhav mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="0 10 160 150"').replace(/<\/svg>\s*$/,misWear()+'</svg>')}</span></button></div>
  <div class="hpanel"><div class="htabs"><button data-pg="0"><span class="ti">${ico('satchel')}</span>${tt('Mes activités')}</button><button data-pg="1"><span class="ti">${ico('chest')}</span>${tt('Mes trésors')}</button></div>
   <div class="htrack"><div class="hrail"><section class="hpage">${actTiles(true)}</section><section class="hpage hp2">${coll}</section><section class="hpage hp3">${coll}</section></div></div>
-  <div class="hnav"><button class="hgo l" aria-label="${tt('Page précédente')}">${HARROW}</button><div class="hdots"><span></span><span></span><span class="d3"></span></div><button class="hgo r" aria-label="${tt('Page suivante')}">${HARROW}</button></div></div></div>
- <details class="results adult" id="suivihome"${store.get(SUIVI_K(),false)&&pgateOk()?' open':' hidden'}><summary><h2>👨‍👩‍👧 ${tt('Espace parents')}</h2><span class="fold">▾</span></summary>
-  ${parentsPanel()}</div></details>`;
+  <div class="hnav"><button class="hgo l" aria-label="${tt('Page précédente')}">${HARROW}</button><div class="hdots"><span></span><span></span><span class="d3"></span></div><button class="hgo r" aria-label="${tt('Page suivante')}">${HARROW}</button></div></div></div>`;
  // JEU-35 (Glums 2026-12-22, « les icônes s'affichent avec un délai »): coming back to the same home, the page built
  // last time is put back as it was, with its pictures already drawn and its buttons already wired. Rebuilding it made
  // new picture elements that the iPad draws a moment later, and cost a few hundred milliseconds of script.
@@ -135,19 +102,8 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
   v.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{sfx('pop');homeTo(+b.dataset.pg)});
   v.querySelector('.hgo.r').onclick=()=>{sfx('pop');homeTo(homePg+1)};v.querySelector('.hgo.l').onclick=()=>{sfx('pop');homeTo(homePg-1)};
   homeTo(Math.min(homePg,homePages().length-1),true)}
- view().querySelectorAll('[data-wake]').forEach(b=>b.onclick=()=>{store.set(b.dataset.wake,null);home()});
- view().querySelectorAll('[data-psort]').forEach(b=>b.onclick=()=>{store.set('devoirs-local.psort',b.dataset.psort);home()});
- {const c=$('chronosw');if(c)c.onchange=()=>{store.set(CHRONO_K,c.checked);chronoDraw()}} // PAR-17
- {const c=$('defisw');if(c)c.onchange=()=>store.set('devoirs.missionoff',!c.checked)} // JEU-54
- seanceWire();classWire(); // PAR-05, CON-74
  famWire(); // PAR-02
- {const r=$('vspd'),say=()=>speak(tt('Bonjour ! Voici la vitesse de la voix.'),UI_VOICE,.9);if(r){r.onchange=()=>{store.set(VSPD_K,Math.round(+r.value*10)/10);say()};$('vspdt').onclick=say}} // SON-07
- {const b=$('handback');if(b)b.onclick=handBack} // PAR-48
- bilanWire(); // PAR-45
  {const b=$('hfini');if(b)b.onclick=()=>{sfx('pop');firstEnd(true)}} // PAR-44
- const d=$('suivihome');
- // PAR-04: an adult opens it (it reopens by itself only within the 15 minutes of an answered gate)
- if(d)d.addEventListener('toggle',()=>{store.set(SUIVI_K(),d.open);if(!d.open){d.hidden=true;scrollTo({top:0,behavior:'smooth'})}});
  homeTail()}
 let HOMEKEEP={};
 // what home() does each time, the page being new or kept: the Parents button of the title line, the first launch,

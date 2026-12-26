@@ -151,3 +151,24 @@ Short sounds in `fx/`, combined by `FX_SND` (src/js/30-effets-de-combat.js) so e
 | `fx/xylo.mp3` | [Note 3.wav](https://freesound.org/people/connersaw8/sounds/125279/) by connersaw8 |
 | `fx/zap7.mp3` | [Zap_C_07](https://freesound.org/people/cabled_mess/sounds/350915/) by cabled_mess |
 | `fx/zap9.mp3` | [Zap_C_09](https://freesound.org/people/cabled_mess/sounds/350916/) by cabled_mess |
+
+## Animated familiars (2026-12-26, JEU-102)
+
+In `neuf/`, on top of the files above. When each sound plays, its volume and its pitch are in `familiers.js` (`SON`, `SON_OEUF`, `NIVEAU`).
+
+| File | Plays for | Source |
+|---|---|---|
+| `neuf/atchoum.mp3` | Picot, Bzz | [sneeze 2.mp3](https://freesound.org/s/411548/) |
+| `neuf/coquille1.mp3` | hatching | [egg crack11.wav](https://freesound.org/s/244721/) |
+| `neuf/coquille2.mp3` | hatching | [egg crack4.wav](https://freesound.org/s/244735/) |
+| `neuf/couic.mp3` | Lulu | [Squeaky Toy #1](https://freesound.org/s/468443/) |
+| `neuf/glousse.mp3` | Corail, Filou | [cute giggle.wav](https://freesound.org/s/252218/) |
+| `neuf/gonfle.mp3` | Corail, Frisou | [FX swanee whistle up.wav](https://freesound.org/s/497092/) |
+| `neuf/hoquet.mp3` | Croc, Carapace, Nounours | [Gasp 4.wav](https://freesound.org/s/333396/) |
+| `neuf/lame.mp3` | hatching | [Kalimba D5.wav](https://freesound.org/s/441139/) |
+| `neuf/plume.mp3` | Encrette | [Pencil Scribble (9)](https://freesound.org/s/761665/) |
+| `neuf/rire.mp3` | Croc | [cute giggles.wav](https://freesound.org/s/19260/) |
+| `neuf/ronfle.mp3` | Nounours | [Ronquidos.wav](https://freesound.org/s/392510/) |
+| `neuf/ronron.mp3` | Zéro | [CatPurr01.wav](https://freesound.org/s/690525/) |
+| `neuf/rugit.mp3` | Croc | [Roar3.wav](https://freesound.org/s/614006/) |
+| `neuf/youpi.mp3` | Noisette | [funny yay.wav](https://freesound.org/s/323703/) |

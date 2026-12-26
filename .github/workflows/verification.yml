@@ -147,6 +147,11 @@ jobs:
       - name: Un autre enfant ne touche pas à sa progression
         run: node tools/check-enfants.mjs
 
+      # Ni publicité, ni objets payants (BIZ-28, Glums, 26 décembre 2026) : tout se gagne en jouant. Aucune régie
+      # publicitaire nulle part, et un paiement seulement dans l'Espace parents ou les comptes (achat de l'app).
+      - name: Ni publicité ni objet payant
+        run: node tools/check-sans-pub.mjs
+
       # Journal d'usage, étape 1 (Glums, 21 décembre 2026) : les événements restent sur l'appareil, anonymes, limités à
       # la liste TRACK ; rien n'est envoyé, rien n'est écrit dans les clés synchronisées.
       - name: Le journal d'usage reste anonyme et local

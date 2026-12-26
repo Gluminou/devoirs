@@ -3,6 +3,8 @@
 // prénom retiré (le testeur le donne au premier lancement), listes de la classe (flashcards) et pages du manuel de la classe (reading) retirées,
 // aucune progression : le testeur commence par le premier lancement, comme une nouvelle famille.
 //   node tools/essai.mjs ../devoirs-data/content.json /mnt/project-files/essai/data.json
+// Then, for a tester who must also see a sleeping monster, the end-of-CP boss and the mini-games without hours of
+// play: node tools/essai-profils.mjs <that data.json> (three fictional children, backlog TEC-30).
 // Once a tester has played, the repo's data.json holds their progress: then write only the content into it (same
 // stripping, then node tools/content.mjs put <stripped content.json> <devoirs-essai/data.json> devoirs-content).
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';

@@ -13,7 +13,7 @@
    Les voix lues par une balise audio demandent des morceaux (Range) : hors ligne, le morceau est découpé dans la copie. */
 const CACHE = 'mm-1';
 const CORE = ['./', 'sync.js', 'updates.js', 'i18n.js', 'pinyin.js', 'geo.js', 'geoq.js', 'stickers.js', 'decors.js',
-  'monsters.js', 'newlook.js', 'lecture.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'voix/index.json',
+  'monsters.js', 'newlook.js', 'familiers.js', 'lecture.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'voix/index.json',
   ...['andika-latin-400', 'andika-latin-700', 'andika-latin-ext-400', 'andika-latin-ext-700', 'fredoka-latin', 'fredoka-latin-ext',
     'nunito-latin', 'nunito-latin-ext'].map(f => `fonts/${f}.woff2`)];
 const SCOPE = () => new URL(self.registration.scope);

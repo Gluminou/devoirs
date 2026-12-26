@@ -32,7 +32,7 @@
 <script>/* The drawings live in their own files. An update reloads the page as index.html?v=<build> (updates.js), but the
    browser kept serving the old files from its cache (4.25: Glums saw the new page without the new décors), so each
    file is asked for with that same build number: a new version always brings its own drawings. */
-(()=>{const v=encodeURIComponent(new URLSearchParams(location.search).get('v')||Date.now());for(const f of['i18n','pinyin','geo','geoq','stickers','decors','monsters','newlook','lecture'])document.write(`<script src="${f}.js?v=${v}"><\/script>`)})();</script>
+(()=>{const v=encodeURIComponent(new URLSearchParams(location.search).get('v')||Date.now());for(const f of['i18n','pinyin','geo','geoq','stickers','decors','monsters','newlook','familiers','lecture'])document.write(`<script src="${f}.js?v=${v}"><\/script>`)})();</script>
 <script id="numwords">
 @@include js/nombres-en-lettres.js
 </script>
@@ -77,6 +77,7 @@
 @@include js/31-mission.js
 @@include js/39-mes-effets.js
 @@include js/40-fete-familiers.js
+@@include js/44-familiers-animes.js
 @@include js/41-appris.js
 @@include js/42-ce-qui-change.js
 @@include js/43-bande-et-miroir.js
@@ -115,7 +116,7 @@ window.addEventListener('storage',e=>{
   if(k==='devoirs.avatar'||k==='devoirs.pet'||k==='devoirs.outfit'||k.startsWith('devoirs.got.')||k.startsWith('devoirs.lvl.')||k.startsWith('devoirs.keep.')){const c=companionCat;companionCat=undefined;companion(c)}
   if(k==='devoirs.theme'||k.startsWith('devoirs.lvl.'))applyTheme();
   if((k==='devoirs.name'||k==='devoirs.avatar'||k==='devoirs.pet'||k==='devoirs.theme')&&(!location.hash||location.hash==='#perso'))route();
-  if((location.hash==='#suivi'||location.hash==='#progres'||!location.hash)&&(k.startsWith('devoirs.m.')||k.startsWith('devoirs.n.')||k.startsWith('devoirs.daily.')||k===TKEY))route();
+  if((location.hash.startsWith('#suivi')||location.hash.startsWith('#espace')||!location.hash)&&(k.startsWith('devoirs.m.')||k.startsWith('devoirs.n.')||k.startsWith('devoirs.daily.')||k===TKEY))route();
 });
 </script>
 <div id="app-updates"></div>

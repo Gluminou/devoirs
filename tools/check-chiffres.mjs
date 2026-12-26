@@ -52,15 +52,19 @@ const FACTS = { first: 4, tests: 3, won: 2, left: 1 }, PER = { maths: 1, geo: 2,
 // ---- what each screen says ----
 const read = () => p.evaluate(async () => {
   const wait = ms => new Promise(r => setTimeout(r, ms)), num = s => +(/\d+/.exec(s || '') || [NaN])[0], out = {};
-  const tiles = el => Object.fromEntries([...el.querySelectorAll('span')].map(s => [s.textContent.replace(/[\d\s]+/, '').trim(), num(s.textContent)]));
-  location.hash = ''; home(); document.querySelectorAll('.reveal').forEach(x => x.remove()); const box = document.createElement('div'); box.innerHTML = parentsPanel();
-  const W = [...box.querySelectorAll('.pweek')].map(tiles); out.aventure = W.length > 1 ? W[0] : null; out.semaine = W[W.length - 1];
-  out.quittes = [...box.querySelectorAll('.cdpar')].filter(x => /quittés avant la fin/.test(x.textContent)).flatMap(x => [...x.querySelectorAll('.prow')]).length;
-  out.niveaux = Object.fromEntries([...box.querySelectorAll('.ptable .prow[data-go]')].map(r => [r.dataset.go.replace('#suivi/', '').replace('/', ':'), num(r.children[1].textContent)]));
-  progress(); const V = document.getElementById('view'), wk = V.querySelectorAll('.twkh')[1].textContent; out.suivi = { first: num((/(\d+) premiers? combats?/.exec(wk) || [])[0] || '0'), tests: num((/(\d+) tests?/.exec(wk) || [])[0]) };
-  out.boites = {}; out.niveauxSuivi = {}; out.erreurs = {}; out.pourcent = [];
-  V.querySelectorAll('details.pcat').forEach(d => { const k = d.dataset.cat, t = d.querySelector('.psum').textContent; out.boites[k] = num((/(\d+) tests?/.exec(t) || [])[0]); out.niveauxSuivi[k] = num(t); out.erreurs[k] = d.querySelectorAll('.errs tbody tr').length;
-    d.querySelectorAll('table.comp tbody tr').forEach(r => { if (/%/.test(r.children[1].textContent) && +r.children[3].textContent < 5) out.pourcent.push(k); }); });
+  // since PAR-73 a count is an icon, its number and its word
+  const said = el => Object.fromEntries([...el.querySelectorAll('.epi')].map(s => { const t = s.textContent.replace(/[^\p{L}\d ]/gu, ''); return [t.replace(/\d+/, '').trim().replace(/s\b/g, ''), num(t)]; }));
+  const V = document.getElementById('view'), open = async h => { sessionStorage.setItem('mm.pgate', String(Date.now())); // playing closed the parents' gate
+    location.hash = h; await wait(60); route(); document.querySelectorAll('.reveal').forEach(x => x.remove()); };
+  await open('#espace'); out.semaine = said(V.querySelector('.epw')); out.quittes = V.querySelectorAll('[data-run]').length;
+  // the first adventure shows once the child has played another day: tomorrow, for the time of this look
+  const S0 = store.get(SLOG, []), d2 = new Date(); d2.setDate(d2.getDate() + 1); store.set(SLOG, S0.concat({ id: 'x', a: 'maths', d: dstr(d2), sec: 60 })); const box = document.createElement('div'); box.innerHTML = firstRecap(); store.set(SLOG, S0); out.aventure = box.querySelector('.epfirst') ? said(box) : null;
+  await open('#espace/matieres'); const subjects = [...V.querySelectorAll('.eps')].map(r => [r.dataset.go, r.querySelector('.epb b') ? num(r.querySelector('.epb b').textContent) : null]);
+  out.niveaux = {}; out.niveauxSuivi = {}; out.tests = {}; out.erreurs = {}; out.app = {};
+  for (const [h, n] of subjects) { const [c, l] = h.replace('#suivi/', '').split('/'), k = c + (l ? ':' + l : ''); out.niveaux[k] = n; await open(h);
+    const b = V.querySelector('.eph .epb b'); out.niveauxSuivi[k] = b ? num(b.textContent) : null; out.app[k] = n == null ? null : level(c, l || undefined);
+    out.tests[k] = (V.querySelector('.epw') ? said(V.querySelector('.epw')).test : 0) || 0; out.erreurs[k] = V.querySelectorAll('.epe').length; }
+  out.oublies = Object.keys(MSTEPS).filter(t => !MCOMP.some(k => k.types.includes(t)));
   out.betes = {};
   for (const c of ['maths', 'geo', 'science', 'orthographe']) { bestiaryScreen(c); const got = V.querySelectorAll('.ms.got').length, said = num(V.querySelector('.pageline').textContent);
     catHome(c); out.betes[c] = { bestiaire: got, titre: said, bande: V.querySelectorAll('.mstrip .ms.got').length, calcul: beaten(c) }; }
@@ -68,12 +72,12 @@ const read = () => p.evaluate(async () => {
 });
 const check = (when, S, F, PER) => {
   if (see) console.log(when, JSON.stringify(S, null, 1));
-  if (S.aventure) { same(`${when}, première aventure, premiers combats`, S.aventure['premiers combats'], F.first); same(`${when}, première aventure, tests`, S.aventure.tests, F.tests); same(`${when}, première aventure, victoires`, S.aventure.victoires, F.won); }
+  if (S.aventure) { same(`${when}, première aventure, premiers combats`, S.aventure['premier combat'], F.first); same(`${when}, première aventure, tests`, S.aventure.test, F.tests); same(`${when}, première aventure, victoires`, S.aventure['monstre battu'], F.won); }
   else bad.push(`${when} : le bilan de la première aventure ne s'affiche pas`);
-  same(`${when}, 7 derniers jours, premiers combats`, S.semaine['premiers combats'], F.first); same(`${when}, 7 derniers jours, tests`, S.semaine.tests, F.tests); same(`${when}, 7 derniers jours, victoires`, S.semaine.victoires, F.won);
-  same(`${when}, suivi, semaine`, S.suivi, { first: F.first, tests: F.tests }); same(`${when}, suivi, tests par matière`, S.boites, PER);
-  same(`${when}, combats quittés`, S.quittes, F.left); same(`${when}, niveaux de l'accueil et du suivi`, S.niveaux, Object.fromEntries(Object.keys(S.niveaux).map(k => [k, S.niveauxSuivi[k]])));
-  same(`${when}, erreurs par matière`, S.erreurs, ERR); same(`${when}, pourcentage sous 5 réponses`, S.pourcent, []);
+  same(`${when}, 7 derniers jours, premiers combats`, S.semaine['premier combat'], F.first); same(`${when}, 7 derniers jours, tests`, S.semaine.test, F.tests); same(`${when}, 7 derniers jours, victoires`, S.semaine['monstre battu'], F.won);
+  same(`${when}, tests par matière`, S.tests, PER); same(`${when}, combats quittés`, S.quittes, F.left);
+  same(`${when}, niveaux de l'onglet Matières et du détail`, S.niveaux, S.niveauxSuivi); same(`${when}, niveaux de l'Espace parents et du jeu`, S.niveaux, S.app);
+  same(`${when}, erreurs par matière`, S.erreurs, ERR); same(`${when}, exercices de maths absents des compétences`, S.oublies, []);
   for (const [c, x] of Object.entries(S.betes)) if (new Set(Object.values(x)).size > 1) bad.push(`${when}, ${c} : ${JSON.stringify(x)} monstres battus selon l'écran`);
 };
 const A = await read(); check('premiers jours', A, FACTS, PER);
@@ -87,4 +91,4 @@ if (B.betes.geo.bestiaire < A.betes.geo.bestiaire) bad.push(`premier combat refa
 if (!(B.niveaux.geo < A.niveaux.geo)) bad.push('premier combat refait : le niveau n\'a pas changé');
 await b.close();
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
-console.log('Chiffres : bestiaire, matières, Espace parents et suivi disent tous la même chose, premiers combats, défaite, combat quitté et premier combat refait compris.');
+console.log('Chiffres : bestiaire, matières et Espace parents disent tous la même chose, premiers combats, défaite, combat quitté et premier combat refait compris.');
