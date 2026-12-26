@@ -1586,18 +1586,6 @@ html.cataon{overflow:hidden}
 .hello .hresume{display:inline-flex;margin-left:8px;align-items:center;gap:6px;margin-top:4px;border:0;border-radius:99px;padding:3px 14px 3px 4px;background:#F5C542;color:#2A2340;font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #C79A1E}
 .hello .hfini{padding:5px 14px 5px 8px;background:#BFE8D2;box-shadow:0 3px 0 #7FC3A0}.hello .hfini:active{box-shadow:0 1px 0 #7FC3A0}.hello .hfini .ico{width:24px;height:24px}
 .hello .hresume:active{transform:translateY(2px);box-shadow:0 1px 0 #C79A1E}
-/* JEU-126 (Glums 26/12): the monster to wake (or the fight to finish), big on the left of her character. Its size follows
-   her locked one (--perso) and it never moves her. On a screen on its side her column is too narrow for both: the monster
-   sleeps in front of her, lower than her feet. .36: clear of what she holds in that hand (a book, a shield...). */
-.hhero{position:relative}
-.hmon{--nw:calc(var(--perso) * .4);position:absolute;z-index:2;right:min(calc(50% + var(--perso) * .36),calc(100% - var(--nw) - 4px));bottom:5px;width:var(--nw);border:0;background:none;padding:0;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;-webkit-tap-highlight-color:transparent}
-.hmon .sleepmon,.hmon .monster{display:block;width:var(--nw);margin:0}.hmon .monster{height:calc(var(--nw) * .92)}.hmon .monster svg{width:100%;height:100%}
-.hmon .zzz{right:auto;left:12%;top:calc(var(--nw) * -.1);text-shadow:0 0 5px var(--bg)}
-.hmon .zzz i:nth-child(1){font-size:calc(var(--nw) * .13)}.hmon .zzz i:nth-child(2){font-size:calc(var(--nw) * .17)}.hmon .zzz i:nth-child(3){font-size:calc(var(--nw) * .22)}
-.hmon .hmtx{border-radius:99px;background:#F5C542;color:#2A2340;border:2px solid #2A2340;box-shadow:0 3px 0 #2A2340;font-family:var(--display);font-weight:600;font-size:clamp(14px,calc(var(--perso) * .05),22px);line-height:1.1;padding:5px 12px;white-space:nowrap}
-.hmon:active .hmtx{transform:translateY(2px);box-shadow:0 1px 0 #2A2340}
-@media (max-width:600px){.hmon{--nw:calc(var(--perso) * .37)}}
-@media (orientation:landscape) and (min-width:900px){.hmon{right:auto;left:0;bottom:max(6px,calc(50% - var(--perso) * .78))}}
 /* JEU-81: the monster's life = one box per right answer still needed, lit one by one (no « 25 / 25 » any more) */
 .hp:has(.hpbx){background:none;height:auto;overflow:visible;margin-left:auto;margin-right:auto}.hp:has(.hpbx)>i{display:none}
 .hp .hpbx{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;line-height:0}
