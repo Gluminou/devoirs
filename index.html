@@ -212,7 +212,6 @@ main:empty{display:none}
 .choices button.emo{font-size:44px;line-height:1}
 /* CON-48 to CON-52: pictures as choices (clocks, grid copies), the patterns, the two purses, the big number */
 /* JEU-52: the victory screen waits behind the present */
-.party.end.held{visibility:hidden}
 /* CON-68: placing the small hand, and the mixed-up pictures to count into a table */
 /* CON-70 the mystery number: clues, then the table of numbers in rows of ten; a crossed number fades with a red stroke */
 .mclues{margin:6px auto 4px;padding-left:1.6em;max-width:34em;text-align:left;font-size:1.15em;line-height:1.5}.mclues li.new{font-weight:700}
@@ -617,9 +616,7 @@ details.results:not([open]){padding-bottom:16px}
 .guide .gimg.gtalk{animation:gtalk .5s ease-in-out 2,gbob 2.6s ease-in-out 1s infinite}
 @keyframes gbob{50%{transform:translateY(-6px) rotate(-2deg)}}@keyframes gtalk{30%{transform:scale(1.06,.94)}60%{transform:scale(.96,1.05)}}
 .fme{width:min(52vw,230px);margin:0 auto}.fme svg{width:100%;height:auto}
-.fmake .guide .gimg{width:clamp(90px,22vw,130px)}
-/* PAR-24: « C'est moi ! » always in sight at the bottom of the character maker, then a short party */
-.fmake .fdonerow{position:sticky;bottom:calc(-70px - env(safe-area-inset-bottom));z-index:2;margin:0 -16px;padding:14px 16px calc(env(safe-area-inset-bottom) + 14px);background:var(--paper);box-shadow:0 -10px 16px -6px var(--paper);border-top:1px solid var(--line);justify-content:center;gap:12px}
+/* PAR-24: a short party once the character is made */
 .fmade{position:relative;align-items:center;margin:auto}.fmade .fme{animation:fmadejump .6s ease-out 2}.fmadename{font-family:var(--display);font-size:clamp(26px,6vw,36px);font-weight:600;margin:0;text-align:center}
 .fmade .confetti{position:absolute;left:50%;top:40%;pointer-events:none}
 .fmade .confetti i{position:absolute;width:10px;height:14px;border-radius:2px;opacity:0;animation:conf var(--d) cubic-bezier(.2,.7,.4,1) .2s forwards}
@@ -1136,18 +1133,8 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.wakervl .wkclock{display:none}.wakervl.awake .wkbang{opacity:1;transform:none;animation:none}.wakervl.awake .wkmon .monster{animation:none}}
 /* backlog JEU-13: victory puts the prize forward, BIG; defeat stays fun and kind */
 .end.win .endtitle{font-size:clamp(34px,8vw,52px);color:var(--accent);animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
-.gearbig{display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,28px);width:100%;max-width:560px;margin:4px auto;background:color-mix(in srgb,var(--star) 16%,var(--bg));border-radius:24px;padding:14px 12px}
-.gearbig .gbme{width:clamp(120px,34vw,200px);flex:none}
-.gearbig .gbme:has(g.pet){margin-right:clamp(28px,8vw,56px)}
-.gearbig .gbprize{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;flex:1 1 0}
-.gearbig .gbprize b{font-family:var(--display);font-size:clamp(20px,5vw,28px);color:#B45309;line-height:1.1}
-.gearbig .gbprize span{font-weight:700;font-size:clamp(15px,3.8vw,19px)}
-.gbhalo{position:relative;width:clamp(110px,30vw,180px);aspect-ratio:1;display:grid;place-items:center;margin-bottom:4px}
-.gbhalo::before{content:'';position:absolute;inset:-8%;border-radius:50%;background:repeating-conic-gradient(rgba(255,200,60,.5) 0 12deg,transparent 12deg 24deg);-webkit-mask:radial-gradient(circle,#000 35%,transparent 70%);mask:radial-gradient(circle,#000 35%,transparent 70%);animation:rays-spin 12s linear infinite}
-.gbhalo::after{content:'';position:absolute;inset:14%;border-radius:50%;background:radial-gradient(circle,rgba(255,240,180,.95),rgba(255,214,90,.35) 70%,transparent 72%)}
 .gbpic{position:relative;z-index:1;width:78%;height:78%;display:grid;place-items:center;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
 .gbpic svg,.gbpic .tsw{width:100%;height:100%}.gbpic .gbdecor{display:block;width:100%;height:80%;border-radius:12px;border:3px solid #fff}
-.gearbig.go .gbpic{animation:gbpop .6s cubic-bezier(.3,1.7,.5,1),float2 2.6s ease-in-out .6s infinite}.gearbig.go .gbme{animation:gbpop .6s cubic-bezier(.3,1.7,.5,1) .15s both}
 @keyframes gbpop{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}@keyframes float2{50%{transform:translateY(-6%)}}
 .endconf{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
 .endconf i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:endfall var(--d) linear var(--w) forwards;opacity:0}
@@ -1825,6 +1812,45 @@ html.cataon{overflow:hidden}
 }
 @media (min-width:700px) and (orientation:portrait){.choices.pics.c4:has(>button:nth-child(4):last-child){--pc:2!important;max-width:330px}} /* sideways they stay in one row, else the last two are under the screen */
 @media (orientation:landscape) and (min-width:760px){body.battle .lpics:has(>.lpic:nth-child(4):last-child) .lpic{min-height:78px;padding:6px 0;font-size:60px}} /* sideways, the second row of pictures stays on the screen */
+/* PAR-82: the pages of a victory (45-victoire.js), one thing to do on each */
+body.vicpage header,body.vicpage #backfloat{display:none}
+.vic{min-height:calc(100dvh - var(--vy,40px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.4dvh,26px);text-align:center;position:relative}
+.vic p{margin:0}.vic .endtitle{font-size:clamp(40px,9vw,76px);line-height:1;color:var(--accent);margin:0;-webkit-text-stroke:8px var(--paper);paint-order:stroke fill;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+.vic .next{font-weight:700;background:var(--paper);border-radius:999px;padding:6px 18px}.vic .bonusline,.vic .allwon{background:var(--paper);border-radius:22px;padding:10px 16px}
+.vicduo{display:flex;align-items:center;justify-content:center;gap:clamp(14px,6vw,80px);width:100%}
+.vicme{width:clamp(124px,28dvh,300px);flex:none}.vicme:has(g.pet){margin-right:clamp(34px,8dvh,90px)}.vicend .vicme{width:clamp(150px,34dvh,430px)}.vicend.long .vicme{width:clamp(120px,24dvh,280px)}
+.vicgift{border:0;background:none;padding:0;position:relative;width:clamp(120px,24dvh,240px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;flex:none}
+.vicgift:before{content:'';position:absolute;inset:0;border-radius:50%;background:#FFF3C4;box-shadow:0 0 0 6px #FFC93C,0 0 0 14px rgba(255,201,60,.35);animation:vicring 1.4s ease-in-out infinite}.vicgift.won{width:clamp(96px,17dvh,180px)}.vicgift.won:before{animation:none}
+@keyframes vicring{50%{transform:scale(1.06)}}
+.vicgift.fly{animation:vicfly .42s ease-in forwards}@keyframes vicfly{to{transform:translate(var(--fx),var(--fy)) scale(.45);opacity:.2}}
+.vicgrib{align-self:flex-start}.vicgrib .gbub{display:none}.vicgrib .guide .gimg{width:clamp(84px,15dvh,150px)}
+.vicgo{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
+.vicgo #twear{position:relative;font-size:clamp(24px,4.6vw,36px);padding:18px 50px;border-radius:26px;min-height:88px}
+.vichand{position:absolute;right:-24px;bottom:-34px;width:68px;pointer-events:none;filter:drop-shadow(0 4px 5px rgba(0,0,0,.3));animation:vichand 1.5s ease-in-out infinite}.vichand svg{width:100%;height:auto;display:block}
+.vicwear:not(.guided) .vichand{animation:vichand 1.5s ease-in-out infinite,fin .3s 6s backwards}
+@keyframes vichand{0%,100%{transform:translate(24%,24%)}45%,60%{transform:none}52%{transform:scale(.88)}}
+.vicnext{display:flex;align-items:center;gap:14px;border-radius:30px;padding:12px 30px 12px 22px;min-height:112px;animation:vicbeat 1.6s ease-in-out 1.6s infinite}.vicnext b{font-family:var(--display);font-weight:600;font-size:clamp(20px,3.4vw,30px);line-height:1.15;text-align:left;max-width:7.5em}
+.vicnext .shadow{width:104px;height:96px;flex:none}.vicnext .shadow svg,.vicnext .shadow .nlimg{width:100%;height:100%;filter:brightness(0)!important;opacity:.55}.vicnext .shadow svg svg,.vicnext .shadow svg .nlimg{opacity:1}
+@keyframes vicbeat{0%,60%,100%{transform:none}75%{transform:scale(1.04)}}
+.starrow{display:flex;gap:4px;justify-content:center;max-width:100%;background:var(--paper);border-radius:999px;padding:6px 14px}.starrow svg{flex:0 1 46px;min-width:0;width:100%;height:auto;animation:vicstar .35s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.4s + var(--i)*.1s)}
+.starrow polygon{fill:rgba(255,255,255,.75);stroke:#B9A9C9;stroke-width:3.4;stroke-linejoin:round}.starrow .on polygon{fill:#FFC93C;stroke:#2B1E3F}.starrow path{stroke:#fff;stroke-width:3.4;stroke-linecap:round}
+@keyframes vicstar{from{opacity:0;transform:scale(.2)}}
+@media(max-width:500px){.vicend .vicgo{flex-direction:column;gap:14px}.vicme{width:clamp(112px,30vw,124px)}.vicgift{width:33vw}.vicend .vicme{width:clamp(130px,25dvh,210px)}.vicduo:has(.won) .vicme{width:112px}.vicgift.won{width:26vw}.vicduo .vicme:has(g.pet){margin-right:38px}.starrow{gap:2px;padding:5px 10px}.vicnext{min-height:92px}.vicnext .shadow{width:80px;height:74px}}
+@media(prefers-reduced-motion:reduce){.vic *,.vicgift:before{animation:none!important}}
+/* PAR-81 (Glums 26/12): the character maker keeps the character in sight, at the top, or on the left when the screen lies
+   flat; only the choices scroll. The sentence of Gribouille is said, not written; a tap on him says it again */
+.ftue:has(.fmake){overflow:hidden;padding:0}
+.fcard.fmake{width:100%;height:100dvh;margin:0;gap:0;display:grid;grid-template:auto minmax(0,1fr) auto / 1fr}
+.fmtop{background:var(--bg);padding:calc(env(safe-area-inset-top) + 14px) 16px 12px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;box-shadow:0 4px 0 var(--line);z-index:2}
+.fmtop .gbub{display:none}.fmtop .guide .gimg{width:clamp(52px,12vw,120px)}
+.fmtop .fme{width:auto;margin:0;grid-column:2}.fmtop .fme svg{height:clamp(150px,30dvh,400px);width:auto;display:block}
+.fmtop .nameline{grid-column:1/-1;margin:0}.fmtop .nameline small{display:none}
+.fmrows{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 16px;display:flex;flex-direction:column;justify-content:safe center;gap:10px}
+.fmrows .sect{margin:6px 0 0;text-align:center}.fmrows .chips{justify-content:center;margin:0 0 4px}
+.fmake .fdonerow{gap:14px;align-items:center;margin:0;padding:12px 16px calc(env(safe-area-inset-bottom) + 14px)}
+@media(max-width:699px){.fmtop .fme svg{height:clamp(120px,22dvh,220px)}.fmrows{justify-content:flex-start}}
+@media(min-width:700px){.fmrows .chip:not(.sw){font-size:19px;padding:12px 20px}.fmrows .chip.sw{width:58px;height:58px}.fmrows .sect{font-size:17px}}
+@media(min-width:700px) and (orientation:landscape){.fcard.fmake{grid-template:minmax(0,1fr) auto / 40% 1fr}.fmtop{grid-row:1/3;grid-template:auto 1fr auto / 1fr;justify-items:center;box-shadow:4px 0 0 var(--line)}.fmtop .guide{justify-self:start}.fmtop .fme{grid-column:1}.fmtop .fme svg{height:54dvh}}
 </style>
 </head>
 <body>
@@ -2463,6 +2489,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  document.body.classList.toggle('padult',['espace','suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte'].includes(a));
  // no little corner character where she is already large (the home page, Mon personnage, the category pages, and every
  // Test screen: before the fight, « Reprendre le combat », victory and defeat, backlog JEU-12) nor on the parents' pages
+ document.body.classList.remove('vicpage'); // PAR-82
  document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||a==='diplomes'||a==='minijeux'||a==='effets'||(!!CATS[a]&&(!b||b==='test'))||['espace','suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte'].includes(a));
  if(a==='dictee'){location.replace('#orthographe'+(b==='test'||b==='exercice'?'/'+b:''));return} // CON-73: the old address
  applyTheme();
@@ -4808,38 +4835,31 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
  const allWon=win&&after>before&&!rw&&!first; // CON-03: a victory after the last unlock of the subject
  if(after>before)seenBefore(cat,after,!(rw&&rwCat===cat)); // the last victory whose unlock she has seen (TEC-37: once she opened it)
  const dips=win&&b?diplomaWin(cat,lang,L):[]; // 4.105 (JEU-04): the grand boss of a class gives its diploma, after the unlock
- testDone(cat,ok,n,lang,L,win,pauses,bon);track('test_fin',{c:cat,l:lang,n:L,r:win?'gagne':'fui',ok,q:n,p:pauses,z:!!cd});sfx(win?'victory':'flee');mascot(win?'party':'wave');const wearIt=rw&&(rw.kind==='item'||rw.kind==='shoes'||rw.kind==='robe');const wearOne=wearIt;/* ART-24: every new thing to wear, she puts it on herself, here */if(rw)setTimeout(()=>{const last=()=>{const pe=view().querySelector('.party.end.held');if(pe)pe.classList.remove('held');const g=$('endgear');if(g){g.style.visibility='';g.classList.add('go');endParty()}if(wearIt&&first)setTimeout(()=>{guideTip(wearSay(),'#twear','point');firstTipRoom('#twear')},900);if(dips.length)setTimeout(()=>diplomaReveal(dips),400)};window._afterReveal=bon&&!only&&rewardOf('dictee',bon)?()=>{window._afterReveal=last;gearReveal('dictee',bon)}:last;gearReveal(rwCat,rwV);setTimeout(()=>{const pe=view().querySelector('.party.end.held');if(pe&&!$('reveal'))pe.classList.remove('held')},1500)},250);else if(dips.length)setTimeout(()=>diplomaReveal(dips),900);else if(win)setTimeout(endParty,600); // the unlock card under the victory waits for the reveal, so it is not seen twice
- // Backlog JEU-13 (Glums 2026-12-21): a victory puts what she won forward, BIG: her character wearing it next to the
-// prize in a halo, and a party on screen (endParty); a defeat stays fun and kind, never a reproach.
+ testDone(cat,ok,n,lang,L,win,pauses,bon);track('test_fin',{c:cat,l:lang,n:L,r:win?'gagne':'fui',ok,q:n,p:pauses,z:!!cd});sfx(win?'victory':'flee');mascot(win?'party':'wave');
+ const fin=win&&L+1>stopTop(cat,lang); // JEU-60: that was the last monster of her class here
+ // PAR-82: a victory has its own pages (45-victoire.js): her present, then she puts it on, then what comes next
+ if(win)return victoryStart({ok,n,cat,lang,next:fin?null:L+1,rw,rCat:rwCat,rV:rwV,then:bon&&!only?{cat:'dictee',v:bon}:null,first,guided:first,again,done:()=>go(backTo),
+  after:dips.length?()=>diplomaReveal(dips):null,below:first?'':extra||'',
+  more:`${only?`<p class="next">🏅 ${tt('Cadeau bonus !')}</p>`:''}${allWon?allWonHTML(cat):''}${cat==='orthographe'?lgBonusLine():''}${fin?`<p class="next">🎓 ${tt('Tu as battu le dernier monstre de ta classe ici !')}</p>`:''}`,
+  wire:()=>{if(allWon)allWonWire(cat);view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,x.dataset.l||lang||'fr-FR',.7))}});
 // Backlog JEU-41/42 (Glums 22/12: « pas fun du tout et pas dans la DA », « une fois l'animation terminée il revient »):
 // a little stage like the fight's, her character waving, the monster big, teasing, then dashing off in a cloud of dust
 // and footprints, and it STAYS gone; its life bar drains to what is left (what she took, in the fight's own colours);
 // Gribouille cheers in his bubble (not read aloud: the sentence has no recorded clip). No emoji, no stars row.
  const dmg=b&&b.max?Math.max(0,b.max-b.hp):0;
- const fin=win&&L+1>stopTop(cat,lang); // JEU-60: that was the last monster of her class here
- // JEU-52 (Glums 22/12): with a present to open, the « Victoire ! » screen only comes AFTER it (it showed for about a
- // second in between, too short to read): it stays hidden (held) until the reveal is closed.
- view().innerHTML=`<div class="party end${win?' win':' lose'}${rw?' held':''}">${win?`<div class="ko-mon">${monsterSVG(L,cat,lang)}</div><h2 class="endtitle">${tt('Victoire !')}</h2><p>${tt('Tu as battu {name}, le monstre du niveau {L}.',{name:esc(monsterName(L,cat,lang)),L})}</p>`
-   :`<div class="lostage" aria-hidden="true"><div class="lome mascot m-wave">${avatarSVG('')}</div><div class="lomon"><div class="lomon-in">${monsterSVG(L,cat,lang)}</div></div>
+ view().innerHTML=`<div class="party end lose"><div class="lostage" aria-hidden="true"><div class="lome mascot m-wave">${avatarSVG('')}</div><div class="lomon"><div class="lomon-in">${monsterSVG(L,cat,lang)}</div></div>
     <svg class="lodust" viewBox="0 0 140 80"><circle cx="34" cy="52" r="22"/><circle cx="62" cy="40" r="28"/><circle cx="96" cy="50" r="24"/><circle cx="118" cy="60" r="16"/><circle cx="16" cy="64" r="12"/></svg>
     <i class="losp s1"></i><i class="losp s2"></i><i class="losp s3"></i><i class="lostep t1"></i><i class="lostep t2"></i><i class="lostep t3"></i></div>
    <h2 class="lotitle">${tt("Il s'est enfui !")}</h2>
    ${dmg?`<div class="lohp"><div class="hp"><i style="--to:${Math.round(100*b.hp/b.max)}%"></i><span>${hpBoxes(b.hits,hpDone(b))}</span></div><p>${tt('Tu as allumé {d} cases sur {h} !',{d:hpDone(b),h:b.hits})}</p></div>`:''}
    <p class="goodjob">${ok?pl(ok,tt('{ok} bonne réponse : bien joué !',{ok}),tt('{ok} bonnes réponses : bien joué !',{ok})):tt('Tu as essayé, et ça compte !')}</p>
-   <div class="loguide">${guideHTML(cd?(cd.ex.length>1?tt('Il va faire la sieste. Pour le réveiller, réussis ces exercices, puis tu pourras le combattre :'):tt('Il va faire la sieste. Pour le réveiller, réussis cet exercice, puis tu pourras le combattre :')):easy?tt("On essaie avec un monstre plus facile. Celui-ci, tu l'auras plus tard !"):tt("Il reviendra au prochain test : tu vas l'avoir !"),'cheer')}</div>${cd?cdList(cat,cd):''}`}
+   <div class="loguide">${guideHTML(cd?(cd.ex.length>1?tt('Il va faire la sieste. Pour le réveiller, réussis ces exercices, puis tu pourras le combattre :'):tt('Il va faire la sieste. Pour le réveiller, réussis cet exercice, puis tu pourras le combattre :')):easy?tt("On essaie avec un monstre plus facile. Celui-ci, tu l'auras plus tard !"):tt("Il reviendra au prochain test : tu vas l'avoir !"),'cheer')}</div>${cd?cdList(cat,cd):''}
   <div class="score">${ofN(ok,n)}</div>
-  ${allWon?allWonHTML(cat):''}
-  ${rw?`<div class="gearbig" id="endgear" style="visibility:hidden"><div class="gbme mascot m-party">${avatarSVG('')}</div><div class="gbprize"><div class="gbhalo"><div class="gbpic">${prizePic(rwCat,rw)}</div></div><b>${only?'🏅 '+tt('Cadeau bonus !')+' ':''}${esc(rw.title)}</b><span>${esc(cap(rw.name))}</span></div></div>`:''}
-  ${win&&cat==='orthographe'?lgBonusLine():''}
-  ${win?(fin?`<p class="next">🎓 ${tt('Tu as battu le dernier monstre de ta classe ici !')}</p>`:`<p class="next">${tt('Prochain monstre : niveau {L}, {name}',{L:L+1,name:esc(monsterName(L+1,cat,lang))})}</p>`):easy?`<p class="next">${tt('Prochain monstre : niveau {L}, {name}',{L:level(cat,lang),name:esc(monsterName(level(cat,lang),cat,lang))})}</p>`:''}
-  <div class="row">${wearIt?`<button class="btn main big" id="twear">👗 ${tt('Je le mets !')}</button>`:''}${cd||(win&&fin)?'':`<button class="btn${wearIt?'':' main'} big" id="again">${win||easy?tt('Combattre le suivant'):tt('Réessayer')}</button>`}<button class="btn big" id="done">${tt('Terminer')}</button></div></div>${extra||''}`;
- fitBoxes(view());if($('again'))$('again').onclick=again;if($('twear'))$('twear').onclick=()=>{const sl=rw.kind==='item'?slotOf(rwCat,rw.j):rw.kind,id=rwCat+':'+rw.j;
-  if(wearOne){wearNow(sl,id);const t=$('ftip');if(t)t.remove();document.body.style.paddingBottom='';wearJoy(view().querySelector('#endgear .gbme'));
-   const b=$('twear');b.remove();const ag=$('again');if(ag)ag.classList.add('main');return}
-  window._wrdNew=sl+'|'+id;go('#garderobe')};
- if(first&&!win&&!cd)setTimeout(()=>{guideTip(G_SAY.retry,'#again','cheer');firstTipRoom('#again')},1200); // PAR-34: with a nap there is no « Réessayer » button, Gribouille's box above already explains
+  ${easy?`<p class="next">${tt('Prochain monstre : niveau {L}, {name}',{L:level(cat,lang),name:esc(monsterName(level(cat,lang),cat,lang))})}</p>`:''}
+  <div class="row">${cd?'':`<button class="btn main big" id="again">${easy?tt('Combattre le suivant'):tt('Réessayer')}</button>`}<button class="btn big" id="done">${tt('Terminer')}</button></div></div>${extra||''}`;
+ fitBoxes(view());if($('again'))$('again').onclick=again;
+ if(first&&!cd)setTimeout(()=>{guideTip(G_SAY.retry,'#again','cheer');firstTipRoom('#again')},1200); // PAR-34: with a nap there is no « Réessayer » button, Gribouille's box above already explains
  $('done').onclick=()=>go(backTo);view().querySelectorAll('.cdlist [data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
- if(allWon)allWonWire(cat);
  view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,x.dataset.l||lang||'fr-FR',.7))}
 
 /* CON-03 (Glums' choice, 2026-12-22, « Rien, on l'envoie ailleurs »): once every unlock of a subject is won (wins past
@@ -7267,19 +7287,21 @@ function ftueChild(el,met){const n=childName();if(met)return make(); // PAR-22: 
  function make(){let a=avatar();
   const row=(k,title,sw)=>`<p class="sect">${title}</p><div class="chips">${AV_OPT[k].map(([v,l])=>`<button class="chip${sw?' sw':''}" data-k="${k}" data-v="${v}" aria-pressed="${a[k]===v}" ${sw?`style="--c:${v}" aria-label="${l||tt('couleur')}"`:''}>${sw?'':esc(l)}</button>`).join('')}</div>`;
   const say=G_SAY.make;let drawn=0;
-  const draw=()=>{el.innerHTML=`<div class="fcard fmake${drawn++?' fnow':''}">${guideHTML(say,'point')}
+  const draw=()=>{el.innerHTML=`<div class="fcard fmake${drawn++?' fnow':''}"><div class="fmtop">${guideHTML(say,'point')}
    <div class="fme mascot m-idle">${avatarSVG('',0,a,{noPet:true})}</div>
-   <div class="nameline"><input id="fname" maxlength="24" value="${esc(store.get('devoirs.ftuename',null)??n)}" placeholder="${tt('Son nom')}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="${tt('Le nom de ton personnage')}"><small>${tt('Le nom de ton personnage')}</small></div>
-   ${row('genre',tt('Je suis'))}${row('hair',tt('Ma coiffure'))}${row('hairColor',tt('Mes cheveux'),1)}${row('skin',tt('Ma peau'),1)}${row('outfit',tt('Ma tenue'),1)}
+   <div class="nameline"><input id="fname" maxlength="24" value="${esc(store.get('devoirs.ftuename',null)??n)}" placeholder="${tt('Son nom')}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="${tt('Le nom de ton personnage')}"><small>${tt('Le nom de ton personnage')}</small></div></div>
+   <div class="fmrows">
+   ${row('genre',tt('Je suis'))}${row('hair',tt('Ma coiffure'))}${row('hairColor',tt('Mes cheveux'),1)}${row('skin',tt('Ma peau'),1)}${row('outfit',tt('Ma tenue'),1)}</div>
    <div class="frow fdonerow"><button class="btn big" id="frand">${tt('Au hasard')}</button><button class="btn ok big" id="fdone">${tt("C'est moi !")}</button></div></div>`;
    guideWire(el);
    $('fname').addEventListener('input',()=>store.set('devoirs.ftuename',$('fname').value));$('fname').addEventListener('keydown',e=>{if(e.key==='Enter')$('fname').blur()});
-   el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{avPick(a,b.dataset.k,b.dataset.v);sfx('pop');const y=el.scrollTop;draw();el.scrollTop=y;mascot('happy')});
+   el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{avPick(a,b.dataset.k,b.dataset.v);sfx('pop');redraw();mascot('happy')});
    // PAR-24: « Au hasard » draws a whole character at once (boy or girl kept, the rest free)
    $('frand').onclick=()=>{const r=k=>{const o=AV_OPT[k];return o[Math.floor(Math.random()*o.length)][0]};
-    ['hair','hairColor','skin','outfit'].forEach(k=>avPick(a,k,r(k)));avPick(a,'genre',a.genre);sfx('pop');const y=el.scrollTop;draw();el.scrollTop=y;mascot('happy')};
+    ['hair','hairColor','skin','outfit'].forEach(k=>avPick(a,k,r(k)));avPick(a,'genre',a.genre);sfx('pop');redraw();mascot('happy')};
    $('fdone').onclick=()=>{const nm=($('fname').value||'').trim().slice(0,24);store.set('devoirs.avatar',a);if(nm)store.set('devoirs.name',nm);
     LS.removeItem('devoirs.ftuename');LS.removeItem('devoirs.ftuestep');ftueDone();misGateStart();track('ftue_etape',{etape:'fini'});sfx('fanfare');companionCat=undefined;made()}};
+  const redraw=()=>{const y=el.querySelector('.fmrows').scrollTop;draw();el.querySelector('.fmrows').scrollTop=y}; // PAR-81: only the choices scroll
   // PAR-24: a short party for the new character (confetti, a jump), then the subjects
   const made=()=>{const who=heroName()||n;
    el.innerHTML=`<div class="fcard fmade"><div class="fme mascot m-happy">${avatarSVG('',0,a,{noPet:true})}</div>${who?`<p class="fmadename">${esc(who)}</p>`:''}
@@ -7378,7 +7400,7 @@ const GUIDE_NEWS={pet:tt("Ton premier familier ! Il te suit partout. Touche-le p
  fx:tt('Ton premier effet de combat ! Il part sur le monstre à chaque bonne réponse. Tu le choisis avant chaque combat.')};
 function guideNovelty(kind){const f=store.get(FTUE_KEY,null);if(!f||!f.place||!GUIDE_NEWS[kind]||battle)return;if(kind==='pet'&&ftuePicking())return; // PAR-63: said on homePick, beside the familiar
 const seen=store.get('devoirs.guide',null)||[];if(seen.includes(kind))return;
- store.set('devoirs.guide',[...seen,kind]);guideTip(GUIDE_NEWS[kind],null,'cheer');if(view().querySelector('.party.end'))firstTipRoom('#again,#tfight,#done')} // JEU-115: at the end of a fight the buttons stay above the tip
+ store.set('devoirs.guide',[...seen,kind]);guideTip(GUIDE_NEWS[kind],null,'cheer');if(view().querySelector('.party.end,.vic'))firstTipRoom('#again,#tfight,#done')} // JEU-115: at the end of a fight the buttons stay above the tip
 
 /* ---------- trial fight (placement), first visit of each subject, for a profile made by the first launch ---------- */
 /* Glums' choices (2026-12-20): about 2 minutes, presented by the mascot, it cannot be lost. Its questions climb from a
@@ -7446,31 +7468,16 @@ function trialRedoEnd(T,ok,n){const {cat,lang}=T,k=placeKey(cat,lang),p=store.ge
 // 4.104 (backlog PAR-01, defects seen on the first-launch board): no level number (« niveau 23 ») and no table of the
 // mistakes at the end of the trial fight, it only places her; after the present, ONE button (wear it, or fight).
 function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();const {cat,lang}=T;if(T.redo)return trialRedoEnd(T,ok,n);
- ftueFirstFightDone();const L=Math.min(trialPlace(T.levels,T.log),placeTop(cat,lang)),w0=wins(cat),b0=lgBonusLevel(); // PAR-52, JEU-60: monsters left to beat in her class
+ const first=ftuePicking();ftueFirstFightDone();const L=Math.min(trialPlace(T.levels,T.log),placeTop(cat,lang)),w0=wins(cat),b0=lgBonusLevel(); // PAR-52, JEU-60: monsters left to beat in her class
  store.set(lvlKey(cat,lang),L);store.set(placeKey(cat,lang),{L,d:today()});track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});
  const v=wins(cat);earlyMini(cat,v);
  // CON-73: the first fight in a second language of Orthographe gives no second first present, but the bonus once every
  // language has had its first fight
  const bon=lgBonusWin(cat,b0),own=v>w0,rCat=own||!bon?cat:'dictee',rV=rCat===cat?v:bon,r=own||bon?rewardOf(rCat,rV):null;seenBefore(cat,v,!(r&&rCat===cat));if(bon&&!own)seenBefore('dictee',bon,!r);sfx('victory'); // TEC-37: seen once she opens it
- // One thing after the other (Glums 4.45.3): the victory and Gribouille's sentence, with her as she was (the prize is
- // not on her yet); she opens her present herself; the reveal plays alone; then she wears it and Gribouille goes on.
- const mon=monsterName(L,cat,lang),t=!r?G_SAY.fight:ok*2>=n?G_SAY.trialEnd:G_SAY.trialTry,wearIt=r&&(r.kind==='item'||r.kind==='shoes'||r.kind==='robe'),wearOne=wearIt; // ART-24
- // JEU-114: the monster she has just beaten, while « Tu as battu ce monstre » is on screen; the next one comes in with its button
- const Lb=r?b.L:L,next=()=>{const m=$('tmon');if(!m||Lb===L)return;m.style.setProperty('--s',monScale(L));m.innerHTML=monsterSVG(L,cat,lang);m.classList.add('monin')};
- view().innerHTML=`<div class="party end trial"><div class="duel"><div class="mascot m-party" id="tme">${avatarSVG('')}</div><span class="vs">VS</span><div class="monster idle" id="tmon" style="--s:${monScale(Lb)}">${monsterSVG(Lb,cat,lang)}</div></div>
-  <p>${pl(ok,tt('{ok} bonne réponse sur {n}.',{ok,n}),tt('{ok} bonnes réponses sur {n}.',{ok,n}))}</p>
-  <div id="tsay">${guideHTML(t,'cheer')}${r?`<div class="row"><button class="btn main big" id="topen">🎁 ${tt('Ouvrir mon cadeau')}</button></div>`:''}</div>
-  <div id="tafter"${r?' hidden':''}>${r?guideHTML(wearIt?wearSay():G_SAY.fight,'point'):''}
-  <div class="row">${wearIt?`<button class="btn main big" id="twear">👗 ${tt('Je le mets !')}</button><button class="btn big" id="tfight">${tt('Plus tard')}</button>`:`<button class="btn main big" id="tfight">⚔️ ${tt('Combattre {name}',{name:esc(mon)})}</button>`}</div></div></div>`;
- document.body.classList.add('nocorner');scrollTo(0,0);guideWire(view());mascot('party');const say=setTimeout(()=>gSpeak(t),900);
- const after=()=>{const a=$('tafter'),me=$('tme');if(!a)return;if(me)mascot('party');a.hidden=false;if(!wearIt)next();const g=a.querySelector('.guide');if(g)setTimeout(()=>gSpeak(g.dataset.say),G_IN)};
- if($('topen'))$('topen').onclick=()=>{clearTimeout(say);hush();const s=$('tsay');if(s)s.remove();window._afterReveal=after;gearReveal(rCat,rV)};
- if($('twear'))$('twear').onclick=()=>{const sl=r.kind==='item'?slotOf(rCat,r.j):r.kind,id=rCat+':'+r.j;
-  if(wearOne){wearNow(sl,id);hush();wearJoy($('tme'));const a=$('tafter'),g=a&&a.querySelector('.guide');
-   if(g){g.outerHTML=guideHTML(G_SAY.fight,'point');guideWire(a);setTimeout(()=>gSpeak(G_SAY.fight),G_IN)}const w=$('twear');if(w)w.remove();next();const f=$('tfight');if(f){f.classList.add('main');f.innerHTML='⚔️ '+tt('Combattre {name}',{name:esc(mon)})}return}
-  window._wrdNew=sl+'|'+id;go('#garderobe')};
- if($('tfight'))$('tfight').onclick=()=>go(langCat(cat)?'#'+cat+'/test/'+lang:'#'+cat+'/test');
- view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,x.dataset.l||lang||'fr-FR',.7))}
+ // One thing after the other (Glums 4.45.3), in the same pages as any victory (PAR-82, 45-victoire.js): her present, then
+ // she puts it on, then the next fight. Never the mistakes there: this fight only places her.
+ const test=langCat(cat)?'#'+cat+'/test/'+lang:'#'+cat+'/test';
+ victoryStart({ok,n,cat,lang,next:L,rw:r,rCat,rV,first,guided:true,again:()=>go(test),done:()=>go('#'+cat)})}
 
 /* ---------- parents: the subjects and dictation languages of this child ---------- */
 // backlog PAR-12 (Glums 2026-12-21): « Choix des matières » and « Choix de la langue » (of the app) are two pages
@@ -8651,6 +8658,50 @@ function punctWire(q,answer){const box=view().querySelector('.punct');if(!box)re
   const her=[...box.querySelectorAll('.pw')].map((b,k)=>b.textContent+(dot.has(k)?'.':'')).join(' ');q.labels.x=her;
   box.querySelectorAll('button').forEach(b=>b.disabled=true);$('pdone').remove();answer(ok?q.a:'x',box);
   if(!ok){const S=box.querySelectorAll('.ps');S[S.length-1].classList.add('here');box.querySelector('.pw').classList.add('here')}}} // where to breathe, where to start
+/* ---------- PAR-82: the end of a won Test, one thing to do at a time ---------- */
+/* Glums (26/12, from an iPad): « typiquement trop de texte, difficile de comprendre quoi faire », even for a child used to
+   the app. The level, the score in figures, the name of the present, the next monster, three buttons and Gribouille's bubble
+   were all on one page. Now, three moments, each with one clear action and a short word on its button:
+     1. the closed present (gearReveal, unchanged);
+     2. something to wear: her character, the present, « Je le mets ! »; a hand shows the gesture (victoryWear);
+     3. « Victoire ! », the character wearing it, a star per right answer, « Combattre le suivant » with the shadow of the
+        next monster, « Terminer » (victoryEnd).
+   One single screen for every subject: battleEnd (10) and the trial fight, trialEnd (21), both come here.
+   o = {ok, n, cat, lang, next: level of the next monster (null: none left in her class), rw + rCat: the present and its
+   subject, first: her very first fight, guided: Gribouille speaks (first fight of a subject), again, done, after: what comes
+   last (diplomas), more: lines to keep under the stars, below: what stays under the page (recap), wire} */
+const STAR5=Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?9.6:20;return (24+q*Math.cos(a)).toFixed(1)+' '+(25+q*Math.sin(a)).toFixed(1)}).join(' ');
+// one star per question, gold = right; on one line up to 15 questions, a phone included
+function starRow(ok,n){return `<div class="starrow" role="img" aria-label="${ofN(ok,n)}">${Array.from({length:n},(_,k)=>`<svg class="${k<ok?'on':''}" style="--i:${k}" viewBox="0 0 48 48" aria-hidden="true"><polygon points="${STAR5}"/>${k<ok?'<path d="M17 20 L22 14"/>':''}</svg>`).join('')}</div>`}
+const wearable=r=>!!r&&(r.kind==='item'||r.kind==='shoes'||r.kind==='robe');
+// the present first, if there is one, then the rest; the page stays empty until then
+function victoryStart(o){view().innerHTML='';document.body.classList.add('nocorner','vicpage');
+ if(!o.rw)return victoryEnd(o);
+ const next=()=>wearable(o.rw)?victoryWear(o):victoryEnd(o),r2=o.then&&rewardOf(o.then.cat,o.then.v);
+ setTimeout(()=>{window._afterReveal=r2?()=>{window._afterReveal=next;gearReveal(o.then.cat,o.then.v)}:next;gearReveal(o.rCat,o.rV);const rv=$('reveal');if(!rv){window._afterReveal=null;next();return}
+  if(o.guided){const t=o.ok*2>=o.n?G_SAY.trialEnd:G_SAY.trialTry,say=setTimeout(()=>{if(rv.isConnected)gSpeak(t)},700);rv.addEventListener('pointerup',()=>{clearTimeout(say);hush()},{once:true})}},250)}
+// the page fills the screen under the theme's band, above its garden
+function vicFit(){const v=view().querySelector('.vic'),w=document.querySelector('.wrap');if(!v)return;scrollTo(0,0);
+ v.style.setProperty('--vy',Math.ceil(v.getBoundingClientRect().top+scrollY+parseFloat(getComputedStyle(w).paddingBottom)+parseFloat(getComputedStyle(document.body).paddingBottom))+'px')}
+function victoryWear(o){const {rw,rCat}=o,say=wearSay();
+ view().innerHTML=`<div class="vic vicwear${o.guided?' guided':''}">${o.guided?`<div class="vicgrib">${guideHTML(say,'point')}</div>`:''}
+  <div class="vicduo"><div class="vicme mascot m-idle" id="vme">${avatarSVG('')}</div><button class="vicgift" id="vgift" aria-label="${tt('Je le mets !')}"><span class="gbpic">${prizePic(rCat,rw)}</span></button></div>
+  <div class="vicgo"><button class="btn main big" id="twear">${tt('Je le mets !')}<span class="vichand" aria-hidden="true">${HAND}</span></button>${o.first?'':`<button class="btn big" id="tlater">${tt('Plus tard')}</button>`}</div></div>`;
+ fitBoxes(view());guideWire(view());vicFit();let on=false;
+ // said when the page comes, and once more if she does nothing
+ if(o.guided)[G_IN,11000].forEach(d=>setTimeout(()=>{if(!on&&$('vme')&&$('twear'))gSpeak(say)},d));
+ const put=()=>{if(on)return;on=true;hush();const g=$('vgift'),me=$('vme'),a=g.getBoundingClientRect(),b=me.getBoundingClientRect();view().querySelector('.vicgo').style.visibility='hidden';
+  const worn=()=>{if(!me.isConnected)return;g.style.visibility='hidden';wearNow(rw.kind==='item'?slotOf(rCat,rw.j):rw.kind,rCat+':'+rw.j);wearJoy(me);setTimeout(()=>{if(me.isConnected)victoryEnd(o)},1200)};
+  g.style.setProperty('--fx',Math.round(b.left+b.width/2-a.left-a.width/2)+'px');g.style.setProperty('--fy',Math.round(b.top+b.height/2-a.top-a.height/2)+'px');g.classList.add('fly');setTimeout(worn,420)};
+ $('twear').onclick=$('vgift').onclick=put;if($('tlater'))$('tlater').onclick=()=>{hush();victoryEnd(o)}}
+function victoryEnd(o){const {rw,rCat,next}=o,more=next!=null;
+ view().innerHTML=`<div class="vic vicend${o.more?' long':''}"><h2 class="endtitle">${tt('Victoire !')}</h2>
+  <div class="vicduo"><div class="vicme mascot m-party">${avatarSVG('')}</div>${rw&&!wearable(rw)?`<div class="vicgift won"><span class="gbpic">${prizePic(rCat,rw)}</span></div>`:''}</div>
+  ${starRow(o.ok,o.n)}${o.more||''}
+  <div class="vicgo">${more?`<button class="btn main big vicnext" id="again"><span class="shadow" aria-hidden="true">${monsterSVG(next,o.cat,o.lang)}</span><b>${tt('Combattre le suivant')}</b></button>`:''}<button class="btn${more?'':' main'} big" id="done">${tt('Terminer')}</button></div></div>${o.below||''}`;
+ fitBoxes(view());vicFit();mascot('party');endParty();if(o.wire)o.wire();
+ if(o.guided&&more)setTimeout(()=>{if(view().querySelector('.vicend'))gSpeak(G_SAY.fight)},900);
+ if($('again'))$('again').onclick=()=>{hush();o.again()};$('done').onclick=()=>{hush();o.done()};if(o.after)setTimeout(o.after,o.rw?400:900)}
 /* After a mistake in maths, a picture that shows instead of telling (CON-69: no number line under the calculations;
    these only come with the correction). CON-118/119: on a strip of numbers a counter takes one step forward (the
    number just after) or back (just before). CON-122: the number takes its place on the strip between its two tens,
