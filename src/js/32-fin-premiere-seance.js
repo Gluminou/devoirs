@@ -14,7 +14,7 @@ function firstEndWon(){const out=[];Object.keys(CATS).filter(hasGear).forEach(c=
 // PAR-44 (Glums 23/12): the same screen on the other days, when the child says « J'ai fini » (a button under the greeting
 // of home, once a monster is beaten or the three missions are done that day). It shows only what was won that day.
 function dayWon(){const d=today(),out=[],T=(store.get(TKEY,[])||[]).filter(x=>x&&x.d===d&&x.win&&CATS[x.a]&&x.lvl!=null);
- Object.keys(CATS).filter(c=>hasGear(c)&&isShown(c)).forEach(c=>{const n=T.filter(x=>isAct(x,c)).length+starts(c).filter(x=>x.p.d===d&&!x.p.b).length,w=wins(c);
+ Object.keys(CATS).filter(c=>hasGear(c)&&isShown(c)).forEach(c=>{const n=T.filter(x=>isAct(x,c)).length+starts(c).filter(x=>x.p.d===d&&(x.p.b||[]).length<=(x.p.dn||0)).length,w=wins(c);
   for(let v=Math.max(1,w-n+1);v<=w;v++){const r=rewardOf(c,v);if(r)out.push({pic:prizePic(c,r),name:cap(r.name)})}});
  T.forEach(x=>{try{out.push({pic:`<div class="monster">${monsterSVG(x.lvl,x.a,x.lang)}</div>`,name:monsterName(x.lvl,x.a,x.lang)})}catch(e){}});return out.slice(0,8)}
 function dayDone(){const m=missionToday();return (store.get(TKEY,[])||[]).some(x=>x&&x.d===today()&&x.win)||!!(m&&m.list.length&&m.done.length>=m.list.length)}
