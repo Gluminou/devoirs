@@ -90,6 +90,17 @@ const B = await read(); check('premier combat refait', B, FACTS, PER);
 same('cadeaux après un premier combat refait', B.cadeaux, A.cadeaux);
 if (B.betes.geo.bestiaire < A.betes.geo.bestiaire) bad.push(`premier combat refait : ${B.betes.geo.bestiaire} monstres battus au lieu de ${A.betes.geo.bestiaire} au moins`);
 if (!(B.niveaux.geo < A.niveaux.geo)) bad.push('premier combat refait : le niveau n\'a pas changé');
+// PAR-92: the share of a skill counts the monsters beaten, as the bar of its subject: 100 % everywhere once the class is
+// done, not before. PAR-93: a priority is a theme with few right answers, never one hardly met; too few answers: none.
+const C = await p.evaluate(() => { const out = {}, parts = (c, l) => skills(c, l).map(r => r[4] / r[5]);
+  for (const [c, l] of [['maths', ''], ['geo', ''], ['science', ''], ['orthographe', 'fr-FR'], ['orthographe', 'en-GB'], ['orthographe', 'zh-CN']]) {
+    const k = 'devoirs.lvl.' + c + (l ? '.' + l : ''), was = store.get(k, null), n = classSize(c, l), set = L => { store.set(k, L); return level(c, l || undefined) === L; };
+    const ok1 = set(n), full = parts(c, l), ok2 = set(n - 1), before = parts(c, l); store.set(k, was);
+    out[c + l] = !ok1 || !ok2 ? 'niveau non posé' : !full.length || full.some(x => x !== 1) ? 'pas 100 % à la fin de la classe' : before.every(x => x === 1) ? '100 % avant la fin de la classe' : ''; }
+  const K = mKey('add'), was = store.get(K, null), low = last => { store.set(K, { t: last.length, ok: 0, last, hist: [] }); return priorities('maths', '').low.length; };
+  out.priorites = [low('001'), low('0011'), low('00000000001111111111')]; store.set(K, was); return out; });
+same('priorités (trop peu de réponses, réponses faibles, progrès récents)', C.priorites, [0, 1, 0]); delete C.priorites;
+for (const [k, x] of Object.entries(C)) if (x) bad.push(`compétences, ${k} : ${x}`);
 await b.close();
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
 console.log('Chiffres : bestiaire, matières et Espace parents disent tous la même chose, premiers combats, défaite, combat quitté et premier combat refait compris.');
