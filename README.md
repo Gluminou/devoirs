@@ -18,6 +18,16 @@ Les fichiers de `src/js/` s'exécutent comme un seul script, dans l'ordre : une 
 
 **Comptes des familles (backlog BIZ-03).** La version vendue remplace la synchronisation GitHub par un compte parent sur Supabase (`comptes.js`, serveur décrit dans `serveur-comptes/LISEZMOI.md`). Les lignes `@@famille` de `src/index.html` ne restent que dans la version de la famille, les lignes `@@vente` que dans la version vendue. Fabrication : `node tools/build.mjs --vente --comptes https://<projet>.supabase.co --cle <clé publique> --confidentialite https://… --sortie <fichier hors du dépôt>`. La clé secrète du projet ne va jamais dans l'app ni dans un dépôt. Vérification : `tools/test-comptes.mjs` (règles du schéma sur Postgres, puis deux appareils contre un faux serveur).
 
+## La version d'essai des familles (backlog TEC-54)
+
+`familles.html` (https://gluminou.github.io/devoirs/familles.html) est la même app pour des familles qui testent : ni clé GitHub, ni compte. Le parent installe l'app sur l'écran d'accueil, l'ouvre, puis tape un code court. La progression reste sur l'appareil et rien n'est envoyé ; l'Espace parents › Réglages › « Copie de la progression » enregistre un fichier, le reprend, ou efface tout.
+
+- **Fabrication.** `node tools/build.mjs` écrit `index.html` et `familles.html` à partir des mêmes sources : lignes `@@vente` et `@@appareil` de `src/index.html`, sans les lignes `@@famille` ni `@@compte`. En cas de conflit git sur l'un ou l'autre, garder n'importe quelle version puis relancer la commande. L'écran du code et la copie sont dans `familles.js`.
+- **Contenu.** `familles.json` est le contenu de `devoirs-data/content.json` sans prénom, ni listes de la classe, ni manuel, ni remise à zéro, chiffré. `node tools/familles.mjs` le réécrit quand le contenu ou les codes ont changé ; `tools/release.json` le lance à chaque version. Les familles le reçoivent à l'ouverture suivante. Conflit git : garder n'importe quelle version, relancer `node tools/familles.mjs`, puis `node tools/build.mjs`.
+- **Codes.** Ils sont dans le dépôt privé, `devoirs-data/familles-codes.json`, **jamais ici**. En ajouter : `node tools/familles.mjs --codes 12` (jusqu'à en avoir 12). En retirer un : l'enlever du fichier et relancer ; une famille déjà entrée garde son jeu.
+- **Jamais mélangée à la progression de Chloé.** Les deux pages partagent le stockage du navigateur : `familles.html` refuse de s'ouvrir sur un appareil qui a la clé de l'app ou une autre progression, et `index.html` efface une progression d'essai avant toute synchronisation si une clé est ajoutée ensuite.
+- **Vérification.** `node tools/check-familles.mjs` (dans la CI) rejoue tout cela avec un contenu et des codes inventés.
+
 ## Hors ligne et polices (4.103)
 
 - `sw.js` (service worker) garde une copie de la page, des scripts, des polices, et des dessins et voix déjà vus :

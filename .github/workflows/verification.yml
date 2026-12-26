@@ -26,7 +26,7 @@ jobs:
 
       # index.html est fabriqué à partir de src/ (backlog TEC-04) : plusieurs fils le modifiaient en même temps
       # et la 4.67.0 est sortie cassée à cause d'un conflit. On modifie src/, puis « node tools/build.mjs ».
-      - name: index.html correspond-il à ses sources (src/)
+      - name: index.html et familles.html correspondent-ils à leurs sources (src/)
         run: node tools/build.mjs --check
 
       # index.html s'écrit à la main. Le contenu des devoirs vit dans le dépôt privé
@@ -172,6 +172,11 @@ jobs:
       # Chromium contre un faux Supabase (connexion par code, synchronisation entre deux appareils, déconnexion).
       - name: Les comptes des familles suivent les règles
         run: node tools/test-comptes.mjs
+
+      # La version d'essai des familles (TEC-54, Glums, 26 décembre 2026) : familles.html s'ouvre avec un code, garde la
+      # progression sur l'appareil, n'appelle personne, et ne se mélange jamais avec la progression de Chloé.
+      - name: La version d'essai des familles reste à part
+        run: node tools/check-familles.mjs
 
       # Syntaxe de tous les .js et .json, concordance entre la version
       # embarquée et version.json, puis chargement réel de index.html dans
