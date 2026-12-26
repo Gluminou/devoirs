@@ -109,6 +109,7 @@ const TRACK={
  exercice_fin:['c','l','ok','q','sec'],
  premiere_fin:['r'],                 // PAR-35: end of the first adventure, r encore|bientot
  tuto:['e','r'],                     // PAR-25: tutorial fight, e debut|tap|pad|ear|end|fini, r 1|0
+ depart_baisse:['c','l','n'],        // CON-147: lost with nothing won since the trial fight, she starts lower (n = new level)
  combat_doux:['n'],                  // PAR-31: one of the first 3 Tests of a new profile, shorter (n = 1, 2 or 3)
  fin_classe:['c','l','n'],            // JEU-60: Test page of a subject whose class is finished (subject, language, monsters beaten)
  bonus_langues:['n'],                 // CON-73: the bonus of all the languages of Orthographe (how many so far)
