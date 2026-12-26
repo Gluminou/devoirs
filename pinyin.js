@@ -840,6 +840,7 @@ window.PINYIN={
 "只鸟":"zhī niǎo",
 "叫醒":"jiào xǐng",
 "叫醒怪兽":"jiào xǐng guài shòu",
+"叫醒我":"jiào xǐng wǒ",
 "叮叮当":"dīng dīng dāng",
 "可不填":"kě bù tián",
 "可以列竖式":"kě yǐ liè shù shì",
