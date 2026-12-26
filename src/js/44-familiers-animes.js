@@ -9,7 +9,7 @@ function petCle(cat,i,stage){return cat+':'+i+(stage>1?':2':'')}
 function petAnimeSrc(cat,i,stage){const m=/href="([^"]+)"/.exec(NL.pet(cat,i,stage>1?2:1)||'');return m?m[1]:null}
 // the touch: true when its scene has started (petReact then leaves it alone until the end)
 function petAnime(g,cat,i){const st=+(g.dataset.p||'').split(':')[2]>1?2:1;if(!petAnimable(cat,i,st))return false;const src=petAnimeSrc(cat,i,st);if(!src)return false;
- petAudio();g.classList.add('preacting');FAMILIERS.touche(petCle(cat,i,st),g,src,petFeteOn(cat,i,st)?`art/pet/fete/acc/${cat}-${i}-${st}.webp?v=1`:null).catch(()=>{}).then(()=>g.classList.remove('preacting'));return true}
+ petAudio();g.classList.add('preacting');FAMILIERS.touche(petCle(cat,i,st),g,src,petFeteOn(cat,i,st)?`art/pet/fete/acc/${cat}-${i}-${st}.webp?v=2`:null).catch(()=>{}).then(()=>g.classList.remove('preacting'));return true}
 function petAudio(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();sfxLoad()}catch(e){}}
 // the egg of the reveal: a canvas instead of the egg and the prize; null = the usual scene
 function petEclot(el,cat,i,col,motif){const cv=el.querySelector('canvas.eclot'),d=document.createElement('div');if(!cv)return null;d.innerHTML=eggSVG(cat,col,motif);

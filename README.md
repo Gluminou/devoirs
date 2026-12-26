@@ -181,7 +181,13 @@ node tools/release.mjs patch "What changed, in plain words"
 
 ## Le contour blanc des images
 
-Un seul contour blanc, de la même épaisseur partout : environ 2,5 % de la taille de l'image, celui des monstres (Glums, 25/12, ART-21). Il est dessiné **dans** l'image ; le style (`src/styles.css`) n'ajoute que l'ombre douce. `art/mon`, `art/pet` et `art/theme` l'ont déjà. Pour les stickers, la garde-robe, les mots dessinés et les icônes, les originaux restent sans contour (`art/stk`, `art/item`, `art/lw`, `art/ui` : ils servent aussi dans les questions) et `python3 tools/contour.py` fabrique la version avec contour dans `art/bord/`. **Après avoir ajouté ou changé une de ces images, relancer `python3 tools/contour.py`** (Pillow, numpy, scipy) et publier les deux ; si l'image existait déjà, monter aussi son `?v=`. La CI le vérifie (`tools/check-contour.mjs`).
+Un seul contour blanc, de la même épaisseur partout : **2,75 % de la taille du dessin** (son plus grand côté), entre 2,5 et 3 % acceptés (Glums, 25/12 ART-21 et 26/12 ART-32). Il est dessiné **dans** l'image ; le style (`src/styles.css`) n'ajoute que l'ombre douce.
+
+- **Une seule mesure**, celle de `tools/contour.py` : depuis chaque point du bord extérieur, la distance jusqu'au trait foncé le plus proche, valeur médiane. `python3 tools/contour.py --mesure` la fait sur toutes les images ; la CI la lance à chaque envoi et refuse une image hors de la règle.
+- **Contour dans l'image même** : monstres (`art/mon`), familiers (`art/pet`, `art/pet/fete`), Gribouille (`art/guide`), icônes et visiteurs des thèmes (`art/theme`, `art/i1` à `i9`, `t3`). Nouvelle image : `python3 tools/contour.py --ajuste` rabote un contour trop épais ou l'ajoute, sans recompresser les couleurs.
+- **Originaux sans contour** : stickers, garde-robe, mots dessinés, icônes (`art/stk`, `art/item`, `art/lw`, `art/ui`), qui servent aussi dans les questions. `python3 tools/contour.py` fabrique leur version avec contour dans `art/bord/`.
+- **Après un ajout ou un changement**, lancer la commande de la famille (Pillow, numpy, scipy) et publier le tout ; si l'image existait déjà, monter aussi son `?v=` (`BORD_V` dans `newlook.js` quand elles changent toutes). Autre contrôle de la CI : `tools/check-contour.mjs` (pas de contour doublé à l'écran).
+- Les animations des familiers (`familiers.js`) refont un bout de contour en code quand une aile, une queue ou un chapeau se détache : 13 à 16 points de large pour une image de 256.
 
 ## Sync between devices
 

@@ -1114,7 +1114,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .dipmini .dipico{font-size:24px}.dipmini .dipart{width:38px;height:38px}.dipmini .dipseal{width:42px;height:42px;right:-8px;top:-8px}.dipmini .dipfoot{font-size:12px}.dipmini .dipsign img{width:30px}
 .dipbig{margin:6px 0 12px}
 .dipnext{display:grid;gap:8px}.dipn{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:16px;padding:10px 14px;background:var(--paper);width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}.dipn:active{transform:scale(.98)}.dipgo{flex:none;font-size:30px;line-height:1;color:var(--dc,var(--muted));font-weight:700}
-.dipni{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:14px;background:var(--dc,var(--accent));font-size:28px}.dipni svg{width:40px;height:40px;overflow:visible;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 2px 3px rgba(0,0,0,.3))}.dipn>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.dipn small{color:var(--muted);font-weight:700}
+.dipni{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:14px;background:var(--dc,var(--accent));font-size:28px}.dipni svg{width:40px;height:40px;overflow:visible;filter:drop-shadow(1.1px 0 0 #fff) drop-shadow(-1.1px 0 0 #fff) drop-shadow(0 1.1px 0 #fff) drop-shadow(0 -1.1px 0 #fff) drop-shadow(0 2px 3px rgba(0,0,0,.3))}.dipn>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.dipn small{color:var(--muted);font-weight:700}
 .dipbar{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}.dipbar i{display:block;height:100%;border-radius:99px;background:var(--dc,var(--accent))}
 .dipnone{display:flex;align-items:center;gap:12px;justify-content:center;margin:8px 0 14px}.dipnone img{width:clamp(70px,16vw,100px);height:auto;flex:none}.dipnone p{margin:0;font-family:var(--display);font-weight:600;font-size:clamp(18px,4vw,22px);max-width:26ch}
 .dipth{display:grid;place-items:center;width:100%;height:100%;border-radius:10px;background:#FFF8E6;border:3px solid #C9A227;box-shadow:0 2px 3px rgba(0,0,0,.3)}.dipth svg{width:72%;height:72%;overflow:visible}.dipth.grand{background:none;border:0;box-shadow:none}.dipth.grand img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}.dipnl{font-family:var(--display);font-weight:600;color:var(--accent);white-space:nowrap}
@@ -6244,7 +6244,7 @@ function statRow(icon,title,sub,s){const r=rate(s.last);
 // each strip opens on the next monster to beat
 // 4.40 padlocks over what is still to win (Glums): closed = not yet, open = her next victory brings it. Temporary drawing in
 // the app's style (plum outline, flat fills); the final art is queued at the end of the art overhaul.
-function lockSVG(open){if(newLook())return `<svg viewBox="0 0 40 46" aria-hidden="true"><image href="${NL.ui(open?'lock-open':'lock-closed').replace('art/ui/','art/bord/ui/')}" x="0" y="0" width="40" height="46" preserveAspectRatio="xMidYMax meet"/></svg>`;
+function lockSVG(open){if(newLook())return `<svg viewBox="0 0 40 46" aria-hidden="true"><image href="art/bord/ui/lock-${open?'open':'closed'}.webp?v=${NL.bordV}" x="0" y="0" width="40" height="46" preserveAspectRatio="xMidYMax meet"/></svg>`;
  const O='#2B1E3F';return `<svg viewBox="0 0 40 46" aria-hidden="true">${open
  ?`<path d="M28 23V12a8 8 0 0 0-16 0V9" transform="rotate(-24 28 23) translate(0 -3)" fill="none" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M28 23V12a8 8 0 0 0-16 0V9" transform="rotate(-24 28 23) translate(0 -3)" fill="none" stroke="#C9CFDD" stroke-width="3" stroke-linecap="round"/>`
  :`<path d="M12 23V14a8 8 0 0 1 16 0V23" fill="none" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M12 23V14a8 8 0 0 1 16 0V23" fill="none" stroke="#A9B1C6" stroke-width="3" stroke-linecap="round"/>`}
@@ -7355,7 +7355,7 @@ function classWire(){const s=$('classsel');if(s)s.onchange=()=>{store.set('devoi
    The mascot (art/guide/mascotte.webp, GUIDE) speaks with the device's voice; a tap on it says it again. */
 // poses: wave (hello), point (shows where to tap), cheer (bravo), think; a pose not drawn yet falls back to wave
 // the mascot's name per language (Glums 2026-12-21: Scribble in English)
-const GUIDE={name:tt('Gribouille|nom de la mascotte'),poses:['wave','point','cheer','think'],img:p=>'art/guide/'+(GUIDE.poses.includes(p)?p:'wave')+'.webp?v=2'};
+const GUIDE={name:tt('Gribouille|nom de la mascotte'),poses:['wave','point','cheer','think'],img:p=>'art/guide/'+(GUIDE.poses.includes(p)?p:'wave')+'.webp?v=3'};
 // Glums (2026-12-20): CP and CE1 only at first. 4.113 (backlog CON-04): CE2 opens too; the trial may then probe the
 // CE2 levels (TRIAL_TOP empty = no cap). A class after CE2 needs its content first (CON-06, CM1).
 const GRADES=[['CP',tt('CP')],['CE1',tt('CE1')],['CE2',tt('CE2')]],TRIAL_TOP='';
@@ -8397,7 +8397,7 @@ function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
  header(tt('Ton premier monstre'),'');document.body.classList.add('nocorner');
  arenaStart('maths',0,'');Object.assign(battle,{tuto:true,hits:qs.length,dmg:1,max:qs.length,hp:qs.length});
  document.body.classList.add('inside');
- const a=$('arena');if(a){a.classList.add('tutoarena');const fn=a.querySelector('.fname');if(fn)fn.textContent=tt('Pépin');const im=a.querySelector('#mon image');if(im)im.setAttribute('href','art/mon/tuto.webp?v=4.136');
+ const a=$('arena');if(a){a.classList.add('tutoarena');const fn=a.querySelector('.fname');if(fn)fn.textContent=tt('Pépin');const im=a.querySelector('#mon image');if(im)im.setAttribute('href','art/mon/tuto.webp?v=4.158');
   // PAR-69 (Glums 26/12: one yellow egg here, none is yellow in the choice): the very three eggs of the choice
   const f=a.querySelector('.foe');if(f)f.insertAdjacentHTML('afterend',`<div class="tueggs" aria-hidden="true">${PET_BONUS.map((p,i)=>`<div class="tuegg">${eggSVG('bonus',p.egg,EGG_MOTIF[i%3])}</div>`).join('')}</div>`)}
  hpPaint(); // JEU-81
@@ -8855,7 +8855,7 @@ function petFeteDrawn(c,i,stage){return !!petFeteTab()[c+'-'+i+'-'+(stage>1?2:1)
 function petFeteOn(c,i,stage){return petFeteHas(c,i)&&!petFeteList('petfeteoff').includes(petFeteKey(c,i))&&petFeteDrawn(c,i,stage)}
 // the same box as NL.pet (x -25, y -47, 50 x 48, xMidYMax), the festive picture overflowing it where its accessory goes
 function petFeteImg(c,i,stage){const st=stage>1?2:1,t=petFeteTab()[c+'-'+i+'-'+st];if(!t)return null;const [w,h,dx,dy,W,H]=t,k=Math.min(50/w,48/h),x0=-25+(50-w*k)/2,y0=1-h*k;
- return `<image href="art/pet/fete/${c}-${i}-${st}.webp?v=2" x="${(x0-dx*k).toFixed(2)}" y="${(y0-dy*k).toFixed(2)}" width="${(W*k).toFixed(2)}" height="${(H*k).toFixed(2)}" preserveAspectRatio="none"/>`}
+ return `<image href="art/pet/fete/${c}-${i}-${st}.webp?v=3" x="${(x0-dx*k).toFixed(2)}" y="${(y0-dy*k).toFixed(2)}" width="${(W*k).toFixed(2)}" height="${(H*k).toFixed(2)}" preserveAspectRatio="none"/>`}
 // the next familiar to win its festive outfit: the one with her first, then hers in order; null when none is left
 function petFeteNext(){return [myPet(),...myPets()].filter(Boolean).find(x=>!petFeteHas(x.cat,x.i)&&petFeteDrawn(x.cat,x.i,x.stage))||null}
 // JEU-131 (Glums 26/12): an outfit at the 5th stamp of each card, the medal at the 10th (both came at the 10th before). A
@@ -8880,7 +8880,7 @@ function petCle(cat,i,stage){return cat+':'+i+(stage>1?':2':'')}
 function petAnimeSrc(cat,i,stage){const m=/href="([^"]+)"/.exec(NL.pet(cat,i,stage>1?2:1)||'');return m?m[1]:null}
 // the touch: true when its scene has started (petReact then leaves it alone until the end)
 function petAnime(g,cat,i){const st=+(g.dataset.p||'').split(':')[2]>1?2:1;if(!petAnimable(cat,i,st))return false;const src=petAnimeSrc(cat,i,st);if(!src)return false;
- petAudio();g.classList.add('preacting');FAMILIERS.touche(petCle(cat,i,st),g,src,petFeteOn(cat,i,st)?`art/pet/fete/acc/${cat}-${i}-${st}.webp?v=1`:null).catch(()=>{}).then(()=>g.classList.remove('preacting'));return true}
+ petAudio();g.classList.add('preacting');FAMILIERS.touche(petCle(cat,i,st),g,src,petFeteOn(cat,i,st)?`art/pet/fete/acc/${cat}-${i}-${st}.webp?v=2`:null).catch(()=>{}).then(()=>g.classList.remove('preacting'));return true}
 function petAudio(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();sfxLoad()}catch(e){}}
 // the egg of the reveal: a canvas instead of the egg and the prize; null = the usual scene
 function petEclot(el,cat,i,col,motif){const cv=el.querySelector('canvas.eclot'),d=document.createElement('div');if(!cv)return null;d.innerHTML=eggSVG(cat,col,motif);

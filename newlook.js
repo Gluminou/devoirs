@@ -57,6 +57,8 @@ const DRESS='M46.5 86.5 Q60 92 73.5 86.5 L78.5 89.5 L89.5 123.5 Q60 132 30.5 123
 const PERSO={x:-2.42,y:11.945,w:124.7,h:143.84};
 // bump when the images of art/perso change: the iPad keeps old images with the same name in its cache otherwise
 const PERSO_V='4.113.1'; // 4.113.1: space suit, boy's sleeves and shoulders without the brown hair crescents (ART-03)
+// the same for every picture that carries the white outline (art/mon, pet, theme, bord): bump when tools/contour.py changes them all
+const BORD_V='4.158'; // ART-32 (Glums 26/12): the outline is 2.75 % of the drawing everywhere
 const hex=c=>{c=String(c||'#888').replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(c.slice(i,i+2),16)/255)};
 const tint=(id,c)=>{const [r,g,b]=hex(c);return `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${r.toFixed(3)} 0 0 0 0 0 ${g.toFixed(3)} 0 0 0 0 0 ${b.toFixed(3)} 0 0 0 0 0 1 0"/></filter>`};
 const HAIRS=['long','couettes','queue','court','boucles','brosse','meche'];
@@ -249,19 +251,19 @@ const WEAR=new Set(["dictee-e0", "dictee-e1", "dictee-e10", "dictee-e2", "dictee
 // the T-shirt and shorts twins of the dresses (style « T-shirt et short »): art/item/s/<cat>-r<j>.webp
 const WEARS=new Set(["dictee-r0", "dictee-r1", "dictee-r2", "dictee-r3", "geo-r0", "geo-r1", "geo-r2", "geo-r3", "histoire-r0", "histoire-r1", "lecture-r0", "lecture-r1", "maths-r0", "maths-r1", "maths-r2", "maths-r3", "orthographe-r0", "orthographe-r1", "science-r0", "science-r1", "science-r3"]);
 // ART-21: the version with the white outline drawn in (art/bord); raw = without, for the dark shape of a thing not won yet
-const wear=(c,s,j,body,raw)=>{const k=c+'-'+(s==='robe'?'r':s==='shoes'?'s':'e')+j,sh=body==='short'&&s==='robe'&&WEARS.has(k);return sh||WEAR.has(k)?`<image href="${ART}${raw?'':'bord/'}item/${sh?'s/':''}${k}.webp?v=${PERSO_V}" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid meet"/>`:null};
+const wear=(c,s,j,body,raw)=>{const k=c+'-'+(s==='robe'?'r':s==='shoes'?'s':'e')+j,sh=body==='short'&&s==='robe'&&WEARS.has(k);return sh||WEAR.has(k)?`<image href="${ART}${raw?'':'bord/'}item/${sh?'s/':''}${k}.webp?v=${raw?PERSO_V:BORD_V}" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid meet"/>`:null};
 // Album stickers drawn by AI (Glums OK'd 2026-12-20): art/stk/<cat>-<j>.webp, list written by the image script; shown from art/bord, where
 // tools/contour.py draws the white outline (ART-21).
 const STKA=new Set(["dictee-0", "dictee-1", "dictee-10", "dictee-11", "dictee-12", "dictee-2", "dictee-3", "dictee-4", "dictee-5", "dictee-6", "dictee-7", "dictee-8", "dictee-9", "geo-0", "geo-1", "geo-10", "geo-11", "geo-12", "geo-2", "geo-3", "geo-4", "geo-5", "geo-6", "geo-7", "geo-8", "geo-9", "histoire-0", "histoire-1", "histoire-10", "histoire-11", "histoire-12", "histoire-2", "histoire-3", "histoire-4", "histoire-5", "histoire-6", "histoire-7", "histoire-8", "histoire-9", "lecture-0", "lecture-1", "lecture-10", "lecture-11", "lecture-12", "lecture-13", "lecture-14", "lecture-15", "lecture-16", "lecture-17", "lecture-2", "lecture-3", "lecture-4", "lecture-5", "lecture-6", "lecture-7", "lecture-8", "lecture-9", "maths-0", "maths-1", "maths-10", "maths-11", "maths-12", "maths-13", "maths-14", "maths-15", "maths-16", "maths-2", "maths-3", "maths-4", "maths-5", "maths-6", "maths-7", "maths-8", "maths-9", "orthographe-0", "orthographe-1", "orthographe-10", "orthographe-11", "orthographe-12", "orthographe-2", "orthographe-3", "orthographe-4", "orthographe-5", "orthographe-6", "orthographe-7", "orthographe-8", "orthographe-9", "science-0", "science-1", "science-10", "science-11", "science-12", "science-2", "science-3", "science-4", "science-5", "science-6", "science-7", "science-8", "science-9", "lecture-18", "lecture-19", "lecture-20", "lecture-21", "lecture-22", "lecture-23", "lecture-24", "lecture-25", "lecture-26", "lecture-27"]);
-const sticker=(c,j)=>STKA.has(c+'-'+j)?`<image href="${ART}bord/stk/${c}-${j}.webp?v=${PERSO_V}" x="0" y="0" width="64" height="64" preserveAspectRatio="xMidYMid meet"/>`:null;
+const sticker=(c,j)=>STKA.has(c+'-'+j)?`<image href="${ART}bord/stk/${c}-${j}.webp?v=${BORD_V}" x="0" y="0" width="64" height="64" preserveAspectRatio="xMidYMid meet"/>`:null;
 const MONCATS=['maths','dictee','geo','science','lecture','histoire','orthographe'];
 const DHAT={"0":[79.6,3.2,1],"1":[75.9,-6.7,1],"2":[79.8,23.3,1],"3":[86.6,-8.7,1],"4":[84.9,-5.0,1],"5":[98.0,-5.9,1],"6":[92.3,5.2,1],"7":[84.1,-0.1,1],"8":[80.8,-0.1,1],"9":[80.4,-0.1,1],"10":[85.7,-11.2,1],"11":[76.3,4.8,1],"12":[79.6,1.9,1],"13":[82.3,-2.6,1],"14":[79.6,-6.7,1],"15":[70.8,4.4,1],"16":[78.2,-9.9,1],"17":[81.4,-11.2,1],"18":[85.1,-2.2,1],"19":[65.9,12.6,1],"20":[82.0,17.9,1],"21":[75.1,-11.2,1],"22":[83.7,-11.2,1],"23":[87.8,9.7,1],"24":[80.0,17.5,1],"25":[74.7,0.3,1],"26":[75.1,15.1,1],"27":[77.1,-4.6,1],"28":[67.3,10.5,1],"29":[76.5,-11.2,1],"30":[79.6,2.8,1],"31":[73.4,3.2,1],"32":[88.2,-11.2,1],"33":[90.0,-11.2,1],"34":[79.6,14.2,1],"35":[79.6,3.2,1],"36":[88.4,-11.2,1],"37":[78.4,0.7,1],"38":[79.6,16.7,1],"39":[103.4,15.1,1],"40":[79.6,33.5,1],"41":[79.6,25.7,1],"42":[84.1,-9.1,1],"43":[79.6,33.9,1],"44":[79.6,47.0,1],"45":[80.0,-11.2,1],"46":[79.6,8.9,1],"47":[79.6,-4.2,1]};
 // 4.111: the maths have 4 more monsters (files 48-51), shown before the emperor (file 47), who stays the last one
-// own cache version for one redrawn monster (bump here, not PERSO_V): 4.112 Bavardou's empty speech bubble filled (ART-07)
-const MON_V={'lecture-6':'4.112'};
+// own cache version for one redrawn monster (bump here, not BORD_V)
+const MON_V={};
 const MONX={maths:4},monFile=(L,cat)=>{const x=MONX[cat]||0;return !x||L<47?L:L===47+x?47:L+1};
 function monster(L,cat,lang){if(!MONCATS.includes(cat)||!(L>=0&&L<48+(MONX[cat]||0)))return null;
- let im=`<image href="${ART}mon/${cat}-${monFile(L,cat)}.webp?v=${MON_V[cat+'-'+monFile(L,cat)]||PERSO_V}" x="-2" y="-12" width="164" height="164" preserveAspectRatio="xMidYMax meet"/>`,defs='';
+ let im=`<image href="${ART}mon/${cat}-${monFile(L,cat)}.webp?v=${MON_V[cat+'-'+monFile(L,cat)]||BORD_V}" x="-2" y="-12" width="164" height="164" preserveAspectRatio="xMidYMax meet"/>`,defs='';
  if(cat==='dictee'&&lang&&typeof dlc==='function'){const l=dlc(lang),id='nlm'+(++uid),h=DHAT[L]||[80,8,1];
   defs=`<defs><filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="${DHUE[l]}"/></filter></defs>`;
   im=`<g filter="url(#${id})">${im}</g>`}  // the hat laid on top looked wrong (Glums 03:54): language shown by colour only
@@ -271,8 +273,8 @@ function monster(L,cat,lang){if(!MONCATS.includes(cat)||!(L>=0&&L<48+(MONX[cat]|
 // the grown one from the new baby (art/pet/<cat>-<i>-<stage>.webp, white outline baked); feet at (0,0) like the code ones
 const PET_CATS=['maths','dictee','geo','science','lecture','histoire','orthographe','bonus'];
 // a familiar redrawn later gets its own version here, so only its pictures are fetched again (ART-09: Pixel the chameleon)
-const PET_V={'science-0':'4.147'}; // 4.147: his white outline as thin as the others' (ART-21)
-const pet=(cat,i,stage)=>PET_CATS.includes(cat)&&i>=0&&i<3?`<image href="${ART}pet/${cat}-${i}-${stage>1?2:1}.webp?v=${PET_V[cat+'-'+i]||PERSO_V}" x="-25" y="-47" width="50" height="48" preserveAspectRatio="xMidYMax meet"/>`:null;
+const PET_V={};
+const pet=(cat,i,stage)=>PET_CATS.includes(cat)&&i>=0&&i<3?`<image href="${ART}pet/${cat}-${i}-${stage>1?2:1}.webp?v=${PET_V[cat+'-'+i]||BORD_V}" x="-25" y="-47" width="50" height="48" preserveAspectRatio="xMidYMax meet"/>`:null;
 // the Jardin enchanté theme (science, index 1), drawn first (pilot); the 11 others came with the night overhaul
 // (Glums 2026-12-20: band, ground, visitor and the 6 icons all by AI, art/theme/<cat>-<i>-<part>.webp).
 // THM is written by the image script: band (b) and ground (g) sizes in pixels.
@@ -281,9 +283,9 @@ const THM={"dictee:0":{"b":[1043,176],"g":[1184,176]},"dictee:1":{"b":[912,176],
 const strip=(f,w=1408,h=176)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice"><image href="${ART}${f}" width="${w}" height="${h}"/></svg>`;
 const tf=key=>'theme/'+key.replace(':','-');
 const theme=key=>key===JARDIN?{band:strip('t1-bande.webp'),ground:strip('t2-sol.webp')}:THM[key]?{band:strip(`${tf(key)}-band.webp?v=${PERSO_V}`,...THM[key].b),ground:strip(`${tf(key)}-ground.webp?v=${PERSO_V}`,...THM[key].g)}:null;
-const visitor=key=>key===JARDIN?`<img src="${ART}t3-escargot.webp" alt="" style="width:100%;display:block">`:THM[key]?`<img src="${ART}${tf(key)}-visitor.webp?v=${PERSO_V}" alt="" style="width:100%;display:block">`:null;
+const visitor=key=>key===JARDIN?`<img src="${ART}t3-escargot.webp" alt="" style="width:100%;display:block">`:THM[key]?`<img src="${ART}${tf(key)}-visitor.webp?v=${BORD_V}" alt="" style="width:100%;display:block">`:null;
 const ICONS={maths:'i1-maths-tournesol',dictee:'i2-dictee-abeille',geo:'i3-geo-escargot',science:'i4-science-pot',exo:'i5-exo-graines',test:'i6-test-coccinelle',lecture:'i7-lecture-livre',histoire:'i8-histoire-chateau',orthographe:'i9-orthographe-plume'};
-const icon=(key,n)=>key===JARDIN&&ICONS[n]?img(ICONS[n]+'.webp',-3,-3,54,54):THM[key]&&ICONS[n]?img(`${tf(key)}-${n}.webp?v=${PERSO_V}`,-3,-3,54,54):null;
+const icon=(key,n)=>key===JARDIN&&ICONS[n]?img(ICONS[n]+'.webp',-3,-3,54,54):THM[key]&&ICONS[n]?img(`${tf(key)}-${n}.webp?v=${BORD_V}`,-3,-3,54,54):null;
 // album décors: « le jardin » (science, index 0) from the pilot; the 15 others drawn by AI (art/decor/<cat>-<j>.webp,
 // DEC written by the image script). Glums chose « image IA + petites animations »: a light animated SVG laid on top
 // (twinkles, bubbles, snow, petals...), left out for the still thumbnails.
@@ -319,5 +321,5 @@ const ui=n=>`${ART}ui/${n}.webp?v=${PERSO_V}`;
 const st=document.createElement('style');st.textContent='svg.nlimg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))!important}.mascot svg.nl .arm.l{transform-origin:34.9px 104.3px}.mascot svg.nl .arm.r{transform-origin:81.8px 104px}.mascot.m-sad svg.nl .arm.l{transform:rotate(-12deg)}.mascot.m-sad svg.nl .arm.r{transform:rotate(12deg)}';
 (document.head||document.documentElement).appendChild(st);
 
-window.NL={avatar:avatarImg,warm,cool,thumb,wear,sticker,fxShift:{'maths:0':[-3,-7]},avatarCode:avatar,item,monster,pet,theme,visitor,icon,decor,ui};
+window.NL={avatar:avatarImg,warm,cool,thumb,wear,sticker,fxShift:{'maths:0':[-3,-7]},avatarCode:avatar,item,monster,pet,theme,visitor,icon,decor,ui,bordV:BORD_V};
 })();
