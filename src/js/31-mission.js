@@ -20,7 +20,7 @@ function misOn(){return store.get('devoirs.missionoff',false)!==true}
 function misCard(){return 10}
 function misCount(){return Math.max(0,Math.floor(+store.get('devoirs.missionstk',0)||0))}
 // the subjects she could be challenged on, Orthographe once per language
-function misCands(){const l=[];shown().filter(c=>!catSoon(c)).forEach(c=>{if(c==='orthographe')dLangs().forEach(g=>l.push({c,l:g}));else l.push({c})});return l}
+function misCands(){const l=[];shown().filter(c=>!catSoon(c)&&!subjectLocked(c)).forEach(c=>{if(c==='orthographe')dLangs().forEach(g=>l.push({c,l:g}));else l.push({c})});return l}
 function misPick(){const L=store.get(SLOG,[])||[],t0=Date.parse(today()),wk=dstr(new Date(Date.now()-6*864e5));
  const S=misCands().map(x=>{let last='',sec=0;L.forEach(e=>{if(!e||!isAct(e,x.c,x.l))return;if(e.d>last)last=e.d;if(e.d>=wk)sec+=+e.sec||0});
   const days=last?Math.round((t0-Date.parse(last))/864e5):30;return Object.assign({},x,{sec,days,score:Math.min(days,14)*600-sec})});
@@ -41,7 +41,10 @@ function misGateLeft(){const g=store.get('devoirs.misgate',null);if(g&&typeof g=
 function misSay(){return tt('Voici tes défis du jour ! Fais un exercice dans chaque matière qui a une étoile. Finis-les tous pour gagner un tampon.')}
 function missionToday(){if(!misOn()||typeof C==='undefined'||!C||!misGate())return null;const d=today();let m=store.get('devoirs.mission',null);
  if(!m||m.d!==d||!Array.isArray(m.list)){m={d,list:misPick(),done:[]};if(!m.list.length)return null;store.set('devoirs.mission',m)}
- if(!Array.isArray(m.done))m.done=[];return m}
+ if(!Array.isArray(m.done))m.done=[];
+ // CON-157: a challenge drawn before Orthographe was behind its padlock: another subject takes its place
+ const k=m.list.findIndex((x,i)=>subjectLocked(x.c)&&!m.done.includes(i));if(k>=0){const y=misCands().find(x=>!m.list.some(z=>z.c===x.c));if(y)m.list[k]=y;else if(m.list.length>1&&!m.done.length)m.list.splice(k,1);store.set('devoirs.mission',m)}
+ return m}
 // the badge on a subject's tile on the home page
 function missionBadge(c){const m=missionToday();if(!m)return '';const i=m.list.findIndex(x=>x.c===c);if(i<0)return '';
  const x=m.list[i],ok=m.done.includes(i),fl=x.l&&LANGS[x.l]?' '+LANGS[x.l].flag:'';

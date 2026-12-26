@@ -74,6 +74,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  if(CATS[a]&&freeDayOver()){companion('');freeBye(a);return}
  // her character in the corner wears the equipment of the category on screen
  companion(CATS[a]?a:'');
+ if(subjectLocked(a)){orthLockPage();return} // CON-157: whatever leads there (a present to win, an old address)
  if(a==='flash')b?flashDeck(b):flashMenu();
  else if(a==='lecture')b?LECT.route(b,c):catHome('lecture');
  else if(a==='maths')b?maths(b,c):catHome('maths');

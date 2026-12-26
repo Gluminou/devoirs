@@ -54,7 +54,7 @@ const pl=(n,one,many)=>(UIL==='fr'?n>1:n!==1)?many:one;
 // « Mes activités »: one tile per subject. Backlog ART-12 (Glums 2026-12-21): the icon and the subject's name only,
 // no « Exercice et test » under it. The new home (JEU-16) shows them under its tab, without the title.
 function actTiles(noTitle){const T=shown().map(k=>[k,...SECTIONS[k]]);return `${noTitle?'':`<h2 class="homesect acts">${tt('Mes activités')}</h2>`}<div class="tiles acts">
-  ${T.map(t=>`<button class="tile" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b></span>${missionBadge(t[0])}</button>`).join('')}</div>`}
+  ${T.map(t=>{const lk=subjectLocked(t[0]);return `<button class="tile${lk?' shut':''}" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b></span>${lk?lockBadge(0):missionBadge(t[0])}</button>`}).join('')}</div>`}
 /* Backlog JEU-16 (Glums' choice E, 2026-12-21): the greeting, then her character big and still in the middle (touching
    her opens Mon personnage), then two tabs « Mes activités » / « Mes trésors » over pages that slide sideways: the
    activities (3 columns on the iPad, 2 on a phone), then the eight collection tiles, all the same size (ART-11: 4

@@ -2114,6 +2114,26 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
  body.battle .lwrap :is(.lpics,.lwords){gap:8px}
  body.battle .lwrap .lwords.tx .gc{min-height:56px;padding-block:6px}
 }
+/* CON-157: Orthographe behind its padlock until the 7th monster of Lecture (48-orthographe-fermee.js) */
+.tile.shut{position:relative}.tile.shut>.ic{opacity:.5;filter:saturate(.6)}
+.tile.shut .lk{left:auto;right:9%;top:12%;width:auto;height:min(58%,84px);aspect-ratio:40/46;margin:0}
+.orthlock{display:flex;flex-direction:column;align-items:center;gap:clamp(14px,3vh,30px);margin-top:clamp(8px,3vh,40px);text-align:center}
+.olpic{position:relative;width:clamp(130px,24vh,210px);aspect-ratio:1;border-radius:32px;display:grid;place-items:center;border:5px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.olpic .ic{font-size:clamp(76px,14vh,124px);line-height:1;display:grid;place-items:center}
+.orthlock .olpic .ic{opacity:.6}.olpic .lk{width:46%;height:52%;margin:-26% 0 0 -23%}
+.orthlock .catline{font-size:clamp(20px,4.4vw,28px);max-width:22em;text-wrap:balance}
+.olrow{display:flex;align-items:flex-end;justify-content:center;gap:clamp(2px,1vw,12px);width:100%;max-width:760px}
+.olrow>span{flex:1 1 0;min-width:0;max-width:92px}.olrow>span.last{flex-grow:1.7;max-width:150px}
+.olrow svg,.olrow img{width:100%;height:auto;display:block}.olrow .shadow{display:block}.olrow .shadow svg{filter:brightness(0)!important;opacity:.2}.olrow .now .shadow svg{opacity:.4}.olrow .shadow svg svg,.olrow .shadow svg .nlimg{filter:none!important;opacity:1}
+.olrow .now{animation:lk-wig 3.2s ease-in-out infinite;transform-origin:50% 90%}
+.orthshow{--c:1.2s}.orthshow .olpic{animation:chest-pop .4s cubic-bezier(.3,1.6,.5,1) both;transform-origin:50% 60%}
+.orthshow .olk{position:absolute;left:27%;top:24%;width:46%;height:52%}.orthshow .olk svg{width:100%;height:100%}
+.orthshow .olk.shut{animation:lk-wig .5s ease-in-out .5s 2,envgone 0s linear 1.3s forwards;transform-origin:50% 90%}
+.orthshow .olk.open{opacity:0;animation:olkopen 1.1s ease-in 1.3s forwards}
+.orthshow .olpic .ic{opacity:.45;animation:olklit .4s ease-out 1.9s forwards}
+@keyframes olkopen{0%{opacity:1;transform:none}45%{opacity:1;transform:scale(1.18)}100%{opacity:0;transform:translateY(60%) rotate(18deg)}}
+@keyframes olklit{to{opacity:1;transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.olrow .now{animation:none}}
 </style>
 </head>
 <body>
@@ -2803,6 +2823,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  if(CATS[a]&&freeDayOver()){companion('');freeBye(a);return}
  // her character in the corner wears the equipment of the category on screen
  companion(CATS[a]?a:'');
+ if(subjectLocked(a)){orthLockPage();return} // CON-157: whatever leads there (a present to win, an old address)
  if(a==='flash')b?flashDeck(b):flashMenu();
  else if(a==='lecture')b?LECT.route(b,c):catHome('lecture');
  else if(a==='maths')b?maths(b,c):catHome('maths');
@@ -5068,6 +5089,7 @@ function pendingReveals(){if(battle||$('reveal'))return;
  const q=store.get('devoirs.show',null)||[];if(q.length){const [c,v]=q[0];store.set('devoirs.show',q.slice(1));if(CATS[c]&&rewardOf(c,v)){window._afterReveal=pendingReveals;gearReveal(c,v);return}return pendingReveals()}
  for(const c of Object.keys(CATS).filter(hasGear)){const w=wins(c),s=+store.get('devoirs.seen.'+c,w);
   if(w>s){if(rewardOf(c,s+1)){window._afterReveal=pendingReveals;gearReveal(c,s+1);return}store.set('devoirs.seen.'+c,s+1)}}
+ if(orthDue())return orthReveal(pendingReveals); // CON-157
  if(bonusGrowMaybe())return;missionChest()} // JEU-54: the chest of the day's mission comes after the rewards of her victories
 // R0: a reward that is not in the ladder (PAR-26: the familiar of the first egg, its growth), drawn the same way
 function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind==='pet')petNewMark(cat,r.j);track('deblocage_vu',{c:cat,v,type:r.kind});
@@ -5163,7 +5185,7 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
  // and Gribouille cheers her on; won, he sends her to wear her present, as after a trial fight.
  const first=ftuePicking();if(win||!first)ftueFirstFightDone(!win);
  if(b)runClear(cat,lang); // the Test is over: the next one is a new one
- const before=wins(cat),bonWas=lgBonusLevel();if(win)store.set(lvlKey(cat,lang),L+1);const easy=!win&&!!b&&stepDown(cat,lang),cd=!win&&b&&!easy?cdStart(b):null;if(cd&&first)ftueFirstFightDone(true); /* JEU-107 (Glums 26/12): lost with a nap (PAR-34) there is no « Réessayer », so the first launch ends here too: her subject page shows the sleeping monster and its exercise, not « Prête pour ton premier monstre ? » */const after=wins(cat);if(after>before)earlyMini(cat,after);let rw=after>before?rewardOf(cat,after):null;
+ const shut=win&&orthLocked(),before=wins(cat),bonWas=lgBonusLevel();if(win)store.set(lvlKey(cat,lang),L+1);const opened=orthWon(cat,lang,shut);const easy=!win&&!!b&&stepDown(cat,lang),cd=!win&&b&&!easy?cdStart(b):null;if(cd&&first)ftueFirstFightDone(true); /* JEU-107 (Glums 26/12): lost with a nap (PAR-34) there is no « Réessayer », so the first launch ends here too: her subject page shows the sleeping monster and its exercise, not « Prête pour ton premier monstre ? » */const after=wins(cat);if(after>before)earlyMini(cat,after);let rw=after>before?rewardOf(cat,after):null;
  const bon=win?lgBonusWin(cat,bonWas):0,only=bon&&!rw&&after<=before;let rwCat=cat,rwV=after;if(only){rwCat='dictee';rwV=bon;rw=rewardOf(rwCat,rwV)}if(bon)seenBefore('dictee',bon,!rewardOf('dictee',bon));
  const allWon=win&&after>before&&!rw&&!first; // CON-03: a victory after the last unlock of the subject
  if(after>before)seenBefore(cat,after,!(rw&&rwCat===cat)); // the last victory whose unlock she has seen (TEC-37: once she opened it)
@@ -5172,7 +5194,8 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
  const fin=win&&L+1>stopTop(cat,lang); // JEU-60: that was the last monster of her class here
  // PAR-82: a victory has its own pages (45-victoire.js): her present, then she puts it on, then what comes next
  if(win)return victoryStart({ok,n,cat,lang,next:fin?null:L+1,rw,rCat:rwCat,rV:rwV,then:bon&&!only?{cat:'dictee',v:bon}:null,first,guided:first,again,done:()=>go(backTo),
-  after:dips.length?()=>diplomaReveal(dips):null,below:first?'':extra||'',
+  after:dips.length||opened?()=>diplomaReveal(dips,()=>{if(view().querySelector('.vicend'))orthReveal()}):null, // CON-157: then the subject it opens (left before it: on home, pendingReveals)
+ below:first?'':extra||'',
   more:`${only?`<p class="next">🏅 ${tt('Cadeau bonus !')}</p>`:''}${allWon?allWonHTML(cat):''}${cat==='orthographe'?lgBonusLine():''}${fin?`<p class="next">🎓 ${tt('Tu as battu le dernier monstre de ta classe ici !')}</p>`:''}`,
   wire:()=>{if(allWon)allWonWire(cat);view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,x.dataset.l||lang||'fr-FR',.7))}});
 // Backlog JEU-41/42 (Glums 22/12: « pas fun du tout et pas dans la DA », « une fois l'animation terminée il revient »):
@@ -5202,7 +5225,7 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
    its ladder), a victory brings nothing more. Under the victory, Gribouille says so and offers up to 3 other subjects
    that still have something to win; when none is left, he congratulates her. He says it aloud once per subject
    (devoirs.toutgagne, synced), the card shows at every such victory. Function declarations: battleEnd calls them. */
-function allWonLeft(cat){return shown().filter(c=>c!==cat&&SUBJECTS.includes(c)&&wins(c)<ladderOf(c).length).slice(0,3)}
+function allWonLeft(cat){return shown().filter(c=>c!==cat&&!subjectLocked(c)&&SUBJECTS.includes(c)&&wins(c)<ladderOf(c).length).slice(0,3)}
 function allWonSay(cat){return allWonLeft(cat).length?G_SAY.allWon:shortsOn()?G_SAY.allDoneB:G_SAY.allDone}
 function allWonHTML(cat){const o=allWonLeft(cat);
  return `<div class="allwon">${guideHTML(allWonSay(cat),'cheer')}${o.length?`<div class="row">${o.map(c=>`<button class="btn" data-go="#${c}">${SECTIONS[c][0]} ${esc(SECTIONS[c][1])}</button>`).join('')}</div>`:''}</div>`}
@@ -7164,7 +7187,7 @@ const pl=(n,one,many)=>(UIL==='fr'?n>1:n!==1)?many:one;
 // « Mes activités »: one tile per subject. Backlog ART-12 (Glums 2026-12-21): the icon and the subject's name only,
 // no « Exercice et test » under it. The new home (JEU-16) shows them under its tab, without the title.
 function actTiles(noTitle){const T=shown().map(k=>[k,...SECTIONS[k]]);return `${noTitle?'':`<h2 class="homesect acts">${tt('Mes activités')}</h2>`}<div class="tiles acts">
-  ${T.map(t=>`<button class="tile" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b></span>${missionBadge(t[0])}</button>`).join('')}</div>`}
+  ${T.map(t=>{const lk=subjectLocked(t[0]);return `<button class="tile${lk?' shut':''}" data-go="#${t[0]}" style="background:var(${t[4]})"><span class="ic">${t[1]}</span><span><b>${t[2]}</b></span>${lk?lockBadge(0):missionBadge(t[0])}</button>`}).join('')}</div>`}
 /* Backlog JEU-16 (Glums' choice E, 2026-12-21): the greeting, then her character big and still in the middle (touching
    her opens Mon personnage), then two tabs « Mes activités » / « Mes trésors » over pages that slide sideways: the
    activities (3 columns on the iPad, 2 on a phone), then the eight collection tiles, all the same size (ART-11: 4
@@ -7938,11 +7961,11 @@ function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();c
 function subjectsScreen(){header(tt('Choix des matières'),'#espace/reglages');const LL=['fr-FR','en-GB','zh-CN'].filter(l=>KEYS[l]);
  const draw=()=>{const subs=shown().filter(k=>SUBJECTS.includes(k)),langs=dLangs();
   view().innerHTML=`<p class="note" style="text-align:left;margin:0">${tt("Les matières cochées apparaissent sur l'accueil. Retirer une matière n'efface rien : sa progression revient telle quelle si tu la remets.")}</p>
-   <p class="sect">${tt('Les matières')}</p><div class="chips">${subjectsAvail().map(k=>`<button class="chip" data-s="${k}" aria-pressed="${subs.includes(k)}">${SECTIONS[k][0]} ${esc(SECTIONS[k][1])}</button>`).join('')}</div>
+   <p class="sect">${tt('Les matières')}</p><div class="chips">${subjectsAvail().map(k=>`<button class="chip" data-s="${k}" aria-pressed="${subs.includes(k)}">${SECTIONS[k][0]} ${esc(SECTIONS[k][1])}${subjectLocked(k)?' 🔒':''}</button>`).join('')}</div>${orthParentHTML()}
    ${subs.includes('orthographe')||subs.includes('lecture')?`<p class="sect">${langsTitle(subs)}</p><div class="chips">${LL.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${langs.includes(l)}">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?` <small>${esc(LANGS[l].sub.split(' · ')[0])}</small>`:''}</button>`).join('')}</div>`:''}
    `;
   view().querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;let n=subs.includes(k)?subs.filter(x=>x!==k):[...subs,k];if(!n.length)return;store.set('devoirs.subjects',SUBJECTS.filter(x=>n.includes(x)));sfx('pop');draw()});
-  view().querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const l=b.dataset.l;let n=langs.includes(l)?langs.filter(x=>x!==l):[...langs,l];if(!n.length)return;store.set('devoirs.langs',LL.filter(x=>n.includes(x)));sfx('pop');draw()})};
+  view().querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const l=b.dataset.l;let n=langs.includes(l)?langs.filter(x=>x!==l):[...langs,l];if(!n.length)return;store.set('devoirs.langs',LL.filter(x=>n.includes(x)));sfx('pop');draw()});orthParentWire(draw)};
  draw()}
 function languageScreen(){header(tt('Choix de la langue'),'#espace/reglages');
  view().innerHTML=`<p class="sect">${tt("La langue de l'app")}</p><div class="chips">${Object.keys(UI_LANGS).map(l=>`<button class="chip" data-ui="${l}" aria-pressed="${l===UIL}">${UI_LANGS[l].flag} ${esc(UI_LANGS[l].name)}${UI_LANGS[l].sub?` <small>${esc(UI_LANGS[l].sub)}</small>`:''}${uiDone(l)?'':` <small>(${tt('en préparation')})</small>`}</button>`).join('')}</div>
@@ -8596,7 +8619,7 @@ function firstEnd(){const [hi,bye]=firstEndSay(),won=firstEndWon(),el=document.c
    numbers; in CE1 and CE2 reading or spelling and maths, then discovering the world. Only among the subjects the
    parents chose (shown()); when fewer than three of the advised ones are there, the next shown ones fill in.
    Function declarations only: the home page draws before this file runs. */
-function pickAdvised(){const g=gradeNow(),S=shown().filter(k=>!catSoon(k)),
+function pickAdvised(){const g=gradeNow(),S=shown().filter(k=>!catSoon(k)&&!subjectLocked(k)),
   A={CP:['lecture','maths','orthographe'],CE1:['lecture','maths','orthographe'],CE2:['maths','orthographe','science']}[g]||['lecture','maths','orthographe'];
  const out=A.filter(k=>S.includes(k));S.forEach(k=>{if(out.length<3&&!out.includes(k))out.push(k)});return out.slice(0,3)}
 // PAR-47 (Glums 23/12): a child who cannot read « Orthographe » yet taps the loudspeaker of a tile (the gesture learnt
@@ -8604,7 +8627,7 @@ function pickAdvised(){const g=gradeNow(),S=shown().filter(k=>!catSoon(k)),
 function pickSays(){return{maths:tt('En mathématiques, on compte et on calcule !'),orthographe:tt('En orthographe, on apprend à bien écrire les mots !'),lecture:tt('En lecture, on lit des sons, des mots et de petites histoires !'),
  geo:tt('En géographie, on découvre la Terre et sa carte !'),science:tt('En sciences, on découvre les animaux, les plantes et le corps !'),histoire:tt('En histoire, on découvre comment on vivait avant !')}}
 function pickTiles(){const adv=pickAdvised(),rest=shown().filter(k=>!adv.includes(k)),g=gradeNow();
- const tile=k=>{const t=SECTIONS[k];return `<div class="pickcell"><button class="tile" data-go="#${k}" style="background:var(${t[3]})"><span class="ic">${t[0]}</span><span><b>${t[1]}</b></span></button>${pickSays()[k]?`<button class="pickhear" data-hear="${k}" aria-label="${tt('Écouter')}">🔊</button>`:''}</div>`};
+ const tile=k=>{const t=SECTIONS[k];const lk=subjectLocked(k);return `<div class="pickcell"><button class="tile${lk?' shut':''}" data-go="#${k}" style="background:var(${t[3]})"><span class="ic">${t[0]}</span><span><b>${t[1]}</b></span>${lk?lockBadge(0):''}</button>${pickSays()[k]?`<button class="pickhear" data-hear="${k}" aria-label="${tt('Écouter')}">🔊</button>`:''}</div>`};
  return `<p class="sect pickadv">${tt('Pour bien commencer en {g}',{g:esc((GRADES.find(x=>x[0]===g)||[g,g])[1])})}</p><div class="tiles acts">${adv.map(tile).join('')}</div>
   ${rest.length?`<div class="row pickmore"><button class="btn big" id="pickall">${tt('Toutes les matières')}</button></div><div class="tiles acts pickrest" hidden>${rest.map(tile).join('')}</div>`:''}`}
 function pickWire(v){v.querySelectorAll('.pickhear').forEach(h=>h.onclick=()=>{const s=pickSays()[h.dataset.hear],g=v.querySelector('.fpickg .guide'),t=g&&g.querySelector('.gbub');if(t){t.textContent=s;g.dataset.say=s}
@@ -8877,7 +8900,7 @@ function misOn(){return store.get('devoirs.missionoff',false)!==true}
 function misCard(){return 10}
 function misCount(){return Math.max(0,Math.floor(+store.get('devoirs.missionstk',0)||0))}
 // the subjects she could be challenged on, Orthographe once per language
-function misCands(){const l=[];shown().filter(c=>!catSoon(c)).forEach(c=>{if(c==='orthographe')dLangs().forEach(g=>l.push({c,l:g}));else l.push({c})});return l}
+function misCands(){const l=[];shown().filter(c=>!catSoon(c)&&!subjectLocked(c)).forEach(c=>{if(c==='orthographe')dLangs().forEach(g=>l.push({c,l:g}));else l.push({c})});return l}
 function misPick(){const L=store.get(SLOG,[])||[],t0=Date.parse(today()),wk=dstr(new Date(Date.now()-6*864e5));
  const S=misCands().map(x=>{let last='',sec=0;L.forEach(e=>{if(!e||!isAct(e,x.c,x.l))return;if(e.d>last)last=e.d;if(e.d>=wk)sec+=+e.sec||0});
   const days=last?Math.round((t0-Date.parse(last))/864e5):30;return Object.assign({},x,{sec,days,score:Math.min(days,14)*600-sec})});
@@ -8898,7 +8921,10 @@ function misGateLeft(){const g=store.get('devoirs.misgate',null);if(g&&typeof g=
 function misSay(){return tt('Voici tes défis du jour ! Fais un exercice dans chaque matière qui a une étoile. Finis-les tous pour gagner un tampon.')}
 function missionToday(){if(!misOn()||typeof C==='undefined'||!C||!misGate())return null;const d=today();let m=store.get('devoirs.mission',null);
  if(!m||m.d!==d||!Array.isArray(m.list)){m={d,list:misPick(),done:[]};if(!m.list.length)return null;store.set('devoirs.mission',m)}
- if(!Array.isArray(m.done))m.done=[];return m}
+ if(!Array.isArray(m.done))m.done=[];
+ // CON-157: a challenge drawn before Orthographe was behind its padlock: another subject takes its place
+ const k=m.list.findIndex((x,i)=>subjectLocked(x.c)&&!m.done.includes(i));if(k>=0){const y=misCands().find(x=>!m.list.some(z=>z.c===x.c));if(y)m.list[k]=y;else if(m.list.length>1&&!m.done.length)m.list.splice(k,1);store.set('devoirs.mission',m)}
+ return m}
 // the badge on a subject's tile on the home page
 function missionBadge(c){const m=missionToday();if(!m)return '';const i=m.list.findIndex(x=>x.c===c);if(i<0)return '';
  const x=m.list[i],ok=m.done.includes(i),fl=x.l&&LANGS[x.l]?' '+LANGS[x.l].flag:'';
@@ -9265,6 +9291,50 @@ function freeSay(){return firstEndSay()[1]} // « À bientôt ! Tes monstres t'a
 function freeBye(cat){track('gratuit_fin',{c:cat||''});header('','#');const say=freeSay();
  view().innerHTML=`<div class="party freebye"><div class="fsg bye">${guideHTML(say,'wave')}</div><div class="row"><button class="btn main big" id="freehome">${tt('Terminer')}</button></div></div>`;
  guideWire(view());setTimeout(()=>{if(view().querySelector('.freebye'))gSpeak(say)},G_IN);$('freehome').onclick=()=>go('#')}
+/* ---------- CON-157: Orthographe opens with the 7th monster of Lecture ---------- */
+/* Glums (26/12): a beginner of CP cannot spell before reading (« très, trés, trèx, trè » was one of the first questions of
+   the game). His idea: Orthographe is an unlock of Lecture. The 7th monster (row 7 of the Excel) gives its present, then
+   opens the subject. Until then its tile stays on the home page with a padlock, and shows the monster to beat.
+   Never closed for: CE1 and CE2, a family without Lecture, a child who has already played it, a parent who opened it
+   (« Choix des matières »). devoirs.orthopen: "new" = just won, its scene still to show; "parent"; 1 = open for good (an
+   easier level given back later must not close it again).
+   Function declarations only: the home page draws before this file runs. */
+function orthAt(){return 7}
+function orthPlayed(){const o='orthographe',L=['',...new Set([...Object.keys(LANGS),...profLangs()])];
+ if([o,'dictee'].some(c=>L.some(l=>level(c,l||undefined)>0||store.get(placeKey(c,l),null)||runGet(c,l))))return true;
+ // the journal of her sessions forgets the oldest ones: remember it now
+ if((store.get(SLOG,[])||[]).some(e=>e&&isAct(e,o))){store.set('devoirs.orthopen',1);return true}
+ return false}
+function orthLocked(){if(gradeNow()!=='CP'||!isShown('orthographe')||!isShown('lecture')||store.get('devoirs.orthopen',null))return false;
+ return !catLangs('lecture').some(l=>level('lecture',l)>=orthAt())&&!orthPlayed()}
+function subjectLocked(c){return c==='orthographe'&&orthLocked()}
+// battleEnd: a won Lecture fight; was = locked before it
+function orthWon(cat,lang,was){if(!was||cat!=='lecture'||level(cat,lang)<orthAt())return false;store.set('devoirs.orthopen','new');return true}
+function orthDue(){return store.get('devoirs.orthopen',null)==='new'&&isShown('orthographe')}
+// the page behind the padlock: her Lecture monsters up to the one that opens it
+function orthLockPage(){const l=catLangs('lecture').slice().sort((a,b)=>level('lecture',b)-level('lecture',a))[0],n=level('lecture',l),N=orthAt();header(CATS.orthographe.name,'#');
+ view().innerHTML=`<div class="orthlock"><div class="olpic" style="background:var(${SECTIONS.orthographe[3]})"><span class="ic">${SECTIONS.orthographe[0]}</span>${lockBadge(0)}</div>
+  <p class="catline">${tt("Bats ces {n} monstres de Lecture pour ouvrir l'orthographe !",{n:N})}</p>
+  <div class="olrow" role="img" aria-label="${ofN(n,N)}">${Array.from({length:N},(_,L)=>`<span class="${L<n?'won':L===n?'now':''}${L===N-1?' last':''}">${L<n?monsterSVG(L,'lecture',l):`<span class="shadow">${monsterSVG(L,'lecture',l)}</span>`}</span>`).join('')}</div>
+  <div class="row"><button class="btn main big" id="olgo"><span class="ic">${SECTIONS.lecture[0]}</span> ${tt('Lecture')}</button></div></div>`;
+ icoify(view());$('olgo').onclick=()=>go('#lecture')}
+// the scene, after the present of the monster: the padlock opens, the subject shines. Shut before it, it comes back on home
+function orthReveal(after){if(!orthDue()||$('orthshow')){if(after)after();return}
+ const el=document.createElement('div');el.className='reveal orthshow';el.id='orthshow';el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Nouvelle matière !'));
+ el.innerHTML=`<div class="rays"></div><div class="flash"></div>
+  <div class="olpic" style="background:var(${SECTIONS.orthographe[3]})"><span class="ic">${SECTIONS.orthographe[0]}</span><span class="olk shut">${lockSVG(false)}</span><span class="olk open">${lockSVG(true)}</span></div>
+  <div class="rtext"><div class="rtitle">${tt('Nouvelle matière !')}</div><div class="rname">${CATS.orthographe.name}</div></div>
+  <div class="rbtns"><button class="btn main big" id="osgo">${tt('Jouer !')}</button><button class="btn big" id="oslater">${tt('Plus tard')}</button></div>
+  <div class="confetti">${Array.from({length:50},(_,i)=>`<i style="--x:${(Math.random()*2-1).toFixed(2)};--y:${(Math.random()*-1-.3).toFixed(2)};--r:${Math.round(Math.random()*720)}deg;--d:${(1.7+i%5*.06).toFixed(2)}s;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316'][i%5]}"></i>`).join('')}</div>`;
+ document.body.appendChild(el);icoify(el);track('deblocage_vu',{c:'orthographe',v:0,type:'matiere'});setTimeout(()=>{if(el.isConnected)sfx('bigfanfare')},1200);
+ setTimeout(()=>{if(el.id)gSpeak(pickSays().orthographe)},2300);
+ const close=next=>{store.set('devoirs.orthopen',1);hush();el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);if(next)next()};
+ $('osgo').onclick=()=>close(()=>go('#orthographe'));$('oslater').onclick=()=>close(after)}
+// parents, « Choix des matières »: open it now, or leave it to Lecture
+function orthParentHTML(){const byHand=store.get('devoirs.orthopen',null)==='parent';if(!orthLocked()&&!byHand)return '';
+ return `<p class="note" style="text-align:left;margin:0">${tt("L'orthographe s'ouvre toute seule quand ton enfant a battu {n} monstres de Lecture.",{n:orthAt()})}</p>
+  <div class="chips"><button class="chip" id="orthnow" aria-pressed="${byHand}">${tt("Ouvrir l'orthographe dès maintenant")}</button></div>`}
+function orthParentWire(redraw){const b=$('orthnow');if(!b)return;b.onclick=()=>{store.set('devoirs.orthopen',b.getAttribute('aria-pressed')==='true'?null:'parent');sfx('pop');redraw()}}
 /* After a mistake in maths, a picture that shows instead of telling (CON-69: no number line under the calculations;
    these only come with the correction). CON-118/119: on a strip of numbers a counter takes one step forward (the
    number just after) or back (just before). CON-122: the number takes its place on the strip between its two tens,

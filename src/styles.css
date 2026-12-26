@@ -2094,3 +2094,23 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
  body.battle .lwrap :is(.lpics,.lwords){gap:8px}
  body.battle .lwrap .lwords.tx .gc{min-height:56px;padding-block:6px}
 }
+/* CON-157: Orthographe behind its padlock until the 7th monster of Lecture (48-orthographe-fermee.js) */
+.tile.shut{position:relative}.tile.shut>.ic{opacity:.5;filter:saturate(.6)}
+.tile.shut .lk{left:auto;right:9%;top:12%;width:auto;height:min(58%,84px);aspect-ratio:40/46;margin:0}
+.orthlock{display:flex;flex-direction:column;align-items:center;gap:clamp(14px,3vh,30px);margin-top:clamp(8px,3vh,40px);text-align:center}
+.olpic{position:relative;width:clamp(130px,24vh,210px);aspect-ratio:1;border-radius:32px;display:grid;place-items:center;border:5px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.olpic .ic{font-size:clamp(76px,14vh,124px);line-height:1;display:grid;place-items:center}
+.orthlock .olpic .ic{opacity:.6}.olpic .lk{width:46%;height:52%;margin:-26% 0 0 -23%}
+.orthlock .catline{font-size:clamp(20px,4.4vw,28px);max-width:22em;text-wrap:balance}
+.olrow{display:flex;align-items:flex-end;justify-content:center;gap:clamp(2px,1vw,12px);width:100%;max-width:760px}
+.olrow>span{flex:1 1 0;min-width:0;max-width:92px}.olrow>span.last{flex-grow:1.7;max-width:150px}
+.olrow svg,.olrow img{width:100%;height:auto;display:block}.olrow .shadow{display:block}.olrow .shadow svg{filter:brightness(0)!important;opacity:.2}.olrow .now .shadow svg{opacity:.4}.olrow .shadow svg svg,.olrow .shadow svg .nlimg{filter:none!important;opacity:1}
+.olrow .now{animation:lk-wig 3.2s ease-in-out infinite;transform-origin:50% 90%}
+.orthshow{--c:1.2s}.orthshow .olpic{animation:chest-pop .4s cubic-bezier(.3,1.6,.5,1) both;transform-origin:50% 60%}
+.orthshow .olk{position:absolute;left:27%;top:24%;width:46%;height:52%}.orthshow .olk svg{width:100%;height:100%}
+.orthshow .olk.shut{animation:lk-wig .5s ease-in-out .5s 2,envgone 0s linear 1.3s forwards;transform-origin:50% 90%}
+.orthshow .olk.open{opacity:0;animation:olkopen 1.1s ease-in 1.3s forwards}
+.orthshow .olpic .ic{opacity:.45;animation:olklit .4s ease-out 1.9s forwards}
+@keyframes olkopen{0%{opacity:1;transform:none}45%{opacity:1;transform:scale(1.18)}100%{opacity:0;transform:translateY(60%) rotate(18deg)}}
+@keyframes olklit{to{opacity:1;transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.olrow .now{animation:none}}

@@ -30,7 +30,7 @@ const fake = types => ({
     questions: [...SQ('ortf', ['lettres']), ...SQ('orte', ['tricky']).map(q => ({ ...q, pays: ['en'] }))] },
   histoire: { themes: [{ id: 'calendrier', title: 'Le temps', icon: '📅' }], questions: SQ('hist', ['calendrier']) },
 });
-const BASE = { 'devoirs.name': '"Essai"', 'devoirs.avatar': '{"hair":"queue"}', 'devoirs.tests': '[]',
+const BASE = { 'devoirs.orthopen': '1', /* CON-157: this child has opened Orthographe */ 'devoirs.name': '"Essai"', 'devoirs.avatar': '{"hair":"queue"}', 'devoirs.tests': '[]',
   'devoirs.ftue': JSON.stringify({ done: '2026-12-20', was: 'profil existant' }), ...(langue ? { 'devoirs.lang': JSON.stringify(langue) } : {}) };
 
 // the page from a small local server (the service worker, fetch() and the clips need http)
