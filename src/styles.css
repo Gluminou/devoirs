@@ -1803,3 +1803,10 @@ html.cataon{overflow:hidden}
 .hpage .tiles.coll .tstk .stk.tw{width:min(48cqh,46cqw)!important;height:min(36cqh,34cqw)!important}
 /* JEU-114: the next monster takes the place of the beaten one */
 .monin{animation:monin .6s cubic-bezier(.2,1.5,.4,1)}@keyframes monin{from{transform:scale(.2);opacity:0}}
+/* JEU-125 (Glums 26/12): wherever there are four answers, two rows of two, in two columns of the same width */
+.lpics:has(>.lpic:nth-child(4):last-child){grid-template-columns:repeat(2,1fr);width:min(520px,100%)}
+@media (min-width:700px){
+ .lsopts:has(>.lsopt:nth-child(4):last-child){grid-template-columns:1fr 1fr}
+}
+@media (min-width:700px) and (orientation:portrait){.choices.pics.c4:has(>button:nth-child(4):last-child){--pc:2!important;max-width:330px}} /* sideways they stay in one row, else the last two are under the screen */
+@media (orientation:landscape) and (min-width:760px){body.battle .lpics:has(>.lpic:nth-child(4):last-child) .lpic{min-height:78px;padding:6px 0;font-size:60px}} /* sideways, the second row of pictures stays on the screen */

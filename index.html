@@ -1818,6 +1818,13 @@ html.cataon{overflow:hidden}
 .hpage .tiles.coll .tstk .stk.tw{width:min(48cqh,46cqw)!important;height:min(36cqh,34cqw)!important}
 /* JEU-114: the next monster takes the place of the beaten one */
 .monin{animation:monin .6s cubic-bezier(.2,1.5,.4,1)}@keyframes monin{from{transform:scale(.2);opacity:0}}
+/* JEU-125 (Glums 26/12): wherever there are four answers, two rows of two, in two columns of the same width */
+.lpics:has(>.lpic:nth-child(4):last-child){grid-template-columns:repeat(2,1fr);width:min(520px,100%)}
+@media (min-width:700px){
+ .lsopts:has(>.lsopt:nth-child(4):last-child){grid-template-columns:1fr 1fr}
+}
+@media (min-width:700px) and (orientation:portrait){.choices.pics.c4:has(>button:nth-child(4):last-child){--pc:2!important;max-width:330px}} /* sideways they stay in one row, else the last two are under the screen */
+@media (orientation:landscape) and (min-width:760px){body.battle .lpics:has(>.lpic:nth-child(4):last-child) .lpic{min-height:78px;padding:6px 0;font-size:60px}} /* sideways, the second row of pictures stays on the screen */
 </style>
 </head>
 <body>
@@ -6245,7 +6252,7 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
    <div class="gq"><span>${esc(q.say)}</span> <button class="btn" id="qsay" aria-label="${tt('Réécouter')}">🔊</button></div>
    ${q.pic?`<div class="bigpic">${q.pic}</div>`:''}${q.map?`<div class="mapbox">${mapSVG(q.map)}</div>`:''}${q.flag?`<div class="bigflag"><img src="flags/${q.flag}.svg" alt="${tt('un drapeau')}"></div>`:''}
    ${q.flags?`<div class="flags">${q.flags.map(id=>`<button class="gf" data-ch="${id}"><img src="flags/${id}.svg" alt=""></button>`).join('')}</div>`:''}
-   ${q.chg&&!test&&!q.chgDone?chgHTML(q):''}${q.punct&&!test?punctHTML(q):''}${q.choices&&!(q.punct&&!test)?`<div class="gchoices${qcm?' grid2':''}${q.chg&&!test&&!q.chgDone?' chgwait':''}">${q.choices.map(id=>opt(q,id)).join('')}</div>`:''}<div class="fb" id="fb"></div>`;
+   ${q.chg&&!test&&!q.chgDone?chgHTML(q):''}${q.punct&&!test?punctHTML(q):''}${q.choices&&!(q.punct&&!test)?`<div class="gchoices${qcm||q.choices.length===4?' grid2':''}${q.chg&&!test&&!q.chgDone?' chgwait':''}">${q.choices.map(id=>opt(q,id)).join('')}</div>`:''}<div class="fb" id="fb"></div>`;
   view().querySelectorAll('[data-say]').forEach(x=>x.onclick=e=>{e.stopPropagation();speak(cap(label(q,x.dataset.say)),V,qcm?.72:.8)});
   view().querySelectorAll('[data-ch]').forEach(x=>x.onclick=()=>answer(x.dataset.ch,x));
   if(q.chg&&!test&&!q.chgDone)chgWire(q);if(q.punct&&!test)punctWire(q,answer);
