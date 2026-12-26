@@ -54,33 +54,17 @@ async function check([name, w, h, format]) {
         wide: document.documentElement.scrollWidth - innerWidth,
         low: n.bottom - innerHeight + (ground ? ground.getBoundingClientRect().height : 0) });
     }
-    // JEU-126 (Glums, 26/12): the monster to wake, or the fight to finish, on the left of her character: inside the
-    // screen, above the tabs, off her face and her familiar, and it never changes her size
-    const g0 = runGet, T = (l, k) => l === 'fr' ? k : I18N[l][k]; // UIL is fixed at opening: only the words change here
-    store.set('devoirs.petbonus', { i: 0, g: 0 }); store.set('devoirs.pet', { cat: 'bonus', i: 0 });
+    // JEU-132 (Glums, 26/12): no monster on home, asleep or with a fight to finish; the subject's page tells it
+    const g0 = runGet;
     store.set('devoirs.cd.geo', { L: level('geo'), d: today(), ex: [{ id: Object.keys(GKIND)[0], ok: false }] });
-    for (const lang of ['fr', 'en', 'zh']) for (const run of [false, true]) {
+    for (const run of [false, true]) {
       runGet = run ? c => c === 'geo' : g0; home();
-      const bad = [], m = document.querySelector('.hmon'), her = R('.moihero .mhav svg');
-      if (!m) bad.push('no monster on home');
-      else {
-        m.querySelector('.hmtx').textContent = T(lang, run ? 'On reprend ?' : 'Réveille-moi !');
-        const a = m.querySelector('.hmtx').getBoundingClientRect(), b = m.querySelector('.monster').getBoundingClientRect(), t = R('.htabs'), h = R('.hello');
-        const side = getComputedStyle(document.querySelector('.hwrap')).display === 'grid';
-        const pet = document.querySelector('.moihero g.pet'), q = pet && pet.getBoundingClientRect();
-        if (Math.min(a.left, b.left) < 0) bad.push('it leaves the screen on the left');
-        if (Math.min(a.width, a.height) < 20) bad.push('its words are too small');
-        if (a.bottom > (side ? R('.hpanel').bottom + 1 : t.top)) bad.push(`its words go ${Math.round(a.bottom - t.top)} px over the tabs`);
-        if (side && a.right > t.left) bad.push('its words touch the tiles');
-        if (!side && b.top < h.bottom) bad.push('it touches the greeting');
-        if (b.right > her.left + her.width / 2 && b.top < her.top + her.height * .7) bad.push('it covers her');
-        if (q && q.width && Math.max(a.right, b.right) > q.left) bad.push('it touches her familiar');
-        const x = Math.max(a.left, 0) + a.width / 2, hit = document.elementFromPoint(x, b.top + b.height / 2);
-        if (!hit || !m.contains(hit)) bad.push('it cannot be touched');
-      }
-      if (bad.length) out.push({ nap: `${lang}, ${run ? 'fight to finish' : 'asleep'}: ${bad.join(', ')}` });
+      const what = run ? 'fight to finish' : 'asleep';
+      if (document.querySelector('.hwrap .monster')) out.push({ nap: `${what}: a monster shows on the home page` });
+      catHome('geo');
+      if (!document.querySelector(run ? '.sub.test small' : '.sub.ex.wake')) out.push({ nap: `${what}: the subject's page does not tell it` });
     }
-    runGet = g0; store.set('devoirs.cd.geo', null); store.set('devoirs.pet', false);
+    runGet = g0; store.set('devoirs.cd.geo', null);
     // JEU-64: with the timer on, short and long times
     store.set('devoirs.chrono', true);
     for (const theme of [false, { cat: 'maths', i: 0 }]) for (const sec of [125, 37500]) {
@@ -104,7 +88,7 @@ async function check([name, w, h, format]) {
   });
   const want = Math.min(F.max, Math.max(F.min, F.perso * h));
   for (const s of seen) {
-    if (s.nap) { bad.push(`${name} ${w}x${h} (${format}), monster to wake: ${s.nap}`); continue; }
+    if (s.nap) { bad.push(`${name} ${w}x${h} (${format}), monster: ${s.nap}`); continue; }
     if (s.chrono) { bad.push(`${name} ${w}x${h} (${format}), timer: ${s.chrono}`); continue; }
     const at = `${name} ${w}x${h} (${format}), ${s.what}`;
     if (Math.abs(s.height - want) > 3) bad.push(`${at}: her frame is ${Math.round(s.height)} px high, the locked size is ${Math.round(want)} px`);
