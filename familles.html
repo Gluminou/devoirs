@@ -8951,7 +8951,7 @@ function fxScreen(){header(tt('Mes effets'),'#');const mine=new Set(myFx().map(f
  const card=f=>mine.has(fxKey(f))?`<button class="fxcard" data-fx="${fxKey(f)}" aria-pressed="${!!cur&&fxKey(cur)===fxKey(f)}"><span class="fxbig">${fxIcon(f,1)}</span><b>${esc(cap(fxName(f)))}</b></button>`
   :`<div class="fxcard locked"><span class="fxbw"><span class="fxbig">${fxIcon(f,1)}</span>${lockBadge(0)}</span><b>???</b></div>`;
  const cats=fxCats(),n=myFx().length;
- view().innerHTML=`<div class="fxpage"><div class="duel fxstage"><div class="mascot m-wave">${avatarSVG(cur?cur.cat:'')}</div><span class="vs">VS</span><div class="monster fxdummy">${fxTargetSVG()}</div></div>
+ view().innerHTML=`<div class="fxpage"><div class="duel fxstage"><div class="mascot m-wave">${avatarSVG('')}</div><span class="vs">VS</span><div class="monster fxdummy">${fxTargetSVG()}</div></div>
   <p class="note">${n?tt('Touche un effet pour le voir. Il part sur le monstre à chaque bonne réponse.'):tt('Bats des monstres pour gagner tes effets de combat.')}</p>
   <div class="chips fxclassic"><button class="chip fxc" data-fx="" aria-pressed="${!cur}"><span class="fxico" aria-hidden="true"><i>${fxGlyph('sparkle','#F2A900',20)}</i></span><span>${tt('Classique')}</span></button></div>
   ${cats.map(c=>`<p class="sect">${SECTIONS[c]?SECTIONS[c][0]+' ':''}${esc(CATS[c].name)}</p><div class="fxgrid">${fxAllOf(c).map(card).join('')}</div>`).join('')}</div>`;
