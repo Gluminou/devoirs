@@ -179,8 +179,8 @@ function wearNow(slot,id){const o={};Object.entries(myOutfit()).forEach(([k,x])=
    Used by Mon personnage (17) and the character made at the first launch (21). */
 // JEU-123: girl and boy as a small whole character too, each with a usual hairstyle and outfit, in her own colours
 function avPic(a,k,v){const see=(o,box)=>avatarSVG('',0,Object.assign({},a,o),{noPet:true,outfit:{}}).replace(/viewBox="[^"]*"/,`viewBox="${box}"`);
- if(k==='hair')return `<span class="hhead" aria-hidden="true">${see({hair:v},'16 14 88 88')}</span>`;
+ if(k==='hair')return `<span class="hhead" aria-hidden="true">${see({hair:v},v==='pompons'?'5 2 106 106':'16 14 88 88')}</span>`;
  if(k==='genre')return `<span class="hhead body" aria-hidden="true">${see(v==='m'?{genre:v,hair:'brosse',body:'short'}:{genre:v,hair:'long',body:'robe'},'-14 0 152 156')}</span>`;
  return ''}
 function avRow(a,k,title,sw){const pics=k==='hair'||k==='genre';
- return `<p class="sect">${title}</p><div class="chips${pics?' hairs':''}">${AV_OPT[k].map(([v,l])=>`<button class="chip${sw?' sw':''}${pics?' hairc':''}" data-k="${k}" data-v="${v}" aria-pressed="${a[k]===v}" ${sw?`style="--c:${v}" aria-label="${l||tt('couleur')}"`:''}>${sw?'':pics?`${avPic(a,k,v)}<small>${esc(l)}</small>`:esc(l)}</button>`).join('')}</div>`}
+ return `<p class="sect">${title}</p><div class="chips${pics?' hairs':''}">${(k==='hair'?hairsOf(a).map(h=>AV_OPT.hair.find(o=>o[0]===h)).filter(Boolean):AV_OPT[k]).map(([v,l])=>`<button class="chip${sw?' sw':''}${pics?' hairc':''}" data-k="${k}" data-v="${v}" aria-pressed="${a[k]===v}" ${sw?`style="--c:${v}" aria-label="${l||tt('couleur')}"`:''}>${sw?'':pics?`${avPic(a,k,v)}<small>${esc(l)}</small>`:esc(l)}</button>`).join('')}</div>`}
