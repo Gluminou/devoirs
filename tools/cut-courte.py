@@ -10,8 +10,16 @@ from PIL import Image, ImageFilter
 
 P = 'art/perso/'
 HATS = ['maths-e1', 'dictee-e4', 'geo-e2', 'science-e5', 'lecture-e3']  # chapeaux qui couvrent le haut de la tête
-SHORT = ['brosse', 'meche']
+SHORT = ['brosse', 'meche',
+         # ART-33 : les coupes dessinées en code (tools/coiffures.py), garçon puis fille
+         'ras', 'boucles-courtes', 'banane', 'crete', 'bol', 'mi-longs', 'afro', 'locks', 'nattes', 'macarons', 'chignon', 'pompons', 'pixie']
 SIDE = 8     # marge sur les côtés : une pointe juste à côté du bord du chapeau est effacée aussi
+# Coupes plus larges que la tête : effacer colonne par colonne y laisserait des morceaux de cheveux de chaque côté.
+# Sous un chapeau à larges bords, tout ce qui dépasse au-dessus du bord disparaît ; les autres chapeaux se posent
+# entre les macarons ou les pompons, sans rien effacer.
+LARGE = ['afro', 'macarons', 'pompons']
+HAUTE = ['banane', 'crete', 'chignon']  # coupes qui montent plus haut que la calotte du chapeau à hélice
+BRIM = ['maths-e1', 'geo-e2']
 BELOW = 3    # le masque descend un peu sous le haut du chapeau, caché par son contour
 
 
@@ -46,8 +54,19 @@ for k in HATS:
     m = (ys < (lim[None, :] + BELOW)) & (lim[None, :] >= 0)
     for h in SHORT:
         # fille et garçon (art/perso/s/) : même tête, fichiers à peine différents, on prend les deux
-        hair = sum((alpha(f'{P}{b}{h}-{l}.webp') > 10).astype(int) for b in ('', 's/') for l in ('hair', 'fixed')) > 0
+        hair = sum((alpha(f'{P}{b}{h}-{l}.webp') > 10).astype(int) for b in ('', 's/') for l in ('hair', 'fixed')
+                   if os.path.exists(f'{P}{b}{h}-{l}.webp')) > 0
         cut = m & hair
+        if h in HAUTE and k == 'science-e5':  # rien non plus entre l'hélice et la calotte
+            for x in cols:
+                d = np.flatnonzero(np.diff(np.concatenate([[0], hat[:, x].astype(int), [0]])))
+                calotte = max(zip(d[::2], d[1::2]), key=lambda r: r[1] - r[0])[0]
+                cut[:calotte + BELOW, x] |= hair[:calotte + BELOW, x]
+        if h in LARGE or h in HAUTE and k in BRIM:
+            # hauteur du bord : le bas du chapeau, colonne par colonne, prolongé tel quel à l'extérieur
+            bot = np.array([H - 1 - np.argmax(hat[::-1, x]) if top[x] >= 0 else -1 for x in range(W)])
+            bot[:cols[0]], bot[cols[-1] + 1:] = bot[cols[0]], bot[cols[-1]]
+            cut = ((ys < bot[None, :]) & ~hat & hair) if k in BRIM else np.zeros_like(hair)
         f = f'{P}item/{k}-cut-{h}.webp'
         if cut.sum() < 50:  # rien qui dépasse : pas de fichier
             if os.path.exists(f):

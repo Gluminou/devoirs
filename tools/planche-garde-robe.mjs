@@ -4,8 +4,8 @@
 //
 //   node tools/planche-garde-robe.mjs [options] planche ...
 //
-//   planche       tete           chaque objet de tête sur les 7 coiffures, fille puis garçon
-//                 dos            chaque objet du dos sur les 7 coiffures, fille puis garçon
+//   planche       tete           chaque objet de tête sur les coiffures, fille puis garçon
+//                 dos            chaque objet du dos sur les coiffures, fille puis garçon
 //                 A/B            chaque objet de la place A (colonnes) avec chaque objet de la place B (lignes),
 //                                sur la fille aux cheveux longs puis le garçon à la brosse (ex. head/face, back/body)
 //                 robe/A         chaque robe (lignes) avec chaque objet de la place A (colonnes), fille puis garçon
@@ -64,7 +64,7 @@ await page.evaluate(() => {
 
 // the rows and columns of a sheet, worked out in the page from EQUIP, ROBES and the hairstyles
 const specs = await page.evaluate(noms => {
-  const HAIRS = ['long', 'couettes', 'queue', 'court', 'boucles', 'brosse', 'meche'];
+  const HAIRS_DE = { f: HAIRS_OF.f.concat(['brosse', 'meche']), m: HAIRS_OF.m.concat(['long', 'court', 'boucles']) }; // sa liste, puis des coupes qu'un enfant a pu garder (ART-34)
   const items = s => { const l = []; Object.keys(EQUIP).forEach(c => EQUIP[c].forEach((e, j) => { if (e[1] === s) l.push({ s, c, j, g: 0, n: e[0] }); })); return l; };
   const robes = () => { const l = []; Object.keys(ROBES).forEach(c => ROBES[c].forEach((r, j) => l.push({ s: 'robe', c, j, g: 0, n: r[0] }))); return l; };
   const col = x => ({ label: x.n, outfit: { [x.s]: x } });
@@ -72,7 +72,7 @@ const specs = await page.evaluate(noms => {
   return noms.map(nom => {
     if (nom === 'tete' || nom === 'dos') {
       const s = nom === 'tete' ? 'head' : 'back';
-      return { nom, cols: items(s).map(col), rows: ['f', 'm'].flatMap(g => HAIRS.map(h => ({ label: `${h} ${g === 'f' ? 'fille' : 'garçon'}`, av: { hair: h, genre: g } }))) };
+      return { nom, cols: items(s).map(col), rows: ['f', 'm'].flatMap(g => HAIRS_DE[g].map(h => ({ label: `${h} ${g === 'f' ? 'fille' : 'garçon'}`, av: { hair: h, genre: g } }))) };
     }
     const [a, b] = nom.split('/');
     if (a === 'robe') return { nom, cols: items(b).map(col), rows: qui.flatMap(([g, h]) => robes().map(r => ({ label: `${r.n} (${g === 'f' ? 'fille' : 'garçon'})`, av: { hair: h, genre: g }, outfit: { robe: r } }))) };
