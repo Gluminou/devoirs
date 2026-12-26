@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.153.0",
+    "date": "2026-12-26",
+    "notes": [
+      "JEU-101 : trésors en pyramide resserrée ; JEU-102 : animations des petits familiers"
+    ]
+  },
+  {
     "version": "4.152.0",
     "date": "2026-12-26",
     "notes": [
