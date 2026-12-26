@@ -31,7 +31,7 @@ function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
  hpPaint(); // JEU-81
  track('tuto',{e:'debut'});
  const draw=()=>{if(unwire)unwire();unwire=null;typed='';locked=false;const q=qs[i];battle.tutoq=q; // PAR-46: what the hand shows
-  const kp=q.choices?null:keypad(d=>{if(locked||typed.length>=3)return;typed+=d;$('ans').textContent=typed},()=>{if(locked)return;typed=typed.slice(0,-1);$('ans').textContent=typed||' '},()=>answer(typed));
+  const kp=q.choices?null:keypad(d=>{if(locked||typed.length>=3)return;typed+=d;$('ans').textContent=typed},()=>{if(locked)return;typed=typed.slice(0,-1);$('ans').textContent=typed||' '},()=>answer(noZero(typed)));
   view().innerHTML=`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':j<i?' ok':''}"></span>`).join('')}</div>
    <div class="tutip">${guideHTML(q.tip,'point')}</div>
    ${q.q?`<div class="q" id="qq">${esc(q.q)}</div>`:''}${q.say?`<div class="row"><button class="btn big tuear" id="qsay">🔊 ${tt('Écouter')}</button></div>`:''}
