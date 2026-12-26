@@ -641,6 +641,21 @@ function recallDue(ex,L){const due=[];
  due.sort((a,b)=>b.over-a.over);return due.length?due[0].e:null}
 const spec=e=>{const L=cL('maths',level('maths'));return{t:e.type,m:mMax(e),lo:stepFloor(e.type,stepAt(e.type,L),L),s:Math.floor(Math.random()*1e9)}};
 
+// SON-26: the instruction of a sum is written (« Le nombre juste après »), a child who cannot read yet has to hear it. One
+// short sentence per theme, the same whatever the numbers (the numbers are on the screen); a number written in words is
+// said whole. Said the first time that sentence comes, then from the 🔊 button. Nothing when it has no recorded clip.
+const MATH_HEAR={count:()=>tt('Combien y en a-t-il ?'),next:()=>tt('Quel nombre vient juste après ?'),prev:()=>tt('Quel nombre vient juste avant ?'),
+ add:()=>tt('Combien ça fait en tout ?'),mental:()=>tt('Combien ça fait ?'),sub:()=>tt('Combien reste-t-il ?'),compare:()=>tt('Plus petit, plus grand ou pareil ?'),
+ double:()=>tt('Quel est le double ?'),moitie:()=>tt('Quelle est la moitié ?'),trou:()=>tt('Quel nombre manque ?'),soustrou:()=>tt('Quel nombre manque ?'),
+ saut:()=>tt('Compte de 2 en 2. Quel nombre manque ?'),saut10:()=>tt('Compte de 10 en 10. Quel nombre manque ?'),
+ monnaie:()=>tt('Touche les pièces et les billets pour faire cette somme.'),droite:()=>tt('Pars du premier nombre et recule. Où arrives-tu ?'),
+ dizaines:q=>/^t/.test(q.k)?q.q.replace(/\s*[=＝].*$/,'')+(UIL==='zh'?'。':'.'):q.l,comp:q=>q.l,dizsup:q=>q.l,heure:q=>q.l,formes:q=>q.l,addpose:q=>q.l};
+const mathHear=q=>{if(q.say)return'';const t=MATH_HEAR[q.type]?MATH_HEAR[q.type](q):'';return t&&voxHas(sayable(t),UI_VOICE)?t:''};
+// the choices written in words (the names of the shapes) have a loudspeaker each
+const chWord=(q,c)=>!q.pics&&/^\p{L}{3}/u.test(c),hearCh=(q,c)=>chWord(q,c)&&voxHas(sayable(c),UI_VOICE);
+// every sentence and word above, for tools/voix.mjs: the steps of the CP only (level 23 and below)
+function mathHearAll(){const S=new Set();for(const t of Object.keys(MATH_HEAR))for(const [l,m] of MSTEPS[t]||[]){if(l>23||!GEN[t])continue;
+ for(let s=0,calm=0,n=0;calm<1500;s++,calm=S.size>n?0:calm+1,n=S.size){const q=make({t,m,s});if(!q||q.say)continue;const h=MATH_HEAR[t](q);if(h)S.add(h);(q.choices||[]).forEach(c=>{if(chWord(q,c))S.add(String(c))})}}return[...S]}
 function make(sp){if(!GEN[sp.t])return null;const real=Math.random;Math.random=seeded('q'+sp.s);let q;
  try{q=GEN[sp.t](sp.m,Math.min(sp.lo||0,sp.m-1))}finally{Math.random=real}
  const e=exList().find(x=>x.type===sp.t);q.type=sp.t;q.spec={t:sp.t,m:sp.m,s:sp.s};if(sp.lo)q.spec.lo=sp.lo;q.cat=e?e.title:'';q.icon=MICON[sp.t]||'➕';if(sp.r)q.recycled=sp.r;if(sp.rappel)q.rappel=1;return q}
@@ -688,7 +703,7 @@ function maths(b,c){
 
 // test: the answers count (results, levels, mistakes to see again); otherwise it is practice.
 function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.length)}
- let i=0,typed='',ok=0,locked=false,lockAt=0,unwire=null,secs=0;const res=[],day=today();leave=()=>{if(unwire)unwire()};tickStart();
+ let i=0,typed='',ok=0,locked=false,lockAt=0,unwire=null,secs=0;const res=[],day=today(),heardT=new Set();leave=()=>{if(unwire)unwire()};tickStart();
  const R=test?runOpen(run,'maths','',qs.map(runSpec)):null;if(R&&run){i=run.i;ok=run.ok;secs=run.secs||0;[...run.res].forEach((c,j)=>res[j]=c==='1')}
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
  const head=q=>`${dots()}${q.cat&&(test||q.other)?`<div class="qcat">${q.icon} ${esc(q.cat)}</div>`:''}${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}`;
@@ -702,20 +717,25 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
   const shown=()=>{if(!q.col)return $('ans').textContent=typed||'\u00a0';$('ans').querySelectorAll('span').forEach((x,k)=>x.textContent=typed[2-k]||'')},
    value=()=>noZero(q.col?[...typed].reverse().join(''):typed);
   const kp=(q.cmp||q.choices)?null:keypad(d=>{if(locked||typed.length>=(q.col?3:5))return;typed+=d;shown()},()=>{if(locked)return;typed=typed.slice(0,-1);shown()},()=>answer(value()));
-  view().innerHTML=`${head(q)}${q.l?`<div class="ql">${esc(q.l)}</div>`:''}${q.html||`<div class="q" id="qq">${esc(q.q)}</div>`}${q.say?`<div class="row"><button class="btn" id="qsay">🔊 ${tt('Écouter')}</button></div>`:''}${q.obj&&!test?objBtn(q):''}
-   ${q.choices?`<div class="choices${q.pics?' pics':''}${q.row?' c4':''}"${q.pics?` style="--pc:${q.choices.length===3?3:2}"`:''}>${q.choices.map(c=>`<button data-c="${esc(c)}"${q.pics?' class="pic"':/^\p{Extended_Pictographic}/u.test(c)?' class="emo"':''}>${q.pics&&q.pics[c]!=null?q.pics[c]:esc(c)}</button>`).join('')}</div>`:q.cmp?`<div class="cmp">${['<','=','>'].map(s=>`<button data-c="${s}">${s}</button>`).join('')}</div>`:q.col?'<div class="pose posr" id="ans"><span></span><span></span><span></span></div>':'<div class="answer" id="ans">&nbsp;</div>'}
+  const mh=mathHear(q),chs=!!q.choices&&q.choices.some(c=>hearCh(q,c)),wrap=(c,b)=>chs?`<div class="gopt">${b}${hearCh(q,c)?`<button class="hear" data-say="${esc(c)}" aria-label="${tt('Écouter {x}',{x:esc(c)})}">🔊</button>`:''}</div>`:b;
+  view().innerHTML=`${head(q)}${q.l?`<div class="ql">${esc(q.l)}</div>`:''}${q.html||`<div class="q" id="qq">${esc(q.q)}</div>`}${q.say||mh?`<div class="row"><button class="btn" id="qsay">🔊 ${tt('Écouter')}</button></div>`:''}${q.obj&&!test?objBtn(q):''}
+   ${q.choices?`<div class="choices${chs?' heard':''}${q.pics?' pics':''}${q.row?' c4':''}"${q.pics?` style="--pc:${q.choices.length===3?3:2}"`:''}>${q.choices.map(c=>wrap(c,`<button data-c="${esc(c)}"${q.pics?' class="pic"':/^\p{Extended_Pictographic}/u.test(c)?' class="emo"':''}>${q.pics&&q.pics[c]!=null?q.pics[c]:esc(c)}</button>`)).join('')}</div>`:q.cmp?`<div class="cmp">${['<','=','>'].map(s=>`<button data-c="${s}">${s}</button>`).join('')}</div>`:q.col?'<div class="pose posr" id="ans"><span></span><span></span><span></span></div>':'<div class="answer" id="ans">&nbsp;</div>'}
    <div class="fb" id="fb"></div>${kp?kp.html:''}`;
   view().classList.remove('obon');view().classList.toggle('obq',!!q.obj&&!test);if(q.obj&&!test)objWire(q);
   if(kp)unwire=kp.wire(view());else view().querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>answer(b.dataset.c));
-  if(q.say){voxPre([q.say]);$('qsay').onclick=()=>speak(q.say,UI_VOICE,.8);setTimeout(()=>speak(q.say,UI_VOICE,.8),300)}};
+  if(q.say){voxPre([q.say]);$('qsay').onclick=()=>speak(q.say,UI_VOICE,.8);setTimeout(()=>speak(q.say,UI_VOICE,.8),300)}
+  else if(mh)hearIt(q,mh);
+  view().querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say,UI_VOICE,.8))};
+ // SON-26: each instruction is read once per Test or exercise, as in Lecture; then the button reads it again
+ const hearIt=(q,t)=>{voxPre([t]);$('qsay').onclick=()=>speak(t,UI_VOICE,.8);if(heardT.has(t))return;heardT.add(t);setTimeout(()=>{if(qs[i]===q&&!locked)speak(t,UI_VOICE,.8)},300)};
  // Paying with coins: no running total on screen, she adds up in her head.
- const drawMoney=q=>{const sel=new Set();
-  view().innerHTML=`${head(q)}<div class="ql">${esc(q.l)}</div><div class="target">${money(q.money.target)}</div>
+ const drawMoney=q=>{const sel=new Set(),mh=mathHear(q);
+  view().innerHTML=`${head(q)}<div class="ql">${esc(q.l)}</div>${mh?`<div class="row"><button class="btn" id="qsay">🔊 ${tt('Écouter')}</button></div>`:''}<div class="target">${money(q.money.target)}</div>
    <div class="purse">${q.money.purse.map((v,j)=>`<button class="${v>=5?'bill b'+v:'coin c'+v}" data-j="${j}" aria-pressed="false">${money(v)}</button>`).join('')}</div>
    <div class="fb" id="fb"></div><div class="row"><button class="btn big ok" id="mok">✓ ${tt('Valider')}</button></div>`;
   const sum=()=>[...sel].reduce((a,j)=>a+q.money.purse[j],0);
   view().querySelectorAll('.purse button').forEach(b=>b.onclick=()=>{if(locked)return;const j=+b.dataset.j;sel.has(j)?sel.delete(j):sel.add(j);b.setAttribute('aria-pressed',sel.has(j))});
-  $('mok').onclick=()=>{if(locked){if(tapLate(lockAt))next();return}if(!sel.size)return;answer(sum())}};
+  $('mok').onclick=()=>{if(locked){if(tapLate(lockAt))next();return}if(!sel.size)return;answer(sum())};if(mh)hearIt(q,mh)};
  // Placing the small hand (horloge m 3): a tap or a drag on the clock turns it to the nearest hour; the big hand stays on 12.
  // After a wrong answer the clock shows the right time.
  const drawClock=q=>{let cur=q.setclock.from;

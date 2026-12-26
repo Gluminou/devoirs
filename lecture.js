@@ -1378,7 +1378,8 @@ GQ.ecoute={first:()=>true,make(pk,k){const out=[],L=lastOf(pk),K=k==null?L:k;
  ecOrders(pk).forEach((x,j)=>out.push({key:'co:'+j,Q:'Écoute la consigne : touche les dessins dans le bon ordre.',say:x.say,stem:EAR,tiles:1,again:0,
   w:x.L.map(y=>({t:y.p})),o:shuffle(x.o.map(y=>({x:{t:y.p,h:pe(y.e)}}))),opts:[],r:-1,fix:{h:x.L.map(y=>pe(y.e)+' '+esc(y.p)).join(' → '),say:x.say}}));
  if(K>=20)EC_TALK.forEach(([q,...a],j)=>{const {opts,r}=gOpts(a[0],a.slice(1));out.push({key:'ta:'+j,Q:q,say:q,stem:EAR,opts:opts.map(x=>({h:esc(x),t:x})),r,fix:{h:esc(a[0]),say:a[0]}})});
- return shuffle(K<EARLY?out.filter(q=>!q.key.startsWith('x:')||K>0&&q.opts.every(o=>o.pic)):out)},sayAll:pk=>['Écoute bien, puis touche le bon dessin.',...(pk.texts||[]).map(t=>[plainW(t.title)+'.',...t.s.map(x=>x.p)].join(' '))]};
+ return shuffle(K<EARLY?out.filter(q=>!q.key.startsWith('x:')||K>0&&q.opts.every(o=>o.pic)):out)},sayAll:pk=>['Écoute bien, puis touche le bon dessin.',...(pk.texts||[]).map(t=>[plainW(t.title)+'.',...t.s.map(x=>x.p)].join(' ')),
+ ...(pk.texts||[]).flatMap(t=>[...t.qs.filter(Q=>!Q.find&&!Q.pic).flatMap(Q=>Q.a.map(plainW)),...(EC_STORY[t.p]||[]).slice(0,4)]),...EC_TALK.flatMap(x=>x.slice(1))]};
 // dictation: a syllable, a word with a silent letter (picture + voice), a short sentence; she picks the right spelling
 const SILENT={t:['d','s','x'],d:['t','s'],s:['t','x'],x:['s','t'],p:['t','s'],z:['s','t'],c:['t','s'],g:['d','t']};
 // « Laquelle est bien écrite ? » : plausible misspellings of the words of the sentences, one table for the whole CP. Each one
@@ -1735,7 +1736,8 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
    <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${tt('Retirer le dernier mot')}</button><button class="btn main big" id="lok" disabled>${tt('Valider ✓')}</button></div>`;
   else if(q.g)h=`${q.stem||''}<div class="lq"><span>${esc(calm(q)?tt('Prends ton temps pour ce mot. Les suivants vont disparaître !'):q.Q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button>${q.flash&&!calm(q)?`<button class="btn" id="lagain" aria-label="${esc(tt('Revoir le mot'))}">👁️${test?` <b class="lleft">2</b>`:''}</button>`:''}</div>`+(q.opts.every(o=>o.pic)
    ?`<div class="lpics${q.sc?' sc':''}">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${o.h}</button>`).join('')}</div>`
-   :`<div class="lwords gq">${q.opts.map((o,j)=>`<button class="gc" data-j="${j}"><span>${o.h}</span></button>`).join('')}</div>`);
+   // SON-27: in « Écoute et comprends » every written answer can be heard too (it checks what she understood, not how she reads)
+   :`<div class="lwords gq">${q.opts.map((o,j)=>{const b=`<button class="gc" data-j="${j}"><span>${o.h}</span></button>`;return q.id==='ecoute'&&!o.pic&&voxHas(sayable(o.t),pk.code)?`<div class="gopt">${b}<button class="hear" data-lsay="${esc(o.t)}" aria-label="${esc(tt('Écouter {x}',{x:o.t}))}">🔊</button></div>`:b}).join('')}</div>`);
   else if(id==='mot-image')h=`<div class="lword">${pk.word(q.t,k)}</div><div class="lpics">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${pe(o.e)}</button>`).join('')}</div>`;
   else if(id==='image-mot')h=`<div class="lbig" aria-hidden="true">${pe(q.t.e)}</div><div class="lwords">${q.opts.map((o,j)=>`<button class="gc" data-j="${j}"><span>${pk.word(o,k)}</span></button>`).join('')}</div>`;
   else if(id==='phrase-image'&&q.rev)h=`<div class="lpics sc lone"><span class="lpic">${q.pic}</span></div><div class="lsopts">${q.opts.map((o,j)=>`<button class="lsopt" data-j="${j}">${sent(o.t)}</button>`).join('')}</div>`;
