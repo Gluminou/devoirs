@@ -213,7 +213,7 @@ function silent(f) {
 }
 // 25/12 (CON-107): short words Chirp kept saying wrong alone, three takes each (« Écolier » heard « collier », « Lampe »
 // « lente », « Laverie » « l'abri », « Neiger » « nageur »): their pronunciation in IPA
-const IPA_MOTS = { 'Écolier': 'ekɔlje', 'Lampe': 'lɑ̃p', 'Laverie': 'lavəʁi', 'Neiger': 'neʒe' };
+const IPA_MOTS = { 'Écolier': 'ekɔlje', 'Lampe': 'lɑ̃p', 'Laverie': 'lavəʁi', 'Neiger': 'neʒe', 'un loup': 'ɛ̃ lu' }; // SON-27: « un loup » heard « allô », three takes
 async function synth(x) {
   if (GRIB.style[x.lang]) return synthGrib(x);
   const ipa = x.lang === 'fr-FR' ? (IPA_MOTS[x.src] || frIPA(x.src)) : null;
