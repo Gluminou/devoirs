@@ -33,13 +33,13 @@ const shownBase=()=>{let base=Array.isArray(C.sections)?[...new Set(C.sections.m
  // only for now (the questions follow the French programme; England and China have their own, open question)
  // CON-71 (Glums 22/12): the CP part of the programme (time: day and night, seasons, calendar, generations) is now a theme
  // of « Science et vie »; Histoire starts in CE1, so it is shown in CE1 and CE2, or once Science reaches the CE1
- const hOpen=String(store.get('devoirs.grade','')||'CP')!=='CP'; // CON-74: no more « or Science past the CP »
+ const hOpen=gradeNow()!=='CP'; // CON-74: no more « or Science past the CP »
  // CON-38: in English, history is a subject of key stage 1 (Years 1-2, the CP's age) with its own questions: always shown
  if(!sQs('histoire').length||(UIL==='fr'&&!hOpen))base=base.filter(k=>k!=='histoire');else if(!base.includes('histoire'))base=[...base,'histoire'];
  // Orthographe (CON-73): in the languages the parents chose; the numbers in letters need no content, so it always shows
  if(!base.includes('orthographe'))base=['orthographe',...base];
  // Grammaire (backlog CON-44, Glums: a subject from CE1): French only, shown in CE1 and CE2, or once Orthographe reaches the CE1
- const gOpen=UIL==='fr'&&sQs('grammaire').length&&String(store.get('devoirs.grade','')||'CP')!=='CP'; // CON-74: no more « or Orthographe past the CP »
+ const gOpen=UIL==='fr'&&sQs('grammaire').length&&gradeNow()!=='CP'; // CON-74: no more « or Orthographe past the CP »
  if(!gOpen)base=base.filter(k=>k!=='grammaire');else if(!base.includes('grammaire'))base=[...base,'grammaire'];
  return base};
 const subjectsAvail=()=>{const b=shownBase();return SUBJECTS.filter(k=>b.includes(k))};
@@ -55,10 +55,11 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  // pinyin above Chinese only in the exercises and Tests of a child who still needs it (Glums 2026-12-22, pyShown);
  // Lecture keeps its own pinyin, which is what it teaches (lecture.js)
  document.body.classList.toggle('pyon',UIL==='zh'&&!!CATS[a]&&a!=='lecture'&&(b==='exercice'||b==='test')&&pyShown(a,/^[a-z]{2}-[A-Z]{2}$/.test(c||'')?c:undefined));
- document.body.classList.toggle('padult',['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte'].includes(a));
+ document.body.classList.toggle('padult',['espace','suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte'].includes(a));
  // no little corner character where she is already large (the home page, Mon personnage, the category pages, and every
  // Test screen: before the fight, « Reprendre le combat », victory and defeat, backlog JEU-12) nor on the parents' pages
- document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||a==='diplomes'||a==='minijeux'||a==='effets'||(!!CATS[a]&&(!b||b==='test'))||['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte'].includes(a));
+ document.body.classList.remove('vicpage'); // PAR-82
+ document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||a==='diplomes'||a==='minijeux'||a==='effets'||(!!CATS[a]&&(!b||b==='test'))||['espace','suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte'].includes(a));
  if(a==='dictee'){location.replace('#orthographe'+(b==='test'||b==='exercice'?'/'+b:''));return} // CON-73: the old address
  applyTheme();
  // several children (PAR-02): « Qui joue ? » first, once per opening of the app
@@ -88,6 +89,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  else if(a==='diplomes')diplomasScreen(b);
  else if(a==='minijeux')miniScreen(b);
  else if(a==='effets')fxScreen(); // JEU-67
+ else if(a==='espace')espaceScreen(b||'');
  else if(a==='suivi'||a==='progres')progress(b,c);
  else if(a==='envoyer')sendHomework();
  else if(a==='voix')voiceSettings();
@@ -95,16 +97,13 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  else if(a==='matieres')subjectsScreen();
  else if(a==='langue')languageScreen();
  else if(a==='enfants')famScreen(); // PAR-02
- else if(a==='compte'&&window.mmCompte){header(tt('Compte'),'#');mmCompte.ecran(view())} // BIZ-03: version for sale only (comptes.js)
+ else if(a==='compte'&&window.mmCompte){header(tt('Compte'),'#espace/reglages');mmCompte.ecran(view())} // BIZ-03: version for sale only (comptes.js)
  else if(a==='journal')journalScreen();
  else if(a==='admin'&&typeof adminScreen==='function')adminScreen(); // PAR-18: absent from the version for sale
  else{document.body.classList.remove('inside');home()}}
 window.addEventListener('hashchange',route);
 
-const cls=r=>r==null?'':r>=.8?'g':r>=.5?'m':'b';
 function lastTest(area,lang){const l=store.get(TKEY,[]).filter(x=>isAct(x,area,lang));return l[l.length-1]||null}
-// short form for narrow rows (Espace parents on a phone)
-const whenShort=d=>d===today()?tt('auj.'):d===dstr(new Date(Date.now()-864e5))?tt('hier|court'):new Date(d+'T12:00').toLocaleDateString(UI_LOC,{day:'numeric',month:'numeric'});
 const whenText=d=>d===today()?tt("aujourd'hui"):d===dstr(new Date(Date.now()-864e5))?tt('hier'):new Date(d+'T12:00').toLocaleDateString(UI_LOC,{weekday:'long',day:'numeric',month:'long'});
 /* A wrong answer, in every subject (backlog JEU-44, Glums' choice A of the mock-ups in backlog-essais/correction/, and
    JEU-45): one card right under her answer, in place of the keyboard: « La bonne réponse : » (or « 0 s'écrit : »), the
@@ -151,7 +150,7 @@ function endCard(ok,n,area,id,again,backTo,extra){
  // for the first launch, cheers (Bravo) or waves (Bien travaillé); the emoji stay for the old look
  const gp=newLook()&&typeof GUIDE!=='undefined'?p=>`<img class="bigguide" src="${GUIDE.img(p)}" alt="">`:null;
  view().innerHTML=`<div class="party">${good?`<div class="bigstar">${gp?gp('cheer'):'🎉'}</div><h2>${tt('Bravo !')}</h2>`:`<div class="bigstar">${gp?gp('wave'):'💪'}</div><h2>${tt('Bien travaillé !')}</h2>`}
-  ${n<=20?exStars(ok,n,'big'):''}<div class="score">${ofN(ok,n)}</div>${missionLine()}
+  ${n<=20?starRow(ok,n):''}<div class="score">${ofN(ok,n)}</div>${missionLine()}
   <div class="row"><button class="btn main big ib" id="again"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M38 17A16 16 0 1 0 40 28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M41 6V19H28Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>${tt('Recommencer')}</button><button class="btn big ib" id="done"><img src="art/bord/lw/2714.webp" alt="">${tt('Terminer')}</button></div></div>${extra||''}`; // JEU-121: a star per right answer, a drawing on each button
  $('again').onclick=again;$('done').onclick=()=>go(backTo);view().querySelectorAll('.party [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  view().querySelectorAll('.recap [data-n]').forEach(b=>b.onclick=()=>speak(b.dataset.n,b.dataset.l||'fr-FR',.7))}

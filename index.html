@@ -215,7 +215,6 @@ main:empty{display:none}
 .choices button.emo{font-size:44px;line-height:1}
 /* CON-48 to CON-52: pictures as choices (clocks, grid copies), the patterns, the two purses, the big number */
 /* JEU-52: the victory screen waits behind the present */
-.party.end.held{visibility:hidden}
 /* CON-68: placing the small hand, and the mixed-up pictures to count into a table */
 /* CON-70 the mystery number: clues, then the table of numbers in rows of ten; a crossed number fades with a red stroke */
 .mclues{margin:6px auto 4px;padding-left:1.6em;max-width:34em;text-align:left;font-size:1.15em;line-height:1.5}.mclues li.new{font-weight:700}
@@ -281,10 +280,8 @@ main:empty{display:none}
 .srow .sv{grid-area:sv;text-align:right;display:flex;flex-direction:column;align-items:flex-end}.srow .sv small{color:var(--muted);font-size:13px}
 .srow .pc{font-family:var(--display);font-weight:600;font-size:22px}.pc.g{color:var(--ok)}.pc.m{color:var(--t-dictee)}.pc.b{color:var(--bad)}
 .tr{font-weight:900;font-size:18px;color:var(--muted)}.tr.up{color:var(--ok)}.tr.down{color:var(--bad)}
-.spark{grid-area:sp;width:180px;height:45px;justify-self:end}.spark .g,.day .g{fill:var(--ok);background:var(--ok)}.spark .m,.day .m{fill:var(--t-dictee);background:var(--t-dictee)}.spark .b,.day .b{fill:var(--bad);background:var(--bad)}
-.days{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;align-items:end}
-.day{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted)}.day b{color:var(--ink);font-size:13px;min-height:18px}
-.day .bar{height:70px;width:100%;max-width:26px;background:var(--paper);border-radius:6px;display:flex;align-items:flex-end;overflow:hidden}.day .bar i{display:block;width:100%;border-radius:6px}
+.spark{grid-area:sp;width:180px;height:45px;justify-self:end}.spark .g{fill:var(--ok);background:var(--ok)}.spark .m{fill:var(--t-dictee);background:var(--t-dictee)}.spark .b{fill:var(--bad);background:var(--bad)}
+
 :root{--t-progres:#8A5A2B}
 body.inside #app-sync,body.inside #app-updates{display:none}
 
@@ -309,8 +306,7 @@ body.inside #app-sync,body.inside #app-updates{display:none}
 .item.exbox b{font-family:var(--display);font-weight:600;font-size:17px;line-height:1.12;flex:1;display:grid;place-items:center;text-wrap:balance;white-space:normal}
 .item.exbox small{font-weight:700;font-size:15px;line-height:22px;color:var(--muted)}.item.exbox .exnew{position:absolute;right:-4px;top:-8px}
 .stars{display:flex;gap:3px;min-height:22px;align-items:center;justify-content:center}.stars svg{width:22px;height:22px;fill:color-mix(in srgb,var(--ink) 5%,transparent);stroke:color-mix(in srgb,var(--muted) 55%,transparent);stroke-width:3.4;stroke-linejoin:round}.stars svg.on{fill:#FFC93C;stroke:#2B1E3F}.tdark .stars svg.on{stroke:#FFC93C}
-/* JEU-121: the end of an exercise */
-.stars.big{gap:4px;margin:2px 0;flex-wrap:wrap}.stars.big svg{width:clamp(22px,6vw,44px);height:clamp(22px,6vw,44px)}
+/* JEU-121: the end of an exercise (its stars = .starrow, PAR-82) */
 .btn.ib{display:inline-flex;align-items:center;justify-content:center;gap:10px}.btn.ib>svg,.btn.ib>img{width:30px;height:30px;flex:none}
 /* JEU-122: the tabs of the wardrobe */
 .wtabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 18px}.wtabs button{border:0;background:var(--paper);border-radius:20px;width:88px;padding:8px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:var(--display);font-weight:600;font-size:14px;line-height:1.1;color:var(--ink)}
@@ -458,7 +454,6 @@ body.battle #mascot,body.nocorner #mascot{display:none}
 .map .rg{stroke-width:.6px;vector-effect:non-scaling-stroke}
 .map .oc{fill:transparent}
 .map.tap .rg,.map.tap .oc{cursor:pointer}
-.map .oc.hi{fill:#2F7FD0;opacity:.75}
 .map .rg.good{fill:#24965F!important;stroke:#24965F!important}.map .rg.bad{fill:#D6455D!important;stroke:#D6455D!important}
 .map .oc.good{fill:#24965F;opacity:.6}.map .oc.bad{fill:#D6455D;opacity:.5}
 .flags{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:14px;justify-content:center}
@@ -518,7 +513,9 @@ body{padding-bottom:150px}
 
 .map.oceans .oc{stroke:#2F6FB0;stroke-width:1.2px;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
 .map.oceans .oc[data-o="pac"]{fill:#8EC5EE}.map.oceans .oc[data-o="atl"]{fill:#B3DAF5}.map.oceans .oc[data-o="ind"]{fill:#A2CFF1}.map.oceans .oc[data-o="arc"]{fill:#D3E9F8}.map.oceans .oc[data-o="aus"]{fill:#7FB4E0}
-.map.oceans .oc.hi{fill:#2F7FD0;opacity:.85}
+/* CON-150 (Glums 26/12, photo): the ocean asked was a dark blue among three other blues, unseen on the iPad. Now orange like
+   everything asked on a map, with a thick dashed plum outline so a colour-blind child sees it by its shape too */
+.map .oc.hi:not(.good):not(.bad),.map.oceans .oc.hi[data-o]:not(.good):not(.bad){fill:#F07A2B;fill-opacity:.9;opacity:1;stroke:#2B1E3F;stroke-width:3.5px;stroke-dasharray:10 6;vector-effect:non-scaling-stroke}
 .map.solved .rg{fill:#CDD2D9!important;stroke:#fff!important}
 .map.solved .rg.good{fill:#24965F!important;stroke:#1B7A4C!important}
 .map.solved.oceans .oc{fill:#C9D0D8;opacity:1}
@@ -582,10 +579,10 @@ details.results:not([open]){padding-bottom:16px}
 .map .ft.city .dot{fill:#D6455D;stroke:#fff}.map .ft.city.fhi .dot{fill:#F07A2B}
 .map .ft.river .ln{stroke:#2F7FD0}.map .ft.river.fhi .ln{stroke:#F07A2B}
 .map .ft.mount .ln{stroke:#A0784A;stroke-opacity:.55}.map .ft.mount .pk{fill:#8B5A2B;stroke:#fff}.map .ft.mount.fhi .ln{stroke:#F07A2B;stroke-opacity:.7}.map .ft.mount.fhi .pk{fill:#F07A2B}
-.map .ft.sea{stroke:#2F6FB0;stroke-width:1.2px;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}.map .ft.sea.fhi{fill:#F07A2B;fill-opacity:.75}
-.map .ft.desert{fill:#F2C46D;fill-opacity:.85;stroke:#B7894A}.map .ft.desert.fhi{fill:#F07A2B}
+.map .ft.sea{stroke:#2F6FB0;stroke-width:1.2px;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}.map .ft.sea.fhi{fill:#F07A2B;fill-opacity:.75;stroke:#2B1E3F;stroke-width:3px;stroke-dasharray:8 5}
+.map .ft.desert{fill:#F2C46D;fill-opacity:.85;stroke:#B7894A}.map .ft.desert.fhi{fill:#F07A2B;stroke:#2B1E3F;stroke-width:3px;stroke-dasharray:8 5;vector-effect:non-scaling-stroke}
 .map .ft.zone{stroke:none}.map .ft.z-chaude{fill:#F07A2B;fill-opacity:.3}.map .ft.z-temperee{fill:#4CB87A;fill-opacity:.25}.map .ft.z-froide{fill:#5BC0EB;fill-opacity:.45}/* CON-80: the zone asked in violet, a colour of none of the three (orange looked like the hot zone) */
-.map .ft.zone.fhi{fill:#7B5BC4;fill-opacity:.6}
+.map .ft.zone.fhi{fill:#7B5BC4;fill-opacity:.6;stroke:#2B1E3F;stroke-width:3px;stroke-dasharray:8 5;vector-effect:non-scaling-stroke}/* CON-150: outline too */
 .map.tap .ft{cursor:pointer}.map.solved .ft.good .dot,.map.solved .ft.good .pk{fill:#24965F}.map.solved .ft.good .ln{stroke:#24965F;stroke-opacity:1}.map.solved path.ft.good{fill:#24965F;fill-opacity:.6}
 .bigpic svg.gscene{display:block;margin:0 auto;width:min(560px,100%);height:auto;max-height:46vh;border-radius:18px;border:3px solid var(--line)}
 .gc .cpic svg.gpic{width:44px;height:44px;display:block}
@@ -598,21 +595,7 @@ details.results:not([open]){padding-bottom:16px}
  .gc .cpic svg.gpic{width:36px;height:36px}.choices.pics.c4 .gfig.sm{max-width:104px}}
 @media (min-width:700px){.choices.pics.c4{--pc:4!important;max-width:760px}}
 .item.fight .mini{width:56px;flex:none}.item.fight .mini svg{width:100%;height:auto}
-.pnote{margin:0 auto;max-width:640px;text-align:center;color:var(--muted);font-size:15px}
-.pcat{background:var(--paper);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
-.pcat h2{font-size:22px;margin:0}
-details.pcat>summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer}details.pcat>summary::-webkit-details-marker{display:none}
-details.pcat>summary h2{flex:1}details.pcat .pcl{font-size:14px;font-weight:700;color:var(--muted);white-space:nowrap}
-details.pcat .fold{font-size:22px;transition:transform .2s}details.pcat[open] .fold{transform:rotate(180deg)}
-.pcb{display:flex;flex-direction:column;gap:8px;margin-top:8px}
-.ptime{background:var(--paper);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}.ptime h2{font-size:22px;margin:0}.ptime .note{margin:0;text-align:left;font-size:13px}
-.twks{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:640px){.twks{grid-template-columns:1fr}}
-.twk{background:var(--bg);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
-.twkh{margin:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:14px}.twkh>span{color:var(--muted)}.twkh>span b{color:var(--ink)}
-.twk .days{grid-template-columns:repeat(7,1fr)}.twk .day small{text-align:center;line-height:1.15}.twk .day.now small{color:var(--ink);font-weight:800}
-.chips.errl{display:flex;flex-wrap:wrap;gap:6px}.chips.errl .chip{font-size:13px;padding:4px 12px;min-height:0}
-table.errs td{white-space:nowrap}@media (min-width:641px){table.errs td:nth-child(2){max-width:0;width:48%;overflow:hidden;text-overflow:ellipsis}}
-.psum{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}
+
 .sub2{margin:6px 0 0;font-weight:800;font-size:15px}
 .sleepmon{position:relative;display:flex;justify-content:center}.monster.sleep{filter:saturate(.55) brightness(.92);animation:snore 3s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes snore{0%,100%{transform:scale(1,1)}50%{transform:scale(1.04,.96)}}
@@ -620,23 +603,10 @@ table.errs td{white-space:nowrap}@media (min-width:641px){table.errs td:nth-chil
 .zzz i{position:absolute;font-style:normal;opacity:0;animation:zz 3s ease-out infinite}.zzz i:nth-child(1){font-size:20px;animation-delay:0s}.zzz i:nth-child(2){font-size:26px;animation-delay:1s}.zzz i:nth-child(3){font-size:34px;animation-delay:2s}
 @keyframes zz{0%{opacity:0;transform:translate(0,20px)}20%{opacity:1}100%{opacity:0;transform:translate(26px,-44px)}}
 .cdlist{width:min(520px,100%);margin:0 auto}.item.cdok{opacity:.7}.cdwait h2{margin:6px 0 0}
-.cdpar{display:flex;flex-direction:column;gap:6px}.cdrow{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--bg);border-radius:12px;padding:8px 10px;font-size:15px}.cdrow .btn{flex:none;margin:0}
+
 @media (prefers-reduced-motion:reduce){.monster.sleep,.zzz i{animation:none}.zzz i{opacity:1;position:static}}
 .tablewrap{overflow-x:auto}
-table.comp,table.errs{width:100%;border-collapse:collapse;font-size:14px;background:var(--bg);border-radius:12px;overflow:hidden}
-table.comp th,table.errs th{text-align:left;font-size:12px;text-transform:uppercase;color:var(--muted);padding:8px;border-bottom:2px solid var(--line)}
-table.comp td,table.errs td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
-table.comp td small,table.errs td small{color:var(--muted)}
-table.comp .ref{color:#5B6B8C;font-style:italic}
-table.comp .spark{width:120px;height:30px}
-/* PAR-53: the word of each notion above its rate (flat fill, no emoji) */
-table.comp td.pc .etat{display:inline-block;margin-bottom:3px;padding:2px 8px;border-radius:999px;font-family:var(--body,inherit);font-size:12px;font-weight:800;line-height:1.3;white-space:nowrap;color:var(--ink);background:var(--line)}
-table.comp td.pc .pcn{display:block}
-.pbilan .pwhy{margin-top:6px}.pbilan .pwhy summary{display:inline-block;cursor:pointer;font-weight:800;color:var(--accent);list-style:none}.pbilan .pwhy summary::-webkit-details-marker{display:none}.pbilan .pwhy summary:before{content:'▸ '}.pbilan .pwhy[open] summary:before{content:'▾ '}.pbilan .pwhy p{margin:4px 0 0;color:var(--muted)}
-table.comp td.pc .e-ready{background:#CDEBC4}table.comp td.pc .e-once{background:#FBE3A6}table.comp td.pc .e-ex{background:#D9E4FA}table.comp td.pc .e-work{background:#F8CFC4}table.comp td.pc .e-new{background:transparent;box-shadow:inset 0 0 0 2px var(--line)}
-table.errs td.bad{color:var(--bad);font-weight:700}table.errs td.good{color:var(--ok);font-weight:700}
-.ptable{display:flex;flex-direction:column;gap:6px;margin-top:12px}
-.psort{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:14px;font-weight:700}.psort .chip{font-size:13px;padding:4px 12px;min-height:0}.psort+.ptable{margin-top:6px}
+
 .pbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
 #sbxbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:60;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 16px);background:#2b2d42;color:#fff;border-radius:999px;padding:6px 6px 6px 14px;font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 #sbxbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sbxbar button{flex:none;border:0;border-radius:999px;padding:8px 12px;font:inherit;background:#fff;color:#2b2d42}#sbxbar button[data-x=quit]{background:var(--bad);color:#fff}
@@ -666,9 +636,7 @@ table.errs td.bad{color:var(--bad);font-weight:700}table.errs td.good{color:var(
 .guide .gimg.gtalk{animation:gtalk .5s ease-in-out 2,gbob 2.6s ease-in-out 1s infinite}
 @keyframes gbob{50%{transform:translateY(-6px) rotate(-2deg)}}@keyframes gtalk{30%{transform:scale(1.06,.94)}60%{transform:scale(.96,1.05)}}
 .fme{width:min(52vw,230px);margin:0 auto}.fme svg{width:100%;height:auto}
-.fmake .guide .gimg{width:clamp(90px,22vw,130px)}
-/* PAR-24: « C'est moi ! » always in sight at the bottom of the character maker, then a short party */
-.fmake .fdonerow{position:sticky;bottom:calc(-70px - env(safe-area-inset-bottom));z-index:2;margin:0 -16px;padding:14px 16px calc(env(safe-area-inset-bottom) + 14px);background:var(--paper);box-shadow:0 -10px 16px -6px var(--paper);border-top:1px solid var(--line);justify-content:center;gap:12px}
+/* PAR-24: a short party once the character is made */
 .fmade{position:relative;align-items:center;margin:auto}.fmade .fme{animation:fmadejump .6s ease-out 2}.fmadename{font-family:var(--display);font-size:clamp(26px,6vw,36px);font-weight:600;margin:0;text-align:center}
 .fmade .confetti{position:absolute;left:50%;top:40%;pointer-events:none}
 .fmade .confetti i{position:absolute;width:10px;height:14px;border-radius:2px;opacity:0;animation:conf var(--d) cubic-bezier(.2,.7,.4,1) .2s forwards}
@@ -689,11 +657,7 @@ body.sbx .ftip{bottom:calc(env(safe-area-inset-bottom) + 66px)}
 @media (min-width:900px){.pbtns{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .mlang{margin:10px 0 2px;font-weight:700;font-size:14px;color:var(--muted)}
 /* Glums (20 Dec 2026): every row of the parents' table on ONE line, phone included */
-.prow{display:grid;grid-template-columns:minmax(0,1.5fr) 1fr 1.4fr .8fr;white-space:nowrap;gap:8px;align-items:center;text-align:left;border:0;background:var(--bg);border-radius:12px;padding:8px 12px;font:inherit;font-size:14px;color:inherit;cursor:pointer}
-.prow b{font-size:15px}
-.prow>*{overflow:hidden;text-overflow:ellipsis}.prow.phead{background:none;cursor:default;padding-block:0;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
-.prow .ws{display:none}
-@media (max-width:640px){.prow{grid-template-columns:minmax(0,1fr) 2em 6.2em 3.9em;gap:5px;padding:8px 10px;font-size:13px}.prow b{font-size:13.5px}.prow .wl{display:none}.prow .ws{display:inline}.prow.phead{font-size:9.5px;letter-spacing:0}.prow.phead>*{overflow:visible}}
+
 @media (prefers-reduced-motion: reduce){.mascot *,.monster svg,.shot{animation:none!important}}
 
 /* v4: Monstres Malins. Drawn icons, themes, familiars, one reveal per kind of unlock */
@@ -1169,29 +1133,9 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 /* PAR-15 (Glums 2026-12-21): in the visit Gribouille is big and stands in the scene, not in a bar: no panel behind him */
 .gtbox{background:none;box-shadow:none;padding:0;width:min(calc(100vw - 20px),720px)}
 .gtbox .gimg{width:clamp(120px,30vw,210px);filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}.gtbox .gbub{font-size:clamp(17px,4.2vw,23px);background:var(--bg)}
-/* backlog PAR-13: Espace parents in parts, in the order a parent looks */
-.psec{margin:14px 0 0;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
-.psech{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;flex-wrap:wrap}.psech .psort{margin-top:6px}.psech+.ptable{margin-top:6px}
-.pweek{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}.pweek span{background:var(--bg);border-radius:12px;padding:8px 10px;text-align:center;font-size:14px}.pweek b{display:block;font-size:24px;line-height:1.1}
-/* PAR-39: a 4th number, the first fights (2 by 2 on a phone) */
-.pweek.four{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:640px){.pweek.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.prow.pnone{opacity:.5}
-/* SON-07: the speed of the voices, in the parents' settings */
-.pspeed{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:8px}
-.pspeed label{font-weight:800}.pspr{flex:1 1 220px;display:flex;align-items:center;gap:8px}.pspr small{color:var(--muted);white-space:nowrap}
-.pspr input{flex:1;min-width:0;accent-color:var(--accent);height:32px}.pspeed .btn{margin:0;min-height:40px}
-/* PAR-16: « À surveiller » rows share the table's subject column; details in two lines; the action on the right */
-.psub{margin:10px 0 0;font-size:13.5px;font-weight:800;color:var(--muted)}.psub .ico{width:1.3em;height:1.3em;vertical-align:-.3em}
-.prow.pw{grid-template-columns:minmax(0,1.5fr) minmax(0,2.4fr) minmax(max-content,.8fr);white-space:normal;cursor:default;min-height:52px}button.prow.pw{cursor:pointer}
-.prow.pw .pwd{display:flex;flex-direction:column;gap:1px;min-width:0}.prow.pw .pwd small{color:var(--muted);font-size:12.5px;line-height:1.3}
-.prow.pw .btn{justify-self:end;margin:0;font-size:15px;min-height:40px;padding:6px 12px}
-@media (max-width:640px){.prow.pw{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.prow.pw .pwd{grid-column:1/-1;order:3}.prow.pw .wl{display:inline}}
-.pbtns.one{grid-template-columns:1fr}.results .psec+.pbtns{margin-top:6px}
-@media (min-width:600px){.results .psec+.pbtns:not(.one){grid-template-columns:repeat(3,minmax(0,1fr))}}
-.cdrow .btn{font-size:15px;min-height:40px;padding:6px 12px}.cdrow{font-size:14px}
-.cdpar .sub2{font-size:14px}
-.results .psec+.pbtns:not(.one) .btn{font-size:16px;min-height:46px}
-@media (max-width:599px){.results .psec+.pbtns:not(.one){grid-template-columns:1fr;gap:8px}.results .psec+.pbtns:not(.one) .btn{justify-content:flex-start;text-align:left}}
+
+.pbtns.one{grid-template-columns:1fr}
+
 /* backlog JEU-14: a sleeping monster wakes up (wakeReveal) */
 .wakervl .stage{display:flex;align-items:flex-end;justify-content:center}
 .wakervl .wkmon{position:relative;width:min(56vw,240px);height:min(50vw,210px)}.wakervl .wkmon .monster{width:100%;height:100%}
@@ -1209,18 +1153,8 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.wakervl .wkclock{display:none}.wakervl.awake .wkbang{opacity:1;transform:none;animation:none}.wakervl.awake .wkmon .monster{animation:none}}
 /* backlog JEU-13: victory puts the prize forward, BIG; defeat stays fun and kind */
 .end.win .endtitle{font-size:clamp(34px,8vw,52px);color:var(--accent);animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
-.gearbig{display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,28px);width:100%;max-width:560px;margin:4px auto;background:color-mix(in srgb,var(--star) 16%,var(--bg));border-radius:24px;padding:14px 12px}
-.gearbig .gbme{width:clamp(120px,34vw,200px);flex:none}
-.gearbig .gbme:has(g.pet){margin-right:clamp(28px,8vw,56px)}
-.gearbig .gbprize{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;flex:1 1 0}
-.gearbig .gbprize b{font-family:var(--display);font-size:clamp(20px,5vw,28px);color:#B45309;line-height:1.1}
-.gearbig .gbprize span{font-weight:700;font-size:clamp(15px,3.8vw,19px)}
-.gbhalo{position:relative;width:clamp(110px,30vw,180px);aspect-ratio:1;display:grid;place-items:center;margin-bottom:4px}
-.gbhalo::before{content:'';position:absolute;inset:-8%;border-radius:50%;background:repeating-conic-gradient(rgba(255,200,60,.5) 0 12deg,transparent 12deg 24deg);-webkit-mask:radial-gradient(circle,#000 35%,transparent 70%);mask:radial-gradient(circle,#000 35%,transparent 70%);animation:rays-spin 12s linear infinite}
-.gbhalo::after{content:'';position:absolute;inset:14%;border-radius:50%;background:radial-gradient(circle,rgba(255,240,180,.95),rgba(255,214,90,.35) 70%,transparent 72%)}
 .gbpic{position:relative;z-index:1;width:78%;height:78%;display:grid;place-items:center;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
 .gbpic svg,.gbpic .tsw{width:100%;height:100%}.gbpic .gbdecor{display:block;width:100%;height:80%;border-radius:12px;border:3px solid #fff}
-.gearbig.go .gbpic{animation:gbpop .6s cubic-bezier(.3,1.7,.5,1),float2 2.6s ease-in-out .6s infinite}.gearbig.go .gbme{animation:gbpop .6s cubic-bezier(.3,1.7,.5,1) .15s both}
 @keyframes gbpop{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}@keyframes float2{50%{transform:translateY(-6%)}}
 .endconf{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
 .endconf i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:endfall var(--d) linear var(--w) forwards;opacity:0}
@@ -1424,7 +1358,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 #chrono{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px);z-index:40;pointer-events:none;
  display:flex;align-items:center;gap:5px;font:800 15px/1 var(--body);color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:99px;padding:4px 10px 4px 7px;box-shadow:0 2px 8px rgba(0,0,0,.12);opacity:.92}
 #chrono .ico{width:20px;height:20px}
-.pchrono{cursor:pointer;justify-content:space-between}.pchrono>span{flex:1 1 220px;font-weight:800}.pchrono small{display:block;font-weight:400;color:var(--muted);margin-top:2px}
+
 .pswitch{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:99px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .2s}
 .pswitch::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
 .pswitch:checked{background:var(--ok)}.pswitch:checked::after{transform:translateX(22px)}
@@ -1439,13 +1373,9 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 #pgate .pgbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 #pgate .shake{animation:albshake .45s ease-in-out}
 /* résumé de la semaine (PAR-03) */
-.pdig{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:8px;align-items:start}
-.pdig>div{background:var(--bg);border-radius:12px;padding:8px 12px;font-size:14px}
-.pdig .psub{margin:0 0 4px}.pdig p{margin:0}.pdig ul{margin:0;padding-left:18px}.pdig li{margin:2px 0}.pdig small{color:var(--muted)}
-.pdig .pdw.low{box-shadow:inset 0 0 0 2px var(--bad)}.pdig .btn{margin-top:6px;font-size:14px;padding:6px 12px}
+
 /* PAR-05: the session timer (Réglages) and the pause screen */
-.pseance,.pclass{justify-content:space-between}.pseance>span,.pclass>span{flex:1 1 220px;font-weight:800}.pseance small,.pclass small{display:block;font-weight:400;color:var(--muted);margin-top:2px}
-.pseance select,.pclass select{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--paper);color:var(--ink)}
+
 .fcard.seance{margin:40px auto auto;align-items:center;text-align:center}.seance #seplus{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:8px}
 .seance #seplus small{font-weight:400;font-size:13px;opacity:.75}
 /* PAR-02: several children */
@@ -1484,7 +1414,6 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .mlvb{min-width:28px;height:30px;border-radius:9px;border:2px solid var(--line);background:var(--paper);font:700 14px var(--display);color:inherit;padding:0 4px;display:grid;place-items:center}
 .mlvb.on{background:var(--accent,#4F46E5);border-color:var(--accent,#4F46E5);color:#fff}.mlvb:disabled,.mlvb[data-shut]{opacity:.55}.mlvb .mlock{width:16px;height:16px}
 .minicard .mlvl{font-weight:800}.mlvup{font-weight:800;color:#16A34A}
-
 
 /* JEU-44: the correction card of a wrong answer, the same in every subject (fixCard in 03-ecrans.js) */
 .fixc{width:min(640px,100%);margin:0 auto;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;color:var(--ink);background:var(--paper);border-radius:22px;padding:16px 18px 18px}
@@ -1611,9 +1540,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.tuegg.wobble{animation:none}}
 /* PAR-36: the first adventure, Espace parents */
 /* PAR-45: the account in three sentences */
-.pbilan{background:var(--bg);border-radius:14px;padding:12px 14px;margin:8px 0 10px}.pbilan ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.pbilan li{display:flex;gap:10px;align-items:flex-start;font-size:16px;line-height:1.35}.pbilan .bic{flex:none;width:26px;text-align:center;font-size:20px;line-height:1.1}.pbilan .bic .ico{width:26px;height:26px}.pbilan .btn{margin:10px 0 0 36px;font-size:15px;padding:8px 14px}@media(max-width:600px){.pbilan .btn{margin-left:0;width:100%}}
-#view>.pbilan{background:var(--paper);border-radius:20px}
-.pfirst{margin-bottom:10px}.pfirst .pdig small{display:block;margin-top:4px}
+
 /* CON-30: scales (thermometer, measuring jug) */
 .grad{max-width:240px}.grad text{font:700 15px var(--display);fill:currentColor;stroke:none}.grad .u{font-size:17px}
 /* PAR-27: three eggs, the child picks one */
@@ -1827,6 +1754,54 @@ html.cataon{overflow:hidden}
 .map .ft.aim .dot,.map .ft.aim .pk{fill:#fff;stroke:#2B1E3F;stroke-width:2px}.map .ft.aim .ln{stroke:#2B1E3F;stroke-opacity:1}
 .maim{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;margin:8px 0 4px;font-weight:700;color:var(--muted)}
 .maim[hidden]{display:none}
+/* ---------- Espace parents (PAR-73 to PAR-79, Glums 26/12): a page of its own, three tabs, icons rather than words ---------- */
+.ep{display:flex;flex-direction:column;gap:14px}.ep p{margin:0}
+.ep .ic{display:inline-flex;align-items:center;justify-content:center;font-size:24px;line-height:1}.ep .ic .ico,.ep .ic .emi{width:1.25em;height:1.25em}
+.ept{display:flex;gap:4px;background:var(--paper);border-radius:22px;padding:5px}
+.ept button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border:0;background:none;border-radius:18px;padding:8px;font-weight:800;font-size:16px;min-height:52px;color:var(--muted)}
+.ept button[aria-current=page]{background:var(--ink);color:var(--paper)}
+.epc{background:var(--paper);border-radius:20px;padding:16px 18px}.epc h2{font-size:19px;margin:0 0 10px}
+.ep .big{font-family:var(--display);font-weight:600;font-size:27px;line-height:1.15}
+/* a count: its icon, its number */
+.epis{display:flex;flex-wrap:wrap;gap:6px 18px}.epi{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:16px}
+/* the time of the week: the total, then one bar per day */
+.epw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 32px;align-items:center}.epw .big{display:flex;align-items:center;gap:10px;font-size:40px;white-space:nowrap}.epw .big .ic{font-size:32px}.epw .lab{color:var(--muted);font-size:15px}.epw .epis{margin-top:10px}
+.epd{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end}
+.epd span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:var(--muted)}.epd .now{color:var(--ink);font-weight:800}
+.epd i{display:flex;align-items:flex-end;width:100%;max-width:30px;height:58px;border-radius:8px;background:var(--bg);overflow:hidden}.epd u{display:block;width:100%;background:var(--accent);border-radius:8px}
+/* lists: one line per row, a thin line between them */
+.epl{display:flex;flex-direction:column}
+.epl>*{display:grid;align-items:center;gap:6px 14px;padding:13px 0;border:0;border-top:1.5px solid var(--bg);background:none;text-align:left;font-size:16px;width:100%}.epl>[hidden]{display:none}
+.epl>:first-child{border-top:0;padding-top:4px}.epl>:last-child{padding-bottom:4px}
+.epl b{font-size:17px}
+/* the bar of a level, with the current level in a bubble where it stops */
+.epb{position:relative;display:block;height:14px;border-radius:99px;background:var(--bg);margin:7px 15px 7px 0}.epb i{display:block;height:100%;min-width:14px;border-radius:99px;background:var(--accent)}.epb.off i{display:none}
+.epb b{position:absolute;top:50%;transform:translate(-50%,-50%);min-width:31px;height:31px;padding:0 4px;border-radius:99px;border:3px solid var(--accent);background:var(--paper);color:var(--ink);font-size:15px!important;line-height:25px;text-align:center}
+.epn{min-width:26px;text-align:center;font-size:15px;font-weight:700;color:var(--muted);white-space:nowrap}
+.chev{color:var(--muted);font-weight:800;font-size:20px;line-height:1}.epoff{opacity:.5}.epnone{text-align:center;color:var(--muted)}
+.eps{grid-template-columns:34px minmax(0,1fr) minmax(0,1.7fr) 32px 12px}
+/* the account of the last day */
+.epa{grid-template-columns:36px minmax(0,1fr);align-items:start!important;line-height:1.35}.epa>.ic{font-size:28px}.epa>div>b{display:block;margin:4px 0 6px}.epa small{color:var(--muted)}
+.epth{display:inline-flex;align-items:center;gap:7px;font-size:16px}.epeve p{margin-bottom:8px}.epeve .btn{margin:4px 0 0}.epfirst{display:grid;gap:6px 14px;padding-top:13px;border-top:1.5px solid var(--bg)}.epfirst:first-child{border:0;padding:0}
+.epeve .pwhy{margin:0 0 8px}.pwhy summary{display:inline-flex;align-items:center;gap:6px;min-height:36px;font-weight:700;font-size:15px;color:var(--muted);cursor:pointer;list-style:none}.pwhy summary::-webkit-details-marker{display:none}.pwhy summary .ico{width:22px;height:22px}.pwhy p{color:var(--muted)}
+/* what waits: the monster, its subject, what is left */
+.epx{grid-template-columns:58px minmax(0,1fr) auto}.epm .mon,.epm>img,.epm>svg{display:block;width:56px;height:56px;object-fit:contain}.epx small{display:flex;align-items:center;gap:6px;margin-top:3px;color:var(--muted);font-size:15px}.epx small .ic{font-size:20px}.epx .btn{margin:0;min-height:44px;padding:6px 14px;font-size:15px}
+.epr{grid-template-columns:34px minmax(0,1fr) auto;min-height:58px}label.epr{cursor:pointer}
+.epr select{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--paper);color:var(--ink)}
+.epr input[type=range]{width:min(34vw,220px);height:32px;accent-color:var(--accent)}
+/* the detail of a subject: its level, then one line per skill, its state in an icon and a word */
+.eph{display:grid;grid-template-columns:44px minmax(0,1fr) 32px;align-items:center;gap:8px 14px}.eph>.ic{font-size:32px}.eph .epb{height:20px;grid-column:1/3;margin-left:0}.eph .epb b{min-width:40px;height:40px;line-height:34px;font-size:19px!important}.eph>.big{grid-column:2/-1}.eph>.epi{grid-column:1/-1;margin-top:4px}.eph:not(:has(.epn .ic)) .epn{display:none}.eph:not(:has(.epn .ic)) .epb{grid-column:1/-1;margin-right:0}
+.epk{grid-template-columns:34px minmax(0,1.2fr) minmax(0,1.2fr) 32px 124px}.epk.nolv{grid-template-columns:34px minmax(0,1fr) auto}
+.etat{display:flex;align-items:center;gap:7px;font-weight:700;font-size:15px;white-space:nowrap}.etat .ic{font-size:19px}.etat.e-new{color:var(--muted)}
+.epe{grid-template-columns:minmax(0,1fr) auto auto}.epe .bad{color:var(--bad);font-weight:800}.epe .good{color:var(--ok);font-weight:800}
+.eplink{display:block;margin:0 auto;border:0;background:none;color:var(--muted);font-weight:700;font-size:15px;text-decoration:underline;padding:10px;min-height:44px}.epredo{align-self:center}
+@media (max-width:640px){
+ html:has(.ep.adult) .top h1{font-size:20px}
+ .ept button{flex-direction:column;gap:3px;font-size:14px}.epw{grid-template-columns:1fr;gap:16px}.epw .big{font-size:36px}
+ .eps{grid-template-columns:32px minmax(0,1fr) auto 12px;row-gap:4px}.epk{grid-template-columns:32px minmax(0,1fr) auto;row-gap:4px}
+ .eps .epb,.epk .epb{grid-column:2;grid-row:2}.eps .epn,.epk .epn{grid-row:2;grid-column:3}.eps .chev{grid-column:4;grid-row:1/3}
+ .epk>b{grid-column:2;grid-row:1}.epk .etat{grid-column:3;grid-row:1}.epk .epn{justify-self:end}.epx{gap:6px 10px}.epx .btn{padding:6px 10px}
+ .epe{grid-template-columns:auto minmax(0,1fr)}.epe>:first-child{grid-column:1/-1}.epe .good{text-align:right}}
 /* JEU-101 (Glums 26/12 03:03, chosen on a board of 8 layouts): the treasure tiles show their three drawings in a TIGHT
    PYRAMID, same size, almost touching, the newest on top (lists are oldest first, so :last-child is the newest); two
    drawings sit side by side, one is big. « Moi » shows a bigger face. Mockups: backlog-essais/tresors-affichage. */
@@ -1847,6 +1822,54 @@ html.cataon{overflow:hidden}
 .hpage .tiles.coll .tstk .stk:first-child:nth-last-child(2){grid-row:1;grid-column:1;transform:rotate(-6deg) translateX(10%)!important}
 .hpage .tiles.coll .tstk .stk:first-child:nth-last-child(2)+.stk{grid-row:1;grid-column:2;margin:0!important;transform:rotate(6deg) translateX(-10%)!important}
 .hpage .tiles.coll .tstk .stk.tw{width:min(48cqh,46cqw)!important;height:min(36cqh,34cqw)!important}
+/* JEU-114: the next monster takes the place of the beaten one */
+.monin{animation:monin .6s cubic-bezier(.2,1.5,.4,1)}@keyframes monin{from{transform:scale(.2);opacity:0}}
+/* JEU-125 (Glums 26/12): wherever there are four answers, two rows of two, in two columns of the same width */
+.lpics:has(>.lpic:nth-child(4):last-child){grid-template-columns:repeat(2,1fr);width:min(520px,100%)}
+@media (min-width:700px){
+ .lsopts:has(>.lsopt:nth-child(4):last-child){grid-template-columns:1fr 1fr}
+}
+@media (min-width:700px) and (orientation:portrait){.choices.pics.c4:has(>button:nth-child(4):last-child){--pc:2!important;max-width:330px}} /* sideways they stay in one row, else the last two are under the screen */
+@media (orientation:landscape) and (min-width:760px){body.battle .lpics:has(>.lpic:nth-child(4):last-child) .lpic{min-height:78px;padding:6px 0;font-size:60px}} /* sideways, the second row of pictures stays on the screen */
+/* PAR-82: the pages of a victory (45-victoire.js), one thing to do on each */
+body.vicpage header,body.vicpage #backfloat{display:none}
+.vic{min-height:calc(100dvh - var(--vy,40px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.4dvh,26px);text-align:center;position:relative}
+.vic p{margin:0}.vic .endtitle{font-size:clamp(40px,9vw,76px);line-height:1;color:var(--accent);margin:0;-webkit-text-stroke:8px var(--paper);paint-order:stroke fill;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+.vic .next{font-weight:700;background:var(--paper);border-radius:999px;padding:6px 18px}.vic .bonusline,.vic .allwon{background:var(--paper);border-radius:22px;padding:10px 16px}
+.vicduo{display:flex;align-items:center;justify-content:center;gap:clamp(14px,6vw,80px);width:100%}
+.vicme{width:clamp(124px,28dvh,300px);flex:none}.vicme:has(g.pet){margin-right:clamp(34px,8dvh,90px)}.vicend .vicme{width:clamp(150px,34dvh,430px)}.vicend.long .vicme{width:clamp(120px,24dvh,280px)}
+.vicgift{border:0;background:none;padding:0;position:relative;width:clamp(120px,24dvh,240px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;flex:none}
+.vicgift:before{content:'';position:absolute;inset:0;border-radius:50%;background:#FFF3C4;box-shadow:0 0 0 6px #FFC93C,0 0 0 14px rgba(255,201,60,.35);animation:vicring 1.4s ease-in-out infinite}.vicgift.won{width:clamp(96px,17dvh,180px)}.vicgift.won:before{animation:none}
+@keyframes vicring{50%{transform:scale(1.06)}}
+.vicgift.fly{animation:vicfly .42s ease-in forwards}@keyframes vicfly{to{transform:translate(var(--fx),var(--fy)) scale(.45);opacity:.2}}
+.vicgrib{align-self:flex-start}.vicgrib .gbub{display:none}.vicgrib .guide .gimg{width:clamp(84px,15dvh,150px)}
+.vicgo{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
+.vicgo #twear{position:relative;font-size:clamp(24px,4.6vw,36px);padding:18px 50px;border-radius:26px;min-height:88px}
+.vichand{position:absolute;right:-24px;bottom:-34px;width:68px;pointer-events:none;filter:drop-shadow(0 4px 5px rgba(0,0,0,.3));animation:vichand 1.5s ease-in-out infinite}.vichand svg{width:100%;height:auto;display:block}
+.vicwear:not(.guided) .vichand{animation:vichand 1.5s ease-in-out infinite,fin .3s 6s backwards}
+@keyframes vichand{0%,100%{transform:translate(24%,24%)}45%,60%{transform:none}52%{transform:scale(.88)}}
+.vicnext{display:flex;align-items:center;gap:14px;border-radius:30px;padding:12px 30px 12px 22px;min-height:112px;animation:vicbeat 1.6s ease-in-out 1.6s infinite}.vicnext b{font-family:var(--display);font-weight:600;font-size:clamp(20px,3.4vw,30px);line-height:1.15;text-align:left;max-width:7.5em}
+.vicnext .shadow{width:104px;height:96px;flex:none}.vicnext .shadow svg,.vicnext .shadow .nlimg{width:100%;height:100%;filter:brightness(0)!important;opacity:.55}.vicnext .shadow svg svg,.vicnext .shadow svg .nlimg{opacity:1}
+@keyframes vicbeat{0%,60%,100%{transform:none}75%{transform:scale(1.04)}}
+.starrow{display:flex;gap:4px;justify-content:center;max-width:100%;background:var(--paper);border-radius:999px;padding:6px 14px}.starrow svg{flex:0 1 46px;min-width:0;width:100%;height:auto;animation:vicstar .35s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.4s + var(--i)*.1s)}
+.starrow polygon{fill:color-mix(in srgb,var(--ink) 5%,transparent);stroke:color-mix(in srgb,var(--muted) 55%,transparent);stroke-width:3.4;stroke-linejoin:round}.starrow .on polygon{fill:#FFC93C;stroke:#2B1E3F}.tdark .starrow .on polygon{stroke:#FFC93C}.starrow path{stroke:#fff;stroke-width:3.4;stroke-linecap:round}
+@keyframes vicstar{from{opacity:0;transform:scale(.2)}}
+@media(max-width:500px){.vicend .vicgo{flex-direction:column;gap:14px}.vicme{width:clamp(112px,30vw,124px)}.vicgift{width:33vw}.vicend .vicme{width:clamp(130px,25dvh,210px)}.vicduo:has(.won) .vicme{width:112px}.vicgift.won{width:26vw}.vicduo .vicme:has(g.pet){margin-right:38px}.starrow{gap:2px;padding:5px 10px}.vicnext{min-height:92px}.vicnext .shadow{width:80px;height:74px}}
+@media(prefers-reduced-motion:reduce){.vic *,.vicgift:before{animation:none!important}}
+/* PAR-81 (Glums 26/12): the character maker keeps the character in sight, at the top, or on the left when the screen lies
+   flat; only the choices scroll. The sentence of Gribouille is said, not written; a tap on him says it again */
+.ftue:has(.fmake){overflow:hidden;padding:0}
+.fcard.fmake{width:100%;height:100dvh;margin:0;gap:0;display:grid;grid-template:auto minmax(0,1fr) auto / 1fr}
+.fmtop{background:var(--bg);padding:calc(env(safe-area-inset-top) + 14px) 16px 12px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;box-shadow:0 4px 0 var(--line);z-index:2}
+.fmtop .gbub{display:none}.fmtop .guide .gimg{width:clamp(52px,12vw,120px)}
+.fmtop .fme{width:auto;margin:0;grid-column:2}.fmtop .fme svg{height:clamp(150px,30dvh,400px);width:auto;display:block}
+.fmtop .nameline{grid-column:1/-1;margin:0}.fmtop .nameline small{display:none}
+.fmrows{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 16px;display:flex;flex-direction:column;justify-content:safe center;gap:10px}
+.fmrows .sect{margin:6px 0 0;text-align:center}.fmrows .chips{justify-content:center;margin:0 0 4px}
+.fmake .fdonerow{gap:14px;align-items:center;margin:0;padding:12px 16px calc(env(safe-area-inset-bottom) + 14px)}
+@media(max-width:699px){.fmtop .fme svg{height:clamp(120px,22dvh,220px)}.fmrows{justify-content:flex-start}}
+@media(min-width:700px){.fmrows .chip:not(.sw){font-size:19px;padding:12px 20px}.fmrows .chip.sw{width:58px;height:58px}.fmrows .sect{font-size:17px}}
+@media(min-width:700px) and (orientation:landscape){.fcard.fmake{grid-template:minmax(0,1fr) auto / 40% 1fr}.fmtop{grid-row:1/3;grid-template:auto 1fr auto / 1fr;justify-items:center;box-shadow:4px 0 0 var(--line)}.fmtop .guide{justify-self:start}.fmtop .fme{grid-column:1}.fmtop .fme svg{height:54dvh}}
 /* JEU-107: on the subject page, the Exercice button when a monster sleeps (same look as the exercise that wakes it) */
 .sub.wake .wakepill{display:inline-block;box-shadow:0 0 0 2px #fff}
 </style>
@@ -2004,8 +2027,10 @@ const PLS=!PID&&!famList().length?localStorage:(()=>{
   for(let i=0;i<localStorage.length;i++){const r=localStorage.key(i),k=r==null?null:seen(r);if(k!=null)o.push(k)}at=localStorage.length;return cache=o};
  return{getItem:k=>localStorage.getItem(famRaw(PID,k)),setItem:(k,v)=>{cache=null;localStorage.setItem(famRaw(PID,k),v)},
   removeItem:k=>{cache=null;localStorage.removeItem(famRaw(PID,k))},key:i=>keys()[i]??null,get length(){return keys().length}}})();
-// Espace parents folded or not: in the test profile its own state (starts folded, like for a new family), the device's one stays as it is
-const SUIVI_K=()=>SBX?'devoirs.ui.suivi':'devoirs-local.suivi';
+// The classes open in the app (Glums 26/12, PAR-79 and PAR-80: « ne se concentrer que sur le CP » until v1.0, the version
+// for sale, « nous intégrerons les autres niveaux » after). To open the next ones: ['CP','CE1','CE2']. The questions of
+// the closed classes stay in the content, a class already chosen stays in devoirs.grade: only gradeNow() ignores it.
+const CLASSES=['CP'];
 const SBX_KEY='mm.sandbox',SBX_IDLE=30*60e3;
 const SBX=(()=>{try{const s=JSON.parse(sessionStorage.getItem(SBX_KEY));if(!s||typeof s!=='object')return null;
  if(Date.now()-(+s.at||0)>SBX_IDLE){sessionStorage.removeItem(SBX_KEY);return null}s.d=s.d&&typeof s.d==='object'?s.d:{};return s}catch(e){return null}})();
@@ -2081,6 +2106,7 @@ const TRACK={
  exercice_fin:['c','l','ok','q','sec'],
  premiere_fin:['r'],                 // PAR-35: end of the first adventure, r encore|bientot
  tuto:['e','r'],                     // PAR-25: tutorial fight, e debut|tap|pad|ear|end|fini, r 1|0
+ depart_baisse:['c','l','n'],        // CON-147: lost with nothing won since the trial fight, she starts lower (n = new level)
  combat_doux:['n'],                  // PAR-31: one of the first 3 Tests of a new profile, shorter (n = 1, 2 or 3)
  fin_classe:['c','l','n'],            // JEU-60: Test page of a subject whose class is finished (subject, language, monsters beaten)
  bonus_langues:['n'],                 // CON-73: the bonus of all the languages of Orthographe (how many so far)
@@ -2459,13 +2485,13 @@ const shownBase=()=>{let base=Array.isArray(C.sections)?[...new Set(C.sections.m
  // only for now (the questions follow the French programme; England and China have their own, open question)
  // CON-71 (Glums 22/12): the CP part of the programme (time: day and night, seasons, calendar, generations) is now a theme
  // of « Science et vie »; Histoire starts in CE1, so it is shown in CE1 and CE2, or once Science reaches the CE1
- const hOpen=String(store.get('devoirs.grade','')||'CP')!=='CP'; // CON-74: no more « or Science past the CP »
+ const hOpen=gradeNow()!=='CP'; // CON-74: no more « or Science past the CP »
  // CON-38: in English, history is a subject of key stage 1 (Years 1-2, the CP's age) with its own questions: always shown
  if(!sQs('histoire').length||(UIL==='fr'&&!hOpen))base=base.filter(k=>k!=='histoire');else if(!base.includes('histoire'))base=[...base,'histoire'];
  // Orthographe (CON-73): in the languages the parents chose; the numbers in letters need no content, so it always shows
  if(!base.includes('orthographe'))base=['orthographe',...base];
  // Grammaire (backlog CON-44, Glums: a subject from CE1): French only, shown in CE1 and CE2, or once Orthographe reaches the CE1
- const gOpen=UIL==='fr'&&sQs('grammaire').length&&String(store.get('devoirs.grade','')||'CP')!=='CP'; // CON-74: no more « or Orthographe past the CP »
+ const gOpen=UIL==='fr'&&sQs('grammaire').length&&gradeNow()!=='CP'; // CON-74: no more « or Orthographe past the CP »
  if(!gOpen)base=base.filter(k=>k!=='grammaire');else if(!base.includes('grammaire'))base=[...base,'grammaire'];
  return base};
 const subjectsAvail=()=>{const b=shownBase();return SUBJECTS.filter(k=>b.includes(k))};
@@ -2481,10 +2507,11 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  // pinyin above Chinese only in the exercises and Tests of a child who still needs it (Glums 2026-12-22, pyShown);
  // Lecture keeps its own pinyin, which is what it teaches (lecture.js)
  document.body.classList.toggle('pyon',UIL==='zh'&&!!CATS[a]&&a!=='lecture'&&(b==='exercice'||b==='test')&&pyShown(a,/^[a-z]{2}-[A-Z]{2}$/.test(c||'')?c:undefined));
- document.body.classList.toggle('padult',['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte'].includes(a));
+ document.body.classList.toggle('padult',['espace','suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte'].includes(a));
  // no little corner character where she is already large (the home page, Mon personnage, the category pages, and every
  // Test screen: before the fight, « Reprendre le combat », victory and defeat, backlog JEU-12) nor on the parents' pages
- document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||a==='diplomes'||a==='minijeux'||a==='effets'||(!!CATS[a]&&(!b||b==='test'))||['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte'].includes(a));
+ document.body.classList.remove('vicpage'); // PAR-82
+ document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||a==='diplomes'||a==='minijeux'||a==='effets'||(!!CATS[a]&&(!b||b==='test'))||['espace','suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte'].includes(a));
  if(a==='dictee'){location.replace('#orthographe'+(b==='test'||b==='exercice'?'/'+b:''));return} // CON-73: the old address
  applyTheme();
  // several children (PAR-02): « Qui joue ? » first, once per opening of the app
@@ -2514,6 +2541,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  else if(a==='diplomes')diplomasScreen(b);
  else if(a==='minijeux')miniScreen(b);
  else if(a==='effets')fxScreen(); // JEU-67
+ else if(a==='espace')espaceScreen(b||'');
  else if(a==='suivi'||a==='progres')progress(b,c);
  else if(a==='envoyer')sendHomework();
  else if(a==='voix')voiceSettings();
@@ -2521,16 +2549,13 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  else if(a==='matieres')subjectsScreen();
  else if(a==='langue')languageScreen();
  else if(a==='enfants')famScreen(); // PAR-02
- else if(a==='compte'&&window.mmCompte){header(tt('Compte'),'#');mmCompte.ecran(view())} // BIZ-03: version for sale only (comptes.js)
+ else if(a==='compte'&&window.mmCompte){header(tt('Compte'),'#espace/reglages');mmCompte.ecran(view())} // BIZ-03: version for sale only (comptes.js)
  else if(a==='journal')journalScreen();
  else if(a==='admin'&&typeof adminScreen==='function')adminScreen(); // PAR-18: absent from the version for sale
  else{document.body.classList.remove('inside');home()}}
 window.addEventListener('hashchange',route);
 
-const cls=r=>r==null?'':r>=.8?'g':r>=.5?'m':'b';
 function lastTest(area,lang){const l=store.get(TKEY,[]).filter(x=>isAct(x,area,lang));return l[l.length-1]||null}
-// short form for narrow rows (Espace parents on a phone)
-const whenShort=d=>d===today()?tt('auj.'):d===dstr(new Date(Date.now()-864e5))?tt('hier|court'):new Date(d+'T12:00').toLocaleDateString(UI_LOC,{day:'numeric',month:'numeric'});
 const whenText=d=>d===today()?tt("aujourd'hui"):d===dstr(new Date(Date.now()-864e5))?tt('hier'):new Date(d+'T12:00').toLocaleDateString(UI_LOC,{weekday:'long',day:'numeric',month:'long'});
 /* A wrong answer, in every subject (backlog JEU-44, Glums' choice A of the mock-ups in backlog-essais/correction/, and
    JEU-45): one card right under her answer, in place of the keyboard: « La bonne réponse : » (or « 0 s'écrit : »), the
@@ -2577,7 +2602,7 @@ function endCard(ok,n,area,id,again,backTo,extra){
  // for the first launch, cheers (Bravo) or waves (Bien travaillé); the emoji stay for the old look
  const gp=newLook()&&typeof GUIDE!=='undefined'?p=>`<img class="bigguide" src="${GUIDE.img(p)}" alt="">`:null;
  view().innerHTML=`<div class="party">${good?`<div class="bigstar">${gp?gp('cheer'):'🎉'}</div><h2>${tt('Bravo !')}</h2>`:`<div class="bigstar">${gp?gp('wave'):'💪'}</div><h2>${tt('Bien travaillé !')}</h2>`}
-  ${n<=20?exStars(ok,n,'big'):''}<div class="score">${ofN(ok,n)}</div>${missionLine()}
+  ${n<=20?starRow(ok,n):''}<div class="score">${ofN(ok,n)}</div>${missionLine()}
   <div class="row"><button class="btn main big ib" id="again"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M38 17A16 16 0 1 0 40 28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M41 6V19H28Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>${tt('Recommencer')}</button><button class="btn big ib" id="done"><img src="art/bord/lw/2714.webp" alt="">${tt('Terminer')}</button></div></div>${extra||''}`; // JEU-121: a star per right answer, a drawing on each button
  $('again').onclick=again;$('done').onclick=()=>go(backTo);view().querySelectorAll('.party [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  view().querySelectorAll('.recap [data-n]').forEach(b=>b.onclick=()=>speak(b.dataset.n,b.dataset.l||'fr-FR',.7))}
@@ -3990,7 +4015,7 @@ const I=(x,cls)=>{if(x==null)return '';const n=EMOI[x]||(ICO[x]?x:null);return n
 // Every screen is written with emoji; once on the page, the ones used as icons become drawings.
 const EMOK=Object.keys(EMOI).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
 const EMOT=new RegExp(EMOK,'u'),EMOG=new RegExp(EMOK,'gu');
-const ICOSEL='.pdig li,.pdig p,.psum,.sub small,.albtab,.ic,.qcat,.again,.btn,h2,.sect,.mcat,.mlang,.prow,.psub,td,th,summary,.pick small,.look small,.lvlmove,.note,.catline';
+const ICOSEL='.sub small,.albtab,.ic,.qcat,.again,.btn,h2,.sect,.mcat,.mlang,td,th,summary,.pick small,.look small,.lvlmove,.note,.catline';
 // ART-15 (Glums: every icon that does not follow the art direction): the filter chips and the small lines of the lists
 // too, and an emoji with no drawn icon becomes the Lecture word drawing of the same emoji when there is one (art/lw)
 const ICOSEL2='.chip,.tx small,.bigpic,.hear';
@@ -4113,7 +4138,7 @@ function cdOf(cat,lang){const c=store.get(cdKey(cat,lang),null);return c&&c.L===
 // launch, is followed by ONE short exercise (the notion she missed most), not up to CD_MAX: a small training, then the
 // rematch. Each subject once (its first lost Test, counted in devoirs.tests, where this defeat is already written).
 function cdMax(b){const f=store.get('devoirs.ftue',null);if(!f||!f.place)return CD_MAX;
- const lost=store.get(TKEY,[]).filter(t=>isAct(t,b.cat,b.lang)&&!t.win).length;return lost<=1?1:CD_MAX}
+ const lost=store.get(TKEY,[]).filter(t=>isAct(t,b.cat,b.lang)&&!t.win).length,dn=(store.get(placeKey(b.cat,b.lang),null)||{}).dn||0;return lost-dn<=1?1:CD_MAX} // CON-147: a defeat that only led to an easier monster is not counted
 function cdPending(cat,id){const c=cdOf(cat,cdSub(cat,id));return !!c&&c.ex.some(e=>e.id===id&&!e.ok)}
 function cdStart(b){const cnt={},seen=[];(b.wrong||[]).forEach(id=>{if(!(id in cnt))seen.push(id);cnt[id]=(cnt[id]||0)+1});
  const rk=id=>b.cat==='lecture'?heardFirst(id.split('|')[1],b.L):0; // CON-144
@@ -4172,7 +4197,7 @@ const winsAt=(cat,lang)=>{const L=level(cat,lang),p=store.get(placeKey(cat,lang)
 // JEU-75: the monsters really beaten in a subject (a language) go from gotFrom to level - 1. A child placed by the trial
 // skipped the ones before: the trial counts as the monster just under her start, the skipped ones stay in shadow.
 // wins() and level() do not change (rewards and parents' numbers read them).
-function gotFrom(cat,lang){const p=store.get(placeKey(cat,lang),null);return p&&p.L>0?p.L-1:0}
+function gotFrom(cat,lang){const p=store.get(placeKey(cat,lang),null);return p&&p.L>0?p.dn?p.L:p.L-1:0} // CON-147: started lower (dn), the monster of her first fight is the one kept in place.b
 // PAR-40 (other thread): a redone first fight may lower the level; place.b keeps the monsters beaten before, as
 // intervals [first, after the last]. A monster counts as beaten in [gotFrom, level) or in one of those intervals.
 function gotMon(cat,lang,L){if(L>=gotFrom(cat,lang)&&L<level(cat,lang))return true;const p=store.get(placeKey(cat,lang),null);
@@ -4578,7 +4603,8 @@ function battleFit(n){if(battle&&battle.soft){const h=Math.max(1,Math.min(battle
 // one per right answer still needed, lit one by one. The same row before (Test page), during, on resume and after a loss.
 function hpBoxes(hits,done){if(!(hits>0&&hits<=30))return '';done=Math.max(0,Math.min(hits,done|0));
  return `<span class="hpbx" role="img" aria-label="${esc(tt('{d} bonnes réponses sur {h}',{d:done,h:hits}))}">${Array.from({length:hits},(_,k)=>`<i${k<done?' class="on"':''}></i>`).join('')}</span>`}
-const hpDone=b=>b&&b.dmg?Math.round((b.max-b.hp)/b.dmg):0;
+// JEU-112: a saved run has no dmg, only its life and its number of boxes; without the second rule a resumed fight said 0
+const hpDone=b=>!b?0:b.dmg?Math.round((b.max-b.hp)/b.dmg):b.max>0?Math.round((b.hits||0)*(b.max-b.hp)/b.max):0;
 function hpPaint(){const t=$('hptxt');if(t&&battle)t.innerHTML=hpBoxes(battle.hits,hpDone(battle))}
 let battle=null;
 // The arena sits above the questions for the whole test (outside #view, which each question redraws).
@@ -4815,52 +4841,51 @@ function prizePic(cat,r){const j=r.j;if(r.kind==='item')return wearPicture({c:ca
 function endParty(){const old=$('endconf');if(old)old.remove();const c=document.createElement('div');c.id='endconf';c.className='endconf';c.setAttribute('aria-hidden','true');
  c.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${(Math.random()*100).toFixed(1)}%;--d:${(2.2+Math.random()*1.6).toFixed(2)}s;--w:${(Math.random()*.8).toFixed(2)}s;--r:${Math.round(Math.random()*900-450)}deg;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316','#A78BFA'][i%6]}"></i>`).join('');
  document.body.appendChild(c);setTimeout(()=>c.remove(),4500);window.addEventListener('hashchange',()=>c.remove(),{once:true})}
+// CON-147 (ChatGPT's 3rd test): the first fight of a subject can start a child too high. As long as she has won nothing
+// since that start, each lost Test starts her lower, by a third of the way to the beginning of her class (3 levels at
+// least): an easier monster at once, no nap. No present is taken back (winsAt counts from place.L, lowered with the
+// level) and the monster she already had stays in her bestiary (place.b). dn = how many times it went down.
+function stepDown(cat,lang){const k=placeKey(cat,lang),p=store.get(k,null),L=level(cat,lang);if(!p||p.L!==L)return false;
+ let R=CLASS_RANGES[cat];if(R&&!Array.isArray(R))R=R[lang]||R[Object.keys(R)[0]];const r=(R||[]).find(x=>x[0]===gradeNow());if(!r||L<=r[1])return false;
+ const to=Math.max(r[1],L-Math.max(3,Math.ceil((L-r[1])/3)));
+ store.set(k,Object.assign({},p,{L:to,dn:(p.dn||0)+1},p.dn?{}:{b:[...(p.b||[]),[L-1,L]]}));store.set(lvlKey(cat,lang),to);track('depart_baisse',{c:cat,l:lang||'',n:to});return true}
 // Called when a Test ends: next level if the monster fell, a line in the results either way.
 function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return trialEnd(ok,n,extra);const b=battle;battle=null;arenaStop();if(b&&b.lang)lang=b.lang;const win=b&&b.dead,cat=b?b.cat:'maths',L=b?b.L:0,pauses=b&&b.run?b.run.p||0:0;
  // PAR-14: her very first fight of the first launch (a Lecture Test: no trial there). Lost, she stays in the first launch
  // and Gribouille cheers her on; won, he sends her to wear her present, as after a trial fight.
  const first=ftuePicking();if(win||!first)ftueFirstFightDone(!win);
  if(b)runClear(cat,lang); // the Test is over: the next one is a new one
- const before=wins(cat),bonWas=lgBonusLevel();if(win)store.set(lvlKey(cat,lang),L+1);const cd=!win&&b?cdStart(b):null;if(cd&&first)ftueFirstFightDone(true); /* JEU-107 (Glums 26/12): lost with a nap (PAR-34) there is no « Réessayer », so the first launch ends here too: her subject page shows the sleeping monster and its exercise, not « Prête pour ton premier monstre ? » */const after=wins(cat);if(after>before)earlyMini(cat,after);let rw=after>before?rewardOf(cat,after):null;
- // CON-73: the bonus of all the languages; alone it is the present of this victory, else it opens right after the first one
+ const before=wins(cat),bonWas=lgBonusLevel();if(win)store.set(lvlKey(cat,lang),L+1);const easy=!win&&!!b&&stepDown(cat,lang),cd=!win&&b&&!easy?cdStart(b):null;if(cd&&first)ftueFirstFightDone(true); /* JEU-107 (Glums 26/12): lost with a nap (PAR-34) there is no « Réessayer », so the first launch ends here too: her subject page shows the sleeping monster and its exercise, not « Prête pour ton premier monstre ? » */const after=wins(cat);if(after>before)earlyMini(cat,after);let rw=after>before?rewardOf(cat,after):null;
  const bon=win?lgBonusWin(cat,bonWas):0,only=bon&&!rw&&after<=before;let rwCat=cat,rwV=after;if(only){rwCat='dictee';rwV=bon;rw=rewardOf(rwCat,rwV)}if(bon)seenBefore('dictee',bon,!rewardOf('dictee',bon));
  const allWon=win&&after>before&&!rw&&!first; // CON-03: a victory after the last unlock of the subject
  if(after>before)seenBefore(cat,after,!(rw&&rwCat===cat)); // the last victory whose unlock she has seen (TEC-37: once she opened it)
  const dips=win&&b?diplomaWin(cat,lang,L):[]; // 4.105 (JEU-04): the grand boss of a class gives its diploma, after the unlock
- testDone(cat,ok,n,lang,L,win,pauses,bon);track('test_fin',{c:cat,l:lang,n:L,r:win?'gagne':'fui',ok,q:n,p:pauses,z:!!cd});sfx(win?'victory':'flee');mascot(win?'party':'wave');const wearIt=rw&&(rw.kind==='item'||rw.kind==='shoes'||rw.kind==='robe');const wearOne=wearIt;/* ART-24: every new thing to wear, she puts it on herself, here */if(rw)setTimeout(()=>{const last=()=>{const pe=view().querySelector('.party.end.held');if(pe)pe.classList.remove('held');const g=$('endgear');if(g){g.style.visibility='';g.classList.add('go');endParty()}if(wearIt&&first)setTimeout(()=>{guideTip(wearSay(),'#twear','point');firstTipRoom('#twear')},900);if(dips.length)setTimeout(()=>diplomaReveal(dips),400)};window._afterReveal=bon&&!only&&rewardOf('dictee',bon)?()=>{window._afterReveal=last;gearReveal('dictee',bon)}:last;gearReveal(rwCat,rwV);setTimeout(()=>{const pe=view().querySelector('.party.end.held');if(pe&&!$('reveal'))pe.classList.remove('held')},1500)},250);else if(dips.length)setTimeout(()=>diplomaReveal(dips),900);else if(win)setTimeout(endParty,600); // the unlock card under the victory waits for the reveal, so it is not seen twice
- // Backlog JEU-13 (Glums 2026-12-21): a victory puts what she won forward, BIG: her character wearing it next to the
-// prize in a halo, and a party on screen (endParty); a defeat stays fun and kind, never a reproach.
+ testDone(cat,ok,n,lang,L,win,pauses,bon);track('test_fin',{c:cat,l:lang,n:L,r:win?'gagne':'fui',ok,q:n,p:pauses,z:!!cd});sfx(win?'victory':'flee');mascot(win?'party':'wave');
+ const fin=win&&L+1>stopTop(cat,lang); // JEU-60: that was the last monster of her class here
+ // PAR-82: a victory has its own pages (45-victoire.js): her present, then she puts it on, then what comes next
+ if(win)return victoryStart({ok,n,cat,lang,next:fin?null:L+1,rw,rCat:rwCat,rV:rwV,then:bon&&!only?{cat:'dictee',v:bon}:null,first,guided:first,again,done:()=>go(backTo),
+  after:dips.length?()=>diplomaReveal(dips):null,below:first?'':extra||'',
+  more:`${only?`<p class="next">🏅 ${tt('Cadeau bonus !')}</p>`:''}${allWon?allWonHTML(cat):''}${cat==='orthographe'?lgBonusLine():''}${fin?`<p class="next">🎓 ${tt('Tu as battu le dernier monstre de ta classe ici !')}</p>`:''}`,
+  wire:()=>{if(allWon)allWonWire(cat);view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,x.dataset.l||lang||'fr-FR',.7))}});
 // Backlog JEU-41/42 (Glums 22/12: « pas fun du tout et pas dans la DA », « une fois l'animation terminée il revient »):
 // a little stage like the fight's, her character waving, the monster big, teasing, then dashing off in a cloud of dust
 // and footprints, and it STAYS gone; its life bar drains to what is left (what she took, in the fight's own colours);
 // Gribouille cheers in his bubble (not read aloud: the sentence has no recorded clip). No emoji, no stars row.
  const dmg=b&&b.max?Math.max(0,b.max-b.hp):0;
- const fin=win&&L+1>stopTop(cat,lang); // JEU-60: that was the last monster of her class here
- // JEU-52 (Glums 22/12): with a present to open, the « Victoire ! » screen only comes AFTER it (it showed for about a
- // second in between, too short to read): it stays hidden (held) until the reveal is closed.
- view().innerHTML=`<div class="party end${win?' win':' lose'}${rw?' held':''}">${win?`<div class="ko-mon">${monsterSVG(L,cat,lang)}</div><h2 class="endtitle">${tt('Victoire !')}</h2><p>${tt('Tu as battu {name}, le monstre du niveau {L}.',{name:esc(monsterName(L,cat,lang)),L})}</p>`
-   :`<div class="lostage" aria-hidden="true"><div class="lome mascot m-wave">${avatarSVG('')}</div><div class="lomon"><div class="lomon-in">${monsterSVG(L,cat,lang)}</div></div>
+ view().innerHTML=`<div class="party end lose"><div class="lostage" aria-hidden="true"><div class="lome mascot m-wave">${avatarSVG('')}</div><div class="lomon"><div class="lomon-in">${monsterSVG(L,cat,lang)}</div></div>
     <svg class="lodust" viewBox="0 0 140 80"><circle cx="34" cy="52" r="22"/><circle cx="62" cy="40" r="28"/><circle cx="96" cy="50" r="24"/><circle cx="118" cy="60" r="16"/><circle cx="16" cy="64" r="12"/></svg>
     <i class="losp s1"></i><i class="losp s2"></i><i class="losp s3"></i><i class="lostep t1"></i><i class="lostep t2"></i><i class="lostep t3"></i></div>
    <h2 class="lotitle">${tt("Il s'est enfui !")}</h2>
    ${dmg?`<div class="lohp"><div class="hp"><i style="--to:${Math.round(100*b.hp/b.max)}%"></i><span>${hpBoxes(b.hits,hpDone(b))}</span></div></div>`:''}
-   <div class="loguide">${guideHTML(cd?napSay(cd.ex.length):tt("Il reviendra au prochain combat : tu vas l'avoir !"),'cheer')}</div>${cd?cdList(cat,cd):''}`}
-  ${win?`<div class="score">${ofN(ok,n)}</div>`:''}
-  ${allWon?allWonHTML(cat):''}
-  ${rw?`<div class="gearbig" id="endgear" style="visibility:hidden"><div class="gbme mascot m-party">${avatarSVG('')}</div><div class="gbprize"><div class="gbhalo"><div class="gbpic">${prizePic(rwCat,rw)}</div></div><b>${only?'🏅 '+tt('Cadeau bonus !')+' ':''}${esc(rw.title)}</b><span>${esc(cap(rw.name))}</span></div></div>`:''}
-  ${win&&cat==='orthographe'?lgBonusLine():''}
-  ${win?(fin?`<p class="next">🎓 ${tt('Tu as battu le dernier monstre de ta classe ici !')}</p>`:`<p class="next">${tt('Prochain monstre : niveau {L}, {name}',{L:L+1,name:esc(monsterName(L+1,cat,lang))})}</p>`):''}
-  <div class="row">${wearIt?`<button class="btn main big" id="twear">👗 ${tt('Je le mets !')}</button>`:''}${cd||(win&&fin)?'':`<button class="btn${wearIt?'':' main'} big" id="again">${win?tt('Combattre le suivant'):tt('Réessayer')}</button>`}<button class="btn big" id="done">${tt('Terminer')}</button></div></div>${extra||''}`;
- fitBoxes(view());if($('again'))$('again').onclick=again;if($('twear'))$('twear').onclick=()=>{const sl=rw.kind==='item'?slotOf(rwCat,rw.j):rw.kind,id=rwCat+':'+rw.j;
-  if(wearOne){wearNow(sl,id);const t=$('ftip');if(t)t.remove();document.body.style.paddingBottom='';wearJoy(view().querySelector('#endgear .gbme'));
-   const b=$('twear');b.remove();const ag=$('again');if(ag)ag.classList.add('main');return}
-  window._wrdNew=sl+'|'+id;go('#garderobe')};
+   <div class="loguide">${guideHTML(cd?napSay(cd.ex.length):easy?tt("On essaie avec un monstre plus facile. Celui-ci, tu l'auras plus tard !"):tt("Il reviendra au prochain combat : tu vas l'avoir !"),'cheer')}</div>${cd?cdList(cat,cd):''}
+  ${easy?`<p class="next">${tt('Prochain monstre : niveau {L}, {name}',{L:level(cat,lang),name:esc(monsterName(level(cat,lang),cat,lang))})}</p>`:''}
+  <div class="row">${cd?'':`<button class="btn main big" id="again">${easy?tt('Combattre le suivant'):tt('Réessayer')}</button>`}<button class="btn big" id="done">${tt('Terminer')}</button></div></div>${extra||''}`;
+ fitBoxes(view());if($('again'))$('again').onclick=again;
  /* JEU-106 (Glums 26/12): a lost fight shows the scene, the boxes she lit and the exercise that wakes the monster, no more
     lines of text and numbers, and Gribouille says the nap sentence (already recorded in his voice) */
- if(!win&&cd)setTimeout(()=>{if(view().querySelector('.loguide'))gSpeak(napSay(cd.ex.length))},900);
- if(first&&!win&&!cd)setTimeout(()=>{guideTip(G_SAY.retry,'#again','cheer');firstTipRoom('#again')},1200); // PAR-34: with a nap there is no « Réessayer » button, Gribouille's box above already explains
+ if(cd)setTimeout(()=>{if(view().querySelector('.loguide'))gSpeak(napSay(cd.ex.length))},900);
+ if(first&&!cd)setTimeout(()=>{guideTip(G_SAY.retry,'#again','cheer');firstTipRoom('#again')},1200); // PAR-34: with a nap there is no « Réessayer » button, Gribouille's box above already explains
  $('done').onclick=()=>go(backTo);view().querySelectorAll('.cdlist [data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
- if(allWon)allWonWire(cat);
  view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,x.dataset.l||lang||'fr-FR',.7))}
 
 /* CON-03 (Glums' choice, 2026-12-22, « Rien, on l'envoie ailleurs »): once every unlock of a subject is won (wins past
@@ -5272,15 +5297,17 @@ function gridSVG(things,path){const S=52,X=40,Y=10,cx=c=>X+c*S+S/2,cy=r=>Y+(3-r)
 const cellName=(c,r)=>'ABCD'[c]+(r+1);
 // the six solids, drawn in perspective; the hidden edges dashed
 function solidSVG(kind,[col,lt,dk]){const O='stroke="currentColor" stroke-width="4" stroke-linejoin="round"',H='stroke="currentColor" stroke-width="2.5" stroke-dasharray="7 6" fill="none"';let el='';
+ // the art direction (backlog ART-30): one darker shade at the bottom right, one white highlight at the top left
+ const SH=d=>`<path d="${d}" fill="${dk}"/>`,HI=d=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`;
  const box=(x,y,w,h,d)=>{const p=(a,b)=>a+','+b;
   return `<path d="M${p(x,y)} L${p(x+d,y-d)} L${p(x+w+d,y-d)} L${p(x+w,y)}Z" fill="${lt}" ${O}/><path d="M${p(x+w,y)} L${p(x+w+d,y-d)} L${p(x+w+d,y+h-d)} L${p(x+w,y+h)}Z" fill="${dk}" ${O}/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}" ${O}/>`+
-   `<path d="M${p(x+d,y-d)} V${y+h-d} H${x+w+d}" ${H}/><path d="M${p(x,y+h)} L${p(x+d,y+h-d)}" ${H}/>`};
+   `<path d="M${p(x+d,y-d)} V${y+h-d} H${x+w+d}" ${H}/><path d="M${p(x,y+h)} L${p(x+d,y+h-d)}" ${H}/>`+HI(`M${x+12} ${y+13} H${x+30}`)};
  if(kind==='cube')el=box(48,72,86,86,36);
  else if(kind==='pave')el=box(28,92,118,62,40);
- else if(kind==='boule')el=`<circle cx="100" cy="102" r="70" fill="${col}" ${O}/><path d="M30 102 A70 22 0 0 0 170 102" fill="none" stroke="${dk}" stroke-width="3"/><path d="M30 102 A70 22 0 0 1 170 102" ${H} opacity=".5"/><ellipse cx="74" cy="72" rx="16" ry="10" fill="${lt}" transform="rotate(-30 74 72)"/>`;
- else if(kind==='cylindre')el=`<path d="M48 52 V152 A52 16 0 0 0 152 152 V52Z" fill="${col}" ${O}/><path d="M48 152 A52 16 0 0 1 152 152" ${H}/><ellipse cx="100" cy="52" rx="52" ry="16" fill="${lt}" ${O}/>`;
- else if(kind==='cone')el=`<path d="M100 28 L44 156 A56 17 0 0 0 156 156Z" fill="${col}" ${O}/><path d="M44 156 A56 17 0 0 1 156 156" ${H}/>`;
- else el=`<path d="M104 30 L40 160 L130 160Z" fill="${col}" ${O}/><path d="M104 30 L130 160 L168 132Z" fill="${dk}" ${O}/><path d="M40 160 L82 132 L168 132" ${H}/><path d="M104 30 L82 132" ${H}/>`;
+ else if(kind==='boule')el=`<circle cx="100" cy="102" r="70" fill="${col}"/>${SH('M149.5 52.5 A70 70 0 0 1 50.5 151.5 A75 75 0 0 0 149.5 52.5Z')}<circle cx="100" cy="102" r="70" fill="none" ${O}/><path d="M30 102 A70 22 0 0 0 170 102" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M30 102 A70 22 0 0 1 170 102" ${H} opacity=".5"/>${HI('M52 78 Q60 58 80 50')}`;
+ else if(kind==='cylindre')el=`<path d="M48 52 V152 A52 16 0 0 0 152 152 V52Z" fill="${col}"/>${SH('M135 63.8 A52 16 0 0 0 152 52 V152 A52 16 0 0 1 135 163.8Z')}<path d="M48 52 V152 A52 16 0 0 0 152 152 V52Z" fill="none" ${O}/><path d="M48 152 A52 16 0 0 1 152 152" ${H}/>${HI('M61 84 V108')}<ellipse cx="100" cy="52" rx="52" ry="16" fill="${lt}" ${O}/>`;
+ else if(kind==='cone')el=`<path d="M100 28 L44 156 A56 17 0 0 0 156 156Z" fill="${col}"/>${SH('M100 28 L156 156 A56 17 0 0 1 136 169 Q132 104 100 28Z')}<path d="M100 28 L44 156 A56 17 0 0 0 156 156Z" fill="none" ${O}/><path d="M44 156 A56 17 0 0 1 156 156" ${H}/>${HI('M86 82 L77 103')}`;
+ else el=`<path d="M104 30 L40 160 L130 160Z" fill="${col}" ${O}/><path d="M104 30 L130 160 L168 132Z" fill="${dk}" ${O}/><path d="M40 160 L82 132 L168 132" ${H}/><path d="M104 30 L82 132" ${H}/>${HI('M85 98 L78 114')}`;
  return `<svg class="shape" viewBox="0 0 200 200" role="img" aria-label="${tt('un solide')}">${el}</svg>`}
 const SOLIDS=['cube','pave','boule','cylindre','cone','pyramide'];
 const solName=k=>({cube:tt('cube'),pave:tt('pavé'),boule:tt('boule'),cylindre:tt('cylindre'),cone:tt('cône'),pyramide:tt('pyramide')})[k];
@@ -5312,9 +5339,11 @@ function lenCP(lo){if(Math.random()<.6){const n=rnd(2,12),c=pick(LCOL());
 // a balance: the heavier side goes down
 const WEIGHTS=()=>[['🪶',tt('la plume'),1],['🎈',tt('le ballon'),2],['🍓',tt('la fraise'),3],['🍎',tt('la pomme'),5],['📕',tt('le livre'),7],['🪨',tt('le caillou'),8],['🍉',tt('la pastèque'),10],['🎃',tt('la citrouille'),11]];
 function balanceSVG(l,r,tilt){const a=tilt*14,rad=a*Math.PI/180,dx=80*Math.cos(rad),dy=80*Math.sin(rad),L=[150-dx,60-dy],R=[150+dx,60+dy];
- const pan=([x,y],e)=>`<line x1="${x}" y1="${y}" x2="${x-26}" y2="${y+40}" stroke="currentColor" stroke-width="2"/><line x1="${x}" y1="${y}" x2="${x+26}" y2="${y+40}" stroke="currentColor" stroke-width="2"/><path d="M${x-34} ${y+40} H${x+34} Q${x} ${y+60} ${x-34} ${y+40}Z" fill="#CBD5E1" stroke="currentColor" stroke-width="3"/><text x="${x}" y="${y+36}" font-size="34" text-anchor="middle">${e}</text>`;
- return `<svg class="shape wide" viewBox="0 0 300 190" role="img" aria-label="${tt('une balance')}"><path d="M150 60 L130 176 H170Z" fill="#94A3B8" stroke="currentColor" stroke-width="3"/><rect x="104" y="172" width="92" height="12" rx="5" fill="#64748B" stroke="currentColor" stroke-width="3"/>`+
-  `<line x1="${L[0]}" y1="${L[1]}" x2="${R[0]}" y2="${R[1]}" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><circle cx="150" cy="60" r="7" fill="#F2A900" stroke="currentColor" stroke-width="3"/>${pan(L,l)}${pan(R,r)}</svg>`}
+ const O='stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"',C='#A78BFA',D='#7349F5',HI=(d,w=3)=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round"/>`;
+ const pan=([x,y],e)=>{const p=`M${x-34} ${y+40} H${x+34} Q${x+26} ${y+58} ${x} ${y+58} Q${x-26} ${y+58} ${x-34} ${y+40}Z`;
+  return `<path d="M${x} ${y} L${x-28} ${y+40} M${x} ${y} L${x+28} ${y+40}" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="${p}" fill="#FDE047"/><path d="M${x+20} ${y+40} H${x+34} Q${x+26} ${y+58} ${x} ${y+58} Q${x-8} ${y+58} ${x-14} ${y+56} Q${x+16} ${y+54} ${x+20} ${y+40}Z" fill="#FAC70D"/><path d="${p}" fill="none" ${O}/>${HI(`M${x-24} ${y+45} H${x-14}`)}<text x="${x}" y="${y+36}" font-size="34" text-anchor="middle">${e}</text>`};
+ return `<svg class="shape wide" viewBox="0 0 300 190" role="img" aria-label="${tt('une balance')}"><path d="M143 60 H157 L168 172 H132Z" fill="${C}"/><path d="M152 60 H157 L168 172 H156Z" fill="${D}"/><path d="M143 60 H157 L168 172 H132Z" fill="none" ${O}/><rect x="102" y="168" width="96" height="16" rx="7" fill="${D}"/><rect x="102" y="168" width="92" height="12" rx="6" fill="${C}"/><rect x="102" y="168" width="96" height="16" rx="7" fill="none" ${O}/>${HI('M112 173.5 H124')}${HI('M145.5 84 L143.5 106')}`+
+  `<path d="M${L[0]} ${L[1]} L${R[0]} ${R[1]}" stroke="currentColor" stroke-width="12" stroke-linecap="round"/><path d="M${L[0]} ${L[1]} L${R[0]} ${R[1]}" stroke="${C}" stroke-width="5.5" stroke-linecap="round"/><circle cx="150" cy="60" r="9" fill="#FAC70D"/><circle cx="149" cy="59" r="7" fill="#FDE047"/><circle cx="150" cy="60" r="9" fill="none" ${O}/>${pan(L,l)}${pan(R,r)}</svg>`}
 function masseCP(){let x,y;do{[x,y]=shuffle(WEIGHTS())}while(Math.abs(x[2]-y[2])<2);const heavy=Math.random()<.6,ans=heavy?(x[2]>y[2]?x:y):(x[2]<y[2]?x:y),txt=heavy?tt('Quel est le plus lourd ?'):tt('Quel est le plus léger ?');
  return{html:pbq(txt)+balanceSVG(x[0],y[0],x[2]>y[2]?-1:1),say:txt,choices:shuffle([x[1],y[1]]),a:ans[1],k:'b'+x[0]+y[0]+heavy,l:tt('Regarde la balance'),calc:['',ans[1],''],
   why:heavy?tt('Sur une balance, le côté le plus lourd descend. Ici, c’est {x}.',{x:ans[1]}):tt('Sur une balance, le côté le plus léger monte. Ici, c’est {x}.',{x:ans[1]})}}
@@ -6166,7 +6195,7 @@ const lvHtml=(j,n,m,v)=>(n>1?`<span class="lvn">${tt('Niveau {n}',{n:j+1})}</spa
 // JEU-119: up to six levels, one star each, gold once she has done that level in her own exercises (or mastered it all);
 // more levels than that: the level in words
 const lvText=x=>x.n>1?tt('Niveau {n}',{n:x.j+1})+' '+tt('sur {n}',{n:x.n}):tt('Niveau unique');
-const exStars=(on,n,cls)=>`<span class="stars${cls?' '+cls:''}" aria-hidden="true">${Array.from({length:n},(_,k)=>`<svg viewBox="0 0 48 48" class="${k<on?'on':''}"><path d="M24 5l5.7 12.4 13.5 1.6-10 9.2 2.7 13.4L24 34.9l-11.9 6.7 2.7-13.4-10-9.2 13.5-1.6z"/></svg>`).join('')}</span>`;
+const exStars=(on,n)=>`<span class="stars" aria-hidden="true">${Array.from({length:n},(_,k)=>`<svg viewBox="0 0 48 48" class="${k<on?'on':''}"><path d="M24 5l5.7 12.4 13.5 1.6-10 9.2 2.7 13.4L24 34.9l-11.9 6.7 2.7-13.4-10-9.2 13.5-1.6z"/></svg>`).join('')}</span>`;
 const lvStars=x=>x.n<=6?exStars(x.m?x.n:Math.max(0,x.v==null?x.j:Math.min(x.j,x.v)),x.n):`<small>${lvText(x)}</small>`;
 
 /* ---------- dictation: one line per language, a monster per language ---------- */
@@ -6283,7 +6312,7 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
    <div class="gq"><span>${esc(q.say)}</span> <button class="btn" id="qsay" aria-label="${tt('Réécouter')}">🔊</button></div>
    ${q.pic?`<div class="bigpic">${q.pic}</div>`:''}${q.map?`<div class="mapbox">${mapSVG(q.map)}</div>`:''}${q.flag?`<div class="bigflag"><img src="flags/${q.flag}.svg" alt="${tt('un drapeau')}"></div>`:''}
    ${q.flags?`<div class="flags">${q.flags.map(id=>`<button class="gf" data-ch="${id}"><img src="flags/${id}.svg" alt=""></button>`).join('')}</div>`:''}
-   ${q.chg&&!test&&!q.chgDone?chgHTML(q):''}${q.punct&&!test?punctHTML(q):''}${q.choices&&!(q.punct&&!test)?`<div class="gchoices${qcm?' grid2':''}${q.chg&&!test&&!q.chgDone?' chgwait':''}">${q.choices.map(id=>opt(q,id)).join('')}</div>`:''}<div class="fb" id="fb"></div>`;
+   ${q.chg&&!test&&!q.chgDone?chgHTML(q):''}${q.punct&&!test?punctHTML(q):''}${q.choices&&!(q.punct&&!test)?`<div class="gchoices${qcm||q.choices.length===4?' grid2':''}${q.chg&&!test&&!q.chgDone?' chgwait':''}">${q.choices.map(id=>opt(q,id)).join('')}</div>`:''}<div class="fb" id="fb"></div>`;
   view().querySelectorAll('[data-say]').forEach(x=>x.onclick=e=>{e.stopPropagation();speak(cap(label(q,x.dataset.say)),V,qcm?.72:.8)});
   view().querySelectorAll('[data-ch]').forEach(x=>x.onclick=()=>answer(x.dataset.ch,x));
   if(q.chg&&!test&&!q.chgDone)chgWire(q);if(q.punct&&!test)punctWire(q,answer);
@@ -6766,37 +6795,6 @@ function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),made=!!stor
   ${(()=>{const M=Object.keys(MINI),h=M.filter(miniHave);/* JEU-10: the mini-games, next to the diplomas */
    return tile('#minijeux','--t-mini',h.slice(-3).map(c=>`<span class="stk dipk mini">${miniArt(c)}</span>`).join(''),tt('Mes mini-jeux'))})()}
   ${fxCats().length?fxTile(tile):'' /* JEU-67: Mes effets, once a shown subject has effects */}</div>`}
-/* ---------- Espace parents, on the home page ---------- */
-// Backlog PAR-12 (Glums 2026-12-21): « Réglages de la dictée », « Envoyer des devoirs », « Voix » and « Journal d'usage »
-// leave the Espace parents (their pages stay at their address); « Choix des matières », « Choix de la langue »,
-// « Restauration des sauvegardes ». (The « Admin » part left for its own page, opened from the footer: PAR-18, 26-admin.js.)
-// Backlog PAR-13: in the order a parent looks: this week at a glance, the level of each subject (a subject not started
-// yet is greyed), what waits for them (sleeping monsters, Tests left unfinished), the detailed follow-up, the settings.
-function parentsPanel(){const d0=new Date();d0.setDate(d0.getDate()-6);const from=dstr(d0),cats=Object.keys(CATS).filter(isShown);
- const T=store.get(TKEY,[]).filter(x=>x.d>=from&&cats.some(c=>isAct(x,c))),min=cats.reduce((a,c)=>a+minutesWeek(c),0),won=T.filter(x=>x.win).length,ns=starts().filter(x=>x.p.d>=from).length;
- const week=`<div class="pweek${ns?' four':''}"><span><b>${min}</b> ${tt('min')}</span>${ns?`<span><b>${ns}</b> ${pl(ns,tt('premier combat'),tt('premiers combats'))}</span>`:''}<span><b>${T.length}</b> ${pl(T.length,tt('test'),tt('tests'))}</span><span><b>${won}</b> ${pl(won,tt('victoire'),tt('victoires'))}</span></div>`;
- // PAR-16 (Glums 2026-12-21): « À surveiller » is laid out like the table above (same subject column, same icons),
- // one row per sleeping monster or unfinished Test, the details under it in small
- const subj=(c,l)=>`<b>${CATS[c].icon} ${l?`<span class="wl">${esc(CATS[c].name)} </span>${LANGS[l].flag} ${esc(LANGS[l].name)}<span class="wl">${l==='zh-CN'?' (zhōngwén)':''}</span>`:esc(CATS[c].name)}</b>`;
- const watch=[(()=>{const l=cdAll();return l.length?`<div class="cdpar"><p class="psub">😴 ${tt('Monstres en sieste (un test raté : les exercices les réveillent)')}</p>${l.map(x=>{const v={ok:x.c.ex.filter(e=>e.ok).length,n:x.c.ex.length};
-   return `<div class="prow pw">${subj(x.cat,x.lang)}<span class="pwd"><span>${esc(monsterName(x.c.L,x.cat,x.lang))}</span><small>${v.n>1?tt('{ok} / {n} exercices :',v):tt('{ok} / {n} exercice :',v)} ${x.c.ex.map(e=>esc(cdLabel(x.cat,e.id)[1])+(e.ok?' ✓':'')).join(', ')}</small></span><button class="btn" data-wake="${esc(cdKey(x.cat,x.lang))}">⏰ ${tt('Réveiller')}</button></div>`}).join('')}</div>`:''})(),
-  (()=>{const l=runAll();return l.length?`<div class="cdpar"><p class="psub">⚔️ ${tt('Tests quittés avant la fin (ils reprennent là où elle les a laissés)')}</p>${l.map(x=>{const r=x.r,left=(r.p||0)+1,v={i:r.i,n:r.qs.length,ok:r.ok};
-   return `<button class="prow pw" data-go="#suivi/${x.cat}${x.lang?'/'+x.lang:''}">${subj(x.cat,x.lang)}<span class="pwd"><span>${tt('niveau {L}',{L:r.L})} · ${pl(r.i,tt('{i} question sur {n}',v),tt('{i} questions sur {n}',v))}, ${r.ok>1?tt('{ok} justes',v):tt('{ok} juste',v)}</span><small>${tt('commencé {when}',{when:esc(whenText(r.d))})} · ${left>1?tt('quitté {k} fois',{k:left}):tt('quitté 1 fois')}</small></span><span></span></button>`}).join('')}</div>`:''})()].join('');
- return `<div class="pbtns one phand"><button class="btn" id="handback">👋 ${tt("Rendre l'appareil à l'enfant")}</button></div>${bilan3()}${typeof firstRecap==='function'?firstRecap():''}<p class="psec">${tt('Ces 7 derniers jours')}</p>${week}${weekDigest(cats,from,T)}
-  <div class="psech"><p class="psec">${tt('Niveau par matière')}</p>${(()=>{const by=store.get('devoirs-local.psort','lvl');return `<div class="psort">${['lvl','cat'].map(k=>`<button class="chip" data-psort="${k}" aria-pressed="${(by==='lvl')===(k==='lvl')}">${k==='lvl'?tt('Niveau le plus haut'):tt('Par matière')}</button>`).join('')}</div>`})()}</div>
-  ${(()=>{const by=store.get('devoirs-local.psort','lvl'),rows=Object.keys(CATS).filter(isShown).flatMap(c=>catLangs(c).map(l=>({c,l,L:level(c,l)})));
-   // Glums (20 Dec 2026): highest level first by default; « Par matière » gives back the order of the tiles
-   if(by==='lvl')rows.sort((a,b)=>b.L-a.L);
-   return `<div class="ptable"><div class="prow phead" aria-hidden="true"><span>${tt('Matière')}</span><span><span class="wl">${tt('Niveau')}</span><span class="ws">${tt('Niv.')}</span></span><span><span class="wl">${tt('Dernier test')}</span><span class="ws">${tt('Test')}</span></span><span><span class="wl">${tt('7 derniers jours')}</span><span class="ws">${tt('7 jours')}</span></span></div>${rows.map(({c,l,L})=>{const t=lastTest(c,l),m=minutesWeek(c,l),st=store.get(placeKey(c,l),null);
-   return `<button class="prow${t||m?'':' pnone'}" data-go="#suivi/${c}${l?'/'+l:''}">${subj(c,l)}<span>${L}<span class="wl"> · ${levelText(c,L,l)}</span></span><span>${t?`${t.ok}/${t.n} · <span class="wl">${whenText(t.d)}</span><span class="ws">${whenShort(t.d)}</span>`:st?`<small>${tt('premier combat')}</small>`:'–'}</span><span>${m} min</span></button>`}).join('')}</div>`})()}
-  ${watch?`<p class="psec">${tt('À surveiller')}</p>${watch}`:''}
-  <div class="pbtns one"><button class="btn main" data-go="#suivi">📊 ${tt('Suivi détaillé')}</button></div>
-  <p class="psec">${tt('Réglages')}</p>
-  <div class="pbtns">${SBX?'':`<button class="btn" data-go="#matieres">📚 ${tt('Choix des matières')}</button><button class="btn" data-go="#langue">🌍 ${tt('Choix de la langue')}</button><button class="btn" data-go="#sauvegardes">💾 ${tt('Restauration des sauvegardes')}</button><button class="btn" data-go="#enfants">👨‍👩‍👧 ${tt('Les enfants')}</button>${window.mmCompte?`<button class="btn" data-go="#compte">🔑 ${tt('Compte')}</button>`:''}`}</div>
-  <div class="pspeed"><label for="vspd">🔊 ${tt('Vitesse des voix')}</label><div class="pspr"><small>${tt('Plus lente')}</small><input type="range" id="vspd" min="0.7" max="1.3" step="0.1" value="${VSPD()}"><small>${tt('Plus rapide')}</small></div><button class="btn" id="vspdt">${tt('Écouter')}</button></div>
-  <label class="pspeed pchrono"><span>⏱ ${tt("Afficher le temps passé aujourd'hui")}<small>${tt("Un petit compteur sur tous les écrans, remis à zéro chaque jour. Il s'arrête quand personne ne touche l'écran.")}</small></span><input type="checkbox" class="pswitch" id="chronosw"${chronoOn()?' checked':''}></label>
-  ${missionSetting()}
-  ${classSetting()}${seanceSetting()}`}
 // « 3 sur 12 » on the home tiles
 const ofN=(n,m)=>tt('{n} sur {m}',{n,m});
 // singular or plural: French says « 0 test », English « 0 tests » (pl(n, singular, plural), both written with tt)
@@ -6811,7 +6809,7 @@ function actTiles(noTitle){const T=shown().map(k=>[k,...SECTIONS[k]]);return `${
    columns on the iPad; on a phone two pages of 4). Under the pages a small round yellow arrow that nudges, and dots.
    In landscape, her character on the left and the pages on the right. The page she was on is kept while the app is
    open (back from the wardrobe, she is still on her treasures). JEU-23 (Glums 2026-12-22): the game takes the whole
-   height of the screen, down to the sync line; Espace parents is a button on the title's line (parentsOpen). */
+   height of the screen, down to the sync line; Espace parents is a button on the title's line (parentsOpen); a page of its own since PAR-73. */
 const HARROW='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18 H26 V8 L44 24 L26 40 V30 H8 Z" fill="#fff" stroke="#2A2340" stroke-width="4" stroke-linejoin="round"/></svg>';
 let homePg=0;
 // the pages actually shown (2 on a large screen, 3 on a phone) and a way to slide to one of them, for the guided tour
@@ -6845,9 +6843,7 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  <div class="hhero"><button class="moihero" data-go="#perso" aria-label="${esc(nm||tt('Mon personnage'))}"><span class="mhav mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="0 10 160 150"').replace(/<\/svg>\s*$/,misWear()+'</svg>')}</span></button></div>
  <div class="hpanel"><div class="htabs"><button data-pg="0"><span class="ti">${ico('satchel')}</span>${tt('Mes activités')}</button><button data-pg="1"><span class="ti">${ico('chest')}</span>${tt('Mes trésors')}</button></div>
   <div class="htrack"><div class="hrail"><section class="hpage">${actTiles(true)}</section><section class="hpage hp2">${coll}</section><section class="hpage hp3">${coll}</section></div></div>
-  <div class="hnav"><button class="hgo l" aria-label="${tt('Page précédente')}">${HARROW}</button><div class="hdots"><span></span><span></span><span class="d3"></span></div><button class="hgo r" aria-label="${tt('Page suivante')}">${HARROW}</button></div></div></div>
- <details class="results adult" id="suivihome"${store.get(SUIVI_K(),false)&&pgateOk()?' open':' hidden'}><summary><h2>👨‍👩‍👧 ${tt('Espace parents')}</h2><span class="fold">▾</span></summary>
-  ${parentsPanel()}</div></details>`;
+  <div class="hnav"><button class="hgo l" aria-label="${tt('Page précédente')}">${HARROW}</button><div class="hdots"><span></span><span></span><span class="d3"></span></div><button class="hgo r" aria-label="${tt('Page suivante')}">${HARROW}</button></div></div></div>`;
  // JEU-35 (Glums 2026-12-22, « les icônes s'affichent avec un délai »): coming back to the same home, the page built
  // last time is put back as it was, with its pictures already drawn and its buttons already wired. Rebuilding it made
  // new picture elements that the iPad draws a moment later, and cost a few hundred milliseconds of script.
@@ -6859,19 +6855,8 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
   v.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{sfx('pop');homeTo(+b.dataset.pg)});
   v.querySelector('.hgo.r').onclick=()=>{sfx('pop');homeTo(homePg+1)};v.querySelector('.hgo.l').onclick=()=>{sfx('pop');homeTo(homePg-1)};
   homeTo(Math.min(homePg,homePages().length-1),true)}
- view().querySelectorAll('[data-wake]').forEach(b=>b.onclick=()=>{store.set(b.dataset.wake,null);home()});
- view().querySelectorAll('[data-psort]').forEach(b=>b.onclick=()=>{store.set('devoirs-local.psort',b.dataset.psort);home()});
- {const c=$('chronosw');if(c)c.onchange=()=>{store.set(CHRONO_K,c.checked);chronoDraw()}} // PAR-17
- {const c=$('defisw');if(c)c.onchange=()=>store.set('devoirs.missionoff',!c.checked)} // JEU-54
- seanceWire();classWire(); // PAR-05, CON-74
  famWire(); // PAR-02
- {const r=$('vspd'),say=()=>speak(tt('Bonjour ! Voici la vitesse de la voix.'),UI_VOICE,.9);if(r){r.onchange=()=>{store.set(VSPD_K,Math.round(+r.value*10)/10);say()};$('vspdt').onclick=say}} // SON-07
- {const b=$('handback');if(b)b.onclick=handBack} // PAR-48
- bilanWire(); // PAR-45
  {const b=$('hfini');if(b)b.onclick=()=>{sfx('pop');firstEnd(true)}} // PAR-44
- const d=$('suivihome');
- // PAR-04: an adult opens it (it reopens by itself only within the 15 minutes of an answered gate)
- if(d)d.addEventListener('toggle',()=>{store.set(SUIVI_K(),d.open);if(!d.open){d.hidden=true;scrollTo({top:0,behavior:'smooth'})}});
  homeTail()}
 let HOMEKEEP={};
 // what home() does each time, the page being new or kept: the Parents button of the title line, the first launch,
@@ -6892,17 +6877,26 @@ function homeResume(){for(const cat of Object.keys(CATS).filter(isShown))for(con
    if(r)return `<button class="hresume hrhelp" data-go="${r}">${mon}<span class="hrtx">${name}<small>${esc(cdLabel(cat,e.id)[1])}</small></span></button>`;
    return `<button class="hresume" data-go="${go}">${mon}${name}</button>`}}
  return ''}
-/* ---------- parents: detailed, school-like results ---------- */
-// Skills of the French programme (cycle 2, 2025) and what the questions of each theme practise.
+/* ---------- parents: the Espace parents (#espace) ---------- */
+/* Glums (26/12, backlog PAR-73 to PAR-79): « très dense, l'impression d'être noyé sous l'information, le moins de texte
+   le mieux ». It left the bottom of the home page for a page of its own with three tabs, each on one iPad screen:
+   Semaine (#espace: time, the account in three lines, what waits), Matières (#espace/matieres: one bar per subject)
+   and Réglages (#espace/reglages). Touching a subject opens its detail (#suivi/<subject>[/<lang>]): its bar, its skills,
+   its time, its last mistakes. The former page « Suivi des résultats » is gone: #suivi alone opens Matières.
+   Then (Glums 26/12 03:53): « très largement privilégier les icônes plutôt que du texte », and at 04:12, about screens where
+   only icons were left: « trop d'icônes, on ne comprend plus ce qu'il faut faire, attention de ne pas aller dans les
+   extrêmes ». So here: one icon AND one or two words, never an icon alone to guess; no sentence where a word is enough. */
+// Skills of the French programme (cycle 2, 2025) and the exercises that practise them. Every type of MSTEPS is in one
+// of them (tools/check-chiffres.mjs), so no exercise is missing from the parents' page.
 const MCOMP=[
- {t:tt('Nombres : dénombrer, lire, comparer, ordonner'),types:['count','next','prev','compare','centaines','saut'],ref:tt('Fin de CP : nombres jusqu\'à 100 ; CE1 : jusqu\'à 999 ; CE2 : jusqu\'à 9 999.')},
- {t:tt('Calcul mental : additions'),types:['add','double','trou','comp'],ref:tt('Fin de CP : compléments à 10, doubles, additions dans les nombres jusqu\'à 100.')},
- {t:tt('Calcul mental : soustractions'),types:['sub','soustrou','droite','moitie'],ref:tt('Fin de CP : soustractions simples (15 − 6, 45 − 30) dans les nombres jusqu\'à 100.')},
- {t:tt('Résolution de problèmes'),types:['probleme','rendu'],ref:tt('Fin de CP : problèmes d\'ajout, de retrait, de partie-tout, jusqu\'à 100.')},
- {t:tt('Grandeurs et mesures : monnaie, heure'),types:['monnaie','rendu','heure'],ref:tt('Monnaie en euros dès le CP ; lecture de l\'heure au CE1.')},
- {t:tt('Espace et géométrie : les formes'),types:['formes'],ref:tt('CP : reconnaître carré, rectangle, triangle, cercle.')},
- {t:tt('Multiplication (CE1, CE2)'),types:['mult'],ref:tt('CE1 : tables de 2, 5 et 10 ; CE2 : les autres tables.')}];
-const BAND=(c,L)=>c==='maths'?(L<=23?'CP':L<=39?'CE1':'CE2'):c==='geo'?(L<=9?'CP':'CE1-CE2'):c==='science'?(L<=5?'CP':L<=9?'CE1':'CE2'):c==='orthographe'?(L<=23?'CP':L<=35?'CE1':'CE2'):c==='histoire'&&UIL==='en'?(L<=9?'CP':L<=14?'CE1':'CE2'):c==='grammaire'||c==='histoire'?(L<=9?'CE1':'CE2'):'';
+ {ic:'💯',t:tt('Nombres'),types:['count','next','prev','compare','encadrer','collection','dizaines','centaines','paquets','saut','saut10','saut35','pair','ordinal','lettres','graduations','mystere']},
+ {ic:'➕',t:tt('Additions'),types:['add','double','trou','comp','dizsup','addpose','mental']},
+ {ic:'➖',t:tt('Soustractions'),types:['sub','soustrou','droite','moitie']},
+ {ic:'❓',t:tt('Problèmes'),types:['probleme','probleme2','donnees']},
+ {ic:'💶',t:tt('Monnaie'),types:['monnaie','rendu','bourses','cents','yuanjiao']},
+ {ic:'🕒',t:tt('Heure et mesures'),types:['heure','horloge','duree','longueur','masse','metre','unites','perimetre']},
+ {ic:'🔷',t:tt('Formes et espace'),types:['formes','solides','reperage','quadrillage','alignes','motifs']},
+ {ic:'🍰',t:tt('Partages et multiplications'),types:['partage','mult','multpose','division','fraction','fracq']}];
 const dBand=r=>r[1]<=50?'CP':r[1]<=1000?'CE1':'CE2'; // 2025 programme: numbers in words to 50 at the end of CP
 /* Class level for the parents (Glums chose on a card, 20 Dec 2026): each class covers a range of combat levels,
    cut into three equal parts, débutant / avancé / expert. Maths CP 0-23, CE1 24-39, CE2 40-51 (MSTEPS, 4.111); dictation by
@@ -6924,7 +6918,9 @@ const CLASS_RANGES={maths:[['CP',0,23],['CE1',24,39],['CE2',40,51]],science:[['C
 // levels before it: revision, until a parent chooses the next class (devoirs.grade, Espace parents « Sa classe »).
 // No class saved (Chloé's profile, made before the first launch existed) = CP. A subject or language without a range
 // for that class (Lecture in English, Histoire) is not capped here. Levels, victories and rewards never change.
-function gradeNow(){return String(store.get('devoirs.grade','')||'CP')}
+// PAR-79/PAR-80 (Glums 26/12): only the classes of CLASSES (01-socle.js) are open, the CP alone until v1.0. A class saved
+// before is kept as it is and counts again the day it opens; until then the child is in the CP.
+function gradeNow(){const g=String(store.get('devoirs.grade','')||'CP');return CLASSES.includes(g)?g:'CP'}
 function classTop(cat,lang){let R=CLASS_RANGES[cat];if(R&&!Array.isArray(R))R=R[lang]||R[Object.keys(R)[0]];if(!R)return Infinity;
  const e=R.find(r=>r[0]===gradeNow());return e?e[2]:Infinity}
 function cL(cat,L,lang){return Math.min(L,classTop(cat,lang))}
@@ -6941,24 +6937,19 @@ function classDone(cat,lang){return level(cat,lang)>stopTop(cat,lang)}
 // characters apart, so the pinyin shows up to the middle of the subject's CE1 range, then goes.
 function pyShown(c,lang){let R=CLASS_RANGES[c];if(R&&!Array.isArray(R))R=R[lang]||R[Object.keys(R)[0]];if(!R)return true;
  const e=R.find(r=>r[0]==='CE1');if(!e)return R.some(r=>r[0]==='CP');return level(c,lang)<e[1]+Math.ceil((e[2]-e[1]+1)/2)}
-// 4.58: past the last level of a subject (or of a dictation language), the subject is finished: « terminé »
-// (classes and parts shown in the app's language: CP = Year 2 in England, 一年级 in China, by age)
+// (classes shown in the app's language: CP = Year 2 in England, 一年级 in China, by age)
 const CLASS_NAME=k=>k==='CP'?tt('CP'):k==='CE1'?tt('CE1'):k==='CE2'?tt('CE2'):k==='Reception'?tt('Reception|année d’école en Angleterre'):k==='Year 1'?tt('Year 1|année d’école en Angleterre'):k;
-function classLevel(c,L,lang){let R=CLASS_RANGES[c];if(R&&!Array.isArray(R))R=R[lang]||R[Object.keys(R)[0]];if(!R)return '';const T=[tt('débutant'),tt('avancé'),tt('expert')];if(L>=levelsOf(c,lang))return tt('programme terminé');
- for(const [k,a,b,cut] of R)if(L<=b){const n=b-a+1;return CLASS_NAME(k)+' '+T[cut?(L>=cut[1]?2:L>=cut[0]?1:0):n<3?(L>=b?2:0):Math.min(2,Math.floor(Math.max(0,L-a)*3/n))]}
- return CLASS_NAME(R[R.length-1][0])+' '+T[2]}
 // PAR-39 (Glums 23/12): one way of counting on every screen of the parents. A Test is a finished fight (devoirs.tests);
 // the first fight of a subject, which finds its level, is counted apart (devoirs.place.*, never in devoirs.tests).
-// Until she has beaten a monster after it, that level is only a starting point: « à confirmer », no class.
+// Until she has beaten a monster after it, that level is only a starting point: « à confirmer ».
 function starts(c,lang){return Object.keys(CATS).filter(k=>isShown(k)&&(!c||k===c)).flatMap(k=>catLangs(k).filter(l=>!lang||l===lang).map(l=>({c:k,l,p:store.get(placeKey(k,l),null)}))).filter(x=>x.p&&typeof x.p.L==='number'&&x.p.d)}
 function startLevel(c,L,lang){const p=store.get(placeKey(c,lang),null);return !!(p&&typeof p.L==='number'&&L<=p.L)}
-function levelText(c,L,lang){return startLevel(c,L,lang)?tt('niveau de départ, à confirmer'):classLevel(c,L,lang)}
 const startsText=n=>pl(n,tt('{n} premier combat',{n}),tt('{n} premiers combats',{n}));
 // no percentage on fewer than 5 answers: it says nothing yet
 const RATE_MIN=5;
 function mergeStats(keys){const out={t:0,ok:0,last:'',hist:[]};keys.forEach(k=>{const s=statOf(k);out.t+=s.t;out.ok+=s.ok;out.last=(out.last+s.last).slice(-30);
  s.hist.forEach(h=>{let e=out.hist.find(x=>x.id===h.id);if(!e){e={id:h.id,t:0,ok:0};out.hist.push(e)}e.t+=h.t;e.ok+=h.ok})});out.hist.sort((a,b)=>a.id<b.id?-1:1);return out}
-/* PAR-53 (Glums 25/12, from ChatGPT's suggestions): for each notion a word before the numbers, which stay under it.
+/* PAR-53 (Glums 25/12, from ChatGPT's suggestions): for each notion a word, alone since PAR-77 (no more rate, trend nor count).
    From the answers already kept (the last 30, and the days): never answered = to discover; under 70 % on 4 answers or
    more = to go over together; found after Gribouille showed how, at least once for four found alone (Lecture, PAR-54) = with an example; 80 % on
    5 answers or more and good on two different days = ready for what comes next; any other right answer = once. */
@@ -6968,71 +6959,102 @@ function etatOf(s){const L=s.last||'',r=rate(L),days=(s.hist||[]).filter(x=>x.t>
  if(L.length>=4&&r<.7)return['work',tt('À retravailler ensemble')];
  if(L.length>=RATE_MIN&&r>=.8&&days>=2)return['ready',tt('Prêt pour la suite')];
  return s.ok>0||s.h?['once',tt('Réussi une fois')]:['work',tt('À retravailler ensemble')]}
-const etatTag=s=>{const [k,w]=etatOf(s);return `<span class="etat e-${k}">${w}</span>`};
-function compRow(title,s,extra){const r=(s.last||'').length<RATE_MIN?null:rate(s.last);
- return `<tr><td><b>${esc(title)}</b>${extra?`<br><small>${extra}</small>`:''}</td><td class="pc ${cls(r)}">${etatTag(s)}<span class="pcn">${r==null?'–':pct(r)}</span></td><td>${trend(s)||'–'}</td><td>${s.t}</td></tr>`}
 /* PAR-55 (Glums 25/12): Lecture keeps no count per theme, but its sessions now say (field k) how the questions where
    she listens to a story (Écoute et comprends) and those where she reads a text herself (Lis un petit texte, Lis la
    phrase, trouve l'image) went. Exercises and Tests together, as the Lecture line of the account. Sessions before
    4.148 carry no k and are not counted. */
-const LECT_MODES=[['ec',()=>tt('Comprendre une histoire écoutée'),()=>tt('Écoute et comprends')],['lu',()=>tt('Comprendre un texte lu seul'),()=>tt("Lis un petit texte, Lis la phrase, trouve l'image")]];
+const LECT_MODES=[['ec',()=>tt('Comprendre une histoire écoutée'),'🎧'],['lu',()=>tt('Comprendre un texte lu seul'),'📖']];
 function lectStats(lang,m){const out={t:0,ok:0,h:0,last:'',hist:[]};
  store.get(SLOG,[]).filter(x=>x.a==='lecture'&&(x.lang||'fr-FR')===lang&&x.k&&x.k[m]).forEach(x=>{const [n,ok,h]=x.k[m];out.t+=n;out.ok+=ok;out.h+=h||0;
   out.last=(out.last+'1'.repeat(ok)+'0'.repeat(Math.max(0,n-ok))).slice(-30);let e=out.hist.find(y=>y.id===x.d);if(!e){e={id:x.d,t:0,ok:0};out.hist.push(e)}e.t+=n;e.ok+=ok});
  return out}
-function compTable(rows){return `<div class="tablewrap"><table class="comp"><thead><tr><th>${tt('Compétence')}</th><th>${tt('Réussite')}</th><th>${tt('Tendance')}</th><th>${tt('Réponses')}</th></tr></thead><tbody>${rows}</tbody></table></div>`}
 // minutes spent (tests and exercises), from the session log
 // lang: only the dictation sessions in that language. Sessions logged before 4.40.0 carry no language: a Test's
 // session is matched to its Test record (written a moment later), an exercise's cannot be and is not counted.
 function sessLang(x,T){if(x.lang||x.a!=='dictee')return x.lang||(x.a==='orthographe'?'fr-FR':'');const t=parseInt(String(x.id).slice(1),36)||0,m=t&&x.m==='test'?T.find(y=>y.a==='dictee'&&y.lang&&Math.abs((parseInt(String(y.id).slice(1),36)||0)-t)<20000):null;return m?m.lang:''}
-function minutesWeek(c,lang){const d0=new Date();d0.setDate(d0.getDate()-6);const from=dstr(d0),T=lang?store.get(TKEY,[]):[];return Math.round(store.get(SLOG,[]).filter(x=>(!c||isAct(x,c))&&x.d>=from&&(!lang||sessLang(x,T)===lang)).reduce((a,x)=>a+x.sec,0)/60)}
-function timeSection(only,lang){const T=store.get(TKEY,[]).filter(x=>only?isAct(x,only,lang):true),P=starts(only,lang),TT=lang?store.get(TKEY,[]):[],S=store.get(SLOG,[]).filter(x=>(!only||isAct(x,only))&&(!lang||sessLang(x,TT)===lang)),days=[];
- for(let k=13;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const id=dstr(d),l=S.filter(x=>x.d===id);days.push({id,min:l.reduce((a,x)=>a+x.sec,0)/60,t:T.filter(x=>x.d===id).length,s:P.filter(x=>x.p.d===id).length,e:l.filter(x=>x.m!=='test').length})}
- const max=Math.max(10,...days.map(x=>x.min)),wk=a=>({min:Math.round(a.reduce((s,x)=>s+x.min,0)),t:a.reduce((s,x)=>s+x.t,0),s:a.reduce((s,x)=>s+x.s,0),e:a.reduce((s,x)=>s+x.e,0)}),w0=wk(days.slice(0,7)),w1=wk(days.slice(7));
- // Glums (20 Dec 2026): « un peu désordonné ». Two weeks side by side, each with its total, then the bars per day.
- const week=(title,w,a)=>`<div class="twk"><p class="twkh"><b>${title}</b><span><b>${w.min} min</b> · ${w.s?startsText(w.s)+' · ':''}${pl(w.t,tt('{n} test',{n:w.t}),tt('{n} tests',{n:w.t}))} · ${pl(w.e,tt('{n} exercice',{n:w.e}),tt('{n} exercices',{n:w.e}))}</span></p>
-  <div class="days">${a.map(x=>{const d=new Date(x.id+'T12:00');return `<div class="day${x.id===today()?' now':''}"><b>${x.min?Math.round(x.min):''}</b><span class="bar"><i class="g" style="height:${x.min?Math.max(6,Math.round(x.min/max*100)):0}%"></i></span><small>${d.toLocaleDateString(UI_LOC,{weekday:'narrow'})}<br>${d.getDate()}</small></div>`}).join('')}</div></div>`;
- return `<section class="ptime"><h2>⏱️ ${tt('Temps de travail')}</h2><div class="twks">${week(tt("La semaine d'avant"),w0,days.slice(0,7))}${week(tt('Ces 7 derniers jours'),w1,days.slice(7))}</div>
-  <p class="note">${tt("Minutes par jour, tests et exercices ensemble. Une pause de plus de 90 secondes entre deux réponses n'est pas comptée.")}</p></section>`}
-// Glums (20 Dec 2026): one line per mistake, no « test » / « exercice »; dictation: a language to choose.
-function errorsSection(only,n,lang){const E=store.get(ELOG,[]).filter(x=>!only||isAct(x,only,lang)).slice(-(n||15)).reverse();
- if(!E.length)return `<p class="note">${lang?tt('Aucune erreur enregistrée dans cette langue.'):only?tt('Aucune erreur enregistrée dans cette catégorie.'):tt('Aucune erreur enregistrée.')}</p>`;
- return `<div class="tablewrap"><table class="errs"><thead><tr><th>${tt('Date')}</th><th>${tt('Question')}</th><th>${tt('Sa réponse')}</th><th>${tt('Bonne réponse')}</th></tr></thead><tbody>${E.map(x=>`<tr><td>${esc(x.d===today()?whenText(x.d):whenShort(x.d))}</td><td title="${esc(x.q)}">${esc(x.th&&x.a!=='dictee'?x.th+' : ':'')}${esc(x.q)}</td><td class="bad">${esc(x.you)}</td><td class="good">${esc(x.good)}</td></tr>`).join('')}</tbody></table></div>`}
-// for the parents: an unfinished Test, where it stands and how many times she left it
-function runLine(cat,lang,r){const left=(r.p||0)+1,v={i:r.i,n:r.qs.length,ok:r.ok};return `${CATS[cat].icon} ${esc(CATS[cat].name)}${lang?' '+LANGS[lang].flag:''} · ${tt('niveau {L}',{L:r.L})} · ${pl(r.i,tt('{i} question sur {n}',v),tt('{i} questions sur {n}',v))}, ${r.ok>1?tt('{ok} justes',v):tt('{ok} juste',v)} · ${tt('commencé {when}',{when:esc(whenText(r.d))})} · ${left>1?tt('quitté {k} fois',{k:left}):tt('quitté 1 fois')}`}
-function progress(only,onlyLang){only=CATS[only]?only:null;onlyLang=langCat(only)&&LANGS[onlyLang]?onlyLang:'';const sh=c=>isShown(c)&&(!only||only===c);
- header(only?tt('Suivi : {cat}',{cat:CATS[only].name})+(onlyLang?' '+LANGS[onlyLang].flag:''):tt('Suivi des résultats'),'#');
- let html=`<p class="pnote">${tt('Espace parents. Les taux de réussite et les niveaux viennent des tests (les combats) ; le temps et les erreurs comptent aussi les exercices.')}</p>`;
- if(!only)html+=bilan3();
- html+=timeSection(only,onlyLang);
- // Glums (20 Dec 2026): one box per dictation language, like the rows of the Espace parents
- const units=Object.keys(CATS).filter(sh).flatMap(c=>catLangs(c).filter(l=>!l||!onlyLang||l===onlyLang).map(l=>({c,l})));
- for(const {c,l} of units){const T=store.get(TKEY,[]).filter(x=>isAct(x,c,l)),last=T[T.length-1],key=l?c+':'+l:c,L=level(c,l),st=store.get(placeKey(c,l),null);
-  // Glums (20 Dec 2026): each box folds and unfolds; folded by default, remembered on this device
-  const op=only===c||(store.get('devoirs-local.suivi.open',[])||[]).includes(key);
-  html+=`<details class="pcat" data-cat="${key}"${op?' open':''}><summary><h2>${CATS[c].icon} ${l?`${esc(CATS[c].name)} ${LANGS[l].flag} ${esc(langTitle(l))}`:esc(CATS[c].name)}</h2><span class="pcl">${levelText(c,L,l)}</span><span class="fold">▾</span></summary><div class="pcb">`;
-  html+=`<div class="psum"><span>${tt('Niveau de combat')} <b>${L}</b> · <b>${levelText(c,L,l)}</b></span><span>${st&&st.d?tt('premier combat {when}',{when:whenText(st.d)})+' · ':''}${pl(T.length,tt('{n} test',{n:T.length}),tt('{n} tests',{n:T.length}))}${last?`, ${tt('dernier {when}',{when:whenText(last.d)})} : ${last.ok}/${last.n} (${last.win?tt('réussi'):tt('non réussi')}${last.p?`, ${tt('quitté {k} fois en cours',{k:last.p})}`:''})`:''}</span></div>`;
-  // PAR-40: a level too high or too low: the first fight again, no present taken back or given twice
-  if(st&&typeof st.L==='number')html+=`<div class="psum predo"><button class="btn" data-redo="${key}">🧭 ${tt('Refaire son premier combat')}</button><small>${tt("Si ce niveau est trop dur ou trop facile. Environ 2 minutes, avec l'enfant : le niveau change, tous ses cadeaux restent.")}</small></div>`;
-  {const r0=runGet(c,l),r=r0&&r0.i>0?r0:null,cut=T.filter(x=>x.p);
-   if(r||cut.length)html+=`<div class="psum runsum">${r?`<span>⚔️ ${tt('Test en cours :')} ${runLine(c,l,r)}</span>`:''}${cut.length?`<span>${(v=>(v.n>1?tt('{n} tests sur {all} quittés puis repris',v):tt('{n} test sur {all} quitté puis repris',v))+', '+(v.k>1?tt('{k} sorties en tout (depuis le 20 décembre 2026)',v):tt('{k} sortie en tout (depuis le 20 décembre 2026)',v)))({n:cut.length,all:T.length,k:cut.reduce((a,x)=>a+x.p,0)})}</span>`:''}</div>`}
-  if(c==='maths'){html+=compTable(MCOMP.map(k=>{const ty=k.types.filter(t=>exList().some(e=>e.type===t));if(!ty.length)return '';
-   // Glums (card, 20 Dec 2026): each exercise named with how far the Tests take it, « Compter : jusqu'à 100 · ... »
-   const open=ty.filter(t=>firstLevel(t)<=L),nm=t=>(exList().find(e=>e.type===t)||{}).title||t,reached=open.map(t=>{let x=lvlText(t,maxAt(t,L))||'';const n=nm(t);if(x.toLowerCase()===n.toLowerCase())x='';x=x.replace(new RegExp('^'+tt('moitiés')+' '),'');return x?tt('{a} : {b}',{a:esc(n),b:esc(x)}):esc(n)});
-   return compRow(k.t,mergeStats(ty.map(mKey)),open.length?reached.join(' · '):tt('Pas encore abordé dans les tests'))}).join(''))}
-  if(c==='geo'){html+=compTable([...new Set(geoAll().map(x=>x.kind))].map(k=>{const kl=kindLevels(k),open=kl.filter(i=>i<=L).length;
-   return compRow(GKIND[k][0]+(isBonusKind(k)?' '+tt('(bonus, hors programme)'):''),statOf(gKey(k)),isBonusKind(k)&&!bonusInTest(cL('geo',L))?tt('Dans les exercices, pas dans les combats du CP'):open?(open>1?tt('{n} niveaux sur {all} abordés',{n:open,all:kl.length}):tt('{n} niveau sur {all} abordé',{n:open,all:kl.length})):tt('Pas encore abordé dans les tests'))}).join(''))}
-  if(c==='lecture')html+=compTable(LECT_MODES.map(([m,t,x])=>compRow(t(),lectStats(l||'fr-FR',m),x())).join('')); // PAR-55
-  if(QCM_CATS.includes(c)){html+=compTable(sThemes(c,l||undefined).map(t=>{if(t.num)return compRow(t.title,statOf(nKey(l)),tt("Les tests vont jusqu'à {n}",{n:numRange(cL(c,L,l),l)[1].toLocaleString(UI_LOC)}));const lv=sLevels(t.id,c),open=lv.filter(x=>x<=L).length;
-   return compRow(t.title,statOf(sKey(t.id,c)),pl(open,tt('{n} niveau sur {all} abordé',{n:open,all:lv.length}),tt('{n} niveaux sur {all} abordés',{n:open,all:lv.length})))}).join(''))}
-  html+=`<p class="sub2">${tt('Erreurs récentes')}</p>${errorsSection(c,only?20:8,l)}`;
-  if(only)html+=`<div class="row"><button class="btn" data-go="#suivi">${tt('Tout le suivi')}</button></div>`;
-  html+='</div></details>'}
- html+=`<p class="note" style="text-align:center">${tt('Réussite : part de bonnes réponses sur les 30 dernières réponses en test, à partir de 5 réponses. Tendance : les plus récentes comparées aux précédentes.')} ${tt("Les mots : à découvrir (pas encore de réponse), réussi une fois, réussi avec un exemple (après une démonstration de {g}), prêt pour la suite (80 % de réussite sur deux jours différents), à retravailler ensemble (moins de 70 %).",{g:GUIDE.name})}</p>`; // PAR-53
- view().innerHTML=html;view().querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
- view().querySelectorAll('[data-redo]').forEach(b=>b.onclick=()=>{const [c,l]=b.dataset.redo.split(':');scrollTo(0,0);trialIntro(c,l||'',true)});bilanWire();
- view().querySelectorAll('details.pcat').forEach(d=>d.addEventListener('toggle',()=>{const o=new Set(store.get('devoirs-local.suivi.open',[])||[]);d.open?o.add(d.dataset.cat):o.delete(d.dataset.cat);store.set('devoirs-local.suivi.open',[...o])}));
- view().querySelectorAll('[data-errl]').forEach(b=>b.onclick=()=>{store.set('devoirs-local.errlang',b.dataset.errl);view().querySelectorAll('[data-errl]').forEach(x=>x.setAttribute('aria-pressed',x===b));view().querySelectorAll('[data-errw]').forEach(w=>w.hidden=w.dataset.errw!==b.dataset.errl)})}
+/* ---------- the Espace parents, page by page ---------- */
+// PAR-74: « 6 h 14 », not « 374 min »
+function hmText(m){m=Math.round(m);const h=Math.floor(m/60);return (h?tt('{h} h {m}|durée',{h,m:String(m%60).padStart(2,'0')}):tt('{n} min',{n:m})).replace(/ /g,'\u00a0')}
+const parentCats=()=>Object.keys(CATS).filter(c=>isShown(c)&&!catSoon(c));
+const unitName=(c,l)=>esc(CATS[c].name)+(l&&catLangs(c).length>1?' '+LANGS[l].flag:'');
+// the seven last days, minutes per day, of the subjects shown or of one (in one language)
+function weekDays(only,lang){const T=lang?store.get(TKEY,[]):[],S=store.get(SLOG,[]).filter(x=>(only?isAct(x,only):parentCats().some(c=>isAct(x,c)))&&(!lang||sessLang(x,T)===lang)),out=[];
+ for(let k=6;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const id=dstr(d);out.push({id,min:S.filter(x=>x.d===id).reduce((a,x)=>a+x.sec,0)/60})}return out}
+// The child's theme redraws the subject, exercise and Test icons (a key, a shark…): fine next to their name, a riddle
+// without it. Here they keep one drawing, the one used without a theme.
+const plainIc=x=>{const n=EMOI[x];return n&&TI_N.includes(n)?`<svg viewBox="0 0 48 48" class="ico" aria-hidden="true" overflow="visible">${icoArt(n)||ICO[n]}</svg>`:x||''};
+// Same meanings on the child's side (JEU-118 to JEU-123): pencil = exercise, sword = Test, medal = victory, alarm clock = nap or time.
+// an icon, its number and its word
+const epStat=(ic,said)=>`<span class="epi"><span class="ic">${plainIc(ic)}</span>${said}</span>`;
+const epStats=l=>`<span class="epis">${l.filter(Boolean).join('')}</span>`;
+const firstStat=n=>n?epStat('🌱',startsText(n)):'';
+const testStat=n=>n?epStat('🗡️',pl(n,tt('{n} test',{n}),tt('{n} tests',{n}))):'';
+const exoStat=n=>n?epStat('✏️',pl(n,tt('{n} exercice',{n}),tt('{n} exercices',{n}))):'';
+const wonStat=n=>n?epStat('🏅',pl(n,tt('{n} monstre battu',{n}),tt('{n} monstres battus',{n}))):'';
+const timeStat=m=>epStat('⏱',hmText(m));
+function weekCard(only,lang){const D=weekDays(only,lang),max=Math.max(20,...D.map(x=>x.min)),from=D[0].id,
+  T=store.get(TKEY,[]).filter(x=>x.d>=from&&(only?isAct(x,only,lang):parentCats().some(c=>isAct(x,c)))),ns=starts(only,lang).filter(x=>x.p.d>=from).length;
+ return `<section class="epc epw"><div><p class="big"><span class="ic">⏱</span>${hmText(D.reduce((a,x)=>a+x.min,0))}</p><p class="lab">${tt('ces 7 derniers jours')}</p>${epStats([firstStat(ns),testStat(T.length),wonStat(T.filter(x=>x.win).length)])}</div>
+  <div class="epd">${D.map(x=>{const d=new Date(x.id+'T12:00');return `<span class="${x.id===today()?'now':''}" role="img" aria-label="${esc(d.toLocaleDateString(UI_LOC,{weekday:'long'}))} : ${hmText(x.min)}"><i><u style="height:${x.min?Math.max(8,Math.round(x.min/max*100)):0}%"></u></i>${d.toLocaleDateString(UI_LOC,{weekday:'narrow'})}</span>`}).join('')}</div></section>`}
+// how many monsters the open class has in a subject; the level shown never goes past the last one (« niveau 12 sur 23 »,
+// the same count as Mes diplômes: levels start at 0), and the bar is full only once that last monster is beaten
+function classSize(c,l){const t=stopTop(c,l||undefined);return t<Infinity?t+1:0}
+// the bar of a level (part: another share of the bar, for the skills): the current level in a bubble where the bar stops, the last one at the end; full = the cap (🎓)
+const levelSaid=(n,all)=>tt('Niveau {n} sur {all}',{n,all});
+function barHTML(n,all,on,done,part){const p=Math.round(Math.max(0,Math.min(1,done?1:part!=null?part:all?n/(all+1):0))*100),said=done?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):on?levelSaid(n,all):tt('Pas commencé');
+ return `<span class="epb${on||done?'':' off'}" role="img" aria-label="${said}" title="${said}"><i style="width:${p}%"></i>${done?'':on?`<b style="left:${p}%">${n}</b>`:''}</span><span class="epn" aria-hidden="true">${done?'<span class="ic">🎓</span>':all}</span>`}
+function started(c,l){return level(c,l||undefined)>0||!!store.get(placeKey(c,l),null)||!!lastTest(c,l)}
+// what waits: a sleeping monster or an unfinished fight, with its picture
+function waitCard(){const row=(L,x,said,end,at)=>`<div class="epx"${at||''}><span class="epm">${monsterSVG(L,x.cat,x.lang)}</span><span><b>${unitName(x.cat,x.lang)}</b><small>${said}</small></span>${end}</div>`,
+  W=[...cdAll().map(x=>{const n=x.c.ex.filter(e=>!e.ok).length;
+   return row(x.c.L,x,`<span class="ic">😴</span> ${pl(n,tt('Dort, encore {n} exercice',{n}),tt('Dort, encore {n} exercices',{n}))}`,`<button class="btn" data-wake="${esc(cdKey(x.cat,x.lang))}">⏰ ${tt('Réveiller')}</button>`)}),
+  ...runAll().map(x=>row(level(x.cat,x.lang||undefined),x,`<span class="ic">🗡️</span> ${tt('Combat à finir')}`,`<span class="epn">${tt('question {i} sur {n}',{i:x.r.i,n:x.r.qs.length})}</span>`,` data-run="${x.cat}"`))];
+ return W.length?`<section class="epc"><h2>${tt('En attente')}</h2><div class="epl">${W.join('')}</div></section>`:''}
+function weekTab(){const b=bilan3(),f=firstRecap();
+ return weekCard()+(b||f?`<section class="epc">${b}${f}</section>`:`<section class="epc"><p class="epnone">${tt('Pas encore joué cette semaine.')}</p></section>`)+waitCard()}
+function subjectsTab(){return `<section class="epc"><h2>🎓 ${tt('Niveaux du {classe}',{classe:CLASS_NAME(gradeNow())})}</h2><div class="epl">${parentCats().flatMap(c=>catLangs(c).map(l=>{
+  const n=classSize(c,l),L=level(c,l||undefined),on=started(c,l);
+  return `<button class="eps${on?'':' epoff'}" data-go="#suivi/${c}${l?'/'+l:''}"><span class="ic">${CATS[c].icon}</span><b>${unitName(c,l)}</b>${barHTML(L,n-1,on,on&&n&&L>=n)}<span class="chev" aria-hidden="true">›</span></button>`})).join('')}</div></section>`}
+function settingsTab(){const nav=(ic,t,h)=>`<button class="epr" data-go="${h}"><span class="ic">${ic}</span><b>${t}</b><span class="chev" aria-hidden="true">›</span></button>`,
+  sw=(ic,t,id,on)=>`<label class="epr"><span class="ic">${ic}</span><b>${t}</b><input type="checkbox" class="pswitch" id="${id}"${on?' checked':''}></label>`;
+ return `${SBX?'':`<section class="epc"><h2>${tt("L'enfant")}</h2><div class="epl">${nav('👨‍👩‍👧',tt('Les enfants'),'#enfants')}${classSetting()}${nav('📚',tt('Choix des matières'),'#matieres')}${nav(UI_LANGS[UIL].flag,tt('Choix de la langue'),'#langue')}</div></section>`}
+  <section class="epc"><h2>${tt('Le jeu')}</h2><div class="epl">${sw('⭐',tt('Défis du jour'),'defisw',misOn())}${sw('⏱',tt("Afficher le temps passé aujourd'hui"),'chronosw',chronoOn())}${seanceSetting()}
+   <label class="epr"><span class="ic">🔊</span><b>${tt('Vitesse des voix')}</b><input type="range" id="vspd" min="0.7" max="1.3" step="0.1" value="${VSPD()}"></label></div></section>
+  ${SBX?'':`<section class="epc"><div class="epl">${nav('💾',tt('Restauration des sauvegardes'),'#sauvegardes')}${window.mmCompte?nav('🔑',tt('Compte'),'#compte'):''}</div></section>`}`}
+function espaceScreen(tab){header(tt('Espace parents'),'#');const T={'':[tt('Semaine'),weekTab,'📅'],matieres:[tt('Matières'),subjectsTab,'📚'],reglages:[tt('Réglages'),settingsTab,'🔧']};if(!T[tab])tab='';
+ view().innerHTML=`<div class="ep adult"><nav class="ept">${Object.keys(T).map(k=>`<button data-tab="${k}" aria-current="${k===tab?'page':'false'}"><span class="ic">${T[k][2]}</span>${T[k][0]}</button>`).join('')}</nav>${T[tab][1]()}</div>`;
+ const v=view(),on=(id,f)=>{const x=$(id);if(x)x.onchange=()=>f(x)};
+ // the tabs replace each other: the arrow always goes back home, not through every tab seen
+ v.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{sfx('pop');location.replace('#espace'+(b.dataset.tab?'/'+b.dataset.tab:''))});
+ v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+ v.querySelectorAll('[data-wake]').forEach(b=>b.onclick=()=>{store.set(b.dataset.wake,null);route()});
+ on('chronosw',x=>{store.set(CHRONO_K,x.checked);chronoDraw()}); // PAR-17
+ on('defisw',x=>store.set('devoirs.missionoff',!x.checked)); // JEU-54
+ on('vspd',x=>{store.set(VSPD_K,Math.round(+x.value*10)/10);speak(tt('Bonjour ! Voici la vitesse de la voix.'),UI_VOICE,.9)}); // SON-07
+ seanceWire();classWire();bilanWire()} // PAR-05, CON-74, PAR-45
+// the skills of a subject: [title, answers, levels met, levels of the class, icon]; those of the next classes stay hidden
+function skills(c,l){const L=started(c,l)?level(c,l||undefined):-1,top=classSize(c,l)-1,met=ls=>{const a=[...new Set(ls)].filter(i=>i<=top);return[a.filter(i=>i<=L).length,a.length]};
+ if(c==='maths')return MCOMP.map(k=>{const ty=k.types.filter(t=>exList().some(e=>e.type===t)&&firstLevel(t)<=top),n=ty.map(t=>met(MSTEPS[t].map(x=>x[0])));return[k.t,mergeStats(ty.map(mKey)),n.reduce((a,x)=>a+x[0],0),n.reduce((a,x)=>a+x[1],0),k.ic]}).filter(r=>r[3]);
+ if(c==='geo')return[...new Set(geoAll().map(x=>x.kind))].filter(k=>!isBonusKind(k)).map(k=>[GKIND[k][0],statOf(gKey(k)),...met(kindLevels(k)),GKIND[k][1]]).filter(r=>r[3]);
+ if(c==='lecture')return LECT_MODES.map(([m,t,ic])=>[t(),lectStats(l||'fr-FR',m),0,0,ic]); // PAR-55: no level per skill in Lecture
+ return sThemes(c,l||undefined).map(t=>t.num?[t.title,statOf(nKey(l)),Math.max(0,Math.min(L,top)),top,'💯']:[t.title,statOf(sKey(t.id,c)),...met(sLevels(t.id,c)),t.icon]).filter(r=>r[3])}
+// the state of a skill (etatOf): an icon and a short word, the whole wording in its title
+const ETATS={new:['',tt('À découvrir')],ex:['💡',tt('Avec aide')],work:['🔁',tt('À revoir')],once:['✏️',tt('En cours')],ready:['✅',tt('Acquis')]};
+const etatHTML=(k,w)=>`<span class="etat e-${k}" title="${w}">${ETATS[k][0]?`<span class="ic">${ETATS[k][0]}</span>`:''}${ETATS[k][1]}</span>`;
+function skillRow([title,s,n,all,ic]){return `<div class="epk${all?'':' nolv'}${n||s.t?'':' epoff'}"><span class="ic">${plainIc(ic)}</span><b>${esc(title)}</b>${all?barHTML(n,all,n>0,false,n/all):''}${etatHTML(...etatOf(s))}</div>`}
+const ERR_FEW=5,ERR_MORE=20;
+function errorsCard(c,l){const E=store.get(ELOG,[]).filter(x=>isAct(x,c,l)).slice(-ERR_MORE).reverse();if(!E.length)return '';
+ return `<section class="epc"><h2>🔎 ${tt('Dernières erreurs')}</h2><div class="epl">${E.map((x,i)=>`<div class="epe"${i<ERR_FEW?'':' hidden'}><span>${esc(x.q)}</span><span class="bad">✗ ${esc(x.you)}</span><span class="good">✓ ${esc(x.good)}</span></div>`).join('')}</div>${E.length>ERR_FEW?`<button class="eplink" id="errmore">${tt('Voir plus')}</button>`:''}</section>`}
+function progress(c,l){if(!CATS[c]||!isShown(c)||catSoon(c)){location.replace('#espace/matieres');return}
+ l=langCat(c)?(catLangs(c).includes(l)?l:catLangs(c)[0]):'';header(CATS[c].name+(l&&catLangs(c).length>1?' '+LANGS[l].flag:''),'#espace/matieres');
+ const L=level(c,l||undefined),n=classSize(c,l),t=lastTest(c,l),K=skills(c,l).sort((a,b)=>(b[2]>0)-(a[2]>0));
+ const on=started(c,l),done=n&&L>=n;
+ view().innerHTML=`<div class="ep adult"><section class="epc eph"><span class="ic">${CATS[c].icon}</span><p class="big">${done?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):on?levelSaid(L,n-1):tt('Pas commencé')}</p>${barHTML(L,n-1,on,done)}${startLevel(c,L,l)?epStat('🌱',tt('niveau de départ, à confirmer')):t?epStat('🗡️',tt('Dernier test : {ok}/{n}, {when}',{ok:t.ok,n:t.n,when:esc(whenText(t.d))})):''}</section>
+  ${K.length?`<section class="epc"><h2>${tt('Compétences')}</h2><div class="epl">${K.map(skillRow).join('')}</div></section>`:''}
+  ${started(c,l)?weekCard(c,l):''}${errorsCard(c,l)}
+  ${/* PAR-40: a level too high or too low: the first fight again, no present taken back or given twice */store.get(placeKey(c,l),null)?`<button class="btn epredo" id="redo" title="${tt('Trop dur ou trop facile ? Refaire son premier combat')}">🔁 ${tt('Refaire son premier combat')}</button>`:''}</div>`;
+ const m=$('errmore'),r=$('redo');if(m)m.onclick=()=>{view().querySelectorAll('.epe[hidden]').forEach(x=>{x.hidden=false});m.remove()};
+ if(r)r.onclick=()=>{scrollTo(0,0);trialIntro(c,l||'',true)}}
 
 // 4.42: like maths, a kind of question shows once the Tests have opened it.
 function geoThemes(){const L=level('geo');return exercisePage('geo',[...new Set(geoAll().map(l=>l.kind))].filter(k=>kindLevels(k)[0]<=L).map(k=>({id:k,icon:GKIND[k][1],title:GKIND[k][0]+(isBonusKind(k)?' '+tt('(bonus)'):''),j:gStep(k),n:exLast('geo',k)+1,m:exMastered('geo',k,exLast('geo',k)),v:exOwn('geo',k),nw:L>0&&kindLevels(k)[0]===L})).concat(voyOpen()?[{id:'voyage',icon:'🌍',title:tt('Le voyage autour du monde'),sub:tt('Pour le plaisir, sans note')}]:[]),'#geo/exercice/')} // CON-99: the trip, last
@@ -7101,7 +7123,7 @@ function sendHomework(){header(tt('Envoyer des devoirs'),'#');
    why. After 3 refusals in a row it waits a minute, so that trying years one after the other leads nowhere. The year is
    never kept. Answered once, it stays open 15 minutes in this tab (sessionStorage, never synced). Never read aloud. */
 const PGATE_K='mm.pgate',PGATE_T=15*60e3;let pgateBad=0,pgateWait=0;
-const PARENT_PAGES=['suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','admin','enfants','compte'];
+const PARENT_PAGES=['espace','suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','admin','enfants','compte'];
 function pgateOk(){try{return Date.now()-(+sessionStorage.getItem(PGATE_K)||0)<PGATE_T}catch(e){return false}}
 function pgateAsk(then,cancel){
  if(pgateOk())return then();
@@ -7124,50 +7146,26 @@ function pgateAsk(then,cancel){
   box.querySelector('.pgmsg').textContent=Date.now()<pgateWait?tt('Trop d\'essais. Réessaie dans une minute.'):tt('Cette page est réservée aux adultes.')};
  box.querySelector('input').focus()}
 // PAR-48 (Glums 23/12): « Rendre l'appareil à l'enfant » closes the gate at once, without waiting for the 15 minutes, and
-// goes back to the home page. A button first in the Espace parents, and in the title line of the parents' pages.
-function pgateClose(){try{sessionStorage.removeItem(PGATE_K)}catch(e){}pgateBad=0;store.set(SUIVI_K(),false)}
-function handBack(){pgateClose();hush();sfx('pop');const d=$('suivihome');if(d){d.open=false;d.hidden=true}HOMEKEEP={};
+// goes back to the home page. A button in the title line of the parents' pages.
+function pgateClose(){try{sessionStorage.removeItem(PGATE_K)}catch(e){}pgateBad=0}
+function handBack(){pgateClose();hush();sfx('pop');HOMEKEEP={};
  if(location.hash&&location.hash!=='#')go('#');else home();scrollTo(0,0)}
 function handBtn(){const a=location.hash.slice(1).split('/')[0],pb=$('parbtn');if(!pb||!PARENT_PAGES.includes(a)||!pgateOk())return;
  pb.hidden=false;pb.classList.add('hand');pb.innerHTML=`👋<span>${tt("Rendre à l'enfant")}</span>`;icoify(pb);pb.setAttribute('aria-label',tt("Rendre l'appareil à l'enfant"));pb.onclick=handBack}
-// the Espace parents on the home page: its button, on the title's line (backlog JEU-23), opens it under the game after
-// the gate and goes down to it; closed, it takes no room at all. The state is wired by home().
-function parentsOpen(){pgateAsk(()=>{const d=$('suivihome');if(!d)return;d.hidden=false;d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})})}
+// the Parents button on the title's line of the home page (JEU-23)
+function parentsOpen(){pgateAsk(()=>go('#espace'))}
 // PAR-19: the gear of the shared footer (sync: Disconnect, change the key) goes through the same gate, by the optional
 // slot window.APP_ADULT_GATE of app-common (updates.js, sync.js), empty in the other apps. Sync now needs no gate.
 window.APP_ADULT_GATE=go=>pgateAsk(go,()=>{});
-/* ---------- résumé de la semaine (backlog PAR-03, 2026-12-21) ---------- */
-/* Under the 3 numbers of « Ces 7 derniers jours »: what was learned (monsters beaten, level before and after, the
-   themes those levels opened), the most practised themes, and the one point to work on: the theme with the lowest
-   success rate this week among those with at least 8 answers this week, if it is under 70 %. Everything comes from the
-   per-day counts already kept for each theme (statOf(key).hist), Tests and exercises together. Lecture has no theme
-   counts: it only shows in « Appris cette semaine ». Function declarations only: the home page draws before this file runs. */
+/* ---------- the themes of each subject ---------- */
+// The themes of the subjects and where each keeps its answers per day (statOf(key).hist), Tests and exercises together.
 function digThemes(cats){const out=[];
- if(cats.includes('maths')){const seen=new Set();exList().forEach(e=>{if(seen.has(e.type))return;seen.add(e.type);out.push({c:'maths',id:e.type,title:e.title,key:mKey(e.type),first:firstLevel(e.type)})})}
- if(cats.includes('geo'))[...new Set(geoAll().map(x=>x.kind))].forEach(k=>out.push({c:'geo',id:k,title:GKIND[k]?GKIND[k][0]:k,key:gKey(k),first:Math.min(...kindLevels(k))}));
- if(cats.includes('science'))sThemes().forEach(t=>out.push({c:'science',id:t.id,title:t.title,key:sKey(t.id),first:(sLevels(t.id)[0]??0)}));
- if(cats.includes('orthographe'))catLangs('orthographe').forEach(l=>sThemes('orthographe',l).forEach(t=>out.push({c:'orthographe',id:t.id,lang:l,title:t.num?tt('Nombres en lettres')+' '+LANGS[l].flag:t.title,key:t.num?nKey(l):sKey(t.id,'orthographe'),first:t.num?null:(sLevels(t.id,'orthographe')[0]??0)})));
+ if(cats.includes('maths')){const seen=new Set();exList().forEach(e=>{if(seen.has(e.type))return;seen.add(e.type);out.push({c:'maths',ic:(MCOMP.find(k=>k.types.includes(e.type))||{}).ic,id:e.type,title:e.title,key:mKey(e.type),first:firstLevel(e.type)})})}
+ if(cats.includes('geo'))[...new Set(geoAll().map(x=>x.kind))].forEach(k=>out.push({c:'geo',ic:GKIND[k]&&GKIND[k][1],id:k,title:GKIND[k]?GKIND[k][0]:k,key:gKey(k),first:Math.min(...kindLevels(k))}));
+ if(cats.includes('science'))sThemes().forEach(t=>out.push({c:'science',ic:t.icon,id:t.id,title:t.title,key:sKey(t.id),first:(sLevels(t.id)[0]??0)}));
+ if(cats.includes('orthographe'))catLangs('orthographe').forEach(l=>sThemes('orthographe',l).forEach(t=>out.push({c:'orthographe',ic:t.num?'💯':t.icon,id:t.id,lang:l,title:t.num?tt('Nombres en lettres')+' '+LANGS[l].flag:t.title,key:t.num?nKey(l):sKey(t.id,'orthographe'),first:t.num?null:(sLevels(t.id,'orthographe')[0]??0)})));
  return out}
-function weekDigest(cats,from,T){
- const unit=(c,l)=>`${CATS[c].icon} ${esc(CATS[c].name)}${l?' '+LANGS[l].flag:''}`;
- // learned: per subject (per language for the dictation and Lecture), monsters beaten this week and what they opened
- const th=digThemes(cats),learned=[];
- cats.forEach(c=>catLangs(c).forEach(l=>{const w=T.filter(x=>x.win&&isAct(x,c,l)&&!(x.a==='dictee'&&l==='fr-FR')).length;if(!w)return;
-  const L=level(c,l),L0=Math.max(0,L-w),nw=th.filter(t=>t.c===c&&(!t.lang||t.lang===l)&&t.first!=null&&t.first>L0&&t.first<=L).map(t=>esc(t.title));
-  learned.push(`<li>${unit(c,l)} : ${pl(w,tt('{n} monstre battu',{n:w}),tt('{n} monstres battus',{n:w}))}, ${tt('niveau {a} → {b}',{a:L0,b:L})}${nw.length?`<br><small>${tt('Nouveau : {list}',{list:nw.slice(0,4).join(', ')+(nw.length>4?', '+tt('et {n} autres',{n:nw.length-4}):'')})}</small>`:''}</li>`)}));
- // practised: answers and success per theme this week
- const wk=th.map(t=>{const h=statOf(t.key).hist.filter(x=>x.id>=from);return {...t,n:h.reduce((a,x)=>a+x.t,0),ok:h.reduce((a,x)=>a+x.ok,0)}}).filter(t=>t.n>0);
- const line=t=>`${CATS[t.c].icon} ${esc(t.title)} : ${pl(t.n,tt('{n} réponse',{n:t.n}),tt('{n} réponses',{n:t.n}))}${t.n<RATE_MIN?'':', '+pct(t.ok/t.n).replace(' ','\u00a0')}`;
- const most=[...wk].sort((a,b)=>b.n-a.n).slice(0,3);
- const enough=wk.filter(t=>t.n>=8),low=enough.filter(t=>t.ok/t.n<.7).sort((a,b)=>a.ok/a.n-b.ok/b.n||b.n-a.n)[0];
- const work=low?`<p>${line(low)}</p><button class="btn" data-go="#suivi/${low.c}${low.lang?'/'+low.lang:''}">📊 ${tt('Voir le suivi')}</button>`
-  :`<p>${enough.length?tt('Rien à signaler : tout ce qui a été travaillé cette semaine dépasse 70 % de réussite.'):tt('Pas encore assez de réponses cette semaine pour le dire.')}</p>`;
- return `<div class="pdig">
-  <div><p class="psub">🎓 ${tt('Appris cette semaine')}</p>${learned.length?`<ul>${learned.join('')}</ul>`:`<p>${tt('Pas de monstre battu cette semaine.')}</p>`}</div>
-  <div><p class="psub">🏋️ ${tt('Le plus travaillé')}</p>${most.length?`<ul>${most.map(t=>`<li>${line(t)}</li>`).join('')}</ul>`:`<p>${tt('Rien cette semaine.')}</p>`}</div>
-  <div class="pdw${low?' low':''}"><p class="psub">🚩 ${tt('Point à travailler')}</p>${work}</div></div>`}
-
-/* ---------- PAR-45: the account in three sentences ---------- */
+/* ---------- PAR-45: the account of the last day played (three rows of icons since PAR-73) ---------- */
 /* Glums (23/12, from the ChatGPT report): what a parent comes for, before any table: what the child did (the last day
    played), what is mastered, and one thing to do together this evening, away from the screen, with a button that opens
    the exercise (the gate closes: the device goes to the child, PAR-48). Everything comes from what is already kept.
@@ -7184,14 +7182,10 @@ const HELP_AS={prev:'next',encadrer:'compare',soustrou:'sub',droite:'sub',trou:'
 function bilan3(){const d0=new Date();d0.setDate(d0.getDate()-6);const from=dstr(d0),cats=Object.keys(CATS).filter(isShown),mine=x=>x.d>=from&&cats.some(c=>isAct(x,c));
  const S=store.get(SLOG,[]).filter(mine),day=S.reduce((m,x)=>x.d>m?x.d:m,'');if(!day)return '';
  const D=S.filter(x=>x.d===day),T=store.get(TKEY,[]).filter(x=>x.d===day&&mine(x)),ns=starts().filter(x=>x.p.d===day).length,won=T.filter(x=>x.win).length,ex=D.filter(x=>x.m!=='test').length,min=Math.max(1,Math.round(D.reduce((a,x)=>a+x.sec,0)/60));
- const parts=[ns?startsText(ns):'',T.length?pl(T.length,tt('{n} test',{n:T.length}),tt('{n} tests',{n:T.length})):'',ex?pl(ex,tt('{n} exercice',{n:ex}),tt('{n} exercices',{n:ex})):'',won?pl(won,tt('{n} monstre battu',{n:won}),tt('{n} monstres battus',{n:won})):''].filter(Boolean).join(', ');
- const did=tt('{when}, {min} min : {parts}.',{when:esc(whenText(day)),min,parts});
  // mastered and to work on: the themes, and Lecture as a whole (it keeps no count per theme)
  const W=digThemes(cats).map(t=>{const h=statOf(t.key).hist.filter(x=>x.id>=from);return {...t,n:h.reduce((a,x)=>a+x.t,0),ok:h.reduce((a,x)=>a+x.ok,0)}});
- if(cats.includes('lecture'))catLangs('lecture').forEach(l=>{const s=S.filter(x=>isAct(x,'lecture',l));W.push({c:'lecture',lang:l,title:CATS.lecture.name+(catLangs('lecture').length>1?' '+LANGS[l].flag:''),n:s.reduce((a,x)=>a+(x.n||0),0),ok:s.reduce((a,x)=>a+(x.ok||0),0),h:s.reduce((a,x)=>a+(x.h||0),0)})});
+ if(cats.includes('lecture'))catLangs('lecture').forEach(l=>{const s=S.filter(x=>isAct(x,'lecture',l));W.push({c:'lecture',ic:CATS.lecture.icon,lang:l,title:CATS.lecture.name+(catLangs('lecture').length>1?' '+LANGS[l].flag:''),n:s.reduce((a,x)=>a+(x.n||0),0),ok:s.reduce((a,x)=>a+(x.ok||0),0),h:s.reduce((a,x)=>a+(x.h||0),0)})});
  const good=W.filter(t=>t.n>=RATE_MIN&&t.ok/t.n>=.8).sort((a,b)=>b.ok/b.n-a.ok/a.n||b.n-a.n).slice(0,3),low=W.filter(t=>t.n>=4&&t.ok/t.n<.7).sort((a,b)=>a.ok/a.n-b.ok/b.n||b.n-a.n)[0];
- // PAR-54: found alone and found with help are told apart (ok counts only the answers found alone)
- const knows=good.length?good.map(t=>t.h?tt("{title} ({ok} sur {n} sans aide, {h} avec l'aide de {g})",{title:esc(t.title),ok:t.ok,n:t.n,h:t.h,g:GUIDE.name}):tt('{title} ({ok} sur {n})',{title:esc(t.title),ok:t.ok,n:t.n})).join(', ')+'.':tt('encore trop peu de réponses pour le dire.');
  // the last mistake of that theme's subject (or of all), for the subjects without a ready-made idea
  const E=store.get(ELOG,[]).filter(x=>mine(x)&&x.good&&(!low||isAct(x,low.c,low.lang))),last=E.filter(x=>low&&low.c!=='lecture'&&x.th===low.title).pop()||E[E.length-1],c=low?low.c:last?Object.keys(CATS).find(k=>isAct(last,k)):'';
  const g=last?String(last.good).trim():'',word=g&&g.length<=24&&!/\d/.test(g);
@@ -7206,15 +7200,14 @@ function bilan3(){const d0=new Date();d0.setDate(d0.getDate()-6);const from=dstr
  const lw=low?E.filter(x=>low.c==='lecture'||x.th===low.title).pop():null,src=lw||(!low?last:null);
  const why=[low?tt('« {title} » : {r} ces 7 derniers jours.',{title:esc(low.title),r:pl(low.ok,tt('{ok} bonne réponse sur {n}',{ok:low.ok,n:low.n}),tt('{ok} bonnes réponses sur {n}',{ok:low.ok,n:low.n}))}):last?tt("C'est sa dernière erreur de la semaine."):'',
   src&&!(onLast&&src===last)?tt('Question ratée : « {q} » Sa réponse : {you}. La bonne réponse : {good}.',{q:esc(String(src.q||'').trim()),you:esc(src.you==null?'':src.you),good:esc(src.good)}):''].filter(Boolean).join(' ');
- const whyHtml=why?`<details class="pwhy"><summary>${tt('Pourquoi cet exercice ?')}</summary><p>${why}</p></details>`:'';
- const line=(ic,h,t)=>`<li><span class="bic">${ic}</span><span><b>${h}</b> ${t}</span></li>`;
- return `<section class="pbilan"><ul>${line('📅',tt("Ce qui a été fait :"),did)}${line('🏆',tt('Ce qui est compris :'),knows)}${line('🌙',tt('Ce soir, ensemble :'),tip+whyHtml)}</ul>${href?`<button class="btn" data-bilan="${href}">▶ ${tt("Faire l'exercice « {title} »",{title:esc(low.title)})}</button>`:''}</section>`.replace(/« /g,'«\u00a0').replace(/ (»|\?|:|min\b)/g,'\u00a0$1')}
+ const chip=t=>`<span class="epth"><span class="ic">${plainIc(t.ic||CATS[t.c].icon)}</span>${esc(t.title)}</span>`,row=(ic,h,t,cls)=>`<div class="epa${cls||''}"><span class="ic">${ic}</span><div><b>${h}</b>${t}</div></div>`,doIt=low?tt("Faire l'exercice « {title} »",{title:esc(low.title)}):'';
+ return `<div class="epl pbilan">${row('📅',esc(cap(whenText(day))),epStats([timeStat(min),firstStat(ns),exoStat(ex),testStat(T.length),wonStat(won)]))}${good.length?row('✅',tt('Compris'),`<span class="epis">${good.map(chip).join('')}</span>`):''}${row('🌙',tt('Ce soir, ensemble'),`<p>${cap(tip)}</p>${why?`<details class="pwhy"><summary>❓ ${tt('Pourquoi ?')}</summary><p>${why}</p></details>`:''}${href?`<button class="btn" data-bilan="${href}">▶ ${doIt}</button>`:''}`,' epeve')}</div>`.replace(/« /g,'«\u00a0').replace(/ (»|\?|:|min\b)/g,'\u00a0$1')}
 function bilanWire(){view().querySelectorAll('[data-bilan]').forEach(b=>b.onclick=()=>{const h=b.dataset.bilan;pgateClose();hush();go(h)})}
-// CON-74: « Sa classe », the parents open the next class here (the questions then go on into it)
-function classSetting(){const g=gradeNow(),G=[['CP',tt('CP')],['CE1',tt('CE1')],['CE2',tt('CE2')]];
- return `<label class="pspeed pclass"><span>🎒 ${tt('Sa classe')}<small>${tt("Les questions s'arrêtent à la fin de cette classe : les monstres suivants font réviser, avec leurs cadeaux. Choisissez la classe suivante quand elle y passe.")}</small></span>
- <select id="classsel">${G.map(([v,l])=>`<option value="${v}"${v===g?' selected':''}>${l}</option>`).join('')}</select></label>`}
-function classWire(){const s=$('classsel');if(s)s.onchange=()=>{store.set('devoirs.grade',s.value);track('classe_choisie',{g:s.value});home()}}
+// CON-74: « Sa classe », the parents open the next class here (the questions then go on into it). Hidden while a single
+// class is open (CLASSES, PAR-79): it comes back by itself with the next one.
+function classSetting(){if(CLASSES.length<2)return '';const g=gradeNow();
+ return `<label class="epr"><span class="ic">🎒</span><b>${tt('Sa classe')}</b><select id="classsel">${CLASSES.map(v=>`<option value="${v}"${v===g?' selected':''}>${CLASS_NAME(v)}</option>`).join('')}</select></label>`}
+function classWire(){const s=$('classsel');if(s)s.onchange=()=>{store.set('devoirs.grade',s.value);track('classe_choisie',{g:s.value});route()}}
 /* ---------- first launch (FTUE), Glums 2026-12-20 ---------- */
 /* Only for a brand-new profile (ftueNeeded()): never for Chloé. Parent first (the child's first name, class and
    dictation languages), then the guide mascot introduces itself to the child, who makes a character in a few taps;
@@ -7320,12 +7313,12 @@ function ftueParent(el){
  // school year (devoirs.period: debut | milieu | fin, it moves the start of the trial fights within the class). The
  // subjects are all on (no devoirs.subjects), dictation and reading in the language of the app; both change in the
  // Espace parents (« Choix des matières »).
- function form(){let grade=store.get('devoirs.grade','')||'CP',period=store.get('devoirs.period','')||'debut';
+ function form(){let grade=gradeNow(),period=store.get('devoirs.period','')||'debut';
   const PER=[['debut',tt("Début d'année")],['milieu',tt("Milieu d'année")],['fin',tt("Fin d'année")]];
   const draw=()=>{el.innerHTML=`<div class="fcard fparent adult"><h2>${tt('Pour les parents')}</h2>
    <label class="sect" for="fchild">${tt("Le prénom de l'enfant")} <small>${tt('(facultatif)')}</small></label>
    <input id="fchild" class="finput" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" value="${esc(store.get('devoirs.child','')||'')}" placeholder="${tt('Prénom')}">
-   <p class="sect">${tt('Sa classe')}</p><div class="chips">${GRADES.map(([v,l])=>`<button class="chip" data-g="${v}" aria-pressed="${grade===v}">${l}</button>`).join('')}</div>
+   ${CLASSES.length<2?'':`<p class="sect">${tt('Sa classe')}</p><div class="chips">${GRADES.filter(x=>CLASSES.includes(x[0])).map(([v,l])=>`<button class="chip" data-g="${v}" aria-pressed="${grade===v}">${l}</button>`).join('')}</div>`}
    <p class="sect">${tt("Le moment de l'année")}</p><div class="chips">${PER.map(([v,l])=>`<button class="chip" data-p="${v}" aria-pressed="${period===v}">${l}</button>`).join('')}</div>
    <p class="fnote">${tt("Cela règle seulement les premières questions. Ensuite, un petit combat dans chaque matière trouve son vrai niveau, et le jeu s'ajuste à ses réponses.")}</p>
    <p class="fnote">${tt("Toutes les matières sont ouvertes. Tout se change plus tard dans l'Espace parents.")}</p>
@@ -7349,19 +7342,21 @@ function ftueChild(el,met){const n=childName();if(met)return make(); // PAR-22: 
  function make(){let a=avatar();
   const row=(k,title,sw)=>`<p class="sect">${title}</p><div class="chips">${AV_OPT[k].map(([v,l])=>`<button class="chip${sw?' sw':''}" data-k="${k}" data-v="${v}" aria-pressed="${a[k]===v}" ${sw?`style="--c:${v}" aria-label="${l||tt('couleur')}"`:''}>${sw?'':esc(l)}</button>`).join('')}</div>`;
   const say=G_SAY.make;let drawn=0;
-  const draw=()=>{el.innerHTML=`<div class="fcard fmake${drawn++?' fnow':''}">${guideHTML(say,'point')}
+  const draw=()=>{el.innerHTML=`<div class="fcard fmake${drawn++?' fnow':''}"><div class="fmtop">${guideHTML(say,'point')}
    <div class="fme mascot m-idle">${avatarSVG('',0,a,{noPet:true})}</div>
-   <div class="nameline"><input id="fname" maxlength="24" value="${esc(store.get('devoirs.ftuename',null)??n)}" placeholder="${tt('Son nom')}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="${tt('Le nom de ton personnage')}"><small>${tt('Le nom de ton personnage')}</small></div>
-   ${row('genre',tt('Je suis'))}${row('hair',tt('Ma coiffure'))}${row('hairColor',tt('Mes cheveux'),1)}${row('skin',tt('Ma peau'),1)}${row('outfit',tt('Ma tenue'),1)}
+   <div class="nameline"><input id="fname" maxlength="24" value="${esc(store.get('devoirs.ftuename',null)??n)}" placeholder="${tt('Son nom')}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="${tt('Le nom de ton personnage')}"><small>${tt('Le nom de ton personnage')}</small></div></div>
+   <div class="fmrows">
+   ${row('genre',tt('Je suis'))}${row('hair',tt('Ma coiffure'))}${row('hairColor',tt('Mes cheveux'),1)}${row('skin',tt('Ma peau'),1)}${row('outfit',tt('Ma tenue'),1)}</div>
    <div class="frow fdonerow"><button class="btn big" id="frand">${tt('Au hasard')}</button><button class="btn ok big" id="fdone">${tt("C'est moi !")}</button></div></div>`;
    guideWire(el);
    $('fname').addEventListener('input',()=>store.set('devoirs.ftuename',$('fname').value));$('fname').addEventListener('keydown',e=>{if(e.key==='Enter')$('fname').blur()});
-   el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{avPick(a,b.dataset.k,b.dataset.v);sfx('pop');const y=el.scrollTop;draw();el.scrollTop=y;mascot('happy')});
+   el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{avPick(a,b.dataset.k,b.dataset.v);sfx('pop');redraw();mascot('happy')});
    // PAR-24: « Au hasard » draws a whole character at once (boy or girl kept, the rest free)
    $('frand').onclick=()=>{const r=k=>{const o=AV_OPT[k];return o[Math.floor(Math.random()*o.length)][0]};
-    ['hair','hairColor','skin','outfit'].forEach(k=>avPick(a,k,r(k)));avPick(a,'genre',a.genre);sfx('pop');const y=el.scrollTop;draw();el.scrollTop=y;mascot('happy')};
+    ['hair','hairColor','skin','outfit'].forEach(k=>avPick(a,k,r(k)));avPick(a,'genre',a.genre);sfx('pop');redraw();mascot('happy')};
    $('fdone').onclick=()=>{const nm=($('fname').value||'').trim().slice(0,24);store.set('devoirs.avatar',a);if(nm)store.set('devoirs.name',nm);
     LS.removeItem('devoirs.ftuename');LS.removeItem('devoirs.ftuestep');ftueDone();misGateStart();track('ftue_etape',{etape:'fini'});sfx('fanfare');companionCat=undefined;made()}};
+  const redraw=()=>{const y=el.querySelector('.fmrows').scrollTop;draw();el.querySelector('.fmrows').scrollTop=y}; // PAR-81: only the choices scroll
   // PAR-24: a short party for the new character (confetti, a jump), then the subjects
   const made=()=>{const who=heroName()||n;
    el.innerHTML=`<div class="fcard fmade"><div class="fme mascot m-happy">${avatarSVG('',0,a,{noPet:true})}</div>${who?`<p class="fmadename">${esc(who)}</p>`:''}
@@ -7463,7 +7458,7 @@ const GUIDE_NEWS={pet:tt("Ton premier familier ! Il te suit partout. Touche-le p
  fx:tt('Ton premier effet de combat ! Il part sur le monstre à chaque bonne réponse. Tu le choisis avant chaque combat.')};
 function guideNovelty(kind){const f=store.get(FTUE_KEY,null);if(!f||!f.place||!GUIDE_NEWS[kind]||battle)return;if(kind==='pet'&&ftuePicking())return; // PAR-63: said on homePick, beside the familiar
 const seen=store.get('devoirs.guide',null)||[];if(seen.includes(kind))return;
- store.set('devoirs.guide',[...seen,kind]);guideTip(GUIDE_NEWS[kind],null,'cheer')}
+ store.set('devoirs.guide',[...seen,kind]);guideTip(GUIDE_NEWS[kind],null,'cheer');if(view().querySelector('.party.end,.vic'))firstTipRoom('#again,#tfight,#done')} // JEU-115: at the end of a fight the buttons stay above the tip
 
 /* ---------- trial fight (placement), first visit of each subject, for a profile made by the first launch ---------- */
 /* Glums' choices (2026-12-20): about 2 minutes, presented by the mascot, it cannot be lost. Its questions climb from a
@@ -7482,7 +7477,7 @@ function placeTop(cat,lang,redo){const e=classTop(cat,lang);let t=stopTop(cat,la
  return redo?Math.max(t,Math.min(level(cat,lang),stopTop(cat,lang))):t}
 // At least 8 questions (Glums' rule of 23/12): a short range starts lower, or asks two questions on some levels.
 // PAR-23: the time of the school year moves the first probe within the class: start, 40 % in (middle), 75 % in (end)
-function trialProbes(cat,lang,redo){const M=levelsOf(cat,lang),g=store.get('devoirs.grade','CP')||'CP',G=cat==='orthographe'&&isHan(lang)?{CP:0,CE1:5,CE2:12}:GRADE_START[cat]||{CP:0},s0=G[g]||0,
+function trialProbes(cat,lang,redo){const M=levelsOf(cat,lang),g=gradeNow(),G=cat==='orthographe'&&isHan(lang)?{CP:0,CE1:5,CE2:12}:GRADE_START[cat]||{CP:0},s0=G[g]||0,
   nx=g==='CP'?G.CE1:g==='CE1'?G.CE2:M-1,s=nx==null?s0:Math.round(s0+(nx-s0)*({milieu:.4,fin:.75}[store.get('devoirs.period','')]||0)),top=TRIAL_TOP&&G[TRIAL_TOP]!=null?G[TRIAL_TOP]-1:M-1,hi=Math.max(0,Math.min(M-1,top,classTop(cat,lang)<Infinity?placeTop(cat,lang,redo):nx==null?M-1:nx-1)),lo=Math.max(0,Math.min(s-3,hi-7)),N=Math.min(cat==='orthographe'&&isHan(lang)?8:10,Math.max(8,hi-lo+1)),out=[];
  for(let k=0;k<N;k++)out.push(Math.round(lo+(hi-lo)*k/(N-1)));return out}
 // PAR-37 (Glums 23/12): every answer counts and every question is of the child's class. She starts at the level that
@@ -7539,33 +7534,20 @@ function trialRedoEnd(T,ok,n){const {cat,lang}=T,k=placeKey(cat,lang),p=store.ge
 // 4.104 (backlog PAR-01, defects seen on the first-launch board): no level number (« niveau 23 ») and no table of the
 // mistakes at the end of the trial fight, it only places her; after the present, ONE button (wear it, or fight).
 function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();const {cat,lang}=T;trunClear(cat,lang);if(T.redo)return trialRedoEnd(T,ok,n);
- ftueFirstFightDone();const L=Math.min(trialPlace(T.levels,T.log),placeTop(cat,lang)),w0=wins(cat),b0=lgBonusLevel(); // PAR-52, JEU-60: monsters left to beat in her class
+ const first=ftuePicking();ftueFirstFightDone();const L=Math.min(trialPlace(T.levels,T.log),placeTop(cat,lang)),w0=wins(cat),b0=lgBonusLevel(); // PAR-52, JEU-60: monsters left to beat in her class
  store.set(lvlKey(cat,lang),L);store.set(placeKey(cat,lang),{L,d:today()});track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});
  const v=wins(cat);earlyMini(cat,v);
  // CON-73: the first fight in a second language of Orthographe gives no second first present, but the bonus once every
  // language has had its first fight
  const bon=lgBonusWin(cat,b0),own=v>w0,rCat=own||!bon?cat:'dictee',rV=rCat===cat?v:bon,r=own||bon?rewardOf(rCat,rV):null;seenBefore(cat,v,!(r&&rCat===cat));if(bon&&!own)seenBefore('dictee',bon,!r);sfx('victory'); // TEC-37: seen once she opens it
- // One thing after the other (Glums 4.45.3): the victory and Gribouille's sentence, with her as she was (the prize is
- // not on her yet); she opens her present herself; the reveal plays alone; then she wears it and Gribouille goes on.
- const mon=monsterName(L,cat,lang),t=!r?G_SAY.fight:ok*2>=n?G_SAY.trialEnd:G_SAY.trialTry,wearIt=r&&(r.kind==='item'||r.kind==='shoes'||r.kind==='robe'),wearOne=wearIt; // ART-24
- view().innerHTML=`<div class="party end trial"><div class="duel"><div class="mascot m-party" id="tme">${avatarSVG('')}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
-  <p>${pl(ok,tt('{ok} bonne réponse sur {n}.',{ok,n}),tt('{ok} bonnes réponses sur {n}.',{ok,n}))}</p>
-  <div id="tsay">${guideHTML(t,'cheer')}${r?`<div class="row"><button class="btn main big" id="topen">🎁 ${tt('Ouvrir mon cadeau')}</button></div>`:''}</div>
-  <div id="tafter"${r?' hidden':''}>${r?guideHTML(wearIt?wearSay():G_SAY.fight,'point'):''}
-  <div class="row">${wearIt?`<button class="btn main big" id="twear">👗 ${tt('Je le mets !')}</button><button class="btn big" id="tfight">${tt('Plus tard')}</button>`:`<button class="btn main big" id="tfight">⚔️ ${tt('Combattre {name}',{name:esc(mon)})}</button>`}</div></div></div>`;
- document.body.classList.add('nocorner');scrollTo(0,0);guideWire(view());mascot('party');const say=setTimeout(()=>gSpeak(t),900);
- const after=()=>{const a=$('tafter'),me=$('tme');if(!a)return;if(me)mascot('party');a.hidden=false;const g=a.querySelector('.guide');if(g)setTimeout(()=>gSpeak(g.dataset.say),G_IN)};
- if($('topen'))$('topen').onclick=()=>{clearTimeout(say);hush();const s=$('tsay');if(s)s.remove();window._afterReveal=after;gearReveal(rCat,rV)};
- if($('twear'))$('twear').onclick=()=>{const sl=r.kind==='item'?slotOf(rCat,r.j):r.kind,id=rCat+':'+r.j;
-  if(wearOne){wearNow(sl,id);hush();wearJoy($('tme'));const a=$('tafter'),g=a&&a.querySelector('.guide');
-   if(g){g.outerHTML=guideHTML(G_SAY.fight,'point');guideWire(a);setTimeout(()=>gSpeak(G_SAY.fight),G_IN)}const w=$('twear');if(w)w.remove();const f=$('tfight');if(f){f.classList.add('main');f.innerHTML='⚔️ '+tt('Combattre {name}',{name:esc(mon)})}return}
-  window._wrdNew=sl+'|'+id;go('#garderobe')};
- if($('tfight'))$('tfight').onclick=()=>go(langCat(cat)?'#'+cat+'/test/'+lang:'#'+cat+'/test');
- view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,x.dataset.l||lang||'fr-FR',.7))}
+ // One thing after the other (Glums 4.45.3), in the same pages as any victory (PAR-82, 45-victoire.js): her present, then
+ // she puts it on, then the next fight. Never the mistakes there: this fight only places her.
+ const test=langCat(cat)?'#'+cat+'/test/'+lang:'#'+cat+'/test';
+ victoryStart({ok,n,cat,lang,next:L,rw:r,rCat,rV,first,guided:true,again:()=>go(test),done:()=>go('#'+cat)})}
 
 /* ---------- parents: the subjects and dictation languages of this child ---------- */
 // backlog PAR-12 (Glums 2026-12-21): « Choix des matières » and « Choix de la langue » (of the app) are two pages
-function subjectsScreen(){header(tt('Choix des matières'),'#');const LL=['fr-FR','en-GB','zh-CN'].filter(l=>KEYS[l]);
+function subjectsScreen(){header(tt('Choix des matières'),'#espace/reglages');const LL=['fr-FR','en-GB','zh-CN'].filter(l=>KEYS[l]);
  const draw=()=>{const subs=shown().filter(k=>SUBJECTS.includes(k)),langs=dLangs();
   view().innerHTML=`<p class="note" style="text-align:left;margin:0">${tt("Les matières cochées apparaissent sur l'accueil. Retirer une matière n'efface rien : sa progression revient telle quelle si tu la remets.")}</p>
    <p class="sect">${tt('Les matières')}</p><div class="chips">${subjectsAvail().map(k=>`<button class="chip" data-s="${k}" aria-pressed="${subs.includes(k)}">${SECTIONS[k][0]} ${esc(SECTIONS[k][1])}</button>`).join('')}</div>
@@ -7574,7 +7556,7 @@ function subjectsScreen(){header(tt('Choix des matières'),'#');const LL=['fr-FR
   view().querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;let n=subs.includes(k)?subs.filter(x=>x!==k):[...subs,k];if(!n.length)return;store.set('devoirs.subjects',SUBJECTS.filter(x=>n.includes(x)));sfx('pop');draw()});
   view().querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const l=b.dataset.l;let n=langs.includes(l)?langs.filter(x=>x!==l):[...langs,l];if(!n.length)return;store.set('devoirs.langs',LL.filter(x=>n.includes(x)));sfx('pop');draw()})};
  draw()}
-function languageScreen(){header(tt('Choix de la langue'),'#');
+function languageScreen(){header(tt('Choix de la langue'),'#espace/reglages');
  view().innerHTML=`<p class="sect">${tt("La langue de l'app")}</p><div class="chips">${Object.keys(UI_LANGS).map(l=>`<button class="chip" data-ui="${l}" aria-pressed="${l===UIL}">${UI_LANGS[l].flag} ${esc(UI_LANGS[l].name)}${UI_LANGS[l].sub?` <small>${esc(UI_LANGS[l].sub)}</small>`:''}${uiDone(l)?'':` <small>(${tt('en préparation')})</small>`}</button>`).join('')}</div>
   <p class="note" style="text-align:left;margin:0">${tt("Les textes pas encore traduits restent en français. Les langues de l'orthographe et de la lecture ne changent pas.")}</p>`;
  view().querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{const l=b.dataset.ui;if(l===UIL)return;store.set('devoirs.lang',l);sfx('pop');setTimeout(()=>location.reload(),150)})}
@@ -7634,7 +7616,7 @@ function journalScreen(){header(tt("Journal d'usage"),'#');
   <div class="row"><button class="btn del" id="trkclr">${tt('Vider le journal')}</button></div>`;
  $('trksw').onclick=()=>{on?localStorage.setItem(TRK_OFF,'1'):localStorage.removeItem(TRK_OFF);journalScreen()};
  let sure=false;$('trkclr').onclick=()=>{if(!sure){sure=true;$('trkclr').textContent=tt('Toucher encore pour vider');return}trkSet(TRK_K,[]);journalScreen()}}
-function backupsScreen(){header(tt('Restauration des sauvegardes'),'#');
+function backupsScreen(){header(tt('Restauration des sauvegardes'),'#espace/reglages');
  if(SBX){view().innerHTML=`<p class="note">${tt("Pendant l'essai du premier lancement, les sauvegardes sont fermées : sa vraie progression n'est pas sur cet écran.")}</p>`;return}
  view().innerHTML=`<p class="note" style="text-align:left;margin:0">${tt("Une copie de toute sa progression (niveaux, résultats, déblocages, personnage, album, garde-robe) est rangée dans le dépôt privé à chaque nouvelle version de l'app, au plus une toutes les 6 heures. Tu peux en faire une maintenant. « Restaurer » remet la progression de ce moment-là sur tous les appareils ; juste avant, une copie de l'état actuel est faite, donc rien n'est perdu.")}</p>
   <div class="row"><button class="btn big main" id="bksave">💾 ${tt('Sauvegarder maintenant')}</button></div><div class="fb" id="bkfb"></div>
@@ -8200,7 +8182,7 @@ function firstEndWon(){const out=[];Object.keys(CATS).filter(hasGear).forEach(c=
 // PAR-44 (Glums 23/12): the same screen on the other days, when the child says « J'ai fini » (a button under the greeting
 // of home, once a monster is beaten or the three missions are done that day). It shows only what was won that day.
 function dayWon(){const d=today(),out=[],T=(store.get(TKEY,[])||[]).filter(x=>x&&x.d===d&&x.win&&CATS[x.a]&&x.lvl!=null);
- Object.keys(CATS).filter(c=>hasGear(c)&&isShown(c)).forEach(c=>{const n=T.filter(x=>isAct(x,c)).length+starts(c).filter(x=>x.p.d===d&&!x.p.b).length,w=wins(c);
+ Object.keys(CATS).filter(c=>hasGear(c)&&isShown(c)).forEach(c=>{const n=T.filter(x=>isAct(x,c)).length+starts(c).filter(x=>x.p.d===d&&(x.p.b||[]).length<=(x.p.dn||0)).length,w=wins(c);
   for(let v=Math.max(1,w-n+1);v<=w;v++){const r=rewardOf(c,v);if(r)out.push({pic:prizePic(c,r),name:cap(r.name)})}});
  T.forEach(x=>{try{out.push({pic:`<div class="monster">${monsterSVG(x.lvl,x.a,x.lang)}</div>`,name:monsterName(x.lvl,x.a,x.lang)})}catch(e){}});return out.slice(0,8)}
 function dayDone(){const m=missionToday();return (store.get(TKEY,[])||[]).some(x=>x&&x.d===today()&&x.win)||!!(m&&m.list.length&&m.done.length>=m.list.length)}
@@ -8230,14 +8212,14 @@ function firstEnd(day){const [hi,bye]=firstEndSay(),won=day?dayWon():firstEndWon
    numbers; in CE1 and CE2 reading or spelling and maths, then discovering the world. Only among the subjects the
    parents chose (shown()); when fewer than three of the advised ones are there, the next shown ones fill in.
    Function declarations only: the home page draws before this file runs. */
-function pickAdvised(){const g=String(store.get('devoirs.grade','CP')||'CP'),S=shown().filter(k=>!catSoon(k)),
+function pickAdvised(){const g=gradeNow(),S=shown().filter(k=>!catSoon(k)),
   A={CP:['lecture','maths','orthographe'],CE1:['lecture','maths','orthographe'],CE2:['maths','orthographe','science']}[g]||['lecture','maths','orthographe'];
  const out=A.filter(k=>S.includes(k));S.forEach(k=>{if(out.length<3&&!out.includes(k))out.push(k)});return out.slice(0,3)}
 // PAR-47 (Glums 23/12): a child who cannot read « Orthographe » yet taps the loudspeaker of a tile (the gesture learnt
 // against Pépin) and Gribouille says what is done there, in his bubble too; the tile itself still opens the subject.
 function pickSays(){return{maths:tt('En mathématiques, on compte et on calcule !'),orthographe:tt('En orthographe, on apprend à bien écrire les mots !'),lecture:tt('En lecture, on lit des sons, des mots et de petites histoires !'),
  geo:tt('En géographie, on découvre la Terre et sa carte !'),science:tt('En sciences, on découvre les animaux, les plantes et le corps !'),histoire:tt('En histoire, on découvre comment on vivait avant !')}}
-function pickTiles(){const adv=pickAdvised(),rest=shown().filter(k=>!adv.includes(k)),g=String(store.get('devoirs.grade','CP')||'CP');
+function pickTiles(){const adv=pickAdvised(),rest=shown().filter(k=>!adv.includes(k)),g=gradeNow();
  const tile=k=>{const t=SECTIONS[k];return `<div class="pickcell"><button class="tile" data-go="#${k}" style="background:var(${t[3]})"><span class="ic">${t[0]}</span><span><b>${t[1]}</b></span></button>${pickSays()[k]?`<button class="pickhear" data-hear="${k}" aria-label="${tt('Écouter')}">🔊</button>`:''}</div>`};
  return `<p class="sect pickadv">${tt('Pour bien commencer en {g}',{g:esc((GRADES.find(x=>x[0]===g)||[g,g])[1])})}</p><div class="tiles acts">${adv.map(tile).join('')}</div>
   ${rest.length?`<div class="row pickmore"><button class="btn big" id="pickall">${tt('Toutes les matières')}</button></div><div class="tiles acts pickrest" hidden>${rest.map(tile).join('')}</div>`:''}`}
@@ -8367,23 +8349,19 @@ function gesteTick(){if(document.hidden)return;const v=view(),d=v&&v.querySelect
 setInterval(()=>{try{gesteTick()}catch(e){}},500);
 /* ---------- PAR-36: the first adventure, for the parents ---------- */
 /* Glums (backlog PAR-36, FTUE redesign of 22/12, for new customers): in the Espace parents, a simple account of the
-   child's first adventure, without any success rate: when, how long, how many fights and victories, and the level each
-   subject starts at after its first fight (the placement), with one sentence saying this level adjusts by itself.
+   child's first adventure, without any success rate: when, how long, how many fights and victories (the level each
+   subject starts at is in the Matières tab since PAR-73).
    Only on a profile made by the first launch (devoirs.ftue.place, never Chloé's), during the 7 days after its first day
    of play. Everything comes from what is already kept (devoirs.sessions, devoirs.tests, devoirs.place.*).
    Function declarations only: the home page draws before this file runs. */
 function firstDay(){const f=store.get('devoirs.ftue',null);if(!f||!f.place||typeof f.done!=='string')return null;
  const S=store.get(SLOG,[]).filter(x=>x.d>=f.done),T=store.get(TKEY,[]).filter(x=>x.d>=f.done);
  const d=[...S,...T].map(x=>x.d).sort()[0];return d||null}
+// One line under the account of the last day played (PAR-73): nothing while that day is still the first one.
 function firstRecap(){const d=firstDay();if(!d)return '';const end=new Date(d+'T12:00');end.setDate(end.getDate()+7);if(today()>dstr(end))return '';
- const S=store.get(SLOG,[]).filter(x=>x.d===d),T=store.get(TKEY,[]).filter(x=>x.d===d);
- const min=Math.max(1,Math.round(S.reduce((a,x)=>a+(x.sec||0),0)/60)),won=T.filter(x=>x.win).length,ns=starts().filter(x=>x.p.d===d).length;
- const rows=Object.keys(CATS).filter(isShown).flatMap(c=>catLangs(c).map(l=>({c,l,p:store.get(placeKey(c,l),null)}))).filter(x=>x.p&&typeof x.p.L==='number');
- const unit=(c,l)=>`${CATS[c].icon} ${esc(CATS[c].name)}${l?' '+LANGS[l].flag:''}`;
- return `<div class="pfirst"><p class="psec">🌱 ${tt('Sa première aventure ({when})',{when:esc(whenText(d))})}</p>
-  <div class="pweek${ns?' four':''}"><span><b>${min}</b> ${tt('min')}</span>${ns?`<span><b>${ns}</b> ${pl(ns,tt('premier combat'),tt('premiers combats'))}</span>`:''}<span><b>${T.length}</b> ${pl(T.length,tt('test'),tt('tests'))}</span><span><b>${won}</b> ${pl(won,tt('victoire'),tt('victoires'))}</span></div>
-  ${rows.length?`<div class="pdig"><div><p class="psub">🧭 ${tt('Où chaque matière commence')}</p><ul>${rows.map(x=>`<li>${unit(x.c,x.l)} : ${tt('niveau {L}',{L:x.p.L})}</li>`).join('')}</ul>
-  <small>${tt('Ce niveau vient de son premier combat dans la matière. Il monte à chaque monstre battu, à son rythme.')}</small></div></div>`:''}</div>`}
+ const S=store.get(SLOG,[]);if(!S.some(x=>x.d>d))return '';const D=S.filter(x=>x.d===d),T=store.get(TKEY,[]).filter(x=>x.d===d);
+ const min=Math.max(1,Math.round(D.reduce((a,x)=>a+(x.sec||0),0)/60)),won=T.filter(x=>x.win).length,ns=starts().filter(x=>x.p.d===d).length;
+ return `<div class="epa epfirst"><span class="ic">🌱</span><div><b>${tt('Sa première aventure')}</b> <small>${esc(whenText(d))}</small>${epStats([timeStat(min),firstStat(ns),testStat(T.length),wonStat(won)])}</div></div>`}
 // CON-83, « Avec des objets »: a button in the exercise (never in a fight) opens a mat where the child moves things to
 // understand the question. First mat: « Dizaines et unités ». Loose counters on one side, a box of ten in the middle, the
 // packets made on the other. A counter goes in the box with a tap or a finger slid to it; the tenth closes the box, which
@@ -8591,8 +8569,6 @@ function missionChest(){if($('reveal')||(location.hash&&location.hash!=='#'))ret
  setTimeout(()=>sfx('slap'),650);setTimeout(()=>sfx(full?'bigfanfare':'fanfare'),900);
  el.tabIndex=-1;setTimeout(()=>{try{el.focus({preventScroll:true})}catch(e){}},50);
  $('rok').onclick=()=>{el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300)}}
-// Espace parents › Réglages
-function missionSetting(){return `<label class="pspeed pchrono"><span>⭐ ${tt('Défis du jour')}<small>${tt("Chaque jour, trois défis : deux matières un peu laissées de côté et une matière préférée. Un défi, c'est un exercice normal. Les trois finis donnent un tampon, et 10 tampons une médaille.")}</small></span><input type="checkbox" class="pswitch" id="defisw"${misOn()?' checked':''}></label>`}
 /* ---------- JEU-67: Mes effets ---------- */
 /* Glums (23/12, « il faut une catégorie pour les effets de combat »): a page of their own, opened from a tile among the
    treasures of the home page, like Mes thèmes or Mes mini-jeux. Her character faces a straw target; the effects she has
@@ -8747,6 +8723,50 @@ function punctWire(q,answer){const box=view().querySelector('.punct');if(!box)re
   const her=[...box.querySelectorAll('.pw')].map((b,k)=>b.textContent+(dot.has(k)?'.':'')).join(' ');q.labels.x=her;
   box.querySelectorAll('button').forEach(b=>b.disabled=true);$('pdone').remove();answer(ok?q.a:'x',box);
   if(!ok){const S=box.querySelectorAll('.ps');S[S.length-1].classList.add('here');box.querySelector('.pw').classList.add('here')}}} // where to breathe, where to start
+/* ---------- PAR-82: the end of a won Test, one thing to do at a time ---------- */
+/* Glums (26/12, from an iPad): « typiquement trop de texte, difficile de comprendre quoi faire », even for a child used to
+   the app. The level, the score in figures, the name of the present, the next monster, three buttons and Gribouille's bubble
+   were all on one page. Now, three moments, each with one clear action and a short word on its button:
+     1. the closed present (gearReveal, unchanged);
+     2. something to wear: her character, the present, « Je le mets ! »; a hand shows the gesture (victoryWear);
+     3. « Victoire ! », the character wearing it, a star per right answer, « Combattre le suivant » with the shadow of the
+        next monster, « Terminer » (victoryEnd).
+   One single screen for every subject: battleEnd (10) and the trial fight, trialEnd (21), both come here.
+   o = {ok, n, cat, lang, next: level of the next monster (null: none left in her class), rw + rCat: the present and its
+   subject, first: her very first fight, guided: Gribouille speaks (first fight of a subject), again, done, after: what comes
+   last (diplomas), more: lines to keep under the stars, below: what stays under the page (recap), wire} */
+const STAR5=Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?9.6:20;return (24+q*Math.cos(a)).toFixed(1)+' '+(25+q*Math.sin(a)).toFixed(1)}).join(' ');
+// one star per question, gold = right; on one line up to 15 questions, a phone included
+function starRow(ok,n){return `<div class="starrow" role="img" aria-label="${ofN(ok,n)}">${Array.from({length:n},(_,k)=>`<svg class="${k<ok?'on':''}" style="--i:${k}" viewBox="0 0 48 48" aria-hidden="true"><polygon points="${STAR5}"/>${k<ok?'<path d="M17 20 L22 14"/>':''}</svg>`).join('')}</div>`}
+const wearable=r=>!!r&&(r.kind==='item'||r.kind==='shoes'||r.kind==='robe');
+// the present first, if there is one, then the rest; the page stays empty until then
+function victoryStart(o){view().innerHTML='';document.body.classList.add('nocorner','vicpage');
+ if(!o.rw)return victoryEnd(o);
+ const next=()=>wearable(o.rw)?victoryWear(o):victoryEnd(o),r2=o.then&&rewardOf(o.then.cat,o.then.v);
+ setTimeout(()=>{window._afterReveal=r2?()=>{window._afterReveal=next;gearReveal(o.then.cat,o.then.v)}:next;gearReveal(o.rCat,o.rV);const rv=$('reveal');if(!rv){window._afterReveal=null;next();return}
+  if(o.guided){const t=o.ok*2>=o.n?G_SAY.trialEnd:G_SAY.trialTry,say=setTimeout(()=>{if(rv.isConnected)gSpeak(t)},700);rv.addEventListener('pointerup',()=>{clearTimeout(say);hush()},{once:true})}},250)}
+// the page fills the screen under the theme's band, above its garden
+function vicFit(){const v=view().querySelector('.vic'),w=document.querySelector('.wrap');if(!v)return;scrollTo(0,0);
+ v.style.setProperty('--vy',Math.ceil(v.getBoundingClientRect().top+scrollY+parseFloat(getComputedStyle(w).paddingBottom)+parseFloat(getComputedStyle(document.body).paddingBottom))+'px')}
+function victoryWear(o){const {rw,rCat}=o,say=wearSay();
+ view().innerHTML=`<div class="vic vicwear${o.guided?' guided':''}">${o.guided?`<div class="vicgrib">${guideHTML(say,'point')}</div>`:''}
+  <div class="vicduo"><div class="vicme mascot m-idle" id="vme">${avatarSVG('')}</div><button class="vicgift" id="vgift" aria-label="${tt('Je le mets !')}"><span class="gbpic">${prizePic(rCat,rw)}</span></button></div>
+  <div class="vicgo"><button class="btn main big" id="twear">${tt('Je le mets !')}<span class="vichand" aria-hidden="true">${HAND}</span></button>${o.first?'':`<button class="btn big" id="tlater">${tt('Plus tard')}</button>`}</div></div>`;
+ fitBoxes(view());guideWire(view());vicFit();let on=false;
+ // said when the page comes, and once more if she does nothing
+ if(o.guided)[G_IN,11000].forEach(d=>setTimeout(()=>{if(!on&&$('vme')&&$('twear'))gSpeak(say)},d));
+ const put=()=>{if(on)return;on=true;hush();const g=$('vgift'),me=$('vme'),a=g.getBoundingClientRect(),b=me.getBoundingClientRect();view().querySelector('.vicgo').style.visibility='hidden';
+  const worn=()=>{if(!me.isConnected)return;g.style.visibility='hidden';wearNow(rw.kind==='item'?slotOf(rCat,rw.j):rw.kind,rCat+':'+rw.j);wearJoy(me);setTimeout(()=>{if(me.isConnected)victoryEnd(o)},1200)};
+  g.style.setProperty('--fx',Math.round(b.left+b.width/2-a.left-a.width/2)+'px');g.style.setProperty('--fy',Math.round(b.top+b.height/2-a.top-a.height/2)+'px');g.classList.add('fly');setTimeout(worn,420)};
+ $('twear').onclick=$('vgift').onclick=put;if($('tlater'))$('tlater').onclick=()=>{hush();victoryEnd(o)}}
+function victoryEnd(o){const {rw,rCat,next}=o,more=next!=null;
+ view().innerHTML=`<div class="vic vicend${o.more?' long':''}"><h2 class="endtitle">${tt('Victoire !')}</h2>
+  <div class="vicduo"><div class="vicme mascot m-party">${avatarSVG('')}</div>${rw&&!wearable(rw)?`<div class="vicgift won"><span class="gbpic">${prizePic(rCat,rw)}</span></div>`:''}</div>
+  ${starRow(o.ok,o.n)}${o.more||''}
+  <div class="vicgo">${more?`<button class="btn main big vicnext" id="again"><span class="shadow" aria-hidden="true">${monsterSVG(next,o.cat,o.lang)}</span><b>${tt('Combattre le suivant')}</b></button>`:''}<button class="btn${more?'':' main'} big" id="done">${tt('Terminer')}</button></div></div>${o.below||''}`;
+ fitBoxes(view());vicFit();mascot('party');endParty();if(o.wire)o.wire();
+ if(o.guided&&more)setTimeout(()=>{if(view().querySelector('.vicend'))gSpeak(G_SAY.fight)},900);
+ if($('again'))$('again').onclick=()=>{hush();o.again()};$('done').onclick=()=>{hush();o.done()};if(o.after)setTimeout(o.after,o.rw?400:900)}
 /* After a mistake in maths, a picture that shows instead of telling (CON-69: no number line under the calculations;
    these only come with the correction). CON-118/119: on a strip of numbers a counter takes one step forward (the
    number just after) or back (just before). CON-122: the number takes its place on the strip between its two tens,
@@ -8814,10 +8834,10 @@ function famPick(){header(tt('Monstres Malins|nom de l\'app'),'');companion('');
 function famChip(){return !SBX&&famList().length?`<button class="famchg" id="famchg">🔄 ${tt('Changer de joueur')}</button>`:''}
 function famWire(){const b=$('famchg');if(b)b.onclick=()=>{try{sessionStorage.removeItem(FAM_SES)}catch(e){}location.replace(location.pathname)}}
 // Espace parents › Les enfants
-function famScreen(){header(tt('Les enfants'),'#');if(SBX)return home();let ask=null;
+function famScreen(){header(tt('Les enfants'),'#espace/reglages');if(SBX)return home();let ask=null;
  const draw=(msg)=>{const P=famPeople();
   view().innerHTML=`<p class="note" style="text-align:left;margin:0">${tt("Chaque enfant a sa propre progression, ses récompenses et ses réglages. Quand il y a plusieurs enfants, l'app demande qui joue à chaque ouverture.")}</p>
-  <div class="famrows">${P.map(p=>`<div class="famrow">${famBubble(p)}<span class="famwho"><b>${esc(p.name)}</b>${p.grade?`<small>${esc(gradeName(p.grade))}</small>`:''}</span>
+  <div class="famrows">${P.map(p=>`<div class="famrow">${famBubble(p)}<span class="famwho"><b>${esc(p.name)}</b>${p.grade&&CLASSES.length>1?`<small>${esc(gradeName(p.grade))}</small>`:''}</span>
    ${p.id===PID?`<span class="tag">${tt('Joue en ce moment')}</span>`:`<button class="btn" data-play="${p.id}">${tt('Jouer')}</button>`}
    ${p.id&&p.id!==PID?`<button class="btn famdel" data-del="${p.id}">${tt('Retirer')}</button>`:''}
    ${ask===p.id?`<div class="famask"><p>${tt('Retirer {name} et toute sa progression ? Une sauvegarde de toute la famille est faite juste avant.',{name:esc(p.name)})}</p>
@@ -8905,9 +8925,8 @@ function seanceScreen(){const t=seanceSays().pause;
  view().innerHTML=`<div class="fcard seance">${guideHTML(t,'cheer')}<button class="btn" id="seplus">🔒 ${tt('Encore 5 minutes')}<small>${tt('Pour les parents')}</small></button></div>`;
  guideWire(view());setTimeout(()=>gSpeak(t),G_IN);
  $('seplus').onclick=()=>pgateAsk(()=>{seanceLoad();seanceNow.plus=Math.max(seanceNow.plus,Math.ceil(seanceNow.s/60)-seanceMin())+5;seanceNow.warn=false;seanceSave();route()},()=>{})}
-// Réglages: the choice of the parents (drawn by parentsPanel, wired here)
-function seanceSetting(){const m=seanceMin();return `<label class="pspeed pseance"><span>⏳ ${tt('Minuteur de séance')}<small>${tt("Après ce temps passé dans l'app, Gribouille propose une pause. Il ne coupe jamais un combat en cours.")}</small></span>
- <select id="seancesel">${[0,10,15,20,30,45].map(n=>`<option value="${n}"${n===m?' selected':''}>${n?tt('{n} min',{n}):tt('Désactivé')}</option>`).join('')}</select></label>`}
+// Réglages: the choice of the parents (drawn by settingsTab, wired here)
+function seanceSetting(){const m=seanceMin();return `<label class="epr"><span class="ic">⏳</span><b>${tt('Minuteur de séance')}</b><select id="seancesel">${[0,10,15,20,30,45].map(n=>`<option value="${n}"${n===m?' selected':''}>${n?tt('{n} min',{n}):tt('Désactivé')}</option>`).join('')}</select></label>`}
 function seanceWire(){const s=$('seancesel');if(s)s.onchange=()=>{store.set('devoirs.minuteur',+s.value);seanceLoad();seanceNow.plus=0;seanceNow.warn=false;seanceSave()}}
 seanceLoad();
 setInterval(()=>{if(document.visibilityState!=='visible'||!seanceMin())return;if(Date.now()-chronoSeen>=CHRONO_IDLE)return;
@@ -9023,9 +9042,9 @@ const tapLate=t=>performance.now()-t>TAP.wait+200; // a correction left by a sec
 </script>
 
 <script>
-const APP_RELEASE="4.154.0";
+const APP_RELEASE="4.155.0";
 const APP_DATE="2026-12-26";
-const APP_VERSION="202612260441";
+const APP_VERSION="202612260600";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
@@ -9046,7 +9065,7 @@ window.addEventListener('storage',e=>{
   if(k==='devoirs.avatar'||k==='devoirs.pet'||k==='devoirs.outfit'||k.startsWith('devoirs.got.')||k.startsWith('devoirs.lvl.')||k.startsWith('devoirs.keep.')){const c=companionCat;companionCat=undefined;companion(c)}
   if(k==='devoirs.theme'||k.startsWith('devoirs.lvl.'))applyTheme();
   if((k==='devoirs.name'||k==='devoirs.avatar'||k==='devoirs.pet'||k==='devoirs.theme')&&(!location.hash||location.hash==='#perso'))route();
-  if((location.hash==='#suivi'||location.hash==='#progres'||!location.hash)&&(k.startsWith('devoirs.m.')||k.startsWith('devoirs.n.')||k.startsWith('devoirs.daily.')||k===TKEY))route();
+  if((location.hash.startsWith('#suivi')||location.hash.startsWith('#espace')||!location.hash)&&(k.startsWith('devoirs.m.')||k.startsWith('devoirs.n.')||k.startsWith('devoirs.daily.')||k===TKEY))route();
 });
 </script>
 <div id="app-updates"></div>

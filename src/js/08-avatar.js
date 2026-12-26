@@ -6,7 +6,7 @@ const winsAt=(cat,lang)=>{const L=level(cat,lang),p=store.get(placeKey(cat,lang)
 // JEU-75: the monsters really beaten in a subject (a language) go from gotFrom to level - 1. A child placed by the trial
 // skipped the ones before: the trial counts as the monster just under her start, the skipped ones stay in shadow.
 // wins() and level() do not change (rewards and parents' numbers read them).
-function gotFrom(cat,lang){const p=store.get(placeKey(cat,lang),null);return p&&p.L>0?p.L-1:0}
+function gotFrom(cat,lang){const p=store.get(placeKey(cat,lang),null);return p&&p.L>0?p.dn?p.L:p.L-1:0} // CON-147: started lower (dn), the monster of her first fight is the one kept in place.b
 // PAR-40 (other thread): a redone first fight may lower the level; place.b keeps the monsters beaten before, as
 // intervals [first, after the last]. A monster counts as beaten in [gotFrom, level) or in one of those intervals.
 function gotMon(cat,lang,L){if(L>=gotFrom(cat,lang)&&L<level(cat,lang))return true;const p=store.get(placeKey(cat,lang),null);

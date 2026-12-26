@@ -23,21 +23,16 @@ const bad = [];
 // de ce contrôle, pour ne pas l'oublier ; à retirer d'ici dès qu'elle est enregistrée.
 // (vide : la consigne anglaise de CON-65, sortie sans voix en 4.130, a été enregistrée avec les voix de JEU-53, 4.132)
 // CON-99 (25/12): the trip around the world says its new sentences only once recorded (voySay checks voxHas), written meanwhile.
-// JEU-108 + ART-27 (26/12): « Combat » sentences of Gribouille, voice card posted to Glums; remove once recorded
-const ATTENTE = new Set([
-  'Touche Combat et choisis une langue pour affronter le monstre !', "Touche Combat pour affronter le monstre d'orthographe !",
-  'Touche Combat pour affronter le monstre de lecture !', "Dans chaque matière : Exercices pour t'entraîner, Combat pour affronter un monstre. Chaque victoire t'apporte un cadeau !",
-  'Tap Fight and choose a language to face the monster!', 'Tap Fight to face the spelling monster!', 'Tap Fight to face the reading monster!',
-  'In every subject: Practice to train, Fight to face a monster. Every victory brings you a present!',
-]), attente = [];
+// JEU-108 + ART-27 (26/12): « Combat » sentences of Gribouille recorded once Glums said yes (04:59 UTC); list empty again
+const ATTENTE = new Set([]), attente = [];
 const CONNUS = new Set(`02-sons-et-voix.js:text,lang,rate 02-sons-et-voix.js:text
 03-ecrans.js:b.dataset.n 03-ecrans.js:say 03-ecrans.js:b.dataset.w
 07-exercices-et-sieste.js:tt('Le 07-exercices-et-sieste.js:napSay(c.ex.length)
-10-combats.js:bossSay(boss) 10-combats.js:tt("Ton 10-combats.js:r.say 10-combats.js:x.dataset.n 10-combats.js:allWonSay(cat) 10-combats.js:t
+10-combats.js:bossSay(boss) 10-combats.js:napSay(cd.ex.length) 10-combats.js:tt("Ton 10-combats.js:r.say 10-combats.js:x.dataset.n 10-combats.js:allWonSay(cat) 10-combats.js:t
 11-dictee.js:String(n)
 12-lecture-ancienne.js:item(+b.dataset.s,+b.dataset.i) 12-lecture-ancienne.js:w.dataset.w 12-lecture-ancienne.js:item(si,j) 12-lecture-ancienne.js:x.t
 13-maths.js:q.say 13-maths.js:t 16-science.js:cap(label(q,x.dataset.say)) 16-science.js:said 16-science.js:q.fix
-19-accueil.js:tt('Bonjour 20-espace-parents.js:"Qu'est-ce 20-espace-parents.js:SAMPLE[sel.dataset.l] 20-espace-parents.js:SAMPLE[b.dataset.test]
+20-espace-parents.js:tt('Bonjour 20-espace-parents.js:"Qu'est-ce 20-espace-parents.js:SAMPLE[sel.dataset.l] 20-espace-parents.js:SAMPLE[b.dataset.test]
 21-premier-lancement.js:text 21-premier-lancement.js:t 21-premier-lancement.js:t1 21-premier-lancement.js:hi 21-premier-lancement.js:g.dataset.say 21-premier-lancement.js:G_SAY.hand
 21-premier-lancement.js:G_SAY.child 21-premier-lancement.js:say 21-premier-lancement.js:t===G_SAY.pick?G_SAY.pick:G_SAY.tour 21-premier-lancement.js:say||text 21-premier-lancement.js:x.dataset.n
 23-diplomes.js:dipSay(grand,k)
@@ -45,7 +40,7 @@ const CONNUS = new Set(`02-sons-et-voix.js:text,lang,rate 02-sons-et-voix.js:tex
 34-catapulte.js:say 34-catapulte.js:list[wi].say
 27-minuteur.js:t
 32-fin-premiere-seance.js:hi 32-fin-premiere-seance.js:bye
-34-choix-oeuf.js:eggSay() 38-avec-objets.js:t 35-tutoriel.js:q.say 35-tutoriel.js:q.tip 35-tutoriel.js:t2 35-tutoriel.js:hi 38-montrer-le-geste.js:p.say 33-choix-matiere.js:s 21-premier-lancement.js:G_SAY.redoEnd 21-premier-lancement.js:G_SAY.fight
+45-victoire.js:t 45-victoire.js:say 45-victoire.js:G_SAY.fight 34-choix-oeuf.js:eggSay() 38-avec-objets.js:t 35-tutoriel.js:q.say 35-tutoriel.js:q.tip 35-tutoriel.js:t2 35-tutoriel.js:hi 38-montrer-le-geste.js:p.say 33-choix-matiere.js:s 21-premier-lancement.js:G_SAY.redoEnd 21-premier-lancement.js:G_SAY.fight
 lecture.js:t 42-voyage.js:t lecture.js:say lecture.js:q.say lecture.js:b.dataset.lsay lecture.js:id==='vocab'?q.Q:q.Q.q lecture.js:pk.plain(q.t.w) lecture.js:fixSay lecture.js:m lecture.js:tt('Regarde, lecture.js:D.w lecture.js:D.s lecture.js:pk.plain(o[m].w) lecture.js:D.v[m]`.split(/\s+/));
 const files = readdirSync(join(root, 'src/js')).filter(f => f.endsWith('.js')).map(f => ['src/js/' + f, f]).concat([['lecture.js', 'lecture.js']]);
 for (const [path, f] of files) {
@@ -100,6 +95,7 @@ else {
         add('géographie', V, q.say); add('géographie', V, q.fix); (q.choices || []).forEach(x => add('géographie', V, cap(q.labels ? q.labels[x] : gname(x).n))); }
       // maths: every theme at every step, with the seeds of real questions, then whole trial fights and Tests
       for (const e of exList()) (MSTEPS[e.type] || []).forEach(([, m], j) => { for (let i = 0; i < 500; i++) { const q = make({ t: e.type, m, lo: i % 2 && j ? MSTEPS[e.type][j - 1][1] : 0, s: i * 7919317 + j * 131 + 7 }); if (q) add('maths : ' + e.type, V, q.say); } });
+      ['CE1', 'CE2'].forEach(g => CLASSES.includes(g) || CLASSES.push(g)); // closed in the app until v1.0 (PAR-79), still checked here
       for (const g of ['CP', 'CE1', 'CE2']) { store.set('devoirs.grade', g); for (let i = 0; i < 20; i++) trialQs('maths', '', trialProbes('maths', '')).qs.forEach(q => add("maths : combat d'essai", V, q.say)); }
       for (let L = 0; L < levelsOf('maths'); L++) { store.set(lvlKey('maths'), L); for (let i = 0; i < 5; i++) buildTest(L).forEach(q => add('maths : Test', V, q.say)); }
       // reading: instructions in the language of the app, questions and corrections in the language that is read

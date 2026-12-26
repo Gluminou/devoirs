@@ -200,7 +200,6 @@ main:empty{display:none}
 .choices button.emo{font-size:44px;line-height:1}
 /* CON-48 to CON-52: pictures as choices (clocks, grid copies), the patterns, the two purses, the big number */
 /* JEU-52: the victory screen waits behind the present */
-.party.end.held{visibility:hidden}
 /* CON-68: placing the small hand, and the mixed-up pictures to count into a table */
 /* CON-70 the mystery number: clues, then the table of numbers in rows of ten; a crossed number fades with a red stroke */
 .mclues{margin:6px auto 4px;padding-left:1.6em;max-width:34em;text-align:left;font-size:1.15em;line-height:1.5}.mclues li.new{font-weight:700}
@@ -266,10 +265,8 @@ main:empty{display:none}
 .srow .sv{grid-area:sv;text-align:right;display:flex;flex-direction:column;align-items:flex-end}.srow .sv small{color:var(--muted);font-size:13px}
 .srow .pc{font-family:var(--display);font-weight:600;font-size:22px}.pc.g{color:var(--ok)}.pc.m{color:var(--t-dictee)}.pc.b{color:var(--bad)}
 .tr{font-weight:900;font-size:18px;color:var(--muted)}.tr.up{color:var(--ok)}.tr.down{color:var(--bad)}
-.spark{grid-area:sp;width:180px;height:45px;justify-self:end}.spark .g,.day .g{fill:var(--ok);background:var(--ok)}.spark .m,.day .m{fill:var(--t-dictee);background:var(--t-dictee)}.spark .b,.day .b{fill:var(--bad);background:var(--bad)}
-.days{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;align-items:end}
-.day{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted)}.day b{color:var(--ink);font-size:13px;min-height:18px}
-.day .bar{height:70px;width:100%;max-width:26px;background:var(--paper);border-radius:6px;display:flex;align-items:flex-end;overflow:hidden}.day .bar i{display:block;width:100%;border-radius:6px}
+.spark{grid-area:sp;width:180px;height:45px;justify-self:end}.spark .g{fill:var(--ok);background:var(--ok)}.spark .m{fill:var(--t-dictee);background:var(--t-dictee)}.spark .b{fill:var(--bad);background:var(--bad)}
+
 :root{--t-progres:#8A5A2B}
 body.inside #app-sync,body.inside #app-updates{display:none}
 
@@ -294,8 +291,7 @@ body.inside #app-sync,body.inside #app-updates{display:none}
 .item.exbox b{font-family:var(--display);font-weight:600;font-size:17px;line-height:1.12;flex:1;display:grid;place-items:center;text-wrap:balance;white-space:normal}
 .item.exbox small{font-weight:700;font-size:15px;line-height:22px;color:var(--muted)}.item.exbox .exnew{position:absolute;right:-4px;top:-8px}
 .stars{display:flex;gap:3px;min-height:22px;align-items:center;justify-content:center}.stars svg{width:22px;height:22px;fill:color-mix(in srgb,var(--ink) 5%,transparent);stroke:color-mix(in srgb,var(--muted) 55%,transparent);stroke-width:3.4;stroke-linejoin:round}.stars svg.on{fill:#FFC93C;stroke:#2B1E3F}.tdark .stars svg.on{stroke:#FFC93C}
-/* JEU-121: the end of an exercise */
-.stars.big{gap:4px;margin:2px 0;flex-wrap:wrap}.stars.big svg{width:clamp(22px,6vw,44px);height:clamp(22px,6vw,44px)}
+/* JEU-121: the end of an exercise (its stars = .starrow, PAR-82) */
 .btn.ib{display:inline-flex;align-items:center;justify-content:center;gap:10px}.btn.ib>svg,.btn.ib>img{width:30px;height:30px;flex:none}
 /* JEU-122: the tabs of the wardrobe */
 .wtabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 18px}.wtabs button{border:0;background:var(--paper);border-radius:20px;width:88px;padding:8px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:var(--display);font-weight:600;font-size:14px;line-height:1.1;color:var(--ink)}
@@ -443,7 +439,6 @@ body.battle #mascot,body.nocorner #mascot{display:none}
 .map .rg{stroke-width:.6px;vector-effect:non-scaling-stroke}
 .map .oc{fill:transparent}
 .map.tap .rg,.map.tap .oc{cursor:pointer}
-.map .oc.hi{fill:#2F7FD0;opacity:.75}
 .map .rg.good{fill:#24965F!important;stroke:#24965F!important}.map .rg.bad{fill:#D6455D!important;stroke:#D6455D!important}
 .map .oc.good{fill:#24965F;opacity:.6}.map .oc.bad{fill:#D6455D;opacity:.5}
 .flags{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:14px;justify-content:center}
@@ -503,7 +498,9 @@ body{padding-bottom:150px}
 
 .map.oceans .oc{stroke:#2F6FB0;stroke-width:1.2px;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
 .map.oceans .oc[data-o="pac"]{fill:#8EC5EE}.map.oceans .oc[data-o="atl"]{fill:#B3DAF5}.map.oceans .oc[data-o="ind"]{fill:#A2CFF1}.map.oceans .oc[data-o="arc"]{fill:#D3E9F8}.map.oceans .oc[data-o="aus"]{fill:#7FB4E0}
-.map.oceans .oc.hi{fill:#2F7FD0;opacity:.85}
+/* CON-150 (Glums 26/12, photo): the ocean asked was a dark blue among three other blues, unseen on the iPad. Now orange like
+   everything asked on a map, with a thick dashed plum outline so a colour-blind child sees it by its shape too */
+.map .oc.hi:not(.good):not(.bad),.map.oceans .oc.hi[data-o]:not(.good):not(.bad){fill:#F07A2B;fill-opacity:.9;opacity:1;stroke:#2B1E3F;stroke-width:3.5px;stroke-dasharray:10 6;vector-effect:non-scaling-stroke}
 .map.solved .rg{fill:#CDD2D9!important;stroke:#fff!important}
 .map.solved .rg.good{fill:#24965F!important;stroke:#1B7A4C!important}
 .map.solved.oceans .oc{fill:#C9D0D8;opacity:1}
@@ -567,10 +564,10 @@ details.results:not([open]){padding-bottom:16px}
 .map .ft.city .dot{fill:#D6455D;stroke:#fff}.map .ft.city.fhi .dot{fill:#F07A2B}
 .map .ft.river .ln{stroke:#2F7FD0}.map .ft.river.fhi .ln{stroke:#F07A2B}
 .map .ft.mount .ln{stroke:#A0784A;stroke-opacity:.55}.map .ft.mount .pk{fill:#8B5A2B;stroke:#fff}.map .ft.mount.fhi .ln{stroke:#F07A2B;stroke-opacity:.7}.map .ft.mount.fhi .pk{fill:#F07A2B}
-.map .ft.sea{stroke:#2F6FB0;stroke-width:1.2px;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}.map .ft.sea.fhi{fill:#F07A2B;fill-opacity:.75}
-.map .ft.desert{fill:#F2C46D;fill-opacity:.85;stroke:#B7894A}.map .ft.desert.fhi{fill:#F07A2B}
+.map .ft.sea{stroke:#2F6FB0;stroke-width:1.2px;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}.map .ft.sea.fhi{fill:#F07A2B;fill-opacity:.75;stroke:#2B1E3F;stroke-width:3px;stroke-dasharray:8 5}
+.map .ft.desert{fill:#F2C46D;fill-opacity:.85;stroke:#B7894A}.map .ft.desert.fhi{fill:#F07A2B;stroke:#2B1E3F;stroke-width:3px;stroke-dasharray:8 5;vector-effect:non-scaling-stroke}
 .map .ft.zone{stroke:none}.map .ft.z-chaude{fill:#F07A2B;fill-opacity:.3}.map .ft.z-temperee{fill:#4CB87A;fill-opacity:.25}.map .ft.z-froide{fill:#5BC0EB;fill-opacity:.45}/* CON-80: the zone asked in violet, a colour of none of the three (orange looked like the hot zone) */
-.map .ft.zone.fhi{fill:#7B5BC4;fill-opacity:.6}
+.map .ft.zone.fhi{fill:#7B5BC4;fill-opacity:.6;stroke:#2B1E3F;stroke-width:3px;stroke-dasharray:8 5;vector-effect:non-scaling-stroke}/* CON-150: outline too */
 .map.tap .ft{cursor:pointer}.map.solved .ft.good .dot,.map.solved .ft.good .pk{fill:#24965F}.map.solved .ft.good .ln{stroke:#24965F;stroke-opacity:1}.map.solved path.ft.good{fill:#24965F;fill-opacity:.6}
 .bigpic svg.gscene{display:block;margin:0 auto;width:min(560px,100%);height:auto;max-height:46vh;border-radius:18px;border:3px solid var(--line)}
 .gc .cpic svg.gpic{width:44px;height:44px;display:block}
@@ -583,21 +580,7 @@ details.results:not([open]){padding-bottom:16px}
  .gc .cpic svg.gpic{width:36px;height:36px}.choices.pics.c4 .gfig.sm{max-width:104px}}
 @media (min-width:700px){.choices.pics.c4{--pc:4!important;max-width:760px}}
 .item.fight .mini{width:56px;flex:none}.item.fight .mini svg{width:100%;height:auto}
-.pnote{margin:0 auto;max-width:640px;text-align:center;color:var(--muted);font-size:15px}
-.pcat{background:var(--paper);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
-.pcat h2{font-size:22px;margin:0}
-details.pcat>summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer}details.pcat>summary::-webkit-details-marker{display:none}
-details.pcat>summary h2{flex:1}details.pcat .pcl{font-size:14px;font-weight:700;color:var(--muted);white-space:nowrap}
-details.pcat .fold{font-size:22px;transition:transform .2s}details.pcat[open] .fold{transform:rotate(180deg)}
-.pcb{display:flex;flex-direction:column;gap:8px;margin-top:8px}
-.ptime{background:var(--paper);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}.ptime h2{font-size:22px;margin:0}.ptime .note{margin:0;text-align:left;font-size:13px}
-.twks{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:640px){.twks{grid-template-columns:1fr}}
-.twk{background:var(--bg);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
-.twkh{margin:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:14px}.twkh>span{color:var(--muted)}.twkh>span b{color:var(--ink)}
-.twk .days{grid-template-columns:repeat(7,1fr)}.twk .day small{text-align:center;line-height:1.15}.twk .day.now small{color:var(--ink);font-weight:800}
-.chips.errl{display:flex;flex-wrap:wrap;gap:6px}.chips.errl .chip{font-size:13px;padding:4px 12px;min-height:0}
-table.errs td{white-space:nowrap}@media (min-width:641px){table.errs td:nth-child(2){max-width:0;width:48%;overflow:hidden;text-overflow:ellipsis}}
-.psum{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}
+
 .sub2{margin:6px 0 0;font-weight:800;font-size:15px}
 .sleepmon{position:relative;display:flex;justify-content:center}.monster.sleep{filter:saturate(.55) brightness(.92);animation:snore 3s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes snore{0%,100%{transform:scale(1,1)}50%{transform:scale(1.04,.96)}}
@@ -605,23 +588,10 @@ table.errs td{white-space:nowrap}@media (min-width:641px){table.errs td:nth-chil
 .zzz i{position:absolute;font-style:normal;opacity:0;animation:zz 3s ease-out infinite}.zzz i:nth-child(1){font-size:20px;animation-delay:0s}.zzz i:nth-child(2){font-size:26px;animation-delay:1s}.zzz i:nth-child(3){font-size:34px;animation-delay:2s}
 @keyframes zz{0%{opacity:0;transform:translate(0,20px)}20%{opacity:1}100%{opacity:0;transform:translate(26px,-44px)}}
 .cdlist{width:min(520px,100%);margin:0 auto}.item.cdok{opacity:.7}.cdwait h2{margin:6px 0 0}
-.cdpar{display:flex;flex-direction:column;gap:6px}.cdrow{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--bg);border-radius:12px;padding:8px 10px;font-size:15px}.cdrow .btn{flex:none;margin:0}
+
 @media (prefers-reduced-motion:reduce){.monster.sleep,.zzz i{animation:none}.zzz i{opacity:1;position:static}}
 .tablewrap{overflow-x:auto}
-table.comp,table.errs{width:100%;border-collapse:collapse;font-size:14px;background:var(--bg);border-radius:12px;overflow:hidden}
-table.comp th,table.errs th{text-align:left;font-size:12px;text-transform:uppercase;color:var(--muted);padding:8px;border-bottom:2px solid var(--line)}
-table.comp td,table.errs td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
-table.comp td small,table.errs td small{color:var(--muted)}
-table.comp .ref{color:#5B6B8C;font-style:italic}
-table.comp .spark{width:120px;height:30px}
-/* PAR-53: the word of each notion above its rate (flat fill, no emoji) */
-table.comp td.pc .etat{display:inline-block;margin-bottom:3px;padding:2px 8px;border-radius:999px;font-family:var(--body,inherit);font-size:12px;font-weight:800;line-height:1.3;white-space:nowrap;color:var(--ink);background:var(--line)}
-table.comp td.pc .pcn{display:block}
-.pbilan .pwhy{margin-top:6px}.pbilan .pwhy summary{display:inline-block;cursor:pointer;font-weight:800;color:var(--accent);list-style:none}.pbilan .pwhy summary::-webkit-details-marker{display:none}.pbilan .pwhy summary:before{content:'▸ '}.pbilan .pwhy[open] summary:before{content:'▾ '}.pbilan .pwhy p{margin:4px 0 0;color:var(--muted)}
-table.comp td.pc .e-ready{background:#CDEBC4}table.comp td.pc .e-once{background:#FBE3A6}table.comp td.pc .e-ex{background:#D9E4FA}table.comp td.pc .e-work{background:#F8CFC4}table.comp td.pc .e-new{background:transparent;box-shadow:inset 0 0 0 2px var(--line)}
-table.errs td.bad{color:var(--bad);font-weight:700}table.errs td.good{color:var(--ok);font-weight:700}
-.ptable{display:flex;flex-direction:column;gap:6px;margin-top:12px}
-.psort{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:14px;font-weight:700}.psort .chip{font-size:13px;padding:4px 12px;min-height:0}.psort+.ptable{margin-top:6px}
+
 .pbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
 #sbxbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:60;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 16px);background:#2b2d42;color:#fff;border-radius:999px;padding:6px 6px 6px 14px;font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 #sbxbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sbxbar button{flex:none;border:0;border-radius:999px;padding:8px 12px;font:inherit;background:#fff;color:#2b2d42}#sbxbar button[data-x=quit]{background:var(--bad);color:#fff}
@@ -651,9 +621,7 @@ table.errs td.bad{color:var(--bad);font-weight:700}table.errs td.good{color:var(
 .guide .gimg.gtalk{animation:gtalk .5s ease-in-out 2,gbob 2.6s ease-in-out 1s infinite}
 @keyframes gbob{50%{transform:translateY(-6px) rotate(-2deg)}}@keyframes gtalk{30%{transform:scale(1.06,.94)}60%{transform:scale(.96,1.05)}}
 .fme{width:min(52vw,230px);margin:0 auto}.fme svg{width:100%;height:auto}
-.fmake .guide .gimg{width:clamp(90px,22vw,130px)}
-/* PAR-24: « C'est moi ! » always in sight at the bottom of the character maker, then a short party */
-.fmake .fdonerow{position:sticky;bottom:calc(-70px - env(safe-area-inset-bottom));z-index:2;margin:0 -16px;padding:14px 16px calc(env(safe-area-inset-bottom) + 14px);background:var(--paper);box-shadow:0 -10px 16px -6px var(--paper);border-top:1px solid var(--line);justify-content:center;gap:12px}
+/* PAR-24: a short party once the character is made */
 .fmade{position:relative;align-items:center;margin:auto}.fmade .fme{animation:fmadejump .6s ease-out 2}.fmadename{font-family:var(--display);font-size:clamp(26px,6vw,36px);font-weight:600;margin:0;text-align:center}
 .fmade .confetti{position:absolute;left:50%;top:40%;pointer-events:none}
 .fmade .confetti i{position:absolute;width:10px;height:14px;border-radius:2px;opacity:0;animation:conf var(--d) cubic-bezier(.2,.7,.4,1) .2s forwards}
@@ -674,11 +642,7 @@ body.sbx .ftip{bottom:calc(env(safe-area-inset-bottom) + 66px)}
 @media (min-width:900px){.pbtns{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .mlang{margin:10px 0 2px;font-weight:700;font-size:14px;color:var(--muted)}
 /* Glums (20 Dec 2026): every row of the parents' table on ONE line, phone included */
-.prow{display:grid;grid-template-columns:minmax(0,1.5fr) 1fr 1.4fr .8fr;white-space:nowrap;gap:8px;align-items:center;text-align:left;border:0;background:var(--bg);border-radius:12px;padding:8px 12px;font:inherit;font-size:14px;color:inherit;cursor:pointer}
-.prow b{font-size:15px}
-.prow>*{overflow:hidden;text-overflow:ellipsis}.prow.phead{background:none;cursor:default;padding-block:0;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
-.prow .ws{display:none}
-@media (max-width:640px){.prow{grid-template-columns:minmax(0,1fr) 2em 6.2em 3.9em;gap:5px;padding:8px 10px;font-size:13px}.prow b{font-size:13.5px}.prow .wl{display:none}.prow .ws{display:inline}.prow.phead{font-size:9.5px;letter-spacing:0}.prow.phead>*{overflow:visible}}
+
 @media (prefers-reduced-motion: reduce){.mascot *,.monster svg,.shot{animation:none!important}}
 
 /* v4: Monstres Malins. Drawn icons, themes, familiars, one reveal per kind of unlock */
@@ -1154,29 +1118,9 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 /* PAR-15 (Glums 2026-12-21): in the visit Gribouille is big and stands in the scene, not in a bar: no panel behind him */
 .gtbox{background:none;box-shadow:none;padding:0;width:min(calc(100vw - 20px),720px)}
 .gtbox .gimg{width:clamp(120px,30vw,210px);filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}.gtbox .gbub{font-size:clamp(17px,4.2vw,23px);background:var(--bg)}
-/* backlog PAR-13: Espace parents in parts, in the order a parent looks */
-.psec{margin:14px 0 0;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
-.psech{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;flex-wrap:wrap}.psech .psort{margin-top:6px}.psech+.ptable{margin-top:6px}
-.pweek{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}.pweek span{background:var(--bg);border-radius:12px;padding:8px 10px;text-align:center;font-size:14px}.pweek b{display:block;font-size:24px;line-height:1.1}
-/* PAR-39: a 4th number, the first fights (2 by 2 on a phone) */
-.pweek.four{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:640px){.pweek.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.prow.pnone{opacity:.5}
-/* SON-07: the speed of the voices, in the parents' settings */
-.pspeed{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:8px}
-.pspeed label{font-weight:800}.pspr{flex:1 1 220px;display:flex;align-items:center;gap:8px}.pspr small{color:var(--muted);white-space:nowrap}
-.pspr input{flex:1;min-width:0;accent-color:var(--accent);height:32px}.pspeed .btn{margin:0;min-height:40px}
-/* PAR-16: « À surveiller » rows share the table's subject column; details in two lines; the action on the right */
-.psub{margin:10px 0 0;font-size:13.5px;font-weight:800;color:var(--muted)}.psub .ico{width:1.3em;height:1.3em;vertical-align:-.3em}
-.prow.pw{grid-template-columns:minmax(0,1.5fr) minmax(0,2.4fr) minmax(max-content,.8fr);white-space:normal;cursor:default;min-height:52px}button.prow.pw{cursor:pointer}
-.prow.pw .pwd{display:flex;flex-direction:column;gap:1px;min-width:0}.prow.pw .pwd small{color:var(--muted);font-size:12.5px;line-height:1.3}
-.prow.pw .btn{justify-self:end;margin:0;font-size:15px;min-height:40px;padding:6px 12px}
-@media (max-width:640px){.prow.pw{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.prow.pw .pwd{grid-column:1/-1;order:3}.prow.pw .wl{display:inline}}
-.pbtns.one{grid-template-columns:1fr}.results .psec+.pbtns{margin-top:6px}
-@media (min-width:600px){.results .psec+.pbtns:not(.one){grid-template-columns:repeat(3,minmax(0,1fr))}}
-.cdrow .btn{font-size:15px;min-height:40px;padding:6px 12px}.cdrow{font-size:14px}
-.cdpar .sub2{font-size:14px}
-.results .psec+.pbtns:not(.one) .btn{font-size:16px;min-height:46px}
-@media (max-width:599px){.results .psec+.pbtns:not(.one){grid-template-columns:1fr;gap:8px}.results .psec+.pbtns:not(.one) .btn{justify-content:flex-start;text-align:left}}
+
+.pbtns.one{grid-template-columns:1fr}
+
 /* backlog JEU-14: a sleeping monster wakes up (wakeReveal) */
 .wakervl .stage{display:flex;align-items:flex-end;justify-content:center}
 .wakervl .wkmon{position:relative;width:min(56vw,240px);height:min(50vw,210px)}.wakervl .wkmon .monster{width:100%;height:100%}
@@ -1194,18 +1138,8 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.wakervl .wkclock{display:none}.wakervl.awake .wkbang{opacity:1;transform:none;animation:none}.wakervl.awake .wkmon .monster{animation:none}}
 /* backlog JEU-13: victory puts the prize forward, BIG; defeat stays fun and kind */
 .end.win .endtitle{font-size:clamp(34px,8vw,52px);color:var(--accent);animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
-.gearbig{display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,28px);width:100%;max-width:560px;margin:4px auto;background:color-mix(in srgb,var(--star) 16%,var(--bg));border-radius:24px;padding:14px 12px}
-.gearbig .gbme{width:clamp(120px,34vw,200px);flex:none}
-.gearbig .gbme:has(g.pet){margin-right:clamp(28px,8vw,56px)}
-.gearbig .gbprize{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;flex:1 1 0}
-.gearbig .gbprize b{font-family:var(--display);font-size:clamp(20px,5vw,28px);color:#B45309;line-height:1.1}
-.gearbig .gbprize span{font-weight:700;font-size:clamp(15px,3.8vw,19px)}
-.gbhalo{position:relative;width:clamp(110px,30vw,180px);aspect-ratio:1;display:grid;place-items:center;margin-bottom:4px}
-.gbhalo::before{content:'';position:absolute;inset:-8%;border-radius:50%;background:repeating-conic-gradient(rgba(255,200,60,.5) 0 12deg,transparent 12deg 24deg);-webkit-mask:radial-gradient(circle,#000 35%,transparent 70%);mask:radial-gradient(circle,#000 35%,transparent 70%);animation:rays-spin 12s linear infinite}
-.gbhalo::after{content:'';position:absolute;inset:14%;border-radius:50%;background:radial-gradient(circle,rgba(255,240,180,.95),rgba(255,214,90,.35) 70%,transparent 72%)}
 .gbpic{position:relative;z-index:1;width:78%;height:78%;display:grid;place-items:center;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
 .gbpic svg,.gbpic .tsw{width:100%;height:100%}.gbpic .gbdecor{display:block;width:100%;height:80%;border-radius:12px;border:3px solid #fff}
-.gearbig.go .gbpic{animation:gbpop .6s cubic-bezier(.3,1.7,.5,1),float2 2.6s ease-in-out .6s infinite}.gearbig.go .gbme{animation:gbpop .6s cubic-bezier(.3,1.7,.5,1) .15s both}
 @keyframes gbpop{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}@keyframes float2{50%{transform:translateY(-6%)}}
 .endconf{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
 .endconf i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:endfall var(--d) linear var(--w) forwards;opacity:0}
@@ -1409,7 +1343,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 #chrono{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px);z-index:40;pointer-events:none;
  display:flex;align-items:center;gap:5px;font:800 15px/1 var(--body);color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:99px;padding:4px 10px 4px 7px;box-shadow:0 2px 8px rgba(0,0,0,.12);opacity:.92}
 #chrono .ico{width:20px;height:20px}
-.pchrono{cursor:pointer;justify-content:space-between}.pchrono>span{flex:1 1 220px;font-weight:800}.pchrono small{display:block;font-weight:400;color:var(--muted);margin-top:2px}
+
 .pswitch{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:99px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .2s}
 .pswitch::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
 .pswitch:checked{background:var(--ok)}.pswitch:checked::after{transform:translateX(22px)}
@@ -1424,13 +1358,9 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 #pgate .pgbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 #pgate .shake{animation:albshake .45s ease-in-out}
 /* résumé de la semaine (PAR-03) */
-.pdig{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:8px;align-items:start}
-.pdig>div{background:var(--bg);border-radius:12px;padding:8px 12px;font-size:14px}
-.pdig .psub{margin:0 0 4px}.pdig p{margin:0}.pdig ul{margin:0;padding-left:18px}.pdig li{margin:2px 0}.pdig small{color:var(--muted)}
-.pdig .pdw.low{box-shadow:inset 0 0 0 2px var(--bad)}.pdig .btn{margin-top:6px;font-size:14px;padding:6px 12px}
+
 /* PAR-05: the session timer (Réglages) and the pause screen */
-.pseance,.pclass{justify-content:space-between}.pseance>span,.pclass>span{flex:1 1 220px;font-weight:800}.pseance small,.pclass small{display:block;font-weight:400;color:var(--muted);margin-top:2px}
-.pseance select,.pclass select{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--paper);color:var(--ink)}
+
 .fcard.seance{margin:40px auto auto;align-items:center;text-align:center}.seance #seplus{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:8px}
 .seance #seplus small{font-weight:400;font-size:13px;opacity:.75}
 /* PAR-02: several children */
@@ -1469,7 +1399,6 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .mlvb{min-width:28px;height:30px;border-radius:9px;border:2px solid var(--line);background:var(--paper);font:700 14px var(--display);color:inherit;padding:0 4px;display:grid;place-items:center}
 .mlvb.on{background:var(--accent,#4F46E5);border-color:var(--accent,#4F46E5);color:#fff}.mlvb:disabled,.mlvb[data-shut]{opacity:.55}.mlvb .mlock{width:16px;height:16px}
 .minicard .mlvl{font-weight:800}.mlvup{font-weight:800;color:#16A34A}
-
 
 /* JEU-44: the correction card of a wrong answer, the same in every subject (fixCard in 03-ecrans.js) */
 .fixc{width:min(640px,100%);margin:0 auto;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;color:var(--ink);background:var(--paper);border-radius:22px;padding:16px 18px 18px}
@@ -1596,9 +1525,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.tuegg.wobble{animation:none}}
 /* PAR-36: the first adventure, Espace parents */
 /* PAR-45: the account in three sentences */
-.pbilan{background:var(--bg);border-radius:14px;padding:12px 14px;margin:8px 0 10px}.pbilan ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.pbilan li{display:flex;gap:10px;align-items:flex-start;font-size:16px;line-height:1.35}.pbilan .bic{flex:none;width:26px;text-align:center;font-size:20px;line-height:1.1}.pbilan .bic .ico{width:26px;height:26px}.pbilan .btn{margin:10px 0 0 36px;font-size:15px;padding:8px 14px}@media(max-width:600px){.pbilan .btn{margin-left:0;width:100%}}
-#view>.pbilan{background:var(--paper);border-radius:20px}
-.pfirst{margin-bottom:10px}.pfirst .pdig small{display:block;margin-top:4px}
+
 /* CON-30: scales (thermometer, measuring jug) */
 .grad{max-width:240px}.grad text{font:700 15px var(--display);fill:currentColor;stroke:none}.grad .u{font-size:17px}
 /* PAR-27: three eggs, the child picks one */
@@ -1812,6 +1739,54 @@ html.cataon{overflow:hidden}
 .map .ft.aim .dot,.map .ft.aim .pk{fill:#fff;stroke:#2B1E3F;stroke-width:2px}.map .ft.aim .ln{stroke:#2B1E3F;stroke-opacity:1}
 .maim{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;margin:8px 0 4px;font-weight:700;color:var(--muted)}
 .maim[hidden]{display:none}
+/* ---------- Espace parents (PAR-73 to PAR-79, Glums 26/12): a page of its own, three tabs, icons rather than words ---------- */
+.ep{display:flex;flex-direction:column;gap:14px}.ep p{margin:0}
+.ep .ic{display:inline-flex;align-items:center;justify-content:center;font-size:24px;line-height:1}.ep .ic .ico,.ep .ic .emi{width:1.25em;height:1.25em}
+.ept{display:flex;gap:4px;background:var(--paper);border-radius:22px;padding:5px}
+.ept button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border:0;background:none;border-radius:18px;padding:8px;font-weight:800;font-size:16px;min-height:52px;color:var(--muted)}
+.ept button[aria-current=page]{background:var(--ink);color:var(--paper)}
+.epc{background:var(--paper);border-radius:20px;padding:16px 18px}.epc h2{font-size:19px;margin:0 0 10px}
+.ep .big{font-family:var(--display);font-weight:600;font-size:27px;line-height:1.15}
+/* a count: its icon, its number */
+.epis{display:flex;flex-wrap:wrap;gap:6px 18px}.epi{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:16px}
+/* the time of the week: the total, then one bar per day */
+.epw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 32px;align-items:center}.epw .big{display:flex;align-items:center;gap:10px;font-size:40px;white-space:nowrap}.epw .big .ic{font-size:32px}.epw .lab{color:var(--muted);font-size:15px}.epw .epis{margin-top:10px}
+.epd{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end}
+.epd span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:var(--muted)}.epd .now{color:var(--ink);font-weight:800}
+.epd i{display:flex;align-items:flex-end;width:100%;max-width:30px;height:58px;border-radius:8px;background:var(--bg);overflow:hidden}.epd u{display:block;width:100%;background:var(--accent);border-radius:8px}
+/* lists: one line per row, a thin line between them */
+.epl{display:flex;flex-direction:column}
+.epl>*{display:grid;align-items:center;gap:6px 14px;padding:13px 0;border:0;border-top:1.5px solid var(--bg);background:none;text-align:left;font-size:16px;width:100%}.epl>[hidden]{display:none}
+.epl>:first-child{border-top:0;padding-top:4px}.epl>:last-child{padding-bottom:4px}
+.epl b{font-size:17px}
+/* the bar of a level, with the current level in a bubble where it stops */
+.epb{position:relative;display:block;height:14px;border-radius:99px;background:var(--bg);margin:7px 15px 7px 0}.epb i{display:block;height:100%;min-width:14px;border-radius:99px;background:var(--accent)}.epb.off i{display:none}
+.epb b{position:absolute;top:50%;transform:translate(-50%,-50%);min-width:31px;height:31px;padding:0 4px;border-radius:99px;border:3px solid var(--accent);background:var(--paper);color:var(--ink);font-size:15px!important;line-height:25px;text-align:center}
+.epn{min-width:26px;text-align:center;font-size:15px;font-weight:700;color:var(--muted);white-space:nowrap}
+.chev{color:var(--muted);font-weight:800;font-size:20px;line-height:1}.epoff{opacity:.5}.epnone{text-align:center;color:var(--muted)}
+.eps{grid-template-columns:34px minmax(0,1fr) minmax(0,1.7fr) 32px 12px}
+/* the account of the last day */
+.epa{grid-template-columns:36px minmax(0,1fr);align-items:start!important;line-height:1.35}.epa>.ic{font-size:28px}.epa>div>b{display:block;margin:4px 0 6px}.epa small{color:var(--muted)}
+.epth{display:inline-flex;align-items:center;gap:7px;font-size:16px}.epeve p{margin-bottom:8px}.epeve .btn{margin:4px 0 0}.epfirst{display:grid;gap:6px 14px;padding-top:13px;border-top:1.5px solid var(--bg)}.epfirst:first-child{border:0;padding:0}
+.epeve .pwhy{margin:0 0 8px}.pwhy summary{display:inline-flex;align-items:center;gap:6px;min-height:36px;font-weight:700;font-size:15px;color:var(--muted);cursor:pointer;list-style:none}.pwhy summary::-webkit-details-marker{display:none}.pwhy summary .ico{width:22px;height:22px}.pwhy p{color:var(--muted)}
+/* what waits: the monster, its subject, what is left */
+.epx{grid-template-columns:58px minmax(0,1fr) auto}.epm .mon,.epm>img,.epm>svg{display:block;width:56px;height:56px;object-fit:contain}.epx small{display:flex;align-items:center;gap:6px;margin-top:3px;color:var(--muted);font-size:15px}.epx small .ic{font-size:20px}.epx .btn{margin:0;min-height:44px;padding:6px 14px;font-size:15px}
+.epr{grid-template-columns:34px minmax(0,1fr) auto;min-height:58px}label.epr{cursor:pointer}
+.epr select{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--paper);color:var(--ink)}
+.epr input[type=range]{width:min(34vw,220px);height:32px;accent-color:var(--accent)}
+/* the detail of a subject: its level, then one line per skill, its state in an icon and a word */
+.eph{display:grid;grid-template-columns:44px minmax(0,1fr) 32px;align-items:center;gap:8px 14px}.eph>.ic{font-size:32px}.eph .epb{height:20px;grid-column:1/3;margin-left:0}.eph .epb b{min-width:40px;height:40px;line-height:34px;font-size:19px!important}.eph>.big{grid-column:2/-1}.eph>.epi{grid-column:1/-1;margin-top:4px}.eph:not(:has(.epn .ic)) .epn{display:none}.eph:not(:has(.epn .ic)) .epb{grid-column:1/-1;margin-right:0}
+.epk{grid-template-columns:34px minmax(0,1.2fr) minmax(0,1.2fr) 32px 124px}.epk.nolv{grid-template-columns:34px minmax(0,1fr) auto}
+.etat{display:flex;align-items:center;gap:7px;font-weight:700;font-size:15px;white-space:nowrap}.etat .ic{font-size:19px}.etat.e-new{color:var(--muted)}
+.epe{grid-template-columns:minmax(0,1fr) auto auto}.epe .bad{color:var(--bad);font-weight:800}.epe .good{color:var(--ok);font-weight:800}
+.eplink{display:block;margin:0 auto;border:0;background:none;color:var(--muted);font-weight:700;font-size:15px;text-decoration:underline;padding:10px;min-height:44px}.epredo{align-self:center}
+@media (max-width:640px){
+ html:has(.ep.adult) .top h1{font-size:20px}
+ .ept button{flex-direction:column;gap:3px;font-size:14px}.epw{grid-template-columns:1fr;gap:16px}.epw .big{font-size:36px}
+ .eps{grid-template-columns:32px minmax(0,1fr) auto 12px;row-gap:4px}.epk{grid-template-columns:32px minmax(0,1fr) auto;row-gap:4px}
+ .eps .epb,.epk .epb{grid-column:2;grid-row:2}.eps .epn,.epk .epn{grid-row:2;grid-column:3}.eps .chev{grid-column:4;grid-row:1/3}
+ .epk>b{grid-column:2;grid-row:1}.epk .etat{grid-column:3;grid-row:1}.epk .epn{justify-self:end}.epx{gap:6px 10px}.epx .btn{padding:6px 10px}
+ .epe{grid-template-columns:auto minmax(0,1fr)}.epe>:first-child{grid-column:1/-1}.epe .good{text-align:right}}
 /* JEU-101 (Glums 26/12 03:03, chosen on a board of 8 layouts): the treasure tiles show their three drawings in a TIGHT
    PYRAMID, same size, almost touching, the newest on top (lists are oldest first, so :last-child is the newest); two
    drawings sit side by side, one is big. « Moi » shows a bigger face. Mockups: backlog-essais/tresors-affichage. */
@@ -1832,5 +1807,53 @@ html.cataon{overflow:hidden}
 .hpage .tiles.coll .tstk .stk:first-child:nth-last-child(2){grid-row:1;grid-column:1;transform:rotate(-6deg) translateX(10%)!important}
 .hpage .tiles.coll .tstk .stk:first-child:nth-last-child(2)+.stk{grid-row:1;grid-column:2;margin:0!important;transform:rotate(6deg) translateX(-10%)!important}
 .hpage .tiles.coll .tstk .stk.tw{width:min(48cqh,46cqw)!important;height:min(36cqh,34cqw)!important}
+/* JEU-114: the next monster takes the place of the beaten one */
+.monin{animation:monin .6s cubic-bezier(.2,1.5,.4,1)}@keyframes monin{from{transform:scale(.2);opacity:0}}
+/* JEU-125 (Glums 26/12): wherever there are four answers, two rows of two, in two columns of the same width */
+.lpics:has(>.lpic:nth-child(4):last-child){grid-template-columns:repeat(2,1fr);width:min(520px,100%)}
+@media (min-width:700px){
+ .lsopts:has(>.lsopt:nth-child(4):last-child){grid-template-columns:1fr 1fr}
+}
+@media (min-width:700px) and (orientation:portrait){.choices.pics.c4:has(>button:nth-child(4):last-child){--pc:2!important;max-width:330px}} /* sideways they stay in one row, else the last two are under the screen */
+@media (orientation:landscape) and (min-width:760px){body.battle .lpics:has(>.lpic:nth-child(4):last-child) .lpic{min-height:78px;padding:6px 0;font-size:60px}} /* sideways, the second row of pictures stays on the screen */
+/* PAR-82: the pages of a victory (45-victoire.js), one thing to do on each */
+body.vicpage header,body.vicpage #backfloat{display:none}
+.vic{min-height:calc(100dvh - var(--vy,40px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.4dvh,26px);text-align:center;position:relative}
+.vic p{margin:0}.vic .endtitle{font-size:clamp(40px,9vw,76px);line-height:1;color:var(--accent);margin:0;-webkit-text-stroke:8px var(--paper);paint-order:stroke fill;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+.vic .next{font-weight:700;background:var(--paper);border-radius:999px;padding:6px 18px}.vic .bonusline,.vic .allwon{background:var(--paper);border-radius:22px;padding:10px 16px}
+.vicduo{display:flex;align-items:center;justify-content:center;gap:clamp(14px,6vw,80px);width:100%}
+.vicme{width:clamp(124px,28dvh,300px);flex:none}.vicme:has(g.pet){margin-right:clamp(34px,8dvh,90px)}.vicend .vicme{width:clamp(150px,34dvh,430px)}.vicend.long .vicme{width:clamp(120px,24dvh,280px)}
+.vicgift{border:0;background:none;padding:0;position:relative;width:clamp(120px,24dvh,240px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;flex:none}
+.vicgift:before{content:'';position:absolute;inset:0;border-radius:50%;background:#FFF3C4;box-shadow:0 0 0 6px #FFC93C,0 0 0 14px rgba(255,201,60,.35);animation:vicring 1.4s ease-in-out infinite}.vicgift.won{width:clamp(96px,17dvh,180px)}.vicgift.won:before{animation:none}
+@keyframes vicring{50%{transform:scale(1.06)}}
+.vicgift.fly{animation:vicfly .42s ease-in forwards}@keyframes vicfly{to{transform:translate(var(--fx),var(--fy)) scale(.45);opacity:.2}}
+.vicgrib{align-self:flex-start}.vicgrib .gbub{display:none}.vicgrib .guide .gimg{width:clamp(84px,15dvh,150px)}
+.vicgo{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
+.vicgo #twear{position:relative;font-size:clamp(24px,4.6vw,36px);padding:18px 50px;border-radius:26px;min-height:88px}
+.vichand{position:absolute;right:-24px;bottom:-34px;width:68px;pointer-events:none;filter:drop-shadow(0 4px 5px rgba(0,0,0,.3));animation:vichand 1.5s ease-in-out infinite}.vichand svg{width:100%;height:auto;display:block}
+.vicwear:not(.guided) .vichand{animation:vichand 1.5s ease-in-out infinite,fin .3s 6s backwards}
+@keyframes vichand{0%,100%{transform:translate(24%,24%)}45%,60%{transform:none}52%{transform:scale(.88)}}
+.vicnext{display:flex;align-items:center;gap:14px;border-radius:30px;padding:12px 30px 12px 22px;min-height:112px;animation:vicbeat 1.6s ease-in-out 1.6s infinite}.vicnext b{font-family:var(--display);font-weight:600;font-size:clamp(20px,3.4vw,30px);line-height:1.15;text-align:left;max-width:7.5em}
+.vicnext .shadow{width:104px;height:96px;flex:none}.vicnext .shadow svg,.vicnext .shadow .nlimg{width:100%;height:100%;filter:brightness(0)!important;opacity:.55}.vicnext .shadow svg svg,.vicnext .shadow svg .nlimg{opacity:1}
+@keyframes vicbeat{0%,60%,100%{transform:none}75%{transform:scale(1.04)}}
+.starrow{display:flex;gap:4px;justify-content:center;max-width:100%;background:var(--paper);border-radius:999px;padding:6px 14px}.starrow svg{flex:0 1 46px;min-width:0;width:100%;height:auto;animation:vicstar .35s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.4s + var(--i)*.1s)}
+.starrow polygon{fill:color-mix(in srgb,var(--ink) 5%,transparent);stroke:color-mix(in srgb,var(--muted) 55%,transparent);stroke-width:3.4;stroke-linejoin:round}.starrow .on polygon{fill:#FFC93C;stroke:#2B1E3F}.tdark .starrow .on polygon{stroke:#FFC93C}.starrow path{stroke:#fff;stroke-width:3.4;stroke-linecap:round}
+@keyframes vicstar{from{opacity:0;transform:scale(.2)}}
+@media(max-width:500px){.vicend .vicgo{flex-direction:column;gap:14px}.vicme{width:clamp(112px,30vw,124px)}.vicgift{width:33vw}.vicend .vicme{width:clamp(130px,25dvh,210px)}.vicduo:has(.won) .vicme{width:112px}.vicgift.won{width:26vw}.vicduo .vicme:has(g.pet){margin-right:38px}.starrow{gap:2px;padding:5px 10px}.vicnext{min-height:92px}.vicnext .shadow{width:80px;height:74px}}
+@media(prefers-reduced-motion:reduce){.vic *,.vicgift:before{animation:none!important}}
+/* PAR-81 (Glums 26/12): the character maker keeps the character in sight, at the top, or on the left when the screen lies
+   flat; only the choices scroll. The sentence of Gribouille is said, not written; a tap on him says it again */
+.ftue:has(.fmake){overflow:hidden;padding:0}
+.fcard.fmake{width:100%;height:100dvh;margin:0;gap:0;display:grid;grid-template:auto minmax(0,1fr) auto / 1fr}
+.fmtop{background:var(--bg);padding:calc(env(safe-area-inset-top) + 14px) 16px 12px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;box-shadow:0 4px 0 var(--line);z-index:2}
+.fmtop .gbub{display:none}.fmtop .guide .gimg{width:clamp(52px,12vw,120px)}
+.fmtop .fme{width:auto;margin:0;grid-column:2}.fmtop .fme svg{height:clamp(150px,30dvh,400px);width:auto;display:block}
+.fmtop .nameline{grid-column:1/-1;margin:0}.fmtop .nameline small{display:none}
+.fmrows{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 16px;display:flex;flex-direction:column;justify-content:safe center;gap:10px}
+.fmrows .sect{margin:6px 0 0;text-align:center}.fmrows .chips{justify-content:center;margin:0 0 4px}
+.fmake .fdonerow{gap:14px;align-items:center;margin:0;padding:12px 16px calc(env(safe-area-inset-bottom) + 14px)}
+@media(max-width:699px){.fmtop .fme svg{height:clamp(120px,22dvh,220px)}.fmrows{justify-content:flex-start}}
+@media(min-width:700px){.fmrows .chip:not(.sw){font-size:19px;padding:12px 20px}.fmrows .chip.sw{width:58px;height:58px}.fmrows .sect{font-size:17px}}
+@media(min-width:700px) and (orientation:landscape){.fcard.fmake{grid-template:minmax(0,1fr) auto / 40% 1fr}.fmtop{grid-row:1/3;grid-template:auto 1fr auto / 1fr;justify-items:center;box-shadow:4px 0 0 var(--line)}.fmtop .guide{justify-self:start}.fmtop .fme{grid-column:1}.fmtop .fme svg{height:54dvh}}
 /* JEU-107: on the subject page, the Exercice button when a monster sleeps (same look as the exercise that wakes it) */
 .sub.wake .wakepill{display:inline-block;box-shadow:0 0 0 2px #fff}

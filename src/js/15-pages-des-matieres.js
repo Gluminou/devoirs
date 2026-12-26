@@ -88,7 +88,7 @@ const lvHtml=(j,n,m,v)=>(n>1?`<span class="lvn">${tt('Niveau {n}',{n:j+1})}</spa
 // JEU-119: up to six levels, one star each, gold once she has done that level in her own exercises (or mastered it all);
 // more levels than that: the level in words
 const lvText=x=>x.n>1?tt('Niveau {n}',{n:x.j+1})+' '+tt('sur {n}',{n:x.n}):tt('Niveau unique');
-const exStars=(on,n,cls)=>`<span class="stars${cls?' '+cls:''}" aria-hidden="true">${Array.from({length:n},(_,k)=>`<svg viewBox="0 0 48 48" class="${k<on?'on':''}"><path d="M24 5l5.7 12.4 13.5 1.6-10 9.2 2.7 13.4L24 34.9l-11.9 6.7 2.7-13.4-10-9.2 13.5-1.6z"/></svg>`).join('')}</span>`;
+const exStars=(on,n)=>`<span class="stars" aria-hidden="true">${Array.from({length:n},(_,k)=>`<svg viewBox="0 0 48 48" class="${k<on?'on':''}"><path d="M24 5l5.7 12.4 13.5 1.6-10 9.2 2.7 13.4L24 34.9l-11.9 6.7 2.7-13.4-10-9.2 13.5-1.6z"/></svg>`).join('')}</span>`;
 const lvStars=x=>x.n<=6?exStars(x.m?x.n:Math.max(0,x.v==null?x.j:Math.min(x.j,x.v)),x.n):`<small>${lvText(x)}</small>`;
 
 /* ---------- dictation: one line per language, a monster per language ---------- */

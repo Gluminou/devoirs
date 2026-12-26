@@ -26,7 +26,10 @@ for (const win of [true, false]) {
   if (nap) { await p.evaluate(() => document.querySelector('.cdlist [data-go]').click()); await p.waitForTimeout(200);
     if (!/^#maths\/exercice\//.test(await p.evaluate(() => location.hash))) bad.push(name + " : l'exercice qui réveille le monstre ne s'ouvre pas");
     await p.evaluate(() => { location.hash = '#maths/test'; }); await p.waitForTimeout(300); await end(win); }
-  await p.evaluate(() => { const r = document.getElementById('reveal'); if (r) r.remove(); document.getElementById('done').click(); }); await p.waitForTimeout(200);
+  // PAR-82: a victory is a present to open, then « Je le mets ! » for something to wear, then the last page
+  if (win) for (let i = 0; i < 60 && !await p.$('#done'); i++) { await p.evaluate(() => { const r = document.getElementById('reveal');
+    if (r) { r.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); r.querySelector('#rok')?.click(); } else document.getElementById('twear')?.click(); }); await p.waitForTimeout(200); }
+  await p.evaluate(() => { document.getElementById('done').click(); }); await p.waitForTimeout(200);
   const h = await p.evaluate(() => location.hash); if (h !== '#maths') bad.push(`${name} : « Terminer » ne revient pas à la matière (${h})`);
 }
 // SON-21: the end of an exercise never plays the wrong-answer sound; from 70 % on an exercise that wakes the monster, and

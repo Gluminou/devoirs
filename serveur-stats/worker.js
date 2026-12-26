@@ -20,7 +20,7 @@ export const CHAMPS = {
   test_fin: ['c', 'l', 'n', 'r', 'ok', 'q', 'p', 'z'], reveil: ['c', 'l', 'n'], exercice_fin: ['c', 'l', 'ok', 'q', 'sec'],
   premiere_fin: ['r'],
   tuto: ['e', 'r'],
-  combat_doux: ['n'],
+  depart_baisse: ['c', 'l', 'n'], combat_doux: ['n'],
   minijeu_tot: ['c', 'n'],
   fin_classe: ['c', 'l', 'n'],
   bonus_langues: ['n'],
