@@ -1922,7 +1922,7 @@ function run(id){const pk=P(),E=exOf(pk).find(e=>e.id===id);if(!E)return menu();
   // one more done for a monster asleep in this language (the exercises of the kinds she missed in the fight)
   const cd=typeof cdAfter==='function'?cdAfter('lecture',pk.code+'|'+id,ok,n):'';
   const avg=Math.round(ms/n/100)/10,log=store.get('devoirs-local.lect.log',[]);log.push({d:new Date().toISOString().slice(0,10),lang:pk.code,id,k,ok,n,s:avg});store.set('devoirs-local.lect.log',log.slice(-60));
-  endCard(ok,n,'lecture',id,()=>run(id),'#lecture/exercice',(cd&&ok/n<CD_MIN?cd:cd+msg)+`<p class="note">⏱ ${tt('{s} s en moyenne par question',{s:String(avg).replace('.',',')})}</p>`)}})}
+  endCard(ok,n,'lecture',id,()=>run(id),'#lecture/exercice',cd&&ok/n<CD_MIN?cd:cd+msg)}})}
 
 /* ---------- Tests (4.80): the monsters of Lecture, one row per language like the dictation ---------- */
 // 15 questions mixing the exercises the language offers at the monster's step (each kind in turn, half on what the

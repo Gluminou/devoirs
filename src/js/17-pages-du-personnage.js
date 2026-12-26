@@ -7,11 +7,15 @@ const atWin=(e,c)=>ladderOf(c).indexOf(e)+1;
 const nextAt=(c,k)=>{const W=rowsWon(c),n=Math.min(...rowsNext(c),Infinity),L=ladderOf(c).map((e,j)=>e[0]===k&&!W.includes(j+1)?j+1:0).filter(Boolean);return L.find(r=>r>=n)||L[0]||0};
 // Familiars and themes, as boxes: what she has first, then what is still hidden (padlock), in the order she will win them.
 const orderPicks=l=>l.sort((x,y)=>(y.own-x.own)||(x.n-y.n)).map(x=>x.h).join('');
+// what a page of familiars or themes can hold for now: hers, and the ones her class can give (JEU-140)
+const pickAll=(T,k,own)=>pickCats().reduce((t,c)=>t+(T[c]||[]).filter((_,i)=>own(c,i)||gearNext(c)&&!rowSoon(c,atWin(k+i,c))).length,0);
+// the monsters she can meet first, then the next classes, in order
+const rowOrder=(c,n)=>rowSoon(c,n)?n+1000*(1+['CP','CE1','CE2'].indexOf(rowClass(c,n))):n;
 const pickCats=()=>Object.keys(CATS).filter(hasGear);
 // pform: under each grown familiar, « Petit » and « Grand » to choose its form (JEU-38, Mes familiers only)
 function petPicks(pform){const mine=myPets(),cur=myPet(),l=[];
  pickCats().filter(c=>PETS[c]).forEach(c=>PETS[c].forEach((p,i)=>{const m=mine.find(x=>x.cat===c&&x.i===i),n=atWin('F'+i,c),nx=!m&&rowsNext(c).includes(n);if(!m&&!gearNext(c))return;
-  l.push({own:m?1:0,n,h:m?((m.grew||petFeteHas(c,i))&&pform?'<div class="pcell">':'')+`<button class="pick" data-pet="${c}:${i}" aria-pressed="${!!cur&&cur.cat===c&&cur.i===i}"><span class="pimg">${petPicture(c,i,m.stage)}</span><b>${esc(p.short)}</b><small>${CATS[c].icon} ${m.grew?tt('a grandi !'):esc(CATS[c].name)}</small></button>`+(m.grew&&pform?`<div class="pform" role="group" aria-label="${esc(p.short)}"><button data-pf="${c}:${i}:1" aria-pressed="${m.stage<2}">${tt('Petit')}</button><button data-pf="${c}:${i}:0" aria-pressed="${m.stage>1}">${tt('Grand')}</button></div>`:'')+((m.grew||petFeteHas(c,i))&&pform?petFeteSwitch(c,i)+'</div>':'')
+  l.push({own:m?1:0,n:rowOrder(c,n),h:m?((m.grew||petFeteHas(c,i))&&pform?'<div class="pcell">':'')+`<button class="pick" data-pet="${c}:${i}" aria-pressed="${!!cur&&cur.cat===c&&cur.i===i}"><span class="pimg">${petPicture(c,i,m.stage)}</span><b>${esc(p.short)}</b><small>${CATS[c].icon} ${m.grew?tt('a grandi !'):esc(CATS[c].name)}</small></button>`+(m.grew&&pform?`<div class="pform" role="group" aria-label="${esc(p.short)}"><button data-pf="${c}:${i}:1" aria-pressed="${m.stage<2}">${tt('Petit')}</button><button data-pf="${c}:${i}:0" aria-pressed="${m.stage>1}">${tt('Grand')}</button></div>`:'')+((m.grew||petFeteHas(c,i))&&pform?petFeteSwitch(c,i)+'</div>':'')
    :nx?`<button class="pick locked next" data-go="${gearGo(c)}" aria-label="${tt('Combattre pour le gagner')}"><span class="pimg">${petPicture(c,i,1)}${lockBadge(1)}</span><b>???</b><small>${CATS[c].icon} ${gearWhen(c,n)}</small></button>`
    :`<div class="pick locked"><span class="pimg">${petPicture(c,i,1)}${lockBadge(0)}</span><b>???</b><small>${CATS[c].icon} ${gearWhen(c,n)}</small></div>`})}));
  // PAR-26: the familiar of her first egg comes first, with its own little egg instead of a subject
@@ -20,7 +24,7 @@ function petPicks(pform){const mine=myPets(),cur=myPet(),l=[];
  return `<button class="pick" data-pet="" aria-pressed="${!cur}"><span class="pimg"><span class="none">—</span></span><b>${tt('Aucun')}</b><small>&nbsp;</small></button>`+orderPicks(l)}
 function themePicks(){const cur=themeRef(),l=[];
  pickCats().filter(c=>THEMES[c]).forEach(c=>THEMES[c].forEach((t,i)=>{const own=gearState(c).themes.includes(i),n=atWin('T'+i,c),nx=!own&&rowsNext(c).includes(n);if(!own&&!gearNext(c))return;
-  l.push({own:own?1:0,n,h:own?`<button class="pick" data-th="${c}:${i}" aria-pressed="${!!cur&&cur.cat===c&&cur.i===i}">${themeSwatch(c,i)}<b>${esc(t.name)}</b><small>${CATS[c].icon} ${esc(CATS[c].name)}</small></button>`
+  l.push({own:own?1:0,n:rowOrder(c,n),h:own?`<button class="pick" data-th="${c}:${i}" aria-pressed="${!!cur&&cur.cat===c&&cur.i===i}">${themeSwatch(c,i)}<b>${esc(t.name)}</b><small>${CATS[c].icon} ${esc(CATS[c].name)}</small></button>`
   :nx?`<button class="pick locked next" data-go="${gearGo(c)}" aria-label="${tt('Combattre pour le gagner')}"><span class="tswbox">${themeSwatch(c,i)}${lockBadge(1)}</span><b>???</b><small>${CATS[c].icon} ${gearWhen(c,n)}</small></button>`
   :`<div class="pick locked"><span class="tswbox">${themeSwatch(c,i)}${lockBadge(0)}</span><b>???</b><small>${CATS[c].icon} ${gearWhen(c,n)}</small></div>`})}));
  return `<button class="pick" data-th="" aria-pressed="${!cur}"><span class="tsw plain"></span><b>${tt('Classique')}</b><small>&nbsp;</small></button>`+orderPicks(l)}
@@ -55,7 +59,7 @@ function persoScreen(){header(heroName()||tt('Mon personnage'),'#');let a=avatar
 /* ---------- Mes familiers, Mes thèmes, Mon bestiaire (home tiles since 4.40, Glums): what she has, and what is still
    to win under a padlock (open for what her next victory brings: a tap goes to that fight) ---------- */
 function petsScreen(){header(tt('Mes familiers'),'#');
- const draw=()=>{const n=myPets().length,all=pickCats().reduce((t,c)=>t+(PETS[c]||[]).length,0)+(petBonus()?1:0);
+ const draw=()=>{const n=myPets().length,all=pickAll(PETS,'F',(c,i)=>gearState(c).pets.includes(i))+(petBonus()?1:0);
   view().innerHTML=`<div class="pagehero"><div class="mascot m-idle" id="bigme">${avatarSVG('')}</div></div>
    <p class="pageline">${n?(n>1?tt("{n} familiers sur {all} · touche-en un pour qu'il t'accompagne",{n,all}):tt("{n} familier sur {all} · touche-en un pour qu'il t'accompagne",{n,all})):tt('Bats des monstres pour gagner ton premier familier !')}</p>
    <div class="picks full">${petPicks(true)}</div>`;
@@ -65,7 +69,7 @@ function petsScreen(){header(tt('Mes familiers'),'#');
   fitPerso();document.fonts&&document.fonts.ready.then(()=>setTimeout(fitPerso,0))};
  draw()}
 function themesScreen(){header(tt('Mes thèmes'),'#');
- const draw=()=>{const n=pickCats().reduce((t,c)=>t+(THEMES[c]?gearState(c).themes.length:0),0),all=pickCats().reduce((t,c)=>t+(THEMES[c]||[]).length,0);
+ const draw=()=>{const n=pickCats().reduce((t,c)=>t+(THEMES[c]?gearState(c).themes.length:0),0),all=pickAll(THEMES,'T',(c,i)=>gearState(c).themes.includes(i));
   view().innerHTML=`<p class="pageline">${n?(n>1?tt("{n} thèmes sur {all} · touche-en un pour changer tout l'écran",{n,all}):tt("{n} thème sur {all} · touche-en un pour changer tout l'écran",{n,all})):tt('Bats des monstres pour gagner ton premier thème !')}</p>
    <div class="picks full thg">${themePicks()}</div>`;
   view().querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{pickTheme(b.dataset.th);sfx('swish');draw()});
@@ -128,7 +132,7 @@ function wardrobeScreen(){header(tt('Ma garde-robe'),'#');
    EQUIP[c].forEach((_,j)=>{if(!st.acc.includes(j)){const n=atWin('A'+j,c);if(n)locked.push({s:slotOf(c,j),c,j,n,next:NX.includes(n)})}});
    (ROBES[c]||[]).forEach((_,j)=>{if(!st.robes.includes(j)){const n=atWin('R'+j,c);if(n)locked.push({s:'robe',c,j,n,next:NX.includes(n)})}});
    (SHOES[c]||[]).forEach((_,j)=>{if(!st.shoes.includes(j)){const n=atWin('C'+j,c);if(n)locked.push({s:'shoes',c,j,n,next:NX.includes(n)})}})});
-  locked.sort((a,b)=>a.n-b.n);
+  locked.sort((a,b)=>rowOrder(a.c,a.n)-rowOrder(b.c,b.n));
   view().innerHTML=`<div class="wrd"><div class="wrdme"><div class="mascot m-idle" id="bigme">${avatarSVG('')}</div></div><div class="wrdlist">
    <div class="wtabs">${WTABS().filter(t=>t.s.some(sl=>have.some(x=>x.s===sl)||locked.some(x=>x.s===sl))).map(t=>`<button data-wt="${t.s[0]}"><img src="art/bord/lw/${t.i}.webp" alt="">${t.n}</button>`).join('')}</div>
    ${OUTFIT_SLOTS.map(([sl,label])=>{if(sl==='robe'&&shortsOn())label=tt('Mon ensemble');const l=have.filter(x=>x.s===sl),lk=locked.filter(x=>x.s===sl);if(!l.length&&!lk.length)return '';

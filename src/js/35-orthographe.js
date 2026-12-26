@@ -39,7 +39,14 @@ function lgBonusWin(cat,was){if(cat!=='orthographe'||!lgBonusOn()||lgBonusLevel(
 function hasGear(c){return c==='dictee'?isShown('orthographe')&&(lgBonusN()>0||lgBonusOn()):isShown(c)}
 // what is still to win there is shown under a padlock (not the bonus when only one language is left)
 function gearNext(c){return c!=='dictee'||lgBonusOn()}
-function gearWhen(c,n){return c==='dictee'?tt('bonus {n}',{n}):tt('monstre {n}',{n})}
+/* JEU-140 (Glums 26/12): the presents of the next class stay in sight, their padlock says « Niveau CE1 » instead of a monster she
+   cannot meet yet. The totals count what her class can give (and what she has), and nothing there speaks of buying.
+   rowTop = the last row of a subject her class can win; rowClass = the class of a row past it. */
+function rowTop(c){const top=l=>stopTop(c,l||undefined)+1;return c==='dictee'?lgTop():c==='lecture'?catLangs(c).reduce((t,l)=>t+top(l),0):Math.max(...catLangs(c).map(top))}
+function rowClass(c,n){let R=CLASS_RANGES[c]||[];if(!Array.isArray(R))R=R[catLangs(c)[0]]||[];const g=['CP','CE1','CE2'],r=R.find(x=>g.includes(x[0])&&g.indexOf(x[0])>g.indexOf(gradeNow())&&n-1<=x[2]);
+ return r?r[0]:g[Math.min(2,g.indexOf(gradeNow())+1)]}
+const rowSoon=(c,n)=>n>0&&n>rowTop(c)&&!rowsWon(c).includes(n);
+function gearWhen(c,n){return rowSoon(c,n)?tt('Niveau {classe}',{classe:CLASS_NAME(rowClass(c,n))}):c==='dictee'?tt('bonus {n}',{n}):tt('monstre {n}',{n})}
 // where the next present of a subject is won (the bonus: in Orthographe)
 function gearGo(c){return c==='dictee'?'#orthographe/test':'#'+c+'/test'}
 // « Prochain bonus », with what is left: the languages done (✓) and the ones still to fight at that level
