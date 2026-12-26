@@ -437,7 +437,6 @@ body.battle #mascot,body.nocorner #mascot{display:none}
 .map .rg{stroke-width:.6px;vector-effect:non-scaling-stroke}
 .map .oc{fill:transparent}
 .map.tap .rg,.map.tap .oc{cursor:pointer}
-.map .oc.hi{fill:#2F7FD0;opacity:.75}
 .map .rg.good{fill:#24965F!important;stroke:#24965F!important}.map .rg.bad{fill:#D6455D!important;stroke:#D6455D!important}
 .map .oc.good{fill:#24965F;opacity:.6}.map .oc.bad{fill:#D6455D;opacity:.5}
 .flags{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:14px;justify-content:center}
@@ -497,7 +496,9 @@ body{padding-bottom:150px}
 
 .map.oceans .oc{stroke:#2F6FB0;stroke-width:1.2px;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
 .map.oceans .oc[data-o="pac"]{fill:#8EC5EE}.map.oceans .oc[data-o="atl"]{fill:#B3DAF5}.map.oceans .oc[data-o="ind"]{fill:#A2CFF1}.map.oceans .oc[data-o="arc"]{fill:#D3E9F8}.map.oceans .oc[data-o="aus"]{fill:#7FB4E0}
-.map.oceans .oc.hi{fill:#2F7FD0;opacity:.85}
+/* CON-150 (Glums 26/12, photo): the ocean asked was a dark blue among three other blues, unseen on the iPad. Now orange like
+   everything asked on a map, with a thick dashed plum outline so a colour-blind child sees it by its shape too */
+.map .oc.hi:not(.good):not(.bad),.map.oceans .oc.hi[data-o]:not(.good):not(.bad){fill:#F07A2B;fill-opacity:.9;opacity:1;stroke:#2B1E3F;stroke-width:3.5px;stroke-dasharray:10 6;vector-effect:non-scaling-stroke}
 .map.solved .rg{fill:#CDD2D9!important;stroke:#fff!important}
 .map.solved .rg.good{fill:#24965F!important;stroke:#1B7A4C!important}
 .map.solved.oceans .oc{fill:#C9D0D8;opacity:1}
@@ -562,10 +563,10 @@ details.results:not([open]){padding-bottom:16px}
 .map .ft.city .dot{fill:#D6455D;stroke:#fff}.map .ft.city.fhi .dot{fill:#F07A2B}
 .map .ft.river .ln{stroke:#2F7FD0}.map .ft.river.fhi .ln{stroke:#F07A2B}
 .map .ft.mount .ln{stroke:#A0784A;stroke-opacity:.55}.map .ft.mount .pk{fill:#8B5A2B;stroke:#fff}.map .ft.mount.fhi .ln{stroke:#F07A2B;stroke-opacity:.7}.map .ft.mount.fhi .pk{fill:#F07A2B}
-.map .ft.sea{stroke:#2F6FB0;stroke-width:1.2px;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}.map .ft.sea.fhi{fill:#F07A2B;fill-opacity:.75}
-.map .ft.desert{fill:#F2C46D;fill-opacity:.85;stroke:#B7894A}.map .ft.desert.fhi{fill:#F07A2B}
+.map .ft.sea{stroke:#2F6FB0;stroke-width:1.2px;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}.map .ft.sea.fhi{fill:#F07A2B;fill-opacity:.75;stroke:#2B1E3F;stroke-width:3px;stroke-dasharray:8 5}
+.map .ft.desert{fill:#F2C46D;fill-opacity:.85;stroke:#B7894A}.map .ft.desert.fhi{fill:#F07A2B;stroke:#2B1E3F;stroke-width:3px;stroke-dasharray:8 5;vector-effect:non-scaling-stroke}
 .map .ft.zone{stroke:none}.map .ft.z-chaude{fill:#F07A2B;fill-opacity:.3}.map .ft.z-temperee{fill:#4CB87A;fill-opacity:.25}.map .ft.z-froide{fill:#5BC0EB;fill-opacity:.45}/* CON-80: the zone asked in violet, a colour of none of the three (orange looked like the hot zone) */
-.map .ft.zone.fhi{fill:#7B5BC4;fill-opacity:.6}
+.map .ft.zone.fhi{fill:#7B5BC4;fill-opacity:.6;stroke:#2B1E3F;stroke-width:3px;stroke-dasharray:8 5;vector-effect:non-scaling-stroke}/* CON-150: outline too */
 .map.tap .ft{cursor:pointer}.map.solved .ft.good .dot,.map.solved .ft.good .pk{fill:#24965F}.map.solved .ft.good .ln{stroke:#24965F;stroke-opacity:1}.map.solved path.ft.good{fill:#24965F;fill-opacity:.6}
 .bigpic svg.gscene{display:block;margin:0 auto;width:min(560px,100%);height:auto;max-height:46vh;border-radius:18px;border:3px solid var(--line)}
 .gc .cpic svg.gpic{width:44px;height:44px;display:block}
