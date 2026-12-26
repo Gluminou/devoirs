@@ -5285,15 +5285,17 @@ function gridSVG(things,path){const S=52,X=40,Y=10,cx=c=>X+c*S+S/2,cy=r=>Y+(3-r)
 const cellName=(c,r)=>'ABCD'[c]+(r+1);
 // the six solids, drawn in perspective; the hidden edges dashed
 function solidSVG(kind,[col,lt,dk]){const O='stroke="currentColor" stroke-width="4" stroke-linejoin="round"',H='stroke="currentColor" stroke-width="2.5" stroke-dasharray="7 6" fill="none"';let el='';
+ // the art direction (backlog ART-30): one darker shade at the bottom right, one white highlight at the top left
+ const SH=d=>`<path d="${d}" fill="${dk}"/>`,HI=d=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`;
  const box=(x,y,w,h,d)=>{const p=(a,b)=>a+','+b;
   return `<path d="M${p(x,y)} L${p(x+d,y-d)} L${p(x+w+d,y-d)} L${p(x+w,y)}Z" fill="${lt}" ${O}/><path d="M${p(x+w,y)} L${p(x+w+d,y-d)} L${p(x+w+d,y+h-d)} L${p(x+w,y+h)}Z" fill="${dk}" ${O}/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}" ${O}/>`+
-   `<path d="M${p(x+d,y-d)} V${y+h-d} H${x+w+d}" ${H}/><path d="M${p(x,y+h)} L${p(x+d,y+h-d)}" ${H}/>`};
+   `<path d="M${p(x+d,y-d)} V${y+h-d} H${x+w+d}" ${H}/><path d="M${p(x,y+h)} L${p(x+d,y+h-d)}" ${H}/>`+HI(`M${x+12} ${y+13} H${x+30}`)};
  if(kind==='cube')el=box(48,72,86,86,36);
  else if(kind==='pave')el=box(28,92,118,62,40);
- else if(kind==='boule')el=`<circle cx="100" cy="102" r="70" fill="${col}" ${O}/><path d="M30 102 A70 22 0 0 0 170 102" fill="none" stroke="${dk}" stroke-width="3"/><path d="M30 102 A70 22 0 0 1 170 102" ${H} opacity=".5"/><ellipse cx="74" cy="72" rx="16" ry="10" fill="${lt}" transform="rotate(-30 74 72)"/>`;
- else if(kind==='cylindre')el=`<path d="M48 52 V152 A52 16 0 0 0 152 152 V52Z" fill="${col}" ${O}/><path d="M48 152 A52 16 0 0 1 152 152" ${H}/><ellipse cx="100" cy="52" rx="52" ry="16" fill="${lt}" ${O}/>`;
- else if(kind==='cone')el=`<path d="M100 28 L44 156 A56 17 0 0 0 156 156Z" fill="${col}" ${O}/><path d="M44 156 A56 17 0 0 1 156 156" ${H}/>`;
- else el=`<path d="M104 30 L40 160 L130 160Z" fill="${col}" ${O}/><path d="M104 30 L130 160 L168 132Z" fill="${dk}" ${O}/><path d="M40 160 L82 132 L168 132" ${H}/><path d="M104 30 L82 132" ${H}/>`;
+ else if(kind==='boule')el=`<circle cx="100" cy="102" r="70" fill="${col}"/>${SH('M149.5 52.5 A70 70 0 0 1 50.5 151.5 A75 75 0 0 0 149.5 52.5Z')}<circle cx="100" cy="102" r="70" fill="none" ${O}/><path d="M30 102 A70 22 0 0 0 170 102" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M30 102 A70 22 0 0 1 170 102" ${H} opacity=".5"/>${HI('M52 78 Q60 58 80 50')}`;
+ else if(kind==='cylindre')el=`<path d="M48 52 V152 A52 16 0 0 0 152 152 V52Z" fill="${col}"/>${SH('M135 63.8 A52 16 0 0 0 152 52 V152 A52 16 0 0 1 135 163.8Z')}<path d="M48 52 V152 A52 16 0 0 0 152 152 V52Z" fill="none" ${O}/><path d="M48 152 A52 16 0 0 1 152 152" ${H}/>${HI('M61 84 V108')}<ellipse cx="100" cy="52" rx="52" ry="16" fill="${lt}" ${O}/>`;
+ else if(kind==='cone')el=`<path d="M100 28 L44 156 A56 17 0 0 0 156 156Z" fill="${col}"/>${SH('M100 28 L156 156 A56 17 0 0 1 136 169 Q132 104 100 28Z')}<path d="M100 28 L44 156 A56 17 0 0 0 156 156Z" fill="none" ${O}/><path d="M44 156 A56 17 0 0 1 156 156" ${H}/>${HI('M86 82 L77 103')}`;
+ else el=`<path d="M104 30 L40 160 L130 160Z" fill="${col}" ${O}/><path d="M104 30 L130 160 L168 132Z" fill="${dk}" ${O}/><path d="M40 160 L82 132 L168 132" ${H}/><path d="M104 30 L82 132" ${H}/>${HI('M85 98 L78 114')}`;
  return `<svg class="shape" viewBox="0 0 200 200" role="img" aria-label="${tt('un solide')}">${el}</svg>`}
 const SOLIDS=['cube','pave','boule','cylindre','cone','pyramide'];
 const solName=k=>({cube:tt('cube'),pave:tt('pavé'),boule:tt('boule'),cylindre:tt('cylindre'),cone:tt('cône'),pyramide:tt('pyramide')})[k];
@@ -5325,9 +5327,11 @@ function lenCP(lo){if(Math.random()<.6){const n=rnd(2,12),c=pick(LCOL());
 // a balance: the heavier side goes down
 const WEIGHTS=()=>[['🪶',tt('la plume'),1],['🎈',tt('le ballon'),2],['🍓',tt('la fraise'),3],['🍎',tt('la pomme'),5],['📕',tt('le livre'),7],['🪨',tt('le caillou'),8],['🍉',tt('la pastèque'),10],['🎃',tt('la citrouille'),11]];
 function balanceSVG(l,r,tilt){const a=tilt*14,rad=a*Math.PI/180,dx=80*Math.cos(rad),dy=80*Math.sin(rad),L=[150-dx,60-dy],R=[150+dx,60+dy];
- const pan=([x,y],e)=>`<line x1="${x}" y1="${y}" x2="${x-26}" y2="${y+40}" stroke="currentColor" stroke-width="2"/><line x1="${x}" y1="${y}" x2="${x+26}" y2="${y+40}" stroke="currentColor" stroke-width="2"/><path d="M${x-34} ${y+40} H${x+34} Q${x} ${y+60} ${x-34} ${y+40}Z" fill="#CBD5E1" stroke="currentColor" stroke-width="3"/><text x="${x}" y="${y+36}" font-size="34" text-anchor="middle">${e}</text>`;
- return `<svg class="shape wide" viewBox="0 0 300 190" role="img" aria-label="${tt('une balance')}"><path d="M150 60 L130 176 H170Z" fill="#94A3B8" stroke="currentColor" stroke-width="3"/><rect x="104" y="172" width="92" height="12" rx="5" fill="#64748B" stroke="currentColor" stroke-width="3"/>`+
-  `<line x1="${L[0]}" y1="${L[1]}" x2="${R[0]}" y2="${R[1]}" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><circle cx="150" cy="60" r="7" fill="#F2A900" stroke="currentColor" stroke-width="3"/>${pan(L,l)}${pan(R,r)}</svg>`}
+ const O='stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"',C='#A78BFA',D='#7349F5',HI=(d,w=3)=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round"/>`;
+ const pan=([x,y],e)=>{const p=`M${x-34} ${y+40} H${x+34} Q${x+26} ${y+58} ${x} ${y+58} Q${x-26} ${y+58} ${x-34} ${y+40}Z`;
+  return `<path d="M${x} ${y} L${x-28} ${y+40} M${x} ${y} L${x+28} ${y+40}" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="${p}" fill="#FDE047"/><path d="M${x+20} ${y+40} H${x+34} Q${x+26} ${y+58} ${x} ${y+58} Q${x-8} ${y+58} ${x-14} ${y+56} Q${x+16} ${y+54} ${x+20} ${y+40}Z" fill="#FAC70D"/><path d="${p}" fill="none" ${O}/>${HI(`M${x-24} ${y+45} H${x-14}`)}<text x="${x}" y="${y+36}" font-size="34" text-anchor="middle">${e}</text>`};
+ return `<svg class="shape wide" viewBox="0 0 300 190" role="img" aria-label="${tt('une balance')}"><path d="M143 60 H157 L168 172 H132Z" fill="${C}"/><path d="M152 60 H157 L168 172 H156Z" fill="${D}"/><path d="M143 60 H157 L168 172 H132Z" fill="none" ${O}/><rect x="102" y="168" width="96" height="16" rx="7" fill="${D}"/><rect x="102" y="168" width="92" height="12" rx="6" fill="${C}"/><rect x="102" y="168" width="96" height="16" rx="7" fill="none" ${O}/>${HI('M112 173.5 H124')}${HI('M145.5 84 L143.5 106')}`+
+  `<path d="M${L[0]} ${L[1]} L${R[0]} ${R[1]}" stroke="currentColor" stroke-width="12" stroke-linecap="round"/><path d="M${L[0]} ${L[1]} L${R[0]} ${R[1]}" stroke="${C}" stroke-width="5.5" stroke-linecap="round"/><circle cx="150" cy="60" r="9" fill="#FAC70D"/><circle cx="149" cy="59" r="7" fill="#FDE047"/><circle cx="150" cy="60" r="9" fill="none" ${O}/>${pan(L,l)}${pan(R,r)}</svg>`}
 function masseCP(){let x,y;do{[x,y]=shuffle(WEIGHTS())}while(Math.abs(x[2]-y[2])<2);const heavy=Math.random()<.6,ans=heavy?(x[2]>y[2]?x:y):(x[2]<y[2]?x:y),txt=heavy?tt('Quel est le plus lourd ?'):tt('Quel est le plus léger ?');
  return{html:pbq(txt)+balanceSVG(x[0],y[0],x[2]>y[2]?-1:1),say:txt,choices:shuffle([x[1],y[1]]),a:ans[1],k:'b'+x[0]+y[0]+heavy,l:tt('Regarde la balance'),calc:['',ans[1],''],
   why:heavy?tt('Sur une balance, le côté le plus lourd descend. Ici, c’est {x}.',{x:ans[1]}):tt('Sur une balance, le côté le plus léger monte. Ici, c’est {x}.',{x:ans[1]})}}
