@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.151.0",
+    "date": "2026-12-26",
+    "notes": [
+      "CON-141, CON-143, JEU-100, JEU-101 : quatre réponses partout au CP, grands dessins sur l'accueil"
+    ]
+  },
+  {
     "version": "4.150.0",
     "date": "2026-12-25",
     "notes": [
