@@ -9250,10 +9250,14 @@ function learnedFact(cat,lang,L){try{if(!QCM_CATS.includes(cat)||bossClass(cat,l
 // Orthographe has its titles in its own language.
 const learnedVoice=(cat,lang)=>cat==='orthographe'&&lang?lang:UI_VOICE;
 function learnedSay(cat,lang,L){if(cat==='lecture')return '';const w=learnedAt(cat,lang,L);return w.length?w.map(x=>x[1].replace(/…$/,'')+'.').join(' '):learnedFact(cat,lang,L)}
+// JEU-154: the maths monster just before a grand boss teaches two levels (newLv): its titles are said level by level,
+// each with the clip it already had, rather than one new sentence for the pair
+function learnedSays(cat,lang,L){const lv=cat==='maths'&&typeof newLv==='function'?newLv('maths',L):[];if(lv.length<2)return [learnedSay(cat,lang,L)].filter(Boolean);
+ return lv.map(l=>[...new Set(exList().filter(e=>firstLevel(e.type)===l).map(e=>e.title).filter(Boolean))].slice(0,2).map(t=>t.replace(/…$/,'')+'.').join(' ')).filter(Boolean)}
 // every one of them, for the monsters of the CP: [voice, text] (tools/voix.mjs records them)
 function learnedSayAll(){const out=[];['maths','geo','science','histoire','orthographe'].forEach(cat=>{if(!CATS[cat])return;(cat==='orthographe'?['fr-FR','en-GB']:[undefined]).forEach(lang=>{
   let R=CLASS_RANGES[cat];if(R&&!Array.isArray(R))R=R[lang];const r=(R||[]).find(x=>x[0]==='CP');if(!r)return;
-  for(let L=r[1];L<=Math.min(r[2],levelsOf(cat,lang)-1);L++){const t=learnedSay(cat,lang,L);if(t)out.push([learnedVoice(cat,lang),t])}})});return out}
+  for(let L=r[1];L<=Math.min(r[2],levelsOf(cat,lang)-1);L++)learnedSays(cat,lang,L).forEach(t=>out.push([learnedVoice(cat,lang),t]))})});return out}
 // the card at the bottom of the screen: the monster, « Avec Pluchon, tu as appris », and what it was. The
 // page gets room under its last row, and the touched monster never stays hidden behind the card.
 function learnedNote(cat,lang,L,cell){const old=$('ftip');if(old)old.remove();const name=monsterName(L,cat,lang),what=learnedAt(cat,lang,L),fact=what.length?'':learnedFact(cat,lang,L),l=fact?[['',fact]]:what;
@@ -9263,7 +9267,8 @@ function learnedNote(cat,lang,L,cell){const old=$('ftip');if(old)old.remove();co
  const room=h=>{view().style.paddingBottom=h?h+'px':''},off=()=>{if(tip.isConnected)hush();tip.remove();if(!$('ftip'))room(0);window.removeEventListener('hashchange',off)};
  tip.querySelector('.ftipx').onclick=off;window.addEventListener('hashchange',off);
  room(tip.offsetHeight+24);const over=cell.getBoundingClientRect().bottom+12-(innerHeight-tip.offsetHeight-12);if(over>0)window.scrollBy({top:over,behavior:'smooth'});
- const say=learnedSay(cat,lang,L),v=learnedVoice(cat,lang);hush();if(say&&voxHas(sayable(say),v))speak(say,v,.8)}
+ const v=learnedVoice(cat,lang),says=learnedSays(cat,lang,L).filter(t=>voxHas(sayable(t),v));hush();
+ says.reduce((p,t)=>p.then(ok=>ok!==false&&tip.isConnected?speak(t,v,.8):false),Promise.resolve(true))}
 // the bubble of Gribouille, near the bottom of the screen; one at a time, gone with the page (also JEU-93); only on screens without a Gribouille of their own (DA: one per screen)
 function gribNote(text,link,say){const old=$('ftip');if(old)old.remove();const tip=document.createElement('div');tip.className='ftip gnote';tip.id='ftip';
  tip.innerHTML=guideHTML(text,'cheer',say)+(link?`<div class="row gnlink"><button class="btn main" data-go="${esc(link.go)}">${esc(link.label)}</button></div>`:'')+`<button class="ftipx" aria-label="${tt('Fermer')}">✕</button>`;document.body.appendChild(tip);guideWire(tip);if(say)gSpeak(say);

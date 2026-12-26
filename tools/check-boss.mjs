@@ -32,7 +32,7 @@ const R = await p.evaluate(() => {
     const B = dipRanges(cat, lang).find(r => r[0] === 'CP')[2], lvOf = q => cat === 'maths' ? firstLevel(q.type) : cat === 'lecture' ? 0 : ((C[cat].questions.find(x => x.id === q.id) || {}).lvl);
     const fight = L => { store.set(lvlKey(cat, lang), L); const k = cL(cat, L, lang);
       return cat === 'maths' ? buildTest(k, L) : cat === 'science' ? buildSciTest(k, cat, undefined, TEST_N, L) : cat === 'orthographe' ? buildOrthTest(k, lang, L) : LECT.testQs(LECT.PACKS[lang], Math.min(L, LECT.lastOf(lang)), TEST_N, !!bossClass(cat, lang, L)); };
-    const o = { cat, B, need: hitsToWin(B), before: hitsToWin(B - 1), n: [], spread: [], late: 0, prev: 0, taught: learnedAt(cat, lang, B) };
+    const o = { cat, B, need: hitsToWin(B), before: hitsToWin(B - 1), n: [], spread: [], late: 0, prev: 0, taught: [].concat(learnedAt(cat, lang, B)).map(x => Array.isArray(x) ? x[1] : x).filter(Boolean).join(", ") };
     for (let i = 0; i < 20; i++) { const qs = fight(B), lv = qs.map(lvOf).filter(x => x != null); o.n.push(qs.length); o.late += lv.filter(l => l === B).length; o.spread.push([0, 1, 2].map(t => lv.filter(l => Math.min(2, Math.floor(l * 3 / (B + 1))) === t).length)); o.prev += fight(B - 1).map(lvOf).filter(l => l === B).length; }
     out.push(o);
   }
