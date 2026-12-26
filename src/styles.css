@@ -1947,6 +1947,12 @@ body.vicpage header,body.vicpage #backfloat{display:none}
  body.battle .pad button{min-height:52px;font-size:28px;border-radius:16px}
  body.battle #view>.row:has(>#qsay:only-child){position:absolute;right:0;top:12px}
  body.battle #view:has(>.row>#qsay:only-child)>.pb{max-width:620px}
+ /* full review 4.159: the tutorial keeps « Écouter » under its instruction (in the corner, it covered the end of it), and puts
+    the keys of its typed question beside the question, so that the green tick shows without scrolling */
+ body.battle #view:has(>.tutip)>.row:has(>#qsay:only-child){position:static}
+ body.battle #view:has(>.tutip):has(>.pad){display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:24px;align-items:center;align-content:start}
+ body.battle #view:has(>.tutip):has(>.pad)>*{grid-column:1}
+ body.battle #view:has(>.tutip):has(>.pad)>.pad{grid-column:2;grid-row:1/span 5}
  /* a picture to count or to read, and the keys next to it */
  body.battle #view:has(>.answer):has(>.frames,>.blocks,>.tbl,>.packs,>.shape,>.mixb,>.shop){display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:24px;grid-auto-flow:row dense;align-items:center}
  body.battle #view:has(>.answer):has(>.frames,>.blocks,>.tbl,>.packs,>.shape,>.mixb,>.shop)>*{grid-column:1/-1}

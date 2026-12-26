@@ -128,6 +128,8 @@ jobs:
       # Fin de Test : « Terminer » et les exercices qui réveillent le monstre s'ouvrent (perdus en 4.135.0).
       - name: La fin d'un Test répond aux boutons
         run: node tools/check-fin-de-test.mjs
+      - name: Le combat contre Pépin tient dans l'écran
+        run: node tools/check-tutoriel.mjs
 
       # TEC-33 (Glums, 23 décembre 2026) : les premiers jours d'un nouvel enfant, rejoués, donnent les mêmes chiffres sur
       # tous les écrans (bestiaire, matières, Espace parents, suivi).

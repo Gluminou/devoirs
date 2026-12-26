@@ -43,7 +43,7 @@ function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
   if(kp)unwire=kp.wire(view());else view().querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>answer(b.dataset.c));
   if(q.say){$('qsay').onclick=()=>{$('qsay').classList.remove('fpulse1');speak(q.say,UI_VOICE,.8)};$('qsay').classList.add('fpulse1')}
   else if(q.g==='pad'){const k=view().querySelector('.pad');if(k)k.classList.add('fpulse1')}
-  setTimeout(()=>speak(q.tip,UI_VOICE,.9),G_IN)}; // SON-31: the narrator asks and corrects, Gribouille opens and closes the fight
+  tutoFit();setTimeout(()=>speak(q.tip,UI_VOICE,.9),G_IN)}; // SON-31: the narrator asks and corrects, Gribouille opens and closes the fight
  const answer=v=>{if(locked)return;if(v===''||v==null)return;locked=true;hush();const q=qs[i],right=String(v)===String(q.a);
   beep(right);track('tuto',{e:q.g,r:right});
   if(q.choices)view().querySelectorAll('[data-c]').forEach(b=>{if(b.dataset.c===String(v))b.classList.add(right?'ok':'no');if(!right&&b.dataset.c===String(q.a))b.classList.add('ok')});
@@ -62,6 +62,11 @@ function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
  // PAR-69: why this fight, before the first question
  const hi=tutoHiSay();view().innerHTML=`<div class="fcard tutoend">${guideHTML(hi,'point')}<div class="frow"><button class="btn main big" id="tgo">${tt("C'est parti !")}</button></div></div>`;
  guideWire(view());setTimeout(()=>{if($('tgo'))gSpeak(hi)},G_IN);$('tgo').onclick=()=>{hush();sfx('pop');draw()}}
+// Full review of 4.159 (26/12): on an iPad on its side or a phone, the keys of « 2 + 1 = ? » went below the screen and the
+// green tick she is told to touch could not be seen. The CSS puts the keys beside the question on a wide screen; on any
+// other screen too short for them, the page moves up once, just enough to show the last key (the instruction stays in view).
+function tutoFit(){requestAnimationFrame(()=>{const ks=view().querySelectorAll('.pad button'),last=ks[ks.length-1],tip=view().querySelector('.tutip');if(!last||!tip)return;
+ const over=last.getBoundingClientRect().bottom-innerHeight+12;if(over>0)scrollBy({top:Math.min(over,tip.getBoundingClientRect().top-8),behavior:'smooth'})})}
 // PAR-26 + PAR-27: the egg beside the monster becomes three eggs; she picks one, it hatches (the usual reveal of a new
 // familiar, which follows her at once), then the subjects
 // PAR-62 (25/12): the end page of the tutorial is emptied first, so that nothing of it shows between the eggs, the
