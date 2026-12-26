@@ -32,8 +32,10 @@ const PLS=!PID&&!famList().length?localStorage:(()=>{
   for(let i=0;i<localStorage.length;i++){const r=localStorage.key(i),k=r==null?null:seen(r);if(k!=null)o.push(k)}at=localStorage.length;return cache=o};
  return{getItem:k=>localStorage.getItem(famRaw(PID,k)),setItem:(k,v)=>{cache=null;localStorage.setItem(famRaw(PID,k),v)},
   removeItem:k=>{cache=null;localStorage.removeItem(famRaw(PID,k))},key:i=>keys()[i]??null,get length(){return keys().length}}})();
-// Espace parents folded or not: in the test profile its own state (starts folded, like for a new family), the device's one stays as it is
-const SUIVI_K=()=>SBX?'devoirs.ui.suivi':'devoirs-local.suivi';
+// The classes open in the app (Glums 26/12, PAR-79 and PAR-80: « ne se concentrer que sur le CP » until v1.0, the version
+// for sale, « nous intégrerons les autres niveaux » after). To open the next ones: ['CP','CE1','CE2']. The questions of
+// the closed classes stay in the content, a class already chosen stays in devoirs.grade: only gradeNow() ignores it.
+const CLASSES=['CP'];
 const SBX_KEY='mm.sandbox',SBX_IDLE=30*60e3;
 const SBX=(()=>{try{const s=JSON.parse(sessionStorage.getItem(SBX_KEY));if(!s||typeof s!=='object')return null;
  if(Date.now()-(+s.at||0)>SBX_IDLE){sessionStorage.removeItem(SBX_KEY);return null}s.d=s.d&&typeof s.d==='object'?s.d:{};return s}catch(e){return null}})();

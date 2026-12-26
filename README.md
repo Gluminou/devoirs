@@ -67,9 +67,15 @@ The app will be sold one day, so it will get a first launch (FTUE), designed wit
 - **« 🧪 Rejouer le premier lancement »** (Espace parents) opens a test profile, empty, in this tab's `sessionStorage` (`mm.sandbox`), never synced: the page reads and writes every `devoirs.*` key through `LS`, which sends them there; the content, the sync key and this device's settings stay the real ones. A band at the bottom of every screen says so, with « Recommencer » (empty again) and « Quitter ». It also ends when the app is closed, or after 30 minutes without a touch, so Chloé never finds an empty profile. `tools/check-sandbox.mjs` (in the CI) fails if the test profile changes one real key, or if a profile with progress could see the first launch.
 - **« 💾 Sauvegardes »** (Espace parents, `#sauvegardes`): copies of every synced `devoirs.*` key in `backups/` of **Gluminou/devoirs-data** (`<UTC date>-<HHMMSS>-<why>.json`, `{v,app,at,why,release,by,data}`), with the device's key: automatically at the first opening of a new version (the progression as it was before that version's migrations; at most one every 6 hours across devices), on demand, and just before a restore. « Restaurer » shows what the backup holds (name, tests, levels), then « Oui, restaurer » puts it back on every device through the sync (`devoirs.reset` is left as it is). Before a release with a migration, Claude also commits a backup there itself (`...-claude-<why>.json`).
 
-### For the parents (`#suivi`, and the Espace parents on the home page)
+### For the parents (`#espace`, backlog PAR-73 to PAR-80, 26 December 2026)
 
-Per category: the combat level and its programme year (CP, CE1, CE2), a table of skills of the French programme (cycle 2, 2025) with the share of right answers over the last 30 test answers, the trend, the number of answers, one bar per day of tests and a benchmark (for example "fin de CP : nombres jusqu'à 100"), the monsters beaten, and the recent mistakes with the question, her answer and the right one (`devoirs.errlog`, tests and exercises). At the top, the time spent per day over two weeks and per week (`devoirs.sessions`, tests and exercises; a pause of more than 90 seconds between two answers is not counted).
+A page of its own with three tabs, icons rather than words (what an icon replaces stays in its `aria-label`):
+
+- **Semaine** (`#espace`): time over 7 days in hours and minutes with one bar per day, the Tests and the monsters beaten; the last day played, what is understood, one thing to do together this evening (`bilan3`); the sleeping monsters and the unfinished fights.
+- **Matières** (`#espace/matieres`): one bar per subject and language, the current level in a bubble on the bar, the last monster of the class at the end. A touch opens the detail (`#suivi/<subject>[/<lang>]`): the skills (`MCOMP` for maths: every type of `MSTEPS` must be in it, checked by `tools/check-chiffres.mjs`), each with its bar and its state in stars (`etatOf`), the time, the last mistakes (`devoirs.errlog`), and the first fight again.
+- **Réglages** (`#espace/reglages`).
+
+**Only the CP is open** until v1.0: `CLASSES` in `src/js/01-socle.js`. Nothing of CE1 and CE2 is deleted; putting them back in that list reopens them, with « Sa classe » and the class question of the first launch.
 
 ### Starting again from zero
 

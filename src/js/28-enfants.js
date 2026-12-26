@@ -19,10 +19,10 @@ function famPick(){header(tt('Monstres Malins|nom de l\'app'),'');companion('');
 function famChip(){return !SBX&&famList().length?`<button class="famchg" id="famchg">🔄 ${tt('Changer de joueur')}</button>`:''}
 function famWire(){const b=$('famchg');if(b)b.onclick=()=>{try{sessionStorage.removeItem(FAM_SES)}catch(e){}location.replace(location.pathname)}}
 // Espace parents › Les enfants
-function famScreen(){header(tt('Les enfants'),'#');if(SBX)return home();let ask=null;
+function famScreen(){header(tt('Les enfants'),'#espace/reglages');if(SBX)return home();let ask=null;
  const draw=(msg)=>{const P=famPeople();
   view().innerHTML=`<p class="note" style="text-align:left;margin:0">${tt("Chaque enfant a sa propre progression, ses récompenses et ses réglages. Quand il y a plusieurs enfants, l'app demande qui joue à chaque ouverture.")}</p>
-  <div class="famrows">${P.map(p=>`<div class="famrow">${famBubble(p)}<span class="famwho"><b>${esc(p.name)}</b>${p.grade?`<small>${esc(gradeName(p.grade))}</small>`:''}</span>
+  <div class="famrows">${P.map(p=>`<div class="famrow">${famBubble(p)}<span class="famwho"><b>${esc(p.name)}</b>${p.grade&&CLASSES.length>1?`<small>${esc(gradeName(p.grade))}</small>`:''}</span>
    ${p.id===PID?`<span class="tag">${tt('Joue en ce moment')}</span>`:`<button class="btn" data-play="${p.id}">${tt('Jouer')}</button>`}
    ${p.id&&p.id!==PID?`<button class="btn famdel" data-del="${p.id}">${tt('Retirer')}</button>`:''}
    ${ask===p.id?`<div class="famask"><p>${tt('Retirer {name} et toute sa progression ? Une sauvegarde de toute la famille est faite juste avant.',{name:esc(p.name)})}</p>
