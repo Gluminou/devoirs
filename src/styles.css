@@ -1815,3 +1815,11 @@ html.cataon{overflow:hidden}
 .hpage .tiles.coll .tstk .stk:first-child:nth-last-child(2){grid-row:1;grid-column:1;transform:rotate(-6deg) translateX(10%)!important}
 .hpage .tiles.coll .tstk .stk:first-child:nth-last-child(2)+.stk{grid-row:1;grid-column:2;margin:0!important;transform:rotate(6deg) translateX(-10%)!important}
 .hpage .tiles.coll .tstk .stk.tw{width:min(48cqh,46cqw)!important;height:min(36cqh,34cqw)!important}
+
+/* ART-26: hairstyles as small heads of her own character, the name small underneath */
+.chips.hairs{gap:8px}
+.chip.hairc{display:inline-flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 5px;border-radius:16px;min-width:76px}
+.chip.hairc .hhead{display:block;width:64px;height:64px;border-radius:50%;background:#fff;overflow:hidden}
+.chip.hairc .hhead svg{width:100%;height:100%;display:block}
+.chip.hairc .hhead .h,.chip.hairc .hhead .s{display:none}
+.chip.hairc small{font-size:12px;line-height:1.1;font-weight:600;max-width:80px;text-align:center}
