@@ -12,4 +12,4 @@ function firstDay(){const f=store.get('devoirs.ftue',null);if(!f||!f.place||type
 function firstRecap(){const d=firstDay();if(!d)return '';const end=new Date(d+'T12:00');end.setDate(end.getDate()+7);if(today()>dstr(end))return '';
  const S=store.get(SLOG,[]);if(!S.some(x=>x.d>d))return '';const D=S.filter(x=>x.d===d),T=store.get(TKEY,[]).filter(x=>x.d===d);
  const min=Math.max(1,Math.round(D.reduce((a,x)=>a+(x.sec||0),0)/60)),won=T.filter(x=>x.win).length,ns=starts().filter(x=>x.p.d===d).length;
- return `<div class="epa epfirst"><span class="ic">🌱</span><div><b>${tt('Sa première aventure')}</b> <small>${esc(whenText(d))}</small>${epStats([timeStat(min),firstStat(ns),testStat(T.length),wonStat(won)])}</div></div>`}
+ return `<div class="epa epfirst"><span class="ic">🌱</span><div><b>${tt('Sa première aventure')}</b>${epStats([timeStat(min),firstStat(ns),testStat(T.length),wonStat(won)])}</div></div>`}

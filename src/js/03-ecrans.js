@@ -56,6 +56,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  // Lecture keeps its own pinyin, which is what it teaches (lecture.js)
  document.body.classList.toggle('pyon',UIL==='zh'&&!!CATS[a]&&a!=='lecture'&&(b==='exercice'||b==='test')&&pyShown(a,/^[a-z]{2}-[A-Z]{2}$/.test(c||'')?c:undefined));
  document.body.classList.toggle('padult',['espace','suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte'].includes(a));
+ if(document.body.classList.contains('padult'))document.querySelectorAll('.visitor').forEach(x=>x.remove()); // PAR-87: the theme's visitor walked over the parents' lists
  // no little corner character where she is already large (the home page, Mon personnage, the category pages, and every
  // Test screen: before the fight, « Reprendre le combat », victory and defeat, backlog JEU-12) nor on the parents' pages
  document.body.classList.remove('vicpage'); // PAR-82

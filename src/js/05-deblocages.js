@@ -761,7 +761,7 @@ function themeBurst(x,y,n){const T=themeOf();if(!T||!T.burst||stillMotion())retu
   document.body.appendChild(s);setTimeout(()=>s.remove(),950)}}
 // the visitor: crosses the screen about every 40 s, never while a question is on screen
 let visitorNext=0;
-function themeVisitor(force){const T=themeOf();if(!T||!T.visitor||stillMotion())return;const V=T.visitor;if(document.querySelector('.visitor'))return;
+function themeVisitor(force){const T=themeOf();if(!T||!T.visitor||stillMotion()||document.body.classList.contains('padult'))return;const V=T.visitor;if(document.querySelector('.visitor'))return;
  const el=document.createElement('div');el.className='visitor m-'+V.m;el.setAttribute('aria-hidden','true');el.style.width=V.w+'px';
  if(V.y==='b')el.style.bottom='calc(8px + env(safe-area-inset-bottom,0px))';else el.style.top=V.y+'%';
  el.style.setProperty('--d',(V.m==='walk'&&V.g==='snail'?16:V.m==='walk'?9:V.m==='roll'?8:7)+'s');el.innerHTML=`<div class="vb">${(newLook()&&(()=>{const t=themeRef();return t&&NL.visitor(t.cat+':'+t.i)})())||VIS[V.g]}</div>`;

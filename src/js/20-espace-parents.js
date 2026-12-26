@@ -120,10 +120,13 @@ function weekCard(only,lang){const D=weekDays(only,lang),max=Math.max(20,...D.ma
 // how many monsters the open class has in a subject; the level shown never goes past the last one (« niveau 12 sur 23 »,
 // the same count as Mes diplômes: levels start at 0), and the bar is full only once that last monster is beaten
 function classSize(c,l){const t=stopTop(c,l||undefined);return t<Infinity?t+1:0}
-// the bar of a level (part: another share of the bar, for the skills): the current level in a bubble where the bar stops, the last one at the end; full = the cap (🎓)
+// the bar of a level: the current level in a bubble where the bar stops, the last one at the end; full = the cap (🎓)
+// o.part: another share of the bar, for the skills; o.pct: the share of the class done, at the end, in place of the last
+// level (PAR-86); o.bare: no bubble
+const pctText=p=>UIL==='fr'?p+'\u00a0%':p+'%';
 const levelSaid=(n,all)=>tt('Niveau {n} sur {all}',{n,all});
-function barHTML(n,all,on,done,part){const p=Math.round(Math.max(0,Math.min(1,done?1:part!=null?part:all?n/(all+1):0))*100),said=done?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):on?levelSaid(n,all):tt('Pas commencé');
- return `<span class="epb${on||done?'':' off'}" role="img" aria-label="${said}" title="${said}"><i style="width:${p}%"></i>${done?'':on?`<b style="left:${p}%">${n}</b>`:''}</span><span class="epn" aria-hidden="true">${done?'<span class="ic">🎓</span>':all}</span>`}
+function barHTML(n,all,on,done,{part,pct,bare}={}){const p=Math.round(Math.max(0,Math.min(1,done?1:part!=null?part:all?n/(all+1):0))*100),said=done?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):on?levelSaid(n,all)+(pct?` (${pctText(p)})`:''):tt('Pas commencé');
+ return `<span class="epb${on||done?'':' off'}" role="img" aria-label="${said}" title="${said}"><i style="width:${p}%"></i>${on&&!done&&!bare?`<b style="left:${p}%">${n}</b>`:''}</span><span class="epn" aria-hidden="true">${done?'<span class="ic">🎓</span>':pct?pctText(p):all}</span>`}
 function started(c,l){return level(c,l||undefined)>0||!!store.get(placeKey(c,l),null)||!!lastTest(c,l)}
 // what waits: a sleeping monster or an unfinished fight, with its picture
 function waitCard(){const row=(L,x,said,end,at)=>`<div class="epx"${at||''}><span class="epm">${monsterSVG(L,x.cat,x.lang)}</span><span><b>${unitName(x.cat,x.lang)}</b><small>${said}</small></span>${end}</div>`,
@@ -133,9 +136,9 @@ function waitCard(){const row=(L,x,said,end,at)=>`<div class="epx"${at||''}><spa
  return W.length?`<section class="epc"><h2>${tt('En attente')}</h2><div class="epl">${W.join('')}</div></section>`:''}
 function weekTab(){const b=bilan3(),f=firstRecap();
  return weekCard()+(b||f?`<section class="epc">${b}${f}</section>`:`<section class="epc"><p class="epnone">${tt('Pas encore joué cette semaine.')}</p></section>`)+waitCard()}
-function subjectsTab(){return `<section class="epc"><h2>🎓 ${tt('Niveaux du {classe}',{classe:CLASS_NAME(gradeNow())})}</h2><div class="epl">${parentCats().flatMap(c=>catLangs(c).map(l=>{
+function subjectsTab(){return `<section class="epc"><h2>🎓 ${tt('Progression dans le {classe}',{classe:CLASS_NAME(gradeNow())})}</h2><div class="epl">${parentCats().flatMap(c=>catLangs(c).map(l=>{
   const n=classSize(c,l),L=level(c,l||undefined),on=started(c,l);
-  return `<button class="eps${on?'':' epoff'}" data-go="#suivi/${c}${l?'/'+l:''}"><span class="ic">${CATS[c].icon}</span><b>${unitName(c,l)}</b>${barHTML(L,n-1,on,on&&n&&L>=n)}<span class="chev" aria-hidden="true">›</span></button>`})).join('')}</div></section>`}
+  return `<button class="eps${on?'':' epoff'}" data-go="#suivi/${c}${l?'/'+l:''}"><span class="ic">${CATS[c].icon}</span><b>${unitName(c,l)}</b>${barHTML(L,n-1,on,on&&n&&L>=n,{pct:true,bare:true})}<span class="chev" aria-hidden="true">›</span></button>`})).join('')}</div></section>`}
 function settingsTab(){const nav=(ic,t,h)=>`<button class="epr" data-go="${h}"><span class="ic">${ic}</span><b>${t}</b><span class="chev" aria-hidden="true">›</span></button>`,
   sw=(ic,t,id,on)=>`<label class="epr"><span class="ic">${ic}</span><b>${t}</b><input type="checkbox" class="pswitch" id="${id}"${on?' checked':''}></label>`;
  return `${SBX?'':`<section class="epc"><h2>${tt("L'enfant")}</h2><div class="epl">${nav('👨‍👩‍👧',tt('Les enfants'),'#enfants')}${classSetting()}${nav('📚',tt('Choix des matières'),'#matieres')}${nav(UI_LANGS[UIL].flag,tt('Choix de la langue'),'#langue')}</div></section>`}
@@ -162,7 +165,7 @@ function skills(c,l){const L=started(c,l)?level(c,l||undefined):-1,top=classSize
 // the state of a skill (etatOf): an icon and a short word, the whole wording in its title
 const ETATS={new:['',tt('À découvrir')],ex:['💡',tt('Avec aide')],work:['🔁',tt('À revoir')],once:['✏️',tt('En cours')],ready:['✅',tt('Acquis')]};
 const etatHTML=(k,w)=>`<span class="etat e-${k}" title="${w}">${ETATS[k][0]?`<span class="ic">${ETATS[k][0]}</span>`:''}${ETATS[k][1]}</span>`;
-function skillRow([title,s,n,all,ic]){return `<div class="epk${all?'':' nolv'}${n||s.t?'':' epoff'}"><span class="ic">${plainIc(ic)}</span><b>${esc(title)}</b>${all?barHTML(n,all,n>0,false,n/all):''}${etatHTML(...etatOf(s))}</div>`}
+function skillRow([title,s,n,all,ic]){return `<div class="epk${all?'':' nolv'}${n||s.t?'':' epoff'}"><span class="ic">${plainIc(ic)}</span><b>${esc(title)}</b>${all?barHTML(n,all,n>0,false,{part:n/all}):''}${etatHTML(...etatOf(s))}</div>`}
 const ERR_FEW=5,ERR_MORE=20;
 function errorsCard(c,l){const E=store.get(ELOG,[]).filter(x=>isAct(x,c,l)).slice(-ERR_MORE).reverse();if(!E.length)return '';
  return `<section class="epc"><h2>🔎 ${tt('Dernières erreurs')}</h2><div class="epl">${E.map((x,i)=>`<div class="epe"${i<ERR_FEW?'':' hidden'}><span>${esc(x.q)}</span><span class="bad">✗ ${esc(x.you)}</span><span class="good">✓ ${esc(x.good)}</span></div>`).join('')}</div>${E.length>ERR_FEW?`<button class="eplink" id="errmore">${tt('Voir plus')}</button>`:''}</section>`}
@@ -170,7 +173,7 @@ function progress(c,l){if(!CATS[c]||!isShown(c)||catSoon(c)){location.replace('#
  l=langCat(c)?(catLangs(c).includes(l)?l:catLangs(c)[0]):'';header(CATS[c].name+(l&&catLangs(c).length>1?' '+LANGS[l].flag:''),'#espace/matieres');
  const L=level(c,l||undefined),n=classSize(c,l),t=lastTest(c,l),K=skills(c,l).sort((a,b)=>(b[2]>0)-(a[2]>0));
  const on=started(c,l),done=n&&L>=n;
- view().innerHTML=`<div class="ep adult"><section class="epc eph"><span class="ic">${CATS[c].icon}</span><p class="big">${done?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):on?levelSaid(L,n-1):tt('Pas commencé')}</p>${barHTML(L,n-1,on,done)}${startLevel(c,L,l)?epStat('🌱',tt('niveau de départ, à confirmer')):t?epStat('🗡️',tt('Dernier test : {ok}/{n}, {when}',{ok:t.ok,n:t.n,when:esc(whenText(t.d))})):''}</section>
+ view().innerHTML=`<div class="ep adult"><section class="epc eph"><span class="ic">${CATS[c].icon}</span><p class="big">${done?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):on?levelSaid(L,n-1):tt('Pas commencé')}</p>${barHTML(L,n-1,on,done,{pct:true})}${startLevel(c,L,l)?epStat('🌱',tt('niveau de départ, à confirmer')):t?epStat('🗡️',tt('Dernier test : {ok}/{n}, {when}',{ok:t.ok,n:t.n,when:esc(whenText(t.d))})):''}</section>
   ${K.length?`<section class="epc"><h2>${tt('Compétences')}</h2><div class="epl">${K.map(skillRow).join('')}</div></section>`:''}
   ${started(c,l)?weekCard(c,l):''}${errorsCard(c,l)}
   ${/* PAR-40: a level too high or too low: the first fight again, no present taken back or given twice */store.get(placeKey(c,l),null)?`<button class="btn epredo" id="redo" title="${tt('Trop dur ou trop facile ? Refaire son premier combat')}">🔁 ${tt('Refaire son premier combat')}</button>`:''}</div>`;
@@ -288,8 +291,8 @@ function digThemes(cats){const out=[];
  return out}
 /* ---------- PAR-45: the account of the last day played (three rows of icons since PAR-73) ---------- */
 /* Glums (23/12, from the ChatGPT report): what a parent comes for, before any table: what the child did (the last day
-   played), what is mastered, and one thing to do together this evening, away from the screen, with a button that opens
-   the exercise (the gate closes: the device goes to the child, PAR-48). Everything comes from what is already kept.
+   played), what is mastered, and one thing to do together this evening, away from the screen (no button to an exercise
+   any more: that is the child's side, PAR-85). Everything comes from what is already kept.
    Mastered: at least 5 answers in 7 days, 80 % right. To do: the theme under 70 % (4 answers or more) with the lowest rate,
    else the last mistake. */
 const HELP={count:tt("compter ensemble les marches de l'escalier ou les couverts de la table."),next:tt("dire un nombre : l'enfant dit celui d'après, puis celui d'avant."),
@@ -310,20 +313,19 @@ function bilan3(){const d0=new Date();d0.setDate(d0.getDate()-6);const from=dstr
  // the last mistake of that theme's subject (or of all), for the subjects without a ready-made idea
  const E=store.get(ELOG,[]).filter(x=>mine(x)&&x.good&&(!low||isAct(x,low.c,low.lang))),last=E.filter(x=>low&&low.c!=='lecture'&&x.th===low.title).pop()||E[E.length-1],c=low?low.c:last?Object.keys(CATS).find(k=>isAct(last,k)):'';
  const g=last?String(last.good).trim():'',word=g&&g.length<=24&&!/\d/.test(g);
- let tip='',href='';
+ let tip='';
  if(low&&low.c==='maths'){tip=HELP[low.id]||HELP[HELP_AS[low.id]]||''}
  const onLast=!tip&&!!last; // PAR-56: that tip shows the question itself
  if(!tip&&last)tip=c==='lecture'&&g.length<=60?tt('lire ensemble « {mot} ».',{mot:esc(g)}):c==='orthographe'&&word?tt('écrire ensemble le mot « {mot} ».',{mot:esc(g)}):c==='maths'?tt('reprendre ensemble : {q} La réponse était {a}.',{q:esc(last.q),a:esc(g)}):tt('reparler de cette question : « {q} » La bonne réponse : {a}.',{q:esc(last.q),a:esc(g)});
  if(!tip)tip=good.length?tt("lui demander d'expliquer « {title} » à quelqu'un de la famille.",{title:esc(good[0].title)}):tt('lui demander de raconter son combat préféré.');
- if(low)href=low.c==='lecture'?'#lecture/exercice':low.id?cdRoute(low.c,low.id):'';
  /* PAR-56 (Glums 25/12): « Pourquoi cet exercice ? » under the evening idea: what chose it, the theme's answers of the
     week and the missed question it comes from (not repeated when the idea already quotes it). Folded: one tap opens. */
  const lw=low?E.filter(x=>low.c==='lecture'||x.th===low.title).pop():null,src=lw||(!low?last:null);
  const why=[low?tt('« {title} » : {r} ces 7 derniers jours.',{title:esc(low.title),r:pl(low.ok,tt('{ok} bonne réponse sur {n}',{ok:low.ok,n:low.n}),tt('{ok} bonnes réponses sur {n}',{ok:low.ok,n:low.n}))}):last?tt("C'est sa dernière erreur de la semaine."):'',
   src&&!(onLast&&src===last)?tt('Question ratée : « {q} » Sa réponse : {you}. La bonne réponse : {good}.',{q:esc(String(src.q||'').trim()),you:esc(src.you==null?'':src.you),good:esc(src.good)}):''].filter(Boolean).join(' ');
- const chip=t=>`<span class="epth"><span class="ic">${plainIc(t.ic||CATS[t.c].icon)}</span>${esc(t.title)}</span>`,row=(ic,h,t,cls)=>`<div class="epa${cls||''}"><span class="ic">${ic}</span><div><b>${h}</b>${t}</div></div>`,doIt=low?tt("Faire l'exercice « {title} »",{title:esc(low.title)}):'';
- return `<div class="epl pbilan">${row('📅',esc(cap(whenText(day))),epStats([timeStat(min),firstStat(ns),exoStat(ex),testStat(T.length),wonStat(won)]))}${good.length?row('✅',tt('Compris'),`<span class="epis">${good.map(chip).join('')}</span>`):''}${row('🌙',tt('Ce soir, ensemble'),`<p>${cap(tip)}</p>${why?`<details class="pwhy"><summary>❓ ${tt('Pourquoi ?')}</summary><p>${why}</p></details>`:''}${href?`<button class="btn" data-bilan="${href}">▶ ${doIt}</button>`:''}`,' epeve')}</div>`.replace(/« /g,'«\u00a0').replace(/ (»|\?|:|min\b)/g,'\u00a0$1')}
-function bilanWire(){view().querySelectorAll('[data-bilan]').forEach(b=>b.onclick=()=>{const h=b.dataset.bilan;pgateClose();hush();go(h)})}
+ const chip=t=>`<span class="epth"><span class="ic">${plainIc(t.ic||CATS[t.c].icon)}</span>${esc(t.title)}</span>`,row=(ic,h,t,cls)=>`<div class="epa${cls||''}"><span class="ic">${ic}</span><b>${h}</b><div>${t}</div></div>`;
+ return `<div class="epl pbilan">${row('📅',esc(cap(whenText(day))),epStats([timeStat(min),firstStat(ns),exoStat(ex),testStat(T.length),wonStat(won)]))}${good.length?row('✅',tt('Compris'),`<span class="epis">${good.map(chip).join('')}</span>`):''}${row('🌙',tt('Ce soir'),`<p>${cap(tip)}</p>${why?`<button class="pwhy" id="pwhy" aria-expanded="false" aria-controls="pwhyt">❓ ${tt('Pourquoi ?')}</button><p id="pwhyt" hidden>${why}</p>`:''}`,' epeve')}</div>`.replace(/« /g,'«\u00a0').replace(/ (»|\?|:|min\b)/g,'\u00a0$1')}
+function bilanWire(){const b=$('pwhy'),t=$('pwhyt');if(b)b.onclick=()=>{t.hidden=!t.hidden;b.setAttribute('aria-expanded',!t.hidden)}}
 // CON-74: « Sa classe », the parents open the next class here (the questions then go on into it). Hidden while a single
 // class is open (CLASSES, PAR-79): it comes back by itself with the next one.
 function classSetting(){if(CLASSES.length<2)return '';const g=gradeNow();
