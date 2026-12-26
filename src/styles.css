@@ -1476,8 +1476,9 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fx2layer{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:visible}
 .fx2p{position:absolute;display:block;will-change:transform;pointer-events:none}.fx2p svg{width:100%;height:100%;display:block;overflow:visible}
 .arena .monster,.arena .me{transform-origin:50% 96%}
+.monster.hit.scene:not(.ko)>svg{animation:none} /* the scene already moves it */
 /* a cloud, a wand or « BAM ! » above a tall monster is not cut by the top of the arena, only by its sides */
-.arena:has(>.fx2layer),.fxbench{overflow:visible;overflow-x:clip}
+.arena.arena:has(>.fx2layer),.fxbench{overflow:visible;overflow-x:clip}
 /* the « +1 » leaves from beside the monster: it must not shrink or turn with it */
 .foe>.pop{position:absolute;top:0;left:50%;z-index:7;transform:translateX(-50%);font-family:var(--display);font-weight:600;font-size:26px;color:#E5484D;animation:mo-pop .9s ease-out forwards;pointer-events:none;text-shadow:0 2px 0 #fff}
 /* ART-35: the icons with a face; .vif = it hops when touched */

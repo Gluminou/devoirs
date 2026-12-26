@@ -1,6 +1,7 @@
 // Battle effects (JEU-150 to JEU-153, SON-33, ART-35, 26 December 2026), in the real app:
 //   - the times written in FX2 (48-scenes-effets.js) are those of the scenes: the next question and the end of the fight
 //     wait for the blow thanks to them (hitWait), and a last blow leaves time to see the monster fall;
+//   - a last blow really makes the monster fall, and a tap in between does not go on before the blow;
 //   - every sound an effect asks for exists in art/sfx/fx2, and nothing else is stored there;
 //   - every effect of the CP has a scene and an icon with a face;
 //   - an effect that is won is hers only after « Je le choisis ! »; « Plus tard » changes nothing;
@@ -59,6 +60,16 @@ async function times() {
   for (const n of files) ok(names.has(n), `son inutile : art/sfx/fx2/${n}.mp3`);
   await p.close();
 }
+async function lastBlow() {
+  const p = await page();
+  const r = await p.evaluate(async () => {
+    window.fxCur = () => fxOf('science', 0); arenaStart('maths', 5, ''); const m = $('mon'), out = []; battle.hp = battle.dmg; const end = 1300 + (battleHit(), hitWait(1300)), t = performance.now();
+    await new Promise(f => setTimeout(f, 900)); if (tapLate(t)) out.push('un toucher passe à la suite avant le coup');
+    await new Promise(f => setTimeout(f, end - 900 - 150)); if (!battle.dead || !m.classList.contains('ko') || getComputedStyle(m.querySelector('svg')).animationName !== 'mo-ko') out.push('dernier coup : le monstre ne tombe pas avant la fin du combat');
+    return out;
+  });
+  bad.push(...r); await p.close();
+}
 async function won(keep) {
   const p = await page();
   await p.evaluate(() => gearReveal('science', 12, { kind: 'fx', j: 0, rare: 2, title: 'x', name: 'les bulles', say: 'x' }));
@@ -74,7 +85,7 @@ async function list() {
   ok(await chosen(p) === '', '« Mes effets » : toucher un effet le choisit déjà'); ok(await p.$('.fxstage .fx2layer'), "« Mes effets » : l'effet touché ne se joue pas");
   await p.click('#fxkeep'); ok(await chosen(p) === 'geo:0', '« Mes effets » : le bouton ne choisit pas l\'effet'); ok(await p.$('[data-fx="geo:0"].own .fxtick'), '« Mes effets » : la coche manque'); await p.close();
 }
-await Promise.all([times(), won(true), won(false), list()]);
+await Promise.all([times(), lastBlow(), won(true), won(false), list()]);
 await b.close();
 if (bad.length) { console.error('Effets de combat :'); for (const x of [...new Set(bad)]) console.error('  - ' + x); process.exit(1); }
 console.log(`Effets de combat : ${CP.length} scènes, leurs temps, leurs sons, leurs icônes, le déblocage et « Mes effets ».`);

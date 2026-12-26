@@ -149,7 +149,7 @@ function battleHit(){if(battle&&battle.trial)battle.trial.log.push(1);if(!battle
  setTimeout(()=>sfx('hit'),360);setTimeout(()=>hitShow(m),380)}
 // the monster takes the blow: it shakes, loses its points, and falls if it has none left
 // (scene: an effect with its own scene, JEU-150: the monster already reacts in it, so it only falls once it has finished)
-function hitShow(m,scene){if(!battle||$('mon')!==m)return;m.classList.remove('hit','dodge','idle');if(!scene){void m.offsetWidth;m.classList.add('hit')}
+function hitShow(m,scene){if(!battle||$('mon')!==m)return;m.classList.remove('hit','dodge','idle');m.classList.toggle('scene',!!scene);void m.offsetWidth;m.classList.add('hit');
  const pop=document.createElement('span');pop.className='pop';pop.textContent='+1';(m.closest('.foe')||m).appendChild(pop);setTimeout(()=>pop.remove(),900);
  $('hpbar').style.width=(100*battle.hp/battle.max)+'%';hpPaint();
  if(battle.hp<=0){battle.dead=true;setTimeout(()=>{if($('mon')){$('mon').classList.add('ko')}},scene?Math.max(350,FX2.reste(scene)-180):350)}}
