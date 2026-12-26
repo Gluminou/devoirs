@@ -36,7 +36,7 @@ const hpDone=b=>!b?0:b.dmg?Math.round((b.max-b.hp)/b.dmg):b.max>0?Math.round((b.
 function hpPaint(){const t=$('hptxt');if(t&&battle)t.innerHTML=hpBoxes(battle.hits,hpDone(battle))}
 let battle=null;
 // The arena sits above the questions for the whole test (outside #view, which each question redraws).
-function arenaStart(cat,L,lang){$('arenahost').innerHTML=arenaHTML(cat,L,lang);document.body.classList.add('battle')}
+function arenaStart(cat,L,lang){$('arenahost').innerHTML=arenaHTML(cat,L,lang);document.body.classList.add('battle');FX2.charge(fxCur())}
 function arenaStop(){const h=$('arenahost');if(h)h.innerHTML='';document.body.classList.remove('battle')}
 // Before a Test: the monster to beat, and a button to start.
 /* A Test cannot be reset by leaving it (4.34, Glums found the loophole): from the first question, the Test is saved
@@ -140,18 +140,25 @@ function arenaHTML(cat,L,lang){const hits=hitsToWin(L),dmg=5+5*L;battle={cat,L,l
 function battleHit(){if(battle&&battle.trial)battle.trial.log.push(1);if(!battle||battle.dead)return;battle.hp=Math.max(0,battle.hp-battle.dmg);const m=$('mon'),s=$('shot');if(!m)return;
  const fx=fxCur(),meEl=document.querySelector('.arena .me'); // JEU-53: her battle effect, else the classic star
  // SON-20 (Glums 23/12): the bip of the right answer first, then her effect, which brings its own impact sound
- if(fx&&meEl)return setTimeout(()=>{if($('mon')!==m||!document.body.contains(meEl))return;const T=fxPlay(fx,$('arena'),fxMid(meEl,.45),fxMid(m,.5))||380;setTimeout(()=>hitShow(m),T)},FX_AFTER_BIP);
+ if(fx&&meEl)battle.until=performance.now()+(battle.hp<=0?hitWait(0):FX_AFTER_BIP+(FX2.has(fx)?FX2.coup(fx):540)+100); // no tap goes on before the blow is seen (tapLate), nor before the monster has fallen
+ if(fx&&meEl)return setTimeout(()=>{if($('mon')!==m||!document.body.contains(meEl))return;const pic=m.querySelector('svg,img')||m,S=FX2.has(fx);let T=0;
+  try{T=fxPlay(fx,$('arena'),fxMid(meEl,.45),fxMid(S?pic:m,.5),S?{me:meEl,mon:m,pic,big:battle&&battle.hp<=0}:null)}catch(e){}setTimeout(()=>hitShow(m,S&&T?fx:null),T||380)},FX_AFTER_BIP);
  if(s&&meEl){const A=$('arena').getBoundingClientRect(),me=meEl.getBoundingClientRect(),mr=m.getBoundingClientRect(),y0=me.top+me.height*.5;
   s.style.left=(me.right-A.left-14)+'px';s.style.top=(y0-A.top-12)+'px';s.style.setProperty('--dx',(mr.left+mr.width/2-me.right)+'px');s.style.setProperty('--dy',(mr.top+mr.height*.5-y0)+'px');
   s.classList.remove('go');void s.offsetWidth;s.classList.add('go')}
  setTimeout(()=>sfx('hit'),360);setTimeout(()=>hitShow(m),380)}
 // the monster takes the blow: it shakes, loses its points, and falls if it has none left
-function hitShow(m){if(!battle||$('mon')!==m)return;m.classList.remove('hit','dodge','idle');void m.offsetWidth;m.classList.add('hit');
- const pop=document.createElement('span');pop.className='pop';pop.textContent='+1';m.appendChild(pop);setTimeout(()=>pop.remove(),900);
+// (scene: an effect with its own scene, JEU-150: the monster already reacts in it, so it only falls once it has finished)
+function hitShow(m,scene){if(!battle||$('mon')!==m)return;m.classList.remove('hit','dodge','idle');if(!scene){void m.offsetWidth;m.classList.add('hit')}
+ const pop=document.createElement('span');pop.className='pop';pop.textContent='+1';(m.closest('.foe')||m).appendChild(pop);setTimeout(()=>pop.remove(),900);
  $('hpbar').style.width=(100*battle.hp/battle.max)+'%';hpPaint();
- if(battle.hp<=0){battle.dead=true;setTimeout(()=>{if($('mon')){$('mon').classList.add('ko')}},350)}}
+ if(battle.hp<=0){battle.dead=true;setTimeout(()=>{if($('mon')){$('mon').classList.add('ko')}},scene?Math.max(350,FX2.reste(scene)-180):350)}}
 // how much longer to wait after a right answer in a fight, so her effect (which starts after the bip) is seen to the end
-const hitWait=()=>battle&&fxCur()?FX_AFTER_BIP+150:0;
+// base: what the screen waits anyway. A scene (JEU-150) lasts longer or shorter from one effect to the next: the next question
+// comes once the blow is seen (the arena stays, a longer reaction ends above it), the end of the fight once the monster is
+// seen falling
+function hitWait(base){const f=battle&&fxCur();if(!f)return 0;const m=FX_AFTER_BIP+150+(base?0:1300);if(!FX2.has(f)||matchMedia('(prefers-reduced-motion: reduce)').matches)return m;
+ const last=battle.hp<=0,r=FX2.reste(f);return Math.max(m,FX_AFTER_BIP+FX2.coup(f,last)+(last?Math.max(350,r-180)+650:Math.min(r,620)+50)-(base||0))}
 function battleMiss(id){if(battle&&battle.trial)battle.trial.log.push(0);if(!battle||battle.dead)return;if(id!=null)(battle.wrong||(battle.wrong=[])).push(id);const m=$('mon');if(!m)return;m.classList.remove('hit','dodge','idle');void m.offsetWidth;m.classList.add('dodge');
  const pop=document.createElement('span');pop.className='pop miss';pop.textContent=tt('Raté !');m.appendChild(pop);setTimeout(()=>pop.remove(),900)}
 // A reward: each of the 7 kinds has its own scene. Common ones last about 3 seconds; a familiar and a theme, the
@@ -204,9 +211,9 @@ function pendingReveals(){if(battle||$('reveal'))return;
  if(orthDue())return orthReveal(pendingReveals); // CON-157
  if(bonusGrowMaybe())return;missionChest()} // JEU-54: the chest of the day's mission comes after the rewards of her victories
 // R0: a reward that is not in the ladder (PAR-26: the familiar of the first egg, its growth), drawn the same way
-function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind==='pet')petNewMark(cat,r.j);track('deblocage_vu',{c:cat,v,type:r.kind});
+function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind==='fx'&&fxOf(cat,r.j))return fxGain(cat,v,r); /* JEU-153: 49-effet-gagne.js */if(r.kind==='pet')petNewMark(cat,r.j);track('deblocage_vu',{c:cat,v,type:r.kind});
  // her first familiar follows her straight away; the next ones, if she says so
- let auto=false;if(r.kind==='pet'&&store.get('devoirs.pet',null)==null&&!myPet()){store.set('devoirs.pet',{cat,i:r.j});auto=true;companionCat=undefined;companion(cat)}const old=$('reveal');if(old)old.remove();document.documentElement.classList.remove('rvlive');const rare=r.rare===3,T=rare?3.2:r.kind==='grow'||r.kind==='mini'||r.kind==='fx'?2.6:1.9;
+ let auto=false;if(r.kind==='pet'&&store.get('devoirs.pet',null)==null&&!myPet()){store.set('devoirs.pet',{cat,i:r.j});auto=true;companionCat=undefined;companion(cat)}const old=$('reveal');if(old)old.remove();document.documentElement.classList.remove('rvlive');const rare=r.rare===3,T=rare?3.2:r.kind==='grow'||r.kind==='mini'?2.6:1.9;
  const el=document.createElement('div');el.className='reveal k-'+r.kind+(rare?' rare':'');el.id='reveal';el.style.setProperty('--t',T+'s');if(r.kind==='mini'){const [a0,b0]=miniRevealSpan(r.j);el.style.setProperty('--n',b0-a0+1)}el.setAttribute('role','dialog');el.setAttribute('aria-label',r.title);
  const pet={cat,i:r.j,stage:r.kind==='grow'?2:1};
  const anime=r.kind==='pet'&&petAnimable(cat,r.j,1);if(anime)el.classList.add('k-anime'); // JEU-102: it comes out of its egg by itself (44-familiers-animes.js)
@@ -214,7 +221,6 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind
  if(r.kind==='item')stage=`<div class="chest">${chestSVG()}</div><div class="prize">${itemPicture(cat,r.j)}</div>`;
  else if(r.kind==='shoes')stage=`<div class="shoebox">${shoeboxSVG(SHOES[cat][r.j][1].c)}</div><div class="prize walk">${shoePicture(cat,r.j)}</div>`;
  else if(r.kind==='robe')stage=`<div class="cabin${newLook()?' nl':''}">${cabinSVG()}<div class="spin mascot m-idle">${avatarTry(cat,r,{noPet:true})}</div><div class="curtain l"></div><div class="curtain r"></div></div>`;
- else if(r.kind==='fx')stage=`<div class="fxstage"><div class="fxtarget">${fxTargetSVG()}</div></div>`;
  else if(r.kind==='pet'&&anime)stage='<canvas class="eclot" width="1320" height="1060" aria-hidden="true"></canvas>';
  else if(r.kind==='pet')stage=`<div class="egg">${eggSVG(cat,r.egg,r.motif)}</div><div class="prize hatch">${petPicture(cat,r.j,1)}</div>`;
  else if(r.kind==='grow')stage=`<div class="aura"></div><div class="prize baby">${petPicture(cat,r.j,1)}</div><div class="prize grown">${petPicture(cat,r.j,2)}</div>`;
@@ -231,7 +237,7 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind
   <div class="rtext"><div class="rtitle">${esc(r.title)}</div><div class="rname">${esc(cap(r.name))}</div>${r.kind==='mini'?miniRevealLevels(r.j):''}</div>
   ${wear?`<div class="rwear mascot m-party">${wear}</div>`:''}
   <div class="confetti">${Array.from({length:rare?60:24},(_,i)=>`<i style="--x:${(Math.random()*2-1).toFixed(2)};--y:${(Math.random()*-1-.3).toFixed(2)};--r:${Math.round(Math.random()*720)}deg;--d:${(1.7+i%5*.06).toFixed(2)}s;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316'][i%5]}"></i>`).join('')}</div>
-  <div class="rbtns">${r.kind==='sticker'||r.kind==='decor'?`<button class="btn main big" id="rtry">Voir mon album</button><button class="btn big" id="rok">Super !</button>`:r.kind==='mini'?`<button class="btn main big" id="rtry">${tt("Jouer !")}</button><button class="btn big" id="rok">${tt("Plus tard")}</button>`:r.kind==='theme'?`<button class="btn main big" id="rtry">Je le garde !</button><button class="btn big" id="rok">Plus tard</button>`:r.kind==='fx'?`<button class="btn main big" id="rtry">${tt('Je le choisis !')}</button><button class="btn big" id="rok">${tt('Plus tard')}</button>`:r.kind==='pet'&&!auto?`<button class="btn main big" id="rtry">Il me suit !</button><button class="btn big" id="rok">Plus tard</button>`:`<button class="btn main big" id="rok">Super !</button>`}</div>`;
+  <div class="rbtns">${r.kind==='sticker'||r.kind==='decor'?`<button class="btn main big" id="rtry">Voir mon album</button><button class="btn big" id="rok">Super !</button>`:r.kind==='mini'?`<button class="btn main big" id="rtry">${tt("Jouer !")}</button><button class="btn big" id="rok">${tt("Plus tard")}</button>`:r.kind==='theme'?`<button class="btn main big" id="rtry">Je le garde !</button><button class="btn big" id="rok">Plus tard</button>`:r.kind==='pet'&&!auto?`<button class="btn main big" id="rtry">Il me suit !</button><button class="btn big" id="rok">Plus tard</button>`:`<button class="btn main big" id="rok">Super !</button>`}</div>`;
  // 4.126 (Glums, backlog JEU-47): she opens it herself. Everything waits on its first frame (the closed chest, box,
  // envelope, egg…), which wiggles until she touches the screen; one touch, no time limit. The reward is already saved.
  // The first PRE seconds play (the closed thing comes in), then everything pauses until her touch.
@@ -249,9 +255,6 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind
  else if(r.kind==='pet'&&anime){petAudio();const dit=()=>el.isConnected?Promise.resolve(gSpeak(r.say)).catch(()=>{}):0;eclot.then(async s=>{if(!s){sfx('bigfanfare');return dit()}if(await s.ouvre()){await Promise.race([dit(),new Promise(f=>setTimeout(f,5000))]);if(el.isConnected)await s.montre()}})}
  else if(r.kind==='pet'){[.3,.8,1.3,1.6].forEach(t=>at(t,()=>sfx('tick')));at(2.2,()=>sfx('crack'));at(2.5,()=>sfx('pop'));at(2.6,()=>sfx('bigfanfare'))}
  else if(r.kind==='grow'){at(.2,()=>sfx('grow'));at(1.7,()=>sfx('pop'));at(1.9,()=>sfx('fanfare'))}
- else if(r.kind==='fx'){const f=fxOf(cat,r.j),st=el.querySelector('.fxstage'),tg=el.querySelector('.fxtarget');
-  [.3,1.1,1.9].forEach((t,i)=>at(t,()=>{if(!f||!st.isConnected)return;const sr=st.getBoundingClientRect(),hit=fxPlay(f,st,{x:sr.left-sr.width*.25,y:sr.top+sr.height*.75},fxMid(tg,fxAim()),{size:40});
-   setTimeout(()=>{tg.classList.remove('hit');void tg.offsetWidth;tg.classList.add('hit')},hit)}));at(2.5,()=>sfx('fanfare'))}
  else if(r.kind==='decor'){at(.3,()=>sfx('swish'));at(.9,()=>sfx('pop'));at(1.2,()=>sfx('fanfare'))}
  else if(r.kind==='sticker'){[.3,.55].forEach(t=>at(t,()=>sfx('tick')));at(.75,()=>sfx(newLook()?'open':'peel'));at(1.1,()=>sfx('slap'));at(1.25,()=>sfx('fanfare'))}
  else if(r.kind==='mini'){[.75,.9,1.05,1.2,1.35].forEach(t=>at(t,()=>sfx('pop')));at(1.4,()=>sfx('swish'));at(1.55,()=>sfx('bigfanfare'));
@@ -264,7 +267,7 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind
  };
  el.addEventListener('pointerup',open);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')open()});el.tabIndex=-1;setTimeout(()=>{try{el.focus({preventScroll:true})}catch(e){}},50);
  const close=()=>{document.documentElement.classList.remove('rvlive');setTimeout(()=>guideNovelty(r.kind),700);if(window.themePreview){window.themePreview=null;applyTheme()}el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);if(window._afterReveal){const f=window._afterReveal,now=window._afterNow;window._afterReveal=null;window._afterNow=null;setTimeout(f,now?0:450)}};
- if($('rtry'))$('rtry').onclick=()=>{if(r.kind==='sticker'||r.kind==='decor'){window._afterReveal=null;close();go('#album');return}if(r.kind==='mini'){window._afterReveal=null;close();go('#minijeux/'+MINI[cat].id);return}if(r.kind==='fx'){store.set('devoirs.fx',cat+':'+r.j);fxSee([cat+':'+r.j]);track('effet_choisi',{c:cat,i:r.j});close();return}if(r.kind==='theme'){store.set('devoirs.theme',{cat,i:r.j});track('theme_choisi',{c:cat,i:r.j});applyTheme()}else{store.set('devoirs.pet',{cat,i:r.j});companionCat=undefined;companion(cat)}close()};
+ if($('rtry'))$('rtry').onclick=()=>{if(r.kind==='sticker'||r.kind==='decor'){window._afterReveal=null;close();go('#album');return}if(r.kind==='mini'){window._afterReveal=null;close();go('#minijeux/'+MINI[cat].id);return}if(r.kind==='theme'){store.set('devoirs.theme',{cat,i:r.j});track('theme_choisi',{c:cat,i:r.j});applyTheme()}else{store.set('devoirs.pet',{cat,i:r.j});companionCat=undefined;companion(cat)}close()};
  $('rok').onclick=close}
 // JEU-33 (Glums 2026-12-22): the reveal of a mini-game or of its next levels shows the row of levels 0 to 10: the ones
 // she already had are lit, the new ones light up one after the other, the others keep their padlock
@@ -278,7 +281,7 @@ function firstTipRoom(sel){const t=$('ftip'),b=document.querySelector(sel);if(!t
  if(b)b.scrollIntoView({block:'center',behavior:'smooth'})}
 function prizePic(cat,r){const j=r.j;if(r.kind==='item')return wearPicture({c:cat,s:slotOf(cat,j),j});
  if(r.kind==='robe'||r.kind==='shoes')return wearPicture({c:cat,s:r.kind,j});if(r.kind==='pet'||r.kind==='grow')return petPicture(cat,j,r.kind==='grow'?2:1);
- if(r.kind==='sticker')return stickerPicture(cat,j);if(r.kind==='mini')return miniPic(cat);if(r.kind==='fx'){const f=fxOf(cat,j);return f?fxIcon(f,1):''}if(r.kind==='decor')return `<span class="gbdecor" style="background:${decorBg(cat+':'+j)} center/cover"></span>`;return themeSwatch(cat,j)}
+ if(r.kind==='sticker')return stickerPicture(cat,j);if(r.kind==='mini')return miniPic(cat);if(r.kind==='fx'){const f=fxOf(cat,j);return f?fxFun(f):''}if(r.kind==='decor')return `<span class="gbdecor" style="background:${decorBg(cat+':'+j)} center/cover"></span>`;return themeSwatch(cat,j)}
 // JEU-13: a party on screen, confetti falling for a few seconds
 function endParty(){const old=$('endconf');if(old)old.remove();const c=document.createElement('div');c.id='endconf';c.className='endconf';c.setAttribute('aria-hidden','true');
  c.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${(Math.random()*100).toFixed(1)}%;--d:${(2.2+Math.random()*1.6).toFixed(2)}s;--w:${(Math.random()*.8).toFixed(2)}s;--r:${Math.round(Math.random()*900-450)}deg;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316','#A78BFA'][i%6]}"></i>`).join('');

@@ -7,7 +7,7 @@
    eggs, presents, parents' gate), or such a layer opening or closing. What changes inside a screen (keys typed, the
    correction, tiles placed, small bubbles) is not one: typing fast stays possible. */
 const TAP={at:-1e9,down:-1e9,kind:'',wait:500};
-const tapLate=t=>performance.now()-t>TAP.wait+200; // a correction left by a second tap on the same answer (see runMaths)
+const tapLate=t=>performance.now()-t>TAP.wait+200&&!(battle&&battle.until>performance.now()); // a correction left by a second tap on the same answer (see runMaths)
 (function(){const layers=new WeakSet(),BT='button,input,select,textarea,a[href],[data-go]';
  const born=()=>{TAP.at=performance.now()};
  const hasBtn=ns=>[...ns].some(n=>n.nodeType===1&&(n.matches(BT)||n.querySelector(BT)));
