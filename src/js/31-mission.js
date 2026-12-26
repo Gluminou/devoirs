@@ -26,7 +26,18 @@ function misPick(){const L=store.get(SLOG,[])||[],t0=Date.parse(today()),wk=dstr
  const out=[],took=new Set(),take=x=>{out.push(x.l?{c:x.c,l:x.l}:{c:x.c});took.add(x.c)};
  S.slice().sort((a,b)=>b.score-a.score).forEach(x=>{if(out.length<2&&!took.has(x.c))take(x)});
  const fav=S.filter(x=>!took.has(x.c)).sort((a,b)=>b.sec-a.sec||a.days-b.days)[0];if(fav)take(fav);return out}
-function missionToday(){if(!misOn()||typeof C==='undefined'||!C)return null;const d=today();let m=store.get('devoirs.mission',null);
+// JEU-103 (Glums 26/12, first launch: « Défi terminé » before anyone spoke of challenges): on a profile made by the first
+// launch, no challenge during the first session, so the first fight ticks nothing. devoirs.misgate = {d, left?} from the
+// end of the first launch; they open, all new, on the first return to home after the screen of the end of the first
+// session (or on another day), and Gribouille says what they are (homeTips). No key (Chloé, older profiles) = open.
+function misGateStart(){store.set('devoirs.misgate',{d:today()})}
+function misGate(){const g=store.get('devoirs.misgate',null);if(!g||typeof g!=='object')return true;
+ if(!store.get('devoirs.ftueend',false)||(location.hash&&location.hash!=='#'))return false;
+ if(!g.left&&g.d===today())return false;store.set('devoirs.misgate','open');store.set('devoirs.mission',null);return true}
+// she leaves home after the end of the first session: the next return opens them
+function misGateLeft(){const g=store.get('devoirs.misgate',null);if(g&&typeof g==='object'&&!g.left&&store.get('devoirs.ftueend',false)&&location.hash&&location.hash!=='#')store.set('devoirs.misgate',Object.assign({},g,{left:1}))}
+function misSay(){return tt('Voici tes défis du jour ! Fais un exercice dans chaque matière qui a une étoile. Finis-les tous pour gagner un tampon.')}
+function missionToday(){if(!misOn()||typeof C==='undefined'||!C||!misGate())return null;const d=today();let m=store.get('devoirs.mission',null);
  if(!m||m.d!==d||!Array.isArray(m.list)){m={d,list:misPick(),done:[]};if(!m.list.length)return null;store.set('devoirs.mission',m)}
  if(!Array.isArray(m.done))m.done=[];return m}
 // the badge on a subject's tile on the home page
