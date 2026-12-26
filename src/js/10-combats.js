@@ -278,7 +278,7 @@ function stepDown(cat,lang){const k=placeKey(cat,lang),p=store.get(k,null),L=lev
  const to=Math.max(r[1],L-Math.max(3,Math.ceil((L-r[1])/3)));
  store.set(k,Object.assign({},p,{L:to,dn:(p.dn||0)+1},p.dn?{}:{b:[...(p.b||[]),[L-1,L]]}));store.set(lvlKey(cat,lang),to);track('depart_baisse',{c:cat,l:lang||'',n:to});return true}
 // Called when a Test ends: next level if the monster fell, a line in the results either way.
-function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return trialEnd(ok,n,extra);const b=battle;battle=null;arenaStop();if(b&&b.lang)lang=b.lang;const win=b&&b.dead,cat=b?b.cat:'maths',L=b?b.L:0,pauses=b&&b.run?b.run.p||0:0;
+function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return trialEnd(ok,n,extra);const b=battle;battle=null;arenaStop();if(b&&b.lang)lang=b.lang;if(misDue())backTo='#'; /* JEU-129: this Test finished the last challenge, her stamp waits on home */const win=b&&b.dead,cat=b?b.cat:'maths',L=b?b.L:0,pauses=b&&b.run?b.run.p||0:0;
  // PAR-14: her very first fight of the first launch (a Lecture Test: no trial there). Lost, she stays in the first launch
  // and Gribouille cheers her on; won, he sends her to wear her present, as after a trial fight.
  const first=ftuePicking();if(win||!first)ftueFirstFightDone(!win);

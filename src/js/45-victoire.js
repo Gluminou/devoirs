@@ -10,9 +10,9 @@
    o = {ok, n, cat, lang, next: level of the next monster (null: none left in her class), rw + rCat: the present and its
    subject, first: her very first fight, guided: Gribouille speaks (first fight of a subject), again, done, after: what comes
    last (diplomas), more: lines to keep under the stars, below: what stays under the page (recap), wire} */
-const STAR5=Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?9.6:20;return (24+q*Math.cos(a)).toFixed(1)+' '+(25+q*Math.sin(a)).toFixed(1)}).join(' ');
+function star5(){return Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?9.6:20;return (24+q*Math.cos(a)).toFixed(1)+' '+(25+q*Math.sin(a)).toFixed(1)}).join(' ')}
 // one star per question, gold = right; on one line up to 15 questions, a phone included
-function starRow(ok,n){return `<div class="starrow" role="img" aria-label="${ofN(ok,n)}">${Array.from({length:n},(_,k)=>`<svg class="${k<ok?'on':''}" style="--i:${k}" viewBox="0 0 48 48" aria-hidden="true"><polygon points="${STAR5}"/>${k<ok?'<path d="M17 20 L22 14"/>':''}</svg>`).join('')}</div>`}
+function starRow(ok,n){return `<div class="starrow" role="img" aria-label="${ofN(ok,n)}">${Array.from({length:n},(_,k)=>`<svg class="${k<ok?'on':''}" style="--i:${k}" viewBox="0 0 48 48" aria-hidden="true"><polygon points="${star5()}"/>${k<ok?'<path d="M17 20 L22 14"/>':''}</svg>`).join('')}</div>`}
 const wearable=r=>!!r&&(r.kind==='item'||r.kind==='shoes'||r.kind==='robe');
 // the present first, if there is one, then the rest; the page stays empty until then
 function victoryStart(o){view().innerHTML='';document.body.classList.add('nocorner','vicpage');

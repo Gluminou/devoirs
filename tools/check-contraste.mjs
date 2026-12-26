@@ -32,10 +32,11 @@ const run = async scheme => {
     const behind = e => { const stack = []; for (let x = e; x; x = x.parentElement) { const s = getComputedStyle(x); if (s.backgroundImage !== 'none' && x !== document.body && x !== document.documentElement) return null; const c = rgb(s.backgroundColor); if (c && c[3] > 0) { stack.push(c); if (c[3] === 1) break; } }
       let z = [255, 255, 255, 1]; for (const c of stack.reverse()) z = over(c, z); return z; };
     const SCREENS = { accueil: () => home(), matiere: () => catHome('maths'), 'défi terminé': () => catHome('geo'), exercices: () => { location.hash = '#maths/exercice'; }, 'fin d\'exercice': () => endCard(7, 10, 'maths', 'add', () => {}, '#maths/exercice'),
-      combat: () => { location.hash = '#maths/test'; }, 'garde-robe': () => { location.hash = '#garderobe'; }, effets: () => { location.hash = '#effets'; }, familiers: () => { location.hash = '#familiers'; }, bestiaire: () => { location.hash = '#bestiaire'; } };
+      combat: () => { location.hash = '#maths/test'; }, 'garde-robe': () => { location.hash = '#garderobe'; }, effets: () => { location.hash = '#effets'; }, défis: () => { location.hash = '#defis'; }, 'fin d\'un défi': () => { window._misMsg = { t: Date.now(), i: 0 }; endCard(7, 10, 'maths', 'add', () => {}, '#maths/exercice'); }, familiers: () => { location.hash = '#familiers'; }, bestiaire: () => { location.hash = '#bestiaire'; } };
     const themes = [null, ...Object.keys(THEMES).flatMap(cat => THEMES[cat].map((T, i) => ({ cat, i, n: T.name })))];
     for (const [name, open] of Object.entries(SCREENS)) {
       location.hash = '#x'; await wait(30); open(); await wait(250);
+      if (name.includes('défi') && name !== 'défi terminé' && !document.querySelector('.dtr,.dtrio')) out.push([`${name} : rien à l'écran, le contrôle ne voit rien`, 'tous', 0]);
       if (name === 'exercices' && !document.querySelector('.exbox')) out.push(['exercices : aucune case, le contrôle ne voit rien', 'tous', 0]);
       for (const t of themes) {
         window.themePreview = t; themeOn = '?'; applyTheme();
@@ -56,4 +57,4 @@ const run = async scheme => {
 await Promise.all(['light', 'dark'].map(run));
 await b.close();
 if (bad.size) { console.error(`Textes illisibles (contraste sous ${MIN}) :`); for (const [w, v] of bad) console.error(`  - ${w} : ${v.k} (${[...v.t].join(', ')})`); process.exit(1); }
-console.log('Contraste : les textes de 10 écrans se lisent dans tous les thèmes.');
+console.log('Contraste : les textes de 12 écrans se lisent dans tous les thèmes.');

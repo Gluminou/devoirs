@@ -24,6 +24,7 @@ const bad = [];
 // (vide : la consigne anglaise de CON-65, sortie sans voix en 4.130, a été enregistrée avec les voix de JEU-53, 4.132)
 // CON-99 (25/12): the trip around the world says its new sentences only once recorded (voySay checks voxHas), written meanwhile.
 // JEU-108 + ART-27 (26/12): « Combat » sentences of Gribouille recorded once Glums said yes (04:59 UTC); list empty again
+// SON-29 (26/12): the sentences of « Mes défis » recorded the same day (Glums' OK, 10:06 UTC); list empty again
 const ATTENTE = new Set([]), attente = [];
 const CONNUS = new Set(`02-sons-et-voix.js:text,lang,rate 02-sons-et-voix.js:text
 03-ecrans.js:b.dataset.n 03-ecrans.js:say 03-ecrans.js:b.dataset.w
@@ -41,7 +42,7 @@ const CONNUS = new Set(`02-sons-et-voix.js:text,lang,rate 02-sons-et-voix.js:tex
 27-minuteur.js:t
 32-fin-premiere-seance.js:hi 32-fin-premiere-seance.js:bye
 45-victoire.js:t 45-victoire.js:say 45-victoire.js:G_SAY.fight 34-choix-oeuf.js:eggSay() 38-avec-objets.js:t 35-tutoriel.js:q.say 35-tutoriel.js:q.tip 35-tutoriel.js:t2 35-tutoriel.js:hi 38-montrer-le-geste.js:p.say 33-choix-matiere.js:s 21-premier-lancement.js:G_SAY.redoEnd 21-premier-lancement.js:G_SAY.fight
-lecture.js:t 42-voyage.js:t lecture.js:say lecture.js:q.say lecture.js:b.dataset.lsay lecture.js:id==='vocab'?q.Q:q.Q.q lecture.js:pk.plain(q.t.w) lecture.js:fixSay lecture.js:m lecture.js:tt('Regarde, lecture.js:D.w lecture.js:D.s lecture.js:pk.plain(o[m].w) lecture.js:D.v[m]`.split(/\s+/));
+lecture.js:t 46-mes-defis.js:t 42-voyage.js:t lecture.js:say lecture.js:q.say lecture.js:b.dataset.lsay lecture.js:id==='vocab'?q.Q:q.Q.q lecture.js:pk.plain(q.t.w) lecture.js:fixSay lecture.js:m lecture.js:tt('Regarde, lecture.js:D.w lecture.js:D.s lecture.js:pk.plain(o[m].w) lecture.js:D.v[m]`.split(/\s+/));
 const files = readdirSync(join(root, 'src/js')).filter(f => f.endsWith('.js')).map(f => ['src/js/' + f, f]).concat([['lecture.js', 'lecture.js']]);
 for (const [path, f] of files) {
   const lines = readFileSync(join(root, path), 'utf8').split('\n');

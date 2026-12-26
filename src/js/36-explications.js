@@ -14,10 +14,10 @@ function tipShow(k,text,target,pose){if(!tipOn()||battle||$('ftip')||document.qu
 function tipSay(k){const t=G_TOUR.find(x=>x[0]===k);return t?t[1]:''}
 function tipSleep(){return tt("Ce monstre s'est endormi ! Fais les exercices de la liste pour le réveiller, puis combats-le encore.")}
 // home: called by homeTourMaybe once nothing else is on screen
-function homeTips(){if(!tipOn())return;store.set('devoirs.ftuehome',null);
+function homeTips(){if(!tipOn())return defisTip();store.set('devoirs.ftuehome',null);
  if(tipShow('home:acts',tipSay('acts'),'.hpage .tiles.acts','cheer'))return;
  // JEU-103: the challenges arrive on the return to home after that, and Gribouille says what they are
- const df=document.querySelector('.hpage .defi');if(df&&df.offsetParent&&tipShow('defis',misSay(),'.hpage .defi','point'))return;
+ if(defisTip())return; // JEU-128: pointing at « Mes défis », for every child
  const has=(typeof myPets==='function'&&myPets().length)||Object.keys(CATS).some(c=>wins(c)>0);
  if(has&&document.querySelector('.hgo.r')&&document.querySelector('.hgo.r').offsetParent)tipShow('home:swipe',tipSay('swipe'),'.hgo.r','point')}
 // the other screens: their first visit

@@ -104,6 +104,11 @@ jobs:
       - name: Les textes se lisent-ils dans tous les thèmes
         run: node tools/check-contraste.mjs
 
+      # JEU-128 à 131 (retour de Glums, 26 décembre 2026) : « une fois toutes les missions terminées, il ne se passe rien ».
+      # Le parcours des défis du jour, de l'accueil au tampon et à ses cadeaux, est rejoué en entier sur iPad et téléphone.
+      - name: Mes défis se joue d'un bout à l'autre
+        run: node tools/check-mes-defis.mjs
+
       # La taille du personnage sur l'accueil est verrouillée (Glums, 22 décembre 2026, JEU-26) : une part fixe de la
       # hauteur de l'écran par format (paysage, portrait, téléphone), quels que soient le thème et le nombre de matières.
       - name: Le personnage garde sa taille sur l'accueil
