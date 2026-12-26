@@ -14,10 +14,11 @@
 //
 // Les tests : node tools/test-serveur-stats.mjs (sans Cloudflare : une fausse base en mémoire).
 export const CHAMPS = {
-  session_debut: ['v', 'app', 'j'], arriere_plan: [], ecran: ['p', 'd'], ftue_etape: ['etape'],
+  session_debut: ['v', 'app', 'j', 'cv', 'en'], arriere_plan: [], ecran: ['p', 'd'], ftue_etape: ['etape'],
   essai_debut: ['c', 'l', 'n'], essai_fin: ['c', 'l', 'n', 'ok', 'q'], essai_quitte: ['c', 'l', 'n'],
-  test_debut: ['c', 'l', 'n'], test_reprise: ['c', 'l', 'n', 'p'], test_quitte: ['c', 'l', 'n'],
-  test_fin: ['c', 'l', 'n', 'r', 'ok', 'q', 'p', 'z'], reveil: ['c', 'l', 'n'], exercice_fin: ['c', 'l', 'ok', 'q', 'sec'],
+  test_debut: ['c', 'l', 'n', 'run'], test_reprise: ['c', 'l', 'n', 'p', 'run'], test_quitte: ['c', 'l', 'n', 'run'],
+  test_fin: ['c', 'l', 'n', 'r', 'ok', 'q', 'p', 'z', 'run'], test_perime: ['c', 'l', 'n', 'why', 'run'], reveil: ['c', 'l', 'n'], exercice_fin: ['c', 'l', 'ok', 'q', 'sec'],
+  exercice_reveil: ['c', 'l', 'ok', 'q', 'r'], correction: ['c', 'sec', 're'],
   premiere_fin: ['r'],
   tuto: ['e', 'r'],
   depart_baisse: ['c', 'l', 'n'], combat_doux: ['n'],
@@ -27,7 +28,7 @@ export const CHAMPS = {
   defi_fini: ['c', 'l', 'n'], defi_bouton: ['c', 'l'], coffre_mission: ['n'], fete_familier: ['c', 'i'], fete_familier_tenue: ['c', 'i', 'on'],
   classe_choisie: ['g'],
   oeuf_choisi: ['c'],
-  reponse: ['c', 'k', 'r', 'sec', 'm'], deblocage_vu: ['c', 'v', 'type'], theme_choisi: ['c', 'i'], familier_choisi: ['c', 'i'], familier_forme: ['c', 'i', 'f'], bestiaire_appris: ['c', 'l', 'n'], mini_ferme: ['g', 'v'], habit_mis: ['i'],
+  reponse: ['c', 'k', 'r', 'sec', 'm', 'run', 'cor'], deblocage_vu: ['c', 'v', 'type'], theme_choisi: ['c', 'i'], familier_choisi: ['c', 'i'], familier_forme: ['c', 'i', 'f'], bestiaire_appris: ['c', 'l', 'n'], mini_ferme: ['g', 'v'], habit_mis: ['i'],
   familier_touche: ['c', 'i'], effet_choisi: ['c', 'i'], diplome: ['id'], erreur_js: ['m', 'f', 'ln'], echec_synchro: ['code'],
 };
 const MAX_CORPS = 100_000, MAX_EV = 500, GARDE_JOURS = 760; // 25 mois

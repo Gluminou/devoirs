@@ -46,7 +46,7 @@ const subjectsAvail=()=>{const b=shownBase();return SUBJECTS.filter(k=>b.include
 const shown0=()=>{const base=shownBase(),p0=store.get('devoirs.subjects',null),p=Array.isArray(p0)?p0.map(k=>k==='dictee'?'orthographe':k):p0;
  if(!Array.isArray(p))return base;const l=base.filter(k=>!SUBJECTS.includes(k)||p.includes(k));return l.some(k=>SUBJECTS.includes(k))?l:base};
 const isShown=k=>shown().includes(k);
-function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;if(battle&&!battle.dead)track(battle.trial?'essai_quitte':'test_quitte',{c:battle.cat,l:battle.lang,n:battle.L});battle=null;arenaStop();
+function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;if(battle&&!battle.dead)track(battle.trial?'essai_quitte':'test_quitte',{c:battle.cat,l:battle.lang,n:battle.L,run:battle.trial?'':runId(battle.run)});battle=null;arenaStop();
  const [a,b,c]=location.hash.replace(/^#/,'').split('/').map(decodeURIComponent);
  if(location.hash!==trkHash){trkHash=location.hash;track('ecran',{p:a||'accueil',d:b})}
  window.scrollTo(0,0);
@@ -119,9 +119,11 @@ const lcsKeep=(a,b)=>{const A=[...a],B=[...b],n=A.length,m=B.length,T=Array.from
 // Suivant its sentence; maths shows its corrections without reading them, so it has no such button). The first reading
 // still has to end before the button shows; after that Suivant stays awake, even while the correction is read again.
 function fixRow(nx){const r=document.createElement('div');r.className='fixrow';nx.before(r);
- if(nx._say){const b=document.createElement('button');b.className='btn big';b.id='nxre';b.hidden=nx.disabled;b.textContent='🔊 '+tt('Réécouter');b.onclick=()=>nx._say();r.appendChild(b)}
+ if(nx._say){const b=document.createElement('button');b.className='btn big';b.id='nxre';b.hidden=nx.disabled;b.textContent='🔊 '+tt('Réécouter');b.onclick=()=>{nx._re=(nx._re||0)+1;nx._say()};r.appendChild(b)}
  r.appendChild(nx);return r}
 function fixCard(cat){const fb=$('fb'),c=fb&&fb.querySelector('.corr'),nx=$('nx'),v=view();
+// TEC-56: how long she stays on a correction, and how often she hears it again, written when she leaves it
+ if(nx&&!nx._trk){nx._trk=1;const at=Date.now();nx.addEventListener('click',()=>{if(nx.disabled||nx._trk>1)return;nx._trk=2;track('correction',{c:cat,sec:Math.min(600,Math.round((Date.now()-at)/1000)),re:nx._re||0})})}
  const scroll=el=>{const g=document.createElement('div');g.style.cssText='position:absolute;height:var(--ground-h)';document.body.appendChild(g);const gh=g.offsetHeight;g.remove();
   const w=document.querySelector('.wrap');if(w)w.style.paddingBottom=(gh+40)+'px';const lim=innerHeight-gh-12,r=el.getBoundingClientRect();if(r.bottom>lim)scrollBy(0,r.bottom-lim);else if(r.top<0)el.scrollIntoView({block:'nearest'})};
  if(!c||!nx){if(fb)fb.scrollIntoView({block:'nearest',behavior:'smooth'});return}

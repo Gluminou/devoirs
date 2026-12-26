@@ -100,15 +100,20 @@ if(UIL==='zh')new MutationObserver(ms=>{for(const m of ms){if(m.type==='characte
    13 months, only counts returns. The parents' switch on that page stops all writing. The test profile of « Rejouer le
    premier lancement » is written too, marked x:1, so the first launch can be checked (tools/check-track.mjs). */
 const TRACK={
- session_debut:['v','app','j'],      // app opened (or back after 30 min): version, tablette|telephone|ordinateur, days since install
+ session_debut:['v','app','j','cv','en'], // app opened (or back after 30 min, or another child plays): version, tablette|telephone|ordinateur,
+                                     // days since install, cv content version (TEC-56: 8 characters drawn from content.json), en the child
+                                     // (4 characters drawn from the family's child and the install id, '' with one child: siblings apart)
  arriere_plan:[],                    // app hidden (end of a session, unless it comes back within 30 min)
  ecran:['p','d'],                    // a screen: first part of the address (accueil, maths, garderobe, suivi...), then the next one
  ftue_etape:['etape'],               // first launch: debut, reprise_enfant, parent_ok, enfant, perso, fini
  essai_debut:['c','l','n'],essai_fin:['c','l','n','ok','q'],essai_quitte:['c','l','n'],  // trial (placement) fight
- test_debut:['c','l','n'],test_reprise:['c','l','n','p'],test_quitte:['c','l','n'],
- test_fin:['c','l','n','r','ok','q','p','z'],   // r gagne|fui, z 1 when the monster falls asleep
+ test_debut:['c','l','n','run'],test_reprise:['c','l','n','p','run'],test_quitte:['c','l','n','run'],
+ test_fin:['c','l','n','r','ok','q','p','z','run'],   // r gagne|fui, z 1 when the monster falls asleep; run = the fight's id (TEC-56), across days
+ test_perime:['c','l','n','why','run'], // TEC-57: a saved fight thrown away, its result already written (why fini) or its monster asleep (sieste)
  reveil:['c','l','n'],               // backlog JEU-14: a sleeping monster woken by her exercises
  exercice_fin:['c','l','ok','q','sec'],
+ exercice_reveil:['c','l','ok','q','r'], // TEC-56: an exercise done to wake a sleeping monster, r 1 when it counted (7 out of 10)
+ correction:['c','sec','re'],        // TEC-56: she left a correction after sec seconds, having heard it again re times
  premiere_fin:['r'],                 // PAR-35: end of the first adventure, r encore|bientot
  tuto:['e','r'],                     // PAR-25: tutorial fight, e debut|tap|pad|ear|end|fini, r 1|0
  depart_baisse:['c','l','n'],        // CON-147: lost with nothing won since the trial fight, she starts lower (n = new level)
@@ -119,7 +124,7 @@ const TRACK={
  defi_fini:['c','l','n'], defi_bouton:['c','l'], coffre_mission:['n'], fete_familier:['c','i'], fete_familier_tenue:['c','i','on'],
  classe_choisie:['g'],               // CON-74: a parent changed the child's class in the Espace parents
  oeuf_choisi:['c'],                  // PAR-27: the egg of the first familiar
- reponse:['c','k','r','sec','m'],    // one answer: question key (no text), r 1|0, seconds, m test|ex
+ reponse:['c','k','r','sec','m','run','cor'], // one answer: question key (no text), r 1|0, seconds, m test|ex, run (fight id), cor 1 = she fixes her own mistake (not scored)
  deblocage_vu:['c','v','type'],      // unlock reveal: victory number, kind
  theme_choisi:['c','i'],familier_choisi:['c','i'],familier_forme:['c','i','f'],familier_touche:['c','i'],bestiaire_appris:['c','l','n'],mini_ferme:['g','v'],habit_mis:['i'],
  effet_choisi:['c','i'],            // JEU-53: a battle effect chosen (none = {})
@@ -135,14 +140,20 @@ let trkReady=false,trkHash=null;const trkQ=[];
 function trkDevice(){const w=Math.min(screen.width,screen.height),touch=navigator.maxTouchPoints>0;return !touch?'ordinateur':w>=600?'tablette':'telephone'}
 function trkClean(e,p){const o={};(TRACK[e]||[]).filter(f=>!['t','s','e','x'].includes(f)).forEach(f=>{const v=p&&p[f];if(v==null||v==='')return;
  o[f]=typeof v==='number'?Math.round(v*10)/10:typeof v==='boolean'?(v?1:0):String(v).slice(0,f==='m'?80:40)});return o}
+// TEC-56: a short fingerprint (FNV-1a), never reversible: the content's version, and the child without her family id
+const trkFnv=x=>{let h=0x811c9dc5;for(let i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(16).padStart(8,'0')};
+let trkCv=null;const trkContent=()=>trkCv!=null?trkCv:(trkCv=(()=>{try{const c=localStorage.getItem('devoirs-content');return c?trkFnv(c):''}catch(e){return ''}})());
+const trkKid=id=>PID?trkFnv(PID+'|'+id).slice(0,4):'';
 function trkWrite(e,p,t){if(!trackOn())return;const now=t||Date.now();
  let id=trkGet(TRK_ID,null);if(!id||!id.id||now-id.at>TRK_RENEW){id={id:trkRnd(8),at:now};trkSet(TRK_ID,id)}
  let s=trkGet(TRK_SES,null);const l=trkGet(TRK_K,[]);const push=(ev,pp,tt)=>l.push(Object.assign({t:Math.round(tt/1000),s:s.id,e:ev},trkClean(ev,pp),SBX?{x:1}:{}));
- if(!s||!s.id||now-s.last>TRK_GAP){s={id:trkRnd(4),last:now};let v='';try{v=APP_RELEASE}catch(x){}
-  push('session_debut',{v,app:trkDevice(),j:Math.floor((now-id.at)/864e5)},now)}
+ const en=trkKid(id.id);
+ if(!s||!s.id||now-s.last>TRK_GAP||(s.en||'')!==en){s={id:trkRnd(4),last:now,en};let v='';try{v=APP_RELEASE}catch(x){}
+  push('session_debut',{v,app:trkDevice(),j:Math.floor((now-id.at)/864e5),cv:trkContent(),en},now)}
  if(e!=='session_debut')push(e,p,now);s.last=now;trkSet(TRK_SES,s);trkSet(TRK_K,l.slice(-TRK_MAX))}
 // Write one event of TRACK (unknown names and fields are dropped). Before the page has finished loading, events wait.
-function track(e,p){try{if(!TRACK[e])return;if(!trkReady){trkQ.push([e,p,Date.now()]);return}trkWrite(e,p)}catch(x){}}
+function track(e,p){try{if(!TRACK[e])return;if(e==='reponse'&&p&&p.m==='test'&&!p.run&&typeof battle!=='undefined'&&battle&&battle.run&&!battle.trial)p=Object.assign({},p,{run:runId(battle.run)}); // TEC-56
+ if(!trkReady){trkQ.push([e,p,Date.now()]);return}trkWrite(e,p)}catch(x){}}
 function trackBoot(){if(trkReady)return;trkReady=true;trkQ.splice(0).forEach(([e,p,t])=>{try{trkWrite(e,p,t)}catch(x){}})}
 let trkErrs=0;// at most 20 JavaScript errors per page load, so a broken loop cannot fill the journal
 window.addEventListener('error',ev=>++trkErrs<=20&&track('erreur_js',{m:ev.message,f:String(ev.filename||'').split('/').pop().split('?')[0],ln:ev.lineno}));

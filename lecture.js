@@ -1800,6 +1800,8 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
  function answer(j,el,orderOk,orderTxt){if(locked)return;locked=true;const q=qs[i],id=q.id;ms+=Math.min(60000,Date.now()-t0);
   const isOk=n=>q.g?n===q.r:id==='phrase-image'?q.opts[n].ok:id==='texte'?q.opts[n]===q.right:q.opts[n]===q.t;
   const byTiles=id==='ordre'||id==='ecrire'||!!q.tiles,right=byTiles?!!orderOk:isOk(j);beep(right);
+  // TEC-56: every answer in the usage journal, as in the other subjects (question key = language, exercise and word, never what she typed)
+  if(typeof track==='function')track('reponse',{c:'lecture',k:(pk.code+'|'+id+':'+String(q.t&&q.t.w||q.right||'')).slice(0,40),r:right,sec:Math.round(Math.min(60000,Date.now()-t0)/1000),m:test?'test':'ex',cor:q.again===1?1:0});
   // CON-65: her own correction after a wrong answer (q.again 1) changes nothing to the score; she just sees she fixed it
   if(q.again===1){if(right){if(q.show){help++;q.helped=1}if(el&&!byTiles)el.classList.add('ok');$('fb').innerHTML=`<div class="say ok">${q.show?tt('Bravo, tu as trouvé !'):tt('Bravo, tu as corrigé ton erreur !')}</div>`;const at=i;setTimeout(()=>{if(alive&&i===at)next()},1600);return}q.again=2}
   else{res[i]=right;if(right)ok++}
