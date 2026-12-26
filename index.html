@@ -291,6 +291,7 @@ body.inside #app-sync,body.inside #app-updates{display:none}
 .sub.test{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--bg))}
 /* JEU-68: the Défi du jour button between Exercice and Test; three narrower boxes side by side on a tablet */
 .subs:has(.defi){grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.subs.onlytest{grid-template-columns:minmax(0,340px);justify-content:center} /* PAR-68 */
 .sub.defi{border-color:#E0B43A;background:#FFF6D6}.sub.defi.done{border-style:dashed;background:var(--paper)}
 .sub .ic{font-size:44px;line-height:1}.sub b{display:block;font-family:var(--display);font-size:26px;font-weight:600}
 .sub small{display:block;font-weight:700;font-size:16px}.sub em{display:block;color:var(--muted);font-style:normal;font-size:14px;margin-top:6px}
@@ -385,7 +386,7 @@ body.battle #mascot,body.nocorner #mascot{display:none}
 .duel .mascot{width:110px}.duel .vs{font-family:var(--display);font-weight:700;font-size:30px;color:var(--bad);align-self:center}
 .duel.small .monster{width:80px;height:74px}
 .lvlbox .duel.small{flex:none}
-.end .ko-mon{width:120px;margin:0 auto;animation:mo-ko 1.2s ease-in .4s forwards}.end .flee-mon{width:120px;margin:0 auto;animation:flee 1.4s ease-in .4s forwards}
+.end .ko-mon{width:120px;max-height:180px;margin:0 auto;animation:mo-ko 1.2s ease-in .4s forwards,kogone .35s ease-out 1.6s forwards}@keyframes kogone{to{max-height:0;margin-top:0;margin-bottom:-10px}}.end:has(#endgear) .ko-mon{display:none} /* PAR-66: no empty space above « Victoire ! » once the monster is gone (with a present, it left behind the present) */.end .flee-mon{width:120px;margin:0 auto;animation:flee 1.4s ease-in .4s forwards}
 @keyframes flee{to{transform:translateX(60vw);opacity:0}}
 .end p{margin:0}.end .next{color:var(--muted);font-weight:700}
 .gear{display:flex;align-items:center;gap:12px;background:color-mix(in srgb,var(--star) 16%,var(--bg));border-radius:18px;padding:10px 14px;text-align:left}
@@ -659,7 +660,7 @@ table.errs td.bad{color:var(--bad);font-weight:700}table.errs td.good{color:var(
 @keyframes fup{from{transform:translate(-50%,30px);opacity:0}}
 .tiles.fpulse .tile{animation:fpulse 1.2s ease-in-out 4}@keyframes fpulse{50%{transform:scale(1.04);box-shadow:0 0 0 6px rgba(255,200,60,.7)}}
 .trialarena .hp{display:none}.fcard.trial{margin:8px auto auto;gap:18px}.fcard.trial .fme{width:min(46vw,210px)}.fcard.trial .row{justify-content:center}.trial .guide .gimg{width:clamp(96px,22vw,170px)}.trial .guide .gbub{flex:1;text-align:left}.party.trial{width:min(100%,680px);margin:0 auto}.party.trial #tsay,.party.trial #tafter{display:flex;flex-direction:column;gap:12px;margin-top:6px;width:100%}.party.trial #tafter[hidden]{display:none}.party.trial .row{justify-content:center}
-.sub.fpulse1,.fpulse1{animation:fpulse 1.2s ease-in-out 4}
+.sub.fpulse1,.fpulse1{animation:fpulse 1.2s ease-in-out 4}.tiles.fpulse1{animation:none}.tiles.fpulse1 .tile:after{content:'';position:absolute;inset:0;border-radius:inherit;border:6px solid #F5C542;opacity:0;pointer-events:none;animation:fglow 1.2s ease-in-out 4}@keyframes fglow{50%{opacity:1}} /* PAR-67: on home the tiles are lit inside their edges: growing, they were cut by the sliding page */
 body.in-ftue #sbxbar{z-index:80}
 body.sbx .ftip{bottom:calc(env(safe-area-inset-bottom) + 66px)}
 @media (prefers-reduced-motion:reduce){.guide .gimg,.guide .gbub,.tiles.fpulse .tile,.fcard>*,.party.trial *,.fpickw{animation:none!important;opacity:1}}
@@ -1545,7 +1546,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fsbox{background:#FFFBF0;border-radius:28px;border:4px solid #2A2340;box-shadow:0 8px 0 rgba(42,35,64,.35);padding:18px 20px 20px;width:min(720px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px;animation:fspop .45s cubic-bezier(.2,1.5,.4,1)}
 @keyframes fspop{from{transform:scale(.8)}}
 .fsrow{display:flex;align-items:center;gap:16px;justify-content:center;flex-wrap:wrap}
-.fsme{width:min(180px,34vw);flex:none}.fsme svg{width:100%;height:auto}
+.fsme{width:min(180px,34vw);flex:none}.fsme svg{width:100%;height:auto}.fsme:has(g.pet){width:min(230px,42vw)}
 .fswon{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;flex:1 1 260px;min-width:0}
 .fsit{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border-radius:18px;border:3px solid #F5C542;padding:8px 6px;text-align:center}
 .fsit span{font-weight:800;font-size:14px;line-height:1.15;color:#2A2340}
@@ -1558,7 +1559,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 #geste{position:fixed;left:0;top:0;width:58px;height:68px;z-index:80;pointer-events:none;transition:transform .5s ease-in-out,opacity .3s;filter:drop-shadow(0 4px 5px rgba(0,0,0,.3))}#geste svg{width:100%;height:100%;transform-origin:45% 10%}#geste.tap svg{animation:gtap .45s ease-in-out}#geste.out{opacity:0}
 #geste.tap:before{content:'';position:absolute;left:0;top:-14px;width:46px;height:46px;border-radius:50%;border:4px solid #F5C542;animation:gring .45s ease-out both}
 @keyframes gtap{50%{transform:scale(.82)}}@keyframes gring{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
-.dots{position:relative}.showme{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:6px;min-height:44px;border:2px solid var(--line);border-radius:99px;background:var(--paper);color:var(--ink);font:inherit;font-size:15px;font-weight:800;padding:3px 14px 3px 8px;cursor:pointer}.showme svg{width:24px;height:28px}
+.dots{position:relative}.showme{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:6px;min-height:44px;border:2px solid var(--line);border-radius:99px;background:var(--paper);color:var(--ink);font:inherit;font-size:15px;font-weight:800;padding:3px 14px 3px 8px;cursor:pointer}.showme svg{width:24px;height:28px}.dots:has(.showme){min-height:48px;align-items:center;margin-bottom:12px} /* PAR-70: the button is higher than the dots: the line makes room for it */
 @media(max-width:600px){.showme{padding:3px 8px}.showme span{display:none}}
 .speaking .ico,.speaking>img{animation:spk .6s ease-in-out infinite}@keyframes spk{50%{transform:scale(1.18)}}
 /* PAR-47: each tile with its loudspeaker, in its top right corner */
@@ -1568,11 +1569,13 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fpickw .pickmore{justify-content:center;margin-top:14px}
 .fpickw .pickrest{margin-top:14px}
 
-/* PAR-25: the tutorial fight: the egg waits beside the monster, Gribouille explains each gesture above the question */
-.tutoarena .foe{position:relative}
-.tuegg{position:absolute;right:-8%;bottom:2%;width:clamp(38px,9vw,62px);filter:drop-shadow(0 3px 2px rgba(0,0,0,.2))}
+/* PAR-25: the tutorial fight: the eggs wait beside the monster, Gribouille explains each gesture above the question */
+/* PAR-69: the three eggs she will choose from, one on top of two, next to the monster that guards them */
+.tueggs{flex:none;display:flex;flex-wrap:wrap;justify-content:center;width:clamp(76px,20vw,150px);margin-left:calc(-1*clamp(10px,5vw,56px));padding-bottom:4px}
+.tuegg{width:50%;filter:drop-shadow(0 3px 2px rgba(0,0,0,.2))}.tuegg:first-child{margin:0 25% -9%}
+@media(max-width:600px){.tutoarena .afield{gap:4px}.tueggs{margin-left:0;width:64px}}
 .tuegg svg{width:100%;height:auto;display:block}
-.tuegg.wobble{animation:tuwob .5s ease-in-out infinite;transform-origin:50% 90%}
+.tuegg.wobble{animation:tuwob .5s ease-in-out infinite;transform-origin:50% 90%}.tuegg.wobble:nth-child(2){animation-delay:-.17s}.tuegg.wobble:nth-child(3){animation-delay:-.33s}
 @keyframes tuwob{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
 .tutip{display:flex;justify-content:center;margin:2px auto 6px;max-width:640px}
 .tutip .guide .gimg{width:clamp(56px,12vw,84px)}
@@ -1711,7 +1714,7 @@ html.cataon{overflow:hidden}
 @media(max-width:600px){.fpickg.withpet{flex-direction:column;gap:4px}.pickpet{width:140px}}
 /* ART-22: the egg stays whole (.egg-whole) until the reveal opens it at --c; then its two halves do the old animation */
 .egg-top,.egg-bottom{visibility:hidden}.reveal .egg-top,.reveal .egg-bottom{visibility:visible;opacity:1}
-.reveal .egg-whole{animation:ewgone .01s linear var(--c) forwards}@keyframes ewgone{to{visibility:hidden}}.tuegg .egg-crack{display:none}
+.reveal .egg-whole{animation:ewgone .01s linear var(--c) forwards}@keyframes ewgone{50%,to{visibility:hidden;opacity:0}}.tuegg .egg-crack{display:none} /* PAR-64: never rely on the very last frame of so short an animation, rounding can stop it at 0.99999 */
 /* CON-105: what changed from « un chat » to « deux chats » */
 .chg{max-width:640px;margin:6px auto 12px;padding:12px 16px;border-radius:18px;background:var(--card,#fff);border:2px solid var(--line);text-align:center}
 .chga{font-family:var(--read);font-size:clamp(24px,5vw,34px);color:var(--muted)}
@@ -6001,9 +6004,10 @@ const FUN={maths:[tt("Entraîne-toi sur tes tours de magie"),tt("Lance tes sorts
 // JEU-30 (Glums 22/12): Exercice and Test right under the character, the monsters below them
 function catHome(cat){if(catSoon(cat))return soonPage(cat);header(CATS[cat].name,'#');if(!langCat(cat)&&placeNeeded(cat))return trialIntro(cat,'');const v=beaten(cat);
  const L=langCat(cat)?null:level(cat),nextM=L==null?'':classDone(cat)?'🎓 '+tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat))}); // JEU-60
+ const only=ftuePicking(); // PAR-68 (Glums 26/12): before her very first fight, nothing but « Test »
  view().innerHTML=`<div class="cathero"><div class="mascot m-wave">${avatarSVG(cat)}</div>
    <p class="catline">${v?(v>1?tt('Bravo ! Tu as battu {v} monstres.',{v}):tt('Bravo ! Tu as battu 1 monstre.')):fm(tt('Tu es {hero}. Prête pour ton premier monstre ?',{hero:esc(heroOf(cat))}),tt('Tu es {hero}. Prêt pour ton premier monstre ?',{hero:esc(heroOf(cat))}))}</p></div>
-  <div class="subs"><button class="sub" data-go="#${cat}/exercice"><span class="ic">🏋️</span><span class="tx"><b>${tt('Exercice')}</b><small>${FUN[cat][0]}</small></span></button>${defiButton(cat)}
+  <div class="subs${only?' onlytest':''}">${only?'':`<button class="sub" data-go="#${cat}/exercice"><span class="ic">🏋️</span><span class="tx"><b>${tt('Exercice')}</b><small>${FUN[cat][0]}</small></span></button>${defiButton(cat)}`}
    <button class="sub test" data-go="#${cat}/test"><span class="ic">⚔️</span><span class="tx"><b>${tt('Test')}</b><small>${!langCat(cat)&&runGet(cat)?'⚔️ '+tt("Ton combat t'attend !"):FUN[cat][1]+(nextM?` · ${nextM}`:'')}</small></span></button></div>
   ${cat==='orthographe'?lgBonusLine():''}${monstersStrip(cat,{go:1})}`;
  companion(cat);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));defiWire(cat); // JEU-68
@@ -7086,6 +7090,7 @@ function ftueLang(el){const dev=String((navigator.languages&&navigator.languages
  // Backlog PAR-07 (Glums 2026-12-21): no title, the language boxes speak for themselves.
  el.innerHTML=`<div class="fcard flang"><div class="flangs" role="group" aria-label="Choisis ta langue · Choose your language · 选择语言">${ls.map(l=>`<button class="btn big fl" data-ui="${l}"><span class="flflag">${UI_LANGS[l].flag}</span><b>${esc(UI_LANGS[l].name)}</b>${UI_LANGS[l].sub?` <small>${esc(UI_LANGS[l].sub)}</small>`:''}${uiDone(l)?'':` <small class="flprep">(${tt('en préparation')})</small>`}</button>`).join('')}</div></div>`;
  el.querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{const l=b.dataset.ui;sfx('pop');store.set('devoirs.lang',l);store.set('devoirs.ftuestep','parent');track('ftue_etape',{etape:'langue',l});
+  if(famAdding()){store.set('devoirs.ftuestep','form');if(l!==UIL)setTimeout(()=>location.reload(),150);else ftueParent(el);return} // PAR-42
   store.set('devoirs.ftuestep','kid');ftueKid(el,l)})}
 // Backlog PAR-22 + PAR-23 (Glums 22/12, ChatGPT's review of the first launch): Gribouille greets the CHILD first, with
 // one button « C'est parti ! », and only then asks for a grown-up, whose form is short (first name, class, time of
@@ -7109,11 +7114,11 @@ function ftueGrown(el,l){l=l||UIL;const voice=(UI_LANGS[l]||{}).voice||UI_VOICE;
 function ftueClose(){const el=$('ftue');if(el){el.classList.add('out');setTimeout(()=>el.remove(),300)}document.body.classList.remove('in-ftue')}
 // what Gribouille SAYS is always a fixed sentence (no name, no number), so it is recorded, in his own voice (SON-22;
 // tools/voix.mjs reads gribSayAll()); the bubble may show the child's name.
-const guideHTML=(text,pose='wave',say)=>`<div class="guide g-${pose}" data-say="${esc(say||text)}"><img class="gimg" src="${GUIDE.img(pose)}" onerror="this.onerror=null;this.src=GUIDE.img('wave')" alt=""${esc(GUIDE.name)}" draggable="false"><div class="gbub">${esc(text).replace(/\n/g,'<br>')}</div></div>`;
+const guideHTML=(text,pose='wave',say)=>`<div class="guide g-${pose}" data-say="${esc(say||text)}"><img class="gimg" src="${GUIDE.img(pose)}" onerror="this.onerror=null;this.src=GUIDE.img('wave')" alt=""${esc(GUIDE.name)}" draggable="false"><div class="gbub">${esc(text).replace(/ (?=[!?:;»])/g,'\u00a0').replace(/\n/g,'<br>')}</div></div>`;
 function guideWire(el){el.querySelectorAll('.guide').forEach(g=>{const i=g.querySelector('.gimg');if(i)i.onclick=()=>{sfx('pop');i.classList.remove('gtalk');void i.offsetWidth;i.classList.add('gtalk');gSpeak(g.dataset.say)}})}
 const gSpeak=t=>gribSpeak(t);
 const G_SAY={hi:tt("Pour préparer le jeu, j'ai besoin d'un grand. Va vite chercher un parent !"), // PAR-22: said after he greeted the child
- hand:tt("Merci ! Maintenant, passe l'iPad à ton enfant."),
+ hand:tt('Merci ! Maintenant, laisse la place à ton enfant.'),
  child:tt('Salut ! Je suis {g}, un monstre malin. Les autres monstres adorent les questions difficiles. Ensemble, on va tous les battre !',{g:GUIDE.name}),
  make:tt("Crée ton personnage : c'est toi qui vas combattre les monstres !"),
  tour:tt('Bravo ! Maintenant, choisis une matière pour ton premier combat.'),
@@ -7161,7 +7166,7 @@ function ftueParent(el){
    <input id="fchild" class="finput" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" value="${esc(store.get('devoirs.child','')||'')}" placeholder="${tt('Prénom')}">
    <p class="sect">${tt('Sa classe')}</p><div class="chips">${GRADES.map(([v,l])=>`<button class="chip" data-g="${v}" aria-pressed="${grade===v}">${l}</button>`).join('')}</div>
    <p class="sect">${tt("Le moment de l'année")}</p><div class="chips">${PER.map(([v,l])=>`<button class="chip" data-p="${v}" aria-pressed="${period===v}">${l}</button>`).join('')}</div>
-   <p class="fnote">${tt("Le jeu commence chaque matière par un petit combat qui trouve son vrai niveau, à partir de sa classe.")}</p>
+   <p class="fnote">${tt("Cela règle seulement les premières questions. Ensuite, un petit combat dans chaque matière trouve son vrai niveau, et le jeu s'ajuste à ses réponses.")}</p>
    <p class="fnote">${tt("Toutes les matières sont ouvertes. Tout se change plus tard dans l'Espace parents.")}</p>
    <div class="frow"><button class="btn ok big" id="fgo">${tt("C'est prêt")}</button></div></div>`;
    el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{grade=b.dataset.g;keep();draw()});
@@ -7171,9 +7176,9 @@ function ftueParent(el){
   const keep=()=>{const i=$('fchild');if(i)store.set('devoirs.child',i.value.trim().slice(0,24));store.set('devoirs.grade',grade);store.set('devoirs.period',period);
    if(!store.get('devoirs.langs',null))store.set('devoirs.langs',[UI_VOICE].filter(l=>LANGS[l]).concat(LANGS[UI_VOICE]?[]:['fr-FR']))};
   draw()}
- function handOver(){const n=childName();const t=n?tt("Merci ! Maintenant, passe l'iPad à {name}.",{name:n}):G_SAY.hand;
+ function handOver(){const n=childName();const t=n?tt('Merci ! Maintenant, laisse la place à {name}.',{name:n}):G_SAY.hand;
   el.innerHTML=`<div class="fcard">${guideHTML(t,'point',G_SAY.hand)}<div class="frow"><button class="btn main big" id="fme">${n?tt("C'est moi, {name} !",{name:esc(n)}):tt("C'est moi !")}</button></div></div>`;
-  guideWire(el);setTimeout(()=>gSpeak(G_SAY.hand),G_IN);$('fme').onclick=()=>{sfx('pop');track('ftue_etape',{etape:'enfant'});ftueChild(el,true)}}}
+  guideWire(el);setTimeout(()=>gSpeak(G_SAY.hand),G_IN);$('fme').onclick=()=>{sfx('pop');track('ftue_etape',{etape:'enfant'});ftueChild(el,!famAdding())}}} // PAR-42: a child added by a parent has not met Gribouille yet
 function ftueChild(el,met){const n=childName();if(met)return make(); // PAR-22: she met Gribouille before the parents' form
 
  const t=tt('Salut {name} ! Je suis {g}, un monstre malin.\nLes autres monstres adorent les questions difficiles. Ensemble, on va tous les battre !',{name:n||tt('toi'),g:GUIDE.name});
@@ -7222,7 +7227,7 @@ function homePick(){document.body.classList.add('nocorner');const t=window._pick
    the top. The first time, he speaks of the familiar (the sentence of guideNovelty, recorded); once she touched it, or
    a few seconds after he finished, he invites her to choose a subject. Still one Gribouille. */
 function pickShowPet(t){const v=view(),g=v.querySelector('.fpickg');if(!g)return false;
- g.insertAdjacentHTML('beforeend',`<div class="pickpet">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="6 10 146 150"')}</div>`);
+ g.insertAdjacentHTML('beforeend',`<div class="pickpet mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="6 10 146 150"')}</div>`);
  const pg=g.querySelector('.pickpet g.pet[data-p]');if(!pg){g.querySelector('.pickpet').remove();return false}g.classList.add('withpet');
  const seen=store.get('devoirs.guide',null)||[];if(seen.includes('pet'))return false;store.set('devoirs.guide',[...seen,'pet']);
  const [c,i]=pg.dataset.p.split(':');petNewTake(c,+i); // JEU-93 would put a second bubble: this sentence already says it
@@ -8025,15 +8030,16 @@ function dayEndBtn(){return dayDone()?`<button class="hresume hfini" id="hfini">
 function firstEndMaybe(){const f=store.get(FTUE_KEY,null);if(!f||!f.place||store.get('devoirs.ftueend',false)||$('fsend'))return false;
  store.set('devoirs.ftueend',1);firstEnd();return true}
 function firstEnd(day){const [hi,bye]=firstEndSay(),won=day?dayWon():firstEndWon(),el=document.createElement('div');el.id='fsend';el.className='fsend';el.setAttribute('role','dialog');el.setAttribute('aria-label',day?tt("J'ai fini !"):tt('Ta première aventure'));
- document.body.classList.add('nocorner');
+ document.body.classList.add('nocorner');const me=avatarSVG('',0,null,{noPet:false}); // PAR-71: the familiar stands beside her, inside the picture
  el.innerHTML=`<div class="fsbox"><div class="fsg">${guideHTML(hi,'cheer')}</div>
-  <div class="fsrow"><div class="fsme mascot m-party">${avatarSVG('',0,null,{noPet:false})}</div>
+  <div class="fsrow"><div class="fsme mascot m-party">${me.includes('class="pet')?me.replace('viewBox="0 0 120 160"','viewBox="6 10 146 150"'):me}</div>
   ${won.length?`<div class="fswon">${won.map(w=>`<div class="fsit"><div class="fspic">${w.pic}</div><span>${esc(w.name)}</span></div>`).join('')}</div>`:''}</div>
   <div class="row fsbtns"><button class="btn main big" id="fsmore">${tt('Encore une aventure !')}</button><button class="btn big" id="fsbye">${tt('À bientôt !')}</button></div></div>`;
  document.body.appendChild(el);guideWire(el);endParty();sfx('fanfare');
  requestAnimationFrame(()=>el.querySelectorAll('.itm.pfit,.fspic .itm').forEach(sv=>{try{const bb=sv.getBBox(),p=6;if(bb.width)sv.setAttribute('viewBox',`${bb.x-p} ${bb.y-p} ${bb.width+2*p} ${bb.height+2*p}`)}catch(e){}}));
  setTimeout(()=>{if(el.isConnected)gSpeak(hi)},G_IN);
- const close=()=>{hush();document.body.classList.remove('nocorner');el.classList.add('out');setTimeout(()=>el.remove(),300);setTimeout(()=>{if(!location.hash||location.hash==='#')homeTourMaybe()},450)};
+ // PAR-67: home never shows the small character of the corner: nocorner stays, the next page decides (route)
+ const close=()=>{hush();el.classList.add('out');setTimeout(()=>el.remove(),300);setTimeout(()=>{if(!location.hash||location.hash==='#')homeTourMaybe()},450)};
  $('fsmore').onclick=()=>{if(!day)track('premiere_fin',{r:'encore'});close()};
  const goBye=$('fsbye').onclick=()=>{if(!day)track('premiere_fin',{r:'bientot'});hush();
   el.querySelector('.fsbox').innerHTML=`<div class="fsg bye">${guideHTML(bye,'wave')}</div><div class="row fsbtns"><button class="btn big" id="fsback">${tt('Je continue à jouer')}</button></div>`;
@@ -8077,15 +8083,19 @@ function tutoQs(){return [
  {g:'pad',tip:tt('Ici, tape le nombre avec les touches, puis touche la coche verte.'),q:'2 + 1 = ?',a:'3'},
  {g:'ear',tip:tt('Touche Écouter pour entendre le nombre, puis touche-le.'),say:tt('cinq|nombre dit'),choices:['4','5','6','7'],a:'5'},
  {g:'end',tip:tt('Dernier coup ! Touche le plus grand nombre.'),choices:['3','8','1','5'],a:'8'}]}
+// PAR-69: said first, before any question
+function tutoHiSay(){return tt('Pépin garde trois œufs ! Bats-le pour en ouvrir un.')}
 // every sentence the tutorial says (recorded by tools/voix.mjs through guideSayAll)
 // PAR-41: here every answer hits; the child is told that it stops with Pépin
-function tutoEndSay(){return tt("Bravo, tu as battu Pépin ! Attention : les prochains monstres, seules les bonnes réponses les touchent. Et regarde, l'œuf bouge…")}
-function tutoSays(){return [...tutoQs().flatMap(q=>[q.tip,q.say]).filter(Boolean),tutoEndSay()]}
+function tutoEndSay(){return tt("Bravo, tu as battu Pépin ! Attention : les prochains monstres, seules les bonnes réponses les touchent. Et regarde, les œufs bougent…")}
+function tutoSays(){return [tutoHiSay(),...tutoQs().flatMap(q=>[q.tip,q.say]).filter(Boolean),tutoEndSay()]}
 function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
  header(tt('Ton premier monstre'),'');document.body.classList.add('nocorner');
  arenaStart('maths',0,'');Object.assign(battle,{tuto:true,hits:qs.length,dmg:1,max:qs.length,hp:qs.length});
  document.body.classList.add('inside');
- const a=$('arena');if(a){a.classList.add('tutoarena');const fn=a.querySelector('.fname');if(fn)fn.textContent=tt('Pépin');const im=a.querySelector('#mon image');if(im)im.setAttribute('href','art/mon/tuto.webp?v=4.136');const f=a.querySelector('.foe');if(f)f.insertAdjacentHTML('beforeend',`<div class="tuegg" aria-hidden="true">${eggSVG('')}</div>`)}
+ const a=$('arena');if(a){a.classList.add('tutoarena');const fn=a.querySelector('.fname');if(fn)fn.textContent=tt('Pépin');const im=a.querySelector('#mon image');if(im)im.setAttribute('href','art/mon/tuto.webp?v=4.136');
+  // PAR-69 (Glums 26/12: one yellow egg here, none is yellow in the choice): the very three eggs of the choice
+  const f=a.querySelector('.foe');if(f)f.insertAdjacentHTML('afterend',`<div class="tueggs" aria-hidden="true">${PET_BONUS.map((p,i)=>`<div class="tuegg">${eggSVG('bonus',p.egg,EGG_MOTIF[i%3])}</div>`).join('')}</div>`)}
  hpPaint(); // JEU-81
  track('tuto',{e:'debut'});
  const draw=()=>{if(unwire)unwire();unwire=null;typed='';locked=false;const q=qs[i];battle.tutoq=q; // PAR-46: what the hand shows
@@ -8110,11 +8120,13 @@ function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
   setTimeout(()=>{i++;if(i<qs.length)draw();else end()},right?1300:2600)};
  const end=()=>{if(unwire)unwire();store.set('devoirs.tuto',2);track('tuto',{e:'fini'});
   const t2=tutoEndSay();
-  view().innerHTML=`<div class="fcard tutoend">${guideHTML(t2,'cheer')}<div class="frow"><button class="btn main big" id="tnext">🥚 ${tt("Ouvrir l'œuf")}</button></div></div>`;
-  const egg=document.querySelector('.tuegg');if(egg)egg.classList.add('wobble');
+  view().innerHTML=`<div class="fcard tutoend">${guideHTML(t2,'cheer')}<div class="frow"><button class="btn main big" id="tnext">🥚 ${tt('Choisir mon œuf')}</button></div></div>`;
+  document.querySelectorAll('.tuegg').forEach(e=>e.classList.add('wobble'));
   guideWire(view());sfx('fanfare');setTimeout(()=>gSpeak(t2),G_IN+600);
   $('tnext').onclick=()=>{hush();sfx('pop');arenaStop();battle=null;document.body.classList.remove('nocorner');tutoEgg()}};
- draw()}
+ // PAR-69: why this fight, before the first question
+ const hi=tutoHiSay();view().innerHTML=`<div class="fcard tutoend">${guideHTML(hi,'point')}<div class="frow"><button class="btn main big" id="tgo">${tt("C'est parti !")}</button></div></div>`;
+ guideWire(view());setTimeout(()=>{if($('tgo'))gSpeak(hi)},G_IN);$('tgo').onclick=()=>{hush();sfx('pop');draw()}}
 // PAR-26 + PAR-27: the egg beside the monster becomes three eggs; she picks one, it hatches (the usual reveal of a new
 // familiar, which follows her at once), then the subjects
 // PAR-62 (25/12): the end page of the tutorial is emptied first, so that nothing of it shows between the eggs, the
@@ -8172,7 +8184,7 @@ function gesteTick(){if(document.hidden)return;const v=view(),d=v&&v.querySelect
  if($('geste')||GESTE.done===sig)return;const tuto=!!(battle&&battle.tuto);if(now-GESTE.t<(tuto?GESTE.waitTuto:GESTE.wait))return;
  const p=gestePlan();if(!p||!p.els.length)return;
  if(!tuto){const k='geste:'+p.k,seen=store.get('devoirs.guide',null)||[];if(seen.includes(k)){GESTE.done=sig;return}store.set('devoirs.guide',[...seen,k])}
- GESTE.done=sig;gesteShow(p);gesteBtn(p)}
+ GESTE.done=sig;gesteBtn(p);gesteShow(p)} // PAR-70: the button first, it moves the answers down a little
 ['pointerdown','keydown'].forEach(e=>document.addEventListener(e,ev=>{GESTE.t=Date.now();if(!(ev.target&&ev.target.closest&&ev.target.closest('.showme')))gesteStop()},true));
 setInterval(()=>{try{gesteTick()}catch(e){}},500);
 /* ---------- PAR-36: the first adventure, for the parents ---------- */
@@ -8615,7 +8627,10 @@ function famScreen(){header(tt('Les enfants'),'#');if(SBX)return home();let ask=
  draw()}
 function gradeName(g){return typeof GRADES!=='undefined'&&Array.isArray(GRADES)?((GRADES.find(x=>x[0]===g)||[])[1]||g):g}
 function famAdd(){const l=famList();let id;do{id=Math.random().toString(36).slice(2,8).replace(/[^a-z0-9]/g,'')}while(id.length<4||l.some(x=>x.id===id));
- l.push({id,at:new Date().toISOString().slice(0,10)});localStorage.setItem(FAM_K,JSON.stringify(l));famGo(id)}
+ l.push({id,at:new Date().toISOString().slice(0,10)});localStorage.setItem(FAM_K,JSON.stringify(l));try{sessionStorage.setItem('mm.ajout',id)}catch(e){}famGo(id)}
+// PAR-42: a parent is adding this child right now (the Espace parents, then its first launch, app not closed since): the
+// parent is there, so the first launch opens their form at once instead of sending the child to fetch a grown-up.
+function famAdding(){try{return !!PID&&sessionStorage.getItem('mm.ajout')===PID}catch(e){return false}}
 // every key of that child goes, after a backup of the whole family; the backup failing stops everything
 async function famRemove(id){if(!id||id===PID)return;await bkSave(bkSnap(),'avant-retrait-enfant');
  const gone=[];for(let i=0;i<localStorage.length;i++){const r=localStorage.key(i),m=r&&FAM_RE.exec(r);if(m&&m[2]===id)gone.push(r)}

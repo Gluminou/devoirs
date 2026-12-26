@@ -22,15 +22,16 @@ function dayEndBtn(){return dayDone()?`<button class="hresume hfini" id="hfini">
 function firstEndMaybe(){const f=store.get(FTUE_KEY,null);if(!f||!f.place||store.get('devoirs.ftueend',false)||$('fsend'))return false;
  store.set('devoirs.ftueend',1);firstEnd();return true}
 function firstEnd(day){const [hi,bye]=firstEndSay(),won=day?dayWon():firstEndWon(),el=document.createElement('div');el.id='fsend';el.className='fsend';el.setAttribute('role','dialog');el.setAttribute('aria-label',day?tt("J'ai fini !"):tt('Ta première aventure'));
- document.body.classList.add('nocorner');
+ document.body.classList.add('nocorner');const me=avatarSVG('',0,null,{noPet:false}); // PAR-71: the familiar stands beside her, inside the picture
  el.innerHTML=`<div class="fsbox"><div class="fsg">${guideHTML(hi,'cheer')}</div>
-  <div class="fsrow"><div class="fsme mascot m-party">${avatarSVG('',0,null,{noPet:false})}</div>
+  <div class="fsrow"><div class="fsme mascot m-party">${me.includes('class="pet')?me.replace('viewBox="0 0 120 160"','viewBox="6 10 146 150"'):me}</div>
   ${won.length?`<div class="fswon">${won.map(w=>`<div class="fsit"><div class="fspic">${w.pic}</div><span>${esc(w.name)}</span></div>`).join('')}</div>`:''}</div>
   <div class="row fsbtns"><button class="btn main big" id="fsmore">${tt('Encore une aventure !')}</button><button class="btn big" id="fsbye">${tt('À bientôt !')}</button></div></div>`;
  document.body.appendChild(el);guideWire(el);endParty();sfx('fanfare');
  requestAnimationFrame(()=>el.querySelectorAll('.itm.pfit,.fspic .itm').forEach(sv=>{try{const bb=sv.getBBox(),p=6;if(bb.width)sv.setAttribute('viewBox',`${bb.x-p} ${bb.y-p} ${bb.width+2*p} ${bb.height+2*p}`)}catch(e){}}));
  setTimeout(()=>{if(el.isConnected)gSpeak(hi)},G_IN);
- const close=()=>{hush();document.body.classList.remove('nocorner');el.classList.add('out');setTimeout(()=>el.remove(),300);setTimeout(()=>{if(!location.hash||location.hash==='#')homeTourMaybe()},450)};
+ // PAR-67: home never shows the small character of the corner: nocorner stays, the next page decides (route)
+ const close=()=>{hush();el.classList.add('out');setTimeout(()=>el.remove(),300);setTimeout(()=>{if(!location.hash||location.hash==='#')homeTourMaybe()},450)};
  $('fsmore').onclick=()=>{if(!day)track('premiere_fin',{r:'encore'});close()};
  const goBye=$('fsbye').onclick=()=>{if(!day)track('premiere_fin',{r:'bientot'});hush();
   el.querySelector('.fsbox').innerHTML=`<div class="fsg bye">${guideHTML(bye,'wave')}</div><div class="row fsbtns"><button class="btn big" id="fsback">${tt('Je continue à jouer')}</button></div>`;
