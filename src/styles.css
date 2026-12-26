@@ -1845,13 +1845,19 @@ body.vicpage header,body.vicpage #backfloat{display:none}
 /* JEU-113: iPad on its side, the fight in a lower band so that the question and its answers share the screen */
 @media (orientation:landscape) and (min-width:900px) and (max-height:900px){
  /* the fight keeps its place on top, in a lower band: name and life between the two characters */
- body.battle .arena:not(.tutoarena){padding:4px 16px 2px;min-height:0;margin-bottom:-4px}
- body.battle .arena:not(.tutoarena) .afield{justify-content:space-between;width:min(540px,100%);height:152px;margin:0 auto;align-items:flex-end}
- body.battle .arena:not(.tutoarena) .me{width:110px}
- body.battle .arena:not(.tutoarena) .monster{width:150px;height:126px}
+ body.battle .arena:not(.tutoarena){padding:4px 16px 2px;min-height:0;margin-bottom:0}
+ body.battle .arena:not(.tutoarena) .afield{justify-content:space-between;width:min(540px,100%);height:166px;margin:0 auto;align-items:flex-end}
+ body.battle .arena:not(.tutoarena) .me{width:120px}
+ body.battle .arena:not(.tutoarena) .monster{width:160px;height:140px}
  body.battle .arena:not(.tutoarena) .atop{position:absolute;inset:0;justify-content:center;gap:8px;pointer-events:none}
  body.battle .arena:not(.tutoarena) .atop .fname{max-width:300px;text-align:center}
  body.battle .arena:not(.tutoarena) .atop .hp{width:270px;height:auto}
+ /* no title line: the way back sits in the corner of the band. A theme keeps its garland, the floor leaves during the fight */
+ body.battle:not(:has(.tutoarena)) .top{position:absolute;left:max(24px,env(safe-area-inset-left,0px));right:max(24px,env(safe-area-inset-right,0px));z-index:30;pointer-events:none;margin-top:4px}
+ body.battle:not(:has(.tutoarena)) .top>*{pointer-events:auto}
+ body.battle:not(:has(.tutoarena)) .top h1{visibility:hidden}
+ :root.themed:has(body.battle){--ground-h:0px;--band-h:clamp(36px,6vh,50px)}
+ :root.themed:has(body.battle) #tframe .ground{display:none}
  /* the question, a little tighter */
  body.battle #view{gap:10px;position:relative}
  body.battle .q{font-size:52px}
@@ -1872,14 +1878,14 @@ body.vicpage header,body.vicpage #backfloat{display:none}
  body.battle .frames:has(>.frame:nth-child(5)) .frame span{height:30px;font-size:23px}
  /* the map or the plan leaves room for the 4 answers */
  body.battle .mapbox:has(+.gchoices){width:fit-content;max-width:100%;margin:0 auto}
- body.battle .mapbox:has(+.gchoices) .map{height:calc(100svh - 560px);max-height:none;width:auto;max-width:100%}
+ body.battle .mapbox:has(+.gchoices) .map{height:calc(100svh - var(--band-h) - 504px);max-height:none;width:auto;max-width:100%}
  body.battle .tbl td,body.battle .tbl th{padding-block:5px}body.battle .pose{font-size:38px;margin-top:0}
- body.battle .bigpic:has(+.gchoices) svg.gscene{width:auto;max-width:100%;height:calc(100svh - 590px)}
+ body.battle .bigpic:has(+.gchoices) svg.gscene{width:auto;max-width:100%;height:calc(100svh - var(--band-h) - 534px)}
  body.battle .gq{font-size:25px}body.battle .gq .btn{min-height:48px}
- body.battle .alg{max-height:calc(100svh - 560px);width:auto}body.battle .gfig{height:170px;width:auto}
- body.battle .shape:not(.answer~*):has(~.choices){max-height:calc(100svh - 570px);width:auto;max-width:92%}
+ body.battle .alg{max-height:calc(100svh - var(--band-h) - 504px);width:auto}body.battle .gfig{height:170px;width:auto}
+ body.battle .shape:not(.answer~*):has(~.choices){max-height:calc(100svh - var(--band-h) - 514px);width:auto;max-width:92%}
  body.battle .gchoices .gc,body.battle .gchoices .hear{min-height:54px}
  /* a sum alone on the screen: big figures and big keys again */
  body.battle #view:has(>#qq):not(:has(>.pb,>.row,>.omat,>.frames,>.blocks,>.shape)) .q{font-size:62px}
- body.battle #view:has(>#qq):not(:has(>.pb,>.row,>.omat,>.frames,>.blocks,>.shape)) .pad button{min-height:clamp(52px,calc((100svh - 560px)/4),68px)}
+ body.battle #view:has(>#qq):not(:has(>.pb,>.row,>.omat,>.frames,>.blocks,>.shape)) .pad button{min-height:clamp(52px,calc((100svh - var(--band-h) - 504px)/4),68px)}
 }

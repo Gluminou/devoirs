@@ -723,7 +723,7 @@ function decoStrip(svg,cls){if(!svg)return '';
  if(!/preserveAspectRatio="[^"]*slice"/.test(svg))return `<div class="${cls}">${inl(svg)}</div>`;
  const vb=(svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/)||[0,400,100]).slice(1).map(Number),
   hpx=cls==='band'?Math.max(40,Math.min(84,innerHeight*.08)):Math.max(36,Math.min(72,innerHeight*.07)),
-  w=hpx*vb[0]/vb[1],m=Math.ceil((innerWidth/w-1)/2),one=svg.replace(/preserveAspectRatio="[^"]*"/,'preserveAspectRatio="xMidYMid meet"'),
+  w=hpx*vb[0]/vb[1],m=Math.ceil((innerWidth/(cls==='band'?w*.7:w)-1)/2),one=svg.replace(/preserveAspectRatio="[^"]*"/,'preserveAspectRatio="xMidYMid meet"'),
   flip=!/<text/.test(svg);
  let h='';for(let k=-m;k<=m;k++)h+=one.replace('<svg ',`<svg height="100%" style="aspect-ratio:${vb[0]}/${vb[1]}${flip&&k%2?';transform:scaleX(-1)':''}" `);
  return `<div class="${cls} rep" data-n="${2*m+1}">${h}</div>`}
