@@ -4576,15 +4576,25 @@ function arenaStop(){const h=$('arenahost');if(h)h.innerHTML='';document.body.cl
 const runKey=(cat,lang)=>'devoirs.run.'+cat+(lang?'.'+lang:'');
 function runGet(cat,lang){let r=null;try{const v=store.get(runKey(cat,lang),null);r=typeof v==='string'?JSON.parse(v):v}catch(e){}
  return r&&r.L===level(cat,lang)&&Array.isArray(r.qs)&&r.qs.length&&r.i>=0?r:null}
-function runSave(r){if(r)store.set(runKey(r.cat,r.lang),JSON.stringify(r))}
+function runSave(r){if(r)store.set((r.trial?trunKey:runKey)(r.cat,r.lang),JSON.stringify(r))}
+/* JEU-110 (Glums 26/12): the starting fight of a subject (trial, 21-premier-lancement.js) is saved the same way, under
+   its own key devoirs.trun.<cat>[.<lang>]: its questions, the answers given (trial.log, for the placement) and where
+   she was. Closing the app at the sixth question no longer starts it again at the first. A redo opened by a parent
+   (PAR-40) is not saved: left before the end, nothing changes. */
+const trunKey=(cat,lang)=>'devoirs.trun.'+cat+(lang?'.'+lang:'');
+function trunGet(cat,lang){let r=null;try{const v=store.get(trunKey(cat,lang),null);r=typeof v==='string'?JSON.parse(v):v}catch(e){}
+ return r&&r.trial&&Array.isArray(r.qs)&&r.qs.length&&r.i>0&&r.i<r.qs.length&&Array.isArray(r.log)&&Array.isArray(r.levels)?r:null}
+function trunClear(cat,lang){try{LS.removeItem(trunKey(cat,lang))}catch(e){}}
 function runClear(cat,lang){try{LS.removeItem(runKey(cat,lang))}catch(e){}}
 // A new run, or the saved one resumed: the arena gets back the monster's life and the themes missed (for the cooldown).
-function runOpen(run,cat,lang,qs){if(!battle||battle.trial)return null;
+function runOpen(run,cat,lang,qs){if(!battle||battle.trial&&battle.trial.redo)return null;
+ if(battle.trial){if(run){battle.trial.log=run.log.slice();battle.run=run;return run}
+  const r={v:1,trial:1,cat,lang:lang||'',levels:battle.trial.levels,d:today(),t:Date.now(),qs,i:0,res:'',ok:0,secs:0,log:[]};battle.run=r;runSave(r);return r}
  if(run){Object.assign(battle,{hits:run.hits,max:run.max,hp:run.hp,wrong:(run.wrong||[]).slice(),dead:run.hp<=0});battle.run=run;
   const b=$('hpbar');hpPaint();if(b)b.style.width=(100*battle.hp/battle.max)+'%';if(battle.dead&&$('mon'))$('mon').classList.add('ko');return run}
  const r={v:1,cat,lang:lang||'',L:battle.L,d:today(),t:Date.now(),qs,i:0,res:'',ok:0,secs:0,p:0};battle.run=r;runTick(r,0,0,'');return r}
 // after each answer: i questions done, ok right, res '1'/'0' per answer, and the monster as it is now
-function runTick(r,i,ok,res,secs,extra){if(!r||!battle)return;Object.assign(r,{i,ok,res,secs:Math.round(secs||0),hp:battle.hp,hits:battle.hits,max:battle.max,wrong:battle.wrong||[]},extra||{});runSave(r)}
+function runTick(r,i,ok,res,secs,extra){if(!r||!battle)return;if(r.trial){Object.assign(r,{i,ok,res,secs:Math.round(secs||0),log:battle.trial.log.slice()});return runSave(r)}Object.assign(r,{i,ok,res,secs:Math.round(secs||0),hp:battle.hp,hits:battle.hits,max:battle.max,wrong:battle.wrong||[]},extra||{});runSave(r)}
 // every Test left before the end, for the parents (PAR-39: opened then left without an answer = not left)
 function runAll(){const l=[];Object.keys(CATS).filter(isShown).forEach(cat=>catLangs(cat).forEach(lang=>{const r=runGet(cat,lang);if(r&&r.i>0)l.push({cat,lang,r})}));return l}
 // rebuild the saved questions from their recipes; null if one can no longer be made (content changed): a new Test then
@@ -5660,7 +5670,7 @@ function mathsThemesOld(){header('Maths : exercice','#maths');const ex=exList();
    return `<button class="item ex" data-id="${esc(e.id)}" title="${esc(lt||'')}"><span class="ic">${MICON[e.type]||'➕'}</span><span class="tx"><b>${esc(e.title)}</b><small>${n>1?`Niveau ${j+1} sur ${n}`:'Niveau unique'}</small></span></button>`}).join('')}</div>
   <p class="note">Avec 8 bonnes réponses sur 10, l'exercice passe au niveau suivant. Les exercices ne comptent pas dans le suivi.</p>`;
  view().querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>go('#maths/exercice/'+encodeURIComponent(b.dataset.id)))}
-function mathsTestIntro(){header(tt('Maths : test'),'#maths');const L=level('maths'),C=cL('maths',L),open=C<L?[]:exList().filter(e=>firstLevel(e.type)===L);
+function mathsTestIntro(){header(tt('Maths : combat'),'#maths');const L=level('maths'),C=cL('maths',L),open=C<L?[]:exList().filter(e=>firstLevel(e.type)===L);
  testIntro('maths','',L,()=>runMaths({id:'test',title:'Test'},buildTest(C),true),open.length&&L>0?`<p class="heard">${tt('Nouveau dans ce niveau : {l}',{l:open.map(e=>esc(e.title)).join(UIL==='zh'?'、':', ')})}</p>`:'',
   r=>{const qs=runQs(r,make);if(!qs){runClear('maths');return mathsTestIntro()}runMaths({id:'test',title:'Test'},qs,true,r)})}
 function maths(b,c){
@@ -6033,7 +6043,7 @@ const gStepPool=(k,j)=>[...new Set(geoAll().filter(l=>l.kind===k).slice(0,j+1).f
 // Places of one kind she can practise: the levels already reached, or at least the first level of that kind.
 function geoPool(k,L){const lv=geoAll().filter(l=>l.kind===k);if(!lv.length)return[];return [...new Set(lv.filter(l=>l.at<=Math.max(L,lv[0].at)).flatMap(l=>l.items))]}
 function geo(b,c){if(catSoon('geo'))return soonPage('geo');if(!window.GEO){header(tt('Géographie'),'#');return view().innerHTML=`<p class="note">${tt("La carte n'est pas encore chargée. Recharge la page.")}</p>`}
- if(b==='test'){const L=level('geo');header(tt('Géographie'),'#geo');return testIntro('geo','',L,()=>runChoice({id:'test',title:'Test'},buildGeoTest(cL('geo',L)),true,{cat:'geo'}),'',
+ if(b==='test'){const L=level('geo');header(tt('Géographie : combat'),'#geo');return testIntro('geo','',L,()=>runChoice({id:'test',title:'Test'},buildGeoTest(cL('geo',L)),true,{cat:'geo'}),'',
   r=>{const qs=runQs(r,makeGeo);if(!qs){runClear('geo');return geo('test')}runChoice({id:'test',title:'Test'},qs,true,{cat:'geo'},r)})}
  if(b!=='exercice')return catHome('geo');if(c==='voyage')return voyage(); // CON-99
  if(!c||!GKIND[c])return geoThemes();
@@ -6149,9 +6159,9 @@ function parentsDictee(){header(tt('Réglages de la dictée'),'#');let pen=dPen(
    (spoken), a picture, 2 to 4 choices (each can be heard) and the reason shown after a mistake. */
 // 4.106 (backlog CON-09): Histoire is a subject of the same kind (content.json histoire.themes / .questions): every
 // function takes the subject, science by default, so science keeps its keys (devoirs.s.<theme>, devoirs.smiss).
-const QCM={science:{key:'devoirs.s.',miss:'devoirs.smiss',title:()=>tt('Science : test')},histoire:{key:'devoirs.h.',miss:'devoirs.hmiss',title:()=>tt('Histoire : test')},
- orthographe:{key:'devoirs.o.',miss:'devoirs.omiss',title:()=>tt('Orthographe : test')},
- grammaire:{key:'devoirs.g.',miss:'devoirs.gmiss',title:()=>tt('Grammaire : test')}};
+const QCM={science:{key:'devoirs.s.',miss:'devoirs.smiss',title:()=>tt('Science : combat')},histoire:{key:'devoirs.h.',miss:'devoirs.hmiss',title:()=>tt('Histoire : combat')},
+ orthographe:{key:'devoirs.o.',miss:'devoirs.omiss',title:()=>tt('Orthographe : combat')},
+ grammaire:{key:'devoirs.g.',miss:'devoirs.gmiss',title:()=>tt('Grammaire : combat')}};
 const QCM_CATS=Object.keys(QCM);
 // 4.112: in Orthographe and Grammaire a choice is shown as written (its case is part of the question), the correction is the reason
 const RAWCASE=['orthographe','grammaire'];
@@ -7444,13 +7454,21 @@ function guideTip(text,target,pose='point',say){const old=$('ftip');if(old)old.r
 // place.b, as [first, after the last] ranges.
 function trialIntro(cat,lang,redo){arenaStop();battle=null;header(CATS[cat].name,'#');companion(cat);if(redo){pgateClose();$('parbtn').hidden=true} // the device goes to the child (PAR-48)
  const t=redo?G_SAY.redo:trialSay(cat,lang);
- view().innerHTML=`<div class="fcard trial">${guideHTML(t,'think')}<div class="mascot m-wave fme">${avatarSVG('')}</div><div class="row"><button class="btn main big" id="tgo">⚔️ ${tt("C'est parti !")}</button></div></div>`;
+ const R=redo?null:trunGet(cat,lang); // JEU-110: a starting fight left on the way goes on where she was
+ view().innerHTML=`<div class="fcard trial">${guideHTML(t,'think')}<div class="mascot m-wave fme">${avatarSVG('')}</div><div class="row"><button class="btn main big" id="tgo">⚔️ ${R?tt('Reprendre le combat'):tt("C'est parti !")}</button></div></div>`;
  document.body.classList.add('nocorner');guideWire(view());setTimeout(()=>gSpeak(t),G_IN);
- $('tgo').onclick=()=>{const P=trialProbes(cat,lang,redo),T=trialQs(cat,lang,P);if(!T.qs.length){if(!redo)store.set(placeKey(cat,lang),{L:0,d:today()});return route()}
+ $('tgo').onclick=()=>{if(R&&trialResume(cat,lang,R))return;trunClear(cat,lang);const P=trialProbes(cat,lang,redo),T=trialQs(cat,lang,P);if(!T.qs.length){if(!redo)store.set(placeKey(cat,lang),{L:0,d:today()});return route()}
   arenaStart(cat,T.levels[0],lang);track('essai_debut',{c:cat,l:lang,n:T.levels[0]});Object.assign(battle,{trial:{cat,lang,redo:!!redo,levels:T.levels,qs:T.qs,log:[]},hits:999,max:999,hp:999});
   const a=$('arena');if(a){a.classList.add('trialarena')}
   const E={id:'test',title:'Test'};
   if(cat==='maths')runMaths(E,T.qs,true);else if(cat==='lecture')LECT.playTrial(lang,T.qs);else runChoice(E,T.qs,true,{cat,lang})}}
+// JEU-110: the saved starting fight rebuilt from its recipes; false if one question can no longer be made (content
+// changed: a new starting fight then) or for Lecture (no starting fight since 4.80)
+function trialResume(cat,lang,R){const mk=cat==='maths'?make:cat==='geo'?makeGeo:QCM_CATS.includes(cat)||cat==='orthographe'?(sp=>makeSci(sp,cat)):null;
+ const qs=mk?runQs(R,mk):null;if(!qs)return false;
+ arenaStart(cat,R.levels[0],lang);Object.assign(battle,{trial:{cat,lang,redo:false,levels:R.levels,qs,log:R.log.slice()},hits:999,max:999,hp:999});
+ const a=$('arena');if(a)a.classList.add('trialarena');const E={id:'test',title:'Test'};
+ if(cat==='maths')runMaths(E,qs,true,R);else runChoice(E,qs,true,{cat,lang},R);return true}
 function trialRedoEnd(T,ok,n){const {cat,lang}=T,k=placeKey(cat,lang),p=store.get(k,null)||{L:0},w=winsAt(cat,lang),L0=level(cat,lang),L=Math.min(trialPlace(T.levels,T.log),placeTop(cat,lang,true));
  store.set(k,{L,d:today(),w:w-1,b:[...(p.b||[]),[Math.max(0,p.L-1),L0]]});store.set(lvlKey(cat,lang),L);runClear(cat,lang);store.set(cdKey(cat,lang),null);track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});sfx('victory');
  view().innerHTML=`<div class="party end trial"><div class="duel"><div class="mascot m-party">${avatarSVG('')}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
@@ -7460,7 +7478,7 @@ function trialRedoEnd(T,ok,n){const {cat,lang}=T,k=placeKey(cat,lang),p=store.ge
  $('tfight').onclick=()=>go(langCat(cat)?'#'+cat+'/test/'+lang:'#'+cat+'/test')}
 // 4.104 (backlog PAR-01, defects seen on the first-launch board): no level number (« niveau 23 ») and no table of the
 // mistakes at the end of the trial fight, it only places her; after the present, ONE button (wear it, or fight).
-function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();const {cat,lang}=T;if(T.redo)return trialRedoEnd(T,ok,n);
+function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();const {cat,lang}=T;trunClear(cat,lang);if(T.redo)return trialRedoEnd(T,ok,n);
  ftueFirstFightDone();const L=Math.min(trialPlace(T.levels,T.log),placeTop(cat,lang)),w0=wins(cat),b0=lgBonusLevel(); // PAR-52, JEU-60: monsters left to beat in her class
  store.set(lvlKey(cat,lang),L);store.set(placeKey(cat,lang),{L,d:today()});track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});
  const v=wins(cat);earlyMini(cat,v);

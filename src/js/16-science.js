@@ -3,9 +3,9 @@
    (spoken), a picture, 2 to 4 choices (each can be heard) and the reason shown after a mistake. */
 // 4.106 (backlog CON-09): Histoire is a subject of the same kind (content.json histoire.themes / .questions): every
 // function takes the subject, science by default, so science keeps its keys (devoirs.s.<theme>, devoirs.smiss).
-const QCM={science:{key:'devoirs.s.',miss:'devoirs.smiss',title:()=>tt('Science : test')},histoire:{key:'devoirs.h.',miss:'devoirs.hmiss',title:()=>tt('Histoire : test')},
- orthographe:{key:'devoirs.o.',miss:'devoirs.omiss',title:()=>tt('Orthographe : test')},
- grammaire:{key:'devoirs.g.',miss:'devoirs.gmiss',title:()=>tt('Grammaire : test')}};
+const QCM={science:{key:'devoirs.s.',miss:'devoirs.smiss',title:()=>tt('Science : combat')},histoire:{key:'devoirs.h.',miss:'devoirs.hmiss',title:()=>tt('Histoire : combat')},
+ orthographe:{key:'devoirs.o.',miss:'devoirs.omiss',title:()=>tt('Orthographe : combat')},
+ grammaire:{key:'devoirs.g.',miss:'devoirs.gmiss',title:()=>tt('Grammaire : combat')}};
 const QCM_CATS=Object.keys(QCM);
 // 4.112: in Orthographe and Grammaire a choice is shown as written (its case is part of the question), the correction is the reason
 const RAWCASE=['orthographe','grammaire'];

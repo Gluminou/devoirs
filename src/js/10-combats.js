@@ -44,15 +44,25 @@ function arenaStop(){const h=$('arenahost');if(h)h.innerHTML='';document.body.cl
 const runKey=(cat,lang)=>'devoirs.run.'+cat+(lang?'.'+lang:'');
 function runGet(cat,lang){let r=null;try{const v=store.get(runKey(cat,lang),null);r=typeof v==='string'?JSON.parse(v):v}catch(e){}
  return r&&r.L===level(cat,lang)&&Array.isArray(r.qs)&&r.qs.length&&r.i>=0?r:null}
-function runSave(r){if(r)store.set(runKey(r.cat,r.lang),JSON.stringify(r))}
+function runSave(r){if(r)store.set((r.trial?trunKey:runKey)(r.cat,r.lang),JSON.stringify(r))}
+/* JEU-110 (Glums 26/12): the starting fight of a subject (trial, 21-premier-lancement.js) is saved the same way, under
+   its own key devoirs.trun.<cat>[.<lang>]: its questions, the answers given (trial.log, for the placement) and where
+   she was. Closing the app at the sixth question no longer starts it again at the first. A redo opened by a parent
+   (PAR-40) is not saved: left before the end, nothing changes. */
+const trunKey=(cat,lang)=>'devoirs.trun.'+cat+(lang?'.'+lang:'');
+function trunGet(cat,lang){let r=null;try{const v=store.get(trunKey(cat,lang),null);r=typeof v==='string'?JSON.parse(v):v}catch(e){}
+ return r&&r.trial&&Array.isArray(r.qs)&&r.qs.length&&r.i>0&&r.i<r.qs.length&&Array.isArray(r.log)&&Array.isArray(r.levels)?r:null}
+function trunClear(cat,lang){try{LS.removeItem(trunKey(cat,lang))}catch(e){}}
 function runClear(cat,lang){try{LS.removeItem(runKey(cat,lang))}catch(e){}}
 // A new run, or the saved one resumed: the arena gets back the monster's life and the themes missed (for the cooldown).
-function runOpen(run,cat,lang,qs){if(!battle||battle.trial)return null;
+function runOpen(run,cat,lang,qs){if(!battle||battle.trial&&battle.trial.redo)return null;
+ if(battle.trial){if(run){battle.trial.log=run.log.slice();battle.run=run;return run}
+  const r={v:1,trial:1,cat,lang:lang||'',levels:battle.trial.levels,d:today(),t:Date.now(),qs,i:0,res:'',ok:0,secs:0,log:[]};battle.run=r;runSave(r);return r}
  if(run){Object.assign(battle,{hits:run.hits,max:run.max,hp:run.hp,wrong:(run.wrong||[]).slice(),dead:run.hp<=0});battle.run=run;
   const b=$('hpbar');hpPaint();if(b)b.style.width=(100*battle.hp/battle.max)+'%';if(battle.dead&&$('mon'))$('mon').classList.add('ko');return run}
  const r={v:1,cat,lang:lang||'',L:battle.L,d:today(),t:Date.now(),qs,i:0,res:'',ok:0,secs:0,p:0};battle.run=r;runTick(r,0,0,'');return r}
 // after each answer: i questions done, ok right, res '1'/'0' per answer, and the monster as it is now
-function runTick(r,i,ok,res,secs,extra){if(!r||!battle)return;Object.assign(r,{i,ok,res,secs:Math.round(secs||0),hp:battle.hp,hits:battle.hits,max:battle.max,wrong:battle.wrong||[]},extra||{});runSave(r)}
+function runTick(r,i,ok,res,secs,extra){if(!r||!battle)return;if(r.trial){Object.assign(r,{i,ok,res,secs:Math.round(secs||0),log:battle.trial.log.slice()});return runSave(r)}Object.assign(r,{i,ok,res,secs:Math.round(secs||0),hp:battle.hp,hits:battle.hits,max:battle.max,wrong:battle.wrong||[]},extra||{});runSave(r)}
 // every Test left before the end, for the parents (PAR-39: opened then left without an answer = not left)
 function runAll(){const l=[];Object.keys(CATS).filter(isShown).forEach(cat=>catLangs(cat).forEach(lang=>{const r=runGet(cat,lang);if(r&&r.i>0)l.push({cat,lang,r})}));return l}
 // rebuild the saved questions from their recipes; null if one can no longer be made (content changed): a new Test then
