@@ -87,7 +87,7 @@ const langsTitle=subs=>subs.includes('orthographe')&&subs.includes('lecture')?tt
 const LANG_IN={'fr-FR':tt('en français'),'en-GB':tt('en anglais'),'zh-CN':tt('en mandarin'),'zh-HK':tt('en cantonais')};
 const trialSay=(cat,lang)=>cat==='lecture'?tt("Voici ton premier combat de lecture {lang} ! Lis comme tu peux, je suis avec toi.",{lang:LANG_IN[lang]||LANGS[lang].name}):cat==='orthographe'?tt("Voici ton premier combat d'orthographe {lang} ! Réponds comme tu peux, je suis avec toi.",{lang:LANG_IN[lang]||LANGS[lang].name}):(n=>UIL==='fr'&&/^[aeiouhéè]/i.test(n)?tt("Voici ton premier combat d'{cat} ! Réponds comme tu peux, je suis avec toi.",{cat:n}):tt("Voici ton premier combat de {cat} ! Réponds comme tu peux, je suis avec toi.",{cat:n}))(UIL==='zh'?CATS[cat].name:CATS[cat].name.toLowerCase());
 // every sentence Gribouille can say (tools/voix.mjs records them)
-function guideSayAll(){return [...Object.values(G_SAY),...G_TOUR.map(x=>x[1]),...Object.values(GUIDE_NEWS),tipSleep(),wearSay(),...SUBJECTS.flatMap(c=>langCat(c)?['fr-FR','en-GB','zh-CN'].filter(l=>LANGS[l]).map(l=>trialSay(c,l)):[trialSay(c,'')]),...firstEndSay(),...Object.values(pickSays()),...(typeof tutoSays==='function'?tutoSays():[])]}
+function guideSayAll(){return [...Object.values(G_SAY),...G_TOUR.map(x=>x[1]),...Object.values(GUIDE_NEWS),tipSleep(),misSay(),wearSay(),...SUBJECTS.flatMap(c=>langCat(c)?['fr-FR','en-GB','zh-CN'].filter(l=>LANGS[l]).map(l=>trialSay(c,l)):[trialSay(c,'')]),...firstEndSay(),...Object.values(pickSays()),...(typeof tutoSays==='function'?tutoSays():[])]}
 // every sentence said by Gribouille, in his voice: the ones above, but the number of the tutorial (« cinq », the narrator's),
 // and those of the other screens where he speaks: the eggs, the end of a class, the timer, the shown exercise
 function gribSayAll(){const num=tutoQs().map(q=>q.say).filter(Boolean);
@@ -140,7 +140,7 @@ function ftueChild(el,met){const n=childName();if(met)return make(); // PAR-22: 
    $('frand').onclick=()=>{const r=k=>{const o=AV_OPT[k];return o[Math.floor(Math.random()*o.length)][0]};
     ['hair','hairColor','skin','outfit'].forEach(k=>avPick(a,k,r(k)));avPick(a,'genre',a.genre);sfx('pop');const y=el.scrollTop;draw();el.scrollTop=y;mascot('happy')};
    $('fdone').onclick=()=>{const nm=($('fname').value||'').trim().slice(0,24);store.set('devoirs.avatar',a);if(nm)store.set('devoirs.name',nm);
-    LS.removeItem('devoirs.ftuename');LS.removeItem('devoirs.ftuestep');ftueDone();track('ftue_etape',{etape:'fini'});sfx('fanfare');companionCat=undefined;made()}};
+    LS.removeItem('devoirs.ftuename');LS.removeItem('devoirs.ftuestep');ftueDone();misGateStart();track('ftue_etape',{etape:'fini'});sfx('fanfare');companionCat=undefined;made()}};
   // PAR-24: a short party for the new character (confetti, a jump), then the subjects
   const made=()=>{const who=heroName()||n;
    el.innerHTML=`<div class="fcard fmade"><div class="fme mascot m-happy">${avatarSVG('',0,a,{noPet:true})}</div>${who?`<p class="fmadename">${esc(who)}</p>`:''}
@@ -196,6 +196,8 @@ const G_TOUR=[['swipe',tt('Glisse ton doigt vers la gauche, ou touche la flèche
  // PAR-15: the diplomas too (and the mini-games, JEU-10)
  ['#diplomes',tt('Tes diplômes : quand tu finis une classe dans une matière, tu gagnes ton diplôme !')],
  ['#minijeux',tt('Tes mini-jeux : de petits jeux que tu débloques en gagnant des combats.')],
+ // JEU-104 (Glums 26/12): « Mes effets » had no sentence on its first visit
+ ['#effets',tt('Tes effets de combat : avant un combat, choisis celui qui part sur le monstre à chaque bonne réponse.')],
  ['acts',tt("Dans chaque matière : Exercices pour t'entraîner, Test pour combattre un monstre. Chaque victoire t'apporte un cadeau !")]];
 // PAR-33 (Glums 22/12): no guided visit any more (homeTour stays for now, unused); Gribouille explains each thing the first
 // time it is used (homeTips, tipsRoute in 36-explications.js). PAR-35: the end of the first adventure comes first.
