@@ -166,11 +166,13 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind
  let auto=false;if(r.kind==='pet'&&store.get('devoirs.pet',null)==null&&!myPet()){store.set('devoirs.pet',{cat,i:r.j});auto=true;companionCat=undefined;companion(cat)}const old=$('reveal');if(old)old.remove();document.documentElement.classList.remove('rvlive');const rare=r.rare===3,T=rare?3.2:r.kind==='grow'||r.kind==='mini'||r.kind==='fx'?2.6:1.9;
  const el=document.createElement('div');el.className='reveal k-'+r.kind+(rare?' rare':'');el.id='reveal';el.style.setProperty('--t',T+'s');if(r.kind==='mini'){const [a0,b0]=miniRevealSpan(r.j);el.style.setProperty('--n',b0-a0+1)}el.setAttribute('role','dialog');el.setAttribute('aria-label',r.title);
  const pet={cat,i:r.j,stage:r.kind==='grow'?2:1};
+ const anime=r.kind==='pet'&&petAnimable(cat,r.j,1);if(anime)el.classList.add('k-anime'); // JEU-102: it comes out of its egg by itself (44-familiers-animes.js)
  let stage='';
  if(r.kind==='item')stage=`<div class="chest">${chestSVG()}</div><div class="prize">${itemPicture(cat,r.j)}</div>`;
  else if(r.kind==='shoes')stage=`<div class="shoebox">${shoeboxSVG(SHOES[cat][r.j][1].c)}</div><div class="prize walk">${shoePicture(cat,r.j)}</div>`;
  else if(r.kind==='robe')stage=`<div class="cabin${newLook()?' nl':''}">${cabinSVG()}<div class="spin mascot m-idle">${avatarSVG(cat,v,null,{noPet:true})}</div><div class="curtain l"></div><div class="curtain r"></div></div>`;
  else if(r.kind==='fx')stage=`<div class="fxstage"><div class="fxtarget">${fxTargetSVG()}</div></div>`;
+ else if(r.kind==='pet'&&anime)stage='<canvas class="eclot" width="1320" height="1060" aria-hidden="true"></canvas>';
  else if(r.kind==='pet')stage=`<div class="egg">${eggSVG(cat,r.egg,r.motif)}</div><div class="prize hatch">${petPicture(cat,r.j,1)}</div>`;
  else if(r.kind==='grow')stage=`<div class="aura"></div><div class="prize baby">${petPicture(cat,r.j,1)}</div><div class="prize grown">${petPicture(cat,r.j,2)}</div>`;
  else if(r.kind==='sticker')stage=newLook()
@@ -193,7 +195,7 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind
  // Measured on the animations themselves (a busy iPad starts them late), not with a timer.
  const PRE=.3;let opened=false,waitT=0;const pauseAt=()=>{if(opened)return;const a=el.getAnimations({subtree:true}).filter(x=>x.effect&&x.effect.target&&x.effect.target.closest&&x.effect.target.closest('.stage'));
   if(!a.length||Math.max(...a.map(x=>+x.currentTime||0))>=PRE*1000)el.classList.add('wait');else waitT=requestAnimationFrame(pauseAt)};waitT=requestAnimationFrame(pauseAt);el.insertAdjacentHTML('beforeend',`<div class="rtap">${tt('Touche pour ouvrir !')}</div>`);
- document.body.appendChild(el);
+ document.body.appendChild(el);const eclot=anime?petEclot(el,cat,r.j,r.egg,r.motif||EGG_MOTIF[r.j%3]).catch(()=>null):null;
  // fit a piece in its box (it is drawn where she wears it)
  requestAnimationFrame(()=>el.querySelectorAll('.itm:not(.pfit)').forEach(sv=>{try{const bb=sv.getBBox(),p=6;sv.setAttribute('viewBox',`${bb.x-p} ${bb.y-p} ${bb.width+2*p} ${bb.height+2*p}`)}catch(e){}}));
  const at=(t,f)=>setTimeout(f,Math.max(0,t-PRE)*1000);
@@ -201,6 +203,7 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind
  if(r.kind==='item'){[.3,.62,.94].forEach(t=>at(t,()=>sfx('tick')));at(1.25,()=>sfx('open'));at(1.4,()=>sfx('fanfare'))}
  else if(r.kind==='shoes'){[.3,.6].forEach(t=>at(t,()=>sfx('tick')));at(.9,()=>sfx('pop'));[1.2,1.45,1.7,1.95].forEach(t=>at(t,()=>sfx('step')));at(1.5,()=>sfx('fanfare'))}
  else if(r.kind==='robe'){at(.9,()=>sfx('swish'));at(1.3,()=>sfx('fanfare'))}
+ else if(r.kind==='pet'&&anime){petAudio();const dit=()=>el.isConnected?Promise.resolve(speak(r.say,UI_VOICE,.9)).catch(()=>{}):0;eclot.then(async s=>{if(!s){sfx('bigfanfare');return dit()}if(await s.ouvre()){await Promise.race([dit(),new Promise(f=>setTimeout(f,5000))]);if(el.isConnected)await s.montre()}})}
  else if(r.kind==='pet'){[.3,.8,1.3,1.6].forEach(t=>at(t,()=>sfx('tick')));at(2.2,()=>sfx('crack'));at(2.5,()=>sfx('pop'));at(2.6,()=>sfx('bigfanfare'))}
  else if(r.kind==='grow'){at(.2,()=>sfx('grow'));at(1.7,()=>sfx('pop'));at(1.9,()=>sfx('fanfare'))}
  else if(r.kind==='fx'){const f=fxOf(cat,r.j),st=el.querySelector('.fxstage'),tg=el.querySelector('.fxtarget');
@@ -211,7 +214,7 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind
  else if(r.kind==='mini'){[.75,.9,1.05,1.2,1.35].forEach(t=>at(t,()=>sfx('pop')));at(1.4,()=>sfx('swish'));at(1.55,()=>sfx('bigfanfare'));
   const [a,b]=miniRevealSpan(r.j);for(let k=a;k<=b;k++)at(1.5+.9+(k-a)*.22,()=>sfx('tick'))}
  else{at(.38,()=>sfx('pop'));at(.8,()=>sfx('swish'));at(1.55,()=>sfx('bigfanfare'))}
- at(T+.7,()=>speak(r.say,UI_VOICE,.9));
+ if(!anime)at(T+.7,()=>speak(r.say,UI_VOICE,.9));
  // a new theme: the whole screen turns into it, live, with its visitor and a big burst; then she keeps it or not
  if(r.kind==='theme')at(T+.2,()=>{if(!el.isConnected)return;window.themePreview={cat,i:r.j};applyTheme();el.classList.add('live');document.documentElement.classList.add('rvlive');
   setTimeout(()=>{themeVisitor(true);themeBurst(innerWidth/2,innerHeight*.35,22)},500);setTimeout(()=>themeBurst(innerWidth*.25,innerHeight*.6,14),1100);setTimeout(()=>themeBurst(innerWidth*.75,innerHeight*.6,14),1500)});

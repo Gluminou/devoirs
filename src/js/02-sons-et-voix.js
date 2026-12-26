@@ -199,7 +199,7 @@ const PET_SFX={'maths-1':{'pet-poof':0.63,'pet-pop':0.44,'pet-swirl':0.68},
 const PET_ECHO={'pet-meow2':['pet-meow',.5],'pet-meow3':['pet-meow',.25],'pet-squawk2':['pet-squawk',.8]};
 let actx;
 function sfxLoad(){if(sfxLoad.done)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}sfxLoad.done=1;
- [...Object.keys(SFX_FILES),...Object.entries(PET_SFX).flatMap(([k,o])=>Object.keys(o).map(n=>k+'/'+n)),...(typeof FX_EL!=='undefined'?FX_EL.map(n=>'fx/'+n):[])].forEach(n=>fetch(`art/sfx/${n.includes('/')&&!n.startsWith('fx/')?'pet/':''}${n}.mp3?v=${SFX_V}`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((ok,ko)=>actx.decodeAudioData(a,ok,ko))).then(b=>{sfxBuf[n]=b}).catch(()=>{}))}
+ [...Object.keys(SFX_FILES),...Object.entries(PET_SFX).flatMap(([k,o])=>Object.keys(o).map(n=>k+'/'+n)),...(typeof FX_EL!=='undefined'?FX_EL.map(n=>'fx/'+n):[]),...(window.FAMILIERS?FAMILIERS.sons:[])].filter((n,k,l)=>l.indexOf(n)===k).forEach(n=>fetch(`art/sfx/${n.includes('/')&&!/^(fx|neuf)\//.test(n)?'pet/':''}${n}.mp3?v=${SFX_V}`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((ok,ko)=>actx.decodeAudioData(a,ok,ko))).then(b=>{sfxBuf[n]=b}).catch(()=>{}))}
 addEventListener('pointerdown',sfxLoad,{once:true,capture:true});
 function sfxFile(n,vol){const b=sfxBuf[n];if(!b||!actx)return false;const s=actx.createBufferSource(),g=actx.createGain();g.gain.value=vol??SFX_FILES[n];s.buffer=b;s.connect(g);g.connect(actx.destination);s.start();return true}
 // a loaded file, later (ms) and at another speed (rate): the battle effects' sounds follow their animation (SON-20)

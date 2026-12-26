@@ -451,13 +451,16 @@ const PET_FX={
  const heart=(x,y,c)=>`<path d="M${x} ${y+3} C${x-6} ${y-1} ${x-3} ${y-6} ${x} ${y-3} C${x+3} ${y-6} ${x+6} ${y-1} ${x} ${y+3}Z" fill="${c}" ${PS2}/>`;
  Object.assign(PET_FX,{'bonus:0':hop(bub,'#BAE6FD'),'bonus:1':hop(heart,'#F472B6'),'bonus:2':hop((x,y,c)=>pStar(x,y,c,4),'#FDE047')})}
 function petReact(g){if(g.classList.contains('preacting'))return;const [cat,i,st]=(g.dataset.p||'').split(':'),R=PET_FX[cat+':'+i],P=g.querySelector('.preact');if(!R||!P||!P.animate)return;track('familier_touche',{c:cat,i:+i});
+ if(petAnime(g,cat,+i)){petNewTold(cat,+i,1400);return} // JEU-102
  const a=+st>1?1.5:1,fx=document.createElementNS('http://www.w3.org/2000/svg','g');fx.setAttribute('class','pfx');fx.innerHTML=R.fx(a);{const sh=newLook()&&NL.fxShift&&NL.fxShift[cat+':'+i];if(sh)fx.setAttribute('transform',`translate(${sh[0]*a} ${sh[1]*a})`)}g.appendChild(fx);g.classList.add('preacting');
  const anims=[],timers=[],still=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const W=(el,kf,o)=>{if(!el)return;o=Object.assign({fill:'both',easing:'ease-in-out'},o);if(o.origin){el.style.transformOrigin=o.origin;delete o.origin}if(still)o.duration=Math.min(o.duration,300);anims.push(el.animate(kf,o))};
  const S=(n,t)=>timers.push(setTimeout(()=>sfxPet(cat+'-'+i,n),t));
  try{R.play(P,fx,a,W,S)}catch(e){}
  timers.push(setTimeout(()=>{anims.forEach(x=>x.cancel());P.querySelectorAll('.jet').forEach(x=>x.remove());fx.remove();g.classList.remove('preacting')},R.d+150));
- if(petNewTake(cat,+i))setTimeout(()=>{if(!battle&&!document.querySelector('.reveal'))petNewSay(cat,+i)},Math.min(R.d,1400))} // JEU-93
+ petNewTold(cat,+i,Math.min(R.d,1400))}
+// JEU-93
+function petNewTold(cat,i,ms){if(petNewTake(cat,i))setTimeout(()=>{if(!battle&&!document.querySelector('.reveal'))petNewSay(cat,i)},ms)}
 // one listener for every familiar on every screen; it runs first, so touching the familiar does not press the button it sits in
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('g.pet[data-p]');if(!g)return;
  if(document.body.classList.contains('battle')||g.closest('.arena,.reveal,.duel'))return;e.stopPropagation();e.preventDefault();petReact(g)},true);
