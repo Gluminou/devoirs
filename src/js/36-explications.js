@@ -16,10 +16,13 @@ function tipSleep(){return tt("Ce monstre s'est endormi ! Fais les exercices de 
 // home: called by homeTourMaybe once nothing else is on screen
 function homeTips(){if(!tipOn())return;store.set('devoirs.ftuehome',null);
  if(tipShow('home:acts',tipSay('acts'),'.hpage .tiles.acts','cheer'))return;
+ // JEU-103: the challenges arrive on the return to home after that, and Gribouille says what they are
+ const df=document.querySelector('.hpage .defi');if(df&&df.offsetParent&&tipShow('defis',misSay(),'.hpage .defi','point'))return;
  const has=(typeof myPets==='function'&&myPets().length)||Object.keys(CATS).some(c=>wins(c)>0);
  if(has&&document.querySelector('.hgo.r')&&document.querySelector('.hgo.r').offsetParent)tipShow('home:swipe',tipSay('swipe'),'.hgo.r','point')}
 // the other screens: their first visit
-function tipsRoute(){if(!tipOn())return;const h=location.hash.split('/')[0],k=h==='#perso'||h==='#garderobe'||h==='#familiers'||h==='#bestiaire'||h==='#themes'||h==='#album'||h==='#diplomes'||h==='#minijeux'?h:'';
+function tipsRoute(){if(!tipOn())return;const h=location.hash.split('/')[0],k=h==='#perso'||h==='#garderobe'||h==='#familiers'||h==='#bestiaire'||h==='#themes'||h==='#album'||h==='#diplomes'||h==='#minijeux'||h==='#effets'?h:'';
  if(k&&location.hash===k){setTimeout(()=>{if(location.hash===k)tipShow('v:'+k,tipSay(k))},700);return}
  const c=h.slice(1);if(c&&CATS[c]&&location.hash===h)setTimeout(()=>{if(location.hash!==h)return;let z=false;try{z=catLangs(c).some(l=>!!cdOf(c,l))}catch(e){}if(z)tipShow('sieste',tipSleep(),'.cdlist','think')},700)}
 window.addEventListener('hashchange',tipsRoute);
+window.addEventListener('hashchange',misGateLeft);

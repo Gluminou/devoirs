@@ -2125,7 +2125,7 @@ const VOX_BASE=.75;
 // chosen in the Espace parents changes them). A sentence without such a clip is said by the narrator, as before.
 const GVOX_DIR={'fr-FR':'gfr','en-GB':'gen'};
 // SON-23: one more each time his clips are recorded again under the same keys, so that a device fetches them anew
-const GVOX_V='-g2';
+const GVOX_V='-g3';
 function voxKey(t){let a=0xdeadbeef,b=0x41c6ce57;for(const c of String(t)){const k=c.codePointAt(0);a=Math.imul(a^k,2654435761);b=Math.imul(b^k,1597334677)}
  a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);
  return(4294967296*(2097151&b)+(a>>>0)).toString(36)}
@@ -4074,15 +4074,17 @@ function wakeReveal(cat,lang,L){const n=monsterName(L,cat,lang),old=$('wakervl')
  document.body.appendChild(el);const at=(t,f)=>setTimeout(()=>{if(el.isConnected)f()},t*1000);
  [.6,.75,.9,1.05].forEach(t=>at(t,()=>sfx('tick')));at(1.1,()=>sfx('bell'));
  at(1.3,()=>{el.classList.add('awake');const m=el.querySelector('.monster');if(m)m.classList.remove('sleep');sfx('pop')});at(1.5,()=>sfx('fanfare'));
- at(2.9,()=>speak(tt('Le monstre est réveillé ! Tu peux le combattre.'),UI_VOICE,.9));
+ at(2.9,()=>gSpeak(tt('Le monstre est réveillé ! Tu peux le combattre.')));
  const close=then=>{hush();el.classList.add('out');el.removeAttribute('id');setTimeout(()=>{el.remove();if(then)then()},300)};
  $('wkgo').onclick=()=>close(()=>go('#'+cat+'/test'+(lang?'/'+lang:'')));$('wkno').onclick=()=>close()}
+// SON-25: said by Gribouille, without the monster's name (it is written above): two clips instead of one per monster
+function napSay(n){return n>1?tt('Ce monstre fait la sieste. Pour le réveiller, réussis ces exercices.'):tt('Ce monstre fait la sieste. Pour le réveiller, réussis cet exercice.')}
 // The Test page while the monster sleeps: the monster with its Zzz, and the exercises that wake it.
 function cdScreen(cat,lang,L,c){const n=monsterName(L,cat,lang);
  view().innerHTML=`<div class="intro cdwait"><div class="sleepmon"><div class="monster sleep" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div><span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span></div>
   <h2>${tt('{name} fait la sieste',{name:esc(n)})}</h2><p>${c.ex.length>1?tt('Pour le réveiller et le combattre, réussis ces exercices :'):tt('Pour le réveiller et le combattre, réussis cet exercice :')}</p>${cdList(cat,c)}</div>`;
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
- setTimeout(()=>speak(c.ex.length>1?tt('{name} fait la sieste. Pour le réveiller, réussis ces exercices.',{name:n}):tt('{name} fait la sieste. Pour le réveiller, réussis cet exercice.',{name:n}),UI_VOICE,.9),300)}
+ setTimeout(()=>gSpeak(napSay(c.ex.length)),300)}
 // every sleeping monster, for the parents
 function cdAll(){const l=[];Object.keys(CATS).filter(isShown).forEach(cat=>catLangs(cat).forEach(lang=>{const c=cdOf(cat,lang);if(c)l.push({cat,lang,c})}));return l}
 const level=(cat,lang)=>Math.max(0,Math.floor(+store.get(lvlKey(cat,lang),0)||0));
@@ -4526,6 +4528,21 @@ function runTick(r,i,ok,res,secs,extra){if(!r||!battle)return;Object.assign(r,{i
 function runAll(){const l=[];Object.keys(CATS).filter(isShown).forEach(cat=>catLangs(cat).forEach(lang=>{const r=runGet(cat,lang);if(r&&r.i>0)l.push({cat,lang,r})}));return l}
 // rebuild the saved questions from their recipes; null if one can no longer be made (content changed): a new Test then
 function runQs(r,make,holes){const qs=r.qs.map(sp=>{const q=make(sp);if(q&&sp.r)q.recycled=sp.r;return q});return holes||qs.every(Boolean)?qs:null} // holes: the caller fills the questions that cannot be rebuilt (Lecture)
+const bossSay=k=>tt('Attention, voici le grand boss du {classe} ! Bats-le pour gagner ton diplôme.',{classe:CLASS_NAME(k)});
+/* SON-25 (Glums 26/12: « est-ce que la voix de Gribouille est la même dans toute l'application »; his choice on the card:
+   « Toute l'aventure »): Gribouille tells the adventure (presents, mini-games, diplomas, boss, naps, resumed fight), the
+   narrator makes her work (questions, answers, corrections, instructions). Every sentence of the adventure that is
+   not already in guideSayAll, for gribSayAll. */
+function adventureSayAll(){const K=['CP','CE1','CE2','Reception','Year 1','Year 2'];
+ return[...giftSayAll(),...miniSayAll(),...diplomaSayAll(),...K.map(bossSay),napSay(2),napSay(1),tt('Le monstre est réveillé ! Tu peux le combattre.'),tt("Ton combat n'est pas fini. On le reprend !")]}
+// what every victory brings, as gearReveal says it, for a girl and for a boy (names in the masculine, T-shirt and shorts),
+// and the familiars of the first egg. Grammaire is in the French app only (CON-71).
+function giftSayAll(){const out=PET_BONUS.flatMap(p=>[tt('Un nouveau familier : {n} !',{n:p.name}),tt('{n} !',{n:p.grown})]);
+ for(const c of Object.keys(CATS)){if(c==='grammaire'&&UIL!=='fr')continue;for(let v=1;v<=ladderOf(c).length;v++){const r=rewardOf(c,v);if(!r)continue;
+  if(r.kind==='item'){const n=EQUIP[c][r.j][0];[n,MASC[n]||n].forEach(x=>out.push(tt('Nouvel accessoire : {n} !',{n:tc(x)})))}
+  else if(r.kind==='robe')out.push(tt('Nouvelle robe : {n} !',{n:tc(ROBES[c][r.j][0])}),tt('Nouvel ensemble : {n} !',{n:ENSEMBLES[c][r.j]}));
+  else out.push(r.say)}}
+ return out}
 const runSpec=q=>Object.assign({},q.spec,q.recycled?{r:q.recycled}:{});
 function testIntro(cat,lang,L,start,extra,resume){arenaStop();battle=null;if(placeNeeded(cat,lang))return trialIntro(cat,lang);
  if(classDone(cat,lang))return classEnd(cat,lang); // JEU-60: no monster after the last one of her class
@@ -4533,9 +4550,9 @@ function testIntro(cat,lang,L,start,extra,resume){arenaStop();battle=null;if(pla
  const cd=cdOf(cat,lang);if(cd)return cdScreen(cat,lang,L,cd);
  const boss=bossClass(cat,lang,L); // 4.105 (JEU-04): the last monster of a class is its grand boss, same Test, bigger entrance
  view().innerHTML=`<div class="intro${boss?' bossin':''}">${boss?`<p class="bossban">👑 ${tt('Le grand boss du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="duel"><div class="mascot m-wave">${avatarSVG(cat)}</div><span class="vs">VS</span><div class="monster idle${boss?' boss':''}" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
-  <h2>${tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat,lang))})}</h2>${boss?`<p class="heard">📜 ${tt('Bats-le pour gagner ton diplôme du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<p>${tt('Chaque bonne réponse allume une case. Il faut {h} bonnes réponses sur {n} pour le battre.',{h:softAhead()?Math.min(hitsToWin(L),SOFT_HITS):hitsToWin(L),n:softAhead()||TEST_N})}</p><div class="hp introhp"><span>${hpBoxes(softAhead()?Math.min(hitsToWin(L),SOFT_HITS):hitsToWin(L),0)}</span></div>${nextGift(cat,lang)}${L>=levelsOf(cat,lang)?`<p class="heard">🏆 ${tt('Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.')}</p>`:capped(cat,lang)?`<p class="heard">🔁 ${tt('Révision du {classe} : ce monstre pose les questions que tu as déjà apprises, et il débloque toujours une récompense.',{classe:CLASS_NAME(gradeNow())})}</p>`:''}${extra||''}
+  <h2>${tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat,lang))})}</h2>${boss?`<p class="heard">📜 ${tt('Bats-le pour gagner ton diplôme du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="hp introhp"><span>${hpBoxes(softAhead()?Math.min(hitsToWin(L),SOFT_HITS):hitsToWin(L),0)}</span></div>${nextGift(cat,lang)}${L>=levelsOf(cat,lang)?`<p class="heard">🏆 ${tt('Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.')}</p>`:capped(cat,lang)?`<p class="heard">🔁 ${tt('Révision du {classe} : ce monstre pose les questions que tu as déjà apprises, et il débloque toujours une récompense.',{classe:CLASS_NAME(gradeNow())})}</p>`:''}${extra||''}
   ${fxPickHTML()}<div class="row"><button class="btn main big" id="fight">⚔️ ${tt('Combattre !')}</button></div></div>`;fxPickWire();
- if(boss){sfx('bigfanfare');setTimeout(()=>{if($('fight'))speak(tt('Attention, voici le grand boss du {classe} ! Bats-le pour gagner ton diplôme.',{classe:CLASS_NAME(boss)}),UI_VOICE,.9)},700)}
+ if(boss){sfx('bigfanfare');setTimeout(()=>{if($('fight'))gSpeak(bossSay(boss))},700)}
  $('fight').onclick=()=>{arenaStart(cat,L,lang);track('test_debut',{c:cat,l:lang,n:L});start()}}
 // JEU-84 (from the ChatGPT test): the Test page says what kind of present a victory brings, never which one (the surprise
 // stays). The same count as the end of the fight: Orthographe gives one per new level whatever the language.
@@ -4558,7 +4575,7 @@ function runIntro(cat,lang,L,run,resume,extra){const n=monsterName(L,cat,lang),l
   <h2>${tt('Niveau {L} : {name}',{L,name:esc(n)})}</h2><p>${(k=>k>1?tt("Ton combat n'est pas fini ! Encore {k} bonnes réponses pour battre {name}.",{k,name:esc(n)}):tt("Ton combat n'est pas fini ! Encore 1 bonne réponse pour battre {name}.",{name:esc(n)}))(Math.max(0,(run.hits||0)-hpDone(run)))} ${(v=>pl(run.i,0,1)?(left>0?tt('Tu as répondu à {i} questions sur {n}, il en reste {left}.',v):tt('Tu as répondu à {i} questions sur {n}.',v)):(left>0?tt('Tu as répondu à {i} question sur {n}, il en reste {left}.',v):tt('Tu as répondu à {i} question sur {n}.',v)))({i:run.i,n:run.qs.length,left})}</p>
   <div class="hp runhp"><i style="width:${Math.round(100*run.hp/run.max)}%"></i><span>${hpBoxes(run.hits,hpDone(run))}</span></div>${extra||''}
   ${fxPickHTML()}<div class="row"><button class="btn main big" id="fight">⚔️ ${tt('Reprendre le combat')}</button></div></div>`;fxPickWire();
- setTimeout(()=>{if($('fight'))speak(tt("Ton combat n'est pas fini. On le reprend !"),UI_VOICE,.9)},300);
+ setTimeout(()=>{if($('fight'))gSpeak(tt("Ton combat n'est pas fini. On le reprend !"))},300);
  $('fight').onclick=()=>{const r=runGet(cat,lang);if(!r)return route();if(r.i>0)r.p=(r.p||0)+1;runSave(r);arenaStart(cat,L,lang);track('test_reprise',{c:cat,l:lang,n:L,p:r.p});resume(r)}}
 function arenaHTML(cat,L,lang){const hits=hitsToWin(L),dmg=5+5*L;battle={cat,L,lang,hits,dmg,max:hits*dmg,hp:hits*dmg,dead:false};
  // the monster's name and life bar across the top, centred; below, her and the monster face to face
@@ -4680,7 +4697,7 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind
  else if(r.kind==='mini'){[.75,.9,1.05,1.2,1.35].forEach(t=>at(t,()=>sfx('pop')));at(1.4,()=>sfx('swish'));at(1.55,()=>sfx('bigfanfare'));
   const [a,b]=miniRevealSpan(r.j);for(let k=a;k<=b;k++)at(1.5+.9+(k-a)*.22,()=>sfx('tick'))}
  else{at(.38,()=>sfx('pop'));at(.8,()=>sfx('swish'));at(1.55,()=>sfx('bigfanfare'))}
- at(T+.7,()=>speak(r.say,UI_VOICE,.9));
+ at(T+.7,()=>gSpeak(r.say));
  // a new theme: the whole screen turns into it, live, with its visitor and a big burst; then she keeps it or not
  if(r.kind==='theme')at(T+.2,()=>{if(!el.isConnected)return;window.themePreview={cat,i:r.j};applyTheme();el.classList.add('live');document.documentElement.classList.add('rvlive');
   setTimeout(()=>{themeVisitor(true);themeBurst(innerWidth/2,innerHeight*.35,22)},500);setTimeout(()=>themeBurst(innerWidth*.25,innerHeight*.6,14),1100);setTimeout(()=>themeBurst(innerWidth*.75,innerHeight*.6,14),1500)});
@@ -7142,11 +7159,11 @@ const langsTitle=subs=>subs.includes('orthographe')&&subs.includes('lecture')?tt
 const LANG_IN={'fr-FR':tt('en français'),'en-GB':tt('en anglais'),'zh-CN':tt('en mandarin'),'zh-HK':tt('en cantonais')};
 const trialSay=(cat,lang)=>cat==='lecture'?tt("Voici ton premier combat de lecture {lang} ! Lis comme tu peux, je suis avec toi.",{lang:LANG_IN[lang]||LANGS[lang].name}):cat==='orthographe'?tt("Voici ton premier combat d'orthographe {lang} ! Réponds comme tu peux, je suis avec toi.",{lang:LANG_IN[lang]||LANGS[lang].name}):(n=>UIL==='fr'&&/^[aeiouhéè]/i.test(n)?tt("Voici ton premier combat d'{cat} ! Réponds comme tu peux, je suis avec toi.",{cat:n}):tt("Voici ton premier combat de {cat} ! Réponds comme tu peux, je suis avec toi.",{cat:n}))(UIL==='zh'?CATS[cat].name:CATS[cat].name.toLowerCase());
 // every sentence Gribouille can say (tools/voix.mjs records them)
-function guideSayAll(){return [...Object.values(G_SAY),...G_TOUR.map(x=>x[1]),...Object.values(GUIDE_NEWS),tipSleep(),wearSay(),...SUBJECTS.flatMap(c=>langCat(c)?['fr-FR','en-GB','zh-CN'].filter(l=>LANGS[l]).map(l=>trialSay(c,l)):[trialSay(c,'')]),...firstEndSay(),...Object.values(pickSays()),...(typeof tutoSays==='function'?tutoSays():[])]}
+function guideSayAll(){return [...Object.values(G_SAY),...G_TOUR.map(x=>x[1]),...Object.values(GUIDE_NEWS),tipSleep(),misSay(),wearSay(),...SUBJECTS.flatMap(c=>langCat(c)?['fr-FR','en-GB','zh-CN'].filter(l=>LANGS[l]).map(l=>trialSay(c,l)):[trialSay(c,'')]),...firstEndSay(),...Object.values(pickSays()),...(typeof tutoSays==='function'?tutoSays():[])]}
 // every sentence said by Gribouille, in his voice: the ones above, but the number of the tutorial (« cinq », the narrator's),
 // and those of the other screens where he speaks: the eggs, the end of a class, the timer, the shown exercise
 function gribSayAll(){const num=tutoQs().map(q=>q.say).filter(Boolean);
- return [...new Set([...guideSayAll().filter(t=>!num.includes(t)),eggSay(),classEndSay(),...Object.values(seanceSays()),tt('Regarde, je te montre.')])]}
+ return [...new Set([...guideSayAll().filter(t=>!num.includes(t)),eggSay(),classEndSay(),...Object.values(seanceSays()),tt('Regarde, je te montre.'),...Object.keys(CATS).map(allWonSay),...adventureSayAll()])]}
 function ftueParent(el){
  if(store.get('devoirs.ftuestep','')==='form'){form();return} // the hello was said before the page reloaded (SON-16)
  ftueGrown(el);return;
@@ -7195,7 +7212,7 @@ function ftueChild(el,met){const n=childName();if(met)return make(); // PAR-22: 
    $('frand').onclick=()=>{const r=k=>{const o=AV_OPT[k];return o[Math.floor(Math.random()*o.length)][0]};
     ['hair','hairColor','skin','outfit'].forEach(k=>avPick(a,k,r(k)));avPick(a,'genre',a.genre);sfx('pop');const y=el.scrollTop;draw();el.scrollTop=y;mascot('happy')};
    $('fdone').onclick=()=>{const nm=($('fname').value||'').trim().slice(0,24);store.set('devoirs.avatar',a);if(nm)store.set('devoirs.name',nm);
-    LS.removeItem('devoirs.ftuename');LS.removeItem('devoirs.ftuestep');ftueDone();track('ftue_etape',{etape:'fini'});sfx('fanfare');companionCat=undefined;made()}};
+    LS.removeItem('devoirs.ftuename');LS.removeItem('devoirs.ftuestep');ftueDone();misGateStart();track('ftue_etape',{etape:'fini'});sfx('fanfare');companionCat=undefined;made()}};
   // PAR-24: a short party for the new character (confetti, a jump), then the subjects
   const made=()=>{const who=heroName()||n;
    el.innerHTML=`<div class="fcard fmade"><div class="fme mascot m-happy">${avatarSVG('',0,a,{noPet:true})}</div>${who?`<p class="fmadename">${esc(who)}</p>`:''}
@@ -7251,6 +7268,8 @@ const G_TOUR=[['swipe',tt('Glisse ton doigt vers la gauche, ou touche la flèche
  // PAR-15: the diplomas too (and the mini-games, JEU-10)
  ['#diplomes',tt('Tes diplômes : quand tu finis une classe dans une matière, tu gagnes ton diplôme !')],
  ['#minijeux',tt('Tes mini-jeux : de petits jeux que tu débloques en gagnant des combats.')],
+ // JEU-104 (Glums 26/12): « Mes effets » had no sentence on its first visit
+ ['#effets',tt('Tes effets de combat : avant un combat, choisis celui qui part sur le monstre à chaque bonne réponse.')],
  ['acts',tt("Dans chaque matière : Exercices pour t'entraîner, Test pour combattre un monstre. Chaque victoire t'apporte un cadeau !")]];
 // PAR-33 (Glums 22/12): no guided visit any more (homeTour stays for now, unused); Gribouille explains each thing the first
 // time it is used (homeTips, tipsRoute in 36-explications.js). PAR-35: the end of the first adventure comes first.
@@ -7530,7 +7549,7 @@ function diplomaReveal(ids,after){if(!ids||!ids.length){if(after)after();return}
   <div class="rbtns"><button class="btn main big" id="dipsee">📜 ${tt('Voir mes diplômes')}</button><button class="btn big" id="dipok">${tt('Super !')}</button></div>
   <div class="confetti">${Array.from({length:60},(_,i)=>`<i style="--x:${(Math.random()*2-1).toFixed(2)};--y:${(Math.random()*-1-.3).toFixed(2)};--r:${Math.round(Math.random()*720)}deg;--d:${(1.7+i%5*.06).toFixed(2)}s;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316'][i%5]}"></i>`).join('')}</div>`;
  document.body.appendChild(el);sfx('bigfanfare');
- setTimeout(()=>speak(dipSay(grand,k),UI_VOICE,.9),900);
+ setTimeout(()=>gSpeak(dipSay(grand,k)),900);
  const close=next=>{hush();el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);next()};
  $('dipok').onclick=()=>close(()=>setTimeout(()=>diplomaReveal(ids.slice(1),after),350));
  $('dipsee').onclick=()=>close(()=>go('#diplomes'))}
@@ -7642,33 +7661,32 @@ function miniClock(sec,done){const bar=$('mclock');let t0=Date.now(),seen=t0,sto
   const left=Math.max(0,sec-(Date.now()-t0)/1000);bar.style.width=(100*left/sec)+'%';if(left<=0){stop=true;return done()}requestAnimationFrame(tick)};
  requestAnimationFrame(tick);return()=>{stop=true}}
 
-/* SON-13 (Glums 22/12: « Attrape les nombres » spoke with the iPad's voice): a rule holds a number that changes (up to
-   1000), and a sentence per number was never recorded. The sentence is said in pieces that are recorded: the words
-   before the number, the number (the clips of the Dictée), the words after it. */
 const miniTpl=(tpl,n)=>String(tc(tpl)).replace('{n}',n);
-function miniSayParts(tpl,n){const M='\u0001',t=miniTpl(tpl,M),i=t.indexOf(M);if(n==null||i<0)return[t];
- const wordy=x=>x.replace(/[^\p{L}]/gu,'').length>1;return[t.slice(0,i).trim(),String(n),t.slice(i+1).trim()].filter((x,k)=>k===1||wordy(x))}
-function miniSayNum(tpl,n,alive){const P=miniSayParts(tpl,n);let k=0;const step=()=>{if(k>=P.length||!alive())return;speak(P[k++],UI_VOICE,.9).then(ok=>{if(ok!==false)step()})};step()}
-// every sentence the mini-games say that does not depend on what she plays: recorded by tools/voix.mjs, checked by
-// tools/check-sans-voix.mjs
-function miniSayAll(){const T=[/*i18n*/'Attrape tous les {n} !',/*i18n*/'Attrape les nombres plus grands que {n} !',/*i18n*/'Attrape les nombres plus petits que {n} !'];
- return[...T.flatMap(t=>miniSayParts(t,0).filter(x=>x!=='0')),tt('Attrape les nombres pairs !'),...[5,10].map(n=>tt('Attrape les nombres de la table de {n} !',{n})),
-  tt('Trouve les paires : un mot et son image !'),tt('Trouve les nombres cachés : glisse ton doigt sur chaque mot !'),tt('Vivant ou pas vivant ? Range chaque dessin !'),tt('Touche le bon drapeau, le plus vite possible !'),cataRule(),...(UIL==='zh'?[]:cataWords()[cataLang()].flatMap((_,i)=>cataList(i).map(w=>w.say)))]}
+// SON-25: the rules are said by Gribouille, drawn beside them. A rule holds a number: each sentence is recorded whole,
+// so the numbers of « plus grands que » and « plus petits que » come from this list (before, SON-13: pieces of the
+// narrator's voice put end to end).
+const MINI_NUMS=[3,4,5,6,7,8,10,12,14,15,20,25,30,35,40,50,60,70,300,400,500,600,700];
+// every rule of the mini-games, with its number (voix.mjs records them, check-sans-voix.mjs checks them)
+function miniSayAll(){return[...Array.from({length:18},(_,i)=>miniTpl(/*i18n*/'Attrape tous les {n} !',i+2)),...MINI_NUMS.flatMap(n=>[miniTpl(/*i18n*/'Attrape les nombres plus grands que {n} !',n),miniTpl(/*i18n*/'Attrape les nombres plus petits que {n} !',n)]),
+ tt('Attrape les nombres pairs !'),...[5,10].map(n=>tt('Attrape les nombres de la table de {n} !',{n})),
+ tt('Trouve les paires : un mot et son image !'),tt('Trouve les nombres cachés : glisse ton doigt sur chaque mot !'),tt('Vivant ou pas vivant ? Range chaque dessin !'),tt('Touche le bon drapeau, le plus vite possible !'),cataRule()]}
+// the words of the catapult, said by the narrator like every word she works on
+function miniWordSay(){return UIL==='zh'?[]:cataWords()[cataLang()].flatMap((_,i)=>cataList(i).map(w=>w.say))}
 
 /* Attrape les nombres: a rule at her maths level (the numbers she knows), bubbles rise from the bottom, she pops those
    that follow it. A right one: +1 and a pop; a wrong one wobbles and fades, nothing taken away. */
 function miniRule(){const L=level('maths'),top=L<4?10:L<8?20:L<14?50:L<20?100:1000,R=[];
  const n=rnd(2,Math.min(top,20)-1);
  R.push({tpl:/*i18n*/'Attrape tous les {n} !',n,ok:x=>x===n,make:()=>Math.random()<.4?n:rnd(0,Math.min(top,20))});
- const m=rnd(Math.round(top/4),Math.round(top*3/4));
+ const m=pick(MINI_NUMS.filter(x=>x>=Math.round(top/4)&&x<=Math.round(top*3/4)));
  R.push({tpl:/*i18n*/'Attrape les nombres plus grands que {n} !',n:m,ok:x=>x>m,make:()=>rnd(0,top)});
  R.push({tpl:/*i18n*/'Attrape les nombres plus petits que {n} !',n:m,ok:x=>x<m,make:()=>rnd(0,top)});
- if(L>=6){const d=pick([2,5,10]);R.push({tpl:d===2?/*i18n*/'Attrape les nombres pairs !':/*i18n*/'Attrape les nombres de la table de {n} !',n:d===2?null:d,whole:true,ok:x=>x%d===0,make:()=>Math.random()<.45?d*rnd(0,Math.floor(Math.min(top,d*10)/d)):rnd(0,Math.min(top,d*10))})}
+ if(L>=6){const d=pick([2,5,10]);R.push({tpl:d===2?/*i18n*/'Attrape les nombres pairs !':/*i18n*/'Attrape les nombres de la table de {n} !',n:d===2?null:d,ok:x=>x%d===0,make:()=>Math.random()<.45?d*rnd(0,Math.floor(Math.min(top,d*10)/d)):rnd(0,Math.min(top,d*10))})}
  R.forEach(r=>r.say=miniTpl(r.tpl,r.n));
  return pick(R)}
 function miniCatch(cat){const rule=miniRule(),lv=miniLv('attrape'),sp=1-lv*.045;let score=0,miss=0,live=true;
  view().innerHTML=`<div class="minigame catch">${miniGuide(rule.say)}${miniLevels('attrape')}<div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div><div class="catchbox" id="cbox"></div></div>`;
- const box=$('cbox');if(rule.whole)speak(rule.say,UI_VOICE,.9);else miniSayNum(rule.tpl,rule.n,()=>live&&box.isConnected);
+ const box=$('cbox');gSpeak(rule.say);
  const spawn=()=>{if(!live||!box.isConnected)return;const v=rule.make(),b=document.createElement('button');b.className='bub';b.textContent=v;b.style.left=rnd(4,80)+'%';
   b.style.setProperty('--d',((5.5+Math.random()*2.5)*sp).toFixed(2)+'s');b.style.setProperty('--h',['#60A5FA','#F472B6','#34D399','#F5C542','#A78BFA','#F97316'][rnd(0,5)]);
   b.onclick=()=>{if(b.dataset.done)return;b.dataset.done=1;if(rule.ok(v)){score++;sfx('pop');b.classList.add('popd');$('mpts').textContent=score}else{miss++;if(lv>=6&&score>0){score--;$('mpts').textContent=score}sfx('tick');b.classList.add('nope')}setTimeout(()=>b.remove(),400)};
@@ -7695,7 +7713,7 @@ function miniMemory(cat){const lv=miniLv('memory'),NP=Math.max(4,lv+3),W=[...min
  const say=tt('Trouve les paires : un mot et son image !');
  view().innerHTML=`<div class="minigame memory">${miniGuide(say)}${miniLevels('memory')}<div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div>
   <div class="memgrid" style="${miniMemGrid(NP*2)}">${cards.map((c,k)=>`<button class="memc" data-k="${k}" aria-label="${tt('Carte {n}',{n:k+1})}"><span class="mback"><i class="mbi">${MINI_IMG('1f4d6')}</i></span><span class="mface${c.t==='w'?' mw':''}"${c.t==='w'?` lang="${c.x.lang.slice(0,2)}" style="--n:${Math.max(4,[...c.x.w].length)}"`:''}>${c.t==='w'?esc(c.x.w):miniLw(c.x.e)}</span></button>`).join('')}</div></div>`;
- speak(say,UI_VOICE,.9);
+ gSpeak(say);
  const finish=()=>{live=false;off();const pts=found*10+Math.max(0,(found===six.length?30:0)-Math.max(0,turns-six.length)*2);
   setTimeout(()=>miniEnd(MINI.lecture.id,pts,()=>miniMemory(cat),pl(found,tt('{n} paire trouvée',{n:found}),tt('{n} paires trouvées',{n:found}))+` · ${tt('{n} points',{n:pts})}`,found===six.length),found===six.length?700:0)};
  view().querySelectorAll('.memc').forEach(b=>b.onclick=()=>{if(!live||b.classList.contains('up')||open.length>=2)return;const c=cards[+b.dataset.k];b.classList.add('up');sfx('tick');
@@ -7763,7 +7781,7 @@ function miniMotsMeles(cat){const {lang,words}=miniWordList(),P=MINI_LV.motsmele
  view().innerHTML=`<div class="minigame motsm">${miniGuide(say)}${miniLevels('motsmeles')}<div class="mclockw"><i id="mclock"></i></div>
   <div class="mmclues">${placed.map((x,i)=>`<span class="mmclue" data-i="${i}">${x.n}</span>`).join('')}</div>
   <div class="mmgrid" id="mmg" style="--s:${S}">${G.map((row,r)=>row.map((v,c)=>`<span class="mmc" data-r="${r}" data-c="${c}">${esc(v)}</span>`).join('')).join('')}</div></div>`;
- speak(say,UI_VOICE,.9);const grid=$('mmg');let a=null,cur=[];
+ gSpeak(say);const grid=$('mmg');let a=null,cur=[];
  const cellAt=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.classList.contains('mmc')?[+el.dataset.r,+el.dataset.c]:null};
  const line=(p,q)=>{if(p[0]===q[0]){const s=Math.sign(q[1]-p[1]);return Array.from({length:Math.abs(q[1]-p[1])+1},(_,j)=>[p[0],p[1]+s*j])}
   if(p[1]===q[1]){const s=Math.sign(q[0]-p[0]);return Array.from({length:Math.abs(q[0]-p[0])+1},(_,j)=>[p[0]+s*j,p[1]])}return [p]};
@@ -7787,7 +7805,7 @@ function miniVivant(cat){const say=tt('Vivant ou pas vivant ? Range chaque dessi
  const deck=shuffle([...MINI_VIV[0].map(e=>[e,1]),...MINI_VIV[1].map(e=>[e,0])]);
  view().innerHTML=`<div class="minigame vivant">${miniGuide(say)}${miniLevels('vivant')}<div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div>
   <div class="vivcard" id="vcard"></div><div class="vivbtns"><button class="btn big viv1" data-v="1">🌳 ${tt('Vivant')}</button><button class="btn big viv0" data-v="0">🪨 ${tt('Pas vivant')}</button></div></div>`;
- speak(say,UI_VOICE,.9);
+ gSpeak(say);
  const next=()=>{if(!live)return;cur=deck[n++%deck.length];const c=$('vcard');c.className='vivcard';c.innerHTML=miniLw(cur[0]);
   clearTimeout(away);if(P.auto){const me=cur;away=setTimeout(()=>{if(live&&cur===me){cur=null;sfx('tick');next()}},P.auto)}};
  view().querySelectorAll('.vivbtns button').forEach(b=>b.onclick=()=>{if(!live||!cur)return;const ok=+b.dataset.v===cur[1],c=$('vcard');
@@ -7805,7 +7823,7 @@ function miniDrapeaux(cat){if(!window.GEO){view().innerHTML=`<p class="note">${t
  const pool=miniFlagPool(),P=MINI_LV.drapeaux(miniLv('drapeaux')),say=tt('Touche le bon drapeau, le plus vite possible !');let score=0,live=true,cur=null,last=null;
  view().innerHTML=`<div class="minigame drap">${miniGuide(say)}${miniLevels('drapeaux')}<div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div>
   <p class="drapname" id="dname"></p><div class="flags drapf" id="dflags"></div></div>`;
- speak(say,UI_VOICE,.9);
+ gSpeak(say);
  const next=()=>{if(!live)return;let id;do{id=pick(pool)}while(id===last&&pool.length>1);last=id;const N=gname(id);cur=id;
   $('dname').textContent=cap(N.n);const three=shuffle([id,...shuffle((pool.length>=P.k?pool:MINI_FLAGS).filter(x=>x!==id)).slice(0,P.k-1)]);
   $('dflags').innerHTML=three.map(x=>`<button class="gf" data-f="${x}"><img src="flags/${x}.svg" alt=""></button>`).join('');
@@ -7847,7 +7865,7 @@ function cataGoal(l){return l<6?5:6}
 function miniCatapulte(cat){const say=cataRule();
  view().innerHTML=`<div class="minigame catap">${miniGuide(say)}${miniLevels('catapulte')}<div class="catapic"><img src="art/mon/orthographe-1.webp" alt="" draggable="false"><img src="art/mon/orthographe-3.webp" alt="" draggable="false"><img src="art/mon/orthographe-4.webp" alt="" draggable="false"></div>
   <button class="btn main big" id="cgo">${tt('Jouer !')}</button></div>`;
- speak(say,UI_VOICE,.9);miniLevelsWire('catapulte',()=>miniCatapulte(cat));$('cgo').onclick=()=>{hush();cataPlay(cat)}}
+ gSpeak(say);miniLevelsWire('catapulte',()=>miniCatapulte(cat));$('cgo').onclick=()=>{hush();cataPlay(cat)}}
 
 function cataPlay(cat){
  const lv=miniLv('catapulte'),list=cataPick(lv),lang=cataLang()==='en'?'en-GB':'fr-FR',BATTLE=12,INK='#2A2340',PAINT=['#ff4f8b','#ffb400','#23b5d3','#7ac143','#9b5de5','#ff6b35','#2f7bff'];
@@ -7994,13 +8012,16 @@ function tipSleep(){return tt("Ce monstre s'est endormi ! Fais les exercices de 
 // home: called by homeTourMaybe once nothing else is on screen
 function homeTips(){if(!tipOn())return;store.set('devoirs.ftuehome',null);
  if(tipShow('home:acts',tipSay('acts'),'.hpage .tiles.acts','cheer'))return;
+ // JEU-103: the challenges arrive on the return to home after that, and Gribouille says what they are
+ const df=document.querySelector('.hpage .defi');if(df&&df.offsetParent&&tipShow('defis',misSay(),'.hpage .defi','point'))return;
  const has=(typeof myPets==='function'&&myPets().length)||Object.keys(CATS).some(c=>wins(c)>0);
  if(has&&document.querySelector('.hgo.r')&&document.querySelector('.hgo.r').offsetParent)tipShow('home:swipe',tipSay('swipe'),'.hgo.r','point')}
 // the other screens: their first visit
-function tipsRoute(){if(!tipOn())return;const h=location.hash.split('/')[0],k=h==='#perso'||h==='#garderobe'||h==='#familiers'||h==='#bestiaire'||h==='#themes'||h==='#album'||h==='#diplomes'||h==='#minijeux'?h:'';
+function tipsRoute(){if(!tipOn())return;const h=location.hash.split('/')[0],k=h==='#perso'||h==='#garderobe'||h==='#familiers'||h==='#bestiaire'||h==='#themes'||h==='#album'||h==='#diplomes'||h==='#minijeux'||h==='#effets'?h:'';
  if(k&&location.hash===k){setTimeout(()=>{if(location.hash===k)tipShow('v:'+k,tipSay(k))},700);return}
  const c=h.slice(1);if(c&&CATS[c]&&location.hash===h)setTimeout(()=>{if(location.hash!==h)return;let z=false;try{z=catLangs(c).some(l=>!!cdOf(c,l))}catch(e){}if(z)tipShow('sieste',tipSleep(),'.cdlist','think')},700)}
 window.addEventListener('hashchange',tipsRoute);
+window.addEventListener('hashchange',misGateLeft);
 /* ---------- PAR-35: the end of the first session ---------- */
 /* Glums (backlog PAR-35, FTUE redesign of 22/12, for new customers only): once the first adventure is over (her first
    fight and its present), a screen that shows everything she won, with two buttons: « Encore une aventure ! » (the
@@ -8323,7 +8344,18 @@ function misPick(){const L=store.get(SLOG,[])||[],t0=Date.parse(today()),wk=dstr
  const out=[],took=new Set(),take=x=>{out.push(x.l?{c:x.c,l:x.l}:{c:x.c});took.add(x.c)};
  S.slice().sort((a,b)=>b.score-a.score).forEach(x=>{if(out.length<2&&!took.has(x.c))take(x)});
  const fav=S.filter(x=>!took.has(x.c)).sort((a,b)=>b.sec-a.sec||a.days-b.days)[0];if(fav)take(fav);return out}
-function missionToday(){if(!misOn()||typeof C==='undefined'||!C)return null;const d=today();let m=store.get('devoirs.mission',null);
+// JEU-103 (Glums 26/12, first launch: « Défi terminé » before anyone spoke of challenges): on a profile made by the first
+// launch, no challenge during the first session, so the first fight ticks nothing. devoirs.misgate = {d, left?} from the
+// end of the first launch; they open, all new, on the first return to home after the screen of the end of the first
+// session (or on another day), and Gribouille says what they are (homeTips). No key (Chloé, older profiles) = open.
+function misGateStart(){store.set('devoirs.misgate',{d:today()})}
+function misGate(){const g=store.get('devoirs.misgate',null);if(!g||typeof g!=='object')return true;
+ if(!store.get('devoirs.ftueend',false)||(location.hash&&location.hash!=='#'))return false;
+ if(!g.left&&g.d===today())return false;store.set('devoirs.misgate','open');store.set('devoirs.mission',null);return true}
+// she leaves home after the end of the first session: the next return opens them
+function misGateLeft(){const g=store.get('devoirs.misgate',null);if(g&&typeof g==='object'&&!g.left&&store.get('devoirs.ftueend',false)&&location.hash&&location.hash!=='#')store.set('devoirs.misgate',Object.assign({},g,{left:1}))}
+function misSay(){return tt('Voici tes défis du jour ! Fais un exercice dans chaque matière qui a une étoile. Finis-les tous pour gagner un tampon.')}
+function missionToday(){if(!misOn()||typeof C==='undefined'||!C||!misGate())return null;const d=today();let m=store.get('devoirs.mission',null);
  if(!m||m.d!==d||!Array.isArray(m.list)){m={d,list:misPick(),done:[]};if(!m.list.length)return null;store.set('devoirs.mission',m)}
  if(!Array.isArray(m.done))m.done=[];return m}
 // the badge on a subject's tile on the home page
