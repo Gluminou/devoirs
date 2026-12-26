@@ -1366,7 +1366,7 @@ const ecOrders=pk=>{const A=frWordsPic().filter(x=>x.g&&x.k<=12).slice().sort((a
   const others=W.filter(x=>!L.includes(x)).slice(j%4,j%4+(three?2:3));out.push({L,say,o:[...L,...others]})}return out};
 const ecTile=t=>({x:{t,h:`<span class="lstp">${esc(t)}</span>`}});
 GQ.ecoute={first:()=>true,make(pk,k){const out=[],L=lastOf(pk),K=k==null?L:k;
- build(pk,'phrase-image',L).forEach(q=>{const s=sayOf(pk,q.s),r=q.opts.findIndex(o=>o.ok);
+ build(pk,'phrase-image',L,true).forEach(q=>{const s=sayOf(pk,q.s),r=q.opts.findIndex(o=>o.ok);
   out.push({key:'p:'+q.src.join('|'),Q:'Écoute bien, puis touche le bon dessin.',say:s,stem:EAR,opts:q.opts.map(o=>({h:o.h,t:'',pic:1})),r,fix:{h:esc(s),say:s},sc:1})});
  (pk.texts||[]).forEach(t=>{const story=[plainW(t.title)+'.',...t.s.map(x=>x.p)].join(' ');t.qs.forEach((Q,qi)=>{if(Q.find)return;const {opts,r}=gOpts(Q.a[0],Q.a.slice(1)); // CON-76: « ?? » questions touch a sentence of a text on the screen; here there is none
   out.push({key:'x:'+t.p+'|'+qi,Q:Q.q,say:story+' '+Q.q,stem:`${PHONES}<p class="note">${esc(plainW(t.title))}</p>`,
@@ -1578,8 +1578,9 @@ function phraseBank(pk){if(banks.has(pk))return banks.get(pk);const out=[],seen=
  banks.set(pk,out);return out}
 const sayOf=(pk,toks)=>toks.map(t=>pk.plain(t.t)).join(pk.sp);
 
-// Ten questions; half on what the step brings (when there is enough), never twice the same.
-function build(pk,id,k){const qs=[],used=new Set(),N=10;
+// Ten questions; half on what the step brings (when there is enough), never twice the same. pics: only questions answered
+// with a picture (« Écoute et comprends » asks for a drawing: a CON-108 question has four sentences and no drawing, CON-152)
+function build(pk,id,k,pics){const qs=[],used=new Set(),N=10;
  const take=(pool,fresh,keyOf)=>{const src=fresh.filter(x=>!used.has(keyOf(x))).length&&Math.random()<.5?fresh:pool,left=src.filter(x=>!used.has(keyOf(x)));
   const l=left.length?left:pool.filter(x=>!used.has(keyOf(x)));if(!l.length)return null;const x=pick(l);used.add(keyOf(x));return x};
  if(id==='mot-image'||id==='image-mot'){const pool=wordsAt(pk,k),fresh=pool.filter(x=>x.k===k);
@@ -1593,7 +1594,7 @@ function build(pk,id,k){const qs=[],used=new Set(),N=10;
    const opts=shuffle([[a,rel,b],...alt]);if(opts.length<4)continue;
    // CON-108 (25/12): one question in three the other way round: one picture, four sentences that differ by one word
    // only (sur / sous, the animal, the thing), so she must read the whole sentence
-   const rv=qs.length%3===2?revOpts(a,rel,b,a2,b2):null;
+   const rv=!pics&&qs.length%3===2?revOpts(a,rel,b,a2,b2):null;
    if(rv){qs.push(revQ(pk,a,rel,b,rv,x.k===k));continue}
    qs.push({s:pk.sent(a,rel,b),src:[a.p,rel,b.p],srcs:opts.map(o=>[o[0].p,o[1],o[2].p]),fresh:x.k===k,opts:opts.map(o=>({h:pic(...o),ok:o[0]===a&&o[1]===rel&&o[2]===b}))})}}
  else if(id==='vocab'){const T=vocTier(k),cats=[1,2,3].filter(t=>t<=T).flatMap(t=>VOC_TIER[t]),fresh=VOC_TIER[T];
@@ -1954,11 +1955,11 @@ const clipsKnown=()=>typeof voxHas==='function'&&typeof VOX!=='undefined'&&!!VOX
 // syllable to spell has no choice that sounds like the right one
 const gqHeard=(pk,q)=>(!q.say||[].concat(q.say).every(t=>voxHas(sayable(t),pk.code)))&&!(String(q.key||'').startsWith('ds:')&&Array.isArray(q.opts)&&q.opts.some((o,j)=>j!==q.r&&o&&sndKey(o.t)===sndKey(q.opts[q.r].t)));
 // P0 22/12: a Test begun before a fix keeps its questions. At the resume, a question not asked yet that can no longer be
-// asked (its exercise left the Lecture, CON-63; a single « undefined » choice, CON-76; a syllable without its voice; two choices that sound the same) is
+// asked (its exercise left the Lecture, CON-63; an « undefined » choice, CON-76 and CON-152; a syllable without its voice; two choices that sound the same) is
 // swapped for a new question of the same Test level; the answers given, the monster and her progress do not change.
 // CON-78: a question that cannot be rebuilt (its text or its word left the content) is swapped too, already asked or not:
 // it must never erase the whole Test.
-function runMend(pk,run,qs,k){if(!run||!qs)return qs;const bad=q=>!q||(pk.no||[]).includes(q.id)||(q.g&&!q.tiles&&q.opts.length<2)||(q.g&&clipsKnown()&&!gqHeard(pk,q));
+function runMend(pk,run,qs,k){if(!run||!qs)return qs;const bad=q=>!q||(pk.no||[]).includes(q.id)||(q.g&&!q.tiles&&(q.opts.length<2||q.opts.some(o=>!o||!o.h)))||(q.g&&clipsKnown()&&!gqHeard(pk,q));
  const todo=qs.map((q,j)=>(!q||j>=run.i&&bad(q))?j:-1).filter(j=>j>=0);if(!todo.length)return qs;
  const have=new Set(qs.filter(Boolean).map(q=>q.k)),pool=testQs(pk,k,N_TEST*2).filter(q=>!have.has(q.k)&&!bad(q));
  todo.forEach(j=>{const n=pool.shift();if(!n)return;qs[j]=n;run.qs[j]=n.spec});runSave(run);return qs.every(Boolean)?qs:null}

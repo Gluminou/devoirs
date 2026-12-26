@@ -2,7 +2,8 @@
 // check saw it, because none of them ever answered a question. This one plays the app like a child: every Lecture
 // exercise in each language, every maths theme, then one Test in each subject, each played to its end card. Answers are
 // right and wrong in turn (the right one when the page tells it, else another choice each time). It fails on a script
-// error, and on a screen where nothing moves any more (answered but no way on, or nothing to touch).
+// error, on a screen where nothing moves any more (answered but no way on, or nothing to touch), and on a screen that
+// shows « undefined », « NaN » or « [object » (CON-152, 26 December 2026: four « undefined » in place of the drawings).
 //   node tools/check-reponses.mjs                       made-up content (the real one is private), as in the CI
 //   node tools/check-reponses.mjs ../devoirs-data/content.json      the real content, before a version
 //   --langue=en|zh       the app in that language (its own maths themes, e.g. the English Year 2 of CON-30 and CON-31)
@@ -124,6 +125,8 @@ async function play(name, max = 160) {
   where = name; let last = '', still = 0, answered = 0;
   for (let n = 0; n < max; n++) {
     if (await finished()) { if (!answered) bad.push(`${name} : aucune question (${await shot()})`); return; }
+    const junk = await p.evaluate(() => (view().innerHTML.match(/.{0,60}(?:\bundefined\b|\bNaN\b|\[object ).{0,30}/) || [''])[0]);
+    if (junk) { bad.push(`${name} : l'écran affiche « ${junk} »`); return; }
     const what = await STEP(n);
     if (what === 'choice' || what === 'pad' || what === 'keys' || what === 'money' || what === 'check' || what === 'map' || what === 'mystery') answered++;
     await p.waitForTimeout(what === 'tile' ? 80 : 500);

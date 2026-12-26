@@ -1,7 +1,7 @@
 // CON-77 (Glums 23/12, « Vérifie que les exercices comportent au moins 8 questions et fais-en une obligation ») : dans les
 // trois langues, à chaque niveau du CP, chaque exercice proposé est ouvert pour de vrai et ses questions sont comptées.
 // Échoue quand une série a moins de EX_MIN questions différentes, quand une question dépasse la classe de l'enfant, ou
-// quand un exercice s'affiche avant son niveau, ou quand une question a moins de 4 réponses hors des exceptions (CON-141). Lancé avant chaque version (tools/release.json).
+// quand un exercice s'affiche avant son niveau, ou quand une question a moins de 4 réponses hors des exceptions (CON-141), ou quand une réponse n'a rien à afficher (« undefined », CON-152). Lancé avant chaque version (tools/release.json).
 //   node tools/check-series.mjs [content.json]   (défaut : ../devoirs-data/content.json ; s'il est absent, comme sur
 //   GitHub, seules la Géographie et la Lecture sont contrôlées : leurs questions sont dans l'app)
 import { chromium } from 'playwright';
@@ -32,7 +32,7 @@ for (const ui of ['fr', 'en', 'zh']) {
     const lvlOf = q => { const x = ((C[q.catId] || {}).questions || []).find(x => x.id === q.id); return x ? +x.lvl : null; };
     const count = (cat, lg, L, id, title, step, run, top) => {
       let min = Infinity;
-      for (let z = 0; z < tirages; z++) { cap = null; run(id); const qs = cap || []; four(cat, lg, L, title, qs); min = Math.min(min, new Set(qs.map(qKeyOf)).size);
+      for (let z = 0; z < tirages; z++) { cap = null; run(id); const qs = cap || []; four(cat, lg, L, title, qs); blank(cat, lg, L, title, qs); min = Math.min(min, new Set(qs.map(qKeyOf)).size);
         const hard = qs.filter(q => lvlOf(q) > top); if (hard.length) out.push(`${cat} ${lg} niveau ${L}, ${title} : question au-dessus de la classe (${hard[0].id})`); }
       seen[cat] = (seen[cat] || 0) + 1;
       if (min < EX_MIN) out.push(`${cat} ${lg} niveau ${L}, ${title}${step == null ? '' : `, étape ${step + 1}`} : ${min} question(s)`);
@@ -43,6 +43,14 @@ for (const ui of ['fr', 'en', 'zh']) {
     const fewOk = (cat, q) => cat === 'maths' ? ['masse', 'pair'].includes(q.type) : cat === 'geo' ? /:main:/.test(q.k || '') : cat === 'lecture' ? /^pos:/.test(q.key || '') : false;
     const four = (cat, lg, L, title, qs) => { for (const q0 of qs) { let q = q0; try { if (cat === 'geo' && !q.choices && !q.say && q.k) q = makeGeo(q) || q; } catch (e) {}
       const n = (q.choices || q.opts || q.flags || q.ch || []).length; if (n && n < 4 && !fewOk(cat, q)) out.push(`${cat} ${lg} niveau ${L}, ${title} : ${n} réponses au lieu de 4 (${String(q.k || q.key || q.id || '').slice(0, 30)})`); } };
+    // CON-152 (photo de Glums, 26/12) : « Écoute et comprends » affichait quatre « undefined », ses réponses n'avaient pas de
+    // dessin. Chaque réponse a de quoi s'afficher (les questions génériques de Lecture, q.g ou une clé key, lisent o.h).
+    const blank = (cat, lg, L, title, qs) => { for (const q of qs) { const no = x => x == null || x === '' || (Array.isArray(x) ? !x.length : typeof x !== 'object' && /\bundefined\b|\bNaN\b|\[object /.test(String(x)));
+      const list = [...(q.choices || []), ...(q.opts || []), ...(q.ch || []), ...(q.flags || [])], gen = cat === 'lecture' && q.key;
+      const empty = o => o == null || (typeof o !== 'object' ? no(o) : Array.isArray(o) ? o.every(no) : gen ? no(o.h) : [o.h, o.t, o.e, o.w, o.p].every(no));
+      const tiles = q.tiles ? (q.o || []).some(o => !o || !o.x || no(o.x.h || o.x.t)) : false;
+      if (list.some(empty) || tiles || Object.values(q).some(v => typeof v === 'string' && /\bundefined\b|\bNaN\b|\[object /.test(v)))
+        out.push(`${cat} ${lg} niveau ${L}, ${title} : une réponse n'a rien à afficher (${String(q.k || q.key || q.id || '').slice(0, 40)})`); } };
     const qKeyOf = q => q.k ? qKey(q) : (q.id || '') + ':' + (q.key || (q.src ? q.src.join('|') : q.tx ? q.tx.p + '|' + q.qi : q.t ? q.t.p : JSON.stringify(q)));
     // CON-99: an item with its own line under the title (x.sub, the trip around the world) is not a series of questions
     const subject = (cat, lg, open, run, keyId) => {
@@ -79,4 +87,4 @@ for (const ui of ['fr', 'en', 'zh']) {
 await b.close();
 if (!real) console.log('devoirs-data absent : maths, science, histoire et orthographe non contrôlées ici, elles le sont avant chaque version.');
 if (bad.length) { console.error(`${bad.length} problème(s) :\n` + bad.slice(0, 60).join('\n') + (bad.length > 60 ? `\n… et ${bad.length - 60} autres` : '')); process.exit(1); }
-console.log(`Au moins 8 questions dans chaque exercice du ${CLASSE} (${total} séries), et 4 réponses sauf exceptions (CON-141).`);
+console.log(`Au moins 8 questions dans chaque exercice du ${CLASSE} (${total} séries), 4 réponses sauf exceptions (CON-141), et chaque réponse a de quoi s'afficher (CON-152).`);
