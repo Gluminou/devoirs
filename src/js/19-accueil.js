@@ -86,8 +86,8 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  if(tutoEggPending()){view().innerHTML='';return tutoEgg()} // PAR-43: the egg not chosen yet comes back
  if(ftuePicking())return homePick(); // first launch, backlog PAR-08: until her first fight, only the activities
  const made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||childName(),coll=collTiles();
- const html=`<div class="hwrap"><div class="hgreet">${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}${homeResume()||dayEndBtn()||`<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small>`}</p>`:''}${famChip()}</div>
- <div class="hhero"><button class="moihero" data-go="#perso" aria-label="${esc(nm||tt('Mon personnage'))}"><span class="mhav mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="0 10 160 150"').replace(/<\/svg>\s*$/,misWear()+'</svg>')}</span></button></div>
+ const html=`<div class="hwrap"><div class="hgreet">${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}${dayEndBtn()||`<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small>`}</p>`:''}${famChip()}</div>
+ <div class="hhero">${homeResume()}<button class="moihero" data-go="#perso" aria-label="${esc(nm||tt('Mon personnage'))}"><span class="mhav mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="0 10 160 150"').replace(/<\/svg>\s*$/,misWear()+'</svg>')}</span></button></div>
  <div class="hpanel"><div class="htabs"><button data-pg="0"><span class="ti">${ico('satchel')}</span>${tt('Mes activités')}</button><button data-pg="1"><span class="ti">${ico('chest')}</span>${tt('Mes trésors')}</button></div>
   <div class="htrack"><div class="hrail"><section class="hpage">${actTiles(true)}</section><section class="hpage hp2">${coll}</section><section class="hpage hp3">${coll}</section></div></div>
   <div class="hnav"><button class="hgo l" aria-label="${tt('Page précédente')}">${HARROW}</button><div class="hdots"><span></span><span></span><span class="d3"></span></div><button class="hgo r" aria-label="${tt('Page suivante')}">${HARROW}</button></div></div></div>`;
@@ -114,13 +114,15 @@ function homeTail(){const pb=$('parbtn');pb.hidden=false;pb.classList.remove('ha
 // TEC-29 (app-common updates.js): the floating « Mettre à jour » bar shows only on the home page, never over a question
 // or a game; the footer keeps its button. Re-checked by updates.js at every change of screen.
 window.APP_UPDATE_BAR_OK=function(){const h=location.hash;return h===''||h==='#'};
-// JEU-83 (Glums 23/12, from the ChatGPT test): a fight left halfway, or a monster asleep, shows on home in place of the
-// question under the greeting: one button with that monster, straight to its page. The five subjects stay as they are.
+// JEU-83 (Glums 23/12, from the ChatGPT test): a fight left halfway, or a monster asleep, shows on home as one button,
+// straight to its page. The five subjects stay as they are. JEU-126 (Glums 26/12, his choice A): that monster stands,
+// or sleeps, big on the left of her character (her familiar keeps the right), with two or three words under it; it was
+// a small pill next to the greeting. Never the monster's name there: the longest ones do not fit on a phone.
 function homeResume(){for(const cat of Object.keys(CATS).filter(isShown))for(const l of langCat(cat)?catLangs(cat):['']){const lang=l||undefined;
-  const go=`#${cat}/test${l?'/'+l:''}`,L=level(cat,lang),mon=`<span class="hrmon">${monsterSVG(L,cat,lang)}</span>`;
-  if(runGet(cat,lang))return `<button class="hresume" data-go="${go}">${mon}${tt('On reprend ?')}</button>`;
-  // JEU-92 (25/12): after a lost fight, the one exercise that helps, named and opened in one touch (not the Test page)
+  const go=`#${cat}/test${l?'/'+l:''}`,L=level(cat,lang),
+   btn=(to,nap,txt,label)=>`<button class="hmon" data-go="${to}" aria-label="${label}"><span class="sleepmon"><span class="monster${nap?' sleep':''}">${monsterSVG(L,cat,lang)}</span>${nap?'<span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>':''}</span><span class="hmtx">${txt}</span></button>`;
+  if(runGet(cat,lang))return btn(go,false,tt('On reprend ?'),`${tt('On reprend ?')} ${esc(monsterName(L,cat,lang))}`);
+  // JEU-92 (25/12): after a lost fight, the one exercise that helps, opened in one touch (not the Test page)
   const c=cdOf(cat,lang);if(c){const e=c.ex.find(x=>!x.ok&&!cdGone(cat,x)),r=e?cdRoute(cat,e.id):'',name=tt('Réveille {name}',{name:esc(monsterName(L,cat,lang))});
-   if(r)return `<button class="hresume hrhelp" data-go="${r}">${mon}<span class="hrtx">${name}<small>${esc(cdLabel(cat,e.id)[1])}</small></span></button>`;
-   return `<button class="hresume" data-go="${go}">${mon}${name}</button>`}}
+   return btn(r||go,true,tt('Réveille-moi !'),r?`${name} : ${esc(cdLabel(cat,e.id)[1])}`:name)}}
  return ''}
