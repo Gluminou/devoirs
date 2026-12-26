@@ -1550,7 +1550,11 @@ const oldKey=(pk,id)=>'devoirs-local.lect.'+(pk===FR?'':pk.code+'.')+id;
 let moved=false;
 function migrate(){if(moved)return;moved=true;
  for(const pk of Object.values(PACKS))for(const e of EX){const o=store.get(oldKey(pk,e.id),null);if(o!=null&&store.get(lvKey(pk,e.id),null)==null)store.set(lvKey(pk,e.id),+o)}}
-const stepFor=(pk,id)=>{migrate();const f=firstStep(pk,id),L=lastOf(pk),v=+store.get(lvKey(pk,id),f);return Math.max(f,Math.min(L,isFinite(v)?Math.floor(v):f))};
+// CON-153 (full review 4.159, Glums OK 26/12 15:02): an exercise starts at the level reached in the fights, as in every other
+// subject (exStep, 07-exercices-et-sieste.js), never below what she reached in the exercise itself. One that wakes a sleeping
+// monster stays exactly at that monster's level: until then the nap after the monster 31 made her read « feu, île » again.
+const stepFor=(pk,id)=>{migrate();const f=firstStep(pk,id),L=lastOf(pk),t=lTest(pk),v=Math.floor(+store.get(lvKey(pk,id),f));
+ return Math.max(f,Math.min(L,cdPending('lecture',pk.code+'|'+id)?t:Math.max(isFinite(v)?v:f,t)))};
 const mastered=(pk,id)=>+store.get(lvKey(pk,id),-1)>lastOf(pk);
 // CON-77 (Glums 23/12): an exercise shows once the Tests have reached its first step (one begun before this rule stays),
 const lTest=pk=>Math.min(level('lecture',pk.code),lastOf(pk));
@@ -1911,7 +1915,8 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
 function run(id){const pk=P(),E=exOf(pk).find(e=>e.id===id);if(!E)return menu();
  const k=stepFor(pk,id),L=lastOf(pk);header(E.title(),'#lecture/exercice');
  play(pk,lSeries(pk,id,k),k,{done(ok,n,ms){const good=ok/n>=.8,cur=+store.get(lvKey(pk,id),-1);let msg;
-  if(good&&k<L){store.set(lvKey(pk,id),k+1);msg=`<p class="lvlmove up">🚀 ${tt('Niveau supérieur ! Prochain exercice : {step}',{step:esc(stepName(pk,k+1))})}</p>`}
+  if(cur>k&&k<L&&cdPending('lecture',pk.code+'|'+id))msg=''; // a nap below her own level of the exercise never lowers it
+  else if(good&&k<L){store.set(lvKey(pk,id),k+1);msg=`<p class="lvlmove up">🚀 ${tt('Niveau supérieur ! Prochain exercice : {step}',{step:esc(stepName(pk,k+1))})}</p>`}
   else if(good){if(!(cur>L))store.set(lvKey(pk,id),L+1);msg=`<p class="lvlmove up">🏆 ${tt('Exercice maîtrisé : tu as lu tout ce qui est prévu jusqu\'ici !')}</p>`}
   else msg=lvlAim(n,k>=L,cur>L);
   // one more done for a monster asleep in this language (the exercises of the kinds she missed in the fight)

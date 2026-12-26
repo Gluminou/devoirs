@@ -2001,7 +2001,8 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
  body.battle #view:has(>.answer)>:is(.frames,.blocks,.tbl,.packs,.shape,.mixb,.shop){margin-block:0}
  /* « Écouter » on the left of the line where the number is written, and one instruction line when the question follows it */
  body.battle #view>.row:has(>#qsay:only-child):has(+.answer){justify-content:flex-start;margin-bottom:-54px}
- body.battle #view>.row:has(>#qsay:only-child)+.answer{width:120px}
+ body.battle #view>.row:has(>#qsay:only-child):has(+.answer) .btn{padding-inline:10px;font-size:16px;gap:5px}
+ body.battle #view>.row:has(>#qsay:only-child)+.answer{width:116px}
  body.battle #view>.ql:has(~.pb){display:none}
  body.battle .tbl td,body.battle .tbl th{padding-block:4px}
  body.battle .frames{gap:6px}
