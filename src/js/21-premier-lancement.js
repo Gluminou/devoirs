@@ -130,7 +130,7 @@ function ftueChild(el,met){const n=childName();if(met)return make(); // PAR-22: 
  guideWire(el);setTimeout(()=>gSpeak(G_SAY.child),G_IN);
  $('fgo').onclick=()=>{sfx('pop');track('ftue_etape',{etape:'perso'});make()};
  function make(){let a=avatar();
-  const row=(k,title,sw)=>`<p class="sect">${title}</p><div class="chips">${AV_OPT[k].map(([v,l])=>`<button class="chip${sw?' sw':''}" data-k="${k}" data-v="${v}" aria-pressed="${a[k]===v}" ${sw?`style="--c:${v}" aria-label="${l||tt('couleur')}"`:''}>${sw?'':esc(l)}</button>`).join('')}</div>`;
+  const row=(k,title,sw)=>avRow(a,k,title,sw); // ART-26: hairstyles as small heads
   const say=G_SAY.make;let drawn=0;
   const draw=()=>{el.innerHTML=`<div class="fcard fmake${drawn++?' fnow':''}"><div class="fmtop">${guideHTML(say,'point')}
    <div class="fme mascot m-idle">${avatarSVG('',0,a,{noPet:true})}</div>
@@ -206,7 +206,7 @@ const G_TOUR=[['swipe',tt('Glisse ton doigt vers la gauche, ou touche la flèche
  ['#diplomes',tt('Tes diplômes : quand tu finis une classe dans une matière, tu gagnes ton diplôme !')],
  ['#minijeux',tt('Tes mini-jeux : de petits jeux que tu débloques en gagnant des combats.')],
  // JEU-104 (Glums 26/12): « Mes effets » had no sentence on its first visit
- ['#effets',tt('Tes effets de combat : avant un combat, choisis celui qui part sur le monstre à chaque bonne réponse.')],
+ ['#effets',tt('Voici tes effets de combat ! Touche celui qui partira sur le monstre à chaque bonne réponse.')],
  ['acts',tt("Dans chaque matière : Exercices pour t'entraîner, Combat pour affronter un monstre. Chaque victoire t'apporte un cadeau !")]];
 // PAR-33 (Glums 22/12): no guided visit any more (homeTour stays for now, unused); Gribouille explains each thing the first
 // time it is used (homeTips, tipsRoute in 36-explications.js). PAR-35: the end of the first adventure comes first.

@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.156.0",
+    "date": "2026-12-26",
+    "notes": [
+      "Icônes côté enfant (JEU-118, JEU-119, JEU-121, JEU-122, JEU-123, JEU-124, suite d'ART-31), coiffures dessinées (ART-26), réveil du monstre sur l'accueil (JEU-126), voix des consignes (SON-26, SON-27), combat sur iPad couché (JEU-113)"
+    ]
+  },
+  {
     "version": "4.155.0",
     "date": "2026-12-26",
     "notes": [

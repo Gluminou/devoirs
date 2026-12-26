@@ -100,6 +100,8 @@ for (const x of await page.evaluate(({ NMAX, first }) => {
       for (let s = 0; s < 60000 && calm < 4000; s++) { const real = Math.random; Math.random = seeded('q' + s); let q = null;
         try { q = GEN[t](m, 0); } catch (e) {} finally { Math.random = real; }
         if (q && q.say && !seen.has(q.say)) { seen.add(q.say); calm = 0; add(V, q.say); } else calm++; } } }
+  // SON-26: the instructions of the maths themes that are written on the screen, and the names of the shapes
+  if (typeof mathHearAll === 'function') mathHearAll().forEach(t => add(V, t));
   // CON-70: the mystery number (French only), the instruction and every clue it can give
   if (GEN.mystere && GEN.mystere.texts) GEN.mystere.texts().forEach(t => add(V, t));
   // the example of the voices' speed in Espace parents (SON-07)
@@ -211,7 +213,7 @@ function silent(f) {
 }
 // 25/12 (CON-107): short words Chirp kept saying wrong alone, three takes each (« Écolier » heard « collier », « Lampe »
 // « lente », « Laverie » « l'abri », « Neiger » « nageur »): their pronunciation in IPA
-const IPA_MOTS = { 'Écolier': 'ekɔlje', 'Lampe': 'lɑ̃p', 'Laverie': 'lavəʁi', 'Neiger': 'neʒe' };
+const IPA_MOTS = { 'Écolier': 'ekɔlje', 'Lampe': 'lɑ̃p', 'Laverie': 'lavəʁi', 'Neiger': 'neʒe', 'un loup': 'ɛ̃ lu' }; // SON-27: « un loup » heard « allô », three takes
 async function synth(x) {
   if (GRIB.style[x.lang]) return synthGrib(x);
   const ipa = x.lang === 'fr-FR' ? (IPA_MOTS[x.src] || frIPA(x.src)) : null;
