@@ -89,6 +89,7 @@
 @@include js/41-appris.js
 @@include js/42-ce-qui-change.js
 @@include js/45-victoire.js
+@@include js/47-version-gratuite.js
 @@include js/43-bande-et-miroir.js
 @@include js/34-choix-oeuf.js
 @@include js/28-enfants.js
@@ -118,6 +119,8 @@ const MM_GROW=/^devoirs\.(@[^.]+\.)?(lvl|seen)\./;
 @@vente // Version vendue (BIZ-03) : pas de dépôt GitHub. sync.js ne sert qu'à sa fusion (appSyncMerge), comptes.js fait le reste.
 @@vente const APP_SYNC={app:"devoirs",prefixes:["devoirs."],content:"devoirs-content",grow:MM_GROW,testOnly:true};
 @@compte const MM_COMPTES={url:'',cle:''};
+// BIZ-55: the free version (46-version-gratuite.js). Off in every build until a purchase exists; tools/build.mjs --vente --gratuit
+const MM_GRATUIT=false;
 @@appareil // Version des familles (TEC-54) : un code court, le contenu chiffré de familles.json, la progression sur l'appareil.
 @@appareil const MM_FAMILLES={h:''};
 trackBoot(); // the usage journal can now write (APP_RELEASE exists)

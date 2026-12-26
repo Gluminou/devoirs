@@ -2194,6 +2194,7 @@ const TRACK={
  exercice_reveil:['c','l','ok','q','r'], // TEC-56: an exercise done to wake a sleeping monster, r 1 when it counted (7 out of 10)
  correction:['c','sec','re'],        // TEC-56: she left a correction after sec seconds, having heard it again re times
  premiere_fin:['r'],                 // PAR-35: end of the first adventure, r encore|bientot
+ gratuit_fin:['c'],                  // BIZ-55: free version, the day's challenges are done, c = the subject she opened
  tuto:['e','r'],                     // PAR-25: tutorial fight, e debut|tap|pad|ear|end|fini, r 1|0
  depart_baisse:['c','l','n'],        // CON-147: lost with nothing won since the trial fight, she starts lower (n = new level)
  combat_doux:['n'],                  // PAR-31: one of the first 3 Tests of a new profile, shorter (n = 1, 2 or 3)
@@ -2617,6 +2618,8 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  if(PARENT_PAGES.includes(a)&&!pgateOk()){pgateAsk(route,()=>go('#'));return}
  // the session timer (PAR-05): time is up, the next screen she opens is the pause screen (not the parents' pages)
  if(!PARENT_PAGES.includes(a)&&seanceUp()){companion('');seanceScreen();return}
+ // BIZ-55: the free version, once the day's challenges are done (off everywhere today: 47-version-gratuite.js)
+ if(CATS[a]&&freeDayOver()){companion('');freeBye(a);return}
  // her character in the corner wears the equipment of the category on screen
  companion(CATS[a]?a:'');
  if(a==='flash')b?flashDeck(b):flashMenu();
@@ -9012,6 +9015,21 @@ function victoryEnd(o){const {rw,rCat,next}=o,more=next!=null;
  fitBoxes(view());vicFit();mascot('party');endParty();if(o.wire)o.wire();
  if(o.guided&&more)setTimeout(()=>{if(view().querySelector('.vicend'))gSpeak(G_SAY.fight)},900);
  if($('again'))$('again').onclick=()=>{hush();o.again()};$('done').onclick=()=>{hush();o.done()};if(o.after)setTimeout(o.after,o.rw?400:900)}
+/* ---------- BIZ-55: the free version, prepared SWITCHED OFF (Glums 26/12, his choice on the card) ---------- */
+/* Glums' idea of 26/12: the free version is the day's challenges (31-mission.js), then the « À bientôt » screen closes
+   the day; the subjects open again the next day. No offer and no price are ever shown to the child: that will live in
+   the Espace parents only. MM_GRATUIT (src/index.html) is false in every build today, because no build can be bought yet
+   (BIZ-16 decides between a one-time purchase and a subscription): nothing changes for Chloé nor for the testers.
+   tools/build.mjs --vente --gratuit turns it on. A family that bought (devoirs.achat, written by the future purchase) is
+   never limited. Function declarations only: route() may call them before this file runs. */
+function freeOn(){return typeof MM_GRATUIT!=='undefined'&&MM_GRATUIT===true&&store.get('devoirs.achat',false)!==true}
+// all the challenges of today are done (her stamp is counted at the last one, missionMark)
+function freeDayOver(){if(!freeOn())return false;const m=missionToday();return !!m&&m.list.length>0&&m.done.length>=m.list.length}
+function freeSay(){return firstEndSay()[1]} // « À bientôt ! Tes monstres t'attendent… »: already translated and in his voice
+// instead of a subject: Gribouille says goodbye until tomorrow, one button back home
+function freeBye(cat){track('gratuit_fin',{c:cat||''});header('','#');const say=freeSay();
+ view().innerHTML=`<div class="party freebye"><div class="fsg bye">${guideHTML(say,'wave')}</div><div class="row"><button class="btn main big" id="freehome">${tt('Terminer')}</button></div></div>`;
+ guideWire(view());setTimeout(()=>{if(view().querySelector('.freebye'))gSpeak(say)},G_IN);$('freehome').onclick=()=>go('#')}
 /* After a mistake in maths, a picture that shows instead of telling (CON-69: no number line under the calculations;
    these only come with the correction). CON-118/119: on a strip of numbers a counter takes one step forward (the
    number just after) or back (just before). CON-122: the number takes its place on the strip between its two tens,
@@ -9304,6 +9322,8 @@ const MM_ESSAI=(()=>{try{const L=localStorage;if(L.getItem('mm.essai')==='1')ret
 const MM_GROW=/^devoirs\.(@[^.]+\.)?(lvl|seen)\./;
 const APP_SYNC=MM_ESSAI?{app:"devoirs",repo:"Gluminou/devoirs-essai",prefixes:["devoirs."],content:"devoirs-content",grow:MM_GROW}:{app:"devoirs",prefixes:["devoirs."],content:"devoirs-content",grow:MM_GROW};
 if(MM_ESSAI){const b=document.createElement('div');b.className='essai-tag';b.textContent='Espace de test';document.body.appendChild(b)}
+// BIZ-55: the free version (46-version-gratuite.js). Off in every build until a purchase exists; tools/build.mjs --vente --gratuit
+const MM_GRATUIT=false;
 trackBoot(); // the usage journal can now write (APP_RELEASE exists)
 // Stars won on another device: update the count, and the list on screen.
 window.addEventListener('storage',e=>{

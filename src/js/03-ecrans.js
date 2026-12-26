@@ -70,6 +70,8 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  if(PARENT_PAGES.includes(a)&&!pgateOk()){pgateAsk(route,()=>go('#'));return}
  // the session timer (PAR-05): time is up, the next screen she opens is the pause screen (not the parents' pages)
  if(!PARENT_PAGES.includes(a)&&seanceUp()){companion('');seanceScreen();return}
+ // BIZ-55: the free version, once the day's challenges are done (off everywhere today: 47-version-gratuite.js)
+ if(CATS[a]&&freeDayOver()){companion('');freeBye(a);return}
  // her character in the corner wears the equipment of the category on screen
  companion(CATS[a]?a:'');
  if(a==='flash')b?flashDeck(b):flashMenu();
