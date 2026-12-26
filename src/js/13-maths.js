@@ -664,14 +664,17 @@ const recycledSpecs=(filter,n)=>missDue(MMISS,filter,n).map(x=>Object.assign({},
 /* The maths Test: 15 questions, up to 4 missed in earlier tests (from the next day), then one question per theme,
    drawn with more weight where she gets the most wrong (and where there are few answers yet). A new list each time. */
 const TEST_N=15;
-function buildTest(L){const ex=exList().filter(e=>firstLevel(e.type)<=L);if(!ex.length)return[];
+function buildTest(L,mon=L){const ex=exList().filter(e=>firstLevel(e.type)<=L);if(!ex.length)return[];
  const sp=recycledSpecs(x=>ex.some(e=>e.type===x.spec.t),4).map(x=>Object.assign(x,{m:Math.min(x.m,maxAt(x.t,L))},x.lo>=Math.min(x.m,maxAt(x.t,L))?{lo:0}:{}));
  const w=e=>{const s=statOf(mKey(e.type)),r=rate(s.last);return s.t<5?2.5:1+4*(1-r)};
  const capped=new Set(ex.filter(e=>mastered(e.type,L)).map(e=>e.type)),used=new Set(sp.map(x=>x.t));
+ const nw=newLv('maths',mon),wn=e=>nw.includes(firstLevel(e.type))?1.5:1;
+ // the grand boss: one question a theme, the themes taken all along the year, more often those she gets wrong
+ if(!nw.length)yearPicks(ex.filter(e=>!used.has(e.type)),TEST_N-sp.length,e=>firstLevel(e.type),a=>{let x=Math.random()*a.reduce((t,e)=>t+w(e),0);return a.find(e=>(x-=w(e))<=0)||a[a.length-1]}).forEach(e=>{sp.push(spec(e));used.add(e.type)});
  {const r=recallDue(ex,L);if(r&&!used.has(r.type)&&sp.length<TEST_N){sp.push(Object.assign(spec(r),{rappel:1}));used.add(r.type)}}
  const fresh=()=>ex.filter(e=>!(capped.has(e.type)&&used.has(e.type)));let pool=fresh(),guard=0;
- while(sp.length<TEST_N&&guard++<200){if(!pool.length)pool=fresh();if(!pool.length)break;const tot=pool.reduce((a,e)=>a+w(e)*(firstLevel(e.type)===L?1.5:1),0);let x=Math.random()*tot,j=0;
-  for(;j<pool.length-1;j++){x-=w(pool[j])*(firstLevel(pool[j].type)===L?1.5:1);if(x<=0)break}if(capped.has(pool[j].type)&&used.has(pool[j].type)){pool.splice(j,1);continue}sp.push(spec(pool[j]));used.add(pool[j].type);pool.splice(j,1)}
+ while(sp.length<TEST_N&&guard++<200){if(!pool.length)pool=fresh();if(!pool.length)break;const tot=pool.reduce((a,e)=>a+w(e)*wn(e),0);let x=Math.random()*tot,j=0;
+  for(;j<pool.length-1;j++){x-=w(pool[j])*wn(pool[j]);if(x<=0)break}if(capped.has(pool[j].type)&&used.has(pool[j].type)){pool.splice(j,1);continue}sp.push(spec(pool[j]));used.add(pool[j].type);pool.splice(j,1)}
  const more=()=>{const e=pick(ex.filter(x=>!(capped.has(x.type)&&used.has(x.type))));return e?make(spec(e)):null};
  return shuffle(uniqFill(shuffle(sp).map(make),TEST_N,more))}
 const dailyKey=d=>'devoirs.daily.'+d;
@@ -680,14 +683,14 @@ const dailyKey=d=>'devoirs.daily.'+d;
 function mStep(t){const st=MSTEPS[t]||[[0,10]],L=cL('maths',level('maths'));let fromTests=0;st.forEach(([l],j)=>{if(l<=L)fromTests=j});return exStep('maths',t,fromTests,exLast('maths',t))}
 const mStepMax=(t,j)=>(MSTEPS[t]||[[0,10]])[j][1];
 // 4.42 (Glums): only the themes her Tests have opened; the ones opened by the last victory say « Nouveau ! ».
-function mathsThemes(){const L=cL('maths',level('maths'));return exercisePage('maths',exList().filter(e=>firstLevel(e.type)<=L).map(e=>{const j=mStep(e.type),n=exLast('maths',e.type)+1;return{id:e.id,icon:MICON[e.type]||'➕',title:e.title,j,n,m:exMastered('maths',e.type,n-1),v:exOwn('maths',e.type),nw:L>0&&firstLevel(e.type)===L}}),'#maths/exercice/')}
+function mathsThemes(){const L=cL('maths',level('maths')),nw=newLv('maths',level('maths'));return exercisePage('maths',exList().filter(e=>firstLevel(e.type)<=L).map(e=>{const j=mStep(e.type),n=exLast('maths',e.type)+1;return{id:e.id,icon:MICON[e.type]||'➕',title:e.title,j,n,m:exMastered('maths',e.type,n-1),v:exOwn('maths',e.type),nw:L>0&&nw.includes(firstLevel(e.type))}}),'#maths/exercice/')}
 function mathsThemesOld(){header('Maths : exercice','#maths');const ex=exList();
  view().innerHTML=`<p class="sect">Choisis un thème</p><div class="list">${ex.map(e=>{const j=mStep(e.type),n=(MSTEPS[e.type]||[1]).length,lt=lvlText(e.type,mStepMax(e.type,j));
    return `<button class="item ex" data-id="${esc(e.id)}" title="${esc(lt||'')}"><span class="ic">${MICON[e.type]||'➕'}</span><span class="tx"><b>${esc(e.title)}</b><small>${n>1?`Niveau ${j+1} sur ${n}`:'Niveau unique'}</small></span></button>`}).join('')}</div>
   <p class="note">Avec 8 bonnes réponses sur 10, l'exercice passe au niveau suivant. Les exercices ne comptent pas dans le suivi.</p>`;
  view().querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>go('#maths/exercice/'+encodeURIComponent(b.dataset.id)))}
-function mathsTestIntro(){header(tt('Maths : combat'),'#maths');const L=level('maths'),C=cL('maths',L),open=C<L?[]:exList().filter(e=>firstLevel(e.type)===L);
- testIntro('maths','',L,()=>runMaths({id:'test',title:'Test'},buildTest(C),true),open.length&&L>0?`<p class="heard">${tt('Nouveau dans ce niveau : {l}',{l:open.map(e=>esc(e.title)).join(UIL==='zh'?'、':', ')})}</p>`:'',
+function mathsTestIntro(){header(tt('Maths : combat'),'#maths');const L=level('maths'),C=cL('maths',L),nw=newLv('maths',L),open=C<L?[]:exList().filter(e=>nw.includes(firstLevel(e.type)));
+ testIntro('maths','',L,()=>runMaths({id:'test',title:'Test'},buildTest(C,L),true),open.length&&L>0?`<p class="heard">${tt('Nouveau dans ce niveau : {l}',{l:open.map(e=>esc(e.title)).join(UIL==='zh'?'、':', ')})}</p>`:'',
   r=>{const qs=runQs(r,make);if(!qs){runClear('maths');return mathsTestIntro()}runMaths({id:'test',title:'Test'},qs,true,r)})}
 function maths(b,c){
  if(b==='test'||b==='jour')return mathsTestIntro();

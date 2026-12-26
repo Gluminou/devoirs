@@ -261,13 +261,15 @@ const gspec=(k,id,upTo)=>({k,f:pick(formsOf(k)),id,s:Math.floor(Math.random()*1e
 const bonusInTest=L=>L>CLASS_RANGES.geo[0][2];
 // The geography Test at level L mixes every theme opened so far (level 0 has only the continents):
 // about a third of the questions on what the current level brings, the rest shared out evenly between the themes.
-function buildGeoTest(L){const lv=geoLevels();if(!lv.length)return[];const cur=Math.min(L,lv.length-1),open=lv.slice(0,cur+1),bon=bonusInTest(L)?geoAll().filter(l=>l.bonus&&l.at<=L):[];
+function buildGeoTest(L,mon=L){const lv=geoLevels();if(!lv.length)return[];const cur=Math.min(L,lv.length-1),open=lv.slice(0,cur+1),bon=bonusInTest(L)?geoAll().filter(l=>l.bonus&&l.at<=L):[];
  const kinds=[...new Set(open.map(l=>l.kind))],bkinds=[...new Set(bon.map(l=>l.kind))],pool=k=>[...new Set(open.concat(bon).filter(l=>l.kind===k).flatMap(l=>l.items))];
  const known=new Set(open.concat(bon).flatMap(l=>l.items.map(i=>l.kind+':'+i)));
  const sp=missDue(GMISS,x=>known.has(x.spec.k+':'+x.spec.id),4).map(x=>Object.assign({},x.spec,{r:x.id}));
- const fresh=cur>0&&L<lv.length?lv[cur]:null,nFresh=fresh?Math.round((TEST_N-sp.length)/3):0;let last='';
+ const nw=newLv('geo',mon).filter(l=>l>0&&l<lv.length&&l<=cur).map(l=>lv[l]),nFresh=nw.length?Math.round((TEST_N-sp.length)/3):0;let last='';
  const one=(k,items)=>{let id,g=0;do{id=pick(items)}while(id===last&&items.length>1&&g++<10);last=id;return gspec(k,id,cur)};
- for(let j=0;j<nFresh;j++)sp.push(one(fresh.kind,fresh.items));
+ for(let j=0;j<nFresh;j++){const f=nw[j%nw.length];sp.push(one(f.kind,f.items))}
+ if(bossClass('geo',undefined,mon)){const all=[];open.forEach((l,at)=>l.items.forEach(id=>{if(!all.some(x=>x.k===l.kind&&x.id===id))all.push({k:l.kind,id,at})}));
+  yearPicks(all,TEST_N-sp.length-(bkinds.length?Math.round(TEST_N/5):0),x=>x.at).forEach(x=>sp.push(gspec(x.k,x.id,cur)))}
  // the bonus (flags, countries, capitals; from the CE1): 1 question in 5, shared out between its themes
  let bs=shuffle(bkinds.slice());for(let j=0;bs.length&&j<Math.round(TEST_N/5);j++){const k=bs[j%bs.length];sp.push(one(k,pool(k)))}
  let ks=shuffle(kinds.slice()),i=0;while(sp.length<TEST_N){if(i>=ks.length){ks=shuffle(kinds.slice());i=0}const k=ks[i++];sp.push(one(k,pool(k)))}
@@ -280,7 +282,7 @@ const gStepPool=(k,j)=>[...new Set(geoAll().filter(l=>l.kind===k).slice(0,j+1).f
 // Places of one kind she can practise: the levels already reached, or at least the first level of that kind.
 function geoPool(k,L){const lv=geoAll().filter(l=>l.kind===k);if(!lv.length)return[];return [...new Set(lv.filter(l=>l.at<=Math.max(L,lv[0].at)).flatMap(l=>l.items))]}
 function geo(b,c){if(catSoon('geo'))return soonPage('geo');if(!window.GEO){header(tt('Géographie'),'#');return view().innerHTML=`<p class="note">${tt("La carte n'est pas encore chargée. Recharge la page.")}</p>`}
- if(b==='test'){const L=level('geo');header(tt('Géographie : combat'),'#geo');return testIntro('geo','',L,()=>runChoice({id:'test',title:'Test'},buildGeoTest(cL('geo',L)),true,{cat:'geo'}),'',
+ if(b==='test'){const L=level('geo');header(tt('Géographie : combat'),'#geo');return testIntro('geo','',L,()=>runChoice({id:'test',title:'Test'},buildGeoTest(cL('geo',L),L),true,{cat:'geo'}),'',
   r=>{const qs=runQs(r,makeGeo);if(!qs){runClear('geo');return geo('test')}runChoice({id:'test',title:'Test'},qs,true,{cat:'geo'},r)})}
  if(b!=='exercice')return catHome('geo');if(c==='voyage')return voyage(); // CON-99
  if(!c||!GKIND[c])return geoThemes();

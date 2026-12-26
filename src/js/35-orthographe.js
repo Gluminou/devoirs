@@ -61,7 +61,7 @@ function numSpec(n,l){return{n,l,s:0}}
 function makeNum(sp){const n=sp.n,l=sp.l;if(!KEYS[l]||!Number.isFinite(n))return null;
  const th=numTheme(l),w=NumWords.say(n,l);return{type:th,kind:th,form:'num',id:'n'+n,n,lg:l,spec:{n,l},k:'n:'+l+':'+n,say:tt('Écrire {n} en lettres',{n}),a:w,cat:tt('Les nombres en lettres'),icon:'🔢',statKey:nKey(l),missKey:NMISS,missId:l+':'+n,missItem:{lang:l,n},catId:'orthographe'}}
 // a Test at level L: about 3 numbers in 15, the rest on the themes (Mandarin: numbers only for now)
-function buildOrthTest(L,lang){const words=sQs('orthographe',lang).some(q=>q.lvl<=L),qs=words?buildSciTest(L,'orthographe',lang,TEST_N-3):[];
+function buildOrthTest(L,lang,mon=L){const words=sQs('orthographe',lang).some(q=>q.lvl<=L),qs=words?buildSciTest(L,'orthographe',lang,TEST_N-3,mon):[];
  dicteeNumbers(lang,numStep(L,lang),TEST_N-qs.length).forEach(n=>qs.push(makeNum(numSpec(n,lang))));return shuffle(qs)}
 // one question of the placement fight, at level L
 function orthProbe(L,lang,k){const p=k%3===2?[]:sQs('orthographe',lang).filter(x=>+x.lvl===L&&!sciExOnly(x));if(p.length)return makeSci(sspec(pick(p).id),'orthographe');
@@ -76,7 +76,7 @@ function orthographe(b,c){const cat='orthographe',ls=catLangs(cat);
  if(b==='exercice'){if(c&&sThemes(cat).some(t=>t.id===c)){if(exOpen(cat,c))return orthExercise(c);c=orthLang(c)}return orthMenu(c&&ls.includes(c)?c:'')}
  catHome(cat)}
 function orthTest(lang){const cat='orthographe',ls=catLangs(cat),L=level(cat,lang);store.set('devoirs-local.orthlang',lang);header(QCM[cat].title(),ls.length<2?'#'+cat:'#'+cat+'/test');
- return testIntro(cat,lang,L,()=>runChoice({id:'test',title:'Test'},buildOrthTest(cL(cat,L,lang),lang),true,{cat,lang}),`<p class="heard">${langRow(cat,lang)}</p>${isHan(lang)?voiceWarning(lang):''}${lgBonusLine()}`,
+ return testIntro(cat,lang,L,()=>runChoice({id:'test',title:'Test'},buildOrthTest(cL(cat,L,lang),lang,L),true,{cat,lang}),`<p class="heard">${langRow(cat,lang)}</p>${isHan(lang)?voiceWarning(lang):''}${lgBonusLine()}`,
   r=>{const qs=runQs(r,sp=>makeSci(sp,cat));if(!qs){runClear(cat,lang);return orthTest(lang)}runChoice({id:'test',title:'Test'},qs,true,{cat,lang},r)})}
 // the exercises of one language, a chip per language on top (like the Lecture)
 function orthMenu(want){const cat='orthographe',ls=catLangs(cat),K='devoirs-local.orthlang';let lang=want||store.get(K,ls[0]);if(!ls.includes(lang))lang=ls[0];store.set(K,lang);

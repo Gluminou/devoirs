@@ -3,9 +3,9 @@
    what its level brings new (its Test asks more of it): the maths exercises that open there, the Lecture sound of the
    level, the geography theme (and its new places), the themes that start there, else one question of that level with
    its answer. Since SON-28 Gribouille says a sentence without the name nor the thing learned (they are written). */
-function learnedAt(cat,lang,L){try{
+function learnedAt(cat,lang,L){try{if(bossClass(cat,lang,L))return ''; // JEU-154: a grand boss teaches nothing new
  const join=a=>[...new Set(a.filter(Boolean))].slice(0,2).join(UIL==='zh'?'、':UIL==='en'?' and ':' et ');
- if(cat==='maths')return join(exList().filter(e=>firstLevel(e.type)===L).map(e=>e.title));
+ if(cat==='maths')return join(exList().filter(e=>newLv('maths',L).includes(firstLevel(e.type))).map(e=>e.title));
  if(cat==='lecture'){const n=window.LECT&&LECT.stepName?LECT.stepName(lang,L):'';return n&&lang==='fr-FR'&&UIL==='fr'&&!/^(les|la|le|l’|l'|des|un|une)\s/i.test(n)?'les sons '+n:n}
  if(cat==='geo'){const lv=geoLevels(),l=lv[L];if(!l||!GKIND[l.kind])return '';const before=new Set(lv.slice(0,L).filter(x=>x.kind===l.kind).flatMap(x=>x.items));
   if(!before.size)return GKIND[l.kind][0];const fresh=l.items.filter(i=>!before.has(i)).map(i=>gname(i).n).filter(n=>n&&!/[-_]/.test(n));
@@ -15,7 +15,7 @@ function learnedAt(cat,lang,L){try{
 }catch(e){}return ''}
 // when the level brings no new theme (science, history...: every theme goes on at every level), one thing really asked
 // at that level, with its answer: « Le petit de la vache s'appelle le veau. » Always the same one for the same monster.
-function learnedFact(cat,lang,L){try{if(!QCM_CATS.includes(cat))return '';
+function learnedFact(cat,lang,L){try{if(!QCM_CATS.includes(cat)||bossClass(cat,lang,L))return '';
  const qs=sQs(cat,lang).filter(q=>q.lvl===L&&Array.isArray(q.ch)&&q.ch[q.a]&&String(q.ch[q.a][0]||'').trim()&&!/[<{]/.test(q.q||''));if(!qs.length)return '';
  const q=qs[(L*7+3)%qs.length],tx=x=>UIL==='fr'?x:tc(x),a=tx(String(q.ch[q.a][0]).trim()),t=tx(String(q.q).trim());
  if(/(…|\.\.\.)$/.test(t))return t.replace(/\s*(…|\.\.\.)$/,'')+' '+a+(UIL==='zh'?'。':'.');

@@ -40,18 +40,21 @@ function makeSci(sp,cat='science'){if(sp&&sp.n!=null&&sp.l)return makeNum(sp);co
 const sspec=id=>({id,s:Math.floor(Math.random()*1e9)});
 // The science Test at level L: about a third on the questions of level L, the rest from all levels opened, themes shared out.
 // CON-105: a question that first asks what changed (chg) is for exercises only
-function buildSciTest(L,cat='science',lang,N=TEST_N){const open=sQs(cat,lang).filter(q=>q.lvl<=L&&!sciExOnly(q));if(!open.length)return[];const ths=[...new Set(open.map(q=>q.th))];
+function buildSciTest(L,cat='science',lang,N=TEST_N,mon=L){const open=sQs(cat,lang).filter(q=>q.lvl<=L&&!sciExOnly(q));if(!open.length)return[];const ths=[...new Set(open.map(q=>q.th))];
  const sp=missDue(QCM[cat].miss,x=>open.some(q=>q.id===x.spec.id),4).map(x=>Object.assign({},x.spec,{r:x.id}));
- const fresh=open.filter(q=>q.lvl===L),nFresh=L>0&&fresh.length?Math.round((N-sp.length)/3):0,used=new Set(sp.map(x=>x.id));
+ const nw=newLv(cat,mon,lang),boss=!nw.length,fresh=open.filter(q=>nw.includes(q.lvl)),nFresh=L>0&&fresh.length?Math.round((N-sp.length)/3):0,used=new Set(sp.map(x=>x.id));
  const take=pool=>{let p=pool.filter(q=>!used.has(q.id));if(!p.length)p=open.filter(q=>!used.has(q.id));if(!p.length)return null;const q=pick(p);used.add(q.id);return sspec(q.id)};
  for(let j=0;j<nFresh;j++){const x=take(fresh);if(x)sp.push(x)}
+ // the grand boss: one question every so many levels, from the first monster to the last, on another theme each time
+ if(boss){const seen={},lv=[...new Set(open.map(q=>q.lvl))].sort((a,b)=>a-b),n=N-sp.length;for(let j=0;j<n;j++){const l=lv[Math.round(j*(lv.length-1)/Math.max(1,n-1))],p=open.filter(q=>q.lvl===l&&!used.has(q.id)),
+  lo=Math.min(...p.map(q=>seen[q.th]||0)),x=take(p.filter(q=>(seen[q.th]||0)===lo));if(!x)break;const th=open.find(q=>q.id===x.id).th;seen[th]=(seen[th]||0)+1;sp.push(x)}}
  let ks=shuffle(ths.slice()),i=0,g=0;while(sp.length<N&&g++<200){if(i>=ks.length){ks=shuffle(ths.slice());i=0}const t=ks[i++],x=take(open.filter(q=>q.th===t));if(!x)break;sp.push(x)}
  return shuffle(uniqFill(sp.map(x=>{const q=makeSci(x,cat);if(q&&x.r)q.recycled=x.r;return q}),N,()=>null,0))}
 function science(b,c){return qcmSubject('science',b,c)}
 function histoire(b,c){return qcmSubject('histoire',b,c)}
 function grammaire(b,c){return qcmSubject('grammaire',b,c)}
 function qcmSubject(cat,b,c){
- if(b==='test'){const L=level(cat);header(QCM[cat].title(),'#'+cat);return testIntro(cat,'',L,()=>runChoice({id:'test',title:'Test'},buildSciTest(cL(cat,L),cat),true,{cat}),'',
+ if(b==='test'){const L=level(cat);header(QCM[cat].title(),'#'+cat);return testIntro(cat,'',L,()=>runChoice({id:'test',title:'Test'},buildSciTest(cL(cat,L),cat,undefined,TEST_N,L),true,{cat}),'',
   r=>{const qs=runQs(r,sp=>makeSci(sp,cat));if(!qs){runClear(cat);return qcmSubject(cat,'test')}runChoice({id:'test',title:'Test'},qs,true,{cat},r)})}
  if(b==='exercice'){const T=sThemes(cat).find(t=>t.id===c);
   if(!T||!exOpen(cat,T.id))return exercisePage(cat,exItems(cat),'#'+cat+'/exercice/');

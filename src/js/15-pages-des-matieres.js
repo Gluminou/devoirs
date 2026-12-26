@@ -29,8 +29,9 @@ function monstersStrip(cat,opt){opt=opt||{};const lang=opt.lang;
  const v=level(cat,lang),top=stopTop(cat,lang),n=Math.max(isFinite(top)?Math.min(monTotal(cat),top+1):monTotal(cat),v,gotTop(cat,lang));setTimeout(stripsToNext,0);
  return `<div class="mstrip${opt.small?' small':''}">${Array.from({length:n},(_,L)=>monCell(L,cat,lang,opt.go)).join('')}</div>`}
 // a monster still to beat: its shadow with a padlock, open for the next one (a tap goes to the fight when go is set)
-const monsterBox=(L,v,cat,lang,go)=>L===v&&go?`<button class="ms next" data-go="#${cat}/test${lang?'/'+lang:''}" aria-label="${tt('Combattre ce monstre')}"><span class="shadow">${monsterSVG(L,cat,lang)}${lockBadge(1)}</span><small>???</small></button>`
-  :`<div class="ms${L===v?' next':''}"><span class="shadow">${monsterSVG(L,cat,lang)}${lockBadge(L===v)}</span><small>???</small></div>`;
+// JEU-154: the last one of her class is the grand boss: a darker shadow under a golden crown, always in sight at the end of the strip
+const monsterBox=(L,v,cat,lang,go)=>{const boss=bossClass(cat,lang,L)&&bossRoom(cat,L),c=(L===v?' next':'')+(boss?' bossbox':''),s=`<span class="shadow">${monsterSVG(L,cat,lang)}${boss?'<img class="bcr" src="art/boss/couronne.webp" alt="">':''}${lockBadge(L===v)}</span><small>???</small>`;
+ return L===v&&go?`<button class="ms${c}" data-go="#${cat}/test${lang?'/'+lang:''}" aria-label="${tt('Combattre ce monstre')}">${s}</button>`:`<div class="ms${c}">${s}</div>`};
 // JEU-30 (Glums 22/12): Exercice and Test right under the character, the monsters below them
 // the drawing of a big button: always the same one, whatever the theme (a pencil = exercise, a sword = fight, a star = défi)
 const subPic=k=>`<span class="spic"><img src="art/bord/lw/${k}.webp" alt=""></span>`;

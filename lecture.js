@@ -1952,7 +1952,10 @@ function makeQ(pk,sp){const W=p=>pk.words.find(x=>x.p===p);
   return finishQ({id:sp.x,s:pk.sent(a,rel,b),src:sp.s,srcs:sp.o,opts:opts.map(o=>({h:pic(...o),ok:o[0]===a&&o[1]===rel&&o[2]===b}))})}
  const t=pk.sentences().find(x=>x.p===sp.t);if(!t||sp.o.length!==t.w.length)return null;return finishQ({id:'ordre',t,w:t.w,o:sp.o.map(i=>({x:t.w[i],i}))})}
 const N_TEST=15;
-function testQs(pk,k,n){const lists=exOf(pk).filter(e=>testFirst(pk,e.id)<=k).map(e=>build(pk,e.id,k).map(q=>finishQ(Object.assign(q,{id:e.id}))));
+// JEU-154: the grand boss (year) takes each exercise at several steps, from the first one to the last: the whole year again
+function testQs(pk,k,n,year){const one=(e,s)=>build(pk,e.id,s).map(q=>finishQ(Object.assign(q,{id:e.id}))),ex=exOf(pk).filter(e=>testFirst(pk,e.id)<=k),R=Math.max(1,Math.ceil(n/Math.max(1,ex.length)));
+ const lists=ex.map((e,j)=>{const last=one(e,k);if(!year)return last;const f=testFirst(pk,e.id),N=ex.length*R;
+  return Array.from({length:R},(_,r)=>one(e,f+Math.round((k-f)*((r*ex.length+j*5)%N)/Math.max(1,N-1)))[0]).concat(last).filter(Boolean)});
  const out=[],seen=new Set();for(let r=0;out.length<n&&r<12;r++)lists.forEach(l=>{const q=l[r];if(q&&out.length<n&&!seen.has(q.k)){seen.add(q.k);out.push(q)}});
  return out}
 const levels=lang=>PACKS[lang]?PACKS[lang].steps.length:0;
@@ -1977,10 +1980,10 @@ function runMend(pk,run,qs,k){if(!run||!qs)return qs;const bad=q=>!q||(pk.no||[]
 function testBack(){return langs().length>1?'#lecture/test':firstDirect('lecture')?'#':'#lecture'}
 function testPage(lang){const pk=PACKS[lang];if(!pk)return go(testBack());P1(lang);css();
  header(firstDirect('lecture')?CATS.lecture.name:tt('Lecture : combat'),testBack());const L=level('lecture',lang),last=lastOf(pk),k=Math.min(L,last);
- const start=run=>{const qs=run?runMend(pk,run,runQs(run,sp=>makeQ(pk,sp),true),k):null;if(run&&!qs){runClear('lecture',lang);return testPage(lang)}
-  let fresh=qs?null:testQs(pk,k,L<EARLY&&typeof softN==='function'&&softN()?N_TEST*2:N_TEST);if(fresh&&typeof softCut==='function'){fresh=softCut(fresh);if(battle&&battle.soft)battleFit(fresh.length)} // PAR-31: first 3 Tests shorter
+ const year=!!bossClass('lecture',lang,L),start=run=>{const qs=run?runMend(pk,run,runQs(run,sp=>makeQ(pk,sp),true),k):null;if(run&&!qs){runClear('lecture',lang);return testPage(lang)}
+  let fresh=qs?null:testQs(pk,k,L<EARLY&&typeof softN==='function'&&softN()?N_TEST*2:N_TEST,year);if(fresh&&typeof softCut==='function'){fresh=softCut(fresh);if(battle&&battle.soft)battleFit(fresh.length)} // PAR-31: first 3 Tests shorter
   play(pk,qs||fresh,k,{test:1,run:qs?run:null})};
- testIntro('lecture',lang,L,()=>start(null),`<p class="heard">${langName(lang)} · ${esc(L>last?tt('révision de tous les sons'):stepName(pk,k))}</p>`,r=>start(r))}
+ testIntro('lecture',lang,L,()=>start(null),`<p class="heard">${langName(lang)} · ${esc(L>last||year?tt('révision de tous les sons'):stepName(pk,k))}</p>`,r=>start(r))}
 function testList(){const L=langs();if(L.length<2)return testPage(L[0]);header(tt('Lecture : combat'),'#lecture');
  view().innerHTML=`<p class="sect">${tt('Choisis ta langue de combat')}</p><div class="list">${L.map(l=>{const n=level('lecture',l);
   return `<button class="item ex fight" data-go="#lecture/test/${l}"><span class="mini">${monsterSVG(n,'lecture',l)}</span><span class="tx"><b>${langName(l)}</b><small>${tt('Niveau {L} : {name}',{L:n,name:esc(monsterName(n,'lecture',l))})}${runGet('lecture',l)?' · ⚔️ '+tt('combat à finir'):cdOf('lecture',l)?' · 😴 '+tt('fait la sieste'):''}</small></span></button>`}).join('')}</div>`;

@@ -137,6 +137,10 @@ jobs:
       - name: L'orthographe s'ouvre avec la lecture
         run: node tools/check-orthographe.mjs
 
+      # JEU-154 (Glums, 26 décembre 2026) : le gros boss de la classe révise toute l'année, sans rien de nouveau, et réagit.
+      - name: Les gros boss de fin de classe
+        run: node tools/check-boss.mjs
+
       # TEC-33 (Glums, 23 décembre 2026) : les premiers jours d'un nouvel enfant, rejoués, donnent les mêmes chiffres sur
       # tous les écrans (bestiaire, matières, Espace parents, suivi).
       - name: Tous les écrans donnent les mêmes chiffres

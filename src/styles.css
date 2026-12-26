@@ -2122,8 +2122,9 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
 .intro.bossin .duel.room .monster.boss{animation:boss-in .9s cubic-bezier(.3,1.5,.5,1) both}
 .bossar .atop{align-items:flex-start;width:max-content;max-width:54%;gap:2px}.bossar .atop .fname,.bossar .atop .hp{background:color-mix(in srgb,var(--bg) 86%,transparent);border-radius:12px;padding:2px 8px;box-sizing:border-box}
 .bossar .atop .hp{width:auto;height:auto}
+.bossar .atop{height:calc(29.5px + clamp(14px,3.2vw,20px))}.bossar .atop .fname{white-space:nowrap}.bossar .atop>*{flex:none;position:relative;z-index:1} /* the height it has against any monster: a second row of boxes goes over the scene */
 @media (max-width:600px) and (max-height:760px){body.battle .arena.bossar .atop{margin-left:52px;max-width:50%}body.battle .arena.bossar .atop .fname{font-size:15px}body.battle .bossar{--bs:1.18}}
-@media (orientation:landscape) and (min-width:900px) and (max-height:900px){body.battle .arena.bossar:not(.tutoarena) .atop{width:auto;max-width:none;align-items:center;padding-right:60px}body.battle .arena.bossar:not(.tutoarena) .atop .hp{width:226px;justify-content:center}body.battle .arena.bossar:not(.tutoarena) .afield{width:min(660px,100%)}.bossar{--bs:1}}
+@media (orientation:landscape) and (min-width:900px) and (max-height:900px){body.battle .arena.bossar:not(.tutoarena) .atop{width:auto;height:auto;max-width:none;align-items:center;padding-right:60px}body.battle .arena.bossar:not(.tutoarena) .atop .hp{width:226px;justify-content:center}body.battle .arena.bossar:not(.tutoarena) .afield{width:min(660px,100%)}.bossar{--bs:1}}
 .bossar .afield{justify-content:space-between;padding-inline:clamp(4px,6vw,60px)}
 .bcrown{transform-box:fill-box;transform-origin:50% 90%}
 .monster.bare .bcrown{visibility:hidden}
@@ -2135,3 +2136,6 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
 .monster.ko .bstars{display:none}
 .bstars g{animation:bstar 1.2s ease-in-out calc(var(--i)*.18s) infinite;transform-box:fill-box;transform-origin:center}@keyframes bstar{50%{transform:translateY(-5px) scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.monster.dizzy .mb,.bstars g{animation:none}.monster.bare.fly .bcrown{visibility:hidden}}
+/* its shadow at the end of the monsters: it keeps to the right edge of the strip while the others slide under it */
+.ms.bossbox{background:color-mix(in srgb,#FFC93C 20%,var(--paper))!important}.mstrip .ms.bossbox{position:sticky;right:-2px;z-index:2;box-shadow:-10px 0 12px 2px var(--bg)}
+.ms.bossbox .shadow svg.mon{opacity:.5}.ms.bossbox .bcrown{display:none}.ms.bossbox .bcr{position:absolute;left:29%;top:-9%;width:42%;height:auto}.ms.bossbox .shadow .lk{margin-top:-6px}
