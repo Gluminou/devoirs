@@ -33,15 +33,15 @@ function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
  const draw=()=>{if(unwire)unwire();unwire=null;typed='';locked=false;const q=qs[i];battle.tutoq=q; // PAR-46: what the hand shows
   const kp=q.choices?null:keypad(d=>{if(locked||typed.length>=3)return;typed+=d;$('ans').textContent=typed},()=>{if(locked)return;typed=typed.slice(0,-1);$('ans').textContent=typed||' '},()=>answer(noZero(typed)));
   view().innerHTML=`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':j<i?' ok':''}"></span>`).join('')}</div>
-   <div class="tutip">${guideHTML(q.tip,'point')}</div>
+   <div class="tutip"><div class="gq"><span>${esc(q.tip)}</span> <button class="btn" id="tuask" aria-label="${tt('Réécouter')}">🔊</button></div></div>
    ${q.q?`<div class="q" id="qq">${esc(q.q)}</div>`:''}${q.say?`<div class="row"><button class="btn big tuear" id="qsay">🔊 ${tt('Écouter')}</button></div>`:''}
    ${q.choices?`<div class="choices">${q.choices.map(c=>`<button data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:'<div class="answer" id="ans">&nbsp;</div>'}
    <div class="fb" id="fb"></div>${kp?kp.html:''}`;
-  guideWire(view());
+  $('tuask').onclick=()=>speak(q.tip,UI_VOICE,.9);
   if(kp)unwire=kp.wire(view());else view().querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>answer(b.dataset.c));
   if(q.say){$('qsay').onclick=()=>{$('qsay').classList.remove('fpulse1');speak(q.say,UI_VOICE,.8)};$('qsay').classList.add('fpulse1')}
   else if(q.g==='pad'){const k=view().querySelector('.pad');if(k)k.classList.add('fpulse1')}
-  setTimeout(()=>gSpeak(q.tip),G_IN)};
+  setTimeout(()=>speak(q.tip,UI_VOICE,.9),G_IN)}; // SON-31: the narrator asks and corrects, Gribouille opens and closes the fight
  const answer=v=>{if(locked)return;if(v===''||v==null)return;locked=true;hush();const q=qs[i],right=String(v)===String(q.a);
   beep(right);track('tuto',{e:q.g,r:right});
   if(q.choices)view().querySelectorAll('[data-c]').forEach(b=>{if(b.dataset.c===String(v))b.classList.add(right?'ok':'no');if(!right&&b.dataset.c===String(q.a))b.classList.add('ok')});
@@ -49,7 +49,7 @@ function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
   battleHit(); // the tutorial monster takes the blow either way: she cannot lose it
   const say=right?tt('Bravo !'):tt('Presque ! La bonne réponse est {a}.',{a:q.a});
   $('fb').innerHTML=`<div class="say ${right?'ok':'no'}">${esc(say)}</div>`;
-  setTimeout(()=>gSpeak(right?G_SAY.bravo:G_SAY.almost),250); // SON-28
+  setTimeout(()=>{const t=right?tt('Bravo !'):tt('Presque ! Regarde la bonne réponse.');if(UIL==='zh'||voxHas(t,UI_VOICE))speak(t,UI_VOICE,.9)},250);
   setTimeout(()=>{i++;if(i<qs.length)draw();else end()},right?1300:3000)};
  const end=()=>{if(unwire)unwire();store.set('devoirs.tuto',2);track('tuto',{e:'fini'});
   const t2=tutoEndSay();

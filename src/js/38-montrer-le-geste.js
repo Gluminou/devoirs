@@ -30,7 +30,7 @@ function gesteShow(p){gesteStop();const h=document.createElement('div');h.id='ge
   let r=e.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight-10){e.scrollIntoView({block:'center'});r=e.getBoundingClientRect()} // the green tick may be under the edge of an iPad
   h.style.transform=`translate(${Math.round(r.left+r.width/2-14)}px,${Math.round(r.top+Math.min(r.height*.55,r.height-6))}px)`;
   h.classList.remove('tap');setTimeout(()=>{if(n===GESTE.n)h.classList.add('tap')},520);setTimeout(step,1050)};
- h.style.transform=`translate(${Math.round(innerWidth/2)}px,${innerHeight+20}px)`;void h.offsetWidth;step();if(p.say)gSpeak(p.say)}
+ h.style.transform=`translate(${Math.round(innerWidth/2)}px,${innerHeight+20}px)`;void h.offsetWidth;step();if(p.say)speak(p.say,UI_VOICE,.9)}
 function gesteStop(){GESTE.n++;const h=$('geste');if(h)h.remove()}
 function gesteBtn(p){const d=view().querySelector('.dots');if(!d||d.querySelector('.showme'))return;const b=document.createElement('button');b.className='showme';b.innerHTML=HAND+`<span>${tt('Montre-moi')}</span>`;b.setAttribute('aria-label',tt('Montre-moi'));
  b.onclick=e=>{e.stopPropagation();const q=gestePlan()||p;gesteShow(q)};d.appendChild(b)}
