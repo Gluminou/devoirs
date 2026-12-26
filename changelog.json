@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.154.0",
+    "date": "2026-12-26",
+    "notes": [
+      "JEU-102 : scènes des grands familiers ; TEC-30 : profils d'essai ; BIZ-28 : contrôle sans publicité"
+    ]
+  },
+  {
     "version": "4.153.0",
     "date": "2026-12-26",
     "notes": [

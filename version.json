@@ -1,8 +1,8 @@
 {
-  "v": "202612260354",
-  "version": "4.153.0",
+  "v": "202612260441",
+  "version": "4.154.0",
   "date": "2026-12-26",
   "notes": [
-    "JEU-101 : trésors en pyramide resserrée ; JEU-102 : animations des petits familiers"
+    "JEU-102 : scènes des grands familiers ; TEC-30 : profils d'essai ; BIZ-28 : contrôle sans publicité"
   ]
 }
