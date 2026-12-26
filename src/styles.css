@@ -630,6 +630,12 @@ details.results:not([open]){padding-bottom:16px}
 @media (prefers-reduced-motion:reduce){.fmade *{animation:none!important}}
 .ftip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:65;width:min(calc(100vw - 20px),560px);background:var(--paper);border-radius:24px;padding:10px 40px 10px 10px;box-shadow:0 8px 30px rgba(0,0,0,.22);animation:fup .4s ease-out}
 .ftip .gimg{width:clamp(80px,20vw,110px)}.ftip .gbub{font-size:clamp(15px,3.8vw,18px)}
+/* SON-32: what a beaten monster taught, in « Mon bestiaire »: a low card, the monster in place of Gribouille */
+.ftip.lnote{display:flex;align-items:center;gap:12px;width:max-content;max-width:min(calc(100vw - 20px),560px);padding:8px 44px 8px 12px}
+.lnmon{flex:none;width:72px}.lnmon svg{display:block;width:100%;height:auto}
+.lntx{display:flex;flex-direction:column;gap:3px;min-width:0}.lntx small{font-size:14px;font-weight:700;color:var(--muted)}
+.lntx b{display:flex;align-items:center;gap:8px;font-size:clamp(17px,4.4vw,21px);line-height:1.2}.lntx b.lnfact{font-size:clamp(15px,3.8vw,18px)}
+.lntx .ic{flex:none;width:1.6em;font-size:1em;text-align:center}.lntx .ic img,.lntx .ic svg{width:1.6em;height:1.6em;vertical-align:middle}
 .ftipx{position:absolute;top:8px;right:8px;border:0;background:transparent;font-size:20px;font-weight:800;color:var(--muted);width:32px;height:32px}
 @keyframes fup{from{transform:translate(-50%,30px);opacity:0}}
 .tiles.fpulse .tile{animation:fpulse 1.2s ease-in-out 4}@keyframes fpulse{50%{transform:scale(1.04);box-shadow:0 0 0 6px rgba(255,200,60,.7)}}

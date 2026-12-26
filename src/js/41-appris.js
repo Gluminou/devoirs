@@ -1,27 +1,53 @@
 /* Backlog JEU-91 (25/12, rapport ChatGPT): in « Mon bestiaire », touching a beaten monster recalls one thing learned
-   against it: « Avec Pluchon, tu as appris : les dizaines. » It gives the collection a meaning. What a monster taught =
+   against it: « Avec Pluchon, tu as appris », then « Additions ». It gives the collection a meaning. What a monster taught =
    what its level brings new (its Test asks more of it): the maths exercises that open there, the Lecture sound of the
    level, the geography theme (and its new places), the themes that start there, else one question of that level with
-   its answer. Since SON-28 Gribouille says a sentence without the name nor the thing learned (they are written). */
+   its answer. SON-32 (Glums 26/12, « c'est beaucoup trop »): Gribouille said the same sentence at every touch. The monster
+   itself is shown instead, with the picture of what was learned, and the narrator says that alone (« Lire l'heure »),
+   different for each monster (his choice, 26/12). */
+// → [[icon, text], …], at most two
 function learnedAt(cat,lang,L){try{
- const join=a=>[...new Set(a.filter(Boolean))].slice(0,2).join(UIL==='zh'?'、':UIL==='en'?' and ':' et ');
- if(cat==='maths')return join(exList().filter(e=>firstLevel(e.type)===L).map(e=>e.title));
- if(cat==='lecture'){const n=window.LECT&&LECT.stepName?LECT.stepName(lang,L):'';return n&&lang==='fr-FR'&&UIL==='fr'&&!/^(les|la|le|l’|l'|des|un|une)\s/i.test(n)?'les sons '+n:n}
- if(cat==='geo'){const lv=geoLevels(),l=lv[L];if(!l||!GKIND[l.kind])return '';const before=new Set(lv.slice(0,L).filter(x=>x.kind===l.kind).flatMap(x=>x.items));
-  if(!before.size)return GKIND[l.kind][0];const fresh=l.items.filter(i=>!before.has(i)).map(i=>gname(i).n).filter(n=>n&&!/[-_]/.test(n));
-  return fresh.length?GKIND[l.kind][0]+(UIL==='zh'?'：':' : ')+join(fresh):GKIND[l.kind][0]}
+ const two=a=>a.filter(x=>x&&x[1]).filter((x,i,l)=>l.findIndex(y=>y[1]===x[1])===i).slice(0,2);
+ if(cat==='maths')return two(exList().filter(e=>firstLevel(e.type)===L).map(e=>[MICON[e.type]||'➕',e.title]));
+ // « les sons f et j », but « révision » alone: it is no sound
+ if(cat==='lecture'){const n=window.LECT&&LECT.stepName?LECT.stepName(lang,L):'';return two([['',n&&lang==='fr-FR'&&UIL==='fr'&&!/^(les|la|le|l’|l'|des|un|une|révision)(\s|$)/i.test(n)?'les sons '+n:n]])}
+ if(cat==='geo'){const lv=geoLevels(),l=lv[L];if(!l||!GKIND[l.kind])return [];const [name,icon]=GKIND[l.kind],before=new Set(lv.slice(0,L).filter(x=>x.kind===l.kind).flatMap(x=>x.items));
+  // the places the level adds; the drawn questions of geoq.js have no name (« main », « dessus »): their theme is enough
+  const fresh=!before.size||GBANK(l.kind)?[]:[...new Set(l.items.filter(i=>!before.has(i)).map(i=>gname(i).n).filter(n=>n&&!/[-_]/.test(n)))].slice(0,2);
+  return two([[icon,name+(fresh.length?(UIL==='zh'?'：':' : ')+fresh.join(UIL==='zh'?'、':UIL==='en'?' and ':' et '):'')]])}
  if(QCM_CATS.includes(cat)){const qs=sQs(cat,lang),first={};qs.forEach(q=>{if(!(q.th in first)||q.lvl<first[q.th])first[q.th]=q.lvl});
-  return join(sThemes(cat,lang).filter(t=>!t.num&&first[t.id]===L).map(t=>t.title))}
-}catch(e){}return ''}
+  return two(sThemes(cat,lang).filter(t=>!t.num&&first[t.id]===L).map(t=>[t.icon||'',t.title]))}
+}catch(e){}return []}
 // when the level brings no new theme (science, history...: every theme goes on at every level), one thing really asked
 // at that level, with its answer: « Le petit de la vache s'appelle le veau. » Always the same one for the same monster.
-function learnedFact(cat,lang,L){try{if(!QCM_CATS.includes(cat))return '';
- const qs=sQs(cat,lang).filter(q=>q.lvl===L&&Array.isArray(q.ch)&&q.ch[q.a]&&String(q.ch[q.a][0]||'').trim()&&!/[<{]/.test(q.q||''));if(!qs.length)return '';
- const q=qs[(L*7+3)%qs.length],tx=x=>UIL==='fr'?x:tc(x),a=tx(String(q.ch[q.a][0]).trim()),t=tx(String(q.q).trim());
- if(/(…|\.\.\.)$/.test(t))return t.replace(/\s*(…|\.\.\.)$/,'')+' '+a+(UIL==='zh'?'。':'.');
- return t+' '+a.charAt(0).toUpperCase()+a.slice(1)+(/[.!?。！？]$/.test(a)?'':UIL==='zh'?'。':'.')}catch(e){}return ''}
-function learnedText(cat,lang,L){const name=monsterName(L,cat,lang),what=learnedAt(cat,lang,L);if(what)return tt('Avec {name}, tu as appris : {what}.',{name,what});
- const fact=learnedFact(cat,lang,L);return fact?tt('{name} t’a appris ça : {fact}',{name,fact}):tt('Contre {name}, tu as revu tout ce que tu savais déjà. Bravo !',{name})}
+// Orthographe asks a lot of « Écoute et complète » : the sentence once filled is shown, or the word alone, never the
+// instruction, and in its own language. A question on the one that does not fit, or on a mute letter, teaches nothing out of its exercise.
+function learnedFact(cat,lang,L){try{if(!QCM_CATS.includes(cat))return '';const own=cat==='orthographe',tx=x=>UIL==='fr'||own?x:tc(x),end=t=>/[.!?。！？]$/.test(t)?t:t+(UIL==='zh'&&!own?'。':'.'),up=t=>t.charAt(0).toUpperCase()+t.slice(1);
+ const ok=sQs(cat,lang).filter(q=>q.lvl===L&&Array.isArray(q.ch)&&q.ch[q.a]&&String(q.ch[q.a][0]||'').trim()&&!/[<{]/.test(q.q||'')),qs=own?ok.filter(q=>!/n'est pas|is not|isn't|lettre muette|silent letter/i.test(q.q)):ok;if(!qs.length)return '';
+ const q=qs[(L*7+3)%qs.length],a=tx(String(q.ch[q.a][0]).trim()),t=tx(String(q.q).trim());
+ if(own){const gap=/…|\.\.\./;if(gap.test(t)){const body=t.replace(/^[^:…]*:\s*/,'').replace(/^«\s*|\s*»\.?$/g,'');return up(end(body.replace(gap,a).trim()))}
+  if(!/\?/.test(t)||/bien écrite?|correct|well written|spelled/i.test(t))return up(end(a))}
+ if(/(…|\.\.\.)$/.test(t))return end(t.replace(/\s*(…|\.\.\.)$/,'')+' '+a);
+ return t+' '+end(up(a))}catch(e){}return ''}
+// what the narrator says: the titles or the fact, with no introduction. Never the device's voice: a text without a clip stays
+// written (Mandarin, the classes after the CP). Lecture is silent: a list of letters (« fl, fr, bl ») is not said well.
+// Orthographe has its titles in its own language.
+const learnedVoice=(cat,lang)=>cat==='orthographe'&&lang?lang:UI_VOICE;
+function learnedSay(cat,lang,L){if(cat==='lecture')return '';const w=learnedAt(cat,lang,L);return w.length?w.map(x=>x[1].replace(/…$/,'')+'.').join(' '):learnedFact(cat,lang,L)}
+// every one of them, for the monsters of the CP: [voice, text] (tools/voix.mjs records them)
+function learnedSayAll(){const out=[];['maths','geo','science','histoire','orthographe'].forEach(cat=>{if(!CATS[cat])return;(cat==='orthographe'?['fr-FR','en-GB']:[undefined]).forEach(lang=>{
+  let R=CLASS_RANGES[cat];if(R&&!Array.isArray(R))R=R[lang];const r=(R||[]).find(x=>x[0]==='CP');if(!r)return;
+  for(let L=r[1];L<=Math.min(r[2],levelsOf(cat,lang)-1);L++){const t=learnedSay(cat,lang,L);if(t)out.push([learnedVoice(cat,lang),t])}})});return out}
+// the card at the bottom of the screen: the monster, « Avec Pluchon, tu as appris », and what it was. The
+// page gets room under its last row, and the touched monster never stays hidden behind the card.
+function learnedNote(cat,lang,L,cell){const old=$('ftip');if(old)old.remove();const name=monsterName(L,cat,lang),what=learnedAt(cat,lang,L),fact=what.length?'':learnedFact(cat,lang,L),l=fact?[['',fact]]:what;
+ const tip=document.createElement('div');tip.className='ftip lnote';tip.id='ftip';tip.setAttribute('role','status');
+ tip.innerHTML=`<span class="lnmon">${monsterSVG(L,cat,lang)}</span><div class="lntx"><small>${esc(l.length?tt('Avec {name}, tu as appris',{name}):tt('Contre {name}, tu as revu tout ce que tu savais déjà. Bravo !',{name}))}</small>${l.map(([i,t])=>`<b${fact?' class="lnfact"':''}>${i?`<span class="ic">${i}</span>`:''}<span>${esc(t.charAt(0).toUpperCase()+t.slice(1))}</span></b>`).join('')}</div><button class="ftipx" aria-label="${tt('Fermer')}">✕</button>`;
+ document.body.appendChild(tip);icoify(tip);
+ const room=h=>{view().style.paddingBottom=h?h+'px':''},off=()=>{if(tip.isConnected)hush();tip.remove();if(!$('ftip'))room(0);window.removeEventListener('hashchange',off)};
+ tip.querySelector('.ftipx').onclick=off;window.addEventListener('hashchange',off);
+ room(tip.offsetHeight+24);const over=cell.getBoundingClientRect().bottom+12-(innerHeight-tip.offsetHeight-12);if(over>0)window.scrollBy({top:over,behavior:'smooth'});
+ const say=learnedSay(cat,lang,L),v=learnedVoice(cat,lang);hush();if(say&&voxHas(sayable(say),v))speak(say,v,.8)}
 // the bubble of Gribouille, near the bottom of the screen; one at a time, gone with the page (also JEU-93); only on screens without a Gribouille of their own (DA: one per screen)
 function gribNote(text,link,say){const old=$('ftip');if(old)old.remove();const tip=document.createElement('div');tip.className='ftip gnote';tip.id='ftip';
  tip.innerHTML=guideHTML(text,'cheer',say)+(link?`<div class="row gnlink"><button class="btn main" data-go="${esc(link.go)}">${esc(link.label)}</button></div>`:'')+`<button class="ftipx" aria-label="${tt('Fermer')}">✕</button>`;document.body.appendChild(tip);guideWire(tip);if(say)gSpeak(say);
@@ -37,5 +63,5 @@ function petNewSay(cat,i){const P=cat==='bonus'?PET_BONUS[i]:(PETS[cat]||[])[i];
 // bestiaryScreen: every beaten monster of the page answers a touch
 function learnedWire(cat){view().querySelectorAll('.mgrid .ms.got[data-l]').forEach(m=>{m.setAttribute('role','button');m.tabIndex=0;
  const open=()=>{const L=+m.dataset.l,lang=m.dataset.lang||undefined;sfx('pop');m.classList.remove('mtap');void m.offsetWidth;m.classList.add('mtap');
-  gribNote(learnedText(cat,lang,L),null,learnedAt(cat,lang,L)||learnedFact(cat,lang,L)?G_SAY.learned:G_SAY.learnedAll);track('bestiaire_appris',{c:cat,l:lang||'',n:L})};
+  learnedNote(cat,lang,L,m);track('bestiaire_appris',{c:cat,l:lang||'',n:L})};
  m.onclick=open;m.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}}})}

@@ -83,6 +83,8 @@ else {
       const grib = t => { const x = sayable(hanSay(String(t), V)), k = 'grib|' + x; if (!x || seen.has(k)) return; seen.add(k); if (!gvoxHas(x, V)) out.push(['Gribouille', V, x]); };
       gribSayAll().forEach(grib); tutoNarrSays().forEach(t => add('tutoriel', V, t));
       add('écrans', V, tt('Bonjour ! Voici la vitesse de la voix.'));
+      // SON-32: what each monster of the CP taught, in « Mon bestiaire »
+      learnedSayAll().forEach(([l, t]) => add('bestiaire', l, t));
       // SON-25: the presents as they are really said, for a girl then for a boy; the rules as « Attrape les nombres » draws them
       for (const genre of ['f', 'm']) { store.set('devoirs.avatar', { genre }); for (const k of Object.keys(CATS)) { if (k === 'grammaire' && UIL !== 'fr') continue; for (let v = 1; v <= ladderOf(k).length; v++) { const r = rewardOf(k, v); if (r) grib(r.say); } } }
       for (let L = 0; L < levelsOf('maths'); L++) { store.set(lvlKey('maths'), L); for (let i = 0; i < 60; i++) grib(miniRule().say); }
