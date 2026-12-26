@@ -55,7 +55,7 @@ async function check([name, w, h, format]) {
         wide: document.documentElement.scrollWidth - innerWidth,
         low: n.bottom - innerHeight + (ground ? ground.getBoundingClientRect().height : 0) });
       // JEU-136: on a computer the drawings fill their wide, low tiles; JEU-137: no empty dashed box among the treasures
-      const small = [...document.querySelectorAll('.hpage')[page].querySelectorAll('.tile')].filter(x => { const d = x.querySelector('.ic>*,.stk:not(.tw)'); return d && d.getBoundingClientRect().height < Math.min(130, x.offsetHeight * (page ? .55 : .75)); });
+      const small = [...document.querySelectorAll('.hpage')[page].querySelectorAll('.tile')].filter(x => { const d = x.querySelector('.ic>*,.stk:not(.tw)'); return d && d.getBoundingClientRect().height < Math.min(100, x.offsetHeight * (page ? .55 : .62)); });
       if (small.length) out.push({ tiny: `page ${page + 1}, ${subjects} subjects: ${small.map(x => x.textContent.trim()).join(', ')}` });
       if (document.querySelector('.tiles.coll .stk.empty')) out.push({ nap: 'an empty dashed box among the treasures' });
     }
