@@ -94,6 +94,13 @@ jobs:
       - name: Les images ont un seul contour blanc
         run: python3 tools/contour.py --check && node tools/check-contour.mjs
 
+      # Et ce contour a la même épaisseur sur chacune, Gribouille compris (Glums, 26 décembre 2026, ART-32) :
+      # entre 2,5 et 3 % de la taille du dessin, mesuré dans les 1 250 images qui en portent un.
+      - name: Le contour blanc a la même épaisseur partout
+        run: |
+          python3 -m venv /tmp/mesure && /tmp/mesure/bin/pip install --quiet pillow==13.0.0 numpy==2.5.3 scipy==1.18.1
+          /tmp/mesure/bin/python tools/contour.py --mesure
+
       # Un thème joue sur l'arrière-plan (Glums, 19 décembre 2026, pour tous les thèmes, actuels et futurs) :
       # sur téléphone, iPad et ordinateur, le bandeau et le sol restent petits, derrière la page, jamais étirés.
       - name: Les thèmes restent en arrière-plan
