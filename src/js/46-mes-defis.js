@@ -23,7 +23,8 @@ function misChipWire(){const b=$('mchip');if(b)b.onclick=()=>{sfx('pop');go('#de
 function defisTip(){if(!$('mchip')||battle||$('ftip')||document.querySelector('.reveal,#fsend,#eggpick'))return false;
  const seen=store.get('devoirs.guide',null)||[];if(seen.includes('mesdefis'))return false;store.set('devoirs.guide',[...seen,'mesdefis','defis']);guideTip(misSay(),'#mchip','point');return true}
 // what Gribouille says here; a sentence not recorded yet stays silent (never the device's voice), Mandarin has no clips at all
-function misTell(t){return Promise.resolve(VOX_WAIT).then(()=>UIL==='zh'||gvoxHas(t,UI_VOICE)?gSpeak(t):false)}
+function misHas(t){return Promise.resolve(VOX_WAIT).then(()=>UIL==='zh'||gvoxHas(t,UI_VOICE))}
+function misTell(t){return misHas(t).then(ok=>ok?gSpeak(t):false)}
 function misNextSay(){return tt('Défi terminé ! On fait le suivant ?')}
 function misAllSay(){return tt('Tous tes défis sont terminés ! Viens chercher ton tampon !')}
 function misTapSay(){return tt("Touche l'écran pour tamponner !")}
@@ -56,8 +57,9 @@ function defisScreen(){const m=missionToday();if(!m)return go('#');header(tt('Me
  view().innerHTML=`<div class="dfp"><div class="dtr n${m.list.length}">${m.list.map((x,i)=>{const ok=m.done.includes(i),S=SECTIONS[x.c],fl=x.l&&LANGS[x.l]?`<span class="fl">${LANGS[x.l].flag}</span>`:'';
    return `<button class="dt${ok?' ok':''}" data-df="${i}" style="background:var(${S[3]})"><span class="ic">${S[0]}</span><b>${S[1]}</b>${fl}<span class="go">${ok?`<img src="art/bord/lw/2714.webp" alt="">${tt('Terminé')}`:misStar(false)+tt('Jouer')}</span></button>`}).join('')}</div>
   <div class="dcard">${misCardFull(n,{next:m.done.length<m.list.length})}</div>
-  <div class="dnext"><button id="dsay" aria-label="${tt('Écouter')}"><img src="art/bord/ui/e-1f50a.webp" alt=""></button><span>${misLeftText(n)}</span></div></div>`;
- view().querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>defiOpen(+b.dataset.df));$('dsay').onclick=()=>misTell(misLeftSay(l));
+  <div class="dnext"><button id="dsay" hidden aria-label="${tt('Écouter')}"><img src="art/bord/ui/e-1f50a.webp" alt=""></button><span>${misLeftText(n)}</span></div></div>`;
+ view().querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>defiOpen(+b.dataset.df));const say=$('dsay');say.onclick=()=>misTell(misLeftSay(l));misHas(misLeftSay(l)).then(ok=>{say.hidden=!ok}); // no loudspeaker that says nothing
+
  const seen=store.get('devoirs.guide',null)||[];if(!seen.includes('rangees')){store.set('devoirs.guide',[...seen,'rangees']);setTimeout(()=>{if($('dsay'))misTell(misRowSay())},G_IN)}}
 // starts challenge i: straight into the advised exercise (exercisePage, defiPick)
 function defiOpen(i){const m=missionToday(),x=m&&m.list[i];if(!x)return go('#');hush();window._defiPick=Date.now();track('defi_bouton',{c:x.c,l:x.l||''});go('#'+x.c+'/exercice'+(x.l?'/'+x.l:''))}

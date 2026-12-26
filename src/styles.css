@@ -1476,7 +1476,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .dt .go svg,.dt .go img{width:22px;height:22px}
 .dcard{width:min(760px,100%)}.mfull{display:block;width:100%;height:auto;overflow:visible}
 .dnext{display:flex;align-items:center;justify-content:center;gap:12px;font:700 21px/1.25 var(--display);color:var(--ink);text-align:center}
-.dnext button{border:0;background:none;padding:0;min-width:48px;min-height:48px;cursor:pointer}.dnext img{width:46px;height:46px;display:block;margin:auto}
+.dnext button{border:0;background:none;padding:0;min-width:48px;min-height:48px;cursor:pointer}.dnext button[hidden]{display:none}.dnext img{width:46px;height:46px;display:block;margin:auto}
 .dtrio{display:flex;justify-content:center;align-items:center;gap:12px;margin:12px auto 18px;padding:8px 18px;background:#FFF6E3;border:3px solid #2B1E3F;border-radius:99px;width:max-content;max-width:100%;color:#2B1E3F;font:700 19px/1.1 var(--display)}
 .dtrio svg{width:46px;height:46px;flex:none}.dtrio .new{animation:dpop .6s cubic-bezier(.3,1.8,.5,1) .5s both}@keyframes dpop{from{transform:scale(0) rotate(-60deg)}}
 .party .btn .bi{display:inline-grid;place-items:center;width:44px;height:44px;margin:-8px 2px -8px -6px;font-size:36px;line-height:1}.party .btn .bi>*{width:44px;height:44px}
