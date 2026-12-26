@@ -72,12 +72,14 @@ function cdAfter(cat,id,ok,n){if(!cdPending(cat,id))return '';const sub=cdSub(ca
  if(ok/n<CD_MIN)return `<p class="lvlmove down">😴 ${tt('Le monstre dort encore : il faut au moins 7 bonnes réponses sur 10. Tu y es presque !')}</p>`;
  window._cdOk=true; // SON-21: endCard plays the success sound, even below 80 %
  c.ex.forEach(e=>{if(e.id===id)e.ok=true});store.set(cdKey(cat,sub),c);const left=c.ex.filter(e=>!e.ok).length;
- if(!left){setTimeout(()=>wakeReveal(cat,sub,c.L),700);
+ if(!left){window._cdWake=()=>wakeReveal(cat,sub,c.L); // JEU-133: endCard opens it at once, over the end page
   return `<p class="lvlmove up">⏰ ${tt('Le monstre est réveillé !')}</p><div class="row"><button class="btn main big" data-go="#${cat}/test${sub?'/'+sub:''}">⚔️ ${tt('Le combattre')}</button></div>`}
  return `<p class="lvlmove up">✅ ${pl(left,tt('Bravo ! Encore {n} exercice pour réveiller le monstre.',{n:left}),tt('Bravo ! Encore {n} exercices pour réveiller le monstre.',{n:left}))}</p>`}
 // Backlog JEU-14 (Glums 2026-12-21): her exercises woke the monster, and she must feel it. Full screen, one thing after
 // the other: it snores, an alarm clock rings and shakes, flash, the monster jumps up awake (« ! »), confetti, then
 // « Réveillé ! {name} t'attend pour le combat ! » and the voice; « Le combattre » goes to the Test, « Plus tard » stays.
+// JEU-133 (Glums 26/12): the end page of the exercise no longer shows for half a second before this scene; it is drawn
+// under it and only appears with « Plus tard ». « Le combattre » opens the fight first, then the scene fades out over it.
 function wakeReveal(cat,lang,L){const n=monsterName(L,cat,lang),old=$('wakervl');if(old)old.remove();track('reveil',{c:cat,l:lang,n:L});
  const el=document.createElement('div');el.id='wakervl';el.className='reveal wakervl';el.style.setProperty('--c','1.3s');el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Le monstre est réveillé !'));
  el.innerHTML=`<div class="rays"></div><div class="flash"></div>
@@ -89,8 +91,8 @@ function wakeReveal(cat,lang,L){const n=monsterName(L,cat,lang),old=$('wakervl')
  [.6,.75,.9,1.05].forEach(t=>at(t,()=>sfx('tick')));at(1.1,()=>sfx('bell'));
  at(1.3,()=>{el.classList.add('awake');const m=el.querySelector('.monster');if(m)m.classList.remove('sleep');sfx('pop')});at(1.5,()=>sfx('fanfare'));
  at(2.9,()=>gSpeak(tt('Le monstre est réveillé ! Tu peux le combattre.')));
- const close=then=>{hush();el.classList.add('out');el.removeAttribute('id');setTimeout(()=>{el.remove();if(then)then()},300)};
- $('wkgo').onclick=()=>close(()=>go('#'+cat+'/test'+(lang?'/'+lang:'')));$('wkno').onclick=()=>close()}
+ const close=()=>{hush();el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300)};
+ $('wkgo').onclick=()=>{hush();$('wkgo').disabled=true;go('#'+cat+'/test'+(lang?'/'+lang:''));setTimeout(()=>{el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300)},80)};$('wkno').onclick=()=>close()}
 // SON-25: said by Gribouille, without the monster's name (it is written above): two clips instead of one per monster
 function napSay(n){return n>1?tt('Ce monstre fait la sieste. Pour le réveiller, réussis ces exercices.'):tt('Ce monstre fait la sieste. Pour le réveiller, réussis cet exercice.')}
 // The Test page while the monster sleeps: the monster with its Zzz, and the exercises that wake it.

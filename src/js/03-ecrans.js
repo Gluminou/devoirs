@@ -160,7 +160,8 @@ function endCard(ok,n,area,id,again,backTo,extra){
  // SON-28: Gribouille says it, unless something else already speaks (a tip, the monster waking up)
  if(gp&&!de){const g=view().querySelector('.bigguide');setTimeout(()=>{if(g&&g.isConnected&&!document.querySelector('.reveal,#reveal,#ftip'))gSpeak(good?G_SAY.bravo:G_SAY.worked)},900)}
  if($('again'))$('again').onclick=again;if($('done'))$('done').onclick=()=>go(de?'#':backTo);if(de)de.wire();view().querySelectorAll('.party [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
- view().querySelectorAll('.recap [data-n]').forEach(b=>b.onclick=()=>speak(b.dataset.n,b.dataset.l||'fr-FR',.7))}
+ view().querySelectorAll('.recap [data-n]').forEach(b=>b.onclick=()=>speak(b.dataset.n,b.dataset.l||'fr-FR',.7));
+ const wake=window._cdWake;window._cdWake=null;if(wake)wake()} // JEU-133: the monster she has just woken comes first
 
 /* ---------- 1. pronunciation flashcards ---------- */
 const canWrite=l=>!!KEYS[l]&&!isHan(l);
