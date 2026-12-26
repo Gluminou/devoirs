@@ -23,17 +23,15 @@ function misChipWire(){const b=$('mchip');if(b)b.onclick=()=>{sfx('pop');go('#de
 function defisTip(){if(!$('mchip')||battle||$('ftip')||document.querySelector('.reveal,#fsend,#eggpick'))return false;
  const seen=store.get('devoirs.guide',null)||[];if(seen.includes('mesdefis'))return false;store.set('devoirs.guide',[...seen,'mesdefis','defis']);guideTip(misSay(),'#mchip','point');return true}
 // what Gribouille says here; a sentence not recorded yet stays silent (never the device's voice), Mandarin has no clips at all
-function misHas(t){return Promise.resolve(VOX_WAIT).then(()=>UIL==='zh'||gvoxHas(t,UI_VOICE))}
-function misTell(t){return misHas(t).then(ok=>ok?gSpeak(t):false)}
+function misTell(t){return Promise.resolve(VOX_WAIT).then(()=>UIL==='zh'||gvoxHas(t,UI_VOICE)?gSpeak(t):false)}
 function misNextSay(){return tt('Défi terminé ! On fait le suivant ?')}
 function misAllSay(){return tt('Tous tes défis sont terminés ! Viens chercher ton tampon !')}
 function misTapSay(){return tt("Touche l'écran pour tamponner !")}
 function misRowSay(){return tt('Chaque rangée de tampons te donne un cadeau !')}
 function misFeteSay(){return tt('Cinq tampons ! Ton familier a gagné sa tenue de fête !')}
 function misMedalSay(){return tt('Dix tampons ! Tu as gagné une médaille !')}
-function misLeftSay(l){return [tt('Encore un tampon pour ton cadeau !'),tt('Encore deux tampons pour ton cadeau !'),tt('Encore trois tampons pour ton cadeau !'),tt('Encore quatre tampons pour ton cadeau !'),tt('Encore cinq tampons pour ton cadeau !')][l-1]||misRowSay()}
 function misPlusSay(l){return [tt('Un tampon de plus ! Encore un, et tu as ton cadeau !'),tt('Un tampon de plus ! Encore deux, et tu as ton cadeau !'),tt('Un tampon de plus ! Encore trois, et tu as ton cadeau !'),tt('Un tampon de plus ! Encore quatre, et tu as ton cadeau !')][l-1]||misRowSay()}
-function misSays(){return [misNextSay(),misAllSay(),misTapSay(),misRowSay(),misFeteSay(),misMedalSay(),...[1,2,3,4,5].map(misLeftSay),...[1,2,3,4].map(misPlusSay)]}
+function misSays(){return [misNextSay(),misAllSay(),misTapSay(),misRowSay(),misFeteSay(),misMedalSay(),...[1,2,3,4].map(misPlusSay)]}
 // 5. the familiar of the first row: the one that just won its outfit once the row is full, else the next one to win it
 // (null: no familiar yet, or all of them dressed; the medal alone is then the present of the card)
 function misPet(n){const k=n%misCard(),done=n>0&&(!k||k>=misRow());
@@ -53,14 +51,12 @@ function misCardFull(n,o={}){const N=misCard(),t=o.of||n,nx=!!o.next&&t%N===0,k=
  const M=misMedals(),md=`<image href="${misImg(M[card%M.length])}" x="976" y="${p?290:184}" width="120" height="120"/>`;
  return `<svg class="mfull" viewBox="0 0 1122 462" aria-hidden="true"><g class="mcd">${base}${p?gift(150,misRow(),`<svg x="961" y="66" width="150" height="150" viewBox="-30 -56 60 60" overflow="visible">${petFeteImg(p.cat,p.i,p.stage)}</svg>`):''}${gift(p?350:244,N,md)}${o.in||''}</g>${o.top||''}</svg>`}
 // 2. the page « Mes défis du jour »
-function defisScreen(){const m=missionToday();if(!m)return go('#');header(tt('Mes défis du jour'),'#');const n=misCount(),{l}=misLeft(n);
+function defisScreen(){const m=missionToday();if(!m)return go('#');header(tt('Mes défis du jour'),'#');const n=misCount();
  view().innerHTML=`<div class="dfp"><div class="dtr n${m.list.length}">${m.list.map((x,i)=>{const ok=m.done.includes(i),S=SECTIONS[x.c],fl=x.l&&LANGS[x.l]?`<span class="fl">${LANGS[x.l].flag}</span>`:'';
    return `<button class="dt${ok?' ok':''}" data-df="${i}" style="background:var(${S[3]})"><span class="ic">${S[0]}</span><b>${S[1]}</b>${fl}<span class="go">${ok?`<img src="art/bord/lw/2714.webp" alt="">${tt('Terminé')}`:misStar(false)+tt('Jouer')}</span></button>`}).join('')}</div>
-  <div class="dcard">${misCardFull(n,{next:m.done.length<m.list.length})}</div>
-  <div class="dnext"><button id="dsay" hidden aria-label="${tt('Écouter')}"><img src="art/bord/ui/e-1f50a.webp" alt=""></button><span>${misLeftText(n)}</span></div></div>`;
- view().querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>defiOpen(+b.dataset.df));const say=$('dsay');say.onclick=()=>misTell(misLeftSay(l));misHas(misLeftSay(l)).then(ok=>{say.hidden=!ok}); // no loudspeaker that says nothing
-
- const seen=store.get('devoirs.guide',null)||[];if(!seen.includes('rangees')){store.set('devoirs.guide',[...seen,'rangees']);setTimeout(()=>{if($('dsay'))misTell(misRowSay())},G_IN)}}
+  <div class="dcard">${misCardFull(n,{next:m.done.length<m.list.length})}</div></div>`; // JEU-135: no sentence under the card (Glums 26/12, « ceci n'est pas nécessaire »), the presents drawn beside it say it
+ view().querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>defiOpen(+b.dataset.df));
+ const seen=store.get('devoirs.guide',null)||[];if(!seen.includes('rangees')){store.set('devoirs.guide',[...seen,'rangees']);setTimeout(()=>{if(view().querySelector('.dfp'))misTell(misRowSay())},G_IN)}}
 // starts challenge i: straight into the advised exercise (exercisePage, defiPick)
 function defiOpen(i){const m=missionToday(),x=m&&m.list[i];if(!x)return go('#');hush();window._defiPick=Date.now();track('defi_bouton',{c:x.c,l:x.l||''});go('#'+x.c+'/exercice'+(x.l?'/'+x.l:''))}
 // 3. the end screen of the exercise that has just finished a challenge: null when it finished none

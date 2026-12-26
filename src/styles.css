@@ -1475,8 +1475,6 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .dt .go{display:inline-flex;align-items:center;gap:7px;background:#FFD23F;color:#2B1E3F;border-radius:99px;padding:8px 16px;font-size:18px;box-shadow:0 3px 0 rgba(43,30,63,.55)}.dt.ok .go{background:#BFE8D2}
 .dt .go svg,.dt .go img{width:22px;height:22px}
 .dcard{width:min(760px,100%)}.mfull{display:block;width:100%;height:auto;overflow:visible}
-.dnext{display:flex;align-items:center;justify-content:center;gap:12px;font:700 21px/1.25 var(--display);color:var(--ink);text-align:center}
-.dnext button{border:0;background:none;padding:0;min-width:48px;min-height:48px;cursor:pointer}.dnext button[hidden]{display:none}.dnext img{width:46px;height:46px;display:block;margin:auto}
 .dtrio{display:flex;justify-content:center;align-items:center;gap:12px;margin:12px auto 18px;padding:8px 18px;background:#FFF6E3;border:3px solid #2B1E3F;border-radius:99px;width:max-content;max-width:100%;color:#2B1E3F;font:700 19px/1.1 var(--display)}
 .dtrio svg{width:46px;height:46px;flex:none}.dtrio .new{animation:dpop .6s cubic-bezier(.3,1.8,.5,1) .5s both}@keyframes dpop{from{transform:scale(0) rotate(-60deg)}}
 .party .btn .bi{display:inline-grid;place-items:center;width:44px;height:44px;margin:-8px 2px -8px -6px;font-size:36px;line-height:1}.party .btn .bi>*{width:44px;height:44px}
@@ -1497,7 +1495,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 @keyframes mslam{from{transform:scale(2.6) rotate(-25deg);opacity:0}}
 .mshow .mmedal{width:64px;height:64px}.mshow .mmedal img{width:100%;height:100%;object-fit:contain}
 @media (max-width:600px){.dtr{gap:8px}.dt{font-size:14.5px;padding:12px 4px;border-radius:20px}.dt .ic{height:74px;font-size:60px}.dt .ic>*{width:74px;height:74px}.dt .fl{top:6px;right:7px;font-size:18px}.dt .go{font-size:15px;padding:7px 11px;gap:5px}.dt .go svg,.dt .go img{width:18px;height:18px}
- .dnext{font-size:18px}.hgreet .hello{flex:1 1 150px;min-width:0}.mchip{font-size:15px;padding:4px 11px 4px 8px;gap:5px}.mchip svg{width:22px;height:22px}.dtrio{font-size:17px;padding:8px 14px;gap:8px}.dtrio svg{width:38px;height:38px}}
+ .hgreet .hello{flex:1 1 150px;min-width:0}.mchip{font-size:15px;padding:4px 11px 4px 8px;gap:5px}.mchip svg{width:22px;height:22px}.dtrio{font-size:17px;padding:8px 14px;gap:8px}.dtrio svg{width:38px;height:38px}}
 .pform.pfete button{white-space:nowrap;padding:0 4px}.pform.pfete button[aria-pressed="true"]{border-color:#E0B43A}
 .medvit{display:flex;flex-direction:column;align-items:center;gap:10px;margin:14px 0 10px;padding:16px;background:var(--paper);border:2px solid var(--line);border-radius:22px}
 .medvit .dcard{width:min(560px,100%)}
