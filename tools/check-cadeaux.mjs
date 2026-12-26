@@ -45,7 +45,7 @@ p = await child(); T = await table(p, 'maths');
 is('placé au 7e, combat de départ', await place(p, 'maths', 6), ['maths 6 ' + T[5]]); is('placé au 7e, premier combat', await win(p, 'maths'), ['maths 7 ' + T[6]]);
 is('placé au 7e, deux cadeaux', await have(p, 'maths'), [T[5], T[6]].sort());
 // JEU-139: the album, the bestiary and the end of the class count the two monsters beaten, not the skipped ones
-is('monstres battus selon l\'écran', await p.evaluate(() => { bestiaryScreen('maths'); const n = document.querySelectorAll('.ms.got').length; classEnd('maths'); return [myStickers().filter(k => /^m:maths/.test(k)).length, n, beaten('maths'), +/\d+/.exec(document.querySelector('.classend p').textContent)[0]]; }), [2, 2, 2, 2]);
+is('monstres battus selon l\'écran', await p.evaluate(() => { bestiaryScreen('maths'); const n = document.querySelectorAll('.ms.got').length; classEnd('maths'); return [myStickers().filter(k => /^m:maths/.test(k)).length, n, beaten('maths'), +/\d+/.exec(document.querySelector('.classend h2').textContent)[0]]; }), [2, 2, 2, 2]);
 is('numéro du prochain combat', await p.evaluate(() => { testIntro('maths', '', level('maths'), () => {}, '', () => {}); return /\d+/.exec(document.querySelector('#view h2').textContent)[0]; }), '8');
 // her first fight done again, lower: nothing taken back, the monster under the new start gives its row, once
 const before = await have(p, 'maths'); await place(p, 'maths', 3, true); is('refait plus bas, sur l\'accueil', await home(p), ['maths 3 ' + T[2]]); is('refait plus bas, une seule fois', await home(p), []);
