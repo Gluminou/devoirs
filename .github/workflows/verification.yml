@@ -190,6 +190,11 @@ jobs:
       - name: La version d'essai des familles reste à part
         run: node tools/check-familles.mjs
 
+      # La version gratuite (BIZ-55) : éteinte partout tant qu'aucun achat n'existe ; allumée, elle ne ferme les matières
+      # qu'après les défis du jour, jamais pour une famille qui a acheté.
+      - name: La version gratuite reste éteinte
+        run: node tools/check-gratuit.mjs
+
       # Syntaxe de tous les .js et .json, concordance entre la version
       # embarquée et version.json, puis chargement réel de index.html dans
       # Chromium : toute exception JavaScript ou tout fichier du dépôt

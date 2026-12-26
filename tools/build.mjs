@@ -26,6 +26,7 @@
 //                                  son e-mail (comptes.js) et le contenu vient du serveur. Sans --comptes, l'écran de
 //                                  connexion dit que cette version n'est pas reliée à son serveur.
 //   --confidentialite https://…     avec --comptes : le lien vers la politique de confidentialité (écran de connexion).
+//   --gratuit                       avec --vente : la version gratuite (BIZ-55), les défis du jour puis « À bientôt ».
 //   --sortie <fichier>              écrit la page ailleurs qu'index.html (une version vendue ne remplace jamais celle de la
 //                                  famille dans ce dépôt, que GitHub Pages publie).
 //
@@ -52,6 +53,8 @@ if (COMPTES && (!VENTE || !/^(https:\/\/[\w.-]+|http:\/\/127\.0\.0\.1:\d+)$/.tes
 if (COMPTES && !/^[\w.-]{20,}$/.test(CLE)) fail('--comptes demande aussi --cle <clé publique anon du projet Supabase>.');
 if (CONF && (!COMPTES || !/^https:\/\/[\w.-]+(\/[\w./%#-]*)?$/.test(CONF))) fail('--confidentialite attend l\'adresse https://… de la politique de confidentialité, avec --comptes.');
 if (SORTIE && process.argv.includes('--check')) fail('--sortie ne va pas avec --check.');
+const GRATUIT = process.argv.includes('--gratuit'); // BIZ-55 : la version gratuite (les défis du jour, puis « À bientôt »)
+if (GRATUIT && !VENTE) fail('--gratuit ne va qu\'avec --vente.');
 
 const lines = readFileSync(join(src, 'index.html'), 'utf8').split('\n');
 let pieces = 0;
@@ -79,6 +82,10 @@ lines.forEach((line, i) => {
 if (STATS) {
   if (!out.includes("var TRK_URL='';")) fail("--stats : la ligne « var TRK_URL=''; » est introuvable (src/js/29-stats-beta.js).");
   out = out.replace("var TRK_URL='';", `var TRK_URL=${JSON.stringify(STATS)};`);
+}
+if (GRATUIT) {
+  if (!out.includes('const MM_GRATUIT=false;')) fail('--gratuit : la ligne « const MM_GRATUIT=false; » est introuvable (src/index.html).');
+  out = out.replace('const MM_GRATUIT=false;', 'const MM_GRATUIT=true;');
 }
 if (VENTE && !APPAREIL) {
   const blank = "const MM_COMPTES={url:'',cle:''};";
