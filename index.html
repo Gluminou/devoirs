@@ -1755,6 +1755,29 @@ html.cataon{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.map .rg.voyhelp{animation:none}}
 .voyend{text-align:center}
 .voyflags{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:12px 0}.voyflags figure{margin:0}.voyflags img{height:56px;border-radius:6px;box-shadow:0 0 0 2px #2B1E3F}.voyflags figcaption{font-weight:800;margin-top:4px}
+
+/* JEU-100 / JEU-101 (Glums 25/12, « les dessins sont minuscules »): one big drawing per home tile, the newest one;
+   « Mes effets » = one effect in a triangle. The character keeps its size (--perso). Tested 25/12 (backlog-essais/accueil-dessins). */
+.hpage .tile .ic,.hpage .tiles.coll .tstk{flex:1 1 0!important;min-height:0!important;width:100%;container-type:size;display:flex;align-items:center;justify-content:flex-start}
+.hpage .tile .ic>*{width:min(100cqh,53cqw)!important;height:min(100cqh,53cqw)!important;flex:none}
+.hpage .tile .ic img{object-fit:contain}
+.hpage .tiles.coll .tile{align-items:stretch;padding:8px 8px!important}
+.hpage .tiles.acts .tile{padding-top:8px!important;padding-bottom:8px!important}
+.hpage .tiles.coll .tile>span:last-child{flex:none}
+.hpage .tiles.coll .stk svg{overflow:visible}
+.fxq svg{width:100%;height:100%}
+.tiles.coll .tstk .stk.fxk .fxq{display:block;width:100%;height:100%}
+@media (max-width:600px){.hpage{display:grid!important}.hpage .tiles{grid-auto-rows:minmax(80px,1fr)!important;align-content:start}
+ .hpage .tile .ic>*{width:min(100cqh,60cqw)!important}.tile .defi{font-size:11px!important;padding:2px 6px 2px 4px!important;top:6px!important;right:6px!important;gap:2px!important}.tile .defi svg{width:14px!important;height:14px!important}
+ .hpage .tiles.acts{max-height:460px}.hpage.hp2 .tiles,.hpage.hp3 .tiles{max-height:320px}
+ .hpage .tile{min-height:80px!important}}
+.hpage .tiles.coll .tstk{justify-content:center!important}.hpage .tiles.coll .tstk .stk.empty{width:min(72cqh,72cqw)!important;height:min(72cqh,72cqw)!important}
+.hpage .tiles.coll .tstk .stk.face{overflow:visible!important;clip-path:inset(-40% -30% 0 -30%)}.hpage .tiles.coll .tstk .stk.face svg{transform:scale(1.2);transform-origin:50% 55%}
+.hpage .tiles.coll .tstk .stk{width:min(100cqh,100cqw)!important;height:min(100cqh,100cqw)!important;transform:rotate(-3deg)!important}
+.hpage .tiles.coll .tstk .stk.face{transform:none!important}
+.hpage .tiles.coll .tstk .stk:nth-child(n+2){display:none!important}
+.hpage .tiles.coll .tstk .stk.tw{width:min(135cqh,100cqw)!important;height:min(100cqh,74cqw)!important}
+.hpage .tiles.coll .tile[data-go="#familiers"] .stk>*{transform:scale(1.12)}
 </style>
 </head>
 <body>
@@ -6560,19 +6583,21 @@ function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),made=!!stor
  const m=myStickers(),rec=lastUnlocks(Object.keys(CATS),'S').map(u=>'s:'+u.c+':'+u.e.slice(1)).filter(k=>m.includes(k)),stk=[...m.filter(k=>k[0]==='m'),...rec].slice(-3);
  const all=wardrobe(),id=x=>x.c+':'+x.s+':'+x.j,wrec=lastUnlocks(Object.keys(EQUIP),'ARC').map(u=>{const k=u.e[0],j=+u.e.slice(1);return{s:k==='R'?'robe':k==='C'?'shoes':slotOf(u.c,j),c:u.c,j}}).filter(x=>all.some(y=>id(y)===id(x))),wshow=[...all.filter(x=>!wrec.some(y=>id(y)===id(x))),...wrec].slice(-3);
  // no more « X sur Y » under the names (backlog JEU-24, Glums 2026-12-22): a picture and a name, like the activities
+ // JEU-101 (Glums 25/12, « les dessins sont minuscules »): ONE big drawing per tile, the newest one (lists newest first;
+ // the CSS shows only the first picture of each tile)
  const face=`<span class="stk face mascot">${avatarSVG('',0,null,{noPet:true,head:true})}</span>`;
  const tile=(go,col,pics,title,cls)=>`<button class="tile${cls?' '+cls:''}" data-go="${go}" style="background:var(${col})"><span class="tstk">${pics||'<span class="stk empty"></span>'}</span><span><b>${title}</b></span></button>`;
  return `<div class="tiles coll">
   ${tile('#perso','--t-perso',face,made?tt('Moi'):tt('Crée ton personnage !'))}
-  ${tile('#garderobe','--t-wardrobe',wshow.map(x=>`<span class="stk wit">${wearPicture(x)}</span>`).join(''),tt('Ma garde-robe'),'wardrobe')}
+  ${tile('#garderobe','--t-wardrobe',wshow.slice().reverse().map(x=>`<span class="stk wit">${wearPicture(x)}</span>`).join(''),tt('Ma garde-robe'),'wardrobe')}
   ${tile('#familiers','--t-pets',petShow.map(p=>`<span class="stk">${petPicture(p.cat,p.i,p.stage)}</span>`).join(''),tt('Mes familiers'))}
   ${tile('#bestiaire','--t-best',won.map(x=>`<span class="stk">${monsterSVG(x.lvl,x.a,x.lang)}</span>`).join(''),tt('Mon bestiaire'))}
   ${tile('#themes','--t-themes',thShow.map(t=>`<span class="stk tw">${themeSwatch(t.c,t.i)}</span>`).join(''),tt('Mes thèmes'))}
-  ${tile('#album','--t-album',stk.map(k=>`<span class="stk">${stickerArt(k)}</span>`).join(''),tt('Mes stickers'))}
+  ${tile('#album','--t-album',stk.slice().reverse().map(k=>`<span class="stk">${stickerArt(k)}</span>`).join(''),tt('Mes stickers'))}
   ${(()=>{const D=dipAll(),L=dipList();/* 4.105 (JEU-04): diplomas, a wide tile under the six */
-   return tile('#diplomes','--t-dipl',L.filter(x=>D[x.id]).slice(-3).map(x=>`<span class="stk dipk">${dipThumb(x)}</span>`).join(''),tt('Mes diplômes'))})()}
+   return tile('#diplomes','--t-dipl',L.filter(x=>D[x.id]).slice(-3).reverse().map(x=>`<span class="stk dipk">${dipThumb(x)}</span>`).join(''),tt('Mes diplômes'))})()}
   ${(()=>{const M=Object.keys(MINI),h=M.filter(miniHave);/* JEU-10: the mini-games, next to the diplomas */
-   return tile('#minijeux','--t-mini',h.map(c=>`<span class="stk dipk mini">${miniArt(c)}</span>`).join(''),tt('Mes mini-jeux'))})()}
+   return tile('#minijeux','--t-mini',h.slice().reverse().map(c=>`<span class="stk dipk mini">${miniArt(c)}</span>`).join(''),tt('Mes mini-jeux'))})()}
   ${fxCats().length?fxTile(tile):'' /* JEU-67: Mes effets, once a shown subject has effects */}</div>`}
 /* ---------- Espace parents, on the home page ---------- */
 // Backlog PAR-12 (Glums 2026-12-21): « Réglages de la dictée », « Envoyer des devoirs », « Voix » and « Journal d'usage »
@@ -8373,7 +8398,11 @@ function fxAllOf(cat){if(!FX[cat]||!CATS[cat])return [];const js=new Set([...gea
  return [...js].sort((a,b)=>a-b).map(j=>fxOf(cat,j)).filter(Boolean)}
 function fxCats(){return shown().filter(c=>fxAllOf(c).length)}
 // the home tile: up to three effects she has won
-function fxTile(tile){const L=myFx().slice(-3);return tile('#effets','--t-fx',L.map(f=>`<span class="stk fxk">${fxIcon(f)}</span>`).join(''),tt('Mes effets'))}
+// JEU-100 (Glums 25/12): the tile showed up to nine small motifs that ran over « Mes mini-jeux ». Now one effect, the
+// newest, its three motifs in a triangle inside a square, as big as the drawings of the other tiles (JEU-101)
+function fxTri(f){const G=fxGlyphs(f),P=G[0]==='confetti'?[[1,-9.5,12],[-6.5,1.5,-28],[6,8,-8]]:[[0,-6.2,0],[-7.2,6,-10],[7.2,6,10]];
+ return '<span class="fxq"><svg viewBox="-16.5 -16.5 33 33" aria-hidden="true">'+P.map(([x,y,r],k)=>{const g=G[k%G.length];return '<g transform="translate('+x+' '+y+') rotate('+r+') scale('+(g==='confetti'?1.45:.95)+')">'+fxGlyph(g,f.c[k%f.c.length],20).replace(/<svg[^>]*>|<\/svg>/g,'')+'</g>'}).join('')+'</svg></span>'}
+function fxTile(tile){const f=myFx().slice(-1)[0];return tile('#effets','--t-fx',f?`<span class="stk fxk">${fxTri(f)}</span>`:'',tt('Mes effets'))}
 function fxScreen(){header(tt('Mes effets'),'#');const mine=new Set(myFx().map(fxKey)),cur=fxCur();
  const card=f=>mine.has(fxKey(f))?`<button class="fxcard" data-fx="${fxKey(f)}" aria-pressed="${!!cur&&fxKey(cur)===fxKey(f)}"><span class="fxbig">${fxIcon(f,1)}</span><b>${esc(cap(fxName(f)))}</b></button>`
   :`<div class="fxcard locked"><span class="fxbw"><span class="fxbig">${fxIcon(f,1)}</span>${lockBadge(0)}</span><b>???</b></div>`;

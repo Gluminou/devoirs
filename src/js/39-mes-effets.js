@@ -10,7 +10,11 @@ function fxAllOf(cat){if(!FX[cat]||!CATS[cat])return [];const js=new Set([...gea
  return [...js].sort((a,b)=>a-b).map(j=>fxOf(cat,j)).filter(Boolean)}
 function fxCats(){return shown().filter(c=>fxAllOf(c).length)}
 // the home tile: up to three effects she has won
-function fxTile(tile){const L=myFx().slice(-3);return tile('#effets','--t-fx',L.map(f=>`<span class="stk fxk">${fxIcon(f)}</span>`).join(''),tt('Mes effets'))}
+// JEU-100 (Glums 25/12): the tile showed up to nine small motifs that ran over « Mes mini-jeux ». Now one effect, the
+// newest, its three motifs in a triangle inside a square, as big as the drawings of the other tiles (JEU-101)
+function fxTri(f){const G=fxGlyphs(f),P=G[0]==='confetti'?[[1,-9.5,12],[-6.5,1.5,-28],[6,8,-8]]:[[0,-6.2,0],[-7.2,6,-10],[7.2,6,10]];
+ return '<span class="fxq"><svg viewBox="-16.5 -16.5 33 33" aria-hidden="true">'+P.map(([x,y,r],k)=>{const g=G[k%G.length];return '<g transform="translate('+x+' '+y+') rotate('+r+') scale('+(g==='confetti'?1.45:.95)+')">'+fxGlyph(g,f.c[k%f.c.length],20).replace(/<svg[^>]*>|<\/svg>/g,'')+'</g>'}).join('')+'</svg></span>'}
+function fxTile(tile){const f=myFx().slice(-1)[0];return tile('#effets','--t-fx',f?`<span class="stk fxk">${fxTri(f)}</span>`:'',tt('Mes effets'))}
 function fxScreen(){header(tt('Mes effets'),'#');const mine=new Set(myFx().map(fxKey)),cur=fxCur();
  const card=f=>mine.has(fxKey(f))?`<button class="fxcard" data-fx="${fxKey(f)}" aria-pressed="${!!cur&&fxKey(cur)===fxKey(f)}"><span class="fxbig">${fxIcon(f,1)}</span><b>${esc(cap(fxName(f)))}</b></button>`
   :`<div class="fxcard locked"><span class="fxbw"><span class="fxbig">${fxIcon(f,1)}</span>${lockBadge(0)}</span><b>???</b></div>`;

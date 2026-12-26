@@ -1740,3 +1740,26 @@ html.cataon{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.map .rg.voyhelp{animation:none}}
 .voyend{text-align:center}
 .voyflags{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:12px 0}.voyflags figure{margin:0}.voyflags img{height:56px;border-radius:6px;box-shadow:0 0 0 2px #2B1E3F}.voyflags figcaption{font-weight:800;margin-top:4px}
+
+/* JEU-100 / JEU-101 (Glums 25/12, « les dessins sont minuscules »): one big drawing per home tile, the newest one;
+   « Mes effets » = one effect in a triangle. The character keeps its size (--perso). Tested 25/12 (backlog-essais/accueil-dessins). */
+.hpage .tile .ic,.hpage .tiles.coll .tstk{flex:1 1 0!important;min-height:0!important;width:100%;container-type:size;display:flex;align-items:center;justify-content:flex-start}
+.hpage .tile .ic>*{width:min(100cqh,53cqw)!important;height:min(100cqh,53cqw)!important;flex:none}
+.hpage .tile .ic img{object-fit:contain}
+.hpage .tiles.coll .tile{align-items:stretch;padding:8px 8px!important}
+.hpage .tiles.acts .tile{padding-top:8px!important;padding-bottom:8px!important}
+.hpage .tiles.coll .tile>span:last-child{flex:none}
+.hpage .tiles.coll .stk svg{overflow:visible}
+.fxq svg{width:100%;height:100%}
+.tiles.coll .tstk .stk.fxk .fxq{display:block;width:100%;height:100%}
+@media (max-width:600px){.hpage{display:grid!important}.hpage .tiles{grid-auto-rows:minmax(80px,1fr)!important;align-content:start}
+ .hpage .tile .ic>*{width:min(100cqh,60cqw)!important}.tile .defi{font-size:11px!important;padding:2px 6px 2px 4px!important;top:6px!important;right:6px!important;gap:2px!important}.tile .defi svg{width:14px!important;height:14px!important}
+ .hpage .tiles.acts{max-height:460px}.hpage.hp2 .tiles,.hpage.hp3 .tiles{max-height:320px}
+ .hpage .tile{min-height:80px!important}}
+.hpage .tiles.coll .tstk{justify-content:center!important}.hpage .tiles.coll .tstk .stk.empty{width:min(72cqh,72cqw)!important;height:min(72cqh,72cqw)!important}
+.hpage .tiles.coll .tstk .stk.face{overflow:visible!important;clip-path:inset(-40% -30% 0 -30%)}.hpage .tiles.coll .tstk .stk.face svg{transform:scale(1.2);transform-origin:50% 55%}
+.hpage .tiles.coll .tstk .stk{width:min(100cqh,100cqw)!important;height:min(100cqh,100cqw)!important;transform:rotate(-3deg)!important}
+.hpage .tiles.coll .tstk .stk.face{transform:none!important}
+.hpage .tiles.coll .tstk .stk:nth-child(n+2){display:none!important}
+.hpage .tiles.coll .tstk .stk.tw{width:min(135cqh,100cqw)!important;height:min(100cqh,74cqw)!important}
+.hpage .tiles.coll .tile[data-go="#familiers"] .stk>*{transform:scale(1.12)}
