@@ -115,8 +115,10 @@ const isAre=(N,one,many)=>N.p?many:one;
    little relief. The decoration moves slowly and never catches a tap. The place she touches lifts under her finger;
    after a right answer a pin with her character's head drops on it, and the animal or monument of the place pops up
    (only after the answer: before, it would give the answer away). */
+// CON-145: a continent and a country can have the same code (af: Afrique, Afghanistan; am: Amérique, Arménie), so a
+// continent (hiCont) lights up by its countries only, a country by its own code only
 function mapSVG(o){const v=GEO.views[o.view||'world'],hi=o.hi,k=v[2]/960;
- const fill=r=>o.mode==='cont'?CONT_COL[contReg(r)]:(hi&&(r.id===hi||(o.hiCont&&contReg(r)===hi))?'#F07A2B':o.view==='france'&&r.id!=='fr'||o.view==='uk'&&!UK_NAT.includes(r.id)?'#D9D2C2':'#EEDDB4');
+ const fill=r=>o.mode==='cont'?CONT_COL[contReg(r)]:(hi&&(o.hiCont?contReg(r)===hi:r.id===hi)?'#F07A2B':o.view==='france'&&r.id!=='fr'||o.view==='uk'&&!UK_NAT.includes(r.id)?'#D9D2C2':'#EEDDB4');
  // Antarctica gets a grey outline so it stands out from the light blue sea
  const stroke=r=>r.c==='an'?'#9AA6B2':o.mode==='cont'?CONT_COL[contReg(r)]:'#FFF8E6';
  return `<svg class="map${o.tap?' tap':''}${o.oceans?' oceans':''}" data-mode="${o.mode||''}" viewBox="${v.join(' ')}" role="img" aria-label="${tt('carte')}">

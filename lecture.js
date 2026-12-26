@@ -1309,7 +1309,7 @@ const fixW=(x,extra)=>({h:`${pe(x.e)} ${esc(plainW(x.w))}${extra?' · '+extra:''
 const SND_ANCHOR={a:'chat',i:'lit',ou:'loup',on:'pont',u:'lune','é':'bébé',o:'vélo'};
 const sndSay=(s,w)=>{const a=SND_ANCHOR[s]!==w?SND_ANCHOR[s]:{a:'rat',i:'nid',ou:'chou',on:'mouton',u:'tutu','é':'café',o:'moto'}[s];
  return['Écoute bien le son :',s,`comme dans ${a}.`,`Où l'entends-tu dans : ${w} ?`]};
-GQ.sons={first:()=>true,make(pk){const out=[],W=frWordsPic();
+GQ.sons={first:()=>true,make(pk,k){const out=[],W=frWordsPic();
  // how many syllables (1 to 4)
  W.filter(x=>!sylUnsure(x.w)).forEach(x=>{const S=sylHeard(x.w),n=S.length;if(n<1||n>4)return;const {opts,r}=gOpts(String(n),['1','2','3','4'].filter(v=>v!==String(n)).slice(0,3));
   out.push({key:'syl:'+x.p,Q:'Combien de syllabes entends-tu ?',say:`Combien de syllabes entends-tu dans : ${x.p} ?`,stem:`<div class="lbig lsm">${pe(x.e)}</div>`,
@@ -1323,7 +1323,7 @@ GQ.sons={first:()=>true,make(pk){const out=[],W=frWordsPic();
   const {opts,r}=gOpts(String(n),[n-1,n+1,n+2].map(String));
   out.push({key:'mots:'+x.p,Q:'Écoute la phrase. Combien de mots a-t-elle ?',say:`Combien de mots dans cette phrase : ${x.p}`,stem:EAR,
    opts:opts.map(v=>({h:`<b class="gnum">${v}</b>`,t:v})),r,fix:{h:x.p.replace(/[.!?]/g,'').trim().split(/\s+/).map(w=>`<span class="gw">${esc(w)}</span>`).join(' ')+` : ${n}`,say:x.p}})});
- return shuffle(out)},sayAll:()=>['Combien de syllabes entends-tu ?','Écoute la phrase. Combien de mots a-t-elle ?']};
+ return shuffle(k===0?out.filter(q=>!q.key.startsWith('pos:')):out)},sayAll:()=>['Combien de syllabes entends-tu ?','Écoute la phrase. Combien de mots a-t-elle ?']};
 // lecture flash: the word shows a short time, then hides; she finds its picture (shorter as the steps go)
 GQ.flash={first:(pk,k)=>wordsAt(pk,k).length>=4,make(pk,k){const pool=wordsAt(pk,k),ms=Math.max(700,1500-k*25);
  return shuffle(pool.filter(x=>LW.has(lwKey(x.e)))).map(x=>{const {opts,r}=gOpts(x,traps(pk,x,pool,3));
@@ -1378,7 +1378,7 @@ GQ.ecoute={first:()=>true,make(pk,k){const out=[],L=lastOf(pk),K=k==null?L:k;
  ecOrders(pk).forEach((x,j)=>out.push({key:'co:'+j,Q:'Écoute la consigne : touche les dessins dans le bon ordre.',say:x.say,stem:EAR,tiles:1,again:0,
   w:x.L.map(y=>({t:y.p})),o:shuffle(x.o.map(y=>({x:{t:y.p,h:pe(y.e)}}))),opts:[],r:-1,fix:{h:x.L.map(y=>pe(y.e)+' '+esc(y.p)).join(' → '),say:x.say}}));
  if(K>=20)EC_TALK.forEach(([q,...a],j)=>{const {opts,r}=gOpts(a[0],a.slice(1));out.push({key:'ta:'+j,Q:q,say:q,stem:EAR,opts:opts.map(x=>({h:esc(x),t:x})),r,fix:{h:esc(a[0]),say:a[0]}})});
- return shuffle(out)},sayAll:pk=>['Écoute bien, puis touche le bon dessin.',...(pk.texts||[]).map(t=>[plainW(t.title)+'.',...t.s.map(x=>x.p)].join(' '))]};
+ return shuffle(K<EARLY?out.filter(q=>!q.key.startsWith('x:')||K>0&&q.opts.every(o=>o.pic)):out)},sayAll:pk=>['Écoute bien, puis touche le bon dessin.',...(pk.texts||[]).map(t=>[plainW(t.title)+'.',...t.s.map(x=>x.p)].join(' '))]};
 // dictation: a syllable, a word with a silent letter (picture + voice), a short sentence; she picks the right spelling
 const SILENT={t:['d','s','x'],d:['t','s'],s:['t','x'],x:['s','t'],p:['t','s'],z:['s','t'],c:['t','s'],g:['d','t']};
 // « Laquelle est bien écrite ? » : plausible misspellings of the words of the sentences, one table for the whole CP. Each one
@@ -1521,6 +1521,14 @@ GQ.mots={first:()=>true,make(pk,k){const out=[],P=t=>VOC2[t].split('|').map(x=>x
  [['contraire','Quel est le contraire de « {w} » ?'],['pareil','Quel mot veut presque dire la même chose que « {w} » ?'],['courant','« {w} », c’est un mot familier. Quel mot veut dire la même chose ?']].forEach(([t,q])=>P(t).forEach(([a,b])=>{out.push(q.replace('{w}',a),`${a} : ${b}`);if(t==='contraire')out.push(q.replace('{w}',b),`${b} : ${a}`)}));
  VOC_SENS.forEach(([w,s1,,s2])=>[s1,s2].forEach(s=>out.push(`${s} Dans cette phrase, ${w}, c’est quoi ?`,s)));FIG.forEach(([s,ok])=>out.push(`« ${s} » Qu’est-ce que cela veut dire ?`,ok));return out}};
 
+/* CON-144 (26/12): the first three monsters (levels 0 to 2) must be playable by a child who cannot read yet. Three
+   questions out of eight were « put the sentence in order », often the very first one, and losing sent her to that same
+   exercise to wake the monster. Until level 3: no sentence to put in order; « Écoute et comprends » keeps the questions
+   answered with pictures (at level 0, no story: one short sentence at a time), and « Les sons » leaves out, at level 0,
+   the boxes to touch, whose instruction is not said. The first fights of a new child start with these heard questions
+   (softPick), and so does the exercise that wakes the monster (cdStart). */
+const EARLY=3;
+const testFirst=(pk,id)=>id==='ordre'?Math.max(EARLY,firstStep(pk,id)):firstStep(pk,id);
 // The exercises a language offers (a pack can leave some out for now).
 const exOf=pk=>EX.filter(e=>!(pk.no||[]).includes(e.id));
 const wordsAt=(pk,k)=>pk.words.filter(x=>x.k<=k);
@@ -1545,10 +1553,10 @@ const stepFor=(pk,id)=>{migrate();const f=firstStep(pk,id),L=lastOf(pk),v=+store
 const mastered=(pk,id)=>+store.get(lvKey(pk,id),-1)>lastOf(pk);
 // CON-77 (Glums 23/12): an exercise shows once the Tests have reached its first step (one begun before this rule stays),
 const lTest=pk=>Math.min(level('lecture',pk.code),lastOf(pk));
-const lOpen=(pk,id)=>firstStep(pk,id)<=lTest(pk)||store.get(lvKey(pk,id),null)!=null||cdPending('lecture',pk.code+'|'+id);
+const lOpen=(pk,id)=>testFirst(pk,id)<=lTest(pk)||store.get(lvKey(pk,id),null)!=null||cdPending('lecture',pk.code+'|'+id);
 // and never has fewer than EX_MIN questions: it is completed with the other exercises the Tests have opened, short ones only
 function lSeries(pk,id,k){const own=build(pk,id,k).map(q=>Object.assign(q,{id}));if(!own.length||own.length>=EX_MIN)return own;
- const L=lTest(pk),lists=shuffle(exOf(pk).filter(e=>e.id!==id&&e.id!=='texte'&&firstStep(pk,e.id)<=L)).map(e=>build(pk,e.id,L).map(q=>Object.assign(q,{id:e.id})));
+ const L=lTest(pk),lists=shuffle(exOf(pk).filter(e=>e.id!==id&&e.id!=='texte'&&testFirst(pk,e.id)<=L)).map(e=>build(pk,e.id,L).map(q=>Object.assign(q,{id:e.id})));
  for(let r=0;r<EX_N&&own.length<EX_N;r++)lists.forEach(l=>{if(l[r]&&own.length<EX_N)own.push(l[r])});
  return own}
 
@@ -1931,7 +1939,7 @@ function makeQ(pk,sp){const W=p=>pk.words.find(x=>x.p===p);
   return finishQ({id:sp.x,s:pk.sent(a,rel,b),src:sp.s,srcs:sp.o,opts:opts.map(o=>({h:pic(...o),ok:o[0]===a&&o[1]===rel&&o[2]===b}))})}
  const t=pk.sentences().find(x=>x.p===sp.t);if(!t||sp.o.length!==t.w.length)return null;return finishQ({id:'ordre',t,w:t.w,o:sp.o.map(i=>({x:t.w[i],i}))})}
 const N_TEST=15;
-function testQs(pk,k,n){const lists=exOf(pk).filter(e=>firstStep(pk,e.id)<=k).map(e=>build(pk,e.id,k).map(q=>finishQ(Object.assign(q,{id:e.id}))));
+function testQs(pk,k,n){const lists=exOf(pk).filter(e=>testFirst(pk,e.id)<=k).map(e=>build(pk,e.id,k).map(q=>finishQ(Object.assign(q,{id:e.id}))));
  const out=[],seen=new Set();for(let r=0;out.length<n&&r<12;r++)lists.forEach(l=>{const q=l[r];if(q&&out.length<n&&!seen.has(q.k)){seen.add(q.k);out.push(q)}});
  return out}
 const levels=lang=>PACKS[lang]?PACKS[lang].steps.length:0;
@@ -1952,11 +1960,12 @@ function runMend(pk,run,qs,k){if(!run||!qs)return qs;const bad=q=>!q||(pk.no||[]
  todo.forEach(j=>{const n=pool.shift();if(!n)return;qs[j]=n;run.qs[j]=n.spec});runSave(run);return qs.every(Boolean)?qs:null}
 // TEC-44 (P0, 26/12): with one language, #lecture/test opens this page again at once (testList), so the back arrow
 // went nowhere and the child was stuck: back to the subject's page then
-function testBack(){return langs().length<2?'#lecture':'#lecture/test'}
+// PAR-72: her very first fight opens straight from the home page, so the arrow goes back there
+function testBack(){return langs().length>1?'#lecture/test':firstDirect('lecture')?'#':'#lecture'}
 function testPage(lang){const pk=PACKS[lang];if(!pk)return go(testBack());P1(lang);css();
- header(tt('Lecture : combat'),testBack());const L=level('lecture',lang),last=lastOf(pk),k=Math.min(L,last);
+ header(firstDirect('lecture')?CATS.lecture.name:tt('Lecture : combat'),testBack());const L=level('lecture',lang),last=lastOf(pk),k=Math.min(L,last);
  const start=run=>{const qs=run?runMend(pk,run,runQs(run,sp=>makeQ(pk,sp),true),k):null;if(run&&!qs){runClear('lecture',lang);return testPage(lang)}
-  let fresh=qs?null:testQs(pk,k,N_TEST);if(fresh&&typeof softCut==='function'){fresh=softCut(fresh);if(battle&&battle.soft)battleFit(fresh.length)} // PAR-31: first 3 Tests shorter
+  let fresh=qs?null:testQs(pk,k,L<EARLY&&typeof softN==='function'&&softN()?N_TEST*2:N_TEST);if(fresh&&typeof softCut==='function'){fresh=softCut(fresh);if(battle&&battle.soft)battleFit(fresh.length)} // PAR-31: first 3 Tests shorter
   play(pk,qs||fresh,k,{test:1,run:qs?run:null})};
  testIntro('lecture',lang,L,()=>start(null),`<p class="heard">${langName(lang)} · ${esc(L>last?tt('révision de tous les sons'):stepName(pk,k))}</p>`,r=>start(r))}
 function testList(){const L=langs();if(L.length<2)return testPage(L[0]);header(tt('Lecture : combat'),'#lecture');

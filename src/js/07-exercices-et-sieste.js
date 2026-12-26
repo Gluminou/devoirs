@@ -53,7 +53,8 @@ function cdMax(b){const f=store.get('devoirs.ftue',null);if(!f||!f.place)return 
  const lost=store.get(TKEY,[]).filter(t=>isAct(t,b.cat,b.lang)&&!t.win).length;return lost<=1?1:CD_MAX}
 function cdPending(cat,id){const c=cdOf(cat,cdSub(cat,id));return !!c&&c.ex.some(e=>e.id===id&&!e.ok)}
 function cdStart(b){const cnt={},seen=[];(b.wrong||[]).forEach(id=>{if(!(id in cnt))seen.push(id);cnt[id]=(cnt[id]||0)+1});
- const ids=seen.filter(id=>cdRoute(b.cat,id)).sort((x,y)=>cnt[y]-cnt[x]).slice(0,cdMax(b));if(!ids.length)return null;
+ const rk=id=>b.cat==='lecture'?heardFirst(id.split('|')[1],b.L):0; // CON-144
+ const ids=seen.filter(id=>cdRoute(b.cat,id)).sort((x,y)=>rk(x)-rk(y)||cnt[y]-cnt[x]).slice(0,cdMax(b));if(!ids.length)return null;
  const c={L:b.L,d:today(),ex:ids.map(id=>({id,ok:false}))};store.set(cdKey(b.cat,b.lang),c);return c}
 // where an exercise of the cooldown list opens, and how it is called
 function cdRoute(cat,id){if(cat==='maths'){const e=exList().find(x=>x.type===id);return e?'#maths/exercice/'+encodeURIComponent(e.id):''}

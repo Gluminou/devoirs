@@ -38,7 +38,9 @@ const FUN={maths:[tt("Entraîne-toi sur tes tours de magie"),tt("Lance tes sorts
  orthographe:[tt("Écris les mots sans faute, comme une vraie écrivaine"),tt("Affronte les monstres des fautes")],
  grammaire:[tt("Mène l'enquête sur les mots, comme une vraie détective"),tt("Affronte les monstres de la grammaire")]};
 // JEU-30 (Glums 22/12): Exercice and Test right under the character, the monsters below them
-function catHome(cat){if(catSoon(cat))return soonPage(cat);header(CATS[cat].name,'#');if(!langCat(cat)&&placeNeeded(cat))return trialIntro(cat,'');const v=beaten(cat);
+function catHome(cat){if(catSoon(cat))return soonPage(cat);header(CATS[cat].name,'#');if(!langCat(cat)&&placeNeeded(cat))return trialIntro(cat,'');
+ const fl=firstDirect(cat);if(fl)return cat==='lecture'?LECT.route('test',fl):trialIntro(cat,fl); // PAR-72
+ const v=beaten(cat);
  const L=langCat(cat)?null:level(cat),nextM=L==null?'':classDone(cat)?'🎓 '+tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat))}); // JEU-60
  const only=ftuePicking(); // PAR-68 (Glums 26/12): before her very first fight, nothing but « Test »
  view().innerHTML=`<div class="cathero"><div class="mascot m-wave">${avatarSVG('')}</div>
@@ -84,6 +86,12 @@ const dLangs=()=>profLangs().filter(l=>KEYS[l]);
 // 4.80, CON-73: Orthographe and the reading have one row of monsters per language; the others one row
 const langCat=c=>c==='orthographe'||c==='lecture';
 const catLangs=c=>c==='orthographe'?dLangs():c==='lecture'?(window.LECT?LECT.langs():[]):[''];
+// PAR-72 (26/12): the first fight of a subject takes ONE screen, where Gribouille speaks, in every subject. Lecture and
+// Orthographe asked for two more taps (Test, then « Combattre ! »), which a child who cannot read has to guess. With one
+// language: the language of that first fight, else '' (several languages: she still chooses hers on the Test page).
+// Lecture has no placement fight: her first one is the one before any Test, on a profile made by the first launch.
+const readFirst=l=>{const f=store.get('devoirs.ftue',null);return !!(f&&f.place)&&level('lecture',l)===0&&!store.get(TKEY,[]).some(t=>isAct(t,'lecture',l))};
+const firstDirect=c=>{if(!langCat(c))return '';const L=catLangs(c);return L.length===1&&(c==='lecture'?readFirst(L[0]):placeNeeded(c,L[0]))?L[0]:''};
 const langRow=(c,l)=>`${LANGS[l].flag} ${esc(langTitle(l))}`;
 const langTitle=l=>LANGS[l].name+(l==='zh-CN'?' (zhōngwén)':'');
 const dPen=()=>!!store.get('devoirs.dictee.pen',false);

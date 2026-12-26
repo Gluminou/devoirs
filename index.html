@@ -4102,7 +4102,8 @@ function cdMax(b){const f=store.get('devoirs.ftue',null);if(!f||!f.place)return 
  const lost=store.get(TKEY,[]).filter(t=>isAct(t,b.cat,b.lang)&&!t.win).length;return lost<=1?1:CD_MAX}
 function cdPending(cat,id){const c=cdOf(cat,cdSub(cat,id));return !!c&&c.ex.some(e=>e.id===id&&!e.ok)}
 function cdStart(b){const cnt={},seen=[];(b.wrong||[]).forEach(id=>{if(!(id in cnt))seen.push(id);cnt[id]=(cnt[id]||0)+1});
- const ids=seen.filter(id=>cdRoute(b.cat,id)).sort((x,y)=>cnt[y]-cnt[x]).slice(0,cdMax(b));if(!ids.length)return null;
+ const rk=id=>b.cat==='lecture'?heardFirst(id.split('|')[1],b.L):0; // CON-144
+ const ids=seen.filter(id=>cdRoute(b.cat,id)).sort((x,y)=>rk(x)-rk(y)||cnt[y]-cnt[x]).slice(0,cdMax(b));if(!ids.length)return null;
  const c={L:b.L,d:today(),ex:ids.map(id=>({id,ok:false}))};store.set(cdKey(b.cat,b.lang),c);return c}
 // where an exercise of the cooldown list opens, and how it is called
 function cdRoute(cat,id){if(cat==='maths'){const e=exList().find(x=>x.type===id);return e?'#maths/exercice/'+encodeURIComponent(e.id):''}
@@ -4550,9 +4551,11 @@ function softAhead(){const f=store.get('devoirs.ftue',null);if(!f||!f.place)retu
 function softCut(qs){const s=softN();if(!s||qs.length<=s)return qs;battle.soft=1;track('combat_doux',{n:store.get(TKEY,[]).length+1});return softPick(qs,s)}
 // JEU-80: in those first fights the same kind of question comes 2 or 3 times in a row, so a new rule is not met at every
 // question: the kinds with the most questions first, 3 at most each, then whatever is left, still kind by kind.
-function softPick(qs,s){const ty=q=>String(q&&(q.type==='lect'?q.id:q.th||q.type||q.kind||q.id)||'') /* Lecture: type is 'lect' for all, id = the exercise */,G=new Map();
+// CON-144: against the first three monsters of Lecture, what she hears comes before what she reads
+const heardFirst=(id,L)=>L<3?({ecoute:0,sons:1}[id]??2):0;
+function softPick(qs,s){const rk=g=>g[0].type==='lect'&&battle?heardFirst(g[0].id,battle.L):0;const ty=q=>String(q&&(q.type==='lect'?q.id:q.th||q.type||q.kind||q.id)||'') /* Lecture: type is 'lect' for all, id = the exercise */,G=new Map();
  qs.forEach(q=>{const k=ty(q);if(!G.has(k))G.set(k,[]);G.get(k).push(q)});
- const gs=[...G.values()].sort((a,b)=>Math.min(b.length,3)-Math.min(a.length,3)),out=[];
+ const gs=[...G.values()].sort((a,b)=>rk(a)-rk(b)||Math.min(b.length,3)-Math.min(a.length,3)),out=[];
  for(const g of gs){if(out.length>=s)break;if(g.length>1)out.push(...g.slice(0,Math.min(3,s-out.length)))}
  for(const g of gs)for(const q of g)if(out.length<s&&!out.includes(q))out.push(q);return out}
 function battleFit(n){if(battle&&battle.soft){const h=Math.max(1,Math.min(battle.hits,SOFT_HITS,n));battle.hits=h;battle.max=battle.hp=h*battle.dmg;hpPaint();return}
@@ -4619,6 +4622,7 @@ function testIntro(cat,lang,L,start,extra,resume){arenaStop();battle=null;if(pla
  if(classDone(cat,lang))return classEnd(cat,lang); // JEU-60: no monster after the last one of her class
  const run=resume?runGet(cat,lang):null;if(run)return runIntro(cat,lang,L,run,resume,extra);
  const cd=cdOf(cat,lang);if(cd)return cdScreen(cat,lang,L,cd);
+ if(cat==='lecture'&&readFirst(lang))return trialScreen(trialSay(cat,lang),()=>{arenaStart(cat,L,lang);track('test_debut',{c:cat,l:lang,n:L});start()}); // PAR-72
  const boss=bossClass(cat,lang,L); // 4.105 (JEU-04): the last monster of a class is its grand boss, same Test, bigger entrance
  view().innerHTML=`<div class="intro${boss?' bossin':''}">${boss?`<p class="bossban">👑 ${tt('Le grand boss du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="duel"><div class="mascot m-wave">${avatarSVG('')}</div><span class="vs">VS</span><div class="monster idle${boss?' boss':''}" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
   <h2>${tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat,lang))})}</h2>${boss?`<p class="heard">📜 ${tt('Bats-le pour gagner ton diplôme du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="hp introhp"><span>${hpBoxes(softAhead()?Math.min(hitsToWin(L),SOFT_HITS):hitsToWin(L),0)}</span></div>${nextGift(cat,lang)}${L>=levelsOf(cat,lang)?`<p class="heard">🏆 ${tt('Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.')}</p>`:capped(cat,lang)?`<p class="heard">🔁 ${tt('Révision du {classe} : ce monstre pose les questions que tu as déjà apprises, et il débloque toujours une récompense.',{classe:CLASS_NAME(gradeNow())})}</p>`:''}${extra||''}
@@ -4909,7 +4913,7 @@ function dicteeNumbers(lang,lvl,N,ex){const [lo,hi]=nRange(lvl,lang);
 
 // One number to write: 🔊, what she writes, the keyboard (or the pencil). Used by Orthographe (runChoice) and the free
 // dictation of the parents. o: head (html above), last (is it the last one), done(typed, right), next().
-function numAsk(n,lang,o){const han=isHan(lang),pen=dPen();let typed='',locked=false,unwire=null;window.__dicteeN=n;
+function numAsk(n,lang,o){const han=isHan(lang),pen=dPen();let typed='',locked=false,lockAt=0,unwire=null;window.__dicteeN=n;
  const words=()=>NumWords.say(n,lang),show=()=>{$('typed').textContent=typed};
  const kb=pen?null:letterBoard(lang,c=>{if(locked||typed.length>=40)return;if(c===' '&&(!typed||typed.endsWith(' ')))return;typed+=c;show()},()=>{if(locked)return;typed=typed.slice(0,-1);show()},()=>check());
  view().innerHTML=`${o.head}
@@ -4920,9 +4924,9 @@ function numAsk(n,lang,o){const han=isHan(lang),pen=dPen();let typed='',locked=f
  unwire=kb?kb.wire(view()):null;$('hear').onclick=()=>speak(String(n),lang,.7);
  if(pen){const f=$('pen');f.addEventListener('input',()=>{typed=f.value});f.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}});$('penok').onclick=check;$('penclear').onclick=()=>{if(locked)return;f.value='';typed='';f.focus()}}
  voxPre([String(n)],lang);setTimeout(()=>{if($('hear')&&window.__dicteeN===n)speak(String(n),lang,.7)},250);
- function check(){if(locked){if(!fixWaiting())o.next();return}if(pen)typed=$('pen').value;if(!typed.trim())return;let right;
+ function check(){if(locked){if(!fixWaiting()&&tapLate(lockAt))o.next();return}if(pen)typed=$('pen').value;if(!typed.trim())return;let right;
   try{right=NumWords.accepts(n,lang,typed)}catch(e){$('fb').innerHTML=`<div class="heard">${tt("Petit souci, l'app se recharge.")}</div>`;setTimeout(()=>location.reload(),1200);return}
-  locked=true;const box=$('ans')||$('pen');box.classList.add(right?'ok':'no');if(pen)$('pen').readOnly=true;
+  locked=true;lockAt=performance.now();const box=$('ans')||$('pen');box.classList.add(right?'ok':'no');if(pen)$('pen').readOnly=true;
   const w=han?`<span class="han">${words()}</span> <span class="pyn">${NumWords.pinyin(n)}</span>`:esc(words());
   $('fb').innerHTML=right?`<div class="say ok">${tt('Bravo !')}</div>${han?`<div class="heard">${NumWords.pinyin(n)}</div>`:''}`
    :`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div><div class="yours">${tt('Tu as écrit :')} <s class="${han?'han':''}">${esc(typed)}</s></div>
@@ -5076,6 +5080,8 @@ let fixBtn=null;
 function fixWait(b,say){if(!b)return;fixBtn=b;b._say=say;b.disabled=true;b.classList.add('fixwait');const lab=b.innerHTML;b.innerHTML=tt('🔊 Écoute bien…');
  let done=false;const wake=()=>{if(done)return;done=true;if(fixBtn===b)fixBtn=null;if(!document.body.contains(b))return;b.disabled=false;b.classList.remove('fixwait');b.innerHTML=lab;const re=$('nxre');if(re)re.hidden=false};
  setTimeout(()=>{if(!document.body.contains(b)){wake();return}Promise.resolve(say()).then(wake,wake)},300);setTimeout(wake,30000)}
+// CON-146: a number typed with zeros in front is the same number (« 05 » is 5)
+const noZero=v=>String(v).replace(/^0+(?=\d)/,'');
 const fixWaiting=()=>!!(fixBtn&&document.body.contains(fixBtn)&&fixBtn.disabled);
 // French spacing: a colon, ! or ? never starts a line
 const nbsp=t=>String(t).replace(/ ([:;!?])/g,'\u00a0$1');
@@ -5687,7 +5693,7 @@ function maths(b,c){
 
 // test: the answers count (results, levels, mistakes to see again); otherwise it is practice.
 function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.length)}
- let i=0,typed='',ok=0,locked=false,unwire=null,secs=0;const res=[],day=today();leave=()=>{if(unwire)unwire()};tickStart();
+ let i=0,typed='',ok=0,locked=false,lockAt=0,unwire=null,secs=0;const res=[],day=today();leave=()=>{if(unwire)unwire()};tickStart();
  const R=test?runOpen(run,'maths','',qs.map(runSpec)):null;if(R&&run){i=run.i;ok=run.ok;secs=run.secs||0;[...run.res].forEach((c,j)=>res[j]=c==='1')}
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
  const head=q=>`${dots()}${q.cat&&(test||q.other)?`<div class="qcat">${q.icon} ${esc(q.cat)}</div>`:''}${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}`;
@@ -5699,7 +5705,7 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
   // CON-79: a sum set out in columns (q.col) is filled from the right, « les unités d'abord »: the first digit goes under
   // the units, the next one under the tens; Effacer takes back the last digit written
   const shown=()=>{if(!q.col)return $('ans').textContent=typed||'\u00a0';$('ans').querySelectorAll('span').forEach((x,k)=>x.textContent=typed[2-k]||'')},
-   value=()=>q.col?[...typed].reverse().join('').replace(/^0+(?=\d)/,''):typed;
+   value=()=>noZero(q.col?[...typed].reverse().join(''):typed);
   const kp=(q.cmp||q.choices)?null:keypad(d=>{if(locked||typed.length>=(q.col?3:5))return;typed+=d;shown()},()=>{if(locked)return;typed=typed.slice(0,-1);shown()},()=>answer(value()));
   view().innerHTML=`${head(q)}${q.l?`<div class="ql">${esc(q.l)}</div>`:''}${q.html||`<div class="q" id="qq">${esc(q.q)}</div>`}${q.say?`<div class="row"><button class="btn" id="qsay">🔊 ${tt('Écouter')}</button></div>`:''}${q.obj&&!test?objBtn(q):''}
    ${q.choices?`<div class="choices${q.pics?' pics':''}${q.row?' c4':''}"${q.pics?` style="--pc:${q.choices.length===3?3:2}"`:''}>${q.choices.map(c=>`<button data-c="${esc(c)}"${q.pics?' class="pic"':/^\p{Extended_Pictographic}/u.test(c)?' class="emo"':''}>${q.pics&&q.pics[c]!=null?q.pics[c]:esc(c)}</button>`).join('')}</div>`:q.cmp?`<div class="cmp">${['<','=','>'].map(s=>`<button data-c="${s}">${s}</button>`).join('')}</div>`:q.col?'<div class="pose posr" id="ans"><span></span><span></span><span></span></div>':'<div class="answer" id="ans">&nbsp;</div>'}
@@ -5714,7 +5720,7 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
    <div class="fb" id="fb"></div><div class="row"><button class="btn big ok" id="mok">✓ ${tt('Valider')}</button></div>`;
   const sum=()=>[...sel].reduce((a,j)=>a+q.money.purse[j],0);
   view().querySelectorAll('.purse button').forEach(b=>b.onclick=()=>{if(locked)return;const j=+b.dataset.j;sel.has(j)?sel.delete(j):sel.add(j);b.setAttribute('aria-pressed',sel.has(j))});
-  $('mok').onclick=()=>{if(locked){next();return}if(!sel.size)return;answer(sum())}};
+  $('mok').onclick=()=>{if(locked){if(tapLate(lockAt))next();return}if(!sel.size)return;answer(sum())}};
  // Placing the small hand (horloge m 3): a tap or a drag on the clock turns it to the nearest hour; the big hand stays on 12.
  // After a wrong answer the clock shows the right time.
  const drawClock=q=>{let cur=q.setclock.from;
@@ -5724,7 +5730,7 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
   const turn=e=>{if(locked)return;const r=clk.querySelector('svg').getBoundingClientRect(),a=Math.atan2(e.clientX-r.left-r.width/2,r.top+r.height/2-e.clientY)*180/Math.PI;
    const h=(Math.round(((a+360)%360)/30)+11)%12+1;if(h!==cur){cur=h;clk.innerHTML=clockSVG(cur,0)}};
   clk.onpointerdown=e=>{down=true;try{clk.setPointerCapture(e.pointerId)}catch(x){}turn(e)};clk.onpointermove=e=>{if(down)turn(e)};clk.onpointerup=clk.onpointercancel=()=>{down=false};
-  $('mok').onclick=()=>{if(locked){next();return}answer(cur);if(String(cur)!==String(q.a))clk.innerHTML=clockSVG(q.a,0)};
+  $('mok').onclick=()=>{if(locked){if(tapLate(lockAt))next();return}answer(cur);if(String(cur)!==String(q.a))clk.innerHTML=clockSVG(q.a,0)};
   voxPre([q.say]);$('qsay').onclick=()=>speak(q.say,UI_VOICE,.8);setTimeout(()=>speak(q.say,UI_VOICE,.8),300)};
  // CON-70, the mystery number: the clues come one by one (« Indice suivant »), each read by the voice; a tap crosses a
  // number out or back, a finger slid along the grid crosses (or brings back) every number it passes. ✓ answers when
@@ -5744,12 +5750,13 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
   let sn=0;const say=L=>{const me=++sn;return L.reduce((p,t)=>p.then(()=>me===sn&&speak(t,UI_VOICE,.8)),Promise.resolve())},sayNow=()=>say([q.say,...Y.clues.slice(0,shown)]);
   if($('mnext'))$('mnext').onclick=()=>{if(shown>=Y.clues.length)return;shown++;$('mcl').innerHTML=clues();say([Y.clues[shown-1]]);
    if(shown>=Y.clues.length)$('mnext').disabled=true};
-  $('mok').onclick=()=>{if(locked){next();return}const left=Y.grid.filter(n=>!x.has(n));
+  $('mok').onclick=()=>{if(locked){if(tapLate(lockAt))next();return}const left=Y.grid.filter(n=>!x.has(n));
    if(left.length!==1){$('fb').innerHTML=`<div class="say">${esc(left.length?tt('Il reste plusieurs nombres : barre ceux qui ne vont pas avec les indices.'):tt('Tu as tout barré : touche un nombre pour le remettre.'))}</div>`;return}
    shown=Y.clues.length;$('mcl').innerHTML=clues();if($('mnext'))$('mnext').disabled=true; // the correction lists every clue
    answer(left[0]);const ok=g.querySelector(`[data-n="${q.a}"]`);if(ok)ok.classList.add('ok');if(String(left[0])!==String(q.a)){const no=g.querySelector(`[data-n="${left[0]}"]`);if(no)no.classList.add('no')}};
   voxPre([q.say,...Y.clues]);$('qsay').onclick=sayNow;setTimeout(()=>say([q.say,Y.clues[0]]),300)};
- function answer(v){if(locked){next();return}if(v===''||v==null)return;locked=true;const q=qs[i],right=String(v)===String(q.a);
+ function answer(v){if(locked){if(tapLate(lockAt))next();return}if(v===''||v==null)return;locked=true;lockAt=performance.now(); // TEC-45: a double tap on an answer does not skip its correction
+  const q=qs[i],right=String(v)===String(q.a);
   res[i]=right;if(right)ok++;beep(right);secs+=tick();track('reponse',{c:'maths',k:qKey(q),r:right,sec:tickLast,m:test?'test':'ex'});
   if(!right)logError('maths',q.cat||E.title,q.q||q.say||q.l||'',withUnit(v,q),(q.calc||['',q.a,'']).join(''),test);
   if(test){record(mKey(q.type),right);const mid=q.type+':'+q.k;
@@ -5892,8 +5899,10 @@ const isAre=(N,one,many)=>N.p?many:one;
    little relief. The decoration moves slowly and never catches a tap. The place she touches lifts under her finger;
    after a right answer a pin with her character's head drops on it, and the animal or monument of the place pops up
    (only after the answer: before, it would give the answer away). */
+// CON-145: a continent and a country can have the same code (af: Afrique, Afghanistan; am: Amérique, Arménie), so a
+// continent (hiCont) lights up by its countries only, a country by its own code only
 function mapSVG(o){const v=GEO.views[o.view||'world'],hi=o.hi,k=v[2]/960;
- const fill=r=>o.mode==='cont'?CONT_COL[contReg(r)]:(hi&&(r.id===hi||(o.hiCont&&contReg(r)===hi))?'#F07A2B':o.view==='france'&&r.id!=='fr'||o.view==='uk'&&!UK_NAT.includes(r.id)?'#D9D2C2':'#EEDDB4');
+ const fill=r=>o.mode==='cont'?CONT_COL[contReg(r)]:(hi&&(o.hiCont?contReg(r)===hi:r.id===hi)?'#F07A2B':o.view==='france'&&r.id!=='fr'||o.view==='uk'&&!UK_NAT.includes(r.id)?'#D9D2C2':'#EEDDB4');
  // Antarctica gets a grey outline so it stands out from the light blue sea
  const stroke=r=>r.c==='an'?'#9AA6B2':o.mode==='cont'?CONT_COL[contReg(r)]:'#FFF8E6';
  return `<svg class="map${o.tap?' tap':''}${o.oceans?' oceans':''}" data-mode="${o.mode||''}" viewBox="${v.join(' ')}" role="img" aria-label="${tt('carte')}">
@@ -6091,7 +6100,9 @@ const FUN={maths:[tt("Entraîne-toi sur tes tours de magie"),tt("Lance tes sorts
  orthographe:[tt("Écris les mots sans faute, comme une vraie écrivaine"),tt("Affronte les monstres des fautes")],
  grammaire:[tt("Mène l'enquête sur les mots, comme une vraie détective"),tt("Affronte les monstres de la grammaire")]};
 // JEU-30 (Glums 22/12): Exercice and Test right under the character, the monsters below them
-function catHome(cat){if(catSoon(cat))return soonPage(cat);header(CATS[cat].name,'#');if(!langCat(cat)&&placeNeeded(cat))return trialIntro(cat,'');const v=beaten(cat);
+function catHome(cat){if(catSoon(cat))return soonPage(cat);header(CATS[cat].name,'#');if(!langCat(cat)&&placeNeeded(cat))return trialIntro(cat,'');
+ const fl=firstDirect(cat);if(fl)return cat==='lecture'?LECT.route('test',fl):trialIntro(cat,fl); // PAR-72
+ const v=beaten(cat);
  const L=langCat(cat)?null:level(cat),nextM=L==null?'':classDone(cat)?'🎓 '+tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat))}); // JEU-60
  const only=ftuePicking(); // PAR-68 (Glums 26/12): before her very first fight, nothing but « Test »
  view().innerHTML=`<div class="cathero"><div class="mascot m-wave">${avatarSVG('')}</div>
@@ -6137,6 +6148,12 @@ const dLangs=()=>profLangs().filter(l=>KEYS[l]);
 // 4.80, CON-73: Orthographe and the reading have one row of monsters per language; the others one row
 const langCat=c=>c==='orthographe'||c==='lecture';
 const catLangs=c=>c==='orthographe'?dLangs():c==='lecture'?(window.LECT?LECT.langs():[]):[''];
+// PAR-72 (26/12): the first fight of a subject takes ONE screen, where Gribouille speaks, in every subject. Lecture and
+// Orthographe asked for two more taps (Test, then « Combattre ! »), which a child who cannot read has to guess. With one
+// language: the language of that first fight, else '' (several languages: she still chooses hers on the Test page).
+// Lecture has no placement fight: her first one is the one before any Test, on a profile made by the first launch.
+const readFirst=l=>{const f=store.get('devoirs.ftue',null);return !!(f&&f.place)&&level('lecture',l)===0&&!store.get(TKEY,[]).some(t=>isAct(t,'lecture',l))};
+const firstDirect=c=>{if(!langCat(c))return '';const L=catLangs(c);return L.length===1&&(c==='lecture'?readFirst(L[0]):placeNeeded(c,L[0]))?L[0]:''};
 const langRow=(c,l)=>`${LANGS[l].flag} ${esc(langTitle(l))}`;
 const langTitle=l=>LANGS[l].name+(l==='zh-CN'?' (zhōngwén)':'');
 const dPen=()=>!!store.get('devoirs.dictee.pen',false);
@@ -6226,7 +6243,7 @@ function exerciseQs(th,cat,step){const top=sLevels(th,cat)[step],pool=sQs(cat).f
 /* ---------- questions with choices (geography and science) ---------- */
 // Each answer has its own big 🔊 beside it (a separate button, so listening never answers).
 function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs.length)}const cat=cfg.cat,lang=cfg.lang||'',qcm=QCM_CATS.includes(cat),SAY=qcm?.72:.85; // science questions are longer sentences: read a little slower
- let i=0,ok=0,locked=false,secs=0;const res=[],wrote=[];let numOff=null;const numStop=()=>{if(numOff)numOff();numOff=null};leave=numStop;tickStart();
+ let i=0,ok=0,locked=false,lockAt=0,secs=0;const res=[],wrote=[];let numOff=null;const numStop=()=>{if(numOff)numOff();numOff=null};leave=numStop;tickStart();
  const R=test?runOpen(run,cat,lang,qs.map(runSpec)):null;if(R&&run){i=run.i;ok=run.ok;secs=run.secs||0;[...run.res].forEach((c,j)=>res[j]=c==='1')}
  const label=(q,id)=>q.labels?q.labels[id]:cap(gname(id).n);
  // what she chose, in words, for the correction (none for a flag: the right flag is shown instead)
@@ -6260,7 +6277,7 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
     clear();aim=v;aimEl=t;parts.forEach(x=>x.classList.add('aim'));sfx('pop');const m=$('maim');if(m)m.hidden=false})}
   const said=q.voice||q.say;voxPre([said,...(q.noHear?[]:(q.choices||[]).map(id=>cap(label(q,id)))),q.fix],V);
   $('qsay').onclick=()=>speak(said,V,SAY);setTimeout(()=>speak(said,V,SAY),250)};
- function answer(v,el){if(locked){if(!fixWaiting())next();return}if(!v)return;locked=true;const q=qs[i],right=v===q.a;res[i]=right;if(right)ok++;beep(right);secs+=tick();track('reponse',{c:cat,k:qKey(q),r:right,sec:tickLast,m:test?'test':'ex'});
+ function answer(v,el){if(locked){if(!fixWaiting()&&tapLate(lockAt))next();return}if(!v)return;locked=true;lockAt=performance.now();const q=qs[i],right=v===q.a;res[i]=right;if(right)ok++;beep(right);secs+=tick();track('reponse',{c:cat,k:qKey(q),r:right,sec:tickLast,m:test?'test':'ex'});
   if(test){record(q.statKey,right);if(right){if(q.recycled)missFix(q.missKey,q.recycled)}else missAdd(q.missKey,q.k,{spec:q.spec});right?battleHit():battleMiss(q.kind);runTick(R,i+1,ok,res.map(x=>x?'1':'0').join(''),secs)}
   if(!right)logError(cat,q.cat,q.say,q.form==='flag'?gname(v).n:label(q,v),q.form==='flag'?gname(q.a).n:q.labels?label(q,q.a):q.fixShow||q.fix,test,q.lg);
   const svg=view().querySelector('.map');
@@ -7453,15 +7470,17 @@ function guideTip(text,target,pose='point',say){const old=$('ftip');if(old)old.r
 // changes. Finished: a new starting level, the victories (so the presents) kept in place.w, the monsters already beaten in
 // place.b, as [first, after the last] ranges.
 function trialIntro(cat,lang,redo){arenaStop();battle=null;header(CATS[cat].name,'#');companion(cat);if(redo){pgateClose();$('parbtn').hidden=true} // the device goes to the child (PAR-48)
- const t=redo?G_SAY.redo:trialSay(cat,lang);
+ if(UIL==='zh'&&cat!=='lecture')document.body.classList.toggle('pyon',pyShown(cat,lang||undefined)); // the same rule as route(), for a fight opened from the subject's page
  const R=redo?null:trunGet(cat,lang); // JEU-110: a starting fight left on the way goes on where she was
- view().innerHTML=`<div class="fcard trial">${guideHTML(t,'think')}<div class="mascot m-wave fme">${avatarSVG('')}</div><div class="row"><button class="btn main big" id="tgo">⚔️ ${R?tt('Reprendre le combat'):tt("C'est parti !")}</button></div></div>`;
- document.body.classList.add('nocorner');guideWire(view());setTimeout(()=>gSpeak(t),G_IN);
- $('tgo').onclick=()=>{if(R&&trialResume(cat,lang,R))return;trunClear(cat,lang);const P=trialProbes(cat,lang,redo),T=trialQs(cat,lang,P);if(!T.qs.length){if(!redo)store.set(placeKey(cat,lang),{L:0,d:today()});return route()}
+ trialScreen(redo?G_SAY.redo:trialSay(cat,lang),()=>{if(R&&trialResume(cat,lang,R))return;trunClear(cat,lang);const P=trialProbes(cat,lang,redo),T=trialQs(cat,lang,P);if(!T.qs.length){if(!redo)store.set(placeKey(cat,lang),{L:0,d:today()});return route()}
   arenaStart(cat,T.levels[0],lang);track('essai_debut',{c:cat,l:lang,n:T.levels[0]});Object.assign(battle,{trial:{cat,lang,redo:!!redo,levels:T.levels,qs:T.qs,log:[]},hits:999,max:999,hp:999});
   const a=$('arena');if(a){a.classList.add('trialarena')}
   const E={id:'test',title:'Test'};
-  if(cat==='maths')runMaths(E,T.qs,true);else if(cat==='lecture')LECT.playTrial(lang,T.qs);else runChoice(E,T.qs,true,{cat,lang})}}
+  if(cat==='maths')runMaths(E,T.qs,true);else if(cat==='lecture')LECT.playTrial(lang,T.qs);else runChoice(E,T.qs,true,{cat,lang})},R?tt('Reprendre le combat'):'')}
+// the one screen before a first fight: Gribouille says what is coming, her character waves, one button (PAR-72: Lecture too)
+function trialScreen(t,start,label){
+ view().innerHTML=`<div class="fcard trial">${guideHTML(t,'think')}<div class="mascot m-wave fme">${avatarSVG('')}</div><div class="row"><button class="btn main big" id="tgo">⚔️ ${label||tt("C'est parti !")}</button></div></div>`;
+ document.body.classList.add('nocorner');guideWire(view());setTimeout(()=>{if($('tgo'))gSpeak(t)},G_IN);$('tgo').onclick=start}
 // JEU-110: the saved starting fight rebuilt from its recipes; false if one question can no longer be made (content
 // changed: a new starting fight then) or for Lecture (no starting fight since 4.80)
 function trialResume(cat,lang,R){const mk=cat==='maths'?make:cat==='geo'?makeGeo:QCM_CATS.includes(cat)||cat==='orthographe'?(sp=>makeSci(sp,cat)):null;
@@ -8217,7 +8236,7 @@ function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
  hpPaint(); // JEU-81
  track('tuto',{e:'debut'});
  const draw=()=>{if(unwire)unwire();unwire=null;typed='';locked=false;const q=qs[i];battle.tutoq=q; // PAR-46: what the hand shows
-  const kp=q.choices?null:keypad(d=>{if(locked||typed.length>=3)return;typed+=d;$('ans').textContent=typed},()=>{if(locked)return;typed=typed.slice(0,-1);$('ans').textContent=typed||' '},()=>answer(typed));
+  const kp=q.choices?null:keypad(d=>{if(locked||typed.length>=3)return;typed+=d;$('ans').textContent=typed},()=>{if(locked)return;typed=typed.slice(0,-1);$('ans').textContent=typed||' '},()=>answer(noZero(typed)));
   view().innerHTML=`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':j<i?' ok':''}"></span>`).join('')}</div>
    <div class="tutip">${guideHTML(q.tip,'point')}</div>
    ${q.q?`<div class="q" id="qq">${esc(q.q)}</div>`:''}${q.say?`<div class="row"><button class="btn big tuear" id="qsay">🔊 ${tt('Écouter')}</button></div>`:''}
@@ -8937,6 +8956,28 @@ function voyage(){header(tt('Le voyage autour du monde'),'#geo/exercice');if(!vo
   <div class="row"><button class="btn main big" id="voyagain">${tt('Refaire un voyage')}</button><button class="btn big" id="voydone">${tt('Terminer')}</button></div></div>`;
   $('voysay').onclick=()=>voySay(say);voySay(say);$('voyagain').onclick=()=>voyage();$('voydone').onclick=()=>go('#geo/exercice')}
  step1()}
+
+/* ---------- TEC-45: a double tap never acts on the next screen ---------- */
+/* A young child often taps twice. The second tap used to land on the screen that had just come: it picked an egg before
+   the three were seen, answered the next question, opened the parents' form. So for half a second after a new screen,
+   fingers (and the pencil) do nothing; the mouse is only stopped on a real double click.
+   A new screen = buttons that have just come straight into the page (#view), into a full-screen layer (first launch,
+   eggs, presents, parents' gate), or such a layer opening or closing. What changes inside a screen (keys typed, the
+   correction, tiles placed, small bubbles) is not one: typing fast stays possible. */
+const TAP={at:-1e9,down:-1e9,kind:'',wait:500};
+const tapLate=t=>performance.now()-t>TAP.wait+200; // a correction left by a second tap on the same answer (see runMaths)
+(function(){const layers=new WeakSet(),BT='button,input,select,textarea,a[href],[data-go]';
+ const born=()=>{TAP.at=performance.now()};
+ const hasBtn=ns=>[...ns].some(n=>n.nodeType===1&&(n.matches(BT)||n.querySelector(BT)));
+ const inside=new MutationObserver(l=>{if(l.some(m=>hasBtn(m.addedNodes)))born()});
+ const covers=e=>{if(e.nodeType!==1)return false;const c=getComputedStyle(e);if(c.position!=='fixed'||c.pointerEvents==='none'||c.display==='none')return false;
+  const r=e.getBoundingClientRect();return r.width>=innerWidth*.9&&r.height>=innerHeight*.9};
+ const over=new MutationObserver(l=>l.forEach(m=>{m.addedNodes.forEach(e=>{if(covers(e)){layers.add(e);inside.observe(e,{childList:true});born()}});m.removedNodes.forEach(e=>{if(layers.has(e))born()})}));
+ inside.observe($('view'),{childList:true});over.observe(document.body,{childList:true});
+ [...document.body.children].forEach(e=>{if(covers(e)){layers.add(e);inside.observe(e,{childList:true})}});
+ window.addEventListener('pointerdown',e=>{TAP.kind=e.pointerType},true);
+ window.addEventListener('click',e=>{if(!e.isTrusted||!e.detail||performance.now()-TAP.at>TAP.wait)return;
+  if(TAP.kind==='mouse'&&e.detail<2)return;e.stopImmediatePropagation();e.preventDefault()},true)})();
 </script>
 
 <script>
