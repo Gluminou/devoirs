@@ -58,8 +58,8 @@
     var el = document.createElement('div'); el.id = 'mmfam'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
     // sur l'iPad, l'app installée a son propre stockage : ce qui est tapé dans Safari n'y arrive pas, donc on installe d'abord
     var pas = installee() ? '' : '<h2>' + esc(tt("D'abord, installez l'app")) + '</h2><ol>' + (ios
-      ? '<li>' + esc(tt('Dans Safari, touchez le bouton Partager')) + ' ' + PARTAGE + '</li><li>' + esc(tt("Choisissez « Sur l'écran d'accueil »")) + '</li>'
-      : '<li>' + esc(tt('Dans Chrome, ouvrez le menu ⋮')) + '</li><li>' + esc(tt("Choisissez « Ajouter à l'écran d'accueil »")) + '</li>') +
+      ? '<li>' + esc(tt('Dans Safari, touchez le bouton Partager')) + ' ' + PARTAGE + ' ' + esc(tt("(parfois rangé dans le menu à côté de l'adresse)")) + '</li><li>' + esc(tt("Choisissez « Sur l'écran d'accueil », puis « Ajouter »")) + '</li>'
+      : '<li>' + esc(tt('Dans Chrome, ouvrez le menu ⋮ en haut à droite')) + '</li><li>' + esc(tt("Choisissez « Installer et créer un raccourci », puis « Installer » (ou « Ajouter à l'écran d'accueil »)")) + '</li>') +
       '<li>' + esc(tt("Ouvrez Monstres Malins depuis sa nouvelle icône, puis tapez votre code")) + '</li></ol>';
     el.innerHTML = '<div class="p"><form class="c" autocomplete="off"><img src="icon-192.png" alt=""><h1>' + esc(tt("Monstres Malins|nom de l'app")) + '</h1>' + pas +
       '<label for="mmcode">' + esc(tt('Votre code')) + '</label><input id="mmcode" maxlength="12" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX">' +
@@ -92,8 +92,10 @@
     var x = chemin === 'fichier' ? fichier : parse((parse(L.getItem(K_BK), []).find(function (y) { return y.name === chemin; }) || {}).body, null);
     return x && x.app === 'devoirs' && x.data && typeof x.data === 'object' ? Promise.resolve(x) : Promise.reject(new Error(tt("Ce fichier n'est pas une copie de Monstres Malins.")));
   }
+  // TEC-55 : le journal d'usage (écrans, combats quittés, temps de réponse, erreurs ; ni nom ni texte tapé, voir TRACK dans
+  // 01-socle.js) part dans le même fichier, pour le bilan de l'essai. « Reprendre une copie » ne lit que data : il n'y revient pas.
   function copie() { // un .txt : tous les appareils acceptent de le partager et de le ranger
-    var j = new Date(), txt = JSON.stringify({ v: 1, app: 'devoirs', at: j.toISOString(), why: 'copie', release: typeof APP_RELEASE !== 'undefined' ? APP_RELEASE : '', data: bkSnap() });
+    var j = new Date(), txt = JSON.stringify({ v: 1, app: 'devoirs', at: j.toISOString(), why: 'copie', release: typeof APP_RELEASE !== 'undefined' ? APP_RELEASE : '', data: bkSnap(), journal: parse(L.getItem('devoirs-local.track'), []) });
     var nom = 'monstres-malins-' + j.toISOString().slice(0, 10) + '.txt', f = null;
     try { f = new File([txt], nom, { type: 'text/plain' }); } catch (e) {}
     if (f && navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f] });
@@ -108,6 +110,7 @@
   }
   function ecran(el) {
     el.innerHTML = '<p class="note" style="text-align:left;margin:0">' + esc(tt("La progression est seulement sur cet appareil. Si l'app est supprimée, elle est perdue : gardez une copie de temps en temps.")) + '</p>' +
+      '<p class="note" style="text-align:left;margin:0">' + esc(tt("La copie contient le surnom, la progression et l'usage du jeu : écrans ouverts, temps de réponse, bugs. Vous seul décidez de l'envoyer.")) + '</p>' +
       '<div class="row"><button class="btn big main" id="fmsave">💾 ' + esc(tt('Enregistrer une copie')) + '</button></div>' +
       '<div class="row"><label class="btn">↩️ ' + esc(tt('Reprendre une copie')) + '<input type="file" id="fmfile" hidden></label></div>' +
       '<div class="fb" id="fmfb" role="alert"></div>' +
