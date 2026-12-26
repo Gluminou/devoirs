@@ -38,7 +38,10 @@ function famScreen(){header(tt('Les enfants'),'#');if(SBX)return home();let ask=
  draw()}
 function gradeName(g){return typeof GRADES!=='undefined'&&Array.isArray(GRADES)?((GRADES.find(x=>x[0]===g)||[])[1]||g):g}
 function famAdd(){const l=famList();let id;do{id=Math.random().toString(36).slice(2,8).replace(/[^a-z0-9]/g,'')}while(id.length<4||l.some(x=>x.id===id));
- l.push({id,at:new Date().toISOString().slice(0,10)});localStorage.setItem(FAM_K,JSON.stringify(l));famGo(id)}
+ l.push({id,at:new Date().toISOString().slice(0,10)});localStorage.setItem(FAM_K,JSON.stringify(l));try{sessionStorage.setItem('mm.ajout',id)}catch(e){}famGo(id)}
+// PAR-42: a parent is adding this child right now (the Espace parents, then its first launch, app not closed since): the
+// parent is there, so the first launch opens their form at once instead of sending the child to fetch a grown-up.
+function famAdding(){try{return !!PID&&sessionStorage.getItem('mm.ajout')===PID}catch(e){return false}}
 // every key of that child goes, after a backup of the whole family; the backup failing stops everything
 async function famRemove(id){if(!id||id===PID)return;await bkSave(bkSnap(),'avant-retrait-enfant');
  const gone=[];for(let i=0;i<localStorage.length;i++){const r=localStorage.key(i),m=r&&FAM_RE.exec(r);if(m&&m[2]===id)gone.push(r)}
