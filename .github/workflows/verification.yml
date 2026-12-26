@@ -130,6 +130,9 @@ jobs:
         run: node tools/check-fin-de-test.mjs
       - name: Le combat contre Pépin tient dans l'écran
         run: node tools/check-tutoriel.mjs
+      # JEU-144, JEU-145 (Glums, 26 décembre 2026) : le clavier sur 2 lignes, sous la question, et des mots jamais coupés.
+      - name: Les réponses d'un combat restent dans l'écran
+        run: node tools/check-clavier.mjs
 
       # TEC-33 (Glums, 23 décembre 2026) : les premiers jours d'un nouvel enfant, rejoués, donnent les mêmes chiffres sur
       # tous les écrans (bestiaire, matières, Espace parents, suivi).

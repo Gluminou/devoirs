@@ -137,8 +137,8 @@ main:empty{display:none}
 /* keypad */
 .answer{font-family:var(--display);font-size:64px;font-weight:600;min-height:86px;width:min(260px,100%);border-bottom:4px solid var(--line);text-align:center;margin:0 auto;font-variant-numeric:tabular-nums;line-height:1.3}
 .answer.ok{color:var(--ok);border-color:var(--ok)}.answer.no{color:var(--bad);border-color:var(--bad)}
-.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:360px;margin:0 auto;width:100%}
-.pad button{border:1.5px solid var(--line);background:var(--paper);border-radius:18px;font-family:var(--display);font-size:32px;font-weight:600;min-height:68px}
+.pad{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(6px,1.4vw,10px);max-width:600px;margin:0 auto;width:100%}
+.pad button{border:1.5px solid var(--line);background:var(--paper);border-radius:18px;font-family:var(--display);font-size:30px;font-weight:600;min-height:62px;padding-inline:0}
 .pad .go{background:var(--ok);border-color:var(--ok);color:#fff}
 .q{font-family:var(--display);font-size:clamp(44px,12vw,68px);font-weight:600;text-align:center;font-variant-numeric:tabular-nums;line-height:1.2}
 .ql{text-align:center;font-weight:800;color:var(--muted);font-size:19px}
@@ -1654,7 +1654,7 @@ html.cataon{overflow:hidden}
 @media(max-width:700px){.omat{grid-template-columns:1fr auto;gap:8px;padding:8px}.op{grid-column:1/-1;display:flex;gap:8px;align-items:center;justify-content:center;order:3}.op small{margin:0}.opks{min-height:0}.omsg{order:4;font-size:16px}
  .obox{grid-template-columns:repeat(5,31px);gap:3px;padding:6px}.obox span{width:31px;height:31px}.obox .jet{width:27px;height:27px}.ojs{gap:5px;min-height:70px}.ojs .jet{width:29px;height:29px}.opack{grid-template-columns:repeat(5,8px);gap:1px;padding:4px}.opack i{width:8px;height:8px;box-shadow:none}.obon .answer{min-height:60px;font-size:44px}}
 @media(prefers-reduced-motion:reduce){.obox.full,.opack.new{animation:none}}
-.obq .answer{min-height:56px;font-size:42px}.obq .pad{gap:6px}.obq .pad button{min-height:50px;font-size:27px;border-radius:14px}.obon .q{font-size:clamp(28px,5vw,44px);min-height:0;padding:0}
+.obq .answer{min-height:56px;font-size:42px}.obq .pad{gap:6px}.obq .pad button{min-height:52px;font-size:27px;border-radius:14px}.obon .q{font-size:clamp(28px,5vw,44px);min-height:0;padding:0}
 /* JEU-97 (Glums 25/12): a phone on its side is asked to stand up (41-telephone-debout.js, same condition as PHONE_FLAT).
    The page is hidden without being moved (opacity: her place in it is kept); her theme, band and ground, stays around
    Gribouille. Above everything but the key screen of sync.js. */
@@ -1963,23 +1963,14 @@ body.vicpage header,body.vicpage #backfloat{display:none}
  body.battle #view{gap:10px;position:relative}
  body.battle .q{font-size:52px}
  body.battle .answer{min-height:56px;font-size:44px;line-height:1.2}
- body.battle .pad{gap:8px}
- body.battle .pad button{min-height:52px;font-size:28px;border-radius:16px}
+ body.battle .pad button{min-height:58px;border-radius:16px}
  body.battle #view>.row:has(>#qsay:only-child){position:absolute;right:0;top:12px}
  body.battle #view:has(>.row>#qsay:only-child)>.pb{max-width:620px}
- /* full review 4.159: the tutorial keeps « Écouter » under its instruction (in the corner, it covered the end of it), and puts
-    the keys of its typed question beside the question, so that the green tick shows without scrolling */
+ /* full review 4.159: the tutorial keeps « Écouter » under its instruction (in the corner, it covered the end of it) */
  body.battle #view:has(>.tutip)>.row:has(>#qsay:only-child){position:static}
- body.battle #view:has(>.tutip):has(>.pad){display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:24px;align-items:center;align-content:start}
- body.battle #view:has(>.tutip):has(>.pad)>*{grid-column:1}
- body.battle #view:has(>.tutip):has(>.pad)>.pad{grid-column:2;grid-row:1/span 5}
- /* a picture to count or to read, and the keys next to it */
- body.battle #view:has(>.answer):has(>.frames,>.blocks,>.tbl,>.packs,>.shape,>.mixb,>.shop){display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:24px;grid-auto-flow:row dense;align-items:center}
- body.battle #view:has(>.answer):has(>.frames,>.blocks,>.tbl,>.packs,>.shape,>.mixb,>.shop)>*{grid-column:1/-1}
- body.battle #view:has(>.answer)>:is(.frames,.blocks,.tbl,.packs,.shape,.mixb,.shop){grid-column:1;grid-row:span 2;justify-self:center;margin-block:0}
- body.battle #view:has(>.answer):has(>.frames,>.blocks,>.tbl,>.packs,>.shape,>.mixb,>.shop)>:is(.answer,.pad){grid-column:2}
- body.battle #view:has(>.mixb):has(>.tbl)>:is(.mixb,.tbl){grid-row:span 1}
- body.battle #view:has(>.answer)>.fb{order:9}
+ /* a picture to count or to read: everything in one centred column, the keys under it (JEU-144) */
+ body.battle #view:has(>.answer):has(>.frames,>.blocks,>.tbl,>.packs,>.shape,>.mixb,>.shop){display:flex;flex-direction:column;align-items:center;gap:8px}
+ body.battle #view:has(>.answer)>:is(.frames,.blocks,.tbl,.packs,.shape,.mixb,.shop){margin-block:0;max-width:100%}
  body.battle .frames{gap:10px}
  body.battle .frames:has(>.frame:nth-child(5)) .frame{grid-template-columns:repeat(5,34px);gap:2px;padding:4px}
  body.battle .frames:has(>.frame:nth-child(5)) .frame span{height:30px;font-size:23px}
@@ -1994,7 +1985,133 @@ body.vicpage header,body.vicpage #backfloat{display:none}
  body.battle .gchoices .gc,body.battle .gchoices .hear{min-height:54px}
  /* a sum alone on the screen: big figures and big keys again */
  body.battle #view:has(>#qq):not(:has(>.pb,>.row,>.omat,>.frames,>.blocks,>.shape)) .q{font-size:62px}
- body.battle #view:has(>#qq):not(:has(>.pb,>.row,>.omat,>.frames,>.blocks,>.shape)) .pad button{min-height:clamp(52px,calc((100svh - var(--band-h) - 504px)/4),68px)}
+ body.battle #view:has(>#qq):not(:has(>.pb,>.row,>.omat,>.frames,>.blocks,>.shape)) .pad button{min-height:clamp(58px,calc((100svh - var(--band-h) - 504px)/2),76px)}
+}
+
+/* JEU-144: during a fight, the answers stay on the screen without a smaller fight (Glums 26/12: a small window takes the fun away) */
+body.battle .answer{min-height:50px;font-size:40px;line-height:1.15}
+/* an iPad held upright has the room: bigger keys */
+@media (orientation:portrait) and (min-width:700px){.pad{max-width:660px}.pad button,body.battle .pad button{min-height:80px;font-size:36px}}
+/* many tens to count: smaller frames, more of them side by side */
+body.battle .frames:has(>.frame:nth-child(9)) .frame{grid-template-columns:repeat(5,28px);gap:2px;padding:4px}
+body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:21px}
+@media (max-width:600px){
+ body.battle #view{gap:6px}
+ body.battle .q{min-height:0;padding:0}
+ body.battle #view>.row:has(>#qsay:only-child) .btn{min-height:44px;padding-block:6px}
+ body.battle .pad button{min-height:54px}
+ body.battle .answer{min-height:46px;font-size:38px}
+ body.battle #view:has(>.answer)>:is(.frames,.blocks,.tbl,.packs,.shape,.mixb,.shop){margin-block:0}
+ /* « Écouter » on the left of the line where the number is written, and one instruction line when the question follows it */
+ body.battle #view>.row:has(>#qsay:only-child):has(+.answer){justify-content:flex-start;margin-bottom:-54px}
+ body.battle #view>.row:has(>#qsay:only-child)+.answer{width:120px}
+ body.battle #view>.ql:has(~.pb){display:none}
+ body.battle .tbl td,body.battle .tbl th{padding-block:4px}
+ body.battle .frames{gap:6px}
+ body.battle .frames:has(>.frame:nth-child(2)) .frame{grid-template-columns:repeat(5,28px);gap:2px;padding:4px}
+ body.battle .frames:has(>.frame:nth-child(2)) .frame span{height:28px;font-size:21px}
+ body.battle .frames:has(>.frame:nth-child(7)) .frame{grid-template-columns:repeat(5,19px);gap:1px;padding:3px}
+ body.battle .frames:has(>.frame:nth-child(7)) .frame span{height:20px;font-size:16px;border-radius:5px}
+ /* the figure to copy and its four copies */
+ body.battle :is(.shape,.gfig):has(~.choices.pics){height:118px;width:auto}
+ body.battle .choices.pics{gap:8px}
+ body.battle .choices.pics .pic{padding-block:4px}
+ body.battle .choices.pics .pic svg{max-height:76px}
+ /* a photo or a plan, a little lower */
+ body.battle .bigpic:has(+.gchoices) svg.gscene{width:auto;max-width:100%;height:clamp(140px,calc(100svh - 662px),230px)}
+ body.battle .gchoices.grid2{gap:8px}
+ /* Lecture: the word to write and its letters, the text and its four pictures */
+ body.battle .lwrap .lbig.lsm{font-size:64px;margin:0}
+ body.battle .lwrap #lhear{min-height:48px;padding:6px 18px;font-size:19px}
+ body.battle .lwrap .lline{min-height:66px;padding:4px}
+ body.battle .lwrap .lbank{margin:10px auto 8px;gap:8px}
+ body.battle .lwrap .lbank.lspell .ltile{min-width:50px;min-height:54px;padding:6px 10px}
+ body.battle .lwrap .row:has(>#lok){flex-wrap:nowrap;gap:8px}
+ body.battle .lwrap #lundo{min-height:54px;padding:6px 10px;font-size:15px;line-height:1.2}
+ body.battle .lwrap #lok{min-height:54px;padding:8px 18px;font-size:19px;white-space:nowrap}
+ body.battle .lwrap .ltext{padding:6px 14px 8px;margin:2px auto 6px;font-size:20px;line-height:1.45}
+ body.battle .lwrap .lq{margin:2px auto 6px}
+ body.battle .lwrap :is(.lpics,.lwords){gap:8px}
+ body.battle .lwrap .lpics.tx .lpic{min-height:76px;padding:4px 0}
+}
+/* a small phone (iPhone SE): no title line, the way back sits in the corner of the fight, as on an iPad on its side */
+@media (max-width:600px) and (max-height:760px){
+ body.battle:not(:has(.tutoarena)) .top{position:absolute;left:max(18px,env(safe-area-inset-left,0px));right:18px;z-index:30;pointer-events:none;margin-top:4px}
+ body.battle:not(:has(.tutoarena)) .top>*{pointer-events:auto}
+ body.battle:not(:has(.tutoarena)) .top h1{visibility:hidden}
+ body.battle #view{gap:6px}
+ body.battle .pad button{min-height:48px}
+ body.battle .bigpic:has(+.gchoices) svg.gscene{height:112px}
+ body.battle .mapbox:has(+.gchoices){width:fit-content;max-width:100%;margin:0 auto;padding:4px}
+ body.battle .mapbox:has(+.gchoices) .map{height:120px;width:auto;max-width:100%}
+ body.battle .gq{font-size:20px;line-height:1.2}
+ body.battle .gchoices.grid2 .gc{min-height:50px;padding-block:3px}
+ body.battle .gchoices.grid2 .hear{min-height:50px}
+ body.battle .pb{font-size:18px;line-height:1.35}
+ body.battle :is(.shape,.gfig):has(~.choices.pics){height:84px}
+ body.battle .choices.pics .pic svg{max-height:56px}
+ body.battle .tbl td,body.battle .tbl th{padding-block:1px;font-size:19px}
+ body.battle .lwrap .lpic{min-height:84px;padding:4px 0;font-size:50px}
+ body.battle .lwrap .lpics.tx .lpic{min-height:58px;font-size:42px}
+ body.battle .lwrap .lbig{font-size:64px;margin:0 0 4px}
+ body.battle .lwrap .lbig.lsm{font-size:50px}
+ body.battle .lwrap .lwords .gc{min-height:58px}
+ body.battle .lwrap .lbank.lspell .ltile{min-width:46px;min-height:48px;padding:4px 8px}
+ body.battle .lwrap .lword{margin:0 0 8px}
+ body.battle .lwrap .ltext{font-size:18px;line-height:1.35}
+ body.battle .lwrap .lconsigne{font-size:16px;line-height:1.2;margin:0}
+ body.battle .lwrap .lline{min-height:58px}
+ body.battle .frames:has(>.frame:nth-child(9)){gap:4px}
+ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:16px;font-size:14px}
+}
+/* the things to count beside the table to fill: side by side on a screen held sideways, smaller on a phone */
+@media (orientation:landscape) and (min-width:900px) and (max-height:900px){
+ body.battle #view:has(>.answer):has(>.mixb):has(>.tbl){display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;justify-items:center;align-items:center}
+ body.battle #view:has(>.answer):has(>.mixb):has(>.tbl)>*{grid-column:1/-1;width:100%}
+ body.battle #view:has(>.answer):has(>.mixb)>.mixb{grid-column:1;justify-self:end;width:auto}
+ body.battle #view:has(>.answer):has(>.mixb)>.tbl{grid-column:2;justify-self:start;width:auto}
+ body.battle .bars:has(~.answer){margin:0 auto;padding:3px 8px}
+ body.battle .bars:has(~.answer) svg{height:clamp(120px,calc(100svh - 600px),200px);width:auto;display:block;margin:0 auto}
+ body.battle #view:has(>.answer):has(>.mixb):has(>.tbl)>.answer{width:min(260px,100%)}
+}
+@media (max-width:600px){
+ body.battle .mixb{margin:0 auto;padding:5px;font-size:23px;gap:2px 7px;max-width:330px}
+ body.battle .blocks{min-height:0}
+ body.battle .pkey{margin:0}
+ body.battle .pb{line-height:1.35}
+ body.battle .tbl:has(~.answer){margin:0 auto}
+ body.battle .tbl:has(~.answer) caption{padding:0 0 2px;font-size:14px}
+ body.battle .bars:has(~.answer){margin:0 auto;padding:3px 8px}
+ body.battle .bars:has(~.answer) svg{height:clamp(112px,calc(100svh - 690px),200px);width:auto;display:block;margin:0 auto}
+ body.battle .mixb~.tbl :is(td,th){padding-block:1px;font-size:19px}
+}
+/* the answers with a picture on a phone: the word under its picture, so that « La pharmacie » or « La bibliothèque » is never cut
+   in the middle (a child who learns to read cannot put « biblioth-èque » back together); in the exercises as well */
+@media (max-width:600px){
+ .gchoices.grid2 .gopt{gap:4px}
+ .gchoices.grid2 .gc{padding:6px 4px;overflow-wrap:break-word;line-height:1.2}
+ .gchoices.grid2 .gc:has(.cpic){flex-direction:column;gap:2px;justify-content:center}
+ .gchoices.grid2 .gc .cpic{margin:0}
+ .gchoices.grid2 .hear{width:40px;font-size:20px}
+ #view:not(:has(>:is(.bigpic,.mapbox))) .gchoices.grid2 .gc .cpic svg.gphoto{width:92px;height:69px}
+ .gq span{text-wrap:balance}
+}
+@media (orientation:landscape) and (min-width:900px) and (max-height:900px){
+ body.battle .lwrap .lbank{margin-top:10px}
+ body.battle .lwrap .lpics.tx .lpic{min-height:72px;padding:6px 0}
+ body.battle .lwrap .lline{min-height:68px}
+}
+@media (orientation:landscape) and (min-width:900px) and (max-height:800px){
+ body.battle .lwrap .ltext{padding:6px 18px 8px;margin:0 auto 6px;line-height:1.45}
+ body.battle #view:has(>.answer):has(>.frames,>.blocks,>.tbl,>.packs,>.shape,>.mixb,>.shop,>.bars){gap:5px}
+ body.battle .answer{min-height:44px;font-size:36px}
+ body.battle .pad button{min-height:54px}
+ body.battle .pb{line-height:1.35}
+ body.battle .pkey{margin:0}
+ body.battle .lwrap .lq{margin:0 auto 6px}
+ body.battle .lwrap .lbig{font-size:84px;margin:0 0 4px}
+ body.battle .lwrap :is(.lpics,.lwords){gap:8px}
+ body.battle .lwrap .lwords.tx .gc{min-height:56px;padding-block:6px}
 }
 </style>
 </head>
@@ -5091,7 +5208,10 @@ function allWonHTML(cat){const o=allWonLeft(cat);
 function allWonWire(cat){const el=view().querySelector('.allwon');if(!el)return;guideWire(el);el.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
  const said=store.get('devoirs.toutgagne',[])||[];if(said.includes(cat))return;store.set('devoirs.toutgagne',[...said,cat]);setTimeout(()=>{if(el.isConnected)gSpeak(allWonSay(cat))},1600)}
 /* ---------- 2. number dictation ---------- */
-function keypad(onDigit,onBack,onOk){return{html:`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="b" class="del" aria-label="Effacer">⌫</button><button data-k="0">0</button><button data-k="ok" class="go" aria-label="Valider">✓</button></div>`,
+// JEU-144 (Glums 26/12, « allons y avec B »): two rows of six, always under the question, so that the answer and the green tick
+// stay on the screen without making the fight smaller. Effacer ends the first row, Valider the second, last in the page.
+function keypad(onDigit,onBack,onOk){const key=n=>`<button data-k="${n}">${n}</button>`;
+ return{html:`<div class="pad">${[1,2,3,4,5].map(key).join('')}<button data-k="b" class="del" aria-label="Effacer">⌫</button>${[6,7,8,9,0].map(key).join('')}<button data-k="ok" class="go" aria-label="Valider">✓</button></div>`,
  wire(root){root.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;k==='b'?onBack():k==='ok'?onOk():onDigit(k)});
   const kd=e=>{if(/^\d$/.test(e.key))onDigit(e.key);else if(e.key==='Backspace')onBack();else if(e.key==='Enter')onOk()};
   document.addEventListener('keydown',kd);return()=>document.removeEventListener('keydown',kd)}}}
@@ -7903,7 +8023,8 @@ function backupsScreen(){header(tt('Restauration des sauvegardes'),'#espace/regl
 if(!window.LECT){const s=document.createElement('script');s.src='lecture.js?v='+Date.now();s.onload=()=>{if(C&&window.LECT)route()};document.head.appendChild(s)}
 // An app reopened on « Mes mini-jeux » (a reload after an update keeps the page) drew it before 24-mini-jeux.js had run:
 // the error stopped the rest of this script, and no game opened until the app was closed. That page waits for the end.
-if(C){if(/^#minijeux/.test(location.hash))setTimeout(route);else route()} // without the content (no key yet), sync.js shows the key screen
+// The same for an exercise reloaded half-way (review 4.159: « Additions » and an empty page): every page but the home waits.
+if(C){if(location.hash.length>1)setTimeout(route);else route()} // without the content (no key yet), sync.js shows the key screen
 /* ---------- diplomas (4.105, backlog JEU-04, Glums' cards of 21/12) ----------
    The last monster of a class (CP, CE1, CE2; Reception and Year 1 in English reading) is the class's « grand boss »:
    same questions and same length as any Test, only a bigger look and a special entrance (Glums: no wall). Beating it

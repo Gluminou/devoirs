@@ -89,4 +89,5 @@ function backupsScreen(){header(tt('Restauration des sauvegardes'),'#espace/regl
 if(!window.LECT){const s=document.createElement('script');s.src='lecture.js?v='+Date.now();s.onload=()=>{if(C&&window.LECT)route()};document.head.appendChild(s)}
 // An app reopened on « Mes mini-jeux » (a reload after an update keeps the page) drew it before 24-mini-jeux.js had run:
 // the error stopped the rest of this script, and no game opened until the app was closed. That page waits for the end.
-if(C){if(/^#minijeux/.test(location.hash))setTimeout(route);else route()} // without the content (no key yet), sync.js shows the key screen
+// The same for an exercise reloaded half-way (review 4.159: « Additions » and an empty page): every page but the home waits.
+if(C){if(location.hash.length>1)setTimeout(route);else route()} // without the content (no key yet), sync.js shows the key screen

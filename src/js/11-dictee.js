@@ -1,5 +1,8 @@
 /* ---------- 2. number dictation ---------- */
-function keypad(onDigit,onBack,onOk){return{html:`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="b" class="del" aria-label="Effacer">⌫</button><button data-k="0">0</button><button data-k="ok" class="go" aria-label="Valider">✓</button></div>`,
+// JEU-144 (Glums 26/12, « allons y avec B »): two rows of six, always under the question, so that the answer and the green tick
+// stay on the screen without making the fight smaller. Effacer ends the first row, Valider the second, last in the page.
+function keypad(onDigit,onBack,onOk){const key=n=>`<button data-k="${n}">${n}</button>`;
+ return{html:`<div class="pad">${[1,2,3,4,5].map(key).join('')}<button data-k="b" class="del" aria-label="Effacer">⌫</button>${[6,7,8,9,0].map(key).join('')}<button data-k="ok" class="go" aria-label="Valider">✓</button></div>`,
  wire(root){root.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;k==='b'?onBack():k==='ok'?onOk():onDigit(k)});
   const kd=e=>{if(/^\d$/.test(e.key))onDigit(e.key);else if(e.key==='Backspace')onBack();else if(e.key==='Enter')onOk()};
   document.addEventListener('keydown',kd);return()=>document.removeEventListener('keydown',kd)}}}
