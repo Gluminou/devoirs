@@ -23,7 +23,7 @@ const url = `http://127.0.0.1:${srv.address().port}/index.html`;
 const wav = (() => { const n = 4000, b = Buffer.alloc(44 + n, 128); b.write('RIFF', 0); b.writeUInt32LE(36 + n, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(8000, 24); b.writeUInt32LE(8000, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write('data', 36); b.writeUInt32LE(n, 40); return b; })();
 const clip = r => r.fulfill({ body: wav, contentType: 'audio/wav' }).catch(() => {});
 // two sentences of the narrator recorded for good
-const A = 'Regarde, je te montre.', B = 'Regarde le dessin, puis touche la bonne phrase.';
+const A = 'Regarde et écoute.', B = 'Regarde le dessin, puis touche la bonne phrase.';
 
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 async function run(name, { mp3 = clip, index, ios }, steps, want) {

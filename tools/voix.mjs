@@ -111,7 +111,8 @@ for (const x of await page.evaluate(({ NMAX, first }) => {
   if (typeof miniWordSay === 'function') miniWordSay().forEach(t => add(V, t));
   if (typeof MINI_FLAGS !== 'undefined') MINI_FLAGS.forEach(id => add(V, cap(gname(id).n)));
   // the instructions of the Lecture are said in the language of the app (SON-17: they were listed in French only)
-  if (window.LECT && LECT.consignes) LECT.consignes().forEach(t => add(V, t));
+  // « 1 syllabe » was read « un syllabe » (SON-31)
+  if (window.LECT && LECT.consignes) LECT.consignes().forEach(t => add(V, t, /\b1 syllabe\b/.test(t) ? t.replace('1 syllabe', 'une syllabe') : null));
   // Lecture sans micro (lecture.js): instructions, and in each language every word and sentence a correction reads
   if (first && window.LECT && LECT.sayAll) LECT.sayAll().forEach(([l, t]) => add(l, t));
   // the mat « Avec des objets » (CON-83)
@@ -120,7 +121,7 @@ for (const x of await page.evaluate(({ NMAX, first }) => {
   if (typeof voyageSayAll === 'function' && UIL === 'fr') voyageSayAll().forEach(t => add(V, t));
   // Gribouille: every sentence he says, in his own voice (SON-22); the number of the tutorial is the narrator's
   // the numbers of a rule are given in words: a digit can be read in another language
-  gribSayAll().forEach(t => add('g:' + V, t, /\d/.test(t) && !/Year|CE|CP/.test(t) ? t.replace(/\d+/g, d => NumWords.say(+d, V)) : null)); tutoQs().forEach(q => { if (q.say) add(V, q.say); });
+  gribSayAll().forEach(t => add('g:' + V, t, /\d/.test(t) && !/Year|CE|CP/.test(t) ? t.replace(/\d+/g, d => NumWords.say(+d, V)) : null)); tutoNarrSays().forEach(t => add(V, t));
   return out;
 }, { NMAX, first: ui === UI[0] })) list.push(x); // one by one: a spread of a very long list overflows the stack
 Object.assign(PRON, await page.evaluate(() => (window.LECT && LECT.zhPron ? LECT.zhPron() : {})));
@@ -213,7 +214,7 @@ function silent(f) {
 }
 // 25/12 (CON-107): short words Chirp kept saying wrong alone, three takes each (« Écolier » heard « collier », « Lampe »
 // « lente », « Laverie » « l'abri », « Neiger » « nageur »): their pronunciation in IPA
-const IPA_MOTS = { 'Écolier': 'ekɔlje', 'Lampe': 'lɑ̃p', 'Laverie': 'lavəʁi', 'Neiger': 'neʒe', 'un loup': 'ɛ̃ lu' }; // SON-27: « un loup » heard « allô », three takes
+const IPA_MOTS = { 'Ai': 'e', 'Écolier': 'ekɔlje', 'Lampe': 'lɑ̃p', 'Laverie': 'lavəʁi', 'Neiger': 'neʒe', 'un loup': 'ɛ̃ lu' }; // SON-27: « un loup » heard « allô », three takes
 async function synth(x) {
   if (GRIB.style[x.lang]) return synthGrib(x);
   const ipa = x.lang === 'fr-FR' ? (IPA_MOTS[x.src] || frIPA(x.src)) : null;

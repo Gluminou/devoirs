@@ -25,7 +25,7 @@ const bad = [];
 // CON-99 (25/12): the trip around the world says its new sentences only once recorded (voySay checks voxHas), written meanwhile.
 // JEU-108 + ART-27 (26/12): « Combat » sentences of Gribouille recorded once Glums said yes (04:59 UTC); list empty again
 // SON-29 (26/12): the sentences of « Mes défis » recorded the same day (Glums' OK, 10:06 UTC); list empty again
-const ATTENTE = new Set(['Bravo ! Maintenant, écris-le sans le modèle.', 'Regarde bien le modèle, lettre après lettre.', 'Well done! Now write it without the model.', 'Look closely at the model, letter by letter.']), attente = [];
+const ATTENTE = new Set([]), attente = [];
 const CONNUS = new Set(`02-sons-et-voix.js:text,lang,rate 02-sons-et-voix.js:text
 03-ecrans.js:b.dataset.n 03-ecrans.js:say 03-ecrans.js:b.dataset.w
 07-exercices-et-sieste.js:tt('Le 07-exercices-et-sieste.js:napSay(c.ex.length)
@@ -37,7 +37,7 @@ const CONNUS = new Set(`02-sons-et-voix.js:text,lang,rate 02-sons-et-voix.js:tex
 21-premier-lancement.js:text 21-premier-lancement.js:t 21-premier-lancement.js:t1 21-premier-lancement.js:hi 21-premier-lancement.js:g.dataset.say 21-premier-lancement.js:G_SAY.hand
 21-premier-lancement.js:G_SAY.child 21-premier-lancement.js:say 21-premier-lancement.js:t===G_SAY.pick?G_SAY.pick:G_SAY.tour 21-premier-lancement.js:say||text 21-premier-lancement.js:x.dataset.n
 23-diplomes.js:dipSay(grand,k) 23-diplomes.js:G_SAY.dipNone 10-combats.js:easy?G_SAY.lostEasy:G_SAY.lost 24-mini-jeux.js:+b.dataset.lv>miniCap(miniCat(id))?G_SAY.shutWins:G_SAY.shutPrev 24-mini-jeux.js:rec?G_SAY.record:won?G_SAY.bravo:G_SAY.tried
-03-ecrans.js:good?G_SAY.bravo:G_SAY.worked 35-tutoriel.js:right?G_SAY.bravo:G_SAY.almost 41-appris.js:say 41-telephone-debout.js:G_SAY.turn
+03-ecrans.js:good?G_SAY.bravo:G_SAY.worked 35-tutoriel.js:t 41-appris.js:say 41-telephone-debout.js:G_SAY.turn
 24-mini-jeux.js:rule.say 24-mini-jeux.js:say 24-mini-jeux.js:c.x.w 24-mini-jeux.js:String(x.n) 24-mini-jeux.js:cap(N.n)
 34-catapulte.js:say 34-catapulte.js:list[wi].say
 27-minuteur.js:t
@@ -81,7 +81,7 @@ else {
       // first launch, home visit, trial fights, session timer, diplomas, boss, sleeping monsters, prizes
       // SON-22: Gribouille in his own voice (gribSayAll); the number of the tutorial is the narrator's
       const grib = t => { const x = sayable(hanSay(String(t), V)), k = 'grib|' + x; if (!x || seen.has(k)) return; seen.add(k); if (!gvoxHas(x, V)) out.push(['Gribouille', V, x]); };
-      gribSayAll().forEach(grib); tutoQs().forEach(q => { if (q.say) add('tutoriel', V, q.say); });
+      gribSayAll().forEach(grib); tutoNarrSays().forEach(t => add('tutoriel', V, t));
       add('écrans', V, tt('Bonjour ! Voici la vitesse de la voix.'));
       // SON-25: the presents as they are really said, for a girl then for a boy; the rules as « Attrape les nombres » draws them
       for (const genre of ['f', 'm']) { store.set('devoirs.avatar', { genre }); for (const k of Object.keys(CATS)) { if (k === 'grammaire' && UIL !== 'fr') continue; for (let v = 1; v <= ladderOf(k).length; v++) { const r = rewardOf(k, v); if (r) grib(r.say); } } }

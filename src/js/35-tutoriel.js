@@ -20,7 +20,9 @@ function tutoHiSay(){return tt('Pépin garde trois œufs ! Bats-le pour en ouvri
 // every sentence the tutorial says (recorded by tools/voix.mjs through guideSayAll)
 // PAR-41: here every answer hits; the child is told that it stops with Pépin
 function tutoEndSay(){return tt("Bravo, tu as battu Pépin ! Attention : les prochains monstres, seules les bonnes réponses les touchent. Et regarde, les œufs bougent…")}
-function tutoSays(){return [tutoHiSay(),...tutoQs().flatMap(q=>[q.tip,q.say]).filter(Boolean),tutoEndSay()]}
+function tutoSays(){return [tutoHiSay(),tutoEndSay()]}
+// SON-31: what the narrator says in it (tools/voix.mjs, tools/check-sans-voix.mjs)
+function tutoNarrSays(){return [...tutoQs().flatMap(q=>[q.tip,q.say]).filter(Boolean),tt('Bravo !'),tt('Presque ! Regarde la bonne réponse.')]}
 function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
  header(tt('Ton premier monstre'),'');document.body.classList.add('nocorner');
  arenaStart('maths',0,'');Object.assign(battle,{tuto:true,hits:qs.length,dmg:1,max:qs.length,hp:qs.length});

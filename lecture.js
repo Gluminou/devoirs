@@ -1835,7 +1835,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   if(q.tiles&&!test&&!q.again&&$('nx')){$('nx').insertAdjacentHTML('beforebegin',`<button class="btn big" id="lretry">✏️ ${esc(tt('Je corrige'))}</button>`);
    $('lretry').onclick=()=>{if(typeof hush==='function')hush();q.again=1;draw()}}}
  /* CON-81 (« après une erreur, Gribouille montre comment faire, puis l'enfant réessaie »), in an exercise only, first on
-    « where do you hear the sound »: the right box is not given away; Gribouille says the word slowly while its
+    « where do you hear the sound »: the right box is not given away; the narrator says the word slowly while its
     syllables light up one after the other, she answers the same question again, then a near one, where the sound is in
     another syllable, takes the place of a later question. The score keeps her first answer. */
  // SON-31 (Glums 26/12: « quand l'enfant apprend, c'est la narratrice, pas Gribouille »): the narrator alone, from the first
@@ -1859,9 +1859,9 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
    if(nq){nq.near=1;qs.splice(i+1,0,nq)}}
   requestAnimationFrame(()=>card.scrollIntoView({block:'nearest',behavior:'smooth'}))}
  /* CON-91 (25/12): the same help in two more exercises, in French. « How many syllables »: the syllables light up one
-    by one while Gribouille says the word slowly, each one gets its number; « read the word, find the picture »: the
-    written word lights up syllable by syllable while he reads it. Then the same question again; the score keeps her
-    first answer. Only sentences already recorded are spoken (the word, « Regarde, je te montre. »); the rest is written. */
+    by one while the narrator says the word slowly, each one gets its number; « read the word, find the picture »: the
+    written word lights up syllable by syllable while she reads it. Then the same question again; the score keeps her
+    first answer. What is written is also said (SON-31). */
  function teachSyl(q){const D=q.show,rate=.5,count=D.syl==='count';
   $('fb').innerHTML=`<div class="fixc gshow"><div class="gstx"><div class="ld">${tt('Regarde et écoute.')}</div>
    <div class="gsyls">${D.S.map((y,m)=>`<span class="gsy" data-m="${m}"><b>${esc(y)}</b>${count?'<em class="gsn">&nbsp;</em>':''}<i></i></span>`).join('')}</div><div class="wh" id="gswh">&nbsp;</div></div></div>`;
@@ -1876,7 +1876,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   const go=$('gsgo');fixWait(go,demo);go.onclick=()=>{hush();q.again=1;draw()};$('gsre').onclick=()=>{hush();fixWait(go,demo)};
   requestAnimationFrame(()=>card.scrollIntoView({block:'nearest',behavior:'smooth'}))}
  /* CON-111 (25/12): she took « riz » for « rat ». Both words with their picture, the sound after the common start in
-    colour; Gribouille reads each word and its sound (clips of the words and of the single sounds, already recorded),
+    colour; the narrator reads each word and its sound (clips of the words and of the single sounds, already recorded),
     then the same question again, then two other words that start the same take the place of a later question. */
  function teachSame(q){const D=q.show,o=[D.a,D.b],hl=(x,v)=>{const w=plainW(x.w),n=D.on.length;return`${esc(w.slice(0,n))}<span class="gsv">${esc(w.slice(n,n+v.length))}</span>${esc(w.slice(n+v.length))}`};
   $('fb').innerHTML=`<div class="fixc gshow gsame"><div class="gstx"><div class="ld">${tt('Regarde et écoute.')}</div>
@@ -2104,7 +2104,8 @@ const pinyinOf=x=>x.wp;
 // CON-42: a character with several readings (朝 zhāo/cháo) said alone after its word can come out in the wrong one
 // (« 朝霞的朝 » read « … de cháo »); tools/voix.mjs gives Chirp the reading in numbered pinyin (zhao1, ü written v)
 const zhPron=()=>Object.fromEntries(HZ.filter(x=>x.alt.length).map(x=>[hzSay(x),[x.c,pyBare(x.p).replace('ü','v')+(pyTone(x.p)||5)]]));
-window.LECT={series:(l,id,k)=>lSeries(PACKS[l],id,k),zhPron,consignes:()=>[...EX.map(e=>e.say()),tt('Tes mots sont justes ! Mets le point à la fin.'),tt('Regarde le dessin, puis touche la bonne phrase.'),tt('Bravo ! Maintenant, écris-le sans le modèle.'),tt('Regarde bien le modèle, lettre après lettre.')],sndKey,pic:e=>LW.has(lwKey(e))?pe(e):null,route,sayAll,phraseBank,PACKS,graphemes,frSentences,build,firstStep,langs,levels,trialQs,playTrial,testQs,makeQ,MON,
+window.LECT={series:(l,id,k)=>lSeries(PACKS[l],id,k),zhPron,consignes:()=>[...EX.map(e=>e.say()),tt('Tes mots sont justes ! Mets le point à la fin.'),tt('Regarde le dessin, puis touche la bonne phrase.'),tt('Bravo ! Maintenant, écris-le sans le modèle.'),tt('Regarde bien le modèle, lettre après lettre.'),
+ tt('Regarde et écoute.'),tt('Le son est ici.'),tt('On lit une syllabe après l’autre.'),tt('Ces deux mots commencent pareil. Écoute bien le son d’après.'),...[1,2,3,4].map(n=>pl(n,tt('Il y a {n} syllabe.',{n}),tt('Il y a {n} syllabes.',{n})))],sndKey,pic:e=>LW.has(lwKey(e))?pe(e):null,route,sayAll,phraseBank,PACKS,graphemes,frSentences,build,firstStep,langs,levels,trialQs,playTrial,testQs,makeQ,MON,
  lastOf:l=>PACKS[l]?lastOf(PACKS[l]):0,exLabel:(l,id)=>{const e=EX.find(x=>x.id===id);return e?[e.icon,e.title()+(langs().length>1&&LANGS[l]?' '+LANGS[l].flag:'')]:['📖',id]},
  has:(l,id)=>!!PACKS[l]&&exOf(PACKS[l]).some(e=>e.id===id),exIds:l=>PACKS[l]?exOf(PACKS[l]).map(e=>e.id):[],
  stepName:(l,L)=>{const pk=PACKS[l];return pk&&pk.steps&&pk.steps.length?stepName(pk,Math.max(0,Math.min(L,lastOf(pk)))):''}}; // JEU-91: what a monster of the level taught

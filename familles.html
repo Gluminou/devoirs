@@ -7456,7 +7456,7 @@ const G_SAY={hi:tt("Pour préparer le jeu, j'ai besoin d'un grand. Va vite cherc
  shutWins:tt("Ce niveau est encore fermé. Gagne d'autres combats pour l'ouvrir !"),shutPrev:tt("Ce niveau est encore fermé. Réussis d'abord le niveau d'avant !"),
  dipNone:tt("Pas encore de diplôme. Bats le grand boss d'une classe pour gagner ton premier !"),
  turn:tt('Tourne ton téléphone !')+(UIL==='zh'?'':' ')+tt('Ton jeu reprend là où tu en étais.'),
- bravo:tt('Bravo !'),worked:tt('Bien travaillé !'),tried:tt('Bien essayé !'),record:tt('Nouveau record !'),almost:tt('Presque ! Regarde la bonne réponse.'),
+ bravo:tt('Bravo !'),worked:tt('Bien travaillé !'),tried:tt('Bien essayé !'),record:tt('Nouveau record !'),
  wear:tt('Va le mettre dans ta garde-robe !'),fight:tt('On attaque le monstre suivant ?'),
  // JEU-108 (Glums 26/12): « Combat » for the child, the school word « Test » stays in the Espace parents
  orthographe:tt("Touche Combat et choisis une langue pour affronter le monstre !"),
@@ -7485,7 +7485,7 @@ function guideSayAll(){return [...Object.values(G_SAY),...G_TOUR.map(x=>x[1]),..
 // every sentence said by Gribouille, in his voice: the ones above, but the number of the tutorial (« cinq », the narrator's),
 // and those of the other screens where he speaks: the eggs, the end of a class, the timer, the shown exercise
 function gribSayAll(){const num=tutoQs().map(q=>q.say).filter(Boolean);
- return [...new Set([...guideSayAll().filter(t=>!num.includes(t)),eggSay(),classEndSay(),...Object.values(seanceSays()),tt('Regarde, je te montre.'),...Object.keys(CATS).map(allWonSay),...adventureSayAll()])]}
+ return [...new Set([...guideSayAll().filter(t=>!num.includes(t)),eggSay(),classEndSay(),...Object.values(seanceSays()),...Object.keys(CATS).map(allWonSay),...adventureSayAll()])]}
 function ftueParent(el){
  if(store.get('devoirs.ftuestep','')==='form'){form();return} // the hello was said before the page reloaded (SON-16)
  ftueGrown(el);return;
@@ -8423,7 +8423,9 @@ function tutoHiSay(){return tt('Pépin garde trois œufs ! Bats-le pour en ouvri
 // every sentence the tutorial says (recorded by tools/voix.mjs through guideSayAll)
 // PAR-41: here every answer hits; the child is told that it stops with Pépin
 function tutoEndSay(){return tt("Bravo, tu as battu Pépin ! Attention : les prochains monstres, seules les bonnes réponses les touchent. Et regarde, les œufs bougent…")}
-function tutoSays(){return [tutoHiSay(),...tutoQs().flatMap(q=>[q.tip,q.say]).filter(Boolean),tutoEndSay()]}
+function tutoSays(){return [tutoHiSay(),tutoEndSay()]}
+// SON-31: what the narrator says in it (tools/voix.mjs, tools/check-sans-voix.mjs)
+function tutoNarrSays(){return [...tutoQs().flatMap(q=>[q.tip,q.say]).filter(Boolean),tt('Bravo !'),tt('Presque ! Regarde la bonne réponse.')]}
 function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
  header(tt('Ton premier monstre'),'');document.body.classList.add('nocorner');
  arenaStart('maths',0,'');Object.assign(battle,{tuto:true,hits:qs.length,dmg:1,max:qs.length,hp:qs.length});
