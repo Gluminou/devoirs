@@ -153,6 +153,7 @@ window.PINYIN={
 "下午吃点心":"xià wǔ chī diǎn xīn",
 "下方是南":"xià fāng shì nán",
 "下次从停下的地方继续":"xià cì cóng tíng xià de dì fang jì xù",
+"下次战斗它还会回来":"xià cì zhàn dòu tā hái huì huí lái",
 "下次测试它还会来":"xià cì cè shì tā hái huì lái",
 "下车":"xià chē",
 "下车的":"xià chē de",
