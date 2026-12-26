@@ -15,15 +15,19 @@ function tutoQs(){return [
  {g:'pad',tip:tt('Ici, tape le nombre avec les touches, puis touche la coche verte.'),q:'2 + 1 = ?',a:'3'},
  {g:'ear',tip:tt('Touche Écouter pour entendre le nombre, puis touche-le.'),say:tt('cinq|nombre dit'),choices:['4','5','6','7'],a:'5'},
  {g:'end',tip:tt('Dernier coup ! Touche le plus grand nombre.'),choices:['3','8','1','5'],a:'8'}]}
+// PAR-69: said first, before any question
+function tutoHiSay(){return tt('Pépin garde trois œufs ! Bats-le pour en ouvrir un.')}
 // every sentence the tutorial says (recorded by tools/voix.mjs through guideSayAll)
 // PAR-41: here every answer hits; the child is told that it stops with Pépin
-function tutoEndSay(){return tt("Bravo, tu as battu Pépin ! Attention : les prochains monstres, seules les bonnes réponses les touchent. Et regarde, l'œuf bouge…")}
-function tutoSays(){return [...tutoQs().flatMap(q=>[q.tip,q.say]).filter(Boolean),tutoEndSay()]}
+function tutoEndSay(){return tt("Bravo, tu as battu Pépin ! Attention : les prochains monstres, seules les bonnes réponses les touchent. Et regarde, les œufs bougent…")}
+function tutoSays(){return [tutoHiSay(),...tutoQs().flatMap(q=>[q.tip,q.say]).filter(Boolean),tutoEndSay()]}
 function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
  header(tt('Ton premier monstre'),'');document.body.classList.add('nocorner');
  arenaStart('maths',0,'');Object.assign(battle,{tuto:true,hits:qs.length,dmg:1,max:qs.length,hp:qs.length});
  document.body.classList.add('inside');
- const a=$('arena');if(a){a.classList.add('tutoarena');const fn=a.querySelector('.fname');if(fn)fn.textContent=tt('Pépin');const im=a.querySelector('#mon image');if(im)im.setAttribute('href','art/mon/tuto.webp?v=4.136');const f=a.querySelector('.foe');if(f)f.insertAdjacentHTML('beforeend',`<div class="tuegg" aria-hidden="true">${eggSVG('')}</div>`)}
+ const a=$('arena');if(a){a.classList.add('tutoarena');const fn=a.querySelector('.fname');if(fn)fn.textContent=tt('Pépin');const im=a.querySelector('#mon image');if(im)im.setAttribute('href','art/mon/tuto.webp?v=4.136');
+  // PAR-69 (Glums 26/12: one yellow egg here, none is yellow in the choice): the very three eggs of the choice
+  const f=a.querySelector('.foe');if(f)f.insertAdjacentHTML('afterend',`<div class="tueggs" aria-hidden="true">${PET_BONUS.map((p,i)=>`<div class="tuegg">${eggSVG('bonus',p.egg,EGG_MOTIF[i%3])}</div>`).join('')}</div>`)}
  hpPaint(); // JEU-81
  track('tuto',{e:'debut'});
  const draw=()=>{if(unwire)unwire();unwire=null;typed='';locked=false;const q=qs[i];battle.tutoq=q; // PAR-46: what the hand shows
@@ -48,11 +52,13 @@ function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
   setTimeout(()=>{i++;if(i<qs.length)draw();else end()},right?1300:2600)};
  const end=()=>{if(unwire)unwire();store.set('devoirs.tuto',2);track('tuto',{e:'fini'});
   const t2=tutoEndSay();
-  view().innerHTML=`<div class="fcard tutoend">${guideHTML(t2,'cheer')}<div class="frow"><button class="btn main big" id="tnext">🥚 ${tt("Ouvrir l'œuf")}</button></div></div>`;
-  const egg=document.querySelector('.tuegg');if(egg)egg.classList.add('wobble');
+  view().innerHTML=`<div class="fcard tutoend">${guideHTML(t2,'cheer')}<div class="frow"><button class="btn main big" id="tnext">🥚 ${tt('Choisir mon œuf')}</button></div></div>`;
+  document.querySelectorAll('.tuegg').forEach(e=>e.classList.add('wobble'));
   guideWire(view());sfx('fanfare');setTimeout(()=>gSpeak(t2),G_IN+600);
   $('tnext').onclick=()=>{hush();sfx('pop');arenaStop();battle=null;document.body.classList.remove('nocorner');tutoEgg()}};
- draw()}
+ // PAR-69: why this fight, before the first question
+ const hi=tutoHiSay();view().innerHTML=`<div class="fcard tutoend">${guideHTML(hi,'point')}<div class="frow"><button class="btn main big" id="tgo">${tt("C'est parti !")}</button></div></div>`;
+ guideWire(view());setTimeout(()=>{if($('tgo'))gSpeak(hi)},G_IN);$('tgo').onclick=()=>{hush();sfx('pop');draw()}}
 // PAR-26 + PAR-27: the egg beside the monster becomes three eggs; she picks one, it hatches (the usual reveal of a new
 // familiar, which follows her at once), then the subjects
 // PAR-62 (25/12): the end page of the tutorial is emptied first, so that nothing of it shows between the eggs, the

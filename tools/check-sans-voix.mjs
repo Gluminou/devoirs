@@ -26,8 +26,8 @@ const bad = [];
 const ATTENTE = new Set([]), attente = [];
 const CONNUS = new Set(`02-sons-et-voix.js:text,lang,rate 02-sons-et-voix.js:text
 03-ecrans.js:b.dataset.n 03-ecrans.js:say 03-ecrans.js:b.dataset.w
-07-exercices-et-sieste.js:tt('Le 07-exercices-et-sieste.js:c.ex.length>1?tt('{name}
-10-combats.js:tt('Attention, 10-combats.js:tt("Ton 10-combats.js:r.say 10-combats.js:x.dataset.n 10-combats.js:allWonSay(cat) 10-combats.js:t
+07-exercices-et-sieste.js:tt('Le 07-exercices-et-sieste.js:napSay(c.ex.length)
+10-combats.js:bossSay(boss) 10-combats.js:tt("Ton 10-combats.js:r.say 10-combats.js:x.dataset.n 10-combats.js:allWonSay(cat) 10-combats.js:t
 11-dictee.js:String(n)
 12-lecture-ancienne.js:item(+b.dataset.s,+b.dataset.i) 12-lecture-ancienne.js:w.dataset.w 12-lecture-ancienne.js:item(si,j) 12-lecture-ancienne.js:x.t
 13-maths.js:q.say 13-maths.js:t 16-science.js:cap(label(q,x.dataset.say)) 16-science.js:said 16-science.js:q.fix
@@ -35,11 +35,11 @@ const CONNUS = new Set(`02-sons-et-voix.js:text,lang,rate 02-sons-et-voix.js:tex
 21-premier-lancement.js:text 21-premier-lancement.js:t 21-premier-lancement.js:t1 21-premier-lancement.js:hi 21-premier-lancement.js:g.dataset.say 21-premier-lancement.js:G_SAY.hand
 21-premier-lancement.js:G_SAY.child 21-premier-lancement.js:say 21-premier-lancement.js:t===G_SAY.pick?G_SAY.pick:G_SAY.tour 21-premier-lancement.js:say||text 21-premier-lancement.js:x.dataset.n
 23-diplomes.js:dipSay(grand,k)
-24-mini-jeux.js:P[k++] 24-mini-jeux.js:rule.say 24-mini-jeux.js:say 24-mini-jeux.js:c.x.w 24-mini-jeux.js:String(x.n) 24-mini-jeux.js:cap(N.n)
+24-mini-jeux.js:rule.say 24-mini-jeux.js:say 24-mini-jeux.js:c.x.w 24-mini-jeux.js:String(x.n) 24-mini-jeux.js:cap(N.n)
 34-catapulte.js:say 34-catapulte.js:list[wi].say
 27-minuteur.js:t
 32-fin-premiere-seance.js:hi 32-fin-premiere-seance.js:bye
-34-choix-oeuf.js:eggSay() 38-avec-objets.js:t 35-tutoriel.js:q.say 35-tutoriel.js:q.tip 35-tutoriel.js:t2 38-montrer-le-geste.js:p.say 33-choix-matiere.js:s 21-premier-lancement.js:G_SAY.redoEnd 21-premier-lancement.js:G_SAY.fight
+34-choix-oeuf.js:eggSay() 38-avec-objets.js:t 35-tutoriel.js:q.say 35-tutoriel.js:q.tip 35-tutoriel.js:t2 35-tutoriel.js:hi 38-montrer-le-geste.js:p.say 33-choix-matiere.js:s 21-premier-lancement.js:G_SAY.redoEnd 21-premier-lancement.js:G_SAY.fight
 lecture.js:t 42-voyage.js:t lecture.js:say lecture.js:q.say lecture.js:b.dataset.lsay lecture.js:id==='vocab'?q.Q:q.Q.q lecture.js:pk.plain(q.t.w) lecture.js:fixSay lecture.js:m lecture.js:tt('Regarde, lecture.js:D.w lecture.js:D.s lecture.js:pk.plain(o[m].w) lecture.js:D.v[m]`.split(/\s+/));
 const files = readdirSync(join(root, 'src/js')).filter(f => f.endsWith('.js')).map(f => ['src/js/' + f, f]).concat([['lecture.js', 'lecture.js']]);
 for (const [path, f] of files) {
@@ -77,16 +77,14 @@ else {
       const add = (z, l, t) => { if (t == null || t === '') return; const x = sayable(hanSay(String(t), l)), k = l + '|' + x; if (!x || seen.has(k)) return; seen.add(k); if ([...x].length > 3 && !voxHas(x, l)) out.push([z, l, x]); };
       // first launch, home visit, trial fights, session timer, diplomas, boss, sleeping monsters, prizes
       // SON-22: Gribouille in his own voice (gribSayAll); the number of the tutorial is the narrator's
-      gribSayAll().concat(Object.keys(CATS).map(k => allWonSay(k))).forEach(t => { const x = sayable(hanSay(String(t), V)), k = 'grib|' + x; if (!x || seen.has(k)) return; seen.add(k); if (!gvoxHas(x, V)) out.push(['Gribouille', V, x]); });
-      tutoQs().forEach(q => { if (q.say) add('tutoriel', V, q.say); });
-      diplomaSayAll().forEach(t => add('diplômes', V, t));
-      ['CP', 'CE1', 'CE2', 'Reception', 'Year 1', 'Year 2'].forEach(k => add('grand boss', V, tt('Attention, voici le grand boss du {classe} ! Bats-le pour gagner ton diplôme.', { classe: CLASS_NAME(k) })));
-      [tt("Ton combat n'est pas fini. On le reprend !"), tt('Le monstre est réveillé ! Tu peux le combattre.'), tt('Bonjour ! Voici la vitesse de la voix.')].forEach(t => add('écrans', V, t));
-      for (const k of Object.keys(CATS)) { for (let v = 1; v <= ladderOf(k).length; v++) { const r = rewardOf(k, v); if (r) add('cadeaux', V, r.say); }
-        for (const l of k === 'orthographe' ? DL : k === 'dictee' ? [] : [undefined]) for (let L = 0; L < LADDER.length + 2; L++) { const name = monsterName(L, k, l);
-          add('sieste', V, tt('{name} fait la sieste. Pour le réveiller, réussis ces exercices.', { name })); add('sieste', V, tt('{name} fait la sieste. Pour le réveiller, réussis cet exercice.', { name })); } }
-      // mini-games
-      miniSayAll().forEach(t => add('mini-jeux', V, t)); MINI_FLAGS.forEach(id => add('drapeaux', V, cap(gname(id).n)));
+      const grib = t => { const x = sayable(hanSay(String(t), V)), k = 'grib|' + x; if (!x || seen.has(k)) return; seen.add(k); if (!gvoxHas(x, V)) out.push(['Gribouille', V, x]); };
+      gribSayAll().forEach(grib); tutoQs().forEach(q => { if (q.say) add('tutoriel', V, q.say); });
+      add('écrans', V, tt('Bonjour ! Voici la vitesse de la voix.'));
+      // SON-25: the presents as they are really said, for a girl then for a boy; the rules as « Attrape les nombres » draws them
+      for (const genre of ['f', 'm']) { store.set('devoirs.avatar', { genre }); for (const k of Object.keys(CATS)) { if (k === 'grammaire' && UIL !== 'fr') continue; for (let v = 1; v <= ladderOf(k).length; v++) { const r = rewardOf(k, v); if (r) grib(r.say); } } }
+      for (let L = 0; L < levelsOf('maths'); L++) { store.set(lvlKey('maths'), L); for (let i = 0; i < 60; i++) grib(miniRule().say); }
+      // the words of the catapult and the countries of the flags: the narrator
+      miniWordSay().forEach(t => add('mini-jeux', V, t)); MINI_FLAGS.forEach(id => add('drapeaux', V, cap(gname(id).n)));
       // dictation
       for (const l of DL) for (let n = 0; n <= 1000; n++) add('dictée', l, String(n));
       // questions with choices, geography

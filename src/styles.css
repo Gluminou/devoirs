@@ -276,6 +276,7 @@ body.inside #app-sync,body.inside #app-updates{display:none}
 .sub.test{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--bg))}
 /* JEU-68: the Défi du jour button between Exercice and Test; three narrower boxes side by side on a tablet */
 .subs:has(.defi){grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.subs.onlytest{grid-template-columns:minmax(0,340px);justify-content:center} /* PAR-68 */
 .sub.defi{border-color:#E0B43A;background:#FFF6D6}.sub.defi.done{border-style:dashed;background:var(--paper)}
 .sub .ic{font-size:44px;line-height:1}.sub b{display:block;font-family:var(--display);font-size:26px;font-weight:600}
 .sub small{display:block;font-weight:700;font-size:16px}.sub em{display:block;color:var(--muted);font-style:normal;font-size:14px;margin-top:6px}
@@ -370,7 +371,7 @@ body.battle #mascot,body.nocorner #mascot{display:none}
 .duel .mascot{width:110px}.duel .vs{font-family:var(--display);font-weight:700;font-size:30px;color:var(--bad);align-self:center}
 .duel.small .monster{width:80px;height:74px}
 .lvlbox .duel.small{flex:none}
-.end .ko-mon{width:120px;margin:0 auto;animation:mo-ko 1.2s ease-in .4s forwards}.end .flee-mon{width:120px;margin:0 auto;animation:flee 1.4s ease-in .4s forwards}
+.end .ko-mon{width:120px;max-height:180px;margin:0 auto;animation:mo-ko 1.2s ease-in .4s forwards,kogone .35s ease-out 1.6s forwards}@keyframes kogone{to{max-height:0;margin-top:0;margin-bottom:-10px}}.end:has(#endgear) .ko-mon{display:none} /* PAR-66: no empty space above « Victoire ! » once the monster is gone (with a present, it left behind the present) */.end .flee-mon{width:120px;margin:0 auto;animation:flee 1.4s ease-in .4s forwards}
 @keyframes flee{to{transform:translateX(60vw);opacity:0}}
 .end p{margin:0}.end .next{color:var(--muted);font-weight:700}
 .gear{display:flex;align-items:center;gap:12px;background:color-mix(in srgb,var(--star) 16%,var(--bg));border-radius:18px;padding:10px 14px;text-align:left}
@@ -644,7 +645,7 @@ table.errs td.bad{color:var(--bad);font-weight:700}table.errs td.good{color:var(
 @keyframes fup{from{transform:translate(-50%,30px);opacity:0}}
 .tiles.fpulse .tile{animation:fpulse 1.2s ease-in-out 4}@keyframes fpulse{50%{transform:scale(1.04);box-shadow:0 0 0 6px rgba(255,200,60,.7)}}
 .trialarena .hp{display:none}.fcard.trial{margin:8px auto auto;gap:18px}.fcard.trial .fme{width:min(46vw,210px)}.fcard.trial .row{justify-content:center}.trial .guide .gimg{width:clamp(96px,22vw,170px)}.trial .guide .gbub{flex:1;text-align:left}.party.trial{width:min(100%,680px);margin:0 auto}.party.trial #tsay,.party.trial #tafter{display:flex;flex-direction:column;gap:12px;margin-top:6px;width:100%}.party.trial #tafter[hidden]{display:none}.party.trial .row{justify-content:center}
-.sub.fpulse1,.fpulse1{animation:fpulse 1.2s ease-in-out 4}
+.sub.fpulse1,.fpulse1{animation:fpulse 1.2s ease-in-out 4}.tiles.fpulse1{animation:none}.tiles.fpulse1 .tile:after{content:'';position:absolute;inset:0;border-radius:inherit;border:6px solid #F5C542;opacity:0;pointer-events:none;animation:fglow 1.2s ease-in-out 4}@keyframes fglow{50%{opacity:1}} /* PAR-67: on home the tiles are lit inside their edges: growing, they were cut by the sliding page */
 body.in-ftue #sbxbar{z-index:80}
 body.sbx .ftip{bottom:calc(env(safe-area-inset-bottom) + 66px)}
 @media (prefers-reduced-motion:reduce){.guide .gimg,.guide .gbub,.tiles.fpulse .tile,.fcard>*,.party.trial *,.fpickw{animation:none!important;opacity:1}}
@@ -1463,6 +1464,11 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fixc .bg img{max-height:90px}
 .fixc .wh{font-size:20px;font-weight:600;line-height:1.35;max-width:44ch}
 .fixc .btn{margin-top:8px}
+/* SON-24: Réécouter and Suivant side by side, on a phone too */
+.fixrow{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:8px}
+.fixrow .btn{margin-top:0}
+.fixrow .btn[hidden]{display:none}
+@media(max-width:600px){.fixrow{gap:8px}.fixrow .btn{padding-left:14px;padding-right:14px;font-size:18px;white-space:nowrap}}
 .fixf.written.no{text-decoration:none;color:var(--ink);border-color:var(--line)}
 /* JEU-58: in maths her wrong number stays red, as in mock-up A (dictée keeps only its wrong letters red) */
 .fixf.answer.no{border-color:var(--line)}
@@ -1534,7 +1540,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fsbox{background:#FFFBF0;border-radius:28px;border:4px solid #2A2340;box-shadow:0 8px 0 rgba(42,35,64,.35);padding:18px 20px 20px;width:min(720px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px;animation:fspop .45s cubic-bezier(.2,1.5,.4,1)}
 @keyframes fspop{from{transform:scale(.8)}}
 .fsrow{display:flex;align-items:center;gap:16px;justify-content:center;flex-wrap:wrap}
-.fsme{width:min(180px,34vw);flex:none}.fsme svg{width:100%;height:auto}
+.fsme{width:min(180px,34vw);flex:none}.fsme svg{width:100%;height:auto}.fsme:has(g.pet){width:min(230px,42vw)}
 .fswon{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;flex:1 1 260px;min-width:0}
 .fsit{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border-radius:18px;border:3px solid #F5C542;padding:8px 6px;text-align:center}
 .fsit span{font-weight:800;font-size:14px;line-height:1.15;color:#2A2340}
@@ -1547,7 +1553,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 #geste{position:fixed;left:0;top:0;width:58px;height:68px;z-index:80;pointer-events:none;transition:transform .5s ease-in-out,opacity .3s;filter:drop-shadow(0 4px 5px rgba(0,0,0,.3))}#geste svg{width:100%;height:100%;transform-origin:45% 10%}#geste.tap svg{animation:gtap .45s ease-in-out}#geste.out{opacity:0}
 #geste.tap:before{content:'';position:absolute;left:0;top:-14px;width:46px;height:46px;border-radius:50%;border:4px solid #F5C542;animation:gring .45s ease-out both}
 @keyframes gtap{50%{transform:scale(.82)}}@keyframes gring{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
-.dots{position:relative}.showme{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:6px;min-height:44px;border:2px solid var(--line);border-radius:99px;background:var(--paper);color:var(--ink);font:inherit;font-size:15px;font-weight:800;padding:3px 14px 3px 8px;cursor:pointer}.showme svg{width:24px;height:28px}
+.dots{position:relative}.showme{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:6px;min-height:44px;border:2px solid var(--line);border-radius:99px;background:var(--paper);color:var(--ink);font:inherit;font-size:15px;font-weight:800;padding:3px 14px 3px 8px;cursor:pointer}.showme svg{width:24px;height:28px}.dots:has(.showme){min-height:48px;align-items:center;margin-bottom:12px} /* PAR-70: the button is higher than the dots: the line makes room for it */
 @media(max-width:600px){.showme{padding:3px 8px}.showme span{display:none}}
 .speaking .ico,.speaking>img{animation:spk .6s ease-in-out infinite}@keyframes spk{50%{transform:scale(1.18)}}
 /* PAR-47: each tile with its loudspeaker, in its top right corner */
@@ -1557,11 +1563,13 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fpickw .pickmore{justify-content:center;margin-top:14px}
 .fpickw .pickrest{margin-top:14px}
 
-/* PAR-25: the tutorial fight: the egg waits beside the monster, Gribouille explains each gesture above the question */
-.tutoarena .foe{position:relative}
-.tuegg{position:absolute;right:-8%;bottom:2%;width:clamp(38px,9vw,62px);filter:drop-shadow(0 3px 2px rgba(0,0,0,.2))}
+/* PAR-25: the tutorial fight: the eggs wait beside the monster, Gribouille explains each gesture above the question */
+/* PAR-69: the three eggs she will choose from, one on top of two, next to the monster that guards them */
+.tueggs{flex:none;display:flex;flex-wrap:wrap;justify-content:center;width:clamp(76px,20vw,150px);margin-left:calc(-1*clamp(10px,5vw,56px));padding-bottom:4px}
+.tuegg{width:50%;filter:drop-shadow(0 3px 2px rgba(0,0,0,.2))}.tuegg:first-child{margin:0 25% -9%}
+@media(max-width:600px){.tutoarena .afield{gap:4px}.tueggs{margin-left:0;width:64px}}
 .tuegg svg{width:100%;height:auto;display:block}
-.tuegg.wobble{animation:tuwob .5s ease-in-out infinite;transform-origin:50% 90%}
+.tuegg.wobble{animation:tuwob .5s ease-in-out infinite;transform-origin:50% 90%}.tuegg.wobble:nth-child(2){animation-delay:-.17s}.tuegg.wobble:nth-child(3){animation-delay:-.33s}
 @keyframes tuwob{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
 .tutip{display:flex;justify-content:center;margin:2px auto 6px;max-width:640px}
 .tutip .guide .gimg{width:clamp(56px,12vw,84px)}
@@ -1700,7 +1708,7 @@ html.cataon{overflow:hidden}
 @media(max-width:600px){.fpickg.withpet{flex-direction:column;gap:4px}.pickpet{width:140px}}
 /* ART-22: the egg stays whole (.egg-whole) until the reveal opens it at --c; then its two halves do the old animation */
 .egg-top,.egg-bottom{visibility:hidden}.reveal .egg-top,.reveal .egg-bottom{visibility:visible;opacity:1}
-.reveal .egg-whole{animation:ewgone .01s linear var(--c) forwards}@keyframes ewgone{to{visibility:hidden}}.tuegg .egg-crack{display:none}
+.reveal .egg-whole{animation:ewgone .01s linear var(--c) forwards}@keyframes ewgone{50%,to{visibility:hidden;opacity:0}}.tuegg .egg-crack{display:none} /* PAR-64: never rely on the very last frame of so short an animation, rounding can stop it at 0.99999 */
 /* CON-105: what changed from « un chat » to « deux chats » */
 .chg{max-width:640px;margin:6px auto 12px;padding:12px 16px;border-radius:18px;background:var(--card,#fff);border:2px solid var(--line);text-align:center}
 .chga{font-family:var(--read);font-size:clamp(24px,5vw,34px);color:var(--muted)}
@@ -1745,25 +1753,43 @@ html.cataon{overflow:hidden}
 .voyend{text-align:center}
 .voyflags{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:12px 0}.voyflags figure{margin:0}.voyflags img{height:56px;border-radius:6px;box-shadow:0 0 0 2px #2B1E3F}.voyflags figcaption{font-weight:800;margin-top:4px}
 
-/* JEU-100 / JEU-101 (Glums 25/12, « les dessins sont minuscules »): one big drawing per home tile, the newest one;
-   « Mes effets » = one effect in a triangle. The character keeps its size (--perso). Tested 25/12 (backlog-essais/accueil-dessins). */
-.hpage .tile .ic,.hpage .tiles.coll .tstk{flex:1 1 0!important;min-height:0!important;width:100%;container-type:size;display:flex;align-items:center;justify-content:flex-start}
+/* JEU-100 / JEU-101 (Glums 25/12, « les dessins sont minuscules »): bigger drawings on the activity tiles; « Mes effets »
+   = effects in a triangle. 26/12: the treasure tiles went back to their three drawings (Glums). The character keeps its size (--perso). Tested 25/12 (backlog-essais/accueil-dessins). */
+.hpage .tile .ic{flex:1 1 0!important;min-height:0!important;width:100%;container-type:size;display:flex;align-items:center;justify-content:flex-start}
 .hpage .tile .ic>*{width:min(100cqh,53cqw)!important;height:min(100cqh,53cqw)!important;flex:none}
 .hpage .tile .ic img{object-fit:contain}
-.hpage .tiles.coll .tile{align-items:stretch;padding:8px 8px!important}
 .hpage .tiles.acts .tile{padding-top:8px!important;padding-bottom:8px!important}
-.hpage .tiles.coll .tile>span:last-child{flex:none}
-.hpage .tiles.coll .stk svg{overflow:visible}
 .fxq svg{width:100%;height:100%}
 .tiles.coll .tstk .stk.fxk .fxq{display:block;width:100%;height:100%}
-@media (max-width:600px){.hpage{display:grid!important}.hpage .tiles{grid-auto-rows:minmax(80px,1fr)!important;align-content:start}
+@media (max-width:600px){.hpage{display:grid!important}.hpage .tiles.acts{grid-auto-rows:minmax(80px,1fr)!important;align-content:start}.hpage .tiles.coll{align-self:start}
  .hpage .tile .ic>*{width:min(100cqh,60cqw)!important}.tile .defi{font-size:11px!important;padding:2px 6px 2px 4px!important;top:6px!important;right:6px!important;gap:2px!important}.tile .defi svg{width:14px!important;height:14px!important}
  .hpage .tiles.acts{max-height:460px}.hpage.hp2 .tiles,.hpage.hp3 .tiles{max-height:320px}
- .hpage .tile{min-height:80px!important}}
-.hpage .tiles.coll .tstk{justify-content:center!important}.hpage .tiles.coll .tstk .stk.empty{width:min(72cqh,72cqw)!important;height:min(72cqh,72cqw)!important}
-.hpage .tiles.coll .tstk .stk.face{overflow:visible!important;clip-path:inset(-40% -30% 0 -30%)}.hpage .tiles.coll .tstk .stk.face svg{transform:scale(1.2);transform-origin:50% 55%}
-.hpage .tiles.coll .tstk .stk{width:min(100cqh,100cqw)!important;height:min(100cqh,100cqw)!important;transform:rotate(-3deg)!important}
-.hpage .tiles.coll .tstk .stk.face{transform:none!important}
-.hpage .tiles.coll .tstk .stk:nth-child(n+2){display:none!important}
-.hpage .tiles.coll .tstk .stk.tw{width:min(135cqh,100cqw)!important;height:min(100cqh,74cqw)!important}
-.hpage .tiles.coll .tile[data-go="#familiers"] .stk>*{transform:scale(1.12)}
+ .hpage .tiles.acts .tile{min-height:80px!important}}
+/* TEC-35 (Glums 26/12): an answer is never told by its colour alone, for children who do not see red and green apart.
+   Right = a white disc with a check, wrong = a white disc with a cross, in the corner of what she touched; wrong
+   dots of the progress row are crosses, right ones stay round; on the map the wrong country is dashed and pale. */
+:root{--mk-ok:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+ --mk-no:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11' fill='none' stroke='%23000' stroke-width='3.6' stroke-linecap='round'/%3E%3C/svg%3E")}
+:is(.choices button,.gc,.gf,.lpic,.lsopt,.vivcard,.answer):is(.ok,.no){position:relative}
+:is(.choices button,.gc,.gf,.lpic,.lsopt,.vivcard,.answer):is(.ok,.no)::after{content:"";position:absolute;top:-9px;right:-9px;width:26px;height:26px;border-radius:50%;
+ background:#fff;box-shadow:0 0 0 2px #2B1E3F;pointer-events:none;z-index:2}
+:is(.choices button,.gc,.gf,.lpic,.lsopt,.vivcard,.answer).ok::before,:is(.choices button,.gc,.gf,.lpic,.lsopt,.vivcard,.answer).no::before{content:"";position:absolute;top:-6px;right:-6px;width:20px;height:20px;z-index:3;pointer-events:none;
+ -webkit-mask:var(--mk-ok) center/contain no-repeat;mask:var(--mk-ok) center/contain no-repeat;background:var(--ok)}
+:is(.choices button,.gc,.gf,.lpic,.lsopt,.vivcard,.answer).no::before{-webkit-mask-image:var(--mk-no);mask-image:var(--mk-no);background:var(--bad)}
+.lline:is(.ok,.no){position:relative}
+.lline.ok::after,.lline.no::after{content:"";position:absolute;right:-30px;top:50%;margin-top:-13px;width:26px;height:26px;border-radius:50%;background:var(--ok);
+ -webkit-mask:var(--mk-ok) center/contain no-repeat;mask:var(--mk-ok) center/contain no-repeat}
+.lline.no::after{background:var(--bad);-webkit-mask-image:var(--mk-no);mask-image:var(--mk-no)}
+.answer.no:not(.fixf){text-decoration:line-through;text-decoration-thickness:3px}
+.dot.no{background:transparent!important;position:relative}
+.dot.no::before,.dot.no::after{content:"";position:absolute;left:50%;top:50%;width:130%;height:3px;border-radius:2px;background:var(--bad);transform:translate(-50%,-50%) rotate(45deg)}
+.dot.no::after{transform:translate(-50%,-50%) rotate(-45deg)}
+.map .rg.bad{fill-opacity:.45!important;stroke-dasharray:5 4;stroke-width:3px}
+.map .oc.bad{opacity:.3}
+.wearjoy{animation:wearjoy .7s cubic-bezier(.3,1.6,.5,1)}@keyframes wearjoy{0%{transform:scale(1)}35%{transform:translateY(-14px) scale(1.08)}70%{transform:translateY(0) scale(.97)}100%{transform:none}}
+/* CON-138: the place she aims at on a map, before she confirms */
+.map .rg.aim,.map path.ft.aim{fill:#fff!important;stroke:#2B1E3F!important;stroke-width:2.5px}
+.map .oc.aim{fill:#fff;opacity:.85}
+.map .ft.aim .dot,.map .ft.aim .pk{fill:#fff;stroke:#2B1E3F;stroke-width:2px}.map .ft.aim .ln{stroke:#2B1E3F;stroke-opacity:1}
+.maim{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;margin:8px 0 4px;font-weight:700;color:var(--muted)}
+.maim[hidden]{display:none}

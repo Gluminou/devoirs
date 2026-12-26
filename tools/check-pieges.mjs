@@ -130,6 +130,7 @@ for (const ui of ['fr', 'en', 'zh']) {
     await tile(1); const now = [l[0], ...l.slice(2), l[1]].join(''); await p.click('#lok'); check(`« ${now} » au lieu de « ${l.join('')} »`, await line() === (now === l.join('') ? 'ok' : 'no')); }
 
   // Géographie : toucher n'importe quel morceau du continent ou de l'océan suffit (les îles, les deux côtés de la carte)
+  // CON-138 : un premier toucher vise seulement, le second au même endroit répond
   // (la carte est touchée par le code : un clic au milieu d'un petit pays en bord d'écran tomberait à côté)
   for (const [kind, ids] of Object.entries(PLACES)) for (const id of ids) {
     const show = () => p.evaluate(([k, id]) => { battle = null; const q = makeGeo({ k, f: 'tap', id, s: 1 }); runChoice({ id: k, title: 'Piège' }, [q, q], false, { cat: 'geo' });
@@ -137,7 +138,7 @@ for (const ui of ['fr', 'en', 'zh']) {
       const size = x => { const r = x.getBoundingClientRect(); return r.width * r.height; }, by = f => [...own].sort((x, y) => f(x) - f(y));
       return own.length ? { good: [...new Set([by(size)[0], by(x => x.getBoundingClientRect().left)[0], by(x => -x.getBoundingClientRect().right)[0]].map(i))], wrong: i(L.find(x => x.dataset[a] && x.dataset[a] !== q.a)) } : null; }, [kind, id]);
     // drawn and touched in the same breath: the timer of the answer before must not change the screen in between
-    const tap = i => p.evaluate(([k, id, i]) => { battle = null; const q = makeGeo({ k, f: 'tap', id, s: 1 }); runChoice({ id: k, title: 'Piège' }, [q, q], false, { cat: 'geo' }); const L = document.querySelectorAll('.map [data-id],.map [data-o]'); L[i].dispatchEvent(new MouseEvent('click', { bubbles: true })); const d = document.querySelector('.dot'); return d.classList.contains('ok') ? 'juste' : d.classList.contains('no') ? 'faux' : 'rien'; }, [kind, id, i]);
+    const tap = i => p.evaluate(([k, id, i]) => { battle = null; const q = makeGeo({ k, f: 'tap', id, s: 1 }); runChoice({ id: k, title: 'Piège' }, [q, q], false, { cat: 'geo' }); const L = document.querySelectorAll('.map [data-id],.map [data-o]'); L[i].dispatchEvent(new MouseEvent('click', { bubbles: true })); if (document.querySelector('.dot.ok,.dot.no')) return 'un seul toucher a répondu'; L[i].dispatchEvent(new MouseEvent('click', { bubbles: true })); const d = document.querySelector('.dot'); return d.classList.contains('ok') ? 'juste' : d.classList.contains('no') ? 'faux' : 'rien'; }, [kind, id, i]);
     const m = await show(); if (!m) { check(`${kind}, ${id} : l'endroit est sur la carte`, false); continue; }
     for (const i of m.good) check(`${kind}, ${id} : le plus petit morceau et les deux bords comptent`, await tap(i) === 'juste');
     check(`${kind}, ${id} : à côté est faux`, await tap(m.wrong) === 'faux'); }

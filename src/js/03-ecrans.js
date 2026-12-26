@@ -115,6 +115,12 @@ const whenText=d=>d===today()?tt("aujourd'hui"):d===dstr(new Date(Date.now()-864
 const lcsKeep=(a,b)=>{const A=[...a],B=[...b],n=A.length,m=B.length,T=Array.from({length:n+1},()=>Array(m+1).fill(0));
  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)T[i][j]=A[i]===B[j]?T[i+1][j+1]+1:Math.max(T[i+1][j],T[i][j+1]);
  const ka=Array(n).fill(false);let i=0,j=0;while(i<n&&j<m){if(A[i]===B[j]){ka[i++]=true;j++}else if(T[i+1][j]>=T[i][j+1])i++;else j++}return{A,ka}};
+// SON-24 (Glums 26/12): she can hear the correction again, as often as she likes, wherever it is read aloud (fixWait gave
+// Suivant its sentence; maths shows its corrections without reading them, so it has no such button). The first reading
+// still has to end before the button shows; after that Suivant stays awake, even while the correction is read again.
+function fixRow(nx){const r=document.createElement('div');r.className='fixrow';nx.before(r);
+ if(nx._say){const b=document.createElement('button');b.className='btn big';b.id='nxre';b.hidden=nx.disabled;b.textContent='🔊 '+tt('Réécouter');b.onclick=()=>nx._say();r.appendChild(b)}
+ r.appendChild(nx);return r}
 function fixCard(cat){const fb=$('fb'),c=fb&&fb.querySelector('.corr'),nx=$('nx'),v=view();
  const scroll=el=>{const g=document.createElement('div');g.style.cssText='position:absolute;height:var(--ground-h)';document.body.appendChild(g);const gh=g.offsetHeight;g.remove();
   const w=document.querySelector('.wrap');if(w)w.style.paddingBottom=(gh+40)+'px';const lim=innerHeight-gh-12,r=el.getBoundingClientRect();if(r.bottom>lim)scrollBy(0,r.bottom-lim);else if(r.top<0)el.scrollIntoView({block:'nearest'})};
@@ -124,7 +130,7 @@ function fixCard(cat){const fb=$('fb'),c=fb&&fb.querySelector('.corr'),nx=$('nx'
  else if(cat==='maths')bg=h('.calc');
  else if(cat==='lecture')bg=h('.lfix');
  else{const g=c.querySelector('.good'),b=g&&g.querySelector('b');if(b)bg=b.innerHTML;const f=c.querySelector('.bigflag');if(f)bg=f.innerHTML}
- if(!bg.trim()){scroll(fb);return}
+ if(!bg.trim()){fixRow(nx);scroll(fb);return}
  const txt=bg.replace(/<[^>]+>/g,'').trim(),long=txt.length>18,han=/[\u4e00-\u9fff]/.test(txt);
  // her own answer, written in the field: the letters that are not in the right answer, in red
  const typed=$('typed'),field=v.querySelector('.written,.answer');
@@ -135,7 +141,7 @@ function fixCard(cat){const fb=$('fb'),c=fb&&fb.querySelector('.corr'),nx=$('nx'
  const d=document.createElement('div');d.className='fixc';
  d.innerHTML=`<div class="ld">${ld}</div><div class="bg${cat==='dictee'||han?'':' dsp'}${long?' long':''}${han?' han':''}">${bg}</div>${wh?`<div class="wh">${wh}</div>`:''}`;
  const fp=c.querySelector('.fixp');if(fp)d.appendChild(fp); // CON-114/118/119/120/122: the picture that shows the answer
- d.appendChild(nx);fb.innerHTML='';fb.appendChild(d);requestAnimationFrame(()=>scroll(d))}
+ d.appendChild(nx);fixRow(nx);fb.innerHTML='';fb.appendChild(d);requestAnimationFrame(()=>scroll(d))}
 // End of an Exercice: the score, and again or done. (Tests end with battleEnd.)
 function endCard(ok,n,area,id,again,backTo,extra){
  // SON-21 (Glums 23/12): never the wrong-answer sound here. A level up or an exercise done for the sleeping monster

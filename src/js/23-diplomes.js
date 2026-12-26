@@ -54,7 +54,7 @@ function diplomaReveal(ids,after){if(!ids||!ids.length){if(after)after();return}
   <div class="rbtns"><button class="btn main big" id="dipsee">📜 ${tt('Voir mes diplômes')}</button><button class="btn big" id="dipok">${tt('Super !')}</button></div>
   <div class="confetti">${Array.from({length:60},(_,i)=>`<i style="--x:${(Math.random()*2-1).toFixed(2)};--y:${(Math.random()*-1-.3).toFixed(2)};--r:${Math.round(Math.random()*720)}deg;--d:${(1.7+i%5*.06).toFixed(2)}s;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316'][i%5]}"></i>`).join('')}</div>`;
  document.body.appendChild(el);sfx('bigfanfare');
- setTimeout(()=>speak(dipSay(grand,k),UI_VOICE,.9),900);
+ setTimeout(()=>gSpeak(dipSay(grand,k)),900);
  const close=next=>{hush();el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);next()};
  $('dipok').onclick=()=>close(()=>setTimeout(()=>diplomaReveal(ids.slice(1),after),350));
  $('dipsee').onclick=()=>close(()=>go('#diplomes'))}

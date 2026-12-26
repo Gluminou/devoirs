@@ -104,32 +104,9 @@ for (const x of await page.evaluate(({ NMAX, first }) => {
   if (GEN.mystere && GEN.mystere.texts) GEN.mystere.texts().forEach(t => add(V, t));
   // the example of the voices' speed in Espace parents (SON-07)
   add(V, tt('Bonjour ! Voici la vitesse de la voix.'));
-  // what is said when something is unlocked (rewardOf, same texts and names) and around sleeping monsters
-  // PAR-26: the familiars of the first egg, outside every subject
-  (typeof PET_BONUS === 'object' ? PET_BONUS : []).forEach(p => { add(V, tt('Un nouveau familier : {n} !', { n: p.name })); add(V, tt('{n} !', { n: p.grown })); });
-  for (const cat of Object.keys(CATS)) {
-    (EQUIP[cat] || []).forEach((x, j) => { const n = itemName(cat, j); add(V, tt('Nouvel accessoire : {n} !', { n })); });
-    (SHOES[cat] || []).forEach((x, j) => add(V, tt('Nouvelles chaussures : {n} !', { n: shoeName(cat, j) })));
-    (ROBES[cat] || []).forEach((x, j) => add(V, tt('Nouvelle robe : {n} !', { n: robeName(cat, j) })));
-    (PETS[cat] || []).forEach(p => { add(V, tt('Un nouveau familier : {n} !', { n: p.name })); add(V, tt('{n} !', { n: p.grown })); });
-    ((window.DECOR || {})[cat] || []).forEach(d => add(V, tt('Nouveau décor pour ton album : {n} !', { n: tc(d[0]) })));
-    ((window.STK || {})[cat] || []).forEach(n => add(V, tt('Nouveau sticker : {n} !', { n: tc(n[0]) })));
-    (THEMES[cat] || []).forEach(t => add(V, tt('Un nouveau thème : {n} !', { n: t.name })));
-    if (typeof MINI === 'object' && MINI[cat]) add(V, tt('Un nouveau mini-jeu : {n} !', { n: MINI[cat].name() }));
-    if (cat === 'lecture') add(V, tt('Trouve les paires : un mot et son image !'));
-    for (const lang of cat === 'orthographe' ? DL : cat === 'dictee' ? [] : [undefined]) for (let L = 0; L < LADDER.length + 2; L++) { const name = monsterName(L, cat, lang);
-      add(V, tt('{name} fait la sieste. Pour le réveiller, réussis ces exercices.', { name })); add(V, tt('{name} fait la sieste. Pour le réveiller, réussis cet exercice.', { name })); } }
-  // SON-13 (Glums 22/12): what each victory brings, as rewardOf says it (new levels of a mini-game included), and the
-  // mini-games' own sentences (a rule's number is said with the Dictée's number clips)
-  for (const cat of Object.keys(CATS)) for (let v = 1; v <= ladderOf(cat).length; v++) { const r = rewardOf(cat, v); if (r) add(V, r.say); }
-  if (typeof miniSayAll === 'function') miniSayAll().forEach(t => add(V, t));
-  add(V, tt('Le monstre est réveillé ! Tu peux le combattre.'));
-  // a fight resumed (SON-09): said without the monster's name, which is written on the screen
-  add(V, tt("Ton combat n'est pas fini. On le reprend !"));
-  // the end-of-class boss (10-combats.js), one sentence per class
-  if (typeof CLASS_NAME === 'function') for (const k of ['CP', 'CE1', 'CE2', 'Reception', 'Year 1', 'Year 2']) add(V, tt('Attention, voici le grand boss du {classe} ! Bats-le pour gagner ton diplôme.', { classe: CLASS_NAME(k) }));
-  // the diplomas (23-diplomes.js) and the countries of the flags mini-game (SON-17)
-  if (typeof diplomaSayAll === 'function') diplomaSayAll().forEach(t => add(V, t));
+  // SON-25: the presents, naps, boss, diplomas and mini-game rules are said by Gribouille (gribSayAll, below); the words
+  // of the catapult and the countries of the flags stay the narrator's
+  if (typeof miniWordSay === 'function') miniWordSay().forEach(t => add(V, t));
   if (typeof MINI_FLAGS !== 'undefined') MINI_FLAGS.forEach(id => add(V, cap(gname(id).n)));
   // the instructions of the Lecture are said in the language of the app (SON-17: they were listed in French only)
   if (window.LECT && LECT.consignes) LECT.consignes().forEach(t => add(V, t));
@@ -140,7 +117,8 @@ for (const x of await page.evaluate(({ NMAX, first }) => {
   // the trip around the world (CON-99): its questions and its end; the arrival sentences are the GFACT of geography
   if (typeof voyageSayAll === 'function' && UIL === 'fr') voyageSayAll().forEach(t => add(V, t));
   // Gribouille: every sentence he says, in his own voice (SON-22); the number of the tutorial is the narrator's
-  gribSayAll().forEach(t => add('g:' + V, t)); tutoQs().forEach(q => { if (q.say) add(V, q.say); });
+  // the numbers of a rule are given in words: a digit can be read in another language
+  gribSayAll().forEach(t => add('g:' + V, t, /\d/.test(t) && !/Year|CE|CP/.test(t) ? t.replace(/\d+/g, d => NumWords.say(+d, V)) : null)); tutoQs().forEach(q => { if (q.say) add(V, q.say); });
   return out;
 }, { NMAX, first: ui === UI[0] })) list.push(x); // one by one: a spread of a very long list overflows the stack
 Object.assign(PRON, await page.evaluate(() => (window.LECT && LECT.zhPron ? LECT.zhPron() : {})));
@@ -251,6 +229,8 @@ async function synthGrib(x) {
     const r = await fetch(`https://aiplatform.googleapis.com/v1beta1/projects/${GRIB.project}/locations/global/publishers/google/models/${GRIB.model}:generateContent`, { method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GOOGLE_GENAI_KEY || 'dummy' }, body: JSON.stringify(body) });
     if (r.status === 429 || r.status >= 500) { await new Promise(s => setTimeout(s, Math.min(60000, 5000 * (a + 1)))); continue; }
+    // Gemini sometimes refuses a harmless sentence (400): asked again, then left without a clip and named at the end
+    if (r.status === 400) { if (a < 4) continue; mute.push(`${x.lang} "${x.src}" (400)`); return; }
     if (!r.ok) throw new Error(`${r.status} for "${x.src}": ${(await r.text()).slice(0, 200)}`);
     const j = await r.json(), part = ((((j.candidates || [])[0] || {}).content || {}).parts || []).find(p => p.inlineData);
     gribTokens += (j.usageMetadata || {}).candidatesTokenCount || 0;
@@ -287,7 +267,8 @@ async function synthBody(x, input) {
 }
 let done = 0;
 const queue = missing.slice();
-await Promise.all(Array.from({ length: 3 }, async () => {
+// Gemini takes about ten sentences at a time; Chirp's free quota does better with three
+await Promise.all(Array.from({ length: missing.every(x => GRIB.style[x.lang]) ? 9 : 3 }, async () => {
   while (queue.length) { const x = queue.shift(); await synth(x); if (++done % 250 === 0) console.log(`${done}/${missing.length}`); }
 }));
 
