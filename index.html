@@ -1475,6 +1475,11 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fixc .bg img{max-height:90px}
 .fixc .wh{font-size:20px;font-weight:600;line-height:1.35;max-width:44ch}
 .fixc .btn{margin-top:8px}
+/* SON-24: Réécouter and Suivant side by side, on a phone too */
+.fixrow{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:8px}
+.fixrow .btn{margin-top:0}
+.fixrow .btn[hidden]{display:none}
+@media(max-width:600px){.fixrow{gap:8px}.fixrow .btn{padding-left:14px;padding-right:14px;font-size:18px;white-space:nowrap}}
 .fixf.written.no{text-decoration:none;color:var(--ink);border-color:var(--line)}
 /* JEU-58: in maths her wrong number stays red, as in mock-up A (dictée keeps only its wrong letters red) */
 .fixf.answer.no{border-color:var(--line)}
@@ -2495,6 +2500,12 @@ const whenText=d=>d===today()?tt("aujourd'hui"):d===dstr(new Date(Date.now()-864
 const lcsKeep=(a,b)=>{const A=[...a],B=[...b],n=A.length,m=B.length,T=Array.from({length:n+1},()=>Array(m+1).fill(0));
  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)T[i][j]=A[i]===B[j]?T[i+1][j+1]+1:Math.max(T[i+1][j],T[i][j+1]);
  const ka=Array(n).fill(false);let i=0,j=0;while(i<n&&j<m){if(A[i]===B[j]){ka[i++]=true;j++}else if(T[i+1][j]>=T[i][j+1])i++;else j++}return{A,ka}};
+// SON-24 (Glums 26/12): she can hear the correction again, as often as she likes, wherever it is read aloud (fixWait gave
+// Suivant its sentence; maths shows its corrections without reading them, so it has no such button). The first reading
+// still has to end before the button shows; after that Suivant stays awake, even while the correction is read again.
+function fixRow(nx){const r=document.createElement('div');r.className='fixrow';nx.before(r);
+ if(nx._say){const b=document.createElement('button');b.className='btn big';b.id='nxre';b.hidden=nx.disabled;b.textContent='🔊 '+tt('Réécouter');b.onclick=()=>nx._say();r.appendChild(b)}
+ r.appendChild(nx);return r}
 function fixCard(cat){const fb=$('fb'),c=fb&&fb.querySelector('.corr'),nx=$('nx'),v=view();
  const scroll=el=>{const g=document.createElement('div');g.style.cssText='position:absolute;height:var(--ground-h)';document.body.appendChild(g);const gh=g.offsetHeight;g.remove();
   const w=document.querySelector('.wrap');if(w)w.style.paddingBottom=(gh+40)+'px';const lim=innerHeight-gh-12,r=el.getBoundingClientRect();if(r.bottom>lim)scrollBy(0,r.bottom-lim);else if(r.top<0)el.scrollIntoView({block:'nearest'})};
@@ -2504,7 +2515,7 @@ function fixCard(cat){const fb=$('fb'),c=fb&&fb.querySelector('.corr'),nx=$('nx'
  else if(cat==='maths')bg=h('.calc');
  else if(cat==='lecture')bg=h('.lfix');
  else{const g=c.querySelector('.good'),b=g&&g.querySelector('b');if(b)bg=b.innerHTML;const f=c.querySelector('.bigflag');if(f)bg=f.innerHTML}
- if(!bg.trim()){scroll(fb);return}
+ if(!bg.trim()){fixRow(nx);scroll(fb);return}
  const txt=bg.replace(/<[^>]+>/g,'').trim(),long=txt.length>18,han=/[\u4e00-\u9fff]/.test(txt);
  // her own answer, written in the field: the letters that are not in the right answer, in red
  const typed=$('typed'),field=v.querySelector('.written,.answer');
@@ -2515,7 +2526,7 @@ function fixCard(cat){const fb=$('fb'),c=fb&&fb.querySelector('.corr'),nx=$('nx'
  const d=document.createElement('div');d.className='fixc';
  d.innerHTML=`<div class="ld">${ld}</div><div class="bg${cat==='dictee'||han?'':' dsp'}${long?' long':''}${han?' han':''}">${bg}</div>${wh?`<div class="wh">${wh}</div>`:''}`;
  const fp=c.querySelector('.fixp');if(fp)d.appendChild(fp); // CON-114/118/119/120/122: the picture that shows the answer
- d.appendChild(nx);fb.innerHTML='';fb.appendChild(d);requestAnimationFrame(()=>scroll(d))}
+ d.appendChild(nx);fixRow(nx);fb.innerHTML='';fb.appendChild(d);requestAnimationFrame(()=>scroll(d))}
 // End of an Exercice: the score, and again or done. (Tests end with battleEnd.)
 function endCard(ok,n,area,id,again,backTo,extra){
  // SON-21 (Glums 23/12): never the wrong-answer sound here. A level up or an exercise done for the sleeping monster
@@ -5022,9 +5033,10 @@ const TABLES={en:[2,5,10,3,4,8,6,7,9,11,12],zh:[5,2,3,4,6,7,8,9]}[UIL]||[2,5,10,
 function lvlText(type,m){return type==='formes'?(m>=1?tt('côtés et sommets'):''):type==='mult'?tt('tables de {l}',{l:TABLES.slice(0,m).join(', ')}):type==='heure'?HOURS.slice(0,m).join(', '):type==='moitie'?(m===1000||m===1200?tt("moitiés jusqu'à {n} (et des centaines)",{n:Math.max(...HLIST(m))}):tt("moitiés jusqu'à {n}",{n:Math.max(...HLIST(m))})):type==='double'&&m>20?({50:tt('doubles de 1 à 10 et des dizaines'),100:tt('doubles de 1 à 15 et de 5 en 5'),500:tt("doubles jusqu'à 15, de 5 en 5 et des centaines")}[m]||tt('doubles du CE2')):type==='comp'?tt('faire {n}',{n:m}):type==='rendu'?tt("prix jusqu'à {n} €",{n:m}):type==='monnaie'?tt("jusqu'à {n} €",{n:m}):type==='cents'?(m>1000?tt('écriture à virgule'):tt("jusqu'à {n} centimes",{n:m})):type==='fraction'?(m<=4?tt('demis et quarts'):m<=10?tt('une part : 1/2 à 1/10'):tt("plusieurs parts, jusqu'à 1/12")):type==='longueur'?[tt('comparer, mesurer en cm'),tt('cm, m ou km'),tt('m et cm'),tt('mm, cm, dm, m, km')][Math.min(3,m)]:type==='masse'?[tt('comparer avec la balance'),tt('g ou kg'),tt('kg et g'),tt('g, kg, t')][Math.min(3,m)]:type==='ordinal'?(m<=10?tt('du 1er au 10e'):tt('du 1er au 20e')):type==='reperage'?(m<2?tt('gauche, droite, sur, sous, devant, derrière'):m<3?tt('le quadrillage'):tt('quarts de tour')):type==='paquets'?(m<2?tt('paquets dessinés'):tt('paquets et problèmes')):type==='donnees'?(m<=1?'':[tt('le tableau'),tt('les bâtons de comptage'),tt('les pictogrammes'),tt('pictogrammes et diagrammes en barres'),tt('comparer et additionner')][Math.min(5,m)-1]):type==='solides'?(m>=2?tt('faces, sommets, arêtes'):''):type==='quadrillage'||type==='alignes'||type==='collection'?'':type==='motifs'?(m<2?tt('motifs simples'):tt('motifs plus longs')):type==='mental'?[tt('ajouter 9'),tt('ajouter ou retirer des dizaines'),tt('reculer depuis une dizaine')].slice(0,m).join(', '):type==='metre'?tt('m et cm'):type==='bourses'?tt("jusqu'à {n} €",{n:m}):type==='horloge'?(m<2?tt('les heures pile'):tt('les moments de la journée')):type==='division'?tt('tables de {l}',{l:TABLES.slice(0,m).join(', ')}):type==='multpose'?tt("jusqu'à {n} × 9",{n:m}):type==='perimetre'?tt("côtés jusqu'à {n} cm",{n:m}):tt("jusqu'à {n}",{n:m})}
 // After a wrong answer the voice reads the correction and the Suivant button (b) stays asleep until it ends (Glums 4.61:
 // she hears the whole explanation). say() returns speak()'s promise; with no voice it ends at once. 30 s at most.
+// SON-24: it keeps say, so that fixRow can offer « Réécouter » next to Suivant; that button appears when it wakes up.
 let fixBtn=null;
-function fixWait(b,say){if(!b)return;fixBtn=b;b.disabled=true;b.classList.add('fixwait');const lab=b.innerHTML;b.innerHTML=tt('🔊 Écoute bien…');
- let done=false;const wake=()=>{if(done)return;done=true;if(fixBtn===b)fixBtn=null;if(!document.body.contains(b))return;b.disabled=false;b.classList.remove('fixwait');b.innerHTML=lab};
+function fixWait(b,say){if(!b)return;fixBtn=b;b._say=say;b.disabled=true;b.classList.add('fixwait');const lab=b.innerHTML;b.innerHTML=tt('🔊 Écoute bien…');
+ let done=false;const wake=()=>{if(done)return;done=true;if(fixBtn===b)fixBtn=null;if(!document.body.contains(b))return;b.disabled=false;b.classList.remove('fixwait');b.innerHTML=lab;const re=$('nxre');if(re)re.hidden=false};
  setTimeout(()=>{if(!document.body.contains(b)){wake();return}Promise.resolve(say()).then(wake,wake)},300);setTimeout(wake,30000)}
 const fixWaiting=()=>!!(fixBtn&&document.body.contains(fixBtn)&&fixBtn.disabled);
 // French spacing: a colon, ! or ? never starts a line
