@@ -501,9 +501,9 @@ body{padding-bottom:150px}
 /* CON-150 (Glums 26/12, photo): the ocean asked was a dark blue among three other blues, unseen on the iPad. Now orange like
    everything asked on a map, with a thick dashed plum outline so a colour-blind child sees it by its shape too */
 .map .oc.hi:not(.good):not(.bad),.map.oceans .oc.hi[data-o]:not(.good):not(.bad){fill:#F07A2B;fill-opacity:.9;opacity:1;stroke:#2B1E3F;stroke-width:3.5px;stroke-dasharray:10 6;vector-effect:non-scaling-stroke}
-.map.solved .rg{fill:#CDD2D9!important;stroke:#fff!important}
+.map.solved .rg{fill:color-mix(in srgb,var(--f) 38%,#FBF8F1)!important;stroke:#fff!important}
 .map.solved .rg.good{fill:#24965F!important;stroke:#1B7A4C!important}
-.map.solved.oceans .oc{fill:#C9D0D8;opacity:1}
+.map.solved.oceans .oc{fill:#DCEBF6;opacity:1}
 .map.solved .oc.good{fill:#24965F!important;opacity:.85}
 
 /* v2.2 */
@@ -1753,9 +1753,7 @@ html.cataon{overflow:hidden}
 .map .oc.bad{opacity:.3}
 .wearjoy{animation:wearjoy .7s cubic-bezier(.3,1.6,.5,1)}@keyframes wearjoy{0%{transform:scale(1)}35%{transform:translateY(-14px) scale(1.08)}70%{transform:translateY(0) scale(.97)}100%{transform:none}}
 /* CON-138: the place she aims at on a map, before she confirms */
-.map .rg.aim,.map path.ft.aim{fill:#fff!important;stroke:#2B1E3F!important;stroke-width:2.5px}
-.map .oc.aim{fill:#fff;opacity:.85}
-.map .ft.aim .dot,.map .ft.aim .pk{fill:#fff;stroke:#2B1E3F;stroke-width:2px}.map .ft.aim .ln{stroke:#2B1E3F;stroke-opacity:1}
+.map .aimg{pointer-events:none}
 .maim{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;margin:8px 0 4px;font-weight:700;color:var(--muted)}
 .maim[hidden]{display:none}
 /* ---------- Espace parents (PAR-73 to PAR-79, Glums 26/12): a page of its own, three tabs, icons rather than words ---------- */

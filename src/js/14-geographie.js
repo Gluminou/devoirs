@@ -126,7 +126,7 @@ function mapSVG(o){const v=GEO.views[o.view||'world'],hi=o.hi,k=v[2]/960;
    <filter id="mrel" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="${.8*k}" dy="${1.4*k}" stdDeviation="${.6*k}" flood-color="#6B4A1E" flood-opacity=".45"/></filter></defs>
   <rect x="${v[0]-50}" y="${v[1]-50}" width="${v[2]+100}" height="${v[3]+100}" fill="#A9DAF3"/><rect x="${v[0]-50}" y="${v[1]-50}" width="${v[2]+100}" height="${v[3]+100}" fill="url(#mwav)"/>
   ${oceansOf().map(x=>`<path class="oc${hi===x.id?' hi':''}" data-o="${x.id}" d="${x.d}"/>`).join('')}
-  ${o.feats?featSVG(o,k,true):''}<g class="lands" filter="url(#mrel)">${landsOf(o.view).map(r=>`<path class="rg" data-id="${r.id}" data-c="${contReg(r)}" d="${r.d}" fill="${fill(r)}" stroke="${stroke(r)}"/>`).join('')}</g>
+  ${o.feats?featSVG(o,k,true):''}<g class="lands" filter="url(#mrel)">${landsOf(o.view).map(r=>`<path class="rg" data-id="${r.id}" data-c="${contReg(r)}" d="${r.d}" fill="${fill(r)}" style="--f:${fill(r)}" stroke="${stroke(r)}"/>`).join('')}</g>
   ${o.feats?featSVG(o,k):''}<g class="mdeco" aria-hidden="true">${mapDeco(o.view||'world',v,o.rose)}</g><g class="mfx"></g></svg>`}
 // The places of GEO.feat on a map: o.feats = the ones to draw, o.fhi = the one asked about (the others are left out then).
 // A line (river, mountains) gets a wide invisible copy so a finger finds it; mountains get little peaks along the line.
@@ -205,6 +205,18 @@ function mapLift(svg){const fx=svg.querySelector('.mfx');let cur=null;const drop
   parts.forEach(p=>{const c=p.cloneNode(false);c.removeAttribute('data-id');c.removeAttribute('data-o');c.removeAttribute('data-c');c.removeAttribute('class');g.appendChild(c)});
   fx.appendChild(g);cur=g});
  ['pointerup','pointercancel','pointerleave'].forEach(ev=>svg.addEventListener(ev,drop))}
+// The place she aims at, before she confirms (CON-138, CON-151: Glums found the white place with black borders strange).
+// It keeps the colour of its continent, or turns golden on a map of one colour, inside ONE thick plum outline: a copy
+// drawn over its neighbours, so the borders between its own countries stay thin. The copy never catches a tap.
+function mapAimOff(svg){svg.querySelectorAll('.aimg').forEach(x=>x.remove())}
+function mapAim(svg,parts){mapAimOff(svg);const cont=svg.dataset.mode==='cont',GOLD='#FFD23F',INK='#2B1E3F',g=document.createElementNS('http://www.w3.org/2000/svg','g');
+ g.setAttribute('class','aimg');
+ const shapes=parts.flatMap(p=>p.tagName==='g'?[...p.querySelectorAll('.ln,.pk,.dot')]:[p]),line=p=>p.classList.contains('ln');
+ const copy=(p,st)=>{const c=p.cloneNode(false);['data-id','data-o','data-c','data-f','class','style'].forEach(a=>c.removeAttribute(a));Object.assign(c.style,st);g.appendChild(c)};
+ shapes.forEach(p=>copy(p,line(p)?{stroke:INK,strokeWidth:2*(+p.getAttribute('stroke-width'))+'px'}:{fill:INK,stroke:INK,strokeWidth:'6px',strokeLinejoin:'round',vectorEffect:'non-scaling-stroke'}));
+ shapes.forEach(p=>copy(p,line(p)?{stroke:GOLD}:{fill:cont?p.getAttribute('fill'):GOLD,stroke:cont?'#fff':'none',strokeWidth:'.6px',vectorEffect:'non-scaling-stroke'}));
+ // an ocean or a sea goes under the lands: its shape runs below the coasts
+ svg.insertBefore(g,parts[0].matches('.oc,.sea')?svg.querySelector('.lands'):svg.querySelector('.mdeco'))}
 // A question is kept as a small recipe {k: kind, f: form, id, s: seed} and rebuilt the same way.
 function makeGeo(sp){if(!window.GEO||!GKIND[sp.k])return null;const real=Math.random;Math.random=seeded('g'+sp.s);
  try{const {k,f,id}=sp,N=gname(id),lv=geoAll(),mine=lv.find(l=>l.kind===k&&l.items.includes(id)),upTo=Math.max(cL('geo',level('geo')),mine?mine.at:-1,sp.upTo||0);

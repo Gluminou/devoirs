@@ -518,9 +518,9 @@ body{padding-bottom:150px}
 /* CON-150 (Glums 26/12, photo): the ocean asked was a dark blue among three other blues, unseen on the iPad. Now orange like
    everything asked on a map, with a thick dashed plum outline so a colour-blind child sees it by its shape too */
 .map .oc.hi:not(.good):not(.bad),.map.oceans .oc.hi[data-o]:not(.good):not(.bad){fill:#F07A2B;fill-opacity:.9;opacity:1;stroke:#2B1E3F;stroke-width:3.5px;stroke-dasharray:10 6;vector-effect:non-scaling-stroke}
-.map.solved .rg{fill:#CDD2D9!important;stroke:#fff!important}
+.map.solved .rg{fill:color-mix(in srgb,var(--f) 38%,#FBF8F1)!important;stroke:#fff!important}
 .map.solved .rg.good{fill:#24965F!important;stroke:#1B7A4C!important}
-.map.solved.oceans .oc{fill:#C9D0D8;opacity:1}
+.map.solved.oceans .oc{fill:#DCEBF6;opacity:1}
 .map.solved .oc.good{fill:#24965F!important;opacity:.85}
 
 /* v2.2 */
@@ -1770,9 +1770,7 @@ html.cataon{overflow:hidden}
 .map .oc.bad{opacity:.3}
 .wearjoy{animation:wearjoy .7s cubic-bezier(.3,1.6,.5,1)}@keyframes wearjoy{0%{transform:scale(1)}35%{transform:translateY(-14px) scale(1.08)}70%{transform:translateY(0) scale(.97)}100%{transform:none}}
 /* CON-138: the place she aims at on a map, before she confirms */
-.map .rg.aim,.map path.ft.aim{fill:#fff!important;stroke:#2B1E3F!important;stroke-width:2.5px}
-.map .oc.aim{fill:#fff;opacity:.85}
-.map .ft.aim .dot,.map .ft.aim .pk{fill:#fff;stroke:#2B1E3F;stroke-width:2px}.map .ft.aim .ln{stroke:#2B1E3F;stroke-opacity:1}
+.map .aimg{pointer-events:none}
 .maim{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;margin:8px 0 4px;font-weight:700;color:var(--muted)}
 .maim[hidden]{display:none}
 /* ---------- Espace parents (PAR-73 to PAR-79, Glums 26/12): a page of its own, three tabs, icons rather than words ---------- */
@@ -6096,7 +6094,7 @@ function mapSVG(o){const v=GEO.views[o.view||'world'],hi=o.hi,k=v[2]/960;
    <filter id="mrel" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="${.8*k}" dy="${1.4*k}" stdDeviation="${.6*k}" flood-color="#6B4A1E" flood-opacity=".45"/></filter></defs>
   <rect x="${v[0]-50}" y="${v[1]-50}" width="${v[2]+100}" height="${v[3]+100}" fill="#A9DAF3"/><rect x="${v[0]-50}" y="${v[1]-50}" width="${v[2]+100}" height="${v[3]+100}" fill="url(#mwav)"/>
   ${oceansOf().map(x=>`<path class="oc${hi===x.id?' hi':''}" data-o="${x.id}" d="${x.d}"/>`).join('')}
-  ${o.feats?featSVG(o,k,true):''}<g class="lands" filter="url(#mrel)">${landsOf(o.view).map(r=>`<path class="rg" data-id="${r.id}" data-c="${contReg(r)}" d="${r.d}" fill="${fill(r)}" stroke="${stroke(r)}"/>`).join('')}</g>
+  ${o.feats?featSVG(o,k,true):''}<g class="lands" filter="url(#mrel)">${landsOf(o.view).map(r=>`<path class="rg" data-id="${r.id}" data-c="${contReg(r)}" d="${r.d}" fill="${fill(r)}" style="--f:${fill(r)}" stroke="${stroke(r)}"/>`).join('')}</g>
   ${o.feats?featSVG(o,k):''}<g class="mdeco" aria-hidden="true">${mapDeco(o.view||'world',v,o.rose)}</g><g class="mfx"></g></svg>`}
 // The places of GEO.feat on a map: o.feats = the ones to draw, o.fhi = the one asked about (the others are left out then).
 // A line (river, mountains) gets a wide invisible copy so a finger finds it; mountains get little peaks along the line.
@@ -6175,6 +6173,18 @@ function mapLift(svg){const fx=svg.querySelector('.mfx');let cur=null;const drop
   parts.forEach(p=>{const c=p.cloneNode(false);c.removeAttribute('data-id');c.removeAttribute('data-o');c.removeAttribute('data-c');c.removeAttribute('class');g.appendChild(c)});
   fx.appendChild(g);cur=g});
  ['pointerup','pointercancel','pointerleave'].forEach(ev=>svg.addEventListener(ev,drop))}
+// The place she aims at, before she confirms (CON-138, CON-151: Glums found the white place with black borders strange).
+// It keeps the colour of its continent, or turns golden on a map of one colour, inside ONE thick plum outline: a copy
+// drawn over its neighbours, so the borders between its own countries stay thin. The copy never catches a tap.
+function mapAimOff(svg){svg.querySelectorAll('.aimg').forEach(x=>x.remove())}
+function mapAim(svg,parts){mapAimOff(svg);const cont=svg.dataset.mode==='cont',GOLD='#FFD23F',INK='#2B1E3F',g=document.createElementNS('http://www.w3.org/2000/svg','g');
+ g.setAttribute('class','aimg');
+ const shapes=parts.flatMap(p=>p.tagName==='g'?[...p.querySelectorAll('.ln,.pk,.dot')]:[p]),line=p=>p.classList.contains('ln');
+ const copy=(p,st)=>{const c=p.cloneNode(false);['data-id','data-o','data-c','data-f','class','style'].forEach(a=>c.removeAttribute(a));Object.assign(c.style,st);g.appendChild(c)};
+ shapes.forEach(p=>copy(p,line(p)?{stroke:INK,strokeWidth:2*(+p.getAttribute('stroke-width'))+'px'}:{fill:INK,stroke:INK,strokeWidth:'6px',strokeLinejoin:'round',vectorEffect:'non-scaling-stroke'}));
+ shapes.forEach(p=>copy(p,line(p)?{stroke:GOLD}:{fill:cont?p.getAttribute('fill'):GOLD,stroke:cont?'#fff':'none',strokeWidth:'.6px',vectorEffect:'non-scaling-stroke'}));
+ // an ocean or a sea goes under the lands: its shape runs below the coasts
+ svg.insertBefore(g,parts[0].matches('.oc,.sea')?svg.querySelector('.lands'):svg.querySelector('.mdeco'))}
 // A question is kept as a small recipe {k: kind, f: form, id, s: seed} and rebuilt the same way.
 function makeGeo(sp){if(!window.GEO||!GKIND[sp.k])return null;const real=Math.random;Math.random=seeded('g'+sp.s);
  try{const {k,f,id}=sp,N=gname(id),lv=geoAll(),mine=lv.find(l=>l.kind===k&&l.items.includes(id)),upTo=Math.max(cL('geo',level('geo')),mine?mine.at:-1,sp.upTo||0);
@@ -6458,26 +6468,25 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
   view().querySelectorAll('[data-ch]').forEach(x=>x.onclick=()=>answer(x.dataset.ch,x));
   if(q.chg&&!test&&!q.chgDone)chgWire(q);if(q.punct&&!test)punctWire(q,answer);
   if(q.map&&q.map.tap)mapLift(view().querySelector('.map'));
-  // CON-138 (atelier 54): on a map, a first touch only aims (the place lights up and gets a thick outline), a second
+  // CON-138 (atelier 54): on a map, a first touch only aims (the place gets a thick outline, mapAim), a second
   // touch on the same place, or « C'est ici ! », answers: a finger a little too big is no longer a mistake
   if(q.map&&q.map.tap){const mp=view().querySelector('.map');let aim=null,aimEl=null;
    mp.insertAdjacentHTML('afterend',`<div class="maim" id="maim" hidden><span>${esc(tt('Touche encore au même endroit pour valider.'))}</span><button class="btn main" id="maimok">${esc(tt('C’est ici !'))}</button></div>`);
-   const clear=()=>mp.querySelectorAll('.aim').forEach(x=>x.classList.remove('aim'));
-   const go=()=>{if(aim==null)return;const v=aim,el=aimEl;aim=null;clear();const m=$('maim');if(m)m.remove();answer(v,el)};
+   const go=()=>{if(aim==null)return;const v=aim,el=aimEl;aim=null;mapAimOff(mp);const m=$('maim');if(m)m.remove();answer(v,el)};
    $('maimok').onclick=go;
    mp.addEventListener('click',e=>{if(locked)return answer(1);let v,t,parts;
     if(q.map.feats){t=e.target.closest('[data-f]');if(!t)return;v=t.dataset.f;parts=[t]}
     else{t=e.target.closest('[data-id],[data-o]');if(!t)return;v=q.kind==='oceans'?t.dataset.o:q.kind==='continents'?t.dataset.c:t.dataset.id;
      parts=q.kind==='continents'&&t.dataset.c?[...mp.querySelectorAll(`.rg[data-c="${t.dataset.c}"]`)]:[t]}
     if(!v)return;if(v===aim)return go();
-    clear();aim=v;aimEl=t;parts.forEach(x=>x.classList.add('aim'));sfx('pop');const m=$('maim');if(m)m.hidden=false})}
+    aim=v;aimEl=t;mapAim(mp,parts);sfx('pop');const m=$('maim');if(m)m.hidden=false})}
   const said=q.voice||q.say;voxPre([said,...(q.noHear?[]:(q.choices||[]).map(id=>cap(label(q,id)))),q.fix],V);
   $('qsay').onclick=()=>speak(said,V,SAY);setTimeout(()=>speak(said,V,SAY),250)};
  function answer(v,el){if(locked){if(!fixWaiting()&&tapLate(lockAt))next();return}if(!v)return;locked=true;lockAt=performance.now();const q=qs[i],right=v===q.a;res[i]=right;if(right)ok++;beep(right);secs+=tick();track('reponse',{c:cat,k:qKey(q),r:right,sec:tickLast,m:test?'test':'ex'});
   if(test){record(q.statKey,right);if(right){if(q.recycled)missFix(q.missKey,q.recycled)}else missAdd(q.missKey,q.k,{spec:q.spec});right?battleHit():battleMiss(q.kind);runTick(R,i+1,ok,res.map(x=>x?'1':'0').join(''),secs)}
   if(!right)logError(cat,q.cat,q.say,q.form==='flag'?gname(v).n:label(q,v),q.form==='flag'?gname(q.a).n:q.labels?label(q,q.a):q.fixShow||q.fix,test,q.lg);
   const svg=view().querySelector('.map');
-  // after the answer only the right place keeps a colour (green), everything else turns grey
+  // after the answer the right place turns green, everything else keeps a pale tint of its own colour (grey until 4.158, CON-151)
   if(svg&&q.kind!=='continent'){svg.classList.add('solved');svg.querySelectorAll(q.good||(q.kind==='oceans'?`[data-o="${q.a}"]`:q.kind==='continents'?`[data-c="${q.a}"]`:`[data-id="${q.a}"]`)).forEach(p=>p.classList.add('good'))}
   if(svg){const l=svg.querySelector('.lift');if(l)l.remove();if(right)mapReward(svg,q)}
   view().querySelectorAll('[data-ch]').forEach(b=>{if(b.dataset.ch===v)b.classList.add(right?'ok':'no');if(!right&&b.dataset.ch===q.a)b.classList.add('ok')});
