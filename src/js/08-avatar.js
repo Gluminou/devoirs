@@ -120,7 +120,7 @@ function headSVG(a){a=a||avatar();return `<svg viewBox="22 22 76 76" aria-hidden
  <path d="M53 68 Q60 80 67 68 Z" fill="#B23A48"/>${hairFront(a)}</svg>`}
 // The companion in the corner: her character, dressed for the category on screen, with her familiar.
 let companionCat=null;
-function companion(cat){const el=$('mascot');if(!el)return;if(companionCat===cat&&el.firstElementChild)return;companionCat=cat;el.innerHTML=avatarSVG(cat||'')}
+function companion(cat){const el=$('mascot');if(!el)return;if(companionCat===cat&&el.firstElementChild)return;companionCat=cat;el.innerHTML=avatarSVG('')} // ART-24: her own look everywhere
 // mood('happy'|'sad'|'party'|'wave'|'idle') on every picture of her on screen, back to 'idle' after a moment.
 function mascot(m){document.querySelectorAll('.mascot').forEach(el=>{clearTimeout(el._t);el.classList.remove('m-idle','m-happy','m-sad','m-party','m-wave');void el.offsetWidth;el.classList.add('m-'+m);
  if(m!=='idle')el._t=setTimeout(()=>{el.classList.remove('m-'+m);el.classList.add('m-idle')},{party:3000,sad:2600,wave:1800}[m]||1300)})}
