@@ -1,22 +1,23 @@
 /* ---------- JEU-59: « La catapulte à peinture », the mini-game of the Orthographe ---------- */
 /* Glums (22/12/2026): « pour le mini jeu de l'orthographe, un jeu fun »; he chose this one after playing a test page.
-   A word is said and shown with its picture and a hole; three monsters on swings each hold a way to write the missing
+   A word is said and shown with its picture and a hole; four monsters on swings (three before CON-141) each hold a way to write the missing
    sound; she pulls the slingshot and throws a ball of paint at the right one. The child never sees a whole word badly
    written. A right one falls, painted, and its letters fly into the word; a wrong one leaves with its swing and the paint
    splashes the screen. After 8 words, a paint battle of 12 seconds: every tap throws a ball. Nothing to lose.
    The words are those of the Lecture packs (their voice and their drawing are already in the app): nothing to record
    but the rule. Function declarations only: miniName() and the unlocks read MINI before this file runs. */
-// before|right letters|after|drawing (art/lw)|two other ways to write the same sound, by step of difficulty
+// before|right letters|after|drawing (art/lw)|three other ways to write the same sound (CON-141: four swings), by step of difficulty;
+// never one that makes a real word of the same sound (« ballons », « tee », « beard », « short »)
 function cataWords(){return {fr:[
- 'cha|t||1f431|d,s m|o|to|1f3cd|au,eau v|é|lo|1f6b2|è,ê r|o|be|1f457|au,eau lou|p||1f43a|t,d |é|cole|1f3eb|è,ê li|t||1f6cf|p,d r|o|se|1f339|au,eau b|é|bé|1f476|è,ê sa|c||1f392|k,q t|o|mate|1f345|au,eau p|o|mme|1f34e|au,eau rob|o|t|1f916|au,eau |k|oala|1f428|c,qu',
- 'm|ai|son|1f3e0|è,ei bat|eau||26f5|au,o ois|eau||1f426|au,o cad|eau||1f381|au,o |c|itron|1f34b|s,ss |g|irafe|1f992|j,ge lap|in||1f430|ain,un tr|ain||1f686|in,un ball|on||1f388|om,ont mout|on||1f411|om,ont b|on|bon|1f36c|om,ont sav|on||1f9fc|om,ont r|oi||1f934|oua,wa va|ch|e|1f404|sh,j ét|oi|le|2b50|oua,wa sap|in||1f332|ain,un',
- 'p|ain||1f35e|in,un m|ain||270b|in,un chap|eau||1f452|au,o gât|eau||1f382|au,o mant|eau||1f9e5|au,o d|au|phin|1f42c|o,eau ch|au|ssure|1f45f|o,eau poi|ss|on|1f41f|s,ç ta|ss|e|2615|s,c gla|ç|on|1f9ca|c,ss serp|en|t|1f40d|an,em d|en|t|1f9b7|an,em |gu|itare|1f3b8|g,j fr|ai|se|1f353|è,ei n|ei|ge|2744|è,ai',
- 'éléph|an|t|1f418|en,am ch|am|pignon|1f344|an,en sol|eil||2600|eille,ei ab|eille||1f41d|eil,ei or|eille||1f442|eil,ei gren|ouille||1f438|ouil,ouye citr|ouille||1f383|ouil,ouye pap|ill|on|1f98b|y,il f|euille||1f343|euil,eille cra|y|on|270f|ill,i cana|rd||1f986|r,re'],
+ 'cha|t||1f431|d,s,x m|o|to|1f3cd|au,eau,ô v|é|lo|1f6b2|è,ê,ai r|o|be|1f457|au,eau,ô lou|p||1f43a|t,d,x |é|cole|1f3eb|è,ê,ai li|t||1f6cf|p,d,x r|o|se|1f339|au,eau,ô b|é|bé|1f476|è,ê,ai sa|c||1f392|k,q,ck t|o|mate|1f345|au,eau,ô p|o|mme|1f34e|au,eau,ô rob|o|t|1f916|au,eau,ô |k|oala|1f428|c,qu,q',
+ 'm|ai|son|1f3e0|è,ei,ê bat|eau||26f5|au,o,ô ois|eau||1f426|au,o,ô cad|eau||1f381|au,o,ô |c|itron|1f34b|s,ss,ç |g|irafe|1f992|j,ge,gg lap|in||1f430|ain,un,ein tr|ain||1f686|in,un,ein ball|on||1f388|om,ont,ond mout|on||1f411|om,ont,ond b|on|bon|1f36c|om,ont,ond sav|on||1f9fc|om,ont,ond r|oi||1f934|oua,wa,oy va|ch|e|1f404|sh,j,sch ét|oi|le|2b50|oua,wa,oy sap|in||1f332|ain,un,ein',
+ 'p|ain||1f35e|in,un,ein m|ain||270b|in,un,ein chap|eau||1f452|au,o,ô gât|eau||1f382|au,o,ô mant|eau||1f9e5|au,o,ô d|au|phin|1f42c|o,eau,ô ch|au|ssure|1f45f|o,eau,ô poi|ss|on|1f41f|s,ç,sc ta|ss|e|2615|s,c,ç gla|ç|on|1f9ca|c,ss,s serp|en|t|1f40d|an,em,am d|en|t|1f9b7|an,em,am |gu|itare|1f3b8|g,j,gh fr|ai|se|1f353|è,ei,ê n|ei|ge|2744|è,ai,ê',
+ 'éléph|an|t|1f418|en,am,em ch|am|pignon|1f344|an,en,em sol|eil||2600|eille,ei,eye ab|eille||1f41d|eil,ei,eye or|eille||1f442|eil,ei,eye gren|ouille||1f438|ouil,ouye,ouy citr|ouille||1f383|ouil,ouye,ouy pap|ill|on|1f98b|y,il,i f|euille||1f343|euil,eille,euye cra|y|on|270f|ill,i,il cana|rd||1f986|r,re,rt'],
  en:[
- '|c|at|1f431|k,ck du|ck||1f986|k,c so|ck||1f9e6|k,c clo|ck||23f0|k,c |k|ing|1f934|c,ck be|ll||1f514|l,le fi|sh||1f41f|ch,s |sh|ip|1f6a2|ch,s |sh|ell|1f41a|ch,s |ch|ick|1f424|sh,tch bu|s||1f68c|ss,z bo|x||1f4e6|ks,cks',
- 'r|ai|n|1f327|ay,a tr|ai|n|1f686|ay,a sn|ai|l|1f40c|ay,a sh|ee|p|1f411|ea,e tr|ee||1f333|ea,y b|ee||1f41d|ea,y s|ee|d|1f331|ea,e m|oo|n|1f319|ue,ew sp|oo|n|1f944|ue,ew b|oa|t|26f5|ow,oe g|oa|t|1f410|ow,oe c|oa|t|1f9e5|ow,oe s|oa|p|1f9fc|ow,oe st|ar||2b50|a,or c|or|n|1f33d|aw,ore sh|ar|k|1f988|a,or',
- 'c|ow||1f42e|ou,au |ow|l|1f989|ou,au h|ou|se|1f3e0|ow,au m|ou|se|1f42d|ow,au cl|ou|d|2601|ow,au c|oi|n|1fa99|oy,oe b|oy||1f466|oi,oe t|oy||1f9f8|oi,oe b|ir|d|1f426|er,ur g|ir|l|1f467|er,ur sh|ir|t|1f455|er,ur c|a|ke|1f382|ai,ay sn|a|ke|1f40d|ai,ay b|i|ke|1f6b2|ie,igh k|i|te|1fa81|ie,igh b|o|ne|1f9b4|oa,ow r|o|se|1f339|oa,ow',
- '|ph|one|1f4f1|f,ff dol|ph|in|1f42c|f,ff |wh|ale|1f433|w,wr l|igh|t|1f4a1|ie,i l|ea|f|1f343|ee,e t|ea||1f375|ey,ie ch|air||1fa91|are,ear t|oo|th|1f9b7|ue,ew b|oo|k|1f4d6|u,ou ra|bb|it|1f430|b,dd']}}
+ '|c|at|1f431|k,ck,q du|ck||1f986|k,c,q so|ck||1f9e6|k,c,q clo|ck||23f0|k,c,q |k|ing|1f934|c,ck,q be|ll||1f514|l,le,el fi|sh||1f41f|ch,s,ss |sh|ip|1f6a2|ch,s,sch |sh|ell|1f41a|ch,s,sch |ch|ick|1f424|sh,tch,tsh bu|s||1f68c|ss,z,ce bo|x||1f4e6|ks,cks,cs',
+ 'r|ai|n|1f327|ay,a,ae tr|ai|n|1f686|ay,a,ae sn|ai|l|1f40c|ay,a,ae sh|ee|p|1f411|ea,e,ie tr|ee||1f333|ea,y,ie b|ee||1f41d|ea,y,ie s|ee|d|1f331|ea,e,ie m|oo|n|1f319|ue,ew,ou sp|oo|n|1f944|ue,ew,ou b|oa|t|26f5|ow,oe,oh g|oa|t|1f410|ow,oe,oh c|oa|t|1f9e5|ow,oe,oh s|oa|p|1f9fc|ow,oe,oh st|ar||2b50|a,or,arr c|or|n|1f33d|aw,ore,oor sh|ar|k|1f988|a,or,arr',
+ 'c|ow||1f42e|ou,au,aow |ow|l|1f989|ou,au,aow h|ou|se|1f3e0|ow,au,aow m|ou|se|1f42d|ow,au,aow cl|ou|d|2601|ow,au,aow c|oi|n|1fa99|oy,oe,oye b|oy||1f466|oi,oe,oye t|oy||1f9f8|oi,oe,oye b|ir|d|1f426|er,ur,or g|ir|l|1f467|er,ur,or sh|ir|t|1f455|er,ur,ear c|a|ke|1f382|ai,ay,ei sn|a|ke|1f40d|ai,ay,ei b|i|ke|1f6b2|ie,igh,y k|i|te|1fa81|ie,igh,y b|o|ne|1f9b4|oa,ow,oh r|o|se|1f339|oa,ow,oh',
+ '|ph|one|1f4f1|f,ff,gh dol|ph|in|1f42c|f,ff,gh |wh|ale|1f433|w,wr,ww l|igh|t|1f4a1|ie,i,y l|ea|f|1f343|ee,e,ei t|ea||1f375|ey,ie,ei ch|air||1fa91|are,ear,aire t|oo|th|1f9b7|ue,ew,ou b|oo|k|1f4d6|u,ou,ue ra|bb|it|1f430|b,dd,p']}}
 function cataLang(){return UIL==='en'?'en':'fr'} // Orthographe has no word in Mandarin yet: the French ones there
 function cataList(l){const T=cataWords()[cataLang()];return T[l].split(' ').map(x=>{const [a,g,z,im,w]=x.split('|');return {a,g,z,im,w:w.split(','),say:a+g+z}})}
 // the words of a game: 5 of the step of this level, 3 of the steps before (step 0 has only its own)
@@ -48,12 +49,12 @@ function cataPlay(cat){
  const sling=()=>({x:W/2,y:H-Math.max(104,H*.21)}),reach=()=>Math.min(H-sling().y-S*.24,130),G=()=>H*2.1;
 
  function size(){if(W&&phoneTurned())return;const before=wall,was=W;W=innerWidth;H=innerHeight;R=Math.min(2,devicePixelRatio||1);cv.width=W*R;cv.height=H*R;
-  wall=document.createElement('canvas');wall.width=W*R;wall.height=H*R;wx=wall.getContext('2d');if(was)wx.drawImage(before,0,0,wall.width,wall.height);wx.scale(R,R);S=Math.max(76,Math.min(W/4.5,H*.19,150));place()}
- // three swings, side by side at different heights; the swing never takes a sign out of a narrow screen
- function place(){const gap=Math.min(W/3.35,S*2.1);amp=Math.min(sway,Math.max(.04,(W/2-gap-S*.2)/(H*.52)));swings.forEach((s,i)=>{s.px=W/2+(i-1)*gap;s.len=H*(.40+[.03,.12,0][(i+s.k)%3])+(H<620?20:0)})}
+  wall=document.createElement('canvas');wall.width=W*R;wall.height=H*R;wx=wall.getContext('2d');if(was)wx.drawImage(before,0,0,wall.width,wall.height);wx.scale(R,R);S=Math.max(58,Math.min(W/5.6,H*.19,150));place()} // CON-141: four swings, so a smaller S (the hit boxes never overlap)
+ // four swings (CON-141), side by side at different heights; the swing never takes a sign out of a narrow screen
+ function place(){const n=swings.length||4,gap=Math.min((W-S*.4)/n,S*2.1),edge=(n-1)/2*gap;amp=Math.min(sway,Math.max(.04,(W/2-edge-S*.6)/(H*.52)));swings.forEach((s,i)=>{s.px=W/2+(i-(n-1)/2)*gap;s.len=H*(.40+[.03,.13,0,.09][(i+s.k)%4])+(H<620?20:0)})}
  function newWord(){const w=list[wi];busy=false;first=true;mode='play';card.hidden=false;q('.catac img').src=`art/lw/${w.im}.webp`;q('.cataw').innerHTML=`${esc(w.a)}<i class="catag">?</i>${esc(w.z)}`;
   q('.catad').innerHTML=list.map((_,i)=>`<i${i<wi?` style="background:${PAINT[i%7]}"`:''}></i>`).join('');
-  const m=shuffle(MON),ph=u(0,6);swings=shuffle([w.g,...w.w]).map((t,i)=>({t,good:t===w.g,im:m[i],k:wi,ph:ph+i*.4,drop:-1,state:'in',sq:0}));place();later(sayWord,350)}
+  const m=shuffle(MON),ph=u(0,6);swings=shuffle([w.g,...w.w]).map((t,i)=>({t,good:t===w.g,im:m[i],k:wi,ph:ph+i*.25,drop:-1,state:'in',sq:0}));place();later(sayWord,350)}
  const pos=s=>{const a=Math.sin(T*speed*1.5+s.ph)*amp,l=s.len*(1+s.drop);return{a,x:s.px+Math.sin(a)*l,y:Math.cos(a)*l}};
  // the monster (a circle) or its sign (a box)
  const touches=(s,x,y)=>{const p=pos(s),r=S*.17;return Math.hypot(x-p.x,y-(p.y-S*.42))<S*.46+r||(Math.abs(x-p.x)<S*.46+r&&y>p.y-r&&y<p.y+S*.7+r)};
@@ -98,7 +99,7 @@ function cataPlay(cat){
  function ball(x,y,r,col){cx.fillStyle=col;cx.strokeStyle=INK;cx.lineWidth=3;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.stroke();cx.fillStyle='rgba(255,255,255,.65)';cx.beginPath();cx.ellipse(x-r*.35,y-r*.4,r*.25,r*.15,-.6,0,7);cx.fill()}
  // a line with the ink outline of the app's drawings
  function cord(path,w,col,edge){[[INK,w+edge],[col,w]].forEach(([c,l])=>{cx.strokeStyle=c;cx.lineWidth=l;cx.beginPath();path();cx.stroke()})}
- function drawSwing(s){const p=pos(s),rope=S*.42,here=s.state!=='fall',f=s.t.length>3?.3:.42;cx.save();cx.lineCap='round';cx.translate(p.x,p.y);cx.rotate(-p.a);
+ function drawSwing(s){const p=pos(s),rope=S*.42,here=s.state!=='fall',f=s.t.length>4?.24:s.t.length>3?.3:.42;cx.save();cx.lineCap='round';cx.translate(p.x,p.y);cx.rotate(-p.a);
   cord(()=>{[-rope,rope].forEach(x=>{cx.moveTo(x,0);cx.lineTo(x,-H)})},3.5,'#d9a566',3.5);if(here)mon(s.im,0,-S*.44,S*.98,0,Math.sin(s.sq*9)*s.sq);
   cx.fillStyle='#b8743c';cx.strokeStyle=INK;cx.lineWidth=3;box(-S*.52,-S*.05,S*1.04,S*.12,5);cx.fill();cx.stroke();
   if(here){cx.beginPath();[-S*.25,S*.25].forEach(x=>{cx.moveTo(x,S*.07);cx.lineTo(x,S*.16)});cx.stroke();cx.fillStyle='#fff8ea';box(-S*.46,S*.15,S*.92,S*.56,12);cx.fill();cx.stroke();cx.fillStyle=INK;cx.font=`700 ${S*f}px Andika,sans-serif`;cx.textAlign='center';cx.fillText(s.t,0,S*(.43+f*.29))}

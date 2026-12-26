@@ -461,8 +461,9 @@ const MOMENTS=()=>[[7,tt('Léa prend son petit-déjeuner avant l’école.'),tt(
  [16,tt('Léa goûte en sortant de l’école.'),tt('4 heures de l’après-midi')],[20,tt('Léa se couche.'),tt('8 heures du soir')],[3,tt('Tout le monde dort, il fait nuit noire.'),tt('3 heures du matin')]];
 // CON-82: a door can be measured in metres AND in centimetres, so the number is given (« Une porte mesure à peu près 2… »):
 // only one unit fits it
-const METRE_OBJ=()=>[['✏️',tt('un crayon'),0,15],['🥄',tt('une cuillère'),0,20],['📕',tt('un livre'),0,25],['🧸',tt('un ourson en peluche'),0,30],['🖍️',tt('une craie'),0,8],
- ['🚪',tt('une porte'),1,2],['🚌',tt('un bus'),1,12],['🌳',tt('un grand arbre'),1,10],['🏊',tt('une piscine'),1,25],['🛝',tt('un toboggan'),1,3]];
+// [picture, name, 0 cm / 1 m, length, CON-141: three wrong lengths, never right by accident and never above 100 (CP numbers)]
+const METRE_OBJ=()=>[['✏️',tt('un crayon'),0,15,'15 m|1 cm|90 cm'],['🥄',tt('une cuillère'),0,20,'20 m|2 cm|90 cm'],['📕',tt('un livre'),0,25,'25 m|2 cm|90 cm'],['🧸',tt('un ourson en peluche'),0,30,'30 m|1 cm|100 m'],['🖍️',tt('une craie'),0,8,'8 m|80 cm|80 m'],
+ ['🚪',tt('une porte'),1,2,'2 cm|20 cm|20 m'],['🚌',tt('un bus'),1,12,'12 cm|1 cm|1 m'],['🌳',tt('un grand arbre'),1,10,'10 cm|1 cm|1 m'],['🏊',tt('une piscine'),1,25,'25 cm|2 cm|5 cm'],['🛝',tt('un toboggan'),1,3,'3 cm|1 cm|5 cm']];
 // a small grid of dots (n x n) with a polyline over it; pts in grid units
 function gridFig(pts,n=5,cls=''){const s=34,o=14,W=o*2+s*(n-1),P=pts.map(([x,y])=>`${o+x*s},${o+y*s}`).join(' ');
  return `<svg class="gfig${cls?' '+cls:''}" viewBox="0 0 ${W} ${W}" role="img" aria-label="${tt('une figure sur un quadrillage')}">${Array.from({length:n*n},(_,j)=>`<circle cx="${o+(j%n)*s}" cy="${o+Math.floor(j/n)*s}" r="3" fill="currentColor" opacity=".45"/>`).join('')}<polyline points="${P}" fill="none" stroke="#E5484D" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
@@ -495,18 +496,22 @@ Object.assign(GEN,{
     why:plus?tt('Seules les dizaines changent : {a} dizaines + {b} dizaines = {c} dizaines. Les {u} unités restent : {r}.',{a:Math.floor(n/10),b:d/10,c:Math.floor(r/10),u,r}):tt('Seules les dizaines changent : {a} dizaines − {b} dizaines = {c} dizaines. Les {u} unités restent : {r}.',{a:Math.floor(n/10),b:d/10,c:Math.floor(r/10),u,r})}}
   const T=10*rnd(2,9),u=rnd(1,9);return{q:`${T} − ${u} = ?`,a:T-u,k:'t'+T+'/'+u,l:tt('Calcul malin'),calc:[`${T} − ${u} = `,T-u,''],why:tt('Recule de {u} depuis {T} : tu arrives à {r}. Vérifie : {r} + {u} = {T}.',{u,T,r:T-u})}},
  metre:()=>{const kind=pick(['unite','unite','conv','ref']),U=[tt('centimètres'),tt('mètres')];
-  if(kind==='unite'){const o=pick(METRE_OBJ()),txt=tt('{O} mesure à peu près {n}…',{O:capF(o[1]),n:o[3]});
-   return{html:pbq(txt)+`<div class="bignum emo">${o[0]}</div>`,say:txt,choices:U,a:U[o[2]],k:'u'+o[0],l:tt('Mètres et centimètres'),calc:['',U[o[2]],''],
+  // CON-141: four lengths to choose from (« 15 cm », « 15 m », …) instead of the two units
+  if(kind==='unite'){const o=pick(METRE_OBJ()),txt=tt('Combien mesure {o}, à peu près ?',{o:o[1]}),ok=o[3]+' '+(o[2]?'m':'cm');
+   return{html:pbq(txt)+`<div class="bignum emo">${o[0]}</div>`,say:txt,choices:shuffle([ok,...o[4].split('|')]),a:ok,k:'u'+o[0],l:tt('Mètres et centimètres'),calc:['',ok,''],
     why:o[2]?tt('C’est grand : on mesure en mètres. Un mètre, c’est à peu près un grand pas.'):tt('C’est petit : on mesure en centimètres. Un centimètre, c’est à peu près la largeur d’un ongle.')}}
   if(kind==='conv'){const back=Math.random()<.5,txt=back?tt('100 centimètres, c’est combien de mètres ?'):tt('1 mètre, c’est combien de centimètres ?');
    return{html:pbq(txt),say:txt,a:back?1:100,k:'c'+back,l:tt('Mètres et centimètres'),calc:back?['100 cm = ',1,' m']:['1 m = ',100,' cm'],why:tt('Dans 1 mètre, il y a 100 centimètres : 1 m = 100 cm.')}}
   const cm=Math.random()<.5,R=[tt('la largeur d’un ongle'),tt('un grand pas'),tt('un crayon'),tt('une maison')],ans=R[cm?0:1],txt=cm?tt('Qu’est-ce qui mesure à peu près 1 centimètre ?'):tt('Qu’est-ce qui mesure à peu près 1 mètre ?');
   return{html:pbq(txt),say:txt,choices:shuffle(R),a:ans,k:'r'+cm,l:tt('Mètres et centimètres'),calc:['',ans,''],why:cm?tt('Un centimètre, c’est tout petit : à peu près la largeur d’un ongle.'):tt('Un mètre, c’est à peu près un grand pas d’adulte, ou la hauteur d’une table et demie.')}},
- bourses:(m)=>{const D=UIL==='zh'?(m>20?[20,10,5,1]:[10,5,1]):(m>20?[20,10,5,2,1]:[10,5,2,1]),make=()=>{const k=rnd(2,5),c=Array.from({length:k},()=>pick(D));return c.sort((a,b)=>b-a)};
-  let A,B,sa,sb;do{A=make();B=make();sa=A.reduce((x,y)=>x+y,0);sb=B.reduce((x,y)=>x+y,0)}while(sa===sb||sa>m||sb>m||(Math.random()<.5&&(A.length>B.length)===(sa>sb)));
-  const ch=[tt('le rouge|porte-monnaie'),tt('le bleu|porte-monnaie')],ans=ch[sa>sb?0:1],txt=tt('Quel porte-monnaie contient le plus d’argent ?'),pm=(c,cl)=>`<div class="pm ${cl}">${c.map(v=>`<span class="${v>=5?'bill b'+v:'coin c'+v}">${money(v)}</span>`).join('')}</div>`;
-  return{html:pbq(txt)+`<div class="purses">${pm(A,'red')}${pm(B,'blue')}</div>`,say:txt,choices:ch,a:ans,k:'b'+A.join('.')+'/'+B.join('.'),l:tt('Comparer deux porte-monnaie'),calc:['',ans,''],
-   why:tt('Le rouge : {a} = {sa}. Le bleu : {b} = {sb}. Compte la valeur, pas le nombre de pièces.',{a:A.map(money).join(' + '),sa:money(sa),b:B.map(money).join(' + '),sb:money(sb)})}},
+ // CON-141: four purses (red, blue, green, yellow), one richest; half the time the purse with the most coins is not the richest
+ bourses:(m)=>{const D=UIL==='zh'?(m>20?[20,10,5,1]:[10,5,1]):(m>20?[20,10,5,2,1]:[10,5,2,1]),make=()=>{const k=rnd(2,5),c=Array.from({length:k},()=>pick(D));return c.sort((a,b)=>b-a)},sum=c=>c.reduce((x,y)=>x+y,0);
+  const trap=Math.random()<.5;let P,S,best;do{P=[make(),make(),make(),make()];S=P.map(sum);best=S.indexOf(Math.max(...S))}
+   while(new Set(S).size<4||S.some(v=>v>m)||(trap&&P.some((c,j)=>j!==best&&c.length>P[best].length)===false));
+  const ch=[tt('le rouge|porte-monnaie'),tt('le bleu|porte-monnaie'),tt('le vert|porte-monnaie'),tt('le jaune|porte-monnaie')],ans=ch[best],txt=tt('Quel porte-monnaie contient le plus d’argent ?'),
+   CL=['red','blue','green','yellow'],pm=(c,cl)=>`<div class="pm ${cl}">${c.map(v=>`<span class="${v>=5?'bill b'+v:'coin c'+v}">${money(v)}</span>`).join('')}</div>`;
+  return{html:pbq(txt)+`<div class="purses">${P.map((c,j)=>pm(c,CL[j])).join('')}</div>`,say:txt,choices:ch,a:ans,k:'b'+P.map(c=>c.join('.')).join('/'),l:tt('Comparer des porte-monnaie'),calc:['',ans,''],
+   why:tt('Le plus riche est {p} : {a} = {s}. Compte la valeur, pas le nombre de pièces.',{p:ans,a:P[best].map(money).join(' + '),s:money(S[best])})}},
  // m 3 (backlog CON-68): she places the small hand herself on a whole hour, the big hand stays on 12 (drawClock)
  horloge:(m,lo=0)=>{if(m>=3&&Math.random()<(lo>=2?.6:.4)){const h=rnd(1,12),txt=(h===1?tt('Place la petite aiguille pour qu’il soit 1 heure.'):tt('Place la petite aiguille pour qu’il soit {h} heures.',{h}));
    return{setclock:{from:pick([1,2,3,4,5,6,7,8,9,10,11].filter(x=>x!==h&&Math.abs(x-h)!==1))},html:pbq(txt),say:txt,a:h,k:'s'+h,l:tt('Place la petite aiguille'),calc:[tt('La petite aiguille montre le|horloge')+' ',h,''],
