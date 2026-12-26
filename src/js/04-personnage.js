@@ -3,19 +3,28 @@
    wears that category's equipment, one more piece for each monster beaten there (6 pieces per category). */
 const AV_OPT={
  genre:[['f',tt('Une fille')],['m',tt('Un garçon')]],
- hair:[['long',tt('Longs')],['couettes',tt('Couettes')],['queue',tt('Queue de cheval')],['court',tt('Carré')],['boucles',tt('Bouclés')],['brosse',tt('En brosse')],['meche',tt('Avec une mèche')]],
+ hair:[['long',tt('Longs')],['couettes',tt('Couettes')],['queue',tt('Queue de cheval')],['court',tt('Carré')],['boucles',tt('Bouclés')],['brosse',tt('En brosse')],['meche',tt('Avec une mèche')],
+  // ART-33 (Glums 26/12): 8 more for a boy, 5 more for a girl, drawn in code (tools/coiffures.py)
+  ['ras',tt('Très courts')],['boucles-courtes',tt('Bouclés courts')],['banane',tt('En arrière')],['crete',tt('Crête')],['bol',tt('Coupe au bol')],['mi-longs',tt('Mi-longs décoiffés')],['afro',tt('Afro')],['locks',tt('Petites tresses')],
+  ['nattes',tt('Deux nattes')],['macarons',tt('Deux chignons')],['chignon',tt('Chignon haut')],['pompons',tt('Deux pompons')],['pixie',tt('Courts avec barrette')]],
  hairColor:[['#2B2420',tt('Noirs')],['#4A3020',tt('Bruns')],['#7A4E2D',tt('Châtains')],['#E3B25A',tt('Blonds')],['#C1592B',tt('Roux')]],
  skin:[['#FCE0C9',''],['#F1C7A1',''],['#D9A27A',''],['#A86F4C',''],['#6E4630','']],
  outfit:[['#F06A9E',tt('Rose')],['#8E6BE8',tt('Violet')],['#3D8BF2',tt('Bleu')],['#3CB97A',tt('Vert')],['#F2C230',tt('Jaune')],['#E5484D',tt('Rouge')]]};
+// ART-34 (Glums 26/12: « même nombre de coupes de garçon et de fille »): each has a list of 10 hairstyles, none shared. A child
+// who already wears one of the other list keeps it: it stays in the choices as long as it is worn.
+const HAIRS_OF={m:['brosse','meche','ras','boucles-courtes','banane','crete','bol','mi-longs','afro','locks'],f:['long','couettes','queue','court','boucles','nattes','macarons','chignon','pompons','pixie']};
+const hairsOf=a=>{const l=HAIRS_OF[a.genre==='m'?'m':'f'];return l.includes(a.hair)?l:[...l,a.hair]};
 const AV_DEF={genre:'f',body:'robe',hair:'long',hairColor:'#4A3020',skin:'#F1C7A1',outfit:'#F06A9E'};
 // 4.71.1 (Glums 04:13): the style follows boy or girl, a boy never wears a dress and a girl never the T-shirt and shorts
-const avatar=()=>{const a=Object.assign({},AV_DEF,store.get('devoirs.avatar',{}));a.body=a.genre==='m'?'short':'robe';return a};
+const avatar=()=>{const a=Object.assign({},AV_DEF,store.get('devoirs.avatar',{}));a.body=a.genre==='m'?'short':'robe';
+ // the first 7 hairstyles are drawn for both; a newer one only for its own list (nothing to show on the other)
+ if((a.genre==='m'?HAIRS_OF.f:HAIRS_OF.m).indexOf(a.hair)>=(a.genre==='m'?5:2))a.hair=a.genre==='m'?'brosse':'long';return a};
 // 4.61 (Glums 2026-12-21, version garçon): « Je suis une fille / un garçon » changes the agreement of a few French
 // words and the style: a dress for a girl, a T-shirt and shorts for a boy (4.71.1, no free choice). Without these keys (Chloé) nothing changes.
 const boy=()=>avatar().genre==='m',fm=(f,m)=>boy()?m:f,shortsOn=()=>avatar().body==='short';
-// choosing boy or girl also sets the style and, if needed, a hairstyle (the hairstyle stays free to change after)
+// choosing boy or girl also sets the style and, if needed, a hairstyle of that list (ART-34)
 function avPick(a,k,v){a[k]=v;if(k!=='genre')return;a.body=v==='m'?'short':'robe';
- if(v==='m'&&['long','couettes','queue'].includes(a.hair))a.hair='brosse';if(v==='f'&&['brosse','meche'].includes(a.hair))a.hair='long'}
+ if(!HAIRS_OF[v].includes(a.hair))a.hair=v==='m'?'brosse':'long'}
 // the T-shirt and shorts twin of each dress: same unlock (R0-R3), shown and worn when her style is « T-shirt et short »
 const ENSEMBLES={maths:[tt("l'ensemble étoilé"),tt("l'ensemble clair de lune"),tt("l'ensemble des comètes"),tt("l'ensemble de grande magie")],
  dictee:[tt("l'ensemble trench de reporter"),tt("l'ensemble à notes de musique"),tt("l'ensemble papier journal"),tt("l'ensemble micro d'or")],

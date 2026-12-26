@@ -1,8 +1,8 @@
 {
-  "v": "202612261803",
-  "version": "4.161.0",
+  "v": "202612261932",
+  "version": "4.163.0",
   "date": "2026-12-27",
   "notes": [
-    "gros boss de fin de CP qui révisent toute l'année, effets de combat refaits avec leurs sons, personnage habillé dans Mes effets"
+    "le monstre n° N donne la ligne N des déblocages, les écrans ne comptent que les monstres battus, questions mieux mélangées"
   ]
 }
