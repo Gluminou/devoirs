@@ -155,6 +155,8 @@ function endCard(ok,n,area,id,again,backTo,extra){
  view().innerHTML=`<div class="party">${good?`<div class="bigstar">${gp?gp('cheer'):'🎉'}</div><h2>${tt('Bravo !')}</h2>`:`<div class="bigstar">${gp?gp('wave'):'💪'}</div><h2>${tt('Bien travaillé !')}</h2>`}
   ${n<=20?starRow(ok,n):''}<div class="score">${ofN(ok,n)}</div>${de?de.html:''}
   <div class="row">${de?de.btns:`<button class="btn main big ib" id="again"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M38 17A16 16 0 1 0 40 28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M41 6V19H28Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>${tt('Recommencer')}</button><button class="btn big ib" id="done"><img src="art/bord/lw/2714.webp" alt="">${tt('Terminer')}</button>`}</div></div>${extra||''}`; // JEU-121: a star per right answer, a drawing on each button
+ // SON-28: Gribouille says it, unless something else already speaks (a tip, the monster waking up)
+ if(gp&&!de){const g=view().querySelector('.bigguide');setTimeout(()=>{if(g&&g.isConnected&&!document.querySelector('.reveal,#reveal,#ftip'))gSpeak(good?G_SAY.bravo:G_SAY.worked)},900)}
  if($('again'))$('again').onclick=again;if($('done'))$('done').onclick=()=>go(de?'#':backTo);if(de)de.wire();view().querySelectorAll('.party [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  view().querySelectorAll('.recap [data-n]').forEach(b=>b.onclick=()=>speak(b.dataset.n,b.dataset.l||'fr-FR',.7))}
 

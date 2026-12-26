@@ -67,6 +67,15 @@ const G_SAY={hi:tt("Pour préparer le jeu, j'ai besoin d'un grand. Va vite cherc
  // backlog PAR-10 (Glums' words, 2026-12-21): « Ton premier monstre : … » was not clear
  // PAR-41 (Glums 23/12): said once per subject, so never « ton premier monstre » (that one is Pépin, 35-tutoriel.js)
  trialEnd:tt('Bravo ! Tu as battu ce monstre. Et tu as gagné quelque chose !'),
+ // SON-28 (Glums 26/12, « Pour les bulles muettes on le fait »): every bubble of Gribouille speaks. A sentence written with a
+ // name or a number (petNew, learned, learnedAll, shut*) is said without it: each clip is recorded whole.
+ lost:tt("Il reviendra au prochain combat : tu vas l'avoir !"),lostEasy:tt("On essaie avec un monstre plus facile. Celui-ci, tu l'auras plus tard !"),
+ petNew:tt('Ton familier te suit partout, même dans tes combats. Touche-le quand tu veux pour le voir jouer !'),
+ learned:tt("Regarde ce que tu as appris avec ce monstre !"),learnedAll:tt('Contre ce monstre, tu as revu tout ce que tu savais déjà. Bravo !'),
+ shutWins:tt("Ce niveau est encore fermé. Gagne d'autres combats pour l'ouvrir !"),shutPrev:tt("Ce niveau est encore fermé. Réussis d'abord le niveau d'avant !"),
+ dipNone:tt("Pas encore de diplôme. Bats le grand boss d'une classe pour gagner ton premier !"),
+ turn:tt('Tourne ton téléphone !')+(UIL==='zh'?'':' ')+tt('Ton jeu reprend là où tu en étais.'),
+ bravo:tt('Bravo !'),worked:tt('Bien travaillé !'),tried:tt('Bien essayé !'),record:tt('Nouveau record !'),almost:tt('Presque ! Regarde la bonne réponse.'),
  wear:tt('Va le mettre dans ta garde-robe !'),fight:tt('On attaque le monstre suivant ?'),
  // JEU-108 (Glums 26/12): « Combat » for the child, the school word « Test » stays in the Espace parents
  orthographe:tt("Touche Combat et choisis une langue pour affronter le monstre !"),
