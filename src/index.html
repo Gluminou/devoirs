@@ -12,6 +12,13 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>Monstres Malins</title>
+@@famille <script>/* TEC-54 : la version des familles (familles.html) range sa progression dans ce même navigateur (mm.familles). Sans clé, on y retourne ; avec une clé, cette progression d'essai est effacée ici avant tout : elle ne doit jamais partir dans devoirs-data. */
+@@famille (function(){try{var L=localStorage,k,i,d=[];if(!L.getItem('mm.familles'))return;if(!L.getItem('gsync.key')&&!L.getItem('gsync.key.devoirs')){location.replace('familles.html');document.write('<plaintext hidden>');return}for(i=0;i<L.length;i++){k=L.key(i);if(/^(devoirs[.-]|mm\.familles)/.test(k))d.push(k)}d.forEach(function(k){L.removeItem(k)})}catch(e){}})();</script>
+@@appareil <meta name="robots" content="noindex">
+@@appareil <style>.au details,.au ul{display:none!important}</style>
+@@appareil <script>/* TEC-54 : jamais sur un appareil qui a la clé de l'app ou une progression qui n'est pas celle de l'essai : rien n'y est lu ni écrit. */
+@@appareil (function(){var no='';try{var L=localStorage,i,k;if(L.getItem('gsync.key')||L.getItem('gsync.key.devoirs'))no='cle';else if(!L.getItem('mm.familles'))for(i=0;i<L.length;i++){k=L.key(i);if(/^devoirs\.(@[^.]+\.)?(lvl|tests|child|got|name)(\.|$)/.test(k))no='autre'}}catch(e){no='stockage'}if(!no)return;
+@@appareil document.write('<div id="mmnon" style="font:18px/1.5 system-ui,sans-serif;max-width:420px;margin:15vh auto;padding:24px"><h1 style="font-size:24px">Monstres Malins</h1><p>'+(no==='stockage'?'Ce navigateur ne laisse pas l\u2019app garder la progression. Quittez la navigation priv\u00e9e, puis rouvrez le lien.':'Cet appareil contient d\u00e9j\u00e0 une autre version de Monstres Malins. Pour ne rien m\u00e9langer, ouvrez la version d\u2019essai sur un autre appareil ou dans un autre navigateur.')+'</p></div><plaintext hidden>')})();</script>
 <style>
 @@include styles.css
 </style>
@@ -109,7 +116,9 @@ const MM_GROW=/^devoirs\.(@[^.]+\.)?(lvl|seen)\./;
 @@famille if(MM_ESSAI){const b=document.createElement('div');b.className='essai-tag';b.textContent='Espace de test';document.body.appendChild(b)}
 @@vente // Version vendue (BIZ-03) : pas de dépôt GitHub. sync.js ne sert qu'à sa fusion (appSyncMerge), comptes.js fait le reste.
 @@vente const APP_SYNC={app:"devoirs",prefixes:["devoirs."],content:"devoirs-content",grow:MM_GROW,testOnly:true};
-@@vente const MM_COMPTES={url:'',cle:''};
+@@compte const MM_COMPTES={url:'',cle:''};
+@@appareil // Version des familles (TEC-54) : un code court, le contenu chiffré de familles.json, la progression sur l'appareil.
+@@appareil const MM_FAMILLES={h:''};
 trackBoot(); // the usage journal can now write (APP_RELEASE exists)
 // Stars won on another device: update the count, and the list on screen.
 window.addEventListener('storage',e=>{
@@ -122,7 +131,8 @@ window.addEventListener('storage',e=>{
 </script>
 <div id="app-updates"></div>
 <script src="sync.js"></script>
-@@vente <script src="comptes.js"></script>
+@@compte <script src="comptes.js"></script>
+@@appareil <script src="familles.js"></script>
 <script>
 /* Starting again from zero. When content.json carries a new "reset" value, the first device to see it erases the
    whole progression (levels, results, rewards, mistakes, settings, her character) and notes the value in

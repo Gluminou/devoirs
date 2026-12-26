@@ -98,7 +98,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  else if(a==='matieres')subjectsScreen();
  else if(a==='langue')languageScreen();
  else if(a==='enfants')famScreen(); // PAR-02
- else if(a==='compte'&&window.mmCompte){header(tt('Compte'),'#espace/reglages');mmCompte.ecran(view())} // BIZ-03: version for sale only (comptes.js)
+ else if(a==='compte'&&window.mmCompte){header(mmCompte.local?tt('Copie de la progression'):tt('Compte'),'#espace/reglages');mmCompte.ecran(view())} // BIZ-03: version for sale only (comptes.js)
  else if(a==='journal')journalScreen();
  else if(a==='admin'&&typeof adminScreen==='function')adminScreen(); // PAR-18: absent from the version for sale
  else{document.body.classList.remove('inside');home()}}

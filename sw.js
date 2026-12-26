@@ -17,7 +17,9 @@ const CORE = ['./', 'sync.js', 'updates.js', 'i18n.js', 'pinyin.js', 'geo.js', '
   ...['andika-latin-400', 'andika-latin-700', 'andika-latin-ext-400', 'andika-latin-ext-700', 'fredoka-latin', 'fredoka-latin-ext',
     'nunito-latin', 'nunito-latin-ext'].map(f => `fonts/${f}.woff2`)];
 const SCOPE = () => new URL(self.registration.scope);
-const keyOf = req => { const u = new URL(req.url); return req.mode === 'navigate' ? SCOPE().href : u.origin + u.pathname; };
+// TEC-54: familles.html (the families' test version) is a page of its own, kept under its own name
+const FAMILLES = /\/familles\.html$/;
+const keyOf = req => { const u = new URL(req.url); return req.mode === 'navigate' && !FAMILLES.test(u.pathname) ? SCOPE().href : u.origin + u.pathname; };
 
 async function keep(cache, req, resp) {
   const h = new Headers(resp.headers); h.set('x-sw-url', req.url);
@@ -59,7 +61,12 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => {
     const req = new Request(new URL(u, SCOPE()).href);
     return fetch(req, { cache: 'no-cache' }).then(r => r.status === 200 ? keep(c, req, r) : null).catch(() => {});
-  }))));
+  })).then(() => self.clients.matchAll({ type: 'window', includeUncontrolled: true })).then(l => {
+    // opened on familles.html: that page too must open without network from the first time
+    const f = l.map(x => new URL(x.url)).find(u => FAMILLES.test(u.pathname)); if (!f) return;
+    const req = new Request(f.origin + f.pathname);
+    return fetch(req, { cache: 'no-cache' }).then(r => r.status === 200 ? keep(c, req, r) : null).catch(() => {});
+  })));
 });
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
   .then(ks => Promise.all(ks.filter(k => k.startsWith('mm-') && k !== CACHE).map(k => caches.delete(k))))

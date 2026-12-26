@@ -9,7 +9,9 @@
 // (c'est ce qui avait fait disparaître la tuile Lecture en 4.97), et le code s'exécute exactement
 // comme avant, dans le même ordre.
 //
-//   node tools/build.mjs           réécrit index.html
+//   node tools/build.mjs           réécrit index.html, et familles.html (la version d'essai des familles, TEC-54 : la
+//                                  version vendue sans compte, ouverte avec un code court, progression sur l'appareil ;
+//                                  familles.js, tools/familles.mjs)
 //   node tools/build.mjs --check   échoue si index.html ne correspond pas à ses sources (vérification automatique)
 //   node tools/build.mjs --vente   version commercialisée (backlog PAR-18) : les lignes « @@include-admin <chemin> »
 //                                  sont sautées, la page Admin (et son lien du pied de page) n'existe donc pas.
@@ -28,7 +30,8 @@
 //                                  famille dans ce dépôt, que GitHub Pages publie).
 //
 // Lignes du gabarit propres à une version : « @@famille <ligne> » n'est gardée que dans la version de la famille,
-// « @@vente <ligne> » que dans la version vendue (le reste de la ligne est recopié tel quel).
+// « @@vente <ligne> » que dans la version vendue (le reste de la ligne est recopié tel quel). familles.html est une version
+// vendue où « @@compte <ligne> » (les comptes Supabase) laisse la place à « @@appareil <ligne> » (le code, sur l'appareil).
 //
 // On ne modifie jamais index.html à la main : on modifie src/, puis on lance node tools/build.mjs.
 // En cas de conflit git sur index.html, on garde n'importe quelle version et on relance la fabrication.
@@ -51,12 +54,14 @@ if (CONF && (!COMPTES || !/^https:\/\/[\w.-]+(\/[\w./%#-]*)?$/.test(CONF))) fail
 if (SORTIE && process.argv.includes('--check')) fail('--sortie ne va pas avec --check.');
 
 const lines = readFileSync(join(src, 'index.html'), 'utf8').split('\n');
+let pieces = 0;
+function page(VENTE, APPAREIL) {
 const used = new Set();
 let out = '';
 lines.forEach((line, i) => {
   const nl = i < lines.length - 1 ? '\n' : '';
-  const only = /^@@(famille|vente) (.*)$/.exec(line);
-  if (only) { if ((only[1] === 'vente') === VENTE) out += only[2] + nl; return; }
+  const only = /^@@(famille|vente|compte|appareil) (.*)$/.exec(line);
+  if (only) { if ({ famille: !VENTE, vente: VENTE, compte: VENTE && !APPAREIL, appareil: APPAREIL }[only[1]]) out += only[2] + nl; return; }
   const m = /^@@include(-admin)? (\S+)$/.exec(line);
   if (!m) { out += line + nl; return; }
   if (m[1] && VENTE) { if (!existsSync(join(src, m[2]))) fail(`src/index.html ligne ${i + 1} : src/${m[2]} n'existe pas.`); used.add(m[2]); return; }
@@ -75,17 +80,32 @@ if (STATS) {
   if (!out.includes("var TRK_URL='';")) fail("--stats : la ligne « var TRK_URL=''; » est introuvable (src/js/29-stats-beta.js).");
   out = out.replace("var TRK_URL='';", `var TRK_URL=${JSON.stringify(STATS)};`);
 }
-if (VENTE) {
+if (VENTE && !APPAREIL) {
   const blank = "const MM_COMPTES={url:'',cle:''};";
   if (!out.includes(blank)) fail(`--vente : la ligne « ${blank} » est introuvable (src/index.html).`);
   if (COMPTES) out = out.replace(blank, `const MM_COMPTES={url:${JSON.stringify(COMPTES)},cle:${JSON.stringify(CLE)}${CONF ? ',confidentialite:' + JSON.stringify(CONF) : ''}};`);
 }
-const target = SORTIE ? resolve(SORTIE) : join(root, 'index.html');
-if (process.argv.includes('--check')) {
-  const now = existsSync(target) ? readFileSync(target, 'utf8') : '';
-  if (now !== out) fail("index.html ne correspond pas à src/. On modifie src/, jamais index.html, puis on lance « node tools/build.mjs ».");
-  console.log(`index.html correspond à ses sources (${used.size} fichiers dans src/).`);
-} else {
-  writeFileSync(target, out);
-  console.log(`${SORTIE || 'index.html'} fabriqué à partir de ${used.size} fichiers de src/${VENTE ? ' (version vendue)' : ''}.`);
+if (APPAREIL) {
+  // l'empreinte du contenu chiffré : l'app sait ainsi, sans rien télécharger, si le sien est à jour (familles.js)
+  const f = join(root, 'familles.json'), vide = "const MM_FAMILLES={h:''};";
+  if (!out.includes(vide) || !out.includes('href="manifest.webmanifest"')) fail('familles.html : une ligne attendue est introuvable dans src/index.html.');
+  const h = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')).h : '';
+  out = out.replace(vide, `const MM_FAMILLES={h:${JSON.stringify(h)}};`).replace('href="manifest.webmanifest"', 'href="familles.webmanifest"');
+}
+pieces = used.size;
+return out;
+}
+
+const sorties = [[SORTIE ? resolve(SORTIE) : join(root, 'index.html'), page(VENTE, false)]];
+if (!VENTE && !SORTIE) sorties.push([join(root, 'familles.html'), page(true, true)]);
+for (const [target, out] of sorties) {
+  const nom = SORTIE || (target.endsWith('familles.html') ? 'familles.html' : 'index.html');
+  if (process.argv.includes('--check')) {
+    const now = existsSync(target) ? readFileSync(target, 'utf8') : '';
+    if (now !== out) fail(`${nom} ne correspond pas à src/. On modifie src/, jamais ${nom}, puis on lance « node tools/build.mjs ».`);
+    console.log(`${nom} correspond à ses sources (${pieces} fichiers dans src/).`);
+  } else {
+    writeFileSync(target, out);
+    console.log(`${nom} fabriqué à partir de ${pieces} fichiers de src/${VENTE ? ' (version vendue)' : ''}.`);
+  }
 }
