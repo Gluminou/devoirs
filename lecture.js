@@ -1584,8 +1584,9 @@ const sayOf=(pk,toks)=>toks.map(t=>pk.plain(t.t)).join(pk.sp);
 
 // Ten questions; half on what the step brings (when there is enough), never twice the same. pics: only questions answered
 // with a picture (« Écoute et comprends » asks for a drawing: a CON-108 question has four sentences and no drawing, CON-152)
+let NEW_P=.5; // the share of questions on what step k brings (the exercises: half; what a Test asks as new: all)
 function build(pk,id,k,pics){const qs=[],used=new Set(),N=10;
- const take=(pool,fresh,keyOf)=>{const src=fresh.filter(x=>!used.has(keyOf(x))).length&&Math.random()<.5?fresh:pool,left=src.filter(x=>!used.has(keyOf(x)));
+ const take=(pool,fresh,keyOf)=>{const src=fresh.filter(x=>!used.has(keyOf(x))).length&&Math.random()<NEW_P?fresh:pool,left=src.filter(x=>!used.has(keyOf(x)));
   const l=left.length?left:pool.filter(x=>!used.has(keyOf(x)));if(!l.length)return null;const x=pick(l);used.add(keyOf(x));return x};
  if(id==='mot-image'||id==='image-mot'){const pool=wordsAt(pk,k),fresh=pool.filter(x=>x.k===k);
   for(let j=0;j<N;j++){const t=take(pool,fresh,x=>x.p);if(!t)break;qs.push({t,opts:shuffle([t,...traps(pk,t,pool,3)])})}}
@@ -1603,7 +1604,7 @@ function build(pk,id,k,pics){const qs=[],used=new Set(),N=10;
    qs.push({s:pk.sent(a,rel,b),src:[a.p,rel,b.p],srcs:opts.map(o=>[o[0].p,o[1],o[2].p]),fresh:x.k===k,opts:opts.map(o=>({h:pic(...o),ok:o[0]===a&&o[1]===rel&&o[2]===b}))})}}
  else if(id==='vocab'){const T=vocTier(k),cats=[1,2,3].filter(t=>t<=T).flatMap(t=>VOC_TIER[t]),fresh=VOC_TIER[T];
   // half the questions on the families of her tier; « in » (find the one of the family) is the easier form
-  for(let tries=0;qs.length<N&&tries<200;tries++){const c=Math.random()<.5?pick(fresh):pick(cats),f=Math.random()<(T===1?.5:.3)?'in':'out';
+  for(let tries=0;qs.length<N&&tries<200;tries++){const c=Math.random()<NEW_P?pick(fresh):pick(cats),f=Math.random()<(T===1?.5:.3)?'in':'out';
    const O=vocOthers(c),src=O.near.length>=3&&(Math.random()<.6||['ferme','sauvage','mer'].includes(c))?O.near:O.all;let t,opts;
    if(f==='out'){t=pick(src);opts=[t,...shuffle(VOC_IN[c]).slice(0,3)]}else{t=pick(VOC_IN[c]);opts=[t,...shuffle(src).slice(0,3)]}
    const key='v:'+c+'|'+f+'|'+t.p;if(used.has(key)||new Set(opts.map(o=>o.e)).size<4)continue;used.add(key);qs.push(vocMake(c,f,t,shuffle(opts)))}}
@@ -1953,11 +1954,17 @@ function makeQ(pk,sp){const W=p=>pk.words.find(x=>x.p===p);
  const t=pk.sentences().find(x=>x.p===sp.t);if(!t||sp.o.length!==t.w.length)return null;return finishQ({id:'ordre',t,w:t.w,o:sp.o.map(i=>({x:t.w[i],i}))})}
 const N_TEST=15;
 // JEU-154: the grand boss (year) takes each exercise at several steps, from the first one to the last: the whole year again
-function testQs(pk,k,n,year){const one=(e,s)=>build(pk,e.id,s).map(q=>finishQ(Object.assign(q,{id:e.id}))),ex=exOf(pk).filter(e=>testFirst(pk,e.id)<=k),R=Math.max(1,Math.ceil(n/Math.max(1,ex.length)));
- const lists=ex.map((e,j)=>{const last=one(e,k);if(!year)return last;const f=testFirst(pk,e.id),N=ex.length*R;
-  return Array.from({length:R},(_,r)=>one(e,f+Math.round((k-f)*((r*ex.length+j*5)%N)/Math.max(1,N-1)))[0]).concat(last).filter(Boolean)});
- const out=[],seen=new Set();for(let r=0;out.length<n&&r<12;r++)lists.forEach(l=>{const q=l[r];if(q&&out.length<n&&!seen.has(q.k)){seen.add(q.k);out.push(q)}});
- return out}
+// JEU-141: a few questions on what step k brings (testMix), the others built as at the step before, the one she has beaten.
+// rev = past the last step (nothing new): every question on the steps she knows.
+const isNew=(pk,q,k)=>testFirst(pk,q.id)===k||(q.id==='vocab'?vocTier(k)>vocTier(k-1)&&VOC_TIER[vocTier(k)].includes(q.c):q.id==='texte'?q.tx.k===k:q.g||q.id==='phrase-image'?!!q.fresh&&!String(q.key||'').startsWith('ds:'):q.t.k===k); // the syllables of the dictation: all of sounds she can read
+function testQs(pk,k,n,year,rev){const one=(e,s)=>build(pk,e.id,s).map(q=>finishQ(Object.assign(q,{id:e.id}))),ex=exOf(pk).filter(e=>testFirst(pk,e.id)<=k),R=Math.max(1,Math.ceil(n/Math.max(1,ex.length)));
+ const out=[],seen=new Set(),deal=(lists,m)=>{for(let r=0;m>0&&r<12;r++)lists.forEach(l=>{const q=l[r];if(q&&m>0&&!seen.has(q.k)){seen.add(q.k);out.push(q);m--}})};
+ if(year){deal(ex.map((e,j)=>{const last=one(e,k),f=testFirst(pk,e.id),N=ex.length*R;
+  return Array.from({length:R},(_,r)=>one(e,f+Math.round((k-f)*((r*ex.length+j*5)%N)/Math.max(1,N-1)))[0]).concat(last).filter(Boolean)}),n);return out}
+ let news=[];if(!rev&&k>0){NEW_P=1;try{deal(shuffle(ex.slice()).map(e=>one(e,k).filter(q=>isNew(pk,q,k))),Math.round(testMix().fresh*n/N_TEST))}finally{NEW_P=.5}news=out.splice(0)}
+ const s=rev||!k?k:k-1;deal(ex.filter(e=>testFirst(pk,e.id)<=s).map(e=>one(e,s)),n-news.length);
+ if(out.length+news.length<n)deal(ex.map(e=>one(e,k)),n-news.length-out.length);
+ news.forEach(q=>out.splice(1+Math.floor(Math.random()*out.length),0,q));return out}
 const levels=lang=>PACKS[lang]?PACKS[lang].steps.length:0;
 // The Test page of one language: the monster, then the fight (or the one left unfinished, or the sleeping monster)
 // the recorded voices are known (index loaded, voice on): only then can a question be judged « without a clip »
@@ -1972,7 +1979,7 @@ const gqHeard=(pk,q)=>(!q.say||[].concat(q.say).every(t=>voxHas(sayable(t),pk.co
 // it must never erase the whole Test.
 function runMend(pk,run,qs,k){if(!run||!qs)return qs;const bad=q=>!q||(pk.no||[]).includes(q.id)||(q.g&&!q.tiles&&(q.opts.length<2||q.opts.some(o=>!o||!o.h)))||(q.g&&clipsKnown()&&!gqHeard(pk,q));
  const todo=qs.map((q,j)=>(!q||j>=run.i&&bad(q))?j:-1).filter(j=>j>=0);if(!todo.length)return qs;
- const have=new Set(qs.filter(Boolean).map(q=>q.k)),pool=testQs(pk,k,N_TEST*2).filter(q=>!have.has(q.k)&&!bad(q));
+ const have=new Set(qs.filter(Boolean).map(q=>q.k)),pool=testQs(pk,k,N_TEST*2,false,true).filter(q=>!have.has(q.k)&&!bad(q));
  todo.forEach(j=>{const n=pool.shift();if(!n)return;qs[j]=n;run.qs[j]=n.spec});runSave(run);return qs.every(Boolean)?qs:null}
 // TEC-44 (P0, 26/12): with one language, #lecture/test opens this page again at once (testList), so the back arrow
 // went nowhere and the child was stuck: back to the subject's page then
@@ -1981,7 +1988,7 @@ function testBack(){return langs().length>1?'#lecture/test':firstDirect('lecture
 function testPage(lang){const pk=PACKS[lang];if(!pk)return go(testBack());P1(lang);css();
  header(firstDirect('lecture')?CATS.lecture.name:tt('Lecture : combat'),testBack());const L=level('lecture',lang),last=lastOf(pk),k=Math.min(L,last);
  const year=!!bossClass('lecture',lang,L),start=run=>{const qs=run?runMend(pk,run,runQs(run,sp=>makeQ(pk,sp),true),k):null;if(run&&!qs){runClear('lecture',lang);return testPage(lang)}
-  let fresh=qs?null:testQs(pk,k,L<EARLY&&typeof softN==='function'&&softN()?N_TEST*2:N_TEST,year);if(fresh&&typeof softCut==='function'){fresh=softCut(fresh);if(battle&&battle.soft)battleFit(fresh.length)} // PAR-31: first 3 Tests shorter
+  let fresh=qs?null:testQs(pk,k,L<EARLY&&typeof softN==='function'&&softN()?N_TEST*2:N_TEST,year,L>last);if(fresh&&typeof softCut==='function'){fresh=softCut(fresh);if(battle&&battle.soft)battleFit(fresh.length)} // PAR-31: first 3 Tests shorter
   play(pk,qs||fresh,k,{test:1,run:qs?run:null})};
  testIntro('lecture',lang,L,()=>start(null),`<p class="heard">${langName(lang)} · ${esc(L>last||year?tt('révision de tous les sons'):stepName(pk,k))}</p>`,r=>start(r))}
 function testList(){const L=langs();if(L.length<2)return testPage(L[0]);header(tt('Lecture : combat'),'#lecture');

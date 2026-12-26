@@ -625,7 +625,6 @@ const MICON={saut35:'🦘',fracq:'🍕',unites:'📏',duree:'⏳',pair:'⚖️',
 const mKey=t=>'devoirs.m.'+t, MMISS='devoirs.mmiss';
 // a theme with no steps in this language (MSTEPS_PAYS only, e.g. the English Year 2 of CON-30) does not show there
 function exList(){return((C.maths||{}).exercises||[]).filter(e=>GEN[e.type]&&MSTEPS[e.type]).map(e=>UIL==='fr'?e:{...e,title:tc(e.title)})}
-const mMax=e=>maxAt(e.type,cL('maths',level('maths')));
 // A question is kept as a small recipe {t: theme, m: biggest number, s: seed} and rebuilt the same way from it,
 // so the list of the day and the mistakes to see again stay light in the synced data.
 function seeded(seed){let h=2166136261;for(const c of String(seed)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}
@@ -639,7 +638,7 @@ function recallDue(ex,L){const due=[];
   const rest=Math.round((new Date(today()+'T12:00')-new Date(h[h.length-1].id+'T12:00'))/864e5),gap=h.length<4?3:h.length<8?7:14;
   if(rest>=gap)due.push({e,over:rest-gap})});
  due.sort((a,b)=>b.over-a.over);return due.length?due[0].e:null}
-const spec=e=>{const L=cL('maths',level('maths'));return{t:e.type,m:mMax(e),lo:stepFloor(e.type,stepAt(e.type,L),L),s:Math.floor(Math.random()*1e9)}};
+const spec=(e,L=cL('maths',level('maths')))=>({t:e.type,m:maxAt(e.type,L),lo:stepFloor(e.type,stepAt(e.type,L),L),s:Math.floor(Math.random()*1e9)});
 
 // SON-26: the instruction of a sum is written (« Le nombre juste après »), a child who cannot read yet has to hear it. One
 // short sentence per theme, the same whatever the numbers (the numbers are on the screen); a number written in words is
@@ -661,21 +660,28 @@ function make(sp){if(!GEN[sp.t])return null;const real=Math.random;Math.random=s
  const e=exList().find(x=>x.type===sp.t);q.type=sp.t;q.spec={t:sp.t,m:sp.m,s:sp.s};if(sp.lo)q.spec.lo=sp.lo;q.cat=e?e.title:'';q.icon=MICON[sp.t]||'➕';if(sp.r)q.recycled=sp.r;if(sp.rappel)q.rappel=1;return q}
 const recycledSpecs=(filter,n)=>missDue(MMISS,filter,n).map(x=>Object.assign({},x.spec,{r:x.id}));
 
-/* The maths Test: 15 questions, up to 4 missed in earlier tests (from the next day), then one question per theme,
-   drawn with more weight where she gets the most wrong (and where there are few answers yet). A new list each time. */
+/* The maths Test: 15 questions shared out by testMix (JEU-141): some missed in earlier tests (from the next day), some on what
+   this monster brings (a new theme, or a new step of a theme), the others one per theme she has already beaten, asked at the
+   step she reached before this monster. A new list each time. */
 const TEST_N=15;
-function buildTest(L,mon=L){const ex=exList().filter(e=>firstLevel(e.type)<=L);if(!ex.length)return[];
- const sp=recycledSpecs(x=>ex.some(e=>e.type===x.spec.t),4).map(x=>Object.assign(x,{m:Math.min(x.m,maxAt(x.t,L))},x.lo>=Math.min(x.m,maxAt(x.t,L))?{lo:0}:{}));
- const w=e=>{const s=statOf(mKey(e.type)),r=rate(s.last);return s.t<5?2.5:1+4*(1-r)};
- const capped=new Set(ex.filter(e=>mastered(e.type,L)).map(e=>e.type)),used=new Set(sp.map(x=>x.t));
- const nw=newLv('maths',mon),wn=e=>nw.includes(firstLevel(e.type))?1.5:1;
+function buildTest(L,mon=L){const ex=exList().filter(e=>firstLevel(e.type)<=L);if(!ex.length)return[];const mix=testMix();
+ const sp=recycledSpecs(x=>ex.some(e=>e.type===x.spec.t),mix.miss).map(x=>Object.assign(x,{m:Math.min(x.m,maxAt(x.t,L))},x.lo>=Math.min(x.m,maxAt(x.t,L))?{lo:0}:{}));
+ const used=new Set(sp.map(x=>x.t)),nw=newLv('maths',mon),steps=e=>MSTEPS[e.type]||[[0,10]];
  // the grand boss: one question a theme, the themes taken all along the year, more often those she gets wrong
- if(!nw.length)yearPicks(ex.filter(e=>!used.has(e.type)),TEST_N-sp.length,e=>firstLevel(e.type),a=>{let x=Math.random()*a.reduce((t,e)=>t+w(e),0);return a.find(e=>(x-=w(e))<=0)||a[a.length-1]}).forEach(e=>{sp.push(spec(e));used.add(e.type)});
- {const r=recallDue(ex,L);if(r&&!used.has(r.type)&&sp.length<TEST_N){sp.push(Object.assign(spec(r),{rappel:1}));used.add(r.type)}}
- const fresh=()=>ex.filter(e=>!(capped.has(e.type)&&used.has(e.type)));let pool=fresh(),guard=0;
- while(sp.length<TEST_N&&guard++<200){if(!pool.length)pool=fresh();if(!pool.length)break;const tot=pool.reduce((a,e)=>a+w(e)*wn(e),0);let x=Math.random()*tot,j=0;
-  for(;j<pool.length-1;j++){x-=w(pool[j])*wn(pool[j]);if(x<=0)break}if(capped.has(pool[j].type)&&used.has(pool[j].type)){pool.splice(j,1);continue}sp.push(spec(pool[j]));used.add(pool[j].type);pool.splice(j,1)}
- const more=()=>{const e=pick(ex.filter(x=>!(capped.has(x.type)&&used.has(x.type))));return e?make(spec(e)):null};
+ if(!nw.length){const w=e=>{const s=statOf(mKey(e.type));return s.t<5?2.5:1+4*(1-rate(s.last))};
+  yearPicks(ex.filter(e=>!used.has(e.type)),TEST_N-sp.length,e=>firstLevel(e.type),a=>{let x=Math.random()*a.reduce((t,e)=>t+w(e),0);return a.find(e=>(x-=w(e))<=0)||a[a.length-1]}).forEach(e=>{sp.push(spec(e));used.add(e.type)})}
+ // what this monster brings: the new part of each of its themes, in turn
+ const news=shuffle(ex.filter(e=>steps(e).some(([l])=>nw.includes(l))));
+ for(let j=0;news.length&&j<mix.fresh&&sp.length<TEST_N;j++){const e=news[j%news.length],k=stepAt(e.type,L);sp.push(Object.assign(spec(e),{lo:k?steps(e)[k-1][1]:0}));used.add(e.type)}
+ // what she has beaten: her good themes a little more often (the missed questions above and the naps work on the others)
+ const old=nw.length?Math.min(...nw)-1:L,beaten=ex.filter(e=>firstLevel(e.type)<=old),known=beaten.length?beaten:ex,sure=e=>beaten.length?spec(e,old):spec(e);
+ const w=e=>{const s=statOf(mKey(e.type));return s.t<5?1.3:.4+rate(s.last)},capped=new Set(ex.filter(e=>mastered(e.type,L)).map(e=>e.type));
+ {const r=recallDue(known,L);if(r&&!used.has(r.type)&&sp.length<TEST_N){sp.push(Object.assign(sure(r),{rappel:1}));used.add(r.type)}}
+ const left=()=>known.filter(e=>!(capped.has(e.type)&&used.has(e.type)));let pool=left(),guard=0;
+ while(sp.length<TEST_N&&guard++<200){if(!pool.length)pool=left();if(!pool.length)break;let x=Math.random()*pool.reduce((a,e)=>a+w(e),0),j=0;
+  for(;j<pool.length-1;j++){x-=w(pool[j]);if(x<=0)break}if(capped.has(pool[j].type)&&used.has(pool[j].type)){pool.splice(j,1);continue}sp.push(sure(pool[j]));used.add(pool[j].type);pool.splice(j,1)}
+ // a question drawn twice is replaced by another one she knows; when these run out (first levels), by any open theme
+ let tries=0;const more=()=>{const l=tries++<200?left():ex,e=l.length?pick(l):pick(ex);return make(l===ex?spec(e):sure(e))};
  return shuffle(uniqFill(shuffle(sp).map(make),TEST_N,more))}
 const dailyKey=d=>'devoirs.daily.'+d;
 

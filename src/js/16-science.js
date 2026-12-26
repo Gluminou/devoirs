@@ -38,17 +38,16 @@ function makeSci(sp,cat='science'){if(sp&&sp.n!=null&&sp.l)return makeNum(sp);co
   return{type:Q.th,kind:Q.th,form:'sci',id:Q.id,spec:{id:Q.id,s:sp.s},k:'sci:'+Q.id,say:tc(Q.q),voice:Q.v?tc(Q.v):'',noHear:!!Q.noear,pic:Q.pic,choices:order,labels,a:String(Q.a),
    fix:RAWCASE.includes(cat)?tc(Q.why||''):`${cap(labels[Q.a])}. ${tc(Q.why||'')}`.trim(),ans:RAWCASE.includes(cat)?labels[Q.a]:cap(labels[Q.a]),raw:RAWCASE.includes(cat),why:tc(Q.why||''),cat:th.title,icon:th.icon,statKey:sKey(Q.th,cat),missKey:QCM[cat].miss,catId:cat,lg,chg:Array.isArray(Q.chg)&&Q.chg.length===2?Q.chg:null,punct:typeof Q.punct==='string'?Q.punct:null}}finally{Math.random=real}}
 const sspec=id=>({id,s:Math.floor(Math.random()*1e9)});
-// The science Test at level L: about a third on the questions of level L, the rest from all levels opened, themes shared out.
+// The science Test at level L (testMix, JEU-141): a few questions of level L, a few missed before, the rest from the levels already beaten, themes shared out.
 // CON-105: a question that first asks what changed (chg) is for exercises only
-function buildSciTest(L,cat='science',lang,N=TEST_N,mon=L){const open=sQs(cat,lang).filter(q=>q.lvl<=L&&!sciExOnly(q));if(!open.length)return[];const ths=[...new Set(open.map(q=>q.th))];
- const sp=missDue(QCM[cat].miss,x=>open.some(q=>q.id===x.spec.id),4).map(x=>Object.assign({},x.spec,{r:x.id}));
- const nw=newLv(cat,mon,lang),boss=!nw.length,fresh=open.filter(q=>nw.includes(q.lvl)),nFresh=L>0&&fresh.length?Math.round((N-sp.length)/3):0,used=new Set(sp.map(x=>x.id));
- const take=pool=>{let p=pool.filter(q=>!used.has(q.id));if(!p.length)p=open.filter(q=>!used.has(q.id));if(!p.length)return null;const q=pick(p);used.add(q.id);return sspec(q.id)};
+function buildSciTest(L,cat='science',lang,N=TEST_N,mon=L,mix=testMix()){const open=sQs(cat,lang).filter(q=>q.lvl<=L&&!sciExOnly(q));if(!open.length)return[]; const sp=missDue(QCM[cat].miss,x=>open.some(q=>q.id===x.spec.id),mix.miss).map(x=>Object.assign({},x.spec,{r:x.id}));
+ const nw=newLv(cat,mon,lang),boss=!nw.length,fresh=open.filter(q=>nw.includes(q.lvl)),nFresh=L>0?Math.min(mix.fresh,fresh.length):0,beaten=boss?open:open.filter(q=>q.lvl<Math.min(...nw)),known=beaten.length?beaten:open,ths=[...new Set(known.map(q=>q.th))],used=new Set(sp.map(x=>x.id));
+ const take=pool=>{let p=pool.filter(q=>!used.has(q.id));if(!p.length)p=known.filter(q=>!used.has(q.id));if(!p.length)p=open.filter(q=>!used.has(q.id));if(!p.length)return null;const q=pick(p);used.add(q.id);return sspec(q.id)};
  for(let j=0;j<nFresh;j++){const x=take(fresh);if(x)sp.push(x)}
  // the grand boss: one question every so many levels, from the first monster to the last, on another theme each time
  if(boss){const seen={},lv=[...new Set(open.map(q=>q.lvl))].sort((a,b)=>a-b),n=N-sp.length;for(let j=0;j<n;j++){const l=lv[Math.round(j*(lv.length-1)/Math.max(1,n-1))],p=open.filter(q=>q.lvl===l&&!used.has(q.id)),
   lo=Math.min(...p.map(q=>seen[q.th]||0)),x=take(p.filter(q=>(seen[q.th]||0)===lo));if(!x)break;const th=open.find(q=>q.id===x.id).th;seen[th]=(seen[th]||0)+1;sp.push(x)}}
- let ks=shuffle(ths.slice()),i=0,g=0;while(sp.length<N&&g++<200){if(i>=ks.length){ks=shuffle(ths.slice());i=0}const t=ks[i++],x=take(open.filter(q=>q.th===t));if(!x)break;sp.push(x)}
+ let ks=shuffle(ths.slice()),i=0,g=0;while(sp.length<N&&g++<200){if(i>=ks.length){ks=shuffle(ths.slice());i=0}const t=ks[i++],x=take(known.filter(q=>q.th===t));if(!x)break;sp.push(x)}
  return shuffle(uniqFill(sp.map(x=>{const q=makeSci(x,cat);if(q&&x.r)q.recycled=x.r;return q}),N,()=>null,0))}
 function science(b,c){return qcmSubject('science',b,c)}
 function histoire(b,c){return qcmSubject('histoire',b,c)}

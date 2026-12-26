@@ -261,19 +261,21 @@ const gspec=(k,id,upTo)=>({k,f:pick(formsOf(k)),id,s:Math.floor(Math.random()*1e
 const bonusInTest=L=>L>CLASS_RANGES.geo[0][2];
 // The geography Test at level L mixes every theme opened so far (level 0 has only the continents):
 // about a third of the questions on what the current level brings, the rest shared out evenly between the themes.
-function buildGeoTest(L,mon=L){const lv=geoLevels();if(!lv.length)return[];const cur=Math.min(L,lv.length-1),open=lv.slice(0,cur+1),bon=bonusInTest(L)?geoAll().filter(l=>l.bonus&&l.at<=L):[];
+function buildGeoTest(L,mon=L){const lv=geoLevels();if(!lv.length)return[];const cur=Math.min(L,lv.length-1),mix=testMix(),open=lv.slice(0,cur+1),bon=bonusInTest(L)?geoAll().filter(l=>l.bonus&&l.at<=L):[];
  const kinds=[...new Set(open.map(l=>l.kind))],bkinds=[...new Set(bon.map(l=>l.kind))],pool=k=>[...new Set(open.concat(bon).filter(l=>l.kind===k).flatMap(l=>l.items))];
  const known=new Set(open.concat(bon).flatMap(l=>l.items.map(i=>l.kind+':'+i)));
- const sp=missDue(GMISS,x=>known.has(x.spec.k+':'+x.spec.id),4).map(x=>Object.assign({},x.spec,{r:x.id}));
- const nw=newLv('geo',mon).filter(l=>l>0&&l<lv.length&&l<=cur).map(l=>lv[l]),nFresh=nw.length?Math.round((TEST_N-sp.length)/3):0;let last='';
+ const sp=missDue(GMISS,x=>known.has(x.spec.k+':'+x.spec.id),mix.miss).map(x=>Object.assign({},x.spec,{r:x.id}));
+ const nw=newLv('geo',mon).filter(l=>l>0&&l<lv.length&&l<=cur).map(l=>lv[l]),nFresh=nw.length?mix.fresh:0;let last='';
+ // the others come from what she has beaten: the places of the monsters before this one (JEU-141)
+ const old=nw.length?open.filter(l=>lv.indexOf(l)<lv.indexOf(nw[0])):open,okinds=[...new Set(old.map(l=>l.kind))],opool=k=>[...new Set(old.filter(l=>l.kind===k).flatMap(l=>l.items))];
  const one=(k,items)=>{let id,g=0;do{id=pick(items)}while(id===last&&items.length>1&&g++<10);last=id;return gspec(k,id,cur)};
  for(let j=0;j<nFresh;j++){const f=nw[j%nw.length];sp.push(one(f.kind,f.items))}
  if(bossClass('geo',undefined,mon)){const all=[];open.forEach((l,at)=>l.items.forEach(id=>{if(!all.some(x=>x.k===l.kind&&x.id===id))all.push({k:l.kind,id,at})}));
   yearPicks(all,TEST_N-sp.length-(bkinds.length?Math.round(TEST_N/5):0),x=>x.at).forEach(x=>sp.push(gspec(x.k,x.id,cur)))}
  // the bonus (flags, countries, capitals; from the CE1): 1 question in 5, shared out between its themes
  let bs=shuffle(bkinds.slice());for(let j=0;bs.length&&j<Math.round(TEST_N/5);j++){const k=bs[j%bs.length];sp.push(one(k,pool(k)))}
- let ks=shuffle(kinds.slice()),i=0;while(sp.length<TEST_N){if(i>=ks.length){ks=shuffle(kinds.slice());i=0}const k=ks[i++];sp.push(one(k,pool(k)))}
- const mk=x=>{const q=makeGeo(x);if(q&&x.r)q.recycled=x.r;return q},more=()=>{const k=pick(kinds);return mk(gspec(k,pick(pool(k)),cur))};
+ let ks=shuffle(okinds.slice()),i=0;while(sp.length<TEST_N){if(i>=ks.length){ks=shuffle(okinds.slice());i=0}const k=ks[i++];sp.push(one(k,opool(k)))}
+ let tries=0;const mk=x=>{const q=makeGeo(x);if(q&&x.r)q.recycled=x.r;return q},more=()=>{const o=tries++<200,k=pick(o?okinds:kinds);return mk(gspec(k,pick(o?opool(k):pool(k)),cur))};
  return shuffle(uniqFill(shuffle(sp).map(mk),TEST_N,more))}
 // Geography exercise level of a kind: how many of that kind's levels it uses (at least those the Tests have reached).
 const kindLevels=k=>geoAll().filter(l=>l.kind===k).map(l=>l.at);

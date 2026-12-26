@@ -5342,6 +5342,10 @@ const hitsToWin=L=>L<2?10:12;
 const qKey=q=>q?(q.type||q.kind||'')+':'+q.k:'';
 function uniqFill(first,N,more,tries=400){const out=[],seen=new Set();const add=q=>{if(!q||out.length>=N)return;const k=qKey(q);if(seen.has(k))return;seen.add(k);out.push(q)};
  first.forEach(add);let g=0;while(out.length<N&&g++<tries)add(more());return out}
+// JEU-141 (Glums 26/12, « lisser les questions afin de ne pas avoir ce mur »): 12 right answers out of 15 stay the rule, what
+// changes is how many questions are hard. The first six fights: 3 questions on what the monster brings, the others on what she
+// has already beaten; then 4 new ones and 2 at most that she missed before. Every subject builds its Test with this share.
+const testMix=()=>store.get(TKEY,[]).length<6?{fresh:3,miss:0}:{fresh:4,miss:2};
 // PAR-31 (Glums 22/12, FTUE redesign for new customers): the first 3 Tests of a profile made by the first launch are
 // shorter and kinder: 8 questions, 5 right answers beat the monster (3 mistakes allowed instead of 3 to 5 out of 15).
 // Never for Chloé (no devoirs.ftue.place), never in the placement fight (it has its own length). battle.soft marks it.
@@ -5739,12 +5743,13 @@ const rangeText=r=>tt('de {a} à {b}',{a:r[0],b:r[1]});
 function shuffle(a){for(let k=a.length-1;k>0;k--){const j=rnd(0,k);[a[k],a[j]]=[a[j],a[k]]}return a}
 // The numbers of a session at step `lvl` of NLADDER: up to 4 to see again, then about half from the newest part of the
 // step, half from all of it. CON-73: a Test of Orthographe only asks a few of them (N), an exercise 10 (ex: no recycling).
-function dicteeNumbers(lang,lvl,N,ex){const [lo,hi]=nRange(lvl,lang);
- const qs=ex?[]:missDue(NMISS,x=>x.lang===lang&&x.n>=lo&&x.n<=hi,Math.min(4,Math.ceil(N/3))).map(x=>x.n);
+// mix (JEU-141, the Tests): how many missed numbers and how many of the last step at most
+function dicteeNumbers(lang,lvl,N,ex,mix){const [lo,hi]=nRange(lvl,lang);
+ const qs=ex?[]:missDue(NMISS,x=>x.lang===lang&&x.n>=lo&&x.n<=hi,Math.min(mix?mix.miss:4,Math.ceil(N/3))).map(x=>x.n);
  const fresh=lvl>0?nLad(lang)[lvl-1][1]+1:hi+1,newPart=[],older=[];for(let n=lo;n<=hi;n++)(n>=fresh?newPart:older).push(n);
- shuffle(newPart);const want=qs.length+Math.ceil((N-qs.length)/2);
+ shuffle(newPart);const want=qs.length+Math.min(mix?mix.fresh:N,Math.ceil((N-qs.length)/2));
  while(qs.length<want&&newPart.length){const n=newPart.pop();if(!qs.includes(n))qs.push(n)}
- const rest=shuffle(newPart.concat(older).filter(n=>!qs.includes(n)));
+ const rest=mix?shuffle(newPart).concat(shuffle(older)).filter(n=>!qs.includes(n)):shuffle(newPart.concat(older).filter(n=>!qs.includes(n)));
  while(qs.length<N&&rest.length)qs.push(rest.pop()); // never twice the same number: a small range gives a shorter list
  return shuffle(qs)}
 
@@ -6471,7 +6476,6 @@ const MICON={saut35:'🦘',fracq:'🍕',unites:'📏',duree:'⏳',pair:'⚖️',
 const mKey=t=>'devoirs.m.'+t, MMISS='devoirs.mmiss';
 // a theme with no steps in this language (MSTEPS_PAYS only, e.g. the English Year 2 of CON-30) does not show there
 function exList(){return((C.maths||{}).exercises||[]).filter(e=>GEN[e.type]&&MSTEPS[e.type]).map(e=>UIL==='fr'?e:{...e,title:tc(e.title)})}
-const mMax=e=>maxAt(e.type,cL('maths',level('maths')));
 // A question is kept as a small recipe {t: theme, m: biggest number, s: seed} and rebuilt the same way from it,
 // so the list of the day and the mistakes to see again stay light in the synced data.
 function seeded(seed){let h=2166136261;for(const c of String(seed)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}
@@ -6485,7 +6489,7 @@ function recallDue(ex,L){const due=[];
   const rest=Math.round((new Date(today()+'T12:00')-new Date(h[h.length-1].id+'T12:00'))/864e5),gap=h.length<4?3:h.length<8?7:14;
   if(rest>=gap)due.push({e,over:rest-gap})});
  due.sort((a,b)=>b.over-a.over);return due.length?due[0].e:null}
-const spec=e=>{const L=cL('maths',level('maths'));return{t:e.type,m:mMax(e),lo:stepFloor(e.type,stepAt(e.type,L),L),s:Math.floor(Math.random()*1e9)}};
+const spec=(e,L=cL('maths',level('maths')))=>({t:e.type,m:maxAt(e.type,L),lo:stepFloor(e.type,stepAt(e.type,L),L),s:Math.floor(Math.random()*1e9)});
 
 // SON-26: the instruction of a sum is written (« Le nombre juste après »), a child who cannot read yet has to hear it. One
 // short sentence per theme, the same whatever the numbers (the numbers are on the screen); a number written in words is
@@ -6507,21 +6511,28 @@ function make(sp){if(!GEN[sp.t])return null;const real=Math.random;Math.random=s
  const e=exList().find(x=>x.type===sp.t);q.type=sp.t;q.spec={t:sp.t,m:sp.m,s:sp.s};if(sp.lo)q.spec.lo=sp.lo;q.cat=e?e.title:'';q.icon=MICON[sp.t]||'➕';if(sp.r)q.recycled=sp.r;if(sp.rappel)q.rappel=1;return q}
 const recycledSpecs=(filter,n)=>missDue(MMISS,filter,n).map(x=>Object.assign({},x.spec,{r:x.id}));
 
-/* The maths Test: 15 questions, up to 4 missed in earlier tests (from the next day), then one question per theme,
-   drawn with more weight where she gets the most wrong (and where there are few answers yet). A new list each time. */
+/* The maths Test: 15 questions shared out by testMix (JEU-141): some missed in earlier tests (from the next day), some on what
+   this monster brings (a new theme, or a new step of a theme), the others one per theme she has already beaten, asked at the
+   step she reached before this monster. A new list each time. */
 const TEST_N=15;
-function buildTest(L,mon=L){const ex=exList().filter(e=>firstLevel(e.type)<=L);if(!ex.length)return[];
- const sp=recycledSpecs(x=>ex.some(e=>e.type===x.spec.t),4).map(x=>Object.assign(x,{m:Math.min(x.m,maxAt(x.t,L))},x.lo>=Math.min(x.m,maxAt(x.t,L))?{lo:0}:{}));
- const w=e=>{const s=statOf(mKey(e.type)),r=rate(s.last);return s.t<5?2.5:1+4*(1-r)};
- const capped=new Set(ex.filter(e=>mastered(e.type,L)).map(e=>e.type)),used=new Set(sp.map(x=>x.t));
- const nw=newLv('maths',mon),wn=e=>nw.includes(firstLevel(e.type))?1.5:1;
+function buildTest(L,mon=L){const ex=exList().filter(e=>firstLevel(e.type)<=L);if(!ex.length)return[];const mix=testMix();
+ const sp=recycledSpecs(x=>ex.some(e=>e.type===x.spec.t),mix.miss).map(x=>Object.assign(x,{m:Math.min(x.m,maxAt(x.t,L))},x.lo>=Math.min(x.m,maxAt(x.t,L))?{lo:0}:{}));
+ const used=new Set(sp.map(x=>x.t)),nw=newLv('maths',mon),steps=e=>MSTEPS[e.type]||[[0,10]];
  // the grand boss: one question a theme, the themes taken all along the year, more often those she gets wrong
- if(!nw.length)yearPicks(ex.filter(e=>!used.has(e.type)),TEST_N-sp.length,e=>firstLevel(e.type),a=>{let x=Math.random()*a.reduce((t,e)=>t+w(e),0);return a.find(e=>(x-=w(e))<=0)||a[a.length-1]}).forEach(e=>{sp.push(spec(e));used.add(e.type)});
- {const r=recallDue(ex,L);if(r&&!used.has(r.type)&&sp.length<TEST_N){sp.push(Object.assign(spec(r),{rappel:1}));used.add(r.type)}}
- const fresh=()=>ex.filter(e=>!(capped.has(e.type)&&used.has(e.type)));let pool=fresh(),guard=0;
- while(sp.length<TEST_N&&guard++<200){if(!pool.length)pool=fresh();if(!pool.length)break;const tot=pool.reduce((a,e)=>a+w(e)*wn(e),0);let x=Math.random()*tot,j=0;
-  for(;j<pool.length-1;j++){x-=w(pool[j])*wn(pool[j]);if(x<=0)break}if(capped.has(pool[j].type)&&used.has(pool[j].type)){pool.splice(j,1);continue}sp.push(spec(pool[j]));used.add(pool[j].type);pool.splice(j,1)}
- const more=()=>{const e=pick(ex.filter(x=>!(capped.has(x.type)&&used.has(x.type))));return e?make(spec(e)):null};
+ if(!nw.length){const w=e=>{const s=statOf(mKey(e.type));return s.t<5?2.5:1+4*(1-rate(s.last))};
+  yearPicks(ex.filter(e=>!used.has(e.type)),TEST_N-sp.length,e=>firstLevel(e.type),a=>{let x=Math.random()*a.reduce((t,e)=>t+w(e),0);return a.find(e=>(x-=w(e))<=0)||a[a.length-1]}).forEach(e=>{sp.push(spec(e));used.add(e.type)})}
+ // what this monster brings: the new part of each of its themes, in turn
+ const news=shuffle(ex.filter(e=>steps(e).some(([l])=>nw.includes(l))));
+ for(let j=0;news.length&&j<mix.fresh&&sp.length<TEST_N;j++){const e=news[j%news.length],k=stepAt(e.type,L);sp.push(Object.assign(spec(e),{lo:k?steps(e)[k-1][1]:0}));used.add(e.type)}
+ // what she has beaten: her good themes a little more often (the missed questions above and the naps work on the others)
+ const old=nw.length?Math.min(...nw)-1:L,beaten=ex.filter(e=>firstLevel(e.type)<=old),known=beaten.length?beaten:ex,sure=e=>beaten.length?spec(e,old):spec(e);
+ const w=e=>{const s=statOf(mKey(e.type));return s.t<5?1.3:.4+rate(s.last)},capped=new Set(ex.filter(e=>mastered(e.type,L)).map(e=>e.type));
+ {const r=recallDue(known,L);if(r&&!used.has(r.type)&&sp.length<TEST_N){sp.push(Object.assign(sure(r),{rappel:1}));used.add(r.type)}}
+ const left=()=>known.filter(e=>!(capped.has(e.type)&&used.has(e.type)));let pool=left(),guard=0;
+ while(sp.length<TEST_N&&guard++<200){if(!pool.length)pool=left();if(!pool.length)break;let x=Math.random()*pool.reduce((a,e)=>a+w(e),0),j=0;
+  for(;j<pool.length-1;j++){x-=w(pool[j]);if(x<=0)break}if(capped.has(pool[j].type)&&used.has(pool[j].type)){pool.splice(j,1);continue}sp.push(sure(pool[j]));used.add(pool[j].type);pool.splice(j,1)}
+ // a question drawn twice is replaced by another one she knows; when these run out (first levels), by any open theme
+ let tries=0;const more=()=>{const l=tries++<200?left():ex,e=l.length?pick(l):pick(ex);return make(l===ex?spec(e):sure(e))};
  return shuffle(uniqFill(shuffle(sp).map(make),TEST_N,more))}
 const dailyKey=d=>'devoirs.daily.'+d;
 
@@ -6909,19 +6920,21 @@ const gspec=(k,id,upTo)=>({k,f:pick(formsOf(k)),id,s:Math.floor(Math.random()*1e
 const bonusInTest=L=>L>CLASS_RANGES.geo[0][2];
 // The geography Test at level L mixes every theme opened so far (level 0 has only the continents):
 // about a third of the questions on what the current level brings, the rest shared out evenly between the themes.
-function buildGeoTest(L,mon=L){const lv=geoLevels();if(!lv.length)return[];const cur=Math.min(L,lv.length-1),open=lv.slice(0,cur+1),bon=bonusInTest(L)?geoAll().filter(l=>l.bonus&&l.at<=L):[];
+function buildGeoTest(L,mon=L){const lv=geoLevels();if(!lv.length)return[];const cur=Math.min(L,lv.length-1),mix=testMix(),open=lv.slice(0,cur+1),bon=bonusInTest(L)?geoAll().filter(l=>l.bonus&&l.at<=L):[];
  const kinds=[...new Set(open.map(l=>l.kind))],bkinds=[...new Set(bon.map(l=>l.kind))],pool=k=>[...new Set(open.concat(bon).filter(l=>l.kind===k).flatMap(l=>l.items))];
  const known=new Set(open.concat(bon).flatMap(l=>l.items.map(i=>l.kind+':'+i)));
- const sp=missDue(GMISS,x=>known.has(x.spec.k+':'+x.spec.id),4).map(x=>Object.assign({},x.spec,{r:x.id}));
- const nw=newLv('geo',mon).filter(l=>l>0&&l<lv.length&&l<=cur).map(l=>lv[l]),nFresh=nw.length?Math.round((TEST_N-sp.length)/3):0;let last='';
+ const sp=missDue(GMISS,x=>known.has(x.spec.k+':'+x.spec.id),mix.miss).map(x=>Object.assign({},x.spec,{r:x.id}));
+ const nw=newLv('geo',mon).filter(l=>l>0&&l<lv.length&&l<=cur).map(l=>lv[l]),nFresh=nw.length?mix.fresh:0;let last='';
+ // the others come from what she has beaten: the places of the monsters before this one (JEU-141)
+ const old=nw.length?open.filter(l=>lv.indexOf(l)<lv.indexOf(nw[0])):open,okinds=[...new Set(old.map(l=>l.kind))],opool=k=>[...new Set(old.filter(l=>l.kind===k).flatMap(l=>l.items))];
  const one=(k,items)=>{let id,g=0;do{id=pick(items)}while(id===last&&items.length>1&&g++<10);last=id;return gspec(k,id,cur)};
  for(let j=0;j<nFresh;j++){const f=nw[j%nw.length];sp.push(one(f.kind,f.items))}
  if(bossClass('geo',undefined,mon)){const all=[];open.forEach((l,at)=>l.items.forEach(id=>{if(!all.some(x=>x.k===l.kind&&x.id===id))all.push({k:l.kind,id,at})}));
   yearPicks(all,TEST_N-sp.length-(bkinds.length?Math.round(TEST_N/5):0),x=>x.at).forEach(x=>sp.push(gspec(x.k,x.id,cur)))}
  // the bonus (flags, countries, capitals; from the CE1): 1 question in 5, shared out between its themes
  let bs=shuffle(bkinds.slice());for(let j=0;bs.length&&j<Math.round(TEST_N/5);j++){const k=bs[j%bs.length];sp.push(one(k,pool(k)))}
- let ks=shuffle(kinds.slice()),i=0;while(sp.length<TEST_N){if(i>=ks.length){ks=shuffle(kinds.slice());i=0}const k=ks[i++];sp.push(one(k,pool(k)))}
- const mk=x=>{const q=makeGeo(x);if(q&&x.r)q.recycled=x.r;return q},more=()=>{const k=pick(kinds);return mk(gspec(k,pick(pool(k)),cur))};
+ let ks=shuffle(okinds.slice()),i=0;while(sp.length<TEST_N){if(i>=ks.length){ks=shuffle(okinds.slice());i=0}const k=ks[i++];sp.push(one(k,opool(k)))}
+ let tries=0;const mk=x=>{const q=makeGeo(x);if(q&&x.r)q.recycled=x.r;return q},more=()=>{const o=tries++<200,k=pick(o?okinds:kinds);return mk(gspec(k,pick(o?opool(k):pool(k)),cur))};
  return shuffle(uniqFill(shuffle(sp).map(mk),TEST_N,more))}
 // Geography exercise level of a kind: how many of that kind's levels it uses (at least those the Tests have reached).
 const kindLevels=k=>geoAll().filter(l=>l.kind===k).map(l=>l.at);
@@ -7100,17 +7113,16 @@ function makeSci(sp,cat='science'){if(sp&&sp.n!=null&&sp.l)return makeNum(sp);co
   return{type:Q.th,kind:Q.th,form:'sci',id:Q.id,spec:{id:Q.id,s:sp.s},k:'sci:'+Q.id,say:tc(Q.q),voice:Q.v?tc(Q.v):'',noHear:!!Q.noear,pic:Q.pic,choices:order,labels,a:String(Q.a),
    fix:RAWCASE.includes(cat)?tc(Q.why||''):`${cap(labels[Q.a])}. ${tc(Q.why||'')}`.trim(),ans:RAWCASE.includes(cat)?labels[Q.a]:cap(labels[Q.a]),raw:RAWCASE.includes(cat),why:tc(Q.why||''),cat:th.title,icon:th.icon,statKey:sKey(Q.th,cat),missKey:QCM[cat].miss,catId:cat,lg,chg:Array.isArray(Q.chg)&&Q.chg.length===2?Q.chg:null,punct:typeof Q.punct==='string'?Q.punct:null}}finally{Math.random=real}}
 const sspec=id=>({id,s:Math.floor(Math.random()*1e9)});
-// The science Test at level L: about a third on the questions of level L, the rest from all levels opened, themes shared out.
+// The science Test at level L (testMix, JEU-141): a few questions of level L, a few missed before, the rest from the levels already beaten, themes shared out.
 // CON-105: a question that first asks what changed (chg) is for exercises only
-function buildSciTest(L,cat='science',lang,N=TEST_N,mon=L){const open=sQs(cat,lang).filter(q=>q.lvl<=L&&!sciExOnly(q));if(!open.length)return[];const ths=[...new Set(open.map(q=>q.th))];
- const sp=missDue(QCM[cat].miss,x=>open.some(q=>q.id===x.spec.id),4).map(x=>Object.assign({},x.spec,{r:x.id}));
- const nw=newLv(cat,mon,lang),boss=!nw.length,fresh=open.filter(q=>nw.includes(q.lvl)),nFresh=L>0&&fresh.length?Math.round((N-sp.length)/3):0,used=new Set(sp.map(x=>x.id));
- const take=pool=>{let p=pool.filter(q=>!used.has(q.id));if(!p.length)p=open.filter(q=>!used.has(q.id));if(!p.length)return null;const q=pick(p);used.add(q.id);return sspec(q.id)};
+function buildSciTest(L,cat='science',lang,N=TEST_N,mon=L,mix=testMix()){const open=sQs(cat,lang).filter(q=>q.lvl<=L&&!sciExOnly(q));if(!open.length)return[]; const sp=missDue(QCM[cat].miss,x=>open.some(q=>q.id===x.spec.id),mix.miss).map(x=>Object.assign({},x.spec,{r:x.id}));
+ const nw=newLv(cat,mon,lang),boss=!nw.length,fresh=open.filter(q=>nw.includes(q.lvl)),nFresh=L>0?Math.min(mix.fresh,fresh.length):0,beaten=boss?open:open.filter(q=>q.lvl<Math.min(...nw)),known=beaten.length?beaten:open,ths=[...new Set(known.map(q=>q.th))],used=new Set(sp.map(x=>x.id));
+ const take=pool=>{let p=pool.filter(q=>!used.has(q.id));if(!p.length)p=known.filter(q=>!used.has(q.id));if(!p.length)p=open.filter(q=>!used.has(q.id));if(!p.length)return null;const q=pick(p);used.add(q.id);return sspec(q.id)};
  for(let j=0;j<nFresh;j++){const x=take(fresh);if(x)sp.push(x)}
  // the grand boss: one question every so many levels, from the first monster to the last, on another theme each time
  if(boss){const seen={},lv=[...new Set(open.map(q=>q.lvl))].sort((a,b)=>a-b),n=N-sp.length;for(let j=0;j<n;j++){const l=lv[Math.round(j*(lv.length-1)/Math.max(1,n-1))],p=open.filter(q=>q.lvl===l&&!used.has(q.id)),
   lo=Math.min(...p.map(q=>seen[q.th]||0)),x=take(p.filter(q=>(seen[q.th]||0)===lo));if(!x)break;const th=open.find(q=>q.id===x.id).th;seen[th]=(seen[th]||0)+1;sp.push(x)}}
- let ks=shuffle(ths.slice()),i=0,g=0;while(sp.length<N&&g++<200){if(i>=ks.length){ks=shuffle(ths.slice());i=0}const t=ks[i++],x=take(open.filter(q=>q.th===t));if(!x)break;sp.push(x)}
+ let ks=shuffle(ths.slice()),i=0,g=0;while(sp.length<N&&g++<200){if(i>=ks.length){ks=shuffle(ths.slice());i=0}const t=ks[i++],x=take(known.filter(q=>q.th===t));if(!x)break;sp.push(x)}
  return shuffle(uniqFill(sp.map(x=>{const q=makeSci(x,cat);if(q&&x.r)q.recycled=x.r;return q}),N,()=>null,0))}
 function science(b,c){return qcmSubject('science',b,c)}
 function histoire(b,c){return qcmSubject('histoire',b,c)}
@@ -7266,8 +7278,12 @@ function numSpec(n,l){return{n,l,s:0}}
 function makeNum(sp){const n=sp.n,l=sp.l;if(!KEYS[l]||!Number.isFinite(n))return null;
  const th=numTheme(l),w=NumWords.say(n,l);return{type:th,kind:th,form:'num',id:'n'+n,n,lg:l,spec:{n,l},k:'n:'+l+':'+n,say:tt('Écrire {n} en lettres',{n}),a:w,cat:tt('Les nombres en lettres'),icon:'🔢',statKey:nKey(l),missKey:NMISS,missId:l+':'+n,missItem:{lang:l,n},catId:'orthographe'}}
 // a Test at level L: about 3 numbers in 15, the rest on the themes (Mandarin: numbers only for now)
-function buildOrthTest(L,lang,mon=L){const words=sQs('orthographe',lang).some(q=>q.lvl<=L),qs=words?buildSciTest(L,'orthographe',lang,TEST_N-3,mon):[];
- dicteeNumbers(lang,numStep(L,lang),TEST_N-qs.length).forEach(n=>qs.push(makeNum(numSpec(n,lang))));return shuffle(qs)}
+function buildOrthTest(L,lang,mon=L){const words=sQs('orthographe',lang).some(q=>q.lvl<=L),mix=testMix(),n=words?3:TEST_N,step=numStep(L,lang);
+ // JEU-141: numbers and words share the same new and missed questions. Numbers are new only when this monster opens their step
+ const nw=newLv('orthographe',mon,lang),grown=nw.length&&step>numStep(Math.min(...nw)-1,lang),due=missDue(NMISS,x=>x.lang===lang,99).length;
+ const nMiss=words?Math.min(1,mix.miss,due):mix.miss,nNew=!grown?0:words?1:mix.fresh;
+ const nums=dicteeNumbers(lang,step,n,false,{miss:nMiss,fresh:nw.length&&!grown?n:nNew});
+ return shuffle((words?buildSciTest(L,'orthographe',lang,TEST_N-nums.length,mon,{miss:mix.miss-nMiss,fresh:mix.fresh-nNew}):[]).concat(nums.map(n=>makeNum(numSpec(n,lang)))))}
 // one question of the placement fight, at level L
 function orthProbe(L,lang,k){const p=k%3===2?[]:sQs('orthographe',lang).filter(x=>+x.lvl===L&&!sciExOnly(x));if(p.length)return makeSci(sspec(pick(p).id),'orthographe');
  const j=numStep(L,lang),[a,b]=nRange(j,lang);return makeNum(numSpec(rnd(j?nLad(lang)[j-1][1]+1:a,b),lang))}

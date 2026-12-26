@@ -46,12 +46,13 @@ const rangeText=r=>tt('de {a} à {b}',{a:r[0],b:r[1]});
 function shuffle(a){for(let k=a.length-1;k>0;k--){const j=rnd(0,k);[a[k],a[j]]=[a[j],a[k]]}return a}
 // The numbers of a session at step `lvl` of NLADDER: up to 4 to see again, then about half from the newest part of the
 // step, half from all of it. CON-73: a Test of Orthographe only asks a few of them (N), an exercise 10 (ex: no recycling).
-function dicteeNumbers(lang,lvl,N,ex){const [lo,hi]=nRange(lvl,lang);
- const qs=ex?[]:missDue(NMISS,x=>x.lang===lang&&x.n>=lo&&x.n<=hi,Math.min(4,Math.ceil(N/3))).map(x=>x.n);
+// mix (JEU-141, the Tests): how many missed numbers and how many of the last step at most
+function dicteeNumbers(lang,lvl,N,ex,mix){const [lo,hi]=nRange(lvl,lang);
+ const qs=ex?[]:missDue(NMISS,x=>x.lang===lang&&x.n>=lo&&x.n<=hi,Math.min(mix?mix.miss:4,Math.ceil(N/3))).map(x=>x.n);
  const fresh=lvl>0?nLad(lang)[lvl-1][1]+1:hi+1,newPart=[],older=[];for(let n=lo;n<=hi;n++)(n>=fresh?newPart:older).push(n);
- shuffle(newPart);const want=qs.length+Math.ceil((N-qs.length)/2);
+ shuffle(newPart);const want=qs.length+Math.min(mix?mix.fresh:N,Math.ceil((N-qs.length)/2));
  while(qs.length<want&&newPart.length){const n=newPart.pop();if(!qs.includes(n))qs.push(n)}
- const rest=shuffle(newPart.concat(older).filter(n=>!qs.includes(n)));
+ const rest=mix?shuffle(newPart).concat(shuffle(older)).filter(n=>!qs.includes(n)):shuffle(newPart.concat(older).filter(n=>!qs.includes(n)));
  while(qs.length<N&&rest.length)qs.push(rest.pop()); // never twice the same number: a small range gives a shorter list
  return shuffle(qs)}
 

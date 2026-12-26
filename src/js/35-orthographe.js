@@ -61,8 +61,12 @@ function numSpec(n,l){return{n,l,s:0}}
 function makeNum(sp){const n=sp.n,l=sp.l;if(!KEYS[l]||!Number.isFinite(n))return null;
  const th=numTheme(l),w=NumWords.say(n,l);return{type:th,kind:th,form:'num',id:'n'+n,n,lg:l,spec:{n,l},k:'n:'+l+':'+n,say:tt('Écrire {n} en lettres',{n}),a:w,cat:tt('Les nombres en lettres'),icon:'🔢',statKey:nKey(l),missKey:NMISS,missId:l+':'+n,missItem:{lang:l,n},catId:'orthographe'}}
 // a Test at level L: about 3 numbers in 15, the rest on the themes (Mandarin: numbers only for now)
-function buildOrthTest(L,lang,mon=L){const words=sQs('orthographe',lang).some(q=>q.lvl<=L),qs=words?buildSciTest(L,'orthographe',lang,TEST_N-3,mon):[];
- dicteeNumbers(lang,numStep(L,lang),TEST_N-qs.length).forEach(n=>qs.push(makeNum(numSpec(n,lang))));return shuffle(qs)}
+function buildOrthTest(L,lang,mon=L){const words=sQs('orthographe',lang).some(q=>q.lvl<=L),mix=testMix(),n=words?3:TEST_N,step=numStep(L,lang);
+ // JEU-141: numbers and words share the same new and missed questions. Numbers are new only when this monster opens their step
+ const nw=newLv('orthographe',mon,lang),grown=nw.length&&step>numStep(Math.min(...nw)-1,lang),due=missDue(NMISS,x=>x.lang===lang,99).length;
+ const nMiss=words?Math.min(1,mix.miss,due):mix.miss,nNew=!grown?0:words?1:mix.fresh;
+ const nums=dicteeNumbers(lang,step,n,false,{miss:nMiss,fresh:nw.length&&!grown?n:nNew});
+ return shuffle((words?buildSciTest(L,'orthographe',lang,TEST_N-nums.length,mon,{miss:mix.miss-nMiss,fresh:mix.fresh-nNew}):[]).concat(nums.map(n=>makeNum(numSpec(n,lang)))))}
 // one question of the placement fight, at level L
 function orthProbe(L,lang,k){const p=k%3===2?[]:sQs('orthographe',lang).filter(x=>+x.lvl===L&&!sciExOnly(x));if(p.length)return makeSci(sspec(pick(p).id),'orthographe');
  const j=numStep(L,lang),[a,b]=nRange(j,lang);return makeNum(numSpec(rnd(j?nLad(lang)[j-1][1]+1:a,b),lang))}

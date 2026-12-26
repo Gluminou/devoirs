@@ -8,6 +8,10 @@ const hitsToWin=L=>L<2?10:12;
 const qKey=q=>q?(q.type||q.kind||'')+':'+q.k:'';
 function uniqFill(first,N,more,tries=400){const out=[],seen=new Set();const add=q=>{if(!q||out.length>=N)return;const k=qKey(q);if(seen.has(k))return;seen.add(k);out.push(q)};
  first.forEach(add);let g=0;while(out.length<N&&g++<tries)add(more());return out}
+// JEU-141 (Glums 26/12, « lisser les questions afin de ne pas avoir ce mur »): 12 right answers out of 15 stay the rule, what
+// changes is how many questions are hard. The first six fights: 3 questions on what the monster brings, the others on what she
+// has already beaten; then 4 new ones and 2 at most that she missed before. Every subject builds its Test with this share.
+const testMix=()=>store.get(TKEY,[]).length<6?{fresh:3,miss:0}:{fresh:4,miss:2};
 // PAR-31 (Glums 22/12, FTUE redesign for new customers): the first 3 Tests of a profile made by the first launch are
 // shorter and kinder: 8 questions, 5 right answers beat the monster (3 mistakes allowed instead of 3 to 5 out of 15).
 // Never for Chloé (no devoirs.ftue.place), never in the placement fight (it has its own length). battle.soft marks it.
