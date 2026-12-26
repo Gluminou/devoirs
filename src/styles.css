@@ -1776,8 +1776,10 @@ html.cataon{overflow:hidden}
 :is(.choices button,.gc,.gf,.lpic,.lsopt,.vivcard,.answer).ok::before,:is(.choices button,.gc,.gf,.lpic,.lsopt,.vivcard,.answer).no::before{content:"";position:absolute;top:-6px;right:-6px;width:20px;height:20px;z-index:3;pointer-events:none;
  -webkit-mask:var(--mk-ok) center/contain no-repeat;mask:var(--mk-ok) center/contain no-repeat;background:var(--ok)}
 :is(.choices button,.gc,.gf,.lpic,.lsopt,.vivcard,.answer).no::before{-webkit-mask-image:var(--mk-no);mask-image:var(--mk-no);background:var(--bad)}
+/* ART-27: the mark is the last item of the line (a flex item, after the last word), never outside it: on a phone the
+   line is as wide as the screen, and a mark set beyond its right edge was cut off */
 .lline:is(.ok,.no){position:relative}
-.lline.ok::after,.lline.no::after{content:"";position:absolute;right:-30px;top:50%;margin-top:-13px;width:26px;height:26px;border-radius:50%;background:var(--ok);
+.lline.ok::after,.lline.no::after{content:"";flex:none;align-self:center;width:26px;height:26px;border-radius:50%;background:var(--ok);
  -webkit-mask:var(--mk-ok) center/contain no-repeat;mask:var(--mk-ok) center/contain no-repeat}
 .lline.no::after{background:var(--bad);-webkit-mask-image:var(--mk-no);mask-image:var(--mk-no)}
 .answer.no:not(.fixf){text-decoration:line-through;text-decoration-thickness:3px}
