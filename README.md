@@ -72,7 +72,7 @@ The app will be sold one day, so it will get a first launch (FTUE), designed wit
 A page of its own with three tabs, icons rather than words (what an icon replaces stays in its `aria-label`):
 
 - **Semaine** (`#espace`): time over 7 days in hours and minutes with one bar per day, the Tests and the monsters beaten; the last day played, what is understood, one thing to do together this evening, one line each (`bilan3`), with no way into an exercise: that is the child's side; the sleeping monsters and the unfinished fights.
-- **Matières** (`#espace/matieres`): one bar per subject and language, with the share of the class done (monsters beaten out of the monsters of the class). A touch opens the detail (`#suivi/<subject>[/<lang>]`): the current level out of the last one, the skills (`MCOMP` for maths: every type of `MSTEPS` must be in it, checked by `tools/check-chiffres.mjs`), each with its bar and its state in stars (`etatOf`), the time, the last mistakes (`devoirs.errlog`), and the first fight again.
+- **Matières** (`#espace/matieres`): one bar per subject and language, the current level in a bubble on the bar, the share of the class done at its end (monsters beaten out of the monsters of the class). A touch opens the detail (`#suivi/<subject>[/<lang>]`): the current level out of the last one, the skills (`MCOMP` for maths: every type of `MSTEPS` must be in it, checked by `tools/check-chiffres.mjs`), each with its bar and its state in stars (`etatOf`), the time, the last mistakes (`devoirs.errlog`), and the first fight again.
 - **Réglages** (`#espace/reglages`).
 
 The header stays at the top while the page scrolls (`.padult .top`), so the floating back arrow never covers a list, and the theme's visitor never crosses these pages.

@@ -7110,11 +7110,11 @@ function weekCard(only,lang){const D=weekDays(only,lang),max=Math.max(20,...D.ma
 function classSize(c,l){const t=stopTop(c,l||undefined);return t<Infinity?t+1:0}
 // the bar of a level: the current level in a bubble where the bar stops, the last one at the end; full = the cap (🎓)
 // o.part: another share of the bar, for the skills; o.pct: the share of the class done, at the end, in place of the last
-// level (PAR-86); o.bare: no bubble
+// level (PAR-86, Glums chose both: the level on the bar, the percentage at its end)
 const pctText=p=>UIL==='fr'?p+'\u00a0%':p+'%';
 const levelSaid=(n,all)=>tt('Niveau {n} sur {all}',{n,all});
-function barHTML(n,all,on,done,{part,pct,bare}={}){const p=Math.round(Math.max(0,Math.min(1,done?1:part!=null?part:all?n/(all+1):0))*100),said=done?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):on?levelSaid(n,all)+(pct?` (${pctText(p)})`:''):tt('Pas commencé');
- return `<span class="epb${on||done?'':' off'}" role="img" aria-label="${said}" title="${said}"><i style="width:${p}%"></i>${on&&!done&&!bare?`<b style="left:${p}%">${n}</b>`:''}</span><span class="epn" aria-hidden="true">${done?'<span class="ic">🎓</span>':pct?pctText(p):all}</span>`}
+function barHTML(n,all,on,done,{part,pct}={}){const p=Math.round(Math.max(0,Math.min(1,done?1:part!=null?part:all?n/(all+1):0))*100),said=done?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):on?levelSaid(n,all)+(pct?` (${pctText(p)})`:''):tt('Pas commencé');
+ return `<span class="epb${on||done?'':' off'}" role="img" aria-label="${said}" title="${said}"><i style="width:${p}%"></i>${on&&!done?`<b style="left:${p}%">${n}</b>`:''}</span><span class="epn" aria-hidden="true">${done?'<span class="ic">🎓</span>':pct?pctText(p):all}</span>`}
 function started(c,l){return level(c,l||undefined)>0||!!store.get(placeKey(c,l),null)||!!lastTest(c,l)}
 // what waits: a sleeping monster or an unfinished fight, with its picture
 function waitCard(){const row=(L,x,said,end,at)=>`<div class="epx"${at||''}><span class="epm">${monsterSVG(L,x.cat,x.lang)}</span><span><b>${unitName(x.cat,x.lang)}</b><small>${said}</small></span>${end}</div>`,
@@ -7126,7 +7126,7 @@ function weekTab(){const b=bilan3(),f=firstRecap();
  return weekCard()+(b||f?`<section class="epc">${b}${f}</section>`:`<section class="epc"><p class="epnone">${tt('Pas encore joué cette semaine.')}</p></section>`)+waitCard()}
 function subjectsTab(){return `<section class="epc"><h2>🎓 ${tt('Progression dans le {classe}',{classe:CLASS_NAME(gradeNow())})}</h2><div class="epl">${parentCats().flatMap(c=>catLangs(c).map(l=>{
   const n=classSize(c,l),L=level(c,l||undefined),on=started(c,l);
-  return `<button class="eps${on?'':' epoff'}" data-go="#suivi/${c}${l?'/'+l:''}"><span class="ic">${CATS[c].icon}</span><b>${unitName(c,l)}</b>${barHTML(L,n-1,on,on&&n&&L>=n,{pct:true,bare:true})}<span class="chev" aria-hidden="true">›</span></button>`})).join('')}</div></section>`}
+  return `<button class="eps${on?'':' epoff'}" data-go="#suivi/${c}${l?'/'+l:''}"><span class="ic">${CATS[c].icon}</span><b>${unitName(c,l)}</b>${barHTML(L,n-1,on,on&&n&&L>=n,{pct:true})}<span class="chev" aria-hidden="true">›</span></button>`})).join('')}</div></section>`}
 function settingsTab(){const nav=(ic,t,h)=>`<button class="epr" data-go="${h}"><span class="ic">${ic}</span><b>${t}</b><span class="chev" aria-hidden="true">›</span></button>`,
   sw=(ic,t,id,on)=>`<label class="epr"><span class="ic">${ic}</span><b>${t}</b><input type="checkbox" class="pswitch" id="${id}"${on?' checked':''}></label>`;
  return `${SBX?'':`<section class="epc"><h2>${tt("L'enfant")}</h2><div class="epl">${nav('👨‍👩‍👧',tt('Les enfants'),'#enfants')}${classSetting()}${nav('📚',tt('Choix des matières'),'#matieres')}${nav(UI_LANGS[UIL].flag,tt('Choix de la langue'),'#langue')}</div></section>`}
