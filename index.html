@@ -1012,6 +1012,10 @@ body:has(.alb){padding-bottom:0}
 @keyframes fadeaway2{to{opacity:0}}
 .reveal .egg-bottom{animation:fadeaway2 .5s ease-in calc(var(--c) + .7s) forwards}
 .reveal .prize.hatch{width:60%;height:70%}
+/* JEU-102: the little familiar comes out of its egg in a canvas (familiers.js); .famcv = the same canvas laid on it when she touches it */
+.reveal.k-anime{--c:3.2s}.reveal.k-anime .flash,.reveal.k-anime .rays{animation-delay:1.9s}
+.reveal .eclot{position:absolute;left:50%;bottom:-18%;height:186%;width:auto;transform:translateX(-50%);animation:chest-pop .3s cubic-bezier(.3,1.6,.5,1) both}
+.famcv{position:fixed;left:0;top:0;z-index:45;pointer-events:none;transform-origin:0 0}
 /* familiar grows: an aura swells, the little one becomes the big one */
 .reveal .aura{position:absolute;left:50%;top:50%;width:40%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(.3);background:radial-gradient(circle,rgba(253,230,138,.95),rgba(244,114,182,.5) 50%,transparent 70%);animation:aura 1.6s ease-in .1s forwards,aurapulse 1.4s ease-in-out calc(var(--c) + .1s) infinite}
 @keyframes aura{to{transform:translate(-50%,-50%) scale(2.4)}}
@@ -1792,6 +1796,26 @@ html.cataon{overflow:hidden}
  .eps .epb,.epk .epb{grid-column:2;grid-row:2}.eps .epn,.epk .epn{grid-row:2;grid-column:3}.eps .chev{grid-column:4;grid-row:1/3}
  .epk>b{grid-column:2;grid-row:1}.epk .etat{grid-column:3;grid-row:1}.epk .epn{justify-self:end}.epx{gap:6px 10px}.epx .btn{padding:6px 10px}
  .epe{grid-template-columns:auto minmax(0,1fr)}.epe>:first-child{grid-column:1/-1}.epe .good{text-align:right}}
+/* JEU-101 (Glums 26/12 03:03, chosen on a board of 8 layouts): the treasure tiles show their three drawings in a TIGHT
+   PYRAMID, same size, almost touching, the newest on top (lists are oldest first, so :last-child is the newest); two
+   drawings sit side by side, one is big. « Moi » shows a bigger face. Mockups: backlog-essais/tresors-affichage. */
+.hpage .tiles.coll .tstk{flex:1 1 0!important;min-height:0!important;width:100%;container-type:size;position:relative}
+.hpage .tiles.coll .tile{align-items:stretch;padding:8px 8px!important}
+.hpage .tiles.coll .tile>span:last-child{flex:none}
+.hpage .tiles.coll .stk svg{overflow:visible}
+.hpage .tiles.coll .tstk .stk.face{overflow:visible!important;clip-path:inset(-40% -30% 0 -30%)}.hpage .tiles.coll .tstk .stk.face svg{transform:scale(1.2);transform-origin:50% 55%}
+.hpage .tiles.coll .tstk .stk.empty{width:min(72cqh,72cqw)!important;height:min(72cqh,72cqw)!important}
+.fxq svg{width:100%;height:100%}.tiles.coll .tstk .stk.fxk .fxq{display:block;width:100%;height:100%}
+@media (max-width:600px){.hpage{display:grid!important}.hpage .tiles.coll{grid-auto-rows:minmax(120px,1fr)!important;align-content:start}}
+.hpage .tiles.coll .tstk{display:grid!important;grid-template-columns:auto auto;grid-template-rows:auto auto;align-content:center;justify-content:center;align-items:center;justify-items:center;gap:0}
+.hpage .tiles.coll .tstk .stk{grid-row:2;width:min(60cqh,55cqw)!important;height:min(60cqh,55cqw)!important}
+.hpage .tiles.coll .tstk .stk:nth-last-child(3){transform:rotate(-7deg) translateX(10%)!important}
+.hpage .tiles.coll .tstk .stk:nth-last-child(2){transform:rotate(6deg) translateX(-10%)!important}
+.hpage .tiles.coll .tstk .stk:last-child{grid-column:1/3;grid-row:1;margin-bottom:-16%!important;transform:rotate(-2deg)!important;z-index:2}
+.hpage .tiles.coll .tstk .stk:only-child{grid-row:1/3;grid-column:1/3;margin:0!important;width:min(96cqh,96cqw)!important;height:min(96cqh,96cqw)!important;transform:none!important}
+.hpage .tiles.coll .tstk .stk:first-child:nth-last-child(2){grid-row:1;grid-column:1;transform:rotate(-6deg) translateX(10%)!important}
+.hpage .tiles.coll .tstk .stk:first-child:nth-last-child(2)+.stk{grid-row:1;grid-column:2;margin:0!important;transform:rotate(6deg) translateX(-10%)!important}
+.hpage .tiles.coll .tstk .stk.tw{width:min(48cqh,46cqw)!important;height:min(36cqh,34cqw)!important}
 </style>
 </head>
 <body>
@@ -1810,7 +1834,7 @@ html.cataon{overflow:hidden}
 <script>/* The drawings live in their own files. An update reloads the page as index.html?v=<build> (updates.js), but the
    browser kept serving the old files from its cache (4.25: Glums saw the new page without the new décors), so each
    file is asked for with that same build number: a new version always brings its own drawings. */
-(()=>{const v=encodeURIComponent(new URLSearchParams(location.search).get('v')||Date.now());for(const f of['i18n','pinyin','geo','geoq','stickers','decors','monsters','newlook','lecture'])document.write(`<script src="${f}.js?v=${v}"><\/script>`)})();</script>
+(()=>{const v=encodeURIComponent(new URLSearchParams(location.search).get('v')||Date.now());for(const f of['i18n','pinyin','geo','geoq','stickers','decors','monsters','newlook','familiers','lecture'])document.write(`<script src="${f}.js?v=${v}"><\/script>`)})();</script>
 <script id="numwords">
 /* Numbers written out in words, for the number dictation.
    Kept inside the page (not in a separate file) so a cached old copy can never be paired with a newer page.
@@ -2293,7 +2317,7 @@ const PET_SFX={'maths-1':{'pet-poof':0.63,'pet-pop':0.44,'pet-swirl':0.68},
 const PET_ECHO={'pet-meow2':['pet-meow',.5],'pet-meow3':['pet-meow',.25],'pet-squawk2':['pet-squawk',.8]};
 let actx;
 function sfxLoad(){if(sfxLoad.done)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}sfxLoad.done=1;
- [...Object.keys(SFX_FILES),...Object.entries(PET_SFX).flatMap(([k,o])=>Object.keys(o).map(n=>k+'/'+n)),...(typeof FX_EL!=='undefined'?FX_EL.map(n=>'fx/'+n):[])].forEach(n=>fetch(`art/sfx/${n.includes('/')&&!n.startsWith('fx/')?'pet/':''}${n}.mp3?v=${SFX_V}`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((ok,ko)=>actx.decodeAudioData(a,ok,ko))).then(b=>{sfxBuf[n]=b}).catch(()=>{}))}
+ [...Object.keys(SFX_FILES),...Object.entries(PET_SFX).flatMap(([k,o])=>Object.keys(o).map(n=>k+'/'+n)),...(typeof FX_EL!=='undefined'?FX_EL.map(n=>'fx/'+n):[]),...(window.FAMILIERS?FAMILIERS.sons:[])].filter((n,k,l)=>l.indexOf(n)===k).forEach(n=>fetch(`art/sfx/${n.includes('/')&&!/^(fx|neuf)\//.test(n)?'pet/':''}${n}.mp3?v=${SFX_V}`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((ok,ko)=>actx.decodeAudioData(a,ok,ko))).then(b=>{sfxBuf[n]=b}).catch(()=>{}))}
 addEventListener('pointerdown',sfxLoad,{once:true,capture:true});
 function sfxFile(n,vol){const b=sfxBuf[n];if(!b||!actx)return false;const s=actx.createBufferSource(),g=actx.createGain();g.gain.value=vol??SFX_FILES[n];s.buffer=b;s.connect(g);g.connect(actx.destination);s.start();return true}
 // a loaded file, later (ms) and at another speed (rate): the battle effects' sounds follow their animation (SON-20)
@@ -3237,13 +3261,16 @@ const PET_FX={
  const heart=(x,y,c)=>`<path d="M${x} ${y+3} C${x-6} ${y-1} ${x-3} ${y-6} ${x} ${y-3} C${x+3} ${y-6} ${x+6} ${y-1} ${x} ${y+3}Z" fill="${c}" ${PS2}/>`;
  Object.assign(PET_FX,{'bonus:0':hop(bub,'#BAE6FD'),'bonus:1':hop(heart,'#F472B6'),'bonus:2':hop((x,y,c)=>pStar(x,y,c,4),'#FDE047')})}
 function petReact(g){if(g.classList.contains('preacting'))return;const [cat,i,st]=(g.dataset.p||'').split(':'),R=PET_FX[cat+':'+i],P=g.querySelector('.preact');if(!R||!P||!P.animate)return;track('familier_touche',{c:cat,i:+i});
+ if(petAnime(g,cat,+i)){petNewTold(cat,+i,1400);return} // JEU-102
  const a=+st>1?1.5:1,fx=document.createElementNS('http://www.w3.org/2000/svg','g');fx.setAttribute('class','pfx');fx.innerHTML=R.fx(a);{const sh=newLook()&&NL.fxShift&&NL.fxShift[cat+':'+i];if(sh)fx.setAttribute('transform',`translate(${sh[0]*a} ${sh[1]*a})`)}g.appendChild(fx);g.classList.add('preacting');
  const anims=[],timers=[],still=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const W=(el,kf,o)=>{if(!el)return;o=Object.assign({fill:'both',easing:'ease-in-out'},o);if(o.origin){el.style.transformOrigin=o.origin;delete o.origin}if(still)o.duration=Math.min(o.duration,300);anims.push(el.animate(kf,o))};
  const S=(n,t)=>timers.push(setTimeout(()=>sfxPet(cat+'-'+i,n),t));
  try{R.play(P,fx,a,W,S)}catch(e){}
  timers.push(setTimeout(()=>{anims.forEach(x=>x.cancel());P.querySelectorAll('.jet').forEach(x=>x.remove());fx.remove();g.classList.remove('preacting')},R.d+150));
- if(petNewTake(cat,+i))setTimeout(()=>{if(!battle&&!document.querySelector('.reveal'))petNewSay(cat,+i)},Math.min(R.d,1400))} // JEU-93
+ petNewTold(cat,+i,Math.min(R.d,1400))}
+// JEU-93
+function petNewTold(cat,i,ms){if(petNewTake(cat,i))setTimeout(()=>{if(!battle&&!document.querySelector('.reveal'))petNewSay(cat,i)},ms)}
 // one listener for every familiar on every screen; it runs first, so touching the familiar does not press the button it sits in
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('g.pet[data-p]');if(!g)return;
  if(document.body.classList.contains('battle')||g.closest('.arena,.reveal,.duel'))return;e.stopPropagation();e.preventDefault();petReact(g)},true);
@@ -4672,11 +4699,13 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind
  let auto=false;if(r.kind==='pet'&&store.get('devoirs.pet',null)==null&&!myPet()){store.set('devoirs.pet',{cat,i:r.j});auto=true;companionCat=undefined;companion(cat)}const old=$('reveal');if(old)old.remove();document.documentElement.classList.remove('rvlive');const rare=r.rare===3,T=rare?3.2:r.kind==='grow'||r.kind==='mini'||r.kind==='fx'?2.6:1.9;
  const el=document.createElement('div');el.className='reveal k-'+r.kind+(rare?' rare':'');el.id='reveal';el.style.setProperty('--t',T+'s');if(r.kind==='mini'){const [a0,b0]=miniRevealSpan(r.j);el.style.setProperty('--n',b0-a0+1)}el.setAttribute('role','dialog');el.setAttribute('aria-label',r.title);
  const pet={cat,i:r.j,stage:r.kind==='grow'?2:1};
+ const anime=r.kind==='pet'&&petAnimable(cat,r.j,1);if(anime)el.classList.add('k-anime'); // JEU-102: it comes out of its egg by itself (44-familiers-animes.js)
  let stage='';
  if(r.kind==='item')stage=`<div class="chest">${chestSVG()}</div><div class="prize">${itemPicture(cat,r.j)}</div>`;
  else if(r.kind==='shoes')stage=`<div class="shoebox">${shoeboxSVG(SHOES[cat][r.j][1].c)}</div><div class="prize walk">${shoePicture(cat,r.j)}</div>`;
  else if(r.kind==='robe')stage=`<div class="cabin${newLook()?' nl':''}">${cabinSVG()}<div class="spin mascot m-idle">${avatarTry(cat,r,{noPet:true})}</div><div class="curtain l"></div><div class="curtain r"></div></div>`;
  else if(r.kind==='fx')stage=`<div class="fxstage"><div class="fxtarget">${fxTargetSVG()}</div></div>`;
+ else if(r.kind==='pet'&&anime)stage='<canvas class="eclot" width="1320" height="1060" aria-hidden="true"></canvas>';
  else if(r.kind==='pet')stage=`<div class="egg">${eggSVG(cat,r.egg,r.motif)}</div><div class="prize hatch">${petPicture(cat,r.j,1)}</div>`;
  else if(r.kind==='grow')stage=`<div class="aura"></div><div class="prize baby">${petPicture(cat,r.j,1)}</div><div class="prize grown">${petPicture(cat,r.j,2)}</div>`;
  else if(r.kind==='sticker')stage=newLook()
@@ -4699,7 +4728,7 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind
  // Measured on the animations themselves (a busy iPad starts them late), not with a timer.
  const PRE=.3;let opened=false,waitT=0;const pauseAt=()=>{if(opened)return;const a=el.getAnimations({subtree:true}).filter(x=>x.effect&&x.effect.target&&x.effect.target.closest&&x.effect.target.closest('.stage'));
   if(!a.length||Math.max(...a.map(x=>+x.currentTime||0))>=PRE*1000)el.classList.add('wait');else waitT=requestAnimationFrame(pauseAt)};waitT=requestAnimationFrame(pauseAt);el.insertAdjacentHTML('beforeend',`<div class="rtap">${tt('Touche pour ouvrir !')}</div>`);
- document.body.appendChild(el);
+ document.body.appendChild(el);const eclot=anime?petEclot(el,cat,r.j,r.egg,r.motif||EGG_MOTIF[r.j%3]).catch(()=>null):null;
  // fit a piece in its box (it is drawn where she wears it)
  requestAnimationFrame(()=>el.querySelectorAll('.itm:not(.pfit)').forEach(sv=>{try{const bb=sv.getBBox(),p=6;sv.setAttribute('viewBox',`${bb.x-p} ${bb.y-p} ${bb.width+2*p} ${bb.height+2*p}`)}catch(e){}}));
  const at=(t,f)=>setTimeout(f,Math.max(0,t-PRE)*1000);
@@ -4707,6 +4736,7 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind
  if(r.kind==='item'){[.3,.62,.94].forEach(t=>at(t,()=>sfx('tick')));at(1.25,()=>sfx('open'));at(1.4,()=>sfx('fanfare'))}
  else if(r.kind==='shoes'){[.3,.6].forEach(t=>at(t,()=>sfx('tick')));at(.9,()=>sfx('pop'));[1.2,1.45,1.7,1.95].forEach(t=>at(t,()=>sfx('step')));at(1.5,()=>sfx('fanfare'))}
  else if(r.kind==='robe'){at(.9,()=>sfx('swish'));at(1.3,()=>sfx('fanfare'))}
+ else if(r.kind==='pet'&&anime){petAudio();const dit=()=>el.isConnected?Promise.resolve(gSpeak(r.say)).catch(()=>{}):0;eclot.then(async s=>{if(!s){sfx('bigfanfare');return dit()}if(await s.ouvre()){await Promise.race([dit(),new Promise(f=>setTimeout(f,5000))]);if(el.isConnected)await s.montre()}})}
  else if(r.kind==='pet'){[.3,.8,1.3,1.6].forEach(t=>at(t,()=>sfx('tick')));at(2.2,()=>sfx('crack'));at(2.5,()=>sfx('pop'));at(2.6,()=>sfx('bigfanfare'))}
  else if(r.kind==='grow'){at(.2,()=>sfx('grow'));at(1.7,()=>sfx('pop'));at(1.9,()=>sfx('fanfare'))}
  else if(r.kind==='fx'){const f=fxOf(cat,r.j),st=el.querySelector('.fxstage'),tg=el.querySelector('.fxtarget');
@@ -4717,7 +4747,7 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind
  else if(r.kind==='mini'){[.75,.9,1.05,1.2,1.35].forEach(t=>at(t,()=>sfx('pop')));at(1.4,()=>sfx('swish'));at(1.55,()=>sfx('bigfanfare'));
   const [a,b]=miniRevealSpan(r.j);for(let k=a;k<=b;k++)at(1.5+.9+(k-a)*.22,()=>sfx('tick'))}
  else{at(.38,()=>sfx('pop'));at(.8,()=>sfx('swish'));at(1.55,()=>sfx('bigfanfare'))}
- at(T+.7,()=>gSpeak(r.say));
+ if(!anime)at(T+.7,()=>gSpeak(r.say));
  // a new theme: the whole screen turns into it, live, with its visitor and a big burst; then she keeps it or not
  if(r.kind==='theme')at(T+.2,()=>{if(!el.isConnected)return;window.themePreview={cat,i:r.j};applyTheme();el.classList.add('live');document.documentElement.classList.add('rvlive');
   setTimeout(()=>{themeVisitor(true);themeBurst(innerWidth/2,innerHeight*.35,22)},500);setTimeout(()=>themeBurst(innerWidth*.25,innerHeight*.6,14),1100);setTimeout(()=>themeBurst(innerWidth*.75,innerHeight*.6,14),1500)});
@@ -8486,6 +8516,21 @@ function petFeteWire(after){view().querySelectorAll('[data-pfete]').forEach(b=>b
 // the medal's reveal: the familiar in its new outfit, under the medal
 function petFeteReveal(){const k=store.get('devoirs.petfetenew',null);if(!k)return '';store.set('devoirs.petfetenew',null);const [c,i]=k.split(':'),p=myPets().find(x=>x.cat===c&&x.i===+i);if(!p)return '';
  return `<div class="mfete"><svg viewBox="-30 -58 60 62" aria-hidden="true">${petFeteImg(c,+i,p.stage)||''}</svg><span>${tt('{n} a gagné sa tenue de fête !',{n:petFeteName(c,+i)})}</span></div>`}
+/* ---------- JEU-102: the little familiars, animated one by one ---------- */
+/* Glums (26/12): « L'animation des familiers sera à revoir complètement et un par un ». Each little familiar has its own
+   scene, played by familiers.js (its picture bent part by part) when she touches it and when it comes out of its egg.
+   A grown familiar, « réduire les animations », a device without WebGL or a familiar not reviewed yet keep PET_FX.
+   Function declarations only: 05-deblocages.js and 10-combats.js call them. */
+function petAnimable(cat,i,stage){try{return stage<2&&newLook()&&!!window.FAMILIERS&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&FAMILIERS.peut(cat+':'+i)}catch(e){return false}}
+function petAnimeSrc(cat,i){const m=/href="([^"]+)"/.exec(NL.pet(cat,i,1)||'');return m?m[1]:null}
+// the touch: true when its scene has started (petReact then leaves it alone until the end)
+function petAnime(g,cat,i){if(!petAnimable(cat,i,+(g.dataset.p||'').split(':')[2]))return false;const src=petAnimeSrc(cat,i);if(!src)return false;
+ petAudio();g.classList.add('preacting');FAMILIERS.touche(cat+':'+i,g,src,petFeteOn(cat,i,1)?`art/pet/fete/acc/${cat}-${i}-1.webp?v=1`:null).catch(()=>{}).then(()=>g.classList.remove('preacting'));return true}
+function petAudio(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();sfxLoad()}catch(e){}}
+// the egg of the reveal: a canvas instead of the egg and the prize; null = the usual scene
+function petEclot(el,cat,i,col,motif){const cv=el.querySelector('canvas.eclot'),d=document.createElement('div');if(!cv)return null;d.innerHTML=eggSVG(cat,col,motif);
+ const half=q=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 116 136" width="580" height="680">'+d.querySelector(q).outerHTML.replace(/ class="[^"]*"/,'')+'</svg>';
+ return FAMILIERS.oeuf(cv,cat+':'+i,petAnimeSrc(cat,i),['.egg-whole','.egg-top','.egg-bottom'].map(half))}
 /* Backlog JEU-91 (25/12, rapport ChatGPT): in « Mon bestiaire », touching a beaten monster recalls one thing learned
    against it: « Avec Pluchon, tu as appris : les dizaines. » It gives the collection a meaning. What a monster taught =
    what its level brings new (its Test asks more of it): the maths exercises that open there, the Lecture sound of the
@@ -8817,9 +8862,9 @@ function voyage(){header(tt('Le voyage autour du monde'),'#geo/exercice');if(!vo
 </script>
 
 <script>
-const APP_RELEASE="4.152.0";
+const APP_RELEASE="4.153.0";
 const APP_DATE="2026-12-26";
-const APP_VERSION="202612260305";
+const APP_VERSION="202612260354";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
