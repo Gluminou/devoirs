@@ -40,7 +40,7 @@ const FUN={maths:[tt("Entraîne-toi sur tes tours de magie"),tt("Lance tes sorts
 // JEU-30 (Glums 22/12): Exercice and Test right under the character, the monsters below them
 function catHome(cat){if(catSoon(cat))return soonPage(cat);header(CATS[cat].name,'#');if(!langCat(cat)&&placeNeeded(cat))return trialIntro(cat,'');const v=beaten(cat);
  const L=langCat(cat)?null:level(cat),nextM=L==null?'':classDone(cat)?'🎓 '+tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat))}); // JEU-60
- view().innerHTML=`<div class="cathero"><div class="mascot m-wave">${avatarSVG(cat)}</div>
+ view().innerHTML=`<div class="cathero"><div class="mascot m-wave">${avatarSVG('')}</div>
    <p class="catline">${v?(v>1?tt('Bravo ! Tu as battu {v} monstres.',{v}):tt('Bravo ! Tu as battu 1 monstre.')):fm(tt('Tu es {hero}. Prête pour ton premier monstre ?',{hero:esc(heroOf(cat))}),tt('Tu es {hero}. Prêt pour ton premier monstre ?',{hero:esc(heroOf(cat))}))}</p></div>
   <div class="subs"><button class="sub" data-go="#${cat}/exercice"><span class="ic">🏋️</span><span class="tx"><b>${tt('Exercice')}</b><small>${FUN[cat][0]}</small></span></button>${defiButton(cat)}
    <button class="sub test" data-go="#${cat}/test"><span class="ic">⚔️</span><span class="tx"><b>${tt('Test')}</b><small>${!langCat(cat)&&runGet(cat)?'⚔️ '+tt("Ton combat t'attend !"):FUN[cat][1]+(nextM?` · ${nextM}`:'')}</small></span></button></div>
