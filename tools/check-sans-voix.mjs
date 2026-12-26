@@ -24,37 +24,8 @@ const bad = [];
 // (vide : la consigne anglaise de CON-65, sortie sans voix en 4.130, a été enregistrée avec les voix de JEU-53, 4.132)
 // CON-99 (25/12): the trip around the world says its new sentences only once recorded (voySay checks voxHas), written meanwhile.
 // JEU-108 + ART-27 (26/12): « Combat » sentences of Gribouille recorded once Glums said yes (04:59 UTC); list empty again
-// SON-29 (26/12): Gribouille's sentences for « Mes défis », silent until recorded (misTell checks gvoxHas); Glums asked on a card
-const ATTENTE = new Set(["Défi terminé ! On fait le suivant ?",
-  "Tous tes défis sont terminés ! Viens chercher ton tampon !",
-  "Touche l'écran pour tamponner !",
-  "Chaque rangée de tampons te donne un cadeau !",
-  "Cinq tampons ! Ton familier a gagné sa tenue de fête !",
-  "Dix tampons ! Tu as gagné une médaille !",
-  "Encore un tampon pour ton cadeau !",
-  "Encore deux tampons pour ton cadeau !",
-  "Encore trois tampons pour ton cadeau !",
-  "Encore quatre tampons pour ton cadeau !",
-  "Encore cinq tampons pour ton cadeau !",
-  "Un tampon de plus ! Encore un, et tu as ton cadeau !",
-  "Un tampon de plus ! Encore deux, et tu as ton cadeau !",
-  "Un tampon de plus ! Encore trois, et tu as ton cadeau !",
-  "Un tampon de plus ! Encore quatre, et tu as ton cadeau !",
-  "Challenge done! Shall we do the next one?",
-  "All your challenges are done! Come and get your stamp!",
-  "Tap the screen to stamp!",
-  "Every row of stamps gives you a present!",
-  "Five stamps! Your pet has won its party outfit!",
-  "Ten stamps! You have won a medal!",
-  "One more stamp for your present!",
-  "Two more stamps for your present!",
-  "Three more stamps for your present!",
-  "Four more stamps for your present!",
-  "Five more stamps for your present!",
-  "A new stamp! One more, and you get your present!",
-  "A new stamp! Two more, and you get your present!",
-  "A new stamp! Three more, and you get your present!",
-  "A new stamp! Four more, and you get your present!"]), attente = [];
+// SON-29 (26/12): the sentences of « Mes défis » recorded the same day (Glums' OK, 10:06 UTC); list empty again
+const ATTENTE = new Set([]), attente = [];
 const CONNUS = new Set(`02-sons-et-voix.js:text,lang,rate 02-sons-et-voix.js:text
 03-ecrans.js:b.dataset.n 03-ecrans.js:say 03-ecrans.js:b.dataset.w
 07-exercices-et-sieste.js:tt('Le 07-exercices-et-sieste.js:napSay(c.ex.length)
