@@ -2192,4 +2192,4 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
 .ms.bossbox{background:color-mix(in srgb,#FFC93C 20%,var(--paper))!important}.mstrip .ms.bossbox{position:sticky;right:-2px;z-index:2;box-shadow:-10px 0 12px 2px var(--bg)}
 .ms.bossbox .shadow svg.mon{opacity:.5}.ms.bossbox .bcrown{display:none}.ms.bossbox .bcr{position:absolute;left:29%;top:-9%;width:42%;height:auto}.ms.bossbox .shadow .lk{margin-top:-6px}
 /* JEU-140: a diploma of the next class, in sight behind its padlock */
-.dipn.soon{cursor:default;position:relative;padding-right:56px}.dipn.soon .dipni,.dipn.soon b{opacity:.45}.dipn.soon:active{transform:none}.dipn.soon .lk{position:absolute;right:14px;top:50%;left:auto;bottom:auto;transform:translateY(-50%)}
+.dipn.soon{cursor:default;position:relative;padding-right:56px}.dipn.soon .dipni,.dipn.soon b{opacity:.45}.dipn.soon:active{transform:none}.dipn.soon .lk{left:auto;right:14px;margin:-17px 0 0}

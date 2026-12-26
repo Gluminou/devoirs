@@ -12,7 +12,7 @@ const pl=(n,o,m)=>n>1?m:o,UIL='${UIL}',UI_VOICE='fr-FR',tt=(x,v)=>String(x).spli
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pick=a=>a[Math.floor(Math.random()*a.length)];
 function shuffle(a){for(let k=a.length-1;k>0;k--){const j=rnd(0,k);[a[k],a[j]]=[a[j],a[k]]}return a}
 const esc=x=>String(x),frames=()=>'',numberLine=()=>'',shapeSVG=()=>'',EMO=['x'],objAdd=()=>undefined; // objAdd: the mat of 38-avec-objets.js (CON-92…), not needed to count questionsconst $=()=>null;
-const statOf=()=>({t:0,last:''}),rate=()=>0,missDue=()=>[],NMISS='';let LV=0;const level=()=>LV,cL=(c,L)=>L,newLv=(c,L)=>L===23?[]:[L]; // CON-74: no class cap here, every level is built; 23 = the grand boss (JEU-154)
+const statOf=()=>({t:0,last:''}),rate=()=>0,missDue=()=>[],NMISS='',TKEY='t',store={get:()=>Array(LV%2?20:0)};let LV=0;const level=()=>LV,cL=(c,L)=>L,newLv=(c,L)=>L===23?[]:[L]; // CON-74: no class cap here, every level is built; 23 = the grand boss (JEU-154)
 ${cut('function yearPicks', '// Pinyin in the exercises')}
 ${cut('const hitsToWin=', 'function arenaStart')}
 ${cut('const MSTEPS=', '// A clock face')}
@@ -36,6 +36,7 @@ for (const UIL of ['fr', 'en', 'zh']) { const ctx = {}; vm.createContext(ctx); v
 // or a sentence to order comes once only.
 let ltests = 0;
 { const lx = { window: {}, Math, tt: (t, v) => v ? t.replace(/\{(\w+)\}/g, (_, k) => v[k]) : t, rnd: (a, b) => a + Math.floor(Math.random() * (b - a + 1)) };
+  let n = 0; lx.testMix = () => n++ % 2 ? { fresh: 3, miss: 0 } : { fresh: 4, miss: 2 }; // JEU-141
   lx.pick = a => a[Math.floor(Math.random() * a.length)];
   lx.shuffle = a => { for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
   lx.esc = t => String(t); lx.sylHTML = w => String(w); lx.localStorage = { getItem: () => null, setItem() {} }; lx.store = { get: (k, d) => d, set() {} };
