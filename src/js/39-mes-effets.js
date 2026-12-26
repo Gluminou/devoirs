@@ -14,7 +14,7 @@ function fxCats(){return shown().filter(c=>fxAllOf(c).length)}
 function fxTri(f){const G=fxGlyphs(f),P=G[0]==='confetti'?[[1,-9.5,12],[-6.5,1.5,-28],[6,8,-8]]:[[0,-6.2,0],[-7.2,6,-10],[7.2,6,10]];
  return '<span class="fxq"><svg viewBox="-16.5 -16.5 33 33" aria-hidden="true">'+P.map(([x,y,r],k)=>{const g=G[k%G.length];return '<g transform="translate('+x+' '+y+') rotate('+r+') scale('+(g==='confetti'?1.45:.95)+')">'+fxGlyph(g,f.c[k%f.c.length],20).replace(/<svg[^>]*>|<\/svg>/g,'')+'</g>'}).join('')+'</svg></span>'}
 // JEU-101 back to three drawings (Glums 26/12): the last three effects, each in its own square, so nothing runs over
-function fxTile(tile){return tile('#effets','--t-fx',myFx().slice(-3).map(f=>`<span class="stk fxk">${fxTri(f)}</span>`).join('')+(fxUnseen()?`<em class="tnew">${tt('Nouveau !')}</em>`:''),tt('Mes effets'))}
+function fxTile(tile){return tile('#effets','--t-fx',myFx().slice(-3).map(f=>`<span class="stk fxk">${fxTri(f)}</span>`).join('')+(myFx().length?'':fxCats().slice(0,1).map(c=>`<span class="stk fxk soon"><span class="soonp">${fxTri(fxAllOf(c)[0])}</span></span>`).join(''))+(fxUnseen()?`<em class="tnew">${tt('Nouveau !')}</em>`:''),tt('Mes effets'))}
 function fxScreen(){header(tt('Mes effets'),'#');const mine=new Set(myFx().map(fxKey)),cur=fxCur();
  const card=f=>mine.has(fxKey(f))?`<button class="fxcard" data-fx="${fxKey(f)}" aria-pressed="${!!cur&&fxKey(cur)===fxKey(f)}"><span class="fxbig">${fxIcon(f,1)}</span><b>${esc(cap(fxName(f)))}</b></button>`
   :`<div class="fxcard locked"><span class="fxbw"><span class="fxbig">${fxIcon(f,1)}</span>${lockBadge(0)}</span><b>???</b></div>`;

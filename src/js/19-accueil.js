@@ -25,6 +25,11 @@ function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),made=!!stor
  const thShow=(tcur?[tcur,...ths.filter(t=>!(t.c===tcur.cat&&t.i===tcur.i))].map(t=>t.cat!==undefined?{c:t.cat,i:t.i}:t):ths).slice(0,2);
  const m=myStickers(),rec=lastUnlocks(Object.keys(CATS),'S').map(u=>'s:'+u.c+':'+u.e.slice(1)).filter(k=>m.includes(k)),stk=[...m.filter(k=>k[0]==='m'),...rec].slice(-3);
  const all=wardrobe(),id=x=>x.c+':'+x.s+':'+x.j,wrec=lastUnlocks(Object.keys(EQUIP),'ARC').map(u=>{const k=u.e[0],j=+u.e.slice(1);return{s:k==='R'?'robe':k==='C'?'shoes':slotOf(u.c,j),c:u.c,j}}).filter(x=>all.some(y=>id(y)===id(x))),wshow=[...all.filter(x=>!wrec.some(y=>id(y)===id(x))),...wrec].slice(-3);
+ // JEU-136: nothing won yet in a tile = the first treasure of that kind to win, its shadow (never an
+ // empty dashed box, which looked like a missing picture). No padlock: the tile itself opens
+ const first=kinds=>{for(const c of cats)for(const e of ladderOf(c))if(kinds.includes(e[0]))return{c,k:e[0],j:+e.slice(1)}},
+  soon=(kinds,pic,cls)=>{const x=first(kinds);return x?`<span class="stk soon${cls||''}"><span class="soonp">${pic(x)}</span></span>`:''},
+  c0=cats.find(isShown)||cats[0],l0=c0&&(catLangs(c0)[0]||undefined),d0=()=>dipList().find(x=>!x.grand);
  // no more « X sur Y » under the names (backlog JEU-24, Glums 2026-12-22): a picture and a name, like the activities
  // JEU-101: one big drawing per tile tried in 4.151; Glums 26/12 « je n'aime pas un dessin par box, reviens à la version
  // précédente »: the treasures show their three drawings again (only the activities keep their bigger drawing)
@@ -32,15 +37,15 @@ function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),made=!!stor
  const tile=(go,col,pics,title,cls)=>`<button class="tile${cls?' '+cls:''}" data-go="${go}" style="background:var(${col})"><span class="tstk">${pics||'<span class="stk empty"></span>'}</span><span><b>${title}</b></span></button>`;
  return `<div class="tiles coll">
   ${tile('#perso','--t-perso',face,made?tt('Moi'):tt('Crée ton personnage !'))}
-  ${tile('#garderobe','--t-wardrobe',wshow.map(x=>`<span class="stk wit">${wearPicture(x)}</span>`).join(''),tt('Ma garde-robe'),'wardrobe')}
-  ${tile('#familiers','--t-pets',petShow.map(p=>`<span class="stk">${petPicture(p.cat,p.i,p.stage)}</span>`).join(''),tt('Mes familiers'))}
-  ${tile('#bestiaire','--t-best',won.map(x=>`<span class="stk">${monsterSVG(x.lvl,x.a,x.lang)}</span>`).join(''),tt('Mon bestiaire'))}
-  ${tile('#themes','--t-themes',thShow.map(t=>`<span class="stk tw">${themeSwatch(t.c,t.i)}</span>`).join(''),tt('Mes thèmes'))}
-  ${tile('#album','--t-album',stk.map(k=>`<span class="stk">${stickerArt(k)}</span>`).join(''),tt('Mes stickers'))}
+  ${tile('#garderobe','--t-wardrobe',wshow.map(x=>`<span class="stk wit">${wearPicture(x)}</span>`).join('')||soon('ARC',x=>wearPicture({s:x.k==='R'?'robe':x.k==='C'?'shoes':slotOf(x.c,x.j),c:x.c,j:x.j})),tt('Ma garde-robe'),'wardrobe')}
+  ${tile('#familiers','--t-pets',petShow.map(p=>`<span class="stk">${petPicture(p.cat,p.i,p.stage)}</span>`).join('')||soon('F',x=>petPicture(x.c,x.j,0)),tt('Mes familiers'))}
+  ${tile('#bestiaire','--t-best',won.map(x=>`<span class="stk">${monsterSVG(x.lvl,x.a,x.lang)}</span>`).join('')||(c0?`<span class="stk soon"><span class="soonp">${monsterSVG(0,c0,l0)}</span></span>`:''),tt('Mon bestiaire'))}
+  ${tile('#themes','--t-themes',thShow.map(t=>`<span class="stk tw">${themeSwatch(t.c,t.i)}</span>`).join('')||soon('T',x=>themeSwatch(x.c,x.j),' tw'),tt('Mes thèmes'))}
+  ${tile('#album','--t-album',stk.map(k=>`<span class="stk">${stickerArt(k)}</span>`).join('')||soon('S',x=>stickerArt('s:'+x.c+':'+x.j)),tt('Mes stickers'))}
   ${(()=>{const D=dipAll(),L=dipList();/* 4.105 (JEU-04): diplomas, a wide tile under the six */
-   return tile('#diplomes','--t-dipl',L.filter(x=>D[x.id]).slice(-3).map(x=>`<span class="stk dipk">${dipThumb(x)}</span>`).join(''),tt('Mes diplômes'))})()}
+   return tile('#diplomes','--t-dipl',L.filter(x=>D[x.id]).slice(-3).map(x=>`<span class="stk dipk">${dipThumb(x)}</span>`).join('')||(d0()?`<span class="stk dipk soon"><span class="soonp">${dipThumb(d0())}</span></span>`:''),tt('Mes diplômes'))})()}
   ${(()=>{const M=Object.keys(MINI),h=M.filter(miniHave);/* JEU-10: the mini-games, next to the diplomas */
-   return tile('#minijeux','--t-mini',h.slice(-3).map(c=>`<span class="stk dipk mini">${miniArt(c)}</span>`).join(''),tt('Mes mini-jeux'))})()}
+   return tile('#minijeux','--t-mini',h.slice(-3).map(c=>`<span class="stk dipk mini">${miniArt(c)}</span>`).join('')||(M[0]?`<span class="stk dipk mini soon"><span class="soonp">${miniArt(M.find(c=>isShown(c))||M[0])}</span></span>`:''),tt('Mes mini-jeux'))})()}
   ${fxCats().length?fxTile(tile):'' /* JEU-67: Mes effets, once a shown subject has effects */}</div>`}
 // « 3 sur 12 » on the home tiles
 const ofN=(n,m)=>tt('{n} sur {m}',{n,m});

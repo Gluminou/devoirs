@@ -5,6 +5,7 @@
 // Also fails when she touches the tiles or leaves the screen, when the page is wider than the screen, or when an iPad
 // or a computer has to scroll to see the whole home, or (JEU-64) when the timer and the « Parents » button of the title's
 // line are not twins: same height, same line, same writing, side by side, touching neither each other nor the texts. To change a size on purpose: ask Glums, then change both.
+// Also fails when, on a computer, the drawings are small in their tiles (JEU-135) or a treasure tile is an empty box (JEU-136).
 //   node tools/check-accueil.mjs
 import { chromium } from 'playwright';
 import { pathToFileURL } from 'node:url';
@@ -53,6 +54,10 @@ async function check([name, w, h, format]) {
         over: Math.min(c.bottom - t.top, c.right - t.left), out: c.left < -1 || c.top < 0,
         wide: document.documentElement.scrollWidth - innerWidth,
         low: n.bottom - innerHeight + (ground ? ground.getBoundingClientRect().height : 0) });
+      // JEU-135: on a computer the drawings fill their wide, low tiles; JEU-136: no empty dashed box among the treasures
+      const small = [...document.querySelectorAll('.hpage')[page].querySelectorAll('.tile')].filter(x => { const d = x.querySelector('.ic>*,.stk:not(.tw)'); return d && d.getBoundingClientRect().height < Math.min(130, x.offsetHeight * (page ? .55 : .75)); });
+      if (small.length) out.push({ tiny: `page ${page + 1}, ${subjects} subjects: ${small.map(x => x.textContent.trim()).join(', ')}` });
+      if (document.querySelector('.tiles.coll .stk.empty')) out.push({ nap: 'an empty dashed box among the treasures' });
     }
     // JEU-132 (Glums, 26/12): no monster on home, asleep or with a fight to finish; the subject's page tells it
     const g0 = runGet;
@@ -88,6 +93,7 @@ async function check([name, w, h, format]) {
   });
   const want = Math.min(F.max, Math.max(F.min, F.perso * h));
   for (const s of seen) {
+    if (s.tiny) { if (/^ordinateur/.test(name)) bad.push(`${name} ${w}x${h}, drawings too small in their tiles (JEU-135): ${s.tiny}`); continue; }
     if (s.nap) { bad.push(`${name} ${w}x${h} (${format}), monster: ${s.nap}`); continue; }
     if (s.chrono) { bad.push(`${name} ${w}x${h} (${format}), timer: ${s.chrono}`); continue; }
     const at = `${name} ${w}x${h} (${format}), ${s.what}`;
