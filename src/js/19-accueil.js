@@ -25,7 +25,7 @@ function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),made=!!stor
  const thShow=(tcur?[tcur,...ths.filter(t=>!(t.c===tcur.cat&&t.i===tcur.i))].map(t=>t.cat!==undefined?{c:t.cat,i:t.i}:t):ths).slice(0,2);
  const m=myStickers(),rec=lastUnlocks(Object.keys(CATS),'S').map(u=>'s:'+u.c+':'+u.e.slice(1)).filter(k=>m.includes(k)),stk=[...m.filter(k=>k[0]==='m'),...rec].slice(-3);
  const all=wardrobe(),id=x=>x.c+':'+x.s+':'+x.j,wrec=lastUnlocks(Object.keys(EQUIP),'ARC').map(u=>{const k=u.e[0],j=+u.e.slice(1);return{s:k==='R'?'robe':k==='C'?'shoes':slotOf(u.c,j),c:u.c,j}}).filter(x=>all.some(y=>id(y)===id(x))),wshow=[...all.filter(x=>!wrec.some(y=>id(y)===id(x))),...wrec].slice(-3);
- // JEU-136: nothing won yet in a tile = the first treasure of that kind to win, its shadow (never an
+ // JEU-137: nothing won yet in a tile = the first treasure of that kind to win, its shadow (never an
  // empty dashed box, which looked like a missing picture). No padlock: the tile itself opens
  const first=kinds=>{for(const c of cats)for(const e of ladderOf(c))if(kinds.includes(e[0]))return{c,k:e[0],j:+e.slice(1)}},
   soon=(kinds,pic,cls)=>{const x=first(kinds);return x?`<span class="stk soon${cls||''}"><span class="soonp">${pic(x)}</span></span>`:''},

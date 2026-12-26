@@ -1831,10 +1831,10 @@ html.cataon{overflow:hidden}
 .hpage .tiles.coll .tstk .stk:first-child:nth-last-child(2){grid-row:1;grid-column:1;transform:rotate(-6deg) translateX(10%)!important}
 .hpage .tiles.coll .tstk .stk:first-child:nth-last-child(2)+.stk{grid-row:1;grid-column:2;margin:0!important;transform:rotate(6deg) translateX(-10%)!important}
 .hpage .tiles.coll .tstk .stk.tw{width:min(48cqh,46cqw)!important;height:min(36cqh,34cqw)!important}
-/* JEU-136: a treasure still to win on its home tile: its shadow; no padlock, since the tile opens */
+/* JEU-137: a treasure still to win on its home tile: its shadow; no padlock, since the tile opens */
 .stk.soon .soonp{display:block;width:100%;height:100%;filter:brightness(0);opacity:.3}.stk.soon .soonp>*{width:100%;height:100%}
 .stk.soon.tw .soonp,.stk.soon.dipk .soonp{filter:grayscale(1) brightness(.8);opacity:.5}
-/* JEU-135 (Glums 26/12, « sur navigateur les icônes sont vraiment petites »): on a computer the window is wide and low,
+/* JEU-136 (Glums 26/12, « sur navigateur les icônes sont vraiment petites »): on a computer the window is wide and low,
    so the tiles are too, and drawings sized on the tile's height came out tiny (42 px in a 302 px tile). With a mouse or a
    trackpad only (the iPad and the phone keep their layout): the treasures stand in ONE ROW as high as the tile allows, the
    newest in the middle, and a subject's drawing takes the whole height with its name beside it. Where a tile is not wide
