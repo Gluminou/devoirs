@@ -27,45 +27,66 @@ window.GEOQ = (() => {
   const disc = (x, y, r, c, o = 2) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${dark(c)}"/><circle cx="${x - r * .14}" cy="${y - r * .14}" r="${r * .84}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" ${INK} stroke-width="${o}"/>`;
   const shine = (d, w = 1.8) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round"/>`;
 
+  // a picture of the app (art/, drawn in the same style), standing on (0,0), w wide
+  const art = (f, w, x = 0, y = 0) => `<image href="art/${f}.webp" x="${x - w / 2}" y="${y - w}" width="${w}" height="${w}"/>`;
+  // a shape and its shade (a smaller piece of it, at the bottom right), then the outline
+  const form = (d, c, shade, o = 2.2) => `<path d="${d}" fill="${c}"/>${shade ? `<path d="${shade}" fill="${dark(c)}"/>` : ''}<path d="${d}" fill="none" ${INK} stroke-width="${o}"/>`;
+  // a limb: a thick line with its outline
+  const limb = (d, c, w) => `<path d="${d}" fill="none" ${INK} stroke-width="${w + 4}"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+
   /* ---------- things standing on (0,0), about 50 high ---------- */
   const OBJ = {
-    ballon: [/*i18n*/'le ballon', `<circle cy="-15" r="15" fill="#E8505B" ${S} stroke-width="2"/><path d="M-14 -20 Q0 -10 14 -20 M-10 -4 Q0 -16 10 -4" fill="none" stroke="#fff" stroke-width="2.5"/>`],
-    arbre: [/*i18n*/'l\'arbre', `<path d="M-5 0 V-24 H5 V0 Z" fill="#8B5A2B" ${S} stroke-width="2"/><circle cy="-38" r="17" fill="#4CB87A" ${S} stroke-width="2"/><circle cx="-12" cy="-28" r="11" fill="#4CB87A" ${S} stroke-width="2"/><circle cx="12" cy="-28" r="11" fill="#4CB87A" ${S} stroke-width="2"/><circle cx="-5" cy="-43" r="4" fill="#7ED09A"/>`],
-    chat: [/*i18n*/'le chat', `<path d="M14 -4 Q26 -6 22 -24" fill="none" stroke="#F0A43A" stroke-width="5" stroke-linecap="round"/><path d="M14 -4 Q26 -6 22 -24" fill="none" ${S} stroke-width="1" opacity=".4"/><ellipse cy="-12" rx="14" ry="13" fill="#F0A43A" ${S} stroke-width="2"/><circle cy="-32" r="11" fill="#F0A43A" ${S} stroke-width="2"/><path d="M-10 -37 L-9 -48 L-2 -41 M10 -37 L9 -48 L2 -41" fill="#F0A43A" ${S} stroke-width="2"/><circle cx="-4" cy="-33" r="1.8" fill="#2A2340"/><circle cx="4" cy="-33" r="1.8" fill="#2A2340"/><path d="M-2 -28 L0 -26 L2 -28" fill="none" ${S} stroke-width="1.4"/>`],
-    fleur: [/*i18n*/'la fleur', `<path d="M0 0 V-26" stroke="#3F8F4A" stroke-width="4" stroke-linecap="round"/><path d="M0 -10 Q10 -16 12 -8 Q4 -4 0 -10 Z" fill="#4CB87A" ${S} stroke-width="1.5"/>${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-41" rx="6" ry="9" transform="rotate(${a} 0 -32)" fill="#F07AA8" ${S} stroke-width="1.5"/>`).join('')}<circle cy="-32" r="5.5" fill="#F5C542" ${S} stroke-width="1.5"/>`],
-    banc: [/*i18n*/'le banc', `<path d="M-24 -14 H24 M-24 -22 H24" stroke="#B7894A" stroke-width="6" stroke-linecap="round"/><path d="M-24 -14 H24 M-24 -22 H24" fill="none" ${S} stroke-width="1" opacity=".35"/><path d="M-18 -14 V0 M18 -14 V0 M-20 -22 V-34 H20 V-22" fill="none" ${S} stroke-width="3"/><path d="M-20 -30 H20" stroke="#B7894A" stroke-width="5"/>`],
-    lampe: [/*i18n*/'le lampadaire', `<path d="M0 0 V-52" ${S} stroke-width="4"/><path d="M-6 0 H6" ${S} stroke-width="4"/><path d="M-9 -52 H9 L5 -62 H-5 Z" fill="#5E6B7A" ${S} stroke-width="2"/><circle cy="-49" r="4" fill="#F5C542"/>`]
+    ballon: [/*i18n*/'le ballon', art('lw/26bd', 34)],
+    arbre: [/*i18n*/'l\'arbre', art('lw/1f333', 58)],
+    chat: [/*i18n*/'le chat', art('lw/1f431', 50)],
+    fleur: [/*i18n*/'la fleur', art('lw/1f338', 50)],
+    banc: [/*i18n*/'le banc', `${block(-22, -14, 5, 14, 1.5, '#7C6FA6', 1.4, 1.8)}${block(17, -14, 5, 14, 1.5, '#7C6FA6', 1.4, 1.8)}${block(-20, -40, 5, 26, 1.5, '#7C6FA6', 1.4, 1.8)}${block(15, -40, 5, 26, 1.5, '#7C6FA6', 1.4, 1.8)}
+     ${block(-27, -39, 54, 8, 3, '#D9944A', 2.4)}${block(-27, -28, 54, 8, 3, '#D9944A', 2.4)}${block(-29, -17, 58, 8, 3, '#D9944A', 2.4)}${shine('M-22 -36 H-12')}${shine('M-22 -25 H-15')}${shine('M-24 -14 H-14')}`],
+    lampe: [/*i18n*/'le lampadaire', `${block(-2.8, -42, 5.6, 40, 1, '#7C6FA6', 2)}${block(-9, -6, 18, 6, 2.5, '#7C6FA6', 2)}${block(-5.5, -12, 11, 6, 2, '#7C6FA6', 2)}
+     ${form('M-9 -58 H9 L6 -41 H-6 Z', '#FDE047', 'M4 -58 H9 L6 -41 H1.5 Z')}${shine('M-4.5 -53.5 L-3.6 -47.5')}${form('M-12 -57 Q-8 -65 0 -66 Q8 -65 12 -57 Z', '#7C6FA6', 'M3 -65 Q9 -63.5 12 -57 H4 Z')}<circle cy="-68" r="2.4" fill="#FDE047" ${INK} stroke-width="1.6"/>`]
   };
+  // a window with its white frame, a door with its knob
+  const pane = (x, y, w = 15, h = 14) => `${block(x, y, w, h, 1.5, '#FFFFFF', 0, 1.8)}<path d="M${x + 2.4} ${y + 2.4} H${x + w - 2.4} V${y + h - 2.4} H${x + 2.4} Z" fill="#7DD3FC"/><path d="M${x + w / 2} ${y + 1} V${y + h - 1} M${x + 1} ${y + h / 2} H${x + w - 1}" stroke="#fff" stroke-width="1.8"/>`;
+  const door = (x, w, h, c) => form(`M${x - w / 2} 0 V${4 - h} Q${x - w / 2} ${-h} ${x - w / 2 + 4} ${-h} H${x + w / 2 - 4} Q${x + w / 2} ${-h} ${x + w / 2} ${4 - h} V0 Z`, c, `M${x + w / 2 - 3} 0 V${.5 - h} Q${x + w / 2} ${-h} ${x + w / 2} ${4 - h} V0 Z`, 2) + `<circle cx="${x + w / 2 - 5.5}" cy="${-h * .45}" r="1.5" fill="#FDE047" ${INK} stroke-width="1"/>`;
+  const tiles = (l, c) => `<path d="${l.map(([x, y]) => `M${x} ${y} q3 3.5 6 0`).join(' ')}" fill="none" stroke="${dark(c)}" stroke-width="1.8" stroke-linecap="round"/>`;
   const FRONT = {
-    maison: [/*i18n*/'la maison', `<path d="M-40 0 V-38 H40 V0 Z" fill="#FFF1D6" ${S} stroke-width="2.4"/><path d="M-48 -36 L0 -70 L48 -36 Z" fill="#D6455D" ${S} stroke-width="2.4"/><path d="M-9 0 V-22 H9 V0" fill="#8B5A2B" ${S} stroke-width="2"/><path d="M-32 -28 H-18 V-16 H-32 Z M18 -28 H32 V-16 H18 Z" fill="#A9DAF3" ${S} stroke-width="2"/>`],
-    ecole: [/*i18n*/'l\'école', `<path d="M-46 0 V-44 H46 V0 Z" fill="#F7E2A8" ${S} stroke-width="2.4"/><path d="M-52 -42 H52 L46 -54 H-46 Z" fill="#5B8DEF" ${S} stroke-width="2.4"/><path d="M-12 -54 V-70 H12 V-54" fill="#F7E2A8" ${S} stroke-width="2"/><circle cy="-62" r="4" fill="#F5C542" ${S} stroke-width="1.4"/><path d="M-9 0 V-24 H9 V0" fill="#8B5A2B" ${S} stroke-width="2"/><path d="M-38 -34 H-24 V-20 H-38 Z M24 -34 H38 V-20 H24 Z" fill="#A9DAF3" ${S} stroke-width="2"/>`]
+    maison: [/*i18n*/'la maison', `${block(-37, -38, 74, 38, 1.5, '#FFE3A3', 4)}${pane(-31, -29)}${pane(15, -29)}${door(0, 19, 26, '#3D8BF2')}
+     ${form('M-46 -35 L-3 -68 Q0 -70 3 -68 L46 -35 Q47 -32 43 -32 H-43 Q-47 -32 -46 -35 Z', '#E5484D', 'M3 -68 L46 -35 Q47 -32 43 -32 H31 L-1 -69 Q1 -69.5 3 -68 Z')}${tiles([[-28, -39], [-13, -39], [2, -39], [-19, -47], [-4, -47], [-10, -55]], '#E5484D')}${shine('M-32 -42 L-16 -54.5', 2.2)}`],
+    ecole: [/*i18n*/'l\'école', `<path d="M-33 -52 V-70" ${INK} stroke-width="2.4"/>${form('M-33 -70 Q-27 -73 -22 -70 T-13 -70 V-61 Q-17 -58.5 -22 -61 T-33 -61 Z', '#22C55E', 'M-17 -71 Q-15 -71.5 -13 -70 V-61 Q-15 -60 -17 -60 Z', 1.8)}
+     ${block(-46, -42, 92, 42, 1.5, '#FDBA74', 4)}${pane(-39, -31)}${pane(-20, -31, 9, 14)}${pane(11, -31, 9, 14)}${pane(24, -31)}
+     ${form('M-51 -40 L-44 -53 Q-43 -54.5 -41 -54.5 H41 Q43 -54.5 44 -53 L51 -40 Q51.5 -38 49 -38 H-49 Q-51.5 -38 -51 -40 Z', '#3D8BF2', 'M41 -54.5 Q43 -54.5 44 -53 L51 -40 Q51.5 -38 49 -38 H-46 L-45 -41.5 H40 L35 -54.5 Z')}${shine('M-39 -50 H-24', 2.2)}
+     ${block(-13, -63, 26, 28, 1.5, '#FDBA74', 3)}${form('M-17 -61 L-3 -69 Q0 -70.5 3 -69 L17 -61 Z', '#3D8BF2', 'M3 -69 L17 -61 H8 L-1 -69.8 Z')}<circle cy="-48" r="7.5" fill="#fff" ${INK} stroke-width="1.8"/><path d="M0 -52.5 V-48 L3.2 -46" fill="none" ${INK} stroke-width="1.7"/>
+     ${block(-10, -25, 20, 25, 2, '#A9672F', 2.4)}<path d="M0 -25 V0" ${INK} stroke-width="1.6"/><circle cx="-2.8" cy="-12" r="1.3" fill="#FDE047"/><circle cx="2.8" cy="-12" r="1.3" fill="#FDE047"/>`]
   };
-  const pic = (o, vb = '-36 -74 72 78') => svg(vb, o[1], 'gpic');
+  const pic = (o, vb = '-35 -68 70 71') => svg(vb, o[1], 'gpic');
 
   /* ---------- a child seen from behind (so her right is on our right), feet on (0,0) ---------- */
-  const KIDS = [{ n: 'Lou', il: 'elle', hair: '#6B3E26', shirt: '#8E6BE8', girl: 1 }, { n: 'Tom', il: 'il', hair: '#2A2340', shirt: '#4CB87A', girl: 0 },
-    { n: 'Lina', il: 'elle', hair: '#E3B25A', shirt: '#F0A43A', girl: 1 }, { n: 'Sami', il: 'il', hair: '#8B5A2B', shirt: '#5B8DEF', girl: 0 }];
+  // hair of the girls: 1 two bunches, 2 long hair with a bow
+  const KIDS = [{ n: 'Lou', il: 'elle', hair: '#9A5B32', shirt: '#F472B6', girl: 1 }, { n: 'Tom', il: 'il', hair: '#5A3B2E', shirt: '#22C55E', girl: 0 },
+    { n: 'Lina', il: 'elle', hair: '#F2B84B', shirt: '#A78BFA', girl: 2 }, { n: 'Sami', il: 'il', hair: '#A8703A', shirt: '#3D8BF2', girl: 0 }];
   function kid(k, hold) { // hold: {side: 1 right / -1 left, body: svg drawn at the hand}
-    const skin = '#F2C9A5', arm = s => { const up = hold && hold.side === s;
-      const hx = s * (up ? 30 : 24), hy = up ? -40 : -30;
-      return `<path d="M${s * 14} -56 Q${s * 22} -50 ${hx} ${hy}" fill="none" stroke="${k.shirt}" stroke-width="9" stroke-linecap="round"/><circle cx="${hx}" cy="${hy}" r="5" fill="${skin}" ${S} stroke-width="1.4"/>${up ? at(hx, hy, 1, hold.body) : ''}`; };
-    return `<ellipse cy="2" rx="22" ry="4" fill="#000" opacity=".15"/>
-     <path d="M-7 -2 V-28 M7 -2 V-28" stroke="#3D5A99" stroke-width="10" stroke-linecap="round"/><ellipse cx="-8" cy="-1" rx="7" ry="4" fill="#2A2340"/><ellipse cx="8" cy="-1" rx="7" ry="4" fill="#2A2340"/>
-     ${arm(-1)}${arm(1)}<path d="M-17 -26 Q-19 -60 0 -62 Q19 -60 17 -26 Z" fill="${k.shirt}" ${S} stroke-width="2"/>
-     <path d="M-11 -56 H11 Q13 -56 13 -50 V-34 Q13 -30 9 -30 H-9 Q-13 -30 -13 -34 V-50 Q-13 -56 -11 -56 Z" fill="#D6455D" ${S} stroke-width="2"/><path d="M-9 -44 H9" stroke="#2A2340" stroke-width="1.4"/>
-     <rect x="-4" y="-66" width="8" height="6" fill="${skin}"/><circle cx="-15" cy="-77" r="4" fill="${skin}" ${S} stroke-width="1.4"/><circle cx="15" cy="-77" r="4" fill="${skin}" ${S} stroke-width="1.4"/>
-     <circle cy="-79" r="16" fill="${k.hair}" ${S} stroke-width="2"/>${k.girl ? `<path d="M-4 -68 Q0 -50 4 -68" fill="${k.hair}" ${S} stroke-width="1.6"/><circle cy="-67" r="3.5" fill="#F07AA8"/>` : `<path d="M-8 -90 Q0 -96 8 -90" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="3"/>`}`;
+    const skin = '#FBCFA6', H = k.hair, arm = s => { const up = hold && hold.side === s, hx = s * (up ? 31 : 25), hy = up ? -44 : -30;
+      return `${limb(`M${s * 14} -54 Q${s * 23} -50 ${hx} ${hy}`, k.shirt, 8)}${up ? at(hx, hy, 1, hold.body) : ''}${disc(hx, hy, 5, skin, 1.8)}`; };
+    const bunch = s => form(`M${s * 14} -84 Q${s * 30} -90 ${s * 28} -72 Q${s * 27} -60 ${s * 20} -57 Q${s * 21} -68 ${s * 13} -74 Z`, H, s > 0 ? 'M25 -85 Q29 -82 28 -72 Q27 -60 20 -57 Q24 -68 25 -85 Z' : 'M-22 -72 Q-21 -64 -20 -57 Q-24 -59 -26 -65 Q-22 -66 -22 -72 Z', 2) + disc(s * 15, -80, 3.6, '#E5484D', 1.6);
+    return `<ellipse cy="1" rx="24" ry="4" fill="#2B1E3F" opacity=".18"/>
+     ${limb('M-7.5 -6 V-26', '#4C6FD1', 9)}${limb('M7.5 -6 V-26', '#4C6FD1', 9)}${form('M-16 0 Q-17 -8 -8 -8 Q-2 -8 -2 0 Z', '#E5484D', 'M-5 -7.5 Q-2 -6 -2 0 H-6 Q-4 -4 -5 -7.5 Z', 2)}${form('M2 0 Q2 -8 8 -8 Q17 -8 16 0 Z', '#E5484D', 'M12.5 -7 Q17 -6 16 0 H11.5 Q13.5 -4 12.5 -7 Z', 2)}
+     ${arm(-1)}${arm(1)}${form('M-17 -25 Q-20 -60 -6 -62 H6 Q20 -60 17 -25 Q0 -21 -17 -25 Z', k.shirt, 'M12 -59 Q20 -55 17 -25 Q8 -22.5 0 -23 Q15 -30 12 -59 Z')}
+     ${art('lw/1f392', 37, 0, -26)}<rect x="-4.5" y="-68" width="9" height="8" fill="${skin}" ${INK} stroke-width="1.8"/>${k.girl === 1 ? bunch(-1) + bunch(1) : disc(-17, -78, 4, skin, 1.8) + disc(17, -78, 4, skin, 1.8)}
+     ${form('M-17 -80 Q-17 -97 0 -97 Q17 -97 17 -80 Q17 -68 9 -65 Q0 -62.5 -9 -65 Q-17 -68 -17 -80 Z', H, 'M11 -93.5 Q17 -89 17 -80 Q17 -68 9 -65 Q3 -63.2 -4 -64 Q12 -68 11 -93.5 Z')}${shine('M-11.5 -84 Q-10 -91 -4 -92.5', 2.4)}
+     ${k.girl === 2 ? form('M-17 -80 Q-17 -97 0 -97 Q17 -97 17 -80 Q17 -66 19 -52 Q10 -46 0 -46 Q-10 -46 -19 -52 Q-17 -66 -17 -80 Z', H, 'M11 -93.5 Q17 -89 17 -80 Q17 -66 19 -52 Q10 -46 0 -46 Q12 -56 11 -93.5 Z') + shine('M-11.5 -82 Q-11 -90 -5 -92.5', 2.4) + `<path d="M-7 -64 Q-8 -56 -10 -51 M1 -62 V-51 M8 -62 Q9 -56 11 -52" fill="none" stroke="${dark(H)}" stroke-width="1.8" stroke-linecap="round"/>` + form('M0 -78 L-9 -83.5 V-72.5 Z M0 -78 L9 -83.5 V-72.5 Z', '#E5484D', 'M9 -83.5 V-72.5 L4 -75.5 Z', 1.8) + disc(0, -78, 2.8, '#E5484D', 1.6) : k.girl ? `<path d="M0 -95 V-65" stroke="${dark(H)}" stroke-width="1.8" stroke-linecap="round"/>` : `<path d="M-8 -67 l2.5 -4 M0 -66 V-71 M7.5 -67 l-2.5 -4" stroke="${dark(H)}" stroke-width="1.8" stroke-linecap="round"/>`}`;
   }
+  const cloud = (x, y, z) => at(x, y, z, '<path d="M-20 8 Q-28 8 -28 1 Q-27 -6 -18 -5 Q-15 -15 -4 -14 Q6 -14 9 -6 Q22 -9 24 1 Q24 8 17 8 Z" fill="#fff"/>');
+  const tuft = (x, y) => `<path d="M${x} ${y} l-3 -5 M${x + 3} ${y} V${y - 7} M${x + 6} ${y} l3 -5" stroke="${dark('#A7E08A')}" stroke-width="1.8" stroke-linecap="round"/>`;
   // a walk toward the house or the school, one thing on each side of her
   function sideScene(k, L, R, F, U) { // U: on the roof, so neither on her left nor on her right
-    const body = `<rect width="300" height="200" fill="#EAF6FF"/><rect y="104" width="300" height="96" fill="#CFE8B0"/>
-     <path d="M130 104 L170 104 L215 200 L85 200 Z" fill="#EBD9B4"/>${at(150, 106, 1, FRONT[F][1])}${at(150, 40, .7, OBJ[U][1])}
-     ${at(56, 182, 1.25, OBJ[L][1])}${at(244, 182, 1.25, OBJ[R][1])}${at(150, 190, 1.1, kid(k))}`;
+    const body = `<rect width="300" height="200" fill="#CDEBFF"/>${cloud(48, 34, 1)}${cloud(246, 46, .85)}<rect y="104" width="300" height="96" fill="#A7E08A"/>
+     <path d="M138 104 H162 L206 200 H94 Z" fill="#F6DDAA"/><path d="M138 104 L94 200 M162 104 L206 200" stroke="${dark('#F6DDAA')}" stroke-width="2.2"/>${[[20, 120], [98, 152], [198, 124], [272, 118], [104, 116]].map(p => tuft(...p)).join('')}
+     ${at(150, 41, .68, OBJ[U][1])}${at(150, 108, 1, FRONT[F][1])}${at(54, 184, 1.25, OBJ[L][1])}${at(246, 184, 1.25, OBJ[R][1])}${at(150, 194, .92, kid(k))}`;
     return svg('0 0 300 200', body);
   }
   function sideQ(right) {
     const k = KIDS[rnd(KIDS.length)], U = ['chat', 'ballon'][rnd(2)], [L, R] = shuf(Object.keys(OBJ).filter(x => x !== U)).slice(0, 2), F = rnd(2) ? 'maison' : 'ecole', a = right ? R : L;
-    const labels = { [L]: tn(OBJ[L][0]), [R]: tn(OBJ[R][0]), [U]: tn(OBJ[U][0]), [F]: tn(FRONT[F][0]) }, pics = { [L]: pic(OBJ[L]), [R]: pic(OBJ[R]), [U]: pic(OBJ[U]), [F]: pic(FRONT[F], '-54 -74 108 78') };
+    const labels = { [L]: tn(OBJ[L][0]), [R]: tn(OBJ[R][0]), [U]: tn(OBJ[U][0]), [F]: tn(FRONT[F][0]) }, pics = { [L]: pic(OBJ[L]), [R]: pic(OBJ[R]), [U]: pic(OBJ[U]), [F]: pic(FRONT[F], '-54 -82 108 90') };
     const n = k.n, x = labels[a], f = cap1(labels[F]);
     return { say: right ? (k.girl ? tt('{n} nous tourne le dos. Qu\'est-ce qui est à sa droite ?|elle', { n }) : tt('{n} nous tourne le dos. Qu\'est-ce qui est à sa droite ?|il', { n }))
       : (k.girl ? tt('{n} nous tourne le dos. Qu\'est-ce qui est à sa gauche ?|elle', { n }) : tt('{n} nous tourne le dos. Qu\'est-ce qui est à sa gauche ?|il', { n })), pic: sideScene(k, L, R, F, U),
@@ -75,9 +96,9 @@ window.GEOQ = (() => {
       v: k.n + L + R + F + U };
   }
   function handQ() {
-    const k = KIDS[rnd(KIDS.length)], side = rnd(2) ? 1 : -1, col = ['#E8505B', '#5B8DEF', '#F5C542', '#4CB87A'][rnd(4)];
-    const balloon = `<path d="M0 0 Q${side * 8} -30 ${side * 4} -58" fill="none" ${S} stroke-width="1.4"/><ellipse cx="${side * 4}" cy="-74" rx="13" ry="16" fill="${col}" ${S} stroke-width="2"/><path d="M${side * 4 - 2} -58 L${side * 4} -55 L${side * 4 + 2} -58" fill="${col}" ${S} stroke-width="1.2"/><ellipse cx="${side * 4 - 5}" cy="-80" rx="3" ry="5" fill="#fff" opacity=".5"/>`;
-    const body = `<rect width="300" height="200" fill="#EAF6FF"/><rect y="150" width="300" height="50" fill="#CFE8B0"/>${at(150, 188, 1.55, kid(k, { side, body: balloon }))}`;
+    const k = KIDS[rnd(KIDS.length)], side = rnd(2) ? 1 : -1, col = ['#E5484D', '#3D8BF2', '#FDE047', '#22C55E'][rnd(4)];
+    const balloon = `<path d="M0 0 Q${side * 7} -16 ${side * 4} -34" fill="none" ${INK} stroke-width="1.8"/>${at(side * 4, -53, 1, form('M-3 22 L0 16.5 L3 22 Z', col, '', 1.8) + form('M0 -19 Q15 -19 15 -2 Q14 10 0 18 Q-14 10 -15 -2 Q-15 -19 0 -19 Z', col, 'M8 -16.5 Q15 -13 15 -2 Q14 10 0 18 Q-3 16.5 -5 15 Q13 8 8 -16.5 Z') + shine('M-9 -4 Q-9 -11 -4 -13.5', 2.6))}`;
+    const body = `<rect width="300" height="200" fill="#CDEBFF"/>${cloud(36, 40, .9)}${cloud(264, 58, .9)}<rect y="142" width="300" height="58" fill="#A7E08A"/>${[[30, 166], [84, 184], [214, 162], [262, 186]].map(p => tuft(...p)).join('')}${at(150, 190, 1.5, kid(k, { side, body: balloon }))}`;
     const n = k.n, g = k.girl;
     return { say: g ? tt('{n} nous tourne le dos. Dans quelle main tient-elle le ballon ?', { n }) : tt('{n} nous tourne le dos. Dans quelle main tient-il le ballon ?', { n }), pic: svg('0 0 300 200', body),
       choices: ['g', 'd'], labels: g ? { g: tt('Sa main gauche|elle'), d: tt('Sa main droite|elle') } : { g: tt('Sa main gauche|il'), d: tt('Sa main droite|il') }, a: side > 0 ? 'd' : 'g',
@@ -132,26 +153,33 @@ window.GEOQ = (() => {
     fix: tt('Un plan montre les choses vues d\'en haut, comme si on volait au-dessus de la classe.') });
 
   /* ---------- the plan of the neighbourhood: six places on both sides of a street ---------- */
+  // the striped blind of a shop
+  const awning = c => { const w = 88 / 8, st = [...Array(8)].map((_, i) => { const x = -44 + i * w; return `<path d="M${x + 3 - i * .75} -46 H${x + 3 - i * .75 + w - .75} L${x + w} -34 Q${x + w / 2} -27 ${x} -34 Z" fill="${i % 2 ? '#fff' : c}" ${INK} stroke-width="1.6"/>`; }).join(''); return st + `<path d="M-41 -46 H41" ${INK} stroke-width="2.6"/>`; };
   const PLACE = {
     maison: [/*i18n*/'la maison de Tom', FRONT.maison[1]],
     ecole: [/*i18n*/'l\'école', FRONT.ecole[1]],
-    boulangerie: [/*i18n*/'la boulangerie', `<path d="M-40 0 V-40 H40 V0 Z" fill="#FFE3C2" ${S} stroke-width="2.4"/><path d="M-44 -40 H44 L38 -52 H-38 Z" fill="#F0A43A" ${S} stroke-width="2.2"/><path d="M-24 -26 Q0 -44 24 -26 Q0 -18 -24 -26 Z" fill="#D9A04A" ${S} stroke-width="2"/><path d="M-12 -32 L-8 -24 M0 -34 L2 -25 M12 -32 L10 -24" ${S} stroke-width="1.4"/><path d="M-9 0 V-16 H9 V0" fill="#8B5A2B" ${S} stroke-width="2"/>`],
-    parc: [/*i18n*/'le parc', `${at(-20, 0, .9, OBJ.arbre[1])}${at(20, 0, .75, OBJ.arbre[1])}${at(0, 2, .6, OBJ.fleur[1])}`],
-    piscine: [/*i18n*/'la piscine', `<rect x="-42" y="-34" width="84" height="34" rx="6" fill="#5BC0EB" ${S} stroke-width="2.4"/><path d="M-36 -23 H36 M-36 -12 H36" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/><path d="M30 -34 V-48 M38 -34 V-48 M30 -44 H38 M30 -39 H38" ${S} stroke-width="2"/>`],
-    pharmacie: [/*i18n*/'la pharmacie', `<path d="M-40 0 V-40 H40 V0 Z" fill="#EAF6EA" ${S} stroke-width="2.4"/><path d="M-44 -40 H44 L38 -50 H-38 Z" fill="#4CB87A" ${S} stroke-width="2.2"/><path d="M-6 -36 H6 V-30 H12 V-18 H6 V-12 H-6 V-18 H-12 V-30 H-6 Z" fill="#2FA84F" ${S} stroke-width="1.6"/><path d="M20 0 V-16 H32 V0" fill="#8B5A2B" ${S} stroke-width="2"/>`]
+    boulangerie: [/*i18n*/'la boulangerie', `${block(-40, -46, 80, 46, 1.5, '#FFD3B0', 4)}${block(-34, -26, 38, 17, 1.5, '#FFFFFF', 0, 1.8)}<rect x="-31.5" y="-23.5" width="33" height="12" fill="#7DD3FC"/>${[-29, -19, -9].map(x => form(`M${x} -11.5 Q${x} -18 ${x + 4.5} -18 Q${x + 9} -18 ${x + 9} -11.5 Z`, '#D9944A', '', 1.4)).join('')}${door(21, 20, 27, '#A9672F')}${awning('#F472B6')}
+     ${block(-19, -72, 38, 25, 4, '#FFF4DC', 2.8)}${art('lw/1f35e', 23, 0, -48)}`],
+    parc: [/*i18n*/'le parc', `${art('lw/1f333', 68, -18)}${at(20, -9, .66, OBJ.banc[1])}${art('lw/1f338', 25, 38, 3)}${art('lw/1f338', 20, 8, 3)}`],
+    piscine: [/*i18n*/'la piscine', `${block(-46, -40, 92, 40, 9, '#FFF4DC', 3.4)}<rect x="-39" y="-33.5" width="77" height="25.5" rx="5" fill="#38BDF8" ${INK} stroke-width="2"/><path d="M-32 -26 q3.5 -3.5 7 0 t7 0 M-30 -14 q3.5 -3.5 7 0 t7 0 M4 -13 q3.5 -3.5 7 0 t7 0 M-8 -21 q3.5 -3.5 7 0 t7 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>${disc(20, -20.5, 8.5, '#E5484D', 1.8)}<path d="M20 -29 V-12 M11.5 -20.5 H28.5" stroke="#fff" stroke-width="4"/><circle cx="20" cy="-20.5" r="8.5" fill="none" ${INK} stroke-width="1.8"/><circle cx="20" cy="-20.5" r="3.4" fill="#38BDF8" ${INK} stroke-width="1.6"/>
+     ${limb('M-31 -26 V-47 Q-31 -52 -26.5 -52', '#C6CEDC', 2)}${limb('M-19 -26 V-47 Q-19 -52 -14.5 -52', '#C6CEDC', 2)}${limb('M-31 -38 H-19', '#C6CEDC', 2)}`],
+    pharmacie: [/*i18n*/'la pharmacie', `${block(-40, -46, 80, 46, 1.5, '#D5F5E3', 4)}${block(-34, -26, 38, 17, 1.5, '#FFFFFF', 0, 1.8)}<rect x="-31.5" y="-23.5" width="33" height="12" fill="#7DD3FC"/>${block(-28, -18.5, 6, 7, 1, '#E5484D', 0, 1.4)}${block(-18, -20.5, 6, 9, 1, '#FDE047', 0, 1.4)}${block(-8, -17.5, 6, 6, 1, '#A78BFA', 0, 1.4)}${door(21, 20, 27, '#3D8BF2')}${awning('#22C55E')}
+     ${disc(0, -60, 13, '#FFFFFF', 2.2)}${form('M-3 -69 H3 V-63 H9 V-57 H3 V-51 H-3 V-57 H-9 V-63 H-3 Z', '#22C55E', 'M1 -51 H3 V-57 H9 V-59 H1 Z', 1.8)}`]
   };
   const SLOT = [[55, 0], [150, 0], [245, 0], [55, 1], [150, 1], [245, 1]]; // [x, row]: row 0 above the street, 1 below
   function town(ids, path) { // ids: place in each slot; path: [from slot, to slot]
-    let body = `<rect width="300" height="210" fill="#DDEFC7"/><rect y="92" width="300" height="28" fill="#C9C3B6"/><path d="M0 106 H300" stroke="#fff" stroke-width="2.4" stroke-dasharray="12 9"/>`;
-    SLOT.forEach(([x, r], j) => { body += `<rect x="${x - 44}" y="${r ? 128 : 12}" width="88" height="72" rx="10" fill="#EEF7E4" stroke="#B9D99F" stroke-width="2"/>`;
-      body += at(x, r ? 190 : 80, .82, PLACE[ids[j]][1]); body += `<path d="M${x - 5} ${r ? 120 : 80} V${r ? 128 : 92}" stroke="#C9C3B6" stroke-width="7"/>`; });
-    if (path) { const [f, t] = path.map(j => SLOT[j]), y0 = f[1] ? 124 : 88, y1 = t[1] ? 124 : 88;
-      const d = `M${f[0] - 5} ${y0} V${f[1] ? 112 : 100} H${t[0] - 5} V${y1}`, dir = t[1] ? 1 : -1;
-      body += `<circle cx="${f[0] - 5}" cy="${y0}" r="5" fill="#D6455D" ${S} stroke-width="1.4"/><path d="${d}" fill="none" stroke="#D6455D" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round"/>
-       <path d="M${t[0] - 13} ${y1 - dir * 4} L${t[0] - 5} ${y1 + dir * 8} L${t[0] + 3} ${y1 - dir * 4} Z" fill="#D6455D" ${S} stroke-width="1.4"/>`; }
+    const road = '#A9A3C4';
+    let body = `<rect width="300" height="210" fill="#C9EFB2"/>`;
+    SLOT.forEach(([x, r]) => { body += `<rect x="${x - 45}" y="${r ? 129 : 6}" width="90" height="75" rx="10" fill="#A7E08A"/><path d="M${x} ${r ? 118 : 78} V${r ? 134 : 94}" stroke="#F6DDAA" stroke-width="12"/>`; });
+    body += `<rect y="91" width="300" height="29" fill="${road}"/><path d="M0 91 H300 M0 120 H300" ${INK} stroke-width="2.2"/><path d="M4 105.5 H300" stroke="#fff" stroke-width="2.6" stroke-dasharray="12 9"/>`;
+    SLOT.forEach(([x, r], j) => { body += at(x, r ? 199 : 80, .8, PLACE[ids[j]][1]); });
+    if (path) { const [f, t] = path.map(j => SLOT[j]), y0 = f[1] ? 127 : 85, y1 = t[1] ? 122 : 89;
+      const d = `M${f[0]} ${y0} V${f[1] ? 113 : 98} H${t[0]} V${y1}`, dir = t[1] ? 1 : -1;
+      body += `<path d="${d}" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#E5484D" stroke-width="4.2" stroke-dasharray="6 7" stroke-linecap="round" stroke-linejoin="round"/>${disc(f[0], y0, 5.5, '#E5484D', 1.8)}
+       <path d="M${t[0] - 9} ${y1 - dir * 3} L${t[0]} ${y1 + dir * 9} L${t[0] + 9} ${y1 - dir * 3} Z" fill="#E5484D" ${INK} stroke-width="1.8"/>`; }
     return svg('0 0 300 210', body);
   }
-  const placePic = id => svg('-50 -74 100 78', PLACE[id][1], 'gpic');
+  const placePic = id => svg('-54 -80 108 86', PLACE[id][1], 'gpic');
   const placeQ = (ids, a, say, fix, pathTo, avoid) => { const others = shuf(ids.filter(x => x !== a && !avoid.includes(x))).slice(0, 3), ch = [a, ...others];
     return { say, pic: town(ids, pathTo), a, choices: shuf(ch.slice()), labels: Object.fromEntries(ch.map(x => [x, tn(PLACE[x][0])])), pics: Object.fromEntries(ch.map(x => [x, placePic(x)])), fix, v: ids.join('') + (pathTo || '') }; };
   function walkQ() {
@@ -166,10 +194,13 @@ window.GEOQ = (() => {
   }
 
   /* ---------- the Earth ---------- */
-  const GLOBE = svg('0 0 200 200', `<rect width="200" height="200" fill="#F4ECD8"/><path d="M70 184 H130 L120 172 H80 Z" fill="#8B5A2B" ${S} stroke-width="2.4"/><path d="M100 172 V160" ${S} stroke-width="5"/>
-    <path d="M38 40 A80 80 0 0 0 100 160" fill="none" stroke="#B7894A" stroke-width="6"/><circle cx="100" cy="92" r="64" fill="#5BC0EB" ${S} stroke-width="2.6"/>
-    <path d="M62 62 Q78 48 96 58 Q104 72 92 82 Q96 98 84 112 Q70 104 72 88 Q58 80 62 62 Z M112 50 Q134 46 148 66 Q140 74 128 70 Q120 82 126 94 Q114 100 108 86 Q104 66 112 50 Z M110 116 Q130 108 142 122 Q134 140 116 138 Q106 128 110 116 Z" fill="#4CB87A" ${S} stroke-width="2"/>
-    <ellipse cx="76" cy="66" rx="14" ry="8" fill="#fff" opacity=".35" transform="rotate(-30 76 66)"/>`);
+  // the lands seen from above the Atlantic (world-atlas land-110m, orthographic projection, simplified)
+  const LANDS = 'M88 147L85 146L88 147L91 147ZM99 148L102 148L105 148L108 147L112 147L115 146L110 147L106 148L102 148ZM159 103L158 106L157 110L155 113L156 110L157 107L158 104ZM114 40L116 43L119 45L116 47L115 44L113 42ZM156 60L153 59L155 62L157 63L158 66L159 70L159 73L158 76L156 74L155 71L153 68L151 65L149 63L150 66L152 68L154 72L155 75L157 77L160 79L160 83L160 86L159 90L158 93L157 96L157 99L157 103L156 107L154 109L152 112L151 115L149 118L148 120L145 123L143 125L140 127L138 124L138 121L138 117L138 114L139 111L140 108L140 105L140 102L138 99L138 96L138 93L135 92L132 90L129 92L125 92L122 94L118 92L116 90L114 87L112 85L112 81L112 78L111 75L113 72L114 69L117 66L117 63L119 60L122 61L125 59L128 58L131 57L132 61L136 62L139 63L141 60L144 61L147 60L146 57L144 54L141 56L139 53L140 50L143 50L141 47L139 45L139 48L136 47L137 50L139 53L138 56L136 54L134 52L130 50L133 53L134 56L132 54L129 53L126 52L123 54L123 57L120 59L117 59L115 56L115 53L119 53L118 50L120 47L121 44L120 41L123 43L126 42L126 39L123 37L121 34L122 38L124 40L120 39L117 39L117 36L116 32L119 31L123 32L122 29L118 28L122 29L125 30L122 28L119 27L116 26L112 25L109 25L113 26L118 27L122 28L126 30L130 32L133 34L137 36L140 39L144 42L147 45L149 48L152 52L154 56L156 59ZM85 26L81 27L79 29L78 32L81 30L79 33L82 32L80 33L76 34L72 36L70 38L71 41L69 44L72 42L74 40L76 38L79 36L79 40L81 42L82 45L79 46L76 46L72 48L76 47L75 50L72 52L69 52L67 53L64 56L62 58L59 60L57 63L56 66L56 63L54 61L50 61L48 63L46 67L46 70L49 70L49 73L50 76L50 79L50 82L53 84L56 83L59 83L58 86L59 83L62 85L66 85L68 88L70 91L73 91L76 93L77 97L80 99L84 101L87 102L90 104L93 106L92 109L90 111L89 115L88 118L86 121L83 122L81 123L80 127L78 130L75 130L76 132L73 134L74 137L76 140L72 139L70 137L68 135L66 132L65 129L63 125L62 121L61 117L60 114L58 112L55 110L53 105L52 102L50 99L51 95L52 92L53 89L53 86L50 85L48 82L48 79L46 76L44 74L43 71L43 67L44 64L45 61L46 58L47 55L46 58L45 61L44 64L45 61L46 58L47 54L49 52L51 48L53 46L55 43L58 41L60 39L63 37L66 35L69 33L72 31L76 29L80 27L84 26ZM85 30L86 33L84 35L81 37L83 34L82 31L85 30ZM95 27L92 28L89 29L92 27L95 27ZM100 27L102 30L102 33L99 35L96 36L93 38L90 39L89 36L91 34L92 31L94 28L97 28Z';
+  const GLOBE = svg('0 0 200 200', `<rect width="200" height="200" fill="#EDE9FE"/><clipPath id="gq-ball"><circle cx="100" cy="86" r="62"/></clipPath><clipPath id="gq-shade"><path d="M144 42 A62 62 0 0 1 56 130 A70 70 0 0 0 144 42 Z"/></clipPath>
+    ${limb('M100 166 V178', '#D9944A', 8)}${form('M62 188 Q62 177 76 177 H124 Q138 177 138 188 Z', '#D9944A', 'M118 177 H124 Q138 177 138 188 H66 V185 H124 Q124 179 118 177 Z', 2.8)}${shine('M72 183 Q73 181 78 181', 2.4)}
+    ${limb('M50 32 A73 73 0 1 0 154 134', '#D9944A', 6)}${limb('M50 32 L57 39 M143 129 L152 137', '#D9944A', 4)}
+    <circle cx="100" cy="86" r="62" fill="#38BDF8"/><g clip-path="url(#gq-ball)"><path d="${LANDS}" fill="#22C55E" stroke="#22C55E" stroke-width="2" stroke-linejoin="round"/><g clip-path="url(#gq-shade)"><rect width="200" height="200" fill="${dark('#38BDF8')}"/><path d="${LANDS}" fill="${dark('#22C55E')}" stroke="${dark('#22C55E')}" stroke-width="2" stroke-linejoin="round"/></g></g>
+    <circle cx="100" cy="86" r="62" fill="none" ${INK} stroke-width="3"/>${shine('M50 74 Q54 52 72 42', 4)}<circle cx="49" cy="84" r="2.2" fill="#fff"/>`);
   const WORLD = { view: 'world', mode: 'cont' };
   const OCEANS = ['atl', 'pac', 'ind'];
   const OCN = { atl: /*i18n*/'l\'océan Atlantique', pac: /*i18n*/'l\'océan Pacifique', ind: /*i18n*/'l\'océan Indien' };
