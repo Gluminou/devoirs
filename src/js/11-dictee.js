@@ -54,7 +54,7 @@ function dicteeNumbers(lang,lvl,N,ex){const [lo,hi]=nRange(lvl,lang);
 
 // One number to write: 🔊, what she writes, the keyboard (or the pencil). Used by Orthographe (runChoice) and the free
 // dictation of the parents. o: head (html above), last (is it the last one), done(typed, right), next().
-function numAsk(n,lang,o){const han=isHan(lang),pen=dPen();let typed='',locked=false,unwire=null;window.__dicteeN=n;
+function numAsk(n,lang,o){const han=isHan(lang),pen=dPen();let typed='',locked=false,lockAt=0,unwire=null;window.__dicteeN=n;
  const words=()=>NumWords.say(n,lang),show=()=>{$('typed').textContent=typed};
  const kb=pen?null:letterBoard(lang,c=>{if(locked||typed.length>=40)return;if(c===' '&&(!typed||typed.endsWith(' ')))return;typed+=c;show()},()=>{if(locked)return;typed=typed.slice(0,-1);show()},()=>check());
  view().innerHTML=`${o.head}
@@ -65,9 +65,9 @@ function numAsk(n,lang,o){const han=isHan(lang),pen=dPen();let typed='',locked=f
  unwire=kb?kb.wire(view()):null;$('hear').onclick=()=>speak(String(n),lang,.7);
  if(pen){const f=$('pen');f.addEventListener('input',()=>{typed=f.value});f.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}});$('penok').onclick=check;$('penclear').onclick=()=>{if(locked)return;f.value='';typed='';f.focus()}}
  voxPre([String(n)],lang);setTimeout(()=>{if($('hear')&&window.__dicteeN===n)speak(String(n),lang,.7)},250);
- function check(){if(locked){if(!fixWaiting())o.next();return}if(pen)typed=$('pen').value;if(!typed.trim())return;let right;
+ function check(){if(locked){if(!fixWaiting()&&tapLate(lockAt))o.next();return}if(pen)typed=$('pen').value;if(!typed.trim())return;let right;
   try{right=NumWords.accepts(n,lang,typed)}catch(e){$('fb').innerHTML=`<div class="heard">${tt("Petit souci, l'app se recharge.")}</div>`;setTimeout(()=>location.reload(),1200);return}
-  locked=true;const box=$('ans')||$('pen');box.classList.add(right?'ok':'no');if(pen)$('pen').readOnly=true;
+  locked=true;lockAt=performance.now();const box=$('ans')||$('pen');box.classList.add(right?'ok':'no');if(pen)$('pen').readOnly=true;
   const w=han?`<span class="han">${words()}</span> <span class="pyn">${NumWords.pinyin(n)}</span>`:esc(words());
   $('fb').innerHTML=right?`<div class="say ok">${tt('Bravo !')}</div>${han?`<div class="heard">${NumWords.pinyin(n)}</div>`:''}`
    :`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div><div class="yours">${tt('Tu as écrit :')} <s class="${han?'han':''}">${esc(typed)}</s></div>

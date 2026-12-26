@@ -6,7 +6,7 @@
 //
 //   node tools/ecran.mjs [options] [écran ...]
 //
-//   écran            une adresse de l'app : '#', '#maths', '#maths/test', '#garde-robe', '#parents'... (défaut : '#')
+//   écran            une adresse de l'app : '#', '#maths', '#maths/test', '#garde-robe', '#espace'... (défaut : '#')
 //   --profil F       un profil : data.json de devoirs-data ({data:{...}}) ou un objet {clé: valeur} ; sans profil,
 //                    un profil vide (le premier lancement est alors fermé, sauf avec --ftue)
 //   --contenu F      content.json (défaut : le contenu du profil, sinon ../devoirs-data/content.json)

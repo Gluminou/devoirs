@@ -20,7 +20,7 @@ import { execFileSync } from 'node:child_process';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ECRANS = ['#', '#maths', '#maths/exercice', '#maths/test', '#orthographe', '#orthographe/exercice', '#orthographe/test', '#geo', '#geo/exercice', '#science',
-  '#lecture', '#perso', '#garderobe', '#album', '#familiers', '#themes', '#bestiaire', '#parents', '#suivi', '#matieres', '#voix'];
+  '#lecture', '#perso', '#garderobe', '#album', '#familiers', '#themes', '#bestiaire', '#espace', '#espace/matieres', '#espace/reglages', '#suivi/maths', '#suivi/lecture', '#matieres', '#voix'];
 const SEUIL = 0.001; // part des pixels qui changent au-delà de laquelle un écran est signalé (0,1 %)
 const fail = m => { console.error('regressions: ' + m); process.exit(1); };
 

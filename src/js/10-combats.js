@@ -18,9 +18,11 @@ function softAhead(){const f=store.get('devoirs.ftue',null);if(!f||!f.place)retu
 function softCut(qs){const s=softN();if(!s||qs.length<=s)return qs;battle.soft=1;track('combat_doux',{n:store.get(TKEY,[]).length+1});return softPick(qs,s)}
 // JEU-80: in those first fights the same kind of question comes 2 or 3 times in a row, so a new rule is not met at every
 // question: the kinds with the most questions first, 3 at most each, then whatever is left, still kind by kind.
-function softPick(qs,s){const ty=q=>String(q&&(q.type==='lect'?q.id:q.th||q.type||q.kind||q.id)||'') /* Lecture: type is 'lect' for all, id = the exercise */,G=new Map();
+// CON-144: against the first three monsters of Lecture, what she hears comes before what she reads
+const heardFirst=(id,L)=>L<3?({ecoute:0,sons:1}[id]??2):0;
+function softPick(qs,s){const rk=g=>g[0].type==='lect'&&battle?heardFirst(g[0].id,battle.L):0;const ty=q=>String(q&&(q.type==='lect'?q.id:q.th||q.type||q.kind||q.id)||'') /* Lecture: type is 'lect' for all, id = the exercise */,G=new Map();
  qs.forEach(q=>{const k=ty(q);if(!G.has(k))G.set(k,[]);G.get(k).push(q)});
- const gs=[...G.values()].sort((a,b)=>Math.min(b.length,3)-Math.min(a.length,3)),out=[];
+ const gs=[...G.values()].sort((a,b)=>rk(a)-rk(b)||Math.min(b.length,3)-Math.min(a.length,3)),out=[];
  for(const g of gs){if(out.length>=s)break;if(g.length>1)out.push(...g.slice(0,Math.min(3,s-out.length)))}
  for(const g of gs)for(const q of g)if(out.length<s&&!out.includes(q))out.push(q);return out}
 function battleFit(n){if(battle&&battle.soft){const h=Math.max(1,Math.min(battle.hits,SOFT_HITS,n));battle.hits=h;battle.max=battle.hp=h*battle.dmg;hpPaint();return}
@@ -29,7 +31,8 @@ function battleFit(n){if(battle&&battle.soft){const h=Math.max(1,Math.min(battle
 // one per right answer still needed, lit one by one. The same row before (Test page), during, on resume and after a loss.
 function hpBoxes(hits,done){if(!(hits>0&&hits<=30))return '';done=Math.max(0,Math.min(hits,done|0));
  return `<span class="hpbx" role="img" aria-label="${esc(tt('{d} bonnes réponses sur {h}',{d:done,h:hits}))}">${Array.from({length:hits},(_,k)=>`<i${k<done?' class="on"':''}></i>`).join('')}</span>`}
-const hpDone=b=>b&&b.dmg?Math.round((b.max-b.hp)/b.dmg):0;
+// JEU-112: a saved run has no dmg, only its life and its number of boxes; without the second rule a resumed fight said 0
+const hpDone=b=>!b?0:b.dmg?Math.round((b.max-b.hp)/b.dmg):b.max>0?Math.round((b.hits||0)*(b.max-b.hp)/b.max):0;
 function hpPaint(){const t=$('hptxt');if(t&&battle)t.innerHTML=hpBoxes(battle.hits,hpDone(battle))}
 let battle=null;
 // The arena sits above the questions for the whole test (outside #view, which each question redraws).
@@ -77,6 +80,7 @@ function testIntro(cat,lang,L,start,extra,resume){arenaStop();battle=null;if(pla
  if(classDone(cat,lang))return classEnd(cat,lang); // JEU-60: no monster after the last one of her class
  const run=resume?runGet(cat,lang):null;if(run)return runIntro(cat,lang,L,run,resume,extra);
  const cd=cdOf(cat,lang);if(cd)return cdScreen(cat,lang,L,cd);
+ if(cat==='lecture'&&readFirst(lang))return trialScreen(trialSay(cat,lang),()=>{arenaStart(cat,L,lang);track('test_debut',{c:cat,l:lang,n:L});start()}); // PAR-72
  const boss=bossClass(cat,lang,L); // 4.105 (JEU-04): the last monster of a class is its grand boss, same Test, bigger entrance
  view().innerHTML=`<div class="intro${boss?' bossin':''}">${boss?`<p class="bossban">👑 ${tt('Le grand boss du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="duel"><div class="mascot m-wave">${avatarSVG('')}</div><span class="vs">VS</span><div class="monster idle${boss?' boss':''}" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
   <h2>${tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat,lang))})}</h2>${boss?`<p class="heard">📜 ${tt('Bats-le pour gagner ton diplôme du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="hp introhp"><span>${hpBoxes(softAhead()?Math.min(hitsToWin(L),SOFT_HITS):hitsToWin(L),0)}</span></div>${nextGift(cat,lang)}${L>=levelsOf(cat,lang)?`<p class="heard">🏆 ${tt('Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.')}</p>`:capped(cat,lang)?`<p class="heard">🔁 ${tt('Révision du {classe} : ce monstre pose les questions que tu as déjà apprises, et il débloque toujours une récompense.',{classe:CLASS_NAME(gradeNow())})}</p>`:''}${extra||''}
@@ -255,13 +259,21 @@ function prizePic(cat,r){const j=r.j;if(r.kind==='item')return wearPicture({c:ca
 function endParty(){const old=$('endconf');if(old)old.remove();const c=document.createElement('div');c.id='endconf';c.className='endconf';c.setAttribute('aria-hidden','true');
  c.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${(Math.random()*100).toFixed(1)}%;--d:${(2.2+Math.random()*1.6).toFixed(2)}s;--w:${(Math.random()*.8).toFixed(2)}s;--r:${Math.round(Math.random()*900-450)}deg;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316','#A78BFA'][i%6]}"></i>`).join('');
  document.body.appendChild(c);setTimeout(()=>c.remove(),4500);window.addEventListener('hashchange',()=>c.remove(),{once:true})}
+// CON-147 (ChatGPT's 3rd test): the first fight of a subject can start a child too high. As long as she has won nothing
+// since that start, each lost Test starts her lower, by a third of the way to the beginning of her class (3 levels at
+// least): an easier monster at once, no nap. No present is taken back (winsAt counts from place.L, lowered with the
+// level) and the monster she already had stays in her bestiary (place.b). dn = how many times it went down.
+function stepDown(cat,lang){const k=placeKey(cat,lang),p=store.get(k,null),L=level(cat,lang);if(!p||p.L!==L)return false;
+ let R=CLASS_RANGES[cat];if(R&&!Array.isArray(R))R=R[lang]||R[Object.keys(R)[0]];const r=(R||[]).find(x=>x[0]===gradeNow());if(!r||L<=r[1])return false;
+ const to=Math.max(r[1],L-Math.max(3,Math.ceil((L-r[1])/3)));
+ store.set(k,Object.assign({},p,{L:to,dn:(p.dn||0)+1},p.dn?{}:{b:[...(p.b||[]),[L-1,L]]}));store.set(lvlKey(cat,lang),to);track('depart_baisse',{c:cat,l:lang||'',n:to});return true}
 // Called when a Test ends: next level if the monster fell, a line in the results either way.
 function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return trialEnd(ok,n,extra);const b=battle;battle=null;arenaStop();if(b&&b.lang)lang=b.lang;const win=b&&b.dead,cat=b?b.cat:'maths',L=b?b.L:0,pauses=b&&b.run?b.run.p||0:0;
  // PAR-14: her very first fight of the first launch (a Lecture Test: no trial there). Lost, she stays in the first launch
  // and Gribouille cheers her on; won, he sends her to wear her present, as after a trial fight.
  const first=ftuePicking();if(win||!first)ftueFirstFightDone();
  if(b)runClear(cat,lang); // the Test is over: the next one is a new one
- const before=wins(cat),bonWas=lgBonusLevel();if(win)store.set(lvlKey(cat,lang),L+1);const cd=!win&&b?cdStart(b):null;const after=wins(cat);if(after>before)earlyMini(cat,after);let rw=after>before?rewardOf(cat,after):null;
+ const before=wins(cat),bonWas=lgBonusLevel();if(win)store.set(lvlKey(cat,lang),L+1);const easy=!win&&!!b&&stepDown(cat,lang),cd=!win&&b&&!easy?cdStart(b):null;const after=wins(cat);if(after>before)earlyMini(cat,after);let rw=after>before?rewardOf(cat,after):null;
  // CON-73: the bonus of all the languages; alone it is the present of this victory, else it opens right after the first one
  const bon=win?lgBonusWin(cat,bonWas):0,only=bon&&!rw&&after<=before;let rwCat=cat,rwV=after;if(only){rwCat='dictee';rwV=bon;rw=rewardOf(rwCat,rwV)}if(bon)seenBefore('dictee',bon,!rewardOf('dictee',bon));
  const allWon=win&&after>before&&!rw&&!first; // CON-03: a victory after the last unlock of the subject
@@ -285,9 +297,10 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
    <h2 class="lotitle">${tt("Il s'est enfui !")}</h2>
    ${dmg?`<div class="lohp"><div class="hp"><i style="--to:${Math.round(100*b.hp/b.max)}%"></i><span>${hpBoxes(b.hits,hpDone(b))}</span></div><p>${tt('Tu as allumé {d} cases sur {h} !',{d:hpDone(b),h:b.hits})}</p></div>`:''}
    <p class="goodjob">${ok?pl(ok,tt('{ok} bonne réponse : bien joué !',{ok}),tt('{ok} bonnes réponses : bien joué !',{ok})):tt('Tu as essayé, et ça compte !')}</p>
-   <div class="loguide">${guideHTML(cd?(cd.ex.length>1?tt('Il va faire la sieste. Pour le réveiller, réussis ces exercices, puis tu pourras le combattre :'):tt('Il va faire la sieste. Pour le réveiller, réussis cet exercice, puis tu pourras le combattre :')):tt("Il reviendra au prochain test : tu vas l'avoir !"),'cheer')}</div>${cd?cdList(cat,cd):''}
+   <div class="loguide">${guideHTML(cd?(cd.ex.length>1?tt('Il va faire la sieste. Pour le réveiller, réussis ces exercices, puis tu pourras le combattre :'):tt('Il va faire la sieste. Pour le réveiller, réussis cet exercice, puis tu pourras le combattre :')):easy?tt("On essaie avec un monstre plus facile. Celui-ci, tu l'auras plus tard !"):tt("Il reviendra au prochain test : tu vas l'avoir !"),'cheer')}</div>${cd?cdList(cat,cd):''}
   <div class="score">${ofN(ok,n)}</div>
-  <div class="row">${cd?'':`<button class="btn main big" id="again">${tt('Réessayer')}</button>`}<button class="btn big" id="done">${tt('Terminer')}</button></div></div>${extra||''}`;
+  ${easy?`<p class="next">${tt('Prochain monstre : niveau {L}, {name}',{L:level(cat,lang),name:esc(monsterName(level(cat,lang),cat,lang))})}</p>`:''}
+  <div class="row">${cd?'':`<button class="btn main big" id="again">${easy?tt('Combattre le suivant'):tt('Réessayer')}</button>`}<button class="btn big" id="done">${tt('Terminer')}</button></div></div>${extra||''}`;
  fitBoxes(view());if($('again'))$('again').onclick=again;
  if(first&&!cd)setTimeout(()=>{guideTip(G_SAY.retry,'#again','cheer');firstTipRoom('#again')},1200); // PAR-34: with a nap there is no « Réessayer » button, Gribouille's box above already explains
  $('done').onclick=()=>go(backTo);view().querySelectorAll('.cdlist [data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));

@@ -206,7 +206,7 @@ const I=(x,cls)=>{if(x==null)return '';const n=EMOI[x]||(ICO[x]?x:null);return n
 // Every screen is written with emoji; once on the page, the ones used as icons become drawings.
 const EMOK=Object.keys(EMOI).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
 const EMOT=new RegExp(EMOK,'u'),EMOG=new RegExp(EMOK,'gu');
-const ICOSEL='.pdig li,.pdig p,.psum,.sub small,.albtab,.ic,.qcat,.again,.btn,h2,.sect,.mcat,.mlang,.prow,.psub,td,th,summary,.pick small,.look small,.lvlmove,.note,.catline';
+const ICOSEL='.sub small,.albtab,.ic,.qcat,.again,.btn,h2,.sect,.mcat,.mlang,td,th,summary,.pick small,.look small,.lvlmove,.note,.catline';
 // ART-15 (Glums: every icon that does not follow the art direction): the filter chips and the small lines of the lists
 // too, and an emoji with no drawn icon becomes the Lecture word drawing of the same emoji when there is one (art/lw)
 const ICOSEL2='.chip,.tx small,.bigpic,.hear';

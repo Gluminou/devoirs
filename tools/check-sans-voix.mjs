@@ -31,7 +31,7 @@ const CONNUS = new Set(`02-sons-et-voix.js:text,lang,rate 02-sons-et-voix.js:tex
 11-dictee.js:String(n)
 12-lecture-ancienne.js:item(+b.dataset.s,+b.dataset.i) 12-lecture-ancienne.js:w.dataset.w 12-lecture-ancienne.js:item(si,j) 12-lecture-ancienne.js:x.t
 13-maths.js:q.say 13-maths.js:t 16-science.js:cap(label(q,x.dataset.say)) 16-science.js:said 16-science.js:q.fix
-19-accueil.js:tt('Bonjour 20-espace-parents.js:"Qu'est-ce 20-espace-parents.js:SAMPLE[sel.dataset.l] 20-espace-parents.js:SAMPLE[b.dataset.test]
+20-espace-parents.js:tt('Bonjour 20-espace-parents.js:"Qu'est-ce 20-espace-parents.js:SAMPLE[sel.dataset.l] 20-espace-parents.js:SAMPLE[b.dataset.test]
 21-premier-lancement.js:text 21-premier-lancement.js:t 21-premier-lancement.js:t1 21-premier-lancement.js:hi 21-premier-lancement.js:g.dataset.say 21-premier-lancement.js:G_SAY.hand
 21-premier-lancement.js:G_SAY.child 21-premier-lancement.js:say 21-premier-lancement.js:t===G_SAY.pick?G_SAY.pick:G_SAY.tour 21-premier-lancement.js:say||text 21-premier-lancement.js:x.dataset.n
 23-diplomes.js:dipSay(grand,k)
@@ -94,6 +94,7 @@ else {
         add('géographie', V, q.say); add('géographie', V, q.fix); (q.choices || []).forEach(x => add('géographie', V, cap(q.labels ? q.labels[x] : gname(x).n))); }
       // maths: every theme at every step, with the seeds of real questions, then whole trial fights and Tests
       for (const e of exList()) (MSTEPS[e.type] || []).forEach(([, m], j) => { for (let i = 0; i < 500; i++) { const q = make({ t: e.type, m, lo: i % 2 && j ? MSTEPS[e.type][j - 1][1] : 0, s: i * 7919317 + j * 131 + 7 }); if (q) add('maths : ' + e.type, V, q.say); } });
+      ['CE1', 'CE2'].forEach(g => CLASSES.includes(g) || CLASSES.push(g)); // closed in the app until v1.0 (PAR-79), still checked here
       for (const g of ['CP', 'CE1', 'CE2']) { store.set('devoirs.grade', g); for (let i = 0; i < 20; i++) trialQs('maths', '', trialProbes('maths', '')).qs.forEach(q => add("maths : combat d'essai", V, q.say)); }
       for (let L = 0; L < levelsOf('maths'); L++) { store.set(lvlKey('maths'), L); for (let i = 0; i < 5; i++) buildTest(L).forEach(q => add('maths : Test', V, q.say)); }
       // reading: instructions in the language of the app, questions and corrections in the language that is read
