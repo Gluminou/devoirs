@@ -87,33 +87,32 @@ function miniClock(sec,done){const bar=$('mclock');let t0=Date.now(),seen=t0,sto
   const left=Math.max(0,sec-(Date.now()-t0)/1000);bar.style.width=(100*left/sec)+'%';if(left<=0){stop=true;return done()}requestAnimationFrame(tick)};
  requestAnimationFrame(tick);return()=>{stop=true}}
 
-/* SON-13 (Glums 22/12: « Attrape les nombres » spoke with the iPad's voice): a rule holds a number that changes (up to
-   1000), and a sentence per number was never recorded. The sentence is said in pieces that are recorded: the words
-   before the number, the number (the clips of the Dictée), the words after it. */
 const miniTpl=(tpl,n)=>String(tc(tpl)).replace('{n}',n);
-function miniSayParts(tpl,n){const M='\u0001',t=miniTpl(tpl,M),i=t.indexOf(M);if(n==null||i<0)return[t];
- const wordy=x=>x.replace(/[^\p{L}]/gu,'').length>1;return[t.slice(0,i).trim(),String(n),t.slice(i+1).trim()].filter((x,k)=>k===1||wordy(x))}
-function miniSayNum(tpl,n,alive){const P=miniSayParts(tpl,n);let k=0;const step=()=>{if(k>=P.length||!alive())return;speak(P[k++],UI_VOICE,.9).then(ok=>{if(ok!==false)step()})};step()}
-// every sentence the mini-games say that does not depend on what she plays: recorded by tools/voix.mjs, checked by
-// tools/check-sans-voix.mjs
-function miniSayAll(){const T=[/*i18n*/'Attrape tous les {n} !',/*i18n*/'Attrape les nombres plus grands que {n} !',/*i18n*/'Attrape les nombres plus petits que {n} !'];
- return[...T.flatMap(t=>miniSayParts(t,0).filter(x=>x!=='0')),tt('Attrape les nombres pairs !'),...[5,10].map(n=>tt('Attrape les nombres de la table de {n} !',{n})),
-  tt('Trouve les paires : un mot et son image !'),tt('Trouve les nombres cachés : glisse ton doigt sur chaque mot !'),tt('Vivant ou pas vivant ? Range chaque dessin !'),tt('Touche le bon drapeau, le plus vite possible !'),cataRule(),...(UIL==='zh'?[]:cataWords()[cataLang()].flatMap((_,i)=>cataList(i).map(w=>w.say)))]}
+// SON-25: the rules are said by Gribouille, drawn beside them. A rule holds a number: each sentence is recorded whole,
+// so the numbers of « plus grands que » and « plus petits que » come from this list (before, SON-13: pieces of the
+// narrator's voice put end to end).
+const MINI_NUMS=[3,4,5,6,7,8,10,12,14,15,20,25,30,35,40,50,60,70,300,400,500,600,700];
+// every rule of the mini-games, with its number (voix.mjs records them, check-sans-voix.mjs checks them)
+function miniSayAll(){return[...Array.from({length:18},(_,i)=>miniTpl(/*i18n*/'Attrape tous les {n} !',i+2)),...MINI_NUMS.flatMap(n=>[miniTpl(/*i18n*/'Attrape les nombres plus grands que {n} !',n),miniTpl(/*i18n*/'Attrape les nombres plus petits que {n} !',n)]),
+ tt('Attrape les nombres pairs !'),...[5,10].map(n=>tt('Attrape les nombres de la table de {n} !',{n})),
+ tt('Trouve les paires : un mot et son image !'),tt('Trouve les nombres cachés : glisse ton doigt sur chaque mot !'),tt('Vivant ou pas vivant ? Range chaque dessin !'),tt('Touche le bon drapeau, le plus vite possible !'),cataRule()]}
+// the words of the catapult, said by the narrator like every word she works on
+function miniWordSay(){return UIL==='zh'?[]:cataWords()[cataLang()].flatMap((_,i)=>cataList(i).map(w=>w.say))}
 
 /* Attrape les nombres: a rule at her maths level (the numbers she knows), bubbles rise from the bottom, she pops those
    that follow it. A right one: +1 and a pop; a wrong one wobbles and fades, nothing taken away. */
 function miniRule(){const L=level('maths'),top=L<4?10:L<8?20:L<14?50:L<20?100:1000,R=[];
  const n=rnd(2,Math.min(top,20)-1);
  R.push({tpl:/*i18n*/'Attrape tous les {n} !',n,ok:x=>x===n,make:()=>Math.random()<.4?n:rnd(0,Math.min(top,20))});
- const m=rnd(Math.round(top/4),Math.round(top*3/4));
+ const m=pick(MINI_NUMS.filter(x=>x>=Math.round(top/4)&&x<=Math.round(top*3/4)));
  R.push({tpl:/*i18n*/'Attrape les nombres plus grands que {n} !',n:m,ok:x=>x>m,make:()=>rnd(0,top)});
  R.push({tpl:/*i18n*/'Attrape les nombres plus petits que {n} !',n:m,ok:x=>x<m,make:()=>rnd(0,top)});
- if(L>=6){const d=pick([2,5,10]);R.push({tpl:d===2?/*i18n*/'Attrape les nombres pairs !':/*i18n*/'Attrape les nombres de la table de {n} !',n:d===2?null:d,whole:true,ok:x=>x%d===0,make:()=>Math.random()<.45?d*rnd(0,Math.floor(Math.min(top,d*10)/d)):rnd(0,Math.min(top,d*10))})}
+ if(L>=6){const d=pick([2,5,10]);R.push({tpl:d===2?/*i18n*/'Attrape les nombres pairs !':/*i18n*/'Attrape les nombres de la table de {n} !',n:d===2?null:d,ok:x=>x%d===0,make:()=>Math.random()<.45?d*rnd(0,Math.floor(Math.min(top,d*10)/d)):rnd(0,Math.min(top,d*10))})}
  R.forEach(r=>r.say=miniTpl(r.tpl,r.n));
  return pick(R)}
 function miniCatch(cat){const rule=miniRule(),lv=miniLv('attrape'),sp=1-lv*.045;let score=0,miss=0,live=true;
  view().innerHTML=`<div class="minigame catch">${miniGuide(rule.say)}${miniLevels('attrape')}<div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div><div class="catchbox" id="cbox"></div></div>`;
- const box=$('cbox');if(rule.whole)speak(rule.say,UI_VOICE,.9);else miniSayNum(rule.tpl,rule.n,()=>live&&box.isConnected);
+ const box=$('cbox');gSpeak(rule.say);
  const spawn=()=>{if(!live||!box.isConnected)return;const v=rule.make(),b=document.createElement('button');b.className='bub';b.textContent=v;b.style.left=rnd(4,80)+'%';
   b.style.setProperty('--d',((5.5+Math.random()*2.5)*sp).toFixed(2)+'s');b.style.setProperty('--h',['#60A5FA','#F472B6','#34D399','#F5C542','#A78BFA','#F97316'][rnd(0,5)]);
   b.onclick=()=>{if(b.dataset.done)return;b.dataset.done=1;if(rule.ok(v)){score++;sfx('pop');b.classList.add('popd');$('mpts').textContent=score}else{miss++;if(lv>=6&&score>0){score--;$('mpts').textContent=score}sfx('tick');b.classList.add('nope')}setTimeout(()=>b.remove(),400)};
@@ -140,7 +139,7 @@ function miniMemory(cat){const lv=miniLv('memory'),NP=Math.max(4,lv+3),W=[...min
  const say=tt('Trouve les paires : un mot et son image !');
  view().innerHTML=`<div class="minigame memory">${miniGuide(say)}${miniLevels('memory')}<div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div>
   <div class="memgrid" style="${miniMemGrid(NP*2)}">${cards.map((c,k)=>`<button class="memc" data-k="${k}" aria-label="${tt('Carte {n}',{n:k+1})}"><span class="mback"><i class="mbi">${MINI_IMG('1f4d6')}</i></span><span class="mface${c.t==='w'?' mw':''}"${c.t==='w'?` lang="${c.x.lang.slice(0,2)}" style="--n:${Math.max(4,[...c.x.w].length)}"`:''}>${c.t==='w'?esc(c.x.w):miniLw(c.x.e)}</span></button>`).join('')}</div></div>`;
- speak(say,UI_VOICE,.9);
+ gSpeak(say);
  const finish=()=>{live=false;off();const pts=found*10+Math.max(0,(found===six.length?30:0)-Math.max(0,turns-six.length)*2);
   setTimeout(()=>miniEnd(MINI.lecture.id,pts,()=>miniMemory(cat),pl(found,tt('{n} paire trouvée',{n:found}),tt('{n} paires trouvées',{n:found}))+` · ${tt('{n} points',{n:pts})}`,found===six.length),found===six.length?700:0)};
  view().querySelectorAll('.memc').forEach(b=>b.onclick=()=>{if(!live||b.classList.contains('up')||open.length>=2)return;const c=cards[+b.dataset.k];b.classList.add('up');sfx('tick');
@@ -208,7 +207,7 @@ function miniMotsMeles(cat){const {lang,words}=miniWordList(),P=MINI_LV.motsmele
  view().innerHTML=`<div class="minigame motsm">${miniGuide(say)}${miniLevels('motsmeles')}<div class="mclockw"><i id="mclock"></i></div>
   <div class="mmclues">${placed.map((x,i)=>`<span class="mmclue" data-i="${i}">${x.n}</span>`).join('')}</div>
   <div class="mmgrid" id="mmg" style="--s:${S}">${G.map((row,r)=>row.map((v,c)=>`<span class="mmc" data-r="${r}" data-c="${c}">${esc(v)}</span>`).join('')).join('')}</div></div>`;
- speak(say,UI_VOICE,.9);const grid=$('mmg');let a=null,cur=[];
+ gSpeak(say);const grid=$('mmg');let a=null,cur=[];
  const cellAt=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.classList.contains('mmc')?[+el.dataset.r,+el.dataset.c]:null};
  const line=(p,q)=>{if(p[0]===q[0]){const s=Math.sign(q[1]-p[1]);return Array.from({length:Math.abs(q[1]-p[1])+1},(_,j)=>[p[0],p[1]+s*j])}
   if(p[1]===q[1]){const s=Math.sign(q[0]-p[0]);return Array.from({length:Math.abs(q[0]-p[0])+1},(_,j)=>[p[0]+s*j,p[1]])}return [p]};
@@ -232,7 +231,7 @@ function miniVivant(cat){const say=tt('Vivant ou pas vivant ? Range chaque dessi
  const deck=shuffle([...MINI_VIV[0].map(e=>[e,1]),...MINI_VIV[1].map(e=>[e,0])]);
  view().innerHTML=`<div class="minigame vivant">${miniGuide(say)}${miniLevels('vivant')}<div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div>
   <div class="vivcard" id="vcard"></div><div class="vivbtns"><button class="btn big viv1" data-v="1">🌳 ${tt('Vivant')}</button><button class="btn big viv0" data-v="0">🪨 ${tt('Pas vivant')}</button></div></div>`;
- speak(say,UI_VOICE,.9);
+ gSpeak(say);
  const next=()=>{if(!live)return;cur=deck[n++%deck.length];const c=$('vcard');c.className='vivcard';c.innerHTML=miniLw(cur[0]);
   clearTimeout(away);if(P.auto){const me=cur;away=setTimeout(()=>{if(live&&cur===me){cur=null;sfx('tick');next()}},P.auto)}};
  view().querySelectorAll('.vivbtns button').forEach(b=>b.onclick=()=>{if(!live||!cur)return;const ok=+b.dataset.v===cur[1],c=$('vcard');
@@ -250,7 +249,7 @@ function miniDrapeaux(cat){if(!window.GEO){view().innerHTML=`<p class="note">${t
  const pool=miniFlagPool(),P=MINI_LV.drapeaux(miniLv('drapeaux')),say=tt('Touche le bon drapeau, le plus vite possible !');let score=0,live=true,cur=null,last=null;
  view().innerHTML=`<div class="minigame drap">${miniGuide(say)}${miniLevels('drapeaux')}<div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div>
   <p class="drapname" id="dname"></p><div class="flags drapf" id="dflags"></div></div>`;
- speak(say,UI_VOICE,.9);
+ gSpeak(say);
  const next=()=>{if(!live)return;let id;do{id=pick(pool)}while(id===last&&pool.length>1);last=id;const N=gname(id);cur=id;
   $('dname').textContent=cap(N.n);const three=shuffle([id,...shuffle((pool.length>=P.k?pool:MINI_FLAGS).filter(x=>x!==id)).slice(0,P.k-1)]);
   $('dflags').innerHTML=three.map(x=>`<button class="gf" data-f="${x}"><img src="flags/${x}.svg" alt=""></button>`).join('');

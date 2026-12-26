@@ -3286,6 +3286,7 @@ window.PINYIN={
 "这个大洲叫什么":"zhè ge dà zhōu jiào shén me",
 "这个字怎么读":"zhè ge zì zěn me dú",
 "这个密钥不能写入作业仓库":"zhè ge mì yào bù néng xiě rù zuò yè cāng kù",
+"这个怪兽在睡午觉":"zhè ge guài shòu zài shuì wǔ jiào",
 "这个怪兽很厉害":"zhè ge guài shòu hěn lì hài",
 "这个怪兽睡着了":"zhè ge guài shòu shuì zháo le",
 "这个怪兽问的是你已经学过的题目":"zhè ge guài shòu wèn de shì nǐ yǐ jīng xué guò de tí mù",
