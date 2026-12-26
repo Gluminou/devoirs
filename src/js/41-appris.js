@@ -2,8 +2,9 @@
    against it: « Avec Pluchon, tu as appris », then « Additions ». It gives the collection a meaning. What a monster taught =
    what its level brings new (its Test asks more of it): the maths exercises that open there, the Lecture sound of the
    level, the geography theme (and its new places), the themes that start there, else one question of that level with
-   its answer. SON-32 (Glums 26/12, « c'est beaucoup trop »): nobody speaks here. Gribouille said the same sentence at
-   every touch; the monster itself is shown instead, with the picture of what was learned. */
+   its answer. SON-32 (Glums 26/12, « c'est beaucoup trop »): Gribouille said the same sentence at every touch. The monster
+   itself is shown instead, with the picture of what was learned, and the narrator says that alone (« Lire l'heure »),
+   different for each monster (his choice, 26/12). */
 // → [[icon, text], …], at most two
 function learnedAt(cat,lang,L){try{
  const two=a=>a.filter(x=>x&&x[1]).filter((x,i,l)=>l.findIndex(y=>y[1]===x[1])===i).slice(0,2);
@@ -19,20 +20,34 @@ function learnedAt(cat,lang,L){try{
 }catch(e){}return []}
 // when the level brings no new theme (science, history...: every theme goes on at every level), one thing really asked
 // at that level, with its answer: « Le petit de la vache s'appelle le veau. » Always the same one for the same monster.
-function learnedFact(cat,lang,L){try{if(!QCM_CATS.includes(cat))return '';
- const qs=sQs(cat,lang).filter(q=>q.lvl===L&&Array.isArray(q.ch)&&q.ch[q.a]&&String(q.ch[q.a][0]||'').trim()&&!/[<{]/.test(q.q||''));if(!qs.length)return '';
- const q=qs[(L*7+3)%qs.length],tx=x=>UIL==='fr'?x:tc(x),a=tx(String(q.ch[q.a][0]).trim()),t=tx(String(q.q).trim());
- if(/(…|\.\.\.)$/.test(t))return t.replace(/\s*(…|\.\.\.)$/,'')+' '+a+(UIL==='zh'?'。':'.');
- return t+' '+a.charAt(0).toUpperCase()+a.slice(1)+(/[.!?。！？]$/.test(a)?'':UIL==='zh'?'。':'.')}catch(e){}return ''}
-// the card at the bottom of the screen: the monster, « Avec Pluchon, tu as appris », and what it was; silent (SON-32). The
+// Orthographe asks a lot of « Écoute et complète » : the sentence once filled is shown, or the word alone, never the
+// instruction, and in its own language. A question on the one that does not fit, or on a mute letter, teaches nothing out of its exercise.
+function learnedFact(cat,lang,L){try{if(!QCM_CATS.includes(cat))return '';const own=cat==='orthographe',tx=x=>UIL==='fr'||own?x:tc(x),end=t=>/[.!?。！？]$/.test(t)?t:t+(UIL==='zh'&&!own?'。':'.'),up=t=>t.charAt(0).toUpperCase()+t.slice(1);
+ const ok=sQs(cat,lang).filter(q=>q.lvl===L&&Array.isArray(q.ch)&&q.ch[q.a]&&String(q.ch[q.a][0]||'').trim()&&!/[<{]/.test(q.q||'')),qs=own?ok.filter(q=>!/n'est pas|is not|isn't|lettre muette|silent letter/i.test(q.q)):ok;if(!qs.length)return '';
+ const q=qs[(L*7+3)%qs.length],a=tx(String(q.ch[q.a][0]).trim()),t=tx(String(q.q).trim());
+ if(own){const gap=/…|\.\.\./;if(gap.test(t)){const body=t.replace(/^[^:…]*:\s*/,'').replace(/^«\s*|\s*»\.?$/g,'');return up(end(body.replace(gap,a).trim()))}
+  if(!/\?/.test(t)||/bien écrite?|correct|well written|spelled/i.test(t))return up(end(a))}
+ if(/(…|\.\.\.)$/.test(t))return end(t.replace(/\s*(…|\.\.\.)$/,'')+' '+a);
+ return t+' '+end(up(a))}catch(e){}return ''}
+// what the narrator says: the titles or the fact, with no introduction. Never the device's voice: a text without a clip stays
+// written (Mandarin, the classes after the CP). Lecture is silent: a list of letters (« fl, fr, bl ») is not said well.
+// Orthographe has its titles in its own language.
+const learnedVoice=(cat,lang)=>cat==='orthographe'&&lang?lang:UI_VOICE;
+function learnedSay(cat,lang,L){if(cat==='lecture')return '';const w=learnedAt(cat,lang,L);return w.length?w.map(x=>x[1].replace(/…$/,'')+'.').join(' '):learnedFact(cat,lang,L)}
+// every one of them, for the monsters of the CP: [voice, text] (tools/voix.mjs records them)
+function learnedSayAll(){const out=[];['maths','geo','science','histoire','orthographe'].forEach(cat=>{if(!CATS[cat])return;(cat==='orthographe'?['fr-FR','en-GB']:[undefined]).forEach(lang=>{
+  let R=CLASS_RANGES[cat];if(R&&!Array.isArray(R))R=R[lang];const r=(R||[]).find(x=>x[0]==='CP');if(!r)return;
+  for(let L=r[1];L<=Math.min(r[2],levelsOf(cat,lang)-1);L++){const t=learnedSay(cat,lang,L);if(t)out.push([learnedVoice(cat,lang),t])}})});return out}
+// the card at the bottom of the screen: the monster, « Avec Pluchon, tu as appris », and what it was. The
 // page gets room under its last row, and the touched monster never stays hidden behind the card.
 function learnedNote(cat,lang,L,cell){const old=$('ftip');if(old)old.remove();const name=monsterName(L,cat,lang),what=learnedAt(cat,lang,L),fact=what.length?'':learnedFact(cat,lang,L),l=fact?[['',fact]]:what;
  const tip=document.createElement('div');tip.className='ftip lnote';tip.id='ftip';tip.setAttribute('role','status');
  tip.innerHTML=`<span class="lnmon">${monsterSVG(L,cat,lang)}</span><div class="lntx"><small>${esc(l.length?tt('Avec {name}, tu as appris',{name}):tt('Contre {name}, tu as revu tout ce que tu savais déjà. Bravo !',{name}))}</small>${l.map(([i,t])=>`<b${fact?' class="lnfact"':''}>${i?`<span class="ic">${i}</span>`:''}<span>${esc(t.charAt(0).toUpperCase()+t.slice(1))}</span></b>`).join('')}</div><button class="ftipx" aria-label="${tt('Fermer')}">✕</button>`;
  document.body.appendChild(tip);icoify(tip);
- const room=h=>{view().style.paddingBottom=h?h+'px':''},off=()=>{tip.remove();if(!$('ftip'))room(0);window.removeEventListener('hashchange',off)};
+ const room=h=>{view().style.paddingBottom=h?h+'px':''},off=()=>{if(tip.isConnected)hush();tip.remove();if(!$('ftip'))room(0);window.removeEventListener('hashchange',off)};
  tip.querySelector('.ftipx').onclick=off;window.addEventListener('hashchange',off);
- room(tip.offsetHeight+24);const over=cell.getBoundingClientRect().bottom+12-(innerHeight-tip.offsetHeight-12);if(over>0)window.scrollBy({top:over,behavior:'smooth'})}
+ room(tip.offsetHeight+24);const over=cell.getBoundingClientRect().bottom+12-(innerHeight-tip.offsetHeight-12);if(over>0)window.scrollBy({top:over,behavior:'smooth'});
+ const say=learnedSay(cat,lang,L),v=learnedVoice(cat,lang);hush();if(say&&voxHas(sayable(say),v))speak(say,v,.8)}
 // the bubble of Gribouille, near the bottom of the screen; one at a time, gone with the page (also JEU-93); only on screens without a Gribouille of their own (DA: one per screen)
 function gribNote(text,link,say){const old=$('ftip');if(old)old.remove();const tip=document.createElement('div');tip.className='ftip gnote';tip.id='ftip';
  tip.innerHTML=guideHTML(text,'cheer',say)+(link?`<div class="row gnlink"><button class="btn main" data-go="${esc(link.go)}">${esc(link.label)}</button></div>`:'')+`<button class="ftipx" aria-label="${tt('Fermer')}">✕</button>`;document.body.appendChild(tip);guideWire(tip);if(say)gSpeak(say);
