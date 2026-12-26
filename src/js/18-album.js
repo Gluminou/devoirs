@@ -3,7 +3,7 @@
 // Keys: 's:<cat>:<j>', 'm:<cat>:<L>', 'm:dictee:<lang>:<L>'. The book: devoirs.album, see albumGet below;
 // pages: one per category with its decor, then blank pages. x, y: centre in % of the page; s: width in % of the page; r: degrees.
 const STKS=()=>window.STK||{};
-// (gotTop, not level: a first fight done again, PAR-40, can lower the level, and nothing won is taken back)
+// (gotLevels: the monsters really beaten. One skipped by the first fight is not in her album until she beats it, JEU-139)
 function myStickers(){const l=[];Object.keys(CATS).filter(hasGear).forEach(c=>{if(STKS()[c])gearState(c).stickers.forEach(j=>l.push('s:'+c+':'+j))});
  // 4.122 (Glums, backlog JEU-39): a monster only once in the list. The Lecture monsters are the same in every language
  // (same drawing, same name): one beaten in two languages is listed once, under the first language it was beaten in.
@@ -12,8 +12,8 @@ function myStickers(){const l=[];Object.keys(CATS).filter(hasGear).forEach(c=>{i
  Object.keys(CATS).filter(isShown).forEach(c=>{if(langCat(c)){const seen=new Set();
   // CON-73: Orthographe keeps the keys it had: its own monsters in French, those of the dictation in the other languages
   // (and the ones she had beaten in the French dictation)
-  if(c==='orthographe'){for(let L=0;L<gotTop('dictee','fr-FR');L++)l.push(`m:dictee:fr-FR:${L}`);for(let L=0;L<Math.max(gotTop(c),gotTop(c,'fr-FR'));L++)l.push(`m:${c}:${L}`);['en-GB','zh-CN'].forEach(g=>{for(let L=0;L<gotTop(c,g);L++)l.push(`m:dictee:${g}:${L}`)});return}
-  catLangs(c).forEach(g=>{for(let L=0;L<gotTop(c,g);L++){const id=L;if(seen.has(id))continue;seen.add(id);l.push(`m:${c}:${g}:${L}`)}})}else for(let L=0;L<gotTop(c);L++)l.push(`m:${c}:${L}`)});return l}
+  if(c==='orthographe'){gotLevels('dictee','fr-FR').forEach(L=>l.push(`m:dictee:fr-FR:${L}`));[...new Set([...gotLevels(c),...gotLevels(c,'fr-FR')])].sort((a,b)=>a-b).forEach(L=>l.push(`m:${c}:${L}`));['en-GB','zh-CN'].forEach(g=>gotLevels(c,g).forEach(L=>l.push(`m:dictee:${g}:${L}`)));return}
+  catLangs(c).forEach(g=>gotLevels(c,g).forEach(L=>{if(seen.has(L))return;seen.add(L);l.push(`m:${c}:${g}:${L}`)}))}else gotLevels(c).forEach(L=>l.push(`m:${c}:${L}`))});return l}
 function stickerArt(k){const p=String(k).split(':');
  if(p[0]==='s'){const e=(STKS()[p[1]]||[])[+p[2]],nl=newLook()&&NL.sticker&&NL.sticker(p[1],+p[2]);return nl?`<svg viewBox="0 0 64 64" aria-hidden="true">${nl}</svg>`:e?`<svg viewBox="0 0 64 64" aria-hidden="true">${e[1]}</svg>`:''}
  if(p[0]==='m')return p.length>3?monsterSVG(+p[3],p[1],p[2]):monsterSVG(+p[2],p[1]);return ''}

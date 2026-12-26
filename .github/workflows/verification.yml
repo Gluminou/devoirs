@@ -140,6 +140,16 @@ jobs:
       - name: L'orthographe s'ouvre avec la lecture
         run: node tools/check-orthographe.mjs
 
+      # JEU-148 et JEU-139 (Glums, 26 décembre 2026) : le monstre n° N donne la ligne N de l'Excel, d'où que parte l'enfant,
+      # et seuls les monstres vraiment battus comptent.
+      - name: Chaque monstre donne le cadeau de sa ligne
+        run: node tools/check-cadeaux.mjs
+
+      # JEU-141 (Glums, 26 décembre 2026) : les six premiers combats posent 3 questions nouvelles, les suivants 4 et
+      # 2 ratées au plus ; tout le reste a déjà été battu.
+      - name: Le bon mélange de questions dans les combats
+        run: node tools/check-melange.mjs
+
       # JEU-154 (Glums, 26 décembre 2026) : le gros boss de la classe révise toute l'année, sans rien de nouveau, et réagit.
       - name: Les gros boss de fin de classe
         run: node tools/check-boss.mjs

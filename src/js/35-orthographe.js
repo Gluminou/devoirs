@@ -25,10 +25,10 @@ function orthLang(th){const m=/^nombres-(fr|en|zh)$/.exec(String(th||''));if(m)r
 // ---- presents: the bonus of all the languages ----
 function lgBonusOn(){return isShown('orthographe')&&catLangs('orthographe').length>1}
 function lgBonusN(){return Math.max(0,Math.floor(+store.get('devoirs.bonus',0)||0))}
-// how many monsters she can beat in a language, up to the end of her class there (those before her placement do not count)
-function lgCap(l){const o='orthographe';return Math.min(classTop(o,l)+1,orthLevels(l))-(level(o,l)-winsAt(o,l))}
+// how many monsters she can beat in a language, up to the end of her class there (the ones she skipped do not count)
+function lgCap(l){const o='orthographe',G=gotLevels(o,l),t=Math.min(classTop(o,l)+1,orthLevels(l));let n=G.length;for(let L=level(o,l);L<t;L++)if(!G.includes(L))n++;return n}
 // the n-th monster beaten in every chosen language; a language without an n-th monster in her class does not hold it back
-function lgAll(n){return catLangs('orthographe').every(l=>winsAt('orthographe',l)>=n||lgCap(l)<n)}
+function lgAll(n){return catLangs('orthographe').every(l=>gotN('orthographe',l)>=n||lgCap(l)<n)}
 function lgTop(){return Math.max(0,...catLangs('orthographe').map(lgCap))}
 // how many of them she has: a victory that makes one more gives the bonus
 function lgBonusLevel(){if(!lgBonusOn())return 0;let t=0;for(let n=1,top=lgTop();n<=top;n++)if(lgAll(n))t++;return t}
@@ -44,7 +44,7 @@ function gearWhen(c,n){return c==='dictee'?tt('bonus {n}',{n}):tt('monstre {n}',
 function gearGo(c){return c==='dictee'?'#orthographe/test':'#'+c+'/test'}
 // « Prochain bonus », with what is left: the languages done (✓) and the ones still to fight at that level
 function lgBonusLine(){if(!lgBonusOn()||lgBonusN()>=ladderOf('dictee').length)return '';const top=lgTop();let at=1;while(at<=top&&lgAll(at))at++;if(at>top)return '';
- return `<p class="bonusline"><span class="bic">🏅</span> <span>${pl(at,tt('Cadeau bonus : {n} monstre par langue',{n:at}),tt('Cadeau bonus : {n} monstres par langue',{n:at}))}</span> ${catLangs('orthographe').map(l=>{const w=winsAt('orthographe',l),ok=w>=at||lgCap(l)<at;
+ return `<p class="bonusline"><span class="bic">🏅</span> <span>${pl(at,tt('Cadeau bonus : {n} monstre par langue',{n:at}),tt('Cadeau bonus : {n} monstres par langue',{n:at}))}</span> ${catLangs('orthographe').map(l=>{const w=gotN('orthographe',l),ok=w>=at||lgCap(l)<at;
   return `<span class="bfl${ok?' ok':''}">${LANGS[l].flag} ${ok?'✓':w+' / '+at}</span>`}).join(' ')}</p>`}
 // how many monsters she has beaten in a subject, every language together (not the count of its presents)
 // JEU-75: the monsters really met and beaten (a child placed further does not count the skipped ones)
@@ -61,8 +61,12 @@ function numSpec(n,l){return{n,l,s:0}}
 function makeNum(sp){const n=sp.n,l=sp.l;if(!KEYS[l]||!Number.isFinite(n))return null;
  const th=numTheme(l),w=NumWords.say(n,l);return{type:th,kind:th,form:'num',id:'n'+n,n,lg:l,spec:{n,l},k:'n:'+l+':'+n,say:tt('Écrire {n} en lettres',{n}),a:w,cat:tt('Les nombres en lettres'),icon:'🔢',statKey:nKey(l),missKey:NMISS,missId:l+':'+n,missItem:{lang:l,n},catId:'orthographe'}}
 // a Test at level L: about 3 numbers in 15, the rest on the themes (Mandarin: numbers only for now)
-function buildOrthTest(L,lang,mon=L){const words=sQs('orthographe',lang).some(q=>q.lvl<=L),qs=words?buildSciTest(L,'orthographe',lang,TEST_N-3,mon):[];
- dicteeNumbers(lang,numStep(L,lang),TEST_N-qs.length).forEach(n=>qs.push(makeNum(numSpec(n,lang))));return shuffle(qs)}
+function buildOrthTest(L,lang,mon=L){const words=sQs('orthographe',lang).some(q=>q.lvl<=L),mix=testMix(),n=words?3:TEST_N,step=numStep(L,lang);
+ // JEU-141: numbers and words share the same new and missed questions. Numbers are new only when this monster opens their step
+ const nw=newLv('orthographe',mon,lang),grown=nw.length&&step>numStep(Math.min(...nw)-1,lang),due=missDue(NMISS,x=>x.lang===lang,99).length;
+ const nMiss=words?Math.min(1,mix.miss,due):mix.miss,nNew=!grown?0:words?1:mix.fresh;
+ const nums=dicteeNumbers(lang,step,n,false,{miss:nMiss,fresh:nw.length&&!grown?n:nNew});
+ return shuffle((words?buildSciTest(L,'orthographe',lang,TEST_N-nums.length,mon,{miss:mix.miss-nMiss,fresh:mix.fresh-nNew}):[]).concat(nums.map(n=>makeNum(numSpec(n,lang)))))}
 // one question of the placement fight, at level L
 function orthProbe(L,lang,k){const p=k%3===2?[]:sQs('orthographe',lang).filter(x=>+x.lvl===L&&!sciExOnly(x));if(p.length)return makeSci(sspec(pick(p).id),'orthographe');
  const j=numStep(L,lang),[a,b]=nRange(j,lang);return makeNum(numSpec(rnd(j?nLad(lang)[j-1][1]+1:a,b),lang))}
@@ -71,7 +75,7 @@ function orthographe(b,c){const cat='orthographe',ls=catLangs(cat);
  if(b==='test'){if(c&&ls.includes(c))return orthTest(c);if(ls.length<2)return orthTest(ls[0]);
   header(QCM[cat].title(),'#'+cat);
   view().innerHTML=`<p class="sect">${tt('Choisis ta langue de combat')}</p><div class="list">${ls.map(l=>{const n=level(cat,l);
-   return `<button class="item ex fight" data-go="#${cat}/test/${l}"><span class="mini">${monsterSVG(n,cat,l)}</span><span class="tx"><b>${langRow(cat,l)}</b><small>${classDone(cat,l)?'🎓 '+tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):tt('Niveau {L} : {name}',{L:n,name:esc(monsterName(n,cat,l))})}${runGet(cat,l)?' · ⚔️ '+tt('combat à finir'):cdOf(cat,l)?' · 😴 '+tt('fait la sieste'):''}</small></span></button>`}).join('')}</div>${lgBonusLine()}`;
+   return `<button class="item ex fight" data-go="#${cat}/test/${l}"><span class="mini">${monsterSVG(n,cat,l)}</span><span class="tx"><b>${langRow(cat,l)}</b><small>${classDone(cat,l)?'🎓 '+tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):tt('Niveau {L} : {name}',{L:n+1,name:esc(monsterName(n,cat,l))})}${runGet(cat,l)?' · ⚔️ '+tt('combat à finir'):cdOf(cat,l)?' · 😴 '+tt('fait la sieste'):''}</small></span></button>`}).join('')}</div>${lgBonusLine()}`;
   return view().querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go))}
  if(b==='exercice'){if(c&&sThemes(cat).some(t=>t.id===c)){if(exOpen(cat,c))return orthExercise(c);c=orthLang(c)}return orthMenu(c&&ls.includes(c)?c:'')}
  catHome(cat)}
@@ -97,7 +101,7 @@ function orthExercise(id){const cat='orthographe',lang=orthLang(id),T=sThemes(ca
 // A device without any progress (a new browser before its first sync) waits: marking it fused there would send
 // devoirs.fusion and an empty bonus to the other devices before her real progress is moved (seen 22/12, release thread).
 function orthMigrate(){if(orthFused()||!hasProgress())return false;
- const sum=wins('dictee'),had=ladderOf('dictee').slice(0,sum),ui=UIL==='en'?'en-GB':'fr-FR',o='orthographe',P=(c,l)=>store.get(placeKey(c,l),null);
+ const sum=winsBefore('dictee'),had=ladderOf('dictee').slice(0,sum),ui=UIL==='en'?'en-GB':'fr-FR',o='orthographe',P=(c,l)=>store.get(placeKey(c,l),null);
  const oL=level(o),oP=P(o),all=['fr-FR','en-GB','zh-CN'];
  all.forEach(l=>{const dL=l==='fr-FR'?0:level('dictee',l),own=l===ui&&(oL>0||oP),fromO=own&&oL>=dL,L=Math.max(level(o,l),fromO?oL:dL),p=fromO?oP:l==='fr-FR'?null:P('dictee',l);
   if(L>0)store.set(lvlKey(o,l),L);if(p&&!P(o,l))store.set(placeKey(o,l),p);

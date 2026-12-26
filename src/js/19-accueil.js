@@ -1,10 +1,12 @@
 /* ---------- home ---------- */
 // What her victories unlocked, oldest first, for the kinds given ('S' stickers, 'ARC' clothes): each category's
-// victory v brought ladderOf(cat)[v-1]; its time is that of the matching won Test in devoirs.tests (id = 't' + time in base 36).
+// monster v brought ladderOf(cat)[v-1]; its time is that of its won Test in devoirs.tests (id = 't' + time in base 36). Where
+// the monsters of several languages add up (sumCat), the last victories are the last won Tests.
 // Victories older than the log count as oldest. The home boxes show the last three (Glums: "les derniers unlock").
 function lastUnlocks(cats,kinds){const T=store.get(TKEY,[]),out=[];
- cats.filter(hasGear).forEach(c=>{const w=wins(c),ts=T.filter(x=>(x.a===c||c==='dictee'&&x.bo)&&x.win).map(x=>parseInt(String(x.id).slice(1),36)||0);
-  ladderOf(c).slice(0,w).forEach((e,i)=>{if(!kinds.includes(e[0]))return;const k=ts.length-(w-(i+1));out.push({c,e,t:k>=1?ts[k-1]:0,v:i+1})})});
+ cats.filter(hasGear).forEach(c=>{const W=rowsWon(c),L=ladderOf(c),won=T.filter(x=>(x.a===c||c==='dictee'&&x.bo)&&x.win),at=x=>x?parseInt(String(x.id).slice(1),36)||0:0;
+  W.forEach((v,i)=>{const e=L[v-1];if(!e||!kinds.includes(e[0]))return;out.push({c,e,t:at(sumCat(c)?won[won.length-W.length+i]:won.find(x=>x.lvl===v-1)),v})});
+  plusOf(c).forEach(e=>{if(kinds.includes(e[0]))out.push({c,e,t:0,v:0})})});
  return out.sort((a,b)=>a.t-b.t||a.v-b.v)}
 // Every home box keeps its title on one line and its text on one line, all boxes with the same sizes (Glums):
 // start big and go down a pixel at a time until nothing is cut.

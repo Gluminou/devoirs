@@ -1,20 +1,20 @@
 /* The ladder of rewards changed on 2026-12-19 (one reward per victory, 7 kinds). The accessories she had already
    won stay hers: noted once in devoirs.keep.<category> (synced), and the ladder skips them when they come up. */
-(function(){try{if(store.get('devoirs.ladder',0)>=2)return;Object.keys(CATS).forEach(c=>{const w=wins(c);if(w>0)store.set('devoirs.keep.'+c,Math.min(6,w))});store.set('devoirs.ladder',2);
+(function(){try{if(store.get('devoirs.ladder',0)>=2)return;Object.keys(CATS).forEach(c=>{const w=winsBefore(c);if(w>0)store.set('devoirs.keep.'+c,Math.min(6,w))});store.set('devoirs.ladder',2);
  companionCat=undefined;route()}catch(e){}})();
 // 4.0.3: the victories whose unlock was skipped in 4.0.0 to 4.0.2 (an accessory she already had) are shown again, with what
 // her ladder gives now. devoirs.seen.<cat> = the last victory whose unlock she has seen.
-(function(){try{if(store.get('devoirs.ladder',0)>=3)return;Object.keys(CATS).forEach(c=>{const w=wins(c),k=keepOf(c);let seen=w;
+(function(){try{if(store.get('devoirs.ladder',0)>=3)return;Object.keys(CATS).forEach(c=>{const w=winsBefore(c),k=keepOf(c);let seen=w;
   for(let v=k+1;v<=w;v++){const e=LADDER29[v-1];if(e&&e[0]==='A'&&+e.slice(1)<k){seen=v-1;break}}
   if(w>0)store.set('devoirs.seen.'+c,seen)});store.set('devoirs.ladder',3)}catch(e){}})();
 // 4.1.0: stickers come into the ladder; what she won with the ladder of 4.0 stays hers (devoirs.got.<cat>).
-(function(){try{if(store.get('devoirs.ladder',0)>=4)return;Object.keys(CATS).forEach(c=>{const w=wins(c);if(w>0)store.set('devoirs.got.'+c,ladder29Of(c).slice(0,w))});
+(function(){try{if(store.get('devoirs.ladder',0)>=4)return;Object.keys(CATS).forEach(c=>{const w=winsBefore(c);if(w>0)store.set('devoirs.got.'+c,ladder29Of(c).slice(0,w))});
  store.set('devoirs.ladder',4);companionCat=undefined;route()}catch(e){}})();
 // 4.2 (Glums, 2026-12-19): what she has won is exactly the table again, LADDER's first victories in each category.
 // What the table gives that she did not have yet is shown to her (devoirs.show); what it does not give comes back
 // when she reaches it in the table.
 (function(){try{if(store.get('devoirs.ladder',0)>=5)return;const show=store.get('devoirs.show',null)||[];
- Object.keys(CATS).forEach(c=>{const w=wins(c),k=keepOf(c),had=new Set([...ladderOf(c).slice(0,w),...Array.from({length:k},(_,i)=>'A'+i)]);
+ Object.keys(CATS).forEach(c=>{const w=winsBefore(c),k=keepOf(c),had=new Set([...ladderOf(c).slice(0,w),...Array.from({length:k},(_,i)=>'A'+i)]);
   store.set('devoirs.got.'+c,[]);store.set('devoirs.keep.'+c,0);
   LADDER.slice(0,w).forEach((e,i)=>{if(!had.has(e))show.push([c,i+1])})});
  store.set('devoirs.show',show);store.set('devoirs.ladder',5);companionCat=undefined;route()}catch(e){}})();
@@ -32,14 +32,14 @@
 // won is taken back: in each category, what the old order had given her is pinned (devoirs.got.<cat>), and the rest
 // of her ladder follows the new order, so what she missed comes at her next victories and she is back on the table.
 (function(){try{if(store.get('devoirs.ladder',0)>=7)return;const OLD=['A0','A1','C0','S0','A2','F0','S1','R0','A3','D0','S2','C1','A4','T0'];
- Object.keys(CATS).forEach(c=>{const w=wins(c),got=(store.get('devoirs.got.'+c,null)||[]);if(w<=0||w>=OLD.length||got.length||keepOf(c))return;
+ Object.keys(CATS).forEach(c=>{const w=winsBefore(c),got=(store.get('devoirs.got.'+c,null)||[]);if(w<=0||w>=OLD.length||got.length||keepOf(c))return;
   const had=OLD.slice(0,w);if(had.join()!==LADDER.slice(0,w).join())store.set('devoirs.got.'+c,had)});
  store.set('devoirs.ladder',7);companionCat=undefined;route()}catch(e){}})();
 // 4.99 (Glums, backlog JEU-03): the first theme moves from the 7th victory to the 3rd. Nothing she won is taken back and
 // nothing she has moves: where the new order would give her first victories differently, what the old order gave her is
 // pinned in devoirs.got.<cat>, and the theme comes at her next victory there.
 (function(){try{if(store.get('devoirs.ladder',0)>=8)return;const OLD=['A0','A1','C0','S0','F0','A2','T0','S1','D0',...LADDER.slice(9)];
- Object.keys(CATS).forEach(c=>{const w=wins(c);if(w<=0)return;const had=ladderOf(c,OLD).slice(0,w);
+ Object.keys(CATS).forEach(c=>{const w=winsBefore(c);if(w<=0)return;const had=ladderOf(c,OLD).slice(0,w);
   if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
  store.set('devoirs.ladder',8);companionCat=undefined;route()}catch(e){}})();
 // 4.107 (Glums' card, backlog JEU-10): in a subject with a mini-game, the 12th victory gives the game instead of a
@@ -47,21 +47,21 @@
 // game comes at her next victory in that subject.
 (function(){try{if(store.get('devoirs.ladder',0)>=9)return;
  // MINI_CATS of 4.107, written out: the list grows, and an old migration must not see the new games (JEU-59)
- ['maths','lecture'].forEach(c=>{const w=wins(c);if(w<=0)return;const had=ladderOf(c,LADDER).slice(0,w);
+ ['maths','lecture'].forEach(c=>{const w=winsBefore(c);if(w<=0)return;const had=ladderOf(c,LADDER).slice(0,w);
   if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
  store.set('devoirs.ladder',9);companionCat=undefined;route()}catch(e){}})();
 // 4.121 (backlog JEU-27, JEU-31): Dictée, Science and Geography get their mini-game at the 12th victory, in place of a
 // sticker, like maths and Lecture in 4.107. Where she already has 12 victories or more, what she won is pinned (the
 // sticker stays hers) and the game comes at her next victory there.
 (function(){try{if(store.get('devoirs.ladder',0)>=10)return;
- ['dictee','science','geo'].forEach(c=>{const w=wins(c);if(w<=0)return;const had=ladderOf(c,LADDER).slice(0,w);
+ ['dictee','science','geo'].forEach(c=>{const w=winsBefore(c);if(w<=0)return;const had=ladderOf(c,LADDER).slice(0,w);
   if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
  store.set('devoirs.ladder',10);companionCat=undefined;route()}catch(e){}})();
 // 4.122 (Glums' card, backlog JEU-32): the levels of the games take the place of gold objects O0, O2, O4, O6 (victories
 // 24, 33, 40, 45). Where she already has 24 victories or more in a subject with a game, what she won is pinned.
 (function(){try{if(store.get('devoirs.ladder',0)>=11)return;
  // MINI_CATS of 4.122, written out (JEU-59)
- ['maths','lecture','dictee','science','geo'].forEach(c=>{const w=wins(c);if(w<24)return;const had=ladderOf(c,LADDER_M10).slice(0,w);
+ ['maths','lecture','dictee','science','geo'].forEach(c=>{const w=winsBefore(c);if(w<24)return;const had=ladderOf(c,LADDER_M10).slice(0,w);
   if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
  store.set('devoirs.ladder',11);companionCat=undefined;route()}catch(e){}})();
 // 4.130 (backlog CON-71, Glums 22/12 07:38: « on fait un reset complet de Histoire pour Chloé »): the CP questions of
@@ -85,21 +85,21 @@
 // effects of the levels she has already passed are given to her at once (devoirs.fxbonus.<cat>), « Nouveau ! » on the
 // « Combattre ! » screen.
 (function(){try{if(store.get('devoirs.ladder',0)>=13)return;
- Object.keys(CATS).forEach(c=>{const w=wins(c);if(w<=0)return;const had=ladderOf(c,ladderBaseOr(c)).slice(0,w),now=ladderOf(c).slice(0,w);
+ Object.keys(CATS).forEach(c=>{const w=winsBefore(c);if(w<=0)return;const had=ladderOf(c,ladderBaseOr(c)).slice(0,w),now=ladderOf(c).slice(0,w);
   if(had.join()===now.join())return;store.set('devoirs.got.'+c,had);const bon=now.filter(e=>e[0]==='E'&&!had.includes(e));if(bon.length)store.set('devoirs.fxbonus.'+c,bon)});
  store.set('devoirs.ladder',13);companionCat=undefined;route()}catch(e){}})();
 // Migration 14 (backlog JEU-59, Glums 22/12): Orthographe has its game, « La catapulte à peinture », at the 12th, 24th, 33rd,
 // 40th and 45th victories, in place of S2, E0, E2, E4 and E6. Nothing she has won is taken back: where she has passed one
 // of those victories, what she won is pinned (devoirs.got.<cat>), and the game comes at her next victory.
 (function(){try{if(store.get('devoirs.ladder',0)>=14)return;
- ['orthographe'].forEach(c=>{const w=wins(c);if(w<=0)return;const had=ladderOf(c,LADDER_E).slice(0,w);
+ ['orthographe'].forEach(c=>{const w=winsBefore(c);if(w<=0)return;const had=ladderOf(c,LADDER_E).slice(0,w);
   if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
  store.set('devoirs.ladder',14);companionCat=undefined;route()}catch(e){}})();
 // Migration 15 (backlog JEU-60, Glums 22/12): the game comes at the 8th victory (sticker S1 goes to the 12th). Nothing
 // she has won is taken back: where her victories already passed the 8th, what she won is pinned (devoirs.got.<cat>), and the game comes at
 // her next victory. The list of subjects is written out, so that a subject added later does not change this migration.
 (function(){try{if(store.get('devoirs.ladder',0)>=15)return;
- ['maths','lecture','dictee','science','geo','histoire','orthographe','grammaire'].forEach(c=>{if(!CATS[c])return;const w=wins(c);if(w<=0)return;
+ ['maths','lecture','dictee','science','geo','histoire','orthographe','grammaire'].forEach(c=>{if(!CATS[c])return;const w=winsBefore(c);if(w<=0)return;
   const had=ladderOf(c,ladderBase60Or(c)).slice(0,w);if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
  store.set('devoirs.ladder',15);companionCat=undefined;route()}catch(e){}})();
 // Migration 16, 4.139 (JEU-63, Glums' own table of 23/12): the new order of the presents (ladder63), the same for every subject.
@@ -109,7 +109,7 @@
 // replaced it. Migration 13 had already given her that effect (devoirs.fxbonus), so it only takes its place in her ladder; else
 // it is shown to her as a new present. The accessory itself stays hers, and she keeps wearing it, in its colours.
 (function(){try{if(store.get('devoirs.ladder',0)>=16)return;
- ['maths','lecture','science','geo','histoire','orthographe','grammaire'].forEach(c=>{if(!CATS[c])return;const w=wins(c);if(w<=0)return;
+ ['maths','lecture','science','geo','histoire','orthographe','grammaire'].forEach(c=>{if(!CATS[c])return;const w=winsBefore(c);if(w<=0)return;
   const had=ladderOf(c,ladderBase60(c)).slice(0,w);if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
  const show=store.get('devoirs.show',null)||[];let shown=0;
  Object.keys(CATS).forEach(c=>{const got=store.get('devoirs.got.'+c,null);if(!Array.isArray(got)||!got.some(e=>String(e)[0]==='O'))return;
@@ -119,6 +119,21 @@
  if(shown)store.set('devoirs.show',show);
  const o=store.get('devoirs.outfit',null);if(o&&typeof o==='object'&&Object.values(o).some(v=>/:g$/.test(v)))store.set('devoirs.outfit',Object.fromEntries(Object.entries(o).map(([k,v])=>[k,String(v).replace(/:g$/,'')])));
  store.set('devoirs.ladder',16);companionCat=undefined;route()}catch(e){}})();
+// JEU-148 (Glums 26/12): the monster n° N gives the row N of the ladder. Nothing won is taken back: a child who won them in the
+// order of her victories (placed by a first fight) keeps them all, now held by the monsters she has beaten. From there every
+// row gives what the Excel says, but a present she already has gives the ones her own monsters left (else the next one she
+// lacks). A child placed at the very beginning was one row ahead: that present is kept in devoirs.plus.<cat>.
+// Never changes a profile without a first fight (Chloé): there the n-th victory was already the monster n° n.
+(function(){try{if(store.get('devoirs.ladder',0)>=17)return;const show=showList();
+ Object.keys(CATS).filter(c=>c!=='dictee').forEach(c=>{const w=winsBefore(c),W=rowsWon(c);if(w<=0||W.length===w&&W[w-1]===w)return;
+  const had=ladderOf(c).slice(0,w),own=new Set([...had,...fxBonus(c)]),T=[...ladderBase(c),...(TAILS[c]||[])],N=[],extra=had.filter(e=>!W.some(r=>T[r-1]===e));
+  W.forEach(r=>{N[r-1]=had.includes(T[r-1])?T[r-1]:extra.length?extra.shift():(show.push([c,r]),T[r-1])});
+  const free=T.map((_,i)=>i+1).filter(r=>!W.includes(r)),used=new Set(N.filter(Boolean)),left=W.map(r=>T[r-1]).filter(e=>e&&!own.has(e)&&!used.has(e));
+  let rows=free.map(r=>own.has(T[r-1])?left.shift()||null:T[r-1]);const k=rows.indexOf(null);if(k>=0)rows=[...rows.slice(0,k),...rows.slice(k).filter(Boolean)];
+  free.forEach((r,i)=>{if(rows[i])N[r-1]=rows[i]});while(N.length&&!N[N.length-1])N.pop();
+  const seen=store.get('devoirs.seen.'+c,null),last=had[w-1];if(seen!=null&&+seen<w&&N.includes(last))show.push([c,N.indexOf(last)+1]);
+  store.set('devoirs.got.'+c,N);if(extra.length)store.set('devoirs.plus.'+c,extra);store.set('devoirs.seen.'+c,W[W.length-1]||0)});
+ if(show.length)store.set('devoirs.show',show);store.set('devoirs.ladder',17);companionCat=undefined;route()}catch(e){track('erreur_js',{m:'echelle 17 : '+e.message})}})();
 // CON-73 (Glums 22/12): the number dictation becomes part of Orthographe (orthMigrate, 35-orthographe.js)
 (function(){try{if(orthMigrate()){companionCat=undefined;route()}}catch(e){track('erreur_js',{m:'fusion : '+e.message})}})();
 // 4.38 (Glums, 2026-12-20): the first launch (FTUE) is for new profiles only. A profile that already has progress is

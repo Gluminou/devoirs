@@ -19,8 +19,19 @@ const FIRST_ITEM={maths:1,geo:2,science:3,lecture:2,histoire:3,orthographe:3,gra
 function firstSwap(cat,base){const f=FIRST_ITEM[cat],x=store.get('devoirs.ftue',null);if(!f||!x||!x.place)return base;
  const a='A0',b='A'+f;return base.map(e=>e===a?b:e===b?a:e)}
 // base: an older ladder, for the migrations only (the swap of PAR-32 belongs to those; the ladder of JEU-63 has it built in)
-function ladderOf(cat,base){base=base?firstSwap(cat,base):ladderBase(cat);const k=keepOf(cat),got=(store.get('devoirs.got.'+cat,null)||[]).filter(e=>typeof e==='string'),bon=fxBonus(cat);
+function ladderOf(cat,base){base=base?firstSwap(cat,base):ladderBase(cat);const k=keepOf(cat),got=(store.get('devoirs.got.'+cat,null)||[]).filter(e=>typeof e==='string'),bon=[...fxBonus(cat),...plusOf(cat)];
  return [...got,...base.filter(e=>!got.includes(e)&&!bon.includes(e)&&!(e[0]==='A'&&+e.slice(1)<k)),...(TAILS[cat]||[]).filter(e=>!got.includes(e))]}
+// JEU-148: devoirs.plus.<cat> = the presents a child had one row ahead when the monster began to give its own row (migration 17)
+function plusOf(cat){return (store.get('devoirs.plus.'+cat,null)||[]).filter(e=>typeof e==='string')}
+/* JEU-148: a present that needs another one (Glums 26/12, « elle reçoit d'abord le mini-jeu »): a child placed further may beat
+   the monster that gives the next levels of a game, or makes a familiar grow, before the one that gives the game or the familiar.
+   The two rows swap their presents: the missing one comes now, the other one with the monster she skipped.
+   rowLadder(cat,row) = her ladder once that is done; rowWin keeps it, right before the row is won. */
+function rowLadder(cat,row){const L=ladderOf(cat),e=L[row-1],k=e&&e[0];if(k!=='G'&&k!=='M')return L;const won=rowsWon(cat);if(won.includes(row))return L;
+ const own=new Set([...won.map(r=>L[r-1]),...plusOf(cat)]),need=k==='G'?'F'+e.slice(1):L.filter(x=>x[0]==='M'&&!own.has(x)).sort((a,b)=>a.slice(1)-b.slice(1))[0];
+ if(need===e||own.has(need))return L;const i=L.indexOf(need);if(i<0)return L;const N=L.slice();N[row-1]=need;N[i]=e;return N}
+function rowWin(cat,row){const L=ladderOf(cat),N=rowLadder(cat,row);let n=N.length;if(N===L)return;while(n&&N[n-1]===L[n-1])n--;
+ store.set('devoirs.got.'+cat,N.slice(0,Math.max(n,(store.get('devoirs.got.'+cat,null)||[]).length)))}
 // 4.80: Lecture in three languages can reach 53 victories (35 + 10 + 8 levels): 5 more stickers after the 48 (Glums' card)
 // CON-32 (22/12): 20 English levels (Year 2 added), so 63 victories: 10 more stickers
 const LECT_TAIL=Array.from({length:15},(_,j)=>'S'+(13+j));
@@ -85,8 +96,8 @@ function ladder63(cat){const f='A'+(FIRST_ITEM[cat]||0),game=MINI_CATS.includes(
 // the ladder of 4.0.0 to 4.0.3, for the migrations
 const LADDER29=['A0','A1','C0','A2','F0','R0','A3','C1','A4','T0','R1','G0','A5','C2','F1','O0','R2','O1','C3','T1','O2','G1','O3','F2','R3','O4','G2','O5','T2'];
 const RARITY={A:1,C:1,R:1,O:1,S:1,D:2,E:2,G:2,F:3,T:3,M:3};
-// What the first v victories of a category brought. Accessories won before this ladder (devoirs.keep.<cat>) stay hers.
-function gearState(cat,v){v=v==null?wins(cat):v;const L=ladderOf(cat).slice(0,Math.max(0,v)),has=k=>L.filter(x=>x[0]===k).map(x=>+x.slice(1));
+// What her victories in a category brought (v: what its first v rows give). Accessories won before this ladder (devoirs.keep.<cat>) stay hers.
+function gearState(cat,v){const all=ladderOf(cat),won=v==null?rowsWon(cat):null,L=won?[...won.map(r=>all[r-1]).filter(Boolean),...plusOf(cat)]:all.slice(0,Math.max(0,v));v=won?won.length:v;const has=k=>L.filter(x=>x[0]===k).map(x=>+x.slice(1));
  const acc=has('A'),keep=Math.min(6,Math.max(0,Math.floor(+store.get('devoirs.keep.'+cat,0)||0)));for(let i=0;i<keep;i++)if(!acc.includes(i))acc.push(i);
  return{v,acc,shoes:has('C'),robes:has('R'),pets:has('F'),grown:has('G'),themes:has('T'),stickers:has('S'),decors:has('D'),minis:has('M'),fx:[...new Set([...has('E'),...fxBonus(cat).map(e=>+e.slice(1))])]}}
 const gearCount=cat=>gearState(cat).acc.length;
@@ -473,8 +484,8 @@ function myPets(){const l=[];const b=petBonus();if(b)l.push({cat:'bonus',i:b.i,g
  Object.keys(PETS).forEach(cat=>{if(!CATS[cat])return;const st=gearState(cat);st.pets.forEach(i=>{const grew=st.grown.includes(i);l.push({cat,i,grew,stage:grew&&!petSmall(cat,i)?2:1})})});return l}
 function myPet(){const ch=store.get('devoirs.pet',null);if(!ch)return null;return myPets().find(p=>p.cat===ch.cat&&p.i===ch.i)||null}
 
-// What the v-th victory of a category brings, to show and to say.
-function rewardOf(cat,v){const e=ladderOf(cat)[v-1];if(!e)return null;const k=e[0],j=+e.slice(1),R={k,j,rare:RARITY[k]};
+// What the row v of a category brings (its v-th monster), to show and to say. e: a given entry of the ladder, whatever she has won
+function rewardOf(cat,v,e=rowLadder(cat,v)[v-1]){if(!e)return null;const k=e[0],j=+e.slice(1),R={k,j,rare:RARITY[k]};
  if(k==='A')return{...R,kind:'item',title:tt('Nouvel accessoire !'),name:itemName(cat,j),say:tt('Nouvel accessoire : {n} !',{n:itemName(cat,j)})};
  if(k==='C')return{...R,kind:'shoes',title:tt('Nouvelles chaussures !'),name:shoeName(cat,j),say:tt('Nouvelles chaussures : {n} !',{n:shoeName(cat,j)})};
  if(k==='R')return{...R,kind:'robe',title:shortsOn()?tt('Nouvel ensemble !'):tt('Nouvelle robe !'),name:robeName(cat,j),say:shortsOn()?tt('Nouvel ensemble : {n} !',{n:robeName(cat,j)}):tt('Nouvelle robe : {n} !',{n:robeName(cat,j)})};

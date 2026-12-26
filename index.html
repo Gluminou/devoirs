@@ -3277,8 +3277,19 @@ const FIRST_ITEM={maths:1,geo:2,science:3,lecture:2,histoire:3,orthographe:3,gra
 function firstSwap(cat,base){const f=FIRST_ITEM[cat],x=store.get('devoirs.ftue',null);if(!f||!x||!x.place)return base;
  const a='A0',b='A'+f;return base.map(e=>e===a?b:e===b?a:e)}
 // base: an older ladder, for the migrations only (the swap of PAR-32 belongs to those; the ladder of JEU-63 has it built in)
-function ladderOf(cat,base){base=base?firstSwap(cat,base):ladderBase(cat);const k=keepOf(cat),got=(store.get('devoirs.got.'+cat,null)||[]).filter(e=>typeof e==='string'),bon=fxBonus(cat);
+function ladderOf(cat,base){base=base?firstSwap(cat,base):ladderBase(cat);const k=keepOf(cat),got=(store.get('devoirs.got.'+cat,null)||[]).filter(e=>typeof e==='string'),bon=[...fxBonus(cat),...plusOf(cat)];
  return [...got,...base.filter(e=>!got.includes(e)&&!bon.includes(e)&&!(e[0]==='A'&&+e.slice(1)<k)),...(TAILS[cat]||[]).filter(e=>!got.includes(e))]}
+// JEU-148: devoirs.plus.<cat> = the presents a child had one row ahead when the monster began to give its own row (migration 17)
+function plusOf(cat){return (store.get('devoirs.plus.'+cat,null)||[]).filter(e=>typeof e==='string')}
+/* JEU-148: a present that needs another one (Glums 26/12, « elle reçoit d'abord le mini-jeu »): a child placed further may beat
+   the monster that gives the next levels of a game, or makes a familiar grow, before the one that gives the game or the familiar.
+   The two rows swap their presents: the missing one comes now, the other one with the monster she skipped.
+   rowLadder(cat,row) = her ladder once that is done; rowWin keeps it, right before the row is won. */
+function rowLadder(cat,row){const L=ladderOf(cat),e=L[row-1],k=e&&e[0];if(k!=='G'&&k!=='M')return L;const won=rowsWon(cat);if(won.includes(row))return L;
+ const own=new Set([...won.map(r=>L[r-1]),...plusOf(cat)]),need=k==='G'?'F'+e.slice(1):L.filter(x=>x[0]==='M'&&!own.has(x)).sort((a,b)=>a.slice(1)-b.slice(1))[0];
+ if(need===e||own.has(need))return L;const i=L.indexOf(need);if(i<0)return L;const N=L.slice();N[row-1]=need;N[i]=e;return N}
+function rowWin(cat,row){const L=ladderOf(cat),N=rowLadder(cat,row);let n=N.length;if(N===L)return;while(n&&N[n-1]===L[n-1])n--;
+ store.set('devoirs.got.'+cat,N.slice(0,Math.max(n,(store.get('devoirs.got.'+cat,null)||[]).length)))}
 // 4.80: Lecture in three languages can reach 53 victories (35 + 10 + 8 levels): 5 more stickers after the 48 (Glums' card)
 // CON-32 (22/12): 20 English levels (Year 2 added), so 63 victories: 10 more stickers
 const LECT_TAIL=Array.from({length:15},(_,j)=>'S'+(13+j));
@@ -3343,8 +3354,8 @@ function ladder63(cat){const f='A'+(FIRST_ITEM[cat]||0),game=MINI_CATS.includes(
 // the ladder of 4.0.0 to 4.0.3, for the migrations
 const LADDER29=['A0','A1','C0','A2','F0','R0','A3','C1','A4','T0','R1','G0','A5','C2','F1','O0','R2','O1','C3','T1','O2','G1','O3','F2','R3','O4','G2','O5','T2'];
 const RARITY={A:1,C:1,R:1,O:1,S:1,D:2,E:2,G:2,F:3,T:3,M:3};
-// What the first v victories of a category brought. Accessories won before this ladder (devoirs.keep.<cat>) stay hers.
-function gearState(cat,v){v=v==null?wins(cat):v;const L=ladderOf(cat).slice(0,Math.max(0,v)),has=k=>L.filter(x=>x[0]===k).map(x=>+x.slice(1));
+// What her victories in a category brought (v: what its first v rows give). Accessories won before this ladder (devoirs.keep.<cat>) stay hers.
+function gearState(cat,v){const all=ladderOf(cat),won=v==null?rowsWon(cat):null,L=won?[...won.map(r=>all[r-1]).filter(Boolean),...plusOf(cat)]:all.slice(0,Math.max(0,v));v=won?won.length:v;const has=k=>L.filter(x=>x[0]===k).map(x=>+x.slice(1));
  const acc=has('A'),keep=Math.min(6,Math.max(0,Math.floor(+store.get('devoirs.keep.'+cat,0)||0)));for(let i=0;i<keep;i++)if(!acc.includes(i))acc.push(i);
  return{v,acc,shoes:has('C'),robes:has('R'),pets:has('F'),grown:has('G'),themes:has('T'),stickers:has('S'),decors:has('D'),minis:has('M'),fx:[...new Set([...has('E'),...fxBonus(cat).map(e=>+e.slice(1))])]}}
 const gearCount=cat=>gearState(cat).acc.length;
@@ -3731,8 +3742,8 @@ function myPets(){const l=[];const b=petBonus();if(b)l.push({cat:'bonus',i:b.i,g
  Object.keys(PETS).forEach(cat=>{if(!CATS[cat])return;const st=gearState(cat);st.pets.forEach(i=>{const grew=st.grown.includes(i);l.push({cat,i,grew,stage:grew&&!petSmall(cat,i)?2:1})})});return l}
 function myPet(){const ch=store.get('devoirs.pet',null);if(!ch)return null;return myPets().find(p=>p.cat===ch.cat&&p.i===ch.i)||null}
 
-// What the v-th victory of a category brings, to show and to say.
-function rewardOf(cat,v){const e=ladderOf(cat)[v-1];if(!e)return null;const k=e[0],j=+e.slice(1),R={k,j,rare:RARITY[k]};
+// What the row v of a category brings (its v-th monster), to show and to say. e: a given entry of the ladder, whatever she has won
+function rewardOf(cat,v,e=rowLadder(cat,v)[v-1]){if(!e)return null;const k=e[0],j=+e.slice(1),R={k,j,rare:RARITY[k]};
  if(k==='A')return{...R,kind:'item',title:tt('Nouvel accessoire !'),name:itemName(cat,j),say:tt('Nouvel accessoire : {n} !',{n:itemName(cat,j)})};
  if(k==='C')return{...R,kind:'shoes',title:tt('Nouvelles chaussures !'),name:shoeName(cat,j),say:tt('Nouvelles chaussures : {n} !',{n:shoeName(cat,j)})};
  if(k==='R')return{...R,kind:'robe',title:shortsOn()?tt('Nouvel ensemble !'):tt('Nouvelle robe !'),name:robeName(cat,j),say:shortsOn()?tt('Nouvel ensemble : {n} !',{n:robeName(cat,j)}):tt('Nouvelle robe : {n} !',{n:robeName(cat,j)})};
@@ -4931,28 +4942,42 @@ function cdScreen(cat,lang,L,c){const n=monsterName(L,cat,lang);
 function cdAll(){const l=[];Object.keys(CATS).filter(isShown).forEach(cat=>catLangs(cat).forEach(lang=>{const c=cdOf(cat,lang);if(c)l.push({cat,lang,c})}));return l}
 const level=(cat,lang)=>Math.max(0,Math.floor(+store.get(lvlKey(cat,lang),0)||0));
 // victories of a category; in dictation each language has its own monsters and every one beaten counts for the rewards
-// A child placed by a trial fight (devoirs.place.<cat>[.<lang>] = {L}) starts at level L but with one victory, the trial:
-// the unlocks start from the first (Glums' choice). Chloé has no place key: wins = level, as before.
+// JEU-148 (Glums 26/12, « il est impératif de bien suivre ce tableau »): the monster n° N gives the row N of the Excel ladder,
+// wherever the child started. Row = level + 1 (« Niveau 1 » on screen is the first monster, row 1; row 0 is the familiar of
+// the first launch). A child placed by a first fight (devoirs.place.<cat>[.<lang>] = {L}) has beaten the monster just under
+// her start, so she has its row; placed at the very beginning, she has beaten none yet. Skipped rows stay to be won.
 const placeKey=(cat,lang)=>'devoirs.place.'+cat+(lang?'.'+lang:'');
-const winsAt=(cat,lang)=>{const L=level(cat,lang),p=store.get(placeKey(cat,lang),null);return p&&p.L!=null?Math.max(0,L-p.L+1+(p.w||0)):L}; // p.w: the victories before a first fight done again (PAR-40)
+// Before JEU-148 a victory was counted, not placed (a first fight was one victory, p.w those before a first fight done
+// again): only the migrations (apres-sync.js) still need that count.
+const winsCount=(cat,lang)=>{const L=level(cat,lang),p=store.get(placeKey(cat,lang),null);return p&&p.L!=null?Math.max(0,L-p.L+1+(p.w||0)):L};
+function winsBefore(cat){const all=[...new Set([...Object.keys(LANGS),...profLangs()])];
+ return cat==='dictee'&&orthFused()?lgBonusN():cat==='orthographe'?Math.max(winsCount(cat),...all.map(l=>winsCount(cat,l))):langCat(cat)||cat==='dictee'?all.reduce((t,l)=>t+winsCount(cat,l),0):winsCount(cat)}
 // JEU-75: the monsters really beaten in a subject (a language) go from gotFrom to level - 1. A child placed by the trial
 // skipped the ones before: the trial counts as the monster just under her start, the skipped ones stay in shadow.
-// wins() and level() do not change (rewards and parents' numbers read them).
 function gotFrom(cat,lang){const p=store.get(placeKey(cat,lang),null);return p&&p.L>0?p.dn?p.L:p.L-1:0} // CON-147: started lower (dn), the monster of her first fight is the one kept in place.b
 // PAR-40 (other thread): a redone first fight may lower the level; place.b keeps the monsters beaten before, as
 // intervals [first, after the last]. A monster counts as beaten in [gotFrom, level) or in one of those intervals.
 function gotMon(cat,lang,L){if(L>=gotFrom(cat,lang)&&L<level(cat,lang))return true;const p=store.get(placeKey(cat,lang),null);
  return !!(p&&Array.isArray(p.b)&&p.b.some(r=>Array.isArray(r)&&L>=r[0]&&L<r[1]))}
 function gotTop(cat,lang){const p=store.get(placeKey(cat,lang),null),b=p&&Array.isArray(p.b)?p.b:[];return Math.max(level(cat,lang),...b.map(r=>Array.isArray(r)?+r[1]||0:0))}
-function gotN(cat,lang){let n=0;for(let L=0,t=gotTop(cat,lang);L<t;L++)if(gotMon(cat,lang,L))n++;return n}
+// the levels of the monsters really beaten, in order: every screen counts these (JEU-139), and each one gives its row
+function gotLevels(cat,lang){const p=store.get(placeKey(cat,lang),null),S=new Set(),add=(a,z)=>{for(let L=a;L<z;L++)S.add(L)};
+ add(gotFrom(cat,lang),level(cat,lang));if(p&&Array.isArray(p.b))p.b.forEach(r=>{if(Array.isArray(r))add(+r[0]||0,+r[1]||0)});return [...S].sort((a,b)=>a-b)}
+const gotN=(cat,lang)=>gotLevels(cat,lang).length;
 // one monster of a strip or of the bestiary: beaten, skipped by the placement (shadow, no padlock), or still to beat
 function monCell(L,cat,lang,go){const v=level(cat,lang);return gotMon(cat,lang,L)?`<div class="ms got" data-l="${L}"${lang?` data-lang="${lang}"`:''}><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`
  :L<v?`<div class="ms skip"><span class="shadow">${monsterSVG(L,cat,lang)}</span><small>???</small></div>`:monsterBox(L,v,cat,lang,go)}
 // Every language she has played counts, even one the parents have unticked since: nothing won is ever taken back (4.63.1).
-// CON-73: Orthographe gives one present per level, whatever the language (the highest level); the bonus counts apart
-function wins(cat){const all=()=>[...new Set([...Object.keys(LANGS),...profLangs()])];if(cat==='orthographe')return Math.max(winsAt(cat),...all().map(l=>winsAt(cat,l)));
- if(cat==='dictee')return orthFused()?lgBonusN():all().reduce((t,l)=>t+winsAt(cat,l),0);
- if(langCat(cat)){const langs=[...new Set([...Object.keys(LANGS),...profLangs()])];return langs.reduce((t,l)=>t+winsAt(cat,l),0)}return winsAt(cat)}
+// CON-73: Orthographe gives one present per level, whatever the language; the bonus counts apart.
+// sumCat: the subjects where the monsters of every language add up, one row each (Lecture, and the bonus of the languages)
+const sumCat=cat=>cat==='lecture'||cat==='dictee';
+function rowsWon(cat){const all=[...new Set([...Object.keys(LANGS),...profLangs()])];
+ if(sumCat(cat))return Array.from({length:cat==='dictee'&&orthFused()?lgBonusN():all.reduce((t,l)=>t+gotN(cat,l),0)},(_,i)=>i+1);
+ return [...new Set((cat==='orthographe'?['',...all]:['']).flatMap(l=>gotLevels(cat,l||undefined)))].map(L=>L+1).sort((a,b)=>a-b)}
+const wins=cat=>rowsWon(cat).length;
+// the row of the present her next victory brings in a subject (in a language); 0: that monster is already beaten, no present
+function rowNext(cat,lang){if(sumCat(cat))return wins(cat)+1;const r=level(cat,lang)+1;return rowsWon(cat).includes(r)?0:r}
+const rowsNext=cat=>(cat==='orthographe'?catLangs(cat):['']).map(l=>rowNext(cat,l||undefined)).filter(Boolean);
 // The familiar, drawn around (0,0) = the middle of its feet; stage 1 baby, 2 grown up.
 function petBase(cat,stage){const S='stroke="#2A2340" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"';let d='';
  if(cat==='maths')d=`${stage>1?`<path d="M-8 -16 Q-30 -34 -26 -10 Q-18 -14 -8 -8 Z M8 -16 Q30 -34 26 -10 Q18 -14 8 -8 Z" fill="#A78BFA" ${S}/>`:`<path d="M-7 -13 Q-20 -24 -18 -8 Q-12 -10 -7 -7 Z M7 -13 Q20 -24 18 -8 Q12 -10 7 -7 Z" fill="#A78BFA" ${S}/>`}
@@ -5321,6 +5346,10 @@ const hitsToWin=L=>L<2?10:12;
 const qKey=q=>q?(q.type||q.kind||'')+':'+q.k:'';
 function uniqFill(first,N,more,tries=400){const out=[],seen=new Set();const add=q=>{if(!q||out.length>=N)return;const k=qKey(q);if(seen.has(k))return;seen.add(k);out.push(q)};
  first.forEach(add);let g=0;while(out.length<N&&g++<tries)add(more());return out}
+// JEU-141 (Glums 26/12, « lisser les questions afin de ne pas avoir ce mur »): 12 right answers out of 15 stay the rule, what
+// changes is how many questions are hard. The first six fights: 3 questions on what the monster brings, the others on what she
+// has already beaten; then 4 new ones and 2 at most that she missed before. Every subject builds its Test with this share.
+const testMix=()=>store.get(TKEY,[]).length<6?{fresh:3,miss:0}:{fresh:4,miss:2};
 // PAR-31 (Glums 22/12, FTUE redesign for new customers): the first 3 Tests of a profile made by the first launch are
 // shorter and kinder: 8 questions, 5 right answers beat the monster (3 mistakes allowed instead of 3 to 5 out of 15).
 // Never for Chloé (no devoirs.ftue.place), never in the placement fight (it has its own length). battle.soft marks it.
@@ -5414,7 +5443,7 @@ function adventureSayAll(){const K=['CP','CE1','CE2','Reception','Year 1','Year 
 // what every victory brings, as gearReveal says it, for a girl and for a boy (names in the masculine, T-shirt and shorts),
 // and the familiars of the first egg. Grammaire is in the French app only (CON-71).
 function giftSayAll(){const out=PET_BONUS.flatMap(p=>[tt('Un nouveau familier : {n} !',{n:p.name}),tt('{n} !',{n:p.grown})]);
- for(const c of Object.keys(CATS)){if(c==='grammaire'&&UIL!=='fr')continue;for(let v=1;v<=ladderOf(c).length;v++){const r=rewardOf(c,v);if(!r)continue;
+ for(const c of Object.keys(CATS)){if(c==='grammaire'&&UIL!=='fr')continue;for(let v=1;v<=ladderOf(c).length;v++){const r=rewardOf(c,v,ladderOf(c)[v-1]);if(!r)continue;
   if(r.kind==='item'){const n=EQUIP[c][r.j][0];[n,MASC[n]||n].forEach(x=>out.push(tt('Nouvel accessoire : {n} !',{n:tc(x)})))}
   else if(r.kind==='robe')out.push(tt('Nouvelle robe : {n} !',{n:tc(ROBES[c][r.j][0])}),tt('Nouvel ensemble : {n} !',{n:ENSEMBLES[c][r.j]}));
   else out.push(r.say)}}
@@ -5427,20 +5456,20 @@ function testIntro(cat,lang,L,start,extra,resume){arenaStop();battle=null;if(pla
  if(cat==='lecture'&&readFirst(lang))return trialScreen(trialSay(cat,lang),()=>{arenaStart(cat,L,lang);testGo(cat,lang,L);start()}); // PAR-72
  const boss=bossClass(cat,lang,L); // 4.105 (JEU-04): the last monster of a class is its grand boss, same Test, bigger entrance
  view().innerHTML=`<div class="intro${boss?' bossin':''}">${boss?`<p class="bossban">👑 ${tt('Le grand boss du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="duel${boss&&bossRoom(cat,L)?' room':''}"${boss?bossRoom(cat,L):''}><div class="mascot m-wave">${avatarSVG('')}</div><span class="vs">VS</span><div class="monster idle${boss?' boss':''}" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
-  <h2>${tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat,lang))})}</h2>${boss?`<p class="heard">📜 ${tt('Bats-le pour gagner ton diplôme du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="hp introhp"><span>${hpBoxes(softAhead()?Math.min(hitsToWin(L),SOFT_HITS):hitsToWin(L),0)}</span></div>${nextGift(cat,lang)}${L>=levelsOf(cat,lang)?`<p class="heard">🏆 ${tt('Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.')}</p>`:capped(cat,lang)?`<p class="heard">🔁 ${tt('Révision du {classe} : ce monstre pose les questions que tu as déjà apprises, et il débloque toujours une récompense.',{classe:CLASS_NAME(gradeNow())})}</p>`:''}${extra||''}
+  <h2>${tt('Niveau {L} : {name}',{L:L+1,name:esc(monsterName(L,cat,lang))})}</h2>${boss?`<p class="heard">📜 ${tt('Bats-le pour gagner ton diplôme du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="hp introhp"><span>${hpBoxes(softAhead()?Math.min(hitsToWin(L),SOFT_HITS):hitsToWin(L),0)}</span></div>${nextGift(cat,lang)}${L>=levelsOf(cat,lang)?`<p class="heard">🏆 ${tt('Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.')}</p>`:capped(cat,lang)?`<p class="heard">🔁 ${tt('Révision du {classe} : ce monstre pose les questions que tu as déjà apprises, et il débloque toujours une récompense.',{classe:CLASS_NAME(gradeNow())})}</p>`:''}${extra||''}
   <div class="row"><button class="btn main big" id="fight">⚔️ ${tt('Combattre !')}</button></div></div>`;
  if(boss){sfx('bigfanfare');setTimeout(()=>{if($('fight'))gSpeak(bossSay(boss))},700)}
  $('fight').onclick=()=>{arenaStart(cat,L,lang);testGo(cat,lang,L);start()}}
 // JEU-84 (from the ChatGPT test): the Test page says what kind of present a victory brings, never which one (the surprise
-// stays). The same count as the end of the fight: Orthographe gives one per new level whatever the language.
-function nextGift(cat,lang){const b=wins(cat),a=cat==='orthographe'?Math.max(b,winsAt(cat,lang)+1):b+1;if(a<=b)return '';const r=rewardOf(cat,a);if(!r)return '';
+// stays). The same row as the end of the fight; nothing for a monster she has already beaten (JEU-148).
+function nextGift(cat,lang){const v=rowNext(cat,lang),r=v?rewardOf(cat,v):null;if(!r)return '';
  const K={item:tt('un accessoire'),shoes:tt('des chaussures'),robe:shortsOn()?tt('un ensemble'):tt('une robe'),pet:tt('un familier'),grow:tt('ton familier grandit'),
   theme:tt('un thème'),mini:r.j?tt('de nouveaux niveaux de mini-jeu'):tt('un mini-jeu'),decor:tt('un décor'),sticker:tt('un sticker'),fx:tt('un effet de combat')}[r.kind];
  return K?`<p class="nextgift">${ico('chest')}<span>${tt('À gagner : {what}',{what:K})}</span></p>`:''}
 // JEU-60: the Test page once every monster of her class is beaten in that subject (or language): Gribouille congratulates
 // her and sends her to the exercises and the game; no fight, no present. One sentence, the same everywhere, for its voice.
 function classEndSay(){return tt('Bravo ! Tu as battu tous les monstres de ta classe ici. Les prochains arriveront plus tard. En attendant, entraîne-toi avec les exercices et ton mini-jeu !')}
-function classEnd(cat,lang){const t=classEndSay(),m=MINI[cat]&&miniHave(cat)?MINI[cat]:null,n=level(cat,lang);
+function classEnd(cat,lang){const t=classEndSay(),m=MINI[cat]&&miniHave(cat)?MINI[cat]:null,n=gotN(cat,lang);
  view().innerHTML=`<div class="fcard classend"><h2>🎓 ${tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())})}${lang&&LANGS[lang]?' '+LANGS[lang].flag:''}</h2>
   <p>${pl(n,tt('{n} monstre battu',{n}),tt('{n} monstres battus',{n}))}</p>${guideHTML(t,'cheer')}
   <div class="row"><button class="btn main big" id="cex">🏋️ ${tt('Exercice')}</button>${m?`<button class="btn big" id="cmini">${miniArt(cat)} ${esc(m.name())}</button>`:''}</div></div>`;
@@ -5449,14 +5478,14 @@ function classEnd(cat,lang){const t=classEndSay(),m=MINI[cat]&&miniHave(cat)?MIN
 // The Test page while a fight is unfinished: only "resume", with the monster's life where she left it.
 function runIntro(cat,lang,L,run,resume,extra){const n=monsterName(L,cat,lang),left=run.qs.length-run.i;
  const bs=bossClass(cat,lang,L),rm=bs?bossRoom(cat,L):'',gone=hpDone(run)*2>=run.hits;view().innerHTML=`<div class="intro"><div class="duel${rm?' room':''}"${rm}><div class="mascot m-wave">${avatarSVG('')}</div><span class="vs">VS</span><div class="monster idle${bs?' boss'+(gone?' bare':''):''}" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
-  <h2>${tt('Niveau {L} : {name}',{L,name:esc(n)})}</h2><p>${(k=>k>1?tt("Ton combat n'est pas fini ! Encore {k} bonnes réponses pour battre {name}.",{k,name:esc(n)}):tt("Ton combat n'est pas fini ! Encore 1 bonne réponse pour battre {name}.",{name:esc(n)}))(Math.max(0,(run.hits||0)-hpDone(run)))} ${(v=>pl(run.i,0,1)?(left>0?tt('Tu as répondu à {i} questions sur {n}, il en reste {left}.',v):tt('Tu as répondu à {i} questions sur {n}.',v)):(left>0?tt('Tu as répondu à {i} question sur {n}, il en reste {left}.',v):tt('Tu as répondu à {i} question sur {n}.',v)))({i:run.i,n:run.qs.length,left})}</p>
+  <h2>${tt('Niveau {L} : {name}',{L:L+1,name:esc(n)})}</h2><p>${(k=>k>1?tt("Ton combat n'est pas fini ! Encore {k} bonnes réponses pour battre {name}.",{k,name:esc(n)}):tt("Ton combat n'est pas fini ! Encore 1 bonne réponse pour battre {name}.",{name:esc(n)}))(Math.max(0,(run.hits||0)-hpDone(run)))} ${(v=>pl(run.i,0,1)?(left>0?tt('Tu as répondu à {i} questions sur {n}, il en reste {left}.',v):tt('Tu as répondu à {i} questions sur {n}.',v)):(left>0?tt('Tu as répondu à {i} question sur {n}, il en reste {left}.',v):tt('Tu as répondu à {i} question sur {n}.',v)))({i:run.i,n:run.qs.length,left})}</p>
   <div class="hp runhp"><i style="width:${Math.round(100*run.hp/run.max)}%"></i><span>${hpBoxes(run.hits,hpDone(run))}</span></div>${extra||''}
   <div class="row"><button class="btn main big" id="fight">⚔️ ${tt('Reprendre le combat')}</button></div></div>`;
  setTimeout(()=>{if($('fight'))gSpeak(tt("Ton combat n'est pas fini. On le reprend !"))},300);
  $('fight').onclick=()=>{const r=runGet(cat,lang);if(!r)return route();if(r.i>0)r.p=(r.p||0)+1;runSave(r);arenaStart(cat,L,lang);track('test_reprise',{c:cat,l:lang,n:L,p:r.p,run:runId(r)});resume(r)}}
 function arenaHTML(cat,L,lang){const hits=hitsToWin(L),dmg=5+5*L;battle={cat,L,lang,hits,dmg,max:hits*dmg,hp:hits*dmg,dead:false};
  // the monster's name and life bar across the top, centred; below, her and the monster face to face
- const room=bossClass(cat,lang,L)?bossRoom(cat,L):'';return `<div class="arena${room?' bossar':''}" id="arena"${room}><div class="atop"><div class="fname">${tt('Niveau {L} · {name}',{L,name:esc(monsterName(L,cat,lang))})}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${hpBoxes(hits,0)}</span></div></div>
+ const room=bossClass(cat,lang,L)?bossRoom(cat,L):'';return `<div class="arena${room?' bossar':''}" id="arena"${room}><div class="atop"><div class="fname">${tt('Niveau {L} · {name}',{L:L+1,name:esc(monsterName(L,cat,lang))})}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${hpBoxes(hits,0)}</span></div></div>
   <div class="afield"><div class="me mascot m-idle">${avatarSVG('')}</div><div class="foe"><div class="monster idle${bossClass(cat,lang,L)?' boss':''}" id="mon" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div></div><div class="shot" id="shot"></div></div>`}
 function battleHit(){if(battle&&battle.trial)battle.trial.log.push(1);if(!battle||battle.dead)return;battle.hp=Math.max(0,battle.hp-battle.dmg);const m=$('mon'),s=$('shot');if(!m)return;
  const fx=fxCur(),meEl=document.querySelector('.arena .me'); // JEU-53: her battle effect, else the classic star
@@ -5523,12 +5552,15 @@ function potSVG(c){const o='stroke="#2B1E3F" stroke-width="3" stroke-linejoin="r
 // Backlog TEC-37 (25/12): a present counts as seen when she opens it, not when it is won. Before, the victory wrote it
 // seen at once, so an app shut between the victory and her touch lost the opening for good (tools/check-coupure.mjs).
 // seenBefore: right after victory v, everything before v is seen (as before), v too when it has nothing to open.
-function seenBefore(c,v,none){const k='devoirs.seen.'+c,s=store.get(k,null);if(none){store.set(k,v);return}if(s==null||+s<v-1)store.set(k,v-1)}
-function seenOpened(c,v){const k='devoirs.seen.'+c,s=store.get(k,null);if(s!=null&&+s===v-1)store.set(k,v)}
+// JEU-148: v is the row of the monster. One under the highest she has seen (a first fight done again, a skipped monster)
+// waits in devoirs.show, a list of [subject, row], until she opens it.
+const showList=()=>(store.get('devoirs.show',null)||[]).filter(Array.isArray);
+function seenBefore(c,v,none){const k='devoirs.seen.'+c,s=store.get(k,null);if(s!=null&&+s>=v){if(!none)store.set('devoirs.show',[...showList(),[c,v]]);return}if(none){store.set(k,v);return}if(s==null||+s<v-1)store.set(k,v-1)}
+function seenOpened(c,v){const k='devoirs.seen.'+c,s=store.get(k,null),q=showList(),n=q.filter(x=>x[0]!==c||x[1]!==v);if(n.length<q.length){store.set('devoirs.show',n);return}if(s!=null&&+s===v-1)store.set(k,v)}
 function pendingReveals(){if(battle||$('reveal'))return;
- const q=store.get('devoirs.show',null)||[];if(q.length){const [c,v]=q[0];store.set('devoirs.show',q.slice(1));if(CATS[c]&&rewardOf(c,v)){window._afterReveal=pendingReveals;gearReveal(c,v);return}return pendingReveals()}
- for(const c of Object.keys(CATS).filter(hasGear)){const w=wins(c),s=+store.get('devoirs.seen.'+c,w);
-  if(w>s){if(rewardOf(c,s+1)){window._afterReveal=pendingReveals;gearReveal(c,s+1);return}store.set('devoirs.seen.'+c,s+1)}}
+ const q=showList();if(q.length){const [c,v]=q[0];if(CATS[c]&&rewardOf(c,v)){window._afterReveal=pendingReveals;gearReveal(c,v);return}store.set('devoirs.show',q.slice(1));return pendingReveals()}
+ for(const c of Object.keys(CATS).filter(hasGear)){const W=rowsWon(c),s=+store.get('devoirs.seen.'+c,W[W.length-1]||0);
+  for(const v of W.filter(r=>r>s)){if(rewardOf(c,v)){store.set('devoirs.seen.'+c,v-1);window._afterReveal=pendingReveals;gearReveal(c,v);return}store.set('devoirs.seen.'+c,v)}}
  if(orthDue())return orthReveal(pendingReveals); // CON-157
  if(bonusGrowMaybe())return;missionChest()} // JEU-54: the chest of the day's mission comes after the rewards of her victories
 // R0: a reward that is not in the ladder (PAR-26: the familiar of the first egg, its growth), drawn the same way
@@ -5609,8 +5641,8 @@ function endParty(){const old=$('endconf');if(old)old.remove();const c=document.
  document.body.appendChild(c);setTimeout(()=>c.remove(),4500);window.addEventListener('hashchange',()=>c.remove(),{once:true})}
 // CON-147 (ChatGPT's 3rd test): the first fight of a subject can start a child too high. As long as she has won nothing
 // since that start, each lost Test starts her lower, by a third of the way to the beginning of her class (3 levels at
-// least): an easier monster at once, no nap. No present is taken back (winsAt counts from place.L, lowered with the
-// level) and the monster she already had stays in her bestiary (place.b). dn = how many times it went down.
+// least): an easier monster at once, no nap. No present is taken back: the monster she already had stays in her
+// bestiary, with its row (place.b). dn = how many times it went down.
 function stepDown(cat,lang){const k=placeKey(cat,lang),p=store.get(k,null),L=level(cat,lang);if(!p||p.L!==L)return false;
  let R=CLASS_RANGES[cat];if(R&&!Array.isArray(R))R=R[lang]||R[Object.keys(R)[0]];const r=(R||[]).find(x=>x[0]===gradeNow());if(!r||L<=r[1])return false;
  const to=Math.max(r[1],L-Math.max(3,Math.ceil((L-r[1])/3)));
@@ -5621,10 +5653,10 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
  // and Gribouille cheers her on; won, he sends her to wear her present, as after a trial fight.
  const first=ftuePicking();if(win||!first)ftueFirstFightDone(!win);
  if(b)runClear(cat,lang); // the Test is over: the next one is a new one
- const shut=win&&orthLocked(),before=wins(cat),bonWas=lgBonusLevel();if(win)store.set(lvlKey(cat,lang),L+1);const opened=orthWon(cat,lang,shut);const easy=!win&&!!b&&stepDown(cat,lang),cd=!win&&b&&!easy?cdStart(b):null;if(cd&&first)ftueFirstFightDone(true); /* JEU-107 (Glums 26/12): lost with a nap (PAR-34) there is no « Réessayer », so the first launch ends here too: her subject page shows the sleeping monster and its exercise, not « Prête pour ton premier monstre ? » */const after=wins(cat);if(after>before)earlyMini(cat,after);let rw=after>before?rewardOf(cat,after):null;
- const bon=win?lgBonusWin(cat,bonWas):0,only=bon&&!rw&&after<=before;let rwCat=cat,rwV=after;if(only){rwCat='dictee';rwV=bon;rw=rewardOf(rwCat,rwV)}if(bon)seenBefore('dictee',bon,!rewardOf('dictee',bon));
- const allWon=win&&after>before&&!rw&&!first; // CON-03: a victory after the last unlock of the subject
- if(after>before)seenBefore(cat,after,!(rw&&rwCat===cat)); // the last victory whose unlock she has seen (TEC-37: once she opened it)
+ const shut=win&&orthLocked(),had=rowsWon(cat),bonWas=lgBonusLevel();if(win){if(rowNext(cat,lang))rowWin(cat,rowNext(cat,lang));store.set(lvlKey(cat,lang),L+1)}const opened=orthWon(cat,lang,shut);const easy=!win&&!!b&&stepDown(cat,lang),cd=!win&&b&&!easy?cdStart(b):null;if(cd&&first)ftueFirstFightDone(true); /* JEU-107 (Glums 26/12): lost with a nap (PAR-34) there is no « Réessayer », so the first launch ends here too: her subject page shows the sleeping monster and its exercise, not « Prête pour ton premier monstre ? » */const row=rowsWon(cat).find(r=>!had.includes(r))||0; /* JEU-148: the row of the monster just beaten, 0 when she had already beaten it */let rw=row?rewardOf(cat,row):null;
+ const bon=win?lgBonusWin(cat,bonWas):0,only=bon&&!rw&&!row;let rwCat=cat,rwV=row;if(only){rwCat='dictee';rwV=bon;rw=rewardOf(rwCat,rwV)}if(bon)seenBefore('dictee',bon,!rewardOf('dictee',bon));
+ const allWon=win&&row&&!rw&&!first; // CON-03: a victory after the last unlock of the subject
+ if(row)seenBefore(cat,row,!(rw&&rwCat===cat)); // the last victory whose unlock she has seen (TEC-37: once she opened it)
  const dips=win&&b?diplomaWin(cat,lang,L):[]; // 4.105 (JEU-04): the grand boss of a class gives its diploma, after the unlock
  testDone(cat,ok,n,lang,L,win,pauses,bon);track('test_fin',{c:cat,l:lang,n:L,r:win?'gagne':'fui',ok,q:n,p:pauses,z:!!cd,run:b&&b.run?runId(b.run):''});sfx(win?'victory':'flee');mascot(win?'party':'wave');
  const fin=win&&L+1>stopTop(cat,lang); // JEU-60: that was the last monster of her class here
@@ -5645,7 +5677,7 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
    <h2 class="lotitle">${tt("Il s'est enfui !")}</h2>
    ${dmg?`<div class="lohp"><div class="hp"><i style="--to:${Math.round(100*b.hp/b.max)}%"></i><span>${hpBoxes(b.hits,hpDone(b))}</span></div></div>`:''}
    <div class="loguide">${guideHTML(cd?napSay(cd.ex.length):easy?G_SAY.lostEasy:G_SAY.lost,'cheer')}</div>${cd?cdList(cat,cd):''}
-  ${easy?`<p class="next">${tt('Prochain monstre : niveau {L}, {name}',{L:level(cat,lang),name:esc(monsterName(level(cat,lang),cat,lang))})}</p>`:''}
+  ${easy?`<p class="next">${tt('Prochain monstre : niveau {L}, {name}',{L:level(cat,lang)+1,name:esc(monsterName(level(cat,lang),cat,lang))})}</p>`:''}
   <div class="row">${cd?'':`<button class="btn main big" id="again">${easy?tt('Combattre le suivant'):tt('Réessayer')}</button>`}<button class="btn big" id="done">${tt('Terminer')}</button></div></div>${extra||''}`;
  fitBoxes(view());if($('again'))$('again').onclick=again;
  /* JEU-106 (Glums 26/12): a lost fight shows the scene, the boxes she lit and the exercise that wakes the monster, no more
@@ -5715,12 +5747,13 @@ const rangeText=r=>tt('de {a} à {b}',{a:r[0],b:r[1]});
 function shuffle(a){for(let k=a.length-1;k>0;k--){const j=rnd(0,k);[a[k],a[j]]=[a[j],a[k]]}return a}
 // The numbers of a session at step `lvl` of NLADDER: up to 4 to see again, then about half from the newest part of the
 // step, half from all of it. CON-73: a Test of Orthographe only asks a few of them (N), an exercise 10 (ex: no recycling).
-function dicteeNumbers(lang,lvl,N,ex){const [lo,hi]=nRange(lvl,lang);
- const qs=ex?[]:missDue(NMISS,x=>x.lang===lang&&x.n>=lo&&x.n<=hi,Math.min(4,Math.ceil(N/3))).map(x=>x.n);
+// mix (JEU-141, the Tests): how many missed numbers and how many of the last step at most
+function dicteeNumbers(lang,lvl,N,ex,mix){const [lo,hi]=nRange(lvl,lang);
+ const qs=ex?[]:missDue(NMISS,x=>x.lang===lang&&x.n>=lo&&x.n<=hi,Math.min(mix?mix.miss:4,Math.ceil(N/3))).map(x=>x.n);
  const fresh=lvl>0?nLad(lang)[lvl-1][1]+1:hi+1,newPart=[],older=[];for(let n=lo;n<=hi;n++)(n>=fresh?newPart:older).push(n);
- shuffle(newPart);const want=qs.length+Math.ceil((N-qs.length)/2);
+ shuffle(newPart);const want=qs.length+Math.min(mix?mix.fresh:N,Math.ceil((N-qs.length)/2));
  while(qs.length<want&&newPart.length){const n=newPart.pop();if(!qs.includes(n))qs.push(n)}
- const rest=shuffle(newPart.concat(older).filter(n=>!qs.includes(n)));
+ const rest=mix?shuffle(newPart).concat(shuffle(older)).filter(n=>!qs.includes(n)):shuffle(newPart.concat(older).filter(n=>!qs.includes(n)));
  while(qs.length<N&&rest.length)qs.push(rest.pop()); // never twice the same number: a small range gives a shorter list
  return shuffle(qs)}
 
@@ -6447,7 +6480,6 @@ const MICON={saut35:'🦘',fracq:'🍕',unites:'📏',duree:'⏳',pair:'⚖️',
 const mKey=t=>'devoirs.m.'+t, MMISS='devoirs.mmiss';
 // a theme with no steps in this language (MSTEPS_PAYS only, e.g. the English Year 2 of CON-30) does not show there
 function exList(){return((C.maths||{}).exercises||[]).filter(e=>GEN[e.type]&&MSTEPS[e.type]).map(e=>UIL==='fr'?e:{...e,title:tc(e.title)})}
-const mMax=e=>maxAt(e.type,cL('maths',level('maths')));
 // A question is kept as a small recipe {t: theme, m: biggest number, s: seed} and rebuilt the same way from it,
 // so the list of the day and the mistakes to see again stay light in the synced data.
 function seeded(seed){let h=2166136261;for(const c of String(seed)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}
@@ -6461,7 +6493,7 @@ function recallDue(ex,L){const due=[];
   const rest=Math.round((new Date(today()+'T12:00')-new Date(h[h.length-1].id+'T12:00'))/864e5),gap=h.length<4?3:h.length<8?7:14;
   if(rest>=gap)due.push({e,over:rest-gap})});
  due.sort((a,b)=>b.over-a.over);return due.length?due[0].e:null}
-const spec=e=>{const L=cL('maths',level('maths'));return{t:e.type,m:mMax(e),lo:stepFloor(e.type,stepAt(e.type,L),L),s:Math.floor(Math.random()*1e9)}};
+const spec=(e,L=cL('maths',level('maths')))=>({t:e.type,m:maxAt(e.type,L),lo:stepFloor(e.type,stepAt(e.type,L),L),s:Math.floor(Math.random()*1e9)});
 
 // SON-26: the instruction of a sum is written (« Le nombre juste après »), a child who cannot read yet has to hear it. One
 // short sentence per theme, the same whatever the numbers (the numbers are on the screen); a number written in words is
@@ -6483,21 +6515,28 @@ function make(sp){if(!GEN[sp.t])return null;const real=Math.random;Math.random=s
  const e=exList().find(x=>x.type===sp.t);q.type=sp.t;q.spec={t:sp.t,m:sp.m,s:sp.s};if(sp.lo)q.spec.lo=sp.lo;q.cat=e?e.title:'';q.icon=MICON[sp.t]||'➕';if(sp.r)q.recycled=sp.r;if(sp.rappel)q.rappel=1;return q}
 const recycledSpecs=(filter,n)=>missDue(MMISS,filter,n).map(x=>Object.assign({},x.spec,{r:x.id}));
 
-/* The maths Test: 15 questions, up to 4 missed in earlier tests (from the next day), then one question per theme,
-   drawn with more weight where she gets the most wrong (and where there are few answers yet). A new list each time. */
+/* The maths Test: 15 questions shared out by testMix (JEU-141): some missed in earlier tests (from the next day), some on what
+   this monster brings (a new theme, or a new step of a theme), the others one per theme she has already beaten, asked at the
+   step she reached before this monster. A new list each time. */
 const TEST_N=15;
-function buildTest(L,mon=L){const ex=exList().filter(e=>firstLevel(e.type)<=L);if(!ex.length)return[];
- const sp=recycledSpecs(x=>ex.some(e=>e.type===x.spec.t),4).map(x=>Object.assign(x,{m:Math.min(x.m,maxAt(x.t,L))},x.lo>=Math.min(x.m,maxAt(x.t,L))?{lo:0}:{}));
- const w=e=>{const s=statOf(mKey(e.type)),r=rate(s.last);return s.t<5?2.5:1+4*(1-r)};
- const capped=new Set(ex.filter(e=>mastered(e.type,L)).map(e=>e.type)),used=new Set(sp.map(x=>x.t));
- const nw=newLv('maths',mon),wn=e=>nw.includes(firstLevel(e.type))?1.5:1;
+function buildTest(L,mon=L){const ex=exList().filter(e=>firstLevel(e.type)<=L);if(!ex.length)return[];const mix=testMix();
+ const sp=recycledSpecs(x=>ex.some(e=>e.type===x.spec.t),mix.miss).map(x=>Object.assign(x,{m:Math.min(x.m,maxAt(x.t,L))},x.lo>=Math.min(x.m,maxAt(x.t,L))?{lo:0}:{}));
+ const used=new Set(sp.map(x=>x.t)),nw=newLv('maths',mon),steps=e=>MSTEPS[e.type]||[[0,10]];
  // the grand boss: one question a theme, the themes taken all along the year, more often those she gets wrong
- if(!nw.length)yearPicks(ex.filter(e=>!used.has(e.type)),TEST_N-sp.length,e=>firstLevel(e.type),a=>{let x=Math.random()*a.reduce((t,e)=>t+w(e),0);return a.find(e=>(x-=w(e))<=0)||a[a.length-1]}).forEach(e=>{sp.push(spec(e));used.add(e.type)});
- {const r=recallDue(ex,L);if(r&&!used.has(r.type)&&sp.length<TEST_N){sp.push(Object.assign(spec(r),{rappel:1}));used.add(r.type)}}
- const fresh=()=>ex.filter(e=>!(capped.has(e.type)&&used.has(e.type)));let pool=fresh(),guard=0;
- while(sp.length<TEST_N&&guard++<200){if(!pool.length)pool=fresh();if(!pool.length)break;const tot=pool.reduce((a,e)=>a+w(e)*wn(e),0);let x=Math.random()*tot,j=0;
-  for(;j<pool.length-1;j++){x-=w(pool[j])*wn(pool[j]);if(x<=0)break}if(capped.has(pool[j].type)&&used.has(pool[j].type)){pool.splice(j,1);continue}sp.push(spec(pool[j]));used.add(pool[j].type);pool.splice(j,1)}
- const more=()=>{const e=pick(ex.filter(x=>!(capped.has(x.type)&&used.has(x.type))));return e?make(spec(e)):null};
+ if(!nw.length){const w=e=>{const s=statOf(mKey(e.type));return s.t<5?2.5:1+4*(1-rate(s.last))};
+  yearPicks(ex.filter(e=>!used.has(e.type)),TEST_N-sp.length,e=>firstLevel(e.type),a=>{let x=Math.random()*a.reduce((t,e)=>t+w(e),0);return a.find(e=>(x-=w(e))<=0)||a[a.length-1]}).forEach(e=>{sp.push(spec(e));used.add(e.type)})}
+ // what this monster brings: the new part of each of its themes, in turn
+ const news=shuffle(ex.filter(e=>steps(e).some(([l])=>nw.includes(l))));
+ for(let j=0;news.length&&j<mix.fresh&&sp.length<TEST_N;j++){const e=news[j%news.length],k=stepAt(e.type,L);sp.push(Object.assign(spec(e),{lo:k?steps(e)[k-1][1]:0}));used.add(e.type)}
+ // what she has beaten: her good themes a little more often (the missed questions above and the naps work on the others)
+ const old=nw.length?Math.min(...nw)-1:L,beaten=ex.filter(e=>firstLevel(e.type)<=old),known=beaten.length?beaten:ex,sure=e=>beaten.length?spec(e,old):spec(e);
+ const w=e=>{const s=statOf(mKey(e.type));return s.t<5?1.3:.4+rate(s.last)},capped=new Set(ex.filter(e=>mastered(e.type,L)).map(e=>e.type));
+ {const r=recallDue(known,L);if(r&&!used.has(r.type)&&sp.length<TEST_N){sp.push(Object.assign(sure(r),{rappel:1}));used.add(r.type)}}
+ const left=()=>known.filter(e=>!(capped.has(e.type)&&used.has(e.type)));let pool=left(),guard=0;
+ while(sp.length<TEST_N&&guard++<200){if(!pool.length)pool=left();if(!pool.length)break;let x=Math.random()*pool.reduce((a,e)=>a+w(e),0),j=0;
+  for(;j<pool.length-1;j++){x-=w(pool[j]);if(x<=0)break}if(capped.has(pool[j].type)&&used.has(pool[j].type)){pool.splice(j,1);continue}sp.push(sure(pool[j]));used.add(pool[j].type);pool.splice(j,1)}
+ // a question drawn twice is replaced by another one she knows; when these run out (first levels), by any open theme
+ let tries=0;const more=()=>{const l=tries++<200?left():ex,e=l.length?pick(l):pick(ex);return make(l===ex?spec(e):sure(e))};
  return shuffle(uniqFill(shuffle(sp).map(make),TEST_N,more))}
 const dailyKey=d=>'devoirs.daily.'+d;
 
@@ -6885,19 +6924,21 @@ const gspec=(k,id,upTo)=>({k,f:pick(formsOf(k)),id,s:Math.floor(Math.random()*1e
 const bonusInTest=L=>L>CLASS_RANGES.geo[0][2];
 // The geography Test at level L mixes every theme opened so far (level 0 has only the continents):
 // about a third of the questions on what the current level brings, the rest shared out evenly between the themes.
-function buildGeoTest(L,mon=L){const lv=geoLevels();if(!lv.length)return[];const cur=Math.min(L,lv.length-1),open=lv.slice(0,cur+1),bon=bonusInTest(L)?geoAll().filter(l=>l.bonus&&l.at<=L):[];
+function buildGeoTest(L,mon=L){const lv=geoLevels();if(!lv.length)return[];const cur=Math.min(L,lv.length-1),mix=testMix(),open=lv.slice(0,cur+1),bon=bonusInTest(L)?geoAll().filter(l=>l.bonus&&l.at<=L):[];
  const kinds=[...new Set(open.map(l=>l.kind))],bkinds=[...new Set(bon.map(l=>l.kind))],pool=k=>[...new Set(open.concat(bon).filter(l=>l.kind===k).flatMap(l=>l.items))];
  const known=new Set(open.concat(bon).flatMap(l=>l.items.map(i=>l.kind+':'+i)));
- const sp=missDue(GMISS,x=>known.has(x.spec.k+':'+x.spec.id),4).map(x=>Object.assign({},x.spec,{r:x.id}));
- const nw=newLv('geo',mon).filter(l=>l>0&&l<lv.length&&l<=cur).map(l=>lv[l]),nFresh=nw.length?Math.round((TEST_N-sp.length)/3):0;let last='';
+ const sp=missDue(GMISS,x=>known.has(x.spec.k+':'+x.spec.id),mix.miss).map(x=>Object.assign({},x.spec,{r:x.id}));
+ const nw=newLv('geo',mon).filter(l=>l>0&&l<lv.length&&l<=cur).map(l=>lv[l]),nFresh=nw.length?mix.fresh:0;let last='';
+ // the others come from what she has beaten: the places of the monsters before this one (JEU-141)
+ const old=nw.length?open.filter(l=>lv.indexOf(l)<lv.indexOf(nw[0])):open,okinds=[...new Set(old.map(l=>l.kind))],opool=k=>[...new Set(old.filter(l=>l.kind===k).flatMap(l=>l.items))];
  const one=(k,items)=>{let id,g=0;do{id=pick(items)}while(id===last&&items.length>1&&g++<10);last=id;return gspec(k,id,cur)};
  for(let j=0;j<nFresh;j++){const f=nw[j%nw.length];sp.push(one(f.kind,f.items))}
  if(bossClass('geo',undefined,mon)){const all=[];open.forEach((l,at)=>l.items.forEach(id=>{if(!all.some(x=>x.k===l.kind&&x.id===id))all.push({k:l.kind,id,at})}));
   yearPicks(all,TEST_N-sp.length-(bkinds.length?Math.round(TEST_N/5):0),x=>x.at).forEach(x=>sp.push(gspec(x.k,x.id,cur)))}
  // the bonus (flags, countries, capitals; from the CE1): 1 question in 5, shared out between its themes
  let bs=shuffle(bkinds.slice());for(let j=0;bs.length&&j<Math.round(TEST_N/5);j++){const k=bs[j%bs.length];sp.push(one(k,pool(k)))}
- let ks=shuffle(kinds.slice()),i=0;while(sp.length<TEST_N){if(i>=ks.length){ks=shuffle(kinds.slice());i=0}const k=ks[i++];sp.push(one(k,pool(k)))}
- const mk=x=>{const q=makeGeo(x);if(q&&x.r)q.recycled=x.r;return q},more=()=>{const k=pick(kinds);return mk(gspec(k,pick(pool(k)),cur))};
+ let ks=shuffle(okinds.slice()),i=0;while(sp.length<TEST_N){if(i>=ks.length){ks=shuffle(okinds.slice());i=0}const k=ks[i++];sp.push(one(k,opool(k)))}
+ let tries=0;const mk=x=>{const q=makeGeo(x);if(q&&x.r)q.recycled=x.r;return q},more=()=>{const o=tries++<200,k=pick(o?okinds:kinds);return mk(gspec(k,pick(o?opool(k):pool(k)),cur))};
  return shuffle(uniqFill(shuffle(sp).map(mk),TEST_N,more))}
 // Geography exercise level of a kind: how many of that kind's levels it uses (at least those the Tests have reached).
 const kindLevels=k=>geoAll().filter(l=>l.kind===k).map(l=>l.at);
@@ -7076,17 +7117,16 @@ function makeSci(sp,cat='science'){if(sp&&sp.n!=null&&sp.l)return makeNum(sp);co
   return{type:Q.th,kind:Q.th,form:'sci',id:Q.id,spec:{id:Q.id,s:sp.s},k:'sci:'+Q.id,say:tc(Q.q),voice:Q.v?tc(Q.v):'',noHear:!!Q.noear,pic:Q.pic,choices:order,labels,a:String(Q.a),
    fix:RAWCASE.includes(cat)?tc(Q.why||''):`${cap(labels[Q.a])}. ${tc(Q.why||'')}`.trim(),ans:RAWCASE.includes(cat)?labels[Q.a]:cap(labels[Q.a]),raw:RAWCASE.includes(cat),why:tc(Q.why||''),cat:th.title,icon:th.icon,statKey:sKey(Q.th,cat),missKey:QCM[cat].miss,catId:cat,lg,chg:Array.isArray(Q.chg)&&Q.chg.length===2?Q.chg:null,punct:typeof Q.punct==='string'?Q.punct:null}}finally{Math.random=real}}
 const sspec=id=>({id,s:Math.floor(Math.random()*1e9)});
-// The science Test at level L: about a third on the questions of level L, the rest from all levels opened, themes shared out.
+// The science Test at level L (testMix, JEU-141): a few questions of level L, a few missed before, the rest from the levels already beaten, themes shared out.
 // CON-105: a question that first asks what changed (chg) is for exercises only
-function buildSciTest(L,cat='science',lang,N=TEST_N,mon=L){const open=sQs(cat,lang).filter(q=>q.lvl<=L&&!sciExOnly(q));if(!open.length)return[];const ths=[...new Set(open.map(q=>q.th))];
- const sp=missDue(QCM[cat].miss,x=>open.some(q=>q.id===x.spec.id),4).map(x=>Object.assign({},x.spec,{r:x.id}));
- const nw=newLv(cat,mon,lang),boss=!nw.length,fresh=open.filter(q=>nw.includes(q.lvl)),nFresh=L>0&&fresh.length?Math.round((N-sp.length)/3):0,used=new Set(sp.map(x=>x.id));
- const take=pool=>{let p=pool.filter(q=>!used.has(q.id));if(!p.length)p=open.filter(q=>!used.has(q.id));if(!p.length)return null;const q=pick(p);used.add(q.id);return sspec(q.id)};
+function buildSciTest(L,cat='science',lang,N=TEST_N,mon=L,mix=testMix()){const open=sQs(cat,lang).filter(q=>q.lvl<=L&&!sciExOnly(q));if(!open.length)return[]; const sp=missDue(QCM[cat].miss,x=>open.some(q=>q.id===x.spec.id),mix.miss).map(x=>Object.assign({},x.spec,{r:x.id}));
+ const nw=newLv(cat,mon,lang),boss=!nw.length,fresh=open.filter(q=>nw.includes(q.lvl)),nFresh=L>0?Math.min(mix.fresh,fresh.length):0,beaten=boss?open:open.filter(q=>q.lvl<Math.min(...nw)),known=beaten.length?beaten:open,ths=[...new Set(known.map(q=>q.th))],used=new Set(sp.map(x=>x.id));
+ const take=pool=>{let p=pool.filter(q=>!used.has(q.id));if(!p.length)p=known.filter(q=>!used.has(q.id));if(!p.length)p=open.filter(q=>!used.has(q.id));if(!p.length)return null;const q=pick(p);used.add(q.id);return sspec(q.id)};
  for(let j=0;j<nFresh;j++){const x=take(fresh);if(x)sp.push(x)}
  // the grand boss: one question every so many levels, from the first monster to the last, on another theme each time
  if(boss){const seen={},lv=[...new Set(open.map(q=>q.lvl))].sort((a,b)=>a-b),n=N-sp.length;for(let j=0;j<n;j++){const l=lv[Math.round(j*(lv.length-1)/Math.max(1,n-1))],p=open.filter(q=>q.lvl===l&&!used.has(q.id)),
   lo=Math.min(...p.map(q=>seen[q.th]||0)),x=take(p.filter(q=>(seen[q.th]||0)===lo));if(!x)break;const th=open.find(q=>q.id===x.id).th;seen[th]=(seen[th]||0)+1;sp.push(x)}}
- let ks=shuffle(ths.slice()),i=0,g=0;while(sp.length<N&&g++<200){if(i>=ks.length){ks=shuffle(ths.slice());i=0}const t=ks[i++],x=take(open.filter(q=>q.th===t));if(!x)break;sp.push(x)}
+ let ks=shuffle(ths.slice()),i=0,g=0;while(sp.length<N&&g++<200){if(i>=ks.length){ks=shuffle(ths.slice());i=0}const t=ks[i++],x=take(known.filter(q=>q.th===t));if(!x)break;sp.push(x)}
  return shuffle(uniqFill(sp.map(x=>{const q=makeSci(x,cat);if(q&&x.r)q.recycled=x.r;return q}),N,()=>null,0))}
 function science(b,c){return qcmSubject('science',b,c)}
 function histoire(b,c){return qcmSubject('histoire',b,c)}
@@ -7206,10 +7246,10 @@ function orthLang(th){const m=/^nombres-(fr|en|zh)$/.exec(String(th||''));if(m)r
 // ---- presents: the bonus of all the languages ----
 function lgBonusOn(){return isShown('orthographe')&&catLangs('orthographe').length>1}
 function lgBonusN(){return Math.max(0,Math.floor(+store.get('devoirs.bonus',0)||0))}
-// how many monsters she can beat in a language, up to the end of her class there (those before her placement do not count)
-function lgCap(l){const o='orthographe';return Math.min(classTop(o,l)+1,orthLevels(l))-(level(o,l)-winsAt(o,l))}
+// how many monsters she can beat in a language, up to the end of her class there (the ones she skipped do not count)
+function lgCap(l){const o='orthographe',G=gotLevels(o,l),t=Math.min(classTop(o,l)+1,orthLevels(l));let n=G.length;for(let L=level(o,l);L<t;L++)if(!G.includes(L))n++;return n}
 // the n-th monster beaten in every chosen language; a language without an n-th monster in her class does not hold it back
-function lgAll(n){return catLangs('orthographe').every(l=>winsAt('orthographe',l)>=n||lgCap(l)<n)}
+function lgAll(n){return catLangs('orthographe').every(l=>gotN('orthographe',l)>=n||lgCap(l)<n)}
 function lgTop(){return Math.max(0,...catLangs('orthographe').map(lgCap))}
 // how many of them she has: a victory that makes one more gives the bonus
 function lgBonusLevel(){if(!lgBonusOn())return 0;let t=0;for(let n=1,top=lgTop();n<=top;n++)if(lgAll(n))t++;return t}
@@ -7225,7 +7265,7 @@ function gearWhen(c,n){return c==='dictee'?tt('bonus {n}',{n}):tt('monstre {n}',
 function gearGo(c){return c==='dictee'?'#orthographe/test':'#'+c+'/test'}
 // « Prochain bonus », with what is left: the languages done (✓) and the ones still to fight at that level
 function lgBonusLine(){if(!lgBonusOn()||lgBonusN()>=ladderOf('dictee').length)return '';const top=lgTop();let at=1;while(at<=top&&lgAll(at))at++;if(at>top)return '';
- return `<p class="bonusline"><span class="bic">🏅</span> <span>${pl(at,tt('Cadeau bonus : {n} monstre par langue',{n:at}),tt('Cadeau bonus : {n} monstres par langue',{n:at}))}</span> ${catLangs('orthographe').map(l=>{const w=winsAt('orthographe',l),ok=w>=at||lgCap(l)<at;
+ return `<p class="bonusline"><span class="bic">🏅</span> <span>${pl(at,tt('Cadeau bonus : {n} monstre par langue',{n:at}),tt('Cadeau bonus : {n} monstres par langue',{n:at}))}</span> ${catLangs('orthographe').map(l=>{const w=gotN('orthographe',l),ok=w>=at||lgCap(l)<at;
   return `<span class="bfl${ok?' ok':''}">${LANGS[l].flag} ${ok?'✓':w+' / '+at}</span>`}).join(' ')}</p>`}
 // how many monsters she has beaten in a subject, every language together (not the count of its presents)
 // JEU-75: the monsters really met and beaten (a child placed further does not count the skipped ones)
@@ -7242,8 +7282,12 @@ function numSpec(n,l){return{n,l,s:0}}
 function makeNum(sp){const n=sp.n,l=sp.l;if(!KEYS[l]||!Number.isFinite(n))return null;
  const th=numTheme(l),w=NumWords.say(n,l);return{type:th,kind:th,form:'num',id:'n'+n,n,lg:l,spec:{n,l},k:'n:'+l+':'+n,say:tt('Écrire {n} en lettres',{n}),a:w,cat:tt('Les nombres en lettres'),icon:'🔢',statKey:nKey(l),missKey:NMISS,missId:l+':'+n,missItem:{lang:l,n},catId:'orthographe'}}
 // a Test at level L: about 3 numbers in 15, the rest on the themes (Mandarin: numbers only for now)
-function buildOrthTest(L,lang,mon=L){const words=sQs('orthographe',lang).some(q=>q.lvl<=L),qs=words?buildSciTest(L,'orthographe',lang,TEST_N-3,mon):[];
- dicteeNumbers(lang,numStep(L,lang),TEST_N-qs.length).forEach(n=>qs.push(makeNum(numSpec(n,lang))));return shuffle(qs)}
+function buildOrthTest(L,lang,mon=L){const words=sQs('orthographe',lang).some(q=>q.lvl<=L),mix=testMix(),n=words?3:TEST_N,step=numStep(L,lang);
+ // JEU-141: numbers and words share the same new and missed questions. Numbers are new only when this monster opens their step
+ const nw=newLv('orthographe',mon,lang),grown=nw.length&&step>numStep(Math.min(...nw)-1,lang),due=missDue(NMISS,x=>x.lang===lang,99).length;
+ const nMiss=words?Math.min(1,mix.miss,due):mix.miss,nNew=!grown?0:words?1:mix.fresh;
+ const nums=dicteeNumbers(lang,step,n,false,{miss:nMiss,fresh:nw.length&&!grown?n:nNew});
+ return shuffle((words?buildSciTest(L,'orthographe',lang,TEST_N-nums.length,mon,{miss:mix.miss-nMiss,fresh:mix.fresh-nNew}):[]).concat(nums.map(n=>makeNum(numSpec(n,lang)))))}
 // one question of the placement fight, at level L
 function orthProbe(L,lang,k){const p=k%3===2?[]:sQs('orthographe',lang).filter(x=>+x.lvl===L&&!sciExOnly(x));if(p.length)return makeSci(sspec(pick(p).id),'orthographe');
  const j=numStep(L,lang),[a,b]=nRange(j,lang);return makeNum(numSpec(rnd(j?nLad(lang)[j-1][1]+1:a,b),lang))}
@@ -7252,7 +7296,7 @@ function orthographe(b,c){const cat='orthographe',ls=catLangs(cat);
  if(b==='test'){if(c&&ls.includes(c))return orthTest(c);if(ls.length<2)return orthTest(ls[0]);
   header(QCM[cat].title(),'#'+cat);
   view().innerHTML=`<p class="sect">${tt('Choisis ta langue de combat')}</p><div class="list">${ls.map(l=>{const n=level(cat,l);
-   return `<button class="item ex fight" data-go="#${cat}/test/${l}"><span class="mini">${monsterSVG(n,cat,l)}</span><span class="tx"><b>${langRow(cat,l)}</b><small>${classDone(cat,l)?'🎓 '+tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):tt('Niveau {L} : {name}',{L:n,name:esc(monsterName(n,cat,l))})}${runGet(cat,l)?' · ⚔️ '+tt('combat à finir'):cdOf(cat,l)?' · 😴 '+tt('fait la sieste'):''}</small></span></button>`}).join('')}</div>${lgBonusLine()}`;
+   return `<button class="item ex fight" data-go="#${cat}/test/${l}"><span class="mini">${monsterSVG(n,cat,l)}</span><span class="tx"><b>${langRow(cat,l)}</b><small>${classDone(cat,l)?'🎓 '+tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):tt('Niveau {L} : {name}',{L:n+1,name:esc(monsterName(n,cat,l))})}${runGet(cat,l)?' · ⚔️ '+tt('combat à finir'):cdOf(cat,l)?' · 😴 '+tt('fait la sieste'):''}</small></span></button>`}).join('')}</div>${lgBonusLine()}`;
   return view().querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go))}
  if(b==='exercice'){if(c&&sThemes(cat).some(t=>t.id===c)){if(exOpen(cat,c))return orthExercise(c);c=orthLang(c)}return orthMenu(c&&ls.includes(c)?c:'')}
  catHome(cat)}
@@ -7278,7 +7322,7 @@ function orthExercise(id){const cat='orthographe',lang=orthLang(id),T=sThemes(ca
 // A device without any progress (a new browser before its first sync) waits: marking it fused there would send
 // devoirs.fusion and an empty bonus to the other devices before her real progress is moved (seen 22/12, release thread).
 function orthMigrate(){if(orthFused()||!hasProgress())return false;
- const sum=wins('dictee'),had=ladderOf('dictee').slice(0,sum),ui=UIL==='en'?'en-GB':'fr-FR',o='orthographe',P=(c,l)=>store.get(placeKey(c,l),null);
+ const sum=winsBefore('dictee'),had=ladderOf('dictee').slice(0,sum),ui=UIL==='en'?'en-GB':'fr-FR',o='orthographe',P=(c,l)=>store.get(placeKey(c,l),null);
  const oL=level(o),oP=P(o),all=['fr-FR','en-GB','zh-CN'];
  all.forEach(l=>{const dL=l==='fr-FR'?0:level('dictee',l),own=l===ui&&(oL>0||oP),fromO=own&&oL>=dL,L=Math.max(level(o,l),fromO?oL:dL),p=fromO?oP:l==='fr-FR'?null:P('dictee',l);
   if(L>0)store.set(lvlKey(o,l),L);if(p&&!P(o,l))store.set(placeKey(o,l),p);
@@ -7297,16 +7341,17 @@ function orthMigrate(){if(orthFused()||!hasProgress())return false;
  return true}
 /* ---------- Mon personnage: her look, her outfits, the monsters she beat ---------- */
 const heroName=()=>String(store.get('devoirs.name','')||'').trim().slice(0,24);
-// Which victory brings a ladder entry ("F1" -> 15), to tell her when a locked familiar or theme comes.
+// Which monster brings a ladder entry ("F1" -> 32), to tell her when a locked familiar or theme comes.
 const atWin=(e,c)=>ladderOf(c).indexOf(e)+1;
-// the victory that brings the next familiar (F) or theme (T) of a category, still to win (0: none left)
-const nextAt=(c,k)=>{const v=wins(c);const i=ladderOf(c).findIndex((e,j)=>e[0]===k&&j>=v);return i<0?0:i+1};
+// the monster that brings the next familiar (F) or theme (T) of a category, still to win (0: none left): the first one ahead
+// of her, else a skipped one
+const nextAt=(c,k)=>{const W=rowsWon(c),n=Math.min(...rowsNext(c),Infinity),L=ladderOf(c).map((e,j)=>e[0]===k&&!W.includes(j+1)?j+1:0).filter(Boolean);return L.find(r=>r>=n)||L[0]||0};
 // Familiars and themes, as boxes: what she has first, then what is still hidden (padlock), in the order she will win them.
 const orderPicks=l=>l.sort((x,y)=>(y.own-x.own)||(x.n-y.n)).map(x=>x.h).join('');
 const pickCats=()=>Object.keys(CATS).filter(hasGear);
 // pform: under each grown familiar, « Petit » and « Grand » to choose its form (JEU-38, Mes familiers only)
 function petPicks(pform){const mine=myPets(),cur=myPet(),l=[];
- pickCats().filter(c=>PETS[c]).forEach(c=>PETS[c].forEach((p,i)=>{const m=mine.find(x=>x.cat===c&&x.i===i),n=atWin('F'+i,c),nx=!m&&n===wins(c)+1;if(!m&&!gearNext(c))return;
+ pickCats().filter(c=>PETS[c]).forEach(c=>PETS[c].forEach((p,i)=>{const m=mine.find(x=>x.cat===c&&x.i===i),n=atWin('F'+i,c),nx=!m&&rowsNext(c).includes(n);if(!m&&!gearNext(c))return;
   l.push({own:m?1:0,n,h:m?((m.grew||petFeteHas(c,i))&&pform?'<div class="pcell">':'')+`<button class="pick" data-pet="${c}:${i}" aria-pressed="${!!cur&&cur.cat===c&&cur.i===i}"><span class="pimg">${petPicture(c,i,m.stage)}</span><b>${esc(p.short)}</b><small>${CATS[c].icon} ${m.grew?tt('a grandi !'):esc(CATS[c].name)}</small></button>`+(m.grew&&pform?`<div class="pform" role="group" aria-label="${esc(p.short)}"><button data-pf="${c}:${i}:1" aria-pressed="${m.stage<2}">${tt('Petit')}</button><button data-pf="${c}:${i}:0" aria-pressed="${m.stage>1}">${tt('Grand')}</button></div>`:'')+((m.grew||petFeteHas(c,i))&&pform?petFeteSwitch(c,i)+'</div>':'')
    :nx?`<button class="pick locked next" data-go="${gearGo(c)}" aria-label="${tt('Combattre pour le gagner')}"><span class="pimg">${petPicture(c,i,1)}${lockBadge(1)}</span><b>???</b><small>${CATS[c].icon} ${gearWhen(c,n)}</small></button>`
    :`<div class="pick locked"><span class="pimg">${petPicture(c,i,1)}${lockBadge(0)}</span><b>???</b><small>${CATS[c].icon} ${gearWhen(c,n)}</small></div>`})}));
@@ -7315,7 +7360,7 @@ function petPicks(pform){const mine=myPets(),cur=myPet(),l=[];
   l.unshift({own:1,n:0,h:((bm.grew||petFeteHas('bonus',bm.i))&&pform?'<div class="pcell">':'')+`<button class="pick" data-pet="bonus:${bm.i}" aria-pressed="${!!cur&&cur.cat==='bonus'&&cur.i===bm.i}"><span class="pimg">${petPicture('bonus',bm.i,bm.stage)}</span><b>${esc(p.short)}</b><small>🥚 ${bm.grew?tt('a grandi !'):tt('Mon premier œuf')}</small></button>`+(bm.grew&&pform?`<div class="pform" role="group" aria-label="${esc(p.short)}"><button data-pf="bonus:${bm.i}:1" aria-pressed="${bm.stage<2}">${tt('Petit')}</button><button data-pf="bonus:${bm.i}:0" aria-pressed="${bm.stage>1}">${tt('Grand')}</button></div>`:'')+((bm.grew||petFeteHas('bonus',bm.i))&&pform?petFeteSwitch('bonus',bm.i)+'</div>':'')})}
  return `<button class="pick" data-pet="" aria-pressed="${!cur}"><span class="pimg"><span class="none">—</span></span><b>${tt('Aucun')}</b><small>&nbsp;</small></button>`+orderPicks(l)}
 function themePicks(){const cur=themeRef(),l=[];
- pickCats().filter(c=>THEMES[c]).forEach(c=>THEMES[c].forEach((t,i)=>{const own=gearState(c).themes.includes(i),n=atWin('T'+i,c),nx=!own&&n===wins(c)+1;if(!own&&!gearNext(c))return;
+ pickCats().filter(c=>THEMES[c]).forEach(c=>THEMES[c].forEach((t,i)=>{const own=gearState(c).themes.includes(i),n=atWin('T'+i,c),nx=!own&&rowsNext(c).includes(n);if(!own&&!gearNext(c))return;
   l.push({own:own?1:0,n,h:own?`<button class="pick" data-th="${c}:${i}" aria-pressed="${!!cur&&cur.cat===c&&cur.i===i}">${themeSwatch(c,i)}<b>${esc(t.name)}</b><small>${CATS[c].icon} ${esc(CATS[c].name)}</small></button>`
   :nx?`<button class="pick locked next" data-go="${gearGo(c)}" aria-label="${tt('Combattre pour le gagner')}"><span class="tswbox">${themeSwatch(c,i)}${lockBadge(1)}</span><b>???</b><small>${CATS[c].icon} ${gearWhen(c,n)}</small></button>`
   :`<div class="pick locked"><span class="tswbox">${themeSwatch(c,i)}${lockBadge(0)}</span><b>???</b><small>${CATS[c].icon} ${gearWhen(c,n)}</small></div>`})}));
@@ -7420,10 +7465,10 @@ function wardrobeScreen(){header(tt('Ma garde-robe'),'#');
  const save=()=>{store.set('devoirs.outfit',o);companionCat=undefined;companion('')};
  const draw=()=>{const have=wardrobe(),cur=myOutfit(),n=Object.keys(cur).length;
   // what she has not won yet, as silhouettes with the monster that brings it and a padlock; the next one in each category has an open padlock and leads to the test
-  const locked=[];Object.keys(EQUIP).filter(c=>hasGear(c)&&gearNext(c)).forEach(c=>{const st=gearState(c),nx=wins(c)+1,nr=nx,nc=nx; // open padlock: what her very next victory there brings
-   EQUIP[c].forEach((_,j)=>{if(!st.acc.includes(j)){const n=atWin('A'+j,c);if(n)locked.push({s:slotOf(c,j),c,j,n,next:n===nx})}});
-   (ROBES[c]||[]).forEach((_,j)=>{if(!st.robes.includes(j)){const n=atWin('R'+j,c);if(n)locked.push({s:'robe',c,j,n,next:n===nr})}});
-   (SHOES[c]||[]).forEach((_,j)=>{if(!st.shoes.includes(j)){const n=atWin('C'+j,c);if(n)locked.push({s:'shoes',c,j,n,next:n===nc})}})});
+  const locked=[];Object.keys(EQUIP).filter(c=>hasGear(c)&&gearNext(c)).forEach(c=>{const st=gearState(c),NX=rowsNext(c); // open padlock: what her very next victory there brings
+   EQUIP[c].forEach((_,j)=>{if(!st.acc.includes(j)){const n=atWin('A'+j,c);if(n)locked.push({s:slotOf(c,j),c,j,n,next:NX.includes(n)})}});
+   (ROBES[c]||[]).forEach((_,j)=>{if(!st.robes.includes(j)){const n=atWin('R'+j,c);if(n)locked.push({s:'robe',c,j,n,next:NX.includes(n)})}});
+   (SHOES[c]||[]).forEach((_,j)=>{if(!st.shoes.includes(j)){const n=atWin('C'+j,c);if(n)locked.push({s:'shoes',c,j,n,next:NX.includes(n)})}})});
   locked.sort((a,b)=>a.n-b.n);
   view().innerHTML=`<div class="wrd"><div class="wrdme"><div class="mascot m-idle" id="bigme">${avatarSVG('')}</div></div><div class="wrdlist">
    <div class="wtabs">${WTABS().filter(t=>t.s.some(sl=>have.some(x=>x.s===sl)||locked.some(x=>x.s===sl))).map(t=>`<button data-wt="${t.s[0]}"><img src="art/bord/lw/${t.i}.webp" alt="">${t.n}</button>`).join('')}</div>
@@ -7481,7 +7526,7 @@ function avRow(a,k,title,sw){const pics=k==='hair'||k==='genre';
 // Keys: 's:<cat>:<j>', 'm:<cat>:<L>', 'm:dictee:<lang>:<L>'. The book: devoirs.album, see albumGet below;
 // pages: one per category with its decor, then blank pages. x, y: centre in % of the page; s: width in % of the page; r: degrees.
 const STKS=()=>window.STK||{};
-// (gotTop, not level: a first fight done again, PAR-40, can lower the level, and nothing won is taken back)
+// (gotLevels: the monsters really beaten. One skipped by the first fight is not in her album until she beats it, JEU-139)
 function myStickers(){const l=[];Object.keys(CATS).filter(hasGear).forEach(c=>{if(STKS()[c])gearState(c).stickers.forEach(j=>l.push('s:'+c+':'+j))});
  // 4.122 (Glums, backlog JEU-39): a monster only once in the list. The Lecture monsters are the same in every language
  // (same drawing, same name): one beaten in two languages is listed once, under the first language it was beaten in.
@@ -7490,8 +7535,8 @@ function myStickers(){const l=[];Object.keys(CATS).filter(hasGear).forEach(c=>{i
  Object.keys(CATS).filter(isShown).forEach(c=>{if(langCat(c)){const seen=new Set();
   // CON-73: Orthographe keeps the keys it had: its own monsters in French, those of the dictation in the other languages
   // (and the ones she had beaten in the French dictation)
-  if(c==='orthographe'){for(let L=0;L<gotTop('dictee','fr-FR');L++)l.push(`m:dictee:fr-FR:${L}`);for(let L=0;L<Math.max(gotTop(c),gotTop(c,'fr-FR'));L++)l.push(`m:${c}:${L}`);['en-GB','zh-CN'].forEach(g=>{for(let L=0;L<gotTop(c,g);L++)l.push(`m:dictee:${g}:${L}`)});return}
-  catLangs(c).forEach(g=>{for(let L=0;L<gotTop(c,g);L++){const id=L;if(seen.has(id))continue;seen.add(id);l.push(`m:${c}:${g}:${L}`)}})}else for(let L=0;L<gotTop(c);L++)l.push(`m:${c}:${L}`)});return l}
+  if(c==='orthographe'){gotLevels('dictee','fr-FR').forEach(L=>l.push(`m:dictee:fr-FR:${L}`));[...new Set([...gotLevels(c),...gotLevels(c,'fr-FR')])].sort((a,b)=>a-b).forEach(L=>l.push(`m:${c}:${L}`));['en-GB','zh-CN'].forEach(g=>gotLevels(c,g).forEach(L=>l.push(`m:dictee:${g}:${L}`)));return}
+  catLangs(c).forEach(g=>gotLevels(c,g).forEach(L=>{if(seen.has(L))return;seen.add(L);l.push(`m:${c}:${g}:${L}`)}))}else gotLevels(c).forEach(L=>l.push(`m:${c}:${L}`))});return l}
 function stickerArt(k){const p=String(k).split(':');
  if(p[0]==='s'){const e=(STKS()[p[1]]||[])[+p[2]],nl=newLook()&&NL.sticker&&NL.sticker(p[1],+p[2]);return nl?`<svg viewBox="0 0 64 64" aria-hidden="true">${nl}</svg>`:e?`<svg viewBox="0 0 64 64" aria-hidden="true">${e[1]}</svg>`:''}
  if(p[0]==='m')return p.length>3?monsterSVG(+p[3],p[1],p[2]):monsterSVG(+p[2],p[1]);return ''}
@@ -7578,11 +7623,13 @@ function albumScreen(pageId){header(tt('Mon album'),'#');let A=albumGet(),pi=Mat
 
 /* ---------- home ---------- */
 // What her victories unlocked, oldest first, for the kinds given ('S' stickers, 'ARC' clothes): each category's
-// victory v brought ladderOf(cat)[v-1]; its time is that of the matching won Test in devoirs.tests (id = 't' + time in base 36).
+// monster v brought ladderOf(cat)[v-1]; its time is that of its won Test in devoirs.tests (id = 't' + time in base 36). Where
+// the monsters of several languages add up (sumCat), the last victories are the last won Tests.
 // Victories older than the log count as oldest. The home boxes show the last three (Glums: "les derniers unlock").
 function lastUnlocks(cats,kinds){const T=store.get(TKEY,[]),out=[];
- cats.filter(hasGear).forEach(c=>{const w=wins(c),ts=T.filter(x=>(x.a===c||c==='dictee'&&x.bo)&&x.win).map(x=>parseInt(String(x.id).slice(1),36)||0);
-  ladderOf(c).slice(0,w).forEach((e,i)=>{if(!kinds.includes(e[0]))return;const k=ts.length-(w-(i+1));out.push({c,e,t:k>=1?ts[k-1]:0,v:i+1})})});
+ cats.filter(hasGear).forEach(c=>{const W=rowsWon(c),L=ladderOf(c),won=T.filter(x=>(x.a===c||c==='dictee'&&x.bo)&&x.win),at=x=>x?parseInt(String(x.id).slice(1),36)||0:0;
+  W.forEach((v,i)=>{const e=L[v-1];if(!e||!kinds.includes(e[0]))return;out.push({c,e,t:at(sumCat(c)?won[won.length-W.length+i]:won.find(x=>x.lvl===v-1)),v})});
+  plusOf(c).forEach(e=>{if(kinds.includes(e[0]))out.push({c,e,t:0,v:0})})});
  return out.sort((a,b)=>a.t-b.t||a.v-b.v)}
 // Every home box keeps its title on one line and its text on one line, all boxes with the same sizes (Glums):
 // start big and go down a pixel at a time until nothing is cut.
@@ -7831,9 +7878,10 @@ function classSize(c,l){const t=stopTop(c,l||undefined);return t<Infinity?t+1:0}
 // o.pct: the share of the class done, at the end, in place of the last
 // level (PAR-86, Glums chose both: the level on the bar, the percentage at its end)
 const pctText=p=>UIL==='fr'?p+'\u00a0%':p+'%';
-const levelSaid=(n,all)=>tt('Niveau {n} sur {all}',{n,all});
-function barHTML(n,all,on,done,{pct}={}){const p=Math.round(Math.max(0,Math.min(1,done?1:all?n/(all+1):0))*100),said=done?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):on?levelSaid(n,all)+(pct?` (${pctText(p)})`:''):tt('Pas commencé');
- return `<span class="epb${on||done?'':' off'}" role="img" aria-label="${said}" title="${said}"><i style="width:${p}%"></i>${on&&!done?`<b style="left:${p}%">${n}</b>`:''}</span><span class="epn" aria-hidden="true">${done?'<span class="ic">🎓</span>':pct?pctText(p):all}</span>`}
+// L: the level of her next monster, from 0; said from 1, the row of the Excel and what the fight shows (JEU-148)
+const levelSaid=(L,all)=>tt('Niveau {n} sur {all}',{n:L+1,all});
+function barHTML(L,all,on,done,{pct}={}){const p=Math.round(Math.max(0,Math.min(1,done?1:all?L/all:0))*100),said=done?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):on?levelSaid(L,all)+(pct?` (${pctText(p)})`:''):tt('Pas commencé');
+ return `<span class="epb${on||done?'':' off'}" role="img" aria-label="${said}" title="${said}"><i style="width:${p}%"></i>${on&&!done?`<b style="left:${p}%">${L+1}</b>`:''}</span><span class="epn" aria-hidden="true">${done?'<span class="ic">🎓</span>':pct?pctText(p):all}</span>`}
 function started(c,l){return level(c,l||undefined)>0||!!store.get(placeKey(c,l),null)||!!lastTest(c,l)}
 // what waits: a sleeping monster or an unfinished fight, with its picture
 function waitCard(){const row=(L,x,said,end,at)=>`<div class="epx"${at||''}><span class="epm">${monsterSVG(L,x.cat,x.lang)}</span><span><b>${unitName(x.cat,x.lang)}</b><small>${said}</small></span>${end}</div>`,
@@ -7845,7 +7893,7 @@ function weekTab(){const b=bilan3(),f=firstRecap();
  return weekCard()+(b||f?`<section class="epc">${b}${f}</section>`:`<section class="epc"><p class="epnone">${tt('Pas encore joué cette semaine.')}</p></section>`)+waitCard()}
 function subjectsTab(){return `<section class="epc"><h2>🎓 ${tt('Progression dans le {classe}',{classe:CLASS_NAME(gradeNow())})}</h2><div class="epl">${parentCats().flatMap(c=>catLangs(c).map(l=>{
   const n=classSize(c,l),L=level(c,l||undefined),on=started(c,l);
-  return `<button class="eps${on?'':' epoff'}" data-go="#suivi/${c}${l?'/'+l:''}"><span class="ic">${CATS[c].icon}</span><b>${unitName(c,l)}</b>${barHTML(L,n-1,on,on&&n&&L>=n,{pct:true})}<span class="chev" aria-hidden="true">›</span></button>`})).join('')}</div></section>`}
+  return `<button class="eps${on?'':' epoff'}" data-go="#suivi/${c}${l?'/'+l:''}"><span class="ic">${CATS[c].icon}</span><b>${unitName(c,l)}</b>${barHTML(L,n,on,on&&n&&L>=n,{pct:true})}<span class="chev" aria-hidden="true">›</span></button>`})).join('')}</div></section>`}
 function settingsTab(){const nav=(ic,t,h)=>`<button class="epr" data-go="${h}"><span class="ic">${ic}</span><b>${t}</b><span class="chev" aria-hidden="true">›</span></button>`,
   sw=(ic,t,id,on)=>`<label class="epr"><span class="ic">${ic}</span><b>${t}</b><input type="checkbox" class="pswitch" id="${id}"${on?' checked':''}></label>`;
  return `${SBX?'':`<section class="epc"><h2>${tt("L'enfant")}</h2><div class="epl">${nav('👨‍👩‍👧',tt('Les enfants'),'#enfants')}${classSetting()}${nav('📚',tt('Choix des matières'),'#matieres')}${nav(UI_LANGS[UIL].flag,tt('Choix de la langue'),'#langue')}</div></section>`}
@@ -7902,7 +7950,7 @@ function progress(c,l){if(!CATS[c]||!isShown(c)||catSoon(c)){location.replace('#
  l=langCat(c)?(catLangs(c).includes(l)?l:catLangs(c)[0]):'';header(CATS[c].name+(l&&catLangs(c).length>1?' '+LANGS[l].flag:''),'#espace/matieres');
  const L=level(c,l||undefined),n=classSize(c,l),t=lastTest(c,l),K=skills(c,l).sort((a,b)=>(b[3]>0)-(a[3]>0)),P=priorities(c,l);
  const on=started(c,l),done=n&&L>=n;
- view().innerHTML=`<div class="ep adult"><section class="epc eph"><span class="ic">${CATS[c].icon}</span><p class="big">${done?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):on?levelSaid(L,n-1):tt('Pas commencé')}</p>${barHTML(L,n-1,on,done,{pct:true})}${startLevel(c,L,l)?epStat('🌱',tt('niveau de départ, à confirmer')):t?epStat('🗡️',tt('Dernier test : {ok}/{n}, {when}',{ok:t.ok,n:t.n,when:esc(whenText(t.d))})):''}</section>
+ view().innerHTML=`<div class="ep adult"><section class="epc eph"><span class="ic">${CATS[c].icon}</span><p class="big">${done?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):on?levelSaid(L,n):tt('Pas commencé')}</p>${barHTML(L,n,on,done,{pct:true})}${startLevel(c,L,l)?epStat('🌱',tt('niveau de départ, à confirmer')):t?epStat('🗡️',tt('Dernier test : {ok}/{n}, {when}',{ok:t.ok,n:t.n,when:esc(whenText(t.d))})):''}</section>
   ${on?prioCard(P):''}
   ${K.length?`<section class="epc"><h2>${tt('Compétences')}</h2><div class="epl">${K.map(k=>skillRow(k,P.low.some(x=>c==='maths'||k[2]==='💯'?x[0]===k[2]:x[1]===k[0]))).join('')}</div></section>`:''}
   ${started(c,l)?weekCard(c,l):''}${errorsCard(c,l)}
@@ -8325,8 +8373,8 @@ const seen=store.get('devoirs.guide',null)||[];if(seen.includes(kind))return;
 /* ---------- trial fight (placement), first visit of each subject, for a profile made by the first launch ---------- */
 /* Glums' choices (2026-12-20): about 2 minutes, presented by the mascot, it cannot be lost. Its questions climb from a
    little below the start of the child's class (devoirs.grade) to two thirds of it (placeTop), one per probe level; the child starts
-   where trialPlace() puts her, all the answers counted. It always gives the first unlock (it counts as
-   the first victory, winsAt()), and the mascot then shows the wardrobe. Never for Chloé (no devoirs.ftue.place). */
+   where trialPlace() puts her, all the answers counted. It counts as the monster just
+   under her start and gives its row (JEU-148); a child placed at the very beginning gets nothing yet, her first monster is next. Never for Chloé (no devoirs.ftue.place). */
 // 4.80: Lecture starts at the first monster for every child (Glums' card), no placement trial
 const placeNeeded=(cat,lang)=>{const f=store.get(FTUE_KEY,null);return !!(cat!=='lecture'&&f&&f.place)&&!store.get(placeKey(cat,lang),null)&&level(cat,lang)===0};
 const GRADE_START={maths:{CP:0,CE1:24,CE2:40},geo:{CP:0,CE1:10,CE2:20},science:{CP:0,CE1:14,CE2:24},histoire:{CP:0,CE1:0,CE2:UIL==='en'?0:10},orthographe:{CP:0,CE1:24,CE2:36},grammaire:{CP:0,CE1:0,CE2:10},lecture:{CP:0}};
@@ -8365,8 +8413,8 @@ function guideTip(text,target,pose='point',say){const old=$('ftip');if(old)old.r
 // PAR-30 (Glums 22/12): the child never reads or hears « essai »: the first fight of a subject is shown as an ordinary
 // fight (its monster's name, the subject as title); only the parents' screens still call it a trial fight.
 // PAR-40 (Glums 23/12): redo = the same fight done again, opened by a parent from « Suivi ». Left before the end, nothing
-// changes. Finished: a new starting level, the victories (so the presents) kept in place.w, the monsters already beaten in
-// place.b, as [first, after the last] ranges.
+// changes. Finished: a new starting level, the monsters already beaten (so their presents) kept in place.b, as
+// [first, after the last] ranges.
 function trialIntro(cat,lang,redo){arenaStop();battle=null;header(CATS[cat].name,'#');companion(cat);if(redo){pgateClose();$('parbtn').hidden=true} // the device goes to the child (PAR-48)
  if(UIL==='zh'&&cat!=='lecture')document.body.classList.toggle('pyon',pyShown(cat,lang||undefined)); // the same rule as route(), for a fight opened from the subject's page
  const R=redo?null:trunGet(cat,lang); // JEU-110: a starting fight left on the way goes on where she was
@@ -8386,8 +8434,8 @@ function trialResume(cat,lang,R){const mk=cat==='maths'?make:cat==='geo'?makeGeo
  arenaStart(cat,R.levels[0],lang);Object.assign(battle,{trial:{cat,lang,redo:false,levels:R.levels,qs,log:R.log.slice()},hits:999,max:999,hp:999});
  const a=$('arena');if(a)a.classList.add('trialarena');const E={id:'test',title:'Test'};
  if(cat==='maths')runMaths(E,qs,true,R);else runChoice(E,qs,true,{cat,lang},R);return true}
-function trialRedoEnd(T,ok,n){const {cat,lang}=T,k=placeKey(cat,lang),p=store.get(k,null)||{L:0},w=winsAt(cat,lang),L0=level(cat,lang),L=Math.min(trialPlace(T.levels,T.log),placeTop(cat,lang,true));
- store.set(k,{L,d:today(),w:w-1,b:[...(p.b||[]),[Math.max(0,p.L-1),L0]]});store.set(lvlKey(cat,lang),L);runClear(cat,lang);store.set(cdKey(cat,lang),null);track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});sfx('victory');
+function trialRedoEnd(T,ok,n){const {cat,lang}=T,k=placeKey(cat,lang),p=store.get(k,null)||{L:0},had=rowsWon(cat),L0=level(cat,lang),L=Math.min(trialPlace(T.levels,T.log),placeTop(cat,lang,true));
+ const b=[...(p.b||[]),[gotFrom(cat,lang),L0]];if(L>0&&!had.includes(L))rowWin(cat,L);store.set(k,{L,d:today(),b});store.set(lvlKey(cat,lang),L);if(L>0&&!had.includes(L))seenBefore(cat,L,!rewardOf(cat,L)); /* JEU-148: the monster under her new start gives its present, back on home */runClear(cat,lang);store.set(cdKey(cat,lang),null);track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});sfx('victory');
  view().innerHTML=`<div class="party end trial"><div class="duel"><div class="mascot m-party">${avatarSVG('')}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
   <p>${pl(ok,tt('{ok} bonne réponse sur {n}.',{ok,n}),tt('{ok} bonnes réponses sur {n}.',{ok,n}))}</p>${guideHTML(G_SAY.redoEnd,'cheer')}
   <div class="row"><button class="btn main big" id="tfight">⚔️ ${tt('Combattre {name}',{name:esc(monsterName(L,cat,lang))})}</button></div></div>`;
@@ -8396,12 +8444,12 @@ function trialRedoEnd(T,ok,n){const {cat,lang}=T,k=placeKey(cat,lang),p=store.ge
 // 4.104 (backlog PAR-01, defects seen on the first-launch board): no level number (« niveau 23 ») and no table of the
 // mistakes at the end of the trial fight, it only places her; after the present, ONE button (wear it, or fight).
 function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();const {cat,lang}=T;trunClear(cat,lang);if(T.redo)return trialRedoEnd(T,ok,n);
- const first=ftuePicking();ftueFirstFightDone();const L=Math.min(trialPlace(T.levels,T.log),placeTop(cat,lang)),w0=wins(cat),b0=lgBonusLevel(); // PAR-52, JEU-60: monsters left to beat in her class
+ const first=ftuePicking();ftueFirstFightDone();const L=Math.min(trialPlace(T.levels,T.log),placeTop(cat,lang)),had=rowsWon(cat),b0=lgBonusLevel();if(L>0&&!sumCat(cat)&&!had.includes(L))rowWin(cat,L); // PAR-52, JEU-60: monsters left to beat in her class
  store.set(lvlKey(cat,lang),L);store.set(placeKey(cat,lang),{L,d:today()});track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});
- const v=wins(cat);earlyMini(cat,v);
+ const v=rowsWon(cat).find(r=>!had.includes(r))||0; // JEU-148: the row of the monster just under her start (0: she starts at the first)
  // CON-73: the first fight in a second language of Orthographe gives no second first present, but the bonus once every
  // language has had its first fight
- const bon=lgBonusWin(cat,b0),own=v>w0,rCat=own||!bon?cat:'dictee',rV=rCat===cat?v:bon,r=own||bon?rewardOf(rCat,rV):null;seenBefore(cat,v,!(r&&rCat===cat));if(bon&&!own)seenBefore('dictee',bon,!r);sfx('victory'); // TEC-37: seen once she opens it
+ const bon=lgBonusWin(cat,b0),own=v>0,rCat=own||!bon?cat:'dictee',rV=rCat===cat?v:bon,r=own||bon?rewardOf(rCat,rV):null;if(own)seenBefore(cat,v,!r);if(bon&&!own)seenBefore('dictee',bon,!r);sfx('victory'); // TEC-37: seen once she opens it
  // One thing after the other (Glums 4.45.3), in the same pages as any victory (PAR-82, 45-victoire.js): her present, then
  // she puts it on, then the next fight. Never the mistakes there: this fight only places her.
  const test=langCat(cat)?'#'+cat+'/test/'+lang:'#'+cat+'/test';
@@ -8451,7 +8499,7 @@ async function bkRead(path){if(window.mmCompte)return mmCompte.bkRead(path);
  const j=await bkCall(path);if(!j||!j.content)throw new Error('Sauvegarde introuvable.');
  const f=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));if(!f||!f.data||typeof f.data!=='object')throw new Error('Sauvegarde illisible.');return f}
 function bkSummary(data){const g=k=>{try{return JSON.parse(data[k])}catch(e){return null}},nm=g('devoirs.name'),t=g('devoirs.tests');
- const lv=Object.keys(data).filter(k=>k.startsWith('devoirs.lvl.')).sort().map(k=>{const [c,l]=k.slice(12).split('.');return `${CATS[c]?CATS[c].name:c}${l&&LANGS[l]?' '+LANGS[l].flag:''} ${g(k)}`});
+ const lv=Object.keys(data).filter(k=>k.startsWith('devoirs.lvl.')).sort().map(k=>{const [c,l]=k.slice(12).split('.');return `${CATS[c]?CATS[c].name:c}${l&&LANGS[l]?' '+LANGS[l].flag:''} ${(+g(k)||0)+1}`});
  return `${nm?`<b>${esc(nm)}</b> · `:''}${Array.isArray(t)?pl(t.length,tt('{n} test',{n:t.length}),tt('{n} tests',{n:t.length})):tt('aucun test')}${lv.length?` · ${tt('niveaux : {l}',{l:esc(lv.join(', '))})}`:''}`}
 async function bkRestore(path){if(SBX)throw new Error(tt("Pas pendant l'essai du premier lancement."));const f=await bkRead(path);
  await bkSave(bkSnap(),'avant-restauration');
@@ -8575,7 +8623,7 @@ function diplomasScreen(open){header(tt('Mes diplômes'),'#');const D=dipAll(),L
  view().innerHTML=`${have.length?`<div class="diplist">${have.map(x=>`<button class="dipmini" data-d="${esc(x.id)}" aria-label="${esc(x.grand?tt('Grand diplôme'):tt('Diplôme'))}">${diplomaCard(x.id,D[x.id])}</button>`).join('')}</div>`
   :`<div class="dipnone"><img src="${GUIDE.img('point')}" alt="" draggable="false"><p>${G_SAY.dipNone}</p></div>`}
   ${misVitrine()}
-  ${next.length?`<p class="sect">${tt('Les prochains diplômes')}</p><div class="dipnext">${next.map(x=>{const n=level(x.cat,x.lang||undefined),p=Math.max(0,Math.min(100,Math.round(100*n/x.L)));return `<button class="dipn" data-go="#${x.cat}/test${x.lang?'/'+x.lang:''}" style="--dc:var(--t-${x.cat})" aria-label="${esc(tt('Aller au test : {s}',{s:dipSubject(x.cat,x.lang)}))}"><span class="dipni">${ico(x.cat)||SECTIONS[x.cat][0]}</span><span><b>${esc(dipSubject(x.cat,x.lang))}</b><small>${tt('Diplôme du {classe} : bats le grand boss du niveau {L}',{classe:CLASS_NAME(x.k),L:x.L})}</small><span class="dipbar" aria-hidden="true"><i style="width:${p}%"></i></span></span><span class="dipnl">${n} / ${x.L}</span><span class="dipgo" aria-hidden="true">›</span></button>`}).join('')}</div>`:''}`; // JEU-127 (Glums 26/12): her stamps and medals come before the next diplomas, right under the ones she won
+  ${next.length?`<p class="sect">${tt('Les prochains diplômes')}</p><div class="dipnext">${next.map(x=>{const n=level(x.cat,x.lang||undefined),p=Math.max(0,Math.min(100,Math.round(100*n/(x.L+1))));return `<button class="dipn" data-go="#${x.cat}/test${x.lang?'/'+x.lang:''}" style="--dc:var(--t-${x.cat})" aria-label="${esc(tt('Aller au test : {s}',{s:dipSubject(x.cat,x.lang)}))}"><span class="dipni">${ico(x.cat)||SECTIONS[x.cat][0]}</span><span><b>${esc(dipSubject(x.cat,x.lang))}</b><small>${tt('Diplôme du {classe} : bats le grand boss du niveau {L}',{classe:CLASS_NAME(x.k),L:x.L+1})}</small><span class="dipbar" aria-hidden="true"><i style="width:${p}%"></i></span></span><span class="dipnl">${n} / ${x.L+1}</span><span class="dipgo" aria-hidden="true">›</span></button>`}).join('')}</div>`:''}`; // JEU-127 (Glums 26/12): her stamps and medals come before the next diplomas, right under the ones she won
  // SON-28: said when she comes (not over the tip of a first visit) and when he is touched
  const dn=view().querySelector('.dipnone img');if(dn){dn.onclick=()=>{sfx('pop');gSpeak(G_SAY.dipNone)};setTimeout(()=>{if(dn.isConnected&&!$('ftip'))gSpeak(G_SAY.dipNone)},1200)}
  view().querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>go('#diplomes/'+encodeURIComponent(b.dataset.d)));
@@ -8618,19 +8666,9 @@ const MINI_STAR=`<img class="mstar" src="art/lw/2b50.webp" alt="" draggable="fal
 // the guide over the rule, as in the first launch
 const miniGuide=say=>`<div class="minihead"><img class="mguide" src="${GUIDE.img('point')}" alt="" draggable="false"><p class="minirule">${esc(say)}</p></div>`;
 const miniBest=id=>+store.get('devoirs.mini.'+id+'.best',0)||0;
-// which games she has: the ladder step 'M0' won in that subject (12th victory, Glums' card)
-// JEU-57 (Glums 22/12, FTUE redesign for new customers): the first mini-game comes early, at the 4th victory counted
-// over all subjects, instead of the 12th victory of one subject. Only on a profile made by the first launch (never
-// Chloé's), only once, and only in a subject that has a game (otherwise it waits for the next victory in one that has).
-// The game of that subject moves to this victory: its ladder is pinned (devoirs.got.<cat>) to what she already won,
-// then M0; what came after moves one victory later, up to the 12th, where the game was. Nothing is lost or given twice.
-const EARLY_MINI=4;
-function earlyMini(cat,v){const f=store.get('devoirs.ftue',null);if(!f||!f.place||store.get('devoirs.minifirst',null)||!MINI[cat]||!isShown(cat))return false;
- if(MINI_CATS.some(c=>miniHave(c)))return false;
- const tot=Object.keys(CATS).reduce((a,c)=>a+wins(c),0);if(tot<EARLY_MINI)return false;
- const l=ladderOf(cat),m=l.indexOf('M0');if(m<0||m<=v-1)return false;
- store.set('devoirs.got.'+cat,[...l.slice(0,v-1),'M0']);store.set('devoirs.minifirst',cat);track('minijeu_tot',{c:cat,n:tot});return true}
-function miniHave(cat){return !!MINI[cat]&&hasGear(cat)&&ladderOf(cat).slice(0,wins(cat)).some(e=>e[0]==='M')}
+// which games she has: the ladder step 'M0' won in that subject (its 6th monster)
+// (JEU-57, a first mini-game at the 4th victory of any subject, is gone: only the Excel ladder decides, JEU-148)
+function miniHave(cat){return !!MINI[cat]&&hasGear(cat)&&gearState(cat).minis.length>0}
 // JEU-48 (Glums 22/12, his photo): a game's box on three lines, the name, the subject with its icon, the level and the record
 function miniScreen(which){const cats=Object.keys(MINI).filter(c=>isShown(c)||c==='dictee'&&(miniHave(c)||window._miniTry)); // CON-73: Mots mêlés stays to those who had won it
  if(which){const c=cats.find(k=>MINI[k].id===which);if(c&&(miniHave(c)||window._miniTry)){header(MINI[c].name(),'#minijeux');return MINI[c].play(c)}}
@@ -8645,7 +8683,7 @@ function miniEnd(id,score,again,line,won){const best=miniBest(id),rec=score>best
  // the fights of the game's subject, with a button that goes there; the last level, a bravo and the record to beat
  const now=miniTop(id),at=miniNextAt(cat),nextOk=won&&lv<10&&lv+1<=now,nextWait=won&&lv<10&&!nextOk,
   lvMsg=nextOk?`<p class="next mlvup">${now>was?tt('Niveau {n} débloqué !',{n:lv+1}):tt('Tu peux passer au niveau {n} !',{n:lv+1})}</p>`:
-  nextWait?`<p class="next">${at?tt('Le niveau {n} arrive à ta {v}e victoire en {c}. Gagne des combats pour le débloquer !',{n:lv+1,v:at,c:CATS[cat].name}):tt('Gagne des combats en {c} pour débloquer le niveau {n} !',{n:lv+1,c:CATS[cat].name})}</p>`:
+  nextWait?`<p class="next">${at?tt('Le niveau {n} arrive avec le monstre {v} en {c}. Gagne des combats pour le débloquer !',{n:lv+1,v:at,c:CATS[cat].name}):tt('Gagne des combats en {c} pour débloquer le niveau {n} !',{n:lv+1,c:CATS[cat].name})}</p>`:
   won&&lv>=10?`<p class="next mlvup">${tt('Tu as réussi le dernier niveau ! Rejoue pour battre ton record.')}</p>`:
   !won?`<p class="next">${tt('Pour ouvrir le niveau suivant : {g}',{g:MINI_GOAL[id].txt(lv)})}</p>`:'';
  if(now>was)miniPick[id]=now;
@@ -8742,13 +8780,13 @@ function miniMemory(cat){const lv=miniLv('memory'),NP=Math.max(4,lv+3),W=[...min
 // one below (devoirs.mini.<id>.open, synced; the next one is kept even above the cap, so a new tranche opens at once).
 // The level played is the highest she may play, unless she chose a lower one on the game screen (this visit only).
 const miniCat=id=>Object.keys(MINI).find(c=>MINI[c].id===id);
-function miniCap(cat){if(window._miniTry)return 10;const n=ladderOf(cat).slice(0,wins(cat)).filter(e=>e[0]==='M').length;return n?MINI_CAPS[Math.min(n,MINI_CAPS.length)-1]:0}
+function miniCap(cat){if(window._miniTry)return 10;const n=gearState(cat).minis.length;return n?MINI_CAPS[Math.min(n,MINI_CAPS.length)-1]:0}
 const miniOpen=id=>Math.min(10,Math.max(0,Math.floor(+store.get('devoirs.mini.'+id+'.open',0)||0)));
 const miniTop=id=>Math.min(miniOpen(id),miniCap(miniCat(id)));
 let miniPick={};
 function miniLv(id){const t=miniTop(id),p=miniPick[id];return p!=null&&p<=t?p:t}
-// the victory that brings the next tranche, to tell her (null when all are won)
-function miniNextAt(cat){const L=ladderOf(cat),w=wins(cat);for(let v=w;v<L.length;v++)if(L[v][0]==='M')return v+1;return null}
+// the monster that brings the next tranche, to tell her (null when all are won)
+function miniNextAt(cat){return nextAt(cat,'M')||null}
 // the row of levels on a game's screen: the ones she may play, the next ones locked
 function miniLevels(id){const t=miniTop(id),cur=miniLv(id);
  return `<div class="mlv" role="group" aria-label="${esc(tt('Niveau'))}">${Array.from({length:11},(_,l)=>`<button class="mlvb${l===cur?' on':''}" data-lv="${l}" ${l<=t?'':'aria-disabled="true" data-shut="1"'} aria-pressed="${l===cur}">${l<=t?l:'<img class="mlock" src="art/ui/lock-closed.webp" alt="" draggable="false">'}</button>`).join('')}</div>`}
@@ -8762,8 +8800,8 @@ function miniRuleBack(){const r=view().querySelector('.minirule.mwhy');if(r){r.t
 // JEU-96 (25/12): a closed level says why when touched: more victories in the subject (the ladder's tranches of
 // MINI_CAPS), or a round to win at the level before (and what that round asks), one level after the other
 function miniWhy(id,l){const cat=miniCat(id),open=miniOpen(id),G=MINI_GOAL[id];
- if(l>miniCap(cat)){const j=MINI_CAPS.findIndex(c=>c>=l),L=ladderOf(cat);let k=0,at=null;for(let v=0;v<L.length;v++)if(L[v][0]==='M'){if(k===j){at=v+1;break}k++}
-  const n=at?at-wins(cat):0,m=cat==='dictee'?'':CATS[cat].name;
+ if(l>miniCap(cat)){const j=MINI_CAPS.findIndex(c=>c>=l)-gearState(cat).minis.length,W=rowsWon(cat),r=Math.min(...rowsNext(cat),Infinity),at=ladderOf(cat).map((e,i)=>e[0]==='M'&&i+1>=r&&!W.includes(i+1)?i+1:0).filter(Boolean)[j]; // the tranches still to come, from her next monster on
+  const n=at?at-r+1:0,m=cat==='dictee'?'':CATS[cat].name;
   if(n>0&&m)return pl(n,tt('Ce niveau s’ouvre quand tu auras gagné encore {n} combat en {m}.',{n,m}),tt('Ce niveau s’ouvre quand tu auras gagné encore {n} combats en {m}.',{n,m}));
   return tt('Ce niveau s’ouvre avec d’autres victoires contre les monstres.')}
  if(l===open+1)return tt('Pour ouvrir ce niveau, réussis le niveau {p} : {goal}',{p:open,goal:G?G.txt(open):''});
@@ -9041,7 +9079,7 @@ window.addEventListener('hashchange',misGateLeft);
    Function declarations only: the home page draws before this file runs. */
 function firstEndSay(){return [tt("Bravo ! Regarde tout ce que tu as gagné aujourd'hui !"),tt('À bientôt ! Tes monstres t\'attendent pour de nouvelles aventures.')]}
 // what she won so far: every victory's reward, then the monsters she beat
-function firstEndWon(){const out=[];Object.keys(CATS).filter(hasGear).forEach(c=>{for(let v=1;v<=wins(c);v++){const r=rewardOf(c,v);if(r)out.push({pic:prizePic(c,r),name:cap(r.name)})}});
+function firstEndWon(){const out=[];Object.keys(CATS).filter(hasGear).forEach(c=>{rowsWon(c).forEach(v=>{const r=rewardOf(c,v);if(r)out.push({pic:prizePic(c,r),name:cap(r.name)})})});
  (store.get(TKEY,[])||[]).filter(x=>x&&x.win&&CATS[x.a]&&x.lvl!=null).forEach(x=>{try{out.push({pic:`<div class="monster">${monsterSVG(x.lvl,x.a,x.lang)}</div>`,name:monsterName(x.lvl,x.a,x.lang)})}catch(e){}});
  return out.slice(0,8)}
 // PAR-89 (Glums 26/12): « J'ai fini ! », the same screen on the other days (PAR-44), is gone: the challenges of the day
@@ -9859,7 +9897,7 @@ function orthLockPage(){const l=catLangs('lecture').slice().sort((a,b)=>level('l
   <div class="row"><button class="btn main big" id="olgo"><span class="ic">${SECTIONS.lecture[0]}</span> ${tt('Lecture')}</button></div></div>`;
  icoify(view());guideWire(view());setTimeout(()=>{if(view().querySelector('.orthlock'))gSpeak(G_SAY.orthLock)},600);$('olgo').onclick=()=>go('#lecture')}
 // the scene, after the present of the monster: the padlock opens, the subject shines. Shut before it, it comes back on home
-function orthReveal(after){if(!orthDue()||$('orthshow')){if(after)after();return}
+function orthReveal(after){if($('orthshow'))return;if(!orthDue()){if(after)after();return} // already on screen (home drawn twice): nothing more to do
  const el=document.createElement('div');el.className='reveal orthshow';el.id='orthshow';el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Nouvelle matière !'));
  el.innerHTML=`<div class="rays"></div><div class="flash"></div>
   <div class="olpic" style="background:var(${SECTIONS.orthographe[3]})"><span class="ic">${SECTIONS.orthographe[0]}</span><span class="olk shut">${lockSVG(false)}</span><span class="olk open">${lockSVG(true)}</span></div>
@@ -10198,21 +10236,21 @@ window.addEventListener('storage',e=>{
 if(C){
 /* The ladder of rewards changed on 2026-12-19 (one reward per victory, 7 kinds). The accessories she had already
    won stay hers: noted once in devoirs.keep.<category> (synced), and the ladder skips them when they come up. */
-(function(){try{if(store.get('devoirs.ladder',0)>=2)return;Object.keys(CATS).forEach(c=>{const w=wins(c);if(w>0)store.set('devoirs.keep.'+c,Math.min(6,w))});store.set('devoirs.ladder',2);
+(function(){try{if(store.get('devoirs.ladder',0)>=2)return;Object.keys(CATS).forEach(c=>{const w=winsBefore(c);if(w>0)store.set('devoirs.keep.'+c,Math.min(6,w))});store.set('devoirs.ladder',2);
  companionCat=undefined;route()}catch(e){}})();
 // 4.0.3: the victories whose unlock was skipped in 4.0.0 to 4.0.2 (an accessory she already had) are shown again, with what
 // her ladder gives now. devoirs.seen.<cat> = the last victory whose unlock she has seen.
-(function(){try{if(store.get('devoirs.ladder',0)>=3)return;Object.keys(CATS).forEach(c=>{const w=wins(c),k=keepOf(c);let seen=w;
+(function(){try{if(store.get('devoirs.ladder',0)>=3)return;Object.keys(CATS).forEach(c=>{const w=winsBefore(c),k=keepOf(c);let seen=w;
   for(let v=k+1;v<=w;v++){const e=LADDER29[v-1];if(e&&e[0]==='A'&&+e.slice(1)<k){seen=v-1;break}}
   if(w>0)store.set('devoirs.seen.'+c,seen)});store.set('devoirs.ladder',3)}catch(e){}})();
 // 4.1.0: stickers come into the ladder; what she won with the ladder of 4.0 stays hers (devoirs.got.<cat>).
-(function(){try{if(store.get('devoirs.ladder',0)>=4)return;Object.keys(CATS).forEach(c=>{const w=wins(c);if(w>0)store.set('devoirs.got.'+c,ladder29Of(c).slice(0,w))});
+(function(){try{if(store.get('devoirs.ladder',0)>=4)return;Object.keys(CATS).forEach(c=>{const w=winsBefore(c);if(w>0)store.set('devoirs.got.'+c,ladder29Of(c).slice(0,w))});
  store.set('devoirs.ladder',4);companionCat=undefined;route()}catch(e){}})();
 // 4.2 (Glums, 2026-12-19): what she has won is exactly the table again, LADDER's first victories in each category.
 // What the table gives that she did not have yet is shown to her (devoirs.show); what it does not give comes back
 // when she reaches it in the table.
 (function(){try{if(store.get('devoirs.ladder',0)>=5)return;const show=store.get('devoirs.show',null)||[];
- Object.keys(CATS).forEach(c=>{const w=wins(c),k=keepOf(c),had=new Set([...ladderOf(c).slice(0,w),...Array.from({length:k},(_,i)=>'A'+i)]);
+ Object.keys(CATS).forEach(c=>{const w=winsBefore(c),k=keepOf(c),had=new Set([...ladderOf(c).slice(0,w),...Array.from({length:k},(_,i)=>'A'+i)]);
   store.set('devoirs.got.'+c,[]);store.set('devoirs.keep.'+c,0);
   LADDER.slice(0,w).forEach((e,i)=>{if(!had.has(e))show.push([c,i+1])})});
  store.set('devoirs.show',show);store.set('devoirs.ladder',5);companionCat=undefined;route()}catch(e){}})();
@@ -10230,14 +10268,14 @@ if(C){
 // won is taken back: in each category, what the old order had given her is pinned (devoirs.got.<cat>), and the rest
 // of her ladder follows the new order, so what she missed comes at her next victories and she is back on the table.
 (function(){try{if(store.get('devoirs.ladder',0)>=7)return;const OLD=['A0','A1','C0','S0','A2','F0','S1','R0','A3','D0','S2','C1','A4','T0'];
- Object.keys(CATS).forEach(c=>{const w=wins(c),got=(store.get('devoirs.got.'+c,null)||[]);if(w<=0||w>=OLD.length||got.length||keepOf(c))return;
+ Object.keys(CATS).forEach(c=>{const w=winsBefore(c),got=(store.get('devoirs.got.'+c,null)||[]);if(w<=0||w>=OLD.length||got.length||keepOf(c))return;
   const had=OLD.slice(0,w);if(had.join()!==LADDER.slice(0,w).join())store.set('devoirs.got.'+c,had)});
  store.set('devoirs.ladder',7);companionCat=undefined;route()}catch(e){}})();
 // 4.99 (Glums, backlog JEU-03): the first theme moves from the 7th victory to the 3rd. Nothing she won is taken back and
 // nothing she has moves: where the new order would give her first victories differently, what the old order gave her is
 // pinned in devoirs.got.<cat>, and the theme comes at her next victory there.
 (function(){try{if(store.get('devoirs.ladder',0)>=8)return;const OLD=['A0','A1','C0','S0','F0','A2','T0','S1','D0',...LADDER.slice(9)];
- Object.keys(CATS).forEach(c=>{const w=wins(c);if(w<=0)return;const had=ladderOf(c,OLD).slice(0,w);
+ Object.keys(CATS).forEach(c=>{const w=winsBefore(c);if(w<=0)return;const had=ladderOf(c,OLD).slice(0,w);
   if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
  store.set('devoirs.ladder',8);companionCat=undefined;route()}catch(e){}})();
 // 4.107 (Glums' card, backlog JEU-10): in a subject with a mini-game, the 12th victory gives the game instead of a
@@ -10245,21 +10283,21 @@ if(C){
 // game comes at her next victory in that subject.
 (function(){try{if(store.get('devoirs.ladder',0)>=9)return;
  // MINI_CATS of 4.107, written out: the list grows, and an old migration must not see the new games (JEU-59)
- ['maths','lecture'].forEach(c=>{const w=wins(c);if(w<=0)return;const had=ladderOf(c,LADDER).slice(0,w);
+ ['maths','lecture'].forEach(c=>{const w=winsBefore(c);if(w<=0)return;const had=ladderOf(c,LADDER).slice(0,w);
   if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
  store.set('devoirs.ladder',9);companionCat=undefined;route()}catch(e){}})();
 // 4.121 (backlog JEU-27, JEU-31): Dictée, Science and Geography get their mini-game at the 12th victory, in place of a
 // sticker, like maths and Lecture in 4.107. Where she already has 12 victories or more, what she won is pinned (the
 // sticker stays hers) and the game comes at her next victory there.
 (function(){try{if(store.get('devoirs.ladder',0)>=10)return;
- ['dictee','science','geo'].forEach(c=>{const w=wins(c);if(w<=0)return;const had=ladderOf(c,LADDER).slice(0,w);
+ ['dictee','science','geo'].forEach(c=>{const w=winsBefore(c);if(w<=0)return;const had=ladderOf(c,LADDER).slice(0,w);
   if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
  store.set('devoirs.ladder',10);companionCat=undefined;route()}catch(e){}})();
 // 4.122 (Glums' card, backlog JEU-32): the levels of the games take the place of gold objects O0, O2, O4, O6 (victories
 // 24, 33, 40, 45). Where she already has 24 victories or more in a subject with a game, what she won is pinned.
 (function(){try{if(store.get('devoirs.ladder',0)>=11)return;
  // MINI_CATS of 4.122, written out (JEU-59)
- ['maths','lecture','dictee','science','geo'].forEach(c=>{const w=wins(c);if(w<24)return;const had=ladderOf(c,LADDER_M10).slice(0,w);
+ ['maths','lecture','dictee','science','geo'].forEach(c=>{const w=winsBefore(c);if(w<24)return;const had=ladderOf(c,LADDER_M10).slice(0,w);
   if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
  store.set('devoirs.ladder',11);companionCat=undefined;route()}catch(e){}})();
 // 4.130 (backlog CON-71, Glums 22/12 07:38: « on fait un reset complet de Histoire pour Chloé »): the CP questions of
@@ -10283,21 +10321,21 @@ if(C){
 // effects of the levels she has already passed are given to her at once (devoirs.fxbonus.<cat>), « Nouveau ! » on the
 // « Combattre ! » screen.
 (function(){try{if(store.get('devoirs.ladder',0)>=13)return;
- Object.keys(CATS).forEach(c=>{const w=wins(c);if(w<=0)return;const had=ladderOf(c,ladderBaseOr(c)).slice(0,w),now=ladderOf(c).slice(0,w);
+ Object.keys(CATS).forEach(c=>{const w=winsBefore(c);if(w<=0)return;const had=ladderOf(c,ladderBaseOr(c)).slice(0,w),now=ladderOf(c).slice(0,w);
   if(had.join()===now.join())return;store.set('devoirs.got.'+c,had);const bon=now.filter(e=>e[0]==='E'&&!had.includes(e));if(bon.length)store.set('devoirs.fxbonus.'+c,bon)});
  store.set('devoirs.ladder',13);companionCat=undefined;route()}catch(e){}})();
 // Migration 14 (backlog JEU-59, Glums 22/12): Orthographe has its game, « La catapulte à peinture », at the 12th, 24th, 33rd,
 // 40th and 45th victories, in place of S2, E0, E2, E4 and E6. Nothing she has won is taken back: where she has passed one
 // of those victories, what she won is pinned (devoirs.got.<cat>), and the game comes at her next victory.
 (function(){try{if(store.get('devoirs.ladder',0)>=14)return;
- ['orthographe'].forEach(c=>{const w=wins(c);if(w<=0)return;const had=ladderOf(c,LADDER_E).slice(0,w);
+ ['orthographe'].forEach(c=>{const w=winsBefore(c);if(w<=0)return;const had=ladderOf(c,LADDER_E).slice(0,w);
   if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
  store.set('devoirs.ladder',14);companionCat=undefined;route()}catch(e){}})();
 // Migration 15 (backlog JEU-60, Glums 22/12): the game comes at the 8th victory (sticker S1 goes to the 12th). Nothing
 // she has won is taken back: where her victories already passed the 8th, what she won is pinned (devoirs.got.<cat>), and the game comes at
 // her next victory. The list of subjects is written out, so that a subject added later does not change this migration.
 (function(){try{if(store.get('devoirs.ladder',0)>=15)return;
- ['maths','lecture','dictee','science','geo','histoire','orthographe','grammaire'].forEach(c=>{if(!CATS[c])return;const w=wins(c);if(w<=0)return;
+ ['maths','lecture','dictee','science','geo','histoire','orthographe','grammaire'].forEach(c=>{if(!CATS[c])return;const w=winsBefore(c);if(w<=0)return;
   const had=ladderOf(c,ladderBase60Or(c)).slice(0,w);if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
  store.set('devoirs.ladder',15);companionCat=undefined;route()}catch(e){}})();
 // Migration 16, 4.139 (JEU-63, Glums' own table of 23/12): the new order of the presents (ladder63), the same for every subject.
@@ -10307,7 +10345,7 @@ if(C){
 // replaced it. Migration 13 had already given her that effect (devoirs.fxbonus), so it only takes its place in her ladder; else
 // it is shown to her as a new present. The accessory itself stays hers, and she keeps wearing it, in its colours.
 (function(){try{if(store.get('devoirs.ladder',0)>=16)return;
- ['maths','lecture','science','geo','histoire','orthographe','grammaire'].forEach(c=>{if(!CATS[c])return;const w=wins(c);if(w<=0)return;
+ ['maths','lecture','science','geo','histoire','orthographe','grammaire'].forEach(c=>{if(!CATS[c])return;const w=winsBefore(c);if(w<=0)return;
   const had=ladderOf(c,ladderBase60(c)).slice(0,w);if(had.join()!==ladderOf(c).slice(0,w).join())store.set('devoirs.got.'+c,had)});
  const show=store.get('devoirs.show',null)||[];let shown=0;
  Object.keys(CATS).forEach(c=>{const got=store.get('devoirs.got.'+c,null);if(!Array.isArray(got)||!got.some(e=>String(e)[0]==='O'))return;
@@ -10317,6 +10355,21 @@ if(C){
  if(shown)store.set('devoirs.show',show);
  const o=store.get('devoirs.outfit',null);if(o&&typeof o==='object'&&Object.values(o).some(v=>/:g$/.test(v)))store.set('devoirs.outfit',Object.fromEntries(Object.entries(o).map(([k,v])=>[k,String(v).replace(/:g$/,'')])));
  store.set('devoirs.ladder',16);companionCat=undefined;route()}catch(e){}})();
+// JEU-148 (Glums 26/12): the monster n° N gives the row N of the ladder. Nothing won is taken back: a child who won them in the
+// order of her victories (placed by a first fight) keeps them all, now held by the monsters she has beaten. From there every
+// row gives what the Excel says, but a present she already has gives the ones her own monsters left (else the next one she
+// lacks). A child placed at the very beginning was one row ahead: that present is kept in devoirs.plus.<cat>.
+// Never changes a profile without a first fight (Chloé): there the n-th victory was already the monster n° n.
+(function(){try{if(store.get('devoirs.ladder',0)>=17)return;const show=showList();
+ Object.keys(CATS).filter(c=>c!=='dictee').forEach(c=>{const w=winsBefore(c),W=rowsWon(c);if(w<=0||W.length===w&&W[w-1]===w)return;
+  const had=ladderOf(c).slice(0,w),own=new Set([...had,...fxBonus(c)]),T=[...ladderBase(c),...(TAILS[c]||[])],N=[],extra=had.filter(e=>!W.some(r=>T[r-1]===e));
+  W.forEach(r=>{N[r-1]=had.includes(T[r-1])?T[r-1]:extra.length?extra.shift():(show.push([c,r]),T[r-1])});
+  const free=T.map((_,i)=>i+1).filter(r=>!W.includes(r)),used=new Set(N.filter(Boolean)),left=W.map(r=>T[r-1]).filter(e=>e&&!own.has(e)&&!used.has(e));
+  let rows=free.map(r=>own.has(T[r-1])?left.shift()||null:T[r-1]);const k=rows.indexOf(null);if(k>=0)rows=[...rows.slice(0,k),...rows.slice(k).filter(Boolean)];
+  free.forEach((r,i)=>{if(rows[i])N[r-1]=rows[i]});while(N.length&&!N[N.length-1])N.pop();
+  const seen=store.get('devoirs.seen.'+c,null),last=had[w-1];if(seen!=null&&+seen<w&&N.includes(last))show.push([c,N.indexOf(last)+1]);
+  store.set('devoirs.got.'+c,N);if(extra.length)store.set('devoirs.plus.'+c,extra);store.set('devoirs.seen.'+c,W[W.length-1]||0)});
+ if(show.length)store.set('devoirs.show',show);store.set('devoirs.ladder',17);companionCat=undefined;route()}catch(e){track('erreur_js',{m:'echelle 17 : '+e.message})}})();
 // CON-73 (Glums 22/12): the number dictation becomes part of Orthographe (orthMigrate, 35-orthographe.js)
 (function(){try{if(orthMigrate()){companionCat=undefined;route()}}catch(e){track('erreur_js',{m:'fusion : '+e.message})}})();
 // 4.38 (Glums, 2026-12-20): the first launch (FTUE) is for new profiles only. A profile that already has progress is
