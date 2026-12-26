@@ -151,7 +151,7 @@ function ftueChild(el,met){const n=childName();if(met)return make(); // PAR-22: 
    $('fname').addEventListener('input',()=>store.set('devoirs.ftuename',$('fname').value));$('fname').addEventListener('keydown',e=>{if(e.key==='Enter')$('fname').blur()});
    el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{avPick(a,b.dataset.k,b.dataset.v);sfx('pop');redraw();mascot('happy')});
    // PAR-24: « Au hasard » draws a whole character at once (boy or girl kept, the rest free)
-   $('frand').onclick=()=>{const r=k=>{const o=AV_OPT[k];return o[Math.floor(Math.random()*o.length)][0]};
+   $('frand').onclick=()=>{const r=k=>{const o=k==='hair'?HAIRS_OF[a.genre==='m'?'m':'f']:AV_OPT[k].map(x=>x[0]);return o[Math.floor(Math.random()*o.length)]};
     ['hair','hairColor','skin','outfit'].forEach(k=>avPick(a,k,r(k)));avPick(a,'genre',a.genre);sfx('pop');redraw();mascot('happy')};
    $('fdone').onclick=()=>{const nm=($('fname').value||'').trim().slice(0,24);store.set('devoirs.avatar',a);if(nm)store.set('devoirs.name',nm);
     LS.removeItem('devoirs.ftuename');LS.removeItem('devoirs.ftuestep');ftueDone();misGateStart();track('ftue_etape',{etape:'fini'});sfx('fanfare');companionCat=undefined;made()}};

@@ -61,7 +61,8 @@ const PERSO_V='4.113.1'; // 4.113.1: space suit, boy's sleeves and shoulders wit
 const BORD_V='4.158'; // ART-32 (Glums 26/12): the outline is 2.75 % of the drawing everywhere
 const hex=c=>{c=String(c||'#888').replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(c.slice(i,i+2),16)/255)};
 const tint=(id,c)=>{const [r,g,b]=hex(c);return `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${r.toFixed(3)} 0 0 0 0 0 ${g.toFixed(3)} 0 0 0 0 0 ${b.toFixed(3)} 0 0 0 0 0 1 0"/></filter>`};
-const HAIRS=['long','couettes','queue','court','boucles','brosse','meche'];
+// ART-33: the first 7 have a boy and a girl figure; the next 8 are a boy's only (art/perso/s/), the last 5 a girl's only (art/perso/)
+const HAIRS=['long','couettes','queue','court','boucles','brosse','meche','ras','boucles-courtes','banane','crete','bol','mi-longs','afro','locks','nattes','macarons','chignon','pompons','pixie'];
 // 4.61 version garçon (Glums 2026-12-21): with « T-shirt et short » (a.body 'short') her figure, arms and patches come from
 // art/perso/s/ (Nano Banana 3 edit of base-b: only the dress turned into a T-shirt and shorts, head unchanged), and every
 // item that touches the clothes (dress twins = ensembles, capes, vests, necklaces…) from art/perso/s/item/ (ITEMS2S,
@@ -102,7 +103,7 @@ function ring(sil,art){const out=canvas(),o=out.getContext('2d'),w=canvas(),sg=w
  if(art)o.drawImage(art,0,0);return out}
 // 4.61: back items (capes, backpacks…) were cut on the bob haircut; with the two short haircuts, what lay behind the bob
 // would float beside the head, so art/perso/headgap.webp (bob minus the short haircuts, above the chin) erases it
-const GAP=['brosse','meche'];
+const GAP=['brosse','meche','ras','boucles-courtes','banane','crete','bol','afro','locks','nattes','macarons','chignon','pompons','pixie']; // every hairstyle that leaves the cheeks free
 // ART-10: the wings and the jetpack went through the head there and were left with a hole where the bob hid them;
 // their under layer for the short haircuts is the same, already erased and with that hole filled (-g; -q for the
 // ponytail; made by tools/gapfill.py)
@@ -114,7 +115,7 @@ const GAPQ='queue';
 const GAPSLOTS=new Set(['back','body','neck','robe']);
 // ART-02: the hats were cut on the bob too, so the spikes of the short haircuts rose behind the wizard hat's cone (and a
 // little by the explorer and propeller hats): item/<k>-cut-<haircut>.webp erases them (made by tools/cut-courte.py)
-const CUTH={"maths-e1":["brosse","meche"],"geo-e2":["brosse","meche"],"science-e5":["brosse","meche"]};
+const CUTH={"maths-e1":["brosse","meche","ras","boucles-courtes","banane","crete","bol","mi-longs","afro","locks","nattes","macarons","chignon","pompons","pixie"],"dictee-e4":["banane","crete","mi-longs","chignon"],"geo-e2":["brosse","meche","boucles-courtes","banane","crete","mi-longs","afro","locks","macarons","chignon","pompons","pixie"],"science-e5":["brosse","meche","boucles-courtes","banane","crete","bol","mi-longs","locks","chignon","pixie"],"lecture-e3":["boucles-courtes"]};
 const cutsOf=(worn,h)=>worn.flatMap(it=>[...(it.cut?[`art/perso/${it.s?'s/':''}item/${it.k}-cut.webp?v=${PERSO_V}`]:[]),...((CUTH[it.k]||[]).includes(h)?[`art/perso/item/${it.k}-cut-${h}.webp?v=${PERSO_V}`]:[])]);
 const SUIT='science-r2';
 async function paintIt(g,it,tag,a,h){const L=itemLayers(it,tag,a),q=h===GAPQ;if(!(GAPSLOTS.has(it.slot)&&(GAP.includes(h)||q)))return paint(g,L);
@@ -165,7 +166,7 @@ function look(a,h,worn,faces,low){const key=[h,BD(a),a.skin,a.hairColor,a.outfit
 function warm(a,p){const worn=(p.names||[]).map(n=>itemOf(a,n)).filter(Boolean),faces=['happy','sad'].map(e=>ITEMS2['@'+e]).filter(Boolean);
  const g=++WGEN,h0=HAIRS.includes(a.hair)?a.hair:'long',O=typeof AV_OPT!=='undefined'?AV_OPT:null;
  if(O)['hairColor','outfit','skin'].forEach(k=>(O[k]||[]).forEach(([v])=>{if(v!==a[k])look({...a,[k]:v},h0,worn,faces,g)}));
- HAIRS.forEach(h=>look(a,h,worn,faces,g));return ''}
+ (typeof hairsOf==='function'?hairsOf(a):HAIRS).forEach(h=>look(a,h,worn,faces,g));return ''}
 const cool=()=>{WGEN++};
 // urls: bodies (neutral, then one per face), then left arm, its outline, right arm, its outline
 const lookImgs=(urls,faces)=>{const {x,y,w,h:hh}=PERSO,im=u=>`<image href="${u}" x="${x}" y="${y}" width="${w}" height="${hh}"/>`,n=faces.length+1,[al,alo,ar,aro]=urls.slice(n);
