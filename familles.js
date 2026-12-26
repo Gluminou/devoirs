@@ -58,8 +58,8 @@
     var el = document.createElement('div'); el.id = 'mmfam'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
     // sur l'iPad, l'app installée a son propre stockage : ce qui est tapé dans Safari n'y arrive pas, donc on installe d'abord
     var pas = installee() ? '' : '<h2>' + esc(tt("D'abord, installez l'app")) + '</h2><ol>' + (ios
-      ? '<li>' + esc(tt('Dans Safari, touchez le bouton Partager')) + ' ' + PARTAGE + '</li><li>' + esc(tt("Choisissez « Sur l'écran d'accueil »")) + '</li>'
-      : '<li>' + esc(tt('Dans Chrome, ouvrez le menu ⋮')) + '</li><li>' + esc(tt("Choisissez « Ajouter à l'écran d'accueil »")) + '</li>') +
+      ? '<li>' + esc(tt('Dans Safari, touchez le bouton Partager')) + ' ' + PARTAGE + ' ' + esc(tt("(parfois rangé dans le menu à côté de l'adresse)")) + '</li><li>' + esc(tt("Choisissez « Sur l'écran d'accueil », puis « Ajouter »")) + '</li>'
+      : '<li>' + esc(tt('Dans Chrome, ouvrez le menu ⋮ en haut à droite')) + '</li><li>' + esc(tt("Choisissez « Installer et créer un raccourci », puis « Installer » (ou « Ajouter à l'écran d'accueil »)")) + '</li>') +
       '<li>' + esc(tt("Ouvrez Monstres Malins depuis sa nouvelle icône, puis tapez votre code")) + '</li></ol>';
     el.innerHTML = '<div class="p"><form class="c" autocomplete="off"><img src="icon-192.png" alt=""><h1>' + esc(tt("Monstres Malins|nom de l'app")) + '</h1>' + pas +
       '<label for="mmcode">' + esc(tt('Votre code')) + '</label><input id="mmcode" maxlength="12" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX">' +
