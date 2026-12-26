@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.155.0",
+    "date": "2026-12-26",
+    "notes": [
+      "PAR-72, CON-144, CON-145, CON-146, TEC-45, ART-27, JEU-106, JEU-107, JEU-108, JEU-110 (non-lecteur et Combat), JEU-112, JEU-114, JEU-115, CON-147 (rapport ChatGPT), PAR-73 à PAR-80, PAR-83 (Espace parents allégé), PAR-81, PAR-82 (personnage visible, victoire en trois étapes), TEC-46, JEU-125, ART-29, ART-30, ART-31, ART-25, BIZ-18, CON-150"
+    ]
+  },
+  {
     "version": "4.154.0",
     "date": "2026-12-26",
     "notes": [
