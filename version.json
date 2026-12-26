@@ -1,8 +1,8 @@
 {
-  "v": "202612260908",
-  "version": "4.157.0",
+  "v": "202612261118",
+  "version": "4.158.0",
   "date": "2026-12-26",
   "notes": [
-    "Espace parents : page Semaine et retouches (PAR-84 à PAR-88) ; version d'essai des familles (TEC-54)"
+    "Version d'essai suivie (TEC-55), Mes défis clairs avec la voix de Gribouille (JEU-128 à JEU-131, SON-29, PAR-89), voix de Gribouille homogène (SON-28), même contour blanc partout (ART-32), accueil sans monstre (JEU-132), médailles avant les diplômes (JEU-127), journal des réponses et reprise de combat (TEC-56, TEC-57), Écoute et comprends sans « undefined » (CON-152)"
   ]
 }
