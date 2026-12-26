@@ -2,7 +2,7 @@
 // et, allumée (build --vente --gratuit), elle ferme les matières une fois les défis du jour finis, jamais avant, jamais
 // pour une famille qui a acheté.
 //   CHROME=/usr/bin/google-chrome node tools/check-gratuit.mjs
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
@@ -17,7 +17,10 @@ const require = createRequire(import.meta.url);
 let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('check-gratuit : fichiers vérifiés (playwright absent, écran non joué).'); process.exit(0); }
 const http = await import('node:http');
 const page0 = readFileSync(join(root, 'index.html'), 'utf8');
-const C = JSON.parse(readFileSync(join(root, '..', 'devoirs-data', 'content.json'), 'utf8'));
+// the real content is private (devoirs-data, absent on GitHub): one maths exercise is enough for the day's challenges
+const CP = join(root, '..', 'devoirs-data', 'content.json'), NOCP = process.env.SANS_CONTENU === '1' || !existsSync(CP);
+const C = NOCP ? { reset: '2026-12-18-zero', sections: ['maths'], maths: { count: 10, exercises: [{ id: 'formes', type: 'formes', max: 10, title: 'Les formes' }] }, science: { questions: [] }, geo: {} }
+  : JSON.parse(readFileSync(CP, 'utf8'));
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]); const f = join(root, u === '/' ? 'index.html' : u);
   if (u === '/' || u === '/index.html') { r.setHeader('content-type', 'text/html'); return r.end(page0.replace('const MM_GRATUIT=false;', 'const MM_GRATUIT=true;')); }
