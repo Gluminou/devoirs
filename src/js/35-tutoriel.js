@@ -11,10 +11,10 @@ function tutoPending(){return store.get('devoirs.tuto',0)===1&&!ftueNeeded()}
 // opening goes back to the three eggs. Also gives it back to the children who lost it before this fix.
 function tutoEggPending(){return store.get('devoirs.tuto',0)===2&&!petBonus()&&!ftueNeeded()}
 function tutoQs(){return [
- {g:'tap',tip:tt('Pour répondre, touche la bonne réponse. Combien vois-tu de pommes ?'),q:'🍎 🍎',choices:['1','2','3'],a:'2'},
+ {g:'tap',tip:tt('Pour répondre, touche la bonne réponse. Combien vois-tu de pommes ?'),q:'🍎 🍎',choices:['1','2','3','4'],a:'2'},
  {g:'pad',tip:tt('Ici, tape le nombre avec les touches, puis touche la coche verte.'),q:'2 + 1 = ?',a:'3'},
- {g:'ear',tip:tt('Touche Écouter pour entendre le nombre, puis touche-le.'),say:tt('cinq|nombre dit'),choices:['4','5','6'],a:'5'},
- {g:'end',tip:tt('Dernier coup ! Touche le plus grand nombre.'),choices:['3','8','1'],a:'8'}]}
+ {g:'ear',tip:tt('Touche Écouter pour entendre le nombre, puis touche-le.'),say:tt('cinq|nombre dit'),choices:['4','5','6','7'],a:'5'},
+ {g:'end',tip:tt('Dernier coup ! Touche le plus grand nombre.'),choices:['3','8','1','5'],a:'8'}]}
 // every sentence the tutorial says (recorded by tools/voix.mjs through guideSayAll)
 // PAR-41: here every answer hits; the child is told that it stops with Pépin
 function tutoEndSay(){return tt("Bravo, tu as battu Pépin ! Attention : les prochains monstres, seules les bonnes réponses les touchent. Et regarde, l'œuf bouge…")}

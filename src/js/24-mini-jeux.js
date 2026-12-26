@@ -188,7 +188,7 @@ function miniWhy(id,l){const cat=miniCat(id),open=miniOpen(id),G=MINI_GOAL[id];
  return tt('Réussis d’abord le niveau {p}. Les niveaux s’ouvrent un par un.',{p:open})}
 const MINI_LV={motsmeles:l=>({S:7+Math.floor(l/3),n:Math.min(8,4+Math.floor(l/2)),back:l>=6}),
  vivant:l=>({auto:l>=3?Math.max(2000,6000-(l-3)*600):0,minus:l>=6}),
- drapeaux:l=>({k:Math.min(6,3+Math.floor(l/3))})};
+ drapeaux:l=>({k:Math.min(6,4+Math.floor(l/4))})}; // CON-141: never fewer than 4 flags (4 at levels 0-3, 5 at 4-7, 6 from 8)
 
 /* Mots mêlés (Dictée, Glums' card: the numbers in letters): the words of 5 numbers hidden in a grid, across or down
    only (CP); the clue is the number in digits; she slides her finger over a word. Numbers in the language of her
