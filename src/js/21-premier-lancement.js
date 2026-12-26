@@ -60,6 +60,7 @@ function guideWire(el){el.querySelectorAll('.guide').forEach(g=>{const i=g.query
 const gSpeak=t=>gribSpeak(t);
 const G_SAY={hi:tt("Pour préparer le jeu, j'ai besoin d'un grand. Va vite chercher un parent !"), // PAR-22: said after he greeted the child
  hand:tt('Merci ! Maintenant, laisse la place à ton enfant.'),
+ orthLock:tt("Il faut battre ces {n} monstres de Lecture pour ouvrir l'orthographe !",{n:orthAt()}),orthOpen:tt("Bravo ! Tu as ouvert une nouvelle matière : l'orthographe !"), // CON-157
  child:tt('Salut ! Je suis {g}, un monstre malin. Les autres monstres adorent les questions difficiles. Ensemble, on va tous les battre !',{g:GUIDE.name}),
  make:tt("Crée ton personnage : c'est toi qui vas combattre les monstres !"),
  tour:tt('Bravo ! Maintenant, choisis une matière pour ton premier combat.'),

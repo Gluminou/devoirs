@@ -439,6 +439,7 @@ window.PINYIN={
 "你已经答了":"nǐ yǐ jīng dá le",
 "你得到了一枚奖牌":"nǐ dé dào le yì méi jiǎng pái",
 "你所有科目的宝物都赢到了":"nǐ suǒ yǒu kē mù dì bǎo wù dōu yíng dào le",
+"你打开了一门新科目":"nǐ dǎ kāi le yì mén xīn kē mù",
 "你打败了":"nǐ dǎ bài le",
 "你打败了小芽":"nǐ dǎ bài le xiǎo yá",
 "你打败了第":"nǐ dǎ bài le dì",

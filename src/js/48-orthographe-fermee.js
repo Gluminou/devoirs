@@ -21,10 +21,10 @@ function orthDue(){return store.get('devoirs.orthopen',null)==='new'&&isShown('o
 // the page behind the padlock: her Lecture monsters up to the one that opens it
 function orthLockPage(){const l=catLangs('lecture').slice().sort((a,b)=>level('lecture',b)-level('lecture',a))[0],n=level('lecture',l),N=orthAt();header(CATS.orthographe.name,'#');
  view().innerHTML=`<div class="orthlock"><div class="olpic" style="background:var(${SECTIONS.orthographe[3]})"><span class="ic">${SECTIONS.orthographe[0]}</span>${lockBadge(0)}</div>
-  <p class="catline">${tt("Bats ces {n} monstres de Lecture pour ouvrir l'orthographe !",{n:N})}</p>
+  ${guideHTML(G_SAY.orthLock,'point')}
   <div class="olrow" role="img" aria-label="${ofN(n,N)}">${Array.from({length:N},(_,L)=>`<span class="${L<n?'won':L===n?'now':''}${L===N-1?' last':''}">${L<n?monsterSVG(L,'lecture',l):`<span class="shadow">${monsterSVG(L,'lecture',l)}</span>`}</span>`).join('')}</div>
   <div class="row"><button class="btn main big" id="olgo"><span class="ic">${SECTIONS.lecture[0]}</span> ${tt('Lecture')}</button></div></div>`;
- icoify(view());$('olgo').onclick=()=>go('#lecture')}
+ icoify(view());guideWire(view());setTimeout(()=>{if(view().querySelector('.orthlock'))gSpeak(G_SAY.orthLock)},600);$('olgo').onclick=()=>go('#lecture')}
 // the scene, after the present of the monster: the padlock opens, the subject shines. Shut before it, it comes back on home
 function orthReveal(after){if(!orthDue()||$('orthshow')){if(after)after();return}
  const el=document.createElement('div');el.className='reveal orthshow';el.id='orthshow';el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Nouvelle matière !'));
@@ -34,7 +34,7 @@ function orthReveal(after){if(!orthDue()||$('orthshow')){if(after)after();return
   <div class="rbtns"><button class="btn main big" id="osgo">${tt('Jouer !')}</button><button class="btn big" id="oslater">${tt('Plus tard')}</button></div>
   <div class="confetti">${Array.from({length:50},(_,i)=>`<i style="--x:${(Math.random()*2-1).toFixed(2)};--y:${(Math.random()*-1-.3).toFixed(2)};--r:${Math.round(Math.random()*720)}deg;--d:${(1.7+i%5*.06).toFixed(2)}s;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316'][i%5]}"></i>`).join('')}</div>`;
  document.body.appendChild(el);icoify(el);track('deblocage_vu',{c:'orthographe',v:0,type:'matiere'});setTimeout(()=>{if(el.isConnected)sfx('bigfanfare')},1200);
- setTimeout(()=>{if(el.id)gSpeak(pickSays().orthographe)},2300);
+ setTimeout(()=>{if(el.id)gSpeak(G_SAY.orthOpen)},2300);
  const close=next=>{store.set('devoirs.orthopen',1);hush();el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);if(next)next()};
  $('osgo').onclick=()=>close(()=>go('#orthographe'));$('oslater').onclick=()=>close(after)}
 // parents, « Choix des matières »: open it now, or leave it to Lecture
