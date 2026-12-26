@@ -1816,7 +1816,8 @@ html.cataon{overflow:hidden}
 .epr input[type=range]{width:min(34vw,220px);height:32px;accent-color:var(--accent)}
 /* the detail of a subject: its level, then one line per skill, its state in an icon and a word */
 .eph{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:8px 14px}.eph>.ic{font-size:32px}.eph .epb{height:20px;grid-column:1/3;margin-left:0}.eph .epb b{min-width:40px;height:40px;line-height:34px;font-size:19px!important}.eph>.big{grid-column:2/-1}.eph>.epi{grid-column:1/-1;margin-top:4px}.eph .epn{font-size:19px;color:var(--ink)}
-.epk{grid-template-columns:34px minmax(0,1.2fr) minmax(0,1.2fr) 32px 124px}.epk.nolv{grid-template-columns:34px minmax(0,1fr) auto}
+.epk{grid-template-columns:34px minmax(0,1.2fr) minmax(0,1.2fr) 50px 124px}.epk .epn{text-align:right;color:var(--ink);font-size:17px}.epk.nolv{grid-template-columns:34px minmax(0,1fr) auto}
+.epp{grid-template-columns:34px minmax(0,1fr) auto}.epp>span:last-child{color:var(--muted);font-weight:700;font-size:15px;white-space:nowrap}
 .etat{display:flex;align-items:center;gap:7px;font-weight:700;font-size:15px;white-space:nowrap}.etat .ic{font-size:19px}.etat.e-new{color:var(--muted)}
 .epe{grid-template-columns:minmax(0,1fr) auto auto}.epe .bad{color:var(--bad);font-weight:800}.epe .good{color:var(--ok);font-weight:800}
 .eplink{display:block;margin:0 auto;border:0;background:none;color:var(--muted);font-weight:700;font-size:15px;text-decoration:underline;padding:10px;min-height:44px}.epredo{align-self:center}
@@ -7148,11 +7149,11 @@ function weekCard(only,lang){const D=weekDays(only,lang),max=Math.max(20,...D.ma
 // the same count as Mes diplômes: levels start at 0), and the bar is full only once that last monster is beaten
 function classSize(c,l){const t=stopTop(c,l||undefined);return t<Infinity?t+1:0}
 // the bar of a level: the current level in a bubble where the bar stops, the last one at the end; full = the cap (🎓)
-// o.part: another share of the bar, for the skills; o.pct: the share of the class done, at the end, in place of the last
+// o.pct: the share of the class done, at the end, in place of the last
 // level (PAR-86, Glums chose both: the level on the bar, the percentage at its end)
 const pctText=p=>UIL==='fr'?p+'\u00a0%':p+'%';
 const levelSaid=(n,all)=>tt('Niveau {n} sur {all}',{n,all});
-function barHTML(n,all,on,done,{part,pct}={}){const p=Math.round(Math.max(0,Math.min(1,done?1:part!=null?part:all?n/(all+1):0))*100),said=done?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):on?levelSaid(n,all)+(pct?` (${pctText(p)})`:''):tt('Pas commencé');
+function barHTML(n,all,on,done,{pct}={}){const p=Math.round(Math.max(0,Math.min(1,done?1:all?n/(all+1):0))*100),said=done?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):on?levelSaid(n,all)+(pct?` (${pctText(p)})`:''):tt('Pas commencé');
  return `<span class="epb${on||done?'':' off'}" role="img" aria-label="${said}" title="${said}"><i style="width:${p}%"></i>${on&&!done?`<b style="left:${p}%">${n}</b>`:''}</span><span class="epn" aria-hidden="true">${done?'<span class="ic">🎓</span>':pct?pctText(p):all}</span>`}
 function started(c,l){return level(c,l||undefined)>0||!!store.get(placeKey(c,l),null)||!!lastTest(c,l)}
 // what waits: a sleeping monster or an unfinished fight, with its picture
@@ -7183,25 +7184,48 @@ function espaceScreen(tab){header(tt('Espace parents'),'#');const T={'':[tt('Sem
  on('defisw',x=>store.set('devoirs.missionoff',!x.checked)); // JEU-54
  on('vspd',x=>{store.set(VSPD_K,Math.round(+x.value*10)/10);speak(tt('Bonjour ! Voici la vitesse de la voix.'),UI_VOICE,.9)}); // SON-07
  seanceWire();classWire();bilanWire()} // PAR-05, CON-74, PAR-45
-// the skills of a subject: [title, answers, levels met, levels of the class, icon]; those of the next classes stay hidden
-function skills(c,l){const L=started(c,l)?level(c,l||undefined):-1,top=classSize(c,l)-1,met=ls=>{const a=[...new Set(ls)].filter(i=>i<=top);return[a.filter(i=>i<=L).length,a.length]};
- if(c==='maths')return MCOMP.map(k=>{const ty=k.types.filter(t=>exList().some(e=>e.type===t)&&firstLevel(t)<=top),n=ty.map(t=>met(MSTEPS[t].map(x=>x[0])));return[k.t,mergeStats(ty.map(mKey)),n.reduce((a,x)=>a+x[0],0),n.reduce((a,x)=>a+x[1],0),k.ic]}).filter(r=>r[3]);
- if(c==='geo')return[...new Set(geoAll().map(x=>x.kind))].filter(k=>!isBonusKind(k)).map(k=>[GKIND[k][0],statOf(gKey(k)),...met(kindLevels(k)),GKIND[k][1]]).filter(r=>r[3]);
- if(c==='lecture')return LECT_MODES.map(([m,t,ic])=>[t(),lectStats(l||'fr-FR',m),0,0,ic]); // PAR-55: no level per skill in Lecture
- return sThemes(c,l||undefined).map(t=>t.num?[t.title,statOf(nKey(l)),Math.max(0,Math.min(L,top)),top,'💯']:[t.title,statOf(sKey(t.id,c)),...met(sLevels(t.id,c)),t.icon]).filter(r=>r[3])}
+// the skills of a subject: [title, answers, icon, levels met, levels passed, levels of the class]; those of the next classes
+// stay hidden. Passed = its monster is beaten, as in the bar of the subject: 100 % is the end of the class (PAR-92)
+function skills(c,l){const L=started(c,l)?level(c,l||undefined):-1,top=classSize(c,l)-1,met=ls=>{const a=[...new Set(ls)].filter(i=>i<=top);return[a.filter(i=>i<=L).length,a.filter(i=>i<L).length,a.length]};
+ if(c==='maths')return MCOMP.map(k=>{const ty=k.types.filter(t=>exList().some(e=>e.type===t)&&firstLevel(t)<=top),n=ty.map(t=>met(MSTEPS[t].map(x=>x[0])));return[k.t,mergeStats(ty.map(mKey)),k.ic,...[0,1,2].map(i=>n.reduce((a,x)=>a+x[i],0))]}).filter(r=>r[5]);
+ if(c==='geo')return[...new Set(geoAll().map(x=>x.kind))].filter(k=>!isBonusKind(k)).map(k=>[GKIND[k][0],statOf(gKey(k)),GKIND[k][1],...met(kindLevels(k))]).filter(r=>r[5]);
+ if(c==='lecture')return LECT_MODES.map(([m,t,ic])=>[t(),lectStats(l||'fr-FR',m),ic,0,0,0]); // PAR-55: no level per skill in Lecture
+ return sThemes(c,l||undefined).map(t=>t.num?[t.title,statOf(nKey(l)),'💯',...met([...Array(top+1).keys()])]:[t.title,statOf(sKey(t.id,c)),t.icon,...met(sLevels(t.id,c))]).filter(r=>r[5])}
 // the state of a skill (etatOf): an icon and a short word, the whole wording in its title
 const ETATS={new:['',tt('À découvrir')],ex:['💡',tt('Avec aide')],work:['🔁',tt('À revoir')],once:['✏️',tt('En cours')],ready:['✅',tt('Acquis')]};
 const etatHTML=(k,w)=>`<span class="etat e-${k}" title="${w}">${ETATS[k][0]?`<span class="ic">${ETATS[k][0]}</span>`:''}${ETATS[k][1]}</span>`;
-function skillRow([title,s,n,all,ic]){return `<div class="epk${all?'':' nolv'}${n||s.t?'':' epoff'}"><span class="ic">${plainIc(ic)}</span><b>${esc(title)}</b>${all?barHTML(n,all,n>0,false,{part:n/all}):''}${etatHTML(...etatOf(s))}</div>`}
+// a skill has no level of its own, so no bubble: the bar, and the share of its levels passed at the end
+// (levels passed by the first fight without a single answer: no state, « À découvrir » would deny the bar)
+function shareBar(x,on){const p=Math.round(x*100),said=on?pctText(p):tt('Pas commencé');
+ return `<span class="epb${on?'':' off'}" role="img" aria-label="${said}" title="${said}"><i style="width:${p}%"></i></span><span class="epn" aria-hidden="true">${pctText(p)}</span>`}
+// low: one of its themes is among the priorities (PAR-93), so the skill is not called « Acquis »
+function skillRow([title,s,ic,n,won,all],low){const e=etatOf(s);return `<div class="epk${all?'':' nolv'}${n||s.t?'':' epoff'}"><span class="ic">${plainIc(ic)}</span><b>${esc(title)}</b>${all?shareBar(won/all,n>0):''}${won&&!s.t?'<span></span>':etatHTML(...(low&&e[0]==='ready'?['work',tt('À retravailler ensemble')]:e))}</div>`}
+/* PAR-93 (Glums 26/12, « par matière une section Que travailler en priorité »): three themes at most, the lowest on their
+   last answers, never on the share of the class (a low share mostly means « not met yet »). Under 70 % on 4 answers or
+   more, the rule of « À revoir ». Lecture keeps no count of answers per exercise, only the mistakes: there, the exercises
+   with the most mistakes in 7 days, from 3. Too few answers: say so. Each row: [icon, title, what is said on the right] */
+const PRIO_MAX=3,PRIO_LAST=10;
+function priorities(c,l){
+ if(c==='lecture'){const d0=new Date();d0.setDate(d0.getDate()-6);const from=dstr(d0),N={},ids=window.LECT?LECT.exIds(l).map(id=>LECT.exLabel(l,id)):[];
+  store.get(ELOG,[]).filter(x=>x.d>=from&&isAct(x,c,l)).forEach(x=>{const t=String(x.th||'').replace(/ · [a-z]{2}-[A-Z]{2}$/,'');if(t)N[t]=(N[t]||0)+1});
+  return{known:store.get(SLOG,[]).filter(x=>x.d>=from&&isAct(x,c,l)).reduce((a,x)=>a+(x.n||0),0)>=RATE_MIN,
+   low:Object.entries(N).filter(x=>x[1]>=3).sort((a,b)=>b[1]-a[1]).slice(0,PRIO_MAX).map(([t,n])=>[(ids.find(x=>x[1].startsWith(t))||['📖'])[0],t,tt('{n} erreurs en 7 jours',{n})])}}
+ const top=classSize(c,l)-1,T=digThemes([c]).filter(t=>(!t.lang||t.lang===l)&&(t.first??0)<=top&&!(c==='geo'&&isBonusKind(t.id))).map(t=>({...t,last:(statOf(t.key).last||'').slice(-PRIO_LAST)})).filter(t=>t.last.length>=4);
+ return{known:T.length>0,low:T.filter(t=>rate(t.last)<.7).sort((a,b)=>rate(a.last)-rate(b.last)||b.last.length-a.last.length).slice(0,PRIO_MAX).map(t=>{const n=t.last.length,ok=Math.round(rate(t.last)*n);
+  return[t.ic,l?t.title.replace(' '+LANGS[l].flag,''):t.title,pl(ok,tt('{ok} juste sur {n}',{ok,n}),tt('{ok} justes sur {n}',{ok,n}))]})}}
+function prioCard(P){const line=(ic,t)=>`<p class="epi"><span class="ic">${ic}</span>${t}</p>`;
+ return `<section class="epc"><h2>🎯 ${tt('À travailler en priorité')}</h2>${P.low.length?`<div class="epl">${P.low.map(([ic,t,said])=>`<div class="epp"><span class="ic">${plainIc(ic)}</span><b>${esc(t)}</b><span>${said}</span></div>`).join('')}</div>`
+  :P.known?line('✅',tt("Rien à revoir pour l'instant.")):line('⏳',tt('Pas encore assez de réponses pour le dire.'))}</section>`}
 const ERR_FEW=5,ERR_MORE=20;
 function errorsCard(c,l){const E=store.get(ELOG,[]).filter(x=>isAct(x,c,l)).slice(-ERR_MORE).reverse();if(!E.length)return '';
  return `<section class="epc"><h2>🔎 ${tt('Dernières erreurs')}</h2><div class="epl">${E.map((x,i)=>`<div class="epe"${i<ERR_FEW?'':' hidden'}><span>${esc(x.q)}</span><span class="bad">✗ ${esc(x.you)}</span><span class="good">✓ ${esc(x.good)}</span></div>`).join('')}</div>${E.length>ERR_FEW?`<button class="eplink" id="errmore">${tt('Voir plus')}</button>`:''}</section>`}
 function progress(c,l){if(!CATS[c]||!isShown(c)||catSoon(c)){location.replace('#espace/matieres');return}
  l=langCat(c)?(catLangs(c).includes(l)?l:catLangs(c)[0]):'';header(CATS[c].name+(l&&catLangs(c).length>1?' '+LANGS[l].flag:''),'#espace/matieres');
- const L=level(c,l||undefined),n=classSize(c,l),t=lastTest(c,l),K=skills(c,l).sort((a,b)=>(b[2]>0)-(a[2]>0));
+ const L=level(c,l||undefined),n=classSize(c,l),t=lastTest(c,l),K=skills(c,l).sort((a,b)=>(b[3]>0)-(a[3]>0)),P=priorities(c,l);
  const on=started(c,l),done=n&&L>=n;
  view().innerHTML=`<div class="ep adult"><section class="epc eph"><span class="ic">${CATS[c].icon}</span><p class="big">${done?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):on?levelSaid(L,n-1):tt('Pas commencé')}</p>${barHTML(L,n-1,on,done,{pct:true})}${startLevel(c,L,l)?epStat('🌱',tt('niveau de départ, à confirmer')):t?epStat('🗡️',tt('Dernier test : {ok}/{n}, {when}',{ok:t.ok,n:t.n,when:esc(whenText(t.d))})):''}</section>
-  ${K.length?`<section class="epc"><h2>${tt('Compétences')}</h2><div class="epl">${K.map(skillRow).join('')}</div></section>`:''}
+  ${on?prioCard(P):''}
+  ${K.length?`<section class="epc"><h2>${tt('Compétences')}</h2><div class="epl">${K.map(k=>skillRow(k,P.low.some(x=>c==='maths'||k[2]==='💯'?x[0]===k[2]:x[1]===k[0]))).join('')}</div></section>`:''}
   ${started(c,l)?weekCard(c,l):''}${errorsCard(c,l)}
   ${/* PAR-40: a level too high or too low: the first fight again, no present taken back or given twice */store.get(placeKey(c,l),null)?`<button class="btn epredo" id="redo" title="${tt('Trop dur ou trop facile ? Refaire son premier combat')}">🔁 ${tt('Refaire son premier combat')}</button>`:''}</div>`;
  const m=$('errmore'),r=$('redo');if(m)m.onclick=()=>{view().querySelectorAll('.epe[hidden]').forEach(x=>{x.hidden=false});m.remove()};
