@@ -262,8 +262,15 @@ const DHAT={"0":[79.6,3.2,1],"1":[75.9,-6.7,1],"2":[79.8,23.3,1],"3":[86.6,-8.7,
 // own cache version for one redrawn monster (bump here, not BORD_V)
 const MON_V={};
 const MONX={maths:4},monFile=(L,cat)=>{const x=MONX[cat]||0;return !x||L<47?L:L===47+x?47:L+1};
+// JEU-154 (Glums 26/12): the grand boss at the end of CP has its own picture, a crown laid on top (it loses it half-way
+// through the fight) and its throne room behind the fight: art/boss/<cat>-<L>.webp and -decor.webp, one crown for all.
+// b, c = where the body and the crown sit in the 164 box: x, y, width, height
+const BOSS_V='1',BOSS={"maths-23":{"b":[2.1,19.0,155.8,133.0],"c":[48.8,-12.0,62.3,46.3]},"geo-9":{"b":[11.9,7.0,136.2,145.0],"c":[55.5,-12.0,49.0,36.4]},"science-13":{"b":[8.7,12.1,142.5,139.9],"c":[55.1,-12.0,51.3,38.1]},"lecture-34":{"b":[2.7,2.3,154.7,149.7],"c":[49.8,-12.0,49.5,36.7]},"orthographe-23":{"b":[16.4,-1.8,127.3,153.8],"c":[57.1,-12.0,45.8,34.0]}};
+const bossIm=(f,[x,y,w,h])=>`<image href="${ART}boss/${f}.webp?v=${BOSS_V}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+const bossDecor=(L,cat)=>BOSS[cat+'-'+L]?`${ART}boss/${cat}-${L}-decor.webp?v=${BOSS_V}`:'';
 function monster(L,cat,lang){if(!MONCATS.includes(cat)||!(L>=0&&L<48+(MONX[cat]||0)))return null;
- let im=`<image href="${ART}mon/${cat}-${monFile(L,cat)}.webp?v=${MON_V[cat+'-'+monFile(L,cat)]||BORD_V}" x="-2" y="-12" width="164" height="164" preserveAspectRatio="xMidYMax meet"/>`,defs='';
+ let im=`<image href="${ART}mon/${cat}-${monFile(L,cat)}.webp?v=${MON_V[cat+'-'+monFile(L,cat)]||BORD_V}" x="-2" y="-12" width="164" height="164" preserveAspectRatio="xMidYMax meet"/>`,defs='';const B=BOSS[cat+'-'+L];
+ if(B)im=bossIm(cat+'-'+L,B.b)+`<g class="bcrown">${bossIm('couronne',B.c)}</g>`;
  if(cat==='dictee'&&lang&&typeof dlc==='function'){const l=dlc(lang),id='nlm'+(++uid),h=DHAT[L]||[80,8,1];
   defs=`<defs><filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="${DHUE[l]}"/></filter></defs>`;
   im=`<g filter="url(#${id})">${im}</g>`}  // the hat laid on top looked wrong (Glums 03:54): language shown by colour only
@@ -321,5 +328,5 @@ const ui=n=>`${ART}ui/${n}.webp?v=${PERSO_V}`;
 const st=document.createElement('style');st.textContent='svg.nlimg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))!important}.mascot svg.nl .arm.l{transform-origin:34.9px 104.3px}.mascot svg.nl .arm.r{transform-origin:81.8px 104px}.mascot.m-sad svg.nl .arm.l{transform:rotate(-12deg)}.mascot.m-sad svg.nl .arm.r{transform:rotate(12deg)}';
 (document.head||document.documentElement).appendChild(st);
 
-window.NL={avatar:avatarImg,warm,cool,thumb,wear,sticker,fxShift:{'maths:0':[-3,-7]},avatarCode:avatar,item,monster,pet,theme,visitor,icon,decor,ui,bordV:BORD_V};
+window.NL={avatar:avatarImg,warm,cool,thumb,wear,sticker,fxShift:{'maths:0':[-3,-7]},avatarCode:avatar,item,monster,bossDecor,pet,theme,visitor,icon,decor,ui,bordV:BORD_V};
 })();

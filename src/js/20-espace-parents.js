@@ -44,7 +44,13 @@ const CLASS_RANGES={maths:[['CP',0,23],['CE1',24,39],['CE2',40,51]],science:[['C
 function gradeNow(){const g=String(store.get('devoirs.grade','')||'CP');return CLASSES.includes(g)?g:'CP'}
 function classTop(cat,lang){let R=CLASS_RANGES[cat];if(R&&!Array.isArray(R))R=R[lang]||R[Object.keys(R)[0]];if(!R)return Infinity;
  const e=R.find(r=>r[0]===gradeNow());return e?e[2]:Infinity}
-function cL(cat,L,lang){return Math.min(L,classTop(cat,lang))}
+function cL(cat,L,lang){const n=Math.min(L,classTop(cat,lang));return bossClass(cat,lang,n+1)?n+1:n}
+// JEU-154 (Glums 26/12): the grand boss of a class asks nothing new, it revises the whole year. So the monster just before it
+// teaches two levels, its own and the boss's (cL above), and newLv() = the levels whose questions are new against monster L.
+const newLv=(cat,L,lang)=>bossClass(cat,lang,L)?[]:bossClass(cat,lang,L+1)?[L,L+1]:[L];
+// the whole year in n picks: the items in the order of the levels, cut in n slices, one of each slice
+function yearPicks(items,n,at,choose=pick){const a=shuffle(items.slice()).sort((x,y)=>at(x)-at(y)),m=Math.min(n,a.length);
+ return Array.from({length:m},(_,i)=>choose(a.slice(Math.floor(i*a.length/m),Math.floor((i+1)*a.length/m))))}
 function capped(cat,lang){return level(cat,lang)>classTop(cat,lang)}
 // JEU-60 (Glums 22/12, « on bloque l'avancée à la fin du CP et donc les unlocks, je souhaite stabiliser le jeu au CP avant
 // d'aller plus loin »): past the last monster of the child's class in a subject, or past its last level with questions,

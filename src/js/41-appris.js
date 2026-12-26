@@ -6,9 +6,9 @@
    itself is shown instead, with the picture of what was learned, and the narrator says that alone (« Lire l'heure »),
    different for each monster (his choice, 26/12). */
 // → [[icon, text], …], at most two
-function learnedAt(cat,lang,L){try{
+function learnedAt(cat,lang,L){try{if(bossClass(cat,lang,L))return []; // JEU-154: a grand boss teaches nothing new
  const two=a=>a.filter(x=>x&&x[1]).filter((x,i,l)=>l.findIndex(y=>y[1]===x[1])===i).slice(0,2);
- if(cat==='maths')return two(exList().filter(e=>firstLevel(e.type)===L).map(e=>[MICON[e.type]||'➕',e.title]));
+ if(cat==='maths')return two(exList().filter(e=>newLv('maths',L).includes(firstLevel(e.type))).map(e=>[MICON[e.type]||'➕',e.title]));
  // « les sons f et j », but « révision » alone: it is no sound
  if(cat==='lecture'){const n=window.LECT&&LECT.stepName?LECT.stepName(lang,L):'';return two([['',n&&lang==='fr-FR'&&UIL==='fr'&&!/^(les|la|le|l’|l'|des|un|une|révision)(\s|$)/i.test(n)?'les sons '+n:n]])}
  if(cat==='geo'){const lv=geoLevels(),l=lv[L];if(!l||!GKIND[l.kind])return [];const [name,icon]=GKIND[l.kind],before=new Set(lv.slice(0,L).filter(x=>x.kind===l.kind).flatMap(x=>x.items));
@@ -22,7 +22,7 @@ function learnedAt(cat,lang,L){try{
 // at that level, with its answer: « Le petit de la vache s'appelle le veau. » Always the same one for the same monster.
 // Orthographe asks a lot of « Écoute et complète » : the sentence once filled is shown, or the word alone, never the
 // instruction, and in its own language. A question on the one that does not fit, or on a mute letter, teaches nothing out of its exercise.
-function learnedFact(cat,lang,L){try{if(!QCM_CATS.includes(cat))return '';const own=cat==='orthographe',tx=x=>UIL==='fr'||own?x:tc(x),end=t=>/[.!?。！？]$/.test(t)?t:t+(UIL==='zh'&&!own?'。':'.'),up=t=>t.charAt(0).toUpperCase()+t.slice(1);
+function learnedFact(cat,lang,L){try{if(!QCM_CATS.includes(cat)||bossClass(cat,lang,L))return '';const own=cat==='orthographe',tx=x=>UIL==='fr'||own?x:tc(x),end=t=>/[.!?。！？]$/.test(t)?t:t+(UIL==='zh'&&!own?'。':'.'),up=t=>t.charAt(0).toUpperCase()+t.slice(1);
  const ok=sQs(cat,lang).filter(q=>q.lvl===L&&Array.isArray(q.ch)&&q.ch[q.a]&&String(q.ch[q.a][0]||'').trim()&&!/[<{]/.test(q.q||'')),qs=own?ok.filter(q=>!/n'est pas|is not|isn't|lettre muette|silent letter/i.test(q.q)):ok;if(!qs.length)return '';
  const q=qs[(L*7+3)%qs.length],a=tx(String(q.ch[q.a][0]).trim()),t=tx(String(q.q).trim());
  if(own){const gap=/…|\.\.\./;if(gap.test(t)){const body=t.replace(/^[^:…]*:\s*/,'').replace(/^«\s*|\s*»\.?$/g,'');return up(end(body.replace(gap,a).trim()))}

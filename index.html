@@ -1095,7 +1095,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .tiles.coll .tstk .stk.dipk{font-size:min(44px,22cqw);display:grid;place-items:center;line-height:1}.tiles.coll .tstk .stk.mini .mart{width:100%;height:100%}
 .intro.bossin .duel .monster.boss{animation:boss-in .9s cubic-bezier(.3,1.5,.5,1) both,boss-glow 1.6s ease-in-out .9s infinite}
 .monster.boss{--s2:1.22;filter:drop-shadow(0 0 14px rgba(255,190,60,.95)) drop-shadow(0 0 4px rgba(220,40,40,.6))}
-.monster.boss svg{transform:scale(var(--s2));transform-origin:50% 100%}
+.monster.boss svg.mon{--s:var(--s2);transform:scale(var(--s2));transform-origin:50% 100%}
 @keyframes boss-in{0%{transform:translateY(-60vh) scale(.6);opacity:0}70%{transform:translateY(0) scale(1.08);opacity:1}85%{transform:translateY(0) scale(.96)}100%{transform:none}}
 @keyframes boss-glow{50%{filter:drop-shadow(0 0 26px rgba(255,190,60,1)) drop-shadow(0 0 8px rgba(220,40,40,.8))}}
 .bossban{font-family:var(--display);font-weight:600;font-size:clamp(24px,6vw,36px);color:#B45309;margin:0 0 6px;text-align:center;animation:boss-ban .6s cubic-bezier(.3,1.6,.5,1) .5s both}
@@ -2140,6 +2140,33 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
 @keyframes olkopen{0%{opacity:1;transform:none}45%{opacity:1;transform:scale(1.18)}100%{opacity:0;transform:translateY(60%) rotate(18deg)}}
 @keyframes olklit{to{opacity:1;transform:scale(1.12)}}
 @media (prefers-reduced-motion:reduce){.olrow .now{animation:none}}
+/* JEU-154 (Glums, 26/12): the grand boss of the class: its throne room behind the fight, a crown it loses half-way, and it sways
+   near the end. The fight keeps its height (JEU-144): the name and the boxes go above the child, the boss takes the rest */
+.arena.bossar{position:sticky;overflow:hidden;background:linear-gradient(to bottom,transparent 72%,var(--bg)),var(--room) 100% 78%/cover no-repeat,var(--bg)}
+.duel.room{background:var(--room) 100% 80%/cover no-repeat;border-radius:24px;padding:clamp(40px,9vw,84px) clamp(8px,4vw,40px) 8px;width:min(680px,100%);margin-inline:auto;box-sizing:border-box}
+.bossar .monster.boss,.room .monster.boss{filter:drop-shadow(0 2px 6px rgba(43,30,63,.35))}.bossar .monster.boss svg.mon,.room .monster.boss svg.mon{--s:var(--bs,1.26);transform:scale(var(--bs,1.26))}
+.duel.room .monster.boss{margin-left:clamp(12px,3.4vw,30px)}.duel.room .vs{position:relative;z-index:2}
+@media (max-width:600px){.bossar .atop .fname{font-size:clamp(12.5px,3.6vw,16px)}}
+.intro.bossin .duel.room .monster.boss{animation:boss-in .9s cubic-bezier(.3,1.5,.5,1) both}
+.bossar .atop{align-items:flex-start;width:max-content;max-width:54%;gap:2px}.bossar .atop .fname,.bossar .atop .hp{background:color-mix(in srgb,var(--bg) 86%,transparent);border-radius:12px;padding:2px 8px;box-sizing:border-box}
+.bossar .atop .hp{width:auto;height:auto}
+.bossar .atop{height:calc(29.5px + clamp(14px,3.2vw,20px))}.bossar .atop .fname{white-space:nowrap}.bossar .atop>*{flex:none;position:relative;z-index:1} /* the height it has against any monster: a second row of boxes goes over the scene */
+@media (max-width:600px) and (max-height:760px){body.battle .arena.bossar .atop{margin-left:52px;max-width:50%}body.battle .arena.bossar .atop .fname{font-size:13px}body.battle .bossar{--bs:1.18}}
+@media (orientation:landscape) and (min-width:900px) and (max-height:900px){body.battle .arena.bossar:not(.tutoarena) .atop{width:auto;height:auto;max-width:none;align-items:center;padding-right:60px}body.battle .arena.bossar:not(.tutoarena) .atop .hp{width:226px;justify-content:center}body.battle .arena.bossar:not(.tutoarena) .afield{width:min(660px,100%)}.bossar{--bs:1}}
+.bossar .afield{justify-content:space-between;padding-inline:clamp(4px,6vw,60px)}
+.bcrown{transform-box:fill-box;transform-origin:50% 90%}
+.monster.bare .bcrown{visibility:hidden}
+.monster.bare.fly .bcrown{visibility:visible;animation:crown-off 1.3s cubic-bezier(.3,.1,.6,1) .15s both}
+@keyframes crown-off{0%{transform:none}25%{transform:translate(-14%,-70%) rotate(-24deg)}100%{transform:translate(-150%,330%) rotate(-260deg);opacity:0}}
+.monster.dizzy .mb{animation:boss-sway 1.5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes boss-sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.monster .bstars{position:absolute;left:14%;top:-19%;width:72%;overflow:visible;height:auto;transform:none!important;animation:none!important}
+.monster.ko .bstars{display:none}
+.bstars g{animation:bstar 1.2s ease-in-out calc(var(--i)*.18s) infinite;transform-box:fill-box;transform-origin:center}@keyframes bstar{50%{transform:translateY(-5px) scale(1.25)}}
+@media (prefers-reduced-motion:reduce){.monster.dizzy .mb,.bstars g{animation:none}.monster.bare.fly .bcrown{visibility:hidden}}
+/* its shadow at the end of the monsters: it keeps to the right edge of the strip while the others slide under it */
+.ms.bossbox{background:color-mix(in srgb,#FFC93C 20%,var(--paper))!important}.mstrip .ms.bossbox{position:sticky;right:-2px;z-index:2;box-shadow:-10px 0 12px 2px var(--bg)}
+.ms.bossbox .shadow svg.mon{opacity:.5}.ms.bossbox .bcrown{display:none}.ms.bossbox .bcr{position:absolute;left:29%;top:-9%;width:42%;height:auto}.ms.bossbox .shadow .lk{margin-top:-6px}
 </style>
 </head>
 <body>
@@ -4925,8 +4952,16 @@ function hpBoxes(hits,done){if(!(hits>0&&hits<=30))return '';done=Math.max(0,Mat
  return `<span class="hpbx" role="img" aria-label="${esc(tt('{d} bonnes réponses sur {h}',{d:done,h:hits}))}">${Array.from({length:hits},(_,k)=>`<i${k<done?' class="on"':''}></i>`).join('')}</span>`}
 // JEU-112: a saved run has no dmg, only its life and its number of boxes; without the second rule a resumed fight said 0
 const hpDone=b=>!b?0:b.dmg?Math.round((b.max-b.hp)/b.dmg):b.max>0?Math.round((b.hits||0)*(b.max-b.hp)/b.max):0;
-function hpPaint(){const t=$('hptxt');if(t&&battle)t.innerHTML=hpBoxes(battle.hits,hpDone(battle))}
+function hpPaint(){const t=$('hptxt');if(t&&battle)t.innerHTML=hpBoxes(battle.hits,hpDone(battle));bossFeel()}
 let battle=null;
+/* JEU-154 (Glums 26/12): the grand boss of the class reacts. Half of its boxes lit, its crown flies off for good; two boxes
+   from the end, it sways and sees stars. A fight resumed finds it as it was left, without playing the scene again. */
+const BOSS_END=2;
+function bossFeel(){const m=$('mon');if(!m||!battle||!m.classList.contains('boss'))return;const n=hpDone(battle),live=m.classList.contains('hit');
+ if(n*2>=battle.hits&&!m.classList.contains('bare')){m.classList.add('bare');if(live){m.classList.add('fly');setTimeout(()=>sfx('swish'),250)}}
+ if(battle.hits-n<=BOSS_END&&!m.classList.contains('dizzy')){m.classList.add('dizzy');m.insertAdjacentHTML('beforeend',`<svg class="bstars" viewBox="0 0 100 40" aria-hidden="true">${[[14,24],[38,8],[64,10],[86,26]].map(([x,y],i)=>`<g style="--i:${i}"><polygon transform="translate(${x} ${y})" points="0.0,-10.0 2.8,-3.9 9.5,-3.1 4.6,1.5 5.9,8.1 0.0,4.8 -5.9,8.1 -4.6,1.5 -9.5,-3.1 -2.8,-3.9" fill="#FFD23F" stroke="#2B1E3F" stroke-width="1.6" stroke-linejoin="round"/></g>`).join('')}</svg>`)}}
+// its throne room, behind the fight and behind the page that announces it
+const bossRoom=(cat,L)=>{const u=window.NL&&NL.bossDecor?NL.bossDecor(L,cat):'';return u?` style="--room:url('${u}')"`:''};
 // The arena sits above the questions for the whole test (outside #view, which each question redraws).
 function arenaStart(cat,L,lang){$('arenahost').innerHTML=arenaHTML(cat,L,lang);document.body.classList.add('battle')}
 function arenaStop(){const h=$('arenahost');if(h)h.innerHTML='';document.body.classList.remove('battle')}
@@ -4997,7 +5032,7 @@ function testIntro(cat,lang,L,start,extra,resume){arenaStop();battle=null;if(pla
  const cd=cdOf(cat,lang);if(cd)return cdScreen(cat,lang,L,cd);
  if(cat==='lecture'&&readFirst(lang))return trialScreen(trialSay(cat,lang),()=>{arenaStart(cat,L,lang);testGo(cat,lang,L);start()}); // PAR-72
  const boss=bossClass(cat,lang,L); // 4.105 (JEU-04): the last monster of a class is its grand boss, same Test, bigger entrance
- view().innerHTML=`<div class="intro${boss?' bossin':''}">${boss?`<p class="bossban">👑 ${tt('Le grand boss du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="duel"><div class="mascot m-wave">${avatarSVG('')}</div><span class="vs">VS</span><div class="monster idle${boss?' boss':''}" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
+ view().innerHTML=`<div class="intro${boss?' bossin':''}">${boss?`<p class="bossban">👑 ${tt('Le grand boss du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="duel${boss&&bossRoom(cat,L)?' room':''}"${boss?bossRoom(cat,L):''}><div class="mascot m-wave">${avatarSVG('')}</div><span class="vs">VS</span><div class="monster idle${boss?' boss':''}" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
   <h2>${tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat,lang))})}</h2>${boss?`<p class="heard">📜 ${tt('Bats-le pour gagner ton diplôme du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="hp introhp"><span>${hpBoxes(softAhead()?Math.min(hitsToWin(L),SOFT_HITS):hitsToWin(L),0)}</span></div>${nextGift(cat,lang)}${L>=levelsOf(cat,lang)?`<p class="heard">🏆 ${tt('Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.')}</p>`:capped(cat,lang)?`<p class="heard">🔁 ${tt('Révision du {classe} : ce monstre pose les questions que tu as déjà apprises, et il débloque toujours une récompense.',{classe:CLASS_NAME(gradeNow())})}</p>`:''}${extra||''}
   <div class="row"><button class="btn main big" id="fight">⚔️ ${tt('Combattre !')}</button></div></div>`;
  if(boss){sfx('bigfanfare');setTimeout(()=>{if($('fight'))gSpeak(bossSay(boss))},700)}
@@ -5019,7 +5054,7 @@ function classEnd(cat,lang){const t=classEndSay(),m=MINI[cat]&&miniHave(cat)?MIN
  $('cex').onclick=()=>go('#'+cat+'/exercice');if($('cmini'))$('cmini').onclick=()=>go('#minijeux/'+m.id)}
 // The Test page while a fight is unfinished: only "resume", with the monster's life where she left it.
 function runIntro(cat,lang,L,run,resume,extra){const n=monsterName(L,cat,lang),left=run.qs.length-run.i;
- view().innerHTML=`<div class="intro"><div class="duel"><div class="mascot m-wave">${avatarSVG('')}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
+ const bs=bossClass(cat,lang,L),rm=bs?bossRoom(cat,L):'',gone=hpDone(run)*2>=run.hits;view().innerHTML=`<div class="intro"><div class="duel${rm?' room':''}"${rm}><div class="mascot m-wave">${avatarSVG('')}</div><span class="vs">VS</span><div class="monster idle${bs?' boss'+(gone?' bare':''):''}" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
   <h2>${tt('Niveau {L} : {name}',{L,name:esc(n)})}</h2><p>${(k=>k>1?tt("Ton combat n'est pas fini ! Encore {k} bonnes réponses pour battre {name}.",{k,name:esc(n)}):tt("Ton combat n'est pas fini ! Encore 1 bonne réponse pour battre {name}.",{name:esc(n)}))(Math.max(0,(run.hits||0)-hpDone(run)))} ${(v=>pl(run.i,0,1)?(left>0?tt('Tu as répondu à {i} questions sur {n}, il en reste {left}.',v):tt('Tu as répondu à {i} questions sur {n}.',v)):(left>0?tt('Tu as répondu à {i} question sur {n}, il en reste {left}.',v):tt('Tu as répondu à {i} question sur {n}.',v)))({i:run.i,n:run.qs.length,left})}</p>
   <div class="hp runhp"><i style="width:${Math.round(100*run.hp/run.max)}%"></i><span>${hpBoxes(run.hits,hpDone(run))}</span></div>${extra||''}
   <div class="row"><button class="btn main big" id="fight">⚔️ ${tt('Reprendre le combat')}</button></div></div>`;
@@ -5027,7 +5062,7 @@ function runIntro(cat,lang,L,run,resume,extra){const n=monsterName(L,cat,lang),l
  $('fight').onclick=()=>{const r=runGet(cat,lang);if(!r)return route();if(r.i>0)r.p=(r.p||0)+1;runSave(r);arenaStart(cat,L,lang);track('test_reprise',{c:cat,l:lang,n:L,p:r.p,run:runId(r)});resume(r)}}
 function arenaHTML(cat,L,lang){const hits=hitsToWin(L),dmg=5+5*L;battle={cat,L,lang,hits,dmg,max:hits*dmg,hp:hits*dmg,dead:false};
  // the monster's name and life bar across the top, centred; below, her and the monster face to face
- return `<div class="arena" id="arena"><div class="atop"><div class="fname">${tt('Niveau {L} · {name}',{L,name:esc(monsterName(L,cat,lang))})}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${hpBoxes(hits,0)}</span></div></div>
+ const room=bossClass(cat,lang,L)?bossRoom(cat,L):'';return `<div class="arena${room?' bossar':''}" id="arena"${room}><div class="atop"><div class="fname">${tt('Niveau {L} · {name}',{L,name:esc(monsterName(L,cat,lang))})}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${hpBoxes(hits,0)}</span></div></div>
   <div class="afield"><div class="me mascot m-idle">${avatarSVG('')}</div><div class="foe"><div class="monster idle${bossClass(cat,lang,L)?' boss':''}" id="mon" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div></div><div class="shot" id="shot"></div></div>`}
 function battleHit(){if(battle&&battle.trial)battle.trial.log.push(1);if(!battle||battle.dead)return;battle.hp=Math.max(0,battle.hp-battle.dmg);const m=$('mon'),s=$('shot');if(!m)return;
  const fx=fxCur(),meEl=document.querySelector('.arena .me'); // JEU-53: her battle effect, else the classic star
@@ -6054,14 +6089,17 @@ const recycledSpecs=(filter,n)=>missDue(MMISS,filter,n).map(x=>Object.assign({},
 /* The maths Test: 15 questions, up to 4 missed in earlier tests (from the next day), then one question per theme,
    drawn with more weight where she gets the most wrong (and where there are few answers yet). A new list each time. */
 const TEST_N=15;
-function buildTest(L){const ex=exList().filter(e=>firstLevel(e.type)<=L);if(!ex.length)return[];
+function buildTest(L,mon=L){const ex=exList().filter(e=>firstLevel(e.type)<=L);if(!ex.length)return[];
  const sp=recycledSpecs(x=>ex.some(e=>e.type===x.spec.t),4).map(x=>Object.assign(x,{m:Math.min(x.m,maxAt(x.t,L))},x.lo>=Math.min(x.m,maxAt(x.t,L))?{lo:0}:{}));
  const w=e=>{const s=statOf(mKey(e.type)),r=rate(s.last);return s.t<5?2.5:1+4*(1-r)};
  const capped=new Set(ex.filter(e=>mastered(e.type,L)).map(e=>e.type)),used=new Set(sp.map(x=>x.t));
+ const nw=newLv('maths',mon),wn=e=>nw.includes(firstLevel(e.type))?1.5:1;
+ // the grand boss: one question a theme, the themes taken all along the year, more often those she gets wrong
+ if(!nw.length)yearPicks(ex.filter(e=>!used.has(e.type)),TEST_N-sp.length,e=>firstLevel(e.type),a=>{let x=Math.random()*a.reduce((t,e)=>t+w(e),0);return a.find(e=>(x-=w(e))<=0)||a[a.length-1]}).forEach(e=>{sp.push(spec(e));used.add(e.type)});
  {const r=recallDue(ex,L);if(r&&!used.has(r.type)&&sp.length<TEST_N){sp.push(Object.assign(spec(r),{rappel:1}));used.add(r.type)}}
  const fresh=()=>ex.filter(e=>!(capped.has(e.type)&&used.has(e.type)));let pool=fresh(),guard=0;
- while(sp.length<TEST_N&&guard++<200){if(!pool.length)pool=fresh();if(!pool.length)break;const tot=pool.reduce((a,e)=>a+w(e)*(firstLevel(e.type)===L?1.5:1),0);let x=Math.random()*tot,j=0;
-  for(;j<pool.length-1;j++){x-=w(pool[j])*(firstLevel(pool[j].type)===L?1.5:1);if(x<=0)break}if(capped.has(pool[j].type)&&used.has(pool[j].type)){pool.splice(j,1);continue}sp.push(spec(pool[j]));used.add(pool[j].type);pool.splice(j,1)}
+ while(sp.length<TEST_N&&guard++<200){if(!pool.length)pool=fresh();if(!pool.length)break;const tot=pool.reduce((a,e)=>a+w(e)*wn(e),0);let x=Math.random()*tot,j=0;
+  for(;j<pool.length-1;j++){x-=w(pool[j])*wn(pool[j]);if(x<=0)break}if(capped.has(pool[j].type)&&used.has(pool[j].type)){pool.splice(j,1);continue}sp.push(spec(pool[j]));used.add(pool[j].type);pool.splice(j,1)}
  const more=()=>{const e=pick(ex.filter(x=>!(capped.has(x.type)&&used.has(x.type))));return e?make(spec(e)):null};
  return shuffle(uniqFill(shuffle(sp).map(make),TEST_N,more))}
 const dailyKey=d=>'devoirs.daily.'+d;
@@ -6070,14 +6108,14 @@ const dailyKey=d=>'devoirs.daily.'+d;
 function mStep(t){const st=MSTEPS[t]||[[0,10]],L=cL('maths',level('maths'));let fromTests=0;st.forEach(([l],j)=>{if(l<=L)fromTests=j});return exStep('maths',t,fromTests,exLast('maths',t))}
 const mStepMax=(t,j)=>(MSTEPS[t]||[[0,10]])[j][1];
 // 4.42 (Glums): only the themes her Tests have opened; the ones opened by the last victory say « Nouveau ! ».
-function mathsThemes(){const L=cL('maths',level('maths'));return exercisePage('maths',exList().filter(e=>firstLevel(e.type)<=L).map(e=>{const j=mStep(e.type),n=exLast('maths',e.type)+1;return{id:e.id,icon:MICON[e.type]||'➕',title:e.title,j,n,m:exMastered('maths',e.type,n-1),v:exOwn('maths',e.type),nw:L>0&&firstLevel(e.type)===L}}),'#maths/exercice/')}
+function mathsThemes(){const L=cL('maths',level('maths')),nw=newLv('maths',level('maths'));return exercisePage('maths',exList().filter(e=>firstLevel(e.type)<=L).map(e=>{const j=mStep(e.type),n=exLast('maths',e.type)+1;return{id:e.id,icon:MICON[e.type]||'➕',title:e.title,j,n,m:exMastered('maths',e.type,n-1),v:exOwn('maths',e.type),nw:L>0&&nw.includes(firstLevel(e.type))}}),'#maths/exercice/')}
 function mathsThemesOld(){header('Maths : exercice','#maths');const ex=exList();
  view().innerHTML=`<p class="sect">Choisis un thème</p><div class="list">${ex.map(e=>{const j=mStep(e.type),n=(MSTEPS[e.type]||[1]).length,lt=lvlText(e.type,mStepMax(e.type,j));
    return `<button class="item ex" data-id="${esc(e.id)}" title="${esc(lt||'')}"><span class="ic">${MICON[e.type]||'➕'}</span><span class="tx"><b>${esc(e.title)}</b><small>${n>1?`Niveau ${j+1} sur ${n}`:'Niveau unique'}</small></span></button>`}).join('')}</div>
   <p class="note">Avec 8 bonnes réponses sur 10, l'exercice passe au niveau suivant. Les exercices ne comptent pas dans le suivi.</p>`;
  view().querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>go('#maths/exercice/'+encodeURIComponent(b.dataset.id)))}
-function mathsTestIntro(){header(tt('Maths : combat'),'#maths');const L=level('maths'),C=cL('maths',L),open=C<L?[]:exList().filter(e=>firstLevel(e.type)===L);
- testIntro('maths','',L,()=>runMaths({id:'test',title:'Test'},buildTest(C),true),open.length&&L>0?`<p class="heard">${tt('Nouveau dans ce niveau : {l}',{l:open.map(e=>esc(e.title)).join(UIL==='zh'?'、':', ')})}</p>`:'',
+function mathsTestIntro(){header(tt('Maths : combat'),'#maths');const L=level('maths'),C=cL('maths',L),nw=newLv('maths',L),open=C<L?[]:exList().filter(e=>nw.includes(firstLevel(e.type)));
+ testIntro('maths','',L,()=>runMaths({id:'test',title:'Test'},buildTest(C,L),true),open.length&&L>0?`<p class="heard">${tt('Nouveau dans ce niveau : {l}',{l:open.map(e=>esc(e.title)).join(UIL==='zh'?'、':', ')})}</p>`:'',
   r=>{const qs=runQs(r,make);if(!qs){runClear('maths');return mathsTestIntro()}runMaths({id:'test',title:'Test'},qs,true,r)})}
 function maths(b,c){
  if(b==='test'||b==='jour')return mathsTestIntro();
@@ -6450,13 +6488,15 @@ const gspec=(k,id,upTo)=>({k,f:pick(formsOf(k)),id,s:Math.floor(Math.random()*1e
 const bonusInTest=L=>L>CLASS_RANGES.geo[0][2];
 // The geography Test at level L mixes every theme opened so far (level 0 has only the continents):
 // about a third of the questions on what the current level brings, the rest shared out evenly between the themes.
-function buildGeoTest(L){const lv=geoLevels();if(!lv.length)return[];const cur=Math.min(L,lv.length-1),open=lv.slice(0,cur+1),bon=bonusInTest(L)?geoAll().filter(l=>l.bonus&&l.at<=L):[];
+function buildGeoTest(L,mon=L){const lv=geoLevels();if(!lv.length)return[];const cur=Math.min(L,lv.length-1),open=lv.slice(0,cur+1),bon=bonusInTest(L)?geoAll().filter(l=>l.bonus&&l.at<=L):[];
  const kinds=[...new Set(open.map(l=>l.kind))],bkinds=[...new Set(bon.map(l=>l.kind))],pool=k=>[...new Set(open.concat(bon).filter(l=>l.kind===k).flatMap(l=>l.items))];
  const known=new Set(open.concat(bon).flatMap(l=>l.items.map(i=>l.kind+':'+i)));
  const sp=missDue(GMISS,x=>known.has(x.spec.k+':'+x.spec.id),4).map(x=>Object.assign({},x.spec,{r:x.id}));
- const fresh=cur>0&&L<lv.length?lv[cur]:null,nFresh=fresh?Math.round((TEST_N-sp.length)/3):0;let last='';
+ const nw=newLv('geo',mon).filter(l=>l>0&&l<lv.length&&l<=cur).map(l=>lv[l]),nFresh=nw.length?Math.round((TEST_N-sp.length)/3):0;let last='';
  const one=(k,items)=>{let id,g=0;do{id=pick(items)}while(id===last&&items.length>1&&g++<10);last=id;return gspec(k,id,cur)};
- for(let j=0;j<nFresh;j++)sp.push(one(fresh.kind,fresh.items));
+ for(let j=0;j<nFresh;j++){const f=nw[j%nw.length];sp.push(one(f.kind,f.items))}
+ if(bossClass('geo',undefined,mon)){const all=[];open.forEach((l,at)=>l.items.forEach(id=>{if(!all.some(x=>x.k===l.kind&&x.id===id))all.push({k:l.kind,id,at})}));
+  yearPicks(all,TEST_N-sp.length-(bkinds.length?Math.round(TEST_N/5):0),x=>x.at).forEach(x=>sp.push(gspec(x.k,x.id,cur)))}
  // the bonus (flags, countries, capitals; from the CE1): 1 question in 5, shared out between its themes
  let bs=shuffle(bkinds.slice());for(let j=0;bs.length&&j<Math.round(TEST_N/5);j++){const k=bs[j%bs.length];sp.push(one(k,pool(k)))}
  let ks=shuffle(kinds.slice()),i=0;while(sp.length<TEST_N){if(i>=ks.length){ks=shuffle(kinds.slice());i=0}const k=ks[i++];sp.push(one(k,pool(k)))}
@@ -6469,7 +6509,7 @@ const gStepPool=(k,j)=>[...new Set(geoAll().filter(l=>l.kind===k).slice(0,j+1).f
 // Places of one kind she can practise: the levels already reached, or at least the first level of that kind.
 function geoPool(k,L){const lv=geoAll().filter(l=>l.kind===k);if(!lv.length)return[];return [...new Set(lv.filter(l=>l.at<=Math.max(L,lv[0].at)).flatMap(l=>l.items))]}
 function geo(b,c){if(catSoon('geo'))return soonPage('geo');if(!window.GEO){header(tt('Géographie'),'#');return view().innerHTML=`<p class="note">${tt("La carte n'est pas encore chargée. Recharge la page.")}</p>`}
- if(b==='test'){const L=level('geo');header(tt('Géographie : combat'),'#geo');return testIntro('geo','',L,()=>runChoice({id:'test',title:'Test'},buildGeoTest(cL('geo',L)),true,{cat:'geo'}),'',
+ if(b==='test'){const L=level('geo');header(tt('Géographie : combat'),'#geo');return testIntro('geo','',L,()=>runChoice({id:'test',title:'Test'},buildGeoTest(cL('geo',L),L),true,{cat:'geo'}),'',
   r=>{const qs=runQs(r,makeGeo);if(!qs){runClear('geo');return geo('test')}runChoice({id:'test',title:'Test'},qs,true,{cat:'geo'},r)})}
  if(b!=='exercice')return catHome('geo');if(c==='voyage')return voyage(); // CON-99
  if(!c||!GKIND[c])return geoThemes();
@@ -6508,8 +6548,9 @@ function monstersStrip(cat,opt){opt=opt||{};const lang=opt.lang;
  const v=level(cat,lang),top=stopTop(cat,lang),n=Math.max(isFinite(top)?Math.min(monTotal(cat),top+1):monTotal(cat),v,gotTop(cat,lang));setTimeout(stripsToNext,0);
  return `<div class="mstrip${opt.small?' small':''}">${Array.from({length:n},(_,L)=>monCell(L,cat,lang,opt.go)).join('')}</div>`}
 // a monster still to beat: its shadow with a padlock, open for the next one (a tap goes to the fight when go is set)
-const monsterBox=(L,v,cat,lang,go)=>L===v&&go?`<button class="ms next" data-go="#${cat}/test${lang?'/'+lang:''}" aria-label="${tt('Combattre ce monstre')}"><span class="shadow">${monsterSVG(L,cat,lang)}${lockBadge(1)}</span><small>???</small></button>`
-  :`<div class="ms${L===v?' next':''}"><span class="shadow">${monsterSVG(L,cat,lang)}${lockBadge(L===v)}</span><small>???</small></div>`;
+// JEU-154: the last one of her class is the grand boss: a darker shadow under a golden crown, always in sight at the end of the strip
+const monsterBox=(L,v,cat,lang,go)=>{const boss=bossClass(cat,lang,L)&&bossRoom(cat,L),c=(L===v?' next':'')+(boss?' bossbox':''),s=`<span class="shadow">${monsterSVG(L,cat,lang)}${boss?'<img class="bcr" src="art/boss/couronne.webp" alt="">':''}${lockBadge(L===v)}</span><small>???</small>`;
+ return L===v&&go?`<button class="ms${c}" data-go="#${cat}/test${lang?'/'+lang:''}" aria-label="${tt('Combattre ce monstre')}">${s}</button>`:`<div class="ms${c}">${s}</div>`};
 // JEU-30 (Glums 22/12): Exercice and Test right under the character, the monsters below them
 // the drawing of a big button: always the same one, whatever the theme (a pencil = exercise, a sword = fight, a star = défi)
 const subPic=k=>`<span class="spic"><img src="art/bord/lw/${k}.webp" alt=""></span>`;
@@ -6640,18 +6681,21 @@ function makeSci(sp,cat='science'){if(sp&&sp.n!=null&&sp.l)return makeNum(sp);co
 const sspec=id=>({id,s:Math.floor(Math.random()*1e9)});
 // The science Test at level L: about a third on the questions of level L, the rest from all levels opened, themes shared out.
 // CON-105: a question that first asks what changed (chg) is for exercises only
-function buildSciTest(L,cat='science',lang,N=TEST_N){const open=sQs(cat,lang).filter(q=>q.lvl<=L&&!sciExOnly(q));if(!open.length)return[];const ths=[...new Set(open.map(q=>q.th))];
+function buildSciTest(L,cat='science',lang,N=TEST_N,mon=L){const open=sQs(cat,lang).filter(q=>q.lvl<=L&&!sciExOnly(q));if(!open.length)return[];const ths=[...new Set(open.map(q=>q.th))];
  const sp=missDue(QCM[cat].miss,x=>open.some(q=>q.id===x.spec.id),4).map(x=>Object.assign({},x.spec,{r:x.id}));
- const fresh=open.filter(q=>q.lvl===L),nFresh=L>0&&fresh.length?Math.round((N-sp.length)/3):0,used=new Set(sp.map(x=>x.id));
+ const nw=newLv(cat,mon,lang),boss=!nw.length,fresh=open.filter(q=>nw.includes(q.lvl)),nFresh=L>0&&fresh.length?Math.round((N-sp.length)/3):0,used=new Set(sp.map(x=>x.id));
  const take=pool=>{let p=pool.filter(q=>!used.has(q.id));if(!p.length)p=open.filter(q=>!used.has(q.id));if(!p.length)return null;const q=pick(p);used.add(q.id);return sspec(q.id)};
  for(let j=0;j<nFresh;j++){const x=take(fresh);if(x)sp.push(x)}
+ // the grand boss: one question every so many levels, from the first monster to the last, on another theme each time
+ if(boss){const seen={},lv=[...new Set(open.map(q=>q.lvl))].sort((a,b)=>a-b),n=N-sp.length;for(let j=0;j<n;j++){const l=lv[Math.round(j*(lv.length-1)/Math.max(1,n-1))],p=open.filter(q=>q.lvl===l&&!used.has(q.id)),
+  lo=Math.min(...p.map(q=>seen[q.th]||0)),x=take(p.filter(q=>(seen[q.th]||0)===lo));if(!x)break;const th=open.find(q=>q.id===x.id).th;seen[th]=(seen[th]||0)+1;sp.push(x)}}
  let ks=shuffle(ths.slice()),i=0,g=0;while(sp.length<N&&g++<200){if(i>=ks.length){ks=shuffle(ths.slice());i=0}const t=ks[i++],x=take(open.filter(q=>q.th===t));if(!x)break;sp.push(x)}
  return shuffle(uniqFill(sp.map(x=>{const q=makeSci(x,cat);if(q&&x.r)q.recycled=x.r;return q}),N,()=>null,0))}
 function science(b,c){return qcmSubject('science',b,c)}
 function histoire(b,c){return qcmSubject('histoire',b,c)}
 function grammaire(b,c){return qcmSubject('grammaire',b,c)}
 function qcmSubject(cat,b,c){
- if(b==='test'){const L=level(cat);header(QCM[cat].title(),'#'+cat);return testIntro(cat,'',L,()=>runChoice({id:'test',title:'Test'},buildSciTest(cL(cat,L),cat),true,{cat}),'',
+ if(b==='test'){const L=level(cat);header(QCM[cat].title(),'#'+cat);return testIntro(cat,'',L,()=>runChoice({id:'test',title:'Test'},buildSciTest(cL(cat,L),cat,undefined,TEST_N,L),true,{cat}),'',
   r=>{const qs=runQs(r,sp=>makeSci(sp,cat));if(!qs){runClear(cat);return qcmSubject(cat,'test')}runChoice({id:'test',title:'Test'},qs,true,{cat},r)})}
  if(b==='exercice'){const T=sThemes(cat).find(t=>t.id===c);
   if(!T||!exOpen(cat,T.id))return exercisePage(cat,exItems(cat),'#'+cat+'/exercice/');
@@ -6801,7 +6845,7 @@ function numSpec(n,l){return{n,l,s:0}}
 function makeNum(sp){const n=sp.n,l=sp.l;if(!KEYS[l]||!Number.isFinite(n))return null;
  const th=numTheme(l),w=NumWords.say(n,l);return{type:th,kind:th,form:'num',id:'n'+n,n,lg:l,spec:{n,l},k:'n:'+l+':'+n,say:tt('Écrire {n} en lettres',{n}),a:w,cat:tt('Les nombres en lettres'),icon:'🔢',statKey:nKey(l),missKey:NMISS,missId:l+':'+n,missItem:{lang:l,n},catId:'orthographe'}}
 // a Test at level L: about 3 numbers in 15, the rest on the themes (Mandarin: numbers only for now)
-function buildOrthTest(L,lang){const words=sQs('orthographe',lang).some(q=>q.lvl<=L),qs=words?buildSciTest(L,'orthographe',lang,TEST_N-3):[];
+function buildOrthTest(L,lang,mon=L){const words=sQs('orthographe',lang).some(q=>q.lvl<=L),qs=words?buildSciTest(L,'orthographe',lang,TEST_N-3,mon):[];
  dicteeNumbers(lang,numStep(L,lang),TEST_N-qs.length).forEach(n=>qs.push(makeNum(numSpec(n,lang))));return shuffle(qs)}
 // one question of the placement fight, at level L
 function orthProbe(L,lang,k){const p=k%3===2?[]:sQs('orthographe',lang).filter(x=>+x.lvl===L&&!sciExOnly(x));if(p.length)return makeSci(sspec(pick(p).id),'orthographe');
@@ -6816,7 +6860,7 @@ function orthographe(b,c){const cat='orthographe',ls=catLangs(cat);
  if(b==='exercice'){if(c&&sThemes(cat).some(t=>t.id===c)){if(exOpen(cat,c))return orthExercise(c);c=orthLang(c)}return orthMenu(c&&ls.includes(c)?c:'')}
  catHome(cat)}
 function orthTest(lang){const cat='orthographe',ls=catLangs(cat),L=level(cat,lang);store.set('devoirs-local.orthlang',lang);header(QCM[cat].title(),ls.length<2?'#'+cat:'#'+cat+'/test');
- return testIntro(cat,lang,L,()=>runChoice({id:'test',title:'Test'},buildOrthTest(cL(cat,L,lang),lang),true,{cat,lang}),`<p class="heard">${langRow(cat,lang)}</p>${isHan(lang)?voiceWarning(lang):''}${lgBonusLine()}`,
+ return testIntro(cat,lang,L,()=>runChoice({id:'test',title:'Test'},buildOrthTest(cL(cat,L,lang),lang,L),true,{cat,lang}),`<p class="heard">${langRow(cat,lang)}</p>${isHan(lang)?voiceWarning(lang):''}${lgBonusLine()}`,
   r=>{const qs=runQs(r,sp=>makeSci(sp,cat));if(!qs){runClear(cat,lang);return orthTest(lang)}runChoice({id:'test',title:'Test'},qs,true,{cat,lang},r)})}
 // the exercises of one language, a chip per language on top (like the Lecture)
 function orthMenu(want){const cat='orthographe',ls=catLangs(cat),K='devoirs-local.orthlang';let lang=want||store.get(K,ls[0]);if(!ls.includes(lang))lang=ls[0];store.set(K,lang);
@@ -7304,7 +7348,13 @@ const CLASS_RANGES={maths:[['CP',0,23],['CE1',24,39],['CE2',40,51]],science:[['C
 function gradeNow(){const g=String(store.get('devoirs.grade','')||'CP');return CLASSES.includes(g)?g:'CP'}
 function classTop(cat,lang){let R=CLASS_RANGES[cat];if(R&&!Array.isArray(R))R=R[lang]||R[Object.keys(R)[0]];if(!R)return Infinity;
  const e=R.find(r=>r[0]===gradeNow());return e?e[2]:Infinity}
-function cL(cat,L,lang){return Math.min(L,classTop(cat,lang))}
+function cL(cat,L,lang){const n=Math.min(L,classTop(cat,lang));return bossClass(cat,lang,n+1)?n+1:n}
+// JEU-154 (Glums 26/12): the grand boss of a class asks nothing new, it revises the whole year. So the monster just before it
+// teaches two levels, its own and the boss's (cL above), and newLv() = the levels whose questions are new against monster L.
+const newLv=(cat,L,lang)=>bossClass(cat,lang,L)?[]:bossClass(cat,lang,L+1)?[L,L+1]:[L];
+// the whole year in n picks: the items in the order of the levels, cut in n slices, one of each slice
+function yearPicks(items,n,at,choose=pick){const a=shuffle(items.slice()).sort((x,y)=>at(x)-at(y)),m=Math.min(n,a.length);
+ return Array.from({length:m},(_,i)=>choose(a.slice(Math.floor(i*a.length/m),Math.floor((i+1)*a.length/m))))}
 function capped(cat,lang){return level(cat,lang)>classTop(cat,lang)}
 // JEU-60 (Glums 22/12, « on bloque l'avancée à la fin du CP et donc les unlocks, je souhaite stabiliser le jeu au CP avant
 // d'aller plus loin »): past the last monster of the child's class in a subject, or past its last level with questions,
@@ -9167,9 +9217,9 @@ function petEclot(el,cat,i,col,motif){const cv=el.querySelector('canvas.eclot'),
    itself is shown instead, with the picture of what was learned, and the narrator says that alone (« Lire l'heure »),
    different for each monster (his choice, 26/12). */
 // → [[icon, text], …], at most two
-function learnedAt(cat,lang,L){try{
+function learnedAt(cat,lang,L){try{if(bossClass(cat,lang,L))return []; // JEU-154: a grand boss teaches nothing new
  const two=a=>a.filter(x=>x&&x[1]).filter((x,i,l)=>l.findIndex(y=>y[1]===x[1])===i).slice(0,2);
- if(cat==='maths')return two(exList().filter(e=>firstLevel(e.type)===L).map(e=>[MICON[e.type]||'➕',e.title]));
+ if(cat==='maths')return two(exList().filter(e=>newLv('maths',L).includes(firstLevel(e.type))).map(e=>[MICON[e.type]||'➕',e.title]));
  // « les sons f et j », but « révision » alone: it is no sound
  if(cat==='lecture'){const n=window.LECT&&LECT.stepName?LECT.stepName(lang,L):'';return two([['',n&&lang==='fr-FR'&&UIL==='fr'&&!/^(les|la|le|l’|l'|des|un|une|révision)(\s|$)/i.test(n)?'les sons '+n:n]])}
  if(cat==='geo'){const lv=geoLevels(),l=lv[L];if(!l||!GKIND[l.kind])return [];const [name,icon]=GKIND[l.kind],before=new Set(lv.slice(0,L).filter(x=>x.kind===l.kind).flatMap(x=>x.items));
@@ -9183,7 +9233,7 @@ function learnedAt(cat,lang,L){try{
 // at that level, with its answer: « Le petit de la vache s'appelle le veau. » Always the same one for the same monster.
 // Orthographe asks a lot of « Écoute et complète » : the sentence once filled is shown, or the word alone, never the
 // instruction, and in its own language. A question on the one that does not fit, or on a mute letter, teaches nothing out of its exercise.
-function learnedFact(cat,lang,L){try{if(!QCM_CATS.includes(cat))return '';const own=cat==='orthographe',tx=x=>UIL==='fr'||own?x:tc(x),end=t=>/[.!?。！？]$/.test(t)?t:t+(UIL==='zh'&&!own?'。':'.'),up=t=>t.charAt(0).toUpperCase()+t.slice(1);
+function learnedFact(cat,lang,L){try{if(!QCM_CATS.includes(cat)||bossClass(cat,lang,L))return '';const own=cat==='orthographe',tx=x=>UIL==='fr'||own?x:tc(x),end=t=>/[.!?。！？]$/.test(t)?t:t+(UIL==='zh'&&!own?'。':'.'),up=t=>t.charAt(0).toUpperCase()+t.slice(1);
  const ok=sQs(cat,lang).filter(q=>q.lvl===L&&Array.isArray(q.ch)&&q.ch[q.a]&&String(q.ch[q.a][0]||'').trim()&&!/[<{]/.test(q.q||'')),qs=own?ok.filter(q=>!/n'est pas|is not|isn't|lettre muette|silent letter/i.test(q.q)):ok;if(!qs.length)return '';
  const q=qs[(L*7+3)%qs.length],a=tx(String(q.ch[q.a][0]).trim()),t=tx(String(q.q).trim());
  if(own){const gap=/…|\.\.\./;if(gap.test(t)){const body=t.replace(/^[^:…]*:\s*/,'').replace(/^«\s*|\s*»\.?$/g,'');return up(end(body.replace(gap,a).trim()))}

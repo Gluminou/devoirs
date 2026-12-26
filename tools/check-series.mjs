@@ -57,7 +57,7 @@ for (const ui of ['fr', 'en', 'zh']) {
       const l = lg || undefined, top = stopTop(cat, l), all = new Map(); if (!Number.isFinite(top)) return;
       for (let L = 0; L <= top; L++) { store.set(lvlKey(cat, l), L); list = []; open(); if (!list.length) out.push(`${cat} ${lg} niveau ${L} : aucun exercice`);
         for (const x of list.filter(x => x.sub == null)) { const id = keyId(x.id), first = exLevels(cat, id)[0];
-          if (first > L) out.push(`${cat} ${lg} niveau ${L}, ${x.title} : proposé avant son niveau (${first})`);
+          if (first > cL(cat, L, l)) out.push(`${cat} ${lg} niveau ${L}, ${x.title} : proposé avant son niveau (${first})`);
           if (!all.has(x.id)) all.set(x.id, [x, L]); count(cat, lg, L, x.id, x.title, null, run, top); } }
       // un enfant qui réussit ses exercices prend de l'avance sur ses Tests : chaque étape, au niveau où l'exercice s'ouvre
       for (const [x, L] of all.values()) { store.set(lvlKey(cat, l), L); const k = exKey(cat, keyId(x.id)), last = exLast(cat, keyId(x.id));
