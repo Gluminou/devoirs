@@ -131,7 +131,9 @@ async function play(name, max = 160) {
     if (what === 'choice' || what === 'pad' || what === 'keys' || what === 'money' || what === 'check' || what === 'map' || what === 'mystery') answered++;
     await p.waitForTimeout(what === 'tile' ? 80 : 500);
     const s = await sig();
-    if (s === last && what !== 'tile') { if (++still >= 16) { bad.push(`${name} : plus rien ne bouge après « ${what || 'rien à toucher'} » (${await shot()})`); return; } }
+    // « 🔊 Écoute bien… »: the button of a correction wakes up once the voice has read it all, a whole story sometimes (30 s at most, fixWait)
+    const wait = await p.evaluate(() => typeof fixWaiting === 'function' && fixWaiting()) ? 66 : 16;
+    if (s === last && what !== 'tile') { if (++still >= wait) { bad.push(`${name} : plus rien ne bouge après « ${what || 'rien à toucher'} » (${await shot()})`); return; } }
     else still = 0;
     last = s;
   }
