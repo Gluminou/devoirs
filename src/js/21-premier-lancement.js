@@ -206,7 +206,7 @@ const G_TOUR=[['swipe',tt('Glisse ton doigt vers la gauche, ou touche la flèche
  ['#diplomes',tt('Tes diplômes : quand tu finis une classe dans une matière, tu gagnes ton diplôme !')],
  ['#minijeux',tt('Tes mini-jeux : de petits jeux que tu débloques en gagnant des combats.')],
  // JEU-104 (Glums 26/12): « Mes effets » had no sentence on its first visit
- ['#effets',tt('Tes effets de combat : avant un combat, choisis celui qui part sur le monstre à chaque bonne réponse.')],
+ ['#effets',tt('Voici tes effets de combat ! Touche celui qui partira sur le monstre à chaque bonne réponse.')],
  ['acts',tt("Dans chaque matière : Exercices pour t'entraîner, Combat pour affronter un monstre. Chaque victoire t'apporte un cadeau !")]];
 // PAR-33 (Glums 22/12): no guided visit any more (homeTour stays for now, unused); Gribouille explains each thing the first
 // time it is used (homeTips, tipsRoute in 36-explications.js). PAR-35: the end of the first adventure comes first.

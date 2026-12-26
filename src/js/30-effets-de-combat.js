@@ -49,7 +49,7 @@ const fxName=f=>tc(f.n);
 function myFx(){const l=[];Object.keys(FX).forEach(c=>{if(!CATS[c])return;gearState(c).fx.forEach(j=>{const f=fxOf(c,j);if(f)l.push(f)})});return l}
 function fxCur(){const v=String(store.get('devoirs.fx','')||'');if(!v)return null;const [c,j]=v.split(':');const f=fxOf(c,+j);
  return f&&CATS[c]&&gearState(c).fx.includes(+j)?f:null}
-// the effects given at once for levels she had already passed (migration 13): shown « Nouveau ! » until she sees the row
+// the effects given at once for levels she had already passed (migration 13): « Nouveau ! » on the « Mes effets » tile until she opens it
 function fxBonus(cat){return (store.get('devoirs.fxbonus.'+cat,null)||[]).filter(e=>typeof e==='string'&&e[0]==='E');}
 const fxKey=f=>f.cat+':'+f.j;
 
@@ -157,15 +157,10 @@ const FX_AFTER_BIP=400;
 // the middle of an element, in page coordinates
 const fxMid=(el,fy)=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height*(fy==null?.5:fy)}};
 
-// The choice, on the « Combattre ! » screen: the classic star, then her effects. A tap chooses and shows it on the monster.
-function fxPickHTML(){const L=myFx();if(!L.length)return'';const cur=fxCur(),seen=store.get('devoirs.fxseen',null)||[];
- const chip=(v,on,ico,name,isNew)=>`<button class="chip fxc" data-fx="${v}" aria-pressed="${on}">${ico}<span>${esc(name)}</span>${isNew?`<em class="fxnew">${tt('Nouveau !')}</em>`:''}</button>`;
- return `<div class="fxpick"><p class="sect">✨ ${tt('Ton effet de combat')}</p><div class="chips">${chip('',!cur,`<span class="fxico" aria-hidden="true"><i>${fxGlyph('sparkle','#F2A900',20)}</i></span>`,tt('Classique'),0)}${L.map(f=>chip(fxKey(f),!!cur&&fxKey(cur)===fxKey(f),fxIcon(f),cap(fxName(f)),!seen.includes(fxKey(f)))).join('')}</div></div>`}
-function fxPickWire(){const box=view().querySelector('.fxpick');if(!box)return;store.set('devoirs.fxseen',[...new Set([...(store.get('devoirs.fxseen',null)||[]),...myFx().map(fxKey)])]);
- box.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{const v=b.dataset.fx;store.set('devoirs.fx',v);track('effet_choisi',v?{c:v.split(':')[0],i:+v.split(':')[1]}:{});
-  box.querySelectorAll('[data-fx]').forEach(x=>{x.setAttribute('aria-pressed',String(x===b));const nw=x.querySelector('.fxnew');if(nw&&x===b)nw.remove()});sfx('pop');
-  const d=view().querySelector('.duel'),me=d&&d.querySelector('.mascot'),mon=d&&d.querySelector('.monster'),f=fxCur();if(!me||!mon)return;
-  if(f){const t=fxPlay(f,d,fxMid(me,.45),fxMid(mon,.5));setTimeout(()=>{mon.classList.remove('hit');void mon.offsetWidth;mon.classList.add('hit')},t)}})}
+// JEU-124 (Glums 26/12): the choice left the « Combattre ! » screen. An effect is chosen when it is won, or in « Mes effets »;
+// it serves in every fight. « Nouveau ! » stays on that tile of the home page until she has seen her new effects there.
+function fxSee(l){store.set('devoirs.fxseen',[...new Set([...(store.get('devoirs.fxseen',null)||[]),...l])])}
+function fxUnseen(){const s=store.get('devoirs.fxseen',null)||[];return myFx().some(f=>!s.includes(fxKey(f)))}
 // the target of the reveal and of « Mes effets »
 // JEU-71 (Glums 23/12, choice B): the wooden target drawn like the rest of the art (art/ui/cible.webp, 229 x 360); its bullseye
 // is at 31 % of the height (fxAim), where every effect aims

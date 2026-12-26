@@ -44,6 +44,7 @@ function persoScreen(){header(heroName()||tt('Mon personnage'),'#');let a=avatar
    view().querySelectorAll(`[data-k="${k}"]`).forEach(c=>c.setAttribute('aria-pressed',String(a[k]===c.dataset.v)));
    $('bigme').innerHTML=avatarSVG('',0,a);mascot('happy');clearTimeout(persoLater);
    persoLater=setTimeout(()=>{if(!$('bigme'))return;
+    if(k!=='hair')view().querySelectorAll('.hairc').forEach(c=>c.querySelector('.hhead').outerHTML=avPic(a,c.dataset.k,c.dataset.v)); // the small pictures take her new colours
     if(newLook())avatarSVG('',0,a,{warm:1})},450)});
   view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   // the other hairstyles are painted ahead, in the background, so the first tap on one is quick (new look)
@@ -108,6 +109,15 @@ function wearPicture(x,locked){const nw=newLook()&&NL.wear&&NL.wear(x.c,x.s,x.j,
 function fitBoxes(root){root.querySelectorAll('svg.fitbox').forEach(sv=>{try{const b=sv.querySelector('g.fit').getBBox(),m=Math.max(b.width,b.height)*.12+2,w=Math.max(b.width,b.height)+2*m;
  sv.setAttribute('viewBox',`${b.x+b.width/2-w/2} ${b.y+b.height/2-w/2} ${w} ${w}`)}catch(e){}})}
 const wearName=x=>x.s==='robe'?robeName(x.c,x.j):x.s==='shoes'?shoeName(x.c,x.j):itemName(x.c,x.j);
+// JEU-122 (Glums 26/12): a tab per place of the body, a picture and a word, instead of one long page; both hands together.
+let wTab='';
+const WTABS=()=>[{s:['head'],i:'1f452',n:tt('Tête')},{s:['face'],i:'1f453',n:tt('Yeux')},{s:['neck'],i:'1f9e3',n:tt('Cou')},{s:['body'],i:'1f9e5',n:tt('Dessus')},{s:['back'],i:'1f392',n:tt('Dos')},
+ {s:['lhand','rhand'],i:'270b',n:tt('Mains')},shortsOn()?{s:['robe'],i:'1f455',n:tt('Ensemble')}:{s:['robe'],i:'1f457',n:tt('Robe')},{s:['shoes'],i:'1f45f',n:tt('Chaussures')}];
+function wardrobeTab(k){const B=[...view().querySelectorAll('[data-wt]')];if(!B.length)return;const t=WTABS().find(x=>x.s.includes(k)&&B.some(b=>b.dataset.wt===x.s[0]))||WTABS().find(x=>x.s[0]===B[0].dataset.wt);wTab=t.s[0];
+ B.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.wt===wTab)));
+ const G=[...view().querySelectorAll('.wgrp')];G.forEach(g=>g.hidden=!t.s.includes(g.dataset.wg));
+ const on=G.filter(g=>!g.hidden);on.forEach(g=>g.classList.toggle('alone',on.length<2)); // the title only says which hand
+ fitPerso()}
 function wardrobeScreen(){header(tt('Ma garde-robe'),'#');
  const o={};Object.entries(myOutfit()).forEach(([k,x])=>o[k]=outfitId(x));
  const save=()=>{store.set('devoirs.outfit',o);companionCat=undefined;companion('')};
@@ -119,11 +129,14 @@ function wardrobeScreen(){header(tt('Ma garde-robe'),'#');
    (SHOES[c]||[]).forEach((_,j)=>{if(!st.shoes.includes(j)){const n=atWin('C'+j,c);if(n)locked.push({s:'shoes',c,j,n,next:n===nc})}})});
   locked.sort((a,b)=>a.n-b.n);
   view().innerHTML=`<div class="wrd"><div class="wrdme"><div class="mascot m-idle" id="bigme">${avatarSVG('')}</div></div><div class="wrdlist">
+   <div class="wtabs">${WTABS().filter(t=>t.s.some(sl=>have.some(x=>x.s===sl)||locked.some(x=>x.s===sl))).map(t=>`<button data-wt="${t.s[0]}"><img src="art/bord/lw/${t.i}.webp" alt="">${t.n}</button>`).join('')}</div>
    ${OUTFIT_SLOTS.map(([sl,label])=>{if(sl==='robe'&&shortsOn())label=tt('Mon ensemble');const l=have.filter(x=>x.s===sl),lk=locked.filter(x=>x.s===sl);if(!l.length&&!lk.length)return '';
-    return `<p class="sect">${label}</p><div class="picks full wr">${l.map(x=>`<button class="pick wpick" data-w="${sl}|${outfitId(x)}" aria-pressed="${o[sl]===outfitId(x)}"><span class="pimg">${wearPicture(x)}</span><b>${esc(cap(wearName(x)))}</b><small>${CATS[x.c].icon} ${esc(CATS[x.c].name)}</small></button>`).join('')}${lk.map(x=>x.next
+    return `<div class="wgrp" data-wg="${sl}"><p class="sect">${label}</p><div class="picks full wr">${l.map(x=>`<button class="pick wpick" data-w="${sl}|${outfitId(x)}" aria-pressed="${o[sl]===outfitId(x)}"><span class="pimg">${wearPicture(x)}</span><b>${esc(cap(wearName(x)))}</b><small>${CATS[x.c].icon} ${esc(CATS[x.c].name)}</small></button>`).join('')}${lk.map(x=>x.next
      ?`<button class="pick wpick locked next" data-go="${gearGo(x.c)}" aria-label="${tt('Combattre pour le gagner')}"><span class="pimg">${wearPicture(x,1)}${lockBadge(1)}</span><b>???</b><small>${CATS[x.c].icon} ${gearWhen(x.c,x.n)}</small></button>`
-     :`<div class="pick wpick locked"><span class="pimg">${wearPicture(x,1)}${lockBadge(0)}</span><b>???</b><small>${CATS[x.c].icon} ${gearWhen(x.c,x.n)}</small></div>`).join('')}</div>`}).join('')}</div></div>`;
-  fitBoxes(view());icoify(view());fitPerso();document.fonts&&document.fonts.ready.then(()=>setTimeout(fitPerso,0));
+     :`<div class="pick wpick locked"><span class="pimg">${wearPicture(x,1)}${lockBadge(0)}</span><b>???</b><small>${CATS[x.c].icon} ${gearWhen(x.c,x.n)}</small></div>`).join('')}</div></div>`}).join('')}</div></div>`;
+  fitBoxes(view());icoify(view()); // before the tabs: a hidden drawing has no size
+  wardrobeTab(wTab);document.fonts&&document.fonts.ready.then(()=>setTimeout(fitPerso,0));
+  view().querySelectorAll('[data-wt]').forEach(b=>b.onclick=()=>{sfx('pop');wardrobeTab(b.dataset.wt)});
   view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   // 4.102 (backlog TEC-09): a tap only changes what it touches, the pressed boxes of that place and the big character.
   // Redrawing the 75 boxes and their 200 drawings on every tap took about 6 s on a slow iPad (CPU / 6).
@@ -136,7 +149,7 @@ function wardrobeScreen(){header(tt('Ma garde-robe'),'#');
  const nw=window._wrdNew;if(nw){const [sl,id]=nw.split('|');if(sl&&id){o[sl]=id;save()}}
  draw();
  // 4.104 (PAR-01): coming from the present of the first launch, the thing she has just won glows, in view
- if(nw){const b=view().querySelector(`[data-w="${CSS.escape(nw)}"]`);window._wrdNew=null;if(b){b.classList.add('fresh');setTimeout(()=>b.scrollIntoView({behavior:'smooth',block:'center'}),300);mascot('happy');sfx('pop')}}}
+ if(nw){const b=view().querySelector(`[data-w="${CSS.escape(nw)}"]`);window._wrdNew=null;if(b){wardrobeTab(nw.split('|')[0]);b.classList.add('fresh');setTimeout(()=>b.scrollIntoView({behavior:'smooth',block:'center'}),300);mascot('happy');sfx('pop')}}}
 
 
 // PAR-32 (Glums 22/12): after « Je le mets ! », Gribouille showed the new thing in the wardrobe, on a first-launch profile.
@@ -159,5 +172,10 @@ function wearNow(slot,id){const o={};Object.entries(myOutfit()).forEach(([k,x])=
    with her own character (her skin, hair colour, boy or girl), its name kept small underneath (one word per button, Glums:
    « on ne comprend plus ce qu'il faut faire » with icons alone). The faces of joy and sadness are hidden in the heads.
    Used by Mon personnage (17) and the character made at the first launch (21). */
-function avRow(a,k,title,sw){const head=v=>avatarSVG('',0,Object.assign({},a,{hair:v}),{noPet:true,outfit:{}}).replace(/viewBox="[^"]*"/,'viewBox="16 14 88 88"');
- return `<p class="sect">${title}</p><div class="chips${k==='hair'?' hairs':''}">${AV_OPT[k].map(([v,l])=>`<button class="chip${sw?' sw':''}${k==='hair'?' hairc':''}" data-k="${k}" data-v="${v}" aria-pressed="${a[k]===v}" ${sw?`style="--c:${v}" aria-label="${l||tt('couleur')}"`:''}>${sw?'':k==='hair'?`<span class="hhead" aria-hidden="true">${head(v)}</span><small>${esc(l)}</small>`:esc(l)}</button>`).join('')}</div>`}
+// JEU-123: girl and boy as a small whole character too, each with a usual hairstyle and outfit, in her own colours
+function avPic(a,k,v){const see=(o,box)=>avatarSVG('',0,Object.assign({},a,o),{noPet:true,outfit:{}}).replace(/viewBox="[^"]*"/,`viewBox="${box}"`);
+ if(k==='hair')return `<span class="hhead" aria-hidden="true">${see({hair:v},'16 14 88 88')}</span>`;
+ if(k==='genre')return `<span class="hhead body" aria-hidden="true">${see(v==='m'?{genre:v,hair:'brosse',body:'short'}:{genre:v,hair:'long',body:'robe'},'-14 0 152 156')}</span>`;
+ return ''}
+function avRow(a,k,title,sw){const pics=k==='hair'||k==='genre';
+ return `<p class="sect">${title}</p><div class="chips${pics?' hairs':''}">${AV_OPT[k].map(([v,l])=>`<button class="chip${sw?' sw':''}${pics?' hairc':''}" data-k="${k}" data-v="${v}" aria-pressed="${a[k]===v}" ${sw?`style="--c:${v}" aria-label="${l||tt('couleur')}"`:''}>${sw?'':pics?`${avPic(a,k,v)}<small>${esc(l)}</small>`:esc(l)}</button>`).join('')}</div>`}

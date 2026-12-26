@@ -1697,7 +1697,7 @@ function menu(){css();migrate();const pk=P(),L=langs(),lang=pk.code;
  const v=view();
  if(L.length>1){const d=document.createElement('div');d.className='llangs';
   d.innerHTML=L.map(l=>`<button class="chip" data-lang="${l}" aria-pressed="${l===lang}">${langName(l)}${cdOf('lecture',l)?' 😴':''}</button>`).join('');
-  const r=v.querySelector('.exrule');v.insertBefore(d,r?r.nextSibling:v.firstChild)}
+  v.prepend(d)}
  const n=document.createElement('p');n.className='note';
  n.textContent=pk===FR?tt('Les niveaux suivent la progression du guide officiel du CP (Éducation nationale).'):pk===EN?tt('Les niveaux suivent l\'ordre Letters and Sounds de l\'école anglaise.'):tt('Les niveaux commencent par les caractères qui ressemblent à ce qu\'ils dessinent. Le pinyin aide au début, puis le caractère reste seul.');
  v.appendChild(n);

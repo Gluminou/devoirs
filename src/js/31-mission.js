@@ -57,8 +57,8 @@ function defiFor(cat){const m=missionToday();if(!m)return null;let k=m.list.find
  return k<0?null:{l:m.list[k].l||'',ok}}
 // the button on the subject's page, between Exercice and Test: it opens the advised exercise (exercisePage picks it)
 function defiButton(cat){const d=defiFor(cat);if(!d)return '';const fl=d.l&&LANGS[d.l]?'\u00a0<span class="fl">'+LANGS[d.l].flag+'</span>':'';
- if(d.ok)return `<div class="sub defi done"><span class="ic">✅</span><span class="tx"><b>${tt('Défi terminé')}${fl}</b><small>${tt('Bravo ! Un nouveau défi demain.')}</small></span></div>`;
- return `<button class="sub defi" id="defigo" data-l="${d.l}"><span class="ic">⭐</span><span class="tx"><b>${tt('Défi du jour')}${fl}</b><small>${tt('Un exercice choisi pour toi')}</small></span></button>`}
+ if(d.ok)return `<div class="sub defi done">${subPic('2714')}<b>${tt('Défi terminé')}${fl}</b></div>`;
+ return `<button class="sub defi" id="defigo" data-l="${d.l}">${subPic('2b50')}<b>${tt('Défi du jour')}${fl}</b></button>`}
 function defiWire(cat){const b=$('defigo');if(!b)return;b.onclick=()=>{window._defiPick=Date.now();track('defi_bouton',{c:cat,l:b.dataset.l||''});go('#'+cat+'/exercice'+(b.dataset.l?'/'+b.dataset.l:''))}}
 // exercisePage: just after a tap on the button, go straight to the advised exercise: one that wakes a sleeping
 // monster, else a new one, else the one she has gone least far in, else the first mastered one

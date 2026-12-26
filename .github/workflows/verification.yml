@@ -99,6 +99,11 @@ jobs:
       - name: Les thèmes restent en arrière-plan
         run: node tools/check-themes.mjs
 
+      # ART-31 (photo de Glums, 26 décembre 2026) : « Défi du jour » écrit en blanc sur crème avec un thème sombre. Les
+      # textes des écrans de l'enfant doivent se lire avec chaque thème, sur un appareil clair ou sombre.
+      - name: Les textes se lisent-ils dans tous les thèmes
+        run: node tools/check-contraste.mjs
+
       # La taille du personnage sur l'accueil est verrouillée (Glums, 22 décembre 2026, JEU-26) : une part fixe de la
       # hauteur de l'écran par format (paysage, portrait, téléphone), quels que soient le thème et le nombre de matières.
       - name: Le personnage garde sa taille sur l'accueil
