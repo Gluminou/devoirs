@@ -1793,3 +1793,9 @@ html.cataon{overflow:hidden}
 .map .rg.bad{fill-opacity:.45!important;stroke-dasharray:5 4;stroke-width:3px}
 .map .oc.bad{opacity:.3}
 .wearjoy{animation:wearjoy .7s cubic-bezier(.3,1.6,.5,1)}@keyframes wearjoy{0%{transform:scale(1)}35%{transform:translateY(-14px) scale(1.08)}70%{transform:translateY(0) scale(.97)}100%{transform:none}}
+/* CON-138: the place she aims at on a map, before she confirms */
+.map .rg.aim,.map path.ft.aim{fill:#fff!important;stroke:#2B1E3F!important;stroke-width:2.5px}
+.map .oc.aim{fill:#fff;opacity:.85}
+.map .ft.aim .dot,.map .ft.aim .pk{fill:#fff;stroke:#2B1E3F;stroke-width:2px}.map .ft.aim .ln{stroke:#2B1E3F;stroke-opacity:1}
+.maim{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;margin:8px 0 4px;font-weight:700;color:var(--muted)}
+.maim[hidden]{display:none}
