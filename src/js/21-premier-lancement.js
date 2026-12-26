@@ -68,9 +68,12 @@ const G_SAY={hi:tt("Pour préparer le jeu, j'ai besoin d'un grand. Va vite cherc
  // PAR-41 (Glums 23/12): said once per subject, so never « ton premier monstre » (that one is Pépin, 35-tutoriel.js)
  trialEnd:tt('Bravo ! Tu as battu ce monstre. Et tu as gagné quelque chose !'),
  wear:tt('Va le mettre dans ta garde-robe !'),fight:tt('On attaque le monstre suivant ?'),
- orthographe:tt("Touche Test et choisis une langue pour ton premier combat !"),
+ // JEU-108 (Glums 26/12): « Combat » for the child, the school word « Test » stays in the Espace parents
+ orthographe:tt("Touche Combat et choisis une langue pour affronter le monstre !"),
+ // ART-27 (Glums 26/12): with one language there is nothing to choose
+ orthographe1:tt("Touche Combat pour affronter le monstre d'orthographe !"),
  // PAR-14: Lecture has no trial fight (4.80): its first Test is her first fight, Gribouille shows the way there too
- lecture:tt('Touche Test pour ton premier combat de lecture !'),
+ lecture:tt('Touche Combat pour affronter le monstre de lecture !'),
  retry:tt("Pas grave, ce monstre est coriace ! Touche Réessayer : tu vas y arriver."),
  // PAR-14: with (almost) every answer wrong, Gribouille does not say she beat it; the present stays hers
  trialTry:tt("Bravo, tu as fini ce combat ! Et tu as gagné quelque chose !"),
@@ -199,7 +202,7 @@ const G_TOUR=[['swipe',tt('Glisse ton doigt vers la gauche, ou touche la flèche
  ['#minijeux',tt('Tes mini-jeux : de petits jeux que tu débloques en gagnant des combats.')],
  // JEU-104 (Glums 26/12): « Mes effets » had no sentence on its first visit
  ['#effets',tt('Tes effets de combat : avant un combat, choisis celui qui part sur le monstre à chaque bonne réponse.')],
- ['acts',tt("Dans chaque matière : Exercices pour t'entraîner, Test pour combattre un monstre. Chaque victoire t'apporte un cadeau !")]];
+ ['acts',tt("Dans chaque matière : Exercices pour t'entraîner, Combat pour affronter un monstre. Chaque victoire t'apporte un cadeau !")]];
 // PAR-33 (Glums 22/12): no guided visit any more (homeTour stays for now, unused); Gribouille explains each thing the first
 // time it is used (homeTips, tipsRoute in 36-explications.js). PAR-35: the end of the first adventure comes first.
 function homeTourMaybe(){if(ftuePicking()||ftueNeeded()||battle||document.querySelector('.reveal,#gtour'))return;if(store.get('devoirs.ftuehome',false)&&firstEndMaybe())return;homeTips()}

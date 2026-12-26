@@ -1791,8 +1791,10 @@ html.cataon{overflow:hidden}
 :is(.choices button,.gc,.gf,.lpic,.lsopt,.vivcard,.answer).ok::before,:is(.choices button,.gc,.gf,.lpic,.lsopt,.vivcard,.answer).no::before{content:"";position:absolute;top:-6px;right:-6px;width:20px;height:20px;z-index:3;pointer-events:none;
  -webkit-mask:var(--mk-ok) center/contain no-repeat;mask:var(--mk-ok) center/contain no-repeat;background:var(--ok)}
 :is(.choices button,.gc,.gf,.lpic,.lsopt,.vivcard,.answer).no::before{-webkit-mask-image:var(--mk-no);mask-image:var(--mk-no);background:var(--bad)}
+/* ART-27: the mark is the last item of the line (a flex item, after the last word), never outside it: on a phone the
+   line is as wide as the screen, and a mark set beyond its right edge was cut off */
 .lline:is(.ok,.no){position:relative}
-.lline.ok::after,.lline.no::after{content:"";position:absolute;right:-30px;top:50%;margin-top:-13px;width:26px;height:26px;border-radius:50%;background:var(--ok);
+.lline.ok::after,.lline.no::after{content:"";flex:none;align-self:center;width:26px;height:26px;border-radius:50%;background:var(--ok);
  -webkit-mask:var(--mk-ok) center/contain no-repeat;mask:var(--mk-ok) center/contain no-repeat}
 .lline.no::after{background:var(--bad);-webkit-mask-image:var(--mk-no);mask-image:var(--mk-no)}
 .answer.no:not(.fixf){text-decoration:line-through;text-decoration-thickness:3px}
@@ -2421,10 +2423,10 @@ function go(h){if(location.hash===h||(h===''&&!location.hash))route();else locat
 let leave=null;
 // Which sections show on the home page: content.json "sections" (all of them when it is missing).
 const SECTIONS={flash:['✏️',tt('Mots'),tt('Écouter et écrire'),'--t-flash'],
- lecture:['📖',tt('Lecture'),tt('Exercice et test'),'--t-lecture'],maths:['🪄',tt('Mathématiques'),tt('Exercice et test'),'--t-maths'],geo:['🌍',tt('Géographie'),tt('Exercice et test'),'--t-geo'],science:['🔬',tt('Science et vie'),tt('Exercice et test'),'--t-science'],
- histoire:['🏰',tt('Histoire'),tt('Exercice et test'),'--t-histoire'],
- orthographe:['✍️',tt('Orthographe'),tt('Exercice et test'),'--t-orthographe'],
- grammaire:['🔍',tt('Grammaire'),tt('Exercice et test'),'--t-grammaire']};
+ lecture:['📖',tt('Lecture'),tt('Exercice et combat'),'--t-lecture'],maths:['🪄',tt('Mathématiques'),tt('Exercice et combat'),'--t-maths'],geo:['🌍',tt('Géographie'),tt('Exercice et combat'),'--t-geo'],science:['🔬',tt('Science et vie'),tt('Exercice et combat'),'--t-science'],
+ histoire:['🏰',tt('Histoire'),tt('Exercice et combat'),'--t-histoire'],
+ orthographe:['✍️',tt('Orthographe'),tt('Exercice et combat'),'--t-orthographe'],
+ grammaire:['🔍',tt('Grammaire'),tt('Exercice et combat'),'--t-grammaire']};
 // Parents choose the subjects (Glums 2026-12-20, first launch and Espace parents): devoirs.subjects, when set, keeps
 // only those; Chloé has no such key and keeps them all. Hiding a subject erases nothing.
 // CON-73 (Glums 22/12): the number dictation is a theme of Orthographe, which takes its place on the home page
@@ -6031,7 +6033,7 @@ const gStepPool=(k,j)=>[...new Set(geoAll().filter(l=>l.kind===k).slice(0,j+1).f
 // Places of one kind she can practise: the levels already reached, or at least the first level of that kind.
 function geoPool(k,L){const lv=geoAll().filter(l=>l.kind===k);if(!lv.length)return[];return [...new Set(lv.filter(l=>l.at<=Math.max(L,lv[0].at)).flatMap(l=>l.items))]}
 function geo(b,c){if(catSoon('geo'))return soonPage('geo');if(!window.GEO){header(tt('Géographie'),'#');return view().innerHTML=`<p class="note">${tt("La carte n'est pas encore chargée. Recharge la page.")}</p>`}
- if(b==='test'){const L=level('geo');header(tt('Géographie : test'),'#geo');return testIntro('geo','',L,()=>runChoice({id:'test',title:'Test'},buildGeoTest(cL('geo',L)),true,{cat:'geo'}),'',
+ if(b==='test'){const L=level('geo');header(tt('Géographie'),'#geo');return testIntro('geo','',L,()=>runChoice({id:'test',title:'Test'},buildGeoTest(cL('geo',L)),true,{cat:'geo'}),'',
   r=>{const qs=runQs(r,makeGeo);if(!qs){runClear('geo');return geo('test')}runChoice({id:'test',title:'Test'},qs,true,{cat:'geo'},r)})}
  if(b!=='exercice')return catHome('geo');if(c==='voyage')return voyage(); // CON-99
  if(!c||!GKIND[c])return geoThemes();
@@ -6085,10 +6087,10 @@ function catHome(cat){if(catSoon(cat))return soonPage(cat);header(CATS[cat].name
  view().innerHTML=`<div class="cathero"><div class="mascot m-wave">${avatarSVG('')}</div>
    <p class="catline">${v?(v>1?tt('Bravo ! Tu as battu {v} monstres.',{v}):tt('Bravo ! Tu as battu 1 monstre.')):fm(tt('Tu es {hero}. Prête pour ton premier monstre ?',{hero:esc(heroOf(cat))}),tt('Tu es {hero}. Prêt pour ton premier monstre ?',{hero:esc(heroOf(cat))}))}</p></div>
   <div class="subs${only?' onlytest':''}">${only?'':`<button class="sub" data-go="#${cat}/exercice"><span class="ic">🏋️</span><span class="tx"><b>${tt('Exercice')}</b><small>${FUN[cat][0]}</small></span></button>${defiButton(cat)}`}
-   <button class="sub test" data-go="#${cat}/test"><span class="ic">⚔️</span><span class="tx"><b>${tt('Test')}</b><small>${!langCat(cat)&&runGet(cat)?'⚔️ '+tt("Ton combat t'attend !"):FUN[cat][1]+(nextM?` · ${nextM}`:'')}</small></span></button></div>
+   <button class="sub test" data-go="#${cat}/test"><span class="ic">⚔️</span><span class="tx"><b>${tt('Combat')}</b><small>${!langCat(cat)&&runGet(cat)?'⚔️ '+tt("Ton combat t'attend !"):FUN[cat][1]+(nextM?` · ${nextM}`:'')}</small></span></button></div>
   ${cat==='orthographe'?lgBonusLine():''}${monstersStrip(cat,{go:1})}`;
  companion(cat);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));defiWire(cat); // JEU-68
- if(langCat(cat)&&catLangs(cat).some(l=>placeNeeded(cat,l)))guideTip(G_SAY[cat],'.sub.test');
+ if(langCat(cat)&&catLangs(cat).some(l=>placeNeeded(cat,l)))guideTip(cat==='orthographe'&&catLangs(cat).length<2?G_SAY.orthographe1:G_SAY[cat],'.sub.test');
  else if(cat==='lecture'&&ftuePicking())guideTip(G_SAY.lecture,'.sub.test')} // PAR-14: no trial in Lecture, Gribouille still guides
 // The list of exercises of a category, the same everywhere: one line with the name, one with the level (4.42, Glums:
 // the level stands out in colour, the detail of the exercise is gone, the 8-out-of-10 rule sits at the top).
@@ -7218,9 +7220,12 @@ const G_SAY={hi:tt("Pour préparer le jeu, j'ai besoin d'un grand. Va vite cherc
  // PAR-41 (Glums 23/12): said once per subject, so never « ton premier monstre » (that one is Pépin, 35-tutoriel.js)
  trialEnd:tt('Bravo ! Tu as battu ce monstre. Et tu as gagné quelque chose !'),
  wear:tt('Va le mettre dans ta garde-robe !'),fight:tt('On attaque le monstre suivant ?'),
- orthographe:tt("Touche Test et choisis une langue pour ton premier combat !"),
+ // JEU-108 (Glums 26/12): « Combat » for the child, the school word « Test » stays in the Espace parents
+ orthographe:tt("Touche Combat et choisis une langue pour affronter le monstre !"),
+ // ART-27 (Glums 26/12): with one language there is nothing to choose
+ orthographe1:tt("Touche Combat pour affronter le monstre d'orthographe !"),
  // PAR-14: Lecture has no trial fight (4.80): its first Test is her first fight, Gribouille shows the way there too
- lecture:tt('Touche Test pour ton premier combat de lecture !'),
+ lecture:tt('Touche Combat pour affronter le monstre de lecture !'),
  retry:tt("Pas grave, ce monstre est coriace ! Touche Réessayer : tu vas y arriver."),
  // PAR-14: with (almost) every answer wrong, Gribouille does not say she beat it; the present stays hers
  trialTry:tt("Bravo, tu as fini ce combat ! Et tu as gagné quelque chose !"),
@@ -7349,7 +7354,7 @@ const G_TOUR=[['swipe',tt('Glisse ton doigt vers la gauche, ou touche la flèche
  ['#minijeux',tt('Tes mini-jeux : de petits jeux que tu débloques en gagnant des combats.')],
  // JEU-104 (Glums 26/12): « Mes effets » had no sentence on its first visit
  ['#effets',tt('Tes effets de combat : avant un combat, choisis celui qui part sur le monstre à chaque bonne réponse.')],
- ['acts',tt("Dans chaque matière : Exercices pour t'entraîner, Test pour combattre un monstre. Chaque victoire t'apporte un cadeau !")]];
+ ['acts',tt("Dans chaque matière : Exercices pour t'entraîner, Combat pour affronter un monstre. Chaque victoire t'apporte un cadeau !")]];
 // PAR-33 (Glums 22/12): no guided visit any more (homeTour stays for now, unused); Gribouille explains each thing the first
 // time it is used (homeTips, tipsRoute in 36-explications.js). PAR-35: the end of the first adventure comes first.
 function homeTourMaybe(){if(ftuePicking()||ftueNeeded()||battle||document.querySelector('.reveal,#gtour'))return;if(store.get('devoirs.ftuehome',false)&&firstEndMaybe())return;homeTips()}
