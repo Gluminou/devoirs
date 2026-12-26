@@ -1830,6 +1830,42 @@ html.cataon{overflow:hidden}
 .hpage .tiles.coll .tstk .stk.tw{width:min(48cqh,46cqw)!important;height:min(36cqh,34cqw)!important}
 /* JEU-114: the next monster takes the place of the beaten one */
 .monin{animation:monin .6s cubic-bezier(.2,1.5,.4,1)}@keyframes monin{from{transform:scale(.2);opacity:0}}
+/* JEU-113 (ChatGPT's 3rd test): on an iPad or a computer held sideways, the fight stands beside the question instead of
+   above it, so the question and its answers fit on the screen together. Held upright, nothing changes. */
+@media (orientation:landscape) and (min-width:900px) and (min-height:560px){
+ body.battle .wrap{max-width:1240px;display:grid;grid-template-columns:clamp(240px,26vw,320px) minmax(0,1fr);grid-template-rows:auto 1fr;gap:12px 24px;align-items:start}
+ body.battle .wrap>.top{grid-column:1;min-width:0}body.battle .wrap>.top h1{font-size:26px;min-width:0;overflow-wrap:anywhere}
+ body.battle .wrap>#view{grid-column:2;grid-row:1/3;min-width:0}
+ body.battle #arenahost{position:sticky;top:calc(var(--band-h) + 8px)}
+ body.battle .arena{position:relative;top:0;min-height:0;margin:0;padding:12px 10px 14px}
+ body.battle .atop .hp{width:100%}
+ body.battle .afield{flex-direction:column-reverse;align-items:stretch;gap:0}
+ body.battle .arena .me{align-self:flex-start;width:min(46%,20svh)}
+ body.battle .afield .foe{align-self:flex-end;margin-bottom:-24px}
+ body.battle .arena .monster{width:min(200px,26svh);height:min(190px,25svh)}
+ body.battle .afield{padding-top:12px}
+ body.battle .afield .tueggs{order:-1;align-self:flex-end;margin:-70px 0 0}
+ body.battle .answer{min-height:60px;font-size:48px;line-height:1.15}
+ body.battle .packs{max-width:none;margin-block:4px}
+ body.battle #view:has(>.mixb+.tbl){display:grid;grid-template-columns:1fr 1fr;align-items:center}
+ body.battle #view:has(>.mixb+.tbl)>*{grid-column:1/-1}
+ body.battle #view>.mixb:has(+.tbl){grid-column:1;margin:0 0 0 auto;max-width:330px}body.battle #view>.mixb+.tbl{grid-column:2;margin:0 auto 0 0}
+ body.battle .tbl th,body.battle .tbl td{padding-block:5px}
+ body.battle .pad button{min-height:clamp(52px,7.6svh,68px)}body.battle .pad{gap:8px}
+ .themed body.battle .pad button{min-height:52px}
+}
+/* many packs of ten: smaller, so the keypad stays on the screen (upright too) */
+@media (min-width:700px){
+ body.battle .frames:has(.frame:nth-child(4)){gap:8px}
+ body.battle .frames:has(.frame:nth-child(4)) .frame{grid-template-columns:repeat(5,28px);gap:2px;padding:4px}
+ body.battle .frames:has(.frame:nth-child(4)) .frame span{height:28px;font-size:22px;border-radius:6px}
+}
+/* JEU-125 (Glums 26/12): wherever there are four answers, two rows of two, in two columns of the same width */
+.lpics:has(>.lpic:nth-child(4):last-child){grid-template-columns:repeat(2,1fr);width:min(520px,100%)}
+@media (min-width:700px){
+ .lsopts:has(>.lsopt:nth-child(4):last-child){grid-template-columns:1fr 1fr}
+}
+@media (min-width:700px) and (orientation:portrait){.choices.pics.c4:has(>button:nth-child(4):last-child){--pc:2!important;max-width:440px}} /* sideways they stay in one row, else the last two are under the screen */
 </style>
 </head>
 <body>
@@ -6240,7 +6276,7 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
    <div class="gq"><span>${esc(q.say)}</span> <button class="btn" id="qsay" aria-label="${tt('Réécouter')}">🔊</button></div>
    ${q.pic?`<div class="bigpic">${q.pic}</div>`:''}${q.map?`<div class="mapbox">${mapSVG(q.map)}</div>`:''}${q.flag?`<div class="bigflag"><img src="flags/${q.flag}.svg" alt="${tt('un drapeau')}"></div>`:''}
    ${q.flags?`<div class="flags">${q.flags.map(id=>`<button class="gf" data-ch="${id}"><img src="flags/${id}.svg" alt=""></button>`).join('')}</div>`:''}
-   ${q.chg&&!test&&!q.chgDone?chgHTML(q):''}${q.punct&&!test?punctHTML(q):''}${q.choices&&!(q.punct&&!test)?`<div class="gchoices${qcm?' grid2':''}${q.chg&&!test&&!q.chgDone?' chgwait':''}">${q.choices.map(id=>opt(q,id)).join('')}</div>`:''}<div class="fb" id="fb"></div>`;
+   ${q.chg&&!test&&!q.chgDone?chgHTML(q):''}${q.punct&&!test?punctHTML(q):''}${q.choices&&!(q.punct&&!test)?`<div class="gchoices${qcm||q.choices.length===4?' grid2':''}${q.chg&&!test&&!q.chgDone?' chgwait':''}">${q.choices.map(id=>opt(q,id)).join('')}</div>`:''}<div class="fb" id="fb"></div>`;
   view().querySelectorAll('[data-say]').forEach(x=>x.onclick=e=>{e.stopPropagation();speak(cap(label(q,x.dataset.say)),V,qcm?.72:.8)});
   view().querySelectorAll('[data-ch]').forEach(x=>x.onclick=()=>answer(x.dataset.ch,x));
   if(q.chg&&!test&&!q.chgDone)chgWire(q);if(q.punct&&!test)punctWire(q,answer);
