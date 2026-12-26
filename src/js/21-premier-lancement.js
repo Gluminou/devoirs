@@ -31,6 +31,7 @@ function ftueLang(el){const dev=String((navigator.languages&&navigator.languages
  // Backlog PAR-07 (Glums 2026-12-21): no title, the language boxes speak for themselves.
  el.innerHTML=`<div class="fcard flang"><div class="flangs" role="group" aria-label="Choisis ta langue · Choose your language · 选择语言">${ls.map(l=>`<button class="btn big fl" data-ui="${l}"><span class="flflag">${UI_LANGS[l].flag}</span><b>${esc(UI_LANGS[l].name)}</b>${UI_LANGS[l].sub?` <small>${esc(UI_LANGS[l].sub)}</small>`:''}${uiDone(l)?'':` <small class="flprep">(${tt('en préparation')})</small>`}</button>`).join('')}</div></div>`;
  el.querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{const l=b.dataset.ui;sfx('pop');store.set('devoirs.lang',l);store.set('devoirs.ftuestep','parent');track('ftue_etape',{etape:'langue',l});
+  if(famAdding()){store.set('devoirs.ftuestep','form');if(l!==UIL)setTimeout(()=>location.reload(),150);else ftueParent(el);return} // PAR-42
   store.set('devoirs.ftuestep','kid');ftueKid(el,l)})}
 // Backlog PAR-22 + PAR-23 (Glums 22/12, ChatGPT's review of the first launch): Gribouille greets the CHILD first, with
 // one button « C'est parti ! », and only then asks for a grown-up, whose form is short (first name, class, time of
@@ -54,11 +55,11 @@ function ftueGrown(el,l){l=l||UIL;const voice=(UI_LANGS[l]||{}).voice||UI_VOICE;
 function ftueClose(){const el=$('ftue');if(el){el.classList.add('out');setTimeout(()=>el.remove(),300)}document.body.classList.remove('in-ftue')}
 // what Gribouille SAYS is always a fixed sentence (no name, no number), so it is recorded, in his own voice (SON-22;
 // tools/voix.mjs reads gribSayAll()); the bubble may show the child's name.
-const guideHTML=(text,pose='wave',say)=>`<div class="guide g-${pose}" data-say="${esc(say||text)}"><img class="gimg" src="${GUIDE.img(pose)}" onerror="this.onerror=null;this.src=GUIDE.img('wave')" alt=""${esc(GUIDE.name)}" draggable="false"><div class="gbub">${esc(text).replace(/\n/g,'<br>')}</div></div>`;
+const guideHTML=(text,pose='wave',say)=>`<div class="guide g-${pose}" data-say="${esc(say||text)}"><img class="gimg" src="${GUIDE.img(pose)}" onerror="this.onerror=null;this.src=GUIDE.img('wave')" alt=""${esc(GUIDE.name)}" draggable="false"><div class="gbub">${esc(text).replace(/ (?=[!?:;»])/g,'\u00a0').replace(/\n/g,'<br>')}</div></div>`;
 function guideWire(el){el.querySelectorAll('.guide').forEach(g=>{const i=g.querySelector('.gimg');if(i)i.onclick=()=>{sfx('pop');i.classList.remove('gtalk');void i.offsetWidth;i.classList.add('gtalk');gSpeak(g.dataset.say)}})}
 const gSpeak=t=>gribSpeak(t);
 const G_SAY={hi:tt("Pour préparer le jeu, j'ai besoin d'un grand. Va vite chercher un parent !"), // PAR-22: said after he greeted the child
- hand:tt("Merci ! Maintenant, passe l'iPad à ton enfant."),
+ hand:tt('Merci ! Maintenant, laisse la place à ton enfant.'),
  child:tt('Salut ! Je suis {g}, un monstre malin. Les autres monstres adorent les questions difficiles. Ensemble, on va tous les battre !',{g:GUIDE.name}),
  make:tt("Crée ton personnage : c'est toi qui vas combattre les monstres !"),
  tour:tt('Bravo ! Maintenant, choisis une matière pour ton premier combat.'),
@@ -106,7 +107,7 @@ function ftueParent(el){
    <input id="fchild" class="finput" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" value="${esc(store.get('devoirs.child','')||'')}" placeholder="${tt('Prénom')}">
    <p class="sect">${tt('Sa classe')}</p><div class="chips">${GRADES.map(([v,l])=>`<button class="chip" data-g="${v}" aria-pressed="${grade===v}">${l}</button>`).join('')}</div>
    <p class="sect">${tt("Le moment de l'année")}</p><div class="chips">${PER.map(([v,l])=>`<button class="chip" data-p="${v}" aria-pressed="${period===v}">${l}</button>`).join('')}</div>
-   <p class="fnote">${tt("Le jeu commence chaque matière par un petit combat qui trouve son vrai niveau, à partir de sa classe.")}</p>
+   <p class="fnote">${tt("Cela règle seulement les premières questions. Ensuite, un petit combat dans chaque matière trouve son vrai niveau, et le jeu s'ajuste à ses réponses.")}</p>
    <p class="fnote">${tt("Toutes les matières sont ouvertes. Tout se change plus tard dans l'Espace parents.")}</p>
    <div class="frow"><button class="btn ok big" id="fgo">${tt("C'est prêt")}</button></div></div>`;
    el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{grade=b.dataset.g;keep();draw()});
@@ -116,9 +117,9 @@ function ftueParent(el){
   const keep=()=>{const i=$('fchild');if(i)store.set('devoirs.child',i.value.trim().slice(0,24));store.set('devoirs.grade',grade);store.set('devoirs.period',period);
    if(!store.get('devoirs.langs',null))store.set('devoirs.langs',[UI_VOICE].filter(l=>LANGS[l]).concat(LANGS[UI_VOICE]?[]:['fr-FR']))};
   draw()}
- function handOver(){const n=childName();const t=n?tt("Merci ! Maintenant, passe l'iPad à {name}.",{name:n}):G_SAY.hand;
+ function handOver(){const n=childName();const t=n?tt('Merci ! Maintenant, laisse la place à {name}.',{name:n}):G_SAY.hand;
   el.innerHTML=`<div class="fcard">${guideHTML(t,'point',G_SAY.hand)}<div class="frow"><button class="btn main big" id="fme">${n?tt("C'est moi, {name} !",{name:esc(n)}):tt("C'est moi !")}</button></div></div>`;
-  guideWire(el);setTimeout(()=>gSpeak(G_SAY.hand),G_IN);$('fme').onclick=()=>{sfx('pop');track('ftue_etape',{etape:'enfant'});ftueChild(el,true)}}}
+  guideWire(el);setTimeout(()=>gSpeak(G_SAY.hand),G_IN);$('fme').onclick=()=>{sfx('pop');track('ftue_etape',{etape:'enfant'});ftueChild(el,!famAdding())}}} // PAR-42: a child added by a parent has not met Gribouille yet
 function ftueChild(el,met){const n=childName();if(met)return make(); // PAR-22: she met Gribouille before the parents' form
 
  const t=tt('Salut {name} ! Je suis {g}, un monstre malin.\nLes autres monstres adorent les questions difficiles. Ensemble, on va tous les battre !',{name:n||tt('toi'),g:GUIDE.name});
@@ -167,7 +168,7 @@ function homePick(){document.body.classList.add('nocorner');const t=window._pick
    the top. The first time, he speaks of the familiar (the sentence of guideNovelty, recorded); once she touched it, or
    a few seconds after he finished, he invites her to choose a subject. Still one Gribouille. */
 function pickShowPet(t){const v=view(),g=v.querySelector('.fpickg');if(!g)return false;
- g.insertAdjacentHTML('beforeend',`<div class="pickpet">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="6 10 146 150"')}</div>`);
+ g.insertAdjacentHTML('beforeend',`<div class="pickpet mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="6 10 146 150"')}</div>`);
  const pg=g.querySelector('.pickpet g.pet[data-p]');if(!pg){g.querySelector('.pickpet').remove();return false}g.classList.add('withpet');
  const seen=store.get('devoirs.guide',null)||[];if(seen.includes('pet'))return false;store.set('devoirs.guide',[...seen,'pet']);
  const [c,i]=pg.dataset.p.split(':');petNewTake(c,+i); // JEU-93 would put a second bubble: this sentence already says it

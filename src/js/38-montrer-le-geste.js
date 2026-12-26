@@ -41,6 +41,6 @@ function gesteTick(){if(document.hidden)return;const v=view(),d=v&&v.querySelect
  if($('geste')||GESTE.done===sig)return;const tuto=!!(battle&&battle.tuto);if(now-GESTE.t<(tuto?GESTE.waitTuto:GESTE.wait))return;
  const p=gestePlan();if(!p||!p.els.length)return;
  if(!tuto){const k='geste:'+p.k,seen=store.get('devoirs.guide',null)||[];if(seen.includes(k)){GESTE.done=sig;return}store.set('devoirs.guide',[...seen,k])}
- GESTE.done=sig;gesteShow(p);gesteBtn(p)}
+ GESTE.done=sig;gesteBtn(p);gesteShow(p)} // PAR-70: the button first, it moves the answers down a little
 ['pointerdown','keydown'].forEach(e=>document.addEventListener(e,ev=>{GESTE.t=Date.now();if(!(ev.target&&ev.target.closest&&ev.target.closest('.showme')))gesteStop()},true));
 setInterval(()=>{try{gesteTick()}catch(e){}},500);
