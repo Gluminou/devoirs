@@ -34,17 +34,16 @@ function persoScreen(){header(heroName()||tt('Mon personnage'),'#');let a=avatar
  const draw=()=>{const made=!!store.get('devoirs.avatar',null);
   view().innerHTML=`<div class="cathero"><div class="mascot m-idle" id="bigme">${avatarSVG('',0,a)}</div>${made?'':`<p class="catline">${tt("Crée ton personnage : c'est toi qui combats les monstres !")}</p>`}</div>
    <div class="nameline"><input id="pname" maxlength="24" value="${esc(heroName())}" placeholder="${tt('Son nom')}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="${tt('Le nom de ton personnage')}"><small>${tt('Le nom de ton personnage')}</small></div>
-   ${row('genre',tt('Je suis'))}${row('hair',tt('Ma coiffure'))}${row('hairColor',tt('Mes cheveux'),1)}${row('skin',tt('Ma peau'),1)}${row('outfit',tt('Ma tenue'),1)}
-   <p class="sect">${shortsOn()?'👕':'👗'} ${tt('Mes tenues')}</p><div class="looks">${cats().map(c=>`<button class="look" data-go="#${c}"><div class="mascot m-idle">${avatarSVG(c,null,a)}</div><b>${esc(cap(heroOf(c)))}</b><small>${CATS[c].icon} ${esc(CATS[c].name)}</small></button>`).join('')}</div>`;
+   ${row('genre',tt('Je suis'))}${row('hair',tt('Ma coiffure'))}${row('hairColor',tt('Mes cheveux'),1)}${row('skin',tt('Ma peau'),1)}${row('outfit',tt('Ma tenue'),1)}`; // ART-24 (Glums 26/12): no look per subject any more, her own look is shown everywhere
   const inp=$('pname');inp.addEventListener('input',()=>{const n=inp.value.trim();store.set('devoirs.name',n);$('title').textContent=n||tt('Mon personnage')});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur()});
   view().querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;avPick(a,k,b.dataset.v);save();sfx('pop');
-   // JEU-36: only her big drawing and the chips change at once; the small ones of « Mes tenues » follow a moment later
+   // JEU-36: only her big drawing and the chips change at once
    // (the whole page is drawn again only for boy or girl, or the very first time)
    if(k==='genre'||view().querySelector('.catline')){draw();mascot('happy');return}
    view().querySelectorAll(`[data-k="${k}"]`).forEach(c=>c.setAttribute('aria-pressed',String(a[k]===c.dataset.v)));
    $('bigme').innerHTML=avatarSVG('',0,a);mascot('happy');clearTimeout(persoLater);
-   persoLater=setTimeout(()=>{if(!$('bigme'))return;view().querySelectorAll('.look[data-go]').forEach(l=>{const c=l.dataset.go.slice(1),m=l.querySelector('.mascot');if(m&&CATS[c])m.innerHTML=avatarSVG(c,null,a)});
+   persoLater=setTimeout(()=>{if(!$('bigme'))return;
     if(newLook())avatarSVG('',0,a,{warm:1})},450)});
   view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   // the other hairstyles are painted ahead, in the background, so the first tap on one is quick (new look)
@@ -150,4 +149,8 @@ function wearSay(){return tt('Le voici ! Touche-le pour le mettre.')}
 // the wardrobe (nothing to choose there yet); the wardrobe is shown at the second one, when there is a choice (its own
 // sentence comes on that first visit, 36-explications.js)
 function wearFirst(){return wardrobe().length===1}
+// ART-24: her own look with one new thing tried on (the reveal of a reward), and a little joy when she puts it on
+function avatarTry(cat,r,opt){const sl=r.kind==='item'?slotOf(cat,r.j):r.kind,id=cat+':'+r.j,it=wardrobe().find(x=>x.s===sl&&outfitId(x)===id),o=Object.assign({},myOutfit());if(it)o[sl]=it;
+ return avatarSVG('',0,null,Object.assign({outfit:o},opt||{}))}
+function wearJoy(el){if(!el)return;el.innerHTML=avatarSVG('');el.classList.remove('wearjoy');void el.offsetWidth;el.classList.add('wearjoy');sfx('good');mascot('happy')}
 function wearNow(slot,id){const o={};Object.entries(myOutfit()).forEach(([k,x])=>o[k]=outfitId(x));o[slot]=id;store.set('devoirs.outfit',o);companionCat=undefined;companion('');sfx('pop');track('habit_mis',{i:id})}

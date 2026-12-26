@@ -85,7 +85,7 @@ const geoSoon=()=>{const d=geoDebut();return !!d&&!d.length&&gradeNow()==='CP'};
 // LOC-09 (Glums: « indique simplement contenu non encore disponible »): the page of a subject with nothing to play yet in
 // this language and this class; what she has won in it stays (monsters, rewards).
 function catSoon(cat){return cat==='geo'&&geoSoon()}
-function soonPage(cat){header(CATS[cat].name,'#');view().innerHTML=`<div class="cathero"><div class="mascot m-wave">${avatarSVG(cat)}</div>
+function soonPage(cat){header(CATS[cat].name,'#');view().innerHTML=`<div class="cathero"><div class="mascot m-wave">${avatarSVG('')}</div>
   <p class="catline">${tt("Ce contenu n'est pas encore disponible dans cette langue.")}</p></div>
   <div class="row"><button class="btn big" id="soonback">${tt('Choisir une autre matière')}</button></div>`;$('soonback').onclick=()=>go('#')}
 const GEO_FR=['agglos','fleuvesfr','massifs','france'];
