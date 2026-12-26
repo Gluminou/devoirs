@@ -353,7 +353,7 @@ window.GEOQ = (() => {
   const LIEU = {
     classe: [/*i18n*/'la classe', /*i18n*/'Où apprend-on à lire, à écrire et à compter avec la maîtresse ?', /*i18n*/'Dans la classe, on apprend à lire, à écrire et à compter.'],
     cour: [/*i18n*/'la cour de récréation', /*i18n*/'Où joue-t-on pendant la récréation ?', /*i18n*/'Pendant la récréation, on joue dans la cour.'],
-    preau: [/*i18n*/'le préau', /*i18n*/'Il pleut pendant la récréation. Où peut-on rester dehors sans se mouiller ?', /*i18n*/'Sous le préau : c\'est un abri avec un toit, ouvert sur les côtés.'],
+    preau: [/*i18n*/'le préau', /*i18n*/'Il pleut pendant la récréation. Où peut-on rester dehors sans se mouiller ?', /*i18n*/'C\'est un abri avec un toit, ouvert sur les côtés.'],
     refectoire: [/*i18n*/'la cantine', /*i18n*/'Où mange-t-on à midi, à l\'école ?', /*i18n*/'À midi, on mange à la cantine.'],
     bibliotheque: [/*i18n*/'la bibliothèque', /*i18n*/'Où peut-on lire et emprunter des livres ?', /*i18n*/'À la bibliothèque, on lit et on emprunte des livres.'],
     boulangerie: [/*i18n*/'la boulangerie', /*i18n*/'Où achète-t-on du pain et des croissants ?', /*i18n*/'On achète le pain et les croissants à la boulangerie.'],

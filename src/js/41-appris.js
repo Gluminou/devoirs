@@ -23,12 +23,14 @@ function learnedAt(cat,lang,L){try{if(bossClass(cat,lang,L))return []; // JEU-15
 // Orthographe asks a lot of « Écoute et complète » : the sentence once filled is shown, or the word alone, never the
 // instruction, and in its own language. A question on the one that does not fit, or on a mute letter, teaches nothing out of its exercise.
 function learnedFact(cat,lang,L){try{if(!QCM_CATS.includes(cat)||bossClass(cat,lang,L))return '';const own=cat==='orthographe',tx=x=>UIL==='fr'||own?x:tc(x),end=t=>/[.!?。！？]$/.test(t)?t:t+(UIL==='zh'&&!own?'。':'.'),up=t=>t.charAt(0).toUpperCase()+t.slice(1);
- const ok=sQs(cat,lang).filter(q=>q.lvl===L&&Array.isArray(q.ch)&&q.ch[q.a]&&String(q.ch[q.a][0]||'').trim()&&!/[<{]/.test(q.q||'')),qs=own?ok.filter(q=>!/n'est pas|is not|isn't|lettre muette|silent letter/i.test(q.q)):ok;if(!qs.length)return '';
- const q=qs[(L*7+3)%qs.length],a=tx(String(q.ch[q.a][0]).trim()),t=tx(String(q.q).trim());
+ const ok=sQs(cat,lang).filter(q=>q.lvl===L&&Array.isArray(q.ch)&&q.ch[q.a]&&/\p{L}|\d/u.test(String(q.ch[q.a][0]||''))&&!/[<{]/.test(q.q||'')),qs=own?ok.filter(q=>!/n'est pas|is not|isn't|lettre muette|silent letter/i.test(q.q)):ok;if(!qs.length)return '';
+ const fact=q=>{const a=tx(String(q.ch[q.a][0]).trim()),t=tx(String(q.q).trim());
  if(own){const gap=/…|\.\.\./;if(gap.test(t)){const body=t.replace(/^[^:…]*:\s*/,'').replace(/^«\s*|\s*»\.?$/g,'');return up(end(body.replace(gap,a).trim()))}
   if(!/\?/.test(t)||/bien écrite?|correct|well written|spelled/i.test(t))return up(end(a))}
  if(/(…|\.\.\.)$/.test(t))return end(t.replace(/\s*(…|\.\.\.)$/,'')+' '+a);
- return t+' '+end(up(a))}catch(e){}return ''}
+ return t+' '+end(up(a))};
+ // the first one that already has its clip: a question added or taken away never leaves a monster silent (CON-158)
+ const l=qs.map((_,i)=>fact(qs[(L*7+3+i)%qs.length])),d=VOX_DIR[learnedVoice(cat,lang)];return l.find(t=>VOX&&VOX[d]&&VOX[d].has(voxKey(sayable(t))))||l[0]}catch(e){}return ''}
 // what the narrator says: the titles or the fact, with no introduction. Never the device's voice: a text without a clip stays
 // written (Mandarin, the classes after the CP). Lecture is silent: a list of letters (« fl, fr, bl ») is not said well.
 // Orthographe has its titles in its own language.

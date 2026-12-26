@@ -28,7 +28,7 @@ const out = await p.evaluate(withGeo => {
       const isNew = q => {
         if (q.form === 'num') { const s = numStep(k, lang); return s > numStep(Math.min(...nw) - 1, lang) && q.n > nLad(lang)[s - 1][1]; }
         if (cat === 'maths') { const st = MSTEPS[q.type] || [[0, 10]], j = stepAt(q.type, k); return nw.includes(st[j][0]) && q.spec.m === st[j][1] && (!j || q.spec.lo >= st[j - 1][1]); }
-        if (cat === 'geo') { const lv = geoLevels(); return nw.some(l => lv[l] && lv[l].kind === q.spec.k && lv[l].items.includes(q.spec.id)); }
+        if (cat === 'geo') { const lv = geoLevels(); return nw.some(l => lv[l] && lv[l].kind === q.spec.k && lv[l].items.includes(q.spec.id) && !lv.slice(0, l).some(x => x.kind === q.spec.k && x.items.includes(q.spec.id))); }
         if (cat === 'lecture') return ['mot-image', 'image-mot', 'ecrire', 'ordre'].includes(q.id) && L <= last && q.t.k === L; // the word or the sentence itself
         return nw.includes(((C[cat].questions.find(x => x.id === q.id)) || {}).lvl); };
       const first = make();

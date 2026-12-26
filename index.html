@@ -5931,6 +5931,7 @@ const withUnit=(v,q)=>q.unit==='€'?money(v):String(v)+(q.unit||'');
 const hm=(h,m)=>m?tt('{h} h {m}',{h,m:String(m).padStart(2,'0')}):tt('{h} h',{h});
 function gapWhy(a,t){const g=t-a;if(g<=0)return `${a} + 0 = ${t}.`;
  if(g<=4)return tt('Compte à partir de {a} : {list}.',{a,list:Array.from({length:g},(_,j)=>a+j+1).join(', ')})+' '+pl(g,tt('Cela fait {n} bond.',{n:g}),tt('Cela fait {n} bonds.',{n:g}));
+ if(t===10&&a)return tt('La boîte de 10 a {A} et {g} cases vides : {a} + {g} = 10.',{A:pl(a,tt('{n} jeton',{n:a}),tt('{n} jetons',{n:a})),a,g});
  if(t%10===0&&a%10&&g<10)return tt('{u} + {g} = 10, donc {a} + {g} = {t}.',{u:a%10,g,a,t});
  if(t%10===0&&a%10===0)return tt('En dizaines : {x} + {y} = {z}. Il manque donc {g}.',{x:tens(a/10),y:tens(g/10),z:tens(t/10),g});
  if(t%10===0){const up=a+10-a%10;return tt("D'abord jusqu'à {up} : {a} + {d1} = {up}. Puis {up} + {d2} = {t}. En tout : {d1} + {d2} = {g}.",{up,a,d1:up-a,d2:t-up,t,g})}
@@ -5984,10 +5985,10 @@ const GEN={
   :{q:`? + ${b} = ${c}`,a:a,k:`?+${b}=${c}`,obj:c<=20?{k:'fill',a:b,c}:undefined,l:tt("Complète l'addition à trou"),calc:['',a,` + ${b} = ${c}`],why:tt("Le nombre caché, c'est {c} − {b} = {a}. Vérifie : {a} + {b} = {c}.",{c,b,a})}},
  dizaines:(m,lo=0)=>{const n=rnd(Math.max(11,lo+1),Math.max(11,m)),t=Math.floor(n/10),u=n%10,calc=[tt('{tens} = {x}, puis {x} + {u} = ',{tens:tens(t),x:t*10,u}),n,''];
   if(Math.random()<.35)return{obj:n,q:tt('{tens} et {units} = ?',{tens:tens(t),units:units(u)}),a:n,k:'t'+n,l:tt('Quel nombre ?'),calc,why:tt('{tens} = {x}, et {units} : {x} + {u} = {n}.',{tens:tens(t),x:t*10,units:units(u),u,n})};
-  return{obj:n,html:`<div class="blocks" aria-label="${tt('{t} dizaines et {u} unités',{t,u})}">${'<span class="rod"></span>'.repeat(t)}<span class="units">${'<span class="cube"></span>'.repeat(u)}</span></div>`,a:n,k:n,l:tt("Combien de dizaines et d'unités ? Écris le nombre."),calc,why:tt('Il y a {bars} de 10, donc {x}, et {cubes} de 1 : {x} + {u} = {n}.',{bars:pl(t,tt('{n} barre',{n:t}),tt('{n} barres',{n:t})),x:t*10,cubes:pl(u,tt('{n} cube',{n:u}),tt('{n} cubes',{n:u})),u,n})}},
+  return{obj:n,html:`<div class="blocks" aria-label="${tens(t)}, ${units(u)}">${'<span class="rod"></span>'.repeat(t)}<span class="units">${'<span class="cube"></span>'.repeat(u)}</span></div>`,a:n,k:n,l:tt("Combien de dizaines et d'unités ? Écris le nombre."),calc,why:tt('Il y a {bars} de 10, donc {x}, et {cubes} de 1 : {x} + {u} = {n}.',{bars:pl(t,tt('{n} barre',{n:t}),tt('{n} barres',{n:t})),x:t*10,cubes:pl(u,tt('{n} cube',{n:u}),tt('{n} cubes',{n:u})),u,n})}},
  monnaie:(m,lo=0)=>{const purse=(UIL==='zh'?(m>50?[50,20,20,10,5,1,1,1,1]:m>15?[20,10,10,5,1,1,1,1]:[10,5,1,1,1,1]):m>50?[50,20,20,10,5,2,2,1,1]:m>15?[20,10,10,5,2,2,1,1]:[5,2,2,2,1,1,1,1]).filter(v=>v<=m||v===1),max=purse.reduce((a,b)=>a+b,0),top=Math.min(m,max),t=rnd(Math.min(top,Math.max(2,lo+1)),top);
   let need=t;const parts=[];purse.forEach(v=>{if(v<=need){need-=v;parts.push(v)}});const [b4,af]=curParts();
-  return{money:{target:t,purse},a:t,k:'€'+t,unit:'€',l:tt('Fais {m} avec les pièces et le billet',{m:money(t)}),calc:[(parts.length>1?parts.join(' + ')+' = ':'')+b4,t,af],why:parts.length>1?tt("Prends d'abord la plus grosse pièce ou le plus gros billet qui ne dépasse pas, puis complète : {sum} = {m}.",{sum:parts.map(money).join(' + '),m:money(t)}):tt('Une seule pièce suffit : {m}.',{m:money(t)})}},
+  return{money:{target:t,purse},a:t,k:'€'+t,unit:'€',l:tt('Fais {m} avec les pièces et le billet',{m:money(t)}),calc:[(parts.length>1?parts.join(' + ')+' = ':'')+b4,t,af],why:parts.length>1?tt("Prends d'abord la plus grosse pièce ou le plus gros billet qui ne dépasse pas, puis complète : {sum} = {m}.",{sum:parts.map(money).join(' + '),m:money(t)}):t<(UIL==='zh'?1:5)?tt('Une seule pièce suffit : {m}.',{m:money(t)}):tt('Un seul billet suffit : {m}.',{m:money(t)})}},
  probleme:(m,lo=0)=>{// 4.69 (Glums heard « un fille »): with 1 the noun is singular and the article agrees (une fille, un garçon)
   const P=[
    (a,b)=>[tt("Il y a {A} dans le bus. À l'arrêt, {B}. Combien reste-t-il de personnes dans le bus ?",{A:pl(a,tt('un passager'),tt('{n} passagers',{n:a})),B:pl(b,tt('une personne descend'),tt('{n} personnes descendent',{n:b}))}),'-',tt('Des personnes descendent : on enlève.')],
@@ -5996,7 +5997,9 @@ const GEN={
    (a,b)=>[tt('Mamie a fait {A}. Elle en fait encore {B}. Combien de crêpes y a-t-il en tout ?',{A:pl(a,tt('une crêpe'),tt('{n} crêpes',{n:a})),B:pl(b,tt('une|crêpe'),String(b))}),'+',tt('Il y en a encore : on ajoute.')],
    (a,b)=>[tt("Dans la classe, il y a {A} et {B}. Combien d'enfants y a-t-il ?",{A:pl(a,tt('une fille'),tt('{n} filles',{n:a})),B:pl(b,tt('un garçon'),tt('{n} garçons',{n:b}))}),'+',tt('On réunit les filles et les garçons : on ajoute.')]];
   const draw=lo=>{const j=rnd(0,P.length-1),a=j<2?rnd(Math.max(3,lo+1),m):rnd(1,m-1),b=j<2?rnd(1,a-1):rnd(Math.max(1,lo+1-a),m-a);return [j,a,b]};
-  let nb=draw(lo);if(m>20){const ok=pbBank('probleme'+m,()=>draw(0)).filter(([j,a,b])=>(j<2?a:a+b)>lo);if(ok.length>=3)nb=ok[Math.floor(Math.random()*ok.length)]}
+  // CON-161: a class of 18 girls and one boy sounds odd: for the class, one side is at most three times the other
+  const even=([j,a,b])=>j!==4||m<5||Math.max(a,b)<=3*Math.min(a,b);
+  let nb=draw(lo);for(let t=0;t<60&&!even(nb);t++)nb=draw(lo);if(m>20){const ok=pbBank('probleme'+m,()=>draw(0)).filter(x=>(x[0]<2?x[1]:x[1]+x[2])>lo&&even(x));if(ok.length>=3)nb=ok[Math.floor(Math.random()*ok.length)]}
   const [j,a,b]=nb,sub=j<2,[txt,op,why]=P[j](a,b),ans=sub?a-b:a+b;
   return{html:`<p class="pb">${esc(txt)}</p>`,say:txt,a:ans,k:j+'-'+a+'-'+b,obj:j<3&&(sub?a:a+b)<=20?{k:'story',j,a,b}:undefined,l:tt('Fais un dessin dans ta tête, puis écris la réponse.'),calc:[`${a} ${op==='-'?'−':'+'} ${b} = `,ans,''],why:`${why} ${a} ${op==='-'?'−':'+'} ${b} = ${ans}.`}},
  soustrou:(m,lo=0)=>{const a=rnd(Math.max(2,lo+1),m),c=rnd(0,a);/* TEC-34: 7 − ? = 7 too, 0 is an answer */return{q:`${a} − ? = ${c}`,a:a-c,k:`${a}-?=${c}`,obj:a<30?{k:'take',n:a,c}:undefined,l:tt('Complète la soustraction'),calc:[`${a} − `,a-c,` = ${c}`],why:tt("Le nombre caché, c'est ce qu'on enlève : {a} − {c} = {d}. Vérifie : {a} − {d} = {c}.",{a,c,d:a-c})}},
@@ -6337,7 +6340,7 @@ Object.assign(GEN,{
    return{html:pbq(txt),say:txt,choices:fourOf(String(a+1),[a,b,a-1,b+1,a+10].filter(x=>x>=0).map(String)),a:String(a+1),k:'e'+a,fixp:{k:'line',from:a-1,to:b+1,start:a,end:a+1,lo:a,hi:b},l:tt('Intercaler'),calc:[`${a} < `,a+1,` < ${b}`],why:tt('Après {a}, on dit {c}, puis {b} : {c} est entre les deux.',{a,b,c:a+1})}}
   if(kind==='encadre'){let n;do{n=rnd(Math.max(11,lo+1),top-1)}while(n%10===0);const t=n-n%10,f=x=>tt('entre {a} et {b}',{a:x,b:x+10}),txt=tt('Entre quelles dizaines est {n} ?',{n});
    return{html:pbq(txt),say:txt,choices:fourOf(f(t),[f(t-10),f(t+10),t>=20?f(t-20):f(t+20)].filter((x,j)=>j>0||t>=10)),a:f(t),k:'d'+n,fixp:{k:'line',from:t,to:t+10,start:t,end:n,lo:t,hi:t+10},l:tt('Encadrer entre deux dizaines'),calc:[`${t} < ${n} < `,t+10,''],
-    why:tt('{n}, c’est {d} dizaines et {u} unités : il est après {t} et avant {t2}.',{n,d:t/10,u:n%10,t,t2:t+10})}}
+    why:tt('{n}, c’est {d} et {u} : il est après {t} et avant {t2}.',{n,d:tens(t/10),u:units(n%10),t,t2:t+10})}}
   let v;do{v=Array.from({length:4},()=>rnd(Math.max(0,lo),top))}while(new Set(v).size<4);const ok=[...v].sort((a,b)=>a-b),show=x=>x.join(' · '),sw=(i,j)=>{const c=[...ok];[c[i],c[j]]=[c[j],c[i]];return c};
   const txt=tt('Quelle liste est rangée du plus petit au plus grand ?');
   return{html:pbq(txt),say:txt,choices:fourOf(show(ok),[show(sw(0,1)),show(sw(2,3)),show([...ok].reverse()),show(sw(1,2))]),a:show(ok),k:'r'+ok.join('.'),l:tt('Ranger des nombres'),calc:['',show(ok),''],
@@ -6346,7 +6349,7 @@ Object.assign(GEN,{
   if(f===1){const n=rnd(11,80);return{q:`${n} + 9 = ?`,a:n+9,k:'n'+n,l:tt('Calcul malin'),calc:[`${n} + 9 = `,n+9,''],why:tt('Ajouter 9, c’est ajouter 10 puis enlever 1 : {n} + 10 = {x}, puis {x} − 1 = {r}.',{n,x:n+10,r:n+9})}}
   if(f===2){const plus=Math.random()<.5,d=10*rnd(2,plus?7:8);let n;do{n=rnd(plus?10:d+1,plus?99-d:99)}while(n%10===0&&Math.random()<.7);const r=plus?n+d:n-d,u=n%10;
    return{q:`${n} ${plus?'+':'−'} ${d} = ?`,a:r,k:(plus?'p':'m')+n+'/'+d,l:tt('Calcul malin'),calc:[`${n} ${plus?'+':'−'} ${d} = `,r,''],
-    why:plus?tt('Seules les dizaines changent : {a} dizaines + {b} dizaines = {c} dizaines. Les {u} unités restent : {r}.',{a:Math.floor(n/10),b:d/10,c:Math.floor(r/10),u,r}):tt('Seules les dizaines changent : {a} dizaines − {b} dizaines = {c} dizaines. Les {u} unités restent : {r}.',{a:Math.floor(n/10),b:d/10,c:Math.floor(r/10),u,r})}}
+    why:plus?tt('Seules les dizaines changent : {a} + {b} = {c}. Les unités ne changent pas : {r}.',{a:tens(Math.floor(n/10)),b:tens(d/10),c:tens(Math.floor(r/10)),r}):tt('Seules les dizaines changent : {a} − {b} = {c}. Les unités ne changent pas : {r}.',{a:tens(Math.floor(n/10)),b:tens(d/10),c:tens(Math.floor(r/10)),r})}}
   const T=10*rnd(2,9),u=rnd(1,9);return{q:`${T} − ${u} = ?`,a:T-u,k:'t'+T+'/'+u,l:tt('Calcul malin'),calc:[`${T} − ${u} = `,T-u,''],why:tt('Recule de {u} depuis {T} : tu arrives à {r}. Vérifie : {r} + {u} = {T}.',{u,T,r:T-u})}},
  metre:()=>{const kind=pick(['unite','unite','conv','ref']),U=[tt('centimètres'),tt('mètres')];
   // CON-141: four lengths to choose from (« 15 cm », « 15 m », …) instead of the two units
@@ -6496,11 +6499,14 @@ const MATH_HEAR={count:()=>tt('Combien y en a-t-il ?'),next:()=>tt('Quel nombre 
  monnaie:()=>tt('Touche les pièces et les billets pour faire cette somme.'),droite:()=>tt('Pars du premier nombre et recule. Où arrives-tu ?'),
  dizaines:q=>/^t/.test(q.k)?q.q.replace(/\s*[=＝].*$/,'')+(UIL==='zh'?'。':'.'):q.l,comp:q=>q.l,dizsup:q=>q.l,heure:q=>q.l,formes:q=>q.l,addpose:q=>q.l};
 const mathHear=q=>{if(q.say)return'';const t=MATH_HEAR[q.type]?MATH_HEAR[q.type](q):'';return t&&voxHas(sayable(t),UI_VOICE)?t:''};
-// the choices written in words (the names of the shapes) have a loudspeaker each
-const chWord=(q,c)=>!q.pics&&/^\p{L}{3}/u.test(c),hearCh=(q,c)=>chWord(q,c)&&voxHas(sayable(c),UI_VOICE);
+// the choices written in words (the names of the shapes, « à gauche de la table ») have a loudspeaker each
+const chWord=(q,c)=>!q.pics&&/\p{L}{3}/u.test(c),hearCh=(q,c)=>chWord(q,c)&&voxHas(sayable(c),UI_VOICE);
 // every sentence and word above, for tools/voix.mjs: the steps of the CP only (level 23 and below)
 function mathHearAll(){const S=new Set();for(const t of Object.keys(MATH_HEAR))for(const [l,m] of MSTEPS[t]||[]){if(l>23||!GEN[t])continue;
- for(let s=0,calm=0,n=0;calm<1500;s++,calm=S.size>n?0:calm+1,n=S.size){const q=make({t,m,s});if(!q||q.say)continue;const h=MATH_HEAR[t](q);if(h)S.add(h);(q.choices||[]).forEach(c=>{if(chWord(q,c))S.add(String(c))})}}return[...S]}
+ for(let s=0,calm=0,n=0;calm<1500;s++,calm=S.size>n?0:calm+1,n=S.size){const q=make({t,m,s});if(!q||q.say)continue;const h=MATH_HEAR[t](q);if(h)S.add(h);(q.choices||[]).forEach(c=>{if(chWord(q,c))S.add(String(c))})}}
+ // CON-163: the answers in words of the questions already said (« sous la table », « le cube ») have their loudspeaker too
+ for(const t in MSTEPS)for(const [l,m] of MSTEPS[t]){if(l>23||!GEN[t])continue;for(let s=0;s<400;s++){const q=make({t,m,s});if(q&&q.say)(q.choices||[]).forEach(c=>{if(chWord(q,c))S.add(String(c))})}}
+ return[...S]}
 function make(sp){if(!GEN[sp.t])return null;const real=Math.random;Math.random=seeded('q'+sp.s);let q;
  try{q=GEN[sp.t](sp.m,Math.min(sp.lo||0,sp.m-1))}finally{Math.random=real}
  const e=exList().find(x=>x.type===sp.t);q.type=sp.t;q.spec={t:sp.t,m:sp.m,s:sp.s};if(sp.lo)q.spec.lo=sp.lo;q.cat=e?e.title:'';q.icon=MICON[sp.t]||'➕';if(sp.r)q.recycled=sp.r;if(sp.rappel)q.rappel=1;return q}
@@ -6913,15 +6919,17 @@ const gspec=(k,id,upTo)=>({k,f:pick(formsOf(k)),id,s:Math.floor(Math.random()*1e
 // CON-86 (Glums 23/12): flags, countries and capitals are not in the CP programme: no longer asked in the fights of the CP
 // levels, not even to revise a mistake; they stay in the exercises and the mini-game, and come back in the fights from the CE1.
 const bonusInTest=L=>L>CLASS_RANGES.geo[0][2];
-// The geography Test at level L mixes every theme opened so far (level 0 has only the continents):
+// The geography Test at level L mixes every theme opened so far (CON-156: the school and its neighbourhood first, then the world):
 // about a third of the questions on what the current level brings, the rest shared out evenly between the themes.
 function buildGeoTest(L,mon=L){const lv=geoLevels();if(!lv.length)return[];const cur=Math.min(L,lv.length-1),mix=testMix(),open=lv.slice(0,cur+1),bon=bonusInTest(L)?geoAll().filter(l=>l.bonus&&l.at<=L):[];
  const kinds=[...new Set(open.map(l=>l.kind))],bkinds=[...new Set(bon.map(l=>l.kind))],pool=k=>[...new Set(open.concat(bon).filter(l=>l.kind===k).flatMap(l=>l.items))];
+ // the places a level really brings: six continents after four = two new ones
+ const newOf=i=>{const l=lv[i],b=lv.slice(0,i).filter(x=>x.kind===l.kind).flatMap(x=>x.items),n=l.items.filter(x=>!b.includes(x));return n.length?Object.assign({},l,{items:n}):l};
  const known=new Set(open.concat(bon).flatMap(l=>l.items.map(i=>l.kind+':'+i)));
  const sp=missDue(GMISS,x=>known.has(x.spec.k+':'+x.spec.id),mix.miss).map(x=>Object.assign({},x.spec,{r:x.id}));
- const nw=newLv('geo',mon).filter(l=>l>0&&l<lv.length&&l<=cur).map(l=>lv[l]),nFresh=nw.length?mix.fresh:0;let last='';
+ const nw=newLv('geo',mon).filter(l=>l>0&&l<lv.length&&l<=cur).map(newOf),nFresh=nw.length?mix.fresh:0,first=newLv('geo',mon).find(l=>l>0&&l<lv.length&&l<=cur);let last='';
  // the others come from what she has beaten: the places of the monsters before this one (JEU-141)
- const old=nw.length?open.filter(l=>lv.indexOf(l)<lv.indexOf(nw[0])):open,okinds=[...new Set(old.map(l=>l.kind))],opool=k=>[...new Set(old.filter(l=>l.kind===k).flatMap(l=>l.items))];
+ const old=nw.length?lv.slice(0,first):open,okinds=[...new Set(old.map(l=>l.kind))],opool=k=>[...new Set(old.filter(l=>l.kind===k).flatMap(l=>l.items))];
  const one=(k,items)=>{let id,g=0;do{id=pick(items)}while(id===last&&items.length>1&&g++<10);last=id;return gspec(k,id,cur)};
  for(let j=0;j<nFresh;j++){const f=nw[j%nw.length];sp.push(one(f.kind,f.items))}
  if(bossClass('geo',undefined,mon)){const all=[];open.forEach((l,at)=>l.items.forEach(id=>{if(!all.some(x=>x.k===l.kind&&x.id===id))all.push({k:l.kind,id,at})}));
@@ -9718,12 +9726,14 @@ function learnedAt(cat,lang,L){try{if(bossClass(cat,lang,L))return []; // JEU-15
 // Orthographe asks a lot of « Écoute et complète » : the sentence once filled is shown, or the word alone, never the
 // instruction, and in its own language. A question on the one that does not fit, or on a mute letter, teaches nothing out of its exercise.
 function learnedFact(cat,lang,L){try{if(!QCM_CATS.includes(cat)||bossClass(cat,lang,L))return '';const own=cat==='orthographe',tx=x=>UIL==='fr'||own?x:tc(x),end=t=>/[.!?。！？]$/.test(t)?t:t+(UIL==='zh'&&!own?'。':'.'),up=t=>t.charAt(0).toUpperCase()+t.slice(1);
- const ok=sQs(cat,lang).filter(q=>q.lvl===L&&Array.isArray(q.ch)&&q.ch[q.a]&&String(q.ch[q.a][0]||'').trim()&&!/[<{]/.test(q.q||'')),qs=own?ok.filter(q=>!/n'est pas|is not|isn't|lettre muette|silent letter/i.test(q.q)):ok;if(!qs.length)return '';
- const q=qs[(L*7+3)%qs.length],a=tx(String(q.ch[q.a][0]).trim()),t=tx(String(q.q).trim());
+ const ok=sQs(cat,lang).filter(q=>q.lvl===L&&Array.isArray(q.ch)&&q.ch[q.a]&&/\p{L}|\d/u.test(String(q.ch[q.a][0]||''))&&!/[<{]/.test(q.q||'')),qs=own?ok.filter(q=>!/n'est pas|is not|isn't|lettre muette|silent letter/i.test(q.q)):ok;if(!qs.length)return '';
+ const fact=q=>{const a=tx(String(q.ch[q.a][0]).trim()),t=tx(String(q.q).trim());
  if(own){const gap=/…|\.\.\./;if(gap.test(t)){const body=t.replace(/^[^:…]*:\s*/,'').replace(/^«\s*|\s*»\.?$/g,'');return up(end(body.replace(gap,a).trim()))}
   if(!/\?/.test(t)||/bien écrite?|correct|well written|spelled/i.test(t))return up(end(a))}
  if(/(…|\.\.\.)$/.test(t))return end(t.replace(/\s*(…|\.\.\.)$/,'')+' '+a);
- return t+' '+end(up(a))}catch(e){}return ''}
+ return t+' '+end(up(a))};
+ // the first one that already has its clip: a question added or taken away never leaves a monster silent (CON-158)
+ const l=qs.map((_,i)=>fact(qs[(L*7+3+i)%qs.length])),d=VOX_DIR[learnedVoice(cat,lang)];return l.find(t=>VOX&&VOX[d]&&VOX[d].has(voxKey(sayable(t))))||l[0]}catch(e){}return ''}
 // what the narrator says: the titles or the fact, with no introduction. Never the device's voice: a text without a clip stays
 // written (Mandarin, the classes after the CP). Lecture is silent: a list of letters (« fl, fr, bl ») is not said well.
 // Orthographe has its titles in its own language.

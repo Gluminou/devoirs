@@ -407,7 +407,7 @@ Pren[ds] u·ne feuill[e] de pa·pier. D'a·bor[d], pli[e] la feuill[e] en deux. 
 ## Pi·rou·e·tt[e] a di·spa·ru
 Ce ma·tin, Zo·é ne trou·v[e] plu[s] son cha[t] Pi·rou·e·tt[e]. El·l[e] cher·ch[e] sous le li[t], dans le pla·car[d] et de·rriè·r[e] le ca·na·pé. Pa[s] de Pi·rou·e·tt[e] ! Zo·é est trè[s] tri·st[e]. El·l[e] de·man·d[e] à son voi·sin Paul. Il n'a pa[s] vu le cha[t]. Sou·dain, Zo·é en·ten[d] un pe·ti[t] mi·a·ou. Le brui[t] vien[t] du pa·nier à lin·g[e]. El·l[e] sou·lè·v[e] les drap[s] : Pi·rou·e·tt[e] dor[t] au chau[d] a·vec troi[s] pe·ti[ts] cha·ton[s] ! Zo·é com·pren[d] pour·quoi son cha[t] se ca·chai[t].
 ? Qui est Pirouette ? | le cha[t] de Zo·é | la sœur de Zo·é | le voi·sin | u·ne pou·pé[e]
-? Pourquoi Pirouette se cachait-elle ? | el·l[e] a·vai[t] des cha·ton[s] | el·l[e] a·vai[t] peur | el·l[e] a·vai[t] froi[d] | el·l[e] jou·ai[t]
+? Pourquoi le chat se cachait-il ? | il a·vai[t] des cha·ton[s] | il a·vai[t] peur | il a·vai[t] froi[d] | il jou·ai[t]
 ?? Quelle phrase dit d'où vient le bruit ? | 8
 ? Dans « Il n'a pas vu le chat », « il », c'est qui ? | Paul | Zo·é | Pi·rou·e·tt[e] | un cha·ton | #5
 ## Du tê·tar[d] à la gre·nouill[e]
@@ -486,9 +486,9 @@ L'ours a u·ne tass[e] de soup[e]. Il a·dor[e] la soup[e]. U·ne sou·ri[s] a v
 ? Qu'est-ce que l'ours a ? | tass[e] | bol | os | a·na·nas
 ? Où va la souris ? | soup[e] | bus | sty·lo | a·na·nas
 ? Qu'est-ce que l'ours dit ? | Sors de là | Va dor·mir | Lis un li·vr[e] | Va dans le bus
-## Le bus
-Le bus est là. Pa·pa est le pi·lo·t[e] du bus. Dans le bus, il y a Lo·la, A·mi·n[e] et Ju·li[e]. Ju·li[e] a un sty·lo. A·mi·n[e] a sa pomm[e]. Le bus rou·l[e] vi·t[e].
-? Qui est le pilote du bus ? | pa·pa | Lo·la | Ju·li[e] | A·mi·n[e]
+## Le na·vi·r[e]
+Le na·vi·r[e] est là. Pa·pa est le pi·lo·t[e] du na·vi·r[e]. Dans le na·vi·r[e], il y a Lo·la, A·mi·n[e] et Ju·li[e]. Ju·li[e] a un sty·lo. A·mi·n[e] a sa pomm[e]. Le na·vi·r[e] va vi·t[e].
+? Qui est le pilote du navire ? | pa·pa | Lo·la | Ju·li[e] | A·mi·n[e]
 ? Qu'est-ce que Julie a ? | sty·lo | pomm[e] | loup[e] | pil[e]
 ? Qu'est-ce qu'Amine a ? | pomm[e] | sty·lo | ba·nan[e] | tart[e]
 ## Le ca·nar[d] et le cro·co·dil[e]
@@ -1385,7 +1385,7 @@ const SILENT={t:['d','s','x'],d:['t','s'],s:['t','x'],x:['s','t'],p:['t','s'],z:
 // « Laquelle est bien écrite ? » : plausible misspellings of the words of the sentences, one table for the whole CP. Each one
 // is wrong in every sentence of the list (a real word is there only when it cannot fit). Names of people have none.
 const DP_MISS=Object.fromEntries(("est:et es|la:là|là:la lat|a:à as|sur:surt sure|dans:dan dent|un:in ein|une:unne hune|lit:li litt|il:ils|avec:avek avaic|sous:sou sout|vélo:vélau vélot|"
- +"elle:ele elles|de:deux|chat:cha chats|y:i|rue:ru rues|l'arbre:larbre l'arbe|les:lé lait|joue:jou jout|mur:murt mure|loup:lou lout|va:vat vas|son:sont|"
+ +"elle:ele elles|de:dé deu|chat:cha chats|y:i|rue:ru rues|l'arbre:larbre l'arbe|les:lé lait|joue:jou jout|mur:murt mure|loup:lou lout|va:vat vas|son:sont|"
  +"amie:amit ammie|ami:amie amit|à:a|fée:fé fait|vu:vut vue|chez:ché cher|pas:pat|tapis:tapi tapit|rat:ra ratt|pont:pon pond|lac:lak laq|"
  +"gâteau:gâto gâtau|fleur:flor fleure|l'eau:l'au leau|l'allée:l'allé lallée|c'est:s'est cé|roux:rou rout|souris:souri sourit|en:an ent|"
  +"cheminée:cheminé chemminé|roule:roul roulent|répare:répar réparre|mots:mos mo|tortue:tortu tortut|tomate:tomat tomatte|robot:robo robeau|"
@@ -1396,7 +1396,7 @@ const DP_MISS=Object.fromEntries(("est:et es|la:là|là:la lat|a:à as|sur:surt 
  +"mousse:mouse mouce|allumé:allumer alumé|journal:journale jourrnal|vis:viss visse|partie:parti partit|n'a:na n'as|ajouté:ajouter ajoutet|"
  +"vite:vitte vitt|taché:tacher tachet|pull:pul pulle|préféré:préférer préfèré|apporté:aporté apporter|venu:venut venue|l'amie:lamie l'amit|"
  +"tomates:tomate tomattes|poussent:pousse pouse|pot:peau pau|n'est:nez n'et|pyjama:pijama pyjamat|séché:sécher sèché|fil:file fill|lama:lamat lamma|"
- +"fourmi:fourmie fourmit|roue:rou rout|lave:lav lavve|sourit:souri sourie|l'ours:lours l'ourse|lune:lunne lun|luit:lui luie|nounours:nounour nounourse|"
+ +"fourmi:fourmie fourmit|roue:rou rout|lave:lav lavve|sourit:souri sourie|l'ours:lours l'our|lune:lunne lun|luit:lui luie|nounours:nounour nounourse|"
  +"l'âne:lâne l'ane|pomme:pome ponme|soupe:soup souppe|nappe:nape napp|tarte:tart tartte|pirate:pirat piratte|moto:motot moteau|balle:bale bal|"
  +"bus:buss busse|jolie:joli jolit|robe:rob robbe|mouton:mouthon moutton|ballon:balon ballont|bonbon:bombon bonbont|canard:canar canare|"
  +"cochon:cauchon cochont|camion:kamion camiont|koala:coala koalat|chaussure:chossure chaussur|lézard:lézar lésard|cadeau:cado cadau|"

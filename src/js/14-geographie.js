@@ -259,15 +259,17 @@ const gspec=(k,id,upTo)=>({k,f:pick(formsOf(k)),id,s:Math.floor(Math.random()*1e
 // CON-86 (Glums 23/12): flags, countries and capitals are not in the CP programme: no longer asked in the fights of the CP
 // levels, not even to revise a mistake; they stay in the exercises and the mini-game, and come back in the fights from the CE1.
 const bonusInTest=L=>L>CLASS_RANGES.geo[0][2];
-// The geography Test at level L mixes every theme opened so far (level 0 has only the continents):
+// The geography Test at level L mixes every theme opened so far (CON-156: the school and its neighbourhood first, then the world):
 // about a third of the questions on what the current level brings, the rest shared out evenly between the themes.
 function buildGeoTest(L,mon=L){const lv=geoLevels();if(!lv.length)return[];const cur=Math.min(L,lv.length-1),mix=testMix(),open=lv.slice(0,cur+1),bon=bonusInTest(L)?geoAll().filter(l=>l.bonus&&l.at<=L):[];
  const kinds=[...new Set(open.map(l=>l.kind))],bkinds=[...new Set(bon.map(l=>l.kind))],pool=k=>[...new Set(open.concat(bon).filter(l=>l.kind===k).flatMap(l=>l.items))];
+ // the places a level really brings: six continents after four = two new ones
+ const newOf=i=>{const l=lv[i],b=lv.slice(0,i).filter(x=>x.kind===l.kind).flatMap(x=>x.items),n=l.items.filter(x=>!b.includes(x));return n.length?Object.assign({},l,{items:n}):l};
  const known=new Set(open.concat(bon).flatMap(l=>l.items.map(i=>l.kind+':'+i)));
  const sp=missDue(GMISS,x=>known.has(x.spec.k+':'+x.spec.id),mix.miss).map(x=>Object.assign({},x.spec,{r:x.id}));
- const nw=newLv('geo',mon).filter(l=>l>0&&l<lv.length&&l<=cur).map(l=>lv[l]),nFresh=nw.length?mix.fresh:0;let last='';
+ const nw=newLv('geo',mon).filter(l=>l>0&&l<lv.length&&l<=cur).map(newOf),nFresh=nw.length?mix.fresh:0,first=newLv('geo',mon).find(l=>l>0&&l<lv.length&&l<=cur);let last='';
  // the others come from what she has beaten: the places of the monsters before this one (JEU-141)
- const old=nw.length?open.filter(l=>lv.indexOf(l)<lv.indexOf(nw[0])):open,okinds=[...new Set(old.map(l=>l.kind))],opool=k=>[...new Set(old.filter(l=>l.kind===k).flatMap(l=>l.items))];
+ const old=nw.length?lv.slice(0,first):open,okinds=[...new Set(old.map(l=>l.kind))],opool=k=>[...new Set(old.filter(l=>l.kind===k).flatMap(l=>l.items))];
  const one=(k,items)=>{let id,g=0;do{id=pick(items)}while(id===last&&items.length>1&&g++<10);last=id;return gspec(k,id,cur)};
  for(let j=0;j<nFresh;j++){const f=nw[j%nw.length];sp.push(one(f.kind,f.items))}
  if(bossClass('geo',undefined,mon)){const all=[];open.forEach((l,at)=>l.items.forEach(id=>{if(!all.some(x=>x.k===l.kind&&x.id===id))all.push({k:l.kind,id,at})}));

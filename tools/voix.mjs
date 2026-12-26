@@ -60,7 +60,7 @@ await page.goto(pathToFileURL(join(root, 'index.html')).href);
 await page.waitForTimeout(1500);
 if (errors.length) { console.error('page errors:\n' + errors.join('\n')); }
 
-for (const x of await page.evaluate(({ NMAX, first }) => {
+for (const x of await page.evaluate(({ NMAX, first, idx }) => {
   const out = [], V = UI_VOICE; // the voice of the app's own sentences in this language
   // SON-17: hanSay first, as speak() does (a Chinese dictation monster named in French or English), else the key differs
   const add = (lang, text, src) => { const t = sayable(hanSay(String(text == null ? '' : text), lang.replace(/^g:/, ''))); if (t) out.push([lang, t, src == null ? t : String(src), voxKey(t)]); };
@@ -118,6 +118,8 @@ for (const x of await page.evaluate(({ NMAX, first }) => {
   // the mat « Avec des objets » (CON-83)
   if (typeof objSayAll === 'function') objSayAll().forEach(t => add(V, t)); else if (typeof objSay === 'function') objSay().forEach(t => add(V, t));
   // what each monster of the CP taught, said when it is touched in « Mon bestiaire » (SON-32)
+  // with the list of the clips: a monster recalls a sentence that already has its own (CON-158)
+  if (idx && typeof voxList === 'function') voxList(idx);
   if (typeof learnedSayAll === 'function') learnedSayAll().forEach(([l, t]) => add(l, t,
     // two takes each came out wrong (« Pour aligner », babble after the last word): said a little differently
     { 'Points alignés.': 'Les points alignés.', 'Quel est le déterminant ? « Mon chien aboie. » Mon.': "Quel est le déterminant dans : mon chien aboie ? C'est le mot mon." }[t]));
@@ -127,7 +129,7 @@ for (const x of await page.evaluate(({ NMAX, first }) => {
   // the numbers of a rule are given in words: a digit can be read in another language
   gribSayAll().forEach(t => add('g:' + V, t, /\d/.test(t) && !/Year|CE|CP/.test(t) ? t.replace(/\d+/g, d => NumWords.say(+d, V)) : null)); tutoNarrSays().forEach(t => add(V, t));
   return out;
-}, { NMAX, first: ui === UI[0] })) list.push(x); // one by one: a spread of a very long list overflows the stack
+}, { NMAX, first: ui === UI[0], idx: existsSync(join(root, 'voix/index.json')) ? JSON.parse(readFileSync(join(root, 'voix/index.json'), 'utf8')) : null })) list.push(x); // one by one: a spread of a very long list overflows the stack
 Object.assign(PRON, await page.evaluate(() => (window.LECT && LECT.zhPron ? LECT.zhPron() : {})));
 await page.close();
 }
