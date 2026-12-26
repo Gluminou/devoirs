@@ -1495,8 +1495,6 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .dt .go{display:inline-flex;align-items:center;gap:7px;background:#FFD23F;color:#2B1E3F;border-radius:99px;padding:8px 16px;font-size:18px;box-shadow:0 3px 0 rgba(43,30,63,.55)}.dt.ok .go{background:#BFE8D2}
 .dt .go svg,.dt .go img{width:22px;height:22px}
 .dcard{width:min(760px,100%)}.mfull{display:block;width:100%;height:auto;overflow:visible}
-.dnext{display:flex;align-items:center;justify-content:center;gap:12px;font:700 21px/1.25 var(--display);color:var(--ink);text-align:center}
-.dnext button{border:0;background:none;padding:0;min-width:48px;min-height:48px;cursor:pointer}.dnext button[hidden]{display:none}.dnext img{width:46px;height:46px;display:block;margin:auto}
 .dtrio{display:flex;justify-content:center;align-items:center;gap:12px;margin:12px auto 18px;padding:8px 18px;background:#FFF6E3;border:3px solid #2B1E3F;border-radius:99px;width:max-content;max-width:100%;color:#2B1E3F;font:700 19px/1.1 var(--display)}
 .dtrio svg{width:46px;height:46px;flex:none}.dtrio .new{animation:dpop .6s cubic-bezier(.3,1.8,.5,1) .5s both}@keyframes dpop{from{transform:scale(0) rotate(-60deg)}}
 .party .btn .bi{display:inline-grid;place-items:center;width:44px;height:44px;margin:-8px 2px -8px -6px;font-size:36px;line-height:1}.party .btn .bi>*{width:44px;height:44px}
@@ -1517,7 +1515,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 @keyframes mslam{from{transform:scale(2.6) rotate(-25deg);opacity:0}}
 .mshow .mmedal{width:64px;height:64px}.mshow .mmedal img{width:100%;height:100%;object-fit:contain}
 @media (max-width:600px){.dtr{gap:8px}.dt{font-size:14.5px;padding:12px 4px;border-radius:20px}.dt .ic{height:74px;font-size:60px}.dt .ic>*{width:74px;height:74px}.dt .fl{top:6px;right:7px;font-size:18px}.dt .go{font-size:15px;padding:7px 11px;gap:5px}.dt .go svg,.dt .go img{width:18px;height:18px}
- .dnext{font-size:18px}.hgreet .hello{flex:1 1 150px;min-width:0}.mchip{font-size:15px;padding:4px 11px 4px 8px;gap:5px}.mchip svg{width:22px;height:22px}.dtrio{font-size:17px;padding:8px 14px;gap:8px}.dtrio svg{width:38px;height:38px}}
+ .hgreet .hello{flex:1 1 150px;min-width:0}.mchip{font-size:15px;padding:4px 11px 4px 8px;gap:5px}.mchip svg{width:22px;height:22px}.dtrio{font-size:17px;padding:8px 14px;gap:8px}.dtrio svg{width:38px;height:38px}}
 .pform.pfete button{white-space:nowrap;padding:0 4px}.pform.pfete button[aria-pressed="true"]{border-color:#E0B43A}
 .medvit{display:flex;flex-direction:column;align-items:center;gap:10px;margin:14px 0 10px;padding:16px;background:var(--paper);border:2px solid var(--line);border-radius:22px}
 .medvit .dcard{width:min(560px,100%)}
@@ -8778,17 +8776,15 @@ function misChipWire(){const b=$('mchip');if(b)b.onclick=()=>{sfx('pop');go('#de
 function defisTip(){if(!$('mchip')||battle||$('ftip')||document.querySelector('.reveal,#fsend,#eggpick'))return false;
  const seen=store.get('devoirs.guide',null)||[];if(seen.includes('mesdefis'))return false;store.set('devoirs.guide',[...seen,'mesdefis','defis']);guideTip(misSay(),'#mchip','point');return true}
 // what Gribouille says here; a sentence not recorded yet stays silent (never the device's voice), Mandarin has no clips at all
-function misHas(t){return Promise.resolve(VOX_WAIT).then(()=>UIL==='zh'||gvoxHas(t,UI_VOICE))}
-function misTell(t){return misHas(t).then(ok=>ok?gSpeak(t):false)}
+function misTell(t){return Promise.resolve(VOX_WAIT).then(()=>UIL==='zh'||gvoxHas(t,UI_VOICE)?gSpeak(t):false)}
 function misNextSay(){return tt('Défi terminé ! On fait le suivant ?')}
 function misAllSay(){return tt('Tous tes défis sont terminés ! Viens chercher ton tampon !')}
 function misTapSay(){return tt("Touche l'écran pour tamponner !")}
 function misRowSay(){return tt('Chaque rangée de tampons te donne un cadeau !')}
 function misFeteSay(){return tt('Cinq tampons ! Ton familier a gagné sa tenue de fête !')}
 function misMedalSay(){return tt('Dix tampons ! Tu as gagné une médaille !')}
-function misLeftSay(l){return [tt('Encore un tampon pour ton cadeau !'),tt('Encore deux tampons pour ton cadeau !'),tt('Encore trois tampons pour ton cadeau !'),tt('Encore quatre tampons pour ton cadeau !'),tt('Encore cinq tampons pour ton cadeau !')][l-1]||misRowSay()}
 function misPlusSay(l){return [tt('Un tampon de plus ! Encore un, et tu as ton cadeau !'),tt('Un tampon de plus ! Encore deux, et tu as ton cadeau !'),tt('Un tampon de plus ! Encore trois, et tu as ton cadeau !'),tt('Un tampon de plus ! Encore quatre, et tu as ton cadeau !')][l-1]||misRowSay()}
-function misSays(){return [misNextSay(),misAllSay(),misTapSay(),misRowSay(),misFeteSay(),misMedalSay(),...[1,2,3,4,5].map(misLeftSay),...[1,2,3,4].map(misPlusSay)]}
+function misSays(){return [misNextSay(),misAllSay(),misTapSay(),misRowSay(),misFeteSay(),misMedalSay(),...[1,2,3,4].map(misPlusSay)]}
 // 5. the familiar of the first row: the one that just won its outfit once the row is full, else the next one to win it
 // (null: no familiar yet, or all of them dressed; the medal alone is then the present of the card)
 function misPet(n){const k=n%misCard(),done=n>0&&(!k||k>=misRow());
@@ -8808,14 +8804,12 @@ function misCardFull(n,o={}){const N=misCard(),t=o.of||n,nx=!!o.next&&t%N===0,k=
  const M=misMedals(),md=`<image href="${misImg(M[card%M.length])}" x="976" y="${p?290:184}" width="120" height="120"/>`;
  return `<svg class="mfull" viewBox="0 0 1122 462" aria-hidden="true"><g class="mcd">${base}${p?gift(150,misRow(),`<svg x="961" y="66" width="150" height="150" viewBox="-30 -56 60 60" overflow="visible">${petFeteImg(p.cat,p.i,p.stage)}</svg>`):''}${gift(p?350:244,N,md)}${o.in||''}</g>${o.top||''}</svg>`}
 // 2. the page « Mes défis du jour »
-function defisScreen(){const m=missionToday();if(!m)return go('#');header(tt('Mes défis du jour'),'#');const n=misCount(),{l}=misLeft(n);
+function defisScreen(){const m=missionToday();if(!m)return go('#');header(tt('Mes défis du jour'),'#');const n=misCount();
  view().innerHTML=`<div class="dfp"><div class="dtr n${m.list.length}">${m.list.map((x,i)=>{const ok=m.done.includes(i),S=SECTIONS[x.c],fl=x.l&&LANGS[x.l]?`<span class="fl">${LANGS[x.l].flag}</span>`:'';
    return `<button class="dt${ok?' ok':''}" data-df="${i}" style="background:var(${S[3]})"><span class="ic">${S[0]}</span><b>${S[1]}</b>${fl}<span class="go">${ok?`<img src="art/bord/lw/2714.webp" alt="">${tt('Terminé')}`:misStar(false)+tt('Jouer')}</span></button>`}).join('')}</div>
-  <div class="dcard">${misCardFull(n,{next:m.done.length<m.list.length})}</div>
-  <div class="dnext"><button id="dsay" hidden aria-label="${tt('Écouter')}"><img src="art/bord/ui/e-1f50a.webp" alt=""></button><span>${misLeftText(n)}</span></div></div>`;
- view().querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>defiOpen(+b.dataset.df));const say=$('dsay');say.onclick=()=>misTell(misLeftSay(l));misHas(misLeftSay(l)).then(ok=>{say.hidden=!ok}); // no loudspeaker that says nothing
-
- const seen=store.get('devoirs.guide',null)||[];if(!seen.includes('rangees')){store.set('devoirs.guide',[...seen,'rangees']);setTimeout(()=>{if($('dsay'))misTell(misRowSay())},G_IN)}}
+  <div class="dcard">${misCardFull(n,{next:m.done.length<m.list.length})}</div></div>`; // JEU-135: no sentence under the card (Glums 26/12, « ceci n'est pas nécessaire »), the presents drawn beside it say it
+ view().querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>defiOpen(+b.dataset.df));
+ const seen=store.get('devoirs.guide',null)||[];if(!seen.includes('rangees')){store.set('devoirs.guide',[...seen,'rangees']);setTimeout(()=>{if(view().querySelector('.dfp'))misTell(misRowSay())},G_IN)}}
 // starts challenge i: straight into the advised exercise (exercisePage, defiPick)
 function defiOpen(i){const m=missionToday(),x=m&&m.list[i];if(!x)return go('#');hush();window._defiPick=Date.now();track('defi_bouton',{c:x.c,l:x.l||''});go('#'+x.c+'/exercice'+(x.l?'/'+x.l:''))}
 // 3. the end screen of the exercise that has just finished a challenge: null when it finished none
