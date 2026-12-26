@@ -2179,15 +2179,20 @@ if(UIL==='zh')new MutationObserver(ms=>{for(const m of ms){if(m.type==='characte
    13 months, only counts returns. The parents' switch on that page stops all writing. The test profile of « Rejouer le
    premier lancement » is written too, marked x:1, so the first launch can be checked (tools/check-track.mjs). */
 const TRACK={
- session_debut:['v','app','j'],      // app opened (or back after 30 min): version, tablette|telephone|ordinateur, days since install
+ session_debut:['v','app','j','cv','en'], // app opened (or back after 30 min, or another child plays): version, tablette|telephone|ordinateur,
+                                     // days since install, cv content version (TEC-56: 8 characters drawn from content.json), en the child
+                                     // (4 characters drawn from the family's child and the install id, '' with one child: siblings apart)
  arriere_plan:[],                    // app hidden (end of a session, unless it comes back within 30 min)
  ecran:['p','d'],                    // a screen: first part of the address (accueil, maths, garderobe, suivi...), then the next one
  ftue_etape:['etape'],               // first launch: debut, reprise_enfant, parent_ok, enfant, perso, fini
  essai_debut:['c','l','n'],essai_fin:['c','l','n','ok','q'],essai_quitte:['c','l','n'],  // trial (placement) fight
- test_debut:['c','l','n'],test_reprise:['c','l','n','p'],test_quitte:['c','l','n'],
- test_fin:['c','l','n','r','ok','q','p','z'],   // r gagne|fui, z 1 when the monster falls asleep
+ test_debut:['c','l','n','run'],test_reprise:['c','l','n','p','run'],test_quitte:['c','l','n','run'],
+ test_fin:['c','l','n','r','ok','q','p','z','run'],   // r gagne|fui, z 1 when the monster falls asleep; run = the fight's id (TEC-56), across days
+ test_perime:['c','l','n','why','run'], // TEC-57: a saved fight thrown away, its result already written (why fini) or its monster asleep (sieste)
  reveil:['c','l','n'],               // backlog JEU-14: a sleeping monster woken by her exercises
  exercice_fin:['c','l','ok','q','sec'],
+ exercice_reveil:['c','l','ok','q','r'], // TEC-56: an exercise done to wake a sleeping monster, r 1 when it counted (7 out of 10)
+ correction:['c','sec','re'],        // TEC-56: she left a correction after sec seconds, having heard it again re times
  premiere_fin:['r'],                 // PAR-35: end of the first adventure, r encore|bientot
  tuto:['e','r'],                     // PAR-25: tutorial fight, e debut|tap|pad|ear|end|fini, r 1|0
  depart_baisse:['c','l','n'],        // CON-147: lost with nothing won since the trial fight, she starts lower (n = new level)
@@ -2198,7 +2203,7 @@ const TRACK={
  defi_fini:['c','l','n'], defi_bouton:['c','l'], coffre_mission:['n'], fete_familier:['c','i'], fete_familier_tenue:['c','i','on'],
  classe_choisie:['g'],               // CON-74: a parent changed the child's class in the Espace parents
  oeuf_choisi:['c'],                  // PAR-27: the egg of the first familiar
- reponse:['c','k','r','sec','m'],    // one answer: question key (no text), r 1|0, seconds, m test|ex
+ reponse:['c','k','r','sec','m','run','cor'], // one answer: question key (no text), r 1|0, seconds, m test|ex, run (fight id), cor 1 = she fixes her own mistake (not scored)
  deblocage_vu:['c','v','type'],      // unlock reveal: victory number, kind
  theme_choisi:['c','i'],familier_choisi:['c','i'],familier_forme:['c','i','f'],familier_touche:['c','i'],bestiaire_appris:['c','l','n'],mini_ferme:['g','v'],habit_mis:['i'],
  effet_choisi:['c','i'],            // JEU-53: a battle effect chosen (none = {})
@@ -2214,14 +2219,20 @@ let trkReady=false,trkHash=null;const trkQ=[];
 function trkDevice(){const w=Math.min(screen.width,screen.height),touch=navigator.maxTouchPoints>0;return !touch?'ordinateur':w>=600?'tablette':'telephone'}
 function trkClean(e,p){const o={};(TRACK[e]||[]).filter(f=>!['t','s','e','x'].includes(f)).forEach(f=>{const v=p&&p[f];if(v==null||v==='')return;
  o[f]=typeof v==='number'?Math.round(v*10)/10:typeof v==='boolean'?(v?1:0):String(v).slice(0,f==='m'?80:40)});return o}
+// TEC-56: a short fingerprint (FNV-1a), never reversible: the content's version, and the child without her family id
+const trkFnv=x=>{let h=0x811c9dc5;for(let i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(16).padStart(8,'0')};
+let trkCv=null;const trkContent=()=>trkCv!=null?trkCv:(trkCv=(()=>{try{const c=localStorage.getItem('devoirs-content');return c?trkFnv(c):''}catch(e){return ''}})());
+const trkKid=id=>PID?trkFnv(PID+'|'+id).slice(0,4):'';
 function trkWrite(e,p,t){if(!trackOn())return;const now=t||Date.now();
  let id=trkGet(TRK_ID,null);if(!id||!id.id||now-id.at>TRK_RENEW){id={id:trkRnd(8),at:now};trkSet(TRK_ID,id)}
  let s=trkGet(TRK_SES,null);const l=trkGet(TRK_K,[]);const push=(ev,pp,tt)=>l.push(Object.assign({t:Math.round(tt/1000),s:s.id,e:ev},trkClean(ev,pp),SBX?{x:1}:{}));
- if(!s||!s.id||now-s.last>TRK_GAP){s={id:trkRnd(4),last:now};let v='';try{v=APP_RELEASE}catch(x){}
-  push('session_debut',{v,app:trkDevice(),j:Math.floor((now-id.at)/864e5)},now)}
+ const en=trkKid(id.id);
+ if(!s||!s.id||now-s.last>TRK_GAP||(s.en||'')!==en){s={id:trkRnd(4),last:now,en};let v='';try{v=APP_RELEASE}catch(x){}
+  push('session_debut',{v,app:trkDevice(),j:Math.floor((now-id.at)/864e5),cv:trkContent(),en},now)}
  if(e!=='session_debut')push(e,p,now);s.last=now;trkSet(TRK_SES,s);trkSet(TRK_K,l.slice(-TRK_MAX))}
 // Write one event of TRACK (unknown names and fields are dropped). Before the page has finished loading, events wait.
-function track(e,p){try{if(!TRACK[e])return;if(!trkReady){trkQ.push([e,p,Date.now()]);return}trkWrite(e,p)}catch(x){}}
+function track(e,p){try{if(!TRACK[e])return;if(e==='reponse'&&p&&p.m==='test'&&!p.run&&typeof battle!=='undefined'&&battle&&battle.run&&!battle.trial)p=Object.assign({},p,{run:runId(battle.run)}); // TEC-56
+ if(!trkReady){trkQ.push([e,p,Date.now()]);return}trkWrite(e,p)}catch(x){}}
 function trackBoot(){if(trkReady)return;trkReady=true;trkQ.splice(0).forEach(([e,p,t])=>{try{trkWrite(e,p,t)}catch(x){}})}
 let trkErrs=0;// at most 20 JavaScript errors per page load, so a broken loop cannot fill the journal
 window.addEventListener('error',ev=>++trkErrs<=20&&track('erreur_js',{m:ev.message,f:String(ev.filename||'').split('/').pop().split('?')[0],ln:ev.lineno}));
@@ -2582,7 +2593,7 @@ const subjectsAvail=()=>{const b=shownBase();return SUBJECTS.filter(k=>b.include
 const shown0=()=>{const base=shownBase(),p0=store.get('devoirs.subjects',null),p=Array.isArray(p0)?p0.map(k=>k==='dictee'?'orthographe':k):p0;
  if(!Array.isArray(p))return base;const l=base.filter(k=>!SUBJECTS.includes(k)||p.includes(k));return l.some(k=>SUBJECTS.includes(k))?l:base};
 const isShown=k=>shown().includes(k);
-function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;if(battle&&!battle.dead)track(battle.trial?'essai_quitte':'test_quitte',{c:battle.cat,l:battle.lang,n:battle.L});battle=null;arenaStop();
+function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;if(battle&&!battle.dead)track(battle.trial?'essai_quitte':'test_quitte',{c:battle.cat,l:battle.lang,n:battle.L,run:battle.trial?'':runId(battle.run)});battle=null;arenaStop();
  const [a,b,c]=location.hash.replace(/^#/,'').split('/').map(decodeURIComponent);
  if(location.hash!==trkHash){trkHash=location.hash;track('ecran',{p:a||'accueil',d:b})}
  window.scrollTo(0,0);
@@ -2656,9 +2667,11 @@ const lcsKeep=(a,b)=>{const A=[...a],B=[...b],n=A.length,m=B.length,T=Array.from
 // Suivant its sentence; maths shows its corrections without reading them, so it has no such button). The first reading
 // still has to end before the button shows; after that Suivant stays awake, even while the correction is read again.
 function fixRow(nx){const r=document.createElement('div');r.className='fixrow';nx.before(r);
- if(nx._say){const b=document.createElement('button');b.className='btn big';b.id='nxre';b.hidden=nx.disabled;b.textContent='🔊 '+tt('Réécouter');b.onclick=()=>nx._say();r.appendChild(b)}
+ if(nx._say){const b=document.createElement('button');b.className='btn big';b.id='nxre';b.hidden=nx.disabled;b.textContent='🔊 '+tt('Réécouter');b.onclick=()=>{nx._re=(nx._re||0)+1;nx._say()};r.appendChild(b)}
  r.appendChild(nx);return r}
 function fixCard(cat){const fb=$('fb'),c=fb&&fb.querySelector('.corr'),nx=$('nx'),v=view();
+// TEC-56: how long she stays on a correction, and how often she hears it again, written when she leaves it
+ if(nx&&!nx._trk){nx._trk=1;const at=Date.now();nx.addEventListener('click',()=>{if(nx.disabled||nx._trk>1)return;nx._trk=2;track('correction',{c:cat,sec:Math.min(600,Math.round((Date.now()-at)/1000)),re:nx._re||0})})}
  const scroll=el=>{const g=document.createElement('div');g.style.cssText='position:absolute;height:var(--ground-h)';document.body.appendChild(g);const gh=g.offsetHeight;g.remove();
   const w=document.querySelector('.wrap');if(w)w.style.paddingBottom=(gh+40)+'px';const lim=innerHeight-gh-12,r=el.getBoundingClientRect();if(r.bottom>lim)scrollBy(0,r.bottom-lim);else if(r.top<0)el.scrollIntoView({block:'nearest'})};
  if(!c||!nx){if(fb)fb.scrollIntoView({block:'nearest',behavior:'smooth'});return}
@@ -4245,6 +4258,7 @@ function cdList(cat,c){return `<div class="list cdlist">${c.ex.map(e=>{const [ic
   const ok=e.ok||cdGone(cat,e);return `<button class="item ex${ok?' cdok':''}" data-go="${cdRoute(cat,e.id)}"><span class="ic">${ok?'✅':ic}</span><span class="tx"><b>${esc(t)}</b><small>${ok?tt('Réussi !'):tt('À faire : 7 bonnes réponses sur 10')}</small></span></button>`}).join('')}</div>`}
 // after an exercise: one more done for the sleeping monster, or not yet
 function cdAfter(cat,id,ok,n){if(!cdPending(cat,id))return '';const sub=cdSub(cat,id),c=cdOf(cat,sub);
+ track('exercice_reveil',{c:cat,l:sub,ok,q:n,r:ok/n>=CD_MIN}); // TEC-56: an exercise done to wake a sleeping monster
  if(ok/n<CD_MIN)return `<p class="lvlmove down">😴 ${tt('Le monstre dort encore : il faut au moins 7 bonnes réponses sur 10. Tu y es presque !')}</p>`;
  window._cdOk=true; // SON-21: endCard plays the success sound, even below 80 %
  c.ex.forEach(e=>{if(e.id===id)e.ok=true});store.set(cdKey(cat,sub),c);const left=c.ex.filter(e=>!e.ok).length;
@@ -4707,7 +4721,20 @@ function arenaStop(){const h=$('arenahost');if(h)h.innerHTML='';document.body.cl
    The value is a JSON string, so a sync merge never mixes two runs. p = how many times she came back to it. */
 const runKey=(cat,lang)=>'devoirs.run.'+cat+(lang?'.'+lang:'');
 function runGet(cat,lang){let r=null;try{const v=store.get(runKey(cat,lang),null);r=typeof v==='string'?JSON.parse(v):v}catch(e){}
- return r&&r.L===level(cat,lang)&&Array.isArray(r.qs)&&r.qs.length&&r.i>=0?r:null}
+ if(!(r&&r.L===level(cat,lang)&&Array.isArray(r.qs)&&r.qs.length&&r.i>=0))return null;
+ const why=runStale(r,cat,lang);if(why){runClear(cat,lang);track('test_perime',{c:cat,l:lang||'',n:r.L,why,run:runId(r)});return null}return r}
+/* TEC-57 (26/12, after Capitaine Compas: a fight lost, the monster asleep, then the same fight came back to « resume »
+   with no way to win it). The cause was a stale copy from the sync (TEC-46, fixed in 4.155); this is the second lock:
+   a saved fight is never resumed when its result is already written (a finished Test of that subject, language and
+   monster, ended after this fight began), or when that monster is asleep (no Test starts during a nap, so the saved
+   fight is from before it). It is then thrown away, and the Test page shows what is true now. */
+function runStale(r,cat,lang){const t0=+r.t||0;
+ if(store.get(TKEY,[]).some(x=>x&&x.lvl===r.L&&isAct(x,cat,lang)&&parseInt(String(x.id||'').slice(1),36)>=t0))return 'fini';
+ return cdOf(cat,lang)?'sieste':''}
+// TEC-56: one id per fight (its start time), so its start, its answers, its resumes and its end can be linked in the journal
+const runId=r=>r&&+r.t?(+r.t).toString(36):'';
+let runNext=0; // the time of the last « Combattre ! »: the fight that opens right after takes it as its id
+function testGo(cat,lang,L){runNext=Date.now();track('test_debut',{c:cat,l:lang,n:L,run:runNext.toString(36)})}
 function runSave(r){if(r)store.set((r.trial?trunKey:runKey)(r.cat,r.lang),JSON.stringify(r))}
 /* JEU-110 (Glums 26/12): the starting fight of a subject (trial, 21-premier-lancement.js) is saved the same way, under
    its own key devoirs.trun.<cat>[.<lang>]: its questions, the answers given (trial.log, for the placement) and where
@@ -4724,7 +4751,7 @@ function runOpen(run,cat,lang,qs){if(!battle||battle.trial&&battle.trial.redo)re
   const r={v:1,trial:1,cat,lang:lang||'',levels:battle.trial.levels,d:today(),t:Date.now(),qs,i:0,res:'',ok:0,secs:0,log:[]};battle.run=r;runSave(r);return r}
  if(run){Object.assign(battle,{hits:run.hits,max:run.max,hp:run.hp,wrong:(run.wrong||[]).slice(),dead:run.hp<=0});battle.run=run;
   const b=$('hpbar');hpPaint();if(b)b.style.width=(100*battle.hp/battle.max)+'%';if(battle.dead&&$('mon'))$('mon').classList.add('ko');return run}
- const r={v:1,cat,lang:lang||'',L:battle.L,d:today(),t:Date.now(),qs,i:0,res:'',ok:0,secs:0,p:0};battle.run=r;runTick(r,0,0,'');return r}
+ const r={v:1,cat,lang:lang||'',L:battle.L,d:today(),t:runNext&&Date.now()-runNext<120e3?runNext:Date.now(),qs,i:0,res:'',ok:0,secs:0,p:0};runNext=0;battle.run=r;runTick(r,0,0,'');return r}
 // after each answer: i questions done, ok right, res '1'/'0' per answer, and the monster as it is now
 function runTick(r,i,ok,res,secs,extra){if(!r||!battle)return;if(r.trial){Object.assign(r,{i,ok,res,secs:Math.round(secs||0),log:battle.trial.log.slice()});return runSave(r)}Object.assign(r,{i,ok,res,secs:Math.round(secs||0),hp:battle.hp,hits:battle.hits,max:battle.max,wrong:battle.wrong||[]},extra||{});runSave(r)}
 // every Test left before the end, for the parents (PAR-39: opened then left without an answer = not left)
@@ -4751,13 +4778,13 @@ function testIntro(cat,lang,L,start,extra,resume){arenaStop();battle=null;if(pla
  if(classDone(cat,lang))return classEnd(cat,lang); // JEU-60: no monster after the last one of her class
  const run=resume?runGet(cat,lang):null;if(run)return runIntro(cat,lang,L,run,resume,extra);
  const cd=cdOf(cat,lang);if(cd)return cdScreen(cat,lang,L,cd);
- if(cat==='lecture'&&readFirst(lang))return trialScreen(trialSay(cat,lang),()=>{arenaStart(cat,L,lang);track('test_debut',{c:cat,l:lang,n:L});start()}); // PAR-72
+ if(cat==='lecture'&&readFirst(lang))return trialScreen(trialSay(cat,lang),()=>{arenaStart(cat,L,lang);testGo(cat,lang,L);start()}); // PAR-72
  const boss=bossClass(cat,lang,L); // 4.105 (JEU-04): the last monster of a class is its grand boss, same Test, bigger entrance
  view().innerHTML=`<div class="intro${boss?' bossin':''}">${boss?`<p class="bossban">👑 ${tt('Le grand boss du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="duel"><div class="mascot m-wave">${avatarSVG('')}</div><span class="vs">VS</span><div class="monster idle${boss?' boss':''}" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
   <h2>${tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat,lang))})}</h2>${boss?`<p class="heard">📜 ${tt('Bats-le pour gagner ton diplôme du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="hp introhp"><span>${hpBoxes(softAhead()?Math.min(hitsToWin(L),SOFT_HITS):hitsToWin(L),0)}</span></div>${nextGift(cat,lang)}${L>=levelsOf(cat,lang)?`<p class="heard">🏆 ${tt('Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.')}</p>`:capped(cat,lang)?`<p class="heard">🔁 ${tt('Révision du {classe} : ce monstre pose les questions que tu as déjà apprises, et il débloque toujours une récompense.',{classe:CLASS_NAME(gradeNow())})}</p>`:''}${extra||''}
   <div class="row"><button class="btn main big" id="fight">⚔️ ${tt('Combattre !')}</button></div></div>`;
  if(boss){sfx('bigfanfare');setTimeout(()=>{if($('fight'))gSpeak(bossSay(boss))},700)}
- $('fight').onclick=()=>{arenaStart(cat,L,lang);track('test_debut',{c:cat,l:lang,n:L});start()}}
+ $('fight').onclick=()=>{arenaStart(cat,L,lang);testGo(cat,lang,L);start()}}
 // JEU-84 (from the ChatGPT test): the Test page says what kind of present a victory brings, never which one (the surprise
 // stays). The same count as the end of the fight: Orthographe gives one per new level whatever the language.
 function nextGift(cat,lang){const b=wins(cat),a=cat==='orthographe'?Math.max(b,winsAt(cat,lang)+1):b+1;if(a<=b)return '';const r=rewardOf(cat,a);if(!r)return '';
@@ -4780,7 +4807,7 @@ function runIntro(cat,lang,L,run,resume,extra){const n=monsterName(L,cat,lang),l
   <div class="hp runhp"><i style="width:${Math.round(100*run.hp/run.max)}%"></i><span>${hpBoxes(run.hits,hpDone(run))}</span></div>${extra||''}
   <div class="row"><button class="btn main big" id="fight">⚔️ ${tt('Reprendre le combat')}</button></div></div>`;
  setTimeout(()=>{if($('fight'))gSpeak(tt("Ton combat n'est pas fini. On le reprend !"))},300);
- $('fight').onclick=()=>{const r=runGet(cat,lang);if(!r)return route();if(r.i>0)r.p=(r.p||0)+1;runSave(r);arenaStart(cat,L,lang);track('test_reprise',{c:cat,l:lang,n:L,p:r.p});resume(r)}}
+ $('fight').onclick=()=>{const r=runGet(cat,lang);if(!r)return route();if(r.i>0)r.p=(r.p||0)+1;runSave(r);arenaStart(cat,L,lang);track('test_reprise',{c:cat,l:lang,n:L,p:r.p,run:runId(r)});resume(r)}}
 function arenaHTML(cat,L,lang){const hits=hitsToWin(L),dmg=5+5*L;battle={cat,L,lang,hits,dmg,max:hits*dmg,hp:hits*dmg,dead:false};
  // the monster's name and life bar across the top, centred; below, her and the monster face to face
  return `<div class="arena" id="arena"><div class="atop"><div class="fname">${tt('Niveau {L} · {name}',{L,name:esc(monsterName(L,cat,lang))})}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${hpBoxes(hits,0)}</span></div></div>
@@ -4949,7 +4976,7 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
  const allWon=win&&after>before&&!rw&&!first; // CON-03: a victory after the last unlock of the subject
  if(after>before)seenBefore(cat,after,!(rw&&rwCat===cat)); // the last victory whose unlock she has seen (TEC-37: once she opened it)
  const dips=win&&b?diplomaWin(cat,lang,L):[]; // 4.105 (JEU-04): the grand boss of a class gives its diploma, after the unlock
- testDone(cat,ok,n,lang,L,win,pauses,bon);track('test_fin',{c:cat,l:lang,n:L,r:win?'gagne':'fui',ok,q:n,p:pauses,z:!!cd});sfx(win?'victory':'flee');mascot(win?'party':'wave');
+ testDone(cat,ok,n,lang,L,win,pauses,bon);track('test_fin',{c:cat,l:lang,n:L,r:win?'gagne':'fui',ok,q:n,p:pauses,z:!!cd,run:b&&b.run?runId(b.run):''});sfx(win?'victory':'flee');mascot(win?'party':'wave');
  const fin=win&&L+1>stopTop(cat,lang); // JEU-60: that was the last monster of her class here
  // PAR-82: a victory has its own pages (45-victoire.js): her present, then she puts it on, then what comes next
  if(win)return victoryStart({ok,n,cat,lang,next:fin?null:L+1,rw,rCat:rwCat,rV:rwV,then:bon&&!only?{cat:'dictee',v:bon}:null,first,guided:first,again,done:()=>go(backTo),
