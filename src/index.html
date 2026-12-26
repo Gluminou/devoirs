@@ -116,7 +116,7 @@ window.addEventListener('storage',e=>{
   if(k==='devoirs.avatar'||k==='devoirs.pet'||k==='devoirs.outfit'||k.startsWith('devoirs.got.')||k.startsWith('devoirs.lvl.')||k.startsWith('devoirs.keep.')){const c=companionCat;companionCat=undefined;companion(c)}
   if(k==='devoirs.theme'||k.startsWith('devoirs.lvl.'))applyTheme();
   if((k==='devoirs.name'||k==='devoirs.avatar'||k==='devoirs.pet'||k==='devoirs.theme')&&(!location.hash||location.hash==='#perso'))route();
-  if((location.hash==='#suivi'||location.hash==='#progres'||!location.hash)&&(k.startsWith('devoirs.m.')||k.startsWith('devoirs.n.')||k.startsWith('devoirs.daily.')||k===TKEY))route();
+  if((location.hash.startsWith('#suivi')||location.hash.startsWith('#espace')||!location.hash)&&(k.startsWith('devoirs.m.')||k.startsWith('devoirs.n.')||k.startsWith('devoirs.daily.')||k===TKEY))route();
 });
 </script>
 <div id="app-updates"></div>

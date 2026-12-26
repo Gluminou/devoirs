@@ -22,9 +22,8 @@ function seanceScreen(){const t=seanceSays().pause;
  view().innerHTML=`<div class="fcard seance">${guideHTML(t,'cheer')}<button class="btn" id="seplus">🔒 ${tt('Encore 5 minutes')}<small>${tt('Pour les parents')}</small></button></div>`;
  guideWire(view());setTimeout(()=>gSpeak(t),G_IN);
  $('seplus').onclick=()=>pgateAsk(()=>{seanceLoad();seanceNow.plus=Math.max(seanceNow.plus,Math.ceil(seanceNow.s/60)-seanceMin())+5;seanceNow.warn=false;seanceSave();route()},()=>{})}
-// Réglages: the choice of the parents (drawn by parentsPanel, wired here)
-function seanceSetting(){const m=seanceMin();return `<label class="pspeed pseance"><span>⏳ ${tt('Minuteur de séance')}<small>${tt("Après ce temps passé dans l'app, Gribouille propose une pause. Il ne coupe jamais un combat en cours.")}</small></span>
- <select id="seancesel">${[0,10,15,20,30,45].map(n=>`<option value="${n}"${n===m?' selected':''}>${n?tt('{n} min',{n}):tt('Désactivé')}</option>`).join('')}</select></label>`}
+// Réglages: the choice of the parents (drawn by settingsTab, wired here)
+function seanceSetting(){const m=seanceMin();return `<label class="epr"><span class="ic">⏳</span><b>${tt('Minuteur de séance')}</b><select id="seancesel">${[0,10,15,20,30,45].map(n=>`<option value="${n}"${n===m?' selected':''}>${n?tt('{n} min',{n}):tt('Désactivé')}</option>`).join('')}</select></label>`}
 function seanceWire(){const s=$('seancesel');if(s)s.onchange=()=>{store.set('devoirs.minuteur',+s.value);seanceLoad();seanceNow.plus=0;seanceNow.warn=false;seanceSave()}}
 seanceLoad();
 setInterval(()=>{if(document.visibilityState!=='visible'||!seanceMin())return;if(Date.now()-chronoSeen>=CHRONO_IDLE)return;

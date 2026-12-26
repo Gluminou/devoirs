@@ -67,7 +67,8 @@ const unlock = () => p.evaluate(() => {
   document.querySelectorAll('#reveal').forEach(x => { const bt = [...x.querySelectorAll('button')]; if (bt.length) bt[bt.length - 1].click(); else x.remove(); });
 });
 await unlock();
-const set = kv => p.evaluate(kv => { for (const [k, v] of Object.entries(kv)) store.set(k, v); }, kv);
+// PAR-79: CE1 and CE2 are closed in the app until v1.0; their questions stay checked here
+const set = kv => p.evaluate(kv => { ['CE1', 'CE2'].forEach(g => CLASSES.includes(g) || CLASSES.push(g)); for (const [k, v] of Object.entries(kv)) store.set(k, v); }, kv);
 
 // one gesture of a child: go on when there is a button for it, else answer (right on even turns when the page knows it)
 const STEP = n => p.evaluate(n => {

@@ -100,12 +100,12 @@ function ftueParent(el){
  // school year (devoirs.period: debut | milieu | fin, it moves the start of the trial fights within the class). The
  // subjects are all on (no devoirs.subjects), dictation and reading in the language of the app; both change in the
  // Espace parents (« Choix des matières »).
- function form(){let grade=store.get('devoirs.grade','')||'CP',period=store.get('devoirs.period','')||'debut';
+ function form(){let grade=gradeNow(),period=store.get('devoirs.period','')||'debut';
   const PER=[['debut',tt("Début d'année")],['milieu',tt("Milieu d'année")],['fin',tt("Fin d'année")]];
   const draw=()=>{el.innerHTML=`<div class="fcard fparent adult"><h2>${tt('Pour les parents')}</h2>
    <label class="sect" for="fchild">${tt("Le prénom de l'enfant")} <small>${tt('(facultatif)')}</small></label>
    <input id="fchild" class="finput" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" value="${esc(store.get('devoirs.child','')||'')}" placeholder="${tt('Prénom')}">
-   <p class="sect">${tt('Sa classe')}</p><div class="chips">${GRADES.map(([v,l])=>`<button class="chip" data-g="${v}" aria-pressed="${grade===v}">${l}</button>`).join('')}</div>
+   ${CLASSES.length<2?'':`<p class="sect">${tt('Sa classe')}</p><div class="chips">${GRADES.filter(x=>CLASSES.includes(x[0])).map(([v,l])=>`<button class="chip" data-g="${v}" aria-pressed="${grade===v}">${l}</button>`).join('')}</div>`}
    <p class="sect">${tt("Le moment de l'année")}</p><div class="chips">${PER.map(([v,l])=>`<button class="chip" data-p="${v}" aria-pressed="${period===v}">${l}</button>`).join('')}</div>
    <p class="fnote">${tt("Cela règle seulement les premières questions. Ensuite, un petit combat dans chaque matière trouve son vrai niveau, et le jeu s'ajuste à ses réponses.")}</p>
    <p class="fnote">${tt("Toutes les matières sont ouvertes. Tout se change plus tard dans l'Espace parents.")}</p>
@@ -259,7 +259,7 @@ function placeTop(cat,lang,redo){const e=classTop(cat,lang);let t=stopTop(cat,la
  return redo?Math.max(t,Math.min(level(cat,lang),stopTop(cat,lang))):t}
 // At least 8 questions (Glums' rule of 23/12): a short range starts lower, or asks two questions on some levels.
 // PAR-23: the time of the school year moves the first probe within the class: start, 40 % in (middle), 75 % in (end)
-function trialProbes(cat,lang,redo){const M=levelsOf(cat,lang),g=store.get('devoirs.grade','CP')||'CP',G=cat==='orthographe'&&isHan(lang)?{CP:0,CE1:5,CE2:12}:GRADE_START[cat]||{CP:0},s0=G[g]||0,
+function trialProbes(cat,lang,redo){const M=levelsOf(cat,lang),g=gradeNow(),G=cat==='orthographe'&&isHan(lang)?{CP:0,CE1:5,CE2:12}:GRADE_START[cat]||{CP:0},s0=G[g]||0,
   nx=g==='CP'?G.CE1:g==='CE1'?G.CE2:M-1,s=nx==null?s0:Math.round(s0+(nx-s0)*({milieu:.4,fin:.75}[store.get('devoirs.period','')]||0)),top=TRIAL_TOP&&G[TRIAL_TOP]!=null?G[TRIAL_TOP]-1:M-1,hi=Math.max(0,Math.min(M-1,top,classTop(cat,lang)<Infinity?placeTop(cat,lang,redo):nx==null?M-1:nx-1)),lo=Math.max(0,Math.min(s-3,hi-7)),N=Math.min(cat==='orthographe'&&isHan(lang)?8:10,Math.max(8,hi-lo+1)),out=[];
  for(let k=0;k<N;k++)out.push(Math.round(lo+(hi-lo)*k/(N-1)));return out}
 // PAR-37 (Glums 23/12): every answer counts and every question is of the child's class. She starts at the level that
