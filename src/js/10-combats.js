@@ -272,9 +272,9 @@ function endParty(){const old=$('endconf');if(old)old.remove();const c=document.
 function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return trialEnd(ok,n,extra);const b=battle;battle=null;arenaStop();if(b&&b.lang)lang=b.lang;const win=b&&b.dead,cat=b?b.cat:'maths',L=b?b.L:0,pauses=b&&b.run?b.run.p||0:0;
  // PAR-14: her very first fight of the first launch (a Lecture Test: no trial there). Lost, she stays in the first launch
  // and Gribouille cheers her on; won, he sends her to wear her present, as after a trial fight.
- const first=ftuePicking();if(win||!first)ftueFirstFightDone();
+ const first=ftuePicking();if(win||!first)ftueFirstFightDone(!win);
  if(b)runClear(cat,lang); // the Test is over: the next one is a new one
- const before=wins(cat),bonWas=lgBonusLevel();if(win)store.set(lvlKey(cat,lang),L+1);const cd=!win&&b?cdStart(b):null;const after=wins(cat);if(after>before)earlyMini(cat,after);let rw=after>before?rewardOf(cat,after):null;
+ const before=wins(cat),bonWas=lgBonusLevel();if(win)store.set(lvlKey(cat,lang),L+1);const cd=!win&&b?cdStart(b):null;if(cd&&first)ftueFirstFightDone(true); /* JEU-107 (Glums 26/12): lost with a nap (PAR-34) there is no « Réessayer », so the first launch ends here too: her subject page shows the sleeping monster and its exercise, not « Prête pour ton premier monstre ? » */const after=wins(cat);if(after>before)earlyMini(cat,after);let rw=after>before?rewardOf(cat,after):null;
  // CON-73: the bonus of all the languages; alone it is the present of this victory, else it opens right after the first one
  const bon=win?lgBonusWin(cat,bonWas):0,only=bon&&!rw&&after<=before;let rwCat=cat,rwV=after;if(only){rwCat='dictee';rwV=bon;rw=rewardOf(rwCat,rwV)}if(bon)seenBefore('dictee',bon,!rewardOf('dictee',bon));
  const allWon=win&&after>before&&!rw&&!first; // CON-03: a victory after the last unlock of the subject

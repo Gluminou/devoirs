@@ -43,9 +43,13 @@ function catHome(cat){if(catSoon(cat))return soonPage(cat);header(CATS[cat].name
  const v=beaten(cat);
  const L=langCat(cat)?null:level(cat),nextM=L==null?'':classDone(cat)?'🎓 '+tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):tt('Niveau {L} : {name}',{L,name:esc(monsterName(L,cat))}); // JEU-60
  const only=ftuePicking(); // PAR-68 (Glums 26/12): before her very first fight, nothing but « Test »
+ // JEU-107 (Glums 26/12): a monster asleep after a lost fight (the very first one too): the page says so and the Exercice
+ // button shows how to wake it, instead of « Prête pour ton premier monstre ? »
+ const napL=catLangs(cat).find(l=>cdOf(cat,langCat(cat)?l:'')),nap=napL!==undefined,napLang=langCat(cat)?napL:'';
+ const zzz=()=>newLook()?`<img class="zz" src="${NL.ui('sleep')}" alt="">`:'😴';
  view().innerHTML=`<div class="cathero"><div class="mascot m-wave">${avatarSVG('')}</div>
-   <p class="catline">${v?(v>1?tt('Bravo ! Tu as battu {v} monstres.',{v}):tt('Bravo ! Tu as battu 1 monstre.')):fm(tt('Tu es {hero}. Prête pour ton premier monstre ?',{hero:esc(heroOf(cat))}),tt('Tu es {hero}. Prêt pour ton premier monstre ?',{hero:esc(heroOf(cat))}))}</p></div>
-  <div class="subs${only?' onlytest':''}">${only?'':`<button class="sub" data-go="#${cat}/exercice"><span class="ic">🏋️</span><span class="tx"><b>${tt('Exercice')}</b><small>${FUN[cat][0]}</small></span></button>${defiButton(cat)}`}
+   <p class="catline">${nap?tt('{name} fait la sieste',{name:esc(monsterName(level(cat,napLang),cat,napLang||undefined))}):v?(v>1?tt('Bravo ! Tu as battu {v} monstres.',{v}):tt('Bravo ! Tu as battu 1 monstre.')):fm(tt('Tu es {hero}. Prête pour ton premier monstre ?',{hero:esc(heroOf(cat))}),tt('Tu es {hero}. Prêt pour ton premier monstre ?',{hero:esc(heroOf(cat))}))}</p></div>
+  <div class="subs${only?' onlytest':''}">${only?'':`<button class="sub${nap?' wake':''}" data-go="#${cat}/exercice"><span class="ic">🏋️</span><span class="tx"><b>${tt('Exercice')}</b><small>${nap?`<span class="wakepill">${zzz()} ${tt('Réveille le monstre')}</span>`:FUN[cat][0]}</small></span></button>${defiButton(cat)}`}
    <button class="sub test" data-go="#${cat}/test"><span class="ic">⚔️</span><span class="tx"><b>${tt('Combat')}</b><small>${!langCat(cat)&&runGet(cat)?'⚔️ '+tt("Ton combat t'attend !"):FUN[cat][1]+(nextM?` · ${nextM}`:'')}</small></span></button></div>
   ${cat==='orthographe'?lgBonusLine():''}${monstersStrip(cat,{go:1})}`;
  companion(cat);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));defiWire(cat); // JEU-68

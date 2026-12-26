@@ -181,7 +181,10 @@ function pickShowPet(t){const v=view(),g=v.querySelector('.fpickg');if(!g)return
  const tap=e=>{if(e.target.closest&&e.target.closest('.pickpet g.pet')){clearTimeout(tm);tm=setTimeout(next,2600)}};document.addEventListener('click',tap,true);
  setTimeout(()=>{if(!bub.isConnected||done)return;Promise.resolve(gSpeak(t1)).then(()=>{if(!done)tm=setTimeout(next,4000)})},G_IN);return true}
 // the end of her very first fight (the trial fight, or a Lecture Test which has none): the guided visit of home is next
-function ftueFirstFightDone(){if(!store.get('devoirs.ftuepick',false))return;store.set('devoirs.ftuepick',null);store.set('devoirs.ftuehome',1)}
+// JEU-107: lost (with a nap), the first launch ends for her pages (no more « premier monstre »), but « Regarde tout ce que
+// tu as gagné » waits for her first victory (devoirs.ftuenap), so it never comes right after a defeat with nothing won
+function ftueFirstFightDone(lost){if(store.get('devoirs.ftuepick',false)){store.set('devoirs.ftuepick',null);store.set(lost?'devoirs.ftuenap':'devoirs.ftuehome',1);return}
+ if(!lost&&store.get('devoirs.ftuenap',false)){store.set('devoirs.ftuenap',null);store.set('devoirs.ftuehome',1)}}
 
 // Backlog PAR-11 (Glums 2026-12-21): after the first present (worn in the wardrobe, or straight back home), Gribouille
 // shows her home, one place at a time (the rest of the screen darkened), in one short sentence each, then how the
