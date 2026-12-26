@@ -265,7 +265,7 @@ const MONX={maths:4},monFile=(L,cat)=>{const x=MONX[cat]||0;return !x||L<47?L:L=
 // JEU-154 (Glums 26/12): the grand boss at the end of CP has its own picture, a crown laid on top (it loses it half-way
 // through the fight) and its throne room behind the fight: art/boss/<cat>-<L>.webp and -decor.webp, one crown for all.
 // b, c = where the body and the crown sit in the 164 box: x, y, width, height
-const BOSS_V='1',BOSS={"maths-23":{"b":[2.1,19.0,155.8,133.0],"c":[48.8,-12.0,62.3,46.3]}};
+const BOSS_V='1',BOSS={"maths-23":{"b":[2.1,19.0,155.8,133.0],"c":[48.8,-12.0,62.3,46.3]},"geo-9":{"b":[11.9,7.0,136.2,145.0],"c":[55.5,-12.0,49.0,36.4]},"science-13":{"b":[8.7,12.1,142.5,139.9],"c":[55.1,-12.0,51.3,38.1]},"lecture-34":{"b":[2.7,2.3,154.7,149.7],"c":[49.8,-12.0,49.5,36.7]},"orthographe-23":{"b":[16.4,-1.8,127.3,153.8],"c":[57.1,-12.0,45.8,34.0]}};
 const bossIm=(f,[x,y,w,h])=>`<image href="${ART}boss/${f}.webp?v=${BOSS_V}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
 const bossDecor=(L,cat)=>BOSS[cat+'-'+L]?`${ART}boss/${cat}-${L}-decor.webp?v=${BOSS_V}`:'';
 function monster(L,cat,lang){if(!MONCATS.includes(cat)||!(L>=0&&L<48+(MONX[cat]||0)))return null;
