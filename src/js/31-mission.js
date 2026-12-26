@@ -1,11 +1,13 @@
 /* ---------- JEU-54: Mission du jour ---------- */
 /* Glums (backlog JEU-54, 22/12): each day, three « Défi du jour » on the subjects: two she has left aside and one she
-   likes. Rules he set (14:48-14:50): the missions never take the lead over the general progression, so no banner on
-   the home page and no page of their own, only a badge on the subject's tile; a challenge is any normal exercise (or
+   likes. Rules he set (14:48-14:50): the missions never take the lead over the general progression (at first no banner on
+   the home page and no page of their own, only a badge on the subject's tile; since 26/12 a small button and a page,
+   validated by him because nobody understood them: 46-mes-defis.js); a challenge is any normal exercise (or
    Test) of that subject, which counts as usual for her levels and for waking a sleeping monster; it is done when she
    finishes it, whatever her score; the reward is smaller than a victory (no clothing, no accessory); no streak, no
    penalty for a day missed. The three done put a stamp on her mission card (Glums' choice 16:01, instead of a series
-   of AI stickers: « énormément de stickers dans l'app »): 10 stamps = a medal in her showcase, then a new card. All
+   of AI stickers: « énormément de stickers dans l'app »): 10 stamps = a medal in her showcase, then a new card. Since
+   JEU-131, the 5th stamp of a card also brings a present. All
    endless. 16:10 Glums: it follows the art direction: card, stamps and medal drawn like the stickers (art/mis/). « Left aside » = days since she last played the subject, then the time spent on it over the last 7 days,
    the dictation counted per language, never the level (memory matieres-delaissees.md). A switch in Espace parents
    turns it off (devoirs.missionoff, synced).
@@ -47,10 +49,10 @@ function missionBadge(c){const m=missionToday();if(!m)return '';const i=m.list.f
 // an exercise or a Test ended (sessionDone): a challenge of that subject is done, whatever the score
 function missionMark(a,lang){const m=missionToday();if(!m)return;const i=m.list.findIndex((x,k)=>x.c===a&&(!x.l||x.l===lang)&&!m.done.includes(k));if(i<0)return;
  m.done.push(i);const all=m.done.length>=m.list.length;track('defi_fini',{c:a,l:lang,n:m.done.length});
- // the reward is saved at once; the chest opens on the home page
- if(all){const n=misCount();store.set('devoirs.missionstk',n+1);store.set('devoirs.missionshow',n);if((n+1)%misCard()===0)petFeteGive()}
+ // the reward is saved at once; she stamps from the end screen (« Mon tampon ! »), or on the home page
+ if(all){const n=misCount();store.set('devoirs.missionstk',n+1);store.set('devoirs.missionshow',n);if(petFeteDue(n+1))petFeteGive()}
  store.set('devoirs.mission',m);
- window._misMsg={t:Date.now(),h:`<p class="lvlmove up defimsg">${tt('Défi du jour terminé !')} ${ofN(m.done.length,m.list.length)}${all?' · '+tt('Ton tampon t\'attend sur l\'accueil !'):''}</p>`}}
+ window._misMsg={t:Date.now(),i}} // read by misEnd (46-mes-defis.js), on the end screen
 // JEU-68 (Glums 23/12, « si une matière a un défi du jour je veux voir un bouton Défi du jour entre exercice et test »):
 // the subject's challenge of the day, the first one not done yet (Orthographe: one per language), or null
 function defiFor(cat){const m=missionToday();if(!m)return null;let k=m.list.findIndex((x,i)=>x.c===cat&&!m.done.includes(i));const ok=k<0;if(ok)k=m.list.findIndex(x=>x.c===cat);
@@ -64,8 +66,6 @@ function defiWire(cat){const b=$('defigo');if(!b)return;b.onclick=()=>{window._d
 // monster, else a new one, else the one she has gone least far in, else the first mastered one
 function defiPick(items,z){const t=window._defiPick;window._defiPick=0;if(!t||Date.now()-t>5000||!items.length)return null;
  const todo=items.filter(x=>!x.m);return items.find(z)||todo.find(x=>x.nw)||todo.slice().sort((a,b)=>(a.j+1)/(a.n||1)-(b.j+1)/(b.n||1))[0]||items[0]}
-// the line shown on the end screen of the exercise that just finished
-function missionLine(){const x=window._misMsg;window._misMsg=null;return x&&Date.now()-x.t<10000?x.h:''}
 // drawn in the app's style (Glums 16:10: « suivre la direction artistique »): the card (art/mis/card.webp, 900 x 458, its
 // ten slots measured on the picture), the stamps and the medals, which go round (misStamps / misMedals)
 function misStamps(){return ['stamp-star','stamp-heart','stamp-moon','stamp-flower','stamp-sun','stamp-clover','stamp-rocket','stamp-rainbow']}
@@ -77,7 +77,6 @@ function misCardSVG(n,fresh){const N=misCard(),card=Math.floor(Math.max(0,n-1)/N
   return on?`<g class="mslot${last?' mnew':''}"><image class="mstamp" style="transform-origin:${x}px ${y}px" href="${misImg(S[(j+card)%S.length])}" x="${x-62}" y="${y-62}" width="124" height="124"/></g>`:''}).join('');
  return `<svg class="mcard" viewBox="0 0 900 458" aria-hidden="true"><image href="${misImg('card')}" x="0" y="0" width="900" height="458"/>${slots}</svg>`}
 function misMedal(i){const M=misMedals();return `<img src="${misImg(M[i%M.length])}" alt="" draggable="false">`}
-function misShowcase(n){const m=Math.floor(n/misCard());if(!m)return '';return `<div class="mshow">${Array.from({length:m},(_,i)=>`<span class="mmedal${i===m-1&&n%misCard()===0?' mnew':''}">${misMedal(i)}</span>`).join('')}</div>`}
 // JEU-70 (Glums 23/12): the medal becomes a real gift. Her character wears her last medal on the home page (pinned on
 // her chest, in the avatar's 120 x 160 frame), and « Mes diplômes » ends with her showcase: every medal won and the card
 // in progress. A medal won stays shown even if a parent turns the challenges off.
@@ -86,21 +85,10 @@ function misWear(){const m=misMedalsWon();if(!m)return '';const M=misMedals();
  return `<g class="medw"><image href="${misImg(M[(m-1)%M.length])}" x="${misWearAt()[0]}" y="${misWearAt()[1]}" width="${misWearAt()[2]}" height="${misWearAt()[2]}"/></g>`}
 // where the medal hangs: x, y, size
 function misWearAt(){return [62,90,20]}
-function misVitrine(){const n=misCount(),m=misMedalsWon(),left=misCard()-n%misCard();if(!n&&!misOn())return '';
+function misVitrine(){const n=misCount(),m=misMedalsWon();if(!n&&!misOn())return '';
  return `<p class="sect">${tt('Mes médailles')}</p><div class="medvit">
-  <div class="medcard">${misCardSVG(n%misCard()?n:0)}</div>
-  <p class="medleft">${n?pl(left,tt('Encore {n} tampon pour la prochaine médaille',{n:left}),tt('Encore {n} tampons pour la prochaine médaille',{n:left})):tt('Finis les trois défis du jour pour gagner un tampon. Dix tampons donnent une médaille.')}</p>
+  <div class="medcard dcard">${misCardFull(n,{next:true})}</div>
+  <p class="medleft">${n?misLeftText(n):tt('Finis tous tes défis du jour pour gagner un tampon. Chaque rangée de tampons donne un cadeau.')}</p>
   ${m?`<div class="mshow medrow">${Array.from({length:m},(_,i)=>`<span class="mmedal">${misMedal(i)}</span>`).join('')}</div>`:''}</div>`}
-// the stamp of the day's mission, on the home page, after the rewards of her victories (pendingReveals)
-function missionChest(){if($('reveal')||(location.hash&&location.hash!=='#'))return;const s=store.get('devoirs.missionshow',-1);if(typeof s!=='number'||s<0)return;
- store.set('devoirs.missionshow',-1);const n=s+1,full=n%misCard()===0;
- const el=document.createElement('div');el.className='reveal k-mission';el.id='reveal';el.style.setProperty('--t','1.6s');el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Défi du jour terminé !'));
- el.innerHTML=`<div class="flash"></div><div class="stage mstage">${misCardSVG(n,true)}</div>
-  <div class="rtext"><div class="rtitle">${tt('Défi du jour terminé !')}</div><div class="rname">${full?tt('Dix tampons : une nouvelle médaille !'):tt('Un tampon de plus !')}</div></div>
-  ${misShowcase(n)}${full?petFeteReveal():''}
-  <div class="confetti">${Array.from({length:full?48:20},(_,i)=>`<i style="--x:${(Math.random()*2-1).toFixed(2)};--y:${(Math.random()*-1-.3).toFixed(2)};--r:${Math.round(Math.random()*720)}deg;--d:${(1.7+i%5*.06).toFixed(2)}s;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316'][i%5]}"></i>`).join('')}</div>
-  <div class="rbtns"><button class="btn main big" id="rok">${tt('Super !')}</button></div>`;
- document.body.appendChild(el);track('coffre_mission',{n});
- setTimeout(()=>sfx('slap'),650);setTimeout(()=>sfx(full?'bigfanfare':'fanfare'),900);
- el.tabIndex=-1;setTimeout(()=>{try{el.focus({preventScroll:true})}catch(e){}},50);
- $('rok').onclick=()=>{el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300)}}
+// the stamp of the day's mission not put yet, on the home page, after the rewards of her victories (pendingReveals)
+function missionChest(){if($('reveal')||(location.hash&&location.hash!=='#'))return;stampScene()}

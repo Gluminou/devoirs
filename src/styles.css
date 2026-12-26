@@ -1462,23 +1462,48 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .tile .defi.ok{background:#6EE7B7;animation:none}
 @keyframes defiwig{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-6deg) scale(1.06)}90%{transform:rotate(5deg) scale(1.06)}95%{transform:rotate(-3deg)}}
 @media (prefers-reduced-motion:reduce){.tile .defi{animation:none}}
-.party .defimsg{margin-top:4px}
-.reveal.k-mission .stage.mstage{display:flex;align-items:center;justify-content:center;width:min(560px,90vw);height:auto;max-width:none}
-.reveal.k-mission .mcard{width:min(520px,88vw);height:auto;filter:drop-shadow(0 10px 0 rgba(0,0,0,.25));animation:mcardin .5s cubic-bezier(.2,1.5,.4,1) both}
+/* JEU-128: « Mes défis » on home, its page; JEU-129: the stars of the end screen; JEU-130/131: the stamp and its presents */
+.dstar polygon{fill:#fff;stroke:#2B1E3F;stroke-width:3.4;stroke-linejoin:round}.dstar.on polygon{fill:#FFD23F}.dstar path{fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round}
+.hgreet{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}.hgreet .mchip{margin-left:auto}
+.mchip{display:inline-flex;align-items:center;gap:8px;flex:none;border:3px solid #2B1E3F;border-radius:999px;background:#FFF6E3;color:#2B1E3F;font:700 17px/1 var(--display);padding:5px 16px 5px 10px;min-height:48px;cursor:pointer;box-shadow:0 3px 0 #2B1E3F;white-space:nowrap}
+.mchip:active{transform:translateY(2px);box-shadow:0 1px 0 #2B1E3F}.mchip .mst{display:flex;gap:1px}.mchip svg{width:28px;height:28px}
+.dfp{width:100%;max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:20px;align-items:center}
+.dtr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:100%}.dtr.n2{grid-template-columns:repeat(2,minmax(0,1fr))}.dtr.n1{grid-template-columns:minmax(0,300px);justify-content:center}
+.dt{position:relative;border:0;border-radius:24px;padding:16px 8px 14px;color:#fff;font:700 21px/1.15 var(--display);display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)}
+.dt b{font-weight:700;max-width:100%}.dt .fl{position:absolute;top:10px;right:12px;font-size:24px;line-height:1}
+.dt .ic{height:104px;display:grid;place-items:center;font-size:84px;line-height:1}.dt .ic>*{width:104px;height:104px}.dt.ok .ic{opacity:.55}
+.dt .go{display:inline-flex;align-items:center;gap:7px;background:#FFD23F;color:#2B1E3F;border-radius:99px;padding:8px 16px;font-size:18px;box-shadow:0 3px 0 rgba(43,30,63,.55)}.dt.ok .go{background:#BFE8D2}
+.dt .go svg,.dt .go img{width:22px;height:22px}
+.dcard{width:min(760px,100%)}.mfull{display:block;width:100%;height:auto;overflow:visible}
+.dnext{display:flex;align-items:center;justify-content:center;gap:12px;font:700 21px/1.25 var(--display);color:var(--ink);text-align:center}
+.dnext button{border:0;background:none;padding:0;min-width:48px;min-height:48px;cursor:pointer}.dnext img{width:46px;height:46px;display:block;margin:auto}
+.dtrio{display:flex;justify-content:center;align-items:center;gap:12px;margin:12px auto 18px;padding:8px 18px;background:#FFF6E3;border:3px solid #2B1E3F;border-radius:99px;width:max-content;max-width:100%;color:#2B1E3F;font:700 19px/1.1 var(--display)}
+.dtrio svg{width:46px;height:46px;flex:none}.dtrio .new{animation:dpop .6s cubic-bezier(.3,1.8,.5,1) .5s both}@keyframes dpop{from{transform:scale(0) rotate(-60deg)}}
+.party .btn .bi{display:inline-grid;place-items:center;width:44px;height:44px;margin:-8px 2px -8px -6px;font-size:36px;line-height:1}.party .btn .bi>*{width:44px;height:44px}
+.reveal.k-mission{cursor:pointer}.reveal.k-mission .stage.mstage{display:flex;align-items:center;justify-content:center;width:min(720px,94vw);height:auto;max-width:none;animation:mcardin .5s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes mcardin{from{transform:translateY(40px) scale(.7);opacity:0}}
-.mcard .mnew .mstamp{animation:mslam .45s cubic-bezier(.3,1.6,.5,1) .55s both}
+.reveal.k-mission .rtext{opacity:1;animation:none;min-height:5.2em;padding:0 14px;text-align:center}
+.reveal.k-mission .rbtns{opacity:1;animation:none;visibility:hidden}.reveal.k-mission.mdone .rbtns{visibility:visible}
+.mtool{transform:translate(var(--x),calc(var(--y) - 66px)) rotate(9deg) scale(1.25);transition:transform .17s cubic-bezier(.6,0,1,.6)}
+.mwait .mbob{animation:mbob 1.1s ease-in-out infinite}@keyframes mbob{50%{transform:translateY(-16px)}}
+.mhalo{animation:mhalo 1.1s ease-in-out infinite}@keyframes mhalo{50%{opacity:.35}}.mhit .mhalo,.mdone .mhalo{display:none}
+.mgift.due{transform-box:fill-box;transform-origin:center}.mdone .mgift.due circle{fill:#FFD23F}.mdone .mgift.due{animation:mdue .7s ease-in-out infinite}@keyframes mdue{50%{transform:scale(1.12)}}
+.mink{visibility:hidden}.mdone .mink{visibility:visible}
+.mhit .mtool{transform:translate(var(--x),calc(var(--y) + 52px)) scale(1.3,1.18)}.mhit .mcd{animation:mshake .3s .15s}
+@keyframes mshake{25%{transform:translateY(9px) rotate(-.6deg)}60%{transform:translateY(-5px) rotate(.5deg)}}
+.mdone .mtool{transform:translate(calc(var(--x) + 160px),-340px) rotate(30deg) scale(1.25);opacity:0;transition:transform .5s ease-in,opacity .4s .15s}
+.reveal.k-mission .mbig{width:min(380px,64vw,46vh);height:auto;overflow:visible;filter:drop-shadow(0 8px 0 rgba(0,0,0,.25));animation:mslam .5s cubic-bezier(.3,1.6,.5,1) both}.reveal.k-mission .mbig svg{width:100%;height:auto;overflow:visible}
+.reveal.k-mission .mmed{width:min(150px,26vw);animation:mslam .5s cubic-bezier(.3,1.6,.5,1) .4s both}.reveal.k-mission .mmed img{width:100%}
 @keyframes mslam{from{transform:scale(2.6) rotate(-25deg);opacity:0}}
-.reveal.k-mission .mshow{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:min(560px,92vw);margin:8px auto 0;padding:8px 12px;background:rgba(255,255,255,.12);border-radius:18px}
 .mshow .mmedal{width:64px;height:64px}.mshow .mmedal img{width:100%;height:100%;object-fit:contain}
-.mshow .mmedal.mnew{animation:mslam .5s cubic-bezier(.3,1.6,.5,1) 1.1s both}
-.reveal.k-mission .mfete{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:10px;margin:8px auto 0;color:#fff;font-weight:700;animation:mslam .5s cubic-bezier(.3,1.6,.5,1) 1.4s both}
-.reveal.k-mission .mfete svg{width:110px;height:auto;overflow:visible}
+@media (max-width:600px){.dtr{gap:8px}.dt{font-size:14.5px;padding:12px 4px;border-radius:20px}.dt .ic{height:74px;font-size:60px}.dt .ic>*{width:74px;height:74px}.dt .fl{top:6px;right:7px;font-size:18px}.dt .go{font-size:15px;padding:7px 11px;gap:5px}.dt .go svg,.dt .go img{width:18px;height:18px}
+ .dnext{font-size:18px}.hgreet .hello{flex:1 1 150px;min-width:0}.mchip{font-size:15px;padding:4px 11px 4px 8px;gap:5px}.mchip svg{width:22px;height:22px}.dtrio{font-size:17px;padding:8px 14px;gap:8px}.dtrio svg{width:38px;height:38px}}
 .pform.pfete button{white-space:nowrap;padding:0 4px}.pform.pfete button[aria-pressed="true"]{border-color:#E0B43A}
 .medvit{display:flex;flex-direction:column;align-items:center;gap:10px;margin:14px 0 10px;padding:16px;background:var(--paper);border:2px solid var(--line);border-radius:22px}
-.medvit .mcard{width:min(460px,100%);height:auto;display:block;filter:drop-shadow(0 4px 0 rgba(0,0,0,.12))}
+.medvit .dcard{width:min(560px,100%)}
 .medvit .medleft{margin:0;font-weight:700;color:var(--muted);text-align:center}
 .medvit .medrow{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-@media (prefers-reduced-motion:reduce){.reveal.k-mission .mcard,.mcard .mnew .mstamp,.mshow .mmedal.mnew{animation:none}}
+@media (prefers-reduced-motion:reduce){.reveal.k-mission .stage.mstage,.reveal.k-mission .mbig,.reveal.k-mission .mmed,.dtrio .new,.mwait .mbob,.mhalo,.mhit .mcd,.mdone .mgift.due{animation:none}.mtool,.mdone .mtool{transition:none}}
 
 /* TEC-24: the test space (?essai) always says so, top centre, never in the way of a tap */
 .essai-tag{position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:2147483647;pointer-events:none;background:#F2B705;color:#1F2A44;font:700 13px/1 var(--body);padding:5px 10px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
@@ -1581,11 +1606,7 @@ html.cataon{overflow:hidden}
 @media (max-height:480px){
  .reveal .mport i{width:min(36vh,150px)}.reveal .mport i:nth-child(2){width:min(28vh,116px)}.reveal .mport i:nth-child(3){width:min(20vh,84px);border-width:7px}
  .reveal .prize.minip .minipic{font-size:min(26vh,96px)}.reveal .prize.minip .minipic .mart{width:min(26vh,100px);height:min(26vh,100px)}
- .reveal.k-mission .mcard{width:auto;max-width:88vw;height:min(40vh,150px)}
- .reveal.k-mission .mshow{margin-top:4px;padding:4px 10px}.reveal.k-mission .mfete{margin-top:4px}.reveal.k-mission .mfete svg{width:64px}}
-.hello .hresume{display:inline-flex;margin-left:8px;align-items:center;gap:6px;margin-top:4px;border:0;border-radius:99px;padding:3px 14px 3px 4px;background:#F5C542;color:#2A2340;font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #C79A1E}
-.hello .hfini{padding:5px 14px 5px 8px;background:#BFE8D2;box-shadow:0 3px 0 #7FC3A0}.hello .hfini:active{box-shadow:0 1px 0 #7FC3A0}.hello .hfini .ico{width:24px;height:24px}
-.hello .hresume:active{transform:translateY(2px);box-shadow:0 1px 0 #C79A1E}
+ .reveal.k-mission .stage.mstage{width:min(92vw,110vh)}.reveal.k-mission .rtext{min-height:3em}}
 /* JEU-126 (Glums 26/12): the monster to wake (or the fight to finish), big on the left of her character. Its size follows
    her locked one (--perso) and it never moves her. On a screen on its side her column is too narrow for both: the monster
    sleeps in front of her, lower than her feet. .36: clear of what she holds in that hand (a book, a shield...). */

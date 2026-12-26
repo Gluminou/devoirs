@@ -15,8 +15,12 @@ function petFeteOn(c,i,stage){return petFeteHas(c,i)&&!petFeteList('petfeteoff')
 // the same box as NL.pet (x -25, y -47, 50 x 48, xMidYMax), the festive picture overflowing it where its accessory goes
 function petFeteImg(c,i,stage){const st=stage>1?2:1,t=petFeteTab()[c+'-'+i+'-'+st];if(!t)return null;const [w,h,dx,dy,W,H]=t,k=Math.min(50/w,48/h),x0=-25+(50-w*k)/2,y0=1-h*k;
  return `<image href="art/pet/fete/${c}-${i}-${st}.webp?v=2" x="${(x0-dx*k).toFixed(2)}" y="${(y0-dy*k).toFixed(2)}" width="${(W*k).toFixed(2)}" height="${(H*k).toFixed(2)}" preserveAspectRatio="none"/>`}
-// a medal has just been won (missionMark): which familiar gets its festive outfit
-function petFeteGive(){const cur=myPet(),all=[cur,...myPets()].filter(Boolean),p=all.find(x=>!petFeteHas(x.cat,x.i)&&petFeteDrawn(x.cat,x.i,1));if(!p)return null;
+// the next familiar to win its festive outfit: the one with her first, then hers in order; null when none is left
+function petFeteNext(){return [myPet(),...myPets()].filter(Boolean).find(x=>!petFeteHas(x.cat,x.i)&&petFeteDrawn(x.cat,x.i,x.stage))||null}
+// JEU-131 (Glums 26/12): an outfit at the 5th stamp of each card, the medal at the 10th (both came at the 10th before). A
+// child already past her 5th stamp that day gets the outfit owed with her next stamp
+function petFeteDue(n){return petFeteList('petfete').length<Math.floor((n+misCard()-misRow())/misCard())}
+function petFeteGive(){const p=petFeteNext();if(!p)return null;
  const k=petFeteKey(p.cat,p.i);store.set('devoirs.petfete',[...petFeteList('petfete'),k]);store.set('devoirs.petfetenew',k);track('fete_familier',{c:p.cat,i:p.i});return p}
 function petFeteName(c,i){const p=c==='bonus'?PET_BONUS[i]:(PETS[c]||[])[i];return p?p.short:''}
 // Mes familiers: the switch under a familiar that has won its outfit
@@ -24,6 +28,3 @@ function petFeteSwitch(c,i){if(!petFeteHas(c,i))return '';const on=!petFeteList(
  return `<div class="pform pfete" role="group" aria-label="${esc(petFeteName(c,i))}"><button data-pfete="${c}:${i}:0" aria-pressed="${!on}">${tt('Normal')}</button><button data-pfete="${c}:${i}:1" aria-pressed="${on}">${tt('Fête')}</button></div>`}
 function petFeteWire(after){view().querySelectorAll('[data-pfete]').forEach(b=>b.onclick=()=>{const [c,i,on]=b.dataset.pfete.split(':'),k=petFeteKey(c,i),off=petFeteList('petfeteoff').filter(x=>x!==k);
  if(on!=='1')off.push(k);store.set('devoirs.petfeteoff',off);track('fete_familier_tenue',{c,i:+i,on:on==='1'?1:0});companionCat=undefined;companion('');sfx('pop');after()})}
-// the medal's reveal: the familiar in its new outfit, under the medal
-function petFeteReveal(){const k=store.get('devoirs.petfetenew',null);if(!k)return '';store.set('devoirs.petfetenew',null);const [c,i]=k.split(':'),p=myPets().find(x=>x.cat===c&&x.i===+i);if(!p)return '';
- return `<div class="mfete"><svg viewBox="-30 -58 60 62" aria-hidden="true">${petFeteImg(c,+i,p.stage)||''}</svg><span>${tt('{n} a gagné sa tenue de fête !',{n:petFeteName(c,+i)})}</span></div>`}

@@ -86,7 +86,7 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  if(tutoEggPending()){view().innerHTML='';return tutoEgg()} // PAR-43: the egg not chosen yet comes back
  if(ftuePicking())return homePick(); // first launch, backlog PAR-08: until her first fight, only the activities
  const made=!!store.get('devoirs.avatar',null),nm=heroName(),who=nm||childName(),coll=collTiles();
- const html=`<div class="hwrap"><div class="hgreet">${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}${dayEndBtn()||`<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small>`}</p>`:''}${famChip()}</div>
+ const html=`<div class="hwrap"><div class="hgreet">${who?`<p class="hello">${tt('Bonjour {name} !',{name:esc(who)})}<small>${tt("Qu'est-ce qu'on fait aujourd'hui ?")}</small></p>`:''}${famChip()}${misChip()}</div>
  <div class="hhero">${homeResume()}<button class="moihero" data-go="#perso" aria-label="${esc(nm||tt('Mon personnage'))}"><span class="mhav mascot m-idle">${avatarSVG('').replace('viewBox="0 0 120 160"','viewBox="0 10 160 150"').replace(/<\/svg>\s*$/,misWear()+'</svg>')}</span></button></div>
  <div class="hpanel"><div class="htabs"><button data-pg="0"><span class="ti">${ico('satchel')}</span>${tt('Mes activités')}</button><button data-pg="1"><span class="ti">${ico('chest')}</span>${tt('Mes trésors')}</button></div>
   <div class="htrack"><div class="hrail"><section class="hpage">${actTiles(true)}</section><section class="hpage hp2">${coll}</section><section class="hpage hp3">${coll}</section></div></div>
@@ -103,7 +103,7 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
   v.querySelector('.hgo.r').onclick=()=>{sfx('pop');homeTo(homePg+1)};v.querySelector('.hgo.l').onclick=()=>{sfx('pop');homeTo(homePg-1)};
   homeTo(Math.min(homePg,homePages().length-1),true)}
  famWire(); // PAR-02
- {const b=$('hfini');if(b)b.onclick=()=>{sfx('pop');firstEnd(true)}} // PAR-44
+ misChipWire(); // JEU-128
  homeTail()}
 let HOMEKEEP={};
 // what home() does each time, the page being new or kept: the Parents button of the title line, the first launch,
