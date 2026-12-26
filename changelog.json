@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.163.0",
+    "date": "2026-12-27",
+    "notes": [
+      "le monstre n° N donne la ligne N des déblocages, les écrans ne comptent que les monstres battus, questions mieux mélangées"
+    ]
+  },
+  {
     "version": "4.162.0",
     "date": "2026-12-27",
     "notes": [
