@@ -1030,6 +1030,10 @@ body:has(.alb){padding-bottom:0}
 @keyframes fadeaway2{to{opacity:0}}
 .reveal .egg-bottom{animation:fadeaway2 .5s ease-in calc(var(--c) + .7s) forwards}
 .reveal .prize.hatch{width:60%;height:70%}
+/* JEU-102: the little familiar comes out of its egg in a canvas (familiers.js); .famcv = the same canvas laid on it when she touches it */
+.reveal.k-anime{--c:3.2s}.reveal.k-anime .flash,.reveal.k-anime .rays{animation-delay:1.9s}
+.reveal .eclot{position:absolute;left:50%;bottom:-18%;height:186%;width:auto;transform:translateX(-50%);animation:chest-pop .3s cubic-bezier(.3,1.6,.5,1) both}
+.famcv{position:fixed;left:0;top:0;z-index:45;pointer-events:none;transform-origin:0 0}
 /* familiar grows: an aura swells, the little one becomes the big one */
 .reveal .aura{position:absolute;left:50%;top:50%;width:40%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(.3);background:radial-gradient(circle,rgba(253,230,138,.95),rgba(244,114,182,.5) 50%,transparent 70%);animation:aura 1.6s ease-in .1s forwards,aurapulse 1.4s ease-in-out calc(var(--c) + .1s) infinite}
 @keyframes aura{to{transform:translate(-50%,-50%) scale(2.4)}}
