@@ -229,7 +229,7 @@ main:empty{display:none}
 .motif{display:flex;flex-wrap:nowrap;justify-content:center;gap:4px;font-size:min(44px,calc((100vw - 64px) / var(--n,8) - 6px));margin:8px 0}.motif .hole{display:grid;place-items:center;min-width:1.2em;border:3px dashed var(--accent);border-radius:12px;font-family:var(--display);color:var(--accent)}
 .bignum{text-align:center;font-family:var(--display);font-weight:700;font-size:clamp(48px,12vw,72px);line-height:1.1;color:var(--accent)}.bignum.emo{font-size:clamp(56px,14vw,84px)}
 .purses{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}.pm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;border-radius:20px;padding:14px 10px;min-height:96px;border:4px solid}
-.pm.red{border-color:#E5484D;background:color-mix(in srgb,#E5484D 12%,var(--paper))}.pm.blue{border-color:#2B5CC8;background:color-mix(in srgb,#2B5CC8 12%,var(--paper))}
+.pm.red{border-color:#E5484D;background:color-mix(in srgb,#E5484D 12%,var(--paper))}.pm.blue{border-color:#2B5CC8;background:color-mix(in srgb,#2B5CC8 12%,var(--paper))}.pm.green{border-color:#2F9E5B;background:color-mix(in srgb,#2F9E5B 12%,var(--paper))}.pm.yellow{border-color:#E0A800;background:color-mix(in srgb,#E0A800 14%,var(--paper))}
 .pm .coin,.pm .bill{display:grid;place-items:center;font-family:var(--display);font-weight:600;color:#253042}.pm .coin{width:54px;height:54px;border-radius:50%;font-size:15px;background:radial-gradient(circle at 35% 30%,#F7E7A6,#C9A93D)}
 .pm .coin.c2{background:radial-gradient(circle,#F3DC85 0 55%,#B8BCC4 56%)}.pm .coin.c1{background:radial-gradient(circle,#B8BCC4 0 55%,#F3DC85 56%)}.pm .bill{width:84px;height:50px;border-radius:8px;font-size:17px;background:linear-gradient(135deg,#C9CED6,#9CA6B5)}
 .choices button.ok{background:var(--ok);border-color:var(--ok);color:#fff}.choices button.no{background:var(--bad);border-color:var(--bad);color:#fff}
@@ -1453,7 +1453,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .mmc{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;background:var(--paper);border:2px solid var(--line);font-family:var(--display);font-weight:700;font-size:clamp(18px,5vw,30px)}.mmc.sel{background:#FDE68A;border-color:#F5C542}.mmc.got{background:color-mix(in srgb,#34D399 35%,var(--paper));border-color:#34D399}
 .vivcard{display:grid;place-items:center;width:min(220px,50vw);aspect-ratio:1;margin:6px auto;border-radius:28px;background:var(--paper);border:3px solid var(--line);font-size:96px;transition:transform .2s}.vivcard .lwi{width:80%;height:80%;object-fit:contain}.vivcard.ok{border-color:#34D399;transform:scale(1.05)}.vivcard.no{border-color:#E5484D;animation:bubno .4s}
 .vivbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:520px;margin:0 auto;width:100%}.vivbtns .btn{font-size:clamp(18px,4.6vw,24px)}
-.drapname{text-align:center;font-family:var(--display);font-weight:700;font-size:clamp(26px,7vw,40px);margin:6px 0}.drapf{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:560px;margin:0 auto}.drapf .gf.ok{outline:4px solid #34D399}.drapf .gf.no{outline:4px solid #E5484D}
+.drapname{text-align:center;font-family:var(--display);font-weight:700;font-size:clamp(26px,7vw,40px);margin:6px 0}.drapf{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:560px;margin:0 auto}.drapf:has(.gf:nth-child(4):last-child){grid-template-columns:repeat(2,1fr);max-width:420px}.drapf .gf.ok{outline:4px solid #34D399}.drapf .gf.no{outline:4px solid #E5484D}
 /* JEU-32: the levels of a mini-game */
 .mlv{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin:2px auto 6px;max-width:560px}
 .mlvb{min-width:28px;height:30px;border-radius:9px;border:2px solid var(--line);background:var(--paper);font:700 14px var(--display);color:inherit;padding:0 4px;display:grid;place-items:center}
@@ -1755,6 +1755,29 @@ html.cataon{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.map .rg.voyhelp{animation:none}}
 .voyend{text-align:center}
 .voyflags{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:12px 0}.voyflags figure{margin:0}.voyflags img{height:56px;border-radius:6px;box-shadow:0 0 0 2px #2B1E3F}.voyflags figcaption{font-weight:800;margin-top:4px}
+
+/* JEU-100 / JEU-101 (Glums 25/12, « les dessins sont minuscules »): one big drawing per home tile, the newest one;
+   « Mes effets » = one effect in a triangle. The character keeps its size (--perso). Tested 25/12 (backlog-essais/accueil-dessins). */
+.hpage .tile .ic,.hpage .tiles.coll .tstk{flex:1 1 0!important;min-height:0!important;width:100%;container-type:size;display:flex;align-items:center;justify-content:flex-start}
+.hpage .tile .ic>*{width:min(100cqh,53cqw)!important;height:min(100cqh,53cqw)!important;flex:none}
+.hpage .tile .ic img{object-fit:contain}
+.hpage .tiles.coll .tile{align-items:stretch;padding:8px 8px!important}
+.hpage .tiles.acts .tile{padding-top:8px!important;padding-bottom:8px!important}
+.hpage .tiles.coll .tile>span:last-child{flex:none}
+.hpage .tiles.coll .stk svg{overflow:visible}
+.fxq svg{width:100%;height:100%}
+.tiles.coll .tstk .stk.fxk .fxq{display:block;width:100%;height:100%}
+@media (max-width:600px){.hpage{display:grid!important}.hpage .tiles{grid-auto-rows:minmax(80px,1fr)!important;align-content:start}
+ .hpage .tile .ic>*{width:min(100cqh,60cqw)!important}.tile .defi{font-size:11px!important;padding:2px 6px 2px 4px!important;top:6px!important;right:6px!important;gap:2px!important}.tile .defi svg{width:14px!important;height:14px!important}
+ .hpage .tiles.acts{max-height:460px}.hpage.hp2 .tiles,.hpage.hp3 .tiles{max-height:320px}
+ .hpage .tile{min-height:80px!important}}
+.hpage .tiles.coll .tstk{justify-content:center!important}.hpage .tiles.coll .tstk .stk.empty{width:min(72cqh,72cqw)!important;height:min(72cqh,72cqw)!important}
+.hpage .tiles.coll .tstk .stk.face{overflow:visible!important;clip-path:inset(-40% -30% 0 -30%)}.hpage .tiles.coll .tstk .stk.face svg{transform:scale(1.2);transform-origin:50% 55%}
+.hpage .tiles.coll .tstk .stk{width:min(100cqh,100cqw)!important;height:min(100cqh,100cqw)!important;transform:rotate(-3deg)!important}
+.hpage .tiles.coll .tstk .stk.face{transform:none!important}
+.hpage .tiles.coll .tstk .stk:nth-child(n+2){display:none!important}
+.hpage .tiles.coll .tstk .stk.tw{width:min(135cqh,100cqw)!important;height:min(100cqh,74cqw)!important}
+.hpage .tiles.coll .tile[data-go="#familiers"] .stk>*{transform:scale(1.12)}
 </style>
 </head>
 <body>
@@ -5369,8 +5392,9 @@ const MOMENTS=()=>[[7,tt('Léa prend son petit-déjeuner avant l’école.'),tt(
  [16,tt('Léa goûte en sortant de l’école.'),tt('4 heures de l’après-midi')],[20,tt('Léa se couche.'),tt('8 heures du soir')],[3,tt('Tout le monde dort, il fait nuit noire.'),tt('3 heures du matin')]];
 // CON-82: a door can be measured in metres AND in centimetres, so the number is given (« Une porte mesure à peu près 2… »):
 // only one unit fits it
-const METRE_OBJ=()=>[['✏️',tt('un crayon'),0,15],['🥄',tt('une cuillère'),0,20],['📕',tt('un livre'),0,25],['🧸',tt('un ourson en peluche'),0,30],['🖍️',tt('une craie'),0,8],
- ['🚪',tt('une porte'),1,2],['🚌',tt('un bus'),1,12],['🌳',tt('un grand arbre'),1,10],['🏊',tt('une piscine'),1,25],['🛝',tt('un toboggan'),1,3]];
+// [picture, name, 0 cm / 1 m, length, CON-141: three wrong lengths, never right by accident and never above 100 (CP numbers)]
+const METRE_OBJ=()=>[['✏️',tt('un crayon'),0,15,'15 m|1 cm|90 cm'],['🥄',tt('une cuillère'),0,20,'20 m|2 cm|90 cm'],['📕',tt('un livre'),0,25,'25 m|2 cm|90 cm'],['🧸',tt('un ourson en peluche'),0,30,'30 m|1 cm|100 m'],['🖍️',tt('une craie'),0,8,'8 m|80 cm|80 m'],
+ ['🚪',tt('une porte'),1,2,'2 cm|20 cm|20 m'],['🚌',tt('un bus'),1,12,'12 cm|1 cm|1 m'],['🌳',tt('un grand arbre'),1,10,'10 cm|1 cm|1 m'],['🏊',tt('une piscine'),1,25,'25 cm|2 cm|5 cm'],['🛝',tt('un toboggan'),1,3,'3 cm|1 cm|5 cm']];
 // a small grid of dots (n x n) with a polyline over it; pts in grid units
 function gridFig(pts,n=5,cls=''){const s=34,o=14,W=o*2+s*(n-1),P=pts.map(([x,y])=>`${o+x*s},${o+y*s}`).join(' ');
  return `<svg class="gfig${cls?' '+cls:''}" viewBox="0 0 ${W} ${W}" role="img" aria-label="${tt('une figure sur un quadrillage')}">${Array.from({length:n*n},(_,j)=>`<circle cx="${o+(j%n)*s}" cy="${o+Math.floor(j/n)*s}" r="3" fill="currentColor" opacity=".45"/>`).join('')}<polyline points="${P}" fill="none" stroke="#E5484D" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
@@ -5403,18 +5427,22 @@ Object.assign(GEN,{
     why:plus?tt('Seules les dizaines changent : {a} dizaines + {b} dizaines = {c} dizaines. Les {u} unités restent : {r}.',{a:Math.floor(n/10),b:d/10,c:Math.floor(r/10),u,r}):tt('Seules les dizaines changent : {a} dizaines − {b} dizaines = {c} dizaines. Les {u} unités restent : {r}.',{a:Math.floor(n/10),b:d/10,c:Math.floor(r/10),u,r})}}
   const T=10*rnd(2,9),u=rnd(1,9);return{q:`${T} − ${u} = ?`,a:T-u,k:'t'+T+'/'+u,l:tt('Calcul malin'),calc:[`${T} − ${u} = `,T-u,''],why:tt('Recule de {u} depuis {T} : tu arrives à {r}. Vérifie : {r} + {u} = {T}.',{u,T,r:T-u})}},
  metre:()=>{const kind=pick(['unite','unite','conv','ref']),U=[tt('centimètres'),tt('mètres')];
-  if(kind==='unite'){const o=pick(METRE_OBJ()),txt=tt('{O} mesure à peu près {n}…',{O:capF(o[1]),n:o[3]});
-   return{html:pbq(txt)+`<div class="bignum emo">${o[0]}</div>`,say:txt,choices:U,a:U[o[2]],k:'u'+o[0],l:tt('Mètres et centimètres'),calc:['',U[o[2]],''],
+  // CON-141: four lengths to choose from (« 15 cm », « 15 m », …) instead of the two units
+  if(kind==='unite'){const o=pick(METRE_OBJ()),txt=tt('Combien mesure {o}, à peu près ?',{o:o[1]}),ok=o[3]+' '+(o[2]?'m':'cm');
+   return{html:pbq(txt)+`<div class="bignum emo">${o[0]}</div>`,say:txt,choices:shuffle([ok,...o[4].split('|')]),a:ok,k:'u'+o[0],l:tt('Mètres et centimètres'),calc:['',ok,''],
     why:o[2]?tt('C’est grand : on mesure en mètres. Un mètre, c’est à peu près un grand pas.'):tt('C’est petit : on mesure en centimètres. Un centimètre, c’est à peu près la largeur d’un ongle.')}}
   if(kind==='conv'){const back=Math.random()<.5,txt=back?tt('100 centimètres, c’est combien de mètres ?'):tt('1 mètre, c’est combien de centimètres ?');
    return{html:pbq(txt),say:txt,a:back?1:100,k:'c'+back,l:tt('Mètres et centimètres'),calc:back?['100 cm = ',1,' m']:['1 m = ',100,' cm'],why:tt('Dans 1 mètre, il y a 100 centimètres : 1 m = 100 cm.')}}
   const cm=Math.random()<.5,R=[tt('la largeur d’un ongle'),tt('un grand pas'),tt('un crayon'),tt('une maison')],ans=R[cm?0:1],txt=cm?tt('Qu’est-ce qui mesure à peu près 1 centimètre ?'):tt('Qu’est-ce qui mesure à peu près 1 mètre ?');
   return{html:pbq(txt),say:txt,choices:shuffle(R),a:ans,k:'r'+cm,l:tt('Mètres et centimètres'),calc:['',ans,''],why:cm?tt('Un centimètre, c’est tout petit : à peu près la largeur d’un ongle.'):tt('Un mètre, c’est à peu près un grand pas d’adulte, ou la hauteur d’une table et demie.')}},
- bourses:(m)=>{const D=UIL==='zh'?(m>20?[20,10,5,1]:[10,5,1]):(m>20?[20,10,5,2,1]:[10,5,2,1]),make=()=>{const k=rnd(2,5),c=Array.from({length:k},()=>pick(D));return c.sort((a,b)=>b-a)};
-  let A,B,sa,sb;do{A=make();B=make();sa=A.reduce((x,y)=>x+y,0);sb=B.reduce((x,y)=>x+y,0)}while(sa===sb||sa>m||sb>m||(Math.random()<.5&&(A.length>B.length)===(sa>sb)));
-  const ch=[tt('le rouge|porte-monnaie'),tt('le bleu|porte-monnaie')],ans=ch[sa>sb?0:1],txt=tt('Quel porte-monnaie contient le plus d’argent ?'),pm=(c,cl)=>`<div class="pm ${cl}">${c.map(v=>`<span class="${v>=5?'bill b'+v:'coin c'+v}">${money(v)}</span>`).join('')}</div>`;
-  return{html:pbq(txt)+`<div class="purses">${pm(A,'red')}${pm(B,'blue')}</div>`,say:txt,choices:ch,a:ans,k:'b'+A.join('.')+'/'+B.join('.'),l:tt('Comparer deux porte-monnaie'),calc:['',ans,''],
-   why:tt('Le rouge : {a} = {sa}. Le bleu : {b} = {sb}. Compte la valeur, pas le nombre de pièces.',{a:A.map(money).join(' + '),sa:money(sa),b:B.map(money).join(' + '),sb:money(sb)})}},
+ // CON-141: four purses (red, blue, green, yellow), one richest; half the time the purse with the most coins is not the richest
+ bourses:(m)=>{const D=UIL==='zh'?(m>20?[20,10,5,1]:[10,5,1]):(m>20?[20,10,5,2,1]:[10,5,2,1]),make=()=>{const k=rnd(2,5),c=Array.from({length:k},()=>pick(D));return c.sort((a,b)=>b-a)},sum=c=>c.reduce((x,y)=>x+y,0);
+  const trap=Math.random()<.5;let P,S,best;do{P=[make(),make(),make(),make()];S=P.map(sum);best=S.indexOf(Math.max(...S))}
+   while(new Set(S).size<4||S.some(v=>v>m)||(trap&&P.some((c,j)=>j!==best&&c.length>P[best].length)===false));
+  const ch=[tt('le rouge|porte-monnaie'),tt('le bleu|porte-monnaie'),tt('le vert|porte-monnaie'),tt('le jaune|porte-monnaie')],ans=ch[best],txt=tt('Quel porte-monnaie contient le plus d’argent ?'),
+   CL=['red','blue','green','yellow'],pm=(c,cl)=>`<div class="pm ${cl}">${c.map(v=>`<span class="${v>=5?'bill b'+v:'coin c'+v}">${money(v)}</span>`).join('')}</div>`;
+  return{html:pbq(txt)+`<div class="purses">${P.map((c,j)=>pm(c,CL[j])).join('')}</div>`,say:txt,choices:ch,a:ans,k:'b'+P.map(c=>c.join('.')).join('/'),l:tt('Comparer des porte-monnaie'),calc:['',ans,''],
+   why:tt('Le plus riche est {p} : {a} = {s}. Compte la valeur, pas le nombre de pièces.',{p:ans,a:P[best].map(money).join(' + '),s:money(S[best])})}},
  // m 3 (backlog CON-68): she places the small hand herself on a whole hour, the big hand stays on 12 (drawClock)
  horloge:(m,lo=0)=>{if(m>=3&&Math.random()<(lo>=2?.6:.4)){const h=rnd(1,12),txt=(h===1?tt('Place la petite aiguille pour qu’il soit 1 heure.'):tt('Place la petite aiguille pour qu’il soit {h} heures.',{h}));
    return{setclock:{from:pick([1,2,3,4,5,6,7,8,9,10,11].filter(x=>x!==h&&Math.abs(x-h)!==1))},html:pbq(txt),say:txt,a:h,k:'s'+h,l:tt('Place la petite aiguille'),calc:[tt('La petite aiguille montre le|horloge')+' ',h,''],
@@ -6577,19 +6605,21 @@ function collTiles(){const cats=pickCats(),pets=myPets(),cur=myPet(),made=!!stor
  const m=myStickers(),rec=lastUnlocks(Object.keys(CATS),'S').map(u=>'s:'+u.c+':'+u.e.slice(1)).filter(k=>m.includes(k)),stk=[...m.filter(k=>k[0]==='m'),...rec].slice(-3);
  const all=wardrobe(),id=x=>x.c+':'+x.s+':'+x.j,wrec=lastUnlocks(Object.keys(EQUIP),'ARC').map(u=>{const k=u.e[0],j=+u.e.slice(1);return{s:k==='R'?'robe':k==='C'?'shoes':slotOf(u.c,j),c:u.c,j}}).filter(x=>all.some(y=>id(y)===id(x))),wshow=[...all.filter(x=>!wrec.some(y=>id(y)===id(x))),...wrec].slice(-3);
  // no more « X sur Y » under the names (backlog JEU-24, Glums 2026-12-22): a picture and a name, like the activities
+ // JEU-101 (Glums 25/12, « les dessins sont minuscules »): ONE big drawing per tile, the newest one (lists newest first;
+ // the CSS shows only the first picture of each tile)
  const face=`<span class="stk face mascot">${avatarSVG('',0,null,{noPet:true,head:true})}</span>`;
  const tile=(go,col,pics,title,cls)=>`<button class="tile${cls?' '+cls:''}" data-go="${go}" style="background:var(${col})"><span class="tstk">${pics||'<span class="stk empty"></span>'}</span><span><b>${title}</b></span></button>`;
  return `<div class="tiles coll">
   ${tile('#perso','--t-perso',face,made?tt('Moi'):tt('Crée ton personnage !'))}
-  ${tile('#garderobe','--t-wardrobe',wshow.map(x=>`<span class="stk wit">${wearPicture(x)}</span>`).join(''),tt('Ma garde-robe'),'wardrobe')}
+  ${tile('#garderobe','--t-wardrobe',wshow.slice().reverse().map(x=>`<span class="stk wit">${wearPicture(x)}</span>`).join(''),tt('Ma garde-robe'),'wardrobe')}
   ${tile('#familiers','--t-pets',petShow.map(p=>`<span class="stk">${petPicture(p.cat,p.i,p.stage)}</span>`).join(''),tt('Mes familiers'))}
   ${tile('#bestiaire','--t-best',won.map(x=>`<span class="stk">${monsterSVG(x.lvl,x.a,x.lang)}</span>`).join(''),tt('Mon bestiaire'))}
   ${tile('#themes','--t-themes',thShow.map(t=>`<span class="stk tw">${themeSwatch(t.c,t.i)}</span>`).join(''),tt('Mes thèmes'))}
-  ${tile('#album','--t-album',stk.map(k=>`<span class="stk">${stickerArt(k)}</span>`).join(''),tt('Mes stickers'))}
+  ${tile('#album','--t-album',stk.slice().reverse().map(k=>`<span class="stk">${stickerArt(k)}</span>`).join(''),tt('Mes stickers'))}
   ${(()=>{const D=dipAll(),L=dipList();/* 4.105 (JEU-04): diplomas, a wide tile under the six */
-   return tile('#diplomes','--t-dipl',L.filter(x=>D[x.id]).slice(-3).map(x=>`<span class="stk dipk">${dipThumb(x)}</span>`).join(''),tt('Mes diplômes'))})()}
+   return tile('#diplomes','--t-dipl',L.filter(x=>D[x.id]).slice(-3).reverse().map(x=>`<span class="stk dipk">${dipThumb(x)}</span>`).join(''),tt('Mes diplômes'))})()}
   ${(()=>{const M=Object.keys(MINI),h=M.filter(miniHave);/* JEU-10: the mini-games, next to the diplomas */
-   return tile('#minijeux','--t-mini',h.map(c=>`<span class="stk dipk mini">${miniArt(c)}</span>`).join(''),tt('Mes mini-jeux'))})()}
+   return tile('#minijeux','--t-mini',h.slice().reverse().map(c=>`<span class="stk dipk mini">${miniArt(c)}</span>`).join(''),tt('Mes mini-jeux'))})()}
   ${fxCats().length?fxTile(tile):'' /* JEU-67: Mes effets, once a shown subject has effects */}</div>`}
 /* ---------- Espace parents, on the home page ---------- */
 // Backlog PAR-12 (Glums 2026-12-21): « Réglages de la dictée », « Envoyer des devoirs », « Voix » and « Journal d'usage »
@@ -7729,7 +7759,7 @@ function miniWhy(id,l){const cat=miniCat(id),open=miniOpen(id),G=MINI_GOAL[id];
  return tt('Réussis d’abord le niveau {p}. Les niveaux s’ouvrent un par un.',{p:open})}
 const MINI_LV={motsmeles:l=>({S:7+Math.floor(l/3),n:Math.min(8,4+Math.floor(l/2)),back:l>=6}),
  vivant:l=>({auto:l>=3?Math.max(2000,6000-(l-3)*600):0,minus:l>=6}),
- drapeaux:l=>({k:Math.min(6,3+Math.floor(l/3))})};
+ drapeaux:l=>({k:Math.min(6,4+Math.floor(l/4))})}; // CON-141: never fewer than 4 flags (4 at levels 0-3, 5 at 4-7, 6 from 8)
 
 /* Mots mêlés (Dictée, Glums' card: the numbers in letters): the words of 5 numbers hidden in a grid, across or down
    only (CP); the clue is the number in digits; she slides her finger over a word. Numbers in the language of her
@@ -7803,23 +7833,24 @@ function miniDrapeaux(cat){if(!window.GEO){view().innerHTML=`<p class="note">${t
  window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
 /* ---------- JEU-59: « La catapulte à peinture », the mini-game of the Orthographe ---------- */
 /* Glums (22/12/2026): « pour le mini jeu de l'orthographe, un jeu fun »; he chose this one after playing a test page.
-   A word is said and shown with its picture and a hole; three monsters on swings each hold a way to write the missing
+   A word is said and shown with its picture and a hole; four monsters on swings (three before CON-141) each hold a way to write the missing
    sound; she pulls the slingshot and throws a ball of paint at the right one. The child never sees a whole word badly
    written. A right one falls, painted, and its letters fly into the word; a wrong one leaves with its swing and the paint
    splashes the screen. After 8 words, a paint battle of 12 seconds: every tap throws a ball. Nothing to lose.
    The words are those of the Lecture packs (their voice and their drawing are already in the app): nothing to record
    but the rule. Function declarations only: miniName() and the unlocks read MINI before this file runs. */
-// before|right letters|after|drawing (art/lw)|two other ways to write the same sound, by step of difficulty
+// before|right letters|after|drawing (art/lw)|three other ways to write the same sound (CON-141: four swings), by step of difficulty;
+// never one that makes a real word of the same sound (« ballons », « tee », « beard », « short »)
 function cataWords(){return {fr:[
- 'cha|t||1f431|d,s m|o|to|1f3cd|au,eau v|é|lo|1f6b2|è,ê r|o|be|1f457|au,eau lou|p||1f43a|t,d |é|cole|1f3eb|è,ê li|t||1f6cf|p,d r|o|se|1f339|au,eau b|é|bé|1f476|è,ê sa|c||1f392|k,q t|o|mate|1f345|au,eau p|o|mme|1f34e|au,eau rob|o|t|1f916|au,eau |k|oala|1f428|c,qu',
- 'm|ai|son|1f3e0|è,ei bat|eau||26f5|au,o ois|eau||1f426|au,o cad|eau||1f381|au,o |c|itron|1f34b|s,ss |g|irafe|1f992|j,ge lap|in||1f430|ain,un tr|ain||1f686|in,un ball|on||1f388|om,ont mout|on||1f411|om,ont b|on|bon|1f36c|om,ont sav|on||1f9fc|om,ont r|oi||1f934|oua,wa va|ch|e|1f404|sh,j ét|oi|le|2b50|oua,wa sap|in||1f332|ain,un',
- 'p|ain||1f35e|in,un m|ain||270b|in,un chap|eau||1f452|au,o gât|eau||1f382|au,o mant|eau||1f9e5|au,o d|au|phin|1f42c|o,eau ch|au|ssure|1f45f|o,eau poi|ss|on|1f41f|s,ç ta|ss|e|2615|s,c gla|ç|on|1f9ca|c,ss serp|en|t|1f40d|an,em d|en|t|1f9b7|an,em |gu|itare|1f3b8|g,j fr|ai|se|1f353|è,ei n|ei|ge|2744|è,ai',
- 'éléph|an|t|1f418|en,am ch|am|pignon|1f344|an,en sol|eil||2600|eille,ei ab|eille||1f41d|eil,ei or|eille||1f442|eil,ei gren|ouille||1f438|ouil,ouye citr|ouille||1f383|ouil,ouye pap|ill|on|1f98b|y,il f|euille||1f343|euil,eille cra|y|on|270f|ill,i cana|rd||1f986|r,re'],
+ 'cha|t||1f431|d,s,x m|o|to|1f3cd|au,eau,ô v|é|lo|1f6b2|è,ê,ai r|o|be|1f457|au,eau,ô lou|p||1f43a|t,d,x |é|cole|1f3eb|è,ê,ai li|t||1f6cf|p,d,x r|o|se|1f339|au,eau,ô b|é|bé|1f476|è,ê,ai sa|c||1f392|k,q,ck t|o|mate|1f345|au,eau,ô p|o|mme|1f34e|au,eau,ô rob|o|t|1f916|au,eau,ô |k|oala|1f428|c,qu,q',
+ 'm|ai|son|1f3e0|è,ei,ê bat|eau||26f5|au,o,ô ois|eau||1f426|au,o,ô cad|eau||1f381|au,o,ô |c|itron|1f34b|s,ss,ç |g|irafe|1f992|j,ge,gg lap|in||1f430|ain,un,ein tr|ain||1f686|in,un,ein ball|on||1f388|om,ont,ond mout|on||1f411|om,ont,ond b|on|bon|1f36c|om,ont,ond sav|on||1f9fc|om,ont,ond r|oi||1f934|oua,wa,oy va|ch|e|1f404|sh,j,sch ét|oi|le|2b50|oua,wa,oy sap|in||1f332|ain,un,ein',
+ 'p|ain||1f35e|in,un,ein m|ain||270b|in,un,ein chap|eau||1f452|au,o,ô gât|eau||1f382|au,o,ô mant|eau||1f9e5|au,o,ô d|au|phin|1f42c|o,eau,ô ch|au|ssure|1f45f|o,eau,ô poi|ss|on|1f41f|s,ç,sc ta|ss|e|2615|s,c,ç gla|ç|on|1f9ca|c,ss,s serp|en|t|1f40d|an,em,am d|en|t|1f9b7|an,em,am |gu|itare|1f3b8|g,j,gh fr|ai|se|1f353|è,ei,ê n|ei|ge|2744|è,ai,ê',
+ 'éléph|an|t|1f418|en,am,em ch|am|pignon|1f344|an,en,em sol|eil||2600|eille,ei,eye ab|eille||1f41d|eil,ei,eye or|eille||1f442|eil,ei,eye gren|ouille||1f438|ouil,ouye,ouy citr|ouille||1f383|ouil,ouye,ouy pap|ill|on|1f98b|y,il,i f|euille||1f343|euil,eille,euye cra|y|on|270f|ill,i,il cana|rd||1f986|r,re,rt'],
  en:[
- '|c|at|1f431|k,ck du|ck||1f986|k,c so|ck||1f9e6|k,c clo|ck||23f0|k,c |k|ing|1f934|c,ck be|ll||1f514|l,le fi|sh||1f41f|ch,s |sh|ip|1f6a2|ch,s |sh|ell|1f41a|ch,s |ch|ick|1f424|sh,tch bu|s||1f68c|ss,z bo|x||1f4e6|ks,cks',
- 'r|ai|n|1f327|ay,a tr|ai|n|1f686|ay,a sn|ai|l|1f40c|ay,a sh|ee|p|1f411|ea,e tr|ee||1f333|ea,y b|ee||1f41d|ea,y s|ee|d|1f331|ea,e m|oo|n|1f319|ue,ew sp|oo|n|1f944|ue,ew b|oa|t|26f5|ow,oe g|oa|t|1f410|ow,oe c|oa|t|1f9e5|ow,oe s|oa|p|1f9fc|ow,oe st|ar||2b50|a,or c|or|n|1f33d|aw,ore sh|ar|k|1f988|a,or',
- 'c|ow||1f42e|ou,au |ow|l|1f989|ou,au h|ou|se|1f3e0|ow,au m|ou|se|1f42d|ow,au cl|ou|d|2601|ow,au c|oi|n|1fa99|oy,oe b|oy||1f466|oi,oe t|oy||1f9f8|oi,oe b|ir|d|1f426|er,ur g|ir|l|1f467|er,ur sh|ir|t|1f455|er,ur c|a|ke|1f382|ai,ay sn|a|ke|1f40d|ai,ay b|i|ke|1f6b2|ie,igh k|i|te|1fa81|ie,igh b|o|ne|1f9b4|oa,ow r|o|se|1f339|oa,ow',
- '|ph|one|1f4f1|f,ff dol|ph|in|1f42c|f,ff |wh|ale|1f433|w,wr l|igh|t|1f4a1|ie,i l|ea|f|1f343|ee,e t|ea||1f375|ey,ie ch|air||1fa91|are,ear t|oo|th|1f9b7|ue,ew b|oo|k|1f4d6|u,ou ra|bb|it|1f430|b,dd']}}
+ '|c|at|1f431|k,ck,q du|ck||1f986|k,c,q so|ck||1f9e6|k,c,q clo|ck||23f0|k,c,q |k|ing|1f934|c,ck,q be|ll||1f514|l,le,el fi|sh||1f41f|ch,s,ss |sh|ip|1f6a2|ch,s,sch |sh|ell|1f41a|ch,s,sch |ch|ick|1f424|sh,tch,tsh bu|s||1f68c|ss,z,ce bo|x||1f4e6|ks,cks,cs',
+ 'r|ai|n|1f327|ay,a,ae tr|ai|n|1f686|ay,a,ae sn|ai|l|1f40c|ay,a,ae sh|ee|p|1f411|ea,e,ie tr|ee||1f333|ea,y,ie b|ee||1f41d|ea,y,ie s|ee|d|1f331|ea,e,ie m|oo|n|1f319|ue,ew,ou sp|oo|n|1f944|ue,ew,ou b|oa|t|26f5|ow,oe,oh g|oa|t|1f410|ow,oe,oh c|oa|t|1f9e5|ow,oe,oh s|oa|p|1f9fc|ow,oe,oh st|ar||2b50|a,or,arr c|or|n|1f33d|aw,ore,oor sh|ar|k|1f988|a,or,arr',
+ 'c|ow||1f42e|ou,au,aow |ow|l|1f989|ou,au,aow h|ou|se|1f3e0|ow,au,aow m|ou|se|1f42d|ow,au,aow cl|ou|d|2601|ow,au,aow c|oi|n|1fa99|oy,oe,oye b|oy||1f466|oi,oe,oye t|oy||1f9f8|oi,oe,oye b|ir|d|1f426|er,ur,or g|ir|l|1f467|er,ur,or sh|ir|t|1f455|er,ur,ear c|a|ke|1f382|ai,ay,ei sn|a|ke|1f40d|ai,ay,ei b|i|ke|1f6b2|ie,igh,y k|i|te|1fa81|ie,igh,y b|o|ne|1f9b4|oa,ow,oh r|o|se|1f339|oa,ow,oh',
+ '|ph|one|1f4f1|f,ff,gh dol|ph|in|1f42c|f,ff,gh |wh|ale|1f433|w,wr,ww l|igh|t|1f4a1|ie,i,y l|ea|f|1f343|ee,e,ei t|ea||1f375|ey,ie,ei ch|air||1fa91|are,ear,aire t|oo|th|1f9b7|ue,ew,ou b|oo|k|1f4d6|u,ou,ue ra|bb|it|1f430|b,dd,p']}}
 function cataLang(){return UIL==='en'?'en':'fr'} // Orthographe has no word in Mandarin yet: the French ones there
 function cataList(l){const T=cataWords()[cataLang()];return T[l].split(' ').map(x=>{const [a,g,z,im,w]=x.split('|');return {a,g,z,im,w:w.split(','),say:a+g+z}})}
 // the words of a game: 5 of the step of this level, 3 of the steps before (step 0 has only its own)
@@ -7851,12 +7882,12 @@ function cataPlay(cat){
  const sling=()=>({x:W/2,y:H-Math.max(104,H*.21)}),reach=()=>Math.min(H-sling().y-S*.24,130),G=()=>H*2.1;
 
  function size(){if(W&&phoneTurned())return;const before=wall,was=W;W=innerWidth;H=innerHeight;R=Math.min(2,devicePixelRatio||1);cv.width=W*R;cv.height=H*R;
-  wall=document.createElement('canvas');wall.width=W*R;wall.height=H*R;wx=wall.getContext('2d');if(was)wx.drawImage(before,0,0,wall.width,wall.height);wx.scale(R,R);S=Math.max(76,Math.min(W/4.5,H*.19,150));place()}
- // three swings, side by side at different heights; the swing never takes a sign out of a narrow screen
- function place(){const gap=Math.min(W/3.35,S*2.1);amp=Math.min(sway,Math.max(.04,(W/2-gap-S*.2)/(H*.52)));swings.forEach((s,i)=>{s.px=W/2+(i-1)*gap;s.len=H*(.40+[.03,.12,0][(i+s.k)%3])+(H<620?20:0)})}
+  wall=document.createElement('canvas');wall.width=W*R;wall.height=H*R;wx=wall.getContext('2d');if(was)wx.drawImage(before,0,0,wall.width,wall.height);wx.scale(R,R);S=Math.max(58,Math.min(W/5.6,H*.19,150));place()} // CON-141: four swings, so a smaller S (the hit boxes never overlap)
+ // four swings (CON-141), side by side at different heights; the swing never takes a sign out of a narrow screen
+ function place(){const n=swings.length||4,gap=Math.min((W-S*.4)/n,S*2.1),edge=(n-1)/2*gap;amp=Math.min(sway,Math.max(.04,(W/2-edge-S*.6)/(H*.52)));swings.forEach((s,i)=>{s.px=W/2+(i-(n-1)/2)*gap;s.len=H*(.40+[.03,.13,0,.09][(i+s.k)%4])+(H<620?20:0)})}
  function newWord(){const w=list[wi];busy=false;first=true;mode='play';card.hidden=false;q('.catac img').src=`art/lw/${w.im}.webp`;q('.cataw').innerHTML=`${esc(w.a)}<i class="catag">?</i>${esc(w.z)}`;
   q('.catad').innerHTML=list.map((_,i)=>`<i${i<wi?` style="background:${PAINT[i%7]}"`:''}></i>`).join('');
-  const m=shuffle(MON),ph=u(0,6);swings=shuffle([w.g,...w.w]).map((t,i)=>({t,good:t===w.g,im:m[i],k:wi,ph:ph+i*.4,drop:-1,state:'in',sq:0}));place();later(sayWord,350)}
+  const m=shuffle(MON),ph=u(0,6);swings=shuffle([w.g,...w.w]).map((t,i)=>({t,good:t===w.g,im:m[i],k:wi,ph:ph+i*.25,drop:-1,state:'in',sq:0}));place();later(sayWord,350)}
  const pos=s=>{const a=Math.sin(T*speed*1.5+s.ph)*amp,l=s.len*(1+s.drop);return{a,x:s.px+Math.sin(a)*l,y:Math.cos(a)*l}};
  // the monster (a circle) or its sign (a box)
  const touches=(s,x,y)=>{const p=pos(s),r=S*.17;return Math.hypot(x-p.x,y-(p.y-S*.42))<S*.46+r||(Math.abs(x-p.x)<S*.46+r&&y>p.y-r&&y<p.y+S*.7+r)};
@@ -7901,7 +7932,7 @@ function cataPlay(cat){
  function ball(x,y,r,col){cx.fillStyle=col;cx.strokeStyle=INK;cx.lineWidth=3;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.stroke();cx.fillStyle='rgba(255,255,255,.65)';cx.beginPath();cx.ellipse(x-r*.35,y-r*.4,r*.25,r*.15,-.6,0,7);cx.fill()}
  // a line with the ink outline of the app's drawings
  function cord(path,w,col,edge){[[INK,w+edge],[col,w]].forEach(([c,l])=>{cx.strokeStyle=c;cx.lineWidth=l;cx.beginPath();path();cx.stroke()})}
- function drawSwing(s){const p=pos(s),rope=S*.42,here=s.state!=='fall',f=s.t.length>3?.3:.42;cx.save();cx.lineCap='round';cx.translate(p.x,p.y);cx.rotate(-p.a);
+ function drawSwing(s){const p=pos(s),rope=S*.42,here=s.state!=='fall',f=s.t.length>4?.24:s.t.length>3?.3:.42;cx.save();cx.lineCap='round';cx.translate(p.x,p.y);cx.rotate(-p.a);
   cord(()=>{[-rope,rope].forEach(x=>{cx.moveTo(x,0);cx.lineTo(x,-H)})},3.5,'#d9a566',3.5);if(here)mon(s.im,0,-S*.44,S*.98,0,Math.sin(s.sq*9)*s.sq);
   cx.fillStyle='#b8743c';cx.strokeStyle=INK;cx.lineWidth=3;box(-S*.52,-S*.05,S*1.04,S*.12,5);cx.fill();cx.stroke();
   if(here){cx.beginPath();[-S*.25,S*.25].forEach(x=>{cx.moveTo(x,S*.07);cx.lineTo(x,S*.16)});cx.stroke();cx.fillStyle='#fff8ea';box(-S*.46,S*.15,S*.92,S*.56,12);cx.fill();cx.stroke();cx.fillStyle=INK;cx.font=`700 ${S*f}px Andika,sans-serif`;cx.textAlign='center';cx.fillText(s.t,0,S*(.43+f*.29))}
@@ -8058,10 +8089,10 @@ function tutoPending(){return store.get('devoirs.tuto',0)===1&&!ftueNeeded()}
 // opening goes back to the three eggs. Also gives it back to the children who lost it before this fix.
 function tutoEggPending(){return store.get('devoirs.tuto',0)===2&&!petBonus()&&!ftueNeeded()}
 function tutoQs(){return [
- {g:'tap',tip:tt('Pour répondre, touche la bonne réponse. Combien vois-tu de pommes ?'),q:'🍎 🍎',choices:['1','2','3'],a:'2'},
+ {g:'tap',tip:tt('Pour répondre, touche la bonne réponse. Combien vois-tu de pommes ?'),q:'🍎 🍎',choices:['1','2','3','4'],a:'2'},
  {g:'pad',tip:tt('Ici, tape le nombre avec les touches, puis touche la coche verte.'),q:'2 + 1 = ?',a:'3'},
- {g:'ear',tip:tt('Touche Écouter pour entendre le nombre, puis touche-le.'),say:tt('cinq|nombre dit'),choices:['4','5','6'],a:'5'},
- {g:'end',tip:tt('Dernier coup ! Touche le plus grand nombre.'),choices:['3','8','1'],a:'8'}]}
+ {g:'ear',tip:tt('Touche Écouter pour entendre le nombre, puis touche-le.'),say:tt('cinq|nombre dit'),choices:['4','5','6','7'],a:'5'},
+ {g:'end',tip:tt('Dernier coup ! Touche le plus grand nombre.'),choices:['3','8','1','5'],a:'8'}]}
 // every sentence the tutorial says (recorded by tools/voix.mjs through guideSayAll)
 // PAR-41: here every answer hits; the child is told that it stops with Pépin
 function tutoEndSay(){return tt("Bravo, tu as battu Pépin ! Attention : les prochains monstres, seules les bonnes réponses les touchent. Et regarde, l'œuf bouge…")}
@@ -8389,7 +8420,11 @@ function fxAllOf(cat){if(!FX[cat]||!CATS[cat])return [];const js=new Set([...gea
  return [...js].sort((a,b)=>a-b).map(j=>fxOf(cat,j)).filter(Boolean)}
 function fxCats(){return shown().filter(c=>fxAllOf(c).length)}
 // the home tile: up to three effects she has won
-function fxTile(tile){const L=myFx().slice(-3);return tile('#effets','--t-fx',L.map(f=>`<span class="stk fxk">${fxIcon(f)}</span>`).join(''),tt('Mes effets'))}
+// JEU-100 (Glums 25/12): the tile showed up to nine small motifs that ran over « Mes mini-jeux ». Now one effect, the
+// newest, its three motifs in a triangle inside a square, as big as the drawings of the other tiles (JEU-101)
+function fxTri(f){const G=fxGlyphs(f),P=G[0]==='confetti'?[[1,-9.5,12],[-6.5,1.5,-28],[6,8,-8]]:[[0,-6.2,0],[-7.2,6,-10],[7.2,6,10]];
+ return '<span class="fxq"><svg viewBox="-16.5 -16.5 33 33" aria-hidden="true">'+P.map(([x,y,r],k)=>{const g=G[k%G.length];return '<g transform="translate('+x+' '+y+') rotate('+r+') scale('+(g==='confetti'?1.45:.95)+')">'+fxGlyph(g,f.c[k%f.c.length],20).replace(/<svg[^>]*>|<\/svg>/g,'')+'</g>'}).join('')+'</svg></span>'}
+function fxTile(tile){const f=myFx().slice(-1)[0];return tile('#effets','--t-fx',f?`<span class="stk fxk">${fxTri(f)}</span>`:'',tt('Mes effets'))}
 function fxScreen(){header(tt('Mes effets'),'#');const mine=new Set(myFx().map(fxKey)),cur=fxCur();
  const card=f=>mine.has(fxKey(f))?`<button class="fxcard" data-fx="${fxKey(f)}" aria-pressed="${!!cur&&fxKey(cur)===fxKey(f)}"><span class="fxbig">${fxIcon(f,1)}</span><b>${esc(cap(fxName(f)))}</b></button>`
   :`<div class="fxcard locked"><span class="fxbw"><span class="fxbig">${fxIcon(f,1)}</span>${lockBadge(0)}</span><b>???</b></div>`;

@@ -1,7 +1,7 @@
 // CON-77 (Glums 23/12, « Vérifie que les exercices comportent au moins 8 questions et fais-en une obligation ») : dans les
 // trois langues, à chaque niveau du CP, chaque exercice proposé est ouvert pour de vrai et ses questions sont comptées.
 // Échoue quand une série a moins de EX_MIN questions différentes, quand une question dépasse la classe de l'enfant, ou
-// quand un exercice s'affiche avant son niveau. Lancé avant chaque version (tools/release.json).
+// quand un exercice s'affiche avant son niveau, ou quand une question a moins de 4 réponses hors des exceptions (CON-141). Lancé avant chaque version (tools/release.json).
 //   node tools/check-series.mjs [content.json]   (défaut : ../devoirs-data/content.json ; s'il est absent, comme sur
 //   GitHub, seules la Géographie et la Lecture sont contrôlées : leurs questions sont dans l'app)
 import { chromium } from 'playwright';
@@ -32,11 +32,17 @@ for (const ui of ['fr', 'en', 'zh']) {
     const lvlOf = q => { const x = ((C[q.catId] || {}).questions || []).find(x => x.id === q.id); return x ? +x.lvl : null; };
     const count = (cat, lg, L, id, title, step, run, top) => {
       let min = Infinity;
-      for (let z = 0; z < tirages; z++) { cap = null; run(id); const qs = cap || []; min = Math.min(min, new Set(qs.map(qKeyOf)).size);
+      for (let z = 0; z < tirages; z++) { cap = null; run(id); const qs = cap || []; four(cat, lg, L, title, qs); min = Math.min(min, new Set(qs.map(qKeyOf)).size);
         const hard = qs.filter(q => lvlOf(q) > top); if (hard.length) out.push(`${cat} ${lg} niveau ${L}, ${title} : question au-dessus de la classe (${hard[0].id})`); }
       seen[cat] = (seen[cat] || 0) + 1;
       if (min < EX_MIN) out.push(`${cat} ${lg} niveau ${L}, ${title}${step == null ? '' : `, étape ${step + 1}`} : ${min} question(s)`);
     };
+    // CON-141 (Glums 25/12, « j'en veux tout le temps 4 ») : quatre réponses partout au CP, sauf là où il n'en existe pas
+    // d'autre : la balance à deux plateaux (masse), pair ou impair (pair), main gauche ou droite (Géographie, :main:), la
+    // case du son, une par syllabe (Lecture, pos:). Plus petit / plus grand / pareil se touche sans liste (cmp).
+    const fewOk = (cat, q) => cat === 'maths' ? ['masse', 'pair'].includes(q.type) : cat === 'geo' ? /:main:/.test(q.k || '') : cat === 'lecture' ? /^pos:/.test(q.key || '') : false;
+    const four = (cat, lg, L, title, qs) => { for (const q0 of qs) { let q = q0; try { if (cat === 'geo' && !q.choices && !q.say && q.k) q = makeGeo(q) || q; } catch (e) {}
+      const n = (q.choices || q.opts || q.flags || q.ch || []).length; if (n && n < 4 && !fewOk(cat, q)) out.push(`${cat} ${lg} niveau ${L}, ${title} : ${n} réponses au lieu de 4 (${String(q.k || q.key || q.id || '').slice(0, 30)})`); } };
     const qKeyOf = q => q.k ? qKey(q) : (q.id || '') + ':' + (q.key || (q.src ? q.src.join('|') : q.tx ? q.tx.p + '|' + q.qi : q.t ? q.t.p : JSON.stringify(q)));
     // CON-99: an item with its own line under the title (x.sub, the trip around the world) is not a series of questions
     const subject = (cat, lg, open, run, keyId) => {
@@ -60,6 +66,10 @@ for (const ui of ['fr', 'en', 'zh']) {
     for (let L = 0; L <= end; L++) { store.set(lvlKey('lecture', lang), L);
       for (const id of LECT.exIds(lang)) { const f = LECT.firstStep(pk, id); if (f > L) continue;
         for (const k of new Set([f, L])) count('lecture', lang, L, id, LECT.exLabel(lang, id)[1], k, () => { cap = LECT.series(lang, id, k); }, Infinity); } }
+    // CON-141 : le combat contre Pépin du premier lancement, les drapeaux et la catapulte ont aussi quatre réponses
+    if (ui === 'fr') { for (const q of tutoQs()) if (q.choices && q.choices.length < 4) out.push(`premier lancement, Pépin : ${q.choices.length} réponses au lieu de 4`);
+      for (let v = 0; v <= 10; v++) if (MINI_LV.drapeaux(v).k < 4) out.push(`mini-jeu drapeaux niveau ${v} : ${MINI_LV.drapeaux(v).k} drapeaux au lieu de 4`);
+      for (const x of Object.values(cataWords()).flat().join(' ').split(' ')) { const f = x.split('|'); if (new Set([f[1], ...f[4].split(',')]).size < 4) out.push(`catapulte : moins de 4 écritures pour ${f[0] + f[1] + f[2]}`); } }
     return { out: [...new Set(out)], seen };
   }, [ui, CLASSE, TIRAGES]);
   bad.push(...r.out.map(x => `${ui} : ${x}`)); total += Object.values(r.seen).reduce((a, n) => a + n, 0);
@@ -69,4 +79,4 @@ for (const ui of ['fr', 'en', 'zh']) {
 await b.close();
 if (!real) console.log('devoirs-data absent : maths, science, histoire et orthographe non contrôlées ici, elles le sont avant chaque version.');
 if (bad.length) { console.error(`${bad.length} problème(s) :\n` + bad.slice(0, 60).join('\n') + (bad.length > 60 ? `\n… et ${bad.length - 60} autres` : '')); process.exit(1); }
-console.log(`Au moins 8 questions dans chaque exercice du ${CLASSE} (${total} séries).`);
+console.log(`Au moins 8 questions dans chaque exercice du ${CLASSE} (${total} séries), et 4 réponses sauf exceptions (CON-141).`);

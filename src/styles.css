@@ -214,7 +214,7 @@ main:empty{display:none}
 .motif{display:flex;flex-wrap:nowrap;justify-content:center;gap:4px;font-size:min(44px,calc((100vw - 64px) / var(--n,8) - 6px));margin:8px 0}.motif .hole{display:grid;place-items:center;min-width:1.2em;border:3px dashed var(--accent);border-radius:12px;font-family:var(--display);color:var(--accent)}
 .bignum{text-align:center;font-family:var(--display);font-weight:700;font-size:clamp(48px,12vw,72px);line-height:1.1;color:var(--accent)}.bignum.emo{font-size:clamp(56px,14vw,84px)}
 .purses{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}.pm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;border-radius:20px;padding:14px 10px;min-height:96px;border:4px solid}
-.pm.red{border-color:#E5484D;background:color-mix(in srgb,#E5484D 12%,var(--paper))}.pm.blue{border-color:#2B5CC8;background:color-mix(in srgb,#2B5CC8 12%,var(--paper))}
+.pm.red{border-color:#E5484D;background:color-mix(in srgb,#E5484D 12%,var(--paper))}.pm.blue{border-color:#2B5CC8;background:color-mix(in srgb,#2B5CC8 12%,var(--paper))}.pm.green{border-color:#2F9E5B;background:color-mix(in srgb,#2F9E5B 12%,var(--paper))}.pm.yellow{border-color:#E0A800;background:color-mix(in srgb,#E0A800 14%,var(--paper))}
 .pm .coin,.pm .bill{display:grid;place-items:center;font-family:var(--display);font-weight:600;color:#253042}.pm .coin{width:54px;height:54px;border-radius:50%;font-size:15px;background:radial-gradient(circle at 35% 30%,#F7E7A6,#C9A93D)}
 .pm .coin.c2{background:radial-gradient(circle,#F3DC85 0 55%,#B8BCC4 56%)}.pm .coin.c1{background:radial-gradient(circle,#B8BCC4 0 55%,#F3DC85 56%)}.pm .bill{width:84px;height:50px;border-radius:8px;font-size:17px;background:linear-gradient(135deg,#C9CED6,#9CA6B5)}
 .choices button.ok{background:var(--ok);border-color:var(--ok);color:#fff}.choices button.no{background:var(--bad);border-color:var(--bad);color:#fff}
@@ -1438,7 +1438,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .mmc{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;background:var(--paper);border:2px solid var(--line);font-family:var(--display);font-weight:700;font-size:clamp(18px,5vw,30px)}.mmc.sel{background:#FDE68A;border-color:#F5C542}.mmc.got{background:color-mix(in srgb,#34D399 35%,var(--paper));border-color:#34D399}
 .vivcard{display:grid;place-items:center;width:min(220px,50vw);aspect-ratio:1;margin:6px auto;border-radius:28px;background:var(--paper);border:3px solid var(--line);font-size:96px;transition:transform .2s}.vivcard .lwi{width:80%;height:80%;object-fit:contain}.vivcard.ok{border-color:#34D399;transform:scale(1.05)}.vivcard.no{border-color:#E5484D;animation:bubno .4s}
 .vivbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:520px;margin:0 auto;width:100%}.vivbtns .btn{font-size:clamp(18px,4.6vw,24px)}
-.drapname{text-align:center;font-family:var(--display);font-weight:700;font-size:clamp(26px,7vw,40px);margin:6px 0}.drapf{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:560px;margin:0 auto}.drapf .gf.ok{outline:4px solid #34D399}.drapf .gf.no{outline:4px solid #E5484D}
+.drapname{text-align:center;font-family:var(--display);font-weight:700;font-size:clamp(26px,7vw,40px);margin:6px 0}.drapf{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:560px;margin:0 auto}.drapf:has(.gf:nth-child(4):last-child){grid-template-columns:repeat(2,1fr);max-width:420px}.drapf .gf.ok{outline:4px solid #34D399}.drapf .gf.no{outline:4px solid #E5484D}
 /* JEU-32: the levels of a mini-game */
 .mlv{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin:2px auto 6px;max-width:560px}
 .mlvb{min-width:28px;height:30px;border-radius:9px;border:2px solid var(--line);background:var(--paper);font:700 14px var(--display);color:inherit;padding:0 4px;display:grid;place-items:center}
@@ -1740,3 +1740,26 @@ html.cataon{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.map .rg.voyhelp{animation:none}}
 .voyend{text-align:center}
 .voyflags{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:12px 0}.voyflags figure{margin:0}.voyflags img{height:56px;border-radius:6px;box-shadow:0 0 0 2px #2B1E3F}.voyflags figcaption{font-weight:800;margin-top:4px}
+
+/* JEU-100 / JEU-101 (Glums 25/12, « les dessins sont minuscules »): one big drawing per home tile, the newest one;
+   « Mes effets » = one effect in a triangle. The character keeps its size (--perso). Tested 25/12 (backlog-essais/accueil-dessins). */
+.hpage .tile .ic,.hpage .tiles.coll .tstk{flex:1 1 0!important;min-height:0!important;width:100%;container-type:size;display:flex;align-items:center;justify-content:flex-start}
+.hpage .tile .ic>*{width:min(100cqh,53cqw)!important;height:min(100cqh,53cqw)!important;flex:none}
+.hpage .tile .ic img{object-fit:contain}
+.hpage .tiles.coll .tile{align-items:stretch;padding:8px 8px!important}
+.hpage .tiles.acts .tile{padding-top:8px!important;padding-bottom:8px!important}
+.hpage .tiles.coll .tile>span:last-child{flex:none}
+.hpage .tiles.coll .stk svg{overflow:visible}
+.fxq svg{width:100%;height:100%}
+.tiles.coll .tstk .stk.fxk .fxq{display:block;width:100%;height:100%}
+@media (max-width:600px){.hpage{display:grid!important}.hpage .tiles{grid-auto-rows:minmax(80px,1fr)!important;align-content:start}
+ .hpage .tile .ic>*{width:min(100cqh,60cqw)!important}.tile .defi{font-size:11px!important;padding:2px 6px 2px 4px!important;top:6px!important;right:6px!important;gap:2px!important}.tile .defi svg{width:14px!important;height:14px!important}
+ .hpage .tiles.acts{max-height:460px}.hpage.hp2 .tiles,.hpage.hp3 .tiles{max-height:320px}
+ .hpage .tile{min-height:80px!important}}
+.hpage .tiles.coll .tstk{justify-content:center!important}.hpage .tiles.coll .tstk .stk.empty{width:min(72cqh,72cqw)!important;height:min(72cqh,72cqw)!important}
+.hpage .tiles.coll .tstk .stk.face{overflow:visible!important;clip-path:inset(-40% -30% 0 -30%)}.hpage .tiles.coll .tstk .stk.face svg{transform:scale(1.2);transform-origin:50% 55%}
+.hpage .tiles.coll .tstk .stk{width:min(100cqh,100cqw)!important;height:min(100cqh,100cqw)!important;transform:rotate(-3deg)!important}
+.hpage .tiles.coll .tstk .stk.face{transform:none!important}
+.hpage .tiles.coll .tstk .stk:nth-child(n+2){display:none!important}
+.hpage .tiles.coll .tstk .stk.tw{width:min(135cqh,100cqw)!important;height:min(100cqh,74cqw)!important}
+.hpage .tiles.coll .tile[data-go="#familiers"] .stk>*{transform:scale(1.12)}

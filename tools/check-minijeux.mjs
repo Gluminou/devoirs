@@ -29,8 +29,8 @@ await Promise.all(ids.map(async id => { const { ctx, p, err } = await open('#min
   // the catapult: a game starts on « Jouer ! », fills the screen, and leaves nothing behind
   if (id === 'catapulte') { const n = await p.evaluate(() => { const l = []; for (let v = 0; v <= 10; v++) { const w = cataPick(v); if (w.length !== 8 || new Set(w.map(x => x.say)).size !== 8) l.push(v); } return l; });
     if (n.length) bad.push('catapulte : moins de 8 mots différents aux niveaux ' + n);
-    for (const x of await p.evaluate(() => Object.values(cataWords()).flat().join(' ').split(' '))) { const [, g, , im, w] = x.split('|'); if (!existsSync(join(root, 'art/lw', im + '.webp'))) bad.push('catapulte : dessin absent, ' + x); if (new Set([g, ...w.split(',')]).size !== 3) bad.push('catapulte : trois lettres différentes attendues, ' + x); }
-    await p.click('#cgo'); await p.waitForTimeout(700); if ((await p.evaluate(() => _cata.state().swings.length)) !== 3) bad.push('catapulte : la partie ne commence pas');
+    for (const x of await p.evaluate(() => Object.values(cataWords()).flat().join(' ').split(' '))) { const [, g, , im, w] = x.split('|'); if (!existsSync(join(root, 'art/lw', im + '.webp'))) bad.push('catapulte : dessin absent, ' + x); if (new Set([g, ...w.split(',')]).size !== 4) bad.push('catapulte : quatre écritures différentes attendues, ' + x); }
+    await p.click('#cgo'); await p.waitForTimeout(700); if ((await p.evaluate(() => _cata.state().swings.length)) !== 4) bad.push('catapulte : la partie ne commence pas');
     await p.click('.cataq'); await p.waitForTimeout(200); if (await p.$('#cata')) bad.push('catapulte : la croix ne ferme pas le jeu'); }
   if (err.length) bad.push(id + ' : ' + err.join(' ; ')); await ctx.close(); }));
 await b.close(); srv.close();
