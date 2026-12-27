@@ -1,8 +1,8 @@
 {
-  "v": "202612271401",
-  "version": "4.168.1",
-  "date": "2026-12-27",
+  "v": "202612271812",
+  "version": "4.168.2",
+  "date": "2026-12-28",
   "notes": [
-    "le diplôme n'est plus sauté par « Jouer ! » sous un mini-jeu"
+    "après un combat perdu, les cases gagnées gardent leur taille"
   ]
 }

@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.168.2",
+    "date": "2026-12-28",
+    "notes": [
+      "après un combat perdu, les cases gagnées gardent leur taille"
+    ]
+  },
+  {
     "version": "4.168.1",
     "date": "2026-12-27",
     "notes": [
