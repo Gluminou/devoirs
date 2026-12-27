@@ -115,7 +115,7 @@ const plainIc=x=>{const n=EMOI[x];return n&&TI_N.includes(n)?`<svg viewBox="0 0 
 const epStat=(ic,said)=>`<span class="epi"><span class="ic">${plainIc(ic)}</span>${said}</span>`;
 const epStats=l=>`<span class="epis">${l.filter(Boolean).join('')}</span>`;
 const firstStat=n=>n?epStat('🌱',startsText(n)):'';
-const testStat=n=>n?epStat('🗡️',pl(n,tt('{n} test',{n}),tt('{n} tests',{n}))):'';
+const testStat=n=>n?epStat('🗡️',pl(n,tt('{n} combat',{n}),tt('{n} combats',{n}))):'';
 const exoStat=n=>n?epStat('✏️',pl(n,tt('{n} exercice',{n}),tt('{n} exercices',{n}))):'';
 const wonStat=n=>n?epStat('🏅',pl(n,tt('{n} monstre battu',{n}),tt('{n} monstres battus',{n}))):'';
 const timeStat=m=>epStat('⏱',hmText(m));
@@ -202,7 +202,7 @@ function progress(c,l){if(!CATS[c]||!isShown(c)||catSoon(c)){location.replace('#
  l=langCat(c)?(catLangs(c).includes(l)?l:catLangs(c)[0]):'';header(CATS[c].name+(l&&catLangs(c).length>1?' '+LANGS[l].flag:''),'#espace/matieres');
  const L=level(c,l||undefined),n=classSize(c,l),t=lastTest(c,l),K=skills(c,l).sort((a,b)=>(b[3]>0)-(a[3]>0)),P=priorities(c,l);
  const on=started(c,l),done=n&&L>=n;
- view().innerHTML=`<div class="ep adult"><section class="epc eph"><span class="ic">${CATS[c].icon}</span><p class="big">${done?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):on?levelSaid(L,n):tt('Pas commencé')}</p>${barHTML(L,n,on,done,{pct:true})}${startLevel(c,L,l)?epStat('🌱',tt('niveau de départ, à confirmer')):t?epStat('🗡️',tt('Dernier test : {ok}/{n}, {when}',{ok:t.ok,n:t.n,when:esc(whenText(t.d))})):''}</section>
+ view().innerHTML=`<div class="ep adult"><section class="epc eph"><span class="ic">${CATS[c].icon}</span><p class="big">${done?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):on?levelSaid(L,n):tt('Pas commencé')}</p>${barHTML(L,n,on,done,{pct:true})}${startLevel(c,L,l)?epStat('🌱',tt('niveau de départ, à confirmer')):t?epStat('🗡️',tt('Dernier combat : {ok}/{n}, {when}',{ok:t.ok,n:t.n,when:esc(whenText(t.d))})):''}</section>
   ${on?prioCard(P):''}
   ${K.length?`<section class="epc"><h2>${tt('Compétences')}</h2><div class="epl">${K.map(k=>skillRow(k,P.low.some(x=>c==='maths'||k[2]==='💯'?x[0]===k[2]:x[1]===k[0]))).join('')}</div></section>`:''}
   ${started(c,l)?weekCard(c,l):''}${errorsCard(c,l)}

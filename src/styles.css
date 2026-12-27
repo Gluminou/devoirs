@@ -2200,3 +2200,5 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
 @media (min-width:900px) and (orientation:landscape){.classend:not(.nodip){width:min(100%,1080px);display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:32px}.cphero .cpme,.cphero .cpboss{width:150px}.classend .row{flex-wrap:nowrap}.classend .row .btn{font-size:17px;padding-inline:16px}}
 @media (max-width:620px){.cdip.dipmini{width:min(100%,290px)}.cdip.dipmini .dipl{font-size:13px}.cdip.dipmini .dipin{padding:8px}.cdip.dipmini .dipart{width:38px;height:38px}.cdip.dipmini .diptitle{font-size:24px}.cdip.dipmini .dipname{font-size:22px}.cdip.dipmini .dipwhat{font-size:14px}.classend{gap:12px}}
 @media (prefers-reduced-motion:reduce){.cdip.dipmini .dipl{animation:none}}
+/* JEU-140: a diploma of the next class, in sight behind its padlock */
+.dipn.soon{cursor:default;position:relative;padding-right:56px}.dipn.soon .dipni,.dipn.soon b{opacity:.45}.dipn.soon:active{transform:none}.dipn.soon .lk{left:auto;right:14px;margin:-17px 0 0}

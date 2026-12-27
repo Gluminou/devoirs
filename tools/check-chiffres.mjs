@@ -64,7 +64,7 @@ const read = () => p.evaluate(async () => {
   for (const [h, n, part] of subjects) { const [c, l] = h.replace('#suivi/', '').split('/'), k = c + (l ? ':' + l : ''); out.niveaux[k] = n; await open(h);
     const b = V.querySelector('.eph .epb b'); out.niveauxSuivi[k] = b ? num(b.textContent) : null; out.app[k] = n == null ? null : level(c, l || undefined) + 1; // JEU-148: said from 1
     out.parts[k] = part; out.partsJeu[k] = n == null ? 0 : Math.round(level(c, l || undefined) / classSize(c, l) * 100); // PAR-86
-    out.tests[k] = (V.querySelector('.epw') ? said(V.querySelector('.epw')).test : 0) || 0; out.erreurs[k] = V.querySelectorAll('.epe').length; }
+    out.tests[k] = (V.querySelector('.epw') ? said(V.querySelector('.epw')).combat : 0) || 0; out.erreurs[k] = V.querySelectorAll('.epe').length; }
   out.oublies = Object.keys(MSTEPS).filter(t => !MCOMP.some(k => k.types.includes(t)));
   out.betes = {};
   for (const c of ['maths', 'geo', 'science', 'orthographe']) { bestiaryScreen(c); const got = V.querySelectorAll('.ms.got').length, said = num(V.querySelector('.pageline').textContent);
@@ -73,9 +73,9 @@ const read = () => p.evaluate(async () => {
 });
 const check = (when, S, F, PER) => {
   if (see) console.log(when, JSON.stringify(S, null, 1));
-  if (S.aventure) { same(`${when}, première aventure, premiers combats`, S.aventure['premier combat'], F.first); same(`${when}, première aventure, tests`, S.aventure.test, F.tests); same(`${when}, première aventure, victoires`, S.aventure['monstre battu'], F.won); }
+  if (S.aventure) { same(`${when}, première aventure, premiers combats`, S.aventure['premier combat'], F.first); same(`${when}, première aventure, tests`, S.aventure.combat, F.tests); same(`${when}, première aventure, victoires`, S.aventure['monstre battu'], F.won); }
   else bad.push(`${when} : le bilan de la première aventure ne s'affiche pas`);
-  same(`${when}, 7 derniers jours, premiers combats`, S.semaine['premier combat'], F.first); same(`${when}, 7 derniers jours, tests`, S.semaine.test, F.tests); same(`${when}, 7 derniers jours, victoires`, S.semaine['monstre battu'], F.won);
+  same(`${when}, 7 derniers jours, premiers combats`, S.semaine['premier combat'], F.first); same(`${when}, 7 derniers jours, tests`, S.semaine.combat, F.tests); same(`${when}, 7 derniers jours, victoires`, S.semaine['monstre battu'], F.won);
   same(`${when}, tests par matière`, S.tests, PER); same(`${when}, combats quittés`, S.quittes, F.left);
   same(`${when}, niveaux de l'onglet Matières et du détail`, S.niveaux, S.niveauxSuivi); same(`${when}, niveaux de l'Espace parents et du jeu`, S.niveaux, S.app); same(`${when}, pourcentages de l'onglet Matières`, S.parts, S.partsJeu);
   same(`${when}, erreurs par matière`, S.erreurs, ERR); same(`${when}, exercices de maths absents des compétences`, S.oublies, []);

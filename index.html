@@ -2217,6 +2217,8 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
 @media (min-width:900px) and (orientation:landscape){.classend:not(.nodip){width:min(100%,1080px);display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:32px}.cphero .cpme,.cphero .cpboss{width:150px}.classend .row{flex-wrap:nowrap}.classend .row .btn{font-size:17px;padding-inline:16px}}
 @media (max-width:620px){.cdip.dipmini{width:min(100%,290px)}.cdip.dipmini .dipl{font-size:13px}.cdip.dipmini .dipin{padding:8px}.cdip.dipmini .dipart{width:38px;height:38px}.cdip.dipmini .diptitle{font-size:24px}.cdip.dipmini .dipname{font-size:22px}.cdip.dipmini .dipwhat{font-size:14px}.classend{gap:12px}}
 @media (prefers-reduced-motion:reduce){.cdip.dipmini .dipl{animation:none}}
+/* JEU-140: a diploma of the next class, in sight behind its padlock */
+.dipn.soon{cursor:default;position:relative;padding-right:56px}.dipn.soon .dipni,.dipn.soon b{opacity:.45}.dipn.soon:active{transform:none}.dipn.soon .lk{left:auto;right:14px;margin:-17px 0 0}
 </style>
 </head>
 <body>
@@ -4911,7 +4913,7 @@ function cdList(cat,c){return `<div class="list cdlist">${c.ex.map(e=>{const [ic
 // after an exercise: one more done for the sleeping monster, or not yet
 function cdAfter(cat,id,ok,n){if(!cdPending(cat,id))return '';const sub=cdSub(cat,id),c=cdOf(cat,sub);
  track('exercice_reveil',{c:cat,l:sub,ok,q:n,r:ok/n>=CD_MIN}); // TEC-56: an exercise done to wake a sleeping monster
- if(ok/n<CD_MIN)return `<p class="lvlmove down">😴 ${tt('Le monstre dort encore : il faut au moins 7 bonnes réponses sur 10. Tu y es presque !')}</p>`;
+ if(ok/n<CD_MIN)return `<p class="lvlmove down">😴 ${ok/n>=.5?tt('Le monstre dort encore : il faut au moins 7 bonnes réponses sur 10. Tu y es presque !'):tt('Le monstre dort encore : il faut au moins 7 bonnes réponses sur 10. Refais l’exercice, tu vas y arriver !')}</p>`;
  window._cdOk=true; // SON-21: endCard plays the success sound, even below 80 %
  c.ex.forEach(e=>{if(e.id===id)e.ok=true});store.set(cdKey(cat,sub),c);const left=c.ex.filter(e=>!e.ok).length;
  // JEU-133: nothing is written here, endCard draws the button that wakes it (the space keeps « something to say » true)
@@ -4986,7 +4988,7 @@ function rowsWon(cat){const all=[...new Set([...Object.keys(LANGS),...profLangs(
 const wins=cat=>rowsWon(cat).length;
 // the row of the present her next victory brings in a subject (in a language); 0: that monster is already beaten, no present
 function rowNext(cat,lang){if(sumCat(cat))return wins(cat)+1;const r=level(cat,lang)+1;return rowsWon(cat).includes(r)?0:r}
-const rowsNext=cat=>(cat==='orthographe'?catLangs(cat):['']).map(l=>rowNext(cat,l||undefined)).filter(Boolean);
+const rowsNext=cat=>(cat==='orthographe'?catLangs(cat):['']).map(l=>rowNext(cat,l||undefined)).filter(r=>r&&!rowSoon(cat,r));
 // The familiar, drawn around (0,0) = the middle of its feet; stage 1 baby, 2 grown up.
 function petBase(cat,stage){const S='stroke="#2A2340" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"';let d='';
  if(cat==='maths')d=`${stage>1?`<path d="M-8 -16 Q-30 -34 -26 -10 Q-18 -14 -8 -8 Z M8 -16 Q30 -34 26 -10 Q18 -14 8 -8 Z" fill="#A78BFA" ${S}/>`:`<path d="M-7 -13 Q-20 -24 -18 -8 Q-12 -10 -7 -7 Z M7 -13 Q20 -24 18 -8 Q12 -10 7 -7 Z" fill="#A78BFA" ${S}/>`}
@@ -7274,7 +7276,14 @@ function lgBonusWin(cat,was){if(cat!=='orthographe'||!lgBonusOn()||lgBonusLevel(
 function hasGear(c){return c==='dictee'?isShown('orthographe')&&(lgBonusN()>0||lgBonusOn()):isShown(c)}
 // what is still to win there is shown under a padlock (not the bonus when only one language is left)
 function gearNext(c){return c!=='dictee'||lgBonusOn()}
-function gearWhen(c,n){return c==='dictee'?tt('bonus {n}',{n}):tt('monstre {n}',{n})}
+/* JEU-140 (Glums 26/12): the presents of the next class stay in sight, their padlock says « Niveau CE1 » instead of a monster she
+   cannot meet yet. The totals count what her class can give (and what she has), and nothing there speaks of buying.
+   rowTop = the last row of a subject her class can win; rowClass = the class of a row past it. */
+function rowTop(c){const top=l=>stopTop(c,l||undefined)+1;return c==='dictee'?lgTop():c==='lecture'?catLangs(c).reduce((t,l)=>t+top(l),0):Math.max(...catLangs(c).map(top))}
+function rowClass(c,n){let R=CLASS_RANGES[c]||[];if(!Array.isArray(R))R=R[catLangs(c)[0]]||[];const g=['CP','CE1','CE2'],r=R.find(x=>g.includes(x[0])&&g.indexOf(x[0])>g.indexOf(gradeNow())&&n-1<=x[2]);
+ return r?r[0]:g[Math.min(2,g.indexOf(gradeNow())+1)]}
+const rowSoon=(c,n)=>n>0&&n>rowTop(c)&&!rowsWon(c).includes(n);
+function gearWhen(c,n){return rowSoon(c,n)?tt('Niveau {classe}',{classe:CLASS_NAME(rowClass(c,n))}):c==='dictee'?tt('bonus {n}',{n}):tt('monstre {n}',{n})}
 // where the next present of a subject is won (the bonus: in Orthographe)
 function gearGo(c){return c==='dictee'?'#orthographe/test':'#'+c+'/test'}
 // « Prochain bonus », with what is left: the languages done (✓) and the ones still to fight at that level
@@ -7362,11 +7371,15 @@ const atWin=(e,c)=>ladderOf(c).indexOf(e)+1;
 const nextAt=(c,k)=>{const W=rowsWon(c),n=Math.min(...rowsNext(c),Infinity),L=ladderOf(c).map((e,j)=>e[0]===k&&!W.includes(j+1)?j+1:0).filter(Boolean);return L.find(r=>r>=n)||L[0]||0};
 // Familiars and themes, as boxes: what she has first, then what is still hidden (padlock), in the order she will win them.
 const orderPicks=l=>l.sort((x,y)=>(y.own-x.own)||(x.n-y.n)).map(x=>x.h).join('');
+// what a page of familiars or themes can hold for now: hers, and the ones her class can give (JEU-140)
+const pickAll=(T,k,own)=>pickCats().reduce((t,c)=>t+(T[c]||[]).filter((_,i)=>own(c,i)||gearNext(c)&&!rowSoon(c,atWin(k+i,c))).length,0);
+// the monsters she can meet first, then the next classes, in order
+const rowOrder=(c,n)=>rowSoon(c,n)?n+1000*(1+['CP','CE1','CE2'].indexOf(rowClass(c,n))):n;
 const pickCats=()=>Object.keys(CATS).filter(hasGear);
 // pform: under each grown familiar, « Petit » and « Grand » to choose its form (JEU-38, Mes familiers only)
 function petPicks(pform){const mine=myPets(),cur=myPet(),l=[];
  pickCats().filter(c=>PETS[c]).forEach(c=>PETS[c].forEach((p,i)=>{const m=mine.find(x=>x.cat===c&&x.i===i),n=atWin('F'+i,c),nx=!m&&rowsNext(c).includes(n);if(!m&&!gearNext(c))return;
-  l.push({own:m?1:0,n,h:m?((m.grew||petFeteHas(c,i))&&pform?'<div class="pcell">':'')+`<button class="pick" data-pet="${c}:${i}" aria-pressed="${!!cur&&cur.cat===c&&cur.i===i}"><span class="pimg">${petPicture(c,i,m.stage)}</span><b>${esc(p.short)}</b><small>${CATS[c].icon} ${m.grew?tt('a grandi !'):esc(CATS[c].name)}</small></button>`+(m.grew&&pform?`<div class="pform" role="group" aria-label="${esc(p.short)}"><button data-pf="${c}:${i}:1" aria-pressed="${m.stage<2}">${tt('Petit')}</button><button data-pf="${c}:${i}:0" aria-pressed="${m.stage>1}">${tt('Grand')}</button></div>`:'')+((m.grew||petFeteHas(c,i))&&pform?petFeteSwitch(c,i)+'</div>':'')
+  l.push({own:m?1:0,n:rowOrder(c,n),h:m?((m.grew||petFeteHas(c,i))&&pform?'<div class="pcell">':'')+`<button class="pick" data-pet="${c}:${i}" aria-pressed="${!!cur&&cur.cat===c&&cur.i===i}"><span class="pimg">${petPicture(c,i,m.stage)}</span><b>${esc(p.short)}</b><small>${CATS[c].icon} ${m.grew?tt('a grandi !'):esc(CATS[c].name)}</small></button>`+(m.grew&&pform?`<div class="pform" role="group" aria-label="${esc(p.short)}"><button data-pf="${c}:${i}:1" aria-pressed="${m.stage<2}">${tt('Petit')}</button><button data-pf="${c}:${i}:0" aria-pressed="${m.stage>1}">${tt('Grand')}</button></div>`:'')+((m.grew||petFeteHas(c,i))&&pform?petFeteSwitch(c,i)+'</div>':'')
    :nx?`<button class="pick locked next" data-go="${gearGo(c)}" aria-label="${tt('Combattre pour le gagner')}"><span class="pimg">${petPicture(c,i,1)}${lockBadge(1)}</span><b>???</b><small>${CATS[c].icon} ${gearWhen(c,n)}</small></button>`
    :`<div class="pick locked"><span class="pimg">${petPicture(c,i,1)}${lockBadge(0)}</span><b>???</b><small>${CATS[c].icon} ${gearWhen(c,n)}</small></div>`})}));
  // PAR-26: the familiar of her first egg comes first, with its own little egg instead of a subject
@@ -7375,7 +7388,7 @@ function petPicks(pform){const mine=myPets(),cur=myPet(),l=[];
  return `<button class="pick" data-pet="" aria-pressed="${!cur}"><span class="pimg"><span class="none">—</span></span><b>${tt('Aucun')}</b><small>&nbsp;</small></button>`+orderPicks(l)}
 function themePicks(){const cur=themeRef(),l=[];
  pickCats().filter(c=>THEMES[c]).forEach(c=>THEMES[c].forEach((t,i)=>{const own=gearState(c).themes.includes(i),n=atWin('T'+i,c),nx=!own&&rowsNext(c).includes(n);if(!own&&!gearNext(c))return;
-  l.push({own:own?1:0,n,h:own?`<button class="pick" data-th="${c}:${i}" aria-pressed="${!!cur&&cur.cat===c&&cur.i===i}">${themeSwatch(c,i)}<b>${esc(t.name)}</b><small>${CATS[c].icon} ${esc(CATS[c].name)}</small></button>`
+  l.push({own:own?1:0,n:rowOrder(c,n),h:own?`<button class="pick" data-th="${c}:${i}" aria-pressed="${!!cur&&cur.cat===c&&cur.i===i}">${themeSwatch(c,i)}<b>${esc(t.name)}</b><small>${CATS[c].icon} ${esc(CATS[c].name)}</small></button>`
   :nx?`<button class="pick locked next" data-go="${gearGo(c)}" aria-label="${tt('Combattre pour le gagner')}"><span class="tswbox">${themeSwatch(c,i)}${lockBadge(1)}</span><b>???</b><small>${CATS[c].icon} ${gearWhen(c,n)}</small></button>`
   :`<div class="pick locked"><span class="tswbox">${themeSwatch(c,i)}${lockBadge(0)}</span><b>???</b><small>${CATS[c].icon} ${gearWhen(c,n)}</small></div>`})}));
  return `<button class="pick" data-th="" aria-pressed="${!cur}"><span class="tsw plain"></span><b>${tt('Classique')}</b><small>&nbsp;</small></button>`+orderPicks(l)}
@@ -7410,7 +7423,7 @@ function persoScreen(){header(heroName()||tt('Mon personnage'),'#');let a=avatar
 /* ---------- Mes familiers, Mes thèmes, Mon bestiaire (home tiles since 4.40, Glums): what she has, and what is still
    to win under a padlock (open for what her next victory brings: a tap goes to that fight) ---------- */
 function petsScreen(){header(tt('Mes familiers'),'#');
- const draw=()=>{const n=myPets().length,all=pickCats().reduce((t,c)=>t+(PETS[c]||[]).length,0)+(petBonus()?1:0);
+ const draw=()=>{const n=myPets().length,all=pickAll(PETS,'F',(c,i)=>gearState(c).pets.includes(i))+(petBonus()?1:0);
   view().innerHTML=`<div class="pagehero"><div class="mascot m-idle" id="bigme">${avatarSVG('')}</div></div>
    <p class="pageline">${n?(n>1?tt("{n} familiers sur {all} · touche-en un pour qu'il t'accompagne",{n,all}):tt("{n} familier sur {all} · touche-en un pour qu'il t'accompagne",{n,all})):tt('Bats des monstres pour gagner ton premier familier !')}</p>
    <div class="picks full">${petPicks(true)}</div>`;
@@ -7420,7 +7433,7 @@ function petsScreen(){header(tt('Mes familiers'),'#');
   fitPerso();document.fonts&&document.fonts.ready.then(()=>setTimeout(fitPerso,0))};
  draw()}
 function themesScreen(){header(tt('Mes thèmes'),'#');
- const draw=()=>{const n=pickCats().reduce((t,c)=>t+(THEMES[c]?gearState(c).themes.length:0),0),all=pickCats().reduce((t,c)=>t+(THEMES[c]||[]).length,0);
+ const draw=()=>{const n=pickCats().reduce((t,c)=>t+(THEMES[c]?gearState(c).themes.length:0),0),all=pickAll(THEMES,'T',(c,i)=>gearState(c).themes.includes(i));
   view().innerHTML=`<p class="pageline">${n?(n>1?tt("{n} thèmes sur {all} · touche-en un pour changer tout l'écran",{n,all}):tt("{n} thème sur {all} · touche-en un pour changer tout l'écran",{n,all})):tt('Bats des monstres pour gagner ton premier thème !')}</p>
    <div class="picks full thg">${themePicks()}</div>`;
   view().querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{pickTheme(b.dataset.th);sfx('swish');draw()});
@@ -7483,7 +7496,7 @@ function wardrobeScreen(){header(tt('Ma garde-robe'),'#');
    EQUIP[c].forEach((_,j)=>{if(!st.acc.includes(j)){const n=atWin('A'+j,c);if(n)locked.push({s:slotOf(c,j),c,j,n,next:NX.includes(n)})}});
    (ROBES[c]||[]).forEach((_,j)=>{if(!st.robes.includes(j)){const n=atWin('R'+j,c);if(n)locked.push({s:'robe',c,j,n,next:NX.includes(n)})}});
    (SHOES[c]||[]).forEach((_,j)=>{if(!st.shoes.includes(j)){const n=atWin('C'+j,c);if(n)locked.push({s:'shoes',c,j,n,next:NX.includes(n)})}})});
-  locked.sort((a,b)=>a.n-b.n);
+  locked.sort((a,b)=>rowOrder(a.c,a.n)-rowOrder(b.c,b.n));
   view().innerHTML=`<div class="wrd"><div class="wrdme"><div class="mascot m-idle" id="bigme">${avatarSVG('')}</div></div><div class="wrdlist">
    <div class="wtabs">${WTABS().filter(t=>t.s.some(sl=>have.some(x=>x.s===sl)||locked.some(x=>x.s===sl))).map(t=>`<button data-wt="${t.s[0]}"><img src="art/bord/lw/${t.i}.webp" alt="">${t.n}</button>`).join('')}</div>
    ${OUTFIT_SLOTS.map(([sl,label])=>{if(sl==='robe'&&shortsOn())label=tt('Mon ensemble');const l=have.filter(x=>x.s===sl),lk=locked.filter(x=>x.s===sl);if(!l.length&&!lk.length)return '';
@@ -7581,7 +7594,7 @@ function albumGet(){const a=store.get('devoirs.album',null)||{};
  const old=a.p&&typeof a.p==='object'?a.p:{},pages=Object.keys(old).filter(k=>Array.isArray(old[k])&&old[k].length).map(k=>({bg:'',s:old[k]}));
  return{v:2,pages:pages.length?pages.slice(0,ALBUM_MAX):[{bg:'',s:[]}]}}
 function albumScreen(pageId){header(tt('Mon album'),'#');let A=albumGet(),pi=Math.max(0,Math.min(A.pages.length-1,(+pageId||1)-1)),sel=-1;
- const mine=myStickers(),themed=mine.filter(k=>k[0]==='s'),mons=mine.filter(k=>k[0]==='m'),canWin=c=>hasGear(c)&&gearNext(c),toWin=k=>Object.keys(CATS).filter(canWin).reduce((t,c)=>{const g=gearState(c)[k==='S'?'stickers':'decors'];return t+ladderOf(c).filter(e=>e[0]===k&&!g.includes(+e.slice(1))).length},0),left=toWin('S');
+ const mine=myStickers(),themed=mine.filter(k=>k[0]==='s'),mons=mine.filter(k=>k[0]==='m'),canWin=c=>hasGear(c)&&gearNext(c),toWin=k=>Object.keys(CATS).filter(canWin).reduce((t,c)=>{const g=gearState(c)[k==='S'?'stickers':'decors'];return t+ladderOf(c).filter((e,i)=>e[0]===k&&!g.includes(+e.slice(1))&&!rowSoon(c,i+1)).length},0),left=toWin('S');
  const decs=myDecors(),decLeft=toWin('D');
  const page=()=>A.pages[pi];
  const items=()=>page().s;
@@ -7877,7 +7890,7 @@ const plainIc=x=>{const n=EMOI[x];return n&&TI_N.includes(n)?`<svg viewBox="0 0 
 const epStat=(ic,said)=>`<span class="epi"><span class="ic">${plainIc(ic)}</span>${said}</span>`;
 const epStats=l=>`<span class="epis">${l.filter(Boolean).join('')}</span>`;
 const firstStat=n=>n?epStat('🌱',startsText(n)):'';
-const testStat=n=>n?epStat('🗡️',pl(n,tt('{n} test',{n}),tt('{n} tests',{n}))):'';
+const testStat=n=>n?epStat('🗡️',pl(n,tt('{n} combat',{n}),tt('{n} combats',{n}))):'';
 const exoStat=n=>n?epStat('✏️',pl(n,tt('{n} exercice',{n}),tt('{n} exercices',{n}))):'';
 const wonStat=n=>n?epStat('🏅',pl(n,tt('{n} monstre battu',{n}),tt('{n} monstres battus',{n}))):'';
 const timeStat=m=>epStat('⏱',hmText(m));
@@ -7964,7 +7977,7 @@ function progress(c,l){if(!CATS[c]||!isShown(c)||catSoon(c)){location.replace('#
  l=langCat(c)?(catLangs(c).includes(l)?l:catLangs(c)[0]):'';header(CATS[c].name+(l&&catLangs(c).length>1?' '+LANGS[l].flag:''),'#espace/matieres');
  const L=level(c,l||undefined),n=classSize(c,l),t=lastTest(c,l),K=skills(c,l).sort((a,b)=>(b[3]>0)-(a[3]>0)),P=priorities(c,l);
  const on=started(c,l),done=n&&L>=n;
- view().innerHTML=`<div class="ep adult"><section class="epc eph"><span class="ic">${CATS[c].icon}</span><p class="big">${done?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):on?levelSaid(L,n):tt('Pas commencé')}</p>${barHTML(L,n,on,done,{pct:true})}${startLevel(c,L,l)?epStat('🌱',tt('niveau de départ, à confirmer')):t?epStat('🗡️',tt('Dernier test : {ok}/{n}, {when}',{ok:t.ok,n:t.n,when:esc(whenText(t.d))})):''}</section>
+ view().innerHTML=`<div class="ep adult"><section class="epc eph"><span class="ic">${CATS[c].icon}</span><p class="big">${done?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):on?levelSaid(L,n):tt('Pas commencé')}</p>${barHTML(L,n,on,done,{pct:true})}${startLevel(c,L,l)?epStat('🌱',tt('niveau de départ, à confirmer')):t?epStat('🗡️',tt('Dernier combat : {ok}/{n}, {when}',{ok:t.ok,n:t.n,when:esc(whenText(t.d))})):''}</section>
   ${on?prioCard(P):''}
   ${K.length?`<section class="epc"><h2>${tt('Compétences')}</h2><div class="epl">${K.map(k=>skillRow(k,P.low.some(x=>c==='maths'||k[2]==='💯'?x[0]===k[2]:x[1]===k[0]))).join('')}</div></section>`:''}
   ${started(c,l)?weekCard(c,l):''}${errorsCard(c,l)}
@@ -8419,10 +8432,16 @@ function trialQs(cat,lang,levels){if(cat==='lecture')return LECT.trialQs(lang,le
   else if(QCM_CATS.includes(cat)){const p=sQs(cat).filter(x=>+x.lvl===L&&!sciExOnly(x));if(!p.length)break;q=makeSci(sspec(pick(p).id),cat)}
   if(add(q,L))break}});
  return {qs:out,levels:lv}}
+// JEU-147: a tip about the tiles of the home page must not hide one of them. It goes over her character: above the tabs when
+// the character is on top (upright iPad, phone), under her, in her own column, when she stands beside them (lying iPad).
+function tipAbove(tip,t){if(!t||!tip.isConnected||!t.matches('.tiles'))return;const tabs=document.querySelector('.htabs');if(!tabs)return;tip.style.cssText='';
+ const r=tabs.getBoundingClientRect(),h=tip.offsetHeight;if(r.left>innerWidth*.3){const w=Math.min(560,r.left-24);tip.style.width=w+'px';tip.style.left=(r.left/2)+'px';return}
+ if(r.top-h-8>=0){tip.style.bottom='auto';tip.style.top=(r.top-h-8)+'px'}}
 function guideTip(text,target,pose='point',say){const old=$('ftip');if(old)old.remove();const tip=document.createElement('div');tip.className='ftip';tip.id='ftip';
  tip.innerHTML=guideHTML(text,pose,say)+`<button class="ftipx" aria-label="${tt('Fermer')}">✕</button>`;document.body.appendChild(tip);
  const t=target&&document.querySelector(target);if(t)t.classList.add('fpulse1');
- const off=()=>{tip.remove();if(t)t.classList.remove('fpulse1');window.removeEventListener('hashchange',off)};
+ const put=()=>tipAbove(tip,t);put();tip.querySelectorAll('img').forEach(x=>x.addEventListener('load',put,{once:true}));window.addEventListener('resize',put);
+ const off=()=>{tip.remove();if(t)t.classList.remove('fpulse1');window.removeEventListener('hashchange',off);window.removeEventListener('resize',put)};
  tip.querySelector('.ftipx').onclick=off;guideWire(tip);window.addEventListener('hashchange',off);setTimeout(()=>{if(tip.isConnected)gSpeak(say||text)},G_IN)}
 // PAR-30 (Glums 22/12): the child never reads or hears « essai »: the first fight of a subject is shown as an ordinary
 // fight (its monster's name, the subject as title); only the parents' screens still call it a trial fight.
@@ -8514,7 +8533,7 @@ async function bkRead(path){if(window.mmCompte)return mmCompte.bkRead(path);
  const f=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));if(!f||!f.data||typeof f.data!=='object')throw new Error('Sauvegarde illisible.');return f}
 function bkSummary(data){const g=k=>{try{return JSON.parse(data[k])}catch(e){return null}},nm=g('devoirs.name'),t=g('devoirs.tests');
  const lv=Object.keys(data).filter(k=>k.startsWith('devoirs.lvl.')).sort().map(k=>{const [c,l]=k.slice(12).split('.');return `${CATS[c]?CATS[c].name:c}${l&&LANGS[l]?' '+LANGS[l].flag:''} ${(+g(k)||0)+1}`});
- return `${nm?`<b>${esc(nm)}</b> · `:''}${Array.isArray(t)?pl(t.length,tt('{n} test',{n:t.length}),tt('{n} tests',{n:t.length})):tt('aucun test')}${lv.length?` · ${tt('niveaux : {l}',{l:esc(lv.join(', '))})}`:''}`}
+ return `${nm?`<b>${esc(nm)}</b> · `:''}${Array.isArray(t)?pl(t.length,tt('{n} combat',{n:t.length}),tt('{n} combats',{n:t.length})):tt('aucun combat')}${lv.length?` · ${tt('niveaux : {l}',{l:esc(lv.join(', '))})}`:''}`}
 async function bkRestore(path){if(SBX)throw new Error(tt("Pas pendant l'essai du premier lancement."));const f=await bkRead(path);
  await bkSave(bkSnap(),'avant-restauration');
  const keep='devoirs.reset',now=bkSnap();
@@ -8634,10 +8653,12 @@ function diplomasScreen(open){header(tt('Mes diplômes'),'#');const D=dipAll(),L
   $('dprintb').onclick=()=>diplomaPrint(open);$('dback').onclick=()=>go('#diplomes');header(tt('Mes diplômes'),'#diplomes');return}
  // next diploma per subject (and language): the first class not won yet
  const next=[];shown().filter(c=>CLASS_RANGES[c]&&!catSoon(c)).forEach(cat=>catLangs(cat).forEach(lang=>{const x=L.find(y=>!y.grand&&y.cat===cat&&y.lang===lang&&!D[y.id]);if(x)next.push(x)}));
+ // JEU-140: a diploma of the next class waits behind a padlock, « Niveau CE1 »
+ const soon=x=>x.L>stopTop(x.cat,x.lang||undefined);next.sort((a,b)=>soon(a)-soon(b));
  view().innerHTML=`${have.length?`<div class="diplist">${have.map(x=>`<button class="dipmini" data-d="${esc(x.id)}" aria-label="${esc(x.grand?tt('Grand diplôme'):tt('Diplôme'))}">${diplomaCard(x.id,D[x.id])}</button>`).join('')}</div>`
   :`<div class="dipnone"><img src="${GUIDE.img('point')}" alt="" draggable="false"><p>${G_SAY.dipNone}</p></div>`}
   ${misVitrine()}
-  ${next.length?`<p class="sect">${tt('Les prochains diplômes')}</p><div class="dipnext">${next.map(x=>{const n=level(x.cat,x.lang||undefined),p=Math.max(0,Math.min(100,Math.round(100*n/(x.L+1))));return `<button class="dipn" data-go="#${x.cat}/test${x.lang?'/'+x.lang:''}" style="--dc:var(--t-${x.cat})" aria-label="${esc(tt('Aller au test : {s}',{s:dipSubject(x.cat,x.lang)}))}"><span class="dipni">${ico(x.cat)||SECTIONS[x.cat][0]}</span><span><b>${esc(dipSubject(x.cat,x.lang))}</b><small>${tt('Diplôme du {classe} : bats le grand boss du niveau {L}',{classe:CLASS_NAME(x.k),L:x.L+1})}</small><span class="dipbar" aria-hidden="true"><i style="width:${p}%"></i></span></span><span class="dipnl">${n} / ${x.L+1}</span><span class="dipgo" aria-hidden="true">›</span></button>`}).join('')}</div>`:''}`; // JEU-127 (Glums 26/12): her stamps and medals come before the next diplomas, right under the ones she won
+  ${next.length?`<p class="sect">${tt('Les prochains diplômes')}</p><div class="dipnext">${next.map(x=>{if(soon(x))return `<div class="dipn soon" style="--dc:var(--t-${x.cat})"><span class="dipni">${ico(x.cat)||SECTIONS[x.cat][0]}</span><span><b>${esc(dipSubject(x.cat,x.lang))}</b><small>${tt('Niveau {classe}',{classe:CLASS_NAME(x.k)})}</small></span>${lockBadge(0)}</div>`;const n=level(x.cat,x.lang||undefined),p=Math.max(0,Math.min(100,Math.round(100*n/(x.L+1))));return `<button class="dipn" data-go="#${x.cat}/test${x.lang?'/'+x.lang:''}" style="--dc:var(--t-${x.cat})" aria-label="${esc(tt('Aller au combat : {s}',{s:dipSubject(x.cat,x.lang)}))}"><span class="dipni">${ico(x.cat)||SECTIONS[x.cat][0]}</span><span><b>${esc(dipSubject(x.cat,x.lang))}</b><small>${tt('Diplôme du {classe} : bats le grand boss du niveau {L}',{classe:CLASS_NAME(x.k),L:x.L+1})}</small><span class="dipbar" aria-hidden="true"><i style="width:${p}%"></i></span></span><span class="dipnl">${n} / ${x.L+1}</span><span class="dipgo" aria-hidden="true">›</span></button>`}).join('')}</div>`:''}`; // JEU-127 (Glums 26/12): her stamps and medals come before the next diplomas, right under the ones she won
  // SON-28: said when she comes (not over the tip of a first visit) and when he is touched
  const dn=view().querySelector('.dipnone img');if(dn){dn.onclick=()=>{sfx('pop');gSpeak(G_SAY.dipNone)};setTimeout(()=>{if(dn.isConnected&&!$('ftip'))gSpeak(G_SAY.dipNone)},1200)}
  view().querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>go('#diplomes/'+encodeURIComponent(b.dataset.d)));
@@ -8800,7 +8821,7 @@ const miniTop=id=>Math.min(miniOpen(id),miniCap(miniCat(id)));
 let miniPick={};
 function miniLv(id){const t=miniTop(id),p=miniPick[id];return p!=null&&p<=t?p:t}
 // the monster that brings the next tranche, to tell her (null when all are won)
-function miniNextAt(cat){return nextAt(cat,'M')||null}
+function miniNextAt(cat){const n=nextAt(cat,'M');return n&&!rowSoon(cat,n)?n:null}
 // the row of levels on a game's screen: the ones she may play, the next ones locked
 function miniLevels(id){const t=miniTop(id),cur=miniLv(id);
  return `<div class="mlv" role="group" aria-label="${esc(tt('Niveau'))}">${Array.from({length:11},(_,l)=>`<button class="mlvb${l===cur?' on':''}" data-lv="${l}" ${l<=t?'':'aria-disabled="true" data-shut="1"'} aria-pressed="${l===cur}">${l<=t?l:'<img class="mlock" src="art/ui/lock-closed.webp" alt="" draggable="false">'}</button>`).join('')}</div>`}
@@ -8814,7 +8835,7 @@ function miniRuleBack(){const r=view().querySelector('.minirule.mwhy');if(r){r.t
 // JEU-96 (25/12): a closed level says why when touched: more victories in the subject (the ladder's tranches of
 // MINI_CAPS), or a round to win at the level before (and what that round asks), one level after the other
 function miniWhy(id,l){const cat=miniCat(id),open=miniOpen(id),G=MINI_GOAL[id];
- if(l>miniCap(cat)){const j=MINI_CAPS.findIndex(c=>c>=l)-gearState(cat).minis.length,W=rowsWon(cat),r=Math.min(...rowsNext(cat),Infinity),at=ladderOf(cat).map((e,i)=>e[0]==='M'&&i+1>=r&&!W.includes(i+1)?i+1:0).filter(Boolean)[j]; // the tranches still to come, from her next monster on
+ if(l>miniCap(cat)){const j=MINI_CAPS.findIndex(c=>c>=l)-gearState(cat).minis.length,W=rowsWon(cat),r=Math.min(...rowsNext(cat),Infinity),at=ladderOf(cat).map((e,i)=>e[0]==='M'&&i+1>=r&&!W.includes(i+1)&&!rowSoon(cat,i+1)?i+1:0).filter(Boolean)[j]; // the tranches still to come, from her next monster on
   const n=at?at-r+1:0,m=cat==='dictee'?'':CATS[cat].name;
   if(n>0&&m)return pl(n,tt('Ce niveau s’ouvre quand tu auras gagné encore {n} combat en {m}.',{n,m}),tt('Ce niveau s’ouvre quand tu auras gagné encore {n} combats en {m}.',{n,m}));
   return tt('Ce niveau s’ouvre avec d’autres victoires contre les monstres.')}
