@@ -98,17 +98,49 @@ async function partA() {
     ok(must(`select count(*) from public.sauvegardes`, 'authenticated', A) === '30', 'A: plus de 30 sauvegardes gardées');
     ok(must(`select count(*) from public.sauvegardes`, 'authenticated', B) === '0', 'A: B voit les sauvegardes de A');
     never(`insert into public.sauvegardes (nom, v) values ('n\\'importe quoi', '{}')`, 'authenticated', A, 'un nom de sauvegarde libre est accepté');
-    // ménage : effacer_comptes_inactifs n'est pas appelable par une famille ; il efface le compte inactif, pas les autres
-    never(`select public.effacer_comptes_inactifs()`, 'authenticated', A, 'une famille appelle le ménage');
-    must(`insert into public.kv (owner, k, v, t) values ('${OLD}', 'devoirs.lvl.maths', '1', 1); update public.kv set updated_at = now() - interval '13 months' where owner = '${OLD}'`);
-    must(`alter table public.kv disable trigger kv_touch; update public.kv set updated_at = now() - interval '13 months' where owner = '${OLD}'; alter table public.kv enable trigger kv_touch`);
-    ok(must(`select public.effacer_comptes_inactifs()`) === '1', 'A: le ménage n\'efface pas exactement le compte inactif');
-    ok(must(`select count(*) from auth.users`) === '2', 'A: le ménage a touché un compte actif');
+    // achats (BIZ-21) : écrits seulement par le serveur, lus par la famille, un pack ouvre jusqu'au CM2
+    never(`insert into public.achats (owner, produit, source, ref) values ('${A}', 'classe:CP', 'web', 'x1')`, 'authenticated', A, 'une famille écrit un achat');
+    must(`insert into public.achats (owner, produit, source, ref) values ('${A}', 'classe:CP', 'apple', 't1'), ('${B}', 'pack:CE2', 'google', 'g1')`);
+    never(`insert into public.achats (owner, produit, source, ref) values ('${A}', 'classe:CP', 'apple', 't1')`, null, null, 'le même reçu est compté deux fois');
+    never(`insert into public.achats (owner, produit, source, ref) values ('${A}', 'abonnement', 'web', 'z')`, null, null, 'un produit inconnu est accepté');
+    ok(must(`select public.mes_classes()`, 'authenticated', A) === '{CP}', 'A: mes_classes de A n\'est pas {CP}');
+    ok(must(`select public.mes_classes()`, 'authenticated', B) === '{CE2,CM1,CM2}', 'A: le pack CE2 n\'ouvre pas CE2, CM1, CM2');
+    ok(must(`select count(*) from public.achats`, 'authenticated', A) === '1', 'A: A voit les achats de B');
+    never(`select public.mes_classes()`, 'anon', null, 'anon appelle mes_classes');
+    // conservation (choix de Glums du 27/12) : prévenir à 23 mois, archiver à 24, rien n'est effacé, tout revient à la connexion
+    for (const f of ['archiver_comptes_inactifs()', 'comptes_a_prevenir()', `compte_prevenu('${A}')`, `derniere_activite('${A}')`])
+      never(`select public.${f}`, 'authenticated', A, `une famille appelle ${f}`);
+    never(`select * from public.kv_archive`, 'authenticated', A, 'une famille lit kv_archive');
+    never(`select * from public.comptes_etat`, 'authenticated', A, 'une famille lit comptes_etat');
+    const OLD2 = randomUUID();
+    must(`insert into auth.users (id, email, created_at, last_sign_in_at) values ('${OLD2}', 'old2@x.fr', now() - interval '30 months', now() - interval '23 months' - interval '2 days')`);
+    must(`update auth.users set created_at = now() - interval '30 months', last_sign_in_at = now() - interval '25 months' where id = '${OLD}'`);
+    must(`insert into public.kv (owner, k, v, t) values ('${OLD}', 'devoirs.lvl.maths', '1', 1), ('${OLD}', 'devoirs.name', '"Noé"', 1); insert into public.sauvegardes (owner, nom, v) values ('${OLD}', '2024-01-01-100000-auto.json', '{}')`);
+    must(`insert into public.achats (owner, produit, source, ref) values ('${OLD}', 'classe:CP', 'web', 'w-old')`);
+    must(`alter table public.kv disable trigger kv_touch; update public.kv set updated_at = now() - interval '25 months' where owner = '${OLD}'; alter table public.kv enable trigger kv_touch`);
+    ok(must(`select string_agg(email, ',' order by email) from public.comptes_a_prevenir()`) === 'old2@x.fr,old@x.fr', 'A: la liste à prévenir n\'est pas old2 et old');
+    must(`select public.compte_prevenu('${OLD2}')`);
+    ok(must(`select string_agg(email, ',') from public.comptes_a_prevenir()`) === 'old@x.fr', 'A: un parent prévenu reste dans la liste');
+    ok(must(`select public.archiver_comptes_inactifs()`) === '1', 'A: l\'archivage ne touche pas exactement le compte de plus de 2 ans');
+    ok(must(`select count(*) from auth.users`) === '4', 'A: l\'archivage a effacé un compte');
+    ok(must(`select count(*) from public.kv where owner = '${OLD}'`) === '0' && must(`select count(*) from public.kv_archive where owner = '${OLD}'`) === '2', 'A: la progression n\'est pas passée dans l\'archive');
+    ok(must(`select count(*) from public.sauvegardes where owner = '${OLD}'`) === '0', 'A: les sauvegardes d\'un compte archivé restent');
+    ok(must(`select count(*) from public.achats where owner = '${OLD}'`) === '1', 'A: l\'archivage a touché les achats');
+    ok(must(`select public.archiver_comptes_inactifs()`) === '0', 'A: un compte archivé est archivé une 2e fois');
+    // un appareil resté hors ligne écrit une clé avant la réactivation : sa valeur plus récente est gardée
+    must(`insert into public.kv (k, v, t) values ('devoirs.name', '"Noé 2"', 9)`, 'authenticated', OLD);
+    ok(must(`select public.reactiver_mon_compte()`, 'authenticated', OLD) === 't', 'A: reactiver_mon_compte ne dit pas que le compte était archivé');
+    ok(must(`select string_agg(k || '=' || v, ' ' order by k) from public.kv`, 'authenticated', OLD) === 'devoirs.lvl.maths=1 devoirs.name="Noé 2"', 'A: la réactivation ne remet pas la progression, ou écrase la clé plus récente');
+    ok(must(`select count(*) from public.kv_archive where owner = '${OLD}'`) === '0' && must(`select coalesce(archive_le::text, 'actif') from public.comptes_etat where owner = '${OLD}'`) === 'actif', 'A: l\'archive reste après la réactivation');
+    ok(must(`select public.reactiver_mon_compte()`, 'authenticated', A) === 'f', 'A: un compte actif se dit réactivé');
+    never(`select public.reactiver_mon_compte()`, 'anon', null, 'anon appelle reactiver_mon_compte');
+    ok(sql(`select 1 from pg_proc where proname = 'effacer_comptes_inactifs'`).out === '', 'A: l\'ancienne règle des 12 mois existe encore');
     // supprimer mon compte : anon non, B oui, et tout part en cascade
     never(`select public.supprimer_mon_compte()`, 'anon', null, 'anon appelle supprimer_mon_compte');
     must(`select public.supprimer_mon_compte()`, 'authenticated', B);
     ok(must(`select count(*) from auth.users where id = '${B}'`) === '0' && must(`select count(*) from public.kv where owner = '${B}'`) === '0', 'A: supprimer_mon_compte laisse des traces');
     ok(must(`select count(*) from public.kv where owner = '${A}'`) === '2', 'A: supprimer le compte de B a touché A');
+    ok(must(`select count(*) from public.achats where owner = '${B}'`) === '0', 'A: les achats d\'un compte supprimé restent');
     console.log('A. schema.sql vérifié sur Postgres ' + bin.split('/').slice(-2, -1)[0] + '.');
   } finally {
     try { run('pg_ctl', ['-D', data, '-m', 'immediate', 'stop']); } catch (e) {}
@@ -118,7 +150,7 @@ async function partA() {
 
 /* ---------------- B. comptes.js contre un faux Supabase ---------------- */
 function fakeSupabase() {
-  const users = {}, tokens = {}, refresh = {}, kv = {}, saves = {}, codes = {};
+  const users = {}, tokens = {}, refresh = {}, kv = {}, saves = {}, codes = {}, achats = {}, reveils = {};
   let clock = Date.parse('2026-12-22T00:00:00Z'), n = 0, offline = false;
   const CONTENU = { v: JSON.stringify({ sections: ['maths'] }), updated_at: new Date(clock).toISOString() };
   const stamp = () => new Date(clock += 1000).toISOString();
@@ -155,11 +187,13 @@ function fakeSupabase() {
       if (p === '/rest/v1/sauvegardes' && q.method === 'POST') { (saves[uid] = saves[uid] || {})[b.nom] = b.v; return send(201); }
       if (p === '/rest/v1/sauvegardes') { const s = saves[uid] || {}, nom = (u.searchParams.get('nom') || '').replace(/^eq\./, '');
         return send(200, nom ? (s[nom] ? [{ v: s[nom] }] : []) : Object.keys(s).sort().reverse().map(x => ({ nom: x }))); }
+      if (p === '/rest/v1/rpc/reactiver_mon_compte') { reveils[uid] = (reveils[uid] || 0) + 1; return send(200, false); }
+      if (p === '/rest/v1/rpc/mes_classes') return send(200, achats[uid] || []);
       if (p === '/rest/v1/rpc/supprimer_mon_compte') { delete users[uid]; delete kv[uid]; delete saves[uid]; return send(204); }
       send(404, { message: p });
     });
   });
-  return { srv, kv, users, codes, saves, CONTENU, setOffline: v => { offline = v; }, uidOf: e => Object.keys(users).find(i => users[i].email === e) };
+  return { srv, kv, users, codes, saves, achats, reveils, CONTENU, setOffline: v => { offline = v; }, uidOf: e => Object.keys(users).find(i => users[i].email === e) };
 }
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
 function statics(page) {
@@ -207,6 +241,10 @@ async function partB() {
     await A.p.fill('#mmcode', '123456'); await Promise.all([A.p.waitForNavigation({ timeout: 8000 }).catch(() => {}), A.p.click('#mmok2')]); await A.p.waitForTimeout(700);
     ok(!(await locked(A.p)), 'B1: l\'app reste fermée après le bon code');
     ok(await LSget(A.p, 'devoirs-content') === F.CONTENU.v, 'B1: le contenu n\'est pas arrivé');
+    // BIZ-21 : la connexion réactive un compte archivé, et les achats de la famille se relisent sur l'appareil
+    ok(F.reveils[F.uidOf('parent@exemple.fr')] >= 1, 'B1: l\'app n\'appelle pas reactiver_mon_compte à la connexion');
+    F.achats[F.uidOf('parent@exemple.fr')] = ['CP'];
+    ok(JSON.stringify(await A.p.evaluate(() => mmCompte.achats().then(() => mmCompte.classes()))) === '["CP"]', 'B1: les achats ne se relisent pas');
     // 2. la progression part au serveur et arrive sur un 2e appareil de la même famille
     await LSset(A.p, 'devoirs.lvl.maths', '7'); await LSset(A.p, 'devoirs.name', '"Lina"'); await sync(A.p);
     const uid = F.uidOf('parent@exemple.fr');

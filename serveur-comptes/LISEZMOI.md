@@ -11,8 +11,14 @@ change pas : elle garde la clé GitHub et le dépôt privé `devoirs-data`. Seul
   - `contenu` : le contenu des matières (content.json), lisible par les familles connectées ;
   - `sauvegardes` : les 30 dernières sauvegardes de chaque famille (Espace parents, et avant de retirer un enfant).
   Une famille ne lit et n'écrit que ses lignes ; personne ne lit quoi que ce soit sans être connecté.
-  `supprimer_mon_compte()` efface le compte et tout ce qui va avec. Chaque nuit, un compte sans aucune
-  synchronisation depuis 12 mois est effacé (règle de conservation de BIZ-04, en attendant l'abonnement).
+  `supprimer_mon_compte()` efface le compte et tout ce qui va avec. Conservation (choix de Glums du 27/12/2026,
+  recommandation de la CNIL du 18/09/2025 pour les contenus achetés) : chaque nuit, un compte sans connexion ni
+  synchronisation depuis 2 ans est ARCHIVÉ, pas effacé (`archiver_comptes_inactifs()`) : progression mise à l'écart
+  dans `kv_archive`, sauvegardes effacées, e-mail et achats gardés. `reactiver_mon_compte()`, appelé par l'app à la
+  connexion, remet tout en place. `comptes_a_prevenir()` donne les parents à prévenir un mois avant (23 mois).
+  Achats (BIZ-21) : table `achats` (une ligne par reçu Apple, Google ou web, écrite seulement avec la clé secrète par
+  le serveur qui reçoit les reçus), `mes_classes()` donne les classes ouvertes à la famille ; un achat vaut pour toute
+  la famille (4 enfants au plus).
 - `comptes.js` (à la racine du dépôt) : l'écran de connexion d'un parent (e-mail, puis code à 6 chiffres reçu par
   e-mail, case « je suis le parent ou le tuteur et j'accepte la politique de confidentialité »), la synchronisation
   entre les appareils de la famille, la page Espace parents › Compte (synchroniser, se déconnecter, supprimer).
@@ -68,7 +74,11 @@ https://supabase.com/docs/guides/auth/auth-email-passwordless , https://supabase
 - La synchronisation demande ce qui a changé toutes les 30 secondes quand l'app est ouverte, et à chaque retour dans
   l'app (pas de temps réel). Deux appareils qui changent la même clé en même temps : fusion champ par champ comme
   sync.js, sinon le dernier changement gagne.
-- Pas encore d'abonnement (BIZ-01) : tout compte connecté lit le contenu. Le paiement ajoutera une condition
-  « abonnement ou essai en cours » à la règle de lecture de `contenu`.
+- Pas encore de paiement : rien n'écrit encore dans `achats` (le serveur qui reçoit les reçus d'Apple, de Google et du
+  paiement web viendra avec le choix du moyen de paiement), et tout compte connecté lit le contenu. La version gratuite
+  (BIZ-17 : 10 monstres puis les défis du jour) lira `mmCompte.classes()` à la place de `devoirs.achat`.
+- L'e-mail « votre compte sera archivé dans un mois » n'est pas encore envoyé : il faut un petit envoi quotidien
+  (fonction Edge de Supabase avec le service d'e-mails de l'étape 4) qui lit `comptes_a_prevenir()`, écrit à chaque
+  parent, puis appelle `compte_prevenu(id)`. À faire avant que le premier compte atteigne 23 mois.
 - Le consentement parental (case à cocher + e-mail vérifié du parent) est à faire valider par l'avocat de BIZ-04,
   surtout pour les États-Unis (COPPA).
