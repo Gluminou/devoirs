@@ -229,6 +229,7 @@ function pendingReveals(){if(battle||$('reveal'))return;
  const q=showList();if(q.length){const [c,v]=q[0];if(CATS[c]&&rewardOf(c,v)){window._afterReveal=pendingReveals;gearReveal(c,v);return}store.set('devoirs.show',q.slice(1));return pendingReveals()}
  for(const c of Object.keys(CATS).filter(hasGear)){const W=rowsWon(c),s=+store.get('devoirs.seen.'+c,W[W.length-1]||0);
   for(const v of W.filter(r=>r>s)){if(rewardOf(c,v)){store.set('devoirs.seen.'+c,v-1);window._afterReveal=pendingReveals;gearReveal(c,v);return}store.set('devoirs.seen.'+c,v)}}
+ if($('dipshow'))return;if(dipDue().length)return diplomaReveal(dipDue(),pendingReveals); // JEU-158: a diploma whose ceremony she has not had
  if(orthDue())return orthReveal(pendingReveals); // CON-157
  if(bonusGrowMaybe())return;missionChest()} // JEU-54: the chest of the day's mission comes after the rewards of her victories
 // R0: a reward that is not in the ladder (PAR-26: the familiar of the first egg, its growth), drawn the same way
@@ -288,7 +289,7 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind
  };
  el.addEventListener('pointerup',open);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')open()});el.tabIndex=-1;setTimeout(()=>{try{el.focus({preventScroll:true})}catch(e){}},50);
  const close=()=>{document.documentElement.classList.remove('rvlive');setTimeout(()=>guideNovelty(r.kind),700);if(window.themePreview){window.themePreview=null;applyTheme()}el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);if(window._afterReveal){const f=window._afterReveal,now=window._afterNow;window._afterReveal=null;window._afterNow=null;setTimeout(f,now?0:450)}};
- if($('rtry'))$('rtry').onclick=()=>{if(r.kind==='sticker'||r.kind==='decor'){window._afterReveal=null;close();go('#album');return}if(r.kind==='mini'){window._afterReveal=null;close();go('#minijeux/'+MINI[cat].id);return}if(r.kind==='theme'){store.set('devoirs.theme',{cat,i:r.j});track('theme_choisi',{c:cat,i:r.j});applyTheme()}else{store.set('devoirs.pet',{cat,i:r.j});companionCat=undefined;companion(cat)}close()};
+ if($('rtry'))$('rtry').onclick=()=>{const to=r.kind==='sticker'||r.kind==='decor'?'#album':r.kind==='mini'?'#minijeux/'+MINI[cat].id:'';if(to){window._afterReveal=null;close();diplomaFirst(()=>go(to));return}if(r.kind==='theme'){store.set('devoirs.theme',{cat,i:r.j});track('theme_choisi',{c:cat,i:r.j});applyTheme()}else{store.set('devoirs.pet',{cat,i:r.j});companionCat=undefined;companion(cat)}close()};
  $('rok').onclick=close}
 // JEU-33 (Glums 2026-12-22): the reveal of a mini-game or of its next levels shows the row of levels 0 to 10: the ones
 // she already had are lit, the new ones light up one after the other, the others keep their padlock

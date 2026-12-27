@@ -23,7 +23,12 @@ function dipGrandDone(k,D){const l=dipList().filter(x=>!x.grand&&x.k===k);return
 function diplomaWin(cat,lang,L){const k=bossClass(cat,lang,L);if(!k)return [];const D=dipAll(),id=dipId(cat,lang,k),got=[];
  if(!D[id]){D[id]=today();got.push(id)}
  if(got.length&&!D['*||'+k]&&dipGrandDone(k,D)){D['*||'+k]=today();got.push('*||'+k)}
- if(got.length){store.set('devoirs.diplomas',D);got.forEach(i=>track('diplome',{id:i}))}return got}
+ if(got.length){store.set('devoirs.diplomas',D);store.set('devoirs.dipdue',[...dipDue(),...got]);got.forEach(i=>track('diplome',{id:i}))}return got}
+/* JEU-158 (Glums 27/12, « l'écran du déblocage du diplôme a été skippé »): « Jouer ! » under a mini-game, or « Voir mon album »
+   under a sticker, left the victory for good, and the ceremony with it. devoirs.dipdue = the diplomas won whose ceremony she
+   has not closed yet: it comes before the game or the album opens (diplomaFirst), else back on home (pendingReveals). */
+function dipDue(){const D=dipAll();return (store.get('devoirs.dipdue',null)||[]).filter(id=>D[id])}
+function diplomaFirst(then){const d=dipDue();if(d.length)setTimeout(()=>diplomaReveal(d,then),450);else then()}
 function dipParse(id){const [cat,lang,k]=id.split('|');return{cat,lang,k,grand:cat==='*'}}
 function dipSubject(cat,lang){return SECTIONS[cat]?SECTIONS[cat][1]+(lang&&LANGS[lang]?' · '+langTitle(lang):''):''}
 function dipDate(d){try{return new Date(d+'T12:00:00').toLocaleDateString(UI_LOC,{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}}
@@ -55,7 +60,7 @@ function diplomaReveal(ids,after){if(!ids||!ids.length){if(after)after();return}
   <div class="confetti">${Array.from({length:60},(_,i)=>`<i style="--x:${(Math.random()*2-1).toFixed(2)};--y:${(Math.random()*-1-.3).toFixed(2)};--r:${Math.round(Math.random()*720)}deg;--d:${(1.7+i%5*.06).toFixed(2)}s;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316'][i%5]}"></i>`).join('')}</div>`;
  document.body.appendChild(el);sfx('bigfanfare');
  setTimeout(()=>gSpeak(dipSay(grand,k)),900);
- const close=next=>{hush();el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);next()};
+ const close=next=>{store.set('devoirs.dipdue',dipDue().filter(x=>x!==id));hush();el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);next()};
  $('dipok').onclick=()=>close(()=>setTimeout(()=>diplomaReveal(ids.slice(1),after),350));
  $('dipsee').onclick=()=>close(()=>go('#diplomes'))}
 // print one diploma alone (print CSS hides the rest of the page)

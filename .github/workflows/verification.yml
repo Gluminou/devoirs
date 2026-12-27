@@ -154,6 +154,10 @@ jobs:
       - name: Les gros boss de fin de classe
         run: node tools/check-boss.mjs
 
+      # JEU-158 (Glums, 27 décembre 2026) : « Jouer ! » sous un mini-jeu sautait la cérémonie du diplôme.
+      - name: La cérémonie du diplôme vient toujours, une seule fois
+        run: node tools/check-diplome.mjs
+
       # TEC-33 (Glums, 23 décembre 2026) : les premiers jours d'un nouvel enfant, rejoués, donnent les mêmes chiffres sur
       # tous les écrans (bestiaire, matières, Espace parents, suivi).
       - name: Tous les écrans donnent les mêmes chiffres
