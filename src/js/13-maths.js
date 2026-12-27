@@ -719,10 +719,10 @@ function maths(b,c){
 
 // test: the answers count (results, levels, mistakes to see again); otherwise it is practice.
 function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.length)}
- let i=0,typed='',ok=0,locked=false,lockAt=0,unwire=null,secs=0;const res=[],day=today(),heardT=new Set();leave=()=>{if(unwire)unwire()};tickStart();
+ let i=0,typed='',ok=0,locked=false,lockAt=0,unwire=null,secs=0;const res=[],day=today(),heardT=new Set();leave=()=>{if(unwire)unwire()};tickStart();const G=guided(!test&&cdHelp('maths',E.type)); // JEU-89
  const R=test?runOpen(run,'maths','',qs.map(runSpec)):null;if(R&&run){i=run.i;ok=run.ok;secs=run.secs||0;[...run.res].forEach((c,j)=>res[j]=c==='1')}
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
- const head=q=>`${dots()}${q.cat&&(test||q.other)?`<div class="qcat">${q.icon} ${esc(q.cat)}</div>`:''}${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}`;
+ const head=q=>`${dots()}${guideTop(G)}${q.cat&&(test||q.other)?`<div class="qcat">${q.icon} ${esc(q.cat)}</div>`:''}${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}`;
  const draw=()=>{if(unwire)unwire();unwire=null;typed='';locked=false;const q=qs[i];
   window.__mathQ=q;window.__mathAnswer=q.a;
   if(q.money)return drawMoney(q);
@@ -739,7 +739,7 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
    <div class="fb" id="fb"></div>${kp?kp.html:''}`;
   view().classList.remove('obon');view().classList.toggle('obq',!!q.obj&&!test);if(q.obj&&!test)objWire(q);
   if(kp)unwire=kp.wire(view());else view().querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>answer(b.dataset.c));
-  if(q.say){voxPre([q.say]);$('qsay').onclick=()=>speak(q.say,UI_VOICE,.8);setTimeout(()=>speak(q.say,UI_VOICE,.8),300)}
+  if(q.say){voxPre([q.say]);$('qsay').onclick=()=>speak(q.say,UI_VOICE,.8);setTimeout(()=>{if(!G.demo)speak(q.say,UI_VOICE,.8)},300)}
   else if(mh)hearIt(q,mh);
   view().querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say,UI_VOICE,.8))};
  // SON-26: each instruction is read once per Test or exercise, as in Lecture; then the button reads it again
@@ -762,7 +762,7 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
    const h=(Math.round(((a+360)%360)/30)+11)%12+1;if(h!==cur){cur=h;clk.innerHTML=clockSVG(cur,0)}};
   clk.onpointerdown=e=>{down=true;try{clk.setPointerCapture(e.pointerId)}catch(x){}turn(e)};clk.onpointermove=e=>{if(down)turn(e)};clk.onpointerup=clk.onpointercancel=()=>{down=false};
   $('mok').onclick=()=>{if(locked){if(tapLate(lockAt))next();return}answer(cur);if(String(cur)!==String(q.a))clk.innerHTML=clockSVG(q.a,0)};
-  voxPre([q.say]);$('qsay').onclick=()=>speak(q.say,UI_VOICE,.8);setTimeout(()=>speak(q.say,UI_VOICE,.8),300)};
+  voxPre([q.say]);$('qsay').onclick=()=>speak(q.say,UI_VOICE,.8);setTimeout(()=>{if(!G.demo)speak(q.say,UI_VOICE,.8)},300)};
  // CON-70, the mystery number: the clues come one by one (« Indice suivant »), each read by the voice; a tap crosses a
  // number out or back, a finger slid along the grid crosses (or brings back) every number it passes. ✓ answers when
  // one number is left; after a wrong answer the grid shows the right one.
@@ -785,24 +785,31 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
    if(left.length!==1){$('fb').innerHTML=`<div class="say">${esc(left.length?tt('Il reste plusieurs nombres : barre ceux qui ne vont pas avec les indices.'):tt('Tu as tout barré : touche un nombre pour le remettre.'))}</div>`;return}
    shown=Y.clues.length;$('mcl').innerHTML=clues();if($('mnext'))$('mnext').disabled=true; // the correction lists every clue
    answer(left[0]);const ok=g.querySelector(`[data-n="${q.a}"]`);if(ok)ok.classList.add('ok');if(String(left[0])!==String(q.a)){const no=g.querySelector(`[data-n="${left[0]}"]`);if(no)no.classList.add('no')}};
-  voxPre([q.say,...Y.clues]);$('qsay').onclick=sayNow;setTimeout(()=>say([q.say,Y.clues[0]]),300)};
+  voxPre([q.say,...Y.clues]);$('qsay').onclick=sayNow;setTimeout(()=>{if(!G.demo)say([q.say,Y.clues[0]])},300)};
  function answer(v){if(locked){if(tapLate(lockAt))next();return}if(v===''||v==null)return;locked=true;lockAt=performance.now(); // TEC-45: a double tap on an answer does not skip its correction
-  const q=qs[i],right=String(v)===String(q.a);
-  res[i]=right;if(right)ok++;beep(right);secs+=tick();track('reponse',{c:'maths',k:qKey(q),r:right,sec:tickLast,m:test?'test':'ex'});
-  if(!right)logError('maths',q.cat||E.title,q.q||q.say||q.l||'',withUnit(v,q),(q.calc||['',q.a,'']).join(''),test);
+  const q=qs[i],right=String(v)===String(q.a),ag=G.again;
+  if(!ag){res[i]=right;if(right)ok++}G.pend=G.on&&!ag&&!right;beep(right);secs+=tick();track('reponse',{c:'maths',k:qKey(q),r:right,sec:tickLast,m:test?'test':'ex',cor:ag?1:0});
+  if(!right&&!ag)logError('maths',q.cat||E.title,q.q||q.say||q.l||'',withUnit(v,q),(q.calc||['',q.a,'']).join(''),test);
   if(test){record(mKey(q.type),right);const mid=q.type+':'+q.k;
    if(right){if(q.recycled)missFix(MMISS,q.recycled)}else missAdd(MMISS,mid,{spec:q.spec});right?battleHit():battleMiss(q.type);runTick(R,i+1,ok,res.map(x=>x?'1':'0').join(''),secs)}
   if(q.cmp)$('qq').textContent=q.q.replace('?',v);
   else if(q.choices)view().querySelectorAll('[data-c]').forEach(b=>{if(b.dataset.c===String(v))b.classList.add(right?'ok':'no');if(!right&&b.dataset.c===String(q.a))b.classList.add('ok')});
   else if($('ans'))$('ans').classList.add(right?'ok':'no');
-  const d=view().querySelectorAll('.dot')[i];if(d)d.classList.add(right?'ok':'no');
+  const d=view().querySelectorAll('.dot')[i];if(d&&!ag)d.classList.add(right?'ok':'no');
   const c=q.calc||['',q.a,''];
-  $('fb').innerHTML=right?`<div class="say ok">${tt('Bravo !')}</div>`
+  $('fb').innerHTML=right?`<div class="say ok">${ag?tt('Bravo, tu as corrigé ton erreur !'):tt('Bravo !')}</div>`
    :`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div><div class="yours">${tt('Ta réponse :')} <s>${esc(withUnit(v,q))}</s></div>
      <div class="calc">${esc(c[0])}<b>${esc(c[1])}</b>${esc(c[2])}</div>${test?'':fixPic(q)}${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}</div>
-     <button class="btn main big" id="nx">${i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
+     <button class="btn main big" id="nx">${G.pend?tt('À toi !'):i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
   if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},1300+hitWait(1300))}else{$('nx').onclick=next;fixCard('maths');if(!test)fixPicPlay(q,false)}}
- function next(){i++;if(i<qs.length)draw();else finish()}
+ function next(){if(G.demo)return;if(G.pend){G.pend=false;G.again=true;return draw()}G.again=false;i++;if(i<qs.length)draw();else finish()}
+ // JEU-89: the first question, solved in front of her; it comes back last, for her
+ function demo(){draw();locked=true;const q=qs[0],c=q.calc||['',q.a,''],t=q.say||mathHear(q),L=q.mystery?[q.say,...q.mystery.clues]:t?[t]:[];if($('mok'))$('mok').closest('.row').hidden=true;
+  guideDemo('maths',{ask:L.length?()=>L.reduce((p,x)=>p.then(()=>G.demo&&qs[0]===q?speak(x,UI_VOICE,.8):null),Promise.resolve()):null,
+   mark(){if(q.cmp)$('qq').textContent=q.q.replace('?',q.a);view().querySelectorAll('[data-c]').forEach(b=>{if(b.dataset.c===String(q.a))b.classList.add('ok')});
+    if(q.setclock)$('clk').innerHTML=clockSVG(q.a,0);if(q.mystery){$('mcl').innerHTML=q.mystery.clues.map(x=>`<li>${esc(x)}</li>`).join('');const b=$('mg').querySelector(`[data-n="${q.a}"]`);if(b)b.classList.add('ok')}},
+   corr:`<div class="calc">${esc(c[0])}<b>${esc(c[1])}</b>${esc(c[2])}</div>${fixPic(q)}${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}`,after:()=>fixPicPlay(q,false),
+   start(){G.demo=false;qs.push(qs.shift());draw()}})}
  function finish(){if(unwire)unwire();const n=res.filter(x=>x!=null).length;sessionDone('maths',test,n,ok,secs);
   if(test){const prev=store.get(dailyKey(day),null);if(!prev||ok>prev.ok)store.set(dailyKey(day),{ok,n});
    const ex=exList(),done=qs.slice(0,n),types=[...new Set(done.map(q=>q.type))];
@@ -811,5 +818,5 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
    return battleEnd(ok,n,()=>mathsTestIntro(),'#maths',`<table class="recap wide"><thead><tr><th>${tt('Thème')}</th><th>${tt('Juste')}</th></tr></thead><tbody>${rows}</tbody></table>`)}
   const last=exLast('maths',E.type),msg=exResult('maths',E.type,ok,qs.length,E.step||0,last,j=>lvlText(E.type,mStepMax(E.type,j))||tt('niveau {n}',{n:j+1}));
   endCard(ok,qs.length,'maths',E.id,()=>maths('exercice',E.id),'#maths/exercice',msg)}
- if(R&&run&&(i>=qs.length||battle.dead))finish();else draw()}
+ if(R&&run&&(i>=qs.length||battle.dead))finish();else if(G.demo)demo();else draw()}
 

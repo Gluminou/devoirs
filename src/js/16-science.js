@@ -72,7 +72,7 @@ function exerciseQs(th,cat,step){const top=sLevels(th,cat)[step],pool=sQs(cat).f
 /* ---------- questions with choices (geography and science) ---------- */
 // Each answer has its own big 🔊 beside it (a separate button, so listening never answers).
 function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs.length)}const cat=cfg.cat,lang=cfg.lang||'',qcm=QCM_CATS.includes(cat),SAY=qcm?.72:.85; // science questions are longer sentences: read a little slower
- let i=0,ok=0,locked=false,lockAt=0,secs=0;const res=[],wrote=[];let numOff=null;const numStop=()=>{if(numOff)numOff();numOff=null};leave=numStop;tickStart();
+ let i=0,ok=0,locked=false,lockAt=0,secs=0;const res=[],wrote=[];let numOff=null;const numStop=()=>{if(numOff)numOff();numOff=null};leave=numStop;tickStart();const G=guided(!test&&cdHelp(cat,E.id)); // JEU-89
  const R=test?runOpen(run,cat,lang,qs.map(runSpec)):null;if(R&&run){i=run.i;ok=run.ok;secs=run.secs||0;[...run.res].forEach((c,j)=>res[j]=c==='1')}
  const label=(q,id)=>q.labels?q.labels[id]:cap(gname(id).n);
  // what she chose, in words, for the correction (none for a flag: the right flag is shown instead)
@@ -82,7 +82,7 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
  // spoken differently from what is written (q.voice: the word to write is said, never shown)
  const opt=(q,id)=>`<div class="gopt${q.noHear?' noear':''}"><button class="gc" data-ch="${id}">${q.pics&&q.pics[id]?`<span class="cpic">${q.pics[id]}</span>`:''}${esc(q.noHear||q.raw?label(q,id):cap(label(q,id)))}</button>${q.noHear?'':`<button class="hear" data-say="${esc(id)}" aria-label="${tt('Écouter {x}',{x:esc(label(q,id))})}">🔊</button>`}</div>`;
  const draw=()=>{numStop();locked=false;const q=qs[i];if(q.form==='num')return drawNum(q);const V=q.lg||UI_VOICE;window.__geoQ=q;window.__mathAnswer=q.a;
-  view().innerHTML=`${dots()}<div class="qcat">${QCM_CATS.includes(q.catId)?'':q.icon+' '}${esc(q.cat)}</div>${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}
+  view().innerHTML=`${dots()}${guideTop(G)}<div class="qcat">${QCM_CATS.includes(q.catId)?'':q.icon+' '}${esc(q.cat)}</div>${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}
    <div class="gq"><span>${esc(q.say)}</span> <button class="btn" id="qsay" aria-label="${tt('Réécouter')}">🔊</button></div>
    ${q.pic?`<div class="bigpic">${q.pic}</div>`:''}${q.map?`<div class="mapbox">${mapSVG(q.map)}</div>`:''}${q.flag?`<div class="bigflag"><img src="flags/${q.flag}.svg" alt="${tt('un drapeau')}"></div>`:''}
    ${q.flags?`<div class="flags">${q.flags.map(id=>`<button class="gf" data-ch="${id}"><img src="flags/${id}.svg" alt=""></button>`).join('')}</div>`:''}
@@ -104,32 +104,41 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
     if(!v)return;if(v===aim)return go();
     aim=v;aimEl=t;mapAim(mp,parts);sfx('pop');const m=$('maim');if(m)m.hidden=false})}
   const said=q.voice||q.say;voxPre([said,...(q.noHear?[]:(q.choices||[]).map(id=>cap(label(q,id)))),q.fix],V);
-  $('qsay').onclick=()=>speak(said,V,SAY);setTimeout(()=>speak(said,V,SAY),250)};
- function answer(v,el){if(locked){if(!fixWaiting()&&tapLate(lockAt))next();return}if(!v)return;locked=true;lockAt=performance.now();const q=qs[i],right=v===q.a;res[i]=right;if(right)ok++;beep(right);secs+=tick();track('reponse',{c:cat,k:qKey(q),r:right,sec:tickLast,m:test?'test':'ex'});
+  $('qsay').onclick=()=>speak(said,V,SAY);setTimeout(()=>{if(!G.demo)speak(said,V,SAY)},250)};
+ // the right place on a map, in green
+ const mapSolve=(svg,q)=>{if(svg&&q.kind!=='continent'){svg.classList.add('solved');svg.querySelectorAll(q.good||(q.kind==='oceans'?`[data-o="${q.a}"]`:q.kind==='continents'?`[data-c="${q.a}"]`:`[data-id="${q.a}"]`)).forEach(p=>p.classList.add('good'))}};
+ const goodHTML=q=>`<div class="good">${q.ans!=null?`${tt('La bonne réponse :')} <b>${esc(q.ans)}</b>`:`<b>${esc(q.fixShow||q.fix)}</b>`}</div>${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}`;
+ function answer(v,el){if(locked){if(!fixWaiting()&&tapLate(lockAt))next();return}if(!v)return;locked=true;lockAt=performance.now();const q=qs[i],right=v===q.a,ag=G.again;if(!ag){res[i]=right;if(right)ok++}G.pend=G.on&&!ag&&!right;beep(right);secs+=tick();track('reponse',{c:cat,k:qKey(q),r:right,sec:tickLast,m:test?'test':'ex',cor:ag?1:0});
   if(test){record(q.statKey,right);if(right){if(q.recycled)missFix(q.missKey,q.recycled)}else missAdd(q.missKey,q.k,{spec:q.spec});right?battleHit():battleMiss(q.kind);runTick(R,i+1,ok,res.map(x=>x?'1':'0').join(''),secs)}
-  if(!right)logError(cat,q.cat,q.say,q.form==='flag'?gname(v).n:label(q,v),q.form==='flag'?gname(q.a).n:q.labels?label(q,q.a):q.fixShow||q.fix,test,q.lg);
+  if(!right&&!ag)logError(cat,q.cat,q.say,q.form==='flag'?gname(v).n:label(q,v),q.form==='flag'?gname(q.a).n:q.labels?label(q,q.a):q.fixShow||q.fix,test,q.lg);
   const svg=view().querySelector('.map');
   // after the answer the right place turns green, everything else keeps a pale tint of its own colour (grey until 4.158, CON-151)
-  if(svg&&q.kind!=='continent'){svg.classList.add('solved');svg.querySelectorAll(q.good||(q.kind==='oceans'?`[data-o="${q.a}"]`:q.kind==='continents'?`[data-c="${q.a}"]`:`[data-id="${q.a}"]`)).forEach(p=>p.classList.add('good'))}
+  mapSolve(svg,q);
   if(svg){const l=svg.querySelector('.lift');if(l)l.remove();if(right)mapReward(svg,q)}
   view().querySelectorAll('[data-ch]').forEach(b=>{if(b.dataset.ch===v)b.classList.add(right?'ok':'no');if(!right&&b.dataset.ch===q.a)b.classList.add('ok')});
-  const d=view().querySelectorAll('.dot')[i];if(d)d.classList.add(right?'ok':'no');
-  $('fb').innerHTML=right?`<div class="say ok">${tt('Bravo !')}</div>`
+  const d=view().querySelectorAll('.dot')[i];if(d&&!ag)d.classList.add(right?'ok':'no');
+  $('fb').innerHTML=right?`<div class="say ok">${ag?tt('Bravo, tu as corrigé ton erreur !'):tt('Bravo !')}</div>`
    :`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div>${yourTxt(q,v)?`<div class="yours">${tt('Ta réponse :')} <s>${esc(yourTxt(q,v))}</s></div>`:''}${q.form==='flag'?`<div class="bigflag small"><img src="flags/${q.a}.svg" alt=""></div>`:''}
-     <div class="good">${q.ans!=null?`${tt('La bonne réponse :')} <b>${esc(q.ans)}</b>`:`<b>${esc(q.fixShow||q.fix)}</b>`}</div>${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}</div>
-     <button class="btn main big" id="nx">${i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
+     ${goodHTML(q)}</div>
+     <button class="btn main big" id="nx">${G.pend?tt('À toi !'):i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
   if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},(svg?2300:1300)+hitWait(svg?2300:1300))}
   // 4.61 (Glums: « je veux que l'utilisateur entende l'explication de la correction dans son intégralité »): Suivant
   // waits until the voice has read the whole correction (fixWait), then wakes up
   else{fixWait($('nx'),()=>speak(q.fix,q.lg||UI_VOICE,SAY));$('nx').onclick=next;fixCard(cat)}}
  // CON-73: a number to write in letters, among the questions of Orthographe
- function drawNum(q){const at=i;numOff=numAsk(q.n,q.lg,{last:i===qs.length-1,next,head:`${dots()}<div class="qcat">${esc(q.cat)}</div>${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}`,
-  done(typed,right){locked=true;wrote[at]=typed;res[at]=right;if(right)ok++;beep(right);secs+=tick();track('reponse',{c:cat,k:qKey(q),r:right,sec:tickLast,m:test?'test':'ex'});
+ function drawNum(q){const at=i;numOff=numAsk(q.n,q.lg,{last:i===qs.length-1,quiet:G.demo,redo:G.on&&!G.again,next,head:`${dots()}${guideTop(G)}<div class="qcat">${esc(q.cat)}</div>${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}`,
+  done(typed,right){const ag=G.again;locked=true;if(!ag){wrote[at]=typed;res[at]=right;if(right)ok++}G.pend=G.on&&!ag&&!right;beep(right);secs+=tick();track('reponse',{c:cat,k:qKey(q),r:right,sec:tickLast,m:test?'test':'ex',cor:ag?1:0});
    if(test){record(q.statKey,right);if(right)missFix(q.missKey,q.missId);else missAdd(q.missKey,q.missId,q.missItem);right?battleHit():battleMiss(q.kind);runTick(R,at+1,ok,res.map(x=>x?'1':'0').join(''),secs)}
-   if(!right)logError(cat,q.cat,q.say,typed,q.a,test,q.lg);
-   const d=view().querySelectorAll('.dot')[at];if(d)d.classList.add(right?'ok':'no');
+   if(!right&&!ag)logError(cat,q.cat,q.say,typed,q.a,test,q.lg);
+   const d=view().querySelectorAll('.dot')[at];if(d&&!ag)d.classList.add(right?'ok':'no');
    if(right){const fb=$('fb');setTimeout(()=>{if(i===at&&fb&&document.body.contains(fb)){if(test&&battle&&battle.dead)finish();else next()}},1300+hitWait(1300))}}})}
- function next(){hush();i++;if(i<qs.length)draw();else finish()}
+ function next(){if(G.demo)return;hush();if(G.pend){G.pend=false;G.again=true;return draw()}G.again=false;i++;if(i<qs.length)draw();else finish()}
+ // JEU-89: the first question, solved in front of her; it comes back last, for her
+ function demo(){draw();locked=true;const q=qs[0],num=q.form==='num',V=q.lg||UI_VOICE,said=q.voice||q.say,start=()=>{G.demo=false;qs.push(qs.shift());draw()};
+  if(num){numStop();const w=NumWords.say(q.n,q.lg),say=()=>speak(String(q.n),q.lg,.7);return guideDemo('dictee',{ask:say,fix:say,start,
+   corr:`<div class="calc">${tt('{n} s\'écrit',{n:`<span class="num">${q.n}</span>`})}</div><div class="model">${isHan(q.lg)?`<span class="han">${w}</span> <span class="pyn">${NumWords.pinyin(q.n)}</span>`:esc(w)}</div>`})}
+  guideDemo(cat,{ask:()=>speak(said,V,SAY),fix:()=>speak(q.fix,V,SAY),start,corr:(q.form==='flag'?`<div class="bigflag small"><img src="flags/${q.a}.svg" alt=""></div>`:'')+goodHTML(q),
+   mark(){mapSolve(view().querySelector('.map'),q);view().querySelectorAll('[data-ch]').forEach(b=>{if(b.dataset.ch===q.a)b.classList.add('ok')})}})}
  function finish(){numStop();const n=res.filter(x=>x!=null).length;sessionDone(cat,test,n,ok,secs,lang||undefined);
   const recap=`<table class="recap wide"><thead><tr><th>${tt('Question')}</th><th>${tt('Réponse')}</th></tr></thead><tbody>${qs.slice(0,n).map((q,j)=>`<tr class="${res[j]?'ok':'no'}"><td>${q.icon} ${q.form==='num'?`${q.n} <button class="btn" data-n="${q.n}" data-l="${q.lg}" aria-label="${tt('Réécouter {n}',{n:q.n})}">🔊</button>`:esc(q.say)}</td><td>${res[j]?'✓':'✗'} ${q.form==='num'?(res[j]?'':`<s>${esc(wrote[j]||'')}</s> `)+numWordHTML(q.n,q.lg):esc(cap(q.labels?label(q,q.a):gname(q.form==='cont'||q.form==='capof'||q.form==='q'?q.a:q.id).n))}</td></tr>`).join('')}</tbody></table>`;
   if(test)return battleEnd(ok,n,cat==='geo'?()=>geo('test'):cat==='orthographe'?()=>orthTest(lang):()=>qcmSubject(cat,'test'),'#'+cat,recap,lang);
@@ -138,5 +147,5 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
   else if(/^nombres-/.test(E.id))msg=exResult(cat,E.id,ok,qs.length,E.step||0,exLast(cat,E.id),j=>tt('nombres {r}',{r:rangeText(nRange(j,lang))}));
   else msg=exResult(cat,E.id,ok,qs.length,E.step||0,exLast(cat,E.id),j=>tt('niveau {n}',{n:j+1}));
   endCard(ok,qs.length,cat,E.id,cat==='geo'?()=>geo('exercice',E.id):cat==='orthographe'?()=>orthExercise(E.id):()=>qcmSubject(cat,'exercice',E.id),'#'+cat+'/exercice',msg)}
- if(R&&run&&(i>=qs.length||battle.dead))finish();else draw()}
+ if(R&&run&&(i>=qs.length||battle.dead))finish();else if(G.demo)demo();else draw()}
 

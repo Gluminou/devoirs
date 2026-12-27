@@ -7,6 +7,8 @@
 //   node tools/check-reponses.mjs                       made-up content (the real one is private), as in the CI
 //   node tools/check-reponses.mjs ../devoirs-data/content.json      the real content, before a version
 //   --langue=en|zh       the app in that language (its own maths themes, e.g. the English Year 2 of CON-30 and CON-31)
+//   --aide               the exercises only, each one as the third try of a nap (JEU-89): it must open on a solved example,
+//                        explain each mistake then ask the question again, and wake the monster whatever the score
 //   --only=lecture|maths|tests        CHROME=<path> to use an installed Chrome
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
@@ -16,6 +18,7 @@ import { resolve, join, normalize, extname } from 'node:path';
 const root = resolve(new URL('..', import.meta.url).pathname);
 const args = process.argv.slice(2), only = (args.find(a => a.startsWith('--only=')) || '').slice(7);
 const part = ((args.find(a => a.startsWith('--part=')) || '').slice(7) || '1/1').split('/').map(Number); // --part=2/4: the second quarter of the maths themes, or of the Lecture exercises (all languages together)
+const aide = args.includes('--aide'); let sawDemo = 0, sawRedo = 0, erred = 0;
 const langue = (args.find(a => a.startsWith('--langue=')) || '').slice(9);
 const file = args.find(a => !a.startsWith('--'));
 const REAL = file ? JSON.parse(readFileSync(file, 'utf8')) : null;
@@ -61,12 +64,13 @@ const types = await p.evaluate(() => Object.keys(GEN));
 await p.evaluate(c => localStorage.setItem('devoirs-content', JSON.stringify(c)), REAL || fake(types));
 await p.reload();
 await p.waitForTimeout(1000);
-const unlock = () => p.evaluate(() => {
+const unlock = () => p.evaluate(quiet => {
+  if (quiet) window.speak = () => new Promise(r => setTimeout(r, 40)); // --aide: every mistake is corrected twice, no time to hear it all
   document.querySelectorAll('.as-lock').forEach(x => x.remove()); document.documentElement.classList.remove('as-locked');
   const f = document.getElementById('ftue'); if (f) f.remove(); document.body.classList.remove('in-ftue');
   // a reveal left open by the end of the previous Test
   document.querySelectorAll('#reveal').forEach(x => { const bt = [...x.querySelectorAll('button')]; if (bt.length) bt[bt.length - 1].click(); else x.remove(); });
-});
+}, aide);
 await unlock();
 // PAR-79: CE1 and CE2 are closed in the app until v1.0; their questions stay checked here
 const set = kv => p.evaluate(kv => { ['CE1', 'CE2'].forEach(g => CLASSES.includes(g) || CLASSES.push(g)); for (const [k, v] of Object.entries(kv)) store.set(k, v); }, kv);
@@ -109,6 +113,7 @@ const STEP = n => p.evaluate(n => {
     const ok = pad.find(x => x.dataset.k === 'ok' || x.classList.contains('ok')); if (ok) ok.click(); return 'pad';
   }
   // a place to tap on a map (geography): the right one on even turns
+  const aim = document.getElementById('maimok'); if (vis(aim)) { aim.click(); return 'map'; } // CON-138: aimed, then « C'est ici ! »
   const map = all('.map.tap [data-f], .map.tap [data-o], .map.tap [data-id]');
   if (map.length) { const is = x => [x.dataset.f, x.dataset.o, x.dataset.c, x.dataset.id].includes(good);
     const c = (right ? map.find(is) : map.find(x => !is(x))) || map[n % map.length]; c.dispatchEvent(new MouseEvent('click', { bubbles: true })); return 'map'; }
@@ -121,15 +126,20 @@ const shot = () => p.evaluate(() => view().innerText.replace(/\s+/g, ' ').slice(
 const sig = () => p.evaluate(() => [...view().querySelectorAll('.dot')].map(d => d.className).join() + '|' + (document.getElementById('fb') || {}).innerHTML + '|' + view().innerHTML.length);
 
 // plays to the end card; a screen that stays the same for ~8 s while the child taps is a frozen screen
-async function play(name, max = 160) {
+async function play(name, max = aide ? 420 : 160) {
   where = name; let last = '', still = 0, answered = 0;
   for (let n = 0; n < max; n++) {
     if (await finished()) { if (!answered) bad.push(`${name} : aucune question (${await shot()})`); return; }
     const junk = await p.evaluate(() => (view().innerHTML.match(/.{0,60}(?:\bundefined\b|\bNaN\b|\[object ).{0,30}/) || [''])[0]);
     if (junk) { bad.push(`${name} : l'écran affiche « ${junk} »`); return; }
+    if (aide) {
+      const g = await p.evaluate(() => ({ demo: (view().querySelector('.again') || {}).textContent === tt('Regarde et écoute.'), nx: (document.getElementById('nx') || {}).textContent || '', dis: (document.getElementById('nx') || {}).disabled, wrong: view().querySelectorAll('.dot.no').length, yours: tt('À toi !') }));
+      if (g.demo) { sawDemo = 1; if (answered) { bad.push(`${name} : l'exemple revient après une réponse`); return; } if (!g.nx || g.dis) { if (++still > 400) { bad.push(`${name} : l'exemple ne finit pas (${await shot()})`); return; } n--; await p.waitForTimeout(150); continue; } still = 0; }
+      else { if (g.nx === g.yours) sawRedo++; erred = Math.max(erred, g.wrong); }
+    }
     const what = await STEP(n);
     if (what === 'choice' || what === 'pad' || what === 'keys' || what === 'money' || what === 'check' || what === 'map' || what === 'mystery') answered++;
-    await p.waitForTimeout(what === 'tile' ? 80 : 500);
+    await p.waitForTimeout(what === 'tile' ? 80 : aide ? 220 : 500);
     const s = await sig();
     // « 🔊 Écoute bien… »: the button of a correction wakes up once the voice has read it all, a whole story sometimes (30 s at most, fixWait)
     const wait = await p.evaluate(() => typeof fixWaiting === 'function' && fixWaiting()) ? 66 : 16;
@@ -148,6 +158,16 @@ const fight = async (hash, name) => {
   await p.waitForTimeout(900); await play(name, 240);
 };
 const played = [];
+// one exercise, played as such or (--aide) as the third try after two failed ones: the monster must be awake at the end
+const exercise = async (cat, id, name, route = id) => {
+  sawDemo = sawRedo = erred = 0;
+  if (aide) await p.evaluate(([cat, id]) => { const sub = cdSub(cat, id); store.set(cdKey(cat, sub), { L: level(cat, sub || undefined), d: today(), ex: [{ id, ok: false, n: 2 }] }); }, [cat, id]);
+  await open(cat === 'lecture' ? '#lecture/exercice/' + encodeURIComponent(id) : `#${cat}/exercice/${route}`, name); const before = bad.length; await play(name);
+  if (!aide || bad.length > before) return;
+  if (!sawDemo) bad.push(`${name} : pas d'exemple résolu au 3e essai`);
+  if (erred && !sawRedo) bad.push(`${name} : une erreur n'a pas été redemandée`);
+  if (await p.evaluate(([cat, id]) => cdPending(cat, id), [cat, id])) bad.push(`${name} : le monstre dort encore après le 3e essai (${await shot()})`);
+};
 
 // Lecture: every exercise in each language, at a level where they are all open, then a Test
 let job = 0; const mine = () => job++ % part[1] === part[0] - 1;
@@ -159,18 +179,18 @@ if (!only || only === 'lecture') for (const lang of ['fr-FR', 'en-GB', 'zh-CN'])
   for (const id of ids) {
     if (!mine()) continue;
     await set({ [`devoirs.lect.${lang}.${id}`]: 12 });
-    await open('#lecture/exercice/' + encodeURIComponent(lang + '|' + id), `Lecture ${lang} « ${id} »`); await play(`Lecture ${lang} « ${id} »`); played.push(`lecture ${lang} ${id}`);
+    await exercise('lecture', lang + '|' + id, `Lecture ${lang} « ${id} »`); played.push(`lecture ${lang} ${id}`);
   }
   // the English and Chinese Lecture end before level 20 (JEU-60: no Test past the end of the last class)
   if (lang !== 'fr-FR') await set({ ['devoirs.lvl.lecture.' + lang]: 3, 'devoirs.grade': 'CE2' });
-  if (mine()) { await fight('#lecture/test/' + lang, `Test de Lecture ${lang}`); played.push(`test lecture ${lang}`); }
+  if (!aide && mine()) { await fight('#lecture/test/' + lang, `Test de Lecture ${lang}`); played.push(`test lecture ${lang}`); }
 }
 // Maths: every theme the page knows, then Tests at a few levels
 if (!only || only === 'maths') {
-  const ex = (await p.evaluate(() => exList().map(e => e.id))).filter((_, i) => i % part[1] === part[0] - 1);
+  const ex = (await p.evaluate(() => exList().map(e => ({ id: e.id, type: e.type })))).filter((_, i) => i % part[1] === part[0] - 1);
   await set({ 'devoirs.lvl.maths': 30, 'devoirs.grade': 'CE2' });
-  for (const id of ex) { await open('#maths/exercice/' + id, `Maths « ${id} »`); await play(`Maths « ${id} »`); played.push('maths ' + id); }
-  if (part[0] === 1) for (const L of [0, 11, 23, 40]) { await set({ 'devoirs.lvl.maths': L, 'devoirs.grade': 'CE2' }); await fight('#maths/test', `Test de maths niveau ${L}`); played.push('test maths ' + L); }
+  for (const id of ex) { await exercise('maths', id.type, `Maths « ${id.id} »`, id.id); played.push('maths ' + id.id); }
+  if (!aide && part[0] === 1) for (const L of [0, 11, 23, 40]) { await set({ 'devoirs.lvl.maths': L, 'devoirs.grade': 'CE2' }); await fight('#maths/test', `Test de maths niveau ${L}`); played.push('test maths ' + L); }
 }
 // a Test in each other subject of the content
 if (!only || only === 'tests') {
@@ -179,9 +199,10 @@ if (!only || only === 'tests') {
   for (const c of cats) {
     // LOC-09: a subject with nothing to play yet in this language says so
     if (await p.evaluate(c => typeof catSoon === 'function' && catSoon(c), c)) { played.push(c + ' (pas encore disponible)'); continue; }
-    if (c === 'orthographe') { for (const l of await p.evaluate(() => catLangs('orthographe'))) { await fight('#orthographe/test/' + l, `Test d'orthographe ${l}`); played.push('test orthographe ' + l); }
-      for (const id of await p.evaluate(() => sThemes('orthographe').map(t => t.id))) { await open('#orthographe/exercice/' + id, `Orthographe « ${id} »`); await play(`Orthographe « ${id} »`); played.push('orthographe ' + id); }
+    if (c === 'orthographe') { await set({ 'devoirs.orthopen': 1 }); if (!aide) for (const l of await p.evaluate(() => catLangs('orthographe'))) { await fight('#orthographe/test/' + l, `Test d'orthographe ${l}`); played.push('test orthographe ' + l); }
+      for (const id of await p.evaluate(() => sThemes('orthographe').map(t => t.id))) if (mine()) { await exercise('orthographe', id, `Orthographe « ${id} »`); played.push('orthographe ' + id); }
       continue; }
+    if (aide) { await set({ ['devoirs.lvl.' + c]: 13, 'devoirs.grade': c === 'histoire' ? 'CE1' : 'CP' }); for (const id of await p.evaluate(c => c === 'geo' ? [...new Set(geoAll().map(l => l.kind))].filter(k => kindLevels(k)[0] <= level('geo')) : sThemes(c).map(t => t.id), c)) if (mine()) { await exercise(c, id, `${c} « ${id} »`); played.push(c + ' ' + id); } continue; }
     // CON-71: Histoire starts in CE1 (hidden for a CP profile), so its Test is played by a CE1 child
     await set({ ['devoirs.lvl.' + c]: 3, ...(c === 'histoire' && langue !== 'en' ? { 'devoirs.grade': 'CE1' } : {}) }); await fight(`#${c}/test`, `Test de ${c}`); played.push('test ' + c);
   }

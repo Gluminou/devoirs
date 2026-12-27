@@ -4879,13 +4879,14 @@ function exLast(cat,id){const top=classTop(cat,cdSub(cat,id)||undefined);return 
 function exOpen(cat,id){const lang=cdSub(cat,id)||undefined,first=exLevels(cat,id)[0];
  return first<=cL(cat,level(cat,lang),lang)||cdPending(cat,id)||first<=classTop(cat,lang)&&+store.get(exKey(cat,id),0)>0}
 // After an exercise: the message, and the next step if the score was good.
-function exResult(cat,id,ok,n,step,last,label){const good=ok/n>=.8,cd=cdAfter(cat,id,ok,n),cur=Math.floor(+store.get(exKey(cat,id),-1));
+function exResult(cat,id,ok,n,step,last,label){const good=ok/n>=.8,help=cdHelp(cat,id),cd=cdAfter(cat,id,ok,n),cur=Math.floor(+store.get(exKey(cat,id),-1));
  // a cooldown exercise runs at the monster's level: it never lowers an exercise level she already has above it
  if(cd&&isFinite(cur)&&cur>step)return cd;
  if(good&&step<last){store.set(exKey(cat,id),step+1);return cd+`<p class="lvlmove up">🚀 ${tt('Niveau supérieur ! Prochain exercice : {x}',{x:esc(label(step+1))})}</p>`}
  // 4.42 (Glums): a good score at the last level masters the exercise; it is stored as last+1, which exStep caps
  // back to the last level, and the list moves it down to « Déjà maîtrisés ».
  if(good){const was=cur>last;if(!was)store.set(exKey(cat,id),last+1);return cd+`<p class="lvlmove up">🏆 ${was?tt('Exercice déjà maîtrisé : bonne révision !'):tt('Exercice maîtrisé ! Il rejoint « Déjà maîtrisés », tu pourras toujours le refaire.')}</p>`}
+ if(help)return cd; // JEU-89: she was helped to the end, no new goal under it
  // the monster still sleeps: its own goal (7 out of 10) is the only one on screen, two goals would confuse her
  return cd&&!window._cdOk?cd:cd+lvlAim(n,step>=last,cur>last)}
 /* Cooldown (4.6): a monster that runs away falls asleep. To wake it she does the exercises of the themes she got
@@ -4904,6 +4905,25 @@ function cdOf(cat,lang){const c=store.get(cdKey(cat,lang),null);return c&&c.L===
 // rematch. Each subject once (its first lost Test, counted in devoirs.tests, where this defeat is already written).
 function cdMax(b){const f=store.get('devoirs.ftue',null);if(!f||!f.place)return CD_MAX;
  const lost=store.get(TKEY,[]).filter(t=>isAct(t,b.cat,b.lang)&&!t.win&&!t.bk).length,dn=(store.get(placeKey(b.cat,b.lang),null)||{}).dn||0;return lost-dn<=1?1:CD_MAX} // CON-147: a defeat that only led to an easier monster is not counted
+// JEU-89 (Glums 27/12, « Aide, puis réveil assuré »): the same exercise failed twice (e.n), the third try is done with her:
+// its first question is shown solved, each mistake is explained then answered again, and the monster wakes up at the
+// end whatever the score. She trains every time, and never stays stuck on a nap.
+const CD_HELP=2;
+function cdHelp(cat,id){const c=cdOf(cat,cdSub(cat,id));return !!c&&c.ex.some(e=>e.id===id&&!e.ok&&(e.n||0)>=CD_HELP)}
+/* The state of such a guided exercise, shared by the three screens that ask questions (maths, choices, Lecture).
+   demo: the first question is being shown, she only watches; it comes back at the end of the list for her to answer.
+   pend: a first mistake was just explained, « À toi ! » asks the question again; again: she is answering it again (no score). */
+const guided=on=>({on:!!on,demo:!!on,pend:false,again:false});
+const guideTop=G=>G.demo?`<div class="again lnear">${tt('Regarde et écoute.')}</div>`:G.again?`<div class="again lnear">${tt('À toi !')}</div>`:'';
+const guideTell=t=>UIL==='zh'||voxHas(t,UI_VOICE)?speak(t,UI_VOICE,.9):Promise.resolve();
+// the example: the question is read, then its answer appears under it with the reason, read too; « À toi ! » starts
+function guideDemo(cat,o){const box=$('fb'),here=()=>!!box&&document.body.contains(box),wait=t=>new Promise(r=>setTimeout(r,t));
+ [...view().children].forEach(x=>{if(x!==box)x.style.pointerEvents='none'}); // she watches: nothing to touch but « À toi ! »
+ const show=()=>{if(!here()||$('nx'))return;if(o.mark)o.mark();
+  box.innerHTML=`<div class="corr">${o.corr}</div><button class="btn main big" id="nx">${tt('À toi !')}</button>`;
+  if(o.fix)fixWait($('nx'),()=>Promise.resolve(o.fix())); // maths: the correction is shown, never read
+ $('nx').onclick=()=>{hush();o.start()};fixCard(cat);if(o.after)o.after()};
+ (async()=>{await wait(300);if(!here())return;await guideTell(tt('Regarde et écoute.'));if(!here())return;await wait(250);if(here()&&o.ask)await o.ask();await wait(o.ask?300:1200);show()})().catch(show);setTimeout(show,45000)}
 function cdPending(cat,id){const c=cdOf(cat,cdSub(cat,id));return !!c&&c.ex.some(e=>e.id===id&&!e.ok)}
 function cdStart(b){const cnt={},seen=[];(b.wrong||[]).forEach(id=>{if(!(id in cnt))seen.push(id);cnt[id]=(cnt[id]||0)+1});
  const rk=id=>b.cat==='lecture'?heardFirst(id.split('|')[1],b.L):0; // CON-144
@@ -4918,11 +4938,13 @@ function cdLabel(cat,id){if(cat==='maths'){const e=exList().find(x=>x.type===id)
  if(cat==='lecture'){const [l,e]=String(id).split('|');return window.LECT?LECT.exLabel(l,e):['📖',e]}
  return[LANGS[id].flag,langTitle(id)]}
 function cdList(cat,c){return `<div class="list cdlist">${c.ex.map(e=>{const [ic,t]=cdLabel(cat,e.id);
-  const ok=e.ok||cdGone(cat,e);return `<button class="item ex${ok?' cdok':''}" data-go="${cdRoute(cat,e.id)}"><span class="ic">${ok?'✅':ic}</span><span class="tx"><b>${esc(t)}</b><small>${ok?tt('Réussi !'):tt('À faire : 7 bonnes réponses sur 10')}</small></span></button>`}).join('')}</div>`}
+  const ok=e.ok||cdGone(cat,e);return `<button class="item ex${ok?' cdok':''}" data-go="${cdRoute(cat,e.id)}"><span class="ic">${ok?'✅':ic}</span><span class="tx"><b>${esc(t)}</b><small>${ok?tt('Réussi !'):(e.n||0)>=CD_HELP?tt('Cette fois, on t’aide !'):tt('À faire : 7 bonnes réponses sur 10')}</small></span></button>`}).join('')}</div>`}
 // after an exercise: one more done for the sleeping monster, or not yet
-function cdAfter(cat,id,ok,n){if(!cdPending(cat,id))return '';const sub=cdSub(cat,id),c=cdOf(cat,sub);
- track('exercice_reveil',{c:cat,l:sub,ok,q:n,r:ok/n>=CD_MIN}); // TEC-56: an exercise done to wake a sleeping monster
- if(ok/n<CD_MIN)return `<p class="lvlmove down">😴 ${ok/n>=.5?tt('Le monstre dort encore : il faut au moins 7 bonnes réponses sur 10. Tu y es presque !'):tt('Le monstre dort encore : il faut au moins 7 bonnes réponses sur 10. Refais l’exercice, tu vas y arriver !')}</p>`;
+function cdAfter(cat,id,ok,n){if(!cdPending(cat,id))return '';const sub=cdSub(cat,id),c=cdOf(cat,sub),help=cdHelp(cat,id);
+ track('exercice_reveil',{c:cat,l:sub,ok,q:n,r:ok/n>=CD_MIN,aide:help?1:0}); // TEC-56: an exercise done to wake a sleeping monster
+ if(ok/n<CD_MIN&&!help){let k=0;c.ex.forEach(e=>{if(e.id===id)k=e.n=(e.n||0)+1});store.set(cdKey(cat,sub),c);
+  if(k>=CD_HELP)return `<p class="lvlmove">😴 ${tt('Le monstre dort encore. Recommence : cette fois, on t’aide !')}</p>`;
+  return `<p class="lvlmove down">😴 ${ok/n>=.5?tt('Le monstre dort encore : il faut au moins 7 bonnes réponses sur 10. Tu y es presque !'):tt('Le monstre dort encore : il faut au moins 7 bonnes réponses sur 10. Refais l’exercice, tu vas y arriver !')}</p>`}
  window._cdOk=true; // SON-21: endCard plays the success sound, even below 80 %
  c.ex.forEach(e=>{if(e.id===id)e.ok=true});store.set(cdKey(cat,sub),c);const left=c.ex.filter(e=>!e.ok).length;
  // JEU-133: nothing is written here, endCard draws the button that wakes it (the space keeps « something to say » true)
@@ -5796,14 +5818,14 @@ function numAsk(n,lang,o){const han=isHan(lang),pen=dPen();let typed='',locked=f
   :`<div class="written${han?' han':''}" id="ans"><span id="typed"></span><span class="caret"></span></div>`}<div class="fb" id="fb"></div>${kb?kb.html:''}`;
  unwire=kb?kb.wire(view()):null;$('hear').onclick=()=>speak(String(n),lang,.7);
  if(pen){const f=$('pen');f.addEventListener('input',()=>{typed=f.value});f.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}});$('penok').onclick=check;$('penclear').onclick=()=>{if(locked)return;f.value='';typed='';f.focus()}}
- voxPre([String(n)],lang);setTimeout(()=>{if($('hear')&&window.__dicteeN===n)speak(String(n),lang,.7)},250);
+ voxPre([String(n)],lang);setTimeout(()=>{if($('hear')&&window.__dicteeN===n&&!o.quiet)speak(String(n),lang,.7)},250);
  function check(){if(locked){if(!fixWaiting()&&tapLate(lockAt))o.next();return}if(pen)typed=$('pen').value;if(!typed.trim())return;let right;
   try{right=NumWords.accepts(n,lang,typed)}catch(e){$('fb').innerHTML=`<div class="heard">${tt("Petit souci, l'app se recharge.")}</div>`;setTimeout(()=>location.reload(),1200);return}
   locked=true;lockAt=performance.now();const box=$('ans')||$('pen');box.classList.add(right?'ok':'no');if(pen)$('pen').readOnly=true;
   const w=han?`<span class="han">${words()}</span> <span class="pyn">${NumWords.pinyin(n)}</span>`:esc(words());
   $('fb').innerHTML=right?`<div class="say ok">${tt('Bravo !')}</div>${han?`<div class="heard">${NumWords.pinyin(n)}</div>`:''}`
    :`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div><div class="yours">${tt('Tu as écrit :')} <s class="${han?'han':''}">${esc(typed)}</s></div>
-    <div class="calc">${tt('{n} s\'écrit',{n:`<span class="num">${n}</span>`})}</div><div class="model">${w}</div></div><button class="btn main big" id="nx">${o.last?tt('Fini ★'):tt('Suivant ▶')}</button>`;
+    <div class="calc">${tt('{n} s\'écrit',{n:`<span class="num">${n}</span>`})}</div><div class="model">${w}</div></div><button class="btn main big" id="nx">${o.redo?tt('À toi !'):o.last?tt('Fini ★'):tt('Suivant ▶')}</button>`;
   o.done(typed,right);
   // SON-08 (Glums' rule: she hears the whole correction, except in maths): the number is said again while the right
   // word is on screen, with its recorded voice, and Suivant waits for the end of it
@@ -6601,10 +6623,10 @@ function maths(b,c){
 
 // test: the answers count (results, levels, mistakes to see again); otherwise it is practice.
 function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.length)}
- let i=0,typed='',ok=0,locked=false,lockAt=0,unwire=null,secs=0;const res=[],day=today(),heardT=new Set();leave=()=>{if(unwire)unwire()};tickStart();
+ let i=0,typed='',ok=0,locked=false,lockAt=0,unwire=null,secs=0;const res=[],day=today(),heardT=new Set();leave=()=>{if(unwire)unwire()};tickStart();const G=guided(!test&&cdHelp('maths',E.type)); // JEU-89
  const R=test?runOpen(run,'maths','',qs.map(runSpec)):null;if(R&&run){i=run.i;ok=run.ok;secs=run.secs||0;[...run.res].forEach((c,j)=>res[j]=c==='1')}
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
- const head=q=>`${dots()}${q.cat&&(test||q.other)?`<div class="qcat">${q.icon} ${esc(q.cat)}</div>`:''}${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}`;
+ const head=q=>`${dots()}${guideTop(G)}${q.cat&&(test||q.other)?`<div class="qcat">${q.icon} ${esc(q.cat)}</div>`:''}${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}`;
  const draw=()=>{if(unwire)unwire();unwire=null;typed='';locked=false;const q=qs[i];
   window.__mathQ=q;window.__mathAnswer=q.a;
   if(q.money)return drawMoney(q);
@@ -6621,7 +6643,7 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
    <div class="fb" id="fb"></div>${kp?kp.html:''}`;
   view().classList.remove('obon');view().classList.toggle('obq',!!q.obj&&!test);if(q.obj&&!test)objWire(q);
   if(kp)unwire=kp.wire(view());else view().querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>answer(b.dataset.c));
-  if(q.say){voxPre([q.say]);$('qsay').onclick=()=>speak(q.say,UI_VOICE,.8);setTimeout(()=>speak(q.say,UI_VOICE,.8),300)}
+  if(q.say){voxPre([q.say]);$('qsay').onclick=()=>speak(q.say,UI_VOICE,.8);setTimeout(()=>{if(!G.demo)speak(q.say,UI_VOICE,.8)},300)}
   else if(mh)hearIt(q,mh);
   view().querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say,UI_VOICE,.8))};
  // SON-26: each instruction is read once per Test or exercise, as in Lecture; then the button reads it again
@@ -6644,7 +6666,7 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
    const h=(Math.round(((a+360)%360)/30)+11)%12+1;if(h!==cur){cur=h;clk.innerHTML=clockSVG(cur,0)}};
   clk.onpointerdown=e=>{down=true;try{clk.setPointerCapture(e.pointerId)}catch(x){}turn(e)};clk.onpointermove=e=>{if(down)turn(e)};clk.onpointerup=clk.onpointercancel=()=>{down=false};
   $('mok').onclick=()=>{if(locked){if(tapLate(lockAt))next();return}answer(cur);if(String(cur)!==String(q.a))clk.innerHTML=clockSVG(q.a,0)};
-  voxPre([q.say]);$('qsay').onclick=()=>speak(q.say,UI_VOICE,.8);setTimeout(()=>speak(q.say,UI_VOICE,.8),300)};
+  voxPre([q.say]);$('qsay').onclick=()=>speak(q.say,UI_VOICE,.8);setTimeout(()=>{if(!G.demo)speak(q.say,UI_VOICE,.8)},300)};
  // CON-70, the mystery number: the clues come one by one (« Indice suivant »), each read by the voice; a tap crosses a
  // number out or back, a finger slid along the grid crosses (or brings back) every number it passes. ✓ answers when
  // one number is left; after a wrong answer the grid shows the right one.
@@ -6667,24 +6689,31 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
    if(left.length!==1){$('fb').innerHTML=`<div class="say">${esc(left.length?tt('Il reste plusieurs nombres : barre ceux qui ne vont pas avec les indices.'):tt('Tu as tout barré : touche un nombre pour le remettre.'))}</div>`;return}
    shown=Y.clues.length;$('mcl').innerHTML=clues();if($('mnext'))$('mnext').disabled=true; // the correction lists every clue
    answer(left[0]);const ok=g.querySelector(`[data-n="${q.a}"]`);if(ok)ok.classList.add('ok');if(String(left[0])!==String(q.a)){const no=g.querySelector(`[data-n="${left[0]}"]`);if(no)no.classList.add('no')}};
-  voxPre([q.say,...Y.clues]);$('qsay').onclick=sayNow;setTimeout(()=>say([q.say,Y.clues[0]]),300)};
+  voxPre([q.say,...Y.clues]);$('qsay').onclick=sayNow;setTimeout(()=>{if(!G.demo)say([q.say,Y.clues[0]])},300)};
  function answer(v){if(locked){if(tapLate(lockAt))next();return}if(v===''||v==null)return;locked=true;lockAt=performance.now(); // TEC-45: a double tap on an answer does not skip its correction
-  const q=qs[i],right=String(v)===String(q.a);
-  res[i]=right;if(right)ok++;beep(right);secs+=tick();track('reponse',{c:'maths',k:qKey(q),r:right,sec:tickLast,m:test?'test':'ex'});
-  if(!right)logError('maths',q.cat||E.title,q.q||q.say||q.l||'',withUnit(v,q),(q.calc||['',q.a,'']).join(''),test);
+  const q=qs[i],right=String(v)===String(q.a),ag=G.again;
+  if(!ag){res[i]=right;if(right)ok++}G.pend=G.on&&!ag&&!right;beep(right);secs+=tick();track('reponse',{c:'maths',k:qKey(q),r:right,sec:tickLast,m:test?'test':'ex',cor:ag?1:0});
+  if(!right&&!ag)logError('maths',q.cat||E.title,q.q||q.say||q.l||'',withUnit(v,q),(q.calc||['',q.a,'']).join(''),test);
   if(test){record(mKey(q.type),right);const mid=q.type+':'+q.k;
    if(right){if(q.recycled)missFix(MMISS,q.recycled)}else missAdd(MMISS,mid,{spec:q.spec});right?battleHit():battleMiss(q.type);runTick(R,i+1,ok,res.map(x=>x?'1':'0').join(''),secs)}
   if(q.cmp)$('qq').textContent=q.q.replace('?',v);
   else if(q.choices)view().querySelectorAll('[data-c]').forEach(b=>{if(b.dataset.c===String(v))b.classList.add(right?'ok':'no');if(!right&&b.dataset.c===String(q.a))b.classList.add('ok')});
   else if($('ans'))$('ans').classList.add(right?'ok':'no');
-  const d=view().querySelectorAll('.dot')[i];if(d)d.classList.add(right?'ok':'no');
+  const d=view().querySelectorAll('.dot')[i];if(d&&!ag)d.classList.add(right?'ok':'no');
   const c=q.calc||['',q.a,''];
-  $('fb').innerHTML=right?`<div class="say ok">${tt('Bravo !')}</div>`
+  $('fb').innerHTML=right?`<div class="say ok">${ag?tt('Bravo, tu as corrigé ton erreur !'):tt('Bravo !')}</div>`
    :`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div><div class="yours">${tt('Ta réponse :')} <s>${esc(withUnit(v,q))}</s></div>
      <div class="calc">${esc(c[0])}<b>${esc(c[1])}</b>${esc(c[2])}</div>${test?'':fixPic(q)}${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}</div>
-     <button class="btn main big" id="nx">${i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
+     <button class="btn main big" id="nx">${G.pend?tt('À toi !'):i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
   if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},1300+hitWait(1300))}else{$('nx').onclick=next;fixCard('maths');if(!test)fixPicPlay(q,false)}}
- function next(){i++;if(i<qs.length)draw();else finish()}
+ function next(){if(G.demo)return;if(G.pend){G.pend=false;G.again=true;return draw()}G.again=false;i++;if(i<qs.length)draw();else finish()}
+ // JEU-89: the first question, solved in front of her; it comes back last, for her
+ function demo(){draw();locked=true;const q=qs[0],c=q.calc||['',q.a,''],t=q.say||mathHear(q),L=q.mystery?[q.say,...q.mystery.clues]:t?[t]:[];if($('mok'))$('mok').closest('.row').hidden=true;
+  guideDemo('maths',{ask:L.length?()=>L.reduce((p,x)=>p.then(()=>G.demo&&qs[0]===q?speak(x,UI_VOICE,.8):null),Promise.resolve()):null,
+   mark(){if(q.cmp)$('qq').textContent=q.q.replace('?',q.a);view().querySelectorAll('[data-c]').forEach(b=>{if(b.dataset.c===String(q.a))b.classList.add('ok')});
+    if(q.setclock)$('clk').innerHTML=clockSVG(q.a,0);if(q.mystery){$('mcl').innerHTML=q.mystery.clues.map(x=>`<li>${esc(x)}</li>`).join('');const b=$('mg').querySelector(`[data-n="${q.a}"]`);if(b)b.classList.add('ok')}},
+   corr:`<div class="calc">${esc(c[0])}<b>${esc(c[1])}</b>${esc(c[2])}</div>${fixPic(q)}${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}`,after:()=>fixPicPlay(q,false),
+   start(){G.demo=false;qs.push(qs.shift());draw()}})}
  function finish(){if(unwire)unwire();const n=res.filter(x=>x!=null).length;sessionDone('maths',test,n,ok,secs);
   if(test){const prev=store.get(dailyKey(day),null);if(!prev||ok>prev.ok)store.set(dailyKey(day),{ok,n});
    const ex=exList(),done=qs.slice(0,n),types=[...new Set(done.map(q=>q.type))];
@@ -6693,7 +6722,7 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
    return battleEnd(ok,n,()=>mathsTestIntro(),'#maths',`<table class="recap wide"><thead><tr><th>${tt('Thème')}</th><th>${tt('Juste')}</th></tr></thead><tbody>${rows}</tbody></table>`)}
   const last=exLast('maths',E.type),msg=exResult('maths',E.type,ok,qs.length,E.step||0,last,j=>lvlText(E.type,mStepMax(E.type,j))||tt('niveau {n}',{n:j+1}));
   endCard(ok,qs.length,'maths',E.id,()=>maths('exercice',E.id),'#maths/exercice',msg)}
- if(R&&run&&(i>=qs.length||battle.dead))finish();else draw()}
+ if(R&&run&&(i>=qs.length||battle.dead))finish();else if(G.demo)demo();else draw()}
 
 /* ---------- 5. geography ---------- */
 /* Levels come from content.json (geo.levels): each one a kind of question and the places it uses, from the
@@ -7061,9 +7090,9 @@ function exercisePage(cat,items,goPrefix){header(tt('{cat} : exercice',{cat:CATS
  // JEU-119 (Glums 26/12): a box per exercise, its drawing, its name and its stars; the exercises that wake a monster keep
  // their own framed box above
  const box=x=>`<button class="item exbox" data-go="${route(x)}" aria-label="${esc(x.title)}${x.sub!=null?'':', '+esc(lvText(x))}"><span class="ic">${x.icon}</span><b>${esc(x.title)}</b>${x.sub!=null?`<small>${esc(x.sub)}</small>`:lvStars(x)}${x.nw?`<span class="exnew">${tt('Nouveau !')}</span>`:''}</button>`;
- const napBox=n=>{const L=level(cat,n.l||undefined),mine=items.filter(x=>n.routes.has(route(x)));if(!mine.length)return '';
+ const napBox=n=>{const L=level(cat,n.l||undefined),mine=items.filter(x=>n.routes.has(route(x))),helped=x=>n.c.ex.some(e=>cdRoute(cat,e.id)===route(x)&&cdHelp(cat,e.id));if(!mine.length)return '';
   return `<section class="wakebox"><div class="wakehead"><div class="sleepmon"><div class="monster sleep" style="--s:${monScale(L)}">${monsterSVG(L,cat,n.l||undefined)}</div><span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span></div>
-   <div><b>${tt('{name} fait la sieste',{name:esc(monsterName(L,cat,n.l||undefined))})}${n.l?' '+LANGS[n.l].flag:''}</b><small>${mine.length>1?tt('Pour le réveiller, réussis ces exercices avec 7 bonnes réponses sur 10.'):tt('Pour le réveiller, réussis cet exercice avec 7 bonnes réponses sur 10.')}</small></div></div>
+   <div><b>${tt('{name} fait la sieste',{name:esc(monsterName(L,cat,n.l||undefined))})}${n.l?' '+LANGS[n.l].flag:''}</b><small>${mine.every(helped)?tt('Pour le réveiller, refais cet exercice : cette fois, on t’aide !'):mine.length>1?tt('Pour le réveiller, réussis ces exercices avec 7 bonnes réponses sur 10.'):tt('Pour le réveiller, réussis cet exercice avec 7 bonnes réponses sur 10.')}</small></div></div>
    <div class="list">${mine.map(btn).join('')}</div></section>`};
  // mastered exercises go down to their own list
  const todo=items.filter(x=>!x.m&&!z(x)),done=items.filter(x=>x.m&&!z(x));
@@ -7187,7 +7216,7 @@ function exerciseQs(th,cat,step){const top=sLevels(th,cat)[step],pool=sQs(cat).f
 /* ---------- questions with choices (geography and science) ---------- */
 // Each answer has its own big 🔊 beside it (a separate button, so listening never answers).
 function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs.length)}const cat=cfg.cat,lang=cfg.lang||'',qcm=QCM_CATS.includes(cat),SAY=qcm?.72:.85; // science questions are longer sentences: read a little slower
- let i=0,ok=0,locked=false,lockAt=0,secs=0;const res=[],wrote=[];let numOff=null;const numStop=()=>{if(numOff)numOff();numOff=null};leave=numStop;tickStart();
+ let i=0,ok=0,locked=false,lockAt=0,secs=0;const res=[],wrote=[];let numOff=null;const numStop=()=>{if(numOff)numOff();numOff=null};leave=numStop;tickStart();const G=guided(!test&&cdHelp(cat,E.id)); // JEU-89
  const R=test?runOpen(run,cat,lang,qs.map(runSpec)):null;if(R&&run){i=run.i;ok=run.ok;secs=run.secs||0;[...run.res].forEach((c,j)=>res[j]=c==='1')}
  const label=(q,id)=>q.labels?q.labels[id]:cap(gname(id).n);
  // what she chose, in words, for the correction (none for a flag: the right flag is shown instead)
@@ -7197,7 +7226,7 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
  // spoken differently from what is written (q.voice: the word to write is said, never shown)
  const opt=(q,id)=>`<div class="gopt${q.noHear?' noear':''}"><button class="gc" data-ch="${id}">${q.pics&&q.pics[id]?`<span class="cpic">${q.pics[id]}</span>`:''}${esc(q.noHear||q.raw?label(q,id):cap(label(q,id)))}</button>${q.noHear?'':`<button class="hear" data-say="${esc(id)}" aria-label="${tt('Écouter {x}',{x:esc(label(q,id))})}">🔊</button>`}</div>`;
  const draw=()=>{numStop();locked=false;const q=qs[i];if(q.form==='num')return drawNum(q);const V=q.lg||UI_VOICE;window.__geoQ=q;window.__mathAnswer=q.a;
-  view().innerHTML=`${dots()}<div class="qcat">${QCM_CATS.includes(q.catId)?'':q.icon+' '}${esc(q.cat)}</div>${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}
+  view().innerHTML=`${dots()}${guideTop(G)}<div class="qcat">${QCM_CATS.includes(q.catId)?'':q.icon+' '}${esc(q.cat)}</div>${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}
    <div class="gq"><span>${esc(q.say)}</span> <button class="btn" id="qsay" aria-label="${tt('Réécouter')}">🔊</button></div>
    ${q.pic?`<div class="bigpic">${q.pic}</div>`:''}${q.map?`<div class="mapbox">${mapSVG(q.map)}</div>`:''}${q.flag?`<div class="bigflag"><img src="flags/${q.flag}.svg" alt="${tt('un drapeau')}"></div>`:''}
    ${q.flags?`<div class="flags">${q.flags.map(id=>`<button class="gf" data-ch="${id}"><img src="flags/${id}.svg" alt=""></button>`).join('')}</div>`:''}
@@ -7219,32 +7248,41 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
     if(!v)return;if(v===aim)return go();
     aim=v;aimEl=t;mapAim(mp,parts);sfx('pop');const m=$('maim');if(m)m.hidden=false})}
   const said=q.voice||q.say;voxPre([said,...(q.noHear?[]:(q.choices||[]).map(id=>cap(label(q,id)))),q.fix],V);
-  $('qsay').onclick=()=>speak(said,V,SAY);setTimeout(()=>speak(said,V,SAY),250)};
- function answer(v,el){if(locked){if(!fixWaiting()&&tapLate(lockAt))next();return}if(!v)return;locked=true;lockAt=performance.now();const q=qs[i],right=v===q.a;res[i]=right;if(right)ok++;beep(right);secs+=tick();track('reponse',{c:cat,k:qKey(q),r:right,sec:tickLast,m:test?'test':'ex'});
+  $('qsay').onclick=()=>speak(said,V,SAY);setTimeout(()=>{if(!G.demo)speak(said,V,SAY)},250)};
+ // the right place on a map, in green
+ const mapSolve=(svg,q)=>{if(svg&&q.kind!=='continent'){svg.classList.add('solved');svg.querySelectorAll(q.good||(q.kind==='oceans'?`[data-o="${q.a}"]`:q.kind==='continents'?`[data-c="${q.a}"]`:`[data-id="${q.a}"]`)).forEach(p=>p.classList.add('good'))}};
+ const goodHTML=q=>`<div class="good">${q.ans!=null?`${tt('La bonne réponse :')} <b>${esc(q.ans)}</b>`:`<b>${esc(q.fixShow||q.fix)}</b>`}</div>${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}`;
+ function answer(v,el){if(locked){if(!fixWaiting()&&tapLate(lockAt))next();return}if(!v)return;locked=true;lockAt=performance.now();const q=qs[i],right=v===q.a,ag=G.again;if(!ag){res[i]=right;if(right)ok++}G.pend=G.on&&!ag&&!right;beep(right);secs+=tick();track('reponse',{c:cat,k:qKey(q),r:right,sec:tickLast,m:test?'test':'ex',cor:ag?1:0});
   if(test){record(q.statKey,right);if(right){if(q.recycled)missFix(q.missKey,q.recycled)}else missAdd(q.missKey,q.k,{spec:q.spec});right?battleHit():battleMiss(q.kind);runTick(R,i+1,ok,res.map(x=>x?'1':'0').join(''),secs)}
-  if(!right)logError(cat,q.cat,q.say,q.form==='flag'?gname(v).n:label(q,v),q.form==='flag'?gname(q.a).n:q.labels?label(q,q.a):q.fixShow||q.fix,test,q.lg);
+  if(!right&&!ag)logError(cat,q.cat,q.say,q.form==='flag'?gname(v).n:label(q,v),q.form==='flag'?gname(q.a).n:q.labels?label(q,q.a):q.fixShow||q.fix,test,q.lg);
   const svg=view().querySelector('.map');
   // after the answer the right place turns green, everything else keeps a pale tint of its own colour (grey until 4.158, CON-151)
-  if(svg&&q.kind!=='continent'){svg.classList.add('solved');svg.querySelectorAll(q.good||(q.kind==='oceans'?`[data-o="${q.a}"]`:q.kind==='continents'?`[data-c="${q.a}"]`:`[data-id="${q.a}"]`)).forEach(p=>p.classList.add('good'))}
+  mapSolve(svg,q);
   if(svg){const l=svg.querySelector('.lift');if(l)l.remove();if(right)mapReward(svg,q)}
   view().querySelectorAll('[data-ch]').forEach(b=>{if(b.dataset.ch===v)b.classList.add(right?'ok':'no');if(!right&&b.dataset.ch===q.a)b.classList.add('ok')});
-  const d=view().querySelectorAll('.dot')[i];if(d)d.classList.add(right?'ok':'no');
-  $('fb').innerHTML=right?`<div class="say ok">${tt('Bravo !')}</div>`
+  const d=view().querySelectorAll('.dot')[i];if(d&&!ag)d.classList.add(right?'ok':'no');
+  $('fb').innerHTML=right?`<div class="say ok">${ag?tt('Bravo, tu as corrigé ton erreur !'):tt('Bravo !')}</div>`
    :`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div>${yourTxt(q,v)?`<div class="yours">${tt('Ta réponse :')} <s>${esc(yourTxt(q,v))}</s></div>`:''}${q.form==='flag'?`<div class="bigflag small"><img src="flags/${q.a}.svg" alt=""></div>`:''}
-     <div class="good">${q.ans!=null?`${tt('La bonne réponse :')} <b>${esc(q.ans)}</b>`:`<b>${esc(q.fixShow||q.fix)}</b>`}</div>${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}</div>
-     <button class="btn main big" id="nx">${i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
+     ${goodHTML(q)}</div>
+     <button class="btn main big" id="nx">${G.pend?tt('À toi !'):i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
   if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},(svg?2300:1300)+hitWait(svg?2300:1300))}
   // 4.61 (Glums: « je veux que l'utilisateur entende l'explication de la correction dans son intégralité »): Suivant
   // waits until the voice has read the whole correction (fixWait), then wakes up
   else{fixWait($('nx'),()=>speak(q.fix,q.lg||UI_VOICE,SAY));$('nx').onclick=next;fixCard(cat)}}
  // CON-73: a number to write in letters, among the questions of Orthographe
- function drawNum(q){const at=i;numOff=numAsk(q.n,q.lg,{last:i===qs.length-1,next,head:`${dots()}<div class="qcat">${esc(q.cat)}</div>${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}`,
-  done(typed,right){locked=true;wrote[at]=typed;res[at]=right;if(right)ok++;beep(right);secs+=tick();track('reponse',{c:cat,k:qKey(q),r:right,sec:tickLast,m:test?'test':'ex'});
+ function drawNum(q){const at=i;numOff=numAsk(q.n,q.lg,{last:i===qs.length-1,quiet:G.demo,redo:G.on&&!G.again,next,head:`${dots()}${guideTop(G)}<div class="qcat">${esc(q.cat)}</div>${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}`,
+  done(typed,right){const ag=G.again;locked=true;if(!ag){wrote[at]=typed;res[at]=right;if(right)ok++}G.pend=G.on&&!ag&&!right;beep(right);secs+=tick();track('reponse',{c:cat,k:qKey(q),r:right,sec:tickLast,m:test?'test':'ex',cor:ag?1:0});
    if(test){record(q.statKey,right);if(right)missFix(q.missKey,q.missId);else missAdd(q.missKey,q.missId,q.missItem);right?battleHit():battleMiss(q.kind);runTick(R,at+1,ok,res.map(x=>x?'1':'0').join(''),secs)}
-   if(!right)logError(cat,q.cat,q.say,typed,q.a,test,q.lg);
-   const d=view().querySelectorAll('.dot')[at];if(d)d.classList.add(right?'ok':'no');
+   if(!right&&!ag)logError(cat,q.cat,q.say,typed,q.a,test,q.lg);
+   const d=view().querySelectorAll('.dot')[at];if(d&&!ag)d.classList.add(right?'ok':'no');
    if(right){const fb=$('fb');setTimeout(()=>{if(i===at&&fb&&document.body.contains(fb)){if(test&&battle&&battle.dead)finish();else next()}},1300+hitWait(1300))}}})}
- function next(){hush();i++;if(i<qs.length)draw();else finish()}
+ function next(){if(G.demo)return;hush();if(G.pend){G.pend=false;G.again=true;return draw()}G.again=false;i++;if(i<qs.length)draw();else finish()}
+ // JEU-89: the first question, solved in front of her; it comes back last, for her
+ function demo(){draw();locked=true;const q=qs[0],num=q.form==='num',V=q.lg||UI_VOICE,said=q.voice||q.say,start=()=>{G.demo=false;qs.push(qs.shift());draw()};
+  if(num){numStop();const w=NumWords.say(q.n,q.lg),say=()=>speak(String(q.n),q.lg,.7);return guideDemo('dictee',{ask:say,fix:say,start,
+   corr:`<div class="calc">${tt('{n} s\'écrit',{n:`<span class="num">${q.n}</span>`})}</div><div class="model">${isHan(q.lg)?`<span class="han">${w}</span> <span class="pyn">${NumWords.pinyin(q.n)}</span>`:esc(w)}</div>`})}
+  guideDemo(cat,{ask:()=>speak(said,V,SAY),fix:()=>speak(q.fix,V,SAY),start,corr:(q.form==='flag'?`<div class="bigflag small"><img src="flags/${q.a}.svg" alt=""></div>`:'')+goodHTML(q),
+   mark(){mapSolve(view().querySelector('.map'),q);view().querySelectorAll('[data-ch]').forEach(b=>{if(b.dataset.ch===q.a)b.classList.add('ok')})}})}
  function finish(){numStop();const n=res.filter(x=>x!=null).length;sessionDone(cat,test,n,ok,secs,lang||undefined);
   const recap=`<table class="recap wide"><thead><tr><th>${tt('Question')}</th><th>${tt('Réponse')}</th></tr></thead><tbody>${qs.slice(0,n).map((q,j)=>`<tr class="${res[j]?'ok':'no'}"><td>${q.icon} ${q.form==='num'?`${q.n} <button class="btn" data-n="${q.n}" data-l="${q.lg}" aria-label="${tt('Réécouter {n}',{n:q.n})}">🔊</button>`:esc(q.say)}</td><td>${res[j]?'✓':'✗'} ${q.form==='num'?(res[j]?'':`<s>${esc(wrote[j]||'')}</s> `)+numWordHTML(q.n,q.lg):esc(cap(q.labels?label(q,q.a):gname(q.form==='cont'||q.form==='capof'||q.form==='q'?q.a:q.id).n))}</td></tr>`).join('')}</tbody></table>`;
   if(test)return battleEnd(ok,n,cat==='geo'?()=>geo('test'):cat==='orthographe'?()=>orthTest(lang):()=>qcmSubject(cat,'test'),'#'+cat,recap,lang);
@@ -7253,7 +7291,7 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
   else if(/^nombres-/.test(E.id))msg=exResult(cat,E.id,ok,qs.length,E.step||0,exLast(cat,E.id),j=>tt('nombres {r}',{r:rangeText(nRange(j,lang))}));
   else msg=exResult(cat,E.id,ok,qs.length,E.step||0,exLast(cat,E.id),j=>tt('niveau {n}',{n:j+1}));
   endCard(ok,qs.length,cat,E.id,cat==='geo'?()=>geo('exercice',E.id):cat==='orthographe'?()=>orthExercise(E.id):()=>qcmSubject(cat,'exercice',E.id),'#'+cat+'/exercice',msg)}
- if(R&&run&&(i>=qs.length||battle.dead))finish();else draw()}
+ if(R&&run&&(i>=qs.length||battle.dead))finish();else if(G.demo)demo();else draw()}
 
 /* ---------- CON-73: Orthographe, in the languages the parents chose (the number dictation is now one of its themes) ---------- */
 /* Glums (backlog CON-73, 22/12). « Dictée des nombres » is no longer a subject: writing a number in letters is a theme of

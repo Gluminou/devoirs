@@ -26,13 +26,14 @@ function exLast(cat,id){const top=classTop(cat,cdSub(cat,id)||undefined);return 
 function exOpen(cat,id){const lang=cdSub(cat,id)||undefined,first=exLevels(cat,id)[0];
  return first<=cL(cat,level(cat,lang),lang)||cdPending(cat,id)||first<=classTop(cat,lang)&&+store.get(exKey(cat,id),0)>0}
 // After an exercise: the message, and the next step if the score was good.
-function exResult(cat,id,ok,n,step,last,label){const good=ok/n>=.8,cd=cdAfter(cat,id,ok,n),cur=Math.floor(+store.get(exKey(cat,id),-1));
+function exResult(cat,id,ok,n,step,last,label){const good=ok/n>=.8,help=cdHelp(cat,id),cd=cdAfter(cat,id,ok,n),cur=Math.floor(+store.get(exKey(cat,id),-1));
  // a cooldown exercise runs at the monster's level: it never lowers an exercise level she already has above it
  if(cd&&isFinite(cur)&&cur>step)return cd;
  if(good&&step<last){store.set(exKey(cat,id),step+1);return cd+`<p class="lvlmove up">🚀 ${tt('Niveau supérieur ! Prochain exercice : {x}',{x:esc(label(step+1))})}</p>`}
  // 4.42 (Glums): a good score at the last level masters the exercise; it is stored as last+1, which exStep caps
  // back to the last level, and the list moves it down to « Déjà maîtrisés ».
  if(good){const was=cur>last;if(!was)store.set(exKey(cat,id),last+1);return cd+`<p class="lvlmove up">🏆 ${was?tt('Exercice déjà maîtrisé : bonne révision !'):tt('Exercice maîtrisé ! Il rejoint « Déjà maîtrisés », tu pourras toujours le refaire.')}</p>`}
+ if(help)return cd; // JEU-89: she was helped to the end, no new goal under it
  // the monster still sleeps: its own goal (7 out of 10) is the only one on screen, two goals would confuse her
  return cd&&!window._cdOk?cd:cd+lvlAim(n,step>=last,cur>last)}
 /* Cooldown (4.6): a monster that runs away falls asleep. To wake it she does the exercises of the themes she got
@@ -51,6 +52,25 @@ function cdOf(cat,lang){const c=store.get(cdKey(cat,lang),null);return c&&c.L===
 // rematch. Each subject once (its first lost Test, counted in devoirs.tests, where this defeat is already written).
 function cdMax(b){const f=store.get('devoirs.ftue',null);if(!f||!f.place)return CD_MAX;
  const lost=store.get(TKEY,[]).filter(t=>isAct(t,b.cat,b.lang)&&!t.win&&!t.bk).length,dn=(store.get(placeKey(b.cat,b.lang),null)||{}).dn||0;return lost-dn<=1?1:CD_MAX} // CON-147: a defeat that only led to an easier monster is not counted
+// JEU-89 (Glums 27/12, « Aide, puis réveil assuré »): the same exercise failed twice (e.n), the third try is done with her:
+// its first question is shown solved, each mistake is explained then answered again, and the monster wakes up at the
+// end whatever the score. She trains every time, and never stays stuck on a nap.
+const CD_HELP=2;
+function cdHelp(cat,id){const c=cdOf(cat,cdSub(cat,id));return !!c&&c.ex.some(e=>e.id===id&&!e.ok&&(e.n||0)>=CD_HELP)}
+/* The state of such a guided exercise, shared by the three screens that ask questions (maths, choices, Lecture).
+   demo: the first question is being shown, she only watches; it comes back at the end of the list for her to answer.
+   pend: a first mistake was just explained, « À toi ! » asks the question again; again: she is answering it again (no score). */
+const guided=on=>({on:!!on,demo:!!on,pend:false,again:false});
+const guideTop=G=>G.demo?`<div class="again lnear">${tt('Regarde et écoute.')}</div>`:G.again?`<div class="again lnear">${tt('À toi !')}</div>`:'';
+const guideTell=t=>UIL==='zh'||voxHas(t,UI_VOICE)?speak(t,UI_VOICE,.9):Promise.resolve();
+// the example: the question is read, then its answer appears under it with the reason, read too; « À toi ! » starts
+function guideDemo(cat,o){const box=$('fb'),here=()=>!!box&&document.body.contains(box),wait=t=>new Promise(r=>setTimeout(r,t));
+ [...view().children].forEach(x=>{if(x!==box)x.style.pointerEvents='none'}); // she watches: nothing to touch but « À toi ! »
+ const show=()=>{if(!here()||$('nx'))return;if(o.mark)o.mark();
+  box.innerHTML=`<div class="corr">${o.corr}</div><button class="btn main big" id="nx">${tt('À toi !')}</button>`;
+  if(o.fix)fixWait($('nx'),()=>Promise.resolve(o.fix())); // maths: the correction is shown, never read
+ $('nx').onclick=()=>{hush();o.start()};fixCard(cat);if(o.after)o.after()};
+ (async()=>{await wait(300);if(!here())return;await guideTell(tt('Regarde et écoute.'));if(!here())return;await wait(250);if(here()&&o.ask)await o.ask();await wait(o.ask?300:1200);show()})().catch(show);setTimeout(show,45000)}
 function cdPending(cat,id){const c=cdOf(cat,cdSub(cat,id));return !!c&&c.ex.some(e=>e.id===id&&!e.ok)}
 function cdStart(b){const cnt={},seen=[];(b.wrong||[]).forEach(id=>{if(!(id in cnt))seen.push(id);cnt[id]=(cnt[id]||0)+1});
  const rk=id=>b.cat==='lecture'?heardFirst(id.split('|')[1],b.L):0; // CON-144
@@ -65,11 +85,13 @@ function cdLabel(cat,id){if(cat==='maths'){const e=exList().find(x=>x.type===id)
  if(cat==='lecture'){const [l,e]=String(id).split('|');return window.LECT?LECT.exLabel(l,e):['📖',e]}
  return[LANGS[id].flag,langTitle(id)]}
 function cdList(cat,c){return `<div class="list cdlist">${c.ex.map(e=>{const [ic,t]=cdLabel(cat,e.id);
-  const ok=e.ok||cdGone(cat,e);return `<button class="item ex${ok?' cdok':''}" data-go="${cdRoute(cat,e.id)}"><span class="ic">${ok?'✅':ic}</span><span class="tx"><b>${esc(t)}</b><small>${ok?tt('Réussi !'):tt('À faire : 7 bonnes réponses sur 10')}</small></span></button>`}).join('')}</div>`}
+  const ok=e.ok||cdGone(cat,e);return `<button class="item ex${ok?' cdok':''}" data-go="${cdRoute(cat,e.id)}"><span class="ic">${ok?'✅':ic}</span><span class="tx"><b>${esc(t)}</b><small>${ok?tt('Réussi !'):(e.n||0)>=CD_HELP?tt('Cette fois, on t’aide !'):tt('À faire : 7 bonnes réponses sur 10')}</small></span></button>`}).join('')}</div>`}
 // after an exercise: one more done for the sleeping monster, or not yet
-function cdAfter(cat,id,ok,n){if(!cdPending(cat,id))return '';const sub=cdSub(cat,id),c=cdOf(cat,sub);
- track('exercice_reveil',{c:cat,l:sub,ok,q:n,r:ok/n>=CD_MIN}); // TEC-56: an exercise done to wake a sleeping monster
- if(ok/n<CD_MIN)return `<p class="lvlmove down">😴 ${ok/n>=.5?tt('Le monstre dort encore : il faut au moins 7 bonnes réponses sur 10. Tu y es presque !'):tt('Le monstre dort encore : il faut au moins 7 bonnes réponses sur 10. Refais l’exercice, tu vas y arriver !')}</p>`;
+function cdAfter(cat,id,ok,n){if(!cdPending(cat,id))return '';const sub=cdSub(cat,id),c=cdOf(cat,sub),help=cdHelp(cat,id);
+ track('exercice_reveil',{c:cat,l:sub,ok,q:n,r:ok/n>=CD_MIN,aide:help?1:0}); // TEC-56: an exercise done to wake a sleeping monster
+ if(ok/n<CD_MIN&&!help){let k=0;c.ex.forEach(e=>{if(e.id===id)k=e.n=(e.n||0)+1});store.set(cdKey(cat,sub),c);
+  if(k>=CD_HELP)return `<p class="lvlmove">😴 ${tt('Le monstre dort encore. Recommence : cette fois, on t’aide !')}</p>`;
+  return `<p class="lvlmove down">😴 ${ok/n>=.5?tt('Le monstre dort encore : il faut au moins 7 bonnes réponses sur 10. Tu y es presque !'):tt('Le monstre dort encore : il faut au moins 7 bonnes réponses sur 10. Refais l’exercice, tu vas y arriver !')}</p>`}
  window._cdOk=true; // SON-21: endCard plays the success sound, even below 80 %
  c.ex.forEach(e=>{if(e.id===id)e.ok=true});store.set(cdKey(cat,sub),c);const left=c.ex.filter(e=>!e.ok).length;
  // JEU-133: nothing is written here, endCard draws the button that wakes it (the space keeps « something to say » true)

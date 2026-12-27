@@ -1733,7 +1733,8 @@ const COPY_N=3,copyKey=pk=>'devoirs.lcopy.'+pk.code;
 function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">${tt('Pas encore assez de mots pour cet exercice.')}</p>`;return}
  const test=!!M.test,lang=pk.code;if(test&&!M.run&&typeof battleFit==='function')battleFit(qs.length);
  if(!test&&qs[0]&&qs[0].id==='ecrire'&&pk===FR&&(+store.get(copyKey(pk),0)||0)<COPY_N)qs[0].copy=1; // CON-112
- let i=0,ok=0,locked=false,t0=0,ms=0,alive=true,help=0;const res=[]; // PAR-54: help = right only after Gribouille showed how
+ let i=0,ok=0,locked=false,t0=0,ms=0,alive=true,help=0;const G=guided(!test&&M.guide),res=[]; // JEU-89: 3rd try of a nap exercise, done with her
+  // PAR-54: help = right only after Gribouille showed how
  const R=test&&typeof runOpen==='function'?runOpen(M.run,'lecture',lang,qs.map(q=>q.spec)):null;
  if(R&&M.run){i=M.run.i;ok=M.run.ok;ms=(M.run.secs||0)*1000;[...M.run.res].forEach((c,j)=>res[j]=c==='1')}
  leave=()=>{alive=false;hush()};
@@ -1745,7 +1746,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
  // CON-84: in an exercise, the first word of Lecture éclair stays as long as she wants; the next ones hide
  const calm=q=>!!q.flash&&!test&&i===0,sayQ=q=>calm(q)?tt('Lis le mot dans ta tête, puis touche la bonne image.'):q.rev?tt('Regarde le dessin, puis touche la bonne phrase.'):exOfQ(q).say();
- const top=q=>`${dots()}${q.near&&!q.again?`<div class="again lnear">${tt('Essaie avec un autre mot')}</div>`:''}<div class="lconsigne"><span>${esc(sayQ(q))}</span><button class="btn" id="lsay" aria-label="${esc(tt('Réécouter la consigne'))}">🔊</button></div>`;
+ const top=q=>`${dots()}${guideTop(G.on&&q.again?{again:true}:G)}${q.near&&!q.again?`<div class="again lnear">${tt('Essaie avec un autre mot')}</div>`:''}<div class="lconsigne"><span>${esc(sayQ(q))}</span><button class="btn" id="lsay" aria-label="${esc(tt('Réécouter la consigne'))}">🔊</button></div>`;
  const draw=()=>{locked=false;const q=qs[i],id=q.id;let h='';
   if(q.g&&q.tiles)h=`${q.stem||''}<div class="lq"><span>${esc(q.Q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button></div>
    <div class="lline" id="lline"></div><div class="lbank">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}">${o.x.h||esc(o.x.t)}</button>`).join('')}</div>
@@ -1780,17 +1781,17 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   // word hides after its time, the 👁️ button shows it again for the same time
   // SON-11: q.say may be a list, said one after the other with a short pause (the sound to find, alone, then the word)
   if(q.g){const sq=()=>!q.say?sayUI(say):Array.isArray(q.say)?q.say.reduce((P,t,n)=>P.then(()=>alive&&qs[i]===q?(n?new Promise(r=>setTimeout(r,t.length<4||q.say[n-1].length<4?600:350)):Promise.resolve()).then(()=>alive&&qs[i]===q&&speak(t,pk.code,.8)):null),Promise.resolve()):speak(q.say,pk.code,.8);
-   view().querySelectorAll('[data-lsay]').forEach(b=>b.onclick=()=>speak(b.dataset.lsay,pk.code,.8));$('lqsay').onclick=sq;setTimeout(()=>{if(alive&&qs[i]===q)sq()},250);
-   if(q.flash&&!calm(q)){const fl=()=>{const w=view().querySelector('.lflash');if(!w)return;w.classList.remove('gone');setTimeout(()=>{if(alive&&qs[i]===q)w.classList.add('gone')},q.flash)};
+   view().querySelectorAll('[data-lsay]').forEach(b=>b.onclick=()=>speak(b.dataset.lsay,pk.code,.8));$('lqsay').onclick=sq;setTimeout(()=>{if(alive&&qs[i]===q&&!G.demo)sq()},250);
+   if(q.flash&&!calm(q)&&!G.demo){const fl=()=>{const w=view().querySelector('.lflash');if(!w)return;w.classList.remove('gone');setTimeout(()=>{if(alive&&qs[i]===q)w.classList.add('gone')},q.flash)};
     // CON-113 (atelier 10): the word waits until she is ready and touches « Montre le mot »; then it shows for its time
     const fw=view().querySelector('.lflash'),ag=$('lagain');if(fw){fw.classList.add('gone');ag.hidden=true;fw.insertAdjacentHTML('afterend',`<button class="btn main big lready" id="lready">${esc(tt('Montre le mot'))}</button>`);
      $('lready').onclick=()=>{$('lready').remove();ag.hidden=false;sfx('pop');t0=Date.now();fl()}}
     // JEU-51 (Glums 22/12): in a Test the word comes back 2 times at most; the button shows how many are left
     let left=2;$('lagain').onclick=()=>{if(test){if(left<=0)return;left--;const b=$('lagain');b.querySelector('.lleft').textContent=left;if(!left)b.disabled=true}fl()}}}
-  else if(id==='texte'||id==='vocab'){const sq=()=>speak(id==='vocab'?q.Q:q.Q.q,pk.code,.8);$('lqsay').onclick=sq;setTimeout(()=>{if(alive&&qs[i]===q)sq()},250)}
+  else if(id==='texte'||id==='vocab'){const sq=()=>speak(id==='vocab'?q.Q:q.Q.q,pk.code,.8);$('lqsay').onclick=sq;setTimeout(()=>{if(alive&&qs[i]===q&&!G.demo)sq()},250)}
   // the word to write is said each time (that is the question); the instruction only from its 🔊 button
-  else if(id==='ecrire'){const sw=()=>speak(pk.plain(q.t.w),pk.code,.8);$('lhear').onclick=sw;setTimeout(()=>{if(alive&&qs[i]===q)sw()},250)}
-  else if(!said.has(id)){said.add(id);setTimeout(()=>{if(alive)sayUI(say)},250)}
+  else if(id==='ecrire'){const sw=()=>speak(pk.plain(q.t.w),pk.code,.8);$('lhear').onclick=sw;setTimeout(()=>{if(alive&&qs[i]===q&&!G.demo)sw()},250)}
+  else if(!G.demo&&!said.has(id)){said.add(id);setTimeout(()=>{if(alive)sayUI(say)},250)}
   t0=Date.now();
   if(id==='ordre'||id==='ecrire'||q.tiles)wireOrder(q,id==='ecrire');else view().querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>answer(+b.dataset.j,b))};
  function wireOrder(q,letters){const placed=[],line=$('lline'),need=letters?1:q.tiles?q.w.length:q.o.length,tile=o=>letters?esc(o.x.t):o.x.h||tk(q.w)(o.x);
@@ -1813,8 +1814,18 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
     const at=i,tries=q.copyTry=(q.copyTry||0)+(good?0:1);setTimeout(()=>{if(!alive||i!==at)return;if(good||tries>=2){q.copy=0;draw()}else{locked=false;line.classList.remove('no');placed.length=0;paint();$('fb').innerHTML=''}},good?1800:1500);return}
    answer(good?1:0,null,good,placed.map(j=>pk.plain(q.o[j].x.t)).join(letters?'':pk.sp).replace(/ \./g,'.'))};
   $('lundo').onclick=()=>{if(locked||!placed.length)return;placed.pop();paint()}}
+ // the right answer of a question, written and said, for its correction and for the example (JEU-89)
+ const okOpt=(q,n)=>q.g?n===q.r:q.id==='phrase-image'?q.opts[n].ok:q.id==='texte'?q.opts[n]===q.right:q.opts[n]===q.t;
+ function fixOf(q){const id=q.id;
+  // a text: the sentence that holds the answer lights up in the text, and it is what the voice says
+  const fs=id==='texte'&&q.Q.fix>=0?q.tx.s[q.Q.fix]:null;
+  // 4.121.1 (P0, Glums 2026-12-22): a generic question (q.g) has no word q.t: reading q.t.w here stopped the answer,
+  // the screen stayed on the right answer with no way on (Test and exercise alike)
+  const toks=q.g?[]:id==='vocab'?q.fx:id==='ordre'?q.w:id==='phrase-image'?q.s:id==='texte'?(fs?fs.w:[{t:q.right}]):[{t:q.t.w,py:q.t.py,k:k}];
+  const fixHTML=q.g?q.fix.h:id==='texte'&&q.Q.find?fs.w.map(t=>pk.tok(Object.assign({},t,{k}),k)).join(pk.sp):id==='texte'?(q.Q.pic?pe(wordOf(q.right).e)+' ':'')+pk.tok({t:q.right},k):(id==='vocab'?pe(q.t.e)+' ':'')+toks.map(t=>pk.tok(Object.assign({},t,{k}),k)).join(pk.sp),fixSay=q.g?q.fix.say:plainOf(toks);
+  return{fs,fixHTML,fixSay}}
  function answer(j,el,orderOk,orderTxt){if(locked)return;locked=true;const q=qs[i],id=q.id;ms+=Math.min(60000,Date.now()-t0);
-  const isOk=n=>q.g?n===q.r:id==='phrase-image'?q.opts[n].ok:id==='texte'?q.opts[n]===q.right:q.opts[n]===q.t;
+  const isOk=n=>okOpt(q,n);
   const byTiles=id==='ordre'||id==='ecrire'||!!q.tiles,right=byTiles?!!orderOk:isOk(j);beep(right);
   // TEC-56: every answer in the usage journal, as in the other subjects (question key = language, exercise and word, never what she typed)
   if(typeof track==='function')track('reponse',{c:'lecture',k:(pk.code+'|'+id+':'+String(q.t&&q.t.w||q.right||'')).slice(0,40),r:right,sec:Math.round(Math.min(60000,Date.now()-t0)/1000),m:test?'test':'ex',cor:q.again===1?1:0});
@@ -1828,12 +1839,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
    if(n===j)b.classList.add(right?'ok':'no');if(!right&&good&&!helped)b.classList.add('ok')});
   const d=view().querySelectorAll('.dot')[i];if(d)d.classList.add(right?'ok':'no');
   // the correction always shows the pinyin (she needs to hear and see the right answer)
-  // a text: the sentence that holds the answer lights up in the text, and it is what the voice says
-  const fs=id==='texte'&&q.Q.fix>=0?q.tx.s[q.Q.fix]:null;
-  // 4.121.1 (P0, Glums 2026-12-22): a generic question (q.g) has no word q.t: reading q.t.w here stopped the answer,
-  // the screen stayed on the right answer with no way on (Test and exercise alike)
-  const toks=q.g?[]:id==='vocab'?q.fx:id==='ordre'?q.w:id==='phrase-image'?q.s:id==='texte'?(fs?fs.w:[{t:q.right}]):[{t:q.t.w,py:q.t.py,k:k}];
-  const fixHTML=q.g?q.fix.h:id==='texte'&&q.Q.find?fs.w.map(t=>pk.tok(Object.assign({},t,{k}),k)).join(pk.sp):id==='texte'?(q.Q.pic?pe(wordOf(q.right).e)+' ':'')+pk.tok({t:q.right},k):(id==='vocab'?pe(q.t.e)+' ':'')+toks.map(t=>pk.tok(Object.assign({},t,{k}),k)).join(pk.sp),fixSay=q.g?q.fix.say:plainOf(toks);
+  const {fs,fixHTML,fixSay}=fixOf(q);
   // CON-84: right or wrong, the words that gave the answer light up in the text (the whole sentence when it says it in other words)
   if(fs){const el=view().querySelector(`#ltext [data-s="${q.Q.fix}"]`),on=clue(q.tx,q.Q);if(el){if(!right||!on.length&&!q.Q.find)el.classList.add('lhl');
    on.forEach(n=>{const w=el.querySelector(`[data-w="${n}"]`);if(w)w.classList.add('lclue')})}}
@@ -1844,11 +1850,12 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   if(right){$('fb').innerHTML=`<div class="say ok">${tt('Bravo !')}</div>`;const at=i,w=byTiles?1500:fs&&!q.Q.find?2200:1100; // JEU-150: in a fight, the effect is seen to the end, like in the other subjects
    setTimeout(()=>{if(alive&&i===at){if(test&&typeof battle!=='undefined'&&battle&&battle.dead)finish();else next()}},w+(test&&typeof hitWait==='function'?hitWait(w):0));return}
   if(helped)return teach(q);
-  $('fb').innerHTML=`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div><div class="lfix ${pk.han?'lhan':''}">${fixHTML}</div></div><button class="btn main big" id="nx">${i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
+  const redo=G.on&&!q.again; // JEU-89: explained, then the same question again
+  $('fb').innerHTML=`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div><div class="lfix ${pk.han?'lhan':''}">${fixHTML}</div></div><button class="btn main big" id="nx">${redo?tt('À toi !'):i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
   const sayFix=()=>alive?speak(fixSay,pk.code,.8):null;
-  if(typeof fixWait==='function')fixWait($('nx'),sayFix);else setTimeout(sayFix,450);$('nx').onclick=next;if(typeof fixCard==='function')fixCard('lecture');else $('fb').scrollIntoView({block:'nearest',behavior:'smooth'})
+  if(typeof fixWait==='function')fixWait($('nx'),sayFix);else setTimeout(sayFix,450);$('nx').onclick=redo?()=>{hush();q.again=1;draw()}:next;if(typeof fixCard==='function')fixCard('lecture');else $('fb').scrollIntoView({block:'nearest',behavior:'smooth'})
   // CON-65: after a wrong dictation with labels, she may write the sentence again herself (not scored)
-  if(q.tiles&&!test&&!q.again&&$('nx')){$('nx').insertAdjacentHTML('beforebegin',`<button class="btn big" id="lretry">✏️ ${esc(tt('Je corrige'))}</button>`);
+  if(q.tiles&&!test&&!q.again&&!redo&&$('nx')){$('nx').insertAdjacentHTML('beforebegin',`<button class="btn big" id="lretry">✏️ ${esc(tt('Je corrige'))}</button>`);
    $('lretry').onclick=()=>{if(typeof hush==='function')hush();q.again=1;draw()}}}
  /* CON-81 (« après une erreur, Gribouille montre comment faire, puis l'enfant réessaie »), in an exercise only, first on
     « where do you hear the sound »: the right box is not given away; the narrator says the word slowly while its
@@ -1912,6 +1919,12 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
    if(ab){const [a2,b2]=ab,more=traps(pk,a2,wordsAt(pk,k).filter(x=>x!==b2),2);
     if(more.length===2){qs.splice(qs.length-1,1);qs.splice(i+1,0,Object.assign(finishQ({id:q.id,t:a2,opts:shuffle([a2,b2,...more])}),{near:1}))}}}
   requestAnimationFrame(()=>card.scrollIntoView({block:'nearest',behavior:'smooth'}))}
+ // JEU-89: the first question, solved in front of her; it comes back last, for her
+ function demo(){draw();locked=true;const q=qs[0],id=q.id,{fs,fixHTML,fixSay}=fixOf(q),L=[].concat(q.g?q.say||sayQ(q):id==='texte'?q.Q.q:id==='vocab'?q.Q:id==='ecrire'?pk.plain(q.t.w):sayQ(q)),lang2=q.g&&q.say||['texte','vocab','ecrire'].includes(id)?pk.code:UI_VOICE,here=()=>alive&&G.demo;
+  const lok=$('lok');if(lok)lok.closest('.row').hidden=true;
+  guideDemo('lecture',{ask:()=>L.reduce((p,t)=>p.then(()=>here()?speak(t,lang2,.8):null),Promise.resolve()),fix:()=>here()?speak(fixSay,pk.code,.8):null,corr:`<div class="lfix ${pk.han?'lhan':''}">${fixHTML}</div>`,
+   mark(){if(q.opts)view().querySelectorAll('[data-j]').forEach(b=>{if(okOpt(q,+b.dataset.j))b.classList.add('ok')});const e=fs&&view().querySelector(`#ltext [data-s="${q.Q.fix}"]`);if(e)e.classList.add('lhl')},
+   start(){G.demo=false;qs.push(qs.shift());if(q.copy){q.copy=0;if(qs[0].id==='ecrire')qs[0].copy=1}draw()}})}
  function next(){if(typeof hush==='function')hush();i++;if(i<qs.length)draw();else finish()}
  function finish(){const n=res.filter(x=>x!=null).length,secs=Math.round(ms/1000);
   // PAR-55: listened to (Écoute et comprends) and read alone (a text, a sentence and its picture) told apart for the parents
@@ -1920,12 +1933,13 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   if(test)return battleEnd(ok,n,()=>testPage(lang),'#lecture','',lang);
   M.done(ok,n,ms)}
  if(i>=qs.length)return finish();
- draw()}
+ if(G.demo)demo();else draw()}
 
 // An exercise: 10 questions of one kind at her level of that exercise, in the language chosen on the page.
 function run(id){const pk=P(),E=exOf(pk).find(e=>e.id===id);if(!E)return menu();
  const k=stepFor(pk,id),L=lastOf(pk);header(E.title(),'#lecture/exercice');
- play(pk,lSeries(pk,id,k),k,{done(ok,n,ms){const good=ok/n>=.8,cur=+store.get(lvKey(pk,id),-1);let msg;
+ const guide=cdHelp('lecture',pk.code+'|'+id); // JEU-89
+ play(pk,lSeries(pk,id,k),k,{guide,done(ok,n,ms){const good=ok/n>=.8,cur=+store.get(lvKey(pk,id),-1);let msg;
   if(cur>k&&k<L&&cdPending('lecture',pk.code+'|'+id))msg=''; // a nap below her own level of the exercise never lowers it
   else if(good&&k<L){store.set(lvKey(pk,id),k+1);msg=`<p class="lvlmove up">🚀 ${tt('Niveau supérieur ! Prochain exercice : {step}',{step:esc(stepName(pk,k+1))})}</p>`}
   else if(good){if(!(cur>L))store.set(lvKey(pk,id),L+1);msg=`<p class="lvlmove up">🏆 ${tt('Exercice maîtrisé : tu as lu tout ce qui est prévu jusqu\'ici !')}</p>`}
@@ -1933,7 +1947,7 @@ function run(id){const pk=P(),E=exOf(pk).find(e=>e.id===id);if(!E)return menu();
   // one more done for a monster asleep in this language (the exercises of the kinds she missed in the fight)
   const cd=typeof cdAfter==='function'?cdAfter('lecture',pk.code+'|'+id,ok,n):'';
   const avg=Math.round(ms/n/100)/10,log=store.get('devoirs-local.lect.log',[]);log.push({d:new Date().toISOString().slice(0,10),lang:pk.code,id,k,ok,n,s:avg});store.set('devoirs-local.lect.log',log.slice(-60));
-  endCard(ok,n,'lecture',id,()=>run(id),'#lecture/exercice',cd&&ok/n<CD_MIN?cd:cd+msg)}})}
+  endCard(ok,n,'lecture',id,()=>run(id),'#lecture/exercice',cd&&(guide||ok/n<CD_MIN)?cd:cd+msg)}})}
 
 /* ---------- Tests (4.80): the monsters of Lecture, one row per language like the dictation ---------- */
 // 15 questions mixing the exercises the language offers at the monster's step (each kind in turn, half on what the

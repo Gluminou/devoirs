@@ -68,14 +68,14 @@ function numAsk(n,lang,o){const han=isHan(lang),pen=dPen();let typed='',locked=f
   :`<div class="written${han?' han':''}" id="ans"><span id="typed"></span><span class="caret"></span></div>`}<div class="fb" id="fb"></div>${kb?kb.html:''}`;
  unwire=kb?kb.wire(view()):null;$('hear').onclick=()=>speak(String(n),lang,.7);
  if(pen){const f=$('pen');f.addEventListener('input',()=>{typed=f.value});f.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}});$('penok').onclick=check;$('penclear').onclick=()=>{if(locked)return;f.value='';typed='';f.focus()}}
- voxPre([String(n)],lang);setTimeout(()=>{if($('hear')&&window.__dicteeN===n)speak(String(n),lang,.7)},250);
+ voxPre([String(n)],lang);setTimeout(()=>{if($('hear')&&window.__dicteeN===n&&!o.quiet)speak(String(n),lang,.7)},250);
  function check(){if(locked){if(!fixWaiting()&&tapLate(lockAt))o.next();return}if(pen)typed=$('pen').value;if(!typed.trim())return;let right;
   try{right=NumWords.accepts(n,lang,typed)}catch(e){$('fb').innerHTML=`<div class="heard">${tt("Petit souci, l'app se recharge.")}</div>`;setTimeout(()=>location.reload(),1200);return}
   locked=true;lockAt=performance.now();const box=$('ans')||$('pen');box.classList.add(right?'ok':'no');if(pen)$('pen').readOnly=true;
   const w=han?`<span class="han">${words()}</span> <span class="pyn">${NumWords.pinyin(n)}</span>`:esc(words());
   $('fb').innerHTML=right?`<div class="say ok">${tt('Bravo !')}</div>${han?`<div class="heard">${NumWords.pinyin(n)}</div>`:''}`
    :`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div><div class="yours">${tt('Tu as écrit :')} <s class="${han?'han':''}">${esc(typed)}</s></div>
-    <div class="calc">${tt('{n} s\'écrit',{n:`<span class="num">${n}</span>`})}</div><div class="model">${w}</div></div><button class="btn main big" id="nx">${o.last?tt('Fini ★'):tt('Suivant ▶')}</button>`;
+    <div class="calc">${tt('{n} s\'écrit',{n:`<span class="num">${n}</span>`})}</div><div class="model">${w}</div></div><button class="btn main big" id="nx">${o.redo?tt('À toi !'):o.last?tt('Fini ★'):tt('Suivant ▶')}</button>`;
   o.done(typed,right);
   // SON-08 (Glums' rule: she hears the whole correction, except in maths): the number is said again while the right
   // word is on screen, with its recorded voice, and Suivant waits for the end of it
