@@ -1908,7 +1908,10 @@ html.cataon{overflow:hidden}
    would touch the « Défi » badge). */
 /* JEU-151 (Glums 26/12, « trop grosses » once they filled the tiles): their share of the room they have, --ka on the
    subjects, --kt on the treasures. Change a size here only, after asking him. */
-:root{--ka:.76;--kt:.87}
+:root{--ka:.76;--kt:.87;--ki:.78}
+/* JEU-156 (Glums 27/12, « trop grosses » on the iPad): the subjects where the name is under the drawing, that is the iPad and
+   a small computer window; --ki above. Before 4.151 (« vraiment petites », 25/12) they were 84 px on a landscape iPad. */
+@media (min-width:601px){.hpage .tiles.acts .tile .ic>*{width:min(calc(100cqh*var(--ki)),calc(53cqw*var(--ki)))!important;height:min(calc(100cqh*var(--ki)),calc(53cqw*var(--ki)))!important}}
 @media (hover:hover) and (pointer:fine) and (min-width:601px){
  .hpage .tiles.coll .tile{padding:6px 10px 5px!important}
  @container (min-aspect-ratio:17/10){
