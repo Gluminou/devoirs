@@ -387,41 +387,47 @@ const FR_SOUS=frStep('sous');
 // CON-64 (Glums 22/12, compréhension plus poussée): six longer texts (8 to 10 sentences: stories, documentaries,
 // instructions, a letter), questions to infer, and « ?? » questions: touch the sentence that gives the answer.
 const FR_TEXTS_SRC=`## La ca·ba·n[e] de Tom et Li·li
-Sa·me·di, Tom et sa sœur Li·li cons·trui·s[ent] u·ne ca·ba·n[e] dans le jar·din. Pa·pi leur don·n[e] des plan·ch[es] et des clou[s]. Tom tien[t] l'é·chell[e], Li·li ta·p[e] a·vec le mar·teau. À mi·di, la ca·ba·n[e] n'a pa[s] en·cor[e] de toi[t]. Le soir, il co·mmen·c[e] à pleu·voir. Les deux en·fan[ts] cour[ent] vi·t[e] sous la ca·ba·n[e], mai[s] il[s] son[t] tou[t] mouill·é[s] ! Il[s] ri[ent] et ren·tr[ent] à la mai·son. Di·man·ch[e], Pa·pi les ai·d[e] à po·ser un toi[t] en boi[s]. Main·te·nan[t], Tom et Li·li peu·v[ent] jou·er dans leur ca·ba·n[e], mê·m[e] quan[d] il pleu[t].
+Sa·me·di, Tom et Li·li cons·trui·s[ent] u·ne ca·ba·n[e]. Pa·pi leur don·n[e] des plan·ch[es] et des clou[s]. À mi·di, la ca·ba·n[e] n'a pa[s] en·cor[e] de toi[t]. Le soir, il co·mmen·c[e] à pleu·voir. Les deux en·fan[ts] cour[ent] vi·t[e] sous la ca·ba·n[e], mai[s] il[s] son[t] tou[t] mouill·é[s] ! Di·man·ch[e], Pa·pi les ai·d[e] à po·ser un toi[t] en boi[s].
+> Samedi, Tom et sa sœur Lili construisent une cabane dans le jardin. Papi leur donne des planches et des clous. Tom tient l'échelle, Lili tape avec le marteau. À midi, la cabane n'a pas encore de toit. Le soir, il commence à pleuvoir. Les deux enfants courent vite sous la cabane, mais ils sont tout mouillés ! Ils rient et rentrent à la maison. Dimanche, Papi les aide à poser un toit en bois. Maintenant, Tom et Lili peuvent jouer dans leur cabane, même quand il pleut.
 ? Qui donne les planches ? | Pa·pi | Tom | Li·li | Ma·man
 ? Pourquoi les enfants sont-ils mouillés ? | la ca·ba·n[e] n'a pa[s] de toi[t] | il[s] jou[ent] dans l'eau | il[s] se la·v[ent] | il nei·g[e]
-?? Quelle phrase dit quand la pluie commence ? | 5
+?? Quelle phrase dit quand la pluie commence ? | 4
 ? Quel jour posent-ils le toit ? | di·man·ch[e] | sa·me·di | lun·di | mar·di
 ## Les a·beill[es]
-Les a·beill[es] vi·v[ent] dans u·ne ru·ch[e]. Dans u·ne ru·ch[e], il y a u·ne rei·n[e] et des mi·llier[s] d'ou·vri·è·r[es]. La rei·n[e] pon[d] des œu[fs]. Les ou·vri·è·r[es] vol[ent] de fleur en fleur. El·l[es] boi·v[ent] le nec·tar des fleur[s]. A·vec le nec·tar, el·l[es] fon[t] le miel dans la ru·ch[e]. L'hi·ver, les a·beill[es] res·t[ent] au chau[d] et man·g[ent] leur miel. Les a·beill[es] son[t] trè[s] u·ti·l[es] : el·l[es] ai·d[ent] les fleur[s] à don·ner des frui[ts].
+Les a·beill[es] vi·v[ent] dans u·ne ru·ch[e]. Dans u·ne ru·ch[e], il y a u·ne rei·n[e] et des mi·llier[s] d'ou·vri·è·r[es]. La rei·n[e] pon[d] des œu[fs]. Les ou·vri·è·r[es] vol[ent] de fleur en fleur. El·l[es] boi·v[ent] le nec·tar des fleur[s]. A·vec le nec·tar, el·l[es] fon[t] le miel dans la ru·ch[e].
+> Les abeilles vivent dans une ruche. Dans une ruche, il y a une reine et des milliers d'ouvrières. La reine pond des œufs. Les ouvrières volent de fleur en fleur. Elles boivent le nectar des fleurs. Avec le nectar, elles font le miel dans la ruche. L'hiver, les abeilles restent au chaud et mangent leur miel. Les abeilles sont très utiles : elles aident les fleurs à donner des fruits.
 ? Où vivent les abeilles ? | dans u·ne ru·ch[e] | dans un ni[d] | sous la te·rr[e] | dans l'eau
 ? Qui pond les œufs ? | la rei·n[e] | les ou·vri·è·r[es] | les fleur[s] | le miel
 ?? Quelle phrase dit comment les abeilles font le miel ? | 6
-? Ce texte, c'est… | un do·cu·men·tai·r[e] | un con·t[e] | u·ne re·cett[e] | u·ne chan·son
+? À quoi sert ce texte ? | à con·naî·tr[e] les a·beill[es] | à ra·con·ter u·ne [h]is·toi·r[e] | à fai·r[e] un gâ·teau | à do·nner des nou·ve·ll[es]
 ## Le ba·teau en pa·pier
-Pren[ds] u·ne feuill[e] de pa·pier. D'a·bor[d], pli[e] la feuill[e] en deux. En·sui·t[e], pli[e] les deux coin[s] du [h]au[t] ver[s] le mi·lieu : tu ob·tien[s] un tri·an·gl[e]. Pui[s], re·pli[e] le ba[s] de la feuill[e] ver[s] le [h]au[t], de cha·qu[e] cô·té. Ou·vr[e] le cha·peau par le ba[s] et a·pla·ti[s]-le. En·fin, ti·r[e] dou·ce·men[t] sur les deux poin·t[es]. Voi·là ton ba·teau ! Po·s[e]-le sur l'eau d'u·ne ba·ssi·n[e] et sou·ffl[e] de·ssu[s].
+Pren[ds] u·ne feuill[e] de pa·pier. D'a·bor[d], pli[e] la feuill[e] en deux. En·sui·t[e], pli[e] les deux coin[s] du [h]au[t] ver[s] le mi·lieu : tu ob·tien[s] un tri·an·gl[e]. Pui[s], re·pli[e] le ba[s] ver[s] le [h]au[t], de cha·qu[e] cô·té. Ou·vr[e] le cha·peau par le ba[s] et a·pla·ti[s]-le. En·fin, ti·r[e] dou·ce·men[t] sur les deux poin·t[es]. Voi·là ton ba·teau !
+> Prends une feuille de papier. D'abord, plie la feuille en deux. Ensuite, plie les deux coins du haut vers le milieu : tu obtiens un triangle. Puis, replie le bas de la feuille vers le haut, de chaque côté. Ouvre le chapeau par le bas et aplatis-le. Enfin, tire doucement sur les deux pointes. Voilà ton bateau ! Pose-le sur l'eau d'une bassine et souffle dessus.
 ? Que faut-il pour faire le bateau ? | u·ne feuill[e] de pa·pier | des ci·seau[x] | de la co·ll[e] | du boi[s]
 ? Que fait-on en premier ? | on pli[e] la feuill[e] en deux | on ti·r[e] sur les poin·t[es] | on sou·ffl[e] | on ou·vr[e] le cha·peau
 ?? Quelle phrase dit ce qu'on fait à la fin, avant de jouer ? | 6
-? Ce texte, c'est… | u·ne con·si·gn[e] | un con·t[e] | u·ne poé·si[e] | u·ne let·tr[e]
+? À quoi sert ce texte ? | à fa·bri·quer un ba·teau | à ra·con·ter u·ne [h]is·toi·r[e] | à fai·r[e] un gâ·teau | à do·nner des nou·ve·ll[es]
 ## Pi·rou·e·tt[e] a di·spa·ru
-Ce ma·tin, Zo·é ne trou·v[e] plu[s] son cha[t] Pi·rou·e·tt[e]. El·l[e] cher·ch[e] sous le li[t], dans le pla·car[d] et de·rriè·r[e] le ca·na·pé. Pa[s] de Pi·rou·e·tt[e] ! Zo·é est trè[s] tri·st[e]. El·l[e] de·man·d[e] à son voi·sin Paul. Il n'a pa[s] vu le cha[t]. Sou·dain, Zo·é en·ten[d] un pe·ti[t] mi·a·ou. Le brui[t] vien[t] du pa·nier à lin·g[e]. El·l[e] sou·lè·v[e] les drap[s] : Pi·rou·e·tt[e] dor[t] au chau[d] a·vec troi[s] pe·ti[ts] cha·ton[s] ! Zo·é com·pren[d] pour·quoi son cha[t] se ca·chai[t].
+Ce ma·tin, Zo·é ne trou·v[e] plu[s] son cha[t] Pi·rou·e·tt[e]. El·l[e] de·man·d[e] à son voi·sin Paul. Il n'a pa[s] vu le cha[t]. Sou·dain, Zo·é en·ten[d] un pe·ti[t] mi·a·ou. Le brui[t] vien[t] du pa·nier à lin·g[e]. El·l[e] sou·lè·v[e] les drap[s] : Pi·rou·e·tt[e] dor[t] au chau[d] a·vec troi[s] pe·ti[ts] cha·ton[s] ! Zo·é com·pren[d] pour·quoi son cha[t] se ca·chai[t].
+> Ce matin, Zoé ne trouve plus son chat Pirouette. Elle cherche sous le lit, dans le placard et derrière le canapé. Pas de Pirouette ! Zoé est très triste. Elle demande à son voisin Paul. Il n'a pas vu le chat. Soudain, Zoé entend un petit miaou. Le bruit vient du panier à linge. Elle soulève les draps : Pirouette dort au chaud avec trois petits chatons ! Zoé comprend pourquoi son chat se cachait.
 ? Qui est Pirouette ? | le cha[t] de Zo·é | la sœur de Zo·é | le voi·sin | u·ne pou·pé[e]
 ? Pourquoi le chat se cachait-il ? | il a·vai[t] des cha·ton[s] | il a·vai[t] peur | il a·vai[t] froi[d] | il jou·ai[t]
-?? Quelle phrase dit d'où vient le bruit ? | 8
-? Dans « Il n'a pas vu le chat », « il », c'est qui ? | Paul | Zo·é | Pi·rou·e·tt[e] | un cha·ton | #5
+?? Quelle phrase dit d'où vient le bruit ? | 5
+? Dans « Il n'a pas vu le chat », « il », c'est qui ? | Paul | Zo·é | Pi·rou·e·tt[e] | un cha·ton | #2
 ## Du tê·tar[d] à la gre·nouill[e]
-La gre·nouill[e] vi[t] prè[s] des ma·r[es]. Au prin·tem[ps], el·l[e] pon[d] des œu[fs] dans l'eau. Des œu[fs] sor·t[ent] des tê·tar[ds]. Un tê·tar[d] a u·ne gro·ss[e] tê·t[e] et u·ne lon·gu[e] queu[e]. Il res·pi·r[e] dans l'eau, com·m[e] un poi·sson. Peu à peu, il lui pou·ss[e] des pa·tt[es]. Sa queu[e] de·vien[t] de plu[s] en plu[s] pe·ti·t[e]. A·prè[s] troi[s] moi[s], le tê·tar[d] est de·ve·nu u·ne pe·ti·t[e] gre·nouill[e]. El·l[e] peu[t] sor·tir de l'eau et sau·ter dans l'her·b[e].
+Au prin·tem[ps], la gre·nouill[e] pon[d] des œu[fs] dans l'eau. Des œu[fs] sor·t[ent] des tê·tar[ds]. Un tê·tar[d] a u·ne gro·ss[e] tê·t[e] et u·ne lon·gu[e] queu[e]. Il res·pi·r[e] dans l'eau, com·m[e] un poi·sson. Peu à peu, il lui pou·ss[e] des pa·tt[es]. Sa queu[e] de·vien[t] trè[s] pe·ti·t[e]. A·prè[s] troi[s] moi[s], c'est u·ne pe·ti·t[e] gre·nouill[e].
+> La grenouille vit près des mares. Au printemps, elle pond des œufs dans l'eau. Des œufs sortent des têtards. Un têtard a une grosse tête et une longue queue. Il respire dans l'eau, comme un poisson. Peu à peu, il lui pousse des pattes. Sa queue devient de plus en plus petite. Après trois mois, le têtard est devenu une petite grenouille. Elle peut sortir de l'eau et sauter dans l'herbe.
 ? Où la grenouille pond-elle ses œufs ? | dans l'eau | dans un ni[d] | sous la te·rr[e] | dans un ar·br[e]
-? Comment s'appelle le bébé de la grenouille ? | tê·tar[d] | pou·ssin | cha·ton | ca·ne·ton | #3
-?? Quelle phrase dit comment le têtard respire ? | 5
-? Que perd le têtard en grandissant ? | sa queu[e] | ses pa·tt[es] | sa tê·t[e] | ses yeu[x] | #7
+? Comment s'appelle le bébé de la grenouille ? | tê·tar[d] | pou·ssin | cha·ton | ca·ne·ton | #2
+?? Quelle phrase dit comment le têtard respire ? | 4
+? Que perd le têtard en grandissant ? | sa queu[e] | ses pa·tt[es] | sa tê·t[e] | ses yeu[x] | #6
 ## La let·tr[e] de Ju·l[es]
-Cher Pa·pi, je sui[s] en cla·ss[e] de mer a·vec mon é·col[e]. I·ci, il fai[t] beau et le ven[t] sou·ffl[e] for[t]. Hi·er, nou[s] a·von[s] pê·ché des cra·b[es] dans les ro·cher[s]. J'en ai a·ttra·pé qua·tr[e] ! Nou[s] les a·von[s] re·mi[s] dans l'eau. Ce ma·tin, nou[s] a·von[s] fai[t] du char à voi·l[e] sur la pla·g[e]. J'ai eu un peu peur, mai[s] c'é·tai[t] su·per. Je ren·tr[e] sa·me·di. Gro[s] bi·sou[s], Ju·l[es].
+Cher Pa·pi, je sui[s] en cla·ss[e] de mer a·vec mon é·col[e]. I·ci, il fai[t] beau et le ven[t] sou·ffl[e] for[t]. Hi·er, nou[s] a·von[s] pê·ché des cra·b[es] dans les ro·cher[s]. J'en ai a·ttra·pé qua·tr[e] ! Nou[s] les a·von[s] re·mi[s] dans l'eau. Je ren·tr[e] sa·me·di. Gro[s] bi·sou[s], Ju·l[es].
+> Cher Papi, je suis en classe de mer avec mon école. Ici, il fait beau et le vent souffle fort. Hier, nous avons pêché des crabes dans les rochers. J'en ai attrapé quatre ! Nous les avons remis dans l'eau. Ce matin, nous avons fait du char à voile sur la plage. J'ai eu un peu peur, mais c'était super. Je rentre samedi. Gros bisous, Jules.
 ? À qui Jules écrit-il ? | à Pa·pi | à Ma·man | à son a·mi | à la maî·tre·ss[e]
 ? Où est Jules ? | au bor[d] de la mer | à la mon·ta·gn[e] | à la mai·son | au zoo
 ?? Quelle phrase dit ce que les enfants font des crabes ? | 5
-? Ce texte, c'est… | u·ne let·tr[e] | u·ne re·cett[e] | un do·cu·men·tai·r[e] | u·ne chan·son
+? À quoi sert ce texte ? | à do·nner des nou·ve·ll[es] à Pa·pi | à fai·r[e] un gâ·teau | à jou·er à un jeu | à con·naî·tr[e] les cra·b[es]
 ## Le hé·ri·sson
 Le hé·ri·sson est un pe·ti[t] a·ni·mal. Il a des pi·quan[ts] sur le do[s]. La nui[t], il cher·ch[e] des vers et des in·sec·t[es]. L'hi·ver, il dor[t] sous les feuill[es].
 ? Qu'est-ce que mange le hérisson ? | des vers et des in·sec·t[es] | du pain | de l'her·b[e] | des fleur[s]
@@ -432,12 +438,12 @@ Le hé·ri·sson est un pe·ti[t] a·ni·mal. Il a des pi·quan[ts] sur le do[s]
 Pour fai·r[e] u·ne sa·la·d[e] de frui[ts], il fau[t] u·ne pomm[e], u·ne ba·nan[e] et u·ne o·ran·g[e]. D'a·bor[d], on la·v[e] la pomm[e]. En·sui·t[e], on cou·p[e] les frui[ts]. À la fin, on mé·lan·g[e] tou[t] dans un bol.
 ? Que fait-on en premier ? | on la·v[e] la pomm[e] | on cou·p[e] les frui[ts] | on mé·lan·g[e] tou[t] | on man·g[e]
 ? Dans quoi mélange-t-on les fruits ? | bol | li[t] | vé·lo | mur
-? Ce texte, c'est… | u·ne re·cett[e] | u·ne chan·son | u·ne let·tr[e] | un con·t[e]
+? À quoi sert ce texte ? | à fai·r[e] u·ne sa·la·d[e] de frui[ts] | à ra·con·ter u·ne [h]is·toi·r[e] | à do·nner des nou·ve·ll[es] | à jou·er à un jeu
 ## Le jeu du lou[p]
 Un en·fan[t] est le lou[p]. Il comp·t[e] jus·qu'à dix. Les au·tr[es] en·fan[ts] cour[ent] se ca·ch[er]. Le lou[p] les cher·ch[e]. S'il tou·ch[e] un en·fan[t], c'est lui le lou[p] !
 ? Qu'est-ce que le loup fait en premier ? | il comp·t[e] jus·qu'à dix | il se ca·ch[e] | il dor[t] | il man·g[e]
 ? Qu'est-ce que font les autres enfants ? | ils se ca·ch[ent] | ils comp·t[ent] | ils dor·m[ent] | ils chan·t[ent]
-? Ce texte, c'est… | la rè·gl[e] d'un jeu | u·ne re·cett[e] | u·ne chan·son | u·ne let·tr[e]
+? À quoi sert ce texte ? | à jou·er à un jeu | à ra·con·ter u·ne [h]is·toi·r[e] | à fai·r[e] un gâ·teau | à do·nner des nou·ve·ll[es]
 ## Le pa·ra·pluie
 Il pleu[t]. Lo·la prend son pa·ra·pluie et ses bo·tt[es]. Dans la ru[e], el·le sau·t[e] dans les fla·qu[es]. Ma·mi[e] ri[t] : « Tu es tou·t[e] mouill·é[e] ! »
 ? Quel temps fait-il ? | il pleu[t] | il fai[t] chau[d] | il y a du so·leil | il nei·g[e]
@@ -619,7 +625,9 @@ const cw=x=>plainW(x).toLowerCase().replace(/[«».!?,:;]/g,' ').split(/[\s'’-
 // a word of the answer or the question is in a sentence when one of its words starts with it (chante, chanter; étoile, étoiles)
 const hits=(ws,sw)=>ws.filter(w=>sw.some(x=>x.startsWith(w)&&x.length-w.length<=2)).length;
 const FR_TEXTS=FR_TEXTS_SRC.split(/^## /m).filter(Boolean).map(b=>{const L=b.trim().split('\n'),title=L[0];
- const body=L.slice(1).filter(l=>!l.startsWith('?')).join(' ');
+ const body=L.slice(1).filter(l=>!/^[?>]/.test(l)).join(' ');
+ // CON-164: a text read alone has 55 words at most; « > » keeps the longer story, only heard in « Écoute et comprends »
+ const long=(L.find(l=>l.startsWith('> '))||'').slice(2);
  const s=splitSent(body).map(x=>({w:x.split(' ').map(t=>({t})),p:plainW(x)}));
  // CON-64 (Glums 22/12, « retrouver la phrase du texte qui donne la réponse »): « ?? question | n » = she touches the
  // sentence n of the text (from 1) that answers; nothing to read in the choices, the text is the choice
@@ -631,12 +639,12 @@ const FR_TEXTS=FR_TEXTS_SRC.split(/^## /m).filter(Boolean).map(b=>{const L=b.tri
   // (the words of the question count less: they say where to look, the answer says what to find)
   const want=pic?[plainW(a[0]).toLowerCase()]:cw(a[0]),asked=cw(q);let fix=-1,best=0;
   s.forEach((x,n)=>{const sw=cw(x.p),c=hits(want,sw)+.4*hits(asked,sw);if(c>best){best=c;fix=n}});
-  // « Ce texte, c'est… » (a recipe, a letter) is about the whole text: no sentence lights up
-  if(/^Ce texte/.test(q))fix=-1;if(at>=0)fix=at;
+  // « À quoi sert ce texte ? » (CON-165: a six-year-old does not know « un documentaire ») is about the whole text: no sentence lights up
+  if(/^À quoi sert ce texte/.test(q))fix=-1;if(at>=0)fix=at;
   return{q,a,pic,fix}});
  const k=Math.max(frSentStep(title),...s.map(x=>frSentStep(x.w.map(t=>t.t).join(' '))),
   ...qs.flatMap(Q=>Q.pic?[]:Q.a.map(frSentStep)));
- return{title,s,qs,k,p:plainW(title)}}).filter(x=>isFinite(x.k));
+ return{title,s,qs,k,p:plainW(title),story:plainW(title)+'. '+(long||s.map(x=>x.p).join(' '))}}).filter(x=>isFinite(x.k));
 // CON-82: « la hache », never « l'hache » (the h of hache is aspirated; no other word of the list starts with an h)
 const frDet=(x,cap)=>{const v=/^[aeiouyéâîô]/i.test(x.w)?"l'":x.g==='f'?'la ':'le ';return cap?v[0].toUpperCase()+v.slice(1):v};
 /* Vocabulary (CON-22, programme of CP: words sorted by themes and categories, the generic word and its specific
@@ -1365,20 +1373,22 @@ const ecOrders=pk=>{const A=frWordsPic().filter(x=>x.g&&x.k<=12).slice().sort((a
   const say=three?`Touche ${frDet(a)}${a.p}, puis ${frDet(b)}${b.p}, et enfin ${frDet(c)}${c.p}.`:`Touche d'abord ${frDet(a)}${a.p}, puis ${frDet(b)}${b.p}.`;
   const others=W.filter(x=>!L.includes(x)).slice(j%4,j%4+(three?2:3));out.push({L,say,o:[...L,...others]})}return out};
 const ecTile=t=>({x:{t,h:`<span class="lstp">${esc(t)}</span>`}});
+// the story as it is told: a text cut short for reading (CON-164) keeps its full story here
+const ecStory=t=>t.story||[plainW(t.title)+'.',...t.s.map(x=>x.p)].join(' ');
 GQ.ecoute={first:()=>true,make(pk,k){const out=[],L=lastOf(pk),K=k==null?L:k;
  build(pk,'phrase-image',L,true).forEach(q=>{const s=sayOf(pk,q.s),r=q.opts.findIndex(o=>o.ok);
   out.push({key:'p:'+q.src.join('|'),Q:'Écoute bien, puis touche le bon dessin.',say:s,stem:EAR,opts:q.opts.map(o=>({h:o.h,t:'',pic:1})),r,fix:{h:esc(s),say:s},sc:1})});
- (pk.texts||[]).forEach(t=>{const story=[plainW(t.title)+'.',...t.s.map(x=>x.p)].join(' ');t.qs.forEach((Q,qi)=>{if(Q.find)return;const {opts,r}=gOpts(Q.a[0],Q.a.slice(1)); // CON-76: « ?? » questions touch a sentence of a text on the screen; here there is none
+ (pk.texts||[]).forEach(t=>{const story=ecStory(t);t.qs.forEach((Q,qi)=>{if(Q.find||/^À quoi sert ce texte/.test(Q.q))return;const {opts,r}=gOpts(Q.a[0],Q.a.slice(1)); // CON-76: « ?? » questions touch a sentence of a text on the screen; here there is none
   out.push({key:'x:'+t.p+'|'+qi,Q:Q.q,say:story+' '+Q.q,stem:`${PHONES}<p class="note">${esc(plainW(t.title))}</p>`,
    opts:opts.map(a=>Q.pic?{h:pe(wordOf(a).e),t:plainW(a),pic:1}:{h:esc(plainW(a)),t:plainW(a)}),r,fix:{h:esc(plainW(Q.a[0])),say:Q.fix>=0?t.s[Q.fix].p:plainW(Q.a[0])}})})});
  // CON-67: the summary and the order of a story (from step 20: the choices are read), instructions in steps, the right words
- (pk.texts||[]).forEach(t=>{const E=EC_STORY[t.p];if(!E||K<20)return;const story=[plainW(t.title)+'.',...t.s.map(x=>x.p)].join(' '),stem=`${PHONES}<p class="note">${esc(plainW(t.title))}</p>`;
+ (pk.texts||[]).forEach(t=>{const E=EC_STORY[t.p];if(!E||K<20)return;const story=ecStory(t),stem=`${PHONES}<p class="note">${esc(plainW(t.title))}</p>`;
   const {opts,r}=gOpts(E[0],E.slice(1,4));out.push({key:'rs:'+t.p,Q:'Quel est le bon résumé de l’histoire ?',say:story,stem,opts:opts.map(a=>({h:esc(a),t:a})),r,fix:{h:esc(E[0]),say:E[0]}});
   const st=E.slice(4);out.push({key:'ro:'+t.p,Q:'Remets l’histoire dans l’ordre.',say:story,stem,tiles:1,again:0,w:st.map(x=>({t:x})),o:shuffle(st.map(ecTile)),opts:[],r:-1,fix:{h:st.map(esc).join('<br>'),say:st.join(' ')}})});
  ecOrders(pk).forEach((x,j)=>out.push({key:'co:'+j,Q:'Écoute la consigne : touche les dessins dans le bon ordre.',say:x.say,stem:EAR,tiles:1,again:0,
   w:x.L.map(y=>({t:y.p})),o:shuffle(x.o.map(y=>({x:{t:y.p,h:pe(y.e)}}))),opts:[],r:-1,fix:{h:x.L.map(y=>pe(y.e)+' '+esc(y.p)).join(' → '),say:x.say}}));
  if(K>=20)EC_TALK.forEach(([q,...a],j)=>{const {opts,r}=gOpts(a[0],a.slice(1));out.push({key:'ta:'+j,Q:q,say:q,stem:EAR,opts:opts.map(x=>({h:esc(x),t:x})),r,fix:{h:esc(a[0]),say:a[0]}})});
- return shuffle(K<EARLY?out.filter(q=>!q.key.startsWith('x:')||K>0&&q.opts.every(o=>o.pic)):out)},sayAll:pk=>['Écoute bien, puis touche le bon dessin.',...(pk.texts||[]).map(t=>[plainW(t.title)+'.',...t.s.map(x=>x.p)].join(' ')),
+ return shuffle(K<EARLY?out.filter(q=>!q.key.startsWith('x:')||K>0&&q.opts.every(o=>o.pic)):out)},sayAll:pk=>['Écoute bien, puis touche le bon dessin.',...(pk.texts||[]).map(t=>ecStory(t)),
  ...(pk.texts||[]).flatMap(t=>[...t.qs.filter(Q=>!Q.find&&!Q.pic).flatMap(Q=>Q.a.map(plainW)),...(EC_STORY[t.p]||[]).slice(0,4)]),...EC_TALK.flatMap(x=>x.slice(1))]};
 // dictation: a syllable, a word with a silent letter (picture + voice), a short sentence; she picks the right spelling
 const SILENT={t:['d','s','x'],d:['t','s'],s:['t','x'],x:['s','t'],p:['t','s'],z:['s','t'],c:['t','s'],g:['d','t']};
@@ -1754,7 +1764,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
    <div class="lline lspell" id="lline"></div><div class="lbank lspell">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}">${esc(o.x.t)}</button>`).join('')}</div>
    <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${tt('Retirer la dernière lettre')}</button><button class="btn main big" id="lok" disabled>${tt('Valider ✓')}</button></div>`;
   else if(id==='texte'){const T=q.tx;
-   h=`<div class="ltext${q.Q.find?' lfind':''}" id="ltext"><p class="lttl">${pk.tok({t:T.title},k)}</p>${T.s.map((x,n)=>q.Q.find?`<button class="lts" data-s="${n}" data-j="${n}">${sent(x.w)}</button>`:`<span class="lts" data-s="${n}">${x.w.map(tk(x.w)).map((h,j)=>`<span class="ltk" data-w="${j}">${h}</span>`).join(pk.sp)}</span>`).join(' ')}</div>
+   h=`<div class="ltext${q.Q.find?' lfind':''}" id="ltext"><p class="lttl">${pk.tok({t:T.title},k)}</p>${T.s.map((x,n)=>q.Q.find?`<button class="lts" data-s="${n}" data-j="${n}">${sent(x.w)}</button>`:`<span class="lts" data-s="${n}">${x.w.map(tk(x.w)).map((h,j)=>`<span class="ltk" data-w="${j}">${h}</span>`).join(pk.sp)}</span>`).join(' ').replace(/ (?=(?:<[^>]*>)*[:;!?»])/g,'\u00a0')}</div>
    <div class="lq"><span>${esc(q.Q.q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button></div>`+(q.Q.find?`<p class="lhint">${esc(tt('Touche la phrase du texte qui donne la réponse.'))}</p>`:q.Q.pic
     ?`<div class="lpics tx">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${pe(wordOf(o).e)}</button>`).join('')}</div>`
     :`<div class="lwords tx">${q.opts.map((o,j)=>`<button class="gc" data-j="${j}"><span>${pk.tok({t:o},k)}</span></button>`).join('')}</div>`)}
