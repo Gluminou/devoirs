@@ -1,6 +1,6 @@
 /* ---------- screens ---------- */
 const view=()=>$('view');
-function header(title,backTo){$('title').textContent=title;$('back').hidden=!backTo;$('parbtn').hidden=true;if(location.hash)handBtn();chronoPlace();$('back').onclick=()=>{stopListening();hush();go(backTo)};backFloat()}
+function header(title,backTo){if(backFight)backTo='#bestiaire/'+backFight.cat;$('title').textContent=title;$('back').hidden=!backTo;$('parbtn').hidden=true;if(location.hash)handBtn();chronoPlace();$('back').onclick=()=>{stopListening();hush();go(backTo)};backFloat()}
 // 4.63 (Glums: « lock le bouton de retour »): once the page scrolls past the header, a copy of the back button stays
 // at the top left of the screen, under the theme's band, in front of the page and its sticky panels; a tap on it is a
 // tap on the real one. It follows the real one's place, so it seems to stop there.
@@ -47,7 +47,7 @@ const shown0=()=>{const base=shownBase(),p0=store.get('devoirs.subjects',null),p
  if(!Array.isArray(p))return base;const l=base.filter(k=>!SUBJECTS.includes(k)||p.includes(k));return l.some(k=>SUBJECTS.includes(k))?l:base};
 const isShown=k=>shown().includes(k);
 function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;if(battle&&!battle.dead)track(battle.trial?'essai_quitte':'test_quitte',{c:battle.cat,l:battle.lang,n:battle.L,run:battle.trial?'':runId(battle.run)});battle=null;arenaStop();
- const [a,b,c]=location.hash.replace(/^#/,'').split('/').map(decodeURIComponent);
+ const [a,b,c,e]=location.hash.replace(/^#/,'').split('/').map(decodeURIComponent);backFight=null;
  if(location.hash!==trkHash){trkHash=location.hash;track('ecran',{p:a||'accueil',d:b})}
  window.scrollTo(0,0);
  // the sync and version footer only on the home page
@@ -60,7 +60,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  // no little corner character where she is already large (the home page, Mon personnage, the category pages, and every
  // Test screen: before the fight, « Reprendre le combat », victory and defeat, backlog JEU-12) nor on the parents' pages
  document.body.classList.remove('vicpage'); // PAR-82
- document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||a==='diplomes'||a==='minijeux'||a==='effets'||a==='defis'||(!!CATS[a]&&(!b||b==='test'))||['espace','suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte'].includes(a));
+ document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||a==='diplomes'||a==='minijeux'||a==='effets'||a==='defis'||a==='saute'||(!!CATS[a]&&(!b||b==='test'))||['espace','suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte'].includes(a));
  if(a==='dictee'){location.replace('#orthographe'+(b==='test'||b==='exercice'?'/'+b:''));return} // CON-73: the old address
  applyTheme();
  // several children (PAR-02): « Qui joue ? » first, once per opening of the app
@@ -72,6 +72,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  if(!PARENT_PAGES.includes(a)&&seanceUp()){companion('');seanceScreen();return}
  // BIZ-55: the free version, once the day's challenges are done (off everywhere today: 47-version-gratuite.js)
  if(CATS[a]&&freeDayOver()){companion('');freeBye(a);return}
+ if(a==='saute')return backRoute(b,+c,e||''); // JEU-86
  // her character in the corner wears the equipment of the category on screen
  companion(CATS[a]?a:'');
  if(subjectLocked(a)){orthLockPage();return} // CON-157: whatever leads there (a present to win, an old address)
@@ -267,7 +268,7 @@ const pct=x=>x==null?'–':Math.round(x*100)+' %';
 // missed questions, asked again from the next day until right
 // Every Test, as a line: when, which part, the score (and the language for the dictation).
 const TKEY='devoirs.tests';
-function testDone(a,ok,n,lang,lvl,win,p,bonus){const l=store.get(TKEY,[]);l.push(Object.assign({id:'t'+Date.now().toString(36),d:today(),a,ok,n,lvl,win:!!win},lang?{lang}:{},p?{p}:{},bonus?{bo:1}:{}));store.set(TKEY,l.slice(-150))}
+function testDone(a,ok,n,lang,lvl,win,p,bonus,back){const l=store.get(TKEY,[]);l.push(Object.assign({id:'t'+Date.now().toString(36),d:today(),a,ok,n,lvl,win:!!win},lang?{lang}:{},p?{p}:{},bonus?{bo:1}:{},back?{bk:1}:{}));store.set(TKEY,l.slice(-150))}
 // Parents' view: every mistake (question, her answer, the right one) and the time spent, tests and exercises.
 const ELOG='devoirs.errlog', SLOG='devoirs.sessions';
 function logError(a,th,q,you,good,test,lang){const l=store.get(ELOG,[]);l.push({id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:today(),a,th:String(th||''),q:String(q||'').slice(0,140),you:String(you==null?'':you).slice(0,80),good:String(good==null?'':good).slice(0,120),m:test?'test':'ex',...(lang?{l:lang}:{})});store.set(ELOG,l.slice(-200))}

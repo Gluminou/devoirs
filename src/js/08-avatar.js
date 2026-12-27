@@ -21,9 +21,9 @@ function gotTop(cat,lang){const p=store.get(placeKey(cat,lang),null),b=p&&Array.
 function gotLevels(cat,lang){const p=store.get(placeKey(cat,lang),null),S=new Set(),add=(a,z)=>{for(let L=a;L<z;L++)S.add(L)};
  add(gotFrom(cat,lang),level(cat,lang));if(p&&Array.isArray(p.b))p.b.forEach(r=>{if(Array.isArray(r))add(+r[0]||0,+r[1]||0)});return [...S].sort((a,b)=>a-b)}
 const gotN=(cat,lang)=>gotLevels(cat,lang).length;
-// one monster of a strip or of the bestiary: beaten, skipped by the placement (shadow, no padlock), or still to beat
+// one monster of a strip or of the bestiary: beaten, skipped by the placement (skipCell, 49-monstres-sautes.js), or still to beat
 function monCell(L,cat,lang,go){const v=level(cat,lang);return gotMon(cat,lang,L)?`<div class="ms got" data-l="${L}"${lang?` data-lang="${lang}"`:''}><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`
- :L<v?`<div class="ms skip"><span class="shadow">${monsterSVG(L,cat,lang)}</span><small>???</small></div>`:monsterBox(L,v,cat,lang,go)}
+ :L<v?skipCell(L,cat,lang,go):monsterBox(L,v,cat,lang,go)}
 // Every language she has played counts, even one the parents have unticked since: nothing won is ever taken back (4.63.1).
 // CON-73: Orthographe gives one present per level, whatever the language; the bonus counts apart.
 // sumCat: the subjects where the monsters of every language add up, one row each (Lecture, and the bonus of the languages)
@@ -33,7 +33,7 @@ function rowsWon(cat){const all=[...new Set([...Object.keys(LANGS),...profLangs(
  return [...new Set((cat==='orthographe'?['',...all]:['']).flatMap(l=>gotLevels(cat,l||undefined)))].map(L=>L+1).sort((a,b)=>a-b)}
 const wins=cat=>rowsWon(cat).length;
 // the row of the present her next victory brings in a subject (in a language); 0: that monster is already beaten, no present
-function rowNext(cat,lang){if(sumCat(cat))return wins(cat)+1;const r=level(cat,lang)+1;return rowsWon(cat).includes(r)?0:r}
+function rowNext(cat,lang){if(sumCat(cat))return wins(cat)+1;const r=fightAt(cat,lang)+1;return rowsWon(cat).includes(r)?0:r}
 const rowsNext=cat=>(cat==='orthographe'?catLangs(cat):['']).map(l=>rowNext(cat,l||undefined)).filter(r=>r&&!rowSoon(cat,r));
 // The familiar, drawn around (0,0) = the middle of its feet; stage 1 baby, 2 grown up.
 function petBase(cat,stage){const S='stroke="#2A2340" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"';let d='';
