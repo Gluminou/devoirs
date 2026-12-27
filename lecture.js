@@ -1986,7 +1986,7 @@ function runMend(pk,run,qs,k){if(!run||!qs)return qs;const bad=q=>!q||(pk.no||[]
 // PAR-72: her very first fight opens straight from the home page, so the arrow goes back there
 function testBack(){return langs().length>1?'#lecture/test':firstDirect('lecture')?'#':'#lecture'}
 function testPage(lang){const pk=PACKS[lang];if(!pk)return go(testBack());P1(lang);css();
- header(firstDirect('lecture')?CATS.lecture.name:tt('Lecture : combat'),testBack());const L=level('lecture',lang),last=lastOf(pk),k=Math.min(L,last);
+ header(firstDirect('lecture')?CATS.lecture.name:tt('Lecture : combat'),testBack());const L=fightAt('lecture',lang),last=lastOf(pk),k=Math.min(L,last);
  const year=!!bossClass('lecture',lang,L),start=run=>{const qs=run?runMend(pk,run,runQs(run,sp=>makeQ(pk,sp),true),k):null;if(run&&!qs){runClear('lecture',lang);return testPage(lang)}
   let fresh=qs?null:testQs(pk,k,L<EARLY&&typeof softN==='function'&&softN()?N_TEST*2:N_TEST,year,L>last);if(fresh&&typeof softCut==='function'){fresh=softCut(fresh);if(battle&&battle.soft)battleFit(fresh.length)} // PAR-31: first 3 Tests shorter
   play(pk,qs||fresh,k,{test:1,run:qs?run:null})};
