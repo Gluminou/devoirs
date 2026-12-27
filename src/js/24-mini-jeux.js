@@ -155,7 +155,7 @@ const miniTop=id=>Math.min(miniOpen(id),miniCap(miniCat(id)));
 let miniPick={};
 function miniLv(id){const t=miniTop(id),p=miniPick[id];return p!=null&&p<=t?p:t}
 // the monster that brings the next tranche, to tell her (null when all are won)
-function miniNextAt(cat){return nextAt(cat,'M')||null}
+function miniNextAt(cat){const n=nextAt(cat,'M');return n&&!rowSoon(cat,n)?n:null}
 // the row of levels on a game's screen: the ones she may play, the next ones locked
 function miniLevels(id){const t=miniTop(id),cur=miniLv(id);
  return `<div class="mlv" role="group" aria-label="${esc(tt('Niveau'))}">${Array.from({length:11},(_,l)=>`<button class="mlvb${l===cur?' on':''}" data-lv="${l}" ${l<=t?'':'aria-disabled="true" data-shut="1"'} aria-pressed="${l===cur}">${l<=t?l:'<img class="mlock" src="art/ui/lock-closed.webp" alt="" draggable="false">'}</button>`).join('')}</div>`}
@@ -169,7 +169,7 @@ function miniRuleBack(){const r=view().querySelector('.minirule.mwhy');if(r){r.t
 // JEU-96 (25/12): a closed level says why when touched: more victories in the subject (the ladder's tranches of
 // MINI_CAPS), or a round to win at the level before (and what that round asks), one level after the other
 function miniWhy(id,l){const cat=miniCat(id),open=miniOpen(id),G=MINI_GOAL[id];
- if(l>miniCap(cat)){const j=MINI_CAPS.findIndex(c=>c>=l)-gearState(cat).minis.length,W=rowsWon(cat),r=Math.min(...rowsNext(cat),Infinity),at=ladderOf(cat).map((e,i)=>e[0]==='M'&&i+1>=r&&!W.includes(i+1)?i+1:0).filter(Boolean)[j]; // the tranches still to come, from her next monster on
+ if(l>miniCap(cat)){const j=MINI_CAPS.findIndex(c=>c>=l)-gearState(cat).minis.length,W=rowsWon(cat),r=Math.min(...rowsNext(cat),Infinity),at=ladderOf(cat).map((e,i)=>e[0]==='M'&&i+1>=r&&!W.includes(i+1)&&!rowSoon(cat,i+1)?i+1:0).filter(Boolean)[j]; // the tranches still to come, from her next monster on
   const n=at?at-r+1:0,m=cat==='dictee'?'':CATS[cat].name;
   if(n>0&&m)return pl(n,tt('Ce niveau s’ouvre quand tu auras gagné encore {n} combat en {m}.',{n,m}),tt('Ce niveau s’ouvre quand tu auras gagné encore {n} combats en {m}.',{n,m}));
   return tt('Ce niveau s’ouvre avec d’autres victoires contre les monstres.')}

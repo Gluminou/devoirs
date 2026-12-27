@@ -128,14 +128,19 @@ function nextGift(cat,lang){const v=rowNext(cat,lang),r=v?rewardOf(cat,v):null;i
  const K={item:tt('un accessoire'),shoes:tt('des chaussures'),robe:shortsOn()?tt('un ensemble'):tt('une robe'),pet:tt('un familier'),grow:tt('ton familier grandit'),
   theme:tt('un thème'),mini:r.j?tt('de nouveaux niveaux de mini-jeu'):tt('un mini-jeu'),decor:tt('un décor'),sticker:tt('un sticker'),fx:tt('un effet de combat')}[r.kind];
  return K?`<p class="nextgift">${ico('chest')}<span>${tt('À gagner : {what}',{what:K})}</span></p>`:''}
-// JEU-60: the Test page once every monster of her class is beaten in that subject (or language): Gribouille congratulates
-// her and sends her to the exercises and the game; no fight, no present. One sentence, the same everywhere, for its voice.
-function classEndSay(){return tt('Bravo ! Tu as battu tous les monstres de ta classe ici. Les prochains arriveront plus tard. En attendant, entraîne-toi avec les exercices et ton mini-jeu !')}
-function classEnd(cat,lang){const t=classEndSay(),m=MINI[cat]&&miniHave(cat)?MINI[cat]:null,n=gotN(cat,lang);
- view().innerHTML=`<div class="fcard classend"><h2>🎓 ${tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())})}${lang&&LANGS[lang]?' '+LANGS[lang].flag:''}</h2>
-  <p>${pl(n,tt('{n} monstre battu',{n}),tt('{n} monstres battus',{n}))}</p>${guideHTML(t,'cheer')}
-  <div class="row"><button class="btn main big" id="cex">🏋️ ${tt('Exercice')}</button>${m?`<button class="btn big" id="cmini">${miniArt(cat)} ${esc(m.name())}</button>`:''}</div></div>`;
- guideWire(view());setTimeout(()=>{if($('cex'))gSpeak(t)},G_IN);track('fin_classe',{c:cat,l:lang||'',n});
+// JEU-60, JEU-143 (Glums 26/12: « Diplôme et vrais monstres »): the Test page once every monster of her class is beaten in that
+// subject (or language): her diploma, and a family picture in the boss's room, her in the middle, with every monster she has
+// really beaten (gotLevels). No promise of monsters to come; the sentence is the diploma's, already recorded. Then the exercises
+// and the game. Without a diploma (won before 4.105, or started past the boss) the picture is alone.
+function classPhoto(cat,lang){const got=gotLevels(cat,lang),boss=got.filter(L=>bossClass(cat,lang,L)).pop(),l=got.filter(L=>L!==boss).reverse(),room=boss!=null?bossRoom(cat,boss):'';
+ const one=L=>`<span title="${esc(monsterName(L,cat,lang))}">${monsterSVG(L,cat,lang)}</span>`,half=Math.ceil(l.length/2),rows=a=>a.length?`<div class="cprow" style="--n:${a.length<8?Math.max(6,a.length):Math.min(9,Math.ceil(a.length/2))}">${a.map(one).join('')}</div>`:'';
+ return `<div class="cphoto${room?' room':''}"${room}>${rows(l.slice(0,half))}<div class="cphero"><div class="cpme mascot m-wave">${avatarSVG('')}</div>${boss!=null?`<span class="cpboss">${monsterSVG(boss,cat,lang)}</span>`:''}</div>${rows(l.slice(half))}</div>`}
+function classEnd(cat,lang){const m=MINI[cat]&&miniHave(cat)?MINI[cat]:null,n=gotN(cat,lang),D=dipAll(),id=dipId(cat,lang,gradeNow()),dip=D[id];
+ view().innerHTML=`<div class="classend${dip?'':' nodip'}">${dip?`<button class="dipmini cdip" id="cdip" aria-label="${tt('Diplôme')}">${diplomaCard(id,dip)}</button>`:''}
+  <div class="cpart"><h2>${pl(n,tt('{n} monstre battu',{n}),tt('{n} monstres battus',{n}))}</h2>${classPhoto(cat,lang)}
+  <div class="row"><button class="btn main big" id="cex"><span class="cpex">${subPic('270f')}</span> ${tt('Exercice')}</button>${m?`<button class="btn big" id="cmini">${miniArt(cat)} ${esc(m.name())}</button>`:''}</div></div></div>`;
+ if(dip)setTimeout(()=>{if($('cdip'))gSpeak(dipSay(false))},G_IN);track('fin_classe',{c:cat,l:lang||'',n});
+ if($('cdip'))$('cdip').onclick=()=>go('#diplomes/'+encodeURIComponent(id));
  $('cex').onclick=()=>go('#'+cat+'/exercice');if($('cmini'))$('cmini').onclick=()=>go('#minijeux/'+m.id)}
 // The Test page while a fight is unfinished: only "resume", with the monster's life where she left it.
 function runIntro(cat,lang,L,run,resume,extra){const n=monsterName(L,cat,lang),left=run.qs.length-run.i;

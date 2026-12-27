@@ -43,7 +43,7 @@ async function bkRead(path){if(window.mmCompte)return mmCompte.bkRead(path);
  const f=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));if(!f||!f.data||typeof f.data!=='object')throw new Error('Sauvegarde illisible.');return f}
 function bkSummary(data){const g=k=>{try{return JSON.parse(data[k])}catch(e){return null}},nm=g('devoirs.name'),t=g('devoirs.tests');
  const lv=Object.keys(data).filter(k=>k.startsWith('devoirs.lvl.')).sort().map(k=>{const [c,l]=k.slice(12).split('.');return `${CATS[c]?CATS[c].name:c}${l&&LANGS[l]?' '+LANGS[l].flag:''} ${(+g(k)||0)+1}`});
- return `${nm?`<b>${esc(nm)}</b> · `:''}${Array.isArray(t)?pl(t.length,tt('{n} test',{n:t.length}),tt('{n} tests',{n:t.length})):tt('aucun test')}${lv.length?` · ${tt('niveaux : {l}',{l:esc(lv.join(', '))})}`:''}`}
+ return `${nm?`<b>${esc(nm)}</b> · `:''}${Array.isArray(t)?pl(t.length,tt('{n} combat',{n:t.length}),tt('{n} combats',{n:t.length})):tt('aucun combat')}${lv.length?` · ${tt('niveaux : {l}',{l:esc(lv.join(', '))})}`:''}`}
 async function bkRestore(path){if(SBX)throw new Error(tt("Pas pendant l'essai du premier lancement."));const f=await bkRead(path);
  await bkSave(bkSnap(),'avant-restauration');
  const keep='devoirs.reset',now=bkSnap();

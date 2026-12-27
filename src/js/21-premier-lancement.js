@@ -104,7 +104,7 @@ function guideSayAll(){return [...Object.values(G_SAY),...G_TOUR.map(x=>x[1]),..
 // every sentence said by Gribouille, in his voice: the ones above, but the number of the tutorial (« cinq », the narrator's),
 // and those of the other screens where he speaks: the eggs, the end of a class, the timer, the shown exercise
 function gribSayAll(){const num=tutoQs().map(q=>q.say).filter(Boolean);
- return [...new Set([...guideSayAll().filter(t=>!num.includes(t)),eggSay(),classEndSay(),...Object.values(seanceSays()),...Object.keys(CATS).map(allWonSay),...adventureSayAll()])]}
+ return [...new Set([...guideSayAll().filter(t=>!num.includes(t)),eggSay(),dipSay(false),...Object.values(seanceSays()),...Object.keys(CATS).map(allWonSay),...adventureSayAll()])]}
 function ftueParent(el){
  if(store.get('devoirs.ftuestep','')==='form'){form();return} // the hello was said before the page reloaded (SON-16)
  ftueGrown(el);return;
@@ -294,10 +294,16 @@ function trialQs(cat,lang,levels){if(cat==='lecture')return LECT.trialQs(lang,le
   else if(QCM_CATS.includes(cat)){const p=sQs(cat).filter(x=>+x.lvl===L&&!sciExOnly(x));if(!p.length)break;q=makeSci(sspec(pick(p).id),cat)}
   if(add(q,L))break}});
  return {qs:out,levels:lv}}
+// JEU-147: a tip about the tiles of the home page must not hide one of them. It goes over her character: above the tabs when
+// the character is on top (upright iPad, phone), under her, in her own column, when she stands beside them (lying iPad).
+function tipAbove(tip,t){if(!t||!tip.isConnected||!t.matches('.tiles'))return;const tabs=document.querySelector('.htabs');if(!tabs)return;tip.style.cssText='';
+ const r=tabs.getBoundingClientRect(),h=tip.offsetHeight;if(r.left>innerWidth*.3){const w=Math.min(560,r.left-24);tip.style.width=w+'px';tip.style.left=(r.left/2)+'px';return}
+ if(r.top-h-8>=0){tip.style.bottom='auto';tip.style.top=(r.top-h-8)+'px'}}
 function guideTip(text,target,pose='point',say){const old=$('ftip');if(old)old.remove();const tip=document.createElement('div');tip.className='ftip';tip.id='ftip';
  tip.innerHTML=guideHTML(text,pose,say)+`<button class="ftipx" aria-label="${tt('Fermer')}">✕</button>`;document.body.appendChild(tip);
  const t=target&&document.querySelector(target);if(t)t.classList.add('fpulse1');
- const off=()=>{tip.remove();if(t)t.classList.remove('fpulse1');window.removeEventListener('hashchange',off)};
+ const put=()=>tipAbove(tip,t);put();tip.querySelectorAll('img').forEach(x=>x.addEventListener('load',put,{once:true}));window.addEventListener('resize',put);
+ const off=()=>{tip.remove();if(t)t.classList.remove('fpulse1');window.removeEventListener('hashchange',off);window.removeEventListener('resize',put)};
  tip.querySelector('.ftipx').onclick=off;guideWire(tip);window.addEventListener('hashchange',off);setTimeout(()=>{if(tip.isConnected)gSpeak(say||text)},G_IN)}
 // PAR-30 (Glums 22/12): the child never reads or hears « essai »: the first fight of a subject is shown as an ordinary
 // fight (its monster's name, the subject as title); only the parents' screens still call it a trial fight.

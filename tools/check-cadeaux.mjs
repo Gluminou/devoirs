@@ -45,7 +45,7 @@ p = await child(); T = await table(p, 'maths');
 is('placé au 7e, combat de départ', await place(p, 'maths', 6), ['maths 6 ' + T[5]]); is('placé au 7e, premier combat', await win(p, 'maths'), ['maths 7 ' + T[6]]);
 is('placé au 7e, deux cadeaux', await have(p, 'maths'), [T[5], T[6]].sort());
 // JEU-139: the album, the bestiary and the end of the class count the two monsters beaten, not the skipped ones
-is('monstres battus selon l\'écran', await p.evaluate(() => { bestiaryScreen('maths'); const n = document.querySelectorAll('.ms.got').length; classEnd('maths'); return [myStickers().filter(k => /^m:maths/.test(k)).length, n, beaten('maths'), +/\d+/.exec(document.querySelector('.classend p').textContent)[0]]; }), [2, 2, 2, 2]);
+is('monstres battus selon l\'écran', await p.evaluate(() => { bestiaryScreen('maths'); const n = document.querySelectorAll('.ms.got').length; classEnd('maths'); return [myStickers().filter(k => /^m:maths/.test(k)).length, n, beaten('maths'), +/\d+/.exec(document.querySelector('.classend h2').textContent)[0]]; }), [2, 2, 2, 2]);
 is('numéro du prochain combat', await p.evaluate(() => { testIntro('maths', '', level('maths'), () => {}, '', () => {}); return /\d+/.exec(document.querySelector('#view h2').textContent)[0]; }), '8');
 // her first fight done again, lower: nothing taken back, the monster under the new start gives its row, once
 const before = await have(p, 'maths'); await place(p, 'maths', 3, true); is('refait plus bas, sur l\'accueil', await home(p), ['maths 3 ' + T[2]]); is('refait plus bas, une seule fois', await home(p), []);
@@ -70,6 +70,15 @@ p = await child({ 'devoirs.ladder': 16, 'devoirs.place.maths': { L: 6, d: '2026-
 is('migration, placé plus loin', await have(p, 'maths'), await was('maths', 3)); is('rien de nouveau à ouvrir', await home(p), []); is('monstre 9', await win(p, 'maths'), ['maths 9 ' + T[8]]);
 is('chaque cadeau une seule fois', await p.evaluate(() => { const L = ladderOf('maths'); return [L.length, new Set(L).size]; }), [T.length + 4, T.length + 4]);
 is('les lignes sautées', await p.evaluate(() => ladderOf('maths').slice(0, 5)), [T[5], T[6], T[7], T[3], T[4]]); await p.close();
+// JEU-140: the presents of the next class stay in sight, « Niveau CE1 » on their padlock; the totals count the CP only
+p = await child({ 'devoirs.lvl.science': 14, 'devoirs.seen.science': 14, 'devoirs.diplomas': { 'science||CP': '2026-12-20' } });
+is('cadenas des classes suivantes', await p.evaluate(() => [gearWhen('science', 14), gearWhen('science', 15), gearWhen('science', 32), gearWhen('maths', 24), gearWhen('maths', 25)]), ['monstre 14', 'Niveau CE1', 'Niveau CE2', 'monstre 24', 'Niveau CE1']);
+is('familiers comptés, familiers montrés', await p.evaluate(() => { petsScreen(); return [+/sur (\d+)/.exec(document.querySelector('.pageline').textContent)[1], document.querySelectorAll('.picks .pick').length - 1, [...document.querySelectorAll('.pick small')].filter(x => /Niveau CE/.test(x.textContent)).length]; }), [6, 13, 7]);
+is('plus de combat ouvert après le CP', await p.evaluate(() => rowsNext('science')), []); is('diplôme du CE1 sous cadenas', await p.evaluate(() => { diplomasScreen(); const d = [...document.querySelectorAll('.dipn')].pop(); return [d.className, d.querySelector('small').textContent, !!d.dataset.go]; }), ['dipn soon', 'Niveau CE1', false]); await p.close();
+// JEU-147: the tip of the home page hides no subject
+for (const [w, h] of [[820, 1180], [1180, 820], [390, 844]]) { p = await child({ 'devoirs.lvl.maths': 1, 'devoirs.seen.maths': 1 }); await p.setViewportSize({ width: w, height: h });
+  is(`bulle de l'accueil en ${w} × ${h}`, await p.evaluate(async () => { document.querySelectorAll('.reveal,#ftip').forEach(x => x.remove()); guideTip(tipSay('acts'), '.hpage .tiles.acts', 'cheer'); await new Promise(r => setTimeout(r, 700)); const a = document.getElementById('ftip').getBoundingClientRect();
+    return [...document.querySelectorAll('.hpage .tiles.acts .tile')].filter(t => { const r = t.getBoundingClientRect(); return r.width && r.left < a.right && r.right > a.left && r.top < a.bottom && r.bottom > a.top; }).length; }), 0); await p.close(); }
 await b.close();
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
 console.log('Cadeaux : le monstre n° N donne la ligne N ; combat de départ, cadeau qui en demande un autre, monstre rejoué, combat refait et migration compris.');
