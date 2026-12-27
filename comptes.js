@@ -17,7 +17,7 @@
   if (window.mmCompte || typeof MM_COMPTES === 'undefined') return;
   var CFG = MM_COMPTES, URL0 = String(CFG.url || '').replace(/\/+$/, ''), CLE = String(CFG.cle || '');
   var LS; try { LS = window.localStorage; LS.getItem('x'); } catch (e) { return; }
-  var K_SES = 'mm.compte', K_ETAT = 'mm.compte.etat', CONTENT = 'devoirs-content';
+  var K_SES = 'mm.compte', K_ETAT = 'mm.compte.etat', K_CLASSES = 'mm.compte.classes', CONTENT = 'devoirs-content';
   var rawGet = Storage.prototype.getItem, rawSet = Storage.prototype.setItem, rawDel = Storage.prototype.removeItem;
   var get = function (k) { try { return rawGet.call(LS, k); } catch (e) { return null; } };
   var put = function (k, v) { try { rawSet.call(LS, k, v); } catch (e) {} };
@@ -148,15 +148,29 @@
       put(CONTENT, r.v); return true;
     });
   }
+  /* ---------- BIZ-21 : compte archivé après 2 ans sans connexion (choix de Glums du 27/12/2026), achats de la famille ---------- */
+  // à la première synchronisation de la page, le serveur remet en place une progression archivée ; une erreur autre que
+  // le réseau ne bloque pas la synchronisation (serveur pas encore mis à jour)
+  var revived = false, gotClasses = false;
+  function reveil() {
+    if (revived) return Promise.resolve();
+    return api('/rest/v1/rpc/reactiver_mon_compte', { method: 'POST', body: {} }).then(function () { revived = true; }, function (e) { if (e.kind === 'net') throw e; revived = true; });
+  }
+  // les classes ouvertes par les achats de la famille (un achat vaut pour tous ses enfants), gardées sur l'appareil
+  function achats() {
+    return api('/rest/v1/rpc/mes_classes', { method: 'POST', body: {} }).then(function (l) { l = Array.isArray(l) ? l : []; put(K_CLASSES, JSON.stringify(l)); gotClasses = true; return l; });
+  }
+  function classes() { return parse(get(K_CLASSES), []); }
+
   function sync(opt) {
     opt = opt || {};
     if (!URL0 || !ses) return Promise.resolve(info());
     if (busy) { if (opt.again !== false) busy.then(function () { schedule(200); }); return busy; }
     clearTimeout(timer);
     setStatus('busy');
-    busy = (opt.keepalive ? push(true) : pull().then(function () { return push(); }).then(content).then(function (got) {
+    busy = (opt.keepalive ? push(true) : reveil().then(pull).then(function () { return push(); }).then(content).then(function (got) {
       if (got) { setTimeout(function () { location.reload(); }, 50); }
-    })).then(function () { lastOk = Date.now(); setStatus('ok'); hideLock(); }, function (e) {
+    })).then(function () { lastOk = Date.now(); setStatus('ok'); hideLock(); if (!gotClasses) achats().catch(function () {}); }, function (e) {
       setStatus('err', e.kind === 'net' ? tt('Hors ligne. Les changements partiront au retour du réseau.') : e.kind === 'rate' ? tt('Le serveur demande de patienter un peu.') : tt('Erreur du serveur {s}.', { s: e.status || '' }));
       if (!get(CONTENT)) lock();
     }).then(function () { busy = null; return info(); });
@@ -244,7 +258,7 @@
   function effacerIci() { // retire de cet appareil la progression, le contenu et l'état de synchronisation
     var keys = []; for (var i = 0; i < LS.length; i++) { var k = LS.key(i); if (tracked(k) || k === CONTENT || (k && k.indexOf('devoirs-local.') === 0)) keys.push(k); }
     applying = true; try { keys.forEach(del); } finally { applying = false; }
-    S = { base: {}, t: {}, dirty: {} }; saveState();
+    S = { base: {}, t: {}, dirty: {} }; saveState(); del(K_CLASSES);
   }
   function deconnecter() {
     var out = function () { ses = null; saveSes(); effacerIci(); del(K_ETAT); location.replace(location.pathname); };
@@ -270,11 +284,15 @@
     el.innerHTML = '<p class="note" style="text-align:left">' + esc(tt('Connecté avec {m}.', { m: i.email })) + '<br>' +
       esc(i.state === 'err' ? i.message : i.pending ? tt('Changements en attente d’envoi.') : when ? tt('Synchronisé à {h}.', { h: when }) : tt('Pas encore synchronisé.')) + '</p>' +
       '<div class="row"><button class="btn" id="mcsync">🔄 ' + esc(tt('Synchroniser maintenant')) + '</button></div>' +
+      '<p class="note" style="text-align:left" id="mcbuy">' + esc(classes().length ? tt('Classes achetées : {c}.', { c: classes().join(', ') }) : tt('Aucun achat pour l’instant.')) + '<br>' +
+      esc(tt('Un achat vaut pour toute la famille, sur chaque appareil connecté à ce compte.')) + '</p>' +
+      '<div class="row"><button class="btn" id="mcbuyget">' + esc(tt('Retrouver mes achats')) + '</button></div>' +
       '<div class="row"><button class="btn" id="mcout">🚪 ' + esc(tt('Se déconnecter de cet appareil')) + '</button></div>' +
       '<p class="note" style="text-align:left">' + esc(tt('Supprimer le compte efface pour toujours la progression de tous les enfants, sur le serveur et sur cet appareil.')) + '</p>' +
       '<div class="row"><button class="btn del" id="mcdel">🗑️ ' + esc(tt('Supprimer le compte')) + '</button></div><p class="msg" id="mcmsg" role="alert"></p>';
     var q = function (s) { return el.querySelector(s); }, say = function (m) { q('#mcmsg').textContent = m; };
     q('#mcsync').onclick = function () { sync().then(function () { ecran(el); }); };
+    q('#mcbuyget').onclick = function () { q('#mcbuyget').disabled = true; achats().then(function () { ecran(el); }, function (e) { q('#mcbuyget').disabled = false; say(e.kind === 'net' ? tt('Pas de réseau. Vérifiez la connexion.') : tt('Erreur du serveur {s}.', { s: e.status || '' })); }); };
     var o = false; q('#mcout').onclick = function () { if (!o) { o = true; q('#mcout').textContent = tt('Toucher encore pour se déconnecter'); return; } q('#mcout').disabled = true; deconnecter(); };
     var d = 0; q('#mcdel').onclick = function () {
       if (d === 0) { d = 1; q('#mcdel').textContent = tt('Toucher encore : tout sera effacé'); return; }
@@ -284,7 +302,7 @@
   function paint() { var l = document.querySelectorAll('[data-mc-line]'); for (var j = 0; j < l.length; j++) l[j].textContent = info().email; }
 
   window.mmCompte = { sync: sync, status: info, connecte: function () { return !!ses; }, ecran: ecran, deconnecter: deconnecter, supprimer: supprimer,
-    bkList: bk.list, bkSave: bk.save, bkRead: bk.read };
+    bkList: bk.list, bkSave: bk.save, bkRead: bk.read, classes: classes, achats: achats };
   var prev = window.beforeAppUpdate; // updates.js attend ceci avant de recharger dans une nouvelle version
   window.beforeAppUpdate = function () { return Promise.resolve(typeof prev === 'function' ? prev() : 0).then(function () { return Object.keys(S.dirty).length ? sync() : 0; }); };
 
