@@ -133,9 +133,10 @@ async function play(name, max = aide ? 420 : 160) {
     const junk = await p.evaluate(() => (view().innerHTML.match(/.{0,60}(?:\bundefined\b|\bNaN\b|\[object ).{0,30}/) || [''])[0]);
     if (junk) { bad.push(`${name} : l'écran affiche « ${junk} »`); return; }
     if (aide) {
-      const g = await p.evaluate(() => ({ demo: (view().querySelector('.again') || {}).textContent === tt('Regarde et écoute.'), nx: (document.getElementById('nx') || {}).textContent || '', dis: (document.getElementById('nx') || {}).disabled, wrong: view().querySelectorAll('.dot.no').length, yours: tt('À toi !') }));
+      const g = await p.evaluate(() => ({ demo: (view().querySelector('.again') || {}).textContent === tt('Regarde et écoute.'), nx: (document.getElementById('nx') || {}).textContent || '', dis: (document.getElementById('nx') || {}).disabled, wrong: view().querySelectorAll('.dot.no').length, yours: tt('À toi !'), go: !!document.getElementById('gsgo') }));
       if (g.demo) { sawDemo = 1; if (answered) { bad.push(`${name} : l'exemple revient après une réponse`); return; } if (!g.nx || g.dis) { if (++still > 400) { bad.push(`${name} : l'exemple ne finit pas (${await shot()})`); return; } n--; await p.waitForTimeout(150); continue; } still = 0; }
-      else { if (g.nx === g.yours) sawRedo++; erred = Math.max(erred, g.wrong); }
+      else { if (g.nx === g.yours || g.go) sawRedo++; // « gsgo »: the drawn help of CON-91 asks the question again with its own button
+        erred = Math.max(erred, g.wrong); }
     }
     const what = await STEP(n);
     if (what === 'choice' || what === 'pad' || what === 'keys' || what === 'money' || what === 'check' || what === 'map' || what === 'mystery') answered++;
