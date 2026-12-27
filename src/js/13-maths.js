@@ -657,9 +657,10 @@ const mathHear=q=>{if(q.say)return'';const t=MATH_HEAR[q.type]?MATH_HEAR[q.type]
 const chWord=(q,c)=>!q.pics&&/\p{L}{3}/u.test(c),hearCh=(q,c)=>chWord(q,c)&&voxHas(sayable(c),UI_VOICE);
 // every sentence and word above, for tools/voix.mjs: the steps of the CP only (level 23 and below)
 function mathHearAll(){const S=new Set();for(const t of Object.keys(MATH_HEAR))for(const [l,m] of MSTEPS[t]||[]){if(l>23||!GEN[t])continue;
- for(let s=0,calm=0,n=0;calm<1500;s++,calm=S.size>n?0:calm+1,n=S.size){const q=make({t,m,s});if(!q||q.say)continue;const h=MATH_HEAR[t](q);if(h)S.add(h);(q.choices||[]).forEach(c=>{if(chWord(q,c))S.add(String(c))})}}
- // CON-163: the answers in words of the questions already said (« sous la table », « le cube ») have their loudspeaker too
- for(const t in MSTEPS)for(const [l,m] of MSTEPS[t]){if(l>23||!GEN[t])continue;for(let s=0;s<400;s++){const q=make({t,m,s});if(q&&q.say)(q.choices||[]).forEach(c=>{if(chWord(q,c))S.add(String(c))})}}
+ for(let s=0,calm=0,n=0;calm<1500;s++,calm=S.size>n?0:calm+1,n=S.size){const q=make({t,m,s});if(!q||q.say)continue;const h=MATH_HEAR[t](q);if(h)S.add(h);(q.choices||[]).forEach(c=>{if(chWord(q,c)&&(UIL==='fr'||/^\p{L}/u.test(c)))S.add(String(c))})}}
+ // CON-163: the answers in words of the questions already said (« sous la table », « le cube ») have their loudspeaker too.
+ // In French only: the other languages have no clip for them, so no loudspeaker (hearCh), and nothing is asked to be recorded
+ if(UIL==='fr')for(const t in MSTEPS)for(const [l,m] of MSTEPS[t]){if(l>23||!GEN[t])continue;for(let s=0;s<400;s++){const q=make({t,m,s});if(q&&q.say)(q.choices||[]).forEach(c=>{if(chWord(q,c))S.add(String(c))})}}
  return[...S]}
 function make(sp){if(!GEN[sp.t])return null;const real=Math.random;Math.random=seeded('q'+sp.s);let q;
  try{q=GEN[sp.t](sp.m,Math.min(sp.lo||0,sp.m-1))}finally{Math.random=real}
@@ -732,7 +733,7 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
   const shown=()=>{if(!q.col)return $('ans').textContent=typed||'\u00a0';$('ans').querySelectorAll('span').forEach((x,k)=>x.textContent=typed[2-k]||'')},
    value=()=>noZero(q.col?[...typed].reverse().join(''):typed);
   const kp=(q.cmp||q.choices)?null:keypad(d=>{if(locked||typed.length>=(q.col?3:5))return;typed+=d;shown()},()=>{if(locked)return;typed=typed.slice(0,-1);shown()},()=>answer(value()));
-  const mh=mathHear(q),chs=!!q.choices&&q.choices.some(c=>hearCh(q,c)),wrap=(c,b)=>chs?`<div class="gopt">${b}${hearCh(q,c)?`<button class="hear" data-say="${esc(c)}" aria-label="${tt('Écouter {x}',{x:esc(c)})}">🔊</button>`:''}</div>`:b;
+  const mh=mathHear(q),chs=!!q.choices&&q.choices.some(c=>hearCh(q,c))&&q.choices.every(c=>!chWord(q,c)||hearCh(q,c)),wrap=(c,b)=>chs?`<div class="gopt">${b}${hearCh(q,c)?`<button class="hear" data-say="${esc(c)}" aria-label="${tt('Écouter {x}',{x:esc(c)})}">🔊</button>`:''}</div>`:b;
   view().innerHTML=`${head(q)}${q.l?`<div class="ql">${esc(q.l)}</div>`:''}${q.html||`<div class="q" id="qq">${esc(q.q)}</div>`}${q.say||mh?`<div class="row"><button class="btn" id="qsay">🔊 ${tt('Écouter')}</button></div>`:''}${q.obj&&!test?objBtn(q):''}
    ${q.choices?`<div class="choices${chs?' heard':''}${q.pics?' pics':''}${q.row?' c4':''}"${q.pics?` style="--pc:${q.choices.length===3?3:2}"`:''}>${q.choices.map(c=>wrap(c,`<button data-c="${esc(c)}"${q.pics?' class="pic"':/^\p{Extended_Pictographic}/u.test(c)?' class="emo"':''}>${q.pics&&q.pics[c]!=null?q.pics[c]:esc(c)}</button>`)).join('')}</div>`:q.cmp?`<div class="cmp">${['<','=','>'].map(s=>`<button data-c="${s}">${s}</button>`).join('')}</div>`:q.col?'<div class="pose posr" id="ans"><span></span><span></span><span></span></div>':'<div class="answer" id="ans">&nbsp;</div>'}
    <div class="fb" id="fb"></div>${kp?kp.html:''}`;
