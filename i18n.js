@@ -1955,7 +1955,7 @@ window.I18N={
   "Pendant la récréation, on joue dans la cour.":"At playtime, we play in the playground.",
   "le préau":"the covered play area",
   "Il pleut pendant la récréation. Où peut-on rester dehors sans se mouiller ?":"It is raining at playtime. Where can we stay outside and not get wet?",
-  "C'est un abri avec un toit, ouvert sur les côtés.":"It has a roof, and it is open on the sides.",
+  "C'est un abri avec un toit, ouvert sur les côtés.":"Under the covered play area: it has a roof, and it is open on the sides.",
   "la cantine":"the dining hall",
   "Où mange-t-on à midi, à l'école ?":"Where do we eat lunch at school?",
   "À midi, on mange à la cantine.":"At lunchtime, we eat in the dining hall.",

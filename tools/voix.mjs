@@ -220,13 +220,17 @@ function silent(f) {
 }
 // 25/12 (CON-107): short words Chirp kept saying wrong alone, three takes each (« Écolier » heard « collier », « Lampe »
 // « lente », « Laverie » « l'abri », « Neiger » « nageur »): their pronunciation in IPA
-const IPA_MOTS = { 'Ai': 'e', 'Écolier': 'ekɔlje', 'Lampe': 'lɑ̃p', 'Laverie': 'lavəʁi', 'Neiger': 'neʒe', 'un loup': 'ɛ̃ lu' }; // SON-27: « un loup » heard « allô », three takes
+const IPA_MOTS = { 'Ai': 'e', 'Écolier': 'ekɔlje', 'Lampe': 'lɑ̃p', 'Laverie': 'lavəʁi', 'Neiger': 'neʒe', 'un loup': 'ɛ̃ lu', // SON-27: « un loup » heard « allô », three takes
+  'pavé': 'pave', 'sous la table': 'su la tabl' }; // CON-163: heard « t'avais », « sur la table »
+// a word never said well alone, whatever its pronunciation (« cône » heard « conne », « connu »): said with its article
+const DIT = { 'cône': 'Le cône.' };
 async function synth(x) {
   if (GRIB.style[x.lang]) return synthGrib(x);
   const ipa = x.lang === 'fr-FR' ? (IPA_MOTS[x.src] || frIPA(x.src)) : null;
   // CON-42: a Chinese character with several readings gets its reading in numbered pinyin (LECT.zhPron)
   const zp = x.lang === 'zh-CN' && PRON[x.src];
   if (zp) return synthBody(x, { text: x.src, customPronunciations: { pronunciations: [{ phrase: zp[0], phoneticEncoding: 'PHONETIC_ENCODING_PINYIN', pronunciation: zp[1] }] } });
+  if (x.lang === 'fr-FR' && DIT[x.src]) return synthBody(x, { text: DIT[x.src] });
   return synthBody(x, ipa ? { text: x.src, customPronunciations: { pronunciations: [{ phrase: x.src, phoneticEncoding: 'PHONETIC_ENCODING_IPA', pronunciation: ipa }] } } : { text: x.src });
 }
 // Gribouille's sentence, played by Gemini, then brought to the loudness of the other clips, without silence around it.
