@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.168.1",
+    "date": "2026-12-27",
+    "notes": [
+      "le diplôme n'est plus sauté par « Jouer ! » sous un mini-jeu"
+    ]
+  },
+  {
     "version": "4.168.0",
     "date": "2026-12-27",
     "notes": [
