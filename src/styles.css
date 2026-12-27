@@ -1183,14 +1183,15 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 @keyframes lostep{to{opacity:.55}}
 .end.lose .lotitle{font-size:clamp(28px,6.5vw,42px);color:var(--accent);margin:4px 0 0;line-height:1.1;animation:lopop .5s cubic-bezier(.3,1.6,.5,1) 2.4s both}
 @keyframes lopop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
-.end.lose .lohp{display:flex;flex-direction:column;align-items:center;gap:2px;margin:2px auto}
+/* JEU-157: .hp>i is the old bar only; « .hp i » also stretched the boxes of .hpbx into a tall yellow column */
+.end.lose .lohp{width:100%;display:flex;flex-direction:column;align-items:center;gap:2px;margin:2px auto}
 .end.lose .lohp .hp{width:min(340px,86%);height:24px;border-radius:12px}
-.end.lose .lohp .hp i{width:100%;animation:lohp 1.4s ease-in-out .5s forwards}.end.lose .lohp .hp span{line-height:24px;font-size:14px}
+.end.lose .lohp .hp>i{width:100%;animation:lohp 1.4s ease-in-out .5s forwards}.end.lose .lohp .hp span{line-height:24px;font-size:14px}
 @keyframes lohp{to{width:var(--to)}}
 .end.lose .lohp p{margin:0;font-weight:800;font-size:clamp(15px,3.6vw,18px)}
 .end.lose .goodjob{font-weight:700;font-size:clamp(15px,3.6vw,17px);margin:2px 0}
 .end.lose .loguide{max-width:600px;margin:2px auto}.end.lose .loguide .guide{justify-content:center}.end.lose .loguide .gimg{width:clamp(70px,14vw,104px)}.end.lose .loguide .gbub{flex:0 1 auto;text-align:left;font-size:clamp(15px,3.8vw,18px)}
-@media (prefers-reduced-motion:reduce){.end.lose .lomon{display:none}.end.lose .lohp .hp i{width:var(--to)}.end.lose .lomon-in,.end.lose .lodust,.end.lose .losp,.end.lose .lostep,.end.lose .lotitle,.end.lose .lohp .hp i,.gbhalo::before,.gearbig.go *,.endconf{animation:none!important}.endconf{display:none}}
+@media (prefers-reduced-motion:reduce){.end.lose .lomon{display:none}.end.lose .lohp .hp>i{width:var(--to)}.end.lose .lomon-in,.end.lose .lodust,.end.lose .losp,.end.lose .lostep,.end.lose .lotitle,.end.lose .lohp .hp>i,.gbhalo::before,.gearbig.go *,.endconf{animation:none!important}.endconf{display:none}}
 /* backlog JEU-10: mini-games */
 /* JEU-25: the mini-games in the app's art direction, with drawings already in the app: a game is a coloured tile like
    the home's (its subject's colour), its picture a drawing with the sticker outline, a drawn padlock while locked; in a

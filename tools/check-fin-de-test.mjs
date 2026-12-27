@@ -32,6 +32,20 @@ for (const win of [true, false]) {
   await p.evaluate(() => { document.getElementById('done').click(); }); await p.waitForTimeout(200);
   const h = await p.evaluate(() => location.hash); if (h !== '#maths') bad.push(`${name} : « Terminer » ne revient pas à la matière (${h})`);
 }
+// JEU-157: the boxes of a lost fight keep their size from the first frame to the last (from 4.145 to 4.168 the old life bar's
+// rules stretched them into a tall yellow column for a second, then crushed them), on one row, with and without motion.
+for (const [w, h] of [[820, 1180], [1180, 820], [390, 844]]) for (const reducedMotion of ['no-preference', 'reduce']) {
+  await p.setViewportSize({ width: w, height: h }); await p.emulateMedia({ reducedMotion });
+  await p.evaluate(() => { location.hash = '#maths'; }); await p.waitForTimeout(300);
+  const seen = await p.evaluate(() => { store.set(cdKey('maths', ''), null); arenaStart('maths', level('maths'), ''); battle.hp = battle.max - 8 * battle.dmg; battle.wrong = [exList()[0].type];
+    battleEnd(8, 15, () => {}, '#maths', ''); const an = document.getAnimations(), out = []; an.forEach(a => a.pause());
+    for (const t of [0, 400, 900, 1400, 1900, 3000]) { an.forEach(a => { a.currentTime = t; });
+      const r = [...document.querySelectorAll('.lohp .hpbx i')].map(x => [x.offsetWidth, x.offsetHeight, x.offsetTop]);
+      out.push({ t, n: r.length, on: document.querySelectorAll('.lohp .hpbx i.on').length, min: Math.min(...r.flatMap(x => x.slice(0, 2))), max: Math.max(...r.flatMap(x => x.slice(0, 2))), rows: new Set(r.map(x => x[2])).size }); }
+    return out; });
+  for (const s of seen) if (s.n !== 12 || s.on !== 8 || s.min < 12 || s.max > 24 || s.rows !== 1) bad.push(`défaite en ${w} x ${h} (${reducedMotion}) à ${s.t} ms : les cases du combat sont déformées (${JSON.stringify(s)})`);
+}
+await p.emulateMedia({ reducedMotion: null }); await p.setViewportSize({ width: 1180, height: 820 });
 // SON-21: the end of an exercise never plays the wrong-answer sound; from 70 % on an exercise that wakes the monster, and
 // from 80 % elsewhere, the full success sound, else the same one, softer. The message gives one goal, never two.
 const ends = await p.evaluate(() => {
