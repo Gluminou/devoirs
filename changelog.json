@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.170.0",
+    "date": "2026-12-28",
+    "notes": [
+      "nouveau mini-jeu du Glouton avec Tutti, à la place de « Vivant ou pas ? »"
+    ]
+  },
+  {
     "version": "4.169.0",
     "date": "2026-12-28",
     "notes": [

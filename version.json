@@ -1,8 +1,8 @@
 {
-  "v": "202612280608",
-  "version": "4.169.0",
+  "v": "202612280652",
+  "version": "4.170.0",
   "date": "2026-12-28",
   "notes": [
-    "accueil de tablette comme sur ordinateur, nouvelle scène des effets gagnés, boutons de Mon album à droite, rejouer un monstre déjà battu, nouveau mini-jeu des Bouboules"
+    "nouveau mini-jeu du Glouton avec Tutti, à la place de « Vivant ou pas ? »"
   ]
 }
