@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.171.1",
+    "date": "2026-12-28",
+    "notes": [
+      "accueil sur iPad : les dessins des matières retrouvent leur taille, cases comme sur ordinateur"
+    ]
+  },
+  {
     "version": "4.171.0",
     "date": "2026-12-28",
     "notes": [
