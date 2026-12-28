@@ -1,25 +1,25 @@
 /* ---------- mini-games (backlog JEU-10, Glums 2026-12-21) ---------- */
 /* A new kind of unlock: a short game, educational and fun, rare in the ladder like the themes. Each game belongs to a
-   subject and reuses its content. The first two: « Attrape les nombres » (maths: bubbles rise, she pops those that
-   follow the rule, a rule at her level) and « Mémory des mots » (Lecture: find the pairs word / picture, with the words
+   subject and reuses its content. The first two: « Attrape les nombres » (maths, replaced on 28/12/2026 by « Les
+   Bouboules », JEU-160, 51-bouboules.js) and « Mémory des mots » (Lecture: find the pairs word / picture, with the words
    she can read). A game lasts about a minute (PAR-05 will let the parents set it). Nothing is lost or counted in her
    levels: a game only keeps its best score (devoirs.mini.<id>.best). Page « Mes mini-jeux » (#minijeux). */
 // The list of the games, MINI, is in 05-deblocages.js: the home page draws before this file runs.
 const MINI_SEC=60;
 // JEU-32: what wins a game at a level (and so opens the next one)
-const MINI_GOAL={attrape:{n:l=>8+l,txt:l=>tt('attrape {n} bons nombres.',{n:8+l})},memory:{n:()=>1,txt:()=>tt('trouve toutes les paires.')},
+const MINI_GOAL={bouboules:{n:l=>boubGoal(l),txt:l=>tt('réveille {n} paires de copines.',{n:boubGoal(l)})},memory:{n:()=>1,txt:()=>tt('trouve toutes les paires.')},
  motsmeles:{n:()=>1,txt:()=>tt('trouve tous les nombres cachés.')},vivant:{n:l=>10+l,txt:l=>tt('range bien {n} dessins.',{n:10+l})},drapeaux:{n:l=>8+l,txt:l=>tt('trouve {n} bons drapeaux.',{n:8+l})},
  catapulte:{n:l=>cataGoal(l),txt:l=>tt('écris {n} mots du premier coup.',{n:cataGoal(l)})}};
 // its name and its picture, for the reveal of the unlock and the end of the fight (MINI_CATS in 05 lists the subjects)
 function miniName(cat){const m=MINI[cat];return m?m.name():tt('un mini-jeu')}
 function miniPic(cat){return `<span class="minipic">${miniArt(cat)}</span>`}
 /* JEU-25 (Glums 2026-12-22: the mini-games did not follow the app's art direction): drawings already in the app, no new
-   art. A game's picture: the bubble of the word pictures for « Attrape les nombres », two memory cards (one face down,
+   art. A game's picture: two round monsters for « Les Bouboules », two memory cards (one face down,
    one showing the apple) for « Mémory des mots ». An emoji stays only for a game with no drawing yet. */
 // function declarations: the home page calls miniArt() before this file runs
 function MINI_IMG(f){return `<img src="art/bord/lw/${f}.webp" alt="" draggable="false">`}
 function miniArt(cat){const m=MINI[cat];if(!m)return '🎮';
- if(m.id==='attrape')return `<span class="mart">${MINI_IMG('1fae7')}</span>`;
+ if(m.id==='bouboules')return `<span class="mart">${boubArt()}</span>`;
  if(m.id==='memory')return `<span class="mart mcards"><i class="mcb"></i><i class="mcf">${MINI_IMG('1f34e')}</i></span>`;
  // JEU-27: a grid of letters with a number, a seedling, a map
  if(m.id==='motsmeles')return `<span class="mart mmart"><b>A B C</b><b>D 3 F</b><b>G H I</b></span>`;
@@ -77,39 +77,11 @@ function miniClock(sec,done){const bar=$('mclock');let t0=Date.now(),seen=t0,sto
   const left=Math.max(0,sec-(Date.now()-t0)/1000);bar.style.width=(100*left/sec)+'%';if(left<=0){stop=true;return done()}requestAnimationFrame(tick)};
  requestAnimationFrame(tick);return()=>{stop=true}}
 
-const miniTpl=(tpl,n)=>String(tc(tpl)).replace('{n}',n);
-// SON-25: the rules are said by Gribouille, drawn beside them. A rule holds a number: each sentence is recorded whole,
-// so the numbers of « plus grands que » and « plus petits que » come from this list (before, SON-13: pieces of the
-// narrator's voice put end to end).
-const MINI_NUMS=[3,4,5,6,7,8,10,12,14,15,20,25,30,35,40,50,60,70,300,400,500,600,700];
-// every rule of the mini-games, with its number (voix.mjs records them, check-sans-voix.mjs checks them)
-function miniSayAll(){return[...Array.from({length:18},(_,i)=>miniTpl(/*i18n*/'Attrape tous les {n} !',i+2)),...MINI_NUMS.flatMap(n=>[miniTpl(/*i18n*/'Attrape les nombres plus grands que {n} !',n),miniTpl(/*i18n*/'Attrape les nombres plus petits que {n} !',n)]),
- tt('Attrape les nombres pairs !'),...[5,10].map(n=>tt('Attrape les nombres de la table de {n} !',{n})),
- tt('Trouve les paires : un mot et son image !'),tt('Trouve les nombres cachés : glisse ton doigt sur chaque mot !'),tt('Vivant ou pas vivant ? Range chaque dessin !'),tt('Touche le bon drapeau, le plus vite possible !'),cataRule()]}
+// SON-25: the rules are said by Gribouille, drawn beside them, each sentence recorded whole.
+// every rule of the mini-games (voix.mjs records them, check-sans-voix.mjs checks them)
+function miniSayAll(){return[boubRule(),tt('Trouve les paires : un mot et son image !'),tt('Trouve les nombres cachés : glisse ton doigt sur chaque mot !'),tt('Vivant ou pas vivant ? Range chaque dessin !'),tt('Touche le bon drapeau, le plus vite possible !'),cataRule()]}
 // the words of the catapult, said by the narrator like every word she works on
 function miniWordSay(){return UIL==='zh'?[]:cataWords()[cataLang()].flatMap((_,i)=>cataList(i).map(w=>w.say))}
-
-/* Attrape les nombres: a rule at her maths level (the numbers she knows), bubbles rise from the bottom, she pops those
-   that follow it. A right one: +1 and a pop; a wrong one wobbles and fades, nothing taken away. */
-function miniRule(){const L=level('maths'),top=L<4?10:L<8?20:L<14?50:L<20?100:1000,R=[];
- const n=rnd(2,Math.min(top,20)-1);
- R.push({tpl:/*i18n*/'Attrape tous les {n} !',n,ok:x=>x===n,make:()=>Math.random()<.4?n:rnd(0,Math.min(top,20))});
- const m=pick(MINI_NUMS.filter(x=>x>=Math.round(top/4)&&x<=Math.round(top*3/4)));
- R.push({tpl:/*i18n*/'Attrape les nombres plus grands que {n} !',n:m,ok:x=>x>m,make:()=>rnd(0,top)});
- R.push({tpl:/*i18n*/'Attrape les nombres plus petits que {n} !',n:m,ok:x=>x<m,make:()=>rnd(0,top)});
- if(L>=6){const d=pick([2,5,10]);R.push({tpl:d===2?/*i18n*/'Attrape les nombres pairs !':/*i18n*/'Attrape les nombres de la table de {n} !',n:d===2?null:d,ok:x=>x%d===0,make:()=>Math.random()<.45?d*rnd(0,Math.floor(Math.min(top,d*10)/d)):rnd(0,Math.min(top,d*10))})}
- R.forEach(r=>r.say=miniTpl(r.tpl,r.n));
- return pick(R)}
-function miniCatch(cat){const rule=miniRule(),lv=miniLv('attrape'),sp=1-lv*.045;let score=0,miss=0,live=true;
- view().innerHTML=`<div class="minigame catch">${miniGuide(rule.say)}${miniLevels('attrape')}<div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div><div class="catchbox" id="cbox"></div></div>`;
- const box=$('cbox');gSpeak(rule.say);
- const spawn=()=>{if(!live||!box.isConnected)return;const v=rule.make(),b=document.createElement('button');b.className='bub';b.textContent=v;b.style.left=rnd(4,80)+'%';
-  b.style.setProperty('--d',((5.5+Math.random()*2.5)*sp).toFixed(2)+'s');b.style.setProperty('--h',['#60A5FA','#F472B6','#34D399','#F5C542','#A78BFA','#F97316'][rnd(0,5)]);
-  b.onclick=()=>{if(b.dataset.done)return;b.dataset.done=1;if(rule.ok(v)){score++;sfx('pop');b.classList.add('popd');$('mpts').textContent=score}else{miss++;if(lv>=6&&score>0){score--;$('mpts').textContent=score}sfx('tick');b.classList.add('nope')}setTimeout(()=>b.remove(),400)};
-  b.addEventListener('animationend',()=>b.remove());box.appendChild(b);setTimeout(spawn,(650+Math.random()*450)*sp)};
- let off=()=>{};miniLevelsWire('attrape',()=>{live=false;off();miniCatch(cat)});
- miniGo(()=>{setTimeout(spawn,300);off=miniClock(MINI_SEC,()=>{live=false;miniEnd(MINI.maths.id,score,()=>miniCatch(cat),pl(score,tt('{n} bon nombre attrapé',{n:score}),tt('{n} bons nombres attrapés',{n:score})),score>=MINI_GOAL.attrape.n(lv))})});
- window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
 
 /* Mémory des mots: 6 pairs, each a word she can read and its picture, face down; she turns two cards, a pair stays.
    The words: those of her Lecture language up to her level of « mot-image » (or the first ones). Score = pairs found
@@ -150,7 +122,9 @@ function miniMemory(cat){const lv=miniLv('memory'),NP=Math.max(4,lv+3),W=[...min
 // The level played is the highest she may play, unless she chose a lower one on the game screen (this visit only).
 const miniCat=id=>Object.keys(MINI).find(c=>MINI[c].id===id);
 function miniCap(cat){if(window._miniTry)return 10;const n=gearState(cat).minis.length;return n?MINI_CAPS[Math.min(n,MINI_CAPS.length)-1]:0}
-const miniOpen=id=>Math.min(10,Math.max(0,Math.floor(+store.get('devoirs.mini.'+id+'.open',0)||0)));
+// a game that replaced another keeps the levels opened in it (JEU-160); its record starts again, the points are not the same
+const MINI_WAS={bouboules:'attrape'};
+const miniOpen=id=>Math.min(10,Math.max(0,...[id,MINI_WAS[id]].filter(Boolean).map(k=>Math.floor(+store.get('devoirs.mini.'+k+'.open',0)||0))));
 const miniTop=id=>Math.min(miniOpen(id),miniCap(miniCat(id)));
 let miniPick={};
 function miniLv(id){const t=miniTop(id),p=miniPick[id];return p!=null&&p<=t?p:t}
