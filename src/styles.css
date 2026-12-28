@@ -1390,8 +1390,27 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 
 /* PAR-05: the session timer (Réglages) and the pause screen */
 
-.fcard.seance{margin:40px auto auto;align-items:center;text-align:center}.seance #seplus{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:8px}
-.seance #seplus small{font-weight:400;font-size:13px;opacity:.75}
+/* PAR-97: « Le temps est écoulé ! » (27-minuteur.js). Over everything but the turned phone and the key screen; her theme's
+   band and ground stay around it, as for .turnme. */
+body.tfon{overflow:hidden}body.tfon>:not(#decor):not(#tframe):not(#tempsfini):not(.turnme):not(.as-lock){visibility:hidden!important}
+#tempsfini{position:fixed;inset:0;z-index:2147483000;overflow:auto;display:flex;color:var(--ink);
+ padding:calc(var(--band-h,0px) + 14px + env(safe-area-inset-top,0px)) 16px calc(var(--ground-h,0px) + 14px + env(safe-area-inset-bottom,0px))}
+.tfkid{margin:auto;display:flex;flex-direction:column;align-items:center;gap:clamp(14px,2.8vh,30px);width:min(100%,860px)}
+.tfbub{position:relative;display:flex;align-items:center;gap:16px;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:26px;padding:14px 22px 14px 16px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.08);font-weight:800;font-size:clamp(18px,3vw,25px);line-height:1.35}
+.tfbub:after{content:'';position:absolute;left:24%;bottom:-12px;width:20px;height:20px;background:var(--bg);border-right:2px solid var(--line);border-bottom:2px solid var(--line);transform:rotate(45deg)}
+.tfbub b{display:block;font-family:var(--display);font-weight:600;font-size:clamp(27px,5vw,44px);line-height:1.15;margin-bottom:4px}
+.tfclock{width:clamp(76px,13vw,128px);height:auto;flex:none;transform-origin:50% 80%;animation:tfring 3.2s ease-in-out .5s 2}
+@keyframes tfring{0%,30%,100%{transform:none}4%,12%,20%{transform:rotate(-9deg)}8%,16%,24%{transform:rotate(9deg)}}
+.tfduo{display:flex;align-items:flex-end;justify-content:center;width:100%}
+.tfduo img{height:auto;filter:drop-shadow(0 .16em .2em rgba(0,0,0,.25));-webkit-user-select:none;user-select:none}
+.tfgrib{width:min(42%,38vh);cursor:pointer}.tfpar{width:min(33%,30vh)}.tfpar+.tfpar{margin-left:-9%}.tfgrib+.tfpar{margin-left:-3%}
+.tfopen{min-height:56px}
+#tempsfini .tfcard{background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:22px;padding:22px 20px;max-width:440px;width:100%;margin:clamp(0px,5vh,60px) auto auto;display:flex;flex-direction:column;gap:12px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.18)}
+.tfcard h2{margin:0;font-size:24px}.tfcard .pgsub{margin:0;color:var(--muted);font-size:16px}
+.tfcard input{font:inherit;font-size:28px;text-align:center;width:min(100%,250px);margin:0 auto;padding:10px;border:2px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink)}
+.tfcard input:focus{outline:3px solid var(--accent);outline-offset:1px}.tfcard .pgmsg{margin:0;min-height:1.4em;color:var(--bad);font-size:15px}
+.tfcard .pgbtns,.tfmin{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.tfcard .btn{min-height:56px}.tfmin .btn{flex:1 1 100px;font-size:21px}.tfcard.shake{animation:albshake .45s ease-in-out}
+@media(prefers-reduced-motion:reduce){.tfclock,.tfcard.shake{animation:none}}
 /* PAR-02: several children */
 .fampick{width:min(100%,640px);margin:40px auto auto;text-align:center}.fampick h2{margin:0 0 20px}
 .famlist{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}

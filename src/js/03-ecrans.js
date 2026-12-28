@@ -66,10 +66,10 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  // several children (PAR-02): « Qui joue ? » first, once per opening of the app
  if(famPickNeeded()){companion('');famPick();return}
  if(SECTIONS[a]&&!isShown(a))return home();
+ // the session timer (PAR-05, PAR-97): time is up, « Le temps est écoulé ! » covers everything (not the parents' pages)
+ if($('tempsfini')||!PARENT_PAGES.includes(a)&&!document.body.classList.contains('in-ftue')&&seanceUp()){companion('');seanceScreen();return}
  // parents' pages behind the parental gate (PAR-04); « Annuler » goes back home
  if(PARENT_PAGES.includes(a)&&!pgateOk()){pgateAsk(route,()=>go('#'));return}
- // the session timer (PAR-05): time is up, the next screen she opens is the pause screen (not the parents' pages)
- if(!PARENT_PAGES.includes(a)&&seanceUp()){companion('');seanceScreen();return}
  // BIZ-55: the free version, once the day's challenges are done (off everywhere today: 47-version-gratuite.js)
  if(CATS[a]&&freeDayOver()){companion('');freeBye(a);return}
  if(a==='saute')return backRoute(b,+c,e||''); // JEU-86
