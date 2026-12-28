@@ -209,6 +209,9 @@ jobs:
       - name: Un autre enfant ne touche pas à sa progression
         run: node tools/check-enfants.mjs
 
+      - name: « Le temps est écoulé ! » vient au bon moment et ne s'ouvre qu'à un adulte (PAR-97)
+        run: node tools/check-fin-de-temps.mjs
+
       # Ni publicité, ni objets payants (BIZ-28, Glums, 26 décembre 2026) : tout se gagne en jouant. Aucune régie
       # publicitaire nulle part, et un paiement seulement dans l'Espace parents ou les comptes (achat de l'app).
       - name: Ni publicité ni objet payant
