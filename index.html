@@ -2000,6 +2000,9 @@ html.cataon{overflow:hidden} /* a mini-game over the whole screen */
 /* JEU-164 (Glums 28/12, « j'aime bien la taille et l'agencement sur navigateur » → the tablet too): one single layout from
    601 px up, computer and tablet. Where the tiles are narrower (tablet, small window) the drawings take a little less, so
    that the longest name still fits beside them: second block below. It replaces JEU-156 (name under the drawing). */
+/* JEU-169 (Glums 28/12, photos of his large iPad, « ça ne va pas du tout »): the drawing's box needs a WIDTH OF ITS OWN
+   (flex-basis). It took it from its height (aspect-ratio), which Chrome does and Safari does not for a size container: no
+   width at all, so a tiny drawing above the name. */
 @media (min-width:601px){
  .hpage .tiles.coll .tile{padding:6px 10px 5px!important}
  @container (min-aspect-ratio:3/2){
@@ -2015,14 +2018,14 @@ html.cataon{overflow:hidden} /* a mini-game over the whole screen */
   .hpage .tiles.coll .tstk .stk.face svg{transform:scale(1.4);transform-origin:50% 62%}.hpage .tiles.coll .tstk .stk:only-child:not(.soon) .fxq{transform:scale(1.2)}
  }
  .hpage .tiles.acts .tile{flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;padding:7px 14px!important}
- .hpage .tiles.acts .tile .ic{flex:none!important;align-self:stretch;width:auto;height:auto;aspect-ratio:1;max-width:min(40%,136px);justify-content:center}
+ .hpage .tiles.acts .tile .ic{flex:0 0 min(40%,136px,max(66px,calc(var(--row) - 20px)))!important;align-self:stretch;width:auto;height:auto;justify-content:center}
  .hpage .tiles.acts .tile .ic>*{width:min(calc(100cqh*var(--ka)),100cqw)!important;height:min(calc(100cqh*var(--ka)),100cqw)!important}
  .hpage .tiles.acts .tile>span:nth-child(2){flex:1;align-self:center;min-width:0}
  .hpage .tiles.acts .tile:has(.defi)>span:nth-child(2){padding-top:20px} /* clear of the badge */
 }
 @media (min-width:601px) and (hover:none),(min-width:601px) and (max-width:1279px){
  :root{--ka:.88}
- .hpage .tiles.acts .tile{gap:12px}.hpage .tiles.acts .tile .ic{max-width:28%}
+ .hpage .tiles.acts .tile{gap:12px}.hpage .tiles.acts .tile .ic{flex-basis:clamp(60px,min(calc(100% - 205px),calc(var(--row) - 20px)),112px)!important}
  @media (max-height:720px){.hpage .tiles.acts .tile:is(.shut,:has(.defi))>span:nth-child(2){align-self:flex-end;padding:0}.hpage .tiles.acts .tile .defi{top:4px}} /* low tiles: the badge above, the name below */
  .hpage .tiles.acts:has(>.tile:nth-child(7)) .tile:is(.shut,:has(.defi))>span:nth-child(2){align-self:flex-end;padding:0}.hpage .tiles.acts:has(>.tile:nth-child(7)) .tile .defi{top:4px}
  @container (min-aspect-ratio:3/2){
@@ -2030,6 +2033,9 @@ html.cataon{overflow:hidden} /* a mini-game over the whole screen */
   .hpage .tiles.coll .tstk .stk:nth-last-child(2):not(:first-child){transform:rotate(6deg) translateX(-14%)!important}
  }
 }
+/* JEU-169 (Glums 28/12): on a large tablet lying down, the tiles keep the proportions of a computer window instead of
+   filling the height, so the treasures stand in one row there too (three rows of 186 px at most) */
+@media (min-width:601px) and (hover:none) and (orientation:landscape){.hpage .tiles.acts:not(:has(>.tile:nth-child(7))),.hpage .tiles.coll{height:100%;max-height:586px;align-self:center}}
 /* JEU-114: the next monster takes the place of the beaten one */
 .monin{animation:monin .6s cubic-bezier(.2,1.5,.4,1)}@keyframes monin{from{transform:scale(.2);opacity:0}}
 /* JEU-125 (Glums 26/12): wherever there are four answers, two rows of two, in two columns of the same width */
@@ -2768,10 +2774,13 @@ function spkOn(p){if(spkEl)spkEl.classList.remove('speaking');const b=Date.now()
  const el=spkEl=b&&b.isConnected&&b.matches('#qsay,#lqsay,#lhear,#hear,#lsay,.gh,.pickhear,[data-say],[data-hear]')?b:main||null;if(!el)return p;el.classList.add('speaking');
  const off=()=>{el.classList.remove('speaking');if(spkEl===el)spkEl=null};p.then(off,off);return p}
 function speak0(text,lang,rate=.8,voice,grib){return spkOn(speak1(text,lang,rate,voice,grib))}
-function speak1(text,lang,rate=.8,voice,grib){hush();text=hanSay(text,lang);const t=sayable(text);window.__lastSpoken=plain(text);
- if(!voice&&VA&&t&&grib&&gvoxHas(t,lang))return voxPlay(t,lang,rate,true).then(ok=>ok===null?speak1(text,lang,rate):ok);
- if(!voice&&VA&&t&&voxHas(t,lang))return voxPlay(t,lang,rate).then(ok=>ok===null?devSpeak(text,lang,rate,undefined,'lecture'):ok);
- return devSpeak(text,lang,rate,voice,VOX?'absente':'liste')}
+// SON-37 (Glums, 28/12, Le Glouton without network: « j'entends la voix par défaut »): in French and English, a sentence of
+// Gribouille is his voice or the narrator's, never the device's. With no clip at hand, his bubble is enough: he stays silent.
+function speak1(text,lang,rate=.8,voice,grib,late){const quiet=(grib||late)&&!voice&&GVOX_DIR[lang]&&voxOn(),none=why=>{if(!quiet)return devSpeak(text,lang,rate,voice,why);track('voix_appareil',{w:'muette',l:lang,k:voxKey(sayable(text))});return Promise.resolve(false)};
+ hush();text=hanSay(text,lang);const t=sayable(text);window.__lastSpoken=plain(text);
+ if(!voice&&VA&&t&&grib&&gvoxHas(t,lang))return voxPlay(t,lang,rate,true).then(ok=>ok===null?speak1(text,lang,rate,undefined,false,true):ok);
+ if(!voice&&VA&&t&&voxHas(t,lang))return voxPlay(t,lang,rate).then(ok=>ok===null?none('lecture'):ok);
+ return none(VOX?'absente':'liste')}
 // SON-30: each French or English sentence left to the device's voice is written in the usage log, with why and the key of its clip
 function devSpeak(text,lang,rate=.8,voice,why){if(!voice&&why&&GVOX_DIR[lang]&&voxOn())track('voix_appareil',{w:why,l:lang,k:voxKey(sayable(text))});return new Promise(res=>{
  if(!hasTTS){res(false);return}
@@ -2938,7 +2947,9 @@ function sfx(name,vol){try{actx=actx||new(window.AudioContext||window.webkitAudi
 
 /* ---------- screens ---------- */
 const view=()=>$('view');
-function header(title,backTo){if(backFight)backTo=backPage(backFight.cat);$('title').textContent=title;$('back').hidden=!backTo;$('parbtn').hidden=true;if(location.hash)handBtn();chronoPlace();$('back').onclick=()=>{stopListening();hush();go(backTo)};backFloat()}
+// JEU-173: the pages of a victory hide the top bar (vicpage); « Combattre le suivant » draws the next Test page without route(),
+// so the bar comes back here, with every page that has a title. Without it the child had no way out of that page.
+function header(title,backTo){document.body.classList.remove('vicpage');if(backFight)backTo=backPage(backFight.cat);$('title').textContent=title;$('back').hidden=!backTo;$('parbtn').hidden=true;if(location.hash)handBtn();chronoPlace();$('back').onclick=()=>{stopListening();hush();go(backTo)};backFloat()}
 // 4.63 (Glums: « lock le bouton de retour »): once the page scrolls past the header, a copy of the back button stays
 // at the top left of the screen, under the theme's band, in front of the page and its sticky panels; a tap on it is a
 // tap on the real one. It follows the real one's place, so it seems to stop there.
@@ -5794,8 +5805,17 @@ function stepDown(cat,lang){const k=placeKey(cat,lang),p=store.get(k,null),L=lev
  let R=CLASS_RANGES[cat];if(R&&!Array.isArray(R))R=R[lang]||R[Object.keys(R)[0]];const r=(R||[]).find(x=>x[0]===gradeNow());if(!r||L<=r[1])return false;
  const to=Math.max(r[1],L-Math.max(3,Math.ceil((L-r[1])/3)));
  store.set(k,Object.assign({},p,{L:to,dn:(p.dn||0)+1},p.dn?{}:{b:[...(p.b||[]),[L-1,L]]}));store.set(lvlKey(cat,lang),to);track('depart_baisse',{c:cat,l:lang||'',n:to});return true}
+/* JEU-174 (28/12, Chloe on her iPad: a monster beaten, then the same one again). In Safari a save can look done, then go back to
+   the value before when the device refuses it (no room left): the level reached was lost before the next page. What the victory
+   wrote is looked at again for a few seconds and when she goes on; a key that is back to its exact value of before is written
+   again. Any other value (her other device, a parent) is left alone. winKeep() before the victory is written, kept() after. */
+let winCheck=null;
+function winKeep(cat,lang){const ks=[lvlKey(cat,lang),placeKey(cat,lang),'devoirs.got.'+cat,TKEY],get=k=>{try{return LS.getItem(k)}catch(e){return null}},old=ks.map(get);
+ return()=>{const now=ks.map(get);let told=false;const check=winCheck=()=>ks.forEach((k,i)=>{if(now[i]===old[i]||now[i]==null||get(k)!==old[i])return;
+   try{LS.setItem(k,now[i])}catch(e){}if(!told){told=true;track('erreur_js',{m:'victoire effacee puis reecrite : '+k,f:'10-combats.js'})}});
+  [300,1500,4000,9000].forEach(ms=>setTimeout(()=>{if(winCheck===check)check()},ms))}}
 // Called when a Test ends: next level if the monster fell, a line in the results either way.
-function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return trialEnd(ok,n,extra);const b=battle;battle=null;arenaStop();if(b&&b.lang)lang=b.lang;if(misDue())backTo='#'; /* JEU-129: this Test finished the last challenge, her stamp waits on home */const win=b&&b.dead,cat=b?b.cat:'maths',L=b?b.L:0,bk=!!b&&isBack(cat,lang),re=!!b&&isAgain(cat,lang),pauses=b&&b.run?b.run.p||0:0;
+function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return trialEnd(ok,n,extra);const b=battle;battle=null;arenaStop();if(b&&b.lang)lang=b.lang;if(misDue())backTo='#'; /* JEU-129: this Test finished the last challenge, her stamp waits on home */const win=b&&b.dead,cat=b?b.cat:'maths',L=b?b.L:0,kept=win?winKeep(cat,lang):null,bk=!!b&&isBack(cat,lang),re=!!b&&isAgain(cat,lang),pauses=b&&b.run?b.run.p||0:0;
  // PAR-14: her very first fight of the first launch (a Lecture Test: no trial there). Lost, she stays in the first launch
  // and Gribouille cheers her on; won, he sends her to wear her present, as after a trial fight.
  const first=ftuePicking();if(win||!first)ftueFirstFightDone(!win);
@@ -5808,6 +5828,7 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
  /* JEU-162: a fight done again is no Test of her record (parents' counts, first fights made easier) */ if(!re)testDone(cat,ok,n,lang,L,win,pauses,bon,bk);track('test_fin',{c:cat,l:lang,n:L,r:win?'gagne':'fui',ok,q:n,p:pauses,z:!!cd,run:b&&b.run?runId(b.run):'',re:re?1:0});sfx(win?'victory':'flee');mascot(win?'party':'wave');
  const then=bk&&win?backThen(cat,lang,L):null;if(bk){if(backTo!=='#')backTo=backPage(cat);if(then)again=()=>go(then.go)}
  const fin=win&&!bk&&L+1>stopTop(cat,lang); // JEU-60: that was the last monster of her class here
+ if(kept)kept();
  // PAR-82: a victory has its own pages (45-victoire.js): her present, then she puts it on, then what comes next
  if(win)return victoryStart({ok,n,cat,lang,next:bk?then&&then.L:fin?null:L+1,rw,rCat:rwCat,rV:rwV,then:bon&&!only?{cat:'dictee',v:bon}:null,first,guided:first,again,done:()=>go(backTo),
   after:dips.length||opened?()=>diplomaReveal(dips,()=>{if(view().querySelector('.vicend'))orthReveal()}):null, // CON-157: then the subject it opens (left before it: on home, pendingReveals)
@@ -8879,7 +8900,7 @@ function miniHave(cat){return !!MINI[cat]&&hasGear(cat)&&gearState(cat).minis.le
 function miniScreen(which){const cats=Object.keys(MINI).filter(c=>isShown(c)||c==='dictee'&&(miniHave(c)||window._miniTry)); // CON-73: Mots mêlés stays to those who had won it
  if(which){const c=cats.find(k=>MINI[k].id===which);if(c&&(miniHave(c)||window._miniTry)){header(MINI[c].name(),'#minijeux');return MINI[c].play(c)}}
  header(tt('Mes mini-jeux'),'#');
- view().innerHTML=`<div class="minilist">${cats.map(c=>{const m=MINI[c],ok=miniHave(c)||window._miniTry;
+ setTimeout(miniVoxKeep,1500);view().innerHTML=`<div class="minilist">${cats.map(c=>{const m=MINI[c],ok=miniHave(c)||window._miniTry;
   return `<button class="minicard${ok?'':' locked'}" style="--mc:var(--t-${c})" ${ok?`data-go="#minijeux/${m.id}"`:'disabled'}><span class="miniic">${ok?miniArt(c):'<img class="mlock" src="art/ui/lock-closed.webp" alt="" draggable="false">'}</span><b>${esc(m.name())}</b><small><span class="mcat">${ico(c)}${esc(CATS[c].name)}</span><span class="mline">${ok?`<span class="mrec mlvl">${tt('Niveau {n} sur {t}',{n:miniTop(m.id),t:10})}</span>`:''}${ok&&miniBest(m.id)?`<span class="mrec">${MINI_STAR}${tt('Record : {n}',{n:miniBest(m.id)})}</span>`:ok?'':`<span class="mrec">${tt('Gagne des combats pour le débloquer')}</span>`}</span></small></button>`}).join('')}</div>`;
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 // the end of a game: the score, the record, again or back
@@ -8900,7 +8921,8 @@ function miniEnd(id,score,again,line,won){const best=miniBest(id),rec=score>best
  // the goal of the level is reached, « Bien essayé ! » otherwise
  view().innerHTML=`<div class="party end win"><div class="bigstar"><img class="bigguide" src="${GUIDE.img(rec||won?'cheer':'wave')}" alt=""></div><h2 class="endtitle">${rec?tt('Nouveau record !'):won?tt('Bravo !'):tt('Bien essayé !')}</h2>
   <div class="score">${esc(line)}</div>${lvMsg}${!rec&&best?`<p class="next">${tt('Ton record : {n}',{n:best})}</p>`:''}
-  <div class="row">${main}<button class="btn big" id="mback">${tt('Mes mini-jeux')}</button></div></div>`;
+  <div class="row">${main}<button class="btn big" id="mback">${tt('Mes mini-jeux')}</button></div>${miniLevels(id)}</div>`;
+ miniLevelsWire(id,()=>MINI[cat].play(cat));
  if(rec)setTimeout(endParty,300);setTimeout(()=>{if($('mgo')&&view().querySelector('.bigguide'))gSpeak(rec?G_SAY.record:won?G_SAY.bravo:G_SAY.tried)},700);$('mgo').onclick=()=>{miniPick[id]=lv;again()};$('mback').onclick=()=>go('#minijeux');
  if($('mnext'))$('mnext').onclick=()=>{miniPick[id]=lv+1;again()};if($('mfight'))$('mfight').onclick=()=>go('#'+cat)}
 // a clock bar for the game, and the time up
@@ -8911,6 +8933,11 @@ function miniClock(sec,done){const bar=$('mclock');let t0=Date.now(),seen=t0,sto
 
 // SON-25: the rules are said by Gribouille, drawn beside them, each sentence recorded whole.
 // every rule of the mini-games (voix.mjs records them, check-sans-voix.mjs checks them)
+// SON-37 (Glums, 28/12, an iPad without network): the sentences of the mini-games are fetched ahead, one by one, when their list
+// opens, once per version of the voices; the service worker keeps them, so Gribouille speaks without network too
+let miniVoxAhead='';
+async function miniVoxKeep(){if(!VOX||!navigator.onLine||!(navigator.serviceWorker&&navigator.serviceWorker.controller)||miniVoxAhead===VOX.id)return;miniVoxAhead=VOX.id;
+ for(const t of miniSayAll()){const x=sayable(t);if(gvoxHas(x,UI_VOICE))try{await(await fetch(voxUrl(x,UI_VOICE,true))).blob()}catch(e){miniVoxAhead='';return}}}
 function miniSayAll(){return[boubRule(),tt('Trouve les paires : un mot et son image !'),tt('Trouve les nombres cachés : glisse ton doigt sur chaque mot !'),...glouRules(),...tchRules(),touRule()]}
 
 /* Mémory des mots: 6 pairs, each a word she can read and its picture, face down; she turns two cards, a pair stays.
@@ -8967,9 +8994,9 @@ function miniLevelsWire(id,again){view().querySelectorAll('.mlvb[data-lv]').forE
 // JEU-96: the reason takes the place of the rule, in the bubble of the Gribouille already on the screen (one Gribouille
 // per screen, DA), for a few seconds; the rule comes back by itself, or at « Jouer ! »
 let miniWhyT=0;
-function miniSayWhy(text){const r=view().querySelector('.minirule');if(!r)return;if(r.dataset.rule==null)r.dataset.rule=r.textContent;r.textContent=miniGlue(text);r.classList.add('mwhy');
+function miniSayWhy(text){const r=view().querySelector('.minirule,.party.end .next');if(!r)return;if(r.dataset.rule==null)r.dataset.rule=r.textContent;r.textContent=miniGlue(text);r.classList.add('mwhy');
  clearTimeout(miniWhyT);miniWhyT=setTimeout(miniRuleBack,6000)}
-function miniRuleBack(){const r=view().querySelector('.minirule.mwhy');if(r){r.textContent=r.dataset.rule;r.classList.remove('mwhy')}}
+function miniRuleBack(){const r=view().querySelector('.mwhy');if(r){r.textContent=r.dataset.rule;r.classList.remove('mwhy')}}
 // JEU-96 (25/12): a closed level says why when touched: more victories in the subject (the ladder's tranches of
 // MINI_CAPS), or a round to win at the level before (and what that round asks), one level after the other
 function miniWhy(id,l){const cat=miniCat(id),open=miniOpen(id),G=MINI_GOAL[id];
@@ -9021,7 +9048,8 @@ function miniMotsPlay(cat){const {lang,words}=miniWordList(),P=MINI_LV.motsmeles
    direction (plum outline, flat fill, one darker shade bottom right, one white highlight top left, white border). */
 const MS_INK='#2B1E3F',MS_PARTY=['#F472B6','#FDE047','#38BDF8','#22C55E','#7C3AED','#F97316','#E5484D'];
 // host (JEU-168): the stage is only shown inside this box, on the poster of the game; nobody touches it, it goes with the page
-function miniStage({cls,hud,onQuit,size,step,draw,down,move,up,host}){
+// any(): every finger counts (taps, cuts); otherwise one finger plays at a time
+function miniStage({cls,hud,onQuit,size,step,draw,down,move,up,host,any}){
  const old=document.getElementById('mstage');if(old)old.remove();
  const el=document.createElement('div');if(!host)el.id='mstage';el.className=(host?'mdemo ':'mstage ')+cls;
  el.innerHTML=`<canvas></canvas><div class="mshud">${hud}</div><div class="msbig" aria-live="polite"></div>`;
@@ -9029,12 +9057,19 @@ function miniStage({cls,hud,onQuit,size,step,draw,down,move,up,host}){
  const cv=el.querySelector('canvas'),cx=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const st={el,cv,cx,W:0,H:0,T:0,live:true,shake:0,bits:[],rings:[],pills:[],q:s=>el.querySelector(s),calm};
  st.later=(f,ms)=>setTimeout(()=>{if(st.live)f()},ms);
- st.stop=()=>{if(!st.live)return;st.live=false;removeEventListener('resize',fit);removeEventListener('hashchange',st.stop);if(!host)document.documentElement.classList.remove('cataon');el.remove()};
- function fit(){if(st.W&&phoneTurned())return;const R=st.R=Math.min(2,devicePixelRatio||1);st.W=host?el.clientWidth:innerWidth;st.H=host?el.clientHeight:innerHeight;cv.width=st.W*R;cv.height=st.H*R;size(st)}
- const at=e=>({x:e.clientX,y:e.clientY,id:e.pointerId});
- if(!host){cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}down&&down(at(e))});
- cv.addEventListener('pointermove',e=>move&&move(at(e)));
- ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,e=>up&&up(at(e),n==='pointercancel')));
+ st.stop=()=>{if(!st.live)return;st.live=false;if(seen)seen.disconnect();removeEventListener('resize',fit);removeEventListener('hashchange',st.stop);if(!host)document.documentElement.classList.remove('cataon');el.remove()};
+ function fit(){if(st.W&&phoneTurned())return;const R=st.R=Math.min(2,devicePixelRatio||1);st.W=el.clientWidth||innerWidth;st.H=el.clientHeight||innerHeight;cv.width=st.W*R;cv.height=st.H*R;size(st)}
+ // JEU-172 (Glums, 28/12, on an iPad: « le placement du doigt n'est pas au bon endroit »): the box of the stage is measured, never
+ // the window: after a turn, iOS tells the new size of the window late, and the finger was then beside what it moved
+ const seen=typeof ResizeObserver==='function'?new ResizeObserver(()=>{if(st.live&&st.W&&(Math.abs(el.clientWidth-st.W)>1||Math.abs(el.clientHeight-st.H)>1))fit()}):null;if(seen)seen.observe(el);
+ const at=e=>{const b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)*(st.W/b.width||1),y:(e.clientY-b.top)*(st.H/b.height||1),id:e.pointerId}};
+ // one finger plays: a palm or a second finger laid on the screen takes nothing. It takes over only from one that rests: at once
+ // after a second and a half without a move, or when it slides itself while the first one keeps still
+ let fid=null,fT=0;const seat=new Map(),all=()=>any&&any(),mine=e=>all()||e.pointerId===fid||fid==null&&e.pointerType==='mouse';
+ if(!host){cv.addEventListener('pointerdown',e=>{e.preventDefault();seat.set(e.pointerId,[e.clientX,e.clientY]);if(!all()&&fid!=null&&fid!==e.pointerId&&!e.isPrimary&&e.timeStamp-fT<1500)return;fid=e.pointerId;fT=e.timeStamp;try{cv.setPointerCapture(e.pointerId)}catch(x){}down&&down(at(e))});
+ cv.addEventListener('pointermove',e=>{const p=seat.get(e.pointerId);if(!mine(e)){if(!p||e.timeStamp-fT<400||Math.hypot(e.clientX-p[0],e.clientY-p[1])<14)return;fid=e.pointerId;down&&down(at(e))}
+  if(e.pointerId===fid)fT=e.timeStamp;if(move)move(at(e))});
+ ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,e=>{seat.delete(e.pointerId);if(!mine(e))return;if(e.pointerId===fid)fid=null;if(up)up(at(e),n==='pointercancel')}));
  el.querySelector('.msquit').onclick=()=>{st.stop();onQuit()}}
  // confetti, shock rings, little written pills
  st.burst=(x,y,n,cols,v=1)=>{for(let i=0;i<n;i++){const a=Math.random()*7,s=(.15+Math.random()*.75)*Math.min(st.H,900)*v;st.bits.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-st.H*.18*v,r:3+Math.random()*6,a:Math.random()*6,va:(Math.random()-.5)*18,sq:Math.random()<.5,col:cols[i%cols.length],t:0})}};
@@ -9050,7 +9085,9 @@ function miniStage({cls,hud,onQuit,size,step,draw,down,move,up,host}){
   st.bits.forEach(b=>{cx.save();cx.translate(b.x,b.y);cx.rotate(b.a);cx.fillStyle=b.col;if(b.sq)cx.fillRect(-b.r,-b.r*.6,b.r*2,b.r*1.2);else{cx.beginPath();cx.arc(0,0,b.r,0,7);cx.fill()}cx.restore()});
   st.pills.forEach(p=>{const k=Math.min(1,p.t/.18),f=p.t>1?Math.max(0,1-(p.t-1)/.3):1,h=Math.max(34,st.W*.045)*p.big;cx.save();cx.globalAlpha=f;cx.font=`700 ${h*.72}px Fredoka,Nunito,sans-serif`;const w=cx.measureText(p.text).width+h*.8;
    cx.translate(Math.max(w/2+8,Math.min(st.W-w/2-8,p.x)),p.y-34*Math.min(1,p.t*1.6));cx.scale(.4+.6*k+.18*Math.sin(k*Math.PI),.4+.6*k+.18*Math.sin(k*Math.PI));msBox(cx,-w/2,-h/2,w,h,h/2);cx.fillStyle='#fff';cx.strokeStyle=MS_INK;cx.lineWidth=3;cx.fill();cx.stroke();cx.fillStyle=p.col;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(p.text,0,h*.04);cx.restore()})}
- let last=0;function loop(t){if(!st.live)return;if(!el.isConnected)return st.stop();const dt=Math.min(.033,(t-last)/1000||0);last=t;if(!phoneTurned()){tick(dt);if(st.live)paint()}requestAnimationFrame(loop)}
+ let last=0;function loop(t){if(!st.live)return;if(!el.isConnected)return st.stop();let dt=Math.min(.12,(t-last)/1000||0);last=t;
+  // a slow device draws fewer pictures, the game keeps its speed (it went in slow motion, and seemed never to end)
+  if(!phoneTurned()){for(;dt>.0005&&st.live;dt-=.033)tick(Math.min(.033,dt));if(st.live)paint()}requestAnimationFrame(loop)}
  st.tick=tick;st.paint=paint; // the checks step the clock themselves
  addEventListener('resize',fit);addEventListener('hashchange',st.stop);
  // a poster with fewer movements: one still picture, drawn again when its pictures are there or the screen turns
@@ -9058,6 +9095,8 @@ function miniStage({cls,hud,onQuit,size,step,draw,down,move,up,host}){
  st.start=()=>{fit();if(host&&calm){for(let i=0;i<30;i++)tick(1/60);still();addEventListener('resize',still);return}requestAnimationFrame(loop)};return st}
 function msBox(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()} // roundRect is missing before iPadOS 16
 function msCover(c,im,W,H,dy=.6,dx=.5){if(!im.naturalWidth)return;const k=Math.max((W+30)/im.naturalWidth,(H+30)/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;c.drawImage(im,(W-w)*dx,(H-h)*dy,w,h)}
+// what does not move, drawn once in a picture of its own: f draws it in a W x H box; key says when to draw it again
+function msKeep(box,key,W,H,R,f){if(box.key!==key){const v=box.cv||(box.cv=document.createElement('canvas'));v.width=Math.ceil(W*R);v.height=Math.ceil(H*R);const x=v.getContext('2d');x.setTransform(R,0,0,R,0,0);f(x);box.key=key}return box.cv}
 // a shape in the style of the app: white border, outline, flat fill, darker shade bottom right, highlight top left
 function msShape(c,path,r,fill,shade,lw){c.lineJoin=c.lineCap='round';path();c.strokeStyle='#fff';c.lineWidth=lw*2+r*.09;c.stroke();path();c.fillStyle=fill;c.fill();
  c.save();path();c.clip();c.fillStyle=shade;c.beginPath();c.rect(-r*3,-r*3,r*6,r*6);c.moveTo(r*.82,-r*.22);c.ellipse(-r*.2,-r*.22,r*1.02,r*1.02,0,0,7,true);c.fill('evenodd');c.restore();
@@ -9097,9 +9136,9 @@ function boubPlay(cat,host){
  const demo=!!host,sfxAt=demo?()=>true:window.sfxAt,sfx=demo?()=>{}:window.sfx;
  const lv=miniLv('bouboules'),EVERY=BOUB_T[lv][0],SUITE=demo?boubSuite(lv).slice(0,1):boubSuite(lv),TM=Math.max(...SUITE),GOAL=demo?Infinity:boubGoal(lv),COL=[['#F472B6','#D94F97'],['#F97316','#D65A08'],['#FDE047','#E9BE1B'],['#22C55E','#17A04A'],['#38BDF8','#1B98D6'],['#A78BFA','#8464E0'],['#E5484D','#C2313A'],['#86EFAC','#58CC84'],['#F2A900','#CC8A00']];
  const ROOM=msImg('art/decor/maths-0.webp'),STAR=msImg('art/bord/lw/2b50.webp'),HEART=msImg('art/bord/lw/2764.webp');
- let J={},balls=[],hugs=[],stars=[],hand=null,next=null,hx=0,held=false,cool=0,drops=0,pairs=0,chain=0,chainT=0,misses=0,TG=SUITE[0],turn=0,due=false,wow=0,best=0,lives=3,danger=0,mode='play',lastP=0,mouth=0,score=0,sneeze=0,glad=0,auto=0;
+ let J={},balls=[],hugs=[],stars=[],hand=null,next=null,hx=0,held=false,cool=0,drops=0,pairs=0,chain=0,chainT=0,misses=0,TG=SUITE[0],turn=0,due=false,wow=0,best=0,lives=3,danger=0,mode='play',lastP=0,mouth=0,score=0,sneeze=0,glad=0,auto=0,want=0;const BACK={},SKIN={};
  const face=()=>`${TG<=10?`<span class="bbten">${Array.from({length:TG},()=>'<i></i>').join('')}</span>`:''}<b>${TG}</b>`;
- const S=miniStage({cls:'bb',host,onQuit:()=>{hush();miniBouboules(cat)},size,step,draw,down:p=>{if(mode!=='play')return;held=true;aim(p.x)},move:p=>{if(held)aim(p.x)},up:(p,no)=>{if(!held)return;held=false;if(!no){aim(p.x);drop()}},
+ const S=miniStage({cls:'bb',host,onQuit:()=>{hush();miniBouboules(cat)},size,step,draw,down:p=>{if(mode!=='play')return;held=true;want=0;aim(p.x)},move:p=>{if(held)aim(p.x)},up:(p,no)=>{if(!held)return;held=false;if(!no){aim(p.x);if(!drop()&&mode==='play'&&!due)want=.5}},
   hud:`<button class="msquit" type="button" aria-label="${esc(tt('Quitter le jeu'))}">✕</button><div class="bbcard">${face()}</div><div class="bbnext"><canvas width="140" height="140"></canvas></div><div class="bbline"><span class="bbbar"><i></i>${SUITE.slice(1).map((_,i)=>`<u style="left:${(i+1)*EVERY/GOAL*100}%"></u>`).join('')}</span><span class="bblives"></span></div>`});
  const R=n=>J.w*(.066+.05*Math.sqrt(n/TM)),RJ=()=>J.w*.095;
  function size(){const {W,H}=S,h=S.q('.mshud').getBoundingClientRect().bottom-S.el.getBoundingClientRect().top+(demo?0:6),was=J.w?{...J}:null;J={};
@@ -9112,8 +9151,9 @@ function boubPlay(cat,host){
  function showNext(){const c=S.q('.bbnext canvas');if(!c||!next)return;const x=c.getContext('2d');x.clearRect(0,0,140,140);x.save();x.translate(70,70);ball(x,{...next,r:46,sq:0},0,0);x.restore()}
  function lifeRow(){S.q('.bblives').innerHTML=[0,1,2].map(i=>`<img src="art/bord/lw/2764.webp" alt="" class="${i<lives?'':'off'}">`).join('')}
  function aim(x){const r=hand?hand.r:20;hx=Math.max(J.x+r+4,Math.min(J.r-r-4,x))}
- function drop(){if(!hand||cool>0||due||mode!=='play')return;Object.assign(hand,{x:hx+(Math.random()-.5),y:J.y-hand.r-6,vy:J.w*.5,up:9});balls.push(hand);hand=null;cool=.42;drops++;sfxAt('fx2/plop3',.5,0,1.1+Math.random()*.2)||sfx('pop');
-  S.later(()=>{if(mode==='play'&&!due&&balls.length<8)rain(3);else if(lv>=7&&drops%7===0)rain(2)},900)}
+ // JEU-172: let go a little too early (the next one is not there yet), she falls as soon as she can: no touch is lost
+ function drop(){if(!hand||cool>0||due||mode!=='play')return false;want=0;Object.assign(hand,{x:hx+(Math.random()-.5),y:J.y-hand.r-6,vy:J.w*.5,up:9});balls.push(hand);hand=null;cool=.34;drops++;sfxAt('fx2/plop3',.5,0,1.1+Math.random()*.2)||sfx('pop');
+  S.later(()=>{if(mode==='play'&&!due&&balls.length<8)rain(3);else if(lv>=7&&drops%7===0)rain(2)},900);return true}
  function rain(n){for(let i=0;i<n;i++)S.later(()=>{const b=mk(rnd(1,TG-1));b.x=J.x+J.w*(.2+.6*Math.random());b.y=-b.r;balls.push(b)},i*160)}
  // the one just dropped met no friend first: she falls asleep there
  function nap(b,s){b.up=s;b.nap=1}
@@ -9127,7 +9167,7 @@ function boubPlay(cat,host){
   if(!demo)stars.push({x,y,t:0});if(chain>=2){S.shout(chain>=4?tt('INCROYABLE !'):chain===3?tt('Super combo !'):tt('Combo !'),1000);sfxAt('neuf/youpi',.5,120,1+chain*.05);if(chain>=3&&(!next||!next.joker)){next=mk(0,true);showNext()}}
   if(pairs>=GOAL&&mode==='play')S.later(party,650);else if(turn+1<SUITE.length&&pairs>=(turn+1)*EVERY)due=true}
  // the number changes: once the chain is over, the card turns over, the narrator says it, and those too big for it hop out
- function change(){due=false;turn=Math.min(SUITE.length-1,Math.floor(pairs/EVERY));TG=SUITE[turn];wow=1.2;cool=1.1;hand=null;chain=0;const c=S.q('.bbcard');c.innerHTML=face();
+ function change(){due=false;want=0;turn=Math.min(SUITE.length-1,Math.floor(pairs/EVERY));TG=SUITE[turn];wow=1.2;cool=1.1;hand=null;chain=0;const c=S.q('.bbcard');c.innerHTML=face();
   c.animate([{transform:'rotateX(90deg) scale(1)'},{transform:'rotateX(0) scale(1.9) translateY(18%)',offset:.3},{transform:'scale(1.75) translateY(18%)',offset:.75},{transform:'scale(1)'}],{duration:1300,easing:'ease-out'});
   S.shout(tt('Maintenant, {n} !',{n:TG}),1300);sfxAt('fx2/ressort',.4,0,1.1);S.later(()=>boubSay(TG),350);
   balls.forEach(b=>{b.up=0;b.nap=0;if(b.n>=TG&&!b.joker){b.out=1;b.vy=-S.H*(.9+Math.random()*.4);b.vx=(b.x-S.W/2)*1.6+(Math.random()-.5)*90;S.burst(b.x,b.y,6,[col(b)[0],'#fff'],.4)}else b.vy-=J.w*(.35+Math.random()*.25)});next=null;next=draw1();showNext()}
@@ -9141,8 +9181,8 @@ function boubPlay(cat,host){
  function atchoum(){if(demo){S.stop();if(host.isConnected)boubPlay(cat,host);return}lives--;lifeRow();danger=0;sneeze=1;S.shout(tt('ATCHOUM !'),1300);sfxAt('neuf/atchoum',.9,0,.85);S.jolt(1);const top=[...balls].filter(b=>!b.hug).sort((a,b)=>a.y-b.y).slice(0,Math.ceil(balls.length*.55));
   top.forEach(b=>{b.out=1;b.vy=-S.H*(1.1+Math.random()*.5);b.vx=(Math.random()-.5)*S.W*1.3});S.burst(S.W/2,J.y+J.w*.2,30,['#fff','#BAE6FD','#86EFAC']);if(lives<=0){mode='over';end(false)}}
 
- function step(dt){cool-=dt;chainT-=dt;wow=Math.max(0,wow-dt);if(due&&!hugs.length&&chainT<=0&&mode==='play')change();glad=Math.max(0,glad-dt*1.4);mouth=Math.max(0,mouth-dt*2);sneeze=Math.max(0,sneeze-dt*1.2);
-  if(!hand&&cool<=0&&!due&&mode==='play'){hand=next||draw1();next=draw1();cool=0;showNext();aim(hx);hand.t=0}if(hand)hand.t+=dt;
+ function step(dt){cool-=dt;want=Math.max(0,want-dt);chainT-=dt;wow=Math.max(0,wow-dt);if(due&&!hugs.length&&chainT<=0&&mode==='play')change();glad=Math.max(0,glad-dt*1.4);mouth=Math.max(0,mouth-dt*2);sneeze=Math.max(0,sneeze-dt*1.2);
+  if(!hand&&cool<=.2&&!due&&mode==='play'){hand=next||draw1();next=draw1();showNext();aim(hx);hand.t=0}if(hand)hand.t+=dt;if(want>0&&!held&&cool<=0)drop();
   hugs.forEach(h=>{h.t+=dt;const mx=(h.a.x+h.b.x)/2,my=(h.a.y+h.b.y)/2;[h.a,h.b].forEach(b=>{b.vx=b.vy=0;b.x+=(mx-b.x)*dt*4;b.y+=(my-b.y)*dt*4});if(h.t>.32){h.done=1;pop(h)}});hugs=hugs.filter(h=>!h.done);
   stars.forEach(s=>{s.t+=dt*1.7});stars=stars.filter(s=>{if(s.t<1)return true;S.q('.bbbar i').style.width=Math.min(100,pairs/GOAL*100)+'%';sfxAt('fx/coin3',.25,0,1.2);return false});
   const n=5,d=dt/n,g=J.w*4.4;for(let k=0;k<n;k++){balls.forEach(b=>{if(b.hug)return;b.vy+=g*d;b.vx*=1-d*.9;b.x+=b.vx*d;b.y+=b.vy*d});for(let i=0;i<2;i++)solve()}
@@ -9160,16 +9200,18 @@ function boubPlay(cat,host){
     if(a.y+a.r>J.b){a.y=J.b-a.r;if(a.vy>J.w*.8){a.sq=1;if(!a.in)sfxAt('fx2/coussin',.3,0,1.2)}a.vy*=-.18;a.vx*=.97;a.in=true;if(a.up>2)nap(a,.7)}}}}
 
  const col=b=>COL[(b.n-1+COL.length)%COL.length];
+ function skin(c,b,r,lw){if(b.joker){const P=()=>{c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,k=r*(i%2?.66:1.16);c[i?'lineTo':'moveTo'](Math.cos(a)*k,Math.sin(a)*k)}c.closePath()};msShape(c,P,r,MS_PARTY[Math.floor(S.T*5)%5],'rgba(43,30,63,.16)',lw)}
+  else{const [f,s]=col(b);msShape(c,()=>{c.beginPath();c.arc(0,0,r*.95,0,7)},r,f,s,lw);c.font=`700 ${r*(b.n>9?.92:1.12)}px Fredoka,Nunito,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.strokeStyle=MS_INK;c.lineWidth=r*.2;c.strokeText(b.n,0,r*.3);c.fillStyle='#fff';c.fillText(b.n,0,r*.3)}}
  function ball(c,b,lx,ly){const r=b.r,lw=Math.max(2,r*.075),q=b.sq?Math.sin(b.sq*9)*b.sq*.16:0,joy=b.hug||b.joy,fear=!joy&&danger>.4&&b.y-b.r<J.line+J.w*.15;c.save();c.scale(1+q+(b.hug?.06*Math.sin(S.T*40):0),1-q);
-  if(b.joker){const P=()=>{c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,k=r*(i%2?.66:1.16);c[i?'lineTo':'moveTo'](Math.cos(a)*k,Math.sin(a)*k)}c.closePath()};c.rotate(Math.sin(S.T*3)*.12);msShape(c,P,r,MS_PARTY[Math.floor(S.T*5)%5],'rgba(43,30,63,.16)',lw)}
-  else{const [f,s]=col(b);msShape(c,()=>{c.beginPath();c.arc(0,0,r*.95,0,7)},r,f,s,lw)}
+  // her body and her number are drawn once, then copied: with fifteen of them an iPad was late behind the finger
+  const z=r*1.4,id=(b.joker?'j'+Math.floor(S.T*5)%5:b.n)+' '+Math.round(r*S.R),K=SKIN[id]||(SKIN[id]={});if(b.joker)c.rotate(Math.sin(S.T*3)*.12);
+  c.drawImage(msKeep(K,'x',z*2,z*2,S.R,x=>{x.translate(z,z);skin(x,b,r,lw)}),-z,-z,z*2,z*2);
   const e=r*(b.joker?.2:.19),ey=b.joker?-r*.12:-r*.44,shut=b.in&&!b.up&&!b.out&&!wow||b.blink<0&&b.blink>-.13?'sleep':'';msEye(c,-r*.3,ey,e,lx,ly,joy?'joy':fear?'fear':shut,lw*.75);msEye(c,r*.3,ey,e,lx,ly,joy?'joy':fear?'fear':shut,lw*.75);
   if(b.joker){c.strokeStyle=MS_INK;c.lineWidth=lw;c.beginPath();c.arc(0,r*.2,r*.22,.15,Math.PI-.15);c.stroke()}
-  else{c.font=`700 ${r*(b.n>9?.92:1.12)}px Fredoka,Nunito,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.strokeStyle=MS_INK;c.lineWidth=r*.2;c.strokeText(b.n,0,r*.3);c.fillStyle='#fff';c.fillText(b.n,0,r*.3)}
   c.restore()}
  function jarPath(c,o){const x=J.x-o,r=J.r+o,b=J.b+o,k=J.c+o,y=J.y;c.beginPath();c.moveTo(x,y);c.lineTo(x,b-k);c.arcTo(x,b,x+k,b,k);c.lineTo(r-k,b);c.arcTo(r,b,r,b-k,k);c.lineTo(r,y)}
  function draw(c){const {W,H,T}=S,t=J.w*.05,lw=Math.max(3,J.w*.009),cxm=W/2,lx=Math.max(-1,Math.min(1,(hx-cxm)/(J.w*.4))),wob=sneeze?Math.sin(T*50)*sneeze*8:danger>1?Math.sin(T*45)*danger*1.6:0;
-  if(demo)c.clearRect(-20,-20,W+40,H+40);else{c.fillStyle='#2a1a5e';c.fillRect(-20,-20,W+40,H+40);msCover(c,ROOM,W,H);c.fillStyle='rgba(30,16,70,.28)';c.fillRect(-20,-20,W+40,H+40)}c.save();c.translate(wob,0);
+  if(demo)c.clearRect(-20,-20,W+40,H+40);else{c.drawImage(msKeep(BACK,W+' '+H+' '+ROOM.naturalWidth,W+40,H+40,S.R,x=>{x.translate(20,20);x.fillStyle='#2a1a5e';x.fillRect(-20,-20,W+40,H+40);msCover(x,ROOM,W,H);x.fillStyle='rgba(30,16,70,.28)';x.fillRect(-20,-20,W+40,H+40)}),-20,-20,W+40,H+40)}c.save();c.translate(wob,0);
   // the monster whose belly is the jar: feet, horns, purple skin, glass, face under the glass
   const F=J.w*.2;[[-1],[1]].forEach(([s])=>{c.save();c.translate(cxm+s*J.w*.3,J.b+F*.86);c.beginPath();c.ellipse(0,0,J.w*.1,F*.2,0,0,7);c.fillStyle='#5B21B6';c.fill();c.strokeStyle=MS_INK;c.lineWidth=lw;c.stroke();c.restore()});
   const body=()=>{const x=J.x-t,r=J.r+t,b=J.b+F*.84,k=J.c+t;c.beginPath();c.moveTo(x,J.y);c.lineTo(x,b-k);c.arcTo(x,b,x+k,b,k);c.lineTo(r-k,b);c.arcTo(r,b,r,b-k,k);c.lineTo(r,J.y);c.closePath()};
@@ -9186,7 +9228,7 @@ function boubPlay(cat,host){
   c.fillStyle='#5b1033';c.strokeStyle=MS_INK;c.lineWidth=lw*.9;c.beginPath();const mo=Math.max(mouth,sneeze);if(danger>.8&&!mo)c.ellipse(cxm,fy+F*.2,F*.09,F*.1,0,0,7);else{c.arc(cxm,fy+F*.08,F*(.17+.1*mo),0,Math.PI);c.closePath()}c.fill();c.stroke();c.restore();
   if(hand&&mode==='play'){const k=Math.min(1,hand.t*5);c.save();c.translate(hx,J.y-hand.r-6+Math.sin(T*3)*3);c.scale(k,k);ball(c,hand,0,.8);c.restore();if(demo||!drops&&!held)finger(c)}
   balls.filter(b=>b.out).forEach(b=>{c.save();c.translate(b.x,b.y);ball(c,b,0,-1);c.restore()});
-  const g=S.q('.bbbar').getBoundingClientRect();stars.forEach(s=>{const k=s.t*s.t,x=s.x+(g.x+g.width*Math.min(1,pairs/GOAL)-s.x)*k,y=s.y+(g.y+g.height/2-s.y)*k-Math.sin(s.t*3.1)*60,z=J.w*.12*(1.2-.5*s.t);if(STAR.naturalWidth)c.drawImage(STAR,x-z/2,y-z/2,z,z)})}
+  if(!stars.length)return;const g=S.q('.bbbar').getBoundingClientRect();stars.forEach(s=>{const k=s.t*s.t,x=s.x+(g.x+g.width*Math.min(1,pairs/GOAL)-s.x)*k,y=s.y+(g.y+g.height/2-s.y)*k-Math.sin(s.t*3.1)*60,z=J.w*.12*(1.2-.5*s.t);if(STAR.naturalWidth)c.drawImage(STAR,x-z/2,y-z/2,z,z)})}
  // before her first throw, a finger slides to the friend
  function finger(c){const f=demo?null:balls.find(b=>b.n+(hand.n||0)===TG),k=(S.T%2.2)/2.2,e=Math.min(1,k/.6),to=f?f.x:S.W/2+J.w*.2,x=demo?hx:hx+(to-hx)*(1-Math.pow(1-e,2)),h=J.w*.1,y=J.y+J.w*(demo?.05:.03);c.save();c.globalAlpha=!demo&&k>.82?(1-k)*5.5:1;c.translate(x,y);c.rotate(-.3);c.lineWidth=5;c.strokeStyle=MS_INK;c.fillStyle='#ffe0c2';const P=[[-h*.12,0,h*.24,h*.6,h*.12],[-h*.3,h*.42,h*.68,h*.5,h*.2]];P.forEach(a=>{msBox(c,...a);c.stroke()});P.forEach(a=>{msBox(c,...a);c.fill()});c.restore()}
  S.start();lifeRow();
@@ -9194,7 +9236,7 @@ function boubPlay(cat,host){
  const n0=lv>=6?12:10;for(let i=0;i<n0;i++){let k;do{k=rnd(1,TG-1)}while(balls.some(b=>b.n+k===TG)||k*2===TG||balls.filter(b=>b.n===k).length>=Math.ceil(n0/Math.floor((TG-1)/2)));const b=mk(k);b.x=J.x+J.w*(.17+.66*((i%4)/3)+(i>>2&1?.07:0));b.y=J.b-J.w*(.14+.24*(i>>2));b.in=true;balls.push(b)}
  hand=mk(TG-balls[n0-1].n);next=draw1();showNext();hx=S.W/2;
  window[demo?'_miniDemo':'_mini']={S, // for the checks
-  state:()=>({mode,due,turn,SUITE,pairs,GOAL,TG,lives,danger,balls:balls.map(b=>({n:b.n,x:b.x,y:b.y,r:b.r,in:b.in,joker:!!b.joker})),hand:hand&&{n:hand.n,r:hand.r,joker:!!hand.joker},J}),tap:x=>{aim(x);drop()},friends}}
+  state:()=>({mode,due,turn,SUITE,pairs,GOAL,TG,lives,danger,balls:balls.map(b=>({n:b.n,x:b.x,y:b.y,r:b.r,in:b.in,joker:!!b.joker})),hand:hand&&{n:hand.n,r:hand.r,joker:!!hand.joker},J}),tap:x=>{aim(x);drop()},hx:()=>hx,friends}}
 /* ---------- JEU-161: « Le Glouton », the mini-game of the Science ---------- */
 /* Glums (28/12/2026) replaced « Vivant ou pas ? », « absolument pas amusant », by this one after playing a trial page. */
 /* A round monster swallows everything, except what is alive. An object: crunch, he grows. A living thing: yuck, he spits
@@ -9305,7 +9347,7 @@ function glouPlay(cat){
  let lives=LIVES,combo=0,turbo=0,suckT=0,K=P.k,U=0,gy=0,by=0,x=0,tx=0,ty=0,sc=1,items=[],eaten=0,total=0,mode='ready',left=TIME,feast=0,spawnT=.3,lastX=0,lastK='',run=0,n=0,open=0,chew=0,yuck=0,burp=0,burpDone=false,lean=0,spits=0,moved=false,vx=0,jump=0,vj=0,road=0,lick=null,holes=[],bub=[],since=0,down=false,vy=0,pull=null,bx=0,bv=0,dir=0,path=[],segs=0,safe=0,lost=0,rolling=false;
  // the feast is played like the level: same moves, no trap, giant things
  const act=()=>mode==='play'||mode==='feast',moving=()=>act()||mode==='wait',BIGGER={run:1.5,fly:1.5,swim:1.7,tongue:1.35,bounce:1.55,snake:1.4};
- const S=miniStage({cls:'gl',onQuit:()=>{hush();miniGlouton(cat)},size,step,draw,down:p=>{down=true;tx=p.x;ty=p.y;if(!act())return;if(K==='run')hop();else if(K==='tongue')shoot(p);else if(K==='bounce'){if(!rolling||mode==='feast')pull={x:p.x,y:p.y}}else{if(K==='fly')sfxAt('fx2/souffle',.3,0,1.3);moved=true}},up:(p,no)=>{down=false;if(pull&&!no&&act())throwIt();pull=null},move:p=>{if(K==='run'||K==='tongue'&&act())return;tx=p.x;ty=p.y;if(act()&&K!=='bounce')moved=true},
+ const S=miniStage({cls:'gl',any:()=>K==='run'||K==='tongue',onQuit:()=>{hush();miniGlouton(cat)},size,step,draw,down:p=>{down=true;tx=p.x;ty=p.y;if(!act())return;if(K==='run')hop();else if(K==='tongue')shoot(p);else if(K==='bounce'){if(!rolling||mode==='feast')pull={x:p.x,y:p.y}}else{if(K==='fly')sfxAt('fx2/souffle',.3,0,1.3);moved=true}},up:(p,no)=>{down=false;if(pull&&!no&&act())throwIt();pull=null},move:p=>{if(K==='run'||K==='tongue'&&act())return;tx=p.x;ty=p.y;if(act()&&K!=='bounce')moved=true},
   hud:`<button class="msquit" type="button" aria-label="${esc(tt('Quitter le jeu'))}">✕</button><div class="glbar"><i></i><b></b></div><div class="bblives">${`<img src="art/bord/lw/2764.webp" alt="">`.repeat(LIVES)}</div><div class="glclock"><i></i></div>`});
  const flip=()=>!!P.flip,Y=y=>flip()?S.H-y:y,free=()=>K==='bounce'||K==='snake',grow=()=>({rain:.75,bounce:.2,snake:.08}[K]||.3),small=()=>({run:.74,swim:.82,fly:.74,bounce:.72,snake:.62}[K]||1),home=()=>K==='run'||K==='fly'?S.W*.26:S.W/2;
  const Rm=()=>U*.62*sc,cyOf=()=>by-Rm()*.86;
@@ -9454,6 +9496,9 @@ function miniAffiche(id,{say,decor,hero,but,start,live}){const best=miniBest(id)
   <div class="afchips"><span><img src="art/ui/cible.webp" alt="">${esc(tt('But : {g}',{g:but}))}</span>${best?`<span>${MINI_STAR}${esc(tt('Record : {n}',{n:best}))}</span>`:''}</div>
   <div class="afgo">${miniLevels(id)}<button class="afplay" id="cgo" type="button"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 6.5 33 20 10 33.5Z"/></svg>${tt('Jouer !')}</button></div></div>`;
  gSpeak(say);miniLevelsWire(id,again);$('afear').onclick=()=>gSpeak(say);
+ // JEU-171 (Glums, 28/12: Chloé played on without end, no levels in sight): the poster looks like the game, so a finger put on it
+ // starts the game, as « Jouer ! » does
+ view().querySelector('.afhero').onclick=()=>$('cgo').click();
  $('cgo').onclick=()=>{hush();clearTimeout(miniWhyT);view().querySelectorAll('.mdemo').forEach(e=>e.remove());view().querySelector('.affiche').classList.add('afoff');sfx('tick');start()};if(live)live()}
 // drawings that fall towards the mouth of the monster, one after the other; a living one only passes by
 function afGlouton(l){const P=GLOU_LV[l],F=shuffle([...(P.o||GLOU_OBJ)]).slice(0,4),im=(k,c,s)=>`<img class="${c}" style="${s}" src="art/bord/lw/${k}.webp" alt="" draggable="false">`;
@@ -9542,14 +9587,15 @@ function touPlay(cat,host){
  // the ground: a wall, or the back of a hippo that breathes
  const bh=P.w/TOU_F[P.base].k,B=W0.add({polys:scale(P.base,bh),x:0,y:0,fixed:1});B.k=P.base;B.h=bh;B.y=0;W0.place(B);const bx0=-B.ox-0,by0=-(B.y0-B.y);B.x=bx0;B.y=by0;W0.place(B);if(demo)P.show=B.y1+.12;
  const piled=()=>pl(drops,tt('{n} monstre empilé',{n:drops}),tt('{n} monstres empilés',{n:drops}));
- const S=miniStage({cls:'tou',host,onQuit:()=>{hush();miniTour(cat)},size,step,draw,hud:msHud(3),down(p){on=true;aim(p)},move(p){if(on)aim(p)},up(p,no){if(!on)return;on=false;aim(p);if(!no)drop()}});
+ const S=miniStage({cls:'tou',host,onQuit:()=>{hush();miniTour(cat)},size,step,draw,hud:msHud(3),down(p){on=true;want=0;aim(p)},move(p){if(on)aim(p)},up(p,no){if(!on)return;on=false;aim(p);if(!no&&!drop()&&mode==='play')want=.9}});
  function size(){const h0=hudB();u=Math.min((S.H-h0)/(Math.min(P.goal,4.8)+1.75+P.show),S.W/4.3);by=S.H-P.show*u+cam*u;hud()}
  const hudB=()=>demo?0:S.q('.mshud').getBoundingClientRect().bottom;
  const hud=()=>{S.q('.glbar i').style.width=Math.min(100,Math.max(0,-top)/P.goal*100)+'%';S.el.querySelectorAll('.bblives img').forEach((h,i)=>h.classList.toggle('off',i>=lives))};
  const X=x=>S.W/2+x*u,Y=y=>by+y*u,lim=()=>Math.min(P.w*.62,S.W/2/u-.35);
  function aim(p){fx=Math.max(-lim(),Math.min(lim(),(p.x-S.W/2)/u))}
  function next(){const k=NAMES[n%NAMES.length],big=!demo&&n>2&&n%6===4,h=big?1.75:n%6===2?.8:1+Math.random()*.25;n++;if(demo){auto=0;fx=(n%2?-1:1)*lim()*.8}held={k,h,t:0,x:demo?fx:fx*.3,from:fx,big,a:P.tilt?(Math.random()-.5)*2*P.tilt:0};if(big){S.shout(tt('Un géant !'),1000);sfxAt('neuf/rugit',.35)}else sfxAt('fx2/plop3',.35,0,1+Math.random()*.4)}
- function drop(){if(!held||mode!=='play'||held.t<.12)return;const b=W0.add({polys:scale(held.k,held.h),x:0,y:0});b.k=held.k;b.h=held.h;b.a=held.a;const ca=Math.cos(b.a),sa=Math.sin(b.a);b.x=fx-(b.ox*ca-b.oy*sa);b.y=hy-(b.ox*sa+b.oy*ca);b.vy=1.5;b.born=S.T;b.sq=0;W0.place(b);held=null;wait=.75;drops++;sfxAt('neuf/couic',.3,0,.9+Math.random()*.5)||sfxAt('fx2/couic',.3,0,.9+Math.random()*.5)}
+ // JEU-172: let go before the next one is there, she falls as soon as she can: no touch is lost
+ let want=0;function drop(){if(!held||mode!=='play'||held.t<.12)return false;want=0;const b=W0.add({polys:scale(held.k,held.h),x:0,y:0});b.k=held.k;b.h=held.h;b.a=held.a;const ca=Math.cos(b.a),sa=Math.sin(b.a);b.x=fx-(b.ox*ca-b.oy*sa);b.y=hy-(b.ox*sa+b.oy*ca);b.vy=1.5;b.born=S.T;b.sq=0;W0.place(b);held=null;wait=.75;drops++;sfxAt('neuf/couic',.3,0,.9+Math.random()*.5)||sfxAt('fx2/couic',.3,0,.9+Math.random()*.5);return true}
  function lost(b){W0.del(b);const x=Math.max(30,Math.min(S.W-30,X(b.x)));S.burst(x,S.H-10,16,['#fff','#FDE68A','#D6B98C'],.6);sfxAt('fx/boink',.5,0,.9+Math.random()*.3);if(mode!=='play'||safe>0)return;safe=.5;lives--;hud();S.jolt(.6);S.pill(tt('Oups !'),x,S.H-u*.9,'#C81E1E',1.2);if(lives<=0)fail()}
  const again=()=>{S.stop();if(host.isConnected)touPlay(cat,host)};
  function fail(){if(demo)return again();mode='end';held=null;S.shout(tt('Patatras !'),1900);sfxAt('fx2/bois-chute',.6);W0.limp();W0.B.forEach(b=>{if(b.im){b.vx+=(Math.random()-.5)*7;b.vy-=1+Math.random()*4;b.w+=(Math.random()-.5)*7}});S.jolt(1);S.later(()=>{S.stop();miniEnd('tour',score,()=>touPlay(cat),piled(),false)},2300)}
@@ -9561,7 +9607,7 @@ function touPlay(cat,host){
   // tall towers: the view climbs with the pile
   if(mode!=='end')cam+=(Math.max(0,Math.min(P.goal-4.8,-t-2.2))-cam)*Math.min(1,dt*2.2);by=S.H-P.show*u+cam*u;
   if(held){held.t+=dt;held.x+=(fx-held.x)*Math.min(1,dt*22)}
-  if(mode!=='play')return;if(!held){wait-=dt;if(wait<=0)next()}else if(demo){auto+=dt;const g=W0.B.filter(b=>b.im&&b.on).sort((a,b)=>a.y0-b.y0)[0],to=g?(g.x0+g.x1)/2:0,k=Math.min(1,auto/1.1);fx=held.from+(to-held.from)*k*k*(3-2*k);if(auto>1.35&&top>-P.goal)drop()}
+  if(mode!=='play')return;want=Math.max(0,want-dt);if(want>0&&!on)drop();if(!held){wait-=dt;if(wait<=0)next()}else if(demo){auto+=dt;const g=W0.B.filter(b=>b.im&&b.on).sort((a,b)=>a.y0-b.y0)[0],to=g?(g.x0+g.x1)/2:0,k=Math.min(1,auto/1.1);fx=held.from+(to-held.from)*k*k*(3-2*k);if(auto>1.35&&top>-P.goal)drop()}
   if(t<=-P.goal){over+=dt;const k=Math.floor(over/.5);if(k!==said){said=k;msNote(k+2,.6)}if(over>1.6)win()}else{over=Math.max(0,over-dt*2);said=0}}
  // what the ground and the air do. The ground is moved by its speed, so that it carries what stands on it
  function ground(dt){const T=S.T;let a=0,x=bx0,y=by0;if(mode==='end'){B.vx=B.vy=B.w=0;return}
@@ -9627,7 +9673,7 @@ function tchPlay(cat,host){
  const demo=!!host,sfxAt=demo?()=>true:window.sfxAt,sfx=demo?()=>{}:window.sfx,lv=miniLv('tchac'),L=demo?tchDemo(lv):TCH_P[lv],INK=MS_INK,ROCK=msLw('1faa8'),BASK=msLw('1f9fa'),TREE=msLw('1f332'),LEAF=msLw('1f343'),places=L.trip?L.trip.map(i=>TCH_P[i]):[L];places.forEach(q=>{msPic(q.bg);q.f.forEach(msLw)});
  let P=places[0],leg=0,flash=0,mode='ready',F=[],bits=[],pile=[],trail=[],lives=3,full=.25,wait=.4,wave=0,cut=0,score=0,u=60,on=null,safe=0,warn=0,hop=0,idle=0,stroke=0,aim=null,hand={x:0,y:0,t:0},turn=0,wind=0,debt=0;
  const chopped=()=>pl(cut,tt('{n} objet coupé',{n:cut}),tt('{n} objets coupés',{n:cut}));
- const S=miniStage({cls:'fru',host,onQuit:()=>{hush();miniTchac(cat)},size(){u=demo?Math.min(S.W*.13,S.H*.17,84):Math.min(S.W*.14,S.H*.1,96);hud()},step,draw,hud:msHud(3),down(p){on=p.id;stroke++;trail=[{x:p.x,y:p.y,t:S.T}]},move(p){if(on!==p.id)return;const a=trail[trail.length-1];if(a&&Math.hypot(a.x-p.x,a.y-p.y)<4)return;trail.push({x:p.x,y:p.y,t:S.T});if(a)slash(a,p)},up(p){if(on===p.id)on=null}});
+ const S=miniStage({cls:'fru',host,any:()=>true,onQuit:()=>{hush();miniTchac(cat)},size(){u=demo?Math.min(S.W*.13,S.H*.17,84):Math.min(S.W*.14,S.H*.1,96);hud()},step,draw,hud:msHud(3),down(p){on=p.id;stroke++;trail=[{x:p.x,y:p.y,t:S.T}]},move(p){if(on!==p.id)return;const a=trail[trail.length-1];if(a&&Math.hypot(a.x-p.x,a.y-p.y)<4)return;trail.push({x:p.x,y:p.y,t:S.T});if(a)slash(a,p)},up(p){if(on===p.id)on=null}});
  const hud=()=>{S.q('.glbar i').style.width=full*100+'%';S.el.querySelectorAll('.bblives img').forEach((h,i)=>h.classList.toggle('off',i>=lives))};
  const bx=()=>S.W/2,by=()=>S.H-u*.95,snow=x=>S.H*(S.H>S.W?.46:.4)+x/S.W*S.H*.24+Math.sin(x/S.W*7)*u*.12; // the basket, the snowy slope
  const hub=()=>({x:S.W/2,y:S.H*.46,r:Math.min(S.W*.5-u*1.05,S.H*.27)}),sand=()=>S.H*.74; // the big wheel, the sand
@@ -10553,7 +10599,7 @@ function victoryEnd(o){const {rw,rCat,next}=o,more=next!=null;
   <div class="vicgo">${more?`<button class="btn main big vicnext" id="again"><span class="shadow" aria-hidden="true">${monsterSVG(next,o.cat,o.lang)}</span><b>${tt('Combattre le suivant')}</b></button>`:''}<button class="btn${more?'':' main'} big" id="done">${tt('Terminer')}</button></div></div>${o.below||''}`;
  fitBoxes(view());vicFit();mascot('party');endParty();if(o.wire)o.wire();
  if(o.guided&&more)setTimeout(()=>{if(view().querySelector('.vicend'))gSpeak(G_SAY.fight)},900);
- if($('again'))$('again').onclick=()=>{hush();o.again()};$('done').onclick=()=>{hush();o.done()};if(o.after)setTimeout(o.after,o.rw?400:900)}
+ const on=f=>()=>{hush();if(winCheck){winCheck();winCheck=null}f()};if($('again'))$('again').onclick=on(o.again);$('done').onclick=on(o.done);if(o.after)setTimeout(o.after,o.rw?400:900)}
 /* ---------- BIZ-55: the free version, prepared SWITCHED OFF (Glums 26/12, his choice on the card) ---------- */
 /* Glums' idea of 26/12: the free version is the day's challenges (31-mission.js), then the « À bientôt » screen closes
    the day; the subjects open again the next day. No offer and no price are ever shown to the child: that will live in
@@ -10978,9 +11024,9 @@ const tapLate=t=>performance.now()-t>TAP.wait+200&&!(battle&&battle.until>perfor
 </script>
 
 <script>
-const APP_RELEASE="4.171.0";
+const APP_RELEASE="4.171.3";
 const APP_DATE="2026-12-28";
-const APP_VERSION="202612280809";
+const APP_VERSION="202612280936";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

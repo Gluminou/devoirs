@@ -84,6 +84,11 @@ jobs:
       - name: Les mini-jeux s'ouvrent
         run: node tools/check-minijeux.mjs
 
+      # Le doigt et les mini-jeux (Glums, 28 décembre 2026, JEU-171, JEU-172, SON-37) : la Bouboule reste sous le doigt,
+      # aucune touche perdue, une partie qui finit, les niveaux à la fin, jamais la voix de l'appareil pour Gribouille.
+      - name: Le doigt dans les mini-jeux
+        run: node tools/check-doigt.mjs
+
       # Aucun emoji à l'écran (Glums, 23 décembre 2026, ART-19) : chaque emoji écrit dans le code a son dessin, ou attend
       # le sien dans tools/emojis-sans-dessin.json, et aucun écran (jeu et Espace parents) n'en montre d'autre.
       - name: Aucun emoji ne reste à l'écran

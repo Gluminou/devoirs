@@ -1,8 +1,8 @@
 {
-  "v": "202612280809",
-  "version": "4.171.0",
+  "v": "202612280936",
+  "version": "4.171.3",
   "date": "2026-12-28",
   "notes": [
-    "chaque mini-jeu s'ouvre sur son affiche, Tchac ! et la Tour des monstres remplacent Drapeaux éclair et la Catapulte, nouvelle icône de l'app"
+    "après « Combattre le suivant », la flèche de retour revient ; une victoire effacée par l'appareil est réécrite"
   ]
 }

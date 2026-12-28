@@ -127,10 +127,13 @@ function spkOn(p){if(spkEl)spkEl.classList.remove('speaking');const b=Date.now()
  const el=spkEl=b&&b.isConnected&&b.matches('#qsay,#lqsay,#lhear,#hear,#lsay,.gh,.pickhear,[data-say],[data-hear]')?b:main||null;if(!el)return p;el.classList.add('speaking');
  const off=()=>{el.classList.remove('speaking');if(spkEl===el)spkEl=null};p.then(off,off);return p}
 function speak0(text,lang,rate=.8,voice,grib){return spkOn(speak1(text,lang,rate,voice,grib))}
-function speak1(text,lang,rate=.8,voice,grib){hush();text=hanSay(text,lang);const t=sayable(text);window.__lastSpoken=plain(text);
- if(!voice&&VA&&t&&grib&&gvoxHas(t,lang))return voxPlay(t,lang,rate,true).then(ok=>ok===null?speak1(text,lang,rate):ok);
- if(!voice&&VA&&t&&voxHas(t,lang))return voxPlay(t,lang,rate).then(ok=>ok===null?devSpeak(text,lang,rate,undefined,'lecture'):ok);
- return devSpeak(text,lang,rate,voice,VOX?'absente':'liste')}
+// SON-37 (Glums, 28/12, Le Glouton without network: « j'entends la voix par défaut »): in French and English, a sentence of
+// Gribouille is his voice or the narrator's, never the device's. With no clip at hand, his bubble is enough: he stays silent.
+function speak1(text,lang,rate=.8,voice,grib,late){const quiet=(grib||late)&&!voice&&GVOX_DIR[lang]&&voxOn(),none=why=>{if(!quiet)return devSpeak(text,lang,rate,voice,why);track('voix_appareil',{w:'muette',l:lang,k:voxKey(sayable(text))});return Promise.resolve(false)};
+ hush();text=hanSay(text,lang);const t=sayable(text);window.__lastSpoken=plain(text);
+ if(!voice&&VA&&t&&grib&&gvoxHas(t,lang))return voxPlay(t,lang,rate,true).then(ok=>ok===null?speak1(text,lang,rate,undefined,false,true):ok);
+ if(!voice&&VA&&t&&voxHas(t,lang))return voxPlay(t,lang,rate).then(ok=>ok===null?none('lecture'):ok);
+ return none(VOX?'absente':'liste')}
 // SON-30: each French or English sentence left to the device's voice is written in the usage log, with why and the key of its clip
 function devSpeak(text,lang,rate=.8,voice,why){if(!voice&&why&&GVOX_DIR[lang]&&voxOn())track('voix_appareil',{w:why,l:lang,k:voxKey(sayable(text))});return new Promise(res=>{
  if(!hasTTS){res(false);return}

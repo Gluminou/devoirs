@@ -16,6 +16,9 @@ function miniAffiche(id,{say,decor,hero,but,start,live}){const best=miniBest(id)
   <div class="afchips"><span><img src="art/ui/cible.webp" alt="">${esc(tt('But : {g}',{g:but}))}</span>${best?`<span>${MINI_STAR}${esc(tt('Record : {n}',{n:best}))}</span>`:''}</div>
   <div class="afgo">${miniLevels(id)}<button class="afplay" id="cgo" type="button"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 6.5 33 20 10 33.5Z"/></svg>${tt('Jouer !')}</button></div></div>`;
  gSpeak(say);miniLevelsWire(id,again);$('afear').onclick=()=>gSpeak(say);
+ // JEU-171 (Glums, 28/12: Chloé played on without end, no levels in sight): the poster looks like the game, so a finger put on it
+ // starts the game, as « Jouer ! » does
+ view().querySelector('.afhero').onclick=()=>$('cgo').click();
  $('cgo').onclick=()=>{hush();clearTimeout(miniWhyT);view().querySelectorAll('.mdemo').forEach(e=>e.remove());view().querySelector('.affiche').classList.add('afoff');sfx('tick');start()};if(live)live()}
 // drawings that fall towards the mouth of the monster, one after the other; a living one only passes by
 function afGlouton(l){const P=GLOU_LV[l],F=shuffle([...(P.o||GLOU_OBJ)]).slice(0,4),im=(k,c,s)=>`<img class="${c}" style="${s}" src="art/bord/lw/${k}.webp" alt="" draggable="false">`;

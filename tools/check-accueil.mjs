@@ -59,6 +59,8 @@ async function check([name, w, h, format]) {
       if (small.length) out.push({ tiny: `page ${page + 1}, ${subjects} subjects: ${small.map(x => x.textContent.trim()).join(', ')}` });
       // JEU-164: computer and tablet, the name beside the drawing touches neither the drawing, nor the badge, nor the padlock
       if (!page && innerWidth > 600) {
+        // JEU-169: Safari gives a size container no width from its height: its box must state its own (this check runs in Chrome)
+        if ([...g.querySelectorAll('.tile .ic')].some(x => getComputedStyle(x).flexBasis === 'auto')) out.push({ name: `${subjects} subjects: the drawing's box has no width of its own, Safari would shrink it to nothing` });
         const m = g.querySelector('[data-go="#maths"]'), d = m && m.querySelector('.defi');
         for (const shut of [false, true]) {
           if (shut && m) { if (d) d.remove(); m.classList.add('shut'); m.insertAdjacentHTML('beforeend', lockBadge(0)); }

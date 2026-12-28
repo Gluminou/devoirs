@@ -27,9 +27,9 @@ function boubPlay(cat,host){
  const demo=!!host,sfxAt=demo?()=>true:window.sfxAt,sfx=demo?()=>{}:window.sfx;
  const lv=miniLv('bouboules'),EVERY=BOUB_T[lv][0],SUITE=demo?boubSuite(lv).slice(0,1):boubSuite(lv),TM=Math.max(...SUITE),GOAL=demo?Infinity:boubGoal(lv),COL=[['#F472B6','#D94F97'],['#F97316','#D65A08'],['#FDE047','#E9BE1B'],['#22C55E','#17A04A'],['#38BDF8','#1B98D6'],['#A78BFA','#8464E0'],['#E5484D','#C2313A'],['#86EFAC','#58CC84'],['#F2A900','#CC8A00']];
  const ROOM=msImg('art/decor/maths-0.webp'),STAR=msImg('art/bord/lw/2b50.webp'),HEART=msImg('art/bord/lw/2764.webp');
- let J={},balls=[],hugs=[],stars=[],hand=null,next=null,hx=0,held=false,cool=0,drops=0,pairs=0,chain=0,chainT=0,misses=0,TG=SUITE[0],turn=0,due=false,wow=0,best=0,lives=3,danger=0,mode='play',lastP=0,mouth=0,score=0,sneeze=0,glad=0,auto=0;
+ let J={},balls=[],hugs=[],stars=[],hand=null,next=null,hx=0,held=false,cool=0,drops=0,pairs=0,chain=0,chainT=0,misses=0,TG=SUITE[0],turn=0,due=false,wow=0,best=0,lives=3,danger=0,mode='play',lastP=0,mouth=0,score=0,sneeze=0,glad=0,auto=0,want=0;const BACK={},SKIN={};
  const face=()=>`${TG<=10?`<span class="bbten">${Array.from({length:TG},()=>'<i></i>').join('')}</span>`:''}<b>${TG}</b>`;
- const S=miniStage({cls:'bb',host,onQuit:()=>{hush();miniBouboules(cat)},size,step,draw,down:p=>{if(mode!=='play')return;held=true;aim(p.x)},move:p=>{if(held)aim(p.x)},up:(p,no)=>{if(!held)return;held=false;if(!no){aim(p.x);drop()}},
+ const S=miniStage({cls:'bb',host,onQuit:()=>{hush();miniBouboules(cat)},size,step,draw,down:p=>{if(mode!=='play')return;held=true;want=0;aim(p.x)},move:p=>{if(held)aim(p.x)},up:(p,no)=>{if(!held)return;held=false;if(!no){aim(p.x);if(!drop()&&mode==='play'&&!due)want=.5}},
   hud:`<button class="msquit" type="button" aria-label="${esc(tt('Quitter le jeu'))}">✕</button><div class="bbcard">${face()}</div><div class="bbnext"><canvas width="140" height="140"></canvas></div><div class="bbline"><span class="bbbar"><i></i>${SUITE.slice(1).map((_,i)=>`<u style="left:${(i+1)*EVERY/GOAL*100}%"></u>`).join('')}</span><span class="bblives"></span></div>`});
  const R=n=>J.w*(.066+.05*Math.sqrt(n/TM)),RJ=()=>J.w*.095;
  function size(){const {W,H}=S,h=S.q('.mshud').getBoundingClientRect().bottom-S.el.getBoundingClientRect().top+(demo?0:6),was=J.w?{...J}:null;J={};
@@ -42,8 +42,9 @@ function boubPlay(cat,host){
  function showNext(){const c=S.q('.bbnext canvas');if(!c||!next)return;const x=c.getContext('2d');x.clearRect(0,0,140,140);x.save();x.translate(70,70);ball(x,{...next,r:46,sq:0},0,0);x.restore()}
  function lifeRow(){S.q('.bblives').innerHTML=[0,1,2].map(i=>`<img src="art/bord/lw/2764.webp" alt="" class="${i<lives?'':'off'}">`).join('')}
  function aim(x){const r=hand?hand.r:20;hx=Math.max(J.x+r+4,Math.min(J.r-r-4,x))}
- function drop(){if(!hand||cool>0||due||mode!=='play')return;Object.assign(hand,{x:hx+(Math.random()-.5),y:J.y-hand.r-6,vy:J.w*.5,up:9});balls.push(hand);hand=null;cool=.42;drops++;sfxAt('fx2/plop3',.5,0,1.1+Math.random()*.2)||sfx('pop');
-  S.later(()=>{if(mode==='play'&&!due&&balls.length<8)rain(3);else if(lv>=7&&drops%7===0)rain(2)},900)}
+ // JEU-172: let go a little too early (the next one is not there yet), she falls as soon as she can: no touch is lost
+ function drop(){if(!hand||cool>0||due||mode!=='play')return false;want=0;Object.assign(hand,{x:hx+(Math.random()-.5),y:J.y-hand.r-6,vy:J.w*.5,up:9});balls.push(hand);hand=null;cool=.34;drops++;sfxAt('fx2/plop3',.5,0,1.1+Math.random()*.2)||sfx('pop');
+  S.later(()=>{if(mode==='play'&&!due&&balls.length<8)rain(3);else if(lv>=7&&drops%7===0)rain(2)},900);return true}
  function rain(n){for(let i=0;i<n;i++)S.later(()=>{const b=mk(rnd(1,TG-1));b.x=J.x+J.w*(.2+.6*Math.random());b.y=-b.r;balls.push(b)},i*160)}
  // the one just dropped met no friend first: she falls asleep there
  function nap(b,s){b.up=s;b.nap=1}
@@ -57,7 +58,7 @@ function boubPlay(cat,host){
   if(!demo)stars.push({x,y,t:0});if(chain>=2){S.shout(chain>=4?tt('INCROYABLE !'):chain===3?tt('Super combo !'):tt('Combo !'),1000);sfxAt('neuf/youpi',.5,120,1+chain*.05);if(chain>=3&&(!next||!next.joker)){next=mk(0,true);showNext()}}
   if(pairs>=GOAL&&mode==='play')S.later(party,650);else if(turn+1<SUITE.length&&pairs>=(turn+1)*EVERY)due=true}
  // the number changes: once the chain is over, the card turns over, the narrator says it, and those too big for it hop out
- function change(){due=false;turn=Math.min(SUITE.length-1,Math.floor(pairs/EVERY));TG=SUITE[turn];wow=1.2;cool=1.1;hand=null;chain=0;const c=S.q('.bbcard');c.innerHTML=face();
+ function change(){due=false;want=0;turn=Math.min(SUITE.length-1,Math.floor(pairs/EVERY));TG=SUITE[turn];wow=1.2;cool=1.1;hand=null;chain=0;const c=S.q('.bbcard');c.innerHTML=face();
   c.animate([{transform:'rotateX(90deg) scale(1)'},{transform:'rotateX(0) scale(1.9) translateY(18%)',offset:.3},{transform:'scale(1.75) translateY(18%)',offset:.75},{transform:'scale(1)'}],{duration:1300,easing:'ease-out'});
   S.shout(tt('Maintenant, {n} !',{n:TG}),1300);sfxAt('fx2/ressort',.4,0,1.1);S.later(()=>boubSay(TG),350);
   balls.forEach(b=>{b.up=0;b.nap=0;if(b.n>=TG&&!b.joker){b.out=1;b.vy=-S.H*(.9+Math.random()*.4);b.vx=(b.x-S.W/2)*1.6+(Math.random()-.5)*90;S.burst(b.x,b.y,6,[col(b)[0],'#fff'],.4)}else b.vy-=J.w*(.35+Math.random()*.25)});next=null;next=draw1();showNext()}
@@ -71,8 +72,8 @@ function boubPlay(cat,host){
  function atchoum(){if(demo){S.stop();if(host.isConnected)boubPlay(cat,host);return}lives--;lifeRow();danger=0;sneeze=1;S.shout(tt('ATCHOUM !'),1300);sfxAt('neuf/atchoum',.9,0,.85);S.jolt(1);const top=[...balls].filter(b=>!b.hug).sort((a,b)=>a.y-b.y).slice(0,Math.ceil(balls.length*.55));
   top.forEach(b=>{b.out=1;b.vy=-S.H*(1.1+Math.random()*.5);b.vx=(Math.random()-.5)*S.W*1.3});S.burst(S.W/2,J.y+J.w*.2,30,['#fff','#BAE6FD','#86EFAC']);if(lives<=0){mode='over';end(false)}}
 
- function step(dt){cool-=dt;chainT-=dt;wow=Math.max(0,wow-dt);if(due&&!hugs.length&&chainT<=0&&mode==='play')change();glad=Math.max(0,glad-dt*1.4);mouth=Math.max(0,mouth-dt*2);sneeze=Math.max(0,sneeze-dt*1.2);
-  if(!hand&&cool<=0&&!due&&mode==='play'){hand=next||draw1();next=draw1();cool=0;showNext();aim(hx);hand.t=0}if(hand)hand.t+=dt;
+ function step(dt){cool-=dt;want=Math.max(0,want-dt);chainT-=dt;wow=Math.max(0,wow-dt);if(due&&!hugs.length&&chainT<=0&&mode==='play')change();glad=Math.max(0,glad-dt*1.4);mouth=Math.max(0,mouth-dt*2);sneeze=Math.max(0,sneeze-dt*1.2);
+  if(!hand&&cool<=.2&&!due&&mode==='play'){hand=next||draw1();next=draw1();showNext();aim(hx);hand.t=0}if(hand)hand.t+=dt;if(want>0&&!held&&cool<=0)drop();
   hugs.forEach(h=>{h.t+=dt;const mx=(h.a.x+h.b.x)/2,my=(h.a.y+h.b.y)/2;[h.a,h.b].forEach(b=>{b.vx=b.vy=0;b.x+=(mx-b.x)*dt*4;b.y+=(my-b.y)*dt*4});if(h.t>.32){h.done=1;pop(h)}});hugs=hugs.filter(h=>!h.done);
   stars.forEach(s=>{s.t+=dt*1.7});stars=stars.filter(s=>{if(s.t<1)return true;S.q('.bbbar i').style.width=Math.min(100,pairs/GOAL*100)+'%';sfxAt('fx/coin3',.25,0,1.2);return false});
   const n=5,d=dt/n,g=J.w*4.4;for(let k=0;k<n;k++){balls.forEach(b=>{if(b.hug)return;b.vy+=g*d;b.vx*=1-d*.9;b.x+=b.vx*d;b.y+=b.vy*d});for(let i=0;i<2;i++)solve()}
@@ -90,16 +91,18 @@ function boubPlay(cat,host){
     if(a.y+a.r>J.b){a.y=J.b-a.r;if(a.vy>J.w*.8){a.sq=1;if(!a.in)sfxAt('fx2/coussin',.3,0,1.2)}a.vy*=-.18;a.vx*=.97;a.in=true;if(a.up>2)nap(a,.7)}}}}
 
  const col=b=>COL[(b.n-1+COL.length)%COL.length];
+ function skin(c,b,r,lw){if(b.joker){const P=()=>{c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,k=r*(i%2?.66:1.16);c[i?'lineTo':'moveTo'](Math.cos(a)*k,Math.sin(a)*k)}c.closePath()};msShape(c,P,r,MS_PARTY[Math.floor(S.T*5)%5],'rgba(43,30,63,.16)',lw)}
+  else{const [f,s]=col(b);msShape(c,()=>{c.beginPath();c.arc(0,0,r*.95,0,7)},r,f,s,lw);c.font=`700 ${r*(b.n>9?.92:1.12)}px Fredoka,Nunito,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.strokeStyle=MS_INK;c.lineWidth=r*.2;c.strokeText(b.n,0,r*.3);c.fillStyle='#fff';c.fillText(b.n,0,r*.3)}}
  function ball(c,b,lx,ly){const r=b.r,lw=Math.max(2,r*.075),q=b.sq?Math.sin(b.sq*9)*b.sq*.16:0,joy=b.hug||b.joy,fear=!joy&&danger>.4&&b.y-b.r<J.line+J.w*.15;c.save();c.scale(1+q+(b.hug?.06*Math.sin(S.T*40):0),1-q);
-  if(b.joker){const P=()=>{c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,k=r*(i%2?.66:1.16);c[i?'lineTo':'moveTo'](Math.cos(a)*k,Math.sin(a)*k)}c.closePath()};c.rotate(Math.sin(S.T*3)*.12);msShape(c,P,r,MS_PARTY[Math.floor(S.T*5)%5],'rgba(43,30,63,.16)',lw)}
-  else{const [f,s]=col(b);msShape(c,()=>{c.beginPath();c.arc(0,0,r*.95,0,7)},r,f,s,lw)}
+  // her body and her number are drawn once, then copied: with fifteen of them an iPad was late behind the finger
+  const z=r*1.4,id=(b.joker?'j'+Math.floor(S.T*5)%5:b.n)+' '+Math.round(r*S.R),K=SKIN[id]||(SKIN[id]={});if(b.joker)c.rotate(Math.sin(S.T*3)*.12);
+  c.drawImage(msKeep(K,'x',z*2,z*2,S.R,x=>{x.translate(z,z);skin(x,b,r,lw)}),-z,-z,z*2,z*2);
   const e=r*(b.joker?.2:.19),ey=b.joker?-r*.12:-r*.44,shut=b.in&&!b.up&&!b.out&&!wow||b.blink<0&&b.blink>-.13?'sleep':'';msEye(c,-r*.3,ey,e,lx,ly,joy?'joy':fear?'fear':shut,lw*.75);msEye(c,r*.3,ey,e,lx,ly,joy?'joy':fear?'fear':shut,lw*.75);
   if(b.joker){c.strokeStyle=MS_INK;c.lineWidth=lw;c.beginPath();c.arc(0,r*.2,r*.22,.15,Math.PI-.15);c.stroke()}
-  else{c.font=`700 ${r*(b.n>9?.92:1.12)}px Fredoka,Nunito,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.strokeStyle=MS_INK;c.lineWidth=r*.2;c.strokeText(b.n,0,r*.3);c.fillStyle='#fff';c.fillText(b.n,0,r*.3)}
   c.restore()}
  function jarPath(c,o){const x=J.x-o,r=J.r+o,b=J.b+o,k=J.c+o,y=J.y;c.beginPath();c.moveTo(x,y);c.lineTo(x,b-k);c.arcTo(x,b,x+k,b,k);c.lineTo(r-k,b);c.arcTo(r,b,r,b-k,k);c.lineTo(r,y)}
  function draw(c){const {W,H,T}=S,t=J.w*.05,lw=Math.max(3,J.w*.009),cxm=W/2,lx=Math.max(-1,Math.min(1,(hx-cxm)/(J.w*.4))),wob=sneeze?Math.sin(T*50)*sneeze*8:danger>1?Math.sin(T*45)*danger*1.6:0;
-  if(demo)c.clearRect(-20,-20,W+40,H+40);else{c.fillStyle='#2a1a5e';c.fillRect(-20,-20,W+40,H+40);msCover(c,ROOM,W,H);c.fillStyle='rgba(30,16,70,.28)';c.fillRect(-20,-20,W+40,H+40)}c.save();c.translate(wob,0);
+  if(demo)c.clearRect(-20,-20,W+40,H+40);else{c.drawImage(msKeep(BACK,W+' '+H+' '+ROOM.naturalWidth,W+40,H+40,S.R,x=>{x.translate(20,20);x.fillStyle='#2a1a5e';x.fillRect(-20,-20,W+40,H+40);msCover(x,ROOM,W,H);x.fillStyle='rgba(30,16,70,.28)';x.fillRect(-20,-20,W+40,H+40)}),-20,-20,W+40,H+40)}c.save();c.translate(wob,0);
   // the monster whose belly is the jar: feet, horns, purple skin, glass, face under the glass
   const F=J.w*.2;[[-1],[1]].forEach(([s])=>{c.save();c.translate(cxm+s*J.w*.3,J.b+F*.86);c.beginPath();c.ellipse(0,0,J.w*.1,F*.2,0,0,7);c.fillStyle='#5B21B6';c.fill();c.strokeStyle=MS_INK;c.lineWidth=lw;c.stroke();c.restore()});
   const body=()=>{const x=J.x-t,r=J.r+t,b=J.b+F*.84,k=J.c+t;c.beginPath();c.moveTo(x,J.y);c.lineTo(x,b-k);c.arcTo(x,b,x+k,b,k);c.lineTo(r-k,b);c.arcTo(r,b,r,b-k,k);c.lineTo(r,J.y);c.closePath()};
@@ -116,7 +119,7 @@ function boubPlay(cat,host){
   c.fillStyle='#5b1033';c.strokeStyle=MS_INK;c.lineWidth=lw*.9;c.beginPath();const mo=Math.max(mouth,sneeze);if(danger>.8&&!mo)c.ellipse(cxm,fy+F*.2,F*.09,F*.1,0,0,7);else{c.arc(cxm,fy+F*.08,F*(.17+.1*mo),0,Math.PI);c.closePath()}c.fill();c.stroke();c.restore();
   if(hand&&mode==='play'){const k=Math.min(1,hand.t*5);c.save();c.translate(hx,J.y-hand.r-6+Math.sin(T*3)*3);c.scale(k,k);ball(c,hand,0,.8);c.restore();if(demo||!drops&&!held)finger(c)}
   balls.filter(b=>b.out).forEach(b=>{c.save();c.translate(b.x,b.y);ball(c,b,0,-1);c.restore()});
-  const g=S.q('.bbbar').getBoundingClientRect();stars.forEach(s=>{const k=s.t*s.t,x=s.x+(g.x+g.width*Math.min(1,pairs/GOAL)-s.x)*k,y=s.y+(g.y+g.height/2-s.y)*k-Math.sin(s.t*3.1)*60,z=J.w*.12*(1.2-.5*s.t);if(STAR.naturalWidth)c.drawImage(STAR,x-z/2,y-z/2,z,z)})}
+  if(!stars.length)return;const g=S.q('.bbbar').getBoundingClientRect();stars.forEach(s=>{const k=s.t*s.t,x=s.x+(g.x+g.width*Math.min(1,pairs/GOAL)-s.x)*k,y=s.y+(g.y+g.height/2-s.y)*k-Math.sin(s.t*3.1)*60,z=J.w*.12*(1.2-.5*s.t);if(STAR.naturalWidth)c.drawImage(STAR,x-z/2,y-z/2,z,z)})}
  // before her first throw, a finger slides to the friend
  function finger(c){const f=demo?null:balls.find(b=>b.n+(hand.n||0)===TG),k=(S.T%2.2)/2.2,e=Math.min(1,k/.6),to=f?f.x:S.W/2+J.w*.2,x=demo?hx:hx+(to-hx)*(1-Math.pow(1-e,2)),h=J.w*.1,y=J.y+J.w*(demo?.05:.03);c.save();c.globalAlpha=!demo&&k>.82?(1-k)*5.5:1;c.translate(x,y);c.rotate(-.3);c.lineWidth=5;c.strokeStyle=MS_INK;c.fillStyle='#ffe0c2';const P=[[-h*.12,0,h*.24,h*.6,h*.12],[-h*.3,h*.42,h*.68,h*.5,h*.2]];P.forEach(a=>{msBox(c,...a);c.stroke()});P.forEach(a=>{msBox(c,...a);c.fill()});c.restore()}
  S.start();lifeRow();
@@ -124,4 +127,4 @@ function boubPlay(cat,host){
  const n0=lv>=6?12:10;for(let i=0;i<n0;i++){let k;do{k=rnd(1,TG-1)}while(balls.some(b=>b.n+k===TG)||k*2===TG||balls.filter(b=>b.n===k).length>=Math.ceil(n0/Math.floor((TG-1)/2)));const b=mk(k);b.x=J.x+J.w*(.17+.66*((i%4)/3)+(i>>2&1?.07:0));b.y=J.b-J.w*(.14+.24*(i>>2));b.in=true;balls.push(b)}
  hand=mk(TG-balls[n0-1].n);next=draw1();showNext();hx=S.W/2;
  window[demo?'_miniDemo':'_mini']={S, // for the checks
-  state:()=>({mode,due,turn,SUITE,pairs,GOAL,TG,lives,danger,balls:balls.map(b=>({n:b.n,x:b.x,y:b.y,r:b.r,in:b.in,joker:!!b.joker})),hand:hand&&{n:hand.n,r:hand.r,joker:!!hand.joker},J}),tap:x=>{aim(x);drop()},friends}}
+  state:()=>({mode,due,turn,SUITE,pairs,GOAL,TG,lives,danger,balls:balls.map(b=>({n:b.n,x:b.x,y:b.y,r:b.r,in:b.in,joker:!!b.joker})),hand:hand&&{n:hand.n,r:hand.r,joker:!!hand.joker},J}),tap:x=>{aim(x);drop()},hx:()=>hx,friends}}
