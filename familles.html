@@ -9295,66 +9295,64 @@ const GLOU_RULE={rain:/*i18n*/'Il avale tout, sauf ce qui est vivant ! Glisse to
  fly:/*i18n*/'Il vole et il avale tout, sauf ce qui est vivant ! Garde le doigt posé pour monter.',bounce:/*i18n*/'Lance-le comme une balle ! Il avale tout, sauf ce qui est vivant.',
  snake:/*i18n*/'Il marche tout seul et il s’allonge ! Guide-le loin des êtres vivants et de sa queue.'};
 const GLOU_LIVES=[5,5,5,5,4,4,3,4,3,4,4],GLOU_GOAL=[15,17,18,19,22,22,25,28,34,40,32],GLOU_COMBO=6;
-// Caramel, chosen by Glums' daughter among six (28/12: « Caramel avec des dents pointues »; the
-// other five are in the project files, mini-jeux-essai/glouton-dessin/art.js). His feet are traced from the app's own monsters (art direction: plum outline, flat fill, one darker shade
-// bottom right, one light edge top left, white border). Everything is in units of R, his half width.
-const GLOU_SKIN={violet:['#8B5CF6','#6D3FDB','#B9A0FB'],sick:['#7BCB5A','#57A53B','#B0E39A'],pink:['#F472B6','#D4508F','#FBB3D8'],green:['#34C46E','#1C9A50','#8FE3B1'],blue:['#38BDF8','#178FCB','#9BE0FD']};
+// TUTTI, chosen by Chloé on 28 December 2026 after two refusals. Glums' rule: a monster every child gets has « pas de
+// connotation masculine ou féminine ». The others are in the project files (mini-jeux-essai/glouton-dessin/art.js). His
+// hands, feet, horns and fur are traced from the app's own monsters (art direction: plum outline, flat fill, one darker
+// shade bottom right, one light edge top left, white border). Everything is in units of R, his half width.
+const GLOU_RED=['#F4545F','#CF3546','#FFA3A8'],GLOU_ORANGE=['#FF9A3D','#E07A1C','#FFC88F'],GLOU_YELLOW=['#FFD447','#E8AE22','#FFEDA0'],GLOU_GREEN=['#5CC76C','#3BA24D','#A8E6AF'],GLOU_BLUE=['#45AEE6','#2388C2','#9AD8F7'];
+// his fur from top to bottom (colour, where it starts), then the skins of the moments when he is all one colour
+const GLOU_FUR=[[GLOU_RED,-1.2],[GLOU_ORANGE,-.52],[GLOU_YELLOW,-.18],[GLOU_GREEN,.18],[GLOU_BLUE,.5]],GLOU_SICK=['#7BCB5A','#57A53B','#B0E39A'],GLOU_TURBO=[['#FB923C','#DB6A14','#FDC596'],['#8B5CF6','#6D3FDB','#B9A0FB'],['#34C46E','#1C9A50','#8FE3B1'],['#38BDF8','#178FCB','#9BE0FD']];
 const GLOU_LW=.042,GLOU_EDGE=.125;let glouPaths=null;
-function glouP(){if(glouPaths)return glouPaths;const z=(d,ox,oy,k=490)=>{let i=0;return new Path2D(d.replace(/-?[\d.]+/g,n=>((+n-(i++%2?oy:ox))/k).toFixed(4)))};
-  return glouPaths={leg:z('M522 1330L540 1448C500 1462 482 1505 502 1552C530 1590 700 1584 742 1562C776 1546 764 1500 772 1330Z',640,1330),
+function glouP(){if(glouPaths)return glouPaths;const z=(d,ox,oy,k=490)=>{let i=0;return new Path2D(d.replace(/-?[\d.]+/g,n=>((+n-(i++%2?oy:ox))/k).toFixed(4)))},
+  q=[[-.5,-.9,-.84,-.64,-.88,-.2],[-.9,-.1,-1.01,-.03,-1.01,.03],[-1.01,.06,-.96,.06,-.93,.045],[-.94,.1,-1.01,.14,-.995,.19],[-.98,.22,-.95,.21,-.93,.2],[-1.02,.58,-.7,.85,0,.85]];
+  const fwd=q.map(p=>'C'+p.join(' ')).join(''),pts=[[0,-.9],...q.map(p=>[p[4],p[5]])],back=q.map((p,i)=>'C'+[-p[2],p[3],-p[0],p[1],-pts[i][0],pts[i][1]].join(' ')).reverse().join('');
+  return glouPaths={body:new Path2D('M0 -.9'+fwd+back+'Z'),
+   horn:z('M520 345C495 250 510 125 580 68C592 58 606 66 606 82C600 160 612 230 690 290L690 380Z',600,330),
+   hornIn:z('M505 340C500 260 520 150 580 72C545 170 540 260 575 345Z',600,330),
+   arm:z('M400 772C330 752 292 730 284 700C280 680 287 655 284 635C282 606 250 604 238 632C234 642 230 650 222 657C210 625 190 584 168 584C145 584 142 605 150 622C135 610 108 612 97 630C90 645 100 665 108 680C90 670 72 685 74 700C78 725 98 735 115 747C130 770 150 785 167 797C200 870 290 955 400 975Z',385,872,560),
+   armIn:z('M130 760C180 800 200 790 205 800C250 870 340 905 365 850L410 850L410 990L150 990Z',385,872,560),
+   fingers:z('M184 650C165 655 140 670 130 705M232 660C212 668 203 690 205 722',385,872,560),
+   leg:z('M522 1330L540 1448C500 1462 482 1505 502 1552C530 1590 700 1584 742 1562C776 1546 764 1500 772 1330Z',640,1330),
    legIn:z('M690 1330C705 1400 700 1400 706 1450C715 1500 700 1560 690 1600L800 1600L800 1330Z',640,1330),
-   toes:z('M553 1564C551 1540 554 1520 566 1504M607 1570C604 1545 610 1524 626 1511',640,1330)}}
-// his other shapes, drawn for him
-const GLOU_SHAPE={};function glouS(k){if(GLOU_SHAPE[k])return GLOU_SHAPE[k];const half=q=>{const P=q.match(/-?[\d.]+/g).map(Number),p=[];for(let i=0;i<P.length;i+=2)p.push([P[i],P[i+1]]);let d=`M${p[0]}`;for(let i=1;i<p.length;i+=3)d+=`C${p[i]} ${p[i+1]} ${p[i+2]}`;const m=p.map(([x,y])=>[-x,y]).reverse();for(let i=1;i<m.length;i+=3)d+=`C${m[i]} ${m[i+1]} ${m[i+2]}`;return d+'Z'},
-  cloud=(n,rx,ry,cy,b)=>{const at=(a,k)=>[(Math.sin(a)*rx*k).toFixed(3),(cy-Math.cos(a)*ry*k).toFixed(3)];let d='M'+at(-Math.PI/n,1);for(let i=0;i<n;i++){const a=i*2*Math.PI/n,h=Math.PI/n;d+=`C${at(a-h*.8,b)} ${at(a+h*.8,b)} ${at(a+h,1)}`}return d+'Z'},
-  D={puff:()=>cloud(7,.2,.2,0,1.5),
-   round:()=>half('0 -.88 .66 -.9 .99 -.45 1 .05 1.02 .6 .7 .85 0 .85'),
-   bear:()=>'M-.27 0A.27 .27 0 1 1 .27 0A.27 .27 0 1 1 -.27 0Z',
-   bearIn:()=>'M-.15 .01A.15 .15 0 1 1 .15 .01A.15 .15 0 1 1 -.15 .01Z',
-   paw:()=>'M.1 -.2C-.1 -.2 -.24 -.3 -.34 -.42C-.46 -.56 -.7 -.42 -.62 -.24C-.52 0 -.2 .2 .1 .2Z',
-   pawIn:()=>'M-.66 -.2C-.4 -.1 -.2 .1 .1 .06L.1 .3L-.7 .3Z',
-   pawLines:()=>'M-.5 -.44C-.46 -.4 -.44 -.36 -.44 -.32M-.6 -.33C-.55 -.31 -.52 -.28 -.51 -.24',
-   stripe:()=>'M-.05 -.02C-.05 .1 -.02 .2 0 .24C.02 .2 .05 .1 .05 -.02Z'};return GLOU_SHAPE[k]=new Path2D(D[k]())}
-// his colours, his body and what he wears: b(G) behind the body, m(G) on his skin
-const GLOU_D={skin:['#FF9F45','#E0761F','#FFCD94'],pale:['#FFC78A','#EE9A4A','#FFE6C7'],patch:['#FFEFD6','#F5D3A6'],
-  b:G=>G.two(.62,-.76,0,()=>{G.pc(glouS('bear'),G.skin);G.fl(glouS('bearIn'),'#FF9DA9')}),m:G=>{const s=G.dark(G.skin[1]);[[0,-.9,0,1.35],[-.2,-.89,-.1,1],[.2,-.89,.1,1],[-1.02,.0,-1.5,1.1],[-1.02,.24,-1.6,.9],[1.02,.0,1.5,1.1],[1.02,.24,1.6,.9]].forEach(([x,y,a,k])=>G.at(x,y,a,k*1.15,()=>G.fl(glouS('stripe'),s),k*1.15))}};
-// a darker shade of a colour
-const glouMix=(f,t,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(f.substr(i,2),16)*(1-k)+t*k).toString(16).padStart(2,'0')).join('');
+   toes:z('M553 1564C551 1540 554 1520 566 1504M607 1570C604 1545 610 1524 626 1511',640,1330),
+   tuft:z('M795 293C765 268 738 242 743 231C752 217 785 222 806 229C799 203 794 180 810 172C835 164 880 190 903 230C900 205 914 199 928 211C945 230 951 255 956 282L930 330L820 330Z',862,265),
+   tuftLine:z('M795 293C765 268 738 242 743 231C752 217 785 222 806 229C799 203 794 180 810 172C835 164 880 190 903 230C900 205 914 199 928 211C945 230 951 255 956 282M903 230L905 256M806 229C812 236 820 242 830 248',862,265)}}
 function glouInk(c,p,lw=GLOU_LW){c.lineWidth=lw;c.strokeStyle=MS_INK;c.lineJoin=c.lineCap='round';c.stroke(p)}
 function glouOut(c,p,dx,dy){c.save();c.translate(dx,dy);const o=new Path2D();o.rect(-3,-3,6,6);o.addPath(p);c.fill(o,'evenodd');c.restore()}
 // one piece: its fill, its shade and its light edge, then the outline
 function glouPiece(c,p,[f,s,l],inn,sh=.09,li=.045){c.fillStyle=f;c.fill(p);c.save();c.clip(p);if(inn){c.fillStyle=s;c.fill(inn)}else{if(l){c.fillStyle=l;glouOut(c,p,li,li*1.1)}c.fillStyle=s;glouOut(c,p,-sh,-sh)}c.restore();glouInk(c,p)}
-function glouSegment(c,skin,b){const P=glouP(),o=new Path2D();o.arc(0,0,1,0,Math.PI*2);const legs=f=>[-1,1].forEach(k=>{c.save();c.translate(k*.42,.8+k*b);c.scale(k*.85,.85);f();c.restore()});
+// one ring of the caterpillar (level 10), each in the next colour of his fur
+function glouSegment(c,i,b){const P=glouP(),skin=GLOU_FUR[(i+1)%GLOU_FUR.length][0],o=new Path2D();o.arc(0,0,1,0,Math.PI*2);const legs=f=>[-1,1].forEach(k=>{c.save();c.translate(k*.42,.8+k*b);c.scale(k*.85,.85);f();c.restore()});
  c.lineJoin='round';c.strokeStyle='#fff';c.lineWidth=GLOU_EDGE*1.2;legs(()=>c.stroke(P.leg));c.stroke(o);legs(()=>{glouPiece(c,P.leg,skin,P.legIn);glouInk(c,P.toes)});glouPiece(c,o,skin,null,.13,.07);c.fillStyle=skin[2];c.beginPath();c.ellipse(-.48,-.52,.15,.09,-.7,0,7);c.fill()}
-// the whole monster in units of R, its middle at 0,0. p: T time, mo mouth 0..1, run 0..1, up arms 0..1, hue a skin that
-// replaces its own (Turbo, sick), sick, ko, joy, blink, lx/ly look, sx/sy squash
-function glouDraw(c,D,p){const P=glouP(),LW=GLOU_LW,{T,mo,run,up,sick,ko,joy,blink,lx,ly,sx,sy}=p,skin=p.hue||D.skin;c.save();c.translate(0,-.16);c.lineJoin=c.lineCap='round';
- const G={T,mo,skin,pass:0,dark:f=>glouMix(f,30,.24),
-  at(X,Y,a,k,f,ky=1){c.save();c.translate(X,Y);c.rotate(a);c.scale(k,ky);f();c.restore()},two(X,Y,a,f){[1,-1].forEach(k=>G.at(-k*X*sx,Y*sy,-k*a,k,f))},
-  pc(q,s,inn,sh,li){if(G.pass)glouPiece(c,q,s,inn,sh,li);else{c.strokeStyle='#fff';c.lineWidth=GLOU_EDGE;c.stroke(q)}},fl(q,f){if(G.pass){c.fillStyle=f;c.fill(q)}},ln(q,w){if(G.pass)glouInk(c,typeof q==='string'?new Path2D(q):q,w)}};
- const wag=Math.sin(T*(mo>.4?9:4))*.1,
-  tail=()=>G.at(1.04,.42+wag*.5,wag*2,1,()=>G.pc(glouS('puff'),skin,null,.07,.04)),
-  legs=()=>[1,-1].forEach(k=>G.at(k*-.4,.62-Math.max(0,Math.sin(T*18+k))*run*.14,0,k,()=>{G.pc(P.leg,skin,P.legIn);G.ln(P.toes)})),
-  arms=()=>[1,-1].forEach(k=>G.at(k*-.84*sx,.16,k*(-1.25+up*1.5+Math.sin(T*6+k)*.07-(run>.5?Math.sin(T*18)*k*.18:0)),k,()=>{G.pc(glouS('paw'),skin,glouS('pawIn'));G.ln(glouS('pawLines'),LW*.8)}));
- for(G.pass=0;G.pass<2;G.pass++){tail();legs();D.b(G);arms();c.save();c.scale(sx,sy);const B=glouS('round');G.pc(B,skin);
-  if(G.pass){c.save();c.clip(B);if(!p.hue){const[a,b]=D.patch,o=new Path2D();o.ellipse(0,.5,.6,.5,0,0,Math.PI*2);c.fillStyle=a;c.fill(o);c.save();c.clip(o);c.fillStyle=b;glouOut(c,o,-.06,-.07);c.restore()}D.m(G);c.restore();glouInk(c,B);
+// the bands of fur, each ending in locks over the next one, with the shade and the light of the whole body
+function glouFur(c,body){GLOU_FUR.forEach(([[f],y],i)=>{let d=`M-1.3 ${y}`;for(let j=0;j<10;j++){const x=-1.1+j*.244;d+=`Q${x-.06} ${y+.03} ${x-.02} ${y+.13}Q${x+.1} ${y+.05} ${x+.13} ${y-.01}`}c.fillStyle=f;c.fill(new Path2D(i?d+'L1.4 1.2L-1.3 1.2Z':'M-1.3 -1.2H1.3V1.2H-1.3Z'))});c.fillStyle='rgba(43,30,63,.17)';glouOut(c,body,-.09,-.09);c.fillStyle='rgba(255,255,255,.4)';glouOut(c,body,.045,.05)}
+// the whole monster in units of R, its middle at 0,0. p: T time, mo mouth 0..1, run 0..1, up arms 0..1, hue one skin in
+// place of his colours (Turbo, sick), sick, ko, joy, blink, lx/ly look, sx/sy squash
+function glouDraw(c,p){const P=glouP(),LW=GLOU_LW,{T,mo,run,up,hue,sick,ko,joy,blink,lx,ly,sx,sy}=p,skin=hue||GLOU_YELLOW,wag=Math.sin(T*(mo>.4?9:4))*.1,X1=1.2+wag*.4,Y1=.5+wag;c.save();c.translate(0,-.16);c.lineJoin=c.lineCap='round';
+ // two passes: the white border of every piece, then the pieces
+ for(let pass=0;pass<2;pass++){const at=(X,Y,a,kx,ky,f)=>{c.save();c.translate(X,Y);c.rotate(a);c.scale(kx,ky);f();c.restore()},pc=(q,s,inn,sh,li)=>{if(pass)glouPiece(c,q,s,inn,sh,li);else{c.strokeStyle='#fff';c.lineWidth=GLOU_EDGE;c.stroke(q)}},ln=(q,w)=>{if(pass)glouInk(c,q,w)};
+  const rope=new Path2D(`M.7 .5C.95 .78 1.12 .72 ${X1} ${Y1}`),ball=new Path2D();ball.arc(X1+.01,Y1-.06,.115,0,Math.PI*2);
+  (pass?[[MS_INK,.13+LW],[(hue||GLOU_GREEN)[1],.13-LW]]:[['#fff',.13+LW+GLOU_EDGE]]).forEach(([s,l])=>{c.strokeStyle=s;c.lineWidth=l;c.stroke(rope)});pc(ball,hue||GLOU_RED,null,.05,.03);
+  [1,-1].forEach(k=>at(k*-.4,.62-Math.max(0,Math.sin(T*18+k))*run*.14,0,k,1,()=>{pc(P.leg,hue||GLOU_BLUE,P.legIn);ln(P.toes)}));
+  [1,-1].forEach(k=>at(-k*.52*sx,-.66*sy,-k*.13,k*.85,.85,()=>pc(P.horn,['#FFF1CC','#EBCFA0'],P.hornIn)));
+  [1,-1].forEach(k=>at(k*-.84*sx,.16,k*(-1.5+up*1.65+Math.sin(T*6+k)*.07-(run>.5?Math.sin(T*18)*k*.18:0)),k,1,()=>{pc(P.arm,skin,P.armIn);ln(P.fingers,LW*.8)}));
+  c.save();c.scale(sx,sy);pc(P.body,skin);if(pass){if(!hue){c.save();c.clip(P.body);glouFur(c,P.body);c.restore();glouInk(c,P.body)}
    c.fillStyle=skin[2];c.beginPath();c.ellipse(-.6,-.5,.1,.055,-.8,0,7);c.fill();c.beginPath();c.arc(-.71,-.34,.035,0,7);c.fill()}
-  c.restore()}
- c.scale(sx,sy);
- c.fillStyle=sick?'#F9A8B8':'#FF6FA5';[-1,1].forEach(k=>{c.beginPath();c.ellipse(k*(.66+.05*mo),-.02-.07*mo,.12,.08,0,0,7);c.fill()});
- {c.fillStyle=MS_INK;const o=new Path2D('M-.075 -.13C-.03 -.155 .03 -.155 .075 -.13C.085 -.1 .03 -.045 0 -.045C-.03 -.045 -.085 -.1 -.075 -.13Z');c.fill(o)}
+  at(0,-.9,0,1,1,()=>{if(pass){c.fillStyle=(hue||GLOU_RED)[0];c.fill(P.tuft);glouInk(c,P.tuftLine)}else{c.strokeStyle='#fff';c.lineWidth=GLOU_EDGE;c.stroke(P.tuftLine)}});c.restore()}
+ c.scale(sx,sy);c.fillStyle=sick?'#F9A8B8':'#FF8A5C';[-1,1].forEach(k=>{c.beginPath();c.ellipse(k*(.66+.05*mo),-.02-.07*mo,.12,.08,0,0,7);c.fill()});
  // the huge mouth
  if(sick||ko){const m=new Path2D('M-.36 .24C-.27 .13 -.2 .13 -.12 .22C-.04 .31 .04 .31 .12 .22C.2 .13 .27 .13 .36 .24');if(sick){const l=new Path2D('M-.02 .27C-.03 .5 .02 .56 .1 .56C.18 .56 .22 .5 .2 .2C.12 .2 .06 .29 -.02 .27Z');c.fillStyle='#FB7185';c.fill(l);glouInk(c,l,LW*.8);glouInk(c,new Path2D('M.095 .34L.1 .44'),LW*.6)}glouInk(c,m,LW*1.15)}
  else{const w=.33+.3*mo,t=.12-.09*mo,h=.2+.47*mo,b=t+h,m=new Path2D(`M${-w} ${t+.01}C${-w*.5} ${t+.05-.09*mo} ${w*.5} ${t+.05-.09*mo} ${w} ${t+.01}C${w+.07} ${t} ${w+.07} ${t+.06} ${w+.04} ${t+h*.3}C${w*.92} ${b-h*.08} ${w*.5} ${b} 0 ${b}C${-w*.5} ${b} ${-w*.92} ${b-h*.08} ${-w-.04} ${t+h*.3}C${-w-.07} ${t+.06} ${-w-.07} ${t} ${-w} ${t+.01}Z`);c.fillStyle=MS_INK;c.fill(m);c.save();c.clip(m);
   c.fillStyle='#FB7185';c.beginPath();c.ellipse(0,b+.02,w*.68,h*.45,0,0,7);c.fill();if(mo>.35){c.strokeStyle='#E0526B';c.lineWidth=.022;c.beginPath();c.moveTo(0,b-h*.3);c.lineTo(0,b);c.stroke()}
   c.fillStyle='#fff';const z=.085+.045*mo,tooth=(X,Yt,q,d)=>{c.beginPath();c.moveTo(X-q*.62,Yt);c.quadraticCurveTo(X-q*.3,Yt+d*q*.9,X,Yt+d*q*1.45);c.quadraticCurveTo(X+q*.42,Yt+d*q*.8,X+q*.62,Yt);c.closePath();c.fill()};
-  [-1,1].forEach(k=>{[[.8,1.2],[.5,.8],[.17,.72]].forEach(([x,q])=>tooth(k*w*x,t-.02+(1-x)*.02*(1-mo),z*q,1));if(mo>.3)[[.66,.7,.2],[.36,.5,.07]].forEach(([x,q,u])=>tooth(k*w*x,b-h*u+.01,z*q,-1))});c.restore();glouInk(c,m,LW*1.1);if(mo<.25)glouInk(c,new Path2D(`M-.1 ${b+.085}Q0 ${b+.11} .1 ${b+.085}`),LW*.6)}
+  [-1,1].forEach(k=>{[[.8,1.2],[.5,.8],[.17,.72]].forEach(([x,q])=>tooth(k*w*x,t-.02+(1-x)*.02*(1-mo),z*q,1));if(mo>.3)[[.66,.7,.2],[.36,.5,.07]].forEach(([x,q,u])=>tooth(k*w*x,b-h*u+.01,z*q,-1))});
+  c.restore();glouInk(c,m,LW*1.1);if(mo<.25)glouInk(c,new Path2D(`M-.1 ${b+.085}Q0 ${b+.11} .1 ${b+.085}`),LW*.6)}
  // eyes
  [-1,1].forEach(k=>{const X=k*.31,Y0=-.34;
   if(joy||blink)glouInk(c,new Path2D(joy?`M${X-.15} ${Y0+.07}Q${X} ${Y0-.17} ${X+.15} ${Y0+.07}`:`M${X-.15} ${Y0+.03}Q${X} ${Y0+.12} ${X+.15} ${Y0+.03}`),LW*1.2);
-  else{const e=new Path2D();e.ellipse(X,Y0,.185,.21,0,0,Math.PI*2);c.fillStyle='#fff';c.fill(e);c.save();c.clip(e);const q=sick?.55:1,px=X+lx*.06-(p.see?0:k*.02),py=Y0+ly*.065+.01;c.fillStyle=MS_INK;c.beginPath();c.ellipse(px,py,.115*q,.137*q,0,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(px+.04*q,py-.06*q,.036*q,0,7);c.fill();
-   if(ko){c.fillStyle=skin[1];c.beginPath();c.moveTo(X-.4,Y0-.4);c.lineTo(X+.4,Y0-.4);c.lineTo(X+.4,Y0-.04+k*.05);c.lineTo(X-.4,Y0-.04-k*.05);c.fill();c.strokeStyle=MS_INK;c.lineWidth=LW;c.beginPath();c.moveTo(X-.4,Y0-.04-k*.06);c.lineTo(X+.4,Y0-.04+k*.06);c.stroke()}c.restore();glouInk(c,e)}
-  const r=joy||mo>.5?-.05:0,sad=sick||ko;glouInk(c,new Path2D(sad?`M${X-k*.1} ${Y0-.33}Q${X} ${Y0-.31} ${X+k*.11} ${Y0-.24}`:`M${X-k*.09} ${Y0-.29+r}Q${X+k*.02} ${Y0-.35+r} ${X+k*.1} ${Y0-.26+r}`),LW*1.15)});c.restore()}
+  else{const e=new Path2D(),q=sick?.55:1,px=X+lx*.06-(p.see?0:k*.02),py=Y0+ly*.065+.01;e.ellipse(X,Y0,.185,.21,0,0,Math.PI*2);c.fillStyle='#fff';c.fill(e);c.save();c.clip(e);c.fillStyle=MS_INK;c.beginPath();c.ellipse(px,py,.115*q,.137*q,0,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(px+.04*q,py-.06*q,.036*q,0,7);c.fill();
+   if(ko){c.fillStyle='#D9782A';c.beginPath();c.moveTo(X-.4,Y0-.4);c.lineTo(X+.4,Y0-.4);c.lineTo(X+.4,Y0-.04+k*.05);c.lineTo(X-.4,Y0-.04-k*.05);c.fill();c.strokeStyle=MS_INK;c.lineWidth=LW;c.beginPath();c.moveTo(X-.4,Y0-.04-k*.06);c.lineTo(X+.4,Y0-.04+k*.06);c.stroke()}c.restore();glouInk(c,e)}
+  const r=joy||mo>.5?-.05:0;glouInk(c,new Path2D(sick||ko?`M${X-k*.1} ${Y0-.33}Q${X} ${Y0-.31} ${X+k*.11} ${Y0-.24}`:`M${X-k*.09} ${Y0-.29+r}Q${X+k*.02} ${Y0-.35+r} ${X+k*.1} ${Y0-.26+r}`),LW*1.15)});c.restore()}
 function glouGoal(l){return GLOU_GOAL[l]}
 function glouRule(l){return tc(GLOU_RULE[GLOU_LV[l].k])}
 function glouRules(){return Object.values(GLOU_RULE).map(tc)}
@@ -9465,13 +9463,13 @@ function glouPlay(cat){
   if(o.hop&&o.st==='roll'){const h=Math.abs(Math.sin(o.t*6));y-=h*U*.12;sy=.95+h*.08}if(o.st==='swim')a=Math.sin(o.t*5+o.ph)*.09;if(o.st==='float'){const k=Math.min(1,o.t*4);z*=k*(1+.25*Math.sin(k*3.1));if(o.live)a=Math.sin(o.t*5+o.ph)*.1;else y+=Math.sin(o.t*2.2+o.ph)*U*.04}if(o.st==='pop'){up=Math.min(1,o.t*5,(o.life-o.t)*5);a=o.live?Math.sin(o.t*6)*.08:0}
   y=Y(y);if(flip()&&['home','plant'].includes(o.st))a+=Math.PI;c.save();if(o.st==='pop'){c.beginPath();c.rect(o.x-z,o.h.y-z*1.6,z*2,z*1.6);c.clip();y+=(1-up)*z*1.05}c.translate(o.x,y);c.rotate(a);c.scale(sx,sy);c.drawImage(im,-z/2,-z/2,z,z);c.restore();c.globalAlpha=1;
   if((o.st==='spit'||o.st==='home'&&o.t<1||o.st==='plant')&&HEART.naturalWidth){const h=U*.34*(1+.22*Math.sin(o.t*13));c.drawImage(HEART,o.x+z*.3-h/2,y-z*.42-h/2,h,h)}}
- function monster(c){const R=Rm(),D=GLOU_D,sw=burp&&!burpDone?1+.24*Math.min(1,burp/.95):burpDone&&burp?1-.1*Math.sin(Math.min(1,(burp-.95)*3)*3.1):1,ch=chew?Math.sin(chew*16)*chew*.09:0,cy=cyOf(),T=S.T,ko=mode==='lost',run=ko?0:K==='snake'||K==='bounce'&&rolling?1:K==='fly'?.4:K==='run'&&mode!=='over'?(jump?.3:1):K==='swim'?.5:Math.min(1,Math.abs(vx)/S.W*1.2),sick=yuck>.15;
-  const hue=sick?GLOU_SKIN.sick:turbo?GLOU_SKIN[['pink','violet','green','blue'][Math.floor(T*9)%4]]:null,mo=burpDone&&burp?1:open;c.save();c.translate(x,Y(by));if(flip())c.rotate(Math.PI);c.scale(sw,sw);c.translate(0,cy-by);c.rotate(ko?lean+Math.sin(T*2.2)*.07:K==='fly'?Math.max(-.3,Math.min(.3,vy/S.H*.6)):lean);if(ko){const k=Math.min(1,lost*2.5);c.translate(0,R*.1*k);c.scale(1+.08*k,1-.13*k)}
+ function monster(c){const R=Rm(),sw=burp&&!burpDone?1+.24*Math.min(1,burp/.95):burpDone&&burp?1-.1*Math.sin(Math.min(1,(burp-.95)*3)*3.1):1,ch=chew?Math.sin(chew*16)*chew*.09:0,cy=cyOf(),T=S.T,ko=mode==='lost',run=ko?0:K==='snake'||K==='bounce'&&rolling?1:K==='fly'?.4:K==='run'&&mode!=='over'?(jump?.3:1):K==='swim'?.5:Math.min(1,Math.abs(vx)/S.W*1.2),sick=yuck>.15;
+  const hue=sick?GLOU_SICK:turbo?GLOU_TURBO[Math.floor(T*9)%4]:null,mo=burpDone&&burp?1:open;c.save();c.translate(x,Y(by));if(flip())c.rotate(Math.PI);c.scale(sw,sw);c.translate(0,cy-by);c.rotate(ko?lean+Math.sin(T*2.2)*.07:K==='fly'?Math.max(-.3,Math.min(.3,vy/S.H*.6)):lean);if(ko){const k=Math.min(1,lost*2.5);c.translate(0,R*.1*k);c.scale(1+.08*k,1-.13*k)}
   // the combo: six beads over his head, one lights up at every object
   if(mode==='play'){for(let i=0;i<GLOU_COMBO;i++){const a=-Math.PI/2+(i-(GLOU_COMBO-1)/2)*.27,on=turbo?turbo/4*GLOU_COMBO>i:i<combo,q=R*1.72;c.beginPath();c.arc(Math.cos(a)*q,Math.sin(a)*q,Math.max(6,U*.075)*(on?1.15:.85),0,7);c.fillStyle=on?'#FDE047':'rgba(255,255,255,.75)';c.fill();c.lineWidth=3;c.strokeStyle=MS_INK;c.stroke()}}
   // his eyes follow what falls
   const o=K==='rain'?items.filter(i=>i.st==='fall'||i.st==='arc').sort((a,b)=>b.y-a.y)[0]:items.filter(i=>AIR.includes(i.st)&&(K!=='run'&&K!=='fly'||i.x>x)).sort((a,b)=>Math.hypot(a.x-x,a.y-cy)-Math.hypot(b.x-x,b.y-cy))[0],lx=o?Math.max(-1,Math.min(1,(o.x-x)/R/2))*(flip()?-1:1):0,ly=o?K==='rain'||K==='tongue'?-.75:Math.max(-.75,Math.min(.6,(o.y-cy)/R/2)):.1,joy=!ko&&(chew>.3||burpDone&&burp),blink=!joy&&T%3.7<.12;
-  c.save();c.scale(R,R);glouDraw(c,D,{T,mo,run,hue,sick,ko,joy,blink,lx,ly,see:!!o,up:ko?0:Math.max(mo,burp?.9:0,jump||K==='swim'||K==='fly'?.55:0),sx:1+ch+.03*Math.sin(T*3),sy:1-ch-.025*Math.sin(T*3)});c.restore();
+  c.save();c.scale(R,R);glouDraw(c,{T,mo,run,hue,sick,ko,joy,blink,lx,ly,see:!!o,up:ko?0:Math.max(mo,burp?.9:0,jump||K==='swim'||K==='fly'?.55:0),sx:1+ch+.03*Math.sin(T*3),sy:1-ch-.025*Math.sin(T*3)});c.restore();
   if(ko){const im=pic('2b50');for(let i=0;i<4;i++){const a=T*3+i*Math.PI/2,z=R*(.34+.1*Math.sin(a));if(im.naturalWidth)c.drawImage(im,Math.cos(a)*R*.95-z/2,-R*1.25+Math.sin(a)*R*.22-z/2,z,z)}}c.restore()}
  // the ground he runs on: it slides, with its tufts of snow
  function ground(c){const {W,H}=S,[f,s]=P.g,y=gy-U*.05,st=U*1.5;c.fillStyle=f;c.fillRect(-20,y,W+40,H-y+20);c.fillStyle=s;for(let i=-1;i<W/st+2;i++){const X=i*st-road%st;{c.beginPath();c.ellipse(X+st*.3,y+(H-y)*.32,st*.2,U*.07,0,0,7);c.fill();c.beginPath();c.ellipse(X+st*.85,y+(H-y)*.7,st*.13,U*.05,0,0,7);c.fill()}}
@@ -9490,7 +9488,7 @@ function glouPlay(cat){
  // the clouds that slide behind him: he flies
  function clouds(c){const {W,H}=S;c.fillStyle='#fff';[[.1,.22,1],[.55,.42,.7],[.9,.66,1.15],[.35,.8,.85]].forEach(([a,b,k])=>{const w=U*k,X=(((a*W*1.4-road*.45*k)%(W+w*4))+W+w*4)%(W+w*4)-w*2,Y=b*H;c.globalAlpha=.75;c.beginPath();c.ellipse(X,Y,w*.95,w*.3,0,0,7);c.ellipse(X-w*.3,Y-w*.2,w*.4,w*.33,0,0,7);c.ellipse(X+w*.25,Y-w*.26,w*.48,w*.4,0,0,7);c.fill()});c.globalAlpha=1}
  // his tail: round pieces with little feet, two colours in turn
- function tail(c){const T=tailAt(),R=Rm()*.7,D=GLOU_D;for(let i=T.length-1;i>=0;i--){const p=T[i],b=Math.sin(S.T*14+i*1.3)*.1;c.save();c.translate(p.x,p.y);c.scale(R,R);glouSegment(c,i%2?D.skin:D.pale,b);c.restore()}}
+ function tail(c){const T=tailAt(),R=Rm()*.7;for(let i=T.length-1;i>=0;i--){const p=T[i],b=Math.sin(S.T*14+i*1.3)*.1;c.save();c.translate(p.x,p.y);c.scale(R,R);glouSegment(c,i,b);c.restore()}}
  // where the throw goes, first walls included
  function aimDots(c){const a=aimed();if(!a)return;const R=Rm(),b={x,y:cyOf(),vx:a.vx,vy:a.vy};c.fillStyle='#F472B6';c.strokeStyle=MS_INK;c.lineWidth=2.5;for(let i=1;i<=66;i++){roll(b,1/60,R);if(i%5===0){c.beginPath();c.arc(b.x,b.y,Math.max(4,10-i*.09),0,7);c.fill();c.stroke()}}}
  function hand(c,X,y,press){const h=U*.55*(press?.88:1);c.save();c.translate(X,y);c.rotate(-.2);c.lineWidth=5;c.strokeStyle=MS_INK;c.fillStyle='#ffe0c2';const A=[[-h*.12,0,h*.24,h*.6,h*.12],[-h*.3,h*.42,h*.68,h*.5,h*.2]];A.forEach(a=>{msBox(c,...a);c.stroke()});A.forEach(a=>{msBox(c,...a);c.fill()});c.restore()}
