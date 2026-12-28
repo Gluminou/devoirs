@@ -2002,7 +2002,7 @@ html.cataon{overflow:hidden} /* a mini-game over the whole screen */
  .hpage .tiles.acts .tile .ic{flex:0 0 min(40%,136px,max(66px,calc(var(--row) - 20px)))!important;align-self:stretch;width:auto;height:auto;justify-content:center}
  .hpage .tiles.acts .tile .ic>*{width:min(calc(100cqh*var(--ka)),100cqw)!important;height:min(calc(100cqh*var(--ka)),100cqw)!important}
  .hpage .tiles.acts .tile>span:nth-child(2){flex:1;align-self:center;min-width:0}
- .hpage .tiles.acts .tile:has(.defi)>span:nth-child(2){padding-top:20px} /* clear of the badge */
+ .hpage .tiles.acts .tile:is(.shut,:has(.defi))>span:nth-child(2){padding-top:20px} /* clear of the badge and of the padlock, even in a wider fallback font */
 }
 @media (min-width:601px) and (hover:none),(min-width:601px) and (max-width:1279px){
  :root{--ka:.88}
@@ -2253,7 +2253,7 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
 .tile.shut{position:relative}.tile.shut>.ic{opacity:.5;filter:saturate(.6)}
 .tile.shut .lk{left:auto;right:9%;top:12%;width:auto;height:min(58%,84px);aspect-ratio:40/46;margin:0}
 /* JEU-164: from 601 px up the name stands beside the drawing: the padlock of a closed subject keeps to the corner, off the name */
-@media (min-width:601px){.hpage .tiles.acts .tile.shut .lk{right:12px;top:8px;height:min(46%,60px)}}
+@media (min-width:601px){.hpage .tiles.acts .tile.shut .lk{right:12px;top:8px;height:min(40%,48px)}}
 @media (min-width:601px) and (hover:none),(min-width:601px) and (max-width:1279px){.hpage .tiles.acts .tile.shut .lk{height:36px}
  .hpage .tiles.acts:has(>.tile:nth-child(7)) .tile.shut .lk{height:30px;top:4px}@media (max-height:720px){.hpage .tiles.acts .tile.shut .lk{height:30px;top:4px}}}
 .orthlock{display:flex;flex-direction:column;align-items:center;gap:clamp(14px,3vh,30px);margin-top:clamp(8px,3vh,40px);text-align:center}
