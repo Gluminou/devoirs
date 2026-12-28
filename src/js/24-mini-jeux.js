@@ -39,7 +39,7 @@ function miniHave(cat){return !!MINI[cat]&&hasGear(cat)&&gearState(cat).minis.le
 function miniScreen(which){const cats=Object.keys(MINI).filter(c=>isShown(c)||c==='dictee'&&(miniHave(c)||window._miniTry)); // CON-73: Mots mêlés stays to those who had won it
  if(which){const c=cats.find(k=>MINI[k].id===which);if(c&&(miniHave(c)||window._miniTry)){header(MINI[c].name(),'#minijeux');return MINI[c].play(c)}}
  header(tt('Mes mini-jeux'),'#');
- view().innerHTML=`<div class="minilist">${cats.map(c=>{const m=MINI[c],ok=miniHave(c)||window._miniTry;
+ setTimeout(miniVoxKeep,1500);view().innerHTML=`<div class="minilist">${cats.map(c=>{const m=MINI[c],ok=miniHave(c)||window._miniTry;
   return `<button class="minicard${ok?'':' locked'}" style="--mc:var(--t-${c})" ${ok?`data-go="#minijeux/${m.id}"`:'disabled'}><span class="miniic">${ok?miniArt(c):'<img class="mlock" src="art/ui/lock-closed.webp" alt="" draggable="false">'}</span><b>${esc(m.name())}</b><small><span class="mcat">${ico(c)}${esc(CATS[c].name)}</span><span class="mline">${ok?`<span class="mrec mlvl">${tt('Niveau {n} sur {t}',{n:miniTop(m.id),t:10})}</span>`:''}${ok&&miniBest(m.id)?`<span class="mrec">${MINI_STAR}${tt('Record : {n}',{n:miniBest(m.id)})}</span>`:ok?'':`<span class="mrec">${tt('Gagne des combats pour le débloquer')}</span>`}</span></small></button>`}).join('')}</div>`;
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 // the end of a game: the score, the record, again or back
@@ -60,7 +60,8 @@ function miniEnd(id,score,again,line,won){const best=miniBest(id),rec=score>best
  // the goal of the level is reached, « Bien essayé ! » otherwise
  view().innerHTML=`<div class="party end win"><div class="bigstar"><img class="bigguide" src="${GUIDE.img(rec||won?'cheer':'wave')}" alt=""></div><h2 class="endtitle">${rec?tt('Nouveau record !'):won?tt('Bravo !'):tt('Bien essayé !')}</h2>
   <div class="score">${esc(line)}</div>${lvMsg}${!rec&&best?`<p class="next">${tt('Ton record : {n}',{n:best})}</p>`:''}
-  <div class="row">${main}<button class="btn big" id="mback">${tt('Mes mini-jeux')}</button></div></div>`;
+  <div class="row">${main}<button class="btn big" id="mback">${tt('Mes mini-jeux')}</button></div>${miniLevels(id)}</div>`;
+ miniLevelsWire(id,()=>MINI[cat].play(cat));
  if(rec)setTimeout(endParty,300);setTimeout(()=>{if($('mgo')&&view().querySelector('.bigguide'))gSpeak(rec?G_SAY.record:won?G_SAY.bravo:G_SAY.tried)},700);$('mgo').onclick=()=>{miniPick[id]=lv;again()};$('mback').onclick=()=>go('#minijeux');
  if($('mnext'))$('mnext').onclick=()=>{miniPick[id]=lv+1;again()};if($('mfight'))$('mfight').onclick=()=>go('#'+cat)}
 // a clock bar for the game, and the time up
@@ -71,6 +72,11 @@ function miniClock(sec,done){const bar=$('mclock');let t0=Date.now(),seen=t0,sto
 
 // SON-25: the rules are said by Gribouille, drawn beside them, each sentence recorded whole.
 // every rule of the mini-games (voix.mjs records them, check-sans-voix.mjs checks them)
+// SON-37 (Glums, 28/12, an iPad without network): the sentences of the mini-games are fetched ahead, one by one, when their list
+// opens, once per version of the voices; the service worker keeps them, so Gribouille speaks without network too
+let miniVoxAhead='';
+async function miniVoxKeep(){if(!VOX||!navigator.onLine||!(navigator.serviceWorker&&navigator.serviceWorker.controller)||miniVoxAhead===VOX.id)return;miniVoxAhead=VOX.id;
+ for(const t of miniSayAll()){const x=sayable(t);if(gvoxHas(x,UI_VOICE))try{await(await fetch(voxUrl(x,UI_VOICE,true))).blob()}catch(e){miniVoxAhead='';return}}}
 function miniSayAll(){return[boubRule(),tt('Trouve les paires : un mot et son image !'),tt('Trouve les nombres cachés : glisse ton doigt sur chaque mot !'),...glouRules(),...tchRules(),touRule()]}
 
 /* Mémory des mots: 6 pairs, each a word she can read and its picture, face down; she turns two cards, a pair stays.
@@ -127,9 +133,9 @@ function miniLevelsWire(id,again){view().querySelectorAll('.mlvb[data-lv]').forE
 // JEU-96: the reason takes the place of the rule, in the bubble of the Gribouille already on the screen (one Gribouille
 // per screen, DA), for a few seconds; the rule comes back by itself, or at « Jouer ! »
 let miniWhyT=0;
-function miniSayWhy(text){const r=view().querySelector('.minirule');if(!r)return;if(r.dataset.rule==null)r.dataset.rule=r.textContent;r.textContent=miniGlue(text);r.classList.add('mwhy');
+function miniSayWhy(text){const r=view().querySelector('.minirule,.party.end .next');if(!r)return;if(r.dataset.rule==null)r.dataset.rule=r.textContent;r.textContent=miniGlue(text);r.classList.add('mwhy');
  clearTimeout(miniWhyT);miniWhyT=setTimeout(miniRuleBack,6000)}
-function miniRuleBack(){const r=view().querySelector('.minirule.mwhy');if(r){r.textContent=r.dataset.rule;r.classList.remove('mwhy')}}
+function miniRuleBack(){const r=view().querySelector('.mwhy');if(r){r.textContent=r.dataset.rule;r.classList.remove('mwhy')}}
 // JEU-96 (25/12): a closed level says why when touched: more victories in the subject (the ladder's tranches of
 // MINI_CAPS), or a round to win at the level before (and what that round asks), one level after the other
 function miniWhy(id,l){const cat=miniCat(id),open=miniOpen(id),G=MINI_GOAL[id];

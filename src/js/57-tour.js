@@ -36,14 +36,15 @@ function touPlay(cat,host){
  // the ground: a wall, or the back of a hippo that breathes
  const bh=P.w/TOU_F[P.base].k,B=W0.add({polys:scale(P.base,bh),x:0,y:0,fixed:1});B.k=P.base;B.h=bh;B.y=0;W0.place(B);const bx0=-B.ox-0,by0=-(B.y0-B.y);B.x=bx0;B.y=by0;W0.place(B);if(demo)P.show=B.y1+.12;
  const piled=()=>pl(drops,tt('{n} monstre empilé',{n:drops}),tt('{n} monstres empilés',{n:drops}));
- const S=miniStage({cls:'tou',host,onQuit:()=>{hush();miniTour(cat)},size,step,draw,hud:msHud(3),down(p){on=true;aim(p)},move(p){if(on)aim(p)},up(p,no){if(!on)return;on=false;aim(p);if(!no)drop()}});
+ const S=miniStage({cls:'tou',host,onQuit:()=>{hush();miniTour(cat)},size,step,draw,hud:msHud(3),down(p){on=true;want=0;aim(p)},move(p){if(on)aim(p)},up(p,no){if(!on)return;on=false;aim(p);if(!no&&!drop()&&mode==='play')want=.9}});
  function size(){const h0=hudB();u=Math.min((S.H-h0)/(Math.min(P.goal,4.8)+1.75+P.show),S.W/4.3);by=S.H-P.show*u+cam*u;hud()}
  const hudB=()=>demo?0:S.q('.mshud').getBoundingClientRect().bottom;
  const hud=()=>{S.q('.glbar i').style.width=Math.min(100,Math.max(0,-top)/P.goal*100)+'%';S.el.querySelectorAll('.bblives img').forEach((h,i)=>h.classList.toggle('off',i>=lives))};
  const X=x=>S.W/2+x*u,Y=y=>by+y*u,lim=()=>Math.min(P.w*.62,S.W/2/u-.35);
  function aim(p){fx=Math.max(-lim(),Math.min(lim(),(p.x-S.W/2)/u))}
  function next(){const k=NAMES[n%NAMES.length],big=!demo&&n>2&&n%6===4,h=big?1.75:n%6===2?.8:1+Math.random()*.25;n++;if(demo){auto=0;fx=(n%2?-1:1)*lim()*.8}held={k,h,t:0,x:demo?fx:fx*.3,from:fx,big,a:P.tilt?(Math.random()-.5)*2*P.tilt:0};if(big){S.shout(tt('Un géant !'),1000);sfxAt('neuf/rugit',.35)}else sfxAt('fx2/plop3',.35,0,1+Math.random()*.4)}
- function drop(){if(!held||mode!=='play'||held.t<.12)return;const b=W0.add({polys:scale(held.k,held.h),x:0,y:0});b.k=held.k;b.h=held.h;b.a=held.a;const ca=Math.cos(b.a),sa=Math.sin(b.a);b.x=fx-(b.ox*ca-b.oy*sa);b.y=hy-(b.ox*sa+b.oy*ca);b.vy=1.5;b.born=S.T;b.sq=0;W0.place(b);held=null;wait=.75;drops++;sfxAt('neuf/couic',.3,0,.9+Math.random()*.5)||sfxAt('fx2/couic',.3,0,.9+Math.random()*.5)}
+ // JEU-172: let go before the next one is there, she falls as soon as she can: no touch is lost
+ let want=0;function drop(){if(!held||mode!=='play'||held.t<.12)return false;want=0;const b=W0.add({polys:scale(held.k,held.h),x:0,y:0});b.k=held.k;b.h=held.h;b.a=held.a;const ca=Math.cos(b.a),sa=Math.sin(b.a);b.x=fx-(b.ox*ca-b.oy*sa);b.y=hy-(b.ox*sa+b.oy*ca);b.vy=1.5;b.born=S.T;b.sq=0;W0.place(b);held=null;wait=.75;drops++;sfxAt('neuf/couic',.3,0,.9+Math.random()*.5)||sfxAt('fx2/couic',.3,0,.9+Math.random()*.5);return true}
  function lost(b){W0.del(b);const x=Math.max(30,Math.min(S.W-30,X(b.x)));S.burst(x,S.H-10,16,['#fff','#FDE68A','#D6B98C'],.6);sfxAt('fx/boink',.5,0,.9+Math.random()*.3);if(mode!=='play'||safe>0)return;safe=.5;lives--;hud();S.jolt(.6);S.pill(tt('Oups !'),x,S.H-u*.9,'#C81E1E',1.2);if(lives<=0)fail()}
  const again=()=>{S.stop();if(host.isConnected)touPlay(cat,host)};
  function fail(){if(demo)return again();mode='end';held=null;S.shout(tt('Patatras !'),1900);sfxAt('fx2/bois-chute',.6);W0.limp();W0.B.forEach(b=>{if(b.im){b.vx+=(Math.random()-.5)*7;b.vy-=1+Math.random()*4;b.w+=(Math.random()-.5)*7}});S.jolt(1);S.later(()=>{S.stop();miniEnd('tour',score,()=>touPlay(cat),piled(),false)},2300)}
@@ -55,7 +56,7 @@ function touPlay(cat,host){
   // tall towers: the view climbs with the pile
   if(mode!=='end')cam+=(Math.max(0,Math.min(P.goal-4.8,-t-2.2))-cam)*Math.min(1,dt*2.2);by=S.H-P.show*u+cam*u;
   if(held){held.t+=dt;held.x+=(fx-held.x)*Math.min(1,dt*22)}
-  if(mode!=='play')return;if(!held){wait-=dt;if(wait<=0)next()}else if(demo){auto+=dt;const g=W0.B.filter(b=>b.im&&b.on).sort((a,b)=>a.y0-b.y0)[0],to=g?(g.x0+g.x1)/2:0,k=Math.min(1,auto/1.1);fx=held.from+(to-held.from)*k*k*(3-2*k);if(auto>1.35&&top>-P.goal)drop()}
+  if(mode!=='play')return;want=Math.max(0,want-dt);if(want>0&&!on)drop();if(!held){wait-=dt;if(wait<=0)next()}else if(demo){auto+=dt;const g=W0.B.filter(b=>b.im&&b.on).sort((a,b)=>a.y0-b.y0)[0],to=g?(g.x0+g.x1)/2:0,k=Math.min(1,auto/1.1);fx=held.from+(to-held.from)*k*k*(3-2*k);if(auto>1.35&&top>-P.goal)drop()}
   if(t<=-P.goal){over+=dt;const k=Math.floor(over/.5);if(k!==said){said=k;msNote(k+2,.6)}if(over>1.6)win()}else{over=Math.max(0,over-dt*2);said=0}}
  // what the ground and the air do. The ground is moved by its speed, so that it carries what stands on it
  function ground(dt){const T=S.T;let a=0,x=bx0,y=by0;if(mode==='end'){B.vx=B.vy=B.w=0;return}
