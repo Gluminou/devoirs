@@ -1986,6 +1986,9 @@ html.cataon{overflow:hidden} /* a mini-game over the whole screen */
 /* JEU-164 (Glums 28/12, « j'aime bien la taille et l'agencement sur navigateur » → the tablet too): one single layout from
    601 px up, computer and tablet. Where the tiles are narrower (tablet, small window) the drawings take a little less, so
    that the longest name still fits beside them: second block below. It replaces JEU-156 (name under the drawing). */
+/* JEU-169 (Glums 28/12, photos of his large iPad, « ça ne va pas du tout »): the drawing's box needs a WIDTH OF ITS OWN
+   (flex-basis). It took it from its height (aspect-ratio), which Chrome does and Safari does not for a size container: no
+   width at all, so a tiny drawing above the name. */
 @media (min-width:601px){
  .hpage .tiles.coll .tile{padding:6px 10px 5px!important}
  @container (min-aspect-ratio:3/2){
@@ -2001,14 +2004,14 @@ html.cataon{overflow:hidden} /* a mini-game over the whole screen */
   .hpage .tiles.coll .tstk .stk.face svg{transform:scale(1.4);transform-origin:50% 62%}.hpage .tiles.coll .tstk .stk:only-child:not(.soon) .fxq{transform:scale(1.2)}
  }
  .hpage .tiles.acts .tile{flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;padding:7px 14px!important}
- .hpage .tiles.acts .tile .ic{flex:none!important;align-self:stretch;width:auto;height:auto;aspect-ratio:1;max-width:min(40%,136px);justify-content:center}
+ .hpage .tiles.acts .tile .ic{flex:0 0 min(40%,136px,max(66px,calc(var(--row) - 20px)))!important;align-self:stretch;width:auto;height:auto;justify-content:center}
  .hpage .tiles.acts .tile .ic>*{width:min(calc(100cqh*var(--ka)),100cqw)!important;height:min(calc(100cqh*var(--ka)),100cqw)!important}
  .hpage .tiles.acts .tile>span:nth-child(2){flex:1;align-self:center;min-width:0}
  .hpage .tiles.acts .tile:has(.defi)>span:nth-child(2){padding-top:20px} /* clear of the badge */
 }
 @media (min-width:601px) and (hover:none),(min-width:601px) and (max-width:1279px){
  :root{--ka:.88}
- .hpage .tiles.acts .tile{gap:12px}.hpage .tiles.acts .tile .ic{max-width:28%}
+ .hpage .tiles.acts .tile{gap:12px}.hpage .tiles.acts .tile .ic{flex-basis:clamp(60px,min(calc(100% - 205px),calc(var(--row) - 20px)),112px)!important}
  @media (max-height:720px){.hpage .tiles.acts .tile:is(.shut,:has(.defi))>span:nth-child(2){align-self:flex-end;padding:0}.hpage .tiles.acts .tile .defi{top:4px}} /* low tiles: the badge above, the name below */
  .hpage .tiles.acts:has(>.tile:nth-child(7)) .tile:is(.shut,:has(.defi))>span:nth-child(2){align-self:flex-end;padding:0}.hpage .tiles.acts:has(>.tile:nth-child(7)) .tile .defi{top:4px}
  @container (min-aspect-ratio:3/2){
@@ -2016,6 +2019,9 @@ html.cataon{overflow:hidden} /* a mini-game over the whole screen */
   .hpage .tiles.coll .tstk .stk:nth-last-child(2):not(:first-child){transform:rotate(6deg) translateX(-14%)!important}
  }
 }
+/* JEU-169 (Glums 28/12): on a large tablet lying down, the tiles keep the proportions of a computer window instead of
+   filling the height, so the treasures stand in one row there too (three rows of 186 px at most) */
+@media (min-width:601px) and (hover:none) and (orientation:landscape){.hpage .tiles.acts:not(:has(>.tile:nth-child(7))),.hpage .tiles.coll{height:100%;max-height:586px;align-self:center}}
 /* JEU-114: the next monster takes the place of the beaten one */
 .monin{animation:monin .6s cubic-bezier(.2,1.5,.4,1)}@keyframes monin{from{transform:scale(.2);opacity:0}}
 /* JEU-125 (Glums 26/12): wherever there are four answers, two rows of two, in two columns of the same width */
@@ -10913,9 +10919,9 @@ const tapLate=t=>performance.now()-t>TAP.wait+200&&!(battle&&battle.until>perfor
 </script>
 
 <script>
-const APP_RELEASE="4.171.0";
+const APP_RELEASE="4.171.1";
 const APP_DATE="2026-12-28";
-const APP_VERSION="202612280809";
+const APP_VERSION="202612280907";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
