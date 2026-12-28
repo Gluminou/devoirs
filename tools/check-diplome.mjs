@@ -32,7 +32,7 @@ await Promise.all([
   (async () => { // « Jouer ! »: the diploma, then the game, then nothing more on home
     const p = await child(); await boss(p); is('cadeau du boss', await p.evaluate(() => document.getElementById('reveal').className.includes('k-mini')), true);
     await tap(p, 'rtry'); is('« Jouer ! » : le diplôme', await wait(p, '#dipshow'), true); if (!await shown(p)) return;
-    await tap(p, 'dipok'); await p.waitForTimeout(700); is('puis le jeu', await hash(p), '#minijeux/attrape');
+    await tap(p, 'dipok'); await p.waitForTimeout(700); is('puis le jeu', await hash(p), '#minijeux/bouboules');
     await p.evaluate(() => { location.hash = '#'; }); await p.waitForTimeout(1500); is("une seule fois, rien sur l'accueil", await shown(p), 0); })(),
   (async () => { // the usual way: the last page of the victory, the diploma, once
     const p = await child(); await boss(p); await tap(p, 'rok'); is('« Plus tard » : le diplôme', await wait(p, '#dipshow'), true); if (!await shown(p)) return;

@@ -32,6 +32,15 @@ await Promise.all(ids.map(async id => { const { ctx, p, err } = await open('#min
     for (const x of await p.evaluate(() => Object.values(cataWords()).flat().join(' ').split(' '))) { const [, g, , im, w] = x.split('|'); if (!existsSync(join(root, 'art/lw', im + '.webp'))) bad.push('catapulte : dessin absent, ' + x); if (new Set([g, ...w.split(',')]).size !== 4) bad.push('catapulte : quatre écritures différentes attendues, ' + x); }
     await p.click('#cgo'); await p.waitForTimeout(700); if ((await p.evaluate(() => _cata.state().swings.length)) !== 4) bad.push('catapulte : la partie ne commence pas');
     await p.click('.cataq'); await p.waitForTimeout(200); if (await p.$('#cata')) bad.push('catapulte : la croix ne ferme pas le jeu'); }
+  // JEU-160: a game starts on « Jouer ! »; at every level the numbers differ from one turn to the next, the first drop finds
+  // its friend, the number changes in time, and the cross leaves nothing behind
+  if (id === 'bouboules') { const n = await p.evaluate(() => Array.from({ length: 11 }, (_, l) => l).filter(l => { const s = boubSuite(l); return s.length < 2 || s.some((x, i) => i && x === s[i - 1]); }));
+    if (n.length) bad.push('bouboules : le nombre ne change pas aux niveaux ' + n);
+    await p.evaluate(() => { miniPick.bouboules = 5; }); await p.click('#cgo'); await p.waitForTimeout(300);
+    const r = await p.evaluate(() => { const M = _mini, s = M.state(), f = s.balls.filter(b => b.n + s.hand.n === s.TG).sort((a, b) => a.y - b.y)[0]; if (!f) return 'la première Bouboule n’a pas de copine';
+      let t = 0; for (let i = 0; i < 9000 && M.S.live; i++) { const s = M.state(); if (s.turn) return s.TG === s.SUITE[1] && s.pairs >= 4 ? '' : 'mauvais changement de nombre'; if (s.hand && ++t % 60 === 0) { const f = s.balls.filter(b => s.hand.joker || b.n + s.hand.n === s.TG).sort((a, b) => a.y - b.y)[0]; M.tap(f ? f.x : s.J.x + Math.random() * s.J.w); } M.S.tick(1 / 60); } return 'le nombre ne change jamais'; });
+    if (r) bad.push('bouboules : ' + r);
+    await p.click('.msquit'); await p.waitForTimeout(200); if (await p.$('#mstage')) bad.push('bouboules : la croix ne ferme pas le jeu'); }
   if (err.length) bad.push(id + ' : ' + err.join(' ; ')); await ctx.close(); }));
 await b.close(); srv.close();
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
