@@ -72,6 +72,21 @@ await place(p, 'maths', 8, true); is('deux combats en cours, chacun le sien', aw
 await p.close();
 p = await child(); await place(p, 'orthographe', 3, false, 'fr-FR'); T = await table(p, 'orthographe'); is('orthographe : page du combat sauté', (await back(p, '#saute/orthographe/0/fr-FR')).t, 1); is('orthographe : ligne 1', await end(p, 'orthographe', true, 'fr-FR'), ['orthographe 1 ' + T[0]]); await p.close();
 
+// JEU-162: a monster already beaten, fought again from the bestiary or from the row of its subject: nothing given, nothing lost
+p = await child({ 'devoirs.lvl.maths': 24, 'devoirs.seen.maths': 24, 'devoirs.lvl.lecture.fr-FR': 9, 'devoirs.seen.lecture': 9, 'devoirs.diplomas': { 'maths||CP': '2026-12-20' } });
+const all = () => p.evaluate(() => JSON.stringify([rowsWon('maths'), rowsWon('lecture'), level('maths'), level('lecture', 'fr-FR'), cdOf('maths'), store.get('devoirs.tests', []).length, dipDue(), store.get('devoirs.diplomas'), ladderOf('maths').length, store.get('devoirs.place.maths', null)]));
+const still = await all();
+for (const [from, row] of [['#bestiaire/maths', '.mgrid'], ['#maths', '.mstrip']]) {
+  is('rejoué depuis ' + from, await p.evaluate(async ([from, row]) => { const wait = t => new Promise(r => setTimeout(r, t)); document.querySelectorAll('.reveal,#ftip').forEach(x => x.remove()); location.hash = '#'; await wait(80); location.hash = from; await wait(200);
+    document.querySelector(row + ' .ms.got[data-l="4"]').click(); await wait(60); document.querySelector('.lnfight').click(); await wait(150); return [location.hash, !!document.getElementById('fight'), !!document.querySelector('.nextgift')]; }, [from, row]), ['#revanche/maths/4', true, false]);
+  is('rejoué, gagné : aucun cadeau', await end(p, 'maths', true), []); await p.evaluate(() => document.getElementById('done').click()); await p.waitForTimeout(150); is('rejoué : retour', await p.evaluate(() => location.hash), from);
+}
+await back(p, '#revanche/maths/4'); is('rejoué, perdu', [await end(p, 'maths', false), await p.evaluate(() => !!document.getElementById('again'))], [[], true]);
+await back(p, '#revanche/maths/23'); is('boss rejoué : pas de diplôme promis', await p.evaluate(() => [!!document.querySelector('.intro.bossin'), /diplôme/.test(document.getElementById('view').textContent)]), [true, false]); is('boss rejoué', await end(p, 'maths', true), []);
+is('lecture rejouée : pas de cadeau annoncé', await p.evaluate(() => { backFight = { cat: 'lecture', lang: 'fr-FR', L: 2, re: 1 }; return [rowNext('lecture', 'fr-FR'), nextGift('lecture', 'fr-FR')]; }), [0, '']); is('lecture rejouée', await end(p, 'lecture', true, 'fr-FR'), []);
+is('rejoué : le défi du jour ne se coche pas', await p.evaluate(() => { let n = 0; const m = missionMark; missionMark = () => { n++; }; backFight = { cat: 'maths', lang: undefined, L: 4, re: 1 }; sessionDone('maths', true, 15, 13, 60); const a = n; backFight = null; sessionDone('maths', true, 15, 13, 60); missionMark = m; return [a, n]; }), [0, 1]);
+is('rejoué : rien ne change', [await all(), await home(p)], [still, []]); is('monstre pas encore battu : pas de combat', (await back(p, '#revanche/science/3')).h, '#bestiaire/science'); await p.close();
+
 // placed further: the game before its next levels, the familiar before it grows
 p = await child(); T = await table(p, 'science');
 is('ligne 13 sans le mini-jeu', [T[12], await place(p, 'science', 13)], ['M1', ['science 13 M0']]); is('la suite passe à la ligne 6', await p.evaluate(() => rewardOf('science', 6).k + rewardOf('science', 6).j), 'M1');
@@ -101,4 +116,4 @@ for (const [w, h] of [[820, 1180], [1180, 820], [390, 844]]) { p = await child({
     return [...document.querySelectorAll('.hpage .tiles.acts .tile')].filter(t => { const r = t.getBoundingClientRect(); return r.width && r.left < a.right && r.right > a.left && r.top < a.bottom && r.bottom > a.top; }).length; }), 0); await p.close(); }
 await b.close();
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
-console.log('Cadeaux : le monstre n° N donne la ligne N ; combat de départ, cadeau qui en demande un autre, monstre rejoué, monstre sauté repris (JEU-86), combat refait et migration compris.');
+console.log('Cadeaux : le monstre n° N donne la ligne N ; combat de départ, cadeau qui en demande un autre, monstre rejoué, monstre sauté repris (JEU-86), monstre rejoué pour le plaisir (JEU-162), combat refait et migration compris.');

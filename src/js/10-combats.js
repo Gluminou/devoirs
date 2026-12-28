@@ -57,7 +57,7 @@ function arenaStop(){const h=$('arenahost');if(h)h.innerHTML='';document.body.cl
    it, same questions, same mistakes, on any device. A new Test of that category starts only once it is finished.
    The value is a JSON string, so a sync merge never mixes two runs. p = how many times she came back to it. */
 let backFight=null; // JEU-86: the skipped monster she went back to, {cat, lang, L} (49-monstres-sautes.js); its fight is saved apart
-const runKey=(cat,lang)=>'devoirs.run.'+cat+(lang?'.'+lang:'')+(isBack(cat,lang)?'.s'+backFight.L:'');
+const runKey=(cat,lang)=>'devoirs.run.'+cat+(lang?'.'+lang:'')+(isBack(cat,lang)?(backFight.re?'.r':'.s')+backFight.L:'');
 function runGet(cat,lang){let r=null;try{const v=store.get(runKey(cat,lang),null);r=typeof v==='string'?JSON.parse(v):v}catch(e){}
  if(!(r&&r.L===fightAt(cat,lang)&&Array.isArray(r.qs)&&r.qs.length&&r.i>=0))return null;
  const why=runStale(r,cat,lang);if(why){runClear(cat,lang);track('test_perime',{c:cat,l:lang||'',n:r.L,why,run:runId(r)});return null}return r}
@@ -117,11 +117,11 @@ function testIntro(cat,lang,L,start,extra,resume){arenaStop();battle=null;if(pla
  const run=resume?runGet(cat,lang):null;if(run)return runIntro(cat,lang,L,run,resume,extra);
  const cd=bk?null:cdOf(cat,lang);if(cd)return cdScreen(cat,lang,L,cd);
  if(cat==='lecture'&&readFirst(lang))return trialScreen(trialSay(cat,lang),()=>{arenaStart(cat,L,lang);testGo(cat,lang,L);start()}); // PAR-72
- const boss=bossClass(cat,lang,L); // 4.105 (JEU-04): the last monster of a class is its grand boss, same Test, bigger entrance
+ const boss=bossClass(cat,lang,L),re=isAgain(cat,lang); // 4.105 (JEU-04): the last monster of a class is its grand boss, same Test, bigger entrance
  view().innerHTML=`<div class="intro${boss?' bossin':''}">${boss?`<p class="bossban">👑 ${tt('Le grand boss du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="duel${boss&&bossRoom(cat,L)?' room':''}"${boss?bossRoom(cat,L):''}><div class="mascot m-wave">${avatarSVG('')}</div><span class="vs">VS</span><div class="monster idle${boss?' boss':''}" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
-  <h2>${tt('Niveau {L} : {name}',{L:L+1,name:esc(monsterName(L,cat,lang))})}</h2>${boss?`<p class="heard">📜 ${tt('Bats-le pour gagner ton diplôme du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="hp introhp"><span>${hpBoxes(softAhead()?Math.min(hitsToWin(L),SOFT_HITS):hitsToWin(L),0)}</span></div>${nextGift(cat,lang)}${L>=levelsOf(cat,lang)?`<p class="heard">🏆 ${tt('Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.')}</p>`:!bk&&capped(cat,lang)?`<p class="heard">🔁 ${tt('Révision du {classe} : ce monstre pose les questions que tu as déjà apprises, et il débloque toujours une récompense.',{classe:CLASS_NAME(gradeNow())})}</p>`:''}${extra||''}
+  <h2>${tt('Niveau {L} : {name}',{L:L+1,name:esc(monsterName(L,cat,lang))})}</h2>${boss&&!re?`<p class="heard">📜 ${tt('Bats-le pour gagner ton diplôme du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="hp introhp"><span>${hpBoxes(softAhead()?Math.min(hitsToWin(L),SOFT_HITS):hitsToWin(L),0)}</span></div>${nextGift(cat,lang)}${L>=levelsOf(cat,lang)?`<p class="heard">🏆 ${tt('Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.')}</p>`:!bk&&capped(cat,lang)?`<p class="heard">🔁 ${tt('Révision du {classe} : ce monstre pose les questions que tu as déjà apprises, et il débloque toujours une récompense.',{classe:CLASS_NAME(gradeNow())})}</p>`:''}${extra||''}
   <div class="row"><button class="btn main big" id="fight">⚔️ ${tt('Combattre !')}</button></div></div>`;
- if(boss){sfx('bigfanfare');setTimeout(()=>{if($('fight'))gSpeak(bossSay(boss))},700)}
+ if(boss){sfx('bigfanfare');setTimeout(()=>{if($('fight')&&!re)gSpeak(bossSay(boss))},700)}
  $('fight').onclick=()=>{arenaStart(cat,L,lang);testGo(cat,lang,L);start()}}
 // JEU-84 (from the ChatGPT test): the Test page says what kind of present a victory brings, never which one (the surprise
 // stays). The same row as the end of the fight; nothing for a monster she has already beaten (JEU-148).
@@ -317,18 +317,18 @@ function stepDown(cat,lang){const k=placeKey(cat,lang),p=store.get(k,null),L=lev
  const to=Math.max(r[1],L-Math.max(3,Math.ceil((L-r[1])/3)));
  store.set(k,Object.assign({},p,{L:to,dn:(p.dn||0)+1},p.dn?{}:{b:[...(p.b||[]),[L-1,L]]}));store.set(lvlKey(cat,lang),to);track('depart_baisse',{c:cat,l:lang||'',n:to});return true}
 // Called when a Test ends: next level if the monster fell, a line in the results either way.
-function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return trialEnd(ok,n,extra);const b=battle;battle=null;arenaStop();if(b&&b.lang)lang=b.lang;if(misDue())backTo='#'; /* JEU-129: this Test finished the last challenge, her stamp waits on home */const win=b&&b.dead,cat=b?b.cat:'maths',L=b?b.L:0,bk=!!b&&isBack(cat,lang),pauses=b&&b.run?b.run.p||0:0;
+function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return trialEnd(ok,n,extra);const b=battle;battle=null;arenaStop();if(b&&b.lang)lang=b.lang;if(misDue())backTo='#'; /* JEU-129: this Test finished the last challenge, her stamp waits on home */const win=b&&b.dead,cat=b?b.cat:'maths',L=b?b.L:0,bk=!!b&&isBack(cat,lang),re=!!b&&isAgain(cat,lang),pauses=b&&b.run?b.run.p||0:0;
  // PAR-14: her very first fight of the first launch (a Lecture Test: no trial there). Lost, she stays in the first launch
  // and Gribouille cheers her on; won, he sends her to wear her present, as after a trial fight.
  const first=ftuePicking();if(win||!first)ftueFirstFightDone(!win);
  if(b)runClear(cat,lang); // the Test is over: the next one is a new one
- const shut=win&&orthLocked(),had=rowsWon(cat),bonWas=lgBonusLevel();if(win){if(rowNext(cat,lang))rowWin(cat,rowNext(cat,lang));if(bk)backWin(cat,lang,L);else store.set(lvlKey(cat,lang),L+1)}const opened=orthWon(cat,lang,shut);const easy=!win&&!!b&&!bk&&stepDown(cat,lang),cd=!win&&b&&!bk&&!easy?cdStart(b):null;if(cd&&first)ftueFirstFightDone(true); /* JEU-107 (Glums 26/12): lost with a nap (PAR-34) there is no « Réessayer », so the first launch ends here too: her subject page shows the sleeping monster and its exercise, not « Prête pour ton premier monstre ? » */const row=rowsWon(cat).find(r=>!had.includes(r))||0; /* JEU-148: the row of the monster just beaten, 0 when she had already beaten it */let rw=row?rewardOf(cat,row):null;
- const bon=win?lgBonusWin(cat,bonWas):0,only=bon&&!rw&&!row;let rwCat=cat,rwV=row;if(only){rwCat='dictee';rwV=bon;rw=rewardOf(rwCat,rwV)}if(bon)seenBefore('dictee',bon,!rewardOf('dictee',bon));
+ const shut=win&&!re&&orthLocked(),had=rowsWon(cat),bonWas=lgBonusLevel();if(win&&!re){if(rowNext(cat,lang))rowWin(cat,rowNext(cat,lang));if(bk)backWin(cat,lang,L);else store.set(lvlKey(cat,lang),L+1)}const opened=orthWon(cat,lang,shut);const easy=!win&&!!b&&!bk&&stepDown(cat,lang),cd=!win&&b&&!bk&&!easy?cdStart(b):null;if(cd&&first)ftueFirstFightDone(true); /* JEU-107 (Glums 26/12): lost with a nap (PAR-34) there is no « Réessayer », so the first launch ends here too: her subject page shows the sleeping monster and its exercise, not « Prête pour ton premier monstre ? » */const row=rowsWon(cat).find(r=>!had.includes(r))||0; /* JEU-148: the row of the monster just beaten, 0 when she had already beaten it */let rw=row?rewardOf(cat,row):null;
+ const bon=win&&!re?lgBonusWin(cat,bonWas):0,only=bon&&!rw&&!row;let rwCat=cat,rwV=row;if(only){rwCat='dictee';rwV=bon;rw=rewardOf(rwCat,rwV)}if(bon)seenBefore('dictee',bon,!rewardOf('dictee',bon));
  const allWon=win&&row&&!rw&&!first; // CON-03: a victory after the last unlock of the subject
  if(row)seenBefore(cat,row,!(rw&&rwCat===cat)); // the last victory whose unlock she has seen (TEC-37: once she opened it)
- const dips=win&&b?diplomaWin(cat,lang,L):[]; // 4.105 (JEU-04): the grand boss of a class gives its diploma, after the unlock
- testDone(cat,ok,n,lang,L,win,pauses,bon,bk);track('test_fin',{c:cat,l:lang,n:L,r:win?'gagne':'fui',ok,q:n,p:pauses,z:!!cd,run:b&&b.run?runId(b.run):''});sfx(win?'victory':'flee');mascot(win?'party':'wave');
- const then=bk&&win?backThen(cat,lang,L):null;if(bk){if(backTo!=='#')backTo='#bestiaire/'+cat;if(then)again=()=>go(then.go)}
+ const dips=win&&b&&!re?diplomaWin(cat,lang,L):[]; // 4.105 (JEU-04): the grand boss of a class gives its diploma, after the unlock
+ /* JEU-162: a fight done again is no Test of her record (parents' counts, first fights made easier) */ if(!re)testDone(cat,ok,n,lang,L,win,pauses,bon,bk);track('test_fin',{c:cat,l:lang,n:L,r:win?'gagne':'fui',ok,q:n,p:pauses,z:!!cd,run:b&&b.run?runId(b.run):'',re:re?1:0});sfx(win?'victory':'flee');mascot(win?'party':'wave');
+ const then=bk&&win?backThen(cat,lang,L):null;if(bk){if(backTo!=='#')backTo=backPage(cat);if(then)again=()=>go(then.go)}
  const fin=win&&!bk&&L+1>stopTop(cat,lang); // JEU-60: that was the last monster of her class here
  // PAR-82: a victory has its own pages (45-victoire.js): her present, then she puts it on, then what comes next
  if(win)return victoryStart({ok,n,cat,lang,next:bk?then&&then.L:fin?null:L+1,rw,rCat:rwCat,rV:rwV,then:bon&&!only?{cat:'dictee',v:bon}:null,first,guided:first,again,done:()=>go(backTo),

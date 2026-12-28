@@ -48,10 +48,10 @@ function learnedSayAll(){const out=[];['maths','geo','science','histoire','ortho
 // page gets room under its last row, and the touched monster never stays hidden behind the card.
 function learnedNote(cat,lang,L,cell){const old=$('ftip');if(old)old.remove();const name=monsterName(L,cat,lang),what=learnedAt(cat,lang,L),fact=what.length?'':learnedFact(cat,lang,L),l=fact?[['',fact]]:what;
  const tip=document.createElement('div');tip.className='ftip lnote';tip.id='ftip';tip.setAttribute('role','status');
- tip.innerHTML=`<span class="lnmon">${monsterSVG(L,cat,lang)}</span><div class="lntx"><small>${esc(l.length?tt('Avec {name}, tu as appris',{name}):tt('Contre {name}, tu as revu tout ce que tu savais déjà. Bravo !',{name}))}</small>${l.map(([i,t])=>`<b${fact?' class="lnfact"':''}>${i?`<span class="ic">${i}</span>`:''}<span>${esc(t.charAt(0).toUpperCase()+t.slice(1))}</span></b>`).join('')}</div><button class="ftipx" aria-label="${tt('Fermer')}">✕</button>`;
+ tip.innerHTML=`<span class="lnmon">${monsterSVG(L,cat,lang)}</span><div class="lntx"><small>${esc(l.length?tt('Avec {name}, tu as appris',{name}):tt('Contre {name}, tu as revu tout ce que tu savais déjà. Bravo !',{name}))}</small>${l.map(([i,t])=>`<b${fact?' class="lnfact"':''}>${i?`<span class="ic">${i}</span>`:''}<span>${esc(t.charAt(0).toUpperCase()+t.slice(1))}</span></b>`).join('')}</div><button class="btn main lnfight">${subPic('1f5e1')} ${tt('Combattre !')}</button><button class="ftipx" aria-label="${tt('Fermer')}">✕</button>`;
  document.body.appendChild(tip);icoify(tip);
  const room=h=>{view().style.paddingBottom=h?h+'px':''},off=()=>{if(tip.isConnected)hush();tip.remove();if(!$('ftip'))room(0);window.removeEventListener('hashchange',off)};
- tip.querySelector('.ftipx').onclick=off;window.addEventListener('hashchange',off);
+ tip.querySelector('.ftipx').onclick=off;window.addEventListener('hashchange',off);tip.querySelector('.lnfight').onclick=()=>{off();againFrom=location.hash==='#'+cat?'#'+cat:'#bestiaire/'+cat;go(againHash(cat,lang,L))};
  room(tip.offsetHeight+24);const over=cell.getBoundingClientRect().bottom+12-(innerHeight-tip.offsetHeight-12);if(over>0)window.scrollBy({top:over,behavior:'smooth'});
  const v=learnedVoice(cat,lang),says=learnedSays(cat,lang,L).filter(t=>voxHas(sayable(t),v));hush();
  says.reduce((p,t)=>p.then(ok=>ok!==false&&tip.isConnected?speak(t,v,.8):false),Promise.resolve(true))}
@@ -68,7 +68,7 @@ function petNewTake(cat,i){const k=cat+':'+i,l=store.get('devoirs-local.petnew',
 function petNewSay(cat,i){const P=cat==='bonus'?PET_BONUS[i]:(PETS[cat]||[])[i];if(!P||!$)return;const n=P.short||P.name;
  gribNote(tt('{n} te suit partout, même dans tes combats contre les monstres. Touche-le quand tu veux pour le voir jouer !',{n}),{label:tt('Voir {n}',{n}),go:'#familiers'},G_SAY.petNew)}
 // bestiaryScreen: every beaten monster of the page answers a touch
-function learnedWire(cat){view().querySelectorAll('.mgrid .ms.got[data-l]').forEach(m=>{m.setAttribute('role','button');m.tabIndex=0;
+function learnedWire(cat){view().querySelectorAll('.mgrid .ms.got[data-l],.mstrip .ms.got[data-l]').forEach(m=>{m.setAttribute('role','button');m.tabIndex=0;
  const open=()=>{const L=+m.dataset.l,lang=m.dataset.lang||undefined;sfx('pop');m.classList.remove('mtap');void m.offsetWidth;m.classList.add('mtap');
   learnedNote(cat,lang,L,m);track('bestiaire_appris',{c:cat,l:lang||'',n:L})};
  m.onclick=open;m.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}}})}
