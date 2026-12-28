@@ -9512,15 +9512,16 @@ function touArt(){return [4,2,0].map(i=>`<img src="art/mon/orthographe-${i}.webp
 // the page of the game: its poster, where the game plays by itself
 function miniTour(cat){const P=TOU_P[miniLv('tour')];
  miniAffiche('tour',{say:touRule(),decor:P.bg.slice(4,-5),hero:'',but:tt('atteins l’étoile'),start:()=>{msSounds(TOU_SONS);touPlay(cat)},live:()=>touPlay(cat,view().querySelector('.afhero'))})}
-// on the poster: the ground of the level, kept still, a star close enough for three or four monsters
-const touDemo=P=>({bg:P.bg,base:P.base,w:Math.min(3.4,P.w),show:Math.min(1.1,P.show),goal:2.6,legs:260,fric:1.2});
+// on the poster: the ground of the level, smaller, kept still and seen whole (the levels are drawn below it), a star close
+// enough for three or four monsters
+const touDemo=P=>({bg:P.bg,base:P.base,w:Math.min(2.5,P.w),show:1.1,goal:2.6,legs:260,fric:1.2});
 // host: the game plays by itself on the poster, without a sound, and starts again
 function touPlay(cat,host){
  const demo=!!host,sfxAt=demo?()=>true:window.sfxAt,sfx=demo?()=>{}:window.sfx,lv=miniLv('tour'),P=demo?touDemo(TOU_P[lv]):TOU_P[lv],BG=msPic(P.bg),STAR=msLw('2b50'),LEAF=msLw('1f343'),NAMES=shuffle(Object.keys(TOU_F).filter(k=>/^mon/.test(k))),pic=k=>msPic(`art/${k}.webp`),W0=phWorld({legs:P.legs,hold:.1*P.legs/170,fric:P.fric,g:P.g||12});NAMES.forEach(pic);
  let mode='ready',lives=3,n=0,held=null,fx=0,on=false,wait=0,over=0,safe=0,top=0,score=0,u=80,by=0,hy=-3,drops=0,cheer=0,cam=0,auto=0,best=0,said=0,air=0,quake=0,flash=0,mask=null;
  const scale=(k,h)=>TOU_F[k].p.map(p=>p.map(q=>[q[0]*h,q[1]*h]));
  // the ground: a wall, or the back of a hippo that breathes
- const bh=P.w/TOU_F[P.base].k,B=W0.add({polys:scale(P.base,bh),x:0,y:0,fixed:1});B.k=P.base;B.h=bh;B.y=0;W0.place(B);const bx0=-B.ox-0,by0=-(B.y0-B.y);B.x=bx0;B.y=by0;W0.place(B);
+ const bh=P.w/TOU_F[P.base].k,B=W0.add({polys:scale(P.base,bh),x:0,y:0,fixed:1});B.k=P.base;B.h=bh;B.y=0;W0.place(B);const bx0=-B.ox-0,by0=-(B.y0-B.y);B.x=bx0;B.y=by0;W0.place(B);if(demo)P.show=B.y1+.12;
  const piled=()=>pl(drops,tt('{n} monstre empilé',{n:drops}),tt('{n} monstres empilés',{n:drops}));
  const S=miniStage({cls:'tou',host,onQuit:()=>{hush();miniTour(cat)},size,step,draw,hud:msHud(3),down(p){on=true;aim(p)},move(p){if(on)aim(p)},up(p,no){if(!on)return;on=false;aim(p);if(!no)drop()}});
  function size(){const h0=hudB();u=Math.min((S.H-h0)/(Math.min(P.goal,4.8)+1.75+P.show),S.W/4.3);by=S.H-P.show*u+cam*u;hud()}
