@@ -1268,9 +1268,14 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .reveal .mrlv .mrh{background:#34D399;border-color:#fff}
 .reveal .mrlv .mrn{transform:scale(.6);animation:mrlvon .45s cubic-bezier(.3,1.7,.5,1) calc(var(--c) + .9s + var(--k) * .22s) forwards}
 @keyframes mrlvon{to{transform:scale(1.12);background:#F5C542;border-color:#fff;color:#3B2A00;box-shadow:0 0 14px rgba(245,197,66,.9)}}
+.reveal .mrw .mlock{filter:brightness(1.35)}
+.reveal .mrlv .mrw{border-color:#F5C542;background:rgba(245,197,66,.35);animation:mrlvwait .5s ease-out calc(var(--c) + .9s + var(--k) * .22s) backwards}
+@keyframes mrlvwait{from{border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.25)}50%{transform:rotate(-12deg) scale(1.12)}75%{transform:rotate(10deg)}}
+.reveal .mrwhy{margin:10px auto 0;font:600 clamp(16px,2.4vw,20px)/1.3 var(--display);color:#fff}
 .reveal .mrlv .mrk{opacity:.6}.reveal .mrlv .mlock{width:16px;height:16px}
+@media(min-width:600px) and (min-height:621px){.reveal .mrlv{gap:6px;max-width:620px}.reveal .mrlv span{min-width:42px;height:44px;font-size:22px;border-radius:13px}.reveal .mrlv .mlock{width:24px;height:24px}}
 .reveal.k-mini .rbtns{animation-delay:calc(var(--c) + 1.3s + var(--n,4) * .22s)}
-@media (prefers-reduced-motion:reduce){.reveal .mport i,.reveal .prize.minip .minipic,.reveal .mspk i{animation:none}.reveal .mrlv .mrn{animation-duration:.01s}}
+@media (prefers-reduced-motion:reduce){.reveal .mport i,.reveal .prize.minip .minipic,.reveal .mspk i{animation:none}.reveal .mrlv .mrn,.reveal .mrlv .mrw{animation-duration:.01s}}
 /* JEU-74: more air between the parts of every reward reveal (prize, title, name, level row, character, buttons),
    following the screen height; short screens stay tight */
 .reveal{gap:clamp(20px,4.5vh,48px)}
