@@ -1488,7 +1488,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fun.vif .c1{animation:fx-pal 1.4s ease-in-out}.fun.vif .c2{animation:fx-pal 1.4s ease-in-out .1s reverse}@keyframes fx-pal{35%{transform:translate(4px,-6px) rotate(24deg)}70%{transform:translate(-3px,3px) rotate(-18deg)}}
 .fun.vif .aile{animation:fx-wing .23s ease-in-out 6 alternate}@keyframes fx-wing{to{transform:rotate(calc(var(--s)*-26deg)) scaleY(.7)}}
 @media(prefers-reduced-motion:reduce){.fun *{animation:none!important}}
-/* JEU-163: an effect is won (49-effet-gagne.js). --u = one pixel of the drawing, bigger on an iPad, smaller on a phone; the
+/* JEU-165: an effect is won (49-effet-gagne.js). --u = one pixel of the drawing, bigger on an iPad, smaller on a phone; the
    ball, the effect and the burst share one middle (290 of 620), --dx = how far the effect and the target stand from it */
 .reveal.k-fx{outline:none;color:#fff}.reveal.k-fx.ouvert{color:#2B1E3F}
 .fxg{--u:min(1.7px,100dvh/630,100vw/400);--dx:min(calc(150*var(--u)),26vw);position:relative;width:100%;height:calc(620*var(--u));isolation:isolate}

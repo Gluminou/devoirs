@@ -5,7 +5,7 @@
 //   - every sound an effect asks for exists in art/sfx/fx2, and nothing else is stored there;
 //   - every effect of the CP has a scene and an icon with a face;
 //   - an effect that is won is hers only after « Je le choisis ! »; « Plus tard » changes nothing; one touch opens, one answers
-//     and the screen closes by itself; no character in the scene, no target before the ball is open (JEU-163);
+//     and the screen closes by itself; no character in the scene, no target before the ball is open (JEU-165);
 //   - in « Mes effets » a tap tries, only the button chooses.
 //   node tools/check-effets.mjs        (CHROME=/path/to/chrome if needed)
 import { chromium } from 'playwright';

@@ -1,4 +1,4 @@
-/* ---------- JEU-163: a battle effect is won ----------
+/* ---------- JEU-165: a battle effect is won ----------
    Redone after Glums' remark of 28/12 (« L'animation et le flow [...] mauvaise, à revoir. Aussi le personnage ne devrait pas
    être présent »); it replaces the scene of JEU-153. One scene for every effect, one thing at a time, always at the same
    place, in the middle: a closed starry ball on the night of every present; her touch cracks it, the colour of the effect
