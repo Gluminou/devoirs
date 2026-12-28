@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.172.0",
+    "date": "2026-12-28",
+    "notes": [
+      "cadeau d'un mini-jeu : seul le niveau ouvert s'allume ; écran « Le temps est écoulé ! » ; nom d'une matière fermée sous son cadenas"
+    ]
+  },
+  {
     "version": "4.171.3",
     "date": "2026-12-28",
     "notes": [
