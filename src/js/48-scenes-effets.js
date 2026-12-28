@@ -47,7 +47,7 @@ function fxFun(f){const I=f?ICONES[fxKey(f)]:CLASSIQUE;if(!I)return fxIcon(f,1);
  return `<svg class="fun" viewBox="-42 -38 84 76" aria-hidden="true"><path d="M-34 6 Q-42 -20 -18 -27 Q4 -42 24 -29 Q44 -18 36 6 Q36 30 6 31 Q-26 36 -34 6Z" fill="${I.f}"/><g class="copain c2"><g transform="translate(${POS[1][0]} ${POS[1][1]}) rotate(${POS[1][2]}) scale(${/<text/.test(p[1])?.9:.36})">${p[1]}</g></g><g class="vedette"><g transform="rotate(-5)">${I.v(f&&f.c)}</g></g><g class="copain c1" ><g transform="translate(${POS[0][0]} ${POS[0][1]}) rotate(${POS[0][2]}) scale(${/<text/.test(p[0])?.95:.42})">${p[0]}</g></g></svg>`}
 // ---------- the engine ----------
 // fx2Play: plays effect f from A to B in host; o.me and o.mon are the two characters (they act too), o.pic the drawn monster,
-// o.big the last blow, o.ev(moment, ms, i) is told every moment, for the sounds.
+// o.big the last blow, o.u the size of everything thrown (else from the height of the monster), o.ev(moment, ms, i) is told every moment, for the sounds.
 const PRUNE='#2B1E3F';
 const fxDark=(h,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*(1-(k==null?.24:k))).toString(16).padStart(2,'0')).join('');
 let fxUid=0;
@@ -69,7 +69,7 @@ const fx2Ring=c=>`<svg viewBox="-52 -52 104 104" aria-hidden="true"><circle r="4
 
 function fx2Play(f,host,A,B,o){o=o||{};const ev=o.ev||(()=>{}),K=o.k||1,big=!!o.big,H=host.getBoundingClientRect(),a={x:A.x-H.left,y:A.y-H.top},b={x:B.x-H.left,y:B.y-H.top},me=o.me,mon=o.mon,RM=mon?(o.pic||mon).getBoundingClientRect():null;
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ev('hit',0);return 0}
- const D=Math.hypot(b.x-a.x,b.y-a.y),U=Math.max(.72,Math.min(1.25,(RM?RM.height:150)/165)),R=(x,y)=>x+Math.random()*(y-x),C=f.c;
+ const D=Math.hypot(b.x-a.x,b.y-a.y),U=o.u||Math.max(.72,Math.min(1.25,(RM?RM.height:150)/165)),R=(x,y)=>x+Math.random()*(y-x),C=f.c;
  const layer=document.createElement('div');layer.className='fx2layer';layer.setAttribute('aria-hidden','true');host.appendChild(layer);
  const go=(e,k,ms,delay,ease,fill)=>e.animate(k,{duration:ms*K,delay:(delay||0)*K,easing:ease||'linear',fill:fill||'both'});
  const add=(x,y,w,h,svg,z,cache)=>{const e=document.createElement('i');e.className='fx2p';e.style.cssText=`left:${x-w/2}px;top:${y-h/2}px;width:${w}px;height:${h}px;z-index:${z||2}${cache?';opacity:0':''}`; // cache : invisible tant que son animation n'a pas commencé
@@ -344,7 +344,7 @@ function son(n,ms,dB,vit,pan){const b=sfxBuf[cle(n)];if(!b||!ctx())return;try{co
 const suit=(f,big)=>{const o=SONS[fxKey(f)]||{};return (k,ms,i)=>{const r=o[k];if(r)r(k==='hit'||k==='fall'?big:i||0).forEach(s=>son(s[0],ms+s[1],s[2],s[3],s[4]))}};
 // when it hits, when it hits as the last blow, how long the monster reacts (ms)
 const DUREES={'maths:0':[910,1020,560],'maths:1':[1162,1162,640],'maths:2':[735,735,560],'lecture:0':[970,970,640],'lecture:1':[1240,1240,760],'lecture:2':[850,850,1270],'orthographe:1':[1010,1010,560],'orthographe:3':[1180,1180,580],'orthographe:5':[880,880,670],'geo:0':[1150,1150,760],'geo:1':[990,990,680],'geo:2':[990,990,1000],'science:0':[910,1040,560],'science:1':[830,830,710],'science:2':[1190,1190,640]};
-return{has:f=>!!(f&&SONS[fxKey(f)]),joue:(f,host,A,B,o)=>fx2Play(f,host,A,B,{...o,ev:o.ev||suit(f,!!o.big)}),charge,lot,son,cles:Object.keys(SONS),noms,dessine:f=>!f||!!ICONES[fxKey(f)],
+return{has:f=>!!(f&&SONS[fxKey(f)]),fond:f=>(ICONES[fxKey(f)]||{}).f||'#EFE8FF',joue:(f,host,A,B,o)=>fx2Play(f,host,A,B,{...o,ev:o.ev||suit(f,!!o.big)}),charge,lot,son,cles:Object.keys(SONS),noms,dessine:f=>!f||!!ICONES[fxKey(f)],
  coup:(f,big)=>(DUREES[fxKey(f)]||[])[big?1:0]||900,reste:f=>(DUREES[fxKey(f)]||[])[2]||620,fxFun,fx2Star,fx2Burst,fx2Ring,fxG}})();
 // the green tick of the chosen effect
 const FX_TICK='<svg class="fxtick" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#fff"/><circle cx="20" cy="20" r="15.5" fill="#34B36B" stroke="#2B1E3F" stroke-width="2.6"/><path d="M12.5 20.5 L18 26 L28 14.5" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
