@@ -1,7 +1,7 @@
 // « Le temps est écoulé ! » (PAR-97, src/js/27-minuteur.js) : l'écran qui ferme le jeu quand le minuteur des parents est fini.
 // On vérifie qu'il vient quand il faut, qu'il ne coupe rien, et que seule une date de naissance d'adulte l'ouvre :
 //  1. accueil : il vient tout seul ; sur l'écran d'un combat, d'un exercice : jamais avant la fin ;
-//  2. après un combat perdu, « Réessayer » amène l'écran, et le combat fini est bien enregistré ;
+//  2. après un combat perdu, « Réessayer » amène l'écran, comme « Combattre le suivant » après une victoire, et le combat fini est bien enregistré ;
 //  3. date impossible, date d'enfant, trois refus : fermé ; date d'adulte puis 10 minutes : ouvert, 10 minutes en plus ;
 //  4. app fermée puis rouverte, même une heure après : toujours fermé ; le lendemain : ouvert, compteur à zéro ;
 //  5. la porte des parents, ouverte juste avant, ne l'ouvre pas ;
@@ -62,6 +62,11 @@ const parts = await Promise.allSettled([
     ok(await p.evaluate(() => (store.get(TKEY, []) || []).length > 0), 'le combat fini n’est pas enregistré');
     ok(await p.evaluate(() => { const x = document.createElement('button'); x.id = 'again'; if (!document.getElementById('again')) view().append(x); document.getElementById('again').click(); return !window._refait; }), '« Réessayer » relance un combat');
     ok(await la(p), 'après le combat, l’écran ne vient pas'); })(),
+  (async () => { // 2: « Combattre le suivant », after a victory, draws the next fight without route(), in every subject
+    const p = await ouvre(); await p.evaluate(() => { location.hash = '#maths/test'; }); await p.waitForTimeout(700);
+    await p.evaluate(() => { window._suivant = 0; victoryEnd({ cat: 'maths', next: 4, ok: 15, n: 15, again: () => { window._suivant++; mathsTestIntro(); }, done: () => {} }); }); await fini(p); await p.waitForTimeout(2500);
+    ok(!await la(p), 'l’écran de victoire est coupé'); await p.click('#again'); await p.waitForTimeout(300);
+    ok(await p.evaluate(() => !window._suivant), '« Combattre le suivant » ouvre un combat, le temps fini'); ok(await la(p), 'après une victoire, l’écran ne vient pas'); })(),
   (async () => { const p = await ouvre(); await p.evaluate(() => { location.hash = '#maths/exercice/x'; }); await fini(p); await p.evaluate(() => { document.getElementById('tempsfini')?.remove(); document.body.classList.remove('tfon'); }); await p.waitForTimeout(2500);
     ok(!await la(p), 'un exercice en cours est coupé'); await p.evaluate(() => { location.hash = '#maths'; }); ok(await vient(p), 'après l’exercice, l’écran ne vient pas'); })(),
   ...[[1366, 1024], [1024, 1366], [1180, 820], [820, 1180], [390, 844], [320, 568], [1440, 700]].map(async ([w, h]) => { // 6
