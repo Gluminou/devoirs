@@ -43,21 +43,33 @@ function albumGet(){const a=store.get('devoirs.album',null)||{};
  if(a.v===2&&Array.isArray(a.pages)&&a.pages.length)return{v:2,pages:a.pages.slice(0,ALBUM_MAX).map(p=>({bg:typeof p.bg==='string'?p.bg:'',s:Array.isArray(p.s)?p.s.map(it=>Object.assign({},it,{s:albSize(it.s)})):[]}))};
  const old=a.p&&typeof a.p==='object'?a.p:{},pages=Object.keys(old).filter(k=>Array.isArray(old[k])&&old[k].length).map(k=>({bg:'',s:old[k]}));
  return{v:2,pages:pages.length?pages.slice(0,ALBUM_MAX):[{bg:'',s:[]}]}}
-function albumScreen(pageId){header(tt('Mon album'),'#');let A=albumGet(),pi=Math.max(0,Math.min(A.pages.length-1,(+pageId||1)-1)),sel=-1;
+// JEU-163 (Glums 28/12, « les boutons en bas de page ne sont plus visibles »; he chose « à droite de la page »): on a wide
+// screen the four buttons of a sticker stand on the right of the page, so a theme's ground never covers them. The list has
+// three tabs, stickers first; « Supprimer la page » is at the end of the décors. Checked by tools/check-album.mjs.
+let albTab='';
+function albumScreen(pageId){header(tt('Mon album'),'#');if(!pageId)albTab='';let A=albumGet(),pi=Math.max(0,Math.min(A.pages.length-1,(+pageId||1)-1)),sel=-1;
  const mine=myStickers(),themed=mine.filter(k=>k[0]==='s'),mons=mine.filter(k=>k[0]==='m'),canWin=c=>hasGear(c)&&gearNext(c),toWin=k=>Object.keys(CATS).filter(canWin).reduce((t,c)=>{const g=gearState(c)[k==='S'?'stickers':'decors'];return t+ladderOf(c).filter((e,i)=>e[0]===k&&!g.includes(+e.slice(1))&&!rowSoon(c,i+1)).length},0),left=toWin('S');
  const decs=myDecors(),decLeft=toWin('D');
  const page=()=>A.pages[pi];
  const items=()=>page().s;
  const save=()=>store.set('devoirs.album',A);
- view().innerHTML=`<div class="alb"><div class="albtop"><div class="albtabs" role="tablist">${A.pages.map((p,i)=>`<button class="albtab" role="tab" data-p="${i+1}" aria-selected="${i===pi}">${ico('page')}${tt('Page {n}',{n:i+1})}</button>`).join('')}${A.pages.length<ALBUM_MAX?`<button class="albtab add" id="addpage" aria-label="${tt('Ajouter une page')}">${ico('addpage')}${tt('Nouvelle page')}</button>`:''}</div>
+ const tray=l=>`<div class="tray">${l.map(k=>`<button class="tst" data-k="${k}" aria-label="${esc(stickerName(k))}"><span class="stk">${stickerArt(k)}</span></button>`).join('')}</div>`;
+ const decPic=()=>`${decorBg(page().bg||decs[0]||'',1)} center/cover`;
+ const kinds=[['s',tt('Stickers'),themed.length?`<span class="stk">${stickerArt(themed[0])}</span>`:`<span class="stk soon"><span class="soonp">${stickerArt('s:'+(Object.keys(CATS).find(c=>STKS()[c])||'maths')+':0')}</span></span>`],...(mons.length?[['m',tt('Monstres'),`<span class="stk">${stickerArt(mons[0])}</span>`]]:[]),['d',tt('Décor'),`<span class="kdec" id="kdec" style="background:${decPic()}"></span>`]];
+ if(!kinds.some(k=>k[0]===albTab))albTab=themed.length||!mons.length?'s':'m';
+ view().innerHTML=`<div class="alb"><div class="albtop"><div class="albtabs" role="tablist">${A.pages.map((p,i)=>`<button class="albtab" role="tab" data-p="${i+1}" aria-selected="${i===pi}" aria-label="${tt('Page {n}',{n:i+1})}">${ico('page')}${i===pi?tt('Page {n}',{n:i+1}):i+1}</button>`).join('')}${A.pages.length<ALBUM_MAX?`<button class="albtab add" id="addpage" aria-label="${tt('Ajouter une page')}">${ico('addpage')}${tt('Nouvelle page')}</button>`:''}</div>
   <div class="albpage" id="albpage"></div>
   <div class="albtools" id="albtools"><button class="btn" data-t="big">${ico('grow')}<span>${tt('Plus grand')}</span></button><button class="btn" data-t="small">${ico('shrink')}<span>${tt('Plus petit')}</span></button><button class="btn" data-t="turn">${ico('rotate')}<span>${tt('Tourner')}</span></button><button class="btn" data-t="del">${ico('peeloff')}<span>${tt('Enlever')}</span></button></div></div>
-  <div class="alblist">${A.pages.length>1?`<div class="delrow"><button class="btn del" id="delpage">${ico('peeloff')}<span>${tt('Supprimer la page {n}',{n:pi+1})}</span></button></div>`:''}<p class="sect">${tt('Mon décor')}</p><div class="decs">${['',...decs].map(id=>`<button class="dec" data-bg="${id}" aria-pressed="${page().bg===id}" aria-label="${esc(cap(decorName(id)))}"><span class="dimg" style="background:${decorBg(id,1)} center/cover"></span><small>${esc(cap(decorName(id)))}</small></button>`).join('')}</div>
-  ${decLeft>0?`<p class="note">${pl(decLeft,tt('Encore {n} décor à gagner en battant des monstres.',{n:decLeft}),tt('Encore {n} décors à gagner en battant des monstres.',{n:decLeft}))}</p>`:''}
+  <div class="alblist"><div class="albkinds" id="albkinds">${kinds.map(([k,t,pic])=>`<button class="albkind" data-kind="${k}" aria-pressed="${k===albTab}">${pic}<b>${t}</b></button>`).join('')}</div>
   <p class="note albfull" id="albfull" hidden>${tt('Ta page est pleine : {n} stickers !',{n:ALBUM_STK})} ${A.pages.length<ALBUM_MAX?tt("Ajoute une nouvelle page pour en coller d'autres."):tt('Enlève un sticker pour en coller un autre.')}</p>
-  <p class="sect">${tt('Mes stickers')}${themed.length?` · ${themed.length}`:''}</p>${themed.length?`<div class="tray">${themed.map(k=>`<button class="tst" data-k="${k}" aria-label="${esc(stickerName(k))}"><span class="stk">${stickerArt(k)}</span></button>`).join('')}</div>`:`<p class="note">${tt('Bats des monstres pour gagner tes premiers stickers !')}</p>`}
-  ${left>0?`<p class="note">${pl(left,tt('Encore {n} sticker à gagner en battant des monstres.',{n:left}),tt('Encore {n} stickers à gagner en battant des monstres.',{n:left}))}</p>`:''}
-  ${mons.length?`<p class="sect">${tt('Mes monstres battus')} · ${mons.length}</p><div class="tray">${mons.map(k=>`<button class="tst" data-k="${k}" aria-label="${esc(stickerName(k))}"><span class="stk">${stickerArt(k)}</span></button>`).join('')}</div>`:''}</div></div>`;
+  <div class="albbox" data-box="s">${themed.length?tray(themed):`<p class="note">${tt('Bats des monstres pour gagner tes premiers stickers !')}</p>`}
+  ${left>0?`<p class="note">${pl(left,tt('Encore {n} sticker à gagner en battant des monstres.',{n:left}),tt('Encore {n} stickers à gagner en battant des monstres.',{n:left}))}</p>`:''}</div>
+  ${mons.length?`<div class="albbox" data-box="m">${tray(mons)}</div>`:''}
+  <div class="albbox" data-box="d"><div class="decs">${['',...decs].map(id=>`<button class="dec" data-bg="${id}" aria-pressed="${page().bg===id}" aria-label="${esc(cap(decorName(id)))}"><span class="dimg" style="background:${decorBg(id,1)} center/cover"></span><small>${esc(cap(decorName(id)))}</small></button>`).join('')}</div>
+  ${decLeft>0?`<p class="note">${pl(decLeft,tt('Encore {n} décor à gagner en battant des monstres.',{n:decLeft}),tt('Encore {n} décors à gagner en battant des monstres.',{n:decLeft}))}</p>`:''}
+  ${A.pages.length>1?`<div class="delrow"><button class="btn del" id="delpage">${ico('peeloff')}<span>${tt('Supprimer la page {n}',{n:pi+1})}</span></button></div>`:''}</div></div></div>`;
+ const showTab=()=>{view().querySelectorAll('[data-box]').forEach(b=>b.hidden=b.dataset.box!==albTab);view().querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===albTab))};
+ view().querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{albTab=b.dataset.kind;showTab();const l=view().querySelector('.alblist');if(l)l.scrollTop=0});showTab();
  const P=$('albpage');
  let bgOn=null;
  const draw=()=>{if(bgOn!==page().bg){bgOn=page().bg;P.style.background=`${decorBg(page().bg)} center/cover`}
@@ -95,6 +107,6 @@ function albumScreen(pageId){header(tt('Mon album'),'#');let A=albumGet(),pi=Mat
  if($('delpage')){let armed=0;$('delpage').onclick=()=>{const b=$('delpage');if(page().s.length&&Date.now()-armed>4000){armed=Date.now();b.classList.add('sure');b.querySelector('span').textContent=tt('Touche encore pour supprimer');sfx('swish');setTimeout(()=>{if(b.isConnected&&Date.now()-armed>=4000){b.classList.remove('sure');b.querySelector('span').textContent=tt('Supprimer la page {n}',{n:pi+1})}},4100);return}
   if(A.pages.length<=1)return;A.pages.splice(pi,1);save();sfx('swish');go('#album/'+Math.min(pi+1,A.pages.length))}}
  if($('addpage'))$('addpage').onclick=()=>{if(A.pages.length>=ALBUM_MAX)return;A.pages.push({bg:'',s:[]});save();go('#album/'+A.pages.length)};
- view().querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{page().bg=b.dataset.bg;save();sfx('swish');view().querySelectorAll('[data-bg]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+ view().querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{page().bg=b.dataset.bg;save();sfx('swish');view().querySelectorAll('[data-bg]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('kdec').style.background=decPic();draw()});
  draw()}
 

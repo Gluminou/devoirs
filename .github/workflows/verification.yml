@@ -111,6 +111,11 @@ jobs:
       - name: Les textes se lisent-ils dans tous les thèmes
         run: node tools/check-contraste.mjs
 
+      # JEU-163 (Glums, 28 décembre 2026) : avec un thème, les boutons de « Mon album » passaient sous le sol. Ils se voient
+      # en entier sur 12 écrans, avec et sans thème, en trois langues, et l'album se joue (coller, tourner, enlever...).
+      - name: Les boutons de Mon album se voient
+        run: node tools/check-album.mjs
+
       # JEU-128 à 131 (retour de Glums, 26 décembre 2026) : « une fois toutes les missions terminées, il ne se passe rien ».
       # Le parcours des défis du jour, de l'accueil au tampon et à ses cadeaux, est rejoué en entier sur iPad et téléphone.
       - name: Mes défis se joue d'un bout à l'autre
