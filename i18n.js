@@ -190,6 +190,13 @@ window.I18N={
   "{n} objets avalés":"{n} objects swallowed",
  // JEU-160 Les Bouboules
   "Les Bouboules":"The Bouboules",
+ // JEU-168 what to reach, on the poster of a mini-game
+  "But : {g}":"Goal: {g}",
+  "{n} paires":"{n} pairs",
+  "{n} objets":"{n} objects",
+  "{n} mots":"{n} words",
+  "{n} drapeaux":"{n} flags",
+  "tous les nombres":"every number",
   "Réveille la bonne copine ! À deux, les Bouboules doivent faire le nombre du haut. Attention, il change !":"Wake up the right friend! Two Bouboules together must make the number at the top. Watch out, it changes!",
   "réveille {n} paires de copines.":"wake up {n} pairs of friends.",
   "Maintenant, {n} !":"Now, {n}!",
@@ -2830,6 +2837,13 @@ window.I18N={
   "{n} objets avalés":"吞了{n}件东西",
  // JEU-160 Les Bouboules
   "Les Bouboules":"圆圆宝宝",
+ // JEU-168 what to reach, on the poster of a mini-game
+  "But : {g}":"目标：{g}",
+  "{n} paires":"{n}对",
+  "{n} objets":"{n}件东西",
+  "{n} mots":"{n}个词",
+  "{n} drapeaux":"{n}面国旗",
+  "tous les nombres":"所有数字",
   "Réveille la bonne copine ! À deux, les Bouboules doivent faire le nombre du haut. Attention, il change !":"叫醒对的朋友！两个圆圆宝宝加起来要等于上面的数。小心，数会变！",
   "réveille {n} paires de copines.":"叫醒{n}对朋友。",
   "Maintenant, {n} !":"现在是{n}！",

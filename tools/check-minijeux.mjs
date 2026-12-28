@@ -25,7 +25,19 @@ const open = async hash => { const ctx = await b.newContext({ serviceWorkers: 'b
 const { ctx, p, err } = await open('#minijeux'), ids = await p.evaluate(() => Object.values(MINI).map(m => m.id));
 if (err.length) bad.push('#minijeux : ' + err.join(' ; ')); await ctx.close();
 await Promise.all(ids.map(async id => { const { ctx, p, err } = await open('#minijeux/' + id);
-  if (!await p.$('.minigame')) bad.push(id + " : le jeu ne s'ouvre pas");
+  // JEU-168: every game opens on its poster, whole on every screen (nothing to scroll, no part over another, levels wide
+  // enough for a finger), with a theme too; a closed level says why; « Jouer ! » starts the game
+  if (!await p.$('.affiche')) bad.push(id + " : l'affiche ne s'ouvre pas");
+  for (const [w, h] of [[1180, 820], [820, 1180], [1024, 768], [1080, 810], [1440, 900], [390, 844], [375, 667], [360, 740]]) for (const th of [null, { cat: 'science', i: 1 }]) { await p.setViewportSize({ width: w, height: h });
+    const r = await p.evaluate(async th => { window.themePreview = th; themeOn = '?'; applyTheme(); await new Promise(f => setTimeout(f, 60)); const R = e => e.getBoundingClientRect(), a = document.querySelector('.affiche'), out = [], A = R(a), hit = (x, y) => x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1;
+      if (innerHeight > 700 && document.documentElement.scrollHeight > innerHeight + 1) out.push('il faut défiler'); if (document.documentElement.scrollWidth > innerWidth) out.push('déborde en largeur');
+      const P = [...a.querySelectorAll('.mguide,.afbub,.afchips>span,.mlvb,.afplay')]; P.forEach((e, i) => { const q = R(e); if (q.left < A.left || q.right > A.right || q.top < A.top || q.bottom > A.bottom) out.push(e.className + ' sort du cadre'); P.slice(i + 1).forEach(f => { if (hit(q, R(f))) out.push(e.className + ' sur ' + f.className); }); });
+      if (R(a.querySelector('.afhero')).height < 90) out.push('plus de place pour le jeu');
+      const B = R(a.querySelector('.afbub')); for (const e of a.querySelectorAll('.afmots>*,.aftutti,.memc,.afflags img,.afmon img')) { const q = R(e); if (q.width < 30) out.push('dessin trop petit'); if (q.left + 6 < B.right && q.right - 6 > B.left && q.top + 6 < B.bottom) out.push('la bulle couvre le jeu'); } return [...new Set(out)]; }, th);
+    if (r.length) bad.push(`${id} : affiche ${w} x ${h}${th ? ' avec un thème' : ''}, ${r.join(' ; ')}`); }
+  await p.setViewportSize({ width: 1180, height: 820 });
+  if (await p.$('.mlvb[data-shut]')) { const t = await p.evaluate(() => { const r = document.querySelector('.minirule'), a = r.textContent; document.querySelector('.mlvb[data-shut]').click(); return r.textContent !== a; }); if (!t) bad.push(id + " : un niveau fermé ne dit pas pourquoi"); }
+  if (['memory', 'motsmeles', 'drapeaux'].includes(id)) { await p.click('#cgo'); await p.waitForTimeout(300); if (await p.$('.affiche') || !await p.$('.minigame #mclock')) bad.push(id + ' : « Jouer ! » ne lance pas la partie'); }
   // the catapult: a game starts on « Jouer ! », fills the screen, and leaves nothing behind
   if (id === 'catapulte') { const n = await p.evaluate(() => { const l = []; for (let v = 0; v <= 10; v++) { const w = cataPick(v); if (w.length !== 8 || new Set(w.map(x => x.say)).size !== 8) l.push(v); } return l; });
     if (n.length) bad.push('catapulte : moins de 8 mots différents aux niveaux ' + n);
@@ -34,7 +46,8 @@ await Promise.all(ids.map(async id => { const { ctx, p, err } = await open('#min
     await p.click('.cataq'); await p.waitForTimeout(200); if (await p.$('#cata')) bad.push('catapulte : la croix ne ferme pas le jeu'); }
   // JEU-160: a game starts on « Jouer ! »; at every level the numbers differ from one turn to the next, the first drop finds
   // its friend, the number changes in time, and the cross leaves nothing behind
-  if (id === 'bouboules') { const n = await p.evaluate(() => Array.from({ length: 11 }, (_, l) => l).filter(l => { const s = boubSuite(l); return s.length < 2 || s.some((x, i) => i && x === s[i - 1]); }));
+  if (id === 'bouboules') { const d = await p.evaluate(() => { const D = window._miniDemo; if (!D || !D.S.live) return 'ne joue pas'; for (let i = 0; i < 2400 && D.S.live; i++) D.S.tick(1 / 60); return D.S.live && !D.state().pairs ? 'ne trouve aucune paire' : ''; }); if (d) bad.push('bouboules : la partie de l’affiche ' + d);
+    const n = await p.evaluate(() => Array.from({ length: 11 }, (_, l) => l).filter(l => { const s = boubSuite(l); return s.length < 2 || s.some((x, i) => i && x === s[i - 1]); }));
     if (n.length) bad.push('bouboules : le nombre ne change pas aux niveaux ' + n);
     await p.evaluate(() => { miniPick.bouboules = 5; }); await p.click('#cgo'); await p.waitForTimeout(300);
     const r = await p.evaluate(() => { const M = _mini, s = M.state(), f = s.balls.filter(b => b.n + s.hand.n === s.TG).sort((a, b) => a.y - b.y)[0]; if (!f) return 'la première Bouboule n’a pas de copine';

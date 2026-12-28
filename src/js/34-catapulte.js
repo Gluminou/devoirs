@@ -28,9 +28,7 @@ function cataGoal(l){return l<6?5:6}
 
 // the page of the game: the rule, the levels, « Jouer ! »; the game itself fills the screen
 function miniCatapulte(cat){const say=cataRule();
- view().innerHTML=`<div class="minigame catap">${miniGuide(say)}${miniLevels('catapulte')}<div class="catapic"><img src="art/mon/orthographe-1.webp" alt="" draggable="false"><img src="art/mon/orthographe-3.webp" alt="" draggable="false"><img src="art/mon/orthographe-4.webp" alt="" draggable="false"></div>
-  <button class="btn main big" id="cgo">${tt('Jouer !')}</button></div>`;
- gSpeak(say);miniLevelsWire('catapulte',()=>miniCatapulte(cat));$('cgo').onclick=()=>{hush();cataPlay(cat)}}
+ miniAffiche('catapulte',{say,decor:'orthographe-2',hero:`<div class="afmon">${[1,3,4].map(i=>`<img style="--i:${i}" src="art/mon/orthographe-${i}.webp" alt="" draggable="false">`).join('')}</div>`,but:tt('{n} mots',{n:cataGoal(miniLv('catapulte'))}),start:()=>cataPlay(cat)})}
 
 function cataPlay(cat){
  const lv=miniLv('catapulte'),list=cataPick(lv),lang=cataLang()==='en'?'en-GB':'fr-FR',BATTLE=12,INK='#2A2340',PAINT=['#ff4f8b','#ffb400','#23b5d3','#7ac143','#9b5de5','#ff6b35','#2f7bff'];

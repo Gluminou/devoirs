@@ -32,8 +32,6 @@ function miniArt(cat){const m=MINI[cat];if(!m)return '🎮';
 const miniLw=e=>{const k=[...String(e)].filter(c=>c!=='\ufe0f').map(c=>c.codePointAt(0).toString(16)).join('-');
  return `<img class="lwi" src="art/lw/${k}.webp" alt="" draggable="false" onerror="this.replaceWith(document.createTextNode(${esc(JSON.stringify(String(e)))}))">`};
 const MINI_STAR=`<img class="mstar" src="art/lw/2b50.webp" alt="" draggable="false">`;
-// the guide over the rule, as in the first launch
-const miniGuide=say=>`<div class="minihead"><img class="mguide" src="${GUIDE.img('point')}" alt="" draggable="false"><p class="minirule">${esc(say)}</p></div>`;
 const miniBest=id=>+store.get('devoirs.mini.'+id+'.best',0)||0;
 // which games she has: the ladder step 'M0' won in that subject (its 6th monster)
 // (JEU-57, a first mini-game at the 4th victory of any subject, is gone: only the Excel ladder decides, JEU-148)
@@ -67,11 +65,6 @@ function miniEnd(id,score,again,line,won){const best=miniBest(id),rec=score>best
  if(rec)setTimeout(endParty,300);setTimeout(()=>{if($('mgo')&&view().querySelector('.bigguide'))gSpeak(rec?G_SAY.record:won?G_SAY.bravo:G_SAY.tried)},700);$('mgo').onclick=()=>{miniPick[id]=lv;again()};$('mback').onclick=()=>go('#minijeux');
  if($('mnext'))$('mnext').onclick=()=>{miniPick[id]=lv+1;again()};if($('mfight'))$('mfight').onclick=()=>go('#'+cat)}
 // a clock bar for the game, and the time up
-// JEU-78: the game waits for « Jouer ! » (as the catapult does): Gribouille reads the rule, nothing moves, the clock has
-// not started; the button sits above the game, which stays dimmed and untouchable until then.
-function miniGo(start){const g=view().querySelector('.minigame');if(!g)return start();g.classList.add('mwait');
- const b=document.createElement('button');b.className='btn main big mgo';b.textContent=tt('Jouer !');
- b.onclick=()=>{b.remove();g.classList.remove('mwait');clearTimeout(miniWhyT);miniRuleBack();sfx('tick');start()};const at=g.querySelector('.mclockw');g.insertBefore(b,at||null)}
 function miniClock(sec,done){const bar=$('mclock');let t0=Date.now(),seen=t0,stop=false;
  const tick=()=>{if(stop||!bar||!bar.isConnected)return;const now=Date.now();if(phoneTurned())t0+=now-seen;seen=now; // JEU-97: the clock waits while the phone is on its side
   const left=Math.max(0,sec-(Date.now()-t0)/1000);bar.style.width=(100*left/sec)+'%';if(left<=0){stop=true;return done()}requestAnimationFrame(tick)};
@@ -94,22 +87,22 @@ function miniWords(need=6){const P=window.LECT&&LECT.PACKS;if(!P)return [];const
    as the cards need, in portrait and in landscape, so the 26 cards of level 10 fit the screen without scrolling. */
 function miniMemGrid(n){const cp=n<=16?4:n<=20?5:n<=24?6:6,cl=n<=12?6:n<=18?6:n<=24?8:9;
  return `--cp:${cp};--rp:${Math.ceil(n/cp)};--cl:${cl};--rl:${Math.ceil(n/cl)};--mwl:${n>18?1100:900}px`}
-function miniMemory(cat){const lv=miniLv('memory'),NP=Math.max(4,lv+3),W=[...miniWords(NP)].sort(()=>Math.random()-.5),seen=new Set(),six=[];
+const miniMemN=l=>Math.max(4,l+3);
+function miniMemory(cat){miniAffiche('memory',{say:tt('Trouve les paires : un mot et son image !'),decor:'lecture-1',hero:afMemory(),but:tt('{n} paires',{n:miniMemN(miniLv('memory'))}),start:()=>miniMemoryPlay(cat)})}
+function miniMemoryPlay(cat){const lv=miniLv('memory'),NP=miniMemN(lv),W=[...miniWords(NP)].sort(()=>Math.random()-.5),seen=new Set(),six=[];
  for(const x of W){if(seen.has(x.e)||seen.has(x.w))continue;seen.add(x.e);seen.add(x.w);six.push(x);if(six.length===NP)break}
  if(six.length<3){view().innerHTML=`<p class="note">${tt('Pas encore assez de mots : continue la Lecture !')}</p>`;return}
  const cards=six.flatMap((x,i)=>[{i,t:'w',x},{i,t:'p',x}]).sort(()=>Math.random()-.5);let open=[],found=0,turns=0,live=true;
- const say=tt('Trouve les paires : un mot et son image !');
- view().innerHTML=`<div class="minigame memory">${miniGuide(say)}${miniLevels('memory')}<div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div>
+ view().innerHTML=`<div class="minigame memory"><div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div>
   <div class="memgrid" style="${miniMemGrid(NP*2)}">${cards.map((c,k)=>`<button class="memc" data-k="${k}" aria-label="${tt('Carte {n}',{n:k+1})}"><span class="mback"><i class="mbi">${MINI_IMG('1f4d6')}</i></span><span class="mface${c.t==='w'?' mw':''}"${c.t==='w'?` lang="${c.x.lang.slice(0,2)}" style="--n:${Math.max(4,[...c.x.w].length)}"`:''}>${c.t==='w'?esc(c.x.w):miniLw(c.x.e)}</span></button>`).join('')}</div></div>`;
- gSpeak(say);
  const finish=()=>{live=false;off();const pts=found*10+Math.max(0,(found===six.length?30:0)-Math.max(0,turns-six.length)*2);
-  setTimeout(()=>miniEnd(MINI.lecture.id,pts,()=>miniMemory(cat),pl(found,tt('{n} paire trouvée',{n:found}),tt('{n} paires trouvées',{n:found}))+` · ${tt('{n} points',{n:pts})}`,found===six.length),found===six.length?700:0)};
+  setTimeout(()=>miniEnd(MINI.lecture.id,pts,()=>miniMemoryPlay(cat),pl(found,tt('{n} paire trouvée',{n:found}),tt('{n} paires trouvées',{n:found}))+` · ${tt('{n} points',{n:pts})}`,found===six.length),found===six.length?700:0)};
  view().querySelectorAll('.memc').forEach(b=>b.onclick=()=>{if(!live||b.classList.contains('up')||open.length>=2)return;const c=cards[+b.dataset.k];b.classList.add('up');sfx('tick');
   if(c.t==='w')speak(c.x.w,c.x.lang,.8);open.push(b);if(open.length<2)return;turns++;
   const [a,z]=open.map(o=>cards[+o.dataset.k]);
   if(a.i===z.i){found++;$('mpts').textContent=found;open.forEach(o=>o.classList.add('got'));open=[];sfx('pop');if(found===six.length)finish()}
   else setTimeout(()=>{open.forEach(o=>o.classList.remove('up'));open=[]},900)});
- let off=()=>{};miniGo(()=>{off=miniClock(Math.max(MINI_SEC*1.5,NP*12),finish)});miniLevelsWire('memory',()=>{live=false;off();miniMemory(cat)});window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
+ const off=miniClock(Math.max(MINI_SEC*1.5,NP*12),finish);window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
 
 /* ---------- JEU-27 and JEU-31 (Glums 2026-12-22): a mini-game for Dictée, Science and Geography ----------
    Each reuses its subject and the drawings already in the app; nothing to pay. Histoire and Orthographe come later. */
@@ -137,7 +130,7 @@ function miniLevelsWire(id,again){view().querySelectorAll('.mlvb[data-lv]').forE
 // JEU-96: the reason takes the place of the rule, in the bubble of the Gribouille already on the screen (one Gribouille
 // per screen, DA), for a few seconds; the rule comes back by itself, or at « Jouer ! »
 let miniWhyT=0;
-function miniSayWhy(text){const r=view().querySelector('.minirule');if(!r)return;if(r.dataset.rule==null)r.dataset.rule=r.textContent;r.textContent=text;r.classList.add('mwhy');
+function miniSayWhy(text){const r=view().querySelector('.minirule');if(!r)return;if(r.dataset.rule==null)r.dataset.rule=r.textContent;r.textContent=miniGlue(text);r.classList.add('mwhy');
  clearTimeout(miniWhyT);miniWhyT=setTimeout(miniRuleBack,6000)}
 function miniRuleBack(){const r=view().querySelector('.minirule.mwhy');if(r){r.textContent=r.dataset.rule;r.classList.remove('mwhy')}}
 // JEU-96 (25/12): a closed level says why when touched: more victories in the subject (the ladder's tranches of
@@ -158,7 +151,8 @@ const MINI_LV={motsmeles:l=>({S:7+Math.floor(l/3),n:Math.min(8,4+Math.floor(l/2)
 function miniWordList(){const lang=(dLangs()[0])||'fr-FR',top=Math.max(16,Math.min(100,nRange(nLevel(lang),lang)[1])),out=[];
  for(let n=0;n<=top;n++){let w;try{w=NumWords.say(n,lang)}catch(e){w=''}w=String(w||'').toUpperCase();if(/^[\p{L}]{2,8}$/u.test(w)&&!out.some(x=>x.w===w))out.push({n,w})}
  return {lang,words:out}}
-function miniMotsMeles(cat){const {lang,words}=miniWordList(),P=MINI_LV.motsmeles(miniLv('motsmeles')),S=lang==='zh-CN'?Math.min(P.S,6)-1:P.S;let pick5=shuffle(words.filter(x=>[...x.w].length<=S)).slice(0,P.n);
+function miniMotsMeles(cat){miniAffiche('motsmeles',{say:tt('Trouve les nombres cachés : glisse ton doigt sur chaque mot !'),decor:'dictee-3',hero:afMots(),but:tt('tous les nombres'),start:()=>miniMotsPlay(cat)})}
+function miniMotsPlay(cat){const {lang,words}=miniWordList(),P=MINI_LV.motsmeles(miniLv('motsmeles')),S=lang==='zh-CN'?Math.min(P.S,6)-1:P.S;let pick5=shuffle(words.filter(x=>[...x.w].length<=S)).slice(0,P.n);
  // place the words across or down, never crossing a different letter; random letters fill the rest
  let G,placed;for(let t=0;t<60;t++){G=Array.from({length:S},()=>Array(S).fill(''));placed=[];
   for(const x of pick5){const L=P.back&&Math.random()<.4?[...x.w].reverse():[...x.w];let ok=false;for(let u=0;u<80&&!ok;u++){const down=Math.random()<.5,r=rnd(0,down?S-L.length:S-1),c=rnd(0,down?S-1:S-L.length);
@@ -166,11 +160,11 @@ function miniMotsMeles(cat){const {lang,words}=miniWordList(),P=MINI_LV.motsmele
   if(placed.length===pick5.length)break}
  const AB=lang==='zh-CN'?[...new Set(words.flatMap(x=>[...x.w]))]:[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
  G=G.map(row=>row.map(v=>v||pick(AB)));
- const say=tt('Trouve les nombres cachés : glisse ton doigt sur chaque mot !');let found=new Set(),live=true;
- view().innerHTML=`<div class="minigame motsm">${miniGuide(say)}${miniLevels('motsmeles')}<div class="mclockw"><i id="mclock"></i></div>
+ let found=new Set(),live=true;
+ view().innerHTML=`<div class="minigame motsm"><div class="mclockw"><i id="mclock"></i></div>
   <div class="mmclues">${placed.map((x,i)=>`<span class="mmclue" data-i="${i}">${x.n}</span>`).join('')}</div>
   <div class="mmgrid" id="mmg" style="--s:${S}">${G.map((row,r)=>row.map((v,c)=>`<span class="mmc" data-r="${r}" data-c="${c}">${esc(v)}</span>`).join('')).join('')}</div></div>`;
- gSpeak(say);const grid=$('mmg');let a=null,cur=[];
+ const grid=$('mmg');let a=null,cur=[];
  const cellAt=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.classList.contains('mmc')?[+el.dataset.r,+el.dataset.c]:null};
  const line=(p,q)=>{if(p[0]===q[0]){const s=Math.sign(q[1]-p[1]);return Array.from({length:Math.abs(q[1]-p[1])+1},(_,j)=>[p[0],p[1]+s*j])}
   if(p[1]===q[1]){const s=Math.sign(q[0]-p[0]);return Array.from({length:Math.abs(q[0]-p[0])+1},(_,j)=>[p[0]+s*j,p[1]])}return [p]};
@@ -184,8 +178,8 @@ function miniMotsMeles(cat){const {lang,words}=miniWordList(),P=MINI_LV.motsmele
   grid.parentNode.querySelector(`.mmclue[data-i="${hit}"]`).classList.add('got');speak(String(x.n),lang,.8);if(found.size===placed.length)finish()};
  ['pointerup','pointercancel'].forEach(ev=>grid.addEventListener(ev,up));
  const finish=()=>{if(!live)return;live=false;off();const pts=found.size*10+(found.size===placed.length?20:0);
-  setTimeout(()=>miniEnd(MINI.dictee.id,pts,()=>miniMotsMeles(cat),pl(found.size,tt('{n} nombre trouvé',{n:found.size}),tt('{n} nombres trouvés',{n:found.size}))+` · ${tt('{n} points',{n:pts})}`,found.size===placed.length),found.size===placed.length?700:0)};
- let off=()=>{};miniGo(()=>{off=miniClock(MINI_SEC*1.5,finish)});miniLevelsWire('motsmeles',()=>{live=false;off();miniMotsMeles(cat)});window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
+  setTimeout(()=>miniEnd(MINI.dictee.id,pts,()=>miniMotsPlay(cat),pl(found.size,tt('{n} nombre trouvé',{n:found.size}),tt('{n} nombres trouvés',{n:found.size}))+` · ${tt('{n} points',{n:pts})}`,found.size===placed.length),found.size===placed.length?700:0)};
+ const off=miniClock(MINI_SEC*1.5,finish);window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
 
 /* Drapeaux éclair (Geography): a country is named, she taps its flag among three. The countries she has met in her
    geography levels (all the flagged countries until she meets some). */
@@ -193,16 +187,15 @@ const MINI_FLAGS='ar at au be br ca ch cl cn co de dk dz eg es fi fr gb gr hk id
 function miniFlagPool(){let met=[];try{const L=level('geo');met=[...new Set(geoAll().filter(l=>l.kind==='countries'&&l.at<=L).flatMap(l=>l.items))].filter(x=>MINI_FLAGS.includes(x))}catch(e){}
  return met.length>=6?met:MINI_FLAGS}
 function miniDrapeaux(cat){if(!window.GEO){view().innerHTML=`<p class="note">${tt('Chargement de la carte…')}</p>`;return setTimeout(()=>{if(location.hash==='#minijeux/'+MINI.geo.id)miniDrapeaux(cat)},800)}
- const pool=miniFlagPool(),P=MINI_LV.drapeaux(miniLv('drapeaux')),say=tt('Touche le bon drapeau, le plus vite possible !');let score=0,live=true,cur=null,last=null;
- view().innerHTML=`<div class="minigame drap">${miniGuide(say)}${miniLevels('drapeaux')}<div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div>
+ const l=miniLv('drapeaux');miniAffiche('drapeaux',{say:tt('Touche le bon drapeau, le plus vite possible !'),decor:'geo-0',hero:afFlags(),but:tt('{n} drapeaux',{n:MINI_GOAL.drapeaux.n(l)}),start:()=>miniDrapPlay(cat)})}
+function miniDrapPlay(cat){const pool=miniFlagPool(),P=MINI_LV.drapeaux(miniLv('drapeaux'));let score=0,live=true,cur=null,last=null;
+ view().innerHTML=`<div class="minigame drap"><div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div>
   <p class="drapname" id="dname"></p><div class="flags drapf" id="dflags"></div></div>`;
- gSpeak(say);
- const next=()=>{if(!live)return;let id;do{id=pick(pool)}while(id===last&&pool.length>1);last=id;const N=gname(id);cur=id;
+ const next=()=>{if(!live||!$('dname'))return;let id;do{id=pick(pool)}while(id===last&&pool.length>1);last=id;const N=gname(id);cur=id;
   $('dname').textContent=cap(N.n);const three=shuffle([id,...shuffle((pool.length>=P.k?pool:MINI_FLAGS).filter(x=>x!==id)).slice(0,P.k-1)]);
   $('dflags').innerHTML=three.map(x=>`<button class="gf" data-f="${x}"><img src="flags/${x}.svg" alt=""></button>`).join('');
   setTimeout(()=>{if(live&&cur===id)speak(cap(N.n),UI_VOICE,.9)},0);
   $('dflags').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{if(!live||cur!==id)return;const ok=b.dataset.f===id;b.classList.add(ok?'ok':'no');
    if(ok){score++;$('mpts').textContent=score;sfx('pop')}else{sfx('tick');const g=$('dflags').querySelector(`[data-f="${id}"]`);if(g)g.classList.add('ok')}cur=null;setTimeout(next,ok?450:1100)})};
- let off=()=>{};
- miniGo(()=>{next();off=miniClock(MINI_SEC,()=>{live=false;miniEnd(MINI.geo.id,score,()=>miniDrapeaux(cat),pl(score,tt('{n} bon drapeau',{n:score}),tt('{n} bons drapeaux',{n:score})),score>=MINI_GOAL.drapeaux.n(miniLv('drapeaux')))})});miniLevelsWire('drapeaux',()=>{live=false;off();miniDrapeaux(cat)});
+ next();const off=miniClock(MINI_SEC,()=>{live=false;miniEnd(MINI.geo.id,score,()=>miniDrapPlay(cat),pl(score,tt('{n} bon drapeau',{n:score}),tt('{n} bons drapeaux',{n:score})),score>=MINI_GOAL.drapeaux.n(miniLv('drapeaux')))});
  window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}

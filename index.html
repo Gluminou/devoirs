@@ -1239,9 +1239,6 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .mcards .mcb{left:6%;top:12%;transform:rotate(-10deg);background:repeating-linear-gradient(45deg,var(--t-lecture),var(--t-lecture) 6px,color-mix(in srgb,var(--t-lecture) 75%,#fff) 6px 12px)}
 .mcards .mcf{right:6%;top:6%;transform:rotate(8deg);background:#FFFDF6}.mcards .mcf img{width:80%;height:80%;filter:none}
 .minigame{display:flex;flex-direction:column;gap:10px;align-items:stretch}
-.minihead{display:flex;align-items:center;justify-content:center;gap:10px}.mguide{width:clamp(56px,12vw,84px);height:auto;flex:none;animation:pop .5s ease-out}
-.minirule{margin:0;text-align:left;font-family:var(--display);font-size:clamp(20px,5vw,28px);font-weight:700}
-.minirule.mwhy{font-family:var(--body);font-size:clamp(15px,3.6vw,19px);line-height:1.3;max-width:460px} /* JEU-96 */
 .mclockw{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.mclockw i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#34D399,#F5C542);border-radius:99px}
 .mscore{display:flex;align-items:center;justify-content:center;gap:6px;font-family:var(--display);font-size:26px}.mstar{width:30px;height:30px;object-fit:contain}
 /* Glums 22/12 (layout of the memory): the 12 cards always fit on the screen, without scrolling: 4 x 3 standing up,
@@ -1442,9 +1439,76 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .mmc{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;background:var(--paper);border:2px solid var(--line);font-family:var(--display);font-weight:700;font-size:clamp(18px,5vw,30px)}.mmc.sel{background:#FDE68A;border-color:#F5C542}.mmc.got{background:color-mix(in srgb,#34D399 35%,var(--paper));border-color:#34D399}
 .drapname{text-align:center;font-family:var(--display);font-weight:700;font-size:clamp(26px,7vw,40px);margin:6px 0}.drapf{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:560px;margin:0 auto}.drapf:has(.gf:nth-child(4):last-child){grid-template-columns:repeat(2,1fr);max-width:420px}.drapf .gf.ok{outline:4px solid #34D399}.drapf .gf.no{outline:4px solid #E5484D}
 /* JEU-32: the levels of a mini-game */
-.mlv{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin:2px auto 6px;max-width:560px}
-.mlvb{min-width:28px;height:30px;border-radius:9px;border:2px solid var(--line);background:var(--paper);font:700 14px var(--display);color:inherit;padding:0 4px;display:grid;place-items:center}
-.mlvb.on{background:var(--accent,#4F46E5);border-color:var(--accent,#4F46E5);color:#fff}.mlvb:disabled,.mlvb[data-shut]{opacity:.55}.mlvb .mlock{width:16px;height:16px}
+/* JEU-168 (Glums' choice, 28/12): the poster of a mini-game, before « Jouer ! » (53-affiche-mini-jeux.js). The place of the
+   game fills the screen under the title and above the theme's ground; the middle (.afhero) takes the height that is left,
+   and what it shows is measured in it (cqw, cqh). Its boxes are white in every theme, so their text colour is fixed. */
+.wrap:has(.affiche){max-width:1500px;padding-bottom:calc(var(--ground-h) + 14px)}
+.affiche{position:relative;isolation:isolate;gap:0;color:#1F2A44;overflow:hidden;border:3px solid #2B1E3F;border-radius:28px;background:#2a1a5e var(--af) 50% 60%/cover;
+ height:calc(100svh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--band-h) - var(--ground-h) - 118px);min-height:500px}
+.affiche::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(30,16,70,.18),transparent 30%,transparent 60%,rgba(30,16,70,.45))}
+.aftop{display:flex;align-items:flex-end;align-self:center;max-width:min(100%,740px);padding:16px 16px 0;z-index:2}
+.mguide{width:clamp(74px,13vw,116px);height:auto;flex:none;animation:pop .5s ease-out}
+.afbub{position:relative;display:flex;align-items:center;gap:12px;margin:0 0 22px 14px;padding:10px 10px 10px 18px;background:#fff;border:3px solid #2B1E3F;border-radius:22px}
+.afbub::before{content:"";position:absolute;left:-12px;bottom:18px;width:18px;height:18px;background:#fff;border:solid #2B1E3F;border-width:0 0 3px 3px;border-radius:0 0 0 5px;transform:rotate(45deg)}
+.minirule{margin:0;font:600 clamp(20px,3.3vw,28px)/1.25 var(--display);text-wrap:balance}
+.minirule.mwhy{font:700 clamp(15px,2.4vw,19px)/1.3 var(--body)} /* JEU-96 */
+.afear{flex:none;display:grid;place-items:center;width:56px;height:56px;padding:0;border:0;border-radius:50%;background:#E6EDFF;font-size:22px;cursor:pointer}
+.afhero{flex:1;min-height:0;position:relative;display:grid;place-items:center;container-type:size;margin:4px 12px 10px}
+.afchips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;margin:0 12px 12px;z-index:2}
+.afchips>span{display:flex;align-items:center;gap:7px;padding:4px 16px 4px 8px;background:#fff;border:2.5px solid #2B1E3F;border-radius:99px;font:600 clamp(17px,2.5vw,21px)/1.3 var(--display);white-space:nowrap}
+.afchips img{width:30px;height:30px;object-fit:contain}
+.afgo{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px 26px;padding:0 12px 18px;z-index:2}
+/* the levels: gold = open, white and big = the one she plays, padlock = closed; each one catches a finger on 56 px */
+.mlv{display:flex;align-items:center;justify-content:center;gap:8px}
+.mlvb{position:relative;flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:3px solid #2B1E3F;border-radius:50%;background:#FDE047;color:#2B1E3F;font:700 24px/1 var(--display);box-shadow:inset -3px -4px 0 #E9BE1B,0 3px 0 rgba(43,30,63,.55);cursor:pointer}
+.mlvb::after{content:"";position:absolute;inset:-7px}
+.mlvb+.mlvb::before{content:"";position:absolute;right:calc(100% + 4px);top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#fff}
+.mlvb.on{width:74px;height:74px;margin:0 9px;font-size:40px;background:#fff;color:#7C3AED;border-width:4px;box-shadow:0 0 0 5px #FDE047,0 0 0 8px #2B1E3F,0 6px 0 5px rgba(43,30,63,.5)}
+.mlvb.on::before{right:calc(100% + 11px)!important}.mlvb.on+.mlvb::before{right:calc(100% + 11px)}
+.mlvb[data-shut]{width:44px;height:44px;background:#D9D3EA;box-shadow:inset -3px -4px 0 #BDB4D6,0 3px 0 rgba(43,30,63,.55)}.mlvb .mlock{width:21px;height:auto}
+.afplay{display:flex;align-items:center;gap:16px;min-height:84px;padding:0 44px 8px 34px;border:4px solid #2B1E3F;border-radius:26px;background:#16A34A;color:#fff;font:700 clamp(30px,5vw,40px)/1 var(--display);box-shadow:inset 0 -8px 0 #11803A,0 6px 0 rgba(43,30,63,.6);cursor:pointer;animation:afplay 2.4s ease-in-out 2s infinite}
+.afplay svg{width:40px;height:40px;fill:#fff;stroke:#fff;stroke-width:6;stroke-linejoin:round}.afplay:active{transform:translateY(4px);animation:none}
+@keyframes afplay{0%,70%,100%{transform:none}80%{transform:scale(1.06)}90%{transform:scale(.98)}}
+/* the game that plays by itself (Les Bouboules) */
+.mdemo{position:absolute;inset:0;pointer-events:none;font-family:var(--display)}.mdemo>canvas{display:block;width:100%;height:100%}
+.mdemo .mshud{top:0;left:0;right:0;display:flex;justify-content:center}.mdemo .mshud>:not(.bbcard),.mdemo .msbig{display:none}.mdemo .bbcard b{font-size:clamp(30px,9cqh,58px)}.mdemo .bbten{grid-template-columns:repeat(5,clamp(11px,3cqh,22px))}
+/* Le Glouton: things fall into his mouth, a living one goes by */
+.afglou{position:relative;width:min(100cqw,150cqh);height:100cqh}.afglou img{position:absolute}
+.aftutti{left:50%;bottom:2%;width:min(46cqw,62cqh);translate:-50% 0;transform-origin:50% 100%;animation:aftutti .95s ease-in-out infinite}
+@keyframes aftutti{0%,55%,100%{transform:none}70%{transform:scale(1.07,.92)}85%{transform:scale(.97,1.05)}}
+.affall{left:50%;top:34%;width:min(17cqw,22cqh);margin-left:calc(min(17cqw,22cqh)/-2);opacity:0;animation:affall 3.8s linear calc(var(--i)*-.95s) infinite}
+@keyframes affall{0%{transform:translate(calc(var(--x)*3),-34cqh) rotate(var(--r));opacity:0}12%{opacity:1}78%{transform:translate(0,20cqh) rotate(calc(var(--r)*-2)) scale(.9);opacity:1}90%,100%{transform:translate(0,28cqh) scale(.2);opacity:0}}
+.afpass{left:4%;top:30%;width:min(16cqw,20cqh);animation:afpass 3.2s ease-in-out infinite alternate}
+@keyframes afpass{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(16cqh) rotate(8deg)}}
+/* Mémory des mots: the word, then its picture, turn over */
+.afmem{display:grid;grid-template-columns:repeat(3,1fr);gap:4cqw;width:min(88cqw,150cqh);align-items:center}
+.afmem .memc{display:block;pointer-events:none}.afmem .memc>span{border:4px solid #2B1E3F;border-radius:20px}.afmem .memc .mface{color:#1F2A44}.afmem .memc .mface.mw{font-size:calc(135cqi/var(--n,6))}
+.afmem .m1{rotate:-6deg}.afmem .m2{rotate:4deg}.afmem .m3{rotate:-3deg}
+.afmem .m1 .mback,.afmem .m2 .mback{animation:afback 6s ease-in-out infinite both}.afmem .m1 .mface,.afmem .m2 .mface{animation:afface 6s ease-in-out infinite both}.afmem .m2>span{animation-delay:.9s!important}
+@keyframes afback{0%,6%{transform:none}14%,88%{transform:rotateY(180deg)}96%,100%{transform:none}}
+@keyframes afface{0%,6%{transform:rotateY(180deg)}14%,88%{transform:none}96%,100%{transform:rotateY(180deg)}}
+/* Mots mêlés: the letters of the number light up one by one */
+.afmots{--c:min(82cqw/var(--n),(100cqh - 124px)/3,96px);display:grid;justify-items:center;gap:10px}.afmots>b{font-size:min(16cqh,46px)}
+.afmots>div{display:grid;grid-template-columns:repeat(var(--n),var(--c));padding:10px;background:#fff;border:4px solid #2B1E3F;border-radius:24px}
+.afmots div span{display:grid;place-items:center;height:var(--c);border-radius:14px;color:#1F2A44;font:700 calc(var(--c)*.56)/1 var(--display)}
+.afmots .hit{animation:afhit 4.4s linear calc(var(--i)*.28s) infinite both}
+@keyframes afhit{0%,14%{background:transparent}18%,84%{background:#86EFAC}90%,100%{background:transparent}}
+/* Drapeaux éclair and La catapulte: what the game shows, hopping one after the other */
+.afflags,.afmon{display:flex;align-items:flex-end;justify-content:center;gap:4cqw;width:100%}
+.afflags img{width:min(27cqw,44cqh);border:4px solid #fff;outline:3px solid #2B1E3F;border-radius:12px;animation:afhop 3.6s ease-in-out calc(var(--i)*1.2s) infinite}
+.afmon img{width:min(29cqw,58cqh);height:auto;animation:afhop 3.6s ease-in-out calc(var(--i)*.7s) infinite}
+@keyframes afhop{0%,30%,100%{transform:none}10%{transform:translateY(-12%) scale(1.12) rotate(-3deg)}20%{transform:scale(1.02,.97)}}
+@media(max-width:600px){.aftop{padding:10px 10px 0}.afbub{margin-left:12px;padding:7px 8px 7px 14px;gap:8px}.afchips{margin-bottom:10px;gap:6px}.afchips>span{font-size:16px;padding:3px 11px 3px 6px;gap:5px}.afchips img{width:26px;height:26px}
+ .minirule.long{font-size:17px}
+ .mlv{flex-wrap:wrap;max-width:344px;gap:7px 8px}.mlvb{width:44px;height:44px}.mlvb.on{width:54px;height:54px;font-size:30px}.mlvb::after{inset:-4px}.mlvb:nth-child(6)::before{display:none}.afgo{padding-bottom:14px;gap:12px}.afplay{min-height:74px}}
+@media(max-width:600px) and (max-height:760px){.affiche{min-height:474px}.aftop{padding-top:6px}.mguide{width:62px}.afbub{margin-bottom:12px;padding-block:4px}.minirule{font-size:18px}.minirule.long,.minirule.mwhy{font-size:15px}.afear{width:48px;height:48px}.afhero{margin-block:2px 6px}.afchips{margin-bottom:7px}.afgo{gap:9px;padding-bottom:9px}.afplay{min-height:62px;font-size:28px}.afplay svg{width:30px;height:30px}.afchips{flex-wrap:nowrap}.afchips>span{font-size:14px;padding-right:9px}.afchips img{width:22px;height:22px}}
+@media(max-width:374px){.mlvb{width:41px;height:41px}.mlvb[data-shut]{width:40px;height:40px}.mlv{gap:7px}}
+@container (max-height:235px){.afmots{grid-auto-flow:column;align-items:center;gap:14px;--c:min(60cqw/var(--n),(100cqh - 30px)/3)}}
+@media(orientation:landscape) and (min-width:900px){.aftop{position:absolute;left:18px;top:18px;flex-direction:column-reverse;align-items:flex-start;padding:0;width:min(33%,420px)}.mguide{width:clamp(110px,20vh,170px)}
+ .afbub{margin:0 0 16px}.afbub::before{left:52px;bottom:-12px;border-width:0 3px 3px 0;border-radius:0 0 5px}.afchips{position:absolute;right:18px;top:18px;margin:0;flex-direction:column;align-items:flex-end}.afhero{margin:16px 24% 12px}.afgo{padding-bottom:16px}}
+@media(orientation:landscape) and (min-width:900px) and (max-width:1250px){.aftop{width:32%}.afhero{margin-left:34%;margin-right:14%}} /* iPads: the game stays clear of the bubble */
+.afoff *{animation-play-state:paused!important} /* a game drawn over its poster: nothing moves behind it */
+@media(prefers-reduced-motion:reduce){.affiche *{animation:none!important}.affall{opacity:1;transform:translate(calc(var(--x)*3),calc((var(--i) - 3)*9cqh)) rotate(var(--r))}.afmots .hit{background:#86EFAC}.afmem .m1 .mback,.afmem .m2 .mback{transform:rotateY(180deg)}.afmem .m1 .mface,.afmem .m2 .mface{transform:none}}
 .minicard .mlvl{font-weight:800}.mlvup{font-weight:800;color:#16A34A}
 
 /* JEU-44: the correction card of a wrong answer, the same in every subject (fixCard in 03-ecrans.js) */
@@ -1645,7 +1709,6 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .eggpick .egg-crack{display:none}
 @media (prefers-reduced-motion:reduce){.eggi{animation:none!important}}
 /* JEU-59 « La catapulte à peinture » (Orthographe): the page of the game, then the game over the whole screen */
-.catapic{display:flex;justify-content:center;align-items:flex-end;gap:clamp(8px,4vw,28px);margin:18px 0}.catapic img{width:min(27%,150px);height:auto}.catap #cgo{align-self:center;min-width:220px}
 .cataart{position:relative;display:inline-grid;place-items:center}.cataart>*{grid-area:1/1;width:100%;height:100%}.cataart img{width:72%!important;height:72%!important;object-fit:contain}
 html.cataon{overflow:hidden}
 .cata{position:fixed;inset:0;z-index:68;background:#c98f5c;color:#2A2340;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden}
@@ -1663,7 +1726,6 @@ html.cataon{overflow:hidden}
 .catax{position:absolute;left:12px;right:12px;top:42%;text-align:center;font-size:clamp(36px,9vw,76px);color:#ffd34d;opacity:0;pointer-events:none}
 .cataf{position:absolute;font:700 46px/1.2 var(--read);background:#fff;border:3px solid #2A2340;border-radius:12px;padding:0 14px;color:#1e7d43;pointer-events:none}
 /* JEU-160 « Les Bouboules » (Maths): the page of the game, then the full-screen stage (50-mini-scene.js) */
-.boubpic{display:grid;place-items:center;margin:18px 0}.boubpic svg{width:min(62%,300px);height:auto}
 .mstage{position:fixed;inset:0;z-index:68;color:#2B1E3F;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden;font-family:var(--display)}
 .mstage canvas{display:block;touch-action:none}.mstage>canvas{width:100%;height:100%}
 .mshud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px;align-items:center;pointer-events:none}
@@ -1680,7 +1742,7 @@ html.cataon{overflow:hidden}
 /* JEU-161 « Le Glouton » (Science): its bar, its hearts, its clock */
 .glbar,.glclock{position:relative;height:34px;border-radius:20px;border:3px solid #2B1E3F;background:#fff;overflow:hidden}.glbar i,.glclock i{display:block;height:100%;width:0;background:#A78BFA;border-radius:0 20px 20px 0;transition:width .25s}
 .glbar b{position:absolute;inset:0;display:grid;place-items:center;font-size:21px;font-weight:700}.gl .bblives img{width:clamp(22px,4vw,32px);height:auto}
-.glclock{grid-column:2;grid-row:2;height:14px}.glclock i{width:100%;background:#22C55E;transition:none}.glclock[hidden]{display:none}.boubpic .gluimg{width:min(62%,300px);height:auto}
+.glclock{grid-column:2;grid-row:2;height:14px}.glclock i{width:100%;background:#22C55E;transition:none}.glclock[hidden]{display:none}
 @media(max-height:620px){.bbcard b{font-size:36px}.mstage .msquit,.bbnext{width:48px;height:48px}.bbnext canvas{width:42px;height:42px}}
 /* CON-73: Orthographe in several languages: the language chips of the exercises, and the line of the next bonus */
 .orthlangs{justify-content:center;margin:6px 0 4px}
@@ -1693,9 +1755,6 @@ html.cataon{overflow:hidden}
  .hpage .tiles.coll:has(>.tile:nth-child(9)) .tile{padding:4px 8px}}
 @media (orientation:landscape) and (min-width:900px){.hpage .tiles.coll:has(>.tile:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:600px){.hp3 .tiles.coll:has(>.tile:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}.hp3 .tiles.coll:has(>.tile:nth-child(9)) .tile{padding:8px 8px}}
-/* JEU-78: a mini-game waits for « Jouer ! »: the game is dimmed and cannot be touched, the clock bar is full */
-.minigame .mgo{display:block;margin:10px auto}
-.minigame.mwait>:not(.minihead):not(.mlv):not(.mgo){pointer-events:none;opacity:.45}
 /* JEU-79: a phone on its side (under 480 px high): the mini-game's rings and the stamp card were taller than the screen */
 @media (max-height:480px){
  .reveal .mport i{width:min(36vh,150px)}.reveal .mport i:nth-child(2){width:min(28vh,116px)}.reveal .mport i:nth-child(3){width:min(20vh,84px);border-width:7px}
@@ -8812,8 +8871,6 @@ function miniArt(cat){const m=MINI[cat];if(!m)return '🎮';
 const miniLw=e=>{const k=[...String(e)].filter(c=>c!=='\ufe0f').map(c=>c.codePointAt(0).toString(16)).join('-');
  return `<img class="lwi" src="art/lw/${k}.webp" alt="" draggable="false" onerror="this.replaceWith(document.createTextNode(${esc(JSON.stringify(String(e)))}))">`};
 const MINI_STAR=`<img class="mstar" src="art/lw/2b50.webp" alt="" draggable="false">`;
-// the guide over the rule, as in the first launch
-const miniGuide=say=>`<div class="minihead"><img class="mguide" src="${GUIDE.img('point')}" alt="" draggable="false"><p class="minirule">${esc(say)}</p></div>`;
 const miniBest=id=>+store.get('devoirs.mini.'+id+'.best',0)||0;
 // which games she has: the ladder step 'M0' won in that subject (its 6th monster)
 // (JEU-57, a first mini-game at the 4th victory of any subject, is gone: only the Excel ladder decides, JEU-148)
@@ -8847,11 +8904,6 @@ function miniEnd(id,score,again,line,won){const best=miniBest(id),rec=score>best
  if(rec)setTimeout(endParty,300);setTimeout(()=>{if($('mgo')&&view().querySelector('.bigguide'))gSpeak(rec?G_SAY.record:won?G_SAY.bravo:G_SAY.tried)},700);$('mgo').onclick=()=>{miniPick[id]=lv;again()};$('mback').onclick=()=>go('#minijeux');
  if($('mnext'))$('mnext').onclick=()=>{miniPick[id]=lv+1;again()};if($('mfight'))$('mfight').onclick=()=>go('#'+cat)}
 // a clock bar for the game, and the time up
-// JEU-78: the game waits for « Jouer ! » (as the catapult does): Gribouille reads the rule, nothing moves, the clock has
-// not started; the button sits above the game, which stays dimmed and untouchable until then.
-function miniGo(start){const g=view().querySelector('.minigame');if(!g)return start();g.classList.add('mwait');
- const b=document.createElement('button');b.className='btn main big mgo';b.textContent=tt('Jouer !');
- b.onclick=()=>{b.remove();g.classList.remove('mwait');clearTimeout(miniWhyT);miniRuleBack();sfx('tick');start()};const at=g.querySelector('.mclockw');g.insertBefore(b,at||null)}
 function miniClock(sec,done){const bar=$('mclock');let t0=Date.now(),seen=t0,stop=false;
  const tick=()=>{if(stop||!bar||!bar.isConnected)return;const now=Date.now();if(phoneTurned())t0+=now-seen;seen=now; // JEU-97: the clock waits while the phone is on its side
   const left=Math.max(0,sec-(Date.now()-t0)/1000);bar.style.width=(100*left/sec)+'%';if(left<=0){stop=true;return done()}requestAnimationFrame(tick)};
@@ -8874,22 +8926,22 @@ function miniWords(need=6){const P=window.LECT&&LECT.PACKS;if(!P)return [];const
    as the cards need, in portrait and in landscape, so the 26 cards of level 10 fit the screen without scrolling. */
 function miniMemGrid(n){const cp=n<=16?4:n<=20?5:n<=24?6:6,cl=n<=12?6:n<=18?6:n<=24?8:9;
  return `--cp:${cp};--rp:${Math.ceil(n/cp)};--cl:${cl};--rl:${Math.ceil(n/cl)};--mwl:${n>18?1100:900}px`}
-function miniMemory(cat){const lv=miniLv('memory'),NP=Math.max(4,lv+3),W=[...miniWords(NP)].sort(()=>Math.random()-.5),seen=new Set(),six=[];
+const miniMemN=l=>Math.max(4,l+3);
+function miniMemory(cat){miniAffiche('memory',{say:tt('Trouve les paires : un mot et son image !'),decor:'lecture-1',hero:afMemory(),but:tt('{n} paires',{n:miniMemN(miniLv('memory'))}),start:()=>miniMemoryPlay(cat)})}
+function miniMemoryPlay(cat){const lv=miniLv('memory'),NP=miniMemN(lv),W=[...miniWords(NP)].sort(()=>Math.random()-.5),seen=new Set(),six=[];
  for(const x of W){if(seen.has(x.e)||seen.has(x.w))continue;seen.add(x.e);seen.add(x.w);six.push(x);if(six.length===NP)break}
  if(six.length<3){view().innerHTML=`<p class="note">${tt('Pas encore assez de mots : continue la Lecture !')}</p>`;return}
  const cards=six.flatMap((x,i)=>[{i,t:'w',x},{i,t:'p',x}]).sort(()=>Math.random()-.5);let open=[],found=0,turns=0,live=true;
- const say=tt('Trouve les paires : un mot et son image !');
- view().innerHTML=`<div class="minigame memory">${miniGuide(say)}${miniLevels('memory')}<div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div>
+ view().innerHTML=`<div class="minigame memory"><div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div>
   <div class="memgrid" style="${miniMemGrid(NP*2)}">${cards.map((c,k)=>`<button class="memc" data-k="${k}" aria-label="${tt('Carte {n}',{n:k+1})}"><span class="mback"><i class="mbi">${MINI_IMG('1f4d6')}</i></span><span class="mface${c.t==='w'?' mw':''}"${c.t==='w'?` lang="${c.x.lang.slice(0,2)}" style="--n:${Math.max(4,[...c.x.w].length)}"`:''}>${c.t==='w'?esc(c.x.w):miniLw(c.x.e)}</span></button>`).join('')}</div></div>`;
- gSpeak(say);
  const finish=()=>{live=false;off();const pts=found*10+Math.max(0,(found===six.length?30:0)-Math.max(0,turns-six.length)*2);
-  setTimeout(()=>miniEnd(MINI.lecture.id,pts,()=>miniMemory(cat),pl(found,tt('{n} paire trouvée',{n:found}),tt('{n} paires trouvées',{n:found}))+` · ${tt('{n} points',{n:pts})}`,found===six.length),found===six.length?700:0)};
+  setTimeout(()=>miniEnd(MINI.lecture.id,pts,()=>miniMemoryPlay(cat),pl(found,tt('{n} paire trouvée',{n:found}),tt('{n} paires trouvées',{n:found}))+` · ${tt('{n} points',{n:pts})}`,found===six.length),found===six.length?700:0)};
  view().querySelectorAll('.memc').forEach(b=>b.onclick=()=>{if(!live||b.classList.contains('up')||open.length>=2)return;const c=cards[+b.dataset.k];b.classList.add('up');sfx('tick');
   if(c.t==='w')speak(c.x.w,c.x.lang,.8);open.push(b);if(open.length<2)return;turns++;
   const [a,z]=open.map(o=>cards[+o.dataset.k]);
   if(a.i===z.i){found++;$('mpts').textContent=found;open.forEach(o=>o.classList.add('got'));open=[];sfx('pop');if(found===six.length)finish()}
   else setTimeout(()=>{open.forEach(o=>o.classList.remove('up'));open=[]},900)});
- let off=()=>{};miniGo(()=>{off=miniClock(Math.max(MINI_SEC*1.5,NP*12),finish)});miniLevelsWire('memory',()=>{live=false;off();miniMemory(cat)});window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
+ const off=miniClock(Math.max(MINI_SEC*1.5,NP*12),finish);window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
 
 /* ---------- JEU-27 and JEU-31 (Glums 2026-12-22): a mini-game for Dictée, Science and Geography ----------
    Each reuses its subject and the drawings already in the app; nothing to pay. Histoire and Orthographe come later. */
@@ -8917,7 +8969,7 @@ function miniLevelsWire(id,again){view().querySelectorAll('.mlvb[data-lv]').forE
 // JEU-96: the reason takes the place of the rule, in the bubble of the Gribouille already on the screen (one Gribouille
 // per screen, DA), for a few seconds; the rule comes back by itself, or at « Jouer ! »
 let miniWhyT=0;
-function miniSayWhy(text){const r=view().querySelector('.minirule');if(!r)return;if(r.dataset.rule==null)r.dataset.rule=r.textContent;r.textContent=text;r.classList.add('mwhy');
+function miniSayWhy(text){const r=view().querySelector('.minirule');if(!r)return;if(r.dataset.rule==null)r.dataset.rule=r.textContent;r.textContent=miniGlue(text);r.classList.add('mwhy');
  clearTimeout(miniWhyT);miniWhyT=setTimeout(miniRuleBack,6000)}
 function miniRuleBack(){const r=view().querySelector('.minirule.mwhy');if(r){r.textContent=r.dataset.rule;r.classList.remove('mwhy')}}
 // JEU-96 (25/12): a closed level says why when touched: more victories in the subject (the ladder's tranches of
@@ -8938,7 +8990,8 @@ const MINI_LV={motsmeles:l=>({S:7+Math.floor(l/3),n:Math.min(8,4+Math.floor(l/2)
 function miniWordList(){const lang=(dLangs()[0])||'fr-FR',top=Math.max(16,Math.min(100,nRange(nLevel(lang),lang)[1])),out=[];
  for(let n=0;n<=top;n++){let w;try{w=NumWords.say(n,lang)}catch(e){w=''}w=String(w||'').toUpperCase();if(/^[\p{L}]{2,8}$/u.test(w)&&!out.some(x=>x.w===w))out.push({n,w})}
  return {lang,words:out}}
-function miniMotsMeles(cat){const {lang,words}=miniWordList(),P=MINI_LV.motsmeles(miniLv('motsmeles')),S=lang==='zh-CN'?Math.min(P.S,6)-1:P.S;let pick5=shuffle(words.filter(x=>[...x.w].length<=S)).slice(0,P.n);
+function miniMotsMeles(cat){miniAffiche('motsmeles',{say:tt('Trouve les nombres cachés : glisse ton doigt sur chaque mot !'),decor:'dictee-3',hero:afMots(),but:tt('tous les nombres'),start:()=>miniMotsPlay(cat)})}
+function miniMotsPlay(cat){const {lang,words}=miniWordList(),P=MINI_LV.motsmeles(miniLv('motsmeles')),S=lang==='zh-CN'?Math.min(P.S,6)-1:P.S;let pick5=shuffle(words.filter(x=>[...x.w].length<=S)).slice(0,P.n);
  // place the words across or down, never crossing a different letter; random letters fill the rest
  let G,placed;for(let t=0;t<60;t++){G=Array.from({length:S},()=>Array(S).fill(''));placed=[];
   for(const x of pick5){const L=P.back&&Math.random()<.4?[...x.w].reverse():[...x.w];let ok=false;for(let u=0;u<80&&!ok;u++){const down=Math.random()<.5,r=rnd(0,down?S-L.length:S-1),c=rnd(0,down?S-1:S-L.length);
@@ -8946,11 +8999,11 @@ function miniMotsMeles(cat){const {lang,words}=miniWordList(),P=MINI_LV.motsmele
   if(placed.length===pick5.length)break}
  const AB=lang==='zh-CN'?[...new Set(words.flatMap(x=>[...x.w]))]:[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
  G=G.map(row=>row.map(v=>v||pick(AB)));
- const say=tt('Trouve les nombres cachés : glisse ton doigt sur chaque mot !');let found=new Set(),live=true;
- view().innerHTML=`<div class="minigame motsm">${miniGuide(say)}${miniLevels('motsmeles')}<div class="mclockw"><i id="mclock"></i></div>
+ let found=new Set(),live=true;
+ view().innerHTML=`<div class="minigame motsm"><div class="mclockw"><i id="mclock"></i></div>
   <div class="mmclues">${placed.map((x,i)=>`<span class="mmclue" data-i="${i}">${x.n}</span>`).join('')}</div>
   <div class="mmgrid" id="mmg" style="--s:${S}">${G.map((row,r)=>row.map((v,c)=>`<span class="mmc" data-r="${r}" data-c="${c}">${esc(v)}</span>`).join('')).join('')}</div></div>`;
- gSpeak(say);const grid=$('mmg');let a=null,cur=[];
+ const grid=$('mmg');let a=null,cur=[];
  const cellAt=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.classList.contains('mmc')?[+el.dataset.r,+el.dataset.c]:null};
  const line=(p,q)=>{if(p[0]===q[0]){const s=Math.sign(q[1]-p[1]);return Array.from({length:Math.abs(q[1]-p[1])+1},(_,j)=>[p[0],p[1]+s*j])}
   if(p[1]===q[1]){const s=Math.sign(q[0]-p[0]);return Array.from({length:Math.abs(q[0]-p[0])+1},(_,j)=>[p[0]+s*j,p[1]])}return [p]};
@@ -8964,8 +9017,8 @@ function miniMotsMeles(cat){const {lang,words}=miniWordList(),P=MINI_LV.motsmele
   grid.parentNode.querySelector(`.mmclue[data-i="${hit}"]`).classList.add('got');speak(String(x.n),lang,.8);if(found.size===placed.length)finish()};
  ['pointerup','pointercancel'].forEach(ev=>grid.addEventListener(ev,up));
  const finish=()=>{if(!live)return;live=false;off();const pts=found.size*10+(found.size===placed.length?20:0);
-  setTimeout(()=>miniEnd(MINI.dictee.id,pts,()=>miniMotsMeles(cat),pl(found.size,tt('{n} nombre trouvé',{n:found.size}),tt('{n} nombres trouvés',{n:found.size}))+` · ${tt('{n} points',{n:pts})}`,found.size===placed.length),found.size===placed.length?700:0)};
- let off=()=>{};miniGo(()=>{off=miniClock(MINI_SEC*1.5,finish)});miniLevelsWire('motsmeles',()=>{live=false;off();miniMotsMeles(cat)});window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
+  setTimeout(()=>miniEnd(MINI.dictee.id,pts,()=>miniMotsPlay(cat),pl(found.size,tt('{n} nombre trouvé',{n:found.size}),tt('{n} nombres trouvés',{n:found.size}))+` · ${tt('{n} points',{n:pts})}`,found.size===placed.length),found.size===placed.length?700:0)};
+ const off=miniClock(MINI_SEC*1.5,finish);window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
 
 /* Drapeaux éclair (Geography): a country is named, she taps its flag among three. The countries she has met in her
    geography levels (all the flagged countries until she meets some). */
@@ -8973,18 +9026,17 @@ const MINI_FLAGS='ar at au be br ca ch cl cn co de dk dz eg es fi fr gb gr hk id
 function miniFlagPool(){let met=[];try{const L=level('geo');met=[...new Set(geoAll().filter(l=>l.kind==='countries'&&l.at<=L).flatMap(l=>l.items))].filter(x=>MINI_FLAGS.includes(x))}catch(e){}
  return met.length>=6?met:MINI_FLAGS}
 function miniDrapeaux(cat){if(!window.GEO){view().innerHTML=`<p class="note">${tt('Chargement de la carte…')}</p>`;return setTimeout(()=>{if(location.hash==='#minijeux/'+MINI.geo.id)miniDrapeaux(cat)},800)}
- const pool=miniFlagPool(),P=MINI_LV.drapeaux(miniLv('drapeaux')),say=tt('Touche le bon drapeau, le plus vite possible !');let score=0,live=true,cur=null,last=null;
- view().innerHTML=`<div class="minigame drap">${miniGuide(say)}${miniLevels('drapeaux')}<div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div>
+ const l=miniLv('drapeaux');miniAffiche('drapeaux',{say:tt('Touche le bon drapeau, le plus vite possible !'),decor:'geo-0',hero:afFlags(),but:tt('{n} drapeaux',{n:MINI_GOAL.drapeaux.n(l)}),start:()=>miniDrapPlay(cat)})}
+function miniDrapPlay(cat){const pool=miniFlagPool(),P=MINI_LV.drapeaux(miniLv('drapeaux'));let score=0,live=true,cur=null,last=null;
+ view().innerHTML=`<div class="minigame drap"><div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div>
   <p class="drapname" id="dname"></p><div class="flags drapf" id="dflags"></div></div>`;
- gSpeak(say);
- const next=()=>{if(!live)return;let id;do{id=pick(pool)}while(id===last&&pool.length>1);last=id;const N=gname(id);cur=id;
+ const next=()=>{if(!live||!$('dname'))return;let id;do{id=pick(pool)}while(id===last&&pool.length>1);last=id;const N=gname(id);cur=id;
   $('dname').textContent=cap(N.n);const three=shuffle([id,...shuffle((pool.length>=P.k?pool:MINI_FLAGS).filter(x=>x!==id)).slice(0,P.k-1)]);
   $('dflags').innerHTML=three.map(x=>`<button class="gf" data-f="${x}"><img src="flags/${x}.svg" alt=""></button>`).join('');
   setTimeout(()=>{if(live&&cur===id)speak(cap(N.n),UI_VOICE,.9)},0);
   $('dflags').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{if(!live||cur!==id)return;const ok=b.dataset.f===id;b.classList.add(ok?'ok':'no');
    if(ok){score++;$('mpts').textContent=score;sfx('pop')}else{sfx('tick');const g=$('dflags').querySelector(`[data-f="${id}"]`);if(g)g.classList.add('ok')}cur=null;setTimeout(next,ok?450:1100)})};
- let off=()=>{};
- miniGo(()=>{next();off=miniClock(MINI_SEC,()=>{live=false;miniEnd(MINI.geo.id,score,()=>miniDrapeaux(cat),pl(score,tt('{n} bon drapeau',{n:score}),tt('{n} bons drapeaux',{n:score})),score>=MINI_GOAL.drapeaux.n(miniLv('drapeaux')))})});miniLevelsWire('drapeaux',()=>{live=false;off();miniDrapeaux(cat)});
+ next();const off=miniClock(MINI_SEC,()=>{live=false;miniEnd(MINI.geo.id,score,()=>miniDrapPlay(cat),pl(score,tt('{n} bon drapeau',{n:score}),tt('{n} bons drapeaux',{n:score})),score>=MINI_GOAL.drapeaux.n(miniLv('drapeaux')))});
  window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
 /* ---------- JEU-59: « La catapulte à peinture », the mini-game of the Orthographe ---------- */
 /* Glums (22/12/2026): « pour le mini jeu de l'orthographe, un jeu fun »; he chose this one after playing a test page.
@@ -9016,9 +9068,7 @@ function cataGoal(l){return l<6?5:6}
 
 // the page of the game: the rule, the levels, « Jouer ! »; the game itself fills the screen
 function miniCatapulte(cat){const say=cataRule();
- view().innerHTML=`<div class="minigame catap">${miniGuide(say)}${miniLevels('catapulte')}<div class="catapic"><img src="art/mon/orthographe-1.webp" alt="" draggable="false"><img src="art/mon/orthographe-3.webp" alt="" draggable="false"><img src="art/mon/orthographe-4.webp" alt="" draggable="false"></div>
-  <button class="btn main big" id="cgo">${tt('Jouer !')}</button></div>`;
- gSpeak(say);miniLevelsWire('catapulte',()=>miniCatapulte(cat));$('cgo').onclick=()=>{hush();cataPlay(cat)}}
+ miniAffiche('catapulte',{say,decor:'orthographe-2',hero:`<div class="afmon">${[1,3,4].map(i=>`<img style="--i:${i}" src="art/mon/orthographe-${i}.webp" alt="" draggable="false">`).join('')}</div>`,but:tt('{n} mots',{n:cataGoal(miniLv('catapulte'))}),start:()=>cataPlay(cat)})}
 
 function cataPlay(cat){
  const lv=miniLv('catapulte'),list=cataPick(lv),lang=cataLang()==='en'?'en-GB':'fr-FR',BATTLE=12,INK='#2A2340',PAINT=['#ff4f8b','#ffb400','#23b5d3','#7ac143','#9b5de5','#ff6b35','#2f7bff'];
@@ -9124,21 +9174,22 @@ function cataPlay(cat){
 /* A canvas over the whole screen, its clock, its bits of confetti, the big words, the drawing helpers of the art
    direction (plum outline, flat fill, one darker shade bottom right, one white highlight top left, white border). */
 const MS_INK='#2B1E3F',MS_PARTY=['#F472B6','#FDE047','#38BDF8','#22C55E','#7C3AED','#F97316','#E5484D'];
-function miniStage({cls,hud,onQuit,size,step,draw,down,move,up}){
+// host (JEU-168): the stage is only shown inside this box, on the poster of the game; nobody touches it, it goes with the page
+function miniStage({cls,hud,onQuit,size,step,draw,down,move,up,host}){
  const old=document.getElementById('mstage');if(old)old.remove();
- const el=document.createElement('div');el.id='mstage';el.className='mstage '+cls;
+ const el=document.createElement('div');if(!host)el.id='mstage';el.className=(host?'mdemo ':'mstage ')+cls;
  el.innerHTML=`<canvas></canvas><div class="mshud">${hud}</div><div class="msbig" aria-live="polite"></div>`;
- document.body.appendChild(el);document.documentElement.classList.add('cataon');
+ (host||document.body).appendChild(el);if(!host)document.documentElement.classList.add('cataon');
  const cv=el.querySelector('canvas'),cx=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const st={el,cv,cx,W:0,H:0,T:0,live:true,shake:0,bits:[],rings:[],pills:[],q:s=>el.querySelector(s),calm};
  st.later=(f,ms)=>setTimeout(()=>{if(st.live)f()},ms);
- st.stop=()=>{if(!st.live)return;st.live=false;removeEventListener('resize',fit);removeEventListener('hashchange',st.stop);document.documentElement.classList.remove('cataon');el.remove()};
- function fit(){if(st.W&&phoneTurned())return;const R=st.R=Math.min(2,devicePixelRatio||1);st.W=innerWidth;st.H=innerHeight;cv.width=st.W*R;cv.height=st.H*R;size(st)}
+ st.stop=()=>{if(!st.live)return;st.live=false;removeEventListener('resize',fit);removeEventListener('hashchange',st.stop);if(!host)document.documentElement.classList.remove('cataon');el.remove()};
+ function fit(){if(st.W&&phoneTurned())return;const R=st.R=Math.min(2,devicePixelRatio||1);st.W=host?el.clientWidth:innerWidth;st.H=host?el.clientHeight:innerHeight;cv.width=st.W*R;cv.height=st.H*R;size(st)}
  const at=e=>({x:e.clientX,y:e.clientY,id:e.pointerId});
- cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}down&&down(at(e))});
+ if(!host){cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}down&&down(at(e))});
  cv.addEventListener('pointermove',e=>move&&move(at(e)));
  ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,e=>up&&up(at(e),n==='pointercancel')));
- el.querySelector('.msquit').onclick=()=>{st.stop();onQuit()};
+ el.querySelector('.msquit').onclick=()=>{st.stop();onQuit()}}
  // confetti, shock rings, little written pills
  st.burst=(x,y,n,cols,v=1)=>{for(let i=0;i<n;i++){const a=Math.random()*7,s=(.15+Math.random()*.75)*Math.min(st.H,900)*v;st.bits.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-st.H*.18*v,r:3+Math.random()*6,a:Math.random()*6,va:(Math.random()-.5)*18,sq:Math.random()<.5,col:cols[i%cols.length],t:0})}};
  st.ring=(x,y,r,col='#fff')=>st.rings.push({x,y,r,col,t:0});
@@ -9156,7 +9207,9 @@ function miniStage({cls,hud,onQuit,size,step,draw,down,move,up}){
  let last=0;function loop(t){if(!st.live)return;if(!el.isConnected)return st.stop();const dt=Math.min(.033,(t-last)/1000||0);last=t;if(!phoneTurned()){tick(dt);if(st.live)paint()}requestAnimationFrame(loop)}
  st.tick=tick;st.paint=paint; // the checks step the clock themselves
  addEventListener('resize',fit);addEventListener('hashchange',st.stop);
- st.start=()=>{fit();requestAnimationFrame(loop)};return st}
+ // a poster with fewer movements: one still picture, drawn again when its pictures are there or the screen turns
+ const still=()=>{if(st.live&&el.isConnected)paint()};
+ st.start=()=>{fit();if(host&&calm){for(let i=0;i<30;i++)tick(1/60);still();addEventListener('resize',still);return}requestAnimationFrame(loop)};return st}
 function msBox(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()} // roundRect is missing before iPadOS 16
 function msCover(c,im,W,H,dy=.6,dx=.5){if(!im.naturalWidth)return;const k=Math.max((W+30)/im.naturalWidth,(H+30)/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;c.drawImage(im,(W-w)*dx,(H-h)*dy,w,h)}
 // a shape in the style of the app: white border, outline, flat fill, darker shade bottom right, highlight top left
@@ -9191,19 +9244,20 @@ function boubArt(){const one=(x,y,f,s,k)=>`<g transform="translate(${x} ${y})"><
  return `<svg viewBox="0 0 108 80" aria-hidden="true">${one(32,46,'#38BDF8','#1B98D6',3)}${one(76,40,'#F472B6','#D94F97',-3)}</svg>`}
 // the page of the game: the rule, the levels, « Jouer ! »; the game itself fills the screen (as the catapult)
 function miniBouboules(cat){const say=boubRule();
- view().innerHTML=`<div class="minigame catap">${miniGuide(say)}${miniLevels('bouboules')}<div class="boubpic">${boubArt()}</div>
-  <button class="btn main big" id="cgo">${tt('Jouer !')}</button></div>`;
- gSpeak(say);miniLevelsWire('bouboules',()=>miniBouboules(cat));$('cgo').onclick=()=>{hush();msSounds(BOUB_SONS);boubPlay(cat)}}
-function boubPlay(cat){
- const lv=miniLv('bouboules'),EVERY=BOUB_T[lv][0],SUITE=boubSuite(lv),TM=Math.max(...SUITE),GOAL=boubGoal(lv),COL=[['#F472B6','#D94F97'],['#F97316','#D65A08'],['#FDE047','#E9BE1B'],['#22C55E','#17A04A'],['#38BDF8','#1B98D6'],['#A78BFA','#8464E0'],['#E5484D','#C2313A'],['#86EFAC','#58CC84'],['#F2A900','#CC8A00']];
+ miniAffiche('bouboules',{say,decor:'maths-0',hero:'',but:tt('{n} paires',{n:boubGoal(miniLv('bouboules'))}),start:()=>{msSounds(BOUB_SONS);boubPlay(cat)},live:()=>boubPlay(cat,view().querySelector('.afhero'))})}
+// host (JEU-168): the game plays by itself, without a sound, in the middle of its poster: a finger brings each one to her
+// friend. Same rules, same drawing; the number stays the first one of the level, and it never ends.
+function boubPlay(cat,host){
+ const demo=!!host,sfxAt=demo?()=>true:window.sfxAt,sfx=demo?()=>{}:window.sfx;
+ const lv=miniLv('bouboules'),EVERY=BOUB_T[lv][0],SUITE=demo?boubSuite(lv).slice(0,1):boubSuite(lv),TM=Math.max(...SUITE),GOAL=demo?Infinity:boubGoal(lv),COL=[['#F472B6','#D94F97'],['#F97316','#D65A08'],['#FDE047','#E9BE1B'],['#22C55E','#17A04A'],['#38BDF8','#1B98D6'],['#A78BFA','#8464E0'],['#E5484D','#C2313A'],['#86EFAC','#58CC84'],['#F2A900','#CC8A00']];
  const ROOM=msImg('art/decor/maths-0.webp'),STAR=msImg('art/bord/lw/2b50.webp'),HEART=msImg('art/bord/lw/2764.webp');
- let J={},balls=[],hugs=[],stars=[],hand=null,next=null,hx=0,held=false,cool=0,drops=0,pairs=0,chain=0,chainT=0,misses=0,TG=SUITE[0],turn=0,due=false,wow=0,best=0,lives=3,danger=0,mode='play',lastP=0,mouth=0,score=0,sneeze=0,glad=0;
+ let J={},balls=[],hugs=[],stars=[],hand=null,next=null,hx=0,held=false,cool=0,drops=0,pairs=0,chain=0,chainT=0,misses=0,TG=SUITE[0],turn=0,due=false,wow=0,best=0,lives=3,danger=0,mode='play',lastP=0,mouth=0,score=0,sneeze=0,glad=0,auto=0;
  const face=()=>`${TG<=10?`<span class="bbten">${Array.from({length:TG},()=>'<i></i>').join('')}</span>`:''}<b>${TG}</b>`;
- const S=miniStage({cls:'bb',onQuit:()=>{hush();miniBouboules(cat)},size,step,draw,down:p=>{if(mode!=='play')return;held=true;aim(p.x)},move:p=>{if(held)aim(p.x)},up:(p,no)=>{if(!held)return;held=false;if(!no){aim(p.x);drop()}},
+ const S=miniStage({cls:'bb',host,onQuit:()=>{hush();miniBouboules(cat)},size,step,draw,down:p=>{if(mode!=='play')return;held=true;aim(p.x)},move:p=>{if(held)aim(p.x)},up:(p,no)=>{if(!held)return;held=false;if(!no){aim(p.x);drop()}},
   hud:`<button class="msquit" type="button" aria-label="${esc(tt('Quitter le jeu'))}">✕</button><div class="bbcard">${face()}</div><div class="bbnext"><canvas width="140" height="140"></canvas></div><div class="bbline"><span class="bbbar"><i></i>${SUITE.slice(1).map((_,i)=>`<u style="left:${(i+1)*EVERY/GOAL*100}%"></u>`).join('')}</span><span class="bblives"></span></div>`});
  const R=n=>J.w*(.066+.05*Math.sqrt(n/TM)),RJ=()=>J.w*.095;
- function size(){const {W,H}=S,h=S.q('.mshud').getBoundingClientRect().bottom+6,was=J.w?{...J}:null;J={};
-  let w=Math.min(W*.86,620);for(let i=0;i<40;i++){J.w=w;const top=h+w*.25,ht=H-top-w*.2-10;if(ht>=w*.92||w<200){J.y=top;J.h=Math.min(ht,w*1.45);break}w*=.96}
+ function size(){const {W,H}=S,h=S.q('.mshud').getBoundingClientRect().bottom-S.el.getBoundingClientRect().top+(demo?0:6),was=J.w?{...J}:null;J={};
+  let w=Math.min(W*.86,620);for(let i=0;i<40;i++){J.w=w;const top=h+w*.25,ht=H-top-w*.2-10;if(ht>=w*.92||w<(demo?90:200)){J.y=top;J.h=Math.min(ht,w*1.45);break}w*=.96}
   J.x=(W-J.w)/2;J.y=H-J.w*.2-10-J.h;J.c=J.w*.2;J.b=J.y+J.h;J.r=J.x+J.w;J.line=J.y+J.w*.06;
   if(was)balls.forEach(b=>{b.x=J.x+(b.x-was.x)*J.w/was.w;b.y=J.b+(b.y-was.b)*J.w/was.w;b.r=b.joker?RJ():R(b.n)});if(hand)hand.r=hand.joker?RJ():R(hand.n);hx=hx?Math.max(J.x+30,Math.min(J.r-30,hx)):W/2;showNext()}
  const mk=(n,joker)=>({n,joker,r:joker?RJ():R(n),x:0,y:0,vx:0,vy:0,t:0,sq:0,in:false,up:0,blink:Math.random()*4});
@@ -9224,7 +9278,7 @@ function boubPlay(cat){
   S.burst(x,y,joker?46:24,joker?MS_PARTY:[col(a)[0],col(b)[0],'#FDE047'],joker?1:.7);S.ring(x,y,J.w*(joker?.42:.24));S.jolt(joker?.9:.25+chain*.15);
   sfxAt('fx2/gros-pop',.7,0,.9+Math.min(chain,7)*.12)||sfx('pop');sfxAt('fx/xylo',.55,60,Math.pow(2,[0,2,4,5,7,9,11,12][Math.min(chain-1,7)]/12));
   const reach=J.w*(joker?.42:.3),kick=J.w*(joker?1.7:.85);balls.forEach(q=>{const dx=q.x-x,dy=q.y-y,d=Math.hypot(dx,dy)||1;if(d<reach+q.r&&!q.hug){q.up=Math.max(q.up,1.3);q.vx+=dx/d*kick*(1-d/(reach+q.r)*.6);q.vy+=dy/d*kick*.7-kick*.25;q.sq=1}});
-  stars.push({x,y,t:0});if(chain>=2){S.shout(chain>=4?tt('INCROYABLE !'):chain===3?tt('Super combo !'):tt('Combo !'),1000);sfxAt('neuf/youpi',.5,120,1+chain*.05);if(chain>=3&&(!next||!next.joker)){next=mk(0,true);showNext()}}
+  if(!demo)stars.push({x,y,t:0});if(chain>=2){S.shout(chain>=4?tt('INCROYABLE !'):chain===3?tt('Super combo !'):tt('Combo !'),1000);sfxAt('neuf/youpi',.5,120,1+chain*.05);if(chain>=3&&(!next||!next.joker)){next=mk(0,true);showNext()}}
   if(pairs>=GOAL&&mode==='play')S.later(party,650);else if(turn+1<SUITE.length&&pairs>=(turn+1)*EVERY)due=true}
  // the number changes: once the chain is over, the card turns over, the narrator says it, and those too big for it hop out
  function change(){due=false;turn=Math.min(SUITE.length-1,Math.floor(pairs/EVERY));TG=SUITE[turn];wow=1.2;cool=1.1;hand=null;chain=0;const c=S.q('.bbcard');c.innerHTML=face();
@@ -9238,7 +9292,7 @@ function boubPlay(cat){
   all.forEach((b,i)=>S.later(()=>{balls=balls.filter(o=>o!==b);score++;S.burst(b.x,b.y,20,MS_PARTY,.9);S.ring(b.x,b.y,b.r*2);S.jolt(.4);sfxAt('fx/popper',.4,0,.9+Math.random()*.3)||sfx('pop');sfxAt('fx/xylo',.5,0,Math.pow(2,(i%8)*2/12))},i*Math.min(170,2300/all.length)));
   S.later(()=>end(true),700+Math.min(170*all.length,2300))},1350)}
  function end(won){if(mode==='end')return;mode='end';S.later(()=>{S.stop();miniEnd('bouboules',score,()=>boubPlay(cat),pl(pairs,tt('{n} paire de copines',{n:pairs}),tt('{n} paires de copines',{n:pairs}))+(best>1?' · '+tt('meilleur combo : {n}',{n:best}):''),won)},won?500:1300)}
- function atchoum(){lives--;lifeRow();danger=0;sneeze=1;S.shout(tt('ATCHOUM !'),1300);sfxAt('neuf/atchoum',.9,0,.85);S.jolt(1);const top=[...balls].filter(b=>!b.hug).sort((a,b)=>a.y-b.y).slice(0,Math.ceil(balls.length*.55));
+ function atchoum(){if(demo){S.stop();if(host.isConnected)boubPlay(cat,host);return}lives--;lifeRow();danger=0;sneeze=1;S.shout(tt('ATCHOUM !'),1300);sfxAt('neuf/atchoum',.9,0,.85);S.jolt(1);const top=[...balls].filter(b=>!b.hug).sort((a,b)=>a.y-b.y).slice(0,Math.ceil(balls.length*.55));
   top.forEach(b=>{b.out=1;b.vy=-S.H*(1.1+Math.random()*.5);b.vx=(Math.random()-.5)*S.W*1.3});S.burst(S.W/2,J.y+J.w*.2,30,['#fff','#BAE6FD','#86EFAC']);if(lives<=0){mode='over';end(false)}}
 
  function step(dt){cool-=dt;chainT-=dt;wow=Math.max(0,wow-dt);if(due&&!hugs.length&&chainT<=0&&mode==='play')change();glad=Math.max(0,glad-dt*1.4);mouth=Math.max(0,mouth-dt*2);sneeze=Math.max(0,sneeze-dt*1.2);
@@ -9247,7 +9301,8 @@ function boubPlay(cat){
   stars.forEach(s=>{s.t+=dt*1.7});stars=stars.filter(s=>{if(s.t<1)return true;S.q('.bbbar i').style.width=Math.min(100,pairs/GOAL*100)+'%';sfxAt('fx/coin3',.25,0,1.2);return false});
   const n=5,d=dt/n,g=J.w*4.4;for(let k=0;k<n;k++){balls.forEach(b=>{if(b.hug)return;b.vy+=g*d;b.vx*=1-d*.9;b.x+=b.vx*d;b.y+=b.vy*d});for(let i=0;i<2;i++)solve()}
   let high=false;balls.forEach(b=>{if(b.nap&&!b.hug&&b.up<=dt){b.nap=0;if(mode==='play'&&++misses%(lv<3?3:lv<5?2:1)===0)S.later(()=>{if(mode==='play')rain(1)},500)}b.t+=dt;b.up=Math.max(0,b.up-dt);b.sq=Math.max(0,b.sq-dt*3);b.blink-=dt;if(b.blink<-.13)b.blink=2+Math.random()*4;if(b.in&&!b.out&&!b.hug&&b.t>1.1&&b.y-b.r<J.line&&Math.abs(b.vy)<J.w*.35)high=true});balls=balls.filter(b=>!b.out||b.y<S.H+90&&b.y>-S.H);
-  if(mode==='play'){danger=high?danger+dt:Math.max(0,danger-dt*2);if(danger>2.4)atchoum()}}
+  if(mode==='play'){danger=high?danger+dt:Math.max(0,danger-dt*2);if(danger>2.4)return atchoum()}
+  if(demo&&hand&&mode==='play'){const f=balls.filter(b=>!b.hug&&!b.out&&(hand.joker||b.n+hand.n===TG)).sort((a,b)=>a.y-b.y)[0],r=hand.r+4,to=Math.max(J.x+r,Math.min(J.r-r,f?f.x:hx));auto+=dt;hx+=(to-hx)*Math.min(1,dt*3.2);if(auto>1.9){aim(to);drop();auto=0}}}
  function solve(){for(let i=0;i<balls.length;i++){const a=balls[i];if(a.out)continue;
    for(let j=i+1;j<balls.length;j++){const b=balls[j];if(b.out)continue;const dx=b.x-a.x,dy=b.y-a.y,m=a.r+b.r;if(Math.abs(dx)>m+3||Math.abs(dy)>m+3)continue;const d=Math.hypot(dx,dy)||.01;if(d>m+2)continue;
     if(!a.hug&&!b.hug&&(a.up||b.up)&&mode==='play'&&friends(a,b)&&a.y>J.y-a.r&&b.y>J.y-b.r){hug(a,b);a.in=b.in=true;continue}
@@ -9268,7 +9323,7 @@ function boubPlay(cat){
   c.restore()}
  function jarPath(c,o){const x=J.x-o,r=J.r+o,b=J.b+o,k=J.c+o,y=J.y;c.beginPath();c.moveTo(x,y);c.lineTo(x,b-k);c.arcTo(x,b,x+k,b,k);c.lineTo(r-k,b);c.arcTo(r,b,r,b-k,k);c.lineTo(r,y)}
  function draw(c){const {W,H,T}=S,t=J.w*.05,lw=Math.max(3,J.w*.009),cxm=W/2,lx=Math.max(-1,Math.min(1,(hx-cxm)/(J.w*.4))),wob=sneeze?Math.sin(T*50)*sneeze*8:danger>1?Math.sin(T*45)*danger*1.6:0;
-  c.fillStyle='#2a1a5e';c.fillRect(-20,-20,W+40,H+40);msCover(c,ROOM,W,H);c.fillStyle='rgba(30,16,70,.28)';c.fillRect(-20,-20,W+40,H+40);c.save();c.translate(wob,0);
+  if(demo)c.clearRect(-20,-20,W+40,H+40);else{c.fillStyle='#2a1a5e';c.fillRect(-20,-20,W+40,H+40);msCover(c,ROOM,W,H);c.fillStyle='rgba(30,16,70,.28)';c.fillRect(-20,-20,W+40,H+40)}c.save();c.translate(wob,0);
   // the monster whose belly is the jar: feet, horns, purple skin, glass, face under the glass
   const F=J.w*.2;[[-1],[1]].forEach(([s])=>{c.save();c.translate(cxm+s*J.w*.3,J.b+F*.86);c.beginPath();c.ellipse(0,0,J.w*.1,F*.2,0,0,7);c.fillStyle='#5B21B6';c.fill();c.strokeStyle=MS_INK;c.lineWidth=lw;c.stroke();c.restore()});
   const body=()=>{const x=J.x-t,r=J.r+t,b=J.b+F*.84,k=J.c+t;c.beginPath();c.moveTo(x,J.y);c.lineTo(x,b-k);c.arcTo(x,b,x+k,b,k);c.lineTo(r-k,b);c.arcTo(r,b,r,b-k,k);c.lineTo(r,J.y);c.closePath()};
@@ -9283,16 +9338,16 @@ function boubPlay(cat){
   // its face
   const fy=J.b+F*.34,er=F*.25;c.fillStyle='#F472B6';[-1,1].forEach(s=>{c.beginPath();c.ellipse(cxm+s*J.w*.2,fy+F*.2,F*.17,F*.1,0,0,7);c.fill()});const mood=sneeze>.2||glad>.35?'joy':danger>.8?'fear':'';msEye(c,cxm-J.w*.105,fy,er,lx,-.7,mood,lw*.9);msEye(c,cxm+J.w*.105,fy,er,lx,-.7,mood,lw*.9);
   c.fillStyle='#5b1033';c.strokeStyle=MS_INK;c.lineWidth=lw*.9;c.beginPath();const mo=Math.max(mouth,sneeze);if(danger>.8&&!mo)c.ellipse(cxm,fy+F*.2,F*.09,F*.1,0,0,7);else{c.arc(cxm,fy+F*.08,F*(.17+.1*mo),0,Math.PI);c.closePath()}c.fill();c.stroke();c.restore();
-  if(hand&&mode==='play'){const k=Math.min(1,hand.t*5);c.save();c.translate(hx,J.y-hand.r-6+Math.sin(T*3)*3);c.scale(k,k);ball(c,hand,0,.8);c.restore();if(!drops&&!held)finger(c)}
+  if(hand&&mode==='play'){const k=Math.min(1,hand.t*5);c.save();c.translate(hx,J.y-hand.r-6+Math.sin(T*3)*3);c.scale(k,k);ball(c,hand,0,.8);c.restore();if(demo||!drops&&!held)finger(c)}
   balls.filter(b=>b.out).forEach(b=>{c.save();c.translate(b.x,b.y);ball(c,b,0,-1);c.restore()});
   const g=S.q('.bbbar').getBoundingClientRect();stars.forEach(s=>{const k=s.t*s.t,x=s.x+(g.x+g.width*Math.min(1,pairs/GOAL)-s.x)*k,y=s.y+(g.y+g.height/2-s.y)*k-Math.sin(s.t*3.1)*60,z=J.w*.12*(1.2-.5*s.t);if(STAR.naturalWidth)c.drawImage(STAR,x-z/2,y-z/2,z,z)})}
  // before her first throw, a finger slides to the friend
- function finger(c){const f=balls.find(b=>b.n+(hand.n||0)===TG),k=(S.T%2.2)/2.2,e=Math.min(1,k/.6),to=f?f.x:S.W/2+J.w*.2,x=hx+(to-hx)*(1-Math.pow(1-e,2)),h=J.w*.1,y=J.y+J.w*.03;c.save();c.globalAlpha=k>.82?(1-k)*5.5:1;c.translate(x,y);c.rotate(-.3);c.lineWidth=5;c.strokeStyle=MS_INK;c.fillStyle='#ffe0c2';const P=[[-h*.12,0,h*.24,h*.6,h*.12],[-h*.3,h*.42,h*.68,h*.5,h*.2]];P.forEach(a=>{msBox(c,...a);c.stroke()});P.forEach(a=>{msBox(c,...a);c.fill()});c.restore()}
+ function finger(c){const f=demo?null:balls.find(b=>b.n+(hand.n||0)===TG),k=(S.T%2.2)/2.2,e=Math.min(1,k/.6),to=f?f.x:S.W/2+J.w*.2,x=demo?hx:hx+(to-hx)*(1-Math.pow(1-e,2)),h=J.w*.1,y=J.y+J.w*(demo?.05:.03);c.save();c.globalAlpha=!demo&&k>.82?(1-k)*5.5:1;c.translate(x,y);c.rotate(-.3);c.lineWidth=5;c.strokeStyle=MS_INK;c.fillStyle='#ffe0c2';const P=[[-h*.12,0,h*.24,h*.6,h*.12],[-h*.3,h*.42,h*.68,h*.5,h*.2]];P.forEach(a=>{msBox(c,...a);c.stroke()});P.forEach(a=>{msBox(c,...a);c.fill()});c.restore()}
  S.start();lifeRow();
  // a few are already there; the first one in her hand has a friend she can see
  const n0=lv>=6?12:10;for(let i=0;i<n0;i++){let k;do{k=rnd(1,TG-1)}while(balls.some(b=>b.n+k===TG)||k*2===TG||balls.filter(b=>b.n===k).length>=Math.ceil(n0/Math.floor((TG-1)/2)));const b=mk(k);b.x=J.x+J.w*(.17+.66*((i%4)/3)+(i>>2&1?.07:0));b.y=J.b-J.w*(.14+.24*(i>>2));b.in=true;balls.push(b)}
  hand=mk(TG-balls[n0-1].n);next=draw1();showNext();hx=S.W/2;
- window._mini={S, // for the checks
+ window[demo?'_miniDemo':'_mini']={S, // for the checks
   state:()=>({mode,due,turn,SUITE,pairs,GOAL,TG,lives,danger,balls:balls.map(b=>({n:b.n,x:b.x,y:b.y,r:b.r,in:b.in,joker:!!b.joker})),hand:hand&&{n:hand.n,r:hand.r,joker:!!hand.joker},J}),tap:x=>{aim(x);drop()},friends}}
 /* ---------- JEU-161: « Le Glouton », the mini-game of the Science ---------- */
 /* Glums (28/12/2026) replaced « Vivant ou pas ? », « absolument pas amusant », by this one after playing a trial page. */
@@ -9396,9 +9451,7 @@ function glouRules(){return Object.values(GLOU_RULE).map(tc)}
 const GLOU_SONS='fx/boink fx/xylo fx2/bois-choc fx2/bois-toc fx2/bonk fx2/couic fx2/gloup fx2/gros-pop fx2/plop3 fx2/pouic fx2/ressort fx2/siffle-bas fx2/souffle neuf/gonfle neuf/rugit neuf/youpi'.split(' ');
 // the page of the game: the rule of the level (each has its own way to play), the levels, « Jouer ! »
 function miniGlouton(cat){const l=miniLv('glouton'),say=glouRule(l);
- view().innerHTML=`<div class="minigame catap">${miniGuide(say)}${miniLevels('glouton')}<div class="boubpic"><img class="gluimg" src="art/bord/lw/glouton.webp" alt="" draggable="false"></div>
-  <button class="btn main big" id="cgo">${tt('Jouer !')}</button></div>`;
- gSpeak(say);miniLevelsWire('glouton',()=>miniGlouton(cat));$('cgo').onclick=()=>{hush();msSounds(GLOU_SONS);glouPlay(cat)}}
+ miniAffiche('glouton',{say,decor:GLOU_LV[l].d,hero:afGlouton(l),but:tt('{n} objets',{n:glouGoal(l)}),start:()=>{msSounds(GLOU_SONS);glouPlay(cat)}})}
 function glouPlay(cat){
  const lv=miniLv('glouton'),GOAL=glouGoal(lv),TIME=60,LIVES=GLOU_LIVES[lv],PACE=()=>(1+lv*.045)*(1+Math.min(4,Math.floor(eaten/8))*.06),FEAST=10,HEART=msImg('art/bord/lw/2764.webp'),pics={},rooms={};
  const pic=k=>pics[k]||(pics[k]=msImg(`art/bord/lw/${k}.webp`)),room=d=>rooms[d]||(rooms[d]=msImg(`art/decor/${d}.webp`));
@@ -9537,6 +9590,37 @@ function glouPlay(cat){
   if(mode==='feast'){const e=S.q('.glbar b');e.textContent=total}}
  S.start();count();x=tx=home();S.shout(tc(P.n),1500);
  window._mini={S,eat:live=>gulp({live,k:'1f697',z:U,x,y:0,a:0,t:0}),go:(v,w)=>{tx=v;if(w!==undefined)ty=w;moved=true},hop,shoot,press:v=>{down=v;moved=true},throwAt:(dx,dy)=>{pull={x:dx,y:dy};tx=ty=0;throwIt();pull=null},state:()=>({rolling,segs,dir,vyy:vy,tail:tailAt(),mode,lives,combo,turbo,K,by,jump,place:P.n,eaten,total,GOAL,left,feast,x,sc,U,gy,R:Rm(),busy:!!lick,spits,items:items.map(o=>({id:o.id,k:o.k,wrap:!!o.wrap,live:o.live,st:o.st,vx:o.vx,vy:o.vy,x:o.x,y:o.y,z:o.z,giant:o.giant}))})}}
+/* ---------- JEU-168: the poster of a mini-game, the screen before « Jouer ! » ---------- */
+/* Glums (28/12/2026): « Le premier écran d'accès au mini-jeu mériterait d'être amélioré », then his choice of the poster (A)
+   over the path of levels. One screen for every mini-game: the place of the game fills the page, the game itself is shown
+   big in the middle and moves (a child who cannot read sees what to do), Gribouille says the rule. The bubble only writes
+   its first sentence, the voice says it whole, again with the loudspeaker. Then what to reach, her record, the levels,
+   « Jouer ! ».
+   A game gives: say (its rule, a sentence recorded whole), decor (a picture of art/decor), hero (what moves in the
+   middle), but (what to reach), start (what « Jouer ! » launches) and, if it needs it, live (called once the page is
+   drawn). Function declarations only, as the other mini-games. */
+function miniShort(say){const m=say.match(/^.*?[!！。]/);return miniGlue(m?m[0]:say)}
+function miniGlue(t){return t.replace(/ ([:!?])/g,'\u00a0$1')} // « : » and « ! » stay on the line of their word
+function miniAffiche(id,{say,decor,hero,but,start,live}){const best=miniBest(id),short=miniShort(say),again=()=>MINI[miniCat(id)].play(miniCat(id));
+ view().innerHTML=`<div class="minigame affiche af-${id}" style="--af:url(art/decor/${decor}.webp)">
+  <div class="aftop"><img class="mguide" src="${GUIDE.img('point')}" alt="" draggable="false"><div class="afbub"><p class="minirule${short.length>50?' long':''}">${esc(short)}</p><button class="afear" id="afear" type="button" aria-label="${esc(tt('Réécouter'))}">${ico('speaker')}</button></div></div>
+  <div class="afhero" aria-hidden="true">${hero}</div>
+  <div class="afchips"><span><img src="art/ui/cible.webp" alt="">${esc(tt('But : {g}',{g:but}))}</span>${best?`<span>${MINI_STAR}${esc(tt('Record : {n}',{n:best}))}</span>`:''}</div>
+  <div class="afgo">${miniLevels(id)}<button class="afplay" id="cgo" type="button"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 6.5 33 20 10 33.5Z"/></svg>${tt('Jouer !')}</button></div></div>`;
+ gSpeak(say);miniLevelsWire(id,again);$('afear').onclick=()=>gSpeak(say);
+ $('cgo').onclick=()=>{hush();clearTimeout(miniWhyT);view().querySelectorAll('.mdemo').forEach(e=>e.remove());view().querySelector('.affiche').classList.add('afoff');sfx('tick');start()};if(live)live()}
+// drawings that fall towards the mouth of the monster, one after the other; a living one only passes by
+function afGlouton(l){const P=GLOU_LV[l],F=shuffle([...(P.o||GLOU_OBJ)]).slice(0,4),im=(k,c,s)=>`<img class="${c}" style="${s}" src="art/bord/lw/${k}.webp" alt="" draggable="false">`;
+ return `<div class="afglou">${F.map((k,i)=>im(k,'affall',`--i:${i};--x:${[-34,26,-12,38][i]}%;--r:${[-14,12,8,-10][i]}deg`)).join('')}${im(pick(P.a),'afpass','')}${im('glouton','aftutti','')}</div>`}
+// two cards turn over, the word and its picture; the third one keeps its back
+function afMemory(){const x=pick(miniWords(4))||{w:'?',e:'🍎',lang:'fr-FR'};
+ const card=(c,f)=>`<span class="memc ${c}"><span class="mback"><i class="mbi">${MINI_IMG('1f4d6')}</i></span>${f}</span>`;
+ return `<div class="afmem">${card('m1',`<span class="mface mw" lang="${x.lang.slice(0,2)}" style="--n:${Math.max(4,[...x.w].length)}">${esc(x.w)}</span>`)}${card('m2',`<span class="mface">${miniLw(x.e)}</span>`)}${card('m3','')}</div>`}
+// a little grid: a finger slides over the letters of a number
+function afMots(){const {words}=miniWordList(),L=words.filter(x=>[...x.w].length<=5&&x.n>0),x=pick(L.length?L:words),w=[...x.w],n=Math.max(4,w.length),AB=w.join('')+'AEIORSTLN',zh=/[\u4e00-\u9fff]/.test(x.w),fill=()=>zh?pick(words.flatMap(y=>[...y.w])):pick([...AB]);
+ return `<div class="afmots" style="--n:${n};--w:${w.length}"><b class="mmclue">${x.n}</b><div>${Array.from({length:3*n},(_,i)=>{const j=i-n;return j>=0&&j<w.length?`<span class="hit" style="--i:${j}">${esc(w[j])}</span>`:`<span>${esc(fill())}</span>`}).join('')}</div></div>`}
+// three flags of the game, one of them jumps out
+function afFlags(){return `<div class="afflags">${shuffle([...miniFlagPool()]).slice(0,3).map((f,i)=>`<img style="--i:${i}" src="flags/${f}.svg" alt="" draggable="false">`).join('')}</div>`}
 /* ---------- PAR-17: time spent in the app today ---------- */
 /* Glums (backlog PAR-17, 21/12): a switch in Espace parents › Réglages shows a counter of the time spent in the app,
    on every screen. Assumed (to confirm with Glums): the time of TODAY on this device, counted only while the app is

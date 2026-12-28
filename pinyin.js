@@ -1878,6 +1878,7 @@ window.PINYIN={
 "所有东西都冻住了":"suǒ yǒu dōng xi dōu dòng zhù le",
 "所有内容都会被清除":"suǒ yǒu nèi róng dōu huì bèi qīng chú",
 "所有大洋里最大的":"suǒ yǒu dà yáng lǐ zuì dà de",
+"所有数字":"suǒ yǒu shù zì",
 "所有的圆片都装进包里了":"suǒ yǒu de yuán piàn dōu zhuāng jìn bāo lǐ le",
 "所有科目":"suǒ yǒu kē mù",
 "所有科目的学习":"suǒ yǒu kē mù dì xué xí",

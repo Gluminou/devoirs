@@ -2,21 +2,22 @@
 /* A canvas over the whole screen, its clock, its bits of confetti, the big words, the drawing helpers of the art
    direction (plum outline, flat fill, one darker shade bottom right, one white highlight top left, white border). */
 const MS_INK='#2B1E3F',MS_PARTY=['#F472B6','#FDE047','#38BDF8','#22C55E','#7C3AED','#F97316','#E5484D'];
-function miniStage({cls,hud,onQuit,size,step,draw,down,move,up}){
+// host (JEU-168): the stage is only shown inside this box, on the poster of the game; nobody touches it, it goes with the page
+function miniStage({cls,hud,onQuit,size,step,draw,down,move,up,host}){
  const old=document.getElementById('mstage');if(old)old.remove();
- const el=document.createElement('div');el.id='mstage';el.className='mstage '+cls;
+ const el=document.createElement('div');if(!host)el.id='mstage';el.className=(host?'mdemo ':'mstage ')+cls;
  el.innerHTML=`<canvas></canvas><div class="mshud">${hud}</div><div class="msbig" aria-live="polite"></div>`;
- document.body.appendChild(el);document.documentElement.classList.add('cataon');
+ (host||document.body).appendChild(el);if(!host)document.documentElement.classList.add('cataon');
  const cv=el.querySelector('canvas'),cx=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const st={el,cv,cx,W:0,H:0,T:0,live:true,shake:0,bits:[],rings:[],pills:[],q:s=>el.querySelector(s),calm};
  st.later=(f,ms)=>setTimeout(()=>{if(st.live)f()},ms);
- st.stop=()=>{if(!st.live)return;st.live=false;removeEventListener('resize',fit);removeEventListener('hashchange',st.stop);document.documentElement.classList.remove('cataon');el.remove()};
- function fit(){if(st.W&&phoneTurned())return;const R=st.R=Math.min(2,devicePixelRatio||1);st.W=innerWidth;st.H=innerHeight;cv.width=st.W*R;cv.height=st.H*R;size(st)}
+ st.stop=()=>{if(!st.live)return;st.live=false;removeEventListener('resize',fit);removeEventListener('hashchange',st.stop);if(!host)document.documentElement.classList.remove('cataon');el.remove()};
+ function fit(){if(st.W&&phoneTurned())return;const R=st.R=Math.min(2,devicePixelRatio||1);st.W=host?el.clientWidth:innerWidth;st.H=host?el.clientHeight:innerHeight;cv.width=st.W*R;cv.height=st.H*R;size(st)}
  const at=e=>({x:e.clientX,y:e.clientY,id:e.pointerId});
- cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}down&&down(at(e))});
+ if(!host){cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}down&&down(at(e))});
  cv.addEventListener('pointermove',e=>move&&move(at(e)));
  ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,e=>up&&up(at(e),n==='pointercancel')));
- el.querySelector('.msquit').onclick=()=>{st.stop();onQuit()};
+ el.querySelector('.msquit').onclick=()=>{st.stop();onQuit()}}
  // confetti, shock rings, little written pills
  st.burst=(x,y,n,cols,v=1)=>{for(let i=0;i<n;i++){const a=Math.random()*7,s=(.15+Math.random()*.75)*Math.min(st.H,900)*v;st.bits.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-st.H*.18*v,r:3+Math.random()*6,a:Math.random()*6,va:(Math.random()-.5)*18,sq:Math.random()<.5,col:cols[i%cols.length],t:0})}};
  st.ring=(x,y,r,col='#fff')=>st.rings.push({x,y,r,col,t:0});
@@ -34,7 +35,9 @@ function miniStage({cls,hud,onQuit,size,step,draw,down,move,up}){
  let last=0;function loop(t){if(!st.live)return;if(!el.isConnected)return st.stop();const dt=Math.min(.033,(t-last)/1000||0);last=t;if(!phoneTurned()){tick(dt);if(st.live)paint()}requestAnimationFrame(loop)}
  st.tick=tick;st.paint=paint; // the checks step the clock themselves
  addEventListener('resize',fit);addEventListener('hashchange',st.stop);
- st.start=()=>{fit();requestAnimationFrame(loop)};return st}
+ // a poster with fewer movements: one still picture, drawn again when its pictures are there or the screen turns
+ const still=()=>{if(st.live&&el.isConnected)paint()};
+ st.start=()=>{fit();if(host&&calm){for(let i=0;i<30;i++)tick(1/60);still();addEventListener('resize',still);return}requestAnimationFrame(loop)};return st}
 function msBox(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()} // roundRect is missing before iPadOS 16
 function msCover(c,im,W,H,dy=.6,dx=.5){if(!im.naturalWidth)return;const k=Math.max((W+30)/im.naturalWidth,(H+30)/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;c.drawImage(im,(W-w)*dx,(H-h)*dy,w,h)}
 // a shape in the style of the app: white border, outline, flat fill, darker shade bottom right, highlight top left
