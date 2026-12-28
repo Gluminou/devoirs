@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.169.0",
+    "date": "2026-12-28",
+    "notes": [
+      "accueil de tablette comme sur ordinateur, nouvelle scène des effets gagnés, boutons de Mon album à droite, rejouer un monstre déjà battu, nouveau mini-jeu des Bouboules"
+    ]
+  },
+  {
     "version": "4.168.2",
     "date": "2026-12-28",
     "notes": [
