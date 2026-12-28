@@ -74,10 +74,8 @@ for (const ui of ['fr', 'en', 'zh']) {
     for (let L = 0; L <= end; L++) { store.set(lvlKey('lecture', lang), L);
       for (const id of LECT.exIds(lang)) { const f = LECT.firstStep(pk, id); if (f > L) continue;
         for (const k of new Set([f, L])) count('lecture', lang, L, id, LECT.exLabel(lang, id)[1], k, () => { cap = LECT.series(lang, id, k); }, Infinity); } }
-    // CON-141 : le combat contre Pépin du premier lancement, les drapeaux et la catapulte ont aussi quatre réponses
-    if (ui === 'fr') { for (const q of tutoQs()) if (q.choices && q.choices.length < 4) out.push(`premier lancement, Pépin : ${q.choices.length} réponses au lieu de 4`);
-      for (let v = 0; v <= 10; v++) if (MINI_LV.drapeaux(v).k < 4) out.push(`mini-jeu drapeaux niveau ${v} : ${MINI_LV.drapeaux(v).k} drapeaux au lieu de 4`);
-      for (const x of Object.values(cataWords()).flat().join(' ').split(' ')) { const f = x.split('|'); if (new Set([f[1], ...f[4].split(',')]).size < 4) out.push(`catapulte : moins de 4 écritures pour ${f[0] + f[1] + f[2]}`); } }
+    // CON-141 : le combat contre Pépin du premier lancement a aussi quatre réponses
+    if (ui === 'fr') { for (const q of tutoQs()) if (q.choices && q.choices.length < 4) out.push(`premier lancement, Pépin : ${q.choices.length} réponses au lieu de 4`); }
     // CON-164 (Glums 27/12, « trop long pour un enfant en CP ») : un texte à lire seul a 55 mots au plus (la version longue,
     // « > » dans lecture.js, s'écoute seulement)
     if (ui === 'fr') for (const t of pk.texts || []) { const n = (t.s.map(x => x.p).join(' ').match(/\p{L}+/gu) || []).length; if (n > 55) out.push(`Lecture, texte « ${t.p} » : ${n} mots au lieu de 55 au plus`); }

@@ -1415,12 +1415,11 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .bars svg{width:100%;height:auto;display:block}.bars .g{stroke:var(--line);stroke-width:1.5}.bars text{font:700 13px var(--display);fill:var(--muted)}.bars text.e{font-size:24px}.bars rect{fill:#60A5FA;stroke:#2F7FE0;stroke-width:2}
 /* CON-29: one big arrow for the quarter turns */
 .arrows.big span{font-size:64px;width:96px;height:96px}
-/* JEU-27, JEU-31: Mots mêlés, Drapeaux éclair */
+/* JEU-27: Mots mêlés */
 .mmart{display:flex;flex-direction:column;gap:2px;background:#FFFDF6;border-radius:14px;border:3px solid #fff;box-shadow:0 3px 6px rgba(0,0,0,.25);padding:8px;font-family:var(--display);color:#2A2340;font-size:18px;letter-spacing:4px;width:96px;height:96px;justify-content:center;align-items:center}
 .mmclues{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.mmclue{font-family:var(--display);font-weight:700;font-size:24px;min-width:48px;text-align:center;padding:4px 10px;border-radius:12px;background:var(--paper);border:2px solid var(--line)}.mmclue.got{background:#34D399;color:#fff;border-color:#34D399;text-decoration:line-through}
 .mmgrid{display:grid;grid-template-columns:repeat(var(--s),1fr);gap:4px;width:min(100%,calc(100dvh - 300px),520px);margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
 .mmc{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;background:var(--paper);border:2px solid var(--line);font-family:var(--display);font-weight:700;font-size:clamp(18px,5vw,30px)}.mmc.sel{background:#FDE68A;border-color:#F5C542}.mmc.got{background:color-mix(in srgb,#34D399 35%,var(--paper));border-color:#34D399}
-.drapname{text-align:center;font-family:var(--display);font-weight:700;font-size:clamp(26px,7vw,40px);margin:6px 0}.drapf{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:560px;margin:0 auto}.drapf:has(.gf:nth-child(4):last-child){grid-template-columns:repeat(2,1fr);max-width:420px}.drapf .gf.ok{outline:4px solid #34D399}.drapf .gf.no{outline:4px solid #E5484D}
 /* JEU-32: the levels of a mini-game */
 /* JEU-168 (Glums' choice, 28/12): the poster of a mini-game, before « Jouer ! » (53-affiche-mini-jeux.js). The place of the
    game fills the screen under the title and above the theme's ground; the middle (.afhero) takes the height that is left,
@@ -1476,11 +1475,6 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .afmots div span{display:grid;place-items:center;height:var(--c);border-radius:14px;color:#1F2A44;font:700 calc(var(--c)*.56)/1 var(--display)}
 .afmots .hit{animation:afhit 4.4s linear calc(var(--i)*.28s) infinite both}
 @keyframes afhit{0%,14%{background:transparent}18%,84%{background:#86EFAC}90%,100%{background:transparent}}
-/* Drapeaux éclair and La catapulte: what the game shows, hopping one after the other */
-.afflags,.afmon{display:flex;align-items:flex-end;justify-content:center;gap:4cqw;width:100%}
-.afflags img{width:min(27cqw,44cqh);border:4px solid #fff;outline:3px solid #2B1E3F;border-radius:12px;animation:afhop 3.6s ease-in-out calc(var(--i)*1.2s) infinite}
-.afmon img{width:min(29cqw,58cqh);height:auto;animation:afhop 3.6s ease-in-out calc(var(--i)*.7s) infinite}
-@keyframes afhop{0%,30%,100%{transform:none}10%{transform:translateY(-12%) scale(1.12) rotate(-3deg)}20%{transform:scale(1.02,.97)}}
 @media(max-width:600px){.aftop{padding:10px 10px 0}.afbub{margin-left:12px;padding:7px 8px 7px 14px;gap:8px}.afchips{margin-bottom:10px;gap:6px}.afchips>span{font-size:16px;padding:3px 11px 3px 6px;gap:5px}.afchips img{width:26px;height:26px}
  .minirule.long{font-size:17px}
  .mlv{flex-wrap:wrap;max-width:344px;gap:7px 8px}.mlvb{width:44px;height:44px}.mlvb.on{width:54px;height:54px;font-size:30px}.mlvb::after{inset:-4px}.mlvb:nth-child(6)::before{display:none}.afgo{padding-bottom:14px;gap:12px}.afplay{min-height:74px}}
@@ -1691,23 +1685,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .eggpick.picked .eggb.on{transform:scale(1.18)}.eggpick.picked .eggb.on .eggi{animation:eggshake .25s ease-in-out infinite}
 .eggpick .egg-crack{display:none}
 @media (prefers-reduced-motion:reduce){.eggi{animation:none!important}}
-/* JEU-59 « La catapulte à peinture » (Orthographe): the page of the game, then the game over the whole screen */
-.cataart{position:relative;display:inline-grid;place-items:center}.cataart>*{grid-area:1/1;width:100%;height:100%}.cataart img{width:72%!important;height:72%!important;object-fit:contain}
-html.cataon{overflow:hidden}
-.cata{position:fixed;inset:0;z-index:68;background:#c98f5c;color:#2A2340;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden}
-.cata canvas{display:block;width:100%;height:100%;touch-action:none}
-.cata button{font:700 22px/1 var(--display);color:#2A2340;border:3px solid #2A2340;border-radius:50%;width:52px;height:52px;padding:0;display:grid;place-items:center;cursor:pointer;flex:none}
-.cata .cataq[hidden]{display:none}
-.cata .cataq{position:absolute;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 12px);background:#fff8ea}
-.catah{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:8px;right:8px;display:grid;justify-items:center;gap:8px;pointer-events:none}
-.catac{display:flex;align-items:center;gap:clamp(8px,2vw,18px);max-width:100%;background:#fff8ea;border:3px solid #2A2340;border-radius:22px;padding:6px 14px;box-shadow:0 5px 0 rgba(42,35,64,.45)}.catac[hidden],.catat[hidden],.catan[hidden]{display:none}
-.catac img{width:clamp(50px,11vh,88px);height:clamp(50px,11vh,88px);object-fit:contain}.cataw{font:700 clamp(32px,min(9vw,8vh),60px)/1.2 var(--read);white-space:nowrap}
-.catag{font-style:normal;display:inline-block;min-width:1.05em;padding:0 .1em;margin:0 .06em;text-align:center;border:3px dashed #d81b60;border-radius:12px;color:#d81b60;background:#fff}.catag.ok{border-style:solid;border-color:#2c9b57;color:#1e7d43}
-.cata .catas{pointer-events:auto;background:#ffd34d}.catas .ico{width:30px;height:30px}
-.catad{display:flex;gap:7px}.catad i{width:16px;height:16px;border-radius:50%;border:2.5px solid #2A2340;background:#fff}
-.catat{width:min(420px,72vw);height:20px;border:3px solid #2A2340;background:#fff}.catan,.catax{font-family:var(--display);font-weight:700;color:#fff;-webkit-text-stroke:9px #2A2340;paint-order:stroke fill;line-height:1}.catan{font-size:52px}
-.catax{position:absolute;left:12px;right:12px;top:42%;text-align:center;font-size:clamp(36px,9vw,76px);color:#ffd34d;opacity:0;pointer-events:none}
-.cataf{position:absolute;font:700 46px/1.2 var(--read);background:#fff;border:3px solid #2A2340;border-radius:12px;padding:0 14px;color:#1e7d43;pointer-events:none}
+html.cataon{overflow:hidden} /* a mini-game over the whole screen */
 /* JEU-160 « Les Bouboules » (Maths): the page of the game, then the full-screen stage (50-mini-scene.js) */
 .mstage{position:fixed;inset:0;z-index:68;color:#2B1E3F;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden;font-family:var(--display)}
 .mstage canvas{display:block;touch-action:none}.mstage>canvas{width:100%;height:100%}
@@ -1726,6 +1704,11 @@ html.cataon{overflow:hidden}
 .glbar,.glclock{position:relative;height:34px;border-radius:20px;border:3px solid #2B1E3F;background:#fff;overflow:hidden}.glbar i,.glclock i{display:block;height:100%;width:0;background:#A78BFA;border-radius:0 20px 20px 0;transition:width .25s}
 .glbar b{position:absolute;inset:0;display:grid;place-items:center;font-size:21px;font-weight:700}.gl .bblives img{width:clamp(22px,4vw,32px);height:auto}
 .glclock{grid-column:2;grid-row:2;height:14px}.glclock i{width:100%;background:#22C55E;transition:none}.glclock[hidden]{display:none}
+/* JEU-166 « Tchac ! » and JEU-167 « La Tour des monstres »: their bar and their hearts, their pictures */
+.fru .glbar i{background:#4ADE80}.tou .glbar i{background:#FDE047}.fru .bblives img,.tou .bblives img{width:clamp(24px,4vw,34px);height:auto}
+.martch img{position:absolute;inset:auto 6% 0;width:88%;height:70%}.martch i{position:absolute;top:-4%;width:52%;height:52%}.martch i img{inset:0;width:100%;height:100%}
+.martch i:nth-of-type(1){left:4%;transform:rotate(-24deg);clip-path:inset(-10% 50% -10% -10%)}.martch i:nth-of-type(2){right:4%;transform:rotate(24deg);clip-path:inset(-10% -10% -10% 50%)}
+.martou img{position:absolute;width:46%;height:46%}.martou img:nth-child(1){bottom:-2%;left:26%}.martou img:nth-child(2){bottom:28%;left:32%;transform:rotate(5deg)}.martou img:nth-child(3){bottom:58%;left:25%;transform:rotate(-7deg)}
 @media(max-height:620px){.bbcard b{font-size:36px}.mstage .msquit,.bbnext{width:48px;height:48px}.bbnext canvas{width:42px;height:42px}}
 /* CON-73: Orthographe in several languages: the language chips of the exercises, and the line of the next bonus */
 .orthlangs{justify-content:center;margin:6px 0 4px}

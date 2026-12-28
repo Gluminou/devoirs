@@ -53,9 +53,8 @@ const MINI={
  // 4.121 (backlog JEU-27, JEU-31): Dictée (Glums' card: Mots mêlés, the numbers in letters), Science, Geography
  dictee:{id:'motsmeles',icon:'🔠',name:()=>tt('Mots mêlés'),play:c=>miniMotsMeles(c)},
  science:{id:'glouton',icon:'🌱',name:()=>tt('Le Glouton'),play:c=>miniGlouton(c)}, // JEU-161 (28/12), in place of « Vivant ou pas ? »
- geo:{id:'drapeaux',icon:'🚩',name:()=>tt('Drapeaux éclair'),play:c=>miniDrapeaux(c)},
- // JEU-59 (Glums' choice, 22/12): Orthographe, « La catapulte à peinture » (34-catapulte.js)
- orthographe:{id:'catapulte',icon:'🎯',name:()=>tt('La catapulte à peinture'),play:c=>miniCatapulte(c)}};
+ geo:{id:'tchac',icon:'🥥',name:()=>tt('Tchac !'),play:c=>miniTchac(c)}, // JEU-166 (28/12), in place of « Drapeaux éclair »
+ orthographe:{id:'tour',icon:'⭐',name:()=>tt('La Tour des monstres'),play:c=>miniTour(c)}}; // JEU-167 (28/12), in place of « La catapulte à peinture »
 const MINI_CATS=Object.keys(MINI);
 // 4.122 (Glums' card, backlog JEU-32): a game has levels 0 to 10, opened by tranches of the ladder. M0 (12th victory)
 // opens levels 0 to 3, M1 (24th) up to 5, M2 (33rd) up to 7, M3 (40th) up to 9, M4 (45th) the 10th; they take the

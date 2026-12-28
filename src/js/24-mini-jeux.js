@@ -8,10 +8,10 @@
 const MINI_SEC=60;
 // JEU-32: what wins a game at a level (and so opens the next one)
 const MINI_GOAL={bouboules:{n:l=>boubGoal(l),txt:l=>tt('réveille {n} paires de copines.',{n:boubGoal(l)})},memory:{n:()=>1,txt:()=>tt('trouve toutes les paires.')},
- motsmeles:{n:()=>1,txt:()=>tt('trouve tous les nombres cachés.')},glouton:{n:l=>glouGoal(l),txt:l=>tt('avale {n} objets.',{n:glouGoal(l)})},drapeaux:{n:l=>8+l,txt:l=>tt('trouve {n} bons drapeaux.',{n:8+l})},
- catapulte:{n:l=>cataGoal(l),txt:l=>tt('écris {n} mots du premier coup.',{n:cataGoal(l)})}};
+ motsmeles:{n:()=>1,txt:()=>tt('trouve tous les nombres cachés.')},glouton:{n:l=>glouGoal(l),txt:l=>tt('avale {n} objets.',{n:glouGoal(l)})},
+ tchac:{n:()=>1,txt:()=>tt('remplis le panier.')},tour:{n:()=>1,txt:()=>tt('fais monter la tour jusqu’à l’étoile.')}};
 // its name and its picture, for the reveal of the unlock and the end of the fight (MINI_CATS in 05 lists the subjects)
-function miniName(cat){const m=MINI[cat];return m?m.name():tt('un mini-jeu')}
+function miniName(cat){const m=MINI[cat];return m?m.name().replace(/\s*[!！]$/,''):tt('un mini-jeu')} // « Un nouveau mini-jeu : Tchac ! », never two exclamation marks
 function miniPic(cat){return `<span class="minipic">${miniArt(cat)}</span>`}
 /* JEU-25 (Glums 2026-12-22: the mini-games did not follow the app's art direction): drawings already in the app, no new
    art. A game's picture: two round monsters for « Les Bouboules », two memory cards (one face down,
@@ -24,9 +24,8 @@ function miniArt(cat){const m=MINI[cat];if(!m)return '🎮';
  // JEU-27: a grid of letters with a number, a seedling, a map
  if(m.id==='motsmeles')return `<span class="mart mmart"><b>A B C</b><b>D 3 F</b><b>G H I</b></span>`;
  if(m.id==='glouton')return `<span class="mart">${MINI_IMG('glouton')}</span>`;
- if(m.id==='drapeaux')return `<span class="mart">${MINI_IMG('1f5fa')}</span>`;
- // JEU-59: a blot of paint with one of the monsters of the game
- if(m.id==='catapulte')return `<span class="mart cataart"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0-40C14-50 20-30 32-32 46-32 34-14 42-4 50 8 32 12 32 24 32 40 14 30 4 38-8 48-14 32-26 32-42 30-32 14-40 4-48-8-32-14-32-24-32-40-12-30 0-40Z" fill="#ff4f8b"/><circle cx="40" cy="-38" r="6" fill="#ffb400"/><circle cx="-43" cy="36" r="5" fill="#23b5d3"/></svg><img src="art/mon/orthographe-1.webp" alt="" draggable="false"></span>`;
+ if(m.id==='tchac')return `<span class="mart martch">${tchArt()}</span>`;
+ if(m.id==='tour')return `<span class="mart martou">${touArt()}</span>`;
  return m.icon}
 // a word's picture: its drawing when the Lecture has one (art/lw/<code points>.webp), else the emoji itself
 const miniLw=e=>{const k=[...String(e)].filter(c=>c!=='\ufe0f').map(c=>c.codePointAt(0).toString(16)).join('-');
@@ -72,9 +71,7 @@ function miniClock(sec,done){const bar=$('mclock');let t0=Date.now(),seen=t0,sto
 
 // SON-25: the rules are said by Gribouille, drawn beside them, each sentence recorded whole.
 // every rule of the mini-games (voix.mjs records them, check-sans-voix.mjs checks them)
-function miniSayAll(){return[boubRule(),tt('Trouve les paires : un mot et son image !'),tt('Trouve les nombres cachés : glisse ton doigt sur chaque mot !'),...glouRules(),tt('Touche le bon drapeau, le plus vite possible !'),cataRule()]}
-// the words of the catapult, said by the narrator like every word she works on
-function miniWordSay(){return UIL==='zh'?[]:cataWords()[cataLang()].flatMap((_,i)=>cataList(i).map(w=>w.say))}
+function miniSayAll(){return[boubRule(),tt('Trouve les paires : un mot et son image !'),tt('Trouve les nombres cachés : glisse ton doigt sur chaque mot !'),...glouRules(),...tchRules(),touRule()]}
 
 /* Mémory des mots: 6 pairs, each a word she can read and its picture, face down; she turns two cards, a pair stays.
    The words: those of her Lecture language up to her level of « mot-image » (or the first ones). Score = pairs found
@@ -109,14 +106,14 @@ function miniMemoryPlay(cat){const lv=miniLv('memory'),NP=miniMemN(lv),W=[...min
 
 /* Difficulty by level, 0 to 10 (JEU-32).
    Mots mêlés: grid 7 to 10, 4 to 8 words, words written backwards from level 6. Glouton: its own table,
-   GLOU_LV. Drapeaux: 3 to 6 flags to choose from. */
+   GLOU_LV; so do Tchac (TCH_P) and La Tour (TOU_P). */
 // The levels she may play: up to the cap of the tranches she won (MINI_CAPS); inside, a level is opened by winning the
 // one below (devoirs.mini.<id>.open, synced; the next one is kept even above the cap, so a new tranche opens at once).
 // The level played is the highest she may play, unless she chose a lower one on the game screen (this visit only).
 const miniCat=id=>Object.keys(MINI).find(c=>MINI[c].id===id);
 function miniCap(cat){if(window._miniTry)return 10;const n=gearState(cat).minis.length;return n?MINI_CAPS[Math.min(n,MINI_CAPS.length)-1]:0}
 // a game that replaced another keeps the levels opened in it (JEU-160); its record starts again, the points are not the same
-const MINI_WAS={bouboules:'attrape',glouton:'vivant'};
+const MINI_WAS={bouboules:'attrape',glouton:'vivant',tchac:'drapeaux',tour:'catapulte'};
 const miniOpen=id=>Math.min(10,Math.max(0,...[id,MINI_WAS[id]].filter(Boolean).map(k=>Math.floor(+store.get('devoirs.mini.'+k+'.open',0)||0))));
 const miniTop=id=>Math.min(miniOpen(id),miniCap(miniCat(id)));
 let miniPick={};
@@ -142,8 +139,7 @@ function miniWhy(id,l){const cat=miniCat(id),open=miniOpen(id),G=MINI_GOAL[id];
   return tt('Ce niveau s’ouvre avec d’autres victoires contre les monstres.')}
  if(l===open+1)return tt('Pour ouvrir ce niveau, réussis le niveau {p} : {goal}',{p:open,goal:G?G.txt(open):''});
  return tt('Réussis d’abord le niveau {p}. Les niveaux s’ouvrent un par un.',{p:open})}
-const MINI_LV={motsmeles:l=>({S:7+Math.floor(l/3),n:Math.min(8,4+Math.floor(l/2)),back:l>=6}),
- drapeaux:l=>({k:Math.min(6,4+Math.floor(l/4))})}; // CON-141: never fewer than 4 flags (4 at levels 0-3, 5 at 4-7, 6 from 8)
+const MINI_LV={motsmeles:l=>({S:7+Math.floor(l/3),n:Math.min(8,4+Math.floor(l/2)),back:l>=6})};
 
 /* Mots mêlés (Dictée, Glums' card: the numbers in letters): the words of 5 numbers hidden in a grid, across or down
    only (CP); the clue is the number in digits; she slides her finger over a word. Numbers in the language of her
@@ -180,22 +176,3 @@ function miniMotsPlay(cat){const {lang,words}=miniWordList(),P=MINI_LV.motsmeles
  const finish=()=>{if(!live)return;live=false;off();const pts=found.size*10+(found.size===placed.length?20:0);
   setTimeout(()=>miniEnd(MINI.dictee.id,pts,()=>miniMotsPlay(cat),pl(found.size,tt('{n} nombre trouvé',{n:found.size}),tt('{n} nombres trouvés',{n:found.size}))+` · ${tt('{n} points',{n:pts})}`,found.size===placed.length),found.size===placed.length?700:0)};
  const off=miniClock(MINI_SEC*1.5,finish);window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
-
-/* Drapeaux éclair (Geography): a country is named, she taps its flag among three. The countries she has met in her
-   geography levels (all the flagged countries until she meets some). */
-const MINI_FLAGS='ar at au be br ca ch cl cn co de dk dz eg es fi fr gb gr hk id ie in ir it jp ke kr kz ma mn mx my ng nl no nz pe ph pk pl pt ru sa se sg th tr us vn za'.split(' ').filter(x=>x!=='hk');
-function miniFlagPool(){let met=[];try{const L=level('geo');met=[...new Set(geoAll().filter(l=>l.kind==='countries'&&l.at<=L).flatMap(l=>l.items))].filter(x=>MINI_FLAGS.includes(x))}catch(e){}
- return met.length>=6?met:MINI_FLAGS}
-function miniDrapeaux(cat){if(!window.GEO){view().innerHTML=`<p class="note">${tt('Chargement de la carte…')}</p>`;return setTimeout(()=>{if(location.hash==='#minijeux/'+MINI.geo.id)miniDrapeaux(cat)},800)}
- const l=miniLv('drapeaux');miniAffiche('drapeaux',{say:tt('Touche le bon drapeau, le plus vite possible !'),decor:'geo-0',hero:afFlags(),but:tt('{n} drapeaux',{n:MINI_GOAL.drapeaux.n(l)}),start:()=>miniDrapPlay(cat)})}
-function miniDrapPlay(cat){const pool=miniFlagPool(),P=MINI_LV.drapeaux(miniLv('drapeaux'));let score=0,live=true,cur=null,last=null;
- view().innerHTML=`<div class="minigame drap"><div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div>
-  <p class="drapname" id="dname"></p><div class="flags drapf" id="dflags"></div></div>`;
- const next=()=>{if(!live||!$('dname'))return;let id;do{id=pick(pool)}while(id===last&&pool.length>1);last=id;const N=gname(id);cur=id;
-  $('dname').textContent=cap(N.n);const three=shuffle([id,...shuffle((pool.length>=P.k?pool:MINI_FLAGS).filter(x=>x!==id)).slice(0,P.k-1)]);
-  $('dflags').innerHTML=three.map(x=>`<button class="gf" data-f="${x}"><img src="flags/${x}.svg" alt=""></button>`).join('');
-  setTimeout(()=>{if(live&&cur===id)speak(cap(N.n),UI_VOICE,.9)},0);
-  $('dflags').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{if(!live||cur!==id)return;const ok=b.dataset.f===id;b.classList.add(ok?'ok':'no');
-   if(ok){score++;$('mpts').textContent=score;sfx('pop')}else{sfx('tick');const g=$('dflags').querySelector(`[data-f="${id}"]`);if(g)g.classList.add('ok')}cur=null;setTimeout(next,ok?450:1100)})};
- next();const off=miniClock(MINI_SEC,()=>{live=false;miniEnd(MINI.geo.id,score,()=>miniDrapPlay(cat),pl(score,tt('{n} bon drapeau',{n:score}),tt('{n} bons drapeaux',{n:score})),score>=MINI_GOAL.drapeaux.n(miniLv('drapeaux')))});
- window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
