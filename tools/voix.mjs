@@ -106,10 +106,7 @@ for (const x of await page.evaluate(({ NMAX, first, idx }) => {
   if (GEN.mystere && GEN.mystere.texts) GEN.mystere.texts().forEach(t => add(V, t));
   // the example of the voices' speed in Espace parents (SON-07)
   add(V, tt('Bonjour ! Voici la vitesse de la voix.'));
-  // SON-25: the presents, naps, boss, diplomas and mini-game rules are said by Gribouille (gribSayAll, below); the words
-  // of the catapult and the countries of the flags stay the narrator's
-  if (typeof miniWordSay === 'function') miniWordSay().forEach(t => add(V, t));
-  if (typeof MINI_FLAGS !== 'undefined') MINI_FLAGS.forEach(id => add(V, cap(gname(id).n)));
+  // SON-25: the presents, naps, boss, diplomas and mini-game rules are said by Gribouille (gribSayAll, below)
   // the instructions of the Lecture are said in the language of the app (SON-17: they were listed in French only)
   // « 1 syllabe » was read « un syllabe » (SON-31)
   if (window.LECT && LECT.consignes) LECT.consignes().forEach(t => add(V, t, /\b1 syllabe\b/.test(t) ? t.replace('1 syllabe', 'une syllabe') : null));

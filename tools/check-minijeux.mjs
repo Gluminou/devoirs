@@ -33,17 +33,11 @@ await Promise.all(ids.map(async id => { const { ctx, p, err } = await open('#min
       if (innerHeight > 700 && document.documentElement.scrollHeight > innerHeight + 1) out.push('il faut défiler'); if (document.documentElement.scrollWidth > innerWidth) out.push('déborde en largeur');
       const P = [...a.querySelectorAll('.mguide,.afbub,.afchips>span,.mlvb,.afplay')]; P.forEach((e, i) => { const q = R(e); if (q.left < A.left || q.right > A.right || q.top < A.top || q.bottom > A.bottom) out.push(e.className + ' sort du cadre'); P.slice(i + 1).forEach(f => { if (hit(q, R(f))) out.push(e.className + ' sur ' + f.className); }); });
       if (R(a.querySelector('.afhero')).height < 90) out.push('plus de place pour le jeu');
-      const B = R(a.querySelector('.afbub')); for (const e of a.querySelectorAll('.afmots>*,.aftutti,.memc,.afflags img,.afmon img')) { const q = R(e); if (q.width < 30) out.push('dessin trop petit'); if (q.left + 6 < B.right && q.right - 6 > B.left && q.top + 6 < B.bottom) out.push('la bulle couvre le jeu'); } return [...new Set(out)]; }, th);
+      const B = R(a.querySelector('.afbub')); for (const e of a.querySelectorAll('.afmots>*,.aftutti,.memc')) { const q = R(e); if (q.width < 30) out.push('dessin trop petit'); if (q.left + 6 < B.right && q.right - 6 > B.left && q.top + 6 < B.bottom) out.push('la bulle couvre le jeu'); } return [...new Set(out)]; }, th);
     if (r.length) bad.push(`${id} : affiche ${w} x ${h}${th ? ' avec un thème' : ''}, ${r.join(' ; ')}`); }
   await p.setViewportSize({ width: 1180, height: 820 });
   if (await p.$('.mlvb[data-shut]')) { const t = await p.evaluate(() => { const r = document.querySelector('.minirule'), a = r.textContent; document.querySelector('.mlvb[data-shut]').click(); return r.textContent !== a; }); if (!t) bad.push(id + " : un niveau fermé ne dit pas pourquoi"); }
-  if (['memory', 'motsmeles', 'drapeaux'].includes(id)) { await p.click('#cgo'); await p.waitForTimeout(300); if (await p.$('.affiche') || !await p.$('.minigame #mclock')) bad.push(id + ' : « Jouer ! » ne lance pas la partie'); }
-  // the catapult: a game starts on « Jouer ! », fills the screen, and leaves nothing behind
-  if (id === 'catapulte') { const n = await p.evaluate(() => { const l = []; for (let v = 0; v <= 10; v++) { const w = cataPick(v); if (w.length !== 8 || new Set(w.map(x => x.say)).size !== 8) l.push(v); } return l; });
-    if (n.length) bad.push('catapulte : moins de 8 mots différents aux niveaux ' + n);
-    for (const x of await p.evaluate(() => Object.values(cataWords()).flat().join(' ').split(' '))) { const [, g, , im, w] = x.split('|'); if (!existsSync(join(root, 'art/lw', im + '.webp'))) bad.push('catapulte : dessin absent, ' + x); if (new Set([g, ...w.split(',')]).size !== 4) bad.push('catapulte : quatre écritures différentes attendues, ' + x); }
-    await p.click('#cgo'); await p.waitForTimeout(700); if ((await p.evaluate(() => _cata.state().swings.length)) !== 4) bad.push('catapulte : la partie ne commence pas');
-    await p.click('.cataq'); await p.waitForTimeout(200); if (await p.$('#cata')) bad.push('catapulte : la croix ne ferme pas le jeu'); }
+  if (['memory', 'motsmeles'].includes(id)) { await p.click('#cgo'); await p.waitForTimeout(300); if (await p.$('.affiche') || !await p.$('.minigame #mclock')) bad.push(id + ' : « Jouer ! » ne lance pas la partie'); }
   // JEU-160: a game starts on « Jouer ! »; at every level the numbers differ from one turn to the next, the first drop finds
   // its friend, the number changes in time, and the cross leaves nothing behind
   if (id === 'bouboules') { const d = await p.evaluate(() => { const D = window._miniDemo; if (!D || !D.S.live) return 'ne joue pas'; for (let i = 0; i < 2400 && D.S.live; i++) D.S.tick(1 / 60); return D.S.live && !D.state().pairs ? 'ne trouve aucune paire' : ''; }); if (d) bad.push('bouboules : la partie de l’affiche ' + d);
@@ -59,8 +53,26 @@ await Promise.all(ids.map(async id => { const { ctx, p, err } = await open('#min
   if (id === 'glouton') { for (const k of await p.evaluate(() => [...new Set([...GLOU_LV.flatMap(P => [...P.a, ...(P.o || [])]), ...GLOU_OBJ, ...GLOU_BIG])])) if (!existsSync(join(root, 'art/bord/lw', k + '.webp'))) bad.push('glouton : dessin absent, ' + k);
     for (const l of await p.evaluate(() => GLOU_LV.map(P => P.d))) if (!existsSync(join(root, 'art/decor', l + '.webp'))) bad.push('glouton : décor absent, ' + l);
     const deux = await p.evaluate(() => GLOU_LV.flatMap((P, l) => P.a.filter(k => (P.o || GLOU_OBJ).includes(k)).map(k => l + ' ' + k))); if (deux.length) bad.push('glouton : vivant et objet à la fois, ' + deux);
+    await p.evaluate(() => store.set('devoirs.mini.glouton.open', 10)); // the closed levels too
     for (let l = 0; l <= 10; l++) { const r = await p.evaluate(l => { miniPick.glouton = l; glouPlay('science'); const M = _mini, s = M.state(), h = s.lives; for (let i = 0; i < 100; i++) M.S.tick(1 / 60); M.eat(true); const v = M.state().lives; for (let i = 0; i < 90; i++) M.S.tick(1 / 60); for (let i = 0; i < 60 && M.state().mode === 'play'; i++) M.eat(false); return { p: s.place, v: h - v, m: M.state().mode }; }, l);
       if (r.v !== 1 || r.m !== 'wait') bad.push(`glouton : niveau ${l} (${r.p}), cœurs perdus ${r.v}, puis ${r.m}`); await p.click('.msquit'); await p.waitForTimeout(80); if (await p.$('#mstage')) { bad.push('glouton : la croix ne ferme pas le jeu'); break; } } }
+  // JEU-166, JEU-167: the poster plays by itself and wins; every picture of the tables exists; every level opens on its own
+  // place, can be won and can be lost, and the cross leaves nothing behind
+  if (id === 'tchac' || id === 'tour') { const T = id === 'tour';
+    const demo = await p.evaluate(T => { const D = window._miniDemo; if (!D || !D.S.live) return 'ne joue pas'; for (let i = 0; i < 4800 && D.S.live && D.state().mode !== 'party'; i++) D.S.tick(1 / 60); return D.state().mode === 'party' ? '' : 'ne gagne jamais'; }, T); if (demo) bad.push(`${id} : la partie de l'affiche ${demo}`);
+    for (const f of await p.evaluate(T => (T ? [...TOU_P.flatMap(P => [P.bg, `art/${P.base}.webp`]), ...Object.keys(TOU_F).map(k => `art/${k}.webp`)] : TCH_P.flatMap(P => P.trip ? [] : [P.bg, ...P.f.map(k => `art/bord/lw/${k}.webp`)])), T)) if (!existsSync(join(root, f))) bad.push(`${id} : dessin absent, ${f}`);
+    if (!T) { const c = await p.evaluate(() => TCH_P.flatMap(P => P.f || []).filter(k => !TCH_C[k])); if (c.length) bad.push('tchac : couleur absente, ' + c); }
+    await p.evaluate(id => store.set('devoirs.mini.' + id + '.open', 10), id);
+    for (let l = 0; l <= 10; l++) { const r = await p.evaluate(({ l, T }) => { miniPick[T ? 'tour' : 'tchac'] = l; const run = win => { const wait = window.setTimeout; window.setTimeout = f => { f(); return 0; }; if (T) touPlay('orthographe'); else tchPlay('geo'); window.setTimeout = wait; const M = T ? _tou : _tch, S = M.S; if (M.P && (T ? TOU_P[l].n0 !== M.P.n0 : (TCH_P[l].n0 !== M.L.n0))) return 'mauvais niveau';
+          // won: everything is cut, never a stone / monsters land on the pile; lost: only stones / monsters beside the ground
+          M.S.later = () => {}; for (let i = 0; i < 60 * 240 && M.state().mode === 'play'; i++) { S.tick(1 / 60);
+            if (T) { if (M.state().ready) M.put(win ? 0 : 99); } else if (i % 6 === 0) M.F().filter(o => o.wait <= 0 && o.x > -900 && !o.hit && !!o.bad !== win).slice(0, 1).forEach(o => { M.down(); const A = o.cutA ?? 0, c = Math.cos(A) * o.r, s = Math.sin(A) * o.r; const keep = M.F().filter(q => q !== o); keep.forEach(q => { q.was = q.wait; q.wait = 9; }); M.slash({ x: o.x - c, y: o.y - s }, { x: o.x + c, y: o.y + s }); keep.forEach(q => { q.wait = q.was; }); }); }
+          const m = M.state().mode; S.stop(); return m; };
+        // the tower is won on real shapes, with some luck: its poster proves that it can be, each level that it can be lost
+        if (!T) return run(true) + ' ' + run(false); return run(false); }, { l, T });
+      if (r !== (T ? 'end' : 'party end')) bad.push(`${id} : niveau ${l}, ${r}`); }
+    await p.evaluate(T => { miniPick = {}; T ? miniTour('orthographe') : miniTchac('geo'); }, T); await p.click('#cgo'); await p.waitForTimeout(300); if (!await p.$('#mstage')) bad.push(id + ' : « Jouer ! » ne lance pas la partie');
+    await p.click('.msquit'); await p.waitForTimeout(200); if (await p.$('#mstage')) bad.push(id + ' : la croix ne ferme pas le jeu'); }
   if (err.length) bad.push(id + ' : ' + err.join(' ; ')); await ctx.close(); }));
 await b.close(); srv.close();
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }

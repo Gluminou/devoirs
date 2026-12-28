@@ -4,13 +4,13 @@
    big in the middle and moves (a child who cannot read sees what to do), Gribouille says the rule. The bubble only writes
    its first sentence, the voice says it whole, again with the loudspeaker. Then what to reach, her record, the levels,
    « Jouer ! ».
-   A game gives: say (its rule, a sentence recorded whole), decor (a picture of art/decor), hero (what moves in the
+   A game gives: say (its rule, a sentence recorded whole), decor (a picture of art/decor, or of another folder: lieux/parc), hero (what moves in the
    middle), but (what to reach), start (what « Jouer ! » launches) and, if it needs it, live (called once the page is
    drawn). Function declarations only, as the other mini-games. */
 function miniShort(say){const m=say.match(/^.*?[!！。]/);return miniGlue(m?m[0]:say)}
 function miniGlue(t){return t.replace(/ ([:!?])/g,'\u00a0$1')} // « : » and « ! » stay on the line of their word
 function miniAffiche(id,{say,decor,hero,but,start,live}){const best=miniBest(id),short=miniShort(say),again=()=>MINI[miniCat(id)].play(miniCat(id));
- view().innerHTML=`<div class="minigame affiche af-${id}" style="--af:url(art/decor/${decor}.webp)">
+ view().innerHTML=`<div class="minigame affiche af-${id}" style="--af:url(art/${decor.includes('/')?decor:'decor/'+decor}.webp)">
   <div class="aftop"><img class="mguide" src="${GUIDE.img('point')}" alt="" draggable="false"><div class="afbub"><p class="minirule${short.length>50?' long':''}">${esc(short)}</p><button class="afear" id="afear" type="button" aria-label="${esc(tt('Réécouter'))}">${ico('speaker')}</button></div></div>
   <div class="afhero" aria-hidden="true">${hero}</div>
   <div class="afchips"><span><img src="art/ui/cible.webp" alt="">${esc(tt('But : {g}',{g:but}))}</span>${best?`<span>${MINI_STAR}${esc(tt('Record : {n}',{n:best}))}</span>`:''}</div>
@@ -27,5 +27,3 @@ function afMemory(){const x=pick(miniWords(4))||{w:'?',e:'🍎',lang:'fr-FR'};
 // a little grid: a finger slides over the letters of a number
 function afMots(){const {words}=miniWordList(),L=words.filter(x=>[...x.w].length<=5&&x.n>0),x=pick(L.length?L:words),w=[...x.w],n=Math.max(4,w.length),AB=w.join('')+'AEIORSTLN',zh=/[\u4e00-\u9fff]/.test(x.w),fill=()=>zh?pick(words.flatMap(y=>[...y.w])):pick([...AB]);
  return `<div class="afmots" style="--n:${n};--w:${w.length}"><b class="mmclue">${x.n}</b><div>${Array.from({length:3*n},(_,i)=>{const j=i-n;return j>=0&&j<w.length?`<span class="hit" style="--i:${j}">${esc(w[j])}</span>`:`<span>${esc(fill())}</span>`}).join('')}</div></div>`}
-// three flags of the game, one of them jumps out
-function afFlags(){return `<div class="afflags">${shuffle([...miniFlagPool()]).slice(0,3).map((f,i)=>`<img style="--i:${i}" src="flags/${f}.svg" alt="" draggable="false">`).join('')}</div>`}
