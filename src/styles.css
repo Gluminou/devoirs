@@ -854,16 +854,28 @@ img.zz{height:1.7em;width:auto;vertical-align:-.55em;margin-right:.15em}
 .tile.album .tstk .stk:nth-child(2){transform:rotate(-10deg)}.tile.album .tstk .stk:nth-child(3){transform:rotate(8deg)}
 .tile.album .tstk .stk.empty{border:3px dashed rgba(255,255,255,.7);border-radius:12px}
 .albtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px}
-.albtab{flex:none;border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;font-weight:800;font-size:15px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.albtab{flex:none;border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 12px;font-weight:800;font-size:15px;white-space:nowrap;display:flex;align-items:center;gap:6px}
 .albtab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .wrap:has(.alb){max-width:1500px}
 body:has(.alb){padding-bottom:0}
 .alb{display:flex;flex-direction:column;gap:14px;padding-bottom:60px}
 .albtop{position:sticky;top:0;z-index:15;margin-inline:-10px;display:flex;flex-direction:column;gap:10px;background:var(--bg);padding:6px 10px 10px;border-bottom:2px dashed var(--line)}
 .alblist{display:flex;flex-direction:column;gap:12px}.alblist .sect,.alblist .note{margin:0}
-@media (orientation:landscape) and (min-width:760px){.alb{display:grid;grid-template-columns:minmax(0,calc((100svh - 240px) * 4 / 3)) minmax(250px,1fr);align-items:start;gap:20px}
- .albtop{top:calc(var(--band-h) + 8px);border-bottom:0;padding:0;margin-inline:0}.alblist{position:sticky;top:calc(var(--band-h) + 8px);max-height:calc(100svh - 16px - var(--band-h) - var(--ground-h));overflow-y:auto;overscroll-behavior:contain;padding:0 4px 90px 0}.albtop .albpage{width:100%;min-width:0}.alblist .decs{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
-.albpage{position:relative;width:min(100%,calc((100svh - 420px) * 4 / 3));min-width:min(100%,320px);aspect-ratio:4/3;margin:0 auto;border-radius:18px;overflow:hidden;border:3px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.15);touch-action:none;user-select:none;-webkit-user-select:none}
+/* the kinds of things to stick or choose: a picture and its word */
+.albkinds{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.albkind{border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:16px;padding:6px 4px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:14px}
+.albkind b{font-weight:800;white-space:nowrap}
+.albkind .stk,.albkind .ico{width:36px;height:36px}.kdec{width:46px;height:36px;border-radius:8px;border:2px solid #fff}
+.albkind[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.albbox{display:flex;flex-direction:column;gap:12px}.albbox[hidden]{display:none}
+/* JEU-163: on a wide screen the page takes the height left between the theme's band and its ground (162px = the title,
+   the pages and the margins), with the four buttons in a column on its right: always visible, whatever the theme. */
+@media (orientation:landscape) and (min-width:760px){.alb{--ph:calc(100svh - 162px - var(--band-h) - var(--ground-h) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:minmax(0,calc(var(--ph) * 4 / 3 + 104px)) minmax(270px,1fr);align-items:start;gap:20px;padding-bottom:0}
+ .albtop{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px 12px}.albtabs{grid-column:1/-1}
+ .albtop .albtools{display:flex;flex-direction:column;justify-content:center;gap:10px;margin:0}.albtop .albtools .btn{min-height:min(76px,calc((var(--ph) - 30px) / 4));font-size:14px}
+ .albkinds{position:sticky;top:0;z-index:3;background:var(--bg);padding-bottom:4px}
+ .albtop{top:calc(var(--band-h) + 8px);border-bottom:0;padding:0;margin-inline:0}.alblist{position:sticky;top:calc(var(--band-h) + 8px);max-height:calc(var(--ph) + 58px);overflow-y:auto;overscroll-behavior:contain;padding:0 4px 12px 0}.albtop .albpage{width:100%;min-width:0}.alblist .decs{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
+.albpage{position:relative;width:min(100%,calc((100svh - 420px - var(--band-h) - var(--ground-h)) * 4 / 3));min-width:min(100%,300px);aspect-ratio:4/3;margin:0 auto;border-radius:18px;overflow:hidden;border:3px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.15);touch-action:none;user-select:none;-webkit-user-select:none}
 .albhint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;width:80%;text-align:center;font-weight:800;color:#2A2340;background:rgba(255,255,255,.8);border-radius:14px;padding:10px 12px}
 .pst{position:absolute;aspect-ratio:1;cursor:grab;touch-action:none}
 .pst::before{content:'';position:absolute;left:50%;top:50%;width:max(100%,48px);height:max(100%,48px);transform:translate(-50%,-50%);border-radius:50%}
@@ -873,7 +885,7 @@ body:has(.alb){padding-bottom:0}
 .albtools .btn .ico{width:clamp(28px,8vw,38px);height:clamp(28px,8vw,38px)}
 .albtab .ico{width:22px;height:22px}
 .albtab.add{font-size:15px;padding:8px 14px}
-.delrow{display:flex;justify-content:flex-end;margin:4px 0 2px}.delrow .btn{display:flex;align-items:center;gap:6px}.delrow .ico{width:22px;height:22px}#delpage.sure{animation:delsure .5s ease-in-out 2}@keyframes delsure{50%{transform:scale(1.08)}}
+.delrow{display:flex;justify-content:center;margin:4px 0 2px}.delrow .btn{display:flex;align-items:center;gap:6px}.delrow .ico{width:22px;height:22px}#delpage.sure{animation:delsure .5s ease-in-out 2}@keyframes delsure{50%{transform:scale(1.08)}}
 .albtools.off{opacity:.35;pointer-events:none}
 .bfloat .albtabs{padding-left:62px}.bfloat .arena .atop{padding-left:56px}
 .backfloat{position:fixed;z-index:25;top:calc(env(safe-area-inset-top,0px) + var(--band-h) + 8px);box-shadow:0 3px 10px rgba(0,0,0,.25)}
