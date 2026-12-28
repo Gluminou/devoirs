@@ -3,11 +3,21 @@
 // once only; « Voir mes diplômes » on the first one does not lose the grand one that follows.
 //   node tools/check-diplome.mjs [index.html]        (CHROME=/path/to/chrome if needed)
 import { chromium } from 'playwright';
-import { pathToFileURL } from 'node:url';
-import { resolve } from 'node:path';
+import { createServer } from 'node:http';
+import { readFileSync, existsSync, statSync } from 'node:fs';
+import { resolve, join, normalize, extname } from 'node:path';
 
 const root = resolve(new URL('..', import.meta.url).pathname), bad = [];
-const url = pathToFileURL(resolve(root, process.argv[2] || 'index.html')).href;
+// served, never read from file://: there Chrome may lose the last writes of localStorage when the page opens again (measured
+// on 28 December 2026: about half of the runs under load, none of 16 once served), and the check failed for nothing
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' };
+const srv = createServer((q, r) => {
+  const f = join(root, normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)).replace(/^\/+/, '') || 'index.html');
+  if (!f.startsWith(root) || !existsSync(f) || statSync(f).isDirectory()) return r.writeHead(404).end();
+  r.writeHead(200, { 'Content-Type': TYPES[extname(f)] || 'application/octet-stream' }).end(readFileSync(f));
+});
+await new Promise(r => srv.listen(0, '127.0.0.1', r));
+const url = `http://127.0.0.1:${srv.address().port}/${process.argv[2] || 'index.html'}`;
 const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const CONTENT = { sections: ['maths'], maths: { exercises: [{ id: 'addition', type: 'addition', title: 'Additions' }] }, science: { questions: [] }, geo: { levels: [] } };
 const is = (what, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) bad.push(`${what} : ${JSON.stringify(got)} au lieu de ${JSON.stringify(want)}`); };
@@ -47,6 +57,6 @@ await Promise.all([
     is('le diplôme de la matière', await title(p), 'Diplôme'); await tap(p, 'dipsee'); await p.waitForTimeout(500); is('sa page', await hash(p), '#diplomes');
     await p.evaluate(() => { location.hash = '#'; }); await wait(p, '#dipshow'); is("le grand, de retour sur l'accueil", await title(p), 'Grand diplôme'); })(),
 ]);
-await b.close();
+await b.close(); srv.close();
 if (bad.length) { console.error('check-diplome :\n- ' + bad.join('\n- ')); process.exit(1); }
 console.log('check-diplome : la cérémonie du diplôme vient toujours, une seule fois.');
