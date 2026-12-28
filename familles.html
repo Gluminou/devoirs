@@ -2017,6 +2017,9 @@ html.cataon{overflow:hidden} /* a mini-game over the whole screen */
   .hpage .tiles.coll .tstk .stk:nth-last-child(2):not(:first-child){transform:rotate(6deg) translateX(-14%)!important}
  }
 }
+/* JEU-169 (Glums 28/12): on a large tablet lying down, the tiles keep the proportions of a computer window instead of
+   filling the height, so the treasures stand in one row there too */
+@media (min-width:601px) and (hover:none) and (orientation:landscape){.hpage .tiles.acts,.hpage .tiles.coll{grid-auto-rows:minmax(80px,186px)!important;align-content:center}}
 /* JEU-114: the next monster takes the place of the beaten one */
 .monin{animation:monin .6s cubic-bezier(.2,1.5,.4,1)}@keyframes monin{from{transform:scale(.2);opacity:0}}
 /* JEU-125 (Glums 26/12): wherever there are four answers, two rows of two, in two columns of the same width */
