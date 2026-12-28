@@ -1934,8 +1934,8 @@ html.cataon{overflow:hidden}
 @media (min-width:601px) and (hover:none),(min-width:601px) and (max-width:1279px){
  :root{--ka:.88}
  .hpage .tiles.acts .tile{gap:12px}.hpage .tiles.acts .tile .ic{max-width:28%}
- @media (max-height:720px){.hpage .tiles.acts .tile:has(.defi)>span:nth-child(2){align-self:flex-end;padding:0}.hpage .tiles.acts .tile .defi{top:4px}} /* low tiles: the badge above, the name below */
- .hpage .tiles.acts:has(>.tile:nth-child(7)) .tile:has(.defi)>span:nth-child(2){align-self:flex-end;padding:0}.hpage .tiles.acts:has(>.tile:nth-child(7)) .tile .defi{top:4px}
+ @media (max-height:720px){.hpage .tiles.acts .tile:is(.shut,:has(.defi))>span:nth-child(2){align-self:flex-end;padding:0}.hpage .tiles.acts .tile .defi{top:4px}} /* low tiles: the badge above, the name below */
+ .hpage .tiles.acts:has(>.tile:nth-child(7)) .tile:is(.shut,:has(.defi))>span:nth-child(2){align-self:flex-end;padding:0}.hpage .tiles.acts:has(>.tile:nth-child(7)) .tile .defi{top:4px}
  @container (min-aspect-ratio:3/2){
   .hpage .tiles.coll .tstk .stk:nth-last-child(3){transform:rotate(-6deg) translateX(14%)!important}
   .hpage .tiles.coll .tstk .stk:nth-last-child(2):not(:first-child){transform:rotate(6deg) translateX(-14%)!important}
@@ -2176,6 +2176,10 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
 /* CON-157: Orthographe behind its padlock until the 7th monster of Lecture (48-orthographe-fermee.js) */
 .tile.shut{position:relative}.tile.shut>.ic{opacity:.5;filter:saturate(.6)}
 .tile.shut .lk{left:auto;right:9%;top:12%;width:auto;height:min(58%,84px);aspect-ratio:40/46;margin:0}
+/* JEU-164: from 601 px up the name stands beside the drawing: the padlock of a closed subject keeps to the corner, off the name */
+@media (min-width:601px){.hpage .tiles.acts .tile.shut .lk{right:12px;top:8px;height:min(46%,60px)}}
+@media (min-width:601px) and (hover:none),(min-width:601px) and (max-width:1279px){.hpage .tiles.acts .tile.shut .lk{height:36px}
+ .hpage .tiles.acts:has(>.tile:nth-child(7)) .tile.shut .lk{height:30px;top:4px}@media (max-height:720px){.hpage .tiles.acts .tile.shut .lk{height:30px;top:4px}}}
 .orthlock{display:flex;flex-direction:column;align-items:center;gap:clamp(14px,3vh,30px);margin-top:clamp(8px,3vh,40px);text-align:center}
 .olpic{position:relative;width:clamp(130px,24vh,210px);aspect-ratio:1;border-radius:32px;display:grid;place-items:center;border:5px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .olpic .ic{font-size:clamp(76px,14vh,124px);line-height:1;display:grid;place-items:center}
