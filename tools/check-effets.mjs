@@ -4,7 +4,8 @@
 //   - a last blow really makes the monster fall, and a tap in between does not go on before the blow;
 //   - every sound an effect asks for exists in art/sfx/fx2, and nothing else is stored there;
 //   - every effect of the CP has a scene and an icon with a face;
-//   - an effect that is won is hers only after « Je le choisis ! »; « Plus tard » changes nothing;
+//   - an effect that is won is hers only after « Je le choisis ! »; « Plus tard » changes nothing; one touch opens, one answers
+//     and the screen closes by itself; no character in the scene, no target before the ball is open (JEU-163);
 //   - in « Mes effets » a tap tries, only the button chooses.
 //   node tools/check-effets.mjs        (CHROME=/path/to/chrome if needed)
 import { chromium } from 'playwright';
@@ -55,7 +56,7 @@ async function times() {
     return { out, noms: [...new Set(FX2.cles.flatMap(k => { const [c, j] = k.split(':'); return FX2.noms(fxOf(c, +j)); }))] };
   }, CP);
   bad.push(...r.out);
-  const files = readdirSync(resolve(root, 'art/sfx/fx2')).map(f => f.replace(/\.mp3$/, '')), names = new Set([...r.noms, 'gros-pop', 'sortilege', 'tintement', 'bois-toc', 'souffle', 'tampon']); // the last ones: the ball (49-effet-gagne.js)
+  const files = readdirSync(resolve(root, 'art/sfx/fx2')).map(f => f.replace(/\.mp3$/, '')), names = new Set([...r.noms, 'gros-pop', 'sortilege', 'bois-toc', 'tampon']); // the last ones: the ball (49-effet-gagne.js)
   for (const n of names) ok(files.includes(n), `son absent : art/sfx/fx2/${n}.mp3`);
   for (const n of files) ok(names.has(n), `son inutile : art/sfx/fx2/${n}.mp3`);
   await p.close();
@@ -73,9 +74,11 @@ async function lastBlow() {
 async function won(keep) {
   const p = await page();
   await p.evaluate(() => gearReveal('science', 12, { kind: 'fx', j: 0, rare: 2, title: 'x', name: 'les bulles', say: 'x' }));
-  await p.click('.fxgb'); await ready(p);
+  ok(!await p.$('#reveal .mascot'), 'effet gagné : le personnage est dans la scène');
+  ok(!await p.isVisible('.fxgw'), "effet gagné : la cible se voit avant l'ouverture");
+  const t = Date.now(); await p.click('.fxgb'); await ready(p); ok(Date.now() - t < 7500, `effet gagné : ${Date.now() - t} ms avant de pouvoir répondre`);
   ok(await chosen(p) === '', "effet gagné : il est déjà choisi avant sa réponse");
-  await p.click(keep ? '#rtry' : '#rok'); await ready(p); await p.click('#rok'); await p.waitForTimeout(500);
+  await p.click(keep ? '#rtry' : '#rok'); await p.waitForTimeout(keep ? 2400 : 700);
   ok(await chosen(p) === (keep ? 'science:0' : ''), keep ? "effet gagné : « Je le choisis ! » ne le choisit pas" : "effet gagné : « Plus tard » a changé son effet");
   ok(!await p.$('.reveal'), "effet gagné : l'écran ne se ferme pas"); await p.close();
 }

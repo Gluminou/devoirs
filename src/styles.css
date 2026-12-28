@@ -1488,22 +1488,23 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fun.vif .c1{animation:fx-pal 1.4s ease-in-out}.fun.vif .c2{animation:fx-pal 1.4s ease-in-out .1s reverse}@keyframes fx-pal{35%{transform:translate(4px,-6px) rotate(24deg)}70%{transform:translate(-3px,3px) rotate(-18deg)}}
 .fun.vif .aile{animation:fx-wing .23s ease-in-out 6 alternate}@keyframes fx-wing{to{transform:rotate(calc(var(--s)*-26deg)) scaleY(.7)}}
 @media(prefers-reduced-motion:reduce){.fun *{animation:none!important}}
-/* JEU-153: an effect is won (49-effet-gagne.js); --u = one pixel of the drawing, bigger on an iPad, smaller on a phone */
-.reveal.k-fx{outline:none;background:#EFE8FF;color:#2B1E3F}
-.fxg{--u:min(1.35px,100dvh/630,100vw/430);position:relative;width:100%;height:calc(620*var(--u));isolation:isolate}
+/* JEU-163: an effect is won (49-effet-gagne.js). --u = one pixel of the drawing, bigger on an iPad, smaller on a phone; the
+   ball, the effect and the burst share one middle (290 of 620), --dx = how far the effect and the target stand from it */
+.reveal.k-fx{outline:none;color:#fff}.reveal.k-fx.ouvert{color:#2B1E3F}
+.fxg{--u:min(1.7px,100dvh/630,100vw/400);--dx:min(calc(150*var(--u)),26vw);position:relative;width:100%;height:calc(620*var(--u));isolation:isolate}
 .fxg .fx2shake{position:absolute;inset:0}.fxg .fx2shake>div:not(.fx2layer){position:absolute}
-.fxg .fxgt{inset:calc(14*var(--u)) 12px auto;text-align:center;font:700 clamp(26px,calc(36*var(--u)),48px)/1.1 var(--display);z-index:8}
-.fxg .fxgn{left:12px;right:12px;top:calc(256*var(--u));text-align:center;font:600 clamp(20px,calc(24*var(--u)),32px)/1.15 var(--display);z-index:3}
-.fxgb{left:50%;top:calc(76*var(--u));width:calc(190*var(--u));height:calc(190*var(--u));margin-left:calc(-95*var(--u));z-index:7;transform-origin:50% 92%}.fxgb svg{width:100%;height:100%;display:block;overflow:visible}
-.fxgi{left:50%;top:calc(66*var(--u));width:calc(216*var(--u));margin-left:calc(-108*var(--u));z-index:6;opacity:0;pointer-events:none}.fxgi .fxico{display:block;margin:20% auto 0;transform:scale(1.4)}
-.fxgc{left:50%;top:calc(186*var(--u));width:calc(66*var(--u));height:calc(66*var(--u));margin-left:calc(52*var(--u));z-index:9;opacity:0}.fxgc svg{display:block;width:100%;height:100%}
-.fxgm{left:max(4%,50% - 250*var(--u));bottom:calc(96*var(--u));width:calc(112*var(--u));transform-origin:50% 96%}
-.fxgw{right:max(4%,50% - 250*var(--u));bottom:calc(96*var(--u));width:calc(130*var(--u));transform-origin:50% 96%}.fxgw svg{display:block;width:100%;height:auto;overflow:visible}
-.reveal.k-fx .rbtns{position:absolute;inset:auto 8px calc(10*var(--u));margin:0;opacity:1;animation:none;visibility:hidden;z-index:9}.reveal.k-fx .rbtns.on{visibility:visible;animation:up .25s ease-out}
-.reveal.k-fx .rtap{inset:auto auto calc(14*var(--u)) 50%;translate:-50% 0;white-space:nowrap;padding:14px 28px;border-radius:18px;background:var(--accent);color:var(--accent-ink);z-index:9;font-size:22px}
-.reveal.k-fx:not(.wait) .rtap{display:none}
+.fxgf{position:absolute;left:50%;top:calc(290*var(--u));width:260vmax;height:260vmax;border-radius:50%;background:var(--fond);transform:translate(-50%,-50%) scale(0)}
+.fxgr{left:50%;top:calc(290*var(--u));width:200vmax;height:200vmax;margin:-100vmax;opacity:0;z-index:0}.fxgr svg{width:100%;height:100%;display:block;opacity:.42;animation:fxgr 60s linear infinite}@keyframes fxgr{to{transform:rotate(360deg)}}
+.fxg .fxgt{inset:calc(34*var(--u)) 12px auto;text-align:center;font:700 clamp(28px,calc(42*var(--u)),64px)/1.1 var(--display);z-index:8}
+.fxg .fxgn{left:12px;right:12px;top:calc(440*var(--u));text-align:center;font:600 clamp(21px,calc(28*var(--u)),44px)/1.15 var(--display);z-index:3}
+.fxgb{left:50%;top:calc(170*var(--u));width:calc(240*var(--u));height:calc(240*var(--u));margin-left:calc(-120*var(--u));z-index:7;transform-origin:50% 92%}.fxgb svg{width:100%;height:100%;display:block;overflow:visible}
+.reveal.k-fx.ouvert .fxgb{pointer-events:none}
+.fxgi{left:50%;top:calc(166*var(--u));width:calc(274*var(--u));margin-left:calc(-137*var(--u));z-index:5;opacity:0;cursor:pointer}.fxgi>div{transform-origin:50% 92%}.fxgi .fun{display:block;width:100%;height:auto;overflow:visible}.fxgi .fxico{display:block;margin:20% auto 0;transform:scale(1.4)}
+.fxgw{left:50%;top:calc(176*var(--u));width:calc(190*var(--u));margin-left:calc(-95*var(--u));z-index:4;visibility:hidden}.fxgw>div{transform-origin:50% 96%}.fxgw svg{display:block;width:100%;height:auto;overflow:visible}
+.fxgc{left:50%;top:calc(330*var(--u));width:calc(92*var(--u));height:calc(92*var(--u));margin-left:calc(46*var(--u));z-index:9;opacity:0;pointer-events:none}.fxgc svg{display:block;width:100%;height:100%}
+.reveal.k-fx .rbtns{position:absolute;inset:auto 8px calc(34*var(--u));margin:0;opacity:1;animation:none;visibility:hidden;z-index:9}.reveal.k-fx .rbtns.on{visibility:visible;animation:up .25s ease-out}
 .reveal.k-fx.wait .fxgb{animation:rtapwig 1.3s ease-in-out infinite!important;animation-play-state:running!important;cursor:pointer}
-@media(prefers-reduced-motion:reduce){.reveal.k-fx.wait .fxgb{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.reveal.k-fx.wait .fxgb,.fxgr svg{animation:none!important}}
 /* JEU-54 Mission du jour: the badge on a subject's tile, the line on the end screen, the sticker out of the chest */
 .tiles.acts .tile{position:relative}
 .tile:has(.tnew){position:relative}.tile .tnew{position:absolute;top:8px;right:8px;font-style:normal;background:var(--star);color:#1F2A44;border-radius:999px;padding:1px 9px;font-weight:800;font-size:13px;line-height:1.5}
