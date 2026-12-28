@@ -1,6 +1,6 @@
 /* ---------- screens ---------- */
 const view=()=>$('view');
-function header(title,backTo){if(backFight)backTo='#bestiaire/'+backFight.cat;$('title').textContent=title;$('back').hidden=!backTo;$('parbtn').hidden=true;if(location.hash)handBtn();chronoPlace();$('back').onclick=()=>{stopListening();hush();go(backTo)};backFloat()}
+function header(title,backTo){if(backFight)backTo=backPage(backFight.cat);$('title').textContent=title;$('back').hidden=!backTo;$('parbtn').hidden=true;if(location.hash)handBtn();chronoPlace();$('back').onclick=()=>{stopListening();hush();go(backTo)};backFloat()}
 // 4.63 (Glums: « lock le bouton de retour »): once the page scrolls past the header, a copy of the back button stays
 // at the top left of the screen, under the theme's band, in front of the page and its sticky panels; a tap on it is a
 // tap on the real one. It follows the real one's place, so it seems to stop there.
@@ -60,7 +60,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  // no little corner character where she is already large (the home page, Mon personnage, the category pages, and every
  // Test screen: before the fight, « Reprendre le combat », victory and defeat, backlog JEU-12) nor on the parents' pages
  document.body.classList.remove('vicpage'); // PAR-82
- document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||a==='diplomes'||a==='minijeux'||a==='effets'||a==='defis'||a==='saute'||(!!CATS[a]&&(!b||b==='test'))||['espace','suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte'].includes(a));
+ document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||a==='diplomes'||a==='minijeux'||a==='effets'||a==='defis'||a==='saute'||a==='revanche'||(!!CATS[a]&&(!b||b==='test'))||['espace','suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte'].includes(a));
  if(a==='dictee'){location.replace('#orthographe'+(b==='test'||b==='exercice'?'/'+b:''));return} // CON-73: the old address
  applyTheme();
  // several children (PAR-02): « Qui joue ? » first, once per opening of the app
@@ -73,6 +73,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  // BIZ-55: the free version, once the day's challenges are done (off everywhere today: 47-version-gratuite.js)
  if(CATS[a]&&freeDayOver()){companion('');freeBye(a);return}
  if(a==='saute')return backRoute(b,+c,e||''); // JEU-86
+ if(a==='revanche')return backRoute(b,+c,e||'',1); // JEU-162
  // her character in the corner wears the equipment of the category on screen
  companion(CATS[a]?a:'');
  if(subjectLocked(a)){orthLockPage();return} // CON-157: whatever leads there (a present to win, an old address)
@@ -276,7 +277,7 @@ function logError(a,th,q,you,good,test,lang){const l=store.get(ELOG,[]);l.push({
 let tickAt=0;const tickStart=()=>{tickAt=Date.now()};
 let tickLast=0;function tick(){const now=Date.now(),sec=tickAt?Math.min(90,Math.round((now-tickAt)/1000)):0;tickAt=now;tickLast=sec;return sec}
 // PAR-54: h = answers found only with help (Gribouille showed how, then she found it): never counted in ok
-function sessionDone(a,test,n,ok,sec,lang,h,k){if(!n)return;missionMark(a,lang);if(!test)track('exercice_fin',{c:a,l:lang,ok,q:n,sec});const l=store.get(SLOG,[]);l.push(Object.assign({id:'s'+Date.now().toString(36),d:today(),a,m:test?'test':'ex',n,ok,sec},lang?{lang}:{},h?{h}:{},k?{k}:{}));store.set(SLOG,l.slice(-500))} // k: Lecture by mode (PAR-55)
+function sessionDone(a,test,n,ok,sec,lang,h,k){if(!n)return;if(!(test&&backFight&&backFight.re))missionMark(a,lang);if(!test)track('exercice_fin',{c:a,l:lang,ok,q:n,sec});const l=store.get(SLOG,[]);l.push(Object.assign({id:'s'+Date.now().toString(36),d:today(),a,m:test?'test':'ex',n,ok,sec},lang?{lang}:{},h?{h}:{},k?{k}:{}));store.set(SLOG,l.slice(-500))} // k: Lecture by mode (PAR-55)
 function missAdd(key,id,item){const l=store.get(key,[]);const e=l.find(x=>x.id===id);
  if(e){e.fixed=false;e.due=tomorrow();e.n=(e.n||1)+1}else l.push(Object.assign({id,due:tomorrow(),n:1,fixed:false},item));
  const open=l.filter(x=>!x.fixed),done=l.filter(x=>x.fixed);store.set(key,open.slice(-60).concat(done.slice(-30)))}

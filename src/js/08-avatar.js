@@ -33,7 +33,7 @@ function rowsWon(cat){const all=[...new Set([...Object.keys(LANGS),...profLangs(
  return [...new Set((cat==='orthographe'?['',...all]:['']).flatMap(l=>gotLevels(cat,l||undefined)))].map(L=>L+1).sort((a,b)=>a-b)}
 const wins=cat=>rowsWon(cat).length;
 // the row of the present her next victory brings in a subject (in a language); 0: that monster is already beaten, no present
-function rowNext(cat,lang){if(sumCat(cat))return wins(cat)+1;const r=fightAt(cat,lang)+1;return rowsWon(cat).includes(r)?0:r}
+function rowNext(cat,lang){if(isAgain(cat,lang))return 0;if(sumCat(cat))return wins(cat)+1;const r=fightAt(cat,lang)+1;return rowsWon(cat).includes(r)?0:r}
 const rowsNext=cat=>(cat==='orthographe'?catLangs(cat):['']).map(l=>rowNext(cat,l||undefined)).filter(r=>r&&!rowSoon(cat,r));
 // The familiar, drawn around (0,0) = the middle of its feet; stage 1 baby, 2 grown up.
 function petBase(cat,stage){const S='stroke="#2A2340" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"';let d='';
