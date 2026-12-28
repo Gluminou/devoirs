@@ -3407,7 +3407,6 @@ window.PINYIN={
 "里昂":"lǐ áng",
 "里昂在法国东部":"lǐ áng zài fǎ guó dōng bù",
 "里更换":"lǐ gēng huàn",
-"里等你":"lǐ děng nǐ",
 "里给一页选上它":"lǐ gěi yí yè xuǎn shàng tā",
 "里赢得战斗":"lǐ yíng dé zhàn dòu",
 "里面有几个":"lǐ miàn yǒu jǐ gè",
