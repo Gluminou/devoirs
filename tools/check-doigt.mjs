@@ -41,7 +41,9 @@ await Promise.all([
       Object.defineProperty(window, 'innerWidth', { configurable: true, get: () => late ? W : w.call(window) }); Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => late ? H : h.call(window) });
       addEventListener('resize', () => setTimeout(() => { late = false; }, 200)); });
     await touch('touchStart', [500, 500]); await touch('touchMove', [560, 510]); await p.waitForTimeout(60); let x = await ball(p); expect(Math.abs(x - 560) < 3, `le doigt est à 560, la boule à ${Math.round(x)}`);
-    await touch('touchStart', [560, 510, 0], [680, 780, 1]); await p.waitForTimeout(40); x = await ball(p); expect(Math.abs(x - 560) < 3, `une paume posée emporte la boule (${Math.round(x)})`);
+    await p.waitForTimeout(500); await touch('touchStart', [560, 510, 0], [680, 780, 1]); await p.waitForTimeout(40); x = await ball(p); expect(Math.abs(x - 560) < 3, `une paume posée emporte la boule (${Math.round(x)})`);
+    await touch('touchCancel'); await touch('touchStart', [700, 780, 2]); await p.waitForTimeout(500); // a palm first, then the finger that slides
+    await touch('touchStart', [700, 780, 2], [480, 500, 3]); for (const q of [500, 530, 560]) { await touch('touchMove', [700, 780, 2], [q, 500, 3]); await p.waitForTimeout(40); } x = await ball(p); expect(Math.abs(x - 560) < 3, `la main posée avant le doigt garde la boule (${Math.round(x)})`);
     await touch('touchCancel'); await p.setViewportSize({ width: 820, height: 1180 }); await p.waitForTimeout(500);
     await touch('touchStart', [300, 700]); await p.waitForTimeout(60); x = await ball(p); expect(Math.abs(x - 300) < 3, `l'écran tourné, le doigt est à 300, la boule à ${Math.round(x)}`);
     await p.close(); })(),
