@@ -108,7 +108,7 @@ const TRACK={
  ftue_etape:['etape'],               // first launch: debut, reprise_enfant, parent_ok, enfant, perso, fini
  essai_debut:['c','l','n'],essai_fin:['c','l','n','ok','q'],essai_quitte:['c','l','n'],  // trial (placement) fight
  test_debut:['c','l','n','run'],test_reprise:['c','l','n','p','run'],test_quitte:['c','l','n','run'],
- test_fin:['c','l','n','r','ok','q','p','z','run'],   // r gagne|fui, z 1 when the monster falls asleep; run = the fight's id (TEC-56), across days
+ test_fin:['c','l','n','r','ok','q','p','z','run','re'],   // r gagne|fui, z 1 when the monster falls asleep; re 1 = a monster already beaten, fought again (JEU-162); run = the fight's id (TEC-56), across days
  test_perime:['c','l','n','why','run'], // TEC-57: a saved fight thrown away, its result already written (why fini) or its monster asleep (sieste)
  voix_appareil:['w','l','k'],         // SON-30: read by the device's voice: why (absente: no clip, liste: no list of clips, lecture: clip failed), k its key
  reveil:['c','l','n'],               // backlog JEU-14: a sleeping monster woken by her exercises

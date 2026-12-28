@@ -655,6 +655,9 @@ details.results:not([open]){padding-bottom:16px}
 .lntx{display:flex;flex-direction:column;gap:3px;min-width:0}.lntx small{font-size:14px;font-weight:700;color:var(--muted)}
 .lntx b{display:flex;align-items:center;gap:8px;font-size:clamp(17px,4.4vw,21px);line-height:1.2}.lntx b.lnfact{font-size:clamp(15px,3.8vw,18px)}
 .lntx .ic{flex:none;width:1.6em;font-size:1em;text-align:center}.lntx .ic img,.lntx .ic svg{width:1.6em;height:1.6em;vertical-align:middle}
+/* JEU-162: fight a beaten monster again, for the pleasure */
+.lnfight{flex:none;display:inline-flex;align-items:center;gap:8px;margin:0;min-height:56px;font-size:19px}.lnfight .spic,.lnfight .spic img{width:30px;height:30px}
+@media(max-width:560px){.ftip.lnote{flex-wrap:wrap}.ftip.lnote .lntx{flex:1}.lnfight{width:calc(100% + 32px);flex:none;margin-right:-32px;justify-content:center}}
 .ftipx{position:absolute;top:8px;right:8px;border:0;background:transparent;font-size:20px;font-weight:800;color:var(--muted);width:32px;height:32px}
 @keyframes fup{from{transform:translate(-50%,30px);opacity:0}}
 .tiles.fpulse .tile{animation:fpulse 1.2s ease-in-out 4}@keyframes fpulse{50%{transform:scale(1.04);box-shadow:0 0 0 6px rgba(255,200,60,.7)}}
@@ -833,7 +836,7 @@ img.zz{height:1.7em;width:auto;vertical-align:-.55em;margin-right:.15em}
 .mgrid .ms span{width:78px;max-width:100%}.mgrid .ms svg{width:100%;height:auto}.mgrid .ms small{font-size:12px;font-weight:800;text-align:center;line-height:1.1}
 .mgrid .ms.got{background:color-mix(in srgb,var(--ok) 12%,var(--paper))}
 /* JEU-91: a beaten monster answers a touch (what it taught) */
-.mgrid .ms.got[data-l]{cursor:pointer}.mgrid .ms.got.mtap span{animation:mtap .45s ease}
+.mgrid .ms.got[data-l],.mstrip .ms.got[data-l]{cursor:pointer}.mgrid .ms.got.mtap span,.mstrip .ms.got.mtap span{animation:mtap .45s ease}
 @keyframes mtap{0%,100%{transform:scale(1)}40%{transform:scale(1.15) rotate(-4deg)}70%{transform:scale(.96)}}
 @media (prefers-reduced-motion:reduce){.mgrid .ms.got.mtap span{animation:none}}.mgrid .ms .shadow svg{filter:brightness(0);opacity:.16}
 .mgrid button.ms:active{transform:scale(.96)}
@@ -874,16 +877,28 @@ img.zz{height:1.7em;width:auto;vertical-align:-.55em;margin-right:.15em}
 .tile.album .tstk .stk:nth-child(2){transform:rotate(-10deg)}.tile.album .tstk .stk:nth-child(3){transform:rotate(8deg)}
 .tile.album .tstk .stk.empty{border:3px dashed rgba(255,255,255,.7);border-radius:12px}
 .albtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px}
-.albtab{flex:none;border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;font-weight:800;font-size:15px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.albtab{flex:none;border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 12px;font-weight:800;font-size:15px;white-space:nowrap;display:flex;align-items:center;gap:6px}
 .albtab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .wrap:has(.alb){max-width:1500px}
 body:has(.alb){padding-bottom:0}
 .alb{display:flex;flex-direction:column;gap:14px;padding-bottom:60px}
 .albtop{position:sticky;top:0;z-index:15;margin-inline:-10px;display:flex;flex-direction:column;gap:10px;background:var(--bg);padding:6px 10px 10px;border-bottom:2px dashed var(--line)}
 .alblist{display:flex;flex-direction:column;gap:12px}.alblist .sect,.alblist .note{margin:0}
-@media (orientation:landscape) and (min-width:760px){.alb{display:grid;grid-template-columns:minmax(0,calc((100svh - 240px) * 4 / 3)) minmax(250px,1fr);align-items:start;gap:20px}
- .albtop{top:calc(var(--band-h) + 8px);border-bottom:0;padding:0;margin-inline:0}.alblist{position:sticky;top:calc(var(--band-h) + 8px);max-height:calc(100svh - 16px - var(--band-h) - var(--ground-h));overflow-y:auto;overscroll-behavior:contain;padding:0 4px 90px 0}.albtop .albpage{width:100%;min-width:0}.alblist .decs{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
-.albpage{position:relative;width:min(100%,calc((100svh - 420px) * 4 / 3));min-width:min(100%,320px);aspect-ratio:4/3;margin:0 auto;border-radius:18px;overflow:hidden;border:3px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.15);touch-action:none;user-select:none;-webkit-user-select:none}
+/* the kinds of things to stick or choose: a picture and its word */
+.albkinds{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.albkind{border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:16px;padding:6px 4px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:14px}
+.albkind b{font-weight:800;white-space:nowrap}
+.albkind .stk,.albkind .ico{width:36px;height:36px}.kdec{width:46px;height:36px;border-radius:8px;border:2px solid #fff}
+.albkind[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.albbox{display:flex;flex-direction:column;gap:12px}.albbox[hidden]{display:none}
+/* JEU-163: on a wide screen the page takes the height left between the theme's band and its ground (162px = the title,
+   the pages and the margins), with the four buttons in a column on its right: always visible, whatever the theme. */
+@media (orientation:landscape) and (min-width:760px){.alb{--ph:calc(100svh - 162px - var(--band-h) - var(--ground-h) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:minmax(0,calc(var(--ph) * 4 / 3 + 104px)) minmax(270px,1fr);align-items:start;gap:20px;padding-bottom:0}
+ .albtop{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px 12px}.albtabs{grid-column:1/-1}
+ .albtop .albtools{display:flex;flex-direction:column;justify-content:center;gap:10px;margin:0}.albtop .albtools .btn{min-height:min(76px,calc((var(--ph) - 30px) / 4));font-size:14px}
+ .albkinds{position:sticky;top:0;z-index:3;background:var(--bg);padding-bottom:4px}
+ .albtop{top:calc(var(--band-h) + 8px);border-bottom:0;padding:0;margin-inline:0}.alblist{position:sticky;top:calc(var(--band-h) + 8px);max-height:calc(var(--ph) + 58px);overflow-y:auto;overscroll-behavior:contain;padding:0 4px 12px 0}.albtop .albpage{width:100%;min-width:0}.alblist .decs{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
+.albpage{position:relative;width:min(100%,calc((100svh - 420px - var(--band-h) - var(--ground-h)) * 4 / 3));min-width:min(100%,300px);aspect-ratio:4/3;margin:0 auto;border-radius:18px;overflow:hidden;border:3px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.15);touch-action:none;user-select:none;-webkit-user-select:none}
 .albhint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;width:80%;text-align:center;font-weight:800;color:#2A2340;background:rgba(255,255,255,.8);border-radius:14px;padding:10px 12px}
 .pst{position:absolute;aspect-ratio:1;cursor:grab;touch-action:none}
 .pst::before{content:'';position:absolute;left:50%;top:50%;width:max(100%,48px);height:max(100%,48px);transform:translate(-50%,-50%);border-radius:50%}
@@ -893,7 +908,7 @@ body:has(.alb){padding-bottom:0}
 .albtools .btn .ico{width:clamp(28px,8vw,38px);height:clamp(28px,8vw,38px)}
 .albtab .ico{width:22px;height:22px}
 .albtab.add{font-size:15px;padding:8px 14px}
-.delrow{display:flex;justify-content:flex-end;margin:4px 0 2px}.delrow .btn{display:flex;align-items:center;gap:6px}.delrow .ico{width:22px;height:22px}#delpage.sure{animation:delsure .5s ease-in-out 2}@keyframes delsure{50%{transform:scale(1.08)}}
+.delrow{display:flex;justify-content:center;margin:4px 0 2px}.delrow .btn{display:flex;align-items:center;gap:6px}.delrow .ico{width:22px;height:22px}#delpage.sure{animation:delsure .5s ease-in-out 2}@keyframes delsure{50%{transform:scale(1.08)}}
 .albtools.off{opacity:.35;pointer-events:none}
 .bfloat .albtabs{padding-left:62px}.bfloat .arena .atop{padding-left:56px}
 .backfloat{position:fixed;z-index:25;top:calc(env(safe-area-inset-top,0px) + var(--band-h) + 8px);box-shadow:0 3px 10px rgba(0,0,0,.25)}
@@ -1349,8 +1364,10 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
  .hpage .tiles.acts:not(:has(>.tile:nth-child(3))){max-height:300px}}
 /* upright iPad: the tiles take what her locked frame leaves */
 @media (min-width:601px) and (orientation:portrait){.wrap:has(.hwrap){max-width:1100px}
- .hwrap{--row:calc((var(--hav) - var(--perso) - 180px) / 2);--cs:clamp(40px,calc(var(--row) - 60px),92px)}
- .hpage .tiles.acts:has(>.tile:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))}.hpage .tiles.acts:has(>.tile:nth-child(7)) .tile{padding:6px 12px}}
+ .hwrap{--row:calc((var(--hav) - var(--perso) - 194px) / 3);--cs:clamp(40px,calc(var(--row) - 40px),92px)}
+ .hwrap:has(.acts>.tile:nth-child(7)){--row:calc((var(--hav) - var(--perso) - 208px) / 4)}
+ .hpage .tiles.acts:has(>.tile:nth-child(7)){grid-auto-rows:minmax(72px,1fr);gap:12px}.hpage .tiles.acts:has(>.tile:nth-child(7)) .tile{min-height:72px}
+ .hpage .tiles.acts{grid-template-columns:repeat(2,minmax(0,1fr))}.hpage .tiles.coll{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* JEU-20 (Glums 2026-12-22): on its side, the iPad's home takes the whole width: the greeting on the title's line, her
    character on the left in her locked frame, the tiles on all the rest */
 @media (orientation:landscape) and (min-width:900px){
@@ -1500,22 +1517,23 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .fun.vif .c1{animation:fx-pal 1.4s ease-in-out}.fun.vif .c2{animation:fx-pal 1.4s ease-in-out .1s reverse}@keyframes fx-pal{35%{transform:translate(4px,-6px) rotate(24deg)}70%{transform:translate(-3px,3px) rotate(-18deg)}}
 .fun.vif .aile{animation:fx-wing .23s ease-in-out 6 alternate}@keyframes fx-wing{to{transform:rotate(calc(var(--s)*-26deg)) scaleY(.7)}}
 @media(prefers-reduced-motion:reduce){.fun *{animation:none!important}}
-/* JEU-153: an effect is won (49-effet-gagne.js); --u = one pixel of the drawing, bigger on an iPad, smaller on a phone */
-.reveal.k-fx{outline:none;background:#EFE8FF;color:#2B1E3F}
-.fxg{--u:min(1.35px,100dvh/630,100vw/430);position:relative;width:100%;height:calc(620*var(--u));isolation:isolate}
+/* JEU-165: an effect is won (49-effet-gagne.js). --u = one pixel of the drawing, bigger on an iPad, smaller on a phone; the
+   ball, the effect and the burst share one middle (290 of 620), --dx = how far the effect and the target stand from it */
+.reveal.k-fx{outline:none;color:#fff}.reveal.k-fx.ouvert{color:#2B1E3F}
+.fxg{--u:min(1.7px,100dvh/630,100vw/400);--dx:min(calc(150*var(--u)),26vw);position:relative;width:100%;height:calc(620*var(--u));isolation:isolate}
 .fxg .fx2shake{position:absolute;inset:0}.fxg .fx2shake>div:not(.fx2layer){position:absolute}
-.fxg .fxgt{inset:calc(14*var(--u)) 12px auto;text-align:center;font:700 clamp(26px,calc(36*var(--u)),48px)/1.1 var(--display);z-index:8}
-.fxg .fxgn{left:12px;right:12px;top:calc(256*var(--u));text-align:center;font:600 clamp(20px,calc(24*var(--u)),32px)/1.15 var(--display);z-index:3}
-.fxgb{left:50%;top:calc(76*var(--u));width:calc(190*var(--u));height:calc(190*var(--u));margin-left:calc(-95*var(--u));z-index:7;transform-origin:50% 92%}.fxgb svg{width:100%;height:100%;display:block;overflow:visible}
-.fxgi{left:50%;top:calc(66*var(--u));width:calc(216*var(--u));margin-left:calc(-108*var(--u));z-index:6;opacity:0;pointer-events:none}.fxgi .fxico{display:block;margin:20% auto 0;transform:scale(1.4)}
-.fxgc{left:50%;top:calc(186*var(--u));width:calc(66*var(--u));height:calc(66*var(--u));margin-left:calc(52*var(--u));z-index:9;opacity:0}.fxgc svg{display:block;width:100%;height:100%}
-.fxgm{left:max(4%,50% - 250*var(--u));bottom:calc(96*var(--u));width:calc(112*var(--u));transform-origin:50% 96%}
-.fxgw{right:max(4%,50% - 250*var(--u));bottom:calc(96*var(--u));width:calc(130*var(--u));transform-origin:50% 96%}.fxgw svg{display:block;width:100%;height:auto;overflow:visible}
-.reveal.k-fx .rbtns{position:absolute;inset:auto 8px calc(10*var(--u));margin:0;opacity:1;animation:none;visibility:hidden;z-index:9}.reveal.k-fx .rbtns.on{visibility:visible;animation:up .25s ease-out}
-.reveal.k-fx .rtap{inset:auto auto calc(14*var(--u)) 50%;translate:-50% 0;white-space:nowrap;padding:14px 28px;border-radius:18px;background:var(--accent);color:var(--accent-ink);z-index:9;font-size:22px}
-.reveal.k-fx:not(.wait) .rtap{display:none}
+.fxgf{position:absolute;left:50%;top:calc(290*var(--u));width:260vmax;height:260vmax;border-radius:50%;background:var(--fond);transform:translate(-50%,-50%) scale(0)}
+.fxgr{left:50%;top:calc(290*var(--u));width:200vmax;height:200vmax;margin:-100vmax;opacity:0;z-index:0}.fxgr svg{width:100%;height:100%;display:block;opacity:.42;animation:fxgr 60s linear infinite}@keyframes fxgr{to{transform:rotate(360deg)}}
+.fxg .fxgt{inset:calc(34*var(--u)) 12px auto;text-align:center;font:700 clamp(28px,calc(42*var(--u)),64px)/1.1 var(--display);z-index:8}
+.fxg .fxgn{left:12px;right:12px;top:calc(440*var(--u));text-align:center;font:600 clamp(21px,calc(28*var(--u)),44px)/1.15 var(--display);z-index:3}
+.fxgb{left:50%;top:calc(170*var(--u));width:calc(240*var(--u));height:calc(240*var(--u));margin-left:calc(-120*var(--u));z-index:7;transform-origin:50% 92%}.fxgb svg{width:100%;height:100%;display:block;overflow:visible}
+.reveal.k-fx.ouvert .fxgb{pointer-events:none}
+.fxgi{left:50%;top:calc(166*var(--u));width:calc(274*var(--u));margin-left:calc(-137*var(--u));z-index:5;opacity:0;cursor:pointer}.fxgi>div{transform-origin:50% 92%}.fxgi .fun{display:block;width:100%;height:auto;overflow:visible}.fxgi .fxico{display:block;margin:20% auto 0;transform:scale(1.4)}
+.fxgw{left:50%;top:calc(176*var(--u));width:calc(190*var(--u));margin-left:calc(-95*var(--u));z-index:4;visibility:hidden}.fxgw>div{transform-origin:50% 96%}.fxgw svg{display:block;width:100%;height:auto;overflow:visible}
+.fxgc{left:50%;top:calc(330*var(--u));width:calc(92*var(--u));height:calc(92*var(--u));margin-left:calc(46*var(--u));z-index:9;opacity:0;pointer-events:none}.fxgc svg{display:block;width:100%;height:100%}
+.reveal.k-fx .rbtns{position:absolute;inset:auto 8px calc(34*var(--u));margin:0;opacity:1;animation:none;visibility:hidden;z-index:9}.reveal.k-fx .rbtns.on{visibility:visible;animation:up .25s ease-out}
 .reveal.k-fx.wait .fxgb{animation:rtapwig 1.3s ease-in-out infinite!important;animation-play-state:running!important;cursor:pointer}
-@media(prefers-reduced-motion:reduce){.reveal.k-fx.wait .fxgb{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.reveal.k-fx.wait .fxgb,.fxgr svg{animation:none!important}}
 /* JEU-54 Mission du jour: the badge on a subject's tile, the line on the end screen, the sticker out of the chest */
 .tiles.acts .tile{position:relative}
 .tile:has(.tnew){position:relative}.tile .tnew{position:absolute;top:8px;right:8px;font-style:normal;background:var(--star);color:#1F2A44;border-radius:999px;padding:1px 9px;font-weight:800;font-size:13px;line-height:1.5}
@@ -1673,9 +1691,8 @@ html.cataon{overflow:hidden}
 @media (max-width:560px){.bonusline{flex-wrap:wrap;white-space:normal}}
 .sub.defi b .fl{font-size:.8em;white-space:nowrap}
 .bonusline .bfl{padding:2px 10px;border-radius:999px;background:rgba(120,120,140,.14);white-space:nowrap}.bonusline .bfl.ok{background:#CFF3DC;color:#14532D}
-/* JEU-67: a ninth treasure tile (Mes effets) keeps the collections on two rows: five columns on an upright screen,
-   three on a landscape iPad or computer, three on the phone's last page */
-@media (min-width:601px){.hpage .tiles.coll:has(>.tile:nth-child(9)){grid-template-columns:repeat(5,minmax(0,1fr))}
+/* JEU-67: a ninth treasure tile (Mes effets): three rows of three, upright too (JEU-164), and on the phone's last page */
+@media (min-width:601px){.hpage .tiles.coll:has(>.tile:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}
  .hpage .tiles.coll:has(>.tile:nth-child(9)) .tile{padding:4px 8px}}
 @media (orientation:landscape) and (min-width:900px){.hpage .tiles.coll:has(>.tile:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:600px){.hp3 .tiles.coll:has(>.tile:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}.hp3 .tiles.coll:has(>.tile:nth-child(9)) .tile{padding:8px 8px}}
@@ -1921,13 +1938,13 @@ html.cataon{overflow:hidden}
    would touch the « Défi » badge). */
 /* JEU-151 (Glums 26/12, « trop grosses » once they filled the tiles): their share of the room they have, --ka on the
    subjects, --kt on the treasures. Change a size here only, after asking him. */
-:root{--ka:.76;--kt:.87;--ki:.78}
-/* JEU-156 (Glums 27/12, « trop grosses » on the iPad): the subjects where the name is under the drawing, that is the iPad and
-   a small computer window; --ki above. Before 4.151 (« vraiment petites », 25/12) they were 84 px on a landscape iPad. */
-@media (min-width:601px){.hpage .tiles.acts .tile .ic>*{width:min(calc(100cqh*var(--ki)),calc(53cqw*var(--ki)))!important;height:min(calc(100cqh*var(--ki)),calc(53cqw*var(--ki)))!important}}
-@media (hover:hover) and (pointer:fine) and (min-width:601px){
+:root{--ka:.76;--kt:.87}
+/* JEU-164 (Glums 28/12, « j'aime bien la taille et l'agencement sur navigateur » → the tablet too): one single layout from
+   601 px up, computer and tablet. Where the tiles are narrower (tablet, small window) the drawings take a little less, so
+   that the longest name still fits beside them: second block below. It replaces JEU-156 (name under the drawing). */
+@media (min-width:601px){
  .hpage .tiles.coll .tile{padding:6px 10px 5px!important}
- @container (min-aspect-ratio:17/10){
+ @container (min-aspect-ratio:3/2){
   .hpage .tiles.coll .tstk .stk{grid-row:1/3!important;width:min(calc(96cqh*var(--kt)),35cqw)!important;height:min(calc(96cqh*var(--kt)),35cqw)!important}
   .hpage .tiles.coll .tstk .stk:nth-last-child(3){grid-column:1;transform:rotate(-6deg) translateX(6%)!important}
   .hpage .tiles.coll .tstk .stk:nth-last-child(2){grid-column:3;transform:rotate(6deg) translateX(-6%)!important}
@@ -1939,13 +1956,21 @@ html.cataon{overflow:hidden}
   .hpage .tiles.coll .tstk .stk .pfit{transform:scale(1.18)}
   .hpage .tiles.coll .tstk .stk.face svg{transform:scale(1.4);transform-origin:50% 62%}.hpage .tiles.coll .tstk .stk:only-child:not(.soon) .fxq{transform:scale(1.2)}
  }
-}
-@media (hover:hover) and (pointer:fine) and (orientation:landscape) and (min-width:1280px){
  .hpage .tiles.acts .tile{flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;padding:7px 14px!important}
  .hpage .tiles.acts .tile .ic{flex:none!important;align-self:stretch;width:auto;height:auto;aspect-ratio:1;max-width:min(40%,136px);justify-content:center}
  .hpage .tiles.acts .tile .ic>*{width:min(calc(100cqh*var(--ka)),100cqw)!important;height:min(calc(100cqh*var(--ka)),100cqw)!important}
  .hpage .tiles.acts .tile>span:nth-child(2){flex:1;align-self:center;min-width:0}
  .hpage .tiles.acts .tile:has(.defi)>span:nth-child(2){padding-top:20px} /* clear of the badge */
+}
+@media (min-width:601px) and (hover:none),(min-width:601px) and (max-width:1279px){
+ :root{--ka:.88}
+ .hpage .tiles.acts .tile{gap:12px}.hpage .tiles.acts .tile .ic{max-width:28%}
+ @media (max-height:720px){.hpage .tiles.acts .tile:is(.shut,:has(.defi))>span:nth-child(2){align-self:flex-end;padding:0}.hpage .tiles.acts .tile .defi{top:4px}} /* low tiles: the badge above, the name below */
+ .hpage .tiles.acts:has(>.tile:nth-child(7)) .tile:is(.shut,:has(.defi))>span:nth-child(2){align-self:flex-end;padding:0}.hpage .tiles.acts:has(>.tile:nth-child(7)) .tile .defi{top:4px}
+ @container (min-aspect-ratio:3/2){
+  .hpage .tiles.coll .tstk .stk:nth-last-child(3){transform:rotate(-6deg) translateX(14%)!important}
+  .hpage .tiles.coll .tstk .stk:nth-last-child(2):not(:first-child){transform:rotate(6deg) translateX(-14%)!important}
+ }
 }
 /* JEU-114: the next monster takes the place of the beaten one */
 .monin{animation:monin .6s cubic-bezier(.2,1.5,.4,1)}@keyframes monin{from{transform:scale(.2);opacity:0}}
@@ -2182,6 +2207,10 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
 /* CON-157: Orthographe behind its padlock until the 7th monster of Lecture (48-orthographe-fermee.js) */
 .tile.shut{position:relative}.tile.shut>.ic{opacity:.5;filter:saturate(.6)}
 .tile.shut .lk{left:auto;right:9%;top:12%;width:auto;height:min(58%,84px);aspect-ratio:40/46;margin:0}
+/* JEU-164: from 601 px up the name stands beside the drawing: the padlock of a closed subject keeps to the corner, off the name */
+@media (min-width:601px){.hpage .tiles.acts .tile.shut .lk{right:12px;top:8px;height:min(46%,60px)}}
+@media (min-width:601px) and (hover:none),(min-width:601px) and (max-width:1279px){.hpage .tiles.acts .tile.shut .lk{height:36px}
+ .hpage .tiles.acts:has(>.tile:nth-child(7)) .tile.shut .lk{height:30px;top:4px}@media (max-height:720px){.hpage .tiles.acts .tile.shut .lk{height:30px;top:4px}}}
 .orthlock{display:flex;flex-direction:column;align-items:center;gap:clamp(14px,3vh,30px);margin-top:clamp(8px,3vh,40px);text-align:center}
 .olpic{position:relative;width:clamp(130px,24vh,210px);aspect-ratio:1;border-radius:32px;display:grid;place-items:center;border:5px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .olpic .ic{font-size:clamp(76px,14vh,124px);line-height:1;display:grid;place-items:center}
@@ -2471,7 +2500,7 @@ const TRACK={
  ftue_etape:['etape'],               // first launch: debut, reprise_enfant, parent_ok, enfant, perso, fini
  essai_debut:['c','l','n'],essai_fin:['c','l','n','ok','q'],essai_quitte:['c','l','n'],  // trial (placement) fight
  test_debut:['c','l','n','run'],test_reprise:['c','l','n','p','run'],test_quitte:['c','l','n','run'],
- test_fin:['c','l','n','r','ok','q','p','z','run'],   // r gagne|fui, z 1 when the monster falls asleep; run = the fight's id (TEC-56), across days
+ test_fin:['c','l','n','r','ok','q','p','z','run','re'],   // r gagne|fui, z 1 when the monster falls asleep; re 1 = a monster already beaten, fought again (JEU-162); run = the fight's id (TEC-56), across days
  test_perime:['c','l','n','why','run'], // TEC-57: a saved fight thrown away, its result already written (why fini) or its monster asleep (sieste)
  voix_appareil:['w','l','k'],         // SON-30: read by the device's voice: why (absente: no clip, liste: no list of clips, lecture: clip failed), k its key
  reveil:['c','l','n'],               // backlog JEU-14: a sleeping monster woken by her exercises
@@ -2853,7 +2882,7 @@ function sfx(name,vol){try{actx=actx||new(window.AudioContext||window.webkitAudi
 
 /* ---------- screens ---------- */
 const view=()=>$('view');
-function header(title,backTo){if(backFight)backTo='#bestiaire/'+backFight.cat;$('title').textContent=title;$('back').hidden=!backTo;$('parbtn').hidden=true;if(location.hash)handBtn();chronoPlace();$('back').onclick=()=>{stopListening();hush();go(backTo)};backFloat()}
+function header(title,backTo){if(backFight)backTo=backPage(backFight.cat);$('title').textContent=title;$('back').hidden=!backTo;$('parbtn').hidden=true;if(location.hash)handBtn();chronoPlace();$('back').onclick=()=>{stopListening();hush();go(backTo)};backFloat()}
 // 4.63 (Glums: « lock le bouton de retour »): once the page scrolls past the header, a copy of the back button stays
 // at the top left of the screen, under the theme's band, in front of the page and its sticky panels; a tap on it is a
 // tap on the real one. It follows the real one's place, so it seems to stop there.
@@ -2913,7 +2942,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  // no little corner character where she is already large (the home page, Mon personnage, the category pages, and every
  // Test screen: before the fight, « Reprendre le combat », victory and defeat, backlog JEU-12) nor on the parents' pages
  document.body.classList.remove('vicpage'); // PAR-82
- document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||a==='diplomes'||a==='minijeux'||a==='effets'||a==='defis'||a==='saute'||(!!CATS[a]&&(!b||b==='test'))||['espace','suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte'].includes(a));
+ document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||a==='diplomes'||a==='minijeux'||a==='effets'||a==='defis'||a==='saute'||a==='revanche'||(!!CATS[a]&&(!b||b==='test'))||['espace','suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte'].includes(a));
  if(a==='dictee'){location.replace('#orthographe'+(b==='test'||b==='exercice'?'/'+b:''));return} // CON-73: the old address
  applyTheme();
  // several children (PAR-02): « Qui joue ? » first, once per opening of the app
@@ -2926,6 +2955,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  // BIZ-55: the free version, once the day's challenges are done (off everywhere today: 47-version-gratuite.js)
  if(CATS[a]&&freeDayOver()){companion('');freeBye(a);return}
  if(a==='saute')return backRoute(b,+c,e||''); // JEU-86
+ if(a==='revanche')return backRoute(b,+c,e||'',1); // JEU-162
  // her character in the corner wears the equipment of the category on screen
  companion(CATS[a]?a:'');
  if(subjectLocked(a)){orthLockPage();return} // CON-157: whatever leads there (a present to win, an old address)
@@ -3129,7 +3159,7 @@ function logError(a,th,q,you,good,test,lang){const l=store.get(ELOG,[]);l.push({
 let tickAt=0;const tickStart=()=>{tickAt=Date.now()};
 let tickLast=0;function tick(){const now=Date.now(),sec=tickAt?Math.min(90,Math.round((now-tickAt)/1000)):0;tickAt=now;tickLast=sec;return sec}
 // PAR-54: h = answers found only with help (Gribouille showed how, then she found it): never counted in ok
-function sessionDone(a,test,n,ok,sec,lang,h,k){if(!n)return;missionMark(a,lang);if(!test)track('exercice_fin',{c:a,l:lang,ok,q:n,sec});const l=store.get(SLOG,[]);l.push(Object.assign({id:'s'+Date.now().toString(36),d:today(),a,m:test?'test':'ex',n,ok,sec},lang?{lang}:{},h?{h}:{},k?{k}:{}));store.set(SLOG,l.slice(-500))} // k: Lecture by mode (PAR-55)
+function sessionDone(a,test,n,ok,sec,lang,h,k){if(!n)return;if(!(test&&backFight&&backFight.re))missionMark(a,lang);if(!test)track('exercice_fin',{c:a,l:lang,ok,q:n,sec});const l=store.get(SLOG,[]);l.push(Object.assign({id:'s'+Date.now().toString(36),d:today(),a,m:test?'test':'ex',n,ok,sec},lang?{lang}:{},h?{h}:{},k?{k}:{}));store.set(SLOG,l.slice(-500))} // k: Lecture by mode (PAR-55)
 function missAdd(key,id,item){const l=store.get(key,[]);const e=l.find(x=>x.id===id);
  if(e){e.fixed=false;e.due=tomorrow();e.n=(e.n||1)+1}else l.push(Object.assign({id,due:tomorrow(),n:1,fixed:false},item));
  const open=l.filter(x=>!x.fixed),done=l.filter(x=>x.fixed);store.set(key,open.slice(-60).concat(done.slice(-30)))}
@@ -4283,7 +4313,7 @@ function fxFun(f){const I=f?ICONES[fxKey(f)]:CLASSIQUE;if(!I)return fxIcon(f,1);
  return `<svg class="fun" viewBox="-42 -38 84 76" aria-hidden="true"><path d="M-34 6 Q-42 -20 -18 -27 Q4 -42 24 -29 Q44 -18 36 6 Q36 30 6 31 Q-26 36 -34 6Z" fill="${I.f}"/><g class="copain c2"><g transform="translate(${POS[1][0]} ${POS[1][1]}) rotate(${POS[1][2]}) scale(${/<text/.test(p[1])?.9:.36})">${p[1]}</g></g><g class="vedette"><g transform="rotate(-5)">${I.v(f&&f.c)}</g></g><g class="copain c1" ><g transform="translate(${POS[0][0]} ${POS[0][1]}) rotate(${POS[0][2]}) scale(${/<text/.test(p[0])?.95:.42})">${p[0]}</g></g></svg>`}
 // ---------- the engine ----------
 // fx2Play: plays effect f from A to B in host; o.me and o.mon are the two characters (they act too), o.pic the drawn monster,
-// o.big the last blow, o.ev(moment, ms, i) is told every moment, for the sounds.
+// o.big the last blow, o.u the size of everything thrown (else from the height of the monster), o.ev(moment, ms, i) is told every moment, for the sounds.
 const PRUNE='#2B1E3F';
 const fxDark=(h,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*(1-(k==null?.24:k))).toString(16).padStart(2,'0')).join('');
 let fxUid=0;
@@ -4305,7 +4335,7 @@ const fx2Ring=c=>`<svg viewBox="-52 -52 104 104" aria-hidden="true"><circle r="4
 
 function fx2Play(f,host,A,B,o){o=o||{};const ev=o.ev||(()=>{}),K=o.k||1,big=!!o.big,H=host.getBoundingClientRect(),a={x:A.x-H.left,y:A.y-H.top},b={x:B.x-H.left,y:B.y-H.top},me=o.me,mon=o.mon,RM=mon?(o.pic||mon).getBoundingClientRect():null;
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ev('hit',0);return 0}
- const D=Math.hypot(b.x-a.x,b.y-a.y),U=Math.max(.72,Math.min(1.25,(RM?RM.height:150)/165)),R=(x,y)=>x+Math.random()*(y-x),C=f.c;
+ const D=Math.hypot(b.x-a.x,b.y-a.y),U=o.u||Math.max(.72,Math.min(1.25,(RM?RM.height:150)/165)),R=(x,y)=>x+Math.random()*(y-x),C=f.c;
  const layer=document.createElement('div');layer.className='fx2layer';layer.setAttribute('aria-hidden','true');host.appendChild(layer);
  const go=(e,k,ms,delay,ease,fill)=>e.animate(k,{duration:ms*K,delay:(delay||0)*K,easing:ease||'linear',fill:fill||'both'});
  const add=(x,y,w,h,svg,z,cache)=>{const e=document.createElement('i');e.className='fx2p';e.style.cssText=`left:${x-w/2}px;top:${y-h/2}px;width:${w}px;height:${h}px;z-index:${z||2}${cache?';opacity:0':''}`; // cache : invisible tant que son animation n'a pas commencé
@@ -4580,7 +4610,7 @@ function son(n,ms,dB,vit,pan){const b=sfxBuf[cle(n)];if(!b||!ctx())return;try{co
 const suit=(f,big)=>{const o=SONS[fxKey(f)]||{};return (k,ms,i)=>{const r=o[k];if(r)r(k==='hit'||k==='fall'?big:i||0).forEach(s=>son(s[0],ms+s[1],s[2],s[3],s[4]))}};
 // when it hits, when it hits as the last blow, how long the monster reacts (ms)
 const DUREES={'maths:0':[910,1020,560],'maths:1':[1162,1162,640],'maths:2':[735,735,560],'lecture:0':[970,970,640],'lecture:1':[1240,1240,760],'lecture:2':[850,850,1270],'orthographe:1':[1010,1010,560],'orthographe:3':[1180,1180,580],'orthographe:5':[880,880,670],'geo:0':[1150,1150,760],'geo:1':[990,990,680],'geo:2':[990,990,1000],'science:0':[910,1040,560],'science:1':[830,830,710],'science:2':[1190,1190,640]};
-return{has:f=>!!(f&&SONS[fxKey(f)]),joue:(f,host,A,B,o)=>fx2Play(f,host,A,B,{...o,ev:o.ev||suit(f,!!o.big)}),charge,lot,son,cles:Object.keys(SONS),noms,dessine:f=>!f||!!ICONES[fxKey(f)],
+return{has:f=>!!(f&&SONS[fxKey(f)]),fond:f=>(ICONES[fxKey(f)]||{}).f||'#EFE8FF',joue:(f,host,A,B,o)=>fx2Play(f,host,A,B,{...o,ev:o.ev||suit(f,!!o.big)}),charge,lot,son,cles:Object.keys(SONS),noms,dessine:f=>!f||!!ICONES[fxKey(f)],
  coup:(f,big)=>(DUREES[fxKey(f)]||[])[big?1:0]||900,reste:f=>(DUREES[fxKey(f)]||[])[2]||620,fxFun,fx2Star,fx2Burst,fx2Ring,fxG}})();
 // the green tick of the chosen effect
 const FX_TICK='<svg class="fxtick" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#fff"/><circle cx="20" cy="20" r="15.5" fill="#34B36B" stroke="#2B1E3F" stroke-width="2.6"/><path d="M12.5 20.5 L18 26 L28 14.5" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -5031,7 +5061,7 @@ function rowsWon(cat){const all=[...new Set([...Object.keys(LANGS),...profLangs(
  return [...new Set((cat==='orthographe'?['',...all]:['']).flatMap(l=>gotLevels(cat,l||undefined)))].map(L=>L+1).sort((a,b)=>a-b)}
 const wins=cat=>rowsWon(cat).length;
 // the row of the present her next victory brings in a subject (in a language); 0: that monster is already beaten, no present
-function rowNext(cat,lang){if(sumCat(cat))return wins(cat)+1;const r=fightAt(cat,lang)+1;return rowsWon(cat).includes(r)?0:r}
+function rowNext(cat,lang){if(isAgain(cat,lang))return 0;if(sumCat(cat))return wins(cat)+1;const r=fightAt(cat,lang)+1;return rowsWon(cat).includes(r)?0:r}
 const rowsNext=cat=>(cat==='orthographe'?catLangs(cat):['']).map(l=>rowNext(cat,l||undefined)).filter(r=>r&&!rowSoon(cat,r));
 // The familiar, drawn around (0,0) = the middle of its feet; stage 1 baby, 2 grown up.
 function petBase(cat,stage){const S='stroke="#2A2340" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"';let d='';
@@ -5450,7 +5480,7 @@ function arenaStop(){const h=$('arenahost');if(h)h.innerHTML='';document.body.cl
    it, same questions, same mistakes, on any device. A new Test of that category starts only once it is finished.
    The value is a JSON string, so a sync merge never mixes two runs. p = how many times she came back to it. */
 let backFight=null; // JEU-86: the skipped monster she went back to, {cat, lang, L} (49-monstres-sautes.js); its fight is saved apart
-const runKey=(cat,lang)=>'devoirs.run.'+cat+(lang?'.'+lang:'')+(isBack(cat,lang)?'.s'+backFight.L:'');
+const runKey=(cat,lang)=>'devoirs.run.'+cat+(lang?'.'+lang:'')+(isBack(cat,lang)?(backFight.re?'.r':'.s')+backFight.L:'');
 function runGet(cat,lang){let r=null;try{const v=store.get(runKey(cat,lang),null);r=typeof v==='string'?JSON.parse(v):v}catch(e){}
  if(!(r&&r.L===fightAt(cat,lang)&&Array.isArray(r.qs)&&r.qs.length&&r.i>=0))return null;
  const why=runStale(r,cat,lang);if(why){runClear(cat,lang);track('test_perime',{c:cat,l:lang||'',n:r.L,why,run:runId(r)});return null}return r}
@@ -5510,11 +5540,11 @@ function testIntro(cat,lang,L,start,extra,resume){arenaStop();battle=null;if(pla
  const run=resume?runGet(cat,lang):null;if(run)return runIntro(cat,lang,L,run,resume,extra);
  const cd=bk?null:cdOf(cat,lang);if(cd)return cdScreen(cat,lang,L,cd);
  if(cat==='lecture'&&readFirst(lang))return trialScreen(trialSay(cat,lang),()=>{arenaStart(cat,L,lang);testGo(cat,lang,L);start()}); // PAR-72
- const boss=bossClass(cat,lang,L); // 4.105 (JEU-04): the last monster of a class is its grand boss, same Test, bigger entrance
+ const boss=bossClass(cat,lang,L),re=isAgain(cat,lang); // 4.105 (JEU-04): the last monster of a class is its grand boss, same Test, bigger entrance
  view().innerHTML=`<div class="intro${boss?' bossin':''}">${boss?`<p class="bossban">👑 ${tt('Le grand boss du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="duel${boss&&bossRoom(cat,L)?' room':''}"${boss?bossRoom(cat,L):''}><div class="mascot m-wave">${avatarSVG('')}</div><span class="vs">VS</span><div class="monster idle${boss?' boss':''}" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
-  <h2>${tt('Niveau {L} : {name}',{L:L+1,name:esc(monsterName(L,cat,lang))})}</h2>${boss?`<p class="heard">📜 ${tt('Bats-le pour gagner ton diplôme du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="hp introhp"><span>${hpBoxes(softAhead()?Math.min(hitsToWin(L),SOFT_HITS):hitsToWin(L),0)}</span></div>${nextGift(cat,lang)}${L>=levelsOf(cat,lang)?`<p class="heard">🏆 ${tt('Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.')}</p>`:!bk&&capped(cat,lang)?`<p class="heard">🔁 ${tt('Révision du {classe} : ce monstre pose les questions que tu as déjà apprises, et il débloque toujours une récompense.',{classe:CLASS_NAME(gradeNow())})}</p>`:''}${extra||''}
+  <h2>${tt('Niveau {L} : {name}',{L:L+1,name:esc(monsterName(L,cat,lang))})}</h2>${boss&&!re?`<p class="heard">📜 ${tt('Bats-le pour gagner ton diplôme du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="hp introhp"><span>${hpBoxes(softAhead()?Math.min(hitsToWin(L),SOFT_HITS):hitsToWin(L),0)}</span></div>${nextGift(cat,lang)}${L>=levelsOf(cat,lang)?`<p class="heard">🏆 ${tt('Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.')}</p>`:!bk&&capped(cat,lang)?`<p class="heard">🔁 ${tt('Révision du {classe} : ce monstre pose les questions que tu as déjà apprises, et il débloque toujours une récompense.',{classe:CLASS_NAME(gradeNow())})}</p>`:''}${extra||''}
   <div class="row"><button class="btn main big" id="fight">⚔️ ${tt('Combattre !')}</button></div></div>`;
- if(boss){sfx('bigfanfare');setTimeout(()=>{if($('fight'))gSpeak(bossSay(boss))},700)}
+ if(boss){sfx('bigfanfare');setTimeout(()=>{if($('fight')&&!re)gSpeak(bossSay(boss))},700)}
  $('fight').onclick=()=>{arenaStart(cat,L,lang);testGo(cat,lang,L);start()}}
 // JEU-84 (from the ChatGPT test): the Test page says what kind of present a victory brings, never which one (the surprise
 // stays). The same row as the end of the fight; nothing for a monster she has already beaten (JEU-148).
@@ -5710,18 +5740,18 @@ function stepDown(cat,lang){const k=placeKey(cat,lang),p=store.get(k,null),L=lev
  const to=Math.max(r[1],L-Math.max(3,Math.ceil((L-r[1])/3)));
  store.set(k,Object.assign({},p,{L:to,dn:(p.dn||0)+1},p.dn?{}:{b:[...(p.b||[]),[L-1,L]]}));store.set(lvlKey(cat,lang),to);track('depart_baisse',{c:cat,l:lang||'',n:to});return true}
 // Called when a Test ends: next level if the monster fell, a line in the results either way.
-function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return trialEnd(ok,n,extra);const b=battle;battle=null;arenaStop();if(b&&b.lang)lang=b.lang;if(misDue())backTo='#'; /* JEU-129: this Test finished the last challenge, her stamp waits on home */const win=b&&b.dead,cat=b?b.cat:'maths',L=b?b.L:0,bk=!!b&&isBack(cat,lang),pauses=b&&b.run?b.run.p||0:0;
+function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return trialEnd(ok,n,extra);const b=battle;battle=null;arenaStop();if(b&&b.lang)lang=b.lang;if(misDue())backTo='#'; /* JEU-129: this Test finished the last challenge, her stamp waits on home */const win=b&&b.dead,cat=b?b.cat:'maths',L=b?b.L:0,bk=!!b&&isBack(cat,lang),re=!!b&&isAgain(cat,lang),pauses=b&&b.run?b.run.p||0:0;
  // PAR-14: her very first fight of the first launch (a Lecture Test: no trial there). Lost, she stays in the first launch
  // and Gribouille cheers her on; won, he sends her to wear her present, as after a trial fight.
  const first=ftuePicking();if(win||!first)ftueFirstFightDone(!win);
  if(b)runClear(cat,lang); // the Test is over: the next one is a new one
- const shut=win&&orthLocked(),had=rowsWon(cat),bonWas=lgBonusLevel();if(win){if(rowNext(cat,lang))rowWin(cat,rowNext(cat,lang));if(bk)backWin(cat,lang,L);else store.set(lvlKey(cat,lang),L+1)}const opened=orthWon(cat,lang,shut);const easy=!win&&!!b&&!bk&&stepDown(cat,lang),cd=!win&&b&&!bk&&!easy?cdStart(b):null;if(cd&&first)ftueFirstFightDone(true); /* JEU-107 (Glums 26/12): lost with a nap (PAR-34) there is no « Réessayer », so the first launch ends here too: her subject page shows the sleeping monster and its exercise, not « Prête pour ton premier monstre ? » */const row=rowsWon(cat).find(r=>!had.includes(r))||0; /* JEU-148: the row of the monster just beaten, 0 when she had already beaten it */let rw=row?rewardOf(cat,row):null;
- const bon=win?lgBonusWin(cat,bonWas):0,only=bon&&!rw&&!row;let rwCat=cat,rwV=row;if(only){rwCat='dictee';rwV=bon;rw=rewardOf(rwCat,rwV)}if(bon)seenBefore('dictee',bon,!rewardOf('dictee',bon));
+ const shut=win&&!re&&orthLocked(),had=rowsWon(cat),bonWas=lgBonusLevel();if(win&&!re){if(rowNext(cat,lang))rowWin(cat,rowNext(cat,lang));if(bk)backWin(cat,lang,L);else store.set(lvlKey(cat,lang),L+1)}const opened=orthWon(cat,lang,shut);const easy=!win&&!!b&&!bk&&stepDown(cat,lang),cd=!win&&b&&!bk&&!easy?cdStart(b):null;if(cd&&first)ftueFirstFightDone(true); /* JEU-107 (Glums 26/12): lost with a nap (PAR-34) there is no « Réessayer », so the first launch ends here too: her subject page shows the sleeping monster and its exercise, not « Prête pour ton premier monstre ? » */const row=rowsWon(cat).find(r=>!had.includes(r))||0; /* JEU-148: the row of the monster just beaten, 0 when she had already beaten it */let rw=row?rewardOf(cat,row):null;
+ const bon=win&&!re?lgBonusWin(cat,bonWas):0,only=bon&&!rw&&!row;let rwCat=cat,rwV=row;if(only){rwCat='dictee';rwV=bon;rw=rewardOf(rwCat,rwV)}if(bon)seenBefore('dictee',bon,!rewardOf('dictee',bon));
  const allWon=win&&row&&!rw&&!first; // CON-03: a victory after the last unlock of the subject
  if(row)seenBefore(cat,row,!(rw&&rwCat===cat)); // the last victory whose unlock she has seen (TEC-37: once she opened it)
- const dips=win&&b?diplomaWin(cat,lang,L):[]; // 4.105 (JEU-04): the grand boss of a class gives its diploma, after the unlock
- testDone(cat,ok,n,lang,L,win,pauses,bon,bk);track('test_fin',{c:cat,l:lang,n:L,r:win?'gagne':'fui',ok,q:n,p:pauses,z:!!cd,run:b&&b.run?runId(b.run):''});sfx(win?'victory':'flee');mascot(win?'party':'wave');
- const then=bk&&win?backThen(cat,lang,L):null;if(bk){if(backTo!=='#')backTo='#bestiaire/'+cat;if(then)again=()=>go(then.go)}
+ const dips=win&&b&&!re?diplomaWin(cat,lang,L):[]; // 4.105 (JEU-04): the grand boss of a class gives its diploma, after the unlock
+ /* JEU-162: a fight done again is no Test of her record (parents' counts, first fights made easier) */ if(!re)testDone(cat,ok,n,lang,L,win,pauses,bon,bk);track('test_fin',{c:cat,l:lang,n:L,r:win?'gagne':'fui',ok,q:n,p:pauses,z:!!cd,run:b&&b.run?runId(b.run):'',re:re?1:0});sfx(win?'victory':'flee');mascot(win?'party':'wave');
+ const then=bk&&win?backThen(cat,lang,L):null;if(bk){if(backTo!=='#')backTo=backPage(cat);if(then)again=()=>go(then.go)}
  const fin=win&&!bk&&L+1>stopTop(cat,lang); // JEU-60: that was the last monster of her class here
  // PAR-82: a victory has its own pages (45-victoire.js): her present, then she puts it on, then what comes next
  if(win)return victoryStart({ok,n,cat,lang,next:bk?then&&then.L:fin?null:L+1,rw,rCat:rwCat,rV:rwV,then:bon&&!only?{cat:'dictee',v:bon}:null,first,guided:first,again,done:()=>go(backTo),
@@ -6620,7 +6650,7 @@ function mathsThemesOld(){header('Maths : exercice','#maths');const ex=exList();
    return `<button class="item ex" data-id="${esc(e.id)}" title="${esc(lt||'')}"><span class="ic">${MICON[e.type]||'➕'}</span><span class="tx"><b>${esc(e.title)}</b><small>${n>1?`Niveau ${j+1} sur ${n}`:'Niveau unique'}</small></span></button>`}).join('')}</div>
   <p class="note">Avec 8 bonnes réponses sur 10, l'exercice passe au niveau suivant. Les exercices ne comptent pas dans le suivi.</p>`;
  view().querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>go('#maths/exercice/'+encodeURIComponent(b.dataset.id)))}
-function mathsTestIntro(){header(tt('Maths : combat'),'#maths');const L=fightAt('maths'),C=cL('maths',L),nw=newLv('maths',L),open=C<L?[]:exList().filter(e=>nw.includes(firstLevel(e.type)));
+function mathsTestIntro(){header(tt('Maths : combat'),'#maths');const L=fightAt('maths'),C=cL('maths',L),nw=newLv('maths',L),open=C<L||isAgain('maths')?[]:exList().filter(e=>nw.includes(firstLevel(e.type)));
  testIntro('maths','',L,()=>runMaths({id:'test',title:'Test'},buildTest(C,L),true),open.length&&L>0?`<p class="heard">${tt('Nouveau dans ce niveau : {l}',{l:open.map(e=>esc(e.title)).join(UIL==='zh'?'、':', ')})}</p>`:'',
   r=>{const qs=runQs(r,make);if(!qs){runClear('maths');return mathsTestIntro()}runMaths({id:'test',title:'Test'},qs,true,r)})}
 function maths(b,c){
@@ -7087,7 +7117,7 @@ function catHome(cat){if(catSoon(cat))return soonPage(cat);header(CATS[cat].name
   <div class="subs big${only?' onlytest':''}">${only?'':`<button class="sub ex${nap?' wake':''}" style="--sc:var(--t-${cat})" data-go="#${cat}/exercice">${subPic('270f')}<b>${tt('Exercice')}</b>${nap?`<small><span class="wakepill">${zzz()} ${tt('Réveille le monstre')}</span></small>`:''}</button>${defiButton(cat)}`}
    <button class="sub test" data-go="#${cat}/test"><span class="spic smon">${monsterSVG(mon,cat,L0||undefined)}<img class="ssw" src="art/bord/lw/1f5e1.webp" alt=""></span><b>${tt('Combat')}${L0&&ls.length>1?` <span class="fl">${LANGS[L0].flag}</span>`:''}</b>${fight?`<small>${fight}</small>`:''}</button></div>
   ${cat==='orthographe'?lgBonusLine():''}${monstersStrip(cat,{go:1})}`;
- companion(cat);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));defiWire(cat); // JEU-68
+ companion(cat);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));learnedWire(cat);defiWire(cat); // JEU-68
  if(langCat(cat)&&catLangs(cat).some(l=>placeNeeded(cat,l)))guideTip(cat==='orthographe'&&catLangs(cat).length<2?G_SAY.orthographe1:G_SAY[cat],'.sub.test');
  else if(cat==='lecture'&&ftuePicking())guideTip(G_SAY.lecture,'.sub.test')} // PAR-14: no trial in Lecture, Gribouille still guides
 // The list of exercises of a category, the same everywhere: one line with the name, one with the level (4.42, Glums:
@@ -7665,21 +7695,33 @@ function albumGet(){const a=store.get('devoirs.album',null)||{};
  if(a.v===2&&Array.isArray(a.pages)&&a.pages.length)return{v:2,pages:a.pages.slice(0,ALBUM_MAX).map(p=>({bg:typeof p.bg==='string'?p.bg:'',s:Array.isArray(p.s)?p.s.map(it=>Object.assign({},it,{s:albSize(it.s)})):[]}))};
  const old=a.p&&typeof a.p==='object'?a.p:{},pages=Object.keys(old).filter(k=>Array.isArray(old[k])&&old[k].length).map(k=>({bg:'',s:old[k]}));
  return{v:2,pages:pages.length?pages.slice(0,ALBUM_MAX):[{bg:'',s:[]}]}}
-function albumScreen(pageId){header(tt('Mon album'),'#');let A=albumGet(),pi=Math.max(0,Math.min(A.pages.length-1,(+pageId||1)-1)),sel=-1;
+// JEU-163 (Glums 28/12, « les boutons en bas de page ne sont plus visibles »; he chose « à droite de la page »): on a wide
+// screen the four buttons of a sticker stand on the right of the page, so a theme's ground never covers them. The list has
+// three tabs, stickers first; « Supprimer la page » is at the end of the décors. Checked by tools/check-album.mjs.
+let albTab='';
+function albumScreen(pageId){header(tt('Mon album'),'#');if(!pageId)albTab='';let A=albumGet(),pi=Math.max(0,Math.min(A.pages.length-1,(+pageId||1)-1)),sel=-1;
  const mine=myStickers(),themed=mine.filter(k=>k[0]==='s'),mons=mine.filter(k=>k[0]==='m'),canWin=c=>hasGear(c)&&gearNext(c),toWin=k=>Object.keys(CATS).filter(canWin).reduce((t,c)=>{const g=gearState(c)[k==='S'?'stickers':'decors'];return t+ladderOf(c).filter((e,i)=>e[0]===k&&!g.includes(+e.slice(1))&&!rowSoon(c,i+1)).length},0),left=toWin('S');
  const decs=myDecors(),decLeft=toWin('D');
  const page=()=>A.pages[pi];
  const items=()=>page().s;
  const save=()=>store.set('devoirs.album',A);
- view().innerHTML=`<div class="alb"><div class="albtop"><div class="albtabs" role="tablist">${A.pages.map((p,i)=>`<button class="albtab" role="tab" data-p="${i+1}" aria-selected="${i===pi}">${ico('page')}${tt('Page {n}',{n:i+1})}</button>`).join('')}${A.pages.length<ALBUM_MAX?`<button class="albtab add" id="addpage" aria-label="${tt('Ajouter une page')}">${ico('addpage')}${tt('Nouvelle page')}</button>`:''}</div>
+ const tray=l=>`<div class="tray">${l.map(k=>`<button class="tst" data-k="${k}" aria-label="${esc(stickerName(k))}"><span class="stk">${stickerArt(k)}</span></button>`).join('')}</div>`;
+ const decPic=()=>`${decorBg(page().bg||decs[0]||'',1)} center/cover`;
+ const kinds=[['s',tt('Stickers'),themed.length?`<span class="stk">${stickerArt(themed[0])}</span>`:`<span class="stk soon"><span class="soonp">${stickerArt('s:'+(Object.keys(CATS).find(c=>STKS()[c])||'maths')+':0')}</span></span>`],...(mons.length?[['m',tt('Monstres'),`<span class="stk">${stickerArt(mons[0])}</span>`]]:[]),['d',tt('Décor'),`<span class="kdec" id="kdec" style="background:${decPic()}"></span>`]];
+ if(!kinds.some(k=>k[0]===albTab))albTab=themed.length||!mons.length?'s':'m';
+ view().innerHTML=`<div class="alb"><div class="albtop"><div class="albtabs" role="tablist">${A.pages.map((p,i)=>`<button class="albtab" role="tab" data-p="${i+1}" aria-selected="${i===pi}" aria-label="${tt('Page {n}',{n:i+1})}">${ico('page')}${i===pi?tt('Page {n}',{n:i+1}):i+1}</button>`).join('')}${A.pages.length<ALBUM_MAX?`<button class="albtab add" id="addpage" aria-label="${tt('Ajouter une page')}">${ico('addpage')}${tt('Nouvelle page')}</button>`:''}</div>
   <div class="albpage" id="albpage"></div>
   <div class="albtools" id="albtools"><button class="btn" data-t="big">${ico('grow')}<span>${tt('Plus grand')}</span></button><button class="btn" data-t="small">${ico('shrink')}<span>${tt('Plus petit')}</span></button><button class="btn" data-t="turn">${ico('rotate')}<span>${tt('Tourner')}</span></button><button class="btn" data-t="del">${ico('peeloff')}<span>${tt('Enlever')}</span></button></div></div>
-  <div class="alblist">${A.pages.length>1?`<div class="delrow"><button class="btn del" id="delpage">${ico('peeloff')}<span>${tt('Supprimer la page {n}',{n:pi+1})}</span></button></div>`:''}<p class="sect">${tt('Mon décor')}</p><div class="decs">${['',...decs].map(id=>`<button class="dec" data-bg="${id}" aria-pressed="${page().bg===id}" aria-label="${esc(cap(decorName(id)))}"><span class="dimg" style="background:${decorBg(id,1)} center/cover"></span><small>${esc(cap(decorName(id)))}</small></button>`).join('')}</div>
-  ${decLeft>0?`<p class="note">${pl(decLeft,tt('Encore {n} décor à gagner en battant des monstres.',{n:decLeft}),tt('Encore {n} décors à gagner en battant des monstres.',{n:decLeft}))}</p>`:''}
+  <div class="alblist"><div class="albkinds" id="albkinds">${kinds.map(([k,t,pic])=>`<button class="albkind" data-kind="${k}" aria-pressed="${k===albTab}">${pic}<b>${t}</b></button>`).join('')}</div>
   <p class="note albfull" id="albfull" hidden>${tt('Ta page est pleine : {n} stickers !',{n:ALBUM_STK})} ${A.pages.length<ALBUM_MAX?tt("Ajoute une nouvelle page pour en coller d'autres."):tt('Enlève un sticker pour en coller un autre.')}</p>
-  <p class="sect">${tt('Mes stickers')}${themed.length?` · ${themed.length}`:''}</p>${themed.length?`<div class="tray">${themed.map(k=>`<button class="tst" data-k="${k}" aria-label="${esc(stickerName(k))}"><span class="stk">${stickerArt(k)}</span></button>`).join('')}</div>`:`<p class="note">${tt('Bats des monstres pour gagner tes premiers stickers !')}</p>`}
-  ${left>0?`<p class="note">${pl(left,tt('Encore {n} sticker à gagner en battant des monstres.',{n:left}),tt('Encore {n} stickers à gagner en battant des monstres.',{n:left}))}</p>`:''}
-  ${mons.length?`<p class="sect">${tt('Mes monstres battus')} · ${mons.length}</p><div class="tray">${mons.map(k=>`<button class="tst" data-k="${k}" aria-label="${esc(stickerName(k))}"><span class="stk">${stickerArt(k)}</span></button>`).join('')}</div>`:''}</div></div>`;
+  <div class="albbox" data-box="s">${themed.length?tray(themed):`<p class="note">${tt('Bats des monstres pour gagner tes premiers stickers !')}</p>`}
+  ${left>0?`<p class="note">${pl(left,tt('Encore {n} sticker à gagner en battant des monstres.',{n:left}),tt('Encore {n} stickers à gagner en battant des monstres.',{n:left}))}</p>`:''}</div>
+  ${mons.length?`<div class="albbox" data-box="m">${tray(mons)}</div>`:''}
+  <div class="albbox" data-box="d"><div class="decs">${['',...decs].map(id=>`<button class="dec" data-bg="${id}" aria-pressed="${page().bg===id}" aria-label="${esc(cap(decorName(id)))}"><span class="dimg" style="background:${decorBg(id,1)} center/cover"></span><small>${esc(cap(decorName(id)))}</small></button>`).join('')}</div>
+  ${decLeft>0?`<p class="note">${pl(decLeft,tt('Encore {n} décor à gagner en battant des monstres.',{n:decLeft}),tt('Encore {n} décors à gagner en battant des monstres.',{n:decLeft}))}</p>`:''}
+  ${A.pages.length>1?`<div class="delrow"><button class="btn del" id="delpage">${ico('peeloff')}<span>${tt('Supprimer la page {n}',{n:pi+1})}</span></button></div>`:''}</div></div></div>`;
+ const showTab=()=>{view().querySelectorAll('[data-box]').forEach(b=>b.hidden=b.dataset.box!==albTab);view().querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===albTab))};
+ view().querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{albTab=b.dataset.kind;showTab();const l=view().querySelector('.alblist');if(l)l.scrollTop=0});showTab();
  const P=$('albpage');
  let bgOn=null;
  const draw=()=>{if(bgOn!==page().bg){bgOn=page().bg;P.style.background=`${decorBg(page().bg)} center/cover`}
@@ -7717,7 +7759,7 @@ function albumScreen(pageId){header(tt('Mon album'),'#');let A=albumGet(),pi=Mat
  if($('delpage')){let armed=0;$('delpage').onclick=()=>{const b=$('delpage');if(page().s.length&&Date.now()-armed>4000){armed=Date.now();b.classList.add('sure');b.querySelector('span').textContent=tt('Touche encore pour supprimer');sfx('swish');setTimeout(()=>{if(b.isConnected&&Date.now()-armed>=4000){b.classList.remove('sure');b.querySelector('span').textContent=tt('Supprimer la page {n}',{n:pi+1})}},4100);return}
   if(A.pages.length<=1)return;A.pages.splice(pi,1);save();sfx('swish');go('#album/'+Math.min(pi+1,A.pages.length))}}
  if($('addpage'))$('addpage').onclick=()=>{if(A.pages.length>=ALBUM_MAX)return;A.pages.push({bg:'',s:[]});save();go('#album/'+A.pages.length)};
- view().querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{page().bg=b.dataset.bg;save();sfx('swish');view().querySelectorAll('[data-bg]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+ view().querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{page().bg=b.dataset.bg;save();sfx('swish');view().querySelectorAll('[data-bg]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('kdec').style.background=decPic();draw()});
  draw()}
 
 /* ---------- home ---------- */
@@ -10096,51 +10138,61 @@ function fxScreen(){header(tt('Mes effets'),'#');const l=myFx(),mine=new Set(l.m
  const now=()=>{const z=view().querySelector('.fxnow');if(!n){z.remove();return}z.innerHTML=fxFun(de(vu))+`<b>${esc(nom(vu))}</b>`+(vu===own?`<span class="fxown">${FX_TICK}${tt('Choisi')}</span>`:`<button class="btn main" id="fxkeep">${tt('Je le choisis !')}</button>`);fxLive(z.querySelector('.fun'));
   if($('fxkeep'))$('fxkeep').onclick=()=>{own=vu;store.set('devoirs.fx',own);track('effet_choisi',own?{c:own.split(':')[0],i:+own.split(':')[1]}:{});sfx('pop');setTimeout(()=>sfx('fanfare',.4),250);list();now();fxJoy(me)}};
  list();now()}
-/* ---------- JEU-153: a battle effect is won ----------
-   One scene for every effect, validated by Glums (26/12): a starry ball shakes, she opens it, the effect jumps out with its
-   name, she tries it on the wooden target, then she confirms: « Je le choisis ! » (it dives into her hands, she throws it,
-   the green tick stamps it) or « Plus tard » (it waits for her in « Mes effets »). Never chosen without her answer.
+/* ---------- JEU-165: a battle effect is won ----------
+   Redone after Glums' remark of 28/12 (« L'animation et le flow [...] mauvaise, à revoir. Aussi le personnage ne devrait pas
+   être présent »); it replaces the scene of JEU-153. One scene for every effect, one thing at a time, always at the same
+   place, in the middle: a closed starry ball on the night of every present; her touch cracks it, the colour of the effect
+   floods the screen and the effect jumps out; it shows by itself what it does to the wooden target; then it comes back and
+   she answers. « Je le choisis ! »: the green tick stamps it and the screen closes by itself. « Plus tard »: it closes, the
+   effect waits for her in « Mes effets ». Never chosen without her answer. No character here.
    Same contract as gearReveal (10-combats.js): #reveal, class wait until her touch, #rtry and #rok, _afterReveal. */
 function fxBallSVG(){const STAR='M0 -7 L2 -2.6 L7 -2 L3.4 1.4 L4.3 6.2 L0 3.8 L-4.3 6.2 L-3.4 1.4 L-7 -2 L-2 -2.6Z',O='stroke="#2B1E3F" stroke-linejoin="round"';return '<svg viewBox="-52 -52 104 104" aria-hidden="true"><g transform="rotate(-34)">'+['h','b'].map(p=>`<g class="half ${p}"><path d="M-44 0 A44 44 0 0 ${p==='h'?1:0} 44 0 L30 7 L17 -6 L3 7 L-12 -7 L-27 6Z" fill="#8B5CF6" ${O} stroke-width="3.4"/></g>`).join('')
  +'</g><g class="whole"><circle r="48.5" fill="#fff"/><circle r="44" fill="#8B5CF6"/><path d="M42 12 A43.5 43.5 0 0 1 -27 34 A52 52 0 0 0 42 12Z" fill="#6D3FE0"/>'+[[-2,4,2.5,-8],[23,-20,1.3,14],[-26,17,1.2,-16],[26,17,1,10],[-22,-13,.9,20],[3,-32,.9,-10],[2,33,.9,12]].map(([x,y,k,r])=>`<path d="${STAR}" transform="translate(${x} ${y}) rotate(${r}) scale(${k})" fill="#FDE68A" ${O} stroke-width="${(2.6/k).toFixed(2)}"/>`).join('')
  +'<path d="M-33 -15 Q-27 -30 -12 -35" fill="none" stroke="#fff" stroke-width="5.4" stroke-linecap="round"/><circle r="44" fill="none" stroke="#2B1E3F" stroke-width="3.4"/><path class="crack" d="M-44 0 L-27 6 L-12 -7 L3 7 L17 -6 L30 7 L44 0" transform="rotate(-34)" fill="none" stroke="#2B1E3F" stroke-width="3.4" stroke-linejoin="round" pathLength="100" stroke-dasharray="100 110" stroke-dashoffset="100"/></g></svg>'}
+function fxRaysSVG(){return '<svg viewBox="-100 -100 200 200" aria-hidden="true"><path fill="#fff" d="'+Array.from({length:12},(_,i)=>{const p=d=>{const a=(i*30+d)*Math.PI/180;return (Math.cos(a)*100).toFixed(1)+' '+(Math.sin(a)*100).toFixed(1)};return 'M0 0 L'+p(-7)+' L'+p(7)+'Z'}).join('')+'"/></svg>'}
 function fxGain(cat,v,r){const f=fxOf(cat,r.j),key=fxKey(f);track('deblocage_vu',{c:cat,v,type:'fx'});const old=$('reveal');if(old)old.remove();
- const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,el=document.createElement('div');el.className='reveal k-fx wait';el.id='reveal';el.setAttribute('role','dialog');el.setAttribute('aria-label',r.title);
- el.innerHTML=`<div class="fxg"><div class="fx2shake"><div class="fxgt" aria-live="polite">${tt('Une surprise !')}</div><div class="fxgn"></div><div class="fxgi">${fxFun(f)}</div><div class="fxgc">${FX_TICK}</div><div class="fxgm mascot">${avatarSVG('')}</div><div class="fxgw">${fxTargetSVG()}</div><div class="fxgb">${fxBallSVG()}</div></div>
-  <div class="rbtns"><button class="btn main big" id="rtry">${tt('Je le choisis !')}</button><button class="btn big" id="rok">${tt('Plus tard')}</button></div><div class="rtap">${tt('Touche pour ouvrir !')}</div></div>`;
- document.body.appendChild(el);const q=s=>el.querySelector(s),box=q('.fxg'),shake=q('.fx2shake'),T=q('.fxgt'),N=q('.fxgn'),I=q('.fxgi'),C=q('.fxgc'),me=q('.fxgm'),mon=q('.fxgw'),ball=q('.fxgb'),btns=q('.rbtns');
- const extra=['bois-toc','gros-pop','sortilege','tintement','souffle','tampon'];FX2.charge(f,extra);
- const timers=[],later=(ms,g)=>timers.push(setTimeout(()=>{if(el.isConnected)g()},calm?Math.min(ms,60):ms)),an=(e,k,ms,at,ease)=>e.animate&&e.animate(k,{duration:calm?1:ms,delay:calm?0:at||0,easing:ease||'ease-in-out',fill:'both'}),snd=FX2.son;
- const title=t=>{T.textContent=t;an(T,[{transform:'scale(.4)',opacity:0},{transform:'scale(1.1)',opacity:1,offset:.7},{transform:'none',opacity:1}],400)};
- const shoot=()=>{const h=fxTry(f,box,me,mon);return h||380};
- // a comic star and its shards around the ball
- const burst=()=>{if(calm)return;const l=document.createElement('div');l.className='fx2layer';l.style.zIndex=5;shake.appendChild(l);const X=shake.clientWidth/2,Y=ball.offsetTop+ball.offsetHeight/2,S=ball.offsetWidth/190,co=['#FDE047','#F9A8D4','#60A5FA','#34D399','#A78BFA'];
+ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,el=document.createElement('div');el.className='reveal k-fx wait';el.id='reveal';el.setAttribute('role','dialog');el.setAttribute('aria-label',r.title);el.style.setProperty('--fond',FX2.fond(f));
+ el.innerHTML=`<div class="fxg"><div class="fxgf"></div><div class="fx2shake"><div class="fxgr">${fxRaysSVG()}</div><div class="fxgt" aria-live="polite">${tt('Une surprise !')}</div><div class="fxgn"></div><div class="fxgw"><div>${fxTargetSVG()}</div></div><div class="fxgi"><div>${fxFun(f)}</div></div><div class="fxgc">${FX_TICK}</div><div class="fxgb">${fxBallSVG()}</div></div>
+  <div class="rbtns"><button class="btn main big" id="rtry">${tt('Je le choisis !')}</button><button class="btn big" id="rok">${tt('Plus tard')}</button></div></div><div class="rtap">${tt('Touche pour ouvrir !')}</div>`;
+ document.body.appendChild(el);const q=s=>el.querySelector(s),box=q('.fxg'),shake=q('.fx2shake'),T=q('.fxgt'),N=q('.fxgn'),I=q('.fxgi'),W=q('.fxgw'),C=q('.fxgc'),ball=q('.fxgb'),btns=q('.rbtns'),me=I.firstElementChild,mon=W.firstElementChild;
+ const extra=['bois-toc','gros-pop','sortilege','tampon'];FX2.charge(f,extra);
+ let opened=false,over=false,busy=false,tour=0;const timers=[],later=(ms,g)=>timers.push(setTimeout(()=>{if(el.isConnected)g()},calm?Math.min(ms,60):ms)),snd=FX2.son,
+  an=(e,k,ms,at,ease)=>e.animate(k,{duration:calm?1:ms,delay:calm?0:at||0,easing:ease||'ease-in-out',fill:'both'}),
+  title=t=>{T.textContent=t;an(T,[{transform:'scale(.4)',opacity:0},{transform:'scale(1.1)',opacity:1,offset:.7},{transform:'none',opacity:1}],350)};
+ // stars and shards thrown from the middle (the ball bursts, the tick stamps)
+ const burst=star=>{if(calm)return;const l=document.createElement('div');l.className='fx2layer';shake.appendChild(l);const X=ball.offsetLeft+ball.offsetWidth/2,Y=ball.offsetTop+ball.offsetHeight/2,S=ball.offsetWidth/190,co=['#FDE047','#F9A8D4','#60A5FA','#34D399','#A78BFA'];
   const m=(w0,svg,kf,ms,z)=>{const w=w0*S,e=document.createElement('i');e.className='fx2p';e.style.cssText=`left:${X-w/2}px;top:${Y-w/2}px;width:${w}px;height:${w}px;z-index:${z}`;e.innerHTML=svg;l.appendChild(e);e.animate(kf,{duration:ms,easing:'cubic-bezier(.15,.8,.35,1)',fill:'both'})};
-  m(330,FX2.fx2Burst('#FDE047',13),[{transform:'scale(.2) rotate(-14deg)',opacity:1},{transform:'scale(1.08)',opacity:1,offset:.35},{transform:'scale(1)',opacity:1,offset:.65},{transform:'scale(1.2) rotate(8deg)',opacity:0}],520,2);m(330,FX2.fx2Ring('#F9A8D4'),[{transform:'scale(.3)',opacity:1},{transform:'scale(1.35)',opacity:0}],560,1);
-  for(let i=0;i<20;i++){const a=i/20*6.283+Math.random()*.3,R=(120+Math.random()*80)*S,kf=[];for(let t=0;t<=1.001;t+=.1){const u=1-(1-t)**2.2;kf.push({transform:`translate(${Math.cos(a)*R*u}px,${Math.sin(a)*R*u+130*t*t}px) rotate(${(i%2?1:-1)*300*t}deg) scale(${1-.5*Math.max(0,t-.5)*2})`,opacity:t>.95?0:1})}m(18+Math.random()*16,i%3?FX2.fxG('etoile',co[i%5]):FX2.fxG('eclat',co[i%5],0),kf,820+Math.random()*260,3)}setTimeout(()=>l.remove(),1300)};
- const done=t=>{title(t);btns.innerHTML=`<button class="btn main big" id="rok">${tt('Super !')}</button>`;btns.classList.add('on');$('rok').onclick=()=>{sfx('pop');close()}};
- let opened=false,quit=false;const open=()=>{if(opened)return;opened=true;seenOpened(cat,v);el.classList.remove('wait');T.textContent='';
-  FX2.charge(f,extra).then(()=>{if(!el.isConnected||quit)return;
-   // three shakes, stronger and stronger, the crack goes further each time
-   an(ball,[{transform:'none'},{transform:'rotate(-7deg)',offset:.06},{transform:'rotate(6deg)',offset:.12},{transform:'none',offset:.18},{transform:'none',offset:.34},{transform:'rotate(-13deg) scale(1.03,.98)',offset:.41},{transform:'rotate(12deg) scale(1.03,.98)',offset:.48},{transform:'none',offset:.54},{transform:'none',offset:.66},{transform:'rotate(-20deg)',offset:.73},{transform:'rotate(18deg)',offset:.8},{transform:'scale(1.2,.76)',offset:.92},{transform:'scale(.9,1.16) translateY(-10px)'}],1500);
-   if(!calm)[[60,0],[540,1],[1040,2]].forEach(([t,i])=>later(t,()=>{snd('bois-toc',0,-27+i*2,.8+i*.12,0);sfx('tick')}));
-   an(q('.crack'),[100,100,66,66,33,33,0,0].map((x,i)=>({strokeDashoffset:x,offset:[0,.02,.12,.36,.46,.68,.8,1][i]})),1500,0,'linear');
-   later(1500,()=>{snd('gros-pop',0,-19,.9,0);snd('sortilege',30,-24,1.1,0);setTimeout(()=>sfx('fanfare'),calm?0:520);q('.whole').style.display='none';
-    an(q('.half.h'),[{transform:'none',opacity:1},{transform:'translate(-34px,-62px) rotate(-70deg)',opacity:1,offset:.6},{transform:'translate(-52px,-30px) rotate(-130deg)',opacity:0}],620,0,'cubic-bezier(.2,.8,.5,1)');an(q('.half.b'),[{transform:'none',opacity:1},{transform:'translate(28px,20px) rotate(50deg)',opacity:1,offset:.6},{transform:'translate(44px,46px) rotate(90deg)',opacity:0}],620,0,'cubic-bezier(.2,.8,.5,1)');burst();
-    an(I,[{transform:'translateY(46px) scale(.1) rotate(-30deg)',opacity:1},{transform:'translateY(-34px) scale(1.12,1.2) rotate(8deg)',opacity:1,offset:.38},{transform:'translateY(6px) scale(1.16,.84)',opacity:1,offset:.6},{transform:'translateY(-9px) scale(.96,1.06)',opacity:1,offset:.78},{transform:'none',opacity:1}],820,40,'ease-out');
-    later(380,()=>title(tt('Nouvel effet !')));later(640,()=>{N.textContent=cap(r.name);an(N,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],260)});later(900,()=>fxLive(I.firstElementChild));
-    // Gribouille says its name, then she tries it: the sounds of the effect never cover the voice
-    later(800,()=>{const min=new Promise(o=>setTimeout(o,calm?0:650));Promise.all([min,Promise.race([Promise.resolve(gSpeak(r.say)).catch(()=>{}),new Promise(o=>setTimeout(o,4500))])]).then(()=>{if(!el.isConnected||btns.dataset.go)return;btns.dataset.go=1;shoot();later(350,()=>btns.classList.add('on'))})})})})};
+  if(star)m(330,FX2.fx2Burst('#FDE047',13),[{transform:'scale(.2) rotate(-14deg)',opacity:1},{transform:'scale(1.08)',opacity:1,offset:.35},{transform:'scale(1)',opacity:1,offset:.65},{transform:'scale(1.2) rotate(8deg)',opacity:0}],480,2);
+  for(let i=0;i<20;i++){const a=i/20*6.283+Math.random()*.3,R=(130+Math.random()*80)*S,kf=[];for(let t=0;t<=1.001;t+=.1){const u=1-(1-t)**2.2;kf.push({transform:`translate(${Math.cos(a)*R*u}px,${Math.sin(a)*R*u+130*t*t}px) rotate(${(i%2?1:-1)*300*t}deg) scale(${1-.5*Math.max(0,t-.5)*2})`,opacity:t>.95?0:1})}m(18+Math.random()*16,i%3?FX2.fxG('etoile',co[i%5]):FX2.fxG('eclat',co[i%5],0),kf,820+Math.random()*260,3)}setTimeout(()=>l.remove(),1300)};
+ // the effect shows what it does: it steps aside, the target drops in, it strikes, the target falls out, it comes back
+ const side=s=>{const g=getComputedStyle(box).getPropertyValue('--dx');return `translateX(calc(${s}*${g}))`};
+ const demo=back=>{busy=true;const k=++tour,then=(ms,g)=>later(ms,()=>{if(k===tour&&!over)g()});W.style.visibility='visible';
+  an(I,[{transform:'none'},{transform:`${side(-.5)} translateY(-34px) scale(.95) rotate(-8deg)`,offset:.5},{transform:`${side(-1)} scale(.88)`}],calm?1:360);
+  an(W,[{transform:`${side(1)} translateY(-130%)`,opacity:0},{transform:`${side(1)} scale(1.1,.88)`,opacity:1,offset:.55},{transform:`${side(1)} translateY(-7%)`,opacity:1,offset:.76},{transform:side(1),opacity:1}],520,120,'ease-in');then(400,()=>{snd('bois-toc',0,-24,.75,.35);fxLive(me.firstElementChild)});
+  then(700,()=>{const h=calm?0:fxPlay(f,box,fxMid(me,.5),fxMid(mon,fxAim()),{me,mon,u:mon.offsetHeight/165})||380;if(!FX2.has(f))setTimeout(()=>{mon.classList.add('hit');setTimeout(()=>mon.classList.remove('hit'),500)},h);
+   then(h+Math.max(620,FX2.reste(f)*.9),()=>{an(W,[{transform:side(1),opacity:1},{transform:`${side(1)} translateY(-8%) rotate(9deg)`,opacity:1,offset:.3},{transform:`${side(1.25)} translateY(150%) rotate(70deg)`,opacity:0}],420,0,'ease-in');
+    an(I,[{transform:`${side(-1)} scale(.88)`},{transform:`${side(-.5)} translateY(-34px) scale(.95) rotate(8deg)`,offset:.45},{transform:'scale(1.08,.92)',offset:.8},{transform:'none'}],440);btns.classList.add('on');if(back)back();then(420,()=>{busy=false;W.style.visibility='';fxLive(me.firstElementChild)})})})};
+ const open=()=>{if(opened)return;opened=true;seenOpened(cat,v);el.classList.remove('wait');T.textContent='';
+  FX2.charge(f,extra).then(()=>{if(!el.isConnected)return;
+   // two shakes, the second one stronger, and it bursts
+   an(ball,[{transform:'none'},{transform:'rotate(-9deg)',offset:.1},{transform:'rotate(8deg)',offset:.22},{transform:'none',offset:.32},{transform:'none',offset:.42},{transform:'rotate(-18deg) scale(1.04,.97)',offset:.54},{transform:'rotate(16deg) scale(1.04,.97)',offset:.67},{transform:'scale(1.2,.78)',offset:.86},{transform:'scale(.92,1.16) translateY(-8px)'}],860);
+   if(!calm)[[60,0],[420,1]].forEach(([t,i])=>later(t,()=>{snd('bois-toc',0,-26+i*3,.8+i*.18,0);sfx('tick')}));
+   an(q('.crack'),[100,60,60,0,0].map((x,i)=>({strokeDashoffset:x,offset:[0,.2,.42,.68,1][i]})),860,0,'linear');
+   later(860,()=>{snd('gros-pop',0,-19,.9,0);snd('sortilege',30,-24,1.1,0);setTimeout(()=>sfx('fanfare'),calm?0:380);q('.whole').style.display='none';el.classList.add('ouvert');
+    an(q('.fxgf'),[{transform:'translate(-50%,-50%) scale(.04)'},{transform:'translate(-50%,-50%) scale(1)'}],520,0,'cubic-bezier(.3,.1,.4,1)');an(q('.fxgr'),[{transform:'scale(.2)',opacity:0},{transform:'none',opacity:1}],700,160,'cubic-bezier(.2,.8,.4,1)');
+    an(q('.half.h'),[{transform:'none',opacity:1},{transform:'translate(-40px,-66px) rotate(-70deg)',opacity:1,offset:.6},{transform:'translate(-90px,-10px) rotate(-130deg) scale(.5)',opacity:1,offset:.98},{transform:'translate(-92px,-9px) rotate(-132deg) scale(.5)',opacity:0}],520,0,'cubic-bezier(.2,.8,.5,1)');an(q('.half.b'),[{transform:'none',opacity:1},{transform:'translate(40px,26px) rotate(50deg)',opacity:1,offset:.6},{transform:'translate(88px,72px) rotate(100deg) scale(.5)',opacity:1,offset:.98},{transform:'translate(90px,73px) rotate(102deg) scale(.5)',opacity:0}],520,0,'cubic-bezier(.2,.8,.5,1)');burst(true);
+    an(I,[{transform:'translateY(30px) scale(.1) rotate(-30deg)',opacity:1},{transform:'translateY(-34px) scale(1.12,1.2) rotate(8deg)',opacity:1,offset:.38},{transform:'translateY(6px) scale(1.16,.84)',opacity:1,offset:.6},{transform:'translateY(-9px) scale(.96,1.06)',opacity:1,offset:.78},{transform:'none',opacity:1}],700,40,'ease-out');
+    later(260,()=>title(tt('Nouvel effet !')));later(420,()=>{N.textContent=cap(r.name);an(N,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],240)});
+    // no waiting for a voice before the blow (his sentence lasts 4 s): he says the name once the effect is back in the middle
+    later(1150,()=>demo(()=>Promise.resolve(gSpeak(r.say)).catch(()=>{})))})})};
  el.addEventListener('pointerup',open);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')open()});el.tabIndex=-1;setTimeout(()=>{try{el.focus({preventScroll:true})}catch(e){}},50);
- const close=()=>{timers.forEach(clearTimeout);setTimeout(()=>guideNovelty('fx'),700);el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);if(window._afterReveal){const g=window._afterReveal,now=window._afterNow;window._afterReveal=null;window._afterNow=null;setTimeout(g,now?0:450)}};
- $('rtry').onclick=()=>{if(!opened)return;store.set('devoirs.fx',key);fxSee([key]);track('effet_choisi',{c:cat,i:r.j});hush();btns.dataset.go=1;btns.classList.remove('on');btns.innerHTML='';T.textContent='';N.textContent='';sfx('pop');snd('souffle',80,-28,1,-.3);
-  // the effect dives into her hands, she throws it, it comes back with the tick
-  const a=I.getBoundingClientRect(),b=me.getBoundingClientRect(),dx=b.left+b.width/2-a.left-a.width/2,dy=b.top+b.height/2-a.top-a.height/2;
-  an(I,[{transform:'none',opacity:1},{transform:'translateY(-16px) scale(1.06)',opacity:1,offset:.2},{transform:`translate(${dx}px,${dy}px) scale(.16) rotate(-200deg)`,opacity:1,offset:.96},{transform:`translate(${dx}px,${dy}px) scale(.05)`,opacity:0}],620,0,'ease-in');
-  later(600,()=>{snd('tintement',0,-28,1,0);fxJoy(me)});
-  later(1120,()=>{const h=shoot();later(h+430,()=>{done(tt("C'est ton effet !"));an(I,[{transform:'scale(.1)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.6},{transform:'none',opacity:1}],460);N.textContent=cap(r.name);
-   an(C,[{transform:'scale(2.6) rotate(-26deg)',opacity:0},{transform:'scale(.9)',opacity:1,offset:.7},{transform:'none',opacity:1}],360,420,'ease-in');snd('tampon',640,-25,1.2,0);setTimeout(()=>sfx('fanfare'),760);later(500,()=>fxLive(I.firstElementChild))})})};
- $('rok').onclick=()=>{if(!opened)return;quit=true;timers.forEach(clearTimeout);btns.dataset.go=1;hush();sfx('pop');done(tt("Il t'attend dans « Mes effets »."))}}
+ // a touch on the effect plays it again
+ I.addEventListener('click',()=>{if(busy||over||!btns.classList.contains('on'))return;sfx('pop');demo()});
+ let closed=false;const close=()=>{if(closed)return;closed=true;timers.forEach(clearTimeout);setTimeout(()=>guideNovelty('fx'),700);el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);if(window._afterReveal){const g=window._afterReveal,now=window._afterNow;window._afterReveal=null;window._afterNow=null;setTimeout(g,now?0:450)}};
+ $('rtry').onclick=()=>{if(!opened||over)return;over=true;store.set('devoirs.fx',key);fxSee([key]);track('effet_choisi',{c:cat,i:r.j});hush();sfx('pop');btns.classList.remove('on');el.querySelectorAll('.fx2layer').forEach(x=>x.remove());W.style.visibility='';an(I,[{transform:'none'}],1);
+  title(tt("C'est ton effet !"));an(C,[{transform:'scale(2.8) rotate(-26deg)',opacity:0},{transform:'scale(.9)',opacity:1,offset:.7},{transform:'none',opacity:1}],320,120,'ease-in');snd('tampon',300,-23,1.2,0);
+  later(360,()=>{burst(false);sfx('fanfare');fxJoy(me);fxLive(me.firstElementChild)});setTimeout(close,1700);setTimeout(()=>el.addEventListener('pointerup',close),500)};
+ $('rok').onclick=()=>{if(!opened||over)return;over=true;hush();sfx('pop');close()}}
 /* ---------- JEU-73: la tenue de fête des familiers ---------- */
 /* Glums (23/12): each medal of the Défis du jour (10 stamps) is also a real gift for a familiar. A first test with an
    accessory laid on top by the code was « très mal positionné », so every familiar is DRAWN wearing its own festive
@@ -10238,10 +10290,10 @@ function learnedSayAll(){const out=[];['maths','geo','science','histoire','ortho
 // page gets room under its last row, and the touched monster never stays hidden behind the card.
 function learnedNote(cat,lang,L,cell){const old=$('ftip');if(old)old.remove();const name=monsterName(L,cat,lang),what=learnedAt(cat,lang,L),fact=what.length?'':learnedFact(cat,lang,L),l=fact?[['',fact]]:what;
  const tip=document.createElement('div');tip.className='ftip lnote';tip.id='ftip';tip.setAttribute('role','status');
- tip.innerHTML=`<span class="lnmon">${monsterSVG(L,cat,lang)}</span><div class="lntx"><small>${esc(l.length?tt('Avec {name}, tu as appris',{name}):tt('Contre {name}, tu as revu tout ce que tu savais déjà. Bravo !',{name}))}</small>${l.map(([i,t])=>`<b${fact?' class="lnfact"':''}>${i?`<span class="ic">${i}</span>`:''}<span>${esc(t.charAt(0).toUpperCase()+t.slice(1))}</span></b>`).join('')}</div><button class="ftipx" aria-label="${tt('Fermer')}">✕</button>`;
+ tip.innerHTML=`<span class="lnmon">${monsterSVG(L,cat,lang)}</span><div class="lntx"><small>${esc(l.length?tt('Avec {name}, tu as appris',{name}):tt('Contre {name}, tu as revu tout ce que tu savais déjà. Bravo !',{name}))}</small>${l.map(([i,t])=>`<b${fact?' class="lnfact"':''}>${i?`<span class="ic">${i}</span>`:''}<span>${esc(t.charAt(0).toUpperCase()+t.slice(1))}</span></b>`).join('')}</div><button class="btn main lnfight">${subPic('1f5e1')} ${tt('Combattre !')}</button><button class="ftipx" aria-label="${tt('Fermer')}">✕</button>`;
  document.body.appendChild(tip);icoify(tip);
  const room=h=>{view().style.paddingBottom=h?h+'px':''},off=()=>{if(tip.isConnected)hush();tip.remove();if(!$('ftip'))room(0);window.removeEventListener('hashchange',off)};
- tip.querySelector('.ftipx').onclick=off;window.addEventListener('hashchange',off);
+ tip.querySelector('.ftipx').onclick=off;window.addEventListener('hashchange',off);tip.querySelector('.lnfight').onclick=()=>{off();againFrom=location.hash==='#'+cat?'#'+cat:'#bestiaire/'+cat;go(againHash(cat,lang,L))};
  room(tip.offsetHeight+24);const over=cell.getBoundingClientRect().bottom+12-(innerHeight-tip.offsetHeight-12);if(over>0)window.scrollBy({top:over,behavior:'smooth'});
  const v=learnedVoice(cat,lang),says=learnedSays(cat,lang,L).filter(t=>voxHas(sayable(t),v));hush();
  says.reduce((p,t)=>p.then(ok=>ok!==false&&tip.isConnected?speak(t,v,.8):false),Promise.resolve(true))}
@@ -10258,7 +10310,7 @@ function petNewTake(cat,i){const k=cat+':'+i,l=store.get('devoirs-local.petnew',
 function petNewSay(cat,i){const P=cat==='bonus'?PET_BONUS[i]:(PETS[cat]||[])[i];if(!P||!$)return;const n=P.short||P.name;
  gribNote(tt('{n} te suit partout, même dans tes combats contre les monstres. Touche-le quand tu veux pour le voir jouer !',{n}),{label:tt('Voir {n}',{n}),go:'#familiers'},G_SAY.petNew)}
 // bestiaryScreen: every beaten monster of the page answers a touch
-function learnedWire(cat){view().querySelectorAll('.mgrid .ms.got[data-l]').forEach(m=>{m.setAttribute('role','button');m.tabIndex=0;
+function learnedWire(cat){view().querySelectorAll('.mgrid .ms.got[data-l],.mstrip .ms.got[data-l]').forEach(m=>{m.setAttribute('role','button');m.tabIndex=0;
  const open=()=>{const L=+m.dataset.l,lang=m.dataset.lang||undefined;sfx('pop');m.classList.remove('mtap');void m.offsetWidth;m.classList.add('mtap');
   learnedNote(cat,lang,L,m);track('bestiaire_appris',{c:cat,l:lang||'',n:L})};
  m.onclick=open;m.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}}})}
@@ -10408,22 +10460,29 @@ function orthParentWire(redraw){const b=$('orthnow');if(!b)return;b.onclick=()=>
    Her level does not move: won, the monster joins the ones she has beaten (place.b); lost, no nap and no easier start,
    she tries again when she likes. Its unfinished fight is saved under a key of its own, beside the one of her level. */
 function isBack(cat,lang){return !!backFight&&backFight.cat===cat&&(backFight.lang||'')===(lang||'')}
+// JEU-162 (28/12, asked by Chloe): a monster already beaten, fought again from its card in the bestiary, for the pleasure: no
+// present, no diploma, no challenge ticked, no nap, no change of level. Same screens and same questions as any fight.
+function isAgain(cat,lang){return isBack(cat,lang)&&!!backFight.re}
+// where the arrow and « Terminer » lead: the page she came from, the bestiary or the page of the subject (its row of monsters)
+let againFrom='';
+function backPage(cat){return backFight&&backFight.re&&backFight.from||'#bestiaire/'+cat}
+function againHash(cat,lang,L){return '#revanche/'+cat+'/'+L+(lang?'/'+lang:'')}
 // the level of the fight on screen: the skipped monster she went back to, else the one of her level
 function fightAt(cat,lang){return isBack(cat,lang)?backFight.L:level(cat,lang)}
 function isSkipped(cat,lang,L){return Number.isInteger(L)&&L>=0&&L<level(cat,lang)&&!gotMon(cat,lang,L)}
 function backHash(cat,lang,L){return '#saute/'+cat+'/'+L+(lang?'/'+lang:'')}
 function skipCell(L,cat,lang,go){const s=`<span class="shadow">${monsterSVG(L,cat,lang)}${go?lockBadge(1):''}</span><small>???</small>`;
  return go?`<button class="ms skip" data-go="${backHash(cat,lang,L)}" aria-label="${tt('Combattre ce monstre')}">${s}</button>`:`<div class="ms skip">${s}</div>`}
-function backRoute(cat,L,lang){if(!CATS[cat]||!isShown(cat))return go('#');if(subjectLocked(cat)){orthLockPage();return}
+function backRoute(cat,L,lang,re){if(!CATS[cat]||!isShown(cat))return go('#');if(subjectLocked(cat)){orthLockPage();return}
  if(freeDayOver()){companion('');freeBye(cat);return}
- if(!isSkipped(cat,lang||undefined,L))return go('#bestiaire/'+cat); // already beaten, or never skipped
- companion(cat);backFight={cat,lang,L};
+ if(re?!gotMon(cat,lang||undefined,L):!isSkipped(cat,lang||undefined,L))return go('#bestiaire/'+cat); // already beaten, or never skipped
+ companion(cat);backFight={cat,lang,L};if(re){backFight.re=1;backFight.from=againFrom}
  if(cat==='maths')maths('test');else if(cat==='geo')geo('test');else if(cat==='lecture')LECT.route('test',lang);else if(cat==='orthographe')orthographe('test',lang);
  else({science,histoire,grammaire})[cat]('test');}
 // she won: that monster joins the beaten ones, with its row
 function backWin(cat,lang,L){const k=placeKey(cat,lang),p=store.get(k,null)||{L:0};store.set(k,Object.assign({},p,{b:[...(p.b||[]),[L,L+1]]}))}
 // what comes after a victory: the next skipped one (the first above, else the last below), else her own next monster
-function backThen(cat,lang,L){const S=Array.from({length:level(cat,lang)},(_,i)=>i).filter(i=>isSkipped(cat,lang,i)),n=S.find(i=>i>L)??S[S.length-1];
+function backThen(cat,lang,L){const S=isAgain(cat,lang)?[]:Array.from({length:level(cat,lang)},(_,i)=>i).filter(i=>isSkipped(cat,lang,i)),n=S.find(i=>i>L)??S[S.length-1];
  if(n!=null)return{L:n,go:backHash(cat,lang,n)};
  return classDone(cat,lang)||cdOf(cat,lang)?null:{L:level(cat,lang),go:'#'+cat+'/test'+(lang?'/'+lang:'')}}
 // where a tap on a present still to win leads: the fight of her next monster, or of the skipped one that gives it; '' = later
@@ -10693,9 +10752,9 @@ const tapLate=t=>performance.now()-t>TAP.wait+200&&!(battle&&battle.until>perfor
 </script>
 
 <script>
-const APP_RELEASE="4.168.2";
+const APP_RELEASE="4.169.0";
 const APP_DATE="2026-12-28";
-const APP_VERSION="202612271812";
+const APP_VERSION="202612280608";
 </script>
 <script>
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):

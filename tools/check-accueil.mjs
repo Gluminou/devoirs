@@ -57,6 +57,18 @@ async function check([name, w, h, format]) {
       // JEU-136: on a computer the drawings fill their wide, low tiles; JEU-137: no empty dashed box among the treasures
       const small = [...document.querySelectorAll('.hpage')[page].querySelectorAll('.tile')].filter(x => { const d = x.querySelector('.ic>*,.stk:not(.tw)'); return d && d.getBoundingClientRect().height < Math.min(100, x.offsetHeight * (page ? .55 : .62)); });
       if (small.length) out.push({ tiny: `page ${page + 1}, ${subjects} subjects: ${small.map(x => x.textContent.trim()).join(', ')}` });
+      // JEU-164: computer and tablet, the name beside the drawing touches neither the drawing, nor the badge, nor the padlock
+      if (!page && innerWidth > 600) {
+        const m = g.querySelector('[data-go="#maths"]'), d = m && m.querySelector('.defi');
+        for (const shut of [false, true]) {
+          if (shut && m) { if (d) d.remove(); m.classList.add('shut'); m.insertAdjacentHTML('beforeend', lockBadge(0)); }
+          for (const x of g.querySelectorAll('.tile')) {
+            const r = document.createRange(); r.selectNodeContents(x.querySelector('b')); const b = r.getBoundingClientRect();
+            const hit = [...x.querySelectorAll('.ic>*,.defi,.lk')].some(e => { const q = e.getBoundingClientRect(); return Math.min(b.right, q.right) - Math.max(b.left, q.left) > 1 && Math.min(b.bottom, q.bottom) - Math.max(b.top, q.top) > 1; });
+            if (hit || b.right > x.getBoundingClientRect().right - 6) out.push({ name: `${subjects} subjects, ${x.textContent.trim()}${x.matches('.shut') ? ' (closed)' : ''}` });
+          }
+        }
+      }
       if (document.querySelector('.tiles.coll .stk.empty')) out.push({ nap: 'an empty dashed box among the treasures' });
     }
     // JEU-132 (Glums, 26/12): no monster on home, asleep or with a fight to finish; the subject's page tells it
@@ -94,6 +106,7 @@ async function check([name, w, h, format]) {
   const want = Math.min(F.max, Math.max(F.min, F.perso * h));
   for (const s of seen) {
     if (s.tiny) { if (/^ordinateur/.test(name)) bad.push(`${name} ${w}x${h}, drawings too small in their tiles (JEU-136): ${s.tiny}`); continue; }
+    if (s.name) { bad.push(`${name} ${w}x${h}, a subject's name touches its drawing, badge or padlock (JEU-164): ${s.name}`); continue; }
     if (s.nap) { bad.push(`${name} ${w}x${h} (${format}), monster: ${s.nap}`); continue; }
     if (s.chrono) { bad.push(`${name} ${w}x${h} (${format}), timer: ${s.chrono}`); continue; }
     const at = `${name} ${w}x${h} (${format}), ${s.what}`;
