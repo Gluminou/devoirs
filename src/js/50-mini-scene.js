@@ -1,4 +1,4 @@
-/* ---------- JEU-160: the stage shared by the full-screen mini-games ---------- */
+/* ---------- JEU-160, JEU-161: the stage shared by the full-screen mini-games ---------- */
 /* A canvas over the whole screen, its clock, its bits of confetti, the big words, the drawing helpers of the art
    direction (plum outline, flat fill, one darker shade bottom right, one white highlight top left, white border). */
 const MS_INK='#2B1E3F',MS_PARTY=['#F472B6','#FDE047','#38BDF8','#22C55E','#7C3AED','#F97316','#E5484D'];

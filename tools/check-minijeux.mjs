@@ -41,6 +41,13 @@ await Promise.all(ids.map(async id => { const { ctx, p, err } = await open('#min
       let t = 0; for (let i = 0; i < 9000 && M.S.live; i++) { const s = M.state(); if (s.turn) return s.TG === s.SUITE[1] && s.pairs >= 4 ? '' : 'mauvais changement de nombre'; if (s.hand && ++t % 60 === 0) { const f = s.balls.filter(b => s.hand.joker || b.n + s.hand.n === s.TG).sort((a, b) => a.y - b.y)[0]; M.tap(f ? f.x : s.J.x + Math.random() * s.J.w); } M.S.tick(1 / 60); } return 'le nombre ne change jamais'; });
     if (r) bad.push('bouboules : ' + r);
     await p.click('.msquit'); await p.waitForTimeout(200); if (await p.$('#mstage')) bad.push('bouboules : la croix ne ferme pas le jeu'); }
+  // JEU-161: every picture of its table exists; every level opens on its own place, swallows something, gets to the feast
+  // and lets her go on; a living thing costs a heart
+  if (id === 'glouton') { for (const k of await p.evaluate(() => [...new Set([...GLOU_LV.flatMap(P => [...P.a, ...(P.o || [])]), ...GLOU_OBJ, ...GLOU_BIG])])) if (!existsSync(join(root, 'art/bord/lw', k + '.webp'))) bad.push('glouton : dessin absent, ' + k);
+    for (const l of await p.evaluate(() => GLOU_LV.map(P => P.d))) if (!existsSync(join(root, 'art/decor', l + '.webp'))) bad.push('glouton : décor absent, ' + l);
+    const deux = await p.evaluate(() => GLOU_LV.flatMap((P, l) => P.a.filter(k => (P.o || GLOU_OBJ).includes(k)).map(k => l + ' ' + k))); if (deux.length) bad.push('glouton : vivant et objet à la fois, ' + deux);
+    for (let l = 0; l <= 10; l++) { const r = await p.evaluate(l => { miniPick.glouton = l; glouPlay('science'); const M = _mini, s = M.state(), h = s.lives; for (let i = 0; i < 100; i++) M.S.tick(1 / 60); M.eat(true); const v = M.state().lives; for (let i = 0; i < 90; i++) M.S.tick(1 / 60); for (let i = 0; i < 60 && M.state().mode === 'play'; i++) M.eat(false); return { p: s.place, v: h - v, m: M.state().mode }; }, l);
+      if (r.v !== 1 || r.m !== 'wait') bad.push(`glouton : niveau ${l} (${r.p}), cœurs perdus ${r.v}, puis ${r.m}`); await p.click('.msquit'); await p.waitForTimeout(80); if (await p.$('#mstage')) { bad.push('glouton : la croix ne ferme pas le jeu'); break; } } }
   if (err.length) bad.push(id + ' : ' + err.join(' ; ')); await ctx.close(); }));
 await b.close(); srv.close();
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }

@@ -39,7 +39,7 @@ const CONNUS = new Set(`02-sons-et-voix.js:text,lang,rate 02-sons-et-voix.js:tex
 23-diplomes.js:dipSay(grand,k) 23-diplomes.js:G_SAY.dipNone 10-combats.js:easy?G_SAY.lostEasy:G_SAY.lost 24-mini-jeux.js:+b.dataset.lv>miniCap(miniCat(id))?G_SAY.shutWins:G_SAY.shutPrev 24-mini-jeux.js:rec?G_SAY.record:won?G_SAY.bravo:G_SAY.tried
 03-ecrans.js:good?G_SAY.bravo:G_SAY.worked 35-tutoriel.js:t 41-appris.js:say 41-appris.js:t 41-telephone-debout.js:G_SAY.turn
 24-mini-jeux.js:rule.say 24-mini-jeux.js:say 24-mini-jeux.js:c.x.w 24-mini-jeux.js:String(x.n) 24-mini-jeux.js:cap(N.n)
-34-catapulte.js:say 34-catapulte.js:list[wi].say 51-bouboules.js:say 51-bouboules.js:String(n)
+34-catapulte.js:say 34-catapulte.js:list[wi].say 51-bouboules.js:say 51-bouboules.js:String(n) 52-glouton.js:say
 27-minuteur.js:t
 32-fin-premiere-seance.js:hi 32-fin-premiere-seance.js:bye 47-version-gratuite.js:say
 45-victoire.js:t 45-victoire.js:say 45-victoire.js:G_SAY.fight 34-choix-oeuf.js:eggSay() 48-orthographe-fermee.js:G_SAY.orthLock 48-orthographe-fermee.js:G_SAY.orthOpen 38-avec-objets.js:t 35-tutoriel.js:q.say 35-tutoriel.js:q.tip 35-tutoriel.js:t2 35-tutoriel.js:hi 38-montrer-le-geste.js:p.say 33-choix-matiere.js:s 21-premier-lancement.js:G_SAY.redoEnd 21-premier-lancement.js:G_SAY.fight
