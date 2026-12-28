@@ -41,4 +41,4 @@ function victoryEnd(o){const {rw,rCat,next}=o,more=next!=null;
   <div class="vicgo">${more?`<button class="btn main big vicnext" id="again"><span class="shadow" aria-hidden="true">${monsterSVG(next,o.cat,o.lang)}</span><b>${tt('Combattre le suivant')}</b></button>`:''}<button class="btn${more?'':' main'} big" id="done">${tt('Terminer')}</button></div></div>${o.below||''}`;
  fitBoxes(view());vicFit();mascot('party');endParty();if(o.wire)o.wire();
  if(o.guided&&more)setTimeout(()=>{if(view().querySelector('.vicend'))gSpeak(G_SAY.fight)},900);
- if($('again'))$('again').onclick=()=>{hush();o.again()};$('done').onclick=()=>{hush();o.done()};if(o.after)setTimeout(o.after,o.rw?400:900)}
+ const on=f=>()=>{hush();if(winCheck){winCheck();winCheck=null}f()};if($('again'))$('again').onclick=on(o.again);$('done').onclick=on(o.done);if(o.after)setTimeout(o.after,o.rw?400:900)}

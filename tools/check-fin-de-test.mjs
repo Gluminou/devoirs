@@ -32,6 +32,25 @@ for (const win of [true, false]) {
   await p.evaluate(() => { document.getElementById('done').click(); }); await p.waitForTimeout(200);
   const h = await p.evaluate(() => location.hash); if (h !== '#maths') bad.push(`${name} : « Terminer » ne revient pas à la matière (${h})`);
 }
+// JEU-173, JEU-174 (28/12, on Chloe's iPad): after « Combattre le suivant » the next Test page had no top bar, so no way out; and a level that
+// goes back to its value of before right after the victory (a save the device refuses) is written again, once she goes on too.
+// A value that comes from elsewhere is left alone.
+for (const undo of ['', 'avant', 'ailleurs']) {
+  await p.evaluate(() => { location.hash = '#maths'; }); await p.waitForTimeout(200);
+  await p.evaluate(() => { store.set(lvlKey('maths', ''), 13); store.set(cdKey('maths', ''), null); location.hash = '#maths/test'; }); await p.waitForTimeout(300);
+  await p.evaluate(undo => { const k = lvlKey('maths', ''), t = localStorage.getItem(TKEY); arenaStart('maths', 13, ''); battle.hp = 0; battle.dead = true; battleEnd(12, 13, () => mathsTestIntro(), '#maths', '');
+    window._testsApres = localStorage.getItem(TKEY); if (undo === 'avant') { localStorage.setItem(k, '13'); if (t != null) localStorage.setItem(TKEY, t); } if (undo === 'ailleurs') localStorage.setItem(k, '20'); }, undo);
+  for (let i = 0; i < 60 && !await p.$('#again'); i++) { await p.evaluate(() => { const r = document.getElementById('reveal');
+    if (r) { r.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); r.querySelector('#rok')?.click(); } else document.getElementById('twear')?.click(); }); await p.waitForTimeout(200); }
+  if (undo === 'avant') await p.evaluate(() => localStorage.setItem(lvlKey('maths', ''), '13')); // undone once more, just before she goes on
+  const s = await p.evaluate(() => { document.getElementById('again').click(); return { lvl: level('maths'), tests: localStorage.getItem(TKEY) === window._testsApres, bar: document.querySelector('header').offsetHeight > 0 && !document.getElementById('back').hidden, h2: view().querySelector('h2').textContent }; });
+  const want = undo === 'ailleurs' ? 20 : 14, who = `victoire${undo ? ', niveau changé après coup (' + undo + ')' : ''}`;
+  if (s.lvl !== want || !s.h2.includes(String(want + 1))) bad.push(`${who} : niveau ${s.lvl} au lieu de ${want}, page « ${s.h2} »`);
+  if (undo !== 'ailleurs' && !s.tests) bad.push(`${who} : le combat gagné n'est plus dans le suivi`);
+  if (!s.bar) bad.push(`${who} : pas de flèche de retour sur la page du monstre suivant`);
+  await p.evaluate(() => document.getElementById('back').click()); await p.waitForTimeout(200);
+  if (await p.evaluate(() => location.hash) !== '#maths') bad.push(`${who} : la flèche ne revient pas à la matière`);
+}
 // JEU-157: the boxes of a lost fight keep their size from the first frame to the last (from 4.145 to 4.168 the old life bar's
 // rules stretched them into a tall yellow column for a second, then crushed them), on one row, with and without motion.
 for (const [w, h] of [[820, 1180], [1180, 820], [390, 844]]) for (const reducedMotion of ['no-preference', 'reduce']) {
