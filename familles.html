@@ -1288,9 +1288,14 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .reveal .mrlv .mrh{background:#34D399;border-color:#fff}
 .reveal .mrlv .mrn{transform:scale(.6);animation:mrlvon .45s cubic-bezier(.3,1.7,.5,1) calc(var(--c) + .9s + var(--k) * .22s) forwards}
 @keyframes mrlvon{to{transform:scale(1.12);background:#F5C542;border-color:#fff;color:#3B2A00;box-shadow:0 0 14px rgba(245,197,66,.9)}}
+.reveal .mrw .mlock{filter:brightness(1.35)}
+.reveal .mrlv .mrw{border-color:#F5C542;background:rgba(245,197,66,.35);animation:mrlvwait .5s ease-out calc(var(--c) + .9s + var(--k) * .22s) backwards}
+@keyframes mrlvwait{from{border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.25)}50%{transform:rotate(-12deg) scale(1.12)}75%{transform:rotate(10deg)}}
+.reveal .mrwhy{margin:10px auto 0;font:600 clamp(16px,2.4vw,20px)/1.3 var(--display);color:#fff}
 .reveal .mrlv .mrk{opacity:.6}.reveal .mrlv .mlock{width:16px;height:16px}
+@media(min-width:600px) and (min-height:621px){.reveal .mrlv{gap:6px;max-width:620px}.reveal .mrlv span{min-width:42px;height:44px;font-size:22px;border-radius:13px}.reveal .mrlv .mlock{width:24px;height:24px}}
 .reveal.k-mini .rbtns{animation-delay:calc(var(--c) + 1.3s + var(--n,4) * .22s)}
-@media (prefers-reduced-motion:reduce){.reveal .mport i,.reveal .prize.minip .minipic,.reveal .mspk i{animation:none}.reveal .mrlv .mrn{animation-duration:.01s}}
+@media (prefers-reduced-motion:reduce){.reveal .mport i,.reveal .prize.minip .minipic,.reveal .mspk i{animation:none}.reveal .mrlv .mrn,.reveal .mrlv .mrw{animation-duration:.01s}}
 /* JEU-74: more air between the parts of every reward reveal (prize, title, name, level row, character, buttons),
    following the screen height; short screens stay tight */
 .reveal{gap:clamp(20px,4.5vh,48px)}
@@ -5720,7 +5725,7 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind
  const wear=r.kind==='theme'||r.kind==='robe'||r.kind==='sticker'||r.kind==='decor'||r.kind==='mini'?'':r.kind==='pet'||r.kind==='grow'?avatarSVG('',0,null,{pet}):avatarTry(cat,r); // ART-24: her own look, with the new thing tried on
  el.innerHTML=`${rare||r.kind==='mini'?`<div class="rays${r.kind==='mini'?' minirays':''}"></div>`:''}<div class="flash"></div>
   <div class="stage">${stage}</div>
-  <div class="rtext"><div class="rtitle">${esc(r.title)}</div><div class="rname">${esc(cap(r.name))}</div>${r.kind==='mini'?miniRevealLevels(r.j):''}</div>
+  <div class="rtext"><div class="rtitle">${esc(r.title)}</div><div class="rname">${esc(cap(r.name))}</div>${r.kind==='mini'?miniRevealLevels(cat,r.j):''}</div>
   ${wear?`<div class="rwear mascot m-party">${wear}</div>`:''}
   <div class="confetti">${Array.from({length:rare?60:24},(_,i)=>`<i style="--x:${(Math.random()*2-1).toFixed(2)};--y:${(Math.random()*-1-.3).toFixed(2)};--r:${Math.round(Math.random()*720)}deg;--d:${(1.7+i%5*.06).toFixed(2)}s;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316'][i%5]}"></i>`).join('')}</div>
   <div class="rbtns">${r.kind==='sticker'||r.kind==='decor'?`<button class="btn main big" id="rtry">Voir mon album</button><button class="btn big" id="rok">Super !</button>`:r.kind==='mini'?`<button class="btn main big" id="rtry">${tt("Jouer !")}</button><button class="btn big" id="rok">${tt("Plus tard")}</button>`:r.kind==='theme'?`<button class="btn main big" id="rtry">Je le garde !</button><button class="btn big" id="rok">Plus tard</button>`:r.kind==='pet'&&!auto?`<button class="btn main big" id="rtry">Il me suit !</button><button class="btn big" id="rok">Plus tard</button>`:`<button class="btn main big" id="rok">Super !</button>`}</div>`;
@@ -5755,11 +5760,14 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind
  const close=()=>{document.documentElement.classList.remove('rvlive');setTimeout(()=>guideNovelty(r.kind),700);if(window.themePreview){window.themePreview=null;applyTheme()}el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);if(window._afterReveal){const f=window._afterReveal,now=window._afterNow;window._afterReveal=null;window._afterNow=null;setTimeout(f,now?0:450)}};
  if($('rtry'))$('rtry').onclick=()=>{const to=r.kind==='sticker'||r.kind==='decor'?'#album':r.kind==='mini'?'#minijeux/'+MINI[cat].id:'';if(to){window._afterReveal=null;close();diplomaFirst(()=>go(to));return}if(r.kind==='theme'){store.set('devoirs.theme',{cat,i:r.j});track('theme_choisi',{c:cat,i:r.j});applyTheme()}else{store.set('devoirs.pet',{cat,i:r.j});companionCat=undefined;companion(cat)}close()};
  $('rok').onclick=close}
-// JEU-33 (Glums 2026-12-22): the reveal of a mini-game or of its next levels shows the row of levels 0 to 10: the ones
-// she already had are lit, the new ones light up one after the other, the others keep their padlock
+// JEU-33 (Glums 2026-12-22): the reveal of a mini-game or of its next levels shows the row of levels 0 to 10.
+// JEU-170 (Glums 28/12): « même si on en débloque plusieurs à la fois il faut quand même réussir un niveau pour débloquer
+// le prochain ». A present allows several levels, a round won opens them one by one: only the level she can really play
+// lights up; the others of the present get a golden padlock, the later ones keep their grey one.
 function miniRevealSpan(j){return [j?MINI_CAPS[j-1]+1:0,MINI_CAPS[Math.min(j,MINI_CAPS.length-1)]]}
-function miniRevealLevels(j){const [a,b]=miniRevealSpan(j);
- return `<div class="mrlv" style="--n:${b-a+1}" aria-hidden="true">${Array.from({length:11},(_,l)=>l<a?`<span class="mrh">${l}</span>`:l<=b?`<span class="mrn" style="--k:${l-a}">${l}</span>`:`<span class="mrk"><img class="mlock" src="art/ui/lock-closed.webp" alt="" draggable="false"></span>`).join('')}</div>`}
+const miniRevealTop=(cat,b)=>Math.min(miniOpen(MINI[cat].id),b); // the highest level open once the present is hers
+function miniRevealLevels(cat,j){const [a,b]=miniRevealSpan(j),top=miniRevealTop(cat,b);
+ return `<div class="mrlv" style="--n:${b-a+1}" aria-hidden="true">${Array.from({length:11},(_,l)=>l<=top?`<span class="${l<a?'mrh':'mrn'}" style="--k:${Math.max(0,l-a)}">${l}</span>`:`<span class="${l<a||l>b?'mrk':'mrw'}" style="--k:${Math.max(0,l-a)}"><img class="mlock" src="art/ui/lock-closed.webp" alt="" draggable="false"></span>`).join('')}</div>${top<b?`<div class="mrwhy">${esc(tt('Réussis le niveau {p} pour ouvrir le suivant !',{p:top}))}</div>`:''}`}
 // JEU-13: the picture of what a victory brought, for the end of the Test
 // the tip of Gribouille sits at the bottom: room under the page, and the button he talks about brought into view (PAR-14)
 function firstTipRoom(sel){const t=$('ftip'),b=document.querySelector(sel);if(!t)return;document.body.style.paddingBottom=(t.offsetHeight+24)+'px';

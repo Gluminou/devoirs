@@ -74,6 +74,16 @@ await Promise.all(ids.map(async id => { const { ctx, p, err } = await open('#min
     await p.evaluate(T => { miniPick = {}; T ? miniTour('orthographe') : miniTchac('geo'); }, T); await p.click('#cgo'); await p.waitForTimeout(300); if (!await p.$('#mstage')) bad.push(id + ' : « Jouer ! » ne lance pas la partie');
     await p.click('.msquit'); await p.waitForTimeout(200); if (await p.$('#mstage')) bad.push(id + ' : la croix ne ferme pas le jeu'); }
   if (err.length) bad.push(id + ' : ' + err.join(' ; ')); await ctx.close(); }));
+// JEU-170 (Glums 28/12): a present may allow several levels, only a round won opens the next one, in every game; the scene
+// of the present lights up no level that is still closed
+{ const { ctx, p } = await open('');
+  bad.push(...await p.evaluate(() => { const out = [], was = miniCap; for (const cat of Object.keys(MINI)) { const id = MINI[cat].id, key = 'devoirs.mini.' + id + '.open'; store.set(key, 0); miniPick = {}; let open = 0;
+    MINI_CAPS.forEach((cap, j) => { miniCap = () => cap; const say = t => out.push(`${id} : cadeau ${j + 1}, ${t}`);
+      if (miniTop(id) !== open) say(`niveau ${miniTop(id)} ouvert au lieu de ${open}`);
+      const d = document.createElement('div'); d.innerHTML = miniRevealLevels(cat, j); const lit = d.querySelectorAll('.mrh,.mrn').length, gold = d.querySelectorAll('.mrw').length; if (lit !== open + 1 || gold !== cap - open) say(`la scène allume ${lit} niveaux et en promet ${gold}`);
+      while (open < cap) { miniPick = {}; miniEnd(id, 1, () => {}, '', false); if (miniTop(id) !== open) say(`une partie perdue ouvre le niveau ${miniTop(id)}`); miniEnd(id, 1, () => {}, '', true); if (miniTop(id) !== ++open) { say(`une partie gagnée au niveau ${open - 1} ouvre le niveau ${miniTop(id)}`); break; } }
+      miniPick = {}; miniEnd(id, 1, () => {}, '', true); if (open < 10) { if (miniTop(id) !== open) say('un niveau au-dessus du cadeau est ouvert'); open++; } }); }
+    miniCap = was; return out; })); await ctx.close(); }
 await b.close(); srv.close();
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
 console.log(`Mini-jeux : ${ids.join(', ')} s'ouvrent sans erreur.`);
