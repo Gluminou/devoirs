@@ -25,8 +25,8 @@ const bad = [];
 // CON-99 (25/12): the trip around the world says its new sentences only once recorded (voySay checks voxHas), written meanwhile.
 // JEU-108 + ART-27 (26/12): « Combat » sentences of Gribouille recorded once Glums said yes (04:59 UTC); list empty again
 // SON-29 (26/12): the sentences of « Mes défis » recorded the same day (Glums' OK, 10:06 UTC); list empty again
-// PAR-97 (28/12): « Le temps est écoulé ! », written and silent (seanceTell) until Glums agrees to record it
-const ATTENTE = new Set(['Le temps est écoulé ! Tu as bien joué. Va chercher un parent.', "Time's up! You played really well. Go and find a parent."]), attente = [];
+// SON-39 (29/12): « Le temps est écoulé ! » recorded (Glums' OK, 08:36 UTC); list empty again
+const ATTENTE = new Set(), attente = [];
 const CONNUS = new Set(`02-sons-et-voix.js:text,lang,rate 02-sons-et-voix.js:text
 03-ecrans.js:b.dataset.n 03-ecrans.js:say 03-ecrans.js:b.dataset.w
 07-exercices-et-sieste.js:tt('Le 07-exercices-et-sieste.js:napSay(c.ex.length)
