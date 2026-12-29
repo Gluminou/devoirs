@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.172.1",
+    "date": "2026-12-29",
+    "notes": [
+      "Gribouille dit « Le temps est écoulé ! » et une règle plus claire dans les Bouboules"
+    ]
+  },
+  {
     "version": "4.172.0",
     "date": "2026-12-28",
     "notes": [

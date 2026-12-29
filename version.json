@@ -1,8 +1,8 @@
 {
-  "v": "202612281048",
-  "version": "4.172.0",
-  "date": "2026-12-28",
+  "v": "202612290927",
+  "version": "4.172.1",
+  "date": "2026-12-29",
   "notes": [
-    "cadeau d'un mini-jeu : seul le niveau ouvert s'allume ; écran « Le temps est écoulé ! » ; nom d'une matière fermée sous son cadenas"
+    "Gribouille dit « Le temps est écoulé ! » et une règle plus claire dans les Bouboules"
   ]
 }
