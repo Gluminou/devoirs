@@ -8881,7 +8881,7 @@ function diplomasScreen(open){header(tt('Mes diplômes'),'#');const D=dipAll(),L
 // The list of the games, MINI, is in 05-deblocages.js: the home page draws before this file runs.
 const MINI_SEC=60;
 // JEU-32: what wins a game at a level (and so opens the next one)
-const MINI_GOAL={bouboules:{n:l=>boubGoal(l),txt:l=>tt('réveille {n} paires de copines.',{n:boubGoal(l)})},memory:{n:()=>1,txt:()=>tt('trouve toutes les paires.')},
+const MINI_GOAL={bouboules:{n:l=>boubGoal(l),txt:l=>tt('fais {n} paires.',{n:boubGoal(l)})},memory:{n:()=>1,txt:()=>tt('trouve toutes les paires.')},
  motsmeles:{n:()=>1,txt:()=>tt('trouve tous les nombres cachés.')},glouton:{n:l=>glouGoal(l),txt:l=>tt('avale {n} objets.',{n:glouGoal(l)})},
  tchac:{n:()=>1,txt:()=>tt('remplis le panier.')},tour:{n:()=>1,txt:()=>tt('fais monter la tour jusqu’à l’étoile.')}};
 // its name and its picture, for the reveal of the unlock and the end of the fight (MINI_CATS in 05 lists the subjects)
@@ -9133,7 +9133,7 @@ const BOUB_T=[[8,[5,6]],[7,[6,7,5]],[6,[7,6,8]],[5,[8,7,9]],[5,[9,8,10]],[4,[10,
 function boubSuite(l){const [n,T]=BOUB_T[l],out=[T[0]],N=Math.floor((boubGoal(l)-1)/n);let bag=[];while(out.length<=N){if(l>=5&&l<=7&&out.length%2===0){out.push(10);continue}
   if(!bag.length)bag=l<5?[...T.slice(1),T[0]]:shuffle(T.slice(l<=7?1:0));const i=bag.findIndex(x=>x!==out[out.length-1]);out.push(i<0?T[0]:bag.splice(i,1)[0])}return out}
 function boubGoal(l){return 14+Math.floor(l/2)}
-function boubRule(){return tt('Réveille la bonne copine ! À deux, les Bouboules doivent faire le nombre du haut. Attention, il change !')}
+function boubRule(){return tt('Fais le nombre du haut avec deux Bouboules ! Lâche la tienne sur celle qui va avec. Attention, le nombre change !')}
 // the new number, said by the narrator like every number of the app
 function boubSay(n){speak(String(n),UI_VOICE,.9)}
 const BOUB_SONS='fx/coin3 fx/popper fx/xylo fx2/bois-toc fx2/coussin fx2/gros-pop fx2/plop3 fx2/pouic fx2/ressort neuf/atchoum neuf/youpi'.split(' ');
@@ -9190,7 +9190,7 @@ function boubPlay(cat,host){
   for(let i=0;i<12;i++)S.later(()=>{const b=mk(rnd(1,TG-1));b.x=J.x+J.w*(.15+.7*Math.random());b.y=J.y-b.r;b.joy=1;balls.push(b)},i*75);S.later(()=>{const all=[...balls].sort((a,b)=>a.y-b.y);balls.forEach(b=>b.joy=1);
   all.forEach((b,i)=>S.later(()=>{balls=balls.filter(o=>o!==b);score++;S.burst(b.x,b.y,20,MS_PARTY,.9);S.ring(b.x,b.y,b.r*2);S.jolt(.4);sfxAt('fx/popper',.4,0,.9+Math.random()*.3)||sfx('pop');sfxAt('fx/xylo',.5,0,Math.pow(2,(i%8)*2/12))},i*Math.min(170,2300/all.length)));
   S.later(()=>end(true),700+Math.min(170*all.length,2300))},1350)}
- function end(won){if(mode==='end')return;mode='end';S.later(()=>{S.stop();miniEnd('bouboules',score,()=>boubPlay(cat),pl(pairs,tt('{n} paire de copines',{n:pairs}),tt('{n} paires de copines',{n:pairs}))+(best>1?' · '+tt('meilleur combo : {n}',{n:best}):''),won)},won?500:1300)}
+ function end(won){if(mode==='end')return;mode='end';S.later(()=>{S.stop();miniEnd('bouboules',score,()=>boubPlay(cat),pl(pairs,tt('{n} paire',{n:pairs}),tt('{n} paires',{n:pairs}))+(best>1?' · '+tt('meilleur combo : {n}',{n:best}):''),won)},won?500:1300)}
  function atchoum(){if(demo){S.stop();if(host.isConnected)boubPlay(cat,host);return}lives--;lifeRow();danger=0;sneeze=1;S.shout(tt('ATCHOUM !'),1300);sfxAt('neuf/atchoum',.9,0,.85);S.jolt(1);const top=[...balls].filter(b=>!b.hug).sort((a,b)=>a.y-b.y).slice(0,Math.ceil(balls.length*.55));
   top.forEach(b=>{b.out=1;b.vy=-S.H*(1.1+Math.random()*.5);b.vx=(Math.random()-.5)*S.W*1.3});S.burst(S.W/2,J.y+J.w*.2,30,['#fff','#BAE6FD','#86EFAC']);if(lives<=0){mode='over';end(false)}}
 
