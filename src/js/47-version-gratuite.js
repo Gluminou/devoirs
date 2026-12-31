@@ -41,5 +41,5 @@ function freeEnd(){const W=freeWon(),m=missionToday(),todo=!!m&&m.done.length<m.
   <div class="vggrid">${W.slice(0,freeMax()).map(x=>`<span title="${esc(monsterName(x.L,x.c,x.l||undefined))}">${monsterSVG(x.L,x.c,x.l||undefined)}</span>`).join('')}</div>
   ${guideHTML(say,todo?'cheer':'wave')}
   <div class="row">${todo?`<button class="btn main big" id="vgdefis">${misStars(m)}${tt('Mes défis')}</button>`:''}<button class="btn${todo?'':' main'} big" id="vgdone">${tt('Terminer')}</button></div></div>`;
- icoify(view());guideWire(view());setTimeout(()=>{if(view().querySelector('.vgfin'))misTell(say)},G_IN); // not recorded yet = silent, never the device's voice
+ icoify(view());guideWire(view());setTimeout(()=>{if(view().querySelector('.vgfin'))misTell(say)},G_IN); // no clip (English for now) = silent, never the device's voice
  if(todo)$('vgdefis').onclick=()=>{hush();go('#defis')};$('vgdone').onclick=()=>{hush();go('#')}}

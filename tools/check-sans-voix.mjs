@@ -26,7 +26,8 @@ const bad = [];
 // JEU-108 + ART-27 (26/12): « Combat » sentences of Gribouille recorded once Glums said yes (04:59 UTC); list empty again
 // SON-29 (26/12): the sentences of « Mes défis » recorded the same day (Glums' OK, 10:06 UTC); list empty again
 // SON-39 (29/12): « Le temps est écoulé ! » recorded (Glums' OK, 08:36 UTC); list empty again
-const ATTENTE = new Set(), attente = [];
+// BIZ-17 (31/12): Glums' OK (12:12 UTC) was for the French sentence; the English one waits for the English version (free version off)
+const ATTENTE = new Set(["Well done! Now it's time for your daily challenges!"]), attente = [];
 const CONNUS = new Set(`02-sons-et-voix.js:text,lang,rate 02-sons-et-voix.js:text
 03-ecrans.js:b.dataset.n 03-ecrans.js:say 03-ecrans.js:b.dataset.w
 07-exercices-et-sieste.js:tt('Le 07-exercices-et-sieste.js:napSay(c.ex.length)

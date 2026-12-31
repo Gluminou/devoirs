@@ -6913,7 +6913,7 @@ const G_SAY={hi:tt("Pour préparer le jeu, j'ai besoin d'un grand. Va vite cherc
 const langsTitle=subs=>subs.includes('orthographe')&&subs.includes('lecture')?tt("Les langues de l'orthographe et de la lecture"):subs.includes('lecture')?tt('Les langues de la lecture'):tt("Les langues de l'orthographe");
 const LANG_IN={'fr-FR':tt('en français'),'en-GB':tt('en anglais'),'zh-CN':tt('en mandarin'),'zh-HK':tt('en cantonais')};
 const trialSay=(cat,lang)=>cat==='lecture'?tt("Voici ton premier combat de lecture {lang} ! Lis comme tu peux, je suis avec toi.",{lang:LANG_IN[lang]||LANGS[lang].name}):cat==='orthographe'?tt("Voici ton premier combat d'orthographe {lang} ! Réponds comme tu peux, je suis avec toi.",{lang:LANG_IN[lang]||LANGS[lang].name}):(n=>UIL==='fr'&&/^[aeiouhéè]/i.test(n)?tt("Voici ton premier combat d'{cat} ! Réponds comme tu peux, je suis avec toi.",{cat:n}):tt("Voici ton premier combat de {cat} ! Réponds comme tu peux, je suis avec toi.",{cat:n}))(UIL==='zh'?CATS[cat].name:CATS[cat].name.toLowerCase());
-function guideSayAll(){return [...Object.values(G_SAY),...G_TOUR.map(x=>x[1]),...Object.values(GUIDE_NEWS),tipSleep(),misSay(),...misSays(),wearSay(),...SUBJECTS.flatMap(c=>langCat(c)?['fr-FR','en-GB','zh-CN'].filter(l=>LANGS[l]).map(l=>trialSay(c,l)):[trialSay(c,'')]),...firstEndSay(),...Object.values(pickSays()),...(typeof tutoSays==='function'?tutoSays():[])]}
+function guideSayAll(){return [...Object.values(G_SAY),...G_TOUR.map(x=>x[1]),...Object.values(GUIDE_NEWS),tipSleep(),misSay(),...misSays(),wearSay(),freeSay(),...SUBJECTS.flatMap(c=>langCat(c)?['fr-FR','en-GB','zh-CN'].filter(l=>LANGS[l]).map(l=>trialSay(c,l)):[trialSay(c,'')]),...firstEndSay(),...Object.values(pickSays()),...(typeof tutoSays==='function'?tutoSays():[])]}
 function gribSayAll(){const num=tutoQs().map(q=>q.say).filter(Boolean);
  return [...new Set([...guideSayAll().filter(t=>!num.includes(t)),eggSay(),dipSay(false),...Object.values(seanceSays()),...Object.keys(CATS).map(allWonSay),...adventureSayAll()])]}
 function ftueParent(el){
@@ -8520,7 +8520,7 @@ function freeEnd(){const W=freeWon(),m=missionToday(),todo=!!m&&m.done.length<m.
   <div class="vggrid">${W.slice(0,freeMax()).map(x=>`<span title="${esc(monsterName(x.L,x.c,x.l||undefined))}">${monsterSVG(x.L,x.c,x.l||undefined)}</span>`).join('')}</div>
   ${guideHTML(say,todo?'cheer':'wave')}
   <div class="row">${todo?`<button class="btn main big" id="vgdefis">${misStars(m)}${tt('Mes défis')}</button>`:''}<button class="btn${todo?'':' main'} big" id="vgdone">${tt('Terminer')}</button></div></div>`;
- icoify(view());guideWire(view());setTimeout(()=>{if(view().querySelector('.vgfin'))misTell(say)},G_IN); // not recorded yet = silent, never the device's voice
+ icoify(view());guideWire(view());setTimeout(()=>{if(view().querySelector('.vgfin'))misTell(say)},G_IN); // no clip (English for now) = silent, never the device's voice
  if(todo)$('vgdefis').onclick=()=>{hush();go('#defis')};$('vgdone').onclick=()=>{hush();go('#')}}
 function offrePrix(){return {CP:19.99}[gradeNow()]||0}
 function offreCard(){if(!freeOn()||!offrePrix())return '';const n=Math.min(freeMax(),freeWon().length);
