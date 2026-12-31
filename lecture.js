@@ -782,7 +782,7 @@ bath|🛁|s
 ring|💍
 king|🤴|a
 wing|🪽
-cash|💵
+cash|💵||x
 chess|♟️
 # 5
 rain|🌧️
@@ -791,7 +791,7 @@ bee|🐝|a
 feet|🦶
 sheep|🐑|a
 seed|🌱
-queen|👑|a
+queen|👸|a
 light|💡
 boat|⛵|s
 goat|🐐|a
@@ -843,9 +843,9 @@ clock|🕐
 plant|🪴
 gift|🎁
 shrimp|🦐|a
-plug|🔌
+plug|🔌||x
 swim|🏊
-sled|🛷|s
+sled|🛷|s|x
 tractor|🚜|s
 scarf|🧣
 # 8
@@ -894,7 +894,7 @@ lorry|🚚|s
 # 11
 bear|🐻|a
 pear|🍐
-square|🟩
+square|🟩||x
 wave|🌊
 school|🏫|s
 tomato|🍅
@@ -946,18 +946,18 @@ teacher|🧑‍🏫|a
 football|⚽
 monkey|🐒|a
 donkey|🫏|a
-money|💵
+money|💵||x
 swan|🦢|a
 watch|⌚
-worm|🐛|a
-glove|🥊
+worm|🐛|a|x
+glove|🥊||x
 # 17
 motorbike|🏍️|s
 pancakes|🥞
 grandma|👵|a
 seashell|🐚
 handbag|👜
-sailboat|⛵|s
+sailboat|⛵|s|x
 # 18
 mushroom|🍄
 banana|🍌
@@ -975,7 +975,7 @@ saxophone|🎷
 coconut|🥥
 broccoli|🥦
 mountain|⛰️|s
-scissors|✂️`.split('\n').flatMap(l=>{if(l[0]==='#'){k=+l.slice(1);return[]}const[w,e,r]=l.split('|');return[{w,e,a:r==='a',s:r==='s',k,p:w}]})})();
+scissors|✂️`.split('\n').flatMap(l=>{if(l[0]==='#'){k=+l.slice(1);return[]}const[w,e,r,h]=l.split('|');return[{w,e,a:r==='a',s:r==='s',k,p:w,hide:h==='x'}]})})();
 // Sentences to put back in order, decodable at their step (tricky words as in Little Wandle: is, I, the from the
 // start; as, and, has, his, her, go, no, to, into, she, he, of, we, me, be in autumn 2; was, you, they, my, by, all,
 // are in spring; said, so, have, like, some, come, do, were, here, little, there, when, what, one, out in summer).
@@ -989,7 +989,7 @@ const EN_SENT=`0|Sam is sad.|I tap the tin.|Dad and Pam sit.|I sit in a pit.|Tim
 7|The frog is in the pond.|I like the little star.|Come and swim in the pond.|What is in the tent?|There is a crab on the sand.|We have some sweets.
 8|The boy has a toy.|I can see a bird in the tree.|The girl has a pie.|My shirt is red.|A mouse is in my house.|The girl has a pink shirt.
 9|The snake is in the cake.|The boy has a toy kite.|I like to ride my bike.|Can you see the whale?
-10|The baby is very happy.|A lion is asleep in the shade.|We had bread and jelly for tea.|The fairy flies over the snow.|The pony eats the yellow corn.
+10|The baby is very happy.|A lion is asleep in the shade.|The fairy flies over the snow.|The pony eats the yellow corn.
 11|There are two bears in the wood.|The kangaroo jumps over the rock.|Where did you put my balloon?|I share my pear with you.|We wore our coats at school.
 12|I know how to write my name.|The giraffe has a long neck.|The princess lives in a huge palace.|Can you cross the bridge?|A mouse ran behind the fridge.
 13|The squirrel hides under the table.|I drew a little turtle in pencil.|The apple fell in a puddle.|She won a medal at the hospital.
@@ -1567,7 +1567,11 @@ const EARLY=3;
 const testFirst=(pk,id)=>id==='ordre'?Math.max(EARLY,firstStep(pk,id)):firstStep(pk,id);
 // The exercises a language offers (a pack can leave some out for now).
 const exOf=pk=>EX.filter(e=>!(pk.no||[]).includes(e.id));
-const wordsAt=(pk,k)=>pk.words.filter(x=>x.k<=k);
+/* CON-183 (31/12/2026, check of the English app): a word marked x (4th field) is never shown, because its drawing does not
+   show it or the word is American (worm = a caterpillar, queen was a boy, glove = a boxer, square = a vegetable patch, plug
+   and cash/money = American, sled, sailboat). It is still read when a saved question names it, and the picture-sentence
+   bank is still drawn with it, then its sentences are left out: the other sentences stay the same, so no new voice. */
+const wordsAt=(pk,k)=>pk.words.filter(x=>x.k<=k&&!x.hide);
 function firstStep(pk,id){const L=lastOf(pk);
  for(let k=0;k<=L;k++){const w=wordsAt(pk,k);
   if((id==='mot-image'||id==='image-mot')&&w.length>=4)return k;
@@ -1609,12 +1613,12 @@ const banks=new Map();
 function revOpts(a,rel,b,a2,b2){if(!a2||!b2||a2===b||b2===a)return null;return shuffle([[a,rel,b],[a,rel==='on'?'under':'on',b],[a2,rel,b],[a,rel,b2]])}
 function revQ(pk,a,rel,b,rv,fresh){return{rev:1,s:pk.sent(a,rel,b),src:[a.p,rel,b.p],srcs:rv.map(o=>[o[0].p,o[1],o[2].p]),fresh,pic:pic(a,rel,b),opts:rv.map(o=>({t:pk.sent(...o),ok:o[0]===a&&o[1]===rel&&o[2]===b}))}}
 function phraseBank(pk){if(banks.has(pk))return banks.get(pk);const out=[],seen=new Set(),r=rng('lect-'+pk.code),pk1=a=>a[Math.floor(r()*a.length)];
- pk.steps.forEach((_,k)=>{const W=wordsAt(pk,k),A=W.filter(x=>x.a),S=W.filter(x=>x.s),rels=pk.rels(k);if(A.length<2||S.length<2)return;
+ pk.steps.forEach((_,k)=>{const W=pk.words.filter(x=>x.k<=k),A=W.filter(x=>x.a),S=W.filter(x=>x.s),rels=pk.rels(k);if(A.length<2||S.length<2)return;
   // what the step brings first: a new animal or a new thing, or « under » when it comes
   const isNew=(a,b,rel)=>a.k===k||b.k===k||(rel==='under'&&!pk.rels(k-1).includes('under'));
   for(let n=0,t=0;n<12&&t<600;t++){const a=pk1(A),b=pk1(S.filter(x=>x!==a)),rel=pk1(rels);if(!b)break;const key=a.p+'|'+rel+'|'+b.p;
    if(seen.has(key)||(t<300&&!isNew(a,b,rel)))continue;seen.add(key);out.push({a,rel,b,k,key});n++}});
- banks.set(pk,out);return out}
+ const kept=out.filter(o=>!o.a.hide&&!o.b.hide);banks.set(pk,kept);return kept}
 const sayOf=(pk,toks)=>toks.map(t=>pk.plain(t.t)).join(pk.sp);
 
 // Ten questions; half on what the step brings (when there is enough), never twice the same. pics: only questions answered
