@@ -2769,6 +2769,7 @@ window.PINYIN={
 "电影":"diàn yǐng",
 "电视机":"diàn shì jī",
 "男孩":"nán hái",
+"画圈怪":"huà quān guài",
 "画家贝雷帽":"huà jiā bèi léi mào",
 "留尼汪岛是印度洋上的一个法国岛屿":"liú ní wāng dǎo shì yìn dù yáng shàng de yí gè fǎ guó dǎo yǔ",
 "疯仙人掌":"fēng xiān rén zhǎng",
