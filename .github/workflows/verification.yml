@@ -77,6 +77,10 @@ jobs:
         run: node tools/check-i18n.mjs
       - name: Cadeaux sans français dans l'app anglaise ou chinoise (LOC-16)
         run: node tools/check-cadeaux-langues.mjs
+      - name: Changer la langue de l'app change aussi la Lecture et l'Orthographe (LOC-17)
+        run: node tools/check-langue-suit.mjs
+      - name: Combat commencé dans l'autre langue oublié, rien de perdu (LOC-18)
+        run: node tools/check-combat-langue.mjs
 
       - name: Installer le navigateur
         run: |

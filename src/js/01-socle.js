@@ -175,7 +175,8 @@ const ftueNeeded=()=>!store.get(FTUE_KEY,null)&&!hasProgress();
 const ftueDone=()=>store.set(FTUE_KEY,{done:new Date().toISOString().slice(0,10),place:1});
 // A profile made by the first launch chooses its dictation languages (devoirs.langs) and gives the child's first name
 // (devoirs.child); without them (Chloé), the content's choices stay.
-const profLangs=()=>{const l=store.get('devoirs.langs',null);return Array.isArray(l)&&l.length?l:(((C||{}).dictee||{}).langs||['fr-FR'])};
+// LOC-17 (31/12/2026, Glums' language rule): the app's own language is always among them, whatever was saved before.
+const profLangs=()=>{const l=store.get('devoirs.langs',null),b=Array.isArray(l)&&l.length?l:(((C||{}).dictee||{}).langs||['fr-FR']);return LANGS[UI_VOICE]&&!b.includes(UI_VOICE)?[UI_VOICE,...b]:b};
 const childName=()=>String(store.get('devoirs.child','')||'').trim()||(SBX||PID?'':(C||{}).child||'');
 // The AI art (newlook.js) is the app's look for everyone since 4.47 (Glums adopted it; the parents' switch is gone).
 // The code drawings stay as the fallback if newlook.js fails to load.

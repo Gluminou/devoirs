@@ -2327,7 +2327,7 @@ function hasProgress(){const v=k=>store.get(k,null);for(let i=0;i<LS.length;i++)
  if(k==='devoirs.avatar'||k==='devoirs.name'&&x||(k==='devoirs.tests'||k==='devoirs.sessions')&&(Array.isArray(x)?x.length:x&&Object.keys(x).length)||k.startsWith('devoirs.lvl.')&&+x>0)return true}return false}
 const ftueNeeded=()=>!store.get(FTUE_KEY,null)&&!hasProgress();
 const ftueDone=()=>store.set(FTUE_KEY,{done:new Date().toISOString().slice(0,10),place:1});
-const profLangs=()=>{const l=store.get('devoirs.langs',null);return Array.isArray(l)&&l.length?l:(((C||{}).dictee||{}).langs||['fr-FR'])};
+const profLangs=()=>{const l=store.get('devoirs.langs',null),b=Array.isArray(l)&&l.length?l:(((C||{}).dictee||{}).langs||['fr-FR']);return LANGS[UI_VOICE]&&!b.includes(UI_VOICE)?[UI_VOICE,...b]:b};
 const childName=()=>String(store.get('devoirs.child','')||'').trim()||(SBX||PID?'':(C||{}).child||'');
 const newLook=()=>!!window.NL;
 const eqd=(c,j,k)=>{if(newLook()){const r=NL.item(EQUIP[c][j][0],k);if(r!=null)return r}return EQUIP[c][j][k]};
@@ -4735,24 +4735,26 @@ const runKey=(cat,lang)=>'devoirs.run.'+cat+(lang?'.'+lang:'')+(isBack(cat,lang)
 function runGet(cat,lang){let r=null;try{const v=store.get(runKey(cat,lang),null);r=typeof v==='string'?JSON.parse(v):v}catch(e){}
  if(!(r&&r.L===fightAt(cat,lang)&&Array.isArray(r.qs)&&r.qs.length&&r.i>=0))return null;
  const why=runStale(r,cat,lang);if(why){runClear(cat,lang);track('test_perime',{c:cat,l:lang||'',n:r.L,why,run:runId(r)});return null}return r}
-function runStale(r,cat,lang){const t0=+r.t||0;
+function runStale(r,cat,lang){const t0=+r.t||0;if(uiOther(r))return 'langue';
  if(store.get(TKEY,[]).some(x=>x&&x.lvl===r.L&&isAct(x,cat,lang)&&parseInt(String(x.id||'').slice(1),36)>=t0))return 'fini';
  return !isBack(cat,lang)&&cdOf(cat,lang)?'sieste':''}
+function uiOther(r){return !!(r&&!r.lang&&r.ui&&r.ui!==UIL)}
 const runId=r=>r&&+r.t?(+r.t).toString(36):'';
 let runNext=0; // the time of the last « Combattre ! »: the fight that opens right after takes it as its id
 function testGo(cat,lang,L){runNext=Date.now();track('test_debut',{c:cat,l:lang,n:L,run:runNext.toString(36)})}
 function runSave(r){if(r)store.set((r.trial?trunKey:runKey)(r.cat,r.lang),JSON.stringify(r))}
 const trunKey=(cat,lang)=>'devoirs.trun.'+cat+(lang?'.'+lang:'');
 function trunGet(cat,lang){let r=null;try{const v=store.get(trunKey(cat,lang),null);r=typeof v==='string'?JSON.parse(v):v}catch(e){}
+ if(r&&uiOther(r)){trunClear(cat,lang);return null}
  return r&&r.trial&&Array.isArray(r.qs)&&r.qs.length&&r.i>0&&r.i<r.qs.length&&Array.isArray(r.log)&&Array.isArray(r.levels)?r:null}
 function trunClear(cat,lang){try{LS.removeItem(trunKey(cat,lang))}catch(e){}}
 function runClear(cat,lang){try{LS.removeItem(runKey(cat,lang))}catch(e){}}
 function runOpen(run,cat,lang,qs){if(!battle||battle.trial&&battle.trial.redo)return null;
  if(battle.trial){if(run){battle.trial.log=run.log.slice();battle.run=run;return run}
-  const r={v:1,trial:1,cat,lang:lang||'',levels:battle.trial.levels,d:today(),t:Date.now(),qs,i:0,res:'',ok:0,secs:0,log:[]};battle.run=r;runSave(r);return r}
+  const r={v:1,trial:1,cat,lang:lang||'',ui:UIL,levels:battle.trial.levels,d:today(),t:Date.now(),qs,i:0,res:'',ok:0,secs:0,log:[]};battle.run=r;runSave(r);return r}
  if(run){Object.assign(battle,{hits:run.hits,max:run.max,hp:run.hp,wrong:(run.wrong||[]).slice(),dead:run.hp<=0});battle.run=run;
   const b=$('hpbar');hpPaint();if(b)b.style.width=(100*battle.hp/battle.max)+'%';if(battle.dead&&$('mon'))$('mon').classList.add('ko');return run}
- const r={v:1,cat,lang:lang||'',L:battle.L,d:today(),t:runNext&&Date.now()-runNext<120e3?runNext:Date.now(),qs,i:0,res:'',ok:0,secs:0,p:0};runNext=0;battle.run=r;runTick(r,0,0,'');return r}
+ const r={v:1,cat,lang:lang||'',ui:UIL,L:battle.L,d:today(),t:runNext&&Date.now()-runNext<120e3?runNext:Date.now(),qs,i:0,res:'',ok:0,secs:0,p:0};runNext=0;battle.run=r;runTick(r,0,0,'');return r}
 function runTick(r,i,ok,res,secs,extra){if(!r||!battle)return;if(r.trial){Object.assign(r,{i,ok,res,secs:Math.round(secs||0),log:battle.trial.log.slice()});return runSave(r)}Object.assign(r,{i,ok,res,secs:Math.round(secs||0),hp:battle.hp,hits:battle.hits,max:battle.max,wrong:battle.wrong||[]},extra||{});runSave(r)}
 function runAll(){const l=[];Object.keys(CATS).filter(isShown).forEach(cat=>catLangs(cat).forEach(lang=>{const r=runGet(cat,lang);if(r&&r.i>0)l.push({cat,lang,r})}));return l}
 function runQs(r,make,holes){const qs=r.qs.map(sp=>{const q=make(sp);if(q&&sp.r)q.recycled=sp.r;return q});return holes||qs.every(Boolean)?qs:null} // holes: the caller fills the questions that cannot be rebuilt (Lecture)
@@ -7126,15 +7128,17 @@ function subjectsScreen(){header(tt('Choix des matières'),'#espace/reglages');c
  const draw=()=>{const subs=shown().filter(k=>SUBJECTS.includes(k)),langs=dLangs();
   view().innerHTML=`<p class="note" style="text-align:left;margin:0">${tt("Les matières cochées apparaissent sur l'accueil. Retirer une matière n'efface rien : sa progression revient telle quelle si tu la remets.")}</p>
    <p class="sect">${tt('Les matières')}</p><div class="chips">${subjectsAvail().map(k=>`<button class="chip" data-s="${k}" aria-pressed="${subs.includes(k)}">${SECTIONS[k][0]} ${esc(SECTIONS[k][1])}${subjectLocked(k)?' 🔒':''}</button>`).join('')}</div>${orthParentHTML()}
-   ${subs.includes('orthographe')||subs.includes('lecture')?`<p class="sect">${langsTitle(subs)}</p><div class="chips">${LL.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${langs.includes(l)}">${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?` <small>${esc(LANGS[l].sub.split(' · ')[0])}</small>`:''}</button>`).join('')}</div>`:''}
+   ${subs.includes('orthographe')||subs.includes('lecture')?`<p class="sect">${langsTitle(subs)}</p><div class="chips">${LL.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${langs.includes(l)}"${l===UI_VOICE?' aria-disabled="true"':''}>${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?` <small>${esc(LANGS[l].sub.split(' · ')[0])}</small>`:''}${l===UI_VOICE?` <small>(${tt("langue de l'app")})</small>`:''}</button>`).join('')}</div>`:''}
    `;
   view().querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;let n=subs.includes(k)?subs.filter(x=>x!==k):[...subs,k];if(!n.length)return;store.set('devoirs.subjects',SUBJECTS.filter(x=>n.includes(x)));sfx('pop');draw()});
-  view().querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const l=b.dataset.l;let n=langs.includes(l)?langs.filter(x=>x!==l):[...langs,l];if(!n.length)return;store.set('devoirs.langs',LL.filter(x=>n.includes(x)));sfx('pop');draw()});orthParentWire(draw)};
+  view().querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const l=b.dataset.l;if(l===UI_VOICE)return;let n=langs.includes(l)?langs.filter(x=>x!==l):[...langs,l];if(!n.length)return;store.set('devoirs.langs',LL.filter(x=>n.includes(x)));sfx('pop');draw()});orthParentWire(draw)};
  draw()}
+function langFollow(l){const ov=UI_VOICE,nv=(UI_LANGS[l]||{}).voice,cur=store.get('devoirs.langs',null);if(!nv)return;
+ const base=Array.isArray(cur)&&cur.length?cur:profLangs(),n=base.filter(x=>x!==ov);if(!n.includes(nv))n.unshift(nv);store.set('devoirs.langs',n)}
 function languageScreen(){header(tt('Choix de la langue'),'#espace/reglages');
  view().innerHTML=`<p class="sect">${tt("La langue de l'app")}</p><div class="chips">${Object.keys(UI_LANGS).map(l=>`<button class="chip" data-ui="${l}" aria-pressed="${l===UIL}">${UI_LANGS[l].flag} ${esc(UI_LANGS[l].name)}${UI_LANGS[l].sub?` <small>${esc(UI_LANGS[l].sub)}</small>`:''}${uiDone(l)?'':` <small>(${tt('en préparation')})</small>`}</button>`).join('')}</div>
-  <p class="note" style="text-align:left;margin:0">${tt("Les textes pas encore traduits restent en français. Les langues de l'orthographe et de la lecture ne changent pas.")}</p>`;
- view().querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{const l=b.dataset.ui;if(l===UIL)return;store.set('devoirs.lang',l);sfx('pop');setTimeout(()=>location.reload(),150)})}
+  <p class="note" style="text-align:left;margin:0">${tt("Les textes pas encore traduits restent en français. La lecture et l'orthographe passent aussi dans la nouvelle langue.")}</p>`;
+ view().querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{const l=b.dataset.ui;if(l===UIL)return;langFollow(l);store.set('devoirs.lang',l);sfx('pop');setTimeout(()=>location.reload(),150)})}
 
 const BK_DIR='backups',BK_GAP=6*3600e3;
 const BK_WHY={auto:tt('Automatique (nouvelle version)'),manuel:tt('Faite à la main'),'avant-restauration':tt('Juste avant une restauration'),'avant-retrait-enfant':tt('Juste avant de retirer un enfant')};

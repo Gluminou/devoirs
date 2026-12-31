@@ -66,9 +66,15 @@ function runGet(cat,lang){let r=null;try{const v=store.get(runKey(cat,lang),null
    a saved fight is never resumed when its result is already written (a finished Test of that subject, language and
    monster, ended after this fight began), or when that monster is asleep (no Test starts during a nap, so the saved
    fight is from before it). It is then thrown away, and the Test page shows what is true now. */
-function runStale(r,cat,lang){const t0=+r.t||0;
+function runStale(r,cat,lang){const t0=+r.t||0;if(uiOther(r))return 'langue';
  if(store.get(TKEY,[]).some(x=>x&&x.lvl===r.L&&isAct(x,cat,lang)&&parseInt(String(x.id||'').slice(1),36)>=t0))return 'fini';
  return !isBack(cat,lang)&&cdOf(cat,lang)?'sieste':''}
+/* LOC-18 (31/12/2026): a fight saved while the app was in another language holds that country's questions (« the ocean
+   that touches France » in the English app). Maths, science, geography and history follow the app's language, so such a
+   fight is thrown away and a new one starts: the monsters already beaten and the levels stay as they are. Lecture and
+   Orthographe keep their language in the key (devoirs.run.lecture.fr-FR) and are never concerned. A fight saved before
+   4.177 has no ui: it is kept, as before. */
+function uiOther(r){return !!(r&&!r.lang&&r.ui&&r.ui!==UIL)}
 // TEC-56: one id per fight (its start time), so its start, its answers, its resumes and its end can be linked in the journal
 const runId=r=>r&&+r.t?(+r.t).toString(36):'';
 let runNext=0; // the time of the last « Combattre ! »: the fight that opens right after takes it as its id
@@ -80,16 +86,17 @@ function runSave(r){if(r)store.set((r.trial?trunKey:runKey)(r.cat,r.lang),JSON.s
    (PAR-40) is not saved: left before the end, nothing changes. */
 const trunKey=(cat,lang)=>'devoirs.trun.'+cat+(lang?'.'+lang:'');
 function trunGet(cat,lang){let r=null;try{const v=store.get(trunKey(cat,lang),null);r=typeof v==='string'?JSON.parse(v):v}catch(e){}
+ if(r&&uiOther(r)){trunClear(cat,lang);return null}
  return r&&r.trial&&Array.isArray(r.qs)&&r.qs.length&&r.i>0&&r.i<r.qs.length&&Array.isArray(r.log)&&Array.isArray(r.levels)?r:null}
 function trunClear(cat,lang){try{LS.removeItem(trunKey(cat,lang))}catch(e){}}
 function runClear(cat,lang){try{LS.removeItem(runKey(cat,lang))}catch(e){}}
 // A new run, or the saved one resumed: the arena gets back the monster's life and the themes missed (for the cooldown).
 function runOpen(run,cat,lang,qs){if(!battle||battle.trial&&battle.trial.redo)return null;
  if(battle.trial){if(run){battle.trial.log=run.log.slice();battle.run=run;return run}
-  const r={v:1,trial:1,cat,lang:lang||'',levels:battle.trial.levels,d:today(),t:Date.now(),qs,i:0,res:'',ok:0,secs:0,log:[]};battle.run=r;runSave(r);return r}
+  const r={v:1,trial:1,cat,lang:lang||'',ui:UIL,levels:battle.trial.levels,d:today(),t:Date.now(),qs,i:0,res:'',ok:0,secs:0,log:[]};battle.run=r;runSave(r);return r}
  if(run){Object.assign(battle,{hits:run.hits,max:run.max,hp:run.hp,wrong:(run.wrong||[]).slice(),dead:run.hp<=0});battle.run=run;
   const b=$('hpbar');hpPaint();if(b)b.style.width=(100*battle.hp/battle.max)+'%';if(battle.dead&&$('mon'))$('mon').classList.add('ko');return run}
- const r={v:1,cat,lang:lang||'',L:battle.L,d:today(),t:runNext&&Date.now()-runNext<120e3?runNext:Date.now(),qs,i:0,res:'',ok:0,secs:0,p:0};runNext=0;battle.run=r;runTick(r,0,0,'');return r}
+ const r={v:1,cat,lang:lang||'',ui:UIL,L:battle.L,d:today(),t:runNext&&Date.now()-runNext<120e3?runNext:Date.now(),qs,i:0,res:'',ok:0,secs:0,p:0};runNext=0;battle.run=r;runTick(r,0,0,'');return r}
 // after each answer: i questions done, ok right, res '1'/'0' per answer, and the monster as it is now
 function runTick(r,i,ok,res,secs,extra){if(!r||!battle)return;if(r.trial){Object.assign(r,{i,ok,res,secs:Math.round(secs||0),log:battle.trial.log.slice()});return runSave(r)}Object.assign(r,{i,ok,res,secs:Math.round(secs||0),hp:battle.hp,hits:battle.hits,max:battle.max,wrong:battle.wrong||[]},extra||{});runSave(r)}
 // every Test left before the end, for the parents (PAR-39: opened then left without an answer = not left)
