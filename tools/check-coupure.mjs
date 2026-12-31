@@ -142,6 +142,46 @@ async function scene(title, other, before) {
   await A.ctx.close(); await B.ctx.close();
 }
 
+// TEC-64 (31/12, iPad): the storage went back three days, the old values were sent over the good ones; and the day before,
+// the challenges finished on the phone were all to do again on the iPad, for a second stamp the same day.
+const get = (d, k) => d.page.evaluate(k => JSON.parse(localStorage.getItem(k)), k), inRepo = k => JSON.parse(JSON.parse(repo.file).data[k] || 'null');
+const copy = d => d.page.evaluate(() => ({ ...localStorage }));
+async function back(d, old, keep) { // app closed: the storage goes back, except the keys starting with `keep`
+  const p = await d.ctx.newPage(); await p.goto(url.replace('index.html', 'version.json'));
+  await p.evaluate(([o, keep]) => { for (const k of Object.keys(localStorage)) if (!k.startsWith(keep)) localStorage.removeItem(k); for (const k in o) if (!k.startsWith(keep)) localStorage.setItem(k, o[k]); }, [old, keep]); await p.close();
+}
+{
+  repo = { file: S({ data: start, t: {} }), sha: 's0', n: 0 };
+  const A = await device('A'); await open(A); await sync(A); const old = await copy(A);
+  await win(A, 'maths'); await wait(A.page, 400); await presents(A); await win(A, 'science'); await wait(A.page, 400); await presents(A);
+  await A.page.evaluate(() => { store.set('devoirs.missionstk', 4); store.set('devoirs.minuteur', 0); }); await sync(A); await A.page.close();
+  for (const [what, keep] of [['sauf l\'état de la synchro', 'gsync.'], ['en entier', '~']]) {
+    await back(A, old, keep); await open(A); if (keep !== '~') { const L = await num(A, 'devoirs.lvl.maths'); expect(L === 6, `Retour en arrière ${what} : niveau ${L} en maths à l'ouverture au lieu de 6`); }
+    await sync(A); await sync(A);
+    for (const [k, v] of [['devoirs.lvl.maths', 6], ['devoirs.lvl.science', 4], ['devoirs.missionstk', 4], ['devoirs.minuteur', 0]]) {
+      expect(await get(A, k) === v, `Retour en arrière ${what} : ${k} vaut ${await get(A, k)} sur l'appareil au lieu de ${v}`); expect(inRepo(k) === v, `Retour en arrière ${what} : ${k} vaut ${inRepo(k)} dans le dépôt au lieu de ${v}`); }
+    const n = await presents(A); expect(n === 0, `Retour en arrière ${what} : ${n} cadeau(x) rejoué(s)`); await A.page.close();
+  }
+  // a victory won offline, not sent yet, when the storage goes back
+  await open(A); await sync(A); const mid = await copy(A); A.off(true); await win(A, 'maths'); await wait(A.page, 400); await A.page.close();
+  await back(A, mid, '~'); await open(A); expect(await num(A, 'devoirs.lvl.maths') === 7, `Hors ligne puis retour en arrière : niveau ${await num(A, 'devoirs.lvl.maths')} en maths au lieu de 7`);
+  A.off(false); await sync(A); expect(inRepo('devoirs.lvl.maths') === 7, 'Hors ligne puis retour en arrière : la victoire n\'est pas envoyée'); await A.ctx.close();
+}
+{
+  repo = { file: S({ data: { ...start, 'devoirs.missionstk': '3', 'devoirs.mission': S({ d: '2026-12-28', list: [{ c: 'maths' }, { c: 'science' }], done: [0, 1] }) }, t: {} }), sha: 's0', n: 0 };
+  // both devices agree on the challenges of another day, all done (home draws today's as soon as it opens: put back by hand)
+  const A = await device('A'), B = await device('B'); await open(A); await sync(A); await open(B); await sync(B);
+  await A.page.evaluate(() => store.set('devoirs.mission', { d: '2026-12-28', list: [{ c: 'maths' }, { c: 'science' }], done: [0, 1] })); await sync(A); await A.page.close();
+  // B (the phone) finishes the challenges of today; A (the iPad), offline, still had those of another day, and does one
+  A.off(true); await open(A); const list = (await A.page.evaluate(() => missionToday())).list; await A.page.evaluate(() => missionMark(missionToday().list[0].c)); expect((await get(A, 'devoirs.mission')).done.length === 1, 'Défis : A n\'a pas compté son défi');
+  await sync(B); await B.page.evaluate(() => { store.set('devoirs.mission', null); const m = missionToday(); m.list.forEach(x => missionMark(x.c)); store.set('devoirs.missionshow', -1); }); await sync(B);
+  expect(inRepo('devoirs.missionstk') === 4, `Défis : ${inRepo('devoirs.missionstk')} tampons après B au lieu de 4`);
+  A.off(false); await sync(A); await sync(B);
+  for (const d of [A, B]) { const m = await get(d, 'devoirs.mission'); expect(m.done.length === m.list.length, `Défis : ${d.name} a encore ${m.list.length - m.done.length} défi(s) à refaire alors qu'ils sont finis sur B`);
+    await d.page.evaluate(() => missionToday().list.forEach(x => missionMark(x.c))); expect(await num(d, 'devoirs.missionstk') === 4, `Défis : ${d.name} gagne un deuxième tampon le même jour`); }
+  expect(list.length > 1, 'Défis : une seule matière, le contrôle ne prouve rien'); await A.ctx.close(); await B.ctx.close();
+}
+
 await browser.close(); srv.close();
 if (bad.length) { console.error('check-coupure :\n- ' + [...new Set(bad)].join('\n- ')); process.exit(1); }
-console.log('check-coupure : une victoire coupée avant son cadeau, rouverte hors ligne puis synchronisée sur deux appareils : rien de perdu, cadeau ouvert une fois.');
+console.log('check-coupure : une victoire coupée avant son cadeau, rouverte hors ligne puis synchronisée sur deux appareils : rien de perdu, cadeau ouvert une fois. Stockage revenu en arrière et défis sur deux appareils : rien de perdu, un seul tampon.');
