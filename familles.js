@@ -46,26 +46,41 @@
   function garder(code, r) { L.setItem(K, JSON.stringify({ code: propre(code), h: r.h })); L.setItem(CONTENT, r.texte); }
 
   /* ---------- l'écran du code : rien d'autre n'est utilisable tant qu'il est là ---------- */
-  var CSS = '#mmfam{position:fixed;inset:0;z-index:2147483000;background:var(--paper,#F2F5FC);color:var(--ink,#1F2A44);overflow:auto;font:18px/1.45 var(--body,system-ui,sans-serif)}' +
-    '#mmfam .p{min-height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:20px}' +
-    '#mmfam .c{max-width:440px;width:100%;box-sizing:border-box;background:var(--bg,#fff);border-radius:24px;padding:26px 22px;text-align:center}' +
-    '#mmfam img{width:84px;height:84px;border-radius:20px}#mmfam h1{font:700 28px/1.2 var(--display,system-ui);margin:8px 0 14px}#mmfam h2{font:600 20px/1.3 var(--display,system-ui);margin:0 0 8px}' +
-    '#mmfam ol{text-align:left;margin:0 0 18px;padding:14px 16px 14px 38px;background:var(--paper,#F2F5FC);border-radius:16px}#mmfam li{margin:6px 0}#mmfam svg{width:22px;height:22px;vertical-align:-4px}' +
-    '#mmfam label{display:block;font-weight:700;margin-bottom:6px}#mmfam input{width:100%;box-sizing:border-box;font:700 26px/1.2 var(--body,system-ui);letter-spacing:.12em;text-align:center;text-transform:uppercase;padding:12px;border:2px solid var(--line,#DCE2F0);border-radius:16px;background:var(--bg,#fff);color:inherit}' +
-    '#mmfam button{width:100%;min-height:54px;margin-top:12px;border:0;border-radius:16px;background:var(--accent,#2B5CC8);color:var(--accent-ink,#fff);font:700 20px var(--display,system-ui);cursor:pointer}#mmfam button:disabled{opacity:.55}' +
-    '#mmfam .m{min-height:1.4em;margin:10px 0 0;font-weight:700;color:var(--bad,#D6455D)}#mmfam small{display:block;margin-top:10px;color:var(--muted,#5E6886)}';
+  /* TEC-60 (Glums, 28/12) : cet écran suit la direction artistique, dans l'habillage des pages d'installation envoyées aux
+     familles : le château du jeu, le titre en autocollant, Gribouille et un monstre, une carte blanche à onglet jaune. Tout
+     vient de art/, rien n'est chargé d'ailleurs. Fenêtre large : la scène à gauche, la carte à droite, sans descendre. */
+  var CSS = '#mmfam{--p:#2B1E3F;position:fixed;inset:0;z-index:2147483000;background:#7C4DDB;color:#1F2A44;overflow:auto;font:600 17px/1.4 var(--body,system-ui,sans-serif)}#mmfam *{box-sizing:border-box}' +
+    '#mmfam .p{min-height:100%;display:flex;flex-direction:column}' +
+    '#mmfam .s{position:relative;flex:1 0 auto;min-height:clamp(230px,36vh,470px);background:#9FDCF7 url(art/decor/maths-3.webp) 50% 62%/cover;overflow:hidden}' +
+    '#mmfam h1{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 16px);margin:0;text-align:center;font:700 clamp(40px,11.5vw,84px)/1 var(--display,system-ui);color:#FDE047;-webkit-text-stroke:.16em var(--p);paint-order:stroke fill;filter:drop-shadow(0 4px 0 var(--p))}' +
+    '#mmfam h1 i{display:inline-block;font-style:normal;transform:rotate(var(--r,0deg)) translateY(var(--y,0))}#mmfam h1 i:nth-child(odd){--r:-3deg;--y:3px}#mmfam h1 i:nth-child(even){--r:3deg;--y:-2px}#mmfam h1 span{white-space:nowrap}' +
+    '#mmfam .g,#mmfam .o{position:absolute;bottom:14px;height:min(58%,46vw,400px);width:auto}#mmfam .g{left:max(4%,calc(50% - 330px))}#mmfam .o{right:max(5%,calc(50% - 320px));height:min(48%,38vw,330px)}' +
+    '#mmfam .s svg{position:absolute;left:0;bottom:-1px;width:100%;height:34px}' +
+    '#mmfam .d{flex:none;padding:14px 16px calc(26px + env(safe-area-inset-bottom,0px))}' +
+    '#mmfam .c{position:relative;max-width:560px;margin:14px auto 0;background:#fff;border:4px solid var(--p);border-bottom-width:10px;border-radius:28px;padding:34px 20px 16px;text-align:center}' +
+    '#mmfam .c+.c{margin-top:34px}#mmfam h2{position:absolute;left:18px;top:-22px;margin:0;background:#FDE047;border:4px solid var(--p);border-bottom-width:7px;border-radius:18px;padding:5px 16px;font:600 21px/1.15 var(--display,system-ui);color:var(--p)}#mmfam h2 label{cursor:inherit}' +
+    '#mmfam ol{list-style:none;counter-reset:n;text-align:left;margin:0;padding:0}#mmfam li{counter-increment:n;position:relative;padding:9px 0 9px 50px;min-height:52px}#mmfam li+li{border-top:2px dotted #D7DCEB}' +
+    '#mmfam li:before{content:counter(n);position:absolute;left:0;top:9px;width:36px;height:36px;box-sizing:border-box;display:grid;place-items:center;border-radius:50%;border:3px solid var(--p);color:#fff;font:600 19px/1 var(--display,system-ui);background:#C93A34}#mmfam li:nth-child(2):before{background:#2B5CC8}#mmfam li:nth-child(3):before{background:#2E9E62}#mmfam li svg{width:22px;height:22px;vertical-align:-4px}' +
+    '#mmfam input{width:100%;font:600 30px/1.2 var(--display,system-ui);letter-spacing:.12em;text-align:center;text-transform:uppercase;padding:12px;border:3px solid #C9D2E6;border-radius:18px;background:#F2F5FC;color:#1F2A44}#mmfam input::placeholder{color:#8A93AD}#mmfam input:focus{outline:0;border-color:#2B5CC8}' +
+    '#mmfam button{width:100%;min-height:62px;margin-top:12px;border:3px solid var(--p);border-bottom-width:7px;border-radius:20px;background:#2B5CC8;color:#fff;font:600 24px var(--display,system-ui);cursor:pointer}#mmfam button:active{transform:translateY(2px)}#mmfam button:disabled{opacity:.6}' +
+    '#mmfam .m{margin:10px 0 0;font-weight:800;color:#B3261E}#mmfam .m:empty{display:none}#mmfam small{display:block;margin-top:10px;font-size:15px;color:#5E6886}' +
+    '@media(min-width:900px) and (orientation:landscape){#mmfam .p{flex-direction:row}#mmfam .s{flex:1 1 56%;min-height:100vh;background-position:50% 40%}#mmfam .s svg{display:none}#mmfam .s{border-right:5px solid var(--p)}' +
+      '#mmfam h1{top:5vh;font-size:clamp(52px,min(9vw,16vh),124px)}#mmfam h1 span{display:block}#mmfam .g,#mmfam .o{bottom:3vh;height:min(44%,23vw)}#mmfam .g{left:7%}#mmfam .o{right:8%;height:min(36%,19vw)}#mmfam .d{flex:0 0 clamp(400px,42%,600px);display:flex;flex-direction:column;justify-content:center;padding:24px}#mmfam .c{width:100%;margin-inline:auto}}';
   var PARTAGE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>';
   function verrou() {
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     var el = document.createElement('div'); el.id = 'mmfam'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
     // sur l'iPad, l'app installée a son propre stockage : ce qui est tapé dans Safari n'y arrive pas, donc on installe d'abord
-    var pas = installee() || pc ? '' : '<h2>' + esc(tt("D'abord, installez l'app")) + '</h2><ol>' + (ios
+    var pas = installee() || pc ? '' : '<section class="c"><h2>' + esc(tt("D'abord, installez l'app")) + '</h2><ol>' + (ios
       ? '<li>' + esc(tt('Dans Safari, touchez le bouton Partager')) + ' ' + PARTAGE + ' ' + esc(tt("(parfois rangé dans le menu à côté de l'adresse)")) + '</li><li>' + esc(tt("Choisissez « Sur l'écran d'accueil », puis « Ajouter »")) + '</li>'
       : '<li>' + esc(tt('Dans Chrome, ouvrez le menu ⋮ en haut à droite')) + '</li><li>' + esc(tt("Choisissez « Installer et créer un raccourci », puis « Installer » (ou « Ajouter à l'écran d'accueil »)")) + '</li>') +
-      '<li>' + esc(tt("Ouvrez Monstres Malins depuis sa nouvelle icône, puis tapez votre code")) + '</li></ol>';
-    el.innerHTML = '<div class="p"><form class="c" autocomplete="off"><img src="icon-192.png" alt=""><h1>' + esc(tt("Monstres Malins|nom de l'app")) + '</h1>' + pas +
-      '<label for="mmcode">' + esc(tt('Votre code')) + '</label><input id="mmcode" maxlength="12" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX">' +
-      '<button>' + esc(tt('Entrer')) + '</button><p class="m" role="alert"></p><small>' + esc(tt("La progression reste sur cet appareil. Rien n'est envoyé.")) + '</small></form></div>';
+      '<li>' + esc(tt("Ouvrez Monstres Malins depuis sa nouvelle icône, puis tapez votre code")) + '</li></ol></section>';
+    pas = pas.replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»'); // un guillemet ne reste pas seul en bout de ligne
+    var titre = tt("Monstres Malins|nom de l'app").split(' ').map(function (m) { return '<span>' + Array.from(m).map(function (l) { return '<i>' + esc(l) + '</i>'; }).join('') + '</span>'; }).join(' ');
+    el.innerHTML = '<div class="p"><div class="s"><h1 aria-label="' + esc(tt("Monstres Malins|nom de l'app")) + '">' + titre + '</h1><img class="g" src="art/guide/wave.webp" alt=""><img class="o" src="art/mon/science-1.webp" alt="">' +
+      '<svg viewBox="0 0 1080 70" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 34Q130 4 270 26T540 30T810 24T1090 32V90H-10z" fill="#7C4DDB" stroke="#2B1E3F" stroke-width="8"/></svg></div><div class="d">' + pas +
+      '<form class="c" autocomplete="off"><h2><label for="mmcode">' + esc(tt('Votre code')) + '</label></h2><input id="mmcode" maxlength="12" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX">' +
+      '<button>' + esc(tt('Entrer')) + '</button><p class="m" role="alert"></p><small>' + esc(tt("La progression reste sur cet appareil. Rien n'est envoyé.")) + '</small></form></div></div>';
     document.body.appendChild(el); document.documentElement.style.overflow = 'hidden';
     var f = el.querySelector('form'), i = el.querySelector('input'), b = el.querySelector('button'), m = el.querySelector('.m');
     f.onsubmit = function (e) {
