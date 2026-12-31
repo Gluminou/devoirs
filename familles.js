@@ -84,8 +84,17 @@
 
   /* ---------- sauvegardes : sur cet appareil, et une copie dans un fichier ---------- */
   var GARDEES = 3, fichier = null;
+  /* TEC-69 (ChatGPT MM1-02, 31/12) : deux sauvegardes de la même seconde portaient le même nom, et trois pressions sur
+     « Sauvegarder maintenant » effaçaient toutes les autres, la sauvegarde de secours comprise. Le nom reçoit un numéro
+     s'il est déjà pris, et la plus récente de chaque sorte (automatique, avant une restauration, avant de retirer un
+     enfant) est gardée en plus des trois dernières. */
+  function bkSorte(nom) { return String(nom).replace(/^\d{4}-\d\d-\d\d-\d{4}(\d\d)?-?/, '').replace(/(-\d+)?\.json$/, ''); }
   function bkSave(nom, corps) {
-    var l = parse(L.getItem(K_BK), []); l.unshift({ name: nom, body: corps }); l = l.slice(0, GARDEES);
+    var l = parse(L.getItem(K_BK), []), pris = function (n) { return l.some(function (y) { return y.name === n; }); };
+    for (var i = 2; pris(nom); i++) nom = nom.replace(/(-\d+)?\.json$/, '-' + i + '.json');
+    l.unshift({ name: nom, body: corps });
+    var garder = function (l) { var vu = {}; return l.filter(function (y, j) { var s = bkSorte(y.name), ok = j < GARDEES || (s !== 'manuel' && !vu[s]); vu[s] = 1; return ok; }); };
+    l = garder(l);
     for (;;) { try { L.setItem(K_BK, JSON.stringify(l)); return Promise.resolve(nom); } catch (e) { if (l.length < 2) return Promise.reject(new Error(tt("Il n'y a plus de place sur cet appareil."))); l.pop(); } }
   }
   function bkRead(chemin) {

@@ -25,7 +25,7 @@ const BK_WHY={auto:tt('Automatique (nouvelle version)'),manuel:tt('Faite à la m
 const bkRepo=()=>window.appSync?appSync.repo:'Gluminou/devoirs-data';
 const bkSnap=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('devoirs.')===0)o[k]=localStorage.getItem(k)}return o};
 function bkTime(name){const m=String(name).match(/^(\d{4})-(\d\d)-(\d\d)-(\d\d)(\d\d)(\d\d)?/);return m?Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)):0}
-function bkWhy(name){const r=String(name).replace(/^\d{4}-\d\d-\d\d-\d{4}(\d\d)?-?/,'').replace(/\.json$/,'');return BK_WHY[r]||(/^claude/.test(r)?tt('Faite par Claude')+(r.length>7?' ('+r.slice(7).replace(/-/g,' ')+')':''):r||tt('Sauvegarde'))}
+function bkWhy(name){const r=String(name).replace(/^\d{4}-\d\d-\d\d-\d{4}(\d\d)?-?/,'').replace(/(-\d+)?\.json$/,''); /* TEC-69: -2 when two share a second */return BK_WHY[r]||(/^claude/.test(r)?tt('Faite par Claude')+(r.length>7?' ('+r.slice(7).replace(/-/g,' ')+')':''):r||tt('Sauvegarde'))}
 async function bkCall(path,opt={}){const r=await fetch(`https://api.github.com/repos/${bkRepo()}/contents/${path}`,{cache:'no-store',...opt,
  headers:{Authorization:'Bearer '+syncKey(),Accept:'application/vnd.github+json','Content-Type':'application/json'}});
  if(r.status===404&&!opt.method)return null;

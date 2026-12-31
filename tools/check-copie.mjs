@@ -6,6 +6,7 @@
 import { chromium } from 'playwright';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
 
 const root = resolve(new URL('..', import.meta.url).pathname);
 const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), errs = [];
@@ -49,6 +50,22 @@ for (const [name, data, take] of CASES) {
   // the good copy is the last one: the page reloads after it
 }
 await b.close();
+// TEC-69 (ChatGPT MM1-02) : dans la version familles, deux sauvegardes de la même seconde avaient le même nom, et trois
+// pressions sur « Sauvegarder maintenant » effaçaient toutes les autres, celle de secours comprise.
+{
+  const src = readFileSync(resolve(root, 'familles.js'), 'utf8'), from = src.indexOf('  function bkSorte'), to = src.indexOf('  function bkRead');
+  if (from < 0 || to < 0) bad.push('familles.js : bkSorte ou bkSave introuvable');
+  else {
+    const store = new Map(), L = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) }, parse = (t, d) => { try { return JSON.parse(t) ?? d; } catch (e) { return d; } };
+    const { bkSave } = new Function('L', 'parse', 'tt', 'K_BK', 'GARDEES', src.slice(from, to) + '; return { bkSave };')(L, parse, x => x, 'bk', 3);
+    await bkSave('2026-12-31-070000-auto.json', 'A'); await bkSave('2026-12-31-070100-avant-restauration.json', 'R');
+    for (let i = 0; i < 4; i++) await bkSave('2026-12-31-070200-manuel.json', 'M' + i);
+    const l = JSON.parse(store.get('bk')), names = l.map(x => x.name);
+    if (new Set(names).size !== names.length) bad.push('sauvegardes de l\'appareil : deux du même nom ' + names.join(', '));
+    if (!l.some(x => x.body === 'A') || !l.some(x => x.body === 'R')) bad.push('sauvegardes de l\'appareil : la sauvegarde automatique ou celle d\'avant restauration a été effacée par des sauvegardes à la main (' + names.join(', ') + ')');
+    if (!['M3', 'M2', 'M1'].every((m, j) => l[j] && l[j].body === m)) bad.push('sauvegardes de l\'appareil : les trois dernières ne sont pas gardées en tête');
+  }
+}
 if (errs.length) bad.push(...errs.map(e => 'erreur JavaScript : ' + e));
 if (bad.length) { console.error('Copies de sauvegarde :'); bad.forEach(x => console.error('  - ' + x)); process.exit(1); }
-console.log(`Copies de sauvegarde : ${CASES.length - 1} copies vides ou abîmées refusées sans toucher la progression, la bonne reprise.`);
+console.log(`Copies de sauvegarde : ${CASES.length - 1} copies vides ou abîmées refusées sans toucher la progression, la bonne reprise ; sur l'appareil, chaque sauvegarde a son nom et celle de secours reste.`);
