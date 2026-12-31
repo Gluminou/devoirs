@@ -1761,6 +1761,7 @@ window.PINYIN={
 "微笑的铅笔":"wēi xiào de qiān bǐ",
 "德国":"dé guó",
 "德鲁伊怪":"dé lǔ yī guài",
+"心都回来了":"xīn dōu huí lái le",
 "忘忘怪":"wàng wàng guài",
 "快一点":"kuài yì diǎn",
 "快去叫爸爸或妈妈来吧":"kuài qù jiào bà bà huò mā mā lái ba",
