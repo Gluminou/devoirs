@@ -1386,6 +1386,9 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 #chrono{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px);z-index:40;pointer-events:none;
  display:flex;align-items:center;gap:5px;font:800 15px/1 var(--body);color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:99px;padding:4px 10px 4px 7px;box-shadow:0 2px 8px rgba(0,0,0,.12);opacity:.92}
 #chrono .ico{width:20px;height:20px}
+/* ART-44 (31/12): on a computer the time pill sat in the very corner, above the line of the title; there is room beside the
+   page, so it stands on that line, level with the way back */
+@media (min-width:900px){body:not(.battle) #chrono{top:calc(env(safe-area-inset-top,0px) + 28px)}}
 /* ART-41: a phone's victory page has no title line: lower than the part that the iPhone blurs under its status bar */
 @media(max-width:600px){#chrono:not(.inl){top:calc(env(safe-area-inset-top,0px) + 30px)}#chrono.solo{min-height:32px;pointer-events:none}}
 
@@ -2187,6 +2190,15 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
  body.battle .lwrap .lq{margin:2px auto 6px}
  body.battle .lwrap :is(.lpics,.lwords){gap:8px}
  body.battle .lwrap .lpics.tx .lpic{min-height:76px;padding:4px 0}
+}
+/* ART-44 (31/12, campagne de test du CP): « Lis un petit texte » in a small computer window (1024 x 640) left the second row
+   of answers under the screen. Sideways and short, outside a fight too: the text a little tighter, the answers lower. */
+@media (orientation:landscape) and (min-width:700px) and (max-height:760px){
+ body:not(.battle) .lwrap .ltext{padding:6px 18px 8px;margin:0 auto 6px;font-size:24px;line-height:1.5}
+ body:not(.battle) .lwrap .lq{margin:2px auto 6px}
+ body:not(.battle) .lwrap :is(.lpics,.lwords).tx{gap:8px}
+ body:not(.battle) .lwrap .lpics.tx .lpic{min-height:66px;padding:3px 0;font-size:48px}
+ body:not(.battle) .lwrap .lwords.tx .gc{min-height:56px}
 }
 /* a small phone (iPhone SE): no title line, the way back sits in the corner of the fight, as on an iPad on its side */
 @media (max-width:600px) and (max-height:760px){
