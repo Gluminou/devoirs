@@ -1,0 +1,11 @@
+name: Mesure du nom des monstres (jetable)
+on: { push: { branches: [diag-police] } }
+permissions: { contents: read }
+jobs:
+  mesure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save 'playwright@^1' && npx playwright install --with-deps chromium
+      - run: node tools/diag.mjs

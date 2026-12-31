@@ -1,0 +1,11 @@
+import { chromium } from 'playwright';import { pathToFileURL } from 'node:url';import { resolve } from 'node:path';
+const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});console.log(b.version());
+for(const d of [1,3]){const p=await b.newPage({viewport:{width:360,height:640},deviceScaleFactor:d,reducedMotion:'reduce'});p.on('console',m=>/font/i.test(m.text())&&console.log(m.text()));
+await p.addInitScript(()=>{for(const [k,v] of Object.entries({'devoirs-content':'{"sections":["maths","lecture"],"maths":{"exercises":[]}}','devoirs.name':'"L"','devoirs.grade':'"CP"','devoirs.lang':'"fr"','devoirs.langs':'["fr-FR"]','devoirs.ftue':'{"done":"2026-12-20","was":"x"}','devoirs.petbonus':'{"i":1,"g":1}','devoirs.reset':'"2026-12-18-zero"'}))localStorage.setItem(k,v)});
+await p.goto(pathToFileURL(resolve('index.html')).href);await p.waitForTimeout(1500);
+console.log('dpr',d,JSON.stringify(await p.evaluate(async()=>{const l=[];for(const w of ['500','600','700'])try{l.push((await document.fonts.load(w+' 15px Fredoka')).length)}catch(e){l.push(String(e))}
+document.querySelectorAll('.as-lock,#ftue,#reveal').forEach(x=>x.remove());document.documentElement.classList.remove('as-locked');
+const o={l,check:document.fonts.check('600 13px Fredoka'),st:[...document.fonts].map(f=>f.family+f.weight+f.status).filter(x=>/Fredoka/.test(x)),iw:innerWidth,cw:document.documentElement.clientWidth};
+for(const [c,L,g] of [['maths',13,''],['lecture',20,'fr-FR']]){arenaStart(c,L,g);await new Promise(r=>setTimeout(r,300));const n=document.querySelector('#arena .fname'),r=document.createRange();r.selectNodeContents(n);const s=getComputedStyle(n);const m=f=>{const e=document.createElement('span');e.style.cssText='position:fixed;white-space:nowrap;font:600 '+s.fontSize+' '+f;e.textContent=n.textContent;document.body.append(e);const w=e.getBoundingClientRect().width;e.remove();return w};
+o[c]=[n.textContent,n.className,s.fontSize,s.letterSpacing,n.scrollWidth,n.clientWidth,r.getBoundingClientRect().width,n.parentElement.clientWidth,document.documentElement.clientWidth,'Fredoka '+m('Fredoka'),'sans '+m('sans-serif'),'sys '+m('system-ui')]}return o})));await p.close()}
+await b.close();
