@@ -1737,7 +1737,7 @@ html.cataon{overflow:hidden} /* a mini-game over the whole screen */
 .bblives{display:flex;gap:3px}.bblives img{width:30px;height:30px}.bblives .off{filter:grayscale(1);opacity:.4}
 /* JEU-161 « Le Glouton » (Science): its bar, its hearts, its clock */
 .glbar,.glclock{position:relative;height:34px;border-radius:20px;border:3px solid #2B1E3F;background:#fff;overflow:hidden}.glbar i,.glclock i{display:block;height:100%;width:0;background:#A78BFA;border-radius:0 20px 20px 0;transition:width .25s}
-.glbar b{position:absolute;inset:0;display:grid;place-items:center;font-size:21px;font-weight:700}.gl .bblives img{width:clamp(22px,4vw,32px);height:auto}
+.glbar b{position:absolute;inset:0;display:grid;place-items:center;font-size:21px;font-weight:700}.glbar img{position:absolute;top:50%;height:86%;transform:translate(-50%,-50%);transition:transform .3s,opacity .3s}.glbar img.got{opacity:0;transform:translate(-50%,-50%) scale(2)}.gl .bblives img{width:clamp(22px,4vw,32px);height:auto}
 .glclock{grid-column:2;grid-row:2;height:14px}.glclock i{width:100%;background:#22C55E;transition:none}.glclock[hidden]{display:none}
 /* JEU-166 « Tchac ! » and JEU-167 « La Tour des monstres »: their bar and their hearts, their pictures */
 .fru .glbar i{background:#4ADE80}.tou .glbar i{background:#FDE047}.fru .bblives img,.tou .bblives img{width:clamp(24px,4vw,34px);height:auto}
