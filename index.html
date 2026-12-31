@@ -6211,11 +6211,7 @@ function rowTop(c){const top=l=>stopTop(c,l||undefined)+1;return c==='dictee'?lg
 function rowClass(c,n){let R=CLASS_RANGES[c]||[];if(!Array.isArray(R))R=R[catLangs(c)[0]]||[];const g=['CP','CE1','CE2'],r=R.find(x=>g.includes(x[0])&&g.indexOf(x[0])>g.indexOf(gradeNow())&&n-1<=x[2]);
  return r?r[0]:g[Math.min(2,g.indexOf(gradeNow())+1)]}
 const rowSoon=(c,n)=>n>0&&n>rowTop(c)&&!rowsWon(c).includes(n);
-/* JEU-180 (31/12, campagne de test du CP, A18): while the next class is not open in the app (CLASSES, 01-socle.js), its
-   presents and monsters are not shown at all: a CP child saw 8 themes « Niveau CE1 » or « CE2 », 28 monsters she could not
-   meet, and « 8 sur 10 » under 19 boxes. What she has won always shows. Once CE1 opens, JEU-140 comes back as it was. */
 const rowShut=(c,n)=>rowSoon(c,n)&&!CLASSES.includes(rowClass(c,n));
-// the monsters a subject shows in the bestiary (one language): those of the open classes, and every one she has beaten
 function monShown(c,l){const top=stopTop(c,l)+1;return CLASSES.includes(rowClass(c,top+1))?monTotal(c):Math.min(monTotal(c),top)}
 function gearWhen(c,n){return rowSoon(c,n)?tt('Niveau {classe}',{classe:CLASS_NAME(rowClass(c,n))}):c==='dictee'?tt('bonus {n}',{n}):tt('monstre {n}',{n})}
 function gearGo(c){return c==='dictee'?'#orthographe/test':'#'+c+'/test'}
