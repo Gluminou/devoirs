@@ -1249,7 +1249,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .memc{position:relative;aspect-ratio:3/4;border:0;padding:0;background:none;perspective:600px;cursor:pointer}
 .memc>span{position:absolute;inset:0;display:grid;place-items:center;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .35s ease;box-shadow:0 3px 8px rgba(0,0,0,.15)}
 .memc .mback{background:repeating-linear-gradient(45deg,var(--t-lecture),var(--t-lecture) 10px,color-mix(in srgb,var(--t-lecture) 80%,#fff) 10px 20px);border:3px solid #fff}.memc .mbi{display:grid;place-items:center;width:62%;aspect-ratio:1;border-radius:50%;background:#FFFDF6;box-shadow:0 2px 4px rgba(0,0,0,.2)}.memc .mbi img{width:78%;height:78%;object-fit:contain}
-.memc .mface{background:#FFFDF6;border:3px solid #fff;transform:rotateY(180deg);font-size:clamp(40px,10vw,60px)}.memc .mface.mw{font-family:var(--display);font-weight:700;font-size:clamp(16px,4.2vw,28px);hyphens:auto;padding:4px;text-align:center;word-break:break-word}
+.memc .mface{background:#FFFDF6;color:#2B1E3F;border:3px solid #fff;transform:rotateY(180deg);font-size:clamp(40px,10vw,60px)}.memc .mface.mw{font-family:var(--display);font-weight:700;font-size:clamp(16px,4.2vw,28px);hyphens:auto;padding:4px;text-align:center;word-break:break-word}
 .memc.up .mback{transform:rotateY(180deg)}.memc.up .mface{transform:none}
 .memc .mface .lwi{width:82%;height:82%;object-fit:contain}
 .memc.got .mface{background:color-mix(in srgb,#34D399 25%,var(--paper));animation:pop .4s ease-out}
@@ -1394,6 +1394,8 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 #chrono{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px);z-index:40;pointer-events:none;
  display:flex;align-items:center;gap:5px;font:800 15px/1 var(--body);color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:99px;padding:4px 10px 4px 7px;box-shadow:0 2px 8px rgba(0,0,0,.12);opacity:.92}
 #chrono .ico{width:20px;height:20px}
+/* ART-41: a phone's victory page has no title line: lower than the part that the iPhone blurs under its status bar */
+@media(max-width:600px){#chrono:not(.inl){top:calc(env(safe-area-inset-top,0px) + 30px)}#chrono.solo{min-height:32px;pointer-events:none}}
 
 .pswitch{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:99px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .2s}
 .pswitch::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
@@ -1471,14 +1473,14 @@ body.tfon{overflow:hidden}body.tfon>:not(#decor):not(#tframe):not(#tempsfini):no
 .affiche::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(30,16,70,.18),transparent 30%,transparent 60%,rgba(30,16,70,.45))}
 .aftop{display:flex;align-items:flex-end;align-self:center;max-width:min(100%,740px);padding:16px 16px 0;z-index:2}
 .mguide{width:clamp(74px,13vw,116px);height:auto;flex:none;animation:pop .5s ease-out}
-.afbub{position:relative;display:flex;align-items:center;gap:12px;margin:0 0 22px 14px;padding:10px 10px 10px 18px;background:#fff;border:3px solid #2B1E3F;border-radius:22px}
+.afbub{position:relative;display:flex;align-items:center;gap:12px;margin:0 0 22px 14px;padding:10px 10px 10px 18px;background:#fff;color:#2B1E3F;border:3px solid #2B1E3F;border-radius:22px}
 .afbub::before{content:"";position:absolute;left:-12px;bottom:18px;width:18px;height:18px;background:#fff;border:solid #2B1E3F;border-width:0 0 3px 3px;border-radius:0 0 0 5px;transform:rotate(45deg)}
 .minirule{margin:0;font:600 clamp(20px,3.3vw,28px)/1.25 var(--display);text-wrap:balance}
 .minirule.mwhy{font:700 clamp(15px,2.4vw,19px)/1.3 var(--body)} /* JEU-96 */
 .afear{flex:none;display:grid;place-items:center;width:56px;height:56px;padding:0;border:0;border-radius:50%;background:#E6EDFF;font-size:22px;cursor:pointer}
 .afhero{flex:1;min-height:0;position:relative;display:grid;place-items:center;container-type:size;margin:4px 12px 10px}
 .afchips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;margin:0 12px 12px;z-index:2}
-.afchips>span{display:flex;align-items:center;gap:7px;padding:4px 16px 4px 8px;background:#fff;border:2.5px solid #2B1E3F;border-radius:99px;font:600 clamp(17px,2.5vw,21px)/1.3 var(--display);white-space:nowrap}
+.afchips>span{display:flex;align-items:center;gap:7px;padding:4px 16px 4px 8px;background:#fff;color:#2B1E3F;border:2.5px solid #2B1E3F;border-radius:99px;font:600 clamp(17px,2.5vw,21px)/1.3 var(--display);white-space:nowrap}
 .afchips img{width:30px;height:30px;object-fit:contain}
 .afgo{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px 26px;padding:0 12px 18px;z-index:2}
 /* the levels: gold = open, white and big = the one she plays, padlock = closed; each one catches a finger on 56 px */
@@ -1637,7 +1639,7 @@ body.tfon{overflow:hidden}body.tfon>:not(#decor):not(#tframe):not(#tempsfini):no
 .dtrio{display:flex;justify-content:center;align-items:center;gap:12px;margin:12px auto 18px;padding:8px 18px;background:#FFF6E3;border:3px solid #2B1E3F;border-radius:99px;width:max-content;max-width:100%;color:#2B1E3F;font:700 19px/1.1 var(--display)}
 .dtrio svg{width:46px;height:46px;flex:none}.dtrio .new{animation:dpop .6s cubic-bezier(.3,1.8,.5,1) .5s both}@keyframes dpop{from{transform:scale(0) rotate(-60deg)}}
 .party .btn .bi{display:inline-grid;place-items:center;width:44px;height:44px;margin:-8px 2px -8px -6px;font-size:36px;line-height:1}.party .btn .bi>*{width:44px;height:44px}
-.reveal.k-mission{cursor:pointer}.reveal.k-mission .stage.mstage{display:flex;align-items:center;justify-content:center;width:min(720px,94vw);height:auto;max-width:none;animation:mcardin .5s cubic-bezier(.2,1.5,.4,1) both}
+.reveal.k-mission{cursor:pointer}.reveal.k-mission .stage.mstage{overflow:visible;display:flex;align-items:center;justify-content:center;width:min(720px,94vw);height:auto;max-width:none;animation:mcardin .5s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes mcardin{from{transform:translateY(40px) scale(.7);opacity:0}}
 .reveal.k-mission .rtext{opacity:1;animation:none;min-height:5.2em;padding:0 14px;text-align:center}
 .reveal.k-mission .rbtns{opacity:1;animation:none;visibility:hidden}.reveal.k-mission.mdone .rbtns{visibility:visible}
@@ -1851,7 +1853,7 @@ html.cataon{overflow:hidden} /* a mini-game over the whole screen */
 .ps.here i{background:var(--ok);border:2px solid var(--ok);animation:pulse 1s ease-in-out 3}.pw.here{border-color:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 35%,transparent)}
 /* CON-114/118/119/120/122: the pictures of a maths correction */
 .fixp{margin:8px auto 4px}.fstrip{position:relative;display:flex;justify-content:center;gap:0;padding-top:34px;max-width:100%;overflow-x:auto}
-.fcell{min-width:44px;padding:8px 4px;border:2px solid #2B1E3F;margin-left:-2px;background:var(--card,#fff);font-weight:700;font-size:20px;text-align:center}
+.fcell{min-width:44px;padding:8px 4px;border:2px solid #2B1E3F;margin-left:-2px;background:#fff;color:#2B1E3F;font-weight:700;font-size:20px;text-align:center}
 .fcell:first-child{border-radius:10px 0 0 10px}.fcell:last-of-type{border-radius:0 10px 10px 0}
 .fcell.here{background:#E8E3F6}.fcell.bound{background:#FFE58F}.fcell.end{background:color-mix(in srgb,var(--ok) 25%,#fff);color:#1F2A44}
 .fstrip[data-k="line"] .fcell{min-width:36px;font-size:16px}
@@ -2954,7 +2956,7 @@ function sfx(name,vol){try{actx=actx||new(window.AudioContext||window.webkitAudi
 const view=()=>$('view');
 // JEU-173: the pages of a victory hide the top bar (vicpage); « Combattre le suivant » draws the next Test page without route(),
 // so the bar comes back here, with every page that has a title. Without it the child had no way out of that page.
-function header(title,backTo){document.body.classList.remove('vicpage');if(backFight)backTo=backPage(backFight.cat);$('title').textContent=title;$('back').hidden=!backTo;$('parbtn').hidden=true;if(location.hash)handBtn();chronoPlace();$('back').onclick=()=>{stopListening();hush();go(backTo)};backFloat()}
+function header(title,backTo){document.body.classList.remove('vicpage');if(backFight)backTo=backPage(backFight.cat);$('title').textContent=String(title).replace(/ (?=[:!?;])/g,'\u00a0');$('back').hidden=!backTo;$('parbtn').hidden=true;if(location.hash)handBtn();chronoPlace();$('back').onclick=()=>{stopListening();hush();go(backTo)};backFloat()}
 // 4.63 (Glums: « lock le bouton de retour »): once the page scrolls past the header, a copy of the back button stays
 // at the top left of the screen, under the theme's band, in front of the page and its sticky panels; a tap on it is a
 // tap on the real one. It follows the real one's place, so it seems to stop there.
@@ -5242,12 +5244,16 @@ function mascot(m){document.querySelectorAll('.mascot').forEach(el=>{clearTimeou
 // the left, and comes back as soon as nothing is under her (scrolled to the end of the page, next screen). Her place is
 // measured without the slide (offsetLeft/Top ignore transforms), checked on scroll, resize and each change of the screen.
 const CORNER_HIT='button,input,select,textarea,a[href],[role="button"],[data-k],[data-v],[data-a],[tabindex]';
+// ART-39 (Glums 31/12: « texte mangé en bas de page »): the same for a sentence under her, measured on its words, not on its box
+const CORNER_TXT='p,td,th,.say,.wh,.ld,.score,.good,.why,.yours';
 function cornerCheck(){const el=$('mascot');if(!el)return;
  if(document.body.classList.contains('nocorner')||document.body.classList.contains('battle')||!el.offsetWidth){el.classList.remove('peek');return}
  const w=el.offsetWidth,h=el.offsetHeight,x0=el.offsetLeft+w*.14,x1=el.offsetLeft+w*.86,y0=el.offsetTop+h*.1,y1=el.offsetTop+h;
  let hit=false;const v=view();
  if(v)for(const b of v.querySelectorAll(CORNER_HIT)){const r=b.getBoundingClientRect();if(!r.width||!r.height)continue;
   if(r.right>x0&&r.left<x1&&r.bottom>y0&&r.top<y1){hit=true;break}}
+ if(v&&!hit)for(const b of v.querySelectorAll(CORNER_TXT)){const g=document.createRange();g.selectNodeContents(b);
+  if([...g.getClientRects()].some(r=>r.width&&r.height&&r.right>x0&&r.left<x1&&r.bottom>y0&&r.top<y1)){hit=true;break}}
  el.classList.toggle('peek',hit)}
 let cornerRaf=0;const cornerSoon=()=>{if(cornerRaf)return;cornerRaf=requestAnimationFrame(()=>{cornerRaf=0;cornerCheck()})};
 addEventListener('scroll',cornerSoon,{passive:true});addEventListener('resize',cornerSoon);
@@ -5823,6 +5829,9 @@ function winKeep(cat,lang){const ks=[lvlKey(cat,lang),placeKey(cat,lang),'devoir
    try{LS.setItem(k,now[i])}catch(e){}if(!told){told=true;track('erreur_js',{m:'victoire effacee puis reecrite : '+k,f:'10-combats.js'})}});
   [300,1500,4000,9000].forEach(ms=>setTimeout(()=>{if(winCheck===check)check()},ms))}}
 // Called when a Test ends: next level if the monster fell, a line in the results either way.
+// ART-40 (Glums 31/12: « bas de page avec deux mots qui n'ont rien à faire là », the head « Thème / Juste » of a table under
+// « Terminer »): no table of the questions after a fight any more, won or lost, as in Lecture since the start; the parents
+// have the mistakes in « Suivi ». `extra` (that table) is left out here; an exercise still shows its own (endCard).
 function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return trialEnd(ok,n,extra);const b=battle;battle=null;arenaStop();if(b&&b.lang)lang=b.lang;if(misDue())backTo='#'; /* JEU-129: this Test finished the last challenge, her stamp waits on home */const win=b&&b.dead,cat=b?b.cat:'maths',L=b?b.L:0,kept=win?winKeep(cat,lang):null,bk=!!b&&isBack(cat,lang),re=!!b&&isAgain(cat,lang),pauses=b&&b.run?b.run.p||0:0;
  // PAR-14: her very first fight of the first launch (a Lecture Test: no trial there). Lost, she stays in the first launch
  // and Gribouille cheers her on; won, he sends her to wear her present, as after a trial fight.
@@ -5840,9 +5849,8 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
  // PAR-82: a victory has its own pages (45-victoire.js): her present, then she puts it on, then what comes next
  if(win)return victoryStart({ok,n,cat,lang,next:bk?then&&then.L:fin?null:L+1,rw,rCat:rwCat,rV:rwV,then:bon&&!only?{cat:'dictee',v:bon}:null,first,guided:first,again,done:()=>go(backTo),
   after:dips.length||opened?()=>diplomaReveal(dips,()=>{if(view().querySelector('.vicend'))orthReveal()}):null, // CON-157: then the subject it opens (left before it: on home, pendingReveals)
- below:first?'':extra||'',
   more:`${only?`<p class="next">🏅 ${tt('Cadeau bonus !')}</p>`:''}${allWon?allWonHTML(cat):''}${cat==='orthographe'?lgBonusLine():''}${fin?`<p class="next">🎓 ${tt('Tu as battu le dernier monstre de ta classe ici !')}</p>`:''}`,
-  wire:()=>{if(allWon)allWonWire(cat);view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,x.dataset.l||lang||'fr-FR',.7))}});
+  wire:()=>{if(allWon)allWonWire(cat)}});
 // Backlog JEU-41/42 (Glums 22/12: « pas fun du tout et pas dans la DA », « une fois l'animation terminée il revient »):
 // a little stage like the fight's, her character waving, the monster big, teasing, then dashing off in a cloud of dust
 // and footprints, and it STAYS gone; its life bar drains to what is left (what she took, in the fight's own colours);
@@ -5855,7 +5863,7 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
    ${dmg?`<div class="lohp"><div class="hp"><i style="--to:${Math.round(100*b.hp/b.max)}%"></i><span>${hpBoxes(b.hits,hpDone(b))}</span></div></div>`:''}
    <div class="loguide">${guideHTML(cd?napSay(cd.ex.length):easy?G_SAY.lostEasy:G_SAY.lost,'cheer')}</div>${cd?cdList(cat,cd):''}
   ${easy?`<p class="next">${tt('Prochain monstre : niveau {L}, {name}',{L:level(cat,lang)+1,name:esc(monsterName(level(cat,lang),cat,lang))})}</p>`:''}
-  <div class="row">${cd?'':`<button class="btn main big" id="again">${easy?tt('Combattre le suivant'):tt('Réessayer')}</button>`}<button class="btn big" id="done">${tt('Terminer')}</button></div></div>${extra||''}`;
+  <div class="row">${cd?'':`<button class="btn main big" id="again">${easy?tt('Combattre le suivant'):tt('Réessayer')}</button>`}<button class="btn big" id="done">${tt('Terminer')}</button></div></div>`;
  fitBoxes(view());if($('again'))$('again').onclick=again;
  /* JEU-106 (Glums 26/12): a lost fight shows the scene, the boxes she lit and the exercise that wakes the monster, no more
     lines of text and numbers, and Gribouille says the nap sentence (already recorded in his voice) */
@@ -6272,7 +6280,7 @@ function queueHTML(row){const L=[];for(let s=0;s<row.length;s+=10)L.push(row.sli
  return `<div class="ordq" aria-hidden="true">${L.map((r,j)=>`<div class="ordl">${j?'<span class="ordf"></span>':'<span class="ordf">🏁</span>'}${r.map(e=>`<span>${e}</span>`).join('')}</div>`).join('')}</div>`}
 // a little grid, columns A-D and rows 1-4 (1 at the bottom); things = [[col,row,emoji]]; path = arrows drawn from a cell
 function gridSVG(things,path){const S=52,X=40,Y=10,cx=c=>X+c*S+S/2,cy=r=>Y+(3-r)*S+S/2;
- let s=`<svg class="shape grid4" viewBox="0 0 260 260" role="img" aria-label="${tt('un quadrillage')}"><g fill="#fff" stroke="currentColor" stroke-width="2">`;
+ let s=`<svg class="shape grid4" viewBox="0 0 260 260" role="img" aria-label="${tt('un quadrillage')}"><g fill="#fff" stroke="${PLUM}" stroke-width="2">`;
  for(let c=0;c<4;c++)for(let r=0;r<4;r++)s+=`<rect x="${X+c*S}" y="${Y+r*S}" width="${S}" height="${S}"/>`;
  s+='</g><g font-family="Fredoka,sans-serif" font-size="20" font-weight="700" fill="currentColor" text-anchor="middle">';
  for(let c=0;c<4;c++)s+=`<text x="${cx(c)}" y="${Y+4*S+24}">${'ABCD'[c]}</text>`;
@@ -6301,11 +6309,15 @@ const solWhy=k=>({cube:tt('Le cube a 6 faces carrées, toutes pareilles.'),pave:
  cylindre:tt('Le cylindre a un disque à chaque bout et un côté arrondi qui roule, comme une boîte de conserve.'),cone:tt('Le cône a un disque en bas et une pointe en haut, comme un cornet de glace.'),
  pyramide:tt('La pyramide a une base et des faces en triangle qui se rejoignent en une pointe.')})[k];
 const SOL_OBJ={cube:['🎲','🧊'],pave:['📦','🧱'],boule:['⚽','🏀'],cylindre:['🥫','🥁'],cone:['🍦']};
+// ART-38 (Glums 31/12: « La règle est pas visible », « les chiffres de l'horloge sont à peine visibles »): what is drawn ON a
+// light shape (ruler, clock face, grid, cake, band) keeps the plum outline of the art direction; currentColor follows the
+// page's ink, nearly white on a dark device or theme. Only what sits on the page itself may use currentColor.
+const PLUM='#2B1E3F';
 // a ruler in cm with a line to measure (from 0), or three lines to compare
 function rulerSVG(n,col){const U=21,X=22;let s=`<svg class="shape wide" viewBox="0 0 300 120" role="img" aria-label="${tt('une règle')}"><line x1="${X}" y1="26" x2="${X+n*U}" y2="26" stroke="${col}" stroke-width="8" stroke-linecap="butt"/>`+
- `<rect x="${X-12}" y="48" width="${12*U+24}" height="56" rx="6" fill="#FDE68A" stroke="currentColor" stroke-width="2.5"/>`;
- for(let k=0;k<=12;k++){s+=`<line x1="${X+k*U}" y1="48" x2="${X+k*U}" y2="66" stroke="currentColor" stroke-width="2"/><text x="${X+k*U}" y="86" font-size="14" font-family="Fredoka,sans-serif" text-anchor="middle" fill="currentColor">${k}</text>`;
-  if(k<12)s+=`<line x1="${X+k*U+U/2}" y1="48" x2="${X+k*U+U/2}" y2="58" stroke="currentColor" stroke-width="1.2"/>`}
+ `<rect x="${X-12}" y="48" width="${12*U+24}" height="56" rx="6" fill="#FDE68A" stroke="${PLUM}" stroke-width="2.5"/>`;
+ for(let k=0;k<=12;k++){s+=`<line x1="${X+k*U}" y1="48" x2="${X+k*U}" y2="66" stroke="${PLUM}" stroke-width="2"/><text x="${X+k*U}" y="86" font-size="14" font-family="Fredoka,sans-serif" text-anchor="middle" fill="${PLUM}">${k}</text>`;
+  if(k<12)s+=`<line x1="${X+k*U+U/2}" y1="48" x2="${X+k*U+U/2}" y2="58" stroke="${PLUM}" stroke-width="1.2"/>`}
  return s+`<line x1="${X}" y1="14" x2="${X}" y2="48" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3"/></svg>`}
 const LCOL=()=>[['#E5484D',tt('le rouge')],['#2B5CC8',tt('le bleu')],['#16A34A',tt('le vert')],['#F2B705',tt('le jaune')]];
 function barsSVG(ls){return `<svg class="shape wide" viewBox="0 0 300 170" role="img" aria-label="${tt('quatre traits')}"><line x1="20" y1="8" x2="20" y2="162" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>${ls.map(([n,c],j)=>`<line x1="20" y1="${26+j*40}" x2="${20+n*21}" y2="${26+j*40}" stroke="${c}" stroke-width="12" stroke-linecap="round"/>`).join('')}</svg>`}
@@ -6356,8 +6368,9 @@ Object.assign(GEN,{
   if(m>=2&&(lo>=1||Math.random()<.5)){if(Math.random()<.5){const cells=shuffle(Array.from({length:16},(_,j)=>[j%4,Math.floor(j/4)])).slice(0,3),[c,r]=cells[0],an=A[0],txt=tt('Dans quelle case est {a} ?',{a:an[1]}),ans=cellName(c,r);
     return{html:pbq(txt)+gridSVG(cells.map(([x,y],j)=>[x,y,A[j][0]])),say:txt,choices:fourCells(ans,[cellName(r<4?Math.min(3,r):0,c),cellName(cells[1][0],cells[1][1]),cellName((c+1)%4,r),cellName(c,(r+1)%4),cellName(c,(r+3)%4)]),a:ans,k:'g'+cells.flat().join('')+an[0],l:tt('Le quadrillage'),calc:['',ans,''],
      why:tt('Descends sous {a} pour lire la lettre de la colonne, {l}, puis va à gauche pour lire le nombre de la ligne, {n} : {c}.',{a:an[1],l:'ABCD'[c],n:r+1,c:ans})}}
-   const D={'→':[1,0],'←':[-1,0],'↑':[0,1],'↓':[0,-1]};let c,r,path,ec,er;
-   do{c=rnd(0,3);r=rnd(0,3);path=Array.from({length:rnd(2,4)},()=>pick(Object.keys(D)));ec=c;er=r;path.forEach(k=>{ec+=D[k][0];er+=D[k][1]})}while(ec<0||ec>3||er<0||er>3||(ec===c&&er===r));
+   const D={'→':[1,0],'←':[-1,0],'↑':[0,1],'↓':[0,-1]};let c,r,path,ec,er,out;
+   // CON-168 (Glums 31/12): the robot never leaves the grid on the way (up, up, up from row 2, then down), not only at the end
+   do{c=rnd(0,3);r=rnd(0,3);path=Array.from({length:rnd(2,4)},()=>pick(Object.keys(D)));ec=c;er=r;out=false;path.forEach(k=>{ec+=D[k][0];er+=D[k][1];if(ec<0||ec>3||er<0||er>3)out=true})}while(out||(ec===c&&er===r));
    const txt=tt('Le robot suit les flèches. Dans quelle case arrive-t-il ?'),ans=cellName(ec,er);
    return{html:pbq(txt)+`<div class="arrows" aria-label="${path.join(' ')}">${path.map(k=>`<span>${k}</span>`).join('')}</div>`+gridSVG([[c,r,'🤖']]),say:txt,choices:fourCells(ans,[cellName(c,r),cellName(Math.max(0,Math.min(3,ec+1)),er),cellName(ec,Math.max(0,Math.min(3,er-1))),cellName(er,ec),cellName(Math.max(0,ec-1),er)]),a:ans,k:'m'+c+r+path.join(''),l:tt('Le quadrillage'),calc:['',ans,''],
     why:tt('Le robot part de {s}. Fais avancer ton doigt d’une case pour chaque flèche, dans l’ordre : il arrive en {e}.',{s:cellName(c,r),e:ans})}}
@@ -6587,15 +6600,15 @@ Object.assign(GEN,{
 // A band cut in n equal parts, k coloured (fractions).
 // CON-31: the same part of a whole as a cake cut in n equal slices, k of them coloured
 function pieSVG(n,k){const P=j=>{const a=j*2*Math.PI/n-Math.PI/2;return [100+80*Math.cos(a),100+80*Math.sin(a)].map(x=>x.toFixed(1)).join(' ')};
- return `<svg class="shape" viewBox="0 0 200 200" role="img" aria-label="${tt('un rond en {n} parts',{n})}">${Array.from({length:n},(_,j)=>`<path d="M100 100 L${P(j)} A80 80 0 0 1 ${P(j+1)} Z" fill="${j<k?'#F2A900':'#fff'}" stroke="currentColor" stroke-width="3"/>`).join('')}</svg>`}
-function fracSVG(n,k){const w=300/n;return `<svg class="shape wide" viewBox="0 0 320 90" role="img" aria-label="${tt('une bande en {n} parts',{n})}">${Array.from({length:n},(_,j)=>`<rect x="${10+j*w}" y="15" width="${w}" height="60" fill="${j<k?'#F2A900':'#fff'}" stroke="currentColor" stroke-width="3"/>`).join('')}</svg>`}
+ return `<svg class="shape" viewBox="0 0 200 200" role="img" aria-label="${tt('un rond en {n} parts',{n})}">${Array.from({length:n},(_,j)=>`<path d="M100 100 L${P(j)} A80 80 0 0 1 ${P(j+1)} Z" fill="${j<k?'#F2A900':'#fff'}" stroke="${PLUM}" stroke-width="3"/>`).join('')}</svg>`}
+function fracSVG(n,k){const w=300/n;return `<svg class="shape wide" viewBox="0 0 320 90" role="img" aria-label="${tt('une bande en {n} parts',{n})}">${Array.from({length:n},(_,j)=>`<rect x="${10+j*w}" y="15" width="${w}" height="60" fill="${j<k?'#F2A900':'#fff'}" stroke="${PLUM}" stroke-width="3"/>`).join('')}</svg>`}
 // A rectangle with its sides written in cm (perimeter).
 function rectSVG(a,b){const k=Math.min(220/a,130/b),W=Math.max(50,a*k),H=Math.max(40,b*k);return `<svg class="shape wide" viewBox="0 0 300 200" role="img" aria-label="${tt('un rectangle de {a} cm sur {b} cm',{a,b})}"><rect x="${150-W/2}" y="${100-H/2}" width="${W}" height="${H}" fill="none" stroke="currentColor" stroke-width="4"/><text x="150" y="${100-H/2-8}" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor" font-family="sans-serif">${a} cm</text><text x="${150+W/2+8}" y="106" font-size="20" font-weight="700" fill="currentColor" font-family="sans-serif">${b} cm</text></svg>`}
 // A clock face: small hand for the hours, big hand for the minutes.
 function clockSVG(h,m){const ang=(v,r)=>[100+r*Math.sin(v*Math.PI/180),100-r*Math.cos(v*Math.PI/180)].map(x=>x.toFixed(1)),hh=ang((h%12)*30+m/2,48),mh=ang(m*6,72);
- return `<svg class="shape" viewBox="0 0 200 200" role="img" aria-label="${tt('une horloge')}"><circle cx="100" cy="100" r="92" fill="#fff" stroke="currentColor" stroke-width="6"/>${Array.from({length:12},(_,j)=>{const p=ang((j+1)*30,74);return `<text x="${p[0]}" y="${(+p[1]+7).toFixed(1)}" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor" font-family="sans-serif">${j+1}</text>`}).join('')}
-  ${Array.from({length:60},(_,j)=>{const a=ang(j*6,88),b=ang(j*6,j%5?84:80);return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="currentColor" stroke-width="${j%5?1.5:3}"/>`}).join('')}
-  <line x1="100" y1="100" x2="${hh[0]}" y2="${hh[1]}" stroke="#E5484D" stroke-width="8" stroke-linecap="round"/><line x1="100" y1="100" x2="${mh[0]}" y2="${mh[1]}" stroke="#2B5CC8" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="currentColor"/></svg>`}
+ return `<svg class="shape" viewBox="0 0 200 200" role="img" aria-label="${tt('une horloge')}"><circle cx="100" cy="100" r="92" fill="#fff" stroke="${PLUM}" stroke-width="6"/>${Array.from({length:12},(_,j)=>{const p=ang((j+1)*30,74);return `<text x="${p[0]}" y="${(+p[1]+7).toFixed(1)}" text-anchor="middle" font-size="20" font-weight="700" fill="${PLUM}" font-family="sans-serif">${j+1}</text>`}).join('')}
+  ${Array.from({length:60},(_,j)=>{const a=ang(j*6,88),b=ang(j*6,j%5?84:80);return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${PLUM}" stroke-width="${j%5?1.5:3}"/>`}).join('')}
+  <line x1="100" y1="100" x2="${hh[0]}" y2="${hh[1]}" stroke="#E5484D" stroke-width="8" stroke-linecap="round"/><line x1="100" y1="100" x2="${mh[0]}" y2="${mh[1]}" stroke="#2B5CC8" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="${PLUM}"/></svg>`}
 function numberLine(m,a){return `<div class="nline" aria-hidden="true">${Array.from({length:m+1},(_,j)=>`<span class="tk${j===a?' here':''}"><i></i>${j}</span>`).join('')}</div>`}
 function shapeSVG(kd){const r=rnd(-35,35),c='currentColor';let el;
  if(kd==='cercle'){const R=rnd(45,80);el=`<circle cx="100" cy="100" r="${R}"/>`}
@@ -7217,7 +7230,10 @@ function exercisePage(cat,items,goPrefix){header(tt('{cat} : exercice',{cat:CATS
  const btn=x=>`<button class="item ex${z(x)?' wake':''}" data-go="${route(x)}"><span class="ic">${x.icon}</span><span class="tx"><b>${esc(x.title)}</b><small>${x.nw?`<span class="exnew">${tt('Nouveau !')}</span> `:''}${z(x)?`<span class="wakepill">${zz()} ${tt('Réveille le monstre')}</span> `:''}${x.sub!=null?esc(x.sub):lvHtml(x.j,x.n,x.m,x.v)}</small></span></button>`;
  // JEU-119 (Glums 26/12): a box per exercise, its drawing, its name and its stars; the exercises that wake a monster keep
  // their own framed box above
- const box=x=>`<button class="item exbox" data-go="${route(x)}" aria-label="${esc(x.title)}${x.sub!=null?'':', '+esc(lvText(x))}"><span class="ic">${x.icon}</span><b>${esc(x.title)}</b>${x.sub!=null?`<small>${esc(x.sub)}</small>`:lvStars(x)}${x.nw?`<span class="exnew">${tt('Nouveau !')}</span>`:''}</button>`;
+ // JEU-175 (Glums 31/12: « Pourquoi les nombres en lettres affichent des étoiles au lieu des niveaux »): one way per page:
+ // stars when every exercise of the page fits in six, else the level in words for all of them
+ const words=items.some(x=>x.sub==null&&x.n>6);
+ const box=x=>`<button class="item exbox" data-go="${route(x)}" aria-label="${esc(x.title)}${x.sub!=null?'':', '+esc(lvText(x))}"><span class="ic">${x.icon}</span><b>${esc(x.title)}</b>${x.sub!=null?`<small>${esc(x.sub)}</small>`:lvStars(x,words)}${x.nw?`<span class="exnew">${tt('Nouveau !')}</span>`:''}</button>`;
  const napBox=n=>{const L=level(cat,n.l||undefined),mine=items.filter(x=>n.routes.has(route(x))),helped=x=>n.c.ex.some(e=>cdRoute(cat,e.id)===route(x)&&cdHelp(cat,e.id));if(!mine.length)return '';
   return `<section class="wakebox"><div class="wakehead"><div class="sleepmon"><div class="monster sleep" style="--s:${monScale(L)}">${monsterSVG(L,cat,n.l||undefined)}</div><span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span></div>
    <div><b>${tt('{name} fait la sieste',{name:esc(monsterName(L,cat,n.l||undefined))})}${n.l?' '+LANGS[n.l].flag:''}</b><small>${mine.every(helped)?tt('Pour le réveiller, refais cet exercice : cette fois, on t’aide !'):mine.length>1?tt('Pour le réveiller, réussis ces exercices avec 7 bonnes réponses sur 10.'):tt('Pour le réveiller, réussis cet exercice avec 7 bonnes réponses sur 10.')}</small></div></div>
@@ -7240,7 +7256,7 @@ const lvHtml=(j,n,m,v)=>(n>1?`<span class="lvn">${tt('Niveau {n}',{n:j+1})}</spa
 // more levels than that: the level in words
 const lvText=x=>x.n>1?tt('Niveau {n}',{n:x.j+1})+' '+tt('sur {n}',{n:x.n}):tt('Niveau unique');
 const exStars=(on,n)=>`<span class="stars" aria-hidden="true">${Array.from({length:n},(_,k)=>`<svg viewBox="0 0 48 48" class="${k<on?'on':''}"><path d="M24 5l5.7 12.4 13.5 1.6-10 9.2 2.7 13.4L24 34.9l-11.9 6.7 2.7-13.4-10-9.2 13.5-1.6z"/></svg>`).join('')}</span>`;
-const lvStars=x=>x.n<=6?exStars(x.m?x.n:Math.max(0,x.v==null?x.j:Math.min(x.j,x.v)),x.n):`<small>${lvText(x)}</small>`;
+const lvStars=(x,words)=>x.n<=6&&!words?exStars(x.m?x.n:Math.max(0,x.v==null?x.j:Math.min(x.j,x.v)),x.n):`<small>${lvText(x)}</small>`;
 
 /* ---------- dictation: one line per language, a monster per language ---------- */
 const dLangs=()=>profLangs().filter(l=>KEYS[l]);
@@ -9770,8 +9786,11 @@ function chronoLoad(){const t=store.get(CHRONO_T,null)||{};chronoDay=today();chr
 const chronoText=s=>{const m=Math.floor(s/60);return m<60?tt('{m} min',{m}):tt('{h} h {mm}',{h:Math.floor(m/60),mm:String(m%60).padStart(2,'0')})};
 // JEU-64 (Glums 2026-12-23): on the home page it sits in the title's line, right after « Parents », as a twin of that
 // button; on the other screens it stays alone in the corner. A declaration: header() and home() run before this file.
+// ART-41 (Glums 31/12: « le timer est mangé par le haut de l'écran »): on a phone the iPhone blurs what sits just under its
+// status bar, and the corner is over the title or the question. There it stands in the title's line too, and leaves with it.
 function chronoPlace(){const el=document.getElementById('chrono'),pb=$('parbtn');if(!el)return;
- const home=!!pb&&!pb.hidden;el.classList.toggle('inl',home);
+ const own=!!pb&&!pb.hidden,home=own||!!pb&&matchMedia('(max-width:600px)').matches&&!document.body.classList.contains('vicpage');
+ el.classList.toggle('inl',home);el.classList.toggle('solo',home&&!own);
  if(home){if(pb.nextElementSibling!==el)pb.after(el)}else if(el.parentNode!==document.body)document.body.appendChild(el)}
 function chronoDraw(){let el=document.getElementById('chrono');
  if(!chronoOn()){if(el)el.remove();return}
@@ -9780,6 +9799,7 @@ function chronoDraw(){let el=document.getElementById('chrono');
 ['pointerdown','keydown','touchstart','wheel'].forEach(e=>document.addEventListener(e,()=>{chronoSeen=Date.now()},{passive:true,capture:true}));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){chronoSeen=Date.now();chronoLoad();chronoDraw()}});
 chronoLoad();chronoDraw();
+matchMedia('(max-width:600px)').addEventListener('change',chronoPlace);
 setInterval(()=>{if(document.visibilityState!=='visible')return;if(today()!==chronoDay)chronoLoad();
  if(Date.now()-chronoSeen<CHRONO_IDLE){chronoSec++;if(chronoSec-chronoSaved>=10){chronoSaved=chronoSec;store.set(CHRONO_T,{d:chronoDay,s:chronoSec})}}
  chronoDraw()},1000);
@@ -10575,13 +10595,13 @@ function punctWire(q,answer){const box=view().querySelector('.punct');if(!box)re
    One single screen for every subject: battleEnd (10) and the trial fight, trialEnd (21), both come here.
    o = {ok, n, cat, lang, next: level of the next monster (null: none left in her class), rw + rCat: the present and its
    subject, first: her very first fight, guided: Gribouille speaks (first fight of a subject), again, done, after: what comes
-   last (diplomas), more: lines to keep under the stars, below: what stays under the page (recap), wire} */
+   last (diplomas), more: lines to keep under the stars, wire} */
 function star5(){return Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?9.6:20;return (24+q*Math.cos(a)).toFixed(1)+' '+(25+q*Math.sin(a)).toFixed(1)}).join(' ')}
 // one star per question, gold = right; on one line up to 15 questions, a phone included
 function starRow(ok,n){return `<div class="starrow" role="img" aria-label="${ofN(ok,n)}">${Array.from({length:n},(_,k)=>`<svg class="${k<ok?'on':''}" style="--i:${k}" viewBox="0 0 48 48" aria-hidden="true"><polygon points="${star5()}"/>${k<ok?'<path d="M17 20 L22 14"/>':''}</svg>`).join('')}</div>`}
 const wearable=r=>!!r&&(r.kind==='item'||r.kind==='shoes'||r.kind==='robe');
 // the present first, if there is one, then the rest; the page stays empty until then
-function victoryStart(o){view().innerHTML='';document.body.classList.add('nocorner','vicpage');
+function victoryStart(o){view().innerHTML='';document.body.classList.add('nocorner','vicpage');chronoPlace();
  if(!o.rw)return victoryEnd(o);
  const next=()=>wearable(o.rw)?victoryWear(o):victoryEnd(o),r2=o.then&&rewardOf(o.then.cat,o.then.v);
  setTimeout(()=>{window._afterReveal=r2?()=>{window._afterReveal=next;gearReveal(o.then.cat,o.then.v)}:next;gearReveal(o.rCat,o.rV);const rv=$('reveal');if(!rv){window._afterReveal=null;next();return}
@@ -10604,7 +10624,7 @@ function victoryEnd(o){const {rw,rCat,next}=o,more=next!=null;
  view().innerHTML=`<div class="vic vicend${o.more?' long':''}"><h2 class="endtitle">${tt('Victoire !')}</h2>
   <div class="vicduo"><div class="vicme mascot m-party">${avatarSVG('')}</div>${rw&&!wearable(rw)?`<div class="vicgift won"><span class="gbpic">${prizePic(rCat,rw)}</span></div>`:''}</div>
   ${starRow(o.ok,o.n)}${o.more||''}
-  <div class="vicgo">${more?`<button class="btn main big vicnext" id="again"><span class="shadow" aria-hidden="true">${monsterSVG(next,o.cat,o.lang)}</span><b>${tt('Combattre le suivant')}</b></button>`:''}<button class="btn${more?'':' main'} big" id="done">${tt('Terminer')}</button></div></div>${o.below||''}`;
+  <div class="vicgo">${more?`<button class="btn main big vicnext" id="again"><span class="shadow" aria-hidden="true">${monsterSVG(next,o.cat,o.lang)}</span><b>${tt('Combattre le suivant')}</b></button>`:''}<button class="btn${more?'':' main'} big" id="done">${tt('Terminer')}</button></div></div>`;
  fitBoxes(view());vicFit();mascot('party');endParty();if(o.wire)o.wire();
  if(o.guided&&more)setTimeout(()=>{if(view().querySelector('.vicend'))gSpeak(G_SAY.fight)},900);
  const on=f=>()=>{hush();if(winCheck){winCheck();winCheck=null}f()};if($('again'))$('again').onclick=on(o.again);$('done').onclick=on(o.done);if(o.after)setTimeout(o.after,o.rw?400:900)}

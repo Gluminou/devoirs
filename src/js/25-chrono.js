@@ -12,8 +12,11 @@ function chronoLoad(){const t=store.get(CHRONO_T,null)||{};chronoDay=today();chr
 const chronoText=s=>{const m=Math.floor(s/60);return m<60?tt('{m} min',{m}):tt('{h} h {mm}',{h:Math.floor(m/60),mm:String(m%60).padStart(2,'0')})};
 // JEU-64 (Glums 2026-12-23): on the home page it sits in the title's line, right after « Parents », as a twin of that
 // button; on the other screens it stays alone in the corner. A declaration: header() and home() run before this file.
+// ART-41 (Glums 31/12: « le timer est mangé par le haut de l'écran »): on a phone the iPhone blurs what sits just under its
+// status bar, and the corner is over the title or the question. There it stands in the title's line too, and leaves with it.
 function chronoPlace(){const el=document.getElementById('chrono'),pb=$('parbtn');if(!el)return;
- const home=!!pb&&!pb.hidden;el.classList.toggle('inl',home);
+ const own=!!pb&&!pb.hidden,home=own||!!pb&&matchMedia('(max-width:600px)').matches&&!document.body.classList.contains('vicpage');
+ el.classList.toggle('inl',home);el.classList.toggle('solo',home&&!own);
  if(home){if(pb.nextElementSibling!==el)pb.after(el)}else if(el.parentNode!==document.body)document.body.appendChild(el)}
 function chronoDraw(){let el=document.getElementById('chrono');
  if(!chronoOn()){if(el)el.remove();return}
@@ -22,6 +25,7 @@ function chronoDraw(){let el=document.getElementById('chrono');
 ['pointerdown','keydown','touchstart','wheel'].forEach(e=>document.addEventListener(e,()=>{chronoSeen=Date.now()},{passive:true,capture:true}));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){chronoSeen=Date.now();chronoLoad();chronoDraw()}});
 chronoLoad();chronoDraw();
+matchMedia('(max-width:600px)').addEventListener('change',chronoPlace);
 setInterval(()=>{if(document.visibilityState!=='visible')return;if(today()!==chronoDay)chronoLoad();
  if(Date.now()-chronoSeen<CHRONO_IDLE){chronoSec++;if(chronoSec-chronoSaved>=10){chronoSaved=chronoSec;store.set(CHRONO_T,{d:chronoDay,s:chronoSec})}}
  chronoDraw()},1000);

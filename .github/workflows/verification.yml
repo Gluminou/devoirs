@@ -116,6 +116,10 @@ jobs:
       - name: Les textes se lisent-ils dans tous les thèmes
         run: node tools/check-contraste.mjs
 
+      # Captures de Glums du 31 décembre 2026 (téléphone, mode sombre) : règle, horloge, robot, tampon, ailes, fin d'exercice.
+      - name: Les dessins des exercices et les écrans de fin sur téléphone
+        run: node tools/check-dessins.mjs
+
       # JEU-163 (Glums, 28 décembre 2026) : avec un thème, les boutons de « Mon album » passaient sous le sol. Ils se voient
       # en entier sur 12 écrans, avec et sans thème, en trois langues, et l'album se joue (coller, tourner, enlever...).
       - name: Les boutons de Mon album se voient

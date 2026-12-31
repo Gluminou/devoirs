@@ -67,7 +67,10 @@ function exercisePage(cat,items,goPrefix){header(tt('{cat} : exercice',{cat:CATS
  const btn=x=>`<button class="item ex${z(x)?' wake':''}" data-go="${route(x)}"><span class="ic">${x.icon}</span><span class="tx"><b>${esc(x.title)}</b><small>${x.nw?`<span class="exnew">${tt('Nouveau !')}</span> `:''}${z(x)?`<span class="wakepill">${zz()} ${tt('Réveille le monstre')}</span> `:''}${x.sub!=null?esc(x.sub):lvHtml(x.j,x.n,x.m,x.v)}</small></span></button>`;
  // JEU-119 (Glums 26/12): a box per exercise, its drawing, its name and its stars; the exercises that wake a monster keep
  // their own framed box above
- const box=x=>`<button class="item exbox" data-go="${route(x)}" aria-label="${esc(x.title)}${x.sub!=null?'':', '+esc(lvText(x))}"><span class="ic">${x.icon}</span><b>${esc(x.title)}</b>${x.sub!=null?`<small>${esc(x.sub)}</small>`:lvStars(x)}${x.nw?`<span class="exnew">${tt('Nouveau !')}</span>`:''}</button>`;
+ // JEU-175 (Glums 31/12: « Pourquoi les nombres en lettres affichent des étoiles au lieu des niveaux »): one way per page:
+ // stars when every exercise of the page fits in six, else the level in words for all of them
+ const words=items.some(x=>x.sub==null&&x.n>6);
+ const box=x=>`<button class="item exbox" data-go="${route(x)}" aria-label="${esc(x.title)}${x.sub!=null?'':', '+esc(lvText(x))}"><span class="ic">${x.icon}</span><b>${esc(x.title)}</b>${x.sub!=null?`<small>${esc(x.sub)}</small>`:lvStars(x,words)}${x.nw?`<span class="exnew">${tt('Nouveau !')}</span>`:''}</button>`;
  const napBox=n=>{const L=level(cat,n.l||undefined),mine=items.filter(x=>n.routes.has(route(x))),helped=x=>n.c.ex.some(e=>cdRoute(cat,e.id)===route(x)&&cdHelp(cat,e.id));if(!mine.length)return '';
   return `<section class="wakebox"><div class="wakehead"><div class="sleepmon"><div class="monster sleep" style="--s:${monScale(L)}">${monsterSVG(L,cat,n.l||undefined)}</div><span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span></div>
    <div><b>${tt('{name} fait la sieste',{name:esc(monsterName(L,cat,n.l||undefined))})}${n.l?' '+LANGS[n.l].flag:''}</b><small>${mine.every(helped)?tt('Pour le réveiller, refais cet exercice : cette fois, on t’aide !'):mine.length>1?tt('Pour le réveiller, réussis ces exercices avec 7 bonnes réponses sur 10.'):tt('Pour le réveiller, réussis cet exercice avec 7 bonnes réponses sur 10.')}</small></div></div>
@@ -90,7 +93,7 @@ const lvHtml=(j,n,m,v)=>(n>1?`<span class="lvn">${tt('Niveau {n}',{n:j+1})}</spa
 // more levels than that: the level in words
 const lvText=x=>x.n>1?tt('Niveau {n}',{n:x.j+1})+' '+tt('sur {n}',{n:x.n}):tt('Niveau unique');
 const exStars=(on,n)=>`<span class="stars" aria-hidden="true">${Array.from({length:n},(_,k)=>`<svg viewBox="0 0 48 48" class="${k<on?'on':''}"><path d="M24 5l5.7 12.4 13.5 1.6-10 9.2 2.7 13.4L24 34.9l-11.9 6.7 2.7-13.4-10-9.2 13.5-1.6z"/></svg>`).join('')}</span>`;
-const lvStars=x=>x.n<=6?exStars(x.m?x.n:Math.max(0,x.v==null?x.j:Math.min(x.j,x.v)),x.n):`<small>${lvText(x)}</small>`;
+const lvStars=(x,words)=>x.n<=6&&!words?exStars(x.m?x.n:Math.max(0,x.v==null?x.j:Math.min(x.j,x.v)),x.n):`<small>${lvText(x)}</small>`;
 
 /* ---------- dictation: one line per language, a monster per language ---------- */
 const dLangs=()=>profLangs().filter(l=>KEYS[l]);

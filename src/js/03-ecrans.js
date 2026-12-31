@@ -2,7 +2,7 @@
 const view=()=>$('view');
 // JEU-173: the pages of a victory hide the top bar (vicpage); « Combattre le suivant » draws the next Test page without route(),
 // so the bar comes back here, with every page that has a title. Without it the child had no way out of that page.
-function header(title,backTo){document.body.classList.remove('vicpage');if(backFight)backTo=backPage(backFight.cat);$('title').textContent=title;$('back').hidden=!backTo;$('parbtn').hidden=true;if(location.hash)handBtn();chronoPlace();$('back').onclick=()=>{stopListening();hush();go(backTo)};backFloat()}
+function header(title,backTo){document.body.classList.remove('vicpage');if(backFight)backTo=backPage(backFight.cat);$('title').textContent=String(title).replace(/ (?=[:!?;])/g,'\u00a0');$('back').hidden=!backTo;$('parbtn').hidden=true;if(location.hash)handBtn();chronoPlace();$('back').onclick=()=>{stopListening();hush();go(backTo)};backFloat()}
 // 4.63 (Glums: « lock le bouton de retour »): once the page scrolls past the header, a copy of the back button stays
 // at the top left of the screen, under the theme's band, in front of the page and its sticky panels; a tap on it is a
 // tap on the real one. It follows the real one's place, so it seems to stop there.

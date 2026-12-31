@@ -9,13 +9,13 @@
    One single screen for every subject: battleEnd (10) and the trial fight, trialEnd (21), both come here.
    o = {ok, n, cat, lang, next: level of the next monster (null: none left in her class), rw + rCat: the present and its
    subject, first: her very first fight, guided: Gribouille speaks (first fight of a subject), again, done, after: what comes
-   last (diplomas), more: lines to keep under the stars, below: what stays under the page (recap), wire} */
+   last (diplomas), more: lines to keep under the stars, wire} */
 function star5(){return Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?9.6:20;return (24+q*Math.cos(a)).toFixed(1)+' '+(25+q*Math.sin(a)).toFixed(1)}).join(' ')}
 // one star per question, gold = right; on one line up to 15 questions, a phone included
 function starRow(ok,n){return `<div class="starrow" role="img" aria-label="${ofN(ok,n)}">${Array.from({length:n},(_,k)=>`<svg class="${k<ok?'on':''}" style="--i:${k}" viewBox="0 0 48 48" aria-hidden="true"><polygon points="${star5()}"/>${k<ok?'<path d="M17 20 L22 14"/>':''}</svg>`).join('')}</div>`}
 const wearable=r=>!!r&&(r.kind==='item'||r.kind==='shoes'||r.kind==='robe');
 // the present first, if there is one, then the rest; the page stays empty until then
-function victoryStart(o){view().innerHTML='';document.body.classList.add('nocorner','vicpage');
+function victoryStart(o){view().innerHTML='';document.body.classList.add('nocorner','vicpage');chronoPlace();
  if(!o.rw)return victoryEnd(o);
  const next=()=>wearable(o.rw)?victoryWear(o):victoryEnd(o),r2=o.then&&rewardOf(o.then.cat,o.then.v);
  setTimeout(()=>{window._afterReveal=r2?()=>{window._afterReveal=next;gearReveal(o.then.cat,o.then.v)}:next;gearReveal(o.rCat,o.rV);const rv=$('reveal');if(!rv){window._afterReveal=null;next();return}
@@ -38,7 +38,7 @@ function victoryEnd(o){const {rw,rCat,next}=o,more=next!=null;
  view().innerHTML=`<div class="vic vicend${o.more?' long':''}"><h2 class="endtitle">${tt('Victoire !')}</h2>
   <div class="vicduo"><div class="vicme mascot m-party">${avatarSVG('')}</div>${rw&&!wearable(rw)?`<div class="vicgift won"><span class="gbpic">${prizePic(rCat,rw)}</span></div>`:''}</div>
   ${starRow(o.ok,o.n)}${o.more||''}
-  <div class="vicgo">${more?`<button class="btn main big vicnext" id="again"><span class="shadow" aria-hidden="true">${monsterSVG(next,o.cat,o.lang)}</span><b>${tt('Combattre le suivant')}</b></button>`:''}<button class="btn${more?'':' main'} big" id="done">${tt('Terminer')}</button></div></div>${o.below||''}`;
+  <div class="vicgo">${more?`<button class="btn main big vicnext" id="again"><span class="shadow" aria-hidden="true">${monsterSVG(next,o.cat,o.lang)}</span><b>${tt('Combattre le suivant')}</b></button>`:''}<button class="btn${more?'':' main'} big" id="done">${tt('Terminer')}</button></div></div>`;
  fitBoxes(view());vicFit();mascot('party');endParty();if(o.wire)o.wire();
  if(o.guided&&more)setTimeout(()=>{if(view().querySelector('.vicend'))gSpeak(G_SAY.fight)},900);
  const on=f=>()=>{hush();if(winCheck){winCheck();winCheck=null}f()};if($('again'))$('again').onclick=on(o.again);$('done').onclick=on(o.done);if(o.after)setTimeout(o.after,o.rw?400:900)}
