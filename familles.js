@@ -90,7 +90,8 @@
   }
   function bkRead(chemin) {
     var x = chemin === 'fichier' ? fichier : parse((parse(L.getItem(K_BK), []).find(function (y) { return y.name === chemin; }) || {}).body, null);
-    return x && x.app === 'devoirs' && x.data && typeof x.data === 'object' ? Promise.resolve(x) : Promise.reject(new Error(tt("Ce fichier n'est pas une copie de Monstres Malins.")));
+    if (!(x && x.app === 'devoirs' && x.data && typeof x.data === 'object')) return Promise.reject(new Error(tt("Ce fichier n'est pas une copie de Monstres Malins.")));
+    return Promise.resolve(x); // TEC-66 : bkRead de l'app (22-matieres-et-sauvegardes.js) refuse ensuite une copie vide ou abîmée
   }
   // TEC-55 : le journal d'usage (écrans, combats quittés, temps de réponse, erreurs ; ni nom ni texte tapé, voir TRACK dans
   // 01-socle.js) part dans le même fichier, pour le bilan de l'essai. « Reprendre une copie » ne lit que data : il n'y revient pas.
@@ -121,7 +122,7 @@
     q('#fmsave').onclick = function () { copie().then(function () { dit(true, tt('Copie enregistrée.')); }, function (e) { if (!e || e.name !== 'AbortError') dit(false, tt("La copie n'a pas pu être enregistrée.")); }); };
     q('#fmfile').onchange = function (e) {
       var f = e.target.files[0]; e.target.value = ''; if (!f) return;
-      f.text().then(function (t) { fichier = parse(t, null); return bkRead('fichier'); }).then(function (x) {
+      f.text().then(function (t) { fichier = parse(t, null); return window.bkRead ? window.bkRead('fichier') : bkRead('fichier'); }).then(function (x) {
         q('#fmfb').innerHTML = '<div class="say">' + bkSummary(x.data) + '</div><div class="row"><button class="btn del" id="fmok">' + esc(tt('Remplacer la progression de cet appareil')) + '</button></div>';
         q('#fmok').onclick = function () { q('#fmok').disabled = true; bkRestore('fichier').catch(function (y) { dit(false, y.message); }); };
       }).catch(function (x) { dit(false, x.message); });
