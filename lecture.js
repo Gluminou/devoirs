@@ -713,9 +713,9 @@ const EN_STEPS=[
  // CON-32 (Glums 22/12, « continuer le programme Year 2 »): the end of Year 1, then the Year 2 of the National Curriculum
  // (English, Appendix 1): silent letters and soft c and g, -le -el -al -il, y, endings, o and a sounds, long words.
  {n:'Year 1 : y (baby), ea (bread), i (lion), ow (snow)'},{n:'Year 1 : ear (bear), are, oo, a, o'},
- {n:'Year 2 : kn wr mb, c (ice), g dge (bridge)'},{n:'Year 2 : le (apple), el, al, il'},{n:'Year 2 : y (fly), ies (cherries)'},
- {n:'Year 2 : ing, ed, er, est'},{n:'Year 2 : al, wa, wor, ey, o (monkey)'},{n:'Year 2 : compound words, contractions'},
- {n:'Year 2 : ful, less, ly, ness, ment, tion'},{n:'Year 2 : long words, longer texts'}];
+ {n:'Year 2 : kn wr mb, c (ice), g dge (bridge)'},{n:'Year 2 : -le (apple), -el, -al, -il'},{n:'Year 2 : y (fly), ies (cherries)'},
+ {n:'Year 2 : -ing, -ed, -er, -est'},{n:'Year 2 : al, wa, wor, ey, o (monkey)'},{n:'Year 2 : compound words, contractions'},
+ {n:'Year 2 : -ful, -less, -ly, -ness, -ment, -tion'},{n:'Year 2 : long words, longer texts'}];
 const EN_WORDS=(()=>{let k=-1;return `# 0
 map|🗺️
 pan|🍳
@@ -1727,7 +1727,7 @@ function css(){const old=document.getElementById('lectcss');if(old&&old.dataset.
 const uiVoice=()=>typeof UI_VOICE!=='undefined'?UI_VOICE:'fr-FR';
 const sayUI=t=>speak(t,uiVoice(),.8);
 // step names are reading content (written per language), not interface texts
-const stepName=(pk,k)=>pk===EN?tt('les sons {s}',{s:pk.steps[k].n}):pk.steps[k].n;
+const stepName=(pk,k)=>pk===EN?tt('les sons {s}',{s:UIL==='fr'?pk.steps[k].n:pk.steps[k].n.replace(' : ',': ')}):pk.steps[k].n;
 const langName=l=>(typeof LANGS!=='undefined'&&LANGS[l])?`${LANGS[l].flag} ${esc(LANGS[l].name)}${l==='zh-CN'?' <small>zhōngwén</small>':''}`:l;
 
 // The exercises of one language, in the page every subject has (sleeping monster first, mastered ones below), with a
@@ -2077,7 +2077,7 @@ function sayAll(){const out=EX.map(e=>['fr-FR',e.say()]);
    for(let n=0;n<2;n++)try{G.make(pk,k).forEach(q=>{if(q.say)[].concat(q.say).forEach(t=>out.push([pk.code,t]));if(q.fix&&q.fix.say)out.push([pk.code,q.fix.say])})}catch(err){}}});
   (pk.texts||[]).forEach(t=>t.qs.forEach(Q=>{out.push([pk.code,Q.q]);out.push([pk.code,Q.fix>=0?sayOf(pk,t.s[Q.fix].w):pk.plain(Q.a[0])])}))}
  return out}
-// The names of the 48 monsters of Lecture (world of tales, drawn 2026-12-21), the same in every language.
+// The names of the 48 monsters of Lecture (world of tales, drawn 2026-12-21); in English and Mandarin: i18n.js, I18N.monsters.
 const MON=['Pagelot','Gribouillon','Marque-Pou','Encrinou','Plumichon','Croque-Page','Bavardou','Syllabulle','Feuillou','Tourne-Page','Versifou','Contapoil',
  'Lunettor','Fabulo','Pantouflard','Ogrelet','Loupiot','Citrouillard','Lanterno','Reine Bavarde','Dragonnet des Contes','Miroiro','Haricouille','Sorcinette',
  'Trollivre',"Pain d'Épicier",'Grenouillot','Chat Bottard','Pantin Menteur','Grand Méchant Lourd','Licornette',"Génie de l'Encrier",'Tapis Volard','Plumassier','Capitaine Chapitre','Géant Grimoire',

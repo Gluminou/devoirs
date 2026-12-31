@@ -62,6 +62,8 @@ document.title=tt('Monstres Malins|nom de l\'app');
 // Texts that come from the private content (exercise names, science themes and questions...): tc(text) looks in
 // content.json › i18n.<lang> (keyed by the French text, like i18n.js), then in i18n.js, else keeps the French.
 const tc=x=>{if(UIL==='fr'||x==null||x==='')return x;const c=((C||{}).i18n||{})[UIL]||{},d=(window.I18N||{})[UIL]||{},k=String(x);return typeof c[k]==='string'&&c[k]?c[k]:typeof d[k]==='string'&&d[k]?d[k]:x};
+// a name shouted in a mini-game: French puts a space before the « ! », English and Mandarin do not (LOC-20)
+const crie=x=>x+(UIL==='fr'?' !':UIL==='zh'?'！':'!');
 const uiDone=l=>l==='fr'||!!((window.I18N||{}).ready||{})[l];
 /* Pinyin (Glums 2026-12-21: simplified Chinese, the pinyin ABOVE the characters; 2026-12-22: « ça rend les écrans
    beaucoup trop compliqués à lire », so NOT on the screens of the app any more, only in the exercises and Tests, by the

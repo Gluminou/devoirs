@@ -71,7 +71,7 @@ function tchPlay(cat,host){
  function halves(o,ang){[-1,1].forEach(s=>{const T=.75+Math.random()*.2,g=S.H*1.9,x=o.x-Math.sin(ang)*s*u*.3,y=o.y+Math.cos(ang)*s*u*.3,tx=bx()+s*u*.35,ty=by()-u*.25;bits.push({cv:piece(o,ang,s),x,y,r:o.r,g,left:T,T,vx:(tx-x)/T,vy:(ty-y)/T-g*T/2,a:0,va:s*(3+Math.random()*4)})});S.burst(o.x,o.y,9,TCH_C[o.f],.35)}
  function inBasket(b){hop=1;full=Math.min(1,full+.38/L.goal);pile.push({cv:b.cv,x:(Math.random()-.5)*u*1.1,a:b.a,r:b.r});if(pile.length>9)pile.shift();sfxAt('fx2/paille',.4,0,.9+Math.random()*.3);hud();if(full>=1&&mode==='play')win();else if(mode==='play'&&places.length>1){const q=Math.min(places.length-1,Math.floor((full-.25)/.75*places.length));if(q>leg)travel(q)}}
  // the last level goes round the world: the place changes each time the basket has filled a bit more
- function travel(q){leg=q;P=places[q];flash=1;F=[];wait=1;S.shout(tc(P.n0)+' !',1300);sfxAt('fx2/tourbillon',.5)}
+ function travel(q){leg=q;P=places[q];flash=1;F=[];wait=1;S.shout(crie(tc(P.n0)),1300);sfxAt('fx2/tourbillon',.5)}
  function clong(o,dx,dy){safe=.5;lives--;hud();S.jolt(.9);warn=1;o.vy=-S.H*.5;o.vx=(dx>0?1:-1)*S.W*.3;o.hit=1;sfxAt('fx2/bonk',.6);sfxAt('fx2/tintement',.3);S.pill(tt('Clong !'),o.x,o.y-u*.6,'#475569',1.3);S.burst(o.x,o.y,12,['#FDE047','#fff','#9CA3AF'],.5);if(lives<=0)fail(tt('Trop de cailloux !'))}
  const again=()=>{S.stop();if(host.isConnected)tchPlay(cat,host)};
  function fail(t){if(mode==='end')return;mode='end';S.shout(t,1800);sfxAt('fx2/siffle-bas',.6);S.later(()=>{S.stop();miniEnd('tchac',score,()=>tchPlay(cat),chopped(),false)},2000)}
@@ -109,5 +109,5 @@ function tchPlay(cat,host){
   if(demo){if(mode==='play')msHand(c,hand.x,hand.y+u*.3,u*.9,hand.t>0)}else if(mode==='play'&&!cut&&F.length&&on==null){const o=F.find(q=>!q.bad&&q.wait<=0&&q.y>0&&q.x>0&&q.x<W);if(o){const k=(T%.7)/.7;c.strokeStyle='#fff';c.lineWidth=8;c.lineCap='round';c.setLineDash([4,16]);const A=o.cutA??-.27,X=Math.cos(A)*u*1.9,Y=Math.sin(A)*u*1.9;c.beginPath();c.moveTo(o.x-X,o.y-Y);c.lineTo(o.x+X,o.y+Y);c.stroke();c.setLineDash([]);msHand(c,o.x+(k*2-1)*X,o.y+(k*2-1)*Y,u*.8,1)}}
   if(flash){c.fillStyle=`rgba(255,255,255,${flash})`;c.fillRect(-20,-20,W+40,H+40)}}
  let blown=0;const windX=i=>(blown+=wind*.0009,blown*(1+i%3*.3));
- S.start();S.shout(tc(places[0].n0)+' !',1300);S.later(()=>{mode='play'},800);
+ S.start();S.shout(crie(tc(places[0].n0)),1300);S.later(()=>{mode='play'},800);
  window[demo?'_miniDemo':'_tch']={S,L,down(){stroke++},P:()=>P,state:()=>({mode,full:+full.toFixed(2),lives,cut,wave}),F:()=>F,slash,u:()=>u}}
