@@ -75,6 +75,11 @@ jobs:
       # perd un {repère} ; liste les textes encore en français dans chaque langue.
       - name: Textes à traduire
         run: node tools/check-i18n.mjs
+      # À installer avant le premier contrôle qui ouvre l'app : placé plus bas, tout s'arrêtait ici (31 décembre 2026).
+      - name: Installer le navigateur
+        run: |
+          npm install --no-save 'playwright@^1'
+          npx playwright install --with-deps chromium
       - name: Cadeaux sans français dans l'app anglaise ou chinoise (LOC-16)
         run: node tools/check-cadeaux-langues.mjs
       - name: Changer la langue de l'app change aussi la Lecture et l'Orthographe (LOC-17)
@@ -85,11 +90,6 @@ jobs:
         run: node tools/check-dessins-anglais.mjs
       - name: Notions du Year 2, trois nombres et mesures à comparer (CON-184)
         run: node tools/check-year2-notions.mjs
-
-      - name: Installer le navigateur
-        run: |
-          npm install --no-save 'playwright@^1'
-          npx playwright install --with-deps chromium
 
       # Chaque victoire débloque quelque chose (Glums, 19 décembre 2026) : l'échelle des
       # déblocages doit couvrir le plus grand nombre de victoires des maths et de la dictée,
