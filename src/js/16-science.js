@@ -35,7 +35,7 @@ function makeSci(sp,cat='science'){if(sp&&sp.n!=null&&sp.l)return makeNum(sp);co
  try{const ids=Q.ch.map((_,j)=>String(j)),labels={},pics={};Q.ch.forEach((c,j)=>{labels[j]=tc(c[0]);pics[j]=c[1]||''});
   const th=(cat==='orthographe'?((C[cat]||{}).themes)||[]:sThemes(cat)).find(t=>t.id===Q.th)||{title:'',icon:'🔬'};
   const order=Q.ch.length===2&&/^(oui|non|il flotte|il coule)$/.test(Q.ch[0][0])?ids:shuffle(ids.slice());
-  return{type:Q.th,kind:Q.th,form:'sci',id:Q.id,spec:{id:Q.id,s:sp.s},k:'sci:'+Q.id,say:tc(Q.q),voice:Q.v?tc(Q.v):'',noHear:!!Q.noear,pic:Q.pic,choices:order,labels,a:String(Q.a),
+  return{type:Q.th,kind:Q.th,form:'sci',id:Q.id,spec:{id:Q.id,s:sp.s},k:'sci:'+Q.id,say:tc(Q.q),voice:Q.v?tc(Q.v):'',noHear:!!Q.noear,pic:/^th:/.test(Q.pic||'')?thermoSVG(...Q.pic.slice(3).split(':').map(Number)):Q.pic,choices:order,labels,a:String(Q.a),
    fix:RAWCASE.includes(cat)?tc(Q.why||''):`${cap(labels[Q.a])}. ${tc(Q.why||'')}`.trim(),ans:RAWCASE.includes(cat)?labels[Q.a]:cap(labels[Q.a]),raw:RAWCASE.includes(cat),why:tc(Q.why||''),cat:th.title,icon:th.icon,statKey:sKey(Q.th,cat),missKey:QCM[cat].miss,catId:cat,lg,chg:Array.isArray(Q.chg)&&Q.chg.length===2?Q.chg:null,punct:typeof Q.punct==='string'?Q.punct:null}}finally{Math.random=real}}
 const sspec=id=>({id,s:Math.floor(Math.random()*1e9)});
 // The science Test at level L (testMix, JEU-141): a few questions of level L, a few missed before, the rest from the levels already beaten, themes shared out.
