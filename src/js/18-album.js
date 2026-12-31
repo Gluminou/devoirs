@@ -13,7 +13,7 @@ function myStickers(){const l=[];Object.keys(CATS).filter(hasGear).forEach(c=>{i
   // CON-73: Orthographe keeps the keys it had: its own monsters in French, those of the dictation in the other languages
   // (and the ones she had beaten in the French dictation)
   if(c==='orthographe'){gotLevels('dictee','fr-FR').forEach(L=>l.push(`m:dictee:fr-FR:${L}`));[...new Set([...gotLevels(c),...gotLevels(c,'fr-FR')])].sort((a,b)=>a-b).forEach(L=>l.push(`m:${c}:${L}`));['en-GB','zh-CN'].forEach(g=>gotLevels(c,g).forEach(L=>l.push(`m:dictee:${g}:${L}`)));return}
-  catLangs(c).forEach(g=>gotLevels(c,g).forEach(L=>{if(seen.has(L))return;seen.add(L);l.push(`m:${c}:${g}:${L}`)}))}else gotLevels(c).forEach(L=>l.push(`m:${c}:${L}`))});return l}
+  catLangs(c).forEach(g=>gotLevels(c,g).forEach(L=>{if(seen.has(L))return;seen.add(L);l.push(`m:${c}:${g}:${L}`)}))}else [...new Set(progsOf(c).flatMap(p=>gotLevels(c,p||undefined)))].sort((a,b)=>a-b).forEach(L=>l.push(`m:${c}:${L}`)) /* LOC-19: beaten in any curriculum */});return l}
 function stickerArt(k){const p=String(k).split(':');
  if(p[0]==='s'){const e=(STKS()[p[1]]||[])[+p[2]],nl=newLook()&&NL.sticker&&NL.sticker(p[1],+p[2]);return nl?`<svg viewBox="0 0 64 64" aria-hidden="true">${nl}</svg>`:e?`<svg viewBox="0 0 64 64" aria-hidden="true">${e[1]}</svg>`:''}
  if(p[0]==='m')return p.length>3?monsterSVG(+p[3],p[1],p[2]):monsterSVG(+p[2],p[1]);return ''}

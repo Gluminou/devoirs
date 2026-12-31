@@ -81,6 +81,8 @@ jobs:
         run: node tools/check-langue-suit.mjs
       - name: Combat commencé dans l'autre langue oublié, rien de perdu (LOC-18)
         run: node tools/check-combat-langue.mjs
+      - name: Une progression par programme, rien de perdu en changeant de langue (LOC-19)
+        run: node tools/check-programmes.mjs
       - name: Lecture anglaise sans dessin trompeur ni mot américain (CON-183)
         run: node tools/check-dessins-anglais.mjs
       - name: Notions du Year 2, trois nombres et mesures à comparer (CON-184)

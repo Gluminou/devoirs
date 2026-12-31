@@ -30,7 +30,7 @@ function monCell(L,cat,lang,go){const v=level(cat,lang);return gotMon(cat,lang,L
 const sumCat=cat=>cat==='lecture'||cat==='dictee';
 function rowsWon(cat){const all=[...new Set([...Object.keys(LANGS),...profLangs()])];
  if(sumCat(cat))return Array.from({length:cat==='dictee'&&orthFused()?lgBonusN():all.reduce((t,l)=>t+gotN(cat,l),0)},(_,i)=>i+1);
- return [...new Set((cat==='orthographe'?['',...all]:['']).flatMap(l=>gotLevels(cat,l||undefined)))].map(L=>L+1).sort((a,b)=>a-b)}
+ return [...new Set((cat==='orthographe'?['',...all]:progsOf(cat)).flatMap(l=>gotLevels(cat,l||undefined)))].map(L=>L+1).sort((a,b)=>a-b)}
 const wins=cat=>rowsWon(cat).length;
 // the row of the present her next victory brings in a subject (in a language); 0: that monster is already beaten, no present
 function rowNext(cat,lang){if(isAgain(cat,lang))return 0;if(sumCat(cat))return wins(cat)+1;const r=fightAt(cat,lang)+1;return rowsWon(cat).includes(r)?0:r}

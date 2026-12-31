@@ -30,7 +30,7 @@ function ftueLang(el){const dev=String((navigator.languages&&navigator.languages
  const ls=Object.keys(UI_LANGS).sort((a,b)=>(b===dev)-(a===dev));
  // Backlog PAR-07 (Glums 2026-12-21): no title, the language boxes speak for themselves.
  el.innerHTML=`<div class="fcard flang"><div class="flangs" role="group" aria-label="Choisis ta langue · Choose your language · 选择语言">${ls.map(l=>`<button class="btn big fl" data-ui="${l}"><span class="flflag">${UI_LANGS[l].flag}</span><b>${esc(UI_LANGS[l].name)}</b>${UI_LANGS[l].sub?` <small>${esc(UI_LANGS[l].sub)}</small>`:''}${uiDone(l)?'':` <small class="flprep">(${tt('en préparation')})</small>`}</button>`).join('')}</div></div>`;
- el.querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{const l=b.dataset.ui;sfx('pop');store.set('devoirs.lang',l);store.set('devoirs.ftuestep','parent');track('ftue_etape',{etape:'langue',l});
+ el.querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{const l=b.dataset.ui;sfx('pop');if(l!==UIL)progMark();store.set('devoirs.lang',l);store.set('devoirs.ftuestep','parent');track('ftue_etape',{etape:'langue',l});
   if(famAdding()){store.set('devoirs.ftuestep','form');if(l!==UIL)setTimeout(()=>location.reload(),150);else ftueParent(el);return} // PAR-42
   store.set('devoirs.ftuestep','kid');ftueKid(el,l)})}
 // Backlog PAR-22 + PAR-23 (Glums 22/12, ChatGPT's review of the first launch): Gribouille greets the CHILD first, with

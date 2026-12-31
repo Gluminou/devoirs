@@ -16,8 +16,8 @@ function langFollow(l){const ov=UI_VOICE,nv=(UI_LANGS[l]||{}).voice,cur=store.ge
  const base=Array.isArray(cur)&&cur.length?cur:profLangs(),n=base.filter(x=>x!==ov);if(!n.includes(nv))n.unshift(nv);store.set('devoirs.langs',n)}
 function languageScreen(){header(tt('Choix de la langue'),'#espace/reglages');
  view().innerHTML=`<p class="sect">${tt("La langue de l'app")}</p><div class="chips">${Object.keys(UI_LANGS).map(l=>`<button class="chip" data-ui="${l}" aria-pressed="${l===UIL}">${UI_LANGS[l].flag} ${esc(UI_LANGS[l].name)}${UI_LANGS[l].sub?` <small>${esc(UI_LANGS[l].sub)}</small>`:''}${uiDone(l)?'':` <small>(${tt('en préparation')})</small>`}</button>`).join('')}</div>
-  <p class="note" style="text-align:left;margin:0">${tt("Les textes pas encore traduits restent en français. La lecture et l'orthographe passent aussi dans la nouvelle langue.")}</p>`;
- view().querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{const l=b.dataset.ui;if(l===UIL)return;langFollow(l);store.set('devoirs.lang',l);sfx('pop');setTimeout(()=>location.reload(),150)})}
+  <p class="note" style="text-align:left;margin:0">${tt("Les textes pas encore traduits restent en français. La lecture et l'orthographe passent aussi dans la nouvelle langue. Chaque programme garde son niveau, et les cadeaux gagnés restent.")}</p>`;
+ view().querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{const l=b.dataset.ui;if(l===UIL)return;progMark();langFollow(l);store.set('devoirs.lang',l);sfx('pop');setTimeout(()=>location.reload(),150)})}
 
 /* ---------- parents: backups of her progression ---------- */
 /* A copy of every synced devoirs.* key goes into backups/ of the private repo Gluminou/devoirs-data, with the device's
@@ -66,7 +66,7 @@ async function bkRead(path){let f;if(window.mmCompte)f=await mmCompte.bkRead(pat
   f=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));if(!f||!f.data||typeof f.data!=='object')throw new Error('Sauvegarde illisible.')}
  const no=bkCheck(f.data);if(no)throw new Error(no);return f}
 function bkSummary(data){const g=k=>{try{return JSON.parse(data[k])}catch(e){return null}},nm=g('devoirs.name'),t=g('devoirs.tests');
- const lv=Object.keys(data).filter(k=>k.startsWith('devoirs.lvl.')).sort().map(k=>{const [c,l]=k.slice(12).split('.');return `${CATS[c]?CATS[c].name:c}${l&&LANGS[l]?' '+LANGS[l].flag:''} ${(+g(k)||0)+1}`});
+ const lv=Object.keys(data).filter(k=>k.startsWith('devoirs.lvl.')).sort().map(k=>{const [c,l]=k.slice(12).split('.');return `${CATS[c]?CATS[c].name:c}${l&&LANGS[l]?' '+LANGS[l].flag:l&&UI_LANGS[l.slice(1)]?' '+UI_LANGS[l.slice(1)].flag:''} ${(+g(k)||0)+1}`});
  return `${nm?`<b>${esc(nm)}</b> · `:''}${Array.isArray(t)?pl(t.length,tt('{n} combat',{n:t.length}),tt('{n} combats',{n:t.length})):tt('aucun combat')}${lv.length?` · ${tt('niveaux : {l}',{l:esc(lv.join(', '))})}`:''}`}
 async function bkRestore(path){if(SBX)throw new Error(tt("Pas pendant l'essai du premier lancement."));const f=await bkRead(path);
  await bkSave(bkSnap(),'avant-restauration');

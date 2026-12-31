@@ -67,7 +67,7 @@ function runGet(cat,lang){let r=null;try{const v=store.get(runKey(cat,lang),null
    monster, ended after this fight began), or when that monster is asleep (no Test starts during a nap, so the saved
    fight is from before it). It is then thrown away, and the Test page shows what is true now. */
 function runStale(r,cat,lang){const t0=+r.t||0;if(uiOther(r))return 'langue';
- if(store.get(TKEY,[]).some(x=>x&&x.lvl===r.L&&isAct(x,cat,lang)&&parseInt(String(x.id||'').slice(1),36)>=t0))return 'fini';
+ if(store.get(TKEY,[]).some(x=>x&&x.lvl===r.L&&isAct(x,cat,lang)&&(x.u||'')===PROG_X.slice(2)&&parseInt(String(x.id||'').slice(1),36)>=t0))return 'fini';
  return !isBack(cat,lang)&&cdOf(cat,lang)?'sieste':''}
 /* LOC-18 (31/12/2026): a fight saved while the app was in another language holds that country's questions (« the ocean
    that touches France » in the English app). Maths, science, geography and history follow the app's language, so such a
@@ -88,8 +88,8 @@ const trunKey=(cat,lang)=>'devoirs.trun.'+cat+(lang?'.'+lang:'');
 function trunGet(cat,lang){let r=null;try{const v=store.get(trunKey(cat,lang),null);r=typeof v==='string'?JSON.parse(v):v}catch(e){}
  if(r&&uiOther(r)){trunClear(cat,lang);return null}
  return r&&r.trial&&Array.isArray(r.qs)&&r.qs.length&&r.i>0&&r.i<r.qs.length&&Array.isArray(r.log)&&Array.isArray(r.levels)?r:null}
-function trunClear(cat,lang){try{LS.removeItem(trunKey(cat,lang))}catch(e){}}
-function runClear(cat,lang){try{LS.removeItem(runKey(cat,lang))}catch(e){}}
+function trunClear(cat,lang){try{LS.removeItem(pk(trunKey(cat,lang)))}catch(e){}}
+function runClear(cat,lang){try{LS.removeItem(pk(runKey(cat,lang)))}catch(e){}}
 // A new run, or the saved one resumed: the arena gets back the monster's life and the themes missed (for the cooldown).
 function runOpen(run,cat,lang,qs){if(!battle||battle.trial&&battle.trial.redo)return null;
  if(battle.trial){if(run){battle.trial.log=run.log.slice();battle.run=run;return run}
@@ -333,7 +333,7 @@ function stepDown(cat,lang){const k=placeKey(cat,lang),p=store.get(k,null),L=lev
    wrote is looked at again for a few seconds and when she goes on; a key that is back to its exact value of before is written
    again. Any other value (her other device, a parent) is left alone. winKeep() before the victory is written, kept() after. */
 let winCheck=null;
-function winKeep(cat,lang){const ks=[lvlKey(cat,lang),placeKey(cat,lang),'devoirs.got.'+cat,TKEY],get=k=>{try{return LS.getItem(k)}catch(e){return null}},old=ks.map(get);
+function winKeep(cat,lang){const ks=[lvlKey(cat,lang),placeKey(cat,lang),'devoirs.got.'+cat,TKEY].map(pk),get=k=>{try{return LS.getItem(k)}catch(e){return null}},old=ks.map(get);
  return()=>{const now=ks.map(get);let told=false;const check=winCheck=()=>ks.forEach((k,i)=>{if(now[i]===old[i]||now[i]==null||get(k)!==old[i])return;
    try{LS.setItem(k,now[i])}catch(e){}if(!told){told=true;track('erreur_js',{m:'victoire effacee puis reecrite : '+k,f:'10-combats.js'})}});
   [300,1500,4000,9000].forEach(ms=>setTimeout(()=>{if(winCheck===check)check()},ms))}}

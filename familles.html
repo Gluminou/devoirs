@@ -2274,10 +2274,18 @@ const LS=SBX?(()=>{const m=SBX.d,own=k=>String(k).indexOf('devoirs.')===0,has=k=
   removeItem:k=>{if(own(k)){delete m[k];sbxSave()}else PLS.removeItem(k)},key:i=>keys()[i]??null,get length(){return keys().length}}})():PLS;
 function sbxStart(){try{sessionStorage.setItem(SBX_KEY,JSON.stringify({at:Date.now(),d:{}}))}catch(e){return}location.replace(location.pathname)}
 function sbxQuit(){try{sessionStorage.removeItem(SBX_KEY)}catch(e){}location.replace(location.pathname)}
-const store={get(k,d){try{const v=LS.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){let s,b=null;try{s=JSON.stringify(v);b=LS.getItem(k);LS.setItem(k,s);if(b===s||LS.getItem(k)!==b)return SF.m.size?saveDone(k):undefined}catch(e){}try{saveFail(k,s,b)}catch(e){}}};
+const PROG_CATS=['maths','geo','science','histoire'],PROG_RE=/^devoirs\.(?:(?:lvl|ex|place|cd|run|trun|stars)\.(?:maths|geo|science|histoire)(?:\.|$)|[mgsh]\.|[mgsh]miss$)/;
+let PROG0='',PROG_X=''; // the first curriculum ('' while there is only one), and the end of the keys of this one
+const pk=k=>{k=String(k);return k.endsWith('.@')?k.slice(0,-2):PROG_X&&!/\.@[a-z]+$/.test(k)&&PROG_RE.test(k)?k+PROG_X:k};
+const store={get(k,d){k=pk(k);try{const v=LS.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){k=pk(k);let s,b=null;try{s=JSON.stringify(v);b=LS.getItem(k);LS.setItem(k,s);if(b===s||LS.getItem(k)!==b)return SF.m.size?saveDone(k):undefined}catch(e){}try{saveFail(k,s,b)}catch(e){}}};
 const SF_K='mm.sauvegarde-refusee',SF={m:new Map(),t:0,d:'',was:''};try{if(!localStorage.getItem(SF_K))localStorage.setItem(SF_K,'0000-00-00')}catch(e){}
 const UI_LANGS={fr:{name:'Français',flag:'🇫🇷',loc:'fr-FR',voice:'fr-FR'},en:{name:'English',flag:'🇬🇧',loc:'en-GB',voice:'en-GB'},zh:{name:'中文',sub:'zhōngwén',flag:'🇨🇳',loc:'zh-CN',voice:'zh-CN'}};
 const UIL=(l=>UI_LANGS[l]?l:'fr')(store.get('devoirs.lang','fr'));
+PROG0=(l=>UI_LANGS[l]?l:'')(store.get('devoirs.prog0',''));PROG_X=PROG0&&PROG0!==UIL?'.@'+UIL:'';
+const progsOf=cat=>PROG0&&PROG_CATS.includes(cat)?['@',...Object.keys(UI_LANGS).filter(l=>l!==PROG0).map(l=>'@'+l)]:[''];
+const progHere=()=>PROG_X.slice(1)||(PROG0?'@':''),progLang=p=>p==='@'?PROG0:p.slice(1);
+function progMark(){if(PROG0||!PROG_CATS.some(c=>store.get('devoirs.lvl.'+c,0)>0||store.get('devoirs.place.'+c,null)))return;
+ const ls=store.get('devoirs.langs',null),old=Array.isArray(ls)&&ls.length&&!ls.includes(UI_VOICE)&&Object.keys(UI_LANGS).find(l=>UI_LANGS[l].voice===ls[0]);store.set('devoirs.prog0',old||UIL)}
 const UI_LOC=UI_LANGS[UIL].loc,UI_VOICE=UI_LANGS[UIL].voice;
 if(!window.I18N||typeof window.tt!=='function'){window.I18N={en:{},zh:{}};window.tt=(fr,v)=>(fr=String(fr).split('|')[0],v?fr.replace(/\{(\w+)\}/g,(m,k)=>Object.prototype.hasOwnProperty.call(v,k)?String(v[k]):m):fr)}
 I18N.lang=UIL;document.documentElement.lang=UIL==='zh'?'zh-Hans':UIL==='en'?'en-GB':'fr';
@@ -2835,7 +2843,7 @@ function record(key,right){const s=statOf(key),d=today();s.t++;if(right)s.ok++;s
 const rate=str=>str&&str.length?[...str].filter(c=>c==='1').length/str.length:null;
 const pct=x=>x==null?'–':Math.round(x*100)+' %';
 const TKEY='devoirs.tests';
-function testDone(a,ok,n,lang,lvl,win,p,bonus,back){const l=store.get(TKEY,[]);l.push(Object.assign({id:'t'+Date.now().toString(36),d:today(),a,ok,n,lvl,win:!!win},lang?{lang}:{},p?{p}:{},bonus?{bo:1}:{},back?{bk:1}:{}));store.set(TKEY,l.slice(-150))}
+function testDone(a,ok,n,lang,lvl,win,p,bonus,back){const l=store.get(TKEY,[]);l.push(Object.assign({id:'t'+Date.now().toString(36),d:today(),a,ok,n,lvl,win:!!win},lang?{lang}:{},p?{p}:{},bonus?{bo:1}:{},back?{bk:1}:{},PROG_X&&PROG_CATS.includes(a)?{u:UIL}:{}));store.set(TKEY,l.slice(-150))}
 const ELOG='devoirs.errlog', SLOG='devoirs.sessions';
 function logError(a,th,q,you,good,test,lang){const l=store.get(ELOG,[]);l.push({id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:today(),a,th:String(th||''),q:String(q||'').slice(0,140),you:String(you==null?'':you).slice(0,80),good:String(good==null?'':good).slice(0,120),m:test?'test':'ex',...(lang?{l:lang}:{})});store.set(ELOG,l.slice(-200))}
 let tickAt=0;const tickStart=()=>{tickAt=Date.now()};
@@ -4408,7 +4416,7 @@ function monCell(L,cat,lang,go){const v=level(cat,lang);return gotMon(cat,lang,L
 const sumCat=cat=>cat==='lecture'||cat==='dictee';
 function rowsWon(cat){const all=[...new Set([...Object.keys(LANGS),...profLangs()])];
  if(sumCat(cat))return Array.from({length:cat==='dictee'&&orthFused()?lgBonusN():all.reduce((t,l)=>t+gotN(cat,l),0)},(_,i)=>i+1);
- return [...new Set((cat==='orthographe'?['',...all]:['']).flatMap(l=>gotLevels(cat,l||undefined)))].map(L=>L+1).sort((a,b)=>a-b)}
+ return [...new Set((cat==='orthographe'?['',...all]:progsOf(cat)).flatMap(l=>gotLevels(cat,l||undefined)))].map(L=>L+1).sort((a,b)=>a-b)}
 const wins=cat=>rowsWon(cat).length;
 function rowNext(cat,lang){if(isAgain(cat,lang))return 0;if(sumCat(cat))return wins(cat)+1;const r=fightAt(cat,lang)+1;return rowsWon(cat).includes(r)?0:r}
 const rowsNext=cat=>(cat==='orthographe'?catLangs(cat):['']).map(l=>rowNext(cat,l||undefined)).filter(r=>r&&!rowSoon(cat,r));
@@ -4777,7 +4785,7 @@ function runGet(cat,lang){let r=null;try{const v=store.get(runKey(cat,lang),null
  if(!(r&&r.L===fightAt(cat,lang)&&Array.isArray(r.qs)&&r.qs.length&&r.i>=0))return null;
  const why=runStale(r,cat,lang);if(why){runClear(cat,lang);track('test_perime',{c:cat,l:lang||'',n:r.L,why,run:runId(r)});return null}return r}
 function runStale(r,cat,lang){const t0=+r.t||0;if(uiOther(r))return 'langue';
- if(store.get(TKEY,[]).some(x=>x&&x.lvl===r.L&&isAct(x,cat,lang)&&parseInt(String(x.id||'').slice(1),36)>=t0))return 'fini';
+ if(store.get(TKEY,[]).some(x=>x&&x.lvl===r.L&&isAct(x,cat,lang)&&(x.u||'')===PROG_X.slice(2)&&parseInt(String(x.id||'').slice(1),36)>=t0))return 'fini';
  return !isBack(cat,lang)&&cdOf(cat,lang)?'sieste':''}
 function uiOther(r){return !!(r&&!r.lang&&r.ui&&r.ui!==UIL)}
 const runId=r=>r&&+r.t?(+r.t).toString(36):'';
@@ -4788,8 +4796,8 @@ const trunKey=(cat,lang)=>'devoirs.trun.'+cat+(lang?'.'+lang:'');
 function trunGet(cat,lang){let r=null;try{const v=store.get(trunKey(cat,lang),null);r=typeof v==='string'?JSON.parse(v):v}catch(e){}
  if(r&&uiOther(r)){trunClear(cat,lang);return null}
  return r&&r.trial&&Array.isArray(r.qs)&&r.qs.length&&r.i>0&&r.i<r.qs.length&&Array.isArray(r.log)&&Array.isArray(r.levels)?r:null}
-function trunClear(cat,lang){try{LS.removeItem(trunKey(cat,lang))}catch(e){}}
-function runClear(cat,lang){try{LS.removeItem(runKey(cat,lang))}catch(e){}}
+function trunClear(cat,lang){try{LS.removeItem(pk(trunKey(cat,lang)))}catch(e){}}
+function runClear(cat,lang){try{LS.removeItem(pk(runKey(cat,lang)))}catch(e){}}
 function runOpen(run,cat,lang,qs){if(!battle||battle.trial&&battle.trial.redo)return null;
  if(battle.trial){if(run){battle.trial.log=run.log.slice();battle.run=run;return run}
   const r={v:1,trial:1,cat,lang:lang||'',ui:UIL,levels:battle.trial.levels,d:today(),t:Date.now(),qs,i:0,res:'',ok:0,secs:0,log:[]};battle.run=r;runSave(r);return r}
@@ -4967,7 +4975,7 @@ function stepDown(cat,lang){const k=placeKey(cat,lang),p=store.get(k,null),L=lev
  const to=Math.max(r[1],L-Math.max(3,Math.ceil((L-r[1])/3)));
  store.set(k,Object.assign({},p,{L:to,dn:(p.dn||0)+1},p.dn?{}:{b:[...(p.b||[]),[L-1,L]]}));store.set(lvlKey(cat,lang),to);track('depart_baisse',{c:cat,l:lang||'',n:to});return true}
 let winCheck=null;
-function winKeep(cat,lang){const ks=[lvlKey(cat,lang),placeKey(cat,lang),'devoirs.got.'+cat,TKEY],get=k=>{try{return LS.getItem(k)}catch(e){return null}},old=ks.map(get);
+function winKeep(cat,lang){const ks=[lvlKey(cat,lang),placeKey(cat,lang),'devoirs.got.'+cat,TKEY].map(pk),get=k=>{try{return LS.getItem(k)}catch(e){return null}},old=ks.map(get);
  return()=>{const now=ks.map(get);let told=false;const check=winCheck=()=>ks.forEach((k,i)=>{if(now[i]===old[i]||now[i]==null||get(k)!==old[i])return;
    try{LS.setItem(k,now[i])}catch(e){}if(!told){told=true;track('erreur_js',{m:'victoire effacee puis reecrite : '+k,f:'10-combats.js'})}});
   [300,1500,4000,9000].forEach(ms=>setTimeout(()=>{if(winCheck===check)check()},ms))}}
@@ -6416,10 +6424,11 @@ function bestiaryScreen(cat){header(tt('Mon bestiaire'),'#');const cats=Object.k
  if(!cats.includes(cat))cat=store.get('devoirs-local.best',cats[0]);if(!cats.includes(cat))cat=cats[0];store.set('devoirs-local.best',cat);
  const grid=(lang)=>{const n=Math.max(monShown(cat,lang),gotTop(cat,lang)); /* JEU-180 */
   return `<div class="mgrid">${Array.from({length:n},(_,L)=>monCell(L,cat,lang,1)).join('')}</div>`};
+ const others=progsOf(cat).filter(p=>p&&p!==progHere()).map(p=>[p,gotLevels(cat,p)]).filter(x=>x[1].length);
  const v=beaten(cat),old=cat==='orthographe'?level('dictee','fr-FR'):0;
  view().innerHTML=`<div class="besttabs">${cats.map(c=>`<button class="chip" data-go="#bestiaire/${c}" aria-pressed="${c===cat}">${CATS[c].icon} ${esc(CATS[c].name)}</button>`).join('')}</div>
   <p class="pageline">${pl(v,tt('{n} monstre battu',{n:v}),tt('{n} monstres battus',{n:v}))}</p>
-  ${langCat(cat)?catLangs(cat).map(l=>{const n=gotN(cat,l);return `<p class="mlang">${langRow(cat,l)} · ${n>1?tt('{n} battus',{n}):tt('{n} battu',{n})}</p>${grid(l)}`}).join(''):grid()}${old?`<p class="mlang">${LANGS['fr-FR'].flag} ${tt('Les monstres des nombres')} · ${old>1?tt('{n} battus',{n:old}):tt('{n} battu',{n:old})}</p><div class="mgrid">${Array.from({length:old},(_,L)=>`<div class="ms got"><span>${monsterSVG(L,'dictee','fr-FR')}</span><small>${esc(monsterName(L,'dictee','fr-FR'))}</small></div>`).join('')}</div>`:''}`;
+  ${langCat(cat)?catLangs(cat).map(l=>{const n=gotN(cat,l);return `<p class="mlang">${langRow(cat,l)} · ${n>1?tt('{n} battus',{n}):tt('{n} battu',{n})}</p>${grid(l)}`}).join(''):grid()}${old?`<p class="mlang">${LANGS['fr-FR'].flag} ${tt('Les monstres des nombres')} · ${old>1?tt('{n} battus',{n:old}):tt('{n} battu',{n:old})}</p><div class="mgrid">${Array.from({length:old},(_,L)=>`<div class="ms got"><span>${monsterSVG(L,'dictee','fr-FR')}</span><small>${esc(monsterName(L,'dictee','fr-FR'))}</small></div>`).join('')}</div>`:''}${others.map(([p,G])=>`<p class="mlang">${UI_LANGS[progLang(p)].flag} ${UI_LANGS[progLang(p)].name} · ${G.length>1?tt('{n} battus',{n:G.length}):tt('{n} battu',{n:G.length})}</p><div class="mgrid">${G.map(L=>`<div class="ms got"><span>${monsterSVG(L,cat)}</span><small>${esc(monsterName(L,cat))}</small></div>`).join('')}</div>`).join('')}`;
  icoify(view());learnedWire(cat); // JEU-91: a beaten monster recalls what it taught
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
 function fitPerso(){view().querySelectorAll('.picks.two,.picks.full,.looks').forEach(g=>{
@@ -6497,7 +6506,7 @@ const STKS=()=>window.STK||{};
 function myStickers(){const l=[];Object.keys(CATS).filter(hasGear).forEach(c=>{if(STKS()[c])gearState(c).stickers.forEach(j=>l.push('s:'+c+':'+j))});
  Object.keys(CATS).filter(isShown).forEach(c=>{if(langCat(c)){const seen=new Set();
   if(c==='orthographe'){gotLevels('dictee','fr-FR').forEach(L=>l.push(`m:dictee:fr-FR:${L}`));[...new Set([...gotLevels(c),...gotLevels(c,'fr-FR')])].sort((a,b)=>a-b).forEach(L=>l.push(`m:${c}:${L}`));['en-GB','zh-CN'].forEach(g=>gotLevels(c,g).forEach(L=>l.push(`m:dictee:${g}:${L}`)));return}
-  catLangs(c).forEach(g=>gotLevels(c,g).forEach(L=>{if(seen.has(L))return;seen.add(L);l.push(`m:${c}:${g}:${L}`)}))}else gotLevels(c).forEach(L=>l.push(`m:${c}:${L}`))});return l}
+  catLangs(c).forEach(g=>gotLevels(c,g).forEach(L=>{if(seen.has(L))return;seen.add(L);l.push(`m:${c}:${g}:${L}`)}))}else [...new Set(progsOf(c).flatMap(p=>gotLevels(c,p||undefined)))].sort((a,b)=>a-b).forEach(L=>l.push(`m:${c}:${L}`)) /* LOC-19: beaten in any curriculum */});return l}
 function stickerArt(k){const p=String(k).split(':');
  if(p[0]==='s'){const e=(STKS()[p[1]]||[])[+p[2]],nl=newLook()&&NL.sticker&&NL.sticker(p[1],+p[2]);return nl?`<svg viewBox="0 0 64 64" aria-hidden="true">${nl}</svg>`:e?`<svg viewBox="0 0 64 64" aria-hidden="true">${e[1]}</svg>`:''}
  if(p[0]==='m')return p.length>3?monsterSVG(+p[3],p[1],p[2]):monsterSVG(+p[2],p[1]);return ''}
@@ -6945,7 +6954,7 @@ function ftueOpen(){const old=$('ftue');if(old)old.remove();const again=!!old;
 function ftueLang(el){const dev=String((navigator.languages&&navigator.languages[0])||navigator.language||'fr').slice(0,2).toLowerCase();
  const ls=Object.keys(UI_LANGS).sort((a,b)=>(b===dev)-(a===dev));
  el.innerHTML=`<div class="fcard flang"><div class="flangs" role="group" aria-label="Choisis ta langue · Choose your language · 选择语言">${ls.map(l=>`<button class="btn big fl" data-ui="${l}"><span class="flflag">${UI_LANGS[l].flag}</span><b>${esc(UI_LANGS[l].name)}</b>${UI_LANGS[l].sub?` <small>${esc(UI_LANGS[l].sub)}</small>`:''}${uiDone(l)?'':` <small class="flprep">(${tt('en préparation')})</small>`}</button>`).join('')}</div></div>`;
- el.querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{const l=b.dataset.ui;sfx('pop');store.set('devoirs.lang',l);store.set('devoirs.ftuestep','parent');track('ftue_etape',{etape:'langue',l});
+ el.querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{const l=b.dataset.ui;sfx('pop');if(l!==UIL)progMark();store.set('devoirs.lang',l);store.set('devoirs.ftuestep','parent');track('ftue_etape',{etape:'langue',l});
   if(famAdding()){store.set('devoirs.ftuestep','form');if(l!==UIL)setTimeout(()=>location.reload(),150);else ftueParent(el);return} // PAR-42
   store.set('devoirs.ftuestep','kid');ftueKid(el,l)})}
 const inLang=(l,f)=>{const was=I18N.lang;I18N.lang=l||was;try{return f()}finally{I18N.lang=was}};
@@ -7185,8 +7194,8 @@ function langFollow(l){const ov=UI_VOICE,nv=(UI_LANGS[l]||{}).voice,cur=store.ge
  const base=Array.isArray(cur)&&cur.length?cur:profLangs(),n=base.filter(x=>x!==ov);if(!n.includes(nv))n.unshift(nv);store.set('devoirs.langs',n)}
 function languageScreen(){header(tt('Choix de la langue'),'#espace/reglages');
  view().innerHTML=`<p class="sect">${tt("La langue de l'app")}</p><div class="chips">${Object.keys(UI_LANGS).map(l=>`<button class="chip" data-ui="${l}" aria-pressed="${l===UIL}">${UI_LANGS[l].flag} ${esc(UI_LANGS[l].name)}${UI_LANGS[l].sub?` <small>${esc(UI_LANGS[l].sub)}</small>`:''}${uiDone(l)?'':` <small>(${tt('en préparation')})</small>`}</button>`).join('')}</div>
-  <p class="note" style="text-align:left;margin:0">${tt("Les textes pas encore traduits restent en français. La lecture et l'orthographe passent aussi dans la nouvelle langue.")}</p>`;
- view().querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{const l=b.dataset.ui;if(l===UIL)return;langFollow(l);store.set('devoirs.lang',l);sfx('pop');setTimeout(()=>location.reload(),150)})}
+  <p class="note" style="text-align:left;margin:0">${tt("Les textes pas encore traduits restent en français. La lecture et l'orthographe passent aussi dans la nouvelle langue. Chaque programme garde son niveau, et les cadeaux gagnés restent.")}</p>`;
+ view().querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{const l=b.dataset.ui;if(l===UIL)return;progMark();langFollow(l);store.set('devoirs.lang',l);sfx('pop');setTimeout(()=>location.reload(),150)})}
 
 const BK_DIR='backups',BK_GAP=6*3600e3;
 const BK_WHY={auto:tt('Automatique (nouvelle version)'),manuel:tt('Faite à la main'),'avant-restauration':tt('Juste avant une restauration'),'avant-retrait-enfant':tt('Juste avant de retirer un enfant')};
@@ -7221,7 +7230,7 @@ async function bkRead(path){let f;if(window.mmCompte)f=await mmCompte.bkRead(pat
   f=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));if(!f||!f.data||typeof f.data!=='object')throw new Error('Sauvegarde illisible.')}
  const no=bkCheck(f.data);if(no)throw new Error(no);return f}
 function bkSummary(data){const g=k=>{try{return JSON.parse(data[k])}catch(e){return null}},nm=g('devoirs.name'),t=g('devoirs.tests');
- const lv=Object.keys(data).filter(k=>k.startsWith('devoirs.lvl.')).sort().map(k=>{const [c,l]=k.slice(12).split('.');return `${CATS[c]?CATS[c].name:c}${l&&LANGS[l]?' '+LANGS[l].flag:''} ${(+g(k)||0)+1}`});
+ const lv=Object.keys(data).filter(k=>k.startsWith('devoirs.lvl.')).sort().map(k=>{const [c,l]=k.slice(12).split('.');return `${CATS[c]?CATS[c].name:c}${l&&LANGS[l]?' '+LANGS[l].flag:l&&UI_LANGS[l.slice(1)]?' '+UI_LANGS[l.slice(1)].flag:''} ${(+g(k)||0)+1}`});
  return `${nm?`<b>${esc(nm)}</b> · `:''}${Array.isArray(t)?pl(t.length,tt('{n} combat',{n:t.length}),tt('{n} combats',{n:t.length})):tt('aucun combat')}${lv.length?` · ${tt('niveaux : {l}',{l:esc(lv.join(', '))})}`:''}`}
 async function bkRestore(path){if(SBX)throw new Error(tt("Pas pendant l'essai du premier lancement."));const f=await bkRead(path);
  await bkSave(bkSnap(),'avant-restauration');
@@ -7270,28 +7279,31 @@ function backupsScreen(){header(tt('Restauration des sauvegardes'),'#espace/regl
 if(!window.LECT){const s=document.createElement('script');s.src='lecture.js?v='+Date.now();s.onload=()=>{if(C&&window.LECT)route()};document.head.appendChild(s)}
 if(C){if(location.hash.length>1)setTimeout(route);else route()} // without the content (no key yet), sync.js shows the key screen
 function dipAll(){return store.get('devoirs.diplomas',null)||{}}
-function dipId(cat,lang,k){return cat+'|'+(lang||'')+'|'+k}
+function dipId(cat,lang,k){return cat+'|'+(lang||(PROG_X&&(cat==='*'||PROG_CATS.includes(cat))?PROG_X.slice(1):''))+'|'+k}
 function dipRanges(cat,lang){let R=CLASS_RANGES[cat];if(R&&!Array.isArray(R))R=R[lang]||null;return R||[]}
 function bossClass(cat,lang,L){const r=dipRanges(cat,lang).find(x=>x[2]===L);return r?r[0]:null}
 function dipList(){const out=[],ks=[];
  shown().filter(c=>CLASS_RANGES[c]&&!catSoon(c)).forEach(cat=>catLangs(cat).forEach(lang=>dipRanges(cat,lang).forEach(([k,,b])=>{out.push({id:dipId(cat,lang,k),cat,lang,k,L:b});if(!ks.includes(k))ks.push(k)})));
- ks.filter(k=>['CP','CE1','CE2'].includes(k)).forEach(k=>out.push({id:'*||'+k,cat:'*',lang:'',k,grand:1}));return out}
+ ks.filter(k=>['CP','CE1','CE2'].includes(k)).forEach(k=>out.push({id:dipId('*','',k),cat:'*',lang:'',k,grand:1}));return out}
 function dipGrandDone(k,D){const l=dipList().filter(x=>!x.grand&&x.k===k);return l.length>0&&l.every(x=>D[x.id])}
 function diplomaWin(cat,lang,L){const k=bossClass(cat,lang,L);if(!k)return [];const D=dipAll(),id=dipId(cat,lang,k),got=[];
  if(!D[id]){D[id]=today();got.push(id)}
- if(got.length&&!D['*||'+k]&&dipGrandDone(k,D)){D['*||'+k]=today();got.push('*||'+k)}
+ const gr=dipId('*','',k);if(got.length&&!D[gr]&&dipGrandDone(k,D)){D[gr]=today();got.push(gr)}
  if(got.length){store.set('devoirs.diplomas',D);store.set('devoirs.dipdue',[...dipDue(),...got]);got.forEach(i=>track('diplome',{id:i}))}return got}
 function dipDue(){const D=dipAll();return (store.get('devoirs.dipdue',null)||[]).filter(id=>D[id])}
 function diplomaFirst(then){const d=dipDue();if(d.length)setTimeout(()=>diplomaReveal(d,then),450);else then()}
 function dipParse(id){const [cat,lang,k]=id.split('|');return{cat,lang,k,grand:cat==='*'}}
-function dipSubject(cat,lang){return SECTIONS[cat]?SECTIONS[cat][1]+(lang&&LANGS[lang]?' · '+langTitle(lang):''):''}
+function dipProg(cat,lang){if(!PROG0||!(cat==='*'||PROG_CATS.includes(cat)))return '';const l=lang?String(lang).slice(1):PROG0;return l!==UIL&&UI_LANGS[l]?' · '+UI_LANGS[l].name:''}
+function dipClass(cat,lang,k){const l=dipProg(cat,lang)?lang?String(lang).slice(1):PROG0:'';return !l?CLASS_NAME(k):l==='fr'?k:(I18N[l]||{})[k]||k}
+function dipSubject(cat,lang){return SECTIONS[cat]?SECTIONS[cat][1]+(lang&&LANGS[lang]?' · '+langTitle(lang):'')+dipProg(cat,lang):''}
+function dipKept(D,L){const known=new Set(L.map(x=>x.id));return Object.keys(D).filter(id=>!known.has(id)).map(id=>({id,...dipParse(id)})).filter(x=>x.grand?PROG0:PROG0&&PROG_CATS.includes(x.cat)&&isShown(x.cat))}
 function dipDate(d){try{return new Date(d+'T12:00:00').toLocaleDateString(UI_LOC,{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}}
 function dipArt(f){return `<img src="art/bord/lw/${f}.webp" alt="" draggable="false">`}
 function dipIcon(cat,grand){return grand?`<span class="dipart">${dipArt('1f3c5')}</span>`:`<span class="dipart">${ico(cat)||(SECTIONS[cat]||['📜'])[0]}</span>`}
 function dipThumb(x){return x.grand?`<span class="dipth grand">${dipArt('1f3c5')}</span>`:`<span class="dipth">${ico(x.cat)}</span>`}
 function diplomaCard(id,date){const {cat,lang,k,grand}=dipParse(id),who=heroName()||childName()||'';
- const what=grand?tt('pour avoir terminé le {classe} dans toutes ses matières !',{classe:CLASS_NAME(k)})
-  :tt('pour avoir terminé le {classe} en {matiere}',{classe:CLASS_NAME(k),matiere:dipSubject(cat,lang)});
+ const what=grand?tt('pour avoir terminé le {classe} dans toutes ses matières !',{classe:dipClass(cat,lang,k)+dipProg(cat,lang)})
+  :tt('pour avoir terminé le {classe} en {matiere}',{classe:dipClass(cat,lang,k),matiere:dipSubject(cat,lang)});
  return `<div class="dipl${grand?' grand':''}"><div class="dipin">
   <div class="dipico">${dipIcon(cat,grand)}</div>
   <div class="diptitle">${grand?tt('Grand diplôme'):tt('Diplôme')}</div>
@@ -7314,7 +7326,7 @@ function diplomaReveal(ids,after){if(!ids||!ids.length){if(after)after();return}
 function diplomaPrint(id){const old=$('dprint');if(old)old.remove();const d=document.createElement('div');d.id='dprint';d.innerHTML=diplomaCard(id,dipAll()[id]);document.body.appendChild(d);document.body.classList.add('printing');
  const done=()=>{document.body.classList.remove('printing');d.remove();window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
  setTimeout(()=>{try{window.print()}catch(e){done()}},400)}
-function diplomasScreen(open){header(tt('Mes diplômes'),'#');const D=dipAll(),L=dipList(),have=L.filter(x=>D[x.id]).sort((a,b)=>(b.grand||0)-(a.grand||0)||String(D[b.id]).localeCompare(String(D[a.id])));
+function diplomasScreen(open){header(tt('Mes diplômes'),'#');const D=dipAll(),L=dipList(),have=[...L.filter(x=>D[x.id]),...dipKept(D,L)].sort((a,b)=>(b.grand||0)-(a.grand||0)||String(D[b.id]).localeCompare(String(D[a.id])));
  if(open&&D[open]){view().innerHTML=`<div class="dipbig">${diplomaCard(open,D[open])}</div><div class="row"><button class="btn main big" id="dprintb">${tt('Imprimer')}</button><button class="btn big" id="dback">${tt('Mes diplômes')}</button></div>
   <p class="heard">${tt("Sur l'iPad, la fenêtre d'impression permet aussi d'enregistrer le diplôme en PDF.")}</p>`;
   $('dprintb').onclick=()=>diplomaPrint(open);$('dback').onclick=()=>go('#diplomes');header(tt('Mes diplômes'),'#diplomes');return}
@@ -7323,7 +7335,7 @@ function diplomasScreen(open){header(tt('Mes diplômes'),'#');const D=dipAll(),L
  view().innerHTML=`${have.length?`<div class="diplist">${have.map(x=>`<button class="dipmini" data-d="${esc(x.id)}" aria-label="${esc(x.grand?tt('Grand diplôme'):tt('Diplôme'))}">${diplomaCard(x.id,D[x.id])}</button>`).join('')}</div>`
   :`<div class="dipnone"><img src="${GUIDE.img('point')}" alt="" draggable="false"><p>${G_SAY.dipNone}</p></div>`}
   ${misVitrine()}
-  ${next.length?`<p class="sect">${tt('Les prochains diplômes')}</p><div class="dipnext">${next.map(x=>{if(soon(x))return `<div class="dipn soon" style="--dc:var(--t-${x.cat})"><span class="dipni">${ico(x.cat)||SECTIONS[x.cat][0]}</span><span><b>${esc(dipSubject(x.cat,x.lang))}</b><small>${tt('Niveau {classe}',{classe:CLASS_NAME(x.k)})}</small></span>${lockBadge(0)}</div>`;const n=level(x.cat,x.lang||undefined),p=Math.max(0,Math.min(100,Math.round(100*n/(x.L+1))));return `<button class="dipn" data-go="#${x.cat}/test${x.lang?'/'+x.lang:''}" style="--dc:var(--t-${x.cat})" aria-label="${esc(tt('Aller au combat : {s}',{s:dipSubject(x.cat,x.lang)}))}"><span class="dipni">${ico(x.cat)||SECTIONS[x.cat][0]}</span><span><b>${esc(dipSubject(x.cat,x.lang))}</b><small>${tt('Diplôme du {classe} : bats le grand boss du niveau {L}',{classe:CLASS_NAME(x.k),L:x.L+1})}</small><span class="dipbar" aria-hidden="true"><i style="width:${p}%"></i></span></span><span class="dipnl">${n} / ${x.L+1}</span><span class="dipgo" aria-hidden="true">›</span></button>`}).join('')}</div>`:''}`; // JEU-127 (Glums 26/12): her stamps and medals come before the next diplomas, right under the ones she won
+  ${next.length?`<p class="sect">${tt('Les prochains diplômes')}</p><div class="dipnext">${next.map(x=>{if(soon(x))return `<div class="dipn soon" style="--dc:var(--t-${x.cat})"><span class="dipni">${ico(x.cat)||SECTIONS[x.cat][0]}</span><span><b>${esc(dipSubject(x.cat,dipParse(x.id).lang))}</b><small>${tt('Niveau {classe}',{classe:CLASS_NAME(x.k)})}</small></span>${lockBadge(0)}</div>`;const n=level(x.cat,x.lang||undefined),p=Math.max(0,Math.min(100,Math.round(100*n/(x.L+1))));return `<button class="dipn" data-go="#${x.cat}/test${x.lang?'/'+x.lang:''}" style="--dc:var(--t-${x.cat})" aria-label="${esc(tt('Aller au combat : {s}',{s:dipSubject(x.cat,dipParse(x.id).lang)}))}"><span class="dipni">${ico(x.cat)||SECTIONS[x.cat][0]}</span><span><b>${esc(dipSubject(x.cat,dipParse(x.id).lang))}</b><small>${tt('Diplôme du {classe} : bats le grand boss du niveau {L}',{classe:CLASS_NAME(x.k),L:x.L+1})}</small><span class="dipbar" aria-hidden="true"><i style="width:${p}%"></i></span></span><span class="dipnl">${n} / ${x.L+1}</span><span class="dipgo" aria-hidden="true">›</span></button>`}).join('')}</div>`:''}`; // JEU-127 (Glums 26/12): her stamps and medals come before the next diplomas, right under the ones she won
  const dn=view().querySelector('.dipnone img');if(dn){dn.onclick=()=>{sfx('pop');gSpeak(G_SAY.dipNone)};setTimeout(()=>{if(dn.isConnected&&!$('ftip'))gSpeak(G_SAY.dipNone)},1200)}
  view().querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>go('#diplomes/'+encodeURIComponent(b.dataset.d)));
  view().querySelectorAll('.dipn[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}

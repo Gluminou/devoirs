@@ -46,7 +46,16 @@ const LS=SBX?(()=>{const m=SBX.d,own=k=>String(k).indexOf('devoirs.')===0,has=k=
   removeItem:k=>{if(own(k)){delete m[k];sbxSave()}else PLS.removeItem(k)},key:i=>keys()[i]??null,get length(){return keys().length}}})():PLS;
 function sbxStart(){try{sessionStorage.setItem(SBX_KEY,JSON.stringify({at:Date.now(),d:{}}))}catch(e){return}location.replace(location.pathname)}
 function sbxQuit(){try{sessionStorage.removeItem(SBX_KEY)}catch(e){}location.replace(location.pathname)}
-const store={get(k,d){try{const v=LS.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){let s,b=null;try{s=JSON.stringify(v);b=LS.getItem(k);LS.setItem(k,s);if(b===s||LS.getItem(k)!==b)return SF.m.size?saveDone(k):undefined}catch(e){}try{saveFail(k,s,b)}catch(e){}}};
+/* LOC-19 (31/12/2026): one progress per curriculum. Maths, science, geography and history follow the app's language, so the level
+   reached in French says nothing about Year 2. The curriculum the child began with keeps its keys as they were (nothing is moved);
+   devoirs.prog0 = that one, written the first time the language changes (progMark). In another language, the same keys end with
+   .@<language> (devoirs.lvl.maths.@en): levels, exercises, fights, naps, first fight, counts and mistakes. The presents, the
+   seen ones, the album and the clothes are shared: one present per monster, whatever the curriculum (rowsWon, 08-avatar.js).
+   pk = the page's key -> the stored key. A key that names its curriculum is left as it is; .@ alone = the first one. */
+const PROG_CATS=['maths','geo','science','histoire'],PROG_RE=/^devoirs\.(?:(?:lvl|ex|place|cd|run|trun|stars)\.(?:maths|geo|science|histoire)(?:\.|$)|[mgsh]\.|[mgsh]miss$)/;
+let PROG0='',PROG_X=''; // the first curriculum ('' while there is only one), and the end of the keys of this one
+const pk=k=>{k=String(k);return k.endsWith('.@')?k.slice(0,-2):PROG_X&&!/\.@[a-z]+$/.test(k)&&PROG_RE.test(k)?k+PROG_X:k};
+const store={get(k,d){k=pk(k);try{const v=LS.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){k=pk(k);let s,b=null;try{s=JSON.stringify(v);b=LS.getItem(k);LS.setItem(k,s);if(b===s||LS.getItem(k)!==b)return SF.m.size?saveDone(k):undefined}catch(e){}try{saveFail(k,s,b)}catch(e){}}};
 // TEC-61: the saves this device refuses (61-sauvegarde-refusee.js)
 const SF_K='mm.sauvegarde-refusee',SF={m:new Map(),t:0,d:'',was:''};try{if(!localStorage.getItem(SF_K))localStorage.setItem(SF_K,'0000-00-00')}catch(e){}
 /* Language of the app (localisation, Glums 2026-12-21; i18n.js holds the translations and tt()). Chosen per profile in
@@ -55,6 +64,14 @@ const SF_K='mm.sauvegarde-refusee',SF={m:new Map(),t:0,d:'',was:''};try{if(!loca
    sentences (not of the dictation, whose languages stay the ones chosen for the child). */
 const UI_LANGS={fr:{name:'Français',flag:'🇫🇷',loc:'fr-FR',voice:'fr-FR'},en:{name:'English',flag:'🇬🇧',loc:'en-GB',voice:'en-GB'},zh:{name:'中文',sub:'zhōngwén',flag:'🇨🇳',loc:'zh-CN',voice:'zh-CN'}};
 const UIL=(l=>UI_LANGS[l]?l:'fr')(store.get('devoirs.lang','fr'));
+PROG0=(l=>UI_LANGS[l]?l:'')(store.get('devoirs.prog0',''));PROG_X=PROG0&&PROG0!==UIL?'.@'+UIL:'';
+// the curricula a child may have played in a subject, as the language part of the keys ('@' = the first one, '' = the only one)
+const progsOf=cat=>PROG0&&PROG_CATS.includes(cat)?['@',...Object.keys(UI_LANGS).filter(l=>l!==PROG0).map(l=>'@'+l)]:[''];
+const progHere=()=>PROG_X.slice(1)||(PROG0?'@':''),progLang=p=>p==='@'?PROG0:p.slice(1);
+// before the app changes its language: the curriculum she has begun keeps the keys without an end. Until 4.176 a change left
+// devoirs.langs as it was (LOC-17): a profile whose languages do not hold the app's one began in the first of them.
+function progMark(){if(PROG0||!PROG_CATS.some(c=>store.get('devoirs.lvl.'+c,0)>0||store.get('devoirs.place.'+c,null)))return;
+ const ls=store.get('devoirs.langs',null),old=Array.isArray(ls)&&ls.length&&!ls.includes(UI_VOICE)&&Object.keys(UI_LANGS).find(l=>UI_LANGS[l].voice===ls[0]);store.set('devoirs.prog0',old||UIL)}
 const UI_LOC=UI_LANGS[UIL].loc,UI_VOICE=UI_LANGS[UIL].voice;
 if(!window.I18N||typeof window.tt!=='function'){window.I18N={en:{},zh:{}};window.tt=(fr,v)=>(fr=String(fr).split('|')[0],v?fr.replace(/\{(\w+)\}/g,(m,k)=>Object.prototype.hasOwnProperty.call(v,k)?String(v[k]):m):fr)}
 I18N.lang=UIL;document.documentElement.lang=UIL==='zh'?'zh-Hans':UIL==='en'?'en-GB':'fr';
