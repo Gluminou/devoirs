@@ -2324,3 +2324,15 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
 .dipn.soon{cursor:default;position:relative;padding-right:56px}.dipn.soon .dipni,.dipn.soon b{opacity:.45}.dipn.soon:active{transform:none}.dipn.soon .lk{left:auto;right:14px;margin:-17px 0 0}
 /* TEC-62: a drawing that did not come, and how far the reserve is (Espace parents) */
 .imgout{visibility:hidden!important}#hlst{color:var(--muted);font-weight:700}
+/* ART-44 (31/12, campagne de test du CP): on a short screen (small computer window, phone), an exercise keeps its answers in
+   view: « Écouter » alone goes to the top right corner, the answer line is lower, and 60-question-tient.js makes the
+   picture smaller if that is not enough */
+@media (max-height:760px){
+ body:not(.battle) #view{position:relative}
+ body:not(.battle) #view>.row:has(>#qsay:only-child){position:absolute;right:0;top:0;margin:0}
+ body:not(.battle) #view>.row>#qsay:only-child{font-size:15px;padding:6px 10px;min-height:0}
+ body:not(.battle) #view>.row>#qsay:only-child :is(img,svg){width:30px;height:30px}
+ body:not(.battle) .answer{min-height:60px;font-size:46px}
+}
+/* on a phone the word would cover the name of the exercise: the loudspeaker alone, as on the answers */
+@media (max-height:760px) and (max-width:600px){body:not(.battle) #view>.row>#qsay:only-child{font-size:0;gap:0;padding:6px 8px}}
