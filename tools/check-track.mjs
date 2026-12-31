@@ -6,13 +6,14 @@
 //    field outside TRACK, keeps a value longer than allowed, writes while the parents' switch is off, or the page
 //    asks the network for anything on load.
 //   node tools/check-track.mjs
+import { pageBrute } from './page-brute.mjs';
 import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 
 const root = resolve(new URL('..', import.meta.url).pathname);
-const html = readFileSync(resolve(root, 'index.html'), 'utf8');
+const html = pageBrute(); // TEC-67: the published page has no comments left
 const bad = [];
 
 // 1. static

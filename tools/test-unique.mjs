@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'index.html'), 'utf8');
+import { pageBrute } from './page-brute.mjs';
+const src = pageBrute(); // TEC-67: the published page has no comments left
 const cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); if (i < 0 || j < 0) throw new Error('test-unique: cannot find ' + a); return src.slice(i, j); };
 const codeFor = UIL => `
 const pl=(n,o,m)=>n>1?m:o,UIL='${UIL}',UI_VOICE='fr-FR',tt=(x,v)=>String(x).split('|')[0].replace(/\\{(\\w+)\\}/g,(m,k)=>v&&k in v?v[k]:m),tc=x=>x;
