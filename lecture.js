@@ -1671,7 +1671,7 @@ const lookOf=(pk,c)=>pk===EN?(c==='e'?'ao':LOOK[c]||''):LOOK[c]||'';
 // accepted. When the last word may move, its full stop stays at the end of the line, not on the word (looseEnd).
 const ORDER_ALSO={'Dad and Pam sit.':['Pam and Dad sit.'],'Tim and Sid nap.':['Sid and Tim nap.'],'Pip is mad at Dad.':['Dad is mad at Pip.'],'Pop the pen in a cup.':['Pop a pen in the cup.'],
  'Get the jug and the cup.':['Get the cup and the jug.'],'Ben had a doll and a bell.':['Ben had a bell and a doll.'],'I had chips with fish.':['I had fish with chips.'],'Zak can zip up the bag.':['Zak can zip the bag up.'],
- 'He has a book and a coat.':['He has a coat and a book.'],'We are all in the boat.':['We all are in the boat.'],'I can see a bird in the tree.':['I can see the bird in a tree.'],'We had bread and jelly for tea.':['We had jelly and bread for tea.'],
+ 'He has a book and a coat.':['He has a coat and a book.'],'We are all in the boat.':['We all are in the boat.'],'I can see a bird in the tree.':['I can see the bird in a tree.'],
  'She won a medal at the hospital.':['She won the medal at a hospital.'],'I carried the strawberries home.':['I carried home the strawberries.'],'The kind teacher smiled happily.':['The kind teacher happily smiled.'],
  'The spider moved slowly and quietly.':['The spider moved quietly and slowly.'],
  'Lola rit avec Amine.':['Amine rit avec Lola.'],'Lola sourit à Mamie.':['Mamie sourit à Lola.'],'Lola va danser avec Léo.':['Léo va danser avec Lola.'],'Lola nage avec Papa.':['Papa nage avec Lola.'],
