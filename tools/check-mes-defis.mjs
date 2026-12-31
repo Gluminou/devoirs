@@ -55,7 +55,32 @@ const run = async (nom, viewport) => {
   await ouvrir(); ok(await p.locator('#reveal').count() === 0, 'un tampon déjà posé revient');
   await ctx.close();
 };
-await Promise.all([run('iPad', { width: 1180, height: 820 }), run('téléphone', { width: 390, height: 844 })]).catch(e => bad.push(e.message.split('\n').slice(0, 3).join(' ')));
+// JEU-159 (vidéo de Glums, 28/12/2026) : le défi de Lecture n'avait pas de langue. Il s'ouvrait dans le dernier onglet
+// utilisé et se cochait dans n'importe quelle langue. Il en a une pour la journée, avec son drapeau, comme en Orthographe.
+const langues = async () => {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block' }), p = await ctx.newPage(), ok = (c, m) => { if (!c) bad.push('langue du défi de Lecture : ' + m); };
+  p.on('pageerror', e => ok(false, `erreur JavaScript : ${e.message}`)); p.setDefaultTimeout(8000);
+  const c = JSON.parse(SEED['devoirs-content']); c.sections = ['lecture', ...c.sections];
+  await p.addInitScript(s => { if (!localStorage.getItem('devoirs.name')) for (const k in s) localStorage.setItem(k, s[k]); }, { ...SEED, 'devoirs-content': JSON.stringify(c), 'devoirs.langs': '["fr-FR","en-GB","zh-CN"]', 'devoirs.guide': '["mesdefis","rangees"]' });
+  await p.goto(`http://127.0.0.1:${srv.address().port}/index.html`);
+  await p.evaluate(() => { document.querySelectorAll('.as-lock,#ftue').forEach(x => x.remove()); document.documentElement.classList.remove('as-locked'); window.placeNeeded = () => false; window.ftuePicking = () => false; });
+  // un défi du jour déjà tiré sans langue (version d'avant), le dernier onglet en mandarin, de la lecture en français ce jour
+  await p.evaluate(() => { const d = today(), lu = (lang, sec) => ({ id: 's' + lang, a: 'lecture', d, sec, n: 8, ok: 8, lang }); store.set(SLOG, [lu('fr-FR', 600), lu('zh-CN', 60)]);
+    store.set('devoirs.mission', { d, list: [{ c: 'lecture' }, { c: 'maths' }], done: [], v: 2 }); localStorage.setItem('devoirs-local.lect.lang', 'zh-CN'); go('#defis'); }); await p.waitForTimeout(600);
+  const m = await p.evaluate(() => missionToday()); ok(m.list[0].l === 'en-GB', `un défi tiré sans langue devrait prendre la plus délaissée, il a « ${m.list[0].l} »`);
+  ok(!m.list[1].l, 'les Maths ont reçu une langue'); ok(await p.locator('.dt[data-df="0"] .fl').count() === 1, 'pas de drapeau sur « Mes défis »');
+  for (const onglet of ['zh-CN', 'fr-FR']) { await p.evaluate(l => { localStorage.setItem('devoirs-local.lect.lang', l); go('#defis'); }, onglet); await p.waitForTimeout(600); await p.tap('.dt[data-df="0"]'); await p.waitForTimeout(700);
+    ok(await p.evaluate(() => localStorage.getItem('devoirs-local.lect.lang')) === 'en-GB' && (await p.evaluate(() => location.hash)).startsWith('#lecture/exercice/en-GB'), `après l'onglet ${onglet}, le défi ne s'ouvre pas dans sa langue`); }
+  const fini = l => p.evaluate(l => { sessionDone('lecture', false, 8, 8, 60, l); return missionToday().done.length; }, l);
+  ok(await fini('fr-FR') === 0, 'le défi anglais se coche avec un exercice en français'); ok(await fini('en-GB') === 1, 'le défi ne se coche pas dans sa langue');
+  const r = await p.evaluate(() => { const o = {}; store.set('devoirs.langs', ['fr-FR', 'zh-CN']); o.fait = missionToday().list[0].l; // déjà fait : inchangé
+    const m = missionToday(); m.done = []; store.set('devoirs.mission', m); o.retiree = missionToday().list[0].l; // langue retirée par un parent
+    store.set('devoirs.langs', ['fr-FR', 'en-GB', 'zh-CN']); store.set('devoirs.mission', null); store.set(SLOG, store.get(SLOG, []).concat({ id: 'z', a: 'lecture', d: today(), sec: 3000, n: 8, ok: 8, lang: 'fr-FR' })); o.neuf = missionToday().list; return o; });
+  ok(r.fait === 'en-GB', 'un défi déjà fait change de langue'); ok(['fr-FR', 'zh-CN'].includes(r.retiree), 'une langue retirée par un parent reste dans le défi');
+  const lec = r.neuf.findIndex(x => x.c === 'lecture'); ok(lec === 2 && r.neuf[2].l === 'fr-FR', `la Lecture comme matière préférée devrait prendre la langue la plus lue : ${JSON.stringify(r.neuf)}`);
+  await ctx.close();
+};
+await Promise.all([langues(), run('iPad', { width: 1180, height: 820 }), run('téléphone', { width: 390, height: 844 })]).catch(e => bad.push(e.message.split('\n').slice(0, 3).join(' ')));
 await b.close(); srv.close();
 if (bad.length) { console.error(`Mes défis, ${bad.length} problème(s) :\n  - ` + bad.join('\n  - ')); process.exit(1); }
 console.log('Mes défis : du bouton de l\'accueil au dixième tampon, chaque étape mène à la suivante et chaque cadeau arrive une fois.');

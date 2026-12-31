@@ -21,13 +21,21 @@ function misCard(){return 10}
 function misCount(){return Math.max(0,Math.floor(+store.get('devoirs.missionstk',0)||0))}
 // the subjects she could be challenged on, Orthographe once per language
 function misCands(){const l=[];shown().filter(c=>!catSoon(c)&&!subjectLocked(c)).forEach(c=>{if(c==='orthographe')dLangs().forEach(g=>l.push({c,l:g}));else l.push({c})});return l}
-function misPick(){const L=store.get(SLOG,[])||[],t0=Date.parse(today()),wk=dstr(new Date(Date.now()-6*864e5));
- const S=misCands().map(x=>{let last='',sec=0;L.forEach(e=>{if(!e||!isAct(e,x.c,x.l))return;if(e.d>last)last=e.d;if(e.d>=wk)sec+=+e.sec||0});
-  const days=last?Math.round((t0-Date.parse(last))/864e5):30;return Object.assign({},x,{sec,days,score:Math.min(days,14)*600-sec})});
+// each with the days since she last played it, the time spent on it this week, and how much it is left aside (score)
+function misRank(l){const L=store.get(SLOG,[])||[],t0=Date.parse(today()),wk=dstr(new Date(Date.now()-6*864e5));
+ return l.map(x=>{let last='',sec=0;L.forEach(e=>{if(!e||!isAct(e,x.c,x.l))return;if(e.d>last)last=e.d;if(e.d>=wk)sec+=+e.sec||0});
+  const days=last?Math.round((t0-Date.parse(last))/864e5):30;return Object.assign({},x,{sec,days,score:Math.min(days,14)*600-sec})})}
+/* JEU-159 (Glums' video, 28/12): the Lecture challenge had no language: it opened in the last tab used (Mandarin, then
+   French) and any language ticked it. Lecture is still chosen as one subject, so that it does not come more often than
+   before, then it gets one of her languages for the day: the one left aside the most, or, when Lecture is there as the
+   subject she likes, the one she reads the most. '' = no language (another subject) */
+function misLang(c,fav){const G=langCat(c)?catLangs(c):[];if(!G.length)return '';
+ return misRank(G.map(l=>({c,l}))).sort((a,b)=>fav?b.sec-a.sec||a.days-b.days:b.score-a.score)[0].l}
+function misPick(){const S=misRank(misCands());
  // the two left aside the most (one per subject), then the one she spent the most time on this week
- const out=[],took=new Set(),take=x=>{out.push(x.l?{c:x.c,l:x.l}:{c:x.c});took.add(x.c)};
+ const out=[],took=new Set(),take=(x,fav)=>{const l=x.l||misLang(x.c,fav);out.push(l?{c:x.c,l}:{c:x.c});took.add(x.c)};
  S.slice().sort((a,b)=>b.score-a.score).forEach(x=>{if(out.length<2&&!took.has(x.c))take(x)});
- const fav=S.filter(x=>!took.has(x.c)).sort((a,b)=>b.sec-a.sec||a.days-b.days)[0];if(fav)take(fav);return out}
+ const fav=S.filter(x=>!took.has(x.c)).sort((a,b)=>b.sec-a.sec||a.days-b.days)[0];if(fav)take(fav,true);return out}
 // JEU-103 (Glums 26/12, first launch: « Défi terminé » before anyone spoke of challenges): on a profile made by the first
 // launch, no challenge during the first session, so the first fight ticks nothing. devoirs.misgate = {d, left?} from the
 // end of the first launch; they open, all new, on the first return to home after the screen of the end of the first
@@ -54,6 +62,10 @@ function missionToday(){if(!misOn()||typeof C==='undefined'||!C||!misGate())retu
  if(m.v===2&&!m.st&&m.list.length&&m.done.length>=m.list.length)misStamp(m);
  // CON-157: a challenge drawn before Orthographe was behind its padlock: another subject takes its place
  const k=m.list.findIndex((x,i)=>subjectLocked(x.c)&&!m.done.includes(i));if(k>=0){const y=misCands().find(x=>!m.list.some(z=>z.c===x.c));if(y)m.list[k]=y;else if(m.list.length>1&&!m.done.length)m.list.splice(k,1);store.set('devoirs.mission',m)}
+ // JEU-159: a challenge drawn before it had a language, or whose language a parent has taken away since, gets one for the
+ // rest of the day. One already done is left as it is
+ m.list.forEach((x,i)=>{if(m.done.includes(i)||!langCat(x.c))return;const G=catLangs(x.c);
+  if(G.length&&!G.includes(x.l)){m.list[i]={c:x.c,l:misLang(x.c)};store.set('devoirs.mission',m)}});
  return m}
 /* JEU-184 (31/12, ChatGPT MM1-04): the app left open all night still showed the day before's challenges in the morning,
    « Terminé » included, until another page was opened. When the date changes, home, « Mes défis » and a subject's page

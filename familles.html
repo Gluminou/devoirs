@@ -2125,7 +2125,7 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
 const MM_GROW=/^devoirs\.(@[^.]+\.)?((lvl|seen)\.|missionstk$|mini\.[^.]+\.best$)/;
 const MM_MERGE=(k,b,l,r,latest)=>{if(!/^devoirs\.(@[^.]+\.)?mission$/.test(k))return;let L,R;try{L=JSON.parse(l);R=JSON.parse(r)}catch(e){return}
  if(!L||!R||!L.d||!R.d||!Array.isArray(L.list)||!Array.isArray(R.list))return;if(L.d!==R.d)return L.d>R.d?l:r;
- const x=L.done||[],y=R.done||[];if(JSON.stringify(L.list)===JSON.stringify(R.list)){const m=y.concat(x.filter(i=>!y.includes(i))),st=L.st||R.st;return m.length===y.length&&(R.st||!st)?r:JSON.stringify(Object.assign({},R,{done:m},st?{st}:{}))} /* JEU-178: st = its stamp was given */
+ const x=L.done||[],y=R.done||[],C=m=>m.list.map(q=>q&&q.c).join();if(C(L)===C(R)){const m=y.concat(x.filter(i=>!y.includes(i))),st=L.st||R.st,list=R.list.map((q,i)=>q&&!q.l&&L.list[i].l?L.list[i]:q),same=list.every((q,i)=>q===R.list[i]);return same&&m.length===y.length&&(R.st||!st)?r:JSON.stringify(Object.assign({},R,{list,done:m},st?{st}:{}))} /* JEU-178: st = its stamp was given. JEU-159: the same three subjects = the same challenges, whatever language each device gave them (the language already in the repo stays) */
  return x.length!==y.length?(x.length>y.length?l:r):l===b?r:r===b||latest?l:r};
 const APP_SYNC={app:"devoirs",prefixes:["devoirs."],content:"devoirs-content",grow:MM_GROW,merge:MM_MERGE,testOnly:true};
 </script>
@@ -8240,12 +8240,15 @@ function misOn(){return store.get('devoirs.missionoff',false)!==true}
 function misCard(){return 10}
 function misCount(){return Math.max(0,Math.floor(+store.get('devoirs.missionstk',0)||0))}
 function misCands(){const l=[];shown().filter(c=>!catSoon(c)&&!subjectLocked(c)).forEach(c=>{if(c==='orthographe')dLangs().forEach(g=>l.push({c,l:g}));else l.push({c})});return l}
-function misPick(){const L=store.get(SLOG,[])||[],t0=Date.parse(today()),wk=dstr(new Date(Date.now()-6*864e5));
- const S=misCands().map(x=>{let last='',sec=0;L.forEach(e=>{if(!e||!isAct(e,x.c,x.l))return;if(e.d>last)last=e.d;if(e.d>=wk)sec+=+e.sec||0});
-  const days=last?Math.round((t0-Date.parse(last))/864e5):30;return Object.assign({},x,{sec,days,score:Math.min(days,14)*600-sec})});
- const out=[],took=new Set(),take=x=>{out.push(x.l?{c:x.c,l:x.l}:{c:x.c});took.add(x.c)};
+function misRank(l){const L=store.get(SLOG,[])||[],t0=Date.parse(today()),wk=dstr(new Date(Date.now()-6*864e5));
+ return l.map(x=>{let last='',sec=0;L.forEach(e=>{if(!e||!isAct(e,x.c,x.l))return;if(e.d>last)last=e.d;if(e.d>=wk)sec+=+e.sec||0});
+  const days=last?Math.round((t0-Date.parse(last))/864e5):30;return Object.assign({},x,{sec,days,score:Math.min(days,14)*600-sec})})}
+function misLang(c,fav){const G=langCat(c)?catLangs(c):[];if(!G.length)return '';
+ return misRank(G.map(l=>({c,l}))).sort((a,b)=>fav?b.sec-a.sec||a.days-b.days:b.score-a.score)[0].l}
+function misPick(){const S=misRank(misCands());
+ const out=[],took=new Set(),take=(x,fav)=>{const l=x.l||misLang(x.c,fav);out.push(l?{c:x.c,l}:{c:x.c});took.add(x.c)};
  S.slice().sort((a,b)=>b.score-a.score).forEach(x=>{if(out.length<2&&!took.has(x.c))take(x)});
- const fav=S.filter(x=>!took.has(x.c)).sort((a,b)=>b.sec-a.sec||a.days-b.days)[0];if(fav)take(fav);return out}
+ const fav=S.filter(x=>!took.has(x.c)).sort((a,b)=>b.sec-a.sec||a.days-b.days)[0];if(fav)take(fav,true);return out}
 function misGateStart(){store.set('devoirs.misgate',{d:today()})}
 function misGate(){const g=store.get('devoirs.misgate',null);if(!g||typeof g!=='object')return true;
  if(!store.get('devoirs.ftueend',false)||(location.hash&&location.hash!=='#'))return false;
@@ -8257,6 +8260,8 @@ function missionToday(){if(!misOn()||typeof C==='undefined'||!C||!misGate())retu
  if(!Array.isArray(m.done))m.done=[];
  if(m.v===2&&!m.st&&m.list.length&&m.done.length>=m.list.length)misStamp(m);
  const k=m.list.findIndex((x,i)=>subjectLocked(x.c)&&!m.done.includes(i));if(k>=0){const y=misCands().find(x=>!m.list.some(z=>z.c===x.c));if(y)m.list[k]=y;else if(m.list.length>1&&!m.done.length)m.list.splice(k,1);store.set('devoirs.mission',m)}
+ m.list.forEach((x,i)=>{if(m.done.includes(i)||!langCat(x.c))return;const G=catLangs(x.c);
+  if(G.length&&!G.includes(x.l)){m.list[i]={c:x.c,l:misLang(x.c)};store.set('devoirs.mission',m)}});
  return m}
 let misDay=today();
 function misDayCheck(){const d=today();if(d===misDay||document.hidden)return;misDay=d;const h=location.hash.replace(/^#/,'');
