@@ -1846,7 +1846,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   // (letters: she may leave some tiles, the word is right when its letters are all there, in order, and nothing more)
   $('lok').onclick=()=>{if(locked||placed.length<need)return;// CON-84: the full stop is a label too (q.dot). Every word right but no full stop at the end: she is told so, her words
    // stay in place and she adds it; it is not a mistake
-   const isDot=j=>!!q.dot&&q.o[j].x.t==='.',ws=placed.filter(j=>!isDot(j)),also=q.id==='ordre'&&ORDER_ALSO[q.t.p]||[],words=ws.length===q.w.length&&(ws.every((j,n)=>q.o[j].x.t===q.w[n].t)||also.includes(noEnd(ws.map(j=>noEnd(pk.plain(q.o[j].x.t))).join(pk.sp))+q.t.p.slice(-1))),end=!q.dot||isDot(placed[placed.length-1]);
+   const isDot=j=>!!q.dot&&q.o[j].x.t==='.',ws=placed.filter(j=>!isDot(j)),also=q.id==='ordre'&&ORDER_ALSO[q.t.p]||[],words=ws.length===q.w.length&&(ws.every((j,n)=>q.o[j].x.t===q.w[n].t)||!!also.length&&also.includes(noEnd(ws.map(j=>noEnd(pk.plain(q.o[j].x.t))).join(pk.sp))+q.t.p.slice(-1))),end=!q.dot||isDot(placed[placed.length-1]);
    if(words&&!end){const m=tt('Tes mots sont justes ! Mets le point à la fin.');if(!$('ldot'))line.insertAdjacentHTML('afterend',`<div class="say ldot" id="ldot">${esc(m)}</div>`);sayUI(m);
     if(ws.length<placed.length){placed.splice(0,placed.length,...ws);paint()}
     view().querySelectorAll('.lbank .ltile').forEach(b=>b.classList.toggle('lcall',isDot(+b.dataset.j)));return}
