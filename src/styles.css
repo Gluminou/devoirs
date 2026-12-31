@@ -2425,3 +2425,7 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
  body:has(.tutoarena) .top{display:none}.eggpick{gap:10px;padding:10px}.eggpick .epg .gimg{width:clamp(100px,28vh,150px)}.eggb{max-width:34vh}
  body.battle .answer{min-height:44px;font-size:36px;line-height:1.15}body.battle .pad button{min-height:46px}
 }
+/* CON-184: figures of the English Year 2 (line of symmetry, missing half, sorting box) */
+.fig{display:block;width:100%;height:auto}.figq{display:flex;justify-content:center;margin:4px 0}.figq .fig{width:84px}.choices.pics .pic .fig.half{max-width:72px}
+.figbox{width:max-content;margin:4px auto;padding:8px 22px;border:4px solid #B9793A;border-radius:14px;background:#FFE7BF;color:#2B1E3F;font-family:var(--display);font-weight:600;font-size:26px}
+@media (orientation:landscape) and (max-height:800px){#view .choices.pics:has(.fig){grid-template-columns:repeat(4,minmax(0,1fr));max-width:760px}.figq .fig{width:66px}.figbox{padding:4px 18px;font-size:22px}}
