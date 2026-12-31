@@ -17,7 +17,9 @@ await p.addInitScript(() => { if (sessionStorage.getItem('mm.seeded')) return; s
 const langs = () => p.evaluate(() => JSON.parse(localStorage.getItem('devoirs.langs')));
 const chips = () => p.evaluate(() => [...document.querySelectorAll('[data-l]')].map(x => x.dataset.l + (x.getAttribute('aria-pressed') === 'true' ? '+' : '-')).join(' '));
 const go = async h => { await p.goto(url + '#' + h); await p.waitForTimeout(700); };
-const pick = async ui => { await go('langue'); await p.evaluate(u => document.querySelector(`[data-ui="${u}"]`).click(), ui); await p.waitForTimeout(1200); };
+const pick = async ui => { await go('langue'); await p.evaluate(u => document.querySelector(`[data-ui="${u}"]`).click(), ui);
+  // la page se recharge 150 ms après le choix : sur un ordinateur lent, une attente fixe lisait encore l'ancienne page
+  await p.waitForFunction(u => document.readyState === 'complete' && typeof UIL !== 'undefined' && UIL === u, ui, { timeout: 20000 }); await p.waitForTimeout(500); };
 
 // 1. A French app, Lecture/Orthographe in French only. The French chip cannot be unticked.
 await go('matieres');
