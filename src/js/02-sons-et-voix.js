@@ -48,6 +48,10 @@ const VOX_BASE=.75;
 const GVOX_DIR={'fr-FR':'gfr','en-GB':'gen'};
 // SON-23, SON-28: one more each time his clips are recorded again under the same keys, so that a device fetches them anew
 const GVOX_V='-g4';
+// SON-35, SON-36 (Glums 28/12: « pin » said « pine », « l'est » with one syllable too many): narrator's clips changed under
+// the same key. Only these are fetched anew: a new VOX.id would make every device fetch the whole reserve again (TEC-62).
+const VOX_REDO={'fr/oschgfo5ha':1,'fr/q847gcd8iw':1};
+const voxV=f=>encodeURIComponent(VOX.id)+(VOX_REDO[f]?'-r'+VOX_REDO[f]:'');
 function voxKey(t){let a=0xdeadbeef,b=0x41c6ce57;for(const c of String(t)){const k=c.codePointAt(0);a=Math.imul(a^k,2654435761);b=Math.imul(b^k,1597334677)}
  a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);
  return(4294967296*(2097151&b)+(a>>>0)).toString(36)}
@@ -90,7 +94,7 @@ function hush(){speakN++;try{if(hasTTS)speechSynthesis.cancel()}catch(e){}if(VA)
 // 4.59 (Glums: a wait between the tap on 🔊 and the voice): the clips a screen may say (question, each answer,
 // correction) are fetched ahead into memory as blob URLs, so a tap plays at once instead of waiting for the network.
 const VOXMEM=new Map();
-const voxUrl=(t,lang,grib)=>`voix/${(grib?GVOX_DIR:VOX_DIR)[lang]}/${voxKey(t)}.mp3?v=${encodeURIComponent(VOX.id+(grib?GVOX_V:''))}`;
+const voxUrl=(t,lang,grib)=>{const f=(grib?GVOX_DIR:VOX_DIR)[lang]+'/'+voxKey(t);return`voix/${f}.mp3?v=${voxV(f)}${grib?GVOX_V:''}`};
 function voxPre(texts,lang='fr-FR'){if(!VA||!VOX||typeof fetch!=='function'||!window.URL||!URL.createObjectURL)return;
  (texts||[]).forEach(x=>{const t=sayable(x==null?'':String(x));if(!t||!voxHas(t,lang))return;const u=voxUrl(t,lang);
   if(VOXMEM.has(u)){const v=VOXMEM.get(u);VOXMEM.delete(u);VOXMEM.set(u,v);return}

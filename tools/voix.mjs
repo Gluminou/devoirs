@@ -218,7 +218,10 @@ function silent(f) {
 // 25/12 (CON-107): short words Chirp kept saying wrong alone, three takes each (« Écolier » heard « collier », « Lampe »
 // « lente », « Laverie » « l'abri », « Neiger » « nageur »): their pronunciation in IPA
 const IPA_MOTS = { 'Ai': 'e', 'Écolier': 'ekɔlje', 'Lampe': 'lɑ̃p', 'Laverie': 'lavəʁi', 'Neiger': 'neʒe', 'un loup': 'ɛ̃ lu', // SON-27: « un loup » heard « allô », three takes
-  'pavé': 'pave', 'sous la table': 'su la tabl' }; // CON-163: heard « t'avais », « sur la table »
+  'pavé': 'pave', 'sous la table': 'su la tabl', // CON-163: heard « t'avais », « sur la table »
+  // SON-35, SON-36: « pine », « l'est » with one syllable too many. Their clips are the first words of their correction, cut
+  // with ffmpeg; this only serves if they are ever recorded again (then one more in VOX_REDO, 02-sons-et-voix.js)
+  'Une pomme de pin': 'yn pɔm də pɛ̃', "L'est": 'lɛst' };
 // a word never said well alone, whatever its pronunciation (« cône » heard « conne », « connu »): said with its article
 const DIT = { 'cône': 'Le cône.' };
 async function synth(x) {
