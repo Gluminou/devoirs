@@ -280,6 +280,8 @@ jobs:
       # progression sur l'appareil, n'appelle personne, et ne se mélange jamais avec la progression de Chloé.
       - name: La version d'essai des familles reste à part
         run: node tools/check-familles.mjs
+      - name: Onglet « À propos » de l'Espace parents (PAR-95, PAR-96)
+        run: node tools/check-apropos.mjs
 
       # La version gratuite (BIZ-55) : éteinte partout tant qu'aucun achat n'existe ; allumée, elle ne ferme les matières
       # qu'après les défis du jour, jamais pour une famille qui a acheté.
