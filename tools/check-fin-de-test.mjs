@@ -51,7 +51,7 @@ for (const undo of ['', 'avant', 'ailleurs']) {
   await p.evaluate(() => document.getElementById('back').click()); await p.waitForTimeout(200);
   if (await p.evaluate(() => location.hash) !== '#maths') bad.push(`${who} : la flèche ne revient pas à la matière`);
 }
-// JEU-157: the boxes of a lost fight keep their size from the first frame to the last (from 4.145 to 4.168 the old life bar's
+// JEU-157, JEU-189: the hearts (boxes until 4.177) of a lost fight keep their size from the first frame to the last (from 4.145 to 4.168 the old life bar's
 // rules stretched them into a tall yellow column for a second, then crushed them), on one row, with and without motion.
 for (const [w, h] of [[820, 1180], [1180, 820], [390, 844]]) for (const reducedMotion of ['no-preference', 'reduce']) {
   await p.setViewportSize({ width: w, height: h }); await p.emulateMedia({ reducedMotion });
@@ -62,7 +62,7 @@ for (const [w, h] of [[820, 1180], [1180, 820], [390, 844]]) for (const reducedM
       const r = [...document.querySelectorAll('.lohp .hpbx i')].map(x => [x.offsetWidth, x.offsetHeight, x.offsetTop]);
       out.push({ t, n: r.length, on: document.querySelectorAll('.lohp .hpbx i.on').length, min: Math.min(...r.flatMap(x => x.slice(0, 2))), max: Math.max(...r.flatMap(x => x.slice(0, 2))), rows: new Set(r.map(x => x[2])).size }); }
     return out; });
-  for (const s of seen) if (s.n !== 12 || s.on !== 8 || s.min < 12 || s.max > 24 || s.rows !== 1) bad.push(`défaite en ${w} x ${h} (${reducedMotion}) à ${s.t} ms : les cases du combat sont déformées (${JSON.stringify(s)})`);
+  for (const s of seen) if (s.n !== 12 || s.on !== 4 || s.min < 12 || s.max > 24 || s.rows !== 1) bad.push(`défaite en ${w} x ${h} (${reducedMotion}) à ${s.t} ms : les cœurs du monstre sont déformés, ou il n'en reste pas 4 (${JSON.stringify(s)})`);
 }
 await p.emulateMedia({ reducedMotion: null }); await p.setViewportSize({ width: 1180, height: 820 });
 // SON-21: the end of an exercise never plays the wrong-answer sound; from 70 % on an exercise that wakes the monster, and
