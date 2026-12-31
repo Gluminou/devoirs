@@ -1232,7 +1232,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .memc{position:relative;aspect-ratio:3/4;border:0;padding:0;background:none;perspective:600px;cursor:pointer}
 .memc>span{position:absolute;inset:0;display:grid;place-items:center;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .35s ease;box-shadow:0 3px 8px rgba(0,0,0,.15)}
 .memc .mback{background:repeating-linear-gradient(45deg,var(--t-lecture),var(--t-lecture) 10px,color-mix(in srgb,var(--t-lecture) 80%,#fff) 10px 20px);border:3px solid #fff}.memc .mbi{display:grid;place-items:center;width:62%;aspect-ratio:1;border-radius:50%;background:#FFFDF6;box-shadow:0 2px 4px rgba(0,0,0,.2)}.memc .mbi img{width:78%;height:78%;object-fit:contain}
-.memc .mface{background:#FFFDF6;border:3px solid #fff;transform:rotateY(180deg);font-size:clamp(40px,10vw,60px)}.memc .mface.mw{font-family:var(--display);font-weight:700;font-size:clamp(16px,4.2vw,28px);hyphens:auto;padding:4px;text-align:center;word-break:break-word}
+.memc .mface{background:#FFFDF6;color:#2B1E3F;border:3px solid #fff;transform:rotateY(180deg);font-size:clamp(40px,10vw,60px)}.memc .mface.mw{font-family:var(--display);font-weight:700;font-size:clamp(16px,4.2vw,28px);hyphens:auto;padding:4px;text-align:center;word-break:break-word}
 .memc.up .mback{transform:rotateY(180deg)}.memc.up .mface{transform:none}
 .memc .mface .lwi{width:82%;height:82%;object-fit:contain}
 .memc.got .mface{background:color-mix(in srgb,#34D399 25%,var(--paper));animation:pop .4s ease-out}
@@ -1377,6 +1377,8 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 #chrono{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px);z-index:40;pointer-events:none;
  display:flex;align-items:center;gap:5px;font:800 15px/1 var(--body);color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:99px;padding:4px 10px 4px 7px;box-shadow:0 2px 8px rgba(0,0,0,.12);opacity:.92}
 #chrono .ico{width:20px;height:20px}
+/* ART-41: a phone's victory page has no title line: lower than the part that the iPhone blurs under its status bar */
+@media(max-width:600px){#chrono:not(.inl){top:calc(env(safe-area-inset-top,0px) + 30px)}#chrono.solo{min-height:32px;pointer-events:none}}
 
 .pswitch{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:99px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .2s}
 .pswitch::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
@@ -1454,14 +1456,14 @@ body.tfon{overflow:hidden}body.tfon>:not(#decor):not(#tframe):not(#tempsfini):no
 .affiche::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(30,16,70,.18),transparent 30%,transparent 60%,rgba(30,16,70,.45))}
 .aftop{display:flex;align-items:flex-end;align-self:center;max-width:min(100%,740px);padding:16px 16px 0;z-index:2}
 .mguide{width:clamp(74px,13vw,116px);height:auto;flex:none;animation:pop .5s ease-out}
-.afbub{position:relative;display:flex;align-items:center;gap:12px;margin:0 0 22px 14px;padding:10px 10px 10px 18px;background:#fff;border:3px solid #2B1E3F;border-radius:22px}
+.afbub{position:relative;display:flex;align-items:center;gap:12px;margin:0 0 22px 14px;padding:10px 10px 10px 18px;background:#fff;color:#2B1E3F;border:3px solid #2B1E3F;border-radius:22px}
 .afbub::before{content:"";position:absolute;left:-12px;bottom:18px;width:18px;height:18px;background:#fff;border:solid #2B1E3F;border-width:0 0 3px 3px;border-radius:0 0 0 5px;transform:rotate(45deg)}
 .minirule{margin:0;font:600 clamp(20px,3.3vw,28px)/1.25 var(--display);text-wrap:balance}
 .minirule.mwhy{font:700 clamp(15px,2.4vw,19px)/1.3 var(--body)} /* JEU-96 */
 .afear{flex:none;display:grid;place-items:center;width:56px;height:56px;padding:0;border:0;border-radius:50%;background:#E6EDFF;font-size:22px;cursor:pointer}
 .afhero{flex:1;min-height:0;position:relative;display:grid;place-items:center;container-type:size;margin:4px 12px 10px}
 .afchips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;margin:0 12px 12px;z-index:2}
-.afchips>span{display:flex;align-items:center;gap:7px;padding:4px 16px 4px 8px;background:#fff;border:2.5px solid #2B1E3F;border-radius:99px;font:600 clamp(17px,2.5vw,21px)/1.3 var(--display);white-space:nowrap}
+.afchips>span{display:flex;align-items:center;gap:7px;padding:4px 16px 4px 8px;background:#fff;color:#2B1E3F;border:2.5px solid #2B1E3F;border-radius:99px;font:600 clamp(17px,2.5vw,21px)/1.3 var(--display);white-space:nowrap}
 .afchips img{width:30px;height:30px;object-fit:contain}
 .afgo{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px 26px;padding:0 12px 18px;z-index:2}
 /* the levels: gold = open, white and big = the one she plays, padlock = closed; each one catches a finger on 56 px */
@@ -1620,7 +1622,7 @@ body.tfon{overflow:hidden}body.tfon>:not(#decor):not(#tframe):not(#tempsfini):no
 .dtrio{display:flex;justify-content:center;align-items:center;gap:12px;margin:12px auto 18px;padding:8px 18px;background:#FFF6E3;border:3px solid #2B1E3F;border-radius:99px;width:max-content;max-width:100%;color:#2B1E3F;font:700 19px/1.1 var(--display)}
 .dtrio svg{width:46px;height:46px;flex:none}.dtrio .new{animation:dpop .6s cubic-bezier(.3,1.8,.5,1) .5s both}@keyframes dpop{from{transform:scale(0) rotate(-60deg)}}
 .party .btn .bi{display:inline-grid;place-items:center;width:44px;height:44px;margin:-8px 2px -8px -6px;font-size:36px;line-height:1}.party .btn .bi>*{width:44px;height:44px}
-.reveal.k-mission{cursor:pointer}.reveal.k-mission .stage.mstage{display:flex;align-items:center;justify-content:center;width:min(720px,94vw);height:auto;max-width:none;animation:mcardin .5s cubic-bezier(.2,1.5,.4,1) both}
+.reveal.k-mission{cursor:pointer}.reveal.k-mission .stage.mstage{overflow:visible;display:flex;align-items:center;justify-content:center;width:min(720px,94vw);height:auto;max-width:none;animation:mcardin .5s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes mcardin{from{transform:translateY(40px) scale(.7);opacity:0}}
 .reveal.k-mission .rtext{opacity:1;animation:none;min-height:5.2em;padding:0 14px;text-align:center}
 .reveal.k-mission .rbtns{opacity:1;animation:none;visibility:hidden}.reveal.k-mission.mdone .rbtns{visibility:visible}
@@ -1834,7 +1836,7 @@ html.cataon{overflow:hidden} /* a mini-game over the whole screen */
 .ps.here i{background:var(--ok);border:2px solid var(--ok);animation:pulse 1s ease-in-out 3}.pw.here{border-color:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 35%,transparent)}
 /* CON-114/118/119/120/122: the pictures of a maths correction */
 .fixp{margin:8px auto 4px}.fstrip{position:relative;display:flex;justify-content:center;gap:0;padding-top:34px;max-width:100%;overflow-x:auto}
-.fcell{min-width:44px;padding:8px 4px;border:2px solid #2B1E3F;margin-left:-2px;background:var(--card,#fff);font-weight:700;font-size:20px;text-align:center}
+.fcell{min-width:44px;padding:8px 4px;border:2px solid #2B1E3F;margin-left:-2px;background:#fff;color:#2B1E3F;font-weight:700;font-size:20px;text-align:center}
 .fcell:first-child{border-radius:10px 0 0 10px}.fcell:last-of-type{border-radius:0 10px 10px 0}
 .fcell.here{background:#E8E3F6}.fcell.bound{background:#FFE58F}.fcell.end{background:color-mix(in srgb,var(--ok) 25%,#fff);color:#1F2A44}
 .fstrip[data-k="line"] .fcell{min-width:36px;font-size:16px}

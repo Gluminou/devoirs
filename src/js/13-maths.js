@@ -240,7 +240,7 @@ function queueHTML(row){const L=[];for(let s=0;s<row.length;s+=10)L.push(row.sli
  return `<div class="ordq" aria-hidden="true">${L.map((r,j)=>`<div class="ordl">${j?'<span class="ordf"></span>':'<span class="ordf">🏁</span>'}${r.map(e=>`<span>${e}</span>`).join('')}</div>`).join('')}</div>`}
 // a little grid, columns A-D and rows 1-4 (1 at the bottom); things = [[col,row,emoji]]; path = arrows drawn from a cell
 function gridSVG(things,path){const S=52,X=40,Y=10,cx=c=>X+c*S+S/2,cy=r=>Y+(3-r)*S+S/2;
- let s=`<svg class="shape grid4" viewBox="0 0 260 260" role="img" aria-label="${tt('un quadrillage')}"><g fill="#fff" stroke="currentColor" stroke-width="2">`;
+ let s=`<svg class="shape grid4" viewBox="0 0 260 260" role="img" aria-label="${tt('un quadrillage')}"><g fill="#fff" stroke="${PLUM}" stroke-width="2">`;
  for(let c=0;c<4;c++)for(let r=0;r<4;r++)s+=`<rect x="${X+c*S}" y="${Y+r*S}" width="${S}" height="${S}"/>`;
  s+='</g><g font-family="Fredoka,sans-serif" font-size="20" font-weight="700" fill="currentColor" text-anchor="middle">';
  for(let c=0;c<4;c++)s+=`<text x="${cx(c)}" y="${Y+4*S+24}">${'ABCD'[c]}</text>`;
@@ -269,11 +269,15 @@ const solWhy=k=>({cube:tt('Le cube a 6 faces carrées, toutes pareilles.'),pave:
  cylindre:tt('Le cylindre a un disque à chaque bout et un côté arrondi qui roule, comme une boîte de conserve.'),cone:tt('Le cône a un disque en bas et une pointe en haut, comme un cornet de glace.'),
  pyramide:tt('La pyramide a une base et des faces en triangle qui se rejoignent en une pointe.')})[k];
 const SOL_OBJ={cube:['🎲','🧊'],pave:['📦','🧱'],boule:['⚽','🏀'],cylindre:['🥫','🥁'],cone:['🍦']};
+// ART-38 (Glums 31/12: « La règle est pas visible », « les chiffres de l'horloge sont à peine visibles »): what is drawn ON a
+// light shape (ruler, clock face, grid, cake, band) keeps the plum outline of the art direction; currentColor follows the
+// page's ink, nearly white on a dark device or theme. Only what sits on the page itself may use currentColor.
+const PLUM='#2B1E3F';
 // a ruler in cm with a line to measure (from 0), or three lines to compare
 function rulerSVG(n,col){const U=21,X=22;let s=`<svg class="shape wide" viewBox="0 0 300 120" role="img" aria-label="${tt('une règle')}"><line x1="${X}" y1="26" x2="${X+n*U}" y2="26" stroke="${col}" stroke-width="8" stroke-linecap="butt"/>`+
- `<rect x="${X-12}" y="48" width="${12*U+24}" height="56" rx="6" fill="#FDE68A" stroke="currentColor" stroke-width="2.5"/>`;
- for(let k=0;k<=12;k++){s+=`<line x1="${X+k*U}" y1="48" x2="${X+k*U}" y2="66" stroke="currentColor" stroke-width="2"/><text x="${X+k*U}" y="86" font-size="14" font-family="Fredoka,sans-serif" text-anchor="middle" fill="currentColor">${k}</text>`;
-  if(k<12)s+=`<line x1="${X+k*U+U/2}" y1="48" x2="${X+k*U+U/2}" y2="58" stroke="currentColor" stroke-width="1.2"/>`}
+ `<rect x="${X-12}" y="48" width="${12*U+24}" height="56" rx="6" fill="#FDE68A" stroke="${PLUM}" stroke-width="2.5"/>`;
+ for(let k=0;k<=12;k++){s+=`<line x1="${X+k*U}" y1="48" x2="${X+k*U}" y2="66" stroke="${PLUM}" stroke-width="2"/><text x="${X+k*U}" y="86" font-size="14" font-family="Fredoka,sans-serif" text-anchor="middle" fill="${PLUM}">${k}</text>`;
+  if(k<12)s+=`<line x1="${X+k*U+U/2}" y1="48" x2="${X+k*U+U/2}" y2="58" stroke="${PLUM}" stroke-width="1.2"/>`}
  return s+`<line x1="${X}" y1="14" x2="${X}" y2="48" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3"/></svg>`}
 const LCOL=()=>[['#E5484D',tt('le rouge')],['#2B5CC8',tt('le bleu')],['#16A34A',tt('le vert')],['#F2B705',tt('le jaune')]];
 function barsSVG(ls){return `<svg class="shape wide" viewBox="0 0 300 170" role="img" aria-label="${tt('quatre traits')}"><line x1="20" y1="8" x2="20" y2="162" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>${ls.map(([n,c],j)=>`<line x1="20" y1="${26+j*40}" x2="${20+n*21}" y2="${26+j*40}" stroke="${c}" stroke-width="12" stroke-linecap="round"/>`).join('')}</svg>`}
@@ -324,8 +328,9 @@ Object.assign(GEN,{
   if(m>=2&&(lo>=1||Math.random()<.5)){if(Math.random()<.5){const cells=shuffle(Array.from({length:16},(_,j)=>[j%4,Math.floor(j/4)])).slice(0,3),[c,r]=cells[0],an=A[0],txt=tt('Dans quelle case est {a} ?',{a:an[1]}),ans=cellName(c,r);
     return{html:pbq(txt)+gridSVG(cells.map(([x,y],j)=>[x,y,A[j][0]])),say:txt,choices:fourCells(ans,[cellName(r<4?Math.min(3,r):0,c),cellName(cells[1][0],cells[1][1]),cellName((c+1)%4,r),cellName(c,(r+1)%4),cellName(c,(r+3)%4)]),a:ans,k:'g'+cells.flat().join('')+an[0],l:tt('Le quadrillage'),calc:['',ans,''],
      why:tt('Descends sous {a} pour lire la lettre de la colonne, {l}, puis va à gauche pour lire le nombre de la ligne, {n} : {c}.',{a:an[1],l:'ABCD'[c],n:r+1,c:ans})}}
-   const D={'→':[1,0],'←':[-1,0],'↑':[0,1],'↓':[0,-1]};let c,r,path,ec,er;
-   do{c=rnd(0,3);r=rnd(0,3);path=Array.from({length:rnd(2,4)},()=>pick(Object.keys(D)));ec=c;er=r;path.forEach(k=>{ec+=D[k][0];er+=D[k][1]})}while(ec<0||ec>3||er<0||er>3||(ec===c&&er===r));
+   const D={'→':[1,0],'←':[-1,0],'↑':[0,1],'↓':[0,-1]};let c,r,path,ec,er,out;
+   // CON-168 (Glums 31/12): the robot never leaves the grid on the way (up, up, up from row 2, then down), not only at the end
+   do{c=rnd(0,3);r=rnd(0,3);path=Array.from({length:rnd(2,4)},()=>pick(Object.keys(D)));ec=c;er=r;out=false;path.forEach(k=>{ec+=D[k][0];er+=D[k][1];if(ec<0||ec>3||er<0||er>3)out=true})}while(out||(ec===c&&er===r));
    const txt=tt('Le robot suit les flèches. Dans quelle case arrive-t-il ?'),ans=cellName(ec,er);
    return{html:pbq(txt)+`<div class="arrows" aria-label="${path.join(' ')}">${path.map(k=>`<span>${k}</span>`).join('')}</div>`+gridSVG([[c,r,'🤖']]),say:txt,choices:fourCells(ans,[cellName(c,r),cellName(Math.max(0,Math.min(3,ec+1)),er),cellName(ec,Math.max(0,Math.min(3,er-1))),cellName(er,ec),cellName(Math.max(0,ec-1),er)]),a:ans,k:'m'+c+r+path.join(''),l:tt('Le quadrillage'),calc:['',ans,''],
     why:tt('Le robot part de {s}. Fais avancer ton doigt d’une case pour chaque flèche, dans l’ordre : il arrive en {e}.',{s:cellName(c,r),e:ans})}}
@@ -555,15 +560,15 @@ Object.assign(GEN,{
 // A band cut in n equal parts, k coloured (fractions).
 // CON-31: the same part of a whole as a cake cut in n equal slices, k of them coloured
 function pieSVG(n,k){const P=j=>{const a=j*2*Math.PI/n-Math.PI/2;return [100+80*Math.cos(a),100+80*Math.sin(a)].map(x=>x.toFixed(1)).join(' ')};
- return `<svg class="shape" viewBox="0 0 200 200" role="img" aria-label="${tt('un rond en {n} parts',{n})}">${Array.from({length:n},(_,j)=>`<path d="M100 100 L${P(j)} A80 80 0 0 1 ${P(j+1)} Z" fill="${j<k?'#F2A900':'#fff'}" stroke="currentColor" stroke-width="3"/>`).join('')}</svg>`}
-function fracSVG(n,k){const w=300/n;return `<svg class="shape wide" viewBox="0 0 320 90" role="img" aria-label="${tt('une bande en {n} parts',{n})}">${Array.from({length:n},(_,j)=>`<rect x="${10+j*w}" y="15" width="${w}" height="60" fill="${j<k?'#F2A900':'#fff'}" stroke="currentColor" stroke-width="3"/>`).join('')}</svg>`}
+ return `<svg class="shape" viewBox="0 0 200 200" role="img" aria-label="${tt('un rond en {n} parts',{n})}">${Array.from({length:n},(_,j)=>`<path d="M100 100 L${P(j)} A80 80 0 0 1 ${P(j+1)} Z" fill="${j<k?'#F2A900':'#fff'}" stroke="${PLUM}" stroke-width="3"/>`).join('')}</svg>`}
+function fracSVG(n,k){const w=300/n;return `<svg class="shape wide" viewBox="0 0 320 90" role="img" aria-label="${tt('une bande en {n} parts',{n})}">${Array.from({length:n},(_,j)=>`<rect x="${10+j*w}" y="15" width="${w}" height="60" fill="${j<k?'#F2A900':'#fff'}" stroke="${PLUM}" stroke-width="3"/>`).join('')}</svg>`}
 // A rectangle with its sides written in cm (perimeter).
 function rectSVG(a,b){const k=Math.min(220/a,130/b),W=Math.max(50,a*k),H=Math.max(40,b*k);return `<svg class="shape wide" viewBox="0 0 300 200" role="img" aria-label="${tt('un rectangle de {a} cm sur {b} cm',{a,b})}"><rect x="${150-W/2}" y="${100-H/2}" width="${W}" height="${H}" fill="none" stroke="currentColor" stroke-width="4"/><text x="150" y="${100-H/2-8}" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor" font-family="sans-serif">${a} cm</text><text x="${150+W/2+8}" y="106" font-size="20" font-weight="700" fill="currentColor" font-family="sans-serif">${b} cm</text></svg>`}
 // A clock face: small hand for the hours, big hand for the minutes.
 function clockSVG(h,m){const ang=(v,r)=>[100+r*Math.sin(v*Math.PI/180),100-r*Math.cos(v*Math.PI/180)].map(x=>x.toFixed(1)),hh=ang((h%12)*30+m/2,48),mh=ang(m*6,72);
- return `<svg class="shape" viewBox="0 0 200 200" role="img" aria-label="${tt('une horloge')}"><circle cx="100" cy="100" r="92" fill="#fff" stroke="currentColor" stroke-width="6"/>${Array.from({length:12},(_,j)=>{const p=ang((j+1)*30,74);return `<text x="${p[0]}" y="${(+p[1]+7).toFixed(1)}" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor" font-family="sans-serif">${j+1}</text>`}).join('')}
-  ${Array.from({length:60},(_,j)=>{const a=ang(j*6,88),b=ang(j*6,j%5?84:80);return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="currentColor" stroke-width="${j%5?1.5:3}"/>`}).join('')}
-  <line x1="100" y1="100" x2="${hh[0]}" y2="${hh[1]}" stroke="#E5484D" stroke-width="8" stroke-linecap="round"/><line x1="100" y1="100" x2="${mh[0]}" y2="${mh[1]}" stroke="#2B5CC8" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="currentColor"/></svg>`}
+ return `<svg class="shape" viewBox="0 0 200 200" role="img" aria-label="${tt('une horloge')}"><circle cx="100" cy="100" r="92" fill="#fff" stroke="${PLUM}" stroke-width="6"/>${Array.from({length:12},(_,j)=>{const p=ang((j+1)*30,74);return `<text x="${p[0]}" y="${(+p[1]+7).toFixed(1)}" text-anchor="middle" font-size="20" font-weight="700" fill="${PLUM}" font-family="sans-serif">${j+1}</text>`}).join('')}
+  ${Array.from({length:60},(_,j)=>{const a=ang(j*6,88),b=ang(j*6,j%5?84:80);return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${PLUM}" stroke-width="${j%5?1.5:3}"/>`}).join('')}
+  <line x1="100" y1="100" x2="${hh[0]}" y2="${hh[1]}" stroke="#E5484D" stroke-width="8" stroke-linecap="round"/><line x1="100" y1="100" x2="${mh[0]}" y2="${mh[1]}" stroke="#2B5CC8" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="${PLUM}"/></svg>`}
 function numberLine(m,a){return `<div class="nline" aria-hidden="true">${Array.from({length:m+1},(_,j)=>`<span class="tk${j===a?' here':''}"><i></i>${j}</span>`).join('')}</div>`}
 function shapeSVG(kd){const r=rnd(-35,35),c='currentColor';let el;
  if(kd==='cercle'){const R=rnd(45,80);el=`<circle cx="100" cy="100" r="${R}"/>`}

@@ -102,7 +102,11 @@ async function check([name, w, h, format]) {
     }
     location.hash = '#maths'; await new Promise(r => setTimeout(r, 200));
     const ch = document.getElementById('chrono');
-    if (ch.parentNode !== document.body || getComputedStyle(ch).position !== 'fixed') out.push({ chrono: 'the timer does not go back to its corner on the other screens' });
+    // a phone keeps it in the title's line (ART-41): the iPhone blurs the corner, just under its status bar
+    if (innerWidth <= 600) { const c = ch.getBoundingClientRect(), t = document.getElementById('title'), g = document.createRange(); g.selectNodeContents(t); const r = g.getBoundingClientRect();
+      if (!ch.closest('.top')) out.push({ chrono: "on a phone, the timer is not in the title's line" });
+      else if (r.right > c.left && r.bottom > c.top && r.top < c.bottom) out.push({ chrono: 'on a phone, the timer covers the title' });
+    } else if (ch.parentNode !== document.body || getComputedStyle(ch).position !== 'fixed') out.push({ chrono: 'the timer does not go back to its corner on the other screens' });
     return out;
   });
   const want = Math.min(F.max, Math.max(F.min, F.perso * h));

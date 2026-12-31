@@ -143,14 +143,18 @@ function mascot(m){document.querySelectorAll('.mascot').forEach(el=>{clearTimeou
 // the left, and comes back as soon as nothing is under her (scrolled to the end of the page, next screen). Her place is
 // measured without the slide (offsetLeft/Top ignore transforms), checked on scroll, resize and each change of the screen.
 const CORNER_HIT='button,input,select,textarea,a[href],[role="button"],[data-k],[data-v],[data-a],[tabindex]';
+// ART-39 (Glums 31/12: « texte mangé en bas de page »): the same for a sentence under her, measured on its words, not on its box
+const CORNER_TXT='p,td,th,.say,.wh,.ld,.score,.good,.why,.yours';
 function cornerCheck(){const el=$('mascot');if(!el)return;
  if(document.body.classList.contains('nocorner')||document.body.classList.contains('battle')||!el.offsetWidth){el.classList.remove('peek');return}
  const w=el.offsetWidth,h=el.offsetHeight,x0=el.offsetLeft+w*.14,x1=el.offsetLeft+w*.86,y0=el.offsetTop+h*.1,y1=el.offsetTop+h;
  let hit=false;const v=view();
  if(v)for(const b of v.querySelectorAll(CORNER_HIT)){const r=b.getBoundingClientRect();if(!r.width||!r.height)continue;
   if(r.right>x0&&r.left<x1&&r.bottom>y0&&r.top<y1){hit=true;break}}
+ if(v&&!hit)for(const b of v.querySelectorAll(CORNER_TXT)){const g=document.createRange();g.selectNodeContents(b);
+  if([...g.getClientRects()].some(r=>r.width&&r.height&&r.right>x0&&r.left<x1&&r.bottom>y0&&r.top<y1)){hit=true;break}}
  el.classList.toggle('peek',hit)}
 let cornerRaf=0;const cornerSoon=()=>{if(cornerRaf)return;cornerRaf=requestAnimationFrame(()=>{cornerRaf=0;cornerCheck()})};
 addEventListener('scroll',cornerSoon,{passive:true});addEventListener('resize',cornerSoon);
-{const watch=()=>{const v=view();if(v)new MutationObserver(cornerSoon).observe(v,{childList:true,subtree:true})};if(document.readyState==='loading')addEventListener('DOMContentLoaded',watch);else watch()}
+{const watch=()=>{const v=view(); /* ResizeObserver: a picture that arrives pushes the page down under her (ART-39) */if(v)new MutationObserver(cornerSoon).observe(v,{childList:true,subtree:true});if(v&&window.ResizeObserver)new ResizeObserver(cornerSoon).observe(v)};if(document.readyState==='loading')addEventListener('DOMContentLoaded',watch);else watch()}
 

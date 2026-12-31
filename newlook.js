@@ -56,7 +56,8 @@ const DRESS='M46.5 86.5 Q60 92 73.5 86.5 L78.5 89.5 L89.5 123.5 Q60 132 30.5 123
    blush and shoes, -light the highlights. Wardrobe items, expressions and arm movements are not drawn yet (next steps). */
 const PERSO={x:-2.42,y:11.945,w:124.7,h:143.84};
 // bump when the images of art/perso change: the iPad keeps old images with the same name in its cache otherwise
-const PERSO_V='4.113.1'; // 4.113.1: space suit, boy's sleeves and shoulders without the brown hair crescents (ART-03)
+const PERSO_V='4.173.0'; // 4.173.0: feather wings no longer cut at the top (ART-37)
+// 4.113.1: space suit, boy's sleeves and shoulders without the brown hair crescents (ART-03)
 // the same for every picture that carries the white outline (art/mon, pet, theme, bord): bump when tools/contour.py changes them all
 const BORD_V='4.158'; // ART-32 (Glums 26/12): the outline is 2.75 % of the drawing everywhere
 const hex=c=>{c=String(c||'#888').replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(c.slice(i,i+2),16)/255)};
