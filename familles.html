@@ -2915,9 +2915,10 @@ const keepOf=cat=>Math.min(6,Math.max(0,Math.floor(+store.get('devoirs.keep.'+ca
 const FIRST_ITEM={maths:1,geo:2,science:3,lecture:2,histoire:3,orthographe:3,grammaire:2};
 function firstSwap(cat,base){const f=FIRST_ITEM[cat],x=store.get('devoirs.ftue',null);if(!f||!x||!x.place)return base;
  const a='A0',b='A'+f;return base.map(e=>e===a?b:e===b?a:e)}
-function ladderOf(cat,base){base=base?firstSwap(cat,base):ladderBase(cat);const k=keepOf(cat),got=(store.get('devoirs.got.'+cat,null)||[]).filter(e=>typeof e==='string'),bon=[...fxBonus(cat),...plusOf(cat)];
+function ladderOf(cat,base){base=base?firstSwap(cat,base):ladderBase(cat);const k=keepOf(cat),got=arrOf('devoirs.got.'+cat).filter(e=>typeof e==='string'),bon=[...fxBonus(cat),...plusOf(cat)];
  return [...got,...base.filter(e=>!got.includes(e)&&!bon.includes(e)&&!(e[0]==='A'&&+e.slice(1)<k)),...(TAILS[cat]||[]).filter(e=>!got.includes(e))]}
-function plusOf(cat){return (store.get('devoirs.plus.'+cat,null)||[]).filter(e=>typeof e==='string')}
+function plusOf(cat){return arrOf('devoirs.plus.'+cat).filter(e=>typeof e==='string')}
+function arrOf(k){const x=store.get(k,null);return Array.isArray(x)?x:[]}
 function rowLadder(cat,row){const L=ladderOf(cat),e=L[row-1],k=e&&e[0];if(k!=='G'&&k!=='M')return L;const won=rowsWon(cat);if(won.includes(row))return L;
  const own=new Set([...won.map(r=>L[r-1]),...plusOf(cat)]),need=k==='G'?'F'+e.slice(1):L.filter(x=>x[0]==='M'&&!own.has(x)).sort((a,b)=>a.slice(1)-b.slice(1))[0];
  if(need===e||own.has(need))return L;const i=L.indexOf(need);if(i<0)return L;const N=L.slice();N[row-1]=need;N[i]=e;return N}
@@ -7109,7 +7110,9 @@ async function bkSave(data,why){if(!syncKey())throw new Error(tt('Aucune clé su
 function bkCheck(data){if(!data||typeof data!=='object'||Array.isArray(data))return tt("Ce fichier n'est pas une copie de Monstres Malins.");
  const ks=Object.keys(data).filter(k=>/^devoirs\./.test(k)&&k!=='devoirs.reset');if(!ks.length)return tt('Cette copie est vide : la progression de cet appareil est gardée.');
  const J=v=>{try{return JSON.parse(v)}catch(e){return undefined}},bad=ks.find(k=>{const v=data[k];if(typeof v!=='string')return true;const n=k.replace(/^devoirs\.@[^.]+\./,'devoirs.');
-  if(/^devoirs\.(lvl|ex|seen)\./.test(n)){const x=J(v);return !Number.isInteger(x)||x<(/^devoirs\.lvl\./.test(n)?0:-1)||x>999}
+  if(/^devoirs\.(lvl|ex|seen)\./.test(n)){const x=J(v),c=n.split('.')[2],top=/^devoirs\.lvl\./.test(n)&&typeof monTotal==='function'?monTotal(c==='dictee'?'orthographe':c)+5:999;
+   return !Number.isInteger(x)||x<(/^devoirs\.lvl\./.test(n)?0:-1)||x>top}
+  if(/^devoirs\.(got|plus)\./.test(n)||n==='devoirs.guide'){const x=J(v);return x!==null&&!Array.isArray(x)}
   if(n==='devoirs.tests'){const x=J(v),N=y=>Number.isInteger(y)&&y>=0&&y<=999;
    return !Array.isArray(x)||x.some(t=>!t||typeof t!=='object'||Array.isArray(t)||typeof t.a!=='string'||!t.a||!N(t.ok)||!N(t.n)||!t.n||t.ok>t.n||typeof t.d!=='string'||!/^\d{4}-\d\d-\d\d/.test(t.d))}
   return false});
