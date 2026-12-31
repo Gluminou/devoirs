@@ -52,7 +52,7 @@ const MM_GROW=/^devoirs\.(@[^.]+\.)?((lvl|seen)\.|missionstk$|mini\.[^.]+\.best$
 // wins; on the same day what is done stays done, and of two different lists the one she went further in stays.
 const MM_MERGE=(k,b,l,r,latest)=>{if(!/^devoirs\.(@[^.]+\.)?mission$/.test(k))return;let L,R;try{L=JSON.parse(l);R=JSON.parse(r)}catch(e){return}
  if(!L||!R||!L.d||!R.d||!Array.isArray(L.list)||!Array.isArray(R.list))return;if(L.d!==R.d)return L.d>R.d?l:r;
- const x=L.done||[],y=R.done||[];if(JSON.stringify(L.list)===JSON.stringify(R.list)){const m=y.concat(x.filter(i=>!y.includes(i)));return m.length===y.length?r:JSON.stringify(Object.assign({},R,{done:m}))}
+ const x=L.done||[],y=R.done||[];if(JSON.stringify(L.list)===JSON.stringify(R.list)){const m=y.concat(x.filter(i=>!y.includes(i))),st=L.st||R.st;return m.length===y.length&&(R.st||!st)?r:JSON.stringify(Object.assign({},R,{done:m},st?{st}:{}))} /* JEU-178: st = its stamp was given */
  return x.length!==y.length?(x.length>y.length?l:r):l===b?r:r===b||latest?l:r};
 @@famille const APP_SYNC=MM_ESSAI?{app:"devoirs",repo:"Gluminou/devoirs-essai",prefixes:["devoirs."],content:"devoirs-content",grow:MM_GROW,merge:MM_MERGE,first:true}:{app:"devoirs",prefixes:["devoirs."],content:"devoirs-content",grow:MM_GROW,merge:MM_MERGE,first:true};
 @@famille if(MM_ESSAI){const b=document.createElement('div');b.className='essai-tag';b.textContent='Espace de test';document.body.appendChild(b)}
