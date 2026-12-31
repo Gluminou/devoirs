@@ -2430,7 +2430,7 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
 .intro.bossin .duel:not(.room){padding-top:clamp(34px,9vw,48px)}
 @media (max-width:600px){.arena:not(.bossar) .monster.boss{--s2:1}}
 /* JEU-193 (31/12): small phones: no « ? » or « ! » alone on its line, no text against an edge or under the arrow */
-.q,.intro .heard{text-wrap:balance}
+.q,body.battle .pb,.intro .heard{text-wrap:balance}
 .fxpage>.fxlist{margin-top:14px}
 @media (max-width:400px){.item.ex .tx small{white-space:normal;text-wrap:balance}.ept button{white-space:nowrap}}
 @media (max-width:600px) and (max-height:760px){body.battle .arena:not(.bossar) .atop .fname{font-size:15px;line-height:25.5px;max-width:calc(100% - 100px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}

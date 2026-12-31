@@ -25,8 +25,10 @@ function qFit(){const v0=view();if(!v0||!v0.firstElementChild)return;const fight
  for(const [e,min] of pics){const over=bottom()-room;if(over<=0)break;
   // a map as wide as the screen would keep its width under a zoom: its height is set, and its frame follows (styles.css, .qzmap)
   const m=e.matches('.mapbox')&&e.querySelector('.map');if(m){const h=H(m);e.style.setProperty('--qzh',Math.floor(Math.max(110,h*.4,h-over-1))+'px');e.classList.add('qzmap');e.dataset.qz=1;continue}
-  const h=H(e);let z=Math.max(min,(h-over)/h);if(z>=.98)continue;e.style.zoom=z.toFixed(3);e.dataset.qz=1;
-  // a drawing as wide as the screen gives back less height than its zoom: again, at most twice
-  for(let k=0;k<2&&z>min&&bottom()>room+1;k++){z=Math.max(min,z*(1-(bottom()-room)/H(e)));e.style.zoom=z.toFixed(3)}}}
+  // the biggest zoom that lets the answers in: tried, not computed, because a drawing as wide as the screen gives back less
+  // height than its zoom, and purses change their rows
+  const zoom=z=>{e.style.zoom=z.toFixed(3);return bottom()<=room+1};let lo=min,hi=1;e.dataset.qz=1;
+  if(zoom(min))for(let k=0;k<5;k++){const z=(lo+hi)/2;if(zoom(z))lo=z;else hi=z}
+  zoom(lo)}}
 {let qfT=0;const later=()=>{clearTimeout(qfT);qfT=setTimeout(()=>{qFit();setTimeout(qFit,350)},40)};
  const v=view();if(v)new MutationObserver(()=>{if(document.body.classList.contains('battle'))qFit();later()}).observe(v,{childList:true});addEventListener('resize',later)}
