@@ -1399,7 +1399,7 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 #chrono .ico{width:20px;height:20px}
 /* ART-44 (31/12): on a computer the time pill sat in the very corner, above the line of the title; there is room beside the
    page, so it stands on that line, level with the way back */
-@media (min-width:900px){body:not(.battle) #chrono{top:calc(env(safe-area-inset-top,0px) + 28px)}}
+@media (min-width:900px){body:not(.battle) #chrono:not(.inl){top:calc(env(safe-area-inset-top,0px) + 28px)}}
 /* ART-41: a phone's victory page has no title line: lower than the part that the iPhone blurs under its status bar */
 @media(max-width:600px){#chrono:not(.inl){top:calc(env(safe-area-inset-top,0px) + 30px)}#chrono.solo{min-height:32px;pointer-events:none}}
 
