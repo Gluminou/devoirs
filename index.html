@@ -2083,6 +2083,19 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
 @media (max-height:760px) and (max-width:600px){body:not(.battle) #view>.row>#qsay:only-child{font-size:0;gap:0;padding:6px 8px}}
 
 .bkretour{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:90;width:min(calc(100vw - 24px),560px);background:var(--paper);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:12px 16px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.2);text-align:center}
+@media (min-width:700px) and (orientation:landscape) and (max-height:700px){
+ .arena.tutoarena{min-height:0;padding:4px 12px 2px;margin-bottom:0}
+ .tutoarena .me{width:clamp(72px,17vh,110px)}.tutoarena .foe{width:clamp(110px,26vh,170px)}
+ .tutoarena .monster{width:clamp(96px,22vh,140px);height:clamp(88px,20vh,130px)}.tutoarena .tueggs{width:clamp(76px,18vh,112px)}
+ .tutoend{gap:8px;margin:4px auto}.tutoend .guide{justify-content:center}.tutoend .guide .gimg{width:clamp(110px,28vh,180px)}
+ body:has(.tutoarena) .choices{grid-template-columns:repeat(4,1fr);max-width:640px}
+ .fcard.trial{width:min(100%,760px);margin:4px auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 24px}
+ .fcard.trial .guide .gimg{width:clamp(110px,28vh,170px)}.fcard.trial .fme{width:clamp(110px,28vh,170px);margin-right:44px}.fcard.trial .row{grid-column:1/-1}
+}
+@media (min-width:700px) and (orientation:landscape) and (max-height:560px){
+ body:has(.tutoarena) .top{display:none}.eggpick{gap:10px;padding:10px}.eggpick .epg .gimg{width:clamp(100px,28vh,150px)}.eggb{max-width:34vh}
+ body.battle .answer{min-height:44px;font-size:36px;line-height:1.15}body.battle .pad button{min-height:46px}
+}
 </style>
 </head>
 <body>
