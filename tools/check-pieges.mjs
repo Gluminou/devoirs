@@ -55,6 +55,10 @@ for (const ui of ['fr', 'en', 'zh']) {
         const err = x => { const k = `${t}, étape ${j + 1} : ${x}`; if (!out.has(k)) out.set(k, String(q.q || q.say || q.k).slice(0, 80)); }; // un exemple par panne
         const txt = [q.q, q.say, q.l, q.html, q.why, ...(q.calc || [])].join(' ');
         if (/undefined|NaN|\bnull\b|\{\w+\}/.test(txt)) err('texte cassé');
+        // CON-171, CON-172 : × et ÷ ne s'apprennent pas au CP ; « 1 heures » ; une assiette n'est pas « chacun »
+        if (UIL === 'fr' && t !== 'mult' && /[×÷]/.test(txt)) err('signe × ou ÷ au CP');
+        if (UIL === 'fr' && /(?<!\d)1 heures/.test(txt)) err('« 1 heures »');
+        if (UIL === 'fr' && /assiettes, chacun/.test(txt)) err('« chacun » pour des assiettes');
         if (q.a === undefined || q.a === null || q.a === '') err('pas de réponse');
         if (q.choices) { const c = q.choices.map(String);
           if (new Set(c.map(x => x.trim().toLowerCase())).size !== c.length) err('deux choix identiques');

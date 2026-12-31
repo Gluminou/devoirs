@@ -229,12 +229,12 @@ function makeGeo(sp){if(!window.GEO||!GKIND[sp.k])return null;const real=Math.ra
   if(FKIND[k]){const all=[id,...same];
    if(f==='tap'){q.say=tt('Touche {a}.',{a:N.a});q.map={view,mode:'plain',tap:true,feats:all};q.a=id;q.show=cap(N.n);q.fix=tt("C'est ici : {a}.",{a:N.a})}
    else{q.say=k==='climats'?tt("Comment s'appelle cette zone de climat ?"):/^(villes|agglos)/.test(k)?tt("Comment s'appelle cette grande ville ?"):k==='deserts'?tt("Comment s'appelle ce désert ?"):/^(montagnes|massifs|monts)/.test(k)?tt("Comment s'appellent ces montagnes ?"):k==='mersuk'?tt("Comment s'appelle cette mer, ou cet océan ?"):k==='merscn'?tt("Comment s'appelle cette mer ?"):tt("Comment s'appelle ce fleuve ?");
-    q.map={view,mode:'plain',feats:all,fhi:id};q.choices=shuffle([id,...others(3)]);q.a=id;q.fix=tt("C'est {a}.",{a:N.a})}
+    q.map={view,mode:'plain',feats:all,fhi:id};q.choices=shuffle([id,...others(3)]);q.a=id;q.fix=isAre(N,tt("C'est {a}.",{a:N.a}),tt("Ce sont {a}.",{a:N.a}))}
    q.good=`[data-f="${id}"]`;q.pinF=id;return geoWhy(q,GFACT[id])}
   if(f==='tap'){q.say=tt('Touche {a}.',{a:N.a});q.map={view,mode:k==='continents'?'cont':'plain',tap:true,oceans:k==='oceans'};q.a=id;q.show=cap(N.n);
    q.fix=tt("C'est ici : {a}.",{a:N.a})}
   else if(f==='which'){q.say=k==='continents'?tt("Comment s'appelle ce continent ?"):k==='nations'?tt("Comment s'appelle ce pays du Royaume-Uni ?"):k==='oceans'?tt("Comment s'appelle cet océan ?"):tt("Comment s'appelle ce pays ?");
-   q.map={view,mode:'plain',hi:id,hiCont:k==='continents',oceans:k==='oceans'};q.choices=shuffle([id,...others(3)]);q.a=id;q.fix=tt("C'est {a}.",{a:N.a})}
+   q.map={view,mode:'plain',hi:id,hiCont:k==='continents',oceans:k==='oceans'};q.choices=shuffle([id,...others(3)]);q.a=id;q.fix=isAre(N,tt("C'est {a}.",{a:N.a}),tt("Ce sont {a}.",{a:N.a}))}
   else if(f==='flag'){q.say=tt('Quel est le drapeau {d} ?',{d:N.d});q.flags=shuffle([id,...others(3)]);q.a=id;q.fix=tt('Voici le drapeau {d}.',{d:N.d})}
   else if(f==='flagname'){q.say=tt("C'est quel drapeau ?");q.flag=id;q.choices=shuffle([id,...others(3)]);q.a=id;q.fix=tt("C'est le drapeau {d}.",{d:N.d})}
   else if(f==='cap'){const C2=geoCaps();q.say=tt('Quelle est la capitale {d} ?',{d:N.d});q.choices=shuffle([id,...others(3)]);q.labels={};q.choices.forEach(x=>q.labels[x]=C2[x]||x);q.a=id;q.fix=tt('La capitale {d} est {c}.',{d:N.d,c:C2[id]})}
