@@ -25,7 +25,7 @@ const BK_WHY={auto:tt('Automatique (nouvelle version)'),manuel:tt('Faite à la m
 const bkRepo=()=>window.appSync?appSync.repo:'Gluminou/devoirs-data';
 const bkSnap=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('devoirs.')===0)o[k]=localStorage.getItem(k)}return o};
 function bkTime(name){const m=String(name).match(/^(\d{4})-(\d\d)-(\d\d)-(\d\d)(\d\d)(\d\d)?/);return m?Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)):0}
-function bkWhy(name){const r=String(name).replace(/^\d{4}-\d\d-\d\d-\d{4}(\d\d)?-?/,'').replace(/\.json$/,'');return BK_WHY[r]||(/^claude/.test(r)?tt('Faite par Claude')+(r.length>7?' ('+r.slice(7).replace(/-/g,' ')+')':''):r||tt('Sauvegarde'))}
+function bkWhy(name){const r=String(name).replace(/^\d{4}-\d\d-\d\d-\d{4}(\d\d)?-?/,'').replace(/(-\d+)?\.json$/,''); /* TEC-69: -2 when two share a second */return BK_WHY[r]||(/^claude/.test(r)?tt('Faite par Claude')+(r.length>7?' ('+r.slice(7).replace(/-/g,' ')+')':''):r||tt('Sauvegarde'))}
 async function bkCall(path,opt={}){const r=await fetch(`https://api.github.com/repos/${bkRepo()}/contents/${path}`,{cache:'no-store',...opt,
  headers:{Authorization:'Bearer '+syncKey(),Accept:'application/vnd.github+json','Content-Type':'application/json'}});
  if(r.status===404&&!opt.method)return null;
@@ -38,9 +38,20 @@ async function bkSave(data,why){if(!syncKey())throw new Error(tt('Aucune clé su
  const name=`${stamp}-${why}.json`;
  if(window.mmCompte){await mmCompte.bkSave(name,JSON.stringify(file));return name}
  await bkCall(`${BK_DIR}/${name}`,{method:'PUT',body:JSON.stringify({message:`Sauvegarde de la progression (${BK_WHY[why]||why})`,content:btoa(unescape(encodeURIComponent(JSON.stringify(file,null,1))))})});return name}
-async function bkRead(path){if(window.mmCompte)return mmCompte.bkRead(path);
- const j=await bkCall(path);if(!j||!j.content)throw new Error('Sauvegarde introuvable.');
- const f=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));if(!f||!f.data||typeof f.data!=='object')throw new Error('Sauvegarde illisible.');return f}
+/* TEC-66 (31/12, campagne de test du CP, A04 et A05): a copy whose data part is empty was taken, and wiped the progression
+   once the parent confirmed; a copy with impossible values was taken too, then the game failed. Refused now, before the
+   button that replaces the progression. '' = the copy can be taken. */
+function bkCheck(data){if(!data||typeof data!=='object'||Array.isArray(data))return tt("Ce fichier n'est pas une copie de Monstres Malins.");
+ const ks=Object.keys(data).filter(k=>/^devoirs\./.test(k)&&k!=='devoirs.reset');if(!ks.length)return tt('Cette copie est vide : la progression de cet appareil est gardée.');
+ const J=v=>{try{return JSON.parse(v)}catch(e){return undefined}},bad=ks.find(k=>{const v=data[k];if(typeof v!=='string')return true;const n=k.replace(/^devoirs\.@[^.]+\./,'devoirs.');
+  if(/^devoirs\.(lvl|ex|seen)\./.test(n)){const x=J(v);return typeof x!=='number'||!isFinite(x)||x<-1||x>999}
+  if(n==='devoirs.tests'){const x=J(v);return !Array.isArray(x)||x.some(t=>!t||typeof t!=='object')}
+  return false});
+ return bad?tt('Cette copie est abîmée ({k}) : la progression de cet appareil est gardée.',{k:bad}):''}
+async function bkRead(path){let f;if(window.mmCompte)f=await mmCompte.bkRead(path);
+ else{const j=await bkCall(path);if(!j||!j.content)throw new Error('Sauvegarde introuvable.');
+  f=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));if(!f||!f.data||typeof f.data!=='object')throw new Error('Sauvegarde illisible.')}
+ const no=bkCheck(f.data);if(no)throw new Error(no);return f}
 function bkSummary(data){const g=k=>{try{return JSON.parse(data[k])}catch(e){return null}},nm=g('devoirs.name'),t=g('devoirs.tests');
  const lv=Object.keys(data).filter(k=>k.startsWith('devoirs.lvl.')).sort().map(k=>{const [c,l]=k.slice(12).split('.');return `${CATS[c]?CATS[c].name:c}${l&&LANGS[l]?' '+LANGS[l].flag:''} ${(+g(k)||0)+1}`});
  return `${nm?`<b>${esc(nm)}</b> · `:''}${Array.isArray(t)?pl(t.length,tt('{n} combat',{n:t.length}),tt('{n} combats',{n:t.length})):tt('aucun combat')}${lv.length?` · ${tt('niveaux : {l}',{l:esc(lv.join(', '))})}`:''}`}

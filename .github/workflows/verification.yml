@@ -116,6 +116,11 @@ jobs:
       - name: Les textes se lisent-ils dans tous les thèmes
         run: node tools/check-contraste.mjs
 
+      # TEC-66 (campagne de test du CP, 31 décembre 2026) : une copie de sauvegarde vide effaçait la progression, une copie
+      # aux valeurs impossibles faisait tomber le jeu. Elles sont refusées, la progression ne bouge pas.
+      - name: Une copie vide ou abîmée est refusée
+        run: node tools/check-copie.mjs
+
       # Captures de Glums du 31 décembre 2026 (téléphone, mode sombre) : règle, horloge, robot, tampon, ailes, fin d'exercice.
       - name: Les dessins des exercices et les écrans de fin sur téléphone
         run: node tools/check-dessins.mjs
