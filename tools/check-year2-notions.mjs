@@ -29,6 +29,15 @@ for (const lang of ['en', 'fr']) {
         const n = +q.html.match(/(\d) sides/)[1]; return c === 'w' ? P.length !== n : P.length === n; });
       if (good.length !== 1 || good[0] !== q.a) e.push(`figure : ${good.length} réponses justes, ${q.k} ${q.a} ${good}`); }
     const figFew = UIL === 'en' ? [...'yzwg'].filter(c => !figs[c] || figs[c].size < 8) : [];
+    // CON-184: things seen from above, map with its key: the answer is found again from the pictures of the map
+    const V = { v: new Set(), f: new Set(), w: new Set(), d: new Set(), n: new Set() }, SG = { campsite: '26fa', church: '26ea', station: '1f686', school: '1f3eb', farm: '1f69c', hospital: '1f3e5' };
+    for (let i = 0; i < 600; i++) { const a = GEOQ.year2.ciel(), b = GEOQ.year2.legende(); V[a.v[0]].add(a.v); V[b.v[0]].add(b.v);
+      if (a.choices.length !== 4 || new Set(a.choices).size !== 4 || !a.choices.includes(a.a) || (a.pics && new Set(Object.values(a.pics)).size !== 4)) e.push('vue du ciel ' + a.v);
+      const im = [...b.pic.matchAll(/lw\/([0-9a-f]+)\.webp" x="([\d.-]+)" y="([\d.-]+)" width="(\d+)"/g)].map(m => [m[1], +m[2] + m[4] / 2, +m[3] + m[4] / 2]).filter(m => m[1] < 300), place = c => Object.keys(SG).find(k => SG[k] === c);
+      const on = im.filter(m => m[0] !== '1f333'), far = { north: [2, 1], south: [2, -1], west: [1, 1], east: [1, -1] };
+      const ok = b.v[0] === 'w' ? String(im.length - on.length) : b.v[0] === 'n' ? b.choices.filter(c => !on.some(m => place(m[0]) === c)).join() : (([ax, sg]) => place(on.slice().sort((x, y) => sg * (x[ax] - y[ax]))[0][0]))(far[b.say.match(/north|south|west|east/)[0]]);
+      if (ok !== b.a || !b.choices.includes(b.a) || new Set(b.choices).size !== 4) e.push(`carte ${b.v} : ${b.a} au lieu de ${ok}`); }
+    for (const c in V) if (V[c].size < 8) e.push(`géographie ${c} : ${V[c].size} questions`);
     return { figFew, frFig: UIL !== 'en' && MSTEPS.formes.some(x => x[1] > 1), e: [...new Set(e)], three, meas, st }; });
   if (lang === 'en') { if (r.figFew.length) bad.push('en : figures, moins de 8 questions : ' + r.figFew); if (!r.three) bad.push('en : aucune addition de trois nombres'); if (!r.meas) bad.push('en : aucune comparaison de mesures'); }
   else { if (r.frFig) bad.push(lang + ' : figures du Year 2 apparues'); if (r.three) bad.push('fr : addition de trois nombres apparue en français'); if (r.meas) bad.push('fr : comparaison de mesures apparue en français'); }
@@ -37,4 +46,4 @@ for (const lang of ['en', 'fr']) {
 }
 await b.close();
 if (bad.length) { console.error(`Notions du Year 2, ${bad.length} problème(s) :\n  - ` + bad.join('\n  - ')); process.exit(1); }
-console.log('Notions du Year 2 : trois nombres à ajouter, mesures à comparer et figures, réponses justes, en anglais seulement.');
+console.log('Notions du Year 2 : trois nombres à ajouter, mesures à comparer, figures, vues du ciel et carte avec sa légende, réponses justes, en anglais seulement.');

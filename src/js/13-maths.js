@@ -113,7 +113,7 @@ function figures(){const N=Object.keys(FIG),cap=s=>s[0].toUpperCase()+s.slice(1)
   return done(L,n,{html:`<div class="figq">${figSVG(n,{half:'l',c})}</div>`,k:'z'+L.map(x=>x.n).join(),l:'Which piece makes the other half?',why:`The line of symmetry is a mirror: the other half is the same shape, the other way round. It makes ${n}.`})}
  const n=pick([3,4,5,6]),sd=x=>FIG[x].length,IN=N.filter(x=>sd(x)===n),OUT=N.filter(x=>sd(x)!==n&&sd(x)<8),box=`<div class="figbox">${n} sides</div>`;
  if(IN.length>=3&&r<.85){const w=pick(OUT),L=[{n:w},...shuffle(IN).slice(0,3).map(x=>({n:x}))];
-  return done(L,w,{html:box,k:'w'+n+L.map(x=>x.n).join(),l:'All these shapes are in the box. Which one is in the wrong box?',why:`${cap(w)} has ${sd(w)} sides. The others have ${n} sides.`})}
+  return done(L,w,{html:box,k:'w'+n+L.map(x=>x.n).join(),l:'One shape is in the wrong box. Which one?',why:`${cap(w)} has ${sd(w)} sides. The others have ${n} sides.`})}
  const g=pick(IN),L=[{n:g},...shuffle(OUT).slice(0,3).map(x=>({n:x}))];
  return done(L,g,{html:box,k:'g'+n+L.map(x=>x.n).join(),l:'Which shape goes in this box?',why:`Count the straight sides: ${g} has ${n} sides.`})}
 function cmpMeasure(){const U=pick([['cm',2,99],['m',2,20],['g',10,500],['kg',1,20],['ml',10,500],['l',1,10]]),[u,lo,hi]=U,st=u==='g'||u==='ml'?10:1,

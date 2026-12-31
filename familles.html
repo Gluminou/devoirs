@@ -2123,6 +2123,9 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
 .fig{display:block;width:100%;height:auto}.figq{display:flex;justify-content:center;margin:4px 0}.figq .fig{width:84px}.choices.pics .pic .fig.half{max-width:72px}
 .figbox{width:max-content;margin:4px auto;padding:8px 22px;border:4px solid #B9793A;border-radius:14px;background:#FFE7BF;color:#2B1E3F;font-family:var(--display);font-weight:600;font-size:26px}
 @media (orientation:landscape) and (max-height:800px){#view .choices.pics:has(.fig){grid-template-columns:repeat(4,minmax(0,1fr));max-width:760px}.figq .fig{width:66px}.figbox{padding:4px 18px;font-size:22px}}
+.gc .cpic svg.gsky{display:block;width:112px;height:84px;border-radius:10px}@media (max-width:600px),(max-height:800px){.gc .cpic svg.gsky{width:76px;height:57px}}
+@media (max-width:600px){.bigpic svg.gscene.gkey{width:100%}body.battle .bigpic:has(+.gchoices) svg.gkey{width:100%;height:auto}}
+@media (min-width:700px) and (min-height:1000px){body.battle .bigpic:has(+.gchoices) svg.gkey{width:min(700px,100%);height:auto}}
 </style>
 </head>
 <body>
@@ -5197,7 +5200,7 @@ function figures(){const N=Object.keys(FIG),cap=s=>s[0].toUpperCase()+s.slice(1)
   return done(L,n,{html:`<div class="figq">${figSVG(n,{half:'l',c})}</div>`,k:'z'+L.map(x=>x.n).join(),l:'Which piece makes the other half?',why:`The line of symmetry is a mirror: the other half is the same shape, the other way round. It makes ${n}.`})}
  const n=pick([3,4,5,6]),sd=x=>FIG[x].length,IN=N.filter(x=>sd(x)===n),OUT=N.filter(x=>sd(x)!==n&&sd(x)<8),box=`<div class="figbox">${n} sides</div>`;
  if(IN.length>=3&&r<.85){const w=pick(OUT),L=[{n:w},...shuffle(IN).slice(0,3).map(x=>({n:x}))];
-  return done(L,w,{html:box,k:'w'+n+L.map(x=>x.n).join(),l:'All these shapes are in the box. Which one is in the wrong box?',why:`${cap(w)} has ${sd(w)} sides. The others have ${n} sides.`})}
+  return done(L,w,{html:box,k:'w'+n+L.map(x=>x.n).join(),l:'One shape is in the wrong box. Which one?',why:`${cap(w)} has ${sd(w)} sides. The others have ${n} sides.`})}
  const g=pick(IN),L=[{n:g},...shuffle(OUT).slice(0,3).map(x=>({n:x}))];
  return done(L,g,{html:box,k:'g'+n+L.map(x=>x.n).join(),l:'Which shape goes in this box?',why:`Count the straight sides: ${g} has ${n} sides.`})}
 function cmpMeasure(){const U=pick([['cm',2,99],['m',2,20],['g',10,500],['kg',1,20],['ml',10,500],['l',1,10]]),[u,lo,hi]=U,st=u==='g'||u==='ml'?10:1,
