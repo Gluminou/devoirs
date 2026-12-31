@@ -157,7 +157,7 @@ const GEN={
   return{obj:n,html:`<div class="blocks" aria-label="${tens(t)}, ${units(u)}">${'<span class="rod"></span>'.repeat(t)}<span class="units">${'<span class="cube"></span>'.repeat(u)}</span></div>`,a:n,k:n,l:tt("Combien de dizaines et d'unités ? Écris le nombre."),calc,why:tt('Il y a {bars} de 10, donc {x}, et {cubes} de 1 : {x} + {u} = {n}.',{bars:pl(t,tt('{n} barre',{n:t}),tt('{n} barres',{n:t})),x:t*10,cubes:pl(u,tt('{n} cube',{n:u}),tt('{n} cubes',{n:u})),u,n})}},
  monnaie:(m,lo=0)=>{const purse=(UIL==='zh'?(m>50?[50,20,20,10,5,1,1,1,1]:m>15?[20,10,10,5,1,1,1,1]:[10,5,1,1,1,1]):m>50?[50,20,20,10,5,2,2,1,1]:m>15?[20,10,10,5,2,2,1,1]:[5,2,2,2,1,1,1,1]).filter(v=>v<=m||v===1),max=purse.reduce((a,b)=>a+b,0),top=Math.min(m,max),t=rnd(Math.min(top,Math.max(2,lo+1)),top);
   let need=t;const parts=[];purse.forEach(v=>{if(v<=need){need-=v;parts.push(v)}});const [b4,af]=curParts();
-  return{money:{target:t,purse},a:t,k:'€'+t,unit:'€',l:tt('Fais {m} avec les pièces et le billet',{m:money(t)}),calc:[(parts.length>1?parts.join(' + ')+' = ':'')+b4,t,af],why:parts.length>1?tt("Prends d'abord la plus grosse pièce ou le plus gros billet qui ne dépasse pas, puis complète : {sum} = {m}.",{sum:parts.map(money).join(' + '),m:money(t)}):t<(UIL==='zh'?1:5)?tt('Une seule pièce suffit : {m}.',{m:money(t)}):tt('Un seul billet suffit : {m}.',{m:money(t)})}},
+  return{money:{target:t,purse},a:t,k:'€'+t,unit:'€',l:purse.filter(v=>v>=5).length>1?tt('Fais {m} avec les pièces et les billets',{m:money(t)}):tt('Fais {m} avec les pièces et le billet',{m:money(t)}),calc:[(parts.length>1?parts.join(' + ')+' = ':'')+b4,t,af],why:parts.length>1?tt("Prends d'abord la plus grosse pièce ou le plus gros billet qui ne dépasse pas, puis complète : {sum} = {m}.",{sum:parts.map(money).join(' + '),m:money(t)}):t<(UIL==='zh'?1:5)?tt('Une seule pièce suffit : {m}.',{m:money(t)}):tt('Un seul billet suffit : {m}.',{m:money(t)})}},
  probleme:(m,lo=0)=>{// 4.69 (Glums heard « un fille »): with 1 the noun is singular and the article agrees (une fille, un garçon)
   const P=[
    (a,b)=>[tt("Il y a {A} dans le bus. À l'arrêt, {B}. Combien reste-t-il de personnes dans le bus ?",{A:pl(a,tt('un passager'),tt('{n} passagers',{n:a})),B:pl(b,tt('une personne descend'),tt('{n} personnes descendent',{n:b}))}),'-',tt('Des personnes descendent : on enlève.')],
@@ -210,9 +210,10 @@ const GEN={
   const [big,small,f]=m<=2?['kg','g',1000]:pick([['kg','g',1000],['t','kg',1000]]),x=rnd(2,9);
   return Math.random()<.5?{q:`${x} ${big} = ? ${small}`,a:x*f,k:big+x,l:tt('Convertis'),calc:[`${x} ${big} = `,x*f,` ${small}`],why:`1 ${big} = ${f} ${small}.`}
    :{q:`${x*f} ${small} = ? ${big}`,a:x,k:small+x*f,l:tt('Convertis'),calc:[`${x*f} ${small} = `,x,` ${big}`],why:`${f} ${small} = 1 ${big}.`}},
- partage:(m,lo=0)=>{let n,q;do{n=rnd(2,5);q=rnd(2,Math.floor(m/n))}while(n*q<=lo&&lo<m-5);const t=n*q,it=pick([[tt('bonbons'),tt('enfants')],[tt('billes'),tt('amis')],[tt('images'),tt('copains')],[tt('gâteaux'),tt('assiettes')]]);
-  const txt=tt('On partage {t} {a} entre {n} {b}, chacun autant. Combien chacun en a-t-il ?',{t,a:it[0],n,b:it[1]});
-  return{html:`<p class="pb">${esc(txt)}</p>`,say:txt,a:q,k:'p'+t+'/'+n,obj:t<=30?{k:'share',t,n}:undefined,l:tt('Partage en parts égales'),calc:[`${n} × `,q,` = ${t}`],why:tt('Distribue un par un, chacun son tour : à la fin, chacun en a {q}. Vérifie : {n} fois {q}, ça fait {t}.',{q,n,t})}},
+ partage:(m,lo=0)=>{let n,q;do{n=rnd(2,5);q=rnd(2,Math.floor(m/n))}while(n*q<=lo&&lo<m-5);const t=n*q,it=pick([[tt('bonbons'),tt('enfants')],[tt('billes'),tt('amis')],[tt('images'),tt('copains')],[tt('gâteaux'),tt('assiettes'),1]]);
+  // CON-172: plates are not people, « chacun » does not fit them in French
+  const txt=it[2]&&UIL==='fr'?tt('On met {t} gâteaux dans {n} assiettes, autant dans chaque assiette. Combien de gâteaux y a-t-il par assiette ?',{t,n}):tt('On partage {t} {a} entre {n} {b}, chacun autant. Combien chacun en a-t-il ?',{t,a:it[0],n,b:it[1]});
+  return{html:`<p class="pb">${esc(txt)}</p>`,say:txt,a:q,k:'p'+t+'/'+n,obj:t<=30?{k:'share',t,n}:undefined,l:tt('Partage en parts égales'),calc:UIL==='fr'?['',q,` + ${q}`.repeat(n-1)+` = ${t}`]:[`${n} × `,q,` = ${t}`],why:it[2]&&UIL==='fr'?tt('Mets les gâteaux un par un, une assiette après l’autre : à la fin, il y en a {q} par assiette. Vérifie : {n} fois {q}, ça fait {t}.',{q,n,t}):tt('Distribue un par un, chacun son tour : à la fin, chacun en a {q}. Vérifie : {n} fois {q}, ça fait {t}.',{q,n,t})}},
  multpose:(m,lo=0)=>{const a=rnd(Math.max(11,lo+1),m),b=rnd(2,9),T=a-a%10,u=a%10;return{q:`${a} × ${b} = ?`,a:a*b,k:`${a}x${b}`,l:tt("Calcule (tu peux poser l'opération)"),calc:[`${a} × ${b} = `,a*b,''],why:u===0?tt("{a} × {b}, c'est {x} dizaines × {b} = {y} dizaines, donc {p}.",{a,b,x:a/10,y:a/10*b,p:a*b}):tt('Coupe {a} en {t} et {u} : {t} × {b} = {tb}, {u} × {b} = {ub}, puis {tb} + {ub} = {p}.',{a,t:T,u,b,tb:T*b,ub:u*b,p:a*b})}},
  division:(m,lo=0)=>{const t=pick(TABLES.slice(lo>0&&lo<m?lo:0,Math.max(1,m))),b=rnd(1,10);return{q:`${b*t} ÷ ${t} = ?`,a:b,k:`${b*t}/${t}`,l:tt("La division, c'est la table à l'envers"),calc:[`${b*t} ÷ ${t} = `,b,''],why:tt("{p} ÷ {t}, c'est chercher combien de fois {t} il y a dans {p}. Dans la table de {t} : {b} × {t} = {p}, donc {b}.",{p:b*t,t,b})}},
  perimetre:(m,lo=0)=>{const sq=Math.random()<.3,a=rnd(Math.max(2,Math.floor(lo/2)),m),b=sq?a:rnd(2,m),p=2*(a+b);
@@ -221,7 +222,7 @@ const GEN={
  saut10:(m,lo=0)=>{const st=rnd(Math.max(0,lo-30),m-30),seq=[st,st+10,st+20,st+30],h=rnd(1,3),show=seq.map((x,j)=>j===h?'?':x).join(', ');
   return{q:show,a:seq[h],k:'x'+show,l:tt('Compte de 10 en 10'),calc:[seq.slice(0,h).join(', ')+', ',seq[h],h<3?', '+seq.slice(h+1).join(', '):''],why:tt('De 10 en 10 : on ajoute 10, le chiffre des dizaines avance de 1 et les unités ne bougent pas. {x} + 10 = {y}.',{x:seq[h-1],y:seq[h]})}},
  mult:(m,lo=0)=>{const t=pick(TABLES.slice(lo>0&&lo<m?lo:0,Math.max(1,m))),b=rnd(1,10);return{q:`${b} × ${t} = ?`,a:b*t,k:`${b}x${t}`,l:tt('La table de {t}',{t}),calc:[`${b} × ${t} = `,b*t,''],why:b<=5?tt("{b} fois {t}, c'est {sum} = {p}.",{b,t,sum:Array(b).fill(t).join(' + '),p:b*t}):tt("{b} × {t}, c'est {b1} × {t} = {x}, plus encore {t} : {p}.",{b,t,b1:b-1,x:(b-1)*t,p:b*t})}},
- moitie:(m,lo=0)=>{const a=pick(newPart(HLIST,m,lo));return{q:tt('La moitié de {a} = ?',{a}),a:a/2,k:'h'+a,l:tt('Partage en deux parts égales'),calc:[`${a} ÷ 2 = `,a/2,''],why:tt("La moitié, c'est partager en deux parts égales : {h} et {h}, car {h} + {h} = {a}.",{h:a/2,a})}},
+ moitie:(m,lo=0)=>{const a=pick(newPart(HLIST,m,lo));return{q:tt('La moitié de {a} = ?',{a}),a:a/2,k:'h'+a,l:tt('Partage en deux parts égales'),calc:UIL==='fr'?['',a/2,` + ${a/2} = ${a}`]:[`${a} ÷ 2 = `,a/2,''],why:tt("La moitié, c'est partager en deux parts égales : {h} et {h}, car {h} + {h} = {a}.",{h:a/2,a})}},
  centaines:(m,lo=0)=>{const n=rnd(Math.max(100,lo+1),m),c=Math.floor(n/100),d=Math.floor(n/10)%10,u=n%10,v={C:hundreds(c),D:tens(d),U:units(u),x:c*100,y:d*10,u,n};return{q:tt('{C}, {D} et {U} = ?',v),a:n,k:'c'+n,l:tt('Quel nombre ?'),calc:[`${c*100} + ${d*10} + ${u} = `,n,''],why:tt('{C} = {x}, {D} = {y}, {U} = {u} : {x} + {y} + {u} = {n}.',v)}},
  heure:(m,lo=0)=>{const H=[[0],[0,30],[0,15,30,45],Array.from({length:12},(_,j)=>j*5)],k=Math.min(4,Math.max(1,m))-1,fresh=lo>0&&lo<=k?H[k].filter(x=>!H[lo-1].includes(x)):[],h=rnd(1,12),opts=fresh.length?fresh:H[k],mm=pick(opts),f=hm;
   const ans=f(h,mm),alt=shuffle([f(h%12+1,mm),f(h,(mm+30)%60),f(h===1?12:h-1,mm),f(h,(mm+15)%60)]);const ch=[...new Set([ans,...alt])].slice(0,4);
@@ -234,7 +235,7 @@ const GEN={
    const txt=side?tt('Combien de côtés a cette forme ?'):tt('Combien de sommets a cette forme ?');
    return{html:pbq(txt)+shapeSVG(kd),say:txt,a:n,k:(side?'c':'v')+kd+'-'+rnd(0,999),l:tt('Les côtés et les sommets'),calc:['',n,''],
     why:kd==='cercle'?tt('Le cercle est tout rond : aucun côté droit, aucun sommet.'):side?tt('Compte les traits droits : un {f} a {n} côtés.',{f:SHAPES[kd],n}):tt('Compte les coins : un {f} a {n} sommets.',{f:SHAPES[kd],n})}}
-  const kinds=['carré','rectangle','triangle','cercle'],kd=pick(kinds),W={carré:tt('4 côtés tous pareils.'),rectangle:tt('4 côtés : 2 longs et 2 courts.'),triangle:tt('3 côtés et 3 pointes.'),cercle:tt('Tout rond, sans aucun coin.')};
+  const kinds=['carré','rectangle','triangle','cercle'],kd=pick(kinds),W={carré:tt('4 côtés pareils et 4 coins bien droits.'),rectangle:tt('4 côtés : 2 longs et 2 courts.'),triangle:tt('3 côtés et 3 pointes.'),cercle:tt('Tout rond, sans aucun coin.')};
   return{html:shapeSVG(kd),choices:kinds.map(x=>SHAPES[x]),a:SHAPES[kd],k:kd+'-'+rnd(0,9999),fixp:kd==='carré'?{k:'square'}:undefined,l:tt('Quelle est cette forme ?'),calc:[tt("C'est un|forme")+' ',SHAPES[kd],''],why:W[kd]}}};
 // 4.111 (backlog CON-12 to CON-17, « pour finir le CP », programme of 2025): ordinals, position words and the grid, solids,
 // groups (the meaning of multiplication), reading a table, two-step problems, written addition, and lengths with a ruler
@@ -284,7 +285,7 @@ const SOLIDS=['cube','pave','boule','cylindre','cone','pyramide'];
 const solName=k=>({cube:tt('cube'),pave:tt('pavé'),boule:tt('boule'),cylindre:tt('cylindre'),cone:tt('cône'),pyramide:tt('pyramide')})[k];
 const solOf=k=>({cube:tt("d'un cube"),pave:tt("d'un pavé"),boule:tt("d'une boule"),cylindre:tt("d'un cylindre"),cone:tt("d'un cône"),pyramide:tt("d'une pyramide")})[k];
 const solWhy=k=>({cube:tt('Le cube a 6 faces carrées, toutes pareilles.'),pave:tt('Le pavé a 6 faces rectangulaires, comme une boîte.'),boule:tt('La boule est toute ronde : elle roule dans tous les sens.'),
- cylindre:tt('Le cylindre a un disque à chaque bout et un côté arrondi qui roule, comme une boîte de conserve.'),cone:tt('Le cône a un disque en bas et une pointe en haut, comme un cornet de glace.'),
+ cylindre:tt('Le cylindre a un disque à chaque bout et un côté arrondi qui roule, comme une boîte de conserve.'),cone:tt('Le cône a un disque en bas et une pointe en haut, comme un chapeau de clown.'),
  pyramide:tt('La pyramide a une base et des faces en triangle qui se rejoignent en une pointe.')})[k];
 const SOL_OBJ={cube:['🎲','🧊'],pave:['📦','🧱'],boule:['⚽','🏀'],cylindre:['🥫','🥁'],cone:['🍦']};
 // ART-38 (Glums 31/12: « La règle est pas visible », « les chiffres de l'horloge sont à peine visibles »): what is drawn ON a
@@ -499,6 +500,7 @@ Object.assign(GEN,{
 const MOTIF=['🔴','🟦','🔺','⭐','❤️','🌙','💧','☁️','⚡','🌸'];
 const fives=(e,n)=>Array.from({length:Math.ceil(n/5)},(_,j)=>e.repeat(Math.min(5,n-5*j))).join(' '),
  fivesPic=(e,n)=>`<span class="mcoll" aria-label="${n}">${Array.from({length:Math.ceil(n/5)},(_,j)=>`<span>${e.repeat(Math.min(5,n-5*j))}</span>`).join('')}</span>`;
+const pileWhy=h=>h===1?tt('À 1 heure pile, la grande aiguille est sur le 12 et la petite aiguille montre le 1.'):tt('À {h} heures pile, la grande aiguille est sur le 12 et la petite aiguille montre le {h}.',{h}); // CON-172
 const MOMENTS=()=>[[7,tt('Léa prend son petit-déjeuner avant l’école.'),tt('7 heures du matin')],[12,tt('Léa mange à la cantine.'),tt('midi')],
  [16,tt('Léa goûte en sortant de l’école.'),tt('4 heures de l’après-midi')],[20,tt('Léa se couche.'),tt('8 heures du soir')],[3,tt('Tout le monde dort, il fait nuit noire.'),tt('3 heures du matin')]];
 // CON-82: a door can be measured in metres AND in centimetres, so the number is given (« Une porte mesure à peu près 2… »):
@@ -557,12 +559,12 @@ Object.assign(GEN,{
  // m 3 (backlog CON-68): she places the small hand herself on a whole hour, the big hand stays on 12 (drawClock)
  horloge:(m,lo=0)=>{if(m>=3&&Math.random()<(lo>=2?.6:.4)){const h=rnd(1,12),txt=(h===1?tt('Place la petite aiguille pour qu’il soit 1 heure.'):tt('Place la petite aiguille pour qu’il soit {h} heures.',{h}));
    return{setclock:{from:pick([1,2,3,4,5,6,7,8,9,10,11].filter(x=>x!==h&&Math.abs(x-h)!==1))},html:pbq(txt),say:txt,a:h,k:'s'+h,l:tt('Place la petite aiguille'),calc:[tt('La petite aiguille montre le|horloge')+' ',h,''],
-    why:tt('À {h} heures pile, la grande aiguille est sur le 12 et la petite aiguille montre le {h}.',{h})}}
+    why:pileWhy(h)}}
   const f=m>=2&&(lo>=1||Math.random()<.5)?2:1;
   if(f===1){const h=rnd(1,12),ids=[hm(h,0),hm(h%12+1,0),hm(h===1?12:h-1,0),h===12?hm(6,0):hm(12,h*5)],pics={},sp=[[h,0],[h%12+1,0],[h===1?12:h-1,0],h===12?[6,0]:[12,h*5]];
    ids.forEach((x,j)=>pics[x]=clockSVG(...sp[j]));const txt=(h===1?tt('Quelle horloge montre 1 heure ?'):tt('Quelle horloge montre {h} heures ?',{h}));
    return{html:pbq(txt),say:txt,choices:shuffle([...new Set(ids)]),pics,a:ids[0],k:'h'+h,l:tt('Les heures pile'),calc:['',ids[0],''],
-    why:tt('À {h} heures pile, la grande aiguille est sur le 12 et la petite aiguille montre le {h}.',{h})}}
+    why:pileWhy(h)}}
   const M=MOMENTS(),x=pick(M),txt=x[1]+' '+tt('Quelle heure est-il ?');
   return{html:pbq(txt),say:txt,choices:fourOf(x[2],M.map(y=>y[2])),a:x[2],k:'j'+x[0],l:tt('Les moments de la journée'),calc:['',x[2],''],
    why:tt('Le matin, on se lève et on va à l’école ; à midi, on déjeune ; l’après-midi, on goûte ; le soir, on se couche ; la nuit, on dort.')}},
@@ -774,8 +776,9 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
   if(q.say){voxPre([q.say]);$('qsay').onclick=()=>speak(q.say,UI_VOICE,.8);setTimeout(()=>{if(!G.demo)speak(q.say,UI_VOICE,.8)},300)}
   else if(mh)hearIt(q,mh);
   view().querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say,UI_VOICE,.8))};
- // SON-26: each instruction is read once per Test or exercise, as in Lecture; then the button reads it again
- const hearIt=(q,t)=>{voxPre([t]);$('qsay').onclick=()=>speak(t,UI_VOICE,.8);if(heardT.has(t))return;heardT.add(t);setTimeout(()=>{if(qs[i]===q&&!locked)speak(t,UI_VOICE,.8)},300)};
+ // SON-26: each instruction is read once per Test or exercise, as in Lecture; then the button reads it again (CON-175: each
+ // time when the parent asks for it, hearAll)
+ const hearIt=(q,t)=>{voxPre([t]);$('qsay').onclick=()=>speak(t,UI_VOICE,.8);if(heardT.has(t)&&!hearAll())return;heardT.add(t);setTimeout(()=>{if(qs[i]===q&&!locked)speak(t,UI_VOICE,.8)},300)};
  // Paying with coins: no running total on screen, she adds up in her head.
  const drawMoney=q=>{const sel=new Set(),mh=mathHear(q);
   view().innerHTML=`${head(q)}<div class="ql">${esc(q.l)}</div>${mh?`<div class="row"><button class="btn" id="qsay">🔊 ${tt('Écouter')}</button></div>`:''}<div class="target">${money(q.money.target)}</div>

@@ -103,7 +103,7 @@ window.GEOQ = (() => {
     return { say: g ? tt('{n} nous tourne le dos. Dans quelle main tient-elle le ballon ?', { n }) : tt('{n} nous tourne le dos. Dans quelle main tient-il le ballon ?', { n }), pic: svg('0 0 300 200', body),
       choices: ['g', 'd'], labels: g ? { g: tt('Sa main gauche|elle'), d: tt('Sa main droite|elle') } : { g: tt('Sa main gauche|il'), d: tt('Sa main droite|il') }, a: side > 0 ? 'd' : 'g',
       fix: side > 0 ? (g ? tt('{n} tient le ballon dans sa main droite. Comme elle nous tourne le dos, sa droite est aussi de notre côté droit.', { n }) : tt('{n} tient le ballon dans sa main droite. Comme il nous tourne le dos, sa droite est aussi de notre côté droit.', { n }))
-        : (g ? tt('{n} tient le ballon dans sa main gauche. Comme elle nous tourne le dos, sa droite est aussi de notre côté droit.', { n }) : tt('{n} tient le ballon dans sa main gauche. Comme il nous tourne le dos, sa droite est aussi de notre côté droit.', { n })), v: k.n + side + col };
+        : (g ? tt('{n} tient le ballon dans sa main gauche. Comme elle nous tourne le dos, sa gauche est aussi de notre côté gauche.', { n }) : tt('{n} tient le ballon dans sa main gauche. Comme il nous tourne le dos, sa gauche est aussi de notre côté gauche.', { n })), v: k.n + side + col };
   }
 
   /* ---------- the plan of the classroom, seen from above ----------
@@ -215,7 +215,7 @@ window.GEOQ = (() => {
       labels: { boule: tt('Une boule'), assiette: tt('Une assiette plate'), cube: tt('Un cube'), pyra: tt('Une pyramide') }, a: 'boule', fix: tt('La Terre est ronde comme une boule. Le planisphère la montre à plat pour qu\'on voie tout.') }),
     // CON-141: four answers (was water or land)
     eau: () => ({ say: tt('Sur la Terre, qu\'y a-t-il le plus ?'), map: WORLD, choices: shuf(['eau', 'terre', 'glace', 'sable']),
-      labels: { eau: tt('De l\'eau, les océans'), terre: tt('De la terre, les continents'), glace: tt('De la glace, la banquise'), sable: tt('Du sable, les déserts') }, a: 'eau', fix: tt('Il y a beaucoup plus d\'eau : les océans couvrent presque toute la Terre.') }),
+      labels: { eau: tt('De l\'eau, les océans'), terre: tt('De la terre, les continents'), glace: tt('De la glace, la banquise'), sable: tt('Du sable, les déserts') }, a: 'eau', fix: tt('Il y a beaucoup plus d\'eau : les océans couvrent la plus grande partie de la Terre.') }),
     'tap-fr': () => ({ say: tt('Touche la France.'), map: { view: 'europe', mode: 'plain', tap: true }, a: 'fr', fix: tt('C\'est ici : la France.') }),
     'france-eu': () => ({ say: tt('La France est en orange. Sur quel continent est-elle ?'), map: { view: 'world', mode: 'plain', hi: 'fr' }, choices: shuf(['eu', 'am', 'af', 'as']), a: 'eu', fix: tt('La France est en Europe.') }),
     'france-oc': () => ({ say: tt('Quel océan touche les côtes de la France métropolitaine ?'), map: { view: 'europe', mode: 'plain', hi: 'fr', oceans: true }, choices: shuf([...OCEANS, 'arc']), a: 'atl', fix: tt('C\'est l\'océan Atlantique, à l\'ouest de la France.') }),

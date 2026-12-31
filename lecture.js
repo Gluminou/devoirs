@@ -1306,10 +1306,30 @@ const sylUnsure=w=>/[bcdfgkptv][rl]\[e\]$/.test(w);
 // SON-10: the syllables as written, silent letters kept (« zè - bre », not « zè - br »)
 const sylSee=w=>String(w).replace(/[\[\]]/g,'').split('·').filter(Boolean);
 const frWordsPic=()=>FR_WORDS.filter(x=>LW.has(lwKey(x.e)));
-// the sounds asked « where do you hear… »: vowel sounds only, by the graphemes of each syllable
-const SND={a:['a','à','â'],i:['i','î','y'],ou:['ou'],on:['on','om'],u:['u'],'é':['é','er','ez'],o:['o','ô','au','eau']};
-// (saxophone has no « on »: its n is said with the silent e)
-const sndIn=(syl,s)=>graphemes(syl).filter(g=>SND[s].includes(g)).length;
+/* CON-170 (31/12, reports of ChatGPT and Claude): what is HEARD never comes from the letters any more (« lion » is one
+   syllable and has no « i », « crayon » is said « crè-yon », « banane » has two « a »). Each word with a picture has its
+   pronunciation here, syllable by syllable (phonetic alphabet, checked against eSpeak NG on 31/12); « how many syllables »
+   and « where do you hear » read it. A word without it is never asked; tools/check-sons.mjs checks the list. */
+const FR_ORAL=Object.fromEntries(`rat:ʁa riz:ʁi lit:li île:il fée:fe fil:fil mur:myʁ lama:la.ma mamie:ma.mi loup:lu roue:ʁu fourmi:fuʁ.mi foulard:fu.laʁ vélo:ve.lo olive:o.liv chat:ʃa chou:ʃu cheval:ʃə.val hache:aʃ vache:vaʃ
+mouche:muʃ jus:ʒy os:ɔs souris:su.ʁi ours:uʁs nid:ni âne:an lune:lyn ananas:a.na.na nounours:nu.nuʁ navire:na.viʁ pomme:pɔm poule:pul papa:pa.pa épée:e.pe pile:pil soupe:sup loupe:lup tortue:tɔʁ.ty tomate:to.mat
+moto:mo.to tarte:taʁt tulipe:ty.lip patte:pat tasse:tas pirate:pi.ʁat stylo:sti.lo bébé:be.be bulle:byl robe:ʁɔb bol:bɔl banane:ba.nan balle:bal bus:bys bouche:buʃ bottes:bɔt robot:ʁo.bo pont:pɔ̃ pompier:pɔ̃.pje bonbon:bɔ̃.bɔ̃
+ballon:ba.lɔ̃ mouton:mu.tɔ̃ melon:mə.lɔ̃ savon:sa.vɔ̃ biberon:bi.bʁɔ̃ violon:vjo.lɔ̃ lion:ljɔ̃ avion:a.vjɔ̃ montre:mɔ̃tʁ koala:kɔ.a.la kimono:ki.mo.no ski:ski colis:ko.li carotte:ka.ʁɔt canard:ka.naʁ cactus:kak.tys cochon:ko.ʃɔ̃ camion:ka.mjɔ̃ sac:sak coco:ko.ko
+école:e.kɔl auto:o.to chaussure:ʃo.syʁ astronaute:as.tʁo.not dé:de douche:duʃ lézard:le.zaʁ cadeau:ka.do rose:ʁɔz dinosaure:di.no.zɔʁ dent:dɑ̃ panda:pɑ̃.da manteau:mɑ̃.to tambour:tɑ̃.buʁ ruban:ʁy.bɑ̃ tente:tɑ̃t diamant:dja.mɑ̃ frite:fʁit crabe:kʁab drapeau:dʁa.po
+cloche:klɔʃ brocoli:bʁo.ko.li arbre:aʁbʁ flûte:flyt gâteau:ɡa.to guitare:ɡi.taʁ bague:baɡ tigre:tiɡʁ dragon:dʁa.ɡɔ̃ kangourou:kɑ̃.ɡu.ʁu lapin:la.pɛ̃ sapin:sa.pɛ̃ main:mɛ̃ pain:pɛ̃ train:tʁɛ̃ poussin:pu.sɛ̃ pingouin:pɛ̃.ɡwɛ̃ rocher:ʁo.ʃe nez:ne danser:dɑ̃.se
+chanter:ʃɑ̃.te ramer:ʁa.me fraise:fʁɛz lait:lɛ chaise:ʃɛz fête:fɛt zèbre:zɛbʁ balai:ba.lɛ maison:mɛ.zɔ̃ reine:ʁɛn baleine:ba.lɛn crêpe:kʁɛp éléphant:e.le.fɑ̃ dauphin:do.fɛ̃ fleur:flœʁ feu:fø cœur:kœʁ œuf:œf roi:ʁwa oiseau:wa.zo
+poisson:pwa.sɔ̃ étoile:e.twal poire:pwaʁ miroir:mi.ʁwaʁ poing:pwɛ̃ citron:si.tʁɔ̃ glaçon:ɡla.sɔ̃ cerise:sə.ʁiz ciseaux:si.zo pouce:pus cirque:siʁk glace:ɡlas orange:o.ʁɑ̃ʒ girafe:ʒi.ʁaf ange:ɑ̃ʒ fromage:fʁo.maʒ neige:nɛʒ nager:na.ʒe araignée:a.ʁɛ.ɲe montagne:mɔ̃.taɲ
+champignon:ʃɑ̃.pi.ɲɔ̃ cygne:siɲ peigne:pɛɲ lunettes:ly.nɛt chaussette:ʃo.sɛt serpent:sɛʁ.pɑ̃ sel:sɛl mer:mɛʁ échelle:e.ʃɛl poubelle:pu.bɛl trompette:tʁɔ̃.pɛt chien:ʃjɛ̃ panier:pa.nje magicien:ma.ʒi.sjɛ̃ potion:po.sjɔ̃ crayon:kʁɛ.jɔ̃ fille:fij chenille:ʃə.nij papillon:pa.pi.jɔ̃ coquille:ko.kij
+grenouille:ɡʁə.nuj gorille:ɡo.ʁij citrouille:si.tʁuj soleil:so.lɛj réveil:ʁe.vɛj ail:aj écureuil:e.ky.ʁœj œil:œj fauteuil:fo.tœj abeille:a.bɛj bouteille:bu.tɛj oreille:o.ʁɛj feuille:fœj médaille:me.daj taxi:tak.si boxe:bɔks saxophone:sak.so.fɔn kiwi:ki.wi wagon:va.ɡɔ̃`.split(/\s+/).map(x=>{const[w,p]=x.split(':');return[w,p.split('.')]}));
+// two ways to say it, both right: the « e » of cheval, melon, cerise, chenille may vanish (« ch'val »)
+const oralUnsure=p=>/^[^aeiouyɛɔøœəɑ]?ə/.test(p[0]);
+// the heard syllables of a word, null when they can be argued: another cut than the written one (li-on, vi-o-lon, bi-be-ron)
+const oralOf=x=>{const p=FR_ORAL[x.p];return p&&!oralUnsure(p)&&!sylUnsure(x.w)&&p.length===sylHeard(x.w).length?p:null};
+// the vowel sounds asked « where do you hear… », and the neighbours that would blur the question: « wa » (roi) is not
+// « a », « è » is too close to « é » (araignée), a « y » sound is not quite « i » (papillon), a « w » not « ou » (oiseau)
+const SND={a:/[aɑ](?!\u0303)/g,i:/i/g,ou:/u/g,on:/ɔ\u0303/g,u:/y/g,'é':/e/g,o:/o|ɔ(?!\u0303)/g};
+const SND_BLUR={a:/w/,i:/j/,ou:/w/,'é':/ɛ/};
+// the syllable where the sound is heard, -1 when it is not there, there twice, or blurred by a neighbour
+const sndAt=(p,s)=>{if(SND_BLUR[s]&&SND_BLUR[s].test(p.join('')))return -1;const c=p.map(y=>(y.match(SND[s])||[]).length);return c.reduce((a,b)=>a+b,0)===1?c.indexOf(1):-1};
 const boxes=(n,j)=>`<span class="gbox">${Array.from({length:n},(_,m)=>`<i${m===j?' class="on"':''}></i>`).join('')}</span>`;
 const fixW=(x,extra)=>({h:`${pe(x.e)} ${esc(plainW(x.w))}${extra?' · '+extra:''}`,say:plainW(x.w)});
 // SON-11 (Glums 22/12: the sound was hard to pick out of the spoken sentence): the sound alone, twice, then a word
@@ -1319,11 +1339,11 @@ const sndSay=(s,w)=>{const a=SND_ANCHOR[s]!==w?SND_ANCHOR[s]:{a:'rat',i:'nid',ou
  return['Écoute bien le son :',s,`comme dans ${a}.`,`Où l'entends-tu dans : ${w} ?`]};
 GQ.sons={first:()=>true,make(pk,k){const out=[],W=frWordsPic();
  // how many syllables (1 to 4)
- W.filter(x=>!sylUnsure(x.w)).forEach(x=>{const S=sylHeard(x.w),n=S.length;if(n<1||n>4)return;const {opts,r}=gOpts(String(n),['1','2','3','4'].filter(v=>v!==String(n)).slice(0,3));
+ W.filter(oralOf).forEach(x=>{const S=sylHeard(x.w),n=S.length;if(n<1||n>4)return;const {opts,r}=gOpts(String(n),['1','2','3','4'].filter(v=>v!==String(n)).slice(0,3));
   out.push({key:'syl:'+x.p,Q:'Combien de syllabes entends-tu ?',say:`Combien de syllabes entends-tu dans : ${x.p} ?`,stem:`<div class="lbig lsm">${pe(x.e)}</div>`,
    opts:opts.map(v=>({h:`<b class="gnum">${v}</b>`,t:v})),r,show:{w:x.p,S:S.map(heardTxt),syl:'count'},fix:{h:`${pe(x.e)} ${S.map(y=>esc(heardTxt(y))).join(' - ')} : ${n}`,say:plainW(x.w)}})});
  // in which syllable is the sound (2 to 4 syllables, the sound in one syllable only)
- W.filter(x=>!sylUnsure(x.w)).forEach(x=>{const S=sylHeard(x.w);if(S.length<2||S.length>4)return;Object.keys(SND).forEach(s=>{const c=S.map(y=>y.reduce((a,z)=>a+(s==='on'&&/o[nm]\[e\]$/.test(z)?0:sndIn(z.replace(/\[[^\]]*\]/g,''),s)),0));if(c.reduce((a,b)=>a+b,0)!==1)return;const j=c.findIndex(v=>v);
+ W.filter(oralOf).forEach(x=>{const S=sylHeard(x.w);if(S.length<2||S.length>4)return;Object.keys(SND).forEach(s=>{const j=sndAt(oralOf(x),s);if(j<0)return;
   out.push({key:'pos:'+x.p+'|'+s,Q:`Où entends-tu le son « ${s} » ? Touche la bonne case.`,say:sndSay(s,x.p),stem:`<div class="lbig lsm">${pe(x.e)}</div><button class="btn lsnd" data-lsay="${s}" aria-label="${esc(tt('Réécouter le son'))}">🔈 ${esc(s)}</button>`,
    opts:S.map((_,m)=>({h:boxes(S.length,m),t:String(m+1)})),r:j,show:{w:x.p,s,j,S:S.map(heardTxt)},fix:{h:`${pe(x.e)} ${S.map((y,m)=>m===j?`<b>${esc(heardTxt(y))}</b>`:esc(heardTxt(y))).join(' - ')}`,say:plainW(x.w)}})})});
  // how many words in a sentence she hears (no apostrophe: « c'est » would be one word or two)
@@ -1346,7 +1366,7 @@ GQ.flash={first:(pk,k)=>wordsAt(pk,k).length>=4,make(pk,k){const pool=wordsAt(pk
    steps (touch the pictures in the right order); the right words for who she speaks to (a friend, the teacher). */
 const EC_STORY={
  'La cabane de Tom et Lili':['Deux enfants construisent une cabane, la pluie les mouille, puis Papi les aide à faire un toit.','Deux enfants construisent un bateau en bois et partent tout seuls sur la mer.','Papi construit une maison pour les oiseaux, puis il la peint en rouge.','Tom et Lili jouent sous la pluie toute la journée et rentrent malades.',
-  'Papi donne des planches.','Les enfants construisent la cabane.','La pluie mouille les enfants.','Papi aide à poser un toit.'],
+  'Les enfants construisent la cabane.','La pluie mouille les enfants.','Papi aide à poser un toit.','Tom et Lili jouent dans la cabane.'],
  'Pirouette a disparu':['Zoé cherche son chat partout et le trouve dans le panier à linge, avec ses chatons.','Zoé perd son chien dans le jardin et le retrouve chez le voisin Paul.','Le chat de Zoé part dans la forêt et ne revient jamais à la maison.','Zoé va au magasin avec Paul et achète trois petits chatons.',
   'Zoé ne trouve plus son chat.','Elle demande au voisin.','Elle entend un miaou.','Elle trouve le chat et ses chatons.'],
  'Le dragon enrhumé':['Un dragon enrhumé crache du feu, et une petite fille le soigne avec du lait chaud et du miel.','Un dragon affamé mange tous les animaux de la forêt, puis il s\'endort.','Une petite fille a peur du dragon et elle se cache chez le roi.','Un dragon boit du lait avec du miel et devient tout petit.',
@@ -1796,7 +1816,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   else if(id==='texte'||id==='vocab'){const sq=()=>speak(id==='vocab'?q.Q:q.Q.q,pk.code,.8);$('lqsay').onclick=sq;setTimeout(()=>{if(alive&&qs[i]===q&&!G.demo)sq()},250)}
   // the word to write is said each time (that is the question); the instruction only from its 🔊 button
   else if(id==='ecrire'){const sw=()=>speak(pk.plain(q.t.w),pk.code,.8);$('lhear').onclick=sw;setTimeout(()=>{if(alive&&qs[i]===q&&!G.demo)sw()},250)}
-  else if(!G.demo&&!said.has(id)){said.add(id);setTimeout(()=>{if(alive)sayUI(say)},250)}
+  else if(!G.demo&&(!said.has(id)||hearAll())){said.add(id);setTimeout(()=>{if(alive)sayUI(say)},250)}
   t0=Date.now();
   if(id==='ordre'||id==='ecrire'||q.tiles)wireOrder(q,id==='ecrire');else view().querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>answer(+b.dataset.j,b))};
  function wireOrder(q,letters){const placed=[],line=$('lline'),need=letters?1:q.tiles?q.w.length:q.o.length,tile=o=>letters?esc(o.x.t):o.x.h||tk(q.w)(o.x);
@@ -1967,7 +1987,7 @@ function sameStart(x){const w=plainW(x.w).toLowerCase(),m=w.match(new RegExp(`^(
 function sameShow(q,pk,j){if(q.id!=='mot-image'||q.show||!q.t||!pk||pk.code!=='fr-FR'||!q.opts||!q.opts[j]||q.opts[j]===q.t)return;
  const A=sameStart(q.t),B=sameStart(q.opts[j]);if(A&&B&&A.on===B.on&&A.v!==B.v)q.show={syl:'same',a:q.t,b:q.opts[j],on:A.on,v:[A.v,B.v]}}
 // CON-91: « read the word » in French gets Gribouille's help after a mistake (teachSyl), whatever built the question
-function readShow(q,pk){if(q.id!=='mot-image'||q.show||!q.t||!pk||pk.code!=='fr-FR'||sylUnsure(q.t.w))return;const S=sylHeard(q.t.w);if(S.length>1)q.show={w:q.t.p,S:S.map(heardTxt),syl:'read'}}
+function readShow(q,pk){if(q.id!=='mot-image'||q.show||!q.t||!pk||pk.code!=='fr-FR'||!oralOf(q.t))return;const S=sylHeard(q.t.w);if(S.length>1)q.show={w:q.t.p,S:S.map(heardTxt),syl:'read'}}
 function finishQ(q){q.k=qKeyOf(q);q.type='lect';q.spec=specOf(q);return q}
 function makeQ(pk,sp){const W=p=>pk.words.find(x=>x.p===p);
  if(sp.g)return GQ[sp.x]&&Array.isArray(sp.g.opts)?finishQ(Object.assign({},sp.g,{id:sp.x,g:1})):null;
@@ -2152,7 +2172,7 @@ const pinyinOf=x=>x.wp;
 // CON-42: a character with several readings (朝 zhāo/cháo) said alone after its word can come out in the wrong one
 // (« 朝霞的朝 » read « … de cháo »); tools/voix.mjs gives Chirp the reading in numbered pinyin (zhao1, ü written v)
 const zhPron=()=>Object.fromEntries(HZ.filter(x=>x.alt.length).map(x=>[hzSay(x),[x.c,pyBare(x.p).replace('ü','v')+(pyTone(x.p)||5)]]));
-window.LECT={css,series:(l,id,k)=>lSeries(PACKS[l],id,k),zhPron,consignes:()=>[...EX.map(e=>e.say()),tt('Tes mots sont justes ! Mets le point à la fin.'),tt('Regarde le dessin, puis touche la bonne phrase.'),tt('Bravo ! Maintenant, écris-le sans le modèle.'),tt('Regarde bien le modèle, lettre après lettre.'),
+window.LECT={css,series:(l,id,k)=>lSeries(PACKS[l],id,k),sons:k=>({oral:FR_ORAL,mots:frWordsPic().map(x=>x.p),questions:GQ.sons.make(FR,k)}),zhPron,consignes:()=>[...EX.map(e=>e.say()),tt('Tes mots sont justes ! Mets le point à la fin.'),tt('Regarde le dessin, puis touche la bonne phrase.'),tt('Bravo ! Maintenant, écris-le sans le modèle.'),tt('Regarde bien le modèle, lettre après lettre.'),
  tt('Regarde et écoute.'),tt('Le son est ici.'),tt('On lit une syllabe après l’autre.'),tt('Ces deux mots commencent pareil. Écoute bien le son d’après.'),...[1,2,3,4].map(n=>pl(n,tt('Il y a {n} syllabe.',{n}),tt('Il y a {n} syllabes.',{n})))],sndKey,pic:e=>LW.has(lwKey(e))?pe(e):null,route,sayAll,phraseBank,PACKS,graphemes,frSentences,build,firstStep,langs,levels,trialQs,playTrial,testQs,makeQ,MON,
  lastOf:l=>PACKS[l]?lastOf(PACKS[l]):0,exLabel:(l,id)=>{const e=EX.find(x=>x.id===id);return e?[e.icon,e.title()+(langs().length>1&&LANGS[l]?' '+LANGS[l].flag:'')]:['📖',id]},
  has:(l,id)=>!!PACKS[l]&&exOf(PACKS[l]).some(e=>e.id===id),exIds:l=>PACKS[l]?exOf(PACKS[l]).map(e=>e.id):[],

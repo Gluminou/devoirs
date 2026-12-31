@@ -66,6 +66,10 @@ jobs:
       - name: Pas de question répétée dans un test
         run: node tools/test-unique.mjs
 
+      # CON-170 : syllabes et sons de la Lecture d'après la prononciation des mots, jamais d'après leurs lettres.
+      - name: Les sons et les syllabes que l'on entend
+        run: node tools/check-sons.mjs
+
       # L'app en anglais et en mandarin (Glums, 21 décembre 2026) : chaque texte passe par tt('texte français'),
       # les traductions sont dans i18n.js. Échoue si tt() reçoit autre chose qu'un texte écrit ou si une traduction
       # perd un {repère} ; liste les textes encore en français dans chaque langue.

@@ -5,6 +5,8 @@
    The switch is synced (devoirs.chrono, a parents' setting for all the devices); the count stays on the device
    (devoirs-local.chrono, written every 10 seconds, so syncing does not run all the time). Neighbour of PAR-05 (a
    session timer set by the parents), which can start from this count. */
+// CON-175: a child who cannot read yet: every instruction is said again, even when the same sort of question comes back
+const HEARALL_K='devoirs.consignes',hearAll=()=>!!store.get(HEARALL_K,false);
 const CHRONO_K='devoirs.chrono',CHRONO_T='devoirs-local.chrono',CHRONO_IDLE=180000;
 function chronoOn(){return store.get('devoirs.chrono',false)===true} // a declaration: the home page (Espace parents) draws before this file runs
 let chronoSec=0,chronoDay='',chronoSeen=Date.now(),chronoSaved=0;
