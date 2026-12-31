@@ -5257,7 +5257,7 @@ function cornerCheck(){const el=$('mascot');if(!el)return;
  el.classList.toggle('peek',hit)}
 let cornerRaf=0;const cornerSoon=()=>{if(cornerRaf)return;cornerRaf=requestAnimationFrame(()=>{cornerRaf=0;cornerCheck()})};
 addEventListener('scroll',cornerSoon,{passive:true});addEventListener('resize',cornerSoon);
-{const watch=()=>{const v=view();if(v)new MutationObserver(cornerSoon).observe(v,{childList:true,subtree:true})};if(document.readyState==='loading')addEventListener('DOMContentLoaded',watch);else watch()}
+{const watch=()=>{const v=view(); /* ResizeObserver: a picture that arrives pushes the page down under her (ART-39) */if(v)new MutationObserver(cornerSoon).observe(v,{childList:true,subtree:true});if(v&&window.ResizeObserver)new ResizeObserver(cornerSoon).observe(v)};if(document.readyState==='loading')addEventListener('DOMContentLoaded',watch);else watch()}
 
 /* Monsters: a family per category, a new monster at each level, bigger and fiercer level after level.
    Maths: shapes and numbers. Dictation: noise makers. Geography: creatures of nature. Drawn in SVG (viewBox 160×160). */

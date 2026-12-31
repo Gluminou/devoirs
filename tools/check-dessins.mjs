@@ -34,7 +34,7 @@ bad.push(...await p.evaluate(async () => {
   v.innerHTML = '<div class="fstrip"><span class="fcell">4</span></div>'; { const s = getComputedStyle(v.querySelector('.fcell')); if (Math.abs(lum(s.color) - lum(s.backgroundColor)) < 90) bad.push('bande des nombres de la correction illisible en sombre'); }
   // the end sentence of an exercise, long enough to pass under the corner character
   header('Regarde l’image, trouve le mot', '#'); document.body.classList.remove('nocorner', 'battle'); companion('maths'); endCard(9, 10, 'maths', 'x', () => {}, '#', '<p class="lvlmove up">Exercice maîtrisé, tu as lu tout ce qui est prévu ici, bravo !</p>');
-  v.querySelector('.party').style.minHeight = '640px'; clean(); await wait(600);
+  clean(); await wait(300); v.querySelector('.party').style.minHeight = '640px'; await wait(500); // as when Gribouille's picture arrives late
   { const r = v.querySelector('.lvlmove').getBoundingClientRect(), m = document.getElementById('mascot'); if (m.offsetTop > r.bottom) bad.push('contrôle à revoir : la phrase de fin n’est pas sous le personnage'); else if (!m.classList.contains('peek')) bad.push('le personnage du coin cache la phrase de fin'); }
   { const h = document.getElementById('chrono'); if (!h || !h.closest('.top')) bad.push('téléphone : le temps passé n’est pas dans la ligne du titre'); }
   // a won fight: nothing under « Terminer »
