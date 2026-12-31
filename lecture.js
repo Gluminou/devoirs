@@ -1331,7 +1331,7 @@ GQ.sons={first:()=>true,make(pk,k){const out=[],W=frWordsPic();
   const {opts,r}=gOpts(String(n),[n-1,n+1,n+2].map(String));
   out.push({key:'mots:'+x.p,Q:'Écoute la phrase. Combien de mots a-t-elle ?',say:`Combien de mots dans cette phrase : ${x.p}`,stem:EAR,
    opts:opts.map(v=>({h:`<b class="gnum">${v}</b>`,t:v})),r,fix:{h:x.p.replace(/[.!?]/g,'').trim().split(/\s+/).map(w=>`<span class="gw">${esc(w)}</span>`).join(' ')+` : ${n}`,say:x.p}})});
- // CON-168: the listening grows with the year too. From the middle of the CP: 3 syllables or more, sentences of 5 words or more;
+ // CON-169: the listening grows with the year too. From the middle of the CP: 3 syllables or more, sentences of 5 words or more;
  // from step 20: mostly where a sound is in a word of 3 syllables or more, sentences of 6 words or more
  const hard=q=>{const c=q.key.slice(0,3),n=q.opts.length;return c==='mot'?+q.opts[q.r].t>=(k>=20?6:5):c==='syl'?+q.opts[q.r].t>=3:k<20||n>=3};
  return shuffle(k===0?out.filter(q=>!q.key.startsWith('pos:')):k>=12?out.filter(hard):out)},sayAll:()=>['Combien de syllabes entends-tu ?','Écoute la phrase. Combien de mots a-t-elle ?']};
@@ -1391,7 +1391,7 @@ GQ.ecoute={first:()=>true,make(pk,k){const out=[],L=lastOf(pk),K=k==null?L:k;
  ecOrders(pk).forEach((x,j)=>out.push({key:'co:'+j,Q:'Écoute la consigne : touche les dessins dans le bon ordre.',say:x.say,stem:EAR,tiles:1,again:0,
   w:x.L.map(y=>({t:y.p})),o:shuffle(x.o.map(y=>({x:{t:y.p,h:pe(y.e)}}))),opts:[],r:-1,fix:{h:x.L.map(y=>pe(y.e)+' '+esc(y.p)).join(' → '),say:x.say}}));
  if(K>=20)EC_TALK.forEach(([q,...a],j)=>{const {opts,r}=gOpts(a[0],a.slice(1));out.push({key:'ta:'+j,Q:q,say:q,stem:EAR,opts:opts.map(x=>({h:esc(x),t:x})),r,fix:{h:esc(a[0]),say:a[0]}})});
- // CON-168 (French): from the middle of the year, no more single sentence to match with a picture nor two-step instruction
+ // CON-169 (French): from the middle of the year, no more single sentence to match with a picture nor two-step instruction
  if(pk===FR&&K>=12){const h=out.filter(q=>!q.key.startsWith('p:')&&!(q.key.startsWith('co:')&&q.w.length<3));if(h.length>=10)return shuffle(h)}
  return shuffle(K<EARLY?out.filter(q=>!q.key.startsWith('x:')||K>0&&q.opts.every(o=>o.pic)):out)},sayAll:pk=>['Écoute bien, puis touche le bon dessin.',...(pk.texts||[]).map(t=>ecStory(t)),
  ...(pk.texts||[]).flatMap(t=>[...t.qs.filter(Q=>!Q.find&&!Q.pic).flatMap(Q=>Q.a.map(plainW)),...(EC_STORY[t.p]||[]).slice(0,4)]),...EC_TALK.flatMap(x=>x.slice(1))]};
@@ -1992,7 +1992,7 @@ function testQs(pk,k,n,year,rev){const one=(e,s)=>build(pk,e.id,s).map(q=>finish
   return Array.from({length:R},(_,r)=>one(e,f+Math.round((k-f)*((r*ex.length+j*5)%N)/Math.max(1,N-1)))[0]).concat(last).filter(Boolean)}),n);return out}
  let news=[];if(!rev&&k>0){NEW_P=1;try{deal(shuffle(ex.slice()).map(e=>one(e,k).filter(q=>isNew(pk,q,k)).slice(0,pk===FR&&k>=2?2:10)),Math.round(testMix().fresh*n/N_TEST))}finally{NEW_P=.5}news=out.splice(0)}
  const s=rev||!k?k:k-1,known=ex.filter(e=>testFirst(pk,e.id)<=s);
- // CON-168 (French, last third of the year): the exercises where she reads and writes sentences first, the single words last
+ // CON-169 (French, last third of the year): the exercises where she reads and writes sentences first, the single words last
  if(pk===FR&&s>=20){const R=['texte','phrases','ordre','ecrire','dictee','phrase-image'],W=['mot-image','image-mot'],rank=e=>R.includes(e.id)?0:W.includes(e.id)?2:1;known.splice(0,99,...shuffle(known).sort((a,b)=>rank(a)-rank(b)))}
  deal(known.map(e=>one(e,s)),n-news.length);
  if(out.length+news.length<n)deal(ex.map(e=>one(e,k)),n-news.length-out.length);
