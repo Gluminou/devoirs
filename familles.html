@@ -6057,7 +6057,7 @@ const subPic=k=>`<span class="spic"><img src="art/bord/lw/${k}.webp" alt=""></sp
 function catHome(cat){if(catSoon(cat))return soonPage(cat);header(CATS[cat].name,'#');if(!langCat(cat)&&placeNeeded(cat))return trialIntro(cat,'');
  const fl=firstDirect(cat);if(fl)return cat==='lecture'?LECT.route('test',fl):trialIntro(cat,fl); // PAR-72
  const v=beaten(cat);
- const ls=catLangs(cat),lg=l=>langCat(cat)?l:'',L0=ls.find(l=>runGet(cat,lg(l)))??ls.find(l=>!cdOf(cat,lg(l)))??ls[0]??'',mon=level(cat,L0||undefined),fight=!langCat(cat)&&runGet(cat)?tt("Ton combat t'attend !"):!langCat(cat)&&classDone(cat)?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):''; // JEU-60
+ const ls=catLangs(cat),lg=l=>langCat(cat)?l:'',L0=ls.find(l=>runGet(cat,lg(l)))??ls.find(l=>!cdOf(cat,lg(l)))??ls[0]??'',mon=level(cat,L0||undefined),fight=!langCat(cat)&&runGet(cat)?tt("Ton combat t'attend !"):ls.length&&ls.every(l=>classDone(cat,lg(l)||undefined))?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):''; // JEU-60, JEU-186: Lecture and Orthographe too, once each of her languages is done
  const only=ftuePicking(); // PAR-68 (Glums 26/12): before her very first fight, nothing but « Test »
  const napL=catLangs(cat).find(l=>cdOf(cat,langCat(cat)?l:'')),nap=napL!==undefined,napLang=langCat(cat)?napL:'';
  const zzz=()=>newLook()?`<img class="zz" src="${NL.ui('sleep')}" alt="">`:'😴';
