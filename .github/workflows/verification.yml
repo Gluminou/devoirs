@@ -140,6 +140,8 @@ jobs:
       # ART-44 (campagne de test du CP, 31 décembre 2026) : sur un petit écran, les réponses restaient sous le bas de l'écran.
       - name: Les réponses tiennent sur un petit écran
         run: node tools/check-tient.mjs
+      - name: Cases et bulle sur téléphone (ART-45)
+        run: node tools/check-cases-telephone.mjs
       # JEU-181 (campagne de test du CP, 31 décembre 2026) : la scène d'un cadeau coupée par la fermeture de l'app revient.
       - name: Une scène de cadeau coupée revient
         run: node tools/check-cadeau-coupe.mjs
