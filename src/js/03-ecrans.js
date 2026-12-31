@@ -14,7 +14,9 @@ function backFloat(){let f=$('backfloat');
  const r=b.getBoundingClientRect(),bd=document.documentElement.classList.contains('themed')&&document.querySelector('#tframe .band'),band=bd?bd.getBoundingClientRect().height:0;
  const show=r.top<band+6;
  if(show){f.innerHTML=b.innerHTML;f.style.left=Math.max(8,r.left)+'px'}f.hidden=!show;document.documentElement.classList.toggle('bfloat',show)}
-function go(h){if(location.hash===h||(h===''&&!location.hash))route();else location.hash=h}
+// JEU-179 (31/12, campagne de test du CP, A02): « # » on a page with no address changes nothing in the address, so no
+// hashchange came and « Terminer » did nothing (a back gesture during the present had already brought her home)
+function go(h){if(location.hash===h||((h===''||h==='#')&&!location.hash))route();else location.hash=h}
 let leave=null;
 // Which sections show on the home page: content.json "sections" (all of them when it is missing).
 const SECTIONS={flash:['✏️',tt('Mots'),tt('Écouter et écrire'),'--t-flash'],
