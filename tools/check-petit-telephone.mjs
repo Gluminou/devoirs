@@ -7,6 +7,7 @@
 //   JEU-194  l'œuf d'un familier se voit même si son dessin ne se charge pas.
 //   MM4-01   (lot 4 de ChatGPT) en combat, le clavier des nombres en lettres montre sa touche ✓ dans une petite fenêtre et sur téléphone ;
 //   MM4-02   la bulle de Gribouille ne reçoit aucun toucher destiné à un choix, dans « Moi » et les pages de collection ;
+//   CON-186  l'étiquette du point est assez large et la main la montre sur un exemple ; PAR-99 : au dernier niveau, les parents lisent ce qui reste ;
 //   MM4-03   « Touche ce qui change » : la terminaison se touche sur au moins 44 px, sans prendre la place du mot.
 //   node tools/check-petit-telephone.mjs
 import { chromium } from 'playwright';
@@ -75,6 +76,15 @@ await Promise.all(TAILLES.map(async t => { const p = await open('fr', 'fr-FR', t
     location.hash = '#'; await W(200); document.getElementById('ftip')?.remove(); view().innerHTML = chgHTML({ chg: ['un petit chat', 'deux petits chats'] }); scrollTo(0, 0); await W(100);
     const e = [...document.querySelectorAll('.chgp[data-c="1"]')].pop(), r = e.getBoundingClientRect(), y = r.top + r.height / 2, at = (x, y) => document.elementFromPoint(x, y) === e; let a = r.left + r.width / 2, z = a, g = y, d = y; while (at(a - 1, y)) a--; while (at(z + 1, y)) z++; while (at(r.left + 5, g - 1)) g--; while (at(r.left + 5, d + 1)) d++;
     if (z - a < 44 || d - g < 44) out.push(`${ou} : le « s » de « chats » se touche sur ${Math.round(z - a)}×${Math.round(d - g)} px seulement`); if (a < r.left - 2) out.push(`${ou} : la zone du « s » prend la place du mot`);
+    // CON-186: the full stop is as wide as a finger, and the hand shows it on an example without a word of the sentence
+    for (let k = 0; k < 30 && !document.querySelector('.lbank [data-dot]'); k++) { location.hash = '#x'; await W(40); location.hash = '#lecture/exercice/fr|phrases'; await W(250); }
+    const dot = document.querySelector('.lbank [data-dot]'); document.querySelectorAll('#ftip,.gtip').forEach(x => x.remove());
+    if (!dot) out.push(`${ou} : aucune phrase à écrire avec un point`); else { if (dot.getBoundingClientRect().width < 44) out.push(`${ou} : l'étiquette du point fait moins de 44 px`);
+      const g = gestePlan(); if (!g || g.k !== 'point' || g.els.length) out.push(`${ou} : la main ne montre pas le point sur un exemple`); else { gesteShow(g); const x = document.getElementById('gestex'); if (!x || /\p{L}/u.test(x.textContent)) out.push(`${ou} : l'exemple du point manque ou contient des mots`); location.hash = '#'; await W(700); if (document.getElementById('gestex')) out.push(`${ou} : l'exemple du point reste après la page`); } }
+    // PAR-99: at the last level of the class, the parents read what is left; and the title of the page is not under the button
+    sessionStorage.setItem('mm.pgate', String(Date.now())); store.set('devoirs.lvl.maths', classSize('maths') - 1); store.set('devoirs.seen.maths', 99); location.hash = '#suivi/maths'; await W(500); const f = tt('Un dernier combat à gagner pour finir le {classe}', { classe: 'CP' }), lv = level('maths');
+    if (classSize('maths') - 1 === lv && !view().textContent.includes(f)) out.push(`${ou} : dernier niveau, « ${f} » manque`); if (classSize('maths') - 1 !== lv) out.push(`${ou} : le contrôle n'est plus au dernier niveau (${lv})`);
+    const h = document.querySelector('.top h1'), R = document.createRange(); R.selectNodeContents(h); const bt = document.querySelector('.top .hand'); if (!bt) out.push(`${ou} : bouton « Rendre à l'enfant » absent`); else if (R.getBoundingClientRect().right > bt.getBoundingClientRect().left) out.push(`${ou} : le titre de la page des parents passe sous le bouton`);
     return out; }, ou)); await p.close(); }));
 await b.close();
 if (bad.length) { console.error('Petit téléphone :'); [...new Set(bad)].forEach(x => console.error('  - ' + x)); process.exit(1); }

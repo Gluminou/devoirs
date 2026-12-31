@@ -2182,6 +2182,12 @@ body.sbx .ftip.own{bottom:auto}
 @media (max-width:600px){.tile .defi{height:32px;padding:0 7px!important;gap:4px!important}.tile .defi svg{width:21px!important;height:21px!important}
  .tile .defi .dftx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media (min-width:900px){.minilist{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1180px;width:100%}}
+#gestex{position:fixed;z-index:79;display:flex;align-items:center;gap:26px;padding:12px 20px;border-radius:20px;background:var(--paper);border:3px solid var(--line);box-shadow:0 8px 20px rgba(43,30,63,.25);pointer-events:none}
+#gestex b{font-family:var(--display);font-size:34px;line-height:1}#gestex .gxl{display:flex;align-items:flex-end;gap:10px;padding:0 6px 8px;border-bottom:3px dashed var(--line);height:52px;box-sizing:border-box}
+#gestex i{display:block;height:16px;width:56px;border-radius:8px;background:var(--accent);opacity:.55;margin-bottom:4px}#gestex i+i{width:84px}
+#gestex .gxe{opacity:0;transform:translate(60px,8px);transition:transform .35s ease-out,opacity .15s}#gestex.put .gxe{opacity:1;transform:none}
+#gestex .gxd{display:grid;place-items:center;width:56px;height:56px;border:2px solid var(--line);border-radius:14px;transition:opacity .2s}#gestex.put .gxd{opacity:.15}
+@media (max-width:380px){html:has(.ep.adult) .top{gap:6px}html:has(.ep.adult) .top h1{font-size:17px}html:has(.ep.adult) .top .hand{font-size:12.5px;padding-inline:8px;gap:4px}}
 </style>
 </head>
 <body>
@@ -6880,7 +6886,7 @@ function progress(c,l){if(!CATS[c]||!isShown(c)||catSoon(c)){location.replace('#
  l=langCat(c)?(catLangs(c).includes(l)?l:catLangs(c)[0]):'';header(CATS[c].name+(l&&catLangs(c).length>1?' '+LANGS[l].flag:''),'#espace/matieres');
  const L=level(c,l||undefined),n=classSize(c,l),t=lastTest(c,l),K=skills(c,l).sort((a,b)=>(b[3]>0)-(a[3]>0)),P=priorities(c,l);
  const on=started(c,l),done=n&&L>=n;
- view().innerHTML=`<div class="ep adult"><section class="epc eph"><span class="ic">${CATS[c].icon}</span><p class="big">${done?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):on?levelSaid(L,n):tt('Pas commencé')}</p>${barHTML(L,n,on,done,{pct:true})}${startLevel(c,L,l)?epStat('🌱',tt('niveau de départ, à confirmer')):t?epStat('🗡️',tt('Dernier combat : {ok}/{n}, {when}',{ok:t.ok,n:t.n,when:esc(whenText(t.d))})):''}</section>
+ view().innerHTML=`<div class="ep adult"><section class="epc eph"><span class="ic">${CATS[c].icon}</span><p class="big">${done?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):on?levelSaid(L,n):tt('Pas commencé')}</p>${barHTML(L,n,on,done,{pct:true})}${/* PAR-99: « 24 sur 24 » and « 96 % »: what is left */on&&!done&&L===n-1?epStat('🏁',tt('Un dernier combat à gagner pour finir le {classe}',{classe:CLASS_NAME(gradeNow())})):''}${startLevel(c,L,l)?epStat('🌱',tt('niveau de départ, à confirmer')):t?epStat('🗡️',tt('Dernier combat : {ok}/{n}, {when}',{ok:t.ok,n:t.n,when:esc(whenText(t.d))})):''}</section>
   ${on?prioCard(P):''}
   ${K.length?`<section class="epc"><h2>${tt('Compétences')}</h2><div class="epl">${K.map(k=>skillRow(k,P.low.some(x=>c==='maths'||k[2]==='💯'?x[0]===k[2]:x[1]===k[0]))).join('')}</div></section>`:''}
   ${started(c,l)?weekCard(c,l):''}${errorsCard(c,l)}
@@ -8233,27 +8239,32 @@ function gestePlan(){const v=view();if(!v||!v.querySelector('.dots')||$('nx')||d
   if(q.g==='pad')return{k:'tuto',els:[...all(`[data-k="${q.a}"]`),...all('[data-k="ok"]')],say:q.tip};
   return{k:'tuto',els:[...(q.g==='ear'?all('#qsay'):[]),...all(`[data-c="${q.a}"]`)],say:q.tip}}
  if(!tipOn()||v.querySelector('#fb .say,.gc.ok,.gc.no,.gf.ok,.gf.no'))return null;
+ if(v.querySelector('.lbank [data-dot]')&&$('lline'))return{k:'point',els:[],demo:1};
  if(v.querySelector('.pad'))return{k:'chiffres',els:[...all('[data-k="1"]'),...all('[data-k="5"]'),...all('[data-k="9"]'),...all('[data-k="ok"]')]};
  const keys=all('.kbd [data-c],.kbd [data-act="ok"]');
  if(keys.length>9)return{k:'lettres',els:[keys[1],keys[Math.floor(keys.length/2)],keys[keys.length-1]]};
  if(v.querySelector('.map.tap'))return{k:'carte',els:[v.querySelector('.map.tap')]}
  const ch=all('button').filter(b=>!b.id&&!/🔊/.test(b.textContent)&&!b.matches('.gh,.hear,.backfloat,.showme,[data-say],[data-go]')&&!b.closest('.dots,.guide'));
  return ch.length>1&&ch.length<9?{k:'reponses',els:ch}:null}
-function gesteShow(p){gesteStop();const h=document.createElement('div');h.id='geste';h.innerHTML=HAND;h.setAttribute('aria-hidden','true');document.body.appendChild(h);const n=++GESTE.n;let i=0;
+function gesteShow(p){gesteStop();if(p.demo)p={k:p.k,els:gesteDot()};const h=document.createElement('div');h.id='geste';h.innerHTML=HAND;h.setAttribute('aria-hidden','true');document.body.appendChild(h);const n=++GESTE.n;let i=0;
  const step=()=>{if(n!==GESTE.n||!h.isConnected)return;const e=p.els[i++];if(!e||!e.isConnected){h.classList.add('out');setTimeout(()=>h.remove(),300);return}
   let r=e.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight-10){e.scrollIntoView({block:'center'});r=e.getBoundingClientRect()} // the green tick may be under the edge of an iPad
   h.style.transform=`translate(${Math.round(r.left+r.width/2-14)}px,${Math.round(r.top+Math.min(r.height*.55,r.height-6))}px)`;
   h.classList.remove('tap');setTimeout(()=>{if(n===GESTE.n)h.classList.add('tap')},520);setTimeout(step,1050)};
  h.style.transform=`translate(${Math.round(innerWidth/2)}px,${innerHeight+20}px)`;void h.offsetWidth;step();if(p.say)speak(p.say,UI_VOICE,.9)}
-function gesteStop(){GESTE.n++;const h=$('geste');if(h)h.remove()}
+function gesteDot(){const r=$('lline').getBoundingClientRect(),d=document.createElement('div');d.id='gestex';d.setAttribute('aria-hidden','true');
+ d.innerHTML='<div class="gxl"><i></i><i></i><b class="gxe">.</b></div><b class="gxd">.</b>';document.body.appendChild(d);
+ d.style.left=Math.round(Math.max(8,Math.min(innerWidth-d.offsetWidth-8,r.left+r.width/2-d.offsetWidth/2)))+'px';d.style.top=Math.round(Math.max(8,r.bottom-d.offsetHeight))+'px';
+ const n=GESTE.n+1;setTimeout(()=>{if(GESTE.n===n)d.classList.add('put')},1000);setTimeout(()=>{if(GESTE.n===n)d.remove()},3200);return[d.querySelector('.gxd')]}
+function gesteStop(){GESTE.n++;['geste','gestex'].forEach(k=>{const h=$(k);if(h)h.remove()})}
 function gesteBtn(p){const d=view().querySelector('.dots');if(!d||d.querySelector('.showme'))return;const b=document.createElement('button');b.className='showme';b.innerHTML=HAND+`<span>${tt('Montre-moi')}</span>`;b.setAttribute('aria-label',tt('Montre-moi'));
  b.onclick=e=>{e.stopPropagation();const q=gestePlan()||p;gesteShow(q)};d.appendChild(b)}
-function gesteTick(){if(document.hidden)return;const v=view(),d=v&&v.querySelector('.dots');if(!d){GESTE.sig='';return}
+function gesteTick(){if(document.hidden)return;const v=view(),d=v&&v.querySelector('.dots');if(!d){GESTE.sig='';if($('geste')||$('gestex'))gesteStop();return}
  const sig=location.hash+'|'+[...d.querySelectorAll('.dot')].findIndex(x=>x.classList.contains('cur'))+'|'+(battle&&battle.tuto?'t':''),now=Date.now();
  if(sig!==GESTE.sig){GESTE.sig=sig;GESTE.t=now;gesteStop();return}
  if(voxEnd||(hasTTS&&speechSynthesis.speaking)){GESTE.t=now;return}
  if($('geste')||GESTE.done===sig)return;const tuto=!!(battle&&battle.tuto);if(now-GESTE.t<(tuto?GESTE.waitTuto:GESTE.wait))return;
- const p=gestePlan();if(!p||!p.els.length)return;
+ const p=gestePlan();if(!p||!p.demo&&!p.els.length)return;
  if(!tuto){const k='geste:'+p.k,seen=store.get('devoirs.guide',null)||[];if(seen.includes(k)){GESTE.done=sig;return}store.set('devoirs.guide',[...seen,k])}
  GESTE.done=sig;gesteBtn(p);gesteShow(p)} // PAR-70: the button first, it moves the answers down a little
 ['pointerdown','keydown'].forEach(e=>document.addEventListener(e,ev=>{GESTE.t=Date.now();if(!(ev.target&&ev.target.closest&&ev.target.closest('.showme')))gesteStop()},true));

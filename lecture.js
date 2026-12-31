@@ -1720,7 +1720,7 @@ const CSS=`.lsnd{display:block;margin:0 auto 8px}.lnear{margin-top:10px}.gshow{d
 .lbank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px auto 8px;width:min(900px,100%)}
 .ltile{border:2px solid var(--line);background:var(--paper);border-radius:14px;padding:8px 14px;font-family:var(--display);font-weight:600;font-size:clamp(24px,5.8vw,36px);min-height:58px}
 .lfix{font-family:var(--display);font-weight:700;font-size:clamp(24px,5.6vw,36px);text-align:center;line-height:1.3}
-.ltile.gone{visibility:hidden}.lline[data-end]::before{content:attr(data-end);order:9;align-self:center;font-family:var(--display);font-weight:700;font-size:clamp(24px,5vw,38px);line-height:1}.lline[data-end]::after{order:10}.lline .ltile{border-color:var(--accent)}
+.lbank .ltile{min-width:56px}.ltile.gone{visibility:hidden}.lline[data-end]::before{content:attr(data-end);order:9;align-self:center;font-family:var(--display);font-weight:700;font-size:clamp(24px,5vw,38px);line-height:1}.lline[data-end]::after{order:10}.lline .ltile{border-color:var(--accent)}
 .lline.ok .ltile{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--paper))}.lline.no .ltile{border-color:var(--bad)}
 .lconsigne{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-size:18px;text-align:center;margin:4px 0 6px}
 .ltrial{display:inline-block;background:var(--t-lecture);color:#fff;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:700;margin-left:6px;vertical-align:middle}
@@ -1792,7 +1792,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
  const top=q=>`${dots()}${guideTop(G.on&&q.again?{again:true}:G)}${q.near&&!q.again?`<div class="again lnear">${tt('Essaie avec un autre mot')}</div>`:''}<div class="lconsigne"><span>${esc(sayQ(q))}</span><button class="btn" id="lsay" aria-label="${esc(tt('Réécouter la consigne'))}">🔊</button></div>`;
  const draw=()=>{locked=false;const q=qs[i],id=q.id;let h='';
   if(q.g&&q.tiles)h=`${q.stem||''}<div class="lq"><span>${esc(q.Q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button></div>
-   <div class="lline" id="lline"></div><div class="lbank">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}">${o.x.h||esc(o.x.t)}</button>`).join('')}</div>
+   <div class="lline" id="lline"></div><div class="lbank">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}"${q.dot&&o.x.t==='.'?' data-dot="1"':''}>${o.x.h||esc(o.x.t)}</button>`).join('')}</div>
    <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${tt('Retirer le dernier mot')}</button><button class="btn main big" id="lok" disabled>${tt('Valider ✓')}</button></div>`;
   else if(q.g)h=`${q.stem||''}<div class="lq"><span>${esc(calm(q)?tt('Prends ton temps pour ce mot. Les suivants vont disparaître !'):q.Q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button>${q.flash&&!calm(q)?`<button class="btn" id="lagain" aria-label="${esc(tt('Revoir le mot'))}">👁️${test?` <b class="lleft">2</b>`:''}</button>`:''}</div>`+(q.opts.every(o=>o.pic)
    ?`<div class="lpics${q.sc?' sc':''}">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${o.h}</button>`).join('')}</div>`
@@ -1812,7 +1812,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
    <div class="lq"><span>${esc(q.Q.q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button></div>`+(q.Q.find?`<p class="lhint">${esc(tt('Touche la phrase du texte qui donne la réponse.'))}</p>`:q.Q.pic
     ?`<div class="lpics tx">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${pe(wordOf(o).e)}</button>`).join('')}</div>`
     :`<div class="lwords tx">${q.opts.map((o,j)=>`<button class="gc" data-j="${j}"><span>${pk.tok({t:o},k)}</span></button>`).join('')}</div>`)}
-  else h=`<div class="lline" id="lline"${looseEnd(q)?` data-end="${looseEnd(q)}"`:''}></div><div class="lbank">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}">${tk(q.w)(orderTile(q)(o.x))}</button>`).join('')}</div>
+  else h=`<div class="lline" id="lline"${looseEnd(q)?` data-end="${looseEnd(q)}"`:''}></div><div class="lbank">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}"${q.dot&&o.x.t==='.'?' data-dot="1"':''}>${tk(q.w)(orderTile(q)(o.x))}</button>`).join('')}</div>
    <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${tt('Retirer le dernier mot')}</button><button class="btn main big" id="lok" disabled>${tt('Valider ✓')}</button></div>`;
   view().innerHTML=`<div class="lwrap${pk.han?' lhan':''}${lPlain(pk,k)}">${top(q)+h}</div><div class="fb" id="fb"></div>`;
   const say=sayQ(q);$('lsay').onclick=()=>sayUI(say);

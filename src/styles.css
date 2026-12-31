@@ -2504,3 +2504,11 @@ body.sbx .ftip.own{bottom:auto}
  .tile .defi .dftx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 /* JEU-196 (Glums 31/12, from the mockup): « Mes mini-jeux » in three columns on a wide screen */
 @media (min-width:900px){.minilist{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1180px;width:100%}}
+/* CON-186 (ChatGPT, lot 4): the example of the full stop, shown by the hand over the empty line */
+#gestex{position:fixed;z-index:79;display:flex;align-items:center;gap:26px;padding:12px 20px;border-radius:20px;background:var(--paper);border:3px solid var(--line);box-shadow:0 8px 20px rgba(43,30,63,.25);pointer-events:none}
+#gestex b{font-family:var(--display);font-size:34px;line-height:1}#gestex .gxl{display:flex;align-items:flex-end;gap:10px;padding:0 6px 8px;border-bottom:3px dashed var(--line);height:52px;box-sizing:border-box}
+#gestex i{display:block;height:16px;width:56px;border-radius:8px;background:var(--accent);opacity:.55;margin-bottom:4px}#gestex i+i{width:84px}
+#gestex .gxe{opacity:0;transform:translate(60px,8px);transition:transform .35s ease-out,opacity .15s}#gestex.put .gxe{opacity:1;transform:none}
+#gestex .gxd{display:grid;place-items:center;width:56px;height:56px;border:2px solid var(--line);border-radius:14px;transition:opacity .2s}#gestex.put .gxd{opacity:.15}
+/* the title of a parents' page (« Mathématiques ») went under « Rendre à l'enfant » on a 360 px phone */
+@media (max-width:380px){html:has(.ep.adult) .top{gap:6px}html:has(.ep.adult) .top h1{font-size:17px}html:has(.ep.adult) .top .hand{font-size:12.5px;padding-inline:8px;gap:4px}}
