@@ -87,8 +87,9 @@ function miniWords(need=6){const P=window.LECT&&LECT.PACKS;if(!P)return [];const
  return (w.length>=need?w:pk.words.filter(x=>x.e).slice(0,Math.max(12,need*2))).map(x=>({w:String(x.w).replace(/[·\[\]]/g,''),e:x.e,lang}))}
 /* JEU-50 (Glums 22/12): one pair more at each level, 4 pairs at levels 0 and 1 up to 13 at level 10; the clock does not
    get shorter with the levels, it grows with the pairs (12 s a pair, never under 90 s); the grid takes as many columns
-   as the cards need, in portrait and in landscape, so the 26 cards of level 10 fit the screen without scrolling. */
-function miniMemGrid(n){const cp=n<=16?4:n<=20?5:n<=24?6:6,cl=n<=12?6:n<=18?6:n<=24?8:9;
+   as the cards need, in portrait and in landscape, so the 26 cards of level 10 fit the screen without scrolling.
+   JEU-196 (Glums 31/12): lying down, 8 or 10 cards make two equal rows (4 + 4 instead of 6 + 2). */
+function miniMemGrid(n){const cp=n<=16?4:n<=20?5:n<=24?6:6,cl=n<=10?n/2:n<=18?6:n<=24?8:9;
  return `--cp:${cp};--rp:${Math.ceil(n/cp)};--cl:${cl};--rl:${Math.ceil(n/cl)};--mwl:${n>18?1100:900}px`}
 const miniMemN=l=>Math.max(4,l+3);
 function miniMemory(cat){miniAffiche('memory',{say:tt('Trouve les paires : un mot et son image !'),decor:'lecture-1',hero:afMemory(),but:tt('{n} paires',{n:miniMemN(miniLv('memory'))}),pic:'<span class="afcards"><i></i><i></i></span>',start:()=>miniMemoryPlay(cat)})}

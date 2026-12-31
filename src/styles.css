@@ -2498,3 +2498,9 @@ body.sbx .ftip.own{bottom:auto}
 .chgw>.chgp:last-child:not(:first-child){position:relative}
 .chgw>.chgp:last-child:not(:first-child)::after{content:"";position:absolute;top:50%;left:0;height:max(100%,48px);width:calc(100% + 18px);transform:translateY(-50%)}
 .chgw:last-child>.chgp:last-child:not(:first-child)::after{width:max(48px,calc(100% + 28px))}
+/* JEU-195 (Glums 31/12, from the mockup): on a phone the badge of the challenge is the star alone (and the flag), so that it no
+   longer covers the name or the drawing of the subject; its words stay for a screen reader */
+@media (max-width:600px){.tile .defi{height:32px;padding:0 7px!important;gap:4px!important}.tile .defi svg{width:21px!important;height:21px!important}
+ .tile .defi .dftx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+/* JEU-196 (Glums 31/12, from the mockup): « Mes mini-jeux » in three columns on a wide screen */
+@media (min-width:900px){.minilist{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1180px;width:100%}}
