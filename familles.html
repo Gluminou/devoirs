@@ -1205,6 +1205,8 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .htabs .ico{width:30px;height:30px;vertical-align:middle}
 .parbtn,#chrono.inl{position:relative;z-index:2;display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:99px;min-height:44px;padding:4px 14px 4px 10px;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
 .parbtn .ico{width:26px;height:26px}
+.sfmark{position:absolute;top:-7px;right:-5px;width:22px;height:22px;border-radius:50%;background:#E5484D;color:#fff;border:2px solid var(--paper);font:800 14px/18px var(--display);text-align:center;font-style:normal} /* TEC-61 */
+.sfc{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;border:2.5px solid #E5484D}.sfc .ic{font-size:36px}.sfc h2{margin:0 0 4px}.sfc p{margin:0;font-size:16px}.sfc .btn{margin-top:12px}
 @media(max-width:600px){.top:has(.parbtn.hand:not([hidden])) #chrono.inl{display:none}.top:has(.parbtn.hand:not([hidden])) .parbtn{font-size:13px;padding:4px 10px 4px 7px}}
 #chrono.inl{inset:auto;cursor:default;white-space:nowrap;box-shadow:none;opacity:1}#chrono.inl .ico{width:26px;height:26px}
 @media(max-width:600px){.top:has(#chrono.inl){gap:6px}.top:has(#chrono.inl) .parbtn,#chrono.inl{font-size:13px;padding:4px 9px 4px 7px;gap:4px}.top:has(#chrono.inl) .ico{width:22px;height:22px}}
@@ -2208,7 +2210,8 @@ const LS=SBX?(()=>{const m=SBX.d,own=k=>String(k).indexOf('devoirs.')===0,has=k=
   removeItem:k=>{if(own(k)){delete m[k];sbxSave()}else PLS.removeItem(k)},key:i=>keys()[i]??null,get length(){return keys().length}}})():PLS;
 function sbxStart(){try{sessionStorage.setItem(SBX_KEY,JSON.stringify({at:Date.now(),d:{}}))}catch(e){return}location.replace(location.pathname)}
 function sbxQuit(){try{sessionStorage.removeItem(SBX_KEY)}catch(e){}location.replace(location.pathname)}
-const store={get(k,d){try{const v=LS.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{LS.setItem(k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{const v=LS.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){let s,b=null;try{s=JSON.stringify(v);b=LS.getItem(k);LS.setItem(k,s);if(b===s||LS.getItem(k)!==b)return SF.m.size?saveDone(k):undefined}catch(e){}try{saveFail(k,s,b)}catch(e){}}};
+const SF_K='mm.sauvegarde-refusee',SF={m:new Map(),t:0,d:'',was:''};try{if(!localStorage.getItem(SF_K))localStorage.setItem(SF_K,'0000-00-00')}catch(e){}
 const UI_LANGS={fr:{name:'Français',flag:'🇫🇷',loc:'fr-FR',voice:'fr-FR'},en:{name:'English',flag:'🇬🇧',loc:'en-GB',voice:'en-GB'},zh:{name:'中文',sub:'zhōngwén',flag:'🇨🇳',loc:'zh-CN',voice:'zh-CN'}};
 const UIL=(l=>UI_LANGS[l]?l:'fr')(store.get('devoirs.lang','fr'));
 const UI_LOC=UI_LANGS[UIL].loc,UI_VOICE=UI_LANGS[UIL].voice;
@@ -6578,7 +6581,7 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  misChipWire(); // JEU-128
  homeTail()}
 let HOMEKEEP={};
-function homeTail(){const pb=$('parbtn');pb.hidden=false;pb.classList.remove('hand');pb.innerHTML=`${ico('parents')}<span>${tt('Parents')}</span>`;pb.setAttribute('aria-label',tt('Espace parents'));pb.onclick=parentsOpen;chronoPlace();
+function homeTail(){const pb=$('parbtn');pb.hidden=false;pb.classList.remove('hand');pb.innerHTML=`${ico('parents')}<span>${tt('Parents')}</span>`;pb.setAttribute('aria-label',tt('Espace parents'));pb.onclick=parentsOpen;saveMark();chronoPlace();
  if(ftueNeeded()){ftueOpen();return}
  setTimeout(()=>{if(location.hash!==''&&location.hash!=='#')return;pendingReveals();homeTourMaybe()},700)}
 window.APP_UPDATE_BAR_OK=function(){const h=location.hash;return h===''||h==='#'};
@@ -6667,7 +6670,7 @@ function settingsTab(){const nav=(ic,t,h)=>`<button class="epr" data-go="${h}"><
    <label class="epr"><span class="ic">🔊</span><b>${tt('Vitesse des voix')}</b><input type="range" id="vspd" min="0.7" max="1.3" step="0.1" value="${VSPD()}"></label>${hlRow()}</div></section>
   ${SBX?'':`<section class="epc"><div class="epl">${window.mmCompte&&mmCompte.local?nav('💾',tt('Copie de la progression'),'#compte'):nav('💾',tt('Restauration des sauvegardes'),'#sauvegardes')+(window.mmCompte?nav('🔑',tt('Compte'),'#compte'):'')}</div></section>`}`}
 function espaceScreen(tab){header(tt('Espace parents'),'#');const T={'':[tt('Semaine'),weekTab,'📅'],matieres:[tt('Matières'),subjectsTab,'📚'],reglages:[tt('Réglages'),settingsTab,'🔧']};if(!T[tab])tab='';
- view().innerHTML=`<div class="ep adult"><nav class="ept">${Object.keys(T).map(k=>`<button data-tab="${k}" aria-current="${k===tab?'page':'false'}"><span class="ic">${T[k][2]}</span>${T[k][0]}</button>`).join('')}</nav>${T[tab][1]()}</div>`;
+ view().innerHTML=`<div class="ep adult"><nav class="ept">${Object.keys(T).map(k=>`<button data-tab="${k}" aria-current="${k===tab?'page':'false'}"><span class="ic">${T[k][2]}</span>${T[k][0]}</button>`).join('')}</nav>${saveCard()}${T[tab][1]()}</div>`;saveCardWire();
  const v=view(),on=(id,f)=>{const x=$(id);if(x)x.onchange=()=>f(x)};
  v.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{sfx('pop');location.replace('#espace'+(b.dataset.tab?'/'+b.dataset.tab:''))});
  v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
@@ -8802,6 +8805,22 @@ function qFit(){const v0=view();if(!v0||document.body.classList.contains('battle
  for(const [e,min] of pics){const over=bottom()-room;if(over<=0)break;const h=H(e),z=Math.max(min,(h-over)/h);if(z>=.98)continue;e.style.zoom=z.toFixed(3);e.dataset.qz=1}}
 {let qfT=0;const later=()=>{clearTimeout(qfT);qfT=setTimeout(()=>{qFit();setTimeout(qFit,350)},40)};
  const v=view();if(v)new MutationObserver(later).observe(v,{childList:true});addEventListener('resize',later)}
+function sfDay(){try{const d=localStorage.getItem(SF_K);return d&&d>'0000-00-00'?d:''}catch(e){return ''}}
+function sfNote(d){SF.d=d;try{localStorage.setItem(SF_K,d||'0000-00-00')}catch(e){}}
+function saveFail(k,s,b){if(SBX||String(k).indexOf('devoirs.')!==0||typeof s!=='string')return;
+ if(!SF.m.size&&!SF.t)SF.t=setInterval(saveAgain,15000);
+ if(!SF.m.size)SF.was=SF.d||sfDay();SF.m.set(k,{s,b});if((SF.d||sfDay())!==today()){sfNote(today());track('erreur_js',{m:'sauvegarde refusee : '+k,f:'61-sauvegarde-refusee.js'})}saveMark()}
+function saveDone(k){if(!SF.m.delete(k)||SF.m.size)return;clearInterval(SF.t);SF.t=0;sfNote(SF.was);saveMark();if($('sfcard'))route()}
+function saveAgain(){[...SF.m].forEach(([k,x])=>{let c;try{c=LS.getItem(k);if(c===x.b)LS.setItem(k,x.s);if(c!==x.b||LS.getItem(k)!==x.b)saveDone(k)}catch(e){}})} // another value came since (another device): left alone
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)saveAgain()});
+function saveBad(){return !SBX&&(SF.m.size?'now':SF.d||sfDay()?'past':'')}
+function saveMark(){const b=$('parbtn');if(!b||b.classList.contains('hand'))return;const o=b.querySelector('.sfmark'),on=saveBad();if(!on){if(o){o.remove();b.setAttribute('aria-label',tt('Espace parents'))}return}
+ if(!o)b.insertAdjacentHTML('beforeend','<i class="sfmark" aria-hidden="true">!</i>');b.setAttribute('aria-label',tt('Espace parents : une sauvegarde a échoué'))}
+function saveCard(){const s=saveBad();if(!s)return '';
+ return `<section class="epc sfc" id="sfcard" role="status"><span class="ic">💾</span><div><h2>${s==='now'?tt("La progression ne s'enregistre plus"):tt('Une sauvegarde a échoué le {date}',{date:new Date((SF.d||sfDay())+'T12:00').toLocaleDateString(UI_LOC,{day:'numeric',month:'long'})})}</h2>
+  <p>${s==='now'?tt("Cet appareil refuse les sauvegardes, sans doute par manque de place. Libère de la place dans ses réglages et laisse le jeu ouvert : il réessaie tout seul."):tt("L'appareil manquait sans doute de place : une partie de ce qui a été joué ce jour-là peut manquer. Libère de la place dans ses réglages pour que cela n'arrive plus.")}</p>
+  ${s==='now'?'':`<button class="btn" id="sfok">${tt("J'ai compris")}</button>`}</div></section>`}
+function saveCardWire(){const b=$('sfok');if(b)b.onclick=()=>{sfNote('');$('sfcard').remove()}}
 </script>
 
 <script>

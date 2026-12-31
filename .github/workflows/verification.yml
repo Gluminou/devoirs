@@ -134,6 +134,9 @@ jobs:
       # aux valeurs impossibles faisait tomber le jeu. Elles sont refusées, la progression ne bouge pas.
       - name: Une copie vide ou abîmée est refusée
         run: node tools/check-copie.mjs
+      # TEC-61 (31 décembre 2026) : un appareil plein refusait des sauvegardes sans le dire. Le parent est prévenu, pas l'enfant.
+      - name: Une sauvegarde refusée par l'appareil se voit
+        run: node tools/check-sauvegarde-refusee.mjs
       # JEU-179 (campagne de test du CP, 31 décembre 2026) : après un retour pendant le cadeau, « Terminer » ne faisait rien.
       - name: Terminer marche après un retour pendant le cadeau
         run: node tools/check-retour-cadeau.mjs

@@ -46,7 +46,9 @@ const LS=SBX?(()=>{const m=SBX.d,own=k=>String(k).indexOf('devoirs.')===0,has=k=
   removeItem:k=>{if(own(k)){delete m[k];sbxSave()}else PLS.removeItem(k)},key:i=>keys()[i]??null,get length(){return keys().length}}})():PLS;
 function sbxStart(){try{sessionStorage.setItem(SBX_KEY,JSON.stringify({at:Date.now(),d:{}}))}catch(e){return}location.replace(location.pathname)}
 function sbxQuit(){try{sessionStorage.removeItem(SBX_KEY)}catch(e){}location.replace(location.pathname)}
-const store={get(k,d){try{const v=LS.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{LS.setItem(k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{const v=LS.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){let s,b=null;try{s=JSON.stringify(v);b=LS.getItem(k);LS.setItem(k,s);if(b===s||LS.getItem(k)!==b)return SF.m.size?saveDone(k):undefined}catch(e){}try{saveFail(k,s,b)}catch(e){}}};
+// TEC-61: the saves this device refuses (61-sauvegarde-refusee.js)
+const SF_K='mm.sauvegarde-refusee',SF={m:new Map(),t:0,d:'',was:''};try{if(!localStorage.getItem(SF_K))localStorage.setItem(SF_K,'0000-00-00')}catch(e){}
 /* Language of the app (localisation, Glums 2026-12-21; i18n.js holds the translations and tt()). Chosen per profile in
    Espace parents › Choix de la langue (devoirs.lang, synced; in the test profile, its own). Read once here: a change reloads the page.
    en = British English, zh = simplified Chinese. UI_LOC formats dates and numbers, UI_VOICE is the voice of the app's own
