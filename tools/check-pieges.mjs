@@ -120,11 +120,26 @@ for (const ui of ['fr', 'en', 'zh']) {
     const s = pk.sentences().map(t => ({ t, i: t.w.findIndex((x, n) => t.w.findIndex(y => key(y) === key(x)) < n) })).find(x => x.i > 0); if (!s) return null;
     return { p: s.t.p, w: s.t.w.map(key), i: s.i, j: s.t.w.findIndex(y => key(y) === key(s.t.w[s.i])) }; });
   const lect = (sp, n) => p.evaluate(([sp, n]) => { battle = null; const pk = LECT.PACKS['fr-FR']; LECT.playTrial('fr-FR', Array.from({ length: n }, () => LECT.makeQ(pk, sp))); }, [sp, n]);
-  const tile = j => p.click(`.lbank .ltile[data-j="${j}"]`), line = () => p.evaluate(() => document.querySelector('#lline').className.match(/\b(ok|no)\b/)?.[1] || 'rien');
+  const tile = j => p.click(`.lbank .ltile[data-j="${j}"]`), no2 = t => t.replace(/[.!?]$/, '').split(' ').pop(), line = () => p.evaluate(() => document.querySelector('#lline').className.match(/\b(ok|no)\b/)?.[1] || 'rien');
   if (!same) check('une phrase avec deux fois le même mot existe', false);
   else { const all = same.w.map((_, n) => n), swap = all.map(n => n === same.i ? same.j : n === same.j ? same.i : n);
     await lect({ x: 'ordre', t: same.p, o: all }, 2); for (const j of swap) await tile(j); await p.click('#lok'); check(`« ${same.w.join(' ')} » : les deux tuiles pareilles s’échangent`, await line() === 'ok');
     await lect({ x: 'ordre', t: same.p, o: all }, 2); for (const j of [...all].reverse()) await tile(j); await p.click('#lok'); check(`« ${same.w.join(' ')} » à l’envers est faux`, await line() === 'no'); }
+  // CON-179 : une phrase qui a deux ordres justes accepte les deux ; le point ne trahit pas le dernier mot quand il peut bouger
+  const deux = await p.evaluate(() => { const out = { bad: [], l: [] }, no = t => t.replace(/[.!?]$/, '');
+    for (const code of ['fr-FR', 'en-GB']) { const pk = LECT.PACKS[code]; for (const t of pk.sentences()) for (const y of LECT.ORDER_ALSO[t.p] || []) { const w = t.w.map(x => no(pk.plain(x.t))), libre = w.map((_, n) => n), o = []; let reste = no(y);
+      while (reste) { const n = libre.find(n => reste === w[n] || reste.startsWith(w[n] + ' ')); if (n == null) break; o.push(n); libre.splice(libre.indexOf(n), 1); reste = reste.slice(w[n].length + 1); }
+      if (reste || libre.length) out.bad.push(y); else out.l.push({ code, p: t.p, y, o, all: w.map((_, n) => n) }); } }
+    const vues = new Set(out.l.map(x => x.p)); for (const k in LECT.ORDER_ALSO) if (!vues.has(k)) out.bad.push(k + ' (phrase absente)'); return out; });
+  check(`deux ordres justes : mêmes mots des deux côtés ${deux.bad.join(' | ')}`, !deux.bad.length && deux.l.length > 15);
+  await p.waitForTimeout(5000); // les parties précédentes finissent leur correction
+  for (const x of deux.l) for (const o of [x.o, x.all]) { await p.evaluate(([x]) => { if (typeof leave === 'function') leave(); battle = null; const pk = LECT.PACKS[x.code]; LECT.playTrial(x.code, [0, 1].map(() => LECT.makeQ(pk, { x: 'ordre', t: x.p, o: x.all }))); }, [x]);
+    await p.waitForTimeout(60); const mis = await p.evaluate(o => { for (const j of o) document.querySelector(`.lbank .ltile[data-j="${j}"]`)?.click(); return !document.getElementById('lok').disabled; }, o); if (!mis) { check(`« ${x.y} » : tuiles ${o} toutes posées`, false); continue; }
+    const bout = await p.evaluate(() => [...document.querySelectorAll('.lbank .ltile')].filter(b => /[.!?]$/.test(b.textContent.trim())).length); await p.evaluate(() => document.getElementById('lok').click());
+    check(`« ${o === x.o ? x.y : x.p} » est juste`, await line() === 'ok'); check(`« ${x.y} » : le point est ${bout ? 'sur un mot qui bouge' : 'à sa place'}`, !bout || no2(x.p) === no2(x.y)); }
+  // CON-180 : les lettres proposées pour écrire un mot anglais sont anglaises
+  const lettres = await p.evaluate(() => { const pk = LECT.PACKS['en-GB'], s = new Set(); let n = 0; for (const t of pk.words.filter(pk.spell)) for (let z = 0; z < 4; z++) { const q = LECT.spellQ(pk, t); n++; q.o.forEach(o => s.add(o.x.t)); if (q.o.length < q.w.length + 1) s.add('aucun piège : ' + t.p); } return [n, [...s].filter(c => !/^[a-z]$/.test(c))]; });
+  check(`écrire un mot anglais : lettres anglaises seulement ${lettres[1].join(' ')}`, lettres[0] > 100 && !lettres[1].length);
   const twice = await p.evaluate(() => { const pk = LECT.PACKS['fr-FR'], t = pk.words.find(x => { const l = [...pk.plain(x.w).toLowerCase()]; return pk.spell(x) && new Set(l).size < l.length; }); return t && { p: t.p, l: [...pk.plain(t.w).toLowerCase()] }; });
   if (!twice) check('un mot à écrire avec deux fois la même lettre existe', false);
   else { const l = twice.l, i = l.findIndex((c, n) => l.indexOf(c) < n), j = l.indexOf(l[i]), swap = l.map((_, n) => n === i ? j : n === j ? i : n), sp = { x: 'ecrire', t: twice.p, o: l };
