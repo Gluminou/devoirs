@@ -85,6 +85,8 @@ jobs:
         run: node tools/check-dessins-anglais.mjs
       - name: Notions du Year 2, trois nombres et mesures à comparer (CON-184)
         run: node tools/check-year2-notions.mjs
+      - name: Sons et écoute en anglais, une seule réponse juste (CON-178)
+        run: node tools/check-sons-anglais.mjs
 
       - name: Installer le navigateur
         run: |

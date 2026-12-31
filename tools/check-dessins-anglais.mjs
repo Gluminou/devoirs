@@ -20,7 +20,7 @@ await p.goto(pathToFileURL(resolve(root, 'index.html')).href); await p.waitForTi
 const r = await p.evaluate(([HIDE, PICS]) => { const L = window.LECT, pk = L.PACKS['en-GB'], out = { seen: [], short: [], queen: '', n: 0 }, re = new RegExp('\\b(' + HIDE.join('|') + ')\\b', 'i');
   const q = pk.words.find(x => x.p === 'queen'); out.queen = q ? q.e : '';
   pk.steps.forEach((_, k) => L.exIds('en-GB').filter(id => PICS.includes(id)).forEach(id => { for (let t = 0; t < 4; t++) { let qs; try { qs = L.build(pk, id, k) } catch (e) { continue }
-    if (!Array.isArray(qs) || !qs.length) continue; out.n += qs.length; const s = JSON.stringify(qs); const m = s.match(re); if (m) out.seen.push(`${id} étape ${k} : ${m[1]}`);
+    if (!Array.isArray(qs) || !qs.length) continue; out.n += qs.length; const s = JSON.stringify(id === 'ecoute' ? qs.filter(q => !String(q.key).startsWith('x:')) : qs); // CON-178: a story is heard, its words have no picture const m = s.match(re); if (m) out.seen.push(`${id} étape ${k} : ${m[1]}`);
   } }));
   return out; }, [HIDE, PICS]);
 await b.close();
