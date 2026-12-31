@@ -5,6 +5,9 @@
 //   JEU-192  en combat de maths, les réponses restent à l'écran (l'image se réduit, jamais le combat ni les mots) ;
 //   JEU-193  le nom du monstre ne passe pas sous la flèche et se lit en entier, dans toutes les matières ;
 //   JEU-194  l'œuf d'un familier se voit même si son dessin ne se charge pas.
+//   MM4-01   (lot 4 de ChatGPT) en combat, le clavier des nombres en lettres montre sa touche ✓ dans une petite fenêtre et sur téléphone ;
+//   MM4-02   la bulle de Gribouille ne reçoit aucun toucher destiné à un choix, dans « Moi » et les pages de collection ;
+//   MM4-03   « Touche ce qui change » : la terminaison se touche sur au moins 44 px, sans prendre la place du mot.
 //   node tools/check-petit-telephone.mjs
 import { chromium } from 'playwright';
 import { pathToFileURL } from 'node:url';
@@ -13,11 +16,11 @@ import { resolve } from 'node:path';
 const root = resolve(new URL('..', import.meta.url).pathname), S = JSON.stringify, bad = [];
 const TYPES = ['count', 'longueur', 'donnees', 'collection', 'bourses', 'quadrillage', 'alignes', 'heure', 'reperage', 'monnaie'];
 const Q = Array.from({ length: 20 * 8 }, (_, i) => ({ id: 'q' + i, th: 'a', lvl: i % 20, q: 'Question ' + i, ch: [['one', ''], ['two', ''], ['three', ''], ['four', '']], a: 0, why: '' }));
-const seed = (lang, L) => ({ 'devoirs-content': S({ sections: ['maths', 'histoire', 'lecture', 'orthographe', 'science'], maths: { exercises: TYPES.map(t => ({ id: t, type: t, title: t })) }, histoire: { themes: [{ id: 'a', title: 'Theme', icon: '✏️' }], questions: Q }, science: { themes: [{ id: 'a', title: 'Theme', icon: '✏️' }], questions: Q } }),
-  'devoirs.name': '"Léa"', 'devoirs.grade': '"CP"', 'devoirs.lang': S(lang), 'devoirs.langs': S([L]), 'devoirs.ftue': S({ done: '2026-12-20', was: 'x' }), 'devoirs.petbonus': S({ i: 1, g: 1 }), 'devoirs.missionoff': 'true', 'devoirs.reset': '"2026-12-18-zero"' });
+const seed = (lang, L, ftue) => ({ 'devoirs-content': S({ sections: ['maths', 'histoire', 'lecture', 'orthographe', 'science'], maths: { exercises: TYPES.map(t => ({ id: t, type: t, title: t })) }, histoire: { themes: [{ id: 'a', title: 'Theme', icon: '✏️' }], questions: Q }, science: { themes: [{ id: 'a', title: 'Theme', icon: '✏️' }], questions: Q } }),
+  'devoirs.name': '"Léa"', 'devoirs.grade': '"CP"', 'devoirs.lang': S(lang), 'devoirs.langs': S([L]), 'devoirs.ftue': S({ done: '2026-12-20', ...(ftue || { was: 'x' }) }), 'devoirs.petbonus': S({ i: 1, g: 1 }), 'devoirs.missionoff': 'true', 'devoirs.reset': '"2026-12-18-zero"' });
 const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
-const open = async (lang, L) => { const p = await b.newPage({ viewport: { width: 360, height: 640 }, reducedMotion: 'reduce' }); p.on('pageerror', e => bad.push(`${lang} : erreur JavaScript ${e.message}`));
-  await p.addInitScript(s => { for (const k in s) if (localStorage.getItem(k) == null) localStorage.setItem(k, s[k]); }, seed(lang, L)); await p.goto(pathToFileURL(resolve(root, 'index.html')).href); await p.waitForFunction(() => typeof testIntro === 'function' && document.getElementById('view')?.firstElementChild);
+const open = async (lang, L, [width, height] = [360, 640], ftue) => { const p = await b.newPage({ viewport: { width, height }, reducedMotion: 'reduce' }); p.on('pageerror', e => bad.push(`${lang} : erreur JavaScript ${e.message}`));
+  await p.addInitScript(s => { for (const k in s) if (localStorage.getItem(k) == null) localStorage.setItem(k, s[k]); }, seed(lang, L, ftue)); await p.goto(pathToFileURL(resolve(root, 'index.html')).href); await p.waitForFunction(() => typeof testIntro === 'function' && document.getElementById('view')?.firstElementChild);
   // the bundled font, not the wider one shown while it loads; and letters as wide as on a phone: the GitHub machine rounds each one
   // to a whole pixel, which made a name of 195 px measure 215 (seen on 31/12 with Chrome 161)
   await p.addStyleTag({ content: '*{text-rendering:geometricPrecision!important}' });
@@ -57,6 +60,22 @@ const open = async (lang, L) => { const p = await b.newPage({ viewport: { width:
   bad.push(...await p.evaluate(async () => { const out = []; let v = 0; for (let k = 1; k < 24 && !v; k++) if ((rewardOf('maths', k) || {}).kind === 'pet') v = k; if (!v) return ['aucun familier en maths, le contrôle ne voit rien'];
     const vrai = FAMILIERS.oeuf; FAMILIERS.oeuf = () => Promise.reject(new Error('sans réseau')); gearReveal('maths', v); await W(900); FAMILIERS.oeuf = vrai;
     const e = document.querySelector('#reveal .egg'); if (!e || e.getBoundingClientRect().height < 40) out.push('œuf invisible quand son dessin ne se charge pas'); return out; })); await p.close(); }
+// lot 4 de ChatGPT (31/12)
+const TAILLES = [[1024, 640], [360, 740], [360, 640], [390, 844]];
+await Promise.all(TAILLES.map(async t => { const p = await open('fr', 'fr-FR', t, { place: 1 }), ou = t.join('×');
+  bad.push(...await p.evaluate(async ou => { const out = [];
+    for (const [l, L] of [['fr-FR', 23], ['en-GB', 12]]) { arenaStart('orthographe', L, l); const q = makeNum(numSpec(17, l)); runChoice({ id: 'test', title: 'Test' }, [q, q, q], true, { cat: 'orthographe', lang: l }); await W(400); OTE(); scrollTo(0, 0);
+      const k = document.querySelector('.kbd .go'); if (!k) { out.push(`${ou}, ${l} : pas de clavier en combat, le contrôle ne voit rien`); continue; } const r = k.getBoundingClientRect(), d = Math.round(r.bottom - innerHeight);
+      if (d > 0) out.push(`${ou}, ${l} : la touche ✓ du clavier dépasse de ${d} px`); if (r.height < 44) out.push(`${ou}, ${l} : touches du clavier trop basses (${Math.round(r.height)} px)`);
+      const e = document.getElementById('hear').getBoundingClientRect(), w = document.querySelector('.written').getBoundingClientRect(); if (e.right > w.left && e.left < w.right && e.bottom > w.top + 1 && e.top < w.bottom) out.push(`${ou}, ${l} : « Écouter » couvre la ligne où l'enfant écrit`); }
+    arenaStop(); battle = null;
+    for (const h of ['perso', 'garderobe', 'familiers', 'album']) { document.querySelectorAll('.reveal,#ftip').forEach(x => x.remove()); location.hash = '#' + h; for (let k = 0; k < 25 && !document.getElementById('ftip'); k++) await W(100); await W(100);
+      const t = document.getElementById('ftip'); if (!t) { out.push(`${ou}, ${h} : pas de bulle, le contrôle ne voit rien`); continue; }
+      const n = [...document.querySelectorAll('#view button')].filter(e => e.getClientRects().length).filter(e => { e.scrollIntoView({ block: 'end' }); const r = e.getBoundingClientRect(); return t.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }).length; if (n) out.push(`${ou}, ${h} : la bulle de Gribouille prend le toucher de ${n} choix`); }
+    location.hash = '#'; await W(200); document.getElementById('ftip')?.remove(); view().innerHTML = chgHTML({ chg: ['un petit chat', 'deux petits chats'] }); scrollTo(0, 0); await W(100);
+    const e = [...document.querySelectorAll('.chgp[data-c="1"]')].pop(), r = e.getBoundingClientRect(), y = r.top + r.height / 2, at = (x, y) => document.elementFromPoint(x, y) === e; let a = r.left + r.width / 2, z = a, g = y, d = y; while (at(a - 1, y)) a--; while (at(z + 1, y)) z++; while (at(r.left + 5, g - 1)) g--; while (at(r.left + 5, d + 1)) d++;
+    if (z - a < 44 || d - g < 44) out.push(`${ou} : le « s » de « chats » se touche sur ${Math.round(z - a)}×${Math.round(d - g)} px seulement`); if (a < r.left - 2) out.push(`${ou} : la zone du « s » prend la place du mot`);
+    return out; }, ou)); await p.close(); }));
 await b.close();
 if (bad.length) { console.error('Petit téléphone :'); [...new Set(bad)].forEach(x => console.error('  - ' + x)); process.exit(1); }
-console.log('Petit téléphone : boss, diplômes, réponses de maths, nom du monstre et œuf se voient en entier (360×640).');
+console.log('Petit téléphone : boss, diplômes, réponses de maths, nom du monstre et œuf se voient en entier (360×640) ; clavier des nombres, bulle de Gribouille et terminaisons sur 4 petits formats.');

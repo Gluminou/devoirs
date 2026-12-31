@@ -10,7 +10,7 @@
    Function declarations only: the home page draws before this file runs. */
 function tipOn(){const f=store.get(FTUE_KEY,null);return !!(f&&f.place)}
 function tipShow(k,text,target,pose){if(!tipOn()||battle||$('ftip')||document.querySelector('.reveal,#fsend,#eggpick'))return false;
- const seen=store.get('devoirs.guide',null)||[];if(seen.includes(k))return false;store.set('devoirs.guide',[...seen,k]);guideTip(text,target,pose||'point');return true}
+ const seen=store.get('devoirs.guide',null)||[];if(seen.includes(k))return false;store.set('devoirs.guide',[...seen,k]);guideTip(text,target,pose||'point',undefined,!k.startsWith('home:'));return true}
 function tipSay(k){const t=G_TOUR.find(x=>x[0]===k);return t?t[1]:''}
 function tipSleep(){return tt("Ce monstre s'est endormi ! Fais les exercices de la liste pour le réveiller, puis combats-le encore.")}
 // home: called by homeTourMaybe once nothing else is on screen

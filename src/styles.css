@@ -2467,3 +2467,34 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
  body.battle .row>#mok{min-height:52px;padding-block:6px}
  body.battle #view>.row:has(>#qsay:only-child) .btn{min-height:36px;padding-block:2px}
 }
+/* MM4-01 (ChatGPT, lot 4, 31/12): the five rows of letters under a fight: « Écouter » beside the line she writes on, and lower
+   keys, until ✓ is on the screen. The fight keeps its height. Phones up to 900 px: the installed app also loses its notch. */
+body.battle #view:has(>.kbd)>.row:has(>#hear){min-height:0}
+@media (orientation:landscape) and (min-width:700px) and (max-height:760px){
+ body.battle #view:has(>.kbd){gap:6px}
+ body.battle #view:has(>.kbd)>.row:has(>#hear){position:absolute;left:0;z-index:2}
+ body.battle #view:has(>.kbd) #hear{min-height:52px;padding:4px 14px;font-size:18px}
+ body.battle #view:has(>.kbd)>.written{min-height:56px;font-size:34px;width:min(420px,100%)}
+ body.battle .kbd:not(.zh) button{min-height:clamp(46px,calc((100svh - 352px)/5),56px)}
+}
+@media (max-width:600px) and (max-height:900px){
+ body.battle #view:has(>.kbd) #hear{min-height:44px;padding-block:3px;font-size:18px}
+ body.battle #view:has(>.kbd)>.written{min-height:56px;font-size:32px}
+ body.battle .kbd:not(.zh) button{min-height:clamp(44px,calc((100svh - 420px)/5),56px)}
+}
+@media (max-width:600px) and (max-height:760px){
+ body.battle #view:has(>.kbd) #hear{min-height:38px;padding-block:1px;font-size:17px}
+ body.battle #view:has(>.kbd)>.written{min-height:48px;font-size:30px}
+ body.battle .kbd{gap:4px}body.battle .kbd.zh button{min-height:56px;font-size:26px}
+}
+/* MM4-02: Gribouille's tip on its own line, above the choices */
+.ftip.own{position:relative;left:auto;bottom:auto;transform:none;margin:0 auto;z-index:2;animation:fupown .4s ease-out}
+@keyframes fupown{from{transform:translateY(-14px);opacity:0}}
+body.sbx .ftip.own{bottom:auto}
+@media (min-width:521px) and (max-height:760px){.ftip.own{padding:4px 40px 4px 8px}.ftip.own .gimg{width:64px}}
+/* MM4-03: « chat » then « chats »: the letters added at the end are touched as easily as the rest of the word. The area grows
+   outwards, never over the word itself; the letters do not move */
+.chgw+.chgw{margin-left:12px}
+.chgw>.chgp:last-child:not(:first-child){position:relative}
+.chgw>.chgp:last-child:not(:first-child)::after{content:"";position:absolute;top:50%;left:0;height:max(100%,48px);width:calc(100% + 18px);transform:translateY(-50%)}
+.chgw:last-child>.chgp:last-child:not(:first-child)::after{width:max(48px,calc(100% + 28px))}

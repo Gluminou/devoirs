@@ -299,8 +299,9 @@ function trialQs(cat,lang,levels){if(cat==='lecture')return LECT.trialQs(lang,le
 function tipAbove(tip,t){if(!t||!tip.isConnected||!t.matches('.tiles'))return;const tabs=document.querySelector('.htabs');if(!tabs)return;tip.style.cssText='';
  const r=tabs.getBoundingClientRect(),h=tip.offsetHeight;if(r.left>innerWidth*.3){const w=Math.min(560,r.left-24);tip.style.width=w+'px';tip.style.left=(r.left/2)+'px';return}
  if(r.top-h-8>=0){tip.style.bottom='auto';tip.style.top=(r.top-h-8)+'px'}}
-function guideTip(text,target,pose='point',say){const old=$('ftip');if(old)old.remove();const tip=document.createElement('div');tip.className='ftip';tip.id='ftip';
- tip.innerHTML=guideHTML(text,pose,say)+`<button class="ftipx" aria-label="${tt('Fermer')}">✕</button>`;document.body.appendChild(tip);
+// MM4-02 (31/12): own = the tip gets its own line above the page, so that it never takes a touch meant for a choice
+function guideTip(text,target,pose='point',say,own){const old=$('ftip');if(old)old.remove();const tip=document.createElement('div');tip.className='ftip'+(own?' own':'');tip.id='ftip';
+ tip.innerHTML=guideHTML(text,pose,say)+`<button class="ftipx" aria-label="${tt('Fermer')}">✕</button>`;if(own)view().before(tip);else document.body.appendChild(tip);
  const t=target&&document.querySelector(target);if(t)t.classList.add('fpulse1');
  const put=()=>tipAbove(tip,t);put();tip.querySelectorAll('img').forEach(x=>x.addEventListener('load',put,{once:true}));window.addEventListener('resize',put);
  const off=()=>{tip.remove();if(t)t.classList.remove('fpulse1');window.removeEventListener('hashchange',off);window.removeEventListener('resize',put)};
