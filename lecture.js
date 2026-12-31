@@ -1971,7 +1971,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
  function next(){if(typeof hush==='function')hush();i++;if(i<qs.length)draw();else finish()}
  function finish(){const n=res.filter(x=>x!=null).length,secs=Math.round(ms/1000);
   // PAR-55: listened to (Écoute et comprends) and read alone (a text, a sentence and its picture) told apart for the parents
-  const K={};qs.forEach((q,j)=>{const m=q.id==='ecoute'?'ec':q.id==='texte'||q.id==='phrase-image'?'lu':'';if(!m||(res[j]==null&&!q.helped))return;const e=K[m]||(K[m]=[0,0,0]);e[0]++;if(res[j])e[1]++;if(q.helped)e[2]++});
+  const K={};qs.forEach((q,j)=>{const m={ecoute:'ec',texte:'lu','phrase-image':'ph',ordre:'ph','mot-image':'mo','image-mot':'mo',flash:'mo'}[q.id]||'';if(!m||(res[j]==null&&!q.helped))return;const e=K[m]||(K[m]=[0,0,0]);e[0]++;if(res[j])e[1]++;if(q.helped)e[2]++});
   if(typeof sessionDone==='function')sessionDone('lecture',test,n,ok,secs,lang,help,Object.keys(K).length?K:null);
   if(test)return battleEnd(ok,n,()=>testPage(lang),'#lecture','',lang);
   M.done(ok,n,ms)}

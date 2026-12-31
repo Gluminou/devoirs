@@ -19,6 +19,7 @@ const root = resolve(new URL('..', import.meta.url).pathname);
 const args = process.argv.slice(2), only = (args.find(a => a.startsWith('--only=')) || '').slice(7);
 const part = ((args.find(a => a.startsWith('--part=')) || '').slice(7) || '1/1').split('/').map(Number); // --part=2/4: the second quarter of the maths themes, or of the Lecture exercises (all languages together)
 const aide = args.includes('--aide'); let sawDemo = 0, sawRedo = 0, erred = 0;
+const exo = (args.find(a => a.startsWith('--exo=')) || '').slice(6); // --exo=ordre,flash: only these Lecture exercises
 const langue = (args.find(a => a.startsWith('--langue=')) || '').slice(9);
 const file = args.find(a => !a.startsWith('--'));
 const REAL = file ? JSON.parse(readFileSync(file, 'utf8')) : null;
@@ -178,13 +179,17 @@ if (!only || only === 'lecture') for (const lang of ['fr-FR', 'en-GB', 'zh-CN'])
   // JEU-60: the questions stop at the end of the child's class; a CE2 child plays these levels
   await set({ ['devoirs.lvl.lecture.' + lang]: 20, 'devoirs.grade': 'CE2' });
   for (const id of ids) {
-    if (!mine()) continue;
+    if (!mine() || (exo && !exo.split(',').includes(id))) continue;
     await set({ [`devoirs.lect.${lang}.${id}`]: 12 });
     await exercise('lecture', lang + '|' + id, `Lecture ${lang} « ${id} »`); played.push(`lecture ${lang} ${id}`);
+    // PAR-98: what she just read counts in the parents' summary (words, sentences, story heard, text)
+    const m = { 'mot-image': 'mo', 'image-mot': 'mo', flash: 'mo', 'phrase-image': 'ph', ordre: 'ph', ecoute: 'ec', texte: 'lu' }[id];
+    if (m && !aide) { const r = await p.evaluate(([lang, id, m]) => { const x = store.get(SLOG, []).pop() || {}, row = LECT_MODES.find(y => y[0] === m); return [x.lang === lang && !!x.k && !!x.k[m] && x.k[m][0] > 0, skills('lecture', lang).some(y => y[0] === row[1]() && y[1].t > 0)]; }, [lang, id, m]);
+      if (!r[0] || !r[1]) bad.push(`Lecture ${lang} « ${id} » : la partie n'est pas comptée dans le bilan des parents`); }
   }
   // the English and Chinese Lecture end before level 20 (JEU-60: no Test past the end of the last class)
   if (lang !== 'fr-FR') await set({ ['devoirs.lvl.lecture.' + lang]: 3, 'devoirs.grade': 'CE2' });
-  if (!aide && mine()) { await fight('#lecture/test/' + lang, `Test de Lecture ${lang}`); played.push(`test lecture ${lang}`); }
+  if (!aide && !exo && mine()) { await fight('#lecture/test/' + lang, `Test de Lecture ${lang}`); played.push(`test lecture ${lang}`); }
 }
 // Maths: every theme the page knows, then Tests at a few levels
 if (!only || only === 'maths') {
