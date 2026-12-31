@@ -47,7 +47,7 @@
 // TEC-37: the monsters beaten and the presents opened only go up; won on two devices, the larger count stays (sync.js grow)
 // (31/12: the stamps of the daily challenges and the best scores of the mini-games too)
 const MM_GROW=/^devoirs\.(@[^.]+\.)?((lvl|seen)\.|missionstk$|mini\.[^.]+\.best$)/;
-// TEC-62: the challenges of the day on two devices. Merged like any list, the ones done on the first were « removed » by the
+// TEC-64: the challenges of the day on two devices. Merged like any list, the ones done on the first were « removed » by the
 // second (the day before, the same three were done too), so they were all to do again, for a second stamp. The latest day
 // wins; on the same day what is done stays done, and of two different lists the one she went further in stays.
 const MM_MERGE=(k,b,l,r,latest)=>{if(!/^devoirs\.(@[^.]+\.)?mission$/.test(k))return;let L,R;try{L=JSON.parse(l);R=JSON.parse(r)}catch(e){return}
@@ -59,7 +59,7 @@ const MM_MERGE=(k,b,l,r,latest)=>{if(!/^devoirs\.(@[^.]+\.)?mission$/.test(k))re
 @@vente // Version vendue (BIZ-03) : pas de dépôt GitHub. sync.js ne sert qu'à sa fusion (appSyncMerge), comptes.js fait le reste.
 @@vente const APP_SYNC={app:"devoirs",prefixes:["devoirs."],content:"devoirs-content",grow:MM_GROW,merge:MM_MERGE,testOnly:true};
 </script>
-<!-- TEC-62: before the app's own scripts, so that every save goes through it (« first ») and that a storage gone back in time
+<!-- TEC-64: before the app's own scripts, so that every save goes through it (« first ») and that a storage gone back in time
      (iPad, 31/12) is put right before anything is read. -->
 <script>/* with the build number, like the drawings below: never an old copy from the browser's cache */
 document.write(`<script src="sync.js?v=${encodeURIComponent(new URLSearchParams(location.search).get('v')||Date.now())}"><\/script>`)</script>

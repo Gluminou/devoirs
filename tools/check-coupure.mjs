@@ -142,7 +142,7 @@ async function scene(title, other, before) {
   await A.ctx.close(); await B.ctx.close();
 }
 
-// TEC-62 (31/12, iPad): the storage went back three days, the old values were sent over the good ones; and the day before,
+// TEC-64 (31/12, iPad): the storage went back three days, the old values were sent over the good ones; and the day before,
 // the challenges finished on the phone were all to do again on the iPad, for a second stamp the same day.
 const get = (d, k) => d.page.evaluate(k => JSON.parse(localStorage.getItem(k)), k), inRepo = k => JSON.parse(JSON.parse(repo.file).data[k] || 'null');
 const copy = d => d.page.evaluate(() => ({ ...localStorage }));
