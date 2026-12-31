@@ -81,6 +81,8 @@ jobs:
         run: node tools/check-langue-suit.mjs
       - name: Combat commencé dans l'autre langue oublié, rien de perdu (LOC-18)
         run: node tools/check-combat-langue.mjs
+      - name: Lecture anglaise sans dessin trompeur ni mot américain (CON-183)
+        run: node tools/check-dessins-anglais.mjs
 
       - name: Installer le navigateur
         run: |
