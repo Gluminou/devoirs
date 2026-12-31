@@ -32,7 +32,7 @@ function boubPlay(cat,host){
  const S=miniStage({cls:'bb',host,onQuit:()=>{hush();miniBouboules(cat)},size,step,draw,down:p=>{if(mode!=='play')return;held=true;want=0;aim(p.x)},move:p=>{if(held)aim(p.x)},up:(p,no)=>{if(!held)return;held=false;if(!no){aim(p.x);if(!drop()&&mode==='play'&&!due)want=.5}},
   hud:`<button class="msquit" type="button" aria-label="${esc(tt('Quitter le jeu'))}">✕</button><div class="bbcard">${face()}</div><div class="bbnext"><canvas width="140" height="140"></canvas></div><div class="bbline"><span class="bbbar"><i></i>${SUITE.slice(1).map((_,i)=>`<u style="left:${(i+1)*EVERY/GOAL*100}%"></u>`).join('')}</span><span class="bblives"></span></div>`});
  const R=n=>J.w*(.066+.05*Math.sqrt(n/TM)),RJ=()=>J.w*.095;
- function size(){const {W,H}=S,h=S.q('.mshud').getBoundingClientRect().bottom-S.el.getBoundingClientRect().top+(demo?0:6),was=J.w?{...J}:null;J={};
+ function size(){const {W,H}=S,h=demo&&H<=235?0:S.q('.mshud').getBoundingClientRect().bottom-S.el.getBoundingClientRect().top+(demo?0:6),was=J.w?{...J}:null;J={};
   let w=Math.min(W*.86,620);for(let i=0;i<40;i++){J.w=w;const top=h+w*.25,ht=H-top-w*.2-10;if(ht>=w*.92||w<(demo?90:200)){J.y=top;J.h=Math.min(ht,w*1.45);break}w*=.96}
   J.x=(W-J.w)/2;J.y=H-J.w*.2-10-J.h;J.c=J.w*.2;J.b=J.y+J.h;J.r=J.x+J.w;J.line=J.y+J.w*.06;
   if(was)balls.forEach(b=>{b.x=J.x+(b.x-was.x)*J.w/was.w;b.y=J.b+(b.y-was.b)*J.w/was.w;b.r=b.joker?RJ():R(b.n)});if(hand)hand.r=hand.joker?RJ():R(hand.n);hx=hx?Math.max(J.x+30,Math.min(J.r-30,hx)):W/2;showNext()}
@@ -51,7 +51,7 @@ function boubPlay(cat,host){
  const friends=(a,b)=>a.joker||b.joker||a.n+b.n===TG;
  function hug(a,b){a.hug=b.hug=1;hugs.push({a,b,t:0});sfxAt('fx2/pouic',.35,0,1.2+Math.min(chain,6)*.1)}
  function pop(h){const {a,b}=h,x=(a.x+b.x)/2,y=(a.y+b.y)/2;balls=balls.filter(o=>o!==a&&o!==b);chain=chainT>0?chain+1:1;chainT=1;best=Math.max(best,chain);pairs++;score+=chain;glad=1;mouth=1;
-  const joker=a.joker||b.joker,o=a.joker?b:a,p=o.joker?0:o.n,z=a.joker||b.joker?TG-p:b.n;S.pill(p?`${p} + ${z} = ${TG}`:'★ + ★',x,y-J.w*.06,'#1E7D43',1.4);
+  const joker=a.joker||b.joker,o=a.joker?b:a,p=o.joker?0:o.n,z=a.joker||b.joker?TG-p:b.n;S.pill(p?`${p} + ${z} = ${TG}`:'★ + ★',x,y-J.w*.06,'#1E7D43',demo?Math.min(1.4,S.H/230):1.4);
   S.burst(x,y,joker?46:24,joker?MS_PARTY:[col(a)[0],col(b)[0],'#FDE047'],joker?1:.7);S.ring(x,y,J.w*(joker?.42:.24));S.jolt(joker?.9:.25+chain*.15);
   sfxAt('fx2/gros-pop',.7,0,.9+Math.min(chain,7)*.12)||sfx('pop');sfxAt('fx/xylo',.55,60,Math.pow(2,[0,2,4,5,7,9,11,12][Math.min(chain-1,7)]/12));
   const reach=J.w*(joker?.42:.3),kick=J.w*(joker?1.7:.85);balls.forEach(q=>{const dx=q.x-x,dy=q.y-y,d=Math.hypot(dx,dy)||1;if(d<reach+q.r&&!q.hug){q.up=Math.max(q.up,1.3);q.vx+=dx/d*kick*(1-d/(reach+q.r)*.6);q.vy+=dy/d*kick*.7-kick*.25;q.sq=1}});

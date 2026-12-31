@@ -1530,7 +1530,8 @@ body.tfon{overflow:hidden}body.tfon>:not(#decor):not(#tframe):not(#tempsfini):no
 .afmots .afhand{left:calc(10px + var(--c)*.5 - min(24cqw,30cqh,92px)*.43);top:calc(10px + var(--c)*1.45);--go:calc(var(--c)*(var(--w) - 1));animation:afword 4.4s linear infinite both}
 @keyframes afword{0%,10%{transform:none}15%{transform:scale(.88)}41%{transform:translateX(var(--go)) scale(.88)}48%,86%{transform:translateX(var(--go)) translateY(12%)}100%{transform:none}}
 @keyframes afhit{0%,14%{background:transparent}18%,84%{background:#86EFAC}90%,100%{background:transparent}}
-@container (max-height:235px){.afmots{grid-auto-flow:column;align-items:center;gap:14px;--c:min(60cqw/var(--n),(100cqh - 30px)/3)}}
+/* a small phone: the number at the left of the jar, which takes the whole height */
+@container (max-height:235px){.mdemo .mshud{justify-content:flex-start}.mdemo .bbcard{flex-direction:column;gap:3px;padding:5px 8px}.mdemo .bbcard b{font-size:26px}.mdemo .bbten{grid-template-columns:repeat(5,9px)}.afmots{grid-auto-flow:column;align-items:center;gap:14px;--c:min(60cqw/var(--n),(100cqh - 30px)/3)}}
 @media(max-width:600px){.mlv{flex-wrap:wrap;max-width:344px;gap:7px 8px}.mlvb{width:44px;height:44px}.mlvb.on{width:54px;height:54px;font-size:30px}.mlvb::after{inset:-4px}.mlvb:nth-child(6)::before{display:none}}
 @media(max-width:374px){.mlvb{width:41px;height:41px}.mlvb[data-shut]{width:40px;height:40px}.mlv{gap:7px}}
 @media(max-width:600px){.afplay{min-height:66px;font-size:30px;border-radius:22px}.afplay svg{width:30px;height:30px}}
