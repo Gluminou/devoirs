@@ -2354,6 +2354,26 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
 </div>
 <div class="mascot m-idle" id="mascot" aria-hidden="true"></div>
 
+<script>
+// Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
+// stars earned, results and levels per theme, mistakes to see again, and the last dictation choices.
+// TEC-37: the monsters beaten and the presents opened only go up; won on two devices, the larger count stays (sync.js grow)
+// (31/12: the stamps of the daily challenges and the best scores of the mini-games too)
+const MM_GROW=/^devoirs\.(@[^.]+\.)?((lvl|seen)\.|missionstk$|mini\.[^.]+\.best$)/;
+// TEC-62: the challenges of the day on two devices. Merged like any list, the ones done on the first were « removed » by the
+// second (the day before, the same three were done too), so they were all to do again, for a second stamp. The latest day
+// wins; on the same day what is done stays done, and of two different lists the one she went further in stays.
+const MM_MERGE=(k,b,l,r,latest)=>{if(!/^devoirs\.(@[^.]+\.)?mission$/.test(k))return;let L,R;try{L=JSON.parse(l);R=JSON.parse(r)}catch(e){return}
+ if(!L||!R||!L.d||!R.d||!Array.isArray(L.list)||!Array.isArray(R.list))return;if(L.d!==R.d)return L.d>R.d?l:r;
+ const x=L.done||[],y=R.done||[];if(JSON.stringify(L.list)===JSON.stringify(R.list)){const m=y.concat(x.filter(i=>!y.includes(i)));return m.length===y.length?r:JSON.stringify(Object.assign({},R,{done:m}))}
+ return x.length!==y.length?(x.length>y.length?l:r):l===b?r:r===b||latest?l:r};
+// Version vendue (BIZ-03) : pas de dépôt GitHub. sync.js ne sert qu'à sa fusion (appSyncMerge), comptes.js fait le reste.
+const APP_SYNC={app:"devoirs",prefixes:["devoirs."],content:"devoirs-content",grow:MM_GROW,merge:MM_MERGE,testOnly:true};
+</script>
+<!-- TEC-62: before the app's own scripts, so that every save goes through it (« first ») and that a storage gone back in time
+     (iPad, 31/12) is put right before anything is read. -->
+<script>/* with the build number, like the drawings below: never an old copy from the browser's cache */
+document.write(`<script src="sync.js?v=${encodeURIComponent(new URLSearchParams(location.search).get('v')||Date.now())}"><\/script>`)</script>
 <script>/* The drawings live in their own files. An update reloads the page as index.html?v=<build> (updates.js), but the
    browser kept serving the old files from its cache (4.25: Glums saw the new page without the new décors), so each
    file is asked for with that same build number: a new version always brings its own drawings. */
@@ -11030,12 +11050,6 @@ const APP_DATE="2026-12-29";
 const APP_VERSION="202612290927";
 </script>
 <script>
-// Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
-// stars earned, results and levels per theme, mistakes to see again, and the last dictation choices.
-// TEC-37: the monsters beaten and the presents opened only go up; won on two devices, the larger count stays (sync.js grow)
-const MM_GROW=/^devoirs\.(@[^.]+\.)?(lvl|seen)\./;
-// Version vendue (BIZ-03) : pas de dépôt GitHub. sync.js ne sert qu'à sa fusion (appSyncMerge), comptes.js fait le reste.
-const APP_SYNC={app:"devoirs",prefixes:["devoirs."],content:"devoirs-content",grow:MM_GROW,testOnly:true};
 // BIZ-55: the free version (46-version-gratuite.js). Off in every build until a purchase exists; tools/build.mjs --vente --gratuit
 const MM_GRATUIT=false;
 // Version des familles (TEC-54) : un code court, le contenu chiffré de familles.json, la progression sur l'appareil.
@@ -11051,7 +11065,6 @@ window.addEventListener('storage',e=>{
 });
 </script>
 <div id="app-updates"></div>
-<script src="sync.js"></script>
 <script src="familles.js"></script>
 <script>
 /* Starting again from zero. When content.json carries a new "reset" value, the first device to see it erases the
