@@ -1596,11 +1596,11 @@ html.cataon{overflow:hidden} /* a mini-game over the whole screen */
  .reveal .prize.minip .minipic{font-size:min(26vh,96px)}.reveal .prize.minip .minipic .mart{width:min(26vh,100px);height:min(26vh,100px)}
  .reveal.k-mission .stage.mstage{width:min(92vw,110vh)}.reveal.k-mission .rtext{min-height:3em}}
 .hp:has(.hpbx){background:none;height:auto;overflow:visible;margin-left:auto;margin-right:auto}.hp:has(.hpbx)>i{display:none}
-:root{--hz:21px}
+:root{--hz:21px} /* the same gap between all hearts (Glums 31/12: « resserre ») */
 .hp:has(.hpbx){width:auto;max-width:100%}.atop .hp:has(.hpbx),.end.lose .lohp .hp:has(.hpbx){width:auto;height:auto}
 .hp .hpbx{display:flex;justify-content:center;gap:1px;line-height:0}
 .hp .hpbx i,.hpbx i{all:unset;position:relative;display:block;flex:0 1 auto;width:var(--hz);min-width:0;aspect-ratio:1} /* a width, not a flex-basis: Safari gives a row of bases no width at all */
-.hpbx i.mid{margin-right:7px}.hpbx svg{display:block;width:100%;height:100%;overflow:visible}
+.hpbx svg{display:block;width:100%;height:100%;overflow:visible}
 .hpbx i:not(.on)>svg{transform:scale(.84)}.hpno{fill:color-mix(in srgb,var(--ink) 9%,transparent);stroke:color-mix(in srgb,var(--ink) 34%,transparent);stroke-width:1.8;stroke-linejoin:round}
 .hpbx em{position:absolute;inset:0;animation:hp-fall 1s cubic-bezier(.3,.7,.4,1) both}
 @keyframes hp-fall{0%{transform:none;opacity:1}25%{transform:scale(1.7) rotate(-8deg);opacity:1}100%{transform:translateY(130%) scale(.5) rotate(40deg);opacity:0}}
@@ -1608,10 +1608,10 @@ html.cataon{overflow:hidden} /* a mini-game over the whole screen */
 .arena .atop{position:relative;z-index:2}
 .monster .sweat{animation:mo-sweat 1.4s ease-in-out infinite}@keyframes mo-sweat{50%{transform:translateY(5px)}}
 @media (max-width:699px){.arena:not(.bossar) .atop{height:43.5px;gap:1px;margin:-3px 0 3px}.arena:not(.bossar) .atop .fname{line-height:22px}}
-@media (min-width:700px){:root{--hz:29px}.hpbx i.mid{margin-right:12px}
+@media (min-width:700px){:root{--hz:29px}
  .arena:not(.bossar) .atop{flex-direction:row;justify-content:center;gap:18px;height:50px}.arena:not(.bossar) .atop .hp{margin:0}.arena:not(.bossar) .atop .fname{font-size:20px;white-space:nowrap}.arena:not(.bossar) .atop .fname.long{font-size:17px}}
 .end.lose .lohp{--hz:22px}
-.bossar{--hz:20px}.bossar .hpbx{flex-wrap:wrap;width:calc(6*var(--hz) + 5px)}.bossar .hpbx i{flex:none;width:var(--hz)}.bossar .hpbx i.mid{margin-right:0}@media (min-width:700px){.bossar{--hz:26px}}
+.bossar{--hz:20px}.bossar .hpbx{flex-wrap:wrap;width:calc(6*var(--hz) + 5px)}.bossar .hpbx i{flex:none;width:var(--hz)}@media (min-width:700px){.bossar{--hz:26px}}
 @media (prefers-reduced-motion:reduce){.hpbx svg,.monster .sweat{animation:none!important}.hpbx em{display:none}}
 .introhp{margin:2px auto 8px}
 .nextgift{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 8px;font-weight:800;color:var(--gift)}
@@ -1902,7 +1902,7 @@ body.vicpage header,body.vicpage #backfloat{display:none}
  body.battle .arena:not(.tutoarena) .atop{flex-direction:column;height:auto}
  body.battle .arena:not(.tutoarena):not(.bossar) .atop .fname{font-size:17px;white-space:normal}
  body.battle .arena:not(.tutoarena) .atop .hp{width:auto;height:auto}
- body.battle .arena:not(.tutoarena):not(.bossar) .hpbx{flex-wrap:wrap;width:calc(6*var(--hz) + 15px);gap:3px}body.battle .arena:not(.tutoarena):not(.bossar) .hpbx i{flex:none;width:var(--hz)}body.battle .arena:not(.tutoarena) .hpbx i.mid{margin-right:0}
+ body.battle .arena:not(.tutoarena):not(.bossar) .hpbx{flex-wrap:wrap;width:calc(6*var(--hz) + 15px);gap:3px}body.battle .arena:not(.tutoarena):not(.bossar) .hpbx i{flex:none;width:var(--hz)}
  body.battle:not(:has(.tutoarena)) .top{position:absolute;left:max(24px,env(safe-area-inset-left,0px));right:max(24px,env(safe-area-inset-right,0px));z-index:30;pointer-events:none;margin-top:4px}
  body.battle:not(:has(.tutoarena)) .top>*{pointer-events:auto}
  body.battle:not(:has(.tutoarena)) .top h1{visibility:hidden}
@@ -4793,8 +4793,8 @@ function battleFit(n){if(battle&&battle.soft){const h=Math.max(1,Math.min(battle
 const HEART='M12 21C5.5 16 2 12.6 2 8.4 2 5.2 4.4 3 7.2 3c2 0 3.8 1.1 4.8 2.9C13 4.1 14.8 3 16.8 3 19.6 3 22 5.2 22 8.4c0 4.2-3.5 7.6-10 12.6z';
 const heartSVG=on=>on?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART}" fill="#E5484D"/><path d="M12 21C18.5 16 22 12.6 22 8.4c0-1.9-.8-3.5-2.1-4.4.6 5.5-3.4 10.6-11.3 14.2z" fill="#B92F3C"/><path d="${HEART}" fill="none" stroke="#2B1E3F" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="7" cy="7.6" rx="2.1" ry="1.5" transform="rotate(-35 7 7.6)" fill="#fff"/></svg>`
  :`<svg viewBox="0 0 24 24" aria-hidden="true"><path class="hpno" d="${HEART}"/></svg>`;
-function hpBoxes(hits,done,hit){if(!(hits>0&&hits<=30))return '';done=Math.max(0,Math.min(hits,done|0));const left=hits-done,mid=hits>6?Math.ceil(hits/2)-1:-1;
- return `<span class="hpbx${left===1?' last':''}" role="img" aria-label="${esc(tt('{d} bonnes réponses sur {h}',{d:done,h:hits}))}">${Array.from({length:hits},(_,k)=>`<i class="${k<left?'on':''}${k===mid?' mid':''}">${heartSVG(k<left)}${hit&&k===left?`<em>${heartSVG(1)}</em>`:''}</i>`).join('')}</span>`}
+function hpBoxes(hits,done,hit){if(!(hits>0&&hits<=30))return '';done=Math.max(0,Math.min(hits,done|0));const left=hits-done;
+ return `<span class="hpbx${left===1?' last':''}" role="img" aria-label="${esc(tt('{d} bonnes réponses sur {h}',{d:done,h:hits}))}">${Array.from({length:hits},(_,k)=>`<i class="${k<left?'on':''}">${heartSVG(k<left)}${hit&&k===left?`<em>${heartSVG(1)}</em>`:''}</i>`).join('')}</span>`}
 function hpSweat(){const m=$('mon'),g=m&&m.querySelector('svg.mon');if(!g||!battle||battle.trial||battle.tuto||m.classList.contains('boss')||battle.hits-hpDone(battle)>Math.ceil(battle.hits/4)||g.querySelector('.sweat'))return;
  g.insertAdjacentHTML('beforeend','<g transform="translate(130 0) rotate(14) scale(1.2)"><g class="sweat"><path d="M12 2.5c4 5.6 6.5 9 6.5 12.3a6.5 6.5 0 0 1-13 0C5.5 11.5 8 8.1 12 2.5z" fill="#7CCBFA" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M14.5 6.2c2.5 3.7 4 6.2 4 8.6a6.5 6.5 0 0 1-9.8 5.6c5-.8 7.6-5 5.8-14.2z" fill="#3FA0E8"/><path d="M12 2.5c4 5.6 6.5 9 6.5 12.3a6.5 6.5 0 0 1-13 0C5.5 11.5 8 8.1 12 2.5z" fill="none" stroke="#2B1E3F" stroke-width="2.2" stroke-linejoin="round"/><path d="M8.6 14.3c.1 1.5.8 2.5 1.9 3.1" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none"/></g></g>')}
 const hpDone=b=>!b?0:b.dmg?Math.round((b.max-b.hp)/b.dmg):b.max>0?Math.round((b.hits||0)*(b.max-b.hp)/b.max):0;

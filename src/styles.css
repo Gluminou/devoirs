@@ -1813,11 +1813,11 @@ html.cataon{overflow:hidden} /* a mini-game over the whole screen */
 .hp:has(.hpbx){background:none;height:auto;overflow:visible;margin-left:auto;margin-right:auto}.hp:has(.hpbx)>i{display:none}
 /* JEU-189 (Glums 31/12): hearts in place of the boxes. The fight window keeps its height: on a phone the name and the hearts
    take the room the boxes had; on an iPad they share one line, larger, and a tall monster no longer hides them */
-:root{--hz:21px}
+:root{--hz:21px} /* the same gap between all hearts (Glums 31/12: « resserre ») */
 .hp:has(.hpbx){width:auto;max-width:100%}.atop .hp:has(.hpbx),.end.lose .lohp .hp:has(.hpbx){width:auto;height:auto}
 .hp .hpbx{display:flex;justify-content:center;gap:1px;line-height:0}
 .hp .hpbx i,.hpbx i{all:unset;position:relative;display:block;flex:0 1 auto;width:var(--hz);min-width:0;aspect-ratio:1} /* a width, not a flex-basis: Safari gives a row of bases no width at all */
-.hpbx i.mid{margin-right:7px}.hpbx svg{display:block;width:100%;height:100%;overflow:visible}
+.hpbx svg{display:block;width:100%;height:100%;overflow:visible}
 .hpbx i:not(.on)>svg{transform:scale(.84)}.hpno{fill:color-mix(in srgb,var(--ink) 9%,transparent);stroke:color-mix(in srgb,var(--ink) 34%,transparent);stroke-width:1.8;stroke-linejoin:round}
 .hpbx em{position:absolute;inset:0;animation:hp-fall 1s cubic-bezier(.3,.7,.4,1) both}
 @keyframes hp-fall{0%{transform:none;opacity:1}25%{transform:scale(1.7) rotate(-8deg);opacity:1}100%{transform:translateY(130%) scale(.5) rotate(40deg);opacity:0}}
@@ -1825,11 +1825,11 @@ html.cataon{overflow:hidden} /* a mini-game over the whole screen */
 .arena .atop{position:relative;z-index:2}
 .monster .sweat{animation:mo-sweat 1.4s ease-in-out infinite}@keyframes mo-sweat{50%{transform:translateY(5px)}}
 @media (max-width:699px){.arena:not(.bossar) .atop{height:43.5px;gap:1px;margin:-3px 0 3px}.arena:not(.bossar) .atop .fname{line-height:22px}}
-@media (min-width:700px){:root{--hz:29px}.hpbx i.mid{margin-right:12px}
+@media (min-width:700px){:root{--hz:29px}
  .arena:not(.bossar) .atop{flex-direction:row;justify-content:center;gap:18px;height:50px}.arena:not(.bossar) .atop .hp{margin:0}.arena:not(.bossar) .atop .fname{font-size:20px;white-space:nowrap}.arena:not(.bossar) .atop .fname.long{font-size:17px}}
 .end.lose .lohp{--hz:22px}
 /* the grand boss: two rows of six over its room */
-.bossar{--hz:20px}.bossar .hpbx{flex-wrap:wrap;width:calc(6*var(--hz) + 5px)}.bossar .hpbx i{flex:none;width:var(--hz)}.bossar .hpbx i.mid{margin-right:0}@media (min-width:700px){.bossar{--hz:26px}}
+.bossar{--hz:20px}.bossar .hpbx{flex-wrap:wrap;width:calc(6*var(--hz) + 5px)}.bossar .hpbx i{flex:none;width:var(--hz)}@media (min-width:700px){.bossar{--hz:26px}}
 @media (prefers-reduced-motion:reduce){.hpbx svg,.monster .sweat{animation:none!important}.hpbx em{display:none}}
 .introhp{margin:2px auto 8px}
 .nextgift{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 8px;font-weight:800;color:var(--gift)}
@@ -2180,7 +2180,7 @@ body.vicpage header,body.vicpage #backfloat{display:none}
  body.battle .arena:not(.tutoarena):not(.bossar) .atop .fname{font-size:17px;white-space:normal}
  body.battle .arena:not(.tutoarena) .atop .hp{width:auto;height:auto}
  /* JEU-189: between the two characters, the hearts take two rows of six */
- body.battle .arena:not(.tutoarena):not(.bossar) .hpbx{flex-wrap:wrap;width:calc(6*var(--hz) + 15px);gap:3px}body.battle .arena:not(.tutoarena):not(.bossar) .hpbx i{flex:none;width:var(--hz)}body.battle .arena:not(.tutoarena) .hpbx i.mid{margin-right:0}
+ body.battle .arena:not(.tutoarena):not(.bossar) .hpbx{flex-wrap:wrap;width:calc(6*var(--hz) + 15px);gap:3px}body.battle .arena:not(.tutoarena):not(.bossar) .hpbx i{flex:none;width:var(--hz)}
  /* no title line: the way back sits in the corner of the band. A theme keeps its garland, the floor leaves during the fight */
  body.battle:not(:has(.tutoarena)) .top{position:absolute;left:max(24px,env(safe-area-inset-left,0px));right:max(24px,env(safe-area-inset-right,0px));z-index:30;pointer-events:none;margin-top:4px}
  body.battle:not(:has(.tutoarena)) .top>*{pointer-events:auto}
