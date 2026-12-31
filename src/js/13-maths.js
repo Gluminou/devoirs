@@ -31,7 +31,7 @@ const MSTEPS={count:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100]],next:[[0,10],[2
 // CON-39 (一年级 上册): 位置 (上下, 前后, 左右) is its 2nd unit and 认识图形 (长方体, 正方体, 圆柱, 球) its 4th, so the
 // positions open at level 1 and the solids at level 3 (France: CE1, level 12); grids and robot paths stay out of grade 1.
 // French (Chloé) is unchanged. Some England Year 2 steps land early in the Year 3 levels: the 3-per-level rule wins.
-const MSTEPS_PAYS={fr:{mystere:[[16,30],[20,59],[23,100]],masse:[[14,0],[18,.5],[30,1],[36,2],[46,3]],probleme:[[7,10],[11,20],[16,30],[20,50],[28,100]],partage:[[15,10],[19,20],[22,30],[37,50]]},en:{mental:[[17,1],[18,2],[19,3],[21,4]],pair:[[16,100]],lettres:[[20,100]],graduations:[[19,1],[22,2]],saut35:[[14,1],[20,2]],fracq:[[14,1],[22,2]],unites:[[23,1]],duree:[[23,1]],horloge:[[10,1],[19,3]],bourses:[[18,20]],quadrillage:null,alignes:null,addpose:[[29,99]],formes:[[2,0],[11,1]],solides:[[12,1],[15,2]],reperage:[[12,1],[14,2],[23,3]],donnees:[[7,1],[12,2],[15,3],[22,5]],heure:[[4,1],[6,2],[16,3],[21,4]],fraction:[[9,4],[16,5],[30,10],[38,12]],mult:[[13,1],[18,2],[21,3],[32,4],[34,5],[35,6],[41,7],[43,8],[45,9],[46,10],[48,11]],division:[[21,3],[40,6],[46,9]],longueur:[[13,0],[25,1],[39,2],[43,3]],masse:[[14,0],[27,1],[40,2],[46,3]],multpose:[[33,50],[39,99],[42,200],[44,500],[47,999]],perimetre:[[36,10],[44,20],[47,40]]},zh:{moitie:null,partage:null,paquets:null,metre:null,quadrillage:null,alignes:null,addpose:[[29,99]],reperage:[[1,1]],solides:[[3,1]],donnees:[[11,1],[14,3]],monnaie:[[12,10],[15,20],[18,50],[21,100]],yuanjiao:[[13,1],[16,2],[19,3]],bourses:[[17,20],[21,50]],heure:[[9,1],[23,2],[25,3],[30,4]],mult:[[24,1],[25,2],[27,3],[29,4],[30,5],[32,6],[33,7],[34,8]],division:[[39,5],[40,8]],longueur:[[25,1],[36,2],[43,3]],masse:[[40,1],[42,2],[43,3]],fraction:[[42,4],[44,10],[47,12]],next:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],prev:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],compare:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],centaines:[[24,200],[27,400],[31,700],[34,999],[35,2000],[38,4000],[39,7000],[41,9999]]}};
+const MSTEPS_PAYS={fr:{mystere:[[16,30],[20,59],[23,100]],masse:[[14,0],[18,.5],[30,1],[36,2],[46,3]],probleme:[[7,10],[11,20],[16,30],[20,50],[28,100]],partage:[[15,10],[19,20],[22,30],[37,50]]},en:{cents:[[19,20],[22,100],[27,200],[31,400],[34,700],[37,1000],[42,2000]],mental:[[17,1],[18,2],[19,3],[21,4]],pair:[[16,100]],lettres:[[20,100]],graduations:[[19,1],[22,2]],saut35:[[14,1],[20,2]],fracq:[[14,1],[22,2]],unites:[[23,1]],duree:[[23,1]],horloge:[[10,1],[19,3]],bourses:[[18,20]],quadrillage:null,alignes:null,addpose:[[29,99]],formes:[[2,0],[11,1]],solides:[[12,1],[15,2]],reperage:[[12,1],[14,2],[23,3]],donnees:[[7,1],[12,2],[15,3],[22,5]],heure:[[4,1],[6,2],[16,3],[21,4]],fraction:[[9,4],[16,5],[30,10],[38,12]],mult:[[13,1],[18,2],[21,3],[32,4],[34,5],[35,6],[41,7],[43,8],[45,9],[46,10],[48,11]],division:[[21,3],[40,6],[46,9]],longueur:[[13,0],[25,1],[39,2],[43,3]],masse:[[14,0],[27,1],[40,2],[46,3]],multpose:[[33,50],[39,99],[42,200],[44,500],[47,999]],perimetre:[[36,10],[44,20],[47,40]]},zh:{moitie:null,partage:null,paquets:null,metre:null,quadrillage:null,alignes:null,addpose:[[29,99]],reperage:[[1,1]],solides:[[3,1]],donnees:[[11,1],[14,3]],monnaie:[[12,10],[15,20],[18,50],[21,100]],yuanjiao:[[13,1],[16,2],[19,3]],bourses:[[17,20],[21,50]],heure:[[9,1],[23,2],[25,3],[30,4]],mult:[[24,1],[25,2],[27,3],[29,4],[30,5],[32,6],[33,7],[34,8]],division:[[39,5],[40,8]],longueur:[[25,1],[36,2],[43,3]],masse:[[40,1],[42,2],[43,3]],fraction:[[42,4],[44,10],[47,12]],next:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],prev:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],compare:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],centaines:[[24,200],[27,400],[31,700],[34,999],[35,2000],[38,4000],[39,7000],[41,9999]]}};
 // CON-31 (22/12): the English Year 2 (levels 0-23) gets its tables of 2, 5 and 10 with their divisions, counting in fives
 // and threes, 1/3, 2/4 and 3/4 of a shape and of a quantity, choosing a unit, and lengths of time. To make room, copying on
 // a grid and aligned points (not in the English programme) are left out, and column addition waits for Year 3.
@@ -82,6 +82,36 @@ const nbsp=t=>String(t).replace(/ ([:;!?])/g,'\u00a0$1');
 const tens=n=>pl(n,tt('{n} dizaine',{n}),tt('{n} dizaines',{n})),units=n=>pl(n,tt('{n} unité',{n}),tt('{n} unités',{n})),hundreds=n=>pl(n,tt('{n} centaine',{n}),tt('{n} centaines',{n}));
 const money=n=>tt('{n} €',{n}),moneySay=n=>UIL==='fr'?n+' euros':money(n),curParts=()=>tt('{n} €').split('{n}'),centParts=()=>tt('{n} c').split('{n}');
 const withUnit=(v,q)=>q.unit==='€'?money(v):String(v)+(q.unit||'');
+// CON-177 (31/12/2026): pence in the English Year 2 (theme cents, steps 20 and 100). The programme asks for the £ and p signs,
+// making an amount with coins, the same amount with other coins, and giving change in one unit. Real coins: 1p and 2p are
+// copper, 5p and 10p silver, 20p and 50p silver with seven sides; drawn as the art direction asks (plum outline, flat fill,
+// one darker shade, one highlight).
+const PENCE_R={1:36,2:43,5:33,10:42,20:38,50:45};
+function coinP(v){const r=PENCE_R[v],cu=v<5,A=cu?'#E09A66':'#D5DAE4',B=cu?'#BF7644':'#A9B2C3',pt=(R,k)=>{const t=(-90+k*360/7)*Math.PI/180;return(50+R*Math.cos(t)).toFixed(1)+' '+(50+R*Math.sin(t)).toFixed(1)},
+  hep=R=>`<path d="M${pt(R,0)}${[1,2,3,4,5,6,0].map(k=>`A${(R*1.8).toFixed(1)} ${(R*1.8).toFixed(1)} 0 0 1 ${pt(R,k)}`).join('')}Z"`,form=(R,x)=>v>=20?hep(R)+` ${x}/>`:`<circle cx="50" cy="50" r="${R}" ${x}/>`;
+ return`<svg class="penny p${v}" viewBox="0 0 100 100" role="img" aria-label="${v}p">${form(r,`class="edge" fill="${B}" stroke="#2B1E3F" stroke-width="4" stroke-linejoin="round"`)}<g transform="translate(-2 -2)">${form(r-5.5,`fill="${A}"`)}</g><path d="M${50-r*.66} ${50-r*.3}A${r*.74} ${r*.74} 0 0 1 ${50-r*.22} ${50-r*.7}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><text x="49" y="${v>=10?59:60}" text-anchor="middle" font-size="${v>=10?27:29}" fill="#2B1E3F">${v}p</text></svg>`}
+const PAY1=[10,5,5,2,2,1,1],PAY2=[50,20,20,10,5,2,2,1],pSum=c=>c.reduce((x,y)=>x+y,0),pList=c=>c.map(v=>v+'p').join(' + ');
+// the coins of a purse that make t, biggest first; not: the ways already known
+function pWays(purse,t){const out=new Map();for(let b=1;b<1<<purse.length;b++){const c=purse.filter((_,j)=>b>>j&1);if(pSum(c)===t)out.set(c.join(),c)}return[...out.values()].sort((x,y)=>x.length-y.length)}
+function pence(m,lo=0){const small=m<=20,D=small?[10,5,2,1]:[50,20,10,5,2,1],k=Math.random(),one=n=>Array.from({length:n},()=>pick(D)).sort((a,b)=>b-a),row=c=>`<div class="pennies">${c.map(coinP).join('')}</div>`;
+ // making an amount: every amount can be paid with the purse, often in two ways, and the correction shows the second one
+ if(k<.32){const purse=small?PAY1:PAY2,t=rnd(small?3:Math.max(11,Math.min(60,lo+1)),small?20:99),W=pWays(purse,t),w=W[0],o=W.find(x=>x.join()!==w.join());
+  return{money:{target:t,purse,p:1},a:t,k:'p'+t,unit:'p',l:'Make this amount with the coins.',calc:[(w.length>1?pList(w)+' = ':''),t,'p'],
+   why:(w.length>1?`Start with the biggest coin that fits, then add more: ${pList(w)} = ${t}p.`:`One coin is enough: ${t}p.`)+(o?` Another way: ${pList(o)} = ${t}p.`:'')}}
+ // how much: count the value, not the coins
+ if(k<.56){let c;do{c=one(rnd(small?2:3,small?4:5))}while(pSum(c)>(small?20:99)||new Set(c).size<2||c.length===pSum(c));const t=pSum(c);
+  return{html:row(c),a:t,k:'h'+c.join('.'),unit:'p',l:'How many pence are there?',calc:[pList(c)+' = ',t,'p'],why:`Count the value of each coin, starting with the biggest: ${pList(c)} = ${t}p.`}}
+ // the same amount with other coins
+ if(k<.8){for(;;){const ref=one(rnd(1,small?2:3)),t=pSum(ref);if(t<(small?5:15)||t>(small?20:99))continue;
+   const g=()=>{for(let i=0;i<200;i++){const c=one(rnd(2,5));if(pSum(c)===t&&c.join()!==ref.join())return c}return null},good=g();if(!good)continue;
+   const P=[good],S=new Set([t]);for(let i=0;i<400&&P.length<4;i++){const c=one(rnd(2,5)),s=pSum(c);if(!S.has(s)&&s<=(small?20:99)&&Math.abs(s-t)<=(i<200?small?6:20:99)){S.add(s);P.push(c)}}
+   if(P.length<4)continue;const O=shuffle(P),j=O.indexOf(good),ch=[tt('le rouge|porte-monnaie'),tt('le bleu|porte-monnaie'),tt('le vert|porte-monnaie'),tt('le jaune|porte-monnaie')],CL=['red','blue','green','yellow'];
+   return{html:row(ref)+`<div class="purses">${O.map((c,n)=>`<div class="pm ${CL[n]}">${c.map(coinP).join('')}</div>`).join('')}</div>`,choices:ch,a:ch[j],k:'s'+ref.join('.')+'/'+O.map(c=>c.join('.')).join('/'),l:'Which purse has the same amount?',
+    calc:['',ch[j],''],why:`${pList(ref)}${ref.length>1?` = ${t}p`:''}, and ${ch[j]} has ${pList(good)} = ${t}p too. Different coins can make the same amount.`}}}
+ // giving change, in pence only
+ const pay=pick(small?[[10],[20],[10,5],[10,10]]:[[50],[50],[20,20],[50,20],[50,50]]),tot=pSum(pay),p=small?rnd(Math.max(2,tot-10),tot-1):rnd(Math.max(5,tot-30),tot-1),toy=pick(['🧸','🪣','🎈','🚗','🪀','🧩','⚽']);
+ return{html:`<div class="shop"><span class="toy">${toy}</span><span class="tag">${p}p</span><span class="paid">${pay.map(coinP).join('')}</span></div>`,a:tot-p,k:'c'+p+'/'+tot,unit:'p',l:'You pay with these coins. How many pence do you get back?',
+  calc:[`${tot} − ${p} = `,tot-p,'p'],why:`You gave ${tot}p and it costs ${p}p. Count on from ${p} to ${tot}: that makes ${tot-p}p.`}}
 function cmpMeasure(){const U=pick([['cm',2,99],['m',2,20],['g',10,500],['kg',1,20],['ml',10,500],['l',1,10]]),[u,lo,hi]=U,st=u==='g'||u==='ml'?10:1,
   a=st*rnd(lo/st,hi/st),b=Math.random()<.15?a:st*rnd(lo/st,hi/st),s=a<b?'<':a>b?'>':'=';
  return{q:`${a} ${u} ? ${b} ${u}`,a:s,k:`${a}${u}?${b}`,cmp:1,l:tt('Plus petit, plus grand ou pareil ?'),calc:[`${a} ${u} `,s,` ${b} ${u}`],
@@ -190,7 +220,7 @@ const GEN={
   const txt=tt('Le jouet coûte {p}. Tu paies avec {pay}. Combien est-ce que le vendeur te rend ?',{p:moneySay(p),pay:pay.map(b=>tt('un billet de {m}',{m:moneySay(b)})).join(' '+tt('et|liste')+' ')}),[b4,af]=curParts();
   return{html:`<div class="shop"><span class="toy">${toy}</span><span class="tag">${money(p)}</span><span class="paid">${pay.map(b=>`<span class="bill b${b}">${money(b)}</span>`).join('')}</span></div><p class="pb">${esc(txt.replace(/ euros/g,' €'))}</p>`,
    say:txt,a:tot-p,k:p+'/'+tot,unit:'€',l:tt('Rendre la monnaie'),calc:[`${tot} − ${p} = `+b4,tot-p,af],why:tt('Tu as donné {gave}, le jouet coûte {cost} : de {p} à {tot}, il manque {d}.',{gave:money(tot),cost:money(p),p,tot,d:tot-p})}},
- cents:(m,lo=0)=>{let c;do{c=rnd(Math.max(101,lo+1),m)}while(c%100===0||c%5!==0&&m<=200);const e=Math.floor(c/100),r=c%100,cs=String(r).padStart(2,'0'),cc=centParts();
+ cents:(m,lo=0)=>{if(m<=100)return pence(m,lo);let c;do{c=rnd(Math.max(101,lo+1),m)}while(c%100===0||c%5!==0&&m<=200);const e=Math.floor(c/100),r=c%100,cs=String(r).padStart(2,'0'),cc=centParts();
   if(m>1000)return{q:tt('{e},{c} € = ? centimes',{e,c:cs}),a:c,k:'v'+c,l:tt('Écris la somme en centimes'),calc:[tt('{e},{c} €',{e,c:cs})+' = ',c,cc[1]],why:tt('{e} € = {x} c, plus {r} c : {c} c.',{e,x:e*100,r,c})};
   return Math.random()<.5?{q:tt('{e} € et {r} c = ? centimes',{e,r}),a:c,k:'c'+c,l:tt('1 € = 100 centimes'),calc:[`${e*100} + ${r} = `,c,cc[1]],why:tt('{e} € = {x} centimes, plus {r} : {c}.',{e,x:e*100,r,c})}
    :{q:tt('{c} centimes = ? € et {r} c',{c,r}),a:e,k:'e'+c,l:tt("Combien d'euros entiers ?"),calc:[tt('{c} c = |calcul',{c}),e,tt(' € et {r} c|calcul',{r})],why:tt('{x} centimes font {e} €, il reste {r} c.',{x:e*100,e,r})}},
@@ -693,6 +723,7 @@ const MATH_HEAR={count:()=>tt('Combien y en a-t-il ?'),next:()=>tt('Quel nombre 
  add:()=>tt('Combien ça fait en tout ?'),mental:()=>tt('Combien ça fait ?'),sub:()=>tt('Combien reste-t-il ?'),compare:()=>tt('Plus petit, plus grand ou pareil ?'),
  double:()=>tt('Quel est le double ?'),moitie:()=>tt('Quelle est la moitié ?'),trou:()=>tt('Quel nombre manque ?'),soustrou:()=>tt('Quel nombre manque ?'),
  saut:()=>tt('Compte de 2 en 2. Quel nombre manque ?'),saut10:()=>tt('Compte de 10 en 10. Quel nombre manque ?'),
+ cents:q=>q.unit==='p'||/^s/.test(q.k)?q.l:'',
  monnaie:()=>tt('Touche les pièces et les billets pour faire cette somme.'),droite:()=>tt('Pars du premier nombre et recule. Où arrives-tu ?'),
  dizaines:q=>/^t/.test(q.k)?q.q.replace(/\s*[=＝].*$/,'')+(UIL==='zh'?'。':'.'):q.l,comp:q=>q.l,dizsup:q=>q.l,heure:q=>q.l,formes:q=>q.l,addpose:q=>q.l};
 const mathHear=q=>{if(q.say)return'';const t=MATH_HEAR[q.type]?MATH_HEAR[q.type](q):'';return t&&voxHas(sayable(t),UI_VOICE)?t:''};
@@ -789,9 +820,9 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
  // time when the parent asks for it, hearAll)
  const hearIt=(q,t)=>{voxPre([t]);$('qsay').onclick=()=>speak(t,UI_VOICE,.8);if(heardT.has(t)&&!hearAll())return;heardT.add(t);setTimeout(()=>{if(qs[i]===q&&!locked)speak(t,UI_VOICE,.8)},300)};
  // Paying with coins: no running total on screen, she adds up in her head.
- const drawMoney=q=>{const sel=new Set(),mh=mathHear(q);
-  view().innerHTML=`${head(q)}<div class="ql">${esc(q.l)}</div>${mh?`<div class="row"><button class="btn" id="qsay">🔊 ${tt('Écouter')}</button></div>`:''}<div class="target">${money(q.money.target)}</div>
-   <div class="purse">${q.money.purse.map((v,j)=>`<button class="${v>=5?'bill b'+v:'coin c'+v}" data-j="${j}" aria-pressed="false">${money(v)}</button>`).join('')}</div>
+ const drawMoney=q=>{const sel=new Set(),mh=mathHear(q),pm=q.money.p;
+  view().innerHTML=`${head(q)}<div class="ql">${esc(q.l)}</div>${mh?`<div class="row"><button class="btn" id="qsay">🔊 ${tt('Écouter')}</button></div>`:''}<div class="target">${pm?q.money.target+'p':money(q.money.target)}</div>
+   <div class="purse">${q.money.purse.map((v,j)=>`<button class="${pm?'pbtn':v>=5?'bill b'+v:'coin c'+v}" data-j="${j}" aria-pressed="false">${pm?coinP(v):money(v)}</button>`).join('')}</div>
    <div class="fb" id="fb"></div><div class="row"><button class="btn big ok" id="mok">✓ ${tt('Valider')}</button></div>`;
   const sum=()=>[...sel].reduce((a,j)=>a+q.money.purse[j],0);
   view().querySelectorAll('.purse button').forEach(b=>b.onclick=()=>{if(locked)return;const j=+b.dataset.j;sel.has(j)?sel.delete(j):sel.add(j);b.setAttribute('aria-pressed',sel.has(j))});
