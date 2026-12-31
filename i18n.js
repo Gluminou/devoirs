@@ -6398,7 +6398,7 @@ window.I18N.monsters={en:{
  "Empereur Alphabet":"字母皇帝",
  // Lecture (LOC-20)
  "Pagelot":"书页怪",
- "Gribouillon":"乱画怪",
+ "Gribouillon":"画圈怪",
  "Marque-Pou":"书签虫",
  "Encrinou":"墨水怪",
  "Plumichon":"羽毛怪",
