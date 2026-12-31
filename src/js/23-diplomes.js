@@ -73,8 +73,9 @@ function diplomasScreen(open){header(tt('Mes diplômes'),'#');const D=dipAll(),L
  if(open&&D[open]){view().innerHTML=`<div class="dipbig">${diplomaCard(open,D[open])}</div><div class="row"><button class="btn main big" id="dprintb">${tt('Imprimer')}</button><button class="btn big" id="dback">${tt('Mes diplômes')}</button></div>
   <p class="heard">${tt("Sur l'iPad, la fenêtre d'impression permet aussi d'enregistrer le diplôme en PDF.")}</p>`;
   $('dprintb').onclick=()=>diplomaPrint(open);$('dback').onclick=()=>go('#diplomes');header(tt('Mes diplômes'),'#diplomes');return}
- // next diploma per subject (and language): the first class not won yet
- const next=[];shown().filter(c=>CLASS_RANGES[c]&&!catSoon(c)).forEach(cat=>catLangs(cat).forEach(lang=>{const x=L.find(y=>!y.grand&&y.cat===cat&&y.lang===lang&&!D[y.id]);if(x)next.push(x)}));
+ // next diploma per subject (and language): the first class not won yet whose grand boss is still
+ // ahead (JEU-191: an English child placed in Year 2 kept the Reception one, « 18 / 9 », that she could no longer win)
+ const next=[];shown().filter(c=>CLASS_RANGES[c]&&!catSoon(c)).forEach(cat=>catLangs(cat).forEach(lang=>{const l=L.filter(y=>!y.grand&&y.cat===cat&&y.lang===lang&&!D[y.id]),n=level(cat,lang||undefined),x=l.find(y=>y.L>=n)||l[0];if(x)next.push(x)}));
  // JEU-140: a diploma of the next class waits behind a padlock, « Niveau CE1 »
  const soon=x=>x.L>stopTop(x.cat,x.lang||undefined);next.sort((a,b)=>soon(a)-soon(b));
  view().innerHTML=`${have.length?`<div class="diplist">${have.map(x=>`<button class="dipmini" data-d="${esc(x.id)}" aria-label="${esc(x.grand?tt('Grand diplôme'):tt('Diplôme'))}">${diplomaCard(x.id,D[x.id])}</button>`).join('')}</div>`

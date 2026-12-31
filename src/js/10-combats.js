@@ -246,12 +246,12 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind
  const el=document.createElement('div');el.className='reveal k-'+r.kind+(rare?' rare':'');el.id='reveal';el.style.setProperty('--t',T+'s');if(r.kind==='mini'){const [a0,b0]=miniRevealSpan(r.j);el.style.setProperty('--n',b0-a0+1)}el.setAttribute('role','dialog');el.setAttribute('aria-label',r.title);
  const pet={cat,i:r.j,stage:r.kind==='grow'?2:1};
  const anime=r.kind==='pet'&&petAnimable(cat,r.j,1);if(anime)el.classList.add('k-anime'); // JEU-102: it comes out of its egg by itself (44-familiers-animes.js)
- let stage='';
+ let stage='';const petStage=()=>`<div class="egg">${eggSVG(cat,r.egg,r.motif)}</div><div class="prize hatch">${petPicture(cat,r.j,1)}</div>`;
  if(r.kind==='item')stage=`<div class="chest">${chestSVG()}</div><div class="prize">${itemPicture(cat,r.j)}</div>`;
  else if(r.kind==='shoes')stage=`<div class="shoebox">${shoeboxSVG(SHOES[cat][r.j][1].c)}</div><div class="prize walk">${shoePicture(cat,r.j)}</div>`;
  else if(r.kind==='robe')stage=`<div class="cabin${newLook()?' nl':''}">${cabinSVG()}<div class="spin mascot m-idle">${avatarTry(cat,r,{noPet:true})}</div><div class="curtain l"></div><div class="curtain r"></div></div>`;
  else if(r.kind==='pet'&&anime)stage='<canvas class="eclot" width="1320" height="1060" aria-hidden="true"></canvas>';
- else if(r.kind==='pet')stage=`<div class="egg">${eggSVG(cat,r.egg,r.motif)}</div><div class="prize hatch">${petPicture(cat,r.j,1)}</div>`;
+ else if(r.kind==='pet')stage=petStage();
  else if(r.kind==='grow')stage=`<div class="aura"></div><div class="prize baby">${petPicture(cat,r.j,1)}</div><div class="prize grown">${petPicture(cat,r.j,2)}</div>`;
  else if(r.kind==='sticker')stage=newLook()
   // 4.122 (backlog JEU-09): the sticker comes out of an envelope that opens (drawn pieces: closed, open, front pocket)
@@ -273,7 +273,7 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind
  // Measured on the animations themselves (a busy iPad starts them late), not with a timer.
  const PRE=.3;let opened=false,waitT=0;const pauseAt=()=>{if(opened)return;const a=el.getAnimations({subtree:true}).filter(x=>x.effect&&x.effect.target&&x.effect.target.closest&&x.effect.target.closest('.stage'));
   if(!a.length||Math.max(...a.map(x=>+x.currentTime||0))>=PRE*1000)el.classList.add('wait');else waitT=requestAnimationFrame(pauseAt)};waitT=requestAnimationFrame(pauseAt);el.insertAdjacentHTML('beforeend',`<div class="rtap">${tt('Touche pour ouvrir !')}</div>`);
- document.body.appendChild(el);const eclot=anime?petEclot(el,cat,r.j,r.egg,r.motif||EGG_MOTIF[r.j%3]).catch(()=>null):null;
+ document.body.appendChild(el);const eclot=anime?petEclot(el,cat,r.j,r.egg,r.motif||EGG_MOTIF[r.j%3]).catch(()=>null).then(s=>{if(!s&&el.isConnected){el.classList.remove('k-anime');el.querySelector('.stage').innerHTML=petStage();if(!opened){el.classList.remove('wait');waitT=requestAnimationFrame(pauseAt)}}return s}):null; // JEU-194: its drawing not loaded (no network): the usual egg, never an empty screen
  // fit a piece in its box (it is drawn where she wears it)
  requestAnimationFrame(()=>el.querySelectorAll('.itm:not(.pfit)').forEach(sv=>{try{const bb=sv.getBBox(),p=6;sv.setAttribute('viewBox',`${bb.x-p} ${bb.y-p} ${bb.width+2*p} ${bb.height+2*p}`)}catch(e){}}));
  const at=(t,f)=>setTimeout(f,Math.max(0,t-PRE)*1000);

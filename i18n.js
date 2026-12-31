@@ -1536,6 +1536,7 @@ window.I18N={
   "une horloge":"a clock",
   "une forme":"a shape",
   "On revoit une erreur":"Let's look again at a mistake",
+  "espace":"space",
   "Valider":"Check",
   "Ta réponse :":"Your answer:",
   "Thème":"Topic",
@@ -3476,6 +3477,7 @@ window.I18N={
   
   "Écris le nombre ici":"在这里写数字",
   "Écris ici":"在这里写",
+  "espace":"空格",
   "Effacer":"清除",
   "Valider":"确定",
   "Petit souci, l'app se recharge.":"出了点小问题，应用正在重新加载。",
