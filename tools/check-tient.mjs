@@ -51,6 +51,23 @@ if (existsSync(vrai)) {
     return out; });
   textes = 1; bad.push(...[...new Set(r)].map(x => `1024×640 : ${x}`)); await p.close();
 }
+// JEU-188 : en combat, les cartes hautes (Royaume-Uni, France) laissent les réponses à l'écran, sans devenir minuscules
+const CARTES = { en: [['nations', 'which', 'eng'], ['fleuvesuk', 'which', 'thames'], ['villesuk', 'which', 'london'], ['uk', 'q', 'uk-pluie']], fr: [['massifs', 'which', 'falpes'], ['agglos', 'which', 'fparis'], ['monde', 'q', 'france-oc'], ['france', 'q', 'peu-hab']] };
+const niv = o => Object.entries(o).map(([kind, items]) => ({ kind, items })), NIVEAUX = { levels: niv({ massifs: ['falpes', 'pyrenees', 'mcentral', 'jura'], agglos: ['fparis', 'lyon', 'marseille', 'lille'], monde: ['globe', 'planis', 'france-oc'], france: ['peu-hab', 'reunion'] }),
+  debut: { en: niv({ nations: ['eng', 'sct', 'wls', 'nir'], fleuvesuk: ['thames', 'severn', 'trent'], villesuk: ['london', 'edinburgh', 'cardiff', 'belfast'], uk: ['uk-pluie', 'uk-froid'] }) } };
+await Promise.all(Object.entries(CARTES).flatMap(([lang, qs]) => [[820, 1180], [390, 844]].map(async ([W, H]) => {
+  const p = await b.newPage({ viewport: { width: W, height: H }, reducedMotion: 'reduce' }), ou = `${W}×${H}, combat de géographie (${lang})`;
+  p.on('pageerror', e => bad.push(`${ou} : erreur JavaScript ${e.message}`));
+  await p.addInitScript(s => { for (const k in s) localStorage.setItem(k, s[k]); }, { ...SEED, 'devoirs-content': S({ maths: { exercises: [] }, geo: NIVEAUX }), 'devoirs.lang': S(lang), 'devoirs.langs': lang === 'en' ? '["en-GB"]' : '["fr-FR"]', 'devoirs.lvl.geo': '2', 'devoirs.seen.geo': '99' });
+  await p.goto(pathToFileURL(resolve(root, 'index.html')).href); await p.waitForTimeout(800);
+  const r = await p.evaluate(async qs => { const wait = ms => new Promise(f => setTimeout(f, ms)), out = [], ote = () => document.querySelectorAll('.as-lock,#ftue,#reveal,#ftip,.gtip').forEach(x => x.remove());
+    ote(); document.documentElement.classList.remove('as-locked'); window.pendingReveals = () => {}; location.hash = '#geo/test'; await wait(500); ote(); document.getElementById('fight')?.click(); await wait(700);
+    for (const [k, f, id] of qs) { const q = makeGeo({ k, f, id, s: 7, upTo: 30 }); if (!q) { out.push(`${k} ${id} : question introuvable`); continue; } runChoice({ id: 'test', title: 'Test' }, [q, q], true, { cat: 'geo' }); await wait(500); ote(); scrollTo(0, 0);
+      const a = [...document.querySelectorAll('#view .gc')], m = document.querySelector('#view .map'); if (!document.body.classList.contains('battle') || a.length < 2 || !m) { out.push(`${k} ${id} : pas de combat avec une carte et ses réponses`); continue; }
+      const over = Math.round(Math.max(...a.map(e => e.getBoundingClientRect().bottom)) - innerHeight), h = Math.round(m.getBoundingClientRect().height); if (over > 0) out.push(`${k} ${id} : réponses ${over} px sous le bas de l'écran`); if (h < 150) out.push(`${k} ${id} : carte de ${h} px de haut, trop petite`); }
+    return out; }, qs);
+  bad.push(...r.map(x => `${ou} : ${x}`)); await p.close();
+})));
 await b.close();
 if (bad.length) { console.error('Réponses sous le bas de l\'écran :'); bad.forEach(x => console.error('  - ' + x)); process.exit(1); }
-console.log(`Petits écrans : les réponses de ${EX.length} exercices de maths tiennent sur 3 formats (ordinateur 1024×640, deux téléphones)${textes ? ', et celles de « Lis un petit texte » en 1024×640' : ''}.`);
+console.log(`Petits écrans : les réponses de ${EX.length} exercices de maths tiennent sur 3 formats (ordinateur 1024×640, deux téléphones)${textes ? ', et celles de « Lis un petit texte » en 1024×640' : ''} ; en combat, les cartes du Royaume-Uni et de la France laissent voir leurs réponses.`);
