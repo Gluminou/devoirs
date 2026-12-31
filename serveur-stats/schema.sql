@@ -24,3 +24,12 @@ CREATE TABLE IF NOT EXISTS attente (
   langue TEXT NOT NULL,
   jour TEXT NOT NULL
 );
+
+-- TEC-68 : combien d'envois aujourd'hui (cle = le numéro au hasard d'une installation, « total » ou « attente »).
+-- Jamais d'adresse IP. Effacé chaque nuit par la tâche planifiée de worker.js.
+CREATE TABLE IF NOT EXISTS compteurs (
+  jour TEXT NOT NULL,
+  cle  TEXT NOT NULL,
+  n    INTEGER NOT NULL,
+  PRIMARY KEY (jour, cle)
+) WITHOUT ROWID;

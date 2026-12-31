@@ -3,6 +3,7 @@
 // envoie son journal par une adresse simulée. Échoue quand
 //  - la liste CHAMPS du serveur diffère de TRACK dans l'app (un événement serait jeté, ou un champ de trop gardé),
 //  - le serveur garde un événement, un champ ou un texte hors des règles, accepte un lot invalide, répond sans CORS,
+//    écoute un site hors de ORIGINE, dépasse ses limites du jour (TEC-68),
 //    donne son rapport sans la clé, ou n'efface pas ce qui a plus de 25 mois,
 //  - la page envoie quoi que ce soit sans adresse (version de la famille), envoie les événements du profil d'essai,
 //    envoie deux fois le même événement, perd des événements après un échec, ou envoie quand l'interrupteur est coupé.
@@ -10,7 +11,7 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
-import worker, { CHAMPS } from '../serveur-stats/worker.js';
+import worker, { CHAMPS, LIMITES } from '../serveur-stats/worker.js';
 
 const root = resolve(new URL('..', import.meta.url).pathname);
 const bad = [];
@@ -25,17 +26,19 @@ for (const e of Object.keys(TRACK)) if (!eq(TRACK[e], CHAMPS[e])) bad.push(`cham
 
 // 2. the Worker with a fake D1
 function fakeDB() {
-  const rows = [], log = [], wait = [];
+  const rows = [], log = [], wait = [], compte = new Map();
   const stmt = (sql, a = []) => ({
     sql, a, bind: (...x) => stmt(sql, x),
+    first: async () => { if (!/^INSERT INTO compteurs/.test(sql)) throw Error(sql); const k = a[0] + ' ' + a[1]; compte.set(k, (compte.get(k) || 0) + a[2]); return { n: compte.get(k) }; },
     all: async () => ({ results: /FROM attente/.test(sql) ? wait.slice() : [] }),
     run: async () => { log.push([sql, a]);
       if (/INTO attente/.test(sql)) { if (!wait.some(w => w.email === a[0])) wait.push({ email: a[0], enfants: a[1], classe: a[2], langue: a[3], jour: a[4] }); return {}; }
+      if (/^DELETE FROM compteurs/.test(sql)) { for (const k of compte.keys()) if (k.slice(0, 10) < a[0]) compte.delete(k); return {}; }
       if (/^DELETE FROM attente/.test(sql)) { const i = wait.findIndex(w => w.email === a[0]); if (i >= 0) wait.splice(i, 1); return {}; }
       if (/^DELETE/.test(sql)) { const before = rows.length; for (let i = rows.length - 1; i >= 0; i--) if (rows[i].recu < a[0]) rows.splice(i, 1); return { meta: { changes: before - rows.length } }; } return {}; },
   });
   return {
-    rows, log, wait, prepare: sql => stmt(sql),
+    rows, log, wait, compte, prepare: sql => stmt(sql),
     batch: async list => list.map(s => {
       if (/^INSERT OR IGNORE/.test(s.sql)) {
         const [recu, install, version, t, session, e, champs] = s.a;
@@ -47,7 +50,7 @@ function fakeDB() {
   };
 }
 const env = { DB: fakeDB(), ORIGINE: 'https://beta.example', RAPPORT: 'cle-secrete' };
-const call = (method, path, body, headers = {}) => worker.fetch(new Request('https://stats.test' + path, { method, body, headers }), env);
+const call = (method, path, body, headers = {}) => worker.fetch(new Request('https://stats.test' + path, { method, body, headers: { ...(method === 'POST' || method === 'OPTIONS' ? { Origin: 'https://beta.example' } : {}), ...headers } }), env);
 const now = Math.floor(Date.now() / 1000);
 const lot = {
   app: 'devoirs', v: '4.114.0', id: '0123456789abcdef', ev: [
@@ -94,6 +97,30 @@ if (env.DB.wait.length) bad.push('attente : retrait avec la clé sans effet');
 const env3 = { ...env, ORIGINE: 'https://beta.example, https://page.example' };
 r = await worker.fetch(new Request('https://stats.test/attente', { method: 'OPTIONS', headers: { Origin: 'https://page.example' } }), env3);
 if (r.headers.get('Access-Control-Allow-Origin') !== 'https://page.example') bad.push('CORS : la page de présentation (2e origine) refusée');
+// TEC-68: only the sites of ORIGINE may send, and never without a limit
+const gardes = env.DB.rows.length;
+for (const [why, e, h] of [['un autre site', env, { Origin: 'https://ailleurs.example' }], ['sans origine', env, {}], ['origine « null »', env, { Origin: 'null' }],
+  ['ORIGINE absente', { ...env, ORIGINE: undefined }, { Origin: 'https://beta.example' }], ['ORIGINE « * »', { ...env, ORIGINE: '*' }, { Origin: 'https://ailleurs.example' }]])
+  for (const [method, path, body] of [['POST', '/', JSON.stringify({ ...lot, id: 'ffffffffffffffff' })], ['POST', '/attente', JSON.stringify({ email: 'x@exemple.fr' })], ['OPTIONS', '/']]) {
+    r = await worker.fetch(new Request('https://stats.test' + path, { method, body, headers: h }), e);
+    if (r.status !== 403 || r.headers.get('Access-Control-Allow-Origin')) bad.push(`${why} : ${method} ${path} répond ${r.status} au lieu de 403`);
+  }
+if (env.DB.rows.length !== gardes || env.DB.wait.length) bad.push('un envoi refusé a quand même été gardé');
+{ // two requests at once: each answer carries its own site
+  const deux = await Promise.all(['https://beta.example', 'https://page.example'].map(o => worker.fetch(new Request('https://stats.test/', { method: 'POST', body: JSON.stringify(lot), headers: { Origin: o } }), env3).then(x => x.headers.get('Access-Control-Allow-Origin') === o)));
+  if (deux.includes(false)) bad.push('CORS : deux envois en même temps mélangent leurs sites'); }
+{ const e = { ...env, DB: fakeDB() }, envoi = (id, n, d) => worker.fetch(new Request('https://stats.test/', { method: 'POST', headers: { Origin: 'https://beta.example' }, body: JSON.stringify({ ...lot, id, ev: Array.from({ length: n }, (_, i) => ({ t: now - d * 1000 - i, s: 'aabbccdd', e: 'ecran', p: 'maths' })) }) }), e).then(x => x.status);
+  const s = []; for (let i = 0; i <= LIMITES.installation / 500; i++) s.push(await envoi('aaaaaaaaaaaaaaaa', 500, i));
+  if (s.slice(0, -1).some(x => x !== 204) || s.at(-1) !== 429) bad.push('limite par installation : réponses ' + s.join(' '));
+  if (e.DB.rows.length !== LIMITES.installation) bad.push(`limite par installation : ${e.DB.rows.length} lignes gardées`);
+  if (await envoi('bbbbbbbbbbbbbbbb', 10, 0) !== 204) bad.push('la limite d\'une installation en bloque une autre');
+  const jour = new Date().toISOString().slice(0, 10); e.DB.compte.set(jour + ' total', LIMITES.total);
+  if (await envoi('cccccccccccccccc', 1, 0) !== 429) bad.push('limite totale du jour non appliquée');
+  e.DB.compte.set(jour + ' attente', LIMITES.attente);
+  r = await worker.fetch(new Request('https://stats.test/attente', { method: 'POST', headers: { Origin: 'https://beta.example' }, body: JSON.stringify({ email: 'a@exemple.fr' }) }), e);
+  if (r.status !== 429 || e.DB.wait.length) bad.push('limite de la liste d\'attente non appliquée');
+  e.DB.compte.set('2020-01-01 total', 5); await worker.scheduled({}, e);
+  if ([...e.DB.compte.keys()].some(k => k < jour)) bad.push('la tâche de nuit n\'efface pas les compteurs'); }
 env.DB.rows.push({ recu: '2020-01-01', install: 'x', version: '', t: 1, session: 'x', e: 'ecran', champs: '{}' });
 await worker.scheduled({}, env);
 if (env.DB.rows.some(x => x.recu === '2020-01-01')) bad.push('la tâche de nuit n\'efface pas les lignes de plus de 25 mois');
@@ -102,14 +129,16 @@ if (env.DB.rows.length !== 3) bad.push('la tâche de nuit a effacé des lignes r
 // 3. the page, sending to the Worker through a simulated address
 let pw; try { pw = await import('playwright'); } catch { pw = await import('playwright-core'); }
 const b = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
-const env2 = { DB: fakeDB(), ORIGINE: '*' };
+const env2 = { DB: fakeDB(), ORIGINE: 'https://beta.example' };
 let posts = 0, fail = false;
-const ctx = await b.newContext();
+// the family page may only call GitHub (tools/check-acces.mjs); here it plays the beta
+const ctx = await b.newContext({ bypassCSP: true });
 await ctx.route('https://stats.test/**', async rt => {
   posts++;
   if (fail) return rt.abort();
-  const q = rt.request(), res = await worker.fetch(new Request(q.url(), { method: q.method(), body: q.postData() }), env2);
-  return rt.fulfill({ status: res.status, headers: Object.fromEntries(res.headers), body: res.status === 204 ? '' : await res.text() });
+  // the page is a file (its origin is « null »): it speaks as the beta's site, and the answer is given back to it
+  const q = rt.request(), res = await worker.fetch(new Request(q.url(), { method: q.method(), body: q.postData(), headers: { Origin: 'https://beta.example' } }), env2);
+  return rt.fulfill({ status: res.status, headers: { ...Object.fromEntries(res.headers), 'access-control-allow-origin': res.headers.get('access-control-allow-origin') === 'https://beta.example' ? 'null' : '' }, body: res.status === 204 ? '' : await res.text() });
 });
 const net = [];
 const p = await ctx.newPage(), errs = [];

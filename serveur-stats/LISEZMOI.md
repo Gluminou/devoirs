@@ -15,7 +15,12 @@ rien : seule la version bêta, fabriquée avec `node tools/build.mjs --vente --s
   presentation/index.html, constante `ATTENTE_URL`). Une adresse e-mail de parent, le nombre d'enfants, la classe et la
   langue ; `GET /attente` la donne pour les invitations, `DELETE /attente?email=…` en retire une (clé RAPPORT).
   La liste est effacée à la fin de la bêta.
-- `schema.sql` : la table `evenements` et la table `attente`.
+- Qui peut envoyer (TEC-68) : seulement les sites de `ORIGINE` ; un autre site reçoit une erreur 403, et `*` n'est pas
+  accepté. Un programme peut se faire passer pour un site : `LIMITES` (dans `worker.js`) borne donc chaque jour ce qui
+  est gardé, 3 000 événements par installation, 50 000 au total, 300 inscriptions à la liste d'attente. Au-delà, erreur
+  429 : l'app garde ses événements et les renvoie plus tard. Reste possible : quelqu'un qui remplit exprès la limite
+  totale bloque les statistiques jusqu'au lendemain, sans coût ni perte pour les familles.
+- `schema.sql` : les tables `evenements`, `attente` et `compteurs` (les limites du jour, sans adresse IP).
 - `wrangler.toml` : la configuration (base D1 dans l'Union européenne, tâche de nuit, pas de journal des requêtes).
 
 ## Coût

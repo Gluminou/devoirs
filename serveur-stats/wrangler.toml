@@ -10,6 +10,7 @@ enabled = false
 
 [vars]
 # Les adresses autorisées à envoyer depuis un navigateur, séparées par des virgules : l'app de la bêta, la page de présentation (BIZ-07).
+# Tout autre site est refusé (TEC-68) ; « * » n'est pas accepté, et sans adresse le serveur ne reçoit rien.
 ORIGINE = "https://A-REMPLACER.example"
 
 [[d1_databases]]

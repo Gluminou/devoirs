@@ -99,8 +99,19 @@ if (APPAREIL) {
   const h = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')).h : '';
   out = out.replace(vide, `const MM_FAMILLES={h:${JSON.stringify(h)}};`).replace('href="manifest.webmanifest"', 'href="familles.webmanifest"');
 }
+if (out.split('%%CSP%%').length !== 2) fail('la règle d\'accès « %%CSP%% » est introuvable, ou en double, dans src/index.html.');
+out = out.replace('%%CSP%%', regle(VENTE, APPAREIL));
 pieces = used.size;
 return sansCommentaires(out);
+}
+// TEC-68 (31/12) : ce que la page a le droit de charger et d'appeler (Content-Security-Policy). Un texte piégé qui passerait
+// un jour dans la page ne pourrait ni appeler un autre serveur, ni charger un script d'ailleurs. Chaque version n'appelle que
+// ce dont elle a besoin : la famille, GitHub (synchronisation) ; l'essai des familles, rien ; la vente, ses comptes et ses
+// statistiques. Un nouveau service = une adresse à ajouter ici (tools/check-acces.mjs).
+function regle(VENTE, APPAREIL) {
+  const ailleurs = APPAREIL ? [] : VENTE ? [COMPTES, STATS && new URL(STATS).origin].filter(Boolean) : ['https://api.github.com'];
+  return ["default-src 'self'", "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "media-src 'self' data: blob:", "font-src 'self' data:",
+    ["connect-src 'self' data: blob:", ...ailleurs].join(' '), "object-src 'none'", "base-uri 'none'", "form-action 'none'"].join('; ');
 }
 // TEC-67 (31/12, campagne de test du CP, A22) : la page publiée portait 28 lignes de notes internes avec le prénom de
 // l'enfant, et 258 Ko de commentaires. Ils restent dans src/ ; la page publiée n'a plus les commentaires qui occupent
