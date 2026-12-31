@@ -189,6 +189,11 @@ jobs:
       - name: La voix de l'appareil ne prend jamais la place d'un enregistrement
         run: node tools/check-voix-secours.mjs
 
+      # TEC-62 (Glums, 31 décembre 2026) : sans réseau, la narratrice parle encore (réserve et voix déjà entendues) et aucun
+      # dessin ne devient un « ? ». La réserve entière est comparée aux vrais combats avant chaque version (contenu privé).
+      - name: L'app joue sans réseau avec sa réserve
+        run: node tools/check-hors-ligne.mjs
+
       # Deux monstres de deux matières n'ont jamais le même nom (JEU-46, 22 décembre 2026 : deux « Chuchoti »),
       # en français, en anglais et en mandarin.
       - name: Chaque monstre a son propre nom

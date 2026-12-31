@@ -150,7 +150,7 @@ function settingsTab(){const nav=(ic,t,h)=>`<button class="epr" data-go="${h}"><
   sw=(ic,t,id,on)=>`<label class="epr"><span class="ic">${ic}</span><b>${t}</b><input type="checkbox" class="pswitch" id="${id}"${on?' checked':''}></label>`;
  return `${SBX?'':`<section class="epc"><h2>${tt("L'enfant")}</h2><div class="epl">${nav('👨‍👩‍👧',tt('Les enfants'),'#enfants')}${classSetting()}${nav('📚',tt('Choix des matières'),'#matieres')}${nav(UI_LANGS[UIL].flag,tt('Choix de la langue'),'#langue')}</div></section>`}
   <section class="epc"><h2>${tt('Le jeu')}</h2><div class="epl">${sw('⭐',tt('Défis du jour'),'defisw',misOn())}${sw('⏱',tt("Afficher le temps passé aujourd'hui"),'chronosw',chronoOn())}${seanceSetting()}
-   <label class="epr"><span class="ic">🔊</span><b>${tt('Vitesse des voix')}</b><input type="range" id="vspd" min="0.7" max="1.3" step="0.1" value="${VSPD()}"></label></div></section>
+   <label class="epr"><span class="ic">🔊</span><b>${tt('Vitesse des voix')}</b><input type="range" id="vspd" min="0.7" max="1.3" step="0.1" value="${VSPD()}"></label>${hlRow()}</div></section>
   ${SBX?'':`<section class="epc"><div class="epl">${window.mmCompte&&mmCompte.local?nav('💾',tt('Copie de la progression'),'#compte'):nav('💾',tt('Restauration des sauvegardes'),'#sauvegardes')+(window.mmCompte?nav('🔑',tt('Compte'),'#compte'):'')}</div></section>`}`}
 function espaceScreen(tab){header(tt('Espace parents'),'#');const T={'':[tt('Semaine'),weekTab,'📅'],matieres:[tt('Matières'),subjectsTab,'📚'],reglages:[tt('Réglages'),settingsTab,'🔧']};if(!T[tab])tab='';
  view().innerHTML=`<div class="ep adult"><nav class="ept">${Object.keys(T).map(k=>`<button data-tab="${k}" aria-current="${k===tab?'page':'false'}"><span class="ic">${T[k][2]}</span>${T[k][0]}</button>`).join('')}</nav>${T[tab][1]()}</div>`;
@@ -162,7 +162,7 @@ function espaceScreen(tab){header(tt('Espace parents'),'#');const T={'':[tt('Sem
  on('chronosw',x=>{store.set(CHRONO_K,x.checked);chronoDraw()}); // PAR-17
  on('defisw',x=>store.set('devoirs.missionoff',!x.checked)); // JEU-54
  on('vspd',x=>{store.set(VSPD_K,Math.round(+x.value*10)/10);speak(tt('Bonjour ! Voici la vitesse de la voix.'),UI_VOICE,.9)}); // SON-07
- seanceWire();classWire();bilanWire()} // PAR-05, CON-74, PAR-45
+ seanceWire();classWire();bilanWire();hlWire()} // PAR-05, CON-74, PAR-45
 // the skills of a subject: [title, answers, icon, levels met, levels passed, levels of the class]; those of the next classes
 // stay hidden. Passed = its monster is beaten, as in the bar of the subject: 100 % is the end of the class (PAR-92)
 function skills(c,l){const L=started(c,l)?level(c,l||undefined):-1,top=classSize(c,l)-1,met=ls=>{const a=[...new Set(ls)].filter(i=>i<=top);return[a.filter(i=>i<=L).length,a.filter(i=>i<L).length,a.length]};

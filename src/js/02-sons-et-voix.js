@@ -97,17 +97,19 @@ function voxPre(texts,lang='fr-FR'){if(!VA||!VOX||typeof fetch!=='function'||!wi
   VOXMEM.set(u,null);fetch(u).then(r=>r.ok?r.blob():null).then(b=>{if(b&&b.size&&VOXMEM.has(u))VOXMEM.set(u,URL.createObjectURL(b));else VOXMEM.delete(u)}).catch(()=>VOXMEM.delete(u))});
  // the 120 most recent clips stay in memory (a few kB each)
  for(const [k,v] of VOXMEM){if(VOXMEM.size<=120)break;if(v&&VA.src===v)continue;if(v)URL.revokeObjectURL(v);VOXMEM.delete(k)}}
+// TEC-62: the copy of a clip kept by sw.js, read straight from its store (without network the audio element may not get it)
+async function voxKept(u){try{const r=window.caches&&await caches.match(new URL(u,location.href).href.split('?')[0]),b=r&&await r.blob();return b&&b.size?URL.createObjectURL(b):null}catch(e){return null}}
 // Plays the clip of t; resolves true when it ends, false if stopped, null if it could not play (then the device voice reads it).
 // SON-30: a clip that fails is asked again before that. The copies kept in memory die when the iPad puts the app aside
 // (WebKit drops them), so the first new try takes the file itself; then twice more past the copy of sw.js. Refused for want
 // of a touch, the sentence waits for the next touch (unlockSound), never for the device's voice.
-function voxPlay(t,lang,rate,grib){return new Promise(res=>{let done=false,n=0,cur=0;const fin=ok=>{if(done)return;done=true;if(voxEnd===fin)voxEnd=null;res(ok)};
+function voxPlay(t,lang,rate,grib){return new Promise(res=>{let done=false,n=0,cur=0,kept=false;const fin=ok=>{if(done)return;done=true;if(voxEnd===fin)voxEnd=null;res(ok)};
  voxEnd=fin;VA.muted=false;const u=voxUrl(t,lang,grib);let mem=VOXMEM.get(u);
  const r=Math.min(1.6,Math.max(.5,(grib?1:rate/VOX_BASE*PACE_UP)*VSPD()));
  const bad=(id,e)=>{if(done||id!==cur)return;cur=-1;
   if(e&&e.name==='NotAllowedError'){voxLater={text:t,lang,rate,grib,n:speakN,at:Date.now()};soundUnlocked=false;UNLOCK_ON.forEach(x=>document.addEventListener(x,unlockSound,true));return fin(false)}
   if(mem){VOXMEM.delete(u);mem=null;return play(u)}
-  if(++n>2||navigator.onLine===false)return fin(null);
+  if(++n>2||navigator.onLine===false){if(kept)return fin(null);kept=true;voxKept(u).then(b=>{if(done){if(b)URL.revokeObjectURL(b);return}if(!b)return fin(null);mem=b;play(b)});return}
   setTimeout(()=>{if(!done)play(u+'&r='+n)},n*500)};
  let ids=0;const play=src=>{const id=cur=++ids;VA.onended=()=>fin(true);VA.onerror=()=>bad(id);VA.src=src;VA.defaultPlaybackRate=r;VA.playbackRate=r;
   try{const p=VA.play();if(p&&p.catch)p.catch(e=>bad(id,e))}catch(e){bad(id,e)}};

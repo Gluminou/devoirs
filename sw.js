@@ -10,10 +10,12 @@
    - les données (api.github.com) ne passent pas par ici : la progression reste celle de sync.js ; les polices sont
      dans l'app (fonts/, 4.103) et gardées comme le reste.
    Chaque fichier est gardé une seule fois, sous son chemin sans ?…, avec l'adresse complète notée à côté.
+   La réserve hors ligne (hors-ligne.json, src/js/59-hors-ligne.js, TEC-62) demande d'avance les voix et les dessins de la classe :
+   ils passent par ici et sont gardés comme les autres.
    Les voix lues par une balise audio demandent des morceaux (Range) : hors ligne, le morceau est découpé dans la copie. */
 const CACHE = 'mm-1';
 const CORE = ['./', 'sync.js', 'updates.js', 'i18n.js', 'pinyin.js', 'geo.js', 'geoq.js', 'stickers.js', 'decors.js',
-  'monsters.js', 'newlook.js', 'familiers.js', 'lecture.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'voix/index.json',
+  'monsters.js', 'newlook.js', 'familiers.js', 'lecture.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'voix/index.json', 'hors-ligne.json',
   ...['andika-latin-400', 'andika-latin-700', 'andika-latin-ext-400', 'andika-latin-ext-700', 'fredoka-latin', 'fredoka-latin-ext',
     'nunito-latin', 'nunito-latin-ext'].map(f => `fonts/${f}.woff2`)];
 const SCOPE = () => new URL(self.registration.scope);
@@ -39,6 +41,9 @@ const fresh = new Set(); // the art without ?v= already checked on the network s
 async function handle(e, fixed, quick) {
   const req = e.request, cache = await caches.open(CACHE), key = keyOf(req), range = req.headers.get('range');
   if (fixed) { const hit = await cache.match(key); if (hit && hit.headers.get('x-sw-url') === req.url) return ranged(hit, range); }
+  // TEC-62 (Glums, 31/12, an iPad without network): Safari asks for a voice in pieces (Range), and a piece was never kept, so
+  // a sentence already heard was lost without network. The whole file is fetched and kept, then the piece is cut in it.
+  if (fixed && range) try { const r = await fetch(req.url, { credentials: 'same-origin' }); if (r.status === 200) { await keep(cache, req, r).catch(() => {}); return ranged(r, range); } } catch (err) { /* below: the copy, else the error */ }
   if (quick) { const hit = await cache.match(key);
     if (hit && hit.headers.get('x-sw-url') === req.url) {
       if (!fresh.has(key)) { fresh.add(key); e.waitUntil(fetch(req).then(r => r.status === 200 && r.type !== 'opaque' ? keep(cache, req, r) : null).catch(() => {})); }

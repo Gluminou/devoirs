@@ -2339,6 +2339,8 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
 @media (prefers-reduced-motion:reduce){.cdip.dipmini .dipl{animation:none}}
 /* JEU-140: a diploma of the next class, in sight behind its padlock */
 .dipn.soon{cursor:default;position:relative;padding-right:56px}.dipn.soon .dipni,.dipn.soon b{opacity:.45}.dipn.soon:active{transform:none}.dipn.soon .lk{left:auto;right:14px;margin:-17px 0 0}
+/* TEC-62: a drawing that did not come, and how far the reserve is (Espace parents) */
+.imgout{visibility:hidden!important}#hlst{color:var(--muted);font-weight:700}
 </style>
 </head>
 <body>
@@ -2754,17 +2756,19 @@ function voxPre(texts,lang='fr-FR'){if(!VA||!VOX||typeof fetch!=='function'||!wi
   VOXMEM.set(u,null);fetch(u).then(r=>r.ok?r.blob():null).then(b=>{if(b&&b.size&&VOXMEM.has(u))VOXMEM.set(u,URL.createObjectURL(b));else VOXMEM.delete(u)}).catch(()=>VOXMEM.delete(u))});
  // the 120 most recent clips stay in memory (a few kB each)
  for(const [k,v] of VOXMEM){if(VOXMEM.size<=120)break;if(v&&VA.src===v)continue;if(v)URL.revokeObjectURL(v);VOXMEM.delete(k)}}
+// TEC-62: the copy of a clip kept by sw.js, read straight from its store (without network the audio element may not get it)
+async function voxKept(u){try{const r=window.caches&&await caches.match(new URL(u,location.href).href.split('?')[0]),b=r&&await r.blob();return b&&b.size?URL.createObjectURL(b):null}catch(e){return null}}
 // Plays the clip of t; resolves true when it ends, false if stopped, null if it could not play (then the device voice reads it).
 // SON-30: a clip that fails is asked again before that. The copies kept in memory die when the iPad puts the app aside
 // (WebKit drops them), so the first new try takes the file itself; then twice more past the copy of sw.js. Refused for want
 // of a touch, the sentence waits for the next touch (unlockSound), never for the device's voice.
-function voxPlay(t,lang,rate,grib){return new Promise(res=>{let done=false,n=0,cur=0;const fin=ok=>{if(done)return;done=true;if(voxEnd===fin)voxEnd=null;res(ok)};
+function voxPlay(t,lang,rate,grib){return new Promise(res=>{let done=false,n=0,cur=0,kept=false;const fin=ok=>{if(done)return;done=true;if(voxEnd===fin)voxEnd=null;res(ok)};
  voxEnd=fin;VA.muted=false;const u=voxUrl(t,lang,grib);let mem=VOXMEM.get(u);
  const r=Math.min(1.6,Math.max(.5,(grib?1:rate/VOX_BASE*PACE_UP)*VSPD()));
  const bad=(id,e)=>{if(done||id!==cur)return;cur=-1;
   if(e&&e.name==='NotAllowedError'){voxLater={text:t,lang,rate,grib,n:speakN,at:Date.now()};soundUnlocked=false;UNLOCK_ON.forEach(x=>document.addEventListener(x,unlockSound,true));return fin(false)}
   if(mem){VOXMEM.delete(u);mem=null;return play(u)}
-  if(++n>2||navigator.onLine===false)return fin(null);
+  if(++n>2||navigator.onLine===false){if(kept)return fin(null);kept=true;voxKept(u).then(b=>{if(done){if(b)URL.revokeObjectURL(b);return}if(!b)return fin(null);mem=b;play(b)});return}
   setTimeout(()=>{if(!done)play(u+'&r='+n)},n*500)};
  let ids=0;const play=src=>{const id=cur=++ids;VA.onended=()=>fin(true);VA.onerror=()=>bad(id);VA.src=src;VA.defaultPlaybackRate=r;VA.playbackRate=r;
   try{const p=VA.play();if(p&&p.catch)p.catch(e=>bad(id,e))}catch(e){bad(id,e)}};
@@ -8128,7 +8132,7 @@ function settingsTab(){const nav=(ic,t,h)=>`<button class="epr" data-go="${h}"><
   sw=(ic,t,id,on)=>`<label class="epr"><span class="ic">${ic}</span><b>${t}</b><input type="checkbox" class="pswitch" id="${id}"${on?' checked':''}></label>`;
  return `${SBX?'':`<section class="epc"><h2>${tt("L'enfant")}</h2><div class="epl">${nav('👨‍👩‍👧',tt('Les enfants'),'#enfants')}${classSetting()}${nav('📚',tt('Choix des matières'),'#matieres')}${nav(UI_LANGS[UIL].flag,tt('Choix de la langue'),'#langue')}</div></section>`}
   <section class="epc"><h2>${tt('Le jeu')}</h2><div class="epl">${sw('⭐',tt('Défis du jour'),'defisw',misOn())}${sw('⏱',tt("Afficher le temps passé aujourd'hui"),'chronosw',chronoOn())}${seanceSetting()}
-   <label class="epr"><span class="ic">🔊</span><b>${tt('Vitesse des voix')}</b><input type="range" id="vspd" min="0.7" max="1.3" step="0.1" value="${VSPD()}"></label></div></section>
+   <label class="epr"><span class="ic">🔊</span><b>${tt('Vitesse des voix')}</b><input type="range" id="vspd" min="0.7" max="1.3" step="0.1" value="${VSPD()}"></label>${hlRow()}</div></section>
   ${SBX?'':`<section class="epc"><div class="epl">${window.mmCompte&&mmCompte.local?nav('💾',tt('Copie de la progression'),'#compte'):nav('💾',tt('Restauration des sauvegardes'),'#sauvegardes')+(window.mmCompte?nav('🔑',tt('Compte'),'#compte'):'')}</div></section>`}`}
 function espaceScreen(tab){header(tt('Espace parents'),'#');const T={'':[tt('Semaine'),weekTab,'📅'],matieres:[tt('Matières'),subjectsTab,'📚'],reglages:[tt('Réglages'),settingsTab,'🔧']};if(!T[tab])tab='';
  view().innerHTML=`<div class="ep adult"><nav class="ept">${Object.keys(T).map(k=>`<button data-tab="${k}" aria-current="${k===tab?'page':'false'}"><span class="ic">${T[k][2]}</span>${T[k][0]}</button>`).join('')}</nav>${T[tab][1]()}</div>`;
@@ -8140,7 +8144,7 @@ function espaceScreen(tab){header(tt('Espace parents'),'#');const T={'':[tt('Sem
  on('chronosw',x=>{store.set(CHRONO_K,x.checked);chronoDraw()}); // PAR-17
  on('defisw',x=>store.set('devoirs.missionoff',!x.checked)); // JEU-54
  on('vspd',x=>{store.set(VSPD_K,Math.round(+x.value*10)/10);speak(tt('Bonjour ! Voici la vitesse de la voix.'),UI_VOICE,.9)}); // SON-07
- seanceWire();classWire();bilanWire()} // PAR-05, CON-74, PAR-45
+ seanceWire();classWire();bilanWire();hlWire()} // PAR-05, CON-74, PAR-45
 // the skills of a subject: [title, answers, icon, levels met, levels passed, levels of the class]; those of the next classes
 // stay hidden. Passed = its monster is beaten, as in the bar of the subject: 100 % is the end of the class (PAR-92)
 function skills(c,l){const L=started(c,l)?level(c,l||undefined):-1,top=classSize(c,l)-1,met=ls=>{const a=[...new Set(ls)].filter(i=>i<=top);return[a.filter(i=>i<=L).length,a.filter(i=>i<L).length,a.length]};
@@ -11022,6 +11026,51 @@ const tapLate=t=>performance.now()-t>TAP.wait+200&&!(battle&&battle.until>perfor
  window.addEventListener('pointerdown',e=>{TAP.kind=e.pointerType},true);
  window.addEventListener('click',e=>{if(!e.isTrusted||!e.detail||performance.now()-TAP.at>TAP.wait)return;
   if(TAP.kind==='mouse'&&e.detail<2)return;e.stopImmediatePropagation();e.preventDefault()},true)})();
+/* ---------- TEC-62: the reserve for playing without network ---------- */
+/* Glums, 31 December 2026, an iPad without network: the device's voice in the exercises (« très préoccupant ») and « ? » in place
+   of the drawings of geography. sw.js kept only what had already been met. With network, the page now asks ahead for the
+   voices and drawings of the class, listed in hors-ligne.json (tools/hors-ligne.mjs, made at each release), and sw.js keeps
+   them. First the levels around the child's own in each subject, then the drawings and Gribouille, then the rest of the class.
+   A phone (often on a paid connection, which Safari does not tell) takes the first part only, until a parent asks for all:
+   Espace parents > Réglages > « Jouer sans réseau », which also says how far it is. Nothing is fetched twice. */
+const HL_K='devoirs-local.horsligne';
+let hlRun=null,hlHave=0,hlAll=0,hlAgain=0;
+const hlPhone=()=>trkDevice()==='telephone'&&localStorage.getItem(HL_K)!=='tout';
+// the files to keep, in the order they are fetched: [address, 0 near | 1 drawings, Gribouille | 2 the rest]
+function hlFiles(j){const out=[],V=(j.voix||{})[UIL]||(j.voix||{}).fr||{},id=encodeURIComponent(VOX.id);
+ for(const k in V){const [c,l]=k.split('.');if(l?!catLangs(c).includes(l):UIL==='zh')continue;
+  const L=c==='*'?0:level(c,l||undefined);
+  for(const [n,d,keys] of V[k]){const near=c==='*'||n>=L-1&&n<=L+2;keys.split(' ').forEach(x=>out.push([`voix/${d}/${x}.mp3?v=${id}`,near?0:2]))}}
+ (j.art||'').split(' ').forEach(f=>f&&out.push(['art/'+f,/^(lw|lieux)\//.test(f)?0:1]));
+ const g=(j.grib||{})[UIL];if(g&&VOX[g])VOX[g].forEach(x=>out.push([`voix/${g}/${x}.mp3?v=${id}${GVOX_V}`,1]));
+ return out.sort((a,b)=>a[1]-b[1])}
+const hlPath=u=>new URL(u,location.href).pathname;
+async function hlStored(){const s=new Set();for(const n of await caches.keys())if(/^mm-/.test(n))for(const r of await(await caches.open(n)).keys())s.add(new URL(r.url).pathname);return s}
+async function hlWork(){if(VOX_WAIT)await VOX_WAIT;if(!VOX||typeof C==='undefined'||!C)return;
+ const r=await fetch('hors-ligne.json');if(!r.ok)return;
+ const all=hlFiles(await r.json()).filter(x=>!hlPhone()||x[1]===0),have=await hlStored(),todo=all.filter(x=>!have.has(hlPath(x[0])));hlAll=all.length;hlHave=hlAll-todo.length;hlShow();
+ if(!todo.length||navigator.onLine===false)return;let miss=0;
+ // three at a time, and none while the app is aside or once the network is gone
+ await Promise.all([0,1,2].map(async()=>{while(todo.length&&miss<6&&navigator.onLine!==false&&!document.hidden){const [u]=todo.shift();
+  try{const x=await fetch(u);if(!x.ok)throw 0;await x.blob();hlHave++;miss=0}catch(e){miss++}if(hlHave%20===0)hlShow()}}));
+ // what is really kept (the device may refuse for want of room)
+ const now=await hlStored();hlHave=all.filter(x=>now.has(hlPath(x[0]))).length;hlShow();
+ if(hlHave<hlAll&&!document.hidden&&navigator.onLine!==false&&hlAgain++<5)setTimeout(hlGo,60000*hlAgain)}
+function hlGo(){if(hlRun||!window.caches||!(navigator.serviceWorker&&navigator.serviceWorker.controller))return;
+ hlRun=hlWork().catch(()=>{}).then(()=>{hlRun=null})}
+const hlText=()=>hlAll&&hlHave>=hlAll?(hlPhone()?tt('Télécharger'):tt('Prêt')):hlAll?Math.min(99,Math.floor(100*hlHave/hlAll))+' %':hlPhone()?tt('Télécharger'):'…';
+function hlShow(){const x=$('hlst');if(x)x.textContent=hlText()}
+const hlRow=()=>window.caches&&'serviceWorker' in navigator?`<button class="epr" id="hlrow"><span class="ic">✈️</span><b>${tt('Jouer sans réseau')}</b><span id="hlst">${hlText()}</span></button>`:'';
+function hlWire(){const b=$('hlrow');if(!b)return;hlGo();b.onclick=()=>{localStorage.setItem(HL_K,'tout');hlAgain=0;hlAll=0;const go=()=>{hlGo();hlShow()};hlRun?hlRun.then(go):go()}}
+addEventListener('load',()=>setTimeout(hlGo,6000));
+addEventListener('online',()=>{hlAgain=0;setTimeout(hlGo,2000)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(hlGo,3000)});
+// iOS keeps the files of an app of the home screen; asking for it costs nothing there (no question to the user)
+if(navigator.standalone&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+// A drawing that cannot come (no network, never met) leaves its place empty instead of the « ? » of Safari, and comes with the network.
+addEventListener('error',e=>{const x=e.target;if(x&&x.tagName&&/^(img|image)$/i.test(x.tagName)&&!x.getAttribute('onerror'))x.classList.add('imgout')},true);
+addEventListener('load',e=>{const x=e.target;if(x&&x.classList&&x.classList.contains('imgout'))x.classList.remove('imgout')},true);
+addEventListener('online',()=>document.querySelectorAll('.imgout').forEach(x=>{const a=x.hasAttribute('src')?'src':'href',v=x.getAttribute(a);if(v)x.setAttribute(a,v)}));
 </script>
 
 <script>

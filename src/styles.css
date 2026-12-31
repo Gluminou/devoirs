@@ -2319,3 +2319,5 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
 @media (prefers-reduced-motion:reduce){.cdip.dipmini .dipl{animation:none}}
 /* JEU-140: a diploma of the next class, in sight behind its padlock */
 .dipn.soon{cursor:default;position:relative;padding-right:56px}.dipn.soon .dipni,.dipn.soon b{opacity:.45}.dipn.soon:active{transform:none}.dipn.soon .lk{left:auto;right:14px;margin:-17px 0 0}
+/* TEC-62: a drawing that did not come, and how far the reserve is (Espace parents) */
+.imgout{visibility:hidden!important}#hlst{color:var(--muted);font-weight:700}
