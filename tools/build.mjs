@@ -100,7 +100,24 @@ if (APPAREIL) {
   out = out.replace(vide, `const MM_FAMILLES={h:${JSON.stringify(h)}};`).replace('href="manifest.webmanifest"', 'href="familles.webmanifest"');
 }
 pieces = used.size;
-return out;
+return sansCommentaires(out);
+}
+// TEC-67 (31/12, campagne de test du CP, A22) : la page publiée portait 28 lignes de notes internes avec le prénom de
+// l'enfant, et 258 Ko de commentaires. Ils restent dans src/ ; la page publiée n'a plus les commentaires qui occupent
+// leurs propres lignes (// …, /* … */, <!-- … -->). Un commentaire en fin de ligne de code reste (une adresse « https:// »
+// ressemble à un commentaire : on n'y touche pas).
+function sansCommentaires(t) {
+  const o = []; let fin = '';
+  for (const ligne of t.split('\n')) {
+    let s = ligne;
+    if (fin) { const k = s.indexOf(fin); if (k < 0) continue; s = s.slice(k + fin.length); fin = ''; if (!s.trim()) continue; }
+    const tr = s.trimStart(), marge = s.slice(0, s.length - tr.length);
+    if (tr.startsWith('//')) continue;
+    const bloc = tr.startsWith('/*') ? ['/*', '*/'] : tr.startsWith('<!--') ? ['<!--', '-->'] : null;
+    if (bloc) { const k = tr.indexOf(bloc[1], bloc[0].length); if (k < 0) { fin = bloc[1]; continue; } const reste = tr.slice(k + bloc[1].length); if (!reste.trim()) continue; s = marge + reste.trimStart(); }
+    o.push(s);
+  }
+  return o.join('\n');
 }
 
 const sorties = [[SORTIE ? resolve(SORTIE) : join(root, 'index.html'), page(VENTE, false)]];

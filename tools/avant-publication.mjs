@@ -15,7 +15,7 @@ const avec = ((process.argv.find(a => a.startsWith('--avec=')) || '').slice(7)).
 const verif = resolve(root, '.github/verify-avant.mjs');
 writeFileSync(verif, readFileSync(resolve(root, '.github/verify.mjs'), 'utf8').replace('chromium.launch()', 'chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {})'));
 const L = [ // le plus long d'abord
-  'node tools/check-coupure.mjs', 'node tools/build.mjs --check', 'node .github/verify-avant.mjs .', 'node tools/voix-index.mjs --check', 'node tools/check-sans-voix.mjs',
+  'node tools/check-coupure.mjs', 'node tools/build.mjs --check', 'node tools/check-page-publique.mjs', 'node .github/verify-avant.mjs .', 'node tools/voix-index.mjs --check', 'node tools/check-sans-voix.mjs',
   'node tools/check-doublons.mjs', 'node tools/check-contenu-synchro.mjs', `node tools/check-ladder.mjs${existsSync(data) ? ' ' + data : ''}`,
   'node tools/check-sandbox.mjs', 'node tools/check-enfants.mjs', 'node tools/check-fin-de-test.mjs',
   'node tools/check-cadeaux.mjs', 'node tools/check-diplome.mjs', 'node tools/check-familles.mjs', 'node tools/check-accueil.mjs',

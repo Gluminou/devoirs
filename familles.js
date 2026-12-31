@@ -2,7 +2,7 @@
    L'app de tous les jours (index.html) ne charge jamais ce fichier. Une famille n'a ni clé GitHub ni compte :
    - elle ouvre familles.html, l'installe, puis tape un code court. Le contenu des matières est dans familles.json, chiffré
      (AES-GCM) ; chaque code en ouvre la clé (PBKDF2). tools/familles.mjs écrit ce fichier ; les codes restent dans le dépôt
-     privé devoirs-data (familles-codes.json). Le contenu n'a ni le prénom de Chloé, ni les listes de sa classe ;
+     privé devoirs-data (familles-codes.json). Le contenu n'a ni le prénom de l'enfant de la famille, ni les listes de sa classe ;
    - la progression reste dans ce navigateur (localStorage), jamais envoyée : aucune adresse extérieure n'est appelée ;
    - « Copie de la progression » (Espace parents › Réglages) : enregistrer un fichier, le reprendre, tout effacer. Les
      sauvegardes automatiques de l'app (window.mmCompte, même contrat que comptes.js) restent aussi ici, les 3 dernières ;

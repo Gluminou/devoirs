@@ -35,6 +35,10 @@ jobs:
       - name: index.html et familles.html correspondent-ils à leurs sources (src/)
         run: node tools/build.mjs --check
 
+      # TEC-67 (campagne de test du CP, 31 décembre 2026) : ni prénom ni notes internes dans les fichiers publiés.
+      - name: Rien de personnel dans la page publique
+        run: node tools/check-page-publique.mjs
+
       # index.html s'écrit à la main. Le contenu des devoirs vit dans le dépôt privé
       # Gluminou/devoirs-data et se vérifie là-bas avec tools/check-content.mjs.
       # Fichiers générés : geo.js (la carte du monde) et flags/ (les drapeaux), fabriqués
