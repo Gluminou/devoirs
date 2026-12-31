@@ -451,6 +451,9 @@ body.battle #mascot,body.nocorner #mascot{display:none}
 @keyframes pani{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}@keyframes paniwig{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
 @media (prefers-reduced-motion:reduce){.map .mdeco *{animation:none!important}.map .mdeco .spout{opacity:0}}
 .map{display:block;width:100%;height:auto;max-height:52vh}
+/* JEU-188: a map made smaller so that the answers stay on the screen (60-question-tient.js gives its height) */
+.mapbox.qzmap.qzmap.qzmap.qzmap{width:fit-content;max-width:100%;margin-inline:auto}
+.mapbox.qzmap.qzmap.qzmap.qzmap .map{height:var(--qzh);max-height:none;width:auto;max-width:100%}
 .map .rg{stroke-width:.6px;vector-effect:non-scaling-stroke}
 .map .oc{fill:transparent}
 .map.tap .rg,.map.tap .oc{cursor:pointer}

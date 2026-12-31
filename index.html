@@ -418,6 +418,8 @@ body.battle #mascot,body.nocorner #mascot{display:none}
 @keyframes pani{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}@keyframes paniwig{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
 @media (prefers-reduced-motion:reduce){.map .mdeco *{animation:none!important}.map .mdeco .spout{opacity:0}}
 .map{display:block;width:100%;height:auto;max-height:52vh}
+.mapbox.qzmap.qzmap.qzmap.qzmap{width:fit-content;max-width:100%;margin-inline:auto}
+.mapbox.qzmap.qzmap.qzmap.qzmap .map{height:var(--qzh);max-height:none;width:auto;max-width:100%}
 .map .rg{stroke-width:.6px;vector-effect:non-scaling-stroke}
 .map .oc{fill:transparent}
 .map.tap .rg,.map.tap .oc{cursor:pointer}
@@ -8868,17 +8870,19 @@ addEventListener('online',()=>document.querySelectorAll('.imgout').forEach(x=>{c
 const QFIT_ANS=':scope>:is(.answer,.pad,.kbd,.choices,.gchoices,.lsopts,.lwords,.lpics,.mysgrid,.punct,.chg),:scope>.row:has(#mok,#ok,#lok,.btn.ok)';
 const QFIT_ANSPIC=':is(.lpics,.choices.pics)';
 const QFIT_PIC=':is(.frames,.blocks,.tbl,.packs,.shape,.mixb,.shop,.mapbox,.gfig,.alg,.lpics,.clk,.setclk,.mcoll,.purses,.bourses,.grid,.qimg,.gpic,.scene,svg,img)';
-function qFit(){const v0=view();if(!v0||document.body.classList.contains('battle')||!v0.firstElementChild)return;
+function qFit(){const v0=view();if(!v0||!v0.firstElementChild)return;const fight=document.body.classList.contains('battle');
  const v=v0.querySelector(':scope>.lwrap')||v0,kids=[...v.children],H=e=>e.getBoundingClientRect().height;
- v0.querySelectorAll('[data-qz]').forEach(e=>{e.style.zoom='';delete e.dataset.qz});
+ v0.querySelectorAll('[data-qz]').forEach(e=>{e.style.zoom='';e.style.removeProperty('--qzh');e.classList.remove('qzmap');delete e.dataset.qz});
  const ans=[...v.querySelectorAll(QFIT_ANS)].filter(e=>e.getClientRects().length);if(!ans.length)return;
  const first=kids.indexOf(ans[0]),bottom=()=>Math.max(...ans.map(e=>e.getBoundingClientRect().bottom))+scrollY,room=innerHeight-8;
  if(first<1||bottom()<=room)return;
- const pics=kids.slice(0,first).filter(e=>H(e)>=90&&(e.matches(QFIT_PIC)||e.querySelector(QFIT_PIC))).sort((a,b)=>H(b)-H(a)).map(e=>[e,e.matches('.tbl')||e.querySelector('.tbl')?.7:.55]) /* a table keeps readable words */
-  .concat(ans.filter(e=>e.matches(QFIT_ANSPIC)).map(e=>[e,.7]));
- for(const [e,min] of pics){const over=bottom()-room;if(over<=0)break;const h=H(e),z=Math.max(min,(h-over)/h);if(z>=.98)continue;e.style.zoom=z.toFixed(3);e.dataset.qz=1}}
+ const pics=kids.slice(0,first).filter(e=>H(e)>=90&&(fight?e.matches('.mapbox,.bigpic'):e.matches(QFIT_PIC)||e.querySelector(QFIT_PIC))).sort((a,b)=>H(b)-H(a)).map(e=>[e,e.matches('.tbl')||e.querySelector('.tbl')?.7:fight?.4:.55]) /* a table keeps readable words */
+  .concat(fight?[]:ans.filter(e=>e.matches(QFIT_ANSPIC)).map(e=>[e,.7]));
+ for(const [e,min] of pics){const over=bottom()-room;if(over<=0)break;
+  const m=e.matches('.mapbox')&&e.querySelector('.map');if(m){const h=H(m);e.style.setProperty('--qzh',Math.floor(Math.max(110,h*.4,h-over-1))+'px');e.classList.add('qzmap');e.dataset.qz=1;continue}
+  const h=H(e),z=Math.max(min,(h-over)/h);if(z>=.98)continue;e.style.zoom=z.toFixed(3);e.dataset.qz=1}}
 {let qfT=0;const later=()=>{clearTimeout(qfT);qfT=setTimeout(()=>{qFit();setTimeout(qFit,350)},40)};
- const v=view();if(v)new MutationObserver(later).observe(v,{childList:true});addEventListener('resize',later)}
+ const v=view();if(v)new MutationObserver(()=>{if(document.body.classList.contains('battle'))qFit();later()}).observe(v,{childList:true});addEventListener('resize',later)}
 </script>
 
 <script>
