@@ -2372,7 +2372,7 @@ const MM_GROW=/^devoirs\.(@[^.]+\.)?((lvl|seen)\.|missionstk$|mini\.[^.]+\.best$
 // wins; on the same day what is done stays done, and of two different lists the one she went further in stays.
 const MM_MERGE=(k,b,l,r,latest)=>{if(!/^devoirs\.(@[^.]+\.)?mission$/.test(k))return;let L,R;try{L=JSON.parse(l);R=JSON.parse(r)}catch(e){return}
  if(!L||!R||!L.d||!R.d||!Array.isArray(L.list)||!Array.isArray(R.list))return;if(L.d!==R.d)return L.d>R.d?l:r;
- const x=L.done||[],y=R.done||[];if(JSON.stringify(L.list)===JSON.stringify(R.list)){const m=y.concat(x.filter(i=>!y.includes(i)));return m.length===y.length?r:JSON.stringify(Object.assign({},R,{done:m}))}
+ const x=L.done||[],y=R.done||[];if(JSON.stringify(L.list)===JSON.stringify(R.list)){const m=y.concat(x.filter(i=>!y.includes(i))),st=L.st||R.st;return m.length===y.length&&(R.st||!st)?r:JSON.stringify(Object.assign({},R,{done:m},st?{st}:{}))} /* JEU-178: st = its stamp was given */
  return x.length!==y.length?(x.length>y.length?l:r):l===b?r:r===b||latest?l:r};
 const APP_SYNC=MM_ESSAI?{app:"devoirs",repo:"Gluminou/devoirs-essai",prefixes:["devoirs."],content:"devoirs-content",grow:MM_GROW,merge:MM_MERGE,first:true}:{app:"devoirs",prefixes:["devoirs."],content:"devoirs-content",grow:MM_GROW,merge:MM_MERGE,first:true};
 if(MM_ESSAI){const b=document.createElement('div');b.className='essai-tag';b.textContent='Espace de test';document.body.appendChild(b)}
@@ -10228,11 +10228,19 @@ function misGate(){const g=store.get('devoirs.misgate',null);if(!g||typeof g!=='
 function misGateLeft(){const g=store.get('devoirs.misgate',null);if(g&&typeof g==='object'&&!g.left&&store.get('devoirs.ftueend',false)&&location.hash&&location.hash!=='#')store.set('devoirs.misgate',Object.assign({},g,{left:1}))}
 function misSay(){return tt('Voici tes défis du jour ! Fais un exercice dans chaque matière qui a une étoile. Finis-les tous pour gagner un tampon.')}
 function missionToday(){if(!misOn()||typeof C==='undefined'||!C||!misGate())return null;const d=today();let m=store.get('devoirs.mission',null);
- if(!m||m.d!==d||!Array.isArray(m.list)){m={d,list:misPick(),done:[]};if(!m.list.length)return null;store.set('devoirs.mission',m)}
+ if(!m||m.d!==d||!Array.isArray(m.list)){m={d,list:misPick(),done:[],v:2};if(!m.list.length)return null;store.set('devoirs.mission',m)}
  if(!Array.isArray(m.done))m.done=[];
+ /* JEU-178 (31/12, campagne de test du CP): the three challenges split over two devices (two on one, the last on the other,
+    each offline) were all done once synced (MM_MERGE), but the stamp only comes on the device that ticks the last one, and
+    neither did. A mission of this version (v:2) says it gave its stamp (st); done but not stamped = the stamp is given
+    here, once. Both devices that each finished all three = st on both, and missionstk only grows: still one stamp.
+    A mission of an older version (no v) is left alone: its stamp may have been given without st. */
+ if(m.v===2&&!m.st&&m.list.length&&m.done.length>=m.list.length)misStamp(m);
  // CON-157: a challenge drawn before Orthographe was behind its padlock: another subject takes its place
  const k=m.list.findIndex((x,i)=>subjectLocked(x.c)&&!m.done.includes(i));if(k>=0){const y=misCands().find(x=>!m.list.some(z=>z.c===x.c));if(y)m.list[k]=y;else if(m.list.length>1&&!m.done.length)m.list.splice(k,1);store.set('devoirs.mission',m)}
  return m}
+// the stamp of a mission whose challenges are all done: counted at once, shown on the end screen or the home page
+function misStamp(m){const n=misCount();m.st=1;store.set('devoirs.mission',m);store.set('devoirs.missionstk',n+1);store.set('devoirs.missionshow',n);if(petFeteDue(n+1))petFeteGive()}
 // the badge on a subject's tile on the home page
 function missionBadge(c){const m=missionToday();if(!m)return '';const i=m.list.findIndex(x=>x.c===c);if(i<0)return '';
  const x=m.list[i],ok=m.done.includes(i),fl=x.l&&LANGS[x.l]?' '+LANGS[x.l].flag:'';
@@ -10241,8 +10249,7 @@ function missionBadge(c){const m=missionToday();if(!m)return '';const i=m.list.f
 function missionMark(a,lang){const m=missionToday();if(!m)return;const i=m.list.findIndex((x,k)=>x.c===a&&(!x.l||x.l===lang)&&!m.done.includes(k));if(i<0)return;
  m.done.push(i);const all=m.done.length>=m.list.length;track('defi_fini',{c:a,l:lang,n:m.done.length});
  // the reward is saved at once; she stamps from the end screen (« Mon tampon ! »), or on the home page
- if(all){const n=misCount();store.set('devoirs.missionstk',n+1);store.set('devoirs.missionshow',n);if(petFeteDue(n+1))petFeteGive()}
- store.set('devoirs.mission',m);
+ if(all)misStamp(m);else store.set('devoirs.mission',m);
  window._misMsg={t:Date.now(),i}} // read by misEnd (46-mes-defis.js), on the end screen
 // JEU-68 (Glums 23/12, « si une matière a un défi du jour je veux voir un bouton Défi du jour entre exercice et test »):
 // the subject's challenge of the day, the first one not done yet (Orthographe: one per language), or null

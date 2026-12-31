@@ -182,6 +182,26 @@ async function back(d, old, keep) { // app closed: the storage goes back, except
   expect(list.length > 1, 'Défis : une seule matière, le contrôle ne prouve rien'); await A.ctx.close(); await B.ctx.close();
 }
 
+{
+  // JEU-178 (31/12): the challenges of the day split over two offline devices (all but the last on A, the last on B):
+  // once synced, all are done and ONE stamp is given; all done on both devices = still one stamp
+  for (const [what, onA] of [['partagés', m => m.list.slice(0, -1)], ['faits sur les deux', m => m.list]]) {
+    repo = { file: S({ data: { ...start, 'devoirs.missionstk': '3' }, t: {} }), sha: 's0', n: 0 };
+    const A = await device('A'), B = await device('B'); await open(A); await A.page.evaluate(() => { store.set('devoirs.mission', null); missionToday(); }); await sync(A);
+    await open(B); await sync(B); const L = (await get(B, 'devoirs.mission')).list.length;
+    A.off(true); B.off(true);
+    await A.page.evaluate(n => { const m = missionToday(); m.list.slice(0, n).forEach(x => missionMark(x.c, x.l)); store.set('devoirs.missionshow', -1); }, onA({ list: Array(L).fill(0) }).length);
+    await B.page.evaluate(all => { const m = missionToday(); (all ? m.list : m.list.slice(-1)).forEach(x => missionMark(x.c, x.l)); store.set('devoirs.missionshow', -1); }, what !== 'partagés');
+    A.off(false); B.off(false); await sync(A); await sync(B); await sync(A);
+    for (const d of [A, B]) { await d.page.evaluate(() => missionToday()); await sync(d); }
+    await sync(A); await sync(B);
+    expect(L > 1, `Tampon sur deux appareils (${what}) : un seul défi, le contrôle ne prouve rien`);
+    expect(inRepo('devoirs.missionstk') === 4, `Tampon sur deux appareils (${what}) : ${inRepo('devoirs.missionstk')} tampons dans le dépôt au lieu de 4`);
+    for (const d of [A, B]) expect(await num(d, 'devoirs.missionstk') === 4, `Tampon sur deux appareils (${what}) : ${d.name} a ${await num(d, 'devoirs.missionstk')} tampons au lieu de 4`);
+    await A.ctx.close(); await B.ctx.close();
+  }
+}
+
 await browser.close(); srv.close();
 if (bad.length) { console.error('check-coupure :\n- ' + [...new Set(bad)].join('\n- ')); process.exit(1); }
 console.log('check-coupure : une victoire coupée avant son cadeau, rouverte hors ligne puis synchronisée sur deux appareils : rien de perdu, cadeau ouvert une fois. Stockage revenu en arrière et défis sur deux appareils : rien de perdu, un seul tampon.');
