@@ -6635,7 +6635,7 @@ function etatOf(s){const L=s.last||'',r=rate(L),days=(s.hist||[]).filter(x=>x.t>
  if(L.length>=4&&r<.7)return['work',tt('À retravailler ensemble')];
  if(L.length>=RATE_MIN&&r>=.8&&days>=2)return['ready',tt('Prêt pour la suite')];
  return s.ok>0||s.h?['once',tt('Réussi une fois')]:['work',tt('À retravailler ensemble')]}
-const LECT_MODES=[['ec',()=>tt('Comprendre une histoire écoutée'),'🎧'],['lu',()=>tt('Comprendre un texte lu seul'),'📖']];
+const LECT_MODES=[['mo',()=>tt('Lire des mots'),'🔤',['mot-image','image-mot','flash']],['ph',()=>tt('Lire des phrases'),'🧩',['phrase-image','ordre']],['ec',()=>tt('Comprendre une histoire écoutée'),'🎧',['ecoute']],['lu',()=>tt('Comprendre un texte lu seul'),'📖',['texte']]];
 function lectStats(lang,m){const out={t:0,ok:0,h:0,last:'',hist:[]};
  store.get(SLOG,[]).filter(x=>x.a==='lecture'&&(x.lang||'fr-FR')===lang&&x.k&&x.k[m]).forEach(x=>{const [n,ok,h]=x.k[m];out.t+=n;out.ok+=ok;out.h+=h||0;
   out.last=(out.last+'1'.repeat(ok)+'0'.repeat(Math.max(0,n-ok))).slice(-30);let e=out.hist.find(y=>y.id===x.d);if(!e){e={id:x.d,t:0,ok:0};out.hist.push(e)}e.t+=n;e.ok+=ok});
@@ -6694,7 +6694,7 @@ function espaceScreen(tab){header(tt('Espace parents'),'#');const T={'':[tt('Sem
 function skills(c,l){const L=started(c,l)?level(c,l||undefined):-1,top=classSize(c,l)-1,met=ls=>{const a=[...new Set(ls)].filter(i=>i<=top);return[a.filter(i=>i<=L).length,a.filter(i=>i<L).length,a.length]};
  if(c==='maths')return MCOMP.map(k=>{const ty=k.types.filter(t=>exList().some(e=>e.type===t)&&firstLevel(t)<=top),n=ty.map(t=>met(MSTEPS[t].map(x=>x[0])));return[k.t,mergeStats(ty.map(mKey)),k.ic,...[0,1,2].map(i=>n.reduce((a,x)=>a+x[i],0))]}).filter(r=>r[5]);
  if(c==='geo')return[...new Set(geoAll().map(x=>x.kind))].filter(k=>!isBonusKind(k)).map(k=>[GKIND[k][0],statOf(gKey(k)),GKIND[k][1],...met(kindLevels(k))]).filter(r=>r[5]);
- if(c==='lecture')return LECT_MODES.map(([m,t,ic])=>[t(),lectStats(l||'fr-FR',m),ic,0,0,0]); // PAR-55: no level per skill in Lecture
+ if(c==='lecture')return LECT_MODES.filter(m=>!window.LECT||m[3].some(id=>LECT.has(l||'fr-FR',id))).map(([m,t,ic])=>[t(),lectStats(l||'fr-FR',m),ic,0,0,0]); // PAR-55: no level per skill in Lecture
  return sThemes(c,l||undefined).map(t=>t.num?[t.title,statOf(nKey(l)),'💯',...met([...Array(top+1).keys()])]:[t.title,statOf(sKey(t.id,c)),t.icon,...met(sLevels(t.id,c))]).filter(r=>r[5])}
 const ETATS={new:['',tt('À découvrir')],ex:['💡',tt('Avec aide')],work:['🔁',tt('À revoir')],once:['✏️',tt('En cours')],ready:['✅',tt('Acquis')]};
 const etatHTML=(k,w)=>`<span class="etat e-${k}" title="${w}">${ETATS[k][0]?`<span class="ic">${ETATS[k][0]}</span>`:''}${ETATS[k][1]}</span>`;
