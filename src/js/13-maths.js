@@ -309,6 +309,10 @@ function lenCP(lo){if(Math.random()<.6){const n=rnd(2,12),c=pick(LCOL());
   why:long?tt("Les traits partent tous du même endroit : le plus long est celui qui va le plus loin, {c}.",{c:C[best][1]}):tt("Les traits partent tous du même endroit : le plus court est celui qui s'arrête le plus tôt, {c}.",{c:C[best][1]})}}
 // a balance: the heavier side goes down
 const WEIGHTS=()=>[['🪶',tt('la plume'),1],['🎈',tt('le ballon'),2],['🍓',tt('la fraise'),3],['🍎',tt('la pomme'),5],['📕',tt('le livre'),7],['🪨',tt('le caillou'),8],['🍉',tt('la pastèque'),10],['🎃',tt('la citrouille'),11]];
+// a thermometer whose red liquid stops at v, one small line every step (also drawn by Science: pic « th:v:step:top »)
+function thermoSVG(v,step,top){const Y=x=>230-x*200/top;
+const ticks=Array.from({length:top/step+1},(_,j)=>{const x=j*step,y=Y(x),big=x%(step===5?10:step===2?10:5)===0;return `<line x1="${big?118:124}" y1="${y}" x2="136" y2="${y}"/>`+(big?`<text x="112" y="${y+5}" text-anchor="end">${x}</text>`:'')}).join('');
+ return `<svg class="shape grad" viewBox="0 0 220 270" role="img" aria-label="${tt('un thermomètre')}"><rect x="138" y="20" width="22" height="214" rx="11" fill="#fff" stroke="currentColor" stroke-width="3"/><circle cx="149" cy="244" r="18" fill="#EF4444" stroke="currentColor" stroke-width="3"/><rect x="143" y="${Y(v)}" width="12" height="${236-Y(v)}" fill="#EF4444"/><g stroke="currentColor" stroke-width="2">${ticks}</g><text x="178" y="40" class="u">°C</text></svg>`}
 function balanceSVG(l,r,tilt){const a=tilt*14,rad=a*Math.PI/180,dx=80*Math.cos(rad),dy=80*Math.sin(rad),L=[150-dx,60-dy],R=[150+dx,60+dy];
  const O='stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"',C='#A78BFA',D='#7349F5',HI=(d,w=3)=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round"/>`;
  const pan=([x,y],e)=>{const p=`M${x-34} ${y+40} H${x+34} Q${x+26} ${y+58} ${x} ${y+58} Q${x-26} ${y+58} ${x-34} ${y+40}Z`;
@@ -400,10 +404,9 @@ Object.assign(GEN,{
    why:tt('« {w} » s’écrit {n}.',{w:W(n),n})}}
   const txt=tt('Comment s’écrit {n} en lettres ?',{n});
   return{html:pbq(txt),say:txt,choices:shuffle([n,...three]).map(W),a:W(n),k:'n'+n,l:tt('Les nombres en lettres'),calc:['',W(n),''],why:tt('{n} s’écrit « {w} ».',{n,w:W(n)})}},
- graduations:(m=1)=>{if(m<2||Math.random()<.5){const step=pick(m<2?[1,2,5]:[2,5]),top=step===1?20:step===2?30:50,v=step*rnd(1,top/step-1),H=200,Y=v0=>230-v0*H/top;
+ graduations:(m=1)=>{if(m<2||Math.random()<.5){const step=pick(m<2?[1,2,5]:[2,5]),top=step===1?20:step===2?30:50,v=step*rnd(1,top/step-1);
    const txt=tt('Quelle température montre le thermomètre ?');
-   const ticks=Array.from({length:top/step+1},(_,j)=>{const x=j*step,y=Y(x),big=x%(step===5?10:step===2?10:5)===0;return `<line x1="${big?118:124}" y1="${y}" x2="136" y2="${y}"/>`+(big?`<text x="112" y="${y+5}" text-anchor="end">${x}</text>`:'')}).join('');
-   return{html:pbq(txt)+`<svg class="shape grad" viewBox="0 0 220 270" role="img" aria-label="${tt('un thermomètre')}"><rect x="138" y="20" width="22" height="214" rx="11" fill="#fff" stroke="currentColor" stroke-width="3"/><circle cx="149" cy="244" r="18" fill="#EF4444" stroke="currentColor" stroke-width="3"/><rect x="143" y="${Y(v)}" width="12" height="${236-Y(v)}" fill="#EF4444"/><g stroke="currentColor" stroke-width="2">${ticks}</g><text x="178" y="40" class="u">°C</text></svg>`,
+   return{html:pbq(txt)+thermoSVG(v,step,top),
     say:txt,a:v,k:'t'+step+'-'+v,l:tt('Lire une graduation'),calc:['',v,' °C'],why:tt('Chaque petit trait vaut {s}. Le liquide rouge s’arrête à {v} : il fait {v} degrés.',{s:step,v})}}
   const step=pick([50,100]),v=step*rnd(1,1000/step-1),H=200,Y=v0=>230-v0*H/1000,txt=tt('Combien de millilitres d’eau y a-t-il dans le verre doseur ?');
   const ticks=Array.from({length:1000/step+1},(_,j)=>{const x=j*step,y=Y(x),big=x%100===0;return `<line x1="56" y1="${y}" x2="${big?76:68}" y2="${y}"/>`+(big&&x%200===0?`<text x="80" y="${y+5}">${x}</text>`:'')}).join('');
