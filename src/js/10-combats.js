@@ -31,15 +31,25 @@ function softPick(qs,s){const rk=g=>g[0].type==='lect'&&battle?heardFirst(g[0].i
  for(const g of gs)for(const q of g)if(out.length<s&&!out.includes(q))out.push(q);return out}
 function battleFit(n){if(battle&&battle.soft){const h=Math.max(1,Math.min(battle.hits,SOFT_HITS,n));battle.hits=h;battle.max=battle.hp=h*battle.dmg;hpPaint();return}
  if(!battle||n>=TEST_N)return;const h=Math.max(1,Math.min(battle.hits,Math.ceil(n*battle.hits/TEST_N)));battle.hits=h;battle.max=battle.hp=h*battle.dmg;hpPaint()}
-// JEU-81 (from the ChatGPT test): a CP child cannot read « 25 / 25 » life points; the monster's life is a row of boxes,
-// one per right answer still needed, lit one by one. The same row before (Test page), during, on resume and after a loss.
-function hpBoxes(hits,done){if(!(hits>0&&hits<=30))return '';done=Math.max(0,Math.min(hits,done|0));
- return `<span class="hpbx" role="img" aria-label="${esc(tt('{d} bonnes réponses sur {h}',{d:done,h:hits}))}">${Array.from({length:hits},(_,k)=>`<i${k<done?' class="on"':''}></i>`).join('')}</span>`}
+// JEU-81 (from the ChatGPT test): a CP child cannot read « 25 / 25 » life points; the monster's life is a row of pictures,
+// one per right answer still needed. The same row before (Test page), during, on resume and after a loss.
+// JEU-189 (Glums 31/12, « A. Des cœurs »): the boxes started empty and filled up, as if the monster had no life left; now
+// they are hearts, all full at the start (class on), and each right answer makes one fall (hit: the last one lost falls),
+// from the right; the last one beats. A gap in the middle of more than 6 makes them easier to count.
+const HEART='M12 21C5.5 16 2 12.6 2 8.4 2 5.2 4.4 3 7.2 3c2 0 3.8 1.1 4.8 2.9C13 4.1 14.8 3 16.8 3 19.6 3 22 5.2 22 8.4c0 4.2-3.5 7.6-10 12.6z';
+const heartSVG=on=>on?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART}" fill="#E5484D"/><path d="M12 21C18.5 16 22 12.6 22 8.4c0-1.9-.8-3.5-2.1-4.4.6 5.5-3.4 10.6-11.3 14.2z" fill="#B92F3C"/><path d="${HEART}" fill="none" stroke="#2B1E3F" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="7" cy="7.6" rx="2.1" ry="1.5" transform="rotate(-35 7 7.6)" fill="#fff"/></svg>`
+ :`<svg viewBox="0 0 24 24" aria-hidden="true"><path class="hpno" d="${HEART}"/></svg>`;
+function hpBoxes(hits,done,hit){if(!(hits>0&&hits<=30))return '';done=Math.max(0,Math.min(hits,done|0));const left=hits-done,mid=hits>6?Math.ceil(hits/2)-1:-1;
+ return `<span class="hpbx${left===1?' last':''}" role="img" aria-label="${esc(tt('{d} bonnes réponses sur {h}',{d:done,h:hits}))}">${Array.from({length:hits},(_,k)=>`<i class="${k<left?'on':''}${k===mid?' mid':''}">${heartSVG(k<left)}${hit&&k===left?`<em>${heartSVG(1)}</em>`:''}</i>`).join('')}</span>`}
+// near the end the monster sweats: 3 hearts left out of 12, 2 out of the 5 of the first fights. Drawn inside its own picture, so
+// the drop follows the size of a small monster. Not the grand boss, which has its own scene, nor Pépin, already drawn with one.
+function hpSweat(){const m=$('mon'),g=m&&m.querySelector('svg.mon');if(!g||!battle||battle.trial||battle.tuto||m.classList.contains('boss')||battle.hits-hpDone(battle)>Math.ceil(battle.hits/4)||g.querySelector('.sweat'))return;
+ g.insertAdjacentHTML('beforeend','<g transform="translate(130 0) rotate(14) scale(1.2)"><g class="sweat"><path d="M12 2.5c4 5.6 6.5 9 6.5 12.3a6.5 6.5 0 0 1-13 0C5.5 11.5 8 8.1 12 2.5z" fill="#7CCBFA" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M14.5 6.2c2.5 3.7 4 6.2 4 8.6a6.5 6.5 0 0 1-9.8 5.6c5-.8 7.6-5 5.8-14.2z" fill="#3FA0E8"/><path d="M12 2.5c4 5.6 6.5 9 6.5 12.3a6.5 6.5 0 0 1-13 0C5.5 11.5 8 8.1 12 2.5z" fill="none" stroke="#2B1E3F" stroke-width="2.2" stroke-linejoin="round"/><path d="M8.6 14.3c.1 1.5.8 2.5 1.9 3.1" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none"/></g></g>')}
 // JEU-112: a saved run has no dmg, only its life and its number of boxes; without the second rule a resumed fight said 0
 const hpDone=b=>!b?0:b.dmg?Math.round((b.max-b.hp)/b.dmg):b.max>0?Math.round((b.hits||0)*(b.max-b.hp)/b.max):0;
-function hpPaint(){const t=$('hptxt');if(t&&battle)t.innerHTML=hpBoxes(battle.hits,hpDone(battle));bossFeel()}
+function hpPaint(hit){const t=$('hptxt');if(t&&battle)t.innerHTML=hpBoxes(battle.hits,hpDone(battle),hit);hpSweat();bossFeel()}
 let battle=null;
-/* JEU-154 (Glums 26/12): the grand boss of the class reacts. Half of its boxes lit, its crown flies off for good; two boxes
+/* JEU-154 (Glums 26/12): the grand boss of the class reacts. Half of its hearts gone, its crown flies off for good; two hearts
    from the end, it sways and sees stars. A fight resumed finds it as it was left, without playing the scene again. */
 const BOSS_END=2;
 function bossFeel(){const m=$('mon');if(!m||!battle||!m.classList.contains('boss'))return;const n=hpDone(battle),live=m.classList.contains('hit');
@@ -176,7 +186,7 @@ function battleHit(){if(battle&&battle.trial)battle.trial.log.push(1);if(!battle
 // (scene: an effect with its own scene, JEU-150: the monster already reacts in it, so it only falls once it has finished)
 function hitShow(m,scene){if(!battle||$('mon')!==m)return;m.classList.remove('hit','dodge','idle');m.classList.toggle('scene',!!scene);void m.offsetWidth;m.classList.add('hit');
  const pop=document.createElement('span');pop.className='pop';pop.textContent='+1';(m.closest('.foe')||m).appendChild(pop);setTimeout(()=>pop.remove(),900);
- $('hpbar').style.width=(100*battle.hp/battle.max)+'%';hpPaint();
+ $('hpbar').style.width=(100*battle.hp/battle.max)+'%';hpPaint(1);
  if(battle.hp<=0){battle.dead=true;setTimeout(()=>{if($('mon')){$('mon').classList.add('ko')}},scene?Math.max(350,FX2.reste(scene)-180):350)}}
 // how much longer to wait after a right answer in a fight, so her effect (which starts after the bip) is seen to the end
 // base: what the screen waits anyway. A scene (JEU-150) lasts longer or shorter from one effect to the next: the next question

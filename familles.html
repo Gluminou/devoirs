@@ -1599,9 +1599,23 @@ html.cataon{overflow:hidden} /* a mini-game over the whole screen */
  .reveal .prize.minip .minipic{font-size:min(26vh,96px)}.reveal .prize.minip .minipic .mart{width:min(26vh,100px);height:min(26vh,100px)}
  .reveal.k-mission .stage.mstage{width:min(92vw,110vh)}.reveal.k-mission .rtext{min-height:3em}}
 .hp:has(.hpbx){background:none;height:auto;overflow:visible;margin-left:auto;margin-right:auto}.hp:has(.hpbx)>i{display:none}
-.hp .hpbx{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;line-height:0}
-.hp .hpbx i,.hpbx i{position:static;inset:auto;flex:none;width:clamp(14px,3.2vw,20px);aspect-ratio:1;border-radius:5px;border:2px solid #2A2340;background:#fff;transition:background .3s,transform .3s}
-.hp .hpbx i.on,.hpbx i.on{background:#F5C542;transform:scale(1.12);box-shadow:0 0 8px rgba(245,197,66,.9)}
+:root{--hz:21px}
+.hp:has(.hpbx){width:auto;max-width:100%}.atop .hp:has(.hpbx),.end.lose .lohp .hp:has(.hpbx){width:auto;height:auto}
+.hp .hpbx{display:flex;justify-content:center;gap:1px;line-height:0}
+.hp .hpbx i,.hpbx i{all:unset;position:relative;display:block;flex:0 1 auto;width:var(--hz);min-width:0;aspect-ratio:1} /* a width, not a flex-basis: Safari gives a row of bases no width at all */
+.hpbx i.mid{margin-right:7px}.hpbx svg{display:block;width:100%;height:100%;overflow:visible}
+.hpbx i:not(.on)>svg{transform:scale(.84)}.hpno{fill:color-mix(in srgb,var(--ink) 9%,transparent);stroke:color-mix(in srgb,var(--ink) 34%,transparent);stroke-width:1.8;stroke-linejoin:round}
+.hpbx em{position:absolute;inset:0;animation:hp-fall 1s cubic-bezier(.3,.7,.4,1) both}
+@keyframes hp-fall{0%{transform:none;opacity:1}25%{transform:scale(1.7) rotate(-8deg);opacity:1}100%{transform:translateY(130%) scale(.5) rotate(40deg);opacity:0}}
+.hpbx.last i.on svg{animation:hp-beat .8s ease-in-out infinite;transform-origin:50% 60%}@keyframes hp-beat{0%,100%{transform:scale(1)}40%{transform:scale(1.32)}}
+.arena .atop{position:relative;z-index:2}
+.monster .sweat{animation:mo-sweat 1.4s ease-in-out infinite}@keyframes mo-sweat{50%{transform:translateY(5px)}}
+@media (max-width:699px){.arena:not(.bossar) .atop{height:43.5px;gap:1px;margin:-3px 0 3px}.arena:not(.bossar) .atop .fname{line-height:22px}}
+@media (min-width:700px){:root{--hz:29px}.hpbx i.mid{margin-right:12px}
+ .arena:not(.bossar) .atop{flex-direction:row;justify-content:center;gap:18px;height:50px}.arena:not(.bossar) .atop .hp{margin:0}.arena:not(.bossar) .atop .fname{font-size:20px;white-space:nowrap}.arena:not(.bossar) .atop .fname.long{font-size:17px}}
+.end.lose .lohp{--hz:22px}
+.bossar{--hz:20px}.bossar .hpbx{flex-wrap:wrap;width:calc(6*var(--hz) + 5px)}.bossar .hpbx i{flex:none;width:var(--hz)}.bossar .hpbx i.mid{margin-right:0}@media (min-width:700px){.bossar{--hz:26px}}
+@media (prefers-reduced-motion:reduce){.hpbx svg,.monster .sweat{animation:none!important}.hpbx em{display:none}}
 .introhp{margin:2px auto 8px}
 .nextgift{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 8px;font-weight:800;color:var(--gift)}
 .nextgift img,.nextgift .ico{width:30px;height:30px}
@@ -1888,7 +1902,10 @@ body.vicpage header,body.vicpage #backfloat{display:none}
  body.battle .arena:not(.tutoarena) .atop{position:absolute;inset:0;padding:0;justify-content:center;gap:8px;pointer-events:none}
   html.bfloat body.battle .arena:not(.tutoarena) .atop{padding-left:0}
  body.battle .arena:not(.tutoarena) .atop .fname{max-width:270px;text-align:center}
- body.battle .arena:not(.tutoarena) .atop .hp{width:216px;height:auto}
+ body.battle .arena:not(.tutoarena) .atop{flex-direction:column;height:auto}
+ body.battle .arena:not(.tutoarena):not(.bossar) .atop .fname{font-size:17px;white-space:normal}
+ body.battle .arena:not(.tutoarena) .atop .hp{width:auto;height:auto}
+ body.battle .arena:not(.tutoarena):not(.bossar) .hpbx{flex-wrap:wrap;width:calc(6*var(--hz) + 15px);gap:3px}body.battle .arena:not(.tutoarena):not(.bossar) .hpbx i{flex:none;width:var(--hz)}body.battle .arena:not(.tutoarena) .hpbx i.mid{margin-right:0}
  body.battle:not(:has(.tutoarena)) .top{position:absolute;left:max(24px,env(safe-area-inset-left,0px));right:max(24px,env(safe-area-inset-right,0px));z-index:30;pointer-events:none;margin-top:4px}
  body.battle:not(:has(.tutoarena)) .top>*{pointer-events:auto}
  body.battle:not(:has(.tutoarena)) .top h1{visibility:hidden}
@@ -2072,7 +2089,7 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
 .bossar .atop .hp{width:auto;height:auto}
 .bossar .atop{height:calc(29.5px + clamp(14px,3.2vw,20px))}.bossar .atop .fname{white-space:nowrap}.bossar .atop>*{flex:none;position:relative;z-index:1} /* the height it has against any monster: a second row of boxes goes over the scene */
 @media (max-width:600px) and (max-height:760px){body.battle .arena.bossar .atop{margin-left:52px;max-width:50%}body.battle .arena.bossar .atop .fname{font-size:13px}body.battle .bossar{--bs:1.18}}
-@media (orientation:landscape) and (min-width:900px) and (max-height:900px){body.battle .arena.bossar:not(.tutoarena) .atop{width:auto;height:auto;max-width:none;align-items:center;padding-right:60px}body.battle .arena.bossar:not(.tutoarena) .atop .hp{width:226px;justify-content:center}body.battle .arena.bossar:not(.tutoarena) .afield{width:min(660px,100%)}.bossar{--bs:1}}
+@media (orientation:landscape) and (min-width:900px) and (max-height:900px){body.battle .arena.bossar:not(.tutoarena) .atop{width:auto;height:auto;max-width:none;align-items:center;padding-right:60px}body.battle .arena.bossar:not(.tutoarena) .afield{width:min(660px,100%)}.bossar{--bs:1}}
 .bossar .afield{justify-content:space-between;padding-inline:clamp(4px,6vw,60px)}
 .bcrown{transform-box:fill-box;transform-origin:50% 90%}
 .monster.bare .bcrown{visibility:hidden}
@@ -2125,7 +2142,9 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
 .q,body.battle .pb,.intro .heard{text-wrap:balance}
 .fxpage>.fxlist{margin-top:14px}
 @media (max-width:400px){.item.ex .tx small{white-space:normal;text-wrap:balance}.ept button{white-space:nowrap}}
-@media (max-width:600px) and (max-height:760px){body.battle .arena:not(.bossar) .atop .fname{font-size:15px;line-height:25.5px;max-width:calc(100% - 100px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.battle .arena:not(.bossar) .atop .fname.long{font-size:13px}}
+@media (max-width:600px) and (max-height:760px){body.battle .arena:not(.bossar) .atop .fname{font-size:15px;line-height:25.5px;max-width:calc(100% - 100px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.battle .arena:not(.bossar) .atop .fname.long{font-size:13px}
+ body.battle .arena:not(.bossar):not(.tutoarena) .atop .hp{align-self:flex-end;margin:0;max-width:calc(100% - 50px)}
+ body.battle:not(:has(.tutoarena)) #chrono.inl{align-self:flex-start;min-height:0;padding:1px 8px 1px 5px;font-size:12px;line-height:20px}body.battle:not(:has(.tutoarena)) #chrono.inl .ico{width:18px;height:18px}}
 @media (max-width:600px) and (max-height:760px){
  body.battle .choices:not(.pics) button{min-height:50px;padding-block:3px;font-size:21px;line-height:1.15}
  body.battle .choices.pics button{min-height:64px;padding-block:3px}
@@ -4773,10 +4792,15 @@ function softPick(qs,s){const rk=g=>g[0].type==='lect'&&battle?heardFirst(g[0].i
  for(const g of gs)for(const q of g)if(out.length<s&&!out.includes(q))out.push(q);return out}
 function battleFit(n){if(battle&&battle.soft){const h=Math.max(1,Math.min(battle.hits,SOFT_HITS,n));battle.hits=h;battle.max=battle.hp=h*battle.dmg;hpPaint();return}
  if(!battle||n>=TEST_N)return;const h=Math.max(1,Math.min(battle.hits,Math.ceil(n*battle.hits/TEST_N)));battle.hits=h;battle.max=battle.hp=h*battle.dmg;hpPaint()}
-function hpBoxes(hits,done){if(!(hits>0&&hits<=30))return '';done=Math.max(0,Math.min(hits,done|0));
- return `<span class="hpbx" role="img" aria-label="${esc(tt('{d} bonnes réponses sur {h}',{d:done,h:hits}))}">${Array.from({length:hits},(_,k)=>`<i${k<done?' class="on"':''}></i>`).join('')}</span>`}
+const HEART='M12 21C5.5 16 2 12.6 2 8.4 2 5.2 4.4 3 7.2 3c2 0 3.8 1.1 4.8 2.9C13 4.1 14.8 3 16.8 3 19.6 3 22 5.2 22 8.4c0 4.2-3.5 7.6-10 12.6z';
+const heartSVG=on=>on?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART}" fill="#E5484D"/><path d="M12 21C18.5 16 22 12.6 22 8.4c0-1.9-.8-3.5-2.1-4.4.6 5.5-3.4 10.6-11.3 14.2z" fill="#B92F3C"/><path d="${HEART}" fill="none" stroke="#2B1E3F" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="7" cy="7.6" rx="2.1" ry="1.5" transform="rotate(-35 7 7.6)" fill="#fff"/></svg>`
+ :`<svg viewBox="0 0 24 24" aria-hidden="true"><path class="hpno" d="${HEART}"/></svg>`;
+function hpBoxes(hits,done,hit){if(!(hits>0&&hits<=30))return '';done=Math.max(0,Math.min(hits,done|0));const left=hits-done,mid=hits>6?Math.ceil(hits/2)-1:-1;
+ return `<span class="hpbx${left===1?' last':''}" role="img" aria-label="${esc(tt('{d} bonnes réponses sur {h}',{d:done,h:hits}))}">${Array.from({length:hits},(_,k)=>`<i class="${k<left?'on':''}${k===mid?' mid':''}">${heartSVG(k<left)}${hit&&k===left?`<em>${heartSVG(1)}</em>`:''}</i>`).join('')}</span>`}
+function hpSweat(){const m=$('mon'),g=m&&m.querySelector('svg.mon');if(!g||!battle||battle.trial||battle.tuto||m.classList.contains('boss')||battle.hits-hpDone(battle)>Math.ceil(battle.hits/4)||g.querySelector('.sweat'))return;
+ g.insertAdjacentHTML('beforeend','<g transform="translate(130 0) rotate(14) scale(1.2)"><g class="sweat"><path d="M12 2.5c4 5.6 6.5 9 6.5 12.3a6.5 6.5 0 0 1-13 0C5.5 11.5 8 8.1 12 2.5z" fill="#7CCBFA" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M14.5 6.2c2.5 3.7 4 6.2 4 8.6a6.5 6.5 0 0 1-9.8 5.6c5-.8 7.6-5 5.8-14.2z" fill="#3FA0E8"/><path d="M12 2.5c4 5.6 6.5 9 6.5 12.3a6.5 6.5 0 0 1-13 0C5.5 11.5 8 8.1 12 2.5z" fill="none" stroke="#2B1E3F" stroke-width="2.2" stroke-linejoin="round"/><path d="M8.6 14.3c.1 1.5.8 2.5 1.9 3.1" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none"/></g></g>')}
 const hpDone=b=>!b?0:b.dmg?Math.round((b.max-b.hp)/b.dmg):b.max>0?Math.round((b.hits||0)*(b.max-b.hp)/b.max):0;
-function hpPaint(){const t=$('hptxt');if(t&&battle)t.innerHTML=hpBoxes(battle.hits,hpDone(battle));bossFeel()}
+function hpPaint(hit){const t=$('hptxt');if(t&&battle)t.innerHTML=hpBoxes(battle.hits,hpDone(battle),hit);hpSweat();bossFeel()}
 let battle=null;
 const BOSS_END=2;
 function bossFeel(){const m=$('mon');if(!m||!battle||!m.classList.contains('boss'))return;const n=hpDone(battle),live=m.classList.contains('hit');
@@ -4869,7 +4893,7 @@ function battleHit(){if(battle&&battle.trial)battle.trial.log.push(1);if(!battle
  setTimeout(()=>sfx('hit'),360);setTimeout(()=>hitShow(m),380)}
 function hitShow(m,scene){if(!battle||$('mon')!==m)return;m.classList.remove('hit','dodge','idle');m.classList.toggle('scene',!!scene);void m.offsetWidth;m.classList.add('hit');
  const pop=document.createElement('span');pop.className='pop';pop.textContent='+1';(m.closest('.foe')||m).appendChild(pop);setTimeout(()=>pop.remove(),900);
- $('hpbar').style.width=(100*battle.hp/battle.max)+'%';hpPaint();
+ $('hpbar').style.width=(100*battle.hp/battle.max)+'%';hpPaint(1);
  if(battle.hp<=0){battle.dead=true;setTimeout(()=>{if($('mon')){$('mon').classList.add('ko')}},scene?Math.max(350,FX2.reste(scene)-180):350)}}
 function hitWait(base){const f=battle&&fxCur();if(!f)return 0;const m=FX_AFTER_BIP+150+(base?0:1300);if(!FX2.has(f)||matchMedia('(prefers-reduced-motion: reduce)').matches)return m;
  const last=battle.hp<=0,r=FX2.reste(f);return Math.max(m,FX_AFTER_BIP+FX2.coup(f,last)+(last?Math.max(350,r-180)+650:Math.min(r,620)+50)-(base||0))}
