@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.176.0",
+    "date": "2026-12-31",
+    "notes": [
+      "Avant le lot 4 de l'essai du CP : défis du jour à jour le matin et gardés quand la date recule, cases plus larges et bulle plus basse sur téléphone, « Lis un petit texte » tient dans une petite fenêtre, pastille du temps alignée, copies de sauvegarde abîmées refusées, plumes des chapeaux"
+    ]
+  },
+  {
     "version": "4.175.0",
     "date": "2026-12-31",
     "notes": [

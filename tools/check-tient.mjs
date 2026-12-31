@@ -6,6 +6,7 @@
 import { chromium } from 'playwright';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
 
 const root = resolve(new URL('..', import.meta.url).pathname), S = JSON.stringify, bad = [];
 const EX = [['count20', 'count', 'Compter les objets', 50], ['longueur', 'longueur', 'Les longueurs', 1], ['reperage', 'reperage', 'Se repérer', 1], ['donnees', 'donnees', 'Lire un tableau', 1],
@@ -33,6 +34,23 @@ for (const [W, H] of [[1024, 640], [360, 740], [390, 844]]) {
   }, EX);
   bad.push(...[...new Set(r)].map(x => `${W}×${H} : ${x}`)); await p.close();
 }
+// « Lis un petit texte » avec les vrais textes (absents sur GitHub : partie sautée), dans une petite fenêtre d'ordinateur,
+// au dernier niveau, où les textes sont les plus longs : les quatre réponses restent à l'écran (ART-44, suite)
+const vrai = resolve(root, '../devoirs-data/content.json');
+let textes = 0;
+if (existsSync(vrai)) {
+  const C = readFileSync(vrai, 'utf8'), p = await b.newPage({ viewport: { width: 1024, height: 640 }, reducedMotion: 'reduce' });
+  p.on('pageerror', e => bad.push(`1024×640 : erreur JavaScript ${e.message}`));
+  await p.addInitScript(s => { for (const k in s) localStorage.setItem(k, s[k]); }, { 'devoirs-content': C, 'devoirs.reset': S(JSON.parse(C).reset), 'devoirs.name': '"Léa"', 'devoirs.grade': '"CP"', 'devoirs.lect.fr-FR.texte': '40', 'devoirs.ftue': S({ done: '2026-12-20', was: 'profil existant' }) });
+  await p.goto(pathToFileURL(resolve(root, 'index.html')).href); await p.waitForTimeout(800);
+  const r = await p.evaluate(async () => { const wait = ms => new Promise(f => setTimeout(f, ms)), out = [];
+    document.querySelectorAll('.as-lock,#ftue,#reveal').forEach(x => x.remove()); document.documentElement.classList.remove('as-locked'); window.pendingReveals = () => {};
+    for (let k = 0; k < 8; k++) { location.hash = '#x'; await wait(30); location.hash = '#lecture/exercice/fr|texte'; await wait(800); document.querySelectorAll('#ftip,.gtip').forEach(x => x.remove()); scrollTo(0, 0); await wait(60);
+      const a = document.querySelector('#view :is(.lpics.tx,.lwords.tx)'); if (!a) continue; const over = Math.round(a.getBoundingClientRect().bottom - innerHeight);
+      if (over > 0) out.push(`Lis un petit texte : réponses ${over} px sous le bas de l'écran`); }
+    return out; });
+  textes = 1; bad.push(...[...new Set(r)].map(x => `1024×640 : ${x}`)); await p.close();
+}
 await b.close();
 if (bad.length) { console.error('Réponses sous le bas de l\'écran :'); bad.forEach(x => console.error('  - ' + x)); process.exit(1); }
-console.log(`Petits écrans : les réponses de ${EX.length} exercices de maths tiennent sur 3 formats (ordinateur 1024×640, deux téléphones).`);
+console.log(`Petits écrans : les réponses de ${EX.length} exercices de maths tiennent sur 3 formats (ordinateur 1024×640, deux téléphones)${textes ? ', et celles de « Lis un petit texte » en 1024×640' : ''}.`);

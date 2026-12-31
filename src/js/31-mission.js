@@ -39,8 +39,12 @@ function misGate(){const g=store.get('devoirs.misgate',null);if(!g||typeof g!=='
 // she leaves home after the end of the first session: the next return opens them
 function misGateLeft(){const g=store.get('devoirs.misgate',null);if(g&&typeof g==='object'&&!g.left&&store.get('devoirs.ftueend',false)&&location.hash&&location.hash!=='#')store.set('devoirs.misgate',Object.assign({},g,{left:1}))}
 function misSay(){return tt('Voici tes défis du jour ! Fais un exercice dans chaque matière qui a une étoile. Finis-les tous pour gagner un tampon.')}
+/* JEU-183 (31/12, ChatGPT MM1-03): the device's date went back (clock set back, a trip west). The challenges of a later day
+   were replaced by new ones: three more to do and one stamp more without sync; with sync, the other device's later day won
+   the merge (MM_MERGE) and this one drew its own again at each send, so what was done was wiped until the next day.
+   A mission of a later day than the device's stays the mission of the day, until the device's date catches up. */
 function missionToday(){if(!misOn()||typeof C==='undefined'||!C||!misGate())return null;const d=today();let m=store.get('devoirs.mission',null);
- if(!m||m.d!==d||!Array.isArray(m.list)){m={d,list:misPick(),done:[],v:2};if(!m.list.length)return null;store.set('devoirs.mission',m)}
+ if(!m||(m.d!==d&&!(typeof m.d==='string'&&m.d>d))||!Array.isArray(m.list)){m={d,list:misPick(),done:[],v:2};if(!m.list.length)return null;store.set('devoirs.mission',m)}
  if(!Array.isArray(m.done))m.done=[];
  /* JEU-178 (31/12, campagne de test du CP): the three challenges split over two devices (two on one, the last on the other,
     each offline) were all done once synced (MM_MERGE), but the stamp only comes on the device that ticks the last one, and
@@ -51,6 +55,14 @@ function missionToday(){if(!misOn()||typeof C==='undefined'||!C||!misGate())retu
  // CON-157: a challenge drawn before Orthographe was behind its padlock: another subject takes its place
  const k=m.list.findIndex((x,i)=>subjectLocked(x.c)&&!m.done.includes(i));if(k>=0){const y=misCands().find(x=>!m.list.some(z=>z.c===x.c));if(y)m.list[k]=y;else if(m.list.length>1&&!m.done.length)m.list.splice(k,1);store.set('devoirs.mission',m)}
  return m}
+/* JEU-184 (31/12, ChatGPT MM1-04): the app left open all night still showed the day before's challenges in the morning,
+   « Terminé » included, until another page was opened. When the date changes, home, « Mes défis » and a subject's page
+   (its « Défi du jour » button) are drawn again, at the next return to the app or within a minute; never in an exercise,
+   a fight or a scene. */
+let misDay=today();
+function misDayCheck(){const d=today();if(d===misDay||document.hidden)return;misDay=d;const h=location.hash.replace(/^#/,'');
+ if($('reveal')||!(h===''||h==='defis'||shown().includes(h)))return;route()}
+document.addEventListener('visibilitychange',misDayCheck);setInterval(misDayCheck,60000);
 // the stamp of a mission whose challenges are all done: counted at once, shown on the end screen or the home page
 function misStamp(m){const n=misCount();m.st=1;store.set('devoirs.mission',m);store.set('devoirs.missionstk',n+1);store.set('devoirs.missionshow',n);if(petFeteDue(n+1))petFeteGive()}
 // the badge on a subject's tile on the home page
