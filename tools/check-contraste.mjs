@@ -13,7 +13,7 @@ const b = await chromium.launch(process.env.CHROME ? { executablePath: process.e
 const tests = ['maths', 'geo', 'science'].flatMap(a => Array.from({ length: 6 }, (_, lvl) => ({ a, win: true, lvl, ok: 10, n: 10, d: '2026-12-20' })));
 const SEED = {
   'devoirs-content': JSON.stringify({ sections: ['dictee', 'lecture', 'maths', 'geo', 'science'], dictee: { langs: ['fr-FR'] }, science: { questions: [] }, geo: {},
-    maths: { count: 10, exercises: [['formes', 'Les formes'], ['add', 'Additions'], ['sub', 'Soustractions'], ['compter', 'Compter les objets']].map(([type, title]) => ({ id: type, type, max: 20, title })) } }),
+    maths: { count: 10, exercises: [['formes', 'Les formes'], ['add', 'Additions'], ['sub', 'Soustractions'], ['compter', 'Compter les objets'], ['mystere', 'Le nombre mystère']].map(([type, title]) => ({ id: type, type, max: 20, title })) } }),
   'devoirs.name': '"Léa"', 'devoirs.avatar': '{"hair":"queue"}', 'devoirs.tests': JSON.stringify(tests), 'devoirs.ftue': JSON.stringify({ done: '2026-12-20', was: 'profil existant' }),
 };
 const run = async scheme => {
@@ -32,21 +32,31 @@ const run = async scheme => {
     const behind = e => { const stack = []; for (let x = e; x; x = x.parentElement) { const s = getComputedStyle(x); if (s.backgroundImage !== 'none' && x !== document.body && x !== document.documentElement) return null; const c = rgb(s.backgroundColor); if (c && c[3] > 0) { stack.push(c); if (c[3] === 1) break; } }
       let z = [255, 255, 255, 1]; for (const c of stack.reverse()) z = over(c, z); return z; };
     const SCREENS = { accueil: () => home(), matiere: () => catHome('maths'), 'défi terminé': () => catHome('geo'), exercices: () => { location.hash = '#maths/exercice'; }, 'fin d\'exercice': () => endCard(7, 10, 'maths', 'add', () => {}, '#maths/exercice'),
-      combat: () => { location.hash = '#maths/test'; }, 'garde-robe': () => { location.hash = '#garderobe'; }, effets: () => { location.hash = '#effets'; }, 'affiche d\'un mini-jeu': () => { window._miniTry = 1; location.hash = '#minijeux/bouboules'; }, défis: () => { location.hash = '#defis'; }, 'fin d\'un défi': () => { window._misMsg = { t: Date.now(), i: 0 }; endCard(7, 10, 'maths', 'add', () => {}, '#maths/exercice'); }, familiers: () => { location.hash = '#familiers'; }, bestiaire: () => { location.hash = '#bestiaire'; } };
+      combat: () => { location.hash = '#maths/test'; }, 'garde-robe': () => { location.hash = '#garderobe'; }, effets: () => { location.hash = '#effets'; }, 'affiche d\'un mini-jeu': () => { window._miniTry = 1; location.hash = '#minijeux/bouboules'; }, défis: () => { location.hash = '#defis'; }, 'fin d\'un défi': () => { window._misMsg = { t: Date.now(), i: 0 }; endCard(7, 10, 'maths', 'add', () => {}, '#maths/exercice'); }, familiers: () => { location.hash = '#familiers'; }, bestiaire: () => { location.hash = '#bestiaire'; },
+      // ART-43, ART-46: the boxes of some exercises had a white background on a dark device (the content is private: same classes here)
+      'nombre mystère': () => { location.hash = '#maths/exercice/mystere'; },
+      'cases des exercices': () => { if (window.LECT && LECT.css) LECT.css(); header('Cases', '#'); view().innerHTML = `<div class="chg"><div class="chga">un chat</div><div class="chgb"><button class="chgp">deux</button> <button class="chgp">chats</button></div></div>
+        <div class="punct"><button class="pw">le</button><button class="pw">chat</button></div><div class="lsopts"><button class="lsopt"><span class="syl0">la</span><span class="syl1">pi</span><span class="syl0">ne</span></button></div>
+        <p class="nextgift"><span>À gagner : un sticker</span></p><div class="pad"><button class="del">⌫</button><button class="go">✓</button></div><div class="row"><button class="btn big ok">✓ Valider</button><button class="btn">Indice suivant ▶</button></div>`; if (window.icoify) icoify(view()); } };
     const themes = [null, ...Object.keys(THEMES).flatMap(cat => THEMES[cat].map((T, i) => ({ cat, i, n: T.name })))];
     for (const [name, open] of Object.entries(SCREENS)) {
       location.hash = '#x'; await wait(30); open(); await wait(250);
       if (name.includes('défi') && name !== 'défi terminé' && !document.querySelector('.dtr,.dtrio')) out.push([`${name} : rien à l'écran, le contrôle ne voit rien`, 'tous', 0]);
+      if (name === 'nombre mystère') { await wait(400); if (!document.querySelector('.mysgrid .mc')) out.push(['nombre mystère : aucune case, le contrôle ne voit rien', 'tous', 0]); }
       if (name === 'exercices' && !document.querySelector('.exbox')) out.push(['exercices : aucune case, le contrôle ne voit rien', 'tous', 0]);
       for (const t of themes) {
         window.themePreview = t; themeOn = '?'; applyTheme();
         const w = document.createTreeWalker(document.querySelector('.wrap'), NodeFilter.SHOW_TEXT), seen = new Set(); let x;
         while (x = w.nextNode()) {
-          const e = x.parentElement; if (!/[\p{L}\p{N}]/u.test(x.nodeValue) || seen.has(e) || e.closest('svg,style,script,.locked,[disabled],#app-updates') || !e.getClientRects().length) continue; seen.add(e);
+          const e = x.parentElement; if (!/[\p{L}\p{N}✓⌫]/u.test(x.nodeValue) || seen.has(e) || e.closest('svg,style,script,.locked,[disabled],#app-updates') || !e.getClientRects().length) continue; seen.add(e);
           const bg = behind(e), s = getComputedStyle(e), fg = rgb(s.color); if (!bg || !fg || +s.opacity < .5) continue;
           const a = lum(over(fg, bg)), z = lum(bg), k = (Math.max(a, z) + .05) / (Math.min(a, z) + .05);
           if (k < MIN) out.push([`${name} : « ${x.nodeValue.trim().slice(0, 40)} » <${e.tagName.toLowerCase()} ${String(e.className).slice(0, 30)}> dans ${String((e.closest('[class]') || e).className).slice(0, 30)}`, t ? t.n : 'sans thème', +k.toFixed(2)]);
         }
+        // ART-46: the one-colour arrows (◀ ▶ ↩ 🔄) drawn in plum vanished on a dark screen; a sign needs 3:1
+        for (const g of document.querySelectorAll('.wrap svg.emi.mk')) { if (!g.getClientRects().length) continue; const bg = behind(g.parentElement), fg = rgb(getComputedStyle(g).color); if (!bg || !fg) continue;
+          const a = lum(over(fg, bg)), z = lum(bg), k = (Math.max(a, z) + .05) / (Math.min(a, z) + .05);
+          if (k < 3) out.push([`${name} : flèche dessinée dans ${String((g.parentElement.closest('[class]') || g).className).slice(0, 30)}`, t ? t.n : 'sans thème', +k.toFixed(2)]); }
       }
     }
     return out;
@@ -57,4 +67,4 @@ const run = async scheme => {
 await Promise.all(['light', 'dark'].map(run));
 await b.close();
 if (bad.size) { console.error(`Textes illisibles (contraste sous ${MIN}) :`); for (const [w, v] of bad) console.error(`  - ${w} : ${v.k} (${[...v.t].join(', ')})`); process.exit(1); }
-console.log('Contraste : les textes de 12 écrans se lisent dans tous les thèmes.');
+console.log('Contraste : les textes de 14 écrans se lisent dans tous les thèmes.');

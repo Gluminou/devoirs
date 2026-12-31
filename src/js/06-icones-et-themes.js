@@ -234,6 +234,8 @@ const EMOART={'🦣':'pet/histoire-0-1','🎧':'ui/ico-dictee','🧩':'ui/e-1f9e
  '☎':'ui/e-260e','🧽':'ui/e-1f9fd','🧤':'ui/e-1f9e4','🛩':'ui/e-1f6e9','🌺':'ui/e-1f33a','🌄':'ui/e-1f305','🌇':'ui/e-1f305'};
 // ART-19: the plain shapes, drawn here (no image to load): arrows, coloured discs, triangle, square, grid
 const EMOSVG=(()=>{const O='stroke="#2B1E3F" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"',L='fill="none" stroke="#2B1E3F" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"',
+ // ART-46: the one-colour marks (arrows) take the colour of .emi.mk, plum on a light screen, the text colour on a dark one
+ M=L.replace('#2B1E3F','currentColor'),N=O.replace('#2B1E3F','currentColor'),
  disc=(f,h)=>`<circle cx="50" cy="50" r="42" fill="${f}" ${O}/><path d="M26 40Q32 24 48 22" fill="none" stroke="${h}" stroke-width="8" stroke-linecap="round"/>`,
  clock=d=>`<circle cx="50" cy="50" r="42" fill="#fff" ${O}/><path d="M50 14V20M86 50H80M50 86V80M14 50H20" stroke="#2B1E3F" stroke-width="5" stroke-linecap="round"/><path d="${d}" ${O}/>`;
  return {'🔵':disc('#2F7FEA','#9CC6FF'),'🟣':disc('#9B51E0','#D9B8FF'),'🟢':disc('#2FB463','#A6EBC0'),'🟡':disc('#FFC93C','#FFF0B3'),'🟠':disc('#FB8B24','#FFD0A1'),
@@ -242,14 +244,15 @@ const EMOSVG=(()=>{const O='stroke="#2B1E3F" stroke-width="7" stroke-linejoin="r
   '🔲':`<rect x="10" y="10" width="80" height="80" rx="8" fill="#fff" ${O}/><path d="M37 10V90M63 10V90M10 37H90M10 63H90" ${O}/>`,
   '➗':`<circle cx="50" cy="50" r="43" fill="#FDBA74" ${O}/><path d="M28 50H72" ${O}/><circle cx="50" cy="30" r="6" fill="#2B1E3F"/><circle cx="50" cy="70" r="6" fill="#2B1E3F"/>`,
   '🕛':clock('M50 50V24M50 50V32'),'🕚':clock('M50 50V24M50 50L39 31'),
-  '↩':`<path d="M38 18L14 42L38 66M16 42H62Q86 42 86 64Q86 84 62 84H48" ${L}/>`,'⏺':`<circle cx="50" cy="50" r="34" fill="#E8323C" ${O}/>`,'◀':`<path d="M72 16L20 50L72 84Z" fill="#2B1E3F" ${O}/>`,'▶':`<path d="M28 16L80 50L28 84Z" fill="#2B1E3F" ${O}/>`,
-  '🔄':`<path d="M84 44A35 35 0 0 0 20 34M16 56A35 35 0 0 0 80 66M20 12V34H42M80 88V66H58" ${L}/>`,
+  '↩':`<path d="M38 18L14 42L38 66M16 42H62Q86 42 86 64Q86 84 62 84H48" ${M}/>`,'⏺':`<circle cx="50" cy="50" r="34" fill="#E8323C" ${O}/>`,'◀':`<path d="M72 16L20 50L72 84Z" fill="currentColor" ${N}/>`,'▶':`<path d="M28 16L80 50L28 84Z" fill="currentColor" ${N}/>`,
+  '🔄':`<path d="M84 44A35 35 0 0 0 20 34M16 56A35 35 0 0 0 80 66M20 12V34H42M80 88V66H58" ${M}/>`,
   '↗':`<path d="M20 80L78 22M40 20H80V60" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>`,
   '↘':`<path d="M20 20L78 78M40 80H80V40" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>`}})();
 const emoKey=m=>m.replace(/\uFE0F/g,'');
 const artPic=m=>{const k=EMOART[emoKey(m)];return newLook()&&k?`<img class="lwi ico" src="art/${k}.webp" alt="" draggable="false">`:null};
 const lwPic=m=>{if(!newLook()||!window.LECT||!LECT.pic)return null;const h=LECT.pic(m);return h&&h!==m?h.replace('class="lwi"','class="lwi ico"'):null};
-const svgPic=m=>{const k=newLook()&&EMOSVG[emoKey(m)];return k?`<svg viewBox="0 0 100 100" class="emi" aria-hidden="true">${k}</svg>`:null};
+const EMOMK=new Set(['↩','◀','▶','🔄']);
+const svgPic=m=>{const e=emoKey(m),k=newLook()&&EMOSVG[e];return k?`<svg viewBox="0 0 100 100" class="emi${EMOMK.has(e)?' mk':''}" aria-hidden="true">${k}</svg>`:null};
 // 🍂 is the green leaf turned brown
 const leafPic=m=>newLook()&&m==='🍂'?'<img class="emi brown" src="art/lw/1f343.webp" alt="" draggable="false">':null;
 /* ART-19 (Glums 23/12, « La DA n'est pas suivie sur cet ecran », then « Tu peux inclure l'espace parents »): EVERY emoji
