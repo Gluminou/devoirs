@@ -1,5 +1,17 @@
 [
   {
+    "version": "4.177.0",
+    "date": "2027-01-01",
+    "notes": [
+      "La vie du monstre se compte en cœurs pendant le combat",
+      "L'anglais et le français ont chacun leur progression, rien de ce qui est gagné ne se perd",
+      "Changer la langue de l'app change aussi la Lecture et l'Orthographe",
+      "Écrans revus sur téléphone, tablette et ordinateur : clavier des nombres, bulle de Gribouille, noms de monstres",
+      "Mini-jeux : le même écran d'accueil pour chacun, et des niveaux plus longs au Glouton",
+      "Une copie de sauvegarde abîmée est refusée et l'app revient à la progression d'avant"
+    ]
+  },
+  {
     "version": "4.176.0",
     "date": "2026-12-31",
     "notes": [
