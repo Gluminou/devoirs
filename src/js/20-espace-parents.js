@@ -152,7 +152,33 @@ function settingsTab(){const nav=(ic,t,h)=>`<button class="epr" data-go="${h}"><
   <section class="epc"><h2>${tt('Le jeu')}</h2><div class="epl">${sw('⭐',tt('Défis du jour'),'defisw',misOn())}${sw('🗣️',tt('Répéter chaque consigne'),'consw',hearAll())}${sw('⏱',tt("Afficher le temps passé aujourd'hui"),'chronosw',chronoOn())}${seanceSetting()}
    <label class="epr"><span class="ic">🔊</span><b>${tt('Vitesse des voix')}</b><input type="range" id="vspd" min="0.7" max="1.3" step="0.1" value="${VSPD()}"></label>${hlRow()}</div></section>
   ${SBX?'':`<section class="epc"><div class="epl">${window.mmCompte&&mmCompte.local?nav('💾',tt('Copie de la progression'),'#compte'):nav('💾',tt('Restauration des sauvegardes'),'#sauvegardes')+(window.mmCompte?nav('🔑',tt('Compte'),'#compte'):'')}</div></section>`}`}
-function espaceScreen(tab){header(tt('Espace parents'),'#');const T={'':[tt('Semaine'),weekTab,'📅'],matieres:[tt('Matières'),subjectsTab,'📚'],reglages:[tt('Réglages'),settingsTab,'🔧']};if(!T[tab])tab='';
+/* PAR-95, PAR-96 (Glums 28/12, texts and short version validated on the backlog page 28/12 05:18 UTC; the texts live in the
+   Claude Doc « Monstres Malins : textes de l'onglet À propos », which wins over this copy): a 4th tab « À propos », the
+   founders' words on top, then a FAQ in three groups, each answer folded. French app only: the texts speak of the French
+   CP. No first names and no contact address from Glums yet: signed « Les fondateurs de Monstres Malins », « À qui écrire ? »
+   left out. The answer about the data depends on the build: on this device only (families' trial), in the family's private
+   space (the family app); not written yet for the sale build, so left out there. */
+function aproposOn(){return UIL==='fr'&&!SBX}
+function aproposTab(){const N=s=>esc(s).replace(/ ([?:!;»])/g,'\u00a0$1').replace(/« /g,'«\u00a0'),fam=window.mmCompte&&mmCompte.local,vente=window.mmCompte&&!mmCompte.local;
+ const MOT=['Bonjour et bienvenue !','Notre fille est en CP. L’un de nous travaille dans le jeu vidéo depuis quinze ans, alors nous lui avons fait un jeu : pour battre un monstre, il faut lire, compter et réfléchir.',
+  'Nous l’avons voulu sans publicité, et sans rien à acheter pendant que l’enfant joue. Une erreur ne fait jamais perdre un trésor.','Jouez le premier combat ensemble. Ensuite, votre enfant vous montrera.'];
+ const FAQ=[['Pour commencer',[
+  ['À quel âge s’adresse Monstres Malins ?','Aux enfants de CP. Les questions s’appuient sur le programme officiel, en maths, lecture, orthographe, géographie et sciences.'],
+  ['Mon enfant ne sait pas encore lire. Peut-il jouer ?','Oui. Les consignes sont dites à voix haute, et un bouton permet de les réécouter.'],
+  ['Le jeu remplace-t-il les devoirs ?','Non. Il entraîne ce que votre enfant apprend en classe. Lire ensemble et écrire à la main restent indispensables.'],
+  ['Sur quels appareils peut-on jouer ?','Sur tablette, téléphone et ordinateur. Après une première ouverture avec Internet, le jeu s’ouvre aussi sans connexion. Les images et les voix jamais chargées arrivent au retour du réseau.']]],
+ ['Pendant le jeu',[
+  ['C’est trop facile, ou trop difficile. Que faire ?','Le premier combat de chaque matière trouve le niveau de départ. Pour le refaire, ouvrez l’onglet Matières, touchez la matière, puis « Refaire son premier combat ». Votre enfant garde tout ce qu’il a gagné.'],
+  ['Que se passe-t-il quand mon enfant se trompe ?','La bonne réponse s’affiche, et le combat continue. Si le monstre tient jusqu’au bout, il s’endort : un à trois exercices sur ce qui a posé problème le réveillent. Vous pouvez aussi le réveiller dans l’onglet Semaine.'],
+  ['Puis-je limiter le temps de jeu ?','Oui, de 10 à 45 minutes, avec le minuteur de séance dans Réglages. Votre enfant termine ce qu’il a commencé, puis un écran lui propose une pause.'],
+  ['Plusieurs enfants peuvent-ils jouer ?','Oui, chacun avec son personnage et sa progression. Ajoutez-les dans Réglages, « Les enfants ».']]],
+ ['En confiance',[
+  ['Y a-t-il de la publicité ou des achats dans le jeu ?','Aucune publicité. Les tenues, les familiers et les thèmes se gagnent en jouant, jamais avec de l’argent.'],
+  ...(vente?[]:[['Où sont gardées les données de mon enfant ?',fam?'Sur cet appareil seulement, rien n’est envoyé. Pour ne rien perdre, enregistrez de temps en temps une copie dans Réglages, « Copie de la progression ».'
+   :'Dans l’espace privé de la famille, qui garde la même progression sur tous vos appareils. Des copies sont faites d’elles-mêmes : Réglages, « Restauration des sauvegardes ».']])]]];
+ return `<section class="epc"><h2>Quelques mots des fondateurs</h2><div class="epmot">${MOT.map(p=>`<p>${N(p)}</p>`).join('')}<p class="sig">Les fondateurs de Monstres Malins</p></div></section>
+ <section class="epc"><h2>FAQ</h2>${FAQ.map(([g,l])=>`<h3 class="epg">${N(g)}</h3><div class="epl">${l.map(([q,r])=>`<details class="epq"><summary>${N(q)}<span class="chev" aria-hidden="true">›</span></summary><p>${N(r)}</p></details>`).join('')}</div>`).join('')}</section>`}
+function espaceScreen(tab){header(tt('Espace parents'),'#');const T={'':[tt('Semaine'),weekTab,'📅'],matieres:[tt('Matières'),subjectsTab,'📚'],reglages:[tt('Réglages'),settingsTab,'🔧']};if(aproposOn())T.apropos=['À propos',aproposTab,'❓'];if(!T[tab])tab='';
  view().innerHTML=`<div class="ep adult"><nav class="ept">${Object.keys(T).map(k=>`<button data-tab="${k}" aria-current="${k===tab?'page':'false'}"><span class="ic">${T[k][2]}</span>${T[k][0]}</button>`).join('')}</nav>${T[tab][1]()}</div>`;
  const v=view(),on=(id,f)=>{const x=$(id);if(x)x.onchange=()=>f(x)};
  // the tabs replace each other: the arrow always goes back home, not through every tab seen

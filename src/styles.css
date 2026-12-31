@@ -1941,6 +1941,12 @@ html.cataon{overflow:hidden} /* a mini-game over the whole screen */
 .epd i{display:flex;align-items:flex-end;width:100%;max-width:30px;height:58px;border-radius:8px;background:var(--bg);overflow:hidden}.epd u{display:block;width:100%;background:var(--accent);border-radius:8px}
 /* lists: one line per row, a thin line between them */
 .epl{display:flex;flex-direction:column}
+/* PAR-95, PAR-96: the « À propos » tab, founders' words then folded questions */
+.epq{display:block;border-top:1px solid var(--line)}.epq:first-child{border-top:0}.epq summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 24px;gap:14px;align-items:center;min-height:54px;padding:8px 0;font-weight:700;font-size:17px}
+.epq summary::-webkit-details-marker{display:none}.epq .chev{justify-self:center;transition:transform .2s;transform:rotate(90deg);color:var(--muted)}.epq[open] .chev{transform:rotate(-90deg)}
+.epq p{margin:0;padding:0 38px 16px 0;font-size:16.5px;line-height:1.5}
+.epmot{display:grid;gap:12px;max-width:62ch;font-size:17px;line-height:1.55}.epmot p{margin:0}.epmot .sig{font-family:var(--display);font-weight:600;font-size:20px}
+.epg{font-size:15px;margin:18px 0 2px;color:var(--muted)}h2+.epg{margin-top:0}
 .epl>*{display:grid;align-items:center;gap:6px 14px;padding:13px 0;border:0;border-top:1.5px solid var(--bg);background:none;text-align:left;font-size:16px;width:100%}.epl>[hidden]{display:none}
 .epl>:first-child{border-top:0;padding-top:4px}.epl>:last-child{padding-bottom:4px}
 .epl b{font-size:17px}
