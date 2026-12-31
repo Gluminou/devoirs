@@ -10,7 +10,8 @@ const root = resolve(new URL('..', import.meta.url).pathname), bad = [];
 const url = pathToFileURL(resolve(root, 'index.html')).href;
 const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const SIZES = [['iPad couché', 1180, 820], ['petit iPad couché', 1024, 768], ['grand iPad couché', 1366, 1024], ['iPad debout', 820, 1180],
-  ['petit iPad debout', 768, 1024], ['téléphone', 390, 844], ['petit téléphone', 375, 667]];
+  ['petit iPad debout', 768, 1024], ['téléphone', 390, 844], ['petit téléphone', 375, 667], ['petit PC', 1280, 580], ['petit PC agrandi', 1093, 500]];
+const PC = n => n.startsWith('petit PC'); // TEC-58: in a low computer window every button and answer shows without scrolling
 const over = (a, c) => a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom;
 for (const [name, w, h] of SIZES) {
   const p = await b.newPage({ viewport: { width: w, height: h } });
@@ -21,7 +22,9 @@ for (const [name, w, h] of SIZES) {
     const st = document.createElement('style'); st.textContent = '#ftip{display:none!important}'; document.addEventListener('DOMContentLoaded', () => document.head.appendChild(st)); });
   await p.goto(url); await p.waitForTimeout(1000);
   await p.evaluate(() => { document.querySelectorAll('.as-lock').forEach(x => x.remove()); document.documentElement.classList.remove('as-locked'); tutoRun(); });
-  await p.waitForTimeout(300); await p.evaluate(() => document.getElementById('tgo').click()); await p.waitForTimeout(400);
+  const cache = async (ou, sel) => { if (!PC(name)) return; const d = await p.evaluate(s => { scrollTo(0, 0); const l = [...document.querySelectorAll(s)]; return l.length ? Math.round(Math.max(...l.map(x => x.getBoundingClientRect().bottom)) - innerHeight) : null; }, sel);
+    if (d === null) bad.push(`${name} : pas trouvé : ${ou}`); else if (d > 0) bad.push(`${name} : ${d} px sous l'écran : ${ou}`); };
+  await p.waitForTimeout(300); await cache('« C’est parti ! »', '#tgo'); await p.evaluate(() => document.getElementById('tgo').click()); await p.waitForTimeout(400); await cache('réponses de la 1re question', '.choices button');
   await p.evaluate(() => document.querySelector('[data-c="2"]').click()); await p.waitForTimeout(1900);
   const pad = await p.evaluate(() => { const ks = [...document.querySelectorAll('.pad button')], t = ks[ks.length - 1]; if (!t) return null;
     const r = t.getBoundingClientRect(), tip = document.querySelector('.tutip').getBoundingClientRect(); return { b: Math.round(r.bottom), tip: Math.round(tip.top), h: innerHeight }; });
@@ -34,6 +37,11 @@ for (const [name, w, h] of SIZES) {
     return { tip: g(document.querySelector('.tutip .gq span')), ear: g(document.getElementById('qsay')), ch: Math.max(...[...document.querySelectorAll('.choices button')].map(x => x.getBoundingClientRect().bottom)), h: innerHeight }; });
   if (over(ear.tip, ear.ear)) bad.push(`${name} : « Écouter » recouvre la consigne`);
   if (ear.ch > ear.h) bad.push(`${name} : les réponses de la 3e question sont sous l'écran`);
+  if (PC(name)) {
+    await p.evaluate(() => document.querySelector('[data-c="5"]').click()); await p.waitForTimeout(1900);
+    await p.evaluate(() => document.querySelector('[data-c="8"]').click()); await p.waitForTimeout(1900); await cache('« Choisir mon œuf »', '#tnext');
+    await p.evaluate(() => { eggChoice(() => {}, PET_BONUS.map((x, i) => ({ cat: 'bonus', i, col: x.egg, motif: EGG_MOTIF[i % 3] }))); }); await p.waitForTimeout(500); await cache('les trois œufs', '.eggb');
+    await p.evaluate(() => { document.querySelectorAll('.eggpick').forEach(x => x.remove()); trialIntro('maths', ''); }); await p.waitForTimeout(400); await cache('« C’est parti ! » du premier combat', '#tgo'); }
   await p.close();
 }
 await b.close();
