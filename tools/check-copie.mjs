@@ -24,6 +24,12 @@ const CASES = [
   ['combats qui ne sont pas une liste', { ...good, 'devoirs.tests': '{"x":1}' }, false],
   ['valeur qui n\'est pas du texte', { ...good, 'devoirs.lvl.maths': 7 }, false],
   ['niveau abîmé d\'un autre enfant', { ...good, 'devoirs.@abcd.lvl.maths': 'null' }, false],
+  // TEC-66 rouverte par le lot 3 de ChatGPT (31/12) : ces trois copies étaient encore proposées
+  ['niveau décimal', { ...good, 'devoirs.lvl.maths': '2.5' }, false],
+  ['niveau négatif', { ...good, 'devoirs.lvl.maths': '-1' }, false],
+  ['combat vide', { ...good, 'devoirs.tests': '[{}]' }, false],
+  ['combat sans score', { ...good, 'devoirs.tests': '[{"a":"maths","d":"2026-12-30"}]' }, false],
+  ['bonne copie avec un combat', { ...good, 'devoirs.lvl.maths': '5', 'devoirs.tests': '[{"id":"x","d":"2026-12-30","a":"maths","ok":12,"n":15,"lvl":3,"win":true}]', 'devoirs.ex.maths.add': '-1' }, true],
   ['bonne copie', good, true],
 ];
 const p = await b.newPage();
