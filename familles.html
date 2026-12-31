@@ -5112,7 +5112,7 @@ const nbsp=t=>String(t).replace(/ ([:;!?])/g,'\u00a0$1');
 const tens=n=>pl(n,tt('{n} dizaine',{n}),tt('{n} dizaines',{n})),units=n=>pl(n,tt('{n} unité',{n}),tt('{n} unités',{n})),hundreds=n=>pl(n,tt('{n} centaine',{n}),tt('{n} centaines',{n}));
 const money=n=>tt('{n} €',{n}),moneySay=n=>UIL==='fr'?n+' euros':money(n),curParts=()=>tt('{n} €').split('{n}'),centParts=()=>tt('{n} c').split('{n}');
 const withUnit=(v,q)=>q.unit==='€'?money(v):String(v)+(q.unit||'');
-const hm=(h,m)=>m?tt('{h} h {m}',{h,m:String(m).padStart(2,'0')}):tt('{h} h',{h});
+const hm=(h,m)=>UIL==='en'&&(m===15||m===30||m===45)?(m===15?'quarter past '+h:m===30?'half past '+h:'quarter to '+(h%12+1)):m?tt('{h} h {m}',{h,m:String(m).padStart(2,'0')}):tt('{h} h',{h});
 function gapWhy(a,t){const g=t-a;if(g<=0)return `${a} + 0 = ${t}.`;
  if(g<=4)return tt('Compte à partir de {a} : {list}.',{a,list:Array.from({length:g},(_,j)=>a+j+1).join(', ')})+' '+pl(g,tt('Cela fait {n} bond.',{n:g}),tt('Cela fait {n} bonds.',{n:g}));
  if(t===10&&a)return tt('La boîte de 10 a {A} et {g} cases vides : {a} + {g} = 10.',{A:pl(a,tt('{n} jeton',{n:a}),tt('{n} jetons',{n:a})),a,g});
@@ -5375,7 +5375,7 @@ Object.assign(GEN,{
    ask=pick(F[k][2]==null?[0,1]:[0,1,2]),n=F[k][ask],txt=[tt('Combien de faces plates a ce solide ?'),tt('Combien de sommets a ce solide ?'),tt('Combien d’arêtes a ce solide ?')][ask];
    const col=pick([['#F2A900','#F8CF6B','#B57F00'],['#60A5FA','#A0C9FC','#2F7FE0'],['#F472B6','#F9A9D3','#D9468F'],['#4ADE80','#8FEBB0','#22A95A']]);
    return{html:pbq(txt)+solidSVG(k,col),say:txt,a:n,k:'p'+k+ask,l:tt('Faces, sommets, arêtes'),calc:['',n,''],
-    why:tt('{s} : {f} faces plates, {v} sommets{e}.',{s:capF(solName(k)),f:F[k][0],v:F[k][1],e:F[k][2]==null?'':tt(', {n} arêtes',{n:F[k][2]})})}}
+    why:tt('{s} : {f}, {v}{e}.',{s:capF(solName(k)),f:pl(F[k][0],tt('{n} face plate',{n:F[k][0]}),tt('{n} faces plates',{n:F[k][0]})),v:pl(F[k][1],tt('{n} sommet',{n:F[k][1]}),tt('{n} sommets',{n:F[k][1]})),e:F[k][2]==null?'':tt(', {n} arêtes',{n:F[k][2]})})}} // CON-182: « 1 face plate, 1 sommet » for the cone
   if(Math.random()<.3){const R=['boule','cylindre','cone'],F=['cube','pave','pyramide'],roll=Math.random()<.5,k=pick(roll?R:F),set=[k,...(roll?F:R)],col=['#F2A900','#F8CF6B','#B57F00'],pics={};
    set.forEach(x=>pics[solName(x)]=solidSVG(x,col));const ans=solName(k),txt=roll?tt('Lequel de ces solides peut rouler ?'):tt('Lequel de ces solides ne peut pas rouler ?');
    return{html:pbq(txt),say:txt,choices:shuffle(set.map(solName)),pics,a:ans,k:'r'+k,l:tt('Rouler ou pas'),calc:['',ans,''],
