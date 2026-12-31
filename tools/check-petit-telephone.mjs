@@ -1,0 +1,62 @@
+// Revue des écrans du 31/12 (TEC-63), sur un petit téléphone (360×640) :
+//   JEU-190  la tête d'un grand boss sans salle (Histoire et Lecture en anglais) ne couvre ni son titre ni les points de vie ;
+//   JEU-191  « Les prochains diplômes » montre un diplôme encore gagnable, jamais celui d'une classe déjà passée ;
+//   LOC-21   la touche espace du clavier est traduite ;
+//   JEU-192  en combat de maths, les réponses restent à l'écran (l'image se réduit, jamais le combat ni les mots) ;
+//   JEU-193  le nom du monstre ne passe pas sous la flèche et se lit en entier, dans toutes les matières ;
+//   JEU-194  l'œuf d'un familier se voit même si son dessin ne se charge pas.
+//   node tools/check-petit-telephone.mjs
+import { chromium } from 'playwright';
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+
+const root = resolve(new URL('..', import.meta.url).pathname), S = JSON.stringify, bad = [];
+const TYPES = ['count', 'longueur', 'donnees', 'collection', 'bourses', 'quadrillage', 'alignes', 'heure', 'reperage', 'monnaie'];
+const Q = Array.from({ length: 20 * 8 }, (_, i) => ({ id: 'q' + i, th: 'a', lvl: i % 20, q: 'Question ' + i, ch: [['one', ''], ['two', ''], ['three', ''], ['four', '']], a: 0, why: '' }));
+const seed = (lang, L) => ({ 'devoirs-content': S({ sections: ['maths', 'histoire', 'lecture', 'orthographe', 'science'], maths: { exercises: TYPES.map(t => ({ id: t, type: t, title: t })) }, histoire: { themes: [{ id: 'a', title: 'Theme', icon: '✏️' }], questions: Q }, science: { themes: [{ id: 'a', title: 'Theme', icon: '✏️' }], questions: Q } }),
+  'devoirs.name': '"Léa"', 'devoirs.grade': '"CP"', 'devoirs.lang': S(lang), 'devoirs.langs': S([L]), 'devoirs.ftue': S({ done: '2026-12-20', was: 'x' }), 'devoirs.petbonus': S({ i: 1, g: 1 }), 'devoirs.missionoff': 'true', 'devoirs.reset': '"2026-12-18-zero"' });
+const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+const open = async (lang, L) => { const p = await b.newPage({ viewport: { width: 360, height: 640 }, reducedMotion: 'reduce' }); p.on('pageerror', e => bad.push(`${lang} : erreur JavaScript ${e.message}`));
+  await p.addInitScript(s => { for (const k in s) if (localStorage.getItem(k) == null) localStorage.setItem(k, s[k]); }, seed(lang, L)); await p.goto(pathToFileURL(resolve(root, 'index.html')).href); await p.waitForFunction(() => typeof testIntro === 'function' && document.getElementById('view')?.firstElementChild);
+  // the bundled font, not the wider one shown while it loads; and letters as wide as on a phone: the GitHub machine rounds each one
+  // to a whole pixel, which made a name of 195 px measure 215 (seen on 31/12 with Chrome 161)
+  await p.addStyleTag({ content: '*{text-rendering:geometricPrecision!important}' });
+  await p.evaluate(() => Promise.all(['500', '600', '700'].map(w => document.fonts.load(w + ' 15px Fredoka'))));
+  await p.evaluate(() => { window.W = ms => new Promise(f => setTimeout(f, ms)); window.pendingReveals = () => {}; window.OTE = () => { document.querySelectorAll('.as-lock,#ftue,#reveal,#ftip,.gtip').forEach(x => x.remove()); document.documentElement.classList.remove('as-locked'); }; OTE(); }); return p; };
+
+{ const p = await open('en', 'en-GB');
+  bad.push(...await p.evaluate(async () => { const out = [], box = e => e.getBoundingClientRect();
+    for (const [cat, lang, L] of [['histoire', '', 9], ['lecture', 'en-GB', 8], ['lecture', 'en-GB', 19]]) {
+      const ou = `${cat} niveau ${L + 1}`; store.set(lvlKey(cat, lang), L); store.set(placeKey(cat, lang), { L: 0, d: today() }); testIntro(cat, lang, L, () => {}); await W(900); OTE();
+      const t = document.querySelector('.bossban'), m = document.querySelector('.intro .monster.boss svg.mon'); if (!t || !m) { out.push(`${ou} : pas de grand boss, le contrôle ne voit rien`); continue; }
+      if (box(m).top < box(t).bottom - 4) out.push(`${ou} : la tête du boss couvre son titre de ${Math.round(box(t).bottom - box(m).top)} px`);
+      arenaStart(cat, L, lang); await W(300); OTE(); const h = document.querySelector('#arena .hp'), n = document.querySelector('#arena .monster.boss svg.mon'); if (!h || !n) { out.push(`${ou} : pas de combat`); continue; }
+      if (box(n).top < box(h).bottom - 6) out.push(`${ou} : la tête du boss couvre les points de vie de ${Math.round(box(h).bottom - box(n).top)} px`); arenaStop(); battle = null; }
+    // placed in Year 2: the Reception certificate can no longer be won
+    store.set(lvlKey('lecture', 'en-GB'), 12); location.hash = '#diplomes'; await W(600); OTE();
+    const d = [...document.querySelectorAll('.dipnext .dipn *')].map(e => e.textContent.trim()).filter(t => /^\d+ \/ \d+/.test(t)), r = d.filter(t => parseInt(t) >= +t.split('/')[1].match(/\d+/)[0]); if (!d.length) out.push('aucun prochain diplôme, le contrôle ne voit rien'); r.forEach(t => out.push(`prochain diplôme déjà dépassé : ${t}`));
+    if (tt('espace') !== 'space') out.push('la touche espace n\'est pas traduite'); if (!/tt\('espace'\)/.test([...document.scripts].map(s => s.textContent).join(''))) out.push('la touche espace n\'est pas passée par tt()');
+    return out; })); await p.close(); }
+
+{ const p = await open('fr', 'fr-FR');
+  bad.push(...await p.evaluate(async TYPES => { const out = []; store.set('devoirs.lvl.maths', 13); store.set('devoirs.seen.maths', 99); let vus = 0;
+    const niv = k => k % 2 ? 22 : 13;
+    for (const t of TYPES) for (let k = 0; k < 6; k++) { let q; try { q = make({ t, m: 23, lo: 0, s: 1000 + k * 37 }); } catch (e) { q = null; } if (!q || q.setclock || q.mystery) continue;
+      arenaStart('maths', niv(k), ''); runMaths({ id: 'test', title: 'Test' }, [q, q, q], true); await W(130); OTE(); scrollTo(0, 0);
+      const a = [...document.querySelectorAll('#view :is(.pad,.choices,.cmp,#mok)')].filter(e => e.getClientRects().length); if (!a.length || !document.body.classList.contains('battle')) continue; vus++;
+      const over = Math.round(Math.max(...a.map(e => e.getBoundingClientRect().bottom)) - innerHeight); if (over > 12) out.push(`combat, ${t} : réponses ${over} px sous le bas de l'écran`);
+      const n = document.querySelector('#arena .fname'), f = document.querySelector('.top button, .top .back'); if (n && f) { const g = document.createRange(); g.selectNodeContents(n); if (g.getBoundingClientRect().left < f.getBoundingClientRect().right - 1) out.push(`combat : « ${n.textContent} » passe sous la flèche`); if (n.scrollWidth > n.clientWidth + 1) out.push(`combat : « ${n.textContent} » est coupé (${n.scrollWidth} px pour ${n.clientWidth})`); } }
+    // every monster of every subject, as its name is drawn above the fight
+    let noms = 0; for (const [c, l] of [['maths', ''], ['lecture', 'fr-FR'], ['orthographe', 'fr-FR'], ['geo', ''], ['science', ''], ['histoire', '']]) for (let L = 0; L < 24; L++) { try { arenaStart(c, L, l); } catch (e) { continue; }
+      const n = document.querySelector('#arena:not(.bossar) .fname'); if (!n || !n.getClientRects().length) continue; noms++; if (n.scrollWidth > n.clientWidth + 1) out.push(`combat, ${c} : « ${n.textContent} » est coupé (${n.scrollWidth} px pour ${n.clientWidth})`); }
+    if (noms < 80) out.push(`${noms} noms de monstres vus, le contrôle ne prouve rien`);
+    if (vus < 25) out.push(`${vus} questions de maths vues en combat, le contrôle ne prouve rien`); arenaStop(); battle = null; return out; }, TYPES)); await p.close(); }
+
+// JEU-194 : opened from a file, the browser refuses the drawings of the familiars to WebGL: the very case to test
+{ const p = await open('fr', 'fr-FR');
+  bad.push(...await p.evaluate(async () => { const out = []; let v = 0; for (let k = 1; k < 24 && !v; k++) if ((rewardOf('maths', k) || {}).kind === 'pet') v = k; if (!v) return ['aucun familier en maths, le contrôle ne voit rien'];
+    const vrai = FAMILIERS.oeuf; FAMILIERS.oeuf = () => Promise.reject(new Error('sans réseau')); gearReveal('maths', v); await W(900); FAMILIERS.oeuf = vrai;
+    const e = document.querySelector('#reveal .egg'); if (!e || e.getBoundingClientRect().height < 40) out.push('œuf invisible quand son dessin ne se charge pas'); return out; })); await p.close(); }
+await b.close();
+if (bad.length) { console.error('Petit téléphone :'); [...new Set(bad)].forEach(x => console.error('  - ' + x)); process.exit(1); }
+console.log('Petit téléphone : boss, diplômes, réponses de maths, nom du monstre et œuf se voient en entier (360×640).');

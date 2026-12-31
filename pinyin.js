@@ -2910,6 +2910,7 @@ window.PINYIN={
 "移除之前会先备份全家的数据":"yí chú zhī qián huì xiān bèi fèn quán jiā de shù jù",
 "移除孩子之前":"yí chú hái zi zhī qián",
 "移除照片":"yí chú zhào piān",
+"空格":"kòng gé",
 "空格里应该写几":"kòng gé lǐ yīng gāi xiě jǐ",
 "穿在外面":"chuān zài wài miàn",
 "穿过一大片森林":"chuān guò yí dà piàn sēn lín",
