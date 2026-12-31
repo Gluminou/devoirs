@@ -22,19 +22,28 @@ const open = async hash => { const ctx = await b.newContext({ serviceWorkers: 'b
   await p.addInitScript(c => { window._miniTry = 1; localStorage.setItem('devoirs-content', c); localStorage.setItem('devoirs.ftue', '{"done":"2026-01-01"}'); }, content);
   await p.goto(`http://127.0.0.1:${srv.address().port}/index.html${hash}`); await p.waitForTimeout(900);
   await p.evaluate(() => { document.querySelectorAll('.as-lock').forEach(x => x.remove()); document.documentElement.classList.remove('as-locked'); }); return { ctx, p, err }; };
+const places = {}; // JEU-185: the window and « Jouer ! » at the same place in every game
 const { ctx, p, err } = await open('#minijeux'), ids = await p.evaluate(() => Object.values(MINI).map(m => m.id));
 if (err.length) bad.push('#minijeux : ' + err.join(' ; ')); await ctx.close();
 await Promise.all(ids.map(async id => { const { ctx, p, err } = await open('#minijeux/' + id);
-  // JEU-168: every game opens on its poster, whole on every screen (nothing to scroll, no part over another, levels wide
+  // JEU-168, JEU-185: every game opens on the same screen, a window and a card, whole on every screen (nothing to scroll, no part over another, levels wide
   // enough for a finger), with a theme too; a closed level says why; « Jouer ! » starts the game
   if (!await p.$('.affiche')) bad.push(id + " : l'affiche ne s'ouvre pas");
   for (const [w, h] of [[1180, 820], [820, 1180], [1024, 768], [1080, 810], [1440, 900], [390, 844], [375, 667], [360, 740]]) for (const th of [null, { cat: 'science', i: 1 }]) { await p.setViewportSize({ width: w, height: h });
     const r = await p.evaluate(async th => { window.themePreview = th; themeOn = '?'; applyTheme(); await new Promise(f => setTimeout(f, 60)); const R = e => e.getBoundingClientRect(), a = document.querySelector('.affiche'), out = [], A = R(a), hit = (x, y) => x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1;
       if (innerHeight > 700 && document.documentElement.scrollHeight > innerHeight + 1) out.push('il faut défiler'); if (document.documentElement.scrollWidth > innerWidth) out.push('déborde en largeur');
-      const P = [...a.querySelectorAll('.mguide,.afbub,.afchips>span,.mlvb,.afplay')]; P.forEach((e, i) => { const q = R(e); if (q.left < A.left || q.right > A.right || q.top < A.top || q.bottom > A.bottom) out.push(e.className + ' sort du cadre'); P.slice(i + 1).forEach(f => { if (hit(q, R(f))) out.push(e.className + ' sur ' + f.className); }); });
+      const P = [...a.querySelectorAll('.mguide,.minirule,.afear,.affact,.mlvb,.afplay')]; P.forEach((e, i) => { const q = R(e); if (q.left < A.left || q.right > A.right || q.top < A.top || q.bottom > A.bottom) out.push(e.className + ' sort du cadre'); P.slice(i + 1).forEach(f => { if (hit(q, R(f))) out.push(e.className + ' sur ' + f.className); }); });
       if (R(a.querySelector('.afhero')).height < 90) out.push('plus de place pour le jeu');
-      const B = R(a.querySelector('.afbub')); for (const e of a.querySelectorAll('.afmots>*,.aftutti,.memc')) { const q = R(e); if (q.width < 30) out.push('dessin trop petit'); if (q.left + 6 < B.right && q.right - 6 > B.left && q.top + 6 < B.bottom) out.push('la bulle couvre le jeu'); } return [...new Set(out)]; }, th);
-    if (r.length) bad.push(`${id} : affiche ${w} x ${h}${th ? ' avec un thème' : ''}, ${r.join(' ; ')}`); }
+      for (const e of a.querySelectorAll('.afmots>*,.aftutti,.memc')) if (R(e).width < 30) out.push('dessin trop petit');
+      a.querySelector('.afplay').style.animation = 'none';
+      const F = R(a.querySelector('.afwin')), C = R(a.querySelector('.afside')); if (hit(F, C)) out.push('la fenêtre et la fiche se couvrent');
+      const px = (n, x) => n + ' ' + ['left', 'top', 'width', 'height'].map(k => Math.round(x[k])).join(','); const at = px('fenêtre', F) + ', ' + px('Jouer', R(a.querySelector('.afplay')));
+      // the longest reason of a closed level takes the place of the rule without moving « Jouer ! »
+      const y = R(a.querySelector('.afplay')).top, m = a.querySelector('.minirule'), t = m.textContent; miniSayWhy(tt('Ce niveau s’ouvre quand tu auras gagné encore {n} combats en {m}.', { n: 12, m: 'Orthographe' }));
+      if (R(m).top < C.top || Math.abs(R(a.querySelector('.afplay')).top - y) > 26 || R(a.querySelector('.afplay')).bottom > A.bottom) out.push('la raison d’un niveau fermé pousse la fiche'); m.textContent = t; m.classList.remove('mwhy'); clearTimeout(miniWhyT);
+      return { out: [...new Set(out)], at }; }, th);
+    const name = `${w} x ${h}${th ? ' avec un thème' : ''}`; if (r.out.length) bad.push(`${id} : affiche ${name}, ${r.out.join(' ; ')}`);
+    (places[name] ||= {})[id] = r.at; }
   await p.setViewportSize({ width: 1180, height: 820 });
   if (await p.$('.mlvb[data-shut]')) { const t = await p.evaluate(() => { const r = document.querySelector('.minirule'), a = r.textContent; document.querySelector('.mlvb[data-shut]').click(); return r.textContent !== a; }); if (!t) bad.push(id + " : un niveau fermé ne dit pas pourquoi"); }
   if (['memory', 'motsmeles'].includes(id)) { await p.click('#cgo'); await p.waitForTimeout(300); if (await p.$('.affiche') || !await p.$('.minigame #mclock')) bad.push(id + ' : « Jouer ! » ne lance pas la partie'); }
@@ -74,6 +83,7 @@ await Promise.all(ids.map(async id => { const { ctx, p, err } = await open('#min
     await p.evaluate(T => { miniPick = {}; T ? miniTour('orthographe') : miniTchac('geo'); }, T); await p.click('#cgo'); await p.waitForTimeout(300); if (!await p.$('#mstage')) bad.push(id + ' : « Jouer ! » ne lance pas la partie');
     await p.click('.msquit'); await p.waitForTimeout(200); if (await p.$('#mstage')) bad.push(id + ' : la croix ne ferme pas le jeu'); }
   if (err.length) bad.push(id + ' : ' + err.join(' ; ')); await ctx.close(); }));
+for (const [name, at] of Object.entries(places)) if (new Set(Object.values(at)).size > 1) bad.push(`affiche ${name} : la structure change d'un jeu à l'autre, ${JSON.stringify(at)}`);
 // JEU-170 (Glums 28/12): a present may allow several levels, only a round won opens the next one, in every game; the scene
 // of the present lights up no level that is still closed
 { const { ctx, p } = await open('');

@@ -91,7 +91,7 @@ function miniWords(need=6){const P=window.LECT&&LECT.PACKS;if(!P)return [];const
 function miniMemGrid(n){const cp=n<=16?4:n<=20?5:n<=24?6:6,cl=n<=12?6:n<=18?6:n<=24?8:9;
  return `--cp:${cp};--rp:${Math.ceil(n/cp)};--cl:${cl};--rl:${Math.ceil(n/cl)};--mwl:${n>18?1100:900}px`}
 const miniMemN=l=>Math.max(4,l+3);
-function miniMemory(cat){miniAffiche('memory',{say:tt('Trouve les paires : un mot et son image !'),decor:'lecture-1',hero:afMemory(),but:tt('{n} paires',{n:miniMemN(miniLv('memory'))}),start:()=>miniMemoryPlay(cat)})}
+function miniMemory(cat){miniAffiche('memory',{say:tt('Trouve les paires : un mot et son image !'),decor:'lecture-1',hero:afMemory(),but:tt('{n} paires',{n:miniMemN(miniLv('memory'))}),pic:'<span class="afcards"><i></i><i></i></span>',start:()=>miniMemoryPlay(cat)})}
 function miniMemoryPlay(cat){const lv=miniLv('memory'),NP=miniMemN(lv),W=[...miniWords(NP)].sort(()=>Math.random()-.5),seen=new Set(),six=[];
  for(const x of W){if(seen.has(x.e)||seen.has(x.w))continue;seen.add(x.e);seen.add(x.w);six.push(x);if(six.length===NP)break}
  if(six.length<3){view().innerHTML=`<p class="note">${tt('Pas encore assez de mots : continue la Lecture !')}</p>`;return}
@@ -153,7 +153,7 @@ const MINI_LV={motsmeles:l=>({S:7+Math.floor(l/3),n:Math.min(8,4+Math.floor(l/2)
 function miniWordList(){const lang=(dLangs()[0])||'fr-FR',top=Math.max(16,Math.min(100,nRange(nLevel(lang),lang)[1])),out=[];
  for(let n=0;n<=top;n++){let w;try{w=NumWords.say(n,lang)}catch(e){w=''}w=String(w||'').toUpperCase();if(/^[\p{L}]{2,8}$/u.test(w)&&!out.some(x=>x.w===w))out.push({n,w})}
  return {lang,words:out}}
-function miniMotsMeles(cat){miniAffiche('motsmeles',{say:tt('Trouve les nombres cachés : glisse ton doigt sur chaque mot !'),decor:'dictee-3',hero:afMots(),but:tt('tous les nombres'),start:()=>miniMotsPlay(cat)})}
+function miniMotsMeles(cat){miniAffiche('motsmeles',{say:tt('Trouve les nombres cachés : glisse ton doigt sur chaque mot !'),decor:'dictee-3',hero:afMots(),but:tt('{n} nombres',{n:MINI_LV.motsmeles(miniLv('motsmeles')).n}),pic:'<b class="afnum">12</b>',start:()=>miniMotsPlay(cat)})}
 function miniMotsPlay(cat){const {lang,words}=miniWordList(),P=MINI_LV.motsmeles(miniLv('motsmeles')),S=lang==='zh-CN'?Math.min(P.S,6)-1:P.S;let pick5=shuffle(words.filter(x=>[...x.w].length<=S)).slice(0,P.n);
  // place the words across or down, never crossing a different letter; random letters fill the rest
  let G,placed;for(let t=0;t<60;t++){G=Array.from({length:S},()=>Array(S).fill(''));placed=[];
