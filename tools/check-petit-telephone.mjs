@@ -18,7 +18,9 @@ const seed = (lang, L) => ({ 'devoirs-content': S({ sections: ['maths', 'histoir
 const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const open = async (lang, L) => { const p = await b.newPage({ viewport: { width: 360, height: 640 }, reducedMotion: 'reduce' }); p.on('pageerror', e => bad.push(`${lang} : erreur JavaScript ${e.message}`));
   await p.addInitScript(s => { for (const k in s) if (localStorage.getItem(k) == null) localStorage.setItem(k, s[k]); }, seed(lang, L)); await p.goto(pathToFileURL(resolve(root, 'index.html')).href); await p.waitForFunction(() => typeof testIntro === 'function' && document.getElementById('view')?.firstElementChild);
-  // the bundled font, not the wider one shown while it loads
+  // the bundled font, not the wider one shown while it loads; and letters as wide as on a phone: the GitHub machine rounds each one
+  // to a whole pixel, which made a name of 195 px measure 215 (seen on 31/12 with Chrome 161)
+  await p.addStyleTag({ content: '*{text-rendering:geometricPrecision!important}' });
   await p.evaluate(() => Promise.all(['500', '600', '700'].map(w => document.fonts.load(w + ' 15px Fredoka'))));
   await p.evaluate(() => { window.W = ms => new Promise(f => setTimeout(f, ms)); window.pendingReveals = () => {}; window.OTE = () => { document.querySelectorAll('.as-lock,#ftue,#reveal,#ftip,.gtip').forEach(x => x.remove()); document.documentElement.classList.remove('as-locked'); }; OTE(); }); return p; };
 
@@ -43,10 +45,10 @@ const open = async (lang, L) => { const p = await b.newPage({ viewport: { width:
       arenaStart('maths', niv(k), ''); runMaths({ id: 'test', title: 'Test' }, [q, q, q], true); await W(130); OTE(); scrollTo(0, 0);
       const a = [...document.querySelectorAll('#view :is(.pad,.choices,.cmp,#mok)')].filter(e => e.getClientRects().length); if (!a.length || !document.body.classList.contains('battle')) continue; vus++;
       const over = Math.round(Math.max(...a.map(e => e.getBoundingClientRect().bottom)) - innerHeight); if (over > 12) out.push(`combat, ${t} : réponses ${over} px sous le bas de l'écran`);
-      const n = document.querySelector('#arena .fname'), f = document.querySelector('.top button, .top .back'); if (n && f) { const g = document.createRange(); g.selectNodeContents(n); if (g.getBoundingClientRect().left < f.getBoundingClientRect().right - 1) out.push(`combat : « ${n.textContent} » passe sous la flèche`); if (n.scrollWidth > n.clientWidth + 1) out.push(`combat : « ${n.textContent} » est coupé`); } }
+      const n = document.querySelector('#arena .fname'), f = document.querySelector('.top button, .top .back'); if (n && f) { const g = document.createRange(); g.selectNodeContents(n); if (g.getBoundingClientRect().left < f.getBoundingClientRect().right - 1) out.push(`combat : « ${n.textContent} » passe sous la flèche`); if (n.scrollWidth > n.clientWidth + 1) out.push(`combat : « ${n.textContent} » est coupé (${n.scrollWidth} px pour ${n.clientWidth})`); } }
     // every monster of every subject, as its name is drawn above the fight
     let noms = 0; for (const [c, l] of [['maths', ''], ['lecture', 'fr-FR'], ['orthographe', 'fr-FR'], ['geo', ''], ['science', ''], ['histoire', '']]) for (let L = 0; L < 24; L++) { try { arenaStart(c, L, l); } catch (e) { continue; }
-      const n = document.querySelector('#arena:not(.bossar) .fname'); if (!n || !n.getClientRects().length) continue; noms++; if (n.scrollWidth > n.clientWidth + 1) out.push(`combat, ${c} : « ${n.textContent} » est coupé`); }
+      const n = document.querySelector('#arena:not(.bossar) .fname'); if (!n || !n.getClientRects().length) continue; noms++; if (n.scrollWidth > n.clientWidth + 1) out.push(`combat, ${c} : « ${n.textContent} » est coupé (${n.scrollWidth} px pour ${n.clientWidth})`); }
     if (noms < 80) out.push(`${noms} noms de monstres vus, le contrôle ne prouve rien`);
     if (vus < 25) out.push(`${vus} questions de maths vues en combat, le contrôle ne prouve rien`); arenaStop(); battle = null; return out; }, TYPES)); await p.close(); }
 
