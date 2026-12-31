@@ -59,10 +59,11 @@ function gearGo(c){return c==='dictee'?'#orthographe/test':'#'+c+'/test'}
 function lgBonusLine(){if(!lgBonusOn()||lgBonusN()>=ladderOf('dictee').length)return '';const top=lgTop();let at=1;while(at<=top&&lgAll(at))at++;if(at>top)return '';
  return `<p class="bonusline"><span class="bic">🏅</span> <span>${pl(at,tt('Cadeau bonus : {n} monstre par langue',{n:at}),tt('Cadeau bonus : {n} monstres par langue',{n:at}))}</span> ${catLangs('orthographe').map(l=>{const w=gotN('orthographe',l),ok=w>=at||lgCap(l)<at;
   return `<span class="bfl${ok?' ok':''}">${LANGS[l].flag} ${ok?'✓':w+' / '+at}</span>`}).join(' ')}</p>`}
-// how many monsters she has beaten in a subject, every language together (not the count of its presents)
+// how many monsters she has beaten in a subject, every language shown on its page together (not the count of its presents)
 // JEU-75: the monsters really met and beaten (a child placed further does not count the skipped ones)
+// LOC-22: only the languages the page shows, so the bravo matches the rows under it after a change of language
 function beaten(cat){if(!langCat(cat))return gotN(cat);
- return [...new Set([...Object.keys(LANGS),...profLangs()])].reduce((t,l)=>t+gotN(cat,l),0)}
+ return catLangs(cat).reduce((t,l)=>t+gotN(cat,l),0)}
 // PAR-38: until 4.143 a mistake of Lecture was kept without its language, only named at the end of its title when it was
 // not French (« … · en-GB »)
 function lectLang(x){return (/ · ([a-z]{2}-[A-Z]{2})$/.exec(x.th||'')||[])[1]||'fr-FR'}

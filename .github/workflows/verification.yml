@@ -88,6 +88,8 @@ jobs:
         run: node tools/check-combat-langue.mjs
       - name: Une progression par programme, rien de perdu en changeant de langue (LOC-19)
         run: node tools/check-programmes.mjs
+      - name: Le bravo de Lecture et d'Orthographe ne compte que les langues de la page (LOC-22)
+        run: node tools/check-bravo-langue.mjs
       - name: Lecture anglaise sans dessin trompeur ni mot américain (CON-183)
         run: node tools/check-dessins-anglais.mjs
       - name: Notions du Year 2, trois nombres et mesures à comparer (CON-184)
