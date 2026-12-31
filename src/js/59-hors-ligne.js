@@ -12,7 +12,7 @@ const hlPhone=()=>trkDevice()==='telephone'&&localStorage.getItem(HL_K)!=='tout'
 function hlFiles(j){const out=[],V=(j.voix||{})[UIL]||(j.voix||{}).fr||{},id=encodeURIComponent(VOX.id);
  for(const k in V){const [c,l]=k.split('.');if(l?!catLangs(c).includes(l):UIL==='zh')continue;
   const L=c==='*'?0:level(c,l||undefined);
-  for(const [n,d,keys] of V[k]){const near=c==='*'||n>=L-1&&n<=L+2;keys.split(' ').forEach(x=>out.push([`voix/${d}/${x}.mp3?v=${id}`,near?0:2]))}}
+  for(const [n,d,keys] of V[k]){const near=c==='*'||n>=L-1&&n<=L+2;keys.split(' ').forEach(x=>out.push([`voix/${d}/${x}.mp3?v=${voxV(d+'/'+x)}`,near?0:2]))}}
  (j.art||'').split(' ').forEach(f=>f&&out.push(['art/'+f,/^(lw|lieux)\//.test(f)?0:1]));
  const g=(j.grib||{})[UIL];if(g&&VOX[g])VOX[g].forEach(x=>out.push([`voix/${g}/${x}.mp3?v=${id}${GVOX_V}`,1]));
  return out.sort((a,b)=>a[1]-b[1])}
@@ -21,6 +21,8 @@ async function hlStored(){const s=new Set();for(const n of await caches.keys())i
 async function hlWork(){if(VOX_WAIT)await VOX_WAIT;if(!VOX||typeof C==='undefined'||!C)return;
  const r=await fetch('hors-ligne.json');if(!r.ok)return;
  const all=hlFiles(await r.json()).filter(x=>!hlPhone()||x[1]===0),have=await hlStored(),todo=all.filter(x=>!have.has(hlPath(x[0])));hlAll=all.length;hlHave=hlAll-todo.length;hlShow();
+ // a clip changed under the same name (VOX_REDO) counts as kept: asked again, sw.js fetches it only if its copy is the old one
+ if(navigator.onLine!==false)for(const [u] of all)if(/-r\d+$/.test(u)&&!todo.some(x=>x[0]===u))await fetch(u).then(x=>x.blob()).catch(()=>{});
  if(!todo.length||navigator.onLine===false)return;let miss=0;
  // three at a time, and none while the app is aside or once the network is gone
  await Promise.all([0,1,2].map(async()=>{while(todo.length&&miss<6&&navigator.onLine!==false&&!document.hidden){const [u]=todo.shift();
