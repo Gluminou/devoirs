@@ -2122,7 +2122,7 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
 .q,body.battle .pb,.intro .heard{text-wrap:balance}
 .fxpage>.fxlist{margin-top:14px}
 @media (max-width:400px){.item.ex .tx small{white-space:normal;text-wrap:balance}.ept button{white-space:nowrap}}
-@media (max-width:600px) and (max-height:760px){body.battle .arena:not(.bossar) .atop .fname{font-size:15px;line-height:25.5px;max-width:calc(100% - 100px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media (max-width:600px) and (max-height:760px){body.battle .arena:not(.bossar) .atop .fname{font-size:15px;line-height:25.5px;max-width:calc(100% - 100px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.battle .arena:not(.bossar) .atop .fname.long{font-size:13px}}
 @media (max-width:600px) and (max-height:760px){
  body.battle .choices:not(.pics) button{min-height:50px;padding-block:3px;font-size:21px;line-height:1.15}
  body.battle .choices.pics button{min-height:64px;padding-block:3px}
@@ -4854,7 +4854,7 @@ function runIntro(cat,lang,L,run,resume,extra){const n=monsterName(L,cat,lang),l
  setTimeout(()=>{if($('fight'))gSpeak(tt("Ton combat n'est pas fini. On le reprend !"))},300);
  $('fight').onclick=()=>{const r=runGet(cat,lang);if(!r)return route();if(r.i>0)r.p=(r.p||0)+1;runSave(r);arenaStart(cat,L,lang);track('test_reprise',{c:cat,l:lang,n:L,p:r.p,run:runId(r)});resume(r)}}
 function arenaHTML(cat,L,lang){const hits=hitsToWin(L),dmg=5+5*L;battle={cat,L,lang,hits,dmg,max:hits*dmg,hp:hits*dmg,dead:false};
- const room=bossClass(cat,lang,L)?bossRoom(cat,L):'';return `<div class="arena${room?' bossar':''}" id="arena"${room}><div class="atop"><div class="fname">${tt('Niveau {L} · {name}',{L:L+1,name:esc(monsterName(L,cat,lang))})}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${hpBoxes(hits,0)}</span></div></div>
+ const room=bossClass(cat,lang,L)?bossRoom(cat,L):'',nom=tt('Niveau {L} · {name}',{L:L+1,name:esc(monsterName(L,cat,lang))});return `<div class="arena${room?' bossar':''}" id="arena"${room}><div class="atop"><div class="fname${nom.length>27?' long':''}">${nom}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${hpBoxes(hits,0)}</span></div></div>
   <div class="afield"><div class="me mascot m-idle">${avatarSVG('')}</div><div class="foe"><div class="monster idle${bossClass(cat,lang,L)?' boss':''}" id="mon" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div></div><div class="shot" id="shot"></div></div>`}
 function battleHit(){if(battle&&battle.trial)battle.trial.log.push(1);if(!battle||battle.dead)return;battle.hp=Math.max(0,battle.hp-battle.dmg);const m=$('mon'),s=$('shot');if(!m)return;
  const fx=fxCur(),meEl=document.querySelector('.arena .me'); // JEU-53: her battle effect, else the classic star

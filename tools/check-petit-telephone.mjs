@@ -3,7 +3,7 @@
 //   JEU-191  « Les prochains diplômes » montre un diplôme encore gagnable, jamais celui d'une classe déjà passée ;
 //   LOC-21   la touche espace du clavier est traduite ;
 //   JEU-192  en combat de maths, les réponses restent à l'écran (l'image se réduit, jamais le combat ni les mots) ;
-//   JEU-193  le nom du monstre ne passe pas sous la flèche ;
+//   JEU-193  le nom du monstre ne passe pas sous la flèche et se lit en entier, dans toutes les matières ;
 //   JEU-194  l'œuf d'un familier se voit même si son dessin ne se charge pas.
 //   node tools/check-petit-telephone.mjs
 import { chromium } from 'playwright';
@@ -18,6 +18,8 @@ const seed = (lang, L) => ({ 'devoirs-content': S({ sections: ['maths', 'histoir
 const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const open = async (lang, L) => { const p = await b.newPage({ viewport: { width: 360, height: 640 }, reducedMotion: 'reduce' }); p.on('pageerror', e => bad.push(`${lang} : erreur JavaScript ${e.message}`));
   await p.addInitScript(s => { for (const k in s) if (localStorage.getItem(k) == null) localStorage.setItem(k, s[k]); }, seed(lang, L)); await p.goto(pathToFileURL(resolve(root, 'index.html')).href); await p.waitForFunction(() => typeof testIntro === 'function' && document.getElementById('view')?.firstElementChild);
+  // the bundled font, not the wider one shown while it loads
+  await p.evaluate(() => Promise.all(['500', '600', '700'].map(w => document.fonts.load(w + ' 15px Fredoka'))));
   await p.evaluate(() => { window.W = ms => new Promise(f => setTimeout(f, ms)); window.pendingReveals = () => {}; window.OTE = () => { document.querySelectorAll('.as-lock,#ftue,#reveal,#ftip,.gtip').forEach(x => x.remove()); document.documentElement.classList.remove('as-locked'); }; OTE(); }); return p; };
 
 { const p = await open('en', 'en-GB');
@@ -42,6 +44,10 @@ const open = async (lang, L) => { const p = await b.newPage({ viewport: { width:
       const a = [...document.querySelectorAll('#view :is(.pad,.choices,.cmp,#mok)')].filter(e => e.getClientRects().length); if (!a.length || !document.body.classList.contains('battle')) continue; vus++;
       const over = Math.round(Math.max(...a.map(e => e.getBoundingClientRect().bottom)) - innerHeight); if (over > 12) out.push(`combat, ${t} : réponses ${over} px sous le bas de l'écran`);
       const n = document.querySelector('#arena .fname'), f = document.querySelector('.top button, .top .back'); if (n && f) { const g = document.createRange(); g.selectNodeContents(n); if (g.getBoundingClientRect().left < f.getBoundingClientRect().right - 1) out.push(`combat : « ${n.textContent} » passe sous la flèche`); if (n.scrollWidth > n.clientWidth + 1) out.push(`combat : « ${n.textContent} » est coupé`); } }
+    // every monster of every subject, as its name is drawn above the fight
+    let noms = 0; for (const [c, l] of [['maths', ''], ['lecture', 'fr-FR'], ['orthographe', 'fr-FR'], ['geo', ''], ['science', ''], ['histoire', '']]) for (let L = 0; L < 24; L++) { try { arenaStart(c, L, l); } catch (e) { continue; }
+      const n = document.querySelector('#arena:not(.bossar) .fname'); if (!n || !n.getClientRects().length) continue; noms++; if (n.scrollWidth > n.clientWidth + 1) out.push(`combat, ${c} : « ${n.textContent} » est coupé`); }
+    if (noms < 80) out.push(`${noms} noms de monstres vus, le contrôle ne prouve rien`);
     if (vus < 25) out.push(`${vus} questions de maths vues en combat, le contrôle ne prouve rien`); arenaStop(); battle = null; return out; }, TYPES)); await p.close(); }
 
 // JEU-194 : opened from a file, the browser refuses the drawings of the familiars to WebGL: the very case to test

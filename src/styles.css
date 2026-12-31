@@ -2433,7 +2433,7 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
 .q,body.battle .pb,.intro .heard{text-wrap:balance}
 .fxpage>.fxlist{margin-top:14px}
 @media (max-width:400px){.item.ex .tx small{white-space:normal;text-wrap:balance}.ept button{white-space:nowrap}}
-@media (max-width:600px) and (max-height:760px){body.battle .arena:not(.bossar) .atop .fname{font-size:15px;line-height:25.5px;max-width:calc(100% - 100px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media (max-width:600px) and (max-height:760px){body.battle .arena:not(.bossar) .atop .fname{font-size:15px;line-height:25.5px;max-width:calc(100% - 100px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.battle .arena:not(.bossar) .atop .fname.long{font-size:13px}}
 /* JEU-192 (31/12): a small phone in a fight: the maths answers as low as the geography ones, « Écouter » thinner */
 @media (max-width:600px) and (max-height:760px){
  body.battle .choices:not(.pics) button{min-height:50px;padding-block:3px;font-size:21px;line-height:1.15}
