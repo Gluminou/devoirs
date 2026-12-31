@@ -2521,3 +2521,7 @@ body.sbx .ftip.own{bottom:auto}
 .gc .cpic svg.gsky{display:block;width:112px;height:84px;border-radius:10px}@media (max-width:600px),(max-height:800px){.gc .cpic svg.gsky{width:76px;height:57px}}
 @media (max-width:600px){.bigpic svg.gscene.gkey{width:100%}body.battle .bigpic:has(+.gchoices) svg.gkey{width:100%;height:auto}}
 @media (min-width:700px) and (min-height:1000px){body.battle .bigpic:has(+.gchoices) svg.gkey{width:min(700px,100%);height:auto}}
+/* CON-178 (31/12): in a fight on a small phone or in a low window, the listening questions (French too) stay whole on the screen: the
+   ear, a mere ornament, leaves its place, and the four pictures stand on one row when the window is wide */
+@media (max-height:700px){body.battle .lwrap .lbig.lsm[aria-hidden]{display:none}body.battle .lwrap .lline{min-height:46px}body.battle .lwrap .lbig.lsm img{max-height:48px}}
+@media (min-width:900px) and (max-height:700px){body.battle .lwrap .lpics.sc:has(>.lpic:nth-child(4):last-child){grid-template-columns:repeat(4,1fr);width:min(820px,100%)}}
