@@ -173,12 +173,17 @@ async function back(d, old, keep) { // app closed: the storage goes back, except
   const A = await device('A'), B = await device('B'); await open(A); await sync(A); await open(B); await sync(B);
   await A.page.evaluate(() => store.set('devoirs.mission', { d: '2026-12-28', list: [{ c: 'maths' }, { c: 'science' }], done: [0, 1] })); await sync(A); await A.page.close();
   // B (the phone) finishes the challenges of today; A (the iPad), offline, still had those of another day, and does one
-  A.off(true); await open(A); const list = (await A.page.evaluate(() => missionToday())).list; await A.page.evaluate(() => missionMark(missionToday().list[0].c)); expect((await get(A, 'devoirs.mission')).done.length === 1, 'Défis : A n\'a pas compté son défi');
-  await sync(B); await B.page.evaluate(() => { store.set('devoirs.mission', null); const m = missionToday(); m.list.forEach(x => missionMark(x.c)); store.set('devoirs.missionshow', -1); }); await sync(B);
+  A.off(true); await open(A); const list = (await A.page.evaluate(() => missionToday())).list; await A.page.evaluate(() => { const x = missionToday().list[0]; missionMark(x.c, x.l); }); expect((await get(A, 'devoirs.mission')).done.length === 1, 'Défis : A n\'a pas compté son défi');
+  await sync(B); await B.page.evaluate(() => { store.set('devoirs.mission', null); const m = missionToday(); m.list.forEach(x => missionMark(x.c, x.l)); store.set('devoirs.missionshow', -1); }); await sync(B);
   expect(inRepo('devoirs.missionstk') === 4, `Défis : ${inRepo('devoirs.missionstk')} tampons après B au lieu de 4`);
   A.off(false); await sync(A); await sync(B);
   for (const d of [A, B]) { const m = await get(d, 'devoirs.mission'); expect(m.done.length === m.list.length, `Défis : ${d.name} a encore ${m.list.length - m.done.length} défi(s) à refaire alors qu'ils sont finis sur B`);
-    await d.page.evaluate(() => missionToday().list.forEach(x => missionMark(x.c))); expect(await num(d, 'devoirs.missionstk') === 4, `Défis : ${d.name} gagne un deuxième tampon le même jour`); }
+    await d.page.evaluate(() => missionToday().list.forEach(x => missionMark(x.c, x.l))); expect(await num(d, 'devoirs.missionstk') === 4, `Défis : ${d.name} gagne un deuxième tampon le même jour`); }
+  // JEU-159: a challenge has a language: the same three subjects whose language differs (or is missing) on one device are still the same challenges
+  const un = await A.page.evaluate(() => { const m = (l, done) => JSON.stringify({ d: '2026-12-31', v: 2, list: [{ c: 'maths' }, l ? { c: 'lecture', l } : { c: 'lecture' }, { c: 'geo' }], done }), f = (a, b) => JSON.parse(MM_MERGE('devoirs.mission', null, a, b, true));
+    return [f(m('fr-FR', [0, 1]), m('zh-CN', [2])), f(m('fr-FR', [1]), m('', [0]))]; });
+  expect(un[0].done.length === 3 && un[0].list[1].l === 'zh-CN', 'Défis : deux langues différentes selon l\'appareil, ce qui est fait se perd');
+  expect(un[1].done.length === 2 && un[1].list[1].l === 'fr-FR', 'Défis : une langue connue d\'un seul appareil se perd à la synchronisation');
   expect(list.length > 1, 'Défis : une seule matière, le contrôle ne prouve rien'); await A.ctx.close(); await B.ctx.close();
 }
 
