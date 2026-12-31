@@ -40,7 +40,7 @@ function catHome(cat){if(catSoon(cat))return soonPage(cat);header(CATS[cat].name
  const v=beaten(cat);
  // JEU-118 (Glums 26/12): three big buttons, a picture and one word each; the sentences under them are gone. The fight shows
  // the next monster. Two things are still written: a fight left in the middle, a class finished.
- const ls=catLangs(cat),lg=l=>langCat(cat)?l:'',L0=ls.find(l=>runGet(cat,lg(l)))??ls.find(l=>!cdOf(cat,lg(l)))??ls[0]??'',mon=level(cat,L0||undefined),fight=!langCat(cat)&&runGet(cat)?tt("Ton combat t'attend !"):!langCat(cat)&&classDone(cat)?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):''; // JEU-60
+ const ls=catLangs(cat),lg=l=>langCat(cat)?l:'',L0=ls.find(l=>runGet(cat,lg(l)))??ls.find(l=>!cdOf(cat,lg(l)))??ls[0]??'',mon=level(cat,L0||undefined),fight=!langCat(cat)&&runGet(cat)?tt("Ton combat t'attend !"):ls.length&&ls.every(l=>classDone(cat,lg(l)||undefined))?tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):''; // JEU-60, JEU-186: Lecture and Orthographe too, once each of her languages is done
  const only=ftuePicking(); // PAR-68 (Glums 26/12): before her very first fight, nothing but « Test »
  // JEU-107 (Glums 26/12): a monster asleep after a lost fight (the very first one too): the page says so and the Exercice
  // button shows how to wake it, instead of « Prête pour ton premier monstre ? »
