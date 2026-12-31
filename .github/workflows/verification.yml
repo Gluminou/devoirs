@@ -268,6 +268,11 @@ jobs:
       - name: Le serveur des statistiques de la bêta suit les règles
         run: node tools/test-serveur-stats.mjs
 
+      # Règle d'accès (TEC-68) : chaque version de la page n'appelle que ses propres services, une adresse inconnue est
+      # refusée, et les écrans, les sons et les images marchent sous cette règle.
+      - name: La page n'appelle que les adresses prévues
+        run: node tools/check-acces.mjs
+
       # Comptes des familles de la version vendue (BIZ-03, Supabase) : serveur-comptes/schema.sql rejoué sur le Postgres
       # du runner (chaque famille ne voit que ses lignes, suppression du compte, ménage à 12 mois), puis comptes.js dans
       # Chromium contre un faux Supabase (connexion par code, synchronisation entre deux appareils, déconnexion).

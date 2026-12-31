@@ -12,6 +12,10 @@
 //   GET /attente la liste, pour envoyer les invitations (même clé RAPPORT). DELETE /attente?email=… la retire.
 //   chaque nuit  les lignes de plus de 25 mois sont effacées (exemption « mesure d'audience » de la CNIL).
 //
+// Qui peut envoyer (TEC-68) : seulement les sites écrits dans ORIGINE ; sans ORIGINE, personne. Un programme peut imiter
+// un site : chaque envoi compte donc aussi dans une limite par jour (LIMITES), par installation et au total. Les compteurs
+// (table compteurs) ne gardent que le numéro au hasard de l'installation, jamais l'adresse IP, et sont effacés chaque nuit.
+//
 // Les tests : node tools/test-serveur-stats.mjs (sans Cloudflare : une fausse base en mémoire).
 export const CHAMPS = {
   session_debut: ['v', 'app', 'j', 'cv', 'en'], arriere_plan: [], ecran: ['p', 'd'], ftue_etape: ['etape'],
@@ -34,22 +38,33 @@ export const CHAMPS = {
 };
 const MAX_CORPS = 100_000, MAX_EV = 500, GARDE_JOURS = 760; // 25 mois
 
-// ORIGINE : une adresse ou plusieurs séparées par des virgules (l'app de la bêta, la page de présentation)
-const origine = (env, req) => {
-  const l = String(env.ORIGINE || '*').split(',').map(x => x.trim()).filter(Boolean), o = req && req.headers.get('Origin');
-  return l.includes('*') ? '*' : o && l.includes(o) ? o : l[0];
+// événements par jour pour une installation et pour toutes, inscriptions par jour à la liste d'attente. Une famille envoie
+// 100 à 300 événements par séance : un gros retard d'envoi se rattrape les jours suivants, l'app garde ce qui est refusé.
+export const LIMITES = { installation: 3000, total: 50_000, attente: 300 };
+
+// ORIGINE : une adresse ou plusieurs séparées par des virgules (l'app de la bêta, la page de présentation), jamais « * »
+const permise = (env, req) => {
+  const o = req.headers.get('Origin');
+  return !!o && o !== 'null' && String(env.ORIGINE || '').split(',').map(x => x.trim().replace(/\/$/, '')).filter(x => x && x !== '*').includes(o);
 };
 const entetes = (env, req) => ({
-  'Access-Control-Allow-Origin': origine(env, req), Vary: 'Origin',
+  ...(permise(env, req) ? { 'Access-Control-Allow-Origin': req.headers.get('Origin') } : {}), Vary: 'Origin',
   'Access-Control-Allow-Methods': 'POST, GET, DELETE, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
   'Access-Control-Max-Age': '86400',
   'Cache-Control': 'no-store',
 });
-let REQ = null; // la requête en cours (pour l'en-tête CORS)
-const reponse = (env, code, corps) => new Response(corps == null ? null : JSON.stringify(corps), {
-  status: code, headers: { ...entetes(env, REQ), ...(corps == null ? {} : { 'Content-Type': 'application/json' }) },
+const reponse = (code, corps) => new Response(corps == null ? null : JSON.stringify(corps), {
+  status: code, headers: corps == null ? {} : { 'Content-Type': 'application/json' },
 });
+const jourUTC = () => new Date().toISOString().slice(0, 10);
+const tropGros = (req, max) => +(req.headers.get('Content-Length') || 0) > max; // refusé avant même d'être lu
+
+// ajoute n au compteur du jour ; false quand la limite est dépassée
+async function sousLimite(env, cle, n, max) {
+  const r = await env.DB.prepare('INSERT INTO compteurs (jour, cle, n) VALUES (?1, ?2, ?3) ON CONFLICT (jour, cle) DO UPDATE SET n = n + ?3 RETURNING n').bind(jourUTC(), cle, n).first();
+  return !!r && r.n <= max;
+}
 
 // un événement propre, ou null
 export function nettoie(x, maintenant) {
@@ -68,47 +83,50 @@ export function nettoie(x, maintenant) {
 }
 
 async function recoit(req, env) {
-  const texte = await req.text();
-  if (texte.length > MAX_CORPS) return reponse(env, 413, { erreur: 'trop gros' });
-  let lot; try { lot = JSON.parse(texte); } catch { return reponse(env, 400, { erreur: 'JSON illisible' }); }
+  const texte = tropGros(req, MAX_CORPS) ? null : await req.text();
+  if (texte == null || texte.length > MAX_CORPS) return reponse(413, { erreur: 'trop gros' });
+  let lot; try { lot = JSON.parse(texte); } catch { return reponse(400, { erreur: 'JSON illisible' }); }
   if (!lot || lot.app !== 'devoirs' || typeof lot.id !== 'string' || !/^[0-9a-f]{16}$/.test(lot.id) || !Array.isArray(lot.ev))
-    return reponse(env, 400, { erreur: 'lot invalide' });
-  const v = typeof lot.v === 'string' ? lot.v.slice(0, 20) : '', jour = new Date().toISOString().slice(0, 10);
+    return reponse(400, { erreur: 'lot invalide' });
+  const v = typeof lot.v === 'string' ? lot.v.slice(0, 20) : '', jour = jourUTC();
   const ev = lot.ev.slice(0, MAX_EV).map(x => nettoie(x, Date.now())).filter(Boolean);
   if (ev.length) {
+    if (!await sousLimite(env, lot.id, ev.length, LIMITES.installation) || !await sousLimite(env, 'total', ev.length, LIMITES.total))
+      return reponse(429, { erreur: 'trop d\'envois aujourd\'hui' });
     const ins = env.DB.prepare('INSERT OR IGNORE INTO evenements (recu, install, version, t, session, e, champs) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)');
     await env.DB.batch(ev.map(x => ins.bind(jour, lot.id, v, x.t, x.s, x.e, JSON.stringify(x.f))));
   }
-  return reponse(env, 204);
+  return reponse(204);
 }
 
 const cleOk = (req, env) => !!env.RAPPORT && (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '') === env.RAPPORT;
 const EMAIL = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,100}\.[a-z]{2,24}$/i;
 async function attente(req, env, url) {
   if (req.method === 'POST') {
-    const texte = await req.text();
-    if (texte.length > 2000) return reponse(env, 413, { erreur: 'trop gros' });
-    let x; try { x = JSON.parse(texte); } catch { return reponse(env, 400, { erreur: 'JSON illisible' }); }
+    const texte = tropGros(req, 2000) ? null : await req.text();
+    if (texte == null || texte.length > 2000) return reponse(413, { erreur: 'trop gros' });
+    let x; try { x = JSON.parse(texte); } catch { return reponse(400, { erreur: 'JSON illisible' }); }
     const email = String(x && x.email || '').trim().toLowerCase();
-    if (!EMAIL.test(email)) return reponse(env, 400, { erreur: 'adresse invalide' });
+    if (!EMAIL.test(email)) return reponse(400, { erreur: 'adresse invalide' });
     const enfants = Math.min(6, Math.max(1, Math.round(+x.enfants) || 1));
     const classe = ['PS-GS', 'CP', 'CE1', 'CE2', 'autre'].includes(x.classe) ? x.classe : 'autre';
     const langue = ['fr', 'en', 'zh'].includes(x.langue) ? x.langue : 'fr';
+    if (!await sousLimite(env, 'attente', 1, LIMITES.attente)) return reponse(429, { erreur: 'trop d\'inscriptions aujourd\'hui' });
     await env.DB.prepare('INSERT OR IGNORE INTO attente (email, enfants, classe, langue, jour) VALUES (?1, ?2, ?3, ?4, ?5)')
-      .bind(email, enfants, classe, langue, new Date().toISOString().slice(0, 10)).run();
-    return reponse(env, 204);
+      .bind(email, enfants, classe, langue, jourUTC()).run();
+    return reponse(204);
   }
-  if (!cleOk(req, env)) return reponse(env, 401, { erreur: 'clé refusée' });
+  if (!cleOk(req, env)) return reponse(401, { erreur: 'clé refusée' });
   if (req.method === 'DELETE') {
     await env.DB.prepare('DELETE FROM attente WHERE email = ?1').bind(String(url.searchParams.get('email') || '').trim().toLowerCase()).run();
-    return reponse(env, 204);
+    return reponse(204);
   }
   const r = await env.DB.prepare('SELECT email, enfants, classe, langue, jour FROM attente ORDER BY jour').all();
-  return reponse(env, 200, r.results || []);
+  return reponse(200, r.results || []);
 }
 
 async function rapport(req, env) {
-  if (!cleOk(req, env)) return reponse(env, 401, { erreur: 'clé refusée' });
+  if (!cleOk(req, env)) return reponse(401, { erreur: 'clé refusée' });
   const depuis = Math.floor(Date.now() / 1000) - 7 * 86400, q = (sql, ...a) => env.DB.prepare(sql).bind(...a);
   const [familles, sessions, parEvenement, combats, reponses] = await env.DB.batch([
     q('SELECT COUNT(DISTINCT install) AS n FROM evenements WHERE t >= ?1', depuis),
@@ -117,24 +135,31 @@ async function rapport(req, env) {
     q("SELECT json_extract(champs, '$.c') AS matiere, json_extract(champs, '$.r') AS resultat, COUNT(*) AS n FROM evenements WHERE t >= ?1 AND e = 'test_fin' GROUP BY matiere, resultat", depuis),
     q("SELECT json_extract(champs, '$.c') AS matiere, ROUND(AVG(json_extract(champs, '$.r')) * 100) AS justes_pct, COUNT(*) AS n FROM evenements WHERE t >= ?1 AND e = 'reponse' GROUP BY matiere", depuis),
   ]);
-  return reponse(env, 200, {
+  return reponse(200, {
     du: new Date(depuis * 1000).toISOString().slice(0, 10), familles: familles.results[0]?.n || 0, sessions: sessions.results[0]?.n || 0,
     evenements: parEvenement.results, combats: combats.results, reponses: reponses.results,
   });
 }
 
+async function route(req, env) {
+  const url = new URL(req.url);
+  if (['POST', 'OPTIONS'].includes(req.method) && !permise(env, req)) return reponse(403, { erreur: 'site non autorisé' });
+  if (req.method === 'OPTIONS') return reponse(204);
+  if (url.pathname === '/attente' && ['POST', 'GET', 'DELETE'].includes(req.method)) return attente(req, env, url);
+  if (req.method === 'POST' && url.pathname === '/') return recoit(req, env);
+  if (req.method === 'GET' && url.pathname === '/rapport') return rapport(req, env);
+  return reponse(404, { erreur: 'introuvable' });
+}
+
 export default {
   async fetch(req, env) {
-    const url = new URL(req.url);
-    REQ = req;
-    if (req.method === 'OPTIONS') return reponse(env, 204);
-    if (url.pathname === '/attente' && ['POST', 'GET', 'DELETE'].includes(req.method)) return attente(req, env, url);
-    if (req.method === 'POST' && url.pathname === '/') return recoit(req, env);
-    if (req.method === 'GET' && url.pathname === '/rapport') return rapport(req, env);
-    return reponse(env, 404, { erreur: 'introuvable' });
+    const r = await route(req, env);
+    for (const [k, v] of Object.entries(entetes(env, req))) r.headers.set(k, v);
+    return r;
   },
   async scheduled(_evt, env) {
     const limite = new Date(Date.now() - GARDE_JOURS * 86400e3).toISOString().slice(0, 10);
     await env.DB.prepare('DELETE FROM evenements WHERE recu < ?1').bind(limite).run();
+    await env.DB.prepare('DELETE FROM compteurs WHERE jour < ?1').bind(jourUTC()).run();
   },
 };
