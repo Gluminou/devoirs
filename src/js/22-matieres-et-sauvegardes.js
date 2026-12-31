@@ -44,8 +44,16 @@ async function bkSave(data,why){if(!syncKey())throw new Error(tt('Aucune clé su
 function bkCheck(data){if(!data||typeof data!=='object'||Array.isArray(data))return tt("Ce fichier n'est pas une copie de Monstres Malins.");
  const ks=Object.keys(data).filter(k=>/^devoirs\./.test(k)&&k!=='devoirs.reset');if(!ks.length)return tt('Cette copie est vide : la progression de cet appareil est gardée.');
  const J=v=>{try{return JSON.parse(v)}catch(e){return undefined}},bad=ks.find(k=>{const v=data[k];if(typeof v!=='string')return true;const n=k.replace(/^devoirs\.@[^.]+\./,'devoirs.');
-  if(/^devoirs\.(lvl|ex|seen)\./.test(n)){const x=J(v);return typeof x!=='number'||!isFinite(x)||x<-1||x>999}
-  if(n==='devoirs.tests'){const x=J(v);return !Array.isArray(x)||x.some(t=>!t||typeof t!=='object')}
+  /* TEC-66 again (31/12, ChatGPT lot 3): a level of 2.5, a level of -1 (« 0 » in the summary) and a fight with nothing
+     in it ([{}]) were still offered, a level of 900 too (no fight left), and a list of presents that is not a list left
+     the app blank. A level is a whole number from 0 (-1 for an exercise not started) to the subject's monsters, a fight
+     names its subject and its score. */
+  if(/^devoirs\.(lvl|ex|seen)\./.test(n)){const x=J(v),c=n.split('.')[2],top=/^devoirs\.lvl\./.test(n)&&typeof monTotal==='function'?monTotal(c==='dictee'?'orthographe':c)+5:999;
+   return !Number.isInteger(x)||x<(/^devoirs\.lvl\./.test(n)?0:-1)||x>top}
+  // a list read with .filter or .includes: anything else left the app blank at every opening, its backups page too
+  if(/^devoirs\.(got|plus)\./.test(n)||n==='devoirs.guide'){const x=J(v);return x!==null&&!Array.isArray(x)}
+  if(n==='devoirs.tests'){const x=J(v),N=y=>Number.isInteger(y)&&y>=0&&y<=999;
+   return !Array.isArray(x)||x.some(t=>!t||typeof t!=='object'||Array.isArray(t)||typeof t.a!=='string'||!t.a||!N(t.ok)||!N(t.n)||!t.n||t.ok>t.n||typeof t.d!=='string'||!/^\d{4}-\d\d-\d\d/.test(t.d))}
   return false});
  return bad?tt('Cette copie est abîmée ({k}) : la progression de cet appareil est gardée.',{k:bad}):''}
 async function bkRead(path){let f;if(window.mmCompte)f=await mmCompte.bkRead(path);

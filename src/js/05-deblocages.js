@@ -19,10 +19,12 @@ const FIRST_ITEM={maths:1,geo:2,science:3,lecture:2,histoire:3,orthographe:3,gra
 function firstSwap(cat,base){const f=FIRST_ITEM[cat],x=store.get('devoirs.ftue',null);if(!f||!x||!x.place)return base;
  const a='A0',b='A'+f;return base.map(e=>e===a?b:e===b?a:e)}
 // base: an older ladder, for the migrations only (the swap of PAR-32 belongs to those; the ladder of JEU-63 has it built in)
-function ladderOf(cat,base){base=base?firstSwap(cat,base):ladderBase(cat);const k=keepOf(cat),got=(store.get('devoirs.got.'+cat,null)||[]).filter(e=>typeof e==='string'),bon=[...fxBonus(cat),...plusOf(cat)];
+function ladderOf(cat,base){base=base?firstSwap(cat,base):ladderBase(cat);const k=keepOf(cat),got=arrOf('devoirs.got.'+cat).filter(e=>typeof e==='string'),bon=[...fxBonus(cat),...plusOf(cat)];
  return [...got,...base.filter(e=>!got.includes(e)&&!bon.includes(e)&&!(e[0]==='A'&&+e.slice(1)<k)),...(TAILS[cat]||[]).filter(e=>!got.includes(e))]}
 // JEU-148: devoirs.plus.<cat> = the presents a child had one row ahead when the monster began to give its own row (migration 17)
-function plusOf(cat){return (store.get('devoirs.plus.'+cat,null)||[]).filter(e=>typeof e==='string')}
+function plusOf(cat){return arrOf('devoirs.plus.'+cat).filter(e=>typeof e==='string')}
+// TEC-66: a stored list that is not a list (a damaged copy put back) reads as empty instead of stopping the app
+function arrOf(k){const x=store.get(k,null);return Array.isArray(x)?x:[]}
 /* JEU-148: a present that needs another one (Glums 26/12, « elle reçoit d'abord le mini-jeu »): a child placed further may beat
    the monster that gives the next levels of a game, or makes a familiar grow, before the one that gives the game or the familiar.
    The two rows swap their presents: the missing one comes now, the other one with the monster she skipped.
