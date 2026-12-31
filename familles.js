@@ -19,6 +19,8 @@
   var ouvert = function () { return !!moi() && L.getItem(CONTENT) != null; };
   var installee = function () { return !!navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); };
   var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  // TEC-59 : sur un ordinateur, écran tactile compris, on joue dans la page : rien à installer, et une copie se range en fichier
+  var pc = !ios && /Windows NT|Macintosh|CrOS|X11|Linux x86_64/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
 
   /* ---------- le contenu chiffré ---------- */
   var octets = function (b64) { var s = atob(b64), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; };
@@ -57,7 +59,7 @@
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     var el = document.createElement('div'); el.id = 'mmfam'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
     // sur l'iPad, l'app installée a son propre stockage : ce qui est tapé dans Safari n'y arrive pas, donc on installe d'abord
-    var pas = installee() ? '' : '<h2>' + esc(tt("D'abord, installez l'app")) + '</h2><ol>' + (ios
+    var pas = installee() || pc ? '' : '<h2>' + esc(tt("D'abord, installez l'app")) + '</h2><ol>' + (ios
       ? '<li>' + esc(tt('Dans Safari, touchez le bouton Partager')) + ' ' + PARTAGE + ' ' + esc(tt("(parfois rangé dans le menu à côté de l'adresse)")) + '</li><li>' + esc(tt("Choisissez « Sur l'écran d'accueil », puis « Ajouter »")) + '</li>'
       : '<li>' + esc(tt('Dans Chrome, ouvrez le menu ⋮ en haut à droite')) + '</li><li>' + esc(tt("Choisissez « Installer et créer un raccourci », puis « Installer » (ou « Ajouter à l'écran d'accueil »)")) + '</li>') +
       '<li>' + esc(tt("Ouvrez Monstres Malins depuis sa nouvelle icône, puis tapez votre code")) + '</li></ol>';
@@ -108,7 +110,7 @@
     var j = new Date(), txt = JSON.stringify({ v: 1, app: 'devoirs', at: j.toISOString(), why: 'copie', release: typeof APP_RELEASE !== 'undefined' ? APP_RELEASE : '', data: bkSnap(), journal: parse(L.getItem('devoirs-local.track'), []) });
     var nom = 'monstres-malins-' + j.toISOString().slice(0, 10) + '.txt', f = null;
     try { f = new File([txt], nom, { type: 'text/plain' }); } catch (e) {}
-    if (f && navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f] });
+    if (!pc && f && navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f] });
     var a = document.createElement('a'), u = URL.createObjectURL(new Blob([txt], { type: 'text/plain' }));
     a.href = u; a.download = nom; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
     return Promise.resolve();
@@ -128,7 +130,7 @@
       '<div class="row" style="margin-top:28px"><button class="btn del" id="fmdel">🗑️ ' + esc(tt("Arrêter l'essai et tout effacer")) + '</button></div>';
     var q = function (s) { return el.querySelector(s); }, dit = function (ok, t) { q('#fmfb').innerHTML = '<div class="say ' + (ok ? 'ok' : 'no') + '">' + esc(t) + '</div>'; };
     q('#fmbk').onclick = function () { location.hash = '#sauvegardes'; };
-    q('#fmsave').onclick = function () { copie().then(function () { dit(true, tt('Copie enregistrée.')); }, function (e) { if (!e || e.name !== 'AbortError') dit(false, tt("La copie n'a pas pu être enregistrée.")); }); };
+    q('#fmsave').onclick = function () { copie().then(function () { dit(true, pc ? tt('Copie enregistrée dans le dossier Téléchargements.') : tt('Copie enregistrée.')); }, function (e) { if (!e || e.name !== 'AbortError') dit(false, tt("La copie n'a pas pu être enregistrée.")); }); };
     q('#fmfile').onchange = function (e) {
       var f = e.target.files[0]; e.target.value = ''; if (!f) return;
       f.text().then(function (t) { fichier = parse(t, null); return window.bkRead ? window.bkRead('fichier') : bkRead('fichier'); }).then(function (x) {

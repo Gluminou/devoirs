@@ -84,7 +84,11 @@ try {
   /* ---------- B ---------- */
   const A = await appareil('B', { sw: 'allow' });
   await A.p.goto(url); await A.p.waitForSelector('#mmcode');
-  ok(/écran d'accueil/.test(await A.p.innerText('#mmfam')), 'B: l\'installation n\'est pas expliquée avant le code');
+  // TEC-59 : un ordinateur montre le code seul ; un téléphone Android et un iPad expliquent d'abord l'installation, chacun la sienne
+  ok(!/install|écran d'accueil|Chrome/i.test(await A.p.innerText('#mmfam')), 'B: sur un ordinateur, la page du code parle encore d\'installer l\'app');
+  for (const [nom, userAgent, mot] of [['Android', 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36', /Dans Chrome/], ['iPad', 'Mozilla/5.0 (iPad; CPU OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1', /Dans Safari/]]) {
+    const c = await b.newContext({ userAgent, locale: 'fr-FR', serviceWorkers: 'block' }), q = await c.newPage(); await q.goto(url); await q.waitForSelector('#mmcode');
+    const t = await q.innerText('#mmfam'); ok(mot.test(t) && /écran d'accueil/.test(t), `B: ${nom} : l'installation n'est pas expliquée avant le code`); await c.close(); }
   await entrer(A.p, 'ABCD-2346');
   ok(await verrou(A.p) && /pas le bon/.test(await A.p.innerText('#mmfam .m')), 'B: un mauvais code ne dit pas qu\'il est refusé');
   ok(!(await tout(A.p))['devoirs-content'] && !(await tout(A.p))['mm.familles'], 'B: un mauvais code laisse quelque chose');
@@ -106,8 +110,8 @@ try {
 
   /* ---------- C ---------- */
   await ouvrirCopie(A.p);
-  await A.p.evaluate(() => { Object.defineProperty(navigator, 'canShare', { value: () => false, configurable: true }); });
-  const [dl] = await Promise.all([A.p.waitForEvent('download', { timeout: 5000 }), touche(A.p, '#fmsave')]); await dl.saveAs(F('copie.txt'));
+  await A.p.evaluate(() => { Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true }); navigator.share = () => Promise.reject(new Error('panneau de partage')); }); // TEC-59 : un ordinateur range un fichier, même s'il sait partager
+  const [dl] = await Promise.all([A.p.waitForEvent('download', { timeout: 5000 }), touche(A.p, '#fmsave')]); await dl.saveAs(F('copie.txt')); ok(/Téléchargements/.test(await A.p.innerText('#fmfb').catch(() => '') || await A.p.evaluate(() => document.getElementById('fmfb').textContent)), 'C: la page ne dit pas où la copie est rangée');
   const cp = JSON.parse(readFileSync(F('copie.txt'), 'utf8'));
   ok(cp.app === 'devoirs' && cp.data['devoirs.lvl.maths'] === '7' && !Object.keys(cp.data).some(x => !x.startsWith('devoirs.')), 'C: la copie n\'a pas la progression, ou a autre chose (code, contenu)');
   ok(Array.isArray(cp.journal) && cp.journal.some(x => x.e === 'session_debut') && !/Lina/.test(JSON.stringify(cp.journal)), 'C: la copie n\'a pas le journal d\'usage (TEC-55), ou il contient le surnom');
