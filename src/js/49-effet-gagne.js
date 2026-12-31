@@ -32,7 +32,7 @@ function fxGain(cat,v,r){const f=fxOf(cat,r.j),key=fxKey(f);track('deblocage_vu'
   then(700,()=>{const h=calm?0:fxPlay(f,box,fxMid(me,.5),fxMid(mon,fxAim()),{me,mon,u:mon.offsetHeight/165})||380;if(!FX2.has(f))setTimeout(()=>{mon.classList.add('hit');setTimeout(()=>mon.classList.remove('hit'),500)},h);
    then(h+Math.max(620,FX2.reste(f)*.9),()=>{an(W,[{transform:side(1),opacity:1},{transform:`${side(1)} translateY(-8%) rotate(9deg)`,opacity:1,offset:.3},{transform:`${side(1.25)} translateY(150%) rotate(70deg)`,opacity:0}],420,0,'ease-in');
     an(I,[{transform:`${side(-1)} scale(.88)`},{transform:`${side(-.5)} translateY(-34px) scale(.95) rotate(8deg)`,offset:.45},{transform:'scale(1.08,.92)',offset:.8},{transform:'none'}],440);btns.classList.add('on');if(back)back();then(420,()=>{busy=false;W.style.visibility='';fxLive(me.firstElementChild)})})})};
- const open=()=>{if(opened)return;opened=true;seenOpened(cat,v);el.classList.remove('wait');T.textContent='';
+ const open=()=>{if(opened)return;opened=true;el.classList.remove('wait');T.textContent='';
   FX2.charge(f,extra).then(()=>{if(!el.isConnected)return;
    // two shakes, the second one stronger, and it bursts
    an(ball,[{transform:'none'},{transform:'rotate(-9deg)',offset:.1},{transform:'rotate(8deg)',offset:.22},{transform:'none',offset:.32},{transform:'none',offset:.42},{transform:'rotate(-18deg) scale(1.04,.97)',offset:.54},{transform:'rotate(16deg) scale(1.04,.97)',offset:.67},{transform:'scale(1.2,.78)',offset:.86},{transform:'scale(.92,1.16) translateY(-8px)'}],860);
@@ -48,7 +48,7 @@ function fxGain(cat,v,r){const f=fxOf(cat,r.j),key=fxKey(f);track('deblocage_vu'
  el.addEventListener('pointerup',open);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')open()});el.tabIndex=-1;setTimeout(()=>{try{el.focus({preventScroll:true})}catch(e){}},50);
  // a touch on the effect plays it again
  I.addEventListener('click',()=>{if(busy||over||!btns.classList.contains('on'))return;sfx('pop');demo()});
- let closed=false;const close=()=>{if(closed)return;closed=true;timers.forEach(clearTimeout);setTimeout(()=>guideNovelty('fx'),700);el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);if(window._afterReveal){const g=window._afterReveal,now=window._afterNow;window._afterReveal=null;window._afterNow=null;setTimeout(g,now?0:450)}};
+ let closed=false;const close=()=>{if(closed)return;closed=true;seenOpened(cat,v); /* JEU-181: seen at the end of its scene */timers.forEach(clearTimeout);setTimeout(()=>guideNovelty('fx'),700);el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);if(window._afterReveal){const g=window._afterReveal,now=window._afterNow;window._afterReveal=null;window._afterNow=null;setTimeout(g,now?0:450)}};
  $('rtry').onclick=()=>{if(!opened||over)return;over=true;store.set('devoirs.fx',key);fxSee([key]);track('effet_choisi',{c:cat,i:r.j});hush();sfx('pop');btns.classList.remove('on');el.querySelectorAll('.fx2layer').forEach(x=>x.remove());W.style.visibility='';an(I,[{transform:'none'}],1);
   title(tt("C'est ton effet !"));an(C,[{transform:'scale(2.8) rotate(-26deg)',opacity:0},{transform:'scale(.9)',opacity:1,offset:.7},{transform:'none',opacity:1}],320,120,'ease-in');snd('tampon',300,-23,1.2,0);
   later(360,()=>{burst(false);sfx('fanfare');fxJoy(me);fxLive(me.firstElementChild)});setTimeout(close,1700);setTimeout(()=>el.addEventListener('pointerup',close),500)};
