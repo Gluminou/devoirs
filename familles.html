@@ -8167,11 +8167,15 @@ function misGate(){const g=store.get('devoirs.misgate',null);if(!g||typeof g!=='
 function misGateLeft(){const g=store.get('devoirs.misgate',null);if(g&&typeof g==='object'&&!g.left&&store.get('devoirs.ftueend',false)&&location.hash&&location.hash!=='#')store.set('devoirs.misgate',Object.assign({},g,{left:1}))}
 function misSay(){return tt('Voici tes défis du jour ! Fais un exercice dans chaque matière qui a une étoile. Finis-les tous pour gagner un tampon.')}
 function missionToday(){if(!misOn()||typeof C==='undefined'||!C||!misGate())return null;const d=today();let m=store.get('devoirs.mission',null);
- if(!m||m.d!==d||!Array.isArray(m.list)){m={d,list:misPick(),done:[],v:2};if(!m.list.length)return null;store.set('devoirs.mission',m)}
+ if(!m||(m.d!==d&&!(typeof m.d==='string'&&m.d>d))||!Array.isArray(m.list)){m={d,list:misPick(),done:[],v:2};if(!m.list.length)return null;store.set('devoirs.mission',m)}
  if(!Array.isArray(m.done))m.done=[];
  if(m.v===2&&!m.st&&m.list.length&&m.done.length>=m.list.length)misStamp(m);
  const k=m.list.findIndex((x,i)=>subjectLocked(x.c)&&!m.done.includes(i));if(k>=0){const y=misCands().find(x=>!m.list.some(z=>z.c===x.c));if(y)m.list[k]=y;else if(m.list.length>1&&!m.done.length)m.list.splice(k,1);store.set('devoirs.mission',m)}
  return m}
+let misDay=today();
+function misDayCheck(){const d=today();if(d===misDay||document.hidden)return;misDay=d;const h=location.hash.replace(/^#/,'');
+ if($('reveal')||!(h===''||h==='defis'||shown().includes(h)))return;route()}
+document.addEventListener('visibilitychange',misDayCheck);setInterval(misDayCheck,60000);
 function misStamp(m){const n=misCount();m.st=1;store.set('devoirs.mission',m);store.set('devoirs.missionstk',n+1);store.set('devoirs.missionshow',n);if(petFeteDue(n+1))petFeteGive()}
 function missionBadge(c){const m=missionToday();if(!m)return '';const i=m.list.findIndex(x=>x.c===c);if(i<0)return '';
  const x=m.list[i],ok=m.done.includes(i),fl=x.l&&LANGS[x.l]?' '+LANGS[x.l].flag:'';
