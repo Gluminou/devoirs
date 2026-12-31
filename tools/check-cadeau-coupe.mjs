@@ -20,12 +20,12 @@ let p = await open();
 const first = await p.evaluate(async () => { for (let v = 1; v < 9; v++) if (rewardOf('science', v)) { store.set('devoirs.lvl.science', v); store.set('devoirs.seen.science', v - 1); return v; } return 0; });
 if (!first) bad.push('aucun cadeau en science, le contrôle ne prouve rien');
 await p.evaluate(() => { document.querySelectorAll('#reveal').forEach(x => x.remove()); pendingReveals(); });
-await p.waitForTimeout(500); if (!(await p.$('#reveal'))) bad.push('la scène du cadeau ne s\'ouvre pas');
+if (!(await p.waitForSelector('#reveal', { state: 'attached', timeout: 5000 }).catch(() => null))) bad.push('la scène du cadeau ne s\'ouvre pas');
 await p.evaluate(() => { const e = document.getElementById('reveal'); e.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); }); await p.waitForTimeout(300);
 await p.close({ runBeforeUnload: false }); // the app is shut during the scene
-p = await open(); await p.evaluate(() => { if (!document.getElementById('reveal')) pendingReveals(); }); await p.waitForTimeout(500);
-if (!(await p.$('#reveal'))) bad.push('scène coupée : elle ne revient pas à l\'ouverture suivante');
-else { await p.evaluate(() => document.getElementById('reveal').dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))); await p.waitForTimeout(2500);
+p = await open(); await p.evaluate(() => { if (!document.getElementById('reveal')) pendingReveals(); });
+if (!(await p.waitForSelector('#reveal', { state: 'attached', timeout: 5000 }).catch(() => null))) bad.push('scène coupée : elle ne revient pas à l\'ouverture suivante');
+else { await p.evaluate(() => document.getElementById('reveal').dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))); await p.waitForSelector('#rok', { state: 'attached', timeout: 6000 }).catch(() => null); await p.waitForTimeout(1500);
   await p.evaluate(() => document.getElementById('rok').click()); await p.waitForTimeout(800); }
 await p.close(); p = await open(); await p.evaluate(() => { if (!document.getElementById('reveal')) pendingReveals(); }); await p.waitForTimeout(500);
 if (await p.$('#reveal')) bad.push('scène finie : elle revient encore');
