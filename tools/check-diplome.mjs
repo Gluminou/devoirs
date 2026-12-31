@@ -49,7 +49,10 @@ await Promise.all([
     await tap(p, 'dipok'); await p.waitForTimeout(500); is('la page de victoire reste', await p.evaluate(() => !!document.querySelector('.vicend')), true); await tap(p, 'done');
     await p.evaluate(() => { location.hash = '#'; }); await p.waitForTimeout(1500); is('« Plus tard » : une seule fois', await shown(p), 0); })(),
   (async () => { // the app shut before the ceremony: it comes on home, once
-    const p = await child(); await boss(p); await load(p); is("app fermée : le diplôme sur l'accueil", await wait(p, '#dipshow'), true); if (!await shown(p)) return;
+    const p = await child(); await boss(p); await load(p);
+    // JEU-181: the scene of the present was cut: it comes back first, then the diploma
+    is('app fermée : la scène du cadeau revient', await wait(p, '#reveal'), true); await p.evaluate(() => document.getElementById('reveal').dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))); await p.waitForTimeout(3500); await tap(p, 'rok').catch(() => {});
+    is("app fermée : le diplôme sur l'accueil", await wait(p, '#dipshow'), true); if (!await shown(p)) return;
     await tap(p, 'dipok'); await p.waitForTimeout(400); await load(p); await p.waitForTimeout(1500); is('app fermée : une seule fois', [await shown(p), await due(p)], [0, []]); })(),
   (async () => { // the grand diploma follows even when she goes to see the first one
     const p = await child(); await p.evaluate(() => { dipList().filter(x => !x.grand && x.k === 'CP' && x.cat !== 'maths').forEach(x => store.set('devoirs.diplomas', { ...dipAll(), [x.id]: today() })); });

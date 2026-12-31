@@ -132,6 +132,9 @@ jobs:
       # ART-44 (campagne de test du CP, 31 décembre 2026) : sur un petit écran, les réponses restaient sous le bas de l'écran.
       - name: Les réponses tiennent sur un petit écran
         run: node tools/check-tient.mjs
+      # JEU-181 (campagne de test du CP, 31 décembre 2026) : la scène d'un cadeau coupée par la fermeture de l'app revient.
+      - name: Une scène de cadeau coupée revient
+        run: node tools/check-cadeau-coupe.mjs
 
       # Captures de Glums du 31 décembre 2026 (téléphone, mode sombre) : règle, horloge, robot, tampon, ailes, fin d'exercice.
       - name: Les dessins des exercices et les écrans de fin sur téléphone

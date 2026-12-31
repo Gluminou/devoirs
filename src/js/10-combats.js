@@ -270,7 +270,7 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind
  // fit a piece in its box (it is drawn where she wears it)
  requestAnimationFrame(()=>el.querySelectorAll('.itm:not(.pfit)').forEach(sv=>{try{const bb=sv.getBBox(),p=6;sv.setAttribute('viewBox',`${bb.x-p} ${bb.y-p} ${bb.width+2*p} ${bb.height+2*p}`)}catch(e){}}));
  const at=(t,f)=>setTimeout(f,Math.max(0,t-PRE)*1000);
- const open=()=>{if(opened)return;opened=true;if(!R0)seenOpened(cat,v);cancelAnimationFrame(waitT);el.classList.remove('wait');
+ const open=()=>{if(opened)return;opened=true;cancelAnimationFrame(waitT);el.classList.remove('wait');
  if(r.kind==='item'){[.3,.62,.94].forEach(t=>at(t,()=>sfx('tick')));at(1.25,()=>sfx('open'));at(1.4,()=>sfx('fanfare'))}
  else if(r.kind==='shoes'){[.3,.6].forEach(t=>at(t,()=>sfx('tick')));at(.9,()=>sfx('pop'));[1.2,1.45,1.7,1.95].forEach(t=>at(t,()=>sfx('step')));at(1.5,()=>sfx('fanfare'))}
  else if(r.kind==='robe'){at(.9,()=>sfx('swish'));at(1.3,()=>sfx('fanfare'))}
@@ -288,7 +288,9 @@ function gearReveal(cat,v,R0){const r=R0||rewardOf(cat,v);if(!r)return;if(r.kind
   setTimeout(()=>{themeVisitor(true);themeBurst(innerWidth/2,innerHeight*.35,22)},500);setTimeout(()=>themeBurst(innerWidth*.25,innerHeight*.6,14),1100);setTimeout(()=>themeBurst(innerWidth*.75,innerHeight*.6,14),1500)});
  };
  el.addEventListener('pointerup',open);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')open()});el.tabIndex=-1;setTimeout(()=>{try{el.focus({preventScroll:true})}catch(e){}},50);
- const close=()=>{document.documentElement.classList.remove('rvlive');setTimeout(()=>guideNovelty(r.kind),700);if(window.themePreview){window.themePreview=null;applyTheme()}el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);if(window._afterReveal){const f=window._afterReveal,now=window._afterNow;window._afterReveal=null;window._afterNow=null;setTimeout(f,now?0:450)}};
+ /* JEU-181 (31/12, campagne de test du CP, A21): seen once its scene is over, not at her first touch: the app shut during
+    the scene shows it again at the next opening (the present itself was saved before, and stays hers) */
+ let seen=false;const close=()=>{if(!seen&&!R0){seen=true;seenOpened(cat,v)}document.documentElement.classList.remove('rvlive');setTimeout(()=>guideNovelty(r.kind),700);if(window.themePreview){window.themePreview=null;applyTheme()}el.classList.add('out');el.removeAttribute('id');setTimeout(()=>el.remove(),300);if(window._afterReveal){const f=window._afterReveal,now=window._afterNow;window._afterReveal=null;window._afterNow=null;setTimeout(f,now?0:450)}};
  if($('rtry'))$('rtry').onclick=()=>{const to=r.kind==='sticker'||r.kind==='decor'?'#album':r.kind==='mini'?'#minijeux/'+MINI[cat].id:'';if(to){window._afterReveal=null;close();diplomaFirst(()=>go(to));return}if(r.kind==='theme'){store.set('devoirs.theme',{cat,i:r.j});track('theme_choisi',{c:cat,i:r.j});applyTheme()}else{store.set('devoirs.pet',{cat,i:r.j});companionCat=undefined;companion(cat)}close()};
  $('rok').onclick=close}
 // JEU-33 (Glums 2026-12-22): the reveal of a mini-game or of its next levels shows the row of levels 0 to 10.
