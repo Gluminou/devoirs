@@ -18,7 +18,7 @@ const PUB = /adsbygoogle|googlesyndication|doubleclick\.net|googleadservices|adm
 const PAIEMENT = /PaymentRequest|js\.stripe\.com|\bStripe\(|checkout\.stripe|paypal|storekit|SKPayment|in_app_purchase|inAppPurchase|BillingClient|play\.google\.com\/billing|ApplePaySession|google\.payments|pay\.google\.com|revenuecat|Purchases\.configure/i;
 const VENTE = /abonn|s'abonner|essai gratuit|version complète|par mois|\/ ?mois\b|par an\b|per month|\/ ?month|per year|subscri|free trial|full version|unlock (all|everything)|restaurer (mes|les|vos) achats|restore purchases|acheter l'app|buy the app|achat intégré|in-app purchase/i;
 // files where buying the app is allowed later, behind the parents' gate
-const PARENTS = new Set(['comptes.js', 'src/js/20-espace-parents.js']);
+const PARENTS = new Set(['comptes.js', 'src/js/20-espace-parents.js', 'src/js/47-offre-parents.js']);
 // translation tables: they hold the parents' sentences too, checked where the French sentence is used
 const TRAD = new Set(['i18n.js', 'pinyin.js']);
 const files = [

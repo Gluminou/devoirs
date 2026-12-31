@@ -1589,10 +1589,11 @@ function migrate(){if(moved)return;moved=true;
 // subject (exStep, 07-exercices-et-sieste.js), never below what she reached in the exercise itself. One that wakes a sleeping
 // monster stays exactly at that monster's level: until then the nap after the monster 31 made her read « feu, île » again.
 const stepFor=(pk,id)=>{migrate();const f=firstStep(pk,id),L=lastOf(pk),t=lTest(pk),v=Math.floor(+store.get(lvKey(pk,id),f));
+ if(typeof freeOver==='function'&&freeOver())return Math.max(f,Math.min(L,t)); // BIZ-17: revision
  return Math.max(f,Math.min(L,cdPending('lecture',pk.code+'|'+id)?t:Math.max(isFinite(v)?v:f,t)))};
 const mastered=(pk,id)=>+store.get(lvKey(pk,id),-1)>lastOf(pk);
 // CON-77 (Glums 23/12): an exercise shows once the Tests have reached its first step (one begun before this rule stays),
-const lTest=pk=>Math.min(level('lecture',pk.code),lastOf(pk));
+const lTest=pk=>Math.min((typeof seenLevel==='function'?seenLevel:level)('lecture',pk.code),lastOf(pk)); // seenLevel: BIZ-17
 const lOpen=(pk,id)=>testFirst(pk,id)<=lTest(pk)||store.get(lvKey(pk,id),null)!=null||cdPending('lecture',pk.code+'|'+id);
 // and never has fewer than EX_MIN questions: it is completed with the other exercises the Tests have opened, short ones only
 function lSeries(pk,id,k){const own=build(pk,id,k).map(q=>Object.assign(q,{id}));if(!own.length||own.length>=EX_MIN)return own;

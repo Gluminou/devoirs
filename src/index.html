@@ -127,6 +127,7 @@ document.write(`<script src="sync.js?v=${encodeURIComponent(new URLSearchParams(
 @@include js/42-ce-qui-change.js
 @@include js/45-victoire.js
 @@include js/47-version-gratuite.js
+@@include js/47-offre-parents.js
 @@include js/48-orthographe-fermee.js
 @@include js/49-monstres-sautes.js
 @@include js/43-bande-et-miroir.js
@@ -147,7 +148,7 @@ document.write(`<script src="sync.js?v=${encodeURIComponent(new URLSearchParams(
 </script>
 <script>
 @@compte const MM_COMPTES={url:'',cle:''};
-// BIZ-55: the free version (46-version-gratuite.js). Off in every build until a purchase exists; tools/build.mjs --vente --gratuit
+// BIZ-17: the free version (47-version-gratuite.js). Off in every build until a purchase exists; tools/build.mjs --vente --gratuit
 const MM_GRATUIT=false;
 @@appareil // Version des familles (TEC-54) : un code court, le contenu chiffré de familles.json, la progression sur l'appareil.
 @@appareil const MM_FAMILLES={h:''};

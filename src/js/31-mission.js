@@ -20,7 +20,7 @@ function misOn(){return store.get('devoirs.missionoff',false)!==true}
 function misCard(){return 10}
 function misCount(){return Math.max(0,Math.floor(+store.get('devoirs.missionstk',0)||0))}
 // the subjects she could be challenged on, Orthographe once per language
-function misCands(){const l=[];shown().filter(c=>!catSoon(c)&&!subjectLocked(c)).forEach(c=>{if(c==='orthographe')dLangs().forEach(g=>l.push({c,l:g}));else l.push({c})});return l}
+function misCands(){const l=[];shown().filter(c=>!catSoon(c)&&!subjectLocked(c)).forEach(c=>{if(c==='orthographe')dLangs().forEach(g=>l.push({c,l:g}));else l.push({c})});return freeOver()?l.filter(x=>freeSeen(x.c,x.l)):l}
 function misPick(){const L=store.get(SLOG,[])||[],t0=Date.parse(today()),wk=dstr(new Date(Date.now()-6*864e5));
  const S=misCands().map(x=>{let last='',sec=0;L.forEach(e=>{if(!e||!isAct(e,x.c,x.l))return;if(e.d>last)last=e.d;if(e.d>=wk)sec+=+e.sec||0});
   const days=last?Math.round((t0-Date.parse(last))/864e5):30;return Object.assign({},x,{sec,days,score:Math.min(days,14)*600-sec})});
@@ -42,6 +42,7 @@ function misSay(){return tt('Voici tes défis du jour ! Fais un exercice dans ch
 function missionToday(){if(!misOn()||typeof C==='undefined'||!C||!misGate())return null;const d=today();let m=store.get('devoirs.mission',null);
  if(!m||m.d!==d||!Array.isArray(m.list)){m={d,list:misPick(),done:[],v:2};if(!m.list.length)return null;store.set('devoirs.mission',m)}
  if(!Array.isArray(m.done))m.done=[];
+ freeMission(m); // BIZ-17
  /* JEU-178 (31/12, campagne de test du CP): the three challenges split over two devices (two on one, the last on the other,
     each offline) were all done once synced (MM_MERGE), but the stamp only comes on the device that ticks the last one, and
     neither did. A mission of this version (v:2) says it gave its stamp (st); done but not stamped = the stamp is given
@@ -75,6 +76,7 @@ function defiWire(cat){const b=$('defigo');if(!b)return;b.onclick=()=>{window._d
 // exercisePage: just after a tap on the button, go straight to the advised exercise: one that wakes a sleeping
 // monster, else a new one, else the one she has gone least far in, else the first mastered one
 function defiPick(items,z){const t=window._defiPick;window._defiPick=0;if(!t||Date.now()-t>5000||!items.length)return null;
+ if(freeOver())return freePick(items); // BIZ-17
  const todo=items.filter(x=>!x.m);return items.find(z)||todo.find(x=>x.nw)||todo.slice().sort((a,b)=>(a.j+1)/(a.n||1)-(b.j+1)/(b.n||1))[0]||items[0]}
 // drawn in the app's style (Glums 16:10: « suivre la direction artistique »): the card (art/mis/card.webp, 900 x 458, its
 // ten slots measured on the picture), the stamps and the medals, which go round (misStamps / misMedals)

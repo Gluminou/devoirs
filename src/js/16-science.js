@@ -23,7 +23,7 @@ const sThemes=(cat='science',lang)=>{if(cat==='orthographe')return (lang?[lang]:
 // ("hors":["en"]); the French app keeps them all.
 const sQs=(cat='science',lang)=>(((C[cat]||{}).questions)||[]).filter(cat==='orthographe'?q=>lang?(q.pays||['fr']).includes(orthShort(lang)):dLangs().some(l=>(q.pays||['fr']).includes(orthShort(l))):q=>(!q.pays||q.pays.includes(UIL))&&!(q.hors||[]).includes(UIL));
 const sLevels=(t,cat='science')=>/^nombres-/.test(t||'')?numLevels(orthLang(t)):[...new Set(sQs(cat).filter(q=>!t||q.th===t).map(q=>q.lvl))].sort((a,b)=>a-b);
-function sStep(t,cat='science'){const lv=sLevels(t,cat),g=cat==='orthographe'?orthLang(t):undefined,L=cL(cat,level(cat,g),g);return exStep(cat,t,Math.max(0,lv.filter(x=>x<=L).length-1),exLast(cat,t))}
+function sStep(t,cat='science'){const lv=sLevels(t,cat),g=cat==='orthographe'?orthLang(t):undefined,L=cL(cat,seenLevel(cat,g),g);return exStep(cat,t,Math.max(0,lv.filter(x=>x<=L).length-1),exLast(cat,t))}
 const tcUI=x=>tc(x);
 function makeSci(sp,cat='science'){if(sp&&sp.n!=null&&sp.l)return makeNum(sp);const Q=(cat==='orthographe'?((C[cat]||{}).questions)||[]:sQs(cat)).find(x=>x.id===sp.id);if(!Q)return null;
  // CON-73: a question of Orthographe stays in its own language, whatever the language of the app
@@ -65,7 +65,7 @@ function exItems(cat,lang){return sThemes(cat,lang).filter(t=>exOpen(cat,t.id)).
 function exerciseQs(th,cat,step){const top=sLevels(th,cat)[step],pool=sQs(cat).filter(q=>q.th===th&&q.lvl<=top),fresh=pool.filter(q=>q.lvl===top),qs=[],used=new Set();for(let j=0;j<10&&pool.length;j++){const src=j%2===0&&fresh.length?fresh:pool,p=src.filter(q=>!used.has(q.id)).length?src.filter(q=>!used.has(q.id)):pool.filter(q=>!used.has(q.id));if(!p.length)break;const q=pick(p);used.add(q.id);const m=makeSci(sspec(q.id),cat);if(m)qs.push(m)}
  // CON-77: a theme short of questions is completed with the others the Tests have opened, first those asked the same way
  // (« Écoute et choisis le mot bien écrit » for the verbs: nouns, adjectives, little words)
- const lang=cat==='orthographe'?orthLang(th):undefined,L=cL(cat,level(cat,lang),lang),same=new Set(pool.map(q=>q.q));
+ const lang=cat==='orthographe'?orthLang(th):undefined,L=cL(cat,seenLevel(cat,lang),lang),same=new Set(pool.map(q=>q.q));
  const others=shuffle(sQs(cat,lang).filter(q=>q.th!==th&&q.lvl<=L)).sort((a,b)=>same.has(b.q)-same.has(a.q));
  return exFill(qs,()=>{const q=others.shift();return q?makeSci(sspec(q.id),cat):null})}
 

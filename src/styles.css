@@ -2344,3 +2344,19 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
 }
 /* on a phone the word would cover the name of the exercise: the loudspeaker alone, as on the answers */
 @media (max-height:760px) and (max-width:600px){body:not(.battle) #view>.row>#qsay:only-child{font-size:0;gap:0;padding:6px 8px}}
+/* BIZ-17: the free version: her ten monsters (vgfin), the line and the page of the parents (vgbuy, vgoffre) */
+.vgfin{display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2.6vh,26px);text-align:center;margin-top:clamp(4px,2vh,24px)}
+.vgfin h2{font-family:var(--display);font-size:clamp(32px,6vw,52px);margin:0}
+.vggrid{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(6px,1.4vw,16px);width:min(100%,clamp(560px,78vh,760px))}
+.vggrid>span{background:var(--paper);border-radius:22px;padding:8%;aspect-ratio:1;display:grid;place-items:center;min-width:0}
+.vggrid svg,.vggrid img{width:100%;height:100%;object-fit:contain;display:block}
+.vgfin .btn{display:inline-flex;align-items:center;gap:12px}.vgfin .btn .dstar{width:34px;height:34px}
+.vgfin .gbub,.vgfin .catline{max-width:760px}
+.vgbuy{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:6px 14px;align-items:center}.vgbuy .lk{position:static;width:46px;height:52px;margin:0}
+.vgbuy b{font-size:18px}.vgbuy small{display:block;color:var(--muted);font-size:15px}.vgbuy .btn{margin:0}
+.vgoffre{display:grid;gap:14px}.vgtop{display:flex;justify-content:center;align-items:flex-end;gap:2%;padding-top:4px}.vgtop>span{width:15%;max-width:112px}.vgtop svg,.vgtop img{width:100%;height:auto;display:block}
+.vgl>div{grid-template-columns:38px minmax(0,1fr)}.vgprix{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+.vgprix .p{font-family:var(--display);font-weight:600;font-size:44px;line-height:1.05}.vgprix small{display:block;color:var(--muted);font-size:15px;font-weight:700}
+.vgprix .btn{margin:0}.vgmsg{margin:0;text-align:center;font-weight:700}.vgmsg:empty{display:none}.vgliens{display:flex;flex-wrap:wrap;justify-content:center;gap:0 28px}.vgliens .eplink{margin:0}
+@media(max-width:640px){.vggrid{grid-template-columns:repeat(4,1fr)}.vggrid>span:nth-last-child(2):nth-child(4n+1){grid-column:2}.vgbuy{grid-template-columns:44px minmax(0,1fr)}.vgbuy .btn{grid-column:1/-1;width:100%}.vgprix .btn{width:100%}.vgtop>span{width:19%}}
+@media(orientation:landscape) and (min-width:900px){.vgfin svg.gsvg,.vgfin .guide img,.vgfin .catline>img{max-height:150px;width:auto}}

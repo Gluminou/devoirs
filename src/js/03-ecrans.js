@@ -59,12 +59,12 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  // pinyin above Chinese only in the exercises and Tests of a child who still needs it (Glums 2026-12-22, pyShown);
  // Lecture keeps its own pinyin, which is what it teaches (lecture.js)
  document.body.classList.toggle('pyon',UIL==='zh'&&!!CATS[a]&&a!=='lecture'&&(b==='exercice'||b==='test')&&pyShown(a,/^[a-z]{2}-[A-Z]{2}$/.test(c||'')?c:undefined));
- document.body.classList.toggle('padult',['espace','suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte'].includes(a));
+ document.body.classList.toggle('padult',['espace','suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte','offre'].includes(a));
  if(document.body.classList.contains('padult'))document.querySelectorAll('.visitor').forEach(x=>x.remove()); // PAR-87: the theme's visitor walked over the parents' lists
  // no little corner character where she is already large (the home page, Mon personnage, the category pages, and every
  // Test screen: before the fight, « Reprendre le combat », victory and defeat, backlog JEU-12) nor on the parents' pages
  document.body.classList.remove('vicpage'); // PAR-82
- document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||a==='diplomes'||a==='minijeux'||a==='effets'||a==='defis'||a==='saute'||a==='revanche'||(!!CATS[a]&&(!b||b==='test'))||['espace','suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte'].includes(a));
+ document.body.classList.toggle('nocorner',!a||a==='perso'||a==='album'||a==='garderobe'||a==='bestiaire'||a==='familiers'||a==='themes'||a==='diplomes'||a==='minijeux'||a==='effets'||a==='defis'||a==='gratuit'||a==='saute'||a==='revanche'||(!!CATS[a]&&(!b||b==='test'))||['espace','suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','enfants','compte','offre'].includes(a));
  if(a==='dictee'){location.replace('#orthographe'+(b==='test'||b==='exercice'?'/'+b:''));return} // CON-73: the old address
  applyTheme();
  // several children (PAR-02): « Qui joue ? » first, once per opening of the app
@@ -74,8 +74,8 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  if($('tempsfini')||!PARENT_PAGES.includes(a)&&!document.body.classList.contains('in-ftue')&&seanceUp()){companion('');seanceScreen();return}
  // parents' pages behind the parental gate (PAR-04); « Annuler » goes back home
  if(PARENT_PAGES.includes(a)&&!pgateOk()){pgateAsk(route,()=>go('#'));return}
- // BIZ-55: the free version, once the day's challenges are done (off everywhere today: 47-version-gratuite.js)
- if(CATS[a]&&freeDayOver()){companion('');freeBye(a);return}
+ // BIZ-17: the free version, once her 10 monsters are beaten (off everywhere today: 47-version-gratuite.js)
+ if(freeOver()){if(a==='gratuit'){companion('');freeEnd();return}if(CATS[a]&&!freeAllows(a,b,c)){if(b==='exercice'){location.replace('#defis');return}companion('');freeEnd();return}}
  if(a==='saute')return backRoute(b,+c,e||''); // JEU-86
  if(a==='revanche')return backRoute(b,+c,e||'',1); // JEU-162
  // her character in the corner wears the equipment of the category on screen
@@ -101,6 +101,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  else if(a==='effets')fxScreen(); // JEU-67
  else if(a==='defis')defisScreen(); // JEU-128
  else if(a==='espace')espaceScreen(b||'');
+ else if(a==='offre')offreScreen(); // BIZ-17
  else if(a==='suivi'||a==='progres')progress(b,c);
  else if(a==='envoyer')sendHomework();
  else if(a==='voix')voiceSettings();

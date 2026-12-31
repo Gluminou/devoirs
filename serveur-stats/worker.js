@@ -20,7 +20,7 @@ export const CHAMPS = {
   test_fin: ['c', 'l', 'n', 'r', 'ok', 'q', 'p', 'z', 'run', 're'], test_perime: ['c', 'l', 'n', 'why', 'run'], voix_appareil: ['w', 'l', 'k'], reveil: ['c', 'l', 'n'], exercice_fin: ['c', 'l', 'ok', 'q', 'sec'],
   exercice_reveil: ['c', 'l', 'ok', 'q', 'r'], correction: ['c', 'sec', 're'],
   premiere_fin: ['r'],
-  gratuit_fin: ['c'],
+  gratuit_fin: ['n'], offre_vue: [], offre_achat: [],
   tuto: ['e', 'r'],
   depart_baisse: ['c', 'l', 'n'], combat_doux: ['n'],
   minijeu_tot: ['c', 'n'],

@@ -19,7 +19,7 @@ function backHash(cat,lang,L){return '#saute/'+cat+'/'+L+(lang?'/'+lang:'')}
 function skipCell(L,cat,lang,go){const s=`<span class="shadow">${monsterSVG(L,cat,lang)}${go?lockBadge(1):''}</span><small>???</small>`;
  return go?`<button class="ms skip" data-go="${backHash(cat,lang,L)}" aria-label="${tt('Combattre ce monstre')}">${s}</button>`:`<div class="ms skip">${s}</div>`}
 function backRoute(cat,L,lang,re){if(!CATS[cat]||!isShown(cat))return go('#');if(subjectLocked(cat)){orthLockPage();return}
- if(freeDayOver()){companion('');freeBye(cat);return}
+ if(!re&&freeOver()){companion('');freeEnd();return} // BIZ-17: a skipped monster is a new one; one already beaten stays free
  if(re?!gotMon(cat,lang||undefined,L):!isSkipped(cat,lang||undefined,L))return go('#bestiaire/'+cat); // already beaten, or never skipped
  companion(cat);backFight={cat,lang,L};if(re){backFight.re=1;backFight.from=againFrom}
  if(cat==='maths')maths('test');else if(cat==='geo')geo('test');else if(cat==='lecture')LECT.route('test',lang);else if(cat==='orthographe')orthographe('test',lang);

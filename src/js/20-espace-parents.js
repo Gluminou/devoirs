@@ -153,7 +153,7 @@ function settingsTab(){const nav=(ic,t,h)=>`<button class="epr" data-go="${h}"><
    <label class="epr"><span class="ic">🔊</span><b>${tt('Vitesse des voix')}</b><input type="range" id="vspd" min="0.7" max="1.3" step="0.1" value="${VSPD()}"></label>${hlRow()}</div></section>
   ${SBX?'':`<section class="epc"><div class="epl">${window.mmCompte&&mmCompte.local?nav('💾',tt('Copie de la progression'),'#compte'):nav('💾',tt('Restauration des sauvegardes'),'#sauvegardes')+(window.mmCompte?nav('🔑',tt('Compte'),'#compte'):'')}</div></section>`}`}
 function espaceScreen(tab){header(tt('Espace parents'),'#');const T={'':[tt('Semaine'),weekTab,'📅'],matieres:[tt('Matières'),subjectsTab,'📚'],reglages:[tt('Réglages'),settingsTab,'🔧']};if(!T[tab])tab='';
- view().innerHTML=`<div class="ep adult"><nav class="ept">${Object.keys(T).map(k=>`<button data-tab="${k}" aria-current="${k===tab?'page':'false'}"><span class="ic">${T[k][2]}</span>${T[k][0]}</button>`).join('')}</nav>${T[tab][1]()}</div>`;
+ view().innerHTML=`<div class="ep adult"><nav class="ept">${Object.keys(T).map(k=>`<button data-tab="${k}" aria-current="${k===tab?'page':'false'}"><span class="ic">${T[k][2]}</span>${T[k][0]}</button>`).join('')}</nav>${tab?'':offreCard()}${T[tab][1]()}</div>`;
  const v=view(),on=(id,f)=>{const x=$(id);if(x)x.onchange=()=>f(x)};
  // the tabs replace each other: the arrow always goes back home, not through every tab seen
  v.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{sfx('pop');location.replace('#espace'+(b.dataset.tab?'/'+b.dataset.tab:''))});
@@ -212,7 +212,7 @@ function progress(c,l){if(!CATS[c]||!isShown(c)||catSoon(c)){location.replace('#
  if(r)r.onclick=()=>{scrollTo(0,0);trialIntro(c,l||'',true)}}
 
 // 4.42: like maths, a kind of question shows once the Tests have opened it.
-function geoThemes(){const L=level('geo');return exercisePage('geo',[...new Set(geoAll().map(l=>l.kind))].filter(k=>kindLevels(k)[0]<=L).map(k=>({id:k,icon:GKIND[k][1],title:GKIND[k][0]+(isBonusKind(k)?' '+tt('(bonus)'):''),j:gStep(k),n:exLast('geo',k)+1,m:exMastered('geo',k,exLast('geo',k)),v:exOwn('geo',k),nw:L>0&&kindLevels(k)[0]===L})).concat(voyOpen()?[{id:'voyage',icon:'🌍',title:tt('Le voyage autour du monde'),sub:tt('Pour le plaisir, sans note')}]:[]),'#geo/exercice/')} // CON-99: the trip, last
+function geoThemes(){const L=seenLevel('geo');return exercisePage('geo',[...new Set(geoAll().map(l=>l.kind))].filter(k=>kindLevels(k)[0]<=L).map(k=>({id:k,icon:GKIND[k][1],title:GKIND[k][0]+(isBonusKind(k)?' '+tt('(bonus)'):''),j:gStep(k),n:exLast('geo',k)+1,m:exMastered('geo',k,exLast('geo',k)),v:exOwn('geo',k),nw:L>0&&kindLevels(k)[0]===L})).concat(voyOpen()?[{id:'voyage',icon:'🌍',title:tt('Le voyage autour du monde'),sub:tt('Pour le plaisir, sans note')}]:[]),'#geo/exercice/')} // CON-99: the trip, last
 
 /* ---------- parents: which voice reads each language on this device ---------- */
 const SAMPLE={'fr-FR':'Avec elle, dans la maison. Onze, douze, deux. Il va à la mer.','en-GB':'Look, they said you can come with us.','zh-CN':'你好，谢谢，再见。','zh-HK':'你好，多謝，再見。'};
@@ -278,7 +278,7 @@ function sendHomework(){header(tt('Envoyer des devoirs'),'#');
    why. After 3 refusals in a row it waits a minute, so that trying years one after the other leads nowhere. The year is
    never kept. Answered once, it stays open 15 minutes in this tab (sessionStorage, never synced). Never read aloud. */
 const PGATE_K='mm.pgate',PGATE_T=15*60e3;let pgateBad=0,pgateWait=0;
-const PARENT_PAGES=['espace','suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','admin','enfants','compte'];
+const PARENT_PAGES=['espace','suivi','progres','parents','voix','envoyer','sauvegardes','matieres','langue','journal','admin','enfants','compte','offre'];
 function pgateOk(){try{return Date.now()-(+sessionStorage.getItem(PGATE_K)||0)<PGATE_T}catch(e){return false}}
 function pgateAsk(then,cancel){
  if(pgateOk())return then();

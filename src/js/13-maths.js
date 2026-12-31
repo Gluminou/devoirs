@@ -675,7 +675,7 @@ function recallDue(ex,L){const due=[];
   const rest=Math.round((new Date(today()+'T12:00')-new Date(h[h.length-1].id+'T12:00'))/864e5),gap=h.length<4?3:h.length<8?7:14;
   if(rest>=gap)due.push({e,over:rest-gap})});
  due.sort((a,b)=>b.over-a.over);return due.length?due[0].e:null}
-const spec=(e,L=cL('maths',level('maths')))=>({t:e.type,m:maxAt(e.type,L),lo:stepFloor(e.type,stepAt(e.type,L),L),s:Math.floor(Math.random()*1e9)});
+const spec=(e,L=cL('maths',seenLevel('maths')))=>({t:e.type,m:maxAt(e.type,L),lo:stepFloor(e.type,stepAt(e.type,L),L),s:Math.floor(Math.random()*1e9)});
 
 // SON-26: the instruction of a sum is written (« Le nombre juste après »), a child who cannot read yet has to hear it. One
 // short sentence per theme, the same whatever the numbers (the numbers are on the screen); a number written in words is
@@ -727,10 +727,10 @@ function buildTest(L,mon=L){const ex=exList().filter(e=>firstLevel(e.type)<=L);i
 const dailyKey=d=>'devoirs.daily.'+d;
 
 // Maths exercise level of a theme: a step of MSTEPS (at least the step the Tests have reached).
-function mStep(t){const st=MSTEPS[t]||[[0,10]],L=cL('maths',level('maths'));let fromTests=0;st.forEach(([l],j)=>{if(l<=L)fromTests=j});return exStep('maths',t,fromTests,exLast('maths',t))}
+function mStep(t){const st=MSTEPS[t]||[[0,10]],L=cL('maths',seenLevel('maths'));let fromTests=0;st.forEach(([l],j)=>{if(l<=L)fromTests=j});return exStep('maths',t,fromTests,exLast('maths',t))}
 const mStepMax=(t,j)=>(MSTEPS[t]||[[0,10]])[j][1];
 // 4.42 (Glums): only the themes her Tests have opened; the ones opened by the last victory say « Nouveau ! ».
-function mathsThemes(){const L=cL('maths',level('maths')),nw=newLv('maths',level('maths'));return exercisePage('maths',exList().filter(e=>firstLevel(e.type)<=L).map(e=>{const j=mStep(e.type),n=exLast('maths',e.type)+1;return{id:e.id,icon:MICON[e.type]||'➕',title:e.title,j,n,m:exMastered('maths',e.type,n-1),v:exOwn('maths',e.type),nw:L>0&&nw.includes(firstLevel(e.type))}}),'#maths/exercice/')}
+function mathsThemes(){const L=cL('maths',seenLevel('maths')),nw=newLv('maths',level('maths'));return exercisePage('maths',exList().filter(e=>firstLevel(e.type)<=L).map(e=>{const j=mStep(e.type),n=exLast('maths',e.type)+1;return{id:e.id,icon:MICON[e.type]||'➕',title:e.title,j,n,m:exMastered('maths',e.type,n-1),v:exOwn('maths',e.type),nw:L>0&&nw.includes(firstLevel(e.type))}}),'#maths/exercice/')}
 function mathsThemesOld(){header('Maths : exercice','#maths');const ex=exList();
  view().innerHTML=`<p class="sect">Choisis un thème</p><div class="list">${ex.map(e=>{const j=mStep(e.type),n=(MSTEPS[e.type]||[1]).length,lt=lvlText(e.type,mStepMax(e.type,j));
    return `<button class="item ex" data-id="${esc(e.id)}" title="${esc(lt||'')}"><span class="ic">${MICON[e.type]||'➕'}</span><span class="tx"><b>${esc(e.title)}</b><small>${n>1?`Niveau ${j+1} sur ${n}`:'Niveau unique'}</small></span></button>`}).join('')}</div>
@@ -746,9 +746,9 @@ function maths(b,c){
  let E=exList().find(x=>x.id===c);if(!E)return go('#maths/exercice');header(E.title,'#maths/exercice');
  const N=(C.maths||{}).count||10,qs=[],seen=new Set();let guard=0;
  const step=mStep(E.type),m=mStepMax(E.type,step);E=Object.assign({},E,{step});
- while(qs.length<N&&guard++<500){const q=make({t:E.type,m,lo:stepFloor(E.type,step,cL('maths',level('maths'))),s:Math.floor(Math.random()*1e9)});if(seen.has(q.k))continue;seen.add(q.k);qs.push(q)}
+ while(qs.length<N&&guard++<500){const q=make({t:E.type,m,lo:stepFloor(E.type,step,cL('maths',seenLevel('maths'))),s:Math.floor(Math.random()*1e9)});if(seen.has(q.k))continue;seen.add(q.k);qs.push(q)}
  // CON-77: few different sums (the first doubles, the first coins): completed with the other themes opened by the Tests
- const L=cL('maths',level('maths')),others=exList().filter(e=>e.type!==E.type&&firstLevel(e.type)<=L);
+ const L=cL('maths',seenLevel('maths')),others=exList().filter(e=>e.type!==E.type&&firstLevel(e.type)<=L);
  runMaths(E,exFill(qs,()=>{const e=others.length?pick(others):null,q=e?make(spec(e)):null;if(q)q.other=1;return q}),false)}
 
 // test: the answers count (results, levels, mistakes to see again); otherwise it is practice.

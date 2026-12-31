@@ -26,7 +26,7 @@
 //                                  son e-mail (comptes.js) et le contenu vient du serveur. Sans --comptes, l'écran de
 //                                  connexion dit que cette version n'est pas reliée à son serveur.
 //   --confidentialite https://…     avec --comptes : le lien vers la politique de confidentialité (écran de connexion).
-//   --gratuit                       avec --vente : la version gratuite (BIZ-55), les défis du jour puis « À bientôt ».
+//   --gratuit                       avec --vente : la version gratuite (BIZ-17), 10 monstres puis les défis du jour.
 //   --sortie <fichier>              écrit la page ailleurs qu'index.html (une version vendue ne remplace jamais celle de la
 //                                  famille dans ce dépôt, que GitHub Pages publie).
 //
@@ -53,7 +53,7 @@ if (COMPTES && (!VENTE || !/^(https:\/\/[\w.-]+|http:\/\/127\.0\.0\.1:\d+)$/.tes
 if (COMPTES && !/^[\w.-]{20,}$/.test(CLE)) fail('--comptes demande aussi --cle <clé publique anon du projet Supabase>.');
 if (CONF && (!COMPTES || !/^https:\/\/[\w.-]+(\/[\w./%#-]*)?$/.test(CONF))) fail('--confidentialite attend l\'adresse https://… de la politique de confidentialité, avec --comptes.');
 if (SORTIE && process.argv.includes('--check')) fail('--sortie ne va pas avec --check.');
-const GRATUIT = process.argv.includes('--gratuit'); // BIZ-55 : la version gratuite (les défis du jour, puis « À bientôt »)
+const GRATUIT = process.argv.includes('--gratuit'); // BIZ-17 : la version gratuite (10 monstres, puis les défis du jour)
 if (GRATUIT && !VENTE) fail('--gratuit ne va qu\'avec --vente.');
 
 const lines = readFileSync(join(src, 'index.html'), 'utf8').split('\n');

@@ -348,8 +348,9 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
  const then=bk&&win?backThen(cat,lang,L):null;if(bk){if(backTo!=='#')backTo=backPage(cat);if(then)again=()=>go(then.go)}
  const fin=win&&!bk&&L+1>stopTop(cat,lang); // JEU-60: that was the last monster of her class here
  if(kept)kept();
+ const free=win&&freeOver();if(free&&!re)backTo='#gratuit'; // BIZ-17: her tenth monster of the free version: no next one, her ten monsters
  // PAR-82: a victory has its own pages (45-victoire.js): her present, then she puts it on, then what comes next
- if(win)return victoryStart({ok,n,cat,lang,next:bk?then&&then.L:fin?null:L+1,rw,rCat:rwCat,rV:rwV,then:bon&&!only?{cat:'dictee',v:bon}:null,first,guided:first,again,done:()=>go(backTo),
+ if(win)return victoryStart({ok,n,cat,lang,next:free?null:bk?then&&then.L:fin?null:L+1,rw,rCat:rwCat,rV:rwV,then:bon&&!only?{cat:'dictee',v:bon}:null,first,guided:first,again,done:()=>go(backTo),
   after:dips.length||opened?()=>diplomaReveal(dips,()=>{if(view().querySelector('.vicend'))orthReveal()}):null, // CON-157: then the subject it opens (left before it: on home, pendingReveals)
   more:`${only?`<p class="next">🏅 ${tt('Cadeau bonus !')}</p>`:''}${allWon?allWonHTML(cat):''}${cat==='orthographe'?lgBonusLine():''}${fin?`<p class="next">🎓 ${tt('Tu as battu le dernier monstre de ta classe ici !')}</p>`:''}`,
   wire:()=>{if(allWon)allWonWire(cat)}});

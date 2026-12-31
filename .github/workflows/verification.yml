@@ -275,8 +275,8 @@ jobs:
       - name: La version d'essai des familles reste à part
         run: node tools/check-familles.mjs
 
-      # La version gratuite (BIZ-55) : éteinte partout tant qu'aucun achat n'existe ; allumée, elle ne ferme les matières
-      # qu'après les défis du jour, jamais pour une famille qui a acheté.
+      # La version gratuite (BIZ-17) : éteinte partout tant qu'aucun achat n'existe ; allumée, 10 monstres puis les défis du
+      # jour, jamais rien pour une famille qui a acheté.
       - name: La version gratuite reste éteinte
         run: node tools/check-gratuit.mjs
 

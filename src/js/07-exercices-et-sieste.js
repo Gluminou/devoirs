@@ -5,7 +5,7 @@ const lvlKey=(cat,lang)=>'devoirs.lvl.'+cat+(lang?'.'+lang:'');
    what the Tests have reached. */
 const exKey=(cat,id)=>'devoirs.ex.'+cat+'.'+id;
 const exMastered=(cat,id,last)=>Math.floor(+store.get(exKey(cat,id),-1))>last;
-function exStep(cat,id,fromTests,last){if(cdPending(cat,id))return Math.max(0,Math.min(last,fromTests));const v=Math.floor(+store.get(exKey(cat,id),-1));return Math.max(0,Math.min(last,Math.max(isFinite(v)?v:-1,fromTests)))}
+function exStep(cat,id,fromTests,last){if(freeOver())return Math.max(0,Math.min(last,fromTests));/* BIZ-17: revision */if(cdPending(cat,id))return Math.max(0,Math.min(last,fromTests));const v=Math.floor(+store.get(exKey(cat,id),-1));return Math.max(0,Math.min(last,Math.max(isFinite(v)?v:-1,fromTests)))}
 // SON-21 (Glums 23/12): below 80 %, the message under the score gives a goal (« vise 6 bonnes réponses sur 7 »), never
 // « On garde ce niveau », which sounded like a failure right under « Bravo ».
 function lvlAim(n,top,done){const k=Math.ceil(n*.8-1e-9);
@@ -24,7 +24,7 @@ function exLast(cat,id){const top=classTop(cat,cdSub(cat,id)||undefined);return 
 // CON-77: an exercise shows once the Tests have opened its first level (maths and geography did it already), so never
 // with questions above the child's level. One begun before this rule stays, unless it belongs to the next class.
 function exOpen(cat,id){const lang=cdSub(cat,id)||undefined,first=exLevels(cat,id)[0];
- return first<=cL(cat,level(cat,lang),lang)||cdPending(cat,id)||first<=classTop(cat,lang)&&+store.get(exKey(cat,id),0)>0}
+ return first<=cL(cat,seenLevel(cat,lang),lang)||cdPending(cat,id)||first<=classTop(cat,lang)&&+store.get(exKey(cat,id),0)>0}
 // After an exercise: the message, and the next step if the score was good.
 function exResult(cat,id,ok,n,step,last,label){const good=ok/n>=.8,help=cdHelp(cat,id),cd=cdAfter(cat,id,ok,n),cur=Math.floor(+store.get(exKey(cat,id),-1));
  // a cooldown exercise runs at the monster's level: it never lowers an exercise level she already has above it
