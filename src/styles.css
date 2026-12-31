@@ -2367,3 +2367,6 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
 }
 /* on a phone the word would cover the name of the exercise: the loudspeaker alone, as on the answers */
 @media (max-height:760px) and (max-width:600px){body:not(.battle) #view>.row>#qsay:only-child{font-size:0;gap:0;padding:6px 8px}}
+
+/* TEC-71: the progression came back by itself after a copy that stopped the app */
+.bkretour{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:90;width:min(calc(100vw - 24px),560px);background:var(--paper);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:12px 16px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.2);text-align:center}

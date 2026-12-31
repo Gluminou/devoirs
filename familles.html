@@ -2074,6 +2074,8 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
  body:not(.battle) .answer{min-height:60px;font-size:46px}
 }
 @media (max-height:760px) and (max-width:600px){body:not(.battle) #view>.row>#qsay:only-child{font-size:0;gap:0;padding:6px 8px}}
+
+.bkretour{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:90;width:min(calc(100vw - 24px),560px);background:var(--paper);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:12px 16px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.2);text-align:center}
 </style>
 </head>
 <body>
@@ -2090,6 +2092,13 @@ body.battle .frames:has(>.frame:nth-child(9)) .frame span{height:28px;font-size:
 <div class="mascot m-idle" id="mascot" aria-hidden="true"></div>
 
 <script>
+(()=>{try{const L=localStorage,K='devoirs-local.retour',r=JSON.parse(L.getItem(K)||'null');if(!r||!r.data)return;
+ setTimeout(async()=>{try{const v=document.getElementById('view'),up=window.MM_BOOTED===true&&(typeof C==='undefined'||!C||v&&v.children.length);
+  if(up){L.removeItem(K);return}
+  const ks=[];for(let i=0;i<L.length;i++){const k=L.key(i);if(k&&k.indexOf('devoirs.')===0&&k!=='devoirs.reset'&&!(k in r.data))ks.push(k)}
+  ks.forEach(k=>L.removeItem(k));for(const k in r.data)if(k.indexOf('devoirs.')===0&&k!=='devoirs.reset'&&typeof r.data[k]==='string')L.setItem(k,r.data[k]);
+  L.removeItem(K);L.setItem('devoirs-local.retourfait',String(Date.now()));
+  try{if(window.appSync)await appSync.sync()}catch(e){}location.replace(location.pathname)}catch(e){}},8000)}catch(e){}})();
 const MM_GROW=/^devoirs\.(@[^.]+\.)?((lvl|seen)\.|missionstk$|mini\.[^.]+\.best$)/;
 const MM_MERGE=(k,b,l,r,latest)=>{if(!/^devoirs\.(@[^.]+\.)?mission$/.test(k))return;let L,R;try{L=JSON.parse(l);R=JSON.parse(r)}catch(e){return}
  if(!L||!R||!L.d||!R.d||!Array.isArray(L.list)||!Array.isArray(R.list))return;if(L.d!==R.d)return L.d>R.d?l:r;
@@ -7140,10 +7149,15 @@ function bkSummary(data){const g=k=>{try{return JSON.parse(data[k])}catch(e){ret
 async function bkRestore(path){if(SBX)throw new Error(tt("Pas pendant l'essai du premier lancement."));const f=await bkRead(path);
  await bkSave(bkSnap(),'avant-restauration');
  const keep='devoirs.reset',now=bkSnap();
+ try{localStorage.setItem('devoirs-local.retour',JSON.stringify({at:Date.now(),data:now}))}catch(e){} // TEC-71: the way back
  Object.keys(now).forEach(k=>{if(k!==keep&&!(k in f.data))localStorage.removeItem(k)});
  Object.keys(f.data).forEach(k=>{if(k!==keep&&k.indexOf('devoirs.')===0&&typeof f.data[k]==='string')localStorage.setItem(k,f.data[k])});
  try{if(window.appSync)await appSync.sync()}catch(e){}
  location.replace(location.pathname)}
+function bkRetourDit(){const t=+localStorage.getItem('devoirs-local.retourfait')||0;if(!t)return;localStorage.removeItem('devoirs-local.retourfait');
+ const b=document.createElement('div');b.className='bkretour';b.setAttribute('role','status');
+ b.textContent=tt("La copie reprise empêchait l'app de s'ouvrir : la progression d'avant est revenue.");document.body.appendChild(b);
+ b.onclick=()=>b.remove();setTimeout(()=>b.remove(),12000)}
 async function autoBackup(){try{if(SBX||!syncKey()||!BOOT_SNAP||!Object.keys(BOOT_SNAP).length)return;
  const v=typeof APP_VERSION!=='undefined'?APP_VERSION:'';if(store.get('devoirs-local.bk',null)===v)return;
  const l=await bkList();if(!(l[0]&&Date.now()-l[0].t<BK_GAP))await bkSave(BOOT_SNAP,'auto');store.set('devoirs-local.bk',v)}catch(e){}}
@@ -8841,6 +8855,7 @@ window.addEventListener('storage',e=>{
   if((k==='devoirs.name'||k==='devoirs.avatar'||k==='devoirs.pet'||k==='devoirs.theme')&&(!location.hash||location.hash==='#perso'))route();
   if((location.hash.startsWith('#suivi')||location.hash.startsWith('#espace')||!location.hash)&&(k.startsWith('devoirs.m.')||k.startsWith('devoirs.n.')||k.startsWith('devoirs.daily.')||k===TKEY))route();
 });
+window.MM_BOOTED=true;bkRetourDit(); // TEC-71: the app's scripts all ran (see the first script of the page)
 </script>
 <div id="app-updates"></div>
 <script src="familles.js"></script>

@@ -37,6 +37,17 @@
 <div class="mascot m-idle" id="mascot" aria-hidden="true"></div>
 
 <script>
+/* TEC-71 (31/12, ChatGPT lot 3): a copy put back that stops the app (a blank page at every opening, « Sauvegardes » included)
+   left the parent no way back. bkRestore keeps the progression it replaces on the device (devoirs-local.retour, never
+   synced). 8 s after an opening, an app that has not drawn its page puts that progression back by itself, sends it, and
+   opens again; devoirs-local.retourfait says so to the parent once (bkRetourDit). An opening that draws its page ends it. */
+(()=>{try{const L=localStorage,K='devoirs-local.retour',r=JSON.parse(L.getItem(K)||'null');if(!r||!r.data)return;
+ setTimeout(async()=>{try{const v=document.getElementById('view'),up=window.MM_BOOTED===true&&(typeof C==='undefined'||!C||v&&v.children.length);
+  if(up){L.removeItem(K);return}
+  const ks=[];for(let i=0;i<L.length;i++){const k=L.key(i);if(k&&k.indexOf('devoirs.')===0&&k!=='devoirs.reset'&&!(k in r.data))ks.push(k)}
+  ks.forEach(k=>L.removeItem(k));for(const k in r.data)if(k.indexOf('devoirs.')===0&&k!=='devoirs.reset'&&typeof r.data[k]==='string')L.setItem(k,r.data[k]);
+  L.removeItem(K);L.setItem('devoirs-local.retourfait',String(Date.now()));
+  try{if(window.appSync)await appSync.sync()}catch(e){}location.replace(location.pathname)}catch(e){}},8000)}catch(e){}})();
 // Synced between devices through the private repo Gluminou/devoirs-data (see sync.js):
 // stars earned, results and levels per theme, mistakes to see again, and the last dictation choices.
 @@famille // Espace de test (backlog TEC-24) : ?essai dans l'adresse, sur un navigateur qui n'a encore aucune clé, branche
@@ -160,6 +171,7 @@ window.addEventListener('storage',e=>{
   if((k==='devoirs.name'||k==='devoirs.avatar'||k==='devoirs.pet'||k==='devoirs.theme')&&(!location.hash||location.hash==='#perso'))route();
   if((location.hash.startsWith('#suivi')||location.hash.startsWith('#espace')||!location.hash)&&(k.startsWith('devoirs.m.')||k.startsWith('devoirs.n.')||k.startsWith('devoirs.daily.')||k===TKEY))route();
 });
+window.MM_BOOTED=true;bkRetourDit(); // TEC-71: the app's scripts all ran (see the first script of the page)
 </script>
 <div id="app-updates"></div>
 @@compte <script src="comptes.js"></script>

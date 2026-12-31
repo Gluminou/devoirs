@@ -66,10 +66,16 @@ function bkSummary(data){const g=k=>{try{return JSON.parse(data[k])}catch(e){ret
 async function bkRestore(path){if(SBX)throw new Error(tt("Pas pendant l'essai du premier lancement."));const f=await bkRead(path);
  await bkSave(bkSnap(),'avant-restauration');
  const keep='devoirs.reset',now=bkSnap();
+ try{localStorage.setItem('devoirs-local.retour',JSON.stringify({at:Date.now(),data:now}))}catch(e){} // TEC-71: the way back
  Object.keys(now).forEach(k=>{if(k!==keep&&!(k in f.data))localStorage.removeItem(k)});
  Object.keys(f.data).forEach(k=>{if(k!==keep&&k.indexOf('devoirs.')===0&&typeof f.data[k]==='string')localStorage.setItem(k,f.data[k])});
  try{if(window.appSync)await appSync.sync()}catch(e){}
  location.replace(location.pathname)}
+// TEC-71: the progression came back by itself after a copy that stopped the app: said once, to the parent
+function bkRetourDit(){const t=+localStorage.getItem('devoirs-local.retourfait')||0;if(!t)return;localStorage.removeItem('devoirs-local.retourfait');
+ const b=document.createElement('div');b.className='bkretour';b.setAttribute('role','status');
+ b.textContent=tt("La copie reprise empêchait l'app de s'ouvrir : la progression d'avant est revenue.");document.body.appendChild(b);
+ b.onclick=()=>b.remove();setTimeout(()=>b.remove(),12000)}
 async function autoBackup(){try{if(SBX||!syncKey()||!BOOT_SNAP||!Object.keys(BOOT_SNAP).length)return;
  const v=typeof APP_VERSION!=='undefined'?APP_VERSION:'';if(store.get('devoirs-local.bk',null)===v)return;
  const l=await bkList();if(!(l[0]&&Date.now()-l[0].t<BK_GAP))await bkSave(BOOT_SNAP,'auto');store.set('devoirs-local.bk',v)}catch(e){}}
