@@ -1661,9 +1661,23 @@ function build(pk,id,k,pics){const qs=[],used=new Set(),N=10;
 
 // A word to spell: its letters, plus 2 or 3 letters that look or sound like them (b d p q, m n, f v, s z…), shuffled.
 const LOOK={b:'dp',d:'bt',p:'bq',q:'pg',m:'n',n:'mu',f:'v',v:'f',s:'zc',z:'s',t:'d',c:'ks',k:'c',g:'j',j:'g',u:'no',o:'au',a:'oe',e:'éa',é:'èe',è:'ée',ê:'èe',i:'ly',l:'ir',r:'l',h:'n',w:'v',x:'s',y:'i'};
+// CON-180: no accent in an English word (« é » was offered to write « beard »)
+const lookOf=(pk,c)=>pk===EN?(c==='e'?'ao':LOOK[c]||''):LOOK[c]||'';
+// CON-179: sentences whose words have a second right order (31/12, every sentence read again without its answer): both are
+// accepted. When the last word may move, its full stop stays at the end of the line, not on the word (looseEnd).
+const ORDER_ALSO={'Dad and Pam sit.':['Pam and Dad sit.'],'Tim and Sid nap.':['Sid and Tim nap.'],'Pip is mad at Dad.':['Dad is mad at Pip.'],'Pop the pen in a cup.':['Pop a pen in the cup.'],
+ 'Get the jug and the cup.':['Get the cup and the jug.'],'Ben had a doll and a bell.':['Ben had a bell and a doll.'],'I had chips with fish.':['I had fish with chips.'],'Zak can zip up the bag.':['Zak can zip the bag up.'],
+ 'He has a book and a coat.':['He has a coat and a book.'],'We are all in the boat.':['We all are in the boat.'],'I can see a bird in the tree.':['I can see the bird in a tree.'],'We had bread and jelly for tea.':['We had jelly and bread for tea.'],
+ 'She won a medal at the hospital.':['She won the medal at a hospital.'],'I carried the strawberries home.':['I carried home the strawberries.'],'The kind teacher smiled happily.':['The kind teacher happily smiled.'],
+ 'The spider moved slowly and quietly.':['The spider moved quietly and slowly.'],
+ 'Lola rit avec Amine.':['Amine rit avec Lola.'],'Lola sourit à Mamie.':['Mamie sourit à Lola.'],'Lola va danser avec Léo.':['Léo va danser avec Lola.'],'Lola nage avec Papa.':['Papa nage avec Lola.'],
+ 'Il y a un foulard sur le lit.':['Il y a le foulard sur un lit.'],'Il y a un nid sur le mur.':['Il y a le nid sur un mur.']};
+const noEnd=t=>t.replace(/[.!?]$/,''),lastOfS=t=>noEnd(t).split(' ').pop();
+const looseEnd=q=>q.id==='ordre'&&(ORDER_ALSO[q.t.p]||[]).some(y=>lastOfS(y)!==lastOfS(q.t.p))?q.t.p.slice(-1):'';
+const orderTile=q=>looseEnd(q)?x=>Object.assign({},x,{t:noEnd(x.t)}):x=>x;
 function spellQ(pk,t,order){const L=[...pk.plain(t.w).toLowerCase()],w=L.map(c=>({t:c}));
  if(order)return{t,w,o:order.map(c=>({x:{t:c},i:-1}))};
- const near=[...new Set(L.flatMap(c=>[...(LOOK[c]||'')]))].filter(c=>!L.includes(c)),extra=shuffle(near).slice(0,L.length<=4?2:3);
+ const near=[...new Set(L.flatMap(c=>[...lookOf(pk,c)]))].filter(c=>!L.includes(c)),extra=shuffle(near).slice(0,L.length<=4?2:3);
  return{t,w,o:shuffle([...L,...extra]).map(c=>({x:{t:c},i:-1}))}}
 // CON-84: the words of the sentence that give the answer (their places in it), lit up after her answer. The content words
 // of the right answer, and the little words of the answer right next to them (« dans une ruche », not « ruche »). None
@@ -1702,7 +1716,7 @@ const CSS=`.lsnd{display:block;margin:0 auto 8px}.lnear{margin-top:10px}.gshow{d
 .lbank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px auto 8px;width:min(900px,100%)}
 .ltile{border:2px solid var(--line);background:var(--paper);border-radius:14px;padding:8px 14px;font-family:var(--display);font-weight:600;font-size:clamp(24px,5.8vw,36px);min-height:58px}
 .lfix{font-family:var(--display);font-weight:700;font-size:clamp(24px,5.6vw,36px);text-align:center;line-height:1.3}
-.ltile.gone{visibility:hidden}.lline .ltile{border-color:var(--accent)}
+.ltile.gone{visibility:hidden}.lline[data-end]::before{content:attr(data-end);order:9;align-self:center;font-family:var(--display);font-weight:700;font-size:clamp(24px,5vw,38px);line-height:1}.lline[data-end]::after{order:10}.lline .ltile{border-color:var(--accent)}
 .lline.ok .ltile{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--paper))}.lline.no .ltile{border-color:var(--bad)}
 .lconsigne{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-size:18px;text-align:center;margin:4px 0 6px}
 .ltrial{display:inline-block;background:var(--t-lecture);color:#fff;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:700;margin-left:6px;vertical-align:middle}
@@ -1794,7 +1808,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
    <div class="lq"><span>${esc(q.Q.q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button></div>`+(q.Q.find?`<p class="lhint">${esc(tt('Touche la phrase du texte qui donne la réponse.'))}</p>`:q.Q.pic
     ?`<div class="lpics tx">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${pe(wordOf(o).e)}</button>`).join('')}</div>`
     :`<div class="lwords tx">${q.opts.map((o,j)=>`<button class="gc" data-j="${j}"><span>${pk.tok({t:o},k)}</span></button>`).join('')}</div>`)}
-  else h=`<div class="lline" id="lline"></div><div class="lbank">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}">${tk(q.w)(o.x)}</button>`).join('')}</div>
+  else h=`<div class="lline" id="lline"${looseEnd(q)?` data-end="${looseEnd(q)}"`:''}></div><div class="lbank">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}">${tk(q.w)(orderTile(q)(o.x))}</button>`).join('')}</div>
    <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${tt('Retirer le dernier mot')}</button><button class="btn main big" id="lok" disabled>${tt('Valider ✓')}</button></div>`;
   view().innerHTML=`<div class="lwrap${pk.han?' lhan':''}${lPlain(pk,k)}">${top(q)+h}</div><div class="fb" id="fb"></div>`;
   const say=sayQ(q);$('lsay').onclick=()=>sayUI(say);
@@ -1819,7 +1833,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   else if(!G.demo&&(!said.has(id)||hearAll())){said.add(id);setTimeout(()=>{if(alive)sayUI(say)},250)}
   t0=Date.now();
   if(id==='ordre'||id==='ecrire'||q.tiles)wireOrder(q,id==='ecrire');else view().querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>answer(+b.dataset.j,b))};
- function wireOrder(q,letters){const placed=[],line=$('lline'),need=letters?1:q.tiles?q.w.length:q.o.length,tile=o=>letters?esc(o.x.t):o.x.h||tk(q.w)(o.x);
+ function wireOrder(q,letters){const placed=[],line=$('lline'),need=letters?1:q.tiles?q.w.length:q.o.length,tile=o=>letters?esc(o.x.t):o.x.h||tk(q.w)(orderTile(q)(o.x));
   const paint=()=>{const v=$('lok');if(v)v.disabled=placed.length<need;line.innerHTML=placed.map((j,n)=>`<button class="ltile" data-p="${n}">${tile(q.o[j])}</button>`).join('');
    view().querySelectorAll('.lbank .ltile').forEach(b=>b.classList.toggle('gone',placed.includes(+b.dataset.j)));
    line.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(locked)return;placed.splice(+b.dataset.p,1);paint()})};
@@ -1828,7 +1842,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   // (letters: she may leave some tiles, the word is right when its letters are all there, in order, and nothing more)
   $('lok').onclick=()=>{if(locked||placed.length<need)return;// CON-84: the full stop is a label too (q.dot). Every word right but no full stop at the end: she is told so, her words
    // stay in place and she adds it; it is not a mistake
-   const isDot=j=>!!q.dot&&q.o[j].x.t==='.',ws=placed.filter(j=>!isDot(j)),words=ws.length===q.w.length&&ws.every((j,n)=>q.o[j].x.t===q.w[n].t),end=!q.dot||isDot(placed[placed.length-1]);
+   const isDot=j=>!!q.dot&&q.o[j].x.t==='.',ws=placed.filter(j=>!isDot(j)),also=q.id==='ordre'&&ORDER_ALSO[q.t.p]||[],words=ws.length===q.w.length&&(ws.every((j,n)=>q.o[j].x.t===q.w[n].t)||also.includes(noEnd(ws.map(j=>noEnd(pk.plain(q.o[j].x.t))).join(pk.sp))+q.t.p.slice(-1))),end=!q.dot||isDot(placed[placed.length-1]);
    if(words&&!end){const m=tt('Tes mots sont justes ! Mets le point à la fin.');if(!$('ldot'))line.insertAdjacentHTML('afterend',`<div class="say ldot" id="ldot">${esc(m)}</div>`);sayUI(m);
     if(ws.length<placed.length){placed.splice(0,placed.length,...ws);paint()}
     view().querySelectorAll('.lbank .ltile').forEach(b=>b.classList.toggle('lcall',isDot(+b.dataset.j)));return}
@@ -2172,7 +2186,7 @@ const pinyinOf=x=>x.wp;
 // CON-42: a character with several readings (朝 zhāo/cháo) said alone after its word can come out in the wrong one
 // (« 朝霞的朝 » read « … de cháo »); tools/voix.mjs gives Chirp the reading in numbered pinyin (zhao1, ü written v)
 const zhPron=()=>Object.fromEntries(HZ.filter(x=>x.alt.length).map(x=>[hzSay(x),[x.c,pyBare(x.p).replace('ü','v')+(pyTone(x.p)||5)]]));
-window.LECT={css,series:(l,id,k)=>lSeries(PACKS[l],id,k),sons:k=>({oral:FR_ORAL,mots:frWordsPic().map(x=>x.p),questions:GQ.sons.make(FR,k)}),zhPron,consignes:()=>[...EX.map(e=>e.say()),tt('Tes mots sont justes ! Mets le point à la fin.'),tt('Regarde le dessin, puis touche la bonne phrase.'),tt('Bravo ! Maintenant, écris-le sans le modèle.'),tt('Regarde bien le modèle, lettre après lettre.'),
+window.LECT={css,ORDER_ALSO,spellQ,series:(l,id,k)=>lSeries(PACKS[l],id,k),sons:k=>({oral:FR_ORAL,mots:frWordsPic().map(x=>x.p),questions:GQ.sons.make(FR,k)}),zhPron,consignes:()=>[...EX.map(e=>e.say()),tt('Tes mots sont justes ! Mets le point à la fin.'),tt('Regarde le dessin, puis touche la bonne phrase.'),tt('Bravo ! Maintenant, écris-le sans le modèle.'),tt('Regarde bien le modèle, lettre après lettre.'),
  tt('Regarde et écoute.'),tt('Le son est ici.'),tt('On lit une syllabe après l’autre.'),tt('Ces deux mots commencent pareil. Écoute bien le son d’après.'),...[1,2,3,4].map(n=>pl(n,tt('Il y a {n} syllabe.',{n}),tt('Il y a {n} syllabes.',{n})))],sndKey,pic:e=>LW.has(lwKey(e))?pe(e):null,route,sayAll,phraseBank,PACKS,graphemes,frSentences,build,firstStep,langs,levels,trialQs,playTrial,testQs,makeQ,MON,
  lastOf:l=>PACKS[l]?lastOf(PACKS[l]):0,exLabel:(l,id)=>{const e=EX.find(x=>x.id===id);return e?[e.icon,e.title()+(langs().length>1&&LANGS[l]?' '+LANGS[l].flag:'')]:['📖',id]},
  has:(l,id)=>!!PACKS[l]&&exOf(PACKS[l]).some(e=>e.id===id),exIds:l=>PACKS[l]?exOf(PACKS[l]).map(e=>e.id):[],
