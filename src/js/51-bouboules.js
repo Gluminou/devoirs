@@ -20,7 +20,7 @@ function boubArt(){const one=(x,y,f,s,k)=>`<g transform="translate(${x} ${y})"><
  return `<svg viewBox="0 0 108 80" aria-hidden="true">${one(32,46,'#38BDF8','#1B98D6',3)}${one(76,40,'#F472B6','#D94F97',-3)}</svg>`}
 // the page of the game: the rule, the levels, « Jouer ! »; the game itself fills the screen (as the catapult)
 function miniBouboules(cat){const say=boubRule();
- miniAffiche('bouboules',{say,decor:'maths-0',hero:'',but:tt('{n} paires',{n:boubGoal(miniLv('bouboules'))}),start:()=>{msSounds(BOUB_SONS);boubPlay(cat)},live:()=>boubPlay(cat,view().querySelector('.afhero'))})}
+ miniAffiche('bouboules',{say,decor:'maths-0',hero:'',but:tt('{n} paires',{n:boubGoal(miniLv('bouboules'))}),pic:'<span class="afduo"><i></i><i></i></span>',start:()=>{msSounds(BOUB_SONS);boubPlay(cat)},live:()=>boubPlay(cat,view().querySelector('.afhero'))})}
 // host (JEU-168): the game plays by itself, without a sound, in the middle of its poster: a finger brings each one to her
 // friend. Same rules, same drawing; the number stays the first one of the level, and it never ends.
 function boubPlay(cat,host){

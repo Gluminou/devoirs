@@ -28,7 +28,7 @@ const TCH_SONS='fx/popper fx/snowhit fx/woosh fx/xylo fx2/bloup fx2/bois-choc fx
 function tchArt(){return `${MINI_IMG('1f9fa')}<i>${MINI_IMG('1f965')}</i><i>${MINI_IMG('1f965')}</i>`}
 // the page of the game: its poster, where the game plays by itself
 function miniTchac(cat){const l=miniLv('tchac'),P=TCH_P[l];
- miniAffiche('tchac',{say:tchRule(l),decor:(P.bg||TCH_P[P.trip[0]].bg).slice(4,-5),hero:'',but:tt('remplis le panier'),start:()=>{msSounds(TCH_SONS);tchPlay(cat)},live:()=>tchPlay(cat,view().querySelector('.afhero'))})}
+ miniAffiche('tchac',{say:tchRule(l),decor:(P.bg||TCH_P[P.trip[0]].bg).slice(4,-5),hero:'',but:tt('panier plein'),pic:afPic('1f9fa'),start:()=>{msSounds(TCH_SONS);tchPlay(cat)},live:()=>tchPlay(cat,view().querySelector('.afhero'))})}
 // on the poster: the things of the level fall one by one, a finger cuts them and leaves the stones alone
 const tchDemo=l=>{const P=TCH_P[l],Q=P.trip?TCH_P[P.trip[0]]:P;return{n0:Q.n0,bg:Q.bg,f:Q.f,dir:Q.dir,hard:Q.hard,way:'fall',k:.3,near:0,n:2,gap:1.5,sp:.75,goal:12,dr:0}};
 // host: the game plays by itself on the poster, without a sound, and starts again

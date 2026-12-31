@@ -100,7 +100,7 @@ function glouRules(){return Object.values(GLOU_RULE).map(tc)}
 const GLOU_SONS='fx/boink fx/xylo fx2/bois-choc fx2/bois-toc fx2/bonk fx2/couic fx2/gloup fx2/gros-pop fx2/plop3 fx2/pouic fx2/ressort fx2/siffle-bas fx2/souffle neuf/gonfle neuf/rugit neuf/youpi'.split(' ');
 // the page of the game: the rule of the level (each has its own way to play), the levels, « Jouer ! »
 function miniGlouton(cat){const l=miniLv('glouton'),say=glouRule(l);
- miniAffiche('glouton',{say,decor:GLOU_LV[l].d,hero:afGlouton(l),but:tt('{n} objets',{n:glouGoal(l)}),start:()=>{msSounds(GLOU_SONS);glouPlay(cat)}})}
+ miniAffiche('glouton',{say,decor:GLOU_LV[l].d,hero:afGlouton(l),but:tt('{n} objets',{n:glouGoal(l)}),pic:afPic('1f4e6'),start:()=>{msSounds(GLOU_SONS);glouPlay(cat)}})}
 function glouPlay(cat){
  const lv=miniLv('glouton'),GOAL=glouGoal(lv),TIME=60,LIVES=GLOU_LIVES[lv],PACE=()=>(1+lv*.045)*(1+Math.min(4,Math.floor(eaten/8))*.06),FEAST=10,HEART=msImg('art/bord/lw/2764.webp'),pics={},rooms={};
  const pic=k=>pics[k]||(pics[k]=msImg(`art/bord/lw/${k}.webp`)),room=d=>rooms[d]||(rooms[d]=msImg(`art/decor/${d}.webp`));

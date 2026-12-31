@@ -24,7 +24,7 @@ const TOU_SONS='fx/boink fx/popper fx/xylo fx2/bois-chute fx2/couic fx2/coussin 
 function touArt(){return [4,2,0].map(i=>`<img src="art/mon/orthographe-${i}.webp" alt="" draggable="false">`).join('')}
 // the page of the game: its poster, where the game plays by itself
 function miniTour(cat){const P=TOU_P[miniLv('tour')];
- miniAffiche('tour',{say:touRule(),decor:P.bg.slice(4,-5),hero:'',but:tt('atteins l’étoile'),start:()=>{msSounds(TOU_SONS);touPlay(cat)},live:()=>touPlay(cat,view().querySelector('.afhero'))})}
+ miniAffiche('tour',{say:touRule(),decor:P.bg.slice(4,-5),hero:'',but:tt('l’étoile'),pic:afPic('2b50'),start:()=>{msSounds(TOU_SONS);touPlay(cat)},live:()=>touPlay(cat,view().querySelector('.afhero'))})}
 // on the poster: the ground of the level, smaller, kept still and seen whole (the levels are drawn below it), a star close
 // enough for three or four monsters
 const touDemo=P=>({bg:P.bg,base:P.base,w:Math.min(2.5,P.w),show:1.1,goal:2.6,legs:260,fric:1.2});
