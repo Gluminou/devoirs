@@ -71,7 +71,7 @@ const unlock = () => p.evaluate(quiet => {
   const f = document.getElementById('ftue'); if (f) f.remove(); document.body.classList.remove('in-ftue');
   // a reveal left open by the end of the previous Test
   document.querySelectorAll('#reveal').forEach(x => { const bt = [...x.querySelectorAll('button')]; if (bt.length) bt[bt.length - 1].click(); else x.remove(); });
-}, aide);
+}, aide || only === 'maths'); // SON-41: 88 maths exercises with two clips after every mistake; the listening itself is checked by check-corrections-lues
 await unlock();
 // PAR-79: CE1 and CE2 are closed in the app until v1.0; their questions stay checked here
 const set = kv => p.evaluate(kv => { ['CE1', 'CE2'].forEach(g => CLASSES.includes(g) || CLASSES.push(g)); for (const [k, v] of Object.entries(kv)) store.set(k, v); }, kv);

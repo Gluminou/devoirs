@@ -161,6 +161,8 @@ jobs:
         run: node tools/check-petit-telephone.mjs
       - name: Fenêtres au clavier, page des parents laissée ouverte, couleurs (lot 5)
         run: node tools/check-fenetres.mjs
+      - name: La narratrice lit la correction de maths, la réponse puis la règle (SON-41)
+        run: node tools/check-corrections-lues.mjs
       - name: Cases et bulle sur téléphone (ART-45)
         run: node tools/check-cases-telephone.mjs
       # JEU-181 (campagne de test du CP, 31 décembre 2026) : la scène d'un cadeau coupée par la fermeture de l'app revient.

@@ -47,6 +47,8 @@ await Promise.all(['fr', 'en'].map(async ui => {
       add('geo', L, V, q.say); add('geo', L, V, q.fix); (q.choices || []).forEach(c => add('geo', L, V, cap(q.labels ? q.labels[c] : gname(c).n))); } });
     for (const e of exList()) (MSTEPS[e.type] || []).forEach(([L, m], j, S) => { if (L > classTop('maths')) return; let calm = 0;
       for (let i = 0; i < 20000 && calm < 1200; i++) { const q = make({ t: e.type, m, lo: i % 2 && j ? S[j - 1][1] : 0, s: i * 7919317 + j * 131 + 7 }); if (!q || !q.say) { if (i > 40) break; continue; } const k = 'x' + q.say; if (seen.has(k)) calm++; else { seen.add(k); calm = 0; add('maths', L, V, q.say); } } });
+    // SON-41: what the correction of each step says
+    for (const e of exList()) (MSTEPS[e.type] || []).forEach(([L, m], j, S) => { if (L > classTop('maths')) return; for (let i = 0; i < 400; i++) { const q = make({ t: e.type, m, lo: i % 2 && j ? S[j - 1][1] : 0, s: i * 7919317 + j * 131 + 7 }); if (q) corrParts(q).forEach(t => add('maths', L, V, t)); } });
     if (GEN.mystere && GEN.mystere.texts) GEN.mystere.texts().forEach(t => add('maths', classTop('maths'), V, t));
     for (const l of Object.keys(LECT.PACKS)) { const pk = LECT.PACKS[l], c = 'lecture.' + l, top = Math.min(classTop('lecture', l), LECT.levels(l) - 1);
       for (let k = 0; k <= top; k++) for (let r = 0; r < 2; r++) for (const q of LECT.testQs(pk, k, 60)) {

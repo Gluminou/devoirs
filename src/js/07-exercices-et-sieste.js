@@ -68,7 +68,7 @@ function guideDemo(cat,o){const box=$('fb'),here=()=>!!box&&document.body.contai
  [...view().children].forEach(x=>{if(x!==box)x.style.pointerEvents='none'}); // she watches: nothing to touch but « À toi ! »
  const show=()=>{if(!here()||$('nx'))return;if(o.mark)o.mark();
   box.innerHTML=`<div class="corr">${o.corr}</div><button class="btn main big" id="nx">${tt('À toi !')}</button>`;
-  if(o.fix)fixWait($('nx'),()=>Promise.resolve(o.fix())); // maths: the correction is shown, never read
+  if(o.fix)fixWait($('nx'),()=>Promise.resolve(o.fix())); // maths: the answer and its rule (SON-41), nothing while they are not recorded
  $('nx').onclick=()=>{hush();o.start()};fixCard(cat);if(o.after)o.after()};
  (async()=>{await wait(300);if(!here())return;await guideTell(tt('Regarde et écoute.'));if(!here())return;await wait(250);if(here()&&o.ask)await o.ask();await wait(o.ask?300:1200);show()})().catch(show);setTimeout(show,45000)}
 function cdPending(cat,id){const c=cdOf(cat,cdSub(cat,id));return !!c&&c.ex.some(e=>e.id===id&&!e.ok)}
