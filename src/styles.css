@@ -2016,6 +2016,7 @@ html.cataon{overflow:hidden} /* a mini-game over the whole screen */
 .epg{font-size:15px;margin:18px 0 2px;color:var(--muted)}h2+.epg{margin-top:0}
 .epl>*{display:grid;align-items:center;gap:6px 14px;padding:13px 0;border:0;border-top:1.5px solid var(--bg);background:none;text-align:left;font-size:16px;width:100%}.epl>[hidden]{display:none}
 .epl>:first-child{border-top:0;padding-top:4px}.epl>:last-child{padding-bottom:4px}
+.epl>.epq{display:block;padding:0}
 .epl b{font-size:17px}
 /* the bar of a level, with the current level in a bubble where it stops */
 .epb{position:relative;display:block;height:14px;border-radius:99px;background:var(--bg);margin:7px 15px 7px 0}.epb i{display:block;height:100%;min-width:14px;border-radius:99px;background:var(--accent)}.epb.off i{display:none}

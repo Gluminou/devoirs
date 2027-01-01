@@ -156,13 +156,16 @@ function settingsTab(){const nav=(ic,t,h)=>`<button class="epr" data-go="${h}"><
 /* PAR-95, PAR-96 (Glums 28/12, texts and short version validated on the backlog page 28/12 05:18 UTC; the texts live in the
    Claude Doc « Monstres Malins : textes de l'onglet À propos », which wins over this copy): a 4th tab « À propos », the
    founders' words on top, then a FAQ in three groups, each answer folded. French app only: the texts speak of the French
-   CP. No first names and no contact address from Glums yet: signed « Les fondateurs de Monstres Malins », « À qui écrire ? »
-   left out. The answer about the data depends on the build: on this device only (families' trial), in the family's private
+   CP. PAR-104 (Glums 1/1/2027): the founders' words are Glums' own text, without their daughter's first name
+   (Glums' answer of 1/1): never add it. No contact address yet: « À qui écrire ? » left out. The answer about the data depends on the build: on this device only (families' trial), in the family's private
    space (the family app); not written yet for the sale build, so left out there. */
 function aproposOn(){return UIL==='fr'&&!SBX}
 function aproposTab(){const N=s=>esc(s).replace(/ ([?:!;»])/g,'\u00a0$1').replace(/« /g,'«\u00a0'),fam=window.mmCompte&&mmCompte.local,vente=window.mmCompte&&!mmCompte.local;
- const MOT=['Bonjour et bienvenue !','Notre fille est en CP. L’un de nous travaille dans le jeu vidéo depuis quinze ans, alors nous lui avons fait un jeu : pour battre un monstre, il faut lire, compter et réfléchir.',
-  'Nous l’avons voulu sans publicité, et sans rien à acheter pendant que l’enfant joue. Une erreur ne fait jamais perdre un trésor.','Jouez le premier combat ensemble. Ensuite, votre enfant vous montrera.'];
+ const MOT=['Bonjour et bienvenue !',
+  'Monstres Malins est né d’un grand changement, pour les enfants comme pour les parents : les devoirs ! Quand notre fille est entrée au CP, nous avons cherché une façon ludique de l’aider à suivre le programme scolaire. Christophe, son papa, travaille dans le jeu vidéo depuis plusieurs années. Le chemin était tout tracé : il fallait créer une application ludique et un univers où l’enfant prend du plaisir à apprendre et se reconnaît.',
+  'Notre fille a participé à chaque étape, de la conception à la production, jusqu’aux tests. Elle a essayé les exercices, nous a dit si le jeu était amusant, et son regard critique d’enfant nous a guidés tout au long du développement.',
+  'De notre côté, nous suivons ses progrès dans l’application. Nous voyons ce qui lui pose encore problème, et nous pouvons mieux l’accompagner. Au fil du développement, notre fille demandait à y revenir et nous la voyions progresser. De là est venue l’idée de vous proposer l’application, à vous, lectrices et lecteurs de ces quelques lignes. Nous espérons que le jeu sera aussi utile à votre famille qu’il l’est à la nôtre.',
+  'Une dernière note : Monstres Malins ne remplace ni la maîtresse ou le maître, ni les devoirs. C’est un complément, pour apprendre en s’amusant.'];
  const FAQ=[['Pour commencer',[
   ['À quel âge s’adresse Monstres Malins ?','Aux enfants de CP. Les questions s’appuient sur le programme officiel, en maths, lecture, orthographe, géographie et sciences.'],
   ['Mon enfant ne sait pas encore lire. Peut-il jouer ?','Oui. Les consignes sont dites à voix haute, et un bouton permet de les réécouter.'],
