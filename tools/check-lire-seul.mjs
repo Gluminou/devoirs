@@ -31,7 +31,7 @@ await Promise.all([[820, 1180], [360, 640]].flatMap(([w, h]) => CAS.map(async ([
   }
   // Lecture, « Écoute et comprends »: the same rule (the questions are drawn at random: a few tries to meet a written answer)
   const l = await p.evaluate(async ui => { const W = ms => new Promise(r => setTimeout(r, ms)), vu = () => [...document.querySelectorAll('#view .lwords .hear')].filter(e => e.offsetWidth).length;
-    for (let n = 0; n < 12; n++) { location.hash = '#'; await W(60); location.hash = `#lecture/exercice/${ui === 'fr' ? 'fr-FR' : 'en-GB'}|ecoute`; await W(150); if (document.querySelector('#view .lwords .gopt')) { const a = vu(); await W(1100); return { a, z: vu() }; } } return null; }, ui);
+    for (let n = 0; n < 40; n++) { location.hash = '#'; await W(60); location.hash = `#lecture/exercice/${ui === 'fr' ? 'fr-FR' : 'en-GB'}|ecoute`; for (let t = 0; t < 20 && !document.querySelector('#view .dots'); t++) await W(50); await W(80); if (document.querySelector('#view .lwords .gopt')) { const a = vu(); await W(1100); return { a, z: vu() }; } } return null; }, ui);
   if (ui === 'fr' && !l) bad.push(`${nom} lecture : aucune réponse écrite rencontrée`); if (l && (want === 'aide' ? !l.a : l.a)) bad.push(`${nom} lecture : ${l.a} bouton(s) pour écouter`); if (l && !l.z) bad.push(`${nom} lecture : le bouton pour écouter ne revient pas`);
   await p.close();
 })));
