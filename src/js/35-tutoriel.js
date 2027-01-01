@@ -51,8 +51,13 @@ function tutoRun(){const qs=tutoQs();let i=0,typed='',locked=false,unwire=null;
   battleHit(); // the tutorial monster takes the blow either way: she cannot lose it
   const say=right?tt('Bravo !'):tt('Presque ! La bonne réponse est {a}.',{a:q.a});
   $('fb').innerHTML=`<div class="say ${right?'ok':'no'}">${esc(say)}</div>`;
-  setTimeout(()=>{const t=right?tt('Bravo !'):tt('Presque ! Regarde la bonne réponse.');if(UIL==='zh'||voxHas(t,UI_VOICE))speak(t,UI_VOICE,.9)},250);
-  setTimeout(()=>{i++;if(i<qs.length)draw();else end()},right?1300:3000)};
+  const say2=()=>{const t=right?tt('Bravo !'):tt('Presque ! Regarde la bonne réponse.');return UIL==='zh'||voxHas(t,UI_VOICE)?speak(t,UI_VOICE,.9):null},next=()=>{i++;if(i<qs.length)draw();else end()};
+  if(right){setTimeout(say2,250);setTimeout(next,1300);return}
+  // PAR-101 (Glums 1/01: « le temps durant lequel est montré la bonne réponse est très court et se coupe automatiquement »): after
+  // a wrong answer nothing moves on by itself: she looks as long as she likes, then « Suivant », as in every other fight
+  const k=view().querySelector('.pad');if(k)k.remove(); // the button takes the place of the keys
+  $('fb').insertAdjacentHTML('beforeend',`<button class="btn main big" id="nx">${tt('Suivant ▶')}</button>`);$('nx').onclick=()=>{hush();next()};fixWait($('nx'),say2);
+  requestAnimationFrame(()=>{const b=$('nx');if(!b)return;const bar=$('sbxbar'),over=b.getBoundingClientRect().bottom+12-(bar?bar.getBoundingClientRect().top:innerHeight);if(over>0)scrollBy({top:over,behavior:'smooth'})})};
  const end=()=>{if(unwire)unwire();store.set('devoirs.tuto',2);track('tuto',{e:'fini'});
   const t2=tutoEndSay();
   view().innerHTML=`<div class="fcard tutoend">${guideHTML(t2,'cheer')}<div class="frow"><button class="btn main big" id="tnext">🥚 ${tt('Choisir mon œuf')}</button></div></div>`;

@@ -37,9 +37,9 @@ function persoScreen(){header(heroName()||tt('Mon personnage'),'#');let a=avatar
  const cats=pickCats;
  const row=(k,title,swatch)=>avRow(a,k,title,swatch);
  const draw=()=>{const made=!!store.get('devoirs.avatar',null);
-  view().innerHTML=`<div class="cathero"><div class="mascot m-idle" id="bigme">${avatarSVG('',0,a)}</div>${made?'':`<p class="catline">${tt("Crée ton personnage : c'est toi qui combats les monstres !")}</p>`}</div>
+  view().innerHTML=`<div class="moi"><div class="moime"><div class="mascot m-idle" id="bigme">${avatarSVG('',0,a)}</div>${made?'':`<p class="catline">${tt("Crée ton personnage : c'est toi qui combats les monstres !")}</p>`}</div><div class="moirows">
    <div class="nameline"><input id="pname" maxlength="24" value="${esc(heroName())}" placeholder="${tt('Son nom')}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="${tt('Le nom de ton personnage')}"><small>${tt('Le nom de ton personnage')}</small></div>
-   ${row('genre',tt('Je suis'))}${row('hair',tt('Ma coiffure'))}${row('hairColor',tt('Mes cheveux'),1)}${row('skin',tt('Ma peau'),1)}${row('outfit',tt('Ma tenue'),1)}`; // ART-24 (Glums 26/12): no look per subject any more, her own look is shown everywhere
+   ${row('genre',tt('Je suis'))}${row('hair',tt('Ma coiffure'))}${row('hairColor',tt('Mes cheveux'),1)}${row('skin',tt('Ma peau'),1)}${row('outfit',tt('Ma tenue'),1)}</div></div>`; // PAR-102: .moime stays in sight, as in the wardrobe. ART-24 (Glums 26/12): no look per subject any more, her own look is shown everywhere
   const inp=$('pname');inp.addEventListener('input',()=>{const n=inp.value.trim();store.set('devoirs.name',n);$('title').textContent=n||tt('Mon personnage')});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur()});
   view().querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;avPick(a,k,b.dataset.v);save();sfx('pop');

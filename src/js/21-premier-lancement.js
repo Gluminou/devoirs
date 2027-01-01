@@ -261,8 +261,8 @@ const seen=store.get('devoirs.guide',null)||[];if(seen.includes(kind))return;
 /* ---------- trial fight (placement), first visit of each subject, for a profile made by the first launch ---------- */
 /* Glums' choices (2026-12-20): about 2 minutes, presented by the mascot, it cannot be lost. Its questions climb from a
    little below the start of the child's class (devoirs.grade) to two thirds of it (placeTop), one per probe level; the child starts
-   where trialPlace() puts her, all the answers counted. It counts as the monster just
-   under her start and gives its row (JEU-148); a child placed at the very beginning gets nothing yet, her first monster is next. Never for Chloé (no devoirs.ftue.place). */
+   where trialPlace() puts her, all the answers counted. The monster
+   on screen is beaten and gives its row (JEU-148, JEU-203). Never for Chloé (no devoirs.ftue.place). */
 // 4.80: Lecture starts at the first monster for every child (Glums' card), no placement trial
 const placeNeeded=(cat,lang)=>{const f=store.get(FTUE_KEY,null);return !!(cat!=='lecture'&&f&&f.place)&&!store.get(placeKey(cat,lang),null)&&level(cat,lang)===0};
 const GRADE_START={maths:{CP:0,CE1:24,CE2:40},geo:{CP:0,CE1:10,CE2:20},science:{CP:0,CE1:14,CE2:24},histoire:{CP:0,CE1:0,CE2:UIL==='en'?0:10},orthographe:{CP:0,CE1:24,CE2:36},grammaire:{CP:0,CE1:0,CE2:10},lecture:{CP:0}};
@@ -314,8 +314,7 @@ function trialIntro(cat,lang,redo){arenaStop();battle=null;header(CATS[cat].name
  if(UIL==='zh'&&cat!=='lecture')document.body.classList.toggle('pyon',pyShown(cat,lang||undefined)); // the same rule as route(), for a fight opened from the subject's page
  const R=redo?null:trunGet(cat,lang); // JEU-110: a starting fight left on the way goes on where she was
  trialScreen(redo?G_SAY.redo:trialSay(cat,lang),()=>{if(R&&trialResume(cat,lang,R))return;trunClear(cat,lang);const P=trialProbes(cat,lang,redo),T=trialQs(cat,lang,P);if(!T.qs.length){if(!redo)store.set(placeKey(cat,lang),{L:0,d:today()});return route()}
-  arenaStart(cat,T.levels[0],lang);track('essai_debut',{c:cat,l:lang,n:T.levels[0]});Object.assign(battle,{trial:{cat,lang,redo:!!redo,levels:T.levels,qs:T.qs,log:[]},hits:999,max:999,hp:999});
-  const a=$('arena');if(a){a.classList.add('trialarena')}
+  arenaStart(cat,T.levels[0],lang);track('essai_debut',{c:cat,l:lang,n:T.levels[0]});trialLife({cat,lang,redo:!!redo,levels:T.levels,qs:T.qs,log:[]});
   const E={id:'test',title:'Test'};
   if(cat==='maths')runMaths(E,T.qs,true);else if(cat==='lecture')LECT.playTrial(lang,T.qs);else runChoice(E,T.qs,true,{cat,lang})},R?tt('Reprendre le combat'):'')}
 // the one screen before a first fight: Gribouille says what is coming, her character waves, one button (PAR-72: Lecture too)
@@ -326,27 +325,40 @@ function trialScreen(t,start,label){
 // changed: a new starting fight then) or for Lecture (no starting fight since 4.80)
 function trialResume(cat,lang,R){const mk=cat==='maths'?make:cat==='geo'?makeGeo:QCM_CATS.includes(cat)||cat==='orthographe'?(sp=>makeSci(sp,cat)):null;
  const qs=mk?runQs(R,mk):null;if(!qs)return false;
- arenaStart(cat,R.levels[0],lang);Object.assign(battle,{trial:{cat,lang,redo:false,levels:R.levels,qs,log:R.log.slice()},hits:999,max:999,hp:999});
- const a=$('arena');if(a)a.classList.add('trialarena');const E={id:'test',title:'Test'};
+ arenaStart(cat,R.levels[0],lang);trialLife({cat,lang,redo:false,levels:R.levels,qs,log:R.log.slice()});const E={id:'test',title:'Test'};
  if(cat==='maths')runMaths(E,qs,true,R);else runChoice(E,qs,true,{cat,lang},R);return true}
-function trialRedoEnd(T,ok,n){const {cat,lang}=T,k=placeKey(cat,lang),p=store.get(k,null)||{L:0},had=rowsWon(cat),L0=level(cat,lang),L=Math.min(trialPlace(T.levels,T.log),placeTop(cat,lang,true));
- const b=[...(p.b||[]),[gotFrom(cat,lang),L0]];if(L>0&&!had.includes(L))rowWin(cat,L);store.set(k,{L,d:today(),b});store.set(lvlKey(cat,lang),L);if(L>0&&!had.includes(L))seenBefore(cat,L,!rewardOf(cat,L)); /* JEU-148: the monster under her new start gives its present, back on home */runClear(cat,lang);store.set(cdKey(cat,lang),null);track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});sfx('victory');
- view().innerHTML=`<div class="party end trial"><div class="duel"><div class="mascot m-party">${avatarSVG('')}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
+/* JEU-202 (Glums 1/01: « Pour les tests de placement je n'ai pas les points de vie des monstres en forme de coeur »): a starting
+   fight shows its monster's life too, one heart per question; a right answer makes one fall. It cannot be lost: once the last
+   question is answered, her last blow takes the hearts left (trialBlow) and the monster falls, as in any victory. */
+function trialLife(trial){const n=trial.qs.length,bad=trial.log.filter(x=>!x).length;Object.assign(battle,{trial,hits:n,dmg:1,max:n,hp:n-(trial.log.length-bad)});hpPaint()}
+function trialBlow(b,then){const A=$('arena'),go=()=>{if(battle===b)battle=null;if($('arena')===A){arenaStop();then()}}; // she left the page meanwhile: her present waits on home
+ if(!(b.hp>0)||!$('mon'))return go();
+ view().innerHTML='';battle=b;b.blow=b.dmg=b.hp;battleHit();setTimeout(go,Math.max(2000,hitWait(0)))}
+/* JEU-203 (Glums 1/01: « Le monstre que je viens de battre etait celui au niveau 8 mais il me montre que j'ai battu celui au
+   niveau 14 »): the monster beaten is the one on screen during the fight (M, the first level asked), no longer the one just
+   under her start, which she had never seen. It goes in place.b, with its present; place.m says so to gotFrom (08). Her start
+   does not change, except that she is never sent straight back to the monster she has just beaten. */
+function trialWin(T,top,had){const {cat,lang}=T,M=T.levels[0],old=T.redo?store.get(placeKey(cat,lang),null)||{L:0}:{},b=T.redo?[...(old.b||[]),[gotFrom(cat,lang),level(cat,lang)]]:[];
+ let L=Math.min(trialPlace(T.levels,T.log),top);if(L===M)L++;if(!sumCat(cat)&&!had.includes(M+1))rowWin(cat,M+1);
+ store.set(placeKey(cat,lang),{L,d:today(),m:M,b:[...b,[M,M+1]]});store.set(lvlKey(cat,lang),L);return{L,M}}
+function trialRedoEnd(T,ok,n,b){const {cat,lang}=T,had=rowsWon(cat),{L,M}=trialWin(T,placeTop(cat,lang,true),had);
+ if(!had.includes(M+1))seenBefore(cat,M+1,!rewardOf(cat,M+1)); /* JEU-148: the monster she has beaten gives its present, back on home */runClear(cat,lang);store.set(cdKey(cat,lang),null);track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});
+ trialBlow(b,()=>{sfx('victory');view().innerHTML=`<div class="party end trial"><div class="duel"><div class="mascot m-party">${avatarSVG('')}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
   <p>${pl(ok,tt('{ok} bonne réponse sur {n}.',{ok,n}),tt('{ok} bonnes réponses sur {n}.',{ok,n}))}</p>${guideHTML(G_SAY.redoEnd,'cheer')}
   <div class="row"><button class="btn main big" id="tfight">⚔️ ${tt('Combattre {name}',{name:esc(monsterName(L,cat,lang))})}</button></div></div>`;
  document.body.classList.add('nocorner');scrollTo(0,0);guideWire(view());mascot('party');setTimeout(()=>gSpeak(G_SAY.redoEnd),900);
- $('tfight').onclick=()=>go(langCat(cat)?'#'+cat+'/test/'+lang:'#'+cat+'/test')}
+ $('tfight').onclick=()=>go(langCat(cat)?'#'+cat+'/test/'+lang:'#'+cat+'/test')})}
 // 4.104 (backlog PAR-01, defects seen on the first-launch board): no level number (« niveau 23 ») and no table of the
 // mistakes at the end of the trial fight, it only places her; after the present, ONE button (wear it, or fight).
-function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;arenaStop();const {cat,lang}=T;trunClear(cat,lang);if(T.redo)return trialRedoEnd(T,ok,n);
- const first=ftuePicking();ftueFirstFightDone();const L=Math.min(trialPlace(T.levels,T.log),placeTop(cat,lang)),had=rowsWon(cat),b0=lgBonusLevel();if(L>0&&!sumCat(cat)&&!had.includes(L))rowWin(cat,L); // PAR-52, JEU-60: monsters left to beat in her class
- store.set(lvlKey(cat,lang),L);store.set(placeKey(cat,lang),{L,d:today()});track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});
- const v=rowsWon(cat).find(r=>!had.includes(r))||0; // JEU-148: the row of the monster just under her start (0: she starts at the first)
+function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;const {cat,lang}=T;trunClear(cat,lang);if(T.redo)return trialRedoEnd(T,ok,n,b);
+ const first=ftuePicking();ftueFirstFightDone();const had=rowsWon(cat),b0=lgBonusLevel(),{L,M}=trialWin(T,placeTop(cat,lang),had); // PAR-52, JEU-60: monsters left to beat in her class
+ track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});
+ const v=rowsWon(cat).find(r=>!had.includes(r))||0; // JEU-148, JEU-203: the row of the monster she has just beaten (0: already beaten in another language)
  // CON-73: the first fight in a second language of Orthographe gives no second first present, but the bonus once every
  // language has had its first fight
- const bon=lgBonusWin(cat,b0),own=v>0,rCat=own||!bon?cat:'dictee',rV=rCat===cat?v:bon,r=own||bon?rewardOf(rCat,rV):null;if(own)seenBefore(cat,v,!r);if(bon&&!own)seenBefore('dictee',bon,!r);sfx('victory'); // TEC-37: seen once she opens it
+ const bon=lgBonusWin(cat,b0),own=v>0,rCat=own||!bon?cat:'dictee',rV=rCat===cat?v:bon,r=own||bon?rewardOf(rCat,rV):null;if(own)seenBefore(cat,v,!r);if(bon&&!own)seenBefore('dictee',bon,!r); // TEC-37: seen once she opens it
  // One thing after the other (Glums 4.45.3), in the same pages as any victory (PAR-82, 45-victoire.js): her present, then
  // she puts it on, then the next fight. Never the mistakes there: this fight only places her.
  const test=langCat(cat)?'#'+cat+'/test/'+lang:'#'+cat+'/test';
- victoryStart({ok,n,cat,lang,next:L,rw:r,rCat,rV,first,guided:true,again:()=>go(test),done:()=>go('#'+cat)})}
+ trialBlow(b,()=>{sfx('victory');victoryStart({ok,n,cat,lang,beat:M,next:L,rw:r,rCat,rV,first,guided:true,again:()=>go(test),done:()=>go('#'+cat)})})}
 

@@ -302,10 +302,9 @@ body.inside #app-sync,body.inside #app-updates{display:none}
 /* JEU-119: a box per exercise, with its stars */
 .exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(168px,calc(50% - 7px)),1fr));gap:14px}
 .item.exbox{position:relative;border:0;background:var(--paper);border-radius:24px;padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:7px;min-height:168px;color:var(--ink);text-align:center}
-.item.exbox:active{transform:scale(.97)}.item.exbox .ic{height:76px;font-size:60px;line-height:1}.item.exbox .ic .ico,.item.exbox .ic img,.item.exbox .ic svg{width:76px;height:76px;object-fit:contain}
+.item.exbox:active{transform:scale(.97)}.item.exbox .ic{width:100%;height:76px;font-size:60px;line-height:1}.item.exbox .ic .ico,.item.exbox .ic img,.item.exbox .ic svg{width:76px;height:76px;object-fit:contain}
 .item.exbox b{font-family:var(--display);font-weight:600;font-size:17px;line-height:1.12;flex:1;display:grid;place-items:center;text-wrap:balance;white-space:normal}
 .item.exbox small{font-weight:700;font-size:15px;line-height:22px;color:var(--muted)}.item.exbox .exnew{position:absolute;right:-4px;top:-8px}
-.stars{display:flex;gap:3px;min-height:22px;align-items:center;justify-content:center}.stars svg{width:22px;height:22px;fill:color-mix(in srgb,var(--ink) 5%,transparent);stroke:color-mix(in srgb,var(--muted) 55%,transparent);stroke-width:3.4;stroke-linejoin:round}.stars svg.on{fill:#FFC93C;stroke:#2B1E3F}.tdark .stars svg.on{stroke:#FFC93C}
 /* JEU-121: the end of an exercise (its stars = .starrow, PAR-82) */
 .btn.ib{display:inline-flex;align-items:center;justify-content:center;gap:10px}.btn.ib>svg,.btn.ib>img{width:30px;height:30px;flex:none}
 /* JEU-122: the tabs of the wardrobe */
@@ -664,7 +663,7 @@ details.results:not([open]){padding-bottom:16px}
 .ftipx{position:absolute;top:8px;right:8px;border:0;background:transparent;font-size:20px;font-weight:800;color:var(--muted);width:32px;height:32px}
 @keyframes fup{from{transform:translate(-50%,30px);opacity:0}}
 .tiles.fpulse .tile{animation:fpulse 1.2s ease-in-out 4}@keyframes fpulse{50%{transform:scale(1.04);box-shadow:0 0 0 6px rgba(255,200,60,.7)}}
-.trialarena .hp{display:none}.fcard.trial{margin:8px auto auto;gap:18px}.fcard.trial .fme{width:min(46vw,210px)}.fcard.trial .row{justify-content:center}.trial .guide .gimg{width:clamp(96px,22vw,170px)}.trial .guide .gbub{flex:1;text-align:left}.party.trial{width:min(100%,680px);margin:0 auto}.party.trial #tsay,.party.trial #tafter{display:flex;flex-direction:column;gap:12px;margin-top:6px;width:100%}.party.trial #tafter[hidden]{display:none}.party.trial .row{justify-content:center}
+.fcard.trial{margin:8px auto auto;gap:18px}.fcard.trial .fme{width:min(46vw,210px)}.fcard.trial .row{justify-content:center}.trial .guide .gimg{width:clamp(96px,22vw,170px)}.trial .guide .gbub{flex:1;text-align:left}.party.trial{width:min(100%,680px);margin:0 auto}.party.trial #tsay,.party.trial #tafter{display:flex;flex-direction:column;gap:12px;margin-top:6px;width:100%}.party.trial #tafter[hidden]{display:none}.party.trial .row{justify-content:center}
 .sub.fpulse1,.fpulse1{animation:fpulse 1.2s ease-in-out 4}.tiles.fpulse1{animation:none}.tiles.fpulse1 .tile:after{content:'';position:absolute;inset:0;border-radius:inherit;border:6px solid #F5C542;opacity:0;pointer-events:none;animation:fglow 1.2s ease-in-out 4}@keyframes fglow{50%{opacity:1}} /* PAR-67: on home the tiles are lit inside their edges: growing, they were cut by the sliding page */
 body.in-ftue #sbxbar{z-index:80}
 body.sbx .ftip{bottom:calc(env(safe-area-inset-bottom) + 66px)}
@@ -2521,3 +2520,18 @@ body.sbx .ftip.own{bottom:auto}
 .flsoon{position:absolute;top:-14px;right:18px;padding:3px 12px}
 @media (max-width:400px){.flangs .fl{grid-template-columns:40px minmax(0,1fr) 40px;gap:6px;padding-inline:12px}.fl .flt small{font-size:14px}}
 .orthz{margin:10px 0 0;padding:12px 14px;border:2px solid #E3AE3B;border-radius:14px;background:color-mix(in srgb,#F5C542 22%,var(--paper));color:var(--ink);font-size:17px;line-height:1.35}
+
+/* JEU-201: the level of an exercise in words, its number in colour */
+.item.exbox small.lv .lvn{font-size:16px;font-weight:800;color:var(--accent)}
+/* ART-50: the arrow of a coloured button takes the colour of its words, it was dark on blue */
+.btn.main .emi.mk{color:inherit}
+/* PAR-102 (Glums 1/01: « Le personnage n'est pas locked, quand on scroll down on ne le voit plus »): on « Moi » her character stays in
+   sight while the choices scroll, as in the wardrobe and in the first launch (PAR-81): on top, or beside them when the screen lies */
+.moi{display:flex;flex-direction:column;gap:14px}.moirows{display:flex;flex-direction:column;gap:12px;min-width:0}.moirows .sect{margin:6px 0 0}
+.moime{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--band-h));z-index:5;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:var(--bg);padding:6px 0 10px;border-bottom:2px dashed var(--line);box-shadow:0 calc(-1*env(safe-area-inset-top,0px)) 0 var(--bg)}
+.moime .mascot{width:clamp(112px,20dvh,230px)}.moime .mascot:has(.pet){margin-right:calc(clamp(112px,20dvh,230px)*.3)}
+@media (orientation:landscape) and (min-width:800px){.wrap:has(.moi){max-width:1180px}
+ .moi{display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);gap:32px;align-items:start}
+ .moime{top:calc(env(safe-area-inset-top,0px) + var(--band-h) + 12px);border-bottom:0;box-shadow:none;background:none}
+ .moime .mascot{width:min(74%,46dvh)}.moime .mascot:has(.pet){margin-right:calc(min(74%,46dvh)*.3)}
+ .moirows .sect,.moirows .chips{text-align:center;justify-content:center}}

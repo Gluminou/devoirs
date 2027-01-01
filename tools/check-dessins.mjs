@@ -27,6 +27,9 @@ bad.push(...await p.evaluate(async () => {
   for (let s = 0; s < 6000; s++) { const q = make({ t: 'reperage', m: 2, s, lo: 1 }), m = q && String(q.k).match(/^m([0-3])([0-3])([→←↑↓]+)$/); if (!m) continue;
     robots++; let x = +m[1], y = +m[2]; if ([...m[3]].some(k => { x += D[k][0]; y += D[k][1]; return x < 0 || x > 3 || y < 0 || y > 3; })) out++; else if ('ABCD'[x] + (y + 1) !== q.a) wrong++; }
   if (robots < 100) bad.push('le robot du quadrillage n’a pas été trouvé'); if (out) bad.push(`le robot sort du quadrillage en chemin (${out} parcours sur ${robots})`); if (wrong) bad.push(`le robot : mauvaise réponse attendue (${wrong})`);
+  // ART-50 (Glums, 1/01/2027: « Certaines icones ne suivent pas du tout la DA »): an icon drawn in code goes through V() (one
+  // darker shade, one highlight), or it is a picture (ICOART). The names below are signs, not objects: a line is enough.
+  { const flat = Object.keys(ICO).filter(k => !ICOART[k] && !String(ICO[k]).includes('ic~')); if (flat.length) bad.push('icônes restées plates, sans ombre ni reflet (fonction V, 06-icones-et-themes.js) : ' + flat.join(', ')); }
   // figures and lines on a light shape never take the page's ink
   for (const [n, s] of [['horloge', clockSVG(4, 0)], ['gâteau', pieSVG(4, 1)], ['bande', fracSVG(4, 1)], ['règle', rulerSVG(3, '#E5484D').replace(/<line[^>]*stroke-dasharray[^>]*>/, '')], ['quadrillage', gridSVG([]).split('</g>')[0]]])
     if (s.includes('currentColor')) bad.push(`${n} : traits ou chiffres de la couleur du texte sur un fond clair (illisible en sombre)`);
