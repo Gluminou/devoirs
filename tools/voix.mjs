@@ -103,6 +103,8 @@ for (const x of await page.evaluate(({ NMAX, first, idx }) => {
   // SON-26: the instructions of the maths themes that are written on the screen, and the names of the shapes
   if (typeof mathHearAll === 'function') mathHearAll().forEach(t => add(V, t));
   // CON-70: the mystery number (French only), the instruction and every clue it can give
+  if (UIL === 'fr' && typeof motifAsk === 'function') for (let p = 9; p <= 20; p++) add(V, motifAsk(p)); // CON-192: asked only once recorded
+  if (UIL !== 'zh' && typeof payAsk === 'function') for (const r of ['moins', 'sans1']) add(V, payAsk(r)); // CON-193: idem
   if (GEN.mystere && GEN.mystere.texts) GEN.mystere.texts().forEach(t => add(V, t));
   // the example of the voices' speed in Espace parents (SON-07)
   add(V, tt('Bonjour ! Voici la vitesse de la voix.'));
