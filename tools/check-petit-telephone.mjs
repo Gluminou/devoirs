@@ -90,7 +90,7 @@ await Promise.all(TAILLES.map(async t => { const p = await open('fr', 'fr-FR', t
 // CON-187: after a mistake, the counting boxes show the running total (10, 20, 24). JEU-198: the last exercise comes on top.
 { const p = await open('fr', 'fr-FR');
   bad.push(...await p.evaluate(async () => { const out = []; store.set('devoirs.lvl.maths', 20); store.set('devoirs.seen.maths', 99);
-    let q; for (let k = 0; k < 5000 && (!q || q.a !== 24); k++) q = GEN.count(30, 0); q.type = 'count'; if (q.obj) out.push('« Avec des objets » encore proposé dans « Compter les objets » (CON-189)');
+    let q; for (let k = 0; k < 5000 && (!q || q.a !== 24); k++) q = GEN.count(30, 0); q.type = 'count'; if (q.obj) out.push('« Avec des objets » encore proposé dans « Compter les objets » (CON-189)'); if (GEN.collection(10).obj) out.push('« Avec des objets » encore proposé dans « Faire une collection » (CON-190)');
     runMaths({ id: 'count', type: 'count', title: 'Compter' }, [q, q], false); await W(150); if (document.querySelector('.fcum')) out.push('le total des boîtes se voit avant la réponse');
     for (const k of ['1', '7', 'ok']) document.querySelector(`.pad [data-k="${k}"]`).click(); await W(150);
     const t = [...document.querySelectorAll('.frame .fcum')].map(e => e.textContent).join(); if (t !== '10,20,24') out.push(`total des boîtes de 10 après une erreur : « ${t} » au lieu de 10,20,24`);
