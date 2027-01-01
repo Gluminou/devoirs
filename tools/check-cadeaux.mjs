@@ -1,5 +1,5 @@
 // JEU-148, JEU-139 (Glums, 26/12): the monster n° N gives the row N of « Déblocages niveau par niveau », wherever the child
-// started. JEU-203 (1/01/2027): a first fight gives the row of the monster on screen, wherever it places her. A
+// started. JEU-206 (1/01/2027): a first fight is against its own monster: it only places her, with no row and nobody beaten. A
 // present that needs another one gives that one first. A monster beaten again gives nothing. No early mini-game. Migration 17
 // takes nothing back and changes nothing for a child without a first fight. Only the monsters really beaten are counted.
 //   node tools/check-cadeaux.mjs        (CHROME=/path/to/chrome if needed)
@@ -33,30 +33,38 @@ const win = (p, c, l) => p.evaluate(([c, l]) => { const L = level(c, l); battle 
 const place = (p, c, L, redo, l, M = Math.max(0, L - 1)) => p.evaluate(([c, L, redo, l, M]) => { const was = trialPlace; trialPlace = () => L; const top = placeTop; placeTop = () => 99; battle = { cat: c, lang: l, L: M, trial: { cat: c, lang: l, redo, levels: [M], log: [1], qs: [] } }; battleEnd(8, 10, () => {}, '#' + c, '', l); trialPlace = was; placeTop = top; }, [c, L, !!redo, l, M]).then(() => said(p));
 const home = p => p.evaluate(() => { document.querySelectorAll('.reveal').forEach(x => x.remove()); battle = null; for (let i = 0; i < 9; i++) pendingReveals(); }).then(() => said(p));
 
-// a beginner: the first monster for the first fight, then row after row
+// a beginner: nothing for the first fight, then row after row
 let p = await child(), T = await table(p, 'science');
-is('débutant, combat de départ', await place(p, 'science', 0), ['science 1 ' + T[0]]); is('débutant, un cadeau', await have(p, 'science'), [T[0]]);
-for (let r = 2; r <= 7; r++) is(`débutant, monstre ${r}`, await win(p, 'science'), [`science ${r} ${T[r - 1]}`]);
+is('débutant, combat de départ', await place(p, 'science', 0), []); is('débutant, pas encore de cadeau', await have(p, 'science'), []);
+for (let r = 1; r <= 7; r++) is(`débutant, monstre ${r}`, await win(p, 'science'), [`science ${r} ${T[r - 1]}`]);
 is('débutant, sept cadeaux', await have(p, 'science'), T.slice(0, 7).sort()); is('rien de plus sur l\'accueil', await home(p), []);
 is('un seul mini-jeu, à la ligne 6', T.indexOf('M0'), 5); await p.close();
 
-// placed at the 7th monster: the row 6 at once, then the row 7; the skipped rows are not hers
+// placed at the 7th monster: nothing at once, then the row 7; the skipped rows are not hers
 p = await child(); T = await table(p, 'maths');
-is('placé au 7e, combat de départ', await place(p, 'maths', 6), ['maths 6 ' + T[5]]); is('placé au 7e, premier combat', await win(p, 'maths'), ['maths 7 ' + T[6]]);
-is('placé au 7e, deux cadeaux', await have(p, 'maths'), [T[5], T[6]].sort());
-// JEU-139: the album, the bestiary and the end of the class count the two monsters beaten, not the skipped ones
-is('monstres battus selon l\'écran', await p.evaluate(() => { bestiaryScreen('maths'); const n = document.querySelectorAll('.ms.got').length; classEnd('maths'); return [myStickers().filter(k => /^m:maths/.test(k)).length, n, beaten('maths'), +/\d+/.exec(document.querySelector('.classend h2').textContent)[0]]; }), [2, 2, 2, 2]);
+is('placé au 7e, combat de départ', await place(p, 'maths', 6), []); is('placé au 7e, premier combat', await win(p, 'maths'), ['maths 7 ' + T[6]]);
+is('placé au 7e, un cadeau', await have(p, 'maths'), [T[6]]);
+// JEU-139: the album, the bestiary and the end of the class count the monster beaten, not the skipped ones
+is('monstres battus selon l\'écran', await p.evaluate(() => { bestiaryScreen('maths'); const n = document.querySelectorAll('.ms.got').length; classEnd('maths'); return [myStickers().filter(k => /^m:maths/.test(k)).length, n, beaten('maths'), +(/\d+/.exec(document.querySelector('.classend h2').textContent) || [1])[0]]; }), [1, 1, 1, 1]);
 is('numéro du prochain combat', await p.evaluate(() => { testIntro('maths', '', level('maths'), () => {}, '', () => {}); return /\d+/.exec(document.querySelector('#view h2').textContent)[0]; }), '8');
-// her first fight done again, lower: nothing taken back, the monster under the new start gives its row, once
-const before = await have(p, 'maths'); await place(p, 'maths', 3, true); is('refait plus bas, sur l\'accueil', await home(p), ['maths 3 ' + T[2]]); is('refait plus bas, une seule fois', await home(p), []);
-is('refait plus bas, rien de repris', await have(p, 'maths'), [...before, T[2]].sort()); is('refait plus bas, monstre 4', [...await win(p, 'maths'), ...await home(p)], ['maths 4 ' + T[3]]);
-await win(p, 'maths'); is('monstre 6 déjà battu, rien d\'annoncé', await p.evaluate(() => nextGift('maths')), ''); is('monstre 6 déjà battu : rien', [...await win(p, 'maths'), ...await home(p)], []); await p.close();
+// her first fight done again, lower: nothing taken back, nothing given
+const before = await have(p, 'maths'); await place(p, 'maths', 3, true); is('refait plus bas, sur l\'accueil', await home(p), []);
+is('refait plus bas, rien de repris', await have(p, 'maths'), before); is('refait plus bas, monstre 4', [...await win(p, 'maths'), ...await home(p)], ['maths 4 ' + T[3]]);
+await win(p, 'maths'); await win(p, 'maths'); is('monstre 7 déjà battu, rien d\'annoncé', await p.evaluate(() => nextGift('maths')), ''); is('monstre 7 déjà battu : rien', [...await win(p, 'maths'), ...await home(p)], []); await p.close();
 
-// JEU-203 (Glums, 1/01/2027): he fights the monster 8, he is placed at the 15th: the monster 8 is beaten, never the 14th
-p = await child(); T = await table(p, 'maths'); is('combat contre le 8e, placé au 15e', await place(p, 'maths', 14, false, undefined, 7), ['maths 8 ' + T[7]]);
-is('le monstre battu est celui du combat', await p.evaluate(() => { bestiaryScreen('maths'); return [[...document.querySelectorAll('.ms.got')].map(x => +x.dataset.l), gotLevels('maths'), level('maths')]; }), [[7], [7], 14]);
-is('puis le 15e', await win(p, 'maths'), ['maths 15 ' + T[14]]); is('deux monstres battus', await p.evaluate(() => gotLevels('maths')), [7, 14]);
-await place(p, 'maths', 9, true, undefined, 6); is('refait : le 7e donne sa ligne', await home(p), ['maths 7 ' + T[6]]); is('refait : rien de repris', await p.evaluate(() => [gotLevels('maths'), level('maths')]), [[6, 7, 14], 9]); await p.close();
+// JEU-206 (Glums, 1/01/2027): placed at the 15th monster by a fight that began at the level of the 8th: neither the 8th nor the
+// 14th is beaten, and the monster of that fight is never in the bestiary. A profile placed before keeps what it had.
+p = await child(); T = await table(p, 'maths'); is('placé au 15e par un combat parti du 8e', await place(p, 'maths', 14, false, undefined, 7), []);
+is('aucun monstre battu par le combat de départ', await p.evaluate(() => { bestiaryScreen('maths'); return [document.querySelectorAll('.ms.got').length, gotLevels('maths'), level('maths'), store.get('devoirs.place.maths').m]; }), [0, [], 14, -1]);
+is('puis le 15e', await win(p, 'maths'), ['maths 15 ' + T[14]]); is('un monstre battu', await p.evaluate(() => gotLevels('maths')), [14]);
+await place(p, 'maths', 9, true, undefined, 6); is('refait : rien de plus', await home(p), []); is('refait : rien de repris', await p.evaluate(() => [gotLevels('maths'), level('maths')]), [[14], 9]); await p.close();
+p = await child({ 'devoirs.lvl.maths': 6, 'devoirs.place.maths': { L: 5, d: '2026-12-30' } }); is('placé avant le 1er janvier : rien de repris', await p.evaluate(() => gotLevels('maths')), [4, 5]); await p.close();
+// two languages of Orthographe: a start near the end of the class opens the bonus of both, no present then: it comes with the next victory
+p = await child({ 'devoirs.langs': ['fr-FR', 'en-GB'], 'devoirs.lvl.orthographe.fr-FR': 12, 'devoirs.place.orthographe.fr-FR': { L: 0, d: '2026-12-30' } });
+is('bonus des langues : pas au combat de départ', await p.evaluate(() => { const c = lgCap; lgCap = l => l === 'en-GB' ? (level('orthographe', l) ? 3 : 24) : 24; window.capWas = c; return lgBonusLevel(); }), 0);
+is('bonus des langues : aucun cadeau au combat de départ', [await place(p, 'orthographe', 20, false, 'en-GB'), await p.evaluate(() => [lgBonusN(), lgBonusLevel() > 0])], [[], [0, true]]);
+await win(p, 'orthographe', 'fr-FR'); is('bonus des langues : à la victoire suivante', await p.evaluate(() => [lgBonusN(), store.get('devoirs.bonuswas', null)]), [1, null]); await p.close();
+p = await child(); is('le monstre du combat de départ', await p.evaluate(async () => { const wait = t => new Promise(r => setTimeout(r, t)); location.hash = '#science'; await wait(300); document.getElementById('tgo').click(); await wait(300); return [document.querySelector('.arena .fname').textContent, /essai\.webp/.test(document.querySelector('#mon image').getAttribute('href')), SUBJECTS.some(c => Array.from({ length: 60 }, (_, L) => monsterName(L, c)).includes(tt('Paillou')))]; }), ['Paillou', true, false]); await p.close();
 // JEU-202: a starting fight shows one heart per question, each right answer drops one, and her last blow takes the rest
 p = await child(); is('cœurs du combat de départ', await p.evaluate(async () => { const wait = t => new Promise(r => setTimeout(r, t)), on = () => document.querySelectorAll('.hpbx i.on').length; location.hash = '#science'; await wait(300); document.getElementById('tgo').click(); await wait(300);
   const n = battle.trial.qs.length, hp = document.querySelector('.arena .hpbx'), seen = !!hp && hp.getBoundingClientRect().height > 8, a = on(); battleHit(); battleMiss(); battleHit(); await wait(1200); const c = on(); battleEnd(2, n, () => {}, '#science', ''); await wait(1300); const z = on(); await wait(1700); return [seen, a === n, n - c, z, !document.getElementById('arena')]; }), [true, true, 2, 0, true]); await p.close();
@@ -65,14 +73,14 @@ p = await child(); is('cœurs du combat de départ', await p.evaluate(async () =
 const back = (p, h) => p.evaluate(async h => { battle = null; location.hash = '#'; await new Promise(r => setTimeout(r, 60)); location.hash = h; await new Promise(r => setTimeout(r, 120)); return { h: location.hash, t: +(/\d+/.exec((document.querySelector('#view .intro h2') || {}).textContent) || [0])[0], b: !!document.getElementById('fight'), g: !!document.querySelector('.nextgift') }; }, h);
 const end = (p, c, won, l) => p.evaluate(([c, won, l]) => { battle = { cat: c, lang: l, L: fightAt(c, l), dead: won, wrong: ['addition'], hits: [], run: { p: 0 } }; battleEnd(won ? 13 : 3, 15, () => {}, '#' + c, '', l); }, [c, won, l]).then(() => said(p));
 p = await child(); T = await table(p, 'maths'); await place(p, 'maths', 4);
-is('sautés : trois ombres à toucher', await p.evaluate(() => { bestiaryScreen('maths'); return [...document.querySelectorAll('button.ms.skip')].map(x => x.dataset.go); }), ['#saute/maths/0', '#saute/maths/1', '#saute/maths/2']);
+is('sautés : quatre ombres à toucher', await p.evaluate(() => { bestiaryScreen('maths'); return [...document.querySelectorAll('button.ms.skip')].map(x => x.dataset.go); }), ['#saute/maths/0', '#saute/maths/1', '#saute/maths/2', '#saute/maths/3']);
 is('sauté n° 2 : la page du combat', await back(p, '#saute/maths/1'), { h: '#saute/maths/1', t: 2, b: true, g: true });
 is('sauté perdu : ni sieste, ni départ plus bas', [await end(p, 'maths', false), await p.evaluate(() => [level('maths'), cdOf('maths'), store.get('devoirs.place.maths').L, !!document.getElementById('again')])], [[], [4, null, 4, true]]);
 await back(p, '#saute/maths/1'); is('sauté n° 2 : le cadeau de sa ligne', await end(p, 'maths', true), ['maths 2 ' + T[1]]);
-is('sauté battu : son niveau ne bouge pas', await p.evaluate(() => [level('maths'), rowsWon('maths')]), [4, [2, 4]]);
+is('sauté battu : son niveau ne bouge pas', await p.evaluate(() => [level('maths'), rowsWon('maths')]), [4, [2]]);
 is('sauté battu : plus de combat', (await back(p, '#saute/maths/1')).h, '#bestiaire/maths'); is('monstre jamais sauté : pas de combat', (await back(p, '#saute/maths/9')).h, '#bestiaire/maths');
-is('les suivants proposés', await p.evaluate(() => [backThen('maths', undefined, 1), backThen('maths', undefined, 2)].map(x => x.go)), ['#saute/maths/2', '#saute/maths/2']);
-for (const [L, r] of [[2, 3], [0, 1]]) { await back(p, '#saute/maths/' + L); is('sauté n° ' + r, await end(p, 'maths', true), [`maths ${r} ${T[r - 1]}`]); }
+is('les suivants proposés', await p.evaluate(() => [backThen('maths', undefined, 1), backThen('maths', undefined, 2)].map(x => x.go)), ['#saute/maths/2', '#saute/maths/3']);
+for (const [L, r] of [[2, 3], [0, 1], [3, 4]]) { await back(p, '#saute/maths/' + L); is('sauté n° ' + r, await end(p, 'maths', true), [`maths ${r} ${T[r - 1]}`]); }
 is('tous repris : les quatre lignes', [await have(p, 'maths'), await home(p), await p.evaluate(() => backThen('maths', undefined, 0))], [T.slice(0, 4).sort(), [], { L: 4, go: '#maths/test' }]);
 is('puis son monstre', [await back(p, '#maths/test'), await win(p, 'maths')], [{ h: '#maths/test', t: 5, b: true, g: true }, ['maths 5 ' + T[4]]]);
 // its unfinished fight is kept apart from the one of her level, and a nap of her monster does not close it
@@ -98,9 +106,9 @@ is('rejoué : rien ne change', [await all(), await home(p)], [still, []]); is('m
 
 // placed further: the game before its next levels, the familiar before it grows
 p = await child(); T = await table(p, 'science');
-is('ligne 13 sans le mini-jeu', [T[12], await place(p, 'science', 13)], ['M1', ['science 13 M0']]); is('la suite passe à la ligne 6', await p.evaluate(() => rewardOf('science', 6).k + rewardOf('science', 6).j), 'M1');
+is('ligne 13 sans le mini-jeu', [T[12], await place(p, 'science', 12), await win(p, 'science')], ['M1', [], ['science 13 M0']]); is('la suite passe à la ligne 6', await p.evaluate(() => rewardOf('science', 6).k + rewardOf('science', 6).j), 'M1');
 is('ligne 14', await win(p, 'science'), ['science 14 F0']); await p.close();
-p = await child(); is('ligne 21 sans le familier', [T[20], await place(p, 'science', 21)], ['G0', ['science 21 F0']]); is('il grandit à la ligne 14', await p.evaluate(() => ladderOf('science')[13]), 'G0'); await p.close();
+p = await child(); is('ligne 21 sans le familier', [T[20], await place(p, 'science', 20), await win(p, 'science')], ['G0', [], ['science 21 F0']]); is('il grandit à la ligne 14', await p.evaluate(() => ladderOf('science')[13]), 'G0'); await p.close();
 
 // migration 17. Without a first fight (Chloé): nothing moves
 const was = (c, n) => p.evaluate(([c, n]) => ladderBase(c).slice(0, n).sort(), [c, n]);

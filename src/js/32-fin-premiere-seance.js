@@ -13,7 +13,9 @@ function firstEndWon(){const out=[];Object.keys(CATS).filter(hasGear).forEach(c=
  return out.slice(0,8)}
 // PAR-89 (Glums 26/12): « J'ai fini ! », the same screen on the other days (PAR-44), is gone: the challenges of the day
 // give the session its goal, and nothing tells a child who wants to go on to stop.
-function firstEndMaybe(){const f=store.get(FTUE_KEY,null);if(!f||!f.place||store.get('devoirs.ftueend',false)||$('fsend'))return false;
+function firstEndMaybe(){const f=store.get(FTUE_KEY,null);if(!f||!f.place||+store.get('devoirs.ftueend',0)===1||$('fsend'))return false;
+ // JEU-206: a starting fight gives nothing: this screen waits for her first victory (2), it never shows an empty list
+ if(!firstEndWon().length){store.set('devoirs.ftueend',2);return false}
  store.set('devoirs.ftueend',1);firstEnd();return true}
 function firstEnd(){const [hi,bye]=firstEndSay(),won=firstEndWon(),el=document.createElement('div');el.id='fsend';el.className='fsend';el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Ta première aventure'));
  document.body.classList.add('nocorner');const me=avatarSVG('',0,null,{noPet:false}); // PAR-71: the familiar stands beside her, inside the picture

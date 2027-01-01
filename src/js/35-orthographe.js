@@ -32,8 +32,11 @@ function lgAll(n){return catLangs('orthographe').every(l=>gotN('orthographe',l)>
 function lgTop(){return Math.max(0,...catLangs('orthographe').map(lgCap))}
 // how many of them she has: a victory that makes one more gives the bonus
 function lgBonusLevel(){if(!lgBonusOn())return 0;let t=0;for(let n=1,top=lgTop();n<=top;n++)if(lgAll(n))t++;return t}
+// JEU-206: a starting fight gives no present, yet it can open a bonus (a start near the end of her class leaves few monsters in
+// that language, so it no longer holds the others back): the level before it is kept, and her next victory brings that bonus
+function lgBonusHold(cat){if(cat==='orthographe'&&lgBonusOn()&&store.get('devoirs.bonuswas',null)==null)store.set('devoirs.bonuswas',lgBonusLevel())}
 // after a victory (`was` = lgBonusLevel before it): the bonus it brings, as the number of the bonus (0: none)
-function lgBonusWin(cat,was){if(cat!=='orthographe'||!lgBonusOn()||lgBonusLevel()<=was||lgBonusN()>=ladderOf('dictee').length)return 0;
+function lgBonusWin(cat,was){if(cat!=='orthographe')return 0;const w=store.get('devoirs.bonuswas',null);if(w!=null){was=Math.min(was,+w||0);store.set('devoirs.bonuswas',null)}if(!lgBonusOn()||lgBonusLevel()<=was||lgBonusN()>=ladderOf('dictee').length)return 0;
  const n=lgBonusN()+1;store.set('devoirs.bonus',n);track('bonus_langues',{n});return n}
 // the subjects whose presents she can have: the subjects shown, and the bonus
 function hasGear(c){return c==='dictee'?isShown('orthographe')&&(lgBonusN()>0||lgBonusOn()):isShown(c)}
