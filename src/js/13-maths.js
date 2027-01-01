@@ -5,6 +5,11 @@
    The 15 calculations of the day give more room to the themes where she makes the most mistakes. */
 const EMO=['🍎','⭐','🐟','🌸','🚗','🎈','🐞','🍓'];
 function frames(n,e){const f=[];for(let s=0;s<n;s+=10){const c=Math.min(10,n-s);f.push(`<div class="frame">${Array.from({length:10},(_,j)=>`<span>${j<c?e:''}</span>`).join('')}</div>`)}return `<div class="frames" aria-label="${n} objets">${f.join('')}</div>`}
+// CON-187 (ChatGPT, lot 4; Glums 01/01/2027, from the mockup): after a mistake the picture counts with her: each full box
+// turns green with the running total under it (10, 20), the objects left over are circled in blue with the last total (24)
+function framesSum(){let t=0;view().querySelectorAll('.frames .frame').forEach(f=>{const F=[...f.children].filter(x=>x.childNodes.length),full=F.length===10;
+ t+=F.length;if(full)f.classList.add('f10');else F.forEach(x=>x.classList.add('un'));f.insertAdjacentHTML('beforeend',`<b class="fcum${full?'':' u'}">${t}</b>`)});
+ const w=view().querySelector('.frames');if(w&&t)w.classList.add('summed')}
 /* Maths monster levels (4.13, set on the 2025 programme, BO n° 41 of 31 October 2024, with Glums): at each level at
    most 3 new things, a theme that opens or a range that grows ("the numbers" = counting, before/after, comparing, tens
    and hundreds), and since 4.14 no wall: a range never more than doubles from one step to the next (Glums: "d'un niveau
@@ -147,7 +152,7 @@ const GEN={
  sub:(m,lo=0)=>{const [a,b]=redraw(()=>{const a=rnd(Math.max(1,lo+1),m);return [a,lo>0?rnd(1,a-1):rnd(0,a)]},([a,b])=>!CPN(m)||a<=20||cpSub(a,b,m));return{q:`${a} − ${b} = ?`,a:a-b,k:`${a}-${b}`,obj:a<30?{k:'take',n:a,b}:undefined,calc:[`${a} − ${b} = `,a-b,''],why:subWhy(a,b)}},
  comp:m=>{const a=m>=100?5*rnd(1,m/5-1):redraw(()=>rnd(1,m-1),a=>!CPN(m)||cpGap(m,m-a));return{q:`${a} + ? = ${m}`,a:m-a,k:a,obj:m<=20?{k:'fill',a,c:m}:undefined,l:tt('Combien pour faire {m} ?',{m}),calc:[`${a} + `,m-a,` = ${m}`],why:gapWhy(a,m)}},
  count:(m,lo=0)=>{const n=rnd(Math.max(1,lo+1),m),t=Math.floor(n/10),u=n%10,e=pick(EMO);return{html:frames(n,e),a:n,k:n,obj:n<=20?{k:'move',g:[n],e}:undefined,l:tt('Combien y en a-t-il ?'),
-  calc:n<10?['',n,'']:[`${Array(t).fill(10).join(' + ')}${u?' + '+u:''} = `,n,''],why:countWhy(n)}},
+  calc:n<=10?['',n,'']:[`${Array(t).fill(10).join(' + ')}${u?' + '+u:''} = `,n,''],why:countWhy(n)}},
  // CON-184 (31/12/2026): the English Year 2 also compares measures with <, > and = (lengths, masses, capacities, same unit)
  compare:(m,lo=0)=>{if(UIL==='en'&&m>=100&&Math.random()<.3)return cmpMeasure();const a=rnd(lo,m),b=Math.random()<.15?a:rnd(lo,m),s=a<b?'<':a>b?'>':'=';return{q:`${a} ? ${b}`,a:s,k:`${a}?${b}`,cmp:1,l:tt('Plus petit, plus grand ou pareil ?'),
   calc:[`${a} `,s,` ${b}`],why:cmpWhy(a,b)}},
@@ -845,7 +850,7 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
    :`<div class="corr"><div class="say no">${tt('Pas tout à fait')}</div><div class="yours">${tt('Ta réponse :')} <s>${esc(withUnit(v,q))}</s></div>
      <div class="calc">${esc(c[0])}<b>${esc(c[1])}</b>${esc(c[2])}</div>${test?'':fixPic(q)}${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}</div>
      <button class="btn main big" id="nx">${G.pend?tt('À toi !'):i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
-  if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},1300+hitWait(1300))}else{$('nx').onclick=next;fixCard('maths');if(!test)fixPicPlay(q,false)}}
+  if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},1300+hitWait(1300))}else{$('nx').onclick=next;framesSum();fixCard('maths');if(!test)fixPicPlay(q,false)}}
  function next(){if(G.demo)return;if(G.pend){G.pend=false;G.again=true;return draw()}G.again=false;i++;if(i<qs.length)draw();else finish()}
  // JEU-89: the first question, solved in front of her; it comes back last, for her
  function demo(){draw();locked=true;const q=qs[0],c=q.calc||['',q.a,''],t=q.say||mathHear(q),L=q.mystery?[q.say,...q.mystery.clues]:t?[t]:[];if($('mok'))$('mok').closest('.row').hidden=true;

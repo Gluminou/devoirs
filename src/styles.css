@@ -2521,3 +2521,10 @@ body.sbx .ftip.own{bottom:auto}
 .flsoon{position:absolute;top:-14px;right:18px;padding:3px 12px}
 @media (max-width:400px){.flangs .fl{grid-template-columns:40px minmax(0,1fr) 40px;gap:6px;padding-inline:12px}.fl .flt small{font-size:14px}}
 .orthz{margin:10px 0 0;padding:12px 14px;border:2px solid #E3AE3B;border-radius:14px;background:color-mix(in srgb,#F5C542 22%,var(--paper));color:var(--ink);font-size:17px;line-height:1.35}
+/* CON-187: the counting picture of a correction: full boxes green, objects left over circled in blue, the running total on the edge */
+.frame.f10{border-color:#2FA35B;box-shadow:inset 0 0 0 2px #2FA35B;background:color-mix(in srgb,#2FA35B 14%,transparent)}.frame span.un{box-shadow:inset 0 0 0 3px #2B5BD7}
+.frames.summed{row-gap:34px;padding-bottom:26px}.summed .frame{position:relative}
+.fcum{position:absolute;left:50%;bottom:-19px;transform:translateX(-50%);min-width:44px;text-align:center;padding:1px 10px;border-radius:99px;background:#1F7A42;color:#fff;font-family:var(--display);font-weight:700;font-size:22px;line-height:1.35;border:3px solid var(--bg);z-index:2}.fcum.u{background:#2B5BD7;left:auto;right:4px;transform:none}
+body.battle .frames.summed{row-gap:15px;padding-bottom:12px}body.battle .fcum{bottom:-13px;min-width:30px;padding:0 6px;font-size:15px;border-width:2px}body.battle .fcum.u{right:-5px}
+/* JEU-198: the last exercise, one line on top of the list */
+.lastex .item.ex{border:3px solid var(--accent)}.lastex .item.ex .tx b{white-space:normal;text-wrap:balance}.lastex .tx .stars{display:flex;justify-content:flex-start}.lastex .lgo{margin-left:auto;flex:none;font-size:22px;color:var(--accent);padding-right:6px}
