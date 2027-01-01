@@ -480,7 +480,7 @@ body.battle #mascot,body.nocorner #mascot{display:none}
 .map .oc{fill:transparent}
 .map.tap .rg,.map.tap .oc{cursor:pointer}
 /* where people live: one dot for many inhabitants; the tap goes to the land below */
-.map .mdots{pointer-events:none}.map .mdots circle{fill:#E5484D;stroke:#2B1E3F;stroke-width:.9px}
+.map .mdots{pointer-events:none}.map .mdots circle{fill:#E5484D;stroke:#2B1E3F;stroke-width:1.2px}.map .mdots .h{fill:#fff;stroke:none}
 .map .rg.good{fill:#24965F!important;stroke:#24965F!important}.map .rg.bad{fill:#D6455D!important;stroke:#D6455D!important}
 .map .oc.good{fill:#24965F;opacity:.6}.map .oc.bad{fill:#D6455D;opacity:.5}
 .flags{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:14px;justify-content:center}

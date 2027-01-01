@@ -440,7 +440,7 @@ body.battle #mascot,body.nocorner #mascot{display:none}
 .map .rg{stroke-width:.6px;vector-effect:non-scaling-stroke}
 .map .oc{fill:transparent}
 .map.tap .rg,.map.tap .oc{cursor:pointer}
-.map .mdots{pointer-events:none}.map .mdots circle{fill:#E5484D;stroke:#2B1E3F;stroke-width:.9px}
+.map .mdots{pointer-events:none}.map .mdots circle{fill:#E5484D;stroke:#2B1E3F;stroke-width:1.2px}.map .mdots .h{fill:#fff;stroke:none}
 .map .rg.good{fill:#24965F!important;stroke:#24965F!important}.map .rg.bad{fill:#D6455D!important;stroke:#D6455D!important}
 .map .oc.good{fill:#24965F;opacity:.6}.map .oc.bad{fill:#D6455D;opacity:.5}
 .flags{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:14px;justify-content:center}
@@ -6259,7 +6259,7 @@ function mapSVG(o){const v=GEO.views[o.view||'world'],hi=o.hi,k=v[2]/960;
   <rect x="${v[0]-50}" y="${v[1]-50}" width="${v[2]+100}" height="${v[3]+100}" fill="#A9DAF3"/><rect x="${v[0]-50}" y="${v[1]-50}" width="${v[2]+100}" height="${v[3]+100}" fill="url(#mwav)"/>
   ${oceansOf().map(x=>`<path class="oc${hi===x.id?' hi':''}" data-o="${x.id}" d="${x.d}"/>`).join('')}
   ${o.feats?featSVG(o,k,true):''}<g class="lands" filter="url(#mrel)">${landsOf(o.view).map(r=>`<path class="rg" data-id="${r.id}" data-c="${contReg(r)}" d="${r.d}" fill="${fill(r)}" style="--f:${fill(r)}" stroke="${stroke(r)}"/>`).join('')}</g>
-  ${o.feats?featSVG(o,k):''}${o.dots?`<g class="mdots" aria-hidden="true">${o.dots.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.8"/>`).join('')}</g>`:''}<g class="mdeco" aria-hidden="true">${mapDeco(o.view||'world',v,o.rose)}</g><g class="mfx"></g></svg>`}
+  ${o.feats?featSVG(o,k):''}${o.dots?`<g class="mdots" aria-hidden="true">${o.dots.map(([x,y])=>`<circle class="h" cx="${x}" cy="${y}" r="7"/>`).join('')}${o.dots.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5.5"/>`).join('')}</g>`:''}<g class="mdeco" aria-hidden="true">${mapDeco(o.view||'world',v,o.rose)}</g><g class="mfx"></g></svg>`}
 const SEA_COL=['#8EC5EE','#B3DAF5','#A2CFF1'];
 function featSVG(o,k,seas){const F=GEO.feat||{},ids=(o.fhi?[o.fhi]:o.feats).filter(id=>F[id]&&(F[id].t==='sea')===!!seas),ord=Object.keys(F),pts=d=>(d.match(/-?\d+(\.\d+)?/g)||[]).map(Number).reduce((a,n,j)=>(j%2?a[a.length-1].push(n):a.push([n]),a),[]);
  const peaks=d=>{const p=pts(d),st=14*k;let out='',carry=0;for(let j=1;j<p.length;j++){const [x0,y0]=p[j-1],[x1,y1]=p[j],L=Math.hypot(x1-x0,y1-y0);let t=carry;
