@@ -20,7 +20,7 @@
    Home: four tiles. Each activity: a header with a back button, then one exercise at a time. */
 :root{
   --bg:#FFFFFF; --paper:#F2F5FC; --ink:#1F2A44; --muted:#5E6886; --line:#DCE2F0;
-  --accent:#2B5CC8; --accent-ink:#FFFFFF; --star:#F2A900; --ok:#24965F; --bad:#D6455D;
+  --accent:#2B5CC8; --accent-ink:#FFFFFF; --star:#F2A900; --ok:#24965F; --bad:#D43D56;
   --syl0:#2457D6; --syl1:#D2335F;
   --t-flash:#7B4FD8; --t-dictee:#E07A1F; --t-lecture:#C93A36; --t-maths:#2B5CC8;
   --display:"Fredoka","Trebuchet MS",system-ui,sans-serif;
@@ -40,7 +40,7 @@
    background whatever the device, under a pale text on a dark device: --card follows the device and the theme now.
    The text on a green or red button (✓, ⌫, « Valider ») is dark when the green and the red are the light ones; the
    arrows drawn in plum (◀ ▶ ↩ 🔄) and « À gagner » (violet) are light on a dark screen. */
-:root.themed{--star:#F2A900;--ok:#24965F;--bad:#D6455D;--syl0:#2457D6;--syl1:#D2335F;--card:#FFFFFF;--on-ok:#FFFFFF;--on-bad:#FFFFFF;--mark:#2B1E3F;--gift:#6D3FD1}
+:root.themed{--star:#F2A900;--ok:#24965F;--bad:#D43D56;--syl0:#2457D6;--syl1:#D2335F;--card:#FFFFFF;--on-ok:#FFFFFF;--on-bad:#FFFFFF;--mark:#2B1E3F;--gift:#6D3FD1}
 :root.themed.tdark{--star:#FFC233;--ok:#4CC488;--bad:#F2738A;--syl0:#7EA2FF;--syl1:#FF7FA3;--card:var(--paper);--on-ok:#0D1530;--on-bad:#0D1530;--mark:currentColor;--gift:#B79BFF}
 .emi.mk{color:var(--mark)}
 *{box-sizing:border-box}
@@ -467,7 +467,7 @@ body.battle #mascot,body.nocorner #mascot{display:none}
 .gc{display:flex;align-items:center;gap:10px;border:2px solid var(--line);background:var(--paper);border-radius:16px;padding:12px 16px;font-family:var(--display);font-weight:600;font-size:22px;min-height:60px}
 .gc .hear{font-size:18px;padding:4px 6px;border-radius:10px;background:var(--bg)}
 .gc.ok{background:var(--ok);border-color:var(--ok);color:var(--on-ok)}.gc.no{background:var(--bad);border-color:var(--bad);color:var(--on-bad)}.gc.ok :is(.syl0,.syl1,.mute),.gc.no :is(.syl0,.syl1,.mute){color:inherit}
-:root{--t-geo:#2E9E62}
+:root{--t-geo:#278552}
 
 /* v2.1: centred arena, bigger character, new equipment reveal */
 #mascot{width:clamp(100px,15vw,140px)}
@@ -564,7 +564,7 @@ details.results:not([open]){padding-bottom:16px}
 .av{overflow:visible}
 
 /* v3: category pages, Mon personnage, parents */
-:root{--t-science:#B8338A;--t-perso:#C2508A;--t-histoire:#A0522D;--t-orthographe:#7B4FD8;--t-grammaire:#0F766E}
+:root{--t-science:#B8338A;--t-perso:#C04B87;--t-histoire:#A0522D;--t-orthographe:#7B4FD8;--t-grammaire:#0F766E}
 .cathero{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .cathero .mascot{width:clamp(170px,36vw,240px)}
 .catline{margin:0;font-family:var(--display);font-weight:600;font-size:clamp(20px,4.5vw,26px)}
@@ -868,9 +868,9 @@ img.zz{height:1.7em;width:auto;vertical-align:-.55em;margin-right:.15em}
    placed so that its head (x 16-104, y 4-92 of 120x160) fills it, and the box itself clips (overflow:hidden). */
 .tiles.coll .tstk .stk.face{position:relative;overflow:hidden;width:min(64px,calc(33cqw - 3px));height:min(64px,calc(33cqw - 3px));filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
 .tiles.coll .tstk .stk.face.mascot svg{position:absolute;left:-18.18%;top:-4.55%;width:136.36%;height:181.82%;max-width:none;overflow:visible;filter:none}
-:root{--t-pets:#E0566F;--t-best:#5A4A78;--t-themes:#1F8FB8}
+:root{--t-pets:#DA3553;--t-best:#5A4A78;--t-themes:#1B7FA3}
 /* stickers and Mon album */
-:root{--t-album:#D9771A}
+:root{--t-album:#C85000}
 .stk{display:block;width:100%;height:100%}
 .stk svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 2px 3px rgba(0,0,0,.3))}
 .tile.album{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;min-height:0;padding:12px 18px;gap:16px}
@@ -940,7 +940,7 @@ body:has(.alb){padding-bottom:0}
 @keyframes peeloff{to{transform:translateY(-60%) rotate(-25deg) scale(.6);opacity:0}}
 .reveal .prize.stkprize{width:62%;height:76%;filter:none;animation:stickin .55s cubic-bezier(.2,1.6,.4,1) var(--c) forwards,float 2.4s ease-in-out calc(var(--c) + .6s) infinite}
 @keyframes stickin{0%{opacity:1;transform:translate(-50%,-90%) scale(.4) rotate(-30deg)}60%{opacity:1;transform:translate(-50%,-50%) scale(1.15,.9) rotate(4deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}}
-:root{--t-wardrobe:#8B5CF6}
+:root{--t-wardrobe:#8554F6}
 .tile.album{grid-column:auto;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:14px 16px;gap:8px;min-height:0}
 .tile.album b{font-size:clamp(20px,4.6vw,26px)}
 .tile.album .tstk .stk{width:clamp(44px,9vw,58px);height:clamp(44px,9vw,58px)}
@@ -1581,6 +1581,8 @@ body.tfon{overflow:hidden}body.tfon>:not(#decor):not(#tframe):not(#tempsfini):no
 .fixc .bg *{color:inherit!important;font-family:inherit;background:none!important}
 .fixc .bg ruby rt{font-family:var(--body);font-size:.4em;color:var(--ink)!important}
 .fixc .bg img{max-height:90px}
+/* ART-51: a flag is an SVG without a size of its own: with only a limit it was drawn 0 px wide, and the box stayed empty */
+.fixc .bg img[src^="flags/"]{height:90px;width:auto;max-width:100%;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .fixc .wh{font-size:20px;font-weight:600;line-height:1.35;max-width:44ch}
 .fixc .btn{margin-top:8px}
 /* SON-24: Réécouter and Suivant side by side, on a phone too */
@@ -1836,7 +1838,7 @@ html.cataon{overflow:hidden} /* a mini-game over the whole screen */
 
 /* CON-83 « Avec des objets » */
 .jet{display:inline-block;width:36px;height:36px;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 35% 30%,#FFD98A 0 22%,#F5A623 60%,#D9820B);box-shadow:inset 0 0 0 3px #C46F05,0 2px 0 #A85D00;touch-action:none;position:relative}
-.obtn{justify-content:center;margin:6px 0}.obtn .jet{width:22px;height:22px;vertical-align:-5px;margin-right:4px}.obtn .btn[aria-expanded=true]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.obtn{justify-content:center;margin:6px 0}@media (max-width:420px){.row.obtn{flex-wrap:nowrap;gap:8px}.row.obtn .btn{padding-inline:11px;white-space:nowrap}}.obtn .jet{width:22px;height:22px;vertical-align:-5px;margin-right:4px}.obtn .btn[aria-expanded=true]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
 .omat{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;max-width:860px;margin:4px auto 8px;padding:12px;border-radius:20px;background:color-mix(in srgb,var(--accent) 7%,var(--card,transparent));border:2px solid var(--line)}
 .oz{text-align:center;min-width:0}.oz small{display:block;color:var(--muted);font-weight:700;margin-bottom:6px;font-size:15px}
 .ojs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:flex-start;min-height:88px}.ojs .jet{width:40px;height:40px;cursor:grab}.ojs .jet.drag{z-index:5;cursor:grabbing}
@@ -2582,3 +2584,12 @@ body.sbx .ftip.own{bottom:auto}
  .moime{top:calc(env(safe-area-inset-top,0px) + var(--band-h) + 12px);border-bottom:0;box-shadow:none;background:none}
  .moime .mascot{width:min(74%,46dvh)}.moime .mascot:has(.pet){margin-right:calc(min(74%,46dvh)*.3)}
  .moirows .sect,.moirows .chips{text-align:center;justify-content:center}}
+/* CON-187: the counting picture of a correction: full boxes green, objects left over circled in blue, the running total on the edge */
+.frame.f10{border-color:#2FA35B;box-shadow:inset 0 0 0 2px #2FA35B;background:color-mix(in srgb,#2FA35B 14%,transparent)}.frame span.un{box-shadow:inset 0 0 0 3px #2B5BD7}
+.frames.summed{row-gap:34px;padding-bottom:26px}.summed .frame{position:relative}
+.fcum{position:absolute;left:50%;bottom:-19px;transform:translateX(-50%);min-width:44px;text-align:center;padding:1px 10px;border-radius:99px;background:#1F7A42;color:#fff;font-family:var(--display);font-weight:700;font-size:22px;line-height:1.35;border:3px solid var(--bg);z-index:2}.fcum.u{background:#2B5BD7;left:auto;right:4px;transform:none}
+body.battle .frames.summed{row-gap:15px;padding-bottom:12px}body.battle .fcum{bottom:-13px;min-width:30px;padding:0 6px;font-size:15px;border-width:2px}body.battle .fcum.u{right:-5px}
+/* JEU-198: the last exercise, one line on top of the list */
+.lastex .item.ex{border:3px solid var(--accent)}.lastex .item.ex .tx b{white-space:normal;text-wrap:balance}.lastex .tx .stars{display:flex;justify-content:flex-start}.lastex .lgo{margin-left:auto;flex:none;font-size:22px;color:var(--accent);padding-right:6px}
+/* MM5-06: the parental gate come back by itself hides the page behind it */
+body:has(>#pgate.again)>.wrap,body:has(>#pgate.again)>[data-behind]{visibility:hidden}

@@ -81,6 +81,7 @@ function route(){if(leave){leave();leave=null}try{hush()}catch(e){}if(!C)return;
  // her character in the corner wears the equipment of the category on screen
  companion(CATS[a]?a:'');
  if(subjectLocked(a)){orthLockPage();return} // CON-157: whatever leads there (a present to win, an old address)
+ if(CATS[a]&&b==='exercice'&&c&&!/^[a-z]{2}-[A-Z]{2}$/.test(c))store.set(LASTEX+a,c); // JEU-198: « Ton dernier exercice »
  if(a==='flash')b?flashDeck(b):flashMenu();
  else if(a==='lecture')b?LECT.route(b,c):catHome('lecture');
  else if(a==='maths')b?maths(b,c):catHome('maths');
