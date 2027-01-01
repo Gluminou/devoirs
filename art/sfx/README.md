@@ -8,7 +8,7 @@ Chosen by Glums from listening pages (2026-12-20, full review 2026-12-21). All f
 | `ko.mp3` | wrong answer | [Cartoon Wobble Jelly](https://freesound.org/people/Qvantor/sounds/882278/) by Qvantor |
 | `hit.mp3` | hit on the monster | [CartoonPunch.wav](https://freesound.org/people/nicholasdaryl/sounds/563356/) by nicholasdaryl |
 | `victory.mp3` | monster beaten | [Win Jingle](https://freesound.org/people/Qvantor/sounds/878610/) by Qvantor |
-| `flee.mp3` | the monster runs away | [8-Bit Lose Life](https://freesound.org/people/Qvantor/sounds/878326/) by Qvantor |
+| `flee.mp3` | the monster runs away | the whole scene of a lost fight, 3.2 s (SON-42, Glums' choice of 1 January 2027): hops from [Cute Anime Jumps](https://freesound.org/s/396196/) by plasterbrain, [bongos](https://freesound.org/s/90453/) by Warhawk717, [Whoosh Short](https://freesound.org/s/789840/) |
 | `pop.mp3` | taps: choosing clothes, a familiar, placing a sticker, settings | [Message Pop](https://freesound.org/people/Qvantor/sounds/879790/) by Qvantor |
 | `swish.mp3` | theme or décor change, taking off, deleting | [UI Hover Micro Swish](https://freesound.org/people/Qvantor/sounds/878248/) by Qvantor |
 | `tick.mp3` | suspense before a reveal | [Wooden Thud (Mono)](https://freesound.org/people/Breviceps/sounds/449955/) by Breviceps |
