@@ -6246,7 +6246,7 @@ function exercisePage(cat,items,goPrefix){header(tt('{cat} : exercice',{cat:CATS
    <div class="list">${mine.map(btn).join('')}</div></section>`};
  const lastR=store.get(LASTEX+cat,''),last=!naps.length&&items.length>4&&items.find(x=>x.id===lastR);
  const todo=items.filter(x=>!x.m&&!z(x)),done=items.filter(x=>x.m&&!z(x));
- view().innerHTML=`${naps.map(napBox).join('')}${last?`<div class="lastex"><p class="sect">${tt('Ton dernier exercice')}</p><div class="list"><button class="item ex" data-go="${route(last)}"><span class="ic">${last.icon}</span><span class="tx"><b>${esc(last.title)}</b>${last.sub!=null?`<small>${esc(last.sub)}</small>`:lvStars(last,words)}</span><span class="lgo" aria-hidden="true">▶</span></button></div></div>`:''}
+ view().innerHTML=`${naps.map(napBox).join('')}${last?`<div class="lastex"><p class="sect">${tt('Ton dernier exercice')}</p><div class="list"><button class="item ex" data-go="${route(last)}"><span class="ic">${last.icon}</span><span class="tx"><b>${esc(last.title)}</b>${last.sub!=null?`<small>${esc(last.sub)}</small>`:`<small class="lv">${lvHtml(last.j,last.n)}</small>`}</span><span class="lgo" aria-hidden="true">▶</span></button></div></div>`:''}
   ${todo.length?`<p class="sect">${wake.size?tt('Les autres exercices'):tt('Choisis ton exercice')}</p><div class="exgrid">${todo.map(box).join('')}</div>`:''}
   ${done.length?`<p class="sect exdone">${tt('Déjà maîtrisés')} 🏆</p><div class="exgrid">${done.map(box).join('')}</div>`:''}`;
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
