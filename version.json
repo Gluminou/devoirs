@@ -1,13 +1,16 @@
 {
-  "v": "202612311826",
-  "version": "4.177.0",
+  "v": "202701010854",
+  "version": "4.178.0",
   "date": "2027-01-01",
   "notes": [
-    "La vie du monstre se compte en cœurs pendant le combat",
-    "L'anglais et le français ont chacun leur progression, rien de ce qui est gagné ne se perd",
-    "Changer la langue de l'app change aussi la Lecture et l'Orthographe",
-    "Écrans revus sur téléphone, tablette et ordinateur : clavier des nombres, bulle de Gribouille, noms de monstres",
-    "Mini-jeux : le même écran d'accueil pour chacun, et des niveaux plus longs au Glouton",
-    "Une copie de sauvegarde abîmée est refusée et l'app revient à la progression d'avant"
+    "Premier lancement revu sur iPad, combat de placement contre Paillou",
+    "Nouveaux écrans de fin d'exercice et de victoire",
+    "Corrections de maths lues à voix haute",
+    "Exercices revus : objets, monnaie, suites, points alignés, fractions, thermomètres",
+    "Un exercice dit pourquoi il s'ouvre",
+    "Anglais : nouvelles voix, pence, sons, figures, questions revues",
+    "Choix du programme au premier écran, chinois grisé",
+    "Accessibilité : clavier, contrastes, fenêtres",
+    "Mot des fondateurs et nouveau son du monstre qui s'enfuit"
   ]
 }
