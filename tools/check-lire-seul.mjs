@@ -29,9 +29,10 @@ for (const [w, h] of [[820, 1180], [360, 640]]) await Promise.all(CAS.map(async 
     if (H && !z.hear) bad.push(`${nom} ${k} : le bouton pour écouter ne revient pas`); if (k === 'lieu' && !z.pic) bad.push(`${nom} ${k} : l'image ne revient pas`);
     if (a.pos !== z.pos) bad.push(`${nom} ${k} : les réponses bougent quand l'aide revient (${a.pos} → ${z.pos})`);
   }
-  // Lecture, « Écoute et comprends »: the same rule (the questions are drawn at random: a few tries to meet a written answer)
+  // Lecture, « Écoute et comprends »: the same rule (the questions are drawn at random: a few tries to meet a written answer;
+  // two empty pages in a row = no question at all, English before its voices are recorded: 40 tries of 6 s took nine minutes on GitHub)
   const l = await p.evaluate(async ui => { const W = ms => new Promise(r => setTimeout(r, ms)), vu = () => [...document.querySelectorAll('#view .lwords .hear')].filter(e => e.offsetWidth).length;
-    for (let n = 0; n < 40; n++) { location.hash = '#'; await W(60); location.hash = `#lecture/exercice/${ui === 'fr' ? 'fr-FR' : 'en-GB'}|ecoute`; for (let t = 0; t < 120 && !document.querySelector('#view .dots'); t++) await W(50); await W(200); if (document.querySelector('#view .lwords .gopt')) { const a = vu(); await W(2200); return { a, z: vu() }; } } return null; }, ui);
+    for (let n = 0, vide = 0; n < 40 && vide < 2; n++) { location.hash = '#'; await W(60); location.hash = `#lecture/exercice/${ui === 'fr' ? 'fr-FR' : 'en-GB'}|ecoute`; for (let t = 0; t < 120 && !document.querySelector('#view .dots'); t++) await W(50); if (!document.querySelector('#view .dots')) { vide++; continue; } vide = 0; await W(200); if (document.querySelector('#view .lwords .gopt')) { const a = vu(); await W(2200); return { a, z: vu() }; } } return null; }, ui);
   if (ui === 'fr' && !l) bad.push(`${nom} lecture : aucune réponse écrite rencontrée`); if (l && (want === 'aide' ? !l.a : l.a)) bad.push(`${nom} lecture : ${l.a} bouton(s) pour écouter`); if (l && !l.z) bad.push(`${nom} lecture : le bouton pour écouter ne revient pas`);
   await p.close();
 }));
