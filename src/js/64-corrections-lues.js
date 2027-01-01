@@ -25,7 +25,7 @@ function phrase(ui,t,a){const F=ui==='fr',N=F?fr:en,S=x=>x?(F?'La bonne réponse
  if((m=/^(\d+) (c?m)$/.exec(a)))return S(F?fr(+m[1])+(m[2]==='m'?' mètres':' centimètres'):en(+m[1])+(m[2]==='m'?' metres':' centimetres'));
  if(F){if(FORME[a])return S(FORME[a]);if(SOL[a])return S(SOL[a])}
  else{if(FRAC[a])return S(FRAC[a]);if((m=/^(\d+):(\d\d)$/.exec(a))){const h=+m[1],k=+m[2];return S(k===30?'half past '+en(h):k===15?'quarter past '+en(h):k===45?'quarter to '+en(h%12+1):en(h)+(k<10?' oh '+en(k):' '+en(k)))}
-  if((m=/^(\d+) (o’clock.*|minutes|hours)$/.exec(a)))return S(en(+m[1])+' '+m[2]);if(t==='formes'||t==='solides')return S('the '+a)}
+  if((m=/^(\d+) (o’clock.*|minutes|hours)$/.exec(a)))return S(en(+m[1])+' '+m[2]);if(t==='formes'||t==='solides')return S(/^the /.test(a)?a:'the '+a)}
  return S(a.replace(/\b(\d+)\b/g,(_,d)=>d==='1'&&F?'une':N(+d)))}
 const FR={
 saut:[['','Pour compter de deux en deux, ajoute toujours deux au nombre d’avant.']],
@@ -72,7 +72,8 @@ mystere:[['','Vérifie chaque indice, l’un après l’autre : un seul nombre v
 const EN={
 saut:[['','To count in twos, always add two to the number before.']],
 rendu:[['','Start at the price, and count up to the note you gave: that is your change.']],
-formes:[['[Hh]exagon','A hexagon has six sides and six corners.'],['[Pp]entagon','A pentagon has five sides and five corners.'],['[Cc]ircle|round|[Rr]ound','A circle is round, with no corners at all.'],['[Tt]riangle|^3 sides','A triangle has three sides and three corners.'],['rectangle|2 long','A rectangle has four square corners, two long sides and two short sides.'],['square|^4 equal','A square has four equal sides and four square corners.']],
+formes:[['[Hh]exagon','A hexagon has six sides and six corners.'],['[Pp]entagon','A pentagon has five sides and five corners.'],['[Cc]ircle|round|[Rr]ound','A circle is round, with no corners at all.'],['[Tt]riangle|^3 sides','A triangle has three sides and three corners.'],['rectangle|2 long','A rectangle has four square corners, two long sides and two short sides.'],['square|^4 equal','A square has four equal sides and four square corners.'],['straight sides|others have','Count the straight sides one by one, all around the shape.']],
+cents:[['^You gave','To find the change, count on from the price to the amount you gave.'],['Different coins','Different coins can make the same amount. Count the value of the coins, not how many there are.'],['^Start|^One coin','Start with the biggest coin that fits, then add smaller ones.'],['','Count the value of each coin, starting with the biggest.']],
 soustrou:[['','The hidden number is what we took away. Find how many are missing between the two numbers.']],
 droite:[['','Start at the first number, then count back, one jump at a time.']],
 trou:[['box of 10','Look at the box of ten: the empty squares show what is missing.'],['\\+ 0 =','When we add zero, the number stays the same.'],['is missing','To find what is missing, take the small number away from the big one.'],[', so','Use the small numbers you know, then add the tens.'],['','Start at the number you can see, and count the jumps up to the answer.']],

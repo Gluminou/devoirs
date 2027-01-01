@@ -36,7 +36,7 @@ const MSTEPS={count:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100]],next:[[0,10],[2
 // CON-39 (一年级 上册): 位置 (上下, 前后, 左右) is its 2nd unit and 认识图形 (长方体, 正方体, 圆柱, 球) its 4th, so the
 // positions open at level 1 and the solids at level 3 (France: CE1, level 12); grids and robot paths stay out of grade 1.
 // French (Chloé) is unchanged. Some England Year 2 steps land early in the Year 3 levels: the 3-per-level rule wins.
-const MSTEPS_PAYS={fr:{motifs:[[3,1],[17,2],[20,3],[23,4]],mystere:[[16,30],[20,59],[23,100]],masse:[[14,0],[18,.5],[30,1],[36,2],[46,3]],probleme:[[7,10],[11,20],[16,30],[20,50],[28,100]],partage:[[15,10],[19,20],[22,30],[37,50]]},en:{mental:[[17,1],[18,2],[19,3],[21,4]],pair:[[16,100]],lettres:[[20,100]],graduations:[[19,1],[22,2]],saut35:[[14,1],[20,2]],fracq:[[14,1],[22,2]],unites:[[23,1]],duree:[[23,1]],horloge:[[10,1],[19,3]],bourses:[[18,20]],quadrillage:null,alignes:null,addpose:[[29,99]],formes:[[2,0],[11,1]],solides:[[12,1],[15,2]],reperage:[[12,1],[14,2],[23,3]],donnees:[[7,1],[12,2],[15,3],[22,5]],heure:[[4,1],[6,2],[16,3],[21,4]],fraction:[[9,4],[16,5],[30,10],[38,12]],mult:[[13,1],[18,2],[21,3],[32,4],[34,5],[35,6],[41,7],[43,8],[45,9],[46,10],[48,11]],division:[[21,3],[40,6],[46,9]],longueur:[[13,0],[25,1],[39,2],[43,3]],masse:[[14,0],[27,1],[40,2],[46,3]],multpose:[[33,50],[39,99],[42,200],[44,500],[47,999]],perimetre:[[36,10],[44,20],[47,40]]},zh:{moitie:null,partage:null,paquets:null,metre:null,quadrillage:null,alignes:null,addpose:[[29,99]],reperage:[[1,1]],solides:[[3,1]],donnees:[[11,1],[14,3]],monnaie:[[12,10],[15,20],[18,50],[21,100]],yuanjiao:[[13,1],[16,2],[19,3]],bourses:[[17,20],[21,50]],heure:[[9,1],[23,2],[25,3],[30,4]],mult:[[24,1],[25,2],[27,3],[29,4],[30,5],[32,6],[33,7],[34,8]],division:[[39,5],[40,8]],longueur:[[25,1],[36,2],[43,3]],masse:[[40,1],[42,2],[43,3]],fraction:[[42,4],[44,10],[47,12]],next:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],prev:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],compare:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],centaines:[[24,200],[27,400],[31,700],[34,999],[35,2000],[38,4000],[39,7000],[41,9999]]}};
+const MSTEPS_PAYS={fr:{motifs:[[3,1],[17,2],[20,3],[23,4]],mystere:[[16,30],[20,59],[23,100]],masse:[[14,0],[18,.5],[30,1],[36,2],[46,3]],probleme:[[7,10],[11,20],[16,30],[20,50],[28,100]],partage:[[15,10],[19,20],[22,30],[37,50]]},en:{cents:[[19,20],[22,100],[27,200],[31,400],[34,700],[37,1000],[42,2000]],mental:[[17,1],[18,2],[19,3],[21,4]],pair:[[16,100]],lettres:[[20,100]],graduations:[[19,1],[22,2]],saut35:[[14,1],[20,2]],fracq:[[14,1],[22,2]],unites:[[23,1]],duree:[[23,1]],horloge:[[10,1],[19,3]],bourses:[[18,20]],quadrillage:null,alignes:null,addpose:[[29,99]],formes:[[2,0],[11,1],[13,2]],solides:[[12,1],[15,2]],reperage:[[12,1],[14,2],[23,3]],donnees:[[7,1],[12,2],[15,3],[22,5]],heure:[[4,1],[6,2],[16,3],[21,4]],fraction:[[9,4],[16,5],[30,10],[38,12]],mult:[[13,1],[18,2],[21,3],[32,4],[34,5],[35,6],[41,7],[43,8],[45,9],[46,10],[48,11]],division:[[21,3],[40,6],[46,9]],longueur:[[13,0],[25,1],[39,2],[43,3]],masse:[[14,0],[27,1],[40,2],[46,3]],multpose:[[33,50],[39,99],[42,200],[44,500],[47,999]],perimetre:[[36,10],[44,20],[47,40]]},zh:{moitie:null,partage:null,paquets:null,metre:null,quadrillage:null,alignes:null,addpose:[[29,99]],reperage:[[1,1]],solides:[[3,1]],donnees:[[11,1],[14,3]],monnaie:[[12,10],[15,20],[18,50],[21,100]],yuanjiao:[[13,1],[16,2],[19,3]],bourses:[[17,20],[21,50]],heure:[[9,1],[23,2],[25,3],[30,4]],mult:[[24,1],[25,2],[27,3],[29,4],[30,5],[32,6],[33,7],[34,8]],division:[[39,5],[40,8]],longueur:[[25,1],[36,2],[43,3]],masse:[[40,1],[42,2],[43,3]],fraction:[[42,4],[44,10],[47,12]],next:[[0,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],prev:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],compare:[[1,10],[2,20],[4,30],[6,59],[8,79],[9,100],[24,200],[27,400],[31,700],[34,1000],[35,2000],[38,4000],[39,7000],[41,10000]],centaines:[[24,200],[27,400],[31,700],[34,999],[35,2000],[38,4000],[39,7000],[41,9999]]}};
 // CON-31 (22/12): the English Year 2 (levels 0-23) gets its tables of 2, 5 and 10 with their divisions, counting in fives
 // and threes, 1/3, 2/4 and 3/4 of a shape and of a quantity, choosing a unit, and lengths of time. To make room, copying on
 // a grid and aligned points (not in the English programme) are left out, and column addition waits for Year 3.
@@ -87,6 +87,70 @@ const nbsp=t=>String(t).replace(/ ([:;!?])/g,'\u00a0$1');
 const tens=n=>pl(n,tt('{n} dizaine',{n}),tt('{n} dizaines',{n})),units=n=>pl(n,tt('{n} unité',{n}),tt('{n} unités',{n})),hundreds=n=>pl(n,tt('{n} centaine',{n}),tt('{n} centaines',{n}));
 const money=n=>tt('{n} €',{n}),moneySay=n=>UIL==='fr'?n+' euros':money(n),curParts=()=>tt('{n} €').split('{n}'),centParts=()=>tt('{n} c').split('{n}');
 const withUnit=(v,q)=>q.unit==='€'?money(v):String(v)+(q.unit||'');
+// CON-177 (31/12/2026): pence in the English Year 2 (theme cents, steps 20 and 100). The programme asks for the £ and p signs,
+// making an amount with coins, the same amount with other coins, and giving change in one unit. Real coins: 1p and 2p are
+// copper, 5p and 10p silver, 20p and 50p silver with seven sides; drawn as the art direction asks (plum outline, flat fill,
+// one darker shade, one highlight).
+const PENCE_R={1:36,2:43,5:33,10:42,20:38,50:45};
+function coinP(v){const r=PENCE_R[v],cu=v<5,A=cu?'#E09A66':'#D5DAE4',B=cu?'#BF7644':'#A9B2C3',pt=(R,k)=>{const t=(-90+k*360/7)*Math.PI/180;return(50+R*Math.cos(t)).toFixed(1)+' '+(50+R*Math.sin(t)).toFixed(1)},
+  hep=R=>`<path d="M${pt(R,0)}${[1,2,3,4,5,6,0].map(k=>`A${(R*1.8).toFixed(1)} ${(R*1.8).toFixed(1)} 0 0 1 ${pt(R,k)}`).join('')}Z"`,form=(R,x)=>v>=20?hep(R)+` ${x}/>`:`<circle cx="50" cy="50" r="${R}" ${x}/>`;
+ return`<svg class="penny p${v}" viewBox="0 0 100 100" role="img" aria-label="${v}p">${form(r,`class="edge" fill="${B}" stroke="#2B1E3F" stroke-width="4" stroke-linejoin="round"`)}<g transform="translate(-2 -2)">${form(r-5.5,`fill="${A}"`)}</g><path d="M${50-r*.66} ${50-r*.3}A${r*.74} ${r*.74} 0 0 1 ${50-r*.22} ${50-r*.7}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><text x="49" y="${v>=10?59:60}" text-anchor="middle" font-size="${v>=10?27:29}" fill="#2B1E3F">${v}p</text></svg>`}
+const PAY1=[10,5,5,2,2,1,1],PAY2=[50,20,20,10,5,2,2,1],pSum=c=>c.reduce((x,y)=>x+y,0),pList=c=>c.map(v=>v+'p').join(' + ');
+// the coins of a purse that make t, biggest first; not: the ways already known
+function pWays(purse,t){const out=new Map();for(let b=1;b<1<<purse.length;b++){const c=purse.filter((_,j)=>b>>j&1);if(pSum(c)===t)out.set(c.join(),c)}return[...out.values()].sort((x,y)=>x.length-y.length)}
+function pence(m,lo=0){const small=m<=20,D=small?[10,5,2,1]:[50,20,10,5,2,1],k=Math.random(),one=n=>Array.from({length:n},()=>pick(D)).sort((a,b)=>b-a),row=c=>`<div class="pennies">${c.map(coinP).join('')}</div>`;
+ // making an amount: every amount can be paid with the purse, often in two ways, and the correction shows the second one
+ if(k<.32){const purse=small?PAY1:PAY2,t=redraw(()=>rnd(small?3:Math.max(11,Math.min(60,lo+1)),small?20:99),x=>small||!purse.includes(x)),W=pWays(purse,t),w=W[0],o=W.find(x=>x.join()!==w.join());
+  return{money:{target:t,purse,p:1},a:t,k:'p'+t,unit:'p',l:'Make this amount with the coins.',calc:[(w.length>1?pList(w)+' = ':''),t,'p'],
+   why:(w.length>1?`Start with the biggest coin that fits, then add more: ${pList(w)} = ${t}p.`:`One coin is enough: ${t}p.`)+(o?` Another way: ${pList(o)} = ${t}p.`:'')}}
+ // how much: count the value, not the coins
+ if(k<.56){let c;do{c=one(rnd(small?2:3,small?4:5))}while(pSum(c)>(small?20:99)||new Set(c).size<2||c.length===pSum(c));const t=pSum(c);
+  return{html:row(c),a:t,k:'h'+c.join('.'),unit:'p',l:'How many pence are there?',calc:[pList(c)+' = ',t,'p'],why:`Count the value of each coin, starting with the biggest: ${pList(c)} = ${t}p.`}}
+ // the same amount with other coins
+ if(k<.8){for(;;){const ref=one(rnd(1,small?2:3)),t=pSum(ref);if(t<(small?5:15)||t>(small?20:99))continue;
+   const g=()=>{for(let i=0;i<200;i++){const c=one(rnd(2,5));if(pSum(c)===t&&c.join()!==ref.join())return c}return null},good=g();if(!good)continue;
+   const P=[good],S=new Set([t]);for(let i=0;i<400&&P.length<4;i++){const c=one(rnd(2,5)),s=pSum(c);if(!S.has(s)&&s<=(small?20:99)&&Math.abs(s-t)<=(i<200?small?6:20:99)){S.add(s);P.push(c)}}
+   if(P.length<4)continue;const O=shuffle(P),j=O.indexOf(good),ch=[tt('le rouge|porte-monnaie'),tt('le bleu|porte-monnaie'),tt('le vert|porte-monnaie'),tt('le jaune|porte-monnaie')],CL=['red','blue','green','yellow'];
+   return{html:row(ref)+`<div class="purses">${O.map((c,n)=>`<div class="pm ${CL[n]}">${pmSign(CL[n])}${c.map(coinP).join('')}</div>`).join('')}</div>`,choices:ch,ci:Object.fromEntries(ch.map((c,n)=>[c,pmSign(CL[n])])),a:ch[j],k:'s'+ref.join('.')+'/'+O.map(c=>c.join('.')).join('/'),l:'Which purse has the same amount?',
+    calc:['',ch[j],''],why:`${pList(ref)}${ref.length>1?` = ${t}p`:''}, and ${ch[j]} has ${pList(good)} = ${t}p too. Different coins can make the same amount.`}}}
+ // giving change, in pence only
+ const pay=pick(small?[[10],[20],[10,5],[10,10]]:[[50],[50],[20,20],[50,20],[50,50]]),tot=pSum(pay),p=small?rnd(Math.max(2,tot-10),tot-1):rnd(Math.max(5,tot-30),tot-1),toy=pick(['🧸','🪣','🎈','🚗','🪀','🧩','⚽']);
+ return{inAns:true,html:`<div class="achat"><div><b>${tt('Tu achètes')}</b><span class="toy">${toy}<span class="prix">${p}p</span></span></div>${BUY_ARROW}<div><b>${tt('Tu donnes')}</b><span class="paid">${pay.map(coinP).join('')}</span></div>${BUY_ARROW}<div class="rend"><b>${tt('On te rend')}</b><div class="answer" id="ans"></div></div></div>`,a:tot-p,k:'c'+p+'/'+tot,unit:'p',l:'You pay with these coins. How many pence do you get back?',
+  calc:[`${tot} − ${p} = `,tot-p,'p'],why:`You gave ${tot}p and it costs ${p}p. Count on from ${p} to ${tot}: that makes ${tot-p}p.`}}
+// CON-184 (31/12/2026): the figures of the English Year 2 (formes, step 2): a line of symmetry in a vertical, horizontal or slanting
+// line, the missing half, and shapes sorted by their number of sides. Drawn in code (plum outline, flat fill, one darker shade).
+// Each figure = its corners around its centre; sym() folds the corners along the line, so no answer is written by hand.
+const FIG=(()=>{const reg=(n,r)=>Array.from({length:n},(_,k)=>{const t=(-90+k*360/n)*Math.PI/180;return[r*Math.cos(t),r*Math.sin(t)]}),
+ F={'the square':[[-34,-34],[34,-34],[34,34],[-34,34]],'the rectangle':[[-44,-25],[44,-25],[44,25],[-44,25]],'the triangle':[[0,-42],[40,34],[-40,34]],'the slanted triangle':[[-42,-34],[44,34],[-42,34]],
+  'the kite':[[0,-46],[29,-12],[0,46],[-29,-12]],'the arrow':[[0,-46],[36,-6],[15,-6],[15,42],[-15,42],[-15,-6],[-36,-6]],'the star':reg(10,1).map(([x,y],k)=>[x*(k%2?19:46),y*(k%2?19:46)]),'the parallelogram':[[-20,-28],[46,-28],[20,28],[-46,28]],
+  'the hexagon':reg(6,44),'the pentagon':reg(5,44),'the house':[[0,-44],[38,-10],[38,40],[-38,40],[-38,-10]],'the trapezium':[[-22,-28],[22,-28],[44,28],[-44,28]],'the L shape':[[-34,-44],[-8,-44],[-8,18],[36,18],[36,44],[-34,44]],
+  'the cross':[[-15,-44],[15,-44],[15,-15],[44,-15],[44,15],[15,15],[15,44],[-15,44],[-15,15],[-44,15],[-44,-15],[-15,-15]]};
+ for(const k in F){const c=F[k],mx=c.reduce((a,p)=>a+p[0],0)/c.length,my=c.reduce((a,p)=>a+p[1],0)/c.length;F[k]=c.map(([x,y])=>[x-mx,y-my])}return F})();
+const FIG_COL=[['#7DB8F5','#4F8FD6'],['#F9A8C4','#E07BA0'],['#FFD166','#E3AE3B'],['#8FDDA6','#5FBB7C'],['#C4B5FD','#9C88E8']];
+// a: the line, in degrees from the vertical (0 vertical, 90 horizontal, 45 and 135 slanting)
+const figSym=(n,a)=>{const t=(a-90)*Math.PI/180,c=Math.cos(2*t),d=Math.sin(2*t),P=FIG[n];return P.every(([x,y])=>{const X=x*c+y*d,Y=x*d-y*c;return P.some(q=>Math.hypot(q[0]-X,q[1]-Y)<1.5)})};
+let figN=0;
+// o: {line: angle, half: 'l' or 'r', flip: upside down, c: colour}
+function figSVG(n,o={}){const id='fg'+(++figN),[A,B]=FIG_COL[o.c||0],pts=FIG[n].map(([x,y])=>x.toFixed(1)+' '+((o.flip?-1:1)*y).toFixed(1)).join('L'),d='M'+pts+'Z',h=o.half,vb=h?h==='l'?'-60 -60 66 120':'-6 -60 66 120':'-60 -60 120 120',
+  t=o.line==null?null:(o.line-90)*Math.PI/180,x=t==null?0:56*Math.cos(t),y=t==null?0:56*Math.sin(t);
+ return`<svg viewBox="${vb}" class="fig${h?' half':''}" aria-hidden="true"><defs><clipPath id="${id}"><path d="${d}"/></clipPath>${h?`<clipPath id="${id}h"><rect x="${h==='l'?-60:0}" y="-60" width="60" height="120"/></clipPath>`:''}</defs>
+  <g${h?` clip-path="url(#${id}h)"`:''}><g clip-path="url(#${id})"><rect x="-60" y="-60" width="120" height="120" fill="${B}"/><path d="${d}" transform="translate(-4 -4)" fill="${A}"/></g><path d="${d}" fill="none" stroke="#2B1E3F" stroke-width="4" stroke-linejoin="round"/></g>
+  ${h?`<path d="M0 -56V56" stroke="#D6455B" stroke-width="3.5" stroke-dasharray="7 6" stroke-linecap="round"/>`:t==null?'':`<path d="M${-x} ${-y}L${x} ${y}" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".75"/><path d="M${-x} ${-y}L${x} ${y}" stroke="#D6455B" stroke-width="4" stroke-dasharray="8 7" stroke-linecap="round"/>`}</svg>`}
+const FIG_WAY={0:'top to bottom',90:'side to side',45:'slanting',135:'slanting'};
+function figures(){const N=Object.keys(FIG),cap=s=>s[0].toUpperCase()+s.slice(1),r=Math.random(),cols=shuffle([0,1,2,3,4]);
+ const done=(L,ok,q)=>({choices:shuffle(L.map(x=>x.n)),pics:Object.fromEntries(L.map((x,j)=>[x.n,figSVG(x.f||x.n,{c:cols[j],...x.o})])),a:ok,calc:['',ok,''],...q});
+ if(r<.4){const A=[0,90,45,135],good=pick(N.flatMap(n=>A.filter(a=>figSym(n,a)).map(a=>[n,a]))),L=[{n:good[0],o:{line:good[1]}}];
+  // the wrong ones: another figure, with a line that does not fold it well (the slanting line of the rectangle comes often)
+  shuffle(N.filter(n=>n!==good[0])).sort((a,b)=>(b==='the rectangle')*Math.random()*2-(a==='the rectangle')*Math.random()*2).forEach(n=>{const bad=A.filter(a=>!figSym(n,a));if(L.length<4&&bad.length)L.push({n,o:{line:n==='the rectangle'?pick([45,135]):pick(bad)}})});
+  return done(L,good[0],{k:'y'+good.join('/')+L.map(x=>x.n).join(),l:'On which picture is the dotted line a line of symmetry?',why:`Fold ${good[0]} along the dotted line: both halves match exactly.${L.some(x=>x.n==='the rectangle'&&good[0]!=='the rectangle')?' Fold the rectangle along its slanting line: the corners do not match.':''}`})}
+ if(r<.7){const V=N.filter(n=>figSym(n,0)),n=pick(V),c=cols[0],up=x=>!figSym(x,90),L=[{n,o:{half:'r',c}}];if(up(n))L.push({n:n.replace('the ','the upside-down '),f:n,o:{half:'r',flip:1,c}});
+  shuffle(V.filter(x=>x!==n)).forEach(x=>{if(L.length<4)L.push({n:x,o:{half:'r',c}})});
+  return done(L,n,{html:`<div class="figq">${figSVG(n,{half:'l',c})}</div>`,k:'z'+L.map(x=>x.n).join(),l:'Which piece makes the other half?',why:`The line of symmetry is a mirror: the other half is the same shape, the other way round. It makes ${n}.`})}
+ const n=pick([3,4,5,6]),sd=x=>FIG[x].length,IN=N.filter(x=>sd(x)===n),OUT=N.filter(x=>sd(x)!==n&&sd(x)<8),box=`<div class="figbox">${n} sides</div>`;
+ if(IN.length>=3&&r<.85){const w=pick(OUT),L=[{n:w},...shuffle(IN).slice(0,3).map(x=>({n:x}))];
+  return done(L,w,{html:box,k:'w'+n+L.map(x=>x.n).join(),l:'One shape is in the wrong box. Which one?',why:`${cap(w)} has ${sd(w)} sides. The others have ${n} sides.`})}
+ const g=pick(IN),L=[{n:g},...shuffle(OUT).slice(0,3).map(x=>({n:x}))];
+ return done(L,g,{html:box,k:'g'+n+L.map(x=>x.n).join(),l:'Which shape goes in this box?',why:`Count the straight sides: ${g} has ${n} sides.`})}
 function cmpMeasure(){const U=pick([['cm',2,99],['m',2,20],['g',10,500],['kg',1,20],['ml',10,500],['l',1,10]]),[u,lo,hi]=U,st=u==='g'||u==='ml'?10:1,
   a=st*rnd(lo/st,hi/st),b=Math.random()<.15?a:st*rnd(lo/st,hi/st),s=a<b?'<':a>b?'>':'=';
  return{q:`${a} ${u} ? ${b} ${u}`,a:s,k:`${a}${u}?${b}`,cmp:1,l:tt('Plus petit, plus grand ou pareil ?'),calc:[`${a} ${u} `,s,` ${b} ${u}`],
@@ -200,7 +264,7 @@ const GEN={
   const txt=tt('Le jouet coûte {p}. Tu paies avec {pay}. Combien est-ce que le vendeur te rend ?',{p:moneySay(p),pay:pay.map(b=>tt('un billet de {m}',{m:moneySay(b)})).join(' '+tt('et|liste')+' ')}),[b4,af]=curParts();
   return{inAns:true,html:`<div class="achat"><div><b>${tt('Tu achètes')}</b><span class="toy">${toy}<span class="prix">${money(p)}</span></span></div>${BUY_ARROW}<div><b>${tt('Tu donnes')}</b><span class="paid">${pay.map(b=>`<span class="bill b${b}">${money(b)}</span>`).join('')}</span></div>${BUY_ARROW}<div class="rend"><b>${tt('On te rend')}</b><div class="answer" id="ans"></div></div></div><p class="pb">${tt('Combien est-ce que le vendeur te rend ?')}</p>`,
    say:txt,a:tot-p,k:p+'/'+tot,unit:'€',l:tt('Rendre la monnaie'),calc:[`${tot} − ${p} = `+b4,tot-p,af],why:tt('Tu as donné {gave}, le jouet coûte {cost} : de {p} à {tot}, il manque {d}.',{gave:money(tot),cost:money(p),p,tot,d:tot-p})}},
- cents:(m,lo=0)=>{let c;do{c=rnd(Math.max(101,lo+1),m)}while(c%100===0||c%5!==0&&m<=200);const e=Math.floor(c/100),r=c%100,cs=String(r).padStart(2,'0'),cc=centParts();
+ cents:(m,lo=0)=>{if(m<=100)return pence(m,lo);let c;do{c=rnd(Math.max(101,lo+1),m)}while(c%100===0||c%5!==0&&m<=200);const e=Math.floor(c/100),r=c%100,cs=String(r).padStart(2,'0'),cc=centParts();
   if(m>1000)return{q:tt('{e},{c} € = ? centimes',{e,c:cs}),a:c,k:'v'+c,l:tt('Écris la somme en centimes'),calc:[tt('{e},{c} €',{e,c:cs})+' = ',c,cc[1]],why:tt('{e} € = {x} c, plus {r} c : {c} c.',{e,x:e*100,r,c})};
   return Math.random()<.5?{q:tt('{e} € et {r} c = ? centimes',{e,r}),a:c,k:'c'+c,l:tt('1 € = 100 centimes'),calc:[`${e*100} + ${r} = `,c,cc[1]],why:tt('{e} € = {x} centimes, plus {r} : {c}.',{e,x:e*100,r,c})}
    :{q:tt('{c} centimes = ? € et {r} c',{c,r}),a:e,k:'e'+c,l:tt("Combien d'euros entiers ?"),calc:[tt('{c} c = |calcul',{c}),e,tt(' € et {r} c|calcul',{r})],why:tt('{x} centimes font {e} €, il reste {r} c.',{x:e*100,e,r})}},
@@ -243,7 +307,7 @@ const GEN={
   const ans=f(h,mm),alt=shuffle([f(h%12+1,mm),f(h,(mm+30)%60),f(h===1?12:h-1,mm),f(h,(mm+15)%60)]);const ch=[...new Set([ans,...alt])].slice(0,4);
   return{html:clockSVG(h,mm),choices:shuffle(ch),a:ans,k:'t'+h+':'+mm,l:tt('Quelle heure est-il ?'),calc:[tt('Il est|heure')+' ',ans,''],why:clockWhy(h,mm)}},
  // m 1 (English Year 2, backlog CON-29): count the sides and the corners (vertices), pentagon and hexagon too
- formes:(m=0)=>{if(m>=1&&Math.random()<.75){const P={triangle:3,carré:4,rectangle:4,pentagone:5,hexagone:6,cercle:0},kd=pick(Object.keys(P)),n=P[kd],side=Math.random()<.5;
+ formes:(m=0)=>{if(m>=2&&Math.random()<.8)return figures();if(m>=1&&Math.random()<.75){const P={triangle:3,carré:4,rectangle:4,pentagone:5,hexagone:6,cercle:0},kd=pick(Object.keys(P)),n=P[kd],side=Math.random()<.5;
    if(Math.random()<.3&&kd!=='cercle'){const txt=side?tt('Quelle forme a {n} côtés ?',{n}):tt('Quelle forme a {n} sommets ?',{n}),opts=['triangle','carré','pentagone','hexagone'].filter(x=>P[x]!==n||x===kd);
     const ch=shuffle([kd,...shuffle(opts.filter(x=>x!==kd&&P[x]!==n)).slice(0,3)]).map(x=>SHAPES[x]);
     return{html:pbq(txt),say:txt,choices:ch,a:SHAPES[kd],k:'f'+kd+side,l:tt('Les côtés et les sommets'),calc:['',SHAPES[kd],''],why:tt('Un {f} a {n} côtés et {n} sommets.',{f:SHAPES[kd],n})}}
@@ -727,6 +791,7 @@ const MATH_HEAR={count:()=>tt('Combien y en a-t-il ?'),next:()=>tt('Quel nombre 
  double:()=>tt('Quel est le double ?'),moitie:()=>tt('Quelle est la moitié ?'),trou:()=>tt('Quel nombre manque ?'),soustrou:()=>tt('Quel nombre manque ?'),
  saut:()=>tt('Compte de 2 en 2. Quel nombre manque ?'),saut10:()=>tt('Compte de 10 en 10. Quel nombre manque ?'),
  monnaie:q=>q.money&&q.money.rule?payAsk(q.money.rule):tt('Touche les pièces et les billets pour faire cette somme.'),droite:()=>tt('Pars du premier nombre et recule. Où arrives-tu ?'),
+ cents:q=>q.unit==='p'||/^s/.test(q.k)?q.l:'',
  dizaines:q=>/^t/.test(q.k)?q.q.replace(/\s*[=＝].*$/,'')+(UIL==='zh'?'。':'.'):q.l,comp:q=>q.l,dizsup:q=>q.l,heure:q=>q.l,formes:q=>q.l,addpose:q=>q.l};
 const mathHear=q=>{if(q.say)return'';const t=MATH_HEAR[q.type]?MATH_HEAR[q.type](q):'';return t&&voxHas(sayable(t),UI_VOICE)?t:''};
 // the choices written in words (the names of the shapes, « à gauche de la table ») have a loudspeaker each
@@ -824,9 +889,9 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
  // time when the parent asks for it, hearAll)
  const hearIt=(q,t)=>{voxPre([t]);$('qsay').onclick=()=>speak(t,UI_VOICE,.8);if(heardT.has(t)&&!hearAll())return;heardT.add(t);setTimeout(()=>{if(qs[i]===q&&!locked)speak(t,UI_VOICE,.8)},300)};
  // Paying with coins: no running total on screen, she adds up in her head.
- const drawMoney=q=>{const sel=new Set(),mh=mathHear(q);let told=false;
-  view().innerHTML=`${head(q)}<div class="ql">${esc(q.l)}</div>${mh?`<div class="row"><button class="btn" id="qsay">🔊 ${tt('Écouter')}</button></div>`:''}<div class="target">${money(q.money.target)}</div>
-   <div class="purse">${q.money.purse.map((v,j)=>`<button class="${v>=5?'bill b'+v:'coin c'+v}" data-j="${j}" aria-pressed="false">${money(v)}</button>`).join('')}</div>
+ const drawMoney=q=>{const sel=new Set(),mh=mathHear(q),pm=q.money.p;let told=false;
+  view().innerHTML=`${head(q)}<div class="ql">${esc(q.l)}</div>${mh?`<div class="row"><button class="btn" id="qsay">🔊 ${tt('Écouter')}</button></div>`:''}<div class="target">${pm?q.money.target+'p':money(q.money.target)}</div>
+   <div class="purse">${q.money.purse.map((v,j)=>`<button class="${pm?'pbtn':v>=5?'bill b'+v:'coin c'+v}" data-j="${j}" aria-pressed="false">${pm?coinP(v):money(v)}</button>`).join('')}</div>
    <div class="fb" id="fb"></div><div class="row"><button class="btn big ok" id="mok">✓ ${tt('Valider')}</button></div>`;
   const sum=()=>[...sel].reduce((a,j)=>a+q.money.purse[j],0);
   view().querySelectorAll('.purse button').forEach(b=>b.onclick=()=>{if(locked)return;const j=+b.dataset.j;sel.has(j)?sel.delete(j):sel.add(j);b.setAttribute('aria-pressed',sel.has(j))});

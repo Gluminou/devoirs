@@ -44,7 +44,7 @@ const CONNUS = new Set(`13-maths.js:mh 64-corrections-lues.js:s 02-sons-et-voix.
 27-minuteur.js:t
 32-fin-premiere-seance.js:hi 32-fin-premiere-seance.js:bye 47-version-gratuite.js:say
 45-victoire.js:t 45-victoire.js:say 45-victoire.js:G_SAY.fight 34-choix-oeuf.js:eggSay() 48-orthographe-fermee.js:G_SAY.orthLock 48-orthographe-fermee.js:G_SAY.orthOpen 38-avec-objets.js:t 35-tutoriel.js:q.say 35-tutoriel.js:q.tip 35-tutoriel.js:t2 35-tutoriel.js:hi 38-montrer-le-geste.js:p.say 33-choix-matiere.js:s 21-premier-lancement.js:G_SAY.redoEnd 21-premier-lancement.js:G_SAY.fight
-lecture.js:t 46-mes-defis.js:t 42-voyage.js:t lecture.js:say lecture.js:q.say lecture.js:b.dataset.lsay lecture.js:id==='vocab'?q.Q:q.Q.q lecture.js:pk.plain(q.t.w) lecture.js:fixSay lecture.js:m lecture.js:tt('Regarde, lecture.js:D.w lecture.js:D.s lecture.js:pk.plain(o[m].w) lecture.js:D.v[m]`.split(/\s+/));
+lecture.js:t 46-mes-defis.js:t 42-voyage.js:t lecture.js:say lecture.js:q.say lecture.js:q.ask lecture.js:b.dataset.lsay lecture.js:id==='vocab'?q.Q:q.Q.q lecture.js:pk.plain(q.t.w) lecture.js:fixSay lecture.js:m lecture.js:tt('Regarde, lecture.js:D.w lecture.js:D.s lecture.js:pk.plain(o[m].w) lecture.js:D.v[m]`.split(/\s+/));
 const files = readdirSync(join(root, 'src/js')).filter(f => f.endsWith('.js')).map(f => ['src/js/' + f, f]).concat([['lecture.js', 'lecture.js']]);
 for (const [path, f] of files) {
   const lines = readFileSync(join(root, path), 'utf8').split('\n');

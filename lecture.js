@@ -1126,7 +1126,7 @@ At the museum, Priya heard someone crying behind the biggest skeleton. It was a 
   if(l.startsWith('??'))return{q,a:[],pic:false,fix:+a[0]-1,find:true};
   const f=/^#\d+$/.test(a[a.length-1])?+a.pop().slice(1)-1:-1;return{q,a,pic:false,fix:f}});
  return{title,s,qs,k:+k,p:title}});
-const EN={code:'en-GB',steps:EN_STEPS,words:EN_WORDS,sp:' ',no:['vocab','dictee','sons','ecoute','mots','pinyin','phrases','hanzi'],texts:EN_TEXTS,spell:x=>/^[a-z]+$/.test(x.w)&&x.w.length<=8,
+const EN={code:'en-GB',steps:EN_STEPS,words:EN_WORDS,sp:' ',no:['vocab','dictee','mots','pinyin','phrases','hanzi'],texts:EN_TEXTS,spell:x=>/^[a-z]+$/.test(x.w)&&x.w.length<=8,
  word:x=>esc(x.w),tok:t=>esc(t.t),plain:t=>t,
  rels:k=>k>=6?['on','under']:['on'], // under needs er
  sent:(a,rel,b)=>`The ${a.w} is ${rel} the ${b.w}.`.split(' ').map(t=>({t})),
@@ -1337,7 +1337,56 @@ const fixW=(x,extra)=>({h:`${pe(x.e)} ${esc(plainW(x.w))}${extra?' · '+extra:''
 const SND_ANCHOR={a:'chat',i:'lit',ou:'loup',on:'pont',u:'lune','é':'bébé',o:'vélo'};
 const sndSay=(s,w)=>{const a=SND_ANCHOR[s]!==w?SND_ANCHOR[s]:{a:'rat',i:'nid',ou:'chou',on:'mouton',u:'tutu','é':'café',o:'moto'}[s];
  return['Écoute bien le son :',s,`comme dans ${a}.`,`Où l'entends-tu dans : ${w} ?`]};
-GQ.sons={first:()=>true,make(pk,k){const out=[],W=frWordsPic();
+const EN_GS={bb:'b',c:'k',ck:'k',dd:'d',ff:'f',ph:'f',gg:'g',dge:'j',ll:'l',mm:'m',mb:'m',kn:'n',pp:'p',ss:'s',se:'s',tt:'t',wh:'w',a_e:'ai',ea:'ee',ie:'igh',i_e:'igh',o_e:'oa',aw:'or',ir:'ur',ou:'ow',oy:'oi',ew:'oo',u_e:'oo'};
+const EN_VOW=new Set('a e i o u ai ee igh oa oo uu ar or ur ow oi ear air er'.split(' '));
+// sounds a child mixes up: the best wrong answers; and the pairs never offered together (too close, or said the same by many)
+const EN_NEAR={p:'b t d',b:'p d g',t:'d p k',d:'t b g',k:'g t p',g:'k d b',f:'v s',v:'f b w',s:'z f sh',z:'s v',sh:'s ch',ch:'sh t j',j:'g ch d',th:'t s d',m:'n b',n:'m l',ng:'g k',l:'r w n',r:'w l',w:'r v l',h:'f k',y:'w j',
+ a:'e u o',e:'i a',i:'e ee',o:'u a',u:'o a',ai:'igh ee a',ee:'ai i igh',igh:'ai oi ee',oa:'ow o oo',oo:'oa ow',uu:'oa ow',ar:'or a',or:'ar oa',ur:'ar or',ow:'oa oi',oi:'igh ow',ear:'ee ar',air:'ai ar',er:'ar or'};
+const EN_NOT='th-f th-v ng-n oo-uu u-uu o-or ur-er ear-air ear-er air-er ch-j'.split(' ').flatMap(x=>{const [a,b]=x.split('-');return[a+' '+b,b+' '+a]});
+/* ---------- CON-178 (31/12/2026): the sounds in English (phonics) ----------
+   English schools teach reading by the sounds: hear them in a word, blend them to read it, put them in order to build it. Each
+   word is cut here into its sounds, as it is written (a_e = the two letters of « cake »); « =x » when the letters make another
+   sound than usual (nose: the s is said z). Checked against the CMU dictionary on 31/12; tools/check-sons-anglais.mjs keeps it
+   true. Not cut here: the words with a sound that can be argued (queen, box, lemon, tower, skunk). The words are already recorded. */
+const EN_SND=`m.a.p p.a.n a.n.t p.i.n d.a.d s.a.d n.a.p
+d.o.g c.a.t p.i.g c.a.p s.o.ck t.i.ck s.u.n n.u.t c.u.p r.a.t r.e.d p.e.n e.gg d.u.ck r.u.n r.o.ck n.e.t m.u.g r.o.ck.e.t
+h.a.t b.a.t b.e.d b.u.s b.a.g l.e.g l.o.g h.e.n h.u.t b.i.n h.i.pp.o=oa r.a.bb.i.t
+b.e.ll d.o.ll k.i.ss j.u.g v.a.n w.e.b j.e.t
+y.a.k ch.i.p.s ch.i.ck sh.i.p f.i.sh sh.e.ll sh.o.p b.a.th r.i.ng k.i.ng w.i.ng c.a.sh ch.e.ss
+r.ai.n n.ai.l b.ee f.ee.t sh.ee.p s.ee.d l.igh.t b.oa.t g.oa.t c.oa.t s.oa.p m.oo.n b.oo=uu.k c.oo=uu.k h.oo=uu.k t.oo.th
+c.ar j.ar f.or.k c.or.n c.ow c.oi.n b.ear.d ch.air l.e.tt.er h.a.mm.er l.a.dd.er b.u.tt.er f.ar.m.er sh.ar.k ch.ur.ch t.or.ch
+f.r.o.g c.r.a.b d.r.u.m f.l.a.g t.e.n.t n.e.s.t m.i.l.k h.a.n.d t.r.ee s.t.ar s.n.ai.l t.r.ai.n s.w.ee.t.s s.p.oo.n c.l.o.ck p.l.a.n.t g.i.f.t sh.r.i.m.p p.l.u.g s.w.i.m s.l.e.d s.c.ar.f
+h.ou.se m.ou.se c.l.ou.d p.ie t.ie l.ea.f t.ea t.oy b.oy b.ir.d sh.ir.t g.ir.l m.ou.th
+wh.a_e.l ph.o_e.n s.c.r.ew c.a_e.k s.n.a_e.k k.i_e.t b.i_e.k n.o_e.s=z b.o_e.n r.o_e.s=z f.l.u_e.t s.k.a_e.t g.r.a_e.p.s s.aw p.aw
+b.r.ea=e.d
+b.ear=air p.ear=air w.a_e.v b.r.oo.m
+kn.i_e.f c.o=oa.mb th.u.mb b.r.i.dge
+f.l.y=igh c.r.y=igh`.split(/\s+/).map(t=>{let w='',end='';const S=t.split('.').map(x=>{const [g,o]=x.split('='),split=g.includes('_');w+=(split?g[0]:g)+(split?'':end);if(!split)end='';if(split)end='e';
+ return{g:g.replace('_','-'),s:o||EN_GS[g]||g,odd:!!o}});return{w:w+end,S}});
+const enSounds=k=>EN_SND.map(x=>({x:EN.words.find(y=>y.w===x.w),S:x.S})).filter(o=>o.x&&o.x.k<=k&&!o.x.hide&&LW.has(lwKey(o.x.e)));
+const EN_ASK={first:()=>tt('Quel son entends-tu au début ?'),last:()=>tt('Quel son entends-tu à la fin ?'),mid:()=>tt('Quel son entends-tu au milieu ?'),count:()=>tt('Combien de sons entends-tu ?'),
+ blend:()=>tt('Assemble les sons, puis touche le bon dessin.'),build:()=>tt('Mets les sons dans l’ordre pour faire le mot.')};
+const sndTiles=(S,on)=>S.map((o,j)=>`<span class="gw${j===on?' on':''}">${esc(o.g)}</span>`).join(' ');
+function enSons(k){const P=enSounds(k),out=[],seen=new Set(),tiles=[];
+ P.forEach(o=>o.S.forEach(y=>{if(!y.odd&&!seen.has(y.g)){seen.add(y.g);tiles.push(y)}})); // only the sounds already taught
+ // the wrong sounds: same kind (vowel or consonant), another sound, three different ones, the easily mixed up first
+ // and only letters seen at that place in a word (no word starts with « dd » or « ck »)
+ const at={first:new Set(P.map(o=>o.S[0].g)),last:new Set(P.map(o=>o.S[o.S.length-1].g)),mid:new Set(P.filter(o=>o.S.length>2).flatMap(o=>o.S.slice(1,-1).map(y=>y.g)))};
+ const wrong=(y,S,t)=>{const near=(EN_NEAR[y.s]||'').split(' '),tr=S.length>1&&/^[td]$/.test(S[0].s)&&S[1].s==='r',used=new Set([y.s]),r=[];
+  tiles.filter(z=>z.g!==y.g&&at[t].has(z.g)&&EN_VOW.has(z.s)===EN_VOW.has(y.s)&&!EN_NOT.includes(y.s+' '+z.s)&&!(tr&&/^(ch|j)$/.test(z.s))).map(z=>({z,v:(near.includes(z.s)?1:0)+Math.random()*1.3})).sort((a,b)=>b.v-a.v)
+   .forEach(({z})=>{if(r.length<3&&!used.has(z.s)){used.add(z.s);r.push(z.g)}});return r};
+ P.forEach(({x,S})=>{const n=S.length,ear=`<div class="lbig lsm">${pe(x.e)}</div>`,base={fresh:x.k===k,say:[x.w]},fix=on=>({h:`${pe(x.e)} ${sndTiles(S,on)}`,say:x.w}),Q=[];
+  const where=(t,j)=>{const w=wrong(S[j],S,t);if(w.length<3)return;const {opts,r}=gOpts(S[j].g,w);Q.push({...base,key:t+':'+x.p,Q:EN_ASK[t](),ask:EN_ASK[t](),stem:ear,opts:opts.map(v=>({h:`<b class="gnum">${esc(v)}</b>`,t:v})),r,fix:fix(j)})};
+  if(k<8||x.k>=4)where('first',0);
+  if(!(S[n-1].odd&&EN_VOW.has(S[n-1].s)))where('last',n-1);
+  if(n===3&&EN_VOW.has(S[1].s)&&!/^(bath|book|cook|hook)$/.test(x.w))where('mid',1);
+  if(n>=2&&(k<8||n>=3)){const {opts,r}=gOpts(String(n),shuffle([n-1,n+1,n+2,n-2].filter(v=>v>0)).slice(0,3).map(String));Q.push({...base,key:'count:'+x.p,Q:EN_ASK.count(),ask:EN_ASK.count(),stem:ear,opts:opts.map(v=>({h:`<b class="gnum">${v}</b>`,t:v})),r,fix:{h:`${pe(x.e)} ${sndTiles(S)} : ${n}`,say:x.w}})}
+  if(n>=3){const {opts,r}=gOpts(x,traps(EN,x,P.map(o=>o.x),3));if(opts.length===4)Q.push({...base,key:'blend:'+x.p,Q:EN_ASK.blend(),ask:EN_ASK.blend(),say:'',stem:`<div class="lsnds">${sndTiles(S)}</div>`,opts:opts.map(o=>({h:pe(o.e),t:o.e,pic:1})),r,fix:fix()});
+   let o;do{o=shuffle(S.slice())}while(o.map(y=>y.g).join()===S.map(y=>y.g).join());
+   Q.push({...base,key:'build:'+x.p,Q:EN_ASK.build(),ask:EN_ASK.build(),stem:ear,tiles:1,again:0,w:S.map(y=>({t:y.g})),o:o.map(y=>({x:{t:y.g}})),opts:[],r:-1,fix:fix()})}
+  out.push(...shuffle(Q).slice(0,P.length<20?4:2))});
+ return shuffle(out)}
+GQ.sons={first:()=>true,make(pk,k){if(pk===EN)return enSons(k==null?lastOf(pk):k);const out=[],W=frWordsPic();
  // how many syllables (1 to 4)
  W.filter(oralOf).forEach(x=>{const S=sylHeard(x.w),n=S.length;if(n<1||n>4)return;const {opts,r}=gOpts(String(n),['1','2','3','4'].filter(v=>v!==String(n)).slice(0,3));
   out.push({key:'syl:'+x.p,Q:'Combien de syllabes entends-tu ?',say:`Combien de syllabes entends-tu dans : ${x.p} ?`,stem:`<div class="lbig lsm">${pe(x.e)}</div>`,
@@ -1354,7 +1403,7 @@ GQ.sons={first:()=>true,make(pk,k){const out=[],W=frWordsPic();
  // CON-169: the listening grows with the year too. From the middle of the CP: 3 syllables or more, sentences of 5 words or more;
  // from step 20: mostly where a sound is in a word of 3 syllables or more, sentences of 6 words or more
  const hard=q=>{const c=q.key.slice(0,3),n=q.opts.length;return c==='mot'?+q.opts[q.r].t>=(k>=20?6:5):c==='syl'?+q.opts[q.r].t>=3:k<20||n>=3};
- return shuffle(k===0?out.filter(q=>!q.key.startsWith('pos:')):k>=12?out.filter(hard):out)},sayAll:()=>['Combien de syllabes entends-tu ?','Écoute la phrase. Combien de mots a-t-elle ?']};
+ return shuffle(k===0?out.filter(q=>!q.key.startsWith('pos:')):k>=12?out.filter(hard):out)},sayAll:pk=>pk===EN?[]:['Combien de syllabes entends-tu ?','Écoute la phrase. Combien de mots a-t-elle ?']};
 // lecture flash: the word shows a short time, then hides; she finds its picture (shorter as the steps go)
 GQ.flash={first:(pk,k)=>wordsAt(pk,k).length>=4,make(pk,k){const pool=wordsAt(pk,k),ms=Math.max(700,1500-k*25);
  return shuffle(pool.filter(x=>LW.has(lwKey(x.e)))).map(x=>{const {opts,r}=gOpts(x,traps(pk,x,pool,3));
@@ -1398,7 +1447,14 @@ const ecOrders=pk=>{const A=frWordsPic().filter(x=>x.g&&x.k<=12).slice().sort((a
 const ecTile=t=>({x:{t,h:`<span class="lstp">${esc(t)}</span>`}});
 // the story as it is told: a text cut short for reading (CON-164) keeps its full story here
 const ecStory=t=>t.story||[plainW(t.title)+'.',...t.s.map(x=>x.p)].join(' ');
-GQ.ecoute={first:()=>true,make(pk,k){const out=[],L=lastOf(pk),K=k==null?L:k;
+// CON-178: the English one: a sentence and its picture, then the little texts, heard sentence by sentence before the question
+function enEcoute(K){const out=[],L=lastOf(EN),q1=tt('Écoute bien, puis touche le bon dessin.');
+ build(EN,'phrase-image',Math.min(L,Math.max(K,6)),true).forEach(q=>{if(!q.s)return;const s=sayOf(EN,q.s),r=q.opts.findIndex(o=>o.ok);if(r<0)return;
+  out.push({key:'p:'+q.src.join('|'),Q:q1,ask:q1,say:[s],stem:EAR,opts:q.opts.map(o=>({h:o.h,t:'',pic:1})),r,fix:{h:esc(s),say:s},sc:1,fresh:!!q.fresh})});
+ EN.texts.filter(t=>t.k<=Math.max(K,9)).forEach(t=>t.qs.forEach((Q,qi)=>{if(Q.find)return;const {opts,r}=gOpts(Q.a[0],Q.a.slice(1));
+  out.push({key:'x:'+t.p+'|'+qi,Q:Q.q,say:[...t.s.map(x=>x.p),Q.q],stem:`${PHONES}<p class="note">${esc(t.title)}</p>`,opts:opts.map(a=>Q.pic?{h:pe(wordOf(a).e),t:a,pic:1}:{h:esc(a),t:a}),r,fix:{h:esc(Q.a[0]),say:Q.fix>=0?t.s[Q.fix].p:Q.a[0]},fresh:t.k===K})}));
+ return shuffle(out)}
+GQ.ecoute={first:()=>true,make(pk,k){if(pk===EN)return enEcoute(k==null?lastOf(pk):k);const out=[],L=lastOf(pk),K=k==null?L:k;
  build(pk,'phrase-image',L,true).forEach(q=>{const s=sayOf(pk,q.s),r=q.opts.findIndex(o=>o.ok);
   out.push({key:'p:'+q.src.join('|'),Q:'Écoute bien, puis touche le bon dessin.',say:s,stem:EAR,opts:q.opts.map(o=>({h:o.h,t:'',pic:1})),r,fix:{h:esc(s),say:s},sc:1})});
  (pk.texts||[]).forEach(t=>{const story=ecStory(t);t.qs.forEach((Q,qi)=>{if(Q.find||/^À quoi sert ce texte/.test(Q.q))return;const {opts,r}=gOpts(Q.a[0],Q.a.slice(1)); // CON-76: « ?? » questions touch a sentence of a text on the screen; here there is none
@@ -1413,7 +1469,7 @@ GQ.ecoute={first:()=>true,make(pk,k){const out=[],L=lastOf(pk),K=k==null?L:k;
  if(K>=20)EC_TALK.forEach(([q,...a],j)=>{const {opts,r}=gOpts(a[0],a.slice(1));out.push({key:'ta:'+j,Q:q,say:q,stem:EAR,opts:opts.map(x=>({h:esc(x),t:x})),r,fix:{h:esc(a[0]),say:a[0]}})});
  // CON-169 (French): from the middle of the year, no more single sentence to match with a picture nor two-step instruction
  if(pk===FR&&K>=12){const h=out.filter(q=>!q.key.startsWith('p:')&&!(q.key.startsWith('co:')&&q.w.length<3));if(h.length>=10)return shuffle(h)}
- return shuffle(K<EARLY?out.filter(q=>!q.key.startsWith('x:')||K>0&&q.opts.every(o=>o.pic)):out)},sayAll:pk=>['Écoute bien, puis touche le bon dessin.',...(pk.texts||[]).map(t=>ecStory(t)),
+ return shuffle(K<EARLY?out.filter(q=>!q.key.startsWith('x:')||K>0&&q.opts.every(o=>o.pic)):out)},sayAll:pk=>pk===EN?[]:['Écoute bien, puis touche le bon dessin.',...(pk.texts||[]).map(t=>ecStory(t)),
  ...(pk.texts||[]).flatMap(t=>[...t.qs.filter(Q=>!Q.find&&!Q.pic).flatMap(Q=>Q.a.map(plainW)),...(EC_STORY[t.p]||[]).slice(0,4)]),...EC_TALK.flatMap(x=>x.slice(1))]};
 // dictation: a syllable, a word with a silent letter (picture + voice), a short sentence; she picks the right spelling
 const SILENT={t:['d','s','x'],d:['t','s'],s:['t','x'],x:['s','t'],p:['t','s'],z:['s','t'],c:['t','s'],g:['d','t']};
@@ -1702,7 +1758,7 @@ const CSS=`.lsnd{display:block;margin:0 auto 8px}.lnear{margin-top:10px}.gshow{d
 .gsyls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.gsy{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 12px;border-radius:16px;transition:transform .15s,background .15s}.gsy b{font-family:var(--read);font-size:clamp(34px,8vw,54px);line-height:1.1}.gsy i{width:40px;height:40px;border:3px solid currentColor;border-radius:9px;opacity:.5}
 .gsn{font-family:var(--display);font-style:normal;font-weight:700;font-size:24px;line-height:1;min-height:24px;color:var(--accent)}.gsy.hit .gsn{color:var(--ok)}.gsv{color:var(--accent);text-decoration:underline;text-underline-offset:4px}.gspic .lwi,.gspic{display:block;width:72px;height:72px;font-size:56px;line-height:72px;text-align:center}.gsy.now{background:#FFF1C2;color:#1F2A44;transform:scale(1.1)}.gsy.now i{background:var(--accent);border-color:var(--accent);opacity:1}.gsy.hit b{color:var(--ok)}.gsy.hit i{background:var(--ok);border-color:var(--ok);opacity:1}
 .gbox{display:inline-flex;gap:6px}.gbox i{width:34px;height:34px;border:3px solid currentColor;border-radius:8px;opacity:.5}.gbox i.on{background:var(--accent);border-color:var(--accent);opacity:1}
-.gnum{font-family:var(--display);font-size:34px}.gsyl{font-family:var(--display);font-size:30px;letter-spacing:1px}.gpy{font-family:var(--read)}.ghzgap{display:inline-block;width:.9em;height:.9em;border:3px dashed #94A3B8;border-radius:10px;vertical-align:-.1em;margin:0 .05em}.ghz{font-size:64px;line-height:1.15;font-weight:700}.ghzo{font-size:40px;font-weight:700}.gw{display:inline-block;border:2px solid var(--line);border-radius:8px;padding:0 6px;margin:2px}
+.gnum{font-family:var(--display);font-size:34px}.lsnds{text-align:center;font-family:var(--display);font-size:46px;line-height:1.5}.gw.on{background:color-mix(in srgb,var(--ok) 22%,transparent);border-color:var(--ok)}.gsyl{font-family:var(--display);font-size:30px;letter-spacing:1px}.gpy{font-family:var(--read)}.ghzgap{display:inline-block;width:.9em;height:.9em;border:3px dashed #94A3B8;border-radius:10px;vertical-align:-.1em;margin:0 .05em}.ghz{font-size:64px;line-height:1.15;font-weight:700}.ghzo{font-size:40px;font-weight:700}.gw{display:inline-block;border:2px solid var(--line);border-radius:8px;padding:0 6px;margin:2px}
 .lwords.gq .gc span{font-size:20px;line-height:1.25}.lflash{transition:opacity .15s}#lagain .lleft{font-size:15px;min-width:1.2em;display:inline-block}#lagain:disabled{opacity:.4}.lflash.gone{opacity:0}.lready{display:block;margin:-58px auto 18px;position:relative}.lplain1 :is(.syl0,.syl1){color:inherit}.lplain2 .mute{color:inherit;opacity:1}
 .lcopy{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 0 6px}.lcopyt{color:var(--muted);font-size:16px}.lmodel{font-size:clamp(34px,8vw,52px);letter-spacing:.08em;padding:2px 18px;border:3px dashed var(--line);border-radius:16px;background:var(--paper)}
 .lword{font-family:var(--display);font-weight:700;font-size:clamp(46px,12vw,84px);text-align:center;margin:6px 0 16px;line-height:1.15}
@@ -1788,12 +1844,12 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
  const exOfQ=q=>EX.find(e=>e.id===q.id),said=new Set();
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
  // CON-84: in an exercise, the first word of Lecture éclair stays as long as she wants; the next ones hide
- const calm=q=>!!q.flash&&!test&&i===0,sayQ=q=>calm(q)?tt('Lis le mot dans ta tête, puis touche la bonne image.'):q.rev?tt('Regarde le dessin, puis touche la bonne phrase.'):exOfQ(q).say();
+ const asked=new Set(),calm=q=>!!q.flash&&!test&&i===0,sayQ=q=>calm(q)?tt('Lis le mot dans ta tête, puis touche la bonne image.'):q.rev?tt('Regarde le dessin, puis touche la bonne phrase.'):exOfQ(q).say();
  const top=q=>`${dots()}${guideTop(G.on&&q.again?{again:true}:G)}${q.near&&!q.again?`<div class="again lnear">${tt('Essaie avec un autre mot')}</div>`:''}<div class="lconsigne"><span>${esc(sayQ(q))}</span><button class="btn" id="lsay" aria-label="${esc(tt('Réécouter la consigne'))}">🔊</button></div>`;
  const draw=()=>{locked=false;const q=qs[i],id=q.id;let h='';
   if(q.g&&q.tiles)h=`${q.stem||''}<div class="lq"><span>${esc(q.Q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button></div>
    <div class="lline" id="lline"></div><div class="lbank">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}"${q.dot&&o.x.t==='.'?' data-dot="1"':''}>${o.x.h||esc(o.x.t)}</button>`).join('')}</div>
-   <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${tt('Retirer le dernier mot')}</button><button class="btn main big" id="lok" disabled>${tt('Valider ✓')}</button></div>`;
+   <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${q.id==='sons'?tt('Retirer le dernier son'):tt('Retirer le dernier mot')}</button><button class="btn main big" id="lok" disabled>${tt('Valider ✓')}</button></div>`;
   else if(q.g)h=`${q.stem||''}<div class="lq"><span>${esc(calm(q)?tt('Prends ton temps pour ce mot. Les suivants vont disparaître !'):q.Q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button>${q.flash&&!calm(q)?`<button class="btn" id="lagain" aria-label="${esc(tt('Revoir le mot'))}">👁️${test?` <b class="lleft">2</b>`:''}</button>`:''}</div>`+(q.opts.every(o=>o.pic)
    ?`<div class="lpics${q.sc?' sc':''}">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${o.h}</button>`).join('')}</div>`
    // SON-27: in « Écoute et comprends » every written answer can be heard too (it checks what she understood, not how she reads)
@@ -1823,7 +1879,9 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   // the generic questions: the whole question is said each time (an oral exercise is nothing without it); a flash
   // word hides after its time, the 👁️ button shows it again for the same time
   // SON-11: q.say may be a list, said one after the other with a short pause (the sound to find, alone, then the word)
-  if(q.g){const sq=()=>!q.say?sayUI(say):Array.isArray(q.say)?q.say.reduce((P,t,n)=>P.then(()=>alive&&qs[i]===q?(n?new Promise(r=>setTimeout(r,t.length<4||q.say[n-1].length<4?600:350)):Promise.resolve()).then(()=>alive&&qs[i]===q&&speak(t,pk.code,.8)):null),Promise.resolve()):speak(q.say,pk.code,.8);
+  if(q.g){const askOk=q.ask&&voxHas(sayable(q.ask),uiVoice()),sq0=()=>!q.say?(q.ask?Promise.resolve():sayUI(say)):Array.isArray(q.say)?q.say.reduce((P,t,n)=>P.then(()=>alive&&qs[i]===q?(n?new Promise(r=>setTimeout(r,t.length<4||q.say[n-1].length<4?600:350)):Promise.resolve()).then(()=>alive&&qs[i]===q&&speak(t,pk.code,.8)):null),Promise.resolve()):speak(q.say,pk.code,.8),
+   // CON-178: q.ask = what to do, in the language of the app, before what she must hear; said once per series, then by the button; never by the device's voice
+   sq=ev=>{if(!askOk||!ev&&asked.has(q.ask)&&!hearAll())return sq0();asked.add(q.ask);return sayUI(q.ask).then(()=>alive&&qs[i]===q?sq0():null)};
    view().querySelectorAll('[data-lsay]').forEach(b=>b.onclick=()=>speak(b.dataset.lsay,pk.code,.8));$('lqsay').onclick=sq;if(!G.demo)aloneStart(view().querySelector('.lwords'),pk.code); // CON-196
    setTimeout(()=>{if(alive&&qs[i]===q&&!G.demo)sq()},250);
    if(q.flash&&!calm(q)&&!G.demo){const fl=()=>{const w=view().querySelector('.lflash');if(!w)return;w.classList.remove('gone');setTimeout(()=>{if(alive&&qs[i]===q)w.classList.add('gone')},q.flash)};
@@ -1964,7 +2022,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
     if(more.length===2){qs.splice(qs.length-1,1);qs.splice(i+1,0,Object.assign(finishQ({id:q.id,t:a2,opts:shuffle([a2,b2,...more])}),{near:1}))}}}
   requestAnimationFrame(()=>card.scrollIntoView({block:'nearest',behavior:'smooth'}))}
  // JEU-89: the first question, solved in front of her; it comes back last, for her
- function demo(){draw();locked=true;const q=qs[0],id=q.id,{fs,fixHTML,fixSay}=fixOf(q),L=[].concat(q.g?q.say||sayQ(q):id==='texte'?q.Q.q:id==='vocab'?q.Q:id==='ecrire'?pk.plain(q.t.w):sayQ(q)),lang2=q.g&&q.say||['texte','vocab','ecrire'].includes(id)?pk.code:UI_VOICE,here=()=>alive&&G.demo;
+ function demo(){draw();locked=true;const q=qs[0],id=q.id,{fs,fixHTML,fixSay}=fixOf(q),L=[].concat(q.g?q.say||q.ask||sayQ(q):id==='texte'?q.Q.q:id==='vocab'?q.Q:id==='ecrire'?pk.plain(q.t.w):sayQ(q)),lang2=q.g&&q.say||['texte','vocab','ecrire'].includes(id)?pk.code:UI_VOICE,here=()=>alive&&G.demo;
   const lok=$('lok');if(lok)lok.closest('.row').hidden=true;
   guideDemo('lecture',{ask:()=>L.reduce((p,t)=>p.then(()=>here()?speak(t,lang2,.8):null),Promise.resolve()),fix:()=>here()?speak(fixSay,pk.code,.8):null,corr:`<div class="lfix ${pk.han?'lhan':''}">${fixHTML}</div>`,
    mark(){if(q.opts)view().querySelectorAll('[data-j]').forEach(b=>{if(okOpt(q,+b.dataset.j))b.classList.add('ok')});const e=fs&&view().querySelector(`#ltext [data-s="${q.Q.fix}"]`);if(e)e.classList.add('lhl')},
@@ -2191,7 +2249,7 @@ const pinyinOf=x=>x.wp;
 // CON-42: a character with several readings (朝 zhāo/cháo) said alone after its word can come out in the wrong one
 // (« 朝霞的朝 » read « … de cháo »); tools/voix.mjs gives Chirp the reading in numbered pinyin (zhao1, ü written v)
 const zhPron=()=>Object.fromEntries(HZ.filter(x=>x.alt.length).map(x=>[hzSay(x),[x.c,pyBare(x.p).replace('ü','v')+(pyTone(x.p)||5)]]));
-window.LECT={css,ORDER_ALSO,spellQ,series:(l,id,k)=>lSeries(PACKS[l],id,k),sons:k=>({oral:FR_ORAL,mots:frWordsPic().map(x=>x.p),questions:GQ.sons.make(FR,k)}),zhPron,consignes:()=>[...EX.map(e=>e.say()),tt('Tes mots sont justes ! Mets le point à la fin.'),tt('Regarde le dessin, puis touche la bonne phrase.'),tt('Bravo ! Maintenant, écris-le sans le modèle.'),tt('Regarde bien le modèle, lettre après lettre.'),
+window.LECT={css,sonsEN:()=>({mots:EN_SND,voyelles:[...EN_VOW],jamais:EN_NOT,questions:enSons}),ORDER_ALSO,spellQ,series:(l,id,k)=>lSeries(PACKS[l],id,k),sons:k=>({oral:FR_ORAL,mots:frWordsPic().map(x=>x.p),questions:GQ.sons.make(FR,k)}),zhPron,consignes:()=>[...EX.map(e=>e.say()),...(UIL==='en'?[...Object.values(EN_ASK).map(f=>f()),tt('Écoute bien, puis touche le bon dessin.')]:[]),tt('Tes mots sont justes ! Mets le point à la fin.'),tt('Regarde le dessin, puis touche la bonne phrase.'),tt('Bravo ! Maintenant, écris-le sans le modèle.'),tt('Regarde bien le modèle, lettre après lettre.'),
  tt('Regarde et écoute.'),tt('Le son est ici.'),tt('On lit une syllabe après l’autre.'),tt('Ces deux mots commencent pareil. Écoute bien le son d’après.'),...[1,2,3,4].map(n=>pl(n,tt('Il y a {n} syllabe.',{n}),tt('Il y a {n} syllabes.',{n})))],sndKey,pic:e=>LW.has(lwKey(e))?pe(e):null,route,sayAll,phraseBank,PACKS,graphemes,frSentences,build,firstStep,langs,levels,trialQs,playTrial,testQs,makeQ,MON,
  lastOf:l=>PACKS[l]?lastOf(PACKS[l]):0,exLabel:(l,id)=>{const e=EX.find(x=>x.id===id);return e?[e.icon,e.title()+(langs().length>1&&LANGS[l]?' '+LANGS[l].flag:'')]:['📖',id]},
  has:(l,id)=>!!PACKS[l]&&exOf(PACKS[l]).some(e=>e.id===id),exIds:l=>PACKS[l]?exOf(PACKS[l]).map(e=>e.id):[],
