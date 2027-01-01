@@ -82,7 +82,7 @@ const check = (when, S, F, PER) => {
   for (const [c, x] of Object.entries(S.betes)) if (new Set(Object.values(x)).size > 1) bad.push(`${when}, ${c} : ${JSON.stringify(x)} monstres battus selon l'écran`);
 };
 const A = await read(); check('premiers jours', A, FACTS, PER);
-// JEU-148: one present per monster really beaten, the one just under her start included; none for a start at the very beginning
+// JEU-148: one present per monster really beaten, the one of her first fight included, even for a start at the very beginning (JEU-203); a first fight without one right answer (science here) beats nobody and gives nothing (JEU-200)
 same('cadeaux', A.cadeaux, Object.fromEntries(Object.entries(A.betes).map(([c, x]) => [c, x.calcul])));
 same('cadeaux selon le départ', [A.cadeaux.geo, A.cadeaux.science], [3, 0]);
 // a first fight done again (PAR-40): the level falls, no present and no monster is taken back, nothing counts twice

@@ -317,10 +317,9 @@ body.inside #app-sync,body.inside #app-updates{display:none}
 /* JEU-119: a box per exercise, with its stars */
 .exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(168px,calc(50% - 7px)),1fr));gap:14px}
 .item.exbox{position:relative;border:0;background:var(--paper);border-radius:24px;padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:7px;min-height:168px;color:var(--ink);text-align:center}
-.item.exbox:active{transform:scale(.97)}.item.exbox .ic{height:76px;font-size:60px;line-height:1}.item.exbox .ic .ico,.item.exbox .ic img,.item.exbox .ic svg{width:76px;height:76px;object-fit:contain}
+.item.exbox:active{transform:scale(.97)}.item.exbox .ic{width:100%;height:76px;font-size:60px;line-height:1}.item.exbox .ic .ico,.item.exbox .ic img,.item.exbox .ic svg{width:76px;height:76px;object-fit:contain}
 .item.exbox b{font-family:var(--display);font-weight:600;font-size:17px;line-height:1.12;flex:1;display:grid;place-items:center;text-wrap:balance;white-space:normal}
 .item.exbox small{font-weight:700;font-size:15px;line-height:22px;color:var(--muted)}.item.exbox .exnew{position:absolute;right:-4px;top:-8px}
-.stars{display:flex;gap:3px;min-height:22px;align-items:center;justify-content:center}.stars svg{width:22px;height:22px;fill:color-mix(in srgb,var(--ink) 5%,transparent);stroke:color-mix(in srgb,var(--muted) 55%,transparent);stroke-width:3.4;stroke-linejoin:round}.stars svg.on{fill:#FFC93C;stroke:#2B1E3F}.tdark .stars svg.on{stroke:#FFC93C}
 /* JEU-121: the end of an exercise (its stars = .starrow, PAR-82) */
 .btn.ib{display:inline-flex;align-items:center;justify-content:center;gap:10px}.btn.ib>svg,.btn.ib>img{width:30px;height:30px;flex:none}
 /* JEU-122: the tabs of the wardrobe */
@@ -679,7 +678,7 @@ details.results:not([open]){padding-bottom:16px}
 .ftipx{position:absolute;top:8px;right:8px;border:0;background:transparent;font-size:20px;font-weight:800;color:var(--muted);width:32px;height:32px}
 @keyframes fup{from{transform:translate(-50%,30px);opacity:0}}
 .tiles.fpulse .tile{animation:fpulse 1.2s ease-in-out 4}@keyframes fpulse{50%{transform:scale(1.04);box-shadow:0 0 0 6px rgba(255,200,60,.7)}}
-.trialarena .hp{display:none}.fcard.trial{margin:8px auto auto;gap:18px}.fcard.trial .fme{width:min(46vw,210px)}.fcard.trial .row{justify-content:center}.trial .guide .gimg{width:clamp(96px,22vw,170px)}.trial .guide .gbub{flex:1;text-align:left}.party.trial{width:min(100%,680px);margin:0 auto}.party.trial #tsay,.party.trial #tafter{display:flex;flex-direction:column;gap:12px;margin-top:6px;width:100%}.party.trial #tafter[hidden]{display:none}.party.trial .row{justify-content:center}
+.fcard.trial{margin:8px auto auto;gap:18px}.fcard.trial .fme{width:min(46vw,210px)}.fcard.trial .row{justify-content:center}.trial .guide .gimg{width:clamp(96px,22vw,170px)}.trial .guide .gbub{flex:1;text-align:left}.party.trial{width:min(100%,680px);margin:0 auto}.party.trial #tsay,.party.trial #tafter{display:flex;flex-direction:column;gap:12px;margin-top:6px;width:100%}.party.trial #tafter[hidden]{display:none}.party.trial .row{justify-content:center}
 .sub.fpulse1,.fpulse1{animation:fpulse 1.2s ease-in-out 4}.tiles.fpulse1{animation:none}.tiles.fpulse1 .tile:after{content:'';position:absolute;inset:0;border-radius:inherit;border:6px solid #F5C542;opacity:0;pointer-events:none;animation:fglow 1.2s ease-in-out 4}@keyframes fglow{50%{opacity:1}} /* PAR-67: on home the tiles are lit inside their edges: growing, they were cut by the sliding page */
 body.in-ftue #sbxbar{z-index:80}
 body.sbx .ftip{bottom:calc(env(safe-area-inset-bottom) + 66px)}
@@ -2138,9 +2137,9 @@ body.vicpage header,body.vicpage #backfloat{display:none}
 .vic p{margin:0}.vic .endtitle{font-size:clamp(40px,9vw,76px);line-height:1;color:var(--accent);margin:0;-webkit-text-stroke:8px var(--paper);paint-order:stroke fill;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
 .vic .next{font-weight:700;background:var(--paper);border-radius:999px;padding:6px 18px}.vic .bonusline,.vic .allwon{background:var(--paper);border-radius:22px;padding:10px 16px}
 .vicduo{display:flex;align-items:center;justify-content:center;gap:clamp(14px,6vw,80px);width:100%}
-.vicme{width:clamp(124px,28dvh,300px);flex:none}.vicme:has(g.pet){margin-right:clamp(34px,8dvh,90px)}.vicend .vicme{width:clamp(150px,34dvh,430px)}.vicend.long .vicme{width:clamp(120px,24dvh,280px)}
+.vicme{width:clamp(124px,28dvh,300px);flex:none}.vicme:has(g.pet){margin-right:clamp(34px,8dvh,90px)}
 .vicgift{border:0;background:none;padding:0;position:relative;width:clamp(120px,24dvh,240px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;flex:none}
-.vicgift:before{content:'';position:absolute;inset:0;border-radius:50%;background:#FFF3C4;box-shadow:0 0 0 6px #FFC93C,0 0 0 14px rgba(255,201,60,.35);animation:vicring 1.4s ease-in-out infinite}.vicgift.won{width:clamp(96px,17dvh,180px)}.vicgift.won:before{animation:none}
+.vicgift:before{content:'';position:absolute;inset:0;border-radius:50%;background:#FFF3C4;box-shadow:0 0 0 6px #FFC93C,0 0 0 14px rgba(255,201,60,.35);animation:vicring 1.4s ease-in-out infinite}
 @keyframes vicring{50%{transform:scale(1.06)}}
 .vicgift.fly{animation:vicfly .42s ease-in forwards}@keyframes vicfly{to{transform:translate(var(--fx),var(--fy)) scale(.45);opacity:.2}}
 .vicgrib{align-self:flex-start}.vicgrib .gbub{display:none}.vicgrib .guide .gimg{width:clamp(84px,15dvh,150px)}
@@ -2152,11 +2151,58 @@ body.vicpage header,body.vicpage #backfloat{display:none}
 .vicnext{display:flex;align-items:center;gap:14px;border-radius:30px;padding:12px 30px 12px 22px;min-height:112px;animation:vicbeat 1.6s ease-in-out 1.6s infinite}.vicnext b{font-family:var(--display);font-weight:600;font-size:clamp(20px,3.4vw,30px);line-height:1.15;text-align:left;max-width:7.5em}
 .vicnext .shadow{width:104px;height:96px;flex:none}.vicnext .shadow svg,.vicnext .shadow .nlimg{width:100%;height:100%;filter:brightness(0)!important;opacity:.55}.vicnext .shadow svg svg,.vicnext .shadow svg .nlimg{opacity:1}
 @keyframes vicbeat{0%,60%,100%{transform:none}75%{transform:scale(1.04)}}
-.starrow{display:flex;gap:4px;justify-content:center;max-width:100%;background:var(--paper);border-radius:999px;padding:6px 14px}.starrow svg{flex:0 1 46px;min-width:0;width:100%;height:auto;animation:vicstar .35s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.4s + var(--i)*.1s)}
-.starrow polygon{fill:color-mix(in srgb,var(--ink) 5%,transparent);stroke:color-mix(in srgb,var(--muted) 55%,transparent);stroke-width:3.4;stroke-linejoin:round}.starrow .on polygon{fill:#FFC93C;stroke:#2B1E3F}.tdark .starrow .on polygon{stroke:#FFC93C}.starrow path{stroke:#fff;stroke-width:3.4;stroke-linecap:round}
-@keyframes vicstar{from{opacity:0;transform:scale(.2)}}
-@media(max-width:500px){.vicend .vicgo{flex-direction:column;gap:14px}.vicme{width:clamp(112px,30vw,124px)}.vicgift{width:33vw}.vicend .vicme{width:clamp(130px,25dvh,210px)}.vicduo:has(.won) .vicme{width:112px}.vicgift.won{width:26vw}.vicduo .vicme:has(g.pet){margin-right:38px}.starrow{gap:2px;padding:5px 10px}.vicnext{min-height:92px}.vicnext .shadow{width:80px;height:74px}}
+@media(max-width:500px){.vicme{width:clamp(112px,30vw,124px)}.vicgift{width:33vw}.vicduo .vicme:has(g.pet){margin-right:38px}.vicnext{min-height:92px}.vicnext .shadow{width:80px;height:74px}}
 @media(prefers-reduced-motion:reduce){.vic *,.vicgift:before{animation:none!important}}
+/* JEU-200: a won fight. Full screen in the subject's colour. The scene takes the room the title and the buttons leave, and
+   everything in it is measured on the scene (cqw, cqh): a third line above the buttons or a small phone shrinks it, nothing
+   ever overlaps. --c = width of the gold card. */
+.vicend{position:fixed;inset:0;z-index:30;overflow:auto;--k:#2B1E3F;color:#2B1E3F;box-sizing:border-box;padding:max(3dvh,env(safe-area-inset-top)) 14px max(3.4dvh,calc(env(safe-area-inset-bottom) + 10px));display:flex;flex-direction:column;align-items:center;text-align:center;
+ --r1:var(--tc);--r2:color-mix(in srgb,var(--tc) 86%,#fff);background:repeating-conic-gradient(from -6.4deg at 50% 50%,var(--r1) 0 12.857deg,var(--r2) 0 25.714deg)}
+.vicend .ribbon{z-index:4}.vicend .exgo{z-index:4}
+.vscene{flex:1 1 auto;margin-bottom:10px;min-height:230px;width:100%;position:relative;container-type:size}.vscene>*{--c:min(27cqw,54cqh);position:absolute}
+.vlab{font:600 calc(var(--c)*.1)/1 var(--display);border:max(3px,calc(var(--c)*.011)) solid var(--k);border-radius:99px;padding:.42em .9em .46em;white-space:nowrap;background:#fff}
+.vwin{right:calc(50% - var(--c)*1.56);top:10cqh;width:var(--c);transform:rotate(3deg);z-index:2;animation:vwin .6s cubic-bezier(.3,1.5,.5,1) backwards}@keyframes vwin{from{transform:rotate(-14deg) scale(.3);opacity:0}}
+.vwin .vlab{position:absolute;left:50%;top:calc(var(--c)*-.13);transform:translateX(-50%);background:#D93A3F;color:#fff;z-index:5}
+.vcard{aspect-ratio:.8;border-radius:calc(var(--c)*.08);border:max(4px,calc(var(--c)*.014)) solid var(--k);background:#FFC93C;padding:calc(var(--c)*.036);box-shadow:0 10px 0 rgba(43,30,63,.35);box-sizing:border-box;display:flex;flex-direction:column}
+.vpic{flex:1;min-height:0;border-radius:calc(var(--c)*.05);border:max(3px,calc(var(--c)*.011)) solid var(--k);display:grid;place-items:center;overflow:hidden;background:repeating-conic-gradient(from 0deg at 50% 50%,#FFF3C4 0 18deg,#FFE08A 0 36deg)}
+.vpic>*{width:92%;max-height:100%;height:auto;display:block}.vpic>svg.pfit{transform:scale(1.3)}.vpic .minipic,.vpic .minipic .mart{display:grid;place-items:center;width:calc(var(--c)*.7);height:calc(var(--c)*.62);font-size:calc(var(--c)*.5)}.vpic .gbdecor,.vpic.k-theme>*,.vpic.k-decor>*{width:86%;height:72%;border-radius:calc(var(--c)*.05)}
+.vcard b{min-height:21%;display:flex;align-items:center;justify-content:center;font:600 calc(var(--c)*.1)/1.02 var(--display);text-wrap:balance}
+.vspark{position:absolute;inset:-14%;width:128%;z-index:4;overflow:visible;pointer-events:none}
+.vfoe{left:calc(50% - var(--c)*1.5);bottom:0;width:calc(var(--c)*.8);z-index:2}.vfoe .vmon{transform:rotate(-16deg)}.vmon svg{display:block;width:100%;height:auto;overflow:visible}.vmon ellipse{display:none}.vfoe .vlab{display:inline-block;margin:.5em -40% 0;font-size:calc(var(--c)*.085)}
+.vhero{left:50%;transform:translateX(-50%);bottom:3cqh;width:calc(var(--c)*.98);z-index:3}.vhero .mascot>svg{display:block;width:100%;height:auto;overflow:visible}.vpet{position:absolute;right:-9%;bottom:-3%;width:38%}.vpet svg{display:block;width:100%;height:auto;overflow:visible}
+/* the joyful pose, held: eyes laughing, arms up (a space suit keeps its arms down: .still above) */
+.mascot.joy .h{display:inline}.mascot.joy .n,.mascot.joy .spk{display:none}.mascot.joy .shd{opacity:0}.mascot.joy .arm.l{transform:rotate(96deg)}.mascot.joy .arm.r{transform:rotate(-96deg)}.mascot.joy .bd{animation:m-jump .8s cubic-bezier(.3,.7,.4,1) 3}
+.vconf{position:absolute;inset:0;overflow:hidden;pointer-events:none}.vconf i{position:absolute;width:13px;height:19px;border-radius:4px;border:2.5px solid #2B1E3F}
+.vmore{display:flex;flex-direction:column;align-items:center;gap:8px;margin:8px 0 12px;z-index:4;max-width:min(100%,760px)}.vmore p{margin:0;font-size:clamp(16px,2vw,20px)}.vmore .guide .gimg{width:clamp(64px,10dvh,110px)}.vmore .guide .gbub{font-size:clamp(15px,1.9vw,19px);padding:8px 12px}.vmore .row{margin-top:8px;gap:10px}.vmore .allwon .btn{min-height:56px;padding:8px 14px;font-size:17px}.vmore .next,.vmore .bonusline,.vmore .allwon{background:#fff;color:#2B1E3F;border:3px solid var(--k);border-radius:22px;padding:8px 18px;font-weight:700}
+.btn.vnext{display:flex;align-items:center;gap:16px;min-height:100px;padding:10px 32px 10px 14px}.vnext i{width:78px;height:78px;border-radius:50%;background:#fff;border:3px solid var(--k);display:grid;place-items:center;overflow:hidden;flex:none}.vnext i svg{width:62px;height:62px;filter:brightness(0)!important;opacity:.72}.vnext i ellipse{display:none}.vicend.start .vnext{padding-left:32px}
+.vicend.alone .vhero{left:38%}.vicend.alone .vfoe{left:54%}.vicend.alone.nofoe .vhero{left:50%}
+.start .vscene>*{--c:min(31cqw,63cqh)}.start .vmon{transform:none!important}.start .vfoe{left:auto!important;right:calc(50% - var(--c)*1.25);width:calc(var(--c)*.98)}.start .vhero{left:calc(50% - var(--c)*.62)!important}
+@media(orientation:portrait){.vicend{padding-top:max(5dvh,env(safe-area-inset-top))}.vscene>*{--c:min(47cqw,42cqh)}.vwin{right:auto;left:50%;margin-left:calc(var(--c)*-.5);top:4cqh}.vhero,.vicend.alone .vhero{left:32%;width:calc(var(--c)*.88);bottom:3cqh}.vfoe,.vicend.alone .vfoe{left:auto;right:7cqw;width:calc(var(--c)*.78)}.vfoe .vlab{margin-inline:-20%}
+ .vicend.alone .vpet,.start .vpet{right:auto;left:-15%;width:32%}.vicend.alone .vscene>*{--c:min(46cqw,54cqh)}.vicend.alone .vhero,.vicend.alone .vfoe{bottom:16cqh}.vicend.alone.nofoe .vhero{left:50%}.start .vhero{left:29%!important;width:calc(var(--c)*.95)}.start .vfoe{right:5cqw!important;width:calc(var(--c)*.9)}}
+@media(max-width:500px){.vicend .exgo{flex-direction:column}.vicend .ribbon{width:84vw}.vhero .vpet{right:auto;left:-15%;width:32%}.vfoe,.vicend.alone .vfoe{right:5cqw}.vfoe .vlab{font-size:15px;margin-inline:-60% -4cqw}.vscene{min-height:190px}.btn.vnext{min-height:80px;padding:6px 24px 6px 10px}.vnext i{width:62px;height:62px}.vnext i svg{width:50px;height:50px}.vconf i{width:9px;height:13px;border-width:2px}}
+@media(prefers-reduced-motion:reduce){.vicend *{animation:none!important}}
+/* JEU-200 (Glums 01/01): the end of an exercise. The whole screen in a pale tint of the subject's colour, a ribbon,
+   Gribouille beside ONE card (the exercise, its level), yellow main button. --c = the width of the card. */
+.exend{position:fixed;inset:0;z-index:30;overflow:auto;--k:#2B1E3F;--c:min(34vw,40dvh);color:#2B1E3F;box-sizing:border-box;padding:max(4dvh,env(safe-area-inset-top)) 14px max(4dvh,calc(env(safe-area-inset-bottom) + 10px));display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:16px;text-align:center;
+ --r1:color-mix(in srgb,var(--tc) 16%,#fff);--r2:color-mix(in srgb,var(--tc) 24%,#fff);background:repeating-conic-gradient(from -6.4deg at 50% 50%,var(--r1) 0 12.857deg,var(--r2) 0 25.714deg)}
+.ribbon{position:relative;width:min(84vw,52dvh);margin:0;flex:none;line-height:0}.ribbon svg{display:block;width:100%;height:auto;overflow:visible}
+.ribbon span{position:absolute;left:14%;right:14%;top:8%;height:66%;display:flex;align-items:center;justify-content:center;font:600 min(9.2vw,5.7dvh)/1 var(--display);color:#fff;-webkit-text-stroke:min(1.5vw,.95dvh) #2B1E3F;paint-order:stroke fill;white-space:nowrap}
+.ribbon.long span{font-size:min(7.4vw,4.5dvh);-webkit-text-stroke-width:min(1.25vw,.8dvh)}
+.exduo{display:flex;align-items:center;justify-content:center;gap:min(4vw,5dvh);flex:none}.exduo .bigguide{width:calc(var(--c)*.82);height:auto;display:block;animation:pop .5s ease-out}
+.excard{box-sizing:border-box;width:var(--c);border:5px solid var(--k);border-radius:30px;background:#fff;color:#2B1E3F;padding:calc(var(--c)*.07);display:flex;flex-direction:column;align-items:center;gap:calc(var(--c)*.05);box-shadow:0 10px 0 rgba(43,30,63,.2);font-family:var(--display)}
+.excard .ic{font-size:calc(var(--c)*.3);line-height:1;display:grid;place-items:center;width:calc(var(--c)*.34);height:calc(var(--c)*.34)}.excard .ic>*{width:100%;height:100%;object-fit:contain}
+.excard b{font-weight:600;font-size:clamp(18px,calc(var(--c)*.1),40px);line-height:1.1;overflow-wrap:break-word;text-wrap:balance}
+.exlv{display:flex;gap:min(8px,2%);width:100%}.exlv i{flex:1;height:clamp(12px,calc(var(--c)*.085),30px);border-radius:99px;border:3.5px solid var(--k);background:#EEF1F8;box-sizing:border-box}.exlv i.on{background:#86EFAC}.exlv i.nw{background:#FFC93C;box-shadow:0 0 0 5px #FFE9A8;animation:pop .5s .5s cubic-bezier(.3,1.6,.5,1) backwards}
+.exlv.fill{height:clamp(14px,calc(var(--c)*.09),32px);border-radius:99px;border:3.5px solid var(--k);background:#EEF1F8;box-sizing:border-box;overflow:hidden}.exlv.fill i{flex:none;width:var(--p);height:100%;border:0;border-right:3.5px solid var(--k);border-radius:0;background:#86EFAC}
+.excard em{font-style:normal;font-weight:600;font-size:clamp(17px,calc(var(--c)*.088),34px);line-height:1.1;background:#FFC93C;border:3.5px solid var(--k);border-radius:99px;padding:.35em 1em}.excard em.score{background:#fff}
+.exmore{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:min(100%,720px);flex:none}.exmore .dtrio{margin:0}.exmore .lvlmove{background:#fff;color:#2B1E3F;border:3px solid var(--k);border-radius:22px;padding:8px 18px;font-size:clamp(17px,2.2vw,22px);line-height:1.25}
+.exgo{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;flex:none}
+:is(.exend,.vicend) .btn{border:3px solid var(--k);background:#fff;color:#2B1E3F;border-radius:22px;min-height:64px;padding:12px 26px;font:600 22px/1.1 var(--display);box-shadow:0 5px 0 var(--k)}:is(.exend,.vicend) .btn.main{border-width:4px;border-radius:30px;background:#FFC93C;min-height:84px;padding:12px 34px;font-size:clamp(23px,3vw,30px);box-shadow:0 7px 0 var(--k)}
+:is(.exend,.vicend) .btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--k)}
+.exend.plus{--c:min(28vw,31dvh)}
+@media(orientation:portrait){.exend{--c:min(64vw,36dvh);padding-top:max(7dvh,env(safe-area-inset-top));padding-bottom:6dvh}.exduo{flex-direction:column;gap:2dvh}.exduo .bigguide{width:calc(var(--c)*.62)}.ribbon{width:min(84vw,64dvh)}.exend.plus{--c:min(56vw,28dvh);padding-top:max(4dvh,env(safe-area-inset-top));padding-bottom:max(3dvh,calc(env(safe-area-inset-bottom) + 10px))}}
+@media(max-width:500px){.exend{--c:min(70vw,33dvh);padding-top:max(5dvh,env(safe-area-inset-top));padding-bottom:max(3dvh,calc(env(safe-area-inset-bottom) + 10px));gap:12px}.excard,.excard em,.exlv i{border-width:3.5px}.excard{border-radius:24px}.exgo{gap:13px}:is(.exend,.vicend) .btn{min-height:56px;padding:10px 20px;font-size:19px}:is(.exend,.vicend) .btn.main{min-height:68px;padding:8px 24px;font-size:22px}.exend.plus{--c:min(60vw,25dvh)}.exend.plus .bigguide{width:calc(var(--c)*.5)}}
+@media(prefers-reduced-motion:reduce){.exend *{animation:none!important}}
 /* PAR-81 (Glums 26/12): the character maker keeps the character in sight, at the top, or on the left when the screen lies
    flat; only the choices scroll. The sentence of Gribouille is said, not written; a tap on him says it again */
 .ftue:has(.fmake){overflow:hidden;padding:0}
@@ -2539,6 +2585,21 @@ body.sbx .ftip.own{bottom:auto}
 .flsoon{position:absolute;top:-14px;right:18px;padding:3px 12px}
 @media (max-width:400px){.flangs .fl{grid-template-columns:40px minmax(0,1fr) 40px;gap:6px;padding-inline:12px}.fl .flt small{font-size:14px}}
 .orthz{margin:10px 0 0;padding:12px 14px;border:2px solid #E3AE3B;border-radius:14px;background:color-mix(in srgb,#F5C542 22%,var(--paper));color:var(--ink);font-size:17px;line-height:1.35}
+
+/* JEU-201: the level of an exercise in words, its number in colour */
+.item.exbox small.lv .lvn{font-size:16px;font-weight:800;color:var(--accent)}
+/* ART-50: the arrow of a coloured button takes the colour of its words, it was dark on blue */
+.btn.main .emi.mk{color:inherit}
+/* PAR-102 (Glums 1/01: « Le personnage n'est pas locked, quand on scroll down on ne le voit plus »): on « Moi » her character stays in
+   sight while the choices scroll, as in the wardrobe and in the first launch (PAR-81): on top, or beside them when the screen lies */
+.moi{display:flex;flex-direction:column;gap:14px}.moirows{display:flex;flex-direction:column;gap:12px;min-width:0}.moirows .sect{margin:6px 0 0}
+.moime{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--band-h));z-index:5;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:var(--bg);padding:6px 0 10px;border-bottom:2px dashed var(--line);box-shadow:0 calc(-1*env(safe-area-inset-top,0px)) 0 var(--bg)}
+.moime .mascot{width:clamp(112px,20dvh,230px)}.moime .mascot:has(.pet){margin-right:calc(clamp(112px,20dvh,230px)*.3)}
+@media (orientation:landscape) and (min-width:800px){.wrap:has(.moi){max-width:1180px}
+ .moi{display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);gap:32px;align-items:start}
+ .moime{top:calc(env(safe-area-inset-top,0px) + var(--band-h) + 12px);border-bottom:0;box-shadow:none;background:none}
+ .moime .mascot{width:min(74%,46dvh)}.moime .mascot:has(.pet){margin-right:calc(min(74%,46dvh)*.3)}
+ .moirows .sect,.moirows .chips{text-align:center;justify-content:center}}
 /* CON-187: the counting picture of a correction: full boxes green, objects left over circled in blue, the running total on the edge */
 .frame.f10{border-color:#2FA35B;box-shadow:inset 0 0 0 2px #2FA35B;background:color-mix(in srgb,#2FA35B 14%,transparent)}.frame span.un{box-shadow:inset 0 0 0 3px #2B5BD7}
 .frames.summed{row-gap:34px;padding-bottom:26px}.summed .frame{position:relative}

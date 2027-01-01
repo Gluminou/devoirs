@@ -1,5 +1,5 @@
 // JEU-148, JEU-139 (Glums, 26/12): the monster n° N gives the row N of « Déblocages niveau par niveau », wherever the child
-// started. A first fight at the very beginning gives nothing; further, it counts as the monster just before (its row). A
+// started. JEU-203 (1/01/2027): a first fight gives the row of the monster on screen, wherever it places her. A
 // present that needs another one gives that one first. A monster beaten again gives nothing. No early mini-game. Migration 17
 // takes nothing back and changes nothing for a child without a first fight. Only the monsters really beaten are counted.
 //   node tools/check-cadeaux.mjs        (CHROME=/path/to/chrome if needed)
@@ -29,14 +29,14 @@ const table = (p, c) => p.evaluate(c => ladderBase(c), c);
 const have = (p, c) => p.evaluate(c => { const g = gearState(c); return [...g.acc.map(i => 'A' + i), ...g.shoes.map(i => 'C' + i), ...g.robes.map(i => 'R' + i), ...g.pets.map(i => 'F' + i), ...g.grown.map(i => 'G' + i), ...g.themes.map(i => 'T' + i), ...g.stickers.map(i => 'S' + i), ...g.decors.map(i => 'D' + i), ...g.minis.map(i => 'M' + i), ...g.fx.map(i => 'E' + i)].sort(); }, c);
 const said = p => p.evaluate(async () => { await new Promise(r => setTimeout(r, 350)); const s = window.shown; window.shown = []; return s; });
 const win = (p, c, l) => p.evaluate(([c, l]) => { const L = level(c, l); battle = { cat: c, lang: l, L, dead: true, hits: [], run: { p: 0 } }; battleEnd(13, 15, () => {}, '#' + c, '', l); }, [c, l]).then(() => said(p));
-// a first fight that places her at level L (the monster n° L + 1 is next)
-const place = (p, c, L, redo, l) => p.evaluate(([c, L, redo, l]) => { const was = trialPlace; trialPlace = () => L; const top = placeTop; placeTop = () => 99; battle = { cat: c, lang: l, L: 0, trial: { cat: c, lang: l, redo, levels: [0], log: [1], qs: [] } }; battleEnd(8, 10, () => {}, '#' + c, '', l); trialPlace = was; placeTop = top; }, [c, L, !!redo, l]).then(() => said(p));
+// a first fight that places her at level L (the monster n° L + 1 is next), against the monster n° M + 1 (the one before, if not said)
+const place = (p, c, L, redo, l, M = Math.max(0, L - 1)) => p.evaluate(([c, L, redo, l, M]) => { const was = trialPlace; trialPlace = () => L; const top = placeTop; placeTop = () => 99; battle = { cat: c, lang: l, L: M, trial: { cat: c, lang: l, redo, levels: [M], log: [1], qs: [] } }; battleEnd(8, 10, () => {}, '#' + c, '', l); trialPlace = was; placeTop = top; }, [c, L, !!redo, l, M]).then(() => said(p));
 const home = p => p.evaluate(() => { document.querySelectorAll('.reveal').forEach(x => x.remove()); battle = null; for (let i = 0; i < 9; i++) pendingReveals(); }).then(() => said(p));
 
-// a beginner: nothing for the first fight, then row after row
+// a beginner: the first monster for the first fight, then row after row
 let p = await child(), T = await table(p, 'science');
-is('débutant, combat de départ', await place(p, 'science', 0), []); is('débutant, rien de gagné', await have(p, 'science'), []);
-for (let r = 1; r <= 7; r++) is(`débutant, monstre ${r}`, await win(p, 'science'), [`science ${r} ${T[r - 1]}`]);
+is('débutant, combat de départ', await place(p, 'science', 0), ['science 1 ' + T[0]]); is('débutant, un cadeau', await have(p, 'science'), [T[0]]);
+for (let r = 2; r <= 7; r++) is(`débutant, monstre ${r}`, await win(p, 'science'), [`science ${r} ${T[r - 1]}`]);
 is('débutant, sept cadeaux', await have(p, 'science'), T.slice(0, 7).sort()); is('rien de plus sur l\'accueil', await home(p), []);
 is('un seul mini-jeu, à la ligne 6', T.indexOf('M0'), 5); await p.close();
 
@@ -51,6 +51,15 @@ is('numéro du prochain combat', await p.evaluate(() => { testIntro('maths', '',
 const before = await have(p, 'maths'); await place(p, 'maths', 3, true); is('refait plus bas, sur l\'accueil', await home(p), ['maths 3 ' + T[2]]); is('refait plus bas, une seule fois', await home(p), []);
 is('refait plus bas, rien de repris', await have(p, 'maths'), [...before, T[2]].sort()); is('refait plus bas, monstre 4', [...await win(p, 'maths'), ...await home(p)], ['maths 4 ' + T[3]]);
 await win(p, 'maths'); is('monstre 6 déjà battu, rien d\'annoncé', await p.evaluate(() => nextGift('maths')), ''); is('monstre 6 déjà battu : rien', [...await win(p, 'maths'), ...await home(p)], []); await p.close();
+
+// JEU-203 (Glums, 1/01/2027): he fights the monster 8, he is placed at the 15th: the monster 8 is beaten, never the 14th
+p = await child(); T = await table(p, 'maths'); is('combat contre le 8e, placé au 15e', await place(p, 'maths', 14, false, undefined, 7), ['maths 8 ' + T[7]]);
+is('le monstre battu est celui du combat', await p.evaluate(() => { bestiaryScreen('maths'); return [[...document.querySelectorAll('.ms.got')].map(x => +x.dataset.l), gotLevels('maths'), level('maths')]; }), [[7], [7], 14]);
+is('puis le 15e', await win(p, 'maths'), ['maths 15 ' + T[14]]); is('deux monstres battus', await p.evaluate(() => gotLevels('maths')), [7, 14]);
+await place(p, 'maths', 9, true, undefined, 6); is('refait : le 7e donne sa ligne', await home(p), ['maths 7 ' + T[6]]); is('refait : rien de repris', await p.evaluate(() => [gotLevels('maths'), level('maths')]), [[6, 7, 14], 9]); await p.close();
+// JEU-202: a starting fight shows one heart per question, each right answer drops one, and her last blow takes the rest
+p = await child(); is('cœurs du combat de départ', await p.evaluate(async () => { const wait = t => new Promise(r => setTimeout(r, t)), on = () => document.querySelectorAll('.hpbx i.on').length; location.hash = '#science'; await wait(300); document.getElementById('tgo').click(); await wait(300);
+  const n = battle.trial.qs.length, hp = document.querySelector('.arena .hpbx'), seen = !!hp && hp.getBoundingClientRect().height > 8, a = on(); battleHit(); battleMiss(); battleHit(); await wait(1200); const c = on(); battleEnd(2, n, () => {}, '#science', ''); await wait(1300); const z = on(); await wait(1700); return [seen, a === n, n - c, z, !document.getElementById('arena')]; }), [true, true, 2, 0, true]); await p.close();
 
 // JEU-86: the skipped monsters can be fought from the bestiary, each one gives its own row, once; her level does not move
 const back = (p, h) => p.evaluate(async h => { battle = null; location.hash = '#'; await new Promise(r => setTimeout(r, 60)); location.hash = h; await new Promise(r => setTimeout(r, 120)); return { h: location.hash, t: +(/\d+/.exec((document.querySelector('#view .intro h2') || {}).textContent) || [0])[0], b: !!document.getElementById('fight'), g: !!document.querySelector('.nextgift') }; }, h);

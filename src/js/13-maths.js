@@ -699,7 +699,7 @@ if(UIL==='fr')GEN.mystere=(m=30,lo=0)=>{const rows=m>=100?4:3,top=m>=100?99:m===
 if(GEN.mystere)GEN.mystere.texts=()=>{const o=[tt('Trouve le nombre mystère. Barre les nombres qui ne vont pas.'),tt('Indice suivant'),mysTxt(['same']),mysTxt(['dgu']),mysTxt(['dlu'])];
  for(let n=5;n<=95;n+=5)o.push(mysTxt(['gt',n]),mysTxt(['lt',n]));for(let k=0;k<=9;k++)o.push(mysTxt(['u',k]),mysTxt(['d',k]));
  for(let a=0;a<=95;a+=5)o.push(mysTxt(['bt',a,a+10]));return [...new Set(o)]};
-const MICON={saut35:'🦘',fracq:'🍕',unites:'📏',duree:'⏳',pair:'⚖️',lettres:'🔤',graduations:'🌡️',mystere:'🕵️',collection:'🧺',motifs:'🔁',encadrer:'↔️',mental:'🧠',metre:'🧵',bourses:'👛',horloge:'🕐',quadrillage:'🔲',alignes:'📍',ordinal:'🥇',reperage:'🧭',solides:'🧊',paquets:'📦',donnees:'📊',probleme2:'🧮',addpose:'✏️',cents:'🪙',fraction:'🍕',longueur:'📏',masse:'⚖️',partage:'🍬',multpose:'✖️',division:'➗',perimetre:'📐',dizsup:'🔟',saut10:'🐸',mult:'✖️',heure:'⏳',moitie:'🍰',centaines:'💯',soustrou:'❓',droite:'📏',saut:'🦘',rendu:'🧾',formes:'🔷',add:'➕',sub:'➖',comp:'🔟',count:'🍎',compare:'⚖️',next:'⏩',prev:'⏪',double:'✌️',trou:'❓',dizaines:'🧱',monnaie:'💶',yuanjiao:'💴',probleme:'🚌'};
+const MICON={saut35:'🦘',fracq:'🍕',unites:'📏',duree:'⏳',pair:'⚖️',lettres:'🔤',graduations:'🌡️',mystere:'🕵️',collection:'🧺',motifs:'🔁',encadrer:'↔️',mental:'🧠',metre:'🧵',bourses:'👛',horloge:'🕐',quadrillage:'🔲',alignes:'📍',ordinal:'🥇',reperage:'🧭',solides:'🧊',paquets:'📦',donnees:'📊',probleme2:'🧮',addpose:'✏️',cents:'🪙',fraction:'🍕',longueur:'📏',masse:'⚖️',partage:'🍬',multpose:'✖️',division:'➗',perimetre:'📐',dizsup:'🔟',saut10:'🐸',mult:'✖️',heure:'⏳',moitie:'🍰',centaines:'💯',soustrou:'⬜',droite:'📏',saut:'🦘',rendu:'🧾',formes:'🔷',add:'➕',sub:'➖',comp:'🔟',count:'🍎',compare:'⚖️',next:'⏩',prev:'⏪',double:'✌️',trou:'🔳',dizaines:'🧱',monnaie:'💶',yuanjiao:'💴',probleme:'🚌'};
 
 const mKey=t=>'devoirs.m.'+t, MMISS='devoirs.mmiss';
 // a theme with no steps in this language (MSTEPS_PAYS only, e.g. the English Year 2 of CON-30) does not show there
@@ -906,7 +906,7 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
    const rows=types.map(t=>{const e=ex.find(x=>x.type===t),js=done.map((q,j)=>q.type===t?j:-1).filter(j=>j>=0),good=js.filter(j=>res[j]).length;
     return `<tr class="${good===js.length?'ok':'no'}"><td>${MICON[t]||''} ${esc(e?e.title:t)}</td><td>${good} / ${js.length}</td></tr>`}).join('');
    return battleEnd(ok,n,()=>mathsTestIntro(),'#maths',`<table class="recap wide"><thead><tr><th>${tt('Thème')}</th><th>${tt('Juste')}</th></tr></thead><tbody>${rows}</tbody></table>`)}
-  const last=exLast('maths',E.type),msg=exResult('maths',E.type,ok,qs.length,E.step||0,last,j=>lvlText(E.type,mStepMax(E.type,j))||tt('niveau {n}',{n:j+1}));
+  const last=exLast('maths',E.type),msg=exResult('maths',E.type,ok,qs.length,E.step||0,last);
   endCard(ok,qs.length,'maths',E.id,()=>maths('exercice',E.id),'#maths/exercice',msg)}
  if(R&&run&&(i>=qs.length||battle.dead))finish();else if(G.demo)demo();else draw()}
 

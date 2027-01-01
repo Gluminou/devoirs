@@ -25,7 +25,10 @@ for (const [name, w, h] of SIZES) {
   const cache = async (ou, sel) => { if (!PC(name)) return; const d = await p.evaluate(s => { scrollTo(0, 0); const l = [...document.querySelectorAll(s)]; return l.length ? Math.round(Math.max(...l.map(x => x.getBoundingClientRect().bottom)) - innerHeight) : null; }, sel);
     if (d === null) bad.push(`${name} : pas trouvé : ${ou}`); else if (d > 0) bad.push(`${name} : ${d} px sous l'écran : ${ou}`); };
   await p.waitForTimeout(300); await cache('« C’est parti ! »', '#tgo'); await p.evaluate(() => document.getElementById('tgo').click()); await p.waitForTimeout(400); await cache('réponses de la 1re question', '.choices button');
-  await p.evaluate(() => document.querySelector('[data-c="2"]').click()); await p.waitForTimeout(1900);
+  // PAR-101 (Glums, 1/01/2027): a wrong answer: the right one stays until she touches « Suivant », and the button shows
+  await p.evaluate(() => document.querySelector('[data-c="3"]').click()); await p.waitForTimeout(4200);
+  const nx = await p.evaluate(() => { const b = document.getElementById('nx'), r = b && b.getBoundingClientRect(); return b ? { off: b.disabled, out: r.bottom > innerHeight || r.top < 0 } : null; });
+  if (!nx) bad.push(`${name} : après une erreur, la question suivante arrive toute seule (pas de « Suivant »)`); else { if (nx.off) bad.push(`${name} : « Suivant » reste bloqué après une erreur`); if (nx.out) bad.push(`${name} : « Suivant » est hors de l'écran après une erreur`); await p.evaluate(() => document.getElementById('nx').click()); await p.waitForTimeout(600); }
   const pad = await p.evaluate(() => { const ks = [...document.querySelectorAll('.pad button')], t = ks[ks.length - 1]; if (!t) return null;
     const r = t.getBoundingClientRect(), tip = document.querySelector('.tutip').getBoundingClientRect(); return { b: Math.round(r.bottom), tip: Math.round(tip.top), h: innerHeight }; });
   if (!pad) { bad.push(`${name} : pas de touches à « 2 + 1 = ? »`); await p.close(); continue; }
@@ -46,4 +49,4 @@ for (const [name, w, h] of SIZES) {
 }
 await b.close();
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
-console.log(`Tutoriel contre Pépin : la coche verte se voit et « Écouter » ne cache rien, sur ${SIZES.length} écrans.`);
+console.log(`Tutoriel contre Pépin : la coche verte se voit, « Écouter » ne cache rien et une erreur attend « Suivant », sur ${SIZES.length} écrans.`);
