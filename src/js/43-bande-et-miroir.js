@@ -7,6 +7,9 @@ function fixPic(q){const o=q.fixp;if(!o)return '';
  if(o.k==='step'||o.k==='line'){const a=Math.max(0,o.from),b=o.to,n=[];for(let x=a;x<=b;x++)n.push(x);
   return `<div class="fixp fstrip" data-k="${o.k}" data-start="${o.start}" data-end="${o.end}"${o.lo!=null?` data-lo="${o.lo}" data-hi="${o.hi}"`:''}>${n.map(x=>`<span class="fcell${x===o.start?' here':''}" data-n="${x}">${x}</span>`).join('')}<span class="ftok" aria-hidden="true">${fixWalker()}</span></div>`}
  if(o.k==='mirror'){const row=`<span class="frow">${('<i class="jet"></i>').repeat(o.n)}</span>`;return `<div class="fixp fmirror">${row}<span class="fglass" aria-hidden="true"></span>${row}</div>`}
+ // CON-192: the pattern cut into its pieces, each drawing with its place, the one asked for lit
+ if(o.k==='rang'){const U=o.unit.length,g=[];for(let x=0;x<o.n;x+=U)g.push(`<span class="frg">${o.unit.slice(0,Math.min(U,o.n-x)).map((e,j)=>`<span class="frd${x+j+1===o.at?' end':''}"><b>${e}</b><i>${x+j+1}</i></span>`).join('')}</span>`);
+  return `<div class="fixp frang" aria-hidden="true">${g.join('')}</div>`}
  return ''}
 // The child's own character walks on the strip (her outfit, no familiar so it stays small).
 function fixWalker(){try{return avatarSVG('',null,null,{noPet:1})}catch(e){return '<i class="jet"></i>'}}
