@@ -108,7 +108,7 @@ function orthMenu(want){const cat='orthographe',ls=catLangs(cat),K='devoirs-loca
  d.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{store.set(K,b.dataset.lang);sfx('pop');orthMenu(b.dataset.lang)})}
 function orthExercise(id){const cat='orthographe',lang=orthLang(id),T=sThemes(cat).find(t=>t.id===id);header(T.title,'#'+cat+'/exercice');store.set('devoirs-local.orthlang',lang);
  const step=sStep(id,cat);let qs;if(T.num)qs=dicteeNumbers(lang,step,10,true).map(n=>makeNum(numSpec(n,lang)));else qs=exerciseQs(id,cat,step);
- return runChoice({id,title:T.title,step},qs,false,{cat,lang})}
+ return whyCard(cat,id,T.title,()=>runChoice({id,title:T.title,step},qs,false,{cat,lang}))}
 // ---- the first opening of this version: her dictation becomes part of Orthographe (devoirs.fusion = 1) ----
 /* Nothing she won is taken back. The presents of the dictation she has are her first bonuses; the monsters beaten in English
    and Mandarin move over with their levels; in French the row goes on where Orthographe was. The bonuses already won do

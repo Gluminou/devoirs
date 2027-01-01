@@ -264,10 +264,10 @@ window.GEOQ = (() => {
   const NS = { nord: /*i18n*/'Au nord', sud: /*i18n*/'Au sud', est: /*i18n*/'À l\'est', ouest: /*i18n*/'À l\'ouest' };
   Object.assign(monde, {
     'ou-nord': T(/*i18n*/'La rose des vents, dans le coin de la carte, montre le Nord. Où est le Nord sur la carte ?', DIRS, 'haut',
-      /*i18n*/"Le Nord est en haut de la carte. Le Sud est en bas, l'Est à droite et l'Ouest à gauche.", DIRL, WROSE),
-    'ou-sud': T(/*i18n*/'Où est le Sud sur la carte ?', DIRS, 'bas', /*i18n*/'Le Sud est en bas de la carte, à l\'opposé du Nord.', DIRL, WROSE),
-    'ou-est': T(/*i18n*/"Où est l'Est sur la carte ?", DIRS, 'droite', /*i18n*/"L'Est est à droite de la carte, du côté où le Soleil se lève.", DIRL, WROSE),
-    'ou-ouest': T(/*i18n*/"Où est l'Ouest sur la carte ?", DIRS, 'gauche', /*i18n*/"L'Ouest est à gauche de la carte, du côté où le Soleil se couche.", DIRL, WROSE),
+      /*i18n*/"Sur cette carte, la rose des vents met le Nord en haut. Le Sud est donc en bas, l'Est à droite et l'Ouest à gauche.", DIRL, WROSE),
+    'ou-sud': T(/*i18n*/'Où est le Sud sur la carte ?', DIRS, 'bas', /*i18n*/"Sur cette carte, le Nord est en haut : le Sud est donc en bas, à l'opposé du Nord.", DIRL, WROSE),
+    'ou-est': T(/*i18n*/"Où est l'Est sur la carte ?", DIRS, 'droite', /*i18n*/"Sur cette carte, le Nord est en haut : l'Est est donc à droite, du côté où le Soleil se lève.", DIRL, WROSE),
+    'ou-ouest': T(/*i18n*/"Où est l'Ouest sur la carte ?", DIRS, 'gauche', /*i18n*/"Sur cette carte, le Nord est en haut : l'Ouest est donc à gauche, du côté où le Soleil se couche.", DIRL, WROSE),
     'eu-nord-af': T(/*i18n*/"Sur la carte, où est l'Europe par rapport à l'Afrique ?", ['nord', 'sud', 'est', 'ouest'], 'nord',
       /*i18n*/"L'Europe est au nord de l'Afrique : au-dessus, sur la carte.", NS, WROSE),
     'an-sud': T(/*i18n*/'Quel continent est tout au sud de la Terre ?', ['an', 'eu', 'as', 'oc'], 'an',
@@ -477,7 +477,7 @@ window.GEOQ = (() => {
       ['In the UK, in which season do most leaves fall?', 'autumn', ['spring', 'summer', 'winter'], '🌳', 'In autumn the leaves turn brown and red, and they fall.'],
       ['You see dark grey clouds. What may come soon?', 'rain', ['a rainbow at night', 'the summer', 'a full moon'], '☁️', 'Dark clouds carry a lot of water. Take your raincoat!'],
       ['Which part of the UK gets the most rain?', 'the west', ['the east', 'the middle of the city', 'the south'], '☂️', 'Wet winds come from the Atlantic Ocean, in the west, so it rains more there.'],
-      ['Every day, a class writes « sunny », « cloudy » or « rainy ». What are they studying?', 'the weather', ['the seasons of the Moon', 'the soil', 'the animals'], '📝', 'The weather changes from day to day. We can write it down every day and compare.']],
+      ['Every day, a class writes “sunny”, “cloudy” or “rainy”. What are they studying?', 'the weather', ['the seasons of the Moon', 'the soil', 'the animals'], '📝', 'The weather changes from day to day. We can write it down every day and compare.']],
     pole: [
       ['The North Pole and the South Pole are…', 'very cold', ['very hot', 'full of trees', 'full of cities'], '🧊', 'The Poles are at the top and the bottom of the Earth. There is ice all year.'],
       ['Which animal lives near the South Pole?', 'a penguin', ['a polar bear', 'a camel', 'a lion'], '❄️', 'Penguins live in the south, in Antarctica. Polar bears live in the north, in the Arctic.'],
@@ -502,6 +502,57 @@ window.GEOQ = (() => {
   };
   const year2 = Object.fromEntries(Object.entries(Y2).map(([id, l]) => [id, () => { const n = rnd(l.length), [say, good, wrong, pic, fix] = l[n], ids = ['r', 'w1', 'w2', 'w3'].slice(0, wrong.length + 1);
     return { say, choices: shuf(ids.slice()), labels: Object.fromEntries(ids.map((x, i) => [x, cap1(i ? wrong[i - 1] : good)])), a: 'r', fix: cap1(good) + '. ' + fix, pic, v: n }; }]));
+
+  /* CON-184 (31/12/2026), the National Curriculum again: « aerial photographs and plan perspectives », « a simple map; use and
+     construct basic symbols in a key ». The things are drawn from above in code, the front views and the signs come from art/. */
+  const ell = (x, y, a, b, c, o = 2) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}" ${INK} stroke-width="${o}"/>`;
+  const SKY = { // [word, picture from the front, drawing from above, why]
+    house: ['1f3e0', () => `${block(-27, -34, 54, 68, 2, '#E5484D', 27, 0)}<rect x="-27" y="-34" width="54" height="68" rx="2" fill="none" ${INK} stroke-width="2.6"/><path d="M0 -34 V34" ${INK} stroke-width="2.6"/><path d="M-20 -22 H-8 M-20 -8 H-8 M-20 6 H-8 M-20 20 H-8" stroke="#fff" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round"/>${block(8, -24, 13, 13, 1.5, '#A9B4C6', 2.4)}<rect x="11.5" y="-20.5" width="6" height="6" fill="#2B1E3F"/>`,
+      'From above, you see the roof of the house, not the door or the windows.'],
+    tree: ['1f333', () => { const P = [[0, -20], [18, -11], [22, 8], [8, 22], [-12, 20], [-23, 3], [-16, -15]]; return P.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="14" fill="#22C55E" ${INK} stroke-width="5"/>`).join('') + P.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="14" fill="${i > 1 && i < 5 ? dark('#22C55E') : '#22C55E'}"/>`).join('') + `<circle r="19" fill="#22C55E"/>${shine('M-24 -8 Q-22 -20 -10 -24', 3)}<path d="M-4 -4 q5 -5 10 0 M2 9 q5 -5 10 0 M-14 7 q4 -4 8 0" fill="none" stroke="${dark('#22C55E')}" stroke-width="2.6" stroke-linecap="round"/>`; },
+      'From above, you see the round top of the tree. The leaves hide the trunk.'],
+    car: ['1f697', () => `${[[-22, -20], [17, -20], [-22, 12], [17, 12]].map(([x, y]) => block(x, y, 5, 12, 2, '#4B4468', 1, 1.6)).join('')}${block(-19, -35, 38, 70, 11, '#E5484D', 4, 2.6)}<path d="M-14 -13 Q0 -20 14 -13 L11 -4 H-11 Z M-11 18 H11 L13 25 Q0 29 -13 25 Z" fill="#7DD3FC" ${INK} stroke-width="1.8"/><rect x="-11" y="-3" width="22" height="20" rx="3" fill="#F07579"/><circle cx="-12" cy="-30" r="2.6" fill="#FDE047"/><circle cx="12" cy="-30" r="2.6" fill="#FDE047"/>${shine('M-14.5 -20 V-26 Q-14 -30 -10 -31', 2)}`,
+      'From above, you see the roof, the front and the back of the car. The wheels are almost hidden.'],
+    boat: ['26f5', () => `${form('M0 -40 Q18 -18 15 24 Q14 34 0 34 Q-14 34 -15 24 Q-18 -18 0 -40 Z', '#A9672F', 'M0 -40 Q18 -18 15 24 Q14 34 0 34 Q8 30 9 22 Q11 -14 0 -40 Z', 2.6)}<path d="M0 -29 Q11 -12 9.5 20 Q9 27 0 27 Q-9 27 -9.5 20 Q-11 -12 0 -29 Z" fill="#FFD98A" ${INK} stroke-width="1.8"/><path d="M-6 6 H6 M-6 15 H6" stroke="${dark('#FFD98A')}" stroke-width="2.4" stroke-linecap="round"/>${form('M0 -14 Q-9 8 -20 27 Q-4 14 0 -14 Z', '#FFFFFF', '', 2)}${disc(0, -14, 3.6, '#A9B4C6', 1.8)}`,
+      'From above, you see the inside of the boat. The sail looks very thin.'],
+    cup: ['2615', () => `${disc(0, 0, 36, '#FFFFFF', 2.6)}<circle r="27" fill="none" stroke="#CBD5E8" stroke-width="2"/><path d="M16 -5 H29 Q33 0 29 5 H16 Z" fill="#fff" ${INK} stroke-width="2.4"/>${disc(0, 0, 20, '#FFFFFF', 2.6)}<circle r="14.5" fill="#8A4B22" ${INK} stroke-width="2"/>${shine('M-9 -4 Q-7 -9 -2 -10', 2.4)}`,
+      'From above, a cup is a circle, and you can see the drink inside.'],
+    hat: ['1f452', () => `${disc(0, 0, 37, '#FFD98A', 2.6)}<circle r="29" fill="none" stroke="${dark('#FFD98A')}" stroke-width="2" stroke-dasharray="5 4"/><circle r="20" fill="#F472B6" ${INK} stroke-width="2.4"/>${disc(0, 0, 15, '#FFD98A', 2.2)}${shine('M-30 -8 Q-27 -20 -17 -26', 2.6)}`,
+      'From above, the hat looks like two circles, one inside the other.'],
+    bed: ['1f6cf', () => `${block(-25, -36, 50, 72, 4, '#A9672F', 3, 2.6)}<rect x="-20.5" y="-30" width="41" height="61" rx="4" fill="#fff" ${INK} stroke-width="1.8"/>${block(-15, -26, 30, 14, 5, '#FFFFFF', 2.4, 1.8)}${block(-20.5, -6, 41, 37, 4, '#3D8BF2', 3.4, 2)}<path d="M-20.5 1.5 H20.5" stroke="#fff" stroke-width="3"/>${shine('M-15 9 V17', 2.4)}`,
+      'From above, you see the pillow and the blanket. The legs of the bed are hidden.'],
+    bus: ['1f68c', () => `${block(-17, -41, 34, 82, 7, '#FBBF24', 4, 2.6)}<path d="M-12 -36 Q0 -40 12 -36 V-30 H-12 Z" fill="#7DD3FC" ${INK} stroke-width="1.8"/>${block(-8, -19, 16, 13, 2, '#FFFFFF', 2, 1.8)}${block(-8, 13, 16, 13, 2, '#FFFFFF', 2, 1.8)}<path d="M-10 -1 H10 M-10 5 H10" stroke="${dark('#FBBF24')}" stroke-width="2.6" stroke-linecap="round"/>`,
+      'From above, you see the long roof of the bus.'] };
+  const skyPic = (id, c = 'gsky') => svg('-56 -42 112 84', `<rect x="-56" y="-42" width="112" height="84" fill="#E8F7DC"/>${SKY[id][1]()}`, c), LET = ['A', 'B', 'C', 'D'];
+  function skyQ() {
+    const ids = Object.keys(SKY), a = ids[rnd(ids.length)], o = shuf(ids.filter(x => x !== a && !['car bus', 'cup hat'].some(t => t.split(' ').includes(a) && t.split(' ').includes(x)))).slice(0, 3), ch = shuf([a, ...o]);
+    if (rnd(2)) return { say: 'This is a view from above. What is it?', pic: svg('-75 -50 150 100', `<rect x="-75" y="-50" width="150" height="100" fill="#E8F7DC"/>${at(0, 0, 1.1, SKY[a][1]())}`), choices: ch, labels: Object.fromEntries(ch.map(x => [x, cap1(x)])), a, fix: SKY[a][2], v: 'v' + a };
+    return { say: 'Which picture shows the same thing from above?', pic: svg('-75 -50 150 100', `<rect x="-75" y="-50" width="150" height="100" fill="#EDE9FE"/>${art('lw/' + SKY[a][0], 92, 0, 46)}`), choices: ch, noHear: 1,
+      labels: Object.fromEntries(ch.map((x, i) => [x, LET[i]])), pics: Object.fromEntries(ch.map(x => [x, skyPic(x)])), keepPics: 1, a, fix: SKY[a][2], v: 'f' + a };
+  }
+  // a map with its key: the signs of five places, one of them in each direction and one in the middle, a wood drawn 1 to 4 times
+  const KSIGN = { campsite: '26fa', church: '26ea', station: '1f686', school: '1f3eb', farm: '1f69c', hospital: '1f3e5' };
+  const WAYS = [['north', 'top', 150, 38], ['south', 'bottom', 150, 186], ['west', 'left', 42, 142], ['east', 'right', 258, 100]];
+  const WOODS = [[70, 50], [236, 52], [88, 186], [232, 182]];
+  function mapKey(ids, woods) { // ids: the places in the north, south, west and east
+    const S = (f, w, x, y) => art('lw/' + f, w, x, y + w / 2), all = Object.keys(KSIGN), row = [...all, 'wood'];
+    let b = `<rect width="404" height="220" fill="#FFF4DC"/><rect x="6" y="6" width="288" height="208" rx="8" fill="#CFEFB4"/><path d="M9 77 Q80 96 118 122 T224 134 Q262 141 291 150" fill="none" stroke="#2B1E3F" stroke-width="19"/><path d="M9 77 Q80 96 118 122 T224 134 Q262 141 291 150" fill="none" stroke="#38BDF8" stroke-width="15"/>
+      <path d="M150 60 V164" fill="none" stroke="#2B1E3F" stroke-width="12" stroke-linecap="round"/><path d="M150 60 V164" fill="none" stroke="#F6DDAA" stroke-width="8" stroke-linecap="round"/><rect x="6" y="6" width="288" height="208" rx="8" fill="none" ${INK} stroke-width="2.6"/>`;
+    woods.forEach(i => { b += S('1f333', 34, ...WOODS[i]); }); ids.forEach((id, i) => { b += S(KSIGN[id], 46, WAYS[i][2], WAYS[i][3]); });
+    b += `<g transform="translate(275 27)"><circle r="14" fill="#fff" ${INK} stroke-width="2"/><path d="M0 -11 L5 2 L0 -1 L-5 2 Z" fill="#E5484D" ${INK} stroke-width="1.2"/><text y="11" text-anchor="middle" font-size="9.5" font-weight="800" fill="#2B1E3F">N</text></g>`;
+    row.forEach((id, i) => { const y = 9 + i * 29.5; b += S(id === 'wood' ? '1f333' : KSIGN[id], 28, 316, y + 13) + `<text x="334" y="${y + 18}" font-size="14" font-weight="700" fill="#2B1E3F">${id}</text>`; });
+    return svg('0 0 404 220', b, 'gscene gkey');
+  }
+  function keyQ() {
+    const all = shuf(Object.keys(KSIGN)), ids = all.slice(0, 4), n = 1 + rnd(4), woods = shuf([0, 1, 2, 3]).slice(0, n), pic = mapKey(ids, woods), v = ids.join('') + n, L = ch => Object.fromEntries(ch.map(x => [x, cap1(x)])), r = rnd(3);
+    if (!r) { const ch = ['1', '2', '3', '4']; return { say: 'Use the key. How many woods are there on this map?', pic, choices: ch, labels: Object.fromEntries(ch.map(x => [x, x])), a: String(n), fix: 'Find the sign for a wood in the key, then count that sign on the map.', v: 'w' + v }; }
+    if (r === 1) { const i = rnd(4), ch = shuf(ids.slice()); return { say: `Use the key. What is in the ${WAYS[i][0]} of this map?`, pic, choices: ch, labels: L(ch), a: ids[i], fix: `The ${WAYS[i][0]} is at the ${WAYS[i][1]} of this map.`.replace(/at the (left|right)/, 'on the $1'), v: 'd' + i + v }; }
+    const off = all.slice(4), ch = shuf([off[0], ...shuf(ids.slice()).slice(0, 3)]);
+    return { say: 'Use the key. Which place is not on this map?', pic, choices: ch, labels: L(ch), a: off[0], fix: 'Look for each sign of the key on the map. One sign is missing.', v: 'n' + off[0] + v };
+  }
+  year2.ciel = skyQ; year2.legende = keyQ;
+  // the Poles and the Equator can also be asked with the Earth (level « monde » of the English app), so that the last level is not too full
+  monde.pole = year2.pole; monde.equateur = year2.equateur;
 
   return { monde, ecole, france, paysages, uk, chine, year2 };
 })();

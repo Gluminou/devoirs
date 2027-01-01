@@ -235,8 +235,8 @@ function makeGeo(sp){if(!window.GEO||!GKIND[sp.k])return null;const real=Math.ra
    q.fix=tt("C'est ici : {a}.",{a:N.a})}
   else if(f==='which'){q.say=k==='continents'?tt("Comment s'appelle ce continent ?"):k==='nations'?tt("Comment s'appelle ce pays du Royaume-Uni ?"):k==='oceans'?tt("Comment s'appelle cet océan ?"):tt("Comment s'appelle ce pays ?");
    q.map={view,mode:'plain',hi:id,hiCont:k==='continents',oceans:k==='oceans'};q.choices=shuffle([id,...others(3)]);q.a=id;q.fix=isAre(N,tt("C'est {a}.",{a:N.a}),tt("Ce sont {a}.",{a:N.a}))}
-  else if(f==='flag'){q.say=tt('Quel est le drapeau {d} ?',{d:N.d});q.flags=shuffle([id,...others(3)]);q.a=id;q.fix=tt('Voici le drapeau {d}.',{d:N.d})}
-  else if(f==='flagname'){q.say=tt("C'est quel drapeau ?");q.flag=id;q.choices=shuffle([id,...others(3)]);q.a=id;q.fix=tt("C'est le drapeau {d}.",{d:N.d})}
+  else if(f==='flag'){q.say=tt('Quel est le drapeau {d} ?',{d:N.d});q.flags=shuffle([id,...others(3)]);q.a=id;q.fix=tt('Voici le drapeau {d}.',{d:N.d});return geoWhy(q,FLAG_HINT[id])}
+  else if(f==='flagname'){q.say=tt("C'est quel drapeau ?");q.flag=id;q.choices=shuffle([id,...others(3)]);q.a=id;q.fix=tt("C'est le drapeau {d}.",{d:N.d});return geoWhy(q,FLAG_HINT[id])}
   else if(f==='cap'){const C2=geoCaps();q.say=tt('Quelle est la capitale {d} ?',{d:N.d});q.choices=shuffle([id,...others(3)]);q.labels={};q.choices.forEach(x=>q.labels[x]=C2[x]||x);q.a=id;q.fix=tt('La capitale {d} est {c}.',{d:N.d,c:C2[id]})}
   else if(f==='capof'){const C2=geoCaps();q.say=tt('{c} est la capitale de quel pays ?',{c:C2[id]});q.choices=shuffle([id,...others(3)]);q.a=id;q.fix=tt('{c} est la capitale {d}.',{c:C2[id],d:N.d})}
   else{const c=contOf(id),A=cap(N.a);q.say=isAre(N,tt('{A} est sur quel continent ?',{A}),tt('{A} sont sur quel continent ?',{A}));q.map={view:'world',mode:'plain',hi:id};
@@ -244,6 +244,52 @@ function makeGeo(sp){if(!window.GEO||!GKIND[sp.k])return null;const real=Math.ra
   if(f==='tap'||f==='which'){const A=cap(N.a),c=contIn(contOf(id));return geoWhy(q,GFACT[id]||(k==='countries'&&c?isAre(N,tt('{A} est {c}.',{A,c}),tt('{A} sont {c}.',{A,c})):''))}
   return q}finally{Math.random=real}}
 // the fact goes under the right answer, and the voice reads both (q.fix); q.fixShow is the right answer alone
+// CON-137 (31/12/2026, atelier 53): after a flag question, what helps to recognise it, said with the right answer. No digits.
+const FLAG_HINT={
+ fr:tt("Trois bandes verticales : bleu, blanc et rouge."),
+ cn:tt("Il est rouge, avec cinq étoiles jaunes dans le coin."),
+ us:tt("Des bandes rouges et blanches, et des étoiles blanches sur un rectangle bleu."),
+ gb:tt("Des croix rouges et blanches sur un fond bleu."),
+ jp:tt("Il est blanc, avec un rond rouge au milieu."),
+ hk:tt("Il est rouge, avec une fleur blanche au milieu."),
+ ca:tt("Une feuille d'érable rouge, entre deux bandes rouges."),
+ br:tt("Un losange jaune sur un fond vert, avec un rond bleu au milieu."),
+ it:tt("Trois bandes verticales : vert, blanc et rouge."),
+ de:tt("Trois bandes horizontales : noir, rouge et jaune."),
+ in:tt("Trois bandes : orange, blanc et vert, avec une roue bleue au milieu."),
+ au:tt("Il est bleu, avec le drapeau du Royaume-Uni dans le coin et des étoiles blanches."),
+ es:tt("Rouge, jaune et rouge, avec un blason sur la bande jaune."),
+ kr:tt("Il est blanc, avec un rond rouge et bleu au milieu et des traits noirs dans les coins."),
+ ch:tt("Un carré rouge avec une croix blanche."),
+ be:tt("Trois bandes verticales : noir, jaune et rouge."),
+ pt:tt("Vert et rouge, avec un blason au milieu."),
+ gr:tt("Des bandes bleues et blanches, avec une croix blanche dans le coin."),
+ se:tt("Il est bleu, avec une croix jaune."),
+ ie:tt("Trois bandes verticales : vert, blanc et orange."),
+ nl:tt("Trois bandes horizontales : rouge, blanc et bleu."),
+ no:tt("Il est rouge, avec une croix bleue bordée de blanc."),
+ vn:tt("Il est rouge, avec une grande étoile jaune au milieu."),
+ th:tt("Des bandes rouges et blanches, et une large bande bleue au milieu."),
+ sg:tt("Rouge en haut, blanc en bas, avec une lune et cinq étoiles blanches."),
+ nz:tt("Il est bleu, avec le drapeau du Royaume-Uni dans le coin et quatre étoiles rouges."),
+ mx:tt("Trois bandes verticales : vert, blanc et rouge, avec un aigle au milieu."),
+ ar:tt("Bleu clair, blanc et bleu clair, avec un soleil jaune au milieu."),
+ za:tt("Une forme de Y couché en vert, avec du rouge, du bleu, du noir et du jaune."),
+ eg:tt("Trois bandes : rouge, blanc et noir, avec un aigle doré au milieu."),
+ ma:tt("Il est rouge, avec une étoile verte au milieu."),
+ pl:tt("Blanc en haut, rouge en bas."),
+ at:tt("Trois bandes horizontales : rouge, blanc et rouge."),
+ dk:tt("Il est rouge, avec une croix blanche."),
+ fi:tt("Il est blanc, avec une croix bleue."),
+ tr:tt("Il est rouge, avec une lune et une étoile blanches."),
+ cl:tt("Blanc et rouge, avec un carré bleu et une étoile blanche dans le coin."),
+ co:tt("Une grande bande jaune en haut, puis du bleu et du rouge."),
+ pe:tt("Trois bandes verticales : rouge, blanc et rouge."),
+ ng:tt("Trois bandes verticales : vert, blanc et vert."),
+ ke:tt("Noir, rouge et vert, avec des traits blancs et un bouclier au milieu."),
+ sa:tt("Il est vert, avec une écriture et une épée blanches."),
+ ph:tt("Bleu et rouge, avec un triangle blanc et un soleil jaune."),
+ my:tt("Des bandes rouges et blanches, avec une lune et une étoile jaunes sur un carré bleu.")};
 function geoWhy(q,why){if(why){q.why=why;q.fixShow=q.fix;q.fix=q.fix+' '+why}return q}
 // The questions of geoq.js (monde: the Earth, ecole: around school): the drawing and the choices come from there.
 function bankGeo(sp){const {k,id}=sp,B=window.GEOQ&&GEOQ[k]&&GEOQ[k][id];if(!B)return null;const r=B();
@@ -298,4 +344,4 @@ function geo(b,c){if(catSoon('geo'))return soonPage('geo');if(!window.GEO){heade
  const end=exLast('geo',c),seen=new Set(pool),far=[];for(let j=step+1;j<=end;j++)for(const id of gStepPool(c,j))if(!seen.has(id)){seen.add(id);far.push([c,id,kindLevels(c)[j]])}
  const near=geoAll().filter(l=>!l.bonus&&l.at<=classTop('geo')).flatMap(l=>l.items.filter(id=>(GEO_NEAR[c]||[]).includes(l.kind+':'+id)).map(id=>[l.kind,id,l.at]));
  let n=0;const more=()=>{const l=far.concat(near);if(!l.length)return null;const [k,id,at]=l[n++%l.length],q=makeGeo(gspec(k,id,at));if(q&&k!==c){q.cat=GKIND[c][0];q.icon=GKIND[c][1];q.near=c}return q};
- runChoice({id:c,title:GKIND[c][0],step},exFill(qs,more,()=>makeGeo(gspec(c,pick(pool),kindLevels(c)[step]))),false,{cat:'geo'})}
+ whyCard('geo',c,GKIND[c][0],()=>runChoice({id:c,title:GKIND[c][0],step},exFill(qs,more,()=>makeGeo(gspec(c,pick(pool),kindLevels(c)[step]))),false,{cat:'geo'}))}

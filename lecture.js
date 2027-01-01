@@ -1076,7 +1076,7 @@ Yusuf was standing at the edge of the pool. His legs were shaking. The other chi
 The blue whale is the biggest animal that has ever lived. It is longer than two buses! The cheetah is the fastest animal on land. It can run faster than a car in town. The snail is one of the slowest. It would need more than a day to cross a big park.
 ? Which animal is the biggest? | the blue whale | the cheetah | the snail | the elephant | #1
 ? What is longer than two buses? | a blue whale | a cheetah | a snail | a car | #2
-?? Which sentence tells you how fast a cheetah is? | 4
+?? Which sentence compares the cheetah with a car? | 4
 ## 16 | Monkey's money
 Monkey found some money under a walnut tree. He wanted to buy a football. On the way he met Donkey, who was crying. “I lost all my money,” said Donkey, “and I wanted to buy my mother some honey.” Monkey looked at the coins in his hand. He was quiet for a moment. Then he gave them all to Donkey.
 ? What did Monkey want to buy? | a football | some honey | a walnut | a watch | #2
@@ -1126,7 +1126,7 @@ At the museum, Priya heard someone crying behind the biggest skeleton. It was a 
   if(l.startsWith('??'))return{q,a:[],pic:false,fix:+a[0]-1,find:true};
   const f=/^#\d+$/.test(a[a.length-1])?+a.pop().slice(1)-1:-1;return{q,a,pic:false,fix:f}});
  return{title,s,qs,k:+k,p:title}});
-const EN={code:'en-GB',steps:EN_STEPS,words:EN_WORDS,sp:' ',no:['vocab','dictee','sons','ecoute','mots','pinyin','phrases','hanzi'],texts:EN_TEXTS,spell:x=>/^[a-z]+$/.test(x.w)&&x.w.length<=8,
+const EN={code:'en-GB',steps:EN_STEPS,words:EN_WORDS,sp:' ',no:['vocab','dictee','mots','pinyin','phrases','hanzi'],texts:EN_TEXTS,spell:x=>/^[a-z]+$/.test(x.w)&&x.w.length<=8,
  word:x=>esc(x.w),tok:t=>esc(t.t),plain:t=>t,
  rels:k=>k>=6?['on','under']:['on'], // under needs er
  sent:(a,rel,b)=>`The ${a.w} is ${rel} the ${b.w}.`.split(' ').map(t=>({t})),
@@ -1135,8 +1135,9 @@ const EN={code:'en-GB',steps:EN_STEPS,words:EN_WORDS,sp:' ',no:['vocab','dictee'
 /* ---------- Mandarin: the order of the national first-grade textbook (统编版 一年级上册, 2024 edition: 识字 lessons
    1 to 7 first, then the reading units), Glums 21 Dec: follow each country's official programme. Pictographs come
    first in the textbook too. Steps 4 to 7 gather the picturable first-grade words of the reading units. ---------- */
-const ZH_STEPS=[{n:'leçons 1 à 3 : les gens et le corps'},{n:'leçon 4 : la nature'},{n:'leçons 5 et 6 : le temps, les plantes'},
- {n:'leçon 7 : le cartable'},{n:'les saisons : les animaux'},{n:"l'école et la famille"},{n:'animaux et voyages'},{n:'la maison'}];
+// LOC-15: said in the parent's language before a fight, without the lesson numbers of the textbook (they changed in 2024)
+const ZH_STEPS=[{n:()=>tt('les gens, le corps, le soleil et la lune')},{n:()=>tt('la nature')},{n:()=>tt('le temps qu’il fait, les plantes')},
+ {n:()=>tt('le cartable')},{n:()=>tt('les animaux')},{n:()=>tt('l’école et la famille')},{n:()=>tt('les animaux et les voyages')},{n:()=>tt('la maison')}];
 // '# step' then: characters | pinyin | emoji | a or s (as in English) | look (words with the same look make the traps)
 const ZH_WORDS=(()=>{let k=-1;return `# 0
 人|rén|🧍|a|person
@@ -1145,11 +1146,11 @@ const ZH_WORDS=(()=>{let k=-1;return `# 0
 目|mù|👁️||box
 手|shǒu|✋||horn
 足|zú|🦶||box
-# 1
 日|rì|☀️||box
 月|yuè|🌙|s|box
+# 1
 山|shān|⛰️|s|tri
-川|chuān|🏞️|s|tri
+川|chuān|🏞️||tri
 水|shuǐ|💧||water
 火|huǒ|🔥||water
 田|tián|🟩||box
@@ -1162,7 +1163,7 @@ const ZH_WORDS=(()=>{let k=-1;return `# 0
 鸟|niǎo|🐦|a|bird
 虫|chóng|🐛|a|box
 木|mù|🌳|s|tree
-林|lín|🌲|s|tree
+林|lín|🌲||tree
 心|xīn|❤️||water
 # 3
 刀|dāo|🔪||person
@@ -1187,9 +1188,9 @@ const ZH_WORDS=(()=>{let k=-1;return `# 0
 石|shí|🪨|s|tri
 # 5
 老师|lǎoshī|🧑‍🏫|a|old
-学校|xuéxiào|🏫|s|school
-医院|yīyuàn|🏥|s|school
-朋友|péngyǒu|🧑‍🤝‍🧑||ma
+学校|xuéxiào|🏫||school
+医院|yīyuàn|🏥||school
+朋友|péngyou|🧑‍🤝‍🧑||ma
 妈妈|māma|👩|a|ma
 爸爸|bàba|👨|a|ma
 你好|nǐ hǎo|👋||hi
@@ -1337,7 +1338,56 @@ const fixW=(x,extra)=>({h:`${pe(x.e)} ${esc(plainW(x.w))}${extra?' · '+extra:''
 const SND_ANCHOR={a:'chat',i:'lit',ou:'loup',on:'pont',u:'lune','é':'bébé',o:'vélo'};
 const sndSay=(s,w)=>{const a=SND_ANCHOR[s]!==w?SND_ANCHOR[s]:{a:'rat',i:'nid',ou:'chou',on:'mouton',u:'tutu','é':'café',o:'moto'}[s];
  return['Écoute bien le son :',s,`comme dans ${a}.`,`Où l'entends-tu dans : ${w} ?`]};
-GQ.sons={first:()=>true,make(pk,k){const out=[],W=frWordsPic();
+const EN_GS={bb:'b',c:'k',ck:'k',dd:'d',ff:'f',ph:'f',gg:'g',dge:'j',ll:'l',mm:'m',mb:'m',kn:'n',pp:'p',ss:'s',se:'s',tt:'t',wh:'w',a_e:'ai',ea:'ee',ie:'igh',i_e:'igh',o_e:'oa',aw:'or',ir:'ur',ou:'ow',oy:'oi',ew:'oo',u_e:'oo'};
+const EN_VOW=new Set('a e i o u ai ee igh oa oo uu ar or ur ow oi ear air er'.split(' '));
+// sounds a child mixes up: the best wrong answers; and the pairs never offered together (too close, or said the same by many)
+const EN_NEAR={p:'b t d',b:'p d g',t:'d p k',d:'t b g',k:'g t p',g:'k d b',f:'v s',v:'f b w',s:'z f sh',z:'s v',sh:'s ch',ch:'sh t j',j:'g ch d',th:'t s d',m:'n b',n:'m l',ng:'g k',l:'r w n',r:'w l',w:'r v l',h:'f k',y:'w j',
+ a:'e u o',e:'i a',i:'e ee',o:'u a',u:'o a',ai:'igh ee a',ee:'ai i igh',igh:'ai oi ee',oa:'ow o oo',oo:'oa ow',uu:'oa ow',ar:'or a',or:'ar oa',ur:'ar or',ow:'oa oi',oi:'igh ow',ear:'ee ar',air:'ai ar',er:'ar or'};
+const EN_NOT='th-f th-v ng-n oo-uu u-uu o-or ur-er ear-air ear-er air-er ch-j'.split(' ').flatMap(x=>{const [a,b]=x.split('-');return[a+' '+b,b+' '+a]});
+/* ---------- CON-178 (31/12/2026): the sounds in English (phonics) ----------
+   English schools teach reading by the sounds: hear them in a word, blend them to read it, put them in order to build it. Each
+   word is cut here into its sounds, as it is written (a_e = the two letters of « cake »); « =x » when the letters make another
+   sound than usual (nose: the s is said z). Checked against the CMU dictionary on 31/12; tools/check-sons-anglais.mjs keeps it
+   true. Not cut here: the words with a sound that can be argued (queen, box, lemon, tower, skunk). The words are already recorded. */
+const EN_SND=`m.a.p p.a.n a.n.t p.i.n d.a.d s.a.d n.a.p
+d.o.g c.a.t p.i.g c.a.p s.o.ck t.i.ck s.u.n n.u.t c.u.p r.a.t r.e.d p.e.n e.gg d.u.ck r.u.n r.o.ck n.e.t m.u.g r.o.ck.e.t
+h.a.t b.a.t b.e.d b.u.s b.a.g l.e.g l.o.g h.e.n h.u.t b.i.n h.i.pp.o=oa r.a.bb.i.t
+b.e.ll d.o.ll k.i.ss j.u.g v.a.n w.e.b j.e.t
+y.a.k ch.i.p.s ch.i.ck sh.i.p f.i.sh sh.e.ll sh.o.p b.a.th r.i.ng k.i.ng w.i.ng c.a.sh ch.e.ss
+r.ai.n n.ai.l b.ee f.ee.t sh.ee.p s.ee.d l.igh.t b.oa.t g.oa.t c.oa.t s.oa.p m.oo.n b.oo=uu.k c.oo=uu.k h.oo=uu.k t.oo.th
+c.ar j.ar f.or.k c.or.n c.ow c.oi.n b.ear.d ch.air l.e.tt.er h.a.mm.er l.a.dd.er b.u.tt.er f.ar.m.er sh.ar.k ch.ur.ch t.or.ch
+f.r.o.g c.r.a.b d.r.u.m f.l.a.g t.e.n.t n.e.s.t m.i.l.k h.a.n.d t.r.ee s.t.ar s.n.ai.l t.r.ai.n s.w.ee.t.s s.p.oo.n c.l.o.ck p.l.a.n.t g.i.f.t sh.r.i.m.p p.l.u.g s.w.i.m s.l.e.d s.c.ar.f
+h.ou.se m.ou.se c.l.ou.d p.ie t.ie l.ea.f t.ea t.oy b.oy b.ir.d sh.ir.t g.ir.l m.ou.th
+wh.a_e.l ph.o_e.n s.c.r.ew c.a_e.k s.n.a_e.k k.i_e.t b.i_e.k n.o_e.s=z b.o_e.n r.o_e.s=z f.l.u_e.t s.k.a_e.t g.r.a_e.p.s s.aw p.aw
+b.r.ea=e.d
+b.ear=air p.ear=air w.a_e.v b.r.oo.m
+kn.i_e.f c.o=oa.mb th.u.mb b.r.i.dge
+f.l.y=igh c.r.y=igh`.split(/\s+/).map(t=>{let w='',end='';const S=t.split('.').map(x=>{const [g,o]=x.split('='),split=g.includes('_');w+=(split?g[0]:g)+(split?'':end);if(!split)end='';if(split)end='e';
+ return{g:g.replace('_','-'),s:o||EN_GS[g]||g,odd:!!o}});return{w:w+end,S}});
+const enSounds=k=>EN_SND.map(x=>({x:EN.words.find(y=>y.w===x.w),S:x.S})).filter(o=>o.x&&o.x.k<=k&&!o.x.hide&&LW.has(lwKey(o.x.e)));
+const EN_ASK={first:()=>tt('Quel son entends-tu au début ?'),last:()=>tt('Quel son entends-tu à la fin ?'),mid:()=>tt('Quel son entends-tu au milieu ?'),count:()=>tt('Combien de sons entends-tu ?'),
+ blend:()=>tt('Assemble les sons, puis touche le bon dessin.'),build:()=>tt('Mets les sons dans l’ordre pour faire le mot.')};
+const sndTiles=(S,on)=>S.map((o,j)=>`<span class="gw${j===on?' on':''}">${esc(o.g)}</span>`).join(' ');
+function enSons(k){const P=enSounds(k),out=[],seen=new Set(),tiles=[];
+ P.forEach(o=>o.S.forEach(y=>{if(!y.odd&&!seen.has(y.g)){seen.add(y.g);tiles.push(y)}})); // only the sounds already taught
+ // the wrong sounds: same kind (vowel or consonant), another sound, three different ones, the easily mixed up first
+ // and only letters seen at that place in a word (no word starts with « dd » or « ck »)
+ const at={first:new Set(P.map(o=>o.S[0].g)),last:new Set(P.map(o=>o.S[o.S.length-1].g)),mid:new Set(P.filter(o=>o.S.length>2).flatMap(o=>o.S.slice(1,-1).map(y=>y.g)))};
+ const wrong=(y,S,t)=>{const near=(EN_NEAR[y.s]||'').split(' '),tr=S.length>1&&/^[td]$/.test(S[0].s)&&S[1].s==='r',used=new Set([y.s]),r=[];
+  tiles.filter(z=>z.g!==y.g&&at[t].has(z.g)&&EN_VOW.has(z.s)===EN_VOW.has(y.s)&&!EN_NOT.includes(y.s+' '+z.s)&&!(tr&&/^(ch|j)$/.test(z.s))).map(z=>({z,v:(near.includes(z.s)?1:0)+Math.random()*1.3})).sort((a,b)=>b.v-a.v)
+   .forEach(({z})=>{if(r.length<3&&!used.has(z.s)){used.add(z.s);r.push(z.g)}});return r};
+ P.forEach(({x,S})=>{const n=S.length,ear=`<div class="lbig lsm">${pe(x.e)}</div>`,base={fresh:x.k===k,say:[x.w]},fix=on=>({h:`${pe(x.e)} ${sndTiles(S,on)}`,say:x.w}),Q=[];
+  const where=(t,j)=>{const w=wrong(S[j],S,t);if(w.length<3)return;const {opts,r}=gOpts(S[j].g,w);Q.push({...base,key:t+':'+x.p,Q:EN_ASK[t](),ask:EN_ASK[t](),stem:ear,opts:opts.map(v=>({h:`<b class="gnum">${esc(v)}</b>`,t:v})),r,fix:fix(j)})};
+  if(k<8||x.k>=4)where('first',0);
+  if(!(S[n-1].odd&&EN_VOW.has(S[n-1].s)))where('last',n-1);
+  if(n===3&&EN_VOW.has(S[1].s)&&!/^(bath|book|cook|hook)$/.test(x.w))where('mid',1);
+  if(n>=2&&(k<8||n>=3)){const {opts,r}=gOpts(String(n),shuffle([n-1,n+1,n+2,n-2].filter(v=>v>0)).slice(0,3).map(String));Q.push({...base,key:'count:'+x.p,Q:EN_ASK.count(),ask:EN_ASK.count(),stem:ear,opts:opts.map(v=>({h:`<b class="gnum">${v}</b>`,t:v})),r,fix:{h:`${pe(x.e)} ${sndTiles(S)} : ${n}`,say:x.w}})}
+  if(n>=3){const {opts,r}=gOpts(x,traps(EN,x,P.map(o=>o.x),3));if(opts.length===4)Q.push({...base,key:'blend:'+x.p,Q:EN_ASK.blend(),ask:EN_ASK.blend(),say:'',stem:`<div class="lsnds">${sndTiles(S)}</div>`,opts:opts.map(o=>({h:pe(o.e),t:o.e,pic:1})),r,fix:fix()});
+   let o;do{o=shuffle(S.slice())}while(o.map(y=>y.g).join()===S.map(y=>y.g).join());
+   Q.push({...base,key:'build:'+x.p,Q:EN_ASK.build(),ask:EN_ASK.build(),stem:ear,tiles:1,again:0,w:S.map(y=>({t:y.g})),o:o.map(y=>({x:{t:y.g}})),opts:[],r:-1,fix:fix()})}
+  out.push(...shuffle(Q).slice(0,P.length<20?4:2))});
+ return shuffle(out)}
+GQ.sons={first:()=>true,make(pk,k){if(pk===EN)return enSons(k==null?lastOf(pk):k);const out=[],W=frWordsPic();
  // how many syllables (1 to 4)
  W.filter(oralOf).forEach(x=>{const S=sylHeard(x.w),n=S.length;if(n<1||n>4)return;const {opts,r}=gOpts(String(n),['1','2','3','4'].filter(v=>v!==String(n)).slice(0,3));
   out.push({key:'syl:'+x.p,Q:'Combien de syllabes entends-tu ?',say:`Combien de syllabes entends-tu dans : ${x.p} ?`,stem:`<div class="lbig lsm">${pe(x.e)}</div>`,
@@ -1354,7 +1404,7 @@ GQ.sons={first:()=>true,make(pk,k){const out=[],W=frWordsPic();
  // CON-169: the listening grows with the year too. From the middle of the CP: 3 syllables or more, sentences of 5 words or more;
  // from step 20: mostly where a sound is in a word of 3 syllables or more, sentences of 6 words or more
  const hard=q=>{const c=q.key.slice(0,3),n=q.opts.length;return c==='mot'?+q.opts[q.r].t>=(k>=20?6:5):c==='syl'?+q.opts[q.r].t>=3:k<20||n>=3};
- return shuffle(k===0?out.filter(q=>!q.key.startsWith('pos:')):k>=12?out.filter(hard):out)},sayAll:()=>['Combien de syllabes entends-tu ?','Écoute la phrase. Combien de mots a-t-elle ?']};
+ return shuffle(k===0?out.filter(q=>!q.key.startsWith('pos:')):k>=12?out.filter(hard):out)},sayAll:pk=>pk===EN?[]:['Combien de syllabes entends-tu ?','Écoute la phrase. Combien de mots a-t-elle ?']};
 // lecture flash: the word shows a short time, then hides; she finds its picture (shorter as the steps go)
 GQ.flash={first:(pk,k)=>wordsAt(pk,k).length>=4,make(pk,k){const pool=wordsAt(pk,k),ms=Math.max(700,1500-k*25);
  return shuffle(pool.filter(x=>LW.has(lwKey(x.e)))).map(x=>{const {opts,r}=gOpts(x,traps(pk,x,pool,3));
@@ -1398,7 +1448,14 @@ const ecOrders=pk=>{const A=frWordsPic().filter(x=>x.g&&x.k<=12).slice().sort((a
 const ecTile=t=>({x:{t,h:`<span class="lstp">${esc(t)}</span>`}});
 // the story as it is told: a text cut short for reading (CON-164) keeps its full story here
 const ecStory=t=>t.story||[plainW(t.title)+'.',...t.s.map(x=>x.p)].join(' ');
-GQ.ecoute={first:()=>true,make(pk,k){const out=[],L=lastOf(pk),K=k==null?L:k;
+// CON-178: the English one: a sentence and its picture, then the little texts, heard sentence by sentence before the question
+function enEcoute(K){const out=[],L=lastOf(EN),q1=tt('Écoute bien, puis touche le bon dessin.');
+ build(EN,'phrase-image',Math.min(L,Math.max(K,6)),true).forEach(q=>{if(!q.s)return;const s=sayOf(EN,q.s),r=q.opts.findIndex(o=>o.ok);if(r<0)return;
+  out.push({key:'p:'+q.src.join('|'),Q:q1,ask:q1,say:[s],stem:EAR,opts:q.opts.map(o=>({h:o.h,t:'',pic:1})),r,fix:{h:esc(s),say:s},sc:1,fresh:!!q.fresh})});
+ EN.texts.filter(t=>t.k<=Math.max(K,9)).forEach(t=>t.qs.forEach((Q,qi)=>{if(Q.find)return;const {opts,r}=gOpts(Q.a[0],Q.a.slice(1));
+  out.push({key:'x:'+t.p+'|'+qi,Q:Q.q,say:[...t.s.map(x=>x.p),Q.q],stem:`${PHONES}<p class="note">${esc(t.title)}</p>`,opts:opts.map(a=>Q.pic?{h:pe(wordOf(a).e),t:a,pic:1}:{h:esc(a),t:a}),r,fix:{h:esc(Q.a[0]),say:Q.fix>=0?t.s[Q.fix].p:Q.a[0]},fresh:t.k===K})}));
+ return shuffle(out)}
+GQ.ecoute={first:()=>true,make(pk,k){if(pk===EN)return enEcoute(k==null?lastOf(pk):k);const out=[],L=lastOf(pk),K=k==null?L:k;
  build(pk,'phrase-image',L,true).forEach(q=>{const s=sayOf(pk,q.s),r=q.opts.findIndex(o=>o.ok);
   out.push({key:'p:'+q.src.join('|'),Q:'Écoute bien, puis touche le bon dessin.',say:s,stem:EAR,opts:q.opts.map(o=>({h:o.h,t:'',pic:1})),r,fix:{h:esc(s),say:s},sc:1})});
  (pk.texts||[]).forEach(t=>{const story=ecStory(t);t.qs.forEach((Q,qi)=>{if(Q.find||/^À quoi sert ce texte/.test(Q.q))return;const {opts,r}=gOpts(Q.a[0],Q.a.slice(1)); // CON-76: « ?? » questions touch a sentence of a text on the screen; here there is none
@@ -1413,7 +1470,7 @@ GQ.ecoute={first:()=>true,make(pk,k){const out=[],L=lastOf(pk),K=k==null?L:k;
  if(K>=20)EC_TALK.forEach(([q,...a],j)=>{const {opts,r}=gOpts(a[0],a.slice(1));out.push({key:'ta:'+j,Q:q,say:q,stem:EAR,opts:opts.map(x=>({h:esc(x),t:x})),r,fix:{h:esc(a[0]),say:a[0]}})});
  // CON-169 (French): from the middle of the year, no more single sentence to match with a picture nor two-step instruction
  if(pk===FR&&K>=12){const h=out.filter(q=>!q.key.startsWith('p:')&&!(q.key.startsWith('co:')&&q.w.length<3));if(h.length>=10)return shuffle(h)}
- return shuffle(K<EARLY?out.filter(q=>!q.key.startsWith('x:')||K>0&&q.opts.every(o=>o.pic)):out)},sayAll:pk=>['Écoute bien, puis touche le bon dessin.',...(pk.texts||[]).map(t=>ecStory(t)),
+ return shuffle(K<EARLY?out.filter(q=>!q.key.startsWith('x:')||K>0&&q.opts.every(o=>o.pic)):out)},sayAll:pk=>pk===EN?[]:['Écoute bien, puis touche le bon dessin.',...(pk.texts||[]).map(t=>ecStory(t)),
  ...(pk.texts||[]).flatMap(t=>[...t.qs.filter(Q=>!Q.find&&!Q.pic).flatMap(Q=>Q.a.map(plainW)),...(EC_STORY[t.p]||[]).slice(0,4)]),...EC_TALK.flatMap(x=>x.slice(1))]};
 // dictation: a syllable, a word with a silent letter (picture + voice), a short sentence; she picks the right spelling
 const SILENT={t:['d','s','x'],d:['t','s'],s:['t','x'],x:['s','t'],p:['t','s'],z:['s','t'],c:['t','s'],g:['d','t']};
@@ -1704,7 +1761,7 @@ const CSS=`.lsnd{display:block;margin:0 auto 8px}.lnear{margin-top:10px}.gshow{d
 .gsyls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.gsy{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 12px;border-radius:16px;transition:transform .15s,background .15s}.gsy b{font-family:var(--read);font-size:clamp(34px,8vw,54px);line-height:1.1}.gsy i{width:40px;height:40px;border:3px solid currentColor;border-radius:9px;opacity:.5}
 .gsn{font-family:var(--display);font-style:normal;font-weight:700;font-size:24px;line-height:1;min-height:24px;color:var(--accent)}.gsy.hit .gsn{color:var(--ok)}.gsv{color:var(--accent);text-decoration:underline;text-underline-offset:4px}.gspic .lwi,.gspic{display:block;width:72px;height:72px;font-size:56px;line-height:72px;text-align:center}.gsy.now{background:#FFF1C2;color:#1F2A44;transform:scale(1.1)}.gsy.now i{background:var(--accent);border-color:var(--accent);opacity:1}.gsy.hit b{color:var(--ok)}.gsy.hit i{background:var(--ok);border-color:var(--ok);opacity:1}
 .gbox{display:inline-flex;gap:6px}.gbox i{width:34px;height:34px;border:3px solid currentColor;border-radius:8px;opacity:.5}.gbox i.on{background:var(--accent);border-color:var(--accent);opacity:1}
-.gnum{font-family:var(--display);font-size:34px}.gsyl{font-family:var(--display);font-size:30px;letter-spacing:1px}.gpy{font-family:var(--read)}.ghzgap{display:inline-block;width:.9em;height:.9em;border:3px dashed #94A3B8;border-radius:10px;vertical-align:-.1em;margin:0 .05em}.ghz{font-size:64px;line-height:1.15;font-weight:700}.ghzo{font-size:40px;font-weight:700}.gw{display:inline-block;border:2px solid var(--line);border-radius:8px;padding:0 6px;margin:2px}
+.gnum{font-family:var(--display);font-size:34px}.lsnds{text-align:center;font-family:var(--display);font-size:46px;line-height:1.5}.gw.on{background:color-mix(in srgb,var(--ok) 22%,transparent);border-color:var(--ok)}.gsyl{font-family:var(--display);font-size:30px;letter-spacing:1px}.gpy{font-family:var(--read)}.ghzgap{display:inline-block;width:.9em;height:.9em;border:3px dashed #94A3B8;border-radius:10px;vertical-align:-.1em;margin:0 .05em}.ghz{font-size:64px;line-height:1.15;font-weight:700}.ghzo{font-size:40px;font-weight:700}.gw{display:inline-block;border:2px solid var(--line);border-radius:8px;padding:0 6px;margin:2px}
 .lwords.gq .gc span{font-size:20px;line-height:1.25}.lflash{transition:opacity .15s}#lagain .lleft{font-size:15px;min-width:1.2em;display:inline-block}#lagain:disabled{opacity:.4}.lflash.gone{opacity:0}.lready{display:block;margin:-58px auto 18px;position:relative}.lplain1 :is(.syl0,.syl1){color:inherit}.lplain2 .mute{color:inherit;opacity:1}
 .lcopy{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 0 6px}.lcopyt{color:var(--muted);font-size:16px}.lmodel{font-size:clamp(34px,8vw,52px);letter-spacing:.08em;padding:2px 18px;border:3px dashed var(--line);border-radius:16px;background:var(--paper)}
 .lword{font-family:var(--display);font-weight:700;font-size:clamp(46px,12vw,84px);text-align:center;margin:6px 0 16px;line-height:1.15}
@@ -1747,7 +1804,7 @@ function css(){const old=document.getElementById('lectcss');if(old&&old.dataset.
 const uiVoice=()=>typeof UI_VOICE!=='undefined'?UI_VOICE:'fr-FR';
 const sayUI=t=>speak(t,uiVoice(),.8);
 // step names are reading content (written per language), not interface texts
-const stepName=(pk,k)=>pk===EN?tt('les sons {s}',{s:UIL==='fr'?pk.steps[k].n:pk.steps[k].n.replace(' : ',': ')}):pk.steps[k].n;
+const stepName=(pk,k)=>pk===EN?tt('les sons {s}',{s:UIL==='fr'?pk.steps[k].n:pk.steps[k].n.replace(' : ',': ')}):typeof pk.steps[k].n==='function'?pk.steps[k].n():UIL==='fr'?pk.steps[k].n:''; // LOC-15: the French sounds are named in French only
 const langName=l=>(typeof LANGS!=='undefined'&&LANGS[l])?`${LANGS[l].flag} ${esc(LANGS[l].name)}${l==='zh-CN'?' <small>zhōngwén</small>':''}`:l;
 
 // The exercises of one language, in the page every subject has (sleeping monster first, mastered ones below), with a
@@ -1788,14 +1845,14 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
  const sent=toks=>toks.map(tk(toks)).join(pk.sp);
  const plainOf=toks=>sayOf(pk,toks);
  const exOfQ=q=>EX.find(e=>e.id===q.id),said=new Set();
- const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
+ const why=test||!M.id||typeof whyGoal!=='function'?null:whyGoal('lecture',pk.code+'|'+M.id);const dots=()=>`<div class="dots${why?" why w-"+why.k:""}">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}${why?why.h:''}</div>`;
  // CON-84: in an exercise, the first word of Lecture éclair stays as long as she wants; the next ones hide
- const calm=q=>!!q.flash&&!test&&i===0,sayQ=q=>calm(q)?tt('Lis le mot dans ta tête, puis touche la bonne image.'):q.rev?tt('Regarde le dessin, puis touche la bonne phrase.'):exOfQ(q).say();
+ const asked=new Set(),calm=q=>!!q.flash&&!test&&i===0,sayQ=q=>calm(q)?tt('Lis le mot dans ta tête, puis touche la bonne image.'):q.rev?tt('Regarde le dessin, puis touche la bonne phrase.'):exOfQ(q).say();
  const top=q=>`${dots()}${guideTop(G.on&&q.again?{again:true}:G)}${q.near&&!q.again?`<div class="again lnear">${tt('Essaie avec un autre mot')}</div>`:''}<div class="lconsigne"><span>${esc(sayQ(q))}</span><button class="btn" id="lsay" aria-label="${esc(tt('Réécouter la consigne'))}">🔊</button></div>`;
  const draw=()=>{locked=false;const q=qs[i],id=q.id;let h='';
   if(q.g&&q.tiles)h=`${q.stem||''}<div class="lq"><span>${esc(q.Q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button></div>
    <div class="lline" id="lline"></div><div class="lbank">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}"${q.dot&&o.x.t==='.'?' data-dot="1"':''}>${o.x.h||esc(o.x.t)}</button>`).join('')}</div>
-   <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${tt('Retirer le dernier mot')}</button><button class="btn main big" id="lok" disabled>${tt('Valider ✓')}</button></div>`;
+   <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${q.id==='sons'?tt('Retirer le dernier son'):tt('Retirer le dernier mot')}</button><button class="btn main big" id="lok" disabled>${tt('Valider ✓')}</button></div>`;
   else if(q.g)h=`${q.stem||''}<div class="lq"><span>${esc(calm(q)?tt('Prends ton temps pour ce mot. Les suivants vont disparaître !'):q.Q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button>${q.flash&&!calm(q)?`<button class="btn" id="lagain" aria-label="${esc(tt('Revoir le mot'))}">👁️${test?` <b class="lleft">2</b>`:''}</button>`:''}</div>`+(q.opts.every(o=>o.pic)
    ?`<div class="lpics${q.sc?' sc':''}">${q.opts.map((o,j)=>`<button class="lpic" data-j="${j}" aria-label="${j+1}">${o.h}</button>`).join('')}</div>`
    // SON-27: in « Écoute et comprends » every written answer can be heard too (it checks what she understood, not how she reads)
@@ -1825,7 +1882,9 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   // the generic questions: the whole question is said each time (an oral exercise is nothing without it); a flash
   // word hides after its time, the 👁️ button shows it again for the same time
   // SON-11: q.say may be a list, said one after the other with a short pause (the sound to find, alone, then the word)
-  if(q.g){const sq=()=>!q.say?sayUI(say):Array.isArray(q.say)?q.say.reduce((P,t,n)=>P.then(()=>alive&&qs[i]===q?(n?new Promise(r=>setTimeout(r,t.length<4||q.say[n-1].length<4?600:350)):Promise.resolve()).then(()=>alive&&qs[i]===q&&speak(t,pk.code,.8)):null),Promise.resolve()):speak(q.say,pk.code,.8);
+  if(q.g){const askOk=q.ask&&voxHas(sayable(q.ask),uiVoice()),sq0=()=>!q.say?(q.ask?Promise.resolve():sayUI(say)):Array.isArray(q.say)?q.say.reduce((P,t,n)=>P.then(()=>alive&&qs[i]===q?(n?new Promise(r=>setTimeout(r,t.length<4||q.say[n-1].length<4?600:350)):Promise.resolve()).then(()=>alive&&qs[i]===q&&speak(t,pk.code,.8)):null),Promise.resolve()):speak(q.say,pk.code,.8),
+   // CON-178: q.ask = what to do, in the language of the app, before what she must hear; said once per series, then by the button; never by the device's voice
+   sq=ev=>{if(!askOk||!ev&&asked.has(q.ask)&&!hearAll())return sq0();asked.add(q.ask);return sayUI(q.ask).then(()=>alive&&qs[i]===q?sq0():null)};
    view().querySelectorAll('[data-lsay]').forEach(b=>b.onclick=()=>speak(b.dataset.lsay,pk.code,.8));$('lqsay').onclick=sq;if(!G.demo)aloneStart(view().querySelector('.lwords'),pk.code); // CON-196
    setTimeout(()=>{if(alive&&qs[i]===q&&!G.demo)sq()},250);
    if(q.flash&&!calm(q)&&!G.demo){const fl=()=>{const w=view().querySelector('.lflash');if(!w)return;w.classList.remove('gone');setTimeout(()=>{if(alive&&qs[i]===q)w.classList.add('gone')},q.flash)};
@@ -1966,7 +2025,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
     if(more.length===2){qs.splice(qs.length-1,1);qs.splice(i+1,0,Object.assign(finishQ({id:q.id,t:a2,opts:shuffle([a2,b2,...more])}),{near:1}))}}}
   requestAnimationFrame(()=>card.scrollIntoView({block:'nearest',behavior:'smooth'}))}
  // JEU-89: the first question, solved in front of her; it comes back last, for her
- function demo(){draw();locked=true;const q=qs[0],id=q.id,{fs,fixHTML,fixSay}=fixOf(q),L=[].concat(q.g?q.say||sayQ(q):id==='texte'?q.Q.q:id==='vocab'?q.Q:id==='ecrire'?pk.plain(q.t.w):sayQ(q)),lang2=q.g&&q.say||['texte','vocab','ecrire'].includes(id)?pk.code:UI_VOICE,here=()=>alive&&G.demo;
+ function demo(){draw();locked=true;const q=qs[0],id=q.id,{fs,fixHTML,fixSay}=fixOf(q),L=[].concat(q.g?q.say||q.ask||sayQ(q):id==='texte'?q.Q.q:id==='vocab'?q.Q:id==='ecrire'?pk.plain(q.t.w):sayQ(q)),lang2=q.g&&q.say||['texte','vocab','ecrire'].includes(id)?pk.code:UI_VOICE,here=()=>alive&&G.demo;
   const lok=$('lok');if(lok)lok.closest('.row').hidden=true;
   guideDemo('lecture',{ask:()=>L.reduce((p,t)=>p.then(()=>here()?speak(t,lang2,.8):null),Promise.resolve()),fix:()=>here()?speak(fixSay,pk.code,.8):null,corr:`<div class="lfix ${pk.han?'lhan':''}">${fixHTML}</div>`,
    mark(){if(q.opts)view().querySelectorAll('[data-j]').forEach(b=>{if(okOpt(q,+b.dataset.j))b.classList.add('ok')});const e=fs&&view().querySelector(`#ltext [data-s="${q.Q.fix}"]`);if(e)e.classList.add('lhl')},
@@ -1985,7 +2044,8 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
 function run(id){const pk=P(),E=exOf(pk).find(e=>e.id===id);if(!E)return menu();
  const k=stepFor(pk,id),L=lastOf(pk);header(E.title(),'#lecture/exercice');
  const guide=cdHelp('lecture',pk.code+'|'+id); // JEU-89
- play(pk,lSeries(pk,id,k),k,{guide,done(ok,n,ms){const good=ok/n>=.8,cur=+store.get(lvKey(pk,id),-1);let msg='';window._exLv=null;const lvl=()=>{const f=firstStep(pk,id);exLevel(k-f,L-f,good,cur-f)};
+ const go1=f=>typeof whyCard==='function'?whyCard('lecture',pk.code+'|'+id,E.title(),f):f(); // JEU-207
+ go1(()=>play(pk,lSeries(pk,id,k),k,{id,guide,done(ok,n,ms){const good=ok/n>=.8,cur=+store.get(lvKey(pk,id),-1);let msg='';window._exLv=null;const lvl=()=>{const f=firstStep(pk,id);exLevel(k-f,L-f,good,cur-f)};
   if(cur>k&&k<L&&cdPending('lecture',pk.code+'|'+id)); // a nap below her own level of the exercise never lowers it
   else if(good&&k<L){store.set(lvKey(pk,id),k+1);lvl()}
   else{lvl();if(good){if(cur>L)msg=`<p class="lvlmove up">${tt('Exercice déjà maîtrisé : bonne révision !')}</p>`;else store.set(lvKey(pk,id),L+1)}
@@ -1993,7 +2053,7 @@ function run(id){const pk=P(),E=exOf(pk).find(e=>e.id===id);if(!E)return menu();
   // one more done for a monster asleep in this language (the exercises of the kinds she missed in the fight)
   const cd=typeof cdAfter==='function'?cdAfter('lecture',pk.code+'|'+id,ok,n):'';
   const avg=Math.round(ms/n/100)/10,log=store.get('devoirs-local.lect.log',[]);log.push({d:new Date().toISOString().slice(0,10),lang:pk.code,id,k,ok,n,s:avg});store.set('devoirs-local.lect.log',log.slice(-60));
-  endCard(ok,n,'lecture',id,()=>run(id),'#lecture/exercice',cd&&(guide||ok/n<CD_MIN)?cd:cd+msg)}})}
+  endCard(ok,n,'lecture',id,()=>run(id),'#lecture/exercice',cd&&(guide||ok/n<CD_MIN)?cd:cd+msg)}}))}
 
 /* ---------- Tests (4.80): the monsters of Lecture, one row per language like the dictation ---------- */
 // 15 questions mixing the exercises the language offers at the monster's step (each kind in turn, half on what the
@@ -2063,7 +2123,7 @@ function testPage(lang){const pk=PACKS[lang];if(!pk)return go(testBack());P1(lan
  const year=!!bossClass('lecture',lang,L),start=run=>{const qs=run?runMend(pk,run,runQs(run,sp=>makeQ(pk,sp),true),k):null;if(run&&!qs){runClear('lecture',lang);return testPage(lang)}
   let fresh=qs?null:testQs(pk,k,L<EARLY&&typeof softN==='function'&&softN()?N_TEST*2:N_TEST,year,L>last);if(fresh&&typeof softCut==='function'){fresh=softCut(fresh);if(battle&&battle.soft)battleFit(fresh.length)} // PAR-31: first 3 Tests shorter
   play(pk,qs||fresh,k,{test:1,run:qs?run:null})};
- testIntro('lecture',lang,L,()=>start(null),`<p class="heard">${langName(lang)} · ${esc(L>last||year?tt('révision de tous les sons'):stepName(pk,k))}</p>`,r=>start(r))}
+ testIntro('lecture',lang,L,()=>start(null),`<p class="heard">${[langName(lang),esc(L>last||year?tt('révision de tous les sons'):stepName(pk,k))].filter(Boolean).join(' · ')}</p>`,r=>start(r))}
 function testList(){const L=langs();if(L.length<2)return testPage(L[0]);header(tt('Lecture : combat'),'#lecture');
  view().innerHTML=`<p class="sect">${tt('Choisis ta langue de combat')}</p><div class="list">${L.map(l=>{const n=level('lecture',l);
   return `<button class="item ex fight" data-go="#lecture/test/${l}"><span class="mini">${monsterSVG(n,'lecture',l)}</span><span class="tx"><b>${langName(l)}</b><small>${tt('Niveau {L} : {name}',{L:n+1,name:esc(monsterName(n,'lecture',l))})}${runGet('lecture',l)?' · ⚔️ '+tt('combat à finir'):cdOf('lecture',l)?' · 😴 '+tt('fait la sieste'):''}</small></span></button>`}).join('')}</div>`;
@@ -2119,6 +2179,8 @@ const PY_MARK={a:'āáǎà',e:'ēéěè',i:'īíǐì',o:'ōóǒò',u:'ūúǔù',
 // the 23 first sounds and the 24 last sounds taught in first grade (y and w count as first sounds)
 const PY_INI=['zh','ch','sh','b','p','m','f','d','t','n','l','g','k','h','j','q','x','r','z','c','s','y','w'];
 const PY_FIN=['a','o','e','i','u','ü','ai','ei','ui','ao','ou','iu','ie','üe','er','an','en','in','un','ün','ang','eng','ing','ong'];
+// the 16 syllables Chinese pupils learn whole (整体认读音节 zhěngtǐ rèndú yīnjié): never cut into two sounds
+const PY_WHOLE=new Set('zhi chi shi ri zi ci si yi wu yu ye yue yuan yin yun ying'.split(' '));
 const pyBare=p=>[...p].map(ch=>PY_TONE[ch]?PY_TONE[ch][0]:ch).join('');
 const pyTone=p=>{for(const ch of p)if(PY_TONE[ch])return PY_TONE[ch][1];return 0};
 // the tone mark goes on a, else on o or e, else on the last of i, u, ü (iu: on u, ui: on i)
@@ -2131,15 +2193,15 @@ const pyQ=(key,Q,x,opts0,right,fresh)=>{const {opts,r}=gOpts(right,opts0);
  return{key,Q,say:x.c,stem:EAR,opts:opts.map(o=>({h:`<b class="gsyl gpy">${esc(o)}</b>`,t:o})),r,
   fix:{h:`<b class="gsyl gpy">${esc(x.c)}</b> <b class="gsyl gpy">${esc(x.p)}</b>`,say:x.c},fresh}};
 GQ.pinyin={first:pk=>pk===ZH,make(pk,k){const out=[];if(pk!==ZH)return out;
- PY_SYL.forEach(x=>{const b=pyBare(x.p),t=pyTone(x.p),sp=pySplit(x.p);if(!t)return;
+ PY_SYL.forEach(x=>{const b=pyBare(x.p),t=pyTone(x.p),sp=pySplit(x.p),whole=PY_WHOLE.has(b);if(!t)return;
   // the tone: the same syllable with the four marks
   out.push(pyQ('pt:'+x.p,tt('Écoute. Quel ton entends-tu ?'),x,[1,2,3,4].filter(v=>v!==t).map(v=>pyMark(b,v)),x.p,k===0));
   // the first sound (from the second group of lessons)
-  if(k>=1&&sp.ini){const o=shuffle(PY_INI.filter(v=>v!==sp.ini)).slice(0,3);out.push(pyQ('pi:'+x.p,tt('Écoute. Par quel son commence ce mot ?'),x,o,sp.ini,k===1))}
+  if(k>=1&&sp.ini&&!whole){const o=shuffle(PY_INI.filter(v=>v!==sp.ini)).slice(0,3);out.push(pyQ('pi:'+x.p,tt('Écoute. Par quel son commence ce mot ?'),x,o,sp.ini,k===1))}
   // the last sound (third group)
-  if(k>=2&&PY_FIN.includes(sp.fin)){const o=shuffle(PY_FIN.filter(v=>v!==sp.fin&&v[0]!==sp.fin[0])).slice(0,3);out.push(pyQ('pf:'+x.p,tt('Écoute. Quel son entends-tu à la fin ?'),x,o,sp.fin,k===2))}
+  if(k>=2&&!whole&&PY_FIN.includes(sp.fin)){const o=shuffle(PY_FIN.filter(v=>v!==sp.fin&&v[0]!==sp.fin[0])).slice(0,3);out.push(pyQ('pf:'+x.p,tt('Écoute. Quel son entends-tu à la fin ?'),x,o,sp.fin,k===2))}
   // reading: first sound + last sound with its tone = the syllable (no voice needed to answer)
-  if(k>=1&&sp.ini&&PY_FIN.includes(sp.fin)&&!/^[yw]$/.test(sp.ini)){const fm=pyMark(sp.fin.replace('ü',/^[jqx]$/.test(sp.ini)?'u':'ü'),t),
+  if(k>=1&&sp.ini&&!whole&&PY_FIN.includes(sp.fin)&&!/^[yw]$/.test(sp.ini)){const fm=pyMark(sp.fin.replace('ü',/^[jqx]$/.test(sp.ini)?'u':'ü'),t),
     near=PY_SYL.filter(y=>{const z=pySplit(y.p);return y.p!==x.p&&(z.ini===sp.ini||z.fin===sp.fin)}).map(y=>y.p),o=[...new Set([pyMark(b,t%4+1),pyMark(b,(t+1)%4+1),...shuffle(near)])].filter(v=>v!==x.p).slice(0,4);
    const v=shuffle(o).slice(0,3);if(v.length===3)out.push({key:'pr:'+x.p,Q:tt('Assemble les deux sons : quel pinyin ?'),say:'',stem:`<div class="lbig lsm"><b class="gsyl gpy">${esc(sp.ini)} + ${esc(fm)}</b></div>`,
     ...(({opts,r})=>({opts:opts.map(o=>({h:`<b class="gsyl gpy">${esc(o)}</b>`,t:o})),r}))(gOpts(x.p,v)),fix:{h:`<b class="gsyl gpy">${esc(sp.ini)} + ${esc(fm)} = ${esc(x.p)}</b> ${esc(x.c)}`,say:x.c},fresh:k===1})}});
@@ -2150,23 +2212,25 @@ GQ.pinyin={first:pk=>pk===ZH,make(pk,k){const out=[];if(pk!==ZH)return out;
    she reads the pinyin of a word and finds its missing character. Characters open with the lesson groups (k).
    Source: the official lists of the 统编版 (tǒngbiānbǎn) textbook, 识字表 (shízìbiǎo) of 一年级上册 (300 characters, groups 0-3)
    and 下册 (400, groups 4-7), in their order, minus the characters the other exercises already teach (615 left).
-   One line per group: « character pinyin word pinyin_of_the_word [other readings] »; other readings are never offered as wrong answers. */
+   One line per group: « character pinyin word pinyin_of_the_word [other readings] »; other readings are never offered as wrong answers.
+   The pinyin of a word follows the textbook: 一 and 不 carry the tone really said (一片 yí piàn, 一群 yì qún), and the
+   second syllable said without a tone has no mark (月亮 yuè liang, 奶奶 nǎi nai). */
 const HZ_SRC=`# 0
-地 dì 大地 dà_dì de|他 tā 他们 tā_men tuó|一 yī 第一 dì_yī yí yì|二 èr 第二 dì_èr|三 sān 三个 sān_gè|四 sì 四个 sì_gè|五 wǔ 五个 wǔ_gè|站 zhàn 车站 chē_zhàn zhān|坐 zuò 坐下 zuò_xià|对 duì 不对 bú_duì|六 liù 六个 liù_gè lù|七 qī 七个 qī_gè qí|八 bā 八个 bā_gè bá|九 jiǔ 九个 jiǔ_gè jiū|十 shí 十个 shí_gè|棋 qí 下棋 xià_qí jī|土 tǔ 泥土 ní_tǔ dù chǎ tú|不 bù 不好 bù_hǎo fǒu fōu fū bú|字 zì 写字 xiě_zì|词 cí 词语 cí_yǔ|语 yǔ 语文 yǔ_wén yù|句 jù 句子 jù_zi gōu gòu qú|画 huà 图画 tú_huà|打 dǎ 打开 dǎ_kāi dá|桌 zhuō 桌子 zhuō_zi|纸 zhǐ 白纸 bái_zhǐ|文 wén 语文 yǔ_wén|数 shù 数学 shù_xué shǔ shuò|音 yīn 声音 shēng_yīn|乐 lè 快乐 kuài_lè yuè|妹 mèi 妹妹 mèi_mèi|奶 nǎi 奶奶 nǎi_nǎi|白 bái 白色 bái_sè bó|家 jiā 家人 jiā_rén jia jià jie gū|桥 qiáo 小桥 xiǎo_qiáo|台 tái 台灯 tái_dēng tāi yí sì|路 lù 马路 mǎ_lù luò|灯 dēng 电灯 diàn_dēng dīng|走 zǒu 走路 zǒu_lù|儿 ér 儿歌 ér_gē er rén|秋 qiū 秋天 qiū_tiān|气 qì 天气 tiān_qì qǐ|了 le 好了 hǎo_le liǎo liào|树 shù 大树 dà_shù|叶 yè 树叶 shù_yè xié|片 piàn 一片 yī_piàn piān pàn|会 huì 不会 bú_huì kuài|个 gè 一个 yí_gè gě gàn|两 liǎng 两个 liǎng_gè|头 tóu 头发 tóu_fà tou|里 lǐ 这里 zhè_lǐ li|见 jiàn 看见 kàn_jiàn xiàn|闪 shǎn 闪光 shǎn_guāng|江 jiāng 长江 cháng_jiāng|南 nán 南方 nán_fāng nā|可 kě 可以 kě_yǐ kè gē|采 cǎi 采花 cǎi_huā cài
+地 dì 大地 dà_dì de|他 tā 他们 tā_men tuó|一 yī 第一 dì_yī yí yì|二 èr 第二 dì_èr|三 sān 三个 sān_gè|四 sì 四个 sì_gè|五 wǔ 五个 wǔ_gè|站 zhàn 车站 chē_zhàn zhān|坐 zuò 坐下 zuò_xià|对 duì 不对 bú_duì|六 liù 六个 liù_gè lù|七 qī 七个 qī_gè qí|八 bā 八个 bā_gè bá|九 jiǔ 九个 jiǔ_gè jiū|十 shí 十个 shí_gè|棋 qí 下棋 xià_qí jī|土 tǔ 泥土 ní_tǔ dù chǎ tú|不 bù 不好 bù_hǎo fǒu fōu fū bú|字 zì 写字 xiě_zì|词 cí 词语 cí_yǔ|语 yǔ 语文 yǔ_wén yù|句 jù 句子 jù_zi gōu gòu qú|画 huà 图画 tú_huà|打 dǎ 打开 dǎ_kāi dá|桌 zhuō 桌子 zhuō_zi|纸 zhǐ 白纸 bái_zhǐ|文 wén 语文 yǔ_wén|数 shù 数学 shù_xué shǔ shuò|音 yīn 声音 shēng_yīn|乐 lè 快乐 kuài_lè yuè|妹 mèi 妹妹 mèi_mei|奶 nǎi 奶奶 nǎi_nai|白 bái 白色 bái_sè bó|家 jiā 家人 jiā_rén jia jià jie gū|桥 qiáo 小桥 xiǎo_qiáo|台 tái 台灯 tái_dēng tāi yí sì|路 lù 马路 mǎ_lù luò|灯 dēng 电灯 diàn_dēng dīng|走 zǒu 走路 zǒu_lù|儿 ér 儿歌 ér_gē er rén|秋 qiū 秋天 qiū_tiān|气 qì 天气 tiān_qì qǐ|了 le 好了 hǎo_le liǎo liào|树 shù 大树 dà_shù|叶 yè 树叶 shù_yè xié|片 piàn 一片 yí_piàn piān pàn|会 huì 不会 bú_huì kuài|个 gè 一个 yí_gè gě gàn|两 liǎng 两个 liǎng_gè|头 tóu 头发 tóu_fa tou|里 lǐ 这里 zhè_lǐ li|见 jiàn 看见 kàn_jiàn xiàn|闪 shǎn 闪光 shǎn_guāng|江 jiāng 长江 cháng_jiāng|南 nán 南方 nán_fāng nā|可 kě 可以 kě_yǐ kè gē|采 cǎi 采花 cǎi_huā cài
 # 1
-莲 lián 莲花 lián_huā|东 dōng 东方 dōng_fāng|西 xī 西瓜 xī_guā|北 běi 北方 běi_fāng bèi|尖 jiān 笔尖 bǐ_jiān|说 shuō 说话 shuō_huà shuì yuè|春 chūn 春天 chūn_tiān chǔn|青 qīng 青草 qīng_cǎo jīng|蛙 wā 青蛙 qīng_wā jué|夏 xià 夏天 xià_tiān jiǎ|弯 wān 弯月 wān_yuè|皮 pí 皮球 pí_qiú|冬 dōng 冬天 dōng_tiān|男 nán 男孩 nán_hái|女 nǚ 女孩 nǚ_hái nǜ rǔ|开 kāi 开门 kāi_mén|关 guān 关门 guān_mén|正 zhèng 正好 zhèng_hǎo zhēng|反 fǎn 反面 fǎn_miàn fàn|远 yuǎn 远方 yuǎn_fāng|近 jìn 附近 fù_jìn|听 tīng 听见 tīng_jiàn yǐn yí|无 wú 无数 wú_shù mó|声 shēng 声音 shēng_yīn qìng|去 qù 出去 chū_qù qū|还 hái 还有 hái_yǒu huán fú|来 lái 起来 qǐ_lái|多 duō 多少 duō_shǎo|少 shǎo 多少 duō_shǎo shào|黄 huáng 黄色 huáng_sè|只 zhī 一只 yī_zhī zhǐ|边 biān 旁边 páng_biān bian|杏 xìng 杏子 xìng_zi|桃 táo 桃花 táo_huā tiāo zhào|作 zuò 作业 zuò_yè zuō zuó|业 yè 作业 zuò_yè|本 běn 本子 běn_zi bēn|课 kè 上课 shàng_kè|早 zǎo 早上 zǎo_shàng|明 míng 明天 míng_tiān mèng|力 lì 力气 lì_qì|尘 chén 灰尘 huī_chén|从 cóng 从前 cóng_qián zòng|众 zhòng 大众 dà_zhòng yín|双 shuāng 一双 yī_shuāng|森 sēn 森林 sēn_lín|条 tiáo 一条 yī_tiáo|升 shēng 上升 shàng_shēng|国 guó 中国 zhōng_guó|旗 qí 国旗 guó_qí|中 zhōng 中国 zhōng_guó zhòng|歌 gē 唱歌 chàng_gē|起 qǐ 起来 qǐ_lái|么 me 什么 shén_me yāo mó ma|美 měi 美丽 měi_lì|丽 lì 美丽 měi_lì lí|立 lì 站立 zhàn_lì wèi
+莲 lián 莲花 lián_huā|东 dōng 东方 dōng_fāng|西 xī 西瓜 xī_guā|北 běi 北方 běi_fāng bèi|尖 jiān 笔尖 bǐ_jiān|说 shuō 说话 shuō_huà shuì yuè|春 chūn 春天 chūn_tiān chǔn|青 qīng 青草 qīng_cǎo jīng|蛙 wā 青蛙 qīng_wā jué|夏 xià 夏天 xià_tiān jiǎ|弯 wān 弯月 wān_yuè|皮 pí 皮球 pí_qiú|冬 dōng 冬天 dōng_tiān|男 nán 男孩 nán_hái|女 nǚ 女孩 nǚ_hái nǜ rǔ|开 kāi 开门 kāi_mén|关 guān 关门 guān_mén|正 zhèng 正好 zhèng_hǎo zhēng|反 fǎn 反面 fǎn_miàn fàn|远 yuǎn 远方 yuǎn_fāng|近 jìn 附近 fù_jìn|听 tīng 听见 tīng_jiàn yǐn yí|无 wú 无数 wú_shù mó|声 shēng 声音 shēng_yīn qìng|去 qù 出去 chū_qù qū|还 hái 还有 hái_yǒu huán fú|来 lái 起来 qǐ_lái|多 duō 多少 duō_shǎo|少 shǎo 多少 duō_shǎo shào|黄 huáng 黄色 huáng_sè|只 zhī 一只 yì_zhī zhǐ|边 biān 旁边 páng_biān bian|杏 xìng 杏子 xìng_zi|桃 táo 桃花 táo_huā tiāo zhào|作 zuò 作业 zuò_yè zuō zuó|业 yè 作业 zuò_yè|本 běn 本子 běn_zi bēn|课 kè 上课 shàng_kè|早 zǎo 早上 zǎo_shang|明 míng 明天 míng_tiān mèng|力 lì 力气 lì_qi|尘 chén 灰尘 huī_chén|从 cóng 从前 cóng_qián zòng|众 zhòng 大众 dà_zhòng yín|双 shuāng 一双 yì_shuāng|森 sēn 森林 sēn_lín|条 tiáo 一条 yì_tiáo|升 shēng 上升 shàng_shēng|国 guó 中国 zhōng_guó|旗 qí 国旗 guó_qí|中 zhōng 中国 zhōng_guó zhòng|歌 gē 唱歌 chàng_gē|起 qǐ 起来 qǐ_lái|么 me 什么 shén_me yāo mó ma|美 měi 美丽 měi_lì|丽 lì 美丽 měi_lì lí|立 lì 站立 zhàn_lì wèi
 # 2
-午 wǔ 中午 zhōng_wǔ|晚 wǎn 晚上 wǎn_shàng|昨 zuó 昨天 zuó_tiān|今 jīn 今天 jīn_tiān|年 nián 新年 xīn_nián nìng|影 yǐng 影子 yǐng_zi|前 qián 前面 qián_miàn jiǎn|后 hòu 后面 hòu_miàn|黑 hēi 黑色 hēi_sè|左 zuǒ 左边 zuǒ_biān|右 yòu 右边 yòu_biān|它 tā 它们 tā_men tuó yí|比 bǐ 比赛 bǐ_sài bì pí pǐ|尾 wěi 尾巴 wěi_ba yǐ|巴 ba 尾巴 wěi_ba bā|谁 shuí 是谁 shì_shuí shéi|长 cháng 长短 cháng_duǎn zhǎng|短 duǎn 长短 cháng_duǎn|把 bǎ 一把 yī_bǎ bà pá|伞 sǎn 雨伞 yǔ_sǎn|最 zuì 最好 zuì_hǎo cuō|公 gōng 公园 gōng_yuán|写 xiě 写字 xiě_zì xiè|诗 shī 古诗 gǔ_shī|点 diǎn 一点 yì_diǎn|要 yào 想要 xiǎng_yào yāo yǎo|过 guò 过去 guò_qù guō|给 gěi 送给 sòng_gěi jǐ|当 dāng 当时 dāng_shí dàng|串 chuàn 一串 yī_chuàn guàn quàn|们 men 我们 wǒ_men mén|以 yǐ 可以 kě_yǐ sì|成 chéng 成长 chéng_zhǎng|彩 cǎi 彩色 cǎi_sè|半 bàn 一半 yí_bàn pàn|空 kōng 天空 tiān_kōng kòng kǒng|问 wèn 问好 wèn_hǎo|到 dào 到达 dào_dá|方 fāng 方向 fāng_xiàng fáng fǎng páng wǎng fēng|没 méi 没有 méi_yǒu mò me|更 gèng 更好 gèng_hǎo gēng|绿 lǜ 绿色 lǜ_sè lù|出 chū 出来 chū_lái|睡 shuì 睡觉 shuì_jiào|那 nà 那里 nà_lǐ nā nuó nuò nèi nǎ něi né nǎi nè|海 hǎi 大海 dà_hǎi|真 zhēn 真好 zhēn_hǎo|吗 ma 好吗 hǎo_ma má mǎ|同 tóng 同学 tóng_xué tòng|什 shén 什么 shén_me shí|才 cái 刚才 gāng_cái zāi|亮 liàng 月亮 yuè_liàng liáng|时 shí 时间 shí_jiān|候 hòu 时候 shí_hòu|觉 jué 觉得 jué_de jiào|得 dé 得到 dé_dào de děi|自 zì 自己 zì_jǐ
+午 wǔ 中午 zhōng_wǔ|晚 wǎn 晚上 wǎn_shang|昨 zuó 昨天 zuó_tiān|今 jīn 今天 jīn_tiān|年 nián 新年 xīn_nián nìng|影 yǐng 影子 yǐng_zi|前 qián 前面 qián_miàn jiǎn|后 hòu 后面 hòu_miàn|黑 hēi 黑色 hēi_sè|左 zuǒ 左边 zuǒ_biān|右 yòu 右边 yòu_biān|它 tā 它们 tā_men tuó yí|比 bǐ 比赛 bǐ_sài bì pí pǐ|尾 wěi 尾巴 wěi_ba yǐ|巴 ba 尾巴 wěi_ba bā|谁 shuí 是谁 shì_shuí shéi|长 cháng 长短 cháng_duǎn zhǎng|短 duǎn 长短 cháng_duǎn|把 bǎ 一把 yì_bǎ bà pá|伞 sǎn 雨伞 yǔ_sǎn|最 zuì 最好 zuì_hǎo cuō|公 gōng 公园 gōng_yuán|写 xiě 写字 xiě_zì xiè|诗 shī 古诗 gǔ_shī|点 diǎn 一点 yì_diǎn|要 yào 想要 xiǎng_yào yāo yǎo|过 guò 过去 guò_qù guō|给 gěi 送给 sòng_gěi jǐ|当 dāng 当时 dāng_shí dàng|串 chuàn 一串 yí_chuàn guàn quàn|们 men 我们 wǒ_men mén|以 yǐ 可以 kě_yǐ sì|成 chéng 成长 chéng_zhǎng|彩 cǎi 彩色 cǎi_sè|半 bàn 一半 yí_bàn pàn|空 kōng 天空 tiān_kōng kòng kǒng|问 wèn 问好 wèn_hǎo|到 dào 到达 dào_dá|方 fāng 方向 fāng_xiàng fáng fǎng páng wǎng fēng|没 méi 没有 méi_yǒu mò me|更 gèng 更好 gèng_hǎo gēng|绿 lǜ 绿色 lǜ_sè lù|出 chū 出来 chū_lái|睡 shuì 睡觉 shuì_jiào|那 nà 那里 nà_lǐ nā nuó nuò nèi nǎ něi né nǎi nè|海 hǎi 大海 dà_hǎi|真 zhēn 真好 zhēn_hǎo|吗 ma 好吗 hǎo_ma má mǎ|同 tóng 同学 tóng_xué tòng|什 shén 什么 shén_me shí|才 cái 刚才 gāng_cái zāi|亮 liàng 月亮 yuè_liang liáng|时 shí 时间 shí_jiān|候 hòu 时候 shí_hou|觉 jué 觉得 jué_de jiào|得 dé 得到 dé_dào de děi|自 zì 自己 zì_jǐ
 # 3
-己 jǐ 自己 zì_jǐ qǐ|穿 chuān 穿衣 chuān_yī chuàn yuān|衣 yī 衣服 yī_fú yì|服 fú 衣服 yī_fú fù bì bó|快 kuài 快乐 kuài_lè|蓝 lán 蓝天 lán_tiān la|又 yòu 又来 yòu_lái|笑 xiào 笑声 xiào_shēng|着 zhe 看着 kàn_zhe zhāo zháo zhuó|向 xiàng 方向 fāng_xiàng|和 hé 和平 hé_píng hè hú huó huò huo|贝 bèi 贝壳 bèi_ké|娃 wá 娃娃 wá_wá wā guì|挂 guà 挂着 guà_zhe|活 huó 生活 shēng_huó guō|金 jīn 金色 jīn_sè jìn|哥 gē 哥哥 gē_gē|姐 jiě 姐姐 jiě_jiě jù xù zū|弟 dì 弟弟 dì_di tì tuí|叔 shū 叔叔 shū_shū|爷 yé 爷爷 yé_yé|群 qún 一群 yī_qún|竹 zhú 竹子 zhú_zi|牙 yá 牙齿 yá_chǐ yà|用 yòng 用力 yòng_lì|几 jǐ 几个 jǐ_gè jī|步 bù 跑步 pǎo_bù|为 wèi 因为 yīn_wèi wéi|参 cān 参加 cān_jiā cēn shēn|加 jiā 参加 cān_jiā|洞 dòng 山洞 shān_dòng tóng|乌 wū 乌云 wū_yún wù|鸦 yā 乌鸦 wū_yā|处 chù 到处 dào_chù chǔ|找 zhǎo 找到 zhǎo_dào huá|办 bàn 办法 bàn_fǎ|旁 páng 旁边 páng_biān pēng bēng bàng|许 xǔ 许多 xǔ_duō hǔ|法 fǎ 办法 bàn_fǎ|放 fàng 放学 fàng_xué fǎng fāng|进 jìn 进来 jìn_lái|高 gāo 高兴 gāo_xìng gào|住 zhù 记住 jì_zhù|孩 hái 孩子 hái_zi|玩 wán 玩具 wán_jù|吧 ba 好吧 hǎo_ba bā pā|发 fā 发芽 fā_yá fà|芽 yá 发芽 fā_yá|爬 pá 爬山 pá_shān|呀 yā 天呀 tiān_yā ya xiā|久 jiǔ 很久 hěn_jiǔ|回 huí 回家 huí_jiā|全 quán 全家 quán_jiā|变 biàn 变化 biàn_huà|工 gōng 工人 gōng_rén|厂 chǎng 工厂 gōng_chǎng hǎn yán ān|生 shēng 学生 xué_shēng
+己 jǐ 自己 zì_jǐ qǐ|穿 chuān 穿衣 chuān_yī chuàn yuān|衣 yī 衣服 yī_fu yì|服 fú 衣服 yī_fu fù bì bó|快 kuài 快乐 kuài_lè|蓝 lán 蓝天 lán_tiān la|又 yòu 又来 yòu_lái|笑 xiào 笑声 xiào_shēng|着 zhe 看着 kàn_zhe zhāo zháo zhuó|向 xiàng 方向 fāng_xiàng|和 hé 和平 hé_píng hè hú huó huò huo|贝 bèi 贝壳 bèi_ké|娃 wá 娃娃 wá_wa wā guì|挂 guà 挂着 guà_zhe|活 huó 生活 shēng_huó guō|金 jīn 金色 jīn_sè jìn|哥 gē 哥哥 gē_ge|姐 jiě 姐姐 jiě_jie jù xù zū|弟 dì 弟弟 dì_di tì tuí|叔 shū 叔叔 shū_shu|爷 yé 爷爷 yé_ye|群 qún 一群 yì_qún|竹 zhú 竹子 zhú_zi|牙 yá 牙齿 yá_chǐ yà|用 yòng 用力 yòng_lì|几 jǐ 几个 jǐ_gè jī|步 bù 跑步 pǎo_bù|为 wèi 因为 yīn_wèi wéi|参 cān 参加 cān_jiā cēn shēn|加 jiā 参加 cān_jiā|洞 dòng 山洞 shān_dòng tóng|乌 wū 乌云 wū_yún wù|鸦 yā 乌鸦 wū_yā|处 chù 到处 dào_chù chǔ|找 zhǎo 找到 zhǎo_dào huá|办 bàn 办法 bàn_fǎ|旁 páng 旁边 páng_biān pēng bēng bàng|许 xǔ 许多 xǔ_duō hǔ|法 fǎ 办法 bàn_fǎ|放 fàng 放学 fàng_xué fǎng fāng|进 jìn 进来 jìn_lái|高 gāo 高兴 gāo_xìng gào|住 zhù 记住 jì_zhù|孩 hái 孩子 hái_zi|玩 wán 玩具 wán_jù|吧 ba 好吧 hǎo_ba bā pā|发 fā 发芽 fā_yá fà|芽 yá 发芽 fā_yá|爬 pá 爬山 pá_shān|呀 yā 天呀 tiān_yā ya xiā|久 jiǔ 很久 hěn_jiǔ|回 huí 回家 huí_jiā|全 quán 全家 quán_jiā|变 biàn 变化 biàn_huà|工 gōng 工人 gōng_rén|厂 chǎng 工厂 gōng_chǎng hǎn yán ān|生 shēng 学生 xué_shēng
 # 4
-霜 shuāng 冰霜 bīng_shuāng|吹 chuī 吹风 chuī_fēng chuì|落 luò 落叶 luò_yè là lào luō|降 jiàng 下降 xià_jiàng xiáng xiàng|飘 piāo 飘落 piāo_luò|游 yóu 游泳 yóu_yǒng liú|池 chí 水池 shuǐ_chí tuó chè|入 rù 进入 jìn_rù|姓 xìng 姓名 xìng_míng shēng|氏 shì 姓氏 xìng_shì zhī jīng|李 lǐ 李子 lǐ_zi|张 zhāng 一张 yī_zhāng|古 gǔ 古诗 gǔ_shī gù kū|吴 wú 姓吴 xìng_wú tūn|赵 zhào 姓赵 xìng_zhào|钱 qián 钱包 qián_bāo|孙 sūn 孙子 sūn_zi|周 zhōu 周末 zhōu_mò|王 wáng 国王 guó_wáng wàng yù|官 guān 法官 fǎ_guān|清 qīng 清水 qīng_shuǐ qìng|晴 qíng 晴天 qíng_tiān|眼 yǎn 眼睛 yǎn_jīng wěn|睛 jīng 眼睛 yǎn_jīng jǐng|保 bǎo 保护 bǎo_hù|护 hù 保护 bǎo_hù|害 hài 害怕 hài_pà hé|事 shì 事情 shì_qíng zì|情 qíng 心情 xīn_qíng|请 qǐng 请问 qǐng_wèn|让 ràng 让开 ràng_kāi|病 bìng 生病 shēng_bìng|相 xiāng 相信 xiāng_xìn xiàng|遇 yù 遇见 yù_jiàn yóng ǒu|喜 xǐ 喜欢 xǐ_huān xī chì|欢 huān 欢乐 huān_lè|怕 pà 害怕 hài_pà bó|言 yán 语言 yǔ_yán yàn yín|互 hù 互相 hù_xiāng|令 lìng 口令 kǒu_lìng líng lǐng lián|动 dòng 动物 dòng_wù|万 wàn 一万 yī_wàn mò|纯 chún 纯净 chún_jìng|净 jìng 干净 gān_jìng chēng|阴 yīn 阴天 yīn_tiān|雷 léi 打雷 dǎ_léi lèi|电 diàn 电灯 diàn_dēng|阵 zhèn 一阵 yī_zhèn|冰 bīng 冰块 bīng_kuài níng|冻 dòng 冰冻 bīng_dòng|夹 jiā 夹子 jiā_zi gā jiá|忘 wàng 忘记 wàng_jì wáng|井 jǐng 水井 shuǐ_jǐng jìng|村 cūn 村子 cūn_zi|叫 jiào 叫声 jiào_shēng|毛 máo 毛巾 máo_jīn mào|主 zhǔ 主人 zhǔ_rén zhù|席 xí 主席 zhǔ_xí|乡 xiāng 家乡 jiā_xiāng|亲 qīn 亲人 qīn_rén qìng|战 zhàn 战士 zhàn_shì|士 shì 战士 zhàn_shì|想 xiǎng 想要 xiǎng_yào|告 gào 告诉 gào_sù jū gù|诉 sù 告诉 gào_sù|就 jiù 就是 jiù_shì|京 jīng 北京 běi_jīng|安 ān 平安 píng_ān|广 guǎng 广场 guǎng_chǎng yǎn ān|非 fēi 非常 fēi_cháng fěi|常 cháng 非常 fēi_cháng|壮 zhuàng 强壮 qiáng_zhuàng|观 guān 参观 cān_guān guàn|接 jiē 接着 jiē_zhe xié shà chā|再 zài 再见 zài_jiàn|做 zuò 做饭 zuò_fàn|各 gè 各种 gè_zhǒng gě|种 zhǒng 种子 zhǒng_zi chóng zhòng|样 yàng 样子 yàng_zi yáng|伙 huǒ 伙伴 huǒ_bàn huo|伴 bàn 伙伴 huǒ_bàn pàn|却 què 却是 què_shì|也 yě 也是 yě_shì yí|趣 qù 有趣 yǒu_qù cù qū cǒu zōu|这 zhè 这个 zhè_ge zhèi|太 tài 太阳 tài_yáng tā|阳 yáng 阳光 yáng_guāng|道 dào 知道 zhī_dào dǎo|送 sòng 送给 sòng_gěi|忙 máng 很忙 hěn_máng|尝 cháng 品尝 pǐn_cháng|香 xiāng 香味 xiāng_wèi|甜 tián 香甜 xiāng_tián|温 wēn 气温 qì_wēn yùn|暖 nuǎn 温暖 wēn_nuǎn xuān|该 gāi 应该 yīng_gāi|颜 yán 颜色 yán_sè
+霜 shuāng 冰霜 bīng_shuāng|吹 chuī 吹风 chuī_fēng chuì|落 luò 落叶 luò_yè là lào luō|降 jiàng 下降 xià_jiàng xiáng xiàng|飘 piāo 飘落 piāo_luò|游 yóu 游泳 yóu_yǒng liú|池 chí 水池 shuǐ_chí tuó chè|入 rù 进入 jìn_rù|姓 xìng 姓名 xìng_míng shēng|氏 shì 姓氏 xìng_shì zhī jīng|李 lǐ 李子 lǐ_zi|张 zhāng 一张 yì_zhāng|古 gǔ 古诗 gǔ_shī gù kū|吴 wú 姓吴 xìng_wú tūn|赵 zhào 姓赵 xìng_zhào|钱 qián 钱包 qián_bāo|孙 sūn 孙子 sūn_zi|周 zhōu 周末 zhōu_mò|王 wáng 国王 guó_wáng wàng yù|官 guān 法官 fǎ_guān|清 qīng 清水 qīng_shuǐ qìng|晴 qíng 晴天 qíng_tiān|眼 yǎn 眼睛 yǎn_jing wěn|睛 jīng 眼睛 yǎn_jing jǐng|保 bǎo 保护 bǎo_hù|护 hù 保护 bǎo_hù|害 hài 害怕 hài_pà hé|事 shì 事情 shì_qing zì|情 qíng 心情 xīn_qíng|请 qǐng 请问 qǐng_wèn|让 ràng 让开 ràng_kāi|病 bìng 生病 shēng_bìng|相 xiāng 相信 xiāng_xìn xiàng|遇 yù 遇见 yù_jiàn yóng ǒu|喜 xǐ 喜欢 xǐ_huan xī chì|欢 huān 欢乐 huān_lè|怕 pà 害怕 hài_pà bó|言 yán 语言 yǔ_yán yàn yín|互 hù 互相 hù_xiāng|令 lìng 口令 kǒu_lìng líng lǐng lián|动 dòng 动物 dòng_wù|万 wàn 一万 yí_wàn mò|纯 chún 纯净 chún_jìng|净 jìng 干净 gān_jìng chēng|阴 yīn 阴天 yīn_tiān|雷 léi 打雷 dǎ_léi lèi|电 diàn 电灯 diàn_dēng|阵 zhèn 一阵 yí_zhèn|冰 bīng 冰块 bīng_kuài níng|冻 dòng 冰冻 bīng_dòng|夹 jiā 夹子 jiā_zi gā jiá|忘 wàng 忘记 wàng_jì wáng|井 jǐng 水井 shuǐ_jǐng jìng|村 cūn 村子 cūn_zi|叫 jiào 叫声 jiào_shēng|毛 máo 毛巾 máo_jīn mào|主 zhǔ 主人 zhǔ_rén zhù|席 xí 主席 zhǔ_xí|乡 xiāng 家乡 jiā_xiāng|亲 qīn 亲人 qīn_rén qìng|战 zhàn 战士 zhàn_shì|士 shì 战士 zhàn_shì|想 xiǎng 想要 xiǎng_yào|告 gào 告诉 gào_su jū gù|诉 sù 告诉 gào_su|就 jiù 就是 jiù_shì|京 jīng 北京 běi_jīng|安 ān 平安 píng_ān|广 guǎng 广场 guǎng_chǎng yǎn ān|非 fēi 非常 fēi_cháng fěi|常 cháng 非常 fēi_cháng|壮 zhuàng 强壮 qiáng_zhuàng|观 guān 参观 cān_guān guàn|接 jiē 接着 jiē_zhe xié shà chā|再 zài 再见 zài_jiàn|做 zuò 做饭 zuò_fàn|各 gè 各种 gè_zhǒng gě|种 zhǒng 种子 zhǒng_zi chóng zhòng|样 yàng 样子 yàng_zi yáng|伙 huǒ 伙伴 huǒ_bàn huo|伴 bàn 伙伴 huǒ_bàn pàn|却 què 却是 què_shì|也 yě 也是 yě_shì yí|趣 qù 有趣 yǒu_qù cù qū cǒu zōu|这 zhè 这个 zhè_ge zhèi|太 tài 太阳 tài_yáng tā|阳 yáng 阳光 yáng_guāng|道 dào 知道 zhī_dào dǎo|送 sòng 送给 sòng_gěi|忙 máng 很忙 hěn_máng|尝 cháng 品尝 pǐn_cháng|香 xiāng 香味 xiāng_wèi|甜 tián 香甜 xiāng_tián|温 wēn 气温 qì_wēn yùn|暖 nuǎn 温暖 wēn_nuǎn xuān|该 gāi 应该 yīng_gāi|颜 yán 颜色 yán_sè
 # 5
-因 yīn 因为 yīn_wèi|辆 liàng 一辆 yī_liàng|匹 pǐ 一匹 yì_pǐ|册 cè 画册 huà_cè zhà|支 zhī 一支 yī_zhī zhì qí|铅 qiān 铅笔 qiān_bǐ yán|棵 kē 一棵 yī_kē kuǎn kě|架 jià 书架 shū_jià|块 kuài 一块 yī_kuài yué|捉 zhuō 捉鱼 zhuō_yú|急 jí 着急 zháo_jí|直 zhí 一直 yì_zhí|河 hé 小河 xiǎo_hé|行 xíng 行走 xíng_zǒu háng héng xìng hàng|死 sǐ 死去 sǐ_qù|信 xìn 写信 xiě_xìn shēn|跟 gēn 跟着 gēn_zhe|忽 hū 忽然 hū_rán|喊 hǎn 喊叫 hǎn_jiào kàn jiān|身 shēn 身体 shēn_tǐ juān|窝 wō 鸟窝 niǎo_wō|孤 gū 孤单 gū_dān|单 dān 简单 jiǎn_dān chán shàn|都 dōu 都是 dōu_shì dū|邻 lín 邻居 lín_jū|居 jū 邻居 lín_jū jī|招 zhāo 招手 zhāo_shǒu qiáo sháo|呼 hū 招呼 zhāo_hū xiāo xū hè xià|静 jìng 安静 ān_jìng|怎 zěn 怎么 zěn_me|独 dú 单独 dān_dú|跳 tiào 跳绳 tiào_shéng diào táo|绳 shéng 绳子 shéng_zi|讲 jiǎng 讲话 jiǎng_huà|羽 yǔ 羽毛 yǔ_máo hù|戏 xì 游戏 yóu_xì hū|排 pái 排队 pái_duì pǎi bài|篮 lán 篮球 lán_qiú|连 lián 连接 lián_jiē|运 yùn 运动 yùn_dòng yǔn|夜 yè 夜晚 yè_wǎn|思 sī 思念 sī_niàn sāi|光 guāng 月光 yuè_guāng guàng|疑 yí 怀疑 huái_yí níng|举 jǔ 举手 jǔ_shǒu|望 wàng 希望 xī_wàng|低 dī 低头 dī_tóu|故 gù 故事 gù_shì|胆 dǎn 胆小 dǎn_xiǎo tán tǎn dá|敢 gǎn 勇敢 yǒng_gǎn|往 wǎng 往来 wǎng_lái wàng|外 wài 外面 wài_miàn|勇 yǒng 勇敢 yǒng_gǎn|窗 chuāng 窗口 chuāng_kǒu cōng|乱 luàn 乱跑 luàn_pǎo|偏 piān 偏要 piān_yào|散 sàn 散步 sàn_bù sǎn sān|原 yuán 原来 yuán_lái|像 xiàng 好像 hǎo_xiàng|微 wēi 微笑 wēi_xiào|端 duān 端午 duān_wǔ|粽 zòng 粽子 zòng_zi|节 jié 节日 jié_rì jiē|总 zǒng 总是 zǒng_shì|间 jiān 中间 zhōng_jiān jiàn|分 fēn 分开 fēn_kāi fèn fén|豆 dòu 豆子 dòu_zi|肉 ròu 牛肉 niú_ròu rù|带 dài 带来 dài_lái|知 zhī 知道 zhī_dào zhì|据 jù 据说 jù_shuō jū|念 niàn 想念 xiǎng_niàn|虹 hóng 彩虹 cǎi_hóng jiàng hòng gòng|座 zuò 一座 yī_zuò|浇 jiāo 浇水 jiāo_shuǐ|提 tí 提水 tí_shuǐ dī chí shí dǐ|洒 sǎ 洒水 sǎ_shuǐ xǐ xiǎn sěn cuǐ xùn|挑 tiāo 挑水 tiāo_shuǐ tiǎo táo diào tiáo tiao|兴 xìng 高兴 gāo_xìng xīng|镜 jìng 镜子 jìng_zi|拿 ná 拿着 ná_zhe|照 zhào 照片 zhào_piān|千 qiān 一千 yī_qiān|裙 qún 裙子 qún_zi|眉 méi 眉毛 méi_máo|鼻 bí 鼻子 bí_zi|嘴 zuǐ 嘴巴 zuǐ_bā|脖 bó 脖子 bó_zi bō|臂 bì 手臂 shǒu_bì bei|肚 dǔ 肚子 dǔ_zi dù|腿 tuǐ 大腿 dà_tuǐ|脚 jiǎo 小脚 xiǎo_jiǎo jué|蜻 qīng 蜻蜓 qīng_tíng jīng|蜓 tíng 蜻蜓 qīng_tíng diàn|迷 mí 迷路 mí_lù mì|藏 cáng 躲藏 duǒ_cáng zàng zāng|造 zào 建造 jiàn_zào cào cāo
+因 yīn 因为 yīn_wèi|辆 liàng 一辆 yí_liàng|匹 pǐ 一匹 yì_pǐ|册 cè 画册 huà_cè zhà|支 zhī 一支 yì_zhī zhì qí|铅 qiān 铅笔 qiān_bǐ yán|棵 kē 一棵 yì_kē kuǎn kě|架 jià 书架 shū_jià|块 kuài 一块 yí_kuài yué|捉 zhuō 捉鱼 zhuō_yú|急 jí 着急 zháo_jí|直 zhí 一直 yì_zhí|河 hé 小河 xiǎo_hé|行 xíng 行走 xíng_zǒu háng héng xìng hàng|死 sǐ 死去 sǐ_qù|信 xìn 写信 xiě_xìn shēn|跟 gēn 跟着 gēn_zhe|忽 hū 忽然 hū_rán|喊 hǎn 喊叫 hǎn_jiào kàn jiān|身 shēn 身体 shēn_tǐ juān|窝 wō 鸟窝 niǎo_wō|孤 gū 孤单 gū_dān|单 dān 简单 jiǎn_dān chán shàn|都 dōu 都是 dōu_shì dū|邻 lín 邻居 lín_jū|居 jū 邻居 lín_jū jī|招 zhāo 招手 zhāo_shǒu qiáo sháo|呼 hū 招呼 zhāo_hu xiāo xū hè xià|静 jìng 安静 ān_jìng|怎 zěn 怎么 zěn_me|独 dú 单独 dān_dú|跳 tiào 跳绳 tiào_shéng diào táo|绳 shéng 绳子 shéng_zi|讲 jiǎng 讲话 jiǎng_huà|羽 yǔ 羽毛 yǔ_máo hù|戏 xì 游戏 yóu_xì hū|排 pái 排队 pái_duì pǎi bài|篮 lán 篮球 lán_qiú|连 lián 连接 lián_jiē|运 yùn 运动 yùn_dòng yǔn|夜 yè 夜晚 yè_wǎn|思 sī 思念 sī_niàn sāi|光 guāng 月光 yuè_guāng guàng|疑 yí 怀疑 huái_yí níng|举 jǔ 举手 jǔ_shǒu|望 wàng 希望 xī_wàng|低 dī 低头 dī_tóu|故 gù 故事 gù_shi|胆 dǎn 胆小 dǎn_xiǎo tán tǎn dá|敢 gǎn 勇敢 yǒng_gǎn|往 wǎng 往来 wǎng_lái wàng|外 wài 外面 wài_miàn|勇 yǒng 勇敢 yǒng_gǎn|窗 chuāng 窗口 chuāng_kǒu cōng|乱 luàn 乱跑 luàn_pǎo|偏 piān 偏要 piān_yào|散 sàn 散步 sàn_bù sǎn sān|原 yuán 原来 yuán_lái|像 xiàng 好像 hǎo_xiàng|微 wēi 微笑 wēi_xiào|端 duān 端午 duān_wǔ|粽 zòng 粽子 zòng_zi|节 jié 节日 jié_rì jiē|总 zǒng 总是 zǒng_shì|间 jiān 中间 zhōng_jiān jiàn|分 fēn 分开 fēn_kāi fèn fén|豆 dòu 豆子 dòu_zi|肉 ròu 牛肉 niú_ròu rù|带 dài 带来 dài_lái|知 zhī 知道 zhī_dào zhì|据 jù 据说 jù_shuō jū|念 niàn 想念 xiǎng_niàn|虹 hóng 彩虹 cǎi_hóng jiàng hòng gòng|座 zuò 一座 yí_zuò|浇 jiāo 浇水 jiāo_shuǐ|提 tí 提水 tí_shuǐ dī chí shí dǐ|洒 sǎ 洒水 sǎ_shuǐ xǐ xiǎn sěn cuǐ xùn|挑 tiāo 挑水 tiāo_shuǐ tiǎo táo diào tiáo tiao|兴 xìng 高兴 gāo_xìng xīng|镜 jìng 镜子 jìng_zi|拿 ná 拿着 ná_zhe|照 zhào 照片 zhào_piàn|千 qiān 一千 yì_qiān|裙 qún 裙子 qún_zi|眉 méi 眉毛 méi_mao|鼻 bí 鼻子 bí_zi|嘴 zuǐ 嘴巴 zuǐ_ba|脖 bó 脖子 bó_zi bō|臂 bì 手臂 shǒu_bì bei|肚 dù 肚子 dù_zi dǔ|腿 tuǐ 大腿 dà_tuǐ|脚 jiǎo 小脚 xiǎo_jiǎo jué|蜻 qīng 蜻蜓 qīng_tíng jīng|蜓 tíng 蜻蜓 qīng_tíng diàn|迷 mí 迷路 mí_lù mì|藏 cáng 躲藏 duǒ_cáng zàng zāng|造 zào 建造 jiàn_zào cào cāo
 # 6
-蚂 mǎ 蚂蚁 mǎ_yǐ mà mā|蚁 yǐ 蚂蚁 mǎ_yǐ|食 shí 食物 shí_wù sì yì|粮 liáng 粮食 liáng_shí|蜘 zhī 蜘蛛 zhī_zhū|蛛 zhū 蜘蛛 zhī_zhū|网 wǎng 球网 qiú_wǎng|圆 yuán 圆形 yuán_xíng|严 yán 严寒 yán_hán|寒 hán 寒冷 hán_lěng|酷 kù 酷热 kù_rè|暑 shǔ 暑假 shǔ_jià|凉 liáng 凉快 liáng_kuài liàng|晨 chén 早晨 zǎo_chén|细 xì 细小 xì_xiǎo|朝 zhāo 朝霞 zhāo_xiá cháo zhū|霞 xiá 朝霞 zhāo_xiá|夕 xī 夕阳 xī_yáng yì|杨 yáng 杨树 yáng_shù|操 cāo 操场 cāo_chǎng|场 chǎng 操场 cāo_chǎng cháng|拔 bá 拔河 bá_hé bō bié fá bèi|拍 pāi 拍手 pāi_shǒu bó|跑 pǎo 跑步 pǎo_bù páo bó|踢 tī 踢球 tī_qiú dié|铃 líng 铃声 líng_shēng|热 rè 很热 hěn_rè|闹 nào 热闹 rè_nào|锻 duàn 锻炼 duàn_liàn|炼 liàn 锻炼 duàn_liàn|体 tǐ 体育 tǐ_yù tī bèn cuì|之 zhī 之后 zhī_hòu zhū zhì|初 chū 初一 chū_yī|性 xìng 本性 běn_xìng|善 shàn 善良 shàn_liáng|习 xí 学习 xué_xí|教 jiào 教室 jiào_shì jiāo|迁 qiān 搬迁 bān_qiān|贵 guì 宝贵 bǎo_guì|专 zhuān 专心 zhuān_xīn|幼 yòu 幼小 yòu_xiǎo yào|玉 yù 玉石 yù_shí|器 qì 乐器 yuè_qì|义 yì 意义 yì_yì|饭 fàn 米饭 mǐ_fàn|能 néng 能力 néng_lì tái nái nài xióng|饱 bǎo 吃饱 chī_bǎo|茶 chá 喝茶 hē_chá|泡 pào 水泡 shuǐ_pào pāo páo|轻 qīng 轻声 qīng_shēng|鞭 biān 鞭炮 biān_pào|炮 pào 鞭炮 biān_pào bāo páo|首 shǒu 一首 yī_shǒu|踪 zōng 踪影 zōng_yǐng|迹 jì 足迹 zú_jì jī|浮 fú 浮萍 fú_píng|萍 píng 浮萍 fú_píng|泉 quán 泉水 quán_shuǐ|流 liú 流水 liú_shuǐ|柔 róu 温柔 wēn_róu|荷 hé 荷花 hé_huā hè hē|露 lù 露水 lù_shuǐ lòu|角 jiǎo 牛角 niú_jiǎo jué lù gǔ|珠 zhū 露珠 lù_zhū|摇 yáo 摇头 yáo_tóu|躺 tǎng 躺下 tǎng_xià tàng|晶 jīng 水晶 shuǐ_jīng|停 tíng 停下 tíng_xià|展 zhǎn 展开 zhǎn_kāi|透 tòu 透明 tòu_míng shū|翅 chì 翅膀 chì_bǎng|膀 bǎng 翅膀 chì_bǎng pāng páng bàng pǎng|唱 chàng 唱歌 chàng_gē|朵 duǒ 花朵 huā_duǒ|腰 yāo 弯腰 wān_yāo|坡 pō 山坡 shān_pō|沉 chén 沉下 chén_xià|伸 shēn 伸手 shēn_shǒu|潮 cháo 潮湿 cháo_shī|湿 shī 潮湿 cháo_shī|呢 ne 你呢 nǐ_ne ní nǐ nī|闷 mēn 闷热 mēn_rè mèn|消 xiāo 消息 xiāo_xī|息 xī 休息 xiū_xī|搬 bān 搬家 bān_jiā sù|响 xiǎng 响声 xiǎng_shēng|棍 gùn 木棍 mù_gùn hùn āo gǔn|汤 tāng 喝汤 hē_tāng shāng|扇 shàn 扇子 shàn_zi shān|萤 yíng 萤火 yíng_huǒ|牵 qiān 牵手 qiān_shǒu|织 zhī 编织 biān_zhī|斗 dǒu 北斗 běi_dǒu dòu zhǔ|具 jù 玩具 wán_jù|次 cì 一次 yī_cì zī cí|丢 diū 丢下 diū_xià|哪 nǎ 哪里 nǎ_lǐ na né nuó nǎi nà niè něi
+蚂 mǎ 蚂蚁 mǎ_yǐ mà mā|蚁 yǐ 蚂蚁 mǎ_yǐ|食 shí 食物 shí_wù sì yì|粮 liáng 粮食 liáng_shi|蜘 zhī 蜘蛛 zhī_zhū|蛛 zhū 蜘蛛 zhī_zhū|网 wǎng 球网 qiú_wǎng|圆 yuán 圆形 yuán_xíng|严 yán 严寒 yán_hán|寒 hán 寒冷 hán_lěng|酷 kù 酷热 kù_rè|暑 shǔ 暑假 shǔ_jià|凉 liáng 凉快 liáng_kuai liàng|晨 chén 早晨 zǎo_chén|细 xì 细小 xì_xiǎo|朝 zhāo 朝霞 zhāo_xiá cháo zhū|霞 xiá 朝霞 zhāo_xiá|夕 xī 夕阳 xī_yáng yì|杨 yáng 杨树 yáng_shù|操 cāo 操场 cāo_chǎng|场 chǎng 操场 cāo_chǎng cháng|拔 bá 拔河 bá_hé bō bié fá bèi|拍 pāi 拍手 pāi_shǒu bó|跑 pǎo 跑步 pǎo_bù páo bó|踢 tī 踢球 tī_qiú dié|铃 líng 铃声 líng_shēng|热 rè 很热 hěn_rè|闹 nào 热闹 rè_nao|锻 duàn 锻炼 duàn_liàn|炼 liàn 锻炼 duàn_liàn|体 tǐ 体育 tǐ_yù tī bèn cuì|之 zhī 之后 zhī_hòu zhū zhì|初 chū 初一 chū_yī|性 xìng 本性 běn_xìng|善 shàn 善良 shàn_liáng|习 xí 学习 xué_xí|教 jiào 教室 jiào_shì jiāo|迁 qiān 搬迁 bān_qiān|贵 guì 宝贵 bǎo_guì|专 zhuān 专心 zhuān_xīn|幼 yòu 幼小 yòu_xiǎo yào|玉 yù 玉石 yù_shí|器 qì 乐器 yuè_qì|义 yì 意义 yì_yì|饭 fàn 米饭 mǐ_fàn|能 néng 能力 néng_lì tái nái nài xióng|饱 bǎo 吃饱 chī_bǎo|茶 chá 喝茶 hē_chá|泡 pào 水泡 shuǐ_pào pāo páo|轻 qīng 轻声 qīng_shēng|鞭 biān 鞭炮 biān_pào|炮 pào 鞭炮 biān_pào bāo páo|首 shǒu 一首 yì_shǒu|踪 zōng 踪影 zōng_yǐng|迹 jì 足迹 zú_jì jī|浮 fú 浮萍 fú_píng|萍 píng 浮萍 fú_píng|泉 quán 泉水 quán_shuǐ|流 liú 流水 liú_shuǐ|柔 róu 温柔 wēn_róu|荷 hé 荷花 hé_huā hè hē|露 lù 露水 lù_shuǐ lòu|角 jiǎo 牛角 niú_jiǎo jué lù gǔ|珠 zhū 露珠 lù_zhū|摇 yáo 摇头 yáo_tóu|躺 tǎng 躺下 tǎng_xià tàng|晶 jīng 水晶 shuǐ_jīng|停 tíng 停下 tíng_xià|展 zhǎn 展开 zhǎn_kāi|透 tòu 透明 tòu_míng shū|翅 chì 翅膀 chì_bǎng|膀 bǎng 翅膀 chì_bǎng pāng páng bàng pǎng|唱 chàng 唱歌 chàng_gē|朵 duǒ 花朵 huā_duǒ|腰 yāo 弯腰 wān_yāo|坡 pō 山坡 shān_pō|沉 chén 沉下 chén_xià|伸 shēn 伸手 shēn_shǒu|潮 cháo 潮湿 cháo_shī|湿 shī 潮湿 cháo_shī|呢 ne 你呢 nǐ_ne ní nǐ nī|闷 mēn 闷热 mēn_rè mèn|消 xiāo 消息 xiāo_xi|息 xī 休息 xiū_xi|搬 bān 搬家 bān_jiā sù|响 xiǎng 响声 xiǎng_shēng|棍 gùn 木棍 mù_gùn hùn āo gǔn|汤 tāng 喝汤 hē_tāng shāng|扇 shàn 扇子 shàn_zi shān|萤 yíng 萤火 yíng_huǒ|牵 qiān 牵手 qiān_shǒu|织 zhī 编织 biān_zhī|斗 dǒu 北斗 běi_dǒu dòu zhǔ|具 jù 玩具 wán_jù|次 cì 一次 yí_cì zī cí|丢 diū 丢下 diū_xià|哪 nǎ 哪里 nǎ_lǐ na né nuó nǎi nà niè něi
 # 7
-新 xīn 新年 xīn_nián|每 měi 每天 měi_tiān|平 píng 平安 píng_ān pián bìng bēng|她 tā 她们 tā_men jiě chí|些 xiē 一些 yī_xiē suò suō|仔 zǐ 仔细 zǐ_xì zǎi zī|检 jiǎn 检查 jiǎn_chá|查 chá 检查 jiǎn_chá zhā chái|所 suǒ 所以 suǒ_yǐ|钟 zhōng 时钟 shí_zhōng|丁 dīng 园丁 yuán_dīng zhēng|元 yuán 一元 yī_yuán|迟 chí 迟到 chí_dào|洗 xǐ 洗手 xǐ_shǒu xiǎn|背 bèi 后背 hòu_bèi bēi|刚 gāng 刚才 gāng_cái|共 gòng 一共 yī_gòng gōng gǒng hóng|汽 qì 汽车 qì_chē gài yǐ|决 jué 决定 jué_dìng|定 dìng 一定 yí_dìng|已 yǐ 已经 yǐ_jīng sì|经 jīng 已经 yǐ_jīng jìng|物 wù 动物 dòng_wù|通 tōng 交通 jiāo_tōng tòng|注 zhù 注意 zhù_yì zhòu|意 yì 意思 yì_si yī|遍 biàn 一遍 yī_biàn|百 bǎi 一百 yì_bǎi bó mò|舌 shé 舌头 shé_tou guā|鬼 guǐ 鬼脸 guǐ_liǎn|脸 liǎn 洗脸 xǐ_liǎn|准 zhǔn 准备 zhǔn_bèi|第 dì 第一 dì_yī|结 jié 结果 jié_guǒ jiē|掰 bāi 掰开 bāi_kāi|扛 káng 扛起 káng_qǐ gāng|满 mǎn 满月 mǎn_yuè|扔 rēng 扔掉 rēng_diào rèng|摘 zhāi 摘花 zhāi_huā|捧 pěng 捧着 pěng_zhe fèng|瓜 guā 西瓜 xī_guā|抱 bào 抱住 bào_zhù pāo pǒu|蹦 bèng 蹦跳 bèng_tiào|追 zhuī 追赶 zhuī_gǎn duī tuī|吵 chǎo 吵闹 chǎo_nào chāo miǎo chào|胖 pàng 长胖 zhǎng_pàng pán pàn|岁 suì 几岁 jǐ_suì|现 xiàn 现在 xiàn_zài|票 piào 车票 chē_piào piāo|交 jiāo 交通 jiāo_tōng|弓 gōng 弓箭 gōng_jiàn|甘 gān 甘甜 gān_tián hān|棉 mián 棉花 mián_huā|娘 niáng 姑娘 gū_niáng|治 zhì 治病 zhì_bìng chí|燕 yàn 燕子 yàn_zi yān|别 bié 别人 bié_rén biè|干 gān 干净 gān_jìng gàn àn|然 rán 然后 rán_hòu|奇 qí 奇怪 qí_guài jī ǎi yǐ|颗 kē 一颗 yī_kē|瓢 piáo 水瓢 shuǐ_piáo|碧 bì 碧绿 bì_lǜ|吐 tǔ 吐出 tǔ_chū tù|啦 la 好啦 hǎo_la lā|咕 gū 咕咚 gū_dōng gu|咚 dōng 咕咚 gū_dōng|熟 shú 成熟 chéng_shú shóu|掉 diào 掉下 diào_xià nuó|吓 xià 吓人 xià_rén hè hà|鹿 lù 小鹿 xiǎo_lù lǘ|逃 táo 逃跑 táo_pǎo|命 mìng 生命 shēng_mìng|象 xiàng 大象 dà_xiàng|野 yě 野花 yě_huā shù|拦 lán 拦住 lán_zhù|领 lǐng 带领 dài_lǐng|壁 bì 墙壁 qiáng_bì|墙 qiáng 墙上 qiáng_shàng|蚊 wén 蚊子 wén_zi|咬 yǎo 咬人 yǎo_rén jiāo yāo jiǎo|断 duàn 断开 duàn_kāi|您 nín 您好 nín_hǎo|拨 bō 拨开 bō_kāi|甩 shuǎi 甩开 shuǎi_kāi|赶 gǎn 赶快 gǎn_kuài qián|傻 shǎ 傻瓜 shǎ_guā|转 zhuǎn 转身 zhuǎn_shēn zhuàn zhuǎi|卫 wèi 卫生 wèi_shēng|刷 shuā 牙刷 yá_shuā shuà|梳 shū 梳子 shū_zi|巾 jīn 毛巾 máo_jīn|擦 cā 擦手 cā_shǒu|皂 zào 肥皂 féi_zào|澡 zǎo 洗澡 xǐ_zǎo cāo|盆 pén 脸盆 liǎn_pén`;
+新 xīn 新年 xīn_nián|每 měi 每天 měi_tiān|平 píng 平安 píng_ān pián bìng bēng|她 tā 她们 tā_men jiě chí|些 xiē 一些 yì_xiē suò suō|仔 zǐ 仔细 zǐ_xì zǎi zī|检 jiǎn 检查 jiǎn_chá|查 chá 检查 jiǎn_chá zhā chái|所 suǒ 所以 suǒ_yǐ|钟 zhōng 时钟 shí_zhōng|丁 dīng 园丁 yuán_dīng zhēng|元 yuán 一元 yì_yuán|迟 chí 迟到 chí_dào|洗 xǐ 洗手 xǐ_shǒu xiǎn|背 bèi 后背 hòu_bèi bēi|刚 gāng 刚才 gāng_cái|共 gòng 一共 yí_gòng gōng gǒng hóng|汽 qì 汽车 qì_chē gài yǐ|决 jué 决定 jué_dìng|定 dìng 一定 yí_dìng|已 yǐ 已经 yǐ_jīng sì|经 jīng 已经 yǐ_jīng jìng|物 wù 动物 dòng_wù|通 tōng 交通 jiāo_tōng tòng|注 zhù 注意 zhù_yì zhòu|意 yì 意思 yì_si yī|遍 biàn 一遍 yí_biàn|百 bǎi 一百 yì_bǎi bó mò|舌 shé 舌头 shé_tou guā|鬼 guǐ 鬼脸 guǐ_liǎn|脸 liǎn 洗脸 xǐ_liǎn|准 zhǔn 准备 zhǔn_bèi|第 dì 第一 dì_yī|结 jié 结果 jié_guǒ jiē|掰 bāi 掰开 bāi_kāi|扛 káng 扛起 káng_qǐ gāng|满 mǎn 满月 mǎn_yuè|扔 rēng 扔掉 rēng_diào rèng|摘 zhāi 摘花 zhāi_huā|捧 pěng 捧着 pěng_zhe fèng|瓜 guā 西瓜 xī_guā|抱 bào 抱住 bào_zhù pāo pǒu|蹦 bèng 蹦跳 bèng_tiào|追 zhuī 追赶 zhuī_gǎn duī tuī|吵 chǎo 吵闹 chǎo_nào chāo miǎo chào|胖 pàng 长胖 zhǎng_pàng pán pàn|岁 suì 几岁 jǐ_suì|现 xiàn 现在 xiàn_zài|票 piào 车票 chē_piào piāo|交 jiāo 交通 jiāo_tōng|弓 gōng 弓箭 gōng_jiàn|甘 gān 甘甜 gān_tián hān|棉 mián 棉花 mián_huā|娘 niáng 姑娘 gū_niang|治 zhì 治病 zhì_bìng chí|燕 yàn 燕子 yàn_zi yān|别 bié 别人 bié_rén biè|干 gān 干净 gān_jìng gàn àn|然 rán 然后 rán_hòu|奇 qí 奇怪 qí_guài jī ǎi yǐ|颗 kē 一颗 yì_kē|瓢 piáo 水瓢 shuǐ_piáo|碧 bì 碧绿 bì_lǜ|吐 tǔ 吐出 tǔ_chū tù|啦 la 好啦 hǎo_la lā|咕 gū 咕咚 gū_dōng gu|咚 dōng 咕咚 gū_dōng|熟 shú 成熟 chéng_shú shóu|掉 diào 掉下 diào_xià nuó|吓 xià 吓人 xià_rén hè hà|鹿 lù 小鹿 xiǎo_lù lǘ|逃 táo 逃跑 táo_pǎo|命 mìng 生命 shēng_mìng|象 xiàng 大象 dà_xiàng|野 yě 野花 yě_huā shù|拦 lán 拦住 lán_zhù|领 lǐng 带领 dài_lǐng|壁 bì 墙壁 qiáng_bì|墙 qiáng 墙上 qiáng_shàng|蚊 wén 蚊子 wén_zi|咬 yǎo 咬人 yǎo_rén jiāo yāo jiǎo|断 duàn 断开 duàn_kāi|您 nín 您好 nín_hǎo|拨 bō 拨开 bō_kāi|甩 shuǎi 甩开 shuǎi_kāi|赶 gǎn 赶快 gǎn_kuài qián|傻 shǎ 傻瓜 shǎ_guā|转 zhuǎn 转身 zhuǎn_shēn zhuàn zhuǎi|卫 wèi 卫生 wèi_shēng|刷 shuā 牙刷 yá_shuā shuà|梳 shū 梳子 shū_zi|巾 jīn 毛巾 máo_jīn|擦 cā 擦手 cā_shǒu|皂 zào 肥皂 féi_zào|澡 zǎo 洗澡 xǐ_zǎo cāo|盆 pén 脸盆 liǎn_pén`;
 const HZ=(()=>{let k=-1;const out=[];HZ_SRC.split('\n').forEach(l=>{if(l.startsWith('#')){k=+l.slice(1);return}
  l.split('|').forEach(e=>{const [c,p,w,wp,...alt]=e.trim().split(' ');if(c)out.push({c,p,w,wp:wp.replace(/_/g,' '),alt,k})})});return out})();
 // a character with no tone of its own (了 le, 们 men) is never said alone: only its word, and no « hear it » question
@@ -2177,8 +2241,8 @@ GQ.hanzi={first:pk=>pk===ZH,make(pk,k){const out=[];if(pk!==ZH)return out;
  const pool=HZ.filter(x=>x.k<=k),bare=x=>pyBare(x.p);
  const ch=o=>`<b class="ghzo">${esc(o)}</b>`,py=o=>`<b class="gsyl gpy">${esc(o)}</b>`;
  pool.forEach(x=>{const fresh=x.k===k,fix={h:`<b class="ghzo">${esc(x.c)}</b> <b class="gsyl gpy">${esc(x.p)}</b> · ${ruby(x.w,'',0,0)}`,say:hzSay(x)};
-  // hear it, find it: never a character that sounds the same (他 她 tā)
-  const near=shuffle(pool.filter(y=>y.c!==x.c&&bare(y)!==bare(x)&&!y.alt.includes(x.p))).slice(0,3).map(y=>y.c);
+  // hear it, find it: never a character that sounds the same (他 她 tā), nor another one of the word said
+  const near=shuffle(pool.filter(y=>!x.w.includes(y.c)&&y.c!==x.c&&bare(y)!==bare(x)&&!y.alt.includes(x.p))).slice(0,3).map(y=>y.c);
   if(near.length===3&&pyTone(x.p))out.push(hzQ('hl:'+x.c,tt('Écoute. Quel caractère entends-tu ?'),hzSay(x),EAR,x.c,near,fix,fresh,ch));
   // see it, find its pinyin: the other tones of the same syllable, never another reading of the character
   const t=pyTone(x.p);if(t){const b=bare(x),o=[1,2,3,4].filter(v=>v!==t).map(v=>pyMark(b,v)).filter(v=>!x.alt.includes(v));
@@ -2193,9 +2257,9 @@ const pinyinOf=x=>x.wp;
 // CON-42: a character with several readings (朝 zhāo/cháo) said alone after its word can come out in the wrong one
 // (« 朝霞的朝 » read « … de cháo »); tools/voix.mjs gives Chirp the reading in numbered pinyin (zhao1, ü written v)
 const zhPron=()=>Object.fromEntries(HZ.filter(x=>x.alt.length).map(x=>[hzSay(x),[x.c,pyBare(x.p).replace('ü','v')+(pyTone(x.p)||5)]]));
-window.LECT={css,ORDER_ALSO,spellQ,series:(l,id,k)=>lSeries(PACKS[l],id,k),sons:k=>({oral:FR_ORAL,mots:frWordsPic().map(x=>x.p),questions:GQ.sons.make(FR,k)}),zhPron,consignes:()=>[...EX.map(e=>e.say()),tt('Tes mots sont justes ! Mets le point à la fin.'),tt('Regarde le dessin, puis touche la bonne phrase.'),tt('Bravo ! Maintenant, écris-le sans le modèle.'),tt('Regarde bien le modèle, lettre après lettre.'),
+window.LECT={css,sonsEN:()=>({mots:EN_SND,voyelles:[...EN_VOW],jamais:EN_NOT,questions:enSons}),ORDER_ALSO,spellQ,series:(l,id,k)=>lSeries(PACKS[l],id,k),sons:k=>({oral:FR_ORAL,mots:frWordsPic().map(x=>x.p),questions:GQ.sons.make(FR,k)}),zhPron,consignes:()=>[...EX.map(e=>e.say()),...(UIL==='en'?[...Object.values(EN_ASK).map(f=>f()),tt('Écoute bien, puis touche le bon dessin.')]:[]),tt('Tes mots sont justes ! Mets le point à la fin.'),tt('Regarde le dessin, puis touche la bonne phrase.'),tt('Bravo ! Maintenant, écris-le sans le modèle.'),tt('Regarde bien le modèle, lettre après lettre.'),
  tt('Regarde et écoute.'),tt('Le son est ici.'),tt('On lit une syllabe après l’autre.'),tt('Ces deux mots commencent pareil. Écoute bien le son d’après.'),...[1,2,3,4].map(n=>pl(n,tt('Il y a {n} syllabe.',{n}),tt('Il y a {n} syllabes.',{n})))],sndKey,pic:e=>LW.has(lwKey(e))?pe(e):null,route,sayAll,phraseBank,PACKS,graphemes,frSentences,build,firstStep,langs,levels,trialQs,playTrial,testQs,makeQ,MON,
- lastOf:l=>PACKS[l]?lastOf(PACKS[l]):0,exLabel:(l,id)=>{const e=EX.find(x=>x.id===id);return e?[e.icon,e.title()+(langs().length>1&&LANGS[l]?' '+LANGS[l].flag:'')]:['📖',id]},
+ exStep:(l,id)=>{const pk=PACKS[l],f=firstStep(pk,id);return{step:stepFor(pk,id)-f,last:lastOf(pk)-f,had:mastered(pk,id)}},lastOf:l=>PACKS[l]?lastOf(PACKS[l]):0,exLabel:(l,id)=>{const e=EX.find(x=>x.id===id);return e?[e.icon,e.title()+(langs().length>1&&LANGS[l]?' '+LANGS[l].flag:'')]:['📖',id]},
  has:(l,id)=>!!PACKS[l]&&exOf(PACKS[l]).some(e=>e.id===id),exIds:l=>PACKS[l]?exOf(PACKS[l]).map(e=>e.id):[],
  stepName:(l,L)=>{const pk=PACKS[l];return pk&&pk.steps&&pk.steps.length?stepName(pk,Math.max(0,Math.min(L,lastOf(pk)))):''}}; // JEU-91: what a monster of the level taught
 })();
