@@ -979,26 +979,26 @@ scissors|✂️`.split('\n').flatMap(l=>{if(l[0]==='#'){k=+l.slice(1);return[]}c
 // Sentences to put back in order, decodable at their step (tricky words as in Little Wandle: is, I, the from the
 // start; as, and, has, his, her, go, no, to, into, she, he, of, we, me, be in autumn 2; was, you, they, my, by, all,
 // are in spring; said, so, have, like, some, come, do, were, here, little, there, when, what, one, out in summer).
-const EN_SENT=`0|Sam is sad.|I tap the tin.|Dad and Pam sit.|I sit in a pit.|Tim and Sid nap.|Pip is mad at Dad.
-1|The cat is on a mat.|Dad got a big dog.|I can pat the pig.|Go and pat the cat.|The dog sat on a sock.|Tom can kick it.|The duck can run.|Mum got a red cup.|The rat is in the mud.|I got ten eggs.|Pop the pen in a cup.|The rocket is red.
-2|The hen is in the hut.|Dad has a big red bus.|A bat can fit in a bag.|Get the lemon in the bag.
-3|Kim fell off the bed.|Ben had a doll and a bell.|The fox is in the box.|Jim has a red van.|Get the jug and the cup.
-4|A yak can get wet.|Zak can zip up the bag.|The jet is quick.|The chick is on the ship.|I can sing a song.|The king has a ring.|I had chips with fish.|This shell is thin.|The fish is in the bath.
-5|The goat is in the rain.|She can see the moon.|We are all in the boat.|My feet are wet.|He has a book and a coat.|You can see the sheep.
-6|The cow is on the farm.|The owl sat on the chair.|Her hair is long.|My car is in the park.|I can hear a horn.|They are in the garden.
-7|The frog is in the pond.|I like the little star.|Come and swim in the pond.|What is in the tent?|There is a crab on the sand.|We have some sweets.
-8|The boy has a toy.|I can see a bird in the tree.|The girl has a pie.|My shirt is red.|A mouse is in my house.|The girl has a pink shirt.
-9|The snake is in the cake.|The boy has a toy kite.|I like to ride my bike.|Can you see the whale?
-10|The baby is very happy.|A lion is asleep in the shade.|The fairy flies over the snow.|The pony eats the yellow corn.
-11|There are two bears in the wood.|The kangaroo jumps over the rock.|Where did you put my balloon?|I share my pear with you.|We wore our coats at school.
-12|I know how to write my name.|The giraffe has a long neck.|The princess lives in a huge palace.|Can you cross the bridge?|A mouse ran behind the fridge.
-13|The squirrel hides under the table.|I drew a little turtle in pencil.|The apple fell in a puddle.|She won a medal at the hospital.
-14|A butterfly lands on the daisies.|The babies cry all night.|Why is the sky so blue?|I carried the strawberries home.
-15|The children are running to the beach.|He stopped and patted the dog.|My sister is taller than me.|She was hoping to go swimming.|This is the biggest cake ever!
-16|The monkey stole the money.|Mother swan watches her babies.|I want to walk to the football match.|A worm lives in warm soil.|My brother lost a glove on Monday.
-17|I can't find my football.|We didn't see grandma's handbag.|It's time to make some pancakes.|They're sailing around the island.
-18|The kind teacher smiled happily.|Be careful with the sharp knife.|The spider moved slowly and quietly.|The station was full of excitement.
-19|The astronaut looked down at the Earth.|Dinosaurs lived millions of years ago.|The firefighter climbed the tall ladder.|We stayed inside because it was raining.|When the bell rings, we line up.`
+const EN_SENT=`0|Sam is sad.|I tap the tin.|Dad and Pam sit.|I sit in a pit.|Tim and Sid nap.|Pip is mad at Dad.|Nan sits in the tin.|Sid did a dip.|Pip did nip Nan.
+1|The cat is on a mat.|Dad got a big dog.|I can pat the pig.|Go and pat the cat.|The dog sat on a sock.|Tom can kick it.|The duck can run.|Mum got a red cup.|The rat is in the mud.|I got ten eggs.|Pop the pen in a cup.|The rocket is red.|The dog can dig a pit.|Mum is on the red rug.|A duck sat on Ken.
+2|The hen is in the hut.|Dad has a big red bus.|A bat can fit in a bag.|Get the lemon in the bag.|The bug hid in the rug.|Ben fed his big rabbit.|A bat bit Rob on the leg.
+3|Kim fell off the bed.|Ben had a doll and a bell.|The fox is in the box.|Jim has a red van.|Get the jug and the cup.|The bus will not stop.|Jess has a pet fox.|Jeff can fix the van.
+4|A yak can get wet.|Zak can zip up the bag.|The jet is quick.|The chick is on the ship.|I can sing a song.|The king has a ring.|I had chips with fish.|This shell is thin.|The fish is in the bath.|I wish I had a yak.|Dad sang a long song.|We can sing with the fish.
+5|The goat is in the rain.|She can see the moon.|We are all in the boat.|My feet are wet.|He has a book and a coat.|You can see the sheep.|The moon is high tonight.|I need a good book.|The coach is on the road.
+6|The cow is on the farm.|The owl sat on the chair.|Her hair is long.|My car is in the park.|I can hear a horn.|They are in the garden.|My dad has a short beard.|The farmer fed her cow.|I hear an owl at night.
+7|The frog is in the pond.|I like the little star.|Come and swim in the pond.|What is in the tent?|There is a crab on the sand.|We have some sweets.|A frog jumps from the plant.|The train stops at the tent.|We swim when it is hot.
+8|The boy has a toy.|I can see a bird in the tree.|The girl has a pie.|My shirt is red.|A mouse is in my house.|The girl has a pink shirt.|A cloud is in the sky today.|The boy found a round stone.|We play out in the sun.
+9|The snake is in the cake.|The boy has a toy kite.|I like to ride my bike.|Can you see the whale?|My nose is as cold as ice.|The snake woke up at nine.|These five mice like cheese.
+10|The baby is very happy.|A lion is asleep in the shade.|The fairy flies over the snow.|The pony eats the yellow corn.|My baby brother is very sleepy.|The yellow lorry is so slow.|Snow fell on the windy hill.
+11|There are two bears in the wood.|The kangaroo jumps over the rock.|Where did you put my balloon?|I share my pear with you.|We wore our coats at school.|The bear looked for some honey.|Put the pears in the square box.|Who left the door open?
+12|I know how to write my name.|The giraffe has a long neck.|The princess lives in a huge palace.|Can you cross the bridge?|A mouse ran behind the fridge.|The brave knight knocked at the gate.|I write with a large pencil.|The giant sat on the edge.
+13|The squirrel hides under the table.|I drew a little turtle in pencil.|The apple fell in a puddle.|She won a medal at the hospital.|My little camel drinks from a bottle.|She ate the middle of the apple.|We saw a castle on the hill.
+14|A butterfly lands on the daisies.|The babies cry all night.|Why is the sky so blue?|I carried the strawberries home.|Seven puppies play in the field.|Birds fly high in the dry sky.|The spy tried to hide.
+15|The children are running to the beach.|He stopped and patted the dog.|My sister is taller than me.|She was hoping to go swimming.|This is the biggest cake ever!|We were hopping like rabbits.|The smallest kitten was sleeping.|Dad baked the nicest bread.
+16|The monkey stole the money.|Mother swan watches her babies.|I want to walk to the football match.|A worm lives in warm soil.|My brother lost a glove on Monday.|All my brothers can walk fast.|She wants to watch the swans.|The donkey is in the valley.
+17|I can't find my football.|We didn't see grandma's handbag.|It's time to make some pancakes.|They're sailing around the island.|We don't like thunderstorms.|I'll bring my raincoat tomorrow.|Grandpa isn't in the bedroom.
+18|The kind teacher smiled happily.|Be careful with the sharp knife.|The spider moved slowly and quietly.|The station was full of excitement.|The fearless firefighter climbed up.|She opened the box carefully.|Your kindness made me happy.
+19|The astronaut looked down at the Earth.|Dinosaurs lived millions of years ago.|The firefighter climbed the tall ladder.|We stayed inside because it was raining.|When the bell rings, we line up.|The elephant sprayed everyone with water.|My favourite animal is the octopus.|Our teacher told us an exciting story.`
  .split('\n').flatMap(l=>{const[k,...s]=l.split('|');return s.map(x=>({w:x.split(' ').map(t=>({t})),k:+k,p:x}))});
 /* CON-34: little texts in English, for the comprehension of Years 1 and 2 (stories, instructions, facts, a letter, a
    poem): who, where, when, why, the order of events, what a word means, what may happen next. « ## step | title », the
@@ -1120,7 +1120,133 @@ At the museum, Priya heard someone crying behind the biggest skeleton. It was a 
 ? Where does the story happen? | in a museum | at school | in a zoo | at the beach | #1
 ? Why was the dinosaur crying? | It had lost its mum. | It was hungry. | It had hurt its foot. | It was tired. | #3
 ? Why did the floor begin to shake? | The mother dinosaur was coming. | A train went past. | Priya was jumping. | It was a storm. | #7
-? What do you think will happen next? | The dinosaur will find its mum. | Priya will go to sleep. | The museum will move away. | The skeleton will talk. | #7`.split(/^## /m).filter(Boolean).map(b=>{const L=b.trim().split('\n'),[k,title]=L[0].split(' | ');
+? What do you think will happen next? | The dinosaur will find its mum. | Priya will go to sleep. | The museum will move away. | The skeleton will talk. | #7
+## 9 | The white whale
+A white whale swims close to the shore. Jake waves at her from the rocks. She makes a big splash and Jake gets wet! He grins and shakes his coat. The whale dives back home.
+? Where is Jake? | on the rocks | on a boat | in the sea | at home | #2
+? Why does Jake get wet? | The whale makes a splash. | It rains. | He falls in. | He has a bath. | #3
+?? Which sentence tells you that the whale goes away? | 5
+## 9 | A note for Dad
+Dad, I am at the shop with Mum. We need five things to make a cake. The dog is in his bed, so do not wake him. Can you turn the oven on at three? Love, Rose
+? Who wrote the note? | Rose | Mum | Dad | the dog | #5
+? What will Rose and Mum make? | a cake | a bed | a note | a shop | #2
+? Why must Dad be quiet? | The dog is asleep. | The cake is hot. | Mum is ill. | It is late. | #3
+## 10 | Breakfast for a baby bird
+A baby bird sat in a windy nest. He opened his yellow beak and waited. Mother bird flew low over the meadow. She came back with a juicy worm. “Ready?” she said. The baby bird was so greedy that he asked for six more!
+? What did the baby bird eat? | a worm | some bread | a leaf | an egg | #4
+? Where did the mother look for food? | over the meadow | in a shop | in the river | under the nest | #3
+? What does greedy mean here? | wanting a lot of food | very sad | very small | full of sleep | #6
+## 10 | How to grow a sunflower
+Fill a pot with soil. Push one seed into it with your finger. Put the pot by a sunny window and give it a little water every day. In about ten days you will see a tiny green shoot. When it is too big for the pot, plant it outside. Soon it may be taller than you!
+? What do you do with the seed? | push it into the soil | eat it | put it in water | give it to a bird | #2
+? How often do you water it? | every day | one time only | every ten days | never | #3
+? When do you plant it outside? | when it is too big for the pot | on the first day | when it snows | before the shoot comes | #5
+? What is this text for? | It tells you how to do something. | It tells a funny story. | It is a poem. | It is a letter.
+## 11 | The hare and the tortoise
+A hare laughed at a tortoise because she was so slow. “Let us have a race,” said the tortoise. The hare ran off at top speed. He was so sure he would win that he lay down for a nap. The tortoise did not stop. Step by step, she went past the sleeping hare. When he woke up, she was already at the end.
+? Why did the hare laugh? | The tortoise was slow. | The tortoise was lost. | The race was over. | He heard a joke. | #1
+? What did the hare do in the race? | He had a nap. | He had lunch. | He hid. | He went home. | #4
+? Who won the race? | the tortoise | the hare | both of them | nobody | #7
+? What can we learn from this story? | Keep going and do not show off. | Always run fast. | Never have a race. | Sleep in the daytime.
+## 11 | Who wears what?
+Firefighters wear a hard hat and a thick coat to stay safe near flames. Divers wear a tank of air on their back so they can breathe under the sea. Bees can sting, so beekeepers cover their face with a net. In the kitchen, cooks tie back their hair and wear a white apron.
+? Why do divers need a tank? | to breathe under the sea | to keep warm | to carry fish | to swim faster | #2
+? Who covers their face with a net? | beekeepers | cooks | divers | firefighters | #3
+?? Which sentence is about people who work in the kitchen? | 4
+## 12 | The gentle giant
+At the edge of the village lived a giant called Bridget. Her knees were as high as the bridge. Everyone was scared of her huge voice. One night the river rose and the bridge broke. Bridget lay down across the water. All the children walked over her back to the other side. Nobody was scared of her after that.
+? Why were people scared of Bridget? | She had a huge voice. | She ate children. | She broke the bridge. | She lived in a cage. | #3
+? What happened to the bridge? | It broke. | It was painted. | It was burnt. | It was sold. | #4
+? How did Bridget help? | She lay across the water. | She made a boat. | She called for help. | She carried the bridge. | #5
+? Why was nobody scared after that? | They knew that she was kind. | She went away. | She became small. | She lost her voice. | #7
+## 12 | Hedgehogs
+A hedgehog has about five thousand spines on its back. When it is afraid, it rolls up into a ball. It sleeps in the daytime and comes out at night to eat beetles and slugs. When winter comes, it finds a nice dry place under some leaves. There it sleeps until spring.
+? What does a hedgehog do when it is afraid? | It rolls up into a ball. | It climbs a tree. | It runs to the river. | It digs a hole. | #2
+? When does a hedgehog look for food? | at night | at noon | in the morning | in winter | #3
+? How long does its winter sleep last? | until spring | one night | one hour | until Monday | #5
+? Is this text a story or facts? | facts about an animal | a fairy tale | a poem | a list of jokes
+## 13 | The castle in the puddle
+After the storm, there was a big puddle in the middle of the playground. Anil looked into it and saw a castle with purple towers. He put one little finger in the water. The castle began to wobble! A tiny voice said, “Please do not tickle the castle.” Anil giggled and promised to be careful. The next morning, the puddle was gone.
+? What did Anil see in the puddle? | a castle | a fish | a bottle | a camel | #2
+? What happened when he touched the water? | The castle wobbled. | The castle fell down. | It began to snow. | The bell rang. | #4
+? Why was the puddle gone the next day? | The water had dried up. | Someone had sold it. | Anil drank it. | It was night. | #7
+## 13 | At the animal hospital
+Mr Daniel is a vet. On Tuesday morning he looked after a camel with a cough, a turtle with a cracked shell and a squirrel with a sore nostril. The camel had a spoonful of honey. He put a small label on the turtle that said, “Please handle with care.” The squirrel just needed a cuddle. “What an unusual morning!” said Mr Daniel.
+? What is a vet? | a doctor for animals | a doctor for teeth | a zoo | a teacher | #2
+? What was wrong with the turtle? | Its shell was cracked. | It had a cough. | It was lost. | It had a sore leg. | #2
+? What did the camel get? | some honey | a label | a cuddle | a nut | #3
+? What did the squirrel need? | a cuddle | a spoon | a shell | a plaster | #5
+## 14 | Why the sky cries
+“Why does the sky cry?” asked Lily. “It does not cry,” said Grandpa. “The Sun warms the sea, and tiny drops of water fly up into the sky. Up there it is cold, so the drops join together and make clouds. When the clouds get too heavy, the drops fall down again.” “So the rain is the sea on holiday!” said Lily.
+? What warms the sea? | the Sun | the clouds | Grandpa | the Moon | #3
+? What are clouds made of? | tiny drops of water | cotton wool | smoke | feathers | #4
+? When does it rain? | when the clouds are too heavy | when the sky is sad | when Lily cries | when it is night | #5
+?? Which sentence is Lily's funny idea? | 6
+## 14 | Five little ladies
+Five little ladies went up in the sky. One met a bird and it taught her to fly. One met a cloud and she used it to dry. One met the Moon and it let out a sigh. One met a star and she gave it some pie. One met the Sun and she waved him goodbye.
+? Which word rhymes with fly? | dry | bird | cloud | star | #3
+? What did the star get? | some pie | a bird | a cloud | a hat | #5
+? What kind of text is this? | a poem | a letter | a recipe | a list of facts
+## 15 | Stuck in the mud
+It had rained all week, and the field was getting muddier and muddier. Dad's car stopped in the middle. He tried to go forwards, but the wheels were spinning. Everyone got out and pushed. Mud splashed on Grandma's glasses! Then a farmer came by with her tractor. She tied a rope to the car and pulled. Grandma was still laughing when they got home.
+? Why was the field muddy? | It had rained all week. | The farmer watered it. | There was a river. | It was night. | #1
+? What did everyone do first? | They pushed the car. | They called a taxi. | They walked home. | They sat down. | #4
+? Who pulled the car out? | the farmer | Grandma | Dad | the children | #7
+? How did Grandma feel about the day? | She thought it was funny. | She was angry. | She was scared. | She was bored. | #8
+## 15 | The Great Fire of London
+In September 1666, a fire started in a bakery in Pudding Lane. The houses were made of wood and were built very close together. A strong wind was blowing, so the flames jumped from roof to roof. People carried water from the river in leather buckets. After four days, the fire stopped at last. New houses were built with brick and stone.
+? Where did the fire start? | in a bakery | in a boat | in a church | in a school | #1
+? Why did the flames move so fast? | The wind was strong. | People were running. | It was raining. | The river was full. | #3
+? How did people carry the water? | in leather buckets | in bottles | with a hose | in cups | #4
+? Why were the new houses built with brick? | Brick does not burn like wood. | Brick is pretty. | There was no more stone. | The king lived in one. | #6
+## 16 | The swan who wanted to walk
+All the other swans on the lake were happy, but Wanda wanted to see the world. “You cannot walk all the way to the valley,” said her mother. She waddled past the wall, over the hill and along the warm road. She met a donkey, two turkeys and a worm. In the evening her feet hurt. She unfolded her wings. “Oh!” she said. “I forgot that I could fly.”
+? What did Wanda want to do? | see the world | eat a worm | find a lake | learn to swim | #1
+? How did Wanda travel all day? | She walked. | She flew. | She swam. | She rode a donkey. | #3
+? Why did her feet hurt? | She had walked a long way. | A turkey bit her. | The road was icy. | She had new shoes. | #3
+? What had Wanda forgotten? | that she could fly | her lunch | her mother | the way home | #8
+## 16 | Saturday at the market
+Every Saturday I go to the market with Nana. First we always say hello to the man who sells honey. Then Nana wants tomatoes, and she smells each one. Last week it was so warm that we stopped for a watermelon juice. My favourite part is the walk home, when Nana tells me about the market in Jamaica where she grew up.
+? When do they go to the market? | on Saturday | on Monday | every day | on Sunday | #1
+? Why does Nana smell the tomatoes? | to choose the best ones | to make them clean | to make people laugh | because she is hungry | #3
+? Where did Nana grow up? | in Jamaica | in London | in Wales | at the market in England | #5
+? What does the child like best? | the walk home | the honey | the juice | the tomatoes | #5
+## 17 | The snowman's holiday
+“I'm fed up with winter,” said the snowman. “I've never seen the seaside.” So he packed his toothbrush and set off. At the bus stop, Mrs Goodman said, “You can't go to the beach! You'll melt!” The snowman thought about it. “Then I'll go to the North Pole instead,” he said. “It's the only seaside for me!”
+? What did the snowman want to see? | the seaside | the city | a football match | a rainbow | #2
+? Why can't he go to the beach? | He would melt. | It is closed. | He has no bus. | He cannot swim. | #5
+? What does I've mean? | I have | I will | I am | I was | #2
+? Why is the North Pole better for him? | It is very cold there. | It is near his house. | He has a friend there. | There is a bus.
+## 17 | Moonlight and the night animals
+At sunset, daytime animals go to bed, but others wake up. Owls don't make a sound when they fly, so mice can't hear them coming. Bats find their way in the dark by listening to the echo of their own voice. Moths fly towards the streetlight. If you leave a window open, you'll hear foxes calling in the distance. The night isn't empty at all!
+? Why can't mice hear owls? | Owls fly without a sound. | Mice are asleep. | Owls are far away. | Mice have no ears. | #2
+? How do bats find their way? | They listen to an echo. | They follow the moths. | They use a light. | They ask an owl. | #3
+? What does isn't mean? | is not | is it | it is | was not | #6
+?? Which sentence is about moths? | 4
+## 18 | The colourful kite
+Nadia's kite was the most colourful one on the hill. Suddenly the wind pulled it out of her hands. It flew playfully over the trees and landed on the roof of the fire station. Nadia was speechless. A firefighter smiled and climbed up fearlessly. To say thank you, Nadia painted a beautiful picture for the station wall.
+? Why did Nadia lose her kite? | The wind pulled it away. | She sold it. | It was broken. | A bird took it. | #2
+? Where did the kite land? | on the fire station | on the hill | in a tree | in the river | #3
+? What does speechless mean? | not able to say a word | talking a lot | very loud | very happy | #4
+? How did Nadia say thank you? | She painted a picture. | She sang a song. | She gave her kite. | She baked a cake. | #6
+## 18 | Florence Nightingale
+Long ago, Florence Nightingale wanted to be a nurse. During a war, she went to a hospital where soldiers were lying in the darkness and the dirt. Florence and her nurses worked tirelessly. They cleaned the floors and cooked healthy food. At night she walked quietly from bed to bed with her lamp. Because of her kindness, many soldiers got better.
+? What job did Florence want to do? | nurse | soldier | cook | teacher | #1
+? What was the hospital like when she came? | dark and dirty | clean and bright | empty | full of children | #2
+? What did she carry at night? | a lamp | a sword | a tray | a book | #5
+? What does tirelessly mean? | without stopping to rest | very slowly | without any help | in the rain | #3
+## 19 | The library at the bottom of the sea
+An octopus called Octavia owned a library under the sea. With eight arms, she could put away eight books at once. One afternoon a shark swam in and everybody hid. “Please,” he whispered, “do you have a book about making friends?” Octavia found three. The shark read them all. When he looked up, a small crab was next to him, waiting for the next page.
+? Why could Octavia put away eight books at once? | She has eight arms. | She is very strong. | The books are small. | The fish help her. | #2
+? Why did everybody hide? | They were afraid of the shark. | They were playing a game. | The library was closed. | It was dark. | #3
+? What did the shark want? | a book about making friends | something to eat | a quiet place to sleep | a map of the ocean | #4
+? What do you think will happen next? | The shark will read to the crab. | The shark will eat the books. | Octavia will close the library. | The crab will run away. | #7
+## 19 | From a bean to a chocolate bar
+Chocolate begins on a tree. Cacao trees grow in hot, rainy countries such as Ghana. Farmers cut down the big pods and take out the beans. The beans are left in the sunshine to dry, and then they go by ship to a factory. There, they are roasted and crushed into a paste. Sugar and milk are added to make it sweet. Finally, it is poured into moulds and left to cool.
+? Where do cacao trees grow? | in hot, rainy countries | in cold countries | in the sea | in a factory | #2
+? Why are the beans left in the sunshine? | to dry | to grow | to melt | to get sweet | #4
+? What makes the chocolate sweet? | sugar and milk | the sunshine | the big pods | the ship | #6
+? What happens last? | The chocolate cools in moulds. | The beans are roasted. | The pods are cut down. | The beans travel by ship. | #7`.split(/^## /m).filter(Boolean).map(b=>{const L=b.trim().split('\n'),[k,title]=L[0].split(' | ');
  const s=L.slice(1).filter(l=>!l.startsWith('?')).join(' ').split(/(?<=[.!?]”?)\s+(?=[A-Z“])/).map(x=>({w:x.split(' ').map(t=>({t})),p:x}));
  const qs=L.filter(l=>l.startsWith('?')).map(l=>{const [q,...a]=l.replace(/^\?+ /,'').split(' | ').map(x=>x.trim());
   if(l.startsWith('??'))return{q,a:[],pic:false,fix:+a[0]-1,find:true};
@@ -1728,7 +1854,8 @@ const LOOK={b:'dp',d:'bt',p:'bq',q:'pg',m:'n',n:'mu',f:'v',v:'f',s:'zc',z:'s',t:
 const lookOf=(pk,c)=>pk===EN?(c==='e'?'ao':LOOK[c]||''):LOOK[c]||'';
 // CON-179: sentences whose words have a second right order (31/12, every sentence read again without its answer): both are
 // accepted. When the last word may move, its full stop stays at the end of the line, not on the word (looseEnd).
-const ORDER_ALSO={'Dad and Pam sit.':['Pam and Dad sit.'],'Tim and Sid nap.':['Sid and Tim nap.'],'Pip is mad at Dad.':['Dad is mad at Pip.'],'Pop the pen in a cup.':['Pop a pen in the cup.'],
+const ORDER_ALSO={'Pip did nip Nan.':['Nan did nip Pip.'],'My dad has a short beard.':['My short dad has a beard.'],'The boy found a round stone.':['The round boy found a stone.'],'Put the pears in the square box.':['Put the square pears in the box.'],'Who left the door open?':['Who left open the door?'],'The yellow lorry is so slow.':['The slow lorry is so yellow.'],'We saw a castle on the hill.':['We saw the castle on a hill.'],'She opened the box carefully.':['She carefully opened the box.'],'My little camel drinks from a bottle.':['My camel drinks from a little bottle.'],
+ 'Dad and Pam sit.':['Pam and Dad sit.'],'Tim and Sid nap.':['Sid and Tim nap.'],'Pip is mad at Dad.':['Dad is mad at Pip.'],'Pop the pen in a cup.':['Pop a pen in the cup.'],
  'Get the jug and the cup.':['Get the cup and the jug.'],'Ben had a doll and a bell.':['Ben had a bell and a doll.'],'I had chips with fish.':['I had fish with chips.'],'Zak can zip up the bag.':['Zak can zip the bag up.'],
  'He has a book and a coat.':['He has a coat and a book.'],'We are all in the boat.':['We all are in the boat.'],'I can see a bird in the tree.':['I can see the bird in a tree.'],
  'She won a medal at the hospital.':['She won the medal at a hospital.'],'I carried the strawberries home.':['I carried home the strawberries.'],'The kind teacher smiled happily.':['The kind teacher happily smiled.'],
