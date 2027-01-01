@@ -264,10 +264,10 @@ window.GEOQ = (() => {
   const NS = { nord: /*i18n*/'Au nord', sud: /*i18n*/'Au sud', est: /*i18n*/'À l\'est', ouest: /*i18n*/'À l\'ouest' };
   Object.assign(monde, {
     'ou-nord': T(/*i18n*/'La rose des vents, dans le coin de la carte, montre le Nord. Où est le Nord sur la carte ?', DIRS, 'haut',
-      /*i18n*/"Le Nord est en haut de la carte. Le Sud est en bas, l'Est à droite et l'Ouest à gauche.", DIRL, WROSE),
-    'ou-sud': T(/*i18n*/'Où est le Sud sur la carte ?', DIRS, 'bas', /*i18n*/'Le Sud est en bas de la carte, à l\'opposé du Nord.', DIRL, WROSE),
-    'ou-est': T(/*i18n*/"Où est l'Est sur la carte ?", DIRS, 'droite', /*i18n*/"L'Est est à droite de la carte, du côté où le Soleil se lève.", DIRL, WROSE),
-    'ou-ouest': T(/*i18n*/"Où est l'Ouest sur la carte ?", DIRS, 'gauche', /*i18n*/"L'Ouest est à gauche de la carte, du côté où le Soleil se couche.", DIRL, WROSE),
+      /*i18n*/"Sur cette carte, la rose des vents met le Nord en haut. Le Sud est donc en bas, l'Est à droite et l'Ouest à gauche.", DIRL, WROSE),
+    'ou-sud': T(/*i18n*/'Où est le Sud sur la carte ?', DIRS, 'bas', /*i18n*/"Sur cette carte, le Nord est en haut : le Sud est donc en bas, à l'opposé du Nord.", DIRL, WROSE),
+    'ou-est': T(/*i18n*/"Où est l'Est sur la carte ?", DIRS, 'droite', /*i18n*/"Sur cette carte, le Nord est en haut : l'Est est donc à droite, du côté où le Soleil se lève.", DIRL, WROSE),
+    'ou-ouest': T(/*i18n*/"Où est l'Ouest sur la carte ?", DIRS, 'gauche', /*i18n*/"Sur cette carte, le Nord est en haut : l'Ouest est donc à gauche, du côté où le Soleil se couche.", DIRL, WROSE),
     'eu-nord-af': T(/*i18n*/"Sur la carte, où est l'Europe par rapport à l'Afrique ?", ['nord', 'sud', 'est', 'ouest'], 'nord',
       /*i18n*/"L'Europe est au nord de l'Afrique : au-dessus, sur la carte.", NS, WROSE),
     'an-sud': T(/*i18n*/'Quel continent est tout au sud de la Terre ?', ['an', 'eu', 'as', 'oc'], 'an',
