@@ -2530,3 +2530,5 @@ body.battle .frames.summed{row-gap:15px;padding-bottom:12px}body.battle .fcum{bo
 .lastex .item.ex{border:3px solid var(--accent)}.lastex .item.ex .tx b{white-space:normal;text-wrap:balance}.lastex .tx .stars{display:flex;justify-content:flex-start}.lastex .lgo{margin-left:auto;flex:none;font-size:22px;color:var(--accent);padding-right:6px}
 /* MM5-06: the parental gate come back by itself hides the page behind it */
 body:has(>#pgate.again)>.wrap,body:has(>#pgate.again)>[data-behind]{visibility:hidden}
+/* MM5-01: the sign of a purse, on its corner and in its answer */
+.pm{position:relative}.pm .pmsg{position:absolute;left:-10px;top:-12px;width:38px;height:38px}.chsg{display:inline-flex;align-items:center;justify-content:center;gap:10px}.chsg .pmsg{width:32px;height:32px;flex:none}

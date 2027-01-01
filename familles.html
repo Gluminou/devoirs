@@ -2202,6 +2202,7 @@ body.sbx .ftip.own{bottom:auto}
 body.battle .frames.summed{row-gap:15px;padding-bottom:12px}body.battle .fcum{bottom:-13px;min-width:30px;padding:0 6px;font-size:15px;border-width:2px}body.battle .fcum.u{right:-5px}
 .lastex .item.ex{border:3px solid var(--accent)}.lastex .item.ex .tx b{white-space:normal;text-wrap:balance}.lastex .tx .stars{display:flex;justify-content:flex-start}.lastex .lgo{margin-left:auto;flex:none;font-size:22px;color:var(--accent);padding-right:6px}
 body:has(>#pgate.again)>.wrap,body:has(>#pgate.again)>[data-behind]{visibility:hidden}
+.pm{position:relative}.pm .pmsg{position:absolute;left:-10px;top:-12px;width:38px;height:38px}.chsg{display:inline-flex;align-items:center;justify-content:center;gap:10px}.chsg .pmsg{width:32px;height:32px;flex:none}
 </style>
 </head>
 <body>
@@ -5325,6 +5326,8 @@ function pbHiddenQ([j,b,c]){const t=b+c,txt=j===5?tt('Tom a mangé {b} bonbons. 
  return{html:`<p class="pb">${esc(txt)}</p>`,say:txt,a:j===5?t:b,k:'c'+j+'-'+b+'-'+c,l:tt('Fais un dessin dans ta tête, puis écris la réponse.'),
   calc:j===5?[`${b} + ${c} = `,t,'']:j===6?[`${t} − `,b,` = ${c}`]:[`${c} + `,b,` = ${t}`],
   why:j===5?tt('Au début, il avait les bonbons mangés et ceux qui restent : {b} + {c} = {t}.',{b,c,t}):j===6?tt('Les oiseaux envolés, c’est ce qui manque : {t} − {c} = {b}.',{t,c,b}):tt('Les billes gagnées, c’est ce qui manque pour aller de {c} à {t} : {c} + {b} = {t}.',{b,c,t})}}
+const PMS={red:['#E5484D','M24 41C12 32 6 26 6 18 6 12 10.500 8 15.500 8c3.500 0 6.500 2 8.500 5 2-3 5-5 8.500-5C37.500 8 42 12 42 18c0 8-6 14-18 23z'],blue:['#2B5CC8','M9 9h30v30H9z'],green:['#2F9E5B','M24 7l19 33H5z'],yellow:['#F2B705','M24 5l5.700 12.400 13.500 1.600-10 9.200 2.700 13.400L24 34.900l-11.900 6.700 2.700-13.400-10-9.200 13.500-1.600z']};
+const pmSign=cl=>`<svg class="pmsg" viewBox="0 0 48 48" aria-hidden="true"><path d="${PMS[cl][1]}" fill="${PMS[cl][0]}" stroke="#fff" stroke-width="9" stroke-linejoin="round"/><path d="${PMS[cl][1]}" fill="${PMS[cl][0]}" stroke="#2B1E3F" stroke-width="3.500" stroke-linejoin="round"/></svg>`;
 const GEN={
  add:(m,lo=0)=>{const [a,b]=redraw(()=>{if(lo>0){const c=rnd(lo+1,m),a=rnd(1,c-1);return [a,c-a]}const a=rnd(0,m);return [a,rnd(0,m-a)]},([a,b])=>!CPN(m)||cpAdd(a,b));return{q:`${a} + ${b} = ?`,a:a+b,k:`${a}+${b}`,obj:objAdd(a,b),calc:[`${a} + ${b} = `,a+b,''],why:addWhy(a,b)}},
  sub:(m,lo=0)=>{const [a,b]=redraw(()=>{const a=rnd(Math.max(1,lo+1),m);return [a,lo>0?rnd(1,a-1):rnd(0,a)]},([a,b])=>!CPN(m)||a<=20||cpSub(a,b,m));return{q:`${a} − ${b} = ?`,a:a-b,k:`${a}-${b}`,obj:a<30?{k:'take',n:a,b}:undefined,calc:[`${a} − ${b} = `,a-b,''],why:subWhy(a,b)}},
@@ -5690,8 +5693,8 @@ Object.assign(GEN,{
   const trap=Math.random()<.5;let P,S,best;do{P=[make(),make(),make(),make()];S=P.map(sum);best=S.indexOf(Math.max(...S))}
    while(new Set(S).size<4||S.some(v=>v>m)||(trap&&P.some((c,j)=>j!==best&&c.length>P[best].length)===false));
   const ch=[tt('le rouge|porte-monnaie'),tt('le bleu|porte-monnaie'),tt('le vert|porte-monnaie'),tt('le jaune|porte-monnaie')],ans=ch[best],txt=tt('Quel porte-monnaie contient le plus d’argent ?'),
-   CL=['red','blue','green','yellow'],pm=(c,cl)=>`<div class="pm ${cl}">${c.map(v=>`<span class="${v>=5?'bill b'+v:'coin c'+v}">${money(v)}</span>`).join('')}</div>`;
-  return{html:pbq(txt)+`<div class="purses">${P.map((c,j)=>pm(c,CL[j])).join('')}</div>`,say:txt,choices:ch,a:ans,k:'b'+P.map(c=>c.join('.')).join('/'),l:tt('Comparer des porte-monnaie'),calc:['',ans,''],
+   CL=['red','blue','green','yellow'],pm=(c,cl)=>`<div class="pm ${cl}">${pmSign(cl)}${c.map(v=>`<span class="${v>=5?'bill b'+v:'coin c'+v}">${money(v)}</span>`).join('')}</div>`;
+  return{html:pbq(txt)+`<div class="purses">${P.map((c,j)=>pm(c,CL[j])).join('')}</div>`,say:txt,choices:ch,ci:Object.fromEntries(ch.map((c,j)=>[c,pmSign(CL[j])])),a:ans,k:'b'+P.map(c=>c.join('.')).join('/'),l:tt('Comparer des porte-monnaie'),calc:['',ans,''],
    why:tt('Le plus riche est {p} : {a} = {s}. Compte la valeur, pas le nombre de pièces.',{p:ans,a:P[best].map(money).join(' + '),s:money(S[best])})}},
  horloge:(m,lo=0)=>{if(m>=3&&Math.random()<(lo>=2?.6:.4)){const h=rnd(1,12),txt=(h===1?tt('Place la petite aiguille pour qu’il soit 1 heure.'):tt('Place la petite aiguille pour qu’il soit {h} heures.',{h}));
    return{setclock:{from:pick([1,2,3,4,5,6,7,8,9,10,11].filter(x=>x!==h&&Math.abs(x-h)!==1))},html:pbq(txt),say:txt,a:h,k:'s'+h,l:tt('Place la petite aiguille'),calc:[tt('La petite aiguille montre le|horloge')+' ',h,''],
@@ -5861,7 +5864,7 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
   const kp=(q.cmp||q.choices)?null:keypad(d=>{if(locked||typed.length>=(q.col?3:5))return;typed+=d;shown()},()=>{if(locked)return;typed=typed.slice(0,-1);shown()},()=>answer(value()));
   const mh=mathHear(q),chs=!!q.choices&&q.choices.some(c=>hearCh(q,c))&&q.choices.every(c=>!chWord(q,c)||hearCh(q,c)),wrap=(c,b)=>chs?`<div class="gopt">${b}${hearCh(q,c)?`<button class="hear" data-say="${esc(c)}" aria-label="${tt('Écouter {x}',{x:esc(c)})}">🔊</button>`:''}</div>`:b;
   view().innerHTML=`${head(q)}${q.l?`<div class="ql">${esc(q.l)}</div>`:''}${q.html||`<div class="q" id="qq">${esc(q.q)}</div>`}${q.say||mh?`<div class="row"><button class="btn" id="qsay">🔊 ${tt('Écouter')}</button></div>`:''}${q.obj&&!test?objBtn(q):''}
-   ${q.choices?`<div class="choices${chs?' heard':''}${q.pics?' pics':''}${q.row?' c4':''}"${q.pics?` style="--pc:${q.choices.length===3?3:2}"`:''}>${q.choices.map(c=>wrap(c,`<button data-c="${esc(c)}"${q.pics?' class="pic"':/^\p{Extended_Pictographic}/u.test(c)?' class="emo"':''}>${q.pics&&q.pics[c]!=null?q.pics[c]:esc(c)}</button>`)).join('')}</div>`:q.cmp?`<div class="cmp">${['<','=','>'].map(s=>`<button data-c="${s}">${s}</button>`).join('')}</div>`:q.col?'<div class="pose posr" id="ans"><span></span><span></span><span></span></div>':'<div class="answer" id="ans">&nbsp;</div>'}
+   ${q.choices?`<div class="choices${chs?' heard':''}${q.pics?' pics':''}${q.row?' c4':''}"${q.pics?` style="--pc:${q.choices.length===3?3:2}"`:''}>${q.choices.map(c=>wrap(c,`<button data-c="${esc(c)}"${q.pics?' class="pic"':/^\p{Extended_Pictographic}/u.test(c)?' class="emo"':''}>${q.pics&&q.pics[c]!=null?q.pics[c]:q.ci&&q.ci[c]?`<span class="chsg">${q.ci[c]}${esc(c)}</span>`:esc(c)}</button>`)).join('')}</div>`:q.cmp?`<div class="cmp">${['<','=','>'].map(s=>`<button data-c="${s}">${s}</button>`).join('')}</div>`:q.col?'<div class="pose posr" id="ans"><span></span><span></span><span></span></div>':'<div class="answer" id="ans">&nbsp;</div>'}
    <div class="fb" id="fb"></div>${kp?kp.html:''}`;
   view().classList.remove('obon');view().classList.toggle('obq',!!q.obj&&!test);if(q.obj&&!test)objWire(q);
   if(kp)unwire=kp.wire(view());else view().querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>answer(b.dataset.c));
