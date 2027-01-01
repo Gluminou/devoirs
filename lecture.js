@@ -1076,7 +1076,7 @@ Yusuf was standing at the edge of the pool. His legs were shaking. The other chi
 The blue whale is the biggest animal that has ever lived. It is longer than two buses! The cheetah is the fastest animal on land. It can run faster than a car in town. The snail is one of the slowest. It would need more than a day to cross a big park.
 ? Which animal is the biggest? | the blue whale | the cheetah | the snail | the elephant | #1
 ? What is longer than two buses? | a blue whale | a cheetah | a snail | a car | #2
-?? Which sentence tells you how fast a cheetah is? | 4
+?? Which sentence compares the cheetah with a car? | 4
 ## 16 | Monkey's money
 Monkey found some money under a walnut tree. He wanted to buy a football. On the way he met Donkey, who was crying. “I lost all my money,” said Donkey, “and I wanted to buy my mother some honey.” Monkey looked at the coins in his hand. He was quiet for a moment. Then he gave them all to Donkey.
 ? What did Monkey want to buy? | a football | some honey | a walnut | a watch | #2

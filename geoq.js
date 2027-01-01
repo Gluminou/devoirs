@@ -477,7 +477,7 @@ window.GEOQ = (() => {
       ['In the UK, in which season do most leaves fall?', 'autumn', ['spring', 'summer', 'winter'], '🌳', 'In autumn the leaves turn brown and red, and they fall.'],
       ['You see dark grey clouds. What may come soon?', 'rain', ['a rainbow at night', 'the summer', 'a full moon'], '☁️', 'Dark clouds carry a lot of water. Take your raincoat!'],
       ['Which part of the UK gets the most rain?', 'the west', ['the east', 'the middle of the city', 'the south'], '☂️', 'Wet winds come from the Atlantic Ocean, in the west, so it rains more there.'],
-      ['Every day, a class writes « sunny », « cloudy » or « rainy ». What are they studying?', 'the weather', ['the seasons of the Moon', 'the soil', 'the animals'], '📝', 'The weather changes from day to day. We can write it down every day and compare.']],
+      ['Every day, a class writes “sunny”, “cloudy” or “rainy”. What are they studying?', 'the weather', ['the seasons of the Moon', 'the soil', 'the animals'], '📝', 'The weather changes from day to day. We can write it down every day and compare.']],
     pole: [
       ['The North Pole and the South Pole are…', 'very cold', ['very hot', 'full of trees', 'full of cities'], '🧊', 'The Poles are at the top and the bottom of the Earth. There is ice all year.'],
       ['Which animal lives near the South Pole?', 'a penguin', ['a polar bear', 'a camel', 'a lion'], '❄️', 'Penguins live in the south, in Antarctica. Polar bears live in the north, in the Arctic.'],
