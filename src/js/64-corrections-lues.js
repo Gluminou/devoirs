@@ -131,4 +131,4 @@ function corrAll(){const ui=UIL;if(!CORR.RULES[ui])return[];const S=new Set(Obje
  for(let n=0;n<=100;n++)S.add(CORR.phrase(ui,'count',n));for(let n=1;n<=12;n++)S.add(CORR.phrase(ui,'horloge',n));for(let n=1;n<=20;n++)S.add(CORR.phrase(ui,'ordinal',n+'e'));
  if(ui==='en')for(let n=150;n<=1000;n+=50)S.add(CORR.phrase(ui,'graduations',n));
  for(const t in MSTEPS)for(const [l,m] of MSTEPS[t]){if(l>23||!GEN[t])continue;for(let s=0,calm=0,n=0;calm<400;s++,calm=S.size>n?0:calm+1,n=S.size){const q=make({t,m,s});if(q){const a=CORR.phrase(ui,t,q.a);if(a)S.add(a)}}}
- return[...S]}
+ S.delete('');return[...S]}
