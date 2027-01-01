@@ -4,7 +4,10 @@
 // becomes a packet: one ten. At most 19 counters are loose (47 = 3 packets ready, 17 counters), so there is always one
 // packet to make, never forty counters to carry. The mat shows the packets and the counters left, not the number: she
 // writes it herself.
-const objBtn=q=>`<div class="row obtn"><button class="btn" id="obgo" aria-expanded="false"><i class="jet"></i> ${tt('Avec des objets')}</button></div><div id="obmat"></div>`;
+const objBtn=()=>`<button class="btn" id="obgo" aria-expanded="false"><i class="jet"></i> ${tt('Avec des objets')}</button>`;
+// CON-188 (Glums 01/01/2027, « garder cette option pour au début et l'enlever par la suite », on the line of « Écouter »): the
+// mat is for the first two levels of an exercise, until it is mastered; it comes back when a monster sleeps and she gets help
+const objOpen=t=>cdHelp('maths',t)||mStep(t)<2&&!exMastered('maths',t,exLast('maths',t));
 function objWire(q){const go=$('obgo'),mat=$('obmat');if(!go)return;
  go.onclick=()=>{const on=go.getAttribute('aria-expanded')!=='true';objVoice.last='';go.setAttribute('aria-expanded',on);sfx('pop');view().classList.toggle('obon',on);if(typeof hush==='function')hush();
   if(on){const o=q.obj,tens=typeof o==='number'||o.k==='tens';if(typeof o==='number')objTens(mat,o);else if(o.k==='tens')objTens(mat,o.n,o.p);else if(o.k==='fill')objFill(mat,o);
