@@ -63,11 +63,9 @@ function qcmSubject(cat,b,c){
 function exItems(cat,lang){return sThemes(cat,lang).filter(t=>exOpen(cat,t.id)).map(t=>({id:t.id,icon:t.icon,title:t.title,j:sStep(t.id,cat),n:exLast(cat,t.id)+1,m:exMastered(cat,t.id,exLast(cat,t.id)),v:exOwn(cat,t.id)}))}
 // the 10 questions of an exercise: one theme, about half on its newest level
 function exerciseQs(th,cat,step){const top=sLevels(th,cat)[step],pool=sQs(cat).filter(q=>q.th===th&&q.lvl<=top),fresh=pool.filter(q=>q.lvl===top),qs=[],used=new Set();for(let j=0;j<10&&pool.length;j++){const src=j%2===0&&fresh.length?fresh:pool,p=src.filter(q=>!used.has(q.id)).length?src.filter(q=>!used.has(q.id)):pool.filter(q=>!used.has(q.id));if(!p.length)break;const q=pick(p);used.add(q.id);const m=makeSci(sspec(q.id),cat);if(m)qs.push(m)}
- // CON-77: a theme short of questions is completed with the others the Tests have opened, first those asked the same way
- // (« Écoute et choisis le mot bien écrit » for the verbs: nouns, adjectives, little words)
- const lang=cat==='orthographe'?orthLang(th):undefined,L=cL(cat,level(cat,lang),lang),same=new Set(pool.map(q=>q.q));
- const others=shuffle(sQs(cat,lang).filter(q=>q.th!==th&&q.lvl<=L)).sort((a,b)=>same.has(b.q)-same.has(a.q));
- return exFill(qs,()=>{const q=others.shift();return q?makeSci(sspec(q.id),cat):null})}
+ // CON-197: a theme short of questions is completed with its own next levels, the nearest first, up to the end of the class
+ const lang=cat==='orthographe'?orthLang(th):undefined,end=classTop(cat,lang),next=shuffle(sQs(cat).filter(q=>q.th===th&&q.lvl>top&&q.lvl<=end)).sort((a,b)=>a.lvl-b.lvl);
+ return exFill(qs,()=>{const q=next.shift();return q?makeSci(sspec(q.id),cat):null},q=>makeSci(sspec(q.id),cat))}
 
 /* ---------- questions with choices (geography and science) ---------- */
 // Each answer has its own big 🔊 beside it (a separate button, so listening never answers).

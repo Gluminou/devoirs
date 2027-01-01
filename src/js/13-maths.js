@@ -859,16 +859,16 @@ function maths(b,c){
  const N=(C.maths||{}).count||10,qs=[],seen=new Set();let guard=0;
  const step=mStep(E.type),m=mStepMax(E.type,step);E=Object.assign({},E,{step});
  while(qs.length<N&&guard++<500){const q=make({t:E.type,m,lo:stepFloor(E.type,step,cL('maths',level('maths'))),s:Math.floor(Math.random()*1e9)});if(seen.has(q.k))continue;seen.add(q.k);qs.push(q)}
- // CON-77: few different sums (the first doubles, the first coins): completed with the other themes opened by the Tests
- const L=cL('maths',level('maths')),others=exList().filter(e=>e.type!==E.type&&firstLevel(e.type)<=L);
- runMaths(E,exFill(qs,()=>{const e=others.length?pick(others):null,q=e?make(spec(e)):null;if(q)q.other=1;return q}),false)}
+ // CON-197: few different sums (the first doubles, the first coins): completed with the next steps of the same theme
+ const end=exLast('maths',E.type);let n=0;
+ runMaths(E,exFill(qs,()=>{const j=Math.min(end,step+1+Math.floor(n++/60));return j>step?make({t:E.type,m:mStepMax(E.type,j),lo:0,s:Math.floor(Math.random()*1e9)}):null},q=>make({t:E.type,m,lo:0,s:Math.floor(Math.random()*1e9)})),false)}
 
 // test: the answers count (results, levels, mistakes to see again); otherwise it is practice.
 function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.length)}
  let i=0,typed='',ok=0,locked=false,lockAt=0,unwire=null,secs=0;const res=[],day=today(),heardT=new Set();leave=()=>{if(unwire)unwire()};tickStart();const G=guided(!test&&cdHelp('maths',E.type)); // JEU-89
  const R=test?runOpen(run,'maths','',qs.map(runSpec)):null;if(R&&run){i=run.i;ok=run.ok;secs=run.secs||0;[...run.res].forEach((c,j)=>res[j]=c==='1')}
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
- const head=q=>`${dots()}${guideTop(G)}${q.cat&&(test||q.other)?`<div class="qcat">${q.icon} ${esc(q.cat)}</div>`:''}${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}`;
+ const head=q=>`${dots()}${guideTop(G)}${q.cat&&test?`<div class="qcat">${q.icon} ${esc(q.cat)}</div>`:''}${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}`;
  const draw=()=>{if(unwire)unwire();unwire=null;typed='';locked=false;const q=qs[i];
   window.__mathQ=q;window.__mathAnswer=q.a;
   if(q.money)return drawMoney(q);
