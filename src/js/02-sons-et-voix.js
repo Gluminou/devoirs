@@ -199,7 +199,7 @@ const canRecord=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&
 // Sound files Glums chose on 2026-12-20 and 2026-12-21 (Freesound, CC0, list in art/sfx/README.md). They are fetched and decoded
 // at her first touch; until one is ready, or if it fails, the synthesised sound below plays instead.
 // Volume of each file, set so they sit together: frequent ones (pop, swish, tick, coin, step) softer, the error soft, the fire and the big fanfare a little louder.
-const SFX_FILES={ok:.84,ko:.21,hit:.46,victory:.55,flee:.7,pop:.23,swish:.7,tick:.17,open:.38,step:.25,coin:.14,bell:.38,crack:.86,grow:.47,peel:.68,slap:.41,fanfare:.6,bigfanfare:.35,'pet-whoosh':.6,'pet-hoot':.37,'pet-flap':.54,'pet-inhale':.37,'pet-flame':.39,'pet-puff':.49},SFX_V=4,sfxBuf={};
+const SFX_FILES={ok:.84,ko:.21,hit:.46,victory:.55,flee:.9,pop:.23,swish:.7,tick:.17,open:.38,step:.25,coin:.14,bell:.38,crack:.86,grow:.47,peel:.68,slap:.41,fanfare:.6,bigfanfare:.35,'pet-whoosh':.6,'pet-hoot':.37,'pet-flap':.54,'pet-inhale':.37,'pet-flame':.39,'pet-puff':.49},SFX_V=5,sfxBuf={};
 // Each familiar's own sounds (Glums' choices, 2026-12-21), art/sfx/pet/<category>-<n>/<sound>.mp3, with their volume.
 // A familiar's sound not listed here uses the shared one above (the wing flap, first Pixel the owl's, for Bip and Pompon), or the synthesised one.
 const PET_SFX={'maths-1':{'pet-poof':0.63,'pet-pop':0.44,'pet-swirl':0.68},
@@ -230,7 +230,7 @@ let actx;
 function sfxLoad(){if(sfxLoad.done)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}sfxLoad.done=1;
  [...Object.keys(SFX_FILES),...Object.entries(PET_SFX).flatMap(([k,o])=>Object.keys(o).map(n=>k+'/'+n)),...(typeof FX_EL!=='undefined'?FX_EL.map(n=>'fx/'+n):[]),...(window.FAMILIERS?FAMILIERS.sons:[])].filter((n,k,l)=>l.indexOf(n)===k).forEach(n=>fetch(`art/sfx/${n.includes('/')&&!/^(fx|neuf)\//.test(n)?'pet/':''}${n}.mp3?v=${SFX_V}`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((ok,ko)=>actx.decodeAudioData(a,ok,ko))).then(b=>{sfxBuf[n]=b}).catch(()=>{}))}
 addEventListener('pointerdown',sfxLoad,{once:true,capture:true});
-function sfxFile(n,vol){const b=sfxBuf[n];if(!b||!actx)return false;const s=actx.createBufferSource(),g=actx.createGain();g.gain.value=vol??SFX_FILES[n];s.buffer=b;s.connect(g);g.connect(actx.destination);s.start();return true}
+function sfxFile(n,vol){const b=sfxBuf[n];if(!b||!actx)return false;const s=actx.createBufferSource(),g=actx.createGain();g.gain.value=vol??SFX_FILES[n];s.buffer=b;s.connect(g);g.connect(actx.destination);s.start();sfxFile.last=s;return true}
 // a loaded file, later (ms) and at another speed (rate): the battle effects' sounds follow their animation (SON-20)
 function sfxAt(n,vol,ms,rate){const b=sfxBuf[n];if(!b||!actx)return false;try{if(actx.state!=='running')actx.resume();const s=actx.createBufferSource(),g=actx.createGain();g.gain.value=vol;s.buffer=b;s.playbackRate.value=rate||1;s.connect(g);g.connect(actx.destination);s.start(actx.currentTime+Math.max(0,ms||0)/1000)}catch(e){return false}return true}
 function beep(ok){mascot(ok?'happy':'sad');if(ok)themeBurst();try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();sfxLoad();

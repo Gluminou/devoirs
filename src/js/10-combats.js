@@ -387,10 +387,14 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
  fitBoxes(view());if($('again'))$('again').onclick=again;
  /* JEU-106 (Glums 26/12): a lost fight shows the scene, the boxes she lit and the exercise that wakes the monster, no more
     lines of text and numbers, and Gribouille says the nap sentence (already recorded in his voice) */
- if(cd)setTimeout(()=>{if(view().querySelector('.loguide'))gSpeak(napSay(cd.ex.length))},900);
- else if(!first)setTimeout(()=>{if(view().querySelector('.loguide'))gSpeak(easy?G_SAY.lostEasy:G_SAY.lost)},900); // SON-28; the first time, the tip below speaks
+ /* SON-42 (Glums 1/1/2027, « les tam-tams »): flee.mp3 lasts the whole scene and follows its timings in styles.css: three little hops while
+    the monster sways (0.35 to 1.9 s), bongos then a breath while it runs (2.1 to 2.9 s). Gribouille waits until it is gone (LO_GONE), and the
+    sound stops if she leaves the page before the end. Change a timing of .lomon = make the sound again. */
+ const loS=sfxFile.last,loP=view().querySelector('.lostage'),LO_GONE=3000,loT=setInterval(()=>{if(loP.isConnected)return;clearInterval(loT);try{loS.stop()}catch(e){}},100);setTimeout(()=>clearInterval(loT),3500);
+ if(cd)setTimeout(()=>{if(view().querySelector('.loguide'))gSpeak(napSay(cd.ex.length))},LO_GONE);
+ else if(!first)setTimeout(()=>{if(view().querySelector('.loguide'))gSpeak(easy?G_SAY.lostEasy:G_SAY.lost)},LO_GONE); // SON-28; the first time, the tip below speaks
  guideWire(view());
- if(first&&!cd)setTimeout(()=>{guideTip(G_SAY.retry,'#again','cheer');firstTipRoom('#again')},1200); // PAR-34: with a nap there is no « Réessayer » button, Gribouille's box above already explains
+ if(first&&!cd)setTimeout(()=>{guideTip(G_SAY.retry,'#again','cheer');firstTipRoom('#again')},LO_GONE+200); // PAR-34: with a nap there is no « Réessayer » button, Gribouille's box above already explains
  $('done').onclick=()=>go(backTo);view().querySelectorAll('.cdlist [data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
  view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,x.dataset.l||lang||'fr-FR',.7))}
 

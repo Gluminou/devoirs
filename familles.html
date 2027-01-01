@@ -2683,7 +2683,7 @@ async function recordClip(ms=3500){const st=await navigator.mediaDevices.getUser
  return new Promise(res=>{mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());res(URL.createObjectURL(new Blob(ch,{type:mr.mimeType||'audio/mp4'})))};mr.start();setTimeout(()=>{if(mr.state!=='inactive')mr.stop()},ms)})}
 const canRecord=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 
-const SFX_FILES={ok:.84,ko:.21,hit:.46,victory:.55,flee:.7,pop:.23,swish:.7,tick:.17,open:.38,step:.25,coin:.14,bell:.38,crack:.86,grow:.47,peel:.68,slap:.41,fanfare:.6,bigfanfare:.35,'pet-whoosh':.6,'pet-hoot':.37,'pet-flap':.54,'pet-inhale':.37,'pet-flame':.39,'pet-puff':.49},SFX_V=4,sfxBuf={};
+const SFX_FILES={ok:.84,ko:.21,hit:.46,victory:.55,flee:.9,pop:.23,swish:.7,tick:.17,open:.38,step:.25,coin:.14,bell:.38,crack:.86,grow:.47,peel:.68,slap:.41,fanfare:.6,bigfanfare:.35,'pet-whoosh':.6,'pet-hoot':.37,'pet-flap':.54,'pet-inhale':.37,'pet-flame':.39,'pet-puff':.49},SFX_V=5,sfxBuf={};
 const PET_SFX={'maths-1':{'pet-poof':0.63,'pet-pop':0.44,'pet-swirl':0.68},
  'maths-2':{'pet-chime':0.68,'pet-twinkle':0.62},
  'dictee-0':{'pet-meow':0.68,'pet-pop':0.51},
@@ -2709,7 +2709,7 @@ let actx;
 function sfxLoad(){if(sfxLoad.done)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}sfxLoad.done=1;
  [...Object.keys(SFX_FILES),...Object.entries(PET_SFX).flatMap(([k,o])=>Object.keys(o).map(n=>k+'/'+n)),...(typeof FX_EL!=='undefined'?FX_EL.map(n=>'fx/'+n):[]),...(window.FAMILIERS?FAMILIERS.sons:[])].filter((n,k,l)=>l.indexOf(n)===k).forEach(n=>fetch(`art/sfx/${n.includes('/')&&!/^(fx|neuf)\//.test(n)?'pet/':''}${n}.mp3?v=${SFX_V}`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(a=>new Promise((ok,ko)=>actx.decodeAudioData(a,ok,ko))).then(b=>{sfxBuf[n]=b}).catch(()=>{}))}
 addEventListener('pointerdown',sfxLoad,{once:true,capture:true});
-function sfxFile(n,vol){const b=sfxBuf[n];if(!b||!actx)return false;const s=actx.createBufferSource(),g=actx.createGain();g.gain.value=vol??SFX_FILES[n];s.buffer=b;s.connect(g);g.connect(actx.destination);s.start();return true}
+function sfxFile(n,vol){const b=sfxBuf[n];if(!b||!actx)return false;const s=actx.createBufferSource(),g=actx.createGain();g.gain.value=vol??SFX_FILES[n];s.buffer=b;s.connect(g);g.connect(actx.destination);s.start();sfxFile.last=s;return true}
 function sfxAt(n,vol,ms,rate){const b=sfxBuf[n];if(!b||!actx)return false;try{if(actx.state!=='running')actx.resume();const s=actx.createBufferSource(),g=actx.createGain();g.gain.value=vol;s.buffer=b;s.playbackRate.value=rate||1;s.connect(g);g.connect(actx.destination);s.start(actx.currentTime+Math.max(0,ms||0)/1000)}catch(e){return false}return true}
 function beep(ok){mascot(ok?'happy':'sad');if(ok)themeBurst();try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();sfxLoad();
  if(sfxFile(ok?'ok':'ko'))return;
@@ -5184,10 +5184,11 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
   ${easy?`<p class="next">${tt('Prochain monstre : niveau {L}, {name}',{L:level(cat,lang)+1,name:esc(monsterName(level(cat,lang),cat,lang))})}</p>`:''}
   <div class="row">${cd?'':`<button class="btn main big" id="again">${easy?tt('Combattre le suivant'):tt('Réessayer')}</button>`}<button class="btn big" id="done">${tt('Terminer')}</button></div></div>`;
  fitBoxes(view());if($('again'))$('again').onclick=again;
- if(cd)setTimeout(()=>{if(view().querySelector('.loguide'))gSpeak(napSay(cd.ex.length))},900);
- else if(!first)setTimeout(()=>{if(view().querySelector('.loguide'))gSpeak(easy?G_SAY.lostEasy:G_SAY.lost)},900); // SON-28; the first time, the tip below speaks
+ const loS=sfxFile.last,loP=view().querySelector('.lostage'),LO_GONE=3000,loT=setInterval(()=>{if(loP.isConnected)return;clearInterval(loT);try{loS.stop()}catch(e){}},100);setTimeout(()=>clearInterval(loT),3500);
+ if(cd)setTimeout(()=>{if(view().querySelector('.loguide'))gSpeak(napSay(cd.ex.length))},LO_GONE);
+ else if(!first)setTimeout(()=>{if(view().querySelector('.loguide'))gSpeak(easy?G_SAY.lostEasy:G_SAY.lost)},LO_GONE); // SON-28; the first time, the tip below speaks
  guideWire(view());
- if(first&&!cd)setTimeout(()=>{guideTip(G_SAY.retry,'#again','cheer');firstTipRoom('#again')},1200); // PAR-34: with a nap there is no « Réessayer » button, Gribouille's box above already explains
+ if(first&&!cd)setTimeout(()=>{guideTip(G_SAY.retry,'#again','cheer');firstTipRoom('#again')},LO_GONE+200); // PAR-34: with a nap there is no « Réessayer » button, Gribouille's box above already explains
  $('done').onclick=()=>go(backTo);view().querySelectorAll('.cdlist [data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
  view().querySelectorAll('.recap [data-n]').forEach(x=>x.onclick=()=>speak(x.dataset.n,x.dataset.l||lang||'fr-FR',.7))}
 
