@@ -104,7 +104,7 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
     if(!v)return;if(v===aim)return go();
     aim=v;aimEl=t;mapAim(mp,parts);sfx('pop');const m=$('maim');if(m)m.hidden=false})}
   const said=q.voice||q.say;voxPre([said,...(q.noHear?[]:(q.choices||[]).map(id=>cap(label(q,id)))),q.fix],V);
-  $('qsay').onclick=()=>speak(said,V,SAY);setTimeout(()=>{if(!G.demo)speak(said,V,SAY)},250)};
+  $('qsay').onclick=()=>speak(said,V,SAY);setTimeout(()=>{if(!G.demo)speak(said,V,SAY)},250);if(!G.demo)aloneStart(view().querySelector('.gchoices'),V,q.keepPics)};
  // the right place on a map, in green
  const mapSolve=(svg,q)=>{if(svg&&q.kind!=='continent'){svg.classList.add('solved');svg.querySelectorAll(q.good||(q.kind==='oceans'?`[data-o="${q.a}"]`:q.kind==='continents'?`[data-c="${q.a}"]`:`[data-id="${q.a}"]`)).forEach(p=>p.classList.add('good'))}};
  const goodHTML=q=>`<div class="good">${q.ans!=null?`${tt('La bonne réponse :')} <b>${esc(q.ans)}</b>`:`<b>${esc(q.fixShow||q.fix)}</b>`}</div>${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}`;

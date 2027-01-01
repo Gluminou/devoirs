@@ -2216,6 +2216,7 @@ body:has(>#pgate.again)>.wrap,body:has(>#pgate.again)>[data-behind]{visibility:h
 .motif.rang .void b{border:2px dashed var(--line)}.motif.rang .ask b{border:3px dashed var(--accent);color:var(--accent);font-family:var(--display)}.motif.rang .ask i{color:var(--accent);font-weight:800}.motif.rang .rkd{align-self:flex-start;line-height:1.25}
 .frang{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0}.frg{display:inline-flex;gap:3px;padding:5px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}.frd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px;border-radius:9px}.frd b{font-size:23px;line-height:1.1}.frd .ico,.frd img{width:1.1em;height:1.1em}.frd.end{box-shadow:0 0 0 3px var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent)}.frd.end i{color:var(--ok);font-weight:800}
 .pm{position:relative}.pm .pmsg{position:absolute;left:-10px;top:-12px;width:38px;height:38px}.chsg{display:inline-flex;align-items:center;justify-content:center;gap:10px}.chsg .pmsg{width:32px;height:32px;flex:none}
+.alonewait .hear,.alonewait .cpic{visibility:hidden}.alone .hear,.alone:not(.keeppic) .cpic{display:none!important}.helped .hear,.helped .cpic{animation:aloneback .4s ease-out}@keyframes aloneback{from{opacity:0;transform:scale(.7)}}
 </style>
 </head>
 <body>
@@ -5900,7 +5901,8 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
   if(kp)unwire=kp.wire(view());else view().querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>answer(b.dataset.c));
   if(q.say){voxPre([q.say]);$('qsay').onclick=()=>speak(q.say,UI_VOICE,.8);setTimeout(()=>{if(!G.demo)speak(q.say,UI_VOICE,.8)},300)}
   else if(mh)hearIt(q,mh);
-  view().querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say,UI_VOICE,.8))};
+  view().querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say,UI_VOICE,.8));
+  if(!G.demo)aloneStart(view().querySelector('.choices.heard'),UI_VOICE)};
  const hearIt=(q,t)=>{voxPre([t]);$('qsay').onclick=()=>speak(t,UI_VOICE,.8);if(heardT.has(t)&&!hearAll())return;heardT.add(t);setTimeout(()=>{if(qs[i]===q&&!locked)speak(t,UI_VOICE,.8)},300)};
  const drawMoney=q=>{const sel=new Set(),mh=mathHear(q);let told=false;
   view().innerHTML=`${head(q)}<div class="ql">${esc(q.l)}</div>${mh?`<div class="row"><button class="btn" id="qsay">🔊 ${tt('Écouter')}</button></div>`:''}<div class="target">${money(q.money.target)}</div>
@@ -6391,7 +6393,7 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
     if(!v)return;if(v===aim)return go();
     aim=v;aimEl=t;mapAim(mp,parts);sfx('pop');const m=$('maim');if(m)m.hidden=false})}
   const said=q.voice||q.say;voxPre([said,...(q.noHear?[]:(q.choices||[]).map(id=>cap(label(q,id)))),q.fix],V);
-  $('qsay').onclick=()=>speak(said,V,SAY);setTimeout(()=>{if(!G.demo)speak(said,V,SAY)},250)};
+  $('qsay').onclick=()=>speak(said,V,SAY);setTimeout(()=>{if(!G.demo)speak(said,V,SAY)},250);if(!G.demo)aloneStart(view().querySelector('.gchoices'),V,q.keepPics)};
  const mapSolve=(svg,q)=>{if(svg&&q.kind!=='continent'){svg.classList.add('solved');svg.querySelectorAll(q.good||(q.kind==='oceans'?`[data-o="${q.a}"]`:q.kind==='continents'?`[data-c="${q.a}"]`:`[data-id="${q.a}"]`)).forEach(p=>p.classList.add('good'))}};
  const goodHTML=q=>`<div class="good">${q.ans!=null?`${tt('La bonne réponse :')} <b>${esc(q.ans)}</b>`:`<b>${esc(q.fixShow||q.fix)}</b>`}</div>${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}`;
  function answer(v,el){if(locked){if(!fixWaiting()&&tapLate(lockAt))next();return}if(!v)return;locked=true;lockAt=performance.now();const q=qs[i],right=v===q.a,ag=G.again;if(!ag){res[i]=right;if(right)ok++}G.pend=G.on&&!ag&&!right;beep(right);secs+=tick();track('reponse',{c:cat,k:qKey(q),r:right,sec:tickLast,m:test?'test':'ex',cor:ag?1:0});
@@ -9270,6 +9272,17 @@ function corrAll(){const ui=UIL;if(!CORR.RULES[ui])return[];const S=new Set(Obje
  if(ui==='en')for(let n=150;n<=1000;n+=50)S.add(CORR.phrase(ui,'graduations',n));
  for(const t in MSTEPS)for(const [l,m] of MSTEPS[t]){if(l>23||!GEN[t])continue;for(let s=0,calm=0,n=0;calm<400;s++,calm=S.size>n?0:calm+1,n=S.size){const q=make({t,m,s});if(q){const a=CORR.phrase(ui,t,q.a);if(a)S.add(a)}}}
  return[...S]}
+const ALONE={fr:21,en:12};let aloneT=0;
+const readsAlone=lg=>{const l=String(lg||UI_VOICE).slice(0,2),k=ALONE[l];return !!k&&!hearAll()&&catLangs('lecture').some(x=>x.slice(0,2)===l&&level('lecture',x)>=k)};
+function aloneStart(box,lg,keepPics){clearTimeout(aloneT);if(!box||!readsAlone(lg)||!box.querySelector(keepPics?'.hear':'.hear,.cpic'))return;
+ box.classList.add('alonewait');requestAnimationFrame(()=>requestAnimationFrame(()=>{box.classList.remove('alonewait');if(box.isConnected&&!box.querySelector('.ok,.no'))aloneHide(box,keepPics)}))}
+function aloneHide(box,keepPics){
+ const rows=[...box.querySelectorAll('.gopt')],cols=getComputedStyle(box).gridTemplateColumns;
+ rows.map(r=>r.getBoundingClientRect().height).forEach((h,j)=>{rows[j].style.minHeight=h+'px'});
+ if(/px/.test(cols))box.style.gridTemplateColumns=cols;
+ addEventListener('resize',()=>{rows.forEach(r=>{r.style.minHeight=''});box.style.gridTemplateColumns=''},{once:true});
+ box.classList.add('alone');if(keepPics)box.classList.add('keeppic');
+ const t=aloneT=setTimeout(()=>{if(t===aloneT&&box.isConnected&&!box.querySelector('.ok,.no'))box.classList.replace('alone','helped')},window.ALONE_MS||10000)}
 function sfDay(){try{const d=localStorage.getItem(SF_K);return d&&d>'0000-00-00'?d:''}catch(e){return ''}}
 function sfNote(d){SF.d=d;try{localStorage.setItem(SF_K,d||'0000-00-00')}catch(e){}}
 function saveFail(k,s,b){if(SBX||String(k).indexOf('devoirs.')!==0||typeof s!=='string')return;

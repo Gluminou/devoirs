@@ -140,7 +140,7 @@ window.GEOQ = (() => {
   const topPic = id => { const r = { poubelle: 13, lavabo: 20 }[id] || 30; return svg(`${-r} ${-r} ${2 * r} ${2 * r}`, TOP[id][1](1), 'gpic'); };
   function planQ() {
     const m = rnd(2), t = rnd(4), base = { pic: classPlan(m), v: t + '' + m };
-    const four = (a, others, say, fix) => Object.assign(base, { say, a, choices: shuf([a, ...others]), labels: Object.fromEntries([a, ...others].map(x => [x, tn(TOP[x][0])])), pics: Object.fromEntries([a, ...others].map(x => [x, topPic(x)])), fix });
+    const four = (a, others, say, fix) => Object.assign(base, { say, a, choices: shuf([a, ...others]), labels: Object.fromEntries([a, ...others].map(x => [x, tn(TOP[x][0])])), pics: Object.fromEntries([a, ...others].map(x => [x, topPic(x)])), keepPics: 1, fix });
     if (t === 0) return four('bureau', ['lavabo', 'lecture', 'poubelle'], tt('Sur le plan de la classe, qu\'y a-t-il juste devant le tableau ?'), tt('Juste devant le tableau, il y a le bureau de la maîtresse.'));
     if (t === 1) return four('poubelle', ['bureau', 'lecture', 'lavabo'], tt('Sur le plan de la classe, qu\'est-ce qui est tout près de la porte ?'), tt('Tout près de la porte, il y a la poubelle.'));
     const win = t === 2, right = !m; // windows and reading corner are on the right of the plan, on the left when mirrored
@@ -181,7 +181,7 @@ window.GEOQ = (() => {
   }
   const placePic = id => svg('-54 -80 108 86', PLACE[id][1], 'gpic');
   const placeQ = (ids, a, say, fix, pathTo, avoid) => { const others = shuf(ids.filter(x => x !== a && !avoid.includes(x))).slice(0, 3), ch = [a, ...others];
-    return { say, pic: town(ids, pathTo), a, choices: shuf(ch.slice()), labels: Object.fromEntries(ch.map(x => [x, tn(PLACE[x][0])])), pics: Object.fromEntries(ch.map(x => [x, placePic(x)])), fix, v: ids.join('') + (pathTo || '') }; };
+    return { say, pic: town(ids, pathTo), a, choices: shuf(ch.slice()), labels: Object.fromEntries(ch.map(x => [x, tn(PLACE[x][0])])), pics: Object.fromEntries(ch.map(x => [x, placePic(x)])), keepPics: 1, fix, v: ids.join('') + (pathTo || '') }; };
   function walkQ() {
     const ids = shuf(Object.keys(PLACE)), h = ids.indexOf('maison');
     let t; do t = rnd(6); while (t === h);

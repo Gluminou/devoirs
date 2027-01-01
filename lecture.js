@@ -1824,7 +1824,8 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   // word hides after its time, the 👁️ button shows it again for the same time
   // SON-11: q.say may be a list, said one after the other with a short pause (the sound to find, alone, then the word)
   if(q.g){const sq=()=>!q.say?sayUI(say):Array.isArray(q.say)?q.say.reduce((P,t,n)=>P.then(()=>alive&&qs[i]===q?(n?new Promise(r=>setTimeout(r,t.length<4||q.say[n-1].length<4?600:350)):Promise.resolve()).then(()=>alive&&qs[i]===q&&speak(t,pk.code,.8)):null),Promise.resolve()):speak(q.say,pk.code,.8);
-   view().querySelectorAll('[data-lsay]').forEach(b=>b.onclick=()=>speak(b.dataset.lsay,pk.code,.8));$('lqsay').onclick=sq;setTimeout(()=>{if(alive&&qs[i]===q&&!G.demo)sq()},250);
+   view().querySelectorAll('[data-lsay]').forEach(b=>b.onclick=()=>speak(b.dataset.lsay,pk.code,.8));$('lqsay').onclick=sq;if(!G.demo)aloneStart(view().querySelector('.lwords'),pk.code); // CON-196
+   setTimeout(()=>{if(alive&&qs[i]===q&&!G.demo)sq()},250);
    if(q.flash&&!calm(q)&&!G.demo){const fl=()=>{const w=view().querySelector('.lflash');if(!w)return;w.classList.remove('gone');setTimeout(()=>{if(alive&&qs[i]===q)w.classList.add('gone')},q.flash)};
     // CON-113 (atelier 10): the word waits until she is ready and touches « Montre le mot »; then it shows for its time
     const fw=view().querySelector('.lflash'),ag=$('lagain');if(fw){fw.classList.add('gone');ag.hidden=true;fw.insertAdjacentHTML('afterend',`<button class="btn main big lready" id="lready">${esc(tt('Montre le mot'))}</button>`);
