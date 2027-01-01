@@ -127,7 +127,7 @@ function mapSVG(o){const v=GEO.views[o.view||'world'],hi=o.hi,k=v[2]/960;
   <rect x="${v[0]-50}" y="${v[1]-50}" width="${v[2]+100}" height="${v[3]+100}" fill="#A9DAF3"/><rect x="${v[0]-50}" y="${v[1]-50}" width="${v[2]+100}" height="${v[3]+100}" fill="url(#mwav)"/>
   ${oceansOf().map(x=>`<path class="oc${hi===x.id?' hi':''}" data-o="${x.id}" d="${x.d}"/>`).join('')}
   ${o.feats?featSVG(o,k,true):''}<g class="lands" filter="url(#mrel)">${landsOf(o.view).map(r=>`<path class="rg" data-id="${r.id}" data-c="${contReg(r)}" d="${r.d}" fill="${fill(r)}" style="--f:${fill(r)}" stroke="${stroke(r)}"/>`).join('')}</g>
-  ${o.feats?featSVG(o,k):''}<g class="mdeco" aria-hidden="true">${mapDeco(o.view||'world',v,o.rose)}</g><g class="mfx"></g></svg>`}
+  ${o.feats?featSVG(o,k):''}${o.dots?`<g class="mdots" aria-hidden="true">${o.dots.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.8"/>`).join('')}</g>`:''}<g class="mdeco" aria-hidden="true">${mapDeco(o.view||'world',v,o.rose)}</g><g class="mfx"></g></svg>`}
 // The places of GEO.feat on a map: o.feats = the ones to draw, o.fhi = the one asked about (the others are left out then).
 // A line (river, mountains) gets a wide invisible copy so a finger finds it; mountains get little peaks along the line.
 // seas (t 'sea', the United Kingdom and China) are drawn under the land: featSVG(o,k,true) draws them, featSVG(o,k) the rest
@@ -332,7 +332,7 @@ const gStepPool=(k,j)=>[...new Set(geoAll().filter(l=>l.kind===k).slice(0,j+1).f
 // Places of one kind she can practise: the levels already reached, or at least the first level of that kind.
 function geoPool(k,L){const lv=geoAll().filter(l=>l.kind===k);if(!lv.length)return[];return [...new Set(lv.filter(l=>l.at<=Math.max(L,lv[0].at)).flatMap(l=>l.items))]}
 // CON-197: the questions of another theme that are about this one
-const GEO_NEAR={oceans:['monde:eau','monde:grand','monde:entre-atl','monde:entre-pac','monde:entre-ind','monde:france-oc']};
+const GEO_NEAR={oceans:['monde:eau','monde:grand','monde:entre-atl','monde:entre-pac','monde:entre-ind','monde:france-oc','monde:mot-ocean','monde:oceans-ouverts','monde:af-o-atl','monde:af-e-ind','monde:am-e-atl','monde:am-o-pac','monde:as-e-pac','monde:as-s-ind']};
 function geo(b,c){if(catSoon('geo'))return soonPage('geo');if(!window.GEO){header(tt('Géographie'),'#');return view().innerHTML=`<p class="note">${tt("La carte n'est pas encore chargée. Recharge la page.")}</p>`}
  if(b==='test'){const L=fightAt('geo');header(tt('Géographie : combat'),'#geo');return testIntro('geo','',L,()=>runChoice({id:'test',title:'Test'},buildGeoTest(cL('geo',L),L),true,{cat:'geo'}),'',
   r=>{const qs=runQs(r,makeGeo);if(!qs){runClear('geo');return geo('test')}runChoice({id:'test',title:'Test'},qs,true,{cat:'geo'},r)})}
