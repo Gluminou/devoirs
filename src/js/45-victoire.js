@@ -12,7 +12,8 @@
    o = {ok, n, cat, lang, next: level of the next monster (null: none left in her class), rw + rCat: the present and its
    subject, first: her very first fight, guided: Gribouille speaks (first fight of a subject), again, done, after: what comes
    last (diplomas), more: lines to keep above the buttons, wire, beat: level of the monster just beaten (null: none shown),
-   start: a starting fight that beat nothing, so no victory: « On commence ici ! » and the monster that waits for her} */
+   start: a starting fight (JEU-206), so no victory and no present: « On commence ici ! » and the first real monster, which
+   waits for her; with at least one right answer it is a small party all the same} */
 // a star (the stars of the daily challenges, 46)
 function star5(){return Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?9.6:20;return (24+q*Math.cos(a)).toFixed(1)+' '+(25+q*Math.sin(a)).toFixed(1)}).join(' ')}
 // JEU-200: the ribbon that carries the title of an end page (victory, exercise); c = its colour, d = one darker shade
@@ -42,14 +43,14 @@ function victoryWear(o){const {rw,rCat}=o,say=wearSay();
 const vicPet=()=>{const p=myPet();return p?`<div class="vpet">${petPicture(p.cat,p.i,p.stage)}</div>`:''};
 const vicConf=()=>{let r=11;const R=()=>(r=(r*9301+49297)%233280)/233280;return `<div class="vconf" aria-hidden="true">${Array.from({length:24},(_,i)=>`<i style="left:${(R()*100).toFixed(1)}%;top:${(R()*78).toFixed(1)}%;transform:rotate(${Math.round(R()*360)}deg);background:${['#FDE047','#F472B6','#38BDF8','#86EFAC','#F97316','#fff'][i%6]}"></i>`).join('')}</div>`};
 const vicStar=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-10 2.8-3.9 9.5-3.1 4.6 1.5 5.9 8.1 0 4.8-5.9 8.1-4.6 1.5-9.5-3.1-2.8-3.9Z" fill="#FDE047" stroke="#2B1E3F" stroke-width="1.7" stroke-linejoin="round"/>`;
-function victoryEnd(o){const {rw,rCat,next,start}=o,more=next!=null,nm=L=>esc(monsterName(L,o.cat,o.lang)),foe=start?next:o.beat;
- view().innerHTML=`<div class="vicend${start?' start':''}${rw?'':' alone'}${foe==null?' nofoe':''}" style="--tc:var(--t-${o.cat})">${start?'':vicConf()}
+function victoryEnd(o){const {rw,rCat,next,start}=o,joy=!start||o.ok>0,more=next!=null,nm=L=>esc(monsterName(L,o.cat,o.lang)),foe=start?next:o.beat;
+ view().innerHTML=`<div class="vicend${start?' start':''}${rw?'':' alone'}${foe==null?' nofoe':''}" style="--tc:var(--t-${o.cat})">${joy?vicConf():''}
   <h2 class="ribbon${start?' long':''}">${start?ribbonSVG('#24965F','#1A7147'):ribbonSVG('#FFC93C','#E39A0B')}<span>${start?tt('On commence ici !'):tt('Victoire !')}</span></h2>
   <div class="vscene">${foe!=null?`<div class="vfoe"><div class="vmon">${monsterSVG(foe,o.cat,o.lang)}</div><span class="vlab">${start?tt("{name} t'attend !",{name:nm(foe)}):tt('{name} est battu !',{name:nm(foe)})}</span></div>`:''}
    <div class="vhero"><div class="mascot joy">${avatarSVG('',0,null,{noPet:true})}</div>${vicPet()}</div>
    ${rw?`<div class="vwin"><span class="vlab">${tt('Tu gagnes !')}</span><svg class="vspark" viewBox="0 0 100 100" aria-hidden="true">${vicStar(4,40,.62)+vicStar(97,20,.8)+vicStar(98,74,.55)}</svg><div class="vcard"><div class="vpic k-${rw.kind}">${prizePic(rCat,rw)}</div><b>${esc(cap(rw.name||''))}</b></div></div>`:''}</div>
   ${o.more?`<div class="vmore">${o.more}</div>`:''}
   <div class="exgo">${more?`<button class="btn main big vnext" id="again">${start?'':`<i aria-hidden="true">${monsterSVG(next,o.cat,o.lang)}</i>`}<b>${start?tt('Combattre {name}',{name:nm(next)}):tt('Combattre le suivant')}</b></button>`:''}<button class="btn${more?'':' main'} big" id="done">${tt('Terminer')}</button></div></div>`;
- scrollTo(0,0);if(!start){mascot('party');endParty()}if(o.wire)o.wire();
- if(o.guided&&more)setTimeout(()=>{if(view().querySelector('.vicend'))gSpeak(G_SAY.fight)},900);
+ scrollTo(0,0);if(joy){mascot('party');endParty()}if(o.wire)o.wire();
+ if(o.guided&&more)setTimeout(()=>{if(view().querySelector('.vicend'))gSpeak(start?G_SAY.redoEnd:G_SAY.fight)},900);
  const on=f=>()=>{hush();if(winCheck){winCheck();winCheck=null}f()};if($('again'))$('again').onclick=on(o.again);$('done').onclick=on(o.done);if(o.after)setTimeout(o.after,o.rw?400:900)}

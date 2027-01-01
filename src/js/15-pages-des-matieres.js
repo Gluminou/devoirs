@@ -21,13 +21,7 @@ function lockSVG(open){if(newLook())return `<svg viewBox="0 0 40 46" aria-hidden
  <rect x="5" y="20" width="30" height="23" rx="6" fill="${open?'#FFC93C':'#8A93AE'}" stroke="${O}" stroke-width="2.6"/><path d="M9 25.5h14" stroke="${open?'#FFE9A6':'#B9C0D3'}" stroke-width="2.6" stroke-linecap="round"/>
  <circle cx="20" cy="30.5" r="3.4" fill="${O}"/><path d="M20 31v6" stroke="${O}" stroke-width="3" stroke-linecap="round"/></svg>`}
 const lockBadge=open=>`<span class="lk${open?' open':''}">${lockSVG(open)}</span>`;
-function stripsToNext(){document.querySelectorAll('.mstrip').forEach(s=>{if(s._done)return;s._done=1;const n=s.querySelector('.ms.next');if(!n)return;
-  // JEU-203: the last monster she has beaten stays in sight too; too far from the next one (a first fight may start her
-  // further on), the strip shows it first, then slides to the next
-  const mid=Math.max(0,n.offsetLeft-s.clientWidth/2+n.offsetWidth/2),got=[...s.querySelectorAll('.ms.got')].filter(g=>g.offsetLeft<n.offsetLeft).pop(),boss=s.querySelector('.bossbox'),left=got?Math.max(0,got.offsetLeft-12):mid;
-  if(left>=mid){s.scrollLeft=mid;return}s.scrollLeft=left;if(n.offsetLeft+n.offsetWidth-left<=s.clientWidth-(boss?boss.offsetWidth:0))return;
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){s.scrollLeft=mid;return}
-  let hands=false;s.addEventListener('pointerdown',()=>{hands=true},{once:true});setTimeout(()=>{if(!hands&&s.isConnected)s.scrollTo({left:mid,behavior:'smooth'})},1600)})}
+function stripsToNext(){document.querySelectorAll('.mstrip').forEach(s=>{if(s._done)return;s._done=1;const n=s.querySelector('.ms.next');if(n)s.scrollLeft=Math.max(0,n.offsetLeft-s.clientWidth/2+n.offsetWidth/2)})}
 function monstersStrip(cat,opt){opt=opt||{};const lang=opt.lang;
  // dictation: one row per language, each with its own monsters
  if(langCat(cat)&&!lang)return catLangs(cat).map(l=>{const n=gotN(cat,l);return `<p class="mlang">${langRow(cat,l)} · ${n>1?tt('{n} battus',{n}):tt('{n} battu',{n})}</p>${monstersStrip(cat,{...opt,lang:l})}`}).join('');

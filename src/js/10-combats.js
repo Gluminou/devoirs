@@ -58,7 +58,7 @@ function bossFeel(){const m=$('mon');if(!m||!battle||!m.classList.contains('boss
 // its throne room, behind the fight and behind the page that announces it
 const bossRoom=(cat,L)=>{const u=window.NL&&NL.bossDecor?NL.bossDecor(L,cat):'';return u?` style="--room:url('${u}')"`:''};
 // The arena sits above the questions for the whole test (outside #view, which each question redraws).
-function arenaStart(cat,L,lang){$('arenahost').innerHTML=arenaHTML(cat,L,lang);document.body.classList.add('battle');FX2.charge(fxCur())}
+function arenaStart(cat,L,lang,foe){$('arenahost').innerHTML=arenaHTML(cat,L,lang,foe);document.body.classList.add('battle');FX2.charge(fxCur())}
 function arenaStop(){const h=$('arenahost');if(h)h.innerHTML='';document.body.classList.remove('battle')}
 // Before a Test: the monster to beat, and a button to start.
 /* A Test cannot be reset by leaving it (4.34, Glums found the loophole): from the first question, the Test is saved
@@ -168,10 +168,11 @@ function runIntro(cat,lang,L,run,resume,extra){const n=monsterName(L,cat,lang),l
   <div class="row"><button class="btn main big" id="fight">⚔️ ${tt('Reprendre le combat')}</button></div></div>`;
  setTimeout(()=>{if($('fight'))gSpeak(tt("Ton combat n'est pas fini. On le reprend !"))},300);
  $('fight').onclick=()=>{const r=runGet(cat,lang);if(!r)return route();if(r.i>0)r.p=(r.p||0)+1;runSave(r);arenaStart(cat,L,lang);track('test_reprise',{c:cat,l:lang,n:L,p:r.p,run:runId(r)});resume(r)}}
-function arenaHTML(cat,L,lang){const hits=hitsToWin(L),dmg=5+5*L;battle={cat,L,lang,hits,dmg,max:hits*dmg,hp:hits*dmg,dead:false};
+// foe = {name, pic}: a monster outside the series, without a level (JEU-206, trialFoe)
+function arenaHTML(cat,L,lang,foe){const hits=hitsToWin(L),dmg=5+5*L;battle={cat,L,lang,hits,dmg,max:hits*dmg,hp:hits*dmg,dead:false};
  // the monster's name and life bar across the top, centred; below, her and the monster face to face
- const room=bossClass(cat,lang,L)?bossRoom(cat,L):'',nom=tt('Niveau {L} · {name}',{L:L+1,name:esc(monsterName(L,cat,lang))});return `<div class="arena${room?' bossar':''}" id="arena"${room}><div class="atop"><div class="fname${nom.length>27?' long':''}">${nom}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${hpBoxes(hits,0)}</span></div></div>
-  <div class="afield"><div class="me mascot m-idle">${avatarSVG('')}</div><div class="foe"><div class="monster idle${bossClass(cat,lang,L)?' boss':''}" id="mon" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div></div><div class="shot" id="shot"></div></div>`}
+ const big=!foe&&bossClass(cat,lang,L),room=big?bossRoom(cat,L):'',nom=foe?esc(foe.name):tt('Niveau {L} · {name}',{L:L+1,name:esc(monsterName(L,cat,lang))});return `<div class="arena${room?' bossar':''}" id="arena"${room}><div class="atop"><div class="fname${nom.length>27?' long':''}">${nom}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${hpBoxes(hits,0)}</span></div></div>
+  <div class="afield"><div class="me mascot m-idle">${avatarSVG('')}</div><div class="foe"><div class="monster idle${big?' boss':''}" id="mon" style="--s:${foe?1:monScale(L)}">${foe?foe.pic:monsterSVG(L,cat,lang)}</div></div></div><div class="shot" id="shot"></div></div>`}
 function battleHit(){if(battle&&battle.trial)battle.trial.log.push(1);if(!battle||battle.dead)return;battle.hp=Math.max(0,battle.hp-battle.dmg);const m=$('mon'),s=$('shot');if(!m)return;
  const fx=fxCur(),meEl=document.querySelector('.arena .me'); // JEU-53: her battle effect, else the classic star
  // SON-20 (Glums 23/12): the bip of the right answer first, then her effect, which brings its own impact sound

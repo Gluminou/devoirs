@@ -1896,8 +1896,9 @@ body.vicpage header,body.vicpage #backfloat{display:none}
 .vmore{display:flex;flex-direction:column;align-items:center;gap:8px;margin:8px 0 12px;z-index:4;max-width:min(100%,760px)}.vmore p{margin:0;font-size:clamp(16px,2vw,20px)}.vmore .guide .gimg{width:clamp(64px,10dvh,110px)}.vmore .guide .gbub{font-size:clamp(15px,1.9vw,19px);padding:8px 12px}.vmore .row{margin-top:8px;gap:10px}.vmore .allwon .btn{min-height:56px;padding:8px 14px;font-size:17px}.vmore .next,.vmore .bonusline,.vmore .allwon{background:#fff;color:#2B1E3F;border:3px solid var(--k);border-radius:22px;padding:8px 18px;font-weight:700}
 .btn.vnext{display:flex;align-items:center;gap:16px;min-height:100px;padding:10px 32px 10px 14px}.vnext i{width:78px;height:78px;border-radius:50%;background:#fff;border:3px solid var(--k);display:grid;place-items:center;overflow:hidden;flex:none}.vnext i svg{width:62px;height:62px;filter:brightness(0)!important;opacity:.72}.vnext i ellipse{display:none}.vicend.start .vnext{padding-left:32px}
 .vicend.alone .vhero{left:38%}.vicend.alone .vfoe{left:54%}.vicend.alone.nofoe .vhero{left:50%}
+body:has(#sbxbar) :is(.vicend,.exend){padding-bottom:calc(env(safe-area-inset-bottom) + 70px)}
 .start .vscene>*{--c:min(31cqw,63cqh)}.start .vmon{transform:none!important}.start .vfoe{left:auto!important;right:calc(50% - var(--c)*1.25);width:calc(var(--c)*.98)}.start .vhero{left:calc(50% - var(--c)*.62)!important}
-@media(orientation:portrait){.vicend{padding-top:max(5dvh,env(safe-area-inset-top))}.vscene>*{--c:min(47cqw,42cqh)}.vwin{right:auto;left:50%;margin-left:calc(var(--c)*-.5);top:4cqh}.vhero,.vicend.alone .vhero{left:32%;width:calc(var(--c)*.88);bottom:3cqh}.vfoe,.vicend.alone .vfoe{left:auto;right:7cqw;width:calc(var(--c)*.78)}.vfoe .vlab{margin-inline:-20%}
+@media(orientation:portrait){.vicend{padding-top:max(5dvh,env(safe-area-inset-top))}.vscene>*{--c:min(47cqw,42cqh)}.vwin{right:auto;left:50%;margin-left:calc(var(--c)*-.5);top:4cqh}.vhero,.vicend.alone .vhero{left:32%;width:calc(var(--c)*.88);bottom:3cqh}.vfoe,.vicend.alone .vfoe{left:auto;right:7cqw;width:calc(var(--c)*.78)}.vfoe .vlab{margin-inline:-10%;white-space:normal;text-wrap:balance;border-radius:1.5em}
  .vicend.alone .vpet,.start .vpet{right:auto;left:-15%;width:32%}.vicend.alone .vscene>*{--c:min(46cqw,54cqh)}.vicend.alone .vhero,.vicend.alone .vfoe{bottom:16cqh}.vicend.alone.nofoe .vhero{left:50%}.start .vhero{left:29%!important;width:calc(var(--c)*.95)}.start .vfoe{right:5cqw!important;width:calc(var(--c)*.9)}}
 @media(max-width:500px){.vicend .exgo{flex-direction:column}.vicend .ribbon{width:84vw}.vhero .vpet{right:auto;left:-15%;width:32%}.vfoe,.vicend.alone .vfoe{right:5cqw}.vfoe .vlab{font-size:15px;margin-inline:-60% -4cqw}.vscene{min-height:190px}.btn.vnext{min-height:80px;padding:6px 24px 6px 10px}.vnext i{width:62px;height:62px}.vnext i svg{width:50px;height:50px}.vconf i{width:9px;height:13px;border-width:2px}}
 @media(prefers-reduced-motion:reduce){.vicend *{animation:none!important}}
@@ -4574,7 +4575,7 @@ const placeKey=(cat,lang)=>'devoirs.place.'+cat+(lang?'.'+lang:'');
 const winsCount=(cat,lang)=>{const L=level(cat,lang),p=store.get(placeKey(cat,lang),null);return p&&p.L!=null?Math.max(0,L-p.L+1+(p.w||0)):L};
 function winsBefore(cat){const all=[...new Set([...Object.keys(LANGS),...profLangs()])];
  return cat==='dictee'&&orthFused()?lgBonusN():cat==='orthographe'?Math.max(winsCount(cat),...all.map(l=>winsCount(cat,l))):langCat(cat)||cat==='dictee'?all.reduce((t,l)=>t+winsCount(cat,l),0):winsCount(cat)}
-function gotFrom(cat,lang){const p=store.get(placeKey(cat,lang),null);return p&&p.L>0?p.dn||p.m!=null?p.L:p.L-1:0} // CON-147: started lower (dn), or JEU-203 (m: the monster of her first fight), that monster is the one kept in place.b
+function gotFrom(cat,lang){const p=store.get(placeKey(cat,lang),null);return p&&p.L>0?p.dn||p.m!=null?p.L:p.L-1:0} // CON-147: started lower (dn), or JEU-206 (m = -1: her first fight was against its own monster), nothing below her start was beaten by it
 function gotMon(cat,lang,L){if(L>=gotFrom(cat,lang)&&L<level(cat,lang))return true;const p=store.get(placeKey(cat,lang),null);
  return !!(p&&Array.isArray(p.b)&&p.b.some(r=>Array.isArray(r)&&L>=r[0]&&L<r[1]))}
 function gotTop(cat,lang){const p=store.get(placeKey(cat,lang),null),b=p&&Array.isArray(p.b)?p.b:[];return Math.max(level(cat,lang),...b.map(r=>Array.isArray(r)?+r[1]||0:0))}
@@ -4952,7 +4953,7 @@ function bossFeel(){const m=$('mon');if(!m||!battle||!m.classList.contains('boss
  if(n*2>=battle.hits&&!m.classList.contains('bare')){m.classList.add('bare');if(live){m.classList.add('fly');setTimeout(()=>sfx('swish'),250)}}
  if(battle.hits-n<=BOSS_END&&!m.classList.contains('dizzy')){m.classList.add('dizzy');m.insertAdjacentHTML('beforeend',`<svg class="bstars" viewBox="0 0 100 40" aria-hidden="true">${[[14,24],[38,8],[64,10],[86,26]].map(([x,y],i)=>`<g style="--i:${i}"><polygon transform="translate(${x} ${y})" points="0.0,-10.0 2.8,-3.9 9.5,-3.1 4.6,1.5 5.9,8.1 0.0,4.8 -5.9,8.1 -4.6,1.5 -9.5,-3.1 -2.8,-3.9" fill="#FFD23F" stroke="#2B1E3F" stroke-width="1.6" stroke-linejoin="round"/></g>`).join('')}</svg>`)}}
 const bossRoom=(cat,L)=>{const u=window.NL&&NL.bossDecor?NL.bossDecor(L,cat):'';return u?` style="--room:url('${u}')"`:''};
-function arenaStart(cat,L,lang){$('arenahost').innerHTML=arenaHTML(cat,L,lang);document.body.classList.add('battle');FX2.charge(fxCur())}
+function arenaStart(cat,L,lang,foe){$('arenahost').innerHTML=arenaHTML(cat,L,lang,foe);document.body.classList.add('battle');FX2.charge(fxCur())}
 function arenaStop(){const h=$('arenahost');if(h)h.innerHTML='';document.body.classList.remove('battle')}
 let backFight=null; // JEU-86: the skipped monster she went back to, {cat, lang, L} (49-monstres-sautes.js); its fight is saved apart
 const runKey=(cat,lang)=>'devoirs.run.'+cat+(lang?'.'+lang:'')+(isBack(cat,lang)?(backFight.re?'.r':'.s')+backFight.L:'');
@@ -5024,9 +5025,9 @@ function runIntro(cat,lang,L,run,resume,extra){const n=monsterName(L,cat,lang),l
   <div class="row"><button class="btn main big" id="fight">⚔️ ${tt('Reprendre le combat')}</button></div></div>`;
  setTimeout(()=>{if($('fight'))gSpeak(tt("Ton combat n'est pas fini. On le reprend !"))},300);
  $('fight').onclick=()=>{const r=runGet(cat,lang);if(!r)return route();if(r.i>0)r.p=(r.p||0)+1;runSave(r);arenaStart(cat,L,lang);track('test_reprise',{c:cat,l:lang,n:L,p:r.p,run:runId(r)});resume(r)}}
-function arenaHTML(cat,L,lang){const hits=hitsToWin(L),dmg=5+5*L;battle={cat,L,lang,hits,dmg,max:hits*dmg,hp:hits*dmg,dead:false};
- const room=bossClass(cat,lang,L)?bossRoom(cat,L):'',nom=tt('Niveau {L} · {name}',{L:L+1,name:esc(monsterName(L,cat,lang))});return `<div class="arena${room?' bossar':''}" id="arena"${room}><div class="atop"><div class="fname${nom.length>27?' long':''}">${nom}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${hpBoxes(hits,0)}</span></div></div>
-  <div class="afield"><div class="me mascot m-idle">${avatarSVG('')}</div><div class="foe"><div class="monster idle${bossClass(cat,lang,L)?' boss':''}" id="mon" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div></div><div class="shot" id="shot"></div></div>`}
+function arenaHTML(cat,L,lang,foe){const hits=hitsToWin(L),dmg=5+5*L;battle={cat,L,lang,hits,dmg,max:hits*dmg,hp:hits*dmg,dead:false};
+ const big=!foe&&bossClass(cat,lang,L),room=big?bossRoom(cat,L):'',nom=foe?esc(foe.name):tt('Niveau {L} · {name}',{L:L+1,name:esc(monsterName(L,cat,lang))});return `<div class="arena${room?' bossar':''}" id="arena"${room}><div class="atop"><div class="fname${nom.length>27?' long':''}">${nom}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${hpBoxes(hits,0)}</span></div></div>
+  <div class="afield"><div class="me mascot m-idle">${avatarSVG('')}</div><div class="foe"><div class="monster idle${big?' boss':''}" id="mon" style="--s:${foe?1:monScale(L)}">${foe?foe.pic:monsterSVG(L,cat,lang)}</div></div></div><div class="shot" id="shot"></div></div>`}
 function battleHit(){if(battle&&battle.trial)battle.trial.log.push(1);if(!battle||battle.dead)return;battle.hp=Math.max(0,battle.hp-battle.dmg);const m=$('mon'),s=$('shot');if(!m)return;
  const fx=fxCur(),meEl=document.querySelector('.arena .me'); // JEU-53: her battle effect, else the classic star
  if(fx&&meEl)battle.until=performance.now()+(battle.hp<=0?hitWait(0):FX_AFTER_BIP+(FX2.has(fx)?FX2.coup(fx):540)+100); // no tap goes on before the blow is seen (tapLate), nor before the monster has fallen
@@ -6318,11 +6319,7 @@ function lockSVG(open){if(newLook())return `<svg viewBox="0 0 40 46" aria-hidden
  <rect x="5" y="20" width="30" height="23" rx="6" fill="${open?'#FFC93C':'#8A93AE'}" stroke="${O}" stroke-width="2.6"/><path d="M9 25.5h14" stroke="${open?'#FFE9A6':'#B9C0D3'}" stroke-width="2.6" stroke-linecap="round"/>
  <circle cx="20" cy="30.5" r="3.4" fill="${O}"/><path d="M20 31v6" stroke="${O}" stroke-width="3" stroke-linecap="round"/></svg>`}
 const lockBadge=open=>`<span class="lk${open?' open':''}">${lockSVG(open)}</span>`;
-function stripsToNext(){document.querySelectorAll('.mstrip').forEach(s=>{if(s._done)return;s._done=1;const n=s.querySelector('.ms.next');if(!n)return;
-  const mid=Math.max(0,n.offsetLeft-s.clientWidth/2+n.offsetWidth/2),got=[...s.querySelectorAll('.ms.got')].filter(g=>g.offsetLeft<n.offsetLeft).pop(),boss=s.querySelector('.bossbox'),left=got?Math.max(0,got.offsetLeft-12):mid;
-  if(left>=mid){s.scrollLeft=mid;return}s.scrollLeft=left;if(n.offsetLeft+n.offsetWidth-left<=s.clientWidth-(boss?boss.offsetWidth:0))return;
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){s.scrollLeft=mid;return}
-  let hands=false;s.addEventListener('pointerdown',()=>{hands=true},{once:true});setTimeout(()=>{if(!hands&&s.isConnected)s.scrollTo({left:mid,behavior:'smooth'})},1600)})}
+function stripsToNext(){document.querySelectorAll('.mstrip').forEach(s=>{if(s._done)return;s._done=1;const n=s.querySelector('.ms.next');if(n)s.scrollLeft=Math.max(0,n.offsetLeft-s.clientWidth/2+n.offsetWidth/2)})}
 function monstersStrip(cat,opt){opt=opt||{};const lang=opt.lang;
  if(langCat(cat)&&!lang)return catLangs(cat).map(l=>{const n=gotN(cat,l);return `<p class="mlang">${langRow(cat,l)} · ${n>1?tt('{n} battus',{n}):tt('{n} battu',{n})}</p>${monstersStrip(cat,{...opt,lang:l})}`}).join('');
  const v=level(cat,lang),top=stopTop(cat,lang),n=Math.max(isFinite(top)?Math.min(monTotal(cat),top+1):monTotal(cat),v,gotTop(cat,lang));setTimeout(stripsToNext,0);
@@ -6515,7 +6512,8 @@ function lgCap(l){const o='orthographe',G=gotLevels(o,l),t=Math.min(classTop(o,l
 function lgAll(n){return catLangs('orthographe').every(l=>gotN('orthographe',l)>=n||lgCap(l)<n)}
 function lgTop(){return Math.max(0,...catLangs('orthographe').map(lgCap))}
 function lgBonusLevel(){if(!lgBonusOn())return 0;let t=0;for(let n=1,top=lgTop();n<=top;n++)if(lgAll(n))t++;return t}
-function lgBonusWin(cat,was){if(cat!=='orthographe'||!lgBonusOn()||lgBonusLevel()<=was||lgBonusN()>=ladderOf('dictee').length)return 0;
+function lgBonusHold(cat){if(cat==='orthographe'&&lgBonusOn()&&store.get('devoirs.bonuswas',null)==null)store.set('devoirs.bonuswas',lgBonusLevel())}
+function lgBonusWin(cat,was){if(cat!=='orthographe')return 0;const w=store.get('devoirs.bonuswas',null);if(w!=null){was=Math.min(was,+w||0);store.set('devoirs.bonuswas',null)}if(!lgBonusOn()||lgBonusLevel()<=was||lgBonusN()>=ladderOf('dictee').length)return 0;
  const n=lgBonusN()+1;store.set('devoirs.bonus',n);track('bonus_langues',{n});return n}
 function hasGear(c){return c==='dictee'?isShown('orthographe')&&(lgBonusN()>0||lgBonusOn()):isShown(c)}
 function gearNext(c){return c!=='dictee'||lgBonusOn()}
@@ -7312,7 +7310,7 @@ const G_TOUR=[['swipe',tt('Glisse ton doigt vers la gauche, ou touche la flèche
  ['#minijeux',tt('Tes mini-jeux : de petits jeux que tu débloques en gagnant des combats.')],
  ['#effets',tt('Voici tes effets de combat ! Touche celui qui partira sur le monstre à chaque bonne réponse.')],
  ['acts',tt("Dans chaque matière : Exercices pour t'entraîner, Combat pour affronter un monstre. Chaque victoire t'apporte un cadeau !")]];
-function homeTourMaybe(){if(ftuePicking()||ftueNeeded()||battle||document.querySelector('.reveal,#gtour'))return;if(store.get('devoirs.ftuehome',false)&&firstEndMaybe())return;homeTips()}
+function homeTourMaybe(){if(ftuePicking()||ftueNeeded()||battle||document.querySelector('.reveal,#gtour'))return;if((store.get('devoirs.ftuehome',false)||store.get('devoirs.ftueend',0)===2)&&firstEndMaybe())return;homeTips()}
 function tourSpot(k,slide){const pg=e=>{if(slide&&e&&typeof homeTo==='function'){const P=homePages(),i=P.indexOf(e.closest('.hpage'));if(i>=0)homeTo(i,true)}return e};
  if(k==='acts')return pg(document.querySelector('.hpage .tiles.acts')||document.querySelector('.tiles.acts'));
  if(k==='swipe'){const a=document.querySelector('.hgo.r');if(a&&slide)homeTo(0,true);return a&&a.offsetParent?a:null}
@@ -7377,7 +7375,7 @@ function trialIntro(cat,lang,redo){arenaStop();battle=null;header(CATS[cat].name
  if(UIL==='zh'&&cat!=='lecture')document.body.classList.toggle('pyon',pyShown(cat,lang||undefined)); // the same rule as route(), for a fight opened from the subject's page
  const R=redo?null:trunGet(cat,lang); // JEU-110: a starting fight left on the way goes on where she was
  trialScreen(redo?G_SAY.redo:trialSay(cat,lang),()=>{if(R&&trialResume(cat,lang,R))return;trunClear(cat,lang);const P=trialProbes(cat,lang,redo),T=trialQs(cat,lang,P);if(!T.qs.length){if(!redo)store.set(placeKey(cat,lang),{L:0,d:today()});return route()}
-  arenaStart(cat,T.levels[0],lang);track('essai_debut',{c:cat,l:lang,n:T.levels[0]});trialLife({cat,lang,redo:!!redo,levels:T.levels,qs:T.qs,log:[]});
+  arenaStart(cat,T.levels[0],lang,trialFoe());track('essai_debut',{c:cat,l:lang,n:T.levels[0]});trialLife({cat,lang,redo:!!redo,levels:T.levels,qs:T.qs,log:[]});
   const E={id:'test',title:'Test'};
   if(cat==='maths')runMaths(E,T.qs,true);else if(cat==='lecture')LECT.playTrial(lang,T.qs);else runChoice(E,T.qs,true,{cat,lang})},R?tt('Reprendre le combat'):'')}
 function trialScreen(t,start,label){
@@ -7385,30 +7383,27 @@ function trialScreen(t,start,label){
  document.body.classList.add('nocorner');guideWire(view());setTimeout(()=>{if($('tgo'))gSpeak(t)},G_IN);$('tgo').onclick=start}
 function trialResume(cat,lang,R){const mk=cat==='maths'?make:cat==='geo'?makeGeo:QCM_CATS.includes(cat)||cat==='orthographe'?(sp=>makeSci(sp,cat)):null;
  const qs=mk?runQs(R,mk):null;if(!qs)return false;
- arenaStart(cat,R.levels[0],lang);trialLife({cat,lang,redo:false,levels:R.levels,qs,log:R.log.slice()});const E={id:'test',title:'Test'};
+ arenaStart(cat,R.levels[0],lang,trialFoe());trialLife({cat,lang,redo:false,levels:R.levels,qs,log:R.log.slice()});const E={id:'test',title:'Test'};
  if(cat==='maths')runMaths(E,qs,true,R);else runChoice(E,qs,true,{cat,lang},R);return true}
 function trialLife(trial){const n=trial.qs.length,bad=trial.log.filter(x=>!x).length;Object.assign(battle,{trial,hits:n,dmg:1,max:n,hp:n-(trial.log.length-bad)});hpPaint()}
-function trialBlow(b,then){const A=$('arena'),go=()=>{if(b&&battle===b)battle=null;if($('arena')===A){arenaStop();then()}}; // she left the page meanwhile: her present waits on home
+function trialBlow(b,then){const A=$('arena'),go=()=>{if(b&&battle===b)battle=null;if($('arena')===A){arenaStop();then()}}; // she left the page meanwhile: her start is already saved
  if(!b||!(b.hp>0)||!$('mon'))return go();
  view().innerHTML='';battle=b;b.blow=b.dmg=b.hp;battleHit();setTimeout(go,Math.max(2000,hitWait(0)))}
-function trialWin(T,top,had){const {cat,lang}=T,M=T.levels[0],old=T.redo?store.get(placeKey(cat,lang),null)||{L:0}:{},b=T.redo?[...(old.b||[]),[gotFrom(cat,lang),level(cat,lang)]]:[];
- if(!T.log.some(x=>x)){store.set(placeKey(cat,lang),b.length?{L:0,d:today(),b}:{L:0,d:today()});store.set(lvlKey(cat,lang),0);return{L:0,M:null}}
- let L=Math.min(trialPlace(T.levels,T.log),top);if(L===M)L++;if(!sumCat(cat)&&!had.includes(M+1))rowWin(cat,M+1);
- store.set(placeKey(cat,lang),{L,d:today(),m:M,b:[...b,[M,M+1]]});store.set(lvlKey(cat,lang),L);return{L,M}}
-function trialRedoEnd(T,ok,n,b){const {cat,lang}=T,had=rowsWon(cat),{L,M}=trialWin(T,placeTop(cat,lang,true),had);
- if(M!=null&&!had.includes(M+1))seenBefore(cat,M+1,!rewardOf(cat,M+1)); /* JEU-148: the monster she has beaten gives its present, back on home */runClear(cat,lang);store.set(cdKey(cat,lang),null);track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});
- trialBlow(M==null?null:b,()=>{sfx(M==null?'ok':'victory');view().innerHTML=`<div class="party end trial"><div class="duel"><div class="mascot m-party">${avatarSVG('')}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
+const TRIAL_V=1,trialFoe=()=>({name:tt('Paillou'),pic:`<svg viewBox="-6 -14 172 172" class="mon nlimg" aria-hidden="true"><ellipse cx="80" cy="150" rx="46" ry="6" fill="rgba(0,0,0,.18)"/><g class="mb"><image href="art/mon/essai.webp?v=${TRIAL_V}" x="-2" y="-12" width="164" height="164" preserveAspectRatio="xMidYMax meet"/></g></svg>`});
+function trialWin(T,top){const {cat,lang}=T,P=T.redo?store.get(placeKey(cat,lang),null)||{}:{},L=T.log.some(x=>x)?Math.min(trialPlace(T.levels,T.log),top):0,v={L,d:today(),m:-1};
+ if(T.redo)v.b=[...(P.b||[]),[gotFrom(cat,lang),level(cat,lang)]];store.set(placeKey(cat,lang),v);store.set(lvlKey(cat,lang),L);return L}
+function trialRedoEnd(T,ok,n,b){const {cat,lang}=T,L=trialWin(T,placeTop(cat,lang,true));
+ runClear(cat,lang);store.set(cdKey(cat,lang),null);track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});
+ trialBlow(ok?b:null,()=>{sfx(ok?'victory':'ok');view().innerHTML=`<div class="party end trial"><div class="duel"><div class="mascot m-party">${avatarSVG('')}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
   <p>${pl(ok,tt('{ok} bonne réponse sur {n}.',{ok,n}),tt('{ok} bonnes réponses sur {n}.',{ok,n}))}</p>${guideHTML(G_SAY.redoEnd,'cheer')}
   <div class="row"><button class="btn main big" id="tfight">⚔️ ${tt('Combattre {name}',{name:esc(monsterName(L,cat,lang))})}</button></div></div>`;
  document.body.classList.add('nocorner');scrollTo(0,0);guideWire(view());mascot('party');setTimeout(()=>gSpeak(G_SAY.redoEnd),900);
  $('tfight').onclick=()=>go(langCat(cat)?'#'+cat+'/test/'+lang:'#'+cat+'/test')})}
 function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;const {cat,lang}=T;trunClear(cat,lang);if(T.redo)return trialRedoEnd(T,ok,n,b);
- const first=ftuePicking();ftueFirstFightDone();const had=rowsWon(cat),b0=lgBonusLevel(),{L,M}=trialWin(T,placeTop(cat,lang),had); // PAR-52, JEU-60: monsters left to beat in her class
+ const first=ftuePicking();ftueFirstFightDone();lgBonusHold(cat);const L=trialWin(T,placeTop(cat,lang)); // PAR-52, JEU-60: monsters left to beat in her class
  track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});
- const v=rowsWon(cat).find(r=>!had.includes(r))||0; // JEU-148, JEU-203: the row of the monster she has just beaten (0: already beaten in another language)
- const bon=lgBonusWin(cat,b0),own=v>0,rCat=own||!bon?cat:'dictee',rV=rCat===cat?v:bon,r=own||bon?rewardOf(rCat,rV):null;if(own)seenBefore(cat,v,!r);if(bon&&!own)seenBefore('dictee',bon,!r); // TEC-37: seen once she opens it
  const test=langCat(cat)?'#'+cat+'/test/'+lang:'#'+cat+'/test';
- const start=M==null&&!r;trialBlow(M==null?null:b,()=>{sfx(start?'ok':'victory');victoryStart({ok,n,cat,lang,beat:M,start,next:L,rw:r,rCat,rV,first,guided:true,again:()=>go(test),done:()=>go('#'+cat)})})}
+ trialBlow(ok?b:null,()=>{sfx(ok?'victory':'ok');victoryStart({ok,n,cat,lang,beat:null,start:true,next:L,rw:null,first,guided:true,again:()=>go(test),done:()=>go('#'+cat)})})}
 
 function subjectsScreen(){header(tt('Choix des matières'),'#espace/reglages');const LL=['fr-FR','en-GB','zh-CN'].filter(l=>KEYS[l]);
  const draw=()=>{const subs=shown().filter(k=>SUBJECTS.includes(k)),langs=dLangs();
@@ -8302,7 +8297,8 @@ function firstEndSay(){return [tt("Bravo ! Regarde tout ce que tu as gagné aujo
 function firstEndWon(){const out=[];Object.keys(CATS).filter(hasGear).forEach(c=>{rowsWon(c).forEach(v=>{const r=rewardOf(c,v);if(r)out.push({pic:prizePic(c,r),name:cap(r.name)})})});
  (store.get(TKEY,[])||[]).filter(x=>x&&x.win&&CATS[x.a]&&x.lvl!=null).forEach(x=>{try{out.push({pic:`<div class="monster">${monsterSVG(x.lvl,x.a,x.lang)}</div>`,name:monsterName(x.lvl,x.a,x.lang)})}catch(e){}});
  return out.slice(0,8)}
-function firstEndMaybe(){const f=store.get(FTUE_KEY,null);if(!f||!f.place||store.get('devoirs.ftueend',false)||$('fsend'))return false;
+function firstEndMaybe(){const f=store.get(FTUE_KEY,null);if(!f||!f.place||+store.get('devoirs.ftueend',0)===1||$('fsend'))return false;
+ if(!firstEndWon().length){store.set('devoirs.ftueend',2);return false}
  store.set('devoirs.ftueend',1);firstEnd();return true}
 function firstEnd(){const [hi,bye]=firstEndSay(),won=firstEndWon(),el=document.createElement('div');el.id='fsend';el.className='fsend';el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Ta première aventure'));
  document.body.classList.add('nocorner');const me=avatarSVG('',0,null,{noPet:false}); // PAR-71: the familiar stands beside her, inside the picture
@@ -8848,16 +8844,16 @@ function victoryWear(o){const {rw,rCat}=o,say=wearSay();
 const vicPet=()=>{const p=myPet();return p?`<div class="vpet">${petPicture(p.cat,p.i,p.stage)}</div>`:''};
 const vicConf=()=>{let r=11;const R=()=>(r=(r*9301+49297)%233280)/233280;return `<div class="vconf" aria-hidden="true">${Array.from({length:24},(_,i)=>`<i style="left:${(R()*100).toFixed(1)}%;top:${(R()*78).toFixed(1)}%;transform:rotate(${Math.round(R()*360)}deg);background:${['#FDE047','#F472B6','#38BDF8','#86EFAC','#F97316','#fff'][i%6]}"></i>`).join('')}</div>`};
 const vicStar=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-10 2.8-3.9 9.5-3.1 4.6 1.5 5.9 8.1 0 4.8-5.9 8.1-4.6 1.5-9.5-3.1-2.8-3.9Z" fill="#FDE047" stroke="#2B1E3F" stroke-width="1.7" stroke-linejoin="round"/>`;
-function victoryEnd(o){const {rw,rCat,next,start}=o,more=next!=null,nm=L=>esc(monsterName(L,o.cat,o.lang)),foe=start?next:o.beat;
- view().innerHTML=`<div class="vicend${start?' start':''}${rw?'':' alone'}${foe==null?' nofoe':''}" style="--tc:var(--t-${o.cat})">${start?'':vicConf()}
+function victoryEnd(o){const {rw,rCat,next,start}=o,joy=!start||o.ok>0,more=next!=null,nm=L=>esc(monsterName(L,o.cat,o.lang)),foe=start?next:o.beat;
+ view().innerHTML=`<div class="vicend${start?' start':''}${rw?'':' alone'}${foe==null?' nofoe':''}" style="--tc:var(--t-${o.cat})">${joy?vicConf():''}
   <h2 class="ribbon${start?' long':''}">${start?ribbonSVG('#24965F','#1A7147'):ribbonSVG('#FFC93C','#E39A0B')}<span>${start?tt('On commence ici !'):tt('Victoire !')}</span></h2>
   <div class="vscene">${foe!=null?`<div class="vfoe"><div class="vmon">${monsterSVG(foe,o.cat,o.lang)}</div><span class="vlab">${start?tt("{name} t'attend !",{name:nm(foe)}):tt('{name} est battu !',{name:nm(foe)})}</span></div>`:''}
    <div class="vhero"><div class="mascot joy">${avatarSVG('',0,null,{noPet:true})}</div>${vicPet()}</div>
    ${rw?`<div class="vwin"><span class="vlab">${tt('Tu gagnes !')}</span><svg class="vspark" viewBox="0 0 100 100" aria-hidden="true">${vicStar(4,40,.62)+vicStar(97,20,.8)+vicStar(98,74,.55)}</svg><div class="vcard"><div class="vpic k-${rw.kind}">${prizePic(rCat,rw)}</div><b>${esc(cap(rw.name||''))}</b></div></div>`:''}</div>
   ${o.more?`<div class="vmore">${o.more}</div>`:''}
   <div class="exgo">${more?`<button class="btn main big vnext" id="again">${start?'':`<i aria-hidden="true">${monsterSVG(next,o.cat,o.lang)}</i>`}<b>${start?tt('Combattre {name}',{name:nm(next)}):tt('Combattre le suivant')}</b></button>`:''}<button class="btn${more?'':' main'} big" id="done">${tt('Terminer')}</button></div></div>`;
- scrollTo(0,0);if(!start){mascot('party');endParty()}if(o.wire)o.wire();
- if(o.guided&&more)setTimeout(()=>{if(view().querySelector('.vicend'))gSpeak(G_SAY.fight)},900);
+ scrollTo(0,0);if(joy){mascot('party');endParty()}if(o.wire)o.wire();
+ if(o.guided&&more)setTimeout(()=>{if(view().querySelector('.vicend'))gSpeak(start?G_SAY.redoEnd:G_SAY.fight)},900);
  const on=f=>()=>{hush();if(winCheck){winCheck();winCheck=null}f()};if($('again'))$('again').onclick=on(o.again);$('done').onclick=on(o.done);if(o.after)setTimeout(o.after,o.rw?400:900)}
 function freeOn(){return typeof MM_GRATUIT!=='undefined'&&MM_GRATUIT===true&&store.get('devoirs.achat',false)!==true}
 function freeDayOver(){if(!freeOn())return false;const m=missionToday();return !!m&&m.list.length>0&&m.done.length>=m.list.length}

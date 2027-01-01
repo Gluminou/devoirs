@@ -89,16 +89,22 @@ const niv = await p.evaluate(() => [[9, 1, -1], [5, 1, -1], [10, 5, -1], [10, 5,
   const e = view().querySelector('.exend'); return [e.querySelector('.excard em').textContent, e.querySelectorAll('.exlv i.on').length, e.querySelectorAll('.exlv i.nw').length, !!view().querySelector('.starrow'), e.scrollWidth - e.clientWidth].join('|'); }));
 const veut = ['Niveau 3 !|2|1|false|0', '5 sur 10|1|0|false|0', 'Maîtrisé !|5|1|false|0', '10 sur 10|6|0|false|0'];
 if (niv.join() !== veut.join()) bad.push(`fin d'exercice : niveau affiché ${JSON.stringify(niv)} au lieu de ${JSON.stringify(veut)}`);
-// JEU-200: a starting fight without one right answer beats nothing: no « Victoire ! », no present, the first monster waits
+// JEU-206: a starting fight only places the child: no « Victoire ! », no present, nobody beaten, the first real monster waits;
+// a small party all the same with one right answer
 for (const juste of [0, 1]) {
   const r = await p.evaluate(juste => { const d = today(); localStorage.removeItem('devoirs.place.maths'); store.set(lvlKey('maths', ''), 0); store.set(placeKey('maths', ''), null); header('Maths', '#'); const had = rowsWon('maths').length;
     arenaStart('maths', 0, ''); const levels = [0, 2, 4, 6, 8, 10, 12, 14]; trialLife({ cat: 'maths', lang: '', redo: false, levels, qs: levels.map(() => ({})), log: levels.map((_, i) => i < juste ? 1 : 0) }); trialEnd(juste, 8); return { had }; }, juste);
   await p.waitForTimeout(juste ? 2600 : 400);
-  const e = await p.evaluate(() => { const v = view().querySelector('.vicend'); return { debut: !!v && v.classList.contains('start'), titre: v ? v.querySelector('.ribbon').textContent.trim() : '', gagne: rowsWon('maths').length, niveau: level('maths'), cadeau: !!document.getElementById('reveal') }; });
-  if (!juste && (!e.debut || e.titre !== 'On commence ici !' || e.gagne !== r.had || e.niveau !== 0 || e.cadeau)) bad.push(`combat de départ tout faux : ${JSON.stringify(e)}`);
-  if (juste && (e.debut || e.gagne !== r.had + 1 || !e.cadeau)) bad.push(`combat de départ avec une bonne réponse : ${JSON.stringify(e)}`);
+  const e = await p.evaluate(() => { const v = view().querySelector('.vicend'); return { debut: !!v && v.classList.contains('start'), titre: v ? v.querySelector('.ribbon').textContent.trim() : '', gagne: rowsWon('maths').length, niveau: level('maths'), cadeau: !!document.getElementById('reveal'), fete: !!(v && v.querySelector('.vconf')) }; });
+  if (!e.debut || e.titre !== 'On commence ici !' || e.gagne !== r.had || e.niveau !== 0 || e.cadeau || e.fete !== !!juste) bad.push(`combat de départ avec ${juste} bonne réponse : ${JSON.stringify(e)}`);
   await p.evaluate(() => { const x = document.getElementById('reveal'); if (x) x.remove(); window._afterReveal = null; document.documentElement.classList.remove('rvlive'); });
 }
+// JEU-206: the longest names (« Dragonnet des Contes t'attend ! ») stay inside an upright screen
+for (const [w, h] of [[820, 1180], [390, 844]]) { await p.setViewportSize({ width: w, height: h });
+  const out = await p.evaluate(() => { const o = []; for (const start of [true, false]) for (const c of ['maths', 'lecture', 'science', 'geo']) for (let L = 0; L < 35; L++) { victoryEnd({ ok: 0, n: 8, cat: c, lang: c === 'lecture' ? 'fr-FR' : '', start, next: L, beat: L, rw: null, again() {}, done() {} });
+    const r = view().querySelector('.vfoe .vlab').getBoundingClientRect(); if (r.left < 4 || r.right > innerWidth - 4) o.push(monsterName(L, c, 'fr-FR')); } return [...new Set(o)]; });
+  if (out.length) bad.push(`fin de combat en ${w} x ${h} : nom du monstre coupé au bord (${out.slice(0, 3).join(', ')})`); }
+await p.setViewportSize({ width: 1180, height: 820 });
 const msg = w => (ends.find(e => e.who === w) || {}).msg || '';
 for (const [w, re] of [['maths 5 sur 7', /niveau suivant, vise 6 bonnes réponses sur 7/], ['maths 5 sur 10, dernier niveau', /maîtriser cet exercice, vise 8 bonnes réponses sur 10/], ['maths 5 sur 10, dernier niveau, maîtrisé', /déjà maîtrisé/],
   ['maths 5 sur 7, monstre endormi', /Bravo.*vise 6 bonnes réponses sur 7/], ['maths 5 sur 10, monstre endormi', /^😴[^/]*$/]]) if (!re.test(msg(w))) bad.push(`exercice ${w} : message « ${msg(w)} »`);

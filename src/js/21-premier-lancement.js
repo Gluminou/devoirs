@@ -218,7 +218,7 @@ const G_TOUR=[['swipe',tt('Glisse ton doigt vers la gauche, ou touche la flèche
  ['acts',tt("Dans chaque matière : Exercices pour t'entraîner, Combat pour affronter un monstre. Chaque victoire t'apporte un cadeau !")]];
 // PAR-33 (Glums 22/12): no guided visit any more (homeTour stays for now, unused); Gribouille explains each thing the first
 // time it is used (homeTips, tipsRoute in 36-explications.js). PAR-35: the end of the first adventure comes first.
-function homeTourMaybe(){if(ftuePicking()||ftueNeeded()||battle||document.querySelector('.reveal,#gtour'))return;if(store.get('devoirs.ftuehome',false)&&firstEndMaybe())return;homeTips()}
+function homeTourMaybe(){if(ftuePicking()||ftueNeeded()||battle||document.querySelector('.reveal,#gtour'))return;if((store.get('devoirs.ftuehome',false)||store.get('devoirs.ftueend',0)===2)&&firstEndMaybe())return;homeTips()}
 // the place a step lights: the activities, the yellow arrow, or a collection tile on the page where it is shown
 // (on a phone the treasures take two pages); the pages slide there first
 function tourSpot(k,slide){const pg=e=>{if(slide&&e&&typeof homeTo==='function'){const P=homePages(),i=P.indexOf(e.closest('.hpage'));if(i>=0)homeTo(i,true)}return e};
@@ -262,7 +262,7 @@ const seen=store.get('devoirs.guide',null)||[];if(seen.includes(kind))return;
 /* Glums' choices (2026-12-20): about 2 minutes, presented by the mascot, it cannot be lost. Its questions climb from a
    little below the start of the child's class (devoirs.grade) to two thirds of it (placeTop), one per probe level; the child starts
    where trialPlace() puts her, all the answers counted. The monster
-   on screen is beaten and gives its row (JEU-148, JEU-203). Never for Chloé (no devoirs.ftue.place). */
+   on screen is a dummy kept for these fights and gives nothing (JEU-206). Never for Chloé (no devoirs.ftue.place). */
 // 4.80: Lecture starts at the first monster for every child (Glums' card), no placement trial
 const placeNeeded=(cat,lang)=>{const f=store.get(FTUE_KEY,null);return !!(cat!=='lecture'&&f&&f.place)&&!store.get(placeKey(cat,lang),null)&&level(cat,lang)===0};
 const GRADE_START={maths:{CP:0,CE1:24,CE2:40},geo:{CP:0,CE1:10,CE2:20},science:{CP:0,CE1:14,CE2:24},histoire:{CP:0,CE1:0,CE2:UIL==='en'?0:10},orthographe:{CP:0,CE1:24,CE2:36},grammaire:{CP:0,CE1:0,CE2:10},lecture:{CP:0}};
@@ -314,7 +314,7 @@ function trialIntro(cat,lang,redo){arenaStop();battle=null;header(CATS[cat].name
  if(UIL==='zh'&&cat!=='lecture')document.body.classList.toggle('pyon',pyShown(cat,lang||undefined)); // the same rule as route(), for a fight opened from the subject's page
  const R=redo?null:trunGet(cat,lang); // JEU-110: a starting fight left on the way goes on where she was
  trialScreen(redo?G_SAY.redo:trialSay(cat,lang),()=>{if(R&&trialResume(cat,lang,R))return;trunClear(cat,lang);const P=trialProbes(cat,lang,redo),T=trialQs(cat,lang,P);if(!T.qs.length){if(!redo)store.set(placeKey(cat,lang),{L:0,d:today()});return route()}
-  arenaStart(cat,T.levels[0],lang);track('essai_debut',{c:cat,l:lang,n:T.levels[0]});trialLife({cat,lang,redo:!!redo,levels:T.levels,qs:T.qs,log:[]});
+  arenaStart(cat,T.levels[0],lang,trialFoe());track('essai_debut',{c:cat,l:lang,n:T.levels[0]});trialLife({cat,lang,redo:!!redo,levels:T.levels,qs:T.qs,log:[]});
   const E={id:'test',title:'Test'};
   if(cat==='maths')runMaths(E,T.qs,true);else if(cat==='lecture')LECT.playTrial(lang,T.qs);else runChoice(E,T.qs,true,{cat,lang})},R?tt('Reprendre le combat'):'')}
 // the one screen before a first fight: Gribouille says what is coming, her character waves, one button (PAR-72: Lecture too)
@@ -325,43 +325,37 @@ function trialScreen(t,start,label){
 // changed: a new starting fight then) or for Lecture (no starting fight since 4.80)
 function trialResume(cat,lang,R){const mk=cat==='maths'?make:cat==='geo'?makeGeo:QCM_CATS.includes(cat)||cat==='orthographe'?(sp=>makeSci(sp,cat)):null;
  const qs=mk?runQs(R,mk):null;if(!qs)return false;
- arenaStart(cat,R.levels[0],lang);trialLife({cat,lang,redo:false,levels:R.levels,qs,log:R.log.slice()});const E={id:'test',title:'Test'};
+ arenaStart(cat,R.levels[0],lang,trialFoe());trialLife({cat,lang,redo:false,levels:R.levels,qs,log:R.log.slice()});const E={id:'test',title:'Test'};
  if(cat==='maths')runMaths(E,qs,true,R);else runChoice(E,qs,true,{cat,lang},R);return true}
 /* JEU-202 (Glums 1/01: « Pour les tests de placement je n'ai pas les points de vie des monstres en forme de coeur »): a starting
    fight shows its monster's life too, one heart per question; a right answer makes one fall. It cannot be lost: once the last
    question is answered, her last blow takes the hearts left (trialBlow) and the monster falls, as in any victory. */
 function trialLife(trial){const n=trial.qs.length,bad=trial.log.filter(x=>!x).length;Object.assign(battle,{trial,hits:n,dmg:1,max:n,hp:n-(trial.log.length-bad)});hpPaint()}
-function trialBlow(b,then){const A=$('arena'),go=()=>{if(b&&battle===b)battle=null;if($('arena')===A){arenaStop();then()}}; // she left the page meanwhile: her present waits on home
+function trialBlow(b,then){const A=$('arena'),go=()=>{if(b&&battle===b)battle=null;if($('arena')===A){arenaStop();then()}}; // she left the page meanwhile: her start is already saved
  if(!b||!(b.hp>0)||!$('mon'))return go();
  view().innerHTML='';battle=b;b.blow=b.dmg=b.hp;battleHit();setTimeout(go,Math.max(2000,hitWait(0)))}
-/* JEU-203 (Glums 1/01: « Le monstre que je viens de battre etait celui au niveau 8 mais il me montre que j'ai battu celui au
-   niveau 14 »): the monster beaten is the one on screen during the fight (M, the first level asked), no longer the one just
-   under her start, which she had never seen. It goes in place.b, with its present; place.m says so to gotFrom (08). Her start
-   does not change, except that she is never sent straight back to the monster she has just beaten.
-   JEU-200 (Glums 1/01, « Oui, les deux » to « On commence ici ! »): not one right answer = nothing beaten and nothing won (M
-   null). The monster does not fall, she starts at the first one, and it waits for her (victoryEnd, start). */
-function trialWin(T,top,had){const {cat,lang}=T,M=T.levels[0],old=T.redo?store.get(placeKey(cat,lang),null)||{L:0}:{},b=T.redo?[...(old.b||[]),[gotFrom(cat,lang),level(cat,lang)]]:[];
- if(!T.log.some(x=>x)){store.set(placeKey(cat,lang),b.length?{L:0,d:today(),b}:{L:0,d:today()});store.set(lvlKey(cat,lang),0);return{L:0,M:null}}
- let L=Math.min(trialPlace(T.levels,T.log),top);if(L===M)L++;if(!sumCat(cat)&&!had.includes(M+1))rowWin(cat,M+1);
- store.set(placeKey(cat,lang),{L,d:today(),m:M,b:[...b,[M,M+1]]});store.set(lvlKey(cat,lang),L);return{L,M}}
-function trialRedoEnd(T,ok,n,b){const {cat,lang}=T,had=rowsWon(cat),{L,M}=trialWin(T,placeTop(cat,lang,true),had);
- if(M!=null&&!had.includes(M+1))seenBefore(cat,M+1,!rewardOf(cat,M+1)); /* JEU-148: the monster she has beaten gives its present, back on home */runClear(cat,lang);store.set(cdKey(cat,lang),null);track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});
- trialBlow(M==null?null:b,()=>{sfx(M==null?'ok':'victory');view().innerHTML=`<div class="party end trial"><div class="duel"><div class="mascot m-party">${avatarSVG('')}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
+/* JEU-206 (Glums 1/01, « Oui, sans cadeau » to « Créer un monstre réservé aux combats de placement ? »): a starting fight has its
+   own monster, the same in every subject, a straw dummy to practise on. It has a name but no level, and is neither in the
+   bestiary nor in the series: nobody is counted as beaten and nothing is won, so the child never sees a monster of the series
+   fall, then another one shown as beaten (JEU-203: « celui au niveau 8 mais il me montre que j'ai battu celui au niveau 14 »).
+   Right after, she meets the first real monster, the one of her start (victoryEnd, start). Her first present comes with it. */
+const TRIAL_V=1,trialFoe=()=>({name:tt('Paillou'),pic:`<svg viewBox="-6 -14 172 172" class="mon nlimg" aria-hidden="true"><ellipse cx="80" cy="150" rx="46" ry="6" fill="rgba(0,0,0,.18)"/><g class="mb"><image href="art/mon/essai.webp?v=${TRIAL_V}" x="-2" y="-12" width="164" height="164" preserveAspectRatio="xMidYMax meet"/></g></svg>`});
+// her start: place.m = -1 says to gotFrom (08) that no monster below it was beaten; a fight done again keeps in place.b the
+// monsters beaten before. Without one right answer (JEU-200) the dummy does not fall and she starts at the first monster.
+function trialWin(T,top){const {cat,lang}=T,P=T.redo?store.get(placeKey(cat,lang),null)||{}:{},L=T.log.some(x=>x)?Math.min(trialPlace(T.levels,T.log),top):0,v={L,d:today(),m:-1};
+ if(T.redo)v.b=[...(P.b||[]),[gotFrom(cat,lang),level(cat,lang)]];store.set(placeKey(cat,lang),v);store.set(lvlKey(cat,lang),L);return L}
+function trialRedoEnd(T,ok,n,b){const {cat,lang}=T,L=trialWin(T,placeTop(cat,lang,true));
+ runClear(cat,lang);store.set(cdKey(cat,lang),null);track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});
+ trialBlow(ok?b:null,()=>{sfx(ok?'victory':'ok');view().innerHTML=`<div class="party end trial"><div class="duel"><div class="mascot m-party">${avatarSVG('')}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
   <p>${pl(ok,tt('{ok} bonne réponse sur {n}.',{ok,n}),tt('{ok} bonnes réponses sur {n}.',{ok,n}))}</p>${guideHTML(G_SAY.redoEnd,'cheer')}
   <div class="row"><button class="btn main big" id="tfight">⚔️ ${tt('Combattre {name}',{name:esc(monsterName(L,cat,lang))})}</button></div></div>`;
  document.body.classList.add('nocorner');scrollTo(0,0);guideWire(view());mascot('party');setTimeout(()=>gSpeak(G_SAY.redoEnd),900);
  $('tfight').onclick=()=>go(langCat(cat)?'#'+cat+'/test/'+lang:'#'+cat+'/test')})}
-// 4.104 (backlog PAR-01, defects seen on the first-launch board): no level number (« niveau 23 ») and no table of the
-// mistakes at the end of the trial fight, it only places her; after the present, ONE button (wear it, or fight).
+// The end of a starting fight, in the same pages as any victory (PAR-82, 45-victoire.js): « On commence ici ! », the first real
+// monster waits for her. Never a level number, a score or the mistakes: this fight only places her (PAR-01).
 function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;const {cat,lang}=T;trunClear(cat,lang);if(T.redo)return trialRedoEnd(T,ok,n,b);
- const first=ftuePicking();ftueFirstFightDone();const had=rowsWon(cat),b0=lgBonusLevel(),{L,M}=trialWin(T,placeTop(cat,lang),had); // PAR-52, JEU-60: monsters left to beat in her class
+ const first=ftuePicking();ftueFirstFightDone();lgBonusHold(cat);const L=trialWin(T,placeTop(cat,lang)); // PAR-52, JEU-60: monsters left to beat in her class
  track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});
- const v=rowsWon(cat).find(r=>!had.includes(r))||0; // JEU-148, JEU-203: the row of the monster she has just beaten (0: already beaten in another language)
- // CON-73: the first fight in a second language of Orthographe gives no second first present, but the bonus once every
- // language has had its first fight
- const bon=lgBonusWin(cat,b0),own=v>0,rCat=own||!bon?cat:'dictee',rV=rCat===cat?v:bon,r=own||bon?rewardOf(rCat,rV):null;if(own)seenBefore(cat,v,!r);if(bon&&!own)seenBefore('dictee',bon,!r); // TEC-37: seen once she opens it
- // One thing after the other (Glums 4.45.3), in the same pages as any victory (PAR-82, 45-victoire.js): her present, then
- // she puts it on, then the next fight. Never the mistakes there: this fight only places her.
  const test=langCat(cat)?'#'+cat+'/test/'+lang:'#'+cat+'/test';
- const start=M==null&&!r;trialBlow(M==null?null:b,()=>{sfx(start?'ok':'victory');victoryStart({ok,n,cat,lang,beat:M,start,next:L,rw:r,rCat,rV,first,guided:true,again:()=>go(test),done:()=>go('#'+cat)})})}
+ trialBlow(ok?b:null,()=>{sfx(ok?'victory':'ok');victoryStart({ok,n,cat,lang,beat:null,start:true,next:L,rw:null,first,guided:true,again:()=>go(test),done:()=>go('#'+cat)})})}
 
