@@ -628,9 +628,13 @@ Object.assign(GEN,{
   return{trace:T,html:pbq(txt),say:txt,a:ans,k:'a'+T.pts.join('|'),l:tt('Trace la droite avec ton doigt'),calc:['',ans,''],why:tt('Pose ta règle sur deux points : si le troisième touche aussi la règle, les trois points sont alignés.')}}});
 // A band cut in n equal parts, k coloured (fractions).
 // CON-31: the same part of a whole as a cake cut in n equal slices, k of them coloured
-function pieSVG(n,k){const P=j=>{const a=j*2*Math.PI/n-Math.PI/2;return [100+80*Math.cos(a),100+80*Math.sin(a)].map(x=>x.toFixed(1)).join(' ')};
- return `<svg class="shape" viewBox="0 0 200 200" role="img" aria-label="${tt('un rond en {n} parts',{n})}">${Array.from({length:n},(_,j)=>`<path d="M100 100 L${P(j)} A80 80 0 0 1 ${P(j+1)} Z" fill="${j<k?'#F2A900':'#fff'}" stroke="${PLUM}" stroke-width="3"/>`).join('')}</svg>`}
-function fracSVG(n,k){const w=300/n;return `<svg class="shape wide" viewBox="0 0 320 90" role="img" aria-label="${tt('une bande en {n} parts',{n})}">${Array.from({length:n},(_,j)=>`<rect x="${10+j*w}" y="15" width="${w}" height="60" fill="${j<k?'#F2A900':'#fff'}" stroke="${PLUM}" stroke-width="3"/>`).join('')}</svg>`}
+// ART-57 (Glums 1/1/2027, « comme proposé »): thick outline, round corners, shade and shine like the rest of the app; the clip
+// names carry a number of their own, two drawings of the same fraction can stand on one page
+let fracN=0;const FRAC_ON=['#FFC53D','#E59A00'],FRAC_OFF=['#FFFDF7','#EBE2F7'];
+function pieSVG(n,k){const Q=(r,j)=>{const a=j*2*Math.PI/n-Math.PI/2;return (100+r*Math.cos(a)).toFixed(1)+' '+(100+r*Math.sin(a)).toFixed(1)},id='frc'+fracN++,S=j=>`M100 100L${Q(140,j)}A140 140 0 0 1 ${Q(140,j+1)}Z`,all=f=>Array.from({length:n},(_,j)=>f(j,j<k?FRAC_ON:FRAC_OFF)).join('');
+ return `<svg class="shape" viewBox="0 0 200 200" role="img" aria-label="${tt('un rond en {n} parts',{n})}"><defs><clipPath id="${id}"><circle cx="100" cy="100" r="84"/></clipPath><clipPath id="${id}i"><circle cx="95" cy="95" r="82"/></clipPath></defs><g clip-path="url(#${id})">${all((j,c)=>`<path d="${S(j)}" fill="${c[1]}"/>`)}<g clip-path="url(#${id}i)">${all((j,c)=>`<path d="${S(j)}" fill="${c[0]}"/>`)}</g></g>${all(j=>`<path d="M100 100L${Q(84,j)}" stroke="${PLUM}" stroke-width="4" stroke-linecap="round"/>`)}<circle cx="100" cy="100" r="84" fill="none" stroke="${PLUM}" stroke-width="4.5"/><path d="M31 78A74 74 0 0 1 52 43" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>`}
+function fracSVG(n,k){const w=300/n,id='frc'+fracN++,P=f=>Array.from({length:n},(_,j)=>f(10+j*w,j<k?FRAC_ON:FRAC_OFF,j)).join('');
+ return `<svg class="shape wide" viewBox="0 0 320 96" role="img" aria-label="${tt('une bande en {n} parts',{n})}"><defs><clipPath id="${id}"><rect x="10" y="12" width="300" height="72" rx="16"/></clipPath></defs><g clip-path="url(#${id})">${P((x,c)=>`<rect x="${x}" y="12" width="${w+.5}" height="72" fill="${c[1]}"/><rect x="${x}" y="12" width="${w-7}" height="63" fill="${c[0]}"/>`)}${P((x,c,j)=>j?`<path d="M${x} 12V84" stroke="${PLUM}" stroke-width="4"/>`:'')}</g><rect x="10" y="12" width="300" height="72" rx="16" fill="none" stroke="${PLUM}" stroke-width="4.5"/><path d="M19 36V31Q19 21 30 21H46" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>`}
 // A rectangle with its sides written in cm (perimeter).
 function rectSVG(a,b){const k=Math.min(220/a,130/b),W=Math.max(50,a*k),H=Math.max(40,b*k);return `<svg class="shape wide" viewBox="0 0 300 200" role="img" aria-label="${tt('un rectangle de {a} cm sur {b} cm',{a,b})}"><rect x="${150-W/2}" y="${100-H/2}" width="${W}" height="${H}" fill="none" stroke="currentColor" stroke-width="4"/><text x="150" y="${100-H/2-8}" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor" font-family="sans-serif">${a} cm</text><text x="${150+W/2+8}" y="106" font-size="20" font-weight="700" fill="currentColor" font-family="sans-serif">${b} cm</text></svg>`}
 // A clock face: small hand for the hours, big hand for the minutes.
@@ -789,16 +793,16 @@ function maths(b,c){
  const N=(C.maths||{}).count||10,qs=[],seen=new Set();let guard=0;
  const step=mStep(E.type),m=mStepMax(E.type,step);E=Object.assign({},E,{step});
  while(qs.length<N&&guard++<500){const q=make({t:E.type,m,lo:stepFloor(E.type,step,cL('maths',level('maths'))),s:Math.floor(Math.random()*1e9)});if(seen.has(q.k))continue;seen.add(q.k);qs.push(q)}
- // CON-77: few different sums (the first doubles, the first coins): completed with the other themes opened by the Tests
- const L=cL('maths',level('maths')),others=exList().filter(e=>e.type!==E.type&&firstLevel(e.type)<=L);
- runMaths(E,exFill(qs,()=>{const e=others.length?pick(others):null,q=e?make(spec(e)):null;if(q)q.other=1;return q}),false)}
+ // CON-197: few different sums (the first doubles, the first coins): completed with the next steps of the same theme
+ const end=exLast('maths',E.type);let n=0;
+ runMaths(E,exFill(qs,()=>{const j=Math.min(end,step+1+Math.floor(n++/60));return j>step?make({t:E.type,m:mStepMax(E.type,j),lo:0,s:Math.floor(Math.random()*1e9)}):null},q=>make({t:E.type,m,lo:0,s:Math.floor(Math.random()*1e9)})),false)}
 
 // test: the answers count (results, levels, mistakes to see again); otherwise it is practice.
 function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.length)}
  let i=0,typed='',ok=0,locked=false,lockAt=0,unwire=null,secs=0;const res=[],day=today(),heardT=new Set();leave=()=>{if(unwire)unwire()};tickStart();const G=guided(!test&&cdHelp('maths',E.type)); // JEU-89
  const R=test?runOpen(run,'maths','',qs.map(runSpec)):null;if(R&&run){i=run.i;ok=run.ok;secs=run.secs||0;[...run.res].forEach((c,j)=>res[j]=c==='1')}
  const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
- const head=q=>`${dots()}${guideTop(G)}${q.cat&&(test||q.other)?`<div class="qcat">${q.icon} ${esc(q.cat)}</div>`:''}${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}`;
+ const head=q=>`${dots()}${guideTop(G)}${q.cat&&test?`<div class="qcat">${q.icon} ${esc(q.cat)}</div>`:''}${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}`;
  const draw=()=>{if(unwire)unwire();unwire=null;typed='';locked=false;const q=qs[i];
   window.__mathQ=q;window.__mathAnswer=q.a;
   if(q.money)return drawMoney(q);

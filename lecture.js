@@ -1598,10 +1598,12 @@ const mastered=(pk,id)=>+store.get(lvKey(pk,id),-1)>lastOf(pk);
 // CON-77 (Glums 23/12): an exercise shows once the Tests have reached its first step (one begun before this rule stays),
 const lTest=pk=>Math.min(level('lecture',pk.code),lastOf(pk));
 const lOpen=(pk,id)=>testFirst(pk,id)<=lTest(pk)||store.get(lvKey(pk,id),null)!=null||cdPending('lecture',pk.code+'|'+id);
-// and never has fewer than EX_MIN questions: it is completed with the other exercises the Tests have opened, short ones only
+// and never has fewer than EX_MIN questions. CON-197: no other exercise under this title, and no word with letters she has not
+// learnt: the same words come back once more, in the same order, with other wrong answers (q.bis)
+const lId=q=>q.key||(q.src?q.src.join('|'):q.tx?q.tx.p+'|'+q.qi:q.t&&q.t.p?q.t.p:q.p||JSON.stringify(q.s||q.w));
 function lSeries(pk,id,k){const own=build(pk,id,k).map(q=>Object.assign(q,{id}));if(!own.length||own.length>=EX_MIN)return own;
- const L=lTest(pk),lists=shuffle(exOf(pk).filter(e=>e.id!==id&&e.id!=='texte'&&testFirst(pk,e.id)<=L)).map(e=>build(pk,e.id,L).map(q=>Object.assign(q,{id:e.id})));
- for(let r=0;r<EX_N&&own.length<EX_N;r++)lists.forEach(l=>{if(l[r]&&own.length<EX_N)own.push(l[r])});
+ const n=own.length;let at=0;for(let r=0;r<30&&own.length<EX_MIN;r++){const again=build(pk,id,k);
+  for(;own.length<EX_MIN;at++){const q=again.find(q=>lId(q)===lId(own[at%n]));if(!q)break;own.push(Object.assign(q,{id,bis:1}));if(at%n===n-1){at++;break}}}
  return own}
 
 /* The sentences with a picture are a fixed bank (12 a step, drawn once with a fixed seed), so each one can have its
@@ -1651,7 +1653,7 @@ function build(pk,id,k,pics){const qs=[],used=new Set(),N=10;
   for(let j=0;j<N;j++){const t=take(pool,fresh,x=>x.p);if(!t)break;qs.push(spellQ(pk,t))}}
  else if(id==='texte'){const pool=(pk.texts||[]).filter(x=>x.k<=k),fresh=pool.filter(x=>x.k===k);
   // three texts, each with its questions in order (the text stays on screen for all of them)
-  for(let j=0;j<3;j++){const t=take(pool,fresh,x=>x.p);if(!t)break;t.qs.forEach((Q,qi)=>qs.push(textQ(t,qi)))}}
+  for(let j=0;j<3||qs.length<EX_MIN;j++){const t=take(pool,fresh,x=>x.p);if(!t)break;t.qs.forEach((Q,qi)=>qs.push(textQ(t,qi)))}}
  else if(GQ[id]){let l=GQ[id].make(pk,k);
   // 4.121.2 (Glums 2026-12-22, « rien ne joue »): a question she must hear (a syllable, a sentence) is asked only when its
   // recorded voice is there; the device's voice may stay silent on the iPad, and then she could only guess

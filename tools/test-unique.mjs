@@ -42,7 +42,7 @@ let ltests = 0;
   lx.pick = a => a[Math.floor(Math.random() * a.length)];
   lx.shuffle = a => { for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
   lx.esc = t => String(t); lx.sylHTML = w => String(w); lx.localStorage = { getItem: () => null, setItem() {} }; lx.store = { get: (k, d) => d, set() {} };
-  vm.createContext(lx); vm.runInContext(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'lecture.js'), 'utf8'), lx);
+  lx.EX_MIN = 8; vm.createContext(lx); vm.runInContext(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'lecture.js'), 'utf8'), lx);
   const L = lx.window.LECT;
   for (const [lg, pk] of Object.entries(L.PACKS)) for (let k = 0; k <= pk.steps.length; k++) for (let r = 0; r < 20; r++) {
     const qs = L.testQs(pk, Math.min(k, pk.steps.length - 1), 15), keys = qs.map(q => q.k); ltests++;
