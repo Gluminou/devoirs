@@ -217,6 +217,12 @@ main:empty{display:none}
 .tbl .gap{display:inline-block;min-width:1.6em;border:3px solid var(--accent,#F2A900);border-radius:8px;text-align:center}
 .choices.pics{grid-template-columns:repeat(var(--pc,2),minmax(0,1fr));max-width:560px}.choices button.pic{padding:8px;display:grid;place-items:center}.choices button.pic svg{width:100%;max-width:150px;height:auto}
 .cpy{position:relative;display:block;width:100%}.cpy b{position:absolute;left:4px;top:0;font-size:20px}.gfig{display:block;width:min(200px,50vw);height:auto;margin:6px auto}.alg{display:block;width:min(320px,82vw);height:auto;margin:4px auto}
+.trace{width:min(400px,86vw);background:color-mix(in srgb,#9B7BEA 12%,var(--card,#fff));border-radius:28px;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.trace .lo{fill:#7654C6}.trace .hi{fill:#9B7BEA}.trace .on .lo{fill:#DF9A14}.trace .on .hi{fill:#FFC233}.trace .ring{fill:none;stroke:#2B1E3F;stroke-width:3}.trace .pt path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round}
+.trace .pt{outline:0}.trace .pt:focus-visible .ring{stroke:var(--brand);stroke-width:7}.trace line{stroke-linecap:round}.trace .now{stroke:#2B5CC8;stroke-width:7}
+.trace .good{stroke:var(--ok);stroke-width:8;stroke-dasharray:1;animation:trcgo .7s ease-out}.trace .his{stroke:var(--bad);stroke-width:5;stroke-dasharray:.008 .035}.trace.done{cursor:default}
+@media (max-height:760px) and (orientation:portrait){body.battle .trace{width:clamp(230px,calc(100svh - 372px),86vw);max-height:none}}
+@keyframes trcgo{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@media (prefers-reduced-motion:reduce){.trace .good{animation:none}}
 .mcoll{display:flex;flex-direction:column;gap:2px;align-items:flex-start;font-size:clamp(15px,4vw,30px);line-height:1.2;letter-spacing:-1px}.mcoll>span{white-space:nowrap}.gfig.sm{width:100%;max-width:140px}
 .motif{display:flex;flex-wrap:nowrap;justify-content:center;gap:4px;font-size:min(44px,calc((100vw - 64px) / var(--n,8) - 6px));margin:8px 0}.motif .hole{display:grid;place-items:center;min-width:1.2em;border:3px dashed var(--accent);border-radius:12px;font-family:var(--display);color:var(--accent)}
 .bignum{text-align:center;font-family:var(--display);font-weight:700;font-size:clamp(48px,12vw,72px);line-height:1.1;color:var(--accent)}.bignum.emo{font-size:clamp(56px,14vw,84px)}
@@ -5740,14 +5746,8 @@ Object.assign(GEN,{
   ids.forEach((id,i)=>pics[id]=`<span class="cpy"><b>${id}</b>${gridFig(figs[i],5,'sm')}</span>`);const ans=ids[figs.indexOf(pts)],txt=tt('Quelle copie est exactement comme le modèle ?');
   return{html:pbq(txt)+gridFig(pts),say:txt,choices:ids,pics,row:1,a:ans,k:'q'+pts.join('|'),l:tt('Reproduire sur quadrillage'),calc:['',ans,''],
    why:tt('Compte les points, un trait après l’autre : à droite ou à gauche, en haut ou en bas, combien de carreaux. Une seule copie fait exactement le même chemin.')}},
- alignes:()=>{let P,trip;const L='ABCDE';
-  do{const a=[rnd(0,4),rnd(0,8)],v=pick([[2,0],[0,2],[2,2],[2,-2],[2,1],[1,2],[2,-1]]),line=[a,[a[0]+v[0],a[1]+v[1]],[a[0]+2*v[0],a[1]+2*v[1]]];P=[...line,[rnd(0,8),rnd(0,8)],[rnd(0,8),rnd(0,8)]];
-   const all=[];for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)for(let k=j+1;k<5;k++)if(col3(P[i],P[j],P[k]))all.push([i,j,k]);trip=all.length===1?all[0]:null}
-  while(!trip||P.some(([x,y])=>x<0||y<0||x>8||y>8)||P.some((p,i)=>P.some((q,j)=>j>i&&(p[0]-q[0])**2+(p[1]-q[1])**2<4)));
-  const ord=shuffle([0,1,2,3,4]),lab=i=>L[ord.indexOf(i)],name=t=>t.map(lab).sort().join(', '),ans=name(trip),others=[];
-  for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)for(let k=j+1;k<5;k++){const n=name([i,j,k]);if(n!==ans)others.push(n)}
-  const s=34,o=30,txt=tt('Quels trois points sont alignés ?'),svg=`<svg class="alg" viewBox="0 0 ${o*2+8*s} ${o*2+8*s}" role="img" aria-label="${tt('cinq points')}">${P.map(([x,y],i)=>`<circle cx="${o+x*s}" cy="${o+y*s}" r="7" fill="#2B5CC8"/><text x="${o+x*s+11}" y="${o+y*s-9}" font-size="24" font-weight="700" fill="currentColor" font-family="sans-serif">${lab(i)}</text>`).join('')}</svg>`;
-  return{html:pbq(txt)+svg,say:txt,choices:fourOf(ans,others),a:ans,k:'a'+P.join('|'),l:tt('Points alignés'),calc:['',ans,''],why:tt('Pose ta règle sur deux points : si le troisième touche aussi la règle, les trois points sont alignés. Ici : {p}.',{p:ans})}}});
+ alignes:()=>{const T=tracePts(),full=tt('Trois points sont alignés. Trace la droite avec ton doigt.'),txt=voxHas(sayable(full),UI_VOICE)?full:tt('Quels trois points sont alignés ?'),ans=tt('la droite qui passe par trois points');
+  return{trace:T,html:pbq(txt),say:txt,a:ans,k:'a'+T.pts.join('|'),l:tt('Trace la droite avec ton doigt'),calc:['',ans,''],why:tt('Pose ta règle sur deux points : si le troisième touche aussi la règle, les trois points sont alignés.')}}});
 function pieSVG(n,k){const P=j=>{const a=j*2*Math.PI/n-Math.PI/2;return [100+80*Math.cos(a),100+80*Math.sin(a)].map(x=>x.toFixed(1)).join(' ')};
  return `<svg class="shape" viewBox="0 0 200 200" role="img" aria-label="${tt('un rond en {n} parts',{n})}">${Array.from({length:n},(_,j)=>`<path d="M100 100 L${P(j)} A80 80 0 0 1 ${P(j+1)} Z" fill="${j<k?'#F2A900':'#fff'}" stroke="${PLUM}" stroke-width="3"/>`).join('')}</svg>`}
 function fracSVG(n,k){const w=300/n;return `<svg class="shape wide" viewBox="0 0 320 90" role="img" aria-label="${tt('une bande en {n} parts',{n})}">${Array.from({length:n},(_,j)=>`<rect x="${10+j*w}" y="15" width="${w}" height="60" fill="${j<k?'#F2A900':'#fff'}" stroke="${PLUM}" stroke-width="3"/>`).join('')}</svg>`}
@@ -5883,6 +5883,7 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
   if(q.money)return drawMoney(q);
   if(q.setclock)return drawClock(q);
   if(q.mystery)return drawMystery(q);
+  if(q.trace)return drawTrace(q);
   const shown=()=>{if(!q.col)return $('ans').textContent=typed||'\u00a0';$('ans').querySelectorAll('span').forEach((x,k)=>x.textContent=typed[2-k]||'')},
    value=()=>noZero(q.col?[...typed].reverse().join(''):typed);
   const kp=(q.cmp||q.choices)?null:keypad(d=>{if(locked||typed.length>=(q.col?3:5))return;typed+=d;shown()},()=>{if(locked)return;typed=typed.slice(0,-1);shown()},()=>answer(value()));
@@ -5915,6 +5916,9 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
    const h=(Math.round(((a+360)%360)/30)+11)%12+1;if(h!==cur){cur=h;clk.innerHTML=clockSVG(cur,0)}};
   clk.onpointerdown=e=>{down=true;try{clk.setPointerCapture(e.pointerId)}catch(x){}turn(e)};clk.onpointermove=e=>{if(down)turn(e)};clk.onpointerup=clk.onpointercancel=()=>{down=false};
   $('mok').onclick=()=>{if(locked){if(tapLate(lockAt))next();return}answer(cur);if(String(cur)!==String(q.a))clk.innerHTML=clockSVG(q.a,0)};
+  voxPre([q.say]);$('qsay').onclick=()=>speak(q.say,UI_VOICE,.8);setTimeout(()=>{if(!G.demo)speak(q.say,UI_VOICE,.8)},300)};
+ const drawTrace=q=>{view().innerHTML=`${head(q)}<div class="ql">${esc(q.l)}</div>${q.html}<div class="row"><button class="btn" id="qsay">🔊 ${tt('Écouter')}</button></div>${traceHTML(q.trace)}<div class="fb" id="fb"></div>`;
+  traceWire(q.trace,()=>!locked,(i,j)=>{const ok=q.trace.trip.includes(i)&&q.trace.trip.includes(j);answer(ok?q.a:tt('une droite qui passe par deux points'));traceShow(q.trace,ok?null:[i,j])});
   voxPre([q.say]);$('qsay').onclick=()=>speak(q.say,UI_VOICE,.8);setTimeout(()=>{if(!G.demo)speak(q.say,UI_VOICE,.8)},300)};
  const drawMystery=q=>{const Y=q.mystery,x=new Set();let shown=1;
   const clues=()=>Y.clues.slice(0,shown).map((c,j)=>`<li${j===shown-1?' class="new"':''}>${esc(c)}</li>`).join('');
@@ -5956,7 +5960,7 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
  function demo(){draw();locked=true;const q=qs[0],c=q.calc||['',q.a,''],t=q.say||mathHear(q),L=q.mystery?[q.say,...q.mystery.clues]:t?[t]:[];if($('mok'))$('mok').closest('.row').hidden=true;
   guideDemo('maths',{ask:L.length?()=>L.reduce((p,x)=>p.then(()=>G.demo&&qs[0]===q?speak(x,UI_VOICE,.8):null),Promise.resolve()):null,
    mark(){if(q.cmp)$('qq').textContent=q.q.replace('?',q.a);view().querySelectorAll('[data-c]').forEach(b=>{if(b.dataset.c===String(q.a))b.classList.add('ok')});
-    if(q.setclock)$('clk').innerHTML=clockSVG(q.a,0);if(q.mystery){$('mcl').innerHTML=q.mystery.clues.map(x=>`<li>${esc(x)}</li>`).join('');const b=$('mg').querySelector(`[data-n="${q.a}"]`);if(b)b.classList.add('ok')}},
+    if(q.setclock)$('clk').innerHTML=clockSVG(q.a,0);if(q.trace)traceShow(q.trace);if(q.mystery){$('mcl').innerHTML=q.mystery.clues.map(x=>`<li>${esc(x)}</li>`).join('');const b=$('mg').querySelector(`[data-n="${q.a}"]`);if(b)b.classList.add('ok')}},
    corr:`<div class="calc">${esc(c[0])}<b>${esc(c[1])}</b>${esc(c[2])}</div>${fixPic(q)}${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}`,after:()=>fixPicPlay(q,false),
    start(){G.demo=false;qs.push(qs.shift());draw()}})}
  function finish(){if(unwire)unwire();const n=res.filter(x=>x!=null).length;sessionDone('maths',test,n,ok,secs);
@@ -9095,6 +9099,28 @@ function qFit(){const v0=view();if(!v0||!v0.firstElementChild)return;const fight
 function pgateAgain(){const a=location.hash.slice(1).split('/')[0];if(!PARENT_PAGES.includes(a)||pgateOk()||$('pgate')||$('tempsfini'))return;
  pgateAsk(()=>{},()=>go('#'));const g=$('pgate');if(g)g.classList.add('again')}
 setInterval(pgateAgain,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pgateAgain()});addEventListener('pageshow',pgateAgain);
+const TRC_O=44,TRC_C=34,trcXY=p=>[TRC_O+p[0]*TRC_C,TRC_O+p[1]*TRC_C];
+function tracePts(){for(;;){const a=[rnd(0,8),rnd(0,8)],[u,v]=pick([[1,0],[0,1],[1,1],[1,-1],[2,1],[1,2],[2,-1],[1,-2]]),s=Math.abs(u)+Math.abs(v)>2||u*v?1:2,p=rnd(s,4),q=p+rnd(s,4),
+  P=[a,[a[0]+p*u,a[1]+p*v],[a[0]+q*u,a[1]+q*v],[rnd(0,8),rnd(0,8)],[rnd(0,8),rnd(0,8)]];
+ if(P.some(([x,y])=>x<0||y<0||x>8||y>8)||P.some((p,i)=>P.some((q,j)=>j>i&&Math.hypot(p[0]-q[0],p[1]-q[1])<1.9)))continue;
+ const far=(i,j,k)=>{const A=P[i],B=P[j],C=P[k];return Math.abs((B[0]-A[0])*(C[1]-A[1])-(B[1]-A[1])*(C[0]-A[0]))/Math.hypot(B[0]-A[0],B[1]-A[1])};let ok=true;
+ for(let i=0;i<5&&ok;i++)for(let j=i+1;j<5&&ok;j++)for(let k=0;k<5;k++)if(k!==i&&k!==j&&!(i<3&&j<3&&k<3)&&far(i,j,k)<.8){ok=false;break}
+ if(!ok)continue;const o=shuffle([0,1,2,3,4]);return{pts:o.map(i=>P[i]),trip:[0,1,2].map(i=>o.indexOf(i)).sort((x,y)=>x-y)}}}
+function traceLine(T,i,j,cls){const [x,y]=trcXY(T.pts[i]),[X,Y]=trcXY(T.pts[j]),d=Math.hypot(X-x,Y-y),u=(X-x)/d*34,w=(Y-y)/d*34;
+ return `<line class="${cls}" x1="${(x-u).toFixed(1)}" y1="${(y-w).toFixed(1)}" x2="${(X+u).toFixed(1)}" y2="${(Y+w).toFixed(1)}" pathLength="1"/>`}
+function traceEnds(T){const t=[...T.trip].sort((a,b)=>T.pts[a][0]-T.pts[b][0]||T.pts[a][1]-T.pts[b][1]);return[t[0],t[2]]}
+function traceIn(T,lines='',on=[]){return lines+T.pts.map((p,i)=>{const [x,y]=trcXY(p);return `<g class="pt${on.includes(i)?' on':''}" data-pt="${i}" role="button" tabindex="0" aria-label="${tt('point {n}',{n:i+1})}"><circle class="lo" cx="${x}" cy="${y}" r="15"/><circle class="hi" cx="${x-1.5}" cy="${y-1.5}" r="12.5"/><circle class="ring" cx="${x}" cy="${y}" r="15"/><path d="M${x-8} ${y-3}A8 8 0 0 1 ${x-2} ${y-9}"/></g>`}).join('')}
+const traceHTML=T=>`<svg class="alg trace" id="trc" viewBox="0 0 360 360" role="group" aria-label="${tt('cinq points')}">${traceIn(T)}</svg>`;
+function traceShow(T,his){const s=$('trc');if(!s)return;s.classList.add('done');s.innerHTML=traceIn(T,(his?traceLine(T,his[0],his[1],'his'):'')+traceLine(T,...traceEnds(T),'good'),T.trip)}
+function traceWire(T,free,back){const s=$('trc');let from=null,sel=null;const fin=(i,j)=>{from=sel=null;back(i,j)},draw=(c,on)=>{s.innerHTML=traceIn(T,c?`<line class="now" x1="${trcXY(T.pts[from])[0]}" y1="${trcXY(T.pts[from])[1]}" x2="${c[0]}" y2="${c[1]}"/>`:'',on)},
+  at=e=>{const r=s.getBoundingClientRect(),k=360/Math.min(r.width,r.height);return[(e.clientX-r.left-r.width/2)*k+180,(e.clientY-r.top-r.height/2)*k+180]},
+  near=q=>{let m=null,d=44;T.pts.forEach((p,i)=>{const [x,y]=trcXY(p),z=Math.hypot(x-q[0],y-q[1]);if(z<d){d=z;m=i}});return m};
+ s.onpointerdown=e=>{if(!free())return;const n=near(at(e));if(n==null)return;e.preventDefault();if(sel!=null&&sel!==n)return fin(sel,n);from=n;sel=null;try{s.setPointerCapture(e.pointerId)}catch(x){}draw(null,[n])};
+ s.onpointermove=e=>{if(from==null||!free())return;const q=at(e),n=near(q);draw(n!=null&&n!==from?trcXY(T.pts[n]):q,n!=null?[from,n]:[from])};
+ s.onpointerup=e=>{if(from==null||!free())return;const n=near(at(e)),f=from;from=null;if(n!=null&&n!==f)return fin(f,n);sel=n===f?f:null;draw(null,sel==null?[]:[sel])}; // let go beside the points: nothing counts
+ s.onpointercancel=()=>{if(from==null)return;from=sel=null;draw(null,[])};
+ s.onkeydown=e=>{const g=e.target.closest&&e.target.closest('[data-pt]');if(!g||!free()||e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();e.stopPropagation();const n=+g.dataset.pt;
+  if(sel!=null&&sel!==n)return fin(sel,n);sel=n;draw(null,[n]);const b=s.querySelector(`[data-pt="${n}"]`);if(b)b.focus()}}
 function sfDay(){try{const d=localStorage.getItem(SF_K);return d&&d>'0000-00-00'?d:''}catch(e){return ''}}
 function sfNote(d){SF.d=d;try{localStorage.setItem(SF_K,d||'0000-00-00')}catch(e){}}
 function saveFail(k,s,b){if(SBX||String(k).indexOf('devoirs.')!==0||typeof s!=='string')return;

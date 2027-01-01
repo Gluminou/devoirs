@@ -229,6 +229,13 @@ main:empty{display:none}
 .tbl .gap{display:inline-block;min-width:1.6em;border:3px solid var(--accent,#F2A900);border-radius:8px;text-align:center}
 .choices.pics{grid-template-columns:repeat(var(--pc,2),minmax(0,1fr));max-width:560px}.choices button.pic{padding:8px;display:grid;place-items:center}.choices button.pic svg{width:100%;max-width:150px;height:auto}
 .cpy{position:relative;display:block;width:100%}.cpy b{position:absolute;left:4px;top:0;font-size:20px}.gfig{display:block;width:min(200px,50vw);height:auto;margin:6px auto}.alg{display:block;width:min(320px,82vw);height:auto;margin:4px auto}
+/* CON-195: points to join with the finger */
+.trace{width:min(400px,86vw);background:color-mix(in srgb,#9B7BEA 12%,var(--card,#fff));border-radius:28px;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.trace .lo{fill:#7654C6}.trace .hi{fill:#9B7BEA}.trace .on .lo{fill:#DF9A14}.trace .on .hi{fill:#FFC233}.trace .ring{fill:none;stroke:#2B1E3F;stroke-width:3}.trace .pt path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round}
+.trace .pt{outline:0}.trace .pt:focus-visible .ring{stroke:var(--brand);stroke-width:7}.trace line{stroke-linecap:round}.trace .now{stroke:#2B5CC8;stroke-width:7}
+.trace .good{stroke:var(--ok);stroke-width:8;stroke-dasharray:1;animation:trcgo .7s ease-out}.trace .his{stroke:var(--bad);stroke-width:5;stroke-dasharray:.008 .035}.trace.done{cursor:default}
+@media (max-height:760px) and (orientation:portrait){body.battle .trace{width:clamp(230px,calc(100svh - 372px),86vw);max-height:none}}
+@keyframes trcgo{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@media (prefers-reduced-motion:reduce){.trace .good{animation:none}}
 .mcoll{display:flex;flex-direction:column;gap:2px;align-items:flex-start;font-size:clamp(15px,4vw,30px);line-height:1.2;letter-spacing:-1px}.mcoll>span{white-space:nowrap}.gfig.sm{width:100%;max-width:140px}
 .motif{display:flex;flex-wrap:nowrap;justify-content:center;gap:4px;font-size:min(44px,calc((100vw - 64px) / var(--n,8) - 6px));margin:8px 0}.motif .hole{display:grid;place-items:center;min-width:1.2em;border:3px dashed var(--accent);border-radius:12px;font-family:var(--display);color:var(--accent)}
 .bignum{text-align:center;font-family:var(--display);font-weight:700;font-size:clamp(48px,12vw,72px);line-height:1.1;color:var(--accent)}.bignum.emo{font-size:clamp(56px,14vw,84px)}
