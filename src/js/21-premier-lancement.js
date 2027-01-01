@@ -23,13 +23,12 @@ function ftueOpen(){const old=$('ftue');if(old)old.remove();const again=!!old;
  const step=store.get('devoirs.ftuestep',''),stage=step==='child'?ftueChild:step==='kid'?ftueKid:step==='parent'||step==='form'?ftueParent:ftueLang;if(!again)track('ftue_etape',{etape:stage===ftueChild?'reprise_enfant':stage===ftueParent?'reprise_parent':'debut'});stage(el)}
 // 4.101 (backlog PAR-06): the very first screen chooses the language of the app, before Gribouille speaks, so that he
 // speaks it. Written in the three languages at once (nothing is chosen yet); the device's language is shown first.
-// A language not yet validated by Glums says « en préparation », as in Espace parents › Choix de la langue, and can still be
-// chosen. Choosing another language than the current one reloads the page (UIL is read once) and the first launch
+// Since LOC-13 it shows the three curricula, the Chinese one greyed (cursusSoon). Choosing another language than the current one reloads the page (UIL is read once) and the first launch
 // goes on with the parents' screen (devoirs.ftuestep 'parent').
 function ftueLang(el){const dev=String((navigator.languages&&navigator.languages[0])||navigator.language||'fr').slice(0,2).toLowerCase();
- const ls=Object.keys(UI_LANGS).sort((a,b)=>(b===dev)-(a===dev));
+ const ls=Object.keys(UI_LANGS).sort((a,b)=>cursusSoon(a)-cursusSoon(b)||(b===dev)-(a===dev));
  // Backlog PAR-07 (Glums 2026-12-21): no title, the language boxes speak for themselves.
- el.innerHTML=`<div class="fcard flang"><div class="flangs" role="group" aria-label="Choisis ta langue · Choose your language · 选择语言">${ls.map(l=>`<button class="btn big fl" data-ui="${l}"><span class="flflag">${UI_LANGS[l].flag}</span><b>${esc(UI_LANGS[l].name)}</b>${UI_LANGS[l].sub?` <small>${esc(UI_LANGS[l].sub)}</small>`:''}${uiDone(l)?'':` <small class="flprep">(${tt('en préparation')})</small>`}</button>`).join('')}</div></div>`;
+ el.innerHTML=`<div class="fcard flang"><div class="flangs" role="group" aria-label="Choisis ton cursus · Choose your curriculum · 选择课程">${ls.map(l=>{const so=cursusSoon(l);return `<button class="btn big fl${so?' off':''}" data-ui="${l}"${so?' disabled':''}><span class="flflag">${UI_LANGS[l].flag}</span><span class="flt"><b>${CURSUS[l].n}</b>${CURSUS[l].own?`<small lang="${l}">${esc(CURSUS[l].own)}</small>`:''}</span>${so?'<span class="flsoon">Bientôt</span>':''}</button>`}).join('')}</div></div>`;
  el.querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{const l=b.dataset.ui;sfx('pop');if(l!==UIL)progMark();store.set('devoirs.lang',l);store.set('devoirs.ftuestep','parent');track('ftue_etape',{etape:'langue',l});
   if(famAdding()){store.set('devoirs.ftuestep','form');if(l!==UIL)setTimeout(()=>location.reload(),150);else ftueParent(el);return} // PAR-42
   store.set('devoirs.ftuestep','kid');ftueKid(el,l)})}

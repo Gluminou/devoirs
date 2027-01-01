@@ -1,10 +1,10 @@
 /* ---------- parents: the subjects and dictation languages of this child ---------- */
-// backlog PAR-12 (Glums 2026-12-21): « Choix des matières » and « Choix de la langue » (of the app) are two pages
+// backlog PAR-12 (Glums 2026-12-21): « Choix des matières » and « Choix du cursus » (the app's language and curriculum, LOC-13) are two pages
 function subjectsScreen(){header(tt('Choix des matières'),'#espace/reglages');const LL=['fr-FR','en-GB','zh-CN'].filter(l=>KEYS[l]);
  const draw=()=>{const subs=shown().filter(k=>SUBJECTS.includes(k)),langs=dLangs();
   view().innerHTML=`<p class="note" style="text-align:left;margin:0">${tt("Les matières cochées apparaissent sur l'accueil. Retirer une matière n'efface rien : sa progression revient telle quelle si tu la remets.")}</p>
    <p class="sect">${tt('Les matières')}</p><div class="chips">${subjectsAvail().map(k=>`<button class="chip" data-s="${k}" aria-pressed="${subs.includes(k)}">${SECTIONS[k][0]} ${esc(SECTIONS[k][1])}${subjectLocked(k)?' 🔒':''}</button>`).join('')}</div>${orthParentHTML()}
-   ${subs.includes('orthographe')||subs.includes('lecture')?`<p class="sect">${langsTitle(subs)}</p><div class="chips">${LL.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${langs.includes(l)}"${l===UI_VOICE?' aria-disabled="true"':''}>${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?` <small>${esc(LANGS[l].sub.split(' · ')[0])}</small>`:''}${l===UI_VOICE?` <small>(${tt("langue de l'app")})</small>`:''}</button>`).join('')}</div>`:''}
+   ${subs.includes('orthographe')||subs.includes('lecture')?`<p class="sect">${langsTitle(subs)}</p><div class="chips">${LL.map(l=>`<button class="chip" data-l="${l}" aria-pressed="${langs.includes(l)}"${l===UI_VOICE?' aria-disabled="true"':''}>${LANGS[l].flag} ${esc(LANGS[l].name)}${LANGS[l].sub?` <small>${esc(LANGS[l].sub.split(' · ')[0])}</small>`:''}${l===UI_VOICE?` <small>(${tt('langue du cursus')})</small>`:''}</button>`).join('')}</div>${/* LOC-14 */langs.includes('zh-CN')&&subs.includes('orthographe')?`<p class="orthz">${LANGS['zh-CN'].flag} ${tt('Orthographe chinoise : seulement les nombres pour le moment.')}</p>`:''}`:''}
    `;
   view().querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;let n=subs.includes(k)?subs.filter(x=>x!==k):[...subs,k];if(!n.length)return;store.set('devoirs.subjects',SUBJECTS.filter(x=>n.includes(x)));sfx('pop');draw()});
   view().querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const l=b.dataset.l;if(l===UI_VOICE)return;let n=langs.includes(l)?langs.filter(x=>x!==l):[...langs,l];if(!n.length)return;store.set('devoirs.langs',LL.filter(x=>n.includes(x)));sfx('pop');draw()});orthParentWire(draw)};
@@ -14,10 +14,13 @@ function subjectsScreen(){header(tt('Choix des matières'),'#espace/reglages');c
 // progress of every language stays stored and comes back if it is ticked again.
 function langFollow(l){const ov=UI_VOICE,nv=(UI_LANGS[l]||{}).voice,cur=store.get('devoirs.langs',null);if(!nv)return;
  const base=Array.isArray(cur)&&cur.length?cur:profLangs(),n=base.filter(x=>x!==ov);if(!n.includes(nv))n.unshift(nv);store.set('devoirs.langs',n)}
-function languageScreen(){header(tt('Choix de la langue'),'#espace/reglages');
- view().innerHTML=`<p class="sect">${tt("La langue de l'app")}</p><div class="chips">${Object.keys(UI_LANGS).map(l=>`<button class="chip" data-ui="${l}" aria-pressed="${l===UIL}">${UI_LANGS[l].flag} ${esc(UI_LANGS[l].name)}${UI_LANGS[l].sub?` <small>${esc(UI_LANGS[l].sub)}</small>`:''}${uiDone(l)?'':` <small>(${tt('en préparation')})</small>`}</button>`).join('')}</div>
-  <p class="note" style="text-align:left;margin:0">${tt("Les textes pas encore traduits restent en français. La lecture et l'orthographe passent aussi dans la nouvelle langue. Chaque programme garde son niveau, et les cadeaux gagnés restent.")}</p>`;
- view().querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{const l=b.dataset.ui;if(l===UIL)return;progMark();langFollow(l);store.set('devoirs.lang',l);sfx('pop');setTimeout(()=>location.reload(),150)})}
+function cursusTo(l){progMark();langFollow(l);store.set('devoirs.lang',l);setTimeout(()=>location.reload(),150)}
+function languageScreen(){header(tt('Choix du cursus'),'#espace/reglages');
+ const nm={fr:tt('Cursus Français'),en:tt('Cursus Anglais'),zh:tt('Cursus Chinois')},sub={fr:tt("Toute l'app en français, avec le programme scolaire français"),en:tt("Toute l'app en anglais, avec le programme scolaire anglais"),zh:tt("Toute l'app en chinois, avec le programme scolaire chinois")},
+  more=tt('La Lecture et l’Orthographe chinoises s’ajoutent déjà dans « Choix des matières ».').replace('« ','«\u00a0').replace(' »','\u00a0»');
+ view().innerHTML=`<p class="sect">${tt('Le cursus suivi')}</p><div class="cursl">${Object.keys(UI_LANGS).map(l=>{const so=cursusSoon(l),on=l===UIL;return `<button class="cursus${on?' on':''}${so?' off':''}" data-ui="${l}" aria-pressed="${on}"${so?' disabled':''}><span class="fg">${UI_LANGS[l].flag}</span><span class="ct"><b>${nm[l]}</b><small>${so?more:sub[l]}</small></span>${so?`<span class="ck">${tt('Bientôt')}</span>`:on?'<span class="ck" aria-hidden="true">✓</span>':''}</button>`}).join('')}</div>
+  <p class="note" style="text-align:left;margin:0">${tt("La Lecture et l'Orthographe passent aussi dans la langue du nouveau cursus. Chaque cursus garde son niveau, et les cadeaux gagnés restent.")}</p>`;
+ view().querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{const l=b.dataset.ui;if(l===UIL||cursusSoon(l))return;sfx('pop');cursusTo(l)})}
 
 /* ---------- parents: backups of her progression ---------- */
 /* A copy of every synced devoirs.* key goes into backups/ of the private repo Gluminou/devoirs-data, with the device's

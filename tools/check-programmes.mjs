@@ -41,7 +41,8 @@ const enfant = kid => async (p, bad) => {
   const base = async () => Object.fromEntries(Object.entries(await keys()).filter(([k]) => MINE.test(k) && !/\.@(fr|en|zh)$/.test(k)));
   const look = () => p.evaluate(() => ({ ui: UIL, lvl: ['maths', 'geo', 'science'].map(c => level(c)).join(), rows: ['maths', 'geo', 'science'].map(c => rowsWon(c).length).join(), next: rowNext('maths'), ex: store.get(exKey('maths', 'add'), null),
     gear: JSON.stringify(['maths', 'geo', 'science'].map(c => gearState(c))), mons: myStickers().filter(k => /^m:(maths|geo|science)/.test(k)).join() }));
-  const pick = async ui => { await go('langue'); await p.evaluate(u => document.querySelector(`[data-ui="${u}"]`).click(), ui); await ready(p, ui); };
+  const pick = async ui => { await go('langue'); await p.evaluate(u => u === 'zh' ? cursusTo(u) : document.querySelector(`[data-ui="${u}"]`).click(), ui); // LOC-13 : le cursus chinois est grisé
+  await ready(p, ui); };
   const win = () => p.evaluate(() => { const had = rowsWon('maths').length; arenaStart('maths', level('maths'), ''); battle.hp = 0; battle.dead = true; battleEnd(12, 15, () => {}, '#maths', ''); hush();
     document.querySelectorAll('.reveal').forEach(x => x.remove()); return rowsWon('maths').length - had; });
   const same = (a, z, what) => { for (const k of new Set([...Object.keys(a), ...Object.keys(z)])) if (a[k] !== z[k]) bad.push(`${who}${what} : ${k} valait ${a[k]}, vaut ${z[k]}`); };

@@ -84,6 +84,9 @@ const tc=x=>{if(UIL==='fr'||x==null||x==='')return x;const c=((C||{}).i18n||{})[
 // a name shouted in a mini-game: French puts a space before the « ! », English and Mandarin do not (LOC-20)
 const crie=x=>x+(UIL==='fr'?' !':UIL==='zh'?'！':'!');
 const uiDone=l=>l==='fr'||!!((window.I18N||{}).ready||{})[l];
+// LOC-13 (Glums 31/12/2026 and 01/01/2027): a parent chooses a curriculum, not a language: « Cursus Français », « Cursus Anglais »,
+// « Cursus Chinois » (written so on the first screen too). The Chinese one is greyed, « Bientôt »; an app already in Chinese keeps it.
+const CURSUS={fr:{n:'Cursus Français',own:''},en:{n:'Cursus Anglais',own:'English curriculum'},zh:{n:'Cursus Chinois',own:'中国课程 zhōngguó kèchéng'}},cursusSoon=l=>l==='zh'&&UIL!=='zh';
 /* Pinyin (Glums 2026-12-21: simplified Chinese, the pinyin ABOVE the characters; 2026-12-22: « ça rend les écrans
    beaucoup trop compliqués à lire », so NOT on the screens of the app any more, only in the exercises and Tests, by the
    child's level, as Chinese school books do: body.pyon, set by route() from pyShown()). The texts hold characters only; pinyin.js (written by tools/pinyin.py) gives the syllables of each run of

@@ -17,7 +17,8 @@ await p.addInitScript(() => { if (sessionStorage.getItem('mm.seeded')) return; s
 const langs = () => p.evaluate(() => JSON.parse(localStorage.getItem('devoirs.langs')));
 const chips = () => p.evaluate(() => [...document.querySelectorAll('[data-l]')].map(x => x.dataset.l + (x.getAttribute('aria-pressed') === 'true' ? '+' : '-')).join(' '));
 const go = async h => { await p.goto(url + '#' + h); await p.waitForTimeout(700); };
-const pick = async ui => { await go('langue'); await p.evaluate(u => document.querySelector(`[data-ui="${u}"]`).click(), ui);
+const pick = async ui => { await go('langue'); await p.evaluate(u => u === 'zh' ? cursusTo(u) : document.querySelector(`[data-ui="${u}"]`).click(), ui); // LOC-13 : le cursus chinois est grisé
+ 
   // la page se recharge 150 ms après le choix : sur un ordinateur lent, une attente fixe lisait encore l'ancienne page
   await p.waitForFunction(u => document.readyState === 'complete' && typeof UIL !== 'undefined' && UIL === u, ui, { timeout: 20000 }); await p.waitForTimeout(500); };
 
