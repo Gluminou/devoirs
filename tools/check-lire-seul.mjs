@@ -9,7 +9,7 @@ const root = resolve(new URL('..', import.meta.url).pathname), url = pathToFileU
 const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const SCI = [...Array(12)].map((_, i) => ({ id: 'vivant-' + i, th: 'vivant', lvl: i, q: 'Que mange la vache ?', pic: '🐄', ch: [["de l'herbe", '🌿'], ['de la viande', '🥩'], ['des poissons', '🐟'], ['du pain', '']], a: 0, why: 'La vache mange de l’herbe.' }));
 const CAS = [['fr', 20, 0, 'aide'], ['fr', 21, 0, 'seul'], ['fr', 21, 1, 'aide'], ['en', 11, 0, 'aide'], ['en', 12, 0, 'seul']];
-await Promise.all([[820, 1180], [360, 640]].flatMap(([w, h]) => CAS.map(async ([ui, lv, all, want]) => {
+for (const [w, h] of [[820, 1180], [360, 640]]) await Promise.all(CAS.map(async ([ui, lv, all, want]) => {
   const nom = `${ui} niveau ${lv}${all ? ' consignes répétées' : ''} ${w}`, p = await b.newPage({ viewport: { width: w, height: h } }); p.on('pageerror', e => bad.push(`${nom} : erreur ${e.message}`));
   await p.addInitScript(([ui, lv, all, SCI]) => { window.ALONE_MS = 2000; const code = ui === 'fr' ? 'fr-FR' : 'en-GB', S = { 'devoirs-content': JSON.stringify({ sections: ['maths', 'science', 'geo', 'lecture'], science: { questions: SCI }, reset: '2020-01-01' }), 'devoirs.reset': '"2020-01-01"', 'devoirs.name': '"Lina"', 'devoirs.grade': '"CP"', 'devoirs.lang': JSON.stringify(ui), 'devoirs.langs': JSON.stringify([code]), 'devoirs.ftue': '{"done":"2026-12-20"}', 'devoirs.missionoff': 'true', 'devoirs.consignes': String(!!all), ['devoirs.lvl.lecture.' + code]: String(lv) }; for (const k in S) if (localStorage.getItem(k) == null) localStorage.setItem(k, S[k]); }, [ui, lv, all, SCI]);
   await p.goto(url); await p.waitForTimeout(900);
@@ -31,10 +31,10 @@ await Promise.all([[820, 1180], [360, 640]].flatMap(([w, h]) => CAS.map(async ([
   }
   // Lecture, « Écoute et comprends »: the same rule (the questions are drawn at random: a few tries to meet a written answer)
   const l = await p.evaluate(async ui => { const W = ms => new Promise(r => setTimeout(r, ms)), vu = () => [...document.querySelectorAll('#view .lwords .hear')].filter(e => e.offsetWidth).length;
-    for (let n = 0; n < 40; n++) { location.hash = '#'; await W(60); location.hash = `#lecture/exercice/${ui === 'fr' ? 'fr-FR' : 'en-GB'}|ecoute`; for (let t = 0; t < 20 && !document.querySelector('#view .dots'); t++) await W(50); await W(80); if (document.querySelector('#view .lwords .gopt')) { const a = vu(); await W(2200); return { a, z: vu() }; } } return null; }, ui);
+    for (let n = 0; n < 40; n++) { location.hash = '#'; await W(60); location.hash = `#lecture/exercice/${ui === 'fr' ? 'fr-FR' : 'en-GB'}|ecoute`; for (let t = 0; t < 120 && !document.querySelector('#view .dots'); t++) await W(50); await W(200); if (document.querySelector('#view .lwords .gopt')) { const a = vu(); await W(2200); return { a, z: vu() }; } } return null; }, ui);
   if (ui === 'fr' && !l) bad.push(`${nom} lecture : aucune réponse écrite rencontrée`); if (l && (want === 'aide' ? !l.a : l.a)) bad.push(`${nom} lecture : ${l.a} bouton(s) pour écouter`); if (l && !l.z) bad.push(`${nom} lecture : le bouton pour écouter ne revient pas`);
   await p.close();
-})));
+}));
 await b.close();
 if (bad.length) { console.error(bad.length + ' problème(s) :\n  - ' + bad.join('\n  - ')); process.exit(1); }
 console.log('Lire seul : après le monstre 21 (12 en anglais), ni image ni bouton dans les réponses, l’aide revient sans rien bouger ; avant, rien ne change ; plans et drapeaux gardent leurs dessins.');
