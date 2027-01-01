@@ -507,11 +507,11 @@ window.GEOQ = (() => {
       ['You walk on the beach and find shells. Where do they come from?', 'the sea', ['the forest', 'a mountain', 'a farm'], '🐚', 'Shells were the homes of sea animals. The waves bring them to the beach.'],
       ['Twice a day the sea comes up the beach and goes back. What is it called?', 'the tide', ['the wind', 'the coast', 'the river'], '🌊', 'At high tide the sea covers the beach. At low tide you can walk far out on the sand.']],
     relief: [
-      ['Which one is the highest?', 'a mountain', ['a hill', 'a valley', 'a beach'], '🚩', 'Mountains are the highest land. A beach is as low as the sea.'],
+      ['Which one is the highest?', 'a mountain', ['a hill', 'a valley', 'a beach'], '🔎', 'Mountains are the highest land. A beach is as low as the sea.'],
       ['You walk from the top of a hill down to the river. Where are you now?', 'in a valley', ['on a mountain', 'on an island', 'on a cliff'], '🥾', 'Rivers run along the lowest land, at the bottom of a valley.']],
     eaux: [
       ['A river gets to the end of its journey. Where does it usually go?', 'into the sea', ['up a mountain', 'into a forest', 'into a cave'], '🏞️', 'Water runs downhill, so most rivers end in the sea.'],
-      ['What is the big river that runs through London?', 'the Thames', ['the Severn', 'the Nile', 'the Amazon'], '🚢', 'The Thames runs through London to the North Sea.']],
+      ['What is the big river that runs through London?', 'the Thames', ['the Severn', 'the Nile', 'the Amazon'], '🏙️', 'The Thames runs through London to the North Sea.']],
     foret: [
       ['Which place has very few plants?', 'a desert', ['a forest', 'a park', 'a garden'], '🔎', 'It hardly ever rains in a desert, so very few plants can grow there.'],
       ['What might you find on the ground in a wood in autumn?', 'leaves and acorns', ['shells and crabs', 'ice and penguins', 'sand and palm trees'], '🌳', 'Oak trees drop their leaves and their acorns in autumn.']],
@@ -521,7 +521,7 @@ window.GEOQ = (() => {
       ['There are a few houses, a church and fields all around. What is this place?', 'a village', ['a city', 'a port', 'an airport'], '🏡', 'A village is small, and the countryside starts close to the last houses.'],
       ['Big ships bring boxes of bananas and toys here. What is this place?', 'a port', ['a farm', 'a forest', 'a village'], '🚢', 'A port has big cranes to lift the boxes off the ships. Dover and Southampton are ports.']],
     meteo: [
-      ['In the UK, in which season might you build a snowman?', 'winter', ['summer', 'spring', 'autumn'], '🥕', 'Snow falls when it is very cold, most often in winter.'],
+      ['In the UK, in which season might you build a snowman?', 'winter', ['summer', 'spring', 'autumn'], '📅', 'Snow falls when it is very cold, most often in winter.'],
       ['What is the weather like when the trees bend and hats fly away?', 'windy', ['foggy', 'sunny', 'snowy'], '🌳', 'The wind is moving air. We cannot see it, but we see what it does.'],
       ['In which part of the UK does it snow the most?', 'the mountains of Scotland', ['the beaches of Cornwall', 'the centre of London', 'the coast of Wales'], '❄️', 'It is colder in the north and high up in the mountains. People even ski in Scotland.']],
     pole: [
@@ -533,7 +533,7 @@ window.GEOQ = (() => {
     kenya: [
       ['What is the capital city of Kenya?', 'Nairobi', ['London', 'Cardiff', 'Paris'], '🏙️', 'Nairobi is a big city with tall buildings. Not everyone in Kenya lives in a village.'],
       ['In a dry village in Kenya, some children walk a long way in the morning. What do they fetch?', 'water', ['snow', 'seashells', 'ice'], '🌅', 'In some villages there is no tap at home. People get water from a well or a river.'],
-      ['Which crop grows well in the hills of Kenya, where it is warm and rainy?', 'tea', ['seaweed', 'conkers', 'mistletoe'], '🌿', 'A lot of the tea that people drink in the UK comes from Kenya.']],
+      ['Which crop grows well in the hills of Kenya, where it is warm and rainy?', 'tea', ['seaweed', 'conkers', 'mistletoe'], '🌱', 'A lot of the tea that people drink in the UK comes from Kenya.']],
     carte: [
       ['On most maps, which direction is at the top?', 'north', ['south', 'east', 'west'], '🗺️', 'North is at the top, south is at the bottom, east is on the right and west is on the left.'],
       ['You are walking north. You turn around and walk back. Which way are you going?', 'south', ['north', 'east', 'west'], '🧭', 'South is the opposite of north.'],
@@ -548,8 +548,8 @@ window.GEOQ = (() => {
       ['Which country of the UK shares an island with the Republic of Ireland?', 'Northern Ireland', ['Scotland', 'Wales', 'England'], '🚤', 'Northern Ireland is in the north-east of the island of Ireland.']],
     capuk: [
       ['What is the capital city of England?', 'London', ['Cardiff', 'Edinburgh', 'Belfast'], '🏙️', 'London is the capital city of England and of the whole United Kingdom.'],
-      ['What is the capital city of Scotland?', 'Edinburgh', ['Glasgow', 'London', 'Belfast'], '🏰', 'Edinburgh has a famous castle on a big rock. Glasgow is bigger, but it is not the capital.'],
-      ['What is the capital city of Wales?', 'Cardiff', ['Belfast', 'London', 'Edinburgh'], '🏰', 'Cardiff is on the south coast of Wales.'],
+      ['What is the capital city of Scotland?', 'Edinburgh', ['Glasgow', 'London', 'Belfast'], '🏙️', 'Edinburgh has a famous castle on a big rock. Glasgow is bigger, but it is not the capital.'],
+      ['What is the capital city of Wales?', 'Cardiff', ['Belfast', 'London', 'Edinburgh'], '🏙️', 'Cardiff is on the south coast of Wales.'],
       ['What is the capital city of Northern Ireland?', 'Belfast', ['Dublin', 'Cardiff', 'Edinburgh'], '🚢', 'The Titanic was built in Belfast. Dublin is the capital of the Republic of Ireland.'],
       ['What is a capital city?', 'the city where the country is governed', ['the city with the tallest tower', 'the oldest city', 'any city by the sea'], '🏙️', 'The king or the president and the people who make the laws usually work there.'],
       ['You want to see Big Ben and Tower Bridge. Which city do you visit?', 'London', ['Edinburgh', 'Cardiff', 'Belfast'], '📸', 'They are both next to the River Thames, in London.']],
@@ -563,10 +563,10 @@ window.GEOQ = (() => {
       ['Which continent is the biggest?', 'Asia', ['Europe', 'Oceania', 'Africa'], '🔎', 'Asia is the biggest, and it has the most people too.'],
       ['Which ocean is the biggest?', 'the Pacific Ocean', ['the Atlantic Ocean', 'the Indian Ocean', 'the Arctic Ocean'], '🔎', 'The Pacific Ocean is bigger than all the continents put together.'],
       ['In which continent do kangaroos live in the wild?', 'Oceania', ['Africa', 'Europe', 'South America'], '🦘', 'Kangaroos live in Australia, and Australia is in Oceania.'],
-      ['Which continent has the Sahara, the biggest hot desert in the world?', 'Africa', ['Europe', 'Asia', 'North America'], '🐪', 'The Sahara is in the north of Africa.'],
+      ['Which continent has the Sahara, the biggest hot desert in the world?', 'Africa', ['Europe', 'Asia', 'North America'], '☀️', 'The Sahara is in the north of Africa.'],
       ['Which ocean is around the North Pole?', 'the Arctic Ocean', ['the Indian Ocean', 'the Southern Ocean', 'the Pacific Ocean'], '🐻‍❄️', 'The Arctic Ocean is the smallest and the coldest. Ice covers a lot of it.'],
       ['Which continent is China in?', 'Asia', ['Africa', 'Europe', 'South America'], '🐼', 'China is a very big country in the east of Asia.'],
-      ['The Amazon rainforest is in which continent?', 'South America', ['Africa', 'Europe', 'Antarctica'], '🌴', 'It is the biggest rainforest in the world, and the Amazon river runs through it.'],
+      ['The Amazon rainforest is in which continent?', 'South America', ['Africa', 'Europe', 'Antarctica'], '🌳', 'It is the biggest rainforest in the world, and the Amazon river runs through it.'],
       ['How many continents are there?', 'seven', ['five', 'three', 'ten'], '🌍', 'Europe, Asia, Africa, North America, South America, Oceania and Antarctica: that makes seven.'],
       ['How many oceans are there?', 'five', ['seven', 'three', 'one'], '🌊', 'The Pacific, the Atlantic, the Indian, the Southern and the Arctic: that makes five.']],
     terrain: [
