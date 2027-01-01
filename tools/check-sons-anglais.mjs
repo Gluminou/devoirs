@@ -26,6 +26,7 @@ const r = await p.evaluate(() => {
       if (kind === 'count') { if (+q.opts[q.r].t !== S.length) e.push(at + ' : compte faux'); }
       else if (kind === 'blend') { if (q.opts[q.r].t !== pk.words.find(x => x.w === w).e) e.push(at + ' : mauvais dessin'); }
       else { const y = kind === 'first' ? S[0] : kind === 'last' ? S[S.length - 1] : S[1]; if (q.opts[q.r].t !== y.g) e.push(at + ' : mauvais son');
+        if (y.odd && y.g === 's' && q.opts.some(o => /^(ss|se)$/.test(o.t))) e.push(at + ' : deux façons d’écrire la même fin (CON-199)'); // rose, nose
         q.opts.forEach((o, j) => { if (j === q.r) return; const s = taught.get(o.t); if (!s) e.push(at + ` : « ${o.t} » pas encore appris`); else if (s === y.s || X.jamais.includes(y.s + ' ' + s)) e.push(at + ` : « ${o.t} » est défendable`); }); } }
     if (keys.size < 8) e.push(`étape ${k} : ${keys.size} questions sur les sons`);
     const L = new Set(LECT.build(pk, 'ecoute', k).map(q => q.key)); if (L.size < 8) e.push(`étape ${k} : ${L.size} questions à écouter`);

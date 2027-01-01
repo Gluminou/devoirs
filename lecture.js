@@ -1371,10 +1371,11 @@ const sndTiles=(S,on)=>S.map((o,j)=>`<span class="gw${j===on?' on':''}">${esc(o.
 function enSons(k){const P=enSounds(k),out=[],seen=new Set(),tiles=[];
  P.forEach(o=>o.S.forEach(y=>{if(!y.odd&&!seen.has(y.g)){seen.add(y.g);tiles.push(y)}})); // only the sounds already taught
  // the wrong sounds: same kind (vowel or consonant), another sound, three different ones, the easily mixed up first
+ // (CON-199: « rose », « nose » end with an s said z: « ss » and « se » would look right too)
  // and only letters seen at that place in a word (no word starts with « dd » or « ck »)
  const at={first:new Set(P.map(o=>o.S[0].g)),last:new Set(P.map(o=>o.S[o.S.length-1].g)),mid:new Set(P.filter(o=>o.S.length>2).flatMap(o=>o.S.slice(1,-1).map(y=>y.g)))};
  const wrong=(y,S,t)=>{const near=(EN_NEAR[y.s]||'').split(' '),tr=S.length>1&&/^[td]$/.test(S[0].s)&&S[1].s==='r',used=new Set([y.s]),r=[];
-  tiles.filter(z=>z.g!==y.g&&at[t].has(z.g)&&EN_VOW.has(z.s)===EN_VOW.has(y.s)&&!EN_NOT.includes(y.s+' '+z.s)&&!(tr&&/^(ch|j)$/.test(z.s))).map(z=>({z,v:(near.includes(z.s)?1:0)+Math.random()*1.3})).sort((a,b)=>b.v-a.v)
+  tiles.filter(z=>z.g!==y.g&&at[t].has(z.g)&&EN_VOW.has(z.s)===EN_VOW.has(y.s)&&!EN_NOT.includes(y.s+' '+z.s)&&!(y.odd&&y.g==='s'&&/^(ss|se)$/.test(z.g))&&!(tr&&/^(ch|j)$/.test(z.s))).map(z=>({z,v:(near.includes(z.s)?1:0)+Math.random()*1.3})).sort((a,b)=>b.v-a.v)
    .forEach(({z})=>{if(r.length<3&&!used.has(z.s)){used.add(z.s);r.push(z.g)}});return r};
  P.forEach(({x,S})=>{const n=S.length,ear=`<div class="lbig lsm">${pe(x.e)}</div>`,base={fresh:x.k===k,say:[x.w]},fix=on=>({h:`${pe(x.e)} ${sndTiles(S,on)}`,say:x.w}),Q=[];
   const where=(t,j)=>{const w=wrong(S[j],S,t);if(w.length<3)return;const {opts,r}=gOpts(S[j].g,w);Q.push({...base,key:t+':'+x.p,Q:EN_ASK[t](),ask:EN_ASK[t](),stem:ear,opts:opts.map(v=>({h:`<b class="gnum">${esc(v)}</b>`,t:v})),r,fix:fix(j)})};

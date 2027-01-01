@@ -68,6 +68,28 @@ await Promise.all(Object.entries(CARTES).flatMap(([lang, qs]) => [[820, 1180], [
     return out; }, qs);
   bad.push(...r.map(x => `${ou} : ${x}`)); await p.close();
 })));
+// ART-58 : sur un iPad debout, le personnage du coin s'efface dès que ses cheveux toucheraient la grande réponse verte
+// d'une correction sur deux lignes (le plan de la classe, en français et en anglais), et reste là sinon.
+await Promise.all(['fr', 'en'].map(async lang => {
+  const p = await b.newPage({ viewport: { width: 820, height: 1180 }, reducedMotion: 'reduce' }), ou = `820×1180, correction de géographie (${lang})`;
+  p.on('pageerror', e => bad.push(`${ou} : erreur JavaScript ${e.message}`));
+  await p.addInitScript(s => { for (const k in s) localStorage.setItem(k, s[k]); }, { ...SEED, 'devoirs-content': S({ maths: { exercises: [] }, geo: { levels: [{ kind: 'ecole', items: ['dessus'] }] } }), 'devoirs.lang': S(lang), 'devoirs.lvl.geo': '2' });
+  await p.goto(pathToFileURL(resolve(root, 'index.html')).href); await p.waitForTimeout(800);
+  const r = await p.evaluate(async () => { const wait = ms => new Promise(f => setTimeout(f, ms)), ote = () => document.querySelectorAll('.as-lock,#ftue,#reveal,#ftip,.gtip').forEach(x => x.remove());
+    ote(); document.documentElement.classList.remove('as-locked'); window.pendingReveals = () => {}; location.hash = '#geo/exercice'; await wait(500); ote();
+    const q = makeGeo({ k: 'ecole', f: 'q', id: 'dessus', s: 7, upTo: 30 }); if (!q) return ['question introuvable'];
+    runChoice({ id: 'x', title: 'X' }, [q, q], false, { cat: 'geo', mode: 'exercice' }); await wait(500); ote();
+    const m = document.getElementById('mascot'), cur = [...document.querySelectorAll('#view .gc')]; if (!m.offsetWidth || cur.length < 2) return ['personnage ou réponses absents, le contrôle ne voit rien'];
+    cur.find(x => !/haut|above/i.test(x.textContent)).click(); await wait(1000);
+    const bg = document.querySelector('.fixc .bg'); if (!bg) return ['pas de correction affichée'];
+    // le vrai texte, là où l'app le pose : il passe sous elle, elle s'efface ; plus haut, elle revient
+    const touche = () => { const g = document.createRange(); g.selectNodeContents(bg); return [...g.getClientRects()].some(r => r.left < m.offsetLeft + m.offsetWidth * .88 && r.bottom > m.offsetTop + m.offsetHeight * .1 && r.top < m.offsetTop + m.offsetHeight); }, out = [];
+    const c = bg.closest('.fixc');
+    if (!touche()) out.push('texte pas sous le personnage, le contrôle ne voit rien'); else if (!m.classList.contains('peek')) out.push('le personnage cache la réponse verte');
+    c.style.cssText = 'position:fixed;left:90px;right:90px;bottom:520px'; dispatchEvent(new Event('resize')); await wait(200); if (m.classList.contains('peek')) out.push('le personnage ne revient pas quand rien n’est sous lui');
+    return out; });
+  bad.push(...r.map(x => `${ou} : ${x}`)); await p.close();
+}));
 await b.close();
 if (bad.length) { console.error('Réponses sous le bas de l\'écran :'); bad.forEach(x => console.error('  - ' + x)); process.exit(1); }
-console.log(`Petits écrans : les réponses de ${EX.length} exercices de maths tiennent sur 3 formats (ordinateur 1024×640, deux téléphones)${textes ? ', et celles de « Lis un petit texte » en 1024×640' : ''} ; en combat, les cartes du Royaume-Uni et de la France laissent voir leurs réponses.`);
+console.log(`Petits écrans : les réponses de ${EX.length} exercices de maths tiennent sur 3 formats (ordinateur 1024×640, deux téléphones)${textes ? ', et celles de « Lis un petit texte » en 1024×640' : ''} ; en combat, les cartes du Royaume-Uni et de la France laissent voir leurs réponses ; sur iPad debout, le personnage s'efface devant une longue correction.`);

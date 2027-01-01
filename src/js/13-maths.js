@@ -273,7 +273,7 @@ const GEN={
    // English Year 2 (CON-31): 1/3, 1/4, 2/4, 3/4 of a shape, and 2/4 is the same as 1/2
    if(Math.random()<.2)return{html:pbq(tt('Quelle fraction est égale à {f} ?',{f:'1/2'}))+fracSVG(2,1)+fracSVG(4,2),choices:shuffle(['2/4','1/4','3/4','1/3']),a:'2/4',k:'e'+rnd(0,99),l:tt('Deux fractions égales'),calc:['1/2 = ','2/4',''],why:tt('Deux quarts, c’est la même part qu’un demi : les deux bandes sont coloriées jusqu’au même endroit.')};
    const f=pick(['1/3','1/4','2/4','3/4','1/3','3/4']),[k,n]=f.split('/').map(Number),ch=shuffle([f,...shuffle(['1/2','1/3','1/4','3/4','2/4'].filter(x=>x!==f&&!(f==='2/4'&&x==='1/2'))).slice(0,3)]);
-   return{html:Math.random()<.5?pieSVG(n,k):fracSVG(n,k),choices:ch,a:f,k:'y'+f+rnd(0,99),l:tt('Quelle part est coloriée ?'),calc:['',f,''],why:tt('Il y a {n} parts égales, {k} sur {n} sont coloriées : {f}, {w}.',{n,k,f,w:W[f]})}}
+   return{html:Math.random()<.5?pieSVG(n,k):fracSVG(n,k),choices:ch,a:f,k:'y'+f+rnd(0,99),l:tt('Quelle part est coloriée ?'),calc:['',f,''],why:pl(k,tt('Il y a {n} parts égales, {k} sur {n} est coloriée : {f}, {w}.',{n,k,f,w:W[f]}),tt('Il y a {n} parts égales, {k} sur {n} sont coloriées : {f}, {w}.',{n,k,f,w:W[f]}))}}
   const ns=m<=4?[2,4]:m<=10?[2,3,4,5,6,8,10]:[2,3,4,5,6,8,10,12],n=pick(ns),k=m<=10?1:rnd(1,n-1),ans=`${k}/${n}`,W={2:tt('demis'),3:tt('tiers'),4:tt('quarts')};
   // wrong answers: other fractions of the same year, never one worth the same (2/4 and 1/2)
   const cand=[];ns.forEach(nn=>{for(let kk=1;kk<nn;kk++)if(Math.abs(kk/nn-k/n)>1e-9)cand.push({f:`${kk}/${nn}`,w:(nn===n?2:0)+(kk===k?2:0)+Math.random()*2})});
@@ -422,7 +422,7 @@ Object.assign(GEN,{
     why:tt('Compte depuis le drapeau, un animal après l’autre, jusqu’au {o} : c’est {a}.',{o:W[p-1],a:A[row[p-1]][1]})}}
   const cand=once.filter(j=>j+1>=pFrom),p=1+(cand.length?pick(cand):pick(once)),an=A[row[p-1]],txt=tt('À quelle place est {a} dans la file ?',{a:an[1]}),ch=[p-1,p+1,p-2,p+2,p+3,p-3].filter(x=>x>=1&&x<=n).map(ordAbbr);
   return{html:pbq(txt)+queueHTML(row.map(x=>A[x][0])),say:txt,choices:fourOf(ordAbbr(p),ch),a:ordAbbr(p),k:'p'+row.join('.')+'/'+p,l:tt('Les rangs'),calc:['',ordAbbr(p),''],
-   why:tt('Compte depuis le drapeau : {a} est le {o}.',{a:capF(an[1]),o:W[p-1]})}},
+   why:tt('Compte depuis le drapeau : {a} est le {o}.',{a:an[1],o:W[p-1]})}},
  // m 3 (English Year 2, backlog CON-29): quarter, half and three-quarter turns, clockwise or anticlockwise
  reperage:(m,lo=0)=>{if(m>=3&&(lo>=2||Math.random()<.5)){const AR=['↑','→','↓','←'],s0=rnd(0,3),q=pick([1,1,2,3]),cw=Math.random()<.6,e=(s0+(cw?q:4-q))%4;
    const turn=[tt('un quart de tour'),tt('un demi-tour'),tt('trois quarts de tour')][q-1],dir=q===2?'':' '+(cw?tt('dans le sens des aiguilles d’une montre'):tt('dans le sens inverse des aiguilles d’une montre'));
@@ -490,9 +490,9 @@ Object.assign(GEN,{
    const txt=tt('Quelle température montre le thermomètre ?');
    return{html:pbq(txt)+thermoSVG(v,step,top),
     say:txt,a:v,k:'t'+step+'-'+v,l:tt('Lire une graduation'),calc:['',v,' °C'],why:tt('Chaque petit trait vaut {s}. Le liquide rouge s’arrête à {v} : il fait {v} degrés.',{s:step,v})}}
-  const step=pick([50,100]),v=step*rnd(1,1000/step-1),txt=tt('Combien de millilitres d’eau y a-t-il dans le verre doseur ?');
+  const v=100*rnd(1,9),txt=tt('Combien de millilitres d’eau y a-t-il dans le verre doseur ?');
   return{html:pbq(txt)+jugSVG(v),
-   say:txt,a:v,k:'j'+step+'-'+v,l:tt('Lire une graduation'),calc:['',v,' ml'],why:tt('Les grands traits vont de 100 en 100{p}. L’eau arrive à {v} ml.',{p:step===50?tt(', les petits sont à mi-chemin (50)'):'',v})}},
+   say:txt,a:v,k:'j'+v,l:tt('Lire une graduation'),calc:['',v,' ml'],why:tt('Les grands traits vont de 200 en 200, les petits sont à mi-chemin (100). L’eau arrive à {v} ml.',{v})}},
  // CON-31, English only (MSTEPS_PAYS.en): counting in fives (m 1) and threes (m 2) from 0
  saut35:(m=1,lo=0)=>{const n=m>=2&&(lo>=1||Math.random()<.6)?3:5,st=n*rnd(0,n===5?9:8),seq=[0,1,2,3].map(j=>st+j*n),h=rnd(1,3),show=seq.map((x,j)=>j===h?'?':x).join(', ');
   return{q:show,a:seq[h],k:'x'+show,l:n===5?tt('Compte de 5 en 5'):tt('Compte de 3 en 3'),calc:[seq.slice(0,h).join(', ')+', ',seq[h],h<3?', '+seq.slice(h+1).join(', '):''],why:tt('On ajoute {n} à chaque fois : {x} + {n} = {y}.',{n,x:seq[h-1],y:seq[h]})}},

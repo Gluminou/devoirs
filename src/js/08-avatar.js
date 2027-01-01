@@ -144,7 +144,8 @@ function mascot(m){document.querySelectorAll('.mascot').forEach(el=>{clearTimeou
 // measured without the slide (offsetLeft/Top ignore transforms), checked on scroll, resize and each change of the screen.
 const CORNER_HIT='button,input,select,textarea,a[href],[role="button"],[data-k],[data-v],[data-a],[tabindex]';
 // ART-39 (Glums 31/12: « texte mangé en bas de page »): the same for a sentence under her, measured on its words, not on its box
-const CORNER_TXT='p,td,th,.say,.wh,.ld,.score,.good,.why,.yours';
+// ART-58: and the big green answer of a correction; her hair needs a little more room than her body (6 px)
+const CORNER_TXT='p,td,th,.say,.wh,.ld,.fixc .bg,.score,.good,.why,.yours';
 function cornerCheck(){const el=$('mascot');if(!el)return;
  if(document.body.classList.contains('nocorner')||document.body.classList.contains('battle')||!el.offsetWidth){el.classList.remove('peek');return}
  const w=el.offsetWidth,h=el.offsetHeight,x0=el.offsetLeft+w*.14,x1=el.offsetLeft+w*.86,y0=el.offsetTop+h*.1,y1=el.offsetTop+h;
@@ -152,7 +153,7 @@ function cornerCheck(){const el=$('mascot');if(!el)return;
  if(v)for(const b of v.querySelectorAll(CORNER_HIT)){const r=b.getBoundingClientRect();if(!r.width||!r.height)continue;
   if(r.right>x0&&r.left<x1&&r.bottom>y0&&r.top<y1){hit=true;break}}
  if(v&&!hit)for(const b of v.querySelectorAll(CORNER_TXT)){const g=document.createRange();g.selectNodeContents(b);
-  if([...g.getClientRects()].some(r=>r.width&&r.height&&r.right>x0&&r.left<x1&&r.bottom>y0&&r.top<y1)){hit=true;break}}
+  if([...g.getClientRects()].some(r=>r.width&&r.height&&r.right>x0&&r.left<x1+6&&r.bottom>y0&&r.top<y1)){hit=true;break}}
  el.classList.toggle('peek',hit)}
 let cornerRaf=0;const cornerSoon=()=>{if(cornerRaf)return;cornerRaf=requestAnimationFrame(()=>{cornerRaf=0;cornerCheck()})};
 addEventListener('scroll',cornerSoon,{passive:true});addEventListener('resize',cornerSoon);
