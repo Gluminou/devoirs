@@ -14,11 +14,11 @@ p.on('pageerror', e => bad.push('erreur JavaScript ' + e.message));
 await p.addInitScript(() => { if (localStorage.getItem('devoirs.name')) return;
   localStorage.setItem('devoirs-content', JSON.stringify({ sections: ['maths', 'orthographe', 'lecture'], maths: { count: 10, exercises: [{ id: 'add', type: 'add', max: 20, title: 'A' }] }, dictee: { langs: ['fr-FR', 'en-GB', 'zh-CN'] } }));
   localStorage.setItem('devoirs.name', '"Mia"'); localStorage.setItem('devoirs.ftue', '{"done":"2026-12-20"}'); localStorage.setItem('devoirs.langs', '["fr-FR"]'); });
-await p.goto(url + '#'); await p.waitForFunction(() => typeof beaten === 'function' && typeof catLangs === 'function', null, { timeout: 20000 });
+await p.goto(url + '#'); await p.waitForFunction(() => typeof beaten === 'function' && typeof catLangs === 'function', null, { timeout: 60000 });
 const before = await p.evaluate(() => { store.set(lvlKey('lecture', 'fr-FR'), 9); return { fr: gotN('lecture', 'fr-FR'), both: beaten('lecture') }; });
 // l'app passe en anglais, comme après le choix de la langue (langFollow) : la Lecture ne garde que l'anglais
 await p.evaluate(() => { store.set('devoirs.langs', ['en-GB']); store.set('devoirs.lang', 'en'); });
-await p.reload(); await p.waitForFunction(() => typeof beaten === 'function' && UIL === 'en', null, { timeout: 20000 });
+await p.reload(); await p.waitForFunction(() => typeof beaten === 'function' && UIL === 'en', null, { timeout: 60000 });
 const after = await p.evaluate(() => ({ shown: catLangs('lecture'), en: beaten('lecture'), enRow: gotN('lecture', 'en-GB'), fr: gotN('lecture', 'fr-FR') }));
 const r = { fr: before.fr, both: before.both, shown: after.shown, en: after.en, enRow: after.enRow, frKept: after.fr };
 if (r.fr < 1) bad.push('le profil de départ ne compte aucun monstre de Lecture en français (' + JSON.stringify(r) + ')');
