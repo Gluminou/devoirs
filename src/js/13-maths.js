@@ -624,14 +624,9 @@ Object.assign(GEN,{
   ids.forEach((id,i)=>pics[id]=`<span class="cpy"><b>${id}</b>${gridFig(figs[i],5,'sm')}</span>`);const ans=ids[figs.indexOf(pts)],txt=tt('Quelle copie est exactement comme le modèle ?');
   return{html:pbq(txt)+gridFig(pts),say:txt,choices:ids,pics,row:1,a:ans,k:'q'+pts.join('|'),l:tt('Reproduire sur quadrillage'),calc:['',ans,''],
    why:tt('Compte les points, un trait après l’autre : à droite ou à gauche, en haut ou en bas, combien de carreaux. Une seule copie fait exactement le même chemin.')}},
- alignes:()=>{let P,trip;const L='ABCDE';
-  do{const a=[rnd(0,4),rnd(0,8)],v=pick([[2,0],[0,2],[2,2],[2,-2],[2,1],[1,2],[2,-1]]),line=[a,[a[0]+v[0],a[1]+v[1]],[a[0]+2*v[0],a[1]+2*v[1]]];P=[...line,[rnd(0,8),rnd(0,8)],[rnd(0,8),rnd(0,8)]];
-   const all=[];for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)for(let k=j+1;k<5;k++)if(col3(P[i],P[j],P[k]))all.push([i,j,k]);trip=all.length===1?all[0]:null}
-  while(!trip||P.some(([x,y])=>x<0||y<0||x>8||y>8)||P.some((p,i)=>P.some((q,j)=>j>i&&(p[0]-q[0])**2+(p[1]-q[1])**2<4)));
-  const ord=shuffle([0,1,2,3,4]),lab=i=>L[ord.indexOf(i)],name=t=>t.map(lab).sort().join(', '),ans=name(trip),others=[];
-  for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)for(let k=j+1;k<5;k++){const n=name([i,j,k]);if(n!==ans)others.push(n)}
-  const s=34,o=30,txt=tt('Quels trois points sont alignés ?'),svg=`<svg class="alg" viewBox="0 0 ${o*2+8*s} ${o*2+8*s}" role="img" aria-label="${tt('cinq points')}">${P.map(([x,y],i)=>`<circle cx="${o+x*s}" cy="${o+y*s}" r="7" fill="#2B5CC8"/><text x="${o+x*s+11}" y="${o+y*s-9}" font-size="24" font-weight="700" fill="currentColor" font-family="sans-serif">${lab(i)}</text>`).join('')}</svg>`;
-  return{html:pbq(txt)+svg,say:txt,choices:fourOf(ans,others),a:ans,k:'a'+P.join('|'),l:tt('Points alignés'),calc:['',ans,''],why:tt('Pose ta règle sur deux points : si le troisième touche aussi la règle, les trois points sont alignés. Ici : {p}.',{p:ans})}}});
+ // CON-195: the line is drawn with the finger (63-points-alignes.js); until the new sentence is recorded, the former one is said
+ alignes:()=>{const T=tracePts(),full=tt('Trois points sont alignés. Trace la droite avec ton doigt.'),txt=voxHas(sayable(full),UI_VOICE)?full:tt('Quels trois points sont alignés ?'),ans=tt('la droite qui passe par trois points');
+  return{trace:T,html:pbq(txt),say:txt,a:ans,k:'a'+T.pts.join('|'),l:tt('Trace la droite avec ton doigt'),calc:['',ans,''],why:tt('Pose ta règle sur deux points : si le troisième touche aussi la règle, les trois points sont alignés.')}}});
 // A band cut in n equal parts, k coloured (fractions).
 // CON-31: the same part of a whole as a cake cut in n equal slices, k of them coloured
 function pieSVG(n,k){const P=j=>{const a=j*2*Math.PI/n-Math.PI/2;return [100+80*Math.cos(a),100+80*Math.sin(a)].map(x=>x.toFixed(1)).join(' ')};
@@ -808,6 +803,7 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
   if(q.money)return drawMoney(q);
   if(q.setclock)return drawClock(q);
   if(q.mystery)return drawMystery(q);
+  if(q.trace)return drawTrace(q);
   // CON-79: a sum set out in columns (q.col) is filled from the right, « les unités d'abord »: the first digit goes under
   // the units, the next one under the tens; Effacer takes back the last digit written
   const shown=()=>{if(!q.col)return $('ans').textContent=typed||'\u00a0';$('ans').querySelectorAll('span').forEach((x,k)=>x.textContent=typed[2-k]||'')},
@@ -849,6 +845,10 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
    const h=(Math.round(((a+360)%360)/30)+11)%12+1;if(h!==cur){cur=h;clk.innerHTML=clockSVG(cur,0)}};
   clk.onpointerdown=e=>{down=true;try{clk.setPointerCapture(e.pointerId)}catch(x){}turn(e)};clk.onpointermove=e=>{if(down)turn(e)};clk.onpointerup=clk.onpointercancel=()=>{down=false};
   $('mok').onclick=()=>{if(locked){if(tapLate(lockAt))next();return}answer(cur);if(String(cur)!==String(q.a))clk.innerHTML=clockSVG(q.a,0)};
+  voxPre([q.say]);$('qsay').onclick=()=>speak(q.say,UI_VOICE,.8);setTimeout(()=>{if(!G.demo)speak(q.say,UI_VOICE,.8)},300)};
+ // CON-195: a line through the points, drawn with the finger
+ const drawTrace=q=>{view().innerHTML=`${head(q)}<div class="ql">${esc(q.l)}</div>${q.html}<div class="row"><button class="btn" id="qsay">🔊 ${tt('Écouter')}</button></div>${traceHTML(q.trace)}<div class="fb" id="fb"></div>`;
+  traceWire(q.trace,()=>!locked,(i,j)=>{const ok=q.trace.trip.includes(i)&&q.trace.trip.includes(j);answer(ok?q.a:tt('une droite qui passe par deux points'));traceShow(q.trace,ok?null:[i,j])});
   voxPre([q.say]);$('qsay').onclick=()=>speak(q.say,UI_VOICE,.8);setTimeout(()=>{if(!G.demo)speak(q.say,UI_VOICE,.8)},300)};
  // CON-70, the mystery number: the clues come one by one (« Indice suivant »), each read by the voice; a tap crosses a
  // number out or back, a finger slid along the grid crosses (or brings back) every number it passes. ✓ answers when
@@ -895,7 +895,7 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
  function demo(){draw();locked=true;const q=qs[0],c=q.calc||['',q.a,''],t=q.say||mathHear(q),L=q.mystery?[q.say,...q.mystery.clues]:t?[t]:[];if($('mok'))$('mok').closest('.row').hidden=true;
   guideDemo('maths',{ask:L.length?()=>L.reduce((p,x)=>p.then(()=>G.demo&&qs[0]===q?speak(x,UI_VOICE,.8):null),Promise.resolve()):null,
    mark(){if(q.cmp)$('qq').textContent=q.q.replace('?',q.a);view().querySelectorAll('[data-c]').forEach(b=>{if(b.dataset.c===String(q.a))b.classList.add('ok')});
-    if(q.setclock)$('clk').innerHTML=clockSVG(q.a,0);if(q.mystery){$('mcl').innerHTML=q.mystery.clues.map(x=>`<li>${esc(x)}</li>`).join('');const b=$('mg').querySelector(`[data-n="${q.a}"]`);if(b)b.classList.add('ok')}},
+    if(q.setclock)$('clk').innerHTML=clockSVG(q.a,0);if(q.trace)traceShow(q.trace);if(q.mystery){$('mcl').innerHTML=q.mystery.clues.map(x=>`<li>${esc(x)}</li>`).join('');const b=$('mg').querySelector(`[data-n="${q.a}"]`);if(b)b.classList.add('ok')}},
    corr:`<div class="calc">${esc(c[0])}<b>${esc(c[1])}</b>${esc(c[2])}</div>${fixPic(q)}${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}`,after:()=>fixPicPlay(q,false),fix:corrSay(q),
    start(){G.demo=false;qs.push(qs.shift());draw()}})}
  function finish(){if(unwire)unwire();const n=res.filter(x=>x!=null).length;sessionDone('maths',test,n,ok,secs);

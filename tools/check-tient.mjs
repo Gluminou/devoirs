@@ -26,7 +26,7 @@ for (const [W, H] of [[1024, 640], [360, 740], [390, 844]]) {
     document.querySelectorAll('.as-lock,#ftue,#reveal').forEach(x => x.remove()); document.documentElement.classList.remove('as-locked'); window.pendingReveals = () => {};
     for (const [id, , title] of EX) for (let k = 0; k < 3; k++) {
       location.hash = '#x'; await wait(30); location.hash = '#maths/exercice/' + id; await wait(700); document.querySelectorAll('#ftip,.gtip').forEach(x => x.remove()); scrollTo(0, 0); await wait(100);
-      const a = [...document.querySelectorAll('#view :is(.pad,.choices,.gchoices)')].filter(e => e.getClientRects().length);
+      const a = [...document.querySelectorAll('#view :is(.pad,.choices,.gchoices,.trace)')].filter(e => e.getClientRects().length);
       if (!a.length) { out.push(`${title} : aucune réponse à l'écran, le contrôle ne voit rien`); break; }
       const over = Math.round(Math.max(...a.map(e => e.getBoundingClientRect().bottom)) - innerHeight); if (over > 60) out.push(`${title} : réponses ${over} px sous le bas de l'écran`);
     }

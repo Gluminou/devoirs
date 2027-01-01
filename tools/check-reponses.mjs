@@ -19,7 +19,7 @@ const root = resolve(new URL('..', import.meta.url).pathname);
 const args = process.argv.slice(2), only = (args.find(a => a.startsWith('--only=')) || '').slice(7);
 const part = ((args.find(a => a.startsWith('--part=')) || '').slice(7) || '1/1').split('/').map(Number); // --part=2/4: the second quarter of the maths themes, or of the Lecture exercises (all languages together)
 const aide = args.includes('--aide'); let sawDemo = 0, sawRedo = 0, erred = 0;
-const exo = (args.find(a => a.startsWith('--exo=')) || '').slice(6); // --exo=ordre,flash: only these Lecture exercises
+const exo = (args.find(a => a.startsWith('--exo=')) || '').slice(6); // --exo=ordre,flash: only these Lecture or maths exercises
 const langue = (args.find(a => a.startsWith('--langue=')) || '').slice(9);
 const file = args.find(a => !a.startsWith('--'));
 const REAL = file ? JSON.parse(readFileSync(file, 'utf8')) : null;
@@ -100,6 +100,9 @@ const STEP = n => p.evaluate(n => {
   if (mok && mc.length) { const keep = right && good != null ? good : (mc.find(x => x.dataset.n !== good) || mc[0]).dataset.n;
     for (const b of mc) { const want = b.dataset.n !== keep; if ((b.getAttribute('aria-pressed') === 'true') !== want) b.click(); } mok.click(); return 'mystery'; }
   if (mok) { const coins = all('.purse button'); if (coins[0] && coins[0].getAttribute('aria-pressed') !== 'true') coins[0].click(); mok.click(); return 'money'; }
+  // CON-195: two points to join, two of the three on even turns
+  const pt = all('.trace:not(.done) [data-pt]');
+  if (pt.length) { const T = window.__mathQ.trace.trip, o = [0, 1, 2, 3, 4].find(i => !T.includes(i)); for (const i of right ? T.slice(0, 2) : [T[0], o]) view().querySelector(`.trace [data-pt="${i}"]`).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); return 'choice'; }
   const ch = all('.choices [data-c]');
   if (ch.length) { const c = (good != null && (right ? ch.find(x => x.dataset.c === good) : ch.find(x => x.dataset.c !== good))) || ch[n % ch.length]; c.click(); return 'choice'; }
   const gc = all('[data-ch]');
@@ -193,10 +196,10 @@ if (!only || only === 'lecture') for (const lang of ['fr-FR', 'en-GB', 'zh-CN'])
 }
 // Maths: every theme the page knows, then Tests at a few levels
 if (!only || only === 'maths') {
-  const ex = (await p.evaluate(() => exList().map(e => ({ id: e.id, type: e.type })))).filter((_, i) => i % part[1] === part[0] - 1);
+  const ex = (await p.evaluate(() => exList().map(e => ({ id: e.id, type: e.type })))).filter((e, i) => exo ? exo.split(',').includes(e.id) : i % part[1] === part[0] - 1);
   await set({ 'devoirs.lvl.maths': 30, 'devoirs.grade': 'CE2' });
   for (const id of ex) { await exercise('maths', id.type, `Maths « ${id.id} »`, id.id); played.push('maths ' + id.id); }
-  if (!aide && part[0] === 1) for (const L of [0, 11, 23, 40]) { await set({ 'devoirs.lvl.maths': L, 'devoirs.grade': 'CE2' }); await fight('#maths/test', `Test de maths niveau ${L}`); played.push('test maths ' + L); }
+  if (!aide && !exo && part[0] === 1) for (const L of [0, 11, 23, 40]) { await set({ 'devoirs.lvl.maths': L, 'devoirs.grade': 'CE2' }); await fight('#maths/test', `Test de maths niveau ${L}`); played.push('test maths ' + L); }
 }
 // a Test in each other subject of the content
 if (!only || only === 'tests') {
