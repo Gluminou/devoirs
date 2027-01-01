@@ -11,11 +11,14 @@ function exStep(cat,id,fromTests,last){if(cdPending(cat,id))return Math.max(0,Ma
 function lvlAim(n,top,done){const k=Math.ceil(n*.8-1e-9);
  return `<p class="lvlmove ${done?'up':'down'}">${done?tt('Exercice déjà maîtrisé : bonne révision !'):top?tt('Pour maîtriser cet exercice, vise {k} bonnes réponses sur {n} !',{k,n}):tt('Pour passer au niveau suivant, vise {k} bonnes réponses sur {n} !',{k,n})}</p>`}
 /* CON-77 (Glums 23/12, « au moins 8 questions, fais-en une obligation »): an exercise never has fewer than EX_MIN
-   questions. When its own questions run short at the child's level, the list is completed up to EX_N with questions of
-   the other exercises of the same subject and language, among those the Tests have already opened. The exercise's own
-   questions come first. Checked before every version by tools/check-series.mjs. */
+   questions. CON-197 (Glums 1/1/2027, « Les océans » asked about the school): and every question keeps the promise of the
+   title. When its own questions run short at the child's level, the list is completed up to EX_MIN with those of the next
+   levels of the SAME theme, the nearest first and never past her class (more), then, if the whole theme is still too short,
+   with its first questions asked once more (redo: other wrong answers, other order). Never with another theme. The
+   exercise's own questions come first. Checked before every version by tools/check-series.mjs. */
 const EX_MIN=8,EX_N=10;
-function exFill(qs,more){return qs.length&&qs.length<EX_MIN?uniqFill(qs,EX_N,more):qs}
+function exFill(qs,more,redo){if(!qs.length||qs.length>=EX_MIN)return qs;const out=uniqFill(qs,EX_MIN,more),n=out.length;
+ for(let i=0;redo&&out.length<EX_MIN&&i<2*EX_MIN;i++){const q=redo(out[i%n]);if(q){q.bis=1;out.push(q)}}return out}
 // the levels of the subject at which an exercise brings something new, one per step
 function exLevels(cat,id){return cat==='maths'?(MSTEPS[id]||[[0]]).map(([l])=>l):cat==='geo'?kindLevels(id):sLevels(id,cat)}
 // CON-77: the last step an exercise can reach is the last one of the child's class (CON-74: no CE1 question in CP). An
