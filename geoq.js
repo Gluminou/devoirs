@@ -500,6 +500,86 @@ window.GEOQ = (() => {
       ['The Sun rises in the…', 'east', ['west', 'north', 'south'], '🌅', 'The Sun rises in the east and sets in the west.'],
       ['Which tool always points to the north?', 'a compass', ['a ruler', 'a clock', 'a globe'], '🥾', 'The needle of a compass points north, so you do not get lost.']]
   };
+  /* CON-201 (1 January 2027): more of the same bank (countries, capitals and seas of the UK, continents and oceans in words, fieldwork),
+     added after the first questions so that their numbers stay the same. Source: project files, anglais-etoffe/geo-en-2.txt. */
+  const Y2_PLUS = {
+    cote: [
+      ['You walk on the beach and find shells. Where do they come from?', 'the sea', ['the forest', 'a mountain', 'a farm'], '🐚', 'Shells were the homes of sea animals. The waves bring them to the beach.'],
+      ['Twice a day the sea comes up the beach and goes back. What is it called?', 'the tide', ['the wind', 'the coast', 'the river'], '🌊', 'At high tide the sea covers the beach. At low tide you can walk far out on the sand.']],
+    relief: [
+      ['Which one is the highest?', 'a mountain', ['a hill', 'a valley', 'a beach'], '🚩', 'Mountains are the highest land. A beach is as low as the sea.'],
+      ['You walk from the top of a hill down to the river. Where are you now?', 'in a valley', ['on a mountain', 'on an island', 'on a cliff'], '🥾', 'Rivers run along the lowest land, at the bottom of a valley.']],
+    eaux: [
+      ['A river gets to the end of its journey. Where does it usually go?', 'into the sea', ['up a mountain', 'into a forest', 'into a cave'], '🏞️', 'Water runs downhill, so most rivers end in the sea.'],
+      ['What is the big river that runs through London?', 'the Thames', ['the Severn', 'the Nile', 'the Amazon'], '🚢', 'The Thames runs through London to the North Sea.']],
+    foret: [
+      ['Which place has very few plants?', 'a desert', ['a forest', 'a park', 'a garden'], '🔎', 'It hardly ever rains in a desert, so very few plants can grow there.'],
+      ['What might you find on the ground in a wood in autumn?', 'leaves and acorns', ['shells and crabs', 'ice and penguins', 'sand and palm trees'], '🌳', 'Oak trees drop their leaves and their acorns in autumn.']],
+    humain: [
+      ['You need to send a parcel. Where do you go?', 'to the post office', ['to the library', 'to the swimming pool', 'to the farm'], '📦', 'The post office is a human feature: people built it to help other people.'],
+      ['Which list has only things built by people?', 'a house, a road, a bridge', ['a river, a house, a hill', 'a beach, a road, a forest', 'a mountain, a lake, a shop'], '🔎', 'People built houses, roads and bridges. Rivers, hills and beaches are made by nature.'],
+      ['There are a few houses, a church and fields all around. What is this place?', 'a village', ['a city', 'a port', 'an airport'], '🏡', 'A village is small, and the countryside starts close to the last houses.'],
+      ['Big ships bring boxes of bananas and toys here. What is this place?', 'a port', ['a farm', 'a forest', 'a village'], '🚢', 'A port has big cranes to lift the boxes off the ships. Dover and Southampton are ports.']],
+    meteo: [
+      ['In the UK, in which season might you build a snowman?', 'winter', ['summer', 'spring', 'autumn'], '🥕', 'Snow falls when it is very cold, most often in winter.'],
+      ['What is the weather like when the trees bend and hats fly away?', 'windy', ['foggy', 'sunny', 'snowy'], '🌳', 'The wind is moving air. We cannot see it, but we see what it does.'],
+      ['In which part of the UK does it snow the most?', 'the mountains of Scotland', ['the beaches of Cornwall', 'the centre of London', 'the coast of Wales'], '❄️', 'It is colder in the north and high up in the mountains. People even ski in Scotland.']],
+    pole: [
+      ['The sea around the North Pole is often covered with…', 'ice', ['sand', 'trees', 'houses'], '🧭', 'It is so cold that the top of the sea freezes.'],
+      ['Which continent is at the South Pole?', 'Antarctica', ['Europe', 'Africa', 'Asia'], '❄️', 'Antarctica is a land covered with ice. No one lives there all their life, but scientists visit.']],
+    equateur: [
+      ['Which of these places is very hot?', 'a place near the Equator', ['a place near the North Pole', 'a place near the South Pole', 'the top of a high mountain'], '☀️', 'Near the Equator the Sun is high in the sky all year.'],
+      ['The Equator cuts the Earth into two halves. Which half is the UK in?', 'the northern half', ['the southern half', 'both halves', 'neither half'], '🌍', 'The UK is north of the Equator. Australia is south of it.']],
+    kenya: [
+      ['What is the capital city of Kenya?', 'Nairobi', ['London', 'Cardiff', 'Paris'], '🏙️', 'Nairobi is a big city with tall buildings. Not everyone in Kenya lives in a village.'],
+      ['In a dry village in Kenya, some children walk a long way in the morning. What do they fetch?', 'water', ['snow', 'seashells', 'ice'], '🌅', 'In some villages there is no tap at home. People get water from a well or a river.'],
+      ['Which crop grows well in the hills of Kenya, where it is warm and rainy?', 'tea', ['seaweed', 'conkers', 'mistletoe'], '🌿', 'A lot of the tea that people drink in the UK comes from Kenya.']],
+    carte: [
+      ['On most maps, which direction is at the top?', 'north', ['south', 'east', 'west'], '🗺️', 'North is at the top, south is at the bottom, east is on the right and west is on the left.'],
+      ['You are walking north. You turn around and walk back. Which way are you going?', 'south', ['north', 'east', 'west'], '🧭', 'South is the opposite of north.'],
+      ['The Sun sets in the…', 'west', ['east', 'north', 'south'], '🌇', 'The Sun rises in the east and sets in the west.']],
+    ukfaits: [
+      ['How many countries make up the United Kingdom?', 'four', ['two', 'one', 'ten'], '🗺️', 'England, Scotland, Wales and Northern Ireland: that makes four countries.'],
+      ['Which three countries are on the island of Great Britain?', 'England, Scotland and Wales', ['England, Wales and Northern Ireland', 'Scotland, Wales and France', 'England, Ireland and Spain'], '🚤', 'Northern Ireland is on another island, the island of Ireland.'],
+      ['Which country of the UK is the biggest?', 'England', ['Wales', 'Scotland', 'Northern Ireland'], '🔎', 'England is the biggest, and it has the most people.'],
+      ['Which country of the UK is the furthest north?', 'Scotland', ['England', 'Wales', 'Northern Ireland'], '🧭', 'Scotland is at the top of the map of the UK.'],
+      ['Which continent is the United Kingdom in?', 'Europe', ['Asia', 'Africa', 'North America'], '🌍', 'The UK is a group of islands in the north-west of Europe.'],
+      ['Which country of the UK is west of England?', 'Wales', ['France', 'Scotland', 'Norway'], '🗺️', 'Wales is on the left of England on the map, next to the Irish Sea.'],
+      ['Which country of the UK shares an island with the Republic of Ireland?', 'Northern Ireland', ['Scotland', 'Wales', 'England'], '🚤', 'Northern Ireland is in the north-east of the island of Ireland.']],
+    capuk: [
+      ['What is the capital city of England?', 'London', ['Cardiff', 'Edinburgh', 'Belfast'], '🏙️', 'London is the capital city of England and of the whole United Kingdom.'],
+      ['What is the capital city of Scotland?', 'Edinburgh', ['Glasgow', 'London', 'Belfast'], '🏰', 'Edinburgh has a famous castle on a big rock. Glasgow is bigger, but it is not the capital.'],
+      ['What is the capital city of Wales?', 'Cardiff', ['Belfast', 'London', 'Edinburgh'], '🏰', 'Cardiff is on the south coast of Wales.'],
+      ['What is the capital city of Northern Ireland?', 'Belfast', ['Dublin', 'Cardiff', 'Edinburgh'], '🚢', 'The Titanic was built in Belfast. Dublin is the capital of the Republic of Ireland.'],
+      ['What is a capital city?', 'the city where the country is governed', ['the city with the tallest tower', 'the oldest city', 'any city by the sea'], '🏙️', 'The king or the president and the people who make the laws usually work there.'],
+      ['You want to see Big Ben and Tower Bridge. Which city do you visit?', 'London', ['Edinburgh', 'Cardiff', 'Belfast'], '📸', 'They are both next to the River Thames, in London.']],
+    mersfaits: [
+      ['Which sea is between England and France?', 'the English Channel', ['the Irish Sea', 'the North Sea', 'the Mediterranean Sea'], '🚢', 'Ships cross it every day, and trains go through a tunnel under it.'],
+      ['Which sea is between Great Britain and Ireland?', 'the Irish Sea', ['the North Sea', 'the English Channel', 'the Black Sea'], '⛵', 'You cross the Irish Sea by boat to go from Wales to Ireland.'],
+      ['Which sea is on the east side of the UK?', 'the North Sea', ['the Irish Sea', 'the Atlantic Ocean', 'the Red Sea'], '🧭', 'The North Sea is between the UK, Norway, Denmark and the Netherlands.'],
+      ['You sail west from Ireland for many days. Which ocean are you on?', 'the Atlantic Ocean', ['the Pacific Ocean', 'the Indian Ocean', 'the Southern Ocean'], '⛵', 'The Atlantic Ocean is between Europe and America.'],
+      ['Why can you never go to France from England by walking along a road?', 'there is sea all around Great Britain', ['the road is too long', 'there are too many trees', 'the road is always closed'], '🗺️', 'Great Britain is an island. You need a boat, a plane or a train in the tunnel.']],
+    mondefaits: [
+      ['Which continent is the biggest?', 'Asia', ['Europe', 'Oceania', 'Africa'], '🔎', 'Asia is the biggest, and it has the most people too.'],
+      ['Which ocean is the biggest?', 'the Pacific Ocean', ['the Atlantic Ocean', 'the Indian Ocean', 'the Arctic Ocean'], '🔎', 'The Pacific Ocean is bigger than all the continents put together.'],
+      ['In which continent do kangaroos live in the wild?', 'Oceania', ['Africa', 'Europe', 'South America'], '🦘', 'Kangaroos live in Australia, and Australia is in Oceania.'],
+      ['Which continent has the Sahara, the biggest hot desert in the world?', 'Africa', ['Europe', 'Asia', 'North America'], '🐪', 'The Sahara is in the north of Africa.'],
+      ['Which ocean is around the North Pole?', 'the Arctic Ocean', ['the Indian Ocean', 'the Southern Ocean', 'the Pacific Ocean'], '🐻‍❄️', 'The Arctic Ocean is the smallest and the coldest. Ice covers a lot of it.'],
+      ['Which continent is China in?', 'Asia', ['Africa', 'Europe', 'South America'], '🐼', 'China is a very big country in the east of Asia.'],
+      ['The Amazon rainforest is in which continent?', 'South America', ['Africa', 'Europe', 'Antarctica'], '🌴', 'It is the biggest rainforest in the world, and the Amazon river runs through it.'],
+      ['How many continents are there?', 'seven', ['five', 'three', 'ten'], '🌍', 'Europe, Asia, Africa, North America, South America, Oceania and Antarctica: that makes seven.'],
+      ['How many oceans are there?', 'five', ['seven', 'three', 'one'], '🌊', 'The Pacific, the Atlantic, the Indian, the Southern and the Arctic: that makes five.']],
+    terrain: [
+      ['Your class draws a plan of the playground. Where do you stand to see it like the plan?', 'up high, looking down', ['lying on the grass', 'behind a tree', 'inside the classroom'], '🛝', 'A plan shows things from above, like a bird sees them.'],
+      ['You want to know if your street is busy. What can you do?', 'count the cars that go past', ['count the clouds', 'ask the trees', 'draw a flower'], '🚗', 'Counting is a good way to study a place. You can make a tally chart.'],
+      ['On your map, you draw a small tree for the wood. What is this little drawing?', 'a symbol', ['a photo', 'a compass', 'a story'], '🗺️', 'A symbol is a simple picture. The key tells you what each symbol means.'],
+      ['The library is next to the school. The zoo is a long way away. Which one is near the school?', 'the library', ['the zoo', 'both', 'neither'], '🏫', 'Near means a short way. Far means a long way.'],
+      ['You draw the way from your house to your school on a map. What do we call this line?', 'a route', ['a symbol', 'a key', 'a globe'], '🎒', 'A route shows which way to go. You can follow it with your finger.'],
+      ['Which photo shows your school from above?', 'one taken from a plane', ['one taken at the gate', 'one taken in the hall', 'one taken under a table'], '📸', 'A photo taken from high in the sky is called an aerial photo.'],
+      ['There is a lot of litter in the park. What could the class do to make it better?', 'ask for more bins', ['cut down the trees', 'close the school', 'paint the grass'], '🗑️', 'When we study a place, we can also think of ways to look after it.']]
+  };
+  for (const id in Y2_PLUS) Y2[id] = (Y2[id] || []).concat(Y2_PLUS[id]);
+  /* end of CON-201 */
   const year2 = Object.fromEntries(Object.entries(Y2).map(([id, l]) => [id, () => { const n = rnd(l.length), [say, good, wrong, pic, fix] = l[n], ids = ['r', 'w1', 'w2', 'w3'].slice(0, wrong.length + 1);
     return { say, choices: shuf(ids.slice()), labels: Object.fromEntries(ids.map((x, i) => [x, cap1(i ? wrong[i - 1] : good)])), a: 'r', fix: cap1(good) + '. ' + fix, pic, v: n }; }]));
 
