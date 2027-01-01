@@ -3,10 +3,12 @@
 //   MM5-03  les noms des tuiles de l'accueil et les boutons rouges se lisent (4,5 pour 1), en clair ;
 //   MM5-05  le compteur de cœurs dit « 1 bonne réponse », puis « 2 bonnes réponses » ;
 //   MM5-06  une page des parents laissée ouverte se cache à la fin des 15 minutes, et revient telle quelle après la porte.
+//   ART-51  après une erreur, le drapeau demandé se voit dans « La bonne réponse ».
 //   node tools/check-fenetres.mjs
 import { chromium } from 'playwright';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
+import { readdirSync } from 'node:fs';
 
 const root = resolve(new URL('..', import.meta.url).pathname), S = JSON.stringify, bad = [];
 const SEED = { 'devoirs-content': S({ sections: ['maths'], maths: { exercises: [{ id: 'count', type: 'count', title: 'Compter' }] }, reset: '2020-01-01' }), 'devoirs.reset': '"2020-01-01"', 'devoirs.name': '"Léa"', 'devoirs.grade': '"CP"', 'devoirs.lang': '"fr"', 'devoirs.langs': '["fr-FR"]', 'devoirs.ftue': '{"done":"2026-12-20"}', 'devoirs.missionoff': 'true' };
@@ -32,6 +34,9 @@ const ou = p => p.evaluate(() => { const e = document.activeElement, d = e.close
   bad.push(...await p.evaluate(() => { const out = [], n = [0, 1, 2].map(d => hpBoxes(12, d).match(/aria-label="([^"]*)/)[1]); if (n.join('|') !== '0 bonne réponse sur 12|1 bonne réponse sur 12|2 bonnes réponses sur 12') out.push('compteur de cœurs : ' + n.join(' | '));
     const lum = c => { const f = c.match(/[\d.]+/g).slice(0, 3).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; };
     const e = document.createElement('i'); document.body.append(e); for (const v of ['--bad', ...['geo', 'perso', 'pets', 'best', 'themes', 'album', 'wardrobe', 'maths', 'lecture', 'science', 'histoire', 'orthographe'].map(x => '--t-' + x)]) { e.style.background = `var(${v})`; const k = 1.05 / (lum(getComputedStyle(e).backgroundColor) + .05); if (k < 4.5) out.push(`texte blanc sur ${v} : ${k.toFixed(2)} pour 1`); } e.remove(); return out; }));
+  // ART-51: every flag of the app, in the box of the right answer
+  bad.push(...await p.evaluate(async fl => { const out = []; for (const f of fl) { view().innerHTML = `<div class="fb" id="fb"><div class="corr"><div class="say no">Non</div><div class="bigflag small"><img src="flags/${f}" alt=""></div><div class="good"><b>x</b></div></div><button class="btn main big" id="nx">Suivant</button></div>`; fixCard('geo');
+    const i = document.querySelector('.fixc .bg img'); if (!i) { out.push('la correction ne montre pas le drapeau'); break; } await i.decode().catch(() => {}); const r = i.getBoundingClientRect(); if (r.width < 60 || r.height < 60) out.push(`drapeau ${f} : ${Math.round(r.width)}×${Math.round(r.height)} px dans la correction`); } return out; }, readdirSync(resolve(root, 'flags')).filter(f => f.endsWith('.svg'))));
   await p.close(); }
 await b.close();
 if (bad.length) { console.error('Fenêtres et accès :'); [...new Set(bad)].forEach(x => console.error('  - ' + x)); process.exit(1); }

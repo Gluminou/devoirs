@@ -1582,6 +1582,8 @@ body.tfon{overflow:hidden}body.tfon>:not(#decor):not(#tframe):not(#tempsfini):no
 .fixc .bg *{color:inherit!important;font-family:inherit;background:none!important}
 .fixc .bg ruby rt{font-family:var(--body);font-size:.4em;color:var(--ink)!important}
 .fixc .bg img{max-height:90px}
+/* ART-51: a flag is an SVG without a size of its own: with only a limit it was drawn 0 px wide, and the box stayed empty */
+.fixc .bg img[src^="flags/"]{height:90px;width:auto;max-width:100%;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .fixc .wh{font-size:20px;font-weight:600;line-height:1.35;max-width:44ch}
 .fixc .btn{margin-top:8px}
 /* SON-24: Réécouter and Suivant side by side, on a phone too */
