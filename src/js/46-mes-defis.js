@@ -58,7 +58,9 @@ function defisScreen(){const m=missionToday();if(!m)return go('#');header(tt('Me
  view().querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>defiOpen(+b.dataset.df));
  const seen=store.get('devoirs.guide',null)||[];if(!seen.includes('rangees')){store.set('devoirs.guide',[...seen,'rangees']);setTimeout(()=>{if(view().querySelector('.dfp'))misTell(misRowSay())},G_IN)}}
 // starts challenge i: straight into the advised exercise (exercisePage, defiPick)
-function defiOpen(i){const m=missionToday(),x=m&&m.list[i];if(!x)return go('#');hush();window._defiPick=Date.now();track('defi_bouton',{c:x.c,l:x.l||''});go('#'+x.c+'/exercice'+(x.l?'/'+x.l:''))}
+function defiOpen(i){const m=missionToday(),x=m&&m.list[i];if(!x)return go('#');hush();
+ if(m.done.includes(i))return go('#'+x.c); // JEU-207: a challenge already done opens its subject, it no longer starts an exercise that brings nothing
+ window._defiPick=Date.now();track('defi_bouton',{c:x.c,l:x.l||''});go('#'+x.c+'/exercice'+(x.l?'/'+x.l:''))}
 // 3. the end screen of the exercise that has just finished a challenge: null when it finished none
 function misEnd(){const x=window._misMsg;window._misMsg=null;const m=x&&Date.now()-x.t<10000?missionToday():null;if(!m)return null;
  const nx=m.list.findIndex((y,i)=>!m.done.includes(i)),all=nx<0;

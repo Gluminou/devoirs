@@ -57,7 +57,7 @@ function qcmSubject(cat,b,c){
   r=>{const qs=runQs(r,sp=>makeSci(sp,cat));if(!qs){runClear(cat);return qcmSubject(cat,'test')}runChoice({id:'test',title:'Test'},qs,true,{cat},r)})}
  if(b==='exercice'){const T=sThemes(cat).find(t=>t.id===c);
   if(!T||!exOpen(cat,T.id))return exercisePage(cat,exItems(cat),'#'+cat+'/exercice/');
-  header(T.title,'#'+cat+'/exercice');const step=sStep(T.id,cat);return runChoice({id:T.id,title:T.title,step},exerciseQs(T.id,cat,step),false,{cat})}
+  header(T.title,'#'+cat+'/exercice');const step=sStep(T.id,cat);return whyCard(cat,T.id,T.title,()=>runChoice({id:T.id,title:T.title,step},exerciseQs(T.id,cat,step),false,{cat}))}
  catHome(cat)}
 // the exercises a child can open in a subject (in a language, for Orthographe)
 function exItems(cat,lang){return sThemes(cat,lang).filter(t=>exOpen(cat,t.id)).map(t=>({id:t.id,icon:t.icon,title:t.title,j:sStep(t.id,cat),n:exLast(cat,t.id)+1,m:exMastered(cat,t.id,exLast(cat,t.id)),v:exOwn(cat,t.id)}))}
@@ -75,7 +75,7 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
  const label=(q,id)=>q.labels?q.labels[id]:cap(gname(id).n);
  // what she chose, in words, for the correction (none for a flag: the right flag is shown instead)
  const yourTxt=(q,v)=>{if(q.form==='flag'||q.flags||(q.labels?q.labels[v]==null:!(window.GEO&&GEO.names[v])))return '';try{const t=label(q,v);return t?(q.raw?t:cap(t)):''}catch(e){return ''}};
- const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
+ const why=test?null:whyGoal(cat,E.id);const dots=()=>`<div class="dots${why?" why w-"+why.k:""}">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}${why?why.h:''}</div>`;
  // 4.112 (Orthographe): the spellings of one word sound the same, so they have no 🔊 (q.noHear); the question can be
  // spoken differently from what is written (q.voice: the word to write is said, never shown)
  const opt=(q,id)=>`<div class="gopt${q.noHear?' noear':''}"><button class="gc" data-ch="${id}">${q.pics&&q.pics[id]?`<span class="cpic">${q.pics[id]}</span>`:''}${esc(q.noHear||q.raw?label(q,id):cap(label(q,id)))}</button>${q.noHear?'':`<button class="hear" data-say="${esc(id)}" aria-label="${tt('Écouter {x}',{x:esc(label(q,id))})}">🔊</button>`}</div>`;

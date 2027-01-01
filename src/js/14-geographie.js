@@ -344,4 +344,4 @@ function geo(b,c){if(catSoon('geo'))return soonPage('geo');if(!window.GEO){heade
  const end=exLast('geo',c),seen=new Set(pool),far=[];for(let j=step+1;j<=end;j++)for(const id of gStepPool(c,j))if(!seen.has(id)){seen.add(id);far.push([c,id,kindLevels(c)[j]])}
  const near=geoAll().filter(l=>!l.bonus&&l.at<=classTop('geo')).flatMap(l=>l.items.filter(id=>(GEO_NEAR[c]||[]).includes(l.kind+':'+id)).map(id=>[l.kind,id,l.at]));
  let n=0;const more=()=>{const l=far.concat(near);if(!l.length)return null;const [k,id,at]=l[n++%l.length],q=makeGeo(gspec(k,id,at));if(q&&k!==c){q.cat=GKIND[c][0];q.icon=GKIND[c][1];q.near=c}return q};
- runChoice({id:c,title:GKIND[c][0],step},exFill(qs,more,()=>makeGeo(gspec(c,pick(pool),kindLevels(c)[step]))),false,{cat:'geo'})}
+ whyCard('geo',c,GKIND[c][0],()=>runChoice({id:c,title:GKIND[c][0],step},exFill(qs,more,()=>makeGeo(gspec(c,pick(pool),kindLevels(c)[step]))),false,{cat:'geo'}))}

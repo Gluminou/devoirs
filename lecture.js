@@ -1845,7 +1845,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
  const sent=toks=>toks.map(tk(toks)).join(pk.sp);
  const plainOf=toks=>sayOf(pk,toks);
  const exOfQ=q=>EX.find(e=>e.id===q.id),said=new Set();
- const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
+ const why=test||!M.id||typeof whyGoal!=='function'?null:whyGoal('lecture',pk.code+'|'+M.id);const dots=()=>`<div class="dots${why?" why w-"+why.k:""}">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}${why?why.h:''}</div>`;
  // CON-84: in an exercise, the first word of Lecture éclair stays as long as she wants; the next ones hide
  const asked=new Set(),calm=q=>!!q.flash&&!test&&i===0,sayQ=q=>calm(q)?tt('Lis le mot dans ta tête, puis touche la bonne image.'):q.rev?tt('Regarde le dessin, puis touche la bonne phrase.'):exOfQ(q).say();
  const top=q=>`${dots()}${guideTop(G.on&&q.again?{again:true}:G)}${q.near&&!q.again?`<div class="again lnear">${tt('Essaie avec un autre mot')}</div>`:''}<div class="lconsigne"><span>${esc(sayQ(q))}</span><button class="btn" id="lsay" aria-label="${esc(tt('Réécouter la consigne'))}">🔊</button></div>`;
@@ -2044,7 +2044,8 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
 function run(id){const pk=P(),E=exOf(pk).find(e=>e.id===id);if(!E)return menu();
  const k=stepFor(pk,id),L=lastOf(pk);header(E.title(),'#lecture/exercice');
  const guide=cdHelp('lecture',pk.code+'|'+id); // JEU-89
- play(pk,lSeries(pk,id,k),k,{guide,done(ok,n,ms){const good=ok/n>=.8,cur=+store.get(lvKey(pk,id),-1);let msg='';window._exLv=null;const lvl=()=>{const f=firstStep(pk,id);exLevel(k-f,L-f,good,cur-f)};
+ const go1=f=>typeof whyCard==='function'?whyCard('lecture',pk.code+'|'+id,E.title(),f):f(); // JEU-207
+ go1(()=>play(pk,lSeries(pk,id,k),k,{id,guide,done(ok,n,ms){const good=ok/n>=.8,cur=+store.get(lvKey(pk,id),-1);let msg='';window._exLv=null;const lvl=()=>{const f=firstStep(pk,id);exLevel(k-f,L-f,good,cur-f)};
   if(cur>k&&k<L&&cdPending('lecture',pk.code+'|'+id)); // a nap below her own level of the exercise never lowers it
   else if(good&&k<L){store.set(lvKey(pk,id),k+1);lvl()}
   else{lvl();if(good){if(cur>L)msg=`<p class="lvlmove up">${tt('Exercice déjà maîtrisé : bonne révision !')}</p>`;else store.set(lvKey(pk,id),L+1)}
@@ -2052,7 +2053,7 @@ function run(id){const pk=P(),E=exOf(pk).find(e=>e.id===id);if(!E)return menu();
   // one more done for a monster asleep in this language (the exercises of the kinds she missed in the fight)
   const cd=typeof cdAfter==='function'?cdAfter('lecture',pk.code+'|'+id,ok,n):'';
   const avg=Math.round(ms/n/100)/10,log=store.get('devoirs-local.lect.log',[]);log.push({d:new Date().toISOString().slice(0,10),lang:pk.code,id,k,ok,n,s:avg});store.set('devoirs-local.lect.log',log.slice(-60));
-  endCard(ok,n,'lecture',id,()=>run(id),'#lecture/exercice',cd&&(guide||ok/n<CD_MIN)?cd:cd+msg)}})}
+  endCard(ok,n,'lecture',id,()=>run(id),'#lecture/exercice',cd&&(guide||ok/n<CD_MIN)?cd:cd+msg)}}))}
 
 /* ---------- Tests (4.80): the monsters of Lecture, one row per language like the dictation ---------- */
 // 15 questions mixing the exercises the language offers at the monster's step (each kind in turn, half on what the
@@ -2258,7 +2259,7 @@ const pinyinOf=x=>x.wp;
 const zhPron=()=>Object.fromEntries(HZ.filter(x=>x.alt.length).map(x=>[hzSay(x),[x.c,pyBare(x.p).replace('ü','v')+(pyTone(x.p)||5)]]));
 window.LECT={css,sonsEN:()=>({mots:EN_SND,voyelles:[...EN_VOW],jamais:EN_NOT,questions:enSons}),ORDER_ALSO,spellQ,series:(l,id,k)=>lSeries(PACKS[l],id,k),sons:k=>({oral:FR_ORAL,mots:frWordsPic().map(x=>x.p),questions:GQ.sons.make(FR,k)}),zhPron,consignes:()=>[...EX.map(e=>e.say()),...(UIL==='en'?[...Object.values(EN_ASK).map(f=>f()),tt('Écoute bien, puis touche le bon dessin.')]:[]),tt('Tes mots sont justes ! Mets le point à la fin.'),tt('Regarde le dessin, puis touche la bonne phrase.'),tt('Bravo ! Maintenant, écris-le sans le modèle.'),tt('Regarde bien le modèle, lettre après lettre.'),
  tt('Regarde et écoute.'),tt('Le son est ici.'),tt('On lit une syllabe après l’autre.'),tt('Ces deux mots commencent pareil. Écoute bien le son d’après.'),...[1,2,3,4].map(n=>pl(n,tt('Il y a {n} syllabe.',{n}),tt('Il y a {n} syllabes.',{n})))],sndKey,pic:e=>LW.has(lwKey(e))?pe(e):null,route,sayAll,phraseBank,PACKS,graphemes,frSentences,build,firstStep,langs,levels,trialQs,playTrial,testQs,makeQ,MON,
- lastOf:l=>PACKS[l]?lastOf(PACKS[l]):0,exLabel:(l,id)=>{const e=EX.find(x=>x.id===id);return e?[e.icon,e.title()+(langs().length>1&&LANGS[l]?' '+LANGS[l].flag:'')]:['📖',id]},
+ exStep:(l,id)=>{const pk=PACKS[l],f=firstStep(pk,id);return{step:stepFor(pk,id)-f,last:lastOf(pk)-f,had:mastered(pk,id)}},lastOf:l=>PACKS[l]?lastOf(PACKS[l]):0,exLabel:(l,id)=>{const e=EX.find(x=>x.id===id);return e?[e.icon,e.title()+(langs().length>1&&LANGS[l]?' '+LANGS[l].flag:'')]:['📖',id]},
  has:(l,id)=>!!PACKS[l]&&exOf(PACKS[l]).some(e=>e.id===id),exIds:l=>PACKS[l]?exOf(PACKS[l]).map(e=>e.id):[],
  stepName:(l,L)=>{const pk=PACKS[l];return pk&&pk.steps&&pk.steps.length?stepName(pk,Math.max(0,Math.min(L,lastOf(pk)))):''}}; // JEU-91: what a monster of the level taught
 })();

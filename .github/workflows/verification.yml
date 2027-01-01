@@ -89,6 +89,8 @@ jobs:
         run: node tools/check-programmes.mjs
       - name: Le bravo de Lecture et d'Orthographe ne compte que les langues de la page (LOC-22)
         run: node tools/check-bravo-langue.mjs
+      - name: Chaque exercice dit pourquoi il s'ouvre (JEU-207)
+        run: node tools/check-pourquoi.mjs
       - name: Lecture anglaise sans dessin trompeur ni mot américain (CON-183)
         run: node tools/check-dessins-anglais.mjs
       - name: Notions du Year 2, trois nombres et mesures à comparer (CON-184)

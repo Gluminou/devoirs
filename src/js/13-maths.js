@@ -861,13 +861,14 @@ function maths(b,c){
  while(qs.length<N&&guard++<500){const q=make({t:E.type,m,lo:stepFloor(E.type,step,cL('maths',level('maths'))),s:Math.floor(Math.random()*1e9)});if(seen.has(q.k))continue;seen.add(q.k);qs.push(q)}
  // CON-197: few different sums (the first doubles, the first coins): completed with the next steps of the same theme
  const end=exLast('maths',E.type);let n=0;
- runMaths(E,exFill(qs,()=>{const j=Math.min(end,step+1+Math.floor(n++/60));return j>step?make({t:E.type,m:mStepMax(E.type,j),lo:0,s:Math.floor(Math.random()*1e9)}):null},q=>make({t:E.type,m,lo:0,s:Math.floor(Math.random()*1e9)})),false)}
+ const all=exFill(qs,()=>{const j=Math.min(end,step+1+Math.floor(n++/60));return j>step?make({t:E.type,m:mStepMax(E.type,j),lo:0,s:Math.floor(Math.random()*1e9)}):null},q=>make({t:E.type,m,lo:0,s:Math.floor(Math.random()*1e9)}));
+ whyCard('maths',E.type,E.title,()=>runMaths(E,all,false))}
 
 // test: the answers count (results, levels, mistakes to see again); otherwise it is practice.
 function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.length)}
  let i=0,typed='',ok=0,locked=false,lockAt=0,unwire=null,secs=0;const res=[],day=today(),heardT=new Set();leave=()=>{if(unwire)unwire()};tickStart();const G=guided(!test&&cdHelp('maths',E.type)); // JEU-89
  const R=test?runOpen(run,'maths','',qs.map(runSpec)):null;if(R&&run){i=run.i;ok=run.ok;secs=run.secs||0;[...run.res].forEach((c,j)=>res[j]=c==='1')}
- const dots=()=>`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}</div>`;
+ const why=test?null:whyGoal('maths',E.type);const dots=()=>`<div class="dots${why?" why w-"+why.k:""}">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}${why?why.h:''}</div>`;
  const head=q=>`${dots()}${guideTop(G)}${q.cat&&test?`<div class="qcat">${q.icon} ${esc(q.cat)}</div>`:''}${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}`;
  const draw=()=>{if(unwire)unwire();unwire=null;typed='';locked=false;const q=qs[i];
   window.__mathQ=q;window.__mathAnswer=q.a;

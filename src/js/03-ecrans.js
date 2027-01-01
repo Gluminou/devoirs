@@ -181,7 +181,7 @@ function endCard(ok,n,area,id,again,backTo,extra){
   <div class="exgo">${de?(wake?de.btns.replace('btn main','btn'):de.btns):`<button class="btn${wake?'':' main'} big ib" id="again"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M38 17A16 16 0 1 0 40 28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M41 6V19H28Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>${tt('Recommencer')}</button><button class="btn big ib" id="done"><img src="art/bord/lw/2714.webp" alt="">${tt('Terminer')}</button>`}</div></div>`; // JEU-121: a drawing on each button
  // SON-28: Gribouille says it, unless something else already speaks (a tip, the monster waking up)
  if(!de){const g=view().querySelector('.bigguide');setTimeout(()=>{if(g&&g.isConnected&&!document.querySelector('.reveal,#reveal,#ftip'))gSpeak(good?G_SAY.bravo:G_SAY.worked)},900)}
- if($('again'))$('again').onclick=again;if($('done'))$('done').onclick=()=>go(de?'#':backTo);if(de)de.wire();
+ if($('again'))$('again').onclick=()=>{whySkip=Date.now();again()};if($('done'))$('done').onclick=()=>go(de?'#':backTo);if(de)de.wire();
  view().querySelectorAll('.recap [data-n]').forEach(b=>b.onclick=()=>speak(b.dataset.n,b.dataset.l||'fr-FR',.7));
  if(wake)wakeWire(wake)}
 
