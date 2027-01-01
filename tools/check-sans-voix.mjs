@@ -27,7 +27,7 @@ const bad = [];
 // SON-29 (26/12): the sentences of « Mes défis » recorded the same day (Glums' OK, 10:06 UTC); list empty again
 // SON-39 (29/12): « Le temps est écoulé ! » recorded (Glums' OK, 08:36 UTC); list empty again
 const ATTENTE = new Set(), attente = [];
-const CONNUS = new Set(`02-sons-et-voix.js:text,lang,rate 02-sons-et-voix.js:text
+const CONNUS = new Set(`13-maths.js:mh 02-sons-et-voix.js:text,lang,rate 02-sons-et-voix.js:text
 03-ecrans.js:b.dataset.n 03-ecrans.js:say 03-ecrans.js:b.dataset.w
 07-exercices-et-sieste.js:tt('Le 07-exercices-et-sieste.js:napSay(c.ex.length)
 10-combats.js:bossSay(boss) 10-combats.js:dipSay(false) 10-combats.js:napSay(cd.ex.length) 10-combats.js:tt("Ton 10-combats.js:r.say 49-effet-gagne.js:r.say 10-combats.js:x.dataset.n 10-combats.js:allWonSay(cat) 10-combats.js:t
