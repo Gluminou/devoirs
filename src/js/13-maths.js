@@ -151,7 +151,7 @@ const GEN={
  add:(m,lo=0)=>{const [a,b]=redraw(()=>{if(lo>0){const c=rnd(lo+1,m),a=rnd(1,c-1);return [a,c-a]}const a=rnd(0,m);return [a,rnd(0,m-a)]},([a,b])=>!CPN(m)||cpAdd(a,b));return{q:`${a} + ${b} = ?`,a:a+b,k:`${a}+${b}`,obj:objAdd(a,b),calc:[`${a} + ${b} = `,a+b,''],why:addWhy(a,b)}},
  sub:(m,lo=0)=>{const [a,b]=redraw(()=>{const a=rnd(Math.max(1,lo+1),m);return [a,lo>0?rnd(1,a-1):rnd(0,a)]},([a,b])=>!CPN(m)||a<=20||cpSub(a,b,m));return{q:`${a} − ${b} = ?`,a:a-b,k:`${a}-${b}`,obj:a<30?{k:'take',n:a,b}:undefined,calc:[`${a} − ${b} = `,a-b,''],why:subWhy(a,b)}},
  comp:m=>{const a=m>=100?5*rnd(1,m/5-1):redraw(()=>rnd(1,m-1),a=>!CPN(m)||cpGap(m,m-a));return{q:`${a} + ? = ${m}`,a:m-a,k:a,obj:m<=20?{k:'fill',a,c:m}:undefined,l:tt('Combien pour faire {m} ?',{m}),calc:[`${a} + `,m-a,` = ${m}`],why:gapWhy(a,m)}},
- count:(m,lo=0)=>{const n=rnd(Math.max(1,lo+1),m),t=Math.floor(n/10),u=n%10,e=pick(EMO);return{html:frames(n,e),a:n,k:n,obj:n<=20?{k:'move',g:[n],e}:undefined,l:tt('Combien y en a-t-il ?'),
+ count:(m,lo=0)=>{const n=rnd(Math.max(1,lo+1),m),t=Math.floor(n/10),u=n%10,e=pick(EMO);return{html:frames(n,e),a:n,k:n, /* CON-189 (Glums 01/01/2027): no « Avec des objets » here, the things to count are already drawn */l:tt('Combien y en a-t-il ?'),
   calc:n<=10?['',n,'']:[`${Array(t).fill(10).join(' + ')}${u?' + '+u:''} = `,n,''],why:countWhy(n)}},
  // CON-184 (31/12/2026): the English Year 2 also compares measures with <, > and = (lengths, masses, capacities, same unit)
  compare:(m,lo=0)=>{if(UIL==='en'&&m>=100&&Math.random()<.3)return cmpMeasure();const a=rnd(lo,m),b=Math.random()<.15?a:rnd(lo,m),s=a<b?'<':a>b?'>':'=';return{q:`${a} ? ${b}`,a:s,k:`${a}?${b}`,cmp:1,l:tt('Plus petit, plus grand ou pareil ?'),
@@ -781,11 +781,11 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
   const shown=()=>{if(!q.col)return $('ans').textContent=typed||'\u00a0';$('ans').querySelectorAll('span').forEach((x,k)=>x.textContent=typed[2-k]||'')},
    value=()=>noZero(q.col?[...typed].reverse().join(''):typed);
   const kp=(q.cmp||q.choices)?null:keypad(d=>{if(locked||typed.length>=(q.col?3:5))return;typed+=d;shown()},()=>{if(locked)return;typed=typed.slice(0,-1);shown()},()=>answer(value()));
-  const mh=mathHear(q),chs=!!q.choices&&q.choices.some(c=>hearCh(q,c))&&q.choices.every(c=>!chWord(q,c)||hearCh(q,c)),wrap=(c,b)=>chs?`<div class="gopt">${b}${hearCh(q,c)?`<button class="hear" data-say="${esc(c)}" aria-label="${tt('Écouter {x}',{x:esc(c)})}">🔊</button>`:''}</div>`:b;
-  view().innerHTML=`${head(q)}${q.l?`<div class="ql">${esc(q.l)}</div>`:''}${q.html||`<div class="q" id="qq">${esc(q.q)}</div>`}${q.say||mh?`<div class="row"><button class="btn" id="qsay">🔊 ${tt('Écouter')}</button></div>`:''}${q.obj&&!test?objBtn(q):''}
+  const ob=!!q.obj&&!test&&objOpen(q.type||E.type),mh=mathHear(q),chs=!!q.choices&&q.choices.some(c=>hearCh(q,c))&&q.choices.every(c=>!chWord(q,c)||hearCh(q,c)),wrap=(c,b)=>chs?`<div class="gopt">${b}${hearCh(q,c)?`<button class="hear" data-say="${esc(c)}" aria-label="${tt('Écouter {x}',{x:esc(c)})}">🔊</button>`:''}</div>`:b;
+  view().innerHTML=`${head(q)}${q.l?`<div class="ql">${esc(q.l)}</div>`:''}${q.html||`<div class="q" id="qq">${esc(q.q)}</div>`}${q.say||mh||ob?`<div class="row${ob?' obtn':''}">${q.say||mh?`<button class="btn" id="qsay">🔊 ${tt('Écouter')}</button>`:''}${ob?objBtn():''}</div>`:''}${ob?'<div id="obmat"></div>':''}
    ${q.choices?`<div class="choices${chs?' heard':''}${q.pics?' pics':''}${q.row?' c4':''}"${q.pics?` style="--pc:${q.choices.length===3?3:2}"`:''}>${q.choices.map(c=>wrap(c,`<button data-c="${esc(c)}"${q.pics?' class="pic"':/^\p{Extended_Pictographic}/u.test(c)?' class="emo"':''}>${q.pics&&q.pics[c]!=null?q.pics[c]:esc(c)}</button>`)).join('')}</div>`:q.cmp?`<div class="cmp">${['<','=','>'].map(s=>`<button data-c="${s}">${s}</button>`).join('')}</div>`:q.col?'<div class="pose posr" id="ans"><span></span><span></span><span></span></div>':'<div class="answer" id="ans">&nbsp;</div>'}
    <div class="fb" id="fb"></div>${kp?kp.html:''}`;
-  view().classList.remove('obon');view().classList.toggle('obq',!!q.obj&&!test);if(q.obj&&!test)objWire(q);
+  view().classList.remove('obon');view().classList.toggle('obq',ob);if(ob)objWire(q);
   if(kp)unwire=kp.wire(view());else view().querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>answer(b.dataset.c));
   if(q.say){voxPre([q.say]);$('qsay').onclick=()=>speak(q.say,UI_VOICE,.8);setTimeout(()=>{if(!G.demo)speak(q.say,UI_VOICE,.8)},300)}
   else if(mh)hearIt(q,mh);

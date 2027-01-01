@@ -90,10 +90,13 @@ await Promise.all(TAILLES.map(async t => { const p = await open('fr', 'fr-FR', t
 // CON-187: after a mistake, the counting boxes show the running total (10, 20, 24). JEU-198: the last exercise comes on top.
 { const p = await open('fr', 'fr-FR');
   bad.push(...await p.evaluate(async () => { const out = []; store.set('devoirs.lvl.maths', 20); store.set('devoirs.seen.maths', 99);
-    let q; for (let k = 0; k < 5000 && (!q || q.a !== 24); k++) q = GEN.count(30, 0); q.type = 'count';
+    let q; for (let k = 0; k < 5000 && (!q || q.a !== 24); k++) q = GEN.count(30, 0); q.type = 'count'; if (q.obj) out.push('« Avec des objets » encore proposé dans « Compter les objets » (CON-189)');
     runMaths({ id: 'count', type: 'count', title: 'Compter' }, [q, q], false); await W(150); if (document.querySelector('.fcum')) out.push('le total des boîtes se voit avant la réponse');
     for (const k of ['1', '7', 'ok']) document.querySelector(`.pad [data-k="${k}"]`).click(); await W(150);
     const t = [...document.querySelectorAll('.frame .fcum')].map(e => e.textContent).join(); if (t !== '10,20,24') out.push(`total des boîtes de 10 après une erreur : « ${t} » au lieu de 10,20,24`);
+    // CON-188: « Avec des objets » on the line of « Écouter », for the first two levels of an exercise only
+    const obj = L => { store.set('devoirs.lvl.maths', L); let r; do r = GEN.probleme(10); while (!r.obj); r.type = 'probleme'; runMaths({ id: 'probleme', type: 'probleme', title: 'Problèmes' }, [r, r], false); const g = document.getElementById('obgo'), e = document.getElementById('qsay'); return !g ? 'absent' : e && g.parentNode === e.parentNode && Math.abs(g.getBoundingClientRect().top - e.getBoundingClientRect().top) < 4 ? 'même ligne' : 'autre ligne'; };
+    for (const [L, w] of [[7, 'même ligne'], [20, 'absent']]) { const r = obj(L); if (r !== w) out.push(`« Avec des objets », petits problèmes au niveau ${L + 1} : ${r} au lieu de ${w}`); } store.set('devoirs.lvl.maths', 20);
     location.hash = '#maths/exercice'; await W(200); const l = [...document.querySelectorAll('.exbox')]; if (document.querySelector('.lastex')) out.push('dernier exercice montré avant le premier'); const r = l[l.length - 1].dataset.go;
     go(r); await W(200); go('#maths/exercice'); await W(200); const e = document.querySelector('.lastex [data-go]'); if (!e || e.dataset.go !== r) out.push('le dernier exercice ne revient pas en haut de la liste');
     return out; })); await p.close(); }
