@@ -327,10 +327,6 @@ function lenCP(lo){if(Math.random()<.6){const n=rnd(2,12),c=pick(LCOL());
   why:long?tt("Les traits partent tous du même endroit : le plus long est celui qui va le plus loin, {c}.",{c:C[best][1]}):tt("Les traits partent tous du même endroit : le plus court est celui qui s'arrête le plus tôt, {c}.",{c:C[best][1]})}}
 // a balance: the heavier side goes down
 const WEIGHTS=()=>[['🪶',tt('la plume'),1],['🎈',tt('le ballon'),2],['🍓',tt('la fraise'),3],['🍎',tt('la pomme'),5],['📕',tt('le livre'),7],['🪨',tt('le caillou'),8],['🍉',tt('la pastèque'),10],['🎃',tt('la citrouille'),11]];
-// a thermometer whose red liquid stops at v, one small line every step (also drawn by Science: pic « th:v:step:top »)
-function thermoSVG(v,step,top){const Y=x=>230-x*200/top;
-const ticks=Array.from({length:top/step+1},(_,j)=>{const x=j*step,y=Y(x),big=x%(step===5?10:step===2?10:5)===0;return `<line x1="${big?118:124}" y1="${y}" x2="136" y2="${y}"/>`+(big?`<text x="112" y="${y+5}" text-anchor="end">${x}</text>`:'')}).join('');
- return `<svg class="shape grad" viewBox="0 0 220 270" role="img" aria-label="${tt('un thermomètre')}"><rect x="138" y="20" width="22" height="214" rx="11" fill="#fff" stroke="currentColor" stroke-width="3"/><circle cx="149" cy="244" r="18" fill="#EF4444" stroke="currentColor" stroke-width="3"/><rect x="143" y="${Y(v)}" width="12" height="${236-Y(v)}" fill="#EF4444"/><g stroke="currentColor" stroke-width="2">${ticks}</g><text x="178" y="40" class="u">°C</text></svg>`}
 function balanceSVG(l,r,tilt){const a=tilt*14,rad=a*Math.PI/180,dx=80*Math.cos(rad),dy=80*Math.sin(rad),L=[150-dx,60-dy],R=[150+dx,60+dy];
  const O='stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"',C='#A78BFA',D='#7349F5',HI=(d,w=3)=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round"/>`;
  const pan=([x,y],e)=>{const p=`M${x-34} ${y+40} H${x+34} Q${x+26} ${y+58} ${x} ${y+58} Q${x-26} ${y+58} ${x-34} ${y+40}Z`;
@@ -427,9 +423,8 @@ Object.assign(GEN,{
    const txt=tt('Quelle température montre le thermomètre ?');
    return{html:pbq(txt)+thermoSVG(v,step,top),
     say:txt,a:v,k:'t'+step+'-'+v,l:tt('Lire une graduation'),calc:['',v,' °C'],why:tt('Chaque petit trait vaut {s}. Le liquide rouge s’arrête à {v} : il fait {v} degrés.',{s:step,v})}}
-  const step=pick([50,100]),v=step*rnd(1,1000/step-1),H=200,Y=v0=>230-v0*H/1000,txt=tt('Combien de millilitres d’eau y a-t-il dans le verre doseur ?');
-  const ticks=Array.from({length:1000/step+1},(_,j)=>{const x=j*step,y=Y(x),big=x%100===0;return `<line x1="56" y1="${y}" x2="${big?76:68}" y2="${y}"/>`+(big&&x%200===0?`<text x="80" y="${y+5}">${x}</text>`:'')}).join('');
-  return{html:pbq(txt)+`<svg class="shape grad" viewBox="0 0 220 270" role="img" aria-label="${tt('un verre doseur')}"><path d="M56 20 V236 H176 V20" fill="#fff" stroke="currentColor" stroke-width="3"/><rect x="58" y="${Y(v)}" width="116" height="${234-Y(v)}" fill="#93C5FD" opacity=".8"/><path d="M176 50 h18 a10 10 0 0 1 10 10 v80 a10 10 0 0 1 -10 10 h-18" fill="none" stroke="currentColor" stroke-width="3"/><g stroke="currentColor" stroke-width="2">${ticks}</g><text x="120" y="256" text-anchor="middle" class="u">ml</text></svg>`,
+  const step=pick([50,100]),v=step*rnd(1,1000/step-1),txt=tt('Combien de millilitres d’eau y a-t-il dans le verre doseur ?');
+  return{html:pbq(txt)+jugSVG(v),
    say:txt,a:v,k:'j'+step+'-'+v,l:tt('Lire une graduation'),calc:['',v,' ml'],why:tt('Les grands traits vont de 100 en 100{p}. L’eau arrive à {v} ml.',{p:step===50?tt(', les petits sont à mi-chemin (50)'):'',v})}},
  // CON-31, English only (MSTEPS_PAYS.en): counting in fives (m 1) and threes (m 2) from 0
  saut35:(m=1,lo=0)=>{const n=m>=2&&(lo>=1||Math.random()<.6)?3:5,st=n*rnd(0,n===5?9:8),seq=[0,1,2,3].map(j=>st+j*n),h=rnd(1,3),show=seq.map((x,j)=>j===h?'?':x).join(', ');

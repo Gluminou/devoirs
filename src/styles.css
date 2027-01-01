@@ -226,7 +226,7 @@ main:empty{display:none}
 @media (max-width:520px){.mysgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 8px;width:100%;margin:4px auto}.mysgrid .mc{min-height:36px;font-size:19px}#view:has(>.mysgrid)>.ql{display:none}#view:has(>.mysgrid){gap:8px}#view:has(>.mysgrid)>.fb:empty{display:none}
  .mysgrid .mc:nth-child(n+11):is(:nth-child(10n+1),:nth-child(10n+2),:nth-child(10n+3),:nth-child(10n+4),:nth-child(10n+5)){margin-top:6px}
  .row:has(>#mnext){flex-wrap:nowrap;gap:8px}.row:has(>#mnext)>.btn{padding-left:12px;padding-right:12px;white-space:nowrap}}
-.setclk{display:grid;place-items:center;touch-action:none;cursor:pointer}.setclk svg{width:min(260px,70vw);height:auto}.shape.clock text{font-family:var(--display)}
+.setclk{display:grid;place-items:center;touch-action:none;cursor:pointer}.setclk svg{width:min(260px,70vw);height:auto}.shape:is(.clock,.jauge) text{font-family:var(--display)}.jauge{width:auto;height:clamp(230px,34vh,300px)}
 .mixb{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;max-width:420px;margin:8px auto;padding:10px;border:3px dashed var(--muted);border-radius:16px;font-size:30px;line-height:1.1}
 .tbl .gap{display:inline-block;min-width:1.6em;border:3px solid var(--accent,#F2A900);border-radius:8px;text-align:center}
 .choices.pics{grid-template-columns:repeat(var(--pc,2),minmax(0,1fr));max-width:560px}.choices button.pic{padding:8px;display:grid;place-items:center}.choices button.pic svg{width:100%;max-width:150px;height:auto}
@@ -611,7 +611,7 @@ details.results:not([open]){padding-bottom:16px}
 /* CON-75: four answers and the picture on one screen */
 @media (orientation:landscape) and (min-width:760px){.bigpic svg.gscene{width:min(54vh,100%)}}
 @media (max-width:600px){.bigpic svg.gscene{width:min(37vh,100%)}.gchoices:not(.grid2){gap:8px}.gchoices:not(.grid2) .gc{padding:6px 12px;font-size:20px;min-height:52px}.gchoices:not(.grid2) .hear{width:54px;min-height:52px}
-.bigpic svg.shape.grad{width:auto;height:clamp(150px,26vh,230px)}
+.bigpic svg.shape:is(.grad,.jauge){width:auto;height:clamp(150px,26vh,230px)}
  .gc .cpic svg.gpic{width:36px;height:36px}.choices.pics.c4 .gfig.sm{max-width:104px}}
 @media (min-width:700px){.choices.pics.c4{--pc:4!important;max-width:760px}}
 .item.fight .mini{width:56px;flex:none}.item.fight .mini svg{width:100%;height:auto}
