@@ -71,7 +71,7 @@ const ends = await p.evaluate(() => {
   const log = [], out = []; window.sfxFile = (n, v) => { log.push(n + (v ? ' doux' : '')); return true; };
   const run = (cat, id, ok, n, o = {}) => {
     if (o.nap) store.set(cdKey(cat, cdSub(cat, id)), { L: level(cat, cdSub(cat, id) || undefined), d: today(), ex: [{ id, ok: false }, { id: 'autre', ok: false }] });
-    store.set(exKey(cat, id), o.cur ?? -1); const m = exResult(cat, id, ok, n, o.step || 0, 5, j => 'niveau ' + (j + 1)); log.length = 0; endCard(ok, n, cat, id, () => {}, '#', m);
+    store.set(exKey(cat, id), o.cur ?? -1); const m = exResult(cat, id, ok, n, o.step || 0, 5); log.length = 0; endCard(ok, n, cat, id, () => {}, '#', m);
     out.push({ who: `${cat} ${ok} sur ${n}${o.nap ? ', monstre endormi' : ''}${o.step ? ', dernier niveau' : ''}${o.cur > 5 ? ', maîtrisé' : ''}`, son: log.join('+'), msg: [...view().querySelectorAll('.lvlmove')].map(x => x.textContent.trim()).join(' / ') });
   };
   for (const c of ['maths', 'geo', 'science', 'histoire', 'orthographe', 'lecture']) for (const k of [0, 5, 7, 8, 10]) run(c, 'x', k, 10);
@@ -84,6 +84,21 @@ for (const e of ends) {
   if (process.argv.includes('--voir')) console.log(`${e.who} : ${e.son} | ${e.msg}`);
   const want = soft.test(e.who) ? 'ok doux' : 'ok'; if (e.son !== want) bad.push(`exercice ${e.who} : son « ${e.son} » au lieu de « ${want} »`);
 }
+// JEU-200 (Glums 01/01): the card of the exercise says its level: one more (gold), mastered, or the score when it stays.
+const niv = await p.evaluate(() => [[9, 1, -1], [5, 1, -1], [10, 5, -1], [10, 5, 6]].map(([ok, step, cur]) => { store.set(exKey('maths', 'x'), cur); header('x', '#'); endCard(ok, 10, 'maths', 'x', () => {}, '#', exResult('maths', 'x', ok, 10, step, 5));
+  const e = view().querySelector('.exend'); return [e.querySelector('.excard em').textContent, e.querySelectorAll('.exlv i.on').length, e.querySelectorAll('.exlv i.nw').length, !!view().querySelector('.starrow'), e.scrollWidth - e.clientWidth].join('|'); }));
+const veut = ['Niveau 3 !|2|1|false|0', '5 sur 10|1|0|false|0', 'Maîtrisé !|5|1|false|0', '10 sur 10|6|0|false|0'];
+if (niv.join() !== veut.join()) bad.push(`fin d'exercice : niveau affiché ${JSON.stringify(niv)} au lieu de ${JSON.stringify(veut)}`);
+// JEU-200: a starting fight without one right answer beats nothing: no « Victoire ! », no present, the first monster waits
+for (const juste of [0, 1]) {
+  const r = await p.evaluate(juste => { const d = today(); localStorage.removeItem('devoirs.place.maths'); store.set(lvlKey('maths', ''), 0); store.set(placeKey('maths', ''), null); header('Maths', '#'); const had = rowsWon('maths').length;
+    arenaStart('maths', 0, ''); const levels = [0, 2, 4, 6, 8, 10, 12, 14]; trialLife({ cat: 'maths', lang: '', redo: false, levels, qs: levels.map(() => ({})), log: levels.map((_, i) => i < juste ? 1 : 0) }); trialEnd(juste, 8); return { had }; }, juste);
+  await p.waitForTimeout(juste ? 2600 : 400);
+  const e = await p.evaluate(() => { const v = view().querySelector('.vicend'); return { debut: !!v && v.classList.contains('start'), titre: v ? v.querySelector('.ribbon').textContent.trim() : '', gagne: rowsWon('maths').length, niveau: level('maths'), cadeau: !!document.getElementById('reveal') }; });
+  if (!juste && (!e.debut || e.titre !== 'On commence ici !' || e.gagne !== r.had || e.niveau !== 0 || e.cadeau)) bad.push(`combat de départ tout faux : ${JSON.stringify(e)}`);
+  if (juste && (e.debut || e.gagne !== r.had + 1 || !e.cadeau)) bad.push(`combat de départ avec une bonne réponse : ${JSON.stringify(e)}`);
+  await p.evaluate(() => { const x = document.getElementById('reveal'); if (x) x.remove(); window._afterReveal = null; document.documentElement.classList.remove('rvlive'); });
+}
 const msg = w => (ends.find(e => e.who === w) || {}).msg || '';
 for (const [w, re] of [['maths 5 sur 7', /niveau suivant, vise 6 bonnes réponses sur 7/], ['maths 5 sur 10, dernier niveau', /maîtriser cet exercice, vise 8 bonnes réponses sur 10/], ['maths 5 sur 10, dernier niveau, maîtrisé', /déjà maîtrisé/],
   ['maths 5 sur 7, monstre endormi', /Bravo.*vise 6 bonnes réponses sur 7/], ['maths 5 sur 10, monstre endormi', /^😴[^/]*$/]]) if (!re.test(msg(w))) bad.push(`exercice ${w} : message « ${msg(w)} »`);
@@ -93,14 +108,14 @@ await p.setViewportSize({ width: 1180, height: 820 });
 for (const later of [true, false]) {
   await p.evaluate(() => { location.hash = '#maths/exercice'; }); await p.waitForTimeout(300);
   await p.evaluate(() => { store.set(cdKey('maths', ''), { L: level('maths'), d: today(), ex: [{ id: 'formes', ok: false }] }); store.set(exKey('maths', 'formes'), 0);
-    endCard(10, 10, 'maths', 'formes', () => {}, '#maths/exercice', exResult('maths', 'formes', 10, 10, 0, 5, j => 'niveau ' + (j + 1))); });
+    endCard(10, 10, 'maths', 'formes', () => {}, '#maths/exercice', exResult('maths', 'formes', 10, 10, 0, 5)); });
   await p.waitForTimeout(1500);
   const page = await p.evaluate(() => ({ alone: !!document.querySelector('.wakervl'), btn: !!document.getElementById('wakego'), main: view().querySelectorAll('.btn.main').length }));
   if (page.alone) bad.push('réveil du monstre : la scène s\'ouvre toute seule');
   if (!page.btn || page.main !== 1) { bad.push(`réveil du monstre : pas un seul grand bouton « Réveiller le monstre » (${page.main})`); continue; }
   await p.click('#wakego'); await p.waitForTimeout(3300);
   if (!await p.$('#wakervl')) { bad.push('réveil du monstre : le bouton n\'ouvre pas la scène'); continue; }
-  await p.evaluate(() => { window._seen = 0; (function f() { const w = document.querySelector('.wakervl'); if (view().querySelector('.party') && (!w || w.classList.contains('out'))) window._seen++; requestAnimationFrame(f); })(); });
+  await p.evaluate(() => { window._seen = 0; (function f() { const w = document.querySelector('.wakervl'); if (view().querySelector('.exend') && (!w || w.classList.contains('out'))) window._seen++; requestAnimationFrame(f); })(); });
   await p.click(later ? '#wkno' : '#wkgo'); await p.waitForTimeout(700);
   if (await p.$('.wakervl')) bad.push('réveil du monstre : la scène reste à l\'écran');
   if (!later && await p.evaluate(() => window._seen)) bad.push('réveil du monstre : la page de fin repasse avant le combat');

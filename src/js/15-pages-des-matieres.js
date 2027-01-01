@@ -21,7 +21,13 @@ function lockSVG(open){if(newLook())return `<svg viewBox="0 0 40 46" aria-hidden
  <rect x="5" y="20" width="30" height="23" rx="6" fill="${open?'#FFC93C':'#8A93AE'}" stroke="${O}" stroke-width="2.6"/><path d="M9 25.5h14" stroke="${open?'#FFE9A6':'#B9C0D3'}" stroke-width="2.6" stroke-linecap="round"/>
  <circle cx="20" cy="30.5" r="3.4" fill="${O}"/><path d="M20 31v6" stroke="${O}" stroke-width="3" stroke-linecap="round"/></svg>`}
 const lockBadge=open=>`<span class="lk${open?' open':''}">${lockSVG(open)}</span>`;
-function stripsToNext(){document.querySelectorAll('.mstrip').forEach(s=>{if(s._done)return;s._done=1;const n=s.querySelector('.ms.next');if(n)s.scrollLeft=Math.max(0,n.offsetLeft-s.clientWidth/2+n.offsetWidth/2)})}
+function stripsToNext(){document.querySelectorAll('.mstrip').forEach(s=>{if(s._done)return;s._done=1;const n=s.querySelector('.ms.next');if(!n)return;
+  // JEU-203: the last monster she has beaten stays in sight too; too far from the next one (a first fight may start her
+  // further on), the strip shows it first, then slides to the next
+  const mid=Math.max(0,n.offsetLeft-s.clientWidth/2+n.offsetWidth/2),got=[...s.querySelectorAll('.ms.got')].filter(g=>g.offsetLeft<n.offsetLeft).pop(),boss=s.querySelector('.bossbox'),left=got?Math.max(0,got.offsetLeft-12):mid;
+  if(left>=mid){s.scrollLeft=mid;return}s.scrollLeft=left;if(n.offsetLeft+n.offsetWidth-left<=s.clientWidth-(boss?boss.offsetWidth:0))return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){s.scrollLeft=mid;return}
+  let hands=false;s.addEventListener('pointerdown',()=>{hands=true},{once:true});setTimeout(()=>{if(!hands&&s.isConnected)s.scrollTo({left:mid,behavior:'smooth'})},1600)})}
 function monstersStrip(cat,opt){opt=opt||{};const lang=opt.lang;
  // dictation: one row per language, each with its own monsters
  if(langCat(cat)&&!lang)return catLangs(cat).map(l=>{const n=gotN(cat,l);return `<p class="mlang">${langRow(cat,l)} · ${n>1?tt('{n} battus',{n}):tt('{n} battu',{n})}</p>${monstersStrip(cat,{...opt,lang:l})}`}).join('');
@@ -65,12 +71,11 @@ function exercisePage(cat,items,goPrefix){header(tt('{cat} : exercice',{cat:CATS
  const pick=defiPick(items,z);if(pick){location.replace('#'+route(pick).replace(/^#/,''));return} // JEU-68: the Défi du jour button
  const zz=()=>newLook()?`<img class="zz" src="${NL.ui('sleep')}" alt="">`:'😴';
  const btn=x=>`<button class="item ex${z(x)?' wake':''}" data-go="${route(x)}"><span class="ic">${x.icon}</span><span class="tx"><b>${esc(x.title)}</b><small>${x.nw?`<span class="exnew">${tt('Nouveau !')}</span> `:''}${z(x)?`<span class="wakepill">${zz()} ${tt('Réveille le monstre')}</span> `:''}${x.sub!=null?esc(x.sub):lvHtml(x.j,x.n,x.m,x.v)}</small></span></button>`;
- // JEU-119 (Glums 26/12): a box per exercise, its drawing, its name and its stars; the exercises that wake a monster keep
+ // JEU-119 (Glums 26/12): a box per exercise, its drawing, its name and its level; the exercises that wake a monster keep
  // their own framed box above
- // JEU-175 (Glums 31/12: « Pourquoi les nombres en lettres affichent des étoiles au lieu des niveaux »): one way per page:
- // stars when every exercise of the page fits in six, else the level in words for all of them
- const words=items.some(x=>x.sub==null&&x.n>6);
- const box=x=>`<button class="item exbox" data-go="${route(x)}" aria-label="${esc(x.title)}${x.sub!=null?'':', '+esc(lvText(x))}"><span class="ic">${x.icon}</span><b>${esc(x.title)}</b>${x.sub!=null?`<small>${esc(x.sub)}</small>`:lvStars(x,words)}${x.nw?`<span class="exnew">${tt('Nouveau !')}</span>`:''}</button>`;
+ // JEU-201 (Glums 1/01: « Les exercices de mathematiques continuent de montrer des etoiles plutot que des niveaux »): the level
+ // in words, for every exercise of every subject, no stars any more (JEU-175 kept them on the pages of six levels or fewer)
+ const box=x=>`<button class="item exbox" data-go="${route(x)}" aria-label="${esc(x.title)}${x.sub!=null?'':', '+esc(lvText(x))}"><span class="ic">${x.icon}</span><b>${esc(x.title)}</b>${x.sub!=null?`<small>${esc(x.sub)}</small>`:`<small class="lv">${lvHtml(x.j,x.n)}</small>`}${x.nw?`<span class="exnew">${tt('Nouveau !')}</span>`:''}</button>`;
  const napBox=n=>{const L=level(cat,n.l||undefined),mine=items.filter(x=>n.routes.has(route(x))),helped=x=>n.c.ex.some(e=>cdRoute(cat,e.id)===route(x)&&cdHelp(cat,e.id));if(!mine.length)return '';
   return `<section class="wakebox"><div class="wakehead"><div class="sleepmon"><div class="monster sleep" style="--s:${monScale(L)}">${monsterSVG(L,cat,n.l||undefined)}</div><span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span></div>
    <div><b>${tt('{name} fait la sieste',{name:esc(monsterName(L,cat,n.l||undefined))})}${n.l?' '+LANGS[n.l].flag:''}</b><small>${mine.every(helped)?tt('Pour le réveiller, refais cet exercice : cette fois, on t’aide !'):mine.length>1?tt('Pour le réveiller, réussis ces exercices avec 7 bonnes réponses sur 10.'):tt('Pour le réveiller, réussis cet exercice avec 7 bonnes réponses sur 10.')}</small></div></div>
@@ -89,11 +94,8 @@ const exOwn=(cat,id)=>{const v=Math.floor(+store.get(exKey(cat,id),-1));return i
 const lvHow=(j,v)=>v==null?'':j>0&&j>v?` <span class="lvhow">${tt('proposé')}</span>`:v>=1&&j<=v?` <span class="lvhow own">${fm(tt('réussi seule'),tt('réussi seul'))}</span>`:'';
 const lvHtml=(j,n,m,v)=>(n>1?`<span class="lvn">${tt('Niveau {n}',{n:j+1})}</span> <span class="lvof">${tt('sur {n}',{n})}</span>`:`<span class="lvn">${tt('Niveau unique')}</span>`)+(m?' 🏆':lvHow(j,v));
 
-// JEU-119: up to six levels, one star each, gold once she has done that level in her own exercises (or mastered it all);
-// more levels than that: the level in words
+// the same level read aloud by the device (aria-label)
 const lvText=x=>x.n>1?tt('Niveau {n}',{n:x.j+1})+' '+tt('sur {n}',{n:x.n}):tt('Niveau unique');
-const exStars=(on,n)=>`<span class="stars" aria-hidden="true">${Array.from({length:n},(_,k)=>`<svg viewBox="0 0 48 48" class="${k<on?'on':''}"><path d="M24 5l5.7 12.4 13.5 1.6-10 9.2 2.7 13.4L24 34.9l-11.9 6.7 2.7-13.4-10-9.2 13.5-1.6z"/></svg>`).join('')}</span>`;
-const lvStars=(x,words)=>x.n<=6&&!words?exStars(x.m?x.n:Math.max(0,x.v==null?x.j:Math.min(x.j,x.v)),x.n):`<small>${lvText(x)}</small>`;
 
 /* ---------- dictation: one line per language, a monster per language ---------- */
 const dLangs=()=>profLangs().filter(l=>KEYS[l]);

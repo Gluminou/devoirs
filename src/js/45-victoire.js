@@ -13,6 +13,8 @@
    subject, first: her very first fight, guided: Gribouille speaks (first fight of a subject), again, done, after: what comes
    last (diplomas), more: lines to keep above the buttons, wire, beat: level of the monster just beaten (null: none shown),
    start: a starting fight that beat nothing, so no victory: « On commence ici ! » and the monster that waits for her} */
+// a star (the stars of the daily challenges, 46)
+function star5(){return Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?9.6:20;return (24+q*Math.cos(a)).toFixed(1)+' '+(25+q*Math.sin(a)).toFixed(1)}).join(' ')}
 // JEU-200: the ribbon that carries the title of an end page (victory, exercise); c = its colour, d = one darker shade
 const ribbonSVG=(c,d)=>`<svg viewBox="0 0 640 150" aria-hidden="true"><g stroke="#2B1E3F" stroke-width="6" stroke-linejoin="round"><path d="M8 44L112 44 112 138 8 138 40 91Z" fill="${d}"/><path d="M632 44L528 44 528 138 632 138 600 91Z" fill="${d}"/><path d="M78 116L112 138 112 116Z" fill="#2B1E3F"/><path d="M562 116L528 138 528 116Z" fill="#2B1E3F"/><path d="M78 18Q320 4 562 18L562 118Q320 104 78 118Z" fill="${c}"/></g><path d="M102 38Q160 33 210 31" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none" opacity=".75"/></svg>`;
 const wearable=r=>!!r&&(r.kind==='item'||r.kind==='shoes'||r.kind==='robe');

@@ -27,15 +27,19 @@ bad.push(...await p.evaluate(async () => {
   for (let s = 0; s < 6000; s++) { const q = make({ t: 'reperage', m: 2, s, lo: 1 }), m = q && String(q.k).match(/^m([0-3])([0-3])([→←↑↓]+)$/); if (!m) continue;
     robots++; let x = +m[1], y = +m[2]; if ([...m[3]].some(k => { x += D[k][0]; y += D[k][1]; return x < 0 || x > 3 || y < 0 || y > 3; })) out++; else if ('ABCD'[x] + (y + 1) !== q.a) wrong++; }
   if (robots < 100) bad.push('le robot du quadrillage n’a pas été trouvé'); if (out) bad.push(`le robot sort du quadrillage en chemin (${out} parcours sur ${robots})`); if (wrong) bad.push(`le robot : mauvaise réponse attendue (${wrong})`);
+  // ART-50 (Glums, 1/01/2027: « Certaines icones ne suivent pas du tout la DA »): an icon drawn in code goes through V() (one
+  // darker shade, one highlight), or it is a picture (ICOART). The names below are signs, not objects: a line is enough.
+  { const flat = Object.keys(ICO).filter(k => !ICOART[k] && !String(ICO[k]).includes('ic~')); if (flat.length) bad.push('icônes restées plates, sans ombre ni reflet (fonction V, 06-icones-et-themes.js) : ' + flat.join(', ')); }
   // figures and lines on a light shape never take the page's ink
   for (const [n, s] of [['horloge', clockSVG(4, 0)], ['gâteau', pieSVG(4, 1)], ['bande', fracSVG(4, 1)], ['règle', rulerSVG(3, '#E5484D').replace(/<line[^>]*stroke-dasharray[^>]*>/, '')], ['quadrillage', gridSVG([]).split('</g>')[0]]])
     if (s.includes('currentColor')) bad.push(`${n} : traits ou chiffres de la couleur du texte sur un fond clair (illisible en sombre)`);
   const v = document.getElementById('view'), lum = s => { const m = s.match(/[\d.]+/g).map(Number); return (m[0] * .299 + m[1] * .587 + m[2] * .114); };
   v.innerHTML = '<div class="fstrip"><span class="fcell">4</span></div>'; { const s = getComputedStyle(v.querySelector('.fcell')); if (Math.abs(lum(s.color) - lum(s.backgroundColor)) < 90) bad.push('bande des nombres de la correction illisible en sombre'); }
-  // the end sentence of an exercise, long enough to pass under the corner character
-  header('Regarde l’image, trouve le mot', '#'); document.body.classList.remove('nocorner', 'battle'); companion('maths'); endCard(9, 10, 'maths', 'x', () => {}, '#', '<p class="lvlmove up">Exercice maîtrisé, tu as lu tout ce qui est prévu ici, bravo !</p>');
-  clean(); await wait(300); v.querySelector('.party').style.minHeight = '640px'; await wait(500); // as when Gribouille's picture arrives late
-  { const r = v.querySelector('.lvlmove').getBoundingClientRect(), m = document.getElementById('mascot'); if (m.offsetTop > r.bottom) bad.push('contrôle à revoir : la phrase de fin n’est pas sous le personnage'); else if (!m.classList.contains('peek')) bad.push('le personnage du coin cache la phrase de fin'); }
+  // the end page of an exercise (JEU-200) fills the screen: no corner character over its sentence
+  header('Regarde l’image, trouve le mot', '#'); document.body.classList.remove('nocorner', 'battle'); companion('maths'); endCard(5, 10, 'maths', 'x', () => {}, '#', '<p class="lvlmove down">Pour passer au niveau suivant, vise 8 bonnes réponses sur 10 !</p>');
+  clean(); await wait(500);
+  { const m = document.getElementById('mascot'); if (!v.querySelector('.exend .lvlmove')) bad.push('fin d’exercice : la phrase manque'); if (m && m.getClientRects().length) bad.push('le personnage du coin est posé sur la fin d’exercice'); }
+  header('Maths', '#'); clean();
   { const h = document.getElementById('chrono'); if (!h || !h.closest('.top')) bad.push('téléphone : le temps passé n’est pas dans la ligne du titre'); }
   // a won fight: nothing under « Terminer »
   battle = { cat: 'maths', lang: '', L: 0, max: 10, hp: 0, dead: true, hits: 10 }; const keep = window.rewardOf; window.rewardOf = () => null; battleEnd(10, 10, () => {}, '#maths', '<table class="recap"><tr><th>Thème</th></tr></table>', ''); await wait(500); window.rewardOf = keep;
