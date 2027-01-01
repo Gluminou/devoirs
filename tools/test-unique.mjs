@@ -17,7 +17,7 @@ const statOf=()=>({t:0,last:''}),rate=()=>0,missDue=()=>[],NMISS='',TKEY='t',sto
 ${cut('function yearPicks', '// Pinyin in the exercises')}
 ${cut('const hitsToWin=', 'function arenaStart')}
 ${cut('const MSTEPS=', '// A clock face')}
-const window=this,clockSVG=()=>'',sayable=x=>x,voxHas=()=>Math.random()<.5; // CON-192, CON-193: some questions come only with their recorded voice: counted with and without
+const window=this,TABLE_ART='',BOX_ART='',BUY_ARROW='',clockSVG=()=>'',sayable=x=>x,voxHas=()=>Math.random()<.5; // CON-192, CON-193: some questions come only with their recorded voice: counted with and without
 ${cut('const TRC_O=', 'function traceLine')}
 ${cut('const MICON=', 'const dailyKey')}
 ${cut('const NLADDER=', 'const nKey=')}

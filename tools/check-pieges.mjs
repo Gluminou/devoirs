@@ -66,6 +66,7 @@ for (const ui of ['fr', 'en', 'zh']) {
           if (c.length < 2) err('moins de deux choix'); }
         else if (q.cmp) { const [x, y] = q.q.split('?').map(v => parseFloat(v)), // CON-184: « 17 m ? 12 m », same unit on both sides
           ok = x < y ? '<' : x > y ? '>' : '='; if (q.a !== ok) err('mauvais signe'); see('compare ' + ok); }
+        else if (q.trace) { const T = q.trace, [a, b, c] = T.trip.map(i => T.pts[i]); if ((b[0] - a[0]) * (c[1] - a[1]) !== (b[1] - a[1]) * (c[0] - a[0])) err('les trois points ne sont pas alignés'); }
         else if (!q.setclock && !q.mystery) { if (!Number.isInteger(+q.a) || +q.a < 0 || String(q.a).length > 5) err('réponse impossible à écrire avec les touches');
           if (q.col && String(q.a).length > 3) err('réponse trop longue pour les colonnes'); }
         if (typeof q.q === 'string' && q.q.split('=').length === 2 && q.q.split('?').length === 2 && !q.choices) {
