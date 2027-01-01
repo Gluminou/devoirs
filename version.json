@@ -1,16 +1,11 @@
 {
-  "v": "202701010854",
-  "version": "4.178.0",
+  "v": "202701011341",
+  "version": "4.179.0",
   "date": "2027-01-01",
   "notes": [
-    "Premier lancement revu sur iPad, combat de placement contre Paillou",
-    "Nouveaux écrans de fin d'exercice et de victoire",
-    "Corrections de maths lues à voix haute",
-    "Exercices revus : objets, monnaie, suites, points alignés, fractions, thermomètres",
-    "Un exercice dit pourquoi il s'ouvre",
-    "Anglais : nouvelles voix, pence, sons, figures, questions revues",
-    "Choix du programme au premier écran, chinois grisé",
-    "Accessibilité : clavier, contrastes, fenêtres",
-    "Mot des fondateurs et nouveau son du monstre qui s'enfuit"
+    "Anglais : beaucoup plus de questions au niveau du CP",
+    "Géographie : 63 nouvelles questions au CP",
+    "Le monstre qui dort montre son visage, yeux fermés",
+    "Petites corrections : verre doseur, rose et nose, personnage pendant une longue correction, textes anglais"
   ]
 }
