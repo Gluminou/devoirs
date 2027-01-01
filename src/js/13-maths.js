@@ -860,7 +860,7 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
    const rows=types.map(t=>{const e=ex.find(x=>x.type===t),js=done.map((q,j)=>q.type===t?j:-1).filter(j=>j>=0),good=js.filter(j=>res[j]).length;
     return `<tr class="${good===js.length?'ok':'no'}"><td>${MICON[t]||''} ${esc(e?e.title:t)}</td><td>${good} / ${js.length}</td></tr>`}).join('');
    return battleEnd(ok,n,()=>mathsTestIntro(),'#maths',`<table class="recap wide"><thead><tr><th>${tt('Thème')}</th><th>${tt('Juste')}</th></tr></thead><tbody>${rows}</tbody></table>`)}
-  const last=exLast('maths',E.type),msg=exResult('maths',E.type,ok,qs.length,E.step||0,last,j=>lvlText(E.type,mStepMax(E.type,j))||tt('niveau {n}',{n:j+1}));
+  const last=exLast('maths',E.type),msg=exResult('maths',E.type,ok,qs.length,E.step||0,last);
   endCard(ok,qs.length,'maths',E.id,()=>maths('exercice',E.id),'#maths/exercice',msg)}
  if(R&&run&&(i>=qs.length||battle.dead))finish();else if(G.demo)demo();else draw()}
 

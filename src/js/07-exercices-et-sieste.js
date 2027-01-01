@@ -25,14 +25,18 @@ function exLast(cat,id){const top=classTop(cat,cdSub(cat,id)||undefined);return 
 // with questions above the child's level. One begun before this rule stays, unless it belongs to the next class.
 function exOpen(cat,id){const lang=cdSub(cat,id)||undefined,first=exLevels(cat,id)[0];
  return first<=cL(cat,level(cat,lang),lang)||cdPending(cat,id)||first<=classTop(cat,lang)&&+store.get(exKey(cat,id),0)>0}
-// After an exercise: the message, and the next step if the score was good.
-function exResult(cat,id,ok,n,step,last,label){const good=ok/n>=.8,help=cdHelp(cat,id),cd=cdAfter(cat,id,ok,n),cur=Math.floor(+store.get(exKey(cat,id),-1));
+// After an exercise: the next step if the score was good, and the line to write under the card, if any.
+// JEU-200: the level itself is shown by endCard (its card, its bar), from what exLevel leaves here: step = the level just
+// done (from 0), last = the last one, up = one level more, top = just mastered, had = mastered before.
+function exLevel(step,last,good,cur){window._exLv={step:cur>last?last:step,last,up:good&&step<last,top:good&&step>=last&&!(cur>last),had:cur>last}}
+function exResult(cat,id,ok,n,step,last){const good=ok/n>=.8,help=cdHelp(cat,id),cd=cdAfter(cat,id,ok,n),cur=Math.floor(+store.get(exKey(cat,id),-1));window._exLv=null;
  // a cooldown exercise runs at the monster's level: it never lowers an exercise level she already has above it
  if(cd&&isFinite(cur)&&cur>step)return cd;
- if(good&&step<last){store.set(exKey(cat,id),step+1);return cd+`<p class="lvlmove up">🚀 ${tt('Niveau supérieur ! Prochain exercice : {x}',{x:esc(label(step+1))})}</p>`}
+ exLevel(step,last,good,cur);
+ if(good&&step<last){store.set(exKey(cat,id),step+1);return cd}
  // 4.42 (Glums): a good score at the last level masters the exercise; it is stored as last+1, which exStep caps
  // back to the last level, and the list moves it down to « Déjà maîtrisés ».
- if(good){const was=cur>last;if(!was)store.set(exKey(cat,id),last+1);return cd+`<p class="lvlmove up">🏆 ${was?tt('Exercice déjà maîtrisé : bonne révision !'):tt('Exercice maîtrisé ! Il rejoint « Déjà maîtrisés », tu pourras toujours le refaire.')}</p>`}
+ if(good){if(cur>last)return cd+`<p class="lvlmove up">${tt('Exercice déjà maîtrisé : bonne révision !')}</p>`;store.set(exKey(cat,id),last+1);return cd}
  if(help)return cd; // JEU-89: she was helped to the end, no new goal under it
  // the monster still sleeps: its own goal (7 out of 10) is the only one on screen, two goals would confuse her
  return cd&&!window._cdOk?cd:cd+lvlAim(n,step>=last,cur>last)}

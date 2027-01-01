@@ -320,8 +320,8 @@ function miniRevealLevels(cat,j){const [a,b]=miniRevealSpan(j),top=miniRevealTop
  return `<div class="mrlv" style="--n:${b-a+1}" aria-hidden="true">${Array.from({length:11},(_,l)=>l<=top?`<span class="${l<a?'mrh':'mrn'}" style="--k:${Math.max(0,l-a)}">${l}</span>`:`<span class="${l<a||l>b?'mrk':'mrw'}" style="--k:${Math.max(0,l-a)}"><img class="mlock" src="art/ui/lock-closed.webp" alt="" draggable="false"></span>`).join('')}</div>${top<b?`<div class="mrwhy">${esc(tt('Réussis le niveau {p} pour ouvrir le suivant !',{p:top}))}</div>`:''}`}
 // JEU-13: the picture of what a victory brought, for the end of the Test
 // the tip of Gribouille sits at the bottom: room under the page, and the button he talks about brought into view (PAR-14)
-function firstTipRoom(sel){const t=$('ftip'),b=document.querySelector(sel);if(!t)return;document.body.style.paddingBottom=(t.offsetHeight+24)+'px';
- const off=()=>{document.body.style.paddingBottom='';window.removeEventListener('hashchange',off)};window.addEventListener('hashchange',off);const x=t.querySelector('.ftipx');if(x)x.addEventListener('click',off);
+function firstTipRoom(sel){const t=$('ftip'),b=document.querySelector(sel);if(!t)return;const st=document.querySelector('.vicend,.exend')||document.body;st.style.paddingBottom=(t.offsetHeight+24)+'px';
+ const off=()=>{st.style.paddingBottom='';window.removeEventListener('hashchange',off)};window.addEventListener('hashchange',off);const x=t.querySelector('.ftipx');if(x)x.addEventListener('click',off);
  if(b)b.scrollIntoView({block:'center',behavior:'smooth'})}
 function prizePic(cat,r){const j=r.j;if(r.kind==='item')return wearPicture({c:cat,s:slotOf(cat,j),j});
  if(r.kind==='robe'||r.kind==='shoes')return wearPicture({c:cat,s:r.kind,j});if(r.kind==='pet'||r.kind==='grow')return petPicture(cat,j,r.kind==='grow'?2:1);

@@ -1982,11 +1982,11 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
 function run(id){const pk=P(),E=exOf(pk).find(e=>e.id===id);if(!E)return menu();
  const k=stepFor(pk,id),L=lastOf(pk);header(E.title(),'#lecture/exercice');
  const guide=cdHelp('lecture',pk.code+'|'+id); // JEU-89
- play(pk,lSeries(pk,id,k),k,{guide,done(ok,n,ms){const good=ok/n>=.8,cur=+store.get(lvKey(pk,id),-1);let msg;
-  if(cur>k&&k<L&&cdPending('lecture',pk.code+'|'+id))msg=''; // a nap below her own level of the exercise never lowers it
-  else if(good&&k<L){store.set(lvKey(pk,id),k+1);msg=`<p class="lvlmove up">🚀 ${tt('Niveau supérieur ! Prochain exercice : {step}',{step:esc(stepName(pk,k+1))})}</p>`}
-  else if(good){if(!(cur>L))store.set(lvKey(pk,id),L+1);msg=`<p class="lvlmove up">🏆 ${tt('Exercice maîtrisé : tu as lu tout ce qui est prévu jusqu\'ici !')}</p>`}
-  else msg=lvlAim(n,k>=L,cur>L);
+ play(pk,lSeries(pk,id,k),k,{guide,done(ok,n,ms){const good=ok/n>=.8,cur=+store.get(lvKey(pk,id),-1);let msg='';window._exLv=null;const lvl=()=>{const f=firstStep(pk,id);exLevel(k-f,L-f,good,cur-f)};
+  if(cur>k&&k<L&&cdPending('lecture',pk.code+'|'+id)); // a nap below her own level of the exercise never lowers it
+  else if(good&&k<L){store.set(lvKey(pk,id),k+1);lvl()}
+  else{lvl();if(good){if(cur>L)msg=`<p class="lvlmove up">${tt('Exercice déjà maîtrisé : bonne révision !')}</p>`;else store.set(lvKey(pk,id),L+1)}
+   else msg=lvlAim(n,k>=L,cur>L)}
   // one more done for a monster asleep in this language (the exercises of the kinds she missed in the fight)
   const cd=typeof cdAfter==='function'?cdAfter('lecture',pk.code+'|'+id,ok,n):'';
   const avg=Math.round(ms/n/100)/10,log=store.get('devoirs-local.lect.log',[]);log.push({d:new Date().toISOString().slice(0,10),lang:pk.code,id,k,ok,n,s:avg});store.set('devoirs-local.lect.log',log.slice(-60));
