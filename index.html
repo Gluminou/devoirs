@@ -2604,7 +2604,7 @@ const VOX_DIR={'fr-FR':'fr','en-GB':'en','zh-CN':'zh','zh-HK':'yue'};
 const VOX_BASE=.75;
 const GVOX_DIR={'fr-FR':'gfr','en-GB':'gen'};
 const GVOX_V='-g4';
-const VOX_REDO={'fr/oschgfo5ha':1,'fr/q847gcd8iw':1,'zh/1reykrmoxyj':1}; // 01/01/2027: 肚 (dù) said with its fourth tone
+const VOX_REDO={'fr/oschgfo5ha':1,'fr/q847gcd8iw':1,'zh/1reykrmoxyj':1,'fr/1fc0ix3f476':1}; // 01/01/2027: 肚 (dù) said with its fourth tone
 const voxV=f=>encodeURIComponent(VOX.id)+(VOX_REDO[f]?'-r'+VOX_REDO[f]:'');
 function voxKey(t){let a=0xdeadbeef,b=0x41c6ce57;for(const c of String(t)){const k=c.codePointAt(0);a=Math.imul(a^k,2654435761);b=Math.imul(b^k,1597334677)}
  a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);
@@ -9400,7 +9400,7 @@ formes:[['4 côtés pareils','Le carré a quatre côtés pareils et quatre coins
 soustrou:[['','Le nombre caché, c’est ce qu’on a enlevé. Cherche combien il manque entre les deux nombres écrits.']],
 droite:[['','Pars du premier nombre, puis recule, un bond à la fois.']],
 trou:[['boîte de 10','Regarde la boîte de dix : les cases vides montrent ce qu’il manque.'],['\\+ 0 =','Quand on ajoute zéro, le nombre ne change pas.'],['Il manque','Pour trouver ce qui manque, enlève le petit nombre du grand.'],['donc','Aide-toi des petits nombres que tu connais, puis ajoute les dizaines.'],['','Pars du nombre écrit, et compte les bonds jusqu’au résultat.']],
-monnaie:[['Sans pièce','Sans pièce de un euro, termine avec des pièces de deux euros.'],['Une seule pièce','Une seule pièce suffit.'],['Un seul billet','Un seul billet suffit.'],['','Prends d’abord le plus gros billet ou la plus grosse pièce qui ne dépasse pas, puis complète.']],
+monnaie:[['Sans pièce','N’utilise pas de pièce de un euro : termine avec des pièces de deux euros.'],['Une seule pièce','Une seule pièce suffit.'],['Un seul billet','Un seul billet suffit.'],['','Prends d’abord le plus gros billet ou la plus grosse pièce qui ne dépasse pas, puis complète.']],
 probleme:[['descendent','Des personnes descendent du bus : il y en a moins, donc on enlève.'],['partent','Des oiseaux s’envolent : il y en a moins, donc on enlève.'],['réunit','On met tout le monde ensemble : on ajoute.'],['','Il y en a plus qu’avant : on ajoute.']],
 add:[['zéro','Ajouter zéro ne change rien.'],['Passe par 10','Va d’abord jusqu’à dix, puis ajoute le reste.'],['izaines','Ajoute les dizaines ensemble, puis les unités ensemble.'],['','Pars du plus grand nombre, puis avance, un par un.']],
 sub:[['Enlever zéro','Enlever zéro ne change rien.'],['izaines','Enlève les dizaines, puis enlève les unités.'],['recule','Pars du plus grand nombre, puis recule, un par un.'],['','Pour vérifier, ajoute ce que tu as enlevé : tu dois retrouver le nombre du début.']],

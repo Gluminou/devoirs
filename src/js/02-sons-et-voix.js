@@ -50,7 +50,7 @@ const GVOX_DIR={'fr-FR':'gfr','en-GB':'gen'};
 const GVOX_V='-g4';
 // SON-35, SON-36 (Glums 28/12: « pin » said « pine », « l'est » with one syllable too many): narrator's clips changed under
 // the same key. Only these are fetched anew: a new VOX.id would make every device fetch the whole reserve again (TEC-62).
-const VOX_REDO={'fr/oschgfo5ha':1,'fr/q847gcd8iw':1,'zh/1reykrmoxyj':1}; // 01/01/2027: 肚 (dù) said with its fourth tone
+const VOX_REDO={'fr/oschgfo5ha':1,'fr/q847gcd8iw':1,'zh/1reykrmoxyj':1,'fr/1fc0ix3f476':1}; // 01/01/2027: 肚 (dù) said with its fourth tone
 const voxV=f=>encodeURIComponent(VOX.id)+(VOX_REDO[f]?'-r'+VOX_REDO[f]:'');
 function voxKey(t){let a=0xdeadbeef,b=0x41c6ce57;for(const c of String(t)){const k=c.codePointAt(0);a=Math.imul(a^k,2654435761);b=Math.imul(b^k,1597334677)}
  a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);
