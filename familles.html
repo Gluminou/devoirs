@@ -5220,11 +5220,11 @@ function keypad(onDigit,onBack,onOk){const key=n=>`<button data-k="${n}">${n}</b
 const KEYS={
  'fr-FR':{rows:['azertyuiop','qsdfghjklm','wxcvbn\'-','éèêàç'],allow:/^[a-zéèêàçùûôîï'\- ]$/},
  'en-GB':{rows:['qwertyuiop','asdfghjkl','zxcvbnm\'-'],allow:/^[a-z'\- ]$/},
- 'zh-CN':{rows:['零一二三四','五六七八九','十百两'],allow:/^[零一二三四五六七八九十百两]$/}};
-const ZH_PY={零:'líng',一:'yī',二:'èr',三:'sān',四:'sì',五:'wǔ',六:'liù',七:'qī',八:'bā',九:'jiǔ',十:'shí',百:'bǎi',两:'liǎng'};
-function letterBoard(lang,onKey,onBack,onOk){const K=KEYS[lang],han=isHan(lang);
+ 'zh-CN':{rows:['零一二三四','五六七八九','十百两'],big:'十百千万两',allow:/^[零一二三四五六七八九十百千万两]$/}};
+const ZH_PY={零:'líng',一:'yī',二:'èr',三:'sān',四:'sì',五:'wǔ',六:'liù',七:'qī',八:'bā',九:'jiǔ',十:'shí',百:'bǎi',千:'qiān',万:'wàn',两:'liǎng'};
+function letterBoard(lang,onKey,onBack,onOk,top){const K=KEYS[lang],han=isHan(lang),rows=K.big&&top>999?[...K.rows.slice(0,-1),K.big]:K.rows;
  const key=c=>c===' '?'':`<button data-c="${c}" class="${han?'han':''}">${c}${han?`<small>${ZH_PY[c]}</small>`:''}</button>`;
- return{html:`<div class="kbd${han?' zh':''}">${K.rows.map(r=>`<div class="kr">${[...r].map(key).join('')}</div>`).join('')}
+ return{html:`<div class="kbd${han?' zh':''}">${rows.map(r=>`<div class="kr">${[...r].map(key).join('')}</div>`).join('')}
   <div class="kr">${han?'':`<button data-c=" " class="space">${tt('espace')}</button>`}<button data-act="back" class="wide del" aria-label="Effacer">⌫</button><button data-act="ok" class="wide go" aria-label="Valider">✓</button></div></div>`,
  wire(root){root.querySelectorAll('.kbd [data-c]').forEach(b=>b.onclick=()=>onKey(b.dataset.c)); // TEC-28: the letter b is a letter
   root.querySelectorAll('.kbd [data-act]').forEach(b=>b.onclick=()=>b.dataset.act==='ok'?onOk():onBack());
@@ -5251,7 +5251,7 @@ function dicteeNumbers(lang,lvl,N,ex,mix){const [lo,hi]=nRange(lvl,lang);
 
 function numAsk(n,lang,o){const han=isHan(lang),pen=dPen();let typed='',locked=false,lockAt=0,unwire=null;window.__dicteeN=n;
  const words=()=>NumWords.say(n,lang),show=()=>{$('typed').textContent=typed};
- const kb=pen?null:letterBoard(lang,c=>{if(locked||typed.length>=40)return;if(c===' '&&(!typed||typed.endsWith(' ')))return;typed+=c;show()},()=>{if(locked)return;typed=typed.slice(0,-1);show()},()=>check());
+ const kb=pen?null:letterBoard(lang,c=>{if(locked||typed.length>=40)return;if(c===' '&&(!typed||typed.endsWith(' ')))return;typed+=c;show()},()=>{if(locked)return;typed=typed.slice(0,-1);show()},()=>check(),Math.max(n,o.top||0));
  view().innerHTML=`${o.head}
   <div class="row"><button class="btn big main" id="hear">🔊 ${tt('Écouter')}</button></div>
   ${pen?`<input class="written penin${han?' han':''}" id="pen" lang="${lang}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-label="${tt('Écris le nombre ici')}" placeholder="✏️ ${tt('Écris ici')}">
@@ -5273,7 +5273,7 @@ function numAsk(n,lang,o){const han=isHan(lang),pen=dPen();let typed='',locked=f
 function dicteeRound(lang,range,N){const [lo,hi]=range,all=[];for(let n=lo;n<=hi;n++)all.push(n);const qs=shuffle(all).slice(0,N);N=qs.length;
  let i=0,ok=0,off=null;const log=[],han=isHan(lang);leave=()=>{if(off)off()};
  const draw=()=>{if(off)off();const n=qs[i],at=i;
-  off=numAsk(n,lang,{last:i===N-1,next,head:`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${log[j]?log[j].right?' ok':' no':''}"></span>`).join('')}</div>`,
+  off=numAsk(n,lang,{top:hi,last:i===N-1,next,head:`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${log[j]?log[j].right?' ok':' no':''}"></span>`).join('')}</div>`,
    done(typed,right){log.push({n,typed,right});if(right)ok++;beep(right);const d=view().querySelectorAll('.dot')[at];if(d)d.classList.add(right?'ok':'no');if(right){const fb=$('fb');setTimeout(()=>{if(i===at&&fb&&fb.isConnected)next()},1300)}}})};
  function next(){hush();i++;if(i<N)draw();else finish()}
  function finish(){if(off)off();endCard(ok,N,'orthographe','libre-'+lang,()=>dicteeRound(lang,range,N),'#parents',
@@ -6594,7 +6594,7 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
      <button class="btn main big" id="nx">${G.pend?tt('À toi !'):i===qs.length-1?tt('Fini ★'):tt('Suivant ▶')}</button>`;
   if(right){const at=i,fbAt=$('fb');setTimeout(()=>{if(i===at&&locked&&fbAt&&document.body.contains(fbAt)){if(test&&battle&&battle.dead)finish();else next()}},(svg?2300:1300)+hitWait(svg?2300:1300))}
   else{fixWait($('nx'),()=>speak(q.fix,q.lg||UI_VOICE,SAY));$('nx').onclick=next;fixCard(cat)}}
- function drawNum(q){const at=i;numOff=numAsk(q.n,q.lg,{last:i===qs.length-1,quiet:G.demo,redo:G.on&&!G.again,next,head:`${dots()}${guideTop(G)}<div class="qcat">${esc(q.cat)}</div>${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}`,
+ function drawNum(q){const at=i;numOff=numAsk(q.n,q.lg,{top:Math.max(...qs.map(x=>x.n||0)),last:i===qs.length-1,quiet:G.demo,redo:G.on&&!G.again,next,head:`${dots()}${guideTop(G)}<div class="qcat">${esc(q.cat)}</div>${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}`,
   done(typed,right){const ag=G.again;locked=true;if(!ag){wrote[at]=typed;res[at]=right;if(right)ok++}G.pend=G.on&&!ag&&!right;beep(right);secs+=tick();track('reponse',{c:cat,k:qKey(q),r:right,sec:tickLast,m:test?'test':'ex',cor:ag?1:0});
    if(test){record(q.statKey,right);if(right)missFix(q.missKey,q.missId);else missAdd(q.missKey,q.missId,q.missItem);right?battleHit():battleMiss(q.kind);runTick(R,at+1,ok,res.map(x=>x?'1':'0').join(''),secs)}
    if(!right&&!ag)logError(cat,q.cat,q.say,typed,q.a,test,q.lg);
@@ -7017,7 +7017,7 @@ const MCOMP=[
 const dBand=r=>r[1]<=50?'CP':r[1]<=1000?'CE1':'CE2'; // 2025 programme: numbers in words to 50 at the end of CP
 const CLASS_RANGES={maths:[['CP',0,23],['CE1',24,39],['CE2',40,51]],science:[['CP',0,13],['CE1',14,23],['CE2',24,33]],histoire:UIL==='en'?[['CP',0,9],['CE1',10,14],['CE2',15,19]]:[['CE1',0,9],['CE2',10,19]],
  orthographe:{'fr-FR':[['CP',0,23],['CE1',24,35],['CE2',36,47]],'en-GB':[['CP',0,23],['CE1',24,35],['CE2',36,47]],
-  'zh-CN':['CP','CE1','CE2'].map(k=>{const ls=NZH.map((r,i)=>dBand(r)===k?i:-1).filter(i=>i>=0);return [k,ls[0],ls[ls.length-1]]})},grammaire:[['CE1',0,9],['CE2',10,19]],geo:[['CP',0,9],['CE1',10,19],['CE2',20,29]],
+  'zh-CN':['CP','CE1','CE2'].map(k=>{const ls=NZH.map((r,i)=>(r[1]<=100?'CP':dBand(r))===k?i:-1).filter(i=>i>=0);return [k,ls[0],ls[ls.length-1]]})},grammaire:[['CE1',0,9],['CE2',10,19]],geo:[['CP',0,9],['CE1',10,19],['CE2',20,29]],
  lecture:{'fr-FR':[['CP',0,34,[13,22]]],'en-GB':[['Reception',0,8,[5,8]],['Year 1',9,11],['CP',12,19]],'zh-CN':[['CP',0,7]]}};
 function gradeNow(){const g=String(store.get('devoirs.grade','')||'CP');return CLASSES.includes(g)?g:'CP'}
 function classTop(cat,lang){let R=CLASS_RANGES[cat];if(R&&!Array.isArray(R))R=R[lang]||R[Object.keys(R)[0]];if(!R)return Infinity;

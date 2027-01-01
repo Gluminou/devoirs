@@ -126,7 +126,7 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
   // waits until the voice has read the whole correction (fixWait), then wakes up
   else{fixWait($('nx'),()=>speak(q.fix,q.lg||UI_VOICE,SAY));$('nx').onclick=next;fixCard(cat)}}
  // CON-73: a number to write in letters, among the questions of Orthographe
- function drawNum(q){const at=i;numOff=numAsk(q.n,q.lg,{last:i===qs.length-1,quiet:G.demo,redo:G.on&&!G.again,next,head:`${dots()}${guideTop(G)}<div class="qcat">${esc(q.cat)}</div>${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}`,
+ function drawNum(q){const at=i;numOff=numAsk(q.n,q.lg,{top:Math.max(...qs.map(x=>x.n||0)),last:i===qs.length-1,quiet:G.demo,redo:G.on&&!G.again,next,head:`${dots()}${guideTop(G)}<div class="qcat">${esc(q.cat)}</div>${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}`,
   done(typed,right){const ag=G.again;locked=true;if(!ag){wrote[at]=typed;res[at]=right;if(right)ok++}G.pend=G.on&&!ag&&!right;beep(right);secs+=tick();track('reponse',{c:cat,k:qKey(q),r:right,sec:tickLast,m:test?'test':'ex',cor:ag?1:0});
    if(test){record(q.statKey,right);if(right)missFix(q.missKey,q.missId);else missAdd(q.missKey,q.missId,q.missItem);right?battleHit():battleMiss(q.kind);runTick(R,at+1,ok,res.map(x=>x?'1':'0').join(''),secs)}
    if(!right&&!ag)logError(cat,q.cat,q.say,typed,q.a,test,q.lg);

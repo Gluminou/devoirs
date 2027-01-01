@@ -12,11 +12,12 @@ function keypad(onDigit,onBack,onOk){const key=n=>`<button data-k="${n}">${n}</b
 const KEYS={
  'fr-FR':{rows:['azertyuiop','qsdfghjklm','wxcvbn\'-','éèêàç'],allow:/^[a-zéèêàçùûôîï'\- ]$/},
  'en-GB':{rows:['qwertyuiop','asdfghjkl','zxcvbnm\'-'],allow:/^[a-z'\- ]$/},
- 'zh-CN':{rows:['零一二三四','五六七八九','十百两'],allow:/^[零一二三四五六七八九十百两]$/}};
-const ZH_PY={零:'líng',一:'yī',二:'èr',三:'sān',四:'sì',五:'wǔ',六:'liù',七:'qī',八:'bā',九:'jiǔ',十:'shí',百:'bǎi',两:'liǎng'};
-function letterBoard(lang,onKey,onBack,onOk){const K=KEYS[lang],han=isHan(lang);
+ 'zh-CN':{rows:['零一二三四','五六七八九','十百两'],big:'十百千万两',allow:/^[零一二三四五六七八九十百千万两]$/}};
+const ZH_PY={零:'líng',一:'yī',二:'èr',三:'sān',四:'sì',五:'wǔ',六:'liù',七:'qī',八:'bā',九:'jiǔ',十:'shí',百:'bǎi',千:'qiān',万:'wàn',两:'liǎng'};
+// LOC-15 (1/1/2027): 千 (qiān) and 万 (wàn) come with the first numbers that need them (1 000), before that they are not shown
+function letterBoard(lang,onKey,onBack,onOk,top){const K=KEYS[lang],han=isHan(lang),rows=K.big&&top>999?[...K.rows.slice(0,-1),K.big]:K.rows;
  const key=c=>c===' '?'':`<button data-c="${c}" class="${han?'han':''}">${c}${han?`<small>${ZH_PY[c]}</small>`:''}</button>`;
- return{html:`<div class="kbd${han?' zh':''}">${K.rows.map(r=>`<div class="kr">${[...r].map(key).join('')}</div>`).join('')}
+ return{html:`<div class="kbd${han?' zh':''}">${rows.map(r=>`<div class="kr">${[...r].map(key).join('')}</div>`).join('')}
   <div class="kr">${han?'':`<button data-c=" " class="space">${tt('espace')}</button>`}<button data-act="back" class="wide del" aria-label="Effacer">⌫</button><button data-act="ok" class="wide go" aria-label="Valider">✓</button></div></div>`,
  wire(root){root.querySelectorAll('.kbd [data-c]').forEach(b=>b.onclick=()=>onKey(b.dataset.c)); // TEC-28: the letter b is a letter
   root.querySelectorAll('.kbd [data-act]').forEach(b=>b.onclick=()=>b.dataset.act==='ok'?onOk():onBack());
@@ -60,7 +61,7 @@ function dicteeNumbers(lang,lvl,N,ex,mix){const [lo,hi]=nRange(lvl,lang);
 // dictation of the parents. o: head (html above), last (is it the last one), done(typed, right), next().
 function numAsk(n,lang,o){const han=isHan(lang),pen=dPen();let typed='',locked=false,lockAt=0,unwire=null;window.__dicteeN=n;
  const words=()=>NumWords.say(n,lang),show=()=>{$('typed').textContent=typed};
- const kb=pen?null:letterBoard(lang,c=>{if(locked||typed.length>=40)return;if(c===' '&&(!typed||typed.endsWith(' ')))return;typed+=c;show()},()=>{if(locked)return;typed=typed.slice(0,-1);show()},()=>check());
+ const kb=pen?null:letterBoard(lang,c=>{if(locked||typed.length>=40)return;if(c===' '&&(!typed||typed.endsWith(' ')))return;typed+=c;show()},()=>{if(locked)return;typed=typed.slice(0,-1);show()},()=>check(),Math.max(n,o.top||0));
  view().innerHTML=`${o.head}
   <div class="row"><button class="btn big main" id="hear">🔊 ${tt('Écouter')}</button></div>
   ${pen?`<input class="written penin${han?' han':''}" id="pen" lang="${lang}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-label="${tt('Écris le nombre ici')}" placeholder="✏️ ${tt('Écris ici')}">
@@ -85,7 +86,7 @@ function numAsk(n,lang,o){const han=isHan(lang),pen=dPen();let typed='',locked=f
 function dicteeRound(lang,range,N){const [lo,hi]=range,all=[];for(let n=lo;n<=hi;n++)all.push(n);const qs=shuffle(all).slice(0,N);N=qs.length;
  let i=0,ok=0,off=null;const log=[],han=isHan(lang);leave=()=>{if(off)off()};
  const draw=()=>{if(off)off();const n=qs[i],at=i;
-  off=numAsk(n,lang,{last:i===N-1,next,head:`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${log[j]?log[j].right?' ok':' no':''}"></span>`).join('')}</div>`,
+  off=numAsk(n,lang,{top:hi,last:i===N-1,next,head:`<div class="dots">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${log[j]?log[j].right?' ok':' no':''}"></span>`).join('')}</div>`,
    done(typed,right){log.push({n,typed,right});if(right)ok++;beep(right);const d=view().querySelectorAll('.dot')[at];if(d)d.classList.add(right?'ok':'no');if(right){const fb=$('fb');setTimeout(()=>{if(i===at&&fb&&fb.isConnected)next()},1300)}}})};
  function next(){hush();i++;if(i<N)draw();else finish()}
  function finish(){if(off)off();endCard(ok,N,'orthographe','libre-'+lang,()=>dicteeRound(lang,range,N),'#parents',
