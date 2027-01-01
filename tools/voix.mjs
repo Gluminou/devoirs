@@ -225,9 +225,11 @@ const IPA_MOTS = { 'Ai': 'e', 'Écolier': 'ekɔlje', 'Lampe': 'lɑ̃p', 'Laverie
   'pavé': 'pave', 'sous la table': 'su la tabl', // CON-163: heard « t'avais », « sur la table »
   // SON-35, SON-36: « pine », « l'est » with one syllable too many. Their clips are the first words of their correction, cut
   // with ffmpeg; this only serves if they are ever recorded again (then one more in VOX_REDO, 02-sons-et-voix.js)
-  'Une pomme de pin': 'yn pɔm də pɛ̃', "L'est": 'lɛst' };
+  'Une pomme de pin': 'yn pɔm də pɛ̃', "L'est": 'lɛst',
+  'Océans': 'ɔ.se.ɑ̃', 'Continents': 'kɔ̃.ti.nɑ̃' }; // CON-202: heard « au sein », « conchino »
 // a word never said well alone, whatever its pronunciation (« cône » heard « conne », « connu »): said with its article
-const DIT = { 'cône': 'Le cône.' };
+const DIT = { 'cône': 'Le cône.', 'Pays': 'Des pays.', // CON-202: « pays » heard « peille » ; « Lou nous » heard « L'Oumou », « Nous nous »: a comma
+  "Lou nous tourne le dos. Qu'est-ce qui est devant elle ?": "Lou, nous tourne le dos. Qu'est-ce qui est devant elle ?", 'Lou nous tourne le dos. Où est le chat ?': 'Lou, nous tourne le dos. Où est le chat ?' };
 async function synth(x) {
   if (GRIB.style[x.lang]) return synthGrib(x);
   const ipa = x.lang === 'fr-FR' ? (IPA_MOTS[x.src] || frIPA(x.src)) : null;

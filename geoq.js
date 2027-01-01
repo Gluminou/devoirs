@@ -123,7 +123,7 @@ window.GEOQ = (() => {
         + block(-23, 13, 46, 13, 2, '#A9672F', 2.4) + B.map(([c, w]) => { const r = `<rect x="${x}" y="16" width="${w}" height="6.5" fill="${c}" ${INK} stroke-width="1.1"/>`; x += w + .9; return r; }).join(''); }],
     poubelle: [/*i18n*/'la poubelle', () => disc(0, 0, 10, '#A9B4C6') + shine('M-7.3 -2.2 Q-6.3 -5.6 -3.4 -7', 1.4) + `<circle r="6.6" fill="#4B4468" ${INK} stroke-width="1.5"/><path d="M.6 1.6 L3.6 -.4 L6 1.4 L5 4.6 L1.8 5 Z" fill="#FDE047" ${INK} stroke-width="1.1"/><path d="M-5 -.6 L-3.2 -4.2 L.4 -4.6 L2.2 -1.6 L.6 2 L-3 2.6 Z" fill="#fff" ${INK} stroke-width="1.2"/><path d="M-2.6 -1.8 L-.6 -.8 L-1.4 1" fill="none" stroke="#8FA0C8" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>`],
     // s = 1: the hinge is on the left of the gap
-    porte: [/*i18n*/'la porte', s => `<path d="M${-15 * s} -33 A34 34 0 0 ${s > 0 ? 1 : 0} ${17 * s} -4" fill="none" stroke="#2B1E3F" stroke-width="1.8" stroke-dasharray=".1 4.2" stroke-linecap="round"/>${block(-17 * s - 2.6, -35, 5.2, 37, 1.5, '#D9944A', 1.6, 1.8)}<circle cx="${-12.8 * s}" cy="-29" r="1.9" fill="#FDE047" ${INK} stroke-width="1.2"/>`],
+    porte: [/*i18n*/'la porte', s => `<path d="M${-15 * s} -33 A34 34 0 0 ${s > 0 ? 1 : 0} ${17 * s} -4" fill="none" stroke="#2B1E3F" stroke-width="1.8" stroke-dasharray=".1 4.2" stroke-linecap="round"/>${block(-17 * s - 2.6, -35, 5.2, 37, 1.5, '#D9944A', 1.6, 1.8)}${shine(`M${-17 * s - .7} -31.5 V-25`, 1.3)}<circle cx="${-12.8 * s}" cy="-29" r="1.9" fill="#FDE047" ${INK} stroke-width="1.2"/>`],
     fenetre: [/*i18n*/'les fenêtres', () => block(-5.5, -18, 11, 36, 2, '#FFFFFF', 0) + `<rect x="-2.7" y="-15" width="5.4" height="13.5" fill="#7DD3FC"/><rect x="-2.7" y="1.5" width="5.4" height="13.5" fill="#7DD3FC"/>${shine('M-1 -8.5 L1 -12.5', 1.4)}${shine('M-1 8 L1 4', 1.4)}`]
   };
   function classPlan(m) { // m: mirrored left-right (windows and reading corner on the left)
@@ -587,13 +587,13 @@ window.GEOQ = (() => {
      construct basic symbols in a key ». The things are drawn from above in code, the front views and the signs come from art/. */
   const ell = (x, y, a, b, c, o = 2) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}" ${INK} stroke-width="${o}"/>`;
   const SKY = { // [word, picture from the front, drawing from above, why]
-    house: ['1f3e0', () => `${block(-27, -34, 54, 68, 2, '#E5484D', 27, 0)}<rect x="-27" y="-34" width="54" height="68" rx="2" fill="none" ${INK} stroke-width="2.6"/><path d="M0 -34 V34" ${INK} stroke-width="2.6"/><path d="M-20 -22 H-8 M-20 -8 H-8 M-20 6 H-8 M-20 20 H-8" stroke="#fff" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round"/>${block(8, -24, 13, 13, 1.5, '#A9B4C6', 2.4)}<rect x="11.5" y="-20.5" width="6" height="6" fill="#2B1E3F"/>`,
+    house: ['1f3e0', () => `${block(-27, -34, 54, 68, 2, '#E5484D', 27, 0)}<rect x="-27" y="-34" width="54" height="68" rx="2" fill="none" ${INK} stroke-width="2.6"/><path d="M0 -34 V34" ${INK} stroke-width="2.6"/><path d="M-20 -8 H-8 M-20 6 H-8 M-20 20 H-8" stroke="${dark('#E5484D')}" stroke-width="2.4" stroke-linecap="round"/>${block(8, -24, 13, 13, 1.5, '#A9B4C6', 2.4)}<rect x="11.5" y="-20.5" width="6" height="6" fill="#2B1E3F"/>${shine('M-22.5 -19 V-29.5 H-14', 2.6)}`,
       'From above, you see the roof of the house, not the door or the windows.'],
     tree: ['1f333', () => { const P = [[0, -20], [18, -11], [22, 8], [8, 22], [-12, 20], [-23, 3], [-16, -15]]; return P.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="14" fill="#22C55E" ${INK} stroke-width="5"/>`).join('') + P.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="14" fill="${i > 1 && i < 5 ? dark('#22C55E') : '#22C55E'}"/>`).join('') + `<circle r="19" fill="#22C55E"/>${shine('M-24 -8 Q-22 -20 -10 -24', 3)}<path d="M-4 -4 q5 -5 10 0 M2 9 q5 -5 10 0 M-14 7 q4 -4 8 0" fill="none" stroke="${dark('#22C55E')}" stroke-width="2.6" stroke-linecap="round"/>`; },
       'From above, you see the round top of the tree. The leaves hide the trunk.'],
     car: ['1f697', () => `${[[-22, -20], [17, -20], [-22, 12], [17, 12]].map(([x, y]) => block(x, y, 5, 12, 2, '#4B4468', 1, 1.6)).join('')}${block(-19, -35, 38, 70, 11, '#E5484D', 4, 2.6)}<path d="M-14 -13 Q0 -20 14 -13 L11 -4 H-11 Z M-11 18 H11 L13 25 Q0 29 -13 25 Z" fill="#7DD3FC" ${INK} stroke-width="1.8"/><rect x="-11" y="-3" width="22" height="20" rx="3" fill="#F07579"/><circle cx="-12" cy="-30" r="2.6" fill="#FDE047"/><circle cx="12" cy="-30" r="2.6" fill="#FDE047"/>${shine('M-14.5 -20 V-26 Q-14 -30 -10 -31', 2)}`,
       'From above, you see the roof, the front and the back of the car. The wheels are almost hidden.'],
-    boat: ['26f5', () => `${form('M0 -40 Q18 -18 15 24 Q14 34 0 34 Q-14 34 -15 24 Q-18 -18 0 -40 Z', '#A9672F', 'M0 -40 Q18 -18 15 24 Q14 34 0 34 Q8 30 9 22 Q11 -14 0 -40 Z', 2.6)}<path d="M0 -29 Q11 -12 9.5 20 Q9 27 0 27 Q-9 27 -9.5 20 Q-11 -12 0 -29 Z" fill="#FFD98A" ${INK} stroke-width="1.8"/><path d="M-6 6 H6 M-6 15 H6" stroke="${dark('#FFD98A')}" stroke-width="2.4" stroke-linecap="round"/>${form('M0 -14 Q-9 8 -20 27 Q-4 14 0 -14 Z', '#FFFFFF', '', 2)}${disc(0, -14, 3.6, '#A9B4C6', 1.8)}`,
+    boat: ['26f5', () => `${form('M0 -40 Q18 -18 15 24 Q14 34 0 34 Q-14 34 -15 24 Q-18 -18 0 -40 Z', '#A9672F', 'M0 -40 Q18 -18 15 24 Q14 34 0 34 Q8 30 9 22 Q11 -14 0 -40 Z', 2.6)}<path d="M0 -29 Q11 -12 9.5 20 Q9 27 0 27 Q-9 27 -9.5 20 Q-11 -12 0 -29 Z" fill="#FFD98A" ${INK} stroke-width="1.8"/><path d="M-6 6 H6 M-6 15 H6" stroke="${dark('#FFD98A')}" stroke-width="2.4" stroke-linecap="round"/>${form('M0 -14 Q-9 8 -20 27 Q-4 14 0 -14 Z', '#FFFFFF', '', 2)}${disc(0, -14, 3.6, '#A9B4C6', 1.8)}${shine('M-10.4 -12 Q-8.5 -20 -5 -26', 2)}`,
       'From above, you see the inside of the boat. The sail looks very thin.'],
     cup: ['2615', () => `${disc(0, 0, 36, '#FFFFFF', 2.6)}<circle r="27" fill="none" stroke="#CBD5E8" stroke-width="2"/><path d="M16 -5 H29 Q33 0 29 5 H16 Z" fill="#fff" ${INK} stroke-width="2.4"/>${disc(0, 0, 20, '#FFFFFF', 2.6)}<circle r="14.5" fill="#8A4B22" ${INK} stroke-width="2"/>${shine('M-9 -4 Q-7 -9 -2 -10', 2.4)}`,
       'From above, a cup is a circle, and you can see the drink inside.'],
@@ -601,7 +601,7 @@ window.GEOQ = (() => {
       'From above, the hat looks like two circles, one inside the other.'],
     bed: ['1f6cf', () => `${block(-25, -36, 50, 72, 4, '#A9672F', 3, 2.6)}<rect x="-20.5" y="-30" width="41" height="61" rx="4" fill="#fff" ${INK} stroke-width="1.8"/>${block(-15, -26, 30, 14, 5, '#FFFFFF', 2.4, 1.8)}${block(-20.5, -6, 41, 37, 4, '#3D8BF2', 3.4, 2)}<path d="M-20.5 1.5 H20.5" stroke="#fff" stroke-width="3"/>${shine('M-15 9 V17', 2.4)}`,
       'From above, you see the pillow and the blanket. The legs of the bed are hidden.'],
-    bus: ['1f68c', () => `${block(-17, -41, 34, 82, 7, '#FBBF24', 4, 2.6)}<path d="M-12 -36 Q0 -40 12 -36 V-30 H-12 Z" fill="#7DD3FC" ${INK} stroke-width="1.8"/>${block(-8, -19, 16, 13, 2, '#FFFFFF', 2, 1.8)}${block(-8, 13, 16, 13, 2, '#FFFFFF', 2, 1.8)}<path d="M-10 -1 H10 M-10 5 H10" stroke="${dark('#FBBF24')}" stroke-width="2.6" stroke-linecap="round"/>`,
+    bus: ['1f68c', () => `${block(-17, -41, 34, 82, 7, '#FBBF24', 4, 2.6)}<path d="M-12 -36 Q0 -40 12 -36 V-30 H-12 Z" fill="#7DD3FC" ${INK} stroke-width="1.8"/>${block(-8, -19, 16, 13, 2, '#FFFFFF', 2, 1.8)}${block(-8, 13, 16, 13, 2, '#FFFFFF', 2, 1.8)}<path d="M-10 -1 H10 M-10 5 H10" stroke="${dark('#FBBF24')}" stroke-width="2.6" stroke-linecap="round"/>${shine('M-12.5 -12 V-24', 2.4)}`,
       'From above, you see the long roof of the bus.'] };
   const skyPic = (id, c = 'gsky') => svg('-56 -42 112 84', `<rect x="-56" y="-42" width="112" height="84" fill="#E8F7DC"/>${SKY[id][1]()}`, c), LET = ['A', 'B', 'C', 'D'];
   function skyQ() {
@@ -633,6 +633,184 @@ window.GEOQ = (() => {
   year2.ciel = skyQ; year2.legende = keyQ;
   // the Poles and the Equator can also be asked with the Earth (level « monde » of the English app), so that the last level is not too full
   monde.pole = year2.pole; monde.equateur = year2.equateur;
+
+  /* ---------- CP in French, second part (1 January 2027: Glums asked for more questions, « toujours du niveau CP »; programme of
+     cycle 2, BO n°22 of 28 May 2026). Around school: in front of, behind, the plan of the school, things seen from above, words,
+     road signs. The world: continent, ocean or country, the globe and the planisphère, where people live, the oceans around the
+     continents. French app only (content.json geo.levels; English and Mandarin have their own first levels), so there is no tt(). ---------- */
+  // four written answers, the right one first
+  const W4 = (say, [good, ...wrong], fix, more) => () => ({ say, choices: shuf(['r', 'w1', 'w2', 'w3']), labels: { r: good, w1: wrong[0], w2: wrong[1], w3: wrong[2] }, a: 'r', fix, ...(typeof more === 'function' ? more() : more) });
+  // four places of the map, the right one first
+  const P4 = (say, ids, fix, map) => () => ({ say, choices: shuf(ids.slice()), a: ids[0], fix, map });
+
+  // a child from behind, one thing on each side, one in front (farther) and one behind (nearer to us)
+  const around = (k, L, R, F, B) => svg('0 0 300 226', `<rect width="300" height="226" fill="#CDEBFF"/>${cloud(48, 28, 1)}${cloud(246, 38, .85)}<rect y="84" width="300" height="142" fill="#A7E08A"/>
+     <path d="M140 84 H160 L214 226 H86 Z" fill="#F6DDAA"/><path d="M140 84 L86 226 M160 84 L214 226" stroke="${dark('#F6DDAA')}" stroke-width="2.2"/>${[[16, 110], [92, 128], [204, 104], [274, 108], [22, 206], [262, 210]].map(p => tuft(...p)).join('')}
+     ${at(150, 90, .98, FRONT[F][1])}${at(50, 168, 1.2, OBJ[L][1])}${at(250, 168, 1.2, OBJ[R][1])}${at(150, 164, .78, kid(k))}${at(150, 222, .9, OBJ[B][1])}`);
+  function aroundQ(way) { // way: 'f' in front, 'b' behind, 'o' where is it?
+    const k = KIDS[rnd(KIDS.length)], low = ['ballon', 'chat', 'fleur'], B = low[rnd(3)], [L, R] = shuf(Object.keys(OBJ).filter(x => x !== B)).slice(0, 2), F = rnd(2) ? 'maison' : 'ecole', n = k.n, lui = k.girl ? 'elle' : 'lui', v = way + n + L + R + F + B;
+    const pic = around(k, L, R, F, B), nm = x => (x === F ? FRONT[F] : OBJ[x])[0], ids = [F, B, L, R];
+    if (way === 'o') { const spot = { f: 'Devant ' + lui, b: 'Derrière ' + lui, g: 'À sa gauche', d: 'À sa droite' }, at4 = { f: F, b: B, g: L, d: R }, a = ['f', 'b', 'g', 'd'][rnd(4)], x = nm(at4[a]);
+      return { say: `${n} nous tourne le dos. Où est ${x} ?`, pic, choices: shuf(Object.keys(spot)), labels: spot, a, v: v + a,
+        fix: { f: `Devant ${lui}, c'est du côté où ${k.il} regarde.`, b: `Derrière ${lui}, c'est du côté de son dos.`, g: 'À sa gauche, c\'est du côté de sa main gauche.', d: 'À sa droite, c\'est du côté de sa main droite.' }[a] }; }
+    const a = way === 'f' ? F : B;
+    return { say: `${n} nous tourne le dos. Qu'est-ce qui est ${way === 'f' ? 'devant' : 'derrière'} ${lui} ?`, pic, a, v, choices: shuf(ids), labels: Object.fromEntries(ids.map(x => [x, nm(x)])),
+      pics: Object.fromEntries(ids.map(x => [x, x === F ? pic2(F) : pic1(x)])),
+      fix: way === 'f' ? `Devant ${lui}, du côté où ${k.il} regarde, il y a ${nm(F)}.` : `Derrière ${lui}, du côté de son dos, il y a ${nm(B)}.` };
+  }
+  const pic1 = x => svg('-35 -68 70 71', OBJ[x][1], 'gpic'), pic2 = f => svg('-54 -82 108 90', FRONT[f][1], 'gpic');
+
+  /* the plan of the classroom again */
+  const planP = (say, a, others, fix) => () => { const m = rnd(2), ids = [a, ...others]; return { say, pic: classPlan(m), a, v: '' + m, choices: shuf(ids.slice()), labels: Object.fromEntries(ids.map(x => [x, TOP[x][0]])), pics: Object.fromEntries(ids.map(x => [x, topPic(x)])), keepPics: 1, fix }; };
+  const TOPFIX = { tableau: 'long et vert, avec des craies', bureau: 'une grande table, avec une seule chaise', lavabo: 'une cuvette bleue et un robinet', lecture: 'des coussins et une étagère de livres', poubelle: 'un rond, avec des papiers dedans', porte: 'une planche, et les points montrent comment elle s\'ouvre', fenetre: 'des vitres bleues dans le mur' };
+  const WALLS = { // the piece of wall around the door or the windows, as on the plan (room on one side, outside on the other)
+    porte: `<rect x="-60" y="1" width="120" height="40" fill="#EDE9FE"/><rect x="-17" y="-3" width="34" height="9.5" fill="#FFF4DC"/>${block(-70, -3, 53, 9.5, 0, '#C98F55', 2, 2)}${block(17, -3, 53, 9.5, 0, '#C98F55', 2, 2)}`,
+    fenetre: `<rect x="0" y="-40" width="60" height="80" fill="#EDE9FE"/>${block(-4.7, -44, 9.4, 88, 0, '#C98F55', 2, 2)}` };
+  function signQ() { // one drawing taken out of the plan
+    const ids = Object.keys(TOP), a = ids[rnd(ids.length)], ch = [a, ...shuf(ids.filter(x => x !== a)).slice(0, 3)], r = a === 'tableau' ? 42 : a === 'poubelle' ? 16 : a === 'lavabo' || a === 'fenetre' ? 23 : a === 'porte' ? 30 : 32, cy = a === 'porte' ? -17 : a === 'bureau' ? -2 : 0;
+    return { say: 'Ce dessin vient du plan de la classe. Que montre-t-il ?', pic: svg('-75 -50 150 100', `<rect x="-75" y="-50" width="150" height="100" fill="#FFF4DC"/>${at(0, -cy * 40 / r, 40 / r * (a === 'tableau' ? 1.5 : 1), (WALLS[a] || '') + TOP[a][1](1))}`), a, v: a, choices: shuf(ch), labels: Object.fromEntries(ch.map(x => [x, TOP[x][0]])), fix: `Vu d'en haut, c'est ${TOP[a][0]} : ${TOPFIX[a]}.`.replace("c'est les", 'ce sont les') };
+  }
+
+  /* things seen from the front and from above: the drawings of SKY */
+  const SKYF = { house: ['la maison', 'D\'en haut, on voit le toit de la maison, pas la porte.'], tree: ['l\'arbre', 'D\'en haut, on voit les feuilles de l\'arbre : elles cachent le tronc.'], car: ['la voiture', 'D\'en haut, on voit le toit de la voiture. Les roues sont presque cachées.'],
+    boat: ['le bateau', 'D\'en haut, on voit l\'intérieur du bateau.'], cup: ['la tasse', 'D\'en haut, la tasse est un rond, et on voit ce qu\'il y a dedans.'], hat: ['le chapeau', 'D\'en haut, le chapeau fait deux ronds, l\'un dans l\'autre.'],
+    bed: ['le lit', 'D\'en haut, on voit l\'oreiller et la couverture. Les pieds du lit sont cachés.'], bus: ['le bus', 'D\'en haut, on voit le long toit du bus.'] };
+  const skyBig = id => svg('-75 -50 150 100', `<rect x="-75" y="-50" width="150" height="100" fill="#E8F7DC"/>${at(0, 0, 1.1, SKY[id][1]())}`), frontBig = id => svg('-75 -50 150 100', `<rect x="-75" y="-50" width="150" height="100" fill="#EDE9FE"/>${art('lw/' + SKY[id][0], 92, 0, 46)}`);
+  const skyFour = a => shuf([a, ...shuf(Object.keys(SKY).filter(x => x !== a && !['car bus', 'cup hat'].some(t => t.split(' ').includes(a) && t.split(' ').includes(x)))).slice(0, 3)]);
+  function aboveWhat() { const ids = Object.keys(SKY), a = ids[rnd(ids.length)], ch = skyFour(a); return { say: 'Voici une chose vue d\'en haut. Qu\'est-ce que c\'est ?', pic: skyBig(a), choices: ch, labels: Object.fromEntries(ch.map(x => [x, SKYF[x][0]])), a, v: a, fix: `C'est ${SKYF[a][0]}. ${SKYF[a][1]}` }; }
+  function aboveWhich() { const ids = Object.keys(SKY), a = ids[rnd(ids.length)], ch = skyFour(a); return { say: 'Quel dessin montre la même chose, vue d\'en haut ?', pic: frontBig(a), choices: ch, noHear: 1, labels: Object.fromEntries(ch.map((x, i) => [x, LET[i]])), pics: Object.fromEntries(ch.map(x => [x, skyPic(x)])), keepPics: 1, a, v: a, fix: SKYF[a][1] }; }
+  function whereFrom() { const ids = ['house', 'car', 'bus', 'tree', 'bed'], id = ids[rnd(5)], top = rnd(2), x = SKYF[id][0];
+    return { say: `Comment regarde-t-on ${x} sur ce dessin ?`, pic: top ? skyBig(id) : frontBig(id), choices: shuf(['haut', 'sol', 'sous', 'dans']), labels: { haut: 'D\'en haut, comme un oiseau', sol: 'Depuis le sol, debout devant', sous: 'D\'en bas, couché dessous', dans: 'De l\'intérieur' }, a: top ? 'haut' : 'sol', v: id + top,
+      fix: top ? SKYF[id][1] : `On voit ${x} comme si on était debout, devant.` }; }
+
+  /* the plan of the school: six rooms on both sides of a corridor, seen from above, [name, drawing centred on (0,0) in 84 x 70] */
+  const ell2 = (x, y, a, b, c, o = 1.6) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}" ${INK} stroke-width="${o}"/>`;
+  const desk2 = (x, y) => chair(x, y + 11, '#3D8BF2', 1) + block(x - 12, y - 7, 24, 13, 2.5, '#FFD98A', 2.2, 1.8) + `<rect x="${x - 4}" y="${y - 3.5}" width="8" height="5.5" rx=".8" fill="#fff" ${INK} stroke-width="1.1"/>${shine(`M${x - 9.2} ${y - 4.2} H${x - 6.4}`, 1.3)}`;
+  // a place at the table: plate, fork, glass
+  const meal = (x, y, c) => `<path d="M${x - 9.6} ${y - 1} V${y + 5} M${x - 11.2} ${y - 5} V${y - 2.4} Q${x - 9.6} ${y - .4} ${x - 8} ${y - 2.4} V${y - 5} M${x - 9.6} ${y - 5} V${y - 1}" fill="none" ${INK} stroke-width="1.1"/><circle cx="${x}" cy="${y}" r="6.6" fill="#C9D4EA"/><circle cx="${x - .7}" cy="${y - .7}" r="5.8" fill="#fff"/><circle cx="${x}" cy="${y}" r="6.6" fill="none" ${INK} stroke-width="1.5"/>${c.map((f, i) => `<circle cx="${x + [-1.9, 2, .4][i]}" cy="${y + [-.9, -1, 2.3][i]}" r="2" fill="${f}" ${INK} stroke-width=".7"/>`).join('')}${disc(x + 8.3, y - 5.6, 2, '#7DD3FC', 1)}`;
+  // a plant in its pot
+  const plant = (x, y, z) => at(x, y, z, disc(0, 0, 10, '#B9793A', 1.8) + [0, 60, 120, 180, 240, 300].map((g, i) => `<path d="M0 1 Q6.5 -5 0 -13 Q-6.5 -5 0 1 Z" transform="rotate(${g})" fill="${i > 0 && i < 4 ? dark('#22C55E') : '#22C55E'}" ${INK} stroke-width="1.6"/>`).join('') + shine('M-8 -4.9 L-5.6 -3.6', 1.5));
+  // a bowl seen from above, with its water
+  const bowl = (x, y, a, b) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="#C9D4EA"/><ellipse cx="${x - .8}" cy="${y - .9}" rx="${a - 1}" ry="${b - 1.1}" fill="#fff"/>${ell2(x, y, a, b, 'none')}${ell2(x, y, a * .58, b * .62, '#7DD3FC', 1.2)}${shine(`M${x - a * .28} ${y - b * .05} Q${x - a * .26} ${y - b * .28} ${x - a * .02} ${y - b * .36}`, 1.2)}`;
+  const shelf = (x, y, w) => { const C = ['#E5484D', '#FDE047', '#3D8BF2', '#22C55E', '#F472B6', '#F97316']; let u = x + 2.5, i = 0, b = block(x, y, w, 11, 1.5, '#A9672F', 2, 1.8); while (u < x + w - 7) { b += `<rect x="${u}" y="${y + 2.2}" width="5" height="6" fill="${C[i++ % 6]}" ${INK} stroke-width="1"/>`; u += 5.8; } return b; };
+  const ROOM = {
+    classe: ['la classe', () => block(-22, -32, 44, 7, 2, '#22A35A', 2, 1.8) + shine('M-18.5 -29.2 H-11', 1.4) + desk2(-22, -8) + desk2(22, -8) + desk2(-22, 19) + desk2(22, 19)],
+    cantine: ['la cantine', () => block(-37, -32, 74, 12, 2, '#A9B4C6', 2.2, 1.8) + [['#F97316', -26], ['#22C55E', -9], ['#FDE047', 8], ['#E5484D', 25]].map(([c, x]) => block(x - 6.5, -29.5, 13, 6.5, 1.2, c, 1.4, 1.2)).join('')
+      + [-22, 0, 22].map(x => chair(x, -6, '#3D8BF2', -1) + chair(x, 25, '#3D8BF2', 1)).join('') + block(-36, -1, 72, 21, 4, '#86EFAC', 2.6, 1.8) + shine('M-32 2.4 H-26', 1.5) + meal(-21, 10, ['#F97316', '#22C55E', '#FDE047']) + meal(1.5, 10, ['#E5484D', '#FDE047', '#A9672F']) + meal(24, 10, ['#22C55E', '#F97316', '#A9672F'])],
+    biblio: ['la bibliothèque', () => shelf(-37, -31, 74) + shelf(-37, -10, 32) + cushion(-22, 18, -8, '#FDE047') + cushion(2, 20, 12, '#7DD3FC') + cushion(24, 2, 6, '#F9A8D4')],
+    toilettes: ['les toilettes', () => [-27, 0, 27].map(x => block(x - 8.5, -32, 17, 9, 2.5, '#DCE5F5', 1.8, 1.8) + shine(`M${x - 5} -29 H${x - 1}`, 1.3) + bowl(x, -14, 7.5, 10)).join('') + [-13.5, 13.5].map(x => block(x - 2.2, -34, 4.4, 38, 1, '#7DD3FC', 1.5, 1.6)).join('') + [-22, 22].map(x => block(x - 13, 16, 26, 16, 4, '#DCE5F5', 2.2, 1.8) + bowl(x, 25, 8.5, 5) + `<path d="M${x} 17.5 V21.5" ${INK} stroke-width="3.6"/><path d="M${x} 17.8 V21.3" stroke="#A9B4C6" stroke-width="1.6" stroke-linecap="round"/>`).join('')],
+    gym: ['la salle de sport', () => `${block(-37, -29, 74, 58, 1.5, '#FDBA74', 2.6, 1.8)}<path d="M0 -28 V26 M-36 -13 H-24 V13 H-36 M34.4 -13 H24 V13 H34.4" fill="none" stroke="#fff" stroke-width="2.4"/><circle r="10" fill="none" stroke="#fff" stroke-width="2.4"/>${disc(13, 17, 5.4, '#E5484D', 1.6)}${shine('M9.8 16 Q10.2 13.9 12 13.2', 1.4)}${[0, 1, 2].map(i => block(-34 + i * 1.5, 18 - i * 1.5, 18, 9, 1.5, '#3D8BF2', 1.6, 1.3)).join('')}${shine('M-28.5 17.8 H-24', 1.3)}`],
+    bureau: ['le bureau de la directrice', () => at(0, 6, 1, TOP.bureau[1](1)) + shelf(-37, -31, 30) + plant(27, -22, .8)]
+  };
+  const roomPic = id => svg('-40 -36 80 72', `<rect x="-40" y="-36" width="80" height="72" fill="#FFF4DC"/>${ROOM[id][1]()}`, 'gpic');
+  function school(ids, path, hi) { // ids: room in each slot; path: [from, to]; hi: the corridor is coloured
+    let b = `<rect width="300" height="210" fill="#A7E08A"/><rect x="5" y="4" width="290" height="202" rx="5" fill="#C98F55" ${INK} stroke-width="2.4"/><rect x="10" y="88" width="280" height="34" fill="${hi ? '#F9A84B' : '#E4DCF5'}" ${INK} stroke-width="1.8"/>`;
+    SLOT.forEach(([x, r], j) => { const X = 10 + [0, 95, 190][j % 3], Y = r ? 127 : 9; b += `<rect x="${X}" y="${Y}" width="90" height="74" fill="#FFF4DC" ${INK} stroke-width="1.8"/><rect x="${X + 36}" y="${r ? 119.5 : 81}" width="18" height="10" fill="#FFF4DC"/><path d="M${X + 36} ${r ? 121 : 82} V${r ? 128 : 89} M${X + 54} ${r ? 121 : 82} V${r ? 128 : 89}" ${INK} stroke-width="1.8"/>${at(X + 45, Y + 37, .93, ROOM[ids[j]][1]())}`; });
+    if (path) { const [f, t] = path.map(j => [55 + 95 * (j % 3), j > 2]), d = `M${f[0]} ${f[1] ? 126 : 84} V${f[1] ? 110 : 100} H${t[0]} V${t[1] ? 118 : 92}`, s = t[1] ? 1 : -1, y = t[1] ? 118 : 92;
+      b += `<path d="${d}" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#E5484D" stroke-width="4.2" stroke-dasharray="6 7" stroke-linecap="round" stroke-linejoin="round"/>${disc(f[0], f[1] ? 126 : 84, 5.5, '#E5484D', 1.8)}<path d="M${t[0] - 9} ${y - s * 3} L${t[0]} ${y + s * 9} L${t[0] + 9} ${y - s * 3} Z" fill="#E5484D" ${INK} stroke-width="1.8"/>`; }
+    return svg('0 0 300 210', b);
+  }
+  const roomQ = (ids, a, avoid, say, fix, path) => { const ch = [a, ...shuf(ids.filter(x => x !== a && !avoid.includes(x))).slice(0, 3)]; return { say, pic: school(ids, path), a, fix, v: ids.join('') + (path || ''), choices: shuf(ch.slice()), labels: Object.fromEntries(ch.map(x => [x, ROOM[x][0]])), pics: Object.fromEntries(ch.map(x => [x, roomPic(x)])), keepPics: 1 }; };
+  const au = s => s.replace(/(^| )à le /, '$1au ').replace(/(^| )à les /, '$1aux ').replace(/(^| )de le /, '$1du ').replace(/(^| )de les /, '$1des ');
+  function roomWalk() { const ids = shuf(Object.keys(ROOM)), f = ids.indexOf('classe'); let t; do t = rnd(6); while (t === f);
+    return roomQ(ids, ids[t], ['classe'], 'Voici le plan de l\'école. Lou sort de la classe et suit les pointillés. Où arrive-t-elle ?', au(`En suivant les pointillés, Lou arrive à ${ROOM[ids[t]][0]}.`), [f, t]); }
+  function roomFace() { const ids = shuf(Object.keys(ROOM)), e = ids.indexOf('cantine'), o = (e + 3) % 6;
+    return roomQ(ids, ids[o], ['cantine'], 'Sur le plan de l\'école, qu\'y a-t-il en face de la cantine, de l\'autre côté du couloir ?', `En face de la cantine, de l'autre côté du couloir, il y a ${ROOM[ids[o]][0]}.`); }
+
+  /* the plan of the neighbourhood: Tom leaves from the bottom row, facing the top of the plan, so his right is our right */
+  const townAt = h => { const ids = shuf(Object.keys(PLACE)), i = ids.indexOf('maison'); [ids[i], ids[h]] = [ids[h], ids[i]]; return ids; };
+  function turnQ() { const h = 3 + rnd(3), ids = townAt(h); let t; do t = rnd(6); while (t === h || (t === h - 3 && rnd(3))); const a = t === h - 3 ? 'tout' : t % 3 > h % 3 ? 'd' : 'g';
+    return { say: 'Tom sort de sa maison et suit les pointillés. De quel côté part-il ?', pic: town(ids, [h, t]), choices: shuf(['g', 'd', 'tout', 'dos']), labels: { g: 'Il tourne à gauche', d: 'Il tourne à droite', tout: 'Il va tout droit', dos: 'Il part derrière sa maison' }, a, v: ids.join('') + h + t,
+      fix: { g: 'Dans la rue, Tom tourne à gauche, du côté de sa main gauche.', d: 'Dans la rue, Tom tourne à droite, du côté de sa main droite.', tout: 'Tom va tout droit : il traverse la rue.' }[a] }; }
+  function storyQ() { const right = rnd(2), h = right ? 3 + rnd(2) : 4 + rnd(2), ids = townAt(h), a = ids[h + (right ? 1 : -1)];
+    return placeQ(ids, a, `Tom sort de sa maison et tourne à ${right ? 'droite' : 'gauche'}. Il s'arrête au premier endroit, du même côté de la rue. Où est-il ?`, au(`À ${right ? 'droite' : 'gauche'} de sa maison, du même côté de la rue, Tom arrive à ${PLACE[a][0]}.`), null, ['maison']); }
+  function nextQ() { const right = rnd(2), e = [0, 3][rnd(2)] + (right ? rnd(2) : 1 + rnd(2)), ids = shuf(Object.keys(PLACE)), i = ids.indexOf('ecole'); [ids[i], ids[e]] = [ids[e], ids[i]]; const a = ids[e + (right ? 1 : -1)];
+    return placeQ(ids, a, `Sur le plan du quartier, qu'y a-t-il juste à ${right ? 'droite' : 'gauche'} de l'école ?`, `Juste à ${right ? 'droite' : 'gauche'} de l'école, il y a ${PLACE[a][0]}.`, null, ['ecole']); }
+  function midQ() { const o = shuf(Object.keys(PLACE).filter(x => x !== 'maison' && x !== 'ecole')), a = o[0], row = shuf(['maison', 'ecole']), up = rnd(2), ids = up ? [row[0], a, row[1], ...o.slice(1)] : [...o.slice(1), row[0], a, row[1]];
+    return placeQ(ids, a, 'Sur le plan du quartier, qu\'y a-t-il entre la maison de Tom et l\'école ?', `Entre la maison de Tom et l'école, il y a ${PLACE[a][0]}.`, null, ['maison', 'ecole']); }
+  function passQ() { const h = [3, 5][rnd(2)], ids = townAt(h), t = 8 - h, a = ids[4];
+    return placeQ(ids, a, au(`Tom part de sa maison et va à ${PLACE[ids[t]][0]}. De son côté de la rue, devant quoi passe-t-il ?`), `Sur son trajet, Tom passe devant ${PLACE[a][0]}.`, [h, t], ['maison', ids[t]]); }
+
+  /* road signs (the real ones of the French highway code, drawn without letters) */
+  const bike = (c, w = 3.4) => `<g fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"><circle cx="-15" cy="8" r="10"/><circle cx="15" cy="8" r="10"/><path d="M-15 8 L-7 -9 H9 L15 8 M-7 -9 L0 8 L9 -9 M-15 8 H0 M-11 -14 H-4 M-7 -9 L-8 -14 M9 -9 L7 -16 H13"/></g>`;
+  const walker = (x, y, z, c) => at(x, y, z, `<circle cx="1" cy="-26" r="5" fill="${c}"/><path d="M0 -18 L-1 -4 M-1 -4 L-8 9 M-1 -4 L5 2 L7 10 M0 -17 L-8 -10 L-9 -4 M0 -17 L7 -11 L10 -6" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`);
+  const SIGN = {
+    pieton: `${block(-34, -34, 68, 68, 6, '#2563EB', 3, 2.6)}<path d="M0 -28 L28 25 H-28 Z" fill="#fff"/>${shine('M-28.5 -18 V-28.5 H-19', 3)}<path d="M-19 21 L-15 14 M-8 21 L-6 14 M3 21 L2 14 M14 21 L11 14" stroke="#2B1E3F" stroke-width="4.4"/>${walker(0, 6, .74, '#2B1E3F')}`,
+    velo: `${disc(0, 0, 35, '#2563EB', 2.6)}<circle r="31" fill="none" stroke="#fff" stroke-width="2"/>${shine('M-21.5 -13 Q-18 -19.5 -11.5 -22.5', 3)}${bike('#fff')}`,
+    enfants: `<path d="M0 -36 L39 31 H-39 Z" fill="#E5484D" ${INK} stroke-width="10"/><path d="M0 -36 L39 31 H-39 Z" fill="#E5484D" stroke="#E5484D" stroke-width="5" stroke-linejoin="round"/><path d="M1 -35 L39.5 31 L39 33 H-39 L-36.5 27.5 H29 L-3 -31 Z" fill="${dark('#E5484D')}"/>${shine('M-17.4 -2.4 L-10.4 -14.4', 2.8)}<path d="M0 -21 L26 24 H-26 Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>${walker(-7, 14, .72, '#2B1E3F')}${walker(9, 16, .56, '#2B1E3F')}`,
+    interdit: `${disc(0, 0, 35, '#E5484D', 2.6)}<circle r="25" fill="#fff" ${INK} stroke-width="1.4"/>${shine('M-28.6 -8.5 Q-25 -19.5 -15.5 -25.5', 3)}${at(0, 0, .8, bike('#2B1E3F'))}` };
+  const signPic = id => svg('-100 -56 200 130', `<rect x="-100" y="-56" width="200" height="130" fill="#CDEBFF"/>${cloud(-66, -30, .7)}${cloud(68, -18, .6)}<rect x="-100" y="52" width="200" height="22" fill="#A7E08A"/>${tuft(-60, 66)}${tuft(56, 68)}${block(-4, 30, 8, 32, 1, '#A9B4C6', 2.6, 2)}${shine('M-1.6 41 V49', 1.6)}${SIGN[id]}`);
+  const signAsk = (id, ch, fix) => W4('Dans la rue, que veut dire ce panneau ?', ch, fix, () => ({ pic: signPic(id) }));
+
+  Object.assign(ecole, {
+    devant: () => aroundQ('f'), derriere: () => aroundQ('b'), place: () => aroundQ('o'),
+    'plan-dessin': signQ,
+    'plan-dos': planP('Sur le plan, la maîtresse est assise à son bureau, face aux élèves. Qu\'y a-t-il derrière elle ?', 'tableau', ['lavabo', 'lecture', 'poubelle'], 'Derrière la maîtresse, il y a le tableau.'),
+    'plan-cote': planP('Sur le plan, qu\'est-ce qui est du même côté de la classe que les fenêtres ?', 'lecture', ['lavabo', 'porte', 'poubelle'], 'Le coin lecture et les fenêtres sont du même côté de la classe.'),
+    'plan-sert': W4('À quoi sert le plan d\'une école ?', ['À trouver son chemin', 'À connaître le menu de la cantine', 'À savoir l\'heure de la récréation', 'À compter les élèves'], 'Un plan montre où sont les salles : il sert à trouver son chemin.'),
+    'haut-quoi': aboveWhat, 'haut-lequel': aboveWhich, 'haut-dou': whereFrom,
+    'salle-trajet': roomWalk, 'salle-face': roomFace,
+    couloir: W4('Sur le plan de l\'école, le long passage en orange mène à toutes les salles. Comment s\'appelle-t-il ?', ['Le couloir', 'La rue', 'La cour', 'Le trottoir'], 'C\'est le couloir : on y passe pour aller d\'une salle à l\'autre.', () => { const ids = shuf(Object.keys(ROOM)); return { pic: school(ids, null, 1) }; }),
+    tourne: turnQ, recit: storyQ, voisin: nextQ, entre: midQ, passe: passQ,
+    'mot-quartier': W4('L\'école, les maisons et les magasins tout près de chez toi, c\'est…', ['Ton quartier', 'Ton continent', 'Ton trajet', 'Ton couloir'], 'C\'est ton quartier : les rues que tu connais bien, autour de chez toi.', () => ({ pic: town(shuf(Object.keys(PLACE))) })),
+    'mot-trajet': W4('Le chemin que tu suis pour aller de la maison à l\'école, c\'est…', ['Un trajet', 'Un quartier', 'Un carrefour', 'Un pays'], 'C\'est un trajet : il a un départ et une arrivée.', () => { const ids = shuf(Object.keys(PLACE)); return { pic: town(ids, [ids.indexOf('maison'), ids.indexOf('ecole')]) }; }),
+    'mot-route': W4('Une voie où roulent les voitures entre deux villes, au milieu des champs, c\'est…', ['Une route', 'Un trottoir', 'Un couloir', 'Une cour'], 'C\'est une route. Dans la ville, entre les maisons, on dit plutôt une rue.'),
+    'panneau-pieton': signAsk('pieton', ['Ici, les piétons traversent', 'Ici, on joue au ballon', 'Ici, on gare les voitures', 'Ici, il est interdit de marcher'], 'Ce panneau montre un passage pour les piétons. On regarde bien des deux côtés avant de traverser.'),
+    'panneau-velo': signAsk('velo', ['Cette piste est pour les vélos', 'Les vélos sont interdits', 'Ici, on répare les vélos', 'Cette piste est pour les voitures'], 'Ce rond bleu montre une piste pour les vélos.'),
+    'panneau-enfants': signAsk('enfants', ['Attention, des enfants traversent', 'Ici, les enfants sont interdits', 'Ici, on vend des jouets', 'Attention, la route est glissante'], 'Ce triangle rouge dit aux voitures : attention, des enfants peuvent traverser. Il y en a souvent près des écoles.'),
+    'panneau-interdit': signAsk('interdit', ['Les vélos sont interdits', 'Cette piste est pour les vélos', 'Ici, on gare les vélos', 'Attention, des vélos arrivent'], 'Un rond entouré de rouge interdit quelque chose. Ici, les vélos n\'ont pas le droit de passer.')
+  });
+
+  // the big homes of people: one dot for about a hundred million inhabitants (UN, 2024), placed inside the country
+  const DOTS = [[755,162],[779,150],[787,110],[758,157],[741,137],[776,144],[758,119],[789,119],[782,174],[770,137],[777,179],[767,102],[760,114],[757,128],[681,185],[703,184],[694,198],[700,170],[681,173],[663,174],[668,146],[690,190],[711,181],[722,160],[684,216],[666,181],[676,159],[672,188],[789,255],[774,254],[791,247],[645,165],[649,161],[718,174],[711,173],[824,138],[800,202],[761,197],[633,168],[587,133],[736,193],[493,211],[494,227],[577,220],[565,175],[533,257],[528,354],[573,257],[239,142],[235,103],[245,146],[369,291],[363,271],[208,171],[285,237],[506,97],[489,109],[479,93],[509,118],[521,82],[609,44]];
+  const KIND4 = { continent: 'Un continent', ocean: 'Un océan', pays: 'Un pays', ville: 'Une ville' };
+  const kindQ = (a, ids, map, fix) => () => { const id = ids[rnd(ids.length)]; return { say: 'Sur cette carte, qu\'est-ce qui est en orange ?', map: map(id), choices: shuf(Object.keys(KIND4)), labels: KIND4, a, v: id, fix: fix(id) }; };
+  const NOUN = { af: 'L\'Afrique', eu: 'L\'Europe', as: 'L\'Asie', oc: 'L\'Océanie', atl: 'L\'océan Atlantique', pac: 'L\'océan Pacifique', ind: 'L\'océan Indien', it: 'L\'Italie', es: 'L\'Espagne', cn: 'La Chine', br: 'Le Brésil', paris: 'Paris', lyon: 'Lyon', marseille: 'Marseille' };
+  const whichKind = j => () => { const G = [['af', 'eu', 'as', 'oc'], ['atl', 'pac', 'ind'], ['it', 'es', 'cn', 'br'], ['paris', 'lyon', 'marseille']], ch = G.map(g => g[rnd(g.length)]), a = ch[j];
+    return { say: ['Dans cette liste, quel nom est celui d\'un continent ?', 'Dans cette liste, quel nom est celui d\'un océan ?', 'Dans cette liste, quel nom est celui d\'un pays ?'][j], choices: shuf(ch.slice()), labels: Object.fromEntries(ch.map(x => [x, NOUN[x]])), a, v: a, fix: `${NOUN[a]} est un ${['continent : une très grande terre, avec beaucoup de pays', 'océan : une immense étendue d\'eau salée', 'pays'][j]}.` }; };
+  const tapC = (say, a, fix, map) => () => ({ say, map: Object.assign({ tap: true }, WORLD, map), a, fix });
+  const FRW = Object.assign({}, WROSE, { mode: 'plain', hi: 'fr' }), OCW = Object.assign({ oceans: true }, WROSE);
+  Object.assign(monde, {
+    'mot-continent': W4('Une très grande terre, avec beaucoup de pays, comme l\'Afrique ou l\'Asie, c\'est…', ['Un continent', 'Un océan', 'Une ville', 'Un quartier'], 'C\'est un continent. L\'Europe aussi est un continent.'),
+    'mot-ocean': W4('Une immense étendue d\'eau salée, entre les continents, c\'est…', ['Un océan', 'Un lac', 'Une rivière', 'Une piscine'], 'C\'est un océan. Il est si grand qu\'il faut des jours pour le traverser en bateau.'),
+    'mot-pays': W4('La France, la Chine et le Brésil, ce sont des…', ['Pays', 'Continents', 'Océans', 'Villes'], 'Ce sont des pays. Un continent contient beaucoup de pays.'),
+    'planis-sert': W4('Pourquoi a-t-on dessiné la Terre à plat, sur un planisphère ?', ['Pour la voir tout entière d\'un seul coup', 'Parce que la Terre est plate', 'Pour voir les rues de son quartier', 'Pour montrer les étoiles'], 'La Terre est une boule : on ne voit jamais qu\'un côté à la fois. À plat, on la voit tout entière.', { map: WORLD }),
+    'globe-tourne': W4('Sur ce globe, on ne voit qu\'un côté de la Terre. Comment voir l\'autre côté ?', ['On fait tourner le globe', 'On regarde de plus près', 'On s\'éloigne du globe', 'On ferme un œil'], 'On fait tourner le globe, comme la Terre tourne sur elle-même.', { pic: GLOBE }),
+    'carte-bleu': W4('Sur ce planisphère, que montre le bleu ?', ['L\'eau des océans et des mers', 'Les continents', 'Le ciel', 'Les pays où il fait froid'], 'Le bleu montre l\'eau : les océans et les mers. Les terres ont d\'autres couleurs.', { map: WORLD }),
+    'carte-couleurs': W4('Sur ce planisphère, pourquoi les terres ont-elles des couleurs différentes ?', ['Chaque couleur montre un continent', 'Chaque couleur montre un océan', 'Chaque couleur montre une ville', 'Chaque couleur montre une saison'], 'Ici, chaque couleur montre un continent : l\'Europe, l\'Asie, l\'Afrique, l\'Amérique, l\'Océanie et l\'Antarctique.', { map: WORLD }),
+    'oceans-ouverts': W4('Un bateau peut-il passer d\'un océan à un autre ?', ['Oui, les océans se touchent', 'Non, la terre les sépare tous', 'Non, ils sont fermés comme des lacs', 'Oui, mais seulement en roulant'], 'Oui : les océans se touchent tous. Un bateau peut faire le tour de la Terre.', { map: OCW }),
+    'orange-continent': kindQ('continent', ['af', 'am', 'oc'], id => ({ view: 'world', mode: 'plain', hi: id, hiCont: true }), id => `C'est un continent : ${{ af: 'l\'Afrique', am: 'l\'Amérique', oc: 'l\'Océanie' }[id]}.`),
+    'orange-ocean': kindQ('ocean', OCEANS, id => ({ view: 'world', mode: 'plain', hi: id, oceans: true }), id => `C'est un océan : ${OCN[id]}.`),
+    'orange-pays': kindQ('pays', ['fr', 'cn', 'br', 'in'], id => ({ view: 'world', mode: 'plain', hi: id }), id => `C'est un pays : ${{ fr: 'la France', cn: 'la Chine', br: 'le Brésil', in: 'l\'Inde' }[id]}.`),
+    'nom-continent': whichKind(0), 'nom-ocean': whichKind(1), 'nom-pays': whichKind(2),
+    // France in the world
+    'france-quoi': W4('Sur cette carte, la France est en orange. Qu\'est-ce que la France ?', ['Un pays d\'Europe', 'Un continent', 'Un pays d\'Afrique', 'Un océan'], 'La France est un pays. Elle est en Europe.', { map: { view: 'europe', mode: 'plain', hi: 'fr' } }),
+    'france-sud': P4('La France est en orange. Quel continent est au sud, de l\'autre côté de la mer Méditerranée ?', ['af', 'am', 'as', 'oc'], 'Au sud de la France, de l\'autre côté de la mer, il y a l\'Afrique.', FRW),
+    'france-ouest': P4('La France est en orange. Un bateau part vers l\'ouest et traverse l\'océan Atlantique. Sur quel continent arrive-t-il ?', ['am', 'af', 'as', 'oc'], 'À l\'ouest de la France, de l\'autre côté de l\'océan Atlantique, il y a l\'Amérique.', FRW),
+    'france-est': P4('La France est en orange. Un train roule très longtemps vers l\'est, sans traverser d\'océan. Sur quel continent arrive-t-il ?', ['as', 'am', 'oc', 'an'], 'À l\'est de l\'Europe, il y a l\'Asie. Aucun océan ne les sépare.', FRW),
+    'qui-eu': tapC('Touche le continent où se trouve la France.', 'eu', 'La France est en Europe.'),
+    'qui-af': tapC('Touche le continent des girafes et des zèbres.', 'af', 'C\'est l\'Afrique. Les girafes et les zèbres y vivent en liberté.'),
+    'qui-as': tapC('Touche le continent des pandas.', 'as', 'C\'est l\'Asie. Les pandas vivent en Chine, dans les forêts de bambous.'),
+    'qui-am': tapC('Touche le continent des lamas.', 'am', 'C\'est l\'Amérique. Les lamas vivent dans les montagnes de l\'Amérique du Sud.'),
+    'qui-oc': tapC('Touche le continent des kangourous.', 'oc', 'C\'est l\'Océanie. Les kangourous vivent en Australie.'),
+    'qui-an': tapC('Touche le continent couvert de glace, où vivent des manchots.', 'an', 'C\'est l\'Antarctique, tout au sud de la Terre.'),
+    // where people live, the cardinal points again
+    foyers: tapC('Plus il y a de points rouges, plus il y a d\'habitants. Touche le continent où vivent le plus de personnes.', 'as', 'C\'est l\'Asie. Beaucoup de gens vivent en Chine et en Inde.', { dots: DOTS }),
+    'sans-ville': tapC('Touche le continent qui n\'a aucun pays ni aucune ville.', 'an', 'C\'est l\'Antarctique. Seuls quelques savants y vivent un moment, dans des bases.'),
+    'af-sud-eu': T('Sur la carte, où est l\'Afrique par rapport à l\'Europe ?', ['nord', 'sud', 'est', 'ouest'], 'sud', 'L\'Afrique est au sud de l\'Europe : en dessous, sur la carte.', NS, WROSE),
+    'am-ouest-eu': T('Sur la carte, où est l\'Amérique par rapport à l\'Europe ?', ['nord', 'sud', 'est', 'ouest'], 'ouest', 'L\'Amérique est à l\'ouest de l\'Europe : à gauche, sur la carte.', NS, WROSE),
+    'as-est-eu': T('Sur la carte, où est l\'Asie par rapport à l\'Europe ?', ['nord', 'sud', 'est', 'ouest'], 'est', 'L\'Asie est à l\'est de l\'Europe : à droite, sur la carte.', NS, WROSE),
+    cardinaux: W4('Nord, Sud, Est et Ouest : comment s\'appellent ces quatre directions ?', ['Les points cardinaux', 'Les continents', 'Les quatre saisons', 'Les océans'], 'Ce sont les points cardinaux. La rose des vents les montre sur la carte.', { map: WROSE }),
+    // the oceans around the continents
+    'af-o-atl': P4('Quel océan est à l\'ouest de l\'Afrique ?', ['atl', 'pac', 'ind', 'arc'], 'À l\'ouest de l\'Afrique, il y a l\'océan Atlantique.', OCW),
+    'af-e-ind': P4('Quel océan est à l\'est de l\'Afrique ?', ['ind', 'atl', 'pac', 'arc'], 'À l\'est de l\'Afrique, il y a l\'océan Indien.', OCW),
+    'am-e-atl': P4('Quel océan est à l\'est de l\'Amérique ?', ['atl', 'pac', 'ind', 'arc'], 'À l\'est de l\'Amérique, il y a l\'océan Atlantique.', OCW),
+    'am-o-pac': P4('Quel océan est à l\'ouest de l\'Amérique ?', ['pac', 'atl', 'ind', 'arc'], 'À l\'ouest de l\'Amérique, il y a l\'océan Pacifique.', OCW),
+    'as-e-pac': P4('Quel océan est à l\'est de l\'Asie ?', ['pac', 'atl', 'ind', 'arc'], 'À l\'est de l\'Asie, il y a l\'océan Pacifique.', OCW),
+    'as-s-ind': P4('Quel océan est au sud de l\'Asie ?', ['ind', 'atl', 'pac', 'arc'], 'Au sud de l\'Asie, il y a l\'océan Indien.', OCW),
+    'grand-cont': P4('Quel est le plus grand continent de la Terre ?', ['as', 'eu', 'af', 'oc'], 'C\'est l\'Asie, le plus grand de tous les continents.', WORLD),
+    'iles-cont': P4('Quel continent est fait d\'une très grande île et de beaucoup de petites îles ?', ['oc', 'eu', 'af', 'as'], 'C\'est l\'Océanie : l\'Australie et beaucoup d\'îles, au milieu de l\'océan Pacifique.', WORLD)
+  });
 
   return { monde, ecole, france, paysages, uk, chine, year2 };
 })();
