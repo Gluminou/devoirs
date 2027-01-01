@@ -6,6 +6,7 @@
 import { chromium } from 'playwright';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
+import { readdirSync } from 'node:fs';
 
 const root = resolve(new URL('..', import.meta.url).pathname), url = pathToFileURL(resolve(root, 'index.html')).href, bad = [];
 const content = { sections: ['maths', 'geo', 'science', 'orthographe', 'lecture'], geo: { levels: [{ kind: 'oceans', items: ['pac', 'atl', 'ind'] }] }, maths: { exercises: [{ id: 'double', type: 'double', title: 'Les doubles' }] } };
@@ -43,6 +44,11 @@ await say('carte', async () => { const q = s => document.querySelector(s), w = m
 await say('défi terminé', async () => { const day = { v: 2, d: today(), list: [{ c: 'geo' }, { c: 'maths' }], done: [0] }; missionToday = () => day; location.hash = '#defis'; await new Promise(r => setTimeout(r, 300));
   document.querySelector('[data-df="0"]').click(); await new Promise(r => setTimeout(r, 400)); if (location.hash !== '#geo' || document.querySelector('.whyc')) return 'il ouvre ' + location.hash;
   location.hash = '#defis'; await new Promise(r => setTimeout(r, 300)); document.querySelector('[data-df="1"]').click(); await new Promise(r => setTimeout(r, 500)); return /^#maths\/exercice\/./.test(location.hash) && document.querySelector('.whyc.w-defi') ? '' : 'un défi à faire n’ouvre pas son exercice (' + location.hash + ')'; });
+// every monster can sleep: its picture has its closed eyes (67-yeux-fermes.js), they open when it wakes up
+const art = d => readdirSync(new URL(`../art/${d}/`, import.meta.url)).map(f => (f.match(/^([a-z]+-\d+)\.webp$/) || [])[1]).filter(Boolean);
+await say('yeux fermés', ([mon, boss]) => { const no = [...mon, ...boss.map(x => 'b-' + x)].filter(x => !YEUX[x]); if (no.length) return 'monstres sans yeux fermés : ' + no.join(', ');
+  const s = asleep(monsterSVG(3, 'maths')); document.body.insertAdjacentHTML('beforeend', `<div id="yx"><span class="monster sleep">${s}</span><span class="monster">${s}</span>${whyBed(3, 'maths')}</div>`);
+  const r = [...document.querySelectorAll('#yx .lids')].map(x => getComputedStyle(x).display !== 'none').join(); document.getElementById('yx').remove(); return r === 'true,false,true' ? '' : 'paupières endormi, éveillé, au lit : ' + r; }, [art('mon'), art('boss')]);
 await b.close();
 if (bad.length) { console.error(`Pourquoi cet exercice, ${bad.length} problème(s) :\n  - ` + bad.join('\n  - ')); process.exit(1); }
 console.log('Pourquoi cet exercice : carte d’ouverture et but au bout des points justes dans les cinq matières ; un défi terminé ouvre sa matière (JEU-207).');

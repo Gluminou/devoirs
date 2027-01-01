@@ -13,16 +13,12 @@ function whyOf(cat,id){const lang=whyLang(cat,id),m=missionToday(),i=m?m.list.fi
  const last=exLast(cat,id),cur=Math.floor(+store.get(exKey(cat,id),-1)),lv={step:Math.min(Math.max(0,cur),last),last,had:cur>last};
  return{k:cur>last?'top':'free',lv}}
 function whyStars(d,cls){return d.m.list.map((x,j)=>misStar(d.m.done.includes(j),j===d.i?'now':'')).join('')}
-// asleep for good: the drawings have their eyes open, so the monster is in bed, the quilt pulled up over its eyes
-const WHY_DEEP=['maths24','maths30','lecture10','lecture26']; // their eyes are on top of their heads
-function whyBed(L,cat,lang){const k='stroke="#2B1E3F" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"',moon=(x,y,r)=>`<path transform="translate(${x} ${y}) rotate(${r})" d="M4 -9A9 9 0 1 0 9 5A7.5 7.5 0 0 1 4 -9Z" fill="#FFE08A"/>`,st=(x,y)=>`<circle cx="${x}" cy="${y}" r="3" fill="#fff"/>`;
- return `<span class="wbed${WHY_DEEP.includes(cat+L)?' deep':''}"><svg class="wb1" viewBox="0 0 200 190"><path d="M14 180V58Q14 26 46 26H154Q186 26 186 58V180Z" fill="#C98548" ${k}/><path d="M28 180V64Q28 40 52 40H148Q172 40 172 64V180Z" fill="#E0A468"/><rect x="34" y="52" width="132" height="62" rx="26" fill="#fff" ${k}/></svg>
-  <span class="wclip"><span class="monster">${monsterSVG(L,cat,lang)}</span></span>
+// in its bed, its face above the quilt, eyes closed (67): every face sits at the same height, whatever the size of the head
+function whyBed(L,cat,lang){const mon=monsterSVG(L,cat,lang),low=eyeLow(mon),k='stroke="#2B1E3F" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"',moon=(x,y,r)=>`<path transform="translate(${x} ${y}) rotate(${r})" d="M4 -9A9 9 0 1 0 9 5A7.5 7.5 0 0 1 4 -9Z" fill="#FFE08A"/>`,st=(x,y)=>`<circle cx="${x}" cy="${y}" r="3" fill="#fff"/>`;
+ return `<span class="wbed" style="--low:${(low==null?.19:low).toFixed(3)}"><svg class="wb1" viewBox="0 0 200 190"><path d="M14 180V58Q14 26 46 26H154Q186 26 186 58V180Z" fill="#C98548" ${k}/><path d="M28 180V64Q28 40 52 40H148Q172 40 172 64V180Z" fill="#E0A468"/><rect x="34" y="52" width="132" height="62" rx="26" fill="#fff" ${k}/></svg>
+  <span class="wclip"><span class="monster">${asleep(mon)}</span></span>
   <svg class="wb2" viewBox="0 0 200 190"><path class="wq" d="M8 168V112Q8 92 30 90Q100 78 170 90Q192 92 192 112V168Q192 182 178 182H22Q8 182 8 168Z" fill="#7C6BE0" ${k}/><path class="wq" d="M8 120V110Q8 88 30 86Q100 74 170 86Q192 88 192 110V120Q100 102 8 120Z" fill="#EDE9FF" ${k}/>${moon(50,148,0)}${moon(146,144,20)}${st(80,136)}${st(104,160)}${st(122,132)}${st(28,136)}${st(172,166)}</svg>
   <span class="zzz"><i>z</i><i>z</i><i>Z</i></span></span>`}
-// a wide drawing starts lower in its square: it is slid up so that the top of its head shows above the quilt, no more
-function whyTuck(root){root.querySelectorAll('.wbed .monster').forEach(m=>{const im=m.querySelector('image');if(!im)return;const i=new Image();
- i.onload=()=>m.style.setProperty('--up',Math.max(0,1-i.naturalHeight/i.naturalWidth).toFixed(3));i.src=im.getAttribute('href')})}
 function whyPic(w,cat){return w.k==='wake'?whyBed(w.L,cat,w.sub)
  :w.k==='defi'?`<span class="wstar">${misStar(true)}</span>`:w.k==='top'?'<span class="wtop">🏆</span>':''}
 // the end of the row of dots
@@ -40,4 +36,4 @@ function whyCard(cat,id,title,then){if(Date.now()-whySkip<2000||(navigator.webdr
   <span class="wgo" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M16 8L38 24L16 40Z" fill="#FFC93C" stroke="#2B1E3F" stroke-width="4" stroke-linejoin="round"/></svg></span>`;
  let ok=false;const off=()=>{ok=true;clearTimeout(whyT);el.classList.add('out');setTimeout(()=>el.remove(),250)},end=()=>{if(ok)return;off();then()};
  el.setAttribute('aria-label',t+' '+title);el.onclick=end;leave=off;let whyT=0; // leaving the page (back gesture) cancels it
- document.body.appendChild(el);whyTuck(el);if(!whyCard.still)whyT=setTimeout(end,2200)}
+ document.body.appendChild(el);if(!whyCard.still)whyT=setTimeout(end,2200)}

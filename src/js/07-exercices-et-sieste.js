@@ -110,13 +110,13 @@ function cdAfter(cat,id,ok,n){if(!cdPending(cat,id))return '';const sub=cdSub(ca
 // JEU-133 (Glums 26/12): it no longer opens by itself, half a second after the end page of the exercise. That page keeps
 // the stars and has one big button, the sleeping monster and « Réveiller le monstre »: the child starts the scene. Then the
 // same button, the monster awake, says « Le combattre ». The monster is already awake in the data: leaving loses nothing.
-function wakeBtn(w,awake){return `<button class="btn main big vicnext wakego${awake?' on':''}" id="wakego"><span class="wkpic" aria-hidden="true"><span class="monster${awake?'':' sleep'}">${monsterSVG(w.L,w.cat,w.sub)}</span>${awake?'':'<span class="zzz"><i>z</i><i>z</i><i>Z</i></span>'}</span><b>${awake?tt('Le combattre'):tt('Réveiller le monstre')}</b></button>`}
+function wakeBtn(w,awake){return `<button class="btn main big vicnext wakego${awake?' on':''}" id="wakego"><span class="wkpic" aria-hidden="true"><span class="monster${awake?'':' sleep'}">${(awake?String:asleep)(monsterSVG(w.L,w.cat,w.sub))}</span>${awake?'':'<span class="zzz"><i>z</i><i>z</i><i>Z</i></span>'}</span><b>${awake?tt('Le combattre'):tt('Réveiller le monstre')}</b></button>`}
 function wakeWire(w){const b=$('wakego');if(!b)return;b.onclick=()=>{if($('wakervl'))return;hush();sfx('pop');wakeReveal(w.cat,w.sub,w.L);
  b.outerHTML=wakeBtn(w,true);$('wakego').onclick=()=>{hush();go('#'+w.cat+'/test'+(w.sub?'/'+w.sub:''))}}}
 function wakeReveal(cat,lang,L){const n=monsterName(L,cat,lang),old=$('wakervl');if(old)old.remove();track('reveil',{c:cat,l:lang,n:L});
  const el=document.createElement('div');el.id='wakervl';el.className='reveal wakervl';el.style.setProperty('--c','1.3s');el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('Le monstre est réveillé !'));
  el.innerHTML=`<div class="rays"></div><div class="flash"></div>
-  <div class="stage"><span class="wkclock" aria-hidden="true">⏰</span><div class="wkmon"><div class="monster sleep" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div><span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span><span class="wkbang" aria-hidden="true">!</span></div></div>
+  <div class="stage"><span class="wkclock" aria-hidden="true">⏰</span><div class="wkmon"><div class="monster sleep" style="--s:${monScale(L)}">${asleep(monsterSVG(L,cat,lang))}</div><span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span><span class="wkbang" aria-hidden="true">!</span></div></div>
   <div class="rtext"><div class="rtitle">${tt('Réveillé !')}</div><div class="rname">${tt("{name} t'attend pour le combat !",{name:esc(n)})}</div></div>
   <div class="confetti">${Array.from({length:24},(_,i)=>`<i style="--x:${(Math.random()*2-1).toFixed(2)};--y:${(Math.random()*-1-.3).toFixed(2)};--r:${Math.round(Math.random()*720)}deg;--d:${(1.7+i%5*.06).toFixed(2)}s;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316'][i%5]}"></i>`).join('')}</div>
   <div class="rbtns"><button class="btn main big" id="wkgo">⚔️ ${tt('Le combattre')}</button><button class="btn big" id="wkno">${tt('Plus tard')}</button></div>`;
@@ -130,7 +130,7 @@ function wakeReveal(cat,lang,L){const n=monsterName(L,cat,lang),old=$('wakervl')
 function napSay(n){return n>1?tt('Ce monstre fait la sieste. Pour le réveiller, réussis ces exercices.'):tt('Ce monstre fait la sieste. Pour le réveiller, réussis cet exercice.')}
 // The Test page while the monster sleeps: the monster with its Zzz, and the exercises that wake it.
 function cdScreen(cat,lang,L,c){const n=monsterName(L,cat,lang);
- view().innerHTML=`<div class="intro cdwait"><div class="sleepmon"><div class="monster sleep" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div><span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span></div>
+ view().innerHTML=`<div class="intro cdwait"><div class="sleepmon"><div class="monster sleep" style="--s:${monScale(L)}">${asleep(monsterSVG(L,cat,lang))}</div><span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span></div>
   <h2>${tt('{name} fait la sieste',{name:esc(n)})}</h2><p>${c.ex.length>1?tt('Pour le réveiller et le combattre, réussis ces exercices :'):tt('Pour le réveiller et le combattre, réussis cet exercice :')}</p>${cdList(cat,c)}</div>`;
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  setTimeout(()=>gSpeak(napSay(c.ex.length)),300)}
