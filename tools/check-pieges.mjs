@@ -114,6 +114,15 @@ for (const ui of ['fr', 'en', 'zh']) {
   const five = { type: 'monnaie', money: { target: 5, purse: [5, 2, 2, 2, 1, 1, 1, 1] }, a: 5 };
   for (const [how, js] of [['un billet de 5', [0]], ['2 + 2 + 1', [1, 2, 4]], ['2 + 1 + 1 + 1', [3, 5, 6, 7]], ['5 + 2, la pièce de 2 reprise', [0, 1, 1]]]) {
     await pose(five); for (const j of js) await p.click(`.purse [data-j="${j}"]`); await p.click('#mok'); check(`payer 5 avec ${how}`, await state() === 'juste'); }
+  // CON-193 : une condition. Le compte juste sans la condition : un rappel d'abord, une erreur ensuite ; puis le porte-monnaie montre la solution
+  const few = { type: 'monnaie', money: { target: 28, purse: [20, 10, 10, 5, 2, 1, 1, 1], parts: [20, 5, 2, 1], rule: 'moins' }, a: 28, calc: ['', 28, ' €'] }, one = { type: 'monnaie', money: { target: 11, purse: [10, 5, 2, 2, 2, 1], parts: [5, 2, 2, 2], rule: 'sans1' }, a: 11, calc: ['', 11, ' €'] };
+  const pay = async (q, js, twice) => { await pose(q); for (const j of js) await p.click(`.purse [data-j="${j}"]`); await p.click('#mok'); const a = await state(); if (twice) await p.click('#mok'); return a + ' ' + await state(); };
+  check('28 € avec 4 pièces et billets', await pay(few, [0, 3, 4, 5]) === 'juste juste'); check('28 € avec 5 pièces et billets : rappel, puis faux', await pay(few, [1, 2, 3, 4, 5], 1) === 'rien faux');
+  check('la solution est montrée, pas ce qu’elle avait pris', await p.evaluate(() => [...document.querySelectorAll('.purse .sol')].map(b => b.dataset.j).join() === '0,3,4,5' && !document.querySelector('.purse [aria-pressed="true"]')));
+  check('11 € sans pièce de 1 €', await pay(one, [1, 2, 3, 4]) === 'juste juste'); check('11 € avec la pièce de 1 € : rappel, puis faux', await pay(one, [0, 5], 1) === 'rien faux');
+  const odd = await p.evaluate(() => { const out = []; window.PAY_RULE = 1; for (const [m, lo] of [[10, 5], [15, 10], [30, 15], [50, 30], [100, 50]]) for (let k = 0; k < 400; k++) { const q = GEN.monnaie(m, lo), y = q.money, sum = y.parts.reduce((a, b) => a + b, 0), left = [...y.purse];
+      if (sum !== y.target || y.purse.includes(y.target) || y.parts.some(v => { const i = left.indexOf(v); if (i < 0) return 1; left.splice(i, 1); }) || y.rule === 'sans1' && y.parts.includes(1)) out.push(q.k); } window.PAY_RULE = 0; return out; });
+  check(`2 000 sommes payables, jamais avec une seule pièce ou un seul billet ${odd.slice(0, 3)}`, !odd.length);
   await pose(five); await p.click('#mok'); check('payer sans rien poser ne compte pas', await state() === 'rien');
 
   // Lecture : la phrase à remettre dans l'ordre (deux tuiles pareilles s'échangent), le mot à écrire lettre par lettre

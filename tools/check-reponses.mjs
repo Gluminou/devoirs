@@ -153,7 +153,7 @@ async function play(name, max = aide ? 420 : 160) {
   bad.push(`${name} : pas fini après ${max} gestes (${await shot()})`);
 }
 // through the home first: the same address twice in a row would not open the page again
-const open = async (hash, name) => { where = name; await p.evaluate(() => { location.hash = '#'; }); await p.waitForTimeout(300); await p.evaluate(h => { location.hash = h; }, hash); await p.waitForTimeout(700); await unlock(); };
+const open = async (hash, name) => { where = name; await p.evaluate(() => { location.hash = '#'; }); await p.waitForTimeout(300); await p.evaluate(() => { window._afterReveal = null; }); /* else the present of the Test before comes back over this page */ await p.evaluate(h => { location.hash = h; }, hash); await p.waitForTimeout(700); await unlock(); };
 const fight = async (hash, name) => {
   await open(hash, name);
   if (!(await p.evaluate(() => { const f = document.getElementById('fight'); if (f) f.click(); return !!f; }))) { bad.push(`${name} : pas de bouton « Combattre » (${await shot()})`); return; }
