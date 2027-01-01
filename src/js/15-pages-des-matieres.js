@@ -62,6 +62,7 @@ function catHome(cat){if(catSoon(cat))return soonPage(cat);header(CATS[cat].name
  else if(cat==='lecture'&&ftuePicking())guideTip(G_SAY.lecture,'.sub.test')} // PAR-14: no trial in Lecture, Gribouille still guides
 // The list of exercises of a category, the same everywhere: one line with the name, one with the level (4.42, Glums:
 // the level stands out in colour, the detail of the exercise is gone, the 8-out-of-10 rule sits at the top).
+const LASTEX='devoirs-local.lastex.';
 function exercisePage(cat,items,goPrefix){header(tt('{cat} : exercice',{cat:CATS[cat].name}),'#'+cat);
  // 4.59 (Glums: « on ne voit pas bien où le monstre dort »): the exercises that wake a sleeping monster come first,
  // in their own framed box with the monster snoring beside them, one box per sleeping monster (dictation: per language).
@@ -80,9 +81,12 @@ function exercisePage(cat,items,goPrefix){header(tt('{cat} : exercice',{cat:CATS
   return `<section class="wakebox"><div class="wakehead"><div class="sleepmon"><div class="monster sleep" style="--s:${monScale(L)}">${monsterSVG(L,cat,n.l||undefined)}</div><span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span></div>
    <div><b>${tt('{name} fait la sieste',{name:esc(monsterName(L,cat,n.l||undefined))})}${n.l?' '+LANGS[n.l].flag:''}</b><small>${mine.every(helped)?tt('Pour le réveiller, refais cet exercice : cette fois, on t’aide !'):mine.length>1?tt('Pour le réveiller, réussis ces exercices avec 7 bonnes réponses sur 10.'):tt('Pour le réveiller, réussis cet exercice avec 7 bonnes réponses sur 10.')}</small></div></div>
    <div class="list">${mine.map(btn).join('')}</div></section>`};
+ // JEU-198 (ChatGPT, lot 4; Glums 01/01/2027, from the mockup): the last exercise she opened, in one line on top; it keeps its
+ // place below. Not when a monster sleeps (its exercises are on top already), nor on a list short enough to be seen at once
+ const lastR=store.get(LASTEX+cat,''),last=!naps.length&&items.length>4&&items.find(x=>x.id===lastR);
  // mastered exercises go down to their own list
  const todo=items.filter(x=>!x.m&&!z(x)),done=items.filter(x=>x.m&&!z(x));
- view().innerHTML=`${naps.map(napBox).join('')}
+ view().innerHTML=`${naps.map(napBox).join('')}${last?`<div class="lastex"><p class="sect">${tt('Ton dernier exercice')}</p><div class="list"><button class="item ex" data-go="${route(last)}"><span class="ic">${last.icon}</span><span class="tx"><b>${esc(last.title)}</b>${last.sub!=null?`<small>${esc(last.sub)}</small>`:lvStars(last,words)}</span><span class="lgo" aria-hidden="true">▶</span></button></div></div>`:''}
   ${todo.length?`<p class="sect">${wake.size?tt('Les autres exercices'):tt('Choisis ton exercice')}</p><div class="exgrid">${todo.map(box).join('')}</div>`:''}
   ${done.length?`<p class="sect exdone">${tt('Déjà maîtrisés')} 🏆</p><div class="exgrid">${done.map(box).join('')}</div>`:''}`;
  view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}

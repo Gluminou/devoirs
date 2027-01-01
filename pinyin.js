@@ -431,6 +431,7 @@ window.PINYIN={
 "你":"nǐ",
 "你一定能打败它":"nǐ yí dìng néng dǎ bài tā",
 "你一定能行":"nǐ yí dìng néng xíng",
+"你上次的练习":"nǐ shàng cì de liàn xí",
 "你也可以换一个试听":"nǐ yě kě yǐ huàn yí gè shì tīng",
 "你也可以现在备份":"nǐ yě kě yǐ xiàn zài bèi fèn",
 "你付了":"nǐ fù le",
