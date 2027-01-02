@@ -4618,6 +4618,7 @@ function cdScreen(cat,lang,L,c){const n=monsterName(L,cat,lang);
 function cdAll(){const l=[];Object.keys(CATS).filter(isShown).forEach(cat=>catLangs(cat).forEach(lang=>{const c=cdOf(cat,lang);if(c)l.push({cat,lang,c})}));return l}
 const level=(cat,lang)=>Math.max(0,Math.floor(+store.get(lvlKey(cat,lang),0)||0));
 const placeKey=(cat,lang)=>'devoirs.place.'+cat+(lang?'.'+lang:'');
+const EN35_KEY='devoirs.en35',en35Mark=(cat,lang)=>{if(cat==='lecture'&&lang==='en-GB'&&!store.get(EN35_KEY,0))store.set(EN35_KEY,1)};
 const winsCount=(cat,lang)=>{const L=level(cat,lang),p=store.get(placeKey(cat,lang),null);return p&&p.L!=null?Math.max(0,L-p.L+1+(p.w||0)):L};
 function winsBefore(cat){const all=[...new Set([...Object.keys(LANGS),...profLangs()])];
  return cat==='dictee'&&orthFused()?lgBonusN():cat==='orthographe'?Math.max(winsCount(cat),...all.map(l=>winsCount(cat,l))):langCat(cat)||cat==='dictee'?all.reduce((t,l)=>t+winsCount(cat,l),0):winsCount(cat)}
@@ -5193,7 +5194,7 @@ function prizePic(cat,r){const j=r.j;if(r.kind==='item')return wearPicture({c:ca
 function endParty(){const old=$('endconf');if(old)old.remove();const c=document.createElement('div');c.id='endconf';c.className='endconf';c.setAttribute('aria-hidden','true');
  c.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${(Math.random()*100).toFixed(1)}%;--d:${(2.2+Math.random()*1.6).toFixed(2)}s;--w:${(Math.random()*.8).toFixed(2)}s;--r:${Math.round(Math.random()*900-450)}deg;background:${['#F5C542','#F472B6','#60A5FA','#34D399','#F97316','#A78BFA'][i%6]}"></i>`).join('');
  document.body.appendChild(c);setTimeout(()=>c.remove(),4500);window.addEventListener('hashchange',()=>c.remove(),{once:true})}
-function stepDown(cat,lang){const k=placeKey(cat,lang),p=store.get(k,null),L=level(cat,lang);if(!p||p.L!==L)return false;
+function stepDown(cat,lang){const k=placeKey(cat,lang),p=store.get(k,null),L=level(cat,lang);if(!p||p.L!==L||p.v)return false; // p.v: moved by CON-204, not placed by a first fight
  let R=CLASS_RANGES[cat];if(R&&!Array.isArray(R))R=R[lang]||R[Object.keys(R)[0]];const r=(R||[]).find(x=>x[0]===gradeNow());if(!r||L<=r[1])return false;
  const to=Math.max(r[1],L-Math.max(3,Math.ceil((L-r[1])/3)));
  store.set(k,Object.assign({},p,{L:to,dn:(p.dn||0)+1},p.dn||p.m!=null?{}:{b:[...(p.b||[]),[L-1,L]]}));store.set(lvlKey(cat,lang),to);track('depart_baisse',{c:cat,l:lang||'',n:to});return true}
@@ -5205,7 +5206,7 @@ function winKeep(cat,lang){const ks=[lvlKey(cat,lang),placeKey(cat,lang),'devoir
 function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return trialEnd(ok,n,extra);const b=battle;battle=null;arenaStop();if(b&&b.lang)lang=b.lang;if(misDue())backTo='#'; /* JEU-129: this Test finished the last challenge, her stamp waits on home */const win=b&&b.dead,cat=b?b.cat:'maths',L=b?b.L:0,kept=win?winKeep(cat,lang):null,bk=!!b&&isBack(cat,lang),re=!!b&&isAgain(cat,lang),pauses=b&&b.run?b.run.p||0:0;
  const first=ftuePicking();if(win||!first)ftueFirstFightDone(!win);
  if(b)runClear(cat,lang); // the Test is over: the next one is a new one
- const shut=win&&!re&&orthLocked(),had=rowsWon(cat),bonWas=lgBonusLevel();if(win&&!re){if(rowNext(cat,lang))rowWin(cat,rowNext(cat,lang));if(bk)backWin(cat,lang,L);else store.set(lvlKey(cat,lang),L+1)}const opened=orthWon(cat,lang,shut);const easy=!win&&!!b&&!bk&&stepDown(cat,lang),cd=!win&&b&&!bk&&!easy?cdStart(b):null;if(cd&&first)ftueFirstFightDone(true); /* JEU-107 (Glums 26/12): lost with a nap (PAR-34) there is no « Réessayer », so the first launch ends here too: her subject page shows the sleeping monster and its exercise, not « Prête pour ton premier monstre ? » */const row=rowsWon(cat).find(r=>!had.includes(r))||0; /* JEU-148: the row of the monster just beaten, 0 when she had already beaten it */let rw=row?rewardOf(cat,row):null;
+ const shut=win&&!re&&orthLocked(),had=rowsWon(cat),bonWas=lgBonusLevel();if(win&&!re){if(rowNext(cat,lang))rowWin(cat,rowNext(cat,lang));if(bk)backWin(cat,lang,L);else{if(!L)en35Mark(cat,lang);store.set(lvlKey(cat,lang),L+1)}}const opened=orthWon(cat,lang,shut);const easy=!win&&!!b&&!bk&&stepDown(cat,lang),cd=!win&&b&&!bk&&!easy?cdStart(b):null;if(cd&&first)ftueFirstFightDone(true); /* JEU-107 (Glums 26/12): lost with a nap (PAR-34) there is no « Réessayer », so the first launch ends here too: her subject page shows the sleeping monster and its exercise, not « Prête pour ton premier monstre ? » */const row=rowsWon(cat).find(r=>!had.includes(r))||0; /* JEU-148: the row of the monster just beaten, 0 when she had already beaten it */let rw=row?rewardOf(cat,row):null;
  const bon=win&&!re?lgBonusWin(cat,bonWas):0,only=bon&&!rw&&!row;let rwCat=cat,rwV=row;if(only){rwCat='dictee';rwV=bon;rw=rewardOf(rwCat,rwV)}if(bon)seenBefore('dictee',bon,!rewardOf('dictee',bon));
  const allWon=win&&row&&!rw&&!first; // CON-03: a victory after the last unlock of the subject
  if(row)seenBefore(cat,row,!(rw&&rwCat===cat)); // the last victory whose unlock she has seen (TEC-37: once she opened it)
@@ -7060,7 +7061,7 @@ const dBand=r=>r[1]<=50?'CP':r[1]<=1000?'CE1':'CE2'; // 2025 programme: numbers 
 const CLASS_RANGES={maths:[['CP',0,23],['CE1',24,39],['CE2',40,51]],science:[['CP',0,13],['CE1',14,23],['CE2',24,33]],histoire:UIL==='en'?[['CP',0,9],['CE1',10,14],['CE2',15,19]]:[['CE1',0,9],['CE2',10,19]],
  orthographe:{'fr-FR':[['CP',0,23],['CE1',24,35],['CE2',36,47]],'en-GB':[['CP',0,23],['CE1',24,35],['CE2',36,47]],
   'zh-CN':['CP','CE1','CE2'].map(k=>{const ls=NZH.map((r,i)=>(r[1]<=100?'CP':dBand(r))===k?i:-1).filter(i=>i>=0);return [k,ls[0],ls[ls.length-1]]})},grammaire:[['CE1',0,9],['CE2',10,19]],geo:[['CP',0,9],['CE1',10,19],['CE2',20,29]],
- lecture:{'fr-FR':[['CP',0,34,[13,22]]],'en-GB':[['Reception',0,8,[5,8]],['Year 1',9,11],['CP',12,19]],'zh-CN':[['CP',0,7]]}};
+ lecture:{'fr-FR':[['CP',0,34,[13,22]]],'en-GB':[['CP',0,34,[10,20]]],'zh-CN':[['CP',0,7]]}};
 function gradeNow(){const g=String(store.get('devoirs.grade','')||'CP');return CLASSES.includes(g)?g:'CP'}
 function classTop(cat,lang){let R=CLASS_RANGES[cat];if(R&&!Array.isArray(R))R=R[lang]||R[Object.keys(R)[0]];if(!R)return Infinity;
  const e=R.find(r=>r[0]===gradeNow());return e?e[2]:Infinity}
@@ -7551,7 +7552,7 @@ function trialBlow(b,then){const A=$('arena'),go=()=>{if(b&&battle===b)battle=nu
  view().innerHTML='';battle=b;b.blow=b.dmg=b.hp;battleHit();setTimeout(go,Math.max(2000,hitWait(0)))}
 const TRIAL_V=1,trialFoe=()=>({name:tt('Paillou'),pic:`<svg viewBox="-6 -14 172 172" class="mon nlimg" aria-hidden="true"><ellipse cx="80" cy="150" rx="46" ry="6" fill="rgba(0,0,0,.18)"/><g class="mb"><image href="art/mon/essai.webp?v=${TRIAL_V}" x="-2" y="-12" width="164" height="164" preserveAspectRatio="xMidYMax meet"/></g></svg>`});
 function trialWin(T,top){const {cat,lang}=T,P=T.redo?store.get(placeKey(cat,lang),null)||{}:{},L=T.log.some(x=>x)?Math.min(trialPlace(T.levels,T.log),top):0,v={L,d:today(),m:-1};
- if(T.redo)v.b=[...(P.b||[]),[gotFrom(cat,lang),level(cat,lang)]];store.set(placeKey(cat,lang),v);store.set(lvlKey(cat,lang),L);return L}
+ if(T.redo)v.b=[...(P.b||[]),[gotFrom(cat,lang),level(cat,lang)]];en35Mark(cat,lang);store.set(placeKey(cat,lang),v);store.set(lvlKey(cat,lang),L);return L}
 function trialRedoEnd(T,ok,n,b){const {cat,lang}=T,L=trialWin(T,placeTop(cat,lang,true));
  runClear(cat,lang);store.set(cdKey(cat,lang),null);track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});
  trialBlow(ok?b:null,()=>{sfx(ok?'victory':'ok');view().innerHTML=`<div class="party end trial"><div class="duel"><div class="mascot m-party">${avatarSVG('')}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
@@ -7683,7 +7684,7 @@ function dipParse(id){const [cat,lang,k]=id.split('|');return{cat,lang,k,grand:c
 function dipProg(cat,lang){if(!PROG0||!(cat==='*'||PROG_CATS.includes(cat)))return '';const l=lang?String(lang).slice(1):PROG0;return l!==UIL&&UI_LANGS[l]?' · '+UI_LANGS[l].name:''}
 function dipClass(cat,lang,k){const l=dipProg(cat,lang)?lang?String(lang).slice(1):PROG0:'';return !l?CLASS_NAME(k):l==='fr'?k:(I18N[l]||{})[k]||k}
 function dipSubject(cat,lang){return SECTIONS[cat]?SECTIONS[cat][1]+(lang&&LANGS[lang]?' · '+langTitle(lang):'')+dipProg(cat,lang):''}
-function dipKept(D,L){const known=new Set(L.map(x=>x.id));return Object.keys(D).filter(id=>!known.has(id)).map(id=>({id,...dipParse(id)})).filter(x=>x.grand?PROG0:PROG0&&PROG_CATS.includes(x.cat)&&isShown(x.cat))}
+function dipKept(D,L){const known=new Set(L.map(x=>x.id));return Object.keys(D).filter(id=>!known.has(id)).map(id=>({id,...dipParse(id)})).filter(x=>x.grand?PROG0:x.cat==='lecture'&&/^(Reception|Year 1)$/.test(x.k)||PROG0&&PROG_CATS.includes(x.cat)&&isShown(x.cat))}
 function dipDate(d){try{return new Date(d+'T12:00:00').toLocaleDateString(UI_LOC,{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}}
 function dipArt(f){return `<img src="art/bord/lw/${f}.webp" alt="" draggable="false">`}
 function dipIcon(cat,grand){return grand?`<span class="dipart">${dipArt('1f3c5')}</span>`:`<span class="dipart">${ico(cat)||(SECTIONS[cat]||['📜'])[0]}</span>`}
@@ -9514,7 +9515,7 @@ function corrAll(){const ui=UIL;if(!CORR.RULES[ui])return[];const S=new Set(Obje
  if(ui==='en')for(let n=150;n<=1000;n+=50)S.add(CORR.phrase(ui,'graduations',n));
  for(const t in MSTEPS)for(const [l,m] of MSTEPS[t]){if(l>23||!GEN[t])continue;for(let s=0,calm=0,n=0;calm<400;s++,calm=S.size>n?0:calm+1,n=S.size){const q=make({t,m,s});if(q){const a=CORR.phrase(ui,t,q.a);if(a)S.add(a)}}}
  S.delete('');return[...S]}
-const ALONE={fr:21,en:12};let aloneT=0;
+const ALONE={fr:21,en:20};let aloneT=0;
 const readsAlone=lg=>{const l=String(lg||UI_VOICE).slice(0,2),k=ALONE[l];return !!k&&gradeNow()!=='CP'&&!hearAll()&&catLangs('lecture').some(x=>x.slice(0,2)===l&&level('lecture',x)>=k)};
 function aloneStart(box,lg,keepPics){clearTimeout(aloneT);if(!box||!readsAlone(lg)||!box.querySelector(keepPics?'.hear':'.hear,.cpic'))return;
  box.classList.add('alonewait');requestAnimationFrame(()=>requestAnimationFrame(()=>{box.classList.remove('alonewait');if(box.isConnected&&!box.querySelector('.ok,.no'))aloneHide(box,keepPics)}))}
@@ -10039,6 +10040,17 @@ function rowsPin(c,w,W,show){if(w<=0||W.length===w&&W[w-1]===w)return;
  rowsPin('lecture',lectSum(),rowsWon('lecture'),show);
  if(show.length>n)store.set('devoirs.show',show);store.set('devoirs.ladder',18);companionCat=undefined;route()}catch(e){track('erreur_js',{m:'echelle 18 : '+e.message})}})();
 (function(){try{if(orthMigrate()){companionCat=undefined;route()}}catch(e){track('erreur_js',{m:'fusion : '+e.message})}})();
+const EN35=[0,1,2,3,4,6,7,9,10,12,16,17,19,23,25,26,28,30,31,33,34];
+function lectEn35(){const c='lecture',l='en-GB',n=level(c,l),K=placeKey(c,l),p=store.get(K,null),moved=!!p&&p.v===35;
+ if(moved?!(n>0&&n<p.L):!(n>0)||store.get(EN35_KEY,0))return false;
+ const B=gotLevels(c,l).filter(L=>L<20),b=[];if(moved)for(let L=0;L<n;L++)if(!B.includes(L))B.push(L);
+ B.sort((x,y)=>x-y).forEach(L=>{const r=b[b.length-1];if(r&&r[1]===L)r[1]++;else b.push([L,L+1])});
+ if(moved)(p.b||[]).forEach(r=>{if(Array.isArray(r)&&r[1]>20)b.push(r)});
+ const to=Math.max(moved?p.L:0,EN35[Math.min(20,n)]);
+ store.set(K,{...(p||{}),L:to,m:p&&p.m!=null?p.m:-1,b,v:35});store.set(lvlKey(c,l),to);store.set(EN35_KEY,1);
+ if(!moved&&window.LECT)LECT.exIds(l).forEach(id=>{const k='devoirs.lect.'+l+'.'+id,v=store.get(k,null);if(v!=null&&isFinite(+v))store.set(k,+v>19?35:EN35[Math.max(0,Math.floor(+v))])});
+ runClear(c,l);if(store.get(cdKey(c,l),null))store.set(cdKey(c,l),null);return true}
+(function(){try{if(lectEn35()){companionCat=undefined;route()}}catch(e){track('erreur_js',{m:'lecture 35 : '+e.message})}})();
 (function(){try{if(store.get(FTUE_KEY,null)||!hasProgress())return;store.set(FTUE_KEY,{done:new Date().toISOString().slice(0,10),was:'profil existant'})}catch(e){}})();
 if(SBX){const bar=document.createElement('div');bar.id='sbxbar';bar.setAttribute('role','status');
  bar.innerHTML=`<span>🧪 Essai du premier lancement</span><button type="button" data-x="again">Recommencer</button><button type="button" data-x="quit">Quitter</button>`;

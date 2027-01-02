@@ -144,6 +144,24 @@ function rowsPin(c,w,W,show){if(w<=0||W.length===w&&W[w-1]===w)return;
  if(show.length>n)store.set('devoirs.show',show);store.set('devoirs.ladder',18);companionCat=undefined;route()}catch(e){track('erreur_js',{m:'echelle 18 : '+e.message})}})();
 // CON-73 (Glums 22/12): the number dictation becomes part of Orthographe (orthMigrate, 35-orthographe.js)
 (function(){try{if(orthMigrate()){companionCat=undefined;route()}}catch(e){track('erreur_js',{m:'fusion : '+e.message})}})();
+/* CON-204 (Glums 2/1/2027): the English Lecture goes from 20 to 35 levels. Nothing won is taken back: the monsters she has beaten
+   stay beaten, each with its row (place.b); she goes on at the first level whose main content is new to her, and the monsters
+   added behind her wait under an open padlock with their present, like the ones a first fight skips (49-monstres-sautes.js).
+   EN35[n] = the new level of a child who had beaten n of the 20. A nap or a Test left unfinished is over, the monster is awake.
+   devoirs.en35 (08-avatar.js, per child) marks a child already on the 35: moved here, or begun on them. Another device still
+   on the older version may send its old level afterwards: then the level is under the new start (place.v = 35), and it is moved
+   again, with the monsters beaten meanwhile. */
+const EN35=[0,1,2,3,4,6,7,9,10,12,16,17,19,23,25,26,28,30,31,33,34];
+function lectEn35(){const c='lecture',l='en-GB',n=level(c,l),K=placeKey(c,l),p=store.get(K,null),moved=!!p&&p.v===35;
+ if(moved?!(n>0&&n<p.L):!(n>0)||store.get(EN35_KEY,0))return false;
+ const B=gotLevels(c,l).filter(L=>L<20),b=[];if(moved)for(let L=0;L<n;L++)if(!B.includes(L))B.push(L);
+ B.sort((x,y)=>x-y).forEach(L=>{const r=b[b.length-1];if(r&&r[1]===L)r[1]++;else b.push([L,L+1])});
+ if(moved)(p.b||[]).forEach(r=>{if(Array.isArray(r)&&r[1]>20)b.push(r)});
+ const to=Math.max(moved?p.L:0,EN35[Math.min(20,n)]);
+ store.set(K,{...(p||{}),L:to,m:p&&p.m!=null?p.m:-1,b,v:35});store.set(lvlKey(c,l),to);store.set(EN35_KEY,1);
+ if(!moved&&window.LECT)LECT.exIds(l).forEach(id=>{const k='devoirs.lect.'+l+'.'+id,v=store.get(k,null);if(v!=null&&isFinite(+v))store.set(k,+v>19?35:EN35[Math.max(0,Math.floor(+v))])});
+ runClear(c,l);if(store.get(cdKey(c,l),null))store.set(cdKey(c,l),null);return true}
+(function(){try{if(lectEn35()){companionCat=undefined;route()}}catch(e){track('erreur_js',{m:'lecture 35 : '+e.message})}})();
 // 4.38 (Glums, 2026-12-20): the first launch (FTUE) is for new profiles only. A profile that already has progress is
 // marked as having done it, once, so it never plays for Chloé.
 (function(){try{if(store.get(FTUE_KEY,null)||!hasProgress())return;store.set(FTUE_KEY,{done:new Date().toISOString().slice(0,10),was:'profil existant'})}catch(e){}})();
