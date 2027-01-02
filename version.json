@@ -1,8 +1,8 @@
 {
-  "v": "202701020204",
-  "version": "4.181.0",
+  "v": "202701020216",
+  "version": "4.182.0",
   "date": "2027-01-02",
   "notes": [
-    "Au CP, les boutons pour écouter les réponses et leurs images restent toujours visibles : plus d'attente de 10 secondes."
+    "Fin d'exercice avec un thème : le titre « Bravo ! » et les boutons ne sont plus cachés par le décor, sur toutes les tailles d'écran."
   ]
 }
