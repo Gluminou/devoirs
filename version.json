@@ -1,11 +1,8 @@
 {
-  "v": "202701011341",
-  "version": "4.179.0",
-  "date": "2027-01-01",
+  "v": "202701020204",
+  "version": "4.181.0",
+  "date": "2027-01-02",
   "notes": [
-    "Anglais : beaucoup plus de questions au niveau du CP",
-    "Géographie : 63 nouvelles questions au CP",
-    "Le monstre qui dort montre son visage, yeux fermés",
-    "Petites corrections : verre doseur, rose et nose, personnage pendant une longue correction, textes anglais"
+    "Au CP, les boutons pour écouter les réponses et leurs images restent toujours visibles : plus d'attente de 10 secondes."
   ]
 }
