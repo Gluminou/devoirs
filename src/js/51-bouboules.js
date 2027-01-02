@@ -20,7 +20,7 @@ function boubArt(){const one=(x,y,f,s,k)=>`<g transform="translate(${x} ${y})"><
  return `<svg viewBox="0 0 108 80" aria-hidden="true">${one(32,46,'#38BDF8','#1B98D6',3)}${one(76,40,'#F472B6','#D94F97',-3)}</svg>`}
 // host (JEU-168): the game plays by itself, without a sound, in the middle of its poster: a finger brings each one to her
 // friend. Same rules, same drawing; the number stays the first one of the level, and it never ends.
-// O (70-bouboules-jeux.js): P = the level (d: how hard, 0 to 10; bg: the place; goal; lean: the jar rocks), lives, before/all/score (the
+// O (70-bouboules-jeux.js): P = the level (d: how hard, 0 to 10; bg: the place; goal; lean: the jar rocks; pour: one more falls in every so many seconds; miss: how many after a mistake; sulk: how long a mistake is nobody's friend), lives, before/all/score (the
 // games already won of the big parade), won, lost
 function boubPlay(cat,host,O={}){const P=O.P||{};
  const demo=!!host,sfxAt=demo?()=>true:window.sfxAt,sfx=demo?()=>{}:window.sfx;
@@ -28,7 +28,7 @@ function boubPlay(cat,host,O={}){const P=O.P||{};
  const ROOM=msPic(`art/${P.bg||'decor/maths-0'}.webp`),STAR=msImg('art/bord/lw/2b50.webp'),HEART=msImg('art/bord/lw/2764.webp');
  let J={},balls=[],hugs=[],stars=[],hand=null,next=null,hx=0,held=false,cool=0,drops=0,pairs=0,chain=0,chainT=0,misses=0,TG=SUITE[0],turn=0,due=false,wow=0,best=0,lives=O.lives||3,danger=0,mode='play',lastP=0,mouth=0,score=O.score||0,sneeze=0,glad=0,auto=0,want=0;const BACK={},SKIN={};
  // the jar rocks (on the boat): everything in it slides, the finger is read in the jar's own axis
- let tilt=0;const flat=p=>{if(!tilt)return p.x;const x=p.x-S.W/2,y=p.y-S.H;return S.W/2+x*Math.cos(tilt)+y*Math.sin(tilt)};
+ let tilt=0,pourT=P.pour||0;const flat=p=>{if(!tilt)return p.x;const x=p.x-S.W/2,y=p.y-S.H;return S.W/2+x*Math.cos(tilt)+y*Math.sin(tilt)};
  const face=()=>`${TG<=10?`<span class="bbten">${Array.from({length:TG},()=>'<i></i>').join('')}</span>`:''}<b>${TG}</b>`;
  const S=miniStage({cls:'bb',host,onQuit:()=>{hush();miniBouboules(cat)},size,step,draw,down:p=>{if(mode!=='play')return;held=true;want=0;aim(flat(p))},move:p=>{if(held)aim(flat(p))},up:(p,no)=>{if(!held)return;held=false;if(!no){aim(flat(p));if(!drop()&&mode==='play'&&!due)want=.5}},
   hud:`<button class="msquit" type="button" aria-label="${esc(tt('Quitter le jeu'))}">✕</button><div class="bbcard">${face()}</div><div class="bbnext"><canvas width="140" height="140"></canvas></div><div class="bbline"><span class="bbbar"><i></i>${SUITE.slice(1).map((_,i)=>`<u style="left:${(i+1)*EVERY/GOAL*100}%"></u>`).join('')}</span><span class="bblives"></span></div>`});
@@ -39,7 +39,7 @@ function boubPlay(cat,host,O={}){const P=O.P||{};
   if(was)balls.forEach(b=>{b.x=J.x+(b.x-was.x)*J.w/was.w;b.y=J.b+(b.y-was.b)*J.w/was.w;b.r=b.joker?RJ():R(b.n)});if(hand)hand.r=hand.joker?RJ():R(hand.n);hx=hx?Math.max(J.x+30,Math.min(J.r-30,hx)):W/2;showNext()}
  const mk=(n,joker)=>({n,joker,r:joker?RJ():R(n),x:0,y:0,vx:0,vy:0,t:0,sq:0,in:false,up:0,blink:Math.random()*4});
  // what comes next: most of the time a friend of somebody she can reach
- function draw1(){const top=balls.filter(b=>!b.hug&&!b.joker&&!b.out&&b.n<TG&&!balls.some(o=>o!==b&&o.y<b.y-b.r*.6&&Math.abs(o.x-b.x)<b.r*.8)),k=Math.random()<.62&&top.length?TG-pick(top).n:rnd(1,TG-1);return mk(k)}
+ function draw1(){const top=balls.filter(b=>!b.hug&&!b.joker&&!b.out&&!b.sulk&&b.n<TG&&!balls.some(o=>o!==b&&o.y<b.y-b.r*.6&&Math.abs(o.x-b.x)<b.r*.8)),k=Math.random()<(P.sulk?.85:.62)&&top.length?TG-pick(top).n:rnd(1,TG-1);return mk(k)}
  function showNext(){const c=S.q('.bbnext canvas');if(!c||!next)return;const x=c.getContext('2d');x.clearRect(0,0,140,140);x.save();x.translate(70,70);ball(x,{...next,r:46,sq:0},0,0);x.restore()}
  function lifeRow(){S.q('.bblives').innerHTML=[0,1,2].map(i=>`<img src="art/bord/lw/2764.webp" alt="" class="${i<lives?'':'off'}">`).join('')}
  function aim(x){const r=hand?hand.r:20;hx=Math.max(J.x+r+4,Math.min(J.r-r-4,x))}
@@ -48,8 +48,9 @@ function boubPlay(cat,host,O={}){const P=O.P||{};
   S.later(()=>{if(mode==='play'&&!due&&balls.length<8)rain(3);else if(lv>=7&&drops%7===0)rain(2)},900);return true}
  function rain(n){for(let i=0;i<n;i++)S.later(()=>{const b=mk(rnd(1,TG-1));b.x=J.x+J.w*(.2+.6*Math.random());b.y=-b.r;balls.push(b)},i*160)}
  // the one just dropped met no friend first: she falls asleep there
- function nap(b,s){b.up=s;b.nap=1}
- const friends=(a,b)=>a.joker||b.joker||a.n+b.n===TG;
+ function nap(b,s){b.up=s;b.nap=1;if(P.sulk)b.sulk=P.sulk}
+ // a mistake sulks for a while, grey: nobody can be her friend (dropping them anywhere, quickly, won almost every game)
+ const friends=(a,b)=>!a.sulk&&!b.sulk&&(a.joker||b.joker||a.n+b.n===TG);
  function hug(a,b){a.hug=b.hug=1;hugs.push({a,b,t:0});sfxAt('fx2/pouic',.35,0,1.2+Math.min(chain,6)*.1)}
  function pop(h){const {a,b}=h,x=(a.x+b.x)/2,y=(a.y+b.y)/2;balls=balls.filter(o=>o!==a&&o!==b);chain=chainT>0?chain+1:1;chainT=1;best=Math.max(best,chain);pairs++;score+=chain;glad=1;mouth=1;
   const joker=a.joker||b.joker,o=a.joker?b:a,p=o.joker?0:o.n,z=a.joker||b.joker?TG-p:b.n;S.pill(p?`${p} + ${z} = ${TG}`:'★ + ★',x,y-J.w*.06,'#1E7D43',demo?Math.min(1.4,S.H/230):1.4);
@@ -73,12 +74,12 @@ function boubPlay(cat,host,O={}){const P=O.P||{};
  function atchoum(){if(demo){S.stop();if(host.isConnected)boubPlay(cat,host,O);return}lives--;lifeRow();danger=0;sneeze=1;S.shout(tt('ATCHOUM !'),1300);sfxAt('neuf/atchoum',.9,0,.85);S.jolt(1);const top=[...balls].filter(b=>!b.hug).sort((a,b)=>a.y-b.y).slice(0,Math.ceil(balls.length*.55));
   top.forEach(b=>{b.out=1;b.vy=-S.H*(1.1+Math.random()*.5);b.vx=(Math.random()-.5)*S.W*1.3});S.burst(S.W/2,J.y+J.w*.2,30,['#fff','#BAE6FD','#86EFAC']);if(lives<=0){mode='over';end(false)}}
 
- function step(dt){if(P.lean&&!demo&&!S.calm)tilt=Math.sin(S.T*.75)*.09*Math.min(1,S.T/6);cool-=dt;want=Math.max(0,want-dt);chainT-=dt;wow=Math.max(0,wow-dt);if(due&&!hugs.length&&chainT<=0&&mode==='play')change();glad=Math.max(0,glad-dt*1.4);mouth=Math.max(0,mouth-dt*2);sneeze=Math.max(0,sneeze-dt*1.2);
+ function step(dt){if(P.pour&&!demo&&mode==='play'&&!due&&drops&&(pourT-=dt)<0){pourT=P.pour*(1-.3*pairs/GOAL);rain(1)}if(P.lean&&!demo&&!S.calm)tilt=Math.sin(S.T*.75)*.09*Math.min(1,S.T/6);cool-=dt;want=Math.max(0,want-dt);chainT-=dt;wow=Math.max(0,wow-dt);if(due&&!hugs.length&&chainT<=0&&mode==='play')change();glad=Math.max(0,glad-dt*1.4);mouth=Math.max(0,mouth-dt*2);sneeze=Math.max(0,sneeze-dt*1.2);
   if(!hand&&cool<=.2&&!due&&mode==='play'){hand=next||draw1();next=draw1();showNext();aim(hx);hand.t=0}if(hand)hand.t+=dt;if(want>0&&!held&&cool<=0)drop();
   hugs.forEach(h=>{h.t+=dt;const mx=(h.a.x+h.b.x)/2,my=(h.a.y+h.b.y)/2;[h.a,h.b].forEach(b=>{b.vx=b.vy=0;b.x+=(mx-b.x)*dt*4;b.y+=(my-b.y)*dt*4});if(h.t>.32){h.done=1;pop(h)}});hugs=hugs.filter(h=>!h.done);
   stars.forEach(s=>{s.t+=dt*1.7});stars=stars.filter(s=>{if(s.t<1)return true;S.q('.bbbar i').style.width=Math.min(100,pairs/GOAL*100)+'%';sfxAt('fx/coin3',.25,0,1.2);return false});
   const n=5,d=dt/n,g=J.w*4.4;for(let k=0;k<n;k++){balls.forEach(b=>{if(b.hug)return;b.vy+=g*d;if(tilt)b.vx+=g*d*Math.sin(tilt)*.9;b.vx*=1-d*.9;b.x+=b.vx*d;b.y+=b.vy*d});for(let i=0;i<2;i++)solve()}
-  let high=false;balls.forEach(b=>{if(b.nap&&!b.hug&&b.up<=dt){b.nap=0;if(mode==='play'&&++misses%(lv<3?3:lv<5?2:1)===0)S.later(()=>{if(mode==='play')rain(1)},500)}b.t+=dt;b.up=Math.max(0,b.up-dt);b.sq=Math.max(0,b.sq-dt*3);b.blink-=dt;if(b.blink<-.13)b.blink=2+Math.random()*4;if(b.in&&!b.out&&!b.hug&&b.t>1.1&&b.y-b.r<J.line&&Math.abs(b.vy)<J.w*.35)high=true});balls=balls.filter(b=>!b.out||b.y<S.H+90&&b.y>-S.H);
+  let high=false;balls.forEach(b=>{if(b.nap&&!b.hug&&b.up<=dt){b.nap=0;if(mode==='play'&&++misses%(P.miss?1:lv<3?3:lv<5?2:1)===0)S.later(()=>{if(mode==='play')rain(P.miss||1)},500)}b.t+=dt;b.up=Math.max(0,b.up-dt);b.sq=Math.max(0,b.sq-dt*3);if(b.sulk)b.sulk=Math.max(0,b.sulk-dt);b.blink-=dt;if(b.blink<-.13)b.blink=2+Math.random()*4;if(b.in&&!b.out&&!b.hug&&b.t>1.1&&b.y-b.r<J.line&&(b.t>2.6/* squeezed, they shake without end: the jar overflowed and never sneezed */||Math.abs(b.vy)<J.w*.35))high=true});balls=balls.filter(b=>!b.out||b.y<S.H+90&&b.y>-S.H);
   if(mode==='play'){danger=high?danger+dt:Math.max(0,danger-dt*2);if(danger>2.4)return atchoum()}
   if(demo&&hand&&mode==='play'){const f=balls.filter(b=>!b.hug&&!b.out&&(hand.joker||b.n+hand.n===TG)).sort((a,b)=>a.y-b.y)[0],r=hand.r+4,to=Math.max(J.x+r,Math.min(J.r-r,f?f.x:hx));auto+=dt;hx+=(to-hx)*Math.min(1,dt*3.2);if(auto>1.9){aim(to);drop();auto=0}}}
  function solve(){for(let i=0;i<balls.length;i++){const a=balls[i];if(a.out)continue;
@@ -112,7 +113,7 @@ function boubPlay(cat,host,O={}){const P=O.P||{};
   // too full: the line turns red
   c.setLineDash([J.w*.03,J.w*.025]);c.lineWidth=lw;c.strokeStyle=danger>.3&&Math.sin(T*14)>0?'#E5484D':'#C4B5FD';c.beginPath();c.moveTo(J.x,J.line);c.lineTo(J.r,J.line);c.stroke();c.setLineDash([]);c.restore();
   if(hand&&mode==='play'){c.strokeStyle='rgba(124,58,237,.4)';c.lineWidth=lw*1.1;c.setLineDash([2,J.w*.03]);c.lineCap='round';let y=J.b-hand.r;balls.forEach(b=>{const dx=Math.abs(b.x-hx),m=b.r+hand.r;if(dx<m&&!b.out)y=Math.min(y,b.y-Math.sqrt(m*m-dx*dx))});c.beginPath();c.moveTo(hx,J.y+4);c.lineTo(hx,Math.max(J.y+4,y));c.stroke();c.setLineDash([]);c.beginPath();c.arc(hx,y,hand.r*.9,0,7);c.stroke()}
-  balls.filter(b=>!b.out).sort((a,b)=>(b.hug||0)-(a.hug||0)).forEach(b=>{c.save();c.translate(b.x,b.y);ball(c,b,Math.max(-1,Math.min(1,(hx-b.x)/J.w*1.6)),-.5);c.restore()});
+  balls.filter(b=>!b.out).sort((a,b)=>(b.hug||0)-(a.hug||0)).forEach(b=>{c.save();c.translate(b.x,b.y);if(b.sulk)c.globalAlpha=.5;ball(c,b,Math.max(-1,Math.min(1,(hx-b.x)/J.w*1.6)),-.5);c.restore()});
   jarPath(c,0);c.strokeStyle=MS_INK;c.lineWidth=lw;c.stroke();c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=J.w*.018;c.lineCap='round';c.beginPath();c.moveTo(J.x+J.w*.035,J.y+J.h*.12);c.lineTo(J.x+J.w*.035,J.y+J.h*.42);c.moveTo(J.x+J.w*.035,J.y+J.h*.48);c.lineTo(J.x+J.w*.035,J.y+J.h*.52);c.stroke();
   [[J.x-t,1],[J.r+t,-1]].forEach(([x,s])=>{c.save();c.translate(x+s*t*.5,J.y);msBox(c,-t*.95,-t*.45,t*1.9,t*.9,t*.45);c.fillStyle='#F2A900';c.fill();c.strokeStyle=MS_INK;c.lineWidth=lw;c.stroke();c.restore()});
   // its face

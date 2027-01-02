@@ -2,26 +2,27 @@
 /* The jar (51) was good, but its eleven levels had one place and one gesture. Same aim everywhere: make the number at the top,
    which changes during the game. Three hearts, no clock, a place per level. k =
    jar     51-bouboules.js. lean: the jar rocks.
-   link    the Bouboules rise from the floor, row after row: draw a line between neighbours that make the number. A wrong line
-           brings a row at once; a heart is lost when they reach the top. by: how many make the number (3: exactly three);
-           ice: some are frozen until a friend bursts beside them.
+   link    the Bouboules rise from the floor, without a stop: draw a line between neighbours that make the number, as many as she
+           wants (Glums, 2 January). Four or more blow up all around the last one (and the first one, from five). Those of a wrong line sleep a while; a heart is lost when
+           they reach the top. min: at least that many; ice: some are frozen until a friend bursts beside them.
    train   they roll towards the tunnel: touch the one that goes with yours. Each success pulls the train back, and two who meet
            and make the number burst too; a wrong one gets in the train. two: two trains; rush: they hurry now and then.
    bubs    bubbles rise towards the thorns: slide one onto her friend. duo: some hold two Bouboules; wind: gusts.
+   heat: good answers in a row make everything a little quicker, a mistake slows it down.
    After a lost game the level comes back a little easier (boubEase). demo: the game plays by itself on its poster. */
 const BOUB_P=[
- {n0:/*i18n*/'Le bocal',bg:'decor/maths-0',k:'jar',d:0},
- {n0:/*i18n*/'La forêt',bg:'decor/maths-1',k:'link',T:[5,6,7],per:5,rise:20},
- {n0:/*i18n*/'Sous la mer',bg:'decor/geo-1',k:'bubs',T:[6,7,8],per:5,up:24,gap:4.1},
- {n0:/*i18n*/'Le petit train',bg:'decor/lecture-2',k:'train',T:[7,8,9],per:5,v:.5},
- {n0:/*i18n*/'Le laboratoire',bg:'decor/science-3',k:'jar',d:5},
- {n0:/*i18n*/'La grotte',bg:'decor/histoire-0',k:'link',by:3,T:[7,8,9,10],per:4,rise:19,say:/*i18n*/'Relie trois Bouboules ! Ensemble, elles font le nombre du haut.'},
- {n0:/*i18n*/'Dans les nuages',bg:'decor/lecture-3',k:'bubs',T:[8,9,10,11],per:4,up:20,gap:3.5,duo:1,wind:1,say:/*i18n*/'Glisse une bulle sur son amie ! Attention, certaines cachent deux Bouboules !'},
- {n0:/*i18n*/'Les deux trains',bg:'decor/geo-3',k:'train',two:1,rush:1,T:[9,10,11,12],per:4,v:.33,say:/*i18n*/'Deux trains arrivent ! Ne laisse aucun des deux entrer dans le tunnel !'},
- {n0:/*i18n*/'Sur le bateau',bg:'decor/geo-0',k:'jar',d:8,lean:1,say:/*i18n*/'Le bocal se balance ! Fais le nombre du haut avec deux Bouboules !'},
- {n0:/*i18n*/'La montagne gelée',bg:'decor/geo-2',k:'link',by:3,free:1,ice:1,T:[12,10,14,15],per:4,rise:15,say:/*i18n*/'Relie deux ou trois Bouboules ! Fais éclater leurs voisines pour libérer celles qui sont gelées !'},
- {n0:/*i18n*/'La grande parade',say:/*i18n*/'C’est la grande parade ! Gagne les quatre jeux à la suite !',trip:[{bg:'decor/histoire-0',k:'link',by:3,free:1,T:[10,12],per:3,rise:15},{bg:'decor/lecture-3',k:'bubs',T:[10,12],per:3,up:15,gap:2.5,duo:1,wind:1},{bg:'decor/geo-3',k:'train',two:1,rush:1,T:[10,13],per:3,v:.33},{bg:'decor/dictee-1',k:'jar',d:9,goal:8}]}];
-const BOUB_RULE={jar:()=>boubRule(),link:()=>tt('Relie deux Bouboules qui se touchent ! Ensemble, elles font le nombre du haut. Vite, elles montent !'),train:()=>tt('Touche celle qui va avec ta Bouboule ! Ensemble, elles font le nombre du haut. Vite, le train avance !'),bubs:()=>tt('Glisse une bulle sur son amie ! Ensemble, elles font le nombre du haut. Attention aux piquants !')};
+ {n0:/*i18n*/'Le bocal',bg:'decor/maths-0',k:'jar',d:2,pour:7,sulk:7},
+ {n0:/*i18n*/'La forêt',bg:'decor/maths-1',k:'link',T:[6,7,8,10],per:5,rise:13.5},
+ {n0:/*i18n*/'Sous la mer',bg:'decor/geo-1',k:'bubs',T:[6,7,8,10],per:5,up:22,gap:3.8},
+ {n0:/*i18n*/'Le petit train',bg:'decor/lecture-2',k:'train',T:[7,8,9,10],per:5,v:.68},
+ {n0:/*i18n*/'Le laboratoire',bg:'decor/science-3',k:'jar',d:7,pour:7,sulk:5},
+ {n0:/*i18n*/'La grotte',bg:'decor/histoire-0',k:'link',min:3,T:[8,10,11,12],per:5,rise:11.5,say:/*i18n*/'Relie au moins trois Bouboules ! Ensemble, elles font le nombre du haut.'},
+ {n0:/*i18n*/'Dans les nuages',bg:'decor/lecture-3',k:'bubs',T:[9,10,11,12],per:5,up:19,gap:3.2,duo:1,wind:1,say:/*i18n*/'Glisse une bulle sur son amie ! Attention, certaines cachent deux Bouboules !'},
+ {n0:/*i18n*/'Les deux trains',bg:'decor/geo-3',k:'train',two:1,rush:1,T:[10,11,12,13],per:5,v:.39,say:/*i18n*/'Deux trains arrivent ! Ne laisse aucun des deux entrer dans le tunnel !'},
+ {n0:/*i18n*/'Sur le bateau',bg:'decor/geo-0',k:'jar',d:9,lean:1,pour:7,sulk:5,say:/*i18n*/'Le bocal se balance ! Fais le nombre du haut avec deux Bouboules !'},
+ {n0:/*i18n*/'La montagne gelée',bg:'decor/geo-2',k:'link',ice:1,T:[12,14,15,18],per:5,rise:10.5,say:/*i18n*/'Relie les Bouboules qui font le nombre du haut ! Fais éclater leurs voisines pour libérer celles qui sont gelées !'},
+ {n0:/*i18n*/'La grande parade',say:/*i18n*/'C’est la grande parade ! Gagne les quatre jeux à la suite !',trip:[{bg:'decor/histoire-0',k:'link',min:3,ice:1,T:[12,15],per:4,rise:11},{bg:'decor/lecture-3',k:'bubs',T:[12,14],per:4,up:15,gap:2.4,duo:1,wind:1},{bg:'decor/geo-3',k:'train',two:1,rush:1,T:[12,15],per:4,v:.46},{bg:'decor/dictee-1',k:'jar',d:10,goal:10,pour:7,lean:1,sulk:5}]}];
+const BOUB_RULE={jar:()=>boubRule(),link:()=>tt('Relie des Bouboules qui se touchent ! Ensemble, elles font le nombre du haut. Vite, elles montent !'),train:()=>tt('Touche celle qui va avec ta Bouboule ! Ensemble, elles font le nombre du haut. Vite, le train avance !'),bubs:()=>tt('Glisse une bulle sur son amie ! Ensemble, elles font le nombre du haut. Attention aux piquants !')};
 const boubSayL=l=>BOUB_P[l].say?tc(BOUB_P[l].say):BOUB_RULE[BOUB_P[l].k]();
 function boubRules(){return[...new Set(BOUB_P.map((P,l)=>boubSayL(l)))]}
 const BOUB_COL=[['#F472B6','#D94F97'],['#F97316','#D65A08'],['#FDE047','#E9BE1B'],['#22C55E','#17A04A'],['#38BDF8','#1B98D6'],['#A78BFA','#8464E0'],['#E5484D','#C2313A'],['#86EFAC','#58CC84'],['#F2A900','#CC8A00']];
@@ -32,11 +33,11 @@ function boubBall(c,n,r,R,{lx=0,ly=0,mood='',q=0}={}){const f=BOUB_COL[(n-1)%BOU
  c.drawImage(msKeep(K,'x',z*2,z*2,R,x=>{x.translate(z,z);msShape(x,()=>{x.beginPath();x.arc(0,0,r*.95,0,7)},r,f[0],f[1],lw);x.font=`700 ${r*(n>9?.92:1.12)}px Fredoka,Nunito,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.strokeStyle=MS_INK;x.lineWidth=r*.2;x.strokeText(n,0,r*.3);x.fillStyle='#fff';x.fillText(n,0,r*.3)}),-z,-z,z*2,z*2);
  [-1,1].forEach(s=>msEye(c,s*r*.3,-r*.44,r*.19,lx,ly,mood,lw*.75));c.restore()}
 function miniBouboules(cat){const lv=miniLv('bouboules'),P=BOUB_P[lv],Q=boubFirst(lv),n=P.trip?P.trip.length:boubN(P);
- miniAffiche('bouboules',{say:boubSayL(lv),decor:Q.bg.replace('decor/',''),hero:'',but:P.trip?tt('{n} jeux',{n}):P.by===3&&!P.free?tt('{n} lignes',{n}):tt('{n} paires',{n}),pic:'<span class="afduo"><i></i><i></i></span>',start:()=>{msSounds(BOUB_SONS);boubStart(cat)},live:()=>boubStart(cat,view().querySelector('.afhero'))})}
+ miniAffiche('bouboules',{say:boubSayL(lv),decor:Q.bg.replace('decor/',''),hero:'',but:P.trip?tt('{n} jeux',{n}):P.k==='link'?tt('{n} lignes',{n}):tt('{n} paires',{n}),pic:'<span class="afduo"><i></i><i></i></span>',start:()=>{msSounds(BOUB_SONS);boubStart(cat)},live:()=>boubStart(cat,view().querySelector('.afhero'))})}
 function boubStart(cat,host){const lv=miniLv('bouboules'),P=boubFirst(lv);return P.k==='jar'?boubPlay(cat,host,{P,won:()=>{boubEase[lv]=0},lost:()=>{boubEase[lv]=(boubEase[lv]||0)+1}}):boubJeux(cat,host)}
 function boubJeux(cat,host){
- const demo=!!host,lv=miniLv('bouboules'),TRIP=BOUB_P[lv].trip&&!demo?BOUB_P[lv].trip:[boubFirst(lv)],ease=demo?0:Math.min(2,boubEase[lv]||0),sfxAt=demo?()=>true:window.sfxAt,sfx=demo?()=>{}:window.sfx,HEART=3,total=TRIP.reduce((a,p)=>a+boubN(p),0);
- let P=TRIP[0],leg=0,M=null,lives=HEART,done=0,score=0,mode='wait',u=60,TG=P.T[0],rd=0,pairs=0,combo=0,comboT=0,best=0,finger=null,auto=0,shade=0,wow=0;TRIP.forEach(p=>msPic(`art/${p.bg}.webp`));
+ const demo=!!host,lv=miniLv('bouboules'),TRIP=BOUB_P[lv].trip&&!demo?BOUB_P[lv].trip:[boubFirst(lv)],ease=demo?0:Math.min(2,boubEase[lv]||0),sfxAt=demo?()=>true:window.sfxAt,sfx=demo?()=>{}:window.sfx,HEART=3,HOT=demo?1:2.2-.3*ease,total=TRIP.reduce((a,p)=>a+boubN(p),0);
+ let P=TRIP[0],leg=0,M=null,lives=HEART,done=0,score=0,mode='wait',u=60,TG=P.T[0],rd=0,pairs=0,combo=0,comboT=0,best=0,heat=1,finger=null,auto=0,shade=0,wow=0;TRIP.forEach(p=>msPic(`art/${p.bg}.webp`));
  const face=()=>`${TG<=10?`<span class="bbten">${'<i></i>'.repeat(TG)}</span>`:''}<b>${TG}</b>`;
  const S=miniStage({cls:'bb bj',host,onQuit:()=>{hush();miniBouboules(cat)},size(){u=Math.min(S.W,S.H)/10;M&&M.size()},step,draw,down:p=>{if(mode==='play'&&M.down)M.down(p)},move:p=>{if(mode==='play'&&M.move)M.move(p)},up:(p,no)=>{if(M&&M.up)M.up(p,no)},
   hud:`<button class="msquit" type="button" aria-label="${esc(tt('Quitter le jeu'))}">✕</button><div class="bbcard">${face()}</div><div class="bbline"><span class="bbbar"><i></i></span><span class="bblives">${'<img src="art/bord/lw/2764.webp" alt="">'.repeat(HEART)}</span></div>`});
@@ -44,12 +45,12 @@ function boubJeux(cat,host){
  const top=()=>demo&&S.H<=235?u*.3:S.q('.mshud').getBoundingClientRect().bottom-S.el.getBoundingClientRect().top+u*.12;
  const wait=(f,ms)=>S.later(()=>{if(mode!=='end')f()},ms),col=n=>BOUB_COL[(n-1)%BOUB_COL.length][0],V=()=>1-.16*ease;
  // some Bouboules burst together: what they make is written where they were
- function good(L,x,y){comboT=3.2;combo++;best=Math.max(best,combo);score+=10+Math.min(combo-1,6)*3;sfxAt('fx2/gros-pop',.7,0,.9+Math.min(combo,8)*.1)||sfx('pop');sfxAt('fx/xylo',.5,60,Math.pow(2,[0,2,4,5,7,9,11,12][Math.min(combo-1,7)]/12));
+ function good(L,x,y){comboT=3.2;combo++;best=Math.max(best,combo);heat=Math.min(HOT,heat+.07);score+=10+Math.min(combo-1,6)*3;sfxAt('fx2/gros-pop',.7,0,.9+Math.min(combo,8)*.1)||sfx('pop');sfxAt('fx/xylo',.5,60,Math.pow(2,[0,2,4,5,7,9,11,12][Math.min(combo-1,7)]/12));
   S.burst(x,y,demo?12:26,[...L.map(col),'#FDE047'],demo?.4:.8);S.ring(x,y,u*1.7);S.jolt(.2);S.pill(L.join(' + ')+' = '+TG,x,y-u*.5,'#1E7D43',demo?1:1.3);if(demo){pairs++;return}
   if(combo>=3){S.shout(combo>=6?tt('INCROYABLE !'):combo>=4?tt('Super combo !'):tt('Combo !'),900);sfxAt('neuf/youpi',.4,100,1+combo*.04)}
   done++;pairs++;hud();if(mode!=='play')return;if(pairs>=boubN(P))next();else if(pairs%P.per===0){rd++;wait(change,650);mode='turn'}}
- function oops(x,y,t=tt('Pas celle-là !')){if(demo)return;combo=0;sfxAt('ko',.3)||sfx('ko');S.jolt(.3);S.pill(t,x,y,'#C2410C',1.1)}
- function bad(x,y,t){if(demo)return;combo=0;lives--;hud();S.jolt(.9);sfxAt('fx2/ressort',.5,0,.7);S.pill(t,x,y,'#C81E1E',1.4);if(lives<=0){mode='end';boubEase[lv]=(boubEase[lv]||0)+1;S.later(()=>{S.shout(tt('Presque !'),1500);sfxAt('fx2/souffle',.6)},500);S.later(()=>over(false),2300)}}
+ function oops(x,y,t=tt('Pas celle-là !')){if(demo)return;combo=0;heat=Math.max(1,heat-.12);sfxAt('ko',.3)||sfx('ko');S.jolt(.3);S.pill(t,x,y,'#C2410C',1.1)}
+ function bad(x,y,t){if(demo)return;combo=0;heat=Math.max(1,heat-.3);lives--;hud();S.jolt(.9);sfxAt('fx2/ressort',.5,0,.7);S.pill(t,x,y,'#C81E1E',1.4);if(lives<=0){mode='end';boubEase[lv]=(boubEase[lv]||0)+1;S.later(()=>{S.shout(tt('Presque !'),1500);sfxAt('fx2/souffle',.6)},500);S.later(()=>over(false),2300)}}
  const over=won=>{S.stop();miniEnd('bouboules',score+(won?lives*20:0),()=>boubStart(cat),`${done} / ${total}`+(best>1?' · '+tt('meilleur combo : {n}',{n:best}):''),won)};
  // the number changes: the card turns over, the narrator says it, those too big for it leave
  function card(){const c=S.q('.bbcard');c.innerHTML=face();if(demo)return;c.animate([{transform:'rotateX(90deg) scale(1)'},{transform:'rotateX(0) scale(1.9) translateY(18%)',offset:.3},{transform:'scale(1.75) translateY(18%)',offset:.75},{transform:'scale(1)'}],{duration:1300,easing:'ease-out'});S.later(()=>boubSay(TG),350)}
@@ -59,38 +60,43 @@ function boubJeux(cat,host){
  function open(){M=JEUX[P.k]();M.size();mode='play';card()}
  const JEUX={
  // ---------- draw a line
- link(){const BY=P.by||2,LO=P.by===3&&!P.free?3:2;let cols=8,rows=6,s=80,x0=0,fl=0,tp=0,G=[],k=0,fast=0,path=[],at=null,shake=0,fall=[],F=null,age=0;const big=()=>BY===3?Math.min(TG-2,9):TG-1;
-  const num=()=>BY===3?1+Math.floor(Math.pow(Math.random(),1.25)*big()):rnd(1,big()),mk=n=>({n,y:null,t:0,sq:0,ice:0});
+ link(){const LO=P.min||2;let cols=8,rows=6,s=80,x0=0,fl=0,tp=0,G=[],k=0,v=1,path=[],at=null,shake=0,fall=[],F=null,age=0;const big=()=>Math.min(TG-LO+1,9);
+  const num=()=>1+Math.floor(Math.pow(Math.random(),1.15)*big()),mk=n=>({n,y:null,t:0,sq:0,ice:0,nap:0});
   const px=c=>x0+(c+.5)*s,py=i=>fl-(i+k-.5)*s;/* the row 0 is still under the floor */
   // the row to come always brings an answer of its own
-  function row(){const L=Array.from({length:cols},()=>mk(num())),i=rnd(0,cols-BY);let left=TG;for(let j=0;j<LO;j++){const n=j===LO-1?left:rnd(1,Math.max(1,Math.min(big(),left-(LO-1-j))));L[i+j].n=n;left-=n}if(L[i].n>TG-1)L[i].n=TG-1;if(P.ice)L.forEach((b,j)=>{if((j<i||j>=i+LO)&&Math.random()<.22)b.ice=1});return L}
+  function row(){const L=Array.from({length:cols},()=>mk(num())),i=rnd(0,cols-3);let left=TG;for(let j=0;j<LO;j++){const n=j===LO-1?left:rnd(Math.max(1,left-9*(LO-1-j)),Math.min(big(),left-(LO-1-j)));L[i+j].n=n;left-=n}if(P.ice)L.forEach((b,j)=>{if((j<i||j>=i+LO)&&Math.random()<.22)b.ice=1});return L}
   function add(){const L=row();G.forEach((g,c)=>g.unshift(L[c]))}
-  const near=(a,b)=>a.c!==b.c||a.i!==b.i?Math.abs(a.c-b.c)<2&&Math.abs(a.i-b.i)<2:false,ball=q=>G[q.c]&&G[q.c][q.i],ok=q=>q.i>0&&ball(q)&&!ball(q).ice&&!ball(q).go;
+  const near=(a,b)=>a.c!==b.c||a.i!==b.i?Math.abs(a.c-b.c)<2&&Math.abs(a.i-b.i)<2:false,ball=q=>G[q.c]&&G[q.c][q.i],ok=q=>q.i>0&&ball(q)&&!ball(q).ice&&!ball(q).nap&&!ball(q).go;
   function all(){const o=[];G.forEach((g,c)=>g.forEach((b,i)=>{const q={c,i};if(ok(q))o.push(q)}));return o}
-  function sol(){const A=shuffle(all()),go=(p,left)=>{if(!left&&p.length>=LO)return p;if(p.length>=BY||left<=0)return null;for(const q of A)if(near(q,p[p.length-1])&&!p.some(o=>o.c===q.c&&o.i===q.i)){const r=go([...p,q],left-ball(q).n);if(r)return r}return null};for(const q of A){const r=go([q],TG-ball(q).n);if(r)return r}return null}
-  const find=p=>{let o=null,d=s*.56;all().forEach(q=>{const e=Math.hypot(px(q.c)-p.x,py(q.i)-p.y);if(e<d){d=e;o=q}});return o};
-  function reach(p){const q=find(p);if(!q)return;const i=path.findIndex(o=>o.c===q.c&&o.i===q.i),n=path.length;if(i>=0){if(i===n-2)path.pop();return}if(n<BY&&near(q,path[n-1]))path.push(q);else if(n===BY&&near(q,path[n-2]))path[n-1]=q;else return;sfxAt('fx2/plop3',.4,0,.9+path.length*.2);ball(q).sq=1}
+  function sol(){const A=shuffle(all()),go=(p,left)=>{if(!left&&p.length>=LO)return p;if(p.length>=4||left<=0)return null;for(const q of A)if(near(q,p[p.length-1])&&!p.some(o=>o.c===q.c&&o.i===q.i)){const r=go([...p,q],left-ball(q).n);if(r)return r}return null};for(const q of A){const r=go([q],TG-ball(q).n);if(r)return r}return null}
+  const find=p=>{let o=null,d=s*(path.length?.44:.58);all().forEach(q=>{const e=Math.hypot(px(q.c)-p.x,py(q.i)-p.y);if(e<d){d=e;o=q}});return o};
+  function reach(p){const q=find(p);if(!q)return;const i=path.findIndex(o=>o.c===q.c&&o.i===q.i),n=path.length;if(i>=0){if(i===n-2)path.pop();return}if(!near(q,path[n-1]))return;path.push(q);sfxAt('fx2/plop3',.4,0,.9+Math.min(path.length,8)*.14);ball(q).sq=1}
   function end(){const L=path.map(ball),Q=path;path=[];at=null;if(L.length<2||L.some(b=>!b))return;const sum=L.reduce((a,b)=>a+b.n,0),x=Q.reduce((a,q)=>a+px(q.c),0)/Q.length,y=Q.reduce((a,q)=>a+py(q.i),0)/Q.length;
-   if(sum===TG&&L.length>=LO){L.forEach(b=>b.go=1);Q.forEach(q=>[[0,1],[1,0],[0,-1],[-1,0]].forEach(([a,b])=>{const o=ball({c:q.c+a,i:q.i+b});if(o&&o.ice&&q.i+b>0){o.ice=0;S.burst(px(q.c+a),py(q.i+b),10,['#BAE6FD','#fff'],.4);sfxAt('fx/xylo',.3,0,2)}}));G=G.map(g=>g.filter(b=>!b.go));k=Math.max(0,k-.22);good(L.map(b=>b.n),x,y)}
-   else{L.forEach(b=>b.sh=.6);fast=1;oops(x,y-s*.5,sum===TG?tt('Il en faut trois !'):L.map(b=>b.n).join(' + ')+' = '+sum)}}
-  function start(){G=Array.from({length:cols},()=>[]);for(let i=0;i<(demo?rows-1:BY===3?4:3);i++)add();k=demo?1:.2;if(demo)add()}
+   if(sum===TG&&L.length>=LO){L.forEach(b=>b.go=1);Q.forEach(q=>[[0,1],[1,0],[0,-1],[-1,0]].forEach(([a,b])=>{const o=ball({c:q.c+a,i:q.i+b});if(o&&o.ice&&q.i+b>0){o.ice=0;S.burst(px(q.c+a),py(q.i+b),10,['#BAE6FD','#fff'],.4);sfxAt('fx/xylo',.3,0,2)}}));if(L.length>3){const Z=L.length>4?[Q[0],Q[Q.length-1]]:[Q[Q.length-1]];Z.forEach(q=>S.ring(px(q.c),py(q.i),s*1.9,'#FDE047'));Z.forEach(q=>G.forEach((g,c)=>g.forEach((o,i)=>{if(i>0&&!o.go&&Math.abs(c-q.c)<2&&Math.abs(i-q.i)<2){o.go=1;S.burst(px(c),py(i),8,[col(o.n),'#fff'],.5)}})));S.jolt(.6);sfxAt('fx/popper',.5)}G=G.map(g=>g.filter(b=>!b.go));good(L.map(b=>b.n),x,y)}
+   else{L.forEach(b=>{b.sh=.6;b.nap=P.nap||5});oops(x,y-s*.5,sum===TG?tt('Il en faut au moins trois !'):L.map(b=>b.n).join(' + ')+' = '+sum)}}
+  // nobody goes together any more: one of them changes her number
+  function help(){const A=shuffle(all()).filter(q=>ball(q).n<TG);for(const q of A){let p=[q],left=TG-ball(q).n;while(p.length<LO){const o=A.find(o=>near(o,p[p.length-1])&&!p.some(z=>z.c===o.c&&z.i===o.i));if(!o)break;const n=p.length===LO-1?left:Math.max(1,Math.min(left-1,ball(o).n));if(n<1||n>9)break;p.push(o);o.n=n;left-=n}if(p.length===LO&&!left){p.slice(1).forEach(o=>{const b=ball(o);if(b.n!==o.n){b.n=o.n;b.sq=1;S.ring(px(o.c),py(o.i),s*.6)}});F=p;return}}}
+  function start(){G=Array.from({length:cols},()=>[]);for(let i=0;i<(demo?rows-1:4);i++)add();k=demo?1:.2;if(demo)add()}
   function spill(){const y=tp+s*.5;G=G.map((g,c)=>{const keep=g.slice(0,Math.max(2,Math.ceil(rows*.42)));g.slice(keep.length).forEach((b,j)=>fall.push({n:b.n,x:px(c),y:py(keep.length+j),vx:(Math.random()-.5)*S.W*.7,vy:-S.H*(.5+Math.random()*.6)}));return keep});bad(S.W/2,y+s,tt('Trop haut !'));sfxAt('neuf/atchoum',.5,0,1.2)}
   return{size(){const t=top()+u*.35,A=S.H-t-u*.25;cols=S.W>S.H?8:6;if(G.length&&G.length!==cols){const all=G.flat().filter(Boolean);G=Array.from({length:cols},()=>[]);all.forEach((b,i)=>G[i%cols].push(b))}s=Math.min(S.W*.97/cols,u*1.45,A/(demo?3.6:5.6));rows=Math.max(3,Math.floor(A/s));fl=S.H-u*.25;tp=fl-rows*s;x0=(S.W-cols*s)/2;if(!G.length)start()},
-   change(){G.forEach((g,c)=>g.forEach((b,i)=>{if(b.n>big()||b.n>=TG)fall.push({n:b.n,x:px(c),y:py(i),vx:(Math.random()-.5)*S.W,vy:-S.H*(.5+Math.random()*.5)})}));G=G.map(g=>g.filter(b=>b.n<=big()&&b.n<TG));add();k=0;fast=Math.max(fast,.6)},
+   change(){G.forEach((g,c)=>g.forEach((b,i)=>{if(b.n>big()||b.n>=TG)fall.push({n:b.n,x:px(c),y:py(i),vx:(Math.random()-.5)*S.W,vy:-S.H*(.5+Math.random()*.5)})}));G=G.map(g=>g.filter(b=>b.n<=big()&&b.n<TG));age=.4},
    down(p){path=[];const q=find(p);if(q){path=[q];at=p;ball(q).sq=1;sfxAt('fx2/plop3',.35)}},move(p){if(!path.length)return;const a=at||p,n=Math.ceil(Math.hypot(p.x-a.x,p.y-a.y)/(s*.3))||1;for(let i=1;i<=n;i++)reach({x:a.x+(p.x-a.x)*i/n,y:a.y+(p.y-a.y)*i/n});at=p},up(p,no){if(no){path=[];return}if(mode==='play')end();else path=[]},
    party(){G.forEach((g,c)=>g.forEach((b,i)=>S.later(()=>S.burst(px(c),py(i),8,[col(b.n),'#fff'],.5),(c+i)*60)));S.later(()=>{G=G.map(()=>[])},250)},
    step(dt){const hi=Math.max(...G.map(g=>g.length));fall.forEach(f=>{f.vy+=S.H*2*dt;f.x+=f.vx*dt;f.y+=f.vy*dt});fall=fall.filter(f=>f.y<S.H+s);age-=dt;
-    if(!path.length&&age<=0){age=.5;F=mode==='play'?sol():null;if(!F&&mode==='play')fast=Math.max(fast,1)}
-    if(!demo&&mode==='play'){if(!path.length||fast<=0)k+=dt*(fast>0?2.2:V()*(hi<=3?3:1)*(1+rd*.07)/P.rise);if(k>=1){k-=1;fast=Math.max(0,fast-1);path=path.map(q=>({c:q.c,i:q.i+1}));add();age=0;sfxAt('fx2/bois-toc',.12);if(Math.max(...G.map(g=>g.length))-1>rows)spill()}}
-    G.forEach((g,c)=>g.forEach((b,i)=>{const y=py(i);b.t+=dt;b.sq=Math.max(0,b.sq-dt*4);b.sh=Math.max(0,(b.sh||0)-dt);b.y=b.y==null||b.y>y?y:b.y+Math.min(y-b.y,dt*s*13)}));
+    if(!path.length&&age<=0){age=.5;F=mode==='play'?sol():null;if(!F&&mode==='play')help()}
+    // they rise all the time, always smoothly: quicker while there are few of them
+    if(!demo&&mode==='play'){const to=hi<=3?4:hi<=4?1.8:1;v+=(to-v)*Math.min(1,dt*1.2);k+=dt*v*V()*heat*(1+rd*.1)/P.rise;if(k>=1){k-=1;path=path.map(q=>({c:q.c,i:q.i+1}));add();if(Math.max(...G.map(g=>g.length))-1>rows)spill()}}
+    G.forEach((g,c)=>g.forEach((b,i)=>{const y=py(i);b.t+=dt;b.sq=Math.max(0,b.sq-dt*4);b.nap=Math.max(0,b.nap-dt);b.sh=Math.max(0,(b.sh||0)-dt);b.y=b.y==null||b.y>y?y:b.y+Math.min(y-b.y,dt*s*13)}));
     if(demo){if(!F){if(age<.1){G=[];start()}return}auto+=dt;const A=F.map(q=>({x:px(q.c),y:py(q.i)})),f=Math.min(A.length-1,Math.max(0,(auto-.5)*1.3)),i=Math.floor(f),b=A[Math.min(i+1,A.length-1)],p={x:A[i].x+(b.x-A[i].x)*(f-i),y:A[i].y+(b.y-A[i].y)*(f-i)};finger=p;if(auto>.45){if(!path.length)this.down(A[0]);this.move(p)}if(auto>.9+(A.length-1)/1.3){const q=F;this.up(p);auto=0;F=null;age=.7;if(G.some(g=>g.length<rows-1))G.forEach(g=>{while(g.length<rows+1)g.push(mk(num()))})}}},
+   test(W){const o=W.map((n,j)=>({c:j+1,i:1+j%2}));o.forEach((q,j)=>{const b=ball(q);if(b){b.n=W[j];b.ice=b.nap=0}});return o.map(q=>[px(q.c),py(q.i)])},
    pts(){const a=sol();return a&&a.map(q=>[px(q.c),py(q.i)])},/* for the checks */
    ai(){const a=sol();return a&&{k:'link',good:()=>{path=a;end()},bad:()=>{const A=shuffle(all());for(const q of A)for(const r of A)if(near(q,r)&&ball(q).n+ball(r).n!==TG){path=[q,r];return end()}}}},
    draw(c){const T=S.T,hi=Math.max(0,...G.map(g=>g.length))-1,warn=hi>=rows-1;c.save();msBox(c,x0-u*.14,tp-u*.14,cols*s+u*.28,fl-tp+u*.5,u*.3);c.fillStyle='rgba(255,253,246,.5)';c.fill();c.strokeStyle=warn&&Math.sin(T*9)>0?'#E5484D':'rgba(43,30,63,.55)';c.lineWidth=warn?6:3;c.stroke();c.clip();
-     if(path.length){c.lineCap=c.lineJoin='round';const A=path.map(q=>[px(q.c),py(q.i)]);if(at&&path.length<BY)A.push([at.x,at.y]);[[s*.34,'#fff'],[s*.2,'#7C3AED']].forEach(([w,f])=>{c.strokeStyle=f;c.lineWidth=w;c.beginPath();A.forEach((a,i)=>c[i?'lineTo':'moveTo'](a[0],a[1]));c.stroke()})}
-     G.forEach((g,cc)=>g.forEach((b,i)=>{const on=path.some(q=>q.c===cc&&q.i===i),x=px(cc)+(b.sh?Math.sin(T*50)*6:0);c.save();c.translate(x,b.y==null?py(i):b.y);if(i===0)c.globalAlpha=.55;if(on)c.scale(1.1,1.1);boubBall(c,b.n,s*.45,S.R,{mood:b.ice||i===0?'sleep':on?'joy':warn&&i>=rows-1?'fear':'',lx:Math.sin(T*.7+cc),ly:-.3,q:b.sq?Math.sin(b.sq*9)*b.sq*.12:0});
+     if(path.length){c.lineCap=c.lineJoin='round';const A=path.map(q=>[px(q.c),py(q.i)]);if(at)A.push([at.x,at.y]);[[s*.34,'#fff'],[s*.2,'#7C3AED']].forEach(([w,f])=>{c.strokeStyle=f;c.lineWidth=w;c.beginPath();A.forEach((a,i)=>c[i?'lineTo':'moveTo'](a[0],a[1]));c.stroke()})}
+     G.forEach((g,cc)=>g.forEach((b,i)=>{const on=path.some(q=>q.c===cc&&q.i===i),x=px(cc)+(b.sh?Math.sin(T*50)*6:0);c.save();c.translate(x,b.y==null?py(i):b.y);if(i===0)c.globalAlpha=.55;else if(b.nap)c.globalAlpha=.5;if(on)c.scale(1.1,1.1);boubBall(c,b.n,s*.45,S.R,{mood:b.ice||b.nap||i===0?'sleep':on?'joy':warn&&i>=rows-1?'fear':'',lx:Math.sin(T*.7+cc),ly:-.3,q:b.sq?Math.sin(b.sq*9)*b.sq*.12:0});
       if(b.ice){msBox(c,-s*.46,-s*.46,s*.92,s*.92,s*.16);c.fillStyle='rgba(186,230,253,.62)';c.fill();c.strokeStyle='#fff';c.lineWidth=s*.05;c.stroke();c.strokeStyle='#1B98D6';c.lineWidth=2;c.stroke();c.strokeStyle='rgba(255,255,255,.95)';c.lineWidth=s*.05;c.lineCap='round';c.beginPath();c.moveTo(-s*.32,-s*.16);c.lineTo(-s*.14,-s*.33);c.moveTo(-s*.32,0);c.lineTo(-s*.25,-s*.07);c.stroke()}c.restore()}));
-     c.restore();fall.forEach(f=>{c.save();c.translate(f.x,f.y);boubBall(c,f.n,s*.45,S.R,{mood:'fear'});c.restore()})}}},
+     c.restore();if(path.length>1&&at){const t=path.map(q=>ball(q).n).join(' + '),h=s*.62;c.font=`700 ${h*.7}px Fredoka,Nunito,sans-serif`;const w=c.measureText(t).width+h*.9,X=S.W/2,Y=tp-u*.02;msBox(c,X-w/2,Y-h/2,w,h,h/2);c.fillStyle='#fff';c.fill();c.strokeStyle=MS_INK;c.lineWidth=3;c.stroke();c.fillStyle='#7C3AED';c.textAlign='center';c.textBaseline='middle';c.fillText(t,X,Y+h*.04)}
+     fall.forEach(f=>{c.save();c.translate(f.x,f.y);boubBall(c,f.n,s*.45,S.R,{mood:'fear'});c.restore()})}}},
  // ---------- the train
  train(){let L=[],r=36,gap=74,hand=null,nx=null,hy=0,fly=null,rushT=9,rush=0;const RAIL={},TR=P.two?2:1,mk=n=>({n,d:null,sh:0,t:0});
   // a road: points, its length; where is the one who has rolled d?
@@ -108,7 +114,7 @@ function boubJeux(cat,host){
    change(){L.forEach(t=>{t.C.forEach(b=>{if(b.n>=TG){const[x,y]=spot(t.o,b.d);if(b.d>0)S.burst(x,y,8,[col(b.n),'#fff'],.5);b.n=top1();b.t=0}});t.D-=gap*2});nx=null;deal()},
    party(){L.forEach(t=>{t.C.forEach((b,i)=>{const[x,y]=spot(t.o,b.d);S.later(()=>S.burst(x,y,9,[col(b.n),'#fff'],.5),i*40)});t.C=[]})},
    step(dt){if(hand)hand.t+=dt;if(P.rush&&!demo&&mode==='play'){rushT-=dt;if(rushT<0){rush=2.4;rushT=11+Math.random()*5;S.pill(tt('Plus vite !'),S.W/2,top()+u*1.2,'#C2410C',1.2);sfxAt('fx/woosh',.4)}rush=Math.max(0,rush-dt)}
-    const gos=fly||mode!=='play'?0:1;L.forEach(t=>{t.D+=dt*gap*P.v*V()*(demo?.6:1)*(1+rd*.1)*(rush>0?2.6:1)*gos*(t.D<t.o.len*.3?2.4:1);fill(t);t.C.forEach((b,i)=>{const w=t.D-i*gap;b.d=b.d==null?w:b.d+Math.max(-dt*gap*9,Math.min(dt*gap*9,w-b.d));b.t+=dt;b.sh=Math.max(0,b.sh-dt)});
+    const gos=fly||mode!=='play'?0:1;L.forEach(t=>{t.D+=dt*gap*P.v*V()*heat*(demo?.6:1)*(1+rd*.1)*(rush>0?2.6:1)*gos*(t.D<t.o.len*.3?2.4:1);fill(t);t.C.forEach((b,i)=>{const w=t.D-i*gap;b.d=b.d==null?w:b.d+Math.max(-dt*gap*9,Math.min(dt*gap*9,w-b.d));b.t+=dt;b.sh=Math.max(0,b.sh-dt)});
      if(t.C[0]&&t.C[0].d>t.o.len&&mode==='play'){const[x,y]=spot(t.o,t.o.len);if(demo)t.D=t.o.len*.5;else{t.C.splice(0,4);t.D=Math.min(t.D-gap*4,t.o.len*.5);bad(x+(x>S.W/2?-u*2:u*2),y-r,tt('Dans le tunnel !'));if(hand&&!L.some(t=>t.C.some(b=>b.n+hand.n===TG)))deal()}}});
     if(fly){fly.t+=dt/.2;if(fly.t>=1){const f=fly,t=f.tr,i=t.C.indexOf(f.b);fly=null;if(i<0||mode!=='play'){if(!hand)deal();return}const[x,y]=spot(t.o,f.b.d);
       if(f.b.n+f.n===TG){burst(t,i,1,[f.n,f.b.n],x,y);wait(()=>meet(t,i),420)}else{const b=mk(f.n);b.d=f.b.d;t.C.splice(i+1,0,b);t.D+=gap;f.b.sh=b.sh=.6;oops(x,y-r,`${f.n} + ${f.b.n} = ${f.n+f.b.n}`)}if(mode!=='end')deal()}}
@@ -141,7 +147,7 @@ function boubJeux(cat,host){
    down(p){const b=at(p,null,1.35);if(b){drag={b,dx:b.x-p.x,dy:b.y-p.y,x:b.x,y:b.y};b.held=1;sfxAt('fx2/plop3',.35)}},move(p){if(!drag)return;drag.b.x=Math.max(r,Math.min(S.W-r,p.x+drag.dx));drag.b.y=Math.max(t0+r*1.3,Math.min(S.H-r*.6,p.y+drag.dy));drag.dx*=.9;drag.dy*=.9},
    up(p,no){if(!drag)return;const{b,x,y}=drag;drag=null;b.held=0;const o=at(b,b,1.5);if(o&&!no&&mode==='play')return join(b,o);b.back={x,y}},
    step(dt){if(P.wind&&!demo&&mode==='play'){gT-=dt;if(gT<0){gust=1.6;gT=6+Math.random()*4;gd=Math.random()<.5?-1:1;sfxAt('fx2/souffle',.5)}gust=Math.max(0,gust-dt)}
-    const A=S.H-t0,go=mode==='play'?1:.15,up=A/(P.up*(1+ease*.16))*(1+rd*.07)*(demo?1.3:1);sp-=dt*go;const lim=demo?4:9;if(mode==='play'&&sp<=0&&free().length<lim){spawn();sp=(demo?2:P.gap*(1+ease*.14))*(free().length<4?.45:1)}
+    const A=S.H-t0,go=mode==='play'?1:.15,up=A/(P.up*(1+ease*.16))*(1+rd*.1)*(demo?1.3:heat);sp-=dt*go*heat;const lim=demo?4:9;if(mode==='play'&&sp<=0&&free().length<lim){spawn();sp=(demo?2:P.gap*(1+ease*.14))*(free().length<4?.45:1)}
     free().forEach(b=>{b.t+=dt;b.hot=Math.max(0,b.hot-dt);b.sh=Math.max(0,b.sh-dt);if(b.held)return;if(b.back){b.x+=(b.back.x-b.x)*Math.min(1,dt*9);b.y+=(b.back.y-b.y)*Math.min(1,dt*9);if(Math.hypot(b.x-b.back.x,b.y-b.back.y)<3)b.back=null;return}
      b.vx*=1-dt*2.5;b.vy*=1-dt*2.5;b.y+=(-up*b.v*go*(b.hot?3.2:1)*(b.y>S.H-r*1.1?5:1)+b.vy)*dt;b.x+=(b.vx+Math.sin(S.T*.9+b.s)*u*.22+(gust>0?gd*u*3.2*Math.sin(gust/1.6*Math.PI):0))*dt;if(b.x<r){b.x=r;b.vx=Math.abs(b.vx)}if(b.x>S.W-r){b.x=S.W-r;b.vx=-Math.abs(b.vx)}if(b.y>S.H+r*1.1)b.y=S.H+r*1.1});
     // they keep a little apart, so that each can be taken
