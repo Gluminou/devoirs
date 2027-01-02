@@ -31,6 +31,6 @@ photo || repeat(' ', 60000)` (assez long pour que Claude la reçoive dans un fic
 
 Chaque signalement porte un `statut` (`nouveau`, `etude`, `attente` = attend la réponse de Glums, `corrige`, `essai`, `sans-suite`), une
 `carte` du backlog et une `note` courte. Claude les écrit après chaque lecture : `update public.signalements set statut = '…', carte = '…',
-note = '…' where id = …`. La page privée de Glums, https://claude.ai/artifact/DBYaJHJmK7rerh3jHErcU5, relit le serveur à chaque ouverture avec sa propre
+note = '…' where id = …`. La page privée « Bugs reçus » de Glums relit le serveur à chaque ouverture avec sa propre
 connexion Supabase : elle ne garde ni photo ni message, une photo effacée ici n'y est donc plus.
 Une photo à effacer à la demande d'un parent : `update public.signalements set photo = null where id = …`.
