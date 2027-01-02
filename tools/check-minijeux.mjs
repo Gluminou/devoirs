@@ -73,7 +73,7 @@ await Promise.all(ids.map(async id => { const { ctx, p, err } = await open('#min
       window.requestAnimationFrame = raf; window.setTimeout = st; window.miniEnd = me; return out; })) bad.push(x); }
   // JEU-161: every picture of its table exists; every level opens on its own place, swallows something, gets to the feast
   // and lets her go on; a living thing costs a heart
-  if (id === 'glouton') { for (const k of await p.evaluate(() => [...new Set([...GLOU_LV.flatMap(P => [...P.a, ...P.o]), ...GLOU_BIG])])) if (!existsSync(join(root, 'art/bord/lw', k + '.webp'))) bad.push('glouton : dessin absent, ' + k);
+  if (id === 'glouton') { for (const k of await p.evaluate(() => [...new Set([...GLOU_LV.flatMap(P => [...P.a, ...P.o, ...P.b])])])) if (!existsSync(join(root, 'art/bord/lw', k + '.webp'))) bad.push('glouton : dessin absent, ' + k);
     for (const l of await p.evaluate(() => GLOU_LV.map(P => P.d))) if (!existsSync(join(root, 'art/decor', l + '.webp'))) bad.push('glouton : décor absent, ' + l);
     const deux = await p.evaluate(() => GLOU_LV.flatMap((P, l) => P.a.filter(k => P.o.includes(k)).map(k => l + ' ' + k))); if (deux.length) bad.push('glouton : vivant et objet à la fois, ' + deux);
     await p.evaluate(() => store.set('devoirs.mini.glouton.open', 10)); // the closed levels too

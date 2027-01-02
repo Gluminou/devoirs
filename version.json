@@ -1,8 +1,9 @@
 {
-  "v": "202701021501",
-  "version": "4.197.0",
-  "date": "2027-01-02",
+  "v": "202701021631",
+  "version": "4.198.0",
+  "date": "2027-01-03",
   "notes": [
-    "Mini-jeux : les Bouboules sont refaites, avec quatre façons de jouer (bocal, relier, bulles, train), onze niveaux dans onze lieux et trois cœurs."
+    "Mini-jeux : le Glouton est refait, sans turbo, avec un monstre plus petit et quatre nouvelles façons de jouer (espace, nuit, volcan, fête foraine).",
+    "Mini-jeux : les Bouboules sont plus difficiles, avec des lignes sans limite et des chiffres qui ne changent plus."
   ]
 }
