@@ -664,6 +664,7 @@ window.PINYIN={
 "再补上剩下的":"zài bǔ shàng shèng xià de",
 "再见":"zài jiàn",
 "再试一次":"zài shì yí cì",
+"再试一次":"zài shì yí cì",
 "再试一次吧":"zài shì yí cì ba",
 "再说出前一个":"zài shuō chū qián yí gè",
 "再赢几场战斗就能打开":"zài yíng jǐ chǎng zhàn dòu jiù néng dǎ kāi",
