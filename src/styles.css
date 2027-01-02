@@ -1315,18 +1315,6 @@ html.rvlive #app,html.rvlive #app-updates{visibility:hidden}
 .minigame{display:flex;flex-direction:column;gap:10px;align-items:stretch}
 .mclockw{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.mclockw i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#34D399,#F5C542);border-radius:99px}
 .mscore{display:flex;align-items:center;justify-content:center;gap:6px;font-family:var(--display);font-size:26px}.mstar{width:30px;height:30px;object-fit:contain}
-/* Glums 22/12 (layout of the memory): the 12 cards always fit on the screen, without scrolling: 4 x 3 standing up,
-   6 x 2 on a wide screen lying down; the grid narrows when the screen is short (cards are 3/4, the head takes ~270px). */
-.memgrid{--c:var(--cp,4);--r:var(--rp,3);--mw:640px;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:10px;width:100%;margin:0 auto;
- max-width:min(var(--mw),calc((100dvh - 270px) / var(--r) * .75 * var(--c) + (var(--c) - 1) * 10px))}
-@media (orientation:landscape) and (min-width:700px){.memgrid{--c:var(--cl,6);--r:var(--rl,2);--mw:var(--mwl,900px)}}
-.memc{position:relative;aspect-ratio:3/4;border:0;padding:0;background:none;perspective:600px;cursor:pointer}
-.memc>span{position:absolute;inset:0;display:grid;place-items:center;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .35s ease;box-shadow:0 3px 8px rgba(0,0,0,.15)}
-.memc .mback{background:repeating-linear-gradient(45deg,var(--t-lecture),var(--t-lecture) 10px,color-mix(in srgb,var(--t-lecture) 80%,#fff) 10px 20px);border:3px solid #fff}.memc .mbi{display:grid;place-items:center;width:62%;aspect-ratio:1;border-radius:50%;background:#FFFDF6;box-shadow:0 2px 4px rgba(0,0,0,.2)}.memc .mbi img{width:78%;height:78%;object-fit:contain}
-.memc .mface{background:#FFFDF6;color:#2B1E3F;border:3px solid #fff;transform:rotateY(180deg);font-size:clamp(40px,10vw,60px)}.memc .mface.mw{font-family:var(--display);font-weight:700;font-size:clamp(16px,4.2vw,28px);hyphens:auto;padding:4px;text-align:center;word-break:break-word}
-.memc.up .mback{transform:rotateY(180deg)}.memc.up .mface{transform:none}
-.memc .mface .lwi{width:82%;height:82%;object-fit:contain}
-.memc.got .mface{background:color-mix(in srgb,#34D399 25%,var(--paper));animation:pop .4s ease-out}
 
 /* JEU-10: the reveal of a mini-game (12th victory): bubbles rise and pop (maths), or cards come and turn (Lecture),
    then the game's picture */
@@ -1600,14 +1588,6 @@ body.tfon{overflow:hidden}body.tfon>:not(#decor):not(#tframe):not(#tempsfini):no
 @keyframes affall{0%{transform:translate(calc(var(--x)*3),-34cqh) rotate(var(--r));opacity:0}12%{opacity:1}78%{transform:translate(0,20cqh) rotate(calc(var(--r)*-2)) scale(.9);opacity:1}90%,100%{transform:translate(0,28cqh) scale(.2);opacity:0}}
 .afpass{left:4%;top:30%;width:min(16cqw,20cqh);animation:afpass 3.2s ease-in-out infinite alternate}
 @keyframes afpass{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(16cqh) rotate(8deg)}}
-/* Mémory des mots: the word, then its picture, turn over */
-.afmem{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:4cqw;width:min(88cqw,150cqh);align-items:center}
-.afmem .memc{display:block;pointer-events:none}.afmem .memc>span{border:4px solid #2B1E3F;border-radius:20px}.afmem .memc .mface{color:#1F2A44}.afmem .memc .mface.mw{font-size:calc(135cqi/var(--n,6))}
-.afmem .m1{rotate:-6deg}.afmem .m2{rotate:4deg}.afmem .m3{rotate:-3deg}
-.afmem .m1 .mback,.afmem .m2 .mback{animation:afback 6s ease-in-out infinite both}.afmem .m1 .mface,.afmem .m2 .mface{animation:afface 6s ease-in-out infinite both}.afmem .m2>span{animation-delay:.9s!important}
-@keyframes afback{0%,6%{transform:none}14%,88%{transform:rotateY(180deg)}96%,100%{transform:none}}
-@keyframes afface{0%,6%{transform:rotateY(180deg)}14%,88%{transform:none}96%,100%{transform:rotateY(180deg)}}
-.afmem .afhand{left:calc(16.6% - min(24cqw,30cqh,92px)*.43);top:58%;animation:afturn 6s ease-in-out infinite both}
 @keyframes afturn{0%,3%{transform:none}6%,8%{transform:scale(.88)}11%{transform:none}19%{transform:translateX(30cqw)}22%,24%{transform:translateX(30cqw) scale(.88)}27%,40%{transform:translateX(30cqw)}50%,90%{transform:translate(15cqw,14cqh)}100%{transform:none}}
 /* Mots mêlés: the letters of the number light up one by one */
 .afmots{--c:min(82cqw/var(--n),(100cqh - 124px)/3,96px);display:grid;justify-items:center;gap:10px}.afmots>b{font-size:min(16cqh,46px)}
@@ -1636,7 +1616,7 @@ body.tfon{overflow:hidden}body.tfon>:not(#decor):not(#tframe):not(#tempsfini):no
 @media(orientation:landscape) and (min-width:900px) and (max-width:1100px){.aflv .mlv{gap:10px 6px}.aflv .mlvb{width:44px;height:44px}.aflv .mlvb[data-shut]{width:42px;height:42px}.aflv .mlvb.on{width:50px;height:50px}.affact{font-size:17px;gap:7px}.afpic{--p:36px}}
 @media(orientation:landscape) and (min-width:900px) and (max-height:800px){.affiche{padding:12px;gap:14px}.afside{gap:8px;padding:12px}.afsay{min-height:84px}.minirule,.minirule.long{font-size:20px}.minirule.mwhy{font-size:15px}.aflv{gap:10px;padding:4px 0}.aflv>p{font-size:17px}.aflv .mlv{row-gap:9px}.affact{min-height:56px}.afplay{min-height:70px;font-size:32px}}
 .afoff *{animation-play-state:paused!important} /* a game drawn over its poster: nothing moves behind it */
-@media(prefers-reduced-motion:reduce){.affiche *{animation:none!important}.affall{opacity:1;transform:translate(calc(var(--x)*3),calc((var(--i) - 3)*9cqh)) rotate(var(--r))}.afmots .hit{background:#86EFAC}.afmots .afhand{transform:translateX(var(--go))}.afmem .m1 .mback,.afmem .m2 .mback{transform:rotateY(180deg)}.afmem .m1 .mface,.afmem .m2 .mface{transform:none}}
+@media(prefers-reduced-motion:reduce){.affiche *{animation:none!important}.affall{opacity:1;transform:translate(calc(var(--x)*3),calc((var(--i) - 3)*9cqh)) rotate(var(--r))}.afmots .hit{background:#86EFAC}.afmots .afhand{transform:translateX(var(--go))}}
 .minicard .mlvl{font-weight:800}.mlvup{font-weight:800;color:#16A34A}
 
 /* JEU-44: the correction card of a wrong answer, the same in every subject (fixCard in 03-ecrans.js) */
@@ -1679,8 +1659,6 @@ body.tfon{overflow:hidden}body.tfon>:not(#decor):not(#tframe):not(#tempsfini):no
 .minicard small{flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:6px}.minicard small .mcat{margin:0}
 .minicard .mline{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
 .minicard .mmart b{font-size:18px;line-height:1.2;white-space:nowrap;font-weight:600}
-/* JEU-50: with up to 26 cards a word never breaks in the middle; its size follows the card (container query) */
-.memc{container-type:inline-size}.memc .mface.mw{font-size:clamp(11px,calc(140cqi / var(--n,6)),28px);word-break:normal;overflow-wrap:normal;hyphens:none}
 
 /* JEU-53: battle effects (30-effets-de-combat.js) */
 .fxlayer{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:visible}
@@ -1858,7 +1836,7 @@ html.cataon{overflow:hidden} /* a mini-game over the whole screen */
 .glbar b{position:absolute;inset:0;display:grid;place-items:center;font-size:21px;font-weight:700}.glbar img{position:absolute;top:50%;height:86%;transform:translate(-50%,-50%);transition:transform .3s,opacity .3s}.glbar img.got{opacity:0;transform:translate(-50%,-50%) scale(2)}.gl .bblives img{width:clamp(22px,4vw,32px);height:auto}
 .glclock{grid-column:2;grid-row:2;height:14px}.glclock i{width:100%;background:#22C55E;transition:none}.glclock[hidden]{display:none}
 /* JEU-166 « Tchac ! » and JEU-167 « La Tour des monstres »: their bar and their hearts, their pictures */
-.fru .glbar i{background:#4ADE80}.tou .glbar i{background:#FDE047}.cta .glbar{display:none}.af-chateaux .afhero{inset:0}.fru .bblives img,.tou .bblives img,.cta .bblives img{width:clamp(24px,4vw,34px);height:auto}
+.mem .glbar i{background:#F472B6}.fru .glbar i{background:#4ADE80}.tou .glbar i{background:#FDE047}.cta .glbar{display:none}.af-chateaux .afhero{inset:0}.fru .bblives img,.mem .bblives img,.tou .bblives img,.cta .bblives img{width:clamp(24px,4vw,34px);height:auto}
 .martch img{position:absolute;inset:auto 6% 0;width:88%;height:70%}.martch i{position:absolute;top:-4%;width:52%;height:52%}.martch i img{inset:0;width:100%;height:100%}
 .martch i:nth-of-type(1){left:4%;transform:rotate(-24deg);clip-path:inset(-10% 50% -10% -10%)}.martch i:nth-of-type(2){right:4%;transform:rotate(24deg);clip-path:inset(-10% -10% -10% 50%)}
 .martou img{position:absolute;width:46%;height:46%}.martou img:nth-child(1){bottom:-2%;left:26%}.martou img:nth-child(2){bottom:28%;left:32%;transform:rotate(5deg)}.martou img:nth-child(3){bottom:58%;left:25%;transform:rotate(-7deg)}

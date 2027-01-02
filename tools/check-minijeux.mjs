@@ -47,7 +47,7 @@ await Promise.all(ids.map(async id => { const { ctx, p, err } = await open('#min
     (places[name] ||= {})[id] = r.at; }
   await p.setViewportSize({ width: 1180, height: 820 });
   if (await p.$('.mlvb[data-shut]')) { const t = await p.evaluate(() => { const r = document.querySelector('.minirule'), a = r.textContent; document.querySelector('.mlvb[data-shut]').click(); return r.textContent !== a; }); if (!t) bad.push(id + " : un niveau fermé ne dit pas pourquoi"); }
-  if (['memory', 'motsmeles'].includes(id)) { await p.click('#cgo'); await p.waitForTimeout(300); if (await p.$('.affiche') || !await p.$('.minigame #mclock')) bad.push(id + ' : « Jouer ! » ne lance pas la partie'); }
+  if (id === 'motsmeles') { await p.click('#cgo'); await p.waitForTimeout(300); if (await p.$('.affiche') || !await p.$('.minigame #mclock')) bad.push(id + ' : « Jouer ! » ne lance pas la partie'); }
   // JEU-160: a game starts on « Jouer ! »; at every level the numbers differ from one turn to the next, the first drop finds
   // its friend, the number changes in time, and the cross leaves nothing behind
   if (id === 'bouboules') { const d = await p.evaluate(() => { const D = window._miniDemo; if (!D || !D.S.live) return 'ne joue pas'; for (let i = 0; i < 2400 && D.S.live; i++) D.S.tick(1 / 60); return D.S.live && !D.state().pairs ? 'ne trouve aucune paire' : ''; }); if (d) bad.push('bouboules : la partie de l’affiche ' + d);
@@ -66,6 +66,27 @@ await Promise.all(ids.map(async id => { const { ctx, p, err } = await open('#min
     await p.evaluate(() => store.set('devoirs.mini.glouton.open', 10)); // the closed levels too
     for (let l = 0; l <= 10; l++) { const r = await p.evaluate(l => { miniPick.glouton = l; glouPlay('science'); const M = _mini, s = M.state(), h = s.lives; for (let i = 0; i < 100; i++) M.S.tick(1 / 60); M.eat(true); const v = M.state().lives; for (let i = 0; i < 90; i++) M.S.tick(1 / 60); for (let i = 0; i < 120 && M.state().mode === 'play'; i++) M.eat(false); return { p: s.place, v: h - v, m: M.state().mode }; }, l);
       if (r.v !== 1 || r.m !== 'wait') bad.push(`glouton : niveau ${l} (${r.p}), cœurs perdus ${r.v}, puis ${r.m}`); await p.click('.msquit'); await p.waitForTimeout(80); if (await p.$('#mstage')) { bad.push('glouton : la croix ne ferme pas le jeu'); break; } } }
+  // JEU-218: the poster plays by itself; every level opens in its own place, has its rule, its sounds and three hearts, can be won (with no wrong answer) and
+  // is lost after three; the way to play is the one of its table; the cross leaves nothing behind
+  if (id === 'memory') {
+    for (const f of await p.evaluate(() => [...new Set(MEM_P.flatMap(P => P.trip || [P]).map(P => `art/${P.bg}.webp`)), ...MEM_SONS.map(n => `art/sfx/${n}.mp3`), ...miniWords(26).map(x => (miniLw(x.e).match(/lw\/([^.]+)/) || [])[1]).map(k => `art/bord/lw/${k}.webp`)])) if (!existsSync(join(root, f))) bad.push('memory : fichier absent, ' + f);
+// its cards turn with real timers: watched as it plays, not stepped
+    await p.waitForFunction(() => window._miniDemo && _miniDemo.state().done > 0, null, { timeout: 25000 }).catch(() => bad.push('memory : la partie de l’affiche ne trouve rien'));
+    await p.evaluate(() => store.set('devoirs.mini.memory.open', 10));
+    const res = await p.evaluate(() => { const out = [], wait = window.setTimeout, end = window.miniEnd, raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0;
+      const run = (l, win) => { miniPick.memory = l; memEase[l] = 0; let Q = [], now = 0, res = '', cd = 0, kinds = new Set(); window.setTimeout = (f, ms) => { Q.push([now + (ms || 0) / 1000, f]); return 0; }; window.miniEnd = (a, b, c, d, won) => { res = won ? 'gagné' : 'perdu'; };
+        memPlay('lecture'); if (_mem.state().lives !== 3) return 'pas trois cœurs';
+        while (!res && now < 400) { now += 1 / 30; if (_mem.S.live) _mem.S.tick(1 / 30); const D = Q.filter(x => x[0] <= now); Q = Q.filter(x => x[0] > now); D.forEach(x => x[1]()); cd -= 1 / 30; if (!_mem.S.live || cd > 0 || _mem.state().mode !== 'play') continue;
+          const M = _mem.M(), s = M.ai && M.ai(), k = _mem.state().k; if (!s) continue; kinds.add(k); cd = .5;
+          // a wrong pair costs a heart only when the twin has been seen: the loser turns the same two cards again and again
+          if (k === 'pair') { const c = win ? (s.open ? s.twin(s.open) : s.L[0]) : s.open ? s.L.find(x => x.i !== s.open.i && x.seen < 1) || s.L.find(x => x.i !== s.open.i) : s.L.find(x => x.seen && s.twin(x).seen) || s.L[0]; M.tap({ x: c.cx, y: c.cy }); }
+          if (k === 'hat') s.pick(win ? s.g : s.H.find(h => h !== s.g && !h.got)); if (k === 'gone') { const i = s.A.findIndex(a => win ? a.x === s.miss : a.x !== s.miss && !a.no && !a.win); s.pick(i >= 0 ? i : s.A.findIndex(a => a.x === s.miss)); }
+          if (k === 'list') { const f = s.F.find(f => win ? f.w === s.due : f.w !== s.due && !f.no); if (f) s.hit(f); } }
+        _mem.S.stop(); const P = MEM_P[l], K = P.trip ? P.trip.map(x => x.k) : [P.k]; return (res || 'sans fin') + (win && K.some(k => !kinds.has(k)) ? ', façon de jouer absente' : ''); };
+      for (let l = 0; l <= 10; l++) { const w = run(l, true), p = run(l, false); if (w !== 'gagné' || p !== 'perdu') out.push(`memory : niveau ${l} (${MEM_P[l].n0}), sans faute « ${w} », que des fautes « ${p} »`); }
+      window.setTimeout = wait; window.miniEnd = end; window.requestAnimationFrame = raf; return out; }); bad.push(...res);
+    await p.evaluate(() => { miniPick.memory = 1; miniMemory('lecture'); }); await p.click('#cgo'); await p.waitForTimeout(300); if (!await p.$('#mstage')) bad.push('memory : « Jouer ! » ne lance pas la partie');
+    await p.click('.msquit'); await p.waitForTimeout(200); if (await p.$('#mstage')) bad.push('memory : la croix ne ferme pas le jeu'); }
   // JEU-166, JEU-167: the poster plays by itself and wins; every picture of the tables exists; every level opens on its own
   // place, can be won and can be lost, and the cross leaves nothing behind
   if (id === 'tchac' || id === 'tour') { const T = id === 'tour';

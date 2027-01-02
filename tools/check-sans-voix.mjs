@@ -40,7 +40,7 @@ const CONNUS = new Set(`13-maths.js:mh 64-corrections-lues.js:s 02-sons-et-voix.
 21-premier-lancement.js:G_SAY.child 21-premier-lancement.js:say 21-premier-lancement.js:t===G_SAY.pick?G_SAY.pick:G_SAY.tour 21-premier-lancement.js:say||text 21-premier-lancement.js:x.dataset.n
 23-diplomes.js:dipSay(grand,k) 23-diplomes.js:G_SAY.dipNone 10-combats.js:easy?G_SAY.lostEasy:G_SAY.lost 24-mini-jeux.js:+b.dataset.lv>miniCap(miniCat(id))?G_SAY.shutWins:G_SAY.shutPrev 24-mini-jeux.js:rec?G_SAY.record:won?G_SAY.bravo:G_SAY.tried
 03-ecrans.js:good?G_SAY.bravo:G_SAY.worked 35-tutoriel.js:t 41-appris.js:say 41-appris.js:t 41-telephone-debout.js:G_SAY.turn
-53-affiche-mini-jeux.js:say 24-mini-jeux.js:c.x.w 24-mini-jeux.js:String(x.n)
+53-affiche-mini-jeux.js:say 69-memory-jeux.js:x.w 24-mini-jeux.js:String(x.n)
 51-bouboules.js:String(n)
 27-minuteur.js:t
 32-fin-premiere-seance.js:hi 32-fin-premiere-seance.js:bye 47-version-gratuite.js:say
