@@ -53,7 +53,7 @@ function catHome(cat){if(catSoon(cat))return soonPage(cat);header(CATS[cat].name
   ${lgBonusLine(cat)}${monstersStrip(cat,{go:1})}`;
  companion(cat);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));learnedWire(cat);defiWire(cat); // JEU-68
  if(langCat(cat)&&catLangs(cat).some(l=>placeNeeded(cat,l)))guideTip(cat==='orthographe'&&catLangs(cat).length<2?G_SAY.orthographe1:G_SAY[cat],'.sub.test');
- else if(cat==='lecture'&&ftuePicking())guideTip(G_SAY.lecture,'.sub.test')} // PAR-14: no trial in Lecture, Gribouille still guides
+ else if(cat==='lecture'&&ftuePicking())guideTip(G_SAY.lecture,'.sub.test')} // PAR-14: no starting fight in this language, Gribouille still guides
 // The list of exercises of a category, the same everywhere: one line with the name, one with the level (4.42, Glums:
 // the level stands out in colour, the detail of the exercise is gone, the 8-out-of-10 rule sits at the top).
 const LASTEX='devoirs-local.lastex.';
@@ -103,8 +103,9 @@ const catLangs=c=>c==='orthographe'?dLangs():c==='lecture'?(window.LECT?LECT.lan
 // PAR-72 (26/12): the first fight of a subject takes ONE screen, where Gribouille speaks, in every subject. Lecture and
 // Orthographe asked for two more taps (Test, then « Combattre ! »), which a child who cannot read has to guess. With one
 // language: the language of that first fight, else '' (several languages: she still chooses hers on the Test page).
-// Lecture has no placement fight: her first one is the one before any Test, on a profile made by the first launch.
-const readFirst=l=>{const f=store.get('devoirs.ftue',null);return !!(f&&f.place)&&level('lecture',l)===0&&!store.get(TKEY,[]).some(t=>isAct(t,'lecture',l))};
+// Lecture: her first fight is the one before any Test, on a profile made by the first launch (placeNeeded, or her first
+// monster in a language without a starting fight, LECT_PLACE).
+const readFirst=l=>{const f=store.get('devoirs.ftue',null);return !!(f&&f.place)&&level('lecture',l)===0&&!store.get(placeKey('lecture',l),null)&&!store.get(TKEY,[]).some(t=>isAct(t,'lecture',l))};
 const firstDirect=c=>{if(!langCat(c))return '';const L=catLangs(c);return L.length===1&&(c==='lecture'?readFirst(L[0]):placeNeeded(c,L[0]))?L[0]:''};
 const langRow=(c,l)=>`${LANGS[l].flag} ${esc(langTitle(l))}`;
 const langTitle=l=>LANGS[l].name+(l==='zh-CN'?' (zhōngwén)':'');

@@ -238,7 +238,7 @@ function progress(c,l){if(!CATS[c]||!isShown(c)||catSoon(c)){location.replace('#
   ${on?prioCard(P):''}
   ${K.length?`<section class="epc"><h2>${tt('Compétences')}</h2><div class="epl">${K.map(k=>skillRow(k,P.low.some(x=>c==='maths'||k[2]==='💯'?x[0]===k[2]:x[1]===k[0]))).join('')}</div></section>`:''}
   ${started(c,l)?weekCard(c,l):''}${errorsCard(c,l)}
-  ${/* PAR-40: a level too high or too low: the first fight again, no present taken back or given twice */store.get(placeKey(c,l),null)?`<button class="btn epredo" id="redo" title="${tt('Trop dur ou trop facile ? Refaire son premier combat')}">🔁 ${tt('Refaire son premier combat')}</button>`:''}</div>`;
+  ${/* PAR-40: a level too high or too low: the first fight again, no present taken back or given twice; JEU-213: in Lecture also for a child who began before it had one */store.get(placeKey(c,l),null)||c==='lecture'&&lectPlace(l)&&started(c,l)?`<button class="btn epredo" id="redo" title="${tt('Trop dur ou trop facile ? Refaire son premier combat')}">🔁 ${tt('Refaire son premier combat')}</button>`:''}</div>`;
  const m=$('errmore'),r=$('redo');if(m)m.onclick=()=>{view().querySelectorAll('.epe[hidden]').forEach(x=>{x.hidden=false});m.remove()};
  if(r)r.onclick=()=>{scrollTo(0,0);trialIntro(c,l||'',true)}}
 
