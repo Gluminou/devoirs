@@ -1,8 +1,8 @@
 {
-  "v": "202701020744",
-  "version": "4.195.0",
+  "v": "202701020814",
+  "version": "4.196.0",
   "date": "2027-01-02",
   "notes": [
-    "Voix : le nombre « un » et « cent un » sont bien dits."
+    "Orthographe et Lecture : quand le cadeau d'un monstre est déjà gagné dans une autre langue, l'app le dit avec le drapeau, avant le combat et à la victoire."
   ]
 }
