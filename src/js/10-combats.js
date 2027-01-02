@@ -47,7 +47,7 @@ function hpSweat(){const m=$('mon'),g=m&&m.querySelector('svg.mon');if(!g||!batt
  g.insertAdjacentHTML('beforeend','<g transform="translate(130 0) rotate(14) scale(1.2)"><g class="sweat"><path d="M12 2.5c4 5.6 6.5 9 6.5 12.3a6.5 6.5 0 0 1-13 0C5.5 11.5 8 8.1 12 2.5z" fill="#7CCBFA" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M14.5 6.2c2.5 3.7 4 6.2 4 8.6a6.5 6.5 0 0 1-9.8 5.6c5-.8 7.6-5 5.8-14.2z" fill="#3FA0E8"/><path d="M12 2.5c4 5.6 6.5 9 6.5 12.3a6.5 6.5 0 0 1-13 0C5.5 11.5 8 8.1 12 2.5z" fill="none" stroke="#2B1E3F" stroke-width="2.2" stroke-linejoin="round"/><path d="M8.6 14.3c.1 1.5.8 2.5 1.9 3.1" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none"/></g></g>')}
 // JEU-112: a saved run has no dmg, only its life and its number of boxes; without the second rule a resumed fight said 0
 const hpDone=b=>!b?0:b.hp<=0&&b.max>0?b.hits:b.dmg?Math.round((b.max-b.hp)/b.dmg):b.max>0?Math.round((b.hits||0)*(b.max-b.hp)/b.max):0;
-function hpPaint(hit){const t=$('hptxt');if(t&&battle)t.innerHTML=hpBoxes(battle.hits,hpDone(battle),hit);hpSweat();bossFeel()}
+function hpPaint(hit){const t=$('hptxt');if(battle&&battle.trial)return trialBar();if(t&&battle)t.innerHTML=hpBoxes(battle.hits,hpDone(battle),hit);hpSweat();bossFeel()}
 let battle=null;
 /* JEU-154 (Glums 26/12): the grand boss of the class reacts. Half of its hearts gone, its crown flies off for good; two hearts
    from the end, it sways and sees stars. A fight resumed finds it as it was left, without playing the scene again. */
@@ -171,9 +171,9 @@ function runIntro(cat,lang,L,run,resume,extra){const n=monsterName(L,cat,lang),l
 // foe = {name, pic}: a monster outside the series, without a level (JEU-206, trialFoe)
 function arenaHTML(cat,L,lang,foe){const hits=hitsToWin(L),dmg=5+5*L;battle={cat,L,lang,hits,dmg,max:hits*dmg,hp:hits*dmg,dead:false};
  // the monster's name and life bar across the top, centred; below, her and the monster face to face
- const big=!foe&&bossClass(cat,lang,L),room=big?bossRoom(cat,L):'',nom=foe?esc(foe.name):tt('Niveau {L} · {name}',{L:L+1,name:esc(monsterName(L,cat,lang))});return `<div class="arena${room?' bossar':''}" id="arena"${room}><div class="atop"><div class="fname${nom.length>27?' long':''}">${nom}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${hpBoxes(hits,0)}</span></div></div>
+ const big=!foe&&bossClass(cat,lang,L),room=big?bossRoom(cat,L):'',nom=foe?esc(foe.name):tt('Niveau {L} · {name}',{L:L+1,name:esc(monsterName(L,cat,lang))});return `<div class="arena${room?' bossar':''}" id="arena"${room}><div class="atop"><div class="fname${nom.length>27?' long':''}">${nom}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${foe?'':hpBoxes(hits,0)}</span></div></div>
   <div class="afield"><div class="me mascot m-idle">${avatarSVG('')}</div><div class="foe"><div class="monster idle${big?' boss':''}" id="mon" style="--s:${foe?1:monScale(L)}">${foe?foe.pic:monsterSVG(L,cat,lang)}</div></div></div><div class="shot" id="shot"></div></div>`}
-function battleHit(){if(battle&&battle.trial)battle.trial.log.push(1);if(!battle||battle.dead)return;battle.hp=Math.max(0,battle.hp-battle.dmg);const m=$('mon'),s=$('shot');if(!m)return;
+function battleHit(){if(battle&&battle.trial){battle.trial.log.push(1);if(battle.trial.log.length>=battle.trial.qs.length)battle.dmg=battle.hp}if(!battle||battle.dead)return;battle.hp=Math.max(0,battle.hp-battle.dmg);const m=$('mon'),s=$('shot');if(!m)return;
  const fx=fxCur(),meEl=document.querySelector('.arena .me'); // JEU-53: her battle effect, else the classic star
  // SON-20 (Glums 23/12): the bip of the right answer first, then her effect, which brings its own impact sound
  if(fx&&meEl)battle.until=performance.now()+(battle.hp<=0?hitWait(0):FX_AFTER_BIP+(FX2.has(fx)?FX2.coup(fx):540)+100); // no tap goes on before the blow is seen (tapLate), nor before the monster has fallen
@@ -195,7 +195,7 @@ function hitShow(m,scene){if(!battle||$('mon')!==m)return;m.classList.remove('hi
 // seen falling
 function hitWait(base){const f=battle&&fxCur();if(!f)return 0;const m=FX_AFTER_BIP+150+(base?0:1300);if(!FX2.has(f)||matchMedia('(prefers-reduced-motion: reduce)').matches)return m;
  const last=battle.hp<=0,r=FX2.reste(f);return Math.max(m,FX_AFTER_BIP+FX2.coup(f,last)+(last?Math.max(350,r-180)+650:Math.min(r,620)+50)-(base||0))}
-function battleMiss(id){if(battle&&battle.trial)battle.trial.log.push(0);if(!battle||battle.dead)return;if(id!=null)(battle.wrong||(battle.wrong=[])).push(id);const m=$('mon');if(!m)return;m.classList.remove('hit','dodge','idle');void m.offsetWidth;m.classList.add('dodge');
+function battleMiss(id){if(battle&&battle.trial){battle.trial.log.push(0);trialBar()}if(!battle||battle.dead)return;if(id!=null)(battle.wrong||(battle.wrong=[])).push(id);const m=$('mon');if(!m)return;m.classList.remove('hit','dodge','idle');void m.offsetWidth;m.classList.add('dodge');
  const pop=document.createElement('span');pop.className='pop miss';pop.textContent=tt('Raté !');m.appendChild(pop);setTimeout(()=>pop.remove(),900)}
 // A reward: each of the 7 kinds has its own scene. Common ones last about 3 seconds; a familiar and a theme, the
 // rarest, take about 6, with rays of light and a longer fanfare. The voice says what she won (she may not read it yet).

@@ -1956,6 +1956,7 @@ window.I18N={
   "Pépin":"Pip",
   // JEU-206 : le monstre des combats de placement
   "Paillou":"Strawby",
+  "Question {i} sur {n}":"Question {i} of {n}",
   "Corail, le bébé axolotl":"Coral, the baby axolotl",
   "Corail est devenu un grand axolotl couronné":"Coral became a big crowned axolotl",
   "Noisette, la petite loutre":"Hazel, the little otter",
@@ -4481,6 +4482,7 @@ window.I18N={
   // PAR-25/26 monstre du tutoriel, familiers du premier œuf
   "Pépin":"小芽",
   "Paillou":"稻草怪",
+  "Question {i} sur {n}":"第{i}题，共{n}题",
   "Corail, le bébé axolotl":"珊瑚，小美西螈",
   "Corail est devenu un grand axolotl couronné":"珊瑚长成了戴王冠的大美西螈",
   "Noisette, la petite loutre":"榛子，小水獭",
