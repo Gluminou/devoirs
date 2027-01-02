@@ -3,25 +3,25 @@
    which changes during the game. Three hearts, no clock, a place per level. k =
    jar     51-bouboules.js. lean: the jar rocks.
    link    the Bouboules rise from the floor, without a stop: draw a line between neighbours that make the number, as many as she
-           wants (Glums, 2 January). Four or more blow up all around the last one (and the first one, from five). Those of a wrong line sleep a while; a heart is lost when
-           they reach the top. min: at least that many; ice: some are frozen until a friend bursts beside them.
+           wants, at every level (Glums, 2 January, twice). Four or more blow up all around the last one (and the first one, from five). Those of a wrong line sleep a while; a heart is lost when
+           they reach the top. max: small numbers only, so the lines get long by themselves; ice: some are frozen until a friend bursts beside them.
    train   they roll towards the tunnel: touch the one that goes with yours. Each success pulls the train back, and two who meet
            and make the number burst too; a wrong one gets in the train. two: two trains; rush: they hurry now and then.
    bubs    bubbles rise towards the thorns: slide one onto her friend. duo: some hold two Bouboules; wind: gusts.
    heat: good answers in a row make everything a little quicker, a mistake slows it down.
    After a lost game the level comes back a little easier (boubEase). demo: the game plays by itself on its poster. */
 const BOUB_P=[
- {n0:/*i18n*/'Le bocal',bg:'decor/maths-0',k:'jar',d:2,pour:7,sulk:7},
+ {n0:/*i18n*/'Le bocal',bg:'decor/maths-0',k:'jar',d:3,pour:5.5,sulk:7,ami:.78,miss:3},
  {n0:/*i18n*/'La forêt',bg:'decor/maths-1',k:'link',T:[6,7,8,10],per:5,rise:13.5},
- {n0:/*i18n*/'Sous la mer',bg:'decor/geo-1',k:'bubs',T:[6,7,8,10],per:5,up:24,gap:4},
+ {n0:/*i18n*/'Sous la mer',bg:'decor/geo-1',k:'bubs',T:[8,9,10,12],per:5,up:22,gap:2.6},
  {n0:/*i18n*/'Le petit train',bg:'decor/lecture-2',k:'train',T:[7,8,9,10],per:5,v:.68},
- {n0:/*i18n*/'Le laboratoire',bg:'decor/science-3',k:'jar',d:7,pour:7,sulk:5},
- {n0:/*i18n*/'La grotte',bg:'decor/histoire-0',k:'link',min:3,T:[8,10,11,12],per:5,rise:11.5,say:/*i18n*/'Relie au moins trois Bouboules ! Ensemble, elles font le nombre du haut.'},
- {n0:/*i18n*/'Dans les nuages',bg:'decor/lecture-3',k:'bubs',T:[9,10,11,12],per:5,up:19,gap:3.2,duo:1,wind:1,say:/*i18n*/'Glisse une bulle sur son amie ! Attention, certaines cachent deux Bouboules !'},
+ {n0:/*i18n*/'Le laboratoire',bg:'decor/science-3',k:'jar',d:7,pour:5.8,sulk:6,ami:.68,miss:2},
+ {n0:/*i18n*/'La grotte',bg:'decor/histoire-0',k:'link',max:6,T:[11,13,15,16],per:5,rise:11.5},
+ {n0:/*i18n*/'Dans les nuages',bg:'decor/lecture-3',k:'bubs',T:[10,11,12,14],per:5,up:19,gap:2.5,duo:1,wind:1,say:/*i18n*/'Glisse une bulle sur son amie ! Attention, certaines cachent deux Bouboules !'},
  {n0:/*i18n*/'Les deux trains',bg:'decor/geo-3',k:'train',two:1,rush:1,T:[10,11,12,13],per:5,v:.39,say:/*i18n*/'Deux trains arrivent ! Ne laisse aucun des deux entrer dans le tunnel !'},
- {n0:/*i18n*/'Sur le bateau',bg:'decor/geo-0',k:'jar',d:9,lean:1,pour:8.5,sulk:4,say:/*i18n*/'Le bocal se balance ! Fais le nombre du haut avec deux Bouboules !'},
+ {n0:/*i18n*/'Sur le bateau',bg:'decor/geo-0',k:'jar',d:9,lean:1,pour:8,sulk:4,ami:.75,miss:2,say:/*i18n*/'Le bocal se balance ! Fais le nombre du haut avec deux Bouboules !'},
  {n0:/*i18n*/'La montagne gelée',bg:'decor/geo-2',k:'link',ice:1,T:[12,14,15,18],per:5,rise:10.5,say:/*i18n*/'Relie les Bouboules qui font le nombre du haut ! Fais éclater leurs voisines pour libérer celles qui sont gelées !'},
- {n0:/*i18n*/'La grande parade',say:/*i18n*/'C’est la grande parade ! Gagne les quatre jeux à la suite !',trip:[{bg:'decor/histoire-0',k:'link',min:3,ice:1,T:[12,15],per:4,rise:11},{bg:'decor/lecture-3',k:'bubs',T:[12,14],per:4,up:15,gap:2.4,duo:1,wind:1},{bg:'decor/geo-3',k:'train',two:1,rush:1,T:[12,15],per:4,v:.46},{bg:'decor/dictee-1',k:'jar',d:10,goal:10,pour:7,lean:1,sulk:5}]}];
+ {n0:/*i18n*/'La grande parade',say:/*i18n*/'C’est la grande parade ! Gagne les quatre jeux à la suite !',trip:[{bg:'decor/histoire-0',k:'link',max:7,ice:1,T:[14,17],per:4,rise:11},{bg:'decor/lecture-3',k:'bubs',T:[12,15],per:4,up:16,gap:2.2,duo:1,wind:1},{bg:'decor/geo-3',k:'train',two:1,rush:1,T:[12,15],per:4,v:.46},{bg:'decor/dictee-1',k:'jar',d:10,goal:10,pour:7.4,lean:1,sulk:4,ami:.75,miss:2}]}];
 const BOUB_RULE={jar:()=>boubRule(),link:()=>tt('Relie des Bouboules qui se touchent ! Ensemble, elles font le nombre du haut. Vite, elles montent !'),train:()=>tt('Touche celle qui va avec ta Bouboule ! Ensemble, elles font le nombre du haut. Vite, le train avance !'),bubs:()=>tt('Glisse une bulle sur son amie ! Ensemble, elles font le nombre du haut. Attention aux piquants !')};
 const boubSayL=l=>BOUB_P[l].say?tc(BOUB_P[l].say):BOUB_RULE[BOUB_P[l].k]();
 function boubRules(){return[...new Set(BOUB_P.map((P,l)=>boubSayL(l)))]}
@@ -62,22 +62,22 @@ function boubJeux(cat,host){
  function open(){M=JEUX[P.k]();M.size();mode='play';card()}
  const JEUX={
  // ---------- draw a line
- link(){const LO=P.min||2;let cols=8,rows=6,s=80,x0=0,fl=0,tp=0,G=[],k=0,v=1,path=[],at=null,shake=0,fall=[],F=null,age=0;const big=()=>Math.min(TG-LO+1,9);
+ link(){let cols=8,rows=6,s=80,x0=0,fl=0,tp=0,G=[],k=0,v=1,path=[],at=null,shake=0,fall=[],F=null,age=0;const big=()=>Math.min(TG-1,P.max||9);
   const num=()=>1+Math.floor(Math.pow(Math.random(),1.15)*big()),mk=n=>({n,y:null,t:0,sq:0,ice:0,nap:0});
   const px=c=>x0+(c+.5)*s,py=i=>fl-(i+k-.5)*s;/* the row 0 is still under the floor */
   // the row to come always brings an answer of its own
-  function row(){const L=Array.from({length:cols},()=>mk(num())),i=rnd(0,cols-3);let left=TG;for(let j=0;j<LO;j++){const n=j===LO-1?left:rnd(Math.max(1,left-9*(LO-1-j)),Math.min(big(),left-(LO-1-j)));L[i+j].n=n;left-=n}if(P.ice)L.forEach((b,j)=>{if((j<i||j>=i+LO)&&Math.random()<.22)b.ice=1});return L}
+  function row(){const LO=Math.max(2,Math.ceil(TG/big()))+(Math.random()<.4?1:0),L=Array.from({length:cols},()=>mk(num())),i=rnd(0,cols-LO);let left=TG;for(let j=0;j<LO;j++){const n=j===LO-1?left:rnd(Math.max(1,left-big()*(LO-1-j)),Math.min(big(),left-(LO-1-j)));L[i+j].n=n;left-=n}if(P.ice)L.forEach((b,j)=>{if((j<i||j>=i+LO)&&Math.random()<.22)b.ice=1});return L}
   function add(){const L=row();G.forEach((g,c)=>g.unshift(L[c]))}
   const near=(a,b)=>a.c!==b.c||a.i!==b.i?Math.abs(a.c-b.c)<2&&Math.abs(a.i-b.i)<2:false,ball=q=>G[q.c]&&G[q.c][q.i],ok=q=>q.i>0&&ball(q)&&!ball(q).ice&&!ball(q).nap&&!ball(q).go;
   function all(){const o=[];G.forEach((g,c)=>g.forEach((b,i)=>{const q={c,i};if(ok(q))o.push(q)}));return o}
-  function sol(){const A=shuffle(all()),go=(p,left)=>{if(!left&&p.length>=LO)return p;if(p.length>=4||left<=0)return null;for(const q of A)if(near(q,p[p.length-1])&&!p.some(o=>o.c===q.c&&o.i===q.i)){const r=go([...p,q],left-ball(q).n);if(r)return r}return null};for(const q of A){const r=go([q],TG-ball(q).n);if(r)return r}return null}
+  function sol(){const A=shuffle(all()),go=(p,left)=>{if(!left)return p.length>1?p:null;if(p.length>=4||left<=0)return null;for(const q of A)if(near(q,p[p.length-1])&&!p.some(o=>o.c===q.c&&o.i===q.i)){const r=go([...p,q],left-ball(q).n);if(r)return r}return null};for(const q of A){const r=go([q],TG-ball(q).n);if(r)return r}return null}
   const find=p=>{let o=null,d=s*(path.length?.44:.58);all().forEach(q=>{const e=Math.hypot(px(q.c)-p.x,py(q.i)-p.y);if(e<d){d=e;o=q}});return o};
   function reach(p){const q=find(p);if(!q)return;const i=path.findIndex(o=>o.c===q.c&&o.i===q.i),n=path.length;if(i>=0){if(i===n-2)path.pop();return}if(!near(q,path[n-1]))return;path.push(q);sfxAt('fx2/plop3',.4,0,.9+Math.min(path.length,8)*.14);ball(q).sq=1}
   function end(){const L=path.map(ball),Q=path;path=[];at=null;if(L.length<2||L.some(b=>!b))return;const sum=L.reduce((a,b)=>a+b.n,0),x=Q.reduce((a,q)=>a+px(q.c),0)/Q.length,y=Q.reduce((a,q)=>a+py(q.i),0)/Q.length;
-   if(sum===TG&&L.length>=LO){L.forEach(b=>b.go=1);Q.forEach(q=>[[0,1],[1,0],[0,-1],[-1,0]].forEach(([a,b])=>{const o=ball({c:q.c+a,i:q.i+b});if(o&&o.ice&&q.i+b>0){o.ice=0;S.burst(px(q.c+a),py(q.i+b),10,['#BAE6FD','#fff'],.4);sfxAt('fx/xylo',.3,0,2)}}));if(L.length>3){const Z=L.length>4?[Q[0],Q[Q.length-1]]:[Q[Q.length-1]];Z.forEach(q=>S.ring(px(q.c),py(q.i),s*1.9,'#FDE047'));Z.forEach(q=>G.forEach((g,c)=>g.forEach((o,i)=>{if(i>0&&!o.go&&Math.abs(c-q.c)<2&&Math.abs(i-q.i)<2){o.go=1;S.burst(px(c),py(i),8,[col(o.n),'#fff'],.5)}})));S.jolt(.6);sfxAt('fx/popper',.5)}G=G.map(g=>g.filter(b=>!b.go));good(L.map(b=>b.n),x,y)}
-   else{L.forEach(b=>{b.sh=.6;b.nap=P.nap||5});oops(x,y-s*.5,sum===TG?tt('Il en faut au moins trois !'):L.map(b=>b.n).join(' + ')+' = '+sum)}}
-  // nobody goes together any more: one of them changes her number
-  function help(){const A=shuffle(all()).filter(q=>ball(q).n<TG);for(const q of A){let p=[q],left=TG-ball(q).n;while(p.length<LO){const o=A.find(o=>near(o,p[p.length-1])&&!p.some(z=>z.c===o.c&&z.i===o.i));if(!o)break;const n=p.length===LO-1?left:Math.max(1,Math.min(left-1,ball(o).n));if(n<1||n>9)break;p.push(o);o.n=n;left-=n}if(p.length===LO&&!left){p.slice(1).forEach(o=>{const b=ball(o);if(b.n!==o.n){b.n=o.n;b.sq=1;S.ring(px(o.c),py(o.i),s*.6)}});F=p;return}}}
+   if(sum===TG){L.forEach(b=>b.go=1);Q.forEach(q=>[[0,1],[1,0],[0,-1],[-1,0]].forEach(([a,b])=>{const o=ball({c:q.c+a,i:q.i+b});if(o&&o.ice&&q.i+b>0){o.ice=0;S.burst(px(q.c+a),py(q.i+b),10,['#BAE6FD','#fff'],.4);sfxAt('fx/xylo',.3,0,2)}}));if(L.length>3){const Z=L.length>4?[Q[0],Q[Q.length-1]]:[Q[Q.length-1]];Z.forEach(q=>S.ring(px(q.c),py(q.i),s*1.9,'#FDE047'));Z.forEach(q=>G.forEach((g,c)=>g.forEach((o,i)=>{if(i>0&&!o.go&&Math.abs(c-q.c)<2&&Math.abs(i-q.i)<2){o.go=1;S.burst(px(c),py(i),8,[col(o.n),'#fff'],.5)}})));S.jolt(.6);sfxAt('fx/popper',.5)}G=G.map(g=>g.filter(b=>!b.go));good(L.map(b=>b.n),x,y)}
+   else{L.forEach(b=>{b.sh=.6;b.nap=P.nap||5});oops(x,y-s*.5,L.map(b=>b.n).join(' + ')+' = '+sum)}}
+  // nobody goes together any more: new ones fall on a low pile, next to a friend (a Bouboule never changes her number: Glums, 2 January)
+  function help(){const A=G.map((g,c)=>({c,i:g.length-1})).filter(q=>ok(q)&&ball(q).n<TG).sort((a,b)=>a.i-b.i);if(!A.length)return;const g=G[A[0].c];let left=TG-g[g.length-1].n,y=tp-s;if(g.length-1+Math.ceil(left/big())>rows)return;while(left>0){const m=Math.ceil(left/big()),n=m===1?left:rnd(Math.max(1,left-big()*(m-1)),Math.min(big(),left-m+1)),b=mk(n);b.y=y;b.sq=1;y-=s;g.push(b);left-=n}sfxAt('fx2/plop3',.4,0,.8)}
   function start(){G=Array.from({length:cols},()=>[]);for(let i=0;i<(demo?rows-1:4);i++)add();k=demo?1:.2;if(demo)add()}
   function spill(){const y=tp+s*.5;G=G.map((g,c)=>{const keep=g.slice(0,Math.max(2,Math.ceil(rows*.42)));g.slice(keep.length).forEach((b,j)=>fall.push({n:b.n,x:px(c),y:py(keep.length+j),vx:(Math.random()-.5)*S.W*.7,vy:-S.H*(.5+Math.random()*.6)}));return keep});bad(S.W/2,y+s,tt('Trop haut !'));sfxAt('neuf/atchoum',.5,0,1.2)}
   return{size(){const t=top()+u*.35,A=S.H-t-u*.25;cols=S.W>S.H?8:6;if(G.length&&G.length!==cols){const all=G.flat().filter(Boolean);G=Array.from({length:cols},()=>[]);all.forEach((b,i)=>G[i%cols].push(b))}s=Math.min(S.W*.97/cols,u*1.45,A/(demo?3.6:5.6));rows=Math.max(3,Math.floor(A/s));fl=S.H-u*.25;tp=fl-rows*s;x0=(S.W-cols*s)/2;if(!G.length)start()},
@@ -112,7 +112,7 @@ function boubJeux(cat,host){
   return{get L(){return L},size(){const{W,H}=S,t0=top()+u*.2;r=Math.min(u*.52,W*.055,(H-t0)*.085);gap=r*2.04;hy=H-r*2.1;const b=hy-r*2.7,y1=t0+r*1.25,A=b-r*.9-y1,tall=W<H,x1=W*.02,x2=W*.98,old=L.map(t=>({f:t.D/t.o.len,C:t.C}));
     const roads=TR===2?[snake(x1+r,x2-r,[y1,y1+A*.33]),snake(x1+r,x2-r,[y1+A*.67,y1+A],true)]:[snake(x1+r,x2-r,demo?[y1,y1+A]:tall?[0,1,2,3,4].map(i=>y1+A*i/4):[y1,y1+A/2,y1+A])];
     L=roads.map((o,i)=>old[i]?{o,C:old[i].C,D:old[i].f*o.len,sl:0}:{o,C:[],D:o.len*(demo?.6:TR===2?.4:.42),sl:0});L.forEach(t=>{t.C.forEach((b,i)=>b.d=t.D-i*gap);fill(t)});if(!hand)deal()},
-   change(){L.forEach(t=>{t.C.forEach(b=>{if(b.n>=TG){const[x,y]=spot(t.o,b.d);if(b.d>0)S.burst(x,y,8,[col(b.n),'#fff'],.5);b.n=top1();b.t=0}});t.D-=gap*2});nx=null;deal()},
+   change(){L.forEach(t=>{t.C.forEach(b=>{if(b.n>=TG){const[x,y]=spot(t.o,b.d);if(b.d>0)S.burst(x,y,8,[col(b.n),'#fff'],.5)}});const n=t.C.length;t.C=t.C.filter(b=>b.n<TG);t.D-=gap*Math.max(2,Math.min(6,n-t.C.length))});nx=null;deal()},
    party(){L.forEach(t=>{t.C.forEach((b,i)=>{const[x,y]=spot(t.o,b.d);S.later(()=>S.burst(x,y,9,[col(b.n),'#fff'],.5),i*40)});t.C=[]})},
    step(dt){if(hand)hand.t+=dt;if(P.rush&&!demo&&mode==='play'){rushT-=dt;if(rushT<0){rush=2.4;rushT=11+Math.random()*5;S.pill(tt('Plus vite !'),S.W/2,top()+u*1.2,'#C2410C',1.2);sfxAt('fx/woosh',.4)}rush=Math.max(0,rush-dt)}
     const gos=fly||mode!=='play'?0:1;L.forEach(t=>{t.D+=dt*gap*P.v*V()*heat*(demo?.6:1)*(1+rd*.1)*(rush>0?2.2:1)*gos*(t.D<t.o.len*.3?2.4:1);fill(t);t.C.forEach((b,i)=>{const w=t.D-i*gap;b.d=b.d==null?w:b.d+Math.max(-dt*gap*9,Math.min(dt*gap*9,w-b.d));b.t+=dt;b.sh=Math.max(0,b.sh-dt)});
@@ -137,18 +137,20 @@ function boubJeux(cat,host){
  bubs(){let B=[],r=50,t0=0,sp=0,drag=null,gust=0,gT=7,gd=1,id=0;const sum=b=>b.a.reduce((x,y)=>x+y,0),pals=(a,b)=>sum(a)+sum(b)===TG,free=()=>B.filter(b=>!b.gone);
   const split=n=>{if(!P.duo||demo||n<3||Math.random()>.42)return[n];const a=rnd(1,n-1);return[a,n-a]};
   function put(n){let x=0;for(let i=0;i<12;i++){x=S.W*.08+r+Math.random()*(S.W*.84-2*r);if(!free().some(b=>Math.abs(b.x-x)<r*2.1&&b.y>S.H-r*3))break}B.push({id:id++,a:split(n),x,y:S.H+r*1.1,s:Math.random()*6,t:0,v:.9+Math.random()*.2,hot:0,sh:0,vx:0,vy:0})}
-  // every bubble gets a friend before she is half way up
-  function spawn(){const L=free(),lone=L.filter(b=>!L.some(o=>o!==b&&pals(o,b))).sort((a,b)=>a.y-b.y)[0];put(lone&&(lone.y<S.H*.8||Math.random()<.5)?TG-sum(lone):rnd(1,TG-1))}
+  // the newcomer is not the friend of the last ones (Glums, 2 January: « il suffit d'assembler les boules que tu fais apparaître »):
+  // she misses it by one, or comes for a bubble seen a while ago. Two friends are always somewhere on the screen.
+  function spawn(){const L=free(),old=L.filter(b=>b.t>4&&b.y>t0+(S.H-t0)*.35),two=L.some(a=>L.some(b=>a!==b&&pals(a,b)&&a.y>t0+r*3)),N=x=>Math.max(1,Math.min(TG-1,x));if(demo){const a=L.find(b=>!L.some(o=>o!==b&&pals(o,b)));return put(a?TG-sum(a):rnd(1,TG-1))}
+   if(!two&&L.length){const q=old.length?pick(old):pick(L);return put(TG-sum(q))}const last=L.slice(-3),n=old.length&&Math.random()<.45?TG-sum(pick(old)):L.length&&Math.random()<.6?N(TG-sum(pick(L))+(Math.random()<.5?1:-1)):rnd(1,TG-1);put(last.some(b=>sum(b)+n===TG)?N(n+(n>1?-1:1)):n)}
   const at=(p,not,k)=>{let o=null,d=r*k;free().forEach(b=>{if(b===not)return;const e=Math.hypot(b.x-p.x,b.y-p.y);if(e<d){d=e;o=b}});return o};
   function join(a,b){if(pals(a,b)){a.gone=b.gone=1;const x=(a.x+b.x)/2,y=(a.y+b.y)/2;free().forEach(o=>{const d=Math.hypot(o.x-x,o.y-y)||1;if(d<r*6){o.vy+=u*5*(1-d/(r*6));o.vx+=(o.x-x)/d*u*3*(1-d/(r*6))}});good([...b.a,...a.a],x,y);sp=Math.min(sp,.5)}
    else{[a,b].forEach(o=>{o.hot=1.6;o.sh=.6});oops(b.x,b.y-r,`${sum(a)} + ${sum(b)} = ${sum(a)+sum(b)}`);sfxAt('fx2/ressort',.3,0,1.3)}}
-  return{get B(){return B},size(){const old=r;t0=top();r=Math.min(u*.82,S.W*.088,(S.H-t0)*.13);B.forEach(b=>{b.x=Math.min(S.W-r,Math.max(r,b.x*(old?1:1)))});if(!B.length){const n=demo?3:P.duo?4:3;for(let i=0;i<n;i++){const m=i%2?TG-sum(B[i-1]):rnd(1,TG-1);put(m);B[i].y=S.H-(S.H-t0)*(demo?.15+.3*i:.12+.14*i);B[i].x=S.W*(.2+.6*((i*.37+.1)%1))}}},
+  return{get B(){return B},size(){const old=r;t0=top();r=Math.min(u*.82,S.W*.088,(S.H-t0)*.13);B.forEach(b=>{b.x=Math.min(S.W-r,Math.max(r,b.x*(old?1:1)))});if(!B.length){const n=demo?3:7,m0=rnd(1,TG-1),L=demo?[m0,TG-m0,m0]:[m0,...shuffle([...Array.from({length:4},()=>rnd(1,TG-1)),TG-m0]),rnd(1,TG-1)];for(let i=0;i<n;i++){put(L[i]);B[i].t=5;B[i].y=S.H-(S.H-t0)*(demo?.15+.3*i:.06+.09*i);B[i].x=S.W*(.12+.76*((i*.37+.1)%1))}}},
    change(){free().forEach(b=>{if(sum(b)>=TG){b.gone=1;S.burst(b.x,b.y,9,[col(b.a[0]),'#fff'],.5)}else b.vy+=u*2.5});drag=null;sp=.3},
    party(){free().forEach((b,i)=>S.later(()=>{b.gone=1;S.burst(b.x,b.y,14,[col(b.a[0]),'#fff'],.6)},i*120))},
    down(p){const b=at(p,null,1.35);if(b){drag={b,dx:b.x-p.x,dy:b.y-p.y,x:b.x,y:b.y};b.held=1;sfxAt('fx2/plop3',.35)}},move(p){if(!drag)return;drag.b.x=Math.max(r,Math.min(S.W-r,p.x+drag.dx));drag.b.y=Math.max(t0+r*1.3,Math.min(S.H-r*.6,p.y+drag.dy));drag.dx*=.9;drag.dy*=.9},
    up(p,no){if(!drag)return;const{b,x,y}=drag;drag=null;b.held=0;const o=at(b,b,1.5);if(o&&!no&&mode==='play')return join(b,o);b.back={x,y}},
    step(dt){if(P.wind&&!demo&&mode==='play'){gT-=dt;if(gT<0){gust=1.6;gT=6+Math.random()*4;gd=Math.random()<.5?-1:1;sfxAt('fx2/souffle',.5)}gust=Math.max(0,gust-dt)}
-    const A=S.H-t0,go=mode==='play'?1:.15,up=A/(P.up*(1+ease*.16))*BOUB_PACE*(1+rd*.1)*(demo?1.3:heat);sp-=dt*go*heat*BOUB_PACE;const lim=demo?4:9;if(mode==='play'&&sp<=0&&free().length<lim){spawn();sp=(demo?2:P.gap*(1+ease*.14))*(free().length<4?.45:1)}
+    const A=S.H-t0,go=mode==='play'?1:.15,up=A/(P.up*(1+ease*.16))*BOUB_PACE*(1+rd*.1)*(demo?1.3:heat);sp-=dt*go*heat*BOUB_PACE;const lim=demo?4:12;if(mode==='play'&&sp<=0&&free().length<lim){spawn();sp=(demo?2:P.gap*(1+ease*.14))*(free().length<6?.4:1)}
     free().forEach(b=>{b.t+=dt;b.hot=Math.max(0,b.hot-dt);b.sh=Math.max(0,b.sh-dt);if(b.held)return;if(b.back){b.x+=(b.back.x-b.x)*Math.min(1,dt*9);b.y+=(b.back.y-b.y)*Math.min(1,dt*9);if(Math.hypot(b.x-b.back.x,b.y-b.back.y)<3)b.back=null;return}
      b.vx*=1-dt*2.5;b.vy*=1-dt*2.5;b.y+=(-up*b.v*go*(b.hot?3.2:1)*(b.y>S.H-r*1.1?5:1)+b.vy)*dt;b.x+=(b.vx+Math.sin(S.T*.9+b.s)*u*.22+(gust>0?gd*u*3.2*Math.sin(gust/1.6*Math.PI):0))*dt;if(b.x<r){b.x=r;b.vx=Math.abs(b.vx)}if(b.x>S.W-r){b.x=S.W-r;b.vx=-Math.abs(b.vx)}if(b.y>S.H+r*1.1)b.y=S.H+r*1.1});
     // they keep a little apart, so that each can be taken

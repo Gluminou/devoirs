@@ -3327,8 +3327,6 @@ window.PINYIN={
 "自动备份":"zì dòng bèi fèn",
 "自己比一比":"zì jǐ bǐ yi bǐ",
 "自由听写":"zì yóu tīng xiě",
-"至少要三个":"zhì shǎo yào sān gè",
-"至少连起三个圆圆宝宝":"zhì shǎo lián qǐ sān gè yuán yuán bǎo bao",
 "芬兰":"fēn lán",
 "花":"huā",
 "花园":"huā yuán",
