@@ -3,7 +3,7 @@
 // behind the parental gate). While a window ([role=dialog] laid on the body) is open, all that came before it on the body
 // is inert: neither Tab nor a screen reader goes there. Once it is closed, the button used before gets the focus back.
 // Not for the visit of the home page (#gtour: it lights the real buttons) nor for the bar that ends a trial.
-{const DLG='[role=dialog]:not(#gtour)',KEEP='#sbxbar,script,style,canvas';let last=null,was=null;
+{const DLG='[role=dialog]:not(#gtour)',KEEP='#sbxbar,#bugb,script,style,canvas';let last=null,was=null;
  document.addEventListener('focusin',e=>{if(!e.target.closest(DLG))last=e.target});
  const look=()=>{const all=[...document.body.children],top=all.filter(x=>x.matches(DLG)&&x.getClientRects().length).pop(),at=top?all.indexOf(top):-1;
   all.forEach((x,i)=>{const on=i<at&&!x.matches(KEEP);if(on&&!x.inert){x.inert=true;x.dataset.behind=1}else if(!on&&x.dataset.behind){x.inert=false;delete x.dataset.behind}});

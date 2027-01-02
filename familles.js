@@ -3,7 +3,7 @@
    - elle ouvre familles.html, l'installe, puis tape un code court. Le contenu des matières est dans familles.json, chiffré
      (AES-GCM) ; chaque code en ouvre la clé (PBKDF2). tools/familles.mjs écrit ce fichier ; les codes restent dans le dépôt
      privé devoirs-data (familles-codes.json). Le contenu n'a ni le prénom de l'enfant de la famille, ni les listes de sa classe ;
-   - la progression reste dans ce navigateur (localStorage), jamais envoyée : aucune adresse extérieure n'est appelée ;
+   - la progression reste dans ce navigateur (localStorage), jamais envoyée ; la seule adresse extérieure est celle où un parent envoie un bug (bugs.js, BIZ-60) ;
    - « Copie de la progression » (Espace parents › Réglages) : enregistrer un fichier, le reprendre, tout effacer. Les
      sauvegardes automatiques de l'app (window.mmCompte, même contrat que comptes.js) restent aussi ici, les 3 dernières ;
    - index.html et familles.html partagent le stockage du navigateur : voir les deux gardes en tête de src/index.html.
@@ -80,7 +80,7 @@
     el.innerHTML = '<div class="p"><div class="s"><h1 aria-label="' + esc(tt("Monstres Malins|nom de l'app")) + '">' + titre + '</h1><img class="g" src="art/guide/wave.webp" alt=""><img class="o" src="art/mon/science-1.webp" alt="">' +
       '<svg viewBox="0 0 1080 70" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 34Q130 4 270 26T540 30T810 24T1090 32V90H-10z" fill="#7C4DDB" stroke="#2B1E3F" stroke-width="8"/></svg></div><div class="d">' + pas +
       '<form class="c" autocomplete="off"><h2><label for="mmcode">' + esc(tt('Votre code')) + '</label></h2><input id="mmcode" maxlength="12" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX">' +
-      '<button>' + esc(tt('Entrer')) + '</button><p class="m" role="alert"></p><small>' + esc(tt("La progression reste sur cet appareil. Rien n'est envoyé.")) + '</small></form></div></div>';
+      '<button>' + esc(tt('Entrer')) + '</button><p class="m" role="alert"></p><small>' + esc(tt("La progression reste sur cet appareil. Rien n'est envoyé sans l'accord d'un parent.")) + '</small></form></div></div>';
     document.body.appendChild(el); document.documentElement.style.overflow = 'hidden';
     var f = el.querySelector('form'), i = el.querySelector('input'), b = el.querySelector('button'), m = el.querySelector('.m');
     f.onsubmit = function (e) {
@@ -133,7 +133,7 @@
   function effacer() {
     var d = []; for (var i = 0; i < L.length; i++) { var k = L.key(i); if (/^(devoirs[.-]|mm\.familles)/.test(k)) d.push(k); }
     d.forEach(function (k) { L.removeItem(k); }); try { sessionStorage.clear(); } catch (e) {}
-    location.replace(location.pathname);
+    (window.mmBugsEffacer ? window.mmBugsEffacer() : Promise.resolve()).then(function () { location.replace(location.pathname); }); // BIZ-60 : les photos de bugs aussi
   }
   function ecran(el) {
     el.innerHTML = '<p class="note" style="text-align:left;margin:0">' + esc(tt("La progression est seulement sur cet appareil. Si l'app est supprimée, elle est perdue : gardez une copie de temps en temps.")) + '</p>' +

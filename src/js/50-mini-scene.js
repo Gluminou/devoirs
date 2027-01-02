@@ -41,8 +41,9 @@ function miniStage({cls,hud,onQuit,size,step,draw,down,move,up,host,any}){
   st.pills.forEach(p=>{const k=Math.min(1,p.t/.18),f=p.t>1?Math.max(0,1-(p.t-1)/.3):1,h=Math.max(34,st.W*.045)*p.big;cx.save();cx.globalAlpha=f;cx.font=`700 ${h*.72}px Fredoka,Nunito,sans-serif`;const w=cx.measureText(p.text).width+h*.8;
    cx.translate(Math.max(w/2+8,Math.min(st.W-w/2-8,p.x)),p.y-34*Math.min(1,p.t*1.6));cx.scale(.4+.6*k+.18*Math.sin(k*Math.PI),.4+.6*k+.18*Math.sin(k*Math.PI));msBox(cx,-w/2,-h/2,w,h,h/2);cx.fillStyle='#fff';cx.strokeStyle=MS_INK;cx.lineWidth=3;cx.fill();cx.stroke();cx.fillStyle=p.col;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(p.text,0,h*.04);cx.restore()})}
  let last=0;function loop(t){if(!st.live)return;if(!el.isConnected)return st.stop();let dt=Math.min(.12,(t-last)/1000||0);last=t;
+  // the game waits while the phone is turned, and while a bug is being reported (BIZ-60)
   // a slow device draws fewer pictures, the game keeps its speed (it went in slow motion, and seemed never to end)
-  if(!phoneTurned()){for(;dt>.0005&&st.live;dt-=.033)tick(Math.min(.033,dt));if(st.live)paint()}requestAnimationFrame(loop)}
+  if(!phoneTurned()&&!window.mmBugOuvert){for(;dt>.0005&&st.live;dt-=.033)tick(Math.min(.033,dt));if(st.live)paint()}requestAnimationFrame(loop)}
  st.tick=tick;st.paint=paint; // the checks step the clock themselves
  addEventListener('resize',fit);addEventListener('hashchange',st.stop);
  // a poster with fewer movements: one still picture, drawn again when its pictures are there or the screen turns

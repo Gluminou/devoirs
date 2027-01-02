@@ -7925,7 +7925,7 @@ function miniStage({cls,hud,onQuit,size,step,draw,down,move,up,host,any}){
   st.pills.forEach(p=>{const k=Math.min(1,p.t/.18),f=p.t>1?Math.max(0,1-(p.t-1)/.3):1,h=Math.max(34,st.W*.045)*p.big;cx.save();cx.globalAlpha=f;cx.font=`700 ${h*.72}px Fredoka,Nunito,sans-serif`;const w=cx.measureText(p.text).width+h*.8;
    cx.translate(Math.max(w/2+8,Math.min(st.W-w/2-8,p.x)),p.y-34*Math.min(1,p.t*1.6));cx.scale(.4+.6*k+.18*Math.sin(k*Math.PI),.4+.6*k+.18*Math.sin(k*Math.PI));msBox(cx,-w/2,-h/2,w,h,h/2);cx.fillStyle='#fff';cx.strokeStyle=MS_INK;cx.lineWidth=3;cx.fill();cx.stroke();cx.fillStyle=p.col;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(p.text,0,h*.04);cx.restore()})}
  let last=0;function loop(t){if(!st.live)return;if(!el.isConnected)return st.stop();let dt=Math.min(.12,(t-last)/1000||0);last=t;
-  if(!phoneTurned()){for(;dt>.0005&&st.live;dt-=.033)tick(Math.min(.033,dt));if(st.live)paint()}requestAnimationFrame(loop)}
+  if(!phoneTurned()&&!window.mmBugOuvert){for(;dt>.0005&&st.live;dt-=.033)tick(Math.min(.033,dt));if(st.live)paint()}requestAnimationFrame(loop)}
  st.tick=tick;st.paint=paint; // the checks step the clock themselves
  addEventListener('resize',fit);addEventListener('hashchange',st.stop);
  const still=()=>{if(st.live&&el.isConnected)paint()};
@@ -9385,7 +9385,7 @@ function qFit(){const v0=view();if(!v0||!v0.firstElementChild)return;const fight
   zoom(lo)}}
 {let qfT=0;const later=()=>{clearTimeout(qfT);qfT=setTimeout(()=>{qFit();setTimeout(qFit,350)},40)};
  const v=view();if(v)new MutationObserver(()=>{if(document.body.classList.contains('battle'))qFit();later()}).observe(v,{childList:true});addEventListener('resize',later)}
-{const DLG='[role=dialog]:not(#gtour)',KEEP='#sbxbar,script,style,canvas';let last=null,was=null;
+{const DLG='[role=dialog]:not(#gtour)',KEEP='#sbxbar,#bugb,script,style,canvas';let last=null,was=null;
  document.addEventListener('focusin',e=>{if(!e.target.closest(DLG))last=e.target});
  const look=()=>{const all=[...document.body.children],top=all.filter(x=>x.matches(DLG)&&x.getClientRects().length).pop(),at=top?all.indexOf(top):-1;
   all.forEach((x,i)=>{const on=i<at&&!x.matches(KEEP);if(on&&!x.inert){x.inert=true;x.dataset.behind=1}else if(!on&&x.dataset.behind){x.inert=false;delete x.dataset.behind}});
@@ -9962,6 +9962,7 @@ const APP_VERSION="202701020447";
 <script>
 const MM_GRATUIT=false;
 const MM_FAMILLES={h:"1d1441f367231992"};
+const MM_BUGS={url:''};
 trackBoot(); // the usage journal can now write (APP_RELEASE exists)
 window.addEventListener('storage',e=>{
   const k=e.key||''; if(!k.startsWith('devoirs.')||!C) return;
@@ -9974,6 +9975,7 @@ window.MM_BOOTED=true;bkRetourDit(); // TEC-71: the app's scripts all ran (see t
 </script>
 <div id="app-updates"></div>
 <script src="familles.js"></script>
+<script src="bugs.js"></script>
 <script>
 (function(){try{const r=C&&C.reset;if(!r||localStorage.getItem('devoirs.reset')===JSON.stringify(r))return;
  const keys=[];for(let k=0;k<localStorage.length;k++){const n=localStorage.key(k);if(n&&n.indexOf('devoirs.')===0&&n!=='devoirs.reset')keys.push(n)}
