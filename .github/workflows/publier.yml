@@ -1,0 +1,52 @@
+name: Publier
+
+# TEC-78 (Glums, 2 janvier 2027 : « aucun moyen pour copier le code de l'application »). GitHub Pages publiait tout le dépôt ;
+# il ne reçoit plus que les fichiers de l'app, programme chiffré (tools/publier.mjs). Aucun secret ici : coffre.json n'a que
+# des clés publiques. Réglage nécessaire : Settings > Pages > Source = « GitHub Actions ».
+on:
+  push:
+    branches: [main]
+    paths: [version.json, .github/workflows/publier.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write
+
+concurrency:
+  group: publier
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.site.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Les pages correspondent à leurs sources
+        run: node tools/build.mjs --check && node tools/check-page-publique.mjs
+      - name: Fabriquer le site, programme chiffré
+        run: |
+          npm install --no-save --no-audit --no-fund esbuild@0.28.2
+          node tools/publier.mjs "$RUNNER_TEMP/site"
+      - uses: actions/upload-pages-artifact@v3
+        id: paquet
+        with:
+          path: ${{ runner.temp }}/site
+          retention-days: 1
+      - uses: actions/deploy-pages@v4
+        id: site
+      # 620 Mo par version : sans cela, la place offerte par GitHub serait pleine en deux publications
+      - name: Effacer le paquet
+        if: always() && steps.paquet.outputs.artifact_id
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/${{ steps.paquet.outputs.artifact_id }}"

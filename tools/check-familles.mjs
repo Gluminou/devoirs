@@ -32,7 +32,7 @@ let coffre = chiffrer('un', CODES);
 {
   const brut = readFileSync(F('familles.json'), 'utf8'), vrai = readFileSync(join(root, 'familles.json'), 'utf8');
   ok(!/secr|ABCD|WXYZ|"cle"/.test(brut), 'A: familles.json montre le contenu, un code ou la clé');
-  ok(Object.keys(JSON.parse(vrai)).join() === 'v,h,n,s,c,d' && JSON.parse(vrai).n >= 300000, 'A: le familles.json du dépôt a une forme inattendue');
+  ok(Object.keys(JSON.parse(vrai)).join() === 'v,h,n,s,c,d' && JSON.parse(vrai).n >= 1500000, 'A: le familles.json du dépôt a une forme inattendue');
   const page = readFileSync(join(root, 'familles.html'), 'utf8');
   ok(page.includes('src="familles.js"') && page.includes('href="familles.webmanifest"') && !page.includes('src="comptes.js"') && !page.includes('MM_COMPTES='), 'A: familles.html n\'est pas la version des familles');
   ok(page.includes(`MM_FAMILLES={h:"${JSON.parse(vrai).h}"}`), 'A: familles.html ne connaît pas l\'empreinte de familles.json (node tools/build.mjs)');

@@ -21,7 +21,7 @@ import { randomBytes, randomInt, createHash, pbkdf2Sync, createCipheriv } from '
 const root = join(dirname(fileURLToPath(import.meta.url)), '..'), prive = join(root, '..', 'devoirs-data');
 const arg = (n, d) => process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : d;
 const fContenu = arg('--contenu', join(prive, 'content.json')), fCodes = arg('--fichier-codes', join(prive, 'familles-codes.json')), fSortie = arg('--sortie', join(root, 'familles.json'));
-const TOURS = 300000, LETTRES = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sans 0 O 1 I L : un parent les confond
+const TOURS = 1500000, LETTRES = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sans 0 O 1 I L : un parent les confond
 if (!existsSync(fContenu)) { console.log('familles.json : pas de devoirs-data à côté de ce dépôt, rien à faire.'); process.exit(0); }
 
 const voulus = +arg('--codes', 0);
@@ -47,7 +47,7 @@ delete c.bugs; // BIZ-61 : le code de dépôt de l'app de tous les jours
 delete c.reset; // « repartir de zéro » concerne la progression de Chloé : jamais celle d'une famille
 const texte = JSON.stringify(c);
 // l'empreinte dit si le contenu ou les codes ont changé, sans rien en dire (elle dépend de la clé, secrète)
-const h = createHash('sha256').update(secret.cle).update(texte).update(secret.codes.map(x => x.code).join()).digest('hex').slice(0, 16);
+const h = createHash('sha256').update(TOURS + secret.cle).update(texte).update(secret.codes.map(x => x.code).join()).digest('hex').slice(0, 16);
 if (existsSync(fSortie) && JSON.parse(readFileSync(fSortie, 'utf8')).h === h) { console.log(`familles.json est à jour (${secret.codes.length} codes).`); process.exit(0); }
 
 const chiffre = (cle, clair) => { const i = randomBytes(12), a = createCipheriv('aes-256-gcm', cle, i), x = Buffer.concat([a.update(clair), a.final(), a.getAuthTag()]); return [i.toString('base64'), x.toString('base64')]; };

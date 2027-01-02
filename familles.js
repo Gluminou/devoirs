@@ -9,23 +9,27 @@
    - index.html et familles.html partagent le stockage du navigateur : voir les deux gardes en tête de src/index.html.
      mm.familles {code, h} est la marque : h est l'empreinte du contenu reçu, comparée à MM_FAMILLES.h de la page.
    Un code retiré n'ouvre plus rien de nouveau, mais une famille déjà entrée garde son jeu.
-   Vérifié par tools/check-familles.mjs. */
+   Vérifié par tools/check-familles.mjs.
+   TEC-78 (Glums, 2 janvier 2027) : sur le site, le programme lui-même est chiffré (tools/publier.mjs). Le code est alors demandé
+   par la page d'entrée (src/coque.js), qui reprend d'ici l'écran du code : les passages entre « @coque » et « @fin ». */
 (function (tt) {
   if (typeof MM_FAMILLES === 'undefined' || window.mmCompte) return;
   var K = 'mm.familles', K_BK = 'mm.familles.bk', CONTENT = 'devoirs-content', L = window.localStorage;
   var parse = function (s, d) { try { var v = JSON.parse(s); return v == null ? d : v; } catch (e) { return d; } };
+  /* @coque */
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var moi = function () { return parse(L.getItem(K), null); };
-  var ouvert = function () { return !!moi() && L.getItem(CONTENT) != null; };
   var installee = function () { return !!navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); };
   var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   // TEC-59 : sur un ordinateur, écran tactile compris, on joue dans la page : rien à installer, et une copie se range en fichier
   var pc = !ios && /Windows NT|Macintosh|CrOS|X11|Linux x86_64/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
+  // le code se tape comme on veut : minuscules, espaces et tirets ne comptent pas
+  var propre = function (c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); };
+  /* @fin */
+  var moi = function () { return parse(L.getItem(K), null); };
+  var ouvert = function () { return !!moi() && L.getItem(CONTENT) != null; };
 
   /* ---------- le contenu chiffré ---------- */
   var octets = function (b64) { var s = atob(b64), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; };
-  // le code se tape comme on veut : minuscules, espaces et tirets ne comptent pas
-  var propre = function (c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); };
   function lire(code) { // -> le texte du contenu ; erreur 'code' (refusé) ou 'net'
     var S = window.crypto && crypto.subtle;
     return fetch('familles.json?v=' + encodeURIComponent(MM_FAMILLES.h)).then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function () { throw new Error('net'); }).then(function (f) {
@@ -49,6 +53,7 @@
   /* TEC-60 (Glums, 28/12) : cet écran suit la direction artistique, dans l'habillage des pages d'installation envoyées aux
      familles : le château du jeu, le titre en autocollant, Gribouille et un monstre, une carte blanche à onglet jaune. Tout
      vient de art/, rien n'est chargé d'ailleurs. Fenêtre large : la scène à gauche, la carte à droite, sans descendre. */
+  /* @coque */
   var CSS = '#mmfam{--p:#2B1E3F;position:fixed;inset:0;z-index:2147483000;background:#7C4DDB;color:#1F2A44;overflow:auto;font:600 17px/1.4 var(--body,system-ui,sans-serif)}#mmfam *{box-sizing:border-box}' +
     '#mmfam .p{min-height:100%;display:flex;flex-direction:column}' +
     '#mmfam .s{position:relative;flex:1 0 auto;min-height:clamp(230px,36vh,470px);background:#9FDCF7 url(art/decor/maths-3.webp) 50% 62%/cover;overflow:hidden}' +
@@ -67,7 +72,8 @@
     '@media(min-width:900px) and (orientation:landscape){#mmfam .p{flex-direction:row}#mmfam .s{flex:1 1 56%;min-height:100vh;background-position:50% 40%}#mmfam .s svg{display:none}#mmfam .s{border-right:5px solid var(--p)}' +
       '#mmfam h1{top:5vh;font-size:clamp(52px,min(9vw,16vh),124px)}#mmfam h1 span{display:block}#mmfam .g,#mmfam .o{bottom:3vh;height:min(44%,23vw)}#mmfam .g{left:7%}#mmfam .o{right:8%;height:min(36%,19vw)}#mmfam .d{flex:0 0 clamp(400px,42%,600px);display:flex;flex-direction:column;justify-content:center;padding:24px}#mmfam .c{width:100%;margin-inline:auto}}';
   var PARTAGE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>';
-  function verrou() {
+  // ouvre(code) -> promesse ; erreur 'code' (refusé), 'net', ou autre. deja : un code déjà tapé, essayé tout de suite.
+  function verrou(ouvre, deja) {
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     var el = document.createElement('div'); el.id = 'mmfam'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
     // sur l'iPad, l'app installée a son propre stockage : ce qui est tapé dans Safari n'y arrive pas, donc on installe d'abord
@@ -87,16 +93,20 @@
       e.preventDefault(); if (b.disabled) return;
       if (!propre(i.value)) { m.textContent = tt('Tapez le code reçu avec le lien.'); return; }
       b.disabled = true; b.textContent = tt('Ouverture…'); m.textContent = '';
-      lire(i.value).then(function (r) {
-        garder(i.value, r);
-        try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (x) {}
-        location.replace(location.pathname);
-      }).catch(function (x) {
+      ouvre(i.value).catch(function (x) {
         b.disabled = false; b.textContent = tt('Entrer');
-        if (x && x.name === 'QuotaExceededError') { L.removeItem(K); L.removeItem(CONTENT); }
         m.textContent = x && x.message === 'code' ? tt("Ce code n'est pas le bon. Vérifiez chaque lettre.") : x && x.message === 'net' ? tt('Pas de réseau. Connectez-vous à Internet, puis réessayez.') : tt("L'app n'a pas pu s'ouvrir sur cet appareil.");
       });
     };
+    if (deja) { i.value = deja; f.onsubmit({ preventDefault: function () {} }); }
+  }
+  /* @fin */
+  function entrer(code) {
+    return lire(code).then(function (r) {
+      garder(code, r);
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (x) {}
+      location.replace(location.pathname);
+    }).catch(function (x) { if (x && x.name === 'QuotaExceededError') { L.removeItem(K); L.removeItem(CONTENT); } throw x; });
   }
 
   /* ---------- sauvegardes : sur cet appareil, et une copie dans un fichier ---------- */
@@ -159,7 +169,7 @@
   window.mmCompte = { local: true, connecte: function () { return true; }, ecran: ecran, bkSave: bkSave, bkRead: bkRead,
     bkList: function () { return Promise.resolve(parse(L.getItem(K_BK), []).map(function (x) { return { name: x.name, path: x.name, t: bkTime(x.name) }; })); } };
 
-  if (!ouvert()) { verrou(); return; }
+  if (!ouvert()) { verrou(entrer, (moi() || {}).code); return; } // TEC-78 : le code vient d'être tapé dans la page d'entrée
   // une version plus récente apporte son contenu : il se charge en arrière-plan ; l'accueil se redessine avec, un jeu en cours non
   var m = moi();
   if (MM_FAMILLES.h && m.h !== MM_FAMILLES.h) lire(m.code).then(function (r) { garder(m.code, r); if (!location.hash && !document.getElementById('ftue')) location.reload(); }).catch(function () {});

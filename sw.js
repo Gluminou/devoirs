@@ -79,6 +79,7 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys()
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const u = new URL(req.url); if (u.origin !== location.origin || !u.pathname.startsWith(SCOPE().pathname)) return;
+  if (/\/p\/[\w-]+\.mm$/.test(u.pathname)) return; // TEC-78: the encrypted program, kept by the entry page itself (src/coque.js)
   // SON-14 (Glums 22/12, 4.126: Orthographe and the resumed fight said by the iPad's voice): voix/index.json was taken
   // for a drawing without ?v= and served from the copy, so the new clips stayed unknown for one opening or more. The
   // list of the clips now goes to the network first, like the page.

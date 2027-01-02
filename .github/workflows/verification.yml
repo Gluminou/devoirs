@@ -20,8 +20,38 @@ concurrency:
   group: verification-${{ github.ref }}
   cancel-in-progress: true
 
+# TEC-78 (Glums, 2 janvier 2027 : dépôt privé) : les minutes de GitHub sont gratuites tant que le dépôt est public, puis
+# comptées (18 $ par mois compris dans GitHub Pro, rien au-delà : budget à 0 $). Une vérification complète en prend environ 75.
+# Dépôt privé : chaque envoi passe « court » (une à deux minutes) ; le reste se lance à la main (« Run workflow »), et avant
+# chaque version dans la séance de Claude (tools/avant-publication.mjs, puis les contrôles de ce que la version change).
 jobs:
+  court:
+    if: github.event.repository.private && github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/art/
+            !/voix/*/
+          sparse-checkout-cone-mode: false
+          filter: blob:none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Pages fabriquées, rien de personnel, rien en double
+        run: |
+          node tools/build.mjs --check
+          node tools/check-page-publique.mjs
+          node tools/check-doublons.mjs
+          node tools/check-sans-pub.mjs
+          node tools/test-numbers.mjs
+          node tools/check-i18n.mjs
+          for f in *.js; do node --check "$f"; done
   verifier:
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -352,6 +382,7 @@ jobs:
   # un écran qui ne bouge plus ou une partie qui ne finit pas. Il tourne à côté du reste (une vingtaine de minutes).
   # TEC-65 (31 décembre 2026) : en six parties côte à côte, 3 à 7 minutes chacune au lieu de 27 d'un seul tenant.
   jouer:
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -372,6 +403,7 @@ jobs:
   # JEU-89 (Glums, 27 décembre 2026) : au 3e essai de l'exercice de la sieste, un exemple résolu, chaque erreur expliquée
   # puis refaite, et le monstre se réveille quel que soit le score. À côté du reste, sur une partie des exercices.
   sieste:
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
