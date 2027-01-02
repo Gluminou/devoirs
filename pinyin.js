@@ -2972,6 +2972,7 @@ window.PINYIN={
 "相机闪光":"xiàng jī shǎn guāng",
 "相等的分数":"xiāng děng de fēn shù",
 "盾牌":"dùn pái",
+"盾牌碎了":"dùn pái suì le",
 "盾牌怪":"dùn pái guài",
 "盾牌被打败了":"dùn pái bèi dǎ bài le",
 "看":"kàn",
