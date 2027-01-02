@@ -1,10 +1,8 @@
 {
-  "v": "202701020739",
-  "version": "4.194.0",
+  "v": "202701020744",
+  "version": "4.195.0",
   "date": "2027-01-02",
   "notes": [
-    "Mini-jeux : le Mémory est refait, avec quatre façons de jouer, onze niveaux et trois cœurs, sans chrono.",
-    "Mini-jeux : l'image de fond est estompée pour mieux voir le jeu.",
-    "Version d'essai des familles : avant le premier envoi d'un bug, une fenêtre dit ce qui part et combien de temps c'est gardé."
+    "Voix : le nombre « un » et « cent un » sont bien dits."
   ]
 }
