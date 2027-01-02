@@ -353,6 +353,8 @@ jobs:
       # progression sur l'appareil, n'appelle personne, et ne se mélange jamais avec la progression de Chloé.
       - name: La version d'essai des familles reste à part
         run: node tools/check-familles.mjs
+      - name: Le site publié ne montre pas le programme et s'ouvre avec le bon code (TEC-78)
+        run: npm install --no-save esbuild@0.28.2 && node tools/check-publication.mjs
       # BIZ-60 (Glums, 2 janvier 2027) : « Un bug ? » dans la version des familles et le serveur qui reçoit les bugs
       # (serveur-bugs/), sur un vrai Postgres : rien ne part sans un parent, et personne ne lit ce qui est reçu.
       - name: Signaler un bug depuis la version des familles

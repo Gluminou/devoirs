@@ -29,6 +29,18 @@ Les fichiers de `src/js/` s'exécutent comme un seul script, dans l'ordre : une 
 - **Jamais mélangée à la progression de Chloé.** Les deux pages partagent le stockage du navigateur : `familles.html` refuse de s'ouvrir sur un appareil qui a la clé de l'app ou une autre progression, et `index.html` efface une progression d'essai avant toute synchronisation si une clé est ajoutée ensuite.
 - **Vérification.** `node tools/check-familles.mjs` (dans la CI) rejoue tout cela avec un contenu et des codes inventés.
 
+## Ce qui est publié (backlog TEC-78, Glums, 2 janvier 2027)
+
+« Je ne veux qu'il y ait absolument aucun moyen pour copier le code de l'application. » Le dépôt n'est plus publié tel quel : `.github/workflows/publier.yml` fabrique un site (`node tools/publier.mjs <dossier>`) qui contient les images, les voix et deux pages d'entrée (`src/coque.js`), et le programme **chiffré**, une fois par famille (`p/<porte>-<version>.mm`). Réglage de GitHub : Settings › Pages › Source = « GitHub Actions ».
+
+- **Ouvrir.** Familles : le code tapé ouvre leur porte. App de tous les jours : la clé GitHub de l'appareil va chercher `app-cle.json` dans le dépôt privé des données, une seule fois (`mm.cle`) ; rien à retaper. Ensuite la dernière version ouverte reste sur l'appareil, chiffrée, pour jouer sans réseau.
+- **Clés.** `node tools/coffre.mjs` (lancé à chaque version par `tools/release.json`) écrit `coffre.json`, sans secret, à partir de `devoirs-data/coffre-cles.json` et `app-cle.json`, **jamais ici**. `app-cle.json` doit être dans `devoirs-data` et `devoirs-essai` avant de publier.
+- **Marque.** La copie de chaque famille porte une marque invisible : `node tools/marque.mjs <page trouvée>` dit de quelle famille elle vient.
+- **Limite.** Un programme qui s'exécute chez quelqu'un peut toujours en être extrait par un expert qui a un code. Sans code, il n'y a rien à lire.
+- **Revenir en arrière.** Settings › Pages › Source = « Deploy from a branch », `main` : l'ancienne publication revient.
+- **Vérification.** `node tools/check-publication.mjs` fabrique un site avec des codes inventés et rejoue tout (esbuild nécessaire).
+- **Contrôles et minutes.** Dépôt privé : chaque envoi passe le travail « court » ; la vérification complète (environ 75 minutes payantes) se lance à la main, ou dans la séance de Claude.
+
 ## Hors ligne et polices (4.103)
 
 - `sw.js` (service worker) garde une copie de la page, des scripts, des polices, et des dessins et voix déjà vus :

@@ -2,6 +2,7 @@
 // contrôles À FAIRE AVANT de publier une version pour la famille et les proches, trois à la fois, environ deux minutes.
 // Le reste (jouer, sieste, les autres contrôles de la CI) tourne après la publication ; s'il échoue, correctif rapide.
 // Avant la vente, tout redevient obligatoire avant de publier (mémoire duree-publication.md).
+// Avant : npm install --no-save esbuild@0.28.2 (check-publication, TEC-78).
 //   CHROME=<chemin de Chrome> node tools/avant-publication.mjs [--avec=tools/check-x.mjs,...]
 // --avec : les contrôles de ce que la version change, en plus. Un rejeu de migration sur les vraies données, s'il y en a
 // une, reste à faire à la main (mémoire sortie-et-contenu.md).
@@ -18,7 +19,7 @@ const L = [ // le plus long d'abord
   'node tools/check-coupure.mjs', 'node tools/build.mjs --check', 'node tools/check-page-publique.mjs', 'node .github/verify-avant.mjs .', 'node tools/voix-index.mjs --check', 'node tools/check-sans-voix.mjs',
   'node tools/check-doublons.mjs', 'node tools/check-contenu-synchro.mjs', `node tools/check-ladder.mjs${existsSync(data) ? ' ' + data : ''}`,
   'node tools/check-sandbox.mjs', 'node tools/check-enfants.mjs', 'node tools/check-fin-de-test.mjs',
-  'node tools/check-cadeaux.mjs', 'node tools/check-diplome.mjs', 'node tools/check-familles.mjs', 'node tools/check-accueil.mjs',
+  'node tools/check-cadeaux.mjs', 'node tools/check-diplome.mjs', 'node tools/check-familles.mjs', 'node tools/check-publication.mjs', 'node tools/check-accueil.mjs',
   'node tools/check-pieges.mjs', 'node tools/check-chiffres.mjs', 'node .github/check-common.mjs .', ...avec.map(x => 'node ' + x),
 ];
 const t0 = Date.now(), res = [];
