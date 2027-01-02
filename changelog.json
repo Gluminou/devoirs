@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.182.0",
+    "date": "2027-01-02",
+    "notes": [
+      "Fin d'exercice avec un thème : le titre « Bravo ! » et les boutons ne sont plus cachés par le décor, sur toutes les tailles d'écran."
+    ]
+  },
+  {
     "version": "4.181.0",
     "date": "2027-01-02",
     "notes": [
