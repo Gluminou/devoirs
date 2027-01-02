@@ -1,8 +1,8 @@
 {
-  "v": "202701020216",
-  "version": "4.182.0",
+  "v": "202701020243",
+  "version": "4.183.0",
   "date": "2027-01-02",
   "notes": [
-    "Fin d'exercice avec un thème : le titre « Bravo ! » et les boutons ne sont plus cachés par le décor, sur toutes les tailles d'écran."
+    "Lecture : une deuxième langue ne donne plus que des cadeaux bonus, comme en Orthographe. Rien de déjà gagné n'est repris."
   ]
 }
