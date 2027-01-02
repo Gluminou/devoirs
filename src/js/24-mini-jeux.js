@@ -9,7 +9,7 @@ const MINI_SEC=60;
 // JEU-32: what wins a game at a level (and so opens the next one)
 const MINI_GOAL={bouboules:{n:l=>boubGoal(l),txt:l=>tt('fais {n} paires.',{n:boubGoal(l)})},memory:{n:()=>1,txt:()=>tt('trouve toutes les paires.')},
  motsmeles:{n:()=>1,txt:()=>tt('trouve tous les nombres cachés.')},glouton:{n:l=>glouGoal(l),txt:l=>tt('avale {n} objets.',{n:glouGoal(l)})},
- tchac:{n:()=>1,txt:()=>tt('remplis le panier.')},tour:{n:()=>1,txt:()=>tt('fais monter la tour jusqu’à l’étoile.')},chateaux:{n:()=>1,txt:()=>tt('fais tomber tous les châteaux.')}};
+ tchac:{n:()=>1,txt:()=>tt('remplis le panier.')},tour:{n:()=>1,txt:()=>tt('fais monter la tour jusqu’à l’étoile.')},chateaux:{n:()=>1,txt:()=>tt('gagne la couronne.')}};
 // its name and its picture, for the reveal of the unlock and the end of the fight (MINI_CATS in 05 lists the subjects)
 function miniName(cat){const m=MINI[cat];return m?m.name().replace(/\s*[!！]$/,''):tt('un mini-jeu')} // « Un nouveau mini-jeu : Tchac ! », never two exclamation marks
 function miniPic(cat){return `<span class="minipic">${miniArt(cat)}</span>`}
