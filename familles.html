@@ -9498,7 +9498,7 @@ function corrAll(){const ui=UIL;if(!CORR.RULES[ui])return[];const S=new Set(Obje
  for(const t in MSTEPS)for(const [l,m] of MSTEPS[t]){if(l>23||!GEN[t])continue;for(let s=0,calm=0,n=0;calm<400;s++,calm=S.size>n?0:calm+1,n=S.size){const q=make({t,m,s});if(q){const a=CORR.phrase(ui,t,q.a);if(a)S.add(a)}}}
  S.delete('');return[...S]}
 const ALONE={fr:21,en:12};let aloneT=0;
-const readsAlone=lg=>{const l=String(lg||UI_VOICE).slice(0,2),k=ALONE[l];return !!k&&!hearAll()&&catLangs('lecture').some(x=>x.slice(0,2)===l&&level('lecture',x)>=k)};
+const readsAlone=lg=>{const l=String(lg||UI_VOICE).slice(0,2),k=ALONE[l];return !!k&&gradeNow()!=='CP'&&!hearAll()&&catLangs('lecture').some(x=>x.slice(0,2)===l&&level('lecture',x)>=k)};
 function aloneStart(box,lg,keepPics){clearTimeout(aloneT);if(!box||!readsAlone(lg)||!box.querySelector(keepPics?'.hear':'.hear,.cpic'))return;
  box.classList.add('alonewait');requestAnimationFrame(()=>requestAnimationFrame(()=>{box.classList.remove('alonewait');if(box.isConnected&&!box.querySelector('.ok,.no'))aloneHide(box,keepPics)}))}
 function aloneHide(box,keepPics){

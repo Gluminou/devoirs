@@ -1,6 +1,6 @@
 // CON-196 (Glums, 1 January 2027, « Dès qu'il sait lire »): after monster 21 of Lecture (French) or 12 (English), the pictures
 // and the loudspeakers of the written answers are not shown; ten seconds without an answer bring both back, without moving the
-// answers. Before that monster nothing changes; the drawings of a plan stay; a parent can keep the help (« Répéter chaque consigne »).
+// answers. CON-203 (2 January 2027): never in the CP. Before that monster nothing changes; the drawings of a plan stay; a parent can keep the help (« Répéter chaque consigne »).
 //   node tools/check-lire-seul.mjs        CHROME=<path> to use an installed Chrome ; SHOT=<dossier> keeps pictures
 import { chromium } from 'playwright';
 import { pathToFileURL } from 'node:url';
@@ -8,11 +8,12 @@ import { resolve } from 'node:path';
 const root = resolve(new URL('..', import.meta.url).pathname), url = pathToFileURL(resolve(root, 'index.html')).href, bad = [], SHOT = process.env.SHOT;
 const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const SCI = [...Array(12)].map((_, i) => ({ id: 'vivant-' + i, th: 'vivant', lvl: i, q: 'Que mange la vache ?', pic: '🐄', ch: [["de l'herbe", '🌿'], ['de la viande', '🥩'], ['des poissons', '🐟'], ['du pain', '']], a: 0, why: 'La vache mange de l’herbe.' }));
-const CAS = [['fr', 20, 0, 'aide'], ['fr', 21, 0, 'seul'], ['fr', 21, 1, 'aide'], ['en', 11, 0, 'aide'], ['en', 12, 0, 'seul']];
-for (const [w, h] of [[820, 1180], [360, 640]]) await Promise.all(CAS.map(async ([ui, lv, all, want]) => {
-  const nom = `${ui} niveau ${lv}${all ? ' consignes répétées' : ''} ${w}`, p = await b.newPage({ viewport: { width: w, height: h } }); p.on('pageerror', e => bad.push(`${nom} : erreur ${e.message}`));
-  await p.addInitScript(([ui, lv, all, SCI]) => { window.ALONE_MS = 2000; const code = ui === 'fr' ? 'fr-FR' : 'en-GB', S = { 'devoirs-content': JSON.stringify({ sections: ['maths', 'science', 'geo', 'lecture'], science: { questions: SCI }, reset: '2020-01-01' }), 'devoirs.reset': '"2020-01-01"', 'devoirs.name': '"Lina"', 'devoirs.grade': '"CP"', 'devoirs.lang': JSON.stringify(ui), 'devoirs.langs': JSON.stringify([code]), 'devoirs.ftue': '{"done":"2026-12-20"}', 'devoirs.missionoff': 'true', 'devoirs.consignes': String(!!all), ['devoirs.lvl.lecture.' + code]: String(lv) }; for (const k in S) if (localStorage.getItem(k) == null) localStorage.setItem(k, S[k]); }, [ui, lv, all, SCI]);
-  await p.goto(url); await p.waitForTimeout(900);
+// CON-203 (Glums 2 January 2027): never in the CP; the rule is checked in a class after it (CE1, opened for the check only)
+const CAS = [['fr', 20, 0, 'aide', 'CE1'], ['fr', 21, 0, 'seul', 'CE1'], ['fr', 21, 1, 'aide', 'CE1'], ['en', 11, 0, 'aide', 'CE1'], ['en', 12, 0, 'seul', 'CE1'], ['fr', 30, 0, 'aide', 'CP'], ['en', 30, 0, 'aide', 'CP']];
+for (const [w, h] of [[820, 1180], [360, 640]]) await Promise.all(CAS.map(async ([ui, lv, all, want, cls]) => {
+  const nom = `${ui} ${cls} niveau ${lv}${all ? ' consignes répétées' : ''} ${w}`, p = await b.newPage({ viewport: { width: w, height: h } }); p.on('pageerror', e => bad.push(`${nom} : erreur ${e.message}`));
+  await p.addInitScript(([ui, lv, all, SCI, cls]) => { window.ALONE_MS = 2000; const code = ui === 'fr' ? 'fr-FR' : 'en-GB', S = { 'devoirs-content': JSON.stringify({ sections: ['maths', 'science', 'geo', 'lecture'], science: { questions: SCI }, reset: '2020-01-01' }), 'devoirs.reset': '"2020-01-01"', 'devoirs.name': '"Lina"', 'devoirs.grade': JSON.stringify(cls), 'devoirs.lang': JSON.stringify(ui), 'devoirs.langs': JSON.stringify([code]), 'devoirs.ftue': '{"done":"2026-12-20"}', 'devoirs.missionoff': 'true', 'devoirs.consignes': String(!!all), ['devoirs.lvl.lecture.' + code]: String(lv) }; for (const k in S) if (localStorage.getItem(k) == null) localStorage.setItem(k, S[k]); }, [ui, lv, all, SCI, cls]);
+  await p.goto(url); await p.waitForTimeout(900); if (cls !== 'CP') await p.evaluate(c => { if (!CLASSES.includes(c)) CLASSES.push(c); }, cls);
   await p.evaluate(() => { window.pendingReveals = () => {}; window.speak = () => Promise.resolve(); document.querySelectorAll('.as-lock,#ftue,#reveal').forEach(x => x.remove()); document.documentElement.classList.remove('as-locked'); });
   for (const k of ['science', 'lieu', 'plan', 'maths', 'drapeau']) {
     const r = await p.evaluate(async k => { const W = ms => new Promise(r => setTimeout(r, ms)), vu = s => [...document.querySelectorAll('#view ' + s)].filter(e => e.offsetWidth).length; hush(); let q;
@@ -38,4 +39,4 @@ for (const [w, h] of [[820, 1180], [360, 640]]) await Promise.all(CAS.map(async 
 }));
 await b.close();
 if (bad.length) { console.error(bad.length + ' problème(s) :\n  - ' + bad.join('\n  - ')); process.exit(1); }
-console.log('Lire seul : après le monstre 21 (12 en anglais), ni image ni bouton dans les réponses, l’aide revient sans rien bouger ; avant, rien ne change ; plans et drapeaux gardent leurs dessins.');
+console.log('Lire seul : au CP l’aide reste toujours ; après le CP, après le monstre 21 (12 en anglais), ni image ni bouton dans les réponses, l’aide revient sans rien bouger ; avant, rien ne change ; plans et drapeaux gardent leurs dessins.');
