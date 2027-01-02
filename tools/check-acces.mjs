@@ -22,7 +22,7 @@ const Q = n => Array.from({ length: n }, (_, i) => ({ id: 'x' + i, th: 't', lvl:
 const contenu = JSON.stringify({ maths: { exercises: ['addition', 'count', 'masse'].map(type => ({ type, title: type })) }, science: sub, orthographe: sub, geo: { levels: [] }, flashcards: [], reading: [] });
 const ECRANS = ['#', '#perso', '#garderobe', '#familiers', '#themes', '#bestiaire', '#album', '#diplomes', '#minijeux', '#effets', '#maths', '#maths/exercice', '#maths/test', '#science/test', '#orthographe', '#lecture', '#geo', '#defis', '#espace', '#espace/matieres', '#espace/reglages', '#matieres', '#langue', '#sauvegardes', '#enfants', '#voix', '#journal', '#envoyer'];
 const BUGS = (/MM_BUGS=\{url:'(https:\/\/[^/']+)/.exec(readFileSync(join(root, 'familles.html'), 'utf8')) || [])[1]; // BIZ-60 : vide tant que le serveur des bugs n'est pas ouvert
-const VERSIONS = [['famille', 'index.html', ['https://api.github.com'], [COMPTES, STATS]], ['essai des familles', 'familles.html', BUGS ? [BUGS] : [], ['https://api.github.com', COMPTES, STATS]], ['vente', 'vente.html', [COMPTES, STATS], ['https://api.github.com']]];
+const VERSIONS = [['famille', 'index.html', BUGS ? ['https://api.github.com', BUGS] : ['https://api.github.com'], [COMPTES, STATS]], ['essai des familles', 'familles.html', BUGS ? [BUGS] : [], ['https://api.github.com', COMPTES, STATS]], ['vente', 'vente.html', [COMPTES, STATS], BUGS ? ['https://api.github.com', BUGS] : ['https://api.github.com']]];
 try {
   await Promise.all(VERSIONS.map(async ([nom, f, oui, non]) => {
     const ctx = await b.newContext({ locale: 'fr-FR', serviceWorkers: 'block', reducedMotion: 'reduce' }), p = await ctx.newPage();

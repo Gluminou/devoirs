@@ -36,11 +36,14 @@ if (!secret || !secret.codes.length) { console.error(`familles.json : ${fCodes} 
 
 if (process.argv.includes('--empreintes')) {
   const l = secret.codes.map(x => `(${+x.n}, '${createHash('sha256').update('mm-bug|' + x.code.toUpperCase().replace(/[^A-Z0-9]/g, '')).digest('hex')}')`);
+  // la famille 0 : l'app de tous les jours (BIZ-61), son code est dans le contenu privé (« bugs »)
+  const zero = JSON.parse(readFileSync(fContenu, 'utf8')).bugs; if (zero) l.unshift(`(0, '${createHash('sha256').update('mm-bug|' + zero).digest('hex')}')`);
   console.log(`insert into public.familles (n, h) values\n  ${l.join(',\n  ')}\non conflict (n) do update set h = excluded.h;`); process.exit(0);
 }
 
 const c = JSON.parse(readFileSync(fContenu, 'utf8'));
 c.child = ''; c.flashcards = []; c.reading = [];
+delete c.bugs; // BIZ-61 : le code de dépôt de l'app de tous les jours
 delete c.reset; // « repartir de zéro » concerne la progression de Chloé : jamais celle d'une famille
 const texte = JSON.stringify(c);
 // l'empreinte dit si le contenu ou les codes ont changé, sans rien en dire (elle dépend de la clé, secrète)

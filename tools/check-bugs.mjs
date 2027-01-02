@@ -35,7 +35,7 @@ try {
   run('pg_ctl', ['-D', pgdir, '-o', `-p ${port} -k ${dir} -c listen_addresses='' -c fsync=off`, '-l', join(dir, 'log'), '-w', 'start']);
   sql('create role anon; create role authenticated; create role service_role bypassrls; grant usage on schema public to anon, authenticated, service_role; alter default privileges in schema public grant all on tables to anon, authenticated, service_role; alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;');
   const schema = readFileSync(join(root, 'serveur-bugs/schema.sql'), 'utf8'); sql(schema); sql(schema); // rejouable
-  sql(`insert into public.familles (n, h) values (1, '${H('ABCD2345')}'), (2, '${H('WXYZ6789')}')`);
+  sql(`insert into public.familles (n, h) values (1, '${H('ABCD2345')}'), (2, '${H('WXYZ6789')}'), (0, '${H('CODEPRIVE')}')`);
 
   /* ---------- la fonction, telle qu'elle est publiée ---------- */
   let porte; const vraiFetch = globalThis.fetch;
@@ -72,10 +72,11 @@ try {
   await new Promise(k => api.listen(0, '127.0.0.1', k)); const ADR = `http://127.0.0.1:${api.address().port}`;
   const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
   const page0 = readFileSync(join(root, 'familles.html'), 'utf8'), vide = /MM_BUGS=\{url:'[^']*'\}/;
-  ok(vide.test(page0) && page0.includes('src="bugs.js"'), 'B: familles.html ne charge pas bugs.js'); ok(!readFileSync(join(root, 'index.html'), 'utf8').includes('bugs.js"'), 'B: index.html charge bugs.js');
-  const url0 = (/MM_BUGS=\{url:'(https:\/\/[^/']+)?/.exec(page0) || [])[1]; if (url0) ok(page0.includes(`connect-src 'self' data: blob: ${url0};`), 'B: la règle d\'accès ne connaît pas l\'adresse des bugs');
+  ok(vide.test(page0) && page0.includes('src="bugs.js"'), 'B: familles.html ne charge pas bugs.js'); const page1 = readFileSync(join(root, 'index.html'), 'utf8'); ok(vide.test(page1) && page1.includes('src="bugs.js"'), 'C: index.html ne charge pas bugs.js');
+  const url0 = (/MM_BUGS=\{url:'(https:\/\/[^/']+)?/.exec(page0) || [])[1]; if (url0) ok(page0.includes(`connect-src 'self' data: blob: ${url0};`) && page1.includes(`connect-src 'self' data: blob: https://api.github.com ${url0};`), 'B: la règle d\'accès ne connaît pas l\'adresse des bugs');
   srv = createServer((q, r) => { const p = decodeURIComponent(new URL(q.url, 'http://x').pathname);
     if (p === '/familles.html' || p === '/sans.html') { const a = p === '/familles.html' ? ADR : ''; r.writeHead(200, { 'Content-Type': 'text/html' }); return r.end(page0.replace(vide, `MM_BUGS={url:'${a}'}`).replace(/connect-src 'self' data: blob:[^;]*/, `connect-src 'self' data: blob: ${a}`).replace(/MM_FAMILLES=\{h:"\w*"\}/, 'MM_FAMILLES={h:""}')); }
+    if (p === '/index.html') { r.writeHead(200, { 'Content-Type': 'text/html' }); return r.end(page1.replace(vide, `MM_BUGS={url:'${ADR}'}`).replace(/connect-src 'self' data: blob:[^;]*/, `connect-src 'self' data: blob: https://api.github.com ${ADR}`)); }
     const f = resolve(root, '.' + p); if (!f.startsWith(root) || !existsSync(f) || p === '/') { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': T[extname(f)] || 'application/octet-stream' }); r.end(readFileSync(f)); });
   await new Promise(k => srv.listen(0, '127.0.0.1', k)); const site = `http://127.0.0.1:${srv.address().port}`;
   b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
@@ -108,6 +109,18 @@ try {
   await p.evaluate(() => mmBugsEffacer()); ok((await garde()).length === 0, 'B: « tout effacer » laisse des photos');
   await p.setViewportSize({ width: 360, height: 640 }); await ouvre(); const r = await p.evaluate(() => { const k = document.querySelector('#bugw .k').getBoundingClientRect(); return [k.left, k.right, document.querySelector('#bugw').scrollWidth]; }); ok(r[0] >= 0 && r[1] <= 360 && r[2] <= 360, 'B: la page du parent déborde sur un petit téléphone'); await clic('#bugnon');
   await p.goto(site + '/sans.html'); await p.waitForTimeout(600); ok(await p.locator('#bugb').count() === 0, 'B: un bouton sans serveur');
+
+  /* ---------- C. l'app de tous les jours (BIZ-61) : reconnue par un code de son contenu privé, progression intacte ---------- */
+  const tous = async bugs => { const k = await b.newContext({ viewport: { width: 1180, height: 820 }, locale: 'fr-FR', serviceWorkers: 'block' }); await k.route('https://api.github.com/**', r => r.abort());
+    await k.addInitScript(bugs => { if (localStorage.getItem('gsync.key')) return; const S = { 'gsync.key': 'essai', 'gsync.state.devoirs': JSON.stringify({ last: Date.now() }), 'devoirs-content': JSON.stringify({ titre: 'x', child: 'Zénobie', ...(bugs ? { bugs } : {}) }), 'devoirs.ftue': '{"done":"2026-01-01"}', 'devoirs.lang': '"fr-FR"', 'devoirs.petbonus': '{"i":0,"g":0}', 'devoirs.tuto': '2' }; for (const c in S) localStorage.setItem(c, S[c]); }, bugs);
+    const q = await k.newPage(); q.setDefaultTimeout(9000); q.on('pageerror', e => bad.push('C: erreur dans la page : ' + e.message)); await q.goto(site + '/index.html'); await q.waitForFunction(() => window.MM_BOOTED); await q.waitForTimeout(600); return q; };
+  const [q, sans] = await Promise.all([tous('CODEPRIVE'), tous('')]);
+  ok(await sans.locator('#bugb').count() === 0, 'C: un bouton alors que le contenu n\'a pas de code (espace de test)');
+  await q.evaluate(() => { const z = document.createElement('button'); z.textContent = 'Bravo Zénobie'; z.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99'; document.body.append(z); z.click(); z.remove(); });
+  const progres = () => q.evaluate(() => JSON.stringify(Object.keys(localStorage).filter(k => k.startsWith('devoirs.')).sort().map(k => [k, localStorage.getItem(k)]))), avant = await progres();
+  await q.click('#bugb'); await q.click('#bugoui'); await q.fill('#pgate input', '1980'); await q.click('#pgate [type=submit]'); await q.fill('#bugt', 'chez nous'); await q.click('#bugoui'); await q.waitForFunction(() => /envoyé/.test(document.querySelector('#bugw p').textContent));
+  const m = JSON.parse(sql("select row_to_json(s) from public.signalements s where texte = 'chez nous'") || '{}'); ok(m.famille === 0 && /^data:image\/jpeg/.test(m.photo), 'C: le bug de l\'app de tous les jours est mal reçu'); ok(m.actions && m.actions.some(a => a.t === "Touche « Bravo l'enfant »") && !JSON.stringify([m.actions, m.contexte]).includes('Zénobie'), 'C: le prénom part dans les actions');
+  const apres = await progres(); ok(avant === apres, `C: signaler un bug change la progression : ${JSON.parse(apres).filter(x => !avant.includes(JSON.stringify(x))).join(' | ').slice(0, 300)}`);
 } catch (e) { bad.push(String(e && e.stack || e).slice(0, 900)); } finally {
   if (b) await b.close(); if (srv) srv.close(); if (api) api.close();
   try { run('pg_ctl', ['-D', pgdir, '-m', 'immediate', 'stop']); } catch {} rmSync(dir, { recursive: true, force: true });

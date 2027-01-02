@@ -12,7 +12,7 @@ import { dirname } from 'node:path';
 const [src, out] = process.argv.slice(2);
 if (!src || !out) { console.error('node tools/essai.mjs <content.json> <data.json à écrire>'); process.exit(1); }
 const c = JSON.parse(readFileSync(src, 'utf8'));
-c.child = ''; c.flashcards = []; c.reading = [];
+c.child = ''; c.flashcards = []; c.reading = []; delete c.bugs; // BIZ-61 : pas de bouton « Un bug ? » dans l'espace de test
 const txt = JSON.stringify(c);
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify({ v: 1, app: 'devoirs', updated: new Date().toISOString(), by: 'essai', data: { 'devoirs-content': txt }, t: {} }));

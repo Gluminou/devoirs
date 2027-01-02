@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://api.github.com https://zdonsolzudiitwqwerfp.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
 <meta name="theme-color" content="#2B5CC8">
@@ -10006,6 +10006,7 @@ const APP_VERSION="202701020609";
 </script>
 <script>
 const MM_GRATUIT=false;
+const MM_BUGS={url:'https://zdonsolzudiitwqwerfp.supabase.co/functions/v1/signaler'};
 trackBoot(); // the usage journal can now write (APP_RELEASE exists)
 window.addEventListener('storage',e=>{
   const k=e.key||''; if(!k.startsWith('devoirs.')||!C) return;
@@ -10017,6 +10018,7 @@ window.addEventListener('storage',e=>{
 window.MM_BOOTED=true;bkRetourDit(); // TEC-71: the app's scripts all ran (see the first script of the page)
 </script>
 <div id="app-updates"></div>
+<script src="bugs.js"></script>
 <script>
 (function(){try{const r=C&&C.reset;if(!r||localStorage.getItem('devoirs.reset')===JSON.stringify(r))return;
  const keys=[];for(let k=0;k<localStorage.length;k++){const n=localStorage.key(k);if(n&&n.indexOf('devoirs.')===0&&n!=='devoirs.reset')keys.push(n)}

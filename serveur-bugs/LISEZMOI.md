@@ -1,6 +1,6 @@
 # Serveur des bugs signalés par les familles (BIZ-60)
 
-Le projet Supabase gratuit « monstres-malins-bugs » (`zdonsolzudiitwqwerfp`, Paris), ouvert le 2 janvier 2027. `bugs.js` (version des familles) y dépose un bug quand un parent touche
+Le projet Supabase gratuit « monstres-malins-bugs » (`zdonsolzudiitwqwerfp`, Paris), ouvert le 2 janvier 2027. `bugs.js` (version des familles, et app de tous les jours) y dépose un bug quand un parent touche
 « Envoyer ». Personne ne peut y lire quoi que ce soit depuis l'app : elle n'a aucune clé.
 
 - `schema.sql` : les familles invitées (numéro et empreinte du code, jamais le code), les signalements, la fonction de dépôt
@@ -12,7 +12,9 @@ Le projet Supabase gratuit « monstres-malins-bugs » (`zdonsolzudiitwqwerfp`, P
 ## Mise en place (par Claude, avec le connecteur Supabase)
 
 1. Créer le projet (région européenne, offre gratuite), jouer `schema.sql`.
-2. `node tools/familles.mjs --empreintes` : jouer le SQL obtenu. À refaire après chaque ajout ou retrait de code (un code
+2. La famille 0 est l'app de tous les jours : son code est « bugs » dans `devoirs-data/content.json`, retiré de ce qui part
+   ailleurs (`familles.mjs`, `essai.mjs`, `envoyer-contenu.mjs`). Les familles 1 et suivantes sont dans `familles-codes.json`.
+   `node tools/familles.mjs --empreintes` : jouer le SQL obtenu. À refaire après chaque ajout ou retrait de code (un code
    retiré : `delete from public.familles where n = …`, ses signalements partent avec).
 3. Publier la fonction « signaler » avec `index.ts`, sans vérification de jeton.
 4. Écrire son adresse dans `MM_BUGS` (`src/index.html`), puis `node tools/build.mjs`.
