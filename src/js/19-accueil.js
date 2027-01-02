@@ -1,7 +1,7 @@
 /* ---------- home ---------- */
 // What her victories unlocked, oldest first, for the kinds given ('S' stickers, 'ARC' clothes): each category's
 // monster v brought ladderOf(cat)[v-1]; its time is that of its won Test in devoirs.tests (id = 't' + time in base 36). Where
-// the monsters of several languages add up (sumCat), the last victories are the last won Tests.
+// every victory is one more row (sumCat), the last ones are the last won Tests.
 // Victories older than the log count as oldest. The home boxes show the last three (Glums: "les derniers unlock").
 function lastUnlocks(cats,kinds){const T=store.get(TKEY,[]),out=[];
  cats.filter(hasGear).forEach(c=>{const W=rowsWon(c),L=ladderOf(c),won=T.filter(x=>(x.a===c||c==='dictee'&&x.bo)&&x.win),at=x=>x?parseInt(String(x.id).slice(1),36)||0:0;

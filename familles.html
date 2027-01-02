@@ -1605,8 +1605,8 @@ html.cataon{overflow:hidden} /* a mini-game over the whole screen */
 .martou img{position:absolute;width:46%;height:46%}.martou img:nth-child(1){bottom:-2%;left:26%}.martou img:nth-child(2){bottom:28%;left:32%;transform:rotate(5deg)}.martou img:nth-child(3){bottom:58%;left:25%;transform:rotate(-7deg)}
 @media(max-height:620px){.bbcard b{font-size:36px}.mstage .msquit,.bbnext{width:48px;height:48px}.bbnext canvas{width:42px;height:42px}}
 .orthlangs{justify-content:center;margin:6px 0 4px}
-.bonusline{display:flex;flex-wrap:nowrap;white-space:nowrap;gap:6px 10px;align-items:center;justify-content:center;margin:8px auto;padding:8px 16px;max-width:760px;border-radius:16px;background:var(--paper);border:2px solid var(--line);font-weight:700;font-size:clamp(14px,2.6vw,19px);text-align:center}
-@media (max-width:560px){.bonusline{flex-wrap:wrap;white-space:normal}}
+.bonusline{display:flex;flex-wrap:wrap;white-space:nowrap;gap:6px 10px;align-items:center;justify-content:center;margin:8px auto;padding:8px 16px;max-width:760px;border-radius:16px;background:var(--paper);border:2px solid var(--line);font-weight:700;font-size:clamp(14px,2.6vw,19px);text-align:center}
+@media (max-width:560px){.bonusline{white-space:normal}}
 .sub.defi b .fl{font-size:.8em;white-space:nowrap}
 .bonusline .bfl{padding:2px 10px;border-radius:999px;background:rgba(120,120,140,.14);white-space:nowrap}.bonusline .bfl.ok{background:#CFF3DC;color:#14532D}
 @media (min-width:601px){.hpage .tiles.coll:has(>.tile:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -4625,13 +4625,14 @@ function gotLevels(cat,lang){const p=store.get(placeKey(cat,lang),null),S=new Se
 const gotN=(cat,lang)=>gotLevels(cat,lang).length;
 function monCell(L,cat,lang,go){const v=level(cat,lang);return gotMon(cat,lang,L)?`<div class="ms got" data-l="${L}"${lang?` data-lang="${lang}"`:''}><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`
  :L<v?skipCell(L,cat,lang,go):monsterBox(L,v,cat,lang,go)}
-const sumCat=cat=>cat==='lecture'||cat==='dictee';
+const sumCat=cat=>cat==='dictee';
+const lectSum=()=>[...new Set([...Object.keys(LANGS),...profLangs()])].reduce((t,l)=>t+gotN('lecture',l),0);
 function rowsWon(cat){const all=[...new Set([...Object.keys(LANGS),...profLangs()])];
- if(sumCat(cat))return Array.from({length:cat==='dictee'&&orthFused()?lgBonusN():all.reduce((t,l)=>t+gotN(cat,l),0)},(_,i)=>i+1);
- return [...new Set((cat==='orthographe'?['',...all]:progsOf(cat)).flatMap(l=>gotLevels(cat,l||undefined)))].map(L=>L+1).sort((a,b)=>a-b)}
+ if(sumCat(cat))return Array.from({length:cat==='dictee'&&orthFused()?lgBonusN():all.reduce((t,l)=>t+gotN(cat,l),0)},(_,i)=>i+1); // (before the fusion, the dictation of every language)
+ return [...new Set((cat==='orthographe'?['',...all]:cat==='lecture'?all:progsOf(cat)).flatMap(l=>gotLevels(cat,l||undefined)))].map(L=>L+1).sort((a,b)=>a-b)}
 const wins=cat=>rowsWon(cat).length;
 function rowNext(cat,lang){if(isAgain(cat,lang))return 0;if(sumCat(cat))return wins(cat)+1;const r=fightAt(cat,lang)+1;return rowsWon(cat).includes(r)?0:r}
-const rowsNext=cat=>(cat==='orthographe'?catLangs(cat):['']).map(l=>rowNext(cat,l||undefined)).filter(r=>r&&!rowSoon(cat,r));
+const rowsNext=cat=>(langCat(cat)?catLangs(cat):['']).map(l=>rowNext(cat,l||undefined)).filter(r=>r&&!rowSoon(cat,r));
 function petBase(cat,stage){const S='stroke="#2A2340" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"';let d='';
  if(cat==='maths')d=`${stage>1?`<path d="M-8 -16 Q-30 -34 -26 -10 Q-18 -14 -8 -8 Z M8 -16 Q30 -34 26 -10 Q18 -14 8 -8 Z" fill="#A78BFA" ${S}/>`:`<path d="M-7 -13 Q-20 -24 -18 -8 Q-12 -10 -7 -7 Z M7 -13 Q20 -24 18 -8 Q12 -10 7 -7 Z" fill="#A78BFA" ${S}/>`}
   <path d="M6 -4 Q18 -2 20 -12 L23 -14 L20 -8 Q18 2 6 0 Z" fill="#8B5CF6" ${S}/>
@@ -5210,7 +5211,7 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
  if(kept)kept();
  if(win)return victoryStart({ok,n,cat,lang,beat:L,next:bk?then&&then.L:fin?null:L+1,rw,rCat:rwCat,rV:rwV,then:bon&&!only?{cat:'dictee',v:bon}:null,first,guided:first,again,done:()=>go(backTo),
   after:dips.length||opened?()=>diplomaReveal(dips,()=>{if(view().querySelector('.vicend'))orthReveal()}):null, // CON-157: then the subject it opens (left before it: on home, pendingReveals)
-  more:`${only?`<p class="next">🏅 ${tt('Cadeau bonus !')}</p>`:''}${allWon?allWonHTML(cat):''}${cat==='orthographe'?lgBonusLine():''}${fin?`<p class="next">🎓 ${tt('Tu as battu le dernier monstre de ta classe ici !')}</p>`:''}`,
+  more:`${only?`<p class="next">🏅 ${tt('Cadeau bonus !')}</p>`:''}${allWon?allWonHTML(cat):''}${lgBonusLine(cat)}${fin?`<p class="next">🎓 ${tt('Tu as battu le dernier monstre de ta classe ici !')}</p>`:''}`,
   wire:()=>{if(allWon)allWonWire(cat)}});
  const dmg=b&&b.max?Math.max(0,b.max-b.hp):0;
  view().innerHTML=`<div class="party end lose"><div class="lostage" aria-hidden="true"><div class="lome mascot m-wave">${avatarSVG('')}</div><div class="lomon"><div class="lomon-in">${monsterSVG(L,cat,lang)}</div></div>
@@ -6481,7 +6482,7 @@ function catHome(cat){if(catSoon(cat))return soonPage(cat);header(CATS[cat].name
    <p class="catline">${nap?tt('{name} fait la sieste',{name:esc(monsterName(level(cat,napLang),cat,napLang||undefined))}):v?(v>1?tt('Bravo ! Tu as battu {v} monstres.',{v}):tt('Bravo ! Tu as battu 1 monstre.')):fm(tt('Tu es {hero}. Prête pour ton premier monstre ?',{hero:esc(heroOf(cat))}),tt('Tu es {hero}. Prêt pour ton premier monstre ?',{hero:esc(heroOf(cat))}))}</p></div>
   <div class="subs big${only?' onlytest':''}">${only?'':`<button class="sub ex${nap?' wake':''}" style="--sc:var(--t-${cat})" data-go="#${cat}/exercice">${subPic('270f')}<b>${tt('Exercice')}</b>${nap?`<small><span class="wakepill">${zzz()} ${tt('Réveille le monstre')}</span></small>`:''}</button>${defiButton(cat)}`}
    <button class="sub test" data-go="#${cat}/test"><span class="spic smon">${monsterSVG(mon,cat,L0||undefined)}<img class="ssw" src="art/bord/lw/1f5e1.webp" alt=""></span><b>${tt('Combat')}${L0&&ls.length>1?` <span class="fl">${LANGS[L0].flag}</span>`:''}</b>${fight?`<small>${fight}</small>`:''}</button></div>
-  ${cat==='orthographe'?lgBonusLine():''}${monstersStrip(cat,{go:1})}`;
+  ${lgBonusLine(cat)}${monstersStrip(cat,{go:1})}`;
  companion(cat);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));learnedWire(cat);defiWire(cat); // JEU-68
  if(langCat(cat)&&catLangs(cat).some(l=>placeNeeded(cat,l)))guideTip(cat==='orthographe'&&catLangs(cat).length<2?G_SAY.orthographe1:G_SAY[cat],'.sub.test');
  else if(cat==='lecture'&&ftuePicking())guideTip(G_SAY.lecture,'.sub.test')} // PAR-14: no trial in Lecture, Gribouille still guides
@@ -6648,18 +6649,21 @@ function numTheme(lang){return 'nombres-'+orthShort(lang)}
 function orthLevels(lang){return isHan(lang)?NZH.length:48}
 function orthLang(th){const m=/^nombres-(fr|en|zh)$/.exec(String(th||''));if(m)return{fr:'fr-FR',en:'en-GB',zh:'zh-CN'}[m[1]];
  const q=(((C.orthographe||{}).questions)||[]).find(x=>x.th===th);return q&&q.pays&&q.pays[0]==='en'?'en-GB':'fr-FR'}
-function lgBonusOn(){return isShown('orthographe')&&catLangs('orthographe').length>1}
+const LG_SUBS=['orthographe','lecture'];
+function lgSubs(){return LG_SUBS.filter(c=>isShown(c)&&catLangs(c).length>1)}
+function lgDone(V,n){return V.filter(v=>v[2]>=n).length>1&&V.every(([w,c])=>w>=n||c<n)}
+function lgBonusOn(){return lgSubs().length>0}
 function lgBonusN(){return Math.max(0,Math.floor(+store.get('devoirs.bonus',0)||0))}
-function lgCap(l){const o='orthographe',G=gotLevels(o,l),t=Math.min(classTop(o,l)+1,orthLevels(l));let n=G.length;for(let L=level(o,l);L<t;L++)if(!G.includes(L))n++;return n}
-function lgAll(n){return catLangs('orthographe').every(l=>gotN('orthographe',l)>=n||lgCap(l)<n)}
-function lgTop(){return Math.max(0,...catLangs('orthographe').map(lgCap))}
-function lgBonusLevel(){if(!lgBonusOn())return 0;const V=catLangs('orthographe').map(l=>[gotN('orthographe',l),lgCap(l)]),top=Math.max(0,...V.map(v=>v[1]));let t=0;for(let n=1;n<=top;n++)if(V.every(([w,c])=>w>=n||c<n))t++;return t} // lgAll for every n, the counts read once (the wardrobe asks for each box)
-function lgBonusHold(cat){if(cat==='orthographe'&&lgBonusOn()&&store.get('devoirs.bonuswas',null)==null)store.set('devoirs.bonuswas',lgBonusLevel())}
-function lgBonusWin(cat,was){if(cat!=='orthographe')return 0;const w=store.get('devoirs.bonuswas',null);if(w!=null){was=Math.min(was,+w||0);store.set('devoirs.bonuswas',null)}if(!lgBonusOn()||lgBonusLevel()<=was||lgBonusN()>=ladderOf('dictee').length)return 0;
+function lgCap(c,l){const G=gotLevels(c,l),t=stopTop(c,l)+1;let n=G.length;for(let L=level(c,l);L<t;L++)if(!G.includes(L))n++;return n}
+const lgCounts=c=>catLangs(c).map(l=>[gotN(c,l),lgCap(c,l),stopTop(c,l)+1]),lgMax=V=>Math.max(0,V.map(v=>v[2]).sort((a,b)=>b-a)[1]||0);
+function lgTop(){return lgSubs().reduce((t,c)=>t+lgMax(lgCounts(c)),0)}
+function lgBonusLevel(){return lgSubs().reduce((t,c)=>{const V=lgCounts(c);for(let n=1,top=lgMax(V);n<=top;n++)if(lgDone(V,n))t++;return t},0)}
+function lgBonusHold(cat){if(LG_SUBS.includes(cat)&&lgBonusOn()&&store.get('devoirs.bonuswas',null)==null)store.set('devoirs.bonuswas',lgBonusLevel())}
+function lgBonusWin(cat,was){if(!LG_SUBS.includes(cat))return 0;const w=store.get('devoirs.bonuswas',null);if(w!=null){was=Math.min(was,+w||0);store.set('devoirs.bonuswas',null)}if(!lgBonusOn()||lgBonusLevel()<=was||lgBonusN()>=ladderOf('dictee').length)return 0;
  const n=lgBonusN()+1;store.set('devoirs.bonus',n);track('bonus_langues',{n});return n}
-function hasGear(c){return c==='dictee'?isShown('orthographe')&&(lgBonusN()>0||lgBonusOn()):isShown(c)}
+function hasGear(c){return c==='dictee'?LG_SUBS.some(isShown)&&(lgBonusN()>0||lgBonusOn()):isShown(c)}
 function gearNext(c){return c!=='dictee'||lgBonusOn()}
-function rowTop(c){const top=l=>stopTop(c,l||undefined)+1;return c==='dictee'?lgTop()-lgBonusAhead():c==='lecture'?catLangs(c).reduce((t,l)=>t+top(l),0):Math.max(...catLangs(c).map(top))}
+function rowTop(c){const top=l=>stopTop(c,l||undefined)+1;return c==='dictee'?lgTop()-lgBonusAhead():Math.max(...catLangs(c).map(top))}
 function rowClass(c,n){let R=CLASS_RANGES[c]||[];if(!Array.isArray(R))R=R[catLangs(c)[0]]||[];const g=['CP','CE1','CE2'],r=R.find(x=>g.includes(x[0])&&g.indexOf(x[0])>g.indexOf(gradeNow())&&n-1<=x[2]);
  return r?r[0]:g[Math.min(2,g.indexOf(gradeNow())+1)]}
 const rowSoon=(c,n)=>n>0&&n>rowTop(c)&&!rowsWon(c).includes(n);
@@ -6669,11 +6673,12 @@ function gearWhen(c,n){return rowSoon(c,n)?tt('Niveau {classe}',{classe:CLASS_NA
 function lgBonusAhead(){const w=store.get('devoirs.bonuswas',null),l=lgBonusLevel();return(w==null?l:Math.min(l,+w||0))-lgBonusN()}
 function lgBonusNeed(n){return Math.max(1,n+lgBonusAhead())}
 function gearHow(c,n){if(c!=='dictee'||rowSoon(c,n))return `<small>${CATS[c].icon} ${gearWhen(c,n)}</small>`;
- const k=lgBonusNeed(n),L=catLangs('orthographe');
- return `<small class="bhow">${CATS.orthographe.icon} ${pl(k,tt('{n} monstre par langue',{n:k}),tt('{n} monstres par langue',{n:k}))}</small><small class="bhow">${L.map(l=>LANGS[l].flag).join(' + ')}</small>`}
-function gearGo(c){return c==='dictee'?'#orthographe/test':'#'+c+'/test'}
-function lgBonusLine(){if(!lgBonusOn()||lgBonusN()>=ladderOf('dictee').length)return '';const top=lgTop();let at=1;while(at<=top&&lgAll(at))at++;if(at>top)return '';
- return `<p class="bonusline"><span class="bic">🏅</span> <span>${pl(at,tt('Cadeau bonus : {n} monstre par langue',{n:at}),tt('Cadeau bonus : {n} monstres par langue',{n:at}))}</span> ${catLangs('orthographe').map(l=>{const w=gotN('orthographe',l),ok=w>=at||lgCap(l)<at;
+ const k=lgBonusNeed(n),S=lgSubs(),L=catLangs(S[0]||'orthographe');
+ return `<small class="bhow">${S.map(c=>CATS[c].icon).join(' ')} ${pl(k,tt('{n} monstre par langue',{n:k}),tt('{n} monstres par langue',{n:k}))}</small><small class="bhow">${L.map(l=>LANGS[l].flag).join(' + ')}</small>`}
+function gearGo(c){if(c==='dictee')c=lgSubs().find(s=>!subjectLocked(s)&&lgNext(s))||'orthographe';return '#'+c+'/test'}
+function lgNext(c,V=lgCounts(c)){const top=lgMax(V);for(let n=1;n<=top;n++)if(!lgDone(V,n))return n;return 0}
+function lgBonusLine(c){if(!lgSubs().includes(c)||lgBonusN()>=ladderOf('dictee').length)return '';const V=lgCounts(c),at=lgNext(c,V);if(!at)return '';
+ return `<p class="bonusline"><span class="bic">🏅</span> <span>${pl(at,tt('Cadeau bonus : {n} monstre par langue',{n:at}),tt('Cadeau bonus : {n} monstres par langue',{n:at}))}</span> ${catLangs(c).map((l,i)=>{const w=V[i][0],ok=w>=at||V[i][1]<at;
   return `<span class="bfl${ok?' ok':''}">${LANGS[l].flag} ${ok?'✓':w+' / '+at}</span>`}).join(' ')}</p>`}
 function beaten(cat){if(!langCat(cat))return gotN(cat);
  return catLangs(cat).reduce((t,l)=>t+gotN(cat,l),0)}
@@ -6694,12 +6699,12 @@ function orthographe(b,c){const cat='orthographe',ls=catLangs(cat);
  if(b==='test'){if(c&&ls.includes(c))return orthTest(c);if(ls.length<2)return orthTest(ls[0]);
   header(QCM[cat].title(),'#'+cat);
   view().innerHTML=`<p class="sect">${tt('Choisis ta langue de combat')}</p><div class="list">${ls.map(l=>{const n=level(cat,l);
-   return `<button class="item ex fight" data-go="#${cat}/test/${l}"><span class="mini">${monsterSVG(n,cat,l)}</span><span class="tx"><b>${langRow(cat,l)}</b><small>${classDone(cat,l)?'🎓 '+tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):tt('Niveau {L} : {name}',{L:n+1,name:esc(monsterName(n,cat,l))})}${runGet(cat,l)?' · ⚔️ '+tt('combat à finir'):cdOf(cat,l)?' · 😴 '+tt('fait la sieste'):''}</small></span></button>`}).join('')}</div>${lgBonusLine()}`;
+   return `<button class="item ex fight" data-go="#${cat}/test/${l}"><span class="mini">${monsterSVG(n,cat,l)}</span><span class="tx"><b>${langRow(cat,l)}</b><small>${classDone(cat,l)?'🎓 '+tt('{classe} terminé',{classe:CLASS_NAME(gradeNow())}):tt('Niveau {L} : {name}',{L:n+1,name:esc(monsterName(n,cat,l))})}${runGet(cat,l)?' · ⚔️ '+tt('combat à finir'):cdOf(cat,l)?' · 😴 '+tt('fait la sieste'):''}</small></span></button>`}).join('')}</div>${lgBonusLine('orthographe')}`;
   return view().querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go))}
  if(b==='exercice'){if(c&&sThemes(cat).some(t=>t.id===c)){if(exOpen(cat,c))return orthExercise(c);c=orthLang(c)}return orthMenu(c&&ls.includes(c)?c:'')}
  catHome(cat)}
 function orthTest(lang){const cat='orthographe',ls=catLangs(cat),L=fightAt(cat,lang);store.set('devoirs-local.orthlang',lang);header(QCM[cat].title(),ls.length<2?'#'+cat:'#'+cat+'/test');
- return testIntro(cat,lang,L,()=>runChoice({id:'test',title:'Test'},buildOrthTest(cL(cat,L,lang),lang,L),true,{cat,lang}),`<p class="heard">${langRow(cat,lang)}</p>${isHan(lang)?voiceWarning(lang):''}${lgBonusLine()}`,
+ return testIntro(cat,lang,L,()=>runChoice({id:'test',title:'Test'},buildOrthTest(cL(cat,L,lang),lang,L),true,{cat,lang}),`<p class="heard">${langRow(cat,lang)}</p>${isHan(lang)?voiceWarning(lang):''}${lgBonusLine('orthographe')}`,
   r=>{const qs=runQs(r,sp=>makeSci(sp,cat));if(!qs){runClear(cat,lang);return orthTest(lang)}runChoice({id:'test',title:'Test'},qs,true,{cat,lang},r)})}
 function orthMenu(want){const cat='orthographe',ls=catLangs(cat),K='devoirs-local.orthlang';let lang=want||store.get(K,ls[0]);if(!ls.includes(lang))lang=ls[0];store.set(K,lang);
  exercisePage(cat,exItems(cat,lang),'#'+cat+'/exercice/');
@@ -9065,7 +9070,7 @@ function backThen(cat,lang,L){const S=isAgain(cat,lang)?[]:Array.from({length:le
  if(n!=null)return{L:n,go:backHash(cat,lang,n)};
  return classDone(cat,lang)||cdOf(cat,lang)?null:{L:level(cat,lang),go:'#'+cat+'/test'+(lang?'/'+lang:'')}}
 function rowGo(c,n){if(rowsNext(c).includes(n))return gearGo(c);if(sumCat(c))return '';
- const l=(c==='orthographe'?catLangs(c):[undefined]).find(l=>isSkipped(c,l,n-1));return l===undefined&&!isSkipped(c,undefined,n-1)?'':backHash(c,l,n-1)}
+ const l=(langCat(c)?catLangs(c):[undefined]).find(l=>isSkipped(c,l,n-1));return l===undefined&&!isSkipped(c,undefined,n-1)?'':backHash(c,l,n-1)}
 function fixPic(q){const o=q.fixp;if(!o)return '';
  if(o.k==='step'||o.k==='line'){const a=Math.max(0,o.from),b=o.to,n=[];for(let x=a;x<=b;x++)n.push(x);
   return `<div class="fixp fstrip" data-k="${o.k}" data-start="${o.start}" data-end="${o.end}"${o.lo!=null?` data-lo="${o.lo}" data-hi="${o.hi}"`:''}>${n.map(x=>`<span class="fcell${x===o.start?' here':''}" data-n="${x}">${x}</span>`).join('')}<span class="ftok" aria-hidden="true">${fixWalker()}</span></div>`}
@@ -10009,16 +10014,20 @@ if(C){
  if(shown)store.set('devoirs.show',show);
  const o=store.get('devoirs.outfit',null);if(o&&typeof o==='object'&&Object.values(o).some(v=>/:g$/.test(v)))store.set('devoirs.outfit',Object.fromEntries(Object.entries(o).map(([k,v])=>[k,String(v).replace(/:g$/,'')])));
  store.set('devoirs.ladder',16);companionCat=undefined;route()}catch(e){}})();
-(function(){try{if(store.get('devoirs.ladder',0)>=17)return;const show=showList();
- Object.keys(CATS).filter(c=>c!=='dictee').forEach(c=>{const w=winsBefore(c),W=rowsWon(c);if(w<=0||W.length===w&&W[w-1]===w)return;
-  const had=ladderOf(c).slice(0,w),own=new Set([...had,...fxBonus(c)]),T=[...ladderBase(c),...(TAILS[c]||[])],N=[],extra=had.filter(e=>!W.some(r=>T[r-1]===e));
+function rowsPin(c,w,W,show){if(w<=0||W.length===w&&W[w-1]===w)return;
+  const had=ladderOf(c).slice(0,w),own=new Set([...had,...fxBonus(c),...plusOf(c)]),T=[...ladderBase(c),...(TAILS[c]||[])],N=[],extra=had.filter(e=>!W.some(r=>T[r-1]===e));
   W.forEach(r=>{N[r-1]=had.includes(T[r-1])?T[r-1]:extra.length?extra.shift():(show.push([c,r]),T[r-1])});
   const free=T.map((_,i)=>i+1).filter(r=>!W.includes(r)),used=new Set(N.filter(Boolean)),left=W.map(r=>T[r-1]).filter(e=>e&&!own.has(e)&&!used.has(e));
   let rows=free.map(r=>own.has(T[r-1])?left.shift()||null:T[r-1]);const k=rows.indexOf(null);if(k>=0)rows=[...rows.slice(0,k),...rows.slice(k).filter(Boolean)];
   free.forEach((r,i)=>{if(rows[i])N[r-1]=rows[i]});while(N.length&&!N[N.length-1])N.pop();
   const seen=store.get('devoirs.seen.'+c,null),last=had[w-1];if(seen!=null&&+seen<w&&N.includes(last))show.push([c,N.indexOf(last)+1]);
-  store.set('devoirs.got.'+c,N);if(extra.length)store.set('devoirs.plus.'+c,extra);store.set('devoirs.seen.'+c,W[W.length-1]||0)});
+  store.set('devoirs.got.'+c,N);if(extra.length)store.set('devoirs.plus.'+c,[...plusOf(c),...extra]);store.set('devoirs.seen.'+c,W[W.length-1]||0)}
+(function(){try{if(store.get('devoirs.ladder',0)>=17)return;const show=showList();
+ Object.keys(CATS).filter(c=>c!=='dictee').forEach(c=>rowsPin(c,winsBefore(c),c==='lecture'?Array.from({length:lectSum()},(_,i)=>i+1):rowsWon(c),show));
  if(show.length)store.set('devoirs.show',show);store.set('devoirs.ladder',17);companionCat=undefined;route()}catch(e){track('erreur_js',{m:'echelle 17 : '+e.message})}})();
+(function(){try{if(store.get('devoirs.ladder',0)>=18)return;const show=showList(),n=show.length;
+ rowsPin('lecture',lectSum(),rowsWon('lecture'),show);
+ if(show.length>n)store.set('devoirs.show',show);store.set('devoirs.ladder',18);companionCat=undefined;route()}catch(e){track('erreur_js',{m:'echelle 18 : '+e.message})}})();
 (function(){try{if(orthMigrate()){companionCat=undefined;route()}}catch(e){track('erreur_js',{m:'fusion : '+e.message})}})();
 (function(){try{if(store.get(FTUE_KEY,null)||!hasProgress())return;store.set(FTUE_KEY,{done:new Date().toISOString().slice(0,10),was:'profil existant'})}catch(e){}})();
 if(SBX){const bar=document.createElement('div');bar.id='sbxbar';bar.setAttribute('role','status');

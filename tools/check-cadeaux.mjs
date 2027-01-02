@@ -61,7 +61,7 @@ await place(p, 'maths', 9, true, undefined, 6); is('refait : rien de plus', awai
 p = await child({ 'devoirs.lvl.maths': 6, 'devoirs.place.maths': { L: 5, d: '2026-12-30' } }); is('placé avant le 1er janvier : rien de repris', await p.evaluate(() => gotLevels('maths')), [4, 5]); await p.close();
 // two languages of Orthographe: a start near the end of the class opens the bonus of both, no present then: it comes with the next victory
 p = await child({ 'devoirs.langs': ['fr-FR', 'en-GB'], 'devoirs.lvl.orthographe.fr-FR': 12, 'devoirs.place.orthographe.fr-FR': { L: 0, d: '2026-12-30' } });
-is('bonus des langues : pas au combat de départ', await p.evaluate(() => { const c = lgCap; lgCap = l => l === 'en-GB' ? (level('orthographe', l) ? 3 : 24) : 24; window.capWas = c; return lgBonusLevel(); }), 0);
+is('bonus des langues : pas au combat de départ', await p.evaluate(() => { lgCap = (c, l) => c === 'orthographe' && l === 'en-GB' ? (level(c, l) ? 3 : 24) : 24; return lgBonusLevel(); }), 0);
 is('bonus des langues : aucun cadeau au combat de départ', [await place(p, 'orthographe', 20, false, 'en-GB'), await p.evaluate(() => [lgBonusN(), lgBonusLevel() > 0])], [[], [0, true]]);
 await win(p, 'orthographe', 'fr-FR'); is('bonus des langues : à la victoire suivante', await p.evaluate(() => [lgBonusN(), store.get('devoirs.bonuswas', null)]), [1, null]); await p.close();
 p = await child(); is('le monstre du combat de départ', await p.evaluate(async () => { const wait = t => new Promise(r => setTimeout(r, t)); location.hash = '#science'; await wait(300); document.getElementById('tgo').click(); await wait(300); return [document.querySelector('.arena .fname').textContent, /essai\.webp/.test(document.querySelector('#mon image').getAttribute('href')), SUBJECTS.some(c => Array.from({ length: 60 }, (_, L) => monsterName(L, c)).includes(tt('Paillou')))]; }), ['Paillou', true, false]); await p.close();
@@ -113,7 +113,7 @@ p = await child(); is('ligne 21 sans le familier', [T[20], await place(p, 'scien
 // migration 17. Without a first fight (Chloé): nothing moves
 const was = (c, n) => p.evaluate(([c, n]) => ladderBase(c).slice(0, n).sort(), [c, n]);
 p = await child({ 'devoirs.ladder': 16, 'devoirs.lvl.maths': 9, 'devoirs.seen.maths': 9, 'devoirs.lvl.orthographe.fr-FR': 4, 'devoirs.seen.orthographe': 4 }); T = await table(p, 'maths');
-is('migration, sans combat de départ', [await have(p, 'maths'), await p.evaluate(() => [store.get('devoirs.got.maths', null), store.get('devoirs.plus.maths', null), store.get('devoirs.ladder')])], [T.slice(0, 9).sort(), [null, null, 17]]); is('et rien à revoir', await home(p), []); await p.close();
+is('migration, sans combat de départ', [await have(p, 'maths'), await p.evaluate(() => [store.get('devoirs.got.maths', null), store.get('devoirs.plus.maths', null), store.get('devoirs.ladder')])], [T.slice(0, 9).sort(), [null, null, 18]]); is('et rien à revoir', await home(p), []); await p.close();
 // a beginner was one row ahead: he keeps it, every victory still brings something
 p = await child({ 'devoirs.ladder': 16, 'devoirs.place.science': { L: 0, d: '2026-12-20' }, 'devoirs.lvl.science': 3, 'devoirs.seen.science': 4 }); T = await table(p, 'science');
 is('migration, débutant', await have(p, 'science'), await was('science', 4)); is('rien de nouveau à ouvrir', await home(p), []); is('puis le cadeau suivant', await win(p, 'science'), ['science 4 ' + T[4]]); await p.close();
@@ -141,6 +141,19 @@ const says = () => p.evaluate(async () => { location.hash = '#'; await new Promi
 is('bonus : la condition est écrite, 2 monstres par langue pour le 4e', await says(), [false, true, '2 monstres']);
 for (const n of [1, 2]) { await win(p, 'orthographe', 'fr-FR'); is(`bonus : ${n} en français ne suffit pas`, await p.evaluate(() => lgBonusN()), n + 1); await win(p, 'orthographe', 'en-GB'); is(`bonus : ${n} dans les deux langues`, await p.evaluate(() => lgBonusN()), n + 2); }
 await p.close();
+// JEU-209 (Glums, 2/01/2027): Lecture too gives the row N once, whatever the language; the level beaten in every language is a bonus
+p = await child({ 'devoirs.langs': ['fr-FR', 'en-GB'] }); T = await table(p, 'lecture');
+is('lecture : deux monstres en français', [...await win(p, 'lecture', 'fr-FR'), ...await win(p, 'lecture', 'fr-FR')], ['lecture 1 ' + T[0], 'lecture 2 ' + T[1]]);
+is('lecture : le monstre 1 en anglais, un bonus et rien d\'autre', [await win(p, 'lecture', 'en-GB'), await p.evaluate(() => [rowsWon('lecture'), lgBonusN()])], [[await p.evaluate(() => 'dictee 1 ' + ladderOf('dictee')[0])], [[1, 2], 1]]);
+is('lecture : rien d\'annoncé pour une ligne déjà gagnée', await p.evaluate(() => nextGift('lecture', 'en-GB')), '');
+await win(p, 'lecture', 'en-GB'); is('lecture : un monstre de plus en anglais seulement', [await win(p, 'lecture', 'en-GB'), await p.evaluate(() => lgBonusN())], [['lecture 3 ' + T[2]], 2]); await p.close();
+p = await child({ 'devoirs.langs': ['fr-FR', 'en-GB'], 'devoirs.lvl.lecture.fr-FR': 20, 'devoirs.lvl.lecture.en-GB': 20, 'devoirs.seen.lecture': 20 });
+is('lecture : la fin du programme français seule n\'est pas un bonus', [await win(p, 'lecture', 'fr-FR').then(x => x.length), await p.evaluate(() => lgBonusN())], [1, 0]); await p.close();
+// its migration: 10 + 4 monsters had given 14 presents, all kept; the next monster gives the 15th
+p = await child({ 'devoirs.ladder': 17, 'devoirs.langs': ['fr-FR', 'en-GB'], 'devoirs.lvl.lecture.fr-FR': 10, 'devoirs.lvl.lecture.en-GB': 4, 'devoirs.seen.lecture': 14 }); T = await table(p, 'lecture');
+is('lecture, migration : rien de repris, rien de plus', [await have(p, 'lecture'), await home(p), await p.evaluate(() => [rowsWon('lecture').length, lgBonusN(), store.get('devoirs.ladder')])], [T.slice(0, 14).sort(), [], [10, 0, 18]]);
+is('lecture, migration : le monstre suivant donne un nouveau cadeau', await win(p, 'lecture', 'fr-FR'), ['lecture 11 ' + T[14]]); await p.close();
+p = await child({ 'devoirs.ladder': 17, 'devoirs.lvl.lecture.fr-FR': 12, 'devoirs.seen.lecture': 12 }); is('lecture, migration : une seule langue, rien ne change', await p.evaluate(() => [store.get('devoirs.got.lecture', null), rowsWon('lecture').length]), [null, 12]); await p.close();
 await b.close();
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
 console.log('Cadeaux : le monstre n° N donne la ligne N ; combat de départ, cadeau qui en demande un autre, monstre rejoué, monstre sauté repris (JEU-86), monstre rejoué pour le plaisir (JEU-162), combat refait et migration compris.');

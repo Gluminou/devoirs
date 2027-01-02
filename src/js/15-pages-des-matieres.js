@@ -50,7 +50,7 @@ function catHome(cat){if(catSoon(cat))return soonPage(cat);header(CATS[cat].name
    <p class="catline">${nap?tt('{name} fait la sieste',{name:esc(monsterName(level(cat,napLang),cat,napLang||undefined))}):v?(v>1?tt('Bravo ! Tu as battu {v} monstres.',{v}):tt('Bravo ! Tu as battu 1 monstre.')):fm(tt('Tu es {hero}. Prête pour ton premier monstre ?',{hero:esc(heroOf(cat))}),tt('Tu es {hero}. Prêt pour ton premier monstre ?',{hero:esc(heroOf(cat))}))}</p></div>
   <div class="subs big${only?' onlytest':''}">${only?'':`<button class="sub ex${nap?' wake':''}" style="--sc:var(--t-${cat})" data-go="#${cat}/exercice">${subPic('270f')}<b>${tt('Exercice')}</b>${nap?`<small><span class="wakepill">${zzz()} ${tt('Réveille le monstre')}</span></small>`:''}</button>${defiButton(cat)}`}
    <button class="sub test" data-go="#${cat}/test"><span class="spic smon">${monsterSVG(mon,cat,L0||undefined)}<img class="ssw" src="art/bord/lw/1f5e1.webp" alt=""></span><b>${tt('Combat')}${L0&&ls.length>1?` <span class="fl">${LANGS[L0].flag}</span>`:''}</b>${fight?`<small>${fight}</small>`:''}</button></div>
-  ${cat==='orthographe'?lgBonusLine():''}${monstersStrip(cat,{go:1})}`;
+  ${lgBonusLine(cat)}${monstersStrip(cat,{go:1})}`;
  companion(cat);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));learnedWire(cat);defiWire(cat); // JEU-68
  if(langCat(cat)&&catLangs(cat).some(l=>placeNeeded(cat,l)))guideTip(cat==='orthographe'&&catLangs(cat).length<2?G_SAY.orthographe1:G_SAY[cat],'.sub.test');
  else if(cat==='lecture'&&ftuePicking())guideTip(G_SAY.lecture,'.sub.test')} // PAR-14: no trial in Lecture, Gribouille still guides

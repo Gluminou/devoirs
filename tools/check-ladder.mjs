@@ -54,7 +54,7 @@ for (const [c, n] of Object.entries(most)) {
 }
 if (G.monsters < N) bad.push(`${G.monsters} monsters for a ladder of ${N}`);
 { const L = G.lecture;
-  if (L.all > L.ladder) bad.push(`lecture: ${L.all} victories possible, its ladder has ${L.ladder} unlocks`);
+  if (L.most > L.ladder) bad.push(`lecture: ${L.most} victories possible in one language, its ladder has ${L.ladder} unlocks`); // JEU-209: a level gives its row once, whatever the language
   if (L.most > L.monsters) bad.push(`lecture: ${L.most} levels in one language, only ${L.monsters} monsters`);
   L.tail.forEach((e, i) => { if (+e.slice(1) >= G.have.lecture[e[0]]) bad.push(`lecture, victory ${N + i + 1}: ${e} is not drawn`); }); }
 (G.tails.maths || []).forEach((e, i) => { if (+e.slice(1) >= G.have.maths[e[0]]) bad.push(`maths, victory ${N + i + 1}: ${e} is not drawn`); });
@@ -78,4 +78,4 @@ for (const [c, L] of Object.entries(G.ladders)) {
   if (dup.length) bad.push(`${c} ladder: twice ` + dup.join(', '));
 }
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
-console.log(`Ladder: ${N} unlocks, ${G.monsters} monsters; most victories: ${Object.entries(most).map(([c, n]) => c + ' ' + n).join(', ')}, lecture ${G.lecture.all} (ladder ${G.lecture.ladder}), bonus of the languages ${G.bonus.length}.`);
+console.log(`Ladder: ${N} unlocks, ${G.monsters} monsters; most victories: ${Object.entries(most).map(([c, n]) => c + ' ' + n).join(', ')}, lecture ${G.lecture.most} (ladder ${G.lecture.ladder}), bonus of the languages ${G.bonus.length}.`);

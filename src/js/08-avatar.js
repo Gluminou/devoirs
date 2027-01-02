@@ -25,16 +25,18 @@ const gotN=(cat,lang)=>gotLevels(cat,lang).length;
 function monCell(L,cat,lang,go){const v=level(cat,lang);return gotMon(cat,lang,L)?`<div class="ms got" data-l="${L}"${lang?` data-lang="${lang}"`:''}><span>${monsterSVG(L,cat,lang)}</span><small>${esc(monsterName(L,cat,lang))}</small></div>`
  :L<v?skipCell(L,cat,lang,go):monsterBox(L,v,cat,lang,go)}
 // Every language she has played counts, even one the parents have unticked since: nothing won is ever taken back (4.63.1).
-// CON-73: Orthographe gives one present per level, whatever the language; the bonus counts apart.
-// sumCat: the subjects where the monsters of every language add up, one row each (Lecture, and the bonus of the languages)
-const sumCat=cat=>cat==='lecture'||cat==='dictee';
+// CON-73, JEU-209 (Glums 2/1/2027, « Oui, que du bonus »): Orthographe and Lecture give one present per level, whatever the
+// language; the same level beaten in every language gives a bonus, counted apart (35-orthographe.js).
+// sumCat: where every victory is one more row (the bonus of the languages). Lecture was there until 4.179 (lectSum, migrations).
+const sumCat=cat=>cat==='dictee';
+const lectSum=()=>[...new Set([...Object.keys(LANGS),...profLangs()])].reduce((t,l)=>t+gotN('lecture',l),0);
 function rowsWon(cat){const all=[...new Set([...Object.keys(LANGS),...profLangs()])];
- if(sumCat(cat))return Array.from({length:cat==='dictee'&&orthFused()?lgBonusN():all.reduce((t,l)=>t+gotN(cat,l),0)},(_,i)=>i+1);
- return [...new Set((cat==='orthographe'?['',...all]:progsOf(cat)).flatMap(l=>gotLevels(cat,l||undefined)))].map(L=>L+1).sort((a,b)=>a-b)}
+ if(sumCat(cat))return Array.from({length:cat==='dictee'&&orthFused()?lgBonusN():all.reduce((t,l)=>t+gotN(cat,l),0)},(_,i)=>i+1); // (before the fusion, the dictation of every language)
+ return [...new Set((cat==='orthographe'?['',...all]:cat==='lecture'?all:progsOf(cat)).flatMap(l=>gotLevels(cat,l||undefined)))].map(L=>L+1).sort((a,b)=>a-b)}
 const wins=cat=>rowsWon(cat).length;
 // the row of the present her next victory brings in a subject (in a language); 0: that monster is already beaten, no present
 function rowNext(cat,lang){if(isAgain(cat,lang))return 0;if(sumCat(cat))return wins(cat)+1;const r=fightAt(cat,lang)+1;return rowsWon(cat).includes(r)?0:r}
-const rowsNext=cat=>(cat==='orthographe'?catLangs(cat):['']).map(l=>rowNext(cat,l||undefined)).filter(r=>r&&!rowSoon(cat,r));
+const rowsNext=cat=>(langCat(cat)?catLangs(cat):['']).map(l=>rowNext(cat,l||undefined)).filter(r=>r&&!rowSoon(cat,r));
 // The familiar, drawn around (0,0) = the middle of its feet; stage 1 baby, 2 grown up.
 function petBase(cat,stage){const S='stroke="#2A2340" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"';let d='';
  if(cat==='maths')d=`${stage>1?`<path d="M-8 -16 Q-30 -34 -26 -10 Q-18 -14 -8 -8 Z M8 -16 Q30 -34 26 -10 Q18 -14 8 -8 Z" fill="#A78BFA" ${S}/>`:`<path d="M-7 -13 Q-20 -24 -18 -8 Q-12 -10 -7 -7 Z M7 -13 Q20 -24 18 -8 Q12 -10 7 -7 Z" fill="#A78BFA" ${S}/>`}

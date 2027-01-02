@@ -32,4 +32,4 @@ function backThen(cat,lang,L){const S=isAgain(cat,lang)?[]:Array.from({length:le
  return classDone(cat,lang)||cdOf(cat,lang)?null:{L:level(cat,lang),go:'#'+cat+'/test'+(lang?'/'+lang:'')}}
 // where a tap on a present still to win leads: the fight of her next monster, or of the skipped one that gives it; '' = later
 function rowGo(c,n){if(rowsNext(c).includes(n))return gearGo(c);if(sumCat(c))return '';
- const l=(c==='orthographe'?catLangs(c):[undefined]).find(l=>isSkipped(c,l,n-1));return l===undefined&&!isSkipped(c,undefined,n-1)?'':backHash(c,l,n-1)}
+ const l=(langCat(c)?catLangs(c):[undefined]).find(l=>isSkipped(c,l,n-1));return l===undefined&&!isSkipped(c,undefined,n-1)?'':backHash(c,l,n-1)}

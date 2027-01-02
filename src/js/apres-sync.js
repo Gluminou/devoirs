@@ -124,16 +124,24 @@
 // row gives what the Excel says, but a present she already has gives the ones her own monsters left (else the next one she
 // lacks). A child placed at the very beginning was one row ahead: that present is kept in devoirs.plus.<cat>.
 // Never changes a profile without a first fight (Chloé): there the n-th victory was already the monster n° n.
-(function(){try{if(store.get('devoirs.ladder',0)>=17)return;const show=showList();
- Object.keys(CATS).filter(c=>c!=='dictee').forEach(c=>{const w=winsBefore(c),W=rowsWon(c);if(w<=0||W.length===w&&W[w-1]===w)return;
-  const had=ladderOf(c).slice(0,w),own=new Set([...had,...fxBonus(c)]),T=[...ladderBase(c),...(TAILS[c]||[])],N=[],extra=had.filter(e=>!W.some(r=>T[r-1]===e));
+// rowsPin(c, w, W, show): her first w presents of a subject, now held by the rows W of the monsters she has beaten
+function rowsPin(c,w,W,show){if(w<=0||W.length===w&&W[w-1]===w)return;
+  const had=ladderOf(c).slice(0,w),own=new Set([...had,...fxBonus(c),...plusOf(c)]),T=[...ladderBase(c),...(TAILS[c]||[])],N=[],extra=had.filter(e=>!W.some(r=>T[r-1]===e));
   W.forEach(r=>{N[r-1]=had.includes(T[r-1])?T[r-1]:extra.length?extra.shift():(show.push([c,r]),T[r-1])});
   const free=T.map((_,i)=>i+1).filter(r=>!W.includes(r)),used=new Set(N.filter(Boolean)),left=W.map(r=>T[r-1]).filter(e=>e&&!own.has(e)&&!used.has(e));
   let rows=free.map(r=>own.has(T[r-1])?left.shift()||null:T[r-1]);const k=rows.indexOf(null);if(k>=0)rows=[...rows.slice(0,k),...rows.slice(k).filter(Boolean)];
   free.forEach((r,i)=>{if(rows[i])N[r-1]=rows[i]});while(N.length&&!N[N.length-1])N.pop();
   const seen=store.get('devoirs.seen.'+c,null),last=had[w-1];if(seen!=null&&+seen<w&&N.includes(last))show.push([c,N.indexOf(last)+1]);
-  store.set('devoirs.got.'+c,N);if(extra.length)store.set('devoirs.plus.'+c,extra);store.set('devoirs.seen.'+c,W[W.length-1]||0)});
+  store.set('devoirs.got.'+c,N);if(extra.length)store.set('devoirs.plus.'+c,[...plusOf(c),...extra]);store.set('devoirs.seen.'+c,W[W.length-1]||0)}
+(function(){try{if(store.get('devoirs.ladder',0)>=17)return;const show=showList();
+ Object.keys(CATS).filter(c=>c!=='dictee').forEach(c=>rowsPin(c,winsBefore(c),c==='lecture'?Array.from({length:lectSum()},(_,i)=>i+1):rowsWon(c),show));
  if(show.length)store.set('devoirs.show',show);store.set('devoirs.ladder',17);companionCat=undefined;route()}catch(e){track('erreur_js',{m:'echelle 17 : '+e.message})}})();
+// JEU-209 (Glums 2/1/2027: a second language of Lecture gives only bonuses): the monsters of every language no longer add up,
+// the level N gives the row N once. Nothing won is taken back: the presents her other languages had brought are kept in
+// devoirs.plus.lecture, and the rows that would give them again give the next ones she lacks. One language: nothing changes.
+(function(){try{if(store.get('devoirs.ladder',0)>=18)return;const show=showList(),n=show.length;
+ rowsPin('lecture',lectSum(),rowsWon('lecture'),show);
+ if(show.length>n)store.set('devoirs.show',show);store.set('devoirs.ladder',18);companionCat=undefined;route()}catch(e){track('erreur_js',{m:'echelle 18 : '+e.message})}})();
 // CON-73 (Glums 22/12): the number dictation becomes part of Orthographe (orthMigrate, 35-orthographe.js)
 (function(){try{if(orthMigrate()){companionCat=undefined;route()}}catch(e){track('erreur_js',{m:'fusion : '+e.message})}})();
 // 4.38 (Glums, 2026-12-20): the first launch (FTUE) is for new profiles only. A profile that already has progress is
