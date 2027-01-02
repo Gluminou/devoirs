@@ -3,10 +3,15 @@
 // monstre compté comme battu. Un enfant qui a déjà commencé la Lecture garde son niveau et n'en voit jamais.
 //   node tools/check-placement-lecture.mjs        (CHROME=/path/to/chrome if needed)
 import { chromium } from 'playwright';
-import { pathToFileURL } from 'node:url';
-import { resolve } from 'node:path';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { resolve, extname } from 'node:path';
 
-const root = resolve(new URL('..', import.meta.url).pathname), bad = [], url = pathToFileURL(resolve(root, 'index.html')).href;
+const root = resolve(new URL('..', import.meta.url).pathname), bad = [];
+// served, not opened as a file: Chrome can lose the saved fight of a file:// page at a reload when several are open
+const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const srv = createServer((q, r) => { const f = resolve(root, '.' + decodeURIComponent(new URL(q.url, 'http://x').pathname)); (f.startsWith(root) ? readFile(f) : Promise.reject()).then(d => r.writeHead(200, { 'Content-Type': TYPE[extname(f)] || 'application/octet-stream' }).end(d), () => r.writeHead(404).end()); });
+await new Promise(r => srv.listen(0, '127.0.0.1', r)); const url = `http://127.0.0.1:${srv.address().port}/index.html`;
 const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const is = (what, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) bad.push(`${what} : ${JSON.stringify(got)} au lieu de ${JSON.stringify(want)}`); };
 const ready = async p => { await p.waitForTimeout(500); await p.evaluate(() => { document.querySelectorAll('.as-lock').forEach(x => x.remove()); document.documentElement.classList.remove('as-locked'); speak = () => Promise.resolve(true); gribSpeak = () => Promise.resolve(true); }); };
@@ -72,6 +77,6 @@ is('refait : rien de repris', await p.evaluate(() => [level('lecture', 'fr-FR'),
 },
 ].map(f => f().catch(e => bad.push(String(e.message).split('\n')[0]))));
 
-await b.close();
+await b.close(); srv.close();
 if (bad.length) { console.error('check-placement-lecture :\n' + bad.join('\n')); process.exit(1); }
 console.log('check-placement-lecture : combat de placement de Lecture joué tout juste, tout faux et repris ; rien de repris à personne.');
