@@ -1,5 +1,13 @@
 [
   {
+    "version": "4.198.0",
+    "date": "2027-01-03",
+    "notes": [
+      "Mini-jeux : le Glouton est refait, sans turbo, avec un monstre plus petit et quatre nouvelles façons de jouer (espace, nuit, volcan, fête foraine).",
+      "Mini-jeux : les Bouboules sont plus difficiles, avec des lignes sans limite et des chiffres qui ne changent plus."
+    ]
+  },
+  {
     "version": "4.197.0",
     "date": "2027-01-02",
     "notes": [
