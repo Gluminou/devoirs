@@ -222,7 +222,7 @@
   var oter = function (c) { memoire.delete(c); return fait('readwrite', function (s) { return s.delete(c); }); };
   var tous = function () { return fait('readonly', function (s) { return s.getAll(); }).then(function (l) { (Array.isArray(l) ? l : []).forEach(function (x) { if (!memoire.has(x.cle)) memoire.set(x.cle, x); }); return Array.from(memoire.values()).sort(function (a, b) { return b.at - a.at; }); }); };
   function menage() { return tous().then(function (l) { var g = 0; return Promise.all(l.filter(function (x) { var j = (Date.now() - x.at) / 864e5; return x.etat === 'garde' ? ++g > GARDE || j > JOURS : j > ATTENTE_J; }).map(function (x) { return oter(x.cle); })); }); }
-  window.mmBugsEffacer = function () { memoire.clear(); return db().then(function (d) { if (d) d.close(); base = null; return new Promise(function (r) { try { var q = indexedDB.deleteDatabase('mm-bugs'); q.onsuccess = q.onerror = q.onblocked = function () { r(); }; } catch (e) { r(); } }); }); };
+  window.mmBugsEffacer = function () { memoire.clear(); try { localStorage.removeItem('mm.bugs.accord'); } catch (e) {} return db().then(function (d) { if (d) d.close(); base = null; return new Promise(function (r) { try { var q = indexedDB.deleteDatabase('mm-bugs'); q.onsuccess = q.onerror = q.onblocked = function () { r(); }; } catch (e) { r(); } }); }); };
 
   /* ---------- l'envoi ---------- */
   function empreinte() { return crypto.subtle.digest('SHA-256', new TextEncoder().encode('mm-bug|' + code())).then(function (b) { return Array.from(new Uint8Array(b), function (x) { return x.toString(16).padStart(2, '0'); }).join(''); }); }
@@ -256,8 +256,9 @@
     '#bugw .t{display:block;font:600 17px/1.3 var(--display);margin:0 0 6px}#bugw .t+ol{margin:0;padding-left:22px;font-size:15px;line-height:1.5}#bugw div>b.t{margin-top:12px}' +
     '#bugw textarea{width:100%;min-height:120px;border:2px solid var(--line);border-radius:14px;padding:10px 12px;font:600 17px/1.4 var(--body);background:var(--paper);color:var(--ink);resize:none}#bugw textarea:focus{outline:3px solid var(--accent);outline-offset:1px}' +
     '#bugw .n{font-size:14px;color:var(--muted)}#bugw .er{color:var(--bad);font-weight:800;font-size:15px}#bugw .er:empty{display:none}#bugw .sw{display:flex;gap:8px;align-items:center;font-size:15px;font-weight:700;margin-top:8px;min-height:44px;cursor:pointer}#bugw .sw input{width:24px;height:24px}' +
+    '#bugw .k.acc{max-width:620px;text-align:left}#bugw .acc h2{justify-content:flex-start;font-size:24px}#bugw .ac{display:grid;gap:16px;background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:16px 18px}#bugw .ac>div{display:flex;gap:16px;align-items:center}#bugw .ac img{width:50px;height:50px;object-fit:contain;flex:none}#bugw .ac b{display:block;font:600 19px/1.25 var(--display)}#bugw .ac p{font-size:16px;line-height:1.35}#bugw .ok{font-weight:800}' +
     '#bugw .gs{display:flex;gap:8px;flex-wrap:wrap}#bugw .gs button{padding:0;border:3px solid var(--line);border-radius:10px;background:none;cursor:pointer;height:60px;overflow:hidden}#bugw .gs button[aria-pressed=true]{border-color:var(--accent)}#bugw .gs img{height:100%;display:block}' +
-    '@media(max-width:700px){#bugb{flex-direction:column;gap:1px;padding:4px 2px 3px;width:50px;font-size:13px;border-radius:14px;right:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px))}#bugb img{width:26px;height:26px}#bugb .g{display:none}#bugb .p{display:inline}' +
+    '@media(max-width:700px){#bugw .k.acc{padding:16px;gap:10px}#bugw .acc h2{font-size:21px}#bugw .ac{gap:11px;padding:12px}#bugw .ac>div{gap:12px}#bugw .ac img{width:40px;height:40px}#bugw .ac b{font-size:17px}#bugw .ac p{font-size:15px}#bugb{flex-direction:column;gap:1px;padding:4px 2px 3px;width:50px;font-size:13px;border-radius:14px;right:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px))}#bugb img{width:26px;height:26px}#bugb .g{display:none}#bugb .p{display:inline}' +
       // téléphone : la page descend un peu plus bas, pour que rien ne reste sous le bouton ; sur l'affiche d'un mini-jeu, il monte
       'body.inside::after{content:"";display:block;height:62px}body:has(.afplay) #bugb{bottom:auto;top:calc(6px + env(safe-area-inset-top,0px))}' +
       '#bugw .k:not(.par) .r{flex-direction:column-reverse}#bugw .k:not(.par) .r .btn{flex:none}#bugw .cols{grid-template-columns:1fr;gap:12px}#bugw .k.par{padding:16px}#bugw .k.par .ph{max-height:26vh}#bugw textarea{min-height:84px}#bugw .n{font-size:13px}}';
@@ -295,6 +296,13 @@
       pgateAsk(function () { prise.then(function () { return tous(); }).then(function (l) { parent(x, l.filter(function (y) { return y.etat === 'garde' && y.cle !== x.cle; }).slice(0, GARDE)); }); },
         function () { window.mmBugOuvert = false; prise.then(function () { return x.photo ? ranger(x) : null; }).then(menage); }); };
   }
+  // avant le premier envoi sur cet appareil : ce qui part et combien de temps c'est gardé (texte de Glums, 2 janvier 2027, BIZ-63)
+  var K_ACC = 'mm.bugs.accord';
+  function accord(retour, oui) {
+    fenetre(TITRE(tt("Vous êtes sur le point d'envoyer un bug")) + '<div class="ac"><div><img src="art/bord/lw/2764.webp" alt=""><p><b>' + esc(tt("Merci pour vos retours, ils nous sont vraiment utiles.")) + '</b></p></div><div><img src="art/bord/lw/2709.webp" alt=""><p><b>' + esc(tt("Qu'est-ce qui est envoyé ?").replace(/ \?/g, '\u00a0?')) + '</b>' + esc(tt("Votre message, la capture d'écran (le surnom peut s'y voir), les 5 dernières actions, votre numéro de famille, l'appareil utilisé, la version, le niveau actuel et quelques détails techniques (page, heure, erreurs). Rien d'autre.")) + '</p></div><div><img src="art/bord/lw/23f0.webp" alt=""><p><b>' + esc(tt("Combien de temps est-ce gardé ?").replace(/ \?/g, '\u00a0?')) + '</b>' + esc(tt("L'image est conservée sur un serveur à Paris et effacée après 90 jours. Le reste est effacé après un an, ou avant si vous le demandez.")) + '</p></div></div><p class="ok">' + esc(tt("En touchant « Envoyer », vous êtes d'accord.").replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»')) + '</p><div class="r"><button class="btn big" id="bugnon">' + esc(tt('Retour')) + '</button><button class="btn main big" id="bugoui">' + esc(tt('Envoyer')) + '</button></div>');
+    w.firstChild.classList.add('acc'); w.querySelector('#bugnon').onclick = dernier = retour;
+    w.querySelector('#bugoui').onclick = function () { try { localStorage.setItem(K_ACC, String(Date.now())); } catch (e) {} oui(); };
+  }
   function parent(x, gardes) {
     var tousx = [x].concat(gardes), choisi = x, texte = '', joindre = true;
     function dessine() {
@@ -311,10 +319,14 @@
       q('#bugnon').onclick = dernier = function () { oter(choisi.cle); fermer(); };
       q('#bugoui').onclick = function () {
         if (!texte.trim()) { q('.er').textContent = tt('Écrivez quelques mots pour nous aider.'); z.focus(); return; }
-        var o = q('#bugoui'); o.disabled = true; o.textContent = tt('Envoi…'); q('#bugnon').disabled = true; dernier = null;
+        var vu = !ESSAI; try { vu = vu || !!localStorage.getItem(K_ACC); } catch (e) {} // les familles de l'essai seulement
+        if (vu) part(); else accord(dessine, part);
+      };
+      function part() {
+        var o = w.querySelector('#bugoui'); o.disabled = true; o.textContent = tt('Envoi…'); w.querySelector('#bugnon').disabled = true; dernier = null;
         choisi.texte = texte.trim(); if (!joindre) choisi.photo = ''; choisi.etat = 'envoi';
         ranger(choisi).then(function () { return navigator.onLine === false ? 'reseau' : poster(choisi); }).then(function (r) { if (r === 'oui' || r === 'non') oter(choisi.cle); fin(r); });
-      };
+      }
     }
     dessine();
   }
