@@ -28,8 +28,8 @@ function miniAffiche(id,{say,decor,hero,but,pic,start,live}){const best=miniBest
 // the finger that shows the gesture in a window made of drawings; the others draw the same one on their canvas (msHand)
 function afHand(c){return `<canvas class="afhand ${c}" width="184" height="184"></canvas>`}
 // drawings that fall towards the mouth of the monster, one after the other; a living one only passes by
-function afGlouton(l){const P=GLOU_LV[l],F=shuffle([...(P.o||GLOU_OBJ)]).slice(0,4),im=(k,c,s)=>`<img class="${c}" style="${s}" src="art/bord/lw/${k}.webp" alt="" draggable="false">`;
- return `<div class="afglou">${F.map((k,i)=>im(k,'affall',`--i:${i};--x:${[-34,26,-12,38][i]}%;--r:${[-14,12,8,-10][i]}deg`)).join('')}${im(pick(P.a),'afpass','')}<span class="afmon ${/^(run|tongue|fly|bounce|suck|still)$/.test(P.k)?'tap':'slide'}">${im('glouton','aftutti','')}${afHand('')}</span></div>`}
+function afGlouton(l){const P=GLOU_LV[l],F=shuffle([...P.o]).slice(0,4),im=(k,c,s)=>`<img class="${c}" style="${s}" src="art/bord/lw/${k}.webp" alt="" draggable="false">`;
+ return `<div class="afglou">${F.map((k,i)=>im(k,'affall',`--i:${i};--x:${[-34,26,-12,38][i]}%;--r:${[-14,12,8,-10][i]}deg`)).join('')}${im(pick(P.a),'afpass','')}<span class="afmon ${/^(run|tongue|fly|bounce|suck|still|belt)$/.test(P.k)?'tap':'slide'}">${im('glouton','aftutti','')}${afHand('')}</span></div>`}
 // a little grid: a finger slides over the letters of a number
 function afMots(){const {words}=miniWordList(),L=words.filter(x=>[...x.w].length<=5&&x.n>0),x=pick(L.length?L:words),w=[...x.w],n=Math.max(4,w.length),AB=w.join('')+'AEIORSTLN',zh=/[\u4e00-\u9fff]/.test(x.w),fill=()=>zh?pick(words.flatMap(y=>[...y.w])):pick([...AB]);
  return `<div class="afmots" style="--n:${n};--w:${w.length}"><b class="mmclue">${x.n}</b><div>${Array.from({length:3*n},(_,i)=>{const j=i-n;return j>=0&&j<w.length?`<span class="hit" style="--i:${j}">${esc(w[j])}</span>`:`<span>${esc(fill())}</span>`}).join('')}${afHand('')}</div></div>`}
