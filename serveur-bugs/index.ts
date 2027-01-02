@@ -27,7 +27,8 @@ Deno.serve(async req => {
   if (!permis) return rep(403);
   if (req.method === 'OPTIONS') return rep(204);
   if (req.method !== 'POST') return rep(405);
-  if (+(req.headers.get('Content-Length') || 0) > MAX) return rep(413);
+  // un envoi un peu trop gros est lu puis refusé : chez Supabase, répondre sans le lire laisse l'appareil sans réponse
+  if (+(req.headers.get('Content-Length') || 0) > 10 * MAX) return rep(413);
   const corps = await req.text();
   if (corps.length > MAX) return rep(413);
   let x; try { x = JSON.parse(corps); } catch { return rep(400); }
