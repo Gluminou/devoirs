@@ -7060,7 +7060,7 @@ const dBand=r=>r[1]<=50?'CP':r[1]<=1000?'CE1':'CE2'; // 2025 programme: numbers 
 const CLASS_RANGES={maths:[['CP',0,23],['CE1',24,39],['CE2',40,51]],science:[['CP',0,13],['CE1',14,23],['CE2',24,33]],histoire:UIL==='en'?[['CP',0,9],['CE1',10,14],['CE2',15,19]]:[['CE1',0,9],['CE2',10,19]],
  orthographe:{'fr-FR':[['CP',0,23],['CE1',24,35],['CE2',36,47]],'en-GB':[['CP',0,23],['CE1',24,35],['CE2',36,47]],
   'zh-CN':['CP','CE1','CE2'].map(k=>{const ls=NZH.map((r,i)=>(r[1]<=100?'CP':dBand(r))===k?i:-1).filter(i=>i>=0);return [k,ls[0],ls[ls.length-1]]})},grammaire:[['CE1',0,9],['CE2',10,19]],geo:[['CP',0,9],['CE1',10,19],['CE2',20,29]],
- lecture:{'fr-FR':[['CP',0,34,[13,22]]],'en-GB':[['Reception',0,7,[5,7]],['Year 1',8,11],['CP',12,19]],'zh-CN':[['CP',0,7]]}};
+ lecture:{'fr-FR':[['CP',0,34,[13,22]]],'en-GB':[['Reception',0,8,[5,8]],['Year 1',9,11],['CP',12,19]],'zh-CN':[['CP',0,7]]}};
 function gradeNow(){const g=String(store.get('devoirs.grade','')||'CP');return CLASSES.includes(g)?g:'CP'}
 function classTop(cat,lang){let R=CLASS_RANGES[cat];if(R&&!Array.isArray(R))R=R[lang]||R[Object.keys(R)[0]];if(!R)return Infinity;
  const e=R.find(r=>r[0]===gradeNow());return e?e[2]:Infinity}
@@ -10042,8 +10042,6 @@ function rowsPin(c,w,W,show){if(w<=0||W.length===w&&W[w-1]===w)return;
 (function(){try{if(store.get('devoirs.ladder',0)>=18)return;const show=showList(),n=show.length;
  rowsPin('lecture',lectSum(),rowsWon('lecture'),show);
  if(show.length>n)store.set('devoirs.show',show);store.set('devoirs.ladder',18);companionCat=undefined;route()}catch(e){track('erreur_js',{m:'echelle 18 : '+e.message})}})();
-(function(){try{const l='en-GB',id=dipId('lecture',l,'Reception'),D=dipAll();if(level('lecture',l)!==8||!gotMon('lecture',l,7)||D[id])return;
- D[id]=today();store.set('devoirs.diplomas',D);store.set('devoirs.dipdue',[...dipDue(),id])}catch(e){track('erreur_js',{m:'LOC-25 : '+e.message})}})();
 (function(){try{if(orthMigrate()){companionCat=undefined;route()}}catch(e){track('erreur_js',{m:'fusion : '+e.message})}})();
 (function(){try{if(store.get(FTUE_KEY,null)||!hasProgress())return;store.set(FTUE_KEY,{done:new Date().toISOString().slice(0,10),was:'profil existant'})}catch(e){}})();
 if(SBX){const bar=document.createElement('div');bar.id='sbxbar';bar.setAttribute('role','status');
