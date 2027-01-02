@@ -335,7 +335,7 @@ function endParty(){const old=$('endconf');if(old)old.remove();const c=document.
 // since that start, each lost Test starts her lower, by a third of the way to the beginning of her class (3 levels at
 // least): an easier monster at once, no nap. No present is taken back: the monster she already had stays in her
 // bestiary, with its row (place.b). dn = how many times it went down.
-function stepDown(cat,lang){const k=placeKey(cat,lang),p=store.get(k,null),L=level(cat,lang);if(!p||p.L!==L)return false;
+function stepDown(cat,lang){const k=placeKey(cat,lang),p=store.get(k,null),L=level(cat,lang);if(!p||p.L!==L||p.v)return false; // p.v: moved by CON-204, not placed by a first fight
  let R=CLASS_RANGES[cat];if(R&&!Array.isArray(R))R=R[lang]||R[Object.keys(R)[0]];const r=(R||[]).find(x=>x[0]===gradeNow());if(!r||L<=r[1])return false;
  const to=Math.max(r[1],L-Math.max(3,Math.ceil((L-r[1])/3)));
  store.set(k,Object.assign({},p,{L:to,dn:(p.dn||0)+1},p.dn||p.m!=null?{}:{b:[...(p.b||[]),[L-1,L]]}));store.set(lvlKey(cat,lang),to);track('depart_baisse',{c:cat,l:lang||'',n:to});return true}
@@ -357,7 +357,7 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
  // and Gribouille cheers her on; won, he sends her to wear her present, as after a trial fight.
  const first=ftuePicking();if(win||!first)ftueFirstFightDone(!win);
  if(b)runClear(cat,lang); // the Test is over: the next one is a new one
- const shut=win&&!re&&orthLocked(),had=rowsWon(cat),bonWas=lgBonusLevel();if(win&&!re){if(rowNext(cat,lang))rowWin(cat,rowNext(cat,lang));if(bk)backWin(cat,lang,L);else store.set(lvlKey(cat,lang),L+1)}const opened=orthWon(cat,lang,shut);const easy=!win&&!!b&&!bk&&stepDown(cat,lang),cd=!win&&b&&!bk&&!easy?cdStart(b):null;if(cd&&first)ftueFirstFightDone(true); /* JEU-107 (Glums 26/12): lost with a nap (PAR-34) there is no « Réessayer », so the first launch ends here too: her subject page shows the sleeping monster and its exercise, not « Prête pour ton premier monstre ? » */const row=rowsWon(cat).find(r=>!had.includes(r))||0; /* JEU-148: the row of the monster just beaten, 0 when she had already beaten it */let rw=row?rewardOf(cat,row):null;
+ const shut=win&&!re&&orthLocked(),had=rowsWon(cat),bonWas=lgBonusLevel();if(win&&!re){if(rowNext(cat,lang))rowWin(cat,rowNext(cat,lang));if(bk)backWin(cat,lang,L);else{if(!L)en35Mark(cat,lang);store.set(lvlKey(cat,lang),L+1)}}const opened=orthWon(cat,lang,shut);const easy=!win&&!!b&&!bk&&stepDown(cat,lang),cd=!win&&b&&!bk&&!easy?cdStart(b):null;if(cd&&first)ftueFirstFightDone(true); /* JEU-107 (Glums 26/12): lost with a nap (PAR-34) there is no « Réessayer », so the first launch ends here too: her subject page shows the sleeping monster and its exercise, not « Prête pour ton premier monstre ? » */const row=rowsWon(cat).find(r=>!had.includes(r))||0; /* JEU-148: the row of the monster just beaten, 0 when she had already beaten it */let rw=row?rewardOf(cat,row):null;
  const bon=win&&!re?lgBonusWin(cat,bonWas):0,only=bon&&!rw&&!row;let rwCat=cat,rwV=row;if(only){rwCat='dictee';rwV=bon;rw=rewardOf(rwCat,rwV)}if(bon)seenBefore('dictee',bon,!rewardOf('dictee',bon));
  const allWon=win&&row&&!rw&&!first; // CON-03: a victory after the last unlock of the subject
  if(row)seenBefore(cat,row,!(rw&&rwCat===cat)); // the last victory whose unlock she has seen (TEC-37: once she opened it)

@@ -32,9 +32,9 @@ const CLASS_RANGES={maths:[['CP',0,23],['CE1',24,39],['CE2',40,51]],science:[['C
  // 4.100 (backlog CON-10): Lecture, per language, on each country's official programme. A 4th entry [a,b] gives the
  // first levels of « avancé » and « expert » when the thirds would not follow the programme.
  // French: the CP of the official guide (lecture.js FR_STEPS), débutant = periods 1-2 (levels 0-12), avancé = period 3
- // (13-21), expert = periods 4-5 (22-34). English: Letters and Sounds, phases 2 to 4 are Reception (levels 0-4 phase 2,
- // 5-7 phase 3, 8 phase 4), phase 5 is Year 1 (levels 9-11), then Year 2 = the CP's age (12-19, CON-32). Chinese: the first characters of 一年级 (grade 1, the CP's age).
- lecture:{'fr-FR':[['CP',0,34,[13,22]]],'en-GB':[['Reception',0,8,[5,8]],['Year 1',9,11],['CP',12,19]],'zh-CN':[['CP',0,7]]}};
+ // (13-21), expert = periods 4-5 (22-34). English: 35 levels too, all Year 2 = the CP's age (CON-204, Glums 2/1/2027), débutant =
+ // the sounds learnt first (0-9), avancé = the other spellings (10-19), expert = the Year 2 programme (20-34). Chinese: the first characters of 一年级 (grade 1, the CP's age).
+ lecture:{'fr-FR':[['CP',0,34,[13,22]]],'en-GB':[['CP',0,34,[10,20]]],'zh-CN':[['CP',0,7]]}};
 // CON-74 (Glums 22/12): the questions stop at the end of the child's class. Past the last level of that class in a
 // subject, the monsters (and their presents) go on, but their questions are those of the class's last level and of the
 // levels before it: revision, until a parent chooses the next class (devoirs.grade, Espace parents « Sa classe »).

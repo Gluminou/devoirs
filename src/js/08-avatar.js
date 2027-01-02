@@ -4,6 +4,8 @@
 // the first launch). A child placed by a first fight (devoirs.place.<cat>[.<lang>] = {L}) has beaten the monster just under
 // her start, so she has its row; placed at the very beginning, she has beaten none yet. Skipped rows stay to be won.
 const placeKey=(cat,lang)=>'devoirs.place.'+cat+(lang?'.'+lang:'');
+// CON-204: this child began the English Lecture on its 35 levels, or was moved to them (lectEn35, apres-sync.js)
+const EN35_KEY='devoirs.en35',en35Mark=(cat,lang)=>{if(cat==='lecture'&&lang==='en-GB'&&!store.get(EN35_KEY,0))store.set(EN35_KEY,1)};
 // Before JEU-148 a victory was counted, not placed (a first fight was one victory, p.w those before a first fight done
 // again): only the migrations (apres-sync.js) still need that count.
 const winsCount=(cat,lang)=>{const L=level(cat,lang),p=store.get(placeKey(cat,lang),null);return p&&p.L!=null?Math.max(0,L-p.L+1+(p.w||0)):L};

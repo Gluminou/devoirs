@@ -266,7 +266,7 @@ const seen=store.get('devoirs.guide',null)||[];if(seen.includes(kind))return;
 // JEU-213 (Glums 2/1/2027, « Pourquoi est-ce que la lecture n'a pas de combat de placement ? Ce n'est pas normal »; replaces
 // his choice of 21/12, the first monster for everyone): Lecture has its starting fight too, in the languages of LECT_PLACE.
 // A child who has already fought there (a Test, a fight left on the way, a monster asleep) goes on as before.
-const LECT_PLACE=['fr-FR'];
+const LECT_PLACE=['fr-FR','en-GB'];
 const lectPlace=l=>LECT_PLACE.includes(l)&&!!window.LECT;
 const placeNeeded=(cat,lang)=>{const f=store.get(FTUE_KEY,null);return !!(f&&f.place)&&!store.get(placeKey(cat,lang),null)&&level(cat,lang)===0&&(cat!=='lecture'||lectPlace(lang)&&readFirst(lang)&&!runGet(cat,lang)&&!cdOf(cat,lang))};
 const GRADE_START={maths:{CP:0,CE1:24,CE2:40},geo:{CP:0,CE1:10,CE2:20},science:{CP:0,CE1:14,CE2:24},histoire:{CP:0,CE1:0,CE2:UIL==='en'?0:10},orthographe:{CP:0,CE1:24,CE2:36},grammaire:{CP:0,CE1:0,CE2:10},lecture:{CP:0}};
@@ -349,7 +349,7 @@ const TRIAL_V=1,trialFoe=()=>({name:tt('Paillou'),pic:`<svg viewBox="-6 -14 172 
 // her start: place.m = -1 says to gotFrom (08) that no monster below it was beaten; a fight done again keeps in place.b the
 // monsters beaten before. Without one right answer (JEU-200) the dummy does not fall and she starts at the first monster.
 function trialWin(T,top){const {cat,lang}=T,P=T.redo?store.get(placeKey(cat,lang),null)||{}:{},L=T.log.some(x=>x)?Math.min(trialPlace(T.levels,T.log),top):0,v={L,d:today(),m:-1};
- if(T.redo)v.b=[...(P.b||[]),[gotFrom(cat,lang),level(cat,lang)]];store.set(placeKey(cat,lang),v);store.set(lvlKey(cat,lang),L);return L}
+ if(T.redo)v.b=[...(P.b||[]),[gotFrom(cat,lang),level(cat,lang)]];en35Mark(cat,lang);store.set(placeKey(cat,lang),v);store.set(lvlKey(cat,lang),L);return L}
 // JEU-213: in Lecture, four misses in a row end the starting fight: what comes next is harder still, and a child who cannot
 // read yet would only see words she cannot read. Nothing is lost, her start is found.
 const TRIAL_STOP=4;

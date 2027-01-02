@@ -507,6 +507,7 @@ body{padding-bottom:150px}
 /* 4.100 (backlog JEU-07, Glums saw it on the iPad): her familiar stands or flies past the right edge of her drawing
    (about a third of its width), so the « VS » keeps clear of it */
 .duel .mascot:has(g.pet){margin-right:clamp(40px,6.8vw,51px)}.intro .monster{width:150px;height:140px}
+@media (max-width:390px){.intro .duel:not(.room){gap:4px}.intro .duel:not(.room) .vs{font-size:24px}} /* with a familiar, the monster went 8 px past the edge of a small phone */
 .reveal{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 40%,#3B2A6B,#120A2A 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;animation:rv-in .3s ease-out}
 .reveal.out{animation:rv-out .3s ease-in forwards}
 @keyframes rv-in{from{opacity:0}}@keyframes rv-out{to{opacity:0}}
@@ -903,9 +904,25 @@ img.zz{height:1.7em;width:auto;vertical-align:-.55em;margin-right:.15em}
 .tile.album .tstk{display:flex;flex:none}.tile.album .tstk .stk{width:clamp(44px,10vw,60px);height:clamp(44px,10vw,60px);margin-right:-10px}
 .tile.album .tstk .stk:nth-child(2){transform:rotate(-10deg)}.tile.album .tstk .stk:nth-child(3){transform:rotate(8deg)}
 .tile.album .tstk .stk.empty{border:3px dashed rgba(255,255,255,.7);border-radius:12px}
-.albtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px}
-.albtab{flex:none;border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 12px;font-weight:800;font-size:15px;white-space:nowrap;display:flex;align-items:center;gap:6px}
-.albtab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+/* JEU-214: above the page, « Mes pages », the two arrows and « Nouvelle page » */
+.albbar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;min-width:0}
+.albbar>:first-child{justify-self:start}.albbar>:last-child{justify-self:end}
+.albbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:4px 14px;border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:16px;font:inherit;font-weight:800;font-size:16px;line-height:1.1}
+.albbtn .ico{flex:none;width:32px;height:32px}
+.albfour{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:3px;width:36px}.albfour i{aspect-ratio:4/3;border-radius:3px;border:1.5px solid #2B1E3F}
+.albnav{display:flex;align-items:center;gap:12px}.albnav b{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:22px;min-width:96px;text-align:center;white-space:nowrap}
+.albgo{width:56px;height:56px;flex:none;border:0;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;padding:0;box-shadow:0 3px 0 rgba(43,30,63,.25)}
+.albgo svg{width:32px;height:32px}.albgo:disabled{opacity:.25;box-shadow:none}
+@media (max-width:600px){.albbar{gap:4px}.albbar .albbtn{flex-direction:column;gap:1px;padding:3px 4px;width:80px;font-size:12.5px;line-height:1.05}.albbar .albbtn .ico{width:24px;height:24px}.albbar .albfour{width:26px;gap:2px}.albnav{gap:5px}.albnav b{font-size:18px;min-width:68px}.albnav .albgo{width:52px;height:52px}}
+/* all the pages as small pictures, which scroll under the title and « Nouvelle page » */
+.wrap:has(.albgrid){max-width:1500px}body:has(.albgrid){padding-bottom:0}
+.albhead{display:flex;justify-content:flex-end;padding:0 5px 8px}.albhead:empty,.albhead:has(>span:only-child){display:none}
+.albgrid{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(44%,216px),1fr));gap:6px;align-content:start;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:12px;max-height:calc(100svh - 168px - var(--band-h) - var(--ground-h) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.albcard{position:relative;border:0;background:none;padding:6px;min-width:0;font:inherit}
+.albmini{display:block;content-visibility:auto;position:relative;width:100%;aspect-ratio:4/3;border-radius:14px;overflow:hidden;border:3px solid var(--line);background:#fff;pointer-events:none}
+.albs{position:absolute;aspect-ratio:1}.albs .stk{display:block;width:100%;height:100%}
+.albnum{position:absolute;left:12px;bottom:12px;min-width:32px;height:30px;box-sizing:border-box;padding:0 7px;border-radius:15px;border:2.5px solid #2B1E3F;background:#fff;color:#2B1E3F;font-weight:800;font-size:16px;line-height:25px;text-align:center}
+.albcard[aria-current] .albmini{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}.albcard[aria-current] .albnum{background:var(--accent);color:var(--accent-ink);border-color:var(--accent-ink)}
 .wrap:has(.alb){max-width:1500px}
 body:has(.alb){padding-bottom:0}
 .alb{display:flex;flex-direction:column;gap:14px;padding-bottom:60px}
@@ -921,7 +938,7 @@ body:has(.alb){padding-bottom:0}
 /* JEU-163: on a wide screen the page takes the height left between the theme's band and its ground (162px = the title,
    the pages and the margins), with the four buttons in a column on its right: always visible, whatever the theme. */
 @media (orientation:landscape) and (min-width:760px){.alb{--ph:calc(100svh - 162px - var(--band-h) - var(--ground-h) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:minmax(0,calc(var(--ph) * 4 / 3 + 104px)) minmax(270px,1fr);align-items:start;gap:20px;padding-bottom:0}
- .albtop{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px 12px}.albtabs{grid-column:1/-1}
+ .albtop{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px 12px}.albbar{grid-column:1/-1}
  .albtop .albtools{display:flex;flex-direction:column;justify-content:center;gap:10px;margin:0}.albtop .albtools .btn{min-height:min(76px,calc((var(--ph) - 30px) / 4));font-size:14px}
  .albkinds{position:sticky;top:0;z-index:3;background:var(--bg);padding-bottom:4px}
  .albtop{top:calc(var(--band-h) + 8px);border-bottom:0;padding:0;margin-inline:0}.alblist{position:sticky;top:calc(var(--band-h) + 8px);max-height:calc(var(--ph) + 58px);overflow-y:auto;overscroll-behavior:contain;padding:0 4px 12px 0}.albtop .albpage{width:100%;min-width:0}.alblist .decs{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
@@ -933,11 +950,9 @@ body:has(.alb){padding-bottom:0}
 .albtools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:640px;margin:0 auto;width:100%}
 .albtools .btn{margin:0;min-width:0;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:clamp(12px,3.4vw,16px);white-space:nowrap;line-height:1.1}
 .albtools .btn .ico{width:clamp(28px,8vw,38px);height:clamp(28px,8vw,38px)}
-.albtab .ico{width:22px;height:22px}
-.albtab.add{font-size:15px;padding:8px 14px}
 .delrow{display:flex;justify-content:center;margin:4px 0 2px}.delrow .btn{display:flex;align-items:center;gap:6px}.delrow .ico{width:22px;height:22px}#delpage.sure{animation:delsure .5s ease-in-out 2}@keyframes delsure{50%{transform:scale(1.08)}}
 .albtools.off{opacity:.35;pointer-events:none}
-.bfloat .albtabs{padding-left:62px}.bfloat .arena .atop{padding-left:56px}
+.bfloat .albbar{padding-left:62px}@media (min-width:601px) and (orientation:portrait){.bfloat .albbar{padding-right:88px}}@media (max-width:600px){.bfloat .albbar{grid-template-columns:auto 1fr;justify-items:center}.bfloat .albbar>:last-child{display:none}}.bfloat .arena .atop{padding-left:56px}
 .backfloat{position:fixed;z-index:25;top:calc(env(safe-area-inset-top,0px) + var(--band-h) + 8px);box-shadow:0 3px 10px rgba(0,0,0,.25)}
 .albtools .btn:disabled{opacity:.35}
 .tray.full .tst{opacity:.45}

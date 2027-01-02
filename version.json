@@ -1,8 +1,9 @@
 {
-  "v": "202701020324",
-  "version": "4.184.0",
+  "v": "202701020512",
+  "version": "4.188.0",
   "date": "2027-01-02",
   "notes": [
-    "Lecture en français : un combat de placement permet de commencer au bon niveau."
+    "Géographie : « Touche le continent… » accepte maintenant tout le continent (les pandas, c'est toute l'Asie).",
+    "Version d'essai des familles : un bouton « Un bug ? » envoie la photo de l'écran et un mot du parent."
   ]
 }

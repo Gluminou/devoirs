@@ -840,6 +840,7 @@ window.PINYIN={
 "单数还是双数":"dān shù hái shì shuāng shù",
 "单片眼镜":"dān piàn yǎn jìng",
 "单筒望远镜":"dān tǒng wàng yuǎn jìng",
+"单词":"dān cí",
 "南大洋":"nán dà yáng",
 "南大洋在地球的最下面":"nán dà yáng zài dì qiú de zuì xià miàn",
 "南方更暖":"nán fāng gèng nuǎn",

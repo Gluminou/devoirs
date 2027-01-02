@@ -1,5 +1,5 @@
 /* ---------- diplomas (4.105, backlog JEU-04, Glums' cards of 21/12) ----------
-   The last monster of a class (CP, CE1, CE2; Reception and Year 1 in English reading) is the class's « grand boss »:
+   The last monster of a class (CP, CE1, CE2; Reception and Year 1 in English reading until CON-204) is the class's « grand boss »:
    same questions and same length as any Test, only a bigger look and a special entrance (Glums: no wall). Beating it
    gives the diploma of that class in that subject (one per dictation or reading language). When every subject shown
    (each of its languages too) has the diploma of a class, the « grand diplôme » of that class follows.
@@ -16,7 +16,7 @@ function bossClass(cat,lang,L){const r=dipRanges(cat,lang).find(x=>x[2]===L);ret
 // every diploma there is to win for the subjects shown: [{id,cat,lang,k,L}], the grand ones last
 function dipList(){const out=[],ks=[];
  shown().filter(c=>CLASS_RANGES[c]&&!catSoon(c)).forEach(cat=>catLangs(cat).forEach(lang=>dipRanges(cat,lang).forEach(([k,,b])=>{out.push({id:dipId(cat,lang,k),cat,lang,k,L:b});if(!ks.includes(k))ks.push(k)})));
- // grand diplomas for the French classes only (English Reception / Year 1 exist in one subject: no « all subjects » there)
+ // grand diplomas for the French classes only (English Reception / Year 1 existed in one subject: no « all subjects » there)
  ks.filter(k=>['CP','CE1','CE2'].includes(k)).forEach(k=>out.push({id:dipId('*','',k),cat:'*',lang:'',k,grand:1}));return out}
 // a grand diploma is won when every subject (and language) that has this class has its diploma
 function dipGrandDone(k,D){const l=dipList().filter(x=>!x.grand&&x.k===k);return l.length>0&&l.every(x=>D[x.id])}
@@ -36,8 +36,8 @@ function dipProg(cat,lang){if(!PROG0||!(cat==='*'||PROG_CATS.includes(cat)))retu
 // its class as that country calls it: « CP » in the English app for a French diploma, « Year 2 » in the French app
 function dipClass(cat,lang,k){const l=dipProg(cat,lang)?lang?String(lang).slice(1):PROG0:'';return !l?CLASS_NAME(k):l==='fr'?k:(I18N[l]||{})[k]||k}
 function dipSubject(cat,lang){return SECTIONS[cat]?SECTIONS[cat][1]+(lang&&LANGS[lang]?' · '+langTitle(lang):'')+dipProg(cat,lang):''}
-// a diploma she has that the subjects and the language of today do not list any more (LOC-19): it stays on her page
-function dipKept(D,L){const known=new Set(L.map(x=>x.id));return Object.keys(D).filter(id=>!known.has(id)).map(id=>({id,...dipParse(id)})).filter(x=>x.grand?PROG0:PROG0&&PROG_CATS.includes(x.cat)&&isShown(x.cat))}
+// a diploma she has that the subjects and the language of today do not list any more (LOC-19; CON-204: Reception and Year 1 of the English Lecture): it stays on her page
+function dipKept(D,L){const known=new Set(L.map(x=>x.id));return Object.keys(D).filter(id=>!known.has(id)).map(id=>({id,...dipParse(id)})).filter(x=>x.grand?PROG0:x.cat==='lecture'&&/^(Reception|Year 1)$/.test(x.k)||PROG0&&PROG_CATS.includes(x.cat)&&isShown(x.cat))}
 function dipDate(d){try{return new Date(d+'T12:00:00').toLocaleDateString(UI_LOC,{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}}
 // the diploma itself: parchment, her name and character, the class and subject, the date, Gribouille's signature
 /* JEU-15 (Glums 2026-12-22: the diplomas page and its icons out of the art direction): drawings already in the app, no
