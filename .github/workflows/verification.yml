@@ -168,6 +168,8 @@ jobs:
         run: node tools/check-tient.mjs
       - name: Petit téléphone, boss, diplômes, réponses, œuf (TEC-63)
         run: node tools/check-petit-telephone.mjs
+      - name: Écrans de fin entiers, avec et sans thème, sur tablette, téléphone et ordinateur (JEU-210)
+        run: node tools/check-fins.mjs
       - name: Fenêtres au clavier, page des parents laissée ouverte, couleurs (lot 5)
         run: node tools/check-fenetres.mjs
       - name: La narratrice lit la correction de maths, la réponse puis la règle (SON-41)
