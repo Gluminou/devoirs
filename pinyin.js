@@ -1441,7 +1441,6 @@ window.PINYIN={
 "头盔怪":"tóu kuī guài",
 "奔宁山脉":"bēn níng shān mài",
 "奔宁山脉是英格兰北部的丘陵和山":"bēn níng shān mài shì yīng gé lán běi bù de qiū líng hé shān",
-"奖励":"jiǎng lì",
 "奖励和设置":"jiǎng lì hé shè zhì",
 "奖状":"jiǎng zhuàng",
 "套装":"tào zhuāng",

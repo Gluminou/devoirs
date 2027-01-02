@@ -16,8 +16,8 @@ const pickCats=()=>Object.keys(CATS).filter(hasGear);
 function petPicks(pform){const mine=myPets(),cur=myPet(),l=[];
  pickCats().filter(c=>PETS[c]).forEach(c=>PETS[c].forEach((p,i)=>{const m=mine.find(x=>x.cat===c&&x.i===i),n=atWin('F'+i,c),nx=!m&&rowGo(c,n);if(!m&&(!gearNext(c)||rowShut(c,n)))return;
   l.push({own:m?1:0,n:rowOrder(c,n),h:m?((m.grew||petFeteHas(c,i))&&pform?'<div class="pcell">':'')+`<button class="pick" data-pet="${c}:${i}" aria-pressed="${!!cur&&cur.cat===c&&cur.i===i}"><span class="pimg">${petPicture(c,i,m.stage)}</span><b>${esc(p.short)}</b><small>${CATS[c].icon} ${m.grew?tt('a grandi !'):esc(CATS[c].name)}</small></button>`+(m.grew&&pform?`<div class="pform" role="group" aria-label="${esc(p.short)}"><button data-pf="${c}:${i}:1" aria-pressed="${m.stage<2}">${tt('Petit')}</button><button data-pf="${c}:${i}:0" aria-pressed="${m.stage>1}">${tt('Grand')}</button></div>`:'')+((m.grew||petFeteHas(c,i))&&pform?petFeteSwitch(c,i)+'</div>':'')
-   :nx?`<button class="pick locked next" data-go="${nx}" aria-label="${tt('Combattre pour le gagner')}"><span class="pimg">${petPicture(c,i,1)}${lockBadge(1)}</span><b>???</b><small>${CATS[c].icon} ${gearWhen(c,n)}</small></button>`
-   :`<div class="pick locked"><span class="pimg">${petPicture(c,i,1)}${lockBadge(0)}</span><b>???</b><small>${CATS[c].icon} ${gearWhen(c,n)}</small></div>`})}));
+   :nx?`<button class="pick locked next" data-go="${nx}" aria-label="${tt('Combattre pour le gagner')}"><span class="pimg">${petPicture(c,i,1)}${lockBadge(1)}</span><b>???</b>${gearHow(c,n)}</button>`
+   :`<div class="pick locked"><span class="pimg">${petPicture(c,i,1)}${lockBadge(0)}</span><b>???</b>${gearHow(c,n)}</div>`})}));
  // PAR-26: the familiar of her first egg comes first, with its own little egg instead of a subject
  const bm=mine.find(x=>x.cat==='bonus');if(bm){const p=PET_BONUS[bm.i];
   l.unshift({own:1,n:0,h:((bm.grew||petFeteHas('bonus',bm.i))&&pform?'<div class="pcell">':'')+`<button class="pick" data-pet="bonus:${bm.i}" aria-pressed="${!!cur&&cur.cat==='bonus'&&cur.i===bm.i}"><span class="pimg">${petPicture('bonus',bm.i,bm.stage)}</span><b>${esc(p.short)}</b><small>🥚 ${bm.grew?tt('a grandi !'):tt('Mon premier œuf')}</small></button>`+(bm.grew&&pform?`<div class="pform" role="group" aria-label="${esc(p.short)}"><button data-pf="bonus:${bm.i}:1" aria-pressed="${bm.stage<2}">${tt('Petit')}</button><button data-pf="bonus:${bm.i}:0" aria-pressed="${bm.stage>1}">${tt('Grand')}</button></div>`:'')+((bm.grew||petFeteHas('bonus',bm.i))&&pform?petFeteSwitch('bonus',bm.i)+'</div>':'')})}
@@ -25,8 +25,8 @@ function petPicks(pform){const mine=myPets(),cur=myPet(),l=[];
 function themePicks(){const cur=themeRef(),l=[];
  pickCats().filter(c=>THEMES[c]).forEach(c=>THEMES[c].forEach((t,i)=>{const own=gearState(c).themes.includes(i),n=atWin('T'+i,c),nx=!own&&rowGo(c,n);if(!own&&(!gearNext(c)||rowShut(c,n)))return;
   l.push({own:own?1:0,n:rowOrder(c,n),h:own?`<button class="pick" data-th="${c}:${i}" aria-pressed="${!!cur&&cur.cat===c&&cur.i===i}">${themeSwatch(c,i)}<b>${esc(t.name)}</b><small>${CATS[c].icon} ${esc(CATS[c].name)}</small></button>`
-  :nx?`<button class="pick locked next" data-go="${nx}" aria-label="${tt('Combattre pour le gagner')}"><span class="tswbox">${themeSwatch(c,i)}${lockBadge(1)}</span><b>???</b><small>${CATS[c].icon} ${gearWhen(c,n)}</small></button>`
-  :`<div class="pick locked"><span class="tswbox">${themeSwatch(c,i)}${lockBadge(0)}</span><b>???</b><small>${CATS[c].icon} ${gearWhen(c,n)}</small></div>`})}));
+  :nx?`<button class="pick locked next" data-go="${nx}" aria-label="${tt('Combattre pour le gagner')}"><span class="tswbox">${themeSwatch(c,i)}${lockBadge(1)}</span><b>???</b>${gearHow(c,n)}</button>`
+  :`<div class="pick locked"><span class="tswbox">${themeSwatch(c,i)}${lockBadge(0)}</span><b>???</b>${gearHow(c,n)}</div>`})}));
  return `<button class="pick" data-th="" aria-pressed="${!cur}"><span class="tsw plain"></span><b>${tt('Classique')}</b><small>&nbsp;</small></button>`+orderPicks(l)}
 const pickPet=v=>{track('familier_choisi',v?{c:v.split(':')[0],i:+v.split(':')[1]}:{});store.set('devoirs.pet',v?{cat:v.split(':')[0],i:+v.split(':')[1]}:false);companionCat=undefined;companion('')};
 const pickTheme=v=>{track('theme_choisi',v?{c:v.split(':')[0],i:+v.split(':')[1]}:{});store.set('devoirs.theme',v?{cat:v.split(':')[0],i:+v.split(':')[1]}:false);applyTheme()};
@@ -139,8 +139,8 @@ function wardrobeScreen(){header(tt('Ma garde-robe'),'#');
    <div class="wtabs">${WTABS().filter(t=>t.s.some(sl=>have.some(x=>x.s===sl)||locked.some(x=>x.s===sl))).map(t=>`<button data-wt="${t.s[0]}"><img src="art/bord/lw/${t.i}.webp" alt="">${t.n}</button>`).join('')}</div>
    ${OUTFIT_SLOTS.map(([sl,label])=>{if(sl==='robe'&&shortsOn())label=tt('Mon ensemble');const l=have.filter(x=>x.s===sl),lk=locked.filter(x=>x.s===sl);if(!l.length&&!lk.length)return '';
     return `<div class="wgrp" data-wg="${sl}"><p class="sect">${label}</p><div class="picks full wr">${l.map(x=>`<button class="pick wpick" data-w="${sl}|${outfitId(x)}" aria-pressed="${o[sl]===outfitId(x)}"><span class="pimg">${wearPicture(x)}</span><b>${esc(cap(wearName(x)))}</b><small>${CATS[x.c].icon} ${esc(CATS[x.c].name)}</small></button>`).join('')}${lk.map(x=>x.next
-     ?`<button class="pick wpick locked next" data-go="${gearGo(x.c)}" aria-label="${tt('Combattre pour le gagner')}"><span class="pimg">${wearPicture(x,1)}${lockBadge(1)}</span><b>???</b><small>${CATS[x.c].icon} ${gearWhen(x.c,x.n)}</small></button>`
-     :`<div class="pick wpick locked"><span class="pimg">${wearPicture(x,1)}${lockBadge(0)}</span><b>???</b><small>${CATS[x.c].icon} ${gearWhen(x.c,x.n)}</small></div>`).join('')}</div></div>`}).join('')}</div></div>`;
+     ?`<button class="pick wpick locked next" data-go="${gearGo(x.c)}" aria-label="${tt('Combattre pour le gagner')}"><span class="pimg">${wearPicture(x,1)}${lockBadge(1)}</span><b>???</b>${gearHow(x.c,x.n)}</button>`
+     :`<div class="pick wpick locked"><span class="pimg">${wearPicture(x,1)}${lockBadge(0)}</span><b>???</b>${gearHow(x.c,x.n)}</div>`).join('')}</div></div>`}).join('')}</div></div>`;
   fitBoxes(view());icoify(view()); // before the tabs: a hidden drawing has no size
   wardrobeTab(wTab);document.fonts&&document.fonts.ready.then(()=>setTimeout(fitPerso,0));
   view().querySelectorAll('[data-wt]').forEach(b=>b.onclick=()=>{sfx('pop');wardrobeTab(b.dataset.wt)});

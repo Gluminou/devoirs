@@ -31,7 +31,7 @@ function lgCap(l){const o='orthographe',G=gotLevels(o,l),t=Math.min(classTop(o,l
 function lgAll(n){return catLangs('orthographe').every(l=>gotN('orthographe',l)>=n||lgCap(l)<n)}
 function lgTop(){return Math.max(0,...catLangs('orthographe').map(lgCap))}
 // how many of them she has: a victory that makes one more gives the bonus
-function lgBonusLevel(){if(!lgBonusOn())return 0;let t=0;for(let n=1,top=lgTop();n<=top;n++)if(lgAll(n))t++;return t}
+function lgBonusLevel(){if(!lgBonusOn())return 0;const V=catLangs('orthographe').map(l=>[gotN('orthographe',l),lgCap(l)]),top=Math.max(0,...V.map(v=>v[1]));let t=0;for(let n=1;n<=top;n++)if(V.every(([w,c])=>w>=n||c<n))t++;return t} // lgAll for every n, the counts read once (the wardrobe asks for each box)
 // JEU-206: a starting fight gives no present, yet it can open a bonus (a start near the end of her class leaves few monsters in
 // that language, so it no longer holds the others back): the level before it is kept, and her next victory brings that bonus
 function lgBonusHold(cat){if(cat==='orthographe'&&lgBonusOn()&&store.get('devoirs.bonuswas',null)==null)store.set('devoirs.bonuswas',lgBonusLevel())}
@@ -45,7 +45,7 @@ function gearNext(c){return c!=='dictee'||lgBonusOn()}
 /* JEU-140 (Glums 26/12): the presents of the next class stay in sight, their padlock says « Niveau CE1 » instead of a monster she
    cannot meet yet. The totals count what her class can give (and what she has), and nothing there speaks of buying.
    rowTop = the last row of a subject her class can win; rowClass = the class of a row past it. */
-function rowTop(c){const top=l=>stopTop(c,l||undefined)+1;return c==='dictee'?lgTop():c==='lecture'?catLangs(c).reduce((t,l)=>t+top(l),0):Math.max(...catLangs(c).map(top))}
+function rowTop(c){const top=l=>stopTop(c,l||undefined)+1;return c==='dictee'?lgTop()-lgBonusAhead():c==='lecture'?catLangs(c).reduce((t,l)=>t+top(l),0):Math.max(...catLangs(c).map(top))}
 function rowClass(c,n){let R=CLASS_RANGES[c]||[];if(!Array.isArray(R))R=R[catLangs(c)[0]]||[];const g=['CP','CE1','CE2'],r=R.find(x=>g.includes(x[0])&&g.indexOf(x[0])>g.indexOf(gradeNow())&&n-1<=x[2]);
  return r?r[0]:g[Math.min(2,g.indexOf(gradeNow())+1)]}
 const rowSoon=(c,n)=>n>0&&n>rowTop(c)&&!rowsWon(c).includes(n);
@@ -55,7 +55,16 @@ const rowSoon=(c,n)=>n>0&&n>rowTop(c)&&!rowsWon(c).includes(n);
 const rowShut=(c,n)=>rowSoon(c,n)&&!CLASSES.includes(rowClass(c,n));
 // the monsters a subject shows in the bestiary (one language): those of the open classes, and every one she has beaten
 function monShown(c,l){const top=stopTop(c,l)+1;return CLASSES.includes(rowClass(c,top+1))?monTotal(c):Math.min(monTotal(c),top)}
-function gearWhen(c,n){return rowSoon(c,n)?tt('Niveau {classe}',{classe:CLASS_NAME(rowClass(c,n))}):c==='dictee'?tt('bonus {n}',{n}):tt('monstre {n}',{n})}
+function gearWhen(c,n){return rowSoon(c,n)?tt('Niveau {classe}',{classe:CLASS_NAME(rowClass(c,n))}):tt('monstre {n}',{n})}
+/* JEU-208 (Glums 2/1/2027: « bonus 13 », « bonus 20 », « je ne sais pas a quoi ils correspondent »): a bonus says what wins it,
+   N monsters of Orthographe in EACH language (the flags). Its rank is not that number: a child who had presents of the old
+   dictation, or whose languages changed, has more or fewer bonuses than monsters beaten in every language. */
+function lgBonusAhead(){const w=store.get('devoirs.bonuswas',null),l=lgBonusLevel();return(w==null?l:Math.min(l,+w||0))-lgBonusN()}
+function lgBonusNeed(n){return Math.max(1,n+lgBonusAhead())}
+// the line under something still to win: the subject and the monster that brings it
+function gearHow(c,n){if(c!=='dictee'||rowSoon(c,n))return `<small>${CATS[c].icon} ${gearWhen(c,n)}</small>`;
+ const k=lgBonusNeed(n),L=catLangs('orthographe');
+ return `<small class="bhow">${CATS.orthographe.icon} ${pl(k,tt('{n} monstre par langue',{n:k}),tt('{n} monstres par langue',{n:k}))}</small><small class="bhow">${L.map(l=>LANGS[l].flag).join(' + ')}</small>`}
 // where the next present of a subject is won (the bonus: in Orthographe)
 function gearGo(c){return c==='dictee'?'#orthographe/test':'#'+c+'/test'}
 // « Prochain bonus », with what is left: the languages done (✓) and the ones still to fight at that level
