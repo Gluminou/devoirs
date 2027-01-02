@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.197.0",
+    "date": "2027-01-02",
+    "notes": [
+      "Mini-jeux : les Bouboules sont refaites, avec quatre façons de jouer (bocal, relier, bulles, train), onze niveaux dans onze lieux et trois cœurs."
+    ]
+  },
+  {
     "version": "4.196.0",
     "date": "2027-01-02",
     "notes": [
