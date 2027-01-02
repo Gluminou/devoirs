@@ -7503,7 +7503,7 @@ function guideNovelty(kind){const f=store.get(FTUE_KEY,null);if(!f||!f.place||!G
 const seen=store.get('devoirs.guide',null)||[];if(seen.includes(kind))return;
  store.set('devoirs.guide',[...seen,kind]);guideTip(GUIDE_NEWS[kind],null,'cheer');if(view().querySelector('.party.end,.vic'))firstTipRoom('#again,#tfight,#done')} // JEU-115: at the end of a fight the buttons stay above the tip
 
-const LECT_PLACE=['fr-FR'];
+const LECT_PLACE=['fr-FR','en-GB'];
 const lectPlace=l=>LECT_PLACE.includes(l)&&!!window.LECT;
 const placeNeeded=(cat,lang)=>{const f=store.get(FTUE_KEY,null);return !!(f&&f.place)&&!store.get(placeKey(cat,lang),null)&&level(cat,lang)===0&&(cat!=='lecture'||lectPlace(lang)&&readFirst(lang)&&!runGet(cat,lang)&&!cdOf(cat,lang))};
 const GRADE_START={maths:{CP:0,CE1:24,CE2:40},geo:{CP:0,CE1:10,CE2:20},science:{CP:0,CE1:14,CE2:24},histoire:{CP:0,CE1:0,CE2:UIL==='en'?0:10},orthographe:{CP:0,CE1:24,CE2:36},grammaire:{CP:0,CE1:0,CE2:10},lecture:{CP:0}};

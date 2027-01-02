@@ -266,7 +266,7 @@ const seen=store.get('devoirs.guide',null)||[];if(seen.includes(kind))return;
 // JEU-213 (Glums 2/1/2027, « Pourquoi est-ce que la lecture n'a pas de combat de placement ? Ce n'est pas normal »; replaces
 // his choice of 21/12, the first monster for everyone): Lecture has its starting fight too, in the languages of LECT_PLACE.
 // A child who has already fought there (a Test, a fight left on the way, a monster asleep) goes on as before.
-const LECT_PLACE=['fr-FR'];
+const LECT_PLACE=['fr-FR','en-GB'];
 const lectPlace=l=>LECT_PLACE.includes(l)&&!!window.LECT;
 const placeNeeded=(cat,lang)=>{const f=store.get(FTUE_KEY,null);return !!(f&&f.place)&&!store.get(placeKey(cat,lang),null)&&level(cat,lang)===0&&(cat!=='lecture'||lectPlace(lang)&&readFirst(lang)&&!runGet(cat,lang)&&!cdOf(cat,lang))};
 const GRADE_START={maths:{CP:0,CE1:24,CE2:40},geo:{CP:0,CE1:10,CE2:20},science:{CP:0,CE1:14,CE2:24},histoire:{CP:0,CE1:0,CE2:UIL==='en'?0:10},orthographe:{CP:0,CE1:24,CE2:36},grammaire:{CP:0,CE1:0,CE2:10},lecture:{CP:0}};

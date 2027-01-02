@@ -57,6 +57,10 @@ p = await child(); await open(p); await p.click('#tgo'); await play(p, true, 3);
 is('repris à la quatrième question', await p.evaluate(() => [battle.trial.log, battle.trial.qs.map(q => q.k), document.querySelectorAll('.hpbx i.on').length, document.querySelectorAll('.dot.ok').length]), [[1, 1, 1], was, 7, 3]);
 q = await play(p, true); await p.waitForSelector('.vicend'); is('repris puis fini', [q.length, (await state(p))[0]], [7, 22]); await p.close();
 },
+// English (after CON-204): a Year 2 child, from the first letters to two thirds of Year 2; whatever the number of levels
+async () => { const p = await child({ 'devoirs.lang': 'en', 'devoirs.langs': ['en-GB'] }); await open(p); await p.click('#tgo'); await play(p, true); await p.waitForSelector('.vicend');
+is('anglais, tout juste', await p.evaluate(() => { const r = CLASS_RANGES.lecture['en-GB'].find(x => x[0] === 'CP'), L = level('lecture', 'en-GB'); return [L === r[1] + Math.floor((r[2] - r[1]) * 2 / 3), gotLevels('lecture', 'en-GB').length, rowsWon('lecture').length]; }), [true, 0, 0]); await p.close();
+},
 // never for a child who has begun Lecture, nor outside the first launch, nor in a language without a starting fight
 async () => {
 const need = async (extra, l = 'fr-FR') => { const p = await child(extra), r = await p.evaluate(l => placeNeeded('lecture', l), l); await p.close(); return r; };
