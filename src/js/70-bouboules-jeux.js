@@ -1,4 +1,4 @@
-/* ---------- « Les Bouboules » (JEU-220, Glums' review of the mini-games, 2 January 2027): four ways to play, eleven levels ---------- */
+/* ---------- « Les Bouboules » (JEU-221, Glums' review of the mini-games, 2 January 2027): four ways to play, eleven levels ---------- */
 /* The jar (51) was good, but its eleven levels had one place and one gesture. Same aim everywhere: make the number at the top,
    which changes during the game. Three hearts, no clock, a place per level. k =
    jar     51-bouboules.js. lean: the jar rocks.
