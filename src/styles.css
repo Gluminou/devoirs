@@ -1880,11 +1880,11 @@ html.cataon{overflow:hidden} /* a mini-game over the whole screen */
  .reveal .prize.minip .minipic{font-size:min(26vh,96px)}.reveal .prize.minip .minipic .mart{width:min(26vh,100px);height:min(26vh,100px)}
  .reveal.k-mission .stage.mstage{width:min(92vw,110vh)}.reveal.k-mission .rtext{min-height:3em}}
 /* JEU-81: the monster's life = one box per right answer still needed, lit one by one (no « 25 / 25 » any more) */
-.hp:has(.hpbx){background:none;height:auto;overflow:visible;margin-left:auto;margin-right:auto}.hp:has(.hpbx)>i{display:none}
+.hp:has(.hpbx,.tqb){background:none;height:auto;overflow:visible;margin-left:auto;margin-right:auto}.hp:has(.hpbx,.tqb)>i{display:none}
 /* JEU-189 (Glums 31/12): hearts in place of the boxes. The fight window keeps its height: on a phone the name and the hearts
    take the room the boxes had; on an iPad they share one line, larger, and a tall monster no longer hides them */
 :root{--hz:21px} /* the same gap between all hearts (Glums 31/12: « resserre ») */
-.hp:has(.hpbx){width:auto;max-width:100%}.atop .hp:has(.hpbx),.end.lose .lohp .hp:has(.hpbx){width:auto;height:auto}
+.hp:has(.hpbx,.tqb){width:auto;max-width:100%}.atop .hp:has(.hpbx,.tqb),.end.lose .lohp .hp:has(.hpbx,.tqb){width:auto;height:auto}
 .hp .hpbx{display:flex;justify-content:center;gap:1px;line-height:0}
 .hp .hpbx i,.hpbx i{all:unset;position:relative;display:block;flex:0 1 auto;width:var(--hz);min-width:0;aspect-ratio:1} /* a width, not a flex-basis: Safari gives a row of bases no width at all */
 .hpbx svg{display:block;width:100%;height:100%;overflow:visible}
@@ -1901,6 +1901,13 @@ html.cataon{overflow:hidden} /* a mini-game over the whole screen */
 /* the grand boss: two rows of six over its room */
 .bossar{--hz:20px}.bossar .hpbx{flex-wrap:wrap;width:calc(6*var(--hz) + 5px)}.bossar .hpbx i{flex:none;width:var(--hz)}@media (min-width:700px){.bossar{--hz:26px}}
 @media (prefers-reduced-motion:reduce){.hpbx svg,.monster .sweat{animation:none!important}.hpbx em{display:none}}
+/* JEU-217: the bar of a starting fight, in place of the hearts; flat fill, one darker shade at the bottom, plum outline */
+.hp .tqb{display:block;position:relative;box-sizing:border-box;width:190px;height:21px;border:2.5px solid #2B1E3F;border-radius:99px;background:#fff;overflow:hidden;line-height:0}
+.tqb u{position:absolute;inset:0 auto 0 0;background:linear-gradient(#FFC93C 68%,#F0A91E 68%);transition:width .5s ease;text-decoration:none}
+.tqb b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 13px/1 var(--display);color:#2B1E3F;white-space:nowrap}
+body:has(.arena .tqb) #view .dots{display:none}
+@media (min-width:700px){.hp .tqb{width:250px;height:30px;border-width:3px}.tqb b{font-size:17px}}
+@media (prefers-reduced-motion:reduce){.tqb u{transition:none}}
 .introhp{margin:2px auto 8px}
 .nextgift{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 8px;font-weight:800;color:var(--gift)}
 .nextgift img,.nextgift .ico{width:30px;height:30px}

@@ -1660,9 +1660,9 @@ html.cataon{overflow:hidden} /* a mini-game over the whole screen */
  .reveal .mport i{width:min(36vh,150px)}.reveal .mport i:nth-child(2){width:min(28vh,116px)}.reveal .mport i:nth-child(3){width:min(20vh,84px);border-width:7px}
  .reveal .prize.minip .minipic{font-size:min(26vh,96px)}.reveal .prize.minip .minipic .mart{width:min(26vh,100px);height:min(26vh,100px)}
  .reveal.k-mission .stage.mstage{width:min(92vw,110vh)}.reveal.k-mission .rtext{min-height:3em}}
-.hp:has(.hpbx){background:none;height:auto;overflow:visible;margin-left:auto;margin-right:auto}.hp:has(.hpbx)>i{display:none}
+.hp:has(.hpbx,.tqb){background:none;height:auto;overflow:visible;margin-left:auto;margin-right:auto}.hp:has(.hpbx,.tqb)>i{display:none}
 :root{--hz:21px} /* the same gap between all hearts (Glums 31/12: « resserre ») */
-.hp:has(.hpbx){width:auto;max-width:100%}.atop .hp:has(.hpbx),.end.lose .lohp .hp:has(.hpbx){width:auto;height:auto}
+.hp:has(.hpbx,.tqb){width:auto;max-width:100%}.atop .hp:has(.hpbx,.tqb),.end.lose .lohp .hp:has(.hpbx,.tqb){width:auto;height:auto}
 .hp .hpbx{display:flex;justify-content:center;gap:1px;line-height:0}
 .hp .hpbx i,.hpbx i{all:unset;position:relative;display:block;flex:0 1 auto;width:var(--hz);min-width:0;aspect-ratio:1} /* a width, not a flex-basis: Safari gives a row of bases no width at all */
 .hpbx svg{display:block;width:100%;height:100%;overflow:visible}
@@ -1678,6 +1678,12 @@ html.cataon{overflow:hidden} /* a mini-game over the whole screen */
 .end.lose .lohp{--hz:22px}
 .bossar{--hz:20px}.bossar .hpbx{flex-wrap:wrap;width:calc(6*var(--hz) + 5px)}.bossar .hpbx i{flex:none;width:var(--hz)}@media (min-width:700px){.bossar{--hz:26px}}
 @media (prefers-reduced-motion:reduce){.hpbx svg,.monster .sweat{animation:none!important}.hpbx em{display:none}}
+.hp .tqb{display:block;position:relative;box-sizing:border-box;width:190px;height:21px;border:2.5px solid #2B1E3F;border-radius:99px;background:#fff;overflow:hidden;line-height:0}
+.tqb u{position:absolute;inset:0 auto 0 0;background:linear-gradient(#FFC93C 68%,#F0A91E 68%);transition:width .5s ease;text-decoration:none}
+.tqb b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 13px/1 var(--display);color:#2B1E3F;white-space:nowrap}
+body:has(.arena .tqb) #view .dots{display:none}
+@media (min-width:700px){.hp .tqb{width:250px;height:30px;border-width:3px}.tqb b{font-size:17px}}
+@media (prefers-reduced-motion:reduce){.tqb u{transition:none}}
 .introhp{margin:2px auto 8px}
 .nextgift{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 8px;font-weight:800;color:var(--gift)}
 .nextgift img,.nextgift .ico{width:30px;height:30px}
@@ -5039,7 +5045,7 @@ function hpBoxes(hits,done,hit){if(!(hits>0&&hits<=30))return '';done=Math.max(0
 function hpSweat(){const m=$('mon'),g=m&&m.querySelector('svg.mon');if(!g||!battle||battle.trial||battle.tuto||m.classList.contains('boss')||battle.hits-hpDone(battle)>Math.ceil(battle.hits/4)||g.querySelector('.sweat'))return;
  g.insertAdjacentHTML('beforeend','<g transform="translate(130 0) rotate(14) scale(1.2)"><g class="sweat"><path d="M12 2.5c4 5.6 6.5 9 6.5 12.3a6.5 6.5 0 0 1-13 0C5.5 11.5 8 8.1 12 2.5z" fill="#7CCBFA" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M14.5 6.2c2.5 3.7 4 6.2 4 8.6a6.5 6.5 0 0 1-9.8 5.6c5-.8 7.6-5 5.8-14.2z" fill="#3FA0E8"/><path d="M12 2.5c4 5.6 6.5 9 6.5 12.3a6.5 6.5 0 0 1-13 0C5.5 11.5 8 8.1 12 2.5z" fill="none" stroke="#2B1E3F" stroke-width="2.2" stroke-linejoin="round"/><path d="M8.6 14.3c.1 1.5.8 2.5 1.9 3.1" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none"/></g></g>')}
 const hpDone=b=>!b?0:b.hp<=0&&b.max>0?b.hits:b.dmg?Math.round((b.max-b.hp)/b.dmg):b.max>0?Math.round((b.hits||0)*(b.max-b.hp)/b.max):0;
-function hpPaint(hit){const t=$('hptxt');if(t&&battle)t.innerHTML=hpBoxes(battle.hits,hpDone(battle),hit);hpSweat();bossFeel()}
+function hpPaint(hit){const t=$('hptxt');if(battle&&battle.trial)return trialBar();if(t&&battle)t.innerHTML=hpBoxes(battle.hits,hpDone(battle),hit);hpSweat();bossFeel()}
 let battle=null;
 const BOSS_END=2;
 function bossFeel(){const m=$('mon');if(!m||!battle||!m.classList.contains('boss'))return;const n=hpDone(battle),live=m.classList.contains('hit');
@@ -5119,9 +5125,9 @@ function runIntro(cat,lang,L,run,resume,extra){const n=monsterName(L,cat,lang),l
  setTimeout(()=>{if($('fight'))gSpeak(tt("Ton combat n'est pas fini. On le reprend !"))},300);
  $('fight').onclick=()=>{const r=runGet(cat,lang);if(!r)return route();if(r.i>0)r.p=(r.p||0)+1;runSave(r);arenaStart(cat,L,lang);track('test_reprise',{c:cat,l:lang,n:L,p:r.p,run:runId(r)});resume(r)}}
 function arenaHTML(cat,L,lang,foe){const hits=hitsToWin(L),dmg=5+5*L;battle={cat,L,lang,hits,dmg,max:hits*dmg,hp:hits*dmg,dead:false};
- const big=!foe&&bossClass(cat,lang,L),room=big?bossRoom(cat,L):'',nom=foe?esc(foe.name):tt('Niveau {L} · {name}',{L:L+1,name:esc(monsterName(L,cat,lang))});return `<div class="arena${room?' bossar':''}" id="arena"${room}><div class="atop"><div class="fname${nom.length>27?' long':''}">${nom}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${hpBoxes(hits,0)}</span></div></div>
+ const big=!foe&&bossClass(cat,lang,L),room=big?bossRoom(cat,L):'',nom=foe?esc(foe.name):tt('Niveau {L} · {name}',{L:L+1,name:esc(monsterName(L,cat,lang))});return `<div class="arena${room?' bossar':''}" id="arena"${room}><div class="atop"><div class="fname${nom.length>27?' long':''}">${nom}</div><div class="hp"><i id="hpbar" style="width:100%"></i><span id="hptxt">${foe?'':hpBoxes(hits,0)}</span></div></div>
   <div class="afield"><div class="me mascot m-idle">${avatarSVG('')}</div><div class="foe"><div class="monster idle${big?' boss':''}" id="mon" style="--s:${foe?1:monScale(L)}">${foe?foe.pic:monsterSVG(L,cat,lang)}</div></div></div><div class="shot" id="shot"></div></div>`}
-function battleHit(){if(battle&&battle.trial)battle.trial.log.push(1);if(!battle||battle.dead)return;battle.hp=Math.max(0,battle.hp-battle.dmg);const m=$('mon'),s=$('shot');if(!m)return;
+function battleHit(){if(battle&&battle.trial){battle.trial.log.push(1);if(battle.trial.log.length>=battle.trial.qs.length)battle.dmg=battle.hp}if(!battle||battle.dead)return;battle.hp=Math.max(0,battle.hp-battle.dmg);const m=$('mon'),s=$('shot');if(!m)return;
  const fx=fxCur(),meEl=document.querySelector('.arena .me'); // JEU-53: her battle effect, else the classic star
  if(fx&&meEl)battle.until=performance.now()+(battle.hp<=0?hitWait(0):FX_AFTER_BIP+(FX2.has(fx)?FX2.coup(fx):540)+100); // no tap goes on before the blow is seen (tapLate), nor before the monster has fallen
  if(fx&&meEl)return setTimeout(()=>{if($('mon')!==m||!document.body.contains(meEl))return;const pic=m.querySelector('svg,img')||m,S=FX2.has(fx);let T=0;
@@ -5136,7 +5142,7 @@ function hitShow(m,scene){if(!battle||$('mon')!==m)return;m.classList.remove('hi
  if(battle.hp<=0){battle.dead=true;setTimeout(()=>{if($('mon')){$('mon').classList.add('ko')}},scene?Math.max(350,FX2.reste(scene)-180):350)}}
 function hitWait(base){const f=battle&&fxCur();if(!f)return 0;const m=FX_AFTER_BIP+150+(base?0:1300);if(!FX2.has(f)||matchMedia('(prefers-reduced-motion: reduce)').matches)return m;
  const last=battle.hp<=0,r=FX2.reste(f);return Math.max(m,FX_AFTER_BIP+FX2.coup(f,last)+(last?Math.max(350,r-180)+650:Math.min(r,620)+50)-(base||0))}
-function battleMiss(id){if(battle&&battle.trial)battle.trial.log.push(0);if(!battle||battle.dead)return;if(id!=null)(battle.wrong||(battle.wrong=[])).push(id);const m=$('mon');if(!m)return;m.classList.remove('hit','dodge','idle');void m.offsetWidth;m.classList.add('dodge');
+function battleMiss(id){if(battle&&battle.trial){battle.trial.log.push(0);trialBar()}if(!battle||battle.dead)return;if(id!=null)(battle.wrong||(battle.wrong=[])).push(id);const m=$('mon');if(!m)return;m.classList.remove('hit','dodge','idle');void m.offsetWidth;m.classList.add('dodge');
  const pop=document.createElement('span');pop.className='pop miss';pop.textContent=tt('Raté !');m.appendChild(pop);setTimeout(()=>pop.remove(),900)}
 function chestSVG(){if(newLook())return `<svg viewBox="0 0 120 100" aria-hidden="true" style="overflow:visible"><g class="ch-base"><image href="${NL.ui('chest-base')}" x="18" y="32.5" width="84" height="61.5"/></g><g class="ch-lid"><image href="${NL.ui('chest-lid')}" x="16" y="6" width="88" height="50"/></g></svg>`;
  return `<svg viewBox="0 0 120 100" aria-hidden="true"><g class="ch-base"><rect x="14" y="44" width="92" height="50" rx="6" fill="#B45309" ${SW}/><rect x="14" y="44" width="92" height="12" fill="#92400E" ${SW}/>
@@ -6100,7 +6106,7 @@ function maths(b,c){
 function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.length)}
  let i=0,typed='',ok=0,locked=false,lockAt=0,unwire=null,secs=0;const res=[],day=today(),heardT=new Set();leave=()=>{if(unwire)unwire()};tickStart();const G=guided(!test&&cdHelp('maths',E.type)); // JEU-89
  const R=test?runOpen(run,'maths','',qs.map(runSpec)):null;if(R&&run){i=run.i;ok=run.ok;secs=run.secs||0;[...run.res].forEach((c,j)=>res[j]=c==='1')}
- const why=test?null:whyGoal('maths',E.type);const dots=()=>`<div class="dots${why?" why w-"+why.k:""}">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}${why?why.h:''}</div>`;
+ const why=test?null:whyGoal('maths',E.type);const dots=()=>`${trialAt(i)}<div class="dots${why?" why w-"+why.k:""}">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}${why?why.h:''}</div>`;
  const head=q=>`${dots()}${guideTop(G)}${q.cat&&test?`<div class="qcat">${q.icon} ${esc(q.cat)}</div>`:''}${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}`;
  const draw=()=>{if(unwire)unwire();unwire=null;typed='';locked=false;const q=qs[i];
   window.__mathQ=q;window.__mathAnswer=q.a;
@@ -6641,7 +6647,7 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
  const R=test?runOpen(run,cat,lang,qs.map(runSpec)):null;if(R&&run){i=run.i;ok=run.ok;secs=run.secs||0;[...run.res].forEach((c,j)=>res[j]=c==='1')}
  const label=(q,id)=>q.labels?q.labels[id]:cap(gname(id).n);
  const yourTxt=(q,v)=>{if(q.form==='flag'||q.flags||(q.labels?q.labels[v]==null:!(window.GEO&&GEO.names[v])))return '';try{const t=label(q,v);return t?(q.raw?t:cap(t)):''}catch(e){return ''}};
- const why=test?null:whyGoal(cat,E.id);const dots=()=>`<div class="dots${why?" why w-"+why.k:""}">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}${why?why.h:''}</div>`;
+ const why=test?null:whyGoal(cat,E.id);const dots=()=>`${trialAt(i)}<div class="dots${why?" why w-"+why.k:""}">${qs.map((_,j)=>`<span class="dot${j===i?' cur':''}${res[j]===true?' ok':res[j]===false?' no':''}"></span>`).join('')}${why?why.h:''}</div>`;
  const opt=(q,id)=>`<div class="gopt${q.noHear?' noear':''}"><button class="gc" data-ch="${id}">${q.pics&&q.pics[id]?`<span class="cpic">${q.pics[id]}</span>`:''}${esc(q.noHear||q.raw?label(q,id):cap(label(q,id)))}</button>${q.noHear?'':`<button class="hear" data-say="${esc(id)}" aria-label="${tt('Écouter {x}',{x:esc(label(q,id))})}">🔊</button>`}</div>`;
  const draw=()=>{numStop();locked=false;const q=qs[i];if(q.form==='num')return drawNum(q);const V=q.lg||UI_VOICE;window.__geoQ=q;window.__mathAnswer=q.a;
   view().innerHTML=`${dots()}${guideTop(G)}<div class="qcat">${QCM_CATS.includes(q.catId)?'':q.icon+' '}${esc(q.cat)}</div>${q.recycled?`<div class="again">🔁 ${tt('On revoit une erreur')}</div>`:''}
@@ -7617,10 +7623,15 @@ function trialResume(cat,lang,R){const mk=cat==='lecture'?(window.LECT?LECT.make
  const qs=mk?runQs(R,mk):null;if(!qs)return false;
  arenaStart(cat,R.levels[0],lang,trialFoe());trialLife({cat,lang,redo:false,levels:R.levels,qs,log:R.log.slice()});const E={id:'test',title:'Test'};
  if(cat==='maths')runMaths(E,qs,true,R);else if(cat==='lecture')LECT.playTrial(lang,qs,R.levels,R);else runChoice(E,qs,true,{cat,lang},R);return true}
-function trialLife(trial){const n=trial.qs.length,bad=trial.log.filter(x=>!x).length;Object.assign(battle,{trial,hits:n,dmg:1,max:n,hp:n-(trial.log.length-bad)});hpPaint()}
+function trialLife(trial){const n=trial.qs.length;Object.assign(battle,{trial,hits:n,dmg:0,max:n,hp:n});trialBar()}
+function trialAt(i){if(battle&&battle.trial){battle.trial.at=i;trialBar()}return ''}
+function trialBar(){const t=$('hptxt'),T=battle&&battle.trial;if(!t||!T)return;const n=T.qs.length,d=T.full?n:Math.min(n,T.log.length);
+ if(!t.querySelector('.tqb'))t.innerHTML='<span class="tqb" role="progressbar" aria-valuemin="0"><u></u><b></b></span>';
+ const e=t.querySelector('.tqb');e.setAttribute('aria-valuemax',n);e.setAttribute('aria-valuenow',d);e.firstChild.style.width=100*d/n+'%';
+ e.lastChild.textContent=T.full===2?'':tt('Question {i} sur {n}',{i:Math.min(n,(T.at||0)+1),n})} // a fight stopped early (trialStuck) fills the bar at once, without a number
 function trialBlow(b,then){const A=$('arena'),go=()=>{if(b&&battle===b)battle=null;if($('arena')===A){arenaStop();then()}}; // she left the page meanwhile: her start is already saved
  if(!b||!(b.hp>0)||!$('mon'))return go();
- view().innerHTML='';battle=b;b.blow=b.dmg=b.hp;battleHit();setTimeout(go,Math.max(2000,hitWait(0)))}
+ view().innerHTML='';battle=b;b.trial.full=b.trial.log.length<b.trial.qs.length?2:1;trialBar();b.blow=b.dmg=b.hp;battleHit();setTimeout(go,Math.max(2000,hitWait(0)))}
 const TRIAL_V=1,trialFoe=()=>({name:tt('Paillou'),pic:`<svg viewBox="-6 -14 172 172" class="mon nlimg" aria-hidden="true"><ellipse cx="80" cy="150" rx="46" ry="6" fill="rgba(0,0,0,.18)"/><g class="mb"><image href="art/mon/essai.webp?v=${TRIAL_V}" x="-2" y="-12" width="164" height="164" preserveAspectRatio="xMidYMax meet"/></g></svg>`});
 function trialWin(T,top){const {cat,lang}=T,P=T.redo?store.get(placeKey(cat,lang),null)||{}:{},L=T.log.some(x=>x)?Math.min(trialPlace(T.levels,T.log),top):0,v={L,d:today(),m:-1};
  if(T.redo)v.b=[...(P.b||[]),[gotFrom(cat,lang),level(cat,lang)]];en35Mark(cat,lang);store.set(placeKey(cat,lang),v);store.set(lvlKey(cat,lang),L);return L}
