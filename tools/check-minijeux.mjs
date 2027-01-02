@@ -53,11 +53,24 @@ await Promise.all(ids.map(async id => { const { ctx, p, err } = await open('#min
   if (id === 'bouboules') { const d = await p.evaluate(() => { const D = window._miniDemo; if (!D || !D.S.live) return 'ne joue pas'; for (let i = 0; i < 2400 && D.S.live; i++) D.S.tick(1 / 60); return D.S.live && !D.state().pairs ? 'ne trouve aucune paire' : ''; }); if (d) bad.push('bouboules : la partie de l’affiche ' + d);
     const n = await p.evaluate(() => Array.from({ length: 11 }, (_, l) => l).filter(l => { const s = boubSuite(l); return s.length < 2 || s.some((x, i) => i && x === s[i - 1]); }));
     if (n.length) bad.push('bouboules : le nombre ne change pas aux niveaux ' + n);
-    await p.evaluate(() => { miniPick.bouboules = 5; }); await p.click('#cgo'); await p.waitForTimeout(300);
+    await p.click('#cgo'); await p.waitForTimeout(300); if (!await p.$('#mstage')) bad.push('bouboules : « Jouer ! » ne lance pas la partie');
+    await p.evaluate(() => { miniPick.bouboules = 5; boubPlay('maths'); }); await p.waitForTimeout(300); // the jar alone, without the extras of its levels
     const r = await p.evaluate(() => { const M = _mini, s = M.state(), f = s.balls.filter(b => b.n + s.hand.n === s.TG).sort((a, b) => a.y - b.y)[0]; if (!f) return 'la première Bouboule n’a pas de copine';
       let t = 0; for (let i = 0; i < 9000 && M.S.live; i++) { const s = M.state(); if (s.turn) return s.TG === s.SUITE[1] && s.pairs >= 4 ? '' : 'mauvais changement de nombre'; if (s.hand && ++t % 60 === 0) { const f = s.balls.filter(b => s.hand.joker || b.n + s.hand.n === s.TG).sort((a, b) => a.y - b.y)[0]; M.tap(f ? f.x : s.J.x + Math.random() * s.J.w); } M.S.tick(1 / 60); } return 'le nombre ne change jamais'; });
     if (r) bad.push('bouboules : ' + r);
-    await p.click('.msquit'); await p.waitForTimeout(200); if (await p.$('#mstage')) bad.push('bouboules : la croix ne ferme pas le jeu'); }
+    await p.click('.msquit'); await p.waitForTimeout(200); if (await p.$('#mstage')) bad.push('bouboules : la croix ne ferme pas le jeu');
+    // JEU-221: every level has its place and its rule; the link, train and bubble ones are won without a mistake and lost by one
+    // who only makes mistakes; a jar where they are dropped anywhere always ends (it overflowed without ever sneezing)
+    for (const f of await p.evaluate(() => [...new Set(BOUB_P.flatMap(P => P.trip || [P]).map(P => `art/${P.bg}.webp`))])) if (!existsSync(join(root, f))) bad.push('bouboules : fichier absent, ' + f);
+    await p.evaluate(() => store.set('devoirs.mini.bouboules.open', 10));
+    for (const x of await p.evaluate(() => { const raf = window.requestAnimationFrame, st = window.setTimeout, me = window.miniEnd, out = []; window.requestAnimationFrame = () => 0; window._miniTry = 1;
+      const run = (l, win) => { miniPick.bouboules = l; boubEase[l] = 0; let Q = [], now = 0, res = '', cd = 1; window.setTimeout = (f, ms) => { Q.push([now + (ms || 0) / 1000, f]); return 0; }; window.miniEnd = (a, b, c, d, won) => { res = won ? 'gagné' : 'perdu'; };
+        boubStart('maths'); if (!_mini.S.q('.bblives img:nth-child(3)')) out.push('bouboules : pas trois cœurs au niveau ' + l);
+        while (!res && now < 420) { now += 1 / 30; if (_mini.S.live) _mini.S.tick(1 / 30); const D = Q.filter(x => x[0] <= now); Q = Q.filter(x => x[0] > now); D.forEach(x => x[1]()); cd -= 1 / 30; const s = _mini.state(); if (cd > 0 || s.mode !== 'play') continue;
+          if (_mini.M) { const a = _mini.M().ai(); if (a) { cd = win ? 1.4 : .9; win ? a.good() : a.bad(); } } else if (s.hand) { cd = win ? 1.6 : 1; const f = s.balls.filter(b => s.hand.joker || b.joker || b.n + s.hand.n === s.TG).sort((a, b) => a.y - b.y)[0]; _mini.tap(win && f ? f.x : s.J.x + s.J.w * ((now * 7.3) % 1)); } }
+        if (_mini.S.live) _mini.S.stop(); return res; };
+      BOUB_P.forEach((P, l) => { const jar = P.k === 'jar' || P.trip, w = run(l, true), b = run(l, false); if (!w || !b || !jar && w !== 'gagné' || b !== 'perdu' && P.k !== 'jar') out.push(`bouboules : niveau ${l} (${P.n0}), sans faute « ${w} », que des fautes « ${b} »`); });
+      window.requestAnimationFrame = raf; window.setTimeout = st; window.miniEnd = me; return out; })) bad.push(x); }
   // JEU-161: every picture of its table exists; every level opens on its own place, swallows something, gets to the feast
   // and lets her go on; a living thing costs a heart
   if (id === 'glouton') { for (const k of await p.evaluate(() => [...new Set([...GLOU_LV.flatMap(P => [...P.a, ...(P.o || [])]), ...GLOU_OBJ, ...GLOU_BIG])])) if (!existsSync(join(root, 'art/bord/lw', k + '.webp'))) bad.push('glouton : dessin absent, ' + k);
