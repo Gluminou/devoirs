@@ -1632,6 +1632,7 @@ html.cataon{overflow:hidden} /* a mini-game over the whole screen */
 .orthlangs{justify-content:center;margin:6px 0 4px}
 .bonusline{display:flex;flex-wrap:wrap;white-space:nowrap;gap:6px 10px;align-items:center;justify-content:center;margin:8px auto;padding:8px 16px;max-width:760px;border-radius:16px;background:var(--paper);border:2px solid var(--line);font-weight:700;font-size:clamp(14px,2.6vw,19px);text-align:center}
 @media (max-width:560px){.bonusline{white-space:normal}}
+.gifthad .ico,.gifthad img{width:28px;height:28px}
 .sub.defi b .fl{font-size:.8em;white-space:nowrap}
 .bonusline .bfl{padding:2px 10px;border-radius:999px;background:rgba(120,120,140,.14);white-space:nowrap}.bonusline .bfl.ok{background:#CFF3DC;color:#14532D}
 @media (min-width:601px){.hpage .tiles.coll:has(>.tile:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -5082,7 +5083,7 @@ function testIntro(cat,lang,L,start,extra,resume){arenaStop();battle=null;if(pla
  if(cat==='lecture'&&readFirst(lang))return trialScreen(trialSay(cat,lang),()=>{arenaStart(cat,L,lang);testGo(cat,lang,L);start()}); // PAR-72
  const boss=bossClass(cat,lang,L),re=isAgain(cat,lang); // 4.105 (JEU-04): the last monster of a class is its grand boss, same Test, bigger entrance
  view().innerHTML=`<div class="intro${boss?' bossin':''}">${boss?`<p class="bossban">👑 ${tt('Le grand boss du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="duel${boss&&bossRoom(cat,L)?' room':''}"${boss?bossRoom(cat,L):''}><div class="mascot m-wave">${avatarSVG('')}</div><span class="vs">VS</span><div class="monster idle${boss?' boss':''}" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
-  <h2>${tt('Niveau {L} : {name}',{L:L+1,name:esc(monsterName(L,cat,lang))})}</h2>${boss&&!re?`<p class="heard">📜 ${tt('Bats-le pour gagner ton diplôme du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="hp introhp"><span>${hpBoxes(softAhead()?Math.min(hitsToWin(L),SOFT_HITS):hitsToWin(L),0)}</span></div>${nextGift(cat,lang)}${L>=levelsOf(cat,lang)?`<p class="heard">🏆 ${tt('Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.')}</p>`:!bk&&capped(cat,lang)?`<p class="heard">🔁 ${tt('Révision du {classe} : ce monstre pose les questions que tu as déjà apprises, et il débloque toujours une récompense.',{classe:CLASS_NAME(gradeNow())})}</p>`:''}${extra||''}
+  <h2>${tt('Niveau {L} : {name}',{L:L+1,name:esc(monsterName(L,cat,lang))})}</h2>${boss&&!re?`<p class="heard">📜 ${tt('Bats-le pour gagner ton diplôme du {classe} !',{classe:CLASS_NAME(boss)})}</p>`:''}<div class="hp introhp"><span>${hpBoxes(softAhead()?Math.min(hitsToWin(L),SOFT_HITS):hitsToWin(L),0)}</span></div>${nextGift(cat,lang)||giftHad(cat,lang,L)}${L>=levelsOf(cat,lang)?`<p class="heard">🏆 ${tt('Tu as appris tout le programme ! Ce combat est une révision, et il débloque toujours une récompense.')}</p>`:!bk&&capped(cat,lang)?`<p class="heard">🔁 ${tt('Révision du {classe} : ce monstre pose les questions que tu as déjà apprises, et il débloque toujours une récompense.',{classe:CLASS_NAME(gradeNow())})}</p>`:''}${extra||''}
   <div class="row"><button class="btn main big" id="fight">⚔️ ${tt('Combattre !')}</button></div></div>`;
  if(boss){sfx('bigfanfare');setTimeout(()=>{if($('fight')&&!re)gSpeak(bossSay(boss))},700)}
  $('fight').onclick=()=>{arenaStart(cat,L,lang);testGo(cat,lang,L);start()}}
@@ -5251,7 +5252,7 @@ function battleEnd(ok,n,again,backTo,extra,lang){if(battle&&battle.trial)return 
  if(kept)kept();
  if(win)return victoryStart({ok,n,cat,lang,beat:L,next:bk?then&&then.L:fin?null:L+1,rw,rCat:rwCat,rV:rwV,then:bon&&!only?{cat:'dictee',v:bon}:null,first,guided:first,again,done:()=>go(backTo),
   after:dips.length||opened?()=>diplomaReveal(dips,()=>{if(view().querySelector('.vicend'))orthReveal()}):null, // CON-157: then the subject it opens (left before it: on home, pendingReveals)
-  more:`${only?`<p class="next">🏅 ${tt('Cadeau bonus !')}</p>`:''}${allWon?allWonHTML(cat):''}${lgBonusLine(cat)}${fin?`<p class="next">🎓 ${tt('Tu as battu le dernier monstre de ta classe ici !')}</p>`:''}`,
+  more:`${only?`<p class="next">🏅 ${tt('Cadeau bonus !')}</p>`:''}${allWon?allWonHTML(cat):''}${!row&&!only&&!re?giftHad(cat,lang,L):''}${lgBonusLine(cat)}${fin?`<p class="next">🎓 ${tt('Tu as battu le dernier monstre de ta classe ici !')}</p>`:''}`,
   wire:()=>{if(allWon)allWonWire(cat)}});
  const dmg=b&&b.max?Math.max(0,b.max-b.hp):0;
  view().innerHTML=`<div class="party end lose"><div class="lostage" aria-hidden="true"><div class="lome mascot m-wave">${avatarSVG('')}</div><div class="lomon"><div class="lomon-in">${monsterSVG(L,cat,lang)}</div></div>
@@ -6729,6 +6730,8 @@ function lgNext(c,V=lgCounts(c)){const top=lgMax(V);for(let n=1;n<=top;n++)if(!l
 function lgBonusLine(c){if(!lgSubs().includes(c)||lgBonusN()>=ladderOf('dictee').length)return '';const V=lgCounts(c),at=lgNext(c,V);if(!at)return '';
  return `<p class="bonusline"><span class="bic">🏅</span> <span>${pl(at,tt('Cadeau bonus : {n} monstre par langue',{n:at}),tt('Cadeau bonus : {n} monstres par langue',{n:at}))}</span> ${catLangs(c).map((l,i)=>{const w=V[i][0],ok=w>=at||V[i][1]<at;
   return `<span class="bfl${ok?' ok':''}">${LANGS[l].flag} ${ok?'✓':w+' / '+at}</span>`}).join(' ')}</p>`}
+function giftHad(cat,lang,L){if(!langCat(cat)||isAgain(cat,lang))return '';const w=[...new Set([...Object.keys(LANGS),...profLangs()])].filter(l=>l!==lang&&gotMon(cat,l,L));
+ return w.length?`<p class="bonusline gifthad">${ico('chest')} <span>${tt('Cadeau de ce monstre : déjà gagné')}</span> <span class="bfl ok">${w.map(l=>LANGS[l].flag).join(' ')} ✓</span></p>`:''}
 function beaten(cat){if(!langCat(cat))return gotN(cat);
  return catLangs(cat).reduce((t,l)=>t+gotN(cat,l),0)}
 function lectLang(x){return (/ · ([a-z]{2}-[A-Z]{2})$/.exec(x.th||'')||[])[1]||'fr-FR'}
@@ -10412,9 +10415,9 @@ function saveCardWire(){const b=$('sfok');if(b)b.onclick=()=>{sfNote('');$('sfca
 </script>
 
 <script>
-const APP_RELEASE="4.195.0";
+const APP_RELEASE="4.196.0";
 const APP_DATE="2027-01-02";
-const APP_VERSION="202701020744";
+const APP_VERSION="202701020814";
 </script>
 <script>
 const MM_GRATUIT=false;
