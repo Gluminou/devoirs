@@ -1647,8 +1647,8 @@ function like(a,b){let p=0,q=0;while(p<a.length&&a[p]===b[p])p++;while(q<a.lengt
 // CON-82: pictures that both fit the word (a rose is a flower, a pine is a tree, a cap is a hat): never offered together
 const TWINS=['fleur rose tulipe','arbre sapin','rat souris','auto taxi','ours nounours','main pouce poing patte','oiseau canard poule poussin pingouin cygne',
  'colis cadeau','bol riz soupe','bottes chaussure','crayon stylo','train wagon','robe kimono','fille bébé','papa pompier magicien','ail oignon',
- 'cap hat','cup mug tea','pen pencil crayon','hut house school','boy baby girl princess','dad king prince man','queen princess','bird chick duck hen owl swan penguin','boat ship sailboat','car taxi van','van lorry',
- 'rat mouse','tree plant','plant rose leaf seed','doll toy','box gift','money coin cash','cry crying sad','nap sleeping','run running','swim swimming','skate skating','hand glove thumb','bike motorbike','nut coconut','shell seashell','bag handbag','foot feet leg','teacher farmer cook',
+ 'cap hat','cup mug tea','pen pencil crayon','hut house school','boy baby girl princess','dad king prince knight man','queen princess','bird chick duck hen owl swan penguin','boat ship sailboat','car taxi van','van lorry',
+ 'rabbit hare','prawn shrimp','gnome wizard','treasure box chest gift','tunnel train','television screen','rat mouse','tree plant','plant rose leaf seed','doll toy','box gift','money coin cash','cry crying sad','nap sleeping','run running','swim swimming','skate skating','hand glove thumb','bike motorbike','nut coconut','shell seashell','bag handbag','foot feet leg','teacher farmer cook',
  '木 林','鸟 鸡 鸭','房子 学校 医院','川 水','草 禾','人 老师 朋友 妈妈 爸爸','云 雨'].map(l=>new Set(l.split(' ')));
 const twin=(a,b)=>TWINS.some(t=>t.has(a.p)&&t.has(b.p));
 function traps(pk,t,pool,n){const c=pool.filter(x=>x!==t&&x.e!==t.e&&!twin(x,t)).map(x=>({x,v:(pk.like?pk.like(t,x):like(t.p,x.p))+Math.random()*1.2})).sort((u,v)=>v.v-u.v);
