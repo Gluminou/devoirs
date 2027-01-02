@@ -92,7 +92,7 @@ function boubJeux(cat,host){
       if(b.ice){msBox(c,-s*.46,-s*.46,s*.92,s*.92,s*.16);c.fillStyle='rgba(186,230,253,.62)';c.fill();c.strokeStyle='#fff';c.lineWidth=s*.05;c.stroke();c.strokeStyle='#1B98D6';c.lineWidth=2;c.stroke();c.strokeStyle='rgba(255,255,255,.95)';c.lineWidth=s*.05;c.lineCap='round';c.beginPath();c.moveTo(-s*.32,-s*.16);c.lineTo(-s*.14,-s*.33);c.moveTo(-s*.32,0);c.lineTo(-s*.25,-s*.07);c.stroke()}c.restore()}));
      c.restore();fall.forEach(f=>{c.save();c.translate(f.x,f.y);boubBall(c,f.n,s*.45,S.R,{mood:'fear'});c.restore()})}}},
  // ---------- the train
- train(){let L=[],r=36,gap=74,hand=null,nx=null,hy=0,fly=null,rushT=9,rush=0;const TR=P.two?2:1,mk=n=>({n,d:null,sh:0,t:0});
+ train(){let L=[],r=36,gap=74,hand=null,nx=null,hy=0,fly=null,rushT=9,rush=0;const RAIL={},TR=P.two?2:1,mk=n=>({n,d:null,sh:0,t:0});
   // a road: points, its length; where is the one who has rolled d?
   const road=A=>{const s=[0];for(let i=1;i<A.length;i++)s.push(s[i-1]+Math.hypot(A[i][0]-A[i-1][0],A[i][1]-A[i-1][1]));return{A,s,len:s[s.length-1]}},spot=(o,d)=>{const{A,s}=o;if(d<=0)return[A[0][0]+(A[1][0]<A[0][0]?-d:d)*1,A[0][1]];let i=1;while(i<A.length-1&&s[i]<d)i++;const k=Math.min(1,(d-s[i-1])/(s[i]-s[i-1]||1));return[A[i-1][0]+(A[i][0]-A[i-1][0])*k,A[i-1][1]+(A[i][1]-A[i-1][1])*k]};
   const snake=(x1,x2,ys,flip)=>{const o=[],m=x=>flip?x1+x2-x:x;ys.forEach((y,i)=>{const R=i%2===0,a=R?x1:x2,b=R?x2:x1,h=(ys[1]-ys[0])/2||0;if(!i)o.push([m(x1-r*2),y]);if(i<ys.length-1){o.push([m(b+(R?-h:h)),y]);for(let j=1;j<12;j++){const t=j/12*Math.PI;o.push([m(b+(R?-h:h)+Math.sin(t)*h*(R?1:-1)),y+h-Math.cos(t)*h])}o.push([m(b+(R?-h:h)),y+2*h])}else o.push([m(R?x2-r*1.3:x1+r*1.3),y])});return road(o)};
@@ -117,8 +117,8 @@ function boubJeux(cat,host){
    hit(t,b){if(!hand||fly||b.hug)return;fly={n:hand.n,b,tr:t,t:0};hand=null;sfxAt('fx2/pouic',.35,0,1.2)},
    down(p){let o=null,d=r*1.6;L.forEach(t=>t.C.forEach(b=>{if(b.d<-r)return;const[x,y]=spot(t.o,b.d),e=Math.hypot(x-p.x,y-p.y);if(e<d){d=e;o=[t,b]}}));if(o)this.hit(...o)},
    ai(){if(!hand||fly)return null;const A=L.flatMap(t=>t.C.filter(b=>b.d>0&&!b.hug).map(b=>({t,b,left:(t.o.len-b.d)}))).sort((a,b)=>a.left-b.left),g=A.filter(q=>q.b.n+hand.n===TG)[0],w=A.filter(q=>q.b.n+hand.n!==TG);return{k:'train',good:()=>g&&this.hit(g.t,g.b),bad:()=>{const q=pick(w);q&&this.hit(q.t,q.b)}}},
-   draw(c){const T=S.T;L.forEach(t=>{const A=t.o.A;c.lineJoin='round';c.lineCap='butt';const way=()=>{c.beginPath();A.forEach((a,i)=>c[i?'lineTo':'moveTo'](a[0],a[1]+r*.95))};
-      way();c.strokeStyle=MS_INK;c.lineWidth=r*.62;c.stroke();way();c.strokeStyle='#CB8843';c.lineWidth=r*.46;c.stroke();way();c.setLineDash([r*.16,r*.42]);c.strokeStyle='#8A5522';c.stroke();c.setLineDash([])});
+   draw(c){const T=S.T;c.drawImage(msKeep(RAIL,S.W+' '+S.H+' '+L[0].o.len,S.W,S.H,S.R,c=>{c.clearRect(0,0,S.W,S.H);L.forEach(t=>{const A=t.o.A;c.lineJoin='round';c.lineCap='butt';const way=()=>{c.beginPath();A.forEach((a,i)=>c[i?'lineTo':'moveTo'](a[0],a[1]+r*.95))};
+      way();c.strokeStyle=MS_INK;c.lineWidth=r*.62;c.stroke();way();c.strokeStyle='#CB8843';c.lineWidth=r*.46;c.stroke();way();c.setLineDash([r*.16,r*.42]);c.strokeStyle='#8A5522';c.stroke();c.setLineDash([])})}),0,0,S.W,S.H);
      L.forEach(t=>{const[x,y]=spot(t.o,t.o.len),near=t.C[0]&&t.C[0].d>t.o.len-gap*4,fx=t.o.A[t.o.A.length-2][0]<x?1:-1;
       [...t.C].reverse().forEach(b=>{if(b.d<-gap)return;const[bx,by]=spot(t.o,b.d),z=Math.min(1,.4+b.t*3);c.save();c.translate(bx+(b.sh?Math.sin(T*50)*5:0),by+Math.abs(Math.sin(T*5+b.d/gap*1.6))*-r*.06);c.scale(z,z);boubBall(c,b.n,r,S.R,{mood:b.hug?'joy':near&&b===t.C[0]?'fear':'',lx:fx*.5,ly:0});c.restore()});
       // the tunnel, over the first one: she goes into the dark
