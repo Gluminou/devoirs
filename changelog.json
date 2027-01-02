@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.189.0",
+    "date": "2027-01-02",
+    "notes": [
+      "Maths : nouvel écran du « nombre mystère », plus clair, en exercice et en combat."
+    ]
+  },
+  {
     "version": "4.188.0",
     "date": "2027-01-02",
     "notes": [
