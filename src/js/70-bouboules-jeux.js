@@ -13,19 +13,21 @@
 const BOUB_P=[
  {n0:/*i18n*/'Le bocal',bg:'decor/maths-0',k:'jar',d:2,pour:7,sulk:7},
  {n0:/*i18n*/'La forêt',bg:'decor/maths-1',k:'link',T:[6,7,8,10],per:5,rise:13.5},
- {n0:/*i18n*/'Sous la mer',bg:'decor/geo-1',k:'bubs',T:[6,7,8,10],per:5,up:22,gap:3.8},
+ {n0:/*i18n*/'Sous la mer',bg:'decor/geo-1',k:'bubs',T:[6,7,8,10],per:5,up:24,gap:4},
  {n0:/*i18n*/'Le petit train',bg:'decor/lecture-2',k:'train',T:[7,8,9,10],per:5,v:.68},
  {n0:/*i18n*/'Le laboratoire',bg:'decor/science-3',k:'jar',d:7,pour:7,sulk:5},
  {n0:/*i18n*/'La grotte',bg:'decor/histoire-0',k:'link',min:3,T:[8,10,11,12],per:5,rise:11.5,say:/*i18n*/'Relie au moins trois Bouboules ! Ensemble, elles font le nombre du haut.'},
  {n0:/*i18n*/'Dans les nuages',bg:'decor/lecture-3',k:'bubs',T:[9,10,11,12],per:5,up:19,gap:3.2,duo:1,wind:1,say:/*i18n*/'Glisse une bulle sur son amie ! Attention, certaines cachent deux Bouboules !'},
  {n0:/*i18n*/'Les deux trains',bg:'decor/geo-3',k:'train',two:1,rush:1,T:[10,11,12,13],per:5,v:.39,say:/*i18n*/'Deux trains arrivent ! Ne laisse aucun des deux entrer dans le tunnel !'},
- {n0:/*i18n*/'Sur le bateau',bg:'decor/geo-0',k:'jar',d:9,lean:1,pour:7,sulk:5,say:/*i18n*/'Le bocal se balance ! Fais le nombre du haut avec deux Bouboules !'},
+ {n0:/*i18n*/'Sur le bateau',bg:'decor/geo-0',k:'jar',d:9,lean:1,pour:8.5,sulk:4,say:/*i18n*/'Le bocal se balance ! Fais le nombre du haut avec deux Bouboules !'},
  {n0:/*i18n*/'La montagne gelée',bg:'decor/geo-2',k:'link',ice:1,T:[12,14,15,18],per:5,rise:10.5,say:/*i18n*/'Relie les Bouboules qui font le nombre du haut ! Fais éclater leurs voisines pour libérer celles qui sont gelées !'},
  {n0:/*i18n*/'La grande parade',say:/*i18n*/'C’est la grande parade ! Gagne les quatre jeux à la suite !',trip:[{bg:'decor/histoire-0',k:'link',min:3,ice:1,T:[12,15],per:4,rise:11},{bg:'decor/lecture-3',k:'bubs',T:[12,14],per:4,up:15,gap:2.4,duo:1,wind:1},{bg:'decor/geo-3',k:'train',two:1,rush:1,T:[12,15],per:4,v:.46},{bg:'decor/dictee-1',k:'jar',d:10,goal:10,pour:7,lean:1,sulk:5}]}];
 const BOUB_RULE={jar:()=>boubRule(),link:()=>tt('Relie des Bouboules qui se touchent ! Ensemble, elles font le nombre du haut. Vite, elles montent !'),train:()=>tt('Touche celle qui va avec ta Bouboule ! Ensemble, elles font le nombre du haut. Vite, le train avance !'),bubs:()=>tt('Glisse une bulle sur son amie ! Ensemble, elles font le nombre du haut. Attention aux piquants !')};
 const boubSayL=l=>BOUB_P[l].say?tc(BOUB_P[l].say):BOUB_RULE[BOUB_P[l].k]();
 function boubRules(){return[...new Set(BOUB_P.map((P,l)=>boubSayL(l)))]}
 const BOUB_COL=[['#F472B6','#D94F97'],['#F97316','#D65A08'],['#FDE047','#E9BE1B'],['#22C55E','#17A04A'],['#38BDF8','#1B98D6'],['#A78BFA','#8464E0'],['#E5484D','#C2313A'],['#86EFAC','#58CC84'],['#F2A900','#CC8A00']];
+/* the pace of all the ways to play (Glums, 2 January, of the second trial: « un poil moins rapide sur tous les jeux bouboules ») */
+const BOUB_PACE=.85;
 const boubEase={},boubFirst=l=>BOUB_P[l].trip?BOUB_P[l].trip[0]:BOUB_P[l],boubN=P=>P.k==='jar'?P.goal||boubGoal(P.d):P.T.length*P.per;
 // a Bouboule of these games: her body and her number drawn once per size, her eyes each time
 const boubSkin={};
@@ -36,16 +38,16 @@ function miniBouboules(cat){const lv=miniLv('bouboules'),P=BOUB_P[lv],Q=boubFirs
  miniAffiche('bouboules',{say:boubSayL(lv),decor:Q.bg.replace('decor/',''),hero:'',but:P.trip?tt('{n} jeux',{n}):P.k==='link'?tt('{n} lignes',{n}):tt('{n} paires',{n}),pic:'<span class="afduo"><i></i><i></i></span>',start:()=>{msSounds(BOUB_SONS);boubStart(cat)},live:()=>boubStart(cat,view().querySelector('.afhero'))})}
 function boubStart(cat,host){const lv=miniLv('bouboules'),P=boubFirst(lv);return P.k==='jar'?boubPlay(cat,host,{P,won:()=>{boubEase[lv]=0},lost:()=>{boubEase[lv]=(boubEase[lv]||0)+1}}):boubJeux(cat,host)}
 function boubJeux(cat,host){
- const demo=!!host,lv=miniLv('bouboules'),TRIP=BOUB_P[lv].trip&&!demo?BOUB_P[lv].trip:[boubFirst(lv)],ease=demo?0:Math.min(2,boubEase[lv]||0),sfxAt=demo?()=>true:window.sfxAt,sfx=demo?()=>{}:window.sfx,HEART=3,HOT=demo?1:2.2-.3*ease,total=TRIP.reduce((a,p)=>a+boubN(p),0);
+ const demo=!!host,lv=miniLv('bouboules'),TRIP=BOUB_P[lv].trip&&!demo?BOUB_P[lv].trip:[boubFirst(lv)],ease=demo?0:Math.min(2,boubEase[lv]||0),sfxAt=demo?()=>true:window.sfxAt,sfx=demo?()=>{}:window.sfx,HEART=3,HOT=demo?1:1.8-.25*ease,total=TRIP.reduce((a,p)=>a+boubN(p),0);
  let P=TRIP[0],leg=0,M=null,lives=HEART,done=0,score=0,mode='wait',u=60,TG=P.T[0],rd=0,pairs=0,combo=0,comboT=0,best=0,heat=1,finger=null,auto=0,shade=0,wow=0;TRIP.forEach(p=>msPic(`art/${p.bg}.webp`));
  const face=()=>`${TG<=10?`<span class="bbten">${'<i></i>'.repeat(TG)}</span>`:''}<b>${TG}</b>`;
  const S=miniStage({cls:'bb bj',host,onQuit:()=>{hush();miniBouboules(cat)},size(){u=Math.min(S.W,S.H)/10;M&&M.size()},step,draw,down:p=>{if(mode==='play'&&M.down)M.down(p)},move:p=>{if(mode==='play'&&M.move)M.move(p)},up:(p,no)=>{if(M&&M.up)M.up(p,no)},
   hud:`<button class="msquit" type="button" aria-label="${esc(tt('Quitter le jeu'))}">✕</button><div class="bbcard">${face()}</div><div class="bbline"><span class="bbbar"><i></i></span><span class="bblives">${'<img src="art/bord/lw/2764.webp" alt="">'.repeat(HEART)}</span></div>`});
  const hud=()=>{S.q('.bbbar i').style.width=done/total*100+'%';S.el.querySelectorAll('.bblives img').forEach((h,i)=>h.classList.toggle('off',i>=lives))};
  const top=()=>demo&&S.H<=235?u*.3:S.q('.mshud').getBoundingClientRect().bottom-S.el.getBoundingClientRect().top+u*.12;
- const wait=(f,ms)=>S.later(()=>{if(mode!=='end')f()},ms),col=n=>BOUB_COL[(n-1)%BOUB_COL.length][0],V=()=>1-.16*ease;
+ const wait=(f,ms)=>S.later(()=>{if(mode!=='end')f()},ms),col=n=>BOUB_COL[(n-1)%BOUB_COL.length][0],V=()=>BOUB_PACE*(1-.16*ease);
  // some Bouboules burst together: what they make is written where they were
- function good(L,x,y){comboT=3.2;combo++;best=Math.max(best,combo);heat=Math.min(HOT,heat+.07);score+=10+Math.min(combo-1,6)*3;sfxAt('fx2/gros-pop',.7,0,.9+Math.min(combo,8)*.1)||sfx('pop');sfxAt('fx/xylo',.5,60,Math.pow(2,[0,2,4,5,7,9,11,12][Math.min(combo-1,7)]/12));
+ function good(L,x,y){comboT=3.2;combo++;best=Math.max(best,combo);heat=Math.min(HOT,heat+.05);score+=10+Math.min(combo-1,6)*3;sfxAt('fx2/gros-pop',.7,0,.9+Math.min(combo,8)*.1)||sfx('pop');sfxAt('fx/xylo',.5,60,Math.pow(2,[0,2,4,5,7,9,11,12][Math.min(combo-1,7)]/12));
   S.burst(x,y,demo?12:26,[...L.map(col),'#FDE047'],demo?.4:.8);S.ring(x,y,u*1.7);S.jolt(.2);S.pill(L.join(' + ')+' = '+TG,x,y-u*.5,'#1E7D43',demo?1:1.3);if(demo){pairs++;return}
   if(combo>=3){S.shout(combo>=6?tt('INCROYABLE !'):combo>=4?tt('Super combo !'):tt('Combo !'),900);sfxAt('neuf/youpi',.4,100,1+combo*.04)}
   done++;pairs++;hud();if(mode!=='play')return;if(pairs>=boubN(P))next();else if(pairs%P.per===0){rd++;wait(change,650);mode='turn'}}
@@ -114,7 +116,7 @@ function boubJeux(cat,host){
    change(){L.forEach(t=>{t.C.forEach(b=>{if(b.n>=TG){const[x,y]=spot(t.o,b.d);if(b.d>0)S.burst(x,y,8,[col(b.n),'#fff'],.5);b.n=top1();b.t=0}});t.D-=gap*2});nx=null;deal()},
    party(){L.forEach(t=>{t.C.forEach((b,i)=>{const[x,y]=spot(t.o,b.d);S.later(()=>S.burst(x,y,9,[col(b.n),'#fff'],.5),i*40)});t.C=[]})},
    step(dt){if(hand)hand.t+=dt;if(P.rush&&!demo&&mode==='play'){rushT-=dt;if(rushT<0){rush=2.4;rushT=11+Math.random()*5;S.pill(tt('Plus vite !'),S.W/2,top()+u*1.2,'#C2410C',1.2);sfxAt('fx/woosh',.4)}rush=Math.max(0,rush-dt)}
-    const gos=fly||mode!=='play'?0:1;L.forEach(t=>{t.D+=dt*gap*P.v*V()*heat*(demo?.6:1)*(1+rd*.1)*(rush>0?2.6:1)*gos*(t.D<t.o.len*.3?2.4:1);fill(t);t.C.forEach((b,i)=>{const w=t.D-i*gap;b.d=b.d==null?w:b.d+Math.max(-dt*gap*9,Math.min(dt*gap*9,w-b.d));b.t+=dt;b.sh=Math.max(0,b.sh-dt)});
+    const gos=fly||mode!=='play'?0:1;L.forEach(t=>{t.D+=dt*gap*P.v*V()*heat*(demo?.6:1)*(1+rd*.1)*(rush>0?2.2:1)*gos*(t.D<t.o.len*.3?2.4:1);fill(t);t.C.forEach((b,i)=>{const w=t.D-i*gap;b.d=b.d==null?w:b.d+Math.max(-dt*gap*9,Math.min(dt*gap*9,w-b.d));b.t+=dt;b.sh=Math.max(0,b.sh-dt)});
      if(t.C[0]&&t.C[0].d>t.o.len&&mode==='play'){const[x,y]=spot(t.o,t.o.len);if(demo)t.D=t.o.len*.5;else{t.C.splice(0,4);t.D=Math.min(t.D-gap*4,t.o.len*.5);bad(x+(x>S.W/2?-u*2:u*2),y-r,tt('Dans le tunnel !'));if(hand&&!L.some(t=>t.C.some(b=>b.n+hand.n===TG)))deal()}}});
     if(fly){fly.t+=dt/.2;if(fly.t>=1){const f=fly,t=f.tr,i=t.C.indexOf(f.b);fly=null;if(i<0||mode!=='play'){if(!hand)deal();return}const[x,y]=spot(t.o,f.b.d);
       if(f.b.n+f.n===TG){burst(t,i,1,[f.n,f.b.n],x,y);wait(()=>meet(t,i),420)}else{const b=mk(f.n);b.d=f.b.d;t.C.splice(i+1,0,b);t.D+=gap;f.b.sh=b.sh=.6;oops(x,y-r,`${f.n} + ${f.b.n} = ${f.n+f.b.n}`)}if(mode!=='end')deal()}}
@@ -147,7 +149,7 @@ function boubJeux(cat,host){
    down(p){const b=at(p,null,1.35);if(b){drag={b,dx:b.x-p.x,dy:b.y-p.y,x:b.x,y:b.y};b.held=1;sfxAt('fx2/plop3',.35)}},move(p){if(!drag)return;drag.b.x=Math.max(r,Math.min(S.W-r,p.x+drag.dx));drag.b.y=Math.max(t0+r*1.3,Math.min(S.H-r*.6,p.y+drag.dy));drag.dx*=.9;drag.dy*=.9},
    up(p,no){if(!drag)return;const{b,x,y}=drag;drag=null;b.held=0;const o=at(b,b,1.5);if(o&&!no&&mode==='play')return join(b,o);b.back={x,y}},
    step(dt){if(P.wind&&!demo&&mode==='play'){gT-=dt;if(gT<0){gust=1.6;gT=6+Math.random()*4;gd=Math.random()<.5?-1:1;sfxAt('fx2/souffle',.5)}gust=Math.max(0,gust-dt)}
-    const A=S.H-t0,go=mode==='play'?1:.15,up=A/(P.up*(1+ease*.16))*(1+rd*.1)*(demo?1.3:heat);sp-=dt*go*heat;const lim=demo?4:9;if(mode==='play'&&sp<=0&&free().length<lim){spawn();sp=(demo?2:P.gap*(1+ease*.14))*(free().length<4?.45:1)}
+    const A=S.H-t0,go=mode==='play'?1:.15,up=A/(P.up*(1+ease*.16))*BOUB_PACE*(1+rd*.1)*(demo?1.3:heat);sp-=dt*go*heat*BOUB_PACE;const lim=demo?4:9;if(mode==='play'&&sp<=0&&free().length<lim){spawn();sp=(demo?2:P.gap*(1+ease*.14))*(free().length<4?.45:1)}
     free().forEach(b=>{b.t+=dt;b.hot=Math.max(0,b.hot-dt);b.sh=Math.max(0,b.sh-dt);if(b.held)return;if(b.back){b.x+=(b.back.x-b.x)*Math.min(1,dt*9);b.y+=(b.back.y-b.y)*Math.min(1,dt*9);if(Math.hypot(b.x-b.back.x,b.y-b.back.y)<3)b.back=null;return}
      b.vx*=1-dt*2.5;b.vy*=1-dt*2.5;b.y+=(-up*b.v*go*(b.hot?3.2:1)*(b.y>S.H-r*1.1?5:1)+b.vy)*dt;b.x+=(b.vx+Math.sin(S.T*.9+b.s)*u*.22+(gust>0?gd*u*3.2*Math.sin(gust/1.6*Math.PI):0))*dt;if(b.x<r){b.x=r;b.vx=Math.abs(b.vx)}if(b.x>S.W-r){b.x=S.W-r;b.vx=-Math.abs(b.vx)}if(b.y>S.H+r*1.1)b.y=S.H+r*1.1});
     // they keep a little apart, so that each can be taken
