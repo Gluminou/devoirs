@@ -19,15 +19,10 @@
 
   /* ---------- la photo : l'app redessine sa page dans une image (un site ne peut pas photographier l'écran d'un iPad) ---------- */
   function photo(max, q) {
-    var W = innerWidth, H = innerHeight, jobs = [], memo = new Map(), moving = new Set(), XL = 'http://www.w3.org/1999/xlink';
-    var uri = function (u) {
-      var k = new URL(u, location.href).href; if (/^data:/.test(k)) return Promise.resolve(u);
-      if (!memo.has(k)) memo.set(k, fetch(k).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
-        return new Promise(function (r) { var f = new FileReader(); f.onload = function () { r(f.result); }; f.onerror = function () { r(''); }; f.readAsDataURL(b); }); }).catch(function () { return ''; }));
-      return memo.get(k);
-    };
+    var W = innerWidth, H = innerHeight, jobs = [], memo = new Map(), moving = new Set();
+    var uri = lecteur(memo);
     var css = async function (s) { // les images et les polices citées dans un style
-      var l = [], m, re = /url\(\s*(['"]?)(?!data:|#)([^'")]+)\1\s*\)/g; while ((m = re.exec(s))) if (l.indexOf(m[2]) < 0) l.push(m[2]);
+      var l = [], m, re = /url\(\s*(['"]?)(?!data:|#|%23)([^'")]+)\1\s*\)/g; while ((m = re.exec(s))) if (l.indexOf(m[2]) < 0) l.push(m[2]);
       for (var i = 0; i < l.length; i++) s = s.split(l[i]).join(await uri(l[i])); return s;
     };
     try { D.getAnimations({ subtree: true }).forEach(function (a) { var t = a.effect && a.effect.target; if (t && !a.effect.pseudoElement) moving.add(t); }); } catch (e) {}
@@ -40,6 +35,7 @@
         c = D.createElement('img'); for (var i = 0; i < n.attributes.length; i++) if (!/^(width|height)$/.test(n.attributes[i].name)) c.setAttribute(n.attributes[i].name, n.attributes[i].value);
         try { c.src = n.toDataURL(); } catch (e) {} s = getComputedStyle(n); c.style.width = s.width; c.style.height = s.height;
       } else c = n.cloneNode(false);
+      if (svg && /^(g|image)$/.test(n.localName) && getComputedStyle(n).display === 'none') return c; // les autres humeurs du personnage
       // un attribut mal formé ferait refuser toute l'image
       Array.from(c.attributes).forEach(function (a) { if (!/^[A-Za-z_][\w:.-]*$/.test(a.name) || /^on/i.test(a.name)) c.removeAttribute(a.name); });
       if (!svg && n !== D.body && n.localName !== 'style') { // hors de l'écran : la boîte garde sa place, vide
@@ -54,11 +50,13 @@
       }
       if (n.localName === 'img') {
         var u = n.currentSrc || n.src; c.removeAttribute('srcset'); c.removeAttribute('loading');
-        if (u) jobs.push(uri(u).then(function (d) { d ? c.setAttribute('src', d) : c.removeAttribute('src'); }));
+        s = s || getComputedStyle(n); var vu = /^data:/.test(u || '') ? '' : deja(n, s);
+        if (vu) { c.setAttribute('src', vu); c.style.width = s.width; c.style.height = s.height; }
+        else if (u) jobs.push(uri(u).then(function (d) { d ? c.setAttribute('src', d) : c.removeAttribute('src'); }));
       }
       if (n.localName === 'image') {
         var h = n.getAttribute('href') || n.getAttributeNS(XL, 'href');
-        if (h && h[0] !== '#') jobs.push(uri(h).then(function (d) { c.removeAttributeNS(XL, 'href'); c.setAttribute('href', d); }));
+        if (h && h[0] !== '#') jobs.push(reduit(h, n, uri).then(function (d) { c.removeAttributeNS(XL, 'href'); c.setAttribute('href', d); }));
       }
       if (n.localName === 'input') { if (n.type === 'checkbox' || n.type === 'radio') n.checked ? c.setAttribute('checked', '') : c.removeAttribute('checked'); else if (n.type !== 'file') c.setAttribute('value', n.value); }
       if (n.localName === 'textarea') { c.textContent = n.value; return c; }
@@ -82,17 +80,98 @@
     return (async function () {
       var style = D.createElement('style'); style.textContent = await css(feuille) + '\n*,*::before,*::after{animation-delay:-60s!important;transition:none!important}';
       await Promise.all(jobs); html.appendChild(style); html.appendChild(body);
-      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" style="font-size:' + rem + '"><foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' + new XMLSerializer().serializeToString(html) + '</foreignObject></svg>';
+      // dans l'image, « :root » est ce <svg> : il porte aussi les classes de la page (le thème : couleurs, décor du haut et du bas)
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" class="' + esc(E.getAttribute('class') || '') + '" style="' + esc(E.getAttribute('style') || '') + ';font-size:' + rem + '"><foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' + new XMLSerializer().serializeToString(html) + '</foreignObject></svg>';
+      svg = svg.replace(/[\ud800-\udbff][\udc00-\udfff]|[\ud800-\udfff]/g, function (m) { return m.length === 2 ? m : ''; }).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, ''); // un seul signe interdit ferait refuser l'image
       var img = new Image(); img.width = W; img.height = H;
       await new Promise(function (r, j) { img.onload = r; img.onerror = function () { j(new Error('image')); }; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
       try { await img.decode(); } catch (e) {}
       var k = Math.min(1, max / Math.max(W, H)), grand = D.createElement('canvas'), petit = D.createElement('canvas');
       grand.width = W; grand.height = H; petit.width = Math.round(W * k); petit.height = Math.round(H * k);
       var g = grand.getContext('2d'), p = petit.getContext('2d'), trace = function () { g.fillStyle = fond; g.fillRect(0, 0, W, H); g.drawImage(img, 0, 0, W, H); p.imageSmoothingQuality = 'high'; p.drawImage(grand, 0, 0, petit.width, petit.height); };
-      trace(); await new Promise(function (r) { setTimeout(r, 200); }); trace(); // Safari dessine les images de l'image un peu après
+      for (var z = 0; z < 3; z++) { trace(); if (z < 2) await new Promise(function (r) { setTimeout(r, z ? 450 : 150); }); } // Safari dessine les images de l'image un peu après
+      var t = p.getImageData(0, 0, petit.width, petit.height).data, uni = true; for (var y = 0; y < t.length && uni; y += 404) for (var v = 0; v < 3; v++) if (Math.abs(t[y + v] - t[v]) > 12) uni = false;
+      if (uni) throw new Error('photo vide');
       var d = petit.toDataURL('image/jpeg', q); if (d.length > 380000) d = petit.toDataURL('image/jpeg', .5);
       if (!/^data:image\/jpeg/.test(d) || d.length > 380000) throw new Error('image'); return d;
     })();
+  }
+
+  var XL = 'http://www.w3.org/1999/xlink';
+  // une image ou une police citée par la page, en données : la copie de l'app d'abord (sw.js), puis le réseau, 3 secondes au plus. Sans
+  // réponse elle manque sur la photo, rien de plus (2 janvier 2027 : sur l'iPad de Glums, une seule attente faisait perdre la photo)
+  function lecteur(memo) {
+    return function (u) {
+      var k = new URL(u, location.href).href; if (/^data:/.test(k)) return Promise.resolve(u);
+      if (!memo.has(k)) memo.set(k, Promise.race([
+        (/^http/.test(k) && window.caches ? caches.match(k.split(/[?#]/)[0]).catch(function () {}) : Promise.resolve()).then(function (r) { return r && r.ok ? r : fetch(k); }).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
+          return new Promise(function (r) { var f = new FileReader(); f.onload = function () { r(f.result); }; f.onerror = function () { r(''); }; f.readAsDataURL(b); }); }).catch(function () { return ''; }),
+        new Promise(function (r) { setTimeout(function () { r(''); }, 3000); })]));
+      return memo.get(k);
+    };
+  }
+  // un dessin déjà affiché est relu tel quel, à sa taille à l'écran : ni réseau, ni image de plusieurs Mo
+  function deja(n, s) {
+    try {
+      if (!n.complete || !n.naturalWidth) return ''; var w = parseFloat(s.width), h = parseFloat(s.height); if (!(w > 0 && h > 0)) return '';
+      var k = Math.min(1, 1.3 * Math.max(w / n.naturalWidth, h / n.naturalHeight)), c = D.createElement('canvas'); c.width = Math.max(1, Math.round(n.naturalWidth * k)); c.height = Math.max(1, Math.round(n.naturalHeight * k));
+      c.getContext('2d').drawImage(n, 0, 0, c.width, c.height); var d = c.toDataURL('image/webp', .9); return /^data:image\/(webp|png)/.test(d) ? d : '';
+    } catch (e) { return ''; }
+  }
+  // un dessin cité dans un <svg> (le personnage habillé : un PNG de plus de 1 Mo fait sur l'appareil) : réduit à sa taille à l'écran
+  function reduit(h, n, uri) {
+    var b = n.getBoundingClientRect(); if (/^data:/.test(h) || !b.width || !n.getAttribute('width')) return uri(h);
+    if (!/^blob:/.test(h)) return uri(h);
+    return new Promise(function (r, j) { var i = new Image(); i.onload = function () { r(i); }; i.onerror = j; setTimeout(j, 2500); i.src = h; }).then(function (i) { var d = deja(i, { width: b.width, height: b.height }); return d || uri(h); }, function () { return uri(h); });
+  }
+  /* La photo de secours : la page repeinte morceau par morceau (fonds, dessins, textes), sans la faire redessiner par le navigateur. Moins
+     fidèle, mais elle ne demande rien que tous les appareils ne sachent faire. Tout est relevé d'un coup ; rend une fonction qui peint. */
+  function secours(max, q) {
+    var W = innerWidth, H = innerHeight, ops = [], uri = lecteur(new Map()), net = function (c) { return c && !/, 0\)$|transparent/.test(c) ? c : ''; };
+    (function va(n, op, cl) {
+      if (/^(script|style|noscript|audio|video|iframe|template)$/i.test(n.localName) || n.id === 'bugb' || n.id === 'bugw') return;
+      var s = getComputedStyle(n); if (s.display === 'none') return; op *= +s.opacity; if (op < .02) return;
+      var b = n.getBoundingClientRect(), vu = s.visibility !== 'hidden' && b.width > 0 && b.height > 0 && b.bottom > 0 && b.right > 0 && b.top < H && b.left < W, L = n.localName, o = { x: b.left, y: b.top, w: b.width, h: b.height, a: op, cl: cl };
+      if (vu && L !== 'svg') {
+        var f = net(s.backgroundColor) || (/gradient/.test(s.backgroundImage) && (s.backgroundImage.match(/rgba?\([^)]*\)/) || [])[0]) || '', e = parseFloat(s.borderTopWidth) || 0, r = parseFloat(s.borderTopLeftRadius) || 0; if (/%/.test(s.borderTopLeftRadius)) r = b.width * r / 100;
+        if (f || (e && net(s.borderTopColor))) ops.push(Object.assign({ k: 'boite', f: f, e: e, c: net(s.borderTopColor), r: r }, o));
+      }
+      if (L === 'svg') { if (vu) { var z = n.cloneNode(true); z.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); z.setAttribute('width', b.width); z.setAttribute('height', b.height); z.style.width = b.width + 'px'; z.style.height = b.height + 'px'; z.style.position = 'static'; z.style.transform = z.style.animation = 'none'; z.style.margin = 0; z.style.color = s.color; var A = n.querySelectorAll('*'), Z = z.querySelectorAll('*'), im = []; for (var i = Z.length - 1; i >= 0; i--) { var t = getComputedStyle(A[i]); if (t.display === 'none' && !A[i].closest('defs,symbol,clipPath,mask')) { Z[i].remove(); continue; } Z[i].style.opacity = t.opacity; Z[i].style.visibility = t.visibility; if (A[i].localName === 'image') im.push([Z[i], A[i]]); else { Z[i].style.fill = t.fill; Z[i].style.stroke = t.stroke; } }
+        // ce qui dépasse du cadre (le familier à côté du personnage) : le cadre est agrandi, moitié de sa taille au plus de chaque côté
+        var M = n.getScreenCTM && n.getScreenCTM(); if (s.overflowX === 'visible' && M && M.a > 0 && M.d > 0 && !M.b && !M.c) {
+          var g = b.left, h = b.top, d = b.right, p = b.bottom; A.forEach(function (y) { if (!/^(image|path|circle|ellipse|rect|svg)$/.test(y.localName) || y.closest('defs,symbol,clipPath,mask')) return; var r = y.getBoundingClientRect(); if (r.width && r.height) { g = Math.min(g, r.left); h = Math.min(h, r.top); d = Math.max(d, r.right); p = Math.max(p, r.bottom); } });
+          g = Math.max(g, b.left - b.width / 2); h = Math.max(h, b.top - b.height / 2); d = Math.min(d, b.right + b.width / 2); p = Math.min(p, b.bottom + b.height / 2);
+          z.setAttribute('viewBox', [(g - M.e) / M.a, (h - M.f) / M.d, (d - g) / M.a, (p - h) / M.d].join(' ')); z.setAttribute('preserveAspectRatio', 'none'); z.setAttribute('width', d - g); z.setAttribute('height', p - h); z.style.width = d - g + 'px'; z.style.height = p - h + 'px'; o.x = g; o.y = h; o.w = d - g; o.h = p - h; }
+        im = im.map(function (y) { var h = y[1].getAttribute('href') || y[1].getAttributeNS(XL, 'href'); return h && h[0] !== '#' ? [y[0], reduit(h, y[1], uri)] : null; }).filter(Boolean); ops.push(Object.assign({ k: 'svg', n: z, im: im }, o)); } return; }
+      if (L === 'img' || L === 'canvas') { if (vu) ops.push(Object.assign({ k: 'img', n: n, fit: L === 'img' ? s.objectFit : 'fill' }, o)); return; }
+      if (/^(input|textarea)$/.test(L) && vu && n.value && !/checkbox|radio|file/.test(n.type)) ops.push(Object.assign({ k: 'mot', t: n.value, p: s.fontStyle + ' ' + s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily, c: s.color }, o, { x: b.left + 8 }));
+      var c2 = /hidden|auto|scroll|clip/.test(s.overflowX + s.overflowY) && n !== D.body && n !== D.documentElement && s.display !== 'contents' ? [Math.max(b.left, cl[0]), Math.max(b.top, cl[1]), Math.min(b.right, cl[2]), Math.min(b.bottom, cl[3])] : cl;
+      Array.from(n.childNodes).map(function (k, i) { var z = 0; if (k.nodeType === 1) { var t = getComputedStyle(k); z = t.position !== 'static' ? parseInt(t.zIndex, 10) || 0 : 0; } return [z, i, k]; }).sort(function (x, y) { return x[0] - y[0] || x[1] - y[1]; }).forEach(function (t) {
+        var k = t[2]; if (k.nodeType === 1) return va(k, op, c2); if (k.nodeType !== 3 || s.visibility === 'hidden' || !k.nodeValue.trim() || b.top > H || (b.bottom < 0 && s.display !== 'contents')) return;
+        var re = /\S+/g, m, g = D.createRange(); while ((m = re.exec(k.nodeValue))) { g.setStart(k, m.index); g.setEnd(k, m.index + m[0].length); var w = g.getClientRects()[0]; if (!w || !w.width || w.bottom < 0 || w.top > H) continue;
+          ops.push({ k: 'mot', t: s.textTransform === 'uppercase' ? m[0].toUpperCase() : m[0], p: s.fontStyle + ' ' + s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily, c: s.color, x: w.left, y: w.top, w: w.width, h: w.height, a: op, cl: c2 }); } });
+    })(D.body, 1, [0, 0, W, H]);
+    var fond = net(getComputedStyle(D.body).backgroundColor) || net(getComputedStyle(D.documentElement).backgroundColor) || '#fff';
+    return async function () {
+      var k = Math.min(1, max / Math.max(W, H));
+      await Promise.all(ops.map(async function (o) { if (o.k !== 'svg') return; try {
+        await Promise.all(o.im.map(async function (y) { var d = await y[1]; y[0].removeAttributeNS(XL, 'href'); y[0].setAttribute('href', d); }));
+        var i = new Image(); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(o.n)); await Promise.race([new Promise(function (r, j) { i.onload = r; i.onerror = j; }), new Promise(function (r, j) { setTimeout(j, 2000); })]); o.i = i; } catch (e) {} }));
+      function peint(sans) {
+      var c = D.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k); var g = c.getContext('2d');
+      g.scale(k, k); g.fillStyle = fond; g.fillRect(0, 0, W, H); g.textBaseline = 'alphabetic';
+      ops.forEach(function (o) { if (o.k === sans) return; g.save(); try {
+        g.beginPath(); g.rect(o.cl[0], o.cl[1], Math.max(0, o.cl[2] - o.cl[0]), Math.max(0, o.cl[3] - o.cl[1])); g.clip(); g.globalAlpha = o.a;
+        if (o.k === 'boite') { g.beginPath(); var d = o.e / 2, r = Math.max(0, Math.min(o.r, o.w / 2, o.h / 2) - d); if (g.roundRect) g.roundRect(o.x + d, o.y + d, Math.max(0, o.w - o.e), Math.max(0, o.h - o.e), r); else g.rect(o.x + d, o.y + d, o.w - o.e, o.h - o.e);
+          if (o.f) { g.fillStyle = o.f; g.fill(); } if (o.e && o.c) { g.lineWidth = o.e; g.strokeStyle = o.c; g.stroke(); } }
+        else if (o.k === 'mot') { g.font = o.p; g.fillStyle = o.c; var m = g.measureText(o.t), a = m.fontBoundingBoxAscent, b = m.fontBoundingBoxDescent; g.fillText(o.t, o.x, a ? o.y + (o.h - a - b) / 2 + a : o.y + o.h * .78, Math.max(1, o.w)); }
+        else { var n = o.i || o.n, nw = n.naturalWidth || n.width, nh = n.naturalHeight || n.height, x = o.x, y = o.y, w = o.w, h = o.h; if (o.k === 'svg' && !o.i) return;
+          if (o.fit === 'contain' && nw && nh) { var z = Math.min(w / nw, h / nh); x += (w - nw * z) / 2; y += (h - nh * z) / 2; w = nw * z; h = nh * z; } g.drawImage(n, x, y, w, h); }
+      } catch (e) {} finally { g.restore(); } });
+      var u = c.toDataURL('image/jpeg', q); if (!/^data:image\/jpeg/.test(u) || u.length > 380000) throw new Error('secours'); return u;
+      }
+      try { return peint(''); } catch (e) { return peint('svg'); } // un dessin refusé par l'appareil ne fait pas perdre le reste
+    };
   }
 
   /* ---------- les 5 dernières actions ---------- */
@@ -200,7 +279,12 @@
     if (w) return; try { hush(); } catch (e) {}
     var x = { cle: crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, function (c) { return (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16); }), etat: 'garde', at: Date.now(), version: typeof APP_RELEASE !== 'undefined' ? APP_RELEASE : '', texte: '', photo: '', contexte: contexte(),
       actions: act.map(function (a) { return { t: dit(a), h: a.h, s: Math.round((Date.now() - a.t) / 1000) }; }) };
-    var prise; try { prise = Promise.race([photo(1000, .72), new Promise(function (r, j) { setTimeout(j, 9000); })]).then(function (d) { x.photo = d; }, function () {}); } catch (e) { prise = Promise.resolve(); }
+    // la photo fidèle, 7 secondes au plus ; sinon celle de secours. Ce qui s'est passé part avec le bug, pour le savoir sans l'appareil
+    var t0 = Date.now(), peint = null, rate = function (e) { x.contexte.photo = 'secours'; x.contexte.photoErreur = String(e && (e.name + ' ' + e.message) || e).slice(0, 160); x.contexte.photoDuree = Date.now() - t0; };
+    try { peint = secours(1000, .72); } catch (e) { x.contexte.secoursErreur = String(e && e.message || e).slice(0, 160); }
+    var prise = new Promise(function (r, j) { setTimeout(function () { j(new Error('7 secondes')); }, 7000); photo(1000, .72).then(r, j); })
+      .then(function (d) { x.photo = d; x.contexte.photo = 'fidele'; x.contexte.photoDuree = Date.now() - t0; }, function (e) { rate(e); return peint && peint().then(function (d) { x.photo = d; }); })
+      .catch(function (e) { x.contexte.photo = 'aucune'; x.contexte.secoursErreur = String(e && e.message || e).slice(0, 160); });
     enfant(x, prise);
   };
   function enfant(x, prise) {
