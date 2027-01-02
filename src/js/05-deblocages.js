@@ -56,8 +56,9 @@ const MINI={
  dictee:{id:'motsmeles',icon:'🔠',name:()=>tt('Mots mêlés'),play:c=>miniMotsMeles(c)},
  science:{id:'glouton',icon:'🌱',name:()=>tt('Le Glouton'),play:c=>miniGlouton(c)}, // JEU-161 (28/12), in place of « Vivant ou pas ? »
  geo:{id:'tchac',icon:'🥥',name:()=>tt('Tchac !'),play:c=>miniTchac(c)}, // JEU-166 (28/12), in place of « Drapeaux éclair »
- orthographe:{id:'tour',icon:'⭐',name:()=>tt('La Tour des monstres'),play:c=>miniTour(c)}}; // JEU-167 (28/12), in place of « La catapulte à peinture »
-const MINI_CATS=Object.keys(MINI);
+ orthographe:{id:'tour',icon:'⭐',name:()=>tt('La Tour des monstres'),play:c=>miniTour(c)}, // JEU-167 (28/12), in place of « La catapulte à peinture »
+ histoire:{id:'chateaux',icon:'🏰',name:()=>tt('La Catapulte'),play:c=>miniCatapulte(c)}}; // JEU-211 (2/1/2027), planned since JEU-59
+const MINI_CATS=Object.keys(MINI),miniThen=cat=>cat!=='histoire'&&MINI_CATS.includes(cat); // miniThen: for the ladders before JEU-63, when Histoire had no game (migration 19 gives it)
 // 4.122 (Glums' card, backlog JEU-32): a game has levels 0 to 10, opened by tranches of the ladder. M0 (12th victory)
 // opens levels 0 to 3, M1 (24th) up to 5, M2 (33rd) up to 7, M3 (40th) up to 9, M4 (45th) the 10th; they take the
 // place of 4 of the 7 gold objects (O0, O2, O4, O6) in the subjects that have a game.
@@ -74,13 +75,13 @@ const FX_SWAP_M={O1:'E0',O3:'E1',O5:'E2'},LADDER_E=LADDER.map(e=>e[0]==='O'?'E'+
 const MINI_LATE=['histoire','orthographe','grammaire'],LATE_SWAP={S2:'M0',E0:'M1',E2:'M2',E4:'M3',E6:'M4'},LADDER_LE=LADDER_E.map(e=>LATE_SWAP[e]||e);
 // CON-73: the bonus of the languages gives the presents of the old dictation, without its game (Orthographe has its own)
 const LADDER_BON=LADDER_ME.filter(e=>e[0]!=='M');
-const ladderBase60Or=cat=>cat==='dictee'&&orthFused()?LADDER_BON:MINI_CATS.includes(cat)?(MINI_LATE.includes(cat)?LADDER_LE:LADDER_ME):LADDER_E, // the ladder before JEU-60 (migration 15)
+const ladderBase60Or=cat=>cat==='dictee'&&orthFused()?LADDER_BON:miniThen(cat)?(MINI_LATE.includes(cat)?LADDER_LE:LADDER_ME):LADDER_E, // the ladder before JEU-60 (migration 15)
  ladderBase60=cat=>miniEarly(cat,ladderBase60Or(cat)), // from JEU-60 to JEU-63 (migration 16)
- ladderBase=cat=>cat==='dictee'?ladderBase60(cat):ladder63(cat),ladderBaseOr=cat=>MINI_CATS.includes(cat)&&!MINI_LATE.includes(cat)?LADDER_M:LADDER; // Or = the ladder before migration 13
+ ladderBase=cat=>cat==='dictee'?ladderBase60(cat):ladder63(cat),ladderBaseOr=cat=>miniThen(cat)&&!MINI_LATE.includes(cat)?LADDER_M:LADDER; // Or = the ladder before migration 13
 // JEU-60 (Glums 22/12 16:56, « prévoir l'unlock des premiers niveaux du mini jeu plus tôt »): a subject's game (levels 0
 // to 3) comes at the 8th victory, in place of sticker S1, which goes to the 12th, so that every subject reaches it within
 // its CP (Géographie has 10 CP monsters). The other levels keep their victories: one ladder for all subjects.
-function miniEarly(cat,b){if(!MINI_CATS.includes(cat))return b;b=b.slice();const i=b.indexOf('M0');if(i>7){const x=b[7];b[7]=b[i];b[i]=x}return b}
+function miniEarly(cat,b){if(!miniThen(cat))return b;b=b.slice();const i=b.indexOf('M0');if(i>7){const x=b[7];b[7]=b[i];b[i]=x}return b}
 // JEU-63 (Glums' own table, 23/12): the same order of kinds for every subject. The first familiar of a new child comes out of
 // the egg of the first launch, so a subject gives its own at the 14th victory only (Glums: a familiar stays rare). Victories 1 to 35
 // are his table, except the 32nd: he wrote « familier qui grandit », but the subject's only familiar has grown at the 21st,

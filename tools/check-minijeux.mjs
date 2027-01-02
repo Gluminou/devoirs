@@ -26,6 +26,7 @@ const places = {}; // JEU-185: the window and « Jouer ! » at the same place in
 const { ctx, p, err } = await open('#minijeux'), ids = await p.evaluate(() => Object.values(MINI).map(m => m.id));
 if (err.length) bad.push('#minijeux : ' + err.join(' ; ')); await ctx.close();
 await Promise.all(ids.map(async id => { const { ctx, p, err } = await open('#minijeux/' + id);
+  if (id === 'chateaux') await p.evaluate(() => miniCatapulte('histoire')); // the French CP does not show History
   // JEU-168, JEU-185: every game opens on the same screen, a window and a card, whole on every screen (nothing to scroll, no part over another, levels wide
   // enough for a finger), with a theme too; a closed level says why; « Jouer ! » starts the game
   if (!await p.$('.affiche')) bad.push(id + " : l'affiche ne s'ouvre pas");
@@ -81,6 +82,22 @@ await Promise.all(ids.map(async id => { const { ctx, p, err } = await open('#min
         if (!T) return run(true) + ' ' + run(false); return run(false); }, { l, T });
       if (r !== (T ? 'end' : 'party end')) bad.push(`${id} : niveau ${l}, ${r}`); }
     await p.evaluate(T => { miniPick = {}; T ? miniTour('orthographe') : miniTchac('geo'); }, T); await p.click('#cgo'); await p.waitForTimeout(300); if (!await p.$('#mstage')) bad.push(id + ' : « Jouer ! » ne lance pas la partie');
+    await p.click('.msquit'); await p.waitForTimeout(200); if (await p.$('#mstage')) bad.push(id + ' : la croix ne ferme pas le jeu'); }
+  // JEU-211: the poster knocks a castle down by itself; every level stands still until it is hit, can be won by aiming and is lost by
+  // throwing at the ground; the cross leaves nothing behind
+  if (id === 'chateaux') { const demo = await p.evaluate(() => { const D = window._miniDemo; if (!D || !D.S.live) return 'ne joue pas'; for (let i = 0; i < 9000 && D.S.live && D.state().mode !== 'party'; i++) D.S.tick(1 / 60); return D.state().mode === 'party' ? '' : 'ne gagne jamais'; }); if (demo) bad.push(`${id} : la partie de l'affiche ${demo}`);
+    for (const f of await p.evaluate(() => [...CAT_P.flatMap(P => P.bg ? [P.bg] : []), 'art/mon/histoire-22.webp', 'art/mon/histoire-29.webp', 'art/bord/lw/1f381.webp'])) if (!existsSync(join(root, f))) bad.push(`${id} : dessin absent, ${f}`);
+    await p.evaluate(id => store.set('devoirs.mini.' + id + '.open', 10), id);
+    const r = await p.evaluate(() => { const out = [], wait = window.setTimeout, anim = Element.prototype.animate; Element.prototype.animate = () => ({});
+      const run = (l, win) => { miniPick.chateaux = l; const Q = []; let now = 0; window.setTimeout = (f, ms) => { Q.push([now + (ms || 0), f]); return 0; }; catPlay('histoire'); const M = _cat, H = 1 / 30; let w = 1, t = 0, moved = '';
+        for (; t < 300 && !['end', 'party'].includes(M.state().mode); t += H) { now += H * 1000; for (const q of Q.filter(q => q[0] <= now)) { Q.splice(Q.indexOf(q), 1); q[1](); } M.S.tick(H); if (t < 1 && M.state().total) moved = 'tombe seul'; w -= H; if (M.state().mode !== 'play') { w = 1; continue; } if (w > 0 || M.cool > 0 || !M.ammo) continue; w = 2.4;
+          if (!win) { M.shoot({ x: -.5, y: -.3 }); continue; } const B = M.bl.filter(b => !b.down); if (!B.length) continue; const G = M.G(), kv = M.kv(), s = M.seat;
+          for (let z = 0; z < 60; z++) { const g = B.filter(b => b.kd === 'g'), b = g.length && z < 20 ? g[0] : B[Math.floor(Math.random() * B.length)], T = (.6 + Math.random() * (z < 15 ? .35 : 1.3)) * Math.sqrt(12 / G), vx = (b.x - s.x) / T, vy = (b.y - s.y - G / 2 * T * T) / T; if (Math.hypot(vx, vy) > 2.1 * kv) continue;
+            if (M.walls().some(o => { for (let x = o.x0 - .4; x <= o.x1 + .4; x += .2) { const k = (x - s.x) / vx, y = s.y + vy * k + G / 2 * k * k, m = M.gAt(k), d = m == null ? 0 : m - (o.y0 + o.y1) / 2; if (y > o.y0 + d - .5 && y < o.y1 + d + .5) return true; } return false; })) continue; M.shoot({ x: -vx / kv, y: -vy / kv }); break; } }
+        const m = M.state().mode; M.S.stop(); window.setTimeout = wait; return moved || m; };
+      for (let l = 0; l <= 10; l++) { let w = ''; for (let i = 0; i < 5 && w !== 'party'; i++) w = run(l, true); const d = run(l, false); if (w !== 'party' || d !== 'end') out.push(`niveau ${l}, ${w} ${d}`); } Element.prototype.animate = anim; return out; });
+    bad.push(...r.map(x => `${id} : ${x}`));
+    await p.evaluate(() => { miniPick = {}; miniCatapulte('histoire'); }); await p.click('#cgo'); await p.waitForTimeout(300); if (!await p.$('#mstage')) bad.push(id + ' : « Jouer ! » ne lance pas la partie');
     await p.click('.msquit'); await p.waitForTimeout(200); if (await p.$('#mstage')) bad.push(id + ' : la croix ne ferme pas le jeu'); }
   if (err.length) bad.push(id + ' : ' + err.join(' ; ')); await ctx.close(); }));
 for (const [name, at] of Object.entries(places)) if (new Set(Object.values(at)).size > 1) bad.push(`affiche ${name} : la structure change d'un jeu à l'autre, ${JSON.stringify(at)}`);

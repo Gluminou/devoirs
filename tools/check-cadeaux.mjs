@@ -113,7 +113,7 @@ p = await child(); is('ligne 21 sans le familier', [T[20], await place(p, 'scien
 // migration 17. Without a first fight (Chloé): nothing moves
 const was = (c, n) => p.evaluate(([c, n]) => ladderBase(c).slice(0, n).sort(), [c, n]);
 p = await child({ 'devoirs.ladder': 16, 'devoirs.lvl.maths': 9, 'devoirs.seen.maths': 9, 'devoirs.lvl.orthographe.fr-FR': 4, 'devoirs.seen.orthographe': 4 }); T = await table(p, 'maths');
-is('migration, sans combat de départ', [await have(p, 'maths'), await p.evaluate(() => [store.get('devoirs.got.maths', null), store.get('devoirs.plus.maths', null), store.get('devoirs.ladder')])], [T.slice(0, 9).sort(), [null, null, 18]]); is('et rien à revoir', await home(p), []); await p.close();
+is('migration, sans combat de départ', [await have(p, 'maths'), await p.evaluate(() => [store.get('devoirs.got.maths', null), store.get('devoirs.plus.maths', null), store.get('devoirs.ladder')])], [T.slice(0, 9).sort(), [null, null, 19]]); is('et rien à revoir', await home(p), []); await p.close();
 // a beginner was one row ahead: he keeps it, every victory still brings something
 p = await child({ 'devoirs.ladder': 16, 'devoirs.place.science': { L: 0, d: '2026-12-20' }, 'devoirs.lvl.science': 3, 'devoirs.seen.science': 4 }); T = await table(p, 'science');
 is('migration, débutant', await have(p, 'science'), await was('science', 4)); is('rien de nouveau à ouvrir', await home(p), []); is('puis le cadeau suivant', await win(p, 'science'), ['science 4 ' + T[4]]); await p.close();
@@ -151,9 +151,16 @@ p = await child({ 'devoirs.langs': ['fr-FR', 'en-GB'], 'devoirs.lvl.lecture.fr-F
 is('lecture : la fin du programme français seule n\'est pas un bonus', [await win(p, 'lecture', 'fr-FR').then(x => x.length), await p.evaluate(() => lgBonusN())], [1, 0]); await p.close();
 // its migration: 10 + 4 monsters had given 14 presents, all kept; the next monster gives the 15th
 p = await child({ 'devoirs.ladder': 17, 'devoirs.langs': ['fr-FR', 'en-GB'], 'devoirs.lvl.lecture.fr-FR': 10, 'devoirs.lvl.lecture.en-GB': 4, 'devoirs.seen.lecture': 14 }); T = await table(p, 'lecture');
-is('lecture, migration : rien de repris, rien de plus', [await have(p, 'lecture'), await home(p), await p.evaluate(() => [rowsWon('lecture').length, lgBonusN(), store.get('devoirs.ladder')])], [T.slice(0, 14).sort(), [], [10, 0, 18]]);
+is('lecture, migration : rien de repris, rien de plus', [await have(p, 'lecture'), await home(p), await p.evaluate(() => [rowsWon('lecture').length, lgBonusN(), store.get('devoirs.ladder')])], [T.slice(0, 14).sort(), [], [10, 0, 19]]);
 is('lecture, migration : le monstre suivant donne un nouveau cadeau', await win(p, 'lecture', 'fr-FR'), ['lecture 11 ' + T[14]]); await p.close();
 p = await child({ 'devoirs.ladder': 17, 'devoirs.lvl.lecture.fr-FR': 12, 'devoirs.seen.lecture': 12 }); is('lecture, migration : une seule langue, rien ne change', await p.evaluate(() => [store.get('devoirs.got.lecture', null), rowsWon('lecture').length]), [null, 12]); await p.close();
+// JEU-211: Histoire gets its mini-game on the row 6, where a sticker stood in for it. The sticker already won stays, the game comes on top
+p = await child({ 'devoirs.ladder': 18, 'devoirs.lvl.histoire': 7, 'devoirs.seen.histoire': 7 }); T = await table(p, 'histoire');
+is('histoire, migration : la ligne 6 donne le jeu', [T[5], T.includes('S2')], ['M0', false]);
+is('histoire, migration : le sticker reste, le jeu s\'ajoute', [await have(p, 'histoire'), await home(p), await p.evaluate(() => store.get('devoirs.ladder'))], [[...T.slice(0, 7), 'S2'].sort(), ['histoire 6 M0'], 19]); await p.close();
+p = await child({ 'devoirs.ladder': 18, 'devoirs.lvl.histoire': 4, 'devoirs.seen.histoire': 4 }); is('histoire, migration : avant la ligne 6, rien ne change', [await have(p, 'histoire'), await home(p), await p.evaluate(() => store.get('devoirs.plus.histoire', null))], [T.slice(0, 4).sort(), [], null]); await p.close();
+p = await child({ 'devoirs.ladder': 18, 'devoirs.got.histoire': ['A3', 'S0', 'S2'], 'devoirs.lvl.histoire': 7, 'devoirs.seen.histoire': 7 });
+is('histoire, migration : ligne déjà changée', await p.evaluate(() => { const g = gearState('histoire'); return [g.stickers.includes(2), g.minis]; }), [true, [0]]); await p.close();
 await b.close();
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
 console.log('Cadeaux : le monstre n° N donne la ligne N ; combat de départ, cadeau qui en demande un autre, monstre rejoué, monstre sauté repris (JEU-86), monstre rejoué pour le plaisir (JEU-162), combat refait et migration compris.');
