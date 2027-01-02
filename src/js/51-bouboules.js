@@ -18,18 +18,19 @@ const BOUB_SONS='fx/coin3 fx/popper fx/xylo fx2/bois-toc fx2/coussin fx2/gros-po
 // two friends hugging: the picture of the game (no digit in a drawing, DA)
 function boubArt(){const one=(x,y,f,s,k)=>`<g transform="translate(${x} ${y})"><circle r="27" fill="#fff"/><circle r="24" fill="${f}"/><path d="M17-17A24 24 0 0 1-17 17 25 25 0 0 0 17-17Z" fill="${s}"/><circle r="24" fill="none" stroke="#2B1E3F" stroke-width="3"/><ellipse cx="-11" cy="-15" rx="5" ry="2.6" transform="rotate(-38 -11 -15)" fill="#fff"/><path d="M-13-1q4-6 8 0M5-1q4-6 8 0" transform="translate(${k} 0)" fill="none" stroke="#2B1E3F" stroke-width="3" stroke-linecap="round"/><path d="M-5 6a5 5 0 0 0 10 0Z" transform="translate(${k} 0)" fill="#5B1033" stroke="#2B1E3F" stroke-width="2.4" stroke-linejoin="round"/></g>`;
  return `<svg viewBox="0 0 108 80" aria-hidden="true">${one(32,46,'#38BDF8','#1B98D6',3)}${one(76,40,'#F472B6','#D94F97',-3)}</svg>`}
-// the page of the game: the rule, the levels, « Jouer ! »; the game itself fills the screen (as the catapult)
-function miniBouboules(cat){const say=boubRule();
- miniAffiche('bouboules',{say,decor:'maths-0',hero:'',but:tt('{n} paires',{n:boubGoal(miniLv('bouboules'))}),pic:'<span class="afduo"><i></i><i></i></span>',start:()=>{msSounds(BOUB_SONS);boubPlay(cat)},live:()=>boubPlay(cat,view().querySelector('.afhero'))})}
 // host (JEU-168): the game plays by itself, without a sound, in the middle of its poster: a finger brings each one to her
 // friend. Same rules, same drawing; the number stays the first one of the level, and it never ends.
-function boubPlay(cat,host){
+// O (70-bouboules-jeux.js): P = the level (d: how hard, 0 to 10; bg: the place; goal; lean: the jar rocks), lives, before/all/score (the
+// games already won of the big parade), won, lost
+function boubPlay(cat,host,O={}){const P=O.P||{};
  const demo=!!host,sfxAt=demo?()=>true:window.sfxAt,sfx=demo?()=>{}:window.sfx;
- const lv=miniLv('bouboules'),EVERY=BOUB_T[lv][0],SUITE=demo?boubSuite(lv).slice(0,1):boubSuite(lv),TM=Math.max(...SUITE),GOAL=demo?Infinity:boubGoal(lv),COL=[['#F472B6','#D94F97'],['#F97316','#D65A08'],['#FDE047','#E9BE1B'],['#22C55E','#17A04A'],['#38BDF8','#1B98D6'],['#A78BFA','#8464E0'],['#E5484D','#C2313A'],['#86EFAC','#58CC84'],['#F2A900','#CC8A00']];
- const ROOM=msImg('art/decor/maths-0.webp'),STAR=msImg('art/bord/lw/2b50.webp'),HEART=msImg('art/bord/lw/2764.webp');
- let J={},balls=[],hugs=[],stars=[],hand=null,next=null,hx=0,held=false,cool=0,drops=0,pairs=0,chain=0,chainT=0,misses=0,TG=SUITE[0],turn=0,due=false,wow=0,best=0,lives=3,danger=0,mode='play',lastP=0,mouth=0,score=0,sneeze=0,glad=0,auto=0,want=0;const BACK={},SKIN={};
+ const lv=P.d??miniLv('bouboules'),EVERY=BOUB_T[lv][0],GO=P.goal||boubGoal(lv),SUITE=demo?boubSuite(lv).slice(0,1):boubSuite(lv).slice(0,Math.ceil(GO/EVERY)),TM=Math.max(...SUITE),GOAL=demo?Infinity:GO,COL=[['#F472B6','#D94F97'],['#F97316','#D65A08'],['#FDE047','#E9BE1B'],['#22C55E','#17A04A'],['#38BDF8','#1B98D6'],['#A78BFA','#8464E0'],['#E5484D','#C2313A'],['#86EFAC','#58CC84'],['#F2A900','#CC8A00']];
+ const ROOM=msPic(`art/${P.bg||'decor/maths-0'}.webp`),STAR=msImg('art/bord/lw/2b50.webp'),HEART=msImg('art/bord/lw/2764.webp');
+ let J={},balls=[],hugs=[],stars=[],hand=null,next=null,hx=0,held=false,cool=0,drops=0,pairs=0,chain=0,chainT=0,misses=0,TG=SUITE[0],turn=0,due=false,wow=0,best=0,lives=O.lives||3,danger=0,mode='play',lastP=0,mouth=0,score=O.score||0,sneeze=0,glad=0,auto=0,want=0;const BACK={},SKIN={};
+ // the jar rocks (on the boat): everything in it slides, the finger is read in the jar's own axis
+ let tilt=0;const flat=p=>{if(!tilt)return p.x;const x=p.x-S.W/2,y=p.y-S.H;return S.W/2+x*Math.cos(tilt)+y*Math.sin(tilt)};
  const face=()=>`${TG<=10?`<span class="bbten">${Array.from({length:TG},()=>'<i></i>').join('')}</span>`:''}<b>${TG}</b>`;
- const S=miniStage({cls:'bb',host,onQuit:()=>{hush();miniBouboules(cat)},size,step,draw,down:p=>{if(mode!=='play')return;held=true;want=0;aim(p.x)},move:p=>{if(held)aim(p.x)},up:(p,no)=>{if(!held)return;held=false;if(!no){aim(p.x);if(!drop()&&mode==='play'&&!due)want=.5}},
+ const S=miniStage({cls:'bb',host,onQuit:()=>{hush();miniBouboules(cat)},size,step,draw,down:p=>{if(mode!=='play')return;held=true;want=0;aim(flat(p))},move:p=>{if(held)aim(flat(p))},up:(p,no)=>{if(!held)return;held=false;if(!no){aim(flat(p));if(!drop()&&mode==='play'&&!due)want=.5}},
   hud:`<button class="msquit" type="button" aria-label="${esc(tt('Quitter le jeu'))}">✕</button><div class="bbcard">${face()}</div><div class="bbnext"><canvas width="140" height="140"></canvas></div><div class="bbline"><span class="bbbar"><i></i>${SUITE.slice(1).map((_,i)=>`<u style="left:${(i+1)*EVERY/GOAL*100}%"></u>`).join('')}</span><span class="bblives"></span></div>`});
  const R=n=>J.w*(.066+.05*Math.sqrt(n/TM)),RJ=()=>J.w*.095;
  function size(){const {W,H}=S,h=demo&&H<=235?0:S.q('.mshud').getBoundingClientRect().bottom-S.el.getBoundingClientRect().top+(demo?0:6),was=J.w?{...J}:null;J={};
@@ -68,15 +69,15 @@ function boubPlay(cat,host){
   for(let i=0;i<12;i++)S.later(()=>{const b=mk(rnd(1,TG-1));b.x=J.x+J.w*(.15+.7*Math.random());b.y=J.y-b.r;b.joy=1;balls.push(b)},i*75);S.later(()=>{const all=[...balls].sort((a,b)=>a.y-b.y);balls.forEach(b=>b.joy=1);
   all.forEach((b,i)=>S.later(()=>{balls=balls.filter(o=>o!==b);score++;S.burst(b.x,b.y,20,MS_PARTY,.9);S.ring(b.x,b.y,b.r*2);S.jolt(.4);sfxAt('fx/popper',.4,0,.9+Math.random()*.3)||sfx('pop');sfxAt('fx/xylo',.5,0,Math.pow(2,(i%8)*2/12))},i*Math.min(170,2300/all.length)));
   S.later(()=>end(true),700+Math.min(170*all.length,2300))},1350)}
- function end(won){if(mode==='end')return;mode='end';S.later(()=>{S.stop();miniEnd('bouboules',score,()=>boubPlay(cat),pl(pairs,tt('{n} paire',{n:pairs}),tt('{n} paires',{n:pairs}))+(best>1?' · '+tt('meilleur combo : {n}',{n:best}):''),won)},won?500:1300)}
- function atchoum(){if(demo){S.stop();if(host.isConnected)boubPlay(cat,host);return}lives--;lifeRow();danger=0;sneeze=1;S.shout(tt('ATCHOUM !'),1300);sfxAt('neuf/atchoum',.9,0,.85);S.jolt(1);const top=[...balls].filter(b=>!b.hug).sort((a,b)=>a.y-b.y).slice(0,Math.ceil(balls.length*.55));
+ function end(won){if(mode==='end')return;mode='end';S.later(()=>{S.stop();const f=won?O.won:O.lost;f&&f();miniEnd('bouboules',score+(won?lives*20:0),()=>boubStart(cat),(O.all?`${(O.before||0)+pairs} / ${O.all}`:pl(pairs,tt('{n} paire',{n:pairs}),tt('{n} paires',{n:pairs})))+(best>1?' · '+tt('meilleur combo : {n}',{n:best}):''),won)},won?500:1300)}
+ function atchoum(){if(demo){S.stop();if(host.isConnected)boubPlay(cat,host,O);return}lives--;lifeRow();danger=0;sneeze=1;S.shout(tt('ATCHOUM !'),1300);sfxAt('neuf/atchoum',.9,0,.85);S.jolt(1);const top=[...balls].filter(b=>!b.hug).sort((a,b)=>a.y-b.y).slice(0,Math.ceil(balls.length*.55));
   top.forEach(b=>{b.out=1;b.vy=-S.H*(1.1+Math.random()*.5);b.vx=(Math.random()-.5)*S.W*1.3});S.burst(S.W/2,J.y+J.w*.2,30,['#fff','#BAE6FD','#86EFAC']);if(lives<=0){mode='over';end(false)}}
 
- function step(dt){cool-=dt;want=Math.max(0,want-dt);chainT-=dt;wow=Math.max(0,wow-dt);if(due&&!hugs.length&&chainT<=0&&mode==='play')change();glad=Math.max(0,glad-dt*1.4);mouth=Math.max(0,mouth-dt*2);sneeze=Math.max(0,sneeze-dt*1.2);
+ function step(dt){if(P.lean&&!demo&&!S.calm)tilt=Math.sin(S.T*.75)*.09*Math.min(1,S.T/6);cool-=dt;want=Math.max(0,want-dt);chainT-=dt;wow=Math.max(0,wow-dt);if(due&&!hugs.length&&chainT<=0&&mode==='play')change();glad=Math.max(0,glad-dt*1.4);mouth=Math.max(0,mouth-dt*2);sneeze=Math.max(0,sneeze-dt*1.2);
   if(!hand&&cool<=.2&&!due&&mode==='play'){hand=next||draw1();next=draw1();showNext();aim(hx);hand.t=0}if(hand)hand.t+=dt;if(want>0&&!held&&cool<=0)drop();
   hugs.forEach(h=>{h.t+=dt;const mx=(h.a.x+h.b.x)/2,my=(h.a.y+h.b.y)/2;[h.a,h.b].forEach(b=>{b.vx=b.vy=0;b.x+=(mx-b.x)*dt*4;b.y+=(my-b.y)*dt*4});if(h.t>.32){h.done=1;pop(h)}});hugs=hugs.filter(h=>!h.done);
   stars.forEach(s=>{s.t+=dt*1.7});stars=stars.filter(s=>{if(s.t<1)return true;S.q('.bbbar i').style.width=Math.min(100,pairs/GOAL*100)+'%';sfxAt('fx/coin3',.25,0,1.2);return false});
-  const n=5,d=dt/n,g=J.w*4.4;for(let k=0;k<n;k++){balls.forEach(b=>{if(b.hug)return;b.vy+=g*d;b.vx*=1-d*.9;b.x+=b.vx*d;b.y+=b.vy*d});for(let i=0;i<2;i++)solve()}
+  const n=5,d=dt/n,g=J.w*4.4;for(let k=0;k<n;k++){balls.forEach(b=>{if(b.hug)return;b.vy+=g*d;if(tilt)b.vx+=g*d*Math.sin(tilt)*.9;b.vx*=1-d*.9;b.x+=b.vx*d;b.y+=b.vy*d});for(let i=0;i<2;i++)solve()}
   let high=false;balls.forEach(b=>{if(b.nap&&!b.hug&&b.up<=dt){b.nap=0;if(mode==='play'&&++misses%(lv<3?3:lv<5?2:1)===0)S.later(()=>{if(mode==='play')rain(1)},500)}b.t+=dt;b.up=Math.max(0,b.up-dt);b.sq=Math.max(0,b.sq-dt*3);b.blink-=dt;if(b.blink<-.13)b.blink=2+Math.random()*4;if(b.in&&!b.out&&!b.hug&&b.t>1.1&&b.y-b.r<J.line&&Math.abs(b.vy)<J.w*.35)high=true});balls=balls.filter(b=>!b.out||b.y<S.H+90&&b.y>-S.H);
   if(mode==='play'){danger=high?danger+dt:Math.max(0,danger-dt*2);if(danger>2.4)return atchoum()}
   if(demo&&hand&&mode==='play'){const f=balls.filter(b=>!b.hug&&!b.out&&(hand.joker||b.n+hand.n===TG)).sort((a,b)=>a.y-b.y)[0],r=hand.r+4,to=Math.max(J.x+r,Math.min(J.r-r,f?f.x:hx));auto+=dt;hx+=(to-hx)*Math.min(1,dt*3.2);if(auto>1.9){aim(to);drop();auto=0}}}
@@ -102,7 +103,7 @@ function boubPlay(cat,host){
   c.restore()}
  function jarPath(c,o){const x=J.x-o,r=J.r+o,b=J.b+o,k=J.c+o,y=J.y;c.beginPath();c.moveTo(x,y);c.lineTo(x,b-k);c.arcTo(x,b,x+k,b,k);c.lineTo(r-k,b);c.arcTo(r,b,r,b-k,k);c.lineTo(r,y)}
  function draw(c){const {W,H,T}=S,t=J.w*.05,lw=Math.max(3,J.w*.009),cxm=W/2,lx=Math.max(-1,Math.min(1,(hx-cxm)/(J.w*.4))),wob=sneeze?Math.sin(T*50)*sneeze*8:danger>1?Math.sin(T*45)*danger*1.6:0;
-  if(demo)c.clearRect(-20,-20,W+40,H+40);else{c.drawImage(msKeep(BACK,W+' '+H+' '+ROOM.naturalWidth,W+40,H+40,S.R,x=>{x.translate(20,20);x.fillStyle='#2a1a5e';x.fillRect(-20,-20,W+40,H+40);msCover(x,ROOM,W,H)}),-20,-20,W+40,H+40)}c.save();c.translate(wob,0);
+  {c.drawImage(msKeep(BACK,W+' '+H+' '+ROOM.naturalWidth,W+40,H+40,S.R,x=>{x.translate(20,20);x.fillStyle='#2a1a5e';x.fillRect(-20,-20,W+40,H+40);msCover(x,ROOM,W,H)}),-20,-20,W+40,H+40)}c.save();if(tilt){c.translate(W/2,H);c.rotate(tilt);c.translate(-W/2,-H)}c.save();c.translate(wob,0);
   // the monster whose belly is the jar: feet, horns, purple skin, glass, face under the glass
   const F=J.w*.2;[[-1],[1]].forEach(([s])=>{c.save();c.translate(cxm+s*J.w*.3,J.b+F*.86);c.beginPath();c.ellipse(0,0,J.w*.1,F*.2,0,0,7);c.fillStyle='#5B21B6';c.fill();c.strokeStyle=MS_INK;c.lineWidth=lw;c.stroke();c.restore()});
   const body=()=>{const x=J.x-t,r=J.r+t,b=J.b+F*.84,k=J.c+t;c.beginPath();c.moveTo(x,J.y);c.lineTo(x,b-k);c.arcTo(x,b,x+k,b,k);c.lineTo(r-k,b);c.arcTo(r,b,r,b-k,k);c.lineTo(r,J.y);c.closePath()};
@@ -119,7 +120,7 @@ function boubPlay(cat,host){
   c.fillStyle='#5b1033';c.strokeStyle=MS_INK;c.lineWidth=lw*.9;c.beginPath();const mo=Math.max(mouth,sneeze);if(danger>.8&&!mo)c.ellipse(cxm,fy+F*.2,F*.09,F*.1,0,0,7);else{c.arc(cxm,fy+F*.08,F*(.17+.1*mo),0,Math.PI);c.closePath()}c.fill();c.stroke();c.restore();
   if(hand&&mode==='play'){const k=Math.min(1,hand.t*5);c.save();c.translate(hx,J.y-hand.r-6+Math.sin(T*3)*3);c.scale(k,k);ball(c,hand,0,.8);c.restore();if(demo||!drops&&!held)finger(c)}
   balls.filter(b=>b.out).forEach(b=>{c.save();c.translate(b.x,b.y);ball(c,b,0,-1);c.restore()});
-  if(!stars.length)return;const g=S.q('.bbbar').getBoundingClientRect();stars.forEach(s=>{const k=s.t*s.t,x=s.x+(g.x+g.width*Math.min(1,pairs/GOAL)-s.x)*k,y=s.y+(g.y+g.height/2-s.y)*k-Math.sin(s.t*3.1)*60,z=J.w*.12*(1.2-.5*s.t);if(STAR.naturalWidth)c.drawImage(STAR,x-z/2,y-z/2,z,z)})}
+  c.restore();if(!stars.length)return;const g=S.q('.bbbar').getBoundingClientRect();stars.forEach(s=>{const k=s.t*s.t,x=s.x+(g.x+g.width*Math.min(1,pairs/GOAL)-s.x)*k,y=s.y+(g.y+g.height/2-s.y)*k-Math.sin(s.t*3.1)*60,z=J.w*.12*(1.2-.5*s.t);if(STAR.naturalWidth)c.drawImage(STAR,x-z/2,y-z/2,z,z)})}
  // before her first throw, a finger slides to the friend
  function finger(c){const f=demo?null:balls.find(b=>b.n+(hand.n||0)===TG),k=(S.T%2.2)/2.2,e=Math.min(1,k/.6),to=f?f.x:S.W/2+J.w*.2,x=demo?hx:hx+(to-hx)*(1-Math.pow(1-e,2)),h=J.w*.1,y=J.y+J.w*(demo?.05:.03);c.save();c.globalAlpha=!demo&&k>.82?(1-k)*5.5:1;c.translate(x,y);c.rotate(-.3);c.lineWidth=5;c.strokeStyle=MS_INK;c.fillStyle='#ffe0c2';const P=[[-h*.12,0,h*.24,h*.6,h*.12],[-h*.3,h*.42,h*.68,h*.5,h*.2]];P.forEach(a=>{msBox(c,...a);c.stroke()});P.forEach(a=>{msBox(c,...a);c.fill()});c.restore()}
  S.start();lifeRow();

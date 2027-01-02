@@ -78,7 +78,7 @@ function miniClock(sec,done){const bar=$('mclock');let t0=Date.now(),seen=t0,sto
 let miniVoxAhead='';
 async function miniVoxKeep(){if(!VOX||!navigator.onLine||!(navigator.serviceWorker&&navigator.serviceWorker.controller)||miniVoxAhead===VOX.id)return;miniVoxAhead=VOX.id;
  for(const t of miniSayAll()){const x=sayable(t);if(gvoxHas(x,UI_VOICE))try{await(await fetch(voxUrl(x,UI_VOICE,true))).blob()}catch(e){miniVoxAhead='';return}}}
-function miniSayAll(){return[boubRule(),...memRules(),tt('Trouve les nombres cachés : glisse ton doigt sur chaque mot !'),...glouRules(),...tchRules(),touRule(),...catRules()]}
+function miniSayAll(){return[...boubRules(),...memRules(),tt('Trouve les nombres cachés : glisse ton doigt sur chaque mot !'),...glouRules(),...tchRules(),touRule(),...catRules()]}
 
 /* Mémory des mots is in 69-memory-jeux.js. Its words: those of her Lecture language up to her level of « mot-image » (or
    the first ones). */
