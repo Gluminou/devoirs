@@ -333,13 +333,20 @@ function trialResume(cat,lang,R){const mk=cat==='lecture'?(window.LECT?LECT.make
  const qs=mk?runQs(R,mk):null;if(!qs)return false;
  arenaStart(cat,R.levels[0],lang,trialFoe());trialLife({cat,lang,redo:false,levels:R.levels,qs,log:R.log.slice()});const E={id:'test',title:'Test'};
  if(cat==='maths')runMaths(E,qs,true,R);else if(cat==='lecture')LECT.playTrial(lang,qs,R.levels,R);else runChoice(E,qs,true,{cat,lang},R);return true}
-/* JEU-202 (Glums 1/01: « Pour les tests de placement je n'ai pas les points de vie des monstres en forme de coeur »): a starting
-   fight shows its monster's life too, one heart per question; a right answer makes one fall. It cannot be lost: once the last
-   question is answered, her last blow takes the hearts left (trialBlow) and the monster falls, as in any victory. */
-function trialLife(trial){const n=trial.qs.length,bad=trial.log.filter(x=>!x).length;Object.assign(battle,{trial,hits:n,dmg:1,max:n,hp:n-(trial.log.length-bad)});hpPaint()}
+/* JEU-217 (Glums 2/01, « Oui »; Chloé had seen a monster fall with hearts left): a starting fight cannot be lost, so its monster has no
+   hearts (JEU-202), which promised the opposite. In their place, a bar says how far she is, « Question 3 sur 9 »; it moves on at
+   every answer, right or wrong, and the dots above the question, which said the same, are hidden. The monster falls when the bar
+   is full: on her last answer if it is right, else on one last blow (trialBlow). The monsters of the series keep their hearts. */
+function trialLife(trial){const n=trial.qs.length;Object.assign(battle,{trial,hits:n,dmg:0,max:n,hp:n});trialBar()}
+// the question on screen (called by each question page as it is drawn)
+function trialAt(i){if(battle&&battle.trial){battle.trial.at=i;trialBar()}return ''}
+function trialBar(){const t=$('hptxt'),T=battle&&battle.trial;if(!t||!T)return;const n=T.qs.length,d=T.full?n:Math.min(n,T.log.length);
+ if(!t.querySelector('.tqb'))t.innerHTML='<span class="tqb" role="progressbar" aria-valuemin="0"><u></u><b></b></span>';
+ const e=t.querySelector('.tqb');e.setAttribute('aria-valuemax',n);e.setAttribute('aria-valuenow',d);e.firstChild.style.width=100*d/n+'%';
+ e.lastChild.textContent=T.full===2?'':tt('Question {i} sur {n}',{i:Math.min(n,(T.at||0)+1),n})} // a fight stopped early (trialStuck) fills the bar at once, without a number
 function trialBlow(b,then){const A=$('arena'),go=()=>{if(b&&battle===b)battle=null;if($('arena')===A){arenaStop();then()}}; // she left the page meanwhile: her start is already saved
  if(!b||!(b.hp>0)||!$('mon'))return go();
- view().innerHTML='';battle=b;b.blow=b.dmg=b.hp;battleHit();setTimeout(go,Math.max(2000,hitWait(0)))}
+ view().innerHTML='';battle=b;b.trial.full=b.trial.log.length<b.trial.qs.length?2:1;trialBar();b.blow=b.dmg=b.hp;battleHit();setTimeout(go,Math.max(2000,hitWait(0)))}
 /* JEU-206 (Glums 1/01, « Oui, sans cadeau » to « Créer un monstre réservé aux combats de placement ? »): a starting fight has its
    own monster, the same in every subject, a straw dummy to practise on. It has a name but no level, and is neither in the
    bestiary nor in the series: nobody is counted as beaten and nothing is won, so the child never sees a monster of the series

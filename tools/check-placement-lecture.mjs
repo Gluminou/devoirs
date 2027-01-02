@@ -45,7 +45,7 @@ await Promise.all([
 async () => { let p, q;
 p = await child(); await open(p); is('ouvert dès la tuile', await p.evaluate(() => [placeNeeded('lecture', 'fr-FR'), !!document.getElementById('tgo')]), [true, true]);
 await p.click('#tgo'); await p.waitForTimeout(300);
-is('Paillou et un cœur par question', await p.evaluate(() => [document.querySelector('.arena .fname').textContent, document.querySelectorAll('.hpbx i.on').length]), ['Paillou', 10]);
+is('Paillou et sa barre de questions', await p.evaluate(() => [document.querySelector('.arena .fname').textContent, document.querySelector('.tqb').textContent, document.querySelectorAll('.hpbx').length]), ['Paillou', 'Question 1 sur 10', 0]);
 q = await play(p, true); is('dix questions', q.length, 10); if (q.some(x => !['mot-image', 'image-mot', 'phrase-image'].includes(x))) bad.push('question à écouter ou trop longue : ' + q);
 await p.waitForSelector('.vicend'); is('tout juste', await state(p), [22, -1, 0, 0, 'new', 'On commence ici !']);
 await p.click('#again'); await p.waitForTimeout(400); is('puis le premier vrai monstre', await p.evaluate(() => [/\d+/.exec(document.querySelector('#view h2')?.textContent || '')?.[0], !!document.getElementById('fight')]), ['23', true]); await p.close();
@@ -59,7 +59,7 @@ await p.click('#again'); await p.waitForTimeout(400); is('le combat de départ n
 // left after three answers, opened again: the same questions, from the fourth
 async () => { let p, q;
 p = await child(); await open(p); await p.click('#tgo'); await play(p, true, 3); const was = await p.evaluate(() => battle.trial.qs.map(q => q.k)); await p.reload(); await ready(p); await open(p); await p.click('#tgo'); await p.waitForTimeout(400);
-is('repris à la quatrième question', await p.evaluate(() => [battle.trial.log, battle.trial.qs.map(q => q.k), document.querySelectorAll('.hpbx i.on').length, document.querySelectorAll('.dot.ok').length]), [[1, 1, 1], was, 7, 3]);
+is('repris à la quatrième question', await p.evaluate(() => [battle.trial.log, battle.trial.qs.map(q => q.k), document.querySelector('.tqb').textContent, document.querySelector('.tqb').getAttribute('aria-valuenow')]), [[1, 1, 1], was, 'Question 4 sur 10', '3']);
 q = await play(p, true); await p.waitForSelector('.vicend'); is('repris puis fini', [q.length, (await state(p))[0]], [7, 22]); await p.close();
 },
 // English (after CON-204): a Year 2 child, from the first letters to two thirds of Year 2; whatever the number of levels

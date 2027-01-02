@@ -1,5 +1,12 @@
 [
   {
+    "version": "4.193.0",
+    "date": "2027-01-02",
+    "notes": [
+      "Combat de placement : Paillou n'a plus de cœurs, une barre « Question 3 sur 9 » avance à chaque réponse."
+    ]
+  },
+  {
     "version": "4.192.0",
     "date": "2027-01-02",
     "notes": [
