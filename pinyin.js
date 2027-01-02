@@ -54,6 +54,7 @@ window.PINYIN={
 "一刻":"yí kè",
 "一刻钟":"yí kè zhōng",
 "一刻钟有多少分钟":"yí kè zhōng yǒu duō shǎo fēn zhōng",
+"一动不动":"yí dòng bu dòng",
 "一半就是平均分成两份":"yí bàn jiù shì píng jūn fēn chéng liǎng fèn",
 "一半是多少":"yí bàn shì duō shǎo",
 "一双鞋":"yì shuāng xié",
