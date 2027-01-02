@@ -1,8 +1,8 @@
 {
-  "v": "202701020814",
-  "version": "4.196.0",
+  "v": "202701021501",
+  "version": "4.197.0",
   "date": "2027-01-02",
   "notes": [
-    "Orthographe et Lecture : quand le cadeau d'un monstre est déjà gagné dans une autre langue, l'app le dit avec le drapeau, avant le combat et à la victoire."
+    "Mini-jeux : les Bouboules sont refaites, avec quatre façons de jouer (bocal, relier, bulles, train), onze niveaux dans onze lieux et trois cœurs."
   ]
 }
