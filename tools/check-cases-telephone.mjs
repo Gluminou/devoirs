@@ -29,6 +29,14 @@ for (const [W, H] of [[360, 740], [390, 844]]) {
     if (r.ok > r.H) bad.push(`${W}×${H} : « Valider » ${Math.round(r.ok - r.H)} px sous le bas de l'écran`);
   }
   await p.close();
+  // JEU-215 : en combat aussi, tous les indices ouverts, le bouton vert reste à l'écran (il était 200 px plus bas)
+  p = await ouvrir(W, H, { ...base, 'devoirs.lvl.maths': '22', 'devoirs.place.maths': S({ L: 0, d: '2026-12-20' }), 'devoirs-content': S({ sections: ['maths'], maths: { count: 10, exercises: [{ id: 'mystere', type: 'mystere', title: 'Le nombre mystère', max: 100 }] } }) });
+  const f = await p.evaluate(async () => { const wait = ms => new Promise(f => setTimeout(f, ms)); window.placeNeeded = () => false; window.speak = () => Promise.resolve();
+    const long = []; for (let s = 1; s < 4000 && long.length < 15; s++) { const q = make({ t: 'mystere', m: 100, s }); if (q.mystery.clues.length === 4 && q.mystery.raw.some(c => /^dg|^dl/.test(c[0]))) long.push(q); }
+    window.buildTest = () => long; location.hash = '#x'; await wait(30); location.hash = '#maths/test'; await wait(500); document.getElementById('fight')?.click(); await wait(1500); document.querySelectorAll('#ftip,.gtip').forEach(x => x.remove());
+    let max = 0; for (let k = 0; k < 4; k++) { max = Math.max(max, document.getElementById('mok')?.getBoundingClientRect().bottom ?? 1e9); document.getElementById('mnext')?.click(); await wait(60); } return { n: long.length, max, H: innerHeight }; });
+  if (!f.n || f.max > f.H) bad.push(`${W}×${H}, combat : le bouton vert du nombre mystère ${f.n ? Math.round(f.max - f.H) + ' px sous le bas de l\'écran' : 'introuvable'}`);
+  await p.close();
   // l'accueil, à la première visite : Gribouille explique les défis du jour
   p = await ouvrir(W, H, { ...base, 'devoirs-content': S({ sections: ['orthographe', 'lecture', 'maths', 'geo', 'science'], science: { questions: [] }, geo: {}, maths: { count: 10, exercises: [{ id: 'add', type: 'add', max: 20, title: 'Additions' }] } }) });
   await p.evaluate(() => { window.placeNeeded = () => false; window.ftuePicking = () => false; HOMEKEEP = {}; location.hash = ''; route(); }); await p.waitForTimeout(1500);

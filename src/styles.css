@@ -216,19 +216,48 @@ main:empty{display:none}
 /* CON-48 to CON-52: pictures as choices (clocks, grid copies), the patterns, the two purses, the big number */
 /* JEU-52: the victory screen waits behind the present */
 /* CON-68: placing the small hand, and the mixed-up pictures to count into a table */
-/* CON-70 the mystery number: clues, then the table of numbers in rows of ten; a crossed number fades with a red stroke */
-.mclues{margin:6px auto 4px;padding-left:1.6em;max-width:34em;text-align:left;font-size:1.15em;line-height:1.5}.mclues li.new{font-weight:700}
-.mysgrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;width:min(100%,620px);margin:8px auto;touch-action:none;user-select:none;-webkit-user-select:none}
-.mysgrid .mc{min-height:44px;padding:0;border-radius:10px;font:700 clamp(15px,3.6vw,21px) var(--display,inherit);background:var(--card);border:2px solid currentColor;color:inherit;position:relative}
-.mysgrid .mc[aria-pressed=true]{opacity:.35}.mysgrid .mc[aria-pressed=true]::after{content:'';position:absolute;left:12%;right:12%;top:50%;border-top:3px solid #E5484D;transform:rotate(-35deg)}
-.mysgrid .mc.ok{background:#2F9E5B;color:#fff;opacity:1}.mysgrid .mc.no{background:#E5484D;color:#fff;opacity:1}.mysgrid .mc.ok::after,.mysgrid .mc.no::after{display:none}
-/* ART-45 (31/12, campagne de test du CP): on a phone the ten columns made cells 24 to 31 px wide, and a finger crossed out the
-   neighbour. Below 520 px the grid has five columns (cells of 55 px and more), a ten keeps its two rows, with a little gap
-   between two tens; « Écouter » and « Indice suivant » share one line, and the line « Le nombre mystère » (the exercise's
-   title, just above) is left out. */
-@media (max-width:520px){.mysgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 8px;width:100%;margin:4px auto}.mysgrid .mc{min-height:36px;font-size:19px}#view:has(>.mysgrid)>.ql{display:none}#view:has(>.mysgrid){gap:8px}#view:has(>.mysgrid)>.fb:empty{display:none}
- .mysgrid .mc:nth-child(n+11):is(:nth-child(10n+1),:nth-child(10n+2),:nth-child(10n+3),:nth-child(10n+4),:nth-child(10n+5)){margin-top:6px}
- .row:has(>#mnext){flex-wrap:nowrap;gap:8px}.row:has(>#mnext)>.btn{padding-left:12px;padding-right:12px;white-space:nowrap}}
+/* CON-70, JEU-215 (2/1/2027) the mystery number: the clues are cards, then the table of numbers in rows of ten. A crossed number
+   sinks into the page (flat, pale, one stroke) so that the ones left stand out; the last one turns gold. Below 520 px: five columns
+   (ART-45, cells wide enough for a finger), and only the clue she is on is written, the others keep their number. */
+.myst{display:grid;gap:12px;justify-items:center;width:min(100%,720px);margin:0 auto}.myst>.pb{margin:0;text-wrap:balance}
+.myst.solo{grid-template-columns:auto minmax(0,1fr);column-gap:18px}.myst.solo>.mwho{grid-row:1/3}.myst.solo>.pb{align-self:end;justify-self:start;text-align:left}.myst.solo>.mysgrid{grid-column:1/-1}
+.mwho{position:relative;width:124px;height:132px;display:grid;place-items:center;align-self:center}#mwho>:not(b){width:100%;height:100%;object-fit:contain;transition:filter .35s}#mwho:not(.found)>:not(b){filter:brightness(0) invert(30%) sepia(60%) saturate(1100%) hue-rotate(225deg)!important}
+.mwho>b{position:absolute;inset:0;display:grid;place-items:center;font:700 64px var(--display);color:#fff;transition:.3s}
+#mwho ellipse{display:none}#mwho.found>:not(b){animation:mwpop .5s}.myst.end .mwho>b{inset:auto -6px -4px auto;min-width:50px;height:46px;padding:0 8px;box-sizing:border-box;font-size:28px;border-radius:23px;background:#1E8A52;border:3px solid #fff}
+@keyframes mwpop{40%{transform:scale(1.14) rotate(-4deg)}70%{transform:scale(.97)}}
+.mclues{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.mcl{display:flex;align-items:center;gap:10px;min-height:54px;padding:6px 12px 6px 8px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 18px/1.25 var(--body);text-align:left}
+.mcl>i{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:600 18px var(--display);background:var(--accent);color:var(--accent-ink)}
+.mcl>.t{flex:1;min-width:0;text-wrap:balance}.mcl>.t b{font:700 1.3em/1 var(--display);color:color-mix(in srgb,var(--accent) 75%,var(--ink))}.mcl>.hear{flex:none;font-size:22px;line-height:1}
+.mcl.cur{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--card))}
+.mcl.shut{border-style:dashed;background:transparent}.mcl.shut>i{background:var(--line);color:var(--ink)}.mcl.shut[disabled]{opacity:.5}
+.mcl.nxt{border:2px solid var(--accent)}.mcl.nxt>i{background:var(--accent);color:var(--accent-ink)}.mcl.nxt>.t::after{content:'';display:inline-block;margin-left:8px;border:7px solid transparent;border-left:10px solid var(--accent);border-right:0;vertical-align:-1px}
+.mks{flex:none;display:flex;flex-direction:column;gap:2px}.mckd{font:600 17px/1.35 var(--display);border-radius:9px;padding:0 8px;text-align:right;white-space:nowrap;color:#fff}.mckd.ok{background:#1E8A52}.mckd.no{background:#C93545}
+.mysgrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;width:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+.mysgrid .mc{min-height:54px;padding:0;border-radius:13px;font:600 25px var(--display,inherit);background:var(--card);border:2px solid color-mix(in srgb,var(--accent) 55%,var(--line));box-shadow:0 3px 0 color-mix(in srgb,var(--accent) 30%,var(--line));color:var(--ink);position:relative;transition:transform .12s,background .15s}
+.mysgrid .mc[aria-pressed=true]{background:transparent;border-color:transparent;box-shadow:none;color:color-mix(in srgb,var(--ink) 42%,transparent);transform:scale(.9)}
+.mysgrid .mc[aria-pressed=true]::after{content:'';position:absolute;left:22%;right:22%;top:calc(50% - 1.5px);border-top:3px solid #E5484D;border-radius:3px;transform:rotate(-28deg);opacity:.75}
+.mysgrid.last .mc[aria-pressed=false]{background:#FDE047;border-color:#2B1E3F;box-shadow:0 3px 0 #F2A900;color:#2B1E3F;transform:scale(1.12);z-index:1}
+.mysgrid .mc:is(.ok,.no){color:#fff;border-color:transparent;box-shadow:none;transform:scale(1.08);z-index:1}.mysgrid .mc.ok{background:#1E8A52}.mysgrid .mc.no{background:#C93545}.mysgrid .mc:is(.ok,.no)::after{display:none}
+.mbar{align-items:center}.mbar[hidden]{display:none}.mbar>#mok{min-width:250px}.mbar>#mok.wait{background:var(--paper);color:var(--muted);border:2px dashed var(--line);box-shadow:none}.mbar>#mundo[disabled]{opacity:.4}
+#view:has(>.myst)>.fb:empty{display:none}
+body.battle .myst{gap:8px}body.battle .mcl{min-height:46px;padding-block:3px;font-size:17px}body.battle .mysgrid .mc{min-height:46px}
+@media (min-width:700px) and (min-height:1000px){.mcl{min-height:62px;font-size:20px}.myst.solo .mysgrid .mc{min-height:66px;font-size:28px}body.battle .mysgrid .mc{min-height:58px}}
+/* after the answer, where the room is short, only the tens of the right number and of hers stay: the correction comes up */
+@media (max-width:520px),(max-height:900px){.myst.end .mc.gone{display:none}}@media (max-height:1100px){body.battle .myst.end .mc.gone{display:none}}
+@media (min-width:521px) and (max-height:900px){.mysgrid .mc{min-height:46px}.mwho{width:104px;height:110px}.mcl{min-height:48px;padding-block:3px}}
+@media (max-width:520px){.myst,body.battle .myst{gap:7px}.myst.solo{column-gap:10px}.myst.solo>.mwho{grid-row:1}.myst.solo>.pb{align-self:center}.myst.solo>.mclues{grid-column:1/-1}
+ .mwho{width:62px;height:66px}.mwho>b{font-size:34px}.myst.end .mwho>b{min-width:36px;height:30px;font-size:18px;border-width:2px;padding:0 5px}
+ .myst>.pb{font-size:18px;line-height:1.3}
+ .mclues{display:flex;flex-wrap:wrap;gap:6px}.mcl,body.battle .mcl{order:2;min-height:38px;padding:2px 10px 2px 4px;font-size:16px;gap:7px}.mcl>i{width:28px;height:28px;font-size:16px}
+ .myst .mcl.cur{order:1;flex:1 1 100%;min-height:44px}.mcl:not(.cur,.shut)>:is(.t,.hear){display:none}.mcl:not(.cur,.shut),.mcl.shut:not(.nxt){padding-right:4px}.mcl.shut:not(.nxt)>.t{display:none}
+ .myst.end .mclues .mcl{order:1;flex:1 1 100%;padding-right:6px}.myst.end .mcl>.t{display:block}.mks{flex-direction:row}
+ .mysgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 6px}.mysgrid .mc,body.battle .mysgrid .mc{min-height:34px;font-size:20px;border-radius:10px;box-shadow:none}
+ .mysgrid .mc:nth-child(n+11):is(:nth-child(10n+1),:nth-child(10n+2),:nth-child(10n+3),:nth-child(10n+4),:nth-child(10n+5)){margin-top:5px}
+ body.battle #view:has(>.myst)>.qcat,body.battle .myst.more>.pb{display:none}body.battle .mbar>.btn{min-height:46px;padding-block:4px}body.battle .mysgrid .mc:nth-child(n){margin-top:0}body.battle .mysgrid{gap:5px 6px}
+ .mbar{flex-wrap:nowrap;gap:8px}.mbar>.btn{white-space:nowrap;padding-inline:12px}.mbar>#mok{min-width:0;flex:1;font-size:18px}}
+@media (max-width:520px) and (max-height:780px){body.battle .mysgrid .mc{min-height:32px}body.battle .mysgrid{gap:4px 6px}body.battle .myst{gap:5px}body.battle .mcl{min-height:32px;line-height:1.15}body.battle .mbar>.btn{min-height:42px}}
+@media (prefers-reduced-motion:reduce){.mwho>*,.mysgrid .mc{transition:none;animation:none!important}}
 .setclk{display:grid;place-items:center;touch-action:none;cursor:pointer}.setclk svg{width:min(260px,70vw);height:auto}.shape:is(.clock,.jauge) text{font-family:var(--display)}.jauge{width:auto;height:clamp(230px,34vh,300px)}
 .mixb{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;max-width:420px;margin:8px auto;padding:10px;border:3px dashed var(--muted);border-radius:16px;font-size:30px;line-height:1.1}
 .tbl .gap{display:inline-block;min-width:1.6em;border:3px solid var(--accent,#F2A900);border-radius:8px;text-align:center}

@@ -21,6 +21,8 @@ function gestePlan(){const v=view();if(!v||!v.querySelector('.dots')||$('nx')||d
  // CON-186 (ChatGPT, lot 4): the full stop is a label to place too. Shown on an example of two bars without a word, so that the
  // hand says nothing of her sentence
  if(v.querySelector('.lbank [data-dot]')&&$('lline'))return{k:'point',els:[],demo:1};
+ // JEU-215: « Le nombre mystère », the finger slides over numbers side by side that the first clue rules out
+ if(v.querySelector('.mysgrid')){const q=window.__mathQ,c=q&&q.mystery&&q.mystery.raw[0];if(!c)return null;const bad=all('.mysgrid .mc[aria-pressed=false]').filter(b=>!mysOk(c,+b.dataset.n)),t=b=>Math.floor((+b.dataset.n-q.mystery.grid[0])/5),out=bad.filter(b=>t(b)===t(bad[0]));return out.length?{k:'barre',els:out,slide:1}:null}
  if(v.querySelector('.pad'))return{k:'chiffres',els:[...all('[data-k="1"]'),...all('[data-k="5"]'),...all('[data-k="9"]'),...all('[data-k="ok"]')]};
  const keys=all('.kbd [data-c],.kbd [data-act="ok"]');
  if(keys.length>9)return{k:'lettres',els:[keys[1],keys[Math.floor(keys.length/2)],keys[keys.length-1]]};
@@ -32,7 +34,7 @@ function gesteShow(p){gesteStop();if(p.demo)p={k:p.k,els:gesteDot()};const h=doc
  const step=()=>{if(n!==GESTE.n||!h.isConnected)return;const e=p.els[i++];if(!e||!e.isConnected){h.classList.add('out');setTimeout(()=>h.remove(),300);return}
   let r=e.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight-10){e.scrollIntoView({block:'center'});r=e.getBoundingClientRect()} // the green tick may be under the edge of an iPad
   h.style.transform=`translate(${Math.round(r.left+r.width/2-14)}px,${Math.round(r.top+Math.min(r.height*.55,r.height-6))}px)`;
-  h.classList.remove('tap');setTimeout(()=>{if(n===GESTE.n)h.classList.add('tap')},520);setTimeout(step,1050)};
+  if(!p.slide||i===1)h.classList.remove('tap');setTimeout(()=>{if(n===GESTE.n)h.classList.add('tap')},520);setTimeout(step,p.slide&&i>1?420:1050)};
  h.style.transform=`translate(${Math.round(innerWidth/2)}px,${innerHeight+20}px)`;void h.offsetWidth;step();if(p.say)speak(p.say,UI_VOICE,.9)}
 // the example of the full stop, over the empty line: two bars, then the stop goes to the end when the hand touches it
 function gesteDot(){const r=$('lline').getBoundingClientRect(),d=document.createElement('div');d.id='gestex';d.setAttribute('aria-hidden','true');
