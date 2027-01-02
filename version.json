@@ -1,8 +1,9 @@
 {
-  "v": "202701020438",
-  "version": "4.186.0",
+  "v": "202701020512",
+  "version": "4.188.0",
   "date": "2027-01-02",
   "notes": [
-    "Lecture en anglais : 35 niveaux au lieu de 20, avec de nouveaux mots, phrases et textes, et un combat de placement. Aucun monstre battu n'est perdu."
+    "Géographie : « Touche le continent… » accepte maintenant tout le continent (les pandas, c'est toute l'Asie).",
+    "Version d'essai des familles : un bouton « Un bug ? » envoie la photo de l'écran et un mot du parent."
   ]
 }

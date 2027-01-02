@@ -172,6 +172,19 @@ for (const ui of ['fr', 'en', 'zh']) {
     const m = await show(); if (!m) { check(`${kind}, ${id} : l'endroit est sur la carte`, false); continue; }
     for (const i of m.good) check(`${kind}, ${id} : le plus petit morceau et les deux bords comptent`, await tap(i) === 'juste');
     check(`${kind}, ${id} : à côté est faux`, await tap(m.wrong) === 'faux'); }
+  // Les questions dessinées de geoq.js (« Touche le continent des pandas ») : on répond en touchant n'importe quel pays du
+  // continent, et c'est le continent entier qui s'entoure. De 4.179 à 4.187, la Chine y était comptée fausse.
+  const banque = await p.evaluate(() => { const out = [];
+    for (const k of Object.keys(GEOQ)) for (const id of Object.keys(GEOQ[k])) { let q = null; try { q = makeGeo({ k, f: 'q', id, s: 1 }); } catch (e) {} if (!q || !q.map || !q.map.tap) continue;
+      const play = f => { battle = null; runChoice({ id: k, title: 'Piège' }, [1, 2].map(() => makeGeo({ k, f: 'q', id, s: 1 })), false, { cat: 'geo' }); const el = f(), hit = () => el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        hit(); const vise = document.querySelectorAll('.map .aimg path').length / 2; hit(); const d = document.querySelector('.dot'); return [d.classList.contains('ok') ? 'juste' : d.classList.contains('no') ? 'faux' : 'rien', vise]; };
+      const L = () => [...document.querySelectorAll('.map .rg')], own = () => [...document.querySelectorAll('.map ' + q.good)], err = []; play(() => L()[0]); const n = own().length; if (!n) err.push("la réponse n'est pas sur la carte");
+      for (const j of new Set([0, n >> 1, n - 1])) { if (!n) break; let nom = ''; const [r, v] = play(() => { const el = own()[j]; nom = el.dataset.id; return el; }); if (r !== 'juste') err.push(`${nom} compté ${r}`); if (v !== n) err.push(`${v} morceau(x) entouré(s) sur ${n}`); }
+      const [r] = play(() => L().find(x => !x.matches(q.good))); if (r !== 'faux') err.push(`à côté compté ${r}`);
+      out.push([`${k}, ${id} « ${q.say} »`, err]); }
+    return out; });
+  check(`questions à toucher de geoq.js trouvées (${banque.length})`, banque.length >= 9);
+  for (const [nom, err] of banque) check(`${nom} : ${err.join(' ; ')}`, !err.length);
   await p.context().close();
 }
 await b.close(); srv.close();

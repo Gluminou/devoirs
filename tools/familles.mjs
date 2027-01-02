@@ -7,6 +7,8 @@
 //   node tools/familles.mjs                 réécrit familles.json si le contenu ou les codes ont changé (avant chaque version :
 //                                           tools/release.json). Sans ../devoirs-data à côté, ne fait rien.
 //   node tools/familles.mjs --codes 8       ajoute des codes jusqu'à en avoir 8, puis réécrit familles.json
+//   node tools/familles.mjs --empreintes    donne le SQL qui fait connaître les familles au serveur des bugs (BIZ-60) : leur
+//                                           numéro et l'empreinte du code, jamais le code. À rejouer après de nouveaux codes.
 //   --contenu F --fichier-codes F --sortie F   autres chemins (tests)
 //
 // Retirer un code : l'enlever de familles-codes.json et relancer. La famille déjà entrée garde son jeu.
@@ -31,6 +33,11 @@ if (voulus) {
   writeFileSync(fCodes, JSON.stringify(secret, null, 1) + '\n');
 }
 if (!secret || !secret.codes.length) { console.error(`familles.json : ${fCodes} introuvable ou vide (node tools/familles.mjs --codes 8, ou mettre devoirs-data à jour).`); process.exit(1); }
+
+if (process.argv.includes('--empreintes')) {
+  const l = secret.codes.map(x => `(${+x.n}, '${createHash('sha256').update('mm-bug|' + x.code.toUpperCase().replace(/[^A-Z0-9]/g, '')).digest('hex')}')`);
+  console.log(`insert into public.familles (n, h) values\n  ${l.join(',\n  ')}\non conflict (n) do update set h = excluded.h;`); process.exit(0);
+}
 
 const c = JSON.parse(readFileSync(fContenu, 'utf8'));
 c.child = ''; c.flashcards = []; c.reading = [];

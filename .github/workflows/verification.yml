@@ -326,6 +326,10 @@ jobs:
       # BIZ-59 (Glums, 2 janvier 2027) : un questionnaire pour le parent, un pour l'enfant, à quatre moments de l'essai.
       - name: Les questionnaires des familles arrivent au bon moment
         run: node tools/check-questionnaires.mjs
+      # BIZ-60 (Glums, 2 janvier 2027) : « Un bug ? » dans la version des familles et le serveur qui reçoit les bugs
+      # (serveur-bugs/), sur un vrai Postgres : rien ne part sans un parent, et personne ne lit ce qui est reçu.
+      - name: Signaler un bug depuis la version des familles
+        run: node tools/check-bugs.mjs
       - name: Onglet « À propos » de l'Espace parents (PAR-95, PAR-96)
         run: node tools/check-apropos.mjs
 

@@ -295,9 +295,9 @@ function geoWhy(q,why){if(why){q.why=why;q.fixShow=q.fix;q.fix=q.fix+' '+why}ret
 function bankGeo(sp){const {k,id}=sp,B=window.GEOQ&&GEOQ[k]&&GEOQ[k][id];if(!B)return null;const r=B();
  const q=Object.assign({type:k,kind:k,form:'q',id,spec:{k,f:'q',id,s:sp.s},cat:GKIND[k][0],icon:GKIND[k][1],k:k+':q:'+id+(r.v?':'+r.v:''),statKey:gKey(k),missKey:GMISS,catId:'geo'},r);
  if(q.choices){q.labels=Object.assign({},q.labels);q.choices.forEach(c=>{if(q.labels[c]==null)q.labels[c]=cap(gname(c).n)})}
- // where the pin with her head drops after a right answer
+ // where the pin with her head drops after a right answer; q.cont: the answer is a continent, any of its countries counts
  const a=q.a;if(q.map&&GEO.feat&&GEO.feat[a]){q.pinF=a;q.good=`[data-f="${a}"]`;return q}
- if(q.map){if(OCEAN_PIN[a])q.pinO=a;else if(CONT_PIN[a]){q.pin=CONT_PIN[a];q.art=a}else if(window.GEO.regions.some(x=>x.id===a)){q.pin=a;q.art=contOf(a)}}
+ if(q.map){if(OCEAN_PIN[a])q.pinO=a;else if(CONT_PIN[a]){q.pin=CONT_PIN[a];q.art=a;q.cont=true}else if(window.GEO.regions.some(x=>x.id===a)){q.pin=a;q.art=contOf(a)}}
  q.good=OCEAN_PIN[a]?`[data-o="${a}"]`:CONT_PIN[a]?`[data-c="${a}"]`:`[data-id="${a}"]`;
  if(!q.labels)q.show=cap(gname(a).n);return q}
 const formsOf=k=>GBANK(k)?['q']:k==='flags'?['flag','flagname']:k==='continent'?['cont']:k==='capitals'?['cap','capof']:['tap','which'];
