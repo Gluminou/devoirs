@@ -80,6 +80,11 @@ function lgNext(c,V=lgCounts(c)){const top=lgMax(V);for(let n=1;n<=top;n++)if(!l
 function lgBonusLine(c){if(!lgSubs().includes(c)||lgBonusN()>=ladderOf('dictee').length)return '';const V=lgCounts(c),at=lgNext(c,V);if(!at)return '';
  return `<p class="bonusline"><span class="bic">🏅</span> <span>${pl(at,tt('Cadeau bonus : {n} monstre par langue',{n:at}),tt('Cadeau bonus : {n} monstres par langue',{n:at}))}</span> ${catLangs(c).map((l,i)=>{const w=V[i][0],ok=w>=at||V[i][1]<at;
   return `<span class="bfl${ok?' ok':''}">${LANGS[l].flag} ${ok?'✓':w+' / '+at}</span>`}).join(' ')}</p>`}
+/* JEU-220 (two bugs sent by Glums on 2/1/2027: « je n'ai rien gagné pourquoi ? »): a monster whose present was already won in
+   another language gives nothing (JEU-209), and nothing said so. Before the fight and on the victory page, the flag says where
+   that present was won. L = the level of the fight; to be called before the victory is kept, or with a level just beaten. */
+function giftHad(cat,lang,L){if(!langCat(cat)||isAgain(cat,lang))return '';const w=[...new Set([...Object.keys(LANGS),...profLangs()])].filter(l=>l!==lang&&gotMon(cat,l,L));
+ return w.length?`<p class="bonusline gifthad">${ico('chest')} <span>${tt('Cadeau de ce monstre : déjà gagné')}</span> <span class="bfl ok">${w.map(l=>LANGS[l].flag).join(' ')} ✓</span></p>`:''}
 // how many monsters she has beaten in a subject, every language shown on its page together (not the count of its presents)
 // JEU-75: the monsters really met and beaten (a child placed further does not count the skipped ones)
 // LOC-22: only the languages the page shows, so the bravo matches the rows under it after a change of language

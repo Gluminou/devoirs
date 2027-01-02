@@ -152,6 +152,8 @@ p = await child({ 'devoirs.langs': ['fr-FR', 'en-GB'] }); T = await table(p, 'le
 is('lecture : deux monstres en français', [...await win(p, 'lecture', 'fr-FR'), ...await win(p, 'lecture', 'fr-FR')], ['lecture 1 ' + T[0], 'lecture 2 ' + T[1]]);
 is('lecture : le monstre 1 en anglais, un bonus et rien d\'autre', [await win(p, 'lecture', 'en-GB'), await p.evaluate(() => [rowsWon('lecture'), lgBonusN()])], [[await p.evaluate(() => 'dictee 1 ' + ladderOf('dictee')[0])], [[1, 2], 1]]);
 is('lecture : rien d\'annoncé pour une ligne déjà gagnée', await p.evaluate(() => nextGift('lecture', 'en-GB')), '');
+// JEU-220: that fight says, before and after, where its present was won; a fight that gives a present, or the only language, never does
+is('lecture : le combat sans cadeau dit où il a été gagné', await p.evaluate(() => { const t = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); }; return [t(giftHad('lecture', 'en-GB', 1)), giftHad('lecture', 'en-GB', 2), giftHad('maths', '', 0)]; }), ['Cadeau de ce monstre : déjà gagné 🇫🇷 ✓', '', '']);
 await win(p, 'lecture', 'en-GB'); is('lecture : un monstre de plus en anglais seulement', [await win(p, 'lecture', 'en-GB'), await p.evaluate(() => lgBonusN())], [['lecture 3 ' + T[2]], 2]); await p.close();
 p = await child({ 'devoirs.langs': ['fr-FR', 'en-GB'], 'devoirs.lvl.lecture.fr-FR': 20, 'devoirs.lvl.lecture.en-GB': 20, 'devoirs.seen.lecture': 20 });
 is('lecture : la fin du programme français seule n\'est pas un bonus', [await win(p, 'lecture', 'fr-FR').then(x => x.length), await p.evaluate(() => lgBonusN())], [1, 0]); await p.close();
