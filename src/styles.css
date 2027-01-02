@@ -1858,7 +1858,7 @@ html.cataon{overflow:hidden} /* a mini-game over the whole screen */
 .glbar b{position:absolute;inset:0;display:grid;place-items:center;font-size:21px;font-weight:700}.glbar img{position:absolute;top:50%;height:86%;transform:translate(-50%,-50%);transition:transform .3s,opacity .3s}.glbar img.got{opacity:0;transform:translate(-50%,-50%) scale(2)}.gl .bblives img{width:clamp(22px,4vw,32px);height:auto}
 .glclock{grid-column:2;grid-row:2;height:14px}.glclock i{width:100%;background:#22C55E;transition:none}.glclock[hidden]{display:none}
 /* JEU-166 « Tchac ! » and JEU-167 « La Tour des monstres »: their bar and their hearts, their pictures */
-.fru .glbar i{background:#4ADE80}.tou .glbar i{background:#FDE047}.fru .bblives img,.tou .bblives img{width:clamp(24px,4vw,34px);height:auto}
+.fru .glbar i{background:#4ADE80}.tou .glbar i{background:#FDE047}.cta .glbar{display:none}.af-chateaux .afhero{inset:0}.fru .bblives img,.tou .bblives img,.cta .bblives img{width:clamp(24px,4vw,34px);height:auto}
 .martch img{position:absolute;inset:auto 6% 0;width:88%;height:70%}.martch i{position:absolute;top:-4%;width:52%;height:52%}.martch i img{inset:0;width:100%;height:100%}
 .martch i:nth-of-type(1){left:4%;transform:rotate(-24deg);clip-path:inset(-10% 50% -10% -10%)}.martch i:nth-of-type(2){right:4%;transform:rotate(24deg);clip-path:inset(-10% -10% -10% 50%)}
 .martou img{position:absolute;width:46%;height:46%}.martou img:nth-child(1){bottom:-2%;left:26%}.martou img:nth-child(2){bottom:28%;left:32%;transform:rotate(5deg)}.martou img:nth-child(3){bottom:58%;left:25%;transform:rotate(-7deg)}

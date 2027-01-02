@@ -26,7 +26,8 @@ const bad = [];
 // JEU-108 + ART-27 (26/12): « Combat » sentences of Gribouille recorded once Glums said yes (04:59 UTC); list empty again
 // SON-29 (26/12): the sentences of « Mes défis » recorded the same day (Glums' OK, 10:06 UTC); list empty again
 // SON-39 (29/12): « Le temps est écoulé ! » recorded (Glums' OK, 08:36 UTC); list empty again
-const ATTENTE = new Set(), attente = [];
+// JEU-211 (2/01/2027): « La Catapulte », 11 rules and 5 announces of the present, in French and in English, recorded the same day (Glums' OK, 06:16 UTC); list empty again
+const ATTENTE = new Set([]), attente = [];
 const CONNUS = new Set(`13-maths.js:mh 64-corrections-lues.js:s 02-sons-et-voix.js:text,lang,rate 02-sons-et-voix.js:text
 03-ecrans.js:b.dataset.n 03-ecrans.js:say 03-ecrans.js:b.dataset.w
 07-exercices-et-sieste.js:tt('Le 07-exercices-et-sieste.js:napSay(c.ex.length)

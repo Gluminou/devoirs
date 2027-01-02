@@ -26,6 +26,7 @@ const places = {}; // JEU-185: the window and « Jouer ! » at the same place in
 const { ctx, p, err } = await open('#minijeux'), ids = await p.evaluate(() => Object.values(MINI).map(m => m.id));
 if (err.length) bad.push('#minijeux : ' + err.join(' ; ')); await ctx.close();
 await Promise.all(ids.map(async id => { const { ctx, p, err } = await open('#minijeux/' + id);
+  if (id === 'chateaux') await p.evaluate(() => miniCatapulte('histoire')); // the French CP does not show History
   // JEU-168, JEU-185: every game opens on the same screen, a window and a card, whole on every screen (nothing to scroll, no part over another, levels wide
   // enough for a finger), with a theme too; a closed level says why; « Jouer ! » starts the game
   if (!await p.$('.affiche')) bad.push(id + " : l'affiche ne s'ouvre pas");
@@ -81,6 +82,24 @@ await Promise.all(ids.map(async id => { const { ctx, p, err } = await open('#min
         if (!T) return run(true) + ' ' + run(false); return run(false); }, { l, T });
       if (r !== (T ? 'end' : 'party end')) bad.push(`${id} : niveau ${l}, ${r}`); }
     await p.evaluate(T => { miniPick = {}; T ? miniTour('orthographe') : miniTchac('geo'); }, T); await p.click('#cgo'); await p.waitForTimeout(300); if (!await p.$('#mstage')) bad.push(id + ' : « Jouer ! » ne lance pas la partie');
+    await p.click('.msquit'); await p.waitForTimeout(200); if (await p.$('#mstage')) bad.push(id + ' : la croix ne ferme pas le jeu'); }
+  // JEU-211: the poster wins by itself; every level can be won by who aims (kAuto, the finger of the poster) and is lost by who does nothing
+  // useful; the cross leaves nothing behind
+  if (id === 'chateaux') {
+    for (const f of await p.evaluate(() => [...CAT_M.flatMap(L => L.parts || [L]).map(L => `art/decor/${L.bg}.webp`), ...Array.from({ length: 10 }, (_, i) => [`art/cata/cata-${i}.webp`, `art/cata/cata-${i}-bras.webp`]).flat(), 'art/mon/histoire-22.webp', 'art/item/histoire-e8.webp'])) if (!existsSync(join(root, f))) bad.push(`${id} : dessin absent, ${f}`);
+    await p.evaluate(id => store.set('devoirs.mini.' + id + '.open', 10), id);
+    const r = await p.evaluate(() => { const out = [], wait = window.setTimeout, anim = Element.prototype.animate, end = window.miniEnd; Element.prototype.animate = () => ({});
+      const run = (l, how) => { miniPick.chateaux = l; let Q = [], now = 0, res = '', box = null; window.setTimeout = (f, ms) => { Q.push([now + (ms || 0), f]); return 0; }; window.miniEnd = (a, b, c, d, won) => { res = won ? 'gagné' : 'perdu'; };
+        if (how === 'affiche') { box = document.createElement('div'); box.style.cssText = 'position:fixed;inset:0;width:420px;height:420px'; document.body.append(box); } catPlay('histoire', box); const at = () => box ? _miniDemo : _cat;
+        for (let t = 0, w = 1; t < 300 && !res; t += 1 / 30) { now += 1000 / 30; for (const q of Q.filter(q => q[0] <= now)) { Q.splice(Q.indexOf(q), 1); q[1](); } if (res) break; const S = at(), D = S.dev; if (how === 'vise' && !S.auto) kAuto(S);
+          // who throws at the ground, or leaps when it is wrong
+          if (how === 'perd' && D.mode === 'play' && (w -= 1 / 30) < 0) { w = 1.2; if (D.k === 'leap') { const n = D.N[D.at], m = D.N[D.at + 1], g = D.ang(n), o = D.spot(n); let x = o.x, y = o.y, vy = -Math.sin(g) * D.V0, d = 9; for (let q = 0; q < 2.6; q += .02) { vy += D.GR * .02; x += Math.cos(g) * D.V0 * .02; y += vy * .02; const z = D.spot(m, q); d = Math.min(d, Math.hypot(z.x - x, z.y - y)); } w = .1; if (!D.fly && d > D.r + .2) D.leap(); } else if (D.k !== 'guard' && !D.b && !D.cool) D.shoot({ x: -.3, y: -.15 }); }
+          S.tick(1 / 30); if (box && ['party', 'end'].includes(at().dev.mode)) res = at().dev.mode === 'party' ? 'gagné' : 'perdu'; }
+        at().stop(); if (box) box.remove(); window.setTimeout = wait; return res; };
+      for (let l = 0; l <= 10; l++) for (const [how, want] of [['affiche', 'gagné'], ['vise', 'gagné'], ['perd', 'perdu']]) { let w = ''; for (let i = 0; i < 4 && w !== want; i++) w = run(l, how); if (w !== want) out.push(`niveau ${l}, ${how} : ${w || 'ne finit pas'}`); }
+      Element.prototype.animate = anim; window.miniEnd = end; return out; });
+    bad.push(...r.map(x => `${id} : ${x}`));
+    await p.evaluate(() => { miniPick = {}; miniCatapulte('histoire'); }); await p.click('#cgo'); await p.waitForTimeout(300); if (!await p.$('#mstage')) bad.push(id + ' : « Jouer ! » ne lance pas la partie');
     await p.click('.msquit'); await p.waitForTimeout(200); if (await p.$('#mstage')) bad.push(id + ' : la croix ne ferme pas le jeu'); }
   if (err.length) bad.push(id + ' : ' + err.join(' ; ')); await ctx.close(); }));
 for (const [name, at] of Object.entries(places)) if (new Set(Object.values(at)).size > 1) bad.push(`affiche ${name} : la structure change d'un jeu à l'autre, ${JSON.stringify(at)}`);

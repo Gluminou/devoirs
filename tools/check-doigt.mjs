@@ -59,7 +59,7 @@ await Promise.all([
   (async () => { // the poster of each game, touched on its drawing; the levels at the end
     const { p } = await open();
     const seen = () => p.waitForTimeout(900); // Chrome turns no touch into a click on a page drawn less than half a second ago
-    for (const id of ['bouboules', 'memory', 'motsmeles', 'glouton', 'tchac', 'tour']) {
+    for (const id of ['bouboules', 'memory', 'motsmeles', 'glouton', 'tchac', 'tour', 'chateaux']) {
       await p.evaluate(id => { const c = miniCat(id); header(MINI[c].name(), '#minijeux'); MINI[c].play(c); }, id); await seen(); await p.tap('.afhero'); await p.waitForFunction(() => !document.querySelector('.affiche:not(.afoff)'), null, { timeout: 2000 }).catch(() => {});
       expect(!await p.$('.affiche:not(.afoff)'), `${id} : toucher le dessin de l'affiche ne lance pas la partie`); await p.evaluate(() => { const q = [...document.querySelectorAll('.msquit')].filter(x => !x.closest('.affiche')).pop(); if (q) q.click(); }); }
     await p.evaluate(() => { miniPick = {}; miniEnd('bouboules', 20, () => {}, 'x', true); }); await seen();

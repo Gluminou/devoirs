@@ -1,5 +1,13 @@
 [
   {
+    "version": "4.191.0",
+    "date": "2027-01-02",
+    "notes": [
+      "Histoire : nouveau mini-jeu « La Catapulte », onze niveaux, avec la voix de Gribouille. Il se gagne au 6e monstre d'Histoire ; un cadeau déjà gagné à cette place est gardé.",
+      "Tous les mini-jeux donnent 3 vies, à tous les niveaux."
+    ]
+  },
+  {
     "version": "4.190.0",
     "date": "2027-01-02",
     "notes": [
