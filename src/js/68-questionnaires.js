@@ -38,7 +38,7 @@ function avisEnfant(n){const s=d=>`<svg viewBox="0 0 48 48" aria-hidden="true">$
  [["Qu'est-ce que tu préfères ?",[combats,['Les cadeaux',img('bord/lw/1f381')],mini,fam]],['Quelle matière aimes-tu le moins ?',[['La lecture',ico('lecture')],['Les maths',ico('maths')],["L'orthographe",ico('orthographe')],['La géographie',ico('geo')],['La science',ico('science')],tout]],
   ['Tu as envie de rejouer demain ?',[oui,nsp,non]]],
  [["Qu'est-ce qui t'ennuie ?",[combats,['Les exercices',ico('flash')],mini,tout]],['Les questions sont comment ?',dur('Trop faciles','Bien','Trop dures')],["Tu dirais à un copain ou une copine d'y jouer ?",[oui,nsp,non]]],
- [['Tu aimes encore jouer ?',[oui,mi('Un peu'),non]],["Qu'est-ce que tu voudrais en plus ?",[['Des monstres',img('mon/maths-3')],['Des habits',ico('outfit')],['Des familiers',fam[1]],['Des mini-jeux',mini[1]]]]]][n]}
+ [['Tu aimes encore jouer ?',[oui,mi('Un peu'),non]],["Qu'est-ce que tu voudrais en plus ?",[['Des monstres',img('mon/maths-3')],['Des habits',img('bord/lw/1f455')],['Des familiers',fam[1]],['Des mini-jeux',mini[1]]]]]][n]}
 function avisHi(){return 'Tu veux bien me dire ce que tu penses du jeu ?'}
 function avisBye(){return "Merci ! Tu m'as bien aidé."}
 // every sentence Gribouille says here (tools/voix.mjs records them, in his voice)
