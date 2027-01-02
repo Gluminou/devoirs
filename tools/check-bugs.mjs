@@ -3,7 +3,8 @@
 //     un envoi trop gros ou mal formé sont refusés ; un envoi répété compte une fois ; 20 par jour et par famille ; rien ne
 //     se lit ni ne se dépose sans la fonction ; le ménage efface les vieilles photos ;
 //  B. l'app, dans Chromium, reliée à ce serveur : la photo ressemble à l'écran ; « Continuer à jouer » n'envoie rien ; il faut
-//     la porte parentale ; sans réseau le bug attend puis part ; la photo retirée ne part pas ; le surnom n'est pas dans les
+//     la porte parentale ; sans réseau le bug attend puis part ; la photo retirée ne part pas ; le premier envoi dit ce qui part
+//     et attend l'accord du parent, les suivants non (familles seulement) ; le surnom n'est pas dans les
 //     actions ; « tout effacer » efface aussi les photos ; sans adresse, et dans index.html, il n'y a pas de bouton.
 //   node tools/check-bugs.mjs        (CHROME=/usr/bin/google-chrome hors de la CI ; PGBIN comme tools/test-comptes.mjs)
 import { chromium } from 'playwright';
@@ -99,14 +100,17 @@ try {
   await clic('#bugb'); await clic('#bugoui'); ok(await p.locator('#pgate').count() === 1 && await p.locator('#bugw').count() === 0, 'B: pas de porte parentale'); await p.fill('#pgate input', '1980'); await clic('#pgate [type=submit]'); await p.waitForSelector('#bugt');
   ok(await p.locator('#bugw .gs button').count() === 2, 'B: le parent ne voit pas la photo gardée par l\'enfant');
   await clic('#bugoui'); ok(/quelques mots/.test(await texte('#bugw .er')) && recus === 0, 'B: un bug sans un mot part');
-  await p.fill('#bugt', 'Le bouton <b>vert</b> ne répond pas'); coupe = true; await clic('#bugoui'); await p.waitForFunction(() => /réseau/.test(document.querySelector('#bugw p').textContent)); ok(combien() === 0, 'B: reçu sans réseau ?');
+  await p.fill('#bugt', 'Le bouton <b>vert</b> ne répond pas'); coupe = true; await clic('#bugoui');
+  // avant le premier envoi : la fenêtre qui dit ce qui part (BIZ-63) ; « Retour » garde le texte, rien ne part avant « Envoyer »
+  ok(/sur le point d'envoyer/.test(await texte('#bugw .acc h2')) && /90 jours/.test(await texte('#bugw .ac')), 'B: le premier envoi ne dit pas ce qui part'); await p.waitForTimeout(300); ok(recus === 0 && (await garde()).every(x => x.etat === 'garde'), 'B: un bug part avant l\'accord du parent');
+  await clic('#bugnon'); ok(await p.inputValue('#bugt') === 'Le bouton <b>vert</b> ne répond pas', 'B: « Retour » perd le texte du parent'); await clic('#bugoui'); await clic('#bugw .acc #bugoui'); await p.waitForFunction(() => /réseau/.test(document.querySelector('#bugw p').textContent)); ok(combien() === 0, 'B: reçu sans réseau ?');
   await clic('#bugoui'); coupe = false; await p.evaluate(() => dispatchEvent(new Event('online'))); ok(await attends(() => combien() === 1), 'B: le bug gardé sans réseau ne part pas au retour du réseau');
   const l = JSON.parse(sql('select row_to_json(s) from public.signalements s'));
   ok(l.famille === 1 && l.texte === 'Le bouton <b>vert</b> ne répond pas' && /^data:image\/jpeg/.test(l.photo) && l.version, 'B: le bug reçu est incomplet'); ok(l.actions.some(a => a.t === "Touche « Bravo l'enfant »"), 'B: l\'action manque : ' + JSON.stringify(l.actions)); ok(!JSON.stringify(l.actions).includes('Zébulon') && !JSON.stringify(l.contexte).includes('Zébulon'), 'B: le surnom part dans les actions'); ok(l.contexte.ecran === '1180x820', 'B: le contexte manque');
   ok(await attends(async () => (await garde()).length === 1), 'B: le bug parti reste sur l\'appareil, ou la photo gardée a disparu');
   // la photo retirée, puis tout effacer
   await ouvre(); await p.locator('#bugph').uncheck(); await p.fill('#bugt', 'sans photo'); await clic('#bugoui'); await p.waitForFunction(() => /envoyé/.test(document.querySelector('#bugw p').textContent)); ok(combien("texte = 'sans photo' and photo is null") === 1, 'B: la photo retirée part'); await clic('#bugoui');
-  await p.evaluate(() => mmBugsEffacer()); ok((await garde()).length === 0, 'B: « tout effacer » laisse des photos');
+  await p.evaluate(() => mmBugsEffacer()); ok((await garde()).length === 0 && await p.evaluate(() => !localStorage.getItem('mm.bugs.accord')), 'B: « tout effacer » laisse des photos, ou l\'accord');
   await p.setViewportSize({ width: 360, height: 640 }); await ouvre(); const r = await p.evaluate(() => { const k = document.querySelector('#bugw .k').getBoundingClientRect(); return [k.left, k.right, document.querySelector('#bugw').scrollWidth]; }); ok(r[0] >= 0 && r[1] <= 360 && r[2] <= 360, 'B: la page du parent déborde sur un petit téléphone'); await clic('#bugnon');
   await p.goto(site + '/sans.html'); await p.waitForTimeout(600); ok(await p.locator('#bugb').count() === 0, 'B: un bouton sans serveur');
 
