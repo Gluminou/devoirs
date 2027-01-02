@@ -813,9 +813,23 @@ img.zz{height:1.7em;width:auto;vertical-align:-.55em;margin-right:.15em}
 .tile.album .tstk{display:flex;flex:none}.tile.album .tstk .stk{width:clamp(44px,10vw,60px);height:clamp(44px,10vw,60px);margin-right:-10px}
 .tile.album .tstk .stk:nth-child(2){transform:rotate(-10deg)}.tile.album .tstk .stk:nth-child(3){transform:rotate(8deg)}
 .tile.album .tstk .stk.empty{border:3px dashed rgba(255,255,255,.7);border-radius:12px}
-.albtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px}
-.albtab{flex:none;border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 12px;font-weight:800;font-size:15px;white-space:nowrap;display:flex;align-items:center;gap:6px}
-.albtab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.albbar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;min-width:0}
+.albbar>:first-child{justify-self:start}.albbar>:last-child{justify-self:end}
+.albbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:4px 14px;border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:16px;font:inherit;font-weight:800;font-size:16px;line-height:1.1}
+.albbtn .ico{flex:none;width:32px;height:32px}
+.albfour{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:3px;width:36px}.albfour i{aspect-ratio:4/3;border-radius:3px;border:1.5px solid #2B1E3F}
+.albnav{display:flex;align-items:center;gap:12px}.albnav b{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:22px;min-width:96px;text-align:center;white-space:nowrap}
+.albgo{width:56px;height:56px;flex:none;border:0;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;padding:0;box-shadow:0 3px 0 rgba(43,30,63,.25)}
+.albgo svg{width:32px;height:32px}.albgo:disabled{opacity:.25;box-shadow:none}
+@media (max-width:600px){.albbar{gap:4px}.albbar .albbtn{flex-direction:column;gap:1px;padding:3px 4px;width:80px;font-size:12.5px;line-height:1.05}.albbar .albbtn .ico{width:24px;height:24px}.albbar .albfour{width:26px;gap:2px}.albnav{gap:5px}.albnav b{font-size:18px;min-width:68px}.albnav .albgo{width:52px;height:52px}}
+.wrap:has(.albgrid){max-width:1500px}body:has(.albgrid){padding-bottom:0}
+.albhead{display:flex;justify-content:flex-end;padding:0 5px 8px}.albhead:empty,.albhead:has(>span:only-child){display:none}
+.albgrid{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(44%,216px),1fr));gap:6px;align-content:start;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:12px;max-height:calc(100svh - 168px - var(--band-h) - var(--ground-h) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.albcard{position:relative;border:0;background:none;padding:6px;min-width:0;font:inherit}
+.albmini{display:block;content-visibility:auto;position:relative;width:100%;aspect-ratio:4/3;border-radius:14px;overflow:hidden;border:3px solid var(--line);background:#fff;pointer-events:none}
+.albs{position:absolute;aspect-ratio:1}.albs .stk{display:block;width:100%;height:100%}
+.albnum{position:absolute;left:12px;bottom:12px;min-width:32px;height:30px;box-sizing:border-box;padding:0 7px;border-radius:15px;border:2.5px solid #2B1E3F;background:#fff;color:#2B1E3F;font-weight:800;font-size:16px;line-height:25px;text-align:center}
+.albcard[aria-current] .albmini{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}.albcard[aria-current] .albnum{background:var(--accent);color:var(--accent-ink);border-color:var(--accent-ink)}
 .wrap:has(.alb){max-width:1500px}
 body:has(.alb){padding-bottom:0}
 .alb{display:flex;flex-direction:column;gap:14px;padding-bottom:60px}
@@ -828,7 +842,7 @@ body:has(.alb){padding-bottom:0}
 .albkind[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .albbox{display:flex;flex-direction:column;gap:12px}.albbox[hidden]{display:none}
 @media (orientation:landscape) and (min-width:760px){.alb{--ph:calc(100svh - 162px - var(--band-h) - var(--ground-h) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:minmax(0,calc(var(--ph) * 4 / 3 + 104px)) minmax(270px,1fr);align-items:start;gap:20px;padding-bottom:0}
- .albtop{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px 12px}.albtabs{grid-column:1/-1}
+ .albtop{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px 12px}.albbar{grid-column:1/-1}
  .albtop .albtools{display:flex;flex-direction:column;justify-content:center;gap:10px;margin:0}.albtop .albtools .btn{min-height:min(76px,calc((var(--ph) - 30px) / 4));font-size:14px}
  .albkinds{position:sticky;top:0;z-index:3;background:var(--bg);padding-bottom:4px}
  .albtop{top:calc(var(--band-h) + 8px);border-bottom:0;padding:0;margin-inline:0}.alblist{position:sticky;top:calc(var(--band-h) + 8px);max-height:calc(var(--ph) + 58px);overflow-y:auto;overscroll-behavior:contain;padding:0 4px 12px 0}.albtop .albpage{width:100%;min-width:0}.alblist .decs{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
@@ -840,11 +854,9 @@ body:has(.alb){padding-bottom:0}
 .albtools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:640px;margin:0 auto;width:100%}
 .albtools .btn{margin:0;min-width:0;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:clamp(12px,3.4vw,16px);white-space:nowrap;line-height:1.1}
 .albtools .btn .ico{width:clamp(28px,8vw,38px);height:clamp(28px,8vw,38px)}
-.albtab .ico{width:22px;height:22px}
-.albtab.add{font-size:15px;padding:8px 14px}
 .delrow{display:flex;justify-content:center;margin:4px 0 2px}.delrow .btn{display:flex;align-items:center;gap:6px}.delrow .ico{width:22px;height:22px}#delpage.sure{animation:delsure .5s ease-in-out 2}@keyframes delsure{50%{transform:scale(1.08)}}
 .albtools.off{opacity:.35;pointer-events:none}
-.bfloat .albtabs{padding-left:62px}.bfloat .arena .atop{padding-left:56px}
+.bfloat .albbar{padding-left:62px}@media (min-width:601px) and (orientation:portrait){.bfloat .albbar{padding-right:88px}}@media (max-width:600px){.bfloat .albbar{grid-template-columns:auto 1fr;justify-items:center}.bfloat .albbar>:last-child{display:none}}.bfloat .arena .atop{padding-left:56px}
 .backfloat{position:fixed;z-index:25;top:calc(env(safe-area-inset-top,0px) + var(--band-h) + 8px);box-shadow:0 3px 10px rgba(0,0,0,.25)}
 .albtools .btn:disabled{opacity:.35}
 .tray.full .tst{opacity:.45}
@@ -4473,7 +4485,7 @@ const ico=(n,cls)=>ICO[n]||ICOART[n]?`<svg viewBox="0 0 48 48" class="ico${cls?'
 const I=(x,cls)=>{if(x==null)return '';const n=EMOI[x]||(ICO[x]?x:null);return n?ico(n,cls):x};
 const EMOK=Object.keys(EMOI).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
 const EMOT=new RegExp(EMOK,'u'),EMOG=new RegExp(EMOK,'gu');
-const ICOSEL='.sub small,.albtab,.ic,.qcat,.again,.btn,h2,.sect,.mcat,.mlang,td,th,summary,.pick small,.look small,.lvlmove,.note,.catline';
+const ICOSEL='.sub small,.ic,.qcat,.again,.btn,h2,.sect,.mcat,.mlang,td,th,summary,.pick small,.look small,.lvlmove,.note,.catline';
 const ICOSEL2='.chip,.tx small,.bigpic,.hear';
 const EMOANY=/\p{RI}\p{RI}|\p{Extended_Pictographic}(\uFE0F|\p{EMod})?(\u200D\p{Extended_Pictographic}\uFE0F?)*/gu;
 const EMOART={'🦣':'pet/histoire-0-1','🎧':'ui/ico-dictee','🧩':'ui/e-1f9e9','🏺':'ui/e-1f3fa','⚡':'ui/e-26a1','↔':'ui/e-2194','🔊':'ui/e-1f50a','🔧':'ui/e-1f527','🖼':'ui/e-1f5bc','🔤':'ui/e-1f524','🔀':'ui/e-1f500','🗂':'ui/e-1f5c2','📝':'ui/e-1f4dd','📅':'ui/e-1f4c5','🌡':'ui/e-1f321',
@@ -6898,25 +6910,40 @@ const decorStillSVG=id=>window.decorStill?window.decorStill(decorSVG(id)):decorS
 const decorBg=(id,still)=>(newLook()&&NL.decor(id,still))||svgUrl(still?decorStillSVG(id):decorSVG(id));
 const decorName=id=>{if(!id)return tt('la page blanche');const [c,j]=id.split(':');const d=(DECS()[c]||[])[+j];return d?tc(d[0]):tt('un décor')};
 const myDecors=()=>Object.keys(CATS).filter(hasGear).flatMap(c=>gearState(c).decors.map(j=>c+':'+j));
-const ALBUM_MAX=8;
+const ALBUM_MAX=50,ALBUM_OLD=8;
 const ALBUM_STK=35,ALBUM_SMIN=5,ALBUM_SMAX=48;
 const albSize=v=>Math.max(ALBUM_SMIN,Math.min(ALBUM_SMAX,+v||18));
-function albumGet(){const a=store.get('devoirs.album',null)||{};
- if(a.v===2&&Array.isArray(a.pages)&&a.pages.length)return{v:2,pages:a.pages.slice(0,ALBUM_MAX).map(p=>({bg:typeof p.bg==='string'?p.bg:'',s:Array.isArray(p.s)?p.s.map(it=>Object.assign({},it,{s:albSize(it.s)})):[]}))};
+const albPages=l=>l.map(p=>({bg:typeof p.bg==='string'?p.bg:'',s:Array.isArray(p.s)?p.s.map(it=>Object.assign({},it,{s:albSize(it.s)})):[]}));
+function albumGet(){const a=store.get('devoirs.album',null)||{},m=store.get('devoirs.albumplus',null)||{},more=Array.isArray(m.pages)?m.pages:[];
+ if(a.v===2&&Array.isArray(a.pages)&&a.pages.length)return{v:2,pages:albPages([...a.pages,...more].slice(0,ALBUM_MAX))};
  const old=a.p&&typeof a.p==='object'?a.p:{},pages=Object.keys(old).filter(k=>Array.isArray(old[k])&&old[k].length).map(k=>({bg:'',s:old[k]}));
  return{v:2,pages:pages.length?pages.slice(0,ALBUM_MAX):[{bg:'',s:[]}]}}
+function albumSet(A){const more=A.pages.slice(ALBUM_OLD);store.set('devoirs.album',{v:2,pages:A.pages.slice(0,ALBUM_OLD)});
+ if(more.length||store.get('devoirs.albumplus',null))store.set('devoirs.albumplus',{v:2,pages:more})}
+const ALB_LAST='devoirs-local.albpage';
+const albCss=u=>u.replace(/"/g,"'");
+const albGo=(d,n,t,off)=>`<button class="albgo" data-p="${n}" aria-label="${t}"${off?' disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d<0?'M15 4L7 12L15 20':'M9 4L17 12L9 20'}" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+const albAdd=A=>A.pages.length<ALBUM_MAX?`<button class="albbtn" id="addpage" aria-label="${tt('Ajouter une page')}">${ico('addpage')}<span>${tt('Nouvelle page')}</span></button>`:'<span></span>';
+const albBar=(A,pi)=>`<div class="albbar"><button class="albbtn" id="allpages"><span class="albfour" aria-hidden="true">${A.pages.slice(0,4).map(p=>`<i style="background:${albCss(decorBg(p.bg,1))} center/cover #fff"></i>`).join('')}</span><span>${tt('Mes pages')}</span></button><div class="albnav">${albGo(-1,pi,tt('Page précédente'),pi<1)}<b>${tt('Page {n}',{n:pi+1})}</b>${albGo(1,pi+2,tt('Page suivante'),pi>=A.pages.length-1)}</div>${albAdd(A)}</div>`;
+const albAddOn=()=>{if($('addpage'))$('addpage').onclick=()=>{const A=albumGet();if(A.pages.length>=ALBUM_MAX)return;A.pages.push({bg:'',s:[]});albumSet(A);go('#album/'+A.pages.length)}};
+const albLast=n=>Math.max(0,Math.min(n-1,(+store.get(ALB_LAST,1)||1)-1));
+function albumPages(){const A=albumGet(),cur=albLast(A.pages.length);header(tt('Mes pages'),'#album/'+(cur+1));
+ view().innerHTML=`<div class="alball"><div class="albhead">${albAdd(A)}</div><div class="albgrid" id="albgrid">${A.pages.map((p,i)=>`<button class="albcard" data-p="${i+1}"${i===cur?' aria-current="page"':''} aria-label="${tt('Page {n}',{n:i+1})}"><span class="albmini" style="background:${albCss(decorBg(p.bg,1))} center/cover #fff">${p.s.map(it=>`<span class="albs" style="left:${it.x}%;top:${it.y}%;width:${it.s}%;transform:translate(-50%,-50%) rotate(${it.r||0}deg)"><span class="stk">${stickerArt(it.k)}</span></span>`).join('')}</span><span class="albnum">${i+1}</span></button>`).join('')}</div></div>`;
+ view().querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>go('#album/'+b.dataset.p));albAddOn();
+ const g=$('albgrid'),c=g.querySelector('[aria-current]');if(c)g.scrollTop=c.offsetTop-(g.clientHeight-c.offsetHeight)/2}
 let albTab='';
-function albumScreen(pageId){header(tt('Mon album'),'#');if(!pageId)albTab='';let A=albumGet(),pi=Math.max(0,Math.min(A.pages.length-1,(+pageId||1)-1)),sel=-1;
+function albumScreen(pageId){if(pageId==='pages')return albumPages();header(tt('Mon album'),'#');if(!pageId)albTab='';let A=albumGet(),pi=pageId?Math.max(0,Math.min(A.pages.length-1,(+pageId||1)-1)):albLast(A.pages.length),sel=-1;
+ store.set(ALB_LAST,pi+1);
  const mine=myStickers(),themed=mine.filter(k=>k[0]==='s'),mons=mine.filter(k=>k[0]==='m'),canWin=c=>hasGear(c)&&gearNext(c),toWin=k=>Object.keys(CATS).filter(canWin).reduce((t,c)=>{const g=gearState(c)[k==='S'?'stickers':'decors'];return t+ladderOf(c).filter((e,i)=>e[0]===k&&!g.includes(+e.slice(1))&&!rowSoon(c,i+1)).length},0),left=toWin('S');
  const decs=myDecors(),decLeft=toWin('D');
  const page=()=>A.pages[pi];
  const items=()=>page().s;
- const save=()=>store.set('devoirs.album',A);
+ const save=()=>albumSet(A);
  const tray=l=>`<div class="tray">${l.map(k=>`<button class="tst" data-k="${k}" aria-label="${esc(stickerName(k))}"><span class="stk">${stickerArt(k)}</span></button>`).join('')}</div>`;
  const decPic=()=>`${decorBg(page().bg||decs[0]||'',1)} center/cover`;
  const kinds=[['s',tt('Stickers'),themed.length?`<span class="stk">${stickerArt(themed[0])}</span>`:`<span class="stk soon"><span class="soonp">${stickerArt('s:'+(Object.keys(CATS).find(c=>STKS()[c])||'maths')+':0')}</span></span>`],...(mons.length?[['m',tt('Monstres'),`<span class="stk">${stickerArt(mons[0])}</span>`]]:[]),['d',tt('Décor'),`<span class="kdec" id="kdec" style="background:${decPic()}"></span>`]];
  if(!kinds.some(k=>k[0]===albTab))albTab=themed.length||!mons.length?'s':'m';
- view().innerHTML=`<div class="alb"><div class="albtop"><div class="albtabs" role="tablist">${A.pages.map((p,i)=>`<button class="albtab" role="tab" data-p="${i+1}" aria-selected="${i===pi}" aria-label="${tt('Page {n}',{n:i+1})}">${ico('page')}${i===pi?tt('Page {n}',{n:i+1}):i+1}</button>`).join('')}${A.pages.length<ALBUM_MAX?`<button class="albtab add" id="addpage" aria-label="${tt('Ajouter une page')}">${ico('addpage')}${tt('Nouvelle page')}</button>`:''}</div>
+ view().innerHTML=`<div class="alb"><div class="albtop">${albBar(A,pi)}
   <div class="albpage" id="albpage"></div>
   <div class="albtools" id="albtools"><button class="btn" data-t="big">${ico('grow')}<span>${tt('Plus grand')}</span></button><button class="btn" data-t="small">${ico('shrink')}<span>${tt('Plus petit')}</span></button><button class="btn" data-t="turn">${ico('rotate')}<span>${tt('Tourner')}</span></button><button class="btn" data-t="del">${ico('peeloff')}<span>${tt('Enlever')}</span></button></div></div>
   <div class="alblist"><div class="albkinds" id="albkinds">${kinds.map(([k,t,pic])=>`<button class="albkind" data-kind="${k}" aria-pressed="${k===albTab}">${pic}<b>${t}</b></button>`).join('')}</div>
@@ -6961,7 +6988,7 @@ function albumScreen(pageId){header(tt('Mon album'),'#');if(!pageId)albTab='';le
  view().querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>go('#album/'+b.dataset.p));
  if($('delpage')){let armed=0;$('delpage').onclick=()=>{const b=$('delpage');if(page().s.length&&Date.now()-armed>4000){armed=Date.now();b.classList.add('sure');b.querySelector('span').textContent=tt('Touche encore pour supprimer');sfx('swish');setTimeout(()=>{if(b.isConnected&&Date.now()-armed>=4000){b.classList.remove('sure');b.querySelector('span').textContent=tt('Supprimer la page {n}',{n:pi+1})}},4100);return}
   if(A.pages.length<=1)return;A.pages.splice(pi,1);save();sfx('swish');go('#album/'+Math.min(pi+1,A.pages.length))}}
- if($('addpage'))$('addpage').onclick=()=>{if(A.pages.length>=ALBUM_MAX)return;A.pages.push({bg:'',s:[]});save();go('#album/'+A.pages.length)};
+ albAddOn();$('allpages').onclick=()=>go('#album/pages');
  view().querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{page().bg=b.dataset.bg;save();sfx('swish');view().querySelectorAll('[data-bg]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('kdec').style.background=decPic();draw()});
  draw()}
 
