@@ -227,6 +227,8 @@ const IPA_MOTS = { 'Ai': 'e', 'Écolier': 'ekɔlje', 'Lampe': 'lɑ̃p', 'Laverie
   // with ffmpeg; this only serves if they are ever recorded again (then one more in VOX_REDO, 02-sons-et-voix.js)
   'Une pomme de pin': 'yn pɔm də pɛ̃', "L'est": 'lɛst',
   'Océans': 'ɔ.se.ɑ̃', 'Continents': 'kɔ̃.ti.nɑ̃' }; // CON-202: heard « au sein », « conchino »
+// SON-44: « un » alone comes out « ah », 0.16 s long, IPA or not. The clips « 1 » and « 101 » (chosen by Glums, 02/01/2027) are CUT by hand:
+// « Deux, un. » at speakingRate 0.5, only « un » kept; « cent, un » with its pause shortened. Never record them again alone.
 // a word never said well alone, whatever its pronunciation (« cône » heard « conne », « connu »): said with its article
 const DIT = { 'cône': 'Le cône.', 'Pays': 'Des pays.', // CON-202: « pays » heard « peille » ; « Lou nous » heard « L'Oumou », « Nous nous »: a comma
   "Lou nous tourne le dos. Qu'est-ce qui est devant elle ?": "Lou, nous tourne le dos. Qu'est-ce qui est devant elle ?", 'Lou nous tourne le dos. Où est le chat ?': 'Lou, nous tourne le dos. Où est le chat ?' };
