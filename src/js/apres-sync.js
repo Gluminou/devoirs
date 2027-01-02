@@ -142,6 +142,10 @@ function rowsPin(c,w,W,show){if(w<=0||W.length===w&&W[w-1]===w)return;
 (function(){try{if(store.get('devoirs.ladder',0)>=18)return;const show=showList(),n=show.length;
  rowsPin('lecture',lectSum(),rowsWon('lecture'),show);
  if(show.length>n)store.set('devoirs.show',show);store.set('devoirs.ladder',18);companionCat=undefined;route()}catch(e){track('erreur_js',{m:'echelle 18 : '+e.message})}})();
+// LOC-25 (2/1/2027): Reception ends with the 8th monster of English reading, no longer the 9th. A child who had already beaten
+// the 8th and was about to meet the 9th gets the diploma that one would have given.
+(function(){try{const l='en-GB',id=dipId('lecture',l,'Reception'),D=dipAll();if(level('lecture',l)!==8||!gotMon('lecture',l,7)||D[id])return;
+ D[id]=today();store.set('devoirs.diplomas',D);store.set('devoirs.dipdue',[...dipDue(),id])}catch(e){track('erreur_js',{m:'LOC-25 : '+e.message})}})();
 // CON-73 (Glums 22/12): the number dictation becomes part of Orthographe (orthMigrate, 35-orthographe.js)
 (function(){try{if(orthMigrate()){companionCat=undefined;route()}}catch(e){track('erreur_js',{m:'fusion : '+e.message})}})();
 // 4.38 (Glums, 2026-12-20): the first launch (FTUE) is for new profiles only. A profile that already has progress is
