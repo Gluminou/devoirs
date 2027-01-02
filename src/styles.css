@@ -2678,3 +2678,22 @@ body:has(>#pgate.again)>.wrap,body:has(>#pgate.again)>[data-behind]{visibility:h
 @media(max-height:760px){.dots.why{min-height:30px;padding-block:0;margin-block:-9px}.wgoal{width:44px;height:44px}.wgoal .dstar{width:44px;height:44px}.wgoal .wtop{font-size:34px}.wlv{width:38px;height:38px}.wlv b{left:11px;top:3px;font-size:14px}.why.w-wake .wgoal{width:50px}.wgoal .wbed{width:48px}}
 
 .dots.why .showme{right:auto;left:calc(100% + 10px)}.dots.why .showme span{white-space:nowrap}
+/* ---------- BIZ-59: the questionnaires of the families' trial (68-questionnaires.js) ---------- */
+.parbtn .avn{position:absolute;top:-8px;right:-6px;min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:#C93A36;color:#fff;border:2px solid #fff;font:800 14px/20px var(--body);text-align:center}
+.avc{display:flex;align-items:center;gap:14px;background:#FDE047;border:3px solid #2B1E3F;border-radius:20px;padding:12px 16px;margin:0 0 14px;color:#2B1E3F}
+.avc img{width:clamp(56px,12vw,84px);flex:none}.avc div{flex:1;min-width:0;text-align:left}.avc b{display:block;font:600 clamp(18px,4vw,22px)/1.2 var(--display)}.avc span{font-weight:700;font-size:16px}.avc .btn{flex:none}
+@media(max-width:520px){.avc{flex-wrap:wrap}.avc .btn{width:100%}}
+.avp{max-width:780px;margin:0 auto;text-align:left}.avp h2{font:600 24px/1.2 var(--display);margin:4px 0 14px}.avp fieldset{border:0;padding:0;margin:0 0 20px;min-width:0}.avp legend,.avp .avm{font:600 19px/1.3 var(--display);padding:0;margin:0 0 9px}
+.avp small{font:700 14px/1.3 var(--body);color:var(--muted)}.avp .avm{display:block}.avo{display:flex;flex-wrap:wrap;gap:8px}
+.avo button{font:800 16px/1.2 var(--body);color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:10px 15px;min-height:46px;min-width:46px;cursor:pointer}.avo button[aria-pressed=true]{background:#2B5CC8;border-color:#2B5CC8;color:#fff}
+.avp textarea{display:block;box-sizing:border-box;width:100%;margin-top:9px;border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--paper);color:var(--ink);font:700 16px/1.4 var(--body)}
+.avp .row{justify-content:center}.avp .note{text-align:center;margin:12px auto}#avko{color:#B3261E;font-weight:800;min-height:1.4em;margin:0}.avfin{text-align:center;padding-top:20px}.avfin img{width:min(44vw,220px)}.avfin p{font-weight:700;font-size:18px}
+.avk{position:fixed;inset:0;z-index:60;overflow:auto;background:#fff;color:#1F2A44;--bg:#fff;--paper:#F2F5FC;--line:#DCE2F0;--ink:#1F2A44;--accent:#2B5CC8;--accent-ink:#fff;display:flex;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 14px);animation:eggin .3s ease-out}
+.avk.out{opacity:0;transition:opacity .3s}.avkp{margin:auto;width:min(720px,100%);display:flex;flex-direction:column;align-items:center;gap:min(20px,2.4dvh)}.avkp .row{justify-content:center;margin:0}
+.avki img{width:min(60vw,42dvh,330px)}.avki p{margin:0;background:var(--paper);border-radius:26px;padding:18px 28px;font:600 clamp(22px,4.4vw,30px)/1.3 var(--display);text-align:center}
+.avks{display:flex;gap:10px}.avks i{width:44px;height:12px;border-radius:6px;background:var(--line)}.avks i.on{background:#7B4FD8}.avk .guide .gimg{width:clamp(90px,min(24vw,22dvh),200px)}
+.avkg{display:grid;gap:min(16px,1.8dvh);width:100%;grid-template-columns:repeat(3,1fr)}.avkg.n4{grid-template-columns:1fr 1fr}
+.avkg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;background:var(--paper);border:4px solid var(--line);border-radius:24px;padding:12px 6px;font:600 clamp(16px,3.2vw,24px)/1.15 var(--display);color:var(--ink);cursor:pointer}
+.avkg button[aria-pressed=true]{background:#FFF6CC;border-color:#2B1E3F}.avkg span{--s:min(24vw,17dvh,170px);width:var(--s);height:var(--s);display:grid;place-items:end center}.avkg span>*{width:calc(var(--s)*var(--z,1));height:calc(var(--s)*var(--z,1));object-fit:contain}
+@media(min-width:700px) and (orientation:landscape) and (max-height:900px){.avkp{width:min(980px,100%)}.avkg.n4{grid-template-columns:repeat(4,1fr)}.avkg.n6{grid-template-columns:repeat(6,1fr)}.avkg.n6 span{--s:min(13vw,17dvh)}.avkg.n6 button{font-size:clamp(14px,1.7vw,19px)}}
+@media(prefers-reduced-motion:reduce){.avk{animation:none}}

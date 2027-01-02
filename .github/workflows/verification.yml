@@ -323,6 +323,9 @@ jobs:
       # progression sur l'appareil, n'appelle personne, et ne se mélange jamais avec la progression de Chloé.
       - name: La version d'essai des familles reste à part
         run: node tools/check-familles.mjs
+      # BIZ-59 (Glums, 2 janvier 2027) : un questionnaire pour le parent, un pour l'enfant, à quatre moments de l'essai.
+      - name: Les questionnaires des familles arrivent au bon moment
+        run: node tools/check-questionnaires.mjs
       - name: Onglet « À propos » de l'Espace parents (PAR-95, PAR-96)
         run: node tools/check-apropos.mjs
 

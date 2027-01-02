@@ -129,6 +129,8 @@ for (const x of await page.evaluate(({ NMAX, first, idx }) => {
   // Gribouille: every sentence he says, in his own voice (SON-22); the number of the tutorial is the narrator's
   // the numbers of a rule are given in words: a digit can be read in another language
   gribSayAll().forEach(t => add('g:' + V, t, /\d/.test(t) && !/Year|CE|CP/.test(t) ? t.replace(/\d+/g, d => NumWords.say(+d, V)) : null)); tutoNarrSays().forEach(t => add(V, t));
+  // BIZ-59: the child's questionnaire of the families' trial (French only), asked only once all of it is recorded
+  if (UIL === 'fr' && typeof avisSayAll === 'function') avisSayAll().forEach(t => add('g:' + V, t));
   return out;
 }, { NMAX, first: ui === UI[0], idx: existsSync(join(root, 'voix/index.json')) ? JSON.parse(readFileSync(join(root, 'voix/index.json'), 'utf8')) : null })) list.push(x); // one by one: a spread of a very long list overflows the stack
 Object.assign(PRON, await page.evaluate(() => (window.LECT && LECT.zhPron ? LECT.zhPron() : {})));

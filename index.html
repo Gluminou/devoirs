@@ -2315,6 +2315,24 @@ body:has(>#pgate.again)>.wrap,body:has(>#pgate.again)>[data-behind]{visibility:h
 @media(max-height:760px){.dots.why{min-height:30px;padding-block:0;margin-block:-9px}.wgoal{width:44px;height:44px}.wgoal .dstar{width:44px;height:44px}.wgoal .wtop{font-size:34px}.wlv{width:38px;height:38px}.wlv b{left:11px;top:3px;font-size:14px}.why.w-wake .wgoal{width:50px}.wgoal .wbed{width:48px}}
 
 .dots.why .showme{right:auto;left:calc(100% + 10px)}.dots.why .showme span{white-space:nowrap}
+.parbtn .avn{position:absolute;top:-8px;right:-6px;min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:#C93A36;color:#fff;border:2px solid #fff;font:800 14px/20px var(--body);text-align:center}
+.avc{display:flex;align-items:center;gap:14px;background:#FDE047;border:3px solid #2B1E3F;border-radius:20px;padding:12px 16px;margin:0 0 14px;color:#2B1E3F}
+.avc img{width:clamp(56px,12vw,84px);flex:none}.avc div{flex:1;min-width:0;text-align:left}.avc b{display:block;font:600 clamp(18px,4vw,22px)/1.2 var(--display)}.avc span{font-weight:700;font-size:16px}.avc .btn{flex:none}
+@media(max-width:520px){.avc{flex-wrap:wrap}.avc .btn{width:100%}}
+.avp{max-width:780px;margin:0 auto;text-align:left}.avp h2{font:600 24px/1.2 var(--display);margin:4px 0 14px}.avp fieldset{border:0;padding:0;margin:0 0 20px;min-width:0}.avp legend,.avp .avm{font:600 19px/1.3 var(--display);padding:0;margin:0 0 9px}
+.avp small{font:700 14px/1.3 var(--body);color:var(--muted)}.avp .avm{display:block}.avo{display:flex;flex-wrap:wrap;gap:8px}
+.avo button{font:800 16px/1.2 var(--body);color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:10px 15px;min-height:46px;min-width:46px;cursor:pointer}.avo button[aria-pressed=true]{background:#2B5CC8;border-color:#2B5CC8;color:#fff}
+.avp textarea{display:block;box-sizing:border-box;width:100%;margin-top:9px;border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--paper);color:var(--ink);font:700 16px/1.4 var(--body)}
+.avp .row{justify-content:center}.avp .note{text-align:center;margin:12px auto}#avko{color:#B3261E;font-weight:800;min-height:1.4em;margin:0}.avfin{text-align:center;padding-top:20px}.avfin img{width:min(44vw,220px)}.avfin p{font-weight:700;font-size:18px}
+.avk{position:fixed;inset:0;z-index:60;overflow:auto;background:#fff;color:#1F2A44;--bg:#fff;--paper:#F2F5FC;--line:#DCE2F0;--ink:#1F2A44;--accent:#2B5CC8;--accent-ink:#fff;display:flex;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 14px);animation:eggin .3s ease-out}
+.avk.out{opacity:0;transition:opacity .3s}.avkp{margin:auto;width:min(720px,100%);display:flex;flex-direction:column;align-items:center;gap:min(20px,2.4dvh)}.avkp .row{justify-content:center;margin:0}
+.avki img{width:min(60vw,42dvh,330px)}.avki p{margin:0;background:var(--paper);border-radius:26px;padding:18px 28px;font:600 clamp(22px,4.4vw,30px)/1.3 var(--display);text-align:center}
+.avks{display:flex;gap:10px}.avks i{width:44px;height:12px;border-radius:6px;background:var(--line)}.avks i.on{background:#7B4FD8}.avk .guide .gimg{width:clamp(90px,min(24vw,22dvh),200px)}
+.avkg{display:grid;gap:min(16px,1.8dvh);width:100%;grid-template-columns:repeat(3,1fr)}.avkg.n4{grid-template-columns:1fr 1fr}
+.avkg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;background:var(--paper);border:4px solid var(--line);border-radius:24px;padding:12px 6px;font:600 clamp(16px,3.2vw,24px)/1.15 var(--display);color:var(--ink);cursor:pointer}
+.avkg button[aria-pressed=true]{background:#FFF6CC;border-color:#2B1E3F}.avkg span{--s:min(24vw,17dvh,170px);width:var(--s);height:var(--s);display:grid;place-items:end center}.avkg span>*{width:calc(var(--s)*var(--z,1));height:calc(var(--s)*var(--z,1));object-fit:contain}
+@media(min-width:700px) and (orientation:landscape) and (max-height:900px){.avkp{width:min(980px,100%)}.avkg.n4{grid-template-columns:repeat(4,1fr)}.avkg.n6{grid-template-columns:repeat(6,1fr)}.avkg.n6 span{--s:min(13vw,17dvh)}.avkg.n6 button{font-size:clamp(14px,1.7vw,19px)}}
+@media(prefers-reduced-motion:reduce){.avk{animation:none}}
 </style>
 </head>
 <body>
@@ -7045,9 +7063,9 @@ function home(){header(tt('Monstres Malins|nom de l\'app'),'');
  misChipWire(); // JEU-128
  homeTail()}
 let HOMEKEEP={};
-function homeTail(){const pb=$('parbtn');pb.hidden=false;pb.classList.remove('hand');pb.innerHTML=`${ico('parents')}<span>${tt('Parents')}</span>`;pb.setAttribute('aria-label',tt('Espace parents'));pb.onclick=parentsOpen;saveMark();chronoPlace();
+function homeTail(){const pb=$('parbtn');pb.hidden=false;pb.classList.remove('hand');pb.innerHTML=`${ico('parents')}<span>${tt('Parents')}</span>`;pb.setAttribute('aria-label',tt('Espace parents'));pb.onclick=parentsOpen;avisBadge(pb);saveMark();chronoPlace();
  if(ftueNeeded()){ftueOpen();return}
- setTimeout(()=>{if(location.hash!==''&&location.hash!=='#')return;pendingReveals();homeTourMaybe()},700)}
+ setTimeout(()=>{if(location.hash!==''&&location.hash!=='#')return;pendingReveals();homeTourMaybe();avisHome()},700)} // BIZ-59: avisHome
 window.APP_UPDATE_BAR_OK=function(){const h=location.hash;return h===''||h==='#'};
 const MCOMP=[
  {ic:'💯',t:tt('Nombres'),types:['count','next','prev','compare','encadrer','collection','dizaines','centaines','paquets','saut','saut10','saut35','pair','ordinal','lettres','graduations','mystere']},
@@ -7156,8 +7174,8 @@ function aproposTab(){const N=s=>esc(s).replace(/ ([?:!;»])/g,'\u00a0$1').repla
    :'Dans l’espace privé de la famille, qui garde la même progression sur tous vos appareils. Des copies sont faites d’elles-mêmes : Réglages, « Restauration des sauvegardes ».']])]]];
  return `<section class="epc"><h2>Quelques mots des fondateurs</h2><div class="epmot">${MOT.map(p=>`<p>${N(p)}</p>`).join('')}<p class="sig">Les fondateurs de Monstres Malins</p></div></section>
  <section class="epc"><h2>FAQ</h2>${FAQ.map(([g,l])=>`<h3 class="epg">${N(g)}</h3><div class="epl">${l.map(([q,r])=>`<details class="epq"><summary>${N(q)}<span class="chev" aria-hidden="true">›</span></summary><p>${N(r)}</p></details>`).join('')}</div>`).join('')}</section>`}
-function espaceScreen(tab){header(tt('Espace parents'),'#');const T={'':[tt('Semaine'),weekTab,'📅'],matieres:[tt('Matières'),subjectsTab,'📚'],reglages:[tt('Réglages'),settingsTab,'🔧']};if(aproposOn())T.apropos=['À propos',aproposTab,'❓'];if(!T[tab])tab='';
- view().innerHTML=`<div class="ep adult"><nav class="ept">${Object.keys(T).map(k=>`<button data-tab="${k}" aria-current="${k===tab?'page':'false'}"><span class="ic">${T[k][2]}</span>${T[k][0]}</button>`).join('')}</nav>${saveCard()}${T[tab][1]()}</div>`;saveCardWire();
+function espaceScreen(tab){if(tab==='avis'&&avisOn())return avisScreen();header(tt('Espace parents'),'#');const T={'':[tt('Semaine'),weekTab,'📅'],matieres:[tt('Matières'),subjectsTab,'📚'],reglages:[tt('Réglages'),settingsTab,'🔧']};if(aproposOn())T.apropos=['À propos',aproposTab,'❓'];if(!T[tab])tab='';
+ view().innerHTML=`<div class="ep adult"><nav class="ept">${Object.keys(T).map(k=>`<button data-tab="${k}" aria-current="${k===tab?'page':'false'}"><span class="ic">${T[k][2]}</span>${T[k][0]}</button>`).join('')}</nav>${saveCard()}${avisCard()}${T[tab][1]()}</div>`;saveCardWire();
  const v=view(),on=(id,f)=>{const x=$(id);if(x)x.onchange=()=>f(x)};
  v.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{sfx('pop');location.replace('#espace'+(b.dataset.tab?'/'+b.dataset.tab:''))});
  v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
@@ -9930,6 +9948,100 @@ function saveCard(){const s=saveBad();if(!s)return '';
   <p>${s==='now'?tt("Cet appareil refuse les sauvegardes, sans doute par manque de place. Libère de la place dans ses réglages et laisse le jeu ouvert : il réessaie tout seul."):tt("L'appareil manquait sans doute de place : une partie de ce qui a été joué ce jour-là peut manquer. Libère de la place dans ses réglages pour que cela n'arrive plus.")}</p>
   ${s==='now'?'':`<button class="btn" id="sfok">${tt("J'ai compris")}</button>`}</div></section>`}
 function saveCardWire(){const b=$('sfok');if(b)b.onclick=()=>{sfNote('');$('sfcard').remove()}}
+function avisOn(){return typeof MM_FAMILLES!=='undefined'&&UIL==='fr'&&!ftueNeeded()}
+function avisGet(){const A=store.get('devoirs.avis',null);return A&&typeof A==='object'&&A.e&&typeof A.e==='object'?A:null}
+function avisSet(A){store.set('devoirs.avis',A)}
+function avisNoms(){return ['','les premiers pas','les premiers combats','une semaine de jeu','un mois de jeu']}
+function avisParents(n){const f=avatar().genre!=='m',il=f?'elle':'il',Il=f?'Elle':'Il',e=f?'e':'',M=['Lecture','Maths','Orthographe','Géographie','Science'];
+ return [null,
+ [["L'installation a-t-elle été facile ?",['Oui','Un peu difficile','Très difficile']],[`A-t-${il} compris quoi faire ?`,[`Tout${f?'e':''} seul${e}`,'Après un moment',"J'ai dû l'aider"]],
+  [`Qu'est-ce qui l'a bloqué${e} ?`,['Rien','Comprendre la consigne','Trouver la réponse','Toucher au bon endroit'],1],[`A-t-${il} voulu continuer ?`,['Oui','Un peu','Non']]],
+ [['Qui lance la partie ?',['Mon enfant','Moi','Les deux']],['Comment sont les questions ?',['Trop faciles','À son niveau','Trop difficiles']],[`Quelle matière évite-t-${il} ?`,[...M,'Aucune'],1],
+  [`Quand ${il} perd, que fait-${il} ?`,[`${Il} recommence`,`${Il} s'énerve`,`${Il} arrête`,`${Il} n'a pas encore perdu`]],["Qu'est-ce qui lui plaît le plus ?",['Les combats','Les cadeaux','Le personnage','Les familiers','Les mini-jeux'],1]],
+ [['Avez-vous vu un problème ?',['Aucun','Écran bloqué','Image coupée','Voix étrange','Autre'],1],[`Selon l'onglet Matières, où réussit-${il} le mieux ?`,[...M,'Je ne vois pas']],[`Et qu'est-ce qui lui pose problème ?`,[...M,'Rien','Je ne vois pas'],1],
+  ["Avez-vous remarqué un progrès, à l'école ou à la maison ?",['Oui','Peut-être','Non']],['Quelle note donnez-vous au jeu ?',['1','2','3','4','5','6','7','8','9','10']]],
+ [[`Joue-t-${il} encore ?`,['Souvent','De temps en temps','Plus du tout']],[`${f?'Si elle':"S'il"} joue moins, pourquoi ?`,[`${Il} joue autant`,'Trop facile','Trop difficile','Toujours pareil','Pas le temps'],1],
+  [`Si le jeu disparaissait demain, ${il} serait :`,[`Très déçu${e}`,`Un peu déçu${e}`,`Pas déçu${e}`]],["Le conseilleriez-vous à d'autres parents ?",['Oui','Peut-être','Non']]]][n]}
+function avisMot(n){return n===3?'Que faut-il changer en premier ?':'Un mot de plus ?'}
+function avisEnfant(n){const s=d=>`<svg viewBox="0 0 48 48" aria-hidden="true">${d}</svg>`,P='stroke="#2B1E3F" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"',img=(u,z)=>`<img src="art/${u}.webp" alt="" draggable="false"${z?` style="--z:${z}"`:''}>`,
+  oui=['Oui',s(`<path ${P} fill="#2E9E62" d="M5 26L12 18L20 26L36 8L44 15L20 41Z"/>`)],non=['Non',s(`<path ${P} fill="#E5484D" d="M9 15L15 9L24 18L33 9L39 15L30 24L39 33L33 39L24 30L15 39L9 33L18 24Z"/>`)],
+  mi=t=>[t,s(`<path ${P} fill="#FDE047" d="M4 25Q11 12 20 19T36 17L44 23Q36 37 27 30T12 32Z"/>`)],nsp=['Je ne sais pas',s(`<path ${P} fill="#FDE047" d="M12 17Q12 5 25 5Q38 5 38 17Q38 25 29 28V32H20V26Q20 22 25 20Q29 19 29 16Q29 13 25 13Q21 13 21 18ZM20 36H29V44H20Z"/>`)],
+  dur=(a,b,c)=>[[a,img('mon/maths-3',.5)],[b,img('mon/maths-3',.75)],[c,img('mon/maths-3',1)]],tout=["J'aime tout",ico('heart')],
+  combats=['Les combats',img('mon/maths-3')],mini=['Les mini-jeux',img('bord/lw/glouton')],fam=['Les familiers',petPicture('bonus',1,2)];
+ return [null,
+ [['Au début, tu savais quoi faire ?',[oui,mi('Pas toujours'),non]],["Le combat, c'était comment ?",dur('Trop facile','Bien','Trop dur')],['Tu as envie de rejouer ?',[oui,nsp,non]]],
+ [["Qu'est-ce que tu préfères ?",[combats,['Les cadeaux',img('bord/lw/1f381')],mini,fam]],['Quelle matière aimes-tu le moins ?',[['La lecture',ico('lecture')],['Les maths',ico('maths')],["L'orthographe",ico('orthographe')],['La géographie',ico('geo')],['La science',ico('science')],tout]],
+  ['Tu as envie de rejouer demain ?',[oui,nsp,non]]],
+ [["Qu'est-ce qui t'ennuie ?",[combats,['Les exercices',ico('flash')],mini,tout]],['Les questions sont comment ?',dur('Trop faciles','Bien','Trop dures')],["Tu dirais à un copain ou une copine d'y jouer ?",[oui,nsp,non]]],
+ [['Tu aimes encore jouer ?',[oui,mi('Un peu'),non]],["Qu'est-ce que tu voudrais en plus ?",[['Des monstres',img('mon/maths-3')],['Des habits',ico('outfit')],['Des familiers',fam[1]],['Des mini-jeux',mini[1]]]]]][n]}
+function avisHi(){return 'Tu veux bien me dire ce que tu penses du jeu ?'}
+function avisBye(){return "Merci ! Tu m'as bien aidé."}
+function avisSayAll(){return [...new Set([avisHi(),avisBye(),...[1,2,3,4].flatMap(n=>avisEnfant(n).flatMap(([q,c])=>[q,...c.map(x=>x[0])]))])]}
+function avisDit(t){if(gvoxHas(sayable(t),UI_VOICE))gribSpeak(t);else hush()}
+function avisVoix(){return !!window.AVIS_MUET||avisSayAll().every(t=>gvoxHas(sayable(t),UI_VOICE))}
+
+function avisJours(a){return Math.round((Date.parse(today())-Date.parse(a))/864e5)}
+function avisReached(d0){const T=store.get(TKEY,[]),w=T.filter(x=>x&&x.win).length,d=new Set(store.get(SLOG,[]).map(x=>x&&x.d)).size,j=avisJours(d0);return !w?0:j>=28?4:j>=7?3:w>=5||d>=3?2:1}
+function avisTick(){if(!avisOn())return null;const A0=avisGet(),A=A0||{d0:[...store.get(TKEY,[]),...store.get(SLOG,[])].reduce((m,x)=>x&&x.d&&x.d<m?x.d:m,today()),e:{}};
+ const r=avisReached(A.d0),open=Object.keys(A.e).map(Number),top=Math.max(0,...open);
+ if(r>top&&!(top&&A.e[top].d===today())){A.e[!A0||r>2?r:top+1]={d:today()};avisSet(A)}else if(!A0)avisSet(A);
+ return A}
+function avisWait(A){return !A?[]:Object.keys(A.e).map(Number).sort().slice(-2).filter(n=>!A.e[n].p)}
+function avisUnsent(A){return !!A&&Object.values(A.e).some(x=>[x.p,x.c].some(y=>y&&y.t>(A.sent||0)))}
+function avisBadge(pb){pb.querySelectorAll('.avn').forEach(x=>x.remove());const A=avisTick(),n=A?avisWait(A).length||+avisUnsent(A):0;if(n){pb.insertAdjacentHTML('beforeend',`<i class="avn" aria-hidden="true">${n}</i>`);pb.setAttribute('aria-label',`${tt('Espace parents')} : ${n>1?n+' questionnaires':'votre avis'}`)}}
+
+window.addEventListener('load',()=>{if(!avisOn())return;const h=location.hash;if(h===''||h==='#')avisBadge($('parbtn'));else if(/^#espace/.test(h)&&!$('pgate'))route()});
+
+function avisCard(){const A=avisTick(),n=A&&avisWait(A)[0];if(!n&&!avisUnsent(A))return '';
+ const k=n?avisParents(n).length+1:0;
+ return `<div class="avc"><img src="${GUIDE.img('wave')}" alt=""><div><b>${n?'Votre avis sur '+avisNoms()[n]:'Vos réponses sont prêtes'}</b><span>${n?k+' questions, une minute.':'Il reste à les envoyer.'}</span></div><button class="btn main" data-go="#espace/avis">${n?'Répondre':'Envoyer'}</button></div>`}
+function avisScreen(){const A=avisTick();if(!A)return espaceScreen('');header('Votre avis','#espace');const n=avisWait(A)[0];if(!n)return avisFin();
+ const Q=avisParents(n),D=(A.e[n].w&&A.e[n].w.a)||Q.map(()=>[]),txt=(A.e[n].w&&A.e[n].w.m)||'',nb=s=>esc(s).replace(/ (?=[?:!])/g,'\u00a0');
+ view().innerHTML=`<div class="avp adult"><h2>${cap(avisNoms()[n])}</h2>${Q.map(([q,c,m],i)=>`<fieldset><legend>${i+1}. ${nb(q)}${m?' <small>plusieurs choix possibles</small>':''}</legend><div class="avo">${c.map((x,j)=>`<button type="button" data-q="${i}" data-j="${j}" aria-pressed="${D[i].includes(j)}">${esc(x)}</button>`).join('')}</div></fieldset>`).join('')}
+  <label class="avm">${Q.length+1}. ${nb(avisMot(n))} <small>facultatif</small><textarea id="avmot" maxlength="600" rows="3">${esc(txt)}</textarea></label>
+  <p class="note" id="avko" role="alert"></p><div class="row"><button class="btn big main" id="avgo">Envoyer mes réponses</button></div>
+  <p class="note">Vos réponses restent sur cet appareil. Le bouton ouvre le partage : vous choisissez à qui les envoyer.</p>
+  <div class="row"><button class="btn" id="avnon">Je ne souhaite pas répondre</button></div></div>`;
+ const keep=()=>{const B=avisGet();B.e[n].w={a:D,m:$('avmot').value.trim()};avisSet(B)};
+ view().querySelectorAll('.avo button').forEach(b=>b.onclick=()=>{const i=+b.dataset.q,j=+b.dataset.j,on=D[i].includes(j);D[i]=on?D[i].filter(x=>x!==j):Q[i][2]?[...D[i],j].sort((a,b)=>a-b):[j];
+  view().querySelectorAll(`[data-q="${i}"]`).forEach(x=>x.setAttribute('aria-pressed',D[i].includes(+x.dataset.j)));$('avko').textContent='';keep()});
+ $('avmot').oninput=keep;
+ $('avgo').onclick=()=>{if(!D.some(x=>x.length)&&!$('avmot').value.trim()){$('avko').textContent='Touchez au moins une réponse.';return}
+  keep();const B=avisGet();B.e[n].p={...B.e[n].w,t:Date.now()};delete B.e[n].w;avisSet(B);avisEnvoi()};
+ $('avnon').onclick=()=>{const B=avisGet();B.e[n].p={non:1};delete B.e[n].w;avisSet(B);go('#espace')}}
+function avisTexte(){const A=avisGet(),j=d=>d.split('-').reverse().slice(0,2).join('/'),L=['Monstres Malins : notre avis',`Version ${typeof APP_RELEASE!=='undefined'?APP_RELEASE:''}, première partie le ${j(A.d0)}`];
+ Object.keys(A.e).map(Number).sort().forEach(n=>{const x=A.e[n],say=(Q,a)=>Q.forEach(([q,c],i)=>{const r=(a[i]||[]).map(k=>c[k]&&(Array.isArray(c[k])?c[k][0]:c[k])).filter(Boolean);if(r.length)L.push(`- ${q} ${r.join(', ')}`)});
+  if(!(x.p&&x.p.t)&&!(x.c&&x.c.t))return;L.push('',`Étape ${n}, ${avisNoms()[n]} (${j(x.d)})`);
+  if(x.p&&x.p.t){L.push('Le parent :');say(avisParents(n),x.p.a);if(x.p.m)L.push(`- ${avisMot(n)} ${x.p.m}`)}
+  if(x.c&&x.c.t){L.push("L'enfant :");say(avisEnfant(n),x.c.a)}});
+ return L.join('\n')}
+function avisFin(dit){header('Votre avis','#espace');const A=avisGet(),left=avisUnsent(A),n=avisWait(A)[0];
+ view().innerHTML=`<div class="avp avfin adult"><img src="${GUIDE.img('cheer')}" alt=""><h2>${left?'Vos réponses sont gardées':'Merci !'}</h2><p>${dit||(left?'Il reste à les envoyer à la personne qui vous a donné le code.':'Votre avis nous aide à améliorer le jeu.')}</p>
+  ${left?'<div class="row"><button class="btn big main" id="avgo">Envoyer mes réponses</button></div>':''}<div class="row">${!left&&n?'<button class="btn main" id="avnext">Questionnaire suivant</button>':''}<button class="btn" id="avret">Retour</button></div></div>`;
+ if(left)$('avgo').onclick=avisEnvoi;if($('avnext'))$('avnext').onclick=avisScreen;$('avret').onclick=()=>go('#espace')}
+function avisEnvoi(){const t=avisTexte(),done=m=>{const A=avisGet();A.sent=Date.now();avisSet(A);avisFin(m)};
+ const copy=()=>{const ok=()=>done('Réponses copiées. Collez-les dans un message à la personne qui vous a donné le code.'),no=()=>{avisFin('Copiez ce texte dans un message à la personne qui vous a donné le code.');$('avgo')?.closest('.row').insertAdjacentHTML('beforebegin',`<textarea class="avtx" rows="8" readonly>${esc(t)}</textarea>`)};
+  try{navigator.clipboard.writeText(t).then(ok,no)}catch(e){no()}};
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({text:t}).then(()=>done(),e=>e&&e.name==='AbortError'?avisFin():copy());else copy()}
+
+function avisHome(){const T=store.get(TKEY,[]),last=T[T.length-1],id=last?last.id:'';if(window._avisT0===undefined){window._avisT0=id;return}
+ if(!last||!last.win||id===window._avisT0||!avisOn())return;const t0=Date.now(),hh=location.hash;clearInterval(window._avisI);
+ window._avisI=setInterval(()=>{if(location.hash!==hh||Date.now()-t0>60e3)return clearInterval(window._avisI);
+  if(battle||$('tempsfini')||document.querySelector('.reveal,.ftip,[role=dialog]')||!avisVoix())return;clearInterval(window._avisI);window._avisT0=id;avisChild()},1200)}
+function avisChild(){const A=avisTick();if(!A)return;const n=Math.max(0,...Object.keys(A.e).map(Number)),x=A.e[n];if(!x||x.c||x.late===today())return;
+ const Q=avisEnfant(n),R=Q.map(()=>[]),el=document.createElement('div');el.id='avisenf';el.className='avk';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Ton avis');
+ const save=c=>{const B=avisGet();Object.assign(B.e[n],c);avisSet(B)},off=()=>{window.removeEventListener('hashchange',off);hush();el.classList.add('out');setTimeout(()=>el.remove(),300);if($('parbtn')&&(location.hash===''||location.hash==='#'))homeTail()},
+  say=t=>setTimeout(()=>{if(el.isConnected)avisDit(t)},G_IN),
+  ask=i=>{const [q,c]=Q[i];el.innerHTML=`<div class="avkp"><div class="avks" role="img" aria-label="${i+1} sur ${Q.length}">${Q.map((_,k)=>`<i${k<=i?' class="on"':''}></i>`).join('')}</div>${guideHTML(q,c.length>3?'point':'think')}
+   <div class="avkg n${c.length}">${c.map(([t,p],j)=>`<button data-j="${j}" aria-pressed="false"><span>${p}</span>${esc(t)}</button>`).join('')}</div>
+   <div class="row"><button class="btn big main" id="avks" disabled>${i<Q.length-1?'Suivant':"J'ai fini"}</button></div></div>`;guideWire(el);say(q);
+   el.querySelectorAll('.avkg button').forEach(b=>b.onclick=()=>{R[i]=[+b.dataset.j];sfx('pop');el.querySelectorAll('.avkg button').forEach(y=>y.setAttribute('aria-pressed',y===b));$('avks').disabled=false;avisDit(c[R[i][0]][0])});
+   $('avks').onclick=()=>{hush();sfx('pop');if(i<Q.length-1)return ask(i+1);save({c:{a:R,t:Date.now()}});
+    el.innerHTML=`<div class="avkp avki"><img src="${GUIDE.img('cheer')}" alt=""><p>${avisBye()}</p></div>`;setTimeout(()=>avisDit(avisBye()),200);setTimeout(off,2800)}};
+ el.innerHTML=`<div class="avkp avki"><img src="${GUIDE.img('wave')}" alt=""><p>${esc(avisHi()).replace(' ?','\u00a0?')}</p><div class="row"><button class="btn big main" id="avkok">D'accord !</button><button class="btn big" id="avkno">Plus tard</button></div></div>`;
+ document.body.appendChild(el);window.addEventListener('hashchange',off);say(avisHi());
+ $('avkok').onclick=()=>{hush();sfx('pop');ask(0)};
+ $('avkno').onclick=()=>{sfx('pop');save(x.late?{c:{non:1}}:{late:today()});off()}}
 </script>
 
 <script>

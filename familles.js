@@ -137,7 +137,7 @@
   }
   function ecran(el) {
     el.innerHTML = '<p class="note" style="text-align:left;margin:0">' + esc(tt("La progression est seulement sur cet appareil. Si l'app est supprimée, elle est perdue : gardez une copie de temps en temps.")) + '</p>' +
-      '<p class="note" style="text-align:left;margin:0">' + esc(tt("La copie contient le surnom, la progression et l'usage du jeu : écrans ouverts, temps de réponse, bugs. Vous seul décidez de l'envoyer.")) + '</p>' +
+      '<p class="note" style="text-align:left;margin:0">' + esc(tt("La copie contient le surnom, la progression et l'usage du jeu : écrans ouverts, temps de réponse, bugs, réponses aux questionnaires. Vous seul décidez de l'envoyer.")) + '</p>' +
       '<div class="row"><button class="btn big main" id="fmsave">💾 ' + esc(tt('Enregistrer une copie')) + '</button></div>' +
       '<div class="row"><label class="btn">↩️ ' + esc(tt('Reprendre une copie')) + '<input type="file" id="fmfile" hidden></label></div>' +
       '<div class="fb" id="fmfb" role="alert"></div>' +

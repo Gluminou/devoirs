@@ -183,8 +183,8 @@ function aproposTab(){const N=s=>esc(s).replace(/ ([?:!;»])/g,'\u00a0$1').repla
    :'Dans l’espace privé de la famille, qui garde la même progression sur tous vos appareils. Des copies sont faites d’elles-mêmes : Réglages, « Restauration des sauvegardes ».']])]]];
  return `<section class="epc"><h2>Quelques mots des fondateurs</h2><div class="epmot">${MOT.map(p=>`<p>${N(p)}</p>`).join('')}<p class="sig">Les fondateurs de Monstres Malins</p></div></section>
  <section class="epc"><h2>FAQ</h2>${FAQ.map(([g,l])=>`<h3 class="epg">${N(g)}</h3><div class="epl">${l.map(([q,r])=>`<details class="epq"><summary>${N(q)}<span class="chev" aria-hidden="true">›</span></summary><p>${N(r)}</p></details>`).join('')}</div>`).join('')}</section>`}
-function espaceScreen(tab){header(tt('Espace parents'),'#');const T={'':[tt('Semaine'),weekTab,'📅'],matieres:[tt('Matières'),subjectsTab,'📚'],reglages:[tt('Réglages'),settingsTab,'🔧']};if(aproposOn())T.apropos=['À propos',aproposTab,'❓'];if(!T[tab])tab='';
- view().innerHTML=`<div class="ep adult"><nav class="ept">${Object.keys(T).map(k=>`<button data-tab="${k}" aria-current="${k===tab?'page':'false'}"><span class="ic">${T[k][2]}</span>${T[k][0]}</button>`).join('')}</nav>${saveCard()}${T[tab][1]()}</div>`;saveCardWire();
+function espaceScreen(tab){if(tab==='avis'&&avisOn())return avisScreen();header(tt('Espace parents'),'#');const T={'':[tt('Semaine'),weekTab,'📅'],matieres:[tt('Matières'),subjectsTab,'📚'],reglages:[tt('Réglages'),settingsTab,'🔧']};if(aproposOn())T.apropos=['À propos',aproposTab,'❓'];if(!T[tab])tab='';
+ view().innerHTML=`<div class="ep adult"><nav class="ept">${Object.keys(T).map(k=>`<button data-tab="${k}" aria-current="${k===tab?'page':'false'}"><span class="ic">${T[k][2]}</span>${T[k][0]}</button>`).join('')}</nav>${saveCard()}${avisCard()}${T[tab][1]()}</div>`;saveCardWire();
  const v=view(),on=(id,f)=>{const x=$(id);if(x)x.onchange=()=>f(x)};
  // the tabs replace each other: the arrow always goes back home, not through every tab seen
  v.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{sfx('pop');location.replace('#espace'+(b.dataset.tab?'/'+b.dataset.tab:''))});
