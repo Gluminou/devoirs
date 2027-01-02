@@ -142,6 +142,14 @@ function rowsPin(c,w,W,show){if(w<=0||W.length===w&&W[w-1]===w)return;
 (function(){try{if(store.get('devoirs.ladder',0)>=18)return;const show=showList(),n=show.length;
  rowsPin('lecture',lectSum(),rowsWon('lecture'),show);
  if(show.length>n)store.set('devoirs.show',show);store.set('devoirs.ladder',18);companionCat=undefined;route()}catch(e){track('erreur_js',{m:'echelle 18 : '+e.message})}})();
+// JEU-211 (Glums 2/1/2027): Histoire has its mini-game, « La Catapulte », on the rows where a sticker and 4 effects stood in for it.
+// Nothing won is taken back: what those rows had given is kept in devoirs.plus.histoire, and the game comes on top, as a new
+// present to open.
+(function(){try{if(store.get('devoirs.ladder',0)>=19)return;const H='histoire',show=showList(),n=show.length,SW={S2:'M0',E0:'M1',E2:'M2',E4:'M3',E6:'M4'};
+ if(CATS[H]){const got=arrOf('devoirs.got.'+H);if(got.some(e=>SW[e]))store.set('devoirs.got.'+H,got.map(e=>SW[e]||e));
+  const L=ladderOf(H),plus=plusOf(H).slice();rowsWon(H).forEach(r=>{const e=Object.keys(SW).find(k=>SW[k]===L[r-1]);if(!e)return;if(!plus.includes(e)&&!fxBonus(H).includes(e))plus.push(e);show.push([H,r])});
+  if(show.length>n){store.set('devoirs.plus.'+H,plus);store.set('devoirs.show',show)}}
+ store.set('devoirs.ladder',19);companionCat=undefined;route()}catch(e){track('erreur_js',{m:'echelle 19 : '+e.message})}})();
 // CON-73 (Glums 22/12): the number dictation becomes part of Orthographe (orthMigrate, 35-orthographe.js)
 (function(){try{if(orthMigrate()){companionCat=undefined;route()}}catch(e){track('erreur_js',{m:'fusion : '+e.message})}})();
 /* CON-204 (Glums 2/1/2027): the English Lecture goes from 20 to 35 levels. Nothing won is taken back: the monsters she has beaten
