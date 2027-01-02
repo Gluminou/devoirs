@@ -1,9 +1,8 @@
 {
-  "v": "202701020152",
-  "version": "4.180.0",
+  "v": "202701020204",
+  "version": "4.181.0",
   "date": "2027-01-02",
   "notes": [
-    "Le palmier du sticker de géographie a maintenant des feuilles vertes.",
-    "Garde-robe, familiers et thèmes : sous un objet bonus, l'app dit combien de monstres battre dans chaque langue, avec les drapeaux."
+    "Au CP, les boutons pour écouter les réponses et leurs images restent toujours visibles : plus d'attente de 10 secondes."
   ]
 }
