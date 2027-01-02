@@ -91,14 +91,14 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
   if(q.map&&q.map.tap)mapLift(view().querySelector('.map'));
   // CON-138 (atelier 54): on a map, a first touch only aims (the place gets a thick outline, mapAim), a second
   // touch on the same place, or « C'est ici ! », answers: a finger a little too big is no longer a mistake
-  if(q.map&&q.map.tap){const mp=view().querySelector('.map');let aim=null,aimEl=null;
+  if(q.map&&q.map.tap){const mp=view().querySelector('.map'),cont=q.kind==='continents'||q.cont;let aim=null,aimEl=null;
    mp.insertAdjacentHTML('afterend',`<div class="maim" id="maim" hidden><span>${esc(tt('Touche encore au même endroit pour valider.'))}</span><button class="btn main" id="maimok">${esc(tt('C’est ici !'))}</button></div>`);
    const go=()=>{if(aim==null)return;const v=aim,el=aimEl;aim=null;mapAimOff(mp);const m=$('maim');if(m)m.remove();answer(v,el)};
    $('maimok').onclick=go;
    mp.addEventListener('click',e=>{if(locked)return answer(1);let v,t,parts;
     if(q.map.feats){t=e.target.closest('[data-f]');if(!t)return;v=t.dataset.f;parts=[t]}
-    else{t=e.target.closest('[data-id],[data-o]');if(!t)return;v=q.kind==='oceans'?t.dataset.o:q.kind==='continents'?t.dataset.c:t.dataset.id;
-     parts=q.kind==='continents'&&t.dataset.c?[...mp.querySelectorAll(`.rg[data-c="${t.dataset.c}"]`)]:[t]}
+    else{t=e.target.closest('[data-id],[data-o]');if(!t)return;v=q.kind==='oceans'?t.dataset.o:cont?t.dataset.c:t.dataset.id;
+     parts=cont&&t.dataset.c?[...mp.querySelectorAll(`.rg[data-c="${t.dataset.c}"]`)]:[t]}
     if(!v)return;if(v===aim)return go();
     aim=v;aimEl=t;mapAim(mp,parts);sfx('pop');const m=$('maim');if(m)m.hidden=false})}
   const said=q.voice||q.say;voxPre([said,...(q.noHear?[]:(q.choices||[]).map(id=>cap(label(q,id)))),q.fix],V);

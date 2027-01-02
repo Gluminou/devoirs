@@ -106,10 +106,11 @@ return sansCommentaires(out);
 }
 // TEC-68 (31/12) : ce que la page a le droit de charger et d'appeler (Content-Security-Policy). Un texte piégé qui passerait
 // un jour dans la page ne pourrait ni appeler un autre serveur, ni charger un script d'ailleurs. Chaque version n'appelle que
-// ce dont elle a besoin : la famille, GitHub (synchronisation) ; l'essai des familles, rien ; la vente, ses comptes et ses
+// ce dont elle a besoin : la famille, GitHub (synchronisation) ; l'essai des familles, le dépôt des bugs (BIZ-60) ; la vente, ses comptes et ses
 // statistiques. Un nouveau service = une adresse à ajouter ici (tools/check-acces.mjs).
 function regle(VENTE, APPAREIL) {
-  const ailleurs = APPAREIL ? [] : VENTE ? [COMPTES, STATS && new URL(STATS).origin].filter(Boolean) : ['https://api.github.com'];
+  const bugs = (/^@@appareil const MM_BUGS=\{url:'(https:\/\/[\w.-]+)?[\w./-]*'\};$/m.exec(lines.join('\n')) || fail('src/index.html : la ligne « const MM_BUGS={url:\'…\'}; » est introuvable ou mal écrite.'))[1];
+  const ailleurs = APPAREIL ? [bugs].filter(Boolean) : VENTE ? [COMPTES, STATS && new URL(STATS).origin].filter(Boolean) : ['https://api.github.com'];
   return ["default-src 'self'", "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "media-src 'self' data: blob:", "font-src 'self' data:",
     ["connect-src 'self' data: blob:", ...ailleurs].join(' '), "object-src 'none'", "base-uri 'none'", "form-action 'none'"].join('; ');
 }
