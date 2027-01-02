@@ -6431,7 +6431,7 @@ function bankGeo(sp){const {k,id}=sp,B=window.GEOQ&&GEOQ[k]&&GEOQ[k][id];if(!B)r
  const q=Object.assign({type:k,kind:k,form:'q',id,spec:{k,f:'q',id,s:sp.s},cat:GKIND[k][0],icon:GKIND[k][1],k:k+':q:'+id+(r.v?':'+r.v:''),statKey:gKey(k),missKey:GMISS,catId:'geo'},r);
  if(q.choices){q.labels=Object.assign({},q.labels);q.choices.forEach(c=>{if(q.labels[c]==null)q.labels[c]=cap(gname(c).n)})}
  const a=q.a;if(q.map&&GEO.feat&&GEO.feat[a]){q.pinF=a;q.good=`[data-f="${a}"]`;return q}
- if(q.map){if(OCEAN_PIN[a])q.pinO=a;else if(CONT_PIN[a]){q.pin=CONT_PIN[a];q.art=a}else if(window.GEO.regions.some(x=>x.id===a)){q.pin=a;q.art=contOf(a)}}
+ if(q.map){if(OCEAN_PIN[a])q.pinO=a;else if(CONT_PIN[a]){q.pin=CONT_PIN[a];q.art=a;q.cont=true}else if(window.GEO.regions.some(x=>x.id===a)){q.pin=a;q.art=contOf(a)}}
  q.good=OCEAN_PIN[a]?`[data-o="${a}"]`:CONT_PIN[a]?`[data-c="${a}"]`:`[data-id="${a}"]`;
  if(!q.labels)q.show=cap(gname(a).n);return q}
 const formsOf=k=>GBANK(k)?['q']:k==='flags'?['flag','flagname']:k==='continent'?['cont']:k==='capitals'?['cap','capof']:['tap','which'];
@@ -6612,14 +6612,14 @@ function runChoice(E,qs,test,cfg,run){if(test&&!run){qs=softCut(qs);battleFit(qs
   view().querySelectorAll('[data-ch]').forEach(x=>x.onclick=()=>answer(x.dataset.ch,x));
   if(q.chg&&!test&&!q.chgDone)chgWire(q);if(q.punct&&!test)punctWire(q,answer);
   if(q.map&&q.map.tap)mapLift(view().querySelector('.map'));
-  if(q.map&&q.map.tap){const mp=view().querySelector('.map');let aim=null,aimEl=null;
+  if(q.map&&q.map.tap){const mp=view().querySelector('.map'),cont=q.kind==='continents'||q.cont;let aim=null,aimEl=null;
    mp.insertAdjacentHTML('afterend',`<div class="maim" id="maim" hidden><span>${esc(tt('Touche encore au même endroit pour valider.'))}</span><button class="btn main" id="maimok">${esc(tt('C’est ici !'))}</button></div>`);
    const go=()=>{if(aim==null)return;const v=aim,el=aimEl;aim=null;mapAimOff(mp);const m=$('maim');if(m)m.remove();answer(v,el)};
    $('maimok').onclick=go;
    mp.addEventListener('click',e=>{if(locked)return answer(1);let v,t,parts;
     if(q.map.feats){t=e.target.closest('[data-f]');if(!t)return;v=t.dataset.f;parts=[t]}
-    else{t=e.target.closest('[data-id],[data-o]');if(!t)return;v=q.kind==='oceans'?t.dataset.o:q.kind==='continents'?t.dataset.c:t.dataset.id;
-     parts=q.kind==='continents'&&t.dataset.c?[...mp.querySelectorAll(`.rg[data-c="${t.dataset.c}"]`)]:[t]}
+    else{t=e.target.closest('[data-id],[data-o]');if(!t)return;v=q.kind==='oceans'?t.dataset.o:cont?t.dataset.c:t.dataset.id;
+     parts=cont&&t.dataset.c?[...mp.querySelectorAll(`.rg[data-c="${t.dataset.c}"]`)]:[t]}
     if(!v)return;if(v===aim)return go();
     aim=v;aimEl=t;mapAim(mp,parts);sfx('pop');const m=$('maim');if(m)m.hidden=false})}
   const said=q.voice||q.say;voxPre([said,...(q.noHear?[]:(q.choices||[]).map(id=>cap(label(q,id)))),q.fix],V);
