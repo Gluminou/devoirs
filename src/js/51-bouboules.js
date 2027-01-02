@@ -102,7 +102,7 @@ function boubPlay(cat,host){
   c.restore()}
  function jarPath(c,o){const x=J.x-o,r=J.r+o,b=J.b+o,k=J.c+o,y=J.y;c.beginPath();c.moveTo(x,y);c.lineTo(x,b-k);c.arcTo(x,b,x+k,b,k);c.lineTo(r-k,b);c.arcTo(r,b,r,b-k,k);c.lineTo(r,y)}
  function draw(c){const {W,H,T}=S,t=J.w*.05,lw=Math.max(3,J.w*.009),cxm=W/2,lx=Math.max(-1,Math.min(1,(hx-cxm)/(J.w*.4))),wob=sneeze?Math.sin(T*50)*sneeze*8:danger>1?Math.sin(T*45)*danger*1.6:0;
-  if(demo)c.clearRect(-20,-20,W+40,H+40);else{c.drawImage(msKeep(BACK,W+' '+H+' '+ROOM.naturalWidth,W+40,H+40,S.R,x=>{x.translate(20,20);x.fillStyle='#2a1a5e';x.fillRect(-20,-20,W+40,H+40);msCover(x,ROOM,W,H);x.fillStyle='rgba(30,16,70,.28)';x.fillRect(-20,-20,W+40,H+40)}),-20,-20,W+40,H+40)}c.save();c.translate(wob,0);
+  if(demo)c.clearRect(-20,-20,W+40,H+40);else{c.drawImage(msKeep(BACK,W+' '+H+' '+ROOM.naturalWidth,W+40,H+40,S.R,x=>{x.translate(20,20);x.fillStyle='#2a1a5e';x.fillRect(-20,-20,W+40,H+40);msCover(x,ROOM,W,H)}),-20,-20,W+40,H+40)}c.save();c.translate(wob,0);
   // the monster whose belly is the jar: feet, horns, purple skin, glass, face under the glass
   const F=J.w*.2;[[-1],[1]].forEach(([s])=>{c.save();c.translate(cxm+s*J.w*.3,J.b+F*.86);c.beginPath();c.ellipse(0,0,J.w*.1,F*.2,0,0,7);c.fillStyle='#5B21B6';c.fill();c.strokeStyle=MS_INK;c.lineWidth=lw;c.stroke();c.restore()});
   const body=()=>{const x=J.x-t,r=J.r+t,b=J.b+F*.84,k=J.c+t;c.beginPath();c.moveTo(x,J.y);c.lineTo(x,b-k);c.arcTo(x,b,x+k,b,k);c.lineTo(r-k,b);c.arcTo(r,b,r,b-k,k);c.lineTo(r,J.y);c.closePath()};

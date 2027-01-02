@@ -7,7 +7,7 @@
 // The list of the games, MINI, is in 05-deblocages.js: the home page draws before this file runs.
 const MINI_SEC=60;
 // JEU-32: what wins a game at a level (and so opens the next one)
-const MINI_GOAL={bouboules:{n:l=>boubGoal(l),txt:l=>tt('fais {n} paires.',{n:boubGoal(l)})},memory:{n:()=>1,txt:()=>tt('trouve toutes les paires.')},
+const MINI_GOAL={bouboules:{n:l=>boubGoal(l),txt:l=>tt('fais {n} paires.',{n:boubGoal(l)})},memory:{n:()=>1,txt:()=>tt('va jusqu’au bout sans perdre tes trois cœurs.')},
  motsmeles:{n:()=>1,txt:()=>tt('trouve tous les nombres cachés.')},glouton:{n:l=>glouGoal(l),txt:l=>tt('avale {n} objets.',{n:glouGoal(l)})},
  tchac:{n:()=>1,txt:()=>tt('remplis le panier.')},tour:{n:()=>1,txt:()=>tt('fais monter la tour jusqu’à l’étoile.')},chateaux:{n:()=>1,txt:()=>tt('gagne la couronne.')}};
 // its name and its picture, for the reveal of the unlock and the end of the fight (MINI_CATS in 05 lists the subjects)
@@ -78,36 +78,13 @@ function miniClock(sec,done){const bar=$('mclock');let t0=Date.now(),seen=t0,sto
 let miniVoxAhead='';
 async function miniVoxKeep(){if(!VOX||!navigator.onLine||!(navigator.serviceWorker&&navigator.serviceWorker.controller)||miniVoxAhead===VOX.id)return;miniVoxAhead=VOX.id;
  for(const t of miniSayAll()){const x=sayable(t);if(gvoxHas(x,UI_VOICE))try{await(await fetch(voxUrl(x,UI_VOICE,true))).blob()}catch(e){miniVoxAhead='';return}}}
-function miniSayAll(){return[boubRule(),tt('Trouve les paires : un mot et son image !'),tt('Trouve les nombres cachés : glisse ton doigt sur chaque mot !'),...glouRules(),...tchRules(),touRule(),...catRules()]}
+function miniSayAll(){return[boubRule(),...memRules(),tt('Trouve les nombres cachés : glisse ton doigt sur chaque mot !'),...glouRules(),...tchRules(),touRule(),...catRules()]}
 
-/* Mémory des mots: 6 pairs, each a word she can read and its picture, face down; she turns two cards, a pair stays.
-   The words: those of her Lecture language up to her level of « mot-image » (or the first ones). Score = pairs found
-   in time, plus a bonus for few turns. */
+/* Mémory des mots is in 69-memory-jeux.js. Its words: those of her Lecture language up to her level of « mot-image » (or
+   the first ones). */
 function miniWords(need=6){const P=window.LECT&&LECT.PACKS;if(!P)return [];const langs=catLangs('lecture').filter(l=>P[l]);const lang=langs[0]||'fr-FR',pk=P[lang];if(!pk)return [];
  const k=Math.max(+store.get('devoirs.lect.'+lang+'.mot-image',0)||0,2),w=pk.words.filter(x=>x.e&&x.k<=k);
  return (w.length>=need?w:pk.words.filter(x=>x.e).slice(0,Math.max(12,need*2))).map(x=>({w:String(x.w).replace(/[·\[\]]/g,''),e:x.e,lang}))}
-/* JEU-50 (Glums 22/12): one pair more at each level, 4 pairs at levels 0 and 1 up to 13 at level 10; the clock does not
-   get shorter with the levels, it grows with the pairs (12 s a pair, never under 90 s); the grid takes as many columns
-   as the cards need, in portrait and in landscape, so the 26 cards of level 10 fit the screen without scrolling.
-   JEU-196 (Glums 31/12): lying down, 8 or 10 cards make two equal rows (4 + 4 instead of 6 + 2). */
-function miniMemGrid(n){const cp=n<=16?4:n<=20?5:n<=24?6:6,cl=n<=10?n/2:n<=18?6:n<=24?8:9;
- return `--cp:${cp};--rp:${Math.ceil(n/cp)};--cl:${cl};--rl:${Math.ceil(n/cl)};--mwl:${n>18?1100:900}px`}
-const miniMemN=l=>Math.max(4,l+3);
-function miniMemory(cat){miniAffiche('memory',{say:tt('Trouve les paires : un mot et son image !'),decor:'lecture-1',hero:afMemory(),but:tt('{n} paires',{n:miniMemN(miniLv('memory'))}),pic:'<span class="afcards"><i></i><i></i></span>',start:()=>miniMemoryPlay(cat)})}
-function miniMemoryPlay(cat){const lv=miniLv('memory'),NP=miniMemN(lv),W=[...miniWords(NP)].sort(()=>Math.random()-.5),seen=new Set(),six=[];
- for(const x of W){if(seen.has(x.e)||seen.has(x.w))continue;seen.add(x.e);seen.add(x.w);six.push(x);if(six.length===NP)break}
- if(six.length<3){view().innerHTML=`<p class="note">${tt('Pas encore assez de mots : continue la Lecture !')}</p>`;return}
- const cards=six.flatMap((x,i)=>[{i,t:'w',x},{i,t:'p',x}]).sort(()=>Math.random()-.5);let open=[],found=0,turns=0,live=true;
- view().innerHTML=`<div class="minigame memory"><div class="mclockw"><i id="mclock"></i></div><div class="mscore">${MINI_STAR}<b id="mpts">0</b></div>
-  <div class="memgrid" style="${miniMemGrid(NP*2)}">${cards.map((c,k)=>`<button class="memc" data-k="${k}" aria-label="${tt('Carte {n}',{n:k+1})}"><span class="mback"><i class="mbi">${MINI_IMG('1f4d6')}</i></span><span class="mface${c.t==='w'?' mw':''}"${c.t==='w'?` lang="${c.x.lang.slice(0,2)}" style="--n:${Math.max(4,[...c.x.w].length)}"`:''}>${c.t==='w'?esc(c.x.w):miniLw(c.x.e)}</span></button>`).join('')}</div></div>`;
- const finish=()=>{live=false;off();const pts=found*10+Math.max(0,(found===six.length?30:0)-Math.max(0,turns-six.length)*2);
-  setTimeout(()=>miniEnd(MINI.lecture.id,pts,()=>miniMemoryPlay(cat),pl(found,tt('{n} paire trouvée',{n:found}),tt('{n} paires trouvées',{n:found}))+` · ${tt('{n} points',{n:pts})}`,found===six.length),found===six.length?700:0)};
- view().querySelectorAll('.memc').forEach(b=>b.onclick=()=>{if(!live||b.classList.contains('up')||open.length>=2)return;const c=cards[+b.dataset.k];b.classList.add('up');sfx('tick');
-  if(c.t==='w')speak(c.x.w,c.x.lang,.8);open.push(b);if(open.length<2)return;turns++;
-  const [a,z]=open.map(o=>cards[+o.dataset.k]);
-  if(a.i===z.i){found++;$('mpts').textContent=found;open.forEach(o=>o.classList.add('got'));open=[];sfx('pop');if(found===six.length)finish()}
-  else setTimeout(()=>{open.forEach(o=>o.classList.remove('up'));open=[]},900)});
- const off=miniClock(Math.max(MINI_SEC*1.5,NP*12),finish);window.addEventListener('hashchange',()=>{live=false;off()},{once:true})}
 
 /* ---------- JEU-27 and JEU-31 (Glums 2026-12-22): a mini-game for Dictée, Science and Geography ----------
    Each reuses its subject and the drawings already in the app; nothing to pay. Histoire and Orthographe come later. */

@@ -30,10 +30,6 @@ function afHand(c){return `<canvas class="afhand ${c}" width="184" height="184">
 // drawings that fall towards the mouth of the monster, one after the other; a living one only passes by
 function afGlouton(l){const P=GLOU_LV[l],F=shuffle([...(P.o||GLOU_OBJ)]).slice(0,4),im=(k,c,s)=>`<img class="${c}" style="${s}" src="art/bord/lw/${k}.webp" alt="" draggable="false">`;
  return `<div class="afglou">${F.map((k,i)=>im(k,'affall',`--i:${i};--x:${[-34,26,-12,38][i]}%;--r:${[-14,12,8,-10][i]}deg`)).join('')}${im(pick(P.a),'afpass','')}<span class="afmon ${/^(run|tongue|fly|bounce)$/.test(P.k)?'tap':'slide'}">${im('glouton','aftutti','')}${afHand('')}</span></div>`}
-// two cards turn over, the word and its picture; the third one keeps its back
-function afMemory(){const x=pick(miniWords(4))||{w:'?',e:'🍎',lang:'fr-FR'};
- const card=(c,f)=>`<span class="memc ${c}"><span class="mback"><i class="mbi">${MINI_IMG('1f4d6')}</i></span>${f}</span>`;
- return `<div class="afmem">${card('m1',`<span class="mface mw" lang="${x.lang.slice(0,2)}" style="--n:${Math.max(4,[...x.w].length)}">${esc(x.w)}</span>`)}${card('m2',`<span class="mface">${miniLw(x.e)}</span>`)}${card('m3','')}${afHand('')}</div>`}
 // a little grid: a finger slides over the letters of a number
 function afMots(){const {words}=miniWordList(),L=words.filter(x=>[...x.w].length<=5&&x.n>0),x=pick(L.length?L:words),w=[...x.w],n=Math.max(4,w.length),AB=w.join('')+'AEIORSTLN',zh=/[\u4e00-\u9fff]/.test(x.w),fill=()=>zh?pick(words.flatMap(y=>[...y.w])):pick([...AB]);
  return `<div class="afmots" style="--n:${n};--w:${w.length}"><b class="mmclue">${x.n}</b><div>${Array.from({length:3*n},(_,i)=>{const j=i-n;return j>=0&&j<w.length?`<span class="hit" style="--i:${j}">${esc(w[j])}</span>`:`<span>${esc(fill())}</span>`}).join('')}${afHand('')}</div></div>`}

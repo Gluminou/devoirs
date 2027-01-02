@@ -50,7 +50,13 @@ function miniStage({cls,hud,onQuit,size,step,draw,down,move,up,host,any}){
  const still=()=>{if(st.live&&el.isConnected)paint()};
  st.start=()=>{fit();if(host&&calm){for(let i=0;i<30;i++)tick(1/60);still();addEventListener('resize',still);return}requestAnimationFrame(loop)};return st}
 function msBox(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()} // roundRect is missing before iPadOS 16
-function msCover(c,im,W,H,dy=.6,dx=.5){if(!im.naturalWidth)return;const k=Math.max((W+30)/im.naturalWidth,(H+30)/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;c.drawImage(im,(W-w)*dx,(H-h)*dy,w,h)}
+/* the place behind a game, faded and a little out of focus, so that nothing in it is taken for something to touch (Glums 2
+   January 2027: « pour tous les mini jeux et tous les niveaux »). Light places go to cream, dark ones to plum. Made once. */
+const msFade=new WeakMap();
+function msSoft(im){let v=msFade.get(im);if(v)return v;v=document.createElement('canvas');v.width=300;v.height=Math.round(300*im.naturalHeight/im.naturalWidth);const x=v.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(im,0,0,v.width,v.height);
+ let lum=150;try{const d=x.getImageData(0,0,v.width,v.height).data;if(!d[3])return im;/* not decoded yet: try again at the next picture */let t=0,n=0;for(let i=0;i<d.length;i+=116){t+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;n++}lum=t/n}catch(e){}
+ x.fillStyle=lum<100?'rgba(43,30,63,.62)':'rgba(255,250,240,.6)';x.fillRect(0,0,v.width,v.height);msFade.set(im,v);return v}
+function msCover(c,im,W,H,dy=.6,dx=.5){if(!im.complete||!im.naturalWidth)return;const k=Math.max((W+30)/im.naturalWidth,(H+30)/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;c.drawImage(msSoft(im),(W-w)*dx,(H-h)*dy,w,h)}
 // what does not move, drawn once in a picture of its own: f draws it in a W x H box; key says when to draw it again
 function msKeep(box,key,W,H,R,f){if(box.key!==key){const v=box.cv||(box.cv=document.createElement('canvas'));v.width=Math.ceil(W*R);v.height=Math.ceil(H*R);const x=v.getContext('2d');x.setTransform(R,0,0,R,0,0);f(x);box.key=key}return box.cv}
 // a shape in the style of the app: white border, outline, flat fill, darker shade bottom right, highlight top left
