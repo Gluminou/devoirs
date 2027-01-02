@@ -2643,7 +2643,7 @@ const VOX_DIR={'fr-FR':'fr','en-GB':'en','zh-CN':'zh','zh-HK':'yue'};
 const VOX_BASE=.75;
 const GVOX_DIR={'fr-FR':'gfr','en-GB':'gen'};
 const GVOX_V='-g4';
-const VOX_REDO={'fr/oschgfo5ha':1,'fr/q847gcd8iw':1,'zh/1reykrmoxyj':1,'fr/1fc0ix3f476':1}; // 01/01/2027: 肚 (dù) said with its fourth tone
+const VOX_REDO={'fr/oschgfo5ha':1,'fr/q847gcd8iw':1,'zh/1reykrmoxyj':1,'fr/1fc0ix3f476':1,'fr/emhgni9yrs':1,'fr/162l3sm52hg':1}; // 01/01/2027: 肚 (dù) said with its fourth tone ; 02/01/2027, SON-44: « 1 » heard « ah », « 101 » (Glums chose both new clips)
 const voxV=f=>encodeURIComponent(VOX.id)+(VOX_REDO[f]?'-r'+VOX_REDO[f]:'');
 function voxKey(t){let a=0xdeadbeef,b=0x41c6ce57;for(const c of String(t)){const k=c.codePointAt(0);a=Math.imul(a^k,2654435761);b=Math.imul(b^k,1597334677)}
  a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);
@@ -10414,9 +10414,9 @@ function saveCardWire(){const b=$('sfok');if(b)b.onclick=()=>{sfNote('');$('sfca
 </script>
 
 <script>
-const APP_RELEASE="4.193.0";
+const APP_RELEASE="4.195.0";
 const APP_DATE="2027-01-02";
-const APP_VERSION="202701020722";
+const APP_VERSION="202701020744";
 </script>
 <script>
 const MM_GRATUIT=false;

@@ -25,6 +25,11 @@ create table if not exists public.signalements (
 );
 create index if not exists signalements_recu on public.signalements (recu);
 
+-- Le suivi, écrit par Claude à la lecture du matin et montré par la page privée « Bugs reçus » : l'état, la carte du backlog, un mot.
+alter table public.signalements add column if not exists statut text not null default 'nouveau' check (statut in ('nouveau','etude','attente','corrige','essai','sans-suite'));
+alter table public.signalements add column if not exists carte text check (carte is null or carte ~ '^[A-Z]{3}-[0-9]{1,4}$');
+alter table public.signalements add column if not exists note text not null default '' check (char_length(note) <= 600);
+
 alter table public.familles enable row level security;
 alter table public.signalements enable row level security;
 revoke all on public.familles, public.signalements from anon, authenticated;
