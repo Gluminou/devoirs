@@ -760,8 +760,8 @@ if(UIL==='fr')GEN.mystere=(m=30,lo=0)=>{const rows=m>=100?4:3,top=m>=100?99:m===
   for(const c of order){const nx=cand.filter(x=>mysOk(c,x));if(nx.length<cand.length&&nx.length>=1){C.push(c);cand=nx;if(cand.length===1)break}}
   if(cand.length!==1||C.length<2||C.length>4)continue;
   if(W.filter(x=>mysOk(C[0],x)).length===1)continue;
-  const why=tt('Seul {t} va avec tous les indices : {list}.',{t,list:C.map(c=>MYS[c[0]][2](t,...c.slice(1))).join(', ')});
-  return{mystery:{grid:W,clues:C.map(mysTxt)},say:tt('Trouve le nombre mystère. Barre les nombres qui ne vont pas.'),a:t,k:'y'+t+':'+C.map(c=>c.join('.')).join('/'),
+  const why=tt('Seul {t} va avec tous les indices.',{t}); // each card says it for its own clue (Y.end)
+  return{mystery:{grid:W,clues:C.map(mysTxt),raw:C},say:tt('Trouve le nombre mystère. Barre les nombres qui ne vont pas.'),a:t,k:'y'+t+':'+C.map(c=>c.join('.')).join('/'),
    l:tt('Le nombre mystère'),calc:['',t,''],why}}
  return GEN.mystere(30,0)};
 // every sentence the voice may say in this theme (tools/voix.mjs)
@@ -923,29 +923,42 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
  const drawTrace=q=>{view().innerHTML=`${head(q)}<div class="ql">${esc(q.l)}</div>${q.html}<div class="row"><button class="btn" id="qsay">🔊 ${tt('Écouter')}</button></div>${traceHTML(q.trace)}<div class="fb" id="fb"></div>`;
   traceWire(q.trace,()=>!locked,(i,j)=>{const ok=q.trace.trip.includes(i)&&q.trace.trip.includes(j);answer(ok?q.a:tt('une droite qui passe par deux points'));traceShow(q.trace,ok?null:[i,j])});
   voxPre([q.say]);$('qsay').onclick=()=>speak(q.say,UI_VOICE,.8);setTimeout(()=>{if(!G.demo)speak(q.say,UI_VOICE,.8)},300)};
- // CON-70, the mystery number: the clues come one by one (« Indice suivant »), each read by the voice; a tap crosses a
- // number out or back, a finger slid along the grid crosses (or brings back) every number it passes. ✓ answers when
- // one number is left; after a wrong answer the grid shows the right one.
- const drawMystery=q=>{const Y=q.mystery,x=new Set();let shown=1;
-  const clues=()=>Y.clues.slice(0,shown).map((c,j)=>`<li${j===shown-1?' class="new"':''}>${esc(c)}</li>`).join('');
-  view().innerHTML=`${head(q)}<div class="ql">${esc(q.l)}</div><p class="pb">${esc(q.say)}</p><ol class="mclues" id="mcl">${clues()}</ol>
-   <div class="row"><button class="btn" id="qsay">🔊 ${tt('Écouter')}</button>${Y.clues.length>1?`<button class="btn" id="mnext">${tt('Indice suivant')} ▶</button>`:''}</div>
-   <div class="mysgrid" id="mg">${Y.grid.map(n=>`<button class="mc" data-n="${n}" aria-pressed="false">${n}</button>`).join('')}</div>
-   <div class="fb" id="fb"></div><div class="row"><button class="btn big ok" id="mok">✓ ${tt('Valider')}</button></div>`;
-  const g=$('mg'),cell=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);return t&&t.closest?t.closest('.mc'):null};
-  const set=(b,on)=>{if(!b||locked)return;const n=+b.dataset.n;on?x.add(n):x.delete(n);b.setAttribute('aria-pressed',on)};
-  let mode=null;
-  g.onpointerdown=e=>{const b=cell(e);if(!b||locked)return;mode=b.getAttribute('aria-pressed')!=='true';set(b,mode);try{g.setPointerCapture(e.pointerId)}catch(z){}};
-  g.onpointermove=e=>{if(mode!==null)set(cell(e),mode)};g.onpointerup=g.onpointercancel=()=>{mode=null};
-  g.onclick=e=>{if(e.detail===0){const b=e.target.closest('.mc');if(b)set(b,b.getAttribute('aria-pressed')!=='true')}}; // keyboard
-  let sn=0;const say=L=>{const me=++sn;return L.reduce((p,t)=>p.then(()=>me===sn&&speak(t,UI_VOICE,.8)),Promise.resolve())},sayNow=()=>say([q.say,...Y.clues.slice(0,shown)]);
-  if($('mnext'))$('mnext').onclick=()=>{if(shown>=Y.clues.length)return;shown++;$('mcl').innerHTML=clues();say([Y.clues[shown-1]]);
-   if(shown>=Y.clues.length)$('mnext').disabled=true};
-  $('mok').onclick=()=>{if(locked){if(tapLate(lockAt))next();return}const left=Y.grid.filter(n=>!x.has(n));
-   if(left.length!==1){$('fb').innerHTML=`<div class="say">${esc(left.length?tt('Il reste plusieurs nombres : barre ceux qui ne vont pas avec les indices.'):tt('Tu as tout barré : touche un nombre pour le remettre.'))}</div>`;return}
-   shown=Y.clues.length;$('mcl').innerHTML=clues();if($('mnext'))$('mnext').disabled=true; // the correction lists every clue
-   answer(left[0]);const ok=g.querySelector(`[data-n="${q.a}"]`);if(ok)ok.classList.add('ok');if(String(left[0])!==String(q.a)){const no=g.querySelector(`[data-n="${left[0]}"]`);if(no)no.classList.add('no')}};
-  voxPre([q.say,...Y.clues]);$('qsay').onclick=sayNow;setTimeout(()=>{if(!G.demo)say([q.say,Y.clues[0]])},300)};
+ // CON-70, the mystery number, its screen redone for JEU-215 (Glums 2/1/2027: « Améliore l'interface »). Each clue is a card she
+ // touches to hear it again; the next one is a card to open (« Indice 2 »). A tap crosses a number out or back, a finger slid along
+ // the grid crosses (or brings back) every number it passes, even when it goes fast; « Annuler » takes back the last gesture. The
+ // green button says how many numbers are left and answers only when there is one. After the answer each card says whether the
+ // right number, and hers, go with its clue. In an exercise a monster hides behind the « ? »: one she has met, seen once found.
+ const drawMystery=q=>{const Y=q.mystery,x=new Set(),past=[];let shown=1,cur=0,done=null;
+  const mk=(j,n)=>{const ok=mysOk(Y.raw[j],+n);return `<span class="mckd ${ok?'ok':'no'}">${n} ${ok?'✓':'✗'}</span>`};
+  const card=(c,j)=>j<shown?`<button class="mcl${j===cur?' cur':''}" data-j="${j}"><i>${j+1}</i><span class="t">${esc(c).replace(/\d+/g,'<b>$&</b>')}</span>${done===null?'<span class="hear" aria-hidden="true">🔊</span>':`<span class="mks">${mk(j,q.a)}${String(done)===String(q.a)?'':mk(j,done)}</span>`}</button>`
+   :`<button class="mcl shut${j===shown?' nxt':''}"${j===shown?' id="mnext"':' disabled'}><i>${j+1}</i><span class="t">${tt('Indice {n}',{n:j+1})}</span></button>`;
+  const who=test?'':`<div class="mwho" id="mwho" aria-hidden="true">${monsterSVG((q.spec?q.spec.s:0)%Math.max(1,level('maths')),'maths')}<b>?</b></div>`;
+  view().innerHTML=`${head(q)}<div class="myst${test?'':' solo'}" id="myst">${who}<p class="pb">${tt('Barre les nombres qui ne vont pas.')}</p><div class="mclues" id="mcl"></div>
+   <div class="mysgrid" id="mg">${Y.grid.map(n=>`<button class="mc" data-n="${n}" aria-pressed="false">${n}</button>`).join('')}</div></div>
+   <div class="fb" id="fb"></div><div class="row mbar"><button class="btn" id="mundo" disabled>↩️ ${tt('Annuler')}</button><button class="btn big ok" id="mok"></button></div>`;
+  const g=$('mg'),left=()=>Y.grid.filter(n=>!x.has(n));
+  const paint=()=>{const L=left(),one=L.length===1;g.classList.toggle('last',one);$('mundo').disabled=!past.length;$('mok').classList.toggle('wait',!one);
+   $('mok').textContent=one?'✓ '+tt('C’est le {n} !',{n:L[0]}):L.length?tt('Il reste {n} nombres',{n:L.length}):tt('Tout est barré')};
+  const clues=()=>{const M=$('mcl');M.innerHTML=Y.clues.map(card).join('');$('myst').classList.toggle('more',shown>1);
+   M.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{cur=+b.dataset.j;clues();say([Y.clues[cur]])});
+   if($('mnext'))$('mnext').onclick=()=>{if(locked)return;cur=shown++;clues();say([Y.clues[cur]])}};
+  const set=(b,on)=>{if(!b||locked)return;const n=+b.dataset.n;if(x.has(n)===on)return;on?x.add(n):x.delete(n);b.setAttribute('aria-pressed',on);past[past.length-1].push([b,on]);if($('fb').innerHTML)$('fb').innerHTML='';paint()};
+  const at=(X,Z)=>{const t=document.elementFromPoint(X,Z),b=t&&t.closest?t.closest('.mc'):null;return b&&g.contains(b)?b:null};
+  let mode=null,px=0,py=0;
+  g.onpointerdown=e=>{const b=at(e.clientX,e.clientY);if(!b||locked)return;mode=b.getAttribute('aria-pressed')!=='true';past.push([]);set(b,mode);px=e.clientX;py=e.clientY;try{g.setPointerCapture(e.pointerId)}catch(z){}};
+  // a quick finger leaves only a few points: every cell between two of them is crossed too
+  g.onpointermove=e=>{if(mode===null)return;const n=Math.ceil(Math.hypot(e.clientX-px,e.clientY-py)/14)||1;for(let k=1;k<=n;k++)set(at(px+(e.clientX-px)*k/n,py+(e.clientY-py)*k/n),mode);px=e.clientX;py=e.clientY};
+  g.onpointerup=g.onpointercancel=()=>{mode=null};
+  g.onclick=e=>{if(e.detail===0){const b=e.target.closest('.mc');if(b&&!locked){past.push([]);set(b,b.getAttribute('aria-pressed')!=='true')}}}; // keyboard
+  $('mundo').onclick=()=>{if(locked)return;const l=past.pop();if(!l)return;l.forEach(([b,on])=>{const n=+b.dataset.n;on?x.delete(n):x.add(n);b.setAttribute('aria-pressed',!on)});paint()};
+  let sn=0;const say=L=>{const me=++sn;return L.reduce((p,t)=>p.then(()=>me===sn&&speak(t,UI_VOICE,.8)),Promise.resolve())};
+  // the end of the question: every clue open, with its marks, the right number in green, the monster seen if she found it
+  Y.end=v=>{done=v;shown=Y.clues.length;cur=-1;clues();g.classList.remove('last');$('myst').classList.add('end');const ok=g.querySelector(`[data-n="${q.a}"]`),no=String(v)===String(q.a)?null:g.querySelector(`[data-n="${v}"]`);if(ok)ok.classList.add('ok');if(no)no.classList.add('no');const ten=n=>Math.floor(n/10);g.querySelectorAll('.mc').forEach(b=>{b.setAttribute('aria-pressed',b!==ok&&b!==no)});g.querySelectorAll('.mc').forEach(b=>b.classList.toggle('gone',ten(b.dataset.n)!==ten(q.a)&&ten(b.dataset.n)!==ten(v)));
+   const w=$('mwho');if(w){w.querySelector('b').textContent=q.a;w.classList.toggle('found',!no)}const bar=view().querySelector('.mbar');if(bar)bar.hidden=true};
+  $('mok').onclick=()=>{if(locked){if(tapLate(lockAt))next();return}const L=left();
+   if(L.length!==1){$('fb').innerHTML=`<div class="say">${esc(L.length?tt('Il reste plusieurs nombres : barre ceux qui ne vont pas avec les indices.'):tt('Tu as tout barré : touche un nombre pour le remettre.'))}</div>`;return}
+   sn++;answer(L[0]);Y.end(L[0])};
+  clues();paint();voxPre([q.say,...Y.clues]);setTimeout(()=>{if(!G.demo&&!locked)say([q.say,Y.clues[0]])},300)};
  function answer(v){if(locked){if(tapLate(lockAt))next();return}if(v===''||v==null)return;locked=true;lockAt=performance.now(); // TEC-45: a double tap on an answer does not skip its correction
   const q=qs[i],right=String(v)===String(q.a),ag=G.again;
   if(!ag){res[i]=right;if(right)ok++}G.pend=G.on&&!ag&&!right;beep(right);secs+=tick();track('reponse',{c:'maths',k:qKey(q),r:right,sec:tickLast,m:test?'test':'ex',cor:ag?1:0});
@@ -968,7 +981,7 @@ function runMaths(E,qs,test,run){if(test&&!run){qs=softCut(qs);battleFit(qs.leng
  function demo(){draw();locked=true;const q=qs[0],c=q.calc||['',q.a,''],t=q.say||mathHear(q),L=q.mystery?[q.say,...q.mystery.clues]:t?[t]:[];if($('mok'))$('mok').closest('.row').hidden=true;
   guideDemo('maths',{ask:L.length?()=>L.reduce((p,x)=>p.then(()=>G.demo&&qs[0]===q?speak(x,UI_VOICE,.8):null),Promise.resolve()):null,
    mark(){if(q.cmp)$('qq').textContent=q.q.replace('?',q.a);view().querySelectorAll('[data-c]').forEach(b=>{if(b.dataset.c===String(q.a))b.classList.add('ok')});
-    if(q.setclock)$('clk').innerHTML=clockSVG(q.a,0);if(q.trace)traceShow(q.trace);if(q.mystery){$('mcl').innerHTML=q.mystery.clues.map(x=>`<li>${esc(x)}</li>`).join('');const b=$('mg').querySelector(`[data-n="${q.a}"]`);if(b)b.classList.add('ok')}},
+    if(q.setclock)$('clk').innerHTML=clockSVG(q.a,0);if(q.trace)traceShow(q.trace);if(q.mystery)q.mystery.end(q.a)},
    corr:`<div class="calc">${esc(c[0])}<b>${esc(c[1])}</b>${esc(c[2])}</div>${fixPic(q)}${q.why?`<div class="why">💡 ${nbsp(esc(q.why))}</div>`:''}`,after:()=>fixPicPlay(q,false),fix:corrSay(q),
    start(){G.demo=false;qs.push(qs.shift());draw()}})}
  function finish(){if(unwire)unwire();const n=res.filter(x=>x!=null).length;sessionDone('maths',test,n,ok,secs);

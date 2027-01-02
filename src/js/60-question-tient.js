@@ -7,7 +7,7 @@
    upright): never the fight itself nor the words. Done at once there, so that the child never sees the map change size.
    JEU-192 (31/12): the pictures of the maths questions too (clock, objects to count, table), on a small phone.
    Run after each new question (the page's children change) and when the window changes size. */
-const QFIT_ANS=':scope>:is(.answer,.pad,.kbd,.choices,.gchoices,.lsopts,.lwords,.lpics,.mysgrid,.punct,.chg),:scope>.row:has(#mok,#ok,#lok,.btn.ok)';
+const QFIT_ANS=':scope>:is(.answer,.pad,.kbd,.choices,.gchoices,.lsopts,.lwords,.lpics,.myst,.punct,.chg),:scope>.row:has(#mok,#ok,#lok,.btn.ok)';
 // answers that are pictures may get smaller too, a little (never the text she reads)
 const QFIT_ANSPIC=':is(.lpics,.choices.pics)';
 // in a fight: the fight itself and the words, never made smaller
