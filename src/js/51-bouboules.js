@@ -20,7 +20,7 @@ function boubArt(){const one=(x,y,f,s,k)=>`<g transform="translate(${x} ${y})"><
  return `<svg viewBox="0 0 108 80" aria-hidden="true">${one(32,46,'#38BDF8','#1B98D6',3)}${one(76,40,'#F472B6','#D94F97',-3)}</svg>`}
 // host (JEU-168): the game plays by itself, without a sound, in the middle of its poster: a finger brings each one to her
 // friend. Same rules, same drawing; the number stays the first one of the level, and it never ends.
-// O (70-bouboules-jeux.js): P = the level (d: how hard, 0 to 10; bg: the place; goal; lean: the jar rocks; pour: one more falls in every so many seconds; miss: how many after a mistake; sulk: how long a mistake is nobody's friend), lives, before/all/score (the
+// O (70-bouboules-jeux.js): P = the level (d: how hard, 0 to 10; bg: the place; goal; lean: the jar rocks; pour: one more falls in every so many seconds; miss: how many after a mistake; ami: how often she gets a friend of somebody on top; when nobody in the jar goes with her, putting her down is no mistake; sulk: how long a mistake is nobody's friend), lives, before/all/score (the
 // games already won of the big parade), won, lost
 function boubPlay(cat,host,O={}){const P=O.P||{};
  const demo=!!host,sfxAt=demo?()=>true:window.sfxAt,sfx=demo?()=>{}:window.sfx;
@@ -39,16 +39,16 @@ function boubPlay(cat,host,O={}){const P=O.P||{};
   if(was)balls.forEach(b=>{b.x=J.x+(b.x-was.x)*J.w/was.w;b.y=J.b+(b.y-was.b)*J.w/was.w;b.r=b.joker?RJ():R(b.n)});if(hand)hand.r=hand.joker?RJ():R(hand.n);hx=hx?Math.max(J.x+30,Math.min(J.r-30,hx)):W/2;showNext()}
  const mk=(n,joker)=>({n,joker,r:joker?RJ():R(n),x:0,y:0,vx:0,vy:0,t:0,sq:0,in:false,up:0,blink:Math.random()*4});
  // what comes next: most of the time a friend of somebody she can reach
- function draw1(){const top=balls.filter(b=>!b.hug&&!b.joker&&!b.out&&!b.sulk&&b.n<TG&&!balls.some(o=>o!==b&&o.y<b.y-b.r*.6&&Math.abs(o.x-b.x)<b.r*.8)),k=Math.random()<(P.sulk?.85:.62)&&top.length?TG-pick(top).n:rnd(1,TG-1);return mk(k)}
+ function draw1(){const top=balls.filter(b=>!b.hug&&!b.joker&&!b.out&&!b.sulk&&b.n<TG&&!balls.some(o=>o!==b&&o.y<b.y-b.r*.6&&Math.abs(o.x-b.x)<b.r*.8)),k=Math.random()<(P.ami||.62)&&top.length?TG-pick(top).n:rnd(1,TG-1);return mk(k)}
  function showNext(){const c=S.q('.bbnext canvas');if(!c||!next)return;const x=c.getContext('2d');x.clearRect(0,0,140,140);x.save();x.translate(70,70);ball(x,{...next,r:46,sq:0},0,0);x.restore()}
  function lifeRow(){S.q('.bblives').innerHTML=[0,1,2].map(i=>`<img src="art/bord/lw/2764.webp" alt="" class="${i<lives?'':'off'}">`).join('')}
  function aim(x){const r=hand?hand.r:20;hx=Math.max(J.x+r+4,Math.min(J.r-r-4,x))}
  // JEU-172: let go a little too early (the next one is not there yet), she falls as soon as she can: no touch is lost
- function drop(){if(!hand||cool>0||due||mode!=='play')return false;want=0;Object.assign(hand,{x:hx+(Math.random()-.5),y:J.y-hand.r-6,vy:J.w*.5,up:9});balls.push(hand);hand=null;cool=.34;drops++;sfxAt('fx2/plop3',.5,0,1.1+Math.random()*.2)||sfx('pop');
+ function drop(){if(!hand||cool>0||due||mode!=='play')return false;want=0;Object.assign(hand,{x:hx+(Math.random()-.5),y:J.y-hand.r-6,vy:J.w*.5,up:9,free:!balls.some(b=>!b.out&&!b.hug&&friends(b,hand))});balls.push(hand);hand=null;cool=.34;drops++;sfxAt('fx2/plop3',.5,0,1.1+Math.random()*.2)||sfx('pop');
   S.later(()=>{if(mode==='play'&&!due&&balls.length<8)rain(3);else if(lv>=7&&drops%7===0)rain(2)},900);return true}
  function rain(n){for(let i=0;i<n;i++)S.later(()=>{const b=mk(rnd(1,TG-1));b.x=J.x+J.w*(.2+.6*Math.random());b.y=-b.r;balls.push(b)},i*160)}
  // the one just dropped met no friend first: she falls asleep there
- function nap(b,s){b.up=s;b.nap=1;if(P.sulk)b.sulk=P.sulk}
+ function nap(b,s){b.up=s;if(b.free)return;b.nap=1;if(P.sulk)b.sulk=P.sulk}
  // a mistake sulks for a while, grey: nobody can be her friend (dropping them anywhere, quickly, won almost every game)
  const friends=(a,b)=>!a.sulk&&!b.sulk&&(a.joker||b.joker||a.n+b.n===TG);
  function hug(a,b){a.hug=b.hug=1;hugs.push({a,b,t:0});sfxAt('fx2/pouic',.35,0,1.2+Math.min(chain,6)*.1)}
