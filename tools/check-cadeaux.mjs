@@ -134,6 +134,13 @@ is('plus de combat ouvert après le CP', await p.evaluate(() => rowsNext('scienc
 for (const [w, h] of [[820, 1180], [1180, 820], [390, 844]]) { p = await child({ 'devoirs.lvl.maths': 1, 'devoirs.seen.maths': 1 }); await p.setViewportSize({ width: w, height: h });
   is(`bulle de l'accueil en ${w} × ${h}`, await p.evaluate(async () => { document.querySelectorAll('.reveal,#ftip').forEach(x => x.remove()); guideTip(tipSay('acts'), '.hpage .tiles.acts', 'cheer'); await new Promise(r => setTimeout(r, 700)); const a = document.getElementById('ftip').getBoundingClientRect();
     return [...document.querySelectorAll('.hpage .tiles.acts .tile')].filter(t => { const r = t.getBoundingClientRect(); return r.width && r.left < a.right && r.right > a.left && r.top < a.bottom && r.bottom > a.top; }).length; }), 0); await p.close(); }
+// JEU-208: a bonus under a padlock says the monsters to beat in each language, and that many bring it (here 2 bonuses of the old dictation first)
+p = await child({ 'devoirs.langs': ['fr-FR', 'en-GB'], 'devoirs.bonus': 2 });
+const says = () => p.evaluate(async () => { location.hash = '#'; await new Promise(r => setTimeout(r, 60)); location.hash = '#garderobe'; await new Promise(r => setTimeout(r, 300)); document.querySelectorAll('.reveal').forEach(x => x.remove());
+  return [/bonus \d/.test(document.querySelector('.wrdlist').textContent), document.querySelectorAll('.wrdlist .bhow').length > 4, pl(lgBonusNeed(4), '', lgBonusNeed(4) + ' monstres')]; });
+is('bonus : la condition est écrite, 2 monstres par langue pour le 4e', await says(), [false, true, '2 monstres']);
+for (const n of [1, 2]) { await win(p, 'orthographe', 'fr-FR'); is(`bonus : ${n} en français ne suffit pas`, await p.evaluate(() => lgBonusN()), n + 1); await win(p, 'orthographe', 'en-GB'); is(`bonus : ${n} dans les deux langues`, await p.evaluate(() => lgBonusN()), n + 2); }
+await p.close();
 await b.close();
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
 console.log('Cadeaux : le monstre n° N donne la ligne N ; combat de départ, cadeau qui en demande un autre, monstre rejoué, monstre sauté repris (JEU-86), monstre rejoué pour le plaisir (JEU-162), combat refait et migration compris.');
