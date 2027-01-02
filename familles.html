@@ -8064,7 +8064,7 @@ const GLOU_RULE={rain:/*i18n*/'Il avale tout, sauf ce qui est vivant ! Glisse to
  run:/*i18n*/'Il court et il avale tout, sauf ce qui est vivant ! Touche l’écran pour le faire sauter.',tongue:/*i18n*/'Il avale tout, sauf ce qui est vivant ! Touche les objets : sa langue les attrape.',
  fly:/*i18n*/'Il vole et il avale tout, sauf ce qui est vivant ! Garde le doigt posé pour monter.',bounce:/*i18n*/'Lance-le comme une balle ! Il avale tout, sauf ce qui est vivant.',
  snake:/*i18n*/'Il marche tout seul et il s’allonge ! Guide-le loin des êtres vivants et de sa queue.'};
-const GLOU_LIVES=[5,5,5,6,5,5,4,5,4,4,5],GLOU_GOAL=[34,36,40,54,46,44,50,54,64,74,72],GLOU_COMBO=6,GLOU_TIME=120,GLOU_REST=[1/3,2/3];
+const GLOU_LIVES=3,GLOU_GOAL=[34,36,40,54,46,44,50,54,64,74,72],GLOU_COMBO=6,GLOU_TIME=120,GLOU_REST=[.2,.4,.6,.8];
 const GLOU_RED=['#F4545F','#CF3546','#FFA3A8'],GLOU_ORANGE=['#FF9A3D','#E07A1C','#FFC88F'],GLOU_YELLOW=['#FFD447','#E8AE22','#FFEDA0'],GLOU_GREEN=['#5CC76C','#3BA24D','#A8E6AF'],GLOU_BLUE=['#45AEE6','#2388C2','#9AD8F7'];
 const GLOU_FUR=[[GLOU_RED,-1.2],[GLOU_ORANGE,-.52],[GLOU_YELLOW,-.18],[GLOU_GREEN,.18],[GLOU_BLUE,.5]],GLOU_SICK=['#7BCB5A','#57A53B','#B0E39A'],GLOU_TURBO=[['#FB923C','#DB6A14','#FDC596'],['#8B5CF6','#6D3FDB','#B9A0FB'],['#34C46E','#1C9A50','#8FE3B1'],['#38BDF8','#178FCB','#9BE0FD']];
 const GLOU_LW=.042,GLOU_EDGE=.125;let glouPaths=null;
@@ -8117,7 +8117,7 @@ const GLOU_SONS='fx/boink fx/xylo fx2/bois-choc fx2/bois-toc fx2/bonk fx2/couic 
 function miniGlouton(cat){const l=miniLv('glouton'),say=glouRule(l);
  miniAffiche('glouton',{say,decor:GLOU_LV[l].d,hero:afGlouton(l),but:tt('{n} objets',{n:glouGoal(l)}),pic:afPic('1f4e6'),start:()=>{msSounds(GLOU_SONS);glouPlay(cat)}})}
 function glouPlay(cat){
- const lv=miniLv('glouton'),GOAL=glouGoal(lv),TIME=GLOU_TIME,LIVES=GLOU_LIVES[lv],PACE=()=>(1+lv*.045)*(1+Math.min(4,Math.floor(eaten/16))*.06),FEAST=10,HEART=msImg('art/bord/lw/2764.webp'),pics={},rooms={};
+ const lv=miniLv('glouton'),GOAL=glouGoal(lv),TIME=GLOU_TIME,LIVES=GLOU_LIVES,PACE=()=>(1+lv*.045)*(1+Math.min(4,Math.floor(eaten/16))*.06),FEAST=10,HEART=msImg('art/bord/lw/2764.webp'),pics={},rooms={};
  const pic=k=>pics[k]||(pics[k]=msImg(`art/bord/lw/${k}.webp`)),room=d=>rooms[d]||(rooms[d]=msImg(`art/decor/${d}.webp`));
  const P=GLOU_LV[lv];room(P.d);[...P.a,...(P.o||GLOU_OBJ)].forEach(pic);[...GLOU_BIG,...GLOU_OBJ,'1f381','2b50'].forEach(pic);
  let lives=LIVES,combo=0,turbo=0,suckT=0,K=P.k,U=0,gy=0,by=0,x=0,tx=0,ty=0,sc=1,items=[],eaten=0,total=0,mode='ready',left=TIME,feast=0,spawnT=.3,lastX=0,lastK='',run=0,n=0,open=0,chew=0,yuck=0,burp=0,burpDone=false,lean=0,spits=0,moved=false,vx=0,jump=0,vj=0,road=0,lick=null,holes=[],bub=[],since=0,down=false,vy=0,pull=null,bx=0,bv=0,dir=0,path=[],segs=0,safe=0,lost=0,rolling=false,rest=0;

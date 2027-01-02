@@ -7,7 +7,8 @@
    swallowed costs a heart (GLOU_LIVES), a Turbo gives one back. It gets harder from level to level (more to eat, faster,
    more living things) and, inside a level, a little faster every 16 objects.
    Twice as long since 31 December 2026 (Glums: « rallonger la durée d'un niveau »). So that it is not harder: a heart waits at each
-   third of the bar (GLOU_REST), all the hearts come back there, with a Turbo.
+   stop of the bar (GLOU_REST), all the hearts come back there, with a Turbo. Three hearts in every game and at every level since
+   2 January 2027 (Glums: « l'utilisateur n'a que 3 vies »): four stops instead of two, so that as many mistakes are allowed in all.
    Every level is another place with its own surprise (Glums, 28/12: levels 0 to 5 were too much alike). Four ways to
    play (k): 'rain' he follows the finger under what falls, 'swim' he goes everywhere, 'run' a tap makes him jump,
    'tongue' a tap on a thing shoots his tongue at it. Options: flip = head down, things rise; dark = night, only his lamp;
@@ -37,7 +38,7 @@ const GLOU_RULE={rain:/*i18n*/'Il avale tout, sauf ce qui est vivant ! Glisse to
  run:/*i18n*/'Il court et il avale tout, sauf ce qui est vivant ! Touche l’écran pour le faire sauter.',tongue:/*i18n*/'Il avale tout, sauf ce qui est vivant ! Touche les objets : sa langue les attrape.',
  fly:/*i18n*/'Il vole et il avale tout, sauf ce qui est vivant ! Garde le doigt posé pour monter.',bounce:/*i18n*/'Lance-le comme une balle ! Il avale tout, sauf ce qui est vivant.',
  snake:/*i18n*/'Il marche tout seul et il s’allonge ! Guide-le loin des êtres vivants et de sa queue.'};
-const GLOU_LIVES=[5,5,5,6,5,5,4,5,4,4,5],GLOU_GOAL=[34,36,40,54,46,44,50,54,64,74,72],GLOU_COMBO=6,GLOU_TIME=120,GLOU_REST=[1/3,2/3];
+const GLOU_LIVES=3,GLOU_GOAL=[34,36,40,54,46,44,50,54,64,74,72],GLOU_COMBO=6,GLOU_TIME=120,GLOU_REST=[.2,.4,.6,.8];
 // TUTTI, chosen by Chloé on 28 December 2026 after two refusals. Glums' rule: a monster every child gets has « pas de
 // connotation masculine ou féminine ». The others are in the project files (mini-jeux-essai/glouton-dessin/art.js). His
 // hands, feet, horns and fur are traced from the app's own monsters (art direction: plum outline, flat fill, one darker
@@ -104,7 +105,7 @@ const GLOU_SONS='fx/boink fx/xylo fx2/bois-choc fx2/bois-toc fx2/bonk fx2/couic 
 function miniGlouton(cat){const l=miniLv('glouton'),say=glouRule(l);
  miniAffiche('glouton',{say,decor:GLOU_LV[l].d,hero:afGlouton(l),but:tt('{n} objets',{n:glouGoal(l)}),pic:afPic('1f4e6'),start:()=>{msSounds(GLOU_SONS);glouPlay(cat)}})}
 function glouPlay(cat){
- const lv=miniLv('glouton'),GOAL=glouGoal(lv),TIME=GLOU_TIME,LIVES=GLOU_LIVES[lv],PACE=()=>(1+lv*.045)*(1+Math.min(4,Math.floor(eaten/16))*.06),FEAST=10,HEART=msImg('art/bord/lw/2764.webp'),pics={},rooms={};
+ const lv=miniLv('glouton'),GOAL=glouGoal(lv),TIME=GLOU_TIME,LIVES=GLOU_LIVES,PACE=()=>(1+lv*.045)*(1+Math.min(4,Math.floor(eaten/16))*.06),FEAST=10,HEART=msImg('art/bord/lw/2764.webp'),pics={},rooms={};
  const pic=k=>pics[k]||(pics[k]=msImg(`art/bord/lw/${k}.webp`)),room=d=>rooms[d]||(rooms[d]=msImg(`art/decor/${d}.webp`));
  const P=GLOU_LV[lv];room(P.d);[...P.a,...(P.o||GLOU_OBJ)].forEach(pic);[...GLOU_BIG,...GLOU_OBJ,'1f381','2b50'].forEach(pic);
  let lives=LIVES,combo=0,turbo=0,suckT=0,K=P.k,U=0,gy=0,by=0,x=0,tx=0,ty=0,sc=1,items=[],eaten=0,total=0,mode='ready',left=TIME,feast=0,spawnT=.3,lastX=0,lastK='',run=0,n=0,open=0,chew=0,yuck=0,burp=0,burpDone=false,lean=0,spits=0,moved=false,vx=0,jump=0,vj=0,road=0,lick=null,holes=[],bub=[],since=0,down=false,vy=0,pull=null,bx=0,bv=0,dir=0,path=[],segs=0,safe=0,lost=0,rolling=false,rest=0;
