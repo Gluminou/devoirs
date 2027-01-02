@@ -1977,7 +1977,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
  // CON-84: in an exercise, the first word of Lecture éclair stays as long as she wants; the next ones hide
  const asked=new Set(),calm=q=>!!q.flash&&!test&&i===0,sayQ=q=>calm(q)?tt('Lis le mot dans ta tête, puis touche la bonne image.'):q.rev?tt('Regarde le dessin, puis touche la bonne phrase.'):exOfQ(q).say();
  const top=q=>`${dots()}${guideTop(G.on&&q.again?{again:true}:G)}${q.near&&!q.again?`<div class="again lnear">${tt('Essaie avec un autre mot')}</div>`:''}<div class="lconsigne"><span>${esc(sayQ(q))}</span><button class="btn" id="lsay" aria-label="${esc(tt('Réécouter la consigne'))}">🔊</button></div>`;
- const draw=()=>{locked=false;const q=qs[i],id=q.id;let h='';
+ const draw=()=>{locked=false;if(M.levels)k=M.levels[i];const q=qs[i],id=q.id;let h=''; // JEU-213: a starting fight writes each word as its own level does
   if(q.g&&q.tiles)h=`${q.stem||''}<div class="lq"><span>${esc(q.Q)}</span><button class="btn" id="lqsay" aria-label="${esc(tt('Réécouter la question'))}">🔊</button></div>
    <div class="lline" id="lline"></div><div class="lbank">${q.o.map((o,j)=>`<button class="ltile" data-j="${j}"${q.dot&&o.x.t==='.'?' data-dot="1"':''}>${o.x.h||esc(o.x.t)}</button>`).join('')}</div>
    <div class="row" style="justify-content:center"><button class="btn" id="lundo">↩️ ${q.id==='sons'?tt('Retirer le dernier son'):tt('Retirer le dernier mot')}</button><button class="btn main big" id="lok" disabled>${tt('Valider ✓')}</button></div>`;
@@ -2158,7 +2158,7 @@ function play(pk,qs,k,M){css();if(!qs.length){view().innerHTML=`<p class="note">
   guideDemo('lecture',{ask:()=>L.reduce((p,t)=>p.then(()=>here()?speak(t,lang2,.8):null),Promise.resolve()),fix:()=>here()?speak(fixSay,pk.code,.8):null,corr:`<div class="lfix ${pk.han?'lhan':''}">${fixHTML}</div>`,
    mark(){if(q.opts)view().querySelectorAll('[data-j]').forEach(b=>{if(okOpt(q,+b.dataset.j))b.classList.add('ok')});const e=fs&&view().querySelector(`#ltext [data-s="${q.Q.fix}"]`);if(e)e.classList.add('lhl')},
    start(){G.demo=false;qs.push(qs.shift());if(q.copy){q.copy=0;if(qs[0].id==='ecrire')qs[0].copy=1}draw()}})}
- function next(){if(typeof hush==='function')hush();i++;if(i<qs.length)draw();else finish()}
+ function next(){if(typeof hush==='function')hush();i++;if(i<qs.length&&!(M.levels&&trialStuck()))draw();else finish()}
  function finish(){const n=res.filter(x=>x!=null).length,secs=Math.round(ms/1000);
   // PAR-55: listened to (Écoute et comprends) and read alone (a text, a sentence and its picture) told apart for the parents
   const K={};qs.forEach((q,j)=>{const m={ecoute:'ec',texte:'lu','phrase-image':'ph',ordre:'ph','mot-image':'mo','image-mot':'mo',flash:'mo'}[q.id]||'';if(!m||(res[j]==null&&!q.helped))return;const e=K[m]||(K[m]=[0,0,0]);e[0]++;if(res[j])e[1]++;if(q.helped)e[2]++});
@@ -2256,13 +2256,18 @@ function testList(){const L=langs();if(L.length<2)return testPage(L[0]);header(t
  view().innerHTML=`<p class="sect">${tt('Choisis ta langue de combat')}</p><div class="list">${L.map(l=>{const n=level('lecture',l);
   return `<button class="item ex fight" data-go="#lecture/test/${l}"><span class="mini">${monsterSVG(n,'lecture',l)}</span><span class="tx"><b>${langName(l)}</b><small>${tt('Niveau {L} : {name}',{L:n+1,name:esc(monsterName(n,'lecture',l))})}${runGet('lecture',l)?' · ⚔️ '+tt('combat à finir'):cdOf('lecture',l)?' · 😴 '+tt('fait la sieste'):''}</small></span></button>`}).join('')}</div>${lgBonusLine('lecture')}`;
  view().querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go))}
-// The placement trial: one question a probe level, on what that level brings when it can (never « ordre »: too long)
-function trialQs(lang,lv){const pk=PACKS[lang],seen=new Set(),qs=[],out=[];
- lv.forEach(L=>{const k=Math.min(L,lastOf(pk)),ids=exOf(pk).filter(e=>firstStep(pk,e.id)<=k&&e.id!=='ordre'&&e.id!=='texte'&&e.id!=='ecrire'&&e.id!=='vocab'&&!GQ[e.id]).map(e=>e.id);
-  for(let g=0;g<20&&ids.length;g++){const id=pick(ids),l=build(pk,id,k).map(q=>finishQ(Object.assign(q,{id}))).filter(q=>!seen.has(q.k));
-   const q=l.find(x=>x.t?x.t.k===k:x.fresh)||(g>10?l[0]:null);if(!q)continue;seen.add(q.k);qs.push(q);out.push(L);break}});
+// The starting fight (JEU-213): one question a probe level, on the newest words of that level. Only what she reads alone: a
+// word and its picture, a picture and its word, a sentence and its picture. Nothing heard (a child who cannot read would be
+// placed too high), nothing long (« ordre », a text). A level of revision brings no word: the latest ones learnt then.
+const TRIAL_EX=['mot-image','image-mot','phrase-image'];
+function trialQs(lang,lv){const pk=PACKS[lang],seen=new Set(),qs=[],out=[],was=NEW_P;
+ const age=(q,k)=>q.t?k-q.t.k:q.fresh?0:3; // how far below the probe level what she must read was learnt
+ NEW_P=1;try{lv.forEach(L=>{const k=Math.min(L,lastOf(pk)),ids=TRIAL_EX.filter(id=>firstStep(pk,id)<=k);let best=null;
+  for(let g=0;g<12&&ids.length&&!(best&&age(best,k)<=0);g++){const id=pick(ids);
+   build(pk,id,k).forEach(q=>{finishQ(Object.assign(q,{id}));if(!seen.has(q.k)&&(!best||age(q,k)<age(best,k)))best=q})}
+  if(best){seen.add(best.k);qs.push(best);out.push(L)}})}finally{NEW_P=was}
  return {qs,levels:out}}
-function playTrial(lang,qs){const pk=PACKS[lang];P1(lang);play(pk,qs,lastOf(pk),{test:1})}
+function playTrial(lang,qs,levels,run){const pk=PACKS[lang];P1(lang);play(pk,qs,lastOf(pk),{test:1,levels,run})}
 
 const P1=l=>{if(PACKS[l])localStorage.setItem('devoirs-local.lect.lang',l)};
 // #lecture/exercice[/<lang>[|<exercise>]], #lecture/test[/<lang>]; the old #lecture/<exercise> of the trial still opens
@@ -2386,7 +2391,7 @@ const pinyinOf=x=>x.wp;
 // (« 朝霞的朝 » read « … de cháo »); tools/voix.mjs gives Chirp the reading in numbered pinyin (zhao1, ü written v)
 const zhPron=()=>Object.fromEntries(HZ.filter(x=>x.alt.length).map(x=>[hzSay(x),[x.c,pyBare(x.p).replace('ü','v')+(pyTone(x.p)||5)]]));
 window.LECT={css,sonsEN:()=>({mots:EN_SND,voyelles:[...EN_VOW],jamais:EN_NOT,questions:enSons}),ORDER_ALSO,spellQ,series:(l,id,k)=>lSeries(PACKS[l],id,k),sons:k=>({oral:FR_ORAL,mots:frWordsPic().map(x=>x.p),questions:GQ.sons.make(FR,k)}),zhPron,consignes:()=>[...EX.map(e=>e.say()),...(UIL==='en'?[...Object.values(EN_ASK).map(f=>f()),tt('Écoute bien, puis touche le bon dessin.')]:[]),tt('Tes mots sont justes ! Mets le point à la fin.'),tt('Regarde le dessin, puis touche la bonne phrase.'),tt('Bravo ! Maintenant, écris-le sans le modèle.'),tt('Regarde bien le modèle, lettre après lettre.'),
- tt('Regarde et écoute.'),tt('Le son est ici.'),tt('On lit une syllabe après l’autre.'),tt('Ces deux mots commencent pareil. Écoute bien le son d’après.'),...[1,2,3,4].map(n=>pl(n,tt('Il y a {n} syllabe.',{n}),tt('Il y a {n} syllabes.',{n})))],sndKey,pic:e=>LW.has(lwKey(e))?pe(e):null,route,sayAll,phraseBank,PACKS,graphemes,frSentences,build,firstStep,langs,levels,trialQs,playTrial,testQs,makeQ,MON,
+ tt('Regarde et écoute.'),tt('Le son est ici.'),tt('On lit une syllabe après l’autre.'),tt('Ces deux mots commencent pareil. Écoute bien le son d’après.'),...[1,2,3,4].map(n=>pl(n,tt('Il y a {n} syllabe.',{n}),tt('Il y a {n} syllabes.',{n})))],sndKey,pic:e=>LW.has(lwKey(e))?pe(e):null,route,sayAll,phraseBank,PACKS,graphemes,frSentences,build,firstStep,langs,levels,trialQs,playTrial,maker:l=>PACKS[l]?sp=>makeQ(PACKS[l],sp):null,testQs,makeQ,MON,
  exStep:(l,id)=>{const pk=PACKS[l],f=firstStep(pk,id);return{step:stepFor(pk,id)-f,last:lastOf(pk)-f,had:mastered(pk,id)}},lastOf:l=>PACKS[l]?lastOf(PACKS[l]):0,exLabel:(l,id)=>{const e=EX.find(x=>x.id===id);return e?[e.icon,e.title()+(langs().length>1&&LANGS[l]?' '+LANGS[l].flag:'')]:['📖',id]},
  has:(l,id)=>!!PACKS[l]&&exOf(PACKS[l]).some(e=>e.id===id),exIds:l=>PACKS[l]?exOf(PACKS[l]).map(e=>e.id):[],
  stepName:(l,L)=>{const pk=PACKS[l];return pk&&pk.steps&&pk.steps.length?stepName(pk,Math.max(0,Math.min(L,lastOf(pk)))):''}}; // JEU-91: what a monster of the level taught

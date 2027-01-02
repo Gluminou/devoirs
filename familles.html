@@ -6492,7 +6492,7 @@ function catHome(cat){if(catSoon(cat))return soonPage(cat);header(CATS[cat].name
   ${lgBonusLine(cat)}${monstersStrip(cat,{go:1})}`;
  companion(cat);view().querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));learnedWire(cat);defiWire(cat); // JEU-68
  if(langCat(cat)&&catLangs(cat).some(l=>placeNeeded(cat,l)))guideTip(cat==='orthographe'&&catLangs(cat).length<2?G_SAY.orthographe1:G_SAY[cat],'.sub.test');
- else if(cat==='lecture'&&ftuePicking())guideTip(G_SAY.lecture,'.sub.test')} // PAR-14: no trial in Lecture, Gribouille still guides
+ else if(cat==='lecture'&&ftuePicking())guideTip(G_SAY.lecture,'.sub.test')} // PAR-14: no starting fight in this language, Gribouille still guides
 const LASTEX='devoirs-local.lastex.';
 function exercisePage(cat,items,goPrefix){header(tt('{cat} : exercice',{cat:CATS[cat].name}),'#'+cat);
  const naps=catLangs(cat).map(l=>{const c=cdOf(cat,l);return c?{l,c,routes:new Set(c.ex.filter(e=>!e.ok).map(e=>cdRoute(cat,e.id)))}:null}).filter(Boolean);
@@ -6521,7 +6521,7 @@ const lvText=x=>x.n>1?tt('Niveau {n}',{n:x.j+1})+' '+tt('sur {n}',{n:x.n}):tt('N
 const dLangs=()=>profLangs().filter(l=>KEYS[l]);
 const langCat=c=>c==='orthographe'||c==='lecture';
 const catLangs=c=>c==='orthographe'?dLangs():c==='lecture'?(window.LECT?LECT.langs():[]):[''];
-const readFirst=l=>{const f=store.get('devoirs.ftue',null);return !!(f&&f.place)&&level('lecture',l)===0&&!store.get(TKEY,[]).some(t=>isAct(t,'lecture',l))};
+const readFirst=l=>{const f=store.get('devoirs.ftue',null);return !!(f&&f.place)&&level('lecture',l)===0&&!store.get(placeKey('lecture',l),null)&&!store.get(TKEY,[]).some(t=>isAct(t,'lecture',l))};
 const firstDirect=c=>{if(!langCat(c))return '';const L=catLangs(c);return L.length===1&&(c==='lecture'?readFirst(L[0]):placeNeeded(c,L[0]))?L[0]:''};
 const langRow=(c,l)=>`${LANGS[l].flag} ${esc(langTitle(l))}`;
 const langTitle=l=>LANGS[l].name+(l==='zh-CN'?' (zhōngwén)':'');
@@ -7200,7 +7200,7 @@ function progress(c,l){if(!CATS[c]||!isShown(c)||catSoon(c)){location.replace('#
   ${on?prioCard(P):''}
   ${K.length?`<section class="epc"><h2>${tt('Compétences')}</h2><div class="epl">${K.map(k=>skillRow(k,P.low.some(x=>c==='maths'||k[2]==='💯'?x[0]===k[2]:x[1]===k[0]))).join('')}</div></section>`:''}
   ${started(c,l)?weekCard(c,l):''}${errorsCard(c,l)}
-  ${/* PAR-40: a level too high or too low: the first fight again, no present taken back or given twice */store.get(placeKey(c,l),null)?`<button class="btn epredo" id="redo" title="${tt('Trop dur ou trop facile ? Refaire son premier combat')}">🔁 ${tt('Refaire son premier combat')}</button>`:''}</div>`;
+  ${/* PAR-40: a level too high or too low: the first fight again, no present taken back or given twice; JEU-213: in Lecture also for a child who began before it had one */store.get(placeKey(c,l),null)||c==='lecture'&&lectPlace(l)&&started(c,l)?`<button class="btn epredo" id="redo" title="${tt('Trop dur ou trop facile ? Refaire son premier combat')}">🔁 ${tt('Refaire son premier combat')}</button>`:''}</div>`;
  const m=$('errmore'),r=$('redo');if(m)m.onclick=()=>{view().querySelectorAll('.epe[hidden]').forEach(x=>{x.hidden=false});m.remove()};
  if(r)r.onclick=()=>{scrollTo(0,0);trialIntro(c,l||'',true)}}
 
@@ -7505,7 +7505,9 @@ function guideNovelty(kind){const f=store.get(FTUE_KEY,null);if(!f||!f.place||!G
 const seen=store.get('devoirs.guide',null)||[];if(seen.includes(kind))return;
  store.set('devoirs.guide',[...seen,kind]);guideTip(GUIDE_NEWS[kind],null,'cheer');if(view().querySelector('.party.end,.vic'))firstTipRoom('#again,#tfight,#done')} // JEU-115: at the end of a fight the buttons stay above the tip
 
-const placeNeeded=(cat,lang)=>{const f=store.get(FTUE_KEY,null);return !!(cat!=='lecture'&&f&&f.place)&&!store.get(placeKey(cat,lang),null)&&level(cat,lang)===0};
+const LECT_PLACE=['fr-FR'];
+const lectPlace=l=>LECT_PLACE.includes(l)&&!!window.LECT;
+const placeNeeded=(cat,lang)=>{const f=store.get(FTUE_KEY,null);return !!(f&&f.place)&&!store.get(placeKey(cat,lang),null)&&level(cat,lang)===0&&(cat!=='lecture'||lectPlace(lang)&&readFirst(lang)&&!runGet(cat,lang)&&!cdOf(cat,lang))};
 const GRADE_START={maths:{CP:0,CE1:24,CE2:40},geo:{CP:0,CE1:10,CE2:20},science:{CP:0,CE1:14,CE2:24},histoire:{CP:0,CE1:0,CE2:UIL==='en'?0:10},orthographe:{CP:0,CE1:24,CE2:36},grammaire:{CP:0,CE1:0,CE2:10},lecture:{CP:0}};
 function levelsOf(cat,lang){return cat==='maths'?monTotal('maths'):cat==='orthographe'?orthLevels(lang):cat==='lecture'?(window.LECT?LECT.levels(lang):1):cat==='geo'?geoLevels().length:Math.max(0,...sQs(QCM_CATS.includes(cat)?cat:'science').map(q=>+q.lvl||0))+1}
 function placeTop(cat,lang,redo){const e=classTop(cat,lang);let t=stopTop(cat,lang);
@@ -7539,14 +7541,14 @@ function trialIntro(cat,lang,redo){arenaStop();battle=null;header(CATS[cat].name
  trialScreen(redo?G_SAY.redo:trialSay(cat,lang),()=>{if(R&&trialResume(cat,lang,R))return;trunClear(cat,lang);const P=trialProbes(cat,lang,redo),T=trialQs(cat,lang,P);if(!T.qs.length){if(!redo)store.set(placeKey(cat,lang),{L:0,d:today()});return route()}
   arenaStart(cat,T.levels[0],lang,trialFoe());track('essai_debut',{c:cat,l:lang,n:T.levels[0]});trialLife({cat,lang,redo:!!redo,levels:T.levels,qs:T.qs,log:[]});
   const E={id:'test',title:'Test'};
-  if(cat==='maths')runMaths(E,T.qs,true);else if(cat==='lecture')LECT.playTrial(lang,T.qs);else runChoice(E,T.qs,true,{cat,lang})},R?tt('Reprendre le combat'):'')}
+  if(cat==='maths')runMaths(E,T.qs,true);else if(cat==='lecture')LECT.playTrial(lang,T.qs,T.levels);else runChoice(E,T.qs,true,{cat,lang})},R?tt('Reprendre le combat'):'')}
 function trialScreen(t,start,label){
  view().innerHTML=`<div class="fcard trial">${guideHTML(t,'think')}<div class="mascot m-wave fme">${avatarSVG('')}</div><div class="row"><button class="btn main big" id="tgo">⚔️ ${label||tt("C'est parti !")}</button></div></div>`;
  document.body.classList.add('nocorner');guideWire(view());setTimeout(()=>{if($('tgo'))gSpeak(t)},G_IN);$('tgo').onclick=start}
-function trialResume(cat,lang,R){const mk=cat==='maths'?make:cat==='geo'?makeGeo:QCM_CATS.includes(cat)||cat==='orthographe'?(sp=>makeSci(sp,cat)):null;
+function trialResume(cat,lang,R){const mk=cat==='lecture'?(window.LECT?LECT.maker(lang):null):cat==='maths'?make:cat==='geo'?makeGeo:QCM_CATS.includes(cat)||cat==='orthographe'?(sp=>makeSci(sp,cat)):null;
  const qs=mk?runQs(R,mk):null;if(!qs)return false;
  arenaStart(cat,R.levels[0],lang,trialFoe());trialLife({cat,lang,redo:false,levels:R.levels,qs,log:R.log.slice()});const E={id:'test',title:'Test'};
- if(cat==='maths')runMaths(E,qs,true,R);else runChoice(E,qs,true,{cat,lang},R);return true}
+ if(cat==='maths')runMaths(E,qs,true,R);else if(cat==='lecture')LECT.playTrial(lang,qs,R.levels,R);else runChoice(E,qs,true,{cat,lang},R);return true}
 function trialLife(trial){const n=trial.qs.length,bad=trial.log.filter(x=>!x).length;Object.assign(battle,{trial,hits:n,dmg:1,max:n,hp:n-(trial.log.length-bad)});hpPaint()}
 function trialBlow(b,then){const A=$('arena'),go=()=>{if(b&&battle===b)battle=null;if($('arena')===A){arenaStop();then()}}; // she left the page meanwhile: her start is already saved
  if(!b||!(b.hp>0)||!$('mon'))return go();
@@ -7554,6 +7556,8 @@ function trialBlow(b,then){const A=$('arena'),go=()=>{if(b&&battle===b)battle=nu
 const TRIAL_V=1,trialFoe=()=>({name:tt('Paillou'),pic:`<svg viewBox="-6 -14 172 172" class="mon nlimg" aria-hidden="true"><ellipse cx="80" cy="150" rx="46" ry="6" fill="rgba(0,0,0,.18)"/><g class="mb"><image href="art/mon/essai.webp?v=${TRIAL_V}" x="-2" y="-12" width="164" height="164" preserveAspectRatio="xMidYMax meet"/></g></svg>`});
 function trialWin(T,top){const {cat,lang}=T,P=T.redo?store.get(placeKey(cat,lang),null)||{}:{},L=T.log.some(x=>x)?Math.min(trialPlace(T.levels,T.log),top):0,v={L,d:today(),m:-1};
  if(T.redo)v.b=[...(P.b||[]),[gotFrom(cat,lang),level(cat,lang)]];store.set(placeKey(cat,lang),v);store.set(lvlKey(cat,lang),L);return L}
+const TRIAL_STOP=4;
+function trialStuck(){const l=battle&&battle.trial&&battle.trial.log;return !!l&&l.length>=TRIAL_STOP&&l.slice(-TRIAL_STOP).every(x=>!x)}
 function trialRedoEnd(T,ok,n,b){const {cat,lang}=T,L=trialWin(T,placeTop(cat,lang,true));
  runClear(cat,lang);store.set(cdKey(cat,lang),null);track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});
  trialBlow(ok?b:null,()=>{sfx(ok?'victory':'ok');view().innerHTML=`<div class="party end trial"><div class="duel"><div class="mascot m-party">${avatarSVG('')}</div><span class="vs">VS</span><div class="monster idle" style="--s:${monScale(L)}">${monsterSVG(L,cat,lang)}</div></div>
@@ -7562,7 +7566,7 @@ function trialRedoEnd(T,ok,n,b){const {cat,lang}=T,L=trialWin(T,placeTop(cat,lan
  document.body.classList.add('nocorner');scrollTo(0,0);guideWire(view());mascot('party');setTimeout(()=>gSpeak(G_SAY.redoEnd),900);
  $('tfight').onclick=()=>go(langCat(cat)?'#'+cat+'/test/'+lang:'#'+cat+'/test')})}
 function trialEnd(ok,n,extra){const b=battle,T=b.trial;battle=null;const {cat,lang}=T;trunClear(cat,lang);if(T.redo)return trialRedoEnd(T,ok,n,b);
- const first=ftuePicking();ftueFirstFightDone();lgBonusHold(cat);const L=trialWin(T,placeTop(cat,lang)); // PAR-52, JEU-60: monsters left to beat in her class
+ const first=ftuePicking();ftueFirstFightDone();lgBonusHold(cat);const shut=orthLocked(),L=trialWin(T,placeTop(cat,lang));orthWon(cat,lang,shut); /* JEU-213: placed past the monster that opens Orthographe (CON-157), its scene waits on home */ // PAR-52, JEU-60: monsters left to beat in her class
  track('essai_fin',{c:cat,l:lang,n:L,ok,q:n});
  const test=langCat(cat)?'#'+cat+'/test/'+lang:'#'+cat+'/test';
  trialBlow(ok?b:null,()=>{sfx(ok?'victory':'ok');victoryStart({ok,n,cat,lang,beat:null,start:true,next:L,rw:null,first,guided:true,again:()=>go(test),done:()=>go('#'+cat)})})}
