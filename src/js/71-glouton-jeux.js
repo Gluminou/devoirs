@@ -6,7 +6,7 @@
    still (night)   hold: he walks; stop dead when the owl opens its eyes, or when something alive crosses the road
    climb (volcano) he bounces by himself from rock to rock, the finger says where; the lava follows */
 const GLOU_JEUX={
- suck(A){const {S,items}=A,HALF=.5,C=()=>({x:S.W/2,y:A.top()+(S.H-A.top())*.52}),fe=()=>A.mode==='feast',on=()=>A.down&&A.act()&&!A.yuck,
+ suck(A){const {S,items}=A,HALF=.23,C=()=>({x:S.W/2,y:A.top()+(S.H-A.top())*.52}),fe=()=>A.mode==='feast',on=()=>A.down&&A.act()&&!A.yuck,
    ring=(o,c=C())=>{const k=[.5,.76,1][o.r],e=A.Rm()*.9;return {x:c.x+Math.cos(o.an)*(S.W*.46-e)*k,y:c.y+Math.sin(o.an)*(Math.min(c.y-A.top(),S.H-c.y)-e*.6)*k}},
    aim=()=>{const c=C();return Math.atan2(A.ty-c.y,A.tx-c.x)},off=(o,a)=>{const c=C(),d=Math.atan2(o.y-c.y,o.x-c.x)-a;return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))},inside=(o,a)=>fe()||off(o,a)<HALF;
   let wind=0,hum=0,wait=0;
@@ -30,9 +30,9 @@ const GLOU_JEUX={
   let v=0,next=0,stun=0,rows=0,seen=0,bushes=[];const V=()=>A.U*(fe()?4.6:2.35*A.pace()*(A.turbo?1.3:1)),safe=()=>fe()||A.turbo>0;
   const say=(s,d)=>{owl.s=s;owl.t=0;owl.d=d};
   function caught(){seen=1;stun=.9;v=0;A.down=false;A.combo=0;S.pill(tt('Le hibou t’a vu !'),A.x,A.cy()-A.Rm()*1.6,'#D6455D');sfxAt('fx2/couic',.55,0,.8);A.hurt()}
-  function night(dt){owl.t+=dt;owl.look+=((owl.s==='watch'?1:owl.s==='stir'?.45:0)-owl.look)*Math.min(1,dt*14);if(safe()){if(owl.s!=='sleep')say('sleep',1.6);owl.t=0;return}
+  function night(dt){owl.t+=dt;owl.look+=((owl.s==='watch'?1:owl.s==='stir'?.15+.4*Math.min(1,owl.t/owl.d):0)-owl.look)*Math.min(1,dt*14);if(safe()){if(owl.s!=='sleep')say('sleep',1.6);owl.t=0;return}
     if(owl.s==='watch'&&owl.t>.14&&!seen&&v>A.U*.45)caught();if(owl.t<owl.d)return;const p=A.pace();
-    if(owl.s==='sleep'){say('stir',Math.max(.42,.72/p));sfxAt('fx/wings',.5,0,1)}else if(owl.s==='stir'){if(A.eaten>A.goal*.25&&Math.random()<.26)say('sleep',.5+Math.random()*.9);else{seen=0;say('watch',.8+Math.random()*1);sfxAt('fx/stun',.4,0,1.2)}}else say('sleep',(.9+Math.random()*1.7)/Math.sqrt(p))}
+    if(owl.s==='sleep'){say('stir',Math.max(.95,1.5-.5*A.eaten/A.goal));sfxAt('fx/wings',.5,0,1)}else if(owl.s==='stir'){if(A.eaten>A.goal*.5&&Math.random()<.18)say('sleep',.5+Math.random()*.9);else{seen=0;say('watch',.8+Math.random()*1);sfxAt('fx/stun',.4,0,1.2)}}else say('sleep',(.9+Math.random()*1.7)/Math.sqrt(p))}
   // what waits on the road: rows of objects, a giant one, and things alive that come out of the trees and cross
   function lay(){const X=S.W+A.U,g=A.gy;if(!fe()&&rows++%2){A.add({k:A.kind(true),live:true,z:A.U*.95,x:X,y:g-A.U*.95,st:'own',cross:-1,grow:.8,a:0,va:0});bushes.push(X);next=A.U*1.5;return}
     if(Math.random()<(fe()?.2:.07)){A.add({k:pick(GLOU_BIG),giant:true,z:A.U*1.5,x:X+A.U*.3,y:g-A.U*.68,st:'own',a:0,va:0});next=A.U*2;return}
@@ -46,24 +46,25 @@ const GLOU_JEUX={
      // the road
      c.fillStyle='#4B3B78';c.fillRect(-20,y,W+40,H-y+20);c.fillStyle='#3B2D63';const st=A.U*1.5;for(let i=-1;i<W/st+2;i++){const X=i*st-A.road%st;c.beginPath();c.ellipse(X+st*.3,y+(H-y)*.35,st*.2,A.U*.06,0,0,7);c.ellipse(X+st*.85,y+(H-y)*.72,st*.13,A.U*.045,0,0,7);c.fill()}c.strokeStyle=MS_INK;c.lineWidth=4;c.beginPath();c.moveTo(-20,y);c.lineTo(W+20,y);c.stroke();
      // the light of its eyes, over the whole road: nobody may move
-     if(L>.5&&A.mode!=='lost'){c.fillStyle=`rgba(253,224,71,${.34*L})`;c.beginPath();c.moveTo(b.x-b.z*.1,b.y-b.z*.2);c.lineTo(-20,H*.62);c.lineTo(-20,H+20);c.lineTo(W+20,H+20);c.lineTo(W+20,H*.62);c.lineTo(b.x+b.z*.1,b.y-b.z*.2);c.fill()}
+     if(L>.05&&A.mode!=='lost'){c.fillStyle=`rgba(253,224,71,${owl.s==='watch'?.34*L:.2*L})`;c.beginPath();c.moveTo(b.x-b.z*.1,b.y-b.z*.2);c.lineTo(-20,H*.62);c.lineTo(-20,H+20);c.lineTo(W+20,H+20);c.lineTo(W+20,H*.62);c.lineTo(b.x+b.z*.1,b.y-b.z*.2);c.fill()}
      // its branch, then the owl: eyelids down while it sleeps
      const by=b.y+b.z*.44;c.lineCap='round';[['#fff',b.z*.17],[MS_INK,b.z*.13],['#8A5A33',b.z*.13-8]].forEach(([s,w])=>{c.strokeStyle=s;c.lineWidth=w;c.beginPath();c.moveTo(W+40,by+b.z*.16);c.quadraticCurveTo(b.x+b.z*.5,by+b.z*.02,b.x-b.z*.62,by+b.z*.05);c.stroke()});
      const im=A.pic('1f989');if(!im.naturalWidth)return;c.save();c.translate(b.x,b.y+b.z*.48);const sh=owl.s==='stir'?Math.sin(owl.t*46)*.035:0,br=owl.s==='sleep'?Math.sin(S.T*2)*.015:0;c.rotate(sh);c.scale(1+.06*L-br,1+.06*L+br);c.drawImage(im,-b.z/2,-b.z*.98,b.z,b.z);
      [.379,.6].forEach(X=>{const ex=(X-.5)*b.z,ey=(EYE-.98)*b.z,r=b.z*.071;if(L<.9){const open=Math.max(0,L-.1);c.save();c.beginPath();c.arc(ex,ey,r,0,7);c.clip();c.fillStyle='#C58450';c.fillRect(ex-r,ey-r,r*2,r*2*(1-open*.9));c.restore();c.strokeStyle=MS_INK;c.lineWidth=Math.max(2,b.z*.012);c.beginPath();c.arc(ex,ey,r,0,7);c.stroke();c.lineWidth=Math.max(3,b.z*.02);c.beginPath();if(open<.12)c.arc(ex,ey-r*.25,r*.8,.15*Math.PI,.85*Math.PI);else{const q=ey-r+r*2*(1-open*.9),m=Math.sqrt(Math.max(0,r*r-(q-ey)*(q-ey)));c.moveTo(ex-m,q);c.lineTo(ex+m,q)}c.stroke()}});c.restore();
+     if(owl.s==='stir'&&A.mode!=='lost'){/* it is about to look: a big sign that grows */const k=Math.min(1,owl.t/owl.d),z=b.z*(.3+.2*k)*(1+.08*Math.sin(owl.t*22)),X=b.x-b.z*.62,Y=b.y-b.z*.1;c.save();c.translate(X,Y);c.rotate(-.12);c.lineJoin='round';const g=()=>{c.beginPath();c.moveTo(-z*.15,-z*.62);c.lineTo(z*.15,-z*.62);c.lineTo(z*.08,z*.08);c.lineTo(-z*.08,z*.08);c.closePath();c.moveTo(z*.12,z*.3);c.arc(0,z*.3,z*.12,0,7)};g();c.strokeStyle='#fff';c.lineWidth=16;c.stroke();g();c.strokeStyle=MS_INK;c.lineWidth=8;c.stroke();c.fillStyle=k>.6?'#E5484D':'#FDB022';c.fill();c.restore()}
      if(owl.s==='sleep'&&A.mode!=='lost'){c.fillStyle='#fff';c.strokeStyle=MS_INK;c.lineJoin='round';for(let i=0;i<3;i++){const k=(S.T*.45+i/3)%1,z=b.z*(.07+.07*k);c.globalAlpha=Math.sin(k*Math.PI);c.font=`700 ${z*1.6}px Fredoka,Nunito,sans-serif`;c.lineWidth=5;const X=b.x+b.z*(.34+.22*k),Y=b.y-b.z*(.22+.3*k);c.strokeText('z',X,Y);c.fillText('z',X,Y)}c.globalAlpha=1}},
    hint(c,t){A.hand(c,S.W*.55,S.H*.6,owl.s==='sleep')},
    run:()=>A.walk||0,watch:()=>owl.s,
-   bot(err){const o=items().find(o=>o.cross>=0&&o.x-A.x<A.U*2.3&&o.x-A.x>-A.U*.3&&o.cross<.72);if(safe())return {press:true};return {press:!(err?false:owl.s==='watch'||owl.s==='stir'&&owl.t>owl.d*.35||!!o)}}}},
+   bot(err){const o=items().find(o=>o.cross>=0&&o.x-A.x<A.U*2.3&&o.x-A.x>-A.U*.3&&o.cross<.72);if(safe())return {press:true};return {press:!(err?false:owl.s==='watch'||owl.s==='stir'&&owl.t>owl.d*.45||!!o)}}}},
 
  climb(A){const {S,items}=A,fe=()=>A.mode==='feast',G=()=>A.U*25,HOP=()=>A.U*3.15,jump=h=>-Math.sqrt(2*G()*h);
   let rocks=[],top=0,lava=0,vy=0,squash=0,rise=0,burn=0;const low=()=>S.H-A.U*.3,cols=()=>Math.max(2,Math.round(S.W/(A.U*4.6)));
   // one row of rocks higher up, with what lies on them or hangs above
-  function row(y){const n=cols(),w=S.W/n,lv=A.lv,hard=Math.min(1,A.eaten/A.goal),free=Math.floor(Math.random()*n);for(let i=0;i<n;i++){if(i!==free&&Math.random()<(fe()?.1:.34+.16*hard))continue;const x=w*(i+.5)+(Math.random()-.5)*w*.45,q=Math.random(),kind=i===free||fe()?'rock':q<.2+.15*hard?'crumb':q<.42+.2*hard?'slide':'rock',r={x,y,w:A.U*(1.75-.3*hard),kind,vx:kind==='slide'?A.U*(.9+Math.random()*.6)*(Math.random()<.5?-1:1):0,x0:x,t:0};rocks.push(r);
-     if(i!==free&&!fe()&&Math.random()<.34+.12*hard)A.add({k:A.kind(true),live:true,z:A.U*.9,x,y:y-A.U*.42,on:r,st:'own',a:0,va:0});
+  function row(y){const n=cols(),w=S.W/n,lv=A.lv,hard=Math.min(1,A.eaten/A.goal),free=Math.floor(Math.random()*n);for(let i=0;i<n;i++){if(i!==free&&Math.random()<(fe()?.1:.2+.14*hard))continue;const x=w*(i+.5)+(Math.random()-.5)*w*.45,q=Math.random(),kind=i===free||fe()?'rock':q<.12+.13*hard?'crumb':q<.28+.2*hard?'slide':'rock',r={x,y,w:A.U*(2-.25*hard),kind,vx:kind==='slide'?A.U*(.9+Math.random()*.6)*(Math.random()<.5?-1:1):0,x0:x,t:0};rocks.push(r);
+     if(i!==free&&!fe()&&Math.random()<.16+.1*hard)A.add({k:A.kind(true),live:true,z:A.U*.9,x,y:y-A.U*.42,on:r,st:'own',a:0,va:0});
      else if(Math.random()<(fe()?.9:.55)){const k=A.kind(false),m=Math.random();if(!fe()&&m<.07)A.add({k:pick(GLOU_BIG),giant:true,z:A.U*1.4,x,y:y-A.U*1.9,st:'own',a:0,va:0});else for(let j=0;j<(m<.3||fe()?3:1);j++)A.add({k,z:A.U*.8,x,y:y-A.U*(.45+j*.85),on:j?null:r,st:'own',a:0,va:0})}}
-    if(!fe()&&Math.random()<.16+.2*hard)A.add({k:pick(['1f98b','1f426','1f987','1f41d']),live:true,z:A.U*.85,x:Math.random()*S.W,y:y-A.U*1.1,vx:A.U*1.5*(Math.random()<.5?-1:1),st:'own',fly:true,a:0,va:0})}
-  const gap=()=>A.U*(1.55+.5*Math.min(1,A.eaten/A.goal));
+    if(!fe()&&Math.random()<.06+.1*hard)A.add({k:pick(['1f98b','1f426','1f987','1f41d']),live:true,z:A.U*.85,x:Math.random()*S.W,y:y-A.U*1.1,vx:A.U*1.5*(Math.random()<.5?-1:1),st:'own',fly:true,a:0,va:0})}
+  const gap=()=>A.U*(1.5+.35*Math.min(1,A.eaten/A.goal));
   return {by:()=>S.H*.62,
    start(){rocks=[{x:S.W/2,y:S.H*.8,w:A.U*5,kind:'rock',vx:0,x0:S.W/2,t:0}];top=S.H*.8;A.by=S.H*.8;lava=low();vy=jump(HOP());while(top>-A.U*3){top-=gap();row(top)}},
    move(dt){if(!A.act()&&A.mode!=='ready'&&A.mode!=='wait'){if(A.mode==='over'){vy=0;A.by+=(S.H*.7-A.by)*Math.min(1,dt*3)}return}
@@ -71,7 +72,7 @@ const GLOU_JEUX={
     rocks.forEach(r=>{r.x+=r.vx*dt;if(Math.abs(r.x-r.x0)>A.U*1.2&&(r.x-r.x0)*r.vx>0)r.vx*=-1;if(r.gone){r.gone+=dt;r.y+=r.gone*A.U*14*dt}});
     if(vy>0){const r=rocks.find(r=>!r.gone&&was<=r.y+3&&A.by>=r.y&&Math.abs(r.x-A.x)<r.w/2+A.Rm()*.45);if(r){A.by=r.y;vy=jump(HOP());squash=1;sfxAt('fx2/ressort',.16,0,1.3);S.burst(A.x,r.y,4,['#FDBA74','#fff'],.18);if(r.kind==='crumb'){r.gone=.01;sfxAt('fx2/bois-chute',.3,0,1.2)}}}
     // the lava: it climbs, and never stays far behind
-    if(A.mode==='play')lava-=A.U*(.72+.5*Math.min(1,A.eaten/A.goal))*A.pace()*dt;else lava+=A.U*2*dt;if(A.turbo)lava+=A.U*3*dt;
+    if(A.mode==='play')lava-=A.U*(.3+.3*Math.min(1,A.eaten/A.goal))*A.pace()*dt;else lava+=A.U*2*dt;if(A.turbo)lava+=A.U*3*dt;
     const d=Math.max(0,S.H*.46-A.by)*Math.min(1,dt*9);if(d){A.by+=d;lava+=d;top+=d;rise+=d;rocks.forEach(r=>{r.y+=d});items().forEach(o=>{if(!['spit','blown'].includes(o.st))o.y+=d;if(o.fy!==undefined)o.fy+=d})}lava=Math.min(lava,low());
     if(A.by>lava&&vy>0){vy=jump(A.U*6);S.burst(A.x,lava,26,['#F97316','#FDE047','#E5484D'],.7);sfxAt('fx2/gros-pop',.5,0,.7);if(A.mode==='play'&&!burn){burn=1.4;A.combo=0;S.pill(tt('Aïe, ça brûle !'),A.x,lava-A.U*1.6,'#D6455D');A.hurt();lava=Math.min(low(),lava+A.U*2.2)}}
     while(top>-A.U*3){top-=gap();row(top)}rocks=rocks.filter(r=>r.y<S.H+A.U)},

@@ -3,12 +3,11 @@
 /* A round monster swallows everything, except what is alive. An object: crunch, he grows. A living thing: yuck, he spits
    it back, unharmed, with its beating heart. Belly full: ten seconds
    of feast, played like the level itself (Glums, 28/12), where everything may be eaten.
-   Six objects in a row without a mistake: TURBO, for four seconds he sucks in every object by himself. Every living thing
-   swallowed costs a heart (GLOU_LIVES), a Turbo gives one back. It gets harder from level to level (more to eat, faster,
-   more living things) and, inside a level, a little faster every 16 objects.
-   Twice as long since 31 December 2026 (Glums: « rallonger la durée d'un niveau »). So that it is not harder: a heart waits at each
-   stop of the bar (GLOU_REST), all the hearts come back there, with a Turbo. Three hearts in every game and at every level since
-   2 January 2027 (Glums: « l'utilisateur n'a que 3 vies »): four stops instead of two, so that as many mistakes are allowed in all.
+   Eight objects in a row without a mistake: TURBO, for two or three seconds he sucks in every object by himself. Every living
+   thing swallowed costs one of the three hearts. One lost heart only comes back, in the middle of the bar (GLOU_REST), and the
+   Turbo gives none (Glums, 2 January 2027: « regagner tous les cœurs à plusieurs reprises rend les choses trop faciles »). It
+   gets harder from level to level (more to eat, faster, more living things) and, inside a level, a little faster every 16 objects.
+   Level 7: the presents come down under a parachute and stay closed; the one that wriggles hides something alive.
    Every level is another place with its own surprise (Glums, 28/12: levels 0 to 5 were too much alike). Four ways to
    play (k): 'rain' he follows the finger under what falls, 'swim' he goes everywhere, 'run' a tap makes him jump,
    'tongue' a tap on a thing shoots his tongue at it. Options: flip = head down, things rise; dark = night, only his lamp;
@@ -34,13 +33,13 @@ const GLOU_LV=[
  {n:/*i18n*/'Dans les nuages',d:'lecture-3',k:'fly',a:['1f426','1f41d','1f98b','1f989','1f987','1f431','1f430'],o:['1f388','1f680','2b50','1f319','2601','2600','1f9e2','1f4e6','1f45f','26bd','1f452','1f9f8']},
  {n:/*i18n*/'Dans la chambre',d:'lecture-1',k:'bounce',a:[...GLOU_PETS,'1f335','1f337'],o:['1f9f8','1f916','1fa86','1f9f1','1f3b2','26bd','1f3b8','1f941','23f0','1f4d6','1f9e6','1f680']},
  {n:/*i18n*/'La chenille',d:'lecture-0',k:'snake',a:['1f41d','1f98b','1f40c','1f438','1f42d','1f430','1f344','1f337','1f339'],o:['1f4e6','1f45f','1f3b8','1f6b2','1f514','1f528','1f697','1f9f8','1f916','2b50','1f4a1','1fa91']}];
-const GLOU_RULE={rain:/*i18n*/'Il avale tout, sauf ce qui est vivant ! Glisse ton doigt pour l’aider.',swim:/*i18n*/'Il nage et il avale tout, sauf ce qui est vivant ! Promène-le avec ton doigt.',
+const GLOU_RULE={gift:/*i18n*/'Il avale les cadeaux. Attention : un cadeau qui gigote cache un être vivant !',rain:/*i18n*/'Il avale tout, sauf ce qui est vivant ! Glisse ton doigt pour l’aider.',swim:/*i18n*/'Il nage et il avale tout, sauf ce qui est vivant ! Promène-le avec ton doigt.',
  run:/*i18n*/'Il court et il avale tout, sauf ce qui est vivant ! Touche l’écran pour le faire sauter.',tongue:/*i18n*/'Il avale tout, sauf ce qui est vivant ! Touche les objets : sa langue les attrape.',
  fly:/*i18n*/'Il vole et il avale tout, sauf ce qui est vivant ! Garde le doigt posé pour monter.',bounce:/*i18n*/'Lance-le comme une balle ! Il avale tout, sauf ce qui est vivant.',
  suck:/*i18n*/'Garde le doigt posé : il aspire tout ! Lâche vite si un être vivant arrive.',still:/*i18n*/'Garde le doigt posé : il avance. Ne bouge plus quand le hibou ouvre les yeux !',
  climb:/*i18n*/'Il saute tout seul ! Guide-le avec ton doigt, loin de la lave et des êtres vivants.',
  snake:/*i18n*/'Il marche tout seul et il s’allonge ! Guide-le loin des êtres vivants et de sa queue.'};
-const GLOU_LIVES=3,GLOU_GOAL=[36,40,44,56,90,72,70,56,70,100,86],GLOU_COMBO=6,GLOU_TIME=[65,70,70,65,65,75,80,85,85,70,70],GLOU_REST=[.2,.4,.6,.8];
+const GLOU_LIVES=3,GLOU_GOAL=[36,38,40,44,80,64,60,34,52,60,52],GLOU_COMBO=8,GLOU_TIME=[65,70,65,60,70,85,80,75,80,85,75],GLOU_REST=[.5];
 // TUTTI, chosen by Chloé on 28 December 2026 after two refusals. Glums' rule: a monster every child gets has « pas de
 // connotation masculine ou féminine ». The others are in the project files (mini-jeux-essai/glouton-dessin/art.js). His
 // hands, feet, horns and fur are traced from the app's own monsters (art direction: plum outline, flat fill, one darker
@@ -100,14 +99,14 @@ function glouDraw(c,p){const P=glouP(),LW=GLOU_LW,{T,mo,run,up,hue,sick,ko,joy,b
    if(ko){c.fillStyle='#D9782A';c.beginPath();c.moveTo(X-.4,Y0-.4);c.lineTo(X+.4,Y0-.4);c.lineTo(X+.4,Y0-.04+k*.05);c.lineTo(X-.4,Y0-.04-k*.05);c.fill();c.strokeStyle=MS_INK;c.lineWidth=LW;c.beginPath();c.moveTo(X-.4,Y0-.04-k*.06);c.lineTo(X+.4,Y0-.04+k*.06);c.stroke()}c.restore();glouInk(c,e)}
   const r=joy||mo>.5?-.05:0;glouInk(c,new Path2D(sick||ko?`M${X-k*.1} ${Y0-.33}Q${X} ${Y0-.31} ${X+k*.11} ${Y0-.24}`:`M${X-k*.09} ${Y0-.29+r}Q${X+k*.02} ${Y0-.35+r} ${X+k*.1} ${Y0-.26+r}`),LW*1.15)});c.restore()}
 function glouGoal(l){return GLOU_GOAL[l]}
-function glouRule(l){return tc(GLOU_RULE[GLOU_LV[l].k])}
+function glouRule(l){return tc(GLOU_RULE[GLOU_LV[l].wrap?'gift':GLOU_LV[l].k])}
 function glouRules(){return Object.values(GLOU_RULE).map(tc)}
 const GLOU_SONS='fx/boink fx/xylo fx2/bois-choc fx2/bois-toc fx2/bonk fx2/couic fx2/gloup fx2/gros-pop fx2/plop3 fx2/pouic fx2/ressort fx2/siffle-bas fx2/souffle neuf/gonfle neuf/rugit neuf/youpi'.split(' ');
 // the page of the game: the rule of the level (each has its own way to play), the levels, « Jouer ! »
 function miniGlouton(cat){const l=miniLv('glouton'),say=glouRule(l);
  miniAffiche('glouton',{say,decor:GLOU_LV[l].d,hero:afGlouton(l),but:tt('{n} objets',{n:glouGoal(l)}),pic:afPic('1f4e6'),start:()=>{msSounds(GLOU_SONS);glouPlay(cat)}})}
 function glouPlay(cat){
- const lv=miniLv('glouton'),GOAL=glouGoal(lv),TIME=GLOU_TIME[lv],LIVES=GLOU_LIVES,PACE=()=>(1.08+lv*.045)*(1+Math.min(4,Math.floor(eaten/16))*.06),FEAST=10,HEART=msImg('art/bord/lw/2764.webp'),pics={},rooms={};
+ const lv=miniLv('glouton'),GOAL=glouGoal(lv),TIME=GLOU_TIME[lv],LIVES=GLOU_LIVES,PACE=()=>(1.08+lv*.045)*(1+Math.min(4,Math.floor(eaten/16))*.06),FEAST=10,TURBO=GLOU_JEUX[GLOU_LV[lv].k]?2:2.8,HEART=msImg('art/bord/lw/2764.webp'),pics={},rooms={};
  const pic=k=>pics[k]||(pics[k]=msImg(`art/bord/lw/${k}.webp`)),room=d=>rooms[d]||(rooms[d]=msImg(`art/decor/${d}.webp`));
  const P=GLOU_LV[lv];room(P.d);[...P.a,...(P.o||GLOU_OBJ)].forEach(pic);[...GLOU_BIG,...GLOU_OBJ,'1f381','2b50','1f989'].forEach(pic);
  let lives=LIVES,combo=0,turbo=0,suckT=0,K=P.k,U=0,gy=0,by=0,x=0,tx=0,ty=0,sc=1,items=[],eaten=0,total=0,mode='ready',left=TIME,feast=0,spawnT=.3,lastX=0,lastK='',run=0,n=0,open=0,chew=0,yuck=0,burp=0,burpDone=false,lean=0,spits=0,moved=false,vx=0,jump=0,vj=0,road=0,lick=null,holes=[],bub=[],since=0,down=false,vy=0,pull=null,bx=0,bv=0,dir=0,path=[],segs=0,J=null,near=0,safe=0,lost=0,rolling=false,rest=0;
@@ -115,12 +114,12 @@ function glouPlay(cat){
  const act=()=>mode==='play'||mode==='feast',moving=()=>act()||mode==='wait',BIGGER={suck:1.5,still:1.45,climb:1.3,run:1.5,fly:1.5,swim:1.7,tongue:1.35,bounce:1.55,snake:1.4};
  const S=miniStage({cls:'gl',any:()=>K==='run'||K==='tongue',onQuit:()=>{hush();miniGlouton(cat)},size,step,draw,down:p=>{down=true;tx=p.x;ty=p.y;if(!act())return;if(K==='run')hop();else if(K==='tongue')shoot(p);else if(K==='bounce'){if(!rolling||mode==='feast')pull={x:p.x,y:p.y}}else{if(K==='fly')sfxAt('fx2/souffle',.3,0,1.3);moved=true}},up:(p,no)=>{down=false;if(pull&&!no&&act())throwIt();pull=null},move:p=>{if(K==='run'||K==='tongue'&&act())return;tx=p.x;ty=p.y;if(act()&&K!=='bounce')moved=true},
   hud:`<button class="msquit" type="button" aria-label="${esc(tt('Quitter le jeu'))}">✕</button><div class="glbar"><i></i><b></b>${GLOU_REST.map(k=>`<img src="art/bord/lw/2764.webp" alt="" style="left:${k*100}%">`).join('')}</div><div class="bblives">${`<img src="art/bord/lw/2764.webp" alt="">`.repeat(LIVES)}</div><div class="glclock"><i></i></div>`});
- const flip=()=>!!P.flip,Y=y=>flip()?S.H-y:y,free=()=>K==='bounce'||K==='snake',grow=()=>({rain:.75,bounce:.2,snake:.08}[K]||.3),small=()=>({suck:.66,still:.78,climb:.62,run:.74,swim:.82,fly:.74,bounce:.72,snake:.62}[K]||1),home=()=>K==='run'||K==='fly'?S.W*.26:S.W/2;
- const Rm=()=>U*.62*sc,cyOf=()=>by-Rm()*.86;
+ const flip=()=>!!P.flip,Y=y=>flip()?S.H-y:y,free=()=>K==='bounce'||K==='snake',grow=()=>({rain:.35,bounce:.15,snake:.05}[K]||.15),small=()=>({suck:.66,still:.78,climb:.62,run:.74,swim:.82,fly:.74,bounce:.72,snake:.62}[K]||1),home=()=>K==='run'||K==='fly'?S.W*.26:S.W/2;
+ const Rm=()=>U*.43*sc,cyOf=()=>by-Rm()*.86;
  function size(){const {W,H}=S,k=W?x/(S._w||W):.5;U=Math.min(W*.25,H*.19,170)*small();gy=flip()?H-Math.max(96,H*.1):P.k==='run'||P.k==='still'?H*.84:H-Math.max(26,H*.045);x=S._w?k*W:W/2;tx=x;ty=H*.6;by=J&&J.by?J.by():K==='swim'||K==='fly'||free()?H*.62:gy;S._w=W;
   const C=W>H?4:3,L=W>H?[.36,.6]:[.27,.44,.61];holes=P.k==='tongue'?L.flatMap((h,r)=>Array.from({length:C},(_,c)=>({x:W*((c+.5)/C+(r%2?.03:-.03)),y:H*h+U*.35,o:null}))):[]}
  const count=()=>{S.q('.glbar i').style.width=Math.min(100,eaten/GOAL*100)+'%'};
- function choose(fe){const live=!fe&&(run>=(lv<4?2:3)?false:run<=-4?true:Math.random()<.3+lv*.02);run=live?Math.max(1,run+1):Math.min(-1,run-1);n++;let k;do{k=pick(live?P.a:P.o||GLOU_OBJ)}while(k===lastK);lastK=k;return {k,live}}
+ function choose(fe){const live=!fe&&(run>=(lv<4?2:3)?false:run<=-4?true:Math.random()<.25+lv*.02);run=live?Math.max(1,run+1):Math.min(-1,run-1);n++;let k;do{k=pick(live?P.a:P.o||GLOU_OBJ)}while(k===lastK);lastK=k;return {k,live}}
  function add(o){const it={id:n*10+items.length,vx:0,vy:0,a:(Math.random()-.5)*.5,va:(Math.random()-.5)*(o.live?.6:2.2),sw:0,ph:Math.random()*6,st:'fall',t:0,...o};it.x0=it.x;items.push(it);return it}
  function spawn(){const fe=mode==='feast',{W,H}=S,{k,live}=choose(fe);
   if(K==='tongue'){const free=holes.filter(h=>!h.o);if(!free.length)return;const h=pick(free),big=fe&&Math.random()<.3;h.o=add({k:big?pick(GLOU_BIG):k,live,giant:big,z:U*(big?1.3:.86),x:h.x,y:h.y,h,st:'pop',a:0,va:0,life:fe?2.2:2.5/PACE()});sfxAt('fx2/plop3',.16,0,1.2);return}
@@ -129,12 +128,12 @@ function glouPlay(cat){
    else for(let i=0;i<5;i++)add({k,z:U*.8,x:X+i*U*.9,y:fly?Math.max(top,Math.min(gy-U*.5,mid+Math.sin(i*1.25+q*9)*U*1.1)):gy-U*(q<.55?.4:.7+2.3*Math.sin((i+.5)/5*Math.PI)),vx:v,st:'roll',a:0,va:0});return}
   if(!fe&&K==='run'){const v=-RUN(),X=W+U,fly=GLOU_FLY.includes(k);if(!live&&Math.random()<.34){[1.25,2,1.25].forEach((h,i)=>add({k,z:U*.74,x:X+i*U*.95,y:gy-U*h,vx:v,st:'roll',va:0,a:0}));spawnT+=.35}else add({k,live,z:U*.9,x:X,y:gy-(fly?U*2.5:U*.36),vx:v,st:'roll',a:0,va:0,hop:live&&!fly&&!GLOU_PL.includes(k)});return}
   if(!fe&&K==='fly'){const v=-RUN()*.95,X=W+U,top=TOP()+U,yy=top+Math.random()*(gy-U-top);if(!live&&Math.random()<.45){const d=(Math.random()-.5)*U*1.6;for(let i=0;i<3;i++)add({k,z:U*.76,x:X+i*U*.95,y:Math.max(top,Math.min(gy-U*.5,yy+d*i)),vx:v,st:'roll',va:0,a:0});spawnT+=.3}else add({k,live,z:U*.95,x:X,y:yy,vx:v,st:'roll',a:0,va:0,wave:live?U*.5:0});return}
-  if(free()){const A=items.filter(o=>o.st==='float'),nl=A.filter(o=>o.live).length,no=A.length-nl,L=!fe&&!(no<3||nl>=(K==='bounce'?Math.min(5,2+Math.floor(eaten/24)):Math.min(7,4+Math.floor(eaten/16)))),big=fe&&Math.random()<.2;if(!L&&no>=(fe?12:K==='bounce'?7:5))return;let kk;do{kk=pick(L?P.a:P.o)}while(kk===lastK);lastK=kk;if(big)kk=pick(GLOU_BIG);
+  if(free()){const A=items.filter(o=>o.st==='float'),nl=A.filter(o=>o.live).length,no=A.length-nl,L=!fe&&!(no<3||nl>=(K==='bounce'?Math.min(4,2+Math.floor(eaten/24)):Math.min(6,3+Math.floor(eaten/14)))),big=fe&&Math.random()<.2;if(!L&&no>=(fe?12:K==='bounce'?7:5))return;let kk;do{kk=pick(L?P.a:P.o)}while(kk===lastK);lastK=kk;if(big)kk=pick(GLOU_BIG);
    for(let t=0;t<40;t++){const X=U+Math.random()*(W-2*U),Q=TOP()+U*.6+Math.random()*(gy-TOP()-U*1.3);if(Math.hypot(X-x,Q-cyOf())<U*(fe?1.9:2.3)||A.some(o=>Math.hypot(o.x-X,o.y-Q)<U*1.15))continue;const a=Math.random()*7,v=L&&!GLOU_PL.includes(kk)?U*(K==='snake'?.55:.3)*PACE():0;add({k:kk,live:L,giant:big,z:U*(big?1.6:K==='snake'?1.05:.9),x:X,y:Q,vx:Math.cos(a)*v,vy:Math.sin(a)*v,st:'float',a:0,va:0});sfxAt('fx2/plop3',.1,0,1.3);break}return}
   if(K==='swim'){const big=fe&&Math.random()<.18;if(live)add({k,live,z:U*(k==='1f433'?1.35:.95),x:W+U,y:H*(.2+Math.random()*.62),vx:-W/4.6*PACE()*(.8+Math.random()*.5),st:'swim',va:0,a:0});else add({k:big?pick(GLOU_BIG):k,giant:big,z:U*(big?1.6:.86),x:W*(.1+.8*Math.random()),y:-U*.8,vy:H/(fe?3:5.2)*PACE()*(.85+Math.random()*.4),sw:U*.3,va:.5*(Math.random()-.5),st:'sink'});return}
-  const giant=!live&&(fe?Math.random()<.16:!P.wrap&&n>5&&n%12===0),z=U*(giant?1.55:fe?.72:.86);let px;do{px=z*.55+Math.random()*(W-z*1.1)}while(Math.abs(px-lastX)<W*.16);lastX=px;const kk=giant?pick(GLOU_BIG):k,fall=(fe?1.5:(P.dark?3.7:P.flip?3.2:3)/PACE())*(giant?1.15:1);
+  const giant=!live&&(fe?Math.random()<.16:!P.wrap&&n>5&&n%12===0),z=U*(giant?1.55:fe?.72:.86);let px;do{px=z*.55+Math.random()*(W-z*1.1)}while(Math.abs(px-lastX)<W*.16);lastX=px;const kk=giant?pick(GLOU_BIG):k,fall=(fe?1.5:(P.dark?3.7:P.flip?3.2:P.wrap?6:3)/PACE())*(giant?1.15:1);
   if(P.volc){const c=crater(),g=H*.8*PACE(),up=Math.sqrt(2*g*Math.max(40,c.y-H*(.1+Math.random()*.06))),T=(up+Math.sqrt(up*up+2*g*(gy-c.y)))/g;add({k:kk,live,giant,z,x:c.x,y:c.y,vx:(px-c.x)/T,vy:-up,g,st:'arc'});S.burst(c.x,c.y,8,['#F97316','#FDE047','#E5484D'],.35);sfxAt('fx2/gros-pop',.22,0,.7);return}
-  add({k:kk,live,giant,z,x:px,y:-z*.6,vy:(gy+z)/fall*(.9+Math.random()*.2),wrap:!!P.wrap&&!giant,sw:GLOU_FLY.includes(k)?U*.9:lv>=2&&Math.random()<.4?U*.35:0})}
+  add({k:kk,live,giant,z,x:px,y:-z*.6,vy:(gy+z)/fall*(.9+Math.random()*.2),wrap:!!P.wrap&&!giant,sw:P.wrap?U*.45:GLOU_FLY.includes(k)?U*.9:lv>=2&&Math.random()<.4?U*.35:0})}
  const TOP=()=>Math.max(84,S.H*.09); // under the bars
  // the throw: the further she pulls, the faster he goes, the other way
  function aimed(){const dx=pull.x-tx,dy=pull.y-ty,d=Math.hypot(dx,dy),k=Math.min(1,d/(Math.min(S.W,S.H)*.28)),V=Math.max(S.W,S.H)*1.7*k;return d<14?null:{vx:dx/d*V,vy:dy/d*V,k}}
@@ -149,14 +148,14 @@ function glouPlay(cat){
  function shoot(p){if(lick&&mode==='feast'){const o=lick.o;lick=null;if(o&&!o.dead){if(o.h)o.h.o=null;o.st='in';gulp(o)}}if(lick||yuck>.5)return;const o=items.filter(o=>o.st==='pop').map(o=>({o,d:Math.hypot(o.x-p.x,o.y-p.y)})).sort((a,b)=>a.d-b.d)[0],hit=o&&o.d<U*.75?o.o:null;moved=moved||!!hit;lick={x:hit?hit.x:p.x,y:hit?hit.y:p.y,o:hit,t:0};sfxAt('fx2/pouic',.35,0,1.3)}
  function swallow(o){o.st='in';o.t=0;o.fx=o.x;o.fy=o.y;chew=0}
  function gulp(o){const y=cyOf()+Rm()*.15;o.dead=true;if(o.live){yuck=1;spits++;combo=0;turbo=0;if(mode==='play')hurt();items.push({...o,hop:0,g:0,dead:false,st:'spit',t:0,x,y:cyOf()-Rm()*.3,vy:-S.H*1.25,vx:(x<S.W/2?1:-1)*S.W*.12,va:9});S.burst(x,Y(y-Rm()*.5),16,['#86EFAC','#22C55E','#fff'],.6);S.pill(tt('Beurk ! C’est vivant !'),x,Y(cyOf()-Rm()*1.5),'#D6455D');sfxAt('fx2/couic',.55,0,.8);sfxAt('fx2/ressort',.35,120,1.2);return}
-  if(mode==='play'&&!turbo){combo++;sfxAt('fx/xylo',.22,60,1+combo*.12);if(combo>=GLOU_COMBO){combo=0;speed();if(lives<LIVES){lives++;hearts();S.pill(tt('+1 cœur'),x,Y(y-Rm()*1.9),'#D6455D',1.2)}S.shout(tt('TURBO !'),1100);sfxAt('neuf/youpi',.6);S.ring(x,Y(y),U*2,'#FDE047');S.burst(x,Y(y),30,MS_PARTY,.8)}}
+  if(mode==='play'&&!turbo){combo++;sfxAt('fx/xylo',.22,60,1+combo*.12);if(combo>=GLOU_COMBO){combo=0;speed();S.shout(tt('TURBO !'),1100);sfxAt('neuf/youpi',.6);S.ring(x,Y(y),U*2,'#FDE047');S.burst(x,Y(y),30,MS_PARTY,.8)}}
   if(K==='snake'&&act()&&segs<44)segs++;
   const w=o.giant?3:1;total+=w;chew=1;S.burst(x,Y(y),mode==='feast'?5:o.giant?34:14,['#FDE047','#F97316','#fff','#C4B5FD'],o.giant?.8:.5);sfxAt(o.giant?'fx2/gloup':'fx2/bois-choc',o.giant?.9:.35,0,o.giant?.75:1.3+Math.random()*.4)||sfx('pop');if(!o.giant)sfxAt('fx2/gloup',.4,90,1.1+Math.random()*.3);if(o.giant){S.pill('+3',x,Y(cyOf()-Rm()*1.4),'#1E7D43',1.3);S.jolt(.6)}
   if(mode==='play'){eaten+=w;count();if(eaten>=GOAL)feastOn();else if(eaten>=GOAL*(GLOU_REST[rest]||2))respite(y)}}
  // Turbo; the caterpillar loses its tail
- function speed(){turbo=J?2.6:4;suckT=.5;if(segs){tailAt().forEach(p=>S.burst(p.x,p.y,8,['#A78BFA','#FDE047','#fff'],.5));segs=0}}
- // the heart of the bar is reached: every heart is back, and a Turbo
- function respite(y){combo=0;speed();lives=LIVES;hearts();S.el.querySelectorAll('.glbar img')[rest++].classList.add('got');S.shout(tt('Tous tes cœurs !'),1300);sfxAt('neuf/youpi',.6);S.ring(x,Y(y),U*2,'#FB7185');S.burst(x,Y(y),36,['#FB7185','#F43F5E','#FDE047','#fff'],.9)}
+ function speed(){turbo=TURBO;suckT=.5;if(segs){tailAt().forEach(p=>S.burst(p.x,p.y,8,['#A78BFA','#FDE047','#fff'],.5));segs=0}}
+ // the heart in the middle of the bar is reached: one lost heart comes back
+ function respite(y){S.el.querySelectorAll('.glbar img')[rest++].classList.add('got');if(lives>=LIVES)return;lives++;hearts();S.pill(tt('+1 cœur'),x,Y(y-Rm()*1.9),'#D6455D',1.3);sfxAt('neuf/youpi',.6);S.ring(x,Y(y),U*2,'#FB7185');S.burst(x,Y(y),36,['#FB7185','#F43F5E','#FDE047','#fff'],.9)}
  // where the pieces of his tail are: every one a step further on the way he came
  function tailAt(){const out=[],R=Rm(),g=R*1.2;let d=0,want=R*.55+g*.75;for(let i=1;i<path.length&&out.length<segs;i++){d+=Math.hypot(path[i].x-path[i-1].x,path[i].y-path[i-1].y);if(d>=want){out.push(path[i]);want+=g}}return out}
  const hearts=()=>[...S.q('.bblives').children].forEach((h,i)=>h.classList.toggle('off',i>=lives));
@@ -186,7 +185,7 @@ function glouPlay(cat){
   if(mode==='ready'&&since>1.1){mode='play';spawnT=0}if(mode==='play'){left-=dt;S.q('.glclock i').style.width=Math.max(0,left/TIME*100)+'%';if(left<=0)lose(tt('Temps écoulé !'))}
   if(mode==='feast'){feast-=dt;if(feast<=0)finish()}
   if(!J&&(mode==='play'||mode==='feast'&&feast>.7)){spawnT-=dt;if(spawnT<=0){spawnT=mode==='feast'?{run:.55,fly:.5,swim:.17,tongue:.14,bounce:.08,snake:.1}[K]||.15:({swim:.66,run:1,tongue:.66,fly:.85,bounce:.3,snake:.35}[K]||.7)/PACE()*(.8+Math.random()*.4);spawn()}}
-  if(turbo){turbo=Math.max(0,turbo-dt);suckT-=dt;if(suckT<=0&&mode==='play'){const o=items.filter(o=>AIR.includes(o.st)&&!o.live&&!o.wrap&&o.x>0&&o.x<W&&o.y>0).sort((a,b)=>Math.hypot(a.x-x,a.y-cyOf())-Math.hypot(b.x-x,b.y-cyOf()))[0];if(o){suckT=J?.45:.24;if(o.h)o.h.o=null;o.st='suck';o.t=0;o.fx=o.x;o.fy=o.y;sfxAt('fx2/pouic',.2,0,1.5)}}}
+  if(turbo){turbo=Math.max(0,turbo-dt);suckT-=dt;if(suckT<=0&&mode==='play'){const o=items.filter(o=>AIR.includes(o.st)&&!o.live&&o.x>0&&o.x<W&&o.y>0).sort((a,b)=>Math.hypot(a.x-x,a.y-cyOf())-Math.hypot(b.x-x,b.y-cyOf()))[0];if(o){suckT=J?.45:.24;if(o.h)o.h.o=null;o.st='suck';o.t=0;o.fx=o.x;o.fy=o.y;sfxAt('fx2/pouic',.2,0,1.5)}}}
   if(P.k==='swim'&&Math.random()<dt*3)bub.push({x:Math.random()*W,y:H+20,r:5+Math.random()*14,v:H*(.12+Math.random()*.14)});bub.forEach(b=>{b.y-=b.v*dt});bub=bub.filter(b=>b.y>-30);
   if(lick){lick.t+=dt;const o=lick.o,k=lick.t<.11?0:Math.min(1,(lick.t-.11)/.17);if(o&&!lick.got&&lick.t>=.11){lick.got=1;if(o.dead||o.st!=='pop')lick.o=null;else{o.st='caught';if(o.h)o.h.o=null}}if(lick.o&&lick.got){o.x=lick.x+(x-lick.x)*k;o.y=lick.y+(cyOf()+Rm()*.2-lick.y)*k}if(k>=1){if(lick.o){o.st='in';gulp(o)}lick=null}}
   const cy=cyOf(),R=Rm();near=0;items.forEach(o=>{o.t+=dt;o.a+=o.va*dt;const eat=()=>mode!=='lost'&&!yuck&&!(turbo&&o.live)&&mode!=='wait'&&mode!=='over',hug=()=>Math.hypot(o.x-x,o.y-cy)<(o.live?R*.52+o.z*.16:R*.82+o.z*.3),see=()=>{const d=Math.hypot(o.x-x,o.y-cy);near=Math.max(near,1-Math.max(0,d-R)/(R*2.4))};
@@ -198,7 +197,7 @@ function glouPlay(cat){
    else if(o.st==='sink'){if(o.y<gy-o.z*.3){o.y+=o.vy*dt;o.x=o.x0+Math.sin(o.t*1.8+o.ph)*o.sw}else{o.va=0;o.end=(o.end||0)+dt;if(o.end>3.5)o.dead=true}see();if(eat()&&hug())swallow(o)}
    else if(o.st==='pop'){if(o.t>o.life){o.dead=true;o.h.o=null}o.y=o.h.y-o.z*.36}
    else if(o.st==='arc'&&(o.vy+=o.g*dt,o.x+=o.vx*dt,o.y+=o.vy*dt,o.vy<0));
-   else if(o.st==='fall'||o.st==='arc'){if(o.st==='fall')o.y+=o.vy*dt;if(o.wrap&&o.y>S.H*(mode==='feast'?.2:.36)){o.wrap=false;S.burst(o.x,o.y,12,MS_PARTY,.4);sfxAt('fx2/gros-pop',.25,0,1.2)}if(o.st==='fall')o.x=Math.max(o.z*.4,Math.min(S.W-o.z*.4,o.x0+Math.sin(o.t*2.4+o.ph)*o.sw));if(o.live)o.a=Math.sin(o.t*4+o.ph)*.25;const dx=Math.abs(o.x-x),d=cy-o.y;if(dx<R*1.7&&d>-R*.4)near=Math.max(near,1-Math.max(0,d-R)/(S.H*.32));
+   else if(o.st==='fall'||o.st==='arc'){if(o.st==='fall')o.y+=o.vy*dt;if(o.wrap&&o.y>gy-o.z*.5){o.wrap=false;S.burst(o.x,o.y,12,MS_PARTY,.4);sfxAt('fx2/gros-pop',.25,0,1.2)}if(o.st==='fall')o.x=Math.max(o.z*.4,Math.min(S.W-o.z*.4,o.x0+Math.sin(o.t*2.4+o.ph)*o.sw));if(o.wrap){const w=o.live?Math.max(0,Math.sin(o.t*4.2+o.ph)):0;o.a=Math.sin(o.t*2.4+o.ph)*.06+Math.sin(o.t*38)*.2*w;o.hopx=Math.sin(o.t*31)*o.z*.05*w}else if(o.live)o.a=Math.sin(o.t*4+o.ph)*.25;const dx=Math.abs(o.x-x),d=cy-o.y;if(dx<R*1.7&&d>-R*.4)near=Math.max(near,1-Math.max(0,d-R)/(S.H*.32));
     if(dx<R*(o.live?.62:.95)+(o.giant?U*.2:0)&&o.y>cy-R*.62&&o.y<cy+R*.5&&eat())swallow(o);
     else if(o.y>gy-o.z*.36){o.y=gy-o.z*.36;o.a=0;o.t=0;if(o.live){o.st=GLOU_PL.includes(o.k)?'plant':'home';o.dir=o.x<x?-1:1;sfxAt('fx/boink',.16,0,1.3)}else{o.st='bonk';S.burst(o.x,Y(gy-10),5,['#fff','#E7D3B1'],.3);sfxAt('fx2/bonk',.14,0,1.3)}}}
    else if(o.st==='in'){const k=Math.min(1,o.t/.14);o.x=o.fx+(x-o.fx)*k;o.y=o.fy+(cy+R*.2-o.fy)*k;if(k>=1)gulp(o)}
@@ -210,12 +209,15 @@ function glouPlay(cat){
  function pict(c,o){const im=pic(o.wrap?'1f381':o.k);if(!im.naturalWidth)return;let z=o.z,sx=1,sy=1,y=o.y,a=o.a,up=1;if(o.st==='in'){z*=1-.65*Math.min(1,o.t/.14)}if(o.grow)z*=o.grow;
   if(o.st==='home'){const h=Math.abs(Math.sin(o.t*8));y-=h*U*.3;a=Math.sin(o.t*8)*.16;sy=.92+h*.12;sx=1.06-h*.08}else if(o.st==='plant'){const k=Math.min(1,o.t*3);sy=.6+.4*k+.2*Math.sin(k*3.1);a=Math.sin(o.t*5)*.05;c.globalAlpha=o.t>1.6?Math.max(0,(2-o.t)/.4):1}else if(o.st==='bonk'){y-=Math.sin(Math.min(1,o.t*2.6)*3.1)*U*.16;c.globalAlpha=1-Math.max(0,o.t-.2)/.3}
   if(o.hop&&o.st==='roll'){const h=Math.abs(Math.sin(o.t*6));y-=h*U*.12;sy=.95+h*.08}if(o.st==='swim')a=Math.sin(o.t*5+o.ph)*.09;if(o.st==='float'){const k=Math.min(1,o.t*4);z*=k*(1+.25*Math.sin(k*3.1));if(o.live)a=Math.sin(o.t*5+o.ph)*.1;else y+=Math.sin(o.t*2.2+o.ph)*U*.04}if(o.st==='pop'){up=Math.min(1,o.t*5,(o.life-o.t)*5);a=o.live?Math.sin(o.t*6)*.08:0}
-  y=Y(y);if(flip()&&['home','plant'].includes(o.st))a+=Math.PI;c.save();if(o.st==='pop'){c.beginPath();c.rect(o.x-z,o.h.y-z*1.6,z*2,z*1.6);c.clip();y+=(1-up)*z*1.05}c.translate(o.x,y);c.rotate(a);c.scale(sx,sy);c.drawImage(im,-z/2,-z/2,z,z);c.restore();c.globalAlpha=1;
+  y=Y(y);if(flip()&&['home','plant'].includes(o.st))a+=Math.PI;c.save();if(o.st==='pop'){c.beginPath();c.rect(o.x-z,o.h.y-z*1.6,z*2,z*1.6);c.clip();y+=(1-up)*z*1.05}c.translate(o.x+(o.wrap&&o.hopx||0),y);if(o.wrap&&o.st==='fall')chute(c,o,z);c.rotate(a);c.scale(sx,sy);c.drawImage(im,-z/2,-z/2,z,z);c.restore();c.globalAlpha=1;
   if((o.st==='spit'||o.st==='home'&&o.t<1||o.st==='plant')&&HEART.naturalWidth){const h=U*.34*(1+.22*Math.sin(o.t*13));c.drawImage(HEART,o.x+z*.3-h/2,y-z*.42-h/2,h,h)}}
+ // the parachute of a present: it comes down slowly, time to look at it
+ function chute(c,o,z){const w=z*.66,t=-z*1.28,b=-z*.82,C=[['#F472B6','#FDE047'],['#38BDF8','#fff'],['#A78BFA','#FDE047']][Math.floor(o.ph*9)%3];c.strokeStyle=MS_INK;c.lineWidth=3;c.beginPath();[-1,-.34,.34,1].forEach(k=>{c.moveTo(k*w,b);c.lineTo(k*z*.2,-z*.3)});c.stroke();
+  const dome=()=>{c.beginPath();c.moveTo(-w,b);c.bezierCurveTo(-w,t-z*.14,w,t-z*.14,w,b);for(let i=0;i<3;i++)c.quadraticCurveTo(w*(1-(i*2+1)/3),b-z*.12,w*(1-(i*2+2)/3),b);c.closePath()};c.lineJoin='round';dome();c.strokeStyle='#fff';c.lineWidth=10;c.stroke();c.fillStyle=C[0];c.fill();c.save();c.clip();c.fillStyle=C[1];c.beginPath();c.moveTo(-w/3,b+9);c.quadraticCurveTo(-w*.3,t,0,t-z*.1);c.quadraticCurveTo(w*.3,t,w/3,b+9);c.fill();c.restore();dome();c.strokeStyle=MS_INK;c.lineWidth=4;c.stroke()}
  function monster(c){const R=Rm(),sw=burp&&!burpDone?1+.24*Math.min(1,burp/.95):burpDone&&burp?1-.1*Math.sin(Math.min(1,(burp-.95)*3)*3.1):1,ch=chew?Math.sin(chew*16)*chew*.09:0,cy=cyOf(),T=S.T,ko=mode==='lost',run=ko?0:K==='snake'||K==='bounce'&&rolling?1:K==='still'?J.run():K==='fly'?.4:K==='run'&&mode!=='over'?(jump?.3:1):K==='swim'?.5:Math.min(1,Math.abs(vx)/S.W*1.2),sick=yuck>.15;
   const hue=sick?GLOU_SICK:turbo?GLOU_TURBO[Math.floor(T*9)%4]:null,mo=burpDone&&burp?1:open;c.save();c.translate(x,Y(by));if(flip())c.rotate(Math.PI);c.scale(sw,sw);c.translate(0,cy-by);c.rotate(ko?lean+Math.sin(T*2.2)*.07:K==='fly'?Math.max(-.3,Math.min(.3,vy/S.H*.6)):lean);if(ko){const k=Math.min(1,lost*2.5);c.translate(0,R*.1*k);c.scale(1+.08*k,1-.13*k)}
   // the combo: six beads over his head, one lights up at every object
-  if(mode==='play'){for(let i=0;i<GLOU_COMBO;i++){const a=-Math.PI/2+(i-(GLOU_COMBO-1)/2)*.27,on=turbo?turbo/(J?2.6:4)*GLOU_COMBO>i:i<combo,q=R*1.72;c.beginPath();c.arc(Math.cos(a)*q,Math.sin(a)*q,Math.max(6,U*.075)*(on?1.15:.85),0,7);c.fillStyle=on?'#FDE047':'rgba(255,255,255,.75)';c.fill();c.lineWidth=3;c.strokeStyle=MS_INK;c.stroke()}}
+  if(mode==='play'){for(let i=0;i<GLOU_COMBO;i++){const a=-Math.PI/2+(i-(GLOU_COMBO-1)/2)*.27,on=turbo?turbo/TURBO*GLOU_COMBO>i:i<combo,q=R*1.72;c.beginPath();c.arc(Math.cos(a)*q,Math.sin(a)*q,Math.max(6,U*.075)*(on?1.15:.85),0,7);c.fillStyle=on?'#FDE047':'rgba(255,255,255,.75)';c.fill();c.lineWidth=3;c.strokeStyle=MS_INK;c.stroke()}}
   // his eyes follow what falls
   const o=K==='rain'?items.filter(i=>i.st==='fall'||i.st==='arc').sort((a,b)=>b.y-a.y)[0]:items.filter(i=>AIR.includes(i.st)&&(K!=='run'&&K!=='fly'||i.x>x)).sort((a,b)=>Math.hypot(a.x-x,a.y-cy)-Math.hypot(b.x-x,b.y-cy))[0],lx=o?Math.max(-1,Math.min(1,(o.x-x)/R/2))*(flip()?-1:1):0,ly=o?K==='rain'||K==='tongue'?-.75:Math.max(-.75,Math.min(.6,(o.y-cy)/R/2)):.1,joy=!ko&&(chew>.3||burpDone&&burp),blink=!joy&&T%3.7<.12;
   c.save();c.scale(R,R);glouDraw(c,{T,mo,run,hue,sick,ko,joy,blink,lx,ly,see:!!o,up:ko?0:Math.max(mo,burp?.9:0,jump||/^(swim|fly|suck|climb)$/.test(K)?.55:0),sx:1+ch+(J&&J.squash?J.squash()*.16:0)+.03*Math.sin(T*3),sy:1-ch-(J&&J.squash?J.squash()*.16:0)-.025*Math.sin(T*3)});c.restore();
