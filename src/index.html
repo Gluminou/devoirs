@@ -171,7 +171,8 @@ document.write(`<script src="sync.js?v=${encodeURIComponent(new URLSearchParams(
 const MM_GRATUIT=false;
 @@appareil // Version des familles (TEC-54) : un code court, le contenu chiffré de familles.json, la progression sur l'appareil.
 @@appareil const MM_FAMILLES={h:''};
-@@appareil // BIZ-60 : où partent les bugs signalés par un parent (bugs.js, serveur-bugs/). Vide : pas de bouton « Un bug ? ».
+// BIZ-60, BIZ-61 : où partent les bugs signalés par un parent (bugs.js, serveur-bugs/). Vide : pas de bouton « Un bug ? ». Jamais dans la version vendue.
+@@famille const MM_BUGS={url:'https://zdonsolzudiitwqwerfp.supabase.co/functions/v1/signaler'};
 @@appareil const MM_BUGS={url:'https://zdonsolzudiitwqwerfp.supabase.co/functions/v1/signaler'};
 trackBoot(); // the usage journal can now write (APP_RELEASE exists)
 // Stars won on another device: update the count, and the list on screen.
@@ -188,6 +189,7 @@ window.MM_BOOTED=true;bkRetourDit(); // TEC-71: the app's scripts all ran (see t
 @@compte <script src="comptes.js"></script>
 @@appareil <script src="familles.js"></script>
 @@appareil <script src="bugs.js"></script>
+@@famille <script src="bugs.js"></script>
 <script>
 /* Starting again from zero. When content.json carries a new "reset" value, the first device to see it erases the
    whole progression (levels, results, rewards, mistakes, settings, her character) and notes the value in

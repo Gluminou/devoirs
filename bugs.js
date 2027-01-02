@@ -1,18 +1,21 @@
-/* « Un bug ? » (backlog BIZ-60, Glums, 2 janvier 2027) : familles.html seulement, l'app de tous les jours ne charge jamais ce
-   fichier. Une famille signale un bug sans quitter le jeu :
+/* « Un bug ? » (backlog BIZ-60, Glums, 2 janvier 2027) : dans la version des familles, et dans l'app de tous les jours
+   (BIZ-61, même jour). On signale un bug sans quitter le jeu :
    1. le bouton, toujours là, prend aussitôt une photo de l'écran et note les 5 dernières actions ;
    2. l'enfant continue à jouer (la photo reste 7 jours sur l'appareil, 3 au plus) ou donne l'appareil à un parent ;
    3. le parent passe la porte parentale, voit tout ce qui partira, peut retirer la photo, décrit, envoie ;
    4. sans réseau, le bug attend sur l'appareil et part tout seul plus tard.
    Rien ne part jamais sans ce geste d'un parent. L'adresse est MM_BUGS.url (src/index.html) ; vide, il n'y a pas de bouton.
    Le serveur (serveur-bugs/) ne fait que recevoir : ni clé ni donnée à lire d'ici. La famille est reconnue par l'empreinte de
-   son code. Ce que l'enfant écrit n'est jamais noté ; son surnom est remplacé par « l'enfant » dans les actions.
+   son code ; l'app de tous les jours, par celle d'un code rangé dans son contenu privé (C.bugs, devoirs-data) : sans clé, ou
+   dans l'espace de test, pas de contenu avec ce code, donc pas de bouton. Ce que l'enfant écrit n'est jamais noté ; son surnom est remplacé par « l'enfant » dans les actions.
    Vérifié par tools/check-bugs.mjs. */
 (function () {
-  if (typeof MM_BUGS === 'undefined' || !MM_BUGS.url || typeof MM_FAMILLES === 'undefined') return;
+  if (typeof MM_BUGS === 'undefined' || !MM_BUGS.url) return;
   var D = document, IMG = 'art/i6-test-coccinelle.webp', GARDE = 3, JOURS = 7, ATTENTE_J = 30;
   var moi = function () { try { return JSON.parse(localStorage.getItem('mm.familles')); } catch (e) { return null; } };
-  if (!moi() || localStorage.getItem('devoirs-content') == null) return; // l'écran du code est là : pas encore de famille
+  var ESSAI = typeof MM_FAMILLES !== 'undefined';
+  var code = function () { return String((ESSAI ? (moi() || {}).code : typeof C !== 'undefined' && C && C.bugs) || ''); };
+  if (!code() || localStorage.getItem('devoirs-content') == null) return; // l'écran du code ou de la clé est là : personne encore
 
   /* ---------- la photo : l'app redessine sa page dans une image (un site ne peut pas photographier l'écran d'un iPad) ---------- */
   function photo(max, q) {
@@ -96,7 +99,7 @@
   var K_ACT = 'mm.bugs.act', act = []; try { act = JSON.parse(sessionStorage.getItem(K_ACT)) || []; } catch (e) {}
   var court = function (s) { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > 40 ? s.slice(0, 39) + '…' : s; };
   var sansNom = function (s) { // le surnom ne sort pas dans les actions
-    var l = []; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^devoirs\.(@[^.]+\.)?(name|child)$/.test(k)) try { l.push(String(JSON.parse(localStorage.getItem(k)) || '').trim()); } catch (e) {} }
+    var l = []; try { l.push(childName(), String((C || {}).child || '')); } catch (e) {} for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^devoirs\.(@[^.]+\.)?(name|child)$/.test(k)) try { l.push(String(JSON.parse(localStorage.getItem(k)) || '').trim()); } catch (e) {} }
     l.filter(function (x) { return x.length > 1; }).sort(function (a, b) { return b.length - a.length; }).forEach(function (x) { s = s.split(x).join(tt("l'enfant")); }); return s;
   };
   function note(genre, mot) {
@@ -143,7 +146,7 @@
   window.mmBugsEffacer = function () { memoire.clear(); return db().then(function (d) { if (d) d.close(); base = null; return new Promise(function (r) { try { var q = indexedDB.deleteDatabase('mm-bugs'); q.onsuccess = q.onerror = q.onblocked = function () { r(); }; } catch (e) { r(); } }); }); };
 
   /* ---------- l'envoi ---------- */
-  function empreinte() { return crypto.subtle.digest('SHA-256', new TextEncoder().encode('mm-bug|' + String((moi() || {}).code || ''))).then(function (b) { return Array.from(new Uint8Array(b), function (x) { return x.toString(16).padStart(2, '0'); }).join(''); }); }
+  function empreinte() { return crypto.subtle.digest('SHA-256', new TextEncoder().encode('mm-bug|' + code())).then(function (b) { return Array.from(new Uint8Array(b), function (x) { return x.toString(16).padStart(2, '0'); }).join(''); }); }
   // -> 'oui', 'reseau' (rien n'a répondu), 'tard' (le serveur ne peut pas maintenant), 'non' (refusé pour de bon)
   function poster(x) {
     return empreinte().then(function (f) {
