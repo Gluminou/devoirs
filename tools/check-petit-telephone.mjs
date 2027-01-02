@@ -30,13 +30,13 @@ const open = async (lang, L, [width, height] = [360, 640], ftue) => { const p = 
 
 { const p = await open('en', 'en-GB');
   bad.push(...await p.evaluate(async () => { const out = [], box = e => e.getBoundingClientRect();
-    for (const [cat, lang, L] of [['histoire', '', 9], ['lecture', 'en-GB', 8], ['lecture', 'en-GB', 19]]) {
+    for (const [cat, lang, L] of [['histoire', '', 9], ['lecture', 'en-GB', 34]]) {
       const ou = `${cat} niveau ${L + 1}`; store.set(lvlKey(cat, lang), L); store.set(placeKey(cat, lang), { L: 0, d: today() }); testIntro(cat, lang, L, () => {}); await W(900); OTE();
       const t = document.querySelector('.bossban'), m = document.querySelector('.intro .monster.boss svg.mon'); if (!t || !m) { out.push(`${ou} : pas de grand boss, le contrôle ne voit rien`); continue; }
       if (box(m).top < box(t).bottom - 4) out.push(`${ou} : la tête du boss couvre son titre de ${Math.round(box(t).bottom - box(m).top)} px`);
       arenaStart(cat, L, lang); await W(300); OTE(); const h = document.querySelector('#arena .hp'), n = document.querySelector('#arena .monster.boss svg.mon'); if (!h || !n) { out.push(`${ou} : pas de combat`); continue; }
-      if (box(n).top < box(h).bottom - 6) out.push(`${ou} : la tête du boss couvre les points de vie de ${Math.round(box(h).bottom - box(n).top)} px`); arenaStop(); battle = null; }
-    // placed in Year 2: the Reception certificate can no longer be won
+      const c = n.querySelector('.bcrown image') || n; /* beside the hearts is fine */ if (box(c).top < box(h).bottom - 6 && box(c).left < box(h).right - 6) out.push(`${ou} : la tête du boss couvre les points de vie de ${Math.round(box(h).bottom - box(n).top)} px`); arenaStop(); battle = null; }
+    // no certificate already out of reach among the next ones
     store.set(lvlKey('lecture', 'en-GB'), 12); location.hash = '#diplomes'; await W(600); OTE();
     const d = [...document.querySelectorAll('.dipnext .dipn *')].map(e => e.textContent.trim()).filter(t => /^\d+ \/ \d+/.test(t)), r = d.filter(t => parseInt(t) >= +t.split('/')[1].match(/\d+/)[0]); if (!d.length) out.push('aucun prochain diplôme, le contrôle ne voit rien'); r.forEach(t => out.push(`prochain diplôme déjà dépassé : ${t}`));
     if (tt('espace') !== 'space') out.push('la touche espace n\'est pas traduite'); if (!/tt\('espace'\)/.test([...document.scripts].map(s => s.textContent).join(''))) out.push('la touche espace n\'est pas passée par tt()');

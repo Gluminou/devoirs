@@ -728,7 +728,7 @@ const EN_STEPS=[
  {n:'y (baby), ea (bread), ow (snow), oe'},
  {n:'ear (bear), are, ore'},
  {n:'i (lion), o, a, oo, ie (field)'},
- {n:'sunflower, -s, -ing, -ed, un-'},
+ {n:'sunflower, -s, -ing, -ed, un-',m:1},
  {n:'g (giraffe), ge, dge (bridge)'},
  {n:'c (ice)'},
  {n:'kn gn wr mb'},
@@ -739,10 +739,10 @@ const EN_STEPS=[
  {n:'-er, -est'},
  {n:'al, all, wa, qua'},
  {n:'o (monkey), ey, wor, war'},
- {n:'can’t, Megan’s'},
- {n:'-ful, -less, -ly, -ness, -ment'},
+ {n:'can’t, Megan’s',m:1},
+ {n:'-ful, -less, -ly, -ness, -ment',m:1},
  {n:'-tion, s (treasure)'},
- {n:'here / hear, long words'},
+ {n:'here / hear, hospital',m:1},
  {n:()=>tt('révision de tous les sons')}];
 const EN_WORDS=(()=>{let k=-1;return `# 0
 map|🗺️
@@ -2208,7 +2208,7 @@ function css(){const old=document.getElementById('lectcss');if(old&&old.dataset.
 const uiVoice=()=>typeof UI_VOICE!=='undefined'?UI_VOICE:'fr-FR';
 const sayUI=t=>speak(t,uiVoice(),.8);
 // step names are reading content (written per language), not interface texts
-const stepName=(pk,k)=>pk===EN&&typeof pk.steps[k].n!=='function'?tt('les sons {s}',{s:UIL==='fr'?pk.steps[k].n:pk.steps[k].n.replace(' : ',': ')}):typeof pk.steps[k].n==='function'?pk.steps[k].n():UIL==='fr'?pk.steps[k].n:''; // LOC-15: the French sounds are named in French only
+const stepName=(pk,k)=>pk===EN&&typeof pk.steps[k].n!=='function'?(s=>pk.steps[k].m?tt('les mots {s}',{s}):tt('les sons {s}',{s}))(UIL==='fr'?pk.steps[k].n:pk.steps[k].n.replace(' : ',': ')):typeof pk.steps[k].n==='function'?pk.steps[k].n():UIL==='fr'?pk.steps[k].n:''; // LOC-15: the French sounds are named in French only
 const langName=l=>(typeof LANGS!=='undefined'&&LANGS[l])?`${LANGS[l].flag} ${esc(LANGS[l].name)}${l==='zh-CN'?' <small>zhōngwén</small>':''}`:l;
 
 // The exercises of one language, in the page every subject has (sleeping monster first, mastered ones below), with a
